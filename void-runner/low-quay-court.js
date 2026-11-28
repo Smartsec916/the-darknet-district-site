@@ -1,55 +1,70 @@
-/* LOW QUAY: the main alley and the food court (the owner's request, 27 Nov 2026).
-   - The main alley runs straight north from the subway stairs (x -15..-10). Along its EAST side, the ground floor of the buildings is a row of shallow lit booths behind
-     tinted glass, softly lit red (BOOTH_LIGHT, owner 28 Nov 2026), curtains half drawn; each has floor space for a dancer to be added later. No people are added here.
-     WINDOW_ANCHORS lists, per window, where a dancer would stand and which way she faces (yaw, radians; 0 = facing +z, -PI/2 = facing -x, i.e. out to the alley);
-     that facing is the default (WINDOW_YAW), changeable per anchor (windowAnchors).
-   - At the alley's north end (the end opposite the station) it opens into a food court: an open plaza of instanced food stalls, shared tables and stools, hanging coloured
-     lanterns, abstract glowing signs (no text), steam from the cookers. Stairs on the west and east sides lead up to an elevated walkway that wraps the west, north
-     and east sides of the plaza under a canopy (steel frame, translucent panels), with railings overlooking the court and coloured lamps under the canopy.
-   Pedestrian only; coloured light only. The layout, the walk height and the collision are plain data (Node-tested, tests/low-quay-court.test.cjs). */
+/* LOW QUAY: the main walk, the side-passage windows and the food court (the owner's requests, 27-28 Nov 2026; the city redesign of 28 Nov after his concept map).
+   - The MAIN WALK runs straight north from the top of the station stairs, over the footbridge, between the core blocks and into the food court (low-quay.js WALK, ROWS).
+     Nothing stands on it: no windows, no stalls, no lamps.
+   - The dancer WINDOWS are on the narrower SIDE PASSAGES: on each inner block's face along its passage (west of the walk on the west inner blocks, east on the east),
+     a row of shallow lit booths behind tinted glass, softly lit red (BOOTH_LIGHT, owner 28 Nov 2026), curtains half drawn, floor space for a dancer added later. No people.
+     Each window has a stable SLOT id (lq-window-01 ...) for casting dancers in code; slot ids are never drawn in the game (no text, no map label).
+     WINDOW_ANCHORS lists, per window, where a dancer would stand and which way she faces (yaw, radians; 0 = facing +z); the default (WINDOW_YAW) faces out through the
+     glass to the passage, changeable per anchor (windowAnchors).
+   - The FOOD COURT, centred on the main walk at its north end: an open plaza with shared tables, hanging coloured lanterns and coloured washes; stairs on the west and east
+     sides up to an elevated walkway that wraps the west, north and east sides under a canopy (steel frame, translucent panels), railings overlooking the court.
+     Exactly two mirrored food stand spots (STANDS), one each side at the foot of the walkway, each holding the existing built stall as a placeholder (the owner decides later).
+   Pedestrian only; coloured light only. The layout, the walk height and the collision are plain data (Node-tested, tests/low-quay-court.test.cjs, low-quay-city.test.cjs). */
 (function(root){
  'use strict';
+ const node=typeof module!=='undefined'&&module.exports,LQ=node?require('./low-quay.js'):root.VoidLowQuay;   // low-quay.js loads first (its ROWS, AXIS and WALK are the city plan)
+ const {AXIS,ROWS,mirrorX}=LQ,P=Math.PI;
  // Metres, Low Quay's own space, measured from the quay city's ground (CITY_Y above the tarmac).
- const ALLEY={x0:-15,x1:-10,z0:318,z1:410};
- const BOOTH={depth:2.6,height:3.6,width:3,pitch:4.5};   // the ground floor of the east-side buildings is set back BOOTH.depth for the booths
- const EAST_FACES=[[332,354],[358,384],[388,410]];          // the east-side blocks' faces on the alley (z ranges), all at x = ALLEY.x1
+ const PLAZA={x0:AXIS-24,x1:AXIS+24,z0:416,z1:455.5},U=4.5,BAND=4;   // the plaza, centred on the walk; the walkway is U above it, bands BAND wide on the west, north and east
+ const WALK={x0:LQ.WALK.x0,x1:LQ.WALK.x1,z0:LQ.STAIRS[1],z1:PLAZA.z0};
+ const ALLEY=WALK;   // the older name for the walk
+ const BOOTH={depth:2.6,height:3.6,width:3,pitch:4.5};   // each window booth is set BOOTH.depth into its block's ground floor
+ // The faces carrying windows: each inner block's face on its side passage. into: the direction (x) from the face into the block (the booth's depth).
+ const WINDOW_FACES=[...ROWS.map(r=>({side:'west',row:r.id,x:mirrorX(WALK.x1+r.inner),into:1,z0:r.z0,z1:r.z1})),...ROWS.map(r=>({side:'east',row:r.id,x:WALK.x1+r.inner,into:-1,z0:r.z0,z1:r.z1}))];
  // The booths' light (owner, 28 Nov 2026: red, dim and sensual): one colour for the set, a default and not a rule. BOOTH_LIGHT.windows overrides it per window
- // (index -> '#rrggbb'). It drives only the booths' own lit back wall, curtain glow, light strip and floor glow; no other Low Quay light reads it. Never white.
+ // (window index or slot id -> '#rrggbb'). It drives only the booths' own lit back wall, curtain glow, light strip and floor glow; no other Low Quay light reads it. Never white.
  const BOOTH_LIGHT={color:'#8a0f2a',windows:{}};
- const boothColor=i=>BOOTH_LIGHT.windows[i]||BOOTH_LIGHT.color;
- const WINDOWS=[];EAST_FACES.forEach(([a,b])=>{const n=Math.floor((b-a-1)/BOOTH.pitch),start=a+(b-a-n*BOOTH.pitch)/2+BOOTH.pitch/2;for(let i=0;i<n;i++)WINDOWS.push({z:start+i*BOOTH.pitch});});
-  // The facing is a default, not a rule (owner, 27 Nov 2026): WINDOW_YAW faces out to the alley; windowAnchors(yaw) builds the same anchors with another facing
- // (one value, or a function of the window's index), so a dancer added later can face any way the owner chooses. The tint is the booth's coloured light (never white).
- const WINDOW_YAW=-Math.PI/2;
- const windowAnchors=(yaw=WINDOW_YAW)=>WINDOWS.map((w,i)=>{const y=typeof yaw==='function'?yaw(i,w):yaw;return {id:'alley-window-'+i,x:ALLEY.x1+BOOTH.depth*.55,z:w.z,yaw:y,faces:y===WINDOW_YAW?'-x (out to the alley)':'custom',floor:'quay level (CITY_Y)',tint:boothColor(i)};});
+ /* WINDOWS, in slot order: the west side's faces from south to north, then the east side's from south to north; along each face from south to north.
+    SLOT ids: lq-window-01 .. lq-window-26 (west 01-13: south row 01-04, middle 05-09, north 10-13; east 14-26: south 14-17, middle 18-22, north 23-26).
+    They are stable: tests/low-quay-city.test.cjs pins every slot to its side, row and position, so a later layout change that would renumber them fails loudly. */
+ const WINDOWS=[];WINDOW_FACES.forEach((f,fi)=>{const n=Math.floor((f.z1-f.z0-1)/BOOTH.pitch),start=f.z0+(f.z1-f.z0-n*BOOTH.pitch)/2+BOOTH.pitch/2;
+  for(let i=0;i<n;i++)WINDOWS.push({slot:'lq-window-'+String(WINDOWS.length+1).padStart(2,'0'),side:f.side,row:f.row,face:fi,x:f.x,into:f.into,z:start+i*BOOTH.pitch});});
+ const boothColor=i=>BOOTH_LIGHT.windows[i]||BOOTH_LIGHT.windows[WINDOWS[i]?.slot]||BOOTH_LIGHT.color;
+ // The facing is a default, not a rule (owner, 27 Nov 2026): WINDOW_YAW faces out through the glass to the passage (-x on the west side, +x on the east);
+ // windowAnchors(yaw) builds the same anchors with another facing: one value, {west,east}, or a function of (index, window). The tint is the booth's coloured light.
+ const WINDOW_YAW={west:-P/2,east:P/2};
+ const windowAnchors=(yaw=WINDOW_YAW)=>WINDOWS.map((w,i)=>{const y=typeof yaw==='function'?yaw(i,w):typeof yaw==='number'?yaw:yaw[w.side];
+  return {id:w.slot,slot:w.slot,side:w.side,row:w.row,x:w.x+w.into*BOOTH.depth*.55,z:w.z,yaw:y,faces:y===WINDOW_YAW[w.side]?'out to the side passage':'custom',floor:'quay level (CITY_Y)',tint:boothColor(i)};});
  const WINDOW_ANCHORS=windowAnchors();
- const PLAZA={x0:-26,x1:22,z0:412,z1:451.5},U=4.5,BAND=4;   // the walkway is U above the court; bands BAND wide on the west, north and east
- const STAIR={z0:413,z1:425};                                 // the two flights (west and east bands) rise from z0 to z1
- const W_BAND=[PLAZA.x0-BAND,PLAZA.x0],E_BAND=[PLAZA.x1,PLAZA.x1+BAND],N_BAND=[PLAZA.z1,PLAZA.z1+BAND+1];   // the north band runs to the scene's edge (z 456)
- // Food stalls along the foot of the walkway (facing into the court), shared tables in the middle.
- const STALLS=[...[430,437,444].map(z=>({x:PLAZA.x0+1.1,z,yaw:Math.PI/2})),...[430,437,444].map(z=>({x:PLAZA.x1-1.1,z,yaw:-Math.PI/2})),...[-18,-10,6,14].map(x=>({x,z:PLAZA.z1-1.1,yaw:Math.PI}))];
- const TABLES=[];for(const x of [-15,-5,5])for(const z of [420,428,436,444])if(!(x===-5&&z===420))TABLES.push({x,z});
+ const STAIR={z0:417,z1:429};                                 // the two flights (west and east bands) rise from z0 to z1
+ const W_BAND=[PLAZA.x0-BAND,PLAZA.x0],E_BAND=[PLAZA.x1,PLAZA.x1+BAND],N_BAND=[PLAZA.z1,PLAZA.z1+BAND+1];   // the north band ends at the canal path
+ // Exactly two food stand spots, mirrored across the walk, one each side at the foot of the walkway, facing into the court (the owner decides what goes there).
+ // Each holds the existing built stall as a placeholder. STALLS: the older name.
+ const STANDS=[{id:'lq-food-stand-west',side:'west',x:PLAZA.x0+1.1,z:440,yaw:P/2}].flatMap(s=>[s,{...s,id:'lq-food-stand-east',side:'east',x:mirrorX(s.x),yaw:-s.yaw}]);
+ const STALLS=STANDS;
+ // Shared tables in two mirrored pairs of columns, leaving the walk's own width clear down the middle of the court.
+ const TABLES=[];for(const z of [426,434,442])for(const d of [8,14])TABLES.push({x:AXIS-d,z},{x:AXIS+d,z});
  const inBand=(x,z)=>(x>=W_BAND[0]&&x<W_BAND[1]&&z>=PLAZA.z0&&z<N_BAND[1])||(x>=E_BAND[0]&&x<E_BAND[1]&&z>=PLAZA.z0&&z<N_BAND[1])||(z>=N_BAND[0]&&z<N_BAND[1]&&x>=W_BAND[0]&&x<E_BAND[1]);
  // Walk height above the quay ground: 0 in the court and the alleys, U on the walkway, a straight ramp on the two flights.
  function heightAt(x,z){if(!inBand(x,z))return 0;if(z>=N_BAND[0])return U;return z<=STAIR.z0?0:z>=STAIR.z1?U:U*(z-STAIR.z0)/(STAIR.z1-STAIR.z0);}
  const inCourt=(x,z)=>x>=W_BAND[0]&&x<E_BAND[1]&&z>=PLAZA.z0-2&&z<N_BAND[1];
  function solids(){const S=[],W=(id,x0,x1,z0,z1,h=1.1)=>S.push({id:'court-'+id,position:[(x0+x1)/2,h/2,(z0+z1)/2],size:[x1-x0,h,z1-z0]});
-  // railings on the walkway's inner edge (open at the foot of each flight), and the bands' outer sides
+  // railings on the walkway's inner edge (open at the foot of each flight), and on the north band's outer edge over the canal path (the bands' west and east outer
+  // sides are the blocks beside the court)
   W('rail-w',PLAZA.x0-.3,PLAZA.x0,STAIR.z0+.6,PLAZA.z1);W('rail-e',PLAZA.x1,PLAZA.x1+.3,STAIR.z0+.6,PLAZA.z1);W('rail-n',PLAZA.x0-.3,PLAZA.x1+.3,PLAZA.z1,PLAZA.z1+.3);
-  W('out-e',E_BAND[1],32,PLAZA.z0-2,460,6);W('out-w-foot',W_BAND[0]-.6,W_BAND[0],PLAZA.z0-2,PLAZA.z0,6);
-  // the flights' side walls toward the plaza's south strip (the foot of each flight is open to the south)
-  STALLS.forEach((s,i)=>{const along=Math.abs(Math.sin(s.yaw))>.5;W('stall-'+i,s.x-(along?.8:1.7),s.x+(along?.8:1.7),s.z-(along?1.7:.8),s.z+(along?1.7:.8),1.2);});
+  W('out-n',W_BAND[0],E_BAND[1],N_BAND[1],N_BAND[1]+.3);
+  STANDS.forEach((s,i)=>{const along=Math.abs(Math.sin(s.yaw))>.5;W('stall-'+i,s.x-(along?.8:1.7),s.x+(along?.8:1.7),s.z-(along?1.7:.8),s.z+(along?1.7:.8),1.2);});
   TABLES.forEach((t,i)=>W('table-'+i,t.x-.5,t.x+.5,t.z-1.6,t.z+1.6,.8));
   return S;}
- const api={ALLEY,BOOTH,EAST_FACES,BOOTH_LIGHT,boothColor,WINDOWS,WINDOW_YAW,windowAnchors,WINDOW_ANCHORS,PLAZA,U,BAND,STAIR,W_BAND,E_BAND,N_BAND,STALLS,TABLES,inBand,heightAt,inCourt,solids};
- if(typeof module!=='undefined'&&module.exports){module.exports=api;return;}
+ const api={WALK,ALLEY,BOOTH,WINDOW_FACES,BOOTH_LIGHT,boothColor,WINDOWS,WINDOW_YAW,windowAnchors,WINDOW_ANCHORS,PLAZA,U,BAND,STAIR,W_BAND,E_BAND,N_BAND,STANDS,STALLS,TABLES,inBand,heightAt,inCourt,solids};
+ if(node){module.exports=api;return;}
 
  // ================= browser: the build (called from low-quay-city.js with its helpers; the quay ground is at Y) =================
  api.build=function(c){
-  const {B,scene,parent,K,place,mat,glow,tex,sprite,owned,steel,dark,concD,conc,amber,Y,quality}=c,low=quality==='low',P=Math.PI,mid=(a,b)=>(a+b)/2;
+  const {B,scene,parent,K,place,mat,glow,tex,sprite,owned,steel,dark,concD,conc,amber,Y,quality}=c,low=quality==='low',mid=(a,b)=>(a+b)/2;
   const S=K();
-  // ---------- the alley windows: one built booth per booth colour (boothColor), placed along the east side ----------
-  const {depth:bd,height:bh,width:bw,pitch}=BOOTH,X=ALLEY.x1;
+  // ---------- the side-passage windows: one built booth per booth colour (boothColor), placed along each window face ----------
+  const {depth:bd,height:bh,width:bw,pitch}=BOOTH,turn=w=>w.into>0?0:P;   // the booth is built facing -x with its depth along +x; the east side's turned round
   const frameM=mat('court-frame','#1a1418',{spec:.4,pow:60}),wallM=mat('court-booth-wall','#120c12',{spec:.1}),glassM=new B.StandardMaterial('lq-court-glass',scene);
   glassM.diffuseColor=B.Color3.FromHexString('#120a14');glassM.alpha=.32;glassM.specularColor=new B.Color3(.7,.5,.7);glassM.specularPower=140;glassM.backFaceCulling=false;owned.push(glassM);
   const colours=[...new Set(WINDOWS.map((w,i)=>boothColor(i)))],boothKits=colours.map((hex,k)=>{const t=tex('court-booth-'+k,256,256,(g,w,h)=>{const gr=g.createRadialGradient(w*.5,h*.62,8,w*.5,h*.6,w*.7);gr.addColorStop(0,hex);gr.addColorStop(.45,hex+'aa');gr.addColorStop(1,'#12060e');g.fillStyle=gr;g.fillRect(0,0,w,h);});
@@ -64,10 +79,11 @@
     k2.box(strip,.05,.04,bw-.2,.12,bh-.42,0);k2.box(frameM,.2,.25,bw,.05,.12,0);k2.plane(floorGlow,2.4,2.4,bd*.5,.08,0,0,P/2);
     return k2.done('court-booth-'+k);});
   const pier=K();pier.box(frameM,bd+.1,bh+.4,pitch-bw,(bd+.1)/2-.05,(bh+.4)/2,0);const pierKit=pier.done('court-pier');
-  for(const [a,b] of EAST_FACES){S.box(frameM,bd+.1,.4,b-a,X+(bd+.1)/2-.05,Y+bh+.2,mid(a,b));}   // the lintel over the row
-  WINDOWS.forEach((w,i)=>{place(boothKits[colours.indexOf(boothColor(i))],X,Y,w.z);place(pierKit,X,Y,w.z+pitch/2);if(i===0||WINDOWS[i-1].z<w.z-pitch-1)place(pierKit,X,Y,w.z-pitch/2);});
+  const cx=f=>f.x+f.into*((bd+.1)/2-.05);   // the centre of the booth row's frame, set into the block
+  for(const f of WINDOW_FACES)S.box(frameM,bd+.1,.4,f.z1-f.z0,cx(f),Y+bh+.2,mid(f.z0,f.z1));   // the lintel over the row
+  WINDOWS.forEach((w,i)=>{place(boothKits[colours.indexOf(boothColor(i))],w.x,Y,w.z,turn(w));place(pierKit,w.x,Y,w.z+pitch/2,turn(w));if(i===0||WINDOWS[i-1].face!==w.face)place(pierKit,w.x,Y,w.z-pitch/2,turn(w));});
   // the face ends beyond the first and last window of each block
-  for(const [a,b] of EAST_FACES){const ws=WINDOWS.filter(w=>w.z>a&&w.z<b),lo=ws[0].z-pitch/2,hi=ws[ws.length-1].z+pitch/2;if(lo-a>.05)S.box(frameM,bd+.1,bh+.4,lo-a,X+(bd+.1)/2-.05,Y+(bh+.4)/2,mid(a,lo));if(b-hi>.05)S.box(frameM,bd+.1,bh+.4,b-hi,X+(bd+.1)/2-.05,Y+(bh+.4)/2,mid(hi,b));}
+  WINDOW_FACES.forEach((f,fi)=>{const a=f.z0,b=f.z1,ws=WINDOWS.filter(w=>w.face===fi),lo=ws[0].z-pitch/2,hi=ws[ws.length-1].z+pitch/2;if(lo-a>.05)S.box(frameM,bd+.1,bh+.4,lo-a,cx(f),Y+(bh+.4)/2,mid(a,lo));if(b-hi>.05)S.box(frameM,bd+.1,bh+.4,b-hi,cx(f),Y+(bh+.4)/2,mid(hi,b));});
   // ---------- the food court ----------
   const {x0,x1,z0,z1}=PLAZA,yU=Y+U,plinth=mat('court-plinth','#2a2228',{spec:.15}),deck=mat('court-deck','#3a3438',{spec:.4,pow:60});
   // the walkway: a plinth from the ground to the deck (stalls stand at its foot), the deck on top; the flights rise as a stepped ramp
@@ -104,7 +120,7 @@
   STALLS.forEach((st,i)=>flat(washes[i%4],5,5,st.x+Math.sin(st.yaw)*1.4,Y+.03,st.z+Math.cos(st.yaw)*1.4));TABLES.forEach((t,i)=>flat(washes[(i+1)%4],4,5,t.x,Y+.03,t.z));
   // hanging lanterns on cables across the court (one built lantern per colour, instanced)
   const lan=lampCols.map((m,k)=>{const l=K();l.cyl(m,.22,.42,0,0,0,10);l.cyl(dark,.24,.05,0,.23,0,10);l.cyl(dark,.24,.05,0,-.23,0,10);return l.done('court-lantern-'+k);});
-  for(let r=0;r<5;r++){const z=418+r*7.4;S.box(dark,x1-x0,.02,.02,mid(x0,x1),Y+5.2,z);for(let x=x0+2;x<x1-1;x+=3.2){const sag=Math.sin((x-x0)/(x1-x0)*P);place(lan[(r+Math.round(x))%4&3],x,Y+4.95-sag*.9,z);}}
+  for(let r=0;r<5;r++){const z=PLAZA.z0+6+r*7.4;S.box(dark,x1-x0,.02,.02,mid(x0,x1),Y+5.2,z);for(let x=x0+2;x<x1-1;x+=3.2){const sag=Math.sin((x-x0)/(x1-x0)*P);place(lan[(r+Math.round(x))%4&3],x,Y+4.95-sag*.9,z);}}
   // steam over the cookers: soft sprites that rise and fade in a loop
   const steamTex=tex('court-steam',64,64,(g,w,h)=>{const gr=g.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(200,170,190,.32)');gr.addColorStop(1,'rgba(200,170,190,0)');g.fillStyle=gr;g.fillRect(0,0,w,h);},true),steamM=sprite('court-steam',steamTex,false);steamM.alpha=.8;
   const puffs=[];if(!low)STALLS.forEach((st,i)=>{const cx=st.x+Math.cos(st.yaw)*.7+Math.sin(st.yaw)*(-.8),cz=st.z-Math.sin(st.yaw)*.7+Math.cos(st.yaw)*(-.8);for(let k=0;k<3;k++){const p=B.MeshBuilder.CreatePlane('lq-court-steam',{size:.9},scene);p.material=steamM;p.billboardMode=B.Mesh.BILLBOARDMODE_ALL;p.parent=parent;p.isPickable=false;owned.push(p);puffs.push({p,x:cx,z:cz,ph:k/3+i*.13});}});
