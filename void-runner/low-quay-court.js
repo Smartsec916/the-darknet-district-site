@@ -22,8 +22,10 @@
  // The faces carrying windows: each inner block's face on its side passage. into: the direction (x) from the face into the block (the booth's depth).
  const WINDOW_FACES=[...ROWS.map(r=>({side:'west',row:r.id,x:mirrorX(WALK.x1+r.inner),into:1,z0:r.z0,z1:r.z1})),...ROWS.map(r=>({side:'east',row:r.id,x:WALK.x1+r.inner,into:-1,z0:r.z0,z1:r.z1}))];
  // The booths' light (owner, 28 Nov 2026: red, dim and sensual): one colour for the set, a default and not a rule. BOOTH_LIGHT.windows overrides it per window
- // (window index or slot id -> '#rrggbb'). It drives only the booths' own lit back wall, curtain glow, light strip and floor glow; no other Low Quay light reads it. Never white.
- const BOOTH_LIGHT={color:'#8a0f2a',windows:{}};
+ // (window index or slot id -> '#rrggbb'). It drives only the booths' own lit back wall, curtain glow, light strip and floor glow; no other Low Quay light reads it. The key colour is never white.
+ // BOOTH_LIGHT.fill (owner, 28 Nov 2026: "a small amount of white light in each dancing room behind the glass"): a faint white ceiling lamp and floor pool inside
+ // every booth, under the red. amount 0..1 (0 turns it off); a default, not a rule. Glow only: no real light is added.
+ const BOOTH_LIGHT={color:'#8a0f2a',windows:{},fill:{color:'#ffffff',amount:.22}};
  /* WINDOWS, in slot order: the west side's faces from south to north, then the east side's from south to north; along each face from south to north.
     SLOT ids: lq-window-01 .. lq-window-26 (west 01-13: south row 01-04, middle 05-09, north 10-13; east 14-26: south 14-17, middle 18-22, north 23-26).
     They are stable: tests/low-quay-city.test.cjs pins every slot to its side, row and position, so a later layout change that would renumber them fails loudly. */
@@ -77,6 +79,9 @@
     for(const s of [-1,1])k2.box(wallM,bd,bh,.1,bd/2,bh/2,s*bw/2);k2.box(wallM,bd,.1,bw,bd/2,bh-.05,0);k2.box(mat('court-booth-floor','#1a0e14',{spec:.5,pow:80}),bd,.06,bw,bd/2,.03,0);
     k2.box(glassM,.04,bh-.75,bw-.1,.06,.25+(bh-.75)/2,0);for(const s of [-1,1])k2.plane(curM,.9,bh-.8,.35,.3+(bh-.8)/2,s*(bw/2-.5),-P/2);   // the glass, the curtains drawn to the sides
     k2.box(strip,.05,.04,bw-.2,.12,bh-.42,0);k2.box(frameM,.2,.25,bw,.05,.12,0);k2.plane(floorGlow,2.4,2.4,bd*.5,.08,0,0,P/2);
+    const F=BOOTH_LIGHT.fill||{},fa=Math.max(0,Math.min(1,+F.amount||0));
+    if(fa>0){const fh=F.color||'#ffffff',lamp=glow('court-fill-lamp-'+k,fh,.8+fa),pool=sprite('court-fill-pool-'+k,tex('court-fillpool-'+k,128,128,(g,w,h)=>{const gr=g.createRadialGradient(64,64,0,64,64,64),[r,gg,b]=[1,3,5].map(q=>parseInt(fh.slice(q,q+2),16));gr.addColorStop(0,'rgba('+r+','+gg+','+b+','+(fa*1.4).toFixed(2)+')');gr.addColorStop(1,'rgba('+r+','+gg+','+b+',0)');g.fillStyle=gr;g.fillRect(0,0,w,h);},true),true);
+     k2.box(lamp,.5,.03,.5,bd*.55,bh-.12,0);k2.plane(pool,1.6,1.6,bd*.55,.09,0,0,P/2);}   // the faint white lamp in the ceiling and its pool on the floor
     return k2.done('court-booth-'+k);});
   const pier=K();pier.box(frameM,bd+.1,bh+.4,pitch-bw,(bd+.1)/2-.05,(bh+.4)/2,0);const pierKit=pier.done('court-pier');
   const cx=f=>f.x+f.into*((bd+.1)/2-.05);   // the centre of the booth row's frame, set into the block

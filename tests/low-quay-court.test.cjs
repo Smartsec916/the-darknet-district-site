@@ -39,3 +39,7 @@ test('the window booths are lit red by default, from one setting that can be cha
   CO.BOOTH_LIGHT.color='#b0156e';assert.equal(CO.boothColor(0),'#b0156e');}
  finally{CO.BOOTH_LIGHT.color=saved.color;CO.BOOTH_LIGHT.windows=saved.windows;}
 });
+test('every dancer booth has a small white fill under its red key light (owner, 28 Nov 2026); the amount is a setting',()=>{
+ const F=CO.BOOTH_LIGHT.fill;assert.ok(F&&/^#f{6}$/i.test(F.color),'the fill is white');assert.ok(F.amount>0&&F.amount<=.4,'a small amount, not a floodlight: '+F.amount);
+ assert.equal(CO.BOOTH_LIGHT.color.toLowerCase(),'#8a0f2a','the booths stay red');
+ CO.WINDOWS.forEach((w,i)=>assert.notEqual(CO.boothColor(i).toLowerCase(),'#ffffff',w.slot+' key light stays coloured'));});
