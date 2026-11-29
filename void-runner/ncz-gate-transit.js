@@ -24,6 +24,32 @@
   function complete(){set('COMPLETE');for(const fn of deferred.splice(0)){try{fn();}catch(e){try{d.warn?.(e);}catch{}}}}
   const gates=()=>{try{return d.gates?.()||null;}catch{return null;}};
   const here=()=>{const l=d.location();return l&&l.id==='neochinatown'&&l.area==='street'?(Q.valid(l.quarter)||null):null;};
+  /* Read-only observations for a mounted NPC's own gate transaction. Never calls the player exchange or changes a door.
+     The caller must supply the actual mounted actor position and independently check NPC access, mission priority and scan ownership.
+     Cross-quarter foot lanes only; the other side is not observable until that scene is mounted. This is not a clearance receipt. */
+  function observeActorGate(q){
+   try{
+    const quarter=here(),pos=q?.position,finite=p=>Number.isFinite(p?.x)&&Number.isFinite(p?.z);
+    if(!quarter||!finite(pos)||pos.quarter!==quarter||!Q.valid(q.from)||!Q.valid(q.to)||q.from===q.to)return null;
+    const lane=Q.lane(q.lane),gate=lane&&Q.gate(lane.gate);
+    if(!gate||gate.shut||lane.kind!=='foot'||!Q.gatesOf(quarter).includes(gate))return null;
+    const entry=Q.endOf(gate,q.from),exit=entry&&Q.other(entry);
+    if(!entry||gate.ends[exit]?.quarter!==q.to||(quarter!==q.from&&quarter!==q.to))return null;
+    const g=gates(),loc=d.location(),solids=loc?.solids;
+    if(!g||g.quarter!==quarter||!Array.isArray(g.doors?.list)||!Array.isArray(solids)||typeof g.doors.closed!=='function')return null;
+    const doorOpen=end=>{const id=lane.doors[end].id,door=g.doors.list.find(x=>x.id===id),solid=solids.find(x=>x.id===id);
+     return Q.openable(lane,end,quarter)&&door?.can===true&&Number.isFinite(door.open)&&door.open>=.8&&solid?.open===true;};
+    // Both end observations must be just outside the registered door and aligned with its opening.
+    const outside=end=>{const door=lane.doors[end],along=gate.axis==='z'?pos.z-door.z:pos.x-door.x,across=gate.axis==='z'?pos.x-door.x:pos.z-door.z,out=end==='lo'?-along:along;
+     return out>=.6&&out<=2.5&&Math.abs(across)<=door.half-.15;};
+    const me=d.walker(),nearGate=finite(me)&&Q.gatesOf(quarter).some(({rect:[x0,x1,z0,z1]})=>me.x>=x0-2.5&&me.x<=x1+2.5&&me.z>=z0-2.5&&me.z<=z1+2.5);
+    const scanner=g.scanners?.get?.(lane.key);
+    return {lane:lane.key,from:q.from,to:q.to,quarter,playerBusy:busy||d.mode()!=='walking'||!!d.graphicsBusy?.()||!finite(me)||nearGate,
+     atSource:quarter===q.from&&outside(entry),atCentre:Q.atCentre(lane,pos),atDestination:quarter===q.to&&outside(exit),
+     doorsClosed:g.doors.closed()===true,entryOpen:quarter===q.from&&doorOpen(entry),exitOpen:quarter===q.to&&doorOpen(exit),
+     scannerActive:typeof scanner?.on==='boolean'?scanner.on:null};
+   }catch{return null;}
+  }
   // Wait for every door to report shut. `still`: the player (or cab) is still where they must be; if not, the checkpoint is called off.
   async function seal(g,still,name,entryDoor){
    g.doors.secure(true);let until=now()+SEAL_MS,told=false,last=g.doors.openness?.()??null;
@@ -132,7 +158,7 @@
    if(!armed||!Q.atCentre(lane,w))return false;
    return go();
   }
-  return {go,ride,arrive,tick,deferExchange,STATES,get busy(){return busy;},get state(){return phase;},get armed(){return armed;},get lane(){return lastLane;},get lastSwapMs(){return lastSwapMs;},get history(){return history.slice();}};
+  return {go,ride,arrive,tick,deferExchange,observeActorGate,STATES,get busy(){return busy;},get state(){return phase;},get armed(){return armed;},get lane(){return lastLane;},get lastSwapMs(){return lastSwapMs;},get history(){return history.slice();}};
  }
  /* Which quarter an entry to the street lands in: the one asked for, else the one the spawn point stands in, else the one the save remembers (the Port when
     it remembers none: that is where the street has always put a player with no position). */

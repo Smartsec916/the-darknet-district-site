@@ -1,0 +1,38 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict');
+const Q=require('../void-runner/ncz-quarters.js'),T=require('../void-runner/ncz-gate-transit.js');
+const L=Q.lane('north:foot-w'),G=Q.gate(L.gate),from='oldtown',to='avenue',entry=Q.endOf(G,from),exit=Q.other(entry);
+function point(end,quarter){const p=L.doors[end],delta=end==='lo'?-1:1;return {x:p.x+(G.axis==='x'?delta:0),z:p.z+(G.axis==='z'?delta:0),quarter};}
+function world(){
+ const loc={id:'neochinatown',area:'street',quarter:from,solids:[]},me={x:125,z:-75},calls=[];
+ const doors={list:[],closed:()=>doors.list.every(d=>d.open<=.02),secure:()=>calls.push('secure'),release:()=>calls.push('release')};
+ const g={quarter:from,doors,scanners:new Map([[L.key,{on:false}]]),scan:()=>calls.push('scan')};
+ const mount=q=>{loc.quarter=g.quarter=q;doors.list=['lo','hi'].map(end=>({id:L.doors[end].id,can:Q.openable(L,end,q),open:0}));loc.solids=doors.list.map(d=>({id:d.id,open:false}));};
+ mount(from);
+ const ctl=T.create({Q,location:()=>loc,walker:()=>me,mode:()=>'walking',gates:()=>g,enterWalking:()=>calls.push('exchange'),save:()=>calls.push('save')});
+ const observe=(position,patch={})=>ctl.observeActorGate({lane:L.key,from,to,position,...patch});
+ return {loc,me,g,doors,calls,mount,observe};
+}
+test('real gate geometry observes mounted source, centre and destination without moving the player',()=>{
+ const w=world(),start=w.observe(point(entry,from));
+ assert.equal(start.atSource,true);assert.equal(start.atDestination,false);assert.equal(start.playerBusy,false);assert.equal(start.doorsClosed,true);
+ const mid=w.observe({x:L.mid[0],z:L.mid[1],quarter:from});assert.equal(mid.atCentre,true);assert.equal(mid.atDestination,false);
+ assert.equal(w.observe(point(exit,to)),null,'unmounted destination cannot be observed');
+ w.mount(to);const end=w.observe(point(exit,to));assert.equal(end.atDestination,true);assert.equal(end.atSource,false);assert.equal(end.exitOpen,false);
+ assert.deepEqual(w.calls,[]);assert.deepEqual(w.me,{x:125,z:-75});
+});
+test('the raw door sensor and collision solid must both confirm an open exit',()=>{
+ const w=world();w.mount(to);const id=L.doors[exit].id,door=w.doors.list.find(d=>d.id===id),solid=w.loc.solids.find(d=>d.id===id),p=point(exit,to);
+ door.open=.7999;solid.open=true;assert.equal(w.observe(p).exitOpen,false);
+ door.open=.9;solid.open=false;assert.equal(w.observe(p).exitOpen,false);
+ solid.open=true;assert.equal(w.observe(p).exitOpen,true);assert.equal(w.observe(p).doorsClosed,false);
+ w.g.scanners.get(L.key).on=true;assert.equal(w.observe(p).scannerActive,true);assert.deepEqual(w.calls,[]);
+});
+test('actor gate observations fail closed on wrong lanes, stale scene and missing sensors; player occupancy is separate',()=>{
+ const w=world(),p=point(entry,from);
+ for(const patch of [{lane:'north:bay-n'},{lane:'missing'},{to:'port'},{from:to,to:to}])assert.equal(w.observe(p,patch),null);
+ assert.equal(w.observe({...p,x:NaN}),null);assert.equal(w.observe({...p,quarter:to}),null);
+ w.me.x=L.mid[0];w.me.z=L.mid[1];assert.equal(w.observe(p).playerBusy,true);
+ w.g.quarter=to;assert.equal(w.observe(p),null);w.g.quarter=from;
+ w.loc.solids=null;assert.equal(w.observe(p),null);assert.deepEqual(w.calls,[]);
+});
