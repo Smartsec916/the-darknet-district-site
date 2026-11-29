@@ -102,7 +102,7 @@
     let num=along;if((side==='e'||side==='n')!==(num%2===1))num+=1;   // west and south sides even, east and north sides odd
     out.push({id:'apt-'+e.street+'-'+side+'-'+along,street:e.street,side,x:r2(p[0]),z:r2(p[1]),n:e.n.slice(),ry:faceInto(e.n),front,quarter:q,style:styleAt(q,p[0]),number:num,
      name:'No. '+num+', '+(STREET_NAMES[e.street]||e.street)});}}
-  out.push(...containerDoors(),...bizDoors(Q),...CORP_DOORS.map(d=>({...d,n:d.n.slice(),front:d.front.slice()})));if(Q&&CT()&&out.length)cache=out;return out;}
+  out.push(...containerDoors(),...bizDoors(Q),...CORP_DOORS.map(d=>({...d,n:d.n.slice(),front:d.front.slice()})));const quay=node?require('./low-quay.js'):root.VoidLowQuay;out.push(...(quay?.APARTMENT_DOORS||[]));if(Q&&CT()&&quay&&out.length)cache=out;return out;}
  /* THE CORPORATE DISTRICT'S MAINTENANCE DOOR (20 Nov 2026, the owner's Mission 009: "use an existing available mission entrance in the Corporate District"): the locked
     MAINTENANCE DOOR on the back alley (corporate.js corp-back-door, its keypad and camera) as a mission entrance: a location may stand behind it like behind any office door.
     scene 'corporate': the Corporate District's own scene builds the door (corporate-integration.js routes its prompt to the hack and to the location); never a street door. */
@@ -140,7 +140,7 @@
      !Number.isFinite(player.x)||!Number.isFinite(player.z)||Math.hypot(player.x-d.x,player.z-d.z)>=5)return null;
   return {area:'street',quarter:d.quarter,x:player.x,z:player.z};
  }
- function nearestDoor(x,z,max=12,family=null){let best=null,bd=max;for(const d of doors()){if(family&&(d.family||'city')!==family)continue;const k=Math.hypot(d.x-x,d.z-z);if(k<bd){bd=k;best=d;}}return best;}
+ function nearestDoor(x,z,max=12,family=null,quarter=null){let best=null,bd=max;for(const d of doors()){if(quarter?d.quarter!==quarter:['low-quay'].includes(d.quarter))continue;if(family&&(d.family||'city')!==family)continue;const k=Math.hypot(d.x-x,d.z-z);if(k<bd){bd=k;best=d;}}return best;}
 
  // ---------------------------------------------------------------- the interiors (local metres; world = ORIGIN + local)
  const ORIGIN=[600,600],BOUNDS=[700,700],CEIL=2.8,HALL_CEIL=2.7;
