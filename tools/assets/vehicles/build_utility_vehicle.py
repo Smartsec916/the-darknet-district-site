@@ -14,8 +14,7 @@ Node tree (the names are what vehicle.js looks for; every node has an identity r
       wheel_FL / wheel_FR    wheels (spun about X)
     wheel_RL / wheel_RR      rear wheels (spun about X)
 
-Look: an enclosed two-seat cab, cargo bed with a headache rack / roll bar, amber work lights, worn ochre paint with dust and scratches, steel bumpers with
-hazard stripes, a snorkel, a spare wheel. This look is a reversible default (PROPOSED); the game reads the model path from vehicle-rules.js MODEL.
+Look: an faceted two-seat cab, short cargo bed with a lockable toolbox, amber work lights, dusty teal paint, and replaceable graphite bumpers. This look is a reversible default (PROPOSED); the game reads the model path from vehicle-rules.js MODEL.
 Textures are generated here with numpy (no image files are read). Made by Claude for this project; no third-party assets."""
 import bpy, bmesh, math, os, sys
 import numpy as np
@@ -121,8 +120,8 @@ def noise(size, octaves=5, seed=0):
 
 
 def paint_texture(size=512):
-    """Ochre paint: mottled fading, dust rising from the bottom (v = height), scratches through to primer and bare steel."""
-    base = np.array([.50, .31, .12])
+    """Teal paint: mottled fading, dust rising from the bottom (v = height), scratches through to primer and bare steel."""
+    base = np.array([.095, .29, .30])
     n1, n2 = noise(size, 6, 3), noise(size, 4, 9)
     v = np.linspace(0, 1, size)[:, None]                     # image row 0 = bottom of the texture (v = 0) after the flip below
     img = np.ones((size, size, 3)) * base
@@ -244,7 +243,7 @@ def uv_for(mat, p, n):
     return (p[0] / tile, p[1] / tile)
 
 
-def build_object(name, part, mats, pivot=(0, 0, 0), parent=None, bevel=0.0):
+def build_object(name, part, mats, pivot=(0, 0, 0), parent=None, bevel=0.0, relative=False):
     me = bpy.data.meshes.new(name)
     bm = bmesh.new()
     uvl = bm.loops.layers.uv.new('UVMap')
@@ -253,7 +252,8 @@ def build_object(name, part, mats, pivot=(0, 0, 0), parent=None, bevel=0.0):
     for pts, mat, smooth, hint in part.faces:
         if mat not in slots:
             slots.append(mat)
-        P = [p - piv for p in pts]
+        # Wheels are built around (0, 0, 0); their node carries the axle offset.
+        P = pts if relative else [p - piv for p in pts]
         nrm = np.cross(P[1] - P[0], P[2] - P[0])
         if np.linalg.norm(nrm) < 1e-10 and len(P) > 3:
             nrm = np.cross(P[2] - P[0], P[3] - P[0])
@@ -305,111 +305,39 @@ def empty(name, pos, parent=None):
 # ---- the truck ----
 def body():
     B = Part()
-    # Ladder frame and running gear (dark, mostly hidden).
-    for sx in (-1, 1):
-        B.box((sx * .55 - .07, .38, -2.15), (sx * .55 + .07, .55, 2.05), 'chassis')
-    for z in (-1.9, -1.0, 0, 1.0, 1.9):
-        B.box((-.55, .40, z - .05), (.55, .52, z + .05), 'chassis')
+    B.box((-.82, .44, -2.16), (.82, .66, 2.06), 'chassis')
     for z in (AXLE_F, AXLE_R):
-        B.cyl((-TRACK / 2 + .12, WHEEL_R, z), (TRACK / 2 - .12, WHEEL_R, z), .07, 'chassis', 8)
-        B.cyl((0, WHEEL_R, z - .16), (0, WHEEL_R, z + .16), .17, 'chassis', 10)   # differential
-        for sx in (-1, 1):                                                      # leaf springs / dampers
-            B.beam((sx * .55, WHEEL_R + .02, z - .55), (sx * .55, WHEEL_R + .02, z + .55), .08, .06, 'steel')
-            B.cyl((sx * .62, WHEEL_R, z + .12), (sx * .58, .62, z + .2), .035, 'lamp_amber' if False else 'steel', 6)
-    B.cyl((.3, .42, .6), (.3, .42, -2.0), .045, 'steel', 6)                     # exhaust pipe
-    # Cab floor / rocker panels.
-    B.box((-H, .55, -.25), (H, .72, 1.45), 'paint')
-    # Hood and front clip: side profile (z, y), extruded across the width.
-    hood = [(1.42, .55), (2.18, .55), (2.22, .78), (2.12, 1.08), (1.42, 1.16)]
-    B.prism(hood, -H + .04, H - .04, 'paint')
-    B.box((-.62, .62, 2.17), (.62, .98, 2.23), 'chassis')                        # grille panel
-    for i in range(7):
-        x = -.54 + i * .18
-        B.box((x - .035, .66, 2.22), (x + .035, .94, 2.26), 'steel')            # grille bars
-    for sx in (-1, 1):
-        B.box((sx * .76 - .17, .80, 2.18), (sx * .76 + .17, .95, 2.24), 'lamp_warm')   # headlamps
-        B.box((sx * .76 - .2, .77, 2.17), (sx * .76 + .2, .98, 2.2), 'chassis')
-        B.box((sx * .76 - .05, .66, 2.2), (sx * .76 + .05, .72, 2.23), 'lamp_amber')   # indicators
-    B.box((-.3, 1.09, 1.6), (.3, 1.14, 2.0), 'chassis')                         # hood vent
-    # Cab: profile with a raked windscreen; the glass is set in as separate panels.
-    cab = [(-.25, .72), (1.42, .72), (1.42, 1.16), (1.02, 1.86), (-.25, 1.92)]
-    B.prism(cab, -H + .02, H - .02, 'paint')
-    B.box((-H + .02, 1.92, -.3), (H - .02, 1.97, 1.0), 'chassis')               # roof skin
-    # Windows (dark glass, a little proud of the paint).
-    gl = .012
-    wz0, wz1 = 0, 1.0
-    for sx in (-1, 1):
-        x = sx * (H - .02 + gl)
-        pts = [(x, 1.24, wz0), (x, 1.24, 1.3), (x, 1.78, 1.0), (x, 1.82, wz0)]
-        B.quad(pts, 'glass', (sx, 0, 0))
-        B.box((sx * (H - .02) - .02, .76, .62), (sx * (H - .02) + .02, 1.22, .64), 'chassis')   # door shut line
-        B.box((sx * (H - .02) - .03, 1.0, .05), (sx * (H - .02) + .03, 1.03, .2), 'steel')      # handle
-        # mirrors
-        B.beam((sx * (H - .02), 1.32, 1.25), (sx * (H + .2), 1.38, 1.28), .04, .04, 'steel')
-        B.box((sx * (H + .16), 1.3, 1.22), (sx * (H + .26), 1.52, 1.3), 'chassis')
-    # Windscreen: between the A pillars along the raked edge.
-    a, b = np.array((0, 1.2, 1.4)), np.array((0, 1.82, 1.04))
-    nrm = np.array((0, .5, .87))
-    B.quad([(-H + .1, *a[1:] + nrm[1:] * .01), (H - .1, *a[1:] + nrm[1:] * .01), (H - .1, *b[1:] + nrm[1:] * .01), (-H + .1, *b[1:] + nrm[1:] * .01)], 'glass', nrm)
-    B.box((-.04, 1.18, 1.0), (.04, 1.84, 1.44), 'chassis')                    # wiper
-    # Rear window.
-    B.quad([(-.7, 1.28, -.262), (.7, 1.28, -.262), (.7, 1.78, -.262), (-.7, 1.78, -.262)], 'glass', (0, 0, -1))
-    # Snorkel up the passenger A pillar.
-    B.cyl((H + .06, .9, 1.3), (H + .06, 1.9, 1.15), .06, 'chassis', 8)
-    B.cyl((H + .06, 1.9, 1.15), (H + .06, 1.98, 1.32), .08, 'chassis', 8)
-    # Roof light bar: four warm work lamps and an amber beacon.
-    B.box((-.75, 1.97, .8), (.75, 2.02, .9), 'steel')
-    for x in (-.6, -.2, .2, .6):
-        B.box((x - .12, 2.0, .86), (x + .12, 2.14, .96), 'chassis')
-        B.box((x - .1, 2.02, .955), (x + .1, 2.12, .97), 'lamp_warm')
-    B.cyl((0, 1.97, .2), (0, 2.1, .2), .1, 'lamp_amber', 10)
-    B.cyl((0, 1.97, .2), (0, 2.0, .2), .13, 'chassis', 10)
-    # Bed: floor, sides, tailgate (bedliner inside, paint outside).
-    B.box((-H, .72, -2.2), (H, .85, -.32), 'bedliner')
-    for sx in (-1, 1):
-        B.box((sx * H - (.06 if sx > 0 else 0), .85, -2.2), (sx * H + (0 if sx > 0 else .06), 1.32, -.32), 'paint')
-        B.box((sx * H - .08 * (sx > 0), 1.32, -2.2), (sx * H + .08 * (sx < 0), 1.36, -.32), 'steel')        # bed rail cap
-        for z in (-1.9, -1.2, -.6):
-            B.box((sx * (H + .015) - .02, 1.1, z - .03), (sx * (H + .015) + .02, 1.3, z + .03), 'steel')   # tie-down cleats
-    B.box((-H, .85, -.38), (H, 1.32, -.32), 'paint')                            # bulkhead
-    B.box((-H, .75, -2.26), (H, 1.3, -2.2), 'paint')                            # tailgate
-    B.box((-.4, 1.0, -2.29), (.4, 1.12, -2.26), 'chassis')                      # tailgate latch panel
-    for sx in (-1, 1):
-        B.box((sx * .78 - .1, .86, -2.3), (sx * .78 + .1, 1.08, -2.25), 'lamp_red')
-    # Headache rack / roll bar behind the cab, with two amber work lights facing back.
-    for sx in (-1, 1):
-        B.beam((sx * .82, 1.32, -.42), (sx * .82, 2.12, -.42), .07, .07, 'steel')
-        B.beam((sx * .82, 2.12, -.42), (sx * .82, 1.36, -1.25), .06, .06, 'steel')
-        B.box((sx * .62 - .1, 2.08, -.5), (sx * .62 + .1, 2.2, -.44), 'chassis')
-        B.box((sx * .62 - .08, 2.1, -.512), (sx * .62 + .08, 2.18, -.5), 'lamp_amber')
-    B.beam((-.86, 2.12, -.42), (.86, 2.12, -.42), .07, .07, 'steel')
-    for x in (-.4, 0, .4):
-        B.beam((x, 1.36, -.42), (x, 2.12, -.42), .03, .03, 'steel')
-    # Spare wheel lying in the bed against the bulkhead, cargo.
-    B.cyl((.35, .86, -.95), (.35, 1.14, -.95), .42, 'rubber', 16)
-    B.cyl((.35, 1.14, -.95), (.35, 1.16, -.95), .24, 'rim', 12)
-    B.box((-.8, .85, -2.05), (-.2, 1.25, -1.45), 'canvas')                      # tarp-covered crate
-    B.box((-.78, 1.25, -2.0), (-.22, 1.27, -1.5), 'chassis')
-    for k in range(3):                                                          # jerry cans
-        z = -2.0 + k * .26
-        B.box((.12, .85, z), (.32, 1.25, z + .2), 'lamp_red' if False else 'chassis')
-        B.box((.18, 1.25, z + .06), (.26, 1.3, z + .14), 'steel')
-    B.box((-.85, .85, -1.25), (-.35, 1.05, -.7), 'steel')                       # toolbox
-    # Bumpers (steel, hazard-striped faces), tow hooks, side steps, flares, mud flaps.
-    B.box((-1.0, .5, 2.22), (1.0, .76, 2.42), 'steel')
-    B.box((-.9, .52, 2.42), (.9, .74, 2.425), 'hazard')
-    for sx in (-1, 1):
-        B.cyl((sx * .55, .55, 2.42), (sx * .55, .55, 2.52), .05, 'lamp_red', 6)
-    B.box((-.98, .5, -2.48), (.98, .72, -2.28), 'steel')
-    B.box((-.9, .52, -2.485), (.9, .7, -2.48), 'hazard')
-    for sx in (-1, 1):
-        B.box((sx * H - (.0 if sx < 0 else .0) - .08 * (sx > 0), .42, .0), (sx * H + .08 * (sx < 0), .48, 1.0), 'steel')     # side step
-        B.box((sx * (H + .1) - .1, .44, -.05), (sx * (H + .1) + .1, .5, 1.05), 'steel')
+        B.cyl((-1, WHEEL_R, z), (1, WHEEL_R, z), .075, 'chassis', 12)
+        B.cyl((0, WHEEL_R, z - .13), (0, WHEEL_R, z + .13), .17, 'steel', 12)
+    B.prism([(-.38, .67), (2.18, .67), (2.13, 1.07), (1.25, 1.22),
+             (.70, 1.86), (-.03, 1.97), (-.42, 1.86)], -.89, .89, 'paint')
+    B.prism([(-.38, 1.84), (.68, 1.84), (.60, 1.97), (-.14, 2.01)], -.91, .91, 'chassis')
+    B.quad([(-.81, 1.24, 1.25), (.81, 1.24, 1.25), (.75, 1.83, .72), (-.75, 1.83, .72)],
+           'glass', (0, .45, .88))
+    for side in (-1, 1):
+        x = side * .904
+        B.quad([(x, 1.26, -.28), (x, 1.26, 1.14), (x, 1.80, .65), (x, 1.84, -.25)],
+               'glass', (side, 0, 0))
+        B.box((x-.035, 1.08, .21), (x+.035, 1.125, .4), 'steel')
+        B.box((x-.10, .41, -.26), (x+.10, .52, .91), 'steel')
+        B.box((x-.065, .70, -2.18), (x+.065, 1.15, -.42), 'paint')
         for z in (AXLE_F, AXLE_R):
-            flare = [(z - .62, .62), (z + .62, .62), (z + .5, .98), (z, 1.06), (z - .5, .98)]
-            x0, x1 = (sx * H, sx * (H + .12)) if sx > 0 else (sx * (H + .12), sx * H)
-            B.prism(flare, x0, x1, 'chassis')
-            B.box((sx * (H - .2) - .1 * (sx < 0), .3, z - .66), (sx * (H - .2) + .1 * (sx > 0), .62, z - .63), 'rubber')   # mud flap
+            B.prism([(z-.59, .68), (z+.59, .68), (z+.47, .96),
+                     (z+.25, 1.07), (z-.28, 1.07), (z-.48, .96)],
+                    x-.055, x+.055, 'chassis')
+    B.box((-.82, .67, -2.18), (.82, .79, -.43), 'bedliner')
+    B.box((-.89, .67, -2.25), (.89, 1.12, -2.14), 'paint')
+    B.box((-.76, .79, -.96), (.76, 1.11, -.48), 'steel')
+    B.box((-.43, 1.12, -.93), (.39, 1.165, -.49), 'chassis')
+    B.box((-.99, .49, 2.07), (.99, .73, 2.43), 'chassis')
+    B.box((-.98, .49, -2.46), (.98, .69, -2.23), 'chassis')
+    B.box((-.87, .80, 2.13), (.87, .94, 2.20), 'steel')
+    for side in (-1, 1):
+        x = side*.68
+        B.box((x-.17, .88, 2.19), (x+.17, .97, 2.226), 'lamp_warm')
+        B.box((x-.13, .87, -2.28), (x+.13, .96, -2.244), 'lamp_red')
+        B.box((x-.085, 1.99, .20), (x+.085, 2.07, .44), 'lamp_amber')
+    B.box((-.32, .54, 2.426), (.32, .69, 2.441), 'hazard')
     return B
 
 
@@ -469,7 +397,7 @@ def main():
         if name[0] == 'F':
             parent = empty('steer_' + name, (x, WHEEL_R, z), root)
             objs.append(parent)
-        objs.append(build_object('wheel_' + name, wheel(side), mats, (x, WHEEL_R, z), parent))
+        objs.append(build_object('wheel_' + name, wheel(side), mats, (x, WHEEL_R, z), parent, relative=True))
     bpy.ops.object.select_all(action='DESELECT')
     for o in objs:
         o.select_set(True)
