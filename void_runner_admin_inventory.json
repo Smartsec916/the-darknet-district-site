@@ -61829,7 +61829,7 @@
       "spawn"
     ]
   },
-  "revision": "8e9ca6b5a955300e",
+  "revision": "daf4f1be8ef599bf",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -81472,19 +81472,19 @@
     },
     {
       "source": "void-runner/pixel-neon.js",
-      "line": 237,
+      "line": 296,
       "text": "slotEntry=shared.conversationAt(script,routineEdits,slotContext,Math.round(p.legStart),p.visit)?.entry;",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/pixel-neon.js",
-      "line": 404,
+      "line": 480,
       "text": "if(!shared.valid(edits))return {problem:'Check the conversation action settings.'};",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/pixel-neon.js",
-      "line": 406,
+      "line": 482,
       "text": "if(!script.length)return {problem:'The conversation recordings are unavailable.'};",
       "kind": "source-reference"
     },
@@ -84009,7 +84009,7 @@
     "void-runner/missiles.js": "93cf62bef160ca18ee2293b6df654447e5a0b3851f2b0ecf65bc472e7ebf2a8d",
     "void-runner/mission-blocks-view.js": "8b506f0eb062f07591d8d5b26b264fa56ceba8aff0fdde6b1802a4099e35054c",
     "void-runner/mission-blocks.js": "1af9c0a679b9b1503b92760f1110decd16cf68f5719cabfa320bbab98d94364a",
-    "void-runner/mission-content.js": "13aeeebfa27f465f4eea086c953a74f750cd7065b3b0b77aefa9acfbc0a7e921",
+    "void-runner/mission-content.js": "bec5b9843b3cf6fd14d5d0fe8b43758f785d97fdbdcf545bb232207efe63bf99",
     "void-runner/mission-editor-guide.js": "9e04141f7f9c444414cbdc9846be4940344aca0d7ca2e236ba81a67cbe19d1cf",
     "void-runner/mission-editor.js": "f6a26bd32dfd465404108f54627290fd7ddb9577fb3f8e5245c5c5963efa3225",
     "void-runner/mission-givers.js": "4eb623008b4a95f5fb638483ab22d6300ccc8411fb3a6afc9f524725c402892d",
@@ -84059,7 +84059,7 @@
     "void-runner/npc-behaviour.js": "6775dd9da8524828963be74a3ec45ba24c0dbd324d86889438a303533f3021db",
     "void-runner/npc-companion-import.js": "0b2421c102f2534e70748579888c98cf42984a82ab540c448d32f58b83d4f131",
     "void-runner/npc-device.js": "85d27c373ea77fe3e150fb5d8999b1e90bdfad649856ed14470f61e5a232f263",
-    "void-runner/npc-editor.js": "de33805cd5b78aeb5eda724904918bb7e66ab815869fec484b0dca1ef700f9a0",
+    "void-runner/npc-editor.js": "951184d9ba0495770f3f943fa962de67433d22f7c73dcec7bccbe478fc377557",
     "void-runner/npc-escort-across.js": "a1c21e16ceaf86318ff57077c2f31475645ff02d4bec45816fcf9e97428f5aa4",
     "void-runner/npc-escort-indoors.js": "822721e1aa6390e8746040b3c7956dde5d8228da9c7b6507564ac4ce0f279939",
     "void-runner/npc-escort.js": "98cbd375e54499812db35c2b3f42103012a5cc4b8ff9a5624a86d147eff10bb4",
@@ -84082,7 +84082,7 @@
     "void-runner/personal-device.js": "22ae17214a0a7951300b71908da1853bc7fd64eae73ac34e2ba40989938f05e1",
     "void-runner/personal-hud.js": "a9126fc52339462d86eb60228b6fbfe96deb02b57df991b13e57514b486d6be5",
     "void-runner/pilot-flight.js": "81d1478343c5cb3b0d4db602b75e8103811c811fa692e0ec0be3ac3d185a30cb",
-    "void-runner/pixel-neon.js": "41192cc6dd889113e7ebc05833119e505172c51170267555b7d98561fc0a7001",
+    "void-runner/pixel-neon.js": "a8d9d5f586a972e30fa45a344dd7f593d53af9ab610effdbebc76931497d3c1d",
     "void-runner/places.js": "80089c209c7cd633a40db485a8eeb80082542245ec42060d7a0445aa5fc509c2",
     "void-runner/planet-landing.js": "67b2111aa65ec14b409c8c74a9110751ca7bde8335cbcfba430c61bde5dc1682",
     "void-runner/planets.js": "d7e09f3f8af53f791c91368925b8b96f52d5f26f63a9623cda262e065f5413c7",

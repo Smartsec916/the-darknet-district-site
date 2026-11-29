@@ -280,7 +280,13 @@ def _pixel_vr_valid(config):
     sequences = config.get('sequences')
     if not isinstance(sequences, list) or not 1 <= len(sequences) <= 12:
         return False
-    names = ('cowgirlf', 'rodeof', 'teddyf', 'bananaf', 'missf', 'pgf', 'doggyf', 'doubleactf1')
+    if 'version' not in config:
+        names = ('cowgirlf', 'rodeof', 'teddyf', 'bananaf', 'missf', 'pgf', 'doggyf', 'doubleactf1')
+    elif type(config['version']) is int and config['version'] == 2:
+        names = ('doubleactf1', 'cowgirlf', 'rublegf', 'ridef', 'screwf', 'fingerspankf',
+                 'doggypumpf', 'rodeof', 'teddyf', 'bananaf', 'skyf', 'spreadf', 'laybf')
+    else:
+        return False
     for s in sequences:
         if not isinstance(s, dict) or type(s.get('weight')) is not int or not 0 <= s['weight'] <= 100:
             return False

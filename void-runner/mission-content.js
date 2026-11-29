@@ -166,7 +166,7 @@
   if(content.pairDialogue!=null&&!(typeof module!=='undefined'?require('./shared-activities.js'):root.VoidGroupActivities)?.valid(content.pairDialogue))err('Check the shared dialogue actions.');
   if(content.pixelVR!=null){
    const api=typeof module!=='undefined'?require('./pixel-neon.js'):root.VoidPixelNeon;
-   if(!api?.validVR(content.pixelVR))err('Check the Pixel VR sequence settings.');
+   if(!api?.validVR(content.pixelVR)&&!api?.validLegacyVR(content.pixelVR))err('Check the Pixel VR sequence settings.');
   }
   if(content.rookFreight!=null){
    const freight=typeof module!=='undefined'?require('./rook-cargo-gen.js'):root.VoidRookCargoGen;
