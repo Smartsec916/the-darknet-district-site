@@ -106,3 +106,53 @@ test('mission waiting takes precedence over a scheduled cross-area journey',()=>
  assert.deepEqual({x:planned.x,z:planned.z},{x:waiting.x,z:waiting.z});
  assert.equal(P.scheduledScenePlan(REV,planned,new Set([planned.area])),planned);
 });
+
+/* Arrival in an active scene is only a projection. Reaching a departure point
+   must not itself advance the actor to the next area. The next runtime
+   increment needs explicit crossing authority and durable per-actor progress. */
+test('projected source and intermediate legs walk to their registered departures and wait',()=>{
+ const E=require('../void-runner/npc-escort'),S=require('../void-runner/ncz-street-pair');
+ const day={mode:'original',tier:2,schedule:[
+  stay('08:00','12:00','laundry'),
+  stay('12:00','18:00','district-hall',{cross:true})
+ ]};
+ const from=place('laundry'),to=place('district-hall');
+ const route=E.areaRoute(REV,{...from,area:A.areaOf(from)},{...to,area:A.areaOf(to)});
+ assert.ok(route?.length>=2);
+ const planned=P.planNow(REV,{plan:day,minute:13*60});
+ const before={area:globalThis.VoidNPCAreas,escort:globalThis.VoidNPCEscort,paths:globalThis.VoidNPCPaths};
+ Object.assign(globalThis,{VoidNPCAreas:A,VoidNPCEscort:E,VoidNPCPaths:P});
+ try{
+  for(let i=0;i<route.length;i++){
+   const {a,link}=route[i],start=i?route[i-1].link.ends[a].ahead:from;
+   const target=link.ends[a].wait,projected=P.scheduledScenePlan(REV,planned,new Set([a]));
+   const actor={who:REV,mode:'plan-go',x:start.x,z:start.z,yaw:0};
+   let walked=0,steps=0;
+   for(;steps<10000&&actor.mode!=='plan-do';steps++){
+    const x=actor.x,z=actor.z;
+    S.routineStep(actor,.1,()=>.25,S.config,{plan:projected});
+    const delta=Math.hypot(actor.x-x,actor.z-z);
+    assert.ok(delta<=S.config.speed*.1+.021,'bounded walking step in '+a);
+    walked+=delta;
+   }
+   assert.ok(steps<10000,'reached departure in '+a);
+   assert.ok(walked>0,'physical approach in '+a);
+   assert.deepEqual({x:actor.x,z:actor.z},{x:target.x,z:target.z});
+   for(let t=0;t<300;t++)S.routineStep(actor,.1,()=>.25,S.config,{plan:projected});
+   assert.deepEqual({x:actor.x,z:actor.z},{x:target.x,z:target.z},'wait without inventing a crossing');
+   assert.equal(actor.planKey,projected.key);
+  }
+ }finally{Object.assign(globalThis,{VoidNPCAreas:before.area,VoidNPCEscort:before.escort,VoidNPCPaths:before.paths});}
+});
+
+test('route selection can reject a registered itinerary link without synthesizing a transfer',()=>{
+ const E=require('../void-runner/npc-escort');
+ const a=place('laundry'),b=place('district-hall');
+ const from={...a,area:A.areaOf(a)},to={...b,area:A.areaOf(b)};
+ const ordinary=E.areaRoute(REV,from,to);
+ assert.ok(ordinary?.length>=2);
+ const denied=ordinary[0].link.id;
+ const alternative=E.areaRoute(REV,from,to,l=>l.id!==denied);
+ if(alternative)assert.ok(alternative.every(({link})=>link.id!==denied));
+ assert.equal(E.areaRoute(REV,from,to,()=>false),null);
+});
