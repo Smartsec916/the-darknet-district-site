@@ -73,7 +73,7 @@
 </head>
 <body>
   <div class="frame">
-    <img id="keeper" class="keeper" src="assets/shop_addmen.webp" alt="Add-Men">
+    <img id="keeper" class="keeper" data-src="assets/shop_addmen.webp" alt="Add-Men">
 
     <div class="badge">Balance → <span class="lbl" id="balLbl">BTC:0</span></div>
 
@@ -99,6 +99,12 @@
   </div>
 
   <script type="module">
+    import { assetUrl } from '../void-runner/asset-url.js';
+    const keeperImage = document.getElementById('keeper');
+    assetUrl(keeperImage.dataset.src).then(src => {
+      if (src !== keeperImage.dataset.src) keeperImage.crossOrigin = 'anonymous';
+      keeperImage.src = src;
+    });
     import { getRunN, setRunN, getRunO, setRunO, goTo } from './engine.js';
 
     let btc = getRunN('playerBTC', 0);

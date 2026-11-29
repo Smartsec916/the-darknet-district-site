@@ -129,6 +129,11 @@
     "size": 1439970,
     "sha256": "21d9d2c4bbe0657b94bfa49c13f395bae135df2f38ac8a2a712a13a6068bc6ea"
   },
+  "blackout-protocol/assets/shop_addmen.webp": {
+    "key": "sha256/c47e3c6ec0924d8dd6b5564e7f62128cfdd58d252749f8273d2c038e931857ba/shop_addmen.webp",
+    "size": 1102210,
+    "sha256": "c47e3c6ec0924d8dd6b5564e7f62128cfdd58d252749f8273d2c038e931857ba"
+  },
   "blackout-protocol/assets/shop_door_neon.webp": {
     "key": "sha256/aa787cdbe1c3b3a84a150d71b214a726847221c3e37ab9c766520b85befd67bd/shop_door_neon.webp",
     "size": 2058406,
@@ -148,6 +153,56 @@
     "key": "sha256/b7cc5858668b10cd81823e7c2071b549816bf830c2b5e812c28c54fa63f115ec/Zen.webp",
     "size": 1716678,
     "sha256": "b7cc5858668b10cd81823e7c2071b549816bf830c2b5e812c28c54fa63f115ec"
+  },
+  "void-runner/assets/models/anchorage/anchorage-belt.glb": {
+    "key": "sha256/d4425151598a73ce20c55ca406750792bacb44e9e578e6f9cf6ea728ae1c2cc4/anchorage-belt.glb",
+    "size": 9605244,
+    "sha256": "d4425151598a73ce20c55ca406750792bacb44e9e578e6f9cf6ea728ae1c2cc4"
+  },
+  "void-runner/assets/models/ships/challenger.glb": {
+    "key": "sha256/bbc0c90cf543694231aa548b158b746aa8357da67fa2ccf0a90396d26e098ed4/challenger.glb",
+    "size": 265464,
+    "sha256": "bbc0c90cf543694231aa548b158b746aa8357da67fa2ccf0a90396d26e098ed4"
+  },
+  "void-runner/assets/models/ships/imperial.glb": {
+    "key": "sha256/92ce2a05713047c20657b0f03958909a8197df6edcbb83c6eca9003a8149e72d/imperial.glb",
+    "size": 287780,
+    "sha256": "92ce2a05713047c20657b0f03958909a8197df6edcbb83c6eca9003a8149e72d"
+  },
+  "void-runner/assets/models/ships/insurgent.glb": {
+    "key": "sha256/9baf70ccf48b195cef1359c64e4d57a2d558dcb8e72b618cd852a17a7f93a584/insurgent.glb",
+    "size": 364924,
+    "sha256": "9baf70ccf48b195cef1359c64e4d57a2d558dcb8e72b618cd852a17a7f93a584"
+  },
+  "void-runner/assets/models/ships/striker.glb": {
+    "key": "sha256/1333764842465b043b3ef51091a30ff425d8fdc1afa22c19c81388ce84852e1e/striker.glb",
+    "size": 341152,
+    "sha256": "1333764842465b043b3ef51091a30ff425d8fdc1afa22c19c81388ce84852e1e"
+  },
+  "void-runner/assets/models/stations/foundry-surroundings.glb": {
+    "key": "sha256/6d76b796cc99e47a4674433e6d2f007c92a9de6ccf3912c724bd30d6308231e0/foundry-surroundings.glb",
+    "size": 2273268,
+    "sha256": "6d76b796cc99e47a4674433e6d2f007c92a9de6ccf3912c724bd30d6308231e0"
+  },
+  "void-runner/assets/models/stations/meridian-surroundings.glb": {
+    "key": "sha256/85395cff78d0ff045ba940799f6a671b41de868bd8bbe1aaa5534b9f2754fc7c/meridian-surroundings.glb",
+    "size": 2421556,
+    "sha256": "85395cff78d0ff045ba940799f6a671b41de868bd8bbe1aaa5534b9f2754fc7c"
+  },
+  "void-runner/assets/models/stations/rusthaven-surroundings.glb": {
+    "key": "sha256/ada160bb9b8df6bc4e703a56253beba841ac0a4daa8691ca8ce5c8196a848572/rusthaven-surroundings.glb",
+    "size": 1358340,
+    "sha256": "ada160bb9b8df6bc4e703a56253beba841ac0a4daa8691ca8ce5c8196a848572"
+  },
+  "void-runner/assets/models/vantor/vantor-cavern.glb": {
+    "key": "sha256/b6ff7bbf6ddb74c676093b444a5512b11cac875d407a8137f25808cf6837db23/vantor-cavern.glb",
+    "size": 12557324,
+    "sha256": "b6ff7bbf6ddb74c676093b444a5512b11cac875d407a8137f25808cf6837db23"
+  },
+  "void-runner/assets/models/vantor/vantor-relay.glb": {
+    "key": "sha256/bf41edfc45c21da9d8b4df0fe48147d8d82755a8d74fb693fc4ff1306c318dca/vantor-relay.glb",
+    "size": 5438152,
+    "sha256": "bf41edfc45c21da9d8b4df0fe48147d8d82755a8d74fb693fc4ff1306c318dca"
   },
   "void-runner/assets/models/vesper/vesper-facility.glb": {
     "key": "sha256/18fe545d7ae85bbab8e6894498eb31453079383a0e59c2910f4100e24e8542cc/vesper-facility.glb",
