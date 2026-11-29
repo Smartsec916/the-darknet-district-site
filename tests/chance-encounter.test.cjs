@@ -227,11 +227,11 @@ test('timeline animation playback uses the speed of each action', async () => {
 test('encounter clips crossfade without restarting a loop or leaving a frame observer behind',()=>{
  const B=require('../void-runner/vendor/babylon-8.26.0.js');
  const source=require('node:fs').readFileSync(require.resolve('../void-runner/chance-encounter-game.js'),'utf8');
- const context={addEventListener(){},setInterval(){}};
+ let time=0;
+ const context={performance:{now:()=>time},addEventListener(){},setInterval(){}};
  require('node:vm').runInNewContext(source.replace('root.VoidEncounterGame={','root.VoidEncounterGame={play,'),context);
  const engine3d=new B.NullEngine(),scene=new B.Scene(engine3d);
  try{
-  engine3d.getDeltaTime=()=>120;
   const parent=new B.TransformNode('cast',scene);
   const make=(name,end)=>{
    const group=new B.AnimationGroup(name,scene);
@@ -250,9 +250,11 @@ test('encounter clips crossfade without restarting a loop or leaving a frame obs
   play(figure,'gesture',false);
   assert.equal(idle.isPlaying,true);
   assert.equal(gesture.weight,0);
+  time+=120;
   scene.onBeforeAnimationsObservable.notifyObservers(scene);
   assert.equal(idle.weight,.5);
   assert.equal(gesture.weight,.5);
+  time+=120;
   scene.onBeforeAnimationsObservable.notifyObservers(scene);
   assert.equal(idle.isPlaying,false);
   assert.equal(gesture.weight,1);

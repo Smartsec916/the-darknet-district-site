@@ -62,7 +62,8 @@
    const incomingWeight=alreadyPlaying?(clip.weight<0?1:clip.weight):0;
    const weights=outgoing.map(group=>group.weight<0?1:group.weight);
    clip.weight=incomingWeight;
-   let elapsed=0,frame,dispose;
+   const started=performance.now();
+   let frame,dispose;
    const cancel=()=>{
     scene.onBeforeAnimationsObservable.remove(frame);
     figure.parent.onDisposeObservable.remove(dispose);
@@ -70,8 +71,7 @@
    };
    frame=scene.onBeforeAnimationsObservable.add(()=>{
     if(!clip.isPlaying){cancel();for(const group of outgoing)group.stop();return;}
-    elapsed+=scene.getEngine().getDeltaTime();
-    const t=Math.min(1,elapsed/CLIP_BLEND_MS),mix=t*t*(3-2*t);
+    const t=Math.min(1,(performance.now()-started)/CLIP_BLEND_MS),mix=t*t*(3-2*t);
     clip.weight=incomingWeight+(1-incomingWeight)*mix;
     outgoing.forEach((group,i)=>{group.weight=weights[i]*(1-mix);});
     if(t===1){cancel();for(const group of outgoing)group.stop();}
