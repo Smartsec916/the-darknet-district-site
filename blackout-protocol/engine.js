@@ -64,13 +64,10 @@ export function postScore(score=0){
 // ====== assets ======
 let assetResolver;
 async function IMG(src){
-  if(location.origin==='http://127.0.0.1:5187'){
-    assetResolver ||= import('../void-runner/asset-url.js');
-    const {assetUrl}=await assetResolver;
-    const resolved=await assetUrl(src);
-    if(resolved!==src)return loadImage(resolved,true);
-  }
-  return loadImage(src,false);
+  assetResolver ||= import('../void-runner/asset-url.js');
+  const {assetUrl}=await assetResolver;
+  const resolved=await assetUrl(src);
+  return loadImage(resolved,resolved!==src);
 }
 function loadImage(src,cors){ return new Promise((res,rej)=>{ const i=new Image(); if(cors)i.crossOrigin="anonymous"; i.onload=()=>res(i); i.onerror=rej; i.src=src; }) }
 

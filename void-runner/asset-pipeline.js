@@ -110,7 +110,7 @@
     const packed = url.pathname.endsWith('.vrpak');
     if (url.origin !== location.origin || !(packed || url.pathname.endsWith('.glb'))) throw Error('Model must be a locally hosted GLB.');
     let source=url.href;
-    if(!packed&&!def.localBuffer&&location.origin==='http://127.0.0.1:5187'){
+    if(!packed&&!def.localBuffer){
       const {assetUrl}=await import('./asset-url.js');
       source=await assetUrl(source);
     }
