@@ -1,0 +1,72 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict');
+const Q=require('../void-runner/ncz-quarters.js'),T=require('../void-runner/ncz-gate-transit.js');
+require('../void-runner/ncz-gates.js');
+const {mountedActorPositions,doorWantsOpen}=globalThis.VoidGates;
+const L=Q.lane('north:foot-w'),G=Q.gate(L.gate),from='oldtown',to='avenue',entry=Q.endOf(G,from),exit=Q.other(entry);
+const outside=(end,quarter,n=1)=>{const p=L.doors[end],v=end==='lo'?-n:n;return {x:p.x+(G.axis==='x'?v:0),z:p.z+(G.axis==='z'?v:0),quarter};};
+function fixture(retreat){
+ const loc={id:'neochinatown',area:'street',quarter:from,solids:[]},me={x:125,z:-75,yaw:0},calls=[];
+ let clock=0,waits=0,mode='walking',ctl,token;
+ const node={position:outside(entry,from),isEnabled:()=>true},people=new Map([['iris',{node}]]);
+ let g;
+ function mount(quarter){
+  loc.quarter=quarter;
+  const list=['lo','hi'].map(end=>({...L.doors[end],axis:G.axis==='z'?'x':'z',foot:true,can:Q.openable(L,end,quarter),open:0,kick:0,hold:false}));
+  loc.solids=list.map(d=>({id:d.id,open:false}));
+  const doors={list,secured:false,secure(on){this.secured=on;if(on)for(const d of list){d.kick=0;d.hold=false;}},closed:()=>list.every(d=>d.open<=.02&&loc.solids.find(s=>s.id===d.id)?.open===false),openness:()=>list.reduce((sum,d)=>sum+d.open,0),
+   release(id,seconds=6){const d=list.find(d=>d.id===id&&d.can);if(!d)return false;d.kick=seconds;calls.push(['release',quarter,id,seconds]);return true;}};
+  g={quarter,doors,scanners:new Map([[L.key,{on:false}]]),scan(key,on){assert.equal(key,L.key);if(on){assert.equal(doors.closed(),true,'scanner must not start before every door is sealed');assert.equal(doors.secured,true);}this.scanners.get(key).on=on;calls.push(['scan',quarter,on]);return true;}};
+ }
+ function advanceDoor(dt){
+  for(const d of g.doors.list){
+   d.kick=Math.max(0,d.kick-dt);
+   const want=doorWantsOpen(d,g.doors.secured,{},mountedActorPositions(people));
+   d.open=Math.max(0,Math.min(1,d.open+(want?1:-1)*dt*1.5));
+   loc.solids.find(s=>s.id===d.id).open=d.open>=.8;
+  }
+ }
+ mount(from);
+ ctl=T.create({Q,now:()=>clock,mode:()=>mode,walker:()=>me,location:()=>loc,gates:()=>g,streetKey:()=> 'street',
+  sleep:async ms=>{
+   clock+=ms;
+   if(g.doors.secured&&g.quarter===from&&!g.scanners.get(L.key).on){
+    waits++;
+    assert.equal(ctl.refreshActorGateClaim(token,node.position),null,'player transaction revoked NPC token');
+    if(waits<=3){assert.equal(g.doors.list.find(d=>d.id===L.doors[entry].id).open,1);assert.equal(calls.some(c=>c[0]==='scan'),false);}
+    if(retreat&&waits===3)node.position=outside(entry,from);
+   }
+   advanceDoor(ms/1000);
+  },
+  freeze:()=>{mode='preparing';},overlay:{show:()=>calls.push(['show']),hide:async()=>calls.push(['hide'])},
+  enterWalking:async(key,opts)=>{assert.equal(key,'street');calls.push(['exchange',opts.quarter]);mount(opts.quarter);people.clear();mode='walking';},
+  save:()=>calls.push(['save']),warn:e=>{throw e;}
+ });
+ const req={actor:'iris',lane:L.key,from,to,position:node.position};
+ token=ctl.claimActorGate(req);assert.ok(token);assert.equal(ctl.requestActorGateEntry(token,node.position),true);
+ // Simulate the actuator advancing until its real door-decision helper reports a traversable opening.
+ advanceDoor(.7);
+ assert.equal(g.doors.list.find(d=>d.id===L.doors[entry].id).open,1);
+ node.position={x:L.doors[entry].x,z:L.doors[entry].z,quarter:from};
+ assert.ok(ctl.refreshActorGateClaim(token,node.position));
+ me.x=L.mid[0];me.z=L.mid[1];
+ return {ctl,loc,me,node,calls,get gate(){return g;},get waits(){return waits;},token};
+}
+test('player preemption waits for mounted NPC retreat, then scans and exchanges exactly once',async()=>{
+ const w=fixture(true);
+ assert.equal(await w.ctl.go(),true);
+ assert.ok(w.waits>=3);assert.equal(w.loc.quarter,to);assert.equal(w.ctl.busy,false);
+ assert.deepEqual(w.calls.filter(c=>c[0]==='exchange'),[['exchange',to]]);
+ assert.deepEqual(w.calls.filter(c=>c[0]==='save'),[['save']]);
+ assert.deepEqual(w.calls.filter(c=>c[0]==='scan'),[['scan',from,true],['scan',to,true],['scan',to,false]]);
+ assert.equal(w.ctl.refreshActorGateClaim(w.token,w.node.position),null);
+});
+test('player seal times out safely if the mounted NPC remains in the doorway',async()=>{
+ const w=fixture(false),before={...w.me};
+ assert.equal(await w.ctl.go(),false);
+ assert.equal(w.ctl.state,'RECOVERY');assert.equal(w.ctl.busy,false);assert.equal(w.gate.doors.secured,false);
+ assert.equal(w.loc.quarter,from);assert.deepEqual(w.me,before);
+ assert.equal(w.calls.some(c=>['scan','exchange','save'].includes(c[0])),false);
+ assert.equal(w.calls.at(-1)[2],L.doors[entry].id);
+ assert.equal(w.ctl.refreshActorGateClaim(w.token,w.node.position),null);
+});
