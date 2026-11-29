@@ -225,17 +225,17 @@
  }
  function makeBed(scene){
   const B=root.BABYLON,node=new B.TransformNode('pixel-vr-bed',scene);
-  function material(name,color,metallic,roughness,emission){
+  function material(name,color,metallic,roughness,emission,strength=.45){
    const m=new B.PBRMaterial('pixel-vr-bed-'+name,scene);
    m.albedoColor=B.Color3.FromHexString(color);m.metallic=metallic;m.roughness=roughness;
-   if(emission)m.emissiveColor=B.Color3.FromHexString(emission).scale(.45);
+   if(emission)m.emissiveColor=B.Color3.FromHexString(emission).scale(strength);
    return m;
   }
   const shell=material('shell','#111F36',.66,.48);
   const pad=material('fabric','#233F63',0,.83);
   const rim=material('tiles','#154056',.28,.65,'#095164');
-  const neon=material('cyan-pixels','#0F6585',.2,.49,'#21EFF8');
-  const violet=material('violet-pixels','#352557',.2,.53,'#9A5CFF');
+  const neon=material('cyan-pixels','#0F6585',.2,.49,'#21EFF8',2.4);
+  const violet=material('violet-pixels','#352557',.2,.53,'#9A5CFF',2.4);
   const batches=new Map();
   function part(name,w,h,d,x,y,z,m){
    const mesh=B.MeshBuilder.CreateBox('pixel-vr-bed-'+name,{width:w,height:h,depth:d},scene);
