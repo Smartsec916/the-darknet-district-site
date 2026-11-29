@@ -2,7 +2,7 @@
    - The MAIN WALK runs straight north from the top of the station stairs, over the footbridge, between the core blocks and into the food court (low-quay.js WALK, ROWS).
      Nothing stands on it: no windows, no stalls, no lamps.
    - The dancer WINDOWS are on the narrower SIDE PASSAGES: on each inner block's face along its passage (west of the walk on the west inner blocks, east on the east),
-     a row of shallow lit booths behind tinted glass, softly lit red (BOOTH_LIGHT, owner 28 Nov 2026), curtains half drawn, floor space for a dancer added later. No people.
+     a row of shallow lit booths behind tinted glass, softly lit red (BOOTH_LIGHT, owner 28 Nov 2026), curtains half drawn and a dance pole in each booth.
      Each window has a stable SLOT id (lq-window-01 ...) for casting dancers in code; slot ids are never drawn in the game (no text, no map label).
      WINDOW_ANCHORS lists, per window, where a dancer would stand and which way she faces (yaw, radians; 0 = facing +z); the default (WINDOW_YAW) faces out through the
      glass to the passage, changeable per anchor (windowAnchors).
@@ -82,8 +82,16 @@
     const F=BOOTH_LIGHT.fill||{},fa=Math.max(0,Math.min(1,+F.amount||0));
     if(fa>0){const fh=F.color||'#ffffff',lamp=glow('court-fill-lamp-'+k,fh,.8+fa),pool=sprite('court-fill-pool-'+k,tex('court-fillpool-'+k,128,128,(g,w,h)=>{const gr=g.createRadialGradient(64,64,0,64,64,64),[r,gg,b]=[1,3,5].map(q=>parseInt(fh.slice(q,q+2),16));gr.addColorStop(0,'rgba('+r+','+gg+','+b+','+(fa*1.4).toFixed(2)+')');gr.addColorStop(1,'rgba('+r+','+gg+','+b+',0)');g.fillStyle=gr;g.fillRect(0,0,w,h);},true),true);
      const beam=sprite('court-fill-beam-'+k,tex('court-fillbeam-'+k,128,256,(g,w,h)=>{const [r,gg,b]=[1,3,5].map(q=>parseInt(fh.slice(q,q+2),16));for(let y=0;y<h;y++){const t=y/h,half=w*(.12+.38*t),a=fa*.55*(1-t*.55);const gr=g.createLinearGradient(w/2-half,0,w/2+half,0);gr.addColorStop(0,'rgba('+r+','+gg+','+b+',0)');gr.addColorStop(.5,'rgba('+r+','+gg+','+b+','+a.toFixed(3)+')');gr.addColorStop(1,'rgba('+r+','+gg+','+b+',0)');g.fillStyle=gr;g.fillRect(0,y,w,1);}},true),true);
-     k2.box(lamp,.5,.03,.5,bd*.55,bh-.12,0);k2.plane(pool,1.6,1.6,bd*.55,.09,0,0,P/2);k2.plane(beam,1.8,bh-.2,bd*.62,(bh-.2)/2,0,-P/2);}   // and a soft white shaft from the lamp to the floor   // the faint white lamp in the ceiling and its pool on the floor
+     k2.box(lamp,.5,.03,.5,bd*.76,bh-.12,0);k2.plane(pool,1.6,1.6,bd*.55,.09,0,0,P/2);k2.plane(beam,1.8,bh-.2,bd*.76,(bh-.2)/2,0,-P/2);}   // the ceiling lamp sits behind the pole mount
     return k2.done('court-booth-'+k);});
+  const shaft=mat('court-pole-shaft','#a3a4af',{spec:.88,pow:125,em:'#493038'});
+  const collars=mat('court-pole-collars','#57515d',{spec:.54,pow:80,em:'#27161f'});
+  const pole=K(),base=.06,ceiling=bh-.1,foot=.05,cap=.05,tessellation=low?10:18;
+  pole.cyl(collars,.13,foot,0,base+foot/2,0,tessellation);
+  pole.cyl(collars,.10,cap,0,ceiling-cap/2,0,tessellation);
+  pole.cyl(shaft,.0225,ceiling-cap-base-foot,0,mid(base+foot,ceiling-cap),0,tessellation);
+  const poleKit=pole.done('court-dance-pole');
+  for(const {x,z} of WINDOW_ANCHORS)place(poleKit,x,Y,z);
   const pier=K();pier.box(frameM,bd+.1,bh+.4,pitch-bw,(bd+.1)/2-.05,(bh+.4)/2,0);const pierKit=pier.done('court-pier');
   const cx=f=>f.x+f.into*((bd+.1)/2-.05);   // the centre of the booth row's frame, set into the block
   for(const f of WINDOW_FACES)S.box(frameM,bd+.1,.4,f.z1-f.z0,cx(f),Y+bh+.2,mid(f.z0,f.z1));   // the lintel over the row
