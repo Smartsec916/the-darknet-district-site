@@ -200,7 +200,7 @@ async function verifyAuthenticatedNpcReturn(A,B,a,b,snap,campaignClock,assertObs
   assert(!observerStart.returning&&!observerStart.social,'observer has its own untouched NPC routine');
   assert.equal(await A.page.evaluate(()=>VoidAccount.user.uid),a.uid);
   assert.equal(await B.page.evaluate(()=>VoidAccount.user.uid),b.uid);
-  const probe=await B.page.evaluate(({id,home,target,area})=>{
+  const exerciseReturn=suspend=>B.page.evaluate(({id,home,target,area,suspend})=>{
     const A=VoidNPCAreas,made=VoidBabylon.district?.streetPair?.made,actor=made?.people.get(id),opts={adult:true,made:true};
     if(!actor||!actor.node.isEnabled())throw Error('acting NPC is not mounted');
     const pos=()=>({x:actor.s.x,z:actor.s.z}),dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
@@ -219,6 +219,13 @@ async function verifyAuthenticatedNpcReturn(A,B,a,b,snap,campaignClock,assertObs
     if(dist(displaced,home)<2.5||!active?.social||!actor.esc)throw Error('NPC did not physically follow');
     choose('STOP FOLLOWING');
     const cancelled=pos();Object.assign(walker,{...target,yaw:0,pitch:0});
+    if(suspend){
+      for(let i=0;i<8;i++)made.tick(.05);
+      const observed=pos(),legal=A.check(observed,area,undefined,opts);
+      if(!actor.returnJourney||!legal.ok||legal.area!==area||dist(observed,home)<1.5)throw Error('no legal authenticated mid-return observation');
+      globalThis.npcReturnFixtureOldNode=actor.node;
+      return {observed,distance:dist(observed,home)};
+    }
     let maxStep=0,total=0,sawReturn=false,blocked=0,renderError=0,arrived=false;
     for(let i=0;i<600;i++){
       const last=pos();made.tick(.05);const next=pos(),step=dist(last,next);
@@ -229,7 +236,8 @@ async function verifyAuthenticatedNpcReturn(A,B,a,b,snap,campaignClock,assertObs
       if(sawReturn&&!actor.returnJourney&&dist(next,home)<=.03){arrived=true;break;}
     }
     return {displaced:dist(displaced,home),cancelJump:dist(displaced,cancelled),maxStep,total,blocked,renderError,sawReturn,arrived,remaining:dist(pos(),home),social:!!VoidLiveContent.plans()[id]?.social};
-  },{id,home,...B.npcFixture});
+  },{id,home,...B.npcFixture,suspend});
+  const probe=await exerciseReturn(false);
   assert(probe.displaced>=2.5&&probe.cancelJump<.001,'follow and cancel without relocation');
   assert(probe.sawReturn&&probe.arrived&&probe.remaining<=.03,'mounted return must complete');
   assert(probe.maxStep<=.31&&probe.total+.03>=probe.displaced,'physical return distance and bounded stride');
@@ -256,6 +264,47 @@ async function verifyAuthenticatedNpcReturn(A,B,a,b,snap,campaignClock,assertObs
     return !!actor&&actor.node.isEnabled()&&!actor.returnJourney&&!VoidLiveContent.plans()[id]?.social&&Math.hypot(actor.s.x-19.5,actor.s.z-2.5)<=.15;
   },id),'reconnection must not restart the completed NPC return');
   console.log('AUTHENTICATED_NPC_RETURN_OK '+JSON.stringify(probe));
+  // Repeat with an actual scene remount while the actor is returning, using
+  // the same signed-in identity. Do not reset the runtime or replace the user.
+  await B.page.evaluate(({home})=>enterWalking('sacramento',{quarter:'avenue',silent:true,spawn:[home.x,1.7,home.z],yaw:0}),{home});
+  await B.page.waitForFunction(id=>VoidMadeNPCs.live?.()?.people.some(p=>p.id===id&&p.enabled&&p.talk),id,{timeout:120000,polling:250});
+  await Promise.all([waitStreetPeer(A),waitStreetPeer(B)]);
+  const suspended=await exerciseReturn(true);
+  try{
+    await assertObserver('NPC observer before acting scene reload');
+    await B.page.evaluate(({target})=>enterWalking('sacramento',{quarter:'avenue',silent:true,spawn:[target.x,1.7,target.z],yaw:0}),B.npcFixture);
+    await B.page.waitForFunction(id=>VoidBabylon.district?.streetPair?.made?.people.get(id)?.node.isEnabled(),id,{timeout:120000,polling:250});
+    const remounted=await B.page.evaluate(({id,home,area,suspended})=>{
+      const made=VoidBabylon.district.streetPair.made,actor=made.people.get(id),A=VoidNPCAreas,opts={adult:true,made:true};
+      const pos=()=>({x:actor.s.x,z:actor.s.z}),dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
+      const start=pos(),old=globalThis.npcReturnFixtureOldNode;
+      const recreated=!!old&&actor.node!==old&&old.isDisposed(),resumed=!!actor.returnJourney;
+      const remainingAtMount=dist(start,home),discontinuity=dist(start,suspended.observed);
+      let maxStep=0,blocked=0,renderError=0,arrived=false;
+      for(let i=0;i<600;i++){
+        const last=pos();made.tick(.05);const next=pos(),step=dist(last,next);
+        maxStep=Math.max(maxStep,step);
+        if(step>1e-8&&A.leg(last,next,opts).length)blocked++;
+        renderError=Math.max(renderError,dist(next,actor.node.position));
+        if(!actor.returnJourney&&dist(next,home)<=.03){arrived=true;break;}
+      }
+      return {recreated,resumed,remainingAtMount,discontinuity,maxStep,blocked,renderError,arrived,remaining:dist(pos(),home),social:!!VoidLiveContent.plans()[id]?.social};
+    },{id,home,...B.npcFixture,suspended});
+    assert(remounted.recreated,'authenticated scene reload disposes and remounts the actual NPC');
+    assert(remounted.resumed&&remounted.remainingAtMount>1,'authenticated return remains active after remount');
+    assert(remounted.discontinuity<1,'retained position allowing ordinary elapsed ticks');
+    assert(remounted.arrived&&remounted.remaining<=.03&&remounted.maxStep<=.31,'resumed return physically completes');
+    assert.equal(remounted.blocked,0,'remounted actor obeys real pedestrian geometry');
+    assert(remounted.renderError<.03&&!remounted.social,'remounted model and cleared invitation');
+    await Promise.all([waitStreetPeer(A),waitStreetPeer(B)]);
+    assert.equal(await A.page.evaluate(()=>VoidAccount.user.uid),a.uid);
+    assert.equal(await B.page.evaluate(()=>VoidAccount.user.uid),b.uid);
+    await assertObserver('NPC observer after acting scene reload');
+    assert.deepEqual([...A.errors,...B.errors],[]);
+    console.log('AUTHENTICATED_NPC_RETURN_RELOAD_OK '+JSON.stringify({suspended,remounted}));
+  }finally{
+    await B.page.evaluate(()=>{delete globalThis.npcReturnFixtureOldNode;});
+  }
   return before;
 }
 
