@@ -10,7 +10,7 @@ test('the village is generated with its model: collision boxes, lamps with physi
  for(const s of village.solids)assert(s.size.every(v=>v>0),s.id);
  // the yard's own layout is unchanged: its 16 solids come first
  assert.deepEqual(L.solids.slice(0,16).map(s=>s.id),['back-wall','left-wall','right-wall','left-bench','right-storage','holo-case','kestrel','target-rack','range-backstop','fuel-tank','habitat-east','habitat-north','habitat-west','habitat-ridge','frontier-supply','dust-bar']);
- assert.equal(L.solids.length,16+S.solids().length);
+ assert.equal(L.solids.length,16+S.solids().length+require('../void-runner/vesper.js').truckStore.solids().length);
 });
 
 test('nothing solid stands on the road or its shoulders through the village; the street is flat',()=>{

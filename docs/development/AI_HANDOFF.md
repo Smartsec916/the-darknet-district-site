@@ -1,5 +1,9 @@
 # The Darknet District — current AI handoff
 
+## 29 Nov 2026 — Ward Repair truck store draft
+
+Ward Repair's walk-in truck store adds campaign-credit purchases, two-hour rentals, returns and pickup dispatch. The branch includes the redesigned utility truck and shared freight rig model. The existing free truck remains available. Pricing and the benefit of a paid utility truck await owner review. The North Village and Low Quay freight yard changes are separate. Build `2026-11-29-ward-truck-store-1`.
+
 ## 29 Nov 2026 — Low Quay food court stalls
 
 Between the Buns (west) and Taco Socket (east) replace the two graybox stalls in their existing court bays. Taco Socket uses a Blender-built canopy on Medium and above with a merged-kit fallback. Their order prompts use the catalog shop and both stalls appear in the map and Items & Vendors. The seed provides a Grilled Footlong and a Fully Loaded Taco using the existing food recovery effect, at 12 credits each. The API adds these defaults to production catalog version 1 at read time without changing the stored version. Later versions use the menu saved in Items & Vendors. Build `2026-11-29-low-quay-food-court-1`.

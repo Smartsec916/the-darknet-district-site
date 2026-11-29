@@ -157,3 +157,62 @@ test('model data is configurable and points at a locally hosted GLB',()=>{
  assert.match(V.MODEL.src,/^assets\/models\/vehicles\/.+\.glb$/);
  assert.ok(require('node:fs').existsSync(require('node:path').join(__dirname,'..','void-runner',V.MODEL.src)));
 });
+
+test('wheels spin for actual movement and stop against a wall',()=>{
+ const v=V.create(),world={bounds:[72,80],solids:[{id:'wall',position:[0,1,3],size:[16,2,.1]}]};
+ for(let i=0;i<70;i++)V.step(v,{throttle:1},1/60,world);
+ const spin=v.spin;
+ for(let i=0;i<70;i++)V.step(v,{throttle:1},1/60,world);
+ assert.equal(v.spin,spin);
+});
+
+test('exported wheels are centered on their axles before any steering or spin',()=>{
+ const fs=require('node:fs');
+ for(const [model,spec,wheels] of [[V.MODEL,V.SPEC,4],[V.RIG_MODEL,V.RIG_SPEC,6]]){
+  const glb=fs.readFileSync(require('node:path').join(__dirname,'..','void-runner',model.src));
+  const def=JSON.parse(glb.subarray(20,20+glb.readUInt32LE(12)));
+  const nodes=def.nodes.filter(n=>n.name.startsWith('wheel_'));
+  assert.equal(nodes.length,wheels);
+  for(const wheel of nodes){
+   const points=def.meshes[wheel.mesh].primitives.map(p=>def.accessors[p.attributes.POSITION]);
+   for(const axis of [1,2]){
+    const min=Math.min(...points.map(a=>a.min[axis])),max=Math.max(...points.map(a=>a.max[axis]));
+    assert.ok(Math.abs(min+max)<.12&&Math.max(-min,max)<spec.wheelR+.04,model.id+' '+wheel.name+' is centered');
+   }
+  }
+ }
+});
+
+test('the Vesper truck store has an open entry, range clearance and a free pickup bay',()=>{
+ const store=require('../void-runner/vesper.js').truckStore,layout=require('../void-runner/opening-data.js').layout();
+ const interaction=layout.interactions.find(p=>p.id==='vesper-truck-store');
+ assert.deepEqual(interaction.position,store.layout.terminal);
+ const [x0,,z0,z1]=store.layout.rect;
+ const range=layout.solids.find(p=>p.id==='range-backstop');
+ assert.ok(x0>range.position[0]+range.size[0]/2&&z0<z1);
+ for(let z=z1+.7;z>store.layout.terminal[2];z-=.2)assert.ok(!E.blocked(61.5,z,layout));
+ const p=store.layout.pickup;
+ assert.ok(!V.collides(p.x,p.z,p.yaw,layout,V.RIG_SPEC));
+});
+test('store purchases and rentals charge once, survive save round trips and dispatch the right truck',()=>{
+ const store=require('../void-runner/vesper.js').truckStore,now=1700000000000;
+ let save={credits:1500,story:{flags:{}}};
+ assert.ok(store.order(save,'utility','buy',now).ok);
+ assert.equal(save.credits,1050);
+ assert.equal(store.order(save,'utility','buy',now).ok,false);
+ assert.ok(store.order(save,'freight','rent',now).ok);
+ assert.equal(save.credits,955);
+ save=JSON.parse(JSON.stringify(save));
+ assert.ok(store.status(save,'utility',now).owned);
+ assert.ok(store.status(save,'freight',now).rented);
+ assert.equal(store.spots(save,V,now)[0].model,V.RIG_MODEL);
+ assert.deepEqual(store.spots(save,V,now+store.rentalMs),[]);
+ const prior=store.spots(save,V,now)[0].id;
+ assert.ok(store.order(save,'freight','dispatch',now).ok);
+ assert.notEqual(store.spots(save,V,now)[0].id,prior);
+ assert.equal(save.credits,955);
+ assert.ok(store.order(save,'freight','return',now).ok);
+ assert.deepEqual(store.spots(save,V,now),[]);
+ assert.ok(store.order(save,'utility','dispatch',now).ok);
+ assert.equal(store.spots(save,V,now+store.rentalMs)[0].model,V.MODEL);
+});
