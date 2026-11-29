@@ -675,6 +675,14 @@
       "low-quay-plug-and-play-alcove",
       "low-quay-plug-and-play-kitchen",
       "low-quay-plug-and-play-backstage",
+      "low-quay-nightclub-west",
+      "low-quay-nightclub-west-floor",
+      "low-quay-nightclub-west-stage",
+      "low-quay-nightclub-west-alcove",
+      "low-quay-nightclub-west-kitchen",
+      "low-quay-nightclub-west-backstage",
+      "low-quay-store-west",
+      "low-quay-store-east",
       "vr-suite",
       "vr-tropical",
       "vr-forest",
@@ -61821,7 +61829,7 @@
       "spawn"
     ]
   },
-  "revision": "38c34fb64b23abe2",
+  "revision": "6b684459d72e65f0",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -76718,19 +76726,19 @@
     },
     {
       "source": "void-runner/low-quay-club.js",
-      "line": 105,
+      "line": 147,
       "text": "[[36.15,377.1,'Serving',0],[35.0,375.0],[30.52,374.95],[30.52,366.2,'Greeting',-Math.PI/2],[30.16,362.2,'Serving',-Math.PI/2,0],",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/low-quay-club.js",
-      "line": 107,
+      "line": 149,
       "text": "[[37.15,377.1,'Serving',0],[34.1,377.15],[30.53,377.15],[30.53,379.8,'Greeting',-Math.PI/2],[30.16,375.8,'Serving',-Math.PI/2,2],",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/low-quay-club.js",
-      "line": 190,
+      "line": 232,
       "text": "loadPair(['lyra','raze'],hosts,['Walking','CarryWalk','Waiting','Greeting','Serving'],(actor,i)=>{",
       "kind": "source-reference"
     },
@@ -81464,19 +81472,19 @@
     },
     {
       "source": "void-runner/pixel-neon.js",
-      "line": 237,
+      "line": 296,
       "text": "slotEntry=shared.conversationAt(script,routineEdits,slotContext,Math.round(p.legStart),p.visit)?.entry;",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/pixel-neon.js",
-      "line": 404,
+      "line": 480,
       "text": "if(!shared.valid(edits))return {problem:'Check the conversation action settings.'};",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/pixel-neon.js",
-      "line": 406,
+      "line": 482,
       "text": "if(!script.length)return {problem:'The conversation recordings are unavailable.'};",
       "kind": "source-reference"
     },
@@ -83844,7 +83852,7 @@
     "void-runner/anim-library.js": "3c8856db93b375570f00f37993ae04571ae0bdc93dfd66aa609e1b9beedbfa74",
     "void-runner/animation-library.js": "99c052d646d975d912741b99dda7972234fa03a614600cf9cdc7b5c2957281c3",
     "void-runner/apartment-build.js": "6db42f7a6df1d68df515a96fb79e14d000d9dc18e0c6d0654edba7c04ae8957a",
-    "void-runner/apartment-editor.js": "4f8f06ebe52cc71568e026dab021af17d46653cc5e58f50ff87f9172da0c8186",
+    "void-runner/apartment-editor.js": "473c3ac169312698a04aa6eed84948e9b3b0b048038ef98d0f825f07407b178a",
     "void-runner/apartment-integration.js": "a7b160192bf4bf080e633ee83d10d17bcbc0267032f992dd098182ec378c8b0a",
     "void-runner/apartments.js": "532be531c83ab3db842e0fd22df6b180b160473e63fba7e4c943af7626153d5a",
     "void-runner/area-ambience.js": "e3bd81c09e2ca25923b52fdb6f5914a8f5ea6e8219712885f2941942848c804a",
@@ -83863,7 +83871,7 @@
     "void-runner/campaign.js": "d824957b22dcf4dd0ab2dca3f17dea2af2bb63b6eb2d945abe54b26013ee9e3f",
     "void-runner/catalog-shop.js": "515cec09499bea9b9d9aaffb9b6f03ff8684bcea24d825d85cf70d711c118077",
     "void-runner/chance-crossing.js": "9537b3ac79687f7ae96d5a8520ac431fe0ba2c401cb25010763eadb6733bc19b",
-    "void-runner/chance-encounter-editor.js": "46d683eae9dbf664a9ee9c76cd0e2afb4e58ada18b93cf54eba8ad1a93b75b8c",
+    "void-runner/chance-encounter-editor.js": "0f9bb744602acb011c7334125f7385506e1c00cdb27732fbbb245f21f79fd5b7",
     "void-runner/chance-encounter-game.js": "7e4a04093c133ae4360bfa1c4eeedc6c4381f150368f5a595388284e309b0614",
     "void-runner/chance-encounter.js": "8b2cbaf5080b881c92e5c1c8b8bf67f75546c2202f645b4c61cd1749a1ab335a",
     "void-runner/character-appearance.js": "ca0215d4a126e1964ea6d217e2eff83af987306a73f5586e5780389d21afe8a9",
@@ -83981,10 +83989,10 @@
     "void-runner/live-content.js": "55a767e74069e0f19b224d0e87dd7cfbe40a8a41aa800537e18a1279d640e20a",
     "void-runner/loading.js": "3b1ce003609f717d0bb8bc7f75ed29408007bea0fdeb582fee24247e50440d94",
     "void-runner/local-progress.js": "a277ca2a7f3c54df324fbbb99052281699e10eebae4a81ffd38c362d0ad753d8",
-    "void-runner/low-quay-city.js": "cb1459cac826f7d1996c6f43dee8ff80afbbd6fb9e858a63f8ff910882bbb83f",
-    "void-runner/low-quay-club.js": "f21077af896f8aa9ef45e7466d11fe4972773816938f95ec0bd67fd36937936b",
-    "void-runner/low-quay-court.js": "2bb6a3aa19e3337d391849cf99478e895cb3786b50f4f89d419fc8f3ddfea8b3",
-    "void-runner/low-quay.js": "0b7805c1e6c3c286b15f23bf2234201e344d220b377c22ccb6152e74e53dda24",
+    "void-runner/low-quay-city.js": "991065b308914170c660feaec045303490f78f70ef8330c76562eb034a981810",
+    "void-runner/low-quay-club.js": "6cd4b634bf5fbf991e367d4b6df46c3daa19d6dc89f6e51d013c8a2df52b2bfb",
+    "void-runner/low-quay-court.js": "bbe5340e9eeb7d51ec9446aa29e3fc9bf12a0cd4e9e166861c23e77cd0fd4bd7",
+    "void-runner/low-quay.js": "d11c9e7a601269b496acf811cd8daa2385b60a2e64ae6bd760af80959f2efaf0",
     "void-runner/lucky-cat.js": "ffd9366d9a813a05c928d66364ba72ec702d670313dd926ba5e45539b73d1b03",
     "void-runner/main-story.js": "43c23d30e6351665208bcc411a8ec0aea8cbb3d0a7f75abd53edd5eb0b545c49",
     "void-runner/menu-backdrop.js": "33b1d2c38a2c2f0efc1f2ce8d64d5135180f21ca38e19aa8cbea5b5b8f394e63",
@@ -84001,7 +84009,7 @@
     "void-runner/missiles.js": "93cf62bef160ca18ee2293b6df654447e5a0b3851f2b0ecf65bc472e7ebf2a8d",
     "void-runner/mission-blocks-view.js": "8b506f0eb062f07591d8d5b26b264fa56ceba8aff0fdde6b1802a4099e35054c",
     "void-runner/mission-blocks.js": "1af9c0a679b9b1503b92760f1110decd16cf68f5719cabfa320bbab98d94364a",
-    "void-runner/mission-content.js": "13aeeebfa27f465f4eea086c953a74f750cd7065b3b0b77aefa9acfbc0a7e921",
+    "void-runner/mission-content.js": "bec5b9843b3cf6fd14d5d0fe8b43758f785d97fdbdcf545bb232207efe63bf99",
     "void-runner/mission-editor-guide.js": "9e04141f7f9c444414cbdc9846be4940344aca0d7ca2e236ba81a67cbe19d1cf",
     "void-runner/mission-editor.js": "f6a26bd32dfd465404108f54627290fd7ddb9577fb3f8e5245c5c5963efa3225",
     "void-runner/mission-givers.js": "4eb623008b4a95f5fb638483ab22d6300ccc8411fb3a6afc9f524725c402892d",
@@ -84051,7 +84059,7 @@
     "void-runner/npc-behaviour.js": "6775dd9da8524828963be74a3ec45ba24c0dbd324d86889438a303533f3021db",
     "void-runner/npc-companion-import.js": "0b2421c102f2534e70748579888c98cf42984a82ab540c448d32f58b83d4f131",
     "void-runner/npc-device.js": "85d27c373ea77fe3e150fb5d8999b1e90bdfad649856ed14470f61e5a232f263",
-    "void-runner/npc-editor.js": "de33805cd5b78aeb5eda724904918bb7e66ab815869fec484b0dca1ef700f9a0",
+    "void-runner/npc-editor.js": "951184d9ba0495770f3f943fa962de67433d22f7c73dcec7bccbe478fc377557",
     "void-runner/npc-escort-across.js": "a1c21e16ceaf86318ff57077c2f31475645ff02d4bec45816fcf9e97428f5aa4",
     "void-runner/npc-escort-indoors.js": "822721e1aa6390e8746040b3c7956dde5d8228da9c7b6507564ac4ce0f279939",
     "void-runner/npc-escort.js": "98cbd375e54499812db35c2b3f42103012a5cc4b8ff9a5624a86d147eff10bb4",
@@ -84074,8 +84082,8 @@
     "void-runner/personal-device.js": "22ae17214a0a7951300b71908da1853bc7fd64eae73ac34e2ba40989938f05e1",
     "void-runner/personal-hud.js": "a9126fc52339462d86eb60228b6fbfe96deb02b57df991b13e57514b486d6be5",
     "void-runner/pilot-flight.js": "81d1478343c5cb3b0d4db602b75e8103811c811fa692e0ec0be3ac3d185a30cb",
-    "void-runner/pixel-neon.js": "41192cc6dd889113e7ebc05833119e505172c51170267555b7d98561fc0a7001",
-    "void-runner/places.js": "843a1bb333ebacf68b68b58e73813b26532b364ef24dac49d7db5f950fe4dd60",
+    "void-runner/pixel-neon.js": "a8d9d5f586a972e30fa45a344dd7f593d53af9ab610effdbebc76931497d3c1d",
+    "void-runner/places.js": "27c83c14596437496dcc96a01559c2e780bd009fbc25c56f261c3b6e2e0d08ff",
     "void-runner/planet-landing.js": "67b2111aa65ec14b409c8c74a9110751ca7bde8335cbcfba430c61bde5dc1682",
     "void-runner/planets.js": "d7e09f3f8af53f791c91368925b8b96f52d5f26f63a9623cda262e065f5413c7",
     "void-runner/pod-music.js": "133d8bbe8e94332eb6a51bbb73ea3c3a170ca7cd4aa18474e1607635c5e03a89",
