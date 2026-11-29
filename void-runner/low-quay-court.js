@@ -70,11 +70,11 @@
  if(node){module.exports=api;return;}
 
  function stageWindowDancers({B,scene,parent,Y}){
-  const seats=WINDOW_DANCERS.map(dancer=>({dancer,anchor:WINDOW_ANCHORS.find(a=>a.slot===dancer.slot)}));
-  let disposed=false;
+  const seats=WINDOW_DANCERS.map(dancer=>({dancer,anchor:WINDOW_ANCHORS.find(a=>a.slot===dancer.slot),retryAt:0}));
+  let disposed=false,approached=false,loading=0;
   async function load(seat){
    const {dancer,anchor}=seat;
-   seat.requested=true;
+   seat.loading=true;loading++;
    let container,actor;
    try{
     const src='assets/models/low-quay/dancers/'+dancer.id+'.vrpak';
@@ -93,13 +93,22 @@
     seat.model={actor,container};
    }catch(error){
     container?.dispose();actor?.dispose();
+    // The asset loader's own retries can both fail during a slow scene load.
+    // Keep this booth eligible while other dancers continue loading.
+    seat.retryAt=performance.now()+4000;
     if(!disposed)console.warn('[Low Quay booth]',dancer.name,error.message);
-   }
+   }finally{seat.loading=false;loading--;}
   }
   return {
    tick(walker){
     if(disposed||!walker||!root.VoidAssets)return;
-    for(const seat of seats)if(!seat.requested&&seat.anchor&&Math.hypot(walker.x-seat.anchor.x,walker.z-seat.anchor.z)<45)load(seat);
+    const distance=seat=>Math.hypot(walker.x-seat.anchor.x,walker.z-seat.anchor.z);
+    approached||=seats.some(seat=>seat.anchor&&distance(seat)<55);
+    if(!approached||loading>=2)return;
+    const now=performance.now();
+    const waiting=seats.filter(seat=>seat.anchor&&!seat.model&&!seat.loading&&seat.retryAt<=now);
+    waiting.sort((a,b)=>distance(a)-distance(b));
+    for(const seat of waiting.slice(0,2-loading))load(seat);
    },
    dispose(){
     disposed=true;
