@@ -57,7 +57,9 @@ test('the dancer windows: unique stable slot ids lq-window-01..26, all on the si
  // west and east mirror each other, slot for slot
  for(let i=0;i<13;i++){const a=CO.WINDOWS[i],b=CO.WINDOWS[i+13];assert.ok(near(mirrorX(a.x),b.x)&&a.z===b.z&&a.row===b.row);}
  // hidden in game: nothing in the court's or the city's drawing code writes text from a window, and the map has no window label
- const fs=require('node:fs');for(const f of ['void-runner/low-quay-court.js'])assert.ok(!/fillText|strokeText/.test(fs.readFileSync(f,'utf8')),f+' draws no text');
+ const source=require('node:fs').readFileSync('void-runner/low-quay-court.js','utf8');
+ const windows=source.slice(source.indexOf('const frameM='),source.indexOf('// ---------- the food court ----------'));
+ assert.ok(windows.length>0);assert.doesNotMatch(windows,/fillText|strokeText/);
 });
 test('exactly two food stand spots, mirrored, one each side of the courtyard; two Unidentified Store alcoves, mirrored, open and empty',()=>{
  assert.equal(CO.STANDS.length,2);const [w,e]=CO.STANDS;assert.equal(w.side,'west');assert.equal(e.side,'east');
@@ -82,4 +84,15 @@ test('the canal rings the core on all four sides, crossed only by its three brid
 test('the wider city opens nothing south of the stairs: the pad, line and station keep their old edges',()=>{
  for(const [x,z] of [[70,-400],[-70,-400],[80,0],[-80,200],[0,-458],[30,-470],[70,310],[-70,310]])assert.ok(blocked(x,z),'closed at '+x+','+z);
  assert.ok(!blocked(0,-423)&&!blocked(0,275),'the pad and the city platform stay open');
+});
+
+test('both food counters have accessible order prompts, map pins and catalog stock',()=>{
+ const rules=require('../void-runner/consumables.js'),catalog=rules.seed();
+ for(const stall of CO.STANDS){
+  const prompt=LQ.interactions().find(p=>p.id===stall.id);
+  assert.equal(prompt.action,'catalog-vendor');assert.equal(prompt.vendor,stall.id);
+  assert.ok(can(prompt.position[0],prompt.position[2]));
+  assert.equal(LQ.mapSpace.model().pois.find(p=>p.id===stall.id).name,stall.name);
+  assert.deepEqual(rules.listing(catalog,stall.id,{},0).entries.map(e=>[e.item,e.price]),[[stall.item,stall.price]]);
+ }
 });

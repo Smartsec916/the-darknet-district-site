@@ -49,8 +49,19 @@
  const STAIR={z0:417,z1:429};                                 // the two flights (west and east bands) rise from z0 to z1
  const W_BAND=[PLAZA.x0-BAND,PLAZA.x0],E_BAND=[PLAZA.x1,PLAZA.x1+BAND],N_BAND=[PLAZA.z1,PLAZA.z1+BAND+1];   // the north band ends at the canal path
  // Exactly two food stand spots, mirrored across the walk, one each side at the foot of the walkway, facing into the court (the owner decides what goes there).
- // Each holds the existing built stall as a placeholder. STALLS: the older name.
- const STANDS=[{id:'lq-food-stand-west',side:'west',x:PLAZA.x0+1.1,z:440,yaw:P/2}].flatMap(s=>[s,{...s,id:'lq-food-stand-east',side:'east',x:mirrorX(s.x),yaw:-s.yaw}]);
+ // The named counters retain the original placeholder bays and collision footprints.
+ const STANDS=[
+  {id:'lq-food-stand-west',side:'west',x:PLAZA.x0+1.1,z:440,yaw:P/2,name:'Between the Buns',
+   item:'low-quay-footlong',dish:'Grilled Footlong',price:12,color:'#45a9ff',
+   slogans:['Size Matters.','More Meat Between Your Buns.','Footlong Satisfaction.','Grab It With Both Hands.']},
+  {id:'lq-food-stand-east',side:'east',x:mirrorX(PLAZA.x0+1.1),z:440,yaw:-P/2,name:'Taco Socket',
+   item:'low-quay-loaded-taco',dish:'Fully Loaded Taco',price:12,color:'#ff4cae',
+   slogans:['Get Stuffed.','Hot, Juicy & Fully Loaded.','Plug Into the Flavor.','Eat Outside the Box.']}
+ ];
+ const approach=s=>[s.x+Math.sin(s.yaw)*1.6,1.7,s.z];
+ const interactions=()=>STANDS.map(s=>({id:s.id,vendor:s.id,action:'catalog-vendor',label:'ORDER • '+s.name.toUpperCase(),position:approach(s),range:1.4}));
+ const CANOPY_ID='lowquay:taco-socket-canopy';
+ const models=quality=>quality==='low'?{}:{[CANOPY_ID]:{src:'assets/models/low-quay/taco-socket-canopy.glb'}};
  const STALLS=STANDS;
  // Shared tables in two mirrored pairs of columns, leaving the walk's own width clear down the middle of the court.
  const TABLES=[];for(const z of [426,434,442])for(const d of [8,14])TABLES.push({x:AXIS-d,z},{x:AXIS+d,z});
@@ -66,7 +77,7 @@
   STANDS.forEach((s,i)=>{const along=Math.abs(Math.sin(s.yaw))>.5;W('stall-'+i,s.x-(along?.8:1.7),s.x+(along?.8:1.7),s.z-(along?1.7:.8),s.z+(along?1.7:.8),1.2);});
   TABLES.forEach((t,i)=>W('table-'+i,t.x-.5,t.x+.5,t.z-1.6,t.z+1.6,.8));
   return S;}
- const api={WALK,ALLEY,BOOTH,WINDOW_FACES,BOOTH_LIGHT,boothColor,WINDOWS,WINDOW_YAW,windowAnchors,WINDOW_ANCHORS,WINDOW_DANCERS,POLE_ROUTINE,PLAZA,U,BAND,STAIR,W_BAND,E_BAND,N_BAND,STANDS,STALLS,TABLES,inBand,heightAt,inCourt,solids};
+ const api={WALK,ALLEY,BOOTH,WINDOW_FACES,BOOTH_LIGHT,boothColor,WINDOWS,WINDOW_YAW,windowAnchors,WINDOW_ANCHORS,WINDOW_DANCERS,POLE_ROUTINE,PLAZA,U,BAND,STAIR,W_BAND,E_BAND,N_BAND,STANDS,STALLS,TABLES,inBand,heightAt,inCourt,solids,interactions,models};
  if(node){module.exports=api;return;}
 
  function stageWindowDancers({B,scene,parent,Y}){
@@ -173,19 +184,110 @@
   const lamps=lampCols.map((m,k)=>{const lk=K();lk.box(steel,.02,.5,.02,0,3.05,0);lk.cyl(m,.16,.28,0,2.7,0,12);return lk.done('court-canopy-lamp-'+k);});
   let li=0;for(let z=STAIR.z1+1;z<N_BAND[0];z+=3){place(canopy,mid(...W_BAND),yU,z,P);place(canopy,mid(...E_BAND),yU,z);place(lamps[li++%4],mid(...W_BAND),yU,z);place(lamps[li++%4],mid(...E_BAND),yU,z);}
   for(let x=W_BAND[0]+1.5;x<E_BAND[1]-1;x+=3){place(canopy,x,yU,mid(...N_BAND),-P/2);place(lamps[li++%4],x,yU,mid(...N_BAND));}
-  // food stalls: a counter, a back unit, a cooker with a glowing hob, an awning frame with a coloured strip, an abstract glowing sign
-  const stM=mat('court-stall','#3a2a22',{spec:.2}),ssM=mat('court-steel','#7a7880',{spec:.9,pow:120}),hob=glow('court-hob','#ff4a14',1.2);
-  const signTex=tex('court-signs',512,128,(g,w,h)=>{g.fillStyle='#0a0610';g.fillRect(0,0,w,h);const cols=['#ff3fa6','#ffae5c','#25c9c2','#ff5a2a'];cols.forEach((c,i)=>{g.strokeStyle=c;g.lineWidth=7;g.shadowColor=c;g.shadowBlur=14;const x0=i*128+16;g.beginPath();g.arc(x0+28,h/2,24,0,7);g.stroke();g.beginPath();g.moveTo(x0+62,h*.3);g.lineTo(x0+108,h*.3);g.moveTo(x0+62,h*.55);g.lineTo(x0+96,h*.55);g.moveTo(x0+62,h*.8);g.lineTo(x0+104,h*.8);g.stroke();});});
-  const signMs=[0,1,2,3].map(k=>{const m=new B.StandardMaterial('lq-court-sign-'+k,scene);m.diffuseColor=B.Color3.Black();m.emissiveTexture=signTex;m.disableLighting=true;m.specularColor=B.Color3.Black();owned.push(m);return [m,new B.Vector4(k/4,0,(k+1)/4,1)];});
-  const stallKits=signMs.map(([sm,uv],k)=>{const s=K();s.box(stM,3.2,1.05,.8,0,.52,0);s.box(ssM,3.3,.05,.9,0,1.07,0);s.box(stM,3.2,2.2,.5,0,1.1,-1.2);s.box(ssM,1.2,.06,.6,.7,1.12,-.8);s.cyl(hob,.18,.02,.7,1.16,-.8,14);s.cyl(ssM,.2,.18,.7,1.25,-.8,14);
-   for(const sx of [-1,1])s.box(steel,.06,2.6,.06,sx*1.55,1.3,.4);s.box(steel,3.2,.06,.06,0,2.6,.4);s.box(lampCols[k],3.1,.05,.05,0,2.55,.45);s.plane(sm,2,.5,0,2.95,.42,P,0,uv);return s.done('court-stall-'+k);});
-  STALLS.forEach((st,i)=>place(stallKits[i%4],st.x,Y,st.z,st.yaw));
+  // Both service windows face the court. The equipment and signs stay within the existing bays.
+  const ssM=mat('court-steel','#9699a5',{spec:.9,pow:110}),hob=glow('court-hob','#ff5f24',1.2);
+  const metal=mat('court-stall-gunmetal','#252c36',{spec:.72,pow:85,em:'#060d18'}),
+   enamel=mat('court-stall-plum','#45213b',{spec:.64,pow:70,em:'#150918'}),
+   bun=mat('court-stall-bread','#c38541',{spec:.15}),
+   meat=mat('court-stall-grill-meat','#8e3928',{spec:.22}),
+   greens=mat('court-stall-greens','#50953c',{spec:.12}),
+   sauce=mat('court-stall-sauce','#d34f35',{spec:.34}),
+   mustard=mat('court-stall-mustard','#d8a741',{spec:.34});
+  const panel=(key,width,height,draw)=>{
+   const m=new B.StandardMaterial('lq-court-'+key,scene);
+   m.diffuseColor=B.Color3.Black();m.emissiveTexture=tex(key,width,height,draw);m.emissiveTexture.level=low?1:1.35;
+   m.disableLighting=true;m.specularColor=B.Color3.Black();owned.push(m);
+   return m;
+  };
+  const pill=(g,x,y,w,h)=>{g.beginPath();g.roundRect(x,y,w,h,h/2);};
+  for(const st of STANDS){
+   const west=st.side==='west',skin=west?metal:enamel,s=K(),accent=glow(st.id,st.color,1.25);
+   const brand=panel(st.id+'-brand',1024,288,(g,w,h)=>{
+    g.fillStyle='#0c0b14';g.fillRect(0,0,w,h);
+    g.strokeStyle=st.color;g.lineWidth=7;g.strokeRect(8,8,w-16,h-16);
+    g.save();g.translate(24,18);g.lineCap='round';g.shadowColor=st.color;g.shadowBlur=19;
+    if(west){
+     g.strokeStyle='#ffbf69';pill(g,26,48,236,61);g.stroke();pill(g,26,143,236,61);g.stroke();
+     g.strokeStyle='#ff6c55';pill(g,10,100,270,53);g.stroke();
+     g.strokeStyle='#ffd96a';g.beginPath();g.moveTo(50,128);
+     for(let x=50;x<=240;x+=2)g.lineTo(x,128+8*Math.sin(x*.15));g.stroke();
+    }else{
+     g.strokeStyle='#ffc46a';g.beginPath();g.ellipse(145,135,123,75,0,0,Math.PI);g.closePath();g.stroke();
+     g.strokeStyle='#ff66b8';g.beginPath();g.ellipse(145,133,120,64,0,Math.PI,2*Math.PI);g.stroke();
+     g.strokeStyle='#a3e574';g.lineWidth=5;g.beginPath();g.moveTo(42,131);g.lineTo(59,111);g.lineTo(80,119);g.lineTo(99,99);g.moveTo(191,99);g.lineTo(209,119);g.lineTo(229,111);g.lineTo(248,131);g.stroke();
+     g.strokeStyle='#ffe1a8';g.beginPath();g.arc(145,124,42,0,Math.PI*2);g.stroke();
+     g.beginPath();g.moveTo(132,110);g.lineTo(132,129);g.moveTo(158,110);g.lineTo(158,129);g.stroke();
+     g.beginPath();g.arc(145,145,4,0,Math.PI*2);g.stroke();
+    }
+    g.restore();g.fillStyle=st.color;g.font='bold 73px Arial';
+    g.fillText(st.name.toUpperCase(),335,121,655);
+    g.fillStyle='#f9d4bb';g.font='bold 44px Arial';g.fillText(st.slogans[0],337,198,630);
+   });
+   const menu=panel(st.id+'-menu',768,420,(g,w,h)=>{
+    g.fillStyle='#100d18';g.fillRect(0,0,w,h);
+    g.fillStyle=st.color;g.fillRect(25,23,w-50,8);g.font='bold 44px Arial';g.fillText(st.dish,25,86);
+    g.fillStyle='#f6d5bb';g.font='bold 41px Arial';
+    st.slogans.slice(1).forEach((line,i)=>g.fillText(line,25,157+i*67,w-50));
+    g.fillStyle=st.color;g.font='30px Arial';g.fillText('ORDER AT COUNTER',25,388);
+   });
+   s.box(skin,3.18,1.02,.64,0,.51,.36);
+   s.box(ssM,3.28,.075,.76,0,1.055,.34);
+   s.box(skin,3.18,2.17,.16,0,1.09,-.69);
+   s.box(ssM,3.18,.055,.55,0,1.02,-.42);
+   for(const x of [-1.54,1.54]){
+    s.box(ssM,.075,2.51,.075,x,1.25,.59);
+    s.box(skin,.18,2.4,.17,x,1.2,-.62);
+   }
+   if(west){
+    s.box(metal,3.35,.13,1.48,0,2.62,-.02);
+    for(let i=0;i<5;i++)s.box(ssM,.024,.033,1.36,-1.28+i*.64,2.70,0);
+    s.box(ssM,1.19,.13,.47,-.64,1.11,-.40);
+    s.box(hob,1.06,.027,.36,-.64,1.186,-.4);
+    for(let i=0;i<8;i++)s.box(ssM,.04,.024,.38,-1.11+i*.134,1.21,-.4);
+    for(const z of [-.53,-.41,-.29])s.cyl(meat,.065,.54,-.65,1.257,z,10,0,P/2);
+    for(const [x,m] of [[.91,sauce],[1.19,mustard]]){
+     s.cyl(m,.08,.24,x,1.20,.42,10);s.cyl(ssM,.033,.045,x,1.34,.42,8);
+    }
+   }else{
+    let canopy=null;
+    if(!low)try{canopy=root.VoidAssets?.instance?.(CANOPY_ID,parent);}catch{}
+    if(canopy){
+     canopy.position.set(st.x,Y,st.z);
+     canopy.rotation.y=st.yaw;
+     // Restore the export's local X after Babylon's left-handed root conversion.
+     if(!scene.useRightHandedSystem)canopy.scaling.x=-1;
+     for(const mesh of canopy.getChildMeshes())mesh.isPickable=false;
+    }else for(let i=-3;i<=3;i++){
+     const t=i/3;
+     s.box(enamel,3.28,.11,.237,0,2.68-.18*t*t,-.03+i*.21,0,Math.atan(t)*.42);
+    }
+    for(const [i,m] of [greens,meat,sauce,mustard].entries()){
+     const x=-1.26+i*.32;
+     s.box(ssM,.30,.11,.39,x,1.09,-.42);
+     s.box(m,.25,.022,.32,x,1.151,-.42);
+     if(!low)for(let j=0;j<5;j++)s.box(m,.044,.025,.063,x+(j%3-1)*.065,1.169,-.50+Math.floor(j/3)*.12,j);
+    }
+    for(let i=0;i<3;i++){
+     const x=.55+i*.29;
+     for(const side of [-1,1])s.box(bun,.16,.036,.33,x+side*.057,1.13,.36,0,0,side*.68);
+     s.box(greens,.125,.04,.27,x,1.157,.36);
+     s.box(meat,.095,.024,.23,x,1.185,.36);
+    }
+    s.box(hob,1.2,.035,.07,-.72,2.41,-.30);
+   }
+   s.box(accent,3.14,.046,.055,0,2.51,.66);
+   s.box(ssM,3.20,.058,.06,0,.35,.685);
+   s.box(accent,3.14,.027,.037,0,.72,.695);
+   s.plane(brand,3.22,.88,0,3.02,.73,P);
+   s.plane(menu,1.29,.71,.69,1.91,-.585,P);
+   place(s.done('court-stall-'+st.side),st.x,Y,st.z,st.yaw);
+  }
   // shared tables: a long table with six stools
   const tk=K();tk.box(mat('court-table','#2a1e1a',{spec:.3}),1,.06,3.2,0,.76,0);for(const sz of [-1.3,1.3])tk.box(steel,.8,.72,.06,0,.37,sz);for(const sx of [-.85,.85])for(const sz of [-1.1,0,1.1]){tk.cyl(ssM,.18,.05,sx,.48,sz,12);tk.cyl(steel,.03,.46,sx,.23,sz,6);}const tableKit=tk.done('court-table');
   TABLES.forEach(t=>place(tableKit,t.x,Y,t.z));
   // the court floor: wet paving tinted by the lamps (painted washes)
   const wash=(rgb,a)=>sprite('court-wash-'+rgb,tex('court-wash-'+rgb.replace(/,/g,'-'),128,128,(g,w,h)=>{const gr=g.createRadialGradient(64,64,0,64,64,64);gr.addColorStop(0,'rgba('+rgb+','+a+')');gr.addColorStop(1,'rgba('+rgb+',0)');g.fillStyle=gr;g.fillRect(0,0,w,h);},true),true);
-  const washes=[wash('255,90,40',.35),wash('255,63,166',.3),wash('154,77,255',.3),wash('255,174,92',.32)];
+  const washes=[wash('69,169,255',.35),wash('255,63,166',.3),wash('154,77,255',.3),wash('255,174,92',.32)];
   const flat=(m,w,h,x,y,z)=>{const p=B.MeshBuilder.CreatePlane('lq-court-wash',{width:w,height:h},scene);p.material=m;p.position.set(x,y,z);p.rotation.x=P/2;p.parent=parent;p.isPickable=false;owned.push(p);};
   STALLS.forEach((st,i)=>flat(washes[i%4],5,5,st.x+Math.sin(st.yaw)*1.4,Y+.03,st.z+Math.cos(st.yaw)*1.4));TABLES.forEach((t,i)=>flat(washes[(i+1)%4],4,5,t.x,Y+.03,t.z));
   // hanging lanterns on cables across the court (one built lantern per colour, instanced)

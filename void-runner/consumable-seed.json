@@ -139,6 +139,62 @@
       }
     },
     {
+      "id": "low-quay-footlong",
+      "name": "Grilled Footlong",
+      "description": "A chrome-grill footlong with mustard from Between the Buns. Restores 1% of maximum health per second for 10 seconds.",
+      "category": "food",
+      "subcategory": "",
+      "kind": "consumable",
+      "icon": "♨",
+      "model": null,
+      "animation": "eat",
+      "price": 12,
+      "stack": 5,
+      "weight": 0.1,
+      "rarity": "common",
+      "status": "published",
+      "cooldown": 0,
+      "consumable": {
+        "effects": [],
+        "modifiers": [
+          {
+            "stat": "healthRecovery",
+            "amount": 0.01,
+            "delay": 0,
+            "duration": 10
+          }
+        ]
+      }
+    },
+    {
+      "id": "low-quay-loaded-taco",
+      "name": "Fully Loaded Taco",
+      "description": "A warm taco with seasoned meat, greens and salsa from Taco Socket. Restores 1% of maximum health per second for 10 seconds.",
+      "category": "food",
+      "subcategory": "",
+      "kind": "consumable",
+      "icon": "♨",
+      "model": null,
+      "animation": "eat",
+      "price": 12,
+      "stack": 5,
+      "weight": 0.1,
+      "rarity": "common",
+      "status": "published",
+      "cooldown": 0,
+      "consumable": {
+        "effects": [],
+        "modifiers": [
+          {
+            "stat": "healthRecovery",
+            "amount": 0.01,
+            "delay": 0,
+            "duration": 10
+          }
+        ]
+      }
+    },
+    {
       "id": "wirewake",
       "name": "Wirewake",
       "description": "Sprint reserve recovery increases by 25% for 75 seconds.",
@@ -533,6 +589,48 @@
         {
           "item": "sprint-tonic",
           "price": 40,
+          "stock": 40,
+          "maxStock": 40,
+          "restock": {
+            "mode": "interval",
+            "every": 300,
+            "amount": 4
+          },
+          "available": true
+        }
+      ]
+    },
+    {
+      "entity": "lq-food-stand-west",
+      "name": "Between the Buns",
+      "kind": "counter",
+      "location": "Low Quay · Food Court",
+      "id": "lq-food-stand-west",
+      "entries": [
+        {
+          "item": "low-quay-footlong",
+          "price": 12,
+          "stock": 40,
+          "maxStock": 40,
+          "restock": {
+            "mode": "interval",
+            "every": 300,
+            "amount": 4
+          },
+          "available": true
+        }
+      ]
+    },
+    {
+      "entity": "lq-food-stand-east",
+      "name": "Taco Socket",
+      "kind": "counter",
+      "location": "Low Quay · Food Court",
+      "id": "lq-food-stand-east",
+      "entries": [
+        {
+          "item": "low-quay-loaded-taco",
+          "price": 12,
           "stock": 40,
           "maxStock": 40,
           "restock": {

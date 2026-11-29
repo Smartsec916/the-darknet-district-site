@@ -839,6 +839,26 @@ def clear_cache():
     _cache.update(at=0.0, value=None)
 
 
+def _low_quay_catalog_defaults(content):
+    """Add the court counters to the legacy production catalog, without changing stored versions."""
+    item_ids = {item['id'] for item in content['items']}
+    seller_keys = {key for vendor in content['vendors'] for key in (vendor['id'], vendor['entity'])}
+    dishes = {item['id']: item for item in SEED['items']}
+    extra_items, extra_vendors = [], []
+    for vendor in SEED['vendors']:
+        if vendor['entity'] not in ('lq-food-stand-west', 'lq-food-stand-east'):
+            continue
+        dish = vendor['entries'][0]['item']
+        if vendor['entity'] in seller_keys or dish in item_ids:
+            continue
+        extra_items.append(dishes[dish])
+        extra_vendors.append(vendor)
+    if not extra_vendors:
+        return content
+    updated = {**content, 'items': content['items'] + extra_items, 'vendors': content['vendors'] + extra_vendors}
+    return content if problems(updated) else updated
+
+
 def live(db, now=None):
     """The catalog players see: {version, content}. The shipped seed while nothing is published."""
     now = now or time.time()
@@ -850,7 +870,8 @@ def live(db, now=None):
     if n:
         rec = _version_ref(db, n).get().to_dict() or {}
         if rec.get('content') is not None and not problems(rec['content']):
-            value = {'version': n, 'content': rec['content'], 'publishedAt': rec.get('at')}
+            content = _low_quay_catalog_defaults(rec['content']) if n == 1 else rec['content']
+            value = {'version': n, 'content': content, 'publishedAt': rec.get('at')}
     _cache.update(at=now, value=value)
     return value
 
