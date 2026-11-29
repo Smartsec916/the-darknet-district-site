@@ -308,6 +308,122 @@ async function verifyAuthenticatedNpcReturn(A,B,a,b,snap,campaignClock,assertObs
   return before;
 }
 
+
+async function verifyAuthenticatedNpcDoorway(A,B,a,b,snap,campaignClock,assertObserverCampaign){
+  // Same real Old Town passing-only geometry as stabilization-browser.cjs.
+  // Seed only a disposable actor's starting position and return driver; keep
+  // both actual Firebase users, production actor lifecycle and live local hub.
+  const doorwayId='test-doorway-return';
+  const route=await B.page.evaluate(()=>{
+   // Match the proven public-pavement passing-only regression fixture.
+   const A=VoidNPCAreas,area='oldtown',opts={made:true,adult:false};
+   const legal=(p,passing=false)=>{const c=A.check(p,area,passing?A.CLEAR-.1:undefined,{...opts,passing});return c.ok&&c.area===area;};
+   for(let i=517;i<=524;i++){
+    const x=i/10,from={x,z:-63},home={x,z:-54};
+    if(!legal(from)||!legal(home)||A.leg(from,home,opts).length)continue;
+    const samples=Array.from({length:46},(_,j)=>({x,z:-63+j*.2}));
+    if(samples.every(p=>legal(p,true))&&samples.some(p=>!legal(p)))return {from,home,area};
+   }
+   throw Error('no real Old Town passing-only transit fixture');
+  });
+  const enter=s=>s.page.evaluate(({from})=>enterWalking('sacramento',{quarter:'oldtown',silent:true,spawn:[from.x,1.7,from.z],yaw:0}),route);
+  const waitStreetPeer=s=>s.page.waitForFunction(()=>VoidRemotePlayers.connected&&VoidRemotePlayers.diagnostics.room==='neochinatown-street'&&VoidRemotePlayers.peers.length===1,null,{timeout:120000,polling:250});
+  for(const s of [A,B]){
+    await enter(s);
+    const accepted=await s.page.evaluate(({id,home})=>{
+     const content={format:'darknet-district-mission-content',version:1,
+      // The persisted character schema uses omission, not false, for the default flag.
+      characters:{[id]:{name:'Doorway return test walker',model:'npc-casual-m'}},
+      npcs:{[id]:{mode:'stay',...home,yaw:0,actions:['idle'],tier:1}}};
+     const ok=VoidLiveContent.use(content,'published',1);VoidLiveContent.replan();
+     return {ok,refused:VoidLiveContent.current.refused};
+    },{id:doorwayId,...route});
+    assert(accepted.ok,JSON.stringify(accepted.refused));
+    await s.page.waitForFunction(id=>VoidBabylon.district?.streetPair?.made?.people.get(id)?.node.isEnabled(),doorwayId,{timeout:120000});
+  }
+  await Promise.all([waitStreetPeer(A),waitStreetPeer(B)]);
+  const observe=()=>A.page.evaluate(id=>{
+    const actor=VoidBabylon.district?.streetPair?.made?.people.get(id);
+    if(!actor||!actor.node.isEnabled())throw Error('observer doorway NPC is not mounted');
+    return {x:actor.s.x,z:actor.s.z,returning:!!actor.returnJourney,social:!!VoidLiveContent.plans()[id]?.social};
+  },doorwayId);
+  const before=await snap(A),observerStart=await observe();
+  assert(Math.hypot(observerStart.x-route.home.x,observerStart.z-route.home.z)<=.15&&!observerStart.returning&&!observerStart.social,'observer starts at its own doorway fixture routine');
+  const assertObserver=async label=>{
+    const actor=await observe();
+    assert(Math.hypot(actor.x-observerStart.x,actor.z-observerStart.z)<=.15&&!actor.returning&&!actor.social,label+': observer routine unchanged');
+    assertObserverCampaign(await snap(A),before,label,campaignClock);
+    assert.equal(await A.page.evaluate(()=>VoidAccount.user.uid),a.uid);
+    assert.equal(await B.page.evaluate(()=>VoidAccount.user.uid),b.uid);
+  };
+  try{
+    const suspended=await B.page.evaluate(({id,from,home,area})=>{
+     const A=VoidNPCAreas,made=VoidBabylon.district.streetPair.made,actor=made.people.get(id),opts={adult:!!actor.c.adult,made:true};
+     const legal=(p,passing=false)=>{const c=A.check(p,area,passing?A.CLEAR-.1:undefined,{...opts,passing});return c.ok&&c.area===area;};
+     const pos=()=>({x:actor.s.x,z:actor.s.z}),dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
+     made.tick(.05);
+     if(opts.adult||actor.plan?.area!==area||dist(actor.plan,home)>.03||!legal(from))throw Error('invalid mounted doorway routine or fixture eligibility');
+     Object.assign(actor.s,from);actor.node.position.x=from.x;actor.node.position.z=from.z;
+     actor.returnJourney={area,driver:VoidNPCReturn.createMountedReturn()};
+     let maxStep=0,blocked=0;
+     for(let i=0;i<600;i++){
+      const last=pos();made.tick(.05);const next=pos(),step=dist(last,next);
+      maxStep=Math.max(maxStep,step);if(step>1e-8&&A.leg(last,next,opts).length)blocked++;
+      if(step>1e-8&&!legal(next)&&legal(next,true)&&actor.returnJourney){
+       // Prevent background ticks on the OLD instance between sampling and disposal.
+       // The new scene starts normally; its first stride is not stubbed.
+       globalThis.doorwayFixtureOld={node:actor.node,driver:actor.returnJourney.driver,made,tick:made.tick};
+       made.tick=()=>{};
+       return {observed:next,distance:dist(next,home),maxStep,blocked,renderError:dist(next,actor.node.position)};
+      }
+     }
+     throw Error('mounted actor never reached a passing-only position');
+    },{id:doorwayId,...route});
+    assert(suspended.distance>1&&suspended.maxStep<=.31&&suspended.blocked===0&&suspended.renderError<.03,'verified rendered transit before unload');
+    await assertObserver('doorway observer before acting remount');
+    await enter(B);
+    await B.page.waitForFunction(id=>VoidBabylon.district?.streetPair?.made?.people.get(id)?.node.isEnabled(),doorwayId,{timeout:120000});
+    const remounted=await B.page.evaluate(({id,home,area,suspended})=>{
+     const A=VoidNPCAreas,made=VoidBabylon.district.streetPair.made,actor=made.people.get(id),opts={adult:!!actor.c.adult,made:true};
+     const old=globalThis.doorwayFixtureOld,pos=()=>({x:actor.s.x,z:actor.s.z}),dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
+     const recreated=actor.node!==old.node&&old.node.isDisposed(),sameDriver=actor.returnJourney?.driver===old.driver;
+     const start=pos(),discontinuity=dist(start,suspended.observed),remainingAtMount=dist(start,home);
+     let maxStep=0,blocked=0,renderError=0,arrived=false;
+     for(let i=0;i<600;i++){
+      const last=pos();made.tick(.05);const next=pos(),step=dist(last,next);
+      maxStep=Math.max(maxStep,step);if(step>1e-8&&A.leg(last,next,opts).length)blocked++;
+      renderError=Math.max(renderError,dist(next,actor.node.position));
+      if(!actor.returnJourney&&dist(next,home)<=.03){arrived=true;break;}
+     }
+     return {recreated,sameDriver,discontinuity,remainingAtMount,maxStep,blocked,renderError,arrived,remaining:dist(pos(),home)};
+    },{id:doorwayId,...route,suspended});
+    console.log('AUTHENTICATED_NPC_DOORWAY_RELOAD_OK '+JSON.stringify({suspended,remounted}));
+    assert(remounted.recreated&&remounted.sameDriver,'actual model disposal and exact issued driver retained');
+    assert(remounted.discontinuity<1&&remounted.remainingAtMount>1,'resume near observed transit, not the routine endpoint');
+    assert(remounted.arrived&&remounted.maxStep<=.31&&remounted.blocked===0&&remounted.renderError<.03,'resumed model walks to routine without relocation or collision');
+    await Promise.all([waitStreetPeer(A),waitStreetPeer(B)]);
+    await assertObserver('doorway observer after acting remount');
+    await B.page.evaluate(()=>VoidRemotePlayers.disconnect());
+    await A.page.waitForFunction(()=>VoidRemotePlayers.connected&&VoidRemotePlayers.peers.length===0,null,{timeout:60000,polling:250});
+    await assertObserver('doorway observer after disconnect');
+    await B.page.evaluate(()=>VoidRemotePlayers.reconnect());
+    await Promise.all([waitStreetPeer(A),waitStreetPeer(B)]);
+    await assertObserver('doorway observer after reconnect');
+    assert(await B.page.evaluate(({id,home})=>{
+      const actor=VoidBabylon.district?.streetPair?.made?.people.get(id);
+      return !!actor&&actor.node.isEnabled()&&!actor.returnJourney&&!VoidLiveContent.plans()[id]?.social&&Math.hypot(actor.s.x-home.x,actor.s.z-home.z)<=.15;
+    },{id:doorwayId,home:route.home}),'reconnect does not restart completed doorway return');
+    assert.deepEqual([...A.errors,...B.errors],[]);
+    console.log('AUTHENTICATED_NPC_DOORWAY_ISOLATION_OK');
+  }finally{
+    await B.page.evaluate(()=>{
+      const old=globalThis.doorwayFixtureOld;if(old)old.made.tick=old.tick;
+      delete globalThis.doorwayFixtureOld;
+    });
+  }
+  return before;
+}
+
 async function main(){
   const bundle=await esbuild.build({stdin:{contents:sdkSource,resolveDir:root,sourcefile:'emulator-auth.js'},nodePaths:[modules],bundle:true,platform:'browser',format:'esm',write:false});
   const sdk=bundle.outputFiles[0].text;
@@ -619,7 +735,8 @@ async function main(){
       console.log('RENDERED_MOVEMENT_OK');
       assertObserverCampaign(await snap(A),before,'other account walking must not change the observer campaign',campaignClock);
       assert.deepEqual([...A.errors,...B.errors],[]);
-      const streetBefore=await verifyAuthenticatedNpcReturn(A,B,a,b,snap,campaignClock,assertObserverCampaign);
+      await verifyAuthenticatedNpcReturn(A,B,a,b,snap,campaignClock,assertObserverCampaign);
+      const streetBefore=await verifyAuthenticatedNpcDoorway(A,B,a,b,snap,campaignClock,assertObserverCampaign);
       // Removing one game page must remove only its peer, not the other account.
       await B.ctx.close();
       await A.page.waitForFunction(()=>VoidRemotePlayers.connected&&VoidRemotePlayers.peers.length===0,null,{timeout:60000});
