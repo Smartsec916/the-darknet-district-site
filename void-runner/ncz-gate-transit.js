@@ -42,10 +42,13 @@
     // Both end observations must be just outside the registered door and aligned with its opening.
     const outside=end=>{const door=lane.doors[end],along=gate.axis==='z'?pos.z-door.z:pos.x-door.x,across=gate.axis==='z'?pos.x-door.x:pos.z-door.z,out=end==='lo'?-along:along;
      return out>=.6&&out<=2.5&&Math.abs(across)<=door.half-.15;};
+    // The narrow approach between the outside wait point and lane floor is still part of the real doorway.
+    const entryDoor=lane.doors[entry],entryAlong=gate.axis==='z'?pos.z-entryDoor.z:pos.x-entryDoor.x,entryAcross=gate.axis==='z'?pos.x-entryDoor.x:pos.z-entryDoor.z;
+    const atEntryThreshold=quarter===q.from&&Math.abs(entryAlong)<=.6&&Math.abs(entryAcross)<=entryDoor.half-.15;
     const me=d.walker(),nearGate=finite(me)&&Q.gatesOf(quarter).some(({rect:[x0,x1,z0,z1]})=>me.x>=x0-2.5&&me.x<=x1+2.5&&me.z>=z0-2.5&&me.z<=z1+2.5);
     const scanner=g.scanners?.get?.(lane.key);
     return {lane:lane.key,from:q.from,to:q.to,quarter,playerBusy:busy||d.mode()!=='walking'||!!d.graphicsBusy?.()||!finite(me)||nearGate,
-     atSource:quarter===q.from&&outside(entry),atCentre:Q.atCentre(lane,pos),atDestination:quarter===q.to&&outside(exit),
+     atSource:quarter===q.from&&outside(entry),atEntryThreshold,atCentre:Q.atCentre(lane,pos),atDestination:quarter===q.to&&outside(exit),
      doorsClosed:g.doors.closed()===true,entryOpen:quarter===q.from&&doorOpen(entry),exitOpen:quarter===q.to&&doorOpen(exit),
      scannerActive:typeof scanner?.on==='boolean'?scanner.on:null};
    }catch{return null;}
@@ -58,7 +61,8 @@
   function claimObservation(request,g){
    const o=observeActorGate(request);
    return o&&!o.playerBusy&&o.scannerActive===false&&g?.doors?.secured===false&&o.quarter===request.from&&
-    (o.atSource||Q.laneAt(request.position,o.quarter)?.key===o.lane)?o:null;
+    (o.atSource||o.atEntryThreshold||Q.laneAt(request.position,o.quarter)?.key===o.lane)&&
+    (!o.atEntryThreshold||o.entryOpen)?o:null;
   }
   function pruneActorGateClaim(){
    if(actorClaim&&(now()>=actorClaim.expires||gates()!==actorClaim.g||!claimObservation(actorClaim.request,actorClaim.g)))actorClaim=null;
@@ -75,8 +79,10 @@
   function refreshActorGateClaim(token,position){
    pruneActorGateClaim();
    if(!actorClaim||actorClaim.token!==token)return null;
-   const request={...actorClaim.request,position},o=claimObservation(request,actorClaim.g);
-   if(!o){actorClaim=null;return null;}
+   const previous=claimObservation(actorClaim.request,actorClaim.g),request={...actorClaim.request,position},o=claimObservation(request,actorClaim.g);
+   // An observation inside the lane is not evidence of having passed a solid door.
+   // Keep the advisory lease over small real doorway steps, but revoke on any unverified entry or retreat.
+   if(!previous||!o||(previous.atSource!==o.atSource&&!o.entryOpen)){actorClaim=null;return null;}
    actorClaim.request={...request,position:{...position}};actorClaim.expires=now()+ACTOR_CLAIM_MS;
    return o;
   }

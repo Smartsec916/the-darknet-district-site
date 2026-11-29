@@ -44,8 +44,11 @@ test('actor advisory claim is exclusive, renewable and released only by the exac
  assert.equal(w.ctl.refreshActorGateClaim({},position),null);
  assert.equal(w.ctl.releaseActorGateClaim({}),false);
  w.advance(9000);
+ const id=L.doors[entry].id,door=w.doors.list.find(d=>d.id===id),solid=w.loc.solids.find(d=>d.id===id);
+ door.open=.9;solid.open=true;
  const mid={x:L.mid[0],z:L.mid[1],quarter:from};
  assert.equal(w.ctl.refreshActorGateClaim(token,mid).atCentre,true);
+ door.open=0;solid.open=false;
  w.advance(9000);assert.equal(w.ctl.releaseActorGateClaim(token),true);
  const next=w.ctl.claimActorGate({...req,actor:'rook'});assert.ok(next);
  assert.equal(w.ctl.releaseActorGateClaim(token),false);
@@ -66,4 +69,29 @@ test('actor advisory claims fail closed on player traffic, scanner ownership, ex
  token=w.ctl.claimActorGate(req);assert.ok(token);
  assert.equal(w.ctl.refreshActorGateClaim(token,{x:125,z:-75,quarter:from}),null);
  assert.deepEqual(w.calls,[]);
+});
+
+test('real doorway threshold retains a continuous advisory lease only while raw door and collision agree',()=>{
+ const w=world(),position=point(entry,from),req={actor:'iris',lane:L.key,from,to,position};
+ const d=L.doors[entry],door=w.doors.list.find(x=>x.id===d.id),solid=w.loc.solids.find(x=>x.id===d.id);
+ const offset=n=>({x:d.x+(G.axis==='x'?n:0),z:d.z+(G.axis==='z'?n:0),quarter:from}),sign=entry==='lo'?-1:1;
+ const threshold=offset(sign*.3),inside=offset(-sign*.4),mid={x:L.mid[0],z:L.mid[1],quarter:from};
+ assert.equal(w.observe(threshold).atEntryThreshold,true);
+ assert.equal(w.observe(threshold).atSource,false);
+ let token=w.ctl.claimActorGate(req);assert.ok(token);
+ assert.equal(w.ctl.refreshActorGateClaim(token,threshold),null,'closed door cannot admit an actor');
+ door.open=.9;solid.open=false;
+ token=w.ctl.claimActorGate(req);assert.ok(token);
+ assert.equal(w.ctl.refreshActorGateClaim(token,threshold),null,'collision still solid');
+ solid.open=true;
+ token=w.ctl.claimActorGate(req);assert.ok(token);
+ for(const p of [offset(sign*.8),threshold,offset(0),inside,mid]){
+  w.advance(100);assert.ok(w.ctl.refreshActorGateClaim(token,p),'continuous open-door approach');
+ }
+ door.open=0;solid.open=false;
+ assert.equal(w.ctl.refreshActorGateClaim(token,mid).atCentre,true,'closed entry after the actor reaches the lane is allowed');
+ assert.equal(w.ctl.refreshActorGateClaim(token,position),null,'closed door cannot be retreated through');
+ token=w.ctl.claimActorGate(req);assert.ok(token);
+ assert.equal(w.ctl.refreshActorGateClaim(token,mid),null,'a jump to the centre cannot cross a closed entry');
+ assert.deepEqual(w.calls,[]);assert.deepEqual(w.me,{x:125,z:-75});
 });
