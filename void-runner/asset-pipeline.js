@@ -109,12 +109,17 @@
     const url = new URL(def.src, base);
     const packed = url.pathname.endsWith('.vrpak');
     if (url.origin !== location.origin || !(packed || url.pathname.endsWith('.glb'))) throw Error('Model must be a locally hosted GLB.');
+    let source=url.href;
+    if(!packed&&!def.localBuffer&&location.origin==='http://127.0.0.1:5187'){
+      const {assetUrl}=await import('./asset-url.js');
+      source=await assetUrl(source);
+    }
     let buffer=def.localBuffer;
     if(buffer)validate(buffer);
     for(let attempt=1;!def.localBuffer&&attempt<=2;attempt++){
       task?.check();
       try{
-        const response=await fetch(url,{signal:task?.signal});
+        const response=await fetch(source,{signal:task?.signal});
         if(!response.ok)throw Error('Model HTTP '+response.status);
         buffer=await response.arrayBuffer();
         if(packed)buffer=await open(buffer);
@@ -128,7 +133,7 @@
     }
     await loadPlugin(task);
     task?.check();
-    const container = packed || def.localBuffer
+    const container = packed || def.localBuffer || source!==url.href
       ? await BABYLON.SceneLoader.LoadAssetContainerAsync('', new Uint8Array(buffer), scene, null, '.glb')
       : await BABYLON.SceneLoader.LoadAssetContainerAsync(url.href.slice(0, url.href.lastIndexOf('/') + 1), url.href.slice(url.href.lastIndexOf('/') + 1), scene);
     if(task?.signal.aborted){container.dispose();task.check();}

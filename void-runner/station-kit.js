@@ -57,7 +57,7 @@
   if(kit)return Promise.resolve(true);if(!base)return Promise.resolve(false);
   return kitPromise??=(async()=>{
    try{
-    const get=async path=>{const r=await fetch(new URL(path,base),{signal:task?.signal});if(!r.ok)throw Error(path+' HTTP '+r.status);return r;};
+    const get=async path=>{let src=new URL(path,base).href;if(location.origin==='http://127.0.0.1:5187'){const {assetUrl}=await import('./asset-url.js');src=await assetUrl(src);}const r=await fetch(src,{signal:task?.signal});if(!r.ok)throw Error(path+' HTTP '+r.status);return r;};
     const [buffer]=await Promise.all([get(FILE).then(r=>r.arrayBuffer()),...PICTURES.map(async name=>{if(!pictures.has(name))pictures.set(name,URL.createObjectURL(await (await get(TEX+name+'.jpg')).blob()));})]);
     kit=parseGLB(buffer).pieces;return true;
    }catch(error){console.warn('[VOID station kit] not available; using the earlier station dressing.',error.message);kitPromise=null;return false;}

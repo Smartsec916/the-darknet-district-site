@@ -224,7 +224,12 @@
      const url=new URL('void-runner/'+src,document.baseURI);
      const directory=new URL('.',url).href,filename=url.pathname.split('/').pop();
      // Bundled scenery may reference the shared texture atlas beside its GLB.
-     imports.set(src,B.SceneLoader.LoadAssetContainerAsync(directory,filename,local));
+     const container=src.startsWith('assets/models/kit/')
+      ? import('./asset-url.js').then(({assetUrl})=>B.LoadAssetContainerAsync(url.href,local,{
+         pluginOptions:{gltf:{preprocessUrlAsync:uri=>assetUrl(uri)}}
+        }))
+      : B.SceneLoader.LoadAssetContainerAsync(directory,filename,local);
+     imports.set(src,container);
     }
     const contents=await imports.get(src);
     if(local.isDisposed)return;

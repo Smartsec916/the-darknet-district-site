@@ -1,5 +1,11 @@
 # The Darknet District — current AI handoff
 
+## 29 Nov 2026 ? R2 asset migration draft
+
+Draft PR [#669](https://github.com/Smartsec916/the-darknet-district-site/pull/669) tracks the R2 pilot. The existing bucket has 66 objects totaling 107,108,736 bytes, including six generated concrete and metal textures used by the Consumable Effects Studio. The manifest records the exact paths, sizes and hashes. The migration incorporates main at `bb94f7f` with the Low Quay dancer retry, and the localhost Edge smoke confirmed all five dance animations advance.
+
+The managed R2 endpoint is for localhost testing. The site still uses Namecheap nameservers, and the R2 token returned no Cloudflare zone for the site. Attach and verify the production hostname and repeat the browser checks before the separate Git-removal commit. Keep sealed models in the existing Pages pipeline. The draft has no asset deletions.
+
 ## 28 Nov 2026 — Low Quay window dancers
 
 The glass booths have one pole each. Shine and Six occupy west slots 01 and 03. Mia, Lil Pinky, and Velvet occupy east slots 14, 16, and 18. The aisle lights retain their blue west and pink east assignments. Each dancer uses a different starting point in the same routine, and empty booths stay available for future casting.
