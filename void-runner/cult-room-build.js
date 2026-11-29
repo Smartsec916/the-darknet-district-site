@@ -95,7 +95,8 @@
   const lid=bx(M.lacquer,[bxD.w,bxD.h*.2,bxD.d],[0,bxD.h*.1,-bxD.d/2],0,true);lid.parent=hinge;
   const card=B.MeshBuilder.CreatePlane('cult-card',{width:.09,height:.13,sideOrientation:B.Mesh.DOUBLESIDE},scene);card.material=M.paper;card.isPickable=false;card.parent=rootN;card.position.set(A.x,boxY+bxD.h*.7,A.z);card.rotation.x=Math.PI/2;
   // the owl: the owner's art as a weathered stencil on the far wall (a plane's front faces -z: toward the room)
-  const owlTex=new B.Texture(url('art/blackrock/owl-stencil.webp'),scene,false,true);owlTex.hasAlpha=true;own.push(owlTex);
+  const owlSrc=url('art/blackrock/owl-stencil.webp'),owlLocalTest=location.origin==='http://127.0.0.1:5187'; const owlTex=new B.Texture(owlLocalTest?null:owlSrc,scene,false,true);owlTex.hasAlpha=true;own.push(owlTex);
+  if(owlLocalTest)import('./asset-url.js').then(({assetUrl})=>assetUrl(owlSrc)).catch(()=>owlSrc).then(src=>{if(!scene.isDisposed&&own.includes(owlTex))owlTex.updateURL(src);});
   const owlMat=new B.PBRMaterial('cult-owl',scene);owlMat.albedoTexture=owlTex;owlMat.useAlphaFromAlbedoTexture=true;owlMat.transparencyMode=B.PBRMaterial.PBRMATERIAL_ALPHABLEND;owlMat.roughness=.95;owlMat.metallic=0;owlMat.usePhysicalLightFalloff=false;owlMat.environmentIntensity=0;owlMat.directIntensity=1.3;
   owlMat.emissiveTexture=owlTex;owlMat.emissiveColor=new B.Color3(.07,.07,.07);owlMat.zOffset=-2;owlMat.maxSimultaneousLights=8;own.push(owlMat);
   const owl=B.MeshBuilder.CreatePlane('cult-owl',{width:R.owl.w,height:R.owl.h},scene);owl.material=owlMat;owl.position.set(0,R.owl.y,S-.012);owl.parent=rootN;owl.isPickable=false;

@@ -154,10 +154,70 @@
     "size": 1716678,
     "sha256": "b7cc5858668b10cd81823e7c2071b549816bf830c2b5e812c28c54fa63f115ec"
   },
+  "void-runner/art/blackrock/owl-stencil.webp": {
+    "key": "sha256/54c9e6d94d4cfec8a9e282986602b8a9f586be47d3224d3caf03007b50d7a7e1/owl-stencil.webp",
+    "size": 339178,
+    "sha256": "54c9e6d94d4cfec8a9e282986602b8a9f586be47d3224d3caf03007b50d7a7e1"
+  },
   "void-runner/assets/models/anchorage/anchorage-belt.glb": {
     "key": "sha256/d4425151598a73ce20c55ca406750792bacb44e9e578e6f9cf6ea728ae1c2cc4/anchorage-belt.glb",
     "size": 9605244,
     "sha256": "d4425151598a73ce20c55ca406750792bacb44e9e578e6f9cf6ea728ae1c2cc4"
+  },
+  "void-runner/assets/models/meridian-kit/pipes.glb": {
+    "key": "sha256/87a3c360dd88be953a7d94e4d62951fb8edcf4a123c5d74b8a0743523ffd1c40/pipes.glb",
+    "size": 487100,
+    "sha256": "87a3c360dd88be953a7d94e4d62951fb8edcf4a123c5d74b8a0743523ffd1c40"
+  },
+  "void-runner/assets/models/meridian-kit/rib.glb": {
+    "key": "sha256/b90f66fc451b5e62f278f9020daa1be0687cdc1b53bb0fdc5923d9fc81d4dbfc/rib.glb",
+    "size": 372396,
+    "sha256": "b90f66fc451b5e62f278f9020daa1be0687cdc1b53bb0fdc5923d9fc81d4dbfc"
+  },
+  "void-runner/assets/models/meridian-kit/wallCables.glb": {
+    "key": "sha256/42ba72f919bbe4ab90f2f97004472c36ac0e14a2d3828ec902e4a3a68bcf5ef3/wallCables.glb",
+    "size": 355308,
+    "sha256": "42ba72f919bbe4ab90f2f97004472c36ac0e14a2d3828ec902e4a3a68bcf5ef3"
+  },
+  "void-runner/assets/models/props/barrel1.glb": {
+    "key": "sha256/75e38ded42634643837022fb57653c2b3e9b28db54e21d0e2999499cbde51277/barrel1.glb",
+    "size": 411408,
+    "sha256": "75e38ded42634643837022fb57653c2b3e9b28db54e21d0e2999499cbde51277"
+  },
+  "void-runner/assets/models/props/barrel2-closed.glb": {
+    "key": "sha256/c520db217005ea433ddba238c6c44eec93d947a3c94577031006d44ed5d26d9e/barrel2-closed.glb",
+    "size": 443744,
+    "sha256": "c520db217005ea433ddba238c6c44eec93d947a3c94577031006d44ed5d26d9e"
+  },
+  "void-runner/assets/models/props/crate-large.glb": {
+    "key": "sha256/b47b7c942b22f30b52ff86de8dd2a716434988fe2c66e1de2b107e6d0c4b06f9/crate-large.glb",
+    "size": 525004,
+    "sha256": "b47b7c942b22f30b52ff86de8dd2a716434988fe2c66e1de2b107e6d0c4b06f9"
+  },
+  "void-runner/assets/models/props/crate.glb": {
+    "key": "sha256/60e46765e7a4330a610df1c0a905d65e1e80df76242c95713d4c4d75ea07af27/crate.glb",
+    "size": 521820,
+    "sha256": "60e46765e7a4330a610df1c0a905d65e1e80df76242c95713d4c4d75ea07af27"
+  },
+  "void-runner/assets/models/props/desk-medium.glb": {
+    "key": "sha256/0422dc3cbd828e555a711a20d609453a0d580481d5b24ae06b240eb42fd7d097/desk-medium.glb",
+    "size": 659092,
+    "sha256": "0422dc3cbd828e555a711a20d609453a0d580481d5b24ae06b240eb42fd7d097"
+  },
+  "void-runner/assets/models/props/locker.glb": {
+    "key": "sha256/1ecaf4ceb9ca088738396feee2939d8004f649d3d29fca3961dde1383aa8e50c/locker.glb",
+    "size": 332184,
+    "sha256": "1ecaf4ceb9ca088738396feee2939d8004f649d3d29fca3961dde1383aa8e50c"
+  },
+  "void-runner/assets/models/props/shelves-wideshort.glb": {
+    "key": "sha256/630ee333affbc91ac95c2c3a6341479fa88baa1807528de8d828178d84f3e4e8/shelves-wideshort.glb",
+    "size": 373656,
+    "sha256": "630ee333affbc91ac95c2c3a6341479fa88baa1807528de8d828178d84f3e4e8"
+  },
+  "void-runner/assets/models/props/shelves-widetall.glb": {
+    "key": "sha256/3ec2d3ed7dd56417dcc0e3a1df1211cabeb38051a1e524c18870bed8e25dce69/shelves-widetall.glb",
+    "size": 401356,
+    "sha256": "3ec2d3ed7dd56417dcc0e3a1df1211cabeb38051a1e524c18870bed8e25dce69"
   },
   "void-runner/assets/models/ships/challenger.glb": {
     "key": "sha256/bbc0c90cf543694231aa548b158b746aa8357da67fa2ccf0a90396d26e098ed4/challenger.glb",
@@ -178,6 +238,11 @@
     "key": "sha256/1333764842465b043b3ef51091a30ff425d8fdc1afa22c19c81388ce84852e1e/striker.glb",
     "size": 341152,
     "sha256": "1333764842465b043b3ef51091a30ff425d8fdc1afa22c19c81388ce84852e1e"
+  },
+  "void-runner/assets/models/station-kit/station-kit.glb": {
+    "key": "sha256/1c2ba86489a2232f9a762aa5bf59955efcc22743d8c259ccdf56740ca72d426d/station-kit.glb",
+    "size": 2243468,
+    "sha256": "1c2ba86489a2232f9a762aa5bf59955efcc22743d8c259ccdf56740ca72d426d"
   },
   "void-runner/assets/models/stations/foundry-surroundings.glb": {
     "key": "sha256/6d76b796cc99e47a4674433e6d2f007c92a9de6ccf3912c724bd30d6308231e0/foundry-surroundings.glb",
@@ -203,6 +268,11 @@
     "key": "sha256/bf41edfc45c21da9d8b4df0fe48147d8d82755a8d74fb693fc4ff1306c318dca/vantor-relay.glb",
     "size": 5438152,
     "sha256": "bf41edfc45c21da9d8b4df0fe48147d8d82755a8d74fb693fc4ff1306c318dca"
+  },
+  "void-runner/assets/models/vehicles/utility-vehicle.glb": {
+    "key": "sha256/c1198897d0630a98b4fa51bc1f3fdb69ff168b8f2fea72d9047a0904e7d779ec/utility-vehicle.glb",
+    "size": 600984,
+    "sha256": "c1198897d0630a98b4fa51bc1f3fdb69ff168b8f2fea72d9047a0904e7d779ec"
   },
   "void-runner/assets/models/vesper/vesper-facility.glb": {
     "key": "sha256/18fe545d7ae85bbab8e6894498eb31453079383a0e59c2910f4100e24e8542cc/vesper-facility.glb",

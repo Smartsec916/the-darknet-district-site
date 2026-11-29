@@ -61829,7 +61829,7 @@
       "spawn"
     ]
   },
-  "revision": "030feb6b1d6e1e13",
+  "revision": "57c2f09ac7a250d0",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -83914,7 +83914,7 @@
     "void-runner/corporate.js": "44e87ff810126250fb5005ac91f0dd05c0c71ebba394e73b66baf8313492a319",
     "void-runner/crosswalks.js": "69acf44a540a6ba7314d68bf38fa74ad93482ca993629675eae3ca0d8a9a1d60",
     "void-runner/crowd.js": "953da0cb791cee8fc49e8d421ba9f2f3b0af6b00d3551cfd9b87dd96d9e49f72",
-    "void-runner/cult-room-build.js": "0c214de2d365ced6fb53b49724e2f1e98cd629ab16b3a2981929399237f6efc4",
+    "void-runner/cult-room-build.js": "b9af6a58a94502de45fea70af0c27810be11b62a1b0a868d6a0d8cd3bd859307",
     "void-runner/cult-room-editor.js": "9b23ec2070f4f29563f029af14e960326abacd20403bf53842c86af8535be865",
     "void-runner/cult-room.js": "e4c485f0586d02c2aae26b5bfb4940f4e8abc434726aa42e9044734565431a1c",
     "void-runner/dax-editor-routine.js": "ce31c0bf0e171782e5c1e6cfb3e550f8109899eb347c995222e5666ff2fdf2a7",
@@ -84122,7 +84122,7 @@
     "void-runner/sound-studio-runtime.js": "ba33b36960a6d69821ec8895ef9eafe7b0109244894a6ed12dfa4025ed9877d2",
     "void-runner/start-conditions.js": "3861bcaa2d0a6e95d6d226752d5e0f826ee7f50e340fe1f9ea1acebdc1951add",
     "void-runner/station-activities.js": "06fbc8ae9530c5c612be8539f1af9bc29a314e39d7918eb6b670044da512141a",
-    "void-runner/station-kit.js": "eb1df0abe38814d48c6488bd45b0895c1a6a84710d386465570ce9d58b7981ac",
+    "void-runner/station-kit.js": "617ad92a2e6d3cb0c9f3f550d13185ad7562a9a0e7620d06224d872db728bcef",
     "void-runner/station-layouts.js": "0509f9d16a9fe6cc4e69136607ba2946bf98f31a443d8a7b9a69287c4cd893cc",
     "void-runner/story-content.js": "3f2846e89242894aa0123df0e39e7637cfd2868b73c6d89f885dbe4317b54b30",
     "void-runner/story-scenes.js": "322106e619d1a2456c5dac94dd252bd2373cb0c03273c75954d068b378cad5dd",
