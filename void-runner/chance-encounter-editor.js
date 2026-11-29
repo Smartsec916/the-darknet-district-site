@@ -164,7 +164,7 @@
     field(props,'Encounter location',select(Object.entries(api.castLocations),g.playtest.scene,value=>{
      const previous={x:g.playtest.x,z:g.playtest.z};
      g.playtest.scene=value;
-     const spawn=value==='planet-low-quay'?[27.4,371]:value==='darknet-district'?root.VoidNeoChinatown?.layout('interior')?.spawn?.filter((_,i)=>i!==1):null;
+     const spawn=value==='planet-low-quay'?(root.VoidLowQuayClub?.east?.toWorld(27.4,371)||[19.4,375]):value==='darknet-district'?root.VoidNeoChinatown?.layout('interior')?.spawn?.filter((_,i)=>i!==1):null;
      const [x,z]=spawn||[seed.playtest.x,seed.playtest.z];
      g.playtest.x=x;g.playtest.z=z;
      for(const [i,actor] of g.cast.entries())if(actor.x===previous.x+1+i*.75&&actor.z===previous.z+1){actor.x=x+1+i*.75;actor.z=z+1;}

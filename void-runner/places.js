@@ -25,6 +25,7 @@
  const UGN=node?require('./ncz-underground.js'):root.VoidUnderground;   // the tunnel network under the city (20 Nov 2026)
  const CT=node?require('./ncz-containers.js'):root.VoidContainers,CO=node?require('./corporate.js'):root.VoidCorporate,TP=node?require('./temple.js'):root.VoidTemple;
  // neochinatown.js DOOR: the District door in world metres; local (x,z) -> world (DOOR.x-x, DOOR.z+20-z), a half turn (its own inverse).
+ const LQC=node?require('./low-quay-club.js'):root.VoidLowQuayClub;const LQ=node?require('./low-quay.js'):root.VoidLowQuay;   // PLUG & PLAY at Low Quay (27 Nov 2026)
  const DISTRICT_DOOR={x:126.9,z:-61.9};
  const local=([x0,x1,z0,z1])=>[DISTRICT_DOOR.x-x1,DISTRICT_DOOR.x-x0,DISTRICT_DOOR.z+20-z1,DISTRICT_DOOR.z+20-z0];
  const localPoint=(x,z)=>[DISTRICT_DOOR.x-x,DISTRICT_DOOR.z+20-z];
@@ -149,6 +150,21 @@
   P({id:'temple-gate',name:'Courtyard gate',parent:'temple-path',scene:'temple',rects:[[-3,3,-31,-29]],enter:S('avenue'),src:'temple.js map "Courtyard gate"',where:'The gate between the terrace and the courtyard.'}),
   P({id:'temple-dais',name:'Zen Zephyr’s dais',parent:'temple-chamber',scene:'temple',rects:[[-4,4,15.5,19.5]],enter:S('avenue'),src:'temple.js map',where:'In front of the monk\'s dais.'}),
   ...[[-7,12],[7,12],[-7,28],[7,28]].map(([x,z],i)=>P({id:'temple-altar-'+(i+1),name:'Data altar '+(i+1),parent:'temple-chamber',scene:'temple',rects:[z<20?[x-1.5,x+1.5,z-3,z-.6]:[x-1.5,x+1.5,z+.6,z+3]],enter:S('avenue'),src:'altar text "DATA ALTAR '+(i+1)+'"',where:'Beside data altar '+(i+1)+'.'})),
+  // ---- the Stale System: Low Quay and its nightclub PLUG & PLAY (low-quay.js, low-quay-club.js; scene 'planet-low-quay', Low Quay's own metres). Owner-approved id
+  //      low-quay-plug-and-play (27 Nov 2026); its rooms follow the NULL pattern (venue id + '-' + room). enter: draft play docks at Low Quay and, with `spawn`, stands the player inside.
+  {id:'stale-system',name:'Stale System',level:'system',parent:null,system:'stale',src:'universe.js (system "stale")',where:'The star system of Low Quay.'},
+  {id:'low-quay',name:'Low Quay',level:'city',parent:'stale-system',location:'low-quay',scenes:['planet-low-quay'],enter:{location:'low-quay'},src:'universe.js, signs "LOW QUAY"',where:'The quay city and its landing pad on the viaducts.'},
+  // The city redesign (28 Nov 2026): Plug & Play moved east of the main walk; its mirror image west of the walk is a second venue with the same rooms (low-quay-club.js
+  // VENUES: every rect and approach point is the same design mapped into each venue). The west venue's name and ids are PROPOSED working names (no brand).
+  ...(LQC?LQC.VENUES.flatMap(V=>{const sp=V.SPAWN,en={location:'low-quay',spawn:[sp.x,1.7,sp.z],yaw:sp.yaw},AP=k=>{const a=V.APPROACH[k];return {enter:{location:'low-quay',spawn:[a.x,1.7,a.z],yaw:a.yaw},target:[a.x,1.7,a.z]};},R=V.rooms,own=V.key==='east',pr=!!V.proposed;return [
+   {id:V.id,name:V.name,level:'venue',parent:'low-quay',scene:'planet-low-quay',rects:R.floor,enter:en,target:V.doorTarget,src:own?'the owner (name and sign "PLUG & PLAY")':pr?'low-quay-club.js (the mirror image of Plug & Play; working name)':'the owner (name "HARDWIRED", 29 Nov 2026)',...(pr?{proposed:true}:{}),where:own?'The nightclub east of the main walk, entered from its side passage: dining booths, the glass stage, the alcove, the kitchen and backstage.':'Plug & Play\'s mirror image west of the main walk, blue-lit, entered from its side passage.'},
+   P({id:V.id+'-floor',name:'Dining floor',parent:V.id,scene:'planet-low-quay',rects:R.floor,fallback:true,...AP('floor'),proposed:true,where:'The booths and tables, the doorway and the floor round the stage.'}),
+   P({id:V.id+'-stage',name:'Stage',parent:V.id,scene:'planet-low-quay',rects:R.stage,...AP('stage'),proposed:true,where:'The glass stage and the floor in front of it (its marker: the audience viewing spot facing the pole).'}),
+   P({id:V.id+'-alcove',name:'Alcove lounge',parent:V.id,scene:'planet-low-quay',rects:R.alcove,...AP('alcove'),proposed:true,where:'The lounge through the arch in the corner beside the stage.'}),
+   P({id:V.id+'-kitchen',name:'Kitchen',parent:V.id,scene:'planet-low-quay',rects:R.kitchen,...AP('kitchen'),proposed:true,where:'Behind the side wall, where the robot arms cook.'}),
+   P({id:V.id+'-backstage',name:'Backstage',parent:V.id,scene:'planet-low-quay',rects:R.backstage,...AP('backstage'),proposed:true,where:'The corridor behind the stage and the dressing room.'})];}):[]),
+  // the two empty store alcoves (the owner's label "Unidentified Store"; he decides what goes there): each its own exact location, entered at the alcove's middle
+  ...((LQ&&LQ.STORES)||[]).map(st=>{const [a0,a1,c0,c1]=st.rect,x=(a0+a1)/2,z=(c0+c1)/2;return P({id:st.id,name:st.name,parent:'low-quay',scene:'planet-low-quay',rects:[st.rect],enter:{location:'low-quay',spawn:[x,1.7,z],yaw:Math.PI},target:[x,1.7,z],src:'the owner ("Unidentified Store", concept map 28 Nov 2026)',where:'The empty recessed alcove in the south block '+(st.side==='east'?'east':'west')+' of the main walk, on the canal path.'});}),
   // ---- VR: each simulation is a room (scene) of its own, entered from the District's VR play area ----
   P({id:'vr-suite',name:'Play in a Bedroom',parent:'vr',scene:'vr-suite',whole:true,src:'VR menu title',where:'The bedroom suite simulation.'}),
   P({id:'vr-tropical',name:'Tropical Escape',parent:'vr',scene:'vr-tropical',whole:true,src:'VR menu title',where:'The beach simulation.'}),

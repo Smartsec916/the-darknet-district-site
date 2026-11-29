@@ -53,18 +53,23 @@ test('Pixel enters the left VR booth while Neon reaches the bar, and both paths 
    assert.ok(!solids.some(s=>s.position[1]-s.size[1]/2<1.6&&Math.abs(x-s.position[0])<s.size[0]/2+.21&&Math.abs(z-s.position[2])<s.size[2]/2+.21));
    if(p.kind==='vr'&&p.elapsed>30&&p.remaining>30){
     if(id==='neon')assert.ok(pose.bar);
-    else{assert.deepEqual([pose.x,pose.z],[-12.6,32.4]);poses.add(pose.clip);}
+    else{assert.deepEqual([pose.x,pose.z],[-12.6,32.4]);assert.equal(pose.bed,1);poses.add(pose.clip);}
    }
    if(p.kind==='arcade'&&p.elapsed>3&&p.remaining>3)assert.equal(!!pose.controls,id==='neon');
   }
  }
- assert.deepEqual([...poses].sort(),['idle','sz-bananaf','sz-cowgirlf','sz-doggyf','sz-missf','sz-pgf','sz-rodeof','sz-teddyf']);
+ const names=['bananaf','cowgirlf','doggypumpf','doubleactf1','fingerspankf','laybf','ridef',
+  'rodeof','rublegf','screwf','skyf','spreadf','teddyf'];
+ assert.deepEqual([...poses].sort(),names.map(name=>'pixel-vr-'+name));
 });
 
 test('authored VR visit uses the same timing for late joiners and zero-weight sequences stay disabled',()=>{
- const {activityPose,makeRoute,validVR,vrDefaults}=require('../void-runner/pixel-neon.js');
- const c={...vrDefaults,duration:80,yaw:-20,x:-12.75,sequences:[{clips:['missf'],speed:1,weight:0},{clips:['missf','doubleactf1'],enabled:[false,true],speed:1.5,weight:3}]};
+ const {activityPose,makeRoute,validVR,validLegacyVR,currentVR,vrDefaults}=require('../void-runner/pixel-neon.js');
+ const c={...vrDefaults,duration:80,yaw:-20,x:-12.75,sequences:[{clips:['skyf'],speed:1,weight:0},{clips:['skyf','doubleactf1'],enabled:[false,true],speed:1.5,weight:3}]};
  assert.ok(validVR(c));assert.equal(validVR({...c,sequences:[]}),false);
+ const {version,...old}=c;old.sequences=[{clips:['missf','doubleactf1'],speed:1,weight:1}];
+ assert.ok(validLegacyVR(old));assert.ok(!validVR(old));
+ assert.deepEqual(currentVR(old),{...c,sequences:vrDefaults.sequences});
  const route=makeRoute(life,c),other=makeRoute(life,structuredClone(c));let samples=0;
  for(let t=0;t<3000;t+=1.5){
   const p=route(t);if(p.kind!=='vr')continue;
@@ -73,7 +78,8 @@ test('authored VR visit uses the same timing for late joiners and zero-weight se
   assert.equal(a.x,c.x);assert.equal(a.yaw,-20*Math.PI/180);
   assert.deepEqual(a,activityPose('pixel',other(t),life,c));
   if(a.clip==='idle')continue;
-  assert.equal(a.clip,'sz-doggyf');assert.ok(a.phase>=0&&a.phase<1);samples++;
+  assert.equal(a.clip,'pixel-vr-doubleactf1');assert.ok(a.phase>=0&&a.phase<1);
+  assert.ok(a.bed>0&&a.bed<=1);samples++;
  }
  assert.ok(samples>30);
 });

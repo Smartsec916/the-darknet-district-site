@@ -313,7 +313,7 @@
  }
  function pixelVRBox(main){
   const api=root.VoidPixelNeon;if(!api)return;
-  const cfg=structuredClone(S().local().pixelVR||root.VoidLiveContent?.env?.pixelVR||api.vrDefaults);
+  const cfg=structuredClone(api.currentVR(S().local().pixelVR||root.VoidLiveContent?.env?.pixelVR));
   const box=el('section','','me-check'),tracks=el('div'),note=el('output');main.append(box);box.append(el('h4','Left VR booth'));
   function number(parent,obj,key,label,min,max,step){
    const input=el('input','','',{type:'number',min,max,step,'aria-label':label});input.value=obj[key];
