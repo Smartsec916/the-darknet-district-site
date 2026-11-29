@@ -96,3 +96,17 @@ test('both food counters have accessible order prompts, map pins and catalog sto
   assert.deepEqual(rules.listing(catalog,stall.id,{},0).entries.map(e=>[e.item,e.price]),[[stall.item,stall.price]]);
  }
 });
+
+test('Low Quay apartment addresses are reachable, mirrored and clear of the reserved storefronts',()=>{
+ const A=require('../void-runner/apartments.js'),doors=LQ.APARTMENT_DOORS;
+ assert.equal(doors.length,6);
+ for(const d of doors){
+  assert.ok(can(...d.front),d.id+' pedestrian approach');
+  assert.ok(!LQ.STORES.some(({rect:[x0,x1,z0,z1]})=>d.x>=x0-1&&d.x<=x1+1&&d.z>=z0-1&&d.z<=z1+1));
+  assert.equal(A.door(d.id).scene,'planet-low-quay');
+  assert.equal(A.nearestDoor(...d.front,3,'city','low-quay')?.id,d.id);
+  assert.ok(A.propertyRecord(d,null).units.length>0);
+  assert.ok(LQ.mapSpace.model().pois.some(p=>p.id===d.id));
+  assert.ok(doors.some(p=>p.side!==d.side&&near(p.x,mirrorX(d.x))&&p.z===d.z));
+ }
+});

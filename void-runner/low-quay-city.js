@@ -66,7 +66,7 @@
   // ---------------- the quay terrace, the canal ring and its three bridges (low-quay.js CANAL, BRIDGES) ----------------
   const pave=new B.StandardMaterial('lq-pave',scene),pt=tex('pave',512,512,(g,w,h)=>{g.fillStyle='#24262b';g.fillRect(0,0,w,h);g.strokeStyle='rgba(0,0,0,.5)';g.lineWidth=2;for(let i=0;i<=w;i+=64){g.beginPath();g.moveTo(i,0);g.lineTo(i,h);g.stroke();g.beginPath();g.moveTo(0,i);g.lineTo(w,i);g.stroke();}for(let i=0;i<30;i++){const x=R()*w,y=R()*h,rad=20+R()*60,gr=g.createRadialGradient(x,y,0,x,y,rad);gr.addColorStop(0,'rgba(255,150,70,.16)');gr.addColorStop(1,'rgba(255,150,70,0)');g.fillStyle=gr;g.fillRect(x-rad,y-rad,rad*2,rad*2);}});
   pave.diffuseTexture=pt;pave.specularColor=new B.Color3(.4,.4,.45);pave.specularPower=40;pave.maxSimultaneousLights=8;owned.push(pave);
-  const LQ=root.VoidLowQuay,{AXIS,CANAL,BRIDGES,ROWS,WALK,PASSAGE,STORES,mirrorX}=LQ,XB=LQ.BOUNDS[0],[ox0,ox1,oz0,oz1]=CANAL.outer,[ix0,ix1,iz0,iz1]=CANAL.inner;
+  const LQ=root.VoidLowQuay,{AXIS,CANAL,BRIDGES,ROWS,WALK,PASSAGE,STORES,APARTMENT_DOORS,mirrorX}=LQ,XB=LQ.BOUNDS[0],[ox0,ox1,oz0,oz1]=CANAL.outer,[ix0,ix1,iz0,iz1]=CANAL.inner;
   const QZ0=Z.vestB,QZ1=496,top=(x0,x1,z0,z1)=>{const g=B.MeshBuilder.CreateGround('lq-terrace',{width:x1-x0,height:z1-z0},scene),uv=g.getVerticesData('uv');for(let i=0;i<uv.length;i+=2){uv[i]*=(x1-x0)/8;uv[i+1]*=(z1-z0)/8;}g.setVerticesData('uv',uv);g.position.set((x0+x1)/2,Y+.01,(z0+z1)/2);g.material=pave;g.parent=parent;g.isPickable=false;};
   // the ground of the quay: the station roof (x +-64) either side of the stairwell, then the city from the stairs' top (x +-XB), open over the canal ring
   top(-64,64,QZ0,s0);top(-64,-14.8,s0,s1);top(.6,64,s0,s1);top(-XB,XB,s1,oz0);top(-XB,ox0,oz0,QZ1);top(ox1,XB,oz0,QZ1);top(ox0,ox1,oz1,QZ1);top(ix0,ix1,iz0,iz1);
@@ -126,12 +126,12 @@
   const pp=K();pp.cyl(steel,.1,12,.0,6,0,8);pp.box(steel,.3,.12,.3,0,4,0);pp.box(steel,.3,.12,.3,0,9,0);const pipe=pp.done('pipe');
   const AC=K();AC.box(dark,.9,.7,.5,0,0,0);AC.box(dimTeal,.3,.04,.04,0,-.1,-.27);const ac=AC.done('unit');
   let shopIdx=0;
-  for(const b of BLOCKS){const [x0,x1,z0,z1,h]=b,f=winFace(b),st=storeOf(b),club=CLUB?.VENUES.find(v=>v.block.every((n,i)=>n===b[i]));
+  for(const b of BLOCKS){const [x0,x1,z0,z1,h]=b,f=winFace(b),st=storeOf(b),club=CLUB?.VENUES.find(v=>v.block.every((n,i)=>n===b[i])),apartment=APARTMENT_DOORS.find(d=>d.z===z0&&d.x>x0&&d.x<x1);
    // skip the window row's face, each club's doorway face (it carries only its own sign) and the store alcove's opening
    const faces=[[x0,z0,1,0,0,-1,x1-x0],[x0,z1,1,0,0,1,x1-x0],[x0,z0,0,1,-1,0,z1-z0],[x1,z0,0,1,1,0,z1-z0]].filter(fc=>!(f&&fc[4]===-f.into)&&!(club&&fc[4]===(club.mirror?1:-1)));   // origin, along, outward normal, length
    for(const [ox,oz,ax,az,nx,nz,len] of faces){const rot=nz>0?Math.PI:nz<0?0:nx>0?-Math.PI/2:Math.PI/2;
-    for(let s=2.5;s<len-1.5;s+=6.2){if(R()<.15)continue;const px=ox+ax*s+nx*.04,pz=oz+az*s+nz*.04;if(st&&nz<0&&px>st.rect[0]-2.2&&px<st.rect[1]+2.2)continue;place(shops[shopIdx++%3],px,Y,pz,rot);place(awning,px,Y,pz,rot);place(bracket,px+ax*3.1,Y,pz+az*3.1,rot);}
-    if(R()<.7){const s=len*.5,px=ox+ax*s+nx*.05,pz=oz+az*s+nz*.05;if(!(st&&nz<0))place(pipe,px,Y,pz,rot,1,Math.min(1,h/12));}
+    for(let s=2.5;s<len-1.5;s+=6.2){if(R()<.15)continue;const px=ox+ax*s+nx*.04,pz=oz+az*s+nz*.04;if(st&&nz<0&&px>st.rect[0]-2.2&&px<st.rect[1]+2.2)continue;const shop=shops[shopIdx++%3];if(apartment&&nz<0&&Math.abs(px-apartment.x)<2.85)continue;place(shop,px,Y,pz,rot);place(awning,px,Y,pz,rot);if(!(apartment&&nz<0&&Math.abs(px+ax*3.1-apartment.x)<1.1))place(bracket,px+ax*3.1,Y,pz+az*3.1,rot);}
+    if(R()<.7){const s=len*.5,px=ox+ax*s+nx*.05,pz=oz+az*s+nz*.05;if(!(nz<0&&(st||apartment)))place(pipe,px,Y,pz,rot,1,Math.min(1,h/12));}
     if(R()<.5){const s=len*(.25+R()*.5),px=ox+ax*s+nx*.3,pz=oz+az*s+nz*.3;place(ac,px,Y+6+R()*5,pz,rot);}}
   }
   // abstract neon blades (no text) and the owner's LOW QUAY sign with the wave mark

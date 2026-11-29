@@ -36,6 +36,14 @@
  const CORE_BLOCKS=[...EAST_CORE,...EAST_CORE.map(mirrorBlock)];
  // Unidentified Store: one empty recessed alcove in each south outer block, opening south onto the canal path (the owner: "leave it empty"). [x0,x1,z0,z1], walkable.
  const STORES=[{id:'low-quay-store-east',side:'east',rect:[28,32,ROWS[0].z0,ROWS[0].z0+3.5]}].flatMap(s=>[{...s,id:'low-quay-store-west',side:'west',rect:[mirrorX(s.rect[1]),mirrorX(s.rect[0]),s.rect[2],s.rect[3]]},s]).map(s=>({...s,name:'Unidentified Store',h:4}));
+ // Apartment entrances face south on the inner blocks, clear of the storefronts and dancer passages.
+ const APARTMENT_DOORS=ROWS.flatMap((row,i)=>['west','east'].map(side=>{
+  const west=side==='west',x=west?mirrorX(row.inner/2):row.inner/2,z=row.z0;
+  const number=101+i*2+Number(west);
+  return {id:'apt-low-quay-'+number,street:row.id+'-quay',side,quarter:'low-quay',scene:'planet-low-quay',
+   style:['normal','rundown','luxury'][i],number,x,z,n:[0,1],ry:0,front:[x,z-1.25],
+   name:'No. '+number+', Low Quay '+(west?'West':'East')};
+ }));
  const BLOCKS=[...CORE_BLOCKS,
   [-90,-70,324,352,24],[-90,-70,368,384,36],[-90,-70,388,424,28],[-90,-70,428,472,42],   // the West Quay, outside the canal (the bridge lands at z 356..364)
   [56,90,324,352,30],[56,90,368,400,36],[56,90,404,436,34],[56,90,440,472,40],             // the east bank, outside the canal
@@ -73,7 +81,7 @@
   ...TERMINAL_AT.map((t,i)=>({id:'quay-terminal-'+i,label:'ACCESS BERTH TERMINAL',position:[t.x-1.3,1.7,t.z],action:'quay-terminal',berth:i,range:2.6})),
   {id:'quay-train-pad',label:'BOARD HIGH-SPEED RAIL',position:[2.4,1.7,-353],action:'quay-train',at:'pad',range:3.2},
   {id:'quay-train-city',label:'BOARD HIGH-SPEED RAIL',position:[2.4,1.7,275],action:'quay-train',at:'city',range:3.2},
-  ...(court()?.interactions()||[])];
+  ...(court()?.interactions()||[]),...(root.VoidApartments?.streetPrompts?.(ID)||[])];
  function layout(){return {id:'planet-'+ID,location:ID,name:'LOW QUAY / STALE',kind:'planet',planet:ID,mapSpace:ID,bounds:BOUNDS.slice(),spawn:SPAWN.slice(),yaw:0,color:'#5fb4c8',ship:'starter',solids:solids(),interactions:interactions(),signs:[]};}
  const MAP_BOUNDS=[-92,92,Z.padA-12,Z.cityB+12];
  function mapModel(){
@@ -87,6 +95,7 @@
   // the nightclubs' doors (each on its side passage); the stores and windows carry no map label
   for(const v of CL?.VENUES||[])pois.push(point(v.key==='east'?'low-quay-plug-play':v.id,v.name,'shop',v.DOOR.x,v.DOOR.z,v.key==='east'?'Enter from the side passage east of the main walk. From the landing pad, take high-speed rail into the city first.':'Enter from the side passage west of the main walk.'));
   for(const s of CO?.STANDS||[])pois.push(point(s.id,s.name,'shop',s.x,s.z,'Food court, '+s.side+' counter.'));
+  for(const d of APARTMENT_DOORS)pois.push(point(d.id,d.name,'service',d.x,d.z,'Apartment entrance.'));
   const [x0,x1,z0,z1]=MAP_BOUNDS,[ox0,ox1,oz0,oz1]=CANAL.outer,[ix0,ix1,iz0,iz1]=CANAL.inner;
   const passages=ROWS.flatMap(r=>{const a=WALK.x1+r.inner;return [{name:'Side passage',rect:[a,a+PASSAGE,r.z0,r.z1]},{name:'Side passage',rect:[mirrorX(a+PASSAGE),mirrorX(a),r.z0,r.z1]}];});
   const cross=ROWS.slice(1).map((r,i)=>({name:'Cross alley',rect:[ix0,ix1,ROWS[i].z1,r.z0]}));
@@ -116,7 +125,7 @@
  // walk height: the stairs from the station to the quay (by z); on the quay, x too: the food court's walkway and its two flights (low-quay-court.js heightAt), and in
  // PLUG & PLAY the stage deck and the steps down from its rear doorway (low-quay-club.js heightAt)
  const groundHeight=(z,x)=>z<=STAIRS[0]?0:z<STAIRS[1]?CITY_Y*(z-STAIRS[0])/(STAIRS[1]-STAIRS[0]):CITY_Y+(x!=null&&court()?court().heightAt(x,z):0)+(x!=null&&club()?club().heightAt(x,z):0);
- const api={groundHeight,CITY_Y,STAIRS,AXIS,WALK,PASSAGE,CORE_HALF,ROWS,CANAL,BRIDGES,CORE_BLOCKS,STORES,mirrorX,ID,WY,SEG,CX,TRACKS,Z,BOUNDS,SPAWN,BERTHS,HOME_BERTH,PARKED,TERMINAL_AT,BLOCKS,MESSAGES,TERMINAL_ID,TERMINAL_SRC,solids,interactions,layout,plan,mapSpace,live:null};
+ const api={groundHeight,CITY_Y,STAIRS,AXIS,WALK,PASSAGE,CORE_HALF,ROWS,CANAL,BRIDGES,CORE_BLOCKS,STORES,APARTMENT_DOORS,mirrorX,ID,WY,SEG,CX,TRACKS,Z,BOUNDS,SPAWN,BERTHS,HOME_BERTH,PARKED,TERMINAL_AT,BLOCKS,MESSAGES,TERMINAL_ID,TERMINAL_SRC,solids,interactions,layout,plan,mapSpace,live:null};
  api.models=(location,quality)=>location===ID?{[TERMINAL_ID]:{src:TERMINAL_SRC,scale:1},...(club()?.models()||{}),...(court()?.models(quality)||{})}:{};
   // ---- wiring (also in Node, so the tests see the layout) ----
  api.build=build;
@@ -338,6 +347,7 @@
    (ZL[zn]||[]).forEach(([p,hex,i,range],k)=>{const l=lights[k];if(!l)return;l.position.set(...p);l.diffuse=C(hex);l.specular=C(hex).scale(.5);l.intensity=i;l.range=range;});};setZone('pad');
   for(const [x,z] of [...TOWERS,[-10.5,stz+6]]){const p=B.MeshBuilder.CreateGround('lq-pool',{width:44,height:44},scene);p.material=poolMat;p.position.set(x,.03,z);p.parent=parent;p.isPickable=false;}
   // ---- security vestibule, tunnel (the rail ride), then the city ----
+  const aptDoors=root.VoidApartments?.streetDoorsBuild?.({scene,parent,quality,quarter:ID,elevation:CITY_Y});
   const city=root.VoidLowQuayCity?.build?root.VoidLowQuayCity.build({B,scene,parent,quality,K,place,frames,mat,glow,tex,sprite,owned,textures,hide,C,S,lampKit,pole,rail,deck,pier,pierGlow,edge,streak,banner,conc,concD,dark,steel,amber,warm,cool,blue,red,green,yel,hazard,glass,Z,TRACKS,CX,SEG,WY,BLOCKS,r,CITY_Y,waterMat,STAIRS}):null;
   // ---- finish: merge the static parts ----
   S.done('static').forEach(m=>{m.isVisible=true;});
@@ -357,7 +367,8 @@
     const [fx,fz]=BERTHS[at],[tx,tz]=BERTHS[target],swap=crafts.find(c=>c.berth===target);
     flight={t:0,dur:3.6,fx,fz,tx,tz,y0:ship.position.y,yaw0:ship.rotation.y,yaw1:ship.rotation.y+(Math.random()-.5)*.5,board,local,target,swap,from:at,fromHome:crafts.find(c=>c.berth===at)};
     if(board)board.position=[tx+2,1.7,tz+5];return p;}};   // the board prompt waits at the new berth (set exactly when the ship lands)
-  api.live.berth=()=>at;
+  api.live.berth=()=>at;api.live.aptDoors=aptDoors;
+  let apartmentTick=null;
   function tick(time){
    const now=performance.now();
    if(waterMat.bumpTexture){bump.uOffset=(time*.004)%1;bump.vOffset=(time*.0025)%1;}
@@ -376,8 +387,9 @@
     if(typeof walker!=='undefined'&&walker){walker.x=TRACKS[0];walker.z=z+R.dir*9;}
     if(k>=1){ride=null;const toCity=R.dir>0;if(typeof walker!=='undefined'&&walker){walker.x=0;walker.z=R.z1;walker.yaw=toCity?0:Math.PI;walker.pitch=0;}if(typeof announce==='function')announce(toCity?'You have arrived at the city centre.':'You have arrived at the landing pad.');}}
    city?.tick?.(time,{x:wx,z:wz});
+   aptDoors?.tick(apartmentTick===null?0:Math.min(.1,Math.max(0,time-apartmentTick)));apartmentTick=time;
   }
-  return {tick,dispose(){city?.dispose();for(const l of lights)l.dispose();for(const t of textures)t.dispose();for(const m of owned)m.dispose(false,true);for(const m of kits)m.dispose();api.live=null;
+  return {tick,dispose(){aptDoors?.dispose();city?.dispose();for(const l of lights)l.dispose();for(const t of textures)t.dispose();for(const m of owned)m.dispose(false,true);for(const m of kits)m.dispose();api.live=null;
    scene.clearColor=prev.clear;scene.fogMode=prev.fogMode;scene.fogDensity=prev.fogDensity;scene.fogColor=prev.fogColor;ip.exposure=look.exposure;ip.contrast=look.contrast;
    if(sun&&saved.sun){sun.intensity=saved.sun.i;sun.direction=saved.sun.d;sun.diffuse=saved.sun.c;sun.specular=saved.sun.s;}if(ambient&&saved.amb){ambient.intensity=saved.amb.i;ambient.diffuse=saved.amb.d;ambient.groundColor=saved.amb.g;}}};
  }
