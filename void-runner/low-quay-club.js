@@ -12,7 +12,7 @@
  /* TWO VENUES FROM ONE DESIGN (the owner's city redesign, 28 Nov 2026). Every constant below is the club's design in its own frame, the TEMPLATE: metres, x east, z north,
     the floor at the quay level, the club filling x 26..44, z 358..384 with its door in its west (-x) wall (where Plug & Play first stood). VENUES places that one design
     in the city twice: PLUG & PLAY (east of the main walk, moved by SHIFT) and its mirror image across the walk's centre line AXIS (west, door in its east wall,
-    blue light; PROPOSED working name "Nightclub (west)", no brand, no dancers). Collision, walk heights, room markers, waypoints, diners and lights are all mapped from
+    blue light; named HARDWIRED by the owner (29 Nov 2026), no dancers). Collision, walk heights, room markers, waypoints, diners and lights are all mapped from
     the same data, and the browser build draws the same code under a mirrored frame, so the two clubs cannot drift apart. Use a venue's world-space fields (CL.east,
     CL.west) for anything placed in the scene; the top-level constants are the template. */
  const CLUB={x0:26,x1:44,z0:358,z1:384},WALL=.6,H=5,DOOR={x:26,z:371,half:1.15,h:3.1};
@@ -117,8 +117,8 @@
  // east: Plug & Play (the owner's name and sign, his pink). west: its mirror image, blue; name and ids PROPOSED (no brand); no dancers (the owner adds them); the same
  // seated diners mirrored (the same generic crowd figures and clips as Plug & Play's; no licensed models). brand: draws the owner's PLUG & PLAY signs. rehearsal: the
  // localhost Plug & Play rehearsal (?plugplay-rehearsal=1) runs in this venue only.
- const VENUES=[venue('east',{id:'low-quay-plug-and-play',name:'Plug & Play',mirror:false,brand:true,rehearsal:true,diners:true,tint:'pink'}),
-  venue('west',{id:'low-quay-nightclub-west',name:'Nightclub (west)',mirror:true,brand:false,rehearsal:false,diners:true,tint:'blue',proposed:true})];
+ const VENUES=[venue('east',{id:'low-quay-plug-and-play',name:'Plug & Play',sign:'PLUG & PLAY',mirror:false,brand:true,rehearsal:true,diners:true,tint:'pink'}),
+  venue('west',{id:'low-quay-nightclub-west',name:'Hardwired',sign:'HARDWIRED',mirror:true,brand:false,rehearsal:false,diners:true,tint:'blue'})];   // named by the owner, 29 Nov 2026 (the id stays)
  const [east,west]=VENUES,venueAt=(x,z,mg=0)=>VENUES.find(v=>v.inside(x,z,mg))||null;
  // world-space helpers over both venues (low-quay.js): inside either club, its walk height (0 outside), every solid, and whether a city block is a club's
  const inside=(x,z,mg=0)=>!!venueAt(x,z,mg),heightAt=(x,z)=>{const v=venueAt(x,z);return v?v.heightAt(x,z):0;},solids=()=>VENUES.flatMap(v=>v.solids());
@@ -484,9 +484,9 @@
   flat(wVio,7.6,5,(AL.x0+AL.x1)/2,Y+.03,(AL.z0+AL.z1)/2,0,P/2);flat(wMag,5,3,(AL.x0+AL.x1)/2,Y+1.8,AL.z0+.05,P);
   // ---- floor washes round the stage and on the back wall; the doorway's glow on the alley ----
   flat(wMag,9,10,sx,Y+.03,sz,0,P/2);flat(wMag,6,4,BACK.x-.05,Y+.7,sz,P/2);flat(wMag,5,5,31,Y+.03,371,0,P/2);flat(wMag,4,3,x0-1.6,Y+.03,DOOR.z,0,P/2);
-  // ---- the PLUG & PLAY sign over the door, on the alley ----
+  // ---- the venue's name sign over the door, on the alley (PLUG & PLAY; HARDWIRED on the west club) ----
   const out=glowTex('door-sign',1024,256,(g,w,h)=>{g.clearRect(0,0,w,h);g.fillStyle='rgba(12,4,14,.9)';g.fillRect(8,8,w-16,h-16);g.strokeStyle='#9a4dff';g.lineWidth=8;g.strokeRect(14,14,w-28,h-28);
-   g.font='italic 900 150px Arial,Helvetica,sans-serif';g.textAlign='center';g.textBaseline='middle';g.shadowColor='#ff2d96';g.shadowBlur=26;g.fillStyle='#ff5fb0';if(V.brand)g.fillText('PLUG & PLAY',w/2,h/2+6,w-80);});   // the west venue's frame stays blank: no brand
+   g.font='italic 900 150px Arial,Helvetica,sans-serif';g.textAlign='center';g.textBaseline='middle';g.shadowColor='#ff2d96';g.shadowBlur=26;g.fillStyle='#ff5fb0';if(V.sign){g.save();if(V.mirror){g.translate(w,0);g.scale(-1,1);}g.fillText(V.sign,w/2,h/2+6,w-80);g.restore();}});   // each venue's own name (the west venue's sign is recoloured blue with its textures)
   flat(out,5.2,1.3,x0-.12,Y+DOOR.h+.95,DOOR.z,P/2);   // faces the alley (-x)
   // ---- the diners (they arrive when their models do; seated from the first frame) ----
   const seated=[];let tries=0;

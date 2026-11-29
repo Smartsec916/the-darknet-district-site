@@ -89,9 +89,9 @@ test('the two venues are one design mirrored across the main walk: solids, rooms
  assert.equal(Wv.DOOR.z,E.DOOR.z);assert.ok(Math.abs(m(E.DOOR.x)-Wv.DOOR.x)<1e-9);
  assert.notEqual(E.id,Wv.id);
 });
-test('Plug & Play keeps its pink and its brand; the west club is blue, unbranded and has no dancers or rehearsal; no white light in either',()=>{
+test('Plug & Play keeps its pink and its brand; the west club is HARDWIRED, blue, with no dancers or rehearsal; no white light in either',()=>{
  const [E,Wv]=CL.VENUES,rgb=h=>[1,3,5].map(k=>parseInt(h.slice(k,k+2),16)),white=h=>{const c=rgb(h);return Math.min(...c)>200;};
- assert.equal(E.id,'low-quay-plug-and-play');assert.equal(E.tone,'pink');assert.equal(Wv.tone,'blue','the build recolours the west club\'s painted textures by this name');assert.ok(E.brand&&E.rehearsal);assert.ok(!Wv.brand&&!Wv.rehearsal);assert.ok(Wv.proposed,'its name is a PROPOSED working name');
+ assert.equal(E.id,'low-quay-plug-and-play');assert.equal(E.tone,'pink');assert.equal(Wv.tone,'blue','the build recolours the west club\'s painted textures by this name');assert.ok(E.brand&&E.rehearsal);assert.ok(!Wv.brand&&!Wv.rehearsal);assert.equal(Wv.name,'Hardwired','the owner named it (29 Nov 2026)');assert.equal(Wv.sign,'HARDWIRED');assert.equal(E.sign,'PLUG & PLAY');assert.ok(!Wv.proposed);
  const le=E.lights(),lw=Wv.lights();assert.equal(le.length,lw.length);
  assert.ok(le.some(l=>{const [r,,b]=rgb(l.hex);return r>200&&b>100;}),'Plug & Play keeps its magenta key');
  for(const l of lw){const [r,g,b]=rgb(l.hex);assert.ok(b>r&&b>=g,'west club light '+l.hex+' is blue');}
