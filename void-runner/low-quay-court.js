@@ -2,7 +2,7 @@
    - The MAIN WALK runs straight north from the top of the station stairs, over the footbridge, between the core blocks and into the food court (low-quay.js WALK, ROWS).
      Nothing stands on it: no windows, no stalls, no lamps.
    - The dancer WINDOWS are on the narrower SIDE PASSAGES: on each inner block's face along its passage (west of the walk on the west inner blocks, east on the east),
-     a row of shallow lit booths behind tinted glass, softly lit red (BOOTH_LIGHT, owner 28 Nov 2026), curtains half drawn, floor space for a dancer added later. No people.
+     a row of shallow lit booths behind tinted glass, softly lit red (BOOTH_LIGHT, owner 28 Nov 2026), curtains half drawn and a dance pole in each booth.
      Each window has a stable SLOT id (lq-window-01 ...) for casting dancers in code; slot ids are never drawn in the game (no text, no map label).
      WINDOW_ANCHORS lists, per window, where a dancer would stand and which way she faces (yaw, radians; 0 = facing +z); the default (WINDOW_YAW) faces out through the
      glass to the passage, changeable per anchor (windowAnchors).
@@ -38,6 +38,14 @@
  const windowAnchors=(yaw=WINDOW_YAW)=>WINDOWS.map((w,i)=>{const y=typeof yaw==='function'?yaw(i,w):typeof yaw==='number'?yaw:yaw[w.side];
   return {id:w.slot,slot:w.slot,side:w.side,row:w.row,x:w.x+w.into*BOOTH.depth*.55,z:w.z,yaw:y,faces:y===WINDOW_YAW[w.side]?'out to the side passage':'custom',floor:'quay level (CITY_Y)',tint:boothColor(i)};});
  const WINDOW_ANCHORS=windowAnchors();
+ const WINDOW_DANCERS=[
+  {slot:'lq-window-01',id:'shine',name:'Shine',phase:0},
+  {slot:'lq-window-03',id:'six',name:'Six',phase:.24},
+  {slot:'lq-window-14',id:'mia',name:'Mia',phase:.47},
+  {slot:'lq-window-16',id:'lil-pinky',name:'Lil Pinky',phase:.65},
+  {slot:'lq-window-18',id:'velvet',name:'Velvet',phase:.83}
+ ];
+ const POLE_ROUTINE='low-quay-pole-routine';
  const STAIR={z0:417,z1:429};                                 // the two flights (west and east bands) rise from z0 to z1
  const W_BAND=[PLAZA.x0-BAND,PLAZA.x0],E_BAND=[PLAZA.x1,PLAZA.x1+BAND],N_BAND=[PLAZA.z1,PLAZA.z1+BAND+1];   // the north band ends at the canal path
  // Exactly two food stand spots, mirrored across the walk, one each side at the foot of the walkway, facing into the court (the owner decides what goes there).
@@ -58,8 +66,47 @@
   STANDS.forEach((s,i)=>{const along=Math.abs(Math.sin(s.yaw))>.5;W('stall-'+i,s.x-(along?.8:1.7),s.x+(along?.8:1.7),s.z-(along?1.7:.8),s.z+(along?1.7:.8),1.2);});
   TABLES.forEach((t,i)=>W('table-'+i,t.x-.5,t.x+.5,t.z-1.6,t.z+1.6,.8));
   return S;}
- const api={WALK,ALLEY,BOOTH,WINDOW_FACES,BOOTH_LIGHT,boothColor,WINDOWS,WINDOW_YAW,windowAnchors,WINDOW_ANCHORS,PLAZA,U,BAND,STAIR,W_BAND,E_BAND,N_BAND,STANDS,STALLS,TABLES,inBand,heightAt,inCourt,solids};
+ const api={WALK,ALLEY,BOOTH,WINDOW_FACES,BOOTH_LIGHT,boothColor,WINDOWS,WINDOW_YAW,windowAnchors,WINDOW_ANCHORS,WINDOW_DANCERS,POLE_ROUTINE,PLAZA,U,BAND,STAIR,W_BAND,E_BAND,N_BAND,STANDS,STALLS,TABLES,inBand,heightAt,inCourt,solids};
  if(node){module.exports=api;return;}
+
+ function stageWindowDancers({B,scene,parent,Y}){
+  const seats=WINDOW_DANCERS.map(dancer=>({dancer,anchor:WINDOW_ANCHORS.find(a=>a.slot===dancer.slot)}));
+  let disposed=false;
+  async function load(seat){
+   const {dancer,anchor}=seat;
+   seat.requested=true;
+   let container,actor;
+   try{
+    const src='assets/models/low-quay/dancers/'+dancer.id+'.vrpak';
+    container=await root.VoidAssets.loadContainer({src},scene,undefined,src);
+    if(disposed||scene.isDisposed){container.dispose();return;}
+    const group=container.animationGroups.find(g=>g.name===POLE_ROUTINE);
+    if(!group)throw Error('Missing '+POLE_ROUTINE);
+    actor=new B.TransformNode('lq-window-dancer-'+dancer.id,scene);
+    actor.parent=parent;actor.position.set(anchor.x,Y+.06,anchor.z);actor.rotation.y=anchor.yaw+Math.PI;
+    actor.metadata={npc:true,character:dancer.id,name:dancer.name,slot:anchor.slot};
+    for(const g of container.animationGroups)g.stop();
+    for(const modelRoot of container.rootNodes)modelRoot.parent=actor;
+    for(const mesh of container.meshes)mesh.isPickable=false;
+    container.addAllToScene();
+    group.start(true);group.goToFrame(group.from+(group.to-group.from)*dancer.phase);
+    seat.model={actor,container};
+   }catch(error){
+    container?.dispose();actor?.dispose();
+    if(!disposed)console.warn('[Low Quay booth]',dancer.name,error.message);
+   }
+  }
+  return {
+   tick(walker){
+    if(disposed||!walker||!root.VoidAssets)return;
+    for(const seat of seats)if(!seat.requested&&seat.anchor&&Math.hypot(walker.x-seat.anchor.x,walker.z-seat.anchor.z)<45)load(seat);
+   },
+   dispose(){
+    disposed=true;
+    for(const {model} of seats){model?.container.dispose();model?.actor.dispose();}
+   }
+  };
+ }
 
  // ================= browser: the build (called from low-quay-city.js with its helpers; the quay ground is at Y) =================
  api.build=function(c){
@@ -82,8 +129,16 @@
     const F=BOOTH_LIGHT.fill||{},fa=Math.max(0,Math.min(1,+F.amount||0));
     if(fa>0){const fh=F.color||'#ffffff',lamp=glow('court-fill-lamp-'+k,fh,.8+fa),pool=sprite('court-fill-pool-'+k,tex('court-fillpool-'+k,128,128,(g,w,h)=>{const gr=g.createRadialGradient(64,64,0,64,64,64),[r,gg,b]=[1,3,5].map(q=>parseInt(fh.slice(q,q+2),16));gr.addColorStop(0,'rgba('+r+','+gg+','+b+','+(fa*1.4).toFixed(2)+')');gr.addColorStop(1,'rgba('+r+','+gg+','+b+',0)');g.fillStyle=gr;g.fillRect(0,0,w,h);},true),true);
      const beam=sprite('court-fill-beam-'+k,tex('court-fillbeam-'+k,128,256,(g,w,h)=>{const [r,gg,b]=[1,3,5].map(q=>parseInt(fh.slice(q,q+2),16));for(let y=0;y<h;y++){const t=y/h,half=w*(.12+.38*t),a=fa*.55*(1-t*.55);const gr=g.createLinearGradient(w/2-half,0,w/2+half,0);gr.addColorStop(0,'rgba('+r+','+gg+','+b+',0)');gr.addColorStop(.5,'rgba('+r+','+gg+','+b+','+a.toFixed(3)+')');gr.addColorStop(1,'rgba('+r+','+gg+','+b+',0)');g.fillStyle=gr;g.fillRect(0,y,w,1);}},true),true);
-     k2.box(lamp,.5,.03,.5,bd*.55,bh-.12,0);k2.plane(pool,1.6,1.6,bd*.55,.09,0,0,P/2);k2.plane(beam,1.8,bh-.2,bd*.62,(bh-.2)/2,0,-P/2);}   // and a soft white shaft from the lamp to the floor   // the faint white lamp in the ceiling and its pool on the floor
+     k2.box(lamp,.5,.03,.5,bd*.76,bh-.12,0);k2.plane(pool,1.6,1.6,bd*.55,.09,0,0,P/2);k2.plane(beam,1.8,bh-.2,bd*.76,(bh-.2)/2,0,-P/2);}   // the ceiling lamp sits behind the pole mount
     return k2.done('court-booth-'+k);});
+  const shaft=mat('court-pole-shaft','#a3a4af',{spec:.88,pow:125,em:'#493038'});
+  const collars=mat('court-pole-collars','#57515d',{spec:.54,pow:80,em:'#27161f'});
+  const pole=K(),base=.06,ceiling=bh-.1,foot=.05,cap=.05,tessellation=low?10:18;
+  pole.cyl(collars,.13,foot,0,base+foot/2,0,tessellation);
+  pole.cyl(collars,.10,cap,0,ceiling-cap/2,0,tessellation);
+  pole.cyl(shaft,.0225,ceiling-cap-base-foot,0,mid(base+foot,ceiling-cap),0,tessellation);
+  const poleKit=pole.done('court-dance-pole');
+  for(const {x,z} of WINDOW_ANCHORS)place(poleKit,x,Y,z);
   const pier=K();pier.box(frameM,bd+.1,bh+.4,pitch-bw,(bd+.1)/2-.05,(bh+.4)/2,0);const pierKit=pier.done('court-pier');
   const cx=f=>f.x+f.into*((bd+.1)/2-.05);   // the centre of the booth row's frame, set into the block
   for(const f of WINDOW_FACES)S.box(frameM,bd+.1,.4,f.z1-f.z0,cx(f),Y+bh+.2,mid(f.z0,f.z1));   // the lintel over the row
@@ -131,7 +186,8 @@
   const steamTex=tex('court-steam',64,64,(g,w,h)=>{const gr=g.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(200,170,190,.32)');gr.addColorStop(1,'rgba(200,170,190,0)');g.fillStyle=gr;g.fillRect(0,0,w,h);},true),steamM=sprite('court-steam',steamTex,false);steamM.alpha=.8;
   const puffs=[];if(!low)STALLS.forEach((st,i)=>{const cx=st.x+Math.cos(st.yaw)*.7+Math.sin(st.yaw)*(-.8),cz=st.z-Math.sin(st.yaw)*.7+Math.cos(st.yaw)*(-.8);for(let k=0;k<3;k++){const p=B.MeshBuilder.CreatePlane('lq-court-steam',{size:.9},scene);p.material=steamM;p.billboardMode=B.Mesh.BILLBOARDMODE_ALL;p.parent=parent;p.isPickable=false;owned.push(p);puffs.push({p,x:cx,z:cz,ph:k/3+i*.13});}});
   S.done('court-static').forEach(m=>{m.isVisible=true;});   // the merged static parts are drawn (kits are hidden instancing sources)
-  return {tick(time){const t=time||0;for(const f of puffs){const u=(t*.25+f.ph)%1;f.p.position.set(f.x+Math.sin(u*6+f.ph*9)*.15,Y+1.3+u*2.2,f.z);f.p.scaling.setAll(.6+u*1.6);f.p.visibility=Math.sin(u*P)*.9;}}};
+  const dancers=stageWindowDancers(c);
+  return {tick(time,walker){dancers.tick(walker);const t=time||0;for(const f of puffs){const u=(t*.25+f.ph)%1;f.p.position.set(f.x+Math.sin(u*6+f.ph*9)*.15,Y+1.3+u*2.2,f.z);f.p.scaling.setAll(.6+u*1.6);f.p.visibility=Math.sin(u*P)*.9;}},dispose(){dancers.dispose();}};
  };
  root.VoidLowQuayCourt=api;
 })(globalThis);
