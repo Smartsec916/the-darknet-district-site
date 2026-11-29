@@ -177,6 +177,8 @@ globalThis.VoidConsumableSpec = {
   "assets/models/district-interior/district_arcade_change_1m.glb":{"name":"District change machine","kit":"arcade_change_1m"}
  },
  "vendorRegistry": [
+  {"entity":"lq-food-stand-west","name":"Between the Buns","kind":"counter","location":"Low Quay · Food Court"},
+  {"entity":"lq-food-stand-east","name":"Taco Socket","kind":"counter","location":"Low Quay · Food Court"},
   {"entity": "npc-patch", "name": "Patch", "kind": "npc", "location": "Old Town · Alley south of NULL"},
   {"entity": "shop-here", "name": "SHOP HERE counter", "kind": "counter", "location": "District store"},
   {"entity": "kiosk-entrance", "name": "Store kiosk by the entrance", "kind": "kiosk", "location": "District store"},

@@ -72,7 +72,8 @@
   {id:'board',label:'BOARD YOUR SHIP',position:[-2,1.7,-432],action:'board',range:3.5,when:{notFlags:{shipAccess:'none'}}},
   ...TERMINAL_AT.map((t,i)=>({id:'quay-terminal-'+i,label:'ACCESS BERTH TERMINAL',position:[t.x-1.3,1.7,t.z],action:'quay-terminal',berth:i,range:2.6})),
   {id:'quay-train-pad',label:'BOARD HIGH-SPEED RAIL',position:[2.4,1.7,-353],action:'quay-train',at:'pad',range:3.2},
-  {id:'quay-train-city',label:'BOARD HIGH-SPEED RAIL',position:[2.4,1.7,275],action:'quay-train',at:'city',range:3.2}];
+  {id:'quay-train-city',label:'BOARD HIGH-SPEED RAIL',position:[2.4,1.7,275],action:'quay-train',at:'city',range:3.2},
+  ...(court()?.interactions()||[])];
  function layout(){return {id:'planet-'+ID,location:ID,name:'LOW QUAY / STALE',kind:'planet',planet:ID,mapSpace:ID,bounds:BOUNDS.slice(),spawn:SPAWN.slice(),yaw:0,color:'#5fb4c8',ship:'starter',solids:solids(),interactions:interactions(),signs:[]};}
  const MAP_BOUNDS=[-92,92,Z.padA-12,Z.cityB+12];
  function mapModel(){
@@ -85,6 +86,7 @@
    point('low-quay-stairs','Quay Stairs','service',-7,STAIRS[1],'Connects the underground station and the city terrace.')];
   // the nightclubs' doors (each on its side passage); the stores and windows carry no map label
   for(const v of CL?.VENUES||[])pois.push(point(v.key==='east'?'low-quay-plug-play':v.id,v.name,'shop',v.DOOR.x,v.DOOR.z,v.key==='east'?'Enter from the side passage east of the main walk. From the landing pad, take high-speed rail into the city first.':'Enter from the side passage west of the main walk.'));
+  for(const s of CO?.STANDS||[])pois.push(point(s.id,s.name,'shop',s.x,s.z,'Food court, '+s.side+' counter.'));
   const [x0,x1,z0,z1]=MAP_BOUNDS,[ox0,ox1,oz0,oz1]=CANAL.outer,[ix0,ix1,iz0,iz1]=CANAL.inner;
   const passages=ROWS.flatMap(r=>{const a=WALK.x1+r.inner;return [{name:'Side passage',rect:[a,a+PASSAGE,r.z0,r.z1]},{name:'Side passage',rect:[mirrorX(a+PASSAGE),mirrorX(a),r.z0,r.z1]}];});
   const cross=ROWS.slice(1).map((r,i)=>({name:'Cross alley',rect:[ix0,ix1,ROWS[i].z1,r.z0]}));
@@ -115,7 +117,7 @@
  // PLUG & PLAY the stage deck and the steps down from its rear doorway (low-quay-club.js heightAt)
  const groundHeight=(z,x)=>z<=STAIRS[0]?0:z<STAIRS[1]?CITY_Y*(z-STAIRS[0])/(STAIRS[1]-STAIRS[0]):CITY_Y+(x!=null&&court()?court().heightAt(x,z):0)+(x!=null&&club()?club().heightAt(x,z):0);
  const api={groundHeight,CITY_Y,STAIRS,AXIS,WALK,PASSAGE,CORE_HALF,ROWS,CANAL,BRIDGES,CORE_BLOCKS,STORES,mirrorX,ID,WY,SEG,CX,TRACKS,Z,BOUNDS,SPAWN,BERTHS,HOME_BERTH,PARKED,TERMINAL_AT,BLOCKS,MESSAGES,TERMINAL_ID,TERMINAL_SRC,solids,interactions,layout,plan,mapSpace,live:null};
- api.models=(location,quality)=>location===ID?{[TERMINAL_ID]:{src:TERMINAL_SRC,scale:1},...(club()?.models()||{})}:{};
+ api.models=(location,quality)=>location===ID?{[TERMINAL_ID]:{src:TERMINAL_SRC,scale:1},...(club()?.models()||{}),...(court()?.models(quality)||{})}:{};
   // ---- wiring (also in Node, so the tests see the layout) ----
  api.build=build;
  const P=node?require('./planets.js'):root.VoidPlanets;
@@ -324,7 +326,7 @@
   const ZL={pad:[[[33,19,-398],'#ffa640',1.5,75],[[-36,19,-440],'#ffa640',1.3,70],[[-10.5,3.4,stz],'#ff8a30',1,26],[[-1,4.1,stz],'#3a9cff',.7,24],[[-4,9,-423],'#ff9a3c',1,60],[[9,4,-300],'#ff9a3c',.8,45]],
    hall:[[[-9,4.4,262],'#ff9a3c',1,24],[[-9,4.4,288],'#ff9a3c',1,24],[[10,4.4,262],'#3a9cff',.7,22],[[10,4.4,290],'#3a9cff',.7,22],[[-8,6,310],'#ff7a22',1,20],[[9,5,200],'#ff7a22',.5,30]],
    // the food court and the main walk's north end (low-quay-court.js)
-   court:[[[-29,CITY_Y+3.4,440],'#ff5a2a',1.4,16],[[15,CITY_Y+3.4,440],'#ff3fa6',1.3,16],[[-7,CITY_Y+3.4,453],'#ffae5c',1.4,16],[[-15,CITY_Y+6.5,430],'#9a4dff',1.1,20],[[3,CITY_Y+6.5,444],'#ff7a3a',1.1,20],[[-7,CITY_Y+3,404],'#b0156e',.9,14]],
+   court:[[[-29,CITY_Y+3.4,440],'#45a9ff',1.4,16],[[15,CITY_Y+3.4,440],'#ff3fa6',1.3,16],[[-7,CITY_Y+3.4,453],'#ffae5c',1.4,16],[[-15,CITY_Y+6.5,430],'#9a4dff',1.1,20],[[3,CITY_Y+6.5,444],'#ff7a3a',1.1,20],[[-7,CITY_Y+3,404],'#b0156e',.9,14]],
    // the city: the stairs' top, the main walk, a side passage each side (blue west, pink east, after the light strips) and the canal on both sides
    city:[[[-7,CITY_Y+3,322],'#ff8a30',1,24],[[-7,CITY_Y+5,372],'#ffa640',.9,30],[[-26,CITY_Y+5,375],'#3a6bff',.8,30],[[12,CITY_Y+5,375],'#ff3fa6',.8,30],[[-59,CITY_Y+3,400],'#25c9c2',.8,32],[[45,CITY_Y+3,400],'#25c9c2',.8,32]]};
   // the nightclubs (low-quay-club.js VENUES): PLUG & PLAY's rose mood (after the VR bedroom), and its mirror image in blue; stage, dining, alcove, kitchen, backstage

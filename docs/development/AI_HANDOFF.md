@@ -1,5 +1,9 @@
 # The Darknet District — current AI handoff
 
+## 29 Nov 2026 — Low Quay food court stalls
+
+Between the Buns (west) and Taco Socket (east) replace the two graybox stalls in their existing court bays. Taco Socket uses a Blender-built canopy on Medium and above with a merged-kit fallback. Their order prompts use the catalog shop and both stalls appear in the map and Items & Vendors. The seed provides a Grilled Footlong and a Fully Loaded Taco using the existing food recovery effect, at 12 credits each. The API adds these defaults to production catalog version 1 at read time without changing the stored version. Later versions use the menu saved in Items & Vendors. Build `2026-11-29-low-quay-food-court-1`.
+
 ## 28 Nov 2026 — Low Quay window dancers
 
 The glass booths have one pole each. Shine and Six occupy west slots 01 and 03. Mia, Lil Pinky, and Velvet occupy east slots 14, 16, and 18. The aisle lights retain their blue west and pink east assignments. Each dancer uses a different starting point in the same routine, and empty booths stay available for future casting.
