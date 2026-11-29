@@ -32,7 +32,7 @@ const root=path.resolve(__dirname,'..');
   await page.getByRole('button',{name:'Pixel',exact:true}).click();
   await page.getByLabel('Visit seconds').fill('123');
   await page.getByRole('button',{name:'Add sequence',exact:true}).click();
-  const sequence=page.locator('fieldset').filter({has:page.getByText('Sequence 6',{exact:true})});
+  const sequence=page.locator('fieldset').filter({has:page.getByText('Sequence 4',{exact:true})});
   await sequence.getByLabel('Animation 1',{exact:true}).selectOption('doubleactf1');
   await page.getByRole('button',{name:'Save VR routine to draft'}).click();
   const saved=await page.evaluate(()=>VoidMissionEditor.shared.local().pixelVR);

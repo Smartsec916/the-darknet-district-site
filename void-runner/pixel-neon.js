@@ -10,37 +10,49 @@
   {kind:'store',at:[10.1,45.25],face:[10.1,48.6],door:45.6,via:[[3.4,45.6]],seconds:115}
  ];
  // Each visit uses the same sequence and local clip time for every observer.
+ const vrFrames={
+  doubleactf1:400,cowgirlf:900,rublegf:450,ridef:400,
+  screwf:400,fingerspankf:200,doggypumpf:267,rodeof:600,teddyf:139,bananaf:149,
+  skyf:59,spreadf:224,laybf:400
+ };
  const vrSequences=[
-  [['cowgirlf',15.07],['rodeof',10.07]],
-  [['teddyf',2.4],['bananaf',2.55]],
-  [['missf',10.07]],
-  [['pgf',6.73]],
-  [['doggyf',6.73]]
+  ['doubleactf1','cowgirlf','rublegf','ridef'],
+  ['screwf','fingerspankf','doggypumpf','rodeof','teddyf','bananaf'],
+  ['skyf','spreadf','laybf']
  ];
- const vrLengths=Object.fromEntries(vrSequences.flat());
- vrLengths.doubleactf1=vrLengths.doggyf;
- const vrDefaults={x:-12.6,z:32.4,yaw:90,duration:115,fade:.55,sequences:vrSequences.map(steps=>({weight:1,speed:1,clips:steps.map(([id])=>id)}))};
- function validVR(c){
+ const vrClip=name=>'pixel-vr-'+name;
+ const bedHeight=.44;
+ const vrDefaults={version:2,x:-12.6,z:32.4,yaw:90,duration:115,fade:.8,sequences:vrSequences.map(clips=>({weight:1,speed:1,clips}))};
+ const legacyClips=new Set(['cowgirlf','rodeof','teddyf','bananaf','missf','pgf','doggyf','doubleactf1']);
+ function validSettings(c,hasClip){
   const range=(v,a,b)=>Number.isFinite(v)&&v>=a&&v<=b;
   return !!c&&range(c.x,-13,-12)&&range(c.z,32,33)&&range(c.yaw,-180,180)&&range(c.fade,.05,2)&&range(c.duration,50,300)&&
    Array.isArray(c.sequences)&&c.sequences.length>0&&c.sequences.length<=12&&c.sequences.some(s=>s?.weight>0)&&
-   c.sequences.every(s=>s&&Number.isInteger(s.weight)&&range(s.weight,0,100)&&range(s.speed,.25,2)&&Array.isArray(s.clips)&&s.clips.length>0&&s.clips.length<=16&&s.clips.every(id=>Object.hasOwn(vrLengths,id))&&
+   c.sequences.every(s=>s&&Number.isInteger(s.weight)&&range(s.weight,0,100)&&range(s.speed,.25,2)&&Array.isArray(s.clips)&&s.clips.length>0&&s.clips.length<=16&&s.clips.every(hasClip)&&
     (s.enabled===undefined||(Array.isArray(s.enabled)&&s.enabled.length===s.clips.length&&s.enabled.every(v=>typeof v==='boolean')&&(!s.weight||s.enabled.some(Boolean)))));
+ }
+ const validVR=c=>c?.version===2&&validSettings(c,id=>typeof id==='string'&&Object.hasOwn(vrFrames,id));
+ const validLegacyVR=c=>c?.version===undefined&&validSettings(c,id=>legacyClips.has(id));
+ function currentVR(saved){
+  if(validVR(saved))return saved;
+  if(!validLegacyVR(saved))return vrDefaults;
+  const {x,z,yaw,duration,fade}=saved;
+  return {...vrDefaults,x,z,yaw,duration,fade};
  }
  function vrFrame(visit,time,remaining,config){
   const total=config.sequences.reduce((n,s)=>n+s.weight,0);
   let ticket=((visit*.61803398875)%1+1)%1*total;
   const selected=config.sequences.find(s=>{ticket-=s.weight;return ticket<0;});
-  const sequence=selected.clips.filter((_,i)=>selected.enabled?.[i]!==false).map(id=>[id==='doubleactf1'?'doggyf':id,vrLengths[id]/selected.speed]);
-  const duration=sequence.reduce((n,step)=>n+step[1],0)+2;
+  const sequence=selected.clips.filter((_,i)=>selected.enabled?.[i]!==false).map(id=>[id,vrFrames[id]/(30*selected.speed)]);
+  const duration=sequence.reduce((n,step)=>n+step[1],0);
+  const fade=config.fade,bed=Math.max(0,Math.min(1,time/fade,remaining/fade));
+  if(time<0||remaining<=fade)return {clip:'idle',bed};
   let phase=time%duration;
-  if(remaining<1||phase<1)return {clip:'idle'};
-  phase-=1;
   for(const [name,length] of sequence){
-   if(phase<length)return {clip:'sz-'+name,phase:phase/length};
+   if(phase<length)return {clip:vrClip(name),phase:phase/length,bed};
    phase-=length;
   }
-  return {clip:'idle'};
+  return {clip:'idle',bed};
  }
  const modelFile=id=>(id==='npc-pixel'||id==='npc-neon')?'assets/models/crowd/'+id+'.vrpak':null;
  const shared=typeof module==='object'&&module.exports?require('./shared-activities.js'):root.VoidGroupActivities;
@@ -170,14 +182,14 @@
    }
   };
  }
- if(typeof module==='object'&&module.exports){module.exports={homeSchedule,makeRoute,choose,stops,activityPose,validVR,vrDefaults};return;}
+ if(typeof module==='object'&&module.exports){module.exports={homeSchedule,makeRoute,choose,stops,activityPose,validVR,validLegacyVR,currentVR,vrDefaults};return;}
  const defaults={};let testDialogue=null,routineEdits=defaults,lastEdits,lastLibrary,testConfig=null,config=vrDefaults,lastConfig,route=makeRoute(root.VoidDistrictLife);
  function refreshConfig(){
   routineEdits=testDialogue||root.VoidLiveContent?.env?.pairDialogue||defaults;
   const c=testConfig||root.VoidLiveContent?.env?.pixelVR;
   if(c===lastConfig&&lastLibrary===script&&lastEdits===routineEdits)return;
   lastLibrary=script;lastEdits=routineEdits;
-  lastConfig=c;config=validVR(c)?c:vrDefaults;route=makeRoute(root.VoidDistrictLife,config,script,routineEdits);
+  lastConfig=c;config=currentVR(c);route=makeRoute(root.VoidDistrictLife,config,script,routineEdits);
  }
  let homeClock=null;
  function pairTime(id){
@@ -198,7 +210,7 @@
  }
  const figs=new Map();
  let exchangeStart=0,lastBeat=null,currentState=null,slotKey=null,slotEntry=null;
- let scene=null,observer=null,loading=false,retry=0,script=[],spoken=null,visit=null;
+ let scene=null,observer=null,loading=false,retry=0,script=[],spoken=null,visit=null,bed=null;
  const inside=()=>typeof walkingLocation!=='undefined'&&walkingLocation?.id==='neochinatown'&&walkingLocation.area==='interior'&&pairTime('pixel').routineTime!=null;
  function silence(){
   const status=root.VoidAudio?.voiceStatus;
@@ -208,7 +220,32 @@
  function drop(){
   silence();if(observer)scene.onBeforeRenderObservable.remove(observer);
   for(const f of figs.values()){f.ctrl?.dispose();f.node.dispose();}
+  bed?.dispose(false,true);bed=null;
   figs.clear();scene=null;observer=null;visit=null;
+ }
+ function makeBed(scene){
+  const B=root.BABYLON,node=new B.TransformNode('pixel-vr-bed',scene);
+  function material(name,color,metallic,roughness,emission){
+   const m=new B.PBRMaterial('pixel-vr-bed-'+name,scene);
+   m.albedoColor=B.Color3.FromHexString(color);m.metallic=metallic;m.roughness=roughness;
+   if(emission)m.emissiveColor=B.Color3.FromHexString(emission).scale(.45);
+   return m;
+  }
+  const shell=material('shell','#272D38',.72,.41),cloth=material('fabric','#465368',0,.95);
+  const seam=material('seam','#252E40',0,1),light=material('status','#12282F',.35,.55,'#38B4C4');
+  function part(name,w,h,d,x,y,z,m){
+   const mesh=B.MeshBuilder.CreateBox('pixel-vr-bed-'+name,{width:w,height:h,depth:d},scene);
+   mesh.parent=node;mesh.position.set(x,y,z);mesh.isPickable=false;mesh.material=m;
+  }
+  part('plinth',1.94,.2,1.36,0,.1,0,shell);
+  part('frame',2.12,.08,1.54,0,.22,0,shell);
+  part('mattress',2.04,.17,1.46,0,bedHeight-.085,0,cloth);
+  for(const side of [-1,1]){
+   part('piping',2.045,.012,.013,0,.40,side*.724,seam);
+   part('end-seam',.013,.012,1.44,side*1.015,.40,0,seam);
+   part('indicator',.18,.018,.012,side*.79,.22,.773,light);
+  }
+  node.setEnabled(false);return node;
  }
  function tick(){
   if(!inside()||scene!==root.VoidBabylon?.scene||scene.isDisposed){drop();return;}
@@ -281,25 +318,33 @@
    f.node.rotationQuaternion=root.BABYLON.Quaternion.RotationYawPitchRoll(f.heading,0,0);
    const talking=own&&status?.active&&spoken?.speaker===id;
    const gesture=rule&&!walking&&!pose?.vr&&!pose?.controls&&!kissing?shared.motionAt(rule,beat.entry,beat.time,id,clip=>f.motionSeconds[clip]):null;
-   const clip=walking?'walk':gesture|| (pose?.controls?'interact':pose?.vr?pose.clip:talking?'talk':pose?.clip||(p.kind==='store'?'look':'idle'));
-   if(f.clip!==clip){
+   const motion=pose?.vr&&f.vrClips.get(pose.clip);
+   const clip=walking?'walk':gesture|| (pose?.controls?'interact':pose?.vr?(motion?pose.clip:'idle'):talking?'talk':pose?.clip||(p.kind==='store'?'look':'idle'));
+   if(id==='pixel'&&bed){
+    const amount=pose?.vr&&(motion||f.inBooth)?pose.bed:0;
+    const rise=amount*amount*(3-2*amount);
+    bed.setEnabled(rise>0);
+    bed.position.set(f.node.position.x,0,f.node.position.z);bed.rotation.y=f.heading;
+    bed.scaling.y=Math.max(.001,rise);
+    f.node.position.y=bedHeight*rise;
+   }
+   const wrap=motion&&f.clip===clip&&pose.phase<f.lastPhase;
+   if(f.clip!==clip||wrap){
     if(id==='pixel'&&(pose?.vr||f.inBooth)){
      f.blendFrom=f.poseTargets.map(({target,property})=>target[property].clone());
      f.blendAt=clock;
     }
-    f.ctrl.play(clip);f.clip=clip;if(walking)f.walk.pause();}
-   if(pose?.phase!==undefined){
-    const group=f.vrClips.get(clip);
-    if(group){
-     group.pause();
-     const frame=group.from+pose.phase*(group.to-group.from);
-     for(const track of group.targetedAnimations){
-      const value=track.target[track.animation.targetProperty];
-      if(value?.copyFrom)value.copyFrom(track.animation.evaluate(frame));
-     }
+    if(!wrap)f.ctrl.play(clip);f.clip=clip;if(walking)f.walk.pause();}
+   f.lastPhase=motion?pose.phase:null;
+   if(motion){
+    motion.pause();
+    const frame=motion.from+pose.phase*(motion.to-motion.from);
+    for(const track of motion.targetedAnimations){
+     const value=track.target[track.animation.targetProperty];
+     if(value?.copyFrom)value.copyFrom(track.animation.evaluate(frame));
     }
    }
-   f.inBooth=!!pose?.vr;
+   f.inBooth=!!motion||!!pose?.vr&&f.inBooth;
    if(f.blendFrom){
     const t=Math.min(1,(clock-f.blendAt)/config.fade),amount=t*t*(3-2*t);
     if(t>=1)f.blendFrom=null;
@@ -336,16 +381,22 @@
   loading=true;
   try{
    const assets=root.VoidAssets;
-   await Promise.all(Object.keys(people).map(id=>{
+   const pending=Object.keys(people).filter(id=>!figs.has(id));
+   const results=await Promise.allSettled(pending.map(async id=>{
     const key='crowd:npc-'+id;
     return assets.container(key)||assets.load(key,{src:modelFile('npc-'+id),background:true},target);
    }));
    if(!inside()||target!==root.VoidBabylon.scene||target.isDisposed)return;
    scene=target;
-   for(const [id,person] of Object.entries(people)){
+   for(const [i,id] of pending.entries()){
+    if(results[i].status==='rejected'){
+     console.warn('[District residents]',id,results[i].reason?.message);
+     continue;
+    }
+    const person=people[id];
     const model='npc-'+id,node=new root.BABYLON.TransformNode(model,scene);
     const made=assets.instance('crowd:'+model,node);
-    if(!made){node.dispose();throw Error('Missing instance '+id);}
+    if(!made){node.dispose();continue;}
     const box=made.getHierarchyBoundingVectors(true),scale=person.height/(box.max.y-box.min.y);
     made.scaling.scaleInPlace(scale);made.position.y=-box.min.y*scale;
     node.metadata={npc:true,character:id};for(const mesh of made.getChildMeshes())mesh.isPickable=false;
@@ -358,8 +409,8 @@
      const chain=['Arm','ForeArm','Hand'].map(k=>bones.find(n=>n.name.endsWith(':'+side+k)));
      if(chain.every(n=>n?.rotationQuaternion))hands[side]=chain;
     }
-    const vrClips=new Map(vrSequences.flat().map(([name])=>{
-     const clip='sz-'+name;
+    const vrClips=new Map(Object.keys(vrFrames).map(name=>{
+     const clip=vrClip(name);
      return [clip,made.metadata.animationGroups.find(g=>g.name.endsWith('-'+clip))];
     }));
     const sample=[...vrClips.values()].find(Boolean);
@@ -373,14 +424,17 @@
     }
     figs.set(id,{node,ctrl,walk,hands,motionSeconds,vrClips,poseTargets,arm:arm.every(n=>n?.rotationQuaternion)?arm:null,clip:'idle'});
    }
-   tick();observer=scene.onBeforeRenderObservable.add(tick);
+   const pixel=figs.get('pixel');
+   if(!bed&&pixel&&[...pixel.vrClips.values()].some(Boolean))bed=makeBed(scene);
+   if(!observer){tick();observer=scene.onBeforeRenderObservable.add(tick);}
+   if(figs.size<2)retry=Date.now()+15000;
   }catch(error){drop();retry=Date.now()+15000;console.warn('[District residents]',error.message);}
   finally{loading=false;}
  }
  setInterval(()=>{
   if(!script.length&&root.VoidVoiceClips?.districtExchanges)root.VoidVoiceClips.districtExchanges.then(list=>{script=list;});
   if(scene&&(!inside()||scene!==root.VoidBabylon?.scene))drop();
-  if(!scene&&!loading&&Date.now()>=retry&&inside()&&root.VoidBabylon?.scene&&root.VoidAssets)attach(root.VoidBabylon.scene);
+  if(figs.size<2&&!loading&&Date.now()>=retry&&inside()&&root.VoidBabylon?.scene&&root.VoidAssets)attach(root.VoidBabylon.scene);
  },1000);
  let forcedExchange=null;
  function inspectJump(id){
@@ -437,8 +491,8 @@
    }
   });
  }
- root.VoidPixelNeon={commute(id){refreshConfig();const p=pairTime(id);return p.area?p:null;},testRoutine,modelFile,previewVR,validVR,vrDefaults,clipIds:Object.keys(vrLengths),get ready(){return figs.size===2;},get boothVisit(){
-  if(!scene||!inside())return null;
+ root.VoidPixelNeon={commute(id){refreshConfig();const p=pairTime(id);return p.area?p:null;},testRoutine,modelFile,previewVR,validVR,validLegacyVR,currentVR,vrDefaults,clipIds:Object.keys(vrFrames),get ready(){return figs.size===2;},get boothVisit(){
+  if(!scene||!figs.has('pixel')||!inside())return null;
   const p=route(pairTime('pixel').routineTime);return p.kind==='vr'?p:null;
  },get activity(){return visit;},get objective(){return currentState;}};
 })(globalThis);
