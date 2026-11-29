@@ -13,6 +13,14 @@ function createItineraryPrototype(adapter){
  const key=(scope,npc)=>JSON.stringify([scope,npc]);
  const view=s=>s?JSON.parse(JSON.stringify(s)):null;
  const get=(scope,npc)=>rows.get(key(scope,npc));
+ const eligible=(scope,npc,tier)=>{try{return adapter.eligible(scope,npc,tier)===true;}catch{return false;}};
+ // A revoked itinerary is terminal for this generation. A later grant must
+ // create a new generation, and the old receipt cannot resume movement.
+ function active(s){
+  if(s.phase==='revoked')return false;
+  if(eligible(s.scope,s.npc,s.tier))return true;
+  s.phase='revoked';s.pending=null;return false;
+ }
  const allowed=(s,l)=>{try{return l&&l.kind==='gate'&&adapter.allow(s.scope,s.npc,l.id,l.from,l.to)===true;}catch{return false;}};
  function next(s){
   s.pending=null;
@@ -26,7 +34,7 @@ function createItineraryPrototype(adapter){
  }
  function start({scope,npc,generation,block,tier,enabled,at,destination}){
   if(!id(scope)||!id(npc)||!id(block)||!Number.isSafeInteger(generation)||generation<1||
-     enabled!==true||![2,3].includes(tier)||!point(at)||!point(destination))return null;
+     enabled!==true||![2,3].includes(tier)||!point(at)||!point(destination)||!eligible(scope,npc,tier))return null;
   const old=get(scope,npc);
   if(old&&generation<=old.generation)return view(old);
   const s={scope,npc,generation,block,tier,at:copy(old?old.at:at),destination:copy(destination),leg:0,phase:'approach',pending:null};
@@ -34,7 +42,7 @@ function createItineraryPrototype(adapter){
   rows.set(key(scope,npc),s);next(s);return view(s);
  }
  function observe(scope,npc,generation){
-  const s=get(scope,npc);if(!s||s.generation!==generation||s.phase==='paused'||s.phase==='dwell')return view(s);
+  const s=get(scope,npc);if(!s||s.generation!==generation||!active(s)||s.phase==='paused'||s.phase==='dwell')return view(s);
   const p=adapter.actor(scope,npc,generation);
   // Only a live local observation can move a same-area state. A scene
   // projection on the far side cannot be treated as crossing completion.
@@ -49,7 +57,7 @@ function createItineraryPrototype(adapter){
  }
  function cross(scope,npc,generation,receipt){
   const s=get(scope,npc),l=s?.pending;
-  if(!s||s.generation!==generation||s.phase!=='wait'||!l||!near(s.at,l.wait))return view(s);
+  if(!s||s.generation!==generation||!active(s)||s.phase!=='wait'||!l||!near(s.at,l.wait))return view(s);
   if(!allowed(s,l)){s.phase='blocked';s.pending=null;return view(s);}
   // The adapter must validate AND consume the exact completion once.
   // Re-check the actual actor on the destination side, not a proposed spawn.
@@ -61,10 +69,10 @@ function createItineraryPrototype(adapter){
   s.at=copy(p);s.leg++;next(s);return view(s);
  }
  function pause(scope,npc,generation){
-  const s=get(scope,npc);if(s?.generation===generation&&s.phase!=='dwell')s.phase='paused';return view(s);
+  const s=get(scope,npc);if(s?.generation===generation&&active(s)&&s.phase!=='dwell')s.phase='paused';return view(s);
  }
  function resume(scope,npc,generation){
-  const s=get(scope,npc);if(s?.generation===generation&&s.phase==='paused'){
+  const s=get(scope,npc);if(s?.generation===generation&&active(s)&&s.phase==='paused'){
    // Mission/escort may have moved the actor locally; use only a same-area
    // verified observation. Cross-area mission reconciliation is future work.
    const p=adapter.actor(scope,npc,generation);
@@ -76,9 +84,10 @@ function createItineraryPrototype(adapter){
 const A={area:'a',x:0,z:0},W={area:'a',x:2,z:0},B={area:'b',x:0,z:0},V={area:'b',x:2,z:0},C={area:'c',x:0,z:0},D={area:'c',x:3,z:0};
 const links=[{id:'ab',kind:'gate',from:'a',to:'b',wait:W,entry:B},{id:'bc',kind:'gate',from:'b',to:'c',wait:V,entry:C}];
 function fixture(){
- const actors=new Map(),issued=new Map(),denied=new Set();let n=0;
+ const actors=new Map(),issued=new Map(),denied=new Set(),revoked=new Set();let n=0;
  const k=(s,npc,g)=>JSON.stringify([s,npc,g]);
  const api=createItineraryPrototype({
+  eligible:(scope)=>!revoked.has(scope),
   nextLeg:(_s,_n,from)=>links.find(l=>l.from===from.area),
   allow:(_s,_n,id)=>!denied.has(id),
   actor:(s,npc,g)=>actors.get(k(s,npc,g)),
@@ -90,7 +99,7 @@ function fixture(){
  const read=(s='p1')=>api.read(s,'npc');
  const observe=(s='p1',g=1)=>api.observe(s,'npc',g);
  const cross=(t,s='p1',g=1)=>api.cross(s,'npc',g,t);
- return {api,put,start,receipt,read,observe,cross,denied};
+ return {api,put,start,receipt,read,observe,cross,denied,revoked};
 }
 test('prototype waits at each gate and requires exact consumed crossing receipt before next leg',()=>{
  const f=fixture();assert.equal(f.start().phase,'approach');f.put(W);assert.equal(f.observe().phase,'wait');
@@ -122,4 +131,71 @@ test('prototype mission pause and model remount preserve last observation; ordin
  const snapshot=f.read();snapshot.at.x=999;assert.deepEqual(f.read().at,W);
  f.put({area:'a',x:1,z:0});assert.equal(f.api.resume('p1','npc',1).phase,'approach');
  assert.equal(f.read().at.x,1);assert.equal(f.start().at.x,1,'same generation cannot restart on remount');
+});
+
+test('prototype revocation invalidates a waiting or paused itinerary without altering another account',()=>{
+ const f=fixture();f.start();f.start({scope:'p2'});f.put(W);f.observe();
+ const stale=f.receipt();f.api.pause('p1','npc',1);f.revoked.add('p1');
+ assert.equal(f.api.resume('p1','npc',1).phase,'revoked');
+ assert.deepEqual(f.read().at,W);assert.equal(f.read().pending,null);
+ f.put(B);assert.equal(f.cross(stale).phase,'revoked');
+ assert.equal(f.start({generation:2}),null);
+ assert.equal(f.read('p2').phase,'approach');
+ f.revoked.delete('p1');
+ assert.equal(f.api.resume('p1','npc',1).phase,'revoked');
+ assert.equal(f.start().phase,'revoked','same generation cannot restart');
+ assert.equal(f.start({generation:2}).phase,'wait');
+ assert.deepEqual(f.read().at,W);
+ f.put(B,'p1',2);assert.equal(f.cross(stale,'p1',2).leg,0);
+});
+
+// Exercise the real registered route planner and walking routine, but do not
+// simulate authority from a production gate. The receipt adapter stays closed.
+test('prototype approaches an actual public gate via canonical routing and cannot cross on scene projection',()=>{
+ const E=require('../void-runner/npc-escort'),A=require('../void-runner/npc-areas');
+ const P=require('../void-runner/npc-paths'),S=require('../void-runner/ncz-street-pair');
+ const npc='tea-host',scope='fixture',generation=1;
+ const place=name=>{const p=A.places().find(q=>q.id===name);assert.ok(p,name);return {area:A.areaOf(p),x:p.x,z:p.z};};
+ const from=place('laundry'),dest=place('oldtown-alley-mouth'),denied=new Set();
+ const can=(id,l,a,b)=>!!(l?.kind==='gate'&&A.get(a)?.scene==='street'&&A.get(b)?.scene==='street'&&
+  !denied.has(l.id)&&l.ends[a]&&l.ends[b]&&E.mayEnter(id,a,l.ends[a].wait).ok&&E.mayEnter(id,b,l.ends[b].ahead).ok);
+ const route=(id,a,b)=>E.areaRoute(id,a,b,(l,x,y)=>can(id,l,x,y));
+ const route0=route(npc,from,dest);assert.ok(route0?.length);
+ const driver={who:npc,mode:'plan-go',x:from.x,z:from.z,yaw:0};let area=from.area;
+ const api=createItineraryPrototype({
+  eligible:(s,id,tier)=>s===scope&&id===npc&&tier===2,
+  nextLeg:(_s,id,a,b)=>{const l=route(id,a,b)?.[0];return l&&{id:l.link.id,kind:l.link.kind,from:l.a,to:l.b,
+   wait:{...l.link.ends[l.a].wait,area:l.a},entry:{...l.link.ends[l.b].ahead,area:l.b}};},
+  allow:(_s,id,link,a,b)=>can(id,E.linkById(link),a,b),
+  actor:()=>({area,x:driver.x,z:driver.z}),
+  consume:()=>false
+ });
+ let state=api.start({scope,npc,generation,block:'real-public-gate-fixture',tier:2,enabled:true,at:from,destination:dest});
+ assert.equal(state.pending.id,route0[0].link.id);
+ const day={mode:'original',tier:2,schedule:[
+  {from:'08:00',to:'12:00',mode:'stay',x:from.x,z:from.z,yaw:0,actions:['idle']},
+  {from:'12:00',to:'18:00',mode:'stay',x:dest.x,z:dest.z,yaw:0,actions:['idle'],cross:true}
+ ]};
+ const projected=P.scheduledScenePlan(npc,P.planNow(npc,{plan:day,minute:13*60}),new Set([from.area]));
+ assert.deepEqual({x:projected.x,z:projected.z},{x:state.pending.wait.x,z:state.pending.wait.z});
+ const before={area:globalThis.VoidNPCAreas,escort:globalThis.VoidNPCEscort,paths:globalThis.VoidNPCPaths};
+ Object.assign(globalThis,{VoidNPCAreas:A,VoidNPCEscort:E,VoidNPCPaths:P});
+ try{
+  for(let i=0;i<10000&&driver.mode!=='plan-do';i++){
+   const x=driver.x,z=driver.z;
+   S.routineStep(driver,.1,()=>.25,S.config,{plan:projected});
+   assert.ok(Math.hypot(driver.x-x,driver.z-z)<=S.config.speed*.1+.021);
+   state=api.observe(scope,npc,generation);
+   assert.equal(state.leg,0);
+  }
+ }finally{Object.assign(globalThis,{VoidNPCAreas:before.area,VoidNPCEscort:before.escort,VoidNPCPaths:before.paths});}
+ assert.equal(driver.mode,'plan-do');assert.equal(state.phase,'wait');
+ const waiting=state.at,entry=state.pending.entry;
+ // A fixture remount on the other side is not a controller completion.
+ area=entry.area;driver.x=entry.x;driver.z=entry.z;
+ assert.deepEqual(api.observe(scope,npc,generation).at,waiting);
+ assert.equal(api.cross(scope,npc,generation,'invented').leg,0);
+ denied.add(state.pending.id);
+ assert.equal(api.cross(scope,npc,generation,'invented').phase,'blocked');
+ assert.deepEqual(api.read(scope,npc).at,waiting);
 });
