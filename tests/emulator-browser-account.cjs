@@ -165,6 +165,100 @@ const authPaths=new Set([
   '/securetoken.googleapis.com/v1/token'
 ]);
 
+async function verifyAuthenticatedNpcReturn(A,B,a,b,snap,campaignClock,assertObserverCampaign){
+  // Only test fixture placement is synthetic: the actual published-content
+  // validator, mounted Babylon NPC, ordinary dialogue choices, walking driver,
+  // Firebase identities and hub connections are all the game's real code.
+  const id='test-ordinary-return',home={x:19.5,z:2.5};
+  for(const s of [A,B]){
+    await s.page.evaluate(({home})=>enterWalking('sacramento',{quarter:'avenue',silent:true,spawn:[home.x,1.7,home.z],yaw:0}),{home});
+    const setup=await s.page.evaluate(({id,home})=>{
+      const A=VoidNPCAreas,area=VoidNPCEscort.areaOfQuarter(walkingLocation.quarter),opts={adult:true,made:true};
+      if(area!=='avenue')throw Error('NPC multiplayer fixture requires Avenue');
+      const candidates=[6,8,4].flatMap(d=>Array.from({length:16},(_,i)=>({x:home.x+d*Math.cos(i*Math.PI/8),z:home.z+d*Math.sin(i*Math.PI/8)})));
+      const target=candidates.find(q=>{const c=A.check(q,area,undefined,opts);return c.ok&&c.area===area&&!A.leg(home,q,opts).length;});
+      if(!target)throw Error('no checked same-area follow target');
+      const content={format:'darknet-district-mission-content',version:1,
+        characters:{[id]:{name:'Return test walker',model:'npc-casual-m',adult:true}},
+        npcs:{[id]:{mode:'stay',...home,yaw:0,actions:['idle'],tier:1}},
+        interactions:{[id]:{distance:3,cooldown:30,advanced:{follow:{role:'follow',invite:'Walk with me.',accept:'WALK TOGETHER',decline:'NOT NOW',maxWait:120,districtTravel:true}}}}};
+      const ok=VoidLiveContent.use(content,'published',1);VoidLiveContent.replan();
+      return {ok,refused:VoidLiveContent.current.refused,target,area};
+    },{id,home});
+    assert(setup.ok,JSON.stringify(setup.refused));
+    s.npcFixture=setup;
+    await s.page.waitForFunction(id=>VoidMadeNPCs.live?.()?.people.some(p=>p.id===id&&p.enabled&&p.talk),id,{timeout:120000,polling:250});
+  }
+  const waitStreetPeer=s=>s.page.waitForFunction(()=>VoidRemotePlayers.connected&&VoidRemotePlayers.diagnostics.room==='neochinatown-street'&&VoidRemotePlayers.peers.length===1,null,{timeout:120000,polling:250});
+  await Promise.all([waitStreetPeer(A),waitStreetPeer(B)]);
+  const observe=()=>A.page.evaluate(id=>{
+    const actor=VoidBabylon.district?.streetPair?.made?.people.get(id);
+    if(!actor||!actor.node.isEnabled())throw Error('observer NPC is not mounted');
+    return {x:actor.s.x,z:actor.s.z,returning:!!actor.returnJourney,social:!!VoidLiveContent.plans()[id]?.social};
+  },id);
+  const before=await snap(A),observerStart=await observe();
+  assert(!observerStart.returning&&!observerStart.social,'observer has its own untouched NPC routine');
+  assert.equal(await A.page.evaluate(()=>VoidAccount.user.uid),a.uid);
+  assert.equal(await B.page.evaluate(()=>VoidAccount.user.uid),b.uid);
+  const probe=await B.page.evaluate(({id,home,target,area})=>{
+    const A=VoidNPCAreas,made=VoidBabylon.district?.streetPair?.made,actor=made?.people.get(id),opts={adult:true,made:true};
+    if(!actor||!actor.node.isEnabled())throw Error('acting NPC is not mounted');
+    const pos=()=>({x:actor.s.x,z:actor.s.z}),dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
+    const choose=label=>{
+      const item=walkingLocation.interactions.find(i=>i.character===id&&i.action==='made-npc');
+      if(!item)throw Error('fixture TALK missing');
+      Object.assign(walker,{...pos(),yaw:0,pitch:0});
+      VoidInteractions.handlers.get(item.action)({item});
+      const choice=speech?.choices?.find(c=>c.label===label);
+      if(!choice)throw Error('missing choice '+label);
+      speech=null;VoidAudio.cancel();choice.run();
+    };
+    choose('WALK TOGETHER');Object.assign(walker,{...target,yaw:0,pitch:0});
+    for(let i=0;i<480&&dist(pos(),home)<2.5;i++)made.tick(.05);
+    const displaced=pos(),active=VoidLiveContent.plans()[id];
+    if(dist(displaced,home)<2.5||!active?.social||!actor.esc)throw Error('NPC did not physically follow');
+    choose('STOP FOLLOWING');
+    const cancelled=pos();Object.assign(walker,{...target,yaw:0,pitch:0});
+    let maxStep=0,total=0,sawReturn=false,blocked=0,renderError=0,arrived=false;
+    for(let i=0;i<600;i++){
+      const last=pos();made.tick(.05);const next=pos(),step=dist(last,next);
+      maxStep=Math.max(maxStep,step);total+=step;
+      if(step>1e-8&&A.leg(last,next,opts).length)blocked++;
+      renderError=Math.max(renderError,dist(next,actor.node.position));
+      sawReturn||=actor.s.mode==='return';
+      if(sawReturn&&!actor.returnJourney&&dist(next,home)<=.03){arrived=true;break;}
+    }
+    return {displaced:dist(displaced,home),cancelJump:dist(displaced,cancelled),maxStep,total,blocked,renderError,sawReturn,arrived,remaining:dist(pos(),home),social:!!VoidLiveContent.plans()[id]?.social};
+  },{id,home,...B.npcFixture});
+  assert(probe.displaced>=2.5&&probe.cancelJump<.001,'follow and cancel without relocation');
+  assert(probe.sawReturn&&probe.arrived&&probe.remaining<=.03,'mounted return must complete');
+  assert(probe.maxStep<=.31&&probe.total+.03>=probe.displaced,'physical return distance and bounded stride');
+  assert.equal(probe.blocked,0,'checked pedestrian geometry');
+  assert(probe.renderError<.03&&!probe.social,'rendered actor and cleared invitation');
+  const assertObserver=async label=>{
+    const observed=await observe();
+    assert(Math.hypot(observed.x-observerStart.x,observed.z-observerStart.z)<.15,label+': observer NPC must not be moved');
+    assert(!observed.returning&&!observed.social,label+': observer must not inherit social state');
+    assertObserverCampaign(await snap(A),before,label,campaignClock);
+  };
+  await assertObserver('NPC follow/cancel/return isolation');
+  // Exercise the real public transport lifecycle, without signing out or
+  // substituting an identity, and require the same account to return to the room.
+  await B.page.evaluate(()=>VoidRemotePlayers.disconnect());
+  await A.page.waitForFunction(()=>VoidRemotePlayers.connected&&VoidRemotePlayers.peers.length===0,null,{timeout:60000,polling:250});
+  await assertObserver('NPC observer after disconnect');
+  await B.page.evaluate(()=>VoidRemotePlayers.reconnect());
+  await Promise.all([waitStreetPeer(A),waitStreetPeer(B)]);
+  assert.equal(await B.page.evaluate(()=>VoidAccount.user.uid),b.uid);
+  await assertObserver('NPC observer after reconnect');
+  assert(await B.page.evaluate(id=>{
+    const actor=VoidBabylon.district?.streetPair?.made?.people.get(id);
+    return !!actor&&actor.node.isEnabled()&&!actor.returnJourney&&!VoidLiveContent.plans()[id]?.social&&Math.hypot(actor.s.x-19.5,actor.s.z-2.5)<=.15;
+  },id),'reconnection must not restart the completed NPC return');
+  console.log('AUTHENTICATED_NPC_RETURN_OK '+JSON.stringify(probe));
+  return before;
+}
+
 async function main(){
   const bundle=await esbuild.build({stdin:{contents:sdkSource,resolveDir:root,sourcefile:'emulator-auth.js'},nodePaths:[modules],bundle:true,platform:'browser',format:'esm',write:false});
   const sdk=bundle.outputFiles[0].text;
@@ -476,11 +570,12 @@ async function main(){
       console.log('RENDERED_MOVEMENT_OK');
       assertObserverCampaign(await snap(A),before,'other account walking must not change the observer campaign',campaignClock);
       assert.deepEqual([...A.errors,...B.errors],[]);
+      const streetBefore=await verifyAuthenticatedNpcReturn(A,B,a,b,snap,campaignClock,assertObserverCampaign);
       // Removing one game page must remove only its peer, not the other account.
       await B.ctx.close();
       await A.page.waitForFunction(()=>VoidRemotePlayers.connected&&VoidRemotePlayers.peers.length===0,null,{timeout:60000});
       assert.equal(await A.page.evaluate(()=>VoidAccount.user.uid),a.uid);
-      assertObserverCampaign(await snap(A),before,'disconnect must not change the observer campaign',campaignClock);
+      assertObserverCampaign(await snap(A),streetBefore,'disconnect must not change the observer campaign',campaignClock);
       console.log('RENDERED_ACCOUNT_GATE_OK');
     }
   }finally{
