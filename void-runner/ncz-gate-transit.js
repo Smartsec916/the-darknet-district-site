@@ -58,9 +58,12 @@
      Player traffic takes precedence, and a stale scene, missing sensor or expired lease drops the claim.
      A future NPC scan transaction must separately acquire and release physical door authority. */
   const ACTOR_CLAIM_MS=10000;
+  function allScannersIdle(g){
+   try{return typeof g?.scanners?.values==='function'&&[...g.scanners.values()].every(s=>s?.on===false);}catch{return false;}
+  }
   function claimObservation(request,g){
    const o=observeActorGate(request);
-   return o&&!o.playerBusy&&o.scannerActive===false&&g?.doors?.secured===false&&o.quarter===request.from&&
+   return o&&!o.playerBusy&&o.scannerActive===false&&allScannersIdle(g)&&g?.doors?.secured===false&&o.quarter===request.from&&
     (o.atSource||o.atEntryThreshold||Q.laneAt(request.position,o.quarter)?.key===o.lane)&&
     (!o.atEntryThreshold||o.entryOpen)?o:null;
   }
@@ -85,6 +88,16 @@
    if(!previous||!o||(previous.atSource!==o.atSource&&!o.entryOpen)){actorClaim=null;return null;}
    actorClaim.request={...request,position:{...position}};actorClaim.expires=now()+ACTOR_CLAIM_MS;
    return o;
+  }
+  // A short request to the existing physical entry door actuator, not a scan or permission to cross.
+  // The mounted driver must continue to wait for the raw sensor AND collision opening before walking.
+  // Do not wire a driver until doorway occupancy, preemption and retreat are handled independently.
+  function requestActorGateEntry(token,position){
+   const o=refreshActorGateClaim(token,position);
+   if(!o?.atSource||!actorClaim||gates()!==actorClaim.g)return false;
+   const lane=Q.lane(o.lane),gate=lane&&Q.gate(lane.gate),end=gate&&Q.endOf(gate,o.from);
+   if(!end)return false;
+   try{return actorClaim.g.doors.release(lane.doors[end].id,1.5)===true;}catch{return false;}
   }
   function releaseActorGateClaim(token){
    pruneActorGateClaim();
@@ -200,7 +213,7 @@
    if(!armed||!Q.atCentre(lane,w))return false;
    return go();
   }
-  return {go,ride,arrive,tick,deferExchange,observeActorGate,claimActorGate,refreshActorGateClaim,releaseActorGateClaim,STATES,get busy(){return busy;},get state(){return phase;},get armed(){return armed;},get lane(){return lastLane;},get lastSwapMs(){return lastSwapMs;},get history(){return history.slice();}};
+  return {go,ride,arrive,tick,deferExchange,observeActorGate,claimActorGate,refreshActorGateClaim,requestActorGateEntry,releaseActorGateClaim,STATES,get busy(){return busy;},get state(){return phase;},get armed(){return armed;},get lane(){return lastLane;},get lastSwapMs(){return lastSwapMs;},get history(){return history.slice();}};
  }
  /* Which quarter an entry to the street lands in: the one asked for, else the one the spawn point stands in, else the one the save remembers (the Port when
     it remembers none: that is where the street has always put a player with no position). */
