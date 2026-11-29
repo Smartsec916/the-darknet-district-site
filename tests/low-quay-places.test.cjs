@@ -21,7 +21,7 @@ test('entering it: draft play and the Dev Tools jump land inside the club (the v
  for(const V of CL.VENUES){const v=P.node(V.id);assert.equal(v.level,'venue');assert.equal(v.parent,'low-quay');assert.equal(v.enter.location,'low-quay');const [x,,z]=v.enter.spawn;assert.ok(V.inside(x,z));
   assert.ok(!L.solids.some(s=>Math.abs(x-s.position[0])<s.size[0]/2+.38&&Math.abs(z-s.position[2])<s.size[2]/2+.38),V.id+' spawn is free');
   for(const id of ['floor','stage','alcove','kitchen','backstage'])assert.equal(P.node(V.id+'-'+id).parent,V.id);}
- assert.equal(P.node('low-quay-nightclub-west').proposed,true,'the west club\'s name is a PROPOSED working name');
+ assert.equal(P.node('low-quay-nightclub-west').name,'Hardwired');assert.ok(!P.node('low-quay-nightclub-west').proposed,'the owner named the west club Hardwired (29 Nov 2026)');
  const dev=fs.readFileSync('void-runner/dev-test.js','utf8');assert.match(dev,/n\.enter\?\.location===id&&n\.enter\.spawn&&\(n\.level==='venue'\|\|PL\.node\(n\.parent\)\?\.level==='venue'\)/,'the jump lists the venue and each of its rooms');
 });
 test('the id fits the save formats (photo and trigger place ids) and no location id changed',()=>{

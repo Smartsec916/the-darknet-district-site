@@ -61829,7 +61829,7 @@
       "spawn"
     ]
   },
-  "revision": "9df1ffdc8147aa6a",
+  "revision": "319055f00ac7635a",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -83990,7 +83990,7 @@
     "void-runner/loading.js": "3b1ce003609f717d0bb8bc7f75ed29408007bea0fdeb582fee24247e50440d94",
     "void-runner/local-progress.js": "a277ca2a7f3c54df324fbbb99052281699e10eebae4a81ffd38c362d0ad753d8",
     "void-runner/low-quay-city.js": "394f57c8f66edaeb3b213b9347c5d2efde36b5e4a6c2208cac33a37fa8dd987e",
-    "void-runner/low-quay-club.js": "6cd4b634bf5fbf991e367d4b6df46c3daa19d6dc89f6e51d013c8a2df52b2bfb",
+    "void-runner/low-quay-club.js": "7e6918f9c355a77ea7a30e743edac6d75c54e5fe10c5e6a1996d118f9f4ef0a0",
     "void-runner/low-quay-court.js": "2e33d8aa21d8edd1fad139d3fcf253c88f15e557e32fa290fcaa88ac9d346c89",
     "void-runner/low-quay.js": "a214249797eb1a57274ee617bc3b59186886cae58da44f72e7cf47412df71920",
     "void-runner/lucky-cat.js": "ffd9366d9a813a05c928d66364ba72ec702d670313dd926ba5e45539b73d1b03",
@@ -84083,7 +84083,7 @@
     "void-runner/personal-hud.js": "a9126fc52339462d86eb60228b6fbfe96deb02b57df991b13e57514b486d6be5",
     "void-runner/pilot-flight.js": "81d1478343c5cb3b0d4db602b75e8103811c811fa692e0ec0be3ac3d185a30cb",
     "void-runner/pixel-neon.js": "a8d9d5f586a972e30fa45a344dd7f593d53af9ab610effdbebc76931497d3c1d",
-    "void-runner/places.js": "27c83c14596437496dcc96a01559c2e780bd009fbc25c56f261c3b6e2e0d08ff",
+    "void-runner/places.js": "80089c209c7cd633a40db485a8eeb80082542245ec42060d7a0445aa5fc509c2",
     "void-runner/planet-landing.js": "67b2111aa65ec14b409c8c74a9110751ca7bde8335cbcfba430c61bde5dc1682",
     "void-runner/planets.js": "d7e09f3f8af53f791c91368925b8b96f52d5f26f63a9623cda262e065f5413c7",
     "void-runner/pod-music.js": "133d8bbe8e94332eb6a51bbb73ea3c3a170ca7cd4aa18474e1607635c5e03a89",
