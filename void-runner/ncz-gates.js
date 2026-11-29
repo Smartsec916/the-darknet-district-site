@@ -12,7 +12,19 @@
  const base=typeof document!=='undefined'&&document.currentScript?new URL('.',document.currentScript.src):null;
  // A taxi post: where each stands is in ncz-quarters.js (STOPS[].post, CALL_POINTS).
  const TALL={function:15.5,east:15.5};   // (a gate's own `height` wins: the Far South Gate, shut, is 13.5 m)
- function build({B,scene,parent,quality,quarter,instance}){
+ // The mounted scene supplies actual enabled NPC nodes, not authored or off-scene positions.
+ // Occupancy can only keep an already open pedestrian door open; it never grants entry.
+ function mountedActorPositions(people){
+  const positions=[];for(const p of people?.values?.()||[]){const n=p?.node;if(!n||n.isDisposed?.()||n.isEnabled?.()!==true||p.esc?.st?.ride==='in-cab')continue;const q=n.position;if(Number.isFinite(q?.x)&&Number.isFinite(q?.z))positions.push({x:q.x,z:q.z});}return positions;
+ }
+ function doorWantsOpen(d,secured,{near=false,strayed=false,inDoorway=false}={},actors=[]){
+  const occupied=d.foot&&d.open>.05&&(inDoorway||actors.some(p=>{
+   const dx=Math.abs(p.x-d.x),dz=Math.abs(p.z-d.z),along=d.axis==='x'?dz:dx,across=d.axis==='x'?dx:dz;
+   return along<.55&&across<d.half+.15;
+  }));
+  return !!(occupied||(!secured&&d.can&&(near||strayed||d.kick>0||d.hold)));
+ }
+ function build({B,scene,parent,quality,quarter,instance,actorPeople=()=>null}){
   const Q=root.VoidQuarters,low=quality==='low',high=quality==='high'||quality==='ultra',own=[],nodes=[],merge=new Map(),lights=[],guards=[];let disposed=false;
   const tex=(name,w,h,draw)=>{const t=new B.DynamicTexture('gate-'+name,{width:w,height:h},scene,true);draw(t.getContext(),w,h);t.update();own.push(t);return t;};
   const file=name=>{const rel='assets/textures/ncz/'+name+'.jpg',t=new B.Texture(base?new URL(rel,base).href:rel,scene,false,true);t.wrapU=t.wrapV=B.Texture.WRAP_ADDRESSMODE;own.push(t);return t;};
@@ -239,12 +251,12 @@
   const me=()=>{try{return typeof walker!=='undefined'&&walker&&typeof mode!=='undefined'&&['walking','road-taxi','preparing'].includes(mode)?walker:null;}catch{return null;}};
   let secured=!!root.VoidGateTransit?.busy;
   const doors={list:doorList,
-   tick(dt){const p=me(),riding=typeof mode!=='undefined'&&mode==='road-taxi';
+   tick(dt){const p=me(),riding=typeof mode!=='undefined'&&mode==='road-taxi',actors=mountedActorPositions(actorPeople());
     for(const d of doorList){d.kick=Math.max(0,d.kick-dt);const dx=p?p.x-d.x:99,dz=p?p.z-d.z:99,alongD=d.axis==='x'?Math.abs(dz):Math.abs(dx),acrossD=d.axis==='x'?Math.abs(dx):Math.abs(dz);
      const inDoorway=!!p&&alongD<.55&&acrossD<d.half+.15,near=!!p&&!riding&&d.foot&&alongD<2.5&&acrossD<d.half+1.1;
      // a walker who has strayed into a vehicle bay (its shutter was up for a cab) is let out again: the bay's own door rises for them
      const strayed=!d.foot&&d.can&&!!p&&!riding&&p.x>d.rect[0]&&p.x<d.rect[1]&&p.z>d.rect[2]&&p.z<d.rect[3];
-     const want=secured?(d.foot&&d.open>.05&&inDoorway):(d.can&&(near||strayed||d.kick>0||d.hold))||(d.foot&&d.open>.05&&inDoorway);
+     const want=doorWantsOpen(d,secured,{near,strayed,inDoorway},actors);
      if(want&&d.open===0&&d.can)try{root.VoidAudio?.event?.('door');}catch{}
      d.open=Math.max(0,Math.min(1,d.open+(want?1:-1)*dt*(d.foot?1.5:.9)));const e=d.open*d.open*(3-2*d.open);
      for(const part of d.parts){if(part.shutter)part.mesh.position.y=part.home+e*(d.height-.25);else part.mesh.position.x=part.home+part.sd*e*d.half*.96;}
@@ -268,5 +280,5 @@
   return {tick,doors,scan,quarter,guards,scanners,stats:()=>({gates:Q.gatesOf(quarter).map(g=>g.id),doors:doorList.length,guards:guards.filter(p=>p.node).length,lights:lights.length}),
    dispose(){if(disposed)return;disposed=true;for(const p of guards){try{p.anim?.dispose?.();}catch{}try{p.robot?.dispose?p.robot.dispose():p.node?.dispose?.();}catch{}}for(const l of lights)l.dispose();for(const n of nodes)try{n.dispose(false,false);}catch{}for(const o of own)try{o.dispose();}catch{}own.length=0;}};
  }
- root.VoidGates={build,get STOP_POST(){return Object.fromEntries(root.VoidQuarters.STOPS.map(s=>[s.id,s.post]));}};
+ root.VoidGates={build,mountedActorPositions,doorWantsOpen,get STOP_POST(){return Object.fromEntries(root.VoidQuarters.STOPS.map(s=>[s.id,s.post]));}};
 })(typeof globalThis!=='undefined'?globalThis:this);

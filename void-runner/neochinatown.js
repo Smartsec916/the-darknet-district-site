@@ -1543,7 +1543,7 @@
     // Outdoors only: street people behind a building are not drawn or animated, far ones are simplified (street-sight.js).
     const sight=area==='street'&&root.VoidStreetSight?root.VoidStreetSight.start({scene}):null;
     // The checkpoints at this quarter's edges (ncz-gates.js): gatehouses, doors, scan beams, guards. The District's entrance is Old Town's.
-    const gates=QK&&root.VoidGates?root.VoidGates.build({B,scene,parent,quality,quarter:QK,instance:modelInstance}):null;
+    const gates=QK&&root.VoidGates?root.VoidGates.build({B,scene,parent,quality,quarter:QK,instance:modelInstance,actorPeople:()=>streetPair?.made?.people}):null;
     if(QK&&QK!=='oldtown')districtRoot.setEnabled(false);
     // A little more coloured light where the street is dark (ncz-street-glow.js, 18 Nov 2026): emissive fixtures and ground pools, no real lights.
     const streetGlow=area==='street'&&wantStreet&&root.VoidStreetGlow?root.VoidStreetGlow.start({B,scene,parent,quality,quarter:QK,lit:litSpots}):null;
