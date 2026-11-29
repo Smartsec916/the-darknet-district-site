@@ -150,7 +150,7 @@
    if(v.mirror){frame.scaling.x=-1;frame.position.x=2*CLUB.AXIS-CLUB.SHIFT.dx;}else frame.position.x=CLUB.SHIFT.dx;frame.position.z=CLUB.SHIFT.dz;frame.computeWorldMatrix(true);c.frames?.push(frame);
    return CLUB.build({...c,Y,venue:v,parent:frame,K:()=>K(frame),place:(kit,x,y,z,ry=0,sx=1,sy=1,sz=1)=>place(kit,x,y,z,ry,sx,sy,sz,frame)});});
   const courtH=CRT?.build?CRT.build({...c,Y}):null;
-  return {tick(time){escTex.vOffset=(time*.35)%1;for(const h of clubH)h?.tick?.(time);courtH?.tick?.(time);}};
+  return {tick(time,walker){escTex.vOffset=(time*.35)%1;for(const h of clubH)h?.tick?.(time);courtH?.tick?.(time,walker);},dispose(){courtH?.dispose();}};
  };
  if(typeof module!=='undefined')module.exports=api;else root.VoidLowQuayCity=api;
 })(globalThis);

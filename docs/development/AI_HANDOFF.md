@@ -1,5 +1,11 @@
 # The Darknet District — current AI handoff
 
+## 28 Nov 2026 — Low Quay window dancers
+
+The glass booths have one pole each. Shine and Six occupy west slots 01 and 03. Mia, Lil Pinky, and Velvet occupy east slots 14, 16, and 18. The aisle lights retain their blue west and pink east assignments. Each dancer uses a different starting point in the same routine, and empty booths stay available for future casting.
+
+`tools/animation-pipeline/build_low_quay_pole.py ARCHIVE INPUT_GLB OUTPUT_GLB` retargets the 13 supplied takes from `PoleDance.zip`, blends transitions between matching holds and floor poses, then adjusts the motion to each booth's clearances. The supplied GLBs were texture-optimized before baking. Use gltfpack 0.25 with `-cc -kn -km -ac -af 0 -ar 16 -at 20` before packing. Meshopt compression keeps the five dancers within the Pages size limit. Store the packed assets under `void-runner/assets/models/low-quay/dancers/` in the private asset pipeline. On 28 Nov 2026, the owner confirmed rights to use the supplied models and motions in the publicly playable game and deliver them in the encrypted packs. Build `2026-11-28-low-quay-dancers-1`.
+
 ## 28 Nov 2026 — Pixel's VR booth routine
 
 Pixel’s left booth uses the 13 motion-only clips from the owner’s `Pixel Dances.zip`. Three sequences pair similar ending and starting poses. The booth raises a fitted digital bed while the routine plays, then retracts it before Pixel leaves. Its voxel edges and cyan and violet pixels stay visible throughout playback. Dev Tools still controls order, weighting, playback speed, and blend time. Existing booth settings retain their placement and timing and switch to the new sequence defaults. The new draft format is version 2.
@@ -271,7 +277,7 @@ The owner's request: redesign the quay city on his concept map (`docs/developmen
 - **Unidentified Store (`STORES`):** two mirrored empty recesses (x -46..-42 and 28..32, z 336..339.5) in the south outer blocks, opening onto the canal path; place ids `low-quay-store-west/-east` (name "Unidentified Store", the owner's label). No sign text.
 - **Light strips:** one thin emissive strip at the top of the first storey (4.08 m) round every city building: blue (`#2f7dff`) west of AXIS, pink (`#ff3fa6`) east; one instanced unit strip per colour; no lights added. City point-light pool re-placed (still six; blue and pink over the side passages).
 - **Verified (bundled Chromium, software GL, Medium):** the controller (`VoidExplorer.step`) walked x -7 from z 318.6 into the court at full speed, never stopped; real keys moved the walker without a stall; both clubs entered on foot; each of the 10 room markers landed on open floor in its own room and walked off; 10 diners and 3 robot arms seated in each club; no page errors. Screenshots: scratch only (not committed). **Not verified:** real GPU frame rate; VR; the rehearsal dancers (their models in `work/pole-preview/` are not on this machine); the Dev Tools jump itself (it needs the developer sign-in; its own build-and-enter steps were run).
-- **OWNER DECISIONS:** the west club's name and ids (PROPOSED "Nightclub (west)" / `low-quay-nightclub-west`); whether it keeps the mirrored diners; whether it gets a sign; what goes in the two food stand spots and the two store alcoves; the open player-access question for the stages and booths (unchanged, now applies to both clubs).
+- **OWNER DECISIONS:** ~~the west club's name~~ (named **HARDWIRED** by the owner, 29 Nov 2026; id `low-quay-nightclub-west` kept; its door sign reads HARDWIRED in blue); whether it keeps the mirrored diners; whether it gets a sign; what goes in the two food stand spots and the two store alcoves; the open player-access question for the stages and booths (unchanged, now applies to both clubs).
 
 ### 27 Nov 2026 (newest): LOW QUAY FIXES: ROOK FREIGHT REACHABILITY, PLUG & PLAY ROOM MARKERS, THE DANCERS' REAR EXIT, WINDOW ANCHORS (branch `claude/low-quay-next`, PR #627, build `2026-11-27-lowquay-3b`; includes #629)
 
