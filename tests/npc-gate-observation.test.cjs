@@ -5,13 +5,13 @@ const L=Q.lane('north:foot-w'),G=Q.gate(L.gate),from='oldtown',to='avenue',entry
 function point(end,quarter){const p=L.doors[end],delta=end==='lo'?-1:1;return {x:p.x+(G.axis==='x'?delta:0),z:p.z+(G.axis==='z'?delta:0),quarter};}
 function world(){
  const loc={id:'neochinatown',area:'street',quarter:from,solids:[]},me={x:125,z:-75},calls=[];
- const doors={list:[],closed:()=>doors.list.every(d=>d.open<=.02),secure:()=>calls.push('secure'),release:()=>calls.push('release')};
+ let clock=0;const doors={secured:false,list:[],closed:()=>doors.list.every(d=>d.open<=.02),secure:()=>calls.push('secure'),release:()=>calls.push('release')};
  const g={quarter:from,doors,scanners:new Map([[L.key,{on:false}]]),scan:()=>calls.push('scan')};
  const mount=q=>{loc.quarter=g.quarter=q;doors.list=['lo','hi'].map(end=>({id:L.doors[end].id,can:Q.openable(L,end,q),open:0}));loc.solids=doors.list.map(d=>({id:d.id,open:false}));};
  mount(from);
- const ctl=T.create({Q,location:()=>loc,walker:()=>me,mode:()=>'walking',gates:()=>g,enterWalking:()=>calls.push('exchange'),save:()=>calls.push('save')});
+ const ctl=T.create({Q,now:()=>clock,location:()=>loc,walker:()=>me,mode:()=>'walking',gates:()=>g,enterWalking:()=>calls.push('exchange'),save:()=>calls.push('save')});
  const observe=(position,patch={})=>ctl.observeActorGate({lane:L.key,from,to,position,...patch});
- return {loc,me,g,doors,calls,mount,observe};
+ return {loc,me,g,doors,calls,mount,observe,ctl,advance:ms=>{clock+=ms;}};
 }
 test('real gate geometry observes mounted source, centre and destination without moving the player',()=>{
  const w=world(),start=w.observe(point(entry,from));
@@ -35,4 +35,35 @@ test('actor gate observations fail closed on wrong lanes, stale scene and missin
  w.me.x=L.mid[0];w.me.z=L.mid[1];assert.equal(w.observe(p).playerBusy,true);
  w.g.quarter=to;assert.equal(w.observe(p),null);w.g.quarter=from;
  w.loc.solids=null;assert.equal(w.observe(p),null);assert.deepEqual(w.calls,[]);
+});
+
+test('actor advisory claim is exclusive, renewable and released only by the exact token',()=>{
+ const w=world(),position=point(entry,from),req={actor:'iris',lane:L.key,from,to,position};
+ const token=w.ctl.claimActorGate(req);assert.ok(token);
+ assert.equal(w.ctl.claimActorGate({...req,actor:'rook'}),null);
+ assert.equal(w.ctl.refreshActorGateClaim({},position),null);
+ assert.equal(w.ctl.releaseActorGateClaim({}),false);
+ w.advance(9000);
+ const mid={x:L.mid[0],z:L.mid[1],quarter:from};
+ assert.equal(w.ctl.refreshActorGateClaim(token,mid).atCentre,true);
+ w.advance(9000);assert.equal(w.ctl.releaseActorGateClaim(token),true);
+ const next=w.ctl.claimActorGate({...req,actor:'rook'});assert.ok(next);
+ assert.equal(w.ctl.releaseActorGateClaim(token),false);
+ assert.equal(w.ctl.releaseActorGateClaim(next),true);assert.deepEqual(w.calls,[]);
+});
+test('actor advisory claims fail closed on player traffic, scanner ownership, expiry and scene changes',()=>{
+ const w=world(),position=point(entry,from),req={actor:'iris',lane:L.key,from,to,position};
+ w.doors.secured=true;assert.equal(w.ctl.claimActorGate(req),null);w.doors.secured=false;
+ w.g.scanners.get(L.key).on=true;assert.equal(w.ctl.claimActorGate(req),null);w.g.scanners.get(L.key).on=false;
+ let token=w.ctl.claimActorGate(req);assert.ok(token);
+ w.me.x=L.mid[0];w.me.z=L.mid[1];w.ctl.tick();
+ assert.equal(w.ctl.refreshActorGateClaim(token,position),null);
+ w.me.x=125;w.me.z=-75;
+ token=w.ctl.claimActorGate(req);assert.ok(token);
+ w.advance(10000);assert.equal(w.ctl.refreshActorGateClaim(token,position),null);
+ token=w.ctl.claimActorGate(req);assert.ok(token);w.mount(to);w.ctl.tick();w.mount(from);
+ assert.equal(w.ctl.refreshActorGateClaim(token,position),null);
+ token=w.ctl.claimActorGate(req);assert.ok(token);
+ assert.equal(w.ctl.refreshActorGateClaim(token,{x:125,z:-75,quarter:from}),null);
+ assert.deepEqual(w.calls,[]);
 });
