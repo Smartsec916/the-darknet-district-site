@@ -48,3 +48,61 @@ test('the walking routine follows its approach once then keeps the scheduled des
   assert.equal(s.x,projected.x);assert.equal(s.z,projected.z);assert.equal(s.clip,'idle');
  }finally{Object.assign(globalThis,{VoidNPCAreas:before.area,VoidNPCEscort:before.escort,VoidNPCPaths:before.paths});}
 });
+
+/* Round trip over multiple registered area links, with an overnight dwell.
+   This checks the existing schedule projection, not autonomous crossing or
+   apartment access. No fabricated residential destination is needed. */
+test('daily multi-link itinerary projects each directed link and returns across midnight',()=>{
+ const E=require('../void-runner/npc-escort');
+ const day={mode:'original',tier:2,schedule:[
+  stay('08:00','12:00','laundry'),
+  stay('12:00','18:00','district-hall',{cross:true}),
+  stay('18:00','08:00','laundry',{cross:true})
+ ]};
+ const checkLeg=(minute,source,dest)=>{
+  const before=JSON.stringify(day);
+  const P0=P.planNow(REV,{plan:day,minute});
+  assert.equal(P0.why,'schedule');
+  assert.equal(P0.area,A.areaOf(dest));
+  assert.equal(P0.tier,2);
+  const legs=E.areaRoute(REV,{...source,area:A.areaOf(source)},{...dest,area:A.areaOf(dest)});
+  assert.ok(legs&&legs.length>=2,'the District trip traverses more than one registered link');
+  assert.equal(legs[0].a,A.areaOf(source));
+  assert.equal(legs.at(-1).b,A.areaOf(dest));
+  for(let i=0;i<legs.length;i++){
+   const {link,a,b}=legs[i];
+   if(i)assert.equal(legs[i-1].b,a,'directed legs are contiguous');
+   assert.deepEqual(P0.crossings[a].depart,link.ends[a].wait);
+   assert.deepEqual(P0.crossings[b].entry,link.ends[b].ahead);
+   const departing=P.scheduledScenePlan(REV,P0,new Set([a]));
+   assert.equal(departing.area,a);
+   assert.equal(departing.mode,'stay');
+   assert.deepEqual({x:departing.x,z:departing.z},{x:link.ends[a].wait.x,z:link.ends[a].wait.z});
+  }
+  const arriving=P.scheduledScenePlan(REV,P0,new Set([P0.area]));
+  assert.equal(arriving.area,P0.area);
+  assert.deepEqual(arriving.entry,legs.at(-1).link.ends[P0.area].ahead);
+  assert.deepEqual({x:arriving.x,z:arriving.z},dest);
+  assert.equal(JSON.stringify(day),before,'scene projection does not mutate the authored day');
+  return P0;
+ };
+ const street=place('laundry'),inside=place('district-hall');
+ checkLeg(13*60,street,inside);
+ const evening=checkLeg(19*60,inside,street);
+ const overnight=checkLeg(2*60,inside,street);
+ assert.equal(evening.key,overnight.key,'midnight does not restart the same schedule block');
+});
+
+test('mission waiting takes precedence over a scheduled cross-area journey',()=>{
+ const day={mode:'original',tier:3,schedule:[
+  stay('08:00','12:00','laundry'),
+  stay('12:00','18:00','district-hall',{cross:true})
+ ]};
+ const waiting={...place('laundry'),yaw:0,mission:'test-wait'};
+ const planned=P.planNow(REV,{plan:day,minute:13*60,waiting});
+ assert.equal(planned.why,'waiting');
+ assert.equal(planned.area,A.areaOf(waiting));
+ assert.equal(planned.crossings,undefined);
+ assert.deepEqual({x:planned.x,z:planned.z},{x:waiting.x,z:waiting.z});
+ assert.equal(P.scheduledScenePlan(REV,planned,new Set([planned.area])),planned);
+});
