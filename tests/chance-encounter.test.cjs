@@ -224,6 +224,45 @@ test('timeline animation playback uses the speed of each action', async () => {
  assert.deepEqual(speeds,[2,0.5,1]);
 });
 
+test('encounter clips crossfade without restarting a loop or leaving a frame observer behind',()=>{
+ const B=require('../void-runner/vendor/babylon-8.26.0.js');
+ const source=require('node:fs').readFileSync(require.resolve('../void-runner/chance-encounter-game.js'),'utf8');
+ const context={addEventListener(){},setInterval(){}};
+ require('node:vm').runInNewContext(source.replace('root.VoidEncounterGame={','root.VoidEncounterGame={play,'),context);
+ const engine3d=new B.NullEngine(),scene=new B.Scene(engine3d);
+ try{
+  engine3d.getDeltaTime=()=>120;
+  const parent=new B.TransformNode('cast',scene);
+  const make=(name,end)=>{
+   const group=new B.AnimationGroup(name,scene);
+   const anim=new B.Animation(name,'position.x',60,B.Animation.ANIMATIONTYPE_FLOAT);
+   anim.setKeys([{frame:0,value:0},{frame:60,value:end}]);
+   group.addTargetedAnimation(anim,parent);
+   return group;
+  };
+  const idle=make('idle',1),gesture=make('gesture',2);
+  const figure={parent,made:{metadata:{animationGroups:[idle,gesture]}}};
+  const {play}=context.VoidEncounterGame;
+  play(figure,'idle');
+  const playingIdle=idle.animatables[0];
+  play(figure,'idle');
+  assert.equal(idle.animatables[0],playingIdle);
+  play(figure,'gesture',false);
+  assert.equal(idle.isPlaying,true);
+  assert.equal(gesture.weight,0);
+  scene.onBeforeAnimationsObservable.notifyObservers(scene);
+  assert.equal(idle.weight,.5);
+  assert.equal(gesture.weight,.5);
+  scene.onBeforeAnimationsObservable.notifyObservers(scene);
+  assert.equal(idle.isPlaying,false);
+  assert.equal(gesture.weight,1);
+  assert.equal(figure.cancelBlend,null);
+  play(figure,'idle');
+  parent.dispose();
+  assert.equal(figure.cancelBlend,null);
+ }finally{engine3d.dispose();}
+});
+
 test('timing counts delays, concurrent speech and animation, and repeat gaps',()=>{
  const a={id:'a',text:'Talk',recording:{duration:2},animation:'walk',animationSeconds:8,animationSpeed:2,delay:1};
  const part={before:[],cycle:[a],after:[]};

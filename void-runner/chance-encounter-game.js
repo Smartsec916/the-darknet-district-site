@@ -4,6 +4,7 @@
  const laceFile='assets/models/crowd/npc-lib-eb1d6cc8.vrpak';
  const keyModel='assets/models/keycards/kade-lace-key.glb';
  const kadeLook='npc-hacker',laceLook='npc-lib-eb1d6cc8';
+ const CLIP_BLEND_MS=240;
  let running=null,soundTail=null;
  function delay(ms,signal){
   return new Promise((resolve,reject)=>{
@@ -46,9 +47,38 @@
    const {group,observer}=figure.returnToPose;
    group.onAnimationGroupEndObservable.remove(observer);figure.returnToPose=null;
   }
-  for(const group of all)if(group!==clip&&group.isPlaying)group.stop();
-  if(!loop&&clip.isStarted)clip.stop();
-  clip.start(loop,speed);
+  figure.cancelBlend?.();
+  const outgoing=all.filter(group=>group!==clip&&group.isPlaying);
+  const alreadyPlaying=clip.isPlaying&&clip.loopAnimation&&loop;
+  if(!alreadyPlaying){
+   if(clip.isStarted)clip.stop();
+   // If the previous one-shot already ended, blend from the pose it left behind.
+   clip.enableBlending=!outgoing.length;
+   clip.blendingSpeed=1/Math.ceil(CLIP_BLEND_MS/(1000/60));
+   clip.start(loop,speed);
+  }
+  if(outgoing.length){
+   const scene=figure.parent.getScene();
+   const incomingWeight=alreadyPlaying?(clip.weight<0?1:clip.weight):0;
+   const weights=outgoing.map(group=>group.weight<0?1:group.weight);
+   clip.weight=incomingWeight;
+   let elapsed=0,frame,dispose;
+   const cancel=()=>{
+    scene.onBeforeAnimationsObservable.remove(frame);
+    figure.parent.onDisposeObservable.remove(dispose);
+    figure.cancelBlend=null;
+   };
+   frame=scene.onBeforeAnimationsObservable.add(()=>{
+    if(!clip.isPlaying){cancel();for(const group of outgoing)group.stop();return;}
+    elapsed+=scene.getEngine().getDeltaTime();
+    const t=Math.min(1,elapsed/CLIP_BLEND_MS),mix=t*t*(3-2*t);
+    clip.weight=incomingWeight+(1-incomingWeight)*mix;
+    outgoing.forEach((group,i)=>{group.weight=weights[i]*(1-mix);});
+    if(t===1){cancel();for(const group of outgoing)group.stop();}
+   });
+   dispose=figure.parent.onDisposeObservable.addOnce(cancel);
+   figure.cancelBlend=cancel;
+  }else clip.weight=1;
   if(!loop&&name==='sz-tiedbf-look-back-return'){
    const observer=clip.onAnimationGroupEndObservable.addOnce(()=>{
     figure.returnToPose=null;
