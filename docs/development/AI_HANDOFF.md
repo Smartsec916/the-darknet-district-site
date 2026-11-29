@@ -4,7 +4,7 @@
 
 The glass booths have one pole each. Shine and Six occupy west slots 01 and 03. Mia, Lil Pinky, and Velvet occupy east slots 14, 16, and 18. The aisle lights retain their blue west and pink east assignments. Each dancer uses a different starting point in the same routine, and empty booths stay available for future casting.
 
-`tools/animation-pipeline/build_low_quay_pole.py ARCHIVE INPUT_GLB OUTPUT_GLB` retargets the 13 supplied takes from `PoleDance.zip`, blends transitions between matching holds and floor poses, then adjusts the motion to each booth's clearances. The supplied GLBs were texture-optimized before baking. Store the five packed assets under `void-runner/assets/models/low-quay/dancers/` in the private asset pipeline. The source archive has no license document. Keep the originals outside the public repo and verify the animation redistribution terms before release. Build `2026-11-28-low-quay-dancers-1`.
+`tools/animation-pipeline/build_low_quay_pole.py ARCHIVE INPUT_GLB OUTPUT_GLB` retargets the 13 supplied takes from `PoleDance.zip`, blends transitions between matching holds and floor poses, then adjusts the motion to each booth's clearances. The supplied GLBs were texture-optimized before baking. Use gltfpack 0.25 with `-cc -kn -km -ac -af 0 -ar 16 -at 20` before packing. Meshopt compression keeps the five dancers within the Pages size limit. Store the packed assets under `void-runner/assets/models/low-quay/dancers/` in the private asset pipeline. On 28 Nov 2026, the owner confirmed rights to use the supplied models and motions in the publicly playable game and deliver them in the encrypted packs. Build `2026-11-28-low-quay-dancers-1`.
 
 ## 28 Nov 2026 — Pixel's VR booth routine
 
