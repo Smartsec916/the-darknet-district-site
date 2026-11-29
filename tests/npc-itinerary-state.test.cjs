@@ -13,6 +13,9 @@ function createItineraryPrototype(adapter){
  const key=(scope,npc)=>JSON.stringify([scope,npc]);
  const view=s=>s?JSON.parse(JSON.stringify(s)):null;
  const get=(scope,npc)=>rows.get(key(scope,npc));
+ // Scene disposal can invalidate the observation adapter before remount.
+ // A missing/throwing driver is not movement or crossing evidence.
+ const actor=(scope,npc,generation)=>{try{return adapter.actor(scope,npc,generation);}catch{return null;}};
  const eligible=(scope,npc,tier)=>{try{return adapter.eligible(scope,npc,tier)===true;}catch{return false;}};
  // A revoked itinerary is terminal for this generation. A later grant must
  // create a new generation, and the old receipt cannot resume movement.
@@ -43,7 +46,7 @@ function createItineraryPrototype(adapter){
  }
  function observe(scope,npc,generation){
   const s=get(scope,npc);if(!s||s.generation!==generation||!active(s)||s.phase==='paused'||s.phase==='dwell')return view(s);
-  const p=adapter.actor(scope,npc,generation);
+  const p=actor(scope,npc,generation);
   // Only a live local observation can move a same-area state. A scene
   // projection on the far side cannot be treated as crossing completion.
   if(!point(p)||p.area!==s.at.area)return view(s);
@@ -61,7 +64,7 @@ function createItineraryPrototype(adapter){
   if(!allowed(s,l)){s.phase='blocked';s.pending=null;return view(s);}
   // The adapter must validate AND consume the exact completion once.
   // Re-check the actual actor on the destination side, not a proposed spawn.
-  const p=adapter.actor(scope,npc,generation);
+  const p=actor(scope,npc,generation);
   if(!near(p,l.entry))return view(s);
   let ok=false;
   try{ok=adapter.consume(receipt,{scope,npc,generation,leg:s.leg,link:l.id,from:l.from,to:l.to})===true;}catch{}
@@ -75,7 +78,7 @@ function createItineraryPrototype(adapter){
   const s=get(scope,npc);if(s?.generation===generation&&active(s)&&s.phase==='paused'){
    // Mission/escort may have moved the actor locally; use only a same-area
    // verified observation. Cross-area mission reconciliation is future work.
-   const p=adapter.actor(scope,npc,generation);
+   const p=actor(scope,npc,generation);
    if(point(p)&&p.area===s.at.area){s.at=copy(p);next(s);}
   }return view(s);
  }
@@ -198,4 +201,23 @@ test('prototype approaches an actual public gate via canonical routing and canno
  denied.add(state.pending.id);
  assert.equal(api.cross(scope,npc,generation,'invented').phase,'blocked');
  assert.deepEqual(api.read(scope,npc).at,waiting);
+});
+
+test('prototype preserves last verified position if actor observation fails during disposal or remount',()=>{
+ let position=A,disposed=false,consumes=0;
+ const api=createItineraryPrototype({
+  eligible:()=>true,nextLeg:(_s,_n,from)=>links.find(l=>l.from===from.area),
+  allow:()=>true,actor:()=>{if(disposed)throw new Error('driver disposed');return position;},
+  consume:()=>{consumes++;return true;}
+ });
+ const args={scope:'p1',npc:'npc',generation:1,block:'midday',tier:2,enabled:true,at:A,destination:D};
+ api.start(args);position=W;assert.equal(api.observe('p1','npc',1).phase,'wait');
+ const waiting=api.read('p1','npc');disposed=true;
+ assert.deepEqual(api.observe('p1','npc',1),waiting);
+ assert.deepEqual(api.cross('p1','npc',1,'receipt'),waiting);assert.equal(consumes,0);
+ api.pause('p1','npc',1);const paused=api.read('p1','npc');
+ assert.deepEqual(api.resume('p1','npc',1),paused);
+ disposed=false;position=W;assert.equal(api.resume('p1','npc',1).phase,'wait');
+ position=B;assert.equal(api.cross('p1','npc',1,'receipt').leg,1);assert.equal(consumes,1);
+ assert.deepEqual(api.read('p1','npc').at,B);
 });
