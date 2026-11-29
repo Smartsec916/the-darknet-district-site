@@ -43,8 +43,7 @@ def swing(a, b):
     return qnorm(np.concatenate((cross, np.where(dot < -0.99999, 0, 1 + dot)), axis=-1))
 
 
-def bake(target, donor, member):
-    source = GLB(donor)
+def pole_tracks(target, source, match_entry_height=True):
     clip = source.j["animations"][0]["name"]
     duration = max(track[0][-1] for track in source.anim(clip).values())
     times = np.linspace(0, duration, round(duration * 30) + 1)
@@ -85,11 +84,17 @@ def bake(target, donor, member):
         ("LeftUpLeg", "LeftLeg"), ("LeftLeg", "LeftFoot")
     ))
     pos = (root - pole) * (leg / donor_leg)
-    pos[:, 1] += rest[hips][0][0, 1] - pos[0, 1]
+    if match_entry_height:
+        pos[:, 1] += rest[hips][0][0, 1] - pos[0, 1]
     parent_p, parent_q, parent_s = (channel[0] for channel in rest[parent])
     local = qrot(qinv(parent_q), pos - parent_p) / parent_s
     out[(hips, "translation")] = local
-    add_clip(target, member, times, out)
+    return times, out
+
+
+def bake(target, donor, member):
+    times, tracks = pole_tracks(target, GLB(donor))
+    add_clip(target, member, times, tracks)
 
 
 def service_pose(target, label, duration):
