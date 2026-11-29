@@ -11,18 +11,35 @@
  const ID='low-quay',TERMINAL_ID='lowquay:terminal',TERMINAL_SRC='assets/models/low-quay/quay-terminal.glb';
  // ---- the layout (metres; +z runs from the pad to the city; the water is at WY, the tarmac at 0) ----
  const WY=-9,SEG=24,CX=9,TRACKS=[6,12],CITY_Y=8.6,STAIRS=[300,318];   // the quay city stands on a terrace CITY_Y above the viaduct; the subway station is under it
- const Z={padA:-452,padB:-376,stA:-376,stB:-330,vestA:152,vestB:166,tunB:247,hallA:248,hallB:300,cityB:456};
- const BOUNDS=[64,456],SPAWN=[0,1.7,-423];
+ const Z={padA:-452,padB:-376,stA:-376,stB:-330,vestA:152,vestB:166,tunB:247,hallA:248,hallB:300,cityB:476};
+ const BOUNDS=[90,476],SPAWN=[0,1.7,-423];
  // Six berths: two rows of three. The player's ship stands where the pad's existing landing spot is (the first berth of the front row, centre column).
  const BERTHS=[[-26,-437],[-4,-437],[18,-437],[-26,-409],[-4,-409],[18,-409]],HOME_BERTH=1,PARKED=[0,4,5];
  const TERMINAL_AT=BERTHS.map(([x,z])=>({x:x+9.7,z:z-6}));
- // Pedestrian-only city blocks: [x0,x1,z0,z1,height]. Alleys between them are 4 m; the canal runs x -40..-30 with a path each side, one footbridge.
- const BLOCKS=[
-  [-26,-15,332,354,26],[-10,6,332,354,34],[10,24,332,354,22],[28,46,332,354,40],[50,62,332,354,30],[30,62,300,322,18],
-  [-26,-15,358,384,38],[-10,4,358,384,48],[8,22,358,384,30],[26,44,358,384,44],[48,62,358,384,36],
-  [-26,-15,388,410,32],[-10,2,388,410,52],[6,20,388,410,28],[24,40,388,410,42],[44,62,388,416,34],
-  [32,48,420,456,56],[52,62,420,456,40],   // the main alley (x -15..-10, low-quay-court.js) runs north from the stairs to the food court (x -30..26, z 412..456)
-  [-62,-44,304,334,24],[-62,-44,346,376,36],[-62,-44,380,412,28],[-62,-44,416,456,42]];
+ /* THE QUAY CITY (redesign, the owner's concept map of 28 Nov 2026: docs/development/universe-graphics/lowquay-city-concept.png). North = +z. Pedestrian only.
+    - The MAIN WALK runs straight north from the top of the station stairs (x -14..0, the stairs' own width), over the south FOOTBRIDGE, through the core blocks and into the
+      food court (low-quay-court.js). Its centre line AXIS (x -7) is the mirror line of the core: every core block and opening on the west is the east one reflected.
+    - Three ROWS of core blocks either side of the walk, 4 m cross alleys between the rows. In each row an INNER block on the walk and an OUTER block, with a narrow SIDE
+      PASSAGE (4 m) between them; the inner blocks' widths differ row to row, so the side passages are staggered (they never line up from one row to the next).
+      The dancer windows are on the inner blocks' faces along the side passages (low-quay-court.js WINDOWS); none on the main walk.
+    - The middle row's outer blocks are the two nightclubs: PLUG & PLAY on the east (pink), its mirror image on the west (blue) (low-quay-club.js VENUES), each entered from
+      its side passage. The south row's outer blocks each hold one empty recessed alcove, "Unidentified Store" (STORES), opening onto the canal path.
+    - The CANAL rings the core on all four sides (CANAL outer/inner rectangles, a 4 m path inside it), with the wide footbridge on the main walk at the south and a bridge on
+      the west (to the West Quay strip of blocks) and on the east (to the east bank), both level with the cross alley between the south and middle rows.
+    Light strips: thin blue strips at the top of the first storey on the west buildings, pink on the east (low-quay-city.js; emissive, no extra lights). */
+ const AXIS=-7,WALK={x0:-14,x1:0},PASSAGE=4,CORE_HALF=43,mirrorX=x=>2*AXIS-x;
+ const ROWS=[{id:'south',z0:336,z1:358,inner:8,innerH:26,outerH:34},{id:'middle',z0:362,z1:388,inner:14,innerH:48,outerH:44},{id:'north',z0:392,z1:414,inner:10,innerH:52,outerH:42}];   // inner: the inner block's width from the walk (m)
+ const CANAL={outer:[-64,50,322,474.5],inner:[-54,40,332,464.5]},BRIDGES={south:[WALK.x0,WALK.x1,322,332],west:[-64,-54,356,364],east:[40,50,356,364]};
+ const edgeE=AXIS+CORE_HALF;   // the core's east edge (x 36); the west edge is its mirror (x -50)
+ const EAST_CORE=[...ROWS.flatMap(r=>{const xi=WALK.x1+r.inner;return [[WALK.x1,xi,r.z0,r.z1,r.innerH],[xi+PASSAGE,edgeE,r.z0,r.z1,r.outerH]];}),[21,edgeE,416,460.5,56]];   // the last: beside the food court
+ const mirrorBlock=([x0,x1,z0,z1,h])=>[mirrorX(x1),mirrorX(x0),z0,z1,h];
+ const CORE_BLOCKS=[...EAST_CORE,...EAST_CORE.map(mirrorBlock)];
+ // Unidentified Store: one empty recessed alcove in each south outer block, opening south onto the canal path (the owner: "leave it empty"). [x0,x1,z0,z1], walkable.
+ const STORES=[{id:'low-quay-store-east',side:'east',rect:[28,32,ROWS[0].z0,ROWS[0].z0+3.5]}].flatMap(s=>[{...s,id:'low-quay-store-west',side:'west',rect:[mirrorX(s.rect[1]),mirrorX(s.rect[0]),s.rect[2],s.rect[3]]},s]).map(s=>({...s,name:'Unidentified Store',h:4}));
+ const BLOCKS=[...CORE_BLOCKS,
+  [-90,-70,324,352,24],[-90,-70,368,384,36],[-90,-70,388,424,28],[-90,-70,428,472,42],   // the West Quay, outside the canal (the bridge lands at z 356..364)
+  [56,90,324,352,30],[56,90,368,400,36],[56,90,404,436,34],[56,90,440,472,40],             // the east bank, outside the canal
+  [30,62,300,318,18]];                                                                       // on the station roof, east of the stairwell
  const CONTAINERS=[[-35,-383],[-28,-383],[-35,-389],[28,-383],[34,-383],[34,-388],[-36,-444],[-36,-450]];
  const TOWERS=[[33,-398],[-36,-440]];
  const solids=()=>{const S=[],W=(id,x0,x1,z0,z1,h=6)=>S.push({id,position:[(x0+x1)/2,h/2,(z0+z1)/2],size:[x1-x0,h,z1-z0]});
@@ -36,10 +53,19 @@
   W('hall-w',-18,-16,Z.hallA,Z.hallB,7);W('hall-front',-18,3.5,Z.hallA-1,Z.hallA+1,7);W('hall-tracks',3.5,18.5,Z.hallA,Z.hallB,7);W('hall-e',18.5,19.5,Z.hallA,Z.hallB,7);
   W('hall-back-w',-18,-14,Z.hallB-1,STAIRS[1],7);W('hall-back-e',0,3.5,Z.hallB-1,STAIRS[1],7);W('terrace-w',-30,-18,Z.hallA,Z.hallB);W('hall-mid',3.5,19.5,Z.hallB,STAIRS[1]);
   W('quay-edge-w',-64,-18,STAIRS[0],STAIRS[1]);W('quay-edge-e',19.5,64,STAIRS[0],STAIRS[1]);   // the city level ends at the stairwell: no walking off the terrace edge over the station
-  W('water-w',-64,-30,Z.hallA,Z.hallB);W('water-e',19.5,64,Z.hallA,Z.hallB);W('canal-a',-40,-30,300,336);W('canal-b',-40,-30,344,Z.cityB);
-  // the PLUG & PLAY nightclub is the ground floor of one block (low-quay-club.js): its walls, doorway, glass and furniture instead of the block's box
+  W('water-w',-64,-30,Z.hallA,Z.hallB);W('water-e',19.5,64,Z.hallA,Z.hallB);
+  // the wider city (x to +-90) must not open anything south of it: the pad, the line and the station keep the edges they had at x +-64 and z -456
+  W('outer-w',-BOUNDS[0],-64,-BOUNDS[1],STAIRS[1]);W('outer-e',64,BOUNDS[0],-BOUNDS[1],STAIRS[1]);W('pad-s',-64,64,-BOUNDS[1],-456);
+  // the canal ring round the core (water: no walking), open only at the three bridges
+  {const [ox0,ox1,oz0,oz1]=CANAL.outer,[ix0,ix1,iz0,iz1]=CANAL.inner,F=BRIDGES;
+   W('canal-s-w',ox0,F.south[0],oz0,iz0);W('canal-s-e',F.south[1],ox1,oz0,iz0);W('canal-n',ox0,ox1,iz1,BOUNDS[1]);
+   W('canal-w-s',ox0,ix0,iz0,F.west[2]);W('canal-w-n',ox0,ix0,F.west[3],iz1);W('canal-e-s',ix1,ox1,iz0,F.east[2]);W('canal-e-n',ix1,ox1,F.east[3],iz1);}
+  // the nightclubs are the ground floors of two blocks (low-quay-club.js): their walls, doorways, glass and furniture instead of the blocks' boxes
   const CO=court();if(CO)S.push(...CO.solids());   // the food court's railings, stalls and tables (low-quay-court.js)
-  const CL=club();BLOCKS.forEach((b,i)=>{if(!(CL&&CL.isClubBlock(b)))W('block-'+i,b[0],b[1],b[2],b[3],b[4]);});if(CL)S.push(...CL.solids());
+  const CL=club();BLOCKS.forEach((b,i)=>{if(CL&&CL.isClubBlock(b))return;const st=STORES.find(s=>s.rect[0]>=b[0]&&s.rect[1]<=b[1]&&s.rect[2]===b[2]&&s.rect[3]<b[3]);
+   if(!st)return W('block-'+i,b[0],b[1],b[2],b[3],b[4]);
+   const [a0,a1,,c1]=st.rect;W('block-'+i+'-w',b[0],a0,b[2],b[3],b[4]);W('block-'+i+'-e',a1,b[1],b[2],b[3],b[4]);W('block-'+i+'-back',a0,a1,c1,b[3],b[4]);});   // the store alcove is left open
+  if(CL)S.push(...CL.solids());
   return S;};
  const club=()=>node?require('./low-quay-club.js'):root.VoidLowQuayClub,court=()=>node?require('./low-quay-court.js'):root.VoidLowQuayCourt;
  const interactions=()=>[
@@ -48,26 +74,32 @@
   {id:'quay-train-pad',label:'BOARD HIGH-SPEED RAIL',position:[2.4,1.7,-353],action:'quay-train',at:'pad',range:3.2},
   {id:'quay-train-city',label:'BOARD HIGH-SPEED RAIL',position:[2.4,1.7,275],action:'quay-train',at:'city',range:3.2}];
  function layout(){return {id:'planet-'+ID,location:ID,name:'LOW QUAY / STALE',kind:'planet',planet:ID,mapSpace:ID,bounds:BOUNDS.slice(),spawn:SPAWN.slice(),yaw:0,color:'#5fb4c8',ship:'starter',solids:solids(),interactions:interactions(),signs:[]};}
- const MAP_BOUNDS=[-82,95,Z.padA-12,Z.cityB+12];
+ const MAP_BOUNDS=[-92,92,Z.padA-12,Z.cityB+12];
  function mapModel(){
   const [pad,station]=interactions().filter(p=>p.action==='quay-train');
-  const door=club()?.DOOR;
+  const CL=club(),CO=court();
   const point=(id,name,kind,x,z,note)=>({id,name,kind,area:'street',x,z,note});
   const pois=[point('low-quay-landing','Low Quay Landing','transit',SPAWN[0],SPAWN[2]),
    point(pad.id,'Landing Pad Rail Stop','transit',pad.position[0],pad.position[2],'Board here for the city station.'),
    point(station.id,'High-Speed Rail Station','transit',station.position[0],station.position[2],'The city platform is below the quay. Take the stairs to reach the city.'),
    point('low-quay-stairs','Quay Stairs','service',-7,STAIRS[1],'Connects the underground station and the city terrace.')];
-  if(door)pois.push(point('low-quay-plug-play','Plug & Play','shop',door.x,door.z,'Enter from the west alley. From the landing pad, take high-speed rail into the city first.'));
-  const [x0,x1,z0,z1]=MAP_BOUNDS;
+  // the nightclubs' doors (each on its side passage); the stores and windows carry no map label
+  for(const v of CL?.VENUES||[])pois.push(point(v.key==='east'?'low-quay-plug-play':v.id,v.name,'shop',v.DOOR.x,v.DOOR.z,v.key==='east'?'Enter from the side passage east of the main walk. From the landing pad, take high-speed rail into the city first.':'Enter from the side passage west of the main walk.'));
+  const [x0,x1,z0,z1]=MAP_BOUNDS,[ox0,ox1,oz0,oz1]=CANAL.outer,[ix0,ix1,iz0,iz1]=CANAL.inner;
+  const passages=ROWS.flatMap(r=>{const a=WALK.x1+r.inner;return [{name:'Side passage',rect:[a,a+PASSAGE,r.z0,r.z1]},{name:'Side passage',rect:[mirrorX(a+PASSAGE),mirrorX(a),r.z0,r.z1]}];});
+  const cross=ROWS.slice(1).map((r,i)=>({name:'Cross alley',rect:[ix0,ix1,ROWS[i].z1,r.z0]}));
   return {bounds:{x0,x1,z0,z1},pois,walls:{street:[]},
    streets:[{name:'Low Quay Landing',rect:[-40,40,Z.padA,Z.padB]},
     {name:'Landing platform',rect:[-16,3.5,Z.stA,Z.stB]},
     {name:'City platform',rect:[-16,3.5,Z.hallA,Z.hallB]},
     {name:'Quay stairs',rect:[-14,0,...STAIRS]},
-    {name:'West quay',rect:[-64,-40,STAIRS[1],Z.cityB]},
-    {name:'City terrace',rect:[-30,64,STAIRS[1],Z.cityB]},
-    {name:'Footbridge',rect:[-40,-30,336,344]}],
-   buildings:BLOCKS.map(b=>({rect:b.slice(0,4),featured:!!club()?.isClubBlock(b)})),
+    {name:'Station terrace',rect:[-BOUNDS[0],BOUNDS[0],STAIRS[1],oz0]},
+    {name:'Footbridge',rect:BRIDGES.south},{name:'West bridge',rect:BRIDGES.west},{name:'East bridge',rect:BRIDGES.east},
+    {name:'Main walk',rect:[WALK.x0,WALK.x1,iz0,CO?CO.PLAZA.z0:416]},
+    {name:'Canal path',rect:[ix0,ix1,iz0,ROWS[0].z0]},{name:'Canal path',rect:[ix0,mirrorX(edgeE),iz0,iz1]},{name:'Canal path',rect:[edgeE,ix1,iz0,iz1]},{name:'Canal path',rect:[ix0,ix1,iz1-4,iz1]},
+    ...passages,...cross,{name:'Food court',rect:CO?[CO.W_BAND[0],CO.E_BAND[1],ROWS[2].z1,CO.N_BAND[1]]:[-35,21,414,460.5]},
+    {name:'West Quay',rect:[-BOUNDS[0],ox0,oz0,Z.cityB]},{name:'East bank',rect:[ox1,BOUNDS[0],oz0,Z.cityB]}],
+   buildings:BLOCKS.map(b=>({rect:b.slice(0,4),featured:!!CL?.isClubBlock(b)})),
    rail:TRACKS.map(x=>[[x,pad.position[2]],[x,station.position[2]]])};
  }
  const mapSpace={id:ID,name:'Low Quay',bounds:MAP_BOUNDS,publicMap:true,model:mapModel};
@@ -81,8 +113,8 @@
   return {kind:'move',from:at,to:target,swap:craftAt.includes(target)?target:null,message:MESSAGES.calling};}
  // walk height: the stairs from the station to the quay (by z); on the quay, x too: the food court's walkway and its two flights (low-quay-court.js heightAt), and in
  // PLUG & PLAY the stage deck and the steps down from its rear doorway (low-quay-club.js heightAt)
- const groundHeight=(z,x)=>z<=STAIRS[0]?0:z<STAIRS[1]?CITY_Y*(z-STAIRS[0])/(STAIRS[1]-STAIRS[0]):CITY_Y+(x!=null&&court()?court().heightAt(x,z):0)+(x!=null&&club()?.inside(x,z)?club().heightAt(x,z):0);
- const api={groundHeight,CITY_Y,STAIRS,ID,WY,SEG,CX,TRACKS,Z,BOUNDS,SPAWN,BERTHS,HOME_BERTH,PARKED,TERMINAL_AT,BLOCKS,MESSAGES,TERMINAL_ID,TERMINAL_SRC,solids,interactions,layout,plan,mapSpace,live:null};
+ const groundHeight=(z,x)=>z<=STAIRS[0]?0:z<STAIRS[1]?CITY_Y*(z-STAIRS[0])/(STAIRS[1]-STAIRS[0]):CITY_Y+(x!=null&&court()?court().heightAt(x,z):0)+(x!=null&&club()?club().heightAt(x,z):0);
+ const api={groundHeight,CITY_Y,STAIRS,AXIS,WALK,PASSAGE,CORE_HALF,ROWS,CANAL,BRIDGES,CORE_BLOCKS,STORES,mirrorX,ID,WY,SEG,CX,TRACKS,Z,BOUNDS,SPAWN,BERTHS,HOME_BERTH,PARKED,TERMINAL_AT,BLOCKS,MESSAGES,TERMINAL_ID,TERMINAL_SRC,solids,interactions,layout,plan,mapSpace,live:null};
  api.models=(location,quality)=>location===ID?{[TERMINAL_ID]:{src:TERMINAL_SRC,scale:1},...(club()?.models()||{})}:{};
   // ---- wiring (also in Node, so the tests see the layout) ----
  api.build=build;
@@ -110,15 +142,16 @@
   function sprite(key,t,add=true,two=true){if(mats[key])return mats[key];const m=new B.StandardMaterial('lq-'+key,scene);m.diffuseTexture=t;m.emissiveTexture=t;m.useAlphaFromDiffuseTexture=true;m.diffuseColor=B.Color3.Black();m.specularColor=B.Color3.Black();m.disableLighting=true;m.backFaceCulling=!two?true:false;if(add)m.alphaMode=B.Engine.ALPHA_ADD;m.disableDepthWrite=true;m.fogEnabled=false;owned.push(m);return mats[key]=m;}
   const noise=(g,w,h,n,a,col='255,255,255')=>{for(let i=0;i<n;i++){g.fillStyle='rgba('+col+','+(Math.random()*a)+')';g.fillRect(Math.random()*w,Math.random()*h,1+Math.random()*3,1+Math.random()*3);}};
   // ---- kit machinery: parts per material are merged once, then instanced ----
-  const kits=[],hide=m=>{m.isVisible=false;m.isPickable=false;m.parent=parent;return m;};
+  const kits=[],frames=[],hide=(m,par=parent)=>{m.isVisible=false;m.isPickable=false;m.parent=par;return m;};   // frames: the nightclubs' own transform nodes (low-quay-city.js), kept in step when the world moves
   // done(): a lone part is baked so it keeps its offset in the kit (an instance's position replaces the mesh's own)
-  function K(){const parts=new Map();const add=(mk,m)=>{m.material=mk;(parts.get(mk)||parts.set(mk,[]).get(mk)).push(m);return m;};
+  function K(par=parent){const parts=new Map();   // par: the node the kit's merged parts hang from (a nightclub's frame: its instances share the frame's mirror)
+  const add=(mk,m)=>{m.material=mk;(parts.get(mk)||parts.set(mk,[]).get(mk)).push(m);return m;};
    return {box(mk,w,h,d,x,y,z,ry=0,rx=0,rz=0){const m=B.MeshBuilder.CreateBox('p',{width:w,height:h,depth:d},scene);m.position.set(x,y,z);m.rotation.set(rx,ry,rz);return add(mk,m);},
     cyl(mk,rad,h,x,y,z,t=10,rx=0,rz=0,top){const m=B.MeshBuilder.CreateCylinder('p',{diameterBottom:rad*2,diameterTop:(top??rad)*2,height:h,tessellation:t},scene);m.position.set(x,y,z);m.rotation.set(rx,0,rz);return add(mk,m);},
     plane(mk,w,h,x,y,z,ry=0,rx=0,uv){const m=B.MeshBuilder.CreatePlane('p',{width:w,height:h,sideOrientation:B.Mesh.DOUBLESIDE,frontUVs:uv,backUVs:uv},scene);m.position.set(x,y,z);m.rotation.set(rx,ry,0);return add(mk,m);},
-    done(name){const out=[];for(const [mk,list] of parts){const m=list.length>1?B.Mesh.MergeMeshes(list,true,true,undefined,false,false):list[0];if(!m)continue;if(list.length===1)m.bakeCurrentTransformIntoVertices();m.name=name;m.material=mk;out.push(hide(m));}parts.clear();kits.push(...out);return out;}};}
+    done(name){const out=[];for(const [mk,list] of parts){const m=list.length>1?B.Mesh.MergeMeshes(list,true,true,undefined,false,false):list[0];if(!m)continue;if(list.length===1)m.bakeCurrentTransformIntoVertices();m.name=name;m.material=mk;out.push(hide(m,par));m.computeWorldMatrix(true);}parts.clear();kits.push(...out);return out;}};}
   const frozen=[];   // every placed instance: frozen, and re-frozen when the world is lifted or lowered for the stairs (tick)
-  const place=(kit,x,y,z,ry=0,sx=1,sy=1,sz=1)=>{for(const m of kit){const i=m.createInstance(m.name+'-i');i.position.set(x,y,z);i.rotation.y=ry;i.scaling.set(sx,sy,sz);i.parent=parent;i.isPickable=false;i.freezeWorldMatrix();frozen.push(i);}};
+  const place=(kit,x,y,z,ry=0,sx=1,sy=1,sz=1,par=parent)=>{for(const m of kit){const i=m.createInstance(m.name+'-i');i.position.set(x,y,z);i.rotation.y=ry;i.scaling.set(sx,sy,sz);i.parent=par;i.isPickable=false;i.freezeWorldMatrix();frozen.push(i);}};
   // static (merged once) parts: the pad deck, station, towers, city
   const S=K();
   // ---- materials ----
@@ -290,17 +323,20 @@
   // ---- lights: one pool of six point lights moved to the zone the player is in (the pad, the station under the quay, the quay), so no more than eight lights ever reach a material (not on Low) ----
   const ZL={pad:[[[33,19,-398],'#ffa640',1.5,75],[[-36,19,-440],'#ffa640',1.3,70],[[-10.5,3.4,stz],'#ff8a30',1,26],[[-1,4.1,stz],'#3a9cff',.7,24],[[-4,9,-423],'#ff9a3c',1,60],[[9,4,-300],'#ff9a3c',.8,45]],
    hall:[[[-9,4.4,262],'#ff9a3c',1,24],[[-9,4.4,288],'#ff9a3c',1,24],[[10,4.4,262],'#3a9cff',.7,22],[[10,4.4,290],'#3a9cff',.7,22],[[-8,6,310],'#ff7a22',1,20],[[9,5,200],'#ff7a22',.5,30]],
-   club:[[[35.9,CITY_Y+3.9,371],'#ff2d96',2.4,12],[[29.6,CITY_Y+3.2,364],'#ffa25a',1.5,10],[[29.6,CITY_Y+3.2,377.5],'#ffa25a',1.5,10],[[39.4,CITY_Y+2.6,361.6],'#ff3fa6',1.4,8],[[36.1,CITY_Y+2.8,380.8],'#ff7a3a',1.6,8],[[41.8,CITY_Y+2.6,374],'#b44dff',1.3,9]],   // PLUG & PLAY (low-quay-club.js): the VR bedroom's rose mood; stage, dining, alcove, kitchen, backstage
-   court:[[[-24,CITY_Y+3.4,436],'#ff5a2a',1.4,16],[[20,CITY_Y+3.4,436],'#ff3fa6',1.3,16],[[-2,CITY_Y+3.4,449],'#ffae5c',1.4,16],[[-10,CITY_Y+6.5,426],'#9a4dff',1.1,20],[[8,CITY_Y+6.5,440],'#ff7a3a',1.1,20],[[-12.5,CITY_Y+3,400],'#b0156e',.9,14]],   // the food court and the alley's end (low-quay-court.js)
-   city:[[[-8,CITY_Y+3,322],'#ff8a30',1,24],[[-20,CITY_Y+5,345],'#ffa640',1,32],[[15,CITY_Y+5,370],'#ff3fa6',.8,32],[[-35,CITY_Y+3,392],'#25c9c2',.8,32],[[25,CITY_Y+5,410],'#ff7a22',.9,32],[[-5,CITY_Y+5,440],'#ffa640',.9,32]]};
+   // the food court and the main walk's north end (low-quay-court.js)
+   court:[[[-29,CITY_Y+3.4,440],'#ff5a2a',1.4,16],[[15,CITY_Y+3.4,440],'#ff3fa6',1.3,16],[[-7,CITY_Y+3.4,453],'#ffae5c',1.4,16],[[-15,CITY_Y+6.5,430],'#9a4dff',1.1,20],[[3,CITY_Y+6.5,444],'#ff7a3a',1.1,20],[[-7,CITY_Y+3,404],'#b0156e',.9,14]],
+   // the city: the stairs' top, the main walk, a side passage each side (blue west, pink east, after the light strips) and the canal on both sides
+   city:[[[-7,CITY_Y+3,322],'#ff8a30',1,24],[[-7,CITY_Y+5,372],'#ffa640',.9,30],[[-26,CITY_Y+5,375],'#3a6bff',.8,30],[[12,CITY_Y+5,375],'#ff3fa6',.8,30],[[-59,CITY_Y+3,400],'#25c9c2',.8,32],[[45,CITY_Y+3,400],'#25c9c2',.8,32]]};
+  // the nightclubs (low-quay-club.js VENUES): PLUG & PLAY's rose mood (after the VR bedroom), and its mirror image in blue; stage, dining, alcove, kitchen, backstage
+  for(const v of club()?.VENUES||[])ZL['club-'+v.key]=v.lights().map(l=>[[l.x,CITY_Y+l.y,l.z],l.hex,l.i,l.range]);
   if(!low)for(let k=0;k<6;k++){const l=new B.PointLight('lq-light',B.Vector3.Zero(),scene);l.parent=parent;lights.push(l);}
   const quayBlend=()=>(scene.meshes.filter(m=>{let p=m.parent;while(p&&p!==world)p=p.parent;if(p!==world||/lq-(skyline|reflect|moon|sky)/.test(m.name)||!(m.position.z>150||/court-steam/.test(m.name)))return false;   /* the skyline, its reflection and the moon stay */if(m.sourceMesh)return true;const mt=m.material;return !!mt&&(mt.alphaMode===B.Engine.ALPHA_ADD||mt.alpha<1||!!mt.opacityTexture||!!mt.useAlphaFromDiffuseTexture);}));
-  let zone=null;const zoneOf=(z,x=0)=>z<150?'pad':z<312?'hall':club()?.inside(x,z)?'club':court()?.inCourt(x,z)?'court':'city',setZone=zn=>{if(zn===zone)return;const was=zone;zone=zn;if(was==null||(was==='pad')!==(zn==='pad'))for(const m of quayBlend())m.setEnabled(zn!=='pad');   // from the pad (800 m off) the quay's small placed pieces and glows (shopfronts, units, lamps, washes, steam) are specks: off; its buildings stay
-   const inClub=zn==='club';if(ambient){ambient.diffuse=C(inClub?'#5a2a5c':'#55638c');ambient.groundColor=C(inClub?'#2a0c22':'#2a2018');ambient.intensity=inClub?.9:1;}if(sun)sun.intensity=inClub?.1:.7;   // indoors at the club: no moonlight, a plum fill
-   ZL[zn].forEach(([p,hex,i,range],k)=>{const l=lights[k];if(!l)return;l.position.set(...p);l.diffuse=C(hex);l.specular=C(hex).scale(.5);l.intensity=i;l.range=range;});};setZone('pad');
+  let zone=null;const zoneOf=(z,x=0)=>{if(z<150)return 'pad';if(z<312)return 'hall';const v=club()?.venueAt(x,z);return v?'club-'+v.key:court()?.inCourt(x,z)?'court':'city';},setZone=zn=>{if(zn===zone)return;const was=zone;zone=zn;if(was==null||(was==='pad')!==(zn==='pad'))for(const m of quayBlend())m.setEnabled(zn!=='pad');   // from the pad (800 m off) the quay's small placed pieces and glows (shopfronts, units, lamps, washes, steam) are specks: off; its buildings stay
+   const inClub=/^club-/.test(zn);const west=zn==='club-west';if(ambient){ambient.diffuse=C(inClub?(west?'#2a3a6c':'#5a2a5c'):'#55638c');ambient.groundColor=C(inClub?(west?'#0c1430':'#2a0c22'):'#2a2018');ambient.intensity=inClub?.9:1;}if(sun)sun.intensity=inClub?.1:.7;   // indoors at the club: no moonlight, a plum fill
+   (ZL[zn]||[]).forEach(([p,hex,i,range],k)=>{const l=lights[k];if(!l)return;l.position.set(...p);l.diffuse=C(hex);l.specular=C(hex).scale(.5);l.intensity=i;l.range=range;});};setZone('pad');
   for(const [x,z] of [...TOWERS,[-10.5,stz+6]]){const p=B.MeshBuilder.CreateGround('lq-pool',{width:44,height:44},scene);p.material=poolMat;p.position.set(x,.03,z);p.parent=parent;p.isPickable=false;}
   // ---- security vestibule, tunnel (the rail ride), then the city ----
-  const city=root.VoidLowQuayCity?.build?root.VoidLowQuayCity.build({B,scene,parent,quality,K,place,mat,glow,tex,sprite,owned,textures,hide,C,S,lampKit,pole,rail,deck,pier,pierGlow,edge,streak,banner,conc,concD,dark,steel,amber,warm,cool,blue,red,green,yel,hazard,glass,Z,TRACKS,CX,SEG,WY,BLOCKS,r,CITY_Y,waterMat,STAIRS}):null;
+  const city=root.VoidLowQuayCity?.build?root.VoidLowQuayCity.build({B,scene,parent,quality,K,place,frames,mat,glow,tex,sprite,owned,textures,hide,C,S,lampKit,pole,rail,deck,pier,pierGlow,edge,streak,banner,conc,concD,dark,steel,amber,warm,cool,blue,red,green,yel,hazard,glass,Z,TRACKS,CX,SEG,WY,BLOCKS,r,CITY_Y,waterMat,STAIRS}):null;
   // ---- finish: merge the static parts ----
   S.done('static').forEach(m=>{m.isVisible=true;});
   zone=null;setZone('pad');   // again now that the quay is built (its small pieces start off: the player arrives on the pad)   // kits are hidden sources for instancing; the static merge is drawn itself
@@ -326,7 +362,7 @@
    // the second train, looping, and the berth hop
    train2.position.z=-320+((time*30)%470);
    const wz=typeof walker!=='undefined'&&walker?walker.z:-423,wx=typeof walker!=='undefined'&&walker?walker.x:0,gh=groundHeight(wz,wx);setZone(zoneOf(wz,typeof walker!=='undefined'&&walker?walker.x:0));
-   if(Math.abs(parent.position.y+gh)>1e-4){parent.position.y=-gh;parent.computeWorldMatrix(true);for(const f of frozen)f.freezeWorldMatrix();}   // the player's eye height is fixed: the world moves down as he climbs
+   if(Math.abs(parent.position.y+gh)>1e-4){parent.position.y=-gh;parent.computeWorldMatrix(true);for(const f of frames)f.computeWorldMatrix(true);for(const f of frozen)f.freezeWorldMatrix();}   // the player's eye height is fixed: the world moves down as he climbs
    if(flight){const f=flight;f.t+=Math.min(.1,(f.last==null?0:(now-f.last)/1000));f.last=now;const k=Math.min(1,f.t/f.dur),e=ease(k),lift=Math.sin(Math.min(1,k*1.0)*Math.PI);
     ship.position.set(f.fx+(f.tx-f.fx)*e,f.y0+lift*5,f.fz+(f.tz-f.fz)*e);ship.rotation.y=f.yaw0+(f.yaw1-f.yaw0)*e;
     if(k>=1){if(f.swap){const [sx,sz]=BERTHS[f.from];f.swap.move(sx,sz,.4);f.swap.berth=f.from;f.swap.nodes.forEach(n=>n.setEnabled(true));}

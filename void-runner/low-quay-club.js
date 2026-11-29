@@ -9,7 +9,12 @@
    Repeated furniture is built once and instanced. The layout and collision are plain data (Node-tested, tests/low-quay.test.cjs). */
 (function(root){
  'use strict';
- // Metres in Low Quay's own space (x east, z north; the floor is the quay level). The club is the ground floor of the block x 26..44, z 358..384; the door is in its west wall.
+ /* TWO VENUES FROM ONE DESIGN (the owner's city redesign, 28 Nov 2026). Every constant below is the club's design in its own frame, the TEMPLATE: metres, x east, z north,
+    the floor at the quay level, the club filling x 26..44, z 358..384 with its door in its west (-x) wall (where Plug & Play first stood). VENUES places that one design
+    in the city twice: PLUG & PLAY (east of the main walk, moved by SHIFT) and its mirror image across the walk's centre line AXIS (west, door in its east wall,
+    blue light; PROPOSED working name "Nightclub (west)", no brand, no dancers). Collision, walk heights, room markers, waypoints, diners and lights are all mapped from
+    the same data, and the browser build draws the same code under a mirrored frame, so the two clubs cannot drift apart. Use a venue's world-space fields (CL.east,
+    CL.west) for anything placed in the scene; the top-level constants are the template. */
  const CLUB={x0:26,x1:44,z0:358,z1:384},WALL=.6,H=5,DOOR={x:26,z:371,half:1.15,h:3.1};
  const STAGE={x:35.9,z:371,apothem:3.2,h:.6,glass:3.6,t:.14,steps:3,stepDepth:.46,stepWidth:3.4,rear:{half:.6,h:2.3}};   // octagon: flats face the four walls; the back flat is 1.3 m off the back wall (BACK.x)
  // The rear flat (facing the back wall) has a doorway in its glass (rear.half either side of the centre, rear.h above the deck): the owner's dancers leave the stage
@@ -53,13 +58,12 @@
  const STAGE_WAYPOINTS={pole:[36.6,371,.6],deckRear:[38.4,371,.6],rearGlass:[39.06,371,.6],stepUpper:[39.32,371,.4],stepLower:[39.75,371,.2],backDoor:[40.55,371,0],corridor:[41.35,371,0],corridorNorth:[41.35,376.6,0],dressing:[41.2,380.4,0],wait:[41.35,367,0]};
  const DANCER_ROUTE=['pole','deckRear','rearGlass','stepUpper','stepLower','backDoor','corridor','corridorNorth','dressing'];
  // Walk height inside the club, above its floor: the stage deck, and the risers down from the rear glass doorway to the back door. 0 elsewhere.
- function heightAt(x,z){const dx=x-STAGE.x,dz=z-STAGE.z,a=STAGE.apothem,d=a*Math.SQRT2;
+ function heightLocal(x,z){const dx=x-STAGE.x,dz=z-STAGE.z,a=STAGE.apothem,d=a*Math.SQRT2;
   if(Math.abs(dx)<=a&&Math.abs(dz)<=a&&Math.abs(dx+dz)<=d&&Math.abs(dx-dz)<=d)return STAGE.h;
   const g0=STAGE.x+a,gap=BACK.x-g0;if(Math.abs(dz)<=STAGE.rear.half&&x>g0&&x<BACK.x){const i=Math.min(STAGE.steps-1,Math.floor((x-g0)/(gap/STAGE.steps)));return STAGE.h*(STAGE.steps-1-i)/STAGE.steps;}
   return 0;}
- const inside=(x,z,m=0)=>x>CLUB.x0+WALL-m&&x<CLUB.x1-WALL+m&&z>CLUB.z0+WALL-m&&z<CLUB.z1-WALL+m;
- const isClubBlock=b=>b[0]===CLUB.x0&&b[1]===CLUB.x1&&b[2]===CLUB.z0&&b[3]===CLUB.z1;
- function solids(){const S=[],W=(id,x0,x1,z0,z1,h=H)=>S.push({id:'club-'+id,position:[(x0+x1)/2,h/2,(z0+z1)/2],size:[x1-x0,h,z1-z0]});
+ const insideLocal=(x,z,m=0)=>x>CLUB.x0+WALL-m&&x<CLUB.x1-WALL+m&&z>CLUB.z0+WALL-m&&z<CLUB.z1-WALL+m;
+ function solidsLocal(){const S=[],W=(id,x0,x1,z0,z1,h=H)=>S.push({id:'club-'+id,position:[(x0+x1)/2,h/2,(z0+z1)/2],size:[x1-x0,h,z1-z0]});
   W('wall-s',CLUB.x0,CLUB.x1,CLUB.z0,CLUB.z0+WALL);W('wall-n',CLUB.x0,CLUB.x1,CLUB.z1-WALL,CLUB.z1);W('wall-e',CLUB.x1-WALL,CLUB.x1,CLUB.z0,CLUB.z1);
   W('wall-w-s',CLUB.x0,CLUB.x0+WALL,CLUB.z0,DOOR.z-DOOR.half);W('wall-w-n',CLUB.x0,CLUB.x0+WALL,DOOR.z+DOOR.half,CLUB.z1);
   // The stage: collision follows the glass and its steel frame (thin boxes along each flat, a chain of small boxes along each diagonal), not one box over all of it.
@@ -81,9 +85,47 @@
   BOOTHS.forEach(([x,z],i)=>W('booth-'+i,x-1.42,x+.5,z-1.42,z+1.42,1.1));SOFAS.forEach((s,i)=>W('sofa-'+i,s.x0,s.x1,s.z0,s.z1,1));LOUNGE_TABLES.forEach(([x,z],i)=>W('lounge-table-'+i,x-.4,x+.4,z-.4,z+.4,.7));
   PLANTERS.forEach(([x,z],i)=>W('planter-'+i,x-.32,x+.32,z-.32,z+.32,.8));
   return S;}
+ // ---- the venues: the template placed in the city (AXIS and the club blocks: low-quay.js ROWS; tests/low-quay-city.test.cjs checks they agree) ----
+ const AXIS=-7,SHIFT={dx:-8,dz:4};
+ // The club's light pool (low-quay.js moves Low Quay's six point lights here when the player is inside): [x,y above the floor,z] in the template, colour, intensity, range.
+ // Plug & Play's rose mood after the VR bedroom (vr-suite-room.js): stage magenta, two amber over the dining floor, pink alcove, orange kitchen, violet backstage.
+ const LIGHTS=[[[35.9,3.9,371],'#ff2d96',2.4,12],[[29.6,3.2,364],'#ffa25a',1.5,10],[[29.6,3.2,377.5],'#ffa25a',1.5,10],[[39.4,2.6,361.6],'#ff3fa6',1.4,8],[[36.1,2.8,380.8],'#ff7a3a',1.6,8],[[41.8,2.6,374],'#b44dff',1.3,9]];
+ // The west club's blue: every saturated colour of the design is turned to the blue family (pinks and reds to blue, ambers to azure, violets to indigo), keeping its
+ // saturation and lightness; near-greys stay. Never white: a colour this produces is never brighter or less saturated than the one it replaces.
+ const hsl=([r,g,b])=>{const mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,d=mx-mn;if(!d)return [0,0,l];const s=d/(1-Math.abs(2*l-1));let h=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4;h*=60;if(h<0)h+=360;return [h,s,l];};
+ const rgb=([h,s,l])=>{const c=(1-Math.abs(2*l-1))*s,x=c*(1-Math.abs((h/60)%2-1)),m=l-c/2,[r,g,b]=h<60?[c,x,0]:h<120?[x,c,0]:h<180?[0,c,x]:h<240?[0,x,c]:h<300?[x,0,c]:[c,0,x];return [r+m,g+m,b+m];};
+ const blueHue=h=>h>=280||h<20?218:h<75?198:h>=235?252:h;
+ const tintRGB=([r,g,b])=>{const [h,s,l]=hsl([r,g,b]);return s<.18?[r,g,b]:rgb([blueHue(h),s,l]);};
+ const hex2=n=>Math.round(Math.max(0,Math.min(1,n))*255).toString(16).padStart(2,'0');
+ const tintBlue=hex=>{if(typeof hex!=='string'||!/^#[0-9a-f]{6}/i.test(hex))return hex;const c=[1,3,5].map(k=>parseInt(hex.slice(k,k+2),16)/255);return '#'+tintRGB(c).map(hex2).join('')+hex.slice(7);};
+ function venue(key,o){const m=o.mirror,X=x=>m?2*AXIS-(x+SHIFT.dx):x+SHIFT.dx,Zw=z=>z+SHIFT.dz,lx=x=>m?2*AXIS-x-SHIFT.dx:x-SHIFT.dx,lz=z=>z-SHIFT.dz;
+  const pt=(x,z)=>[X(x),Zw(z)],yaw=y=>m?-y:y,rect=([a,b,c,d])=>{const p=X(a),q=X(b);return [Math.min(p,q),Math.max(p,q),Zw(c),Zw(d)];},tint=o.tint==='blue'?tintBlue:h=>h;
+  const ap=a=>({x:X(a.x),z:Zw(a.z),yaw:yaw(a.yaw)}),[bx0,bx1,bz0,bz1]=rect([CLUB.x0,CLUB.x1,CLUB.z0,CLUB.z1]);
+  return {key,...o,tone:o.tint,mirror:m,toWorld:pt,toLocal:(x,z)=>[lx(x),lz(z)],yaw,rect,tint,
+   CLUB:{x0:bx0,x1:bx1,z0:bz0,z1:bz1},block:[bx0,bx1,bz0,bz1],DOOR:{...DOOR,x:X(DOOR.x),z:Zw(DOOR.z),faces:m?'+x':'-x'},
+   SPAWN:ap(SPAWN),APPROACH:Object.fromEntries(Object.entries(APPROACH).map(([k,a])=>[k,ap(a)])),STAGE:{...STAGE,x:X(STAGE.x),z:Zw(STAGE.z)},
+   STAGE_WAYPOINTS:Object.fromEntries(Object.entries(STAGE_WAYPOINTS).map(([k,[x,z,y]])=>[k,[X(x),Zw(z),y]])),
+   DINERS:DINERS.map(([x,z,yw,look,clip])=>[X(x),Zw(z),yaw(yw),look,clip]),NIA:{...NIA,x:X(NIA.x),z:Zw(NIA.z),yaw:yaw(NIA.yaw)},
+   ARMS:ARMS.map(a=>({...a,x:X(a.x),z:Zw(a.z),yaw:yaw(a.yaw)})),
+   rooms:{floor:[rect([CLUB.x0-1.5,CLUB.x1,CLUB.z0,CLUB.z1])],stage:[rect([STAGE.x-STAGE.apothem-STAGE.steps*STAGE.stepDepth-1.4,STAGE.x+STAGE.apothem,STAGE.z-STAGE.apothem-.6,STAGE.z+STAGE.apothem+.6])],
+    alcove:[rect([ALCOVE.x0,ALCOVE.x1,ALCOVE.z0,ALCOVE.z1])],kitchen:[rect([KITCHEN.x0,KITCHEN.x1,KITCHEN.z0,KITCHEN.z1])],
+    backstage:[rect([BACK.x+BACK.t,CLUB.x1-WALL,BACK.z0,BACK.z1]),rect([BACK.room.x0,CLUB.x1-WALL,BACK.z1,CLUB.z1-WALL])]},
+   doorTarget:[X(CLUB.x0-1.6),1.7,Zw(DOOR.z)],
+   inside:(x,z,mg=0)=>insideLocal(lx(x),lz(z),mg),heightAt:(x,z)=>heightLocal(lx(x),lz(z)),
+   solids:()=>solidsLocal().map(s=>({...s,id:key==='east'?s.id:s.id.replace(/^club-/,'club-'+key+'-'),position:[X(s.position[0]),s.position[1],Zw(s.position[2])],size:s.size.slice()})),
+   lights:()=>LIGHTS.map(([[x,y,z],hex,i,range])=>({x:X(x),y,z:Zw(z),hex:tint(hex),i,range}))};}
+ // east: Plug & Play (the owner's name and sign, his pink). west: its mirror image, blue; name and ids PROPOSED (no brand); no dancers (the owner adds them); the same
+ // seated diners mirrored (the same generic crowd figures and clips as Plug & Play's; no licensed models). brand: draws the owner's PLUG & PLAY signs. rehearsal: the
+ // localhost Plug & Play rehearsal (?plugplay-rehearsal=1) runs in this venue only.
+ const VENUES=[venue('east',{id:'low-quay-plug-and-play',name:'Plug & Play',mirror:false,brand:true,rehearsal:true,diners:true,tint:'pink'}),
+  venue('west',{id:'low-quay-nightclub-west',name:'Nightclub (west)',mirror:true,brand:false,rehearsal:false,diners:true,tint:'blue',proposed:true})];
+ const [east,west]=VENUES,venueAt=(x,z,mg=0)=>VENUES.find(v=>v.inside(x,z,mg))||null;
+ // world-space helpers over both venues (low-quay.js): inside either club, its walk height (0 outside), every solid, and whether a city block is a club's
+ const inside=(x,z,mg=0)=>!!venueAt(x,z,mg),heightAt=(x,z)=>{const v=venueAt(x,z);return v?v.heightAt(x,z):0;},solids=()=>VENUES.flatMap(v=>v.solids());
+ const isClubBlock=b=>VENUES.some(v=>v.block.every((n,i)=>n===b[i]));
  const ROBOT_PIECES=['base','upper','fore','spatula','ladle','gripper','carriage','rail'];
  const models=()=>({...Object.fromEntries(LOOKS.map(l=>['crowd:'+l,{src:'assets/models/crowd/'+l+'.glb',background:true}])),...Object.fromEntries(ROBOT_PIECES.map(p=>['lowquay:robot-'+p,{src:'assets/models/low-quay/robot-'+p+'.glb',scale:1}]))});
- const api={SPAWN,APPROACH,STAGE_WAYPOINTS,DANCER_ROUTE,heightAt,CLUB,WALL,H,DOOR,STAGE,SIDE,BACK,BACK_PROPS,KITCHEN,ARMS,GANTRY,ALCOVE,BOOTHS,BOOTH_R,BOOTH_ARC,SOFAS,LOUNGE_TABLES,PLANTERS,DINERS,LOOKS,NIA,seatAt,inside,isClubBlock,solids,models};
+ const api={AXIS,SHIFT,LIGHTS,VENUES,east,west,venueAt,tintBlue,local:{inside:insideLocal,heightAt:heightLocal,solids:solidsLocal},SPAWN,APPROACH,STAGE_WAYPOINTS,DANCER_ROUTE,heightAt,CLUB,WALL,H,DOOR,STAGE,SIDE,BACK,BACK_PROPS,KITCHEN,ARMS,GANTRY,ALCOVE,BOOTHS,BOOTH_R,BOOTH_ARC,SOFAS,LOUNGE_TABLES,PLANTERS,DINERS,LOOKS,NIA,seatAt,inside,isClubBlock,solids,models};
  if(typeof module!=='undefined'&&module.exports){module.exports=api;return;}
 
  // ================= browser: the build (called from low-quay-city.js with its helpers; the floor is at Y) =================
@@ -273,13 +315,21 @@
    if(givers.length&&typeof walkingLocation!=='undefined'&&walkingLocation?.id==='planet-low-quay'){
     const interactions=walkingLocation.interactions;
     if(interactions&&!interactions.some(item=>item.id===NIA.action))
-     interactions.push({id:NIA.action,action:NIA.action,character:NIA.id,label:'TALK TO '+NIA.name.toUpperCase(),position:[NIA.x,1.7,NIA.z],range:2.35});
+     interactions.push({id:NIA.action,action:NIA.action,character:NIA.id,label:'TALK TO '+NIA.name.toUpperCase(),position:[east.NIA.x,1.7,east.NIA.z],range:2.35});
    }
    dance(dt);for(const actor of hosts){serve(actor,dt);updateTray(actor);}
   }};
  }
+ /* The build draws the template in the venue's frame: low-quay-city.js passes `parent` (a node placed, and for the west venue mirrored, by the venue's frame), and K and
+    place bound to it, so every coordinate below is the template's. For a tinted venue the materials, colours and painted textures are recoloured (tintBlue) under their
+    own cache keys, so the two clubs share no material. */
+ function recolour(g,w,h,tint){if(!g.getImageData)return;const img=g.getImageData(0,0,w,h),d=img.data,cache=new Map();
+  for(let i=0;i<d.length;i+=4){if(d[i+3]===0)continue;const k=(d[i]<<16)|(d[i+1]<<8)|d[i+2];let o=cache.get(k);if(!o){o=tintRGB([d[i]/255,d[i+1]/255,d[i+2]/255]).map(v=>Math.round(v*255));cache.set(k,o);}d[i]=o[0];d[i+1]=o[1];d[i+2]=o[2];}g.putImageData(img,0,0);}
  api.build=function(c){
-  const {B,scene,parent,K,place,mat,glow,tex,sprite,owned,steel,Y,quality}=c,low=quality==='low',C=h=>B.Color3.FromHexString(h),P=Math.PI;
+  const V=c.venue||east,pre=V.key==='east'?'':V.key+'-',tinted=V.tone==='blue',tint=V.tint;
+  const {B,scene,parent,K,place,owned,steel,Y,quality}=c,low=quality==='low',C=h=>B.Color3.FromHexString(tint(h)),P=Math.PI;
+  const mat=(k,h,o={})=>c.mat(pre+k,tint(h),o.em?{...o,em:tint(o.em)}:o),glow=(k,h,kk)=>c.glow(pre+k,tint(h),kk),sprite=(k,t,...r)=>c.sprite(pre+k,t,...r);
+  const tex=(n,w,h,draw,alpha)=>c.tex(pre+n,w,h,tinted?(g,ww,hh)=>{draw(g,ww,hh);recolour(g,ww,hh,tint);}:draw,alpha);
   const plaster=mat('club-plaster','#3a2238',{spec:.08}),floorM=mat('club-floor','#0e0b10',{spec:.7,pow:110}),velvet=mat('club-velvet','#5a1a4a',{spec:.3,pow:40}),plum=mat('club-plum','#2c1236',{spec:.3,pow:40});
   const chrome=mat('club-chrome','#9a8aa6',{spec:1,pow:160}),black=mat('club-black','#0a080c',{spec:.45,pow:70}),duct=mat('club-duct','#2a2230',{spec:.6,pow:60});
   const mag=glow('club-mag','#ff2d96',1.5),pink=glow('club-pink','#ff4fb0',1.2),vio=glow('club-vio','#9a4dff',1.1),amb=glow('club-amb','#ffae5c',1.2),candle=glow('club-candle','#ffa040',1.6);
@@ -289,7 +339,7 @@
   const wMag=washOf('wash-mag','255,45,150',.45),wAmb=washOf('wash-amb','255,160,80',.42),wVio=washOf('wash-vio','175,60,235',.38);
   const flat=(m,w,h,x,y,z,ry=0,rx=0)=>{const p=B.MeshBuilder.CreatePlane('lq-club-flat',{width:w,height:h},scene);p.material=m;p.position.set(x,y,z);p.rotation.set(rx,ry,0);p.parent=parent;p.isPickable=false;owned.push(p);return p;};
   const glowTex=(key,w,h,draw)=>{const t=T(key,w,h,draw,true),m=new B.StandardMaterial('lq-club-'+key,scene);m.diffuseColor=B.Color3.Black();m.emissiveTexture=t;m.opacityTexture=t;m.disableLighting=true;m.specularColor=B.Color3.Black();owned.push(m);return m;};
-  const localStaff=rehearsalsEnabled()?rehearsal(c):null;
+  const localStaff=V.rehearsal&&rehearsalsEnabled()?rehearsal(c):null;
   const S=K(),{x0,x1,z0,z1}=CLUB,cx=(x0+x1)/2,cz=(z0+z1)/2,fl=Y+.02;
   // ---- shell: walls (doorway open), black ceiling, polished floor ----
   S.box(plaster,x1-x0,H,WALL,cx,Y+H/2,z0+WALL/2);S.box(plaster,x1-x0,H,WALL,cx,Y+H/2,z1-WALL/2);S.box(plaster,WALL,H,z1-z0,x1-WALL/2,Y+H/2,cz);
@@ -388,7 +438,7 @@
     const t=time||0;for(const r of robots)pose(r,t,r.phase,r.id);
     if(gantry){const u=t*.35+GANTRY.phase,s=(Math.sin(u)+1)/2;gantry.cart.position.x=GANTRY.x0+.4+s*(GANTRY.x1-GANTRY.x0-.8);pose(gantry,t,GANTRY.phase,'gripper');gantry.turn.rotation.y*=.5;}};
   // ---- the owner's wall sign on the back wall left of the stage: PLUG & PLAY in chrome with a pink neon outline, a plug and socket, the reclining neon figure above ----
-  const sign=glowTex('wall-sign',1024,680,(g,w,h)=>{g.clearRect(0,0,w,h);g.lineJoin='round';g.lineCap='round';
+  if(V.brand){const sign=glowTex('wall-sign',1024,680,(g,w,h)=>{g.clearRect(0,0,w,h);g.lineJoin='round';g.lineCap='round';
    // the reclining figure: one continuous neon line, lying along the top of the lettering, head to the left, a knee raised
    g.save();g.translate(150,40);g.strokeStyle='#ff4fb8';g.shadowColor='#ff2d96';g.shadowBlur=22;g.lineWidth=7;g.beginPath();
    g.moveTo(60,150);g.bezierCurveTo(40,120,44,70,78,52);g.bezierCurveTo(108,36,140,54,138,86);g.bezierCurveTo(136,108,124,118,112,124);   // head and hair
@@ -404,6 +454,7 @@
    g.fillStyle='#8a6aa0';g.strokeStyle='#d07cff';g.lineWidth=6;g.beginPath();g.roundRect?g.roundRect(600,410,140,80,22):g.rect(600,410,140,80);g.fill();g.stroke();g.fillStyle='#c9b4d8';g.fillRect(740,425,46,14);g.fillRect(740,461,46,14);
    g.strokeStyle='#ff3fa6';g.lineWidth=10;g.beginPath();g.ellipse(880,450,90,150,0,0,7);g.stroke();g.fillStyle='#1a0816';g.beginPath();g.ellipse(880,450,70,130,0,0,7);g.fill();g.fillStyle='#ff4fb8';g.fillRect(845,410,18,40);g.fillRect(897,410,18,40);g.beginPath();g.arc(880,500,12,0,7);g.fill();});
   flat(sign,3.6,2.4,mid(SIDE.hatch[1],SIDE.backDoor[0])-.05,Y+3.35,SIDE.z-.03,0);   // on the side wall, between the hatch and the backstage door, facing the floor
+  }   // the west venue: no brand (the owner's sign is Plug & Play's own)
   // ---- booths: a curved plum banquette round a black table with a glowing candle ----
   const bk=K(),[a0,a1]=BOOTH_ARC,NB=8,step=(a1-a0)/NB;
   for(let i=0;i<NB;i++){const d=(a0+step*(i+.5))*P/180,ry=P/2-d,w=2*1.0*Math.sin(step*P/360)+.06;bk.box(velvet,w,.42,.6,Math.cos(d)*1.0,.21,Math.sin(d)*1.0,ry);const wb=2*1.33*Math.sin(step*P/360)+.06;bk.box(velvet,wb,.62,.22,Math.cos(d)*1.33,.72,Math.sin(d)*1.33,ry);bk.box(pink,wb,.02,.02,Math.cos(d)*1.46,.06,Math.sin(d)*1.46,ry);}
@@ -435,14 +486,14 @@
   flat(wMag,9,10,sx,Y+.03,sz,0,P/2);flat(wMag,6,4,BACK.x-.05,Y+.7,sz,P/2);flat(wMag,5,5,31,Y+.03,371,0,P/2);flat(wMag,4,3,x0-1.6,Y+.03,DOOR.z,0,P/2);
   // ---- the PLUG & PLAY sign over the door, on the alley ----
   const out=glowTex('door-sign',1024,256,(g,w,h)=>{g.clearRect(0,0,w,h);g.fillStyle='rgba(12,4,14,.9)';g.fillRect(8,8,w-16,h-16);g.strokeStyle='#9a4dff';g.lineWidth=8;g.strokeRect(14,14,w-28,h-28);
-   g.font='italic 900 150px Arial,Helvetica,sans-serif';g.textAlign='center';g.textBaseline='middle';g.shadowColor='#ff2d96';g.shadowBlur=26;g.fillStyle='#ff5fb0';g.fillText('PLUG & PLAY',w/2,h/2+6,w-80);});
+   g.font='italic 900 150px Arial,Helvetica,sans-serif';g.textAlign='center';g.textBaseline='middle';g.shadowColor='#ff2d96';g.shadowBlur=26;g.fillStyle='#ff5fb0';if(V.brand)g.fillText('PLUG & PLAY',w/2,h/2+6,w-80);});   // the west venue's frame stays blank: no brand
   flat(out,5.2,1.3,x0-.12,Y+DOOR.h+.95,DOOR.z,P/2);   // faces the alley (-x)
   // ---- the diners (they arrive when their models do; seated from the first frame) ----
   const seated=[];let tries=0;
-  function seatAll(){if(!root.VoidAssets?.instance)return;DINERS.forEach(([x,z,yaw,look,clip],i)=>{if(seated[i])return;let n=null;try{n=root.VoidAssets.instance('crowd:'+look,parent);}catch{n=null;}if(!n)return;
+  function seatAll(){if(!V.diners||!root.VoidAssets?.instance)return;DINERS.forEach(([x,z,yaw,look,clip],i)=>{if(seated[i])return;let n=null;try{n=root.VoidAssets.instance('crowd:'+look,parent);}catch{n=null;}if(!n)return;
    n.position.set(x,Y,z);n.rotation.y=yaw;try{root.VoidCrowd?.dress?.(n,look,'lq-club-'+i);}catch{}let ctrl=null;try{ctrl=root.VoidCrowd?.animate?.(n,look,clip);}catch{}seated[i]={node:n,ctrl};});}
   S.done('club-static').forEach(m=>{m.isVisible=true;});   // the club's own static parts, merged per material and drawn (kits are hidden instancing sources)
-  api.state={seated,robots,gantry:()=>gantry,parent,Y,rehearsal:localStaff?.state};   // for the browser checks (tests/*-browser, screenshots; parent and Y let a check stand a test figure on the route)
+  const st={venue:V.key,seated,robots,gantry:()=>gantry,parent,Y,rehearsal:localStaff?.state};(api.states||(api.states={}))[V.key]=st;if(V.key==='east')api.state=st;   // for the browser checks (tests/*-browser, screenshots; parent and Y let a check stand a test figure on the route)
   return {tick(time){if(seated.filter(Boolean).length<DINERS.length&&(tries++%30)===0)seatAll();robotTick(time);localStaff?.tick(time);}};
  };
  root.VoidInteractions?.register?.(NIA.action,({resume}={})=>resume?.());
