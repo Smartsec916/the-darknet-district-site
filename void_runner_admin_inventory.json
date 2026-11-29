@@ -61829,7 +61829,7 @@
       "spawn"
     ]
   },
-  "revision": "ef9ac5287a66e020",
+  "revision": "db5f990e76b19ae6",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -81472,19 +81472,19 @@
     },
     {
       "source": "void-runner/pixel-neon.js",
-      "line": 274,
+      "line": 296,
       "text": "slotEntry=shared.conversationAt(script,routineEdits,slotContext,Math.round(p.legStart),p.visit)?.entry;",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/pixel-neon.js",
-      "line": 458,
+      "line": 480,
       "text": "if(!shared.valid(edits))return {problem:'Check the conversation action settings.'};",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/pixel-neon.js",
-      "line": 460,
+      "line": 482,
       "text": "if(!script.length)return {problem:'The conversation recordings are unavailable.'};",
       "kind": "source-reference"
     },
@@ -84082,7 +84082,7 @@
     "void-runner/personal-device.js": "22ae17214a0a7951300b71908da1853bc7fd64eae73ac34e2ba40989938f05e1",
     "void-runner/personal-hud.js": "a9126fc52339462d86eb60228b6fbfe96deb02b57df991b13e57514b486d6be5",
     "void-runner/pilot-flight.js": "81d1478343c5cb3b0d4db602b75e8103811c811fa692e0ec0be3ac3d185a30cb",
-    "void-runner/pixel-neon.js": "74507da5f46983f3e5a4a2082a3b753fe00e7fb7e58fedcf37f17ed76b09fef5",
+    "void-runner/pixel-neon.js": "ff99796ccf5e1d2ff9cd287bc4e93b2c26f9b6e6aabccb77d720ce658bd45953",
     "void-runner/places.js": "27c83c14596437496dcc96a01559c2e780bd009fbc25c56f261c3b6e2e0d08ff",
     "void-runner/planet-landing.js": "67b2111aa65ec14b409c8c74a9110751ca7bde8335cbcfba430c61bde5dc1682",
     "void-runner/planets.js": "d7e09f3f8af53f791c91368925b8b96f52d5f26f63a9623cda262e065f5413c7",

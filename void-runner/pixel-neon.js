@@ -231,19 +231,41 @@
    if(emission)m.emissiveColor=B.Color3.FromHexString(emission).scale(.45);
    return m;
   }
-  const shell=material('shell','#272D38',.72,.41),cloth=material('fabric','#465368',0,.95);
-  const seam=material('seam','#252E40',0,1),light=material('status','#12282F',.35,.55,'#38B4C4');
+  const shell=material('shell','#111F36',.66,.48);
+  const pad=material('fabric','#233F63',0,.83);
+  const rim=material('tiles','#154056',.28,.65,'#095164');
+  const neon=material('cyan-pixels','#0F6585',.2,.49,'#21EFF8');
+  const violet=material('violet-pixels','#352557',.2,.53,'#9A5CFF');
+  const batches=new Map();
   function part(name,w,h,d,x,y,z,m){
    const mesh=B.MeshBuilder.CreateBox('pixel-vr-bed-'+name,{width:w,height:h,depth:d},scene);
-   mesh.parent=node;mesh.position.set(x,y,z);mesh.isPickable=false;mesh.material=m;
+   mesh.position.set(x,y,z);mesh.material=m;
+   if(!batches.has(m))batches.set(m,[]);
+   batches.get(m).push(mesh);
   }
-  part('plinth',1.94,.2,1.36,0,.1,0,shell);
-  part('frame',2.12,.08,1.54,0,.22,0,shell);
-  part('mattress',2.04,.17,1.46,0,bedHeight-.085,0,cloth);
+  part('plinth',1.84,.17,1.26,0,.085,0,shell);
+  part('frame',2.04,.09,1.46,0,.215,0,shell);
+  part('mattress',1.96,.18,1.34,0,bedHeight-.09,0,pad);
+  // Visible voxel edges and staggered neon cells stay in place after the projection rises.
   for(const side of [-1,1]){
-   part('piping',2.045,.012,.013,0,.40,side*.724,seam);
-   part('end-seam',.013,.012,1.44,side*1.015,.40,0,seam);
-   part('indicator',.18,.018,.012,side*.79,.22,.773,light);
+   for(let i=0;i<15;i++){
+    const x=(i-7)*.139,z=side*(.708+(i%4===0?.03:0));
+    part('side-voxel',.128,.077,.105,x,.30,z,rim);
+    if(i%3!==1)part('side-pixel',.08,.047,.042,x,.311,z+side*.055,i%5===0?violet:neon);
+   }
+   for(let i=0;i<9;i++){
+    const z=(i-4)*.145,x=side*(1.015+(i%3===0?.026:0));
+    part('end-voxel',.108,.077,.13,x,.30,z,rim);
+    if(i%2===0)part('end-pixel',.036,.047,.084,x+side*.055,.31,z,i===4?violet:neon);
+   }
+   for(const end of [-1,1]){
+    part('foot',.22,.14,.23,end*.85,.07,side*.57,shell);
+    part('corner-pixel',.10,.058,.1,end*.96,.362,side*.66,neon);
+   }
+  }
+  for(const meshes of batches.values()){
+   const mesh=B.Mesh.MergeMeshes(meshes,true,true);
+   mesh.parent=node;mesh.isPickable=false;
   }
   node.setEnabled(false);return node;
  }

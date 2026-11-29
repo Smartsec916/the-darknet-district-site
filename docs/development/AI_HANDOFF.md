@@ -2,9 +2,9 @@
 
 ## 28 Nov 2026 — Pixel's VR booth routine
 
-Pixel’s left booth uses the 13 motion-only clips from the owner’s `Pixel Dances.zip`. Three sequences pair similar ending and starting poses. The booth raises a fitted digital bed while the routine plays, then retracts it before Pixel leaves. Dev Tools still controls order, weighting, playback speed, and blend time. Existing booth settings retain their placement and timing and switch to the new sequence defaults. The new draft format is version 2.
+Pixel’s left booth uses the 13 motion-only clips from the owner’s `Pixel Dances.zip`. Three sequences pair similar ending and starting poses. The booth raises a fitted digital bed while the routine plays, then retracts it before Pixel leaves. Its voxel edges and cyan and violet pixels stay visible throughout playback. Dev Tools still controls order, weighting, playback speed, and blend time. Existing booth settings retain their placement and timing and switch to the new sequence defaults. The new draft format is version 2.
 
-The local `npc-pixel.vrpak` contains the retargeted clips. The licensed model stays in the private asset pipeline. To rebuild, run `tools/animation-pipeline/build_pixel_vr.py ARCHIVE INPUT_GLB OUTPUT_GLB` using Python with NumPy, then pack with `tools/assets/pack-model.cjs`. Release needs the updated pack in the private licensed-assets repository and the matching API validator for version 2 drafts. Build `2026-11-28-pixel-vr-bed-1`.
+The local `npc-pixel.vrpak` contains the retargeted clips. The licensed model stays in the private asset pipeline. To rebuild, run `tools/animation-pipeline/build_pixel_vr.py ARCHIVE INPUT_GLB OUTPUT_GLB` using Python with NumPy, then pack with `tools/assets/pack-model.cjs`. Release needs the updated pack in the private licensed-assets repository and the matching API validator for version 2 drafts. Build `2026-11-28-pixel-vr-bed-2`.
 
 
 ## 28 Nov 2026 — Apartment library model scale
