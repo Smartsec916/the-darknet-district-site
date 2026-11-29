@@ -1,5 +1,11 @@
 # The Darknet District — current AI handoff
 
+## 28 Nov 2026 — Low Quay window dancers
+
+The glass booths have one pole each. Shine and Six occupy west slots 01 and 03. Mia, Lil Pinky, and Velvet occupy east slots 14, 16, and 18. The aisle lights retain their blue west and pink east assignments. Each dancer uses a different starting point in the same routine, and empty booths stay available for future casting.
+
+`tools/animation-pipeline/build_low_quay_pole.py ARCHIVE INPUT_GLB OUTPUT_GLB` retargets the 13 supplied takes from `PoleDance.zip`, blends transitions between matching holds and floor poses, then adjusts the motion to each booth's clearances. The supplied GLBs were texture-optimized before baking. Store the five packed assets under `void-runner/assets/models/low-quay/dancers/` in the private asset pipeline. The source archive has no license document. Keep the originals outside the public repo and verify the animation redistribution terms before release. Build `2026-11-28-low-quay-dancers-1`.
+
 ## 28 Nov 2026 — Pixel's VR booth routine
 
 Pixel’s left booth uses the 13 motion-only clips from the owner’s `Pixel Dances.zip`. Three sequences pair similar ending and starting poses. The booth raises a fitted digital bed while the routine plays, then retracts it before Pixel leaves. Its voxel edges and cyan and violet pixels stay visible throughout playback. Dev Tools still controls order, weighting, playback speed, and blend time. Existing booth settings retain their placement and timing and switch to the new sequence defaults. The new draft format is version 2.

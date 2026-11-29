@@ -43,3 +43,12 @@ test('every dancer booth has a small white fill under its red key light (owner, 
  const F=CO.BOOTH_LIGHT.fill;assert.ok(F&&/^#f{6}$/i.test(F.color),'the fill is white');assert.ok(F.amount>0&&F.amount<=.6,'a small amount, not a floodlight: '+F.amount);
  assert.equal(CO.BOOTH_LIGHT.color.toLowerCase(),'#8a0f2a','the booths stay red');
  CO.WINDOWS.forEach((w,i)=>assert.notEqual(CO.boothColor(i).toLowerCase(),'#ffffff',w.slot+' key light stays coloured'));});
+
+test('the booth dancers occupy their assigned sides and are staggered on each side',()=>{
+ const dancers=CO.WINDOW_DANCERS.map(d=>[d.name,d.slot,CO.WINDOW_ANCHORS.find(a=>a.slot===d.slot)?.side]);
+ assert.deepEqual(dancers,[
+  ['Shine','lq-window-01','west'],['Six','lq-window-03','west'],
+  ['Mia','lq-window-14','east'],['Lil Pinky','lq-window-16','east'],['Velvet','lq-window-18','east']
+ ]);
+ assert.equal(new Set(CO.WINDOW_DANCERS.map(d=>d.phase)).size,dancers.length);
+});

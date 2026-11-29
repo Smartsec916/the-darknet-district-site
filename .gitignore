@@ -39,6 +39,7 @@ voice-comparison/
 
 # Browser test screenshots
 work/
+/void-runner/assets/models/low-quay/dancers/*.vrpak
 
 # Local model trials (never committed)
 void-runner/assets/models/_staging/
