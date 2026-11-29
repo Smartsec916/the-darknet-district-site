@@ -1,3 +1,4 @@
+const {readAsset}=require('./published-asset-fixture.cjs');
 /* The Vesper mine (void-runner/vesper-sites.js, data from tools/assets/vesper/build_vesper_mine.py; docs/development/VESPER_ROAD.md): the portal, the adit
    inside the mountain, the cage and the placeholder depth. Pure: no browser. */
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
@@ -5,11 +6,11 @@ const S=require('../void-runner/vesper-sites.js'),W=require('../void-runner/vesp
 const mine=S.sites().find(s=>s.id==='mine'),L=O.layout(),[ox,oz]=mine.origin;
 const walk=(w,n,input={x:0,z:1})=>{for(let i=0;i<n;i++)X.step(w,input,.05,L);return w;};
 
-test('the depth is one placeholder constant and the levels are data: the bottom level sits MINE_DEPTH_M below the adit',()=>{
+test('the depth is one placeholder constant and the levels are data: the bottom level sits MINE_DEPTH_M below the adit',async()=>{
  assert.equal(S.MINE_DEPTH_M,120);assert.equal(S.MINE_DEPTH_M%mine.section,0,'a whole number of 10 m shaft sections');
  assert.deepEqual(S.LEVELS.map(l=>l.level),[0,1]);assert.equal(S.levelY(1),-S.MINE_DEPTH_M);
  for(const f of mine.floors)assert(Math.abs(f.y-(mine.y+S.levelY(f.level)))<1e-9);
- for(const f of ['vesper-mine.glb','vesper-mine-deep.glb']){const b=fs.readFileSync(path.join(__dirname,'..','void-runner','assets','models','vesper',f));assert.equal(b.toString('latin1',0,4),'glTF');assert(b.length<3e6,f+' modest');}
+ for(const f of ['vesper-mine.glb','vesper-mine-deep.glb']){const b=await readAsset(path.join(__dirname,'..','void-runner','assets','models','vesper',f));assert.equal(b.toString('latin1',0,4),'glTF');assert(b.length<3e6,f+' modest');}
 });
 
 test('the adit is inside the mountain: rock over every metre of its floor, the yard is a flat pad, the cell in front of the headwall is the terrain hole',()=>{

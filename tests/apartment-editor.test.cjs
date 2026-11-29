@@ -43,8 +43,8 @@ test('rotated prop dimensions protect floor paths and catch other props',()=>{
  assert.match(D.placementProblem(box,limits,[],[],[{...box,y:.3}]),/another placed asset/);
  assert.equal(D.placementProblem({...box,y:2},limits,[],[{x:0,z:.9,w:.2,d:.2}],[]),'');
 });
-test('every game asset in the finder has a tracked source model',()=>{
- for(const model of D.CATALOG)assert.ok(fs.existsSync(path.join(__dirname,'../void-runner/assets/models',model.file)),model.file);
+test('every game asset in the finder has a published source model',()=>{
+ for(const model of D.CATALOG)assert.ok(require('./published-asset-fixture.cjs').assetSize(path.join(__dirname,'../void-runner/assets/models',model.file)),model.file);
 });
 test('licensed uploads keep local design IDs and resolve only to the packed asset directory',()=>{
  const id='a'.repeat(32),rows=[{id,name:'Bed',category:'Furniture'},{id:'../x',name:'Bad',category:'Other'}];

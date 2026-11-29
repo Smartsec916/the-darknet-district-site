@@ -97,7 +97,7 @@ test('the page loads the scripts in order; the editor loads the scene editor; th
  const glb=fs.readFileSync(R('void-runner/assets/models/crowd/npc-blackrock-robe.glb')),n=glb.readUInt32LE(12),J=JSON.parse(glb.slice(20,20+n).toString());
  assert.deepEqual(J.animations.map(a=>a.name).sort(),['idle','kneel','laugh','read','rise','shock','stand','talk','walk']);assert.equal(J.skins.length,1);assert.equal(J.skins[0].joints.length,24);assert.ok(glb.length<4e6);
  for(const c of CR().CLIPS)assert.ok(J.animations.some(a=>a.name===c),c);
- assert.ok(fs.statSync(R('void-runner/art/blackrock/owl-stencil.webp')).size<400000);
+ assert.ok(require('./published-asset-fixture.cjs').assetSize(R('void-runner/art/blackrock/owl-stencil.webp'))<400000);
  const cf=read('void-runner/camera-feed.js');assert.match(cf,/MediaRecorder/);assert.match(cf,/addVideo/);assert.doesNotMatch(cf,/fetch\(|XMLHttpRequest|sendBeacon/,'the recording is never uploaded');
  assert.match(read('void-runner/live-content.js'),/type:'feed'/);assert.match(read('void-runner-sw.js'),/const BUILD='\d{4}-\d{2}-\d{2}-[a-z0-9-]+'/);   // bumped by later work (the Kestrel: 2026-11-19-kestrel-1)
 });

@@ -153,7 +153,7 @@ test('Vesper parking spot is clear of the workshop solids, doors, interactions a
  for(let x=-10;x<=10;x+=2)for(let z=1;z<=12;z+=1)assert.equal(E.blocked(x,z,{...loc,solids}),false,'garage apron '+x+','+z);
 });
 
-test('model data is configurable and points at a locally hosted GLB',()=>{
+test('model data is configurable and points at a published GLB',()=>{
  assert.match(V.MODEL.src,/^assets\/models\/vehicles\/.+\.glb$/);
- assert.ok(require('node:fs').existsSync(require('node:path').join(__dirname,'..','void-runner',V.MODEL.src)));
+ assert.ok(require('./published-asset-fixture.cjs').assetSize(require('node:path').join(__dirname,'..','void-runner',V.MODEL.src)));
 });

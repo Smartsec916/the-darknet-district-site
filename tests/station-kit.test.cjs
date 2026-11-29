@@ -1,3 +1,4 @@
+const {readAsset}=require('./published-asset-fixture.cjs');
 /* The space-station kit (void-runner/station-kit.js): pure checks on the piece file, the plans and what they must leave alone. */
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const Kit=require('../void-runner/station-kit.js'),Layouts=require('../void-runner/station-layouts.js');
@@ -5,8 +6,8 @@ const dir=path.join(__dirname,'..','void-runner','assets','models','station-kit'
 const known=key=>manifest.pieces[key]||props[key]||key.startsWith('unit_');
 const design={hangars:[{id:'H01',x:0,z:-11,w:36,h:9,d:30},{id:'H02',x:38,z:-11,w:36,h:9,d:30},{id:'H03',x:76,z:-11,w:36,h:9,d:30}],modules:[{id:'rear-service-spine',size:[100,7,10],position:[3,5,40],finish:'hull'},{id:'habitation',size:[30,10,12],position:[-18,12,35],finish:'panel'}]};
 
-test('the piece file holds every piece in the manifest with the same triangle counts, and no pictures',()=>{
- const b=fs.readFileSync(path.join(dir,'station-kit.glb')),{pieces,own}=Kit.parseGLB(b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength));
+test('the piece file holds every piece in the manifest with the same triangle counts, and no pictures',async()=>{
+ const b=await readAsset(path.join(dir,'station-kit.glb')),{pieces,own}=Kit.parseGLB(b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength));
  for(const [name,info] of Object.entries(manifest.pieces)){assert(pieces[name],name);assert.equal(pieces[name].reduce((n,p)=>n+p.indices.length/3,0),info.triangles,name);for(const part of pieces[name])assert(manifest.materials.includes(part.material),name+' '+part.material);}
  assert.deepEqual(own,{});
  assert(b.length<3e6,'the kit stays one small download');
