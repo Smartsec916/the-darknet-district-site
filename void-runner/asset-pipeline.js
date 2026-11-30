@@ -110,7 +110,7 @@
     const packed = url.pathname.endsWith('.vrpak');
     if (url.origin !== location.origin || !(packed || url.pathname.endsWith('.glb'))) throw Error('Model must be a locally hosted GLB.');
     let source=url.href;
-    if(!packed&&!def.localBuffer){
+    if(!def.localBuffer&&(!packed||def.src==='assets/models/crowd/hardwired-ike.vrpak')){
       const {assetUrl}=await import('./asset-url.js');
       source=await assetUrl(source);
     }
