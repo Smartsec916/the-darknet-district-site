@@ -65,7 +65,9 @@ jobs:
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         env:
           CLOUDFLARE_ACCOUNT_ID: f6b962732d2379b5b834f178f583b9d2
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          AWS_REQUEST_CHECKSUM_CALCULATION: WHEN_REQUIRED
           HARDWIRED_R2_STAGE: ${{ runner.temp }}/hardwired-r2
         run: node tools/assets/publish-hardwired-r2.cjs
       - uses: actions/upload-pages-artifact@v3
