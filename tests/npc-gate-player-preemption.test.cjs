@@ -48,6 +48,12 @@ function fixture(retreat,centre=false,lateActor=false,physical=false){
    }
    if(lateActor&&g.quarter===from&&g.scanners.get(L.key).on){
     if(lateActor==='replace'){replacedGate=g;mount(from);}
+    else if(lateActor==='remove-original'||lateActor==='replace-original'){
+     assert.equal(g.actorLaneOccupied(),false,'original NPC already physically cleared before scan');
+     if(lateActor==='remove-original')people.delete('iris');
+     else people.set('iris',{node:{position:outside(entry,from),isEnabled:()=>true}});
+     ctl.tick(); // A frame may prune pending recovery while the scan is active.
+    }
     else node.position={x:L.mid[0],z:L.mid[1],quarter:from};
    }
    advanceDoor(ms/1000);
@@ -196,3 +202,16 @@ for(const ending of ['approach','expiry','release'])for(const replace of [false,
   assert.equal(w.calls.some(c=>['scan','exchange','save','retreat'].includes(c[0])),false);
  });
 }
+
+ // A source-side clearance receipt must remain valid for the full scanner delay.
+ for(const kind of ['remove-original','replace-original']){
+  test('source scan cancels if the cleared original NPC is '+kind,async()=>{
+   const w=fixture(true,true,kind),before={...w.me};
+   assert.equal(await w.ctl.go(),false);
+   assert.equal(w.ctl.state,'RECOVERY');assert.equal(w.ctl.busy,false);
+   assert.equal(w.gate.doors.secured,false);assert.equal(w.loc.quarter,from);
+   assert.deepEqual(w.me,before);
+   assert.deepEqual(w.calls.filter(c=>c[0]==='scan'),[['scan',from,true],['scan',from,false]]);
+   assert.equal(w.calls.some(c=>['exchange','save'].includes(c[0])),false);
+  });
+ }
