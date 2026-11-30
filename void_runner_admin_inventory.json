@@ -18282,18 +18282,10 @@
       "communion-tech": {
         "licensed": false,
         "street": false,
-        "whole": false,
-        "parts": [
-          "communion_tech.shades0",
-          "communion_tech.collar1",
-          "communion_tech.bob02"
-        ],
+        "whole": true,
+        "parts": [],
         "colours": [
-          "communion_tech.shades0",
-          "communion_tech.collar1",
-          "communion_tech.bob02",
-          "communion_tech.matcreator_mc-scifi-armor_guardian",
-          "communion_tech.matcreator_mc-skinsuit_2022"
+          "*"
         ],
         "gear": null,
         "hair": false,
@@ -18302,18 +18294,10 @@
       "communion-worker": {
         "licensed": false,
         "street": false,
-        "whole": false,
-        "parts": [
-          "communion_worker.visor0",
-          "communion_worker.collar1",
-          "communion_worker.short01"
-        ],
+        "whole": true,
+        "parts": [],
         "colours": [
-          "communion_worker.visor0",
-          "communion_worker.collar1",
-          "communion_worker.male_worksuit01",
-          "communion_worker.shoes03",
-          "communion_worker.short01"
+          "*"
         ],
         "gear": null,
         "hair": false,
@@ -18322,16 +18306,10 @@
       "cyborg-01": {
         "licensed": false,
         "street": false,
-        "whole": false,
-        "parts": [
-          "cyborg_01.visor0",
-          "cyborg_01.collar1"
-        ],
+        "whole": true,
+        "parts": [],
         "colours": [
-          "cyborg_01.visor0",
-          "cyborg_01.collar1",
-          "cyborg_01.matcreator_mc-scifi-armor_jupiter7",
-          "cyborg_01.matcreator_mc-skinsuit_2022"
+          "*"
         ],
         "gear": "male",
         "hair": true,
@@ -18340,18 +18318,10 @@
       "district-resident": {
         "licensed": false,
         "street": false,
-        "whole": false,
-        "parts": [
-          "district_resident.mask0",
-          "district_resident.mask0.slit0",
-          "district_resident.mask0.slit1",
-          "district_resident.braid01"
-        ],
+        "whole": true,
+        "parts": [],
         "colours": [
-          "district_resident.mask0",
-          "district_resident.braid01",
-          "district_resident.female_sportsuit01",
-          "district_resident.shoes04"
+          "*"
         ],
         "gear": "female",
         "hair": true,
@@ -18360,38 +18330,22 @@
       "district-smuggler": {
         "licensed": false,
         "street": false,
-        "whole": false,
-        "parts": [
-          "district_smuggler.shades0",
-          "district_smuggler.fedora_cocked",
-          "district_smuggler.short04"
-        ],
+        "whole": true,
+        "parts": [],
         "colours": [
-          "district_smuggler.shades0",
-          "district_smuggler.fedora_cocked",
-          "district_smuggler.male_casualsuit01",
-          "district_smuggler.shoes03",
-          "district_smuggler.short04"
+          "*"
         ],
         "gear": "male",
         "hair": true,
-        "hats": [
-          "district_smuggler.fedora_cocked"
-        ]
+        "hats": []
       },
       "fixer-01": {
         "licensed": false,
         "street": false,
-        "whole": false,
-        "parts": [
-          "fixer_01.shades0",
-          "fixer_01.bob02"
-        ],
+        "whole": true,
+        "parts": [],
         "colours": [
-          "fixer_01.shades0",
-          "fixer_01.bob02",
-          "fixer_01.female_elegantsuit01",
-          "fixer_01.shoes03"
+          "*"
         ],
         "gear": "female",
         "hair": true,
@@ -18400,16 +18354,10 @@
       "hacker-01": {
         "licensed": false,
         "street": false,
-        "whole": false,
-        "parts": [
-          "hacker_01.visor0",
-          "hacker_01.short02"
-        ],
+        "whole": true,
+        "parts": [],
         "colours": [
-          "hacker_01.visor0",
-          "hacker_01.male_casualsuit05",
-          "hacker_01.shoes03",
-          "hacker_01.short02"
+          "*"
         ],
         "gear": "male",
         "hair": true,
@@ -18418,16 +18366,10 @@
       "meridian-bartender": {
         "licensed": false,
         "street": false,
-        "whole": false,
-        "parts": [
-          "meridian_bartender.shades0",
-          "meridian_bartender.bob01"
-        ],
+        "whole": true,
+        "parts": [],
         "colours": [
-          "meridian_bartender.shades0",
-          "meridian_bartender.bob01",
-          "meridian_bartender.female_elegantsuit01",
-          "meridian_bartender.shoes03"
+          "*"
         ],
         "gear": "female",
         "hair": true,
@@ -18436,16 +18378,10 @@
       "ncz-neon": {
         "licensed": false,
         "street": false,
-        "whole": false,
-        "parts": [
-          "ncz_neon.collar0",
-          "ncz_neon.long01"
-        ],
+        "whole": true,
+        "parts": [],
         "colours": [
-          "ncz_neon.collar0",
-          "ncz_neon.female_sportsuit01",
-          "ncz_neon.long01",
-          "ncz_neon.shoes05"
+          "*"
         ],
         "gear": "female",
         "hair": true,
@@ -19150,36 +19086,22 @@
       "order-farmhand": {
         "licensed": false,
         "street": false,
-        "whole": false,
-        "parts": [
-          "order_farmhand.fedora_cocked",
-          "order_farmhand.short03"
-        ],
+        "whole": true,
+        "parts": [],
         "colours": [
-          "order_farmhand.fedora_cocked",
-          "order_farmhand.male_worksuit01",
-          "order_farmhand.shoes02",
-          "order_farmhand.short03"
+          "*"
         ],
         "gear": null,
         "hair": false,
-        "hats": [
-          "order_farmhand.fedora_cocked"
-        ]
+        "hats": []
       },
       "order-grower": {
         "licensed": false,
         "street": false,
-        "whole": false,
-        "parts": [
-          "order_grower.mask0",
-          "order_grower.braid01"
-        ],
+        "whole": true,
+        "parts": [],
         "colours": [
-          "order_grower.mask0",
-          "order_grower.braid01",
-          "order_grower.female_sportsuit01",
-          "order_grower.shoes02"
+          "*"
         ],
         "gear": null,
         "hair": false,
@@ -19188,14 +19110,10 @@
       "order-militia": {
         "licensed": false,
         "street": false,
-        "whole": false,
-        "parts": [
-          "order_militia.short01"
-        ],
+        "whole": true,
+        "parts": [],
         "colours": [
-          "order_militia.matcreator_mc-bodysuit-2021",
-          "order_militia.matcreator_mc-scifi-armor_guardian",
-          "order_militia.short01"
+          "*"
         ],
         "gear": null,
         "hair": false,
@@ -19204,16 +19122,10 @@
       "outlaw-01": {
         "licensed": false,
         "street": false,
-        "whole": false,
-        "parts": [
-          "outlaw_01.mask0",
-          "outlaw_01.short02"
-        ],
+        "whole": true,
+        "parts": [],
         "colours": [
-          "outlaw_01.mask0",
-          "outlaw_01.male_casualsuit05",
-          "outlaw_01.matcreator_mc-scifi-armor_guardian",
-          "outlaw_01.short02"
+          "*"
         ],
         "gear": "male",
         "hair": true,
@@ -19222,18 +19134,10 @@
       "regular-01": {
         "licensed": false,
         "street": false,
-        "whole": false,
-        "parts": [
-          "regular_01.mask0",
-          "regular_01.mask0.slit0",
-          "regular_01.mask0.slit1",
-          "regular_01.short03"
-        ],
+        "whole": true,
+        "parts": [],
         "colours": [
-          "regular_01.mask0",
-          "regular_01.male_worksuit01",
-          "regular_01.shoes03",
-          "regular_01.short03"
+          "*"
         ],
         "gear": "male",
         "hair": true,
@@ -19242,16 +19146,10 @@
       "runner-02": {
         "licensed": false,
         "street": false,
-        "whole": false,
-        "parts": [
-          "runner_02.shades0",
-          "runner_02.bob01"
-        ],
+        "whole": true,
+        "parts": [],
         "colours": [
-          "runner_02.shades0",
-          "runner_02.bob01",
-          "runner_02.culturalibre_heroine_suit_2",
-          "runner_02.shoes03"
+          "*"
         ],
         "gear": null,
         "hair": false,
@@ -19272,16 +19170,10 @@
       "vesper-mechanic": {
         "licensed": false,
         "street": false,
-        "whole": false,
-        "parts": [
-          "vesper_mechanic.visor0",
-          "vesper_mechanic.short01"
-        ],
+        "whole": true,
+        "parts": [],
         "colours": [
-          "vesper_mechanic.visor0",
-          "vesper_mechanic.male_worksuit01",
-          "vesper_mechanic.shoes03",
-          "vesper_mechanic.short01"
+          "*"
         ],
         "gear": null,
         "hair": false,
@@ -19290,16 +19182,10 @@
       "vesper-pilot": {
         "licensed": false,
         "street": false,
-        "whole": false,
-        "parts": [
-          "vesper_pilot.shades0",
-          "vesper_pilot.ponytail01"
-        ],
+        "whole": true,
+        "parts": [],
         "colours": [
-          "vesper_pilot.shades0",
-          "vesper_pilot.female_sportsuit01",
-          "vesper_pilot.ponytail01",
-          "vesper_pilot.shoes03"
+          "*"
         ],
         "gear": "female",
         "hair": true,
@@ -19308,24 +19194,14 @@
       "vesper-trader": {
         "licensed": false,
         "street": false,
-        "whole": false,
-        "parts": [
-          "vesper_trader.mask0",
-          "vesper_trader.fedora01",
-          "vesper_trader.short02"
-        ],
+        "whole": true,
+        "parts": [],
         "colours": [
-          "vesper_trader.mask0",
-          "vesper_trader.fedora01",
-          "vesper_trader.male_casualsuit03",
-          "vesper_trader.shoes01",
-          "vesper_trader.short02"
+          "*"
         ],
         "gear": "male",
         "hair": true,
-        "hats": [
-          "vesper_trader.fedora01"
-        ]
+        "hats": []
       },
       "vr-companion-ava": {
         "licensed": true,
@@ -19366,14 +19242,10 @@
       "vr-companion-f": {
         "licensed": true,
         "street": false,
-        "whole": false,
-        "parts": [
-          "vr_companion_f.long01"
-        ],
+        "whole": true,
+        "parts": [],
         "colours": [
-          "vr_companion_f.female_elegantsuit01",
-          "vr_companion_f.long01",
-          "vr_companion_f.shoes03"
+          "*"
         ],
         "gear": null,
         "hair": false,
@@ -19394,14 +19266,10 @@
       "vr-companion-m": {
         "licensed": true,
         "street": false,
-        "whole": false,
-        "parts": [
-          "vr_companion_m.short02"
-        ],
+        "whole": true,
+        "parts": [],
         "colours": [
-          "vr_companion_m.male_elegantsuit01",
-          "vr_companion_m.shoes01",
-          "vr_companion_m.short02"
+          "*"
         ],
         "gear": null,
         "hair": false,
@@ -19434,22 +19302,10 @@
       "vr-player-a": {
         "licensed": false,
         "street": false,
-        "whole": false,
-        "parts": [
-          "vr_player_a.trackers1.Left",
-          "vr_player_a.headset0",
-          "vr_player_a.headset0.lens",
-          "vr_player_a.headset0.strap",
-          "vr_player_a.trackers1.Right",
-          "vr_player_a.short02"
-        ],
+        "whole": true,
+        "parts": [],
         "colours": [
-          "vr_player_a.trackers1.Left",
-          "vr_player_a.headset0",
-          "vr_player_a.trackers1.Right",
-          "vr_player_a.male_casualsuit03",
-          "vr_player_a.shoes01",
-          "vr_player_a.short02"
+          "*"
         ],
         "gear": null,
         "hair": false,
@@ -19458,22 +19314,10 @@
       "vr-player-b": {
         "licensed": false,
         "street": false,
-        "whole": false,
-        "parts": [
-          "vr_player_b.trackers1.Left",
-          "vr_player_b.headset0",
-          "vr_player_b.headset0.lens",
-          "vr_player_b.headset0.strap",
-          "vr_player_b.trackers1.Right",
-          "vr_player_b.ponytail01"
-        ],
+        "whole": true,
+        "parts": [],
         "colours": [
-          "vr_player_b.trackers1.Left",
-          "vr_player_b.headset0",
-          "vr_player_b.trackers1.Right",
-          "vr_player_b.female_sportsuit01",
-          "vr_player_b.ponytail01",
-          "vr_player_b.shoes05"
+          "*"
         ],
         "gear": null,
         "hair": false,
@@ -62833,7 +62677,7 @@
       "spawn"
     ]
   },
-  "revision": "f8a42bb8b6d7d6ae",
+  "revision": "f526f519ac00b560",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -85014,7 +84858,7 @@
     "void-runner/cockpit-3d.js": "8c9051386e68dc866dd3e2f22bc1266611f41c00b311270a8e5e175001aad711",
     "void-runner/cockpit-math.js": "a63faf598eaf23722d22658ca22b5da5b16f0044437ac5277d34d42d1cbf0461",
     "void-runner/cockpit-overlay.js": "694bce4b45adb528d561cd0006cd9dc4d49e217a134f96bb1559bd56cc8e8bf9",
-    "void-runner/cockpit.js": "b9a03c1a5c64abeaacc9cd536b412f2ba961ded243c25d4ec628e4d54f39aa96",
+    "void-runner/cockpit.js": "e42b2e65c7e2f13853c86cb081699256ba049fff787f8bcdd491dd7852042865",
     "void-runner/combat-effects.js": "23d02e9aa41175200267e38701d8c47a60c4728743706a8edbce80d55f275064",
     "void-runner/combat.js": "8a5b96a575cba8c867929a18c96209767a53bdd61e53e21f8af9b0596a96a743",
     "void-runner/comms.js": "cbef139730e1769ad261ab1273b20ea9fde19d619004027543ef8f2c9145ee15",
@@ -85084,7 +84928,7 @@
     "void-runner/fleet.js": "3ad8d092775422ff63a7e7096df2e5211f9b3ffa01e7303fc78a3b31f083fe0b",
     "void-runner/flight-fx.js": "a39f921f115b6e0ec2830ed4a4b4dd150428654b6d5022b4ecadcfcd56bd8b97",
     "void-runner/flight-hud.js": "653ade17a4c1d4362e7a8c0661357d88a2b9c15f9c0700eae4121eb82513d060",
-    "void-runner/flight-nav.js": "697664862a7e849ebb454ee048c738f54bddf9bd7307131102db3d70acf91922",
+    "void-runner/flight-nav.js": "68f258de0d49135815f943497c73dd7dfa4c2f2e6f9ce80f86d6fe1c5c4893d0",
     "void-runner/flight-physics.js": "b996699897bb5197930c37c4e397b701b0b1ee028f9b00d474137b7e4a40a40c",
     "void-runner/flight-presentation.js": "3a2cca4e6820a3d7a10292b861b468bdaa201a68a913fc376e6963b1afc444f3",
     "void-runner/flight-runtime-integration.js": "f2afb02e6cd1c98868de7276202ffe4f7ece0e54ba34e98ad5864abc442d44de",
@@ -85156,7 +85000,7 @@
     "void-runner/music-engine.js": "3058cb35f65337dfff3bead224182fd1db113b81c6a9459a16b7f22788d4d6e5",
     "void-runner/music-integration.js": "99f6b9aa70594bc17910876deb58e68215ec00c170864a9b994c543a435e3263",
     "void-runner/music-score.js": "bd59bad727c88dacf9833c02256217f75d701b4125b40da3c22d138ca6b9c569",
-    "void-runner/nav-coords.js": "87d5a394000167f318730a1db8fe29cb8773a3235c8e7f722d9de815213c21d7",
+    "void-runner/nav-coords.js": "a75d8fbf69f1267505e95dee9799cbda108c62da349b6dc0f0a9600bc092185c",
     "void-runner/navigation-reveal.js": "187b35e52b7b2b9df53dbac8b5fd0145b97611e9052334ccb932176459636734",
     "void-runner/ncz-alley.js": "258e56647ce3958db64e6e6068e3f453b86915f7518dfbb14fb0f30c88a248c1",
     "void-runner/ncz-backalleys-integration.js": "00d1afe1e3edda336e11afc7c068129e24c62a50040f1c0a6de1ec6e3b0698b1",
@@ -85267,7 +85111,7 @@
     "void-runner/travel-visuals.js": "440e1da234f7e831c98561d3d949e3b2d911463014879f04f61199349ff5854e",
     "void-runner/unified-controls.js": "c7265b9dc46a7cb0cc7daa7df532165a5fc60d8ac59dde620be1643696422223",
     "void-runner/units.js": "d1f902e6b09495fc26e346855158055e00bb5199d9c1169d708ff6adb643ac13",
-    "void-runner/universe.js": "68ac4798101aecd966082aee49089ef0c9566c9f1b3c6ad8ee5f1b5ace0bf9b7",
+    "void-runner/universe.js": "696c0385621042f1ec0a13d3fbd20b6a0356d8ff54f2c19f9e4bd554ffe36762",
     "void-runner/update-ready.js": "7ab741c803e0f656d0fd6cf2966dfa0d0f718d28bbbdd46fa8e4734d43261ee4",
     "void-runner/vantor.js": "6034b0513aac9856a8e8ad433a78f623ba8e4692c41c0104961c360bed907c0d",
     "void-runner/vehicle-rules.js": "37c824cc8d2e48e101b4f4e5464f0ada1636d7e2b2eb3fdb6c778589397e24a9",
