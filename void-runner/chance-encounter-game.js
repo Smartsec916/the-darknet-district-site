@@ -97,7 +97,7 @@
   await loadAssignedClip(figure,look,name);
   signal?.throwIfAborted();return play(figure,name,loop,speed);
  }
- async function lines(run,prefix,section,signal=run.signal,caption=announce){
+ async function lines(run,prefix,section,signal=run.signal,caption=announce,selection){
   const api=root.VoidChanceEncounter,sections=api.dialogueSections(run.graph);
   const byId=new Map(run.graph.dialogue.map(row=>[row.id,row])),controls=[];
 
@@ -151,7 +151,7 @@
   const key=section||prefix;
   const startTarget=run.startPoint?.section===key?run.startPoint.target:undefined;
   if(run.startPoint?.section===key)run.startPoint=null;
-  await api.withSounds(run.sounds,startTarget?undefined:run.graph.sectionSounds?.[key],signal,()=>api.runPlaylist(sections[key]||[],byId,{
+  await api.withSounds(run.sounds,startTarget?undefined:run.graph.sectionSounds?.[key],signal,()=>api.runPlaylist(selection||sections[key]||[],byId,{
    signal,play:action,pause:delay,repeat,startTarget,
    scope:(kind,item,local,work)=>api.withSounds(run.sounds,api.soundsFor(run.graph,key,kind,item),local,work)
   }));
@@ -713,6 +713,38 @@
  async function castConversation(run,node){
   const actor=(node.speaker&&run.cast.get(node.speaker))||run.cast.values().next().value;
   if(!actor)throw Error('Add a cast member in the editor.');
+  if(node.exchanges){
+   if(node.approach){
+    await until(()=>typeof walker!=='undefined'&&walker&&Math.hypot(actor.parent.position.x-walker.x,actor.parent.position.z-walker.z)<7,run.signal);
+    const aim={x:walker.x,z:walker.z},angle=walker.yaw||0;
+    await Promise.all([...run.cast.values()].map(async(figure,i)=>{
+     const offset=(i-(run.cast.size-1)/2)*1.15;
+     const target={x:aim.x+Math.sin(angle)*1.8+Math.cos(angle)*offset,z:aim.z+Math.cos(angle)*1.8-Math.sin(angle)*offset};
+     const p=figure.parent.position;
+     const route=root.VoidNPCEscort?.gridRoute(p,target,walkingLocation.solids,{radius:.32,pad:4});
+     if(!route?.length)return;
+     const clip=play(figure,'Walking');
+     for(const point of route){
+      const x=p.x,z=p.z,dx=point.x-x,dz=point.z-z,distance=Math.hypot(dx,dz);
+      if(distance<.05)continue;
+      const start=performance.now();
+      while(true){
+       run.signal.throwIfAborted();
+       const progress=Math.min(1,(performance.now()-start)*.0012/distance);
+       p.x=x+dx*progress;p.z=z+dz*progress;
+       const turn=Math.atan2(dx,dz)-figure.parent.rotation.y;
+       figure.parent.rotation.y+=Math.atan2(Math.sin(turn),Math.cos(turn))*.18;
+       if(progress===1)break;
+       await delay(25,run.signal);
+      }
+     }
+     if(figure.idle)play(figure,figure.idle);else clip.pause();
+    }));
+   }else if(node.waitForPlayer!==false)await until(()=>typeof walker!=='undefined'&&walker&&Math.hypot(actor.parent.position.x-walker.x,actor.parent.position.z-walker.z)<=2.75,run.signal);
+   const rows=root.VoidChanceEncounter.castExchange(run.graph,node);
+   await lines(run,node.id,node.id,run.signal,announce,rows);
+   return;
+  }
   const nearby=()=>typeof walker!=='undefined'&&walker&&Math.hypot(actor.parent.position.x-walker.x,actor.parent.position.z-walker.z)<=2.75;
   if(!run.startPoint)await until(nearby,run.signal);
   const answer=run.startPoint?'Talk':await prompt(run,node.name==='Talk to the cast'?'Talk to '+actor.name:node.name,['Talk','Cancel encounter']);

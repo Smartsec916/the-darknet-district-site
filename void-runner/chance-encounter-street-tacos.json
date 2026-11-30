@@ -1,0 +1,334 @@
+{
+  "id": "street-tacos",
+  "name": "Street Tacos",
+  "enabled": false,
+  "previewOnly": true,
+  "start": "opening",
+  "cast": [
+    {
+      "id": "sugar",
+      "name": "Sugar",
+      "localAsset": "enc-glb-3597bc52-a9c5-44ea-82bc-00fc5bdfaad7",
+      "x": 13.2,
+      "y": 0,
+      "z": 437.3,
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "spice",
+      "name": "Spice",
+      "localAsset": "enc-glb-57262e56-073f-42f6-b3bb-bfb53b512208",
+      "x": 13.2,
+      "y": 0,
+      "z": 442.7,
+      "yaw": 3.141592653589793,
+      "scale": 1
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "lace_arrival_taco_1_1",
+      "speaker": "sugar",
+      "text": "Wouldn't you like some street tacos? They're a little small, but you can always order two."
+    },
+    {
+      "id": "lace_arrival_taco_1_2",
+      "speaker": "spice",
+      "text": "And here I thought size didn't matter."
+    },
+    {
+      "id": "lace_arrival_taco_2_1",
+      "speaker": "sugar",
+      "text": "The best tacos in Low Quay come with a little Sugar and Spice."
+    },
+    {
+      "id": "lace_arrival_taco_2_2",
+      "speaker": "spice",
+      "text": "We're not talking about the seasoning, sweetheart."
+    },
+    {
+      "id": "lace_arrival_taco_3_1",
+      "speaker": "sugar",
+      "text": "You look hungry. And I don't think it's for food."
+    },
+    {
+      "id": "lace_arrival_taco_3_2",
+      "speaker": "spice",
+      "text": "Definitely not looking at the menu."
+    },
+    {
+      "id": "lace_arrival_taco_4_1",
+      "speaker": "sugar",
+      "text": "Should we recommend the mild or the spicy?"
+    },
+    {
+      "id": "lace_arrival_taco_4_2",
+      "speaker": "spice",
+      "text": "Both. Life's too short to choose."
+    },
+    {
+      "id": "lace_arrival_taco_5_1",
+      "speaker": "sugar",
+      "text": "Remember when we tried that hotdog stand across the food court?"
+    },
+    {
+      "id": "lace_arrival_taco_5_2",
+      "speaker": "spice",
+      "text": "Between the Buns? Yeah. Generous portions."
+    },
+    {
+      "id": "lace_arrival_taco_5_3",
+      "speaker": "sugar",
+      "text": "We should go back sometime."
+    },
+    {
+      "id": "lace_arrival_taco_6_1",
+      "speaker": "sugar",
+      "text": "Would you like a little Sugar with your order?"
+    },
+    {
+      "id": "lace_arrival_taco_6_2",
+      "speaker": "spice",
+      "text": "Or would you rather have something that makes you sweat?"
+    },
+    {
+      "id": "lace_arrival_taco_7_1",
+      "speaker": "sugar",
+      "text": "You know, sharing is caring."
+    },
+    {
+      "id": "lace_arrival_taco_7_2",
+      "speaker": "spice",
+      "text": "Not when I'm hungry, bitch."
+    },
+    {
+      "id": "lace_arrival_taco_8_1",
+      "speaker": "sugar",
+      "text": "We should probably let them eat in peace."
+    },
+    {
+      "id": "lace_arrival_taco_8_2",
+      "speaker": "spice",
+      "text": "Where's the fun in that?"
+    },
+    {
+      "id": "lace_arrival_taco_9_1",
+      "speaker": "sugar",
+      "text": "Welcome to Taco Socket!"
+    },
+    {
+      "id": "lace_arrival_taco_9_2",
+      "speaker": "spice",
+      "text": "Low Quay's favorite place to get your cravings satisfied. Allegedly."
+    },
+    {
+      "id": "lace_arrival_taco_10_1",
+      "speaker": "sugar",
+      "text": "Do you always come here alone?"
+    },
+    {
+      "id": "lace_arrival_taco_10_2",
+      "speaker": "spice",
+      "text": "Because that's a problem we could fix."
+    },
+    {
+      "id": "lace_arrival_invite_1_1",
+      "speaker": "sugar",
+      "text": "Our apartment isn't far from here. Want to come hang out?"
+    },
+    {
+      "id": "lace_arrival_invite_1_2",
+      "speaker": "spice",
+      "text": "It's considerably more entertaining than standing around this food court."
+    },
+    {
+      "id": "lace_arrival_invite_2_1",
+      "speaker": "spice",
+      "text": "Hey, Sugar. Think we should invite our new friend over?"
+    },
+    {
+      "id": "lace_arrival_invite_2_2",
+      "speaker": "sugar",
+      "text": "I was hoping you'd ask."
+    },
+    {
+      "id": "lace_arrival_invite_3_1",
+      "speaker": "sugar",
+      "text": "We've got a little private party going on back at our place."
+    },
+    {
+      "id": "lace_arrival_invite_3_2",
+      "speaker": "spice",
+      "text": "Very exclusive guest list. Congratulations, you're on it."
+    },
+    {
+      "id": "lace_arrival_decline_0_1",
+      "speaker": "sugar",
+      "text": "Aww, maybe another time."
+    },
+    {
+      "id": "lace_arrival_decline_0_2",
+      "speaker": "spice",
+      "text": "Your loss, darling."
+    },
+    {
+      "id": "lace_arrival_decline_1_1",
+      "speaker": "spice",
+      "text": "Seriously? You're choosing tacos over us?"
+    },
+    {
+      "id": "lace_arrival_decline_1_2",
+      "speaker": "sugar",
+      "text": "Leave them alone, Spice."
+    }
+  ],
+  "conditions": {
+    "chance": 100,
+    "intervalSeconds": 120,
+    "radius": 7,
+    "repeatable": false,
+    "quarter": "oldtown"
+  },
+  "playtest": {
+    "scene": "planet-low-quay",
+    "quarter": "oldtown",
+    "delaySeconds": 0,
+    "x": 14.2,
+    "z": 440,
+    "yaw": 1.5707963267948966,
+    "pitch": 0
+  },
+  "nodes": [
+    {
+      "id": "opening",
+      "kind": "cast",
+      "name": "Street Tacos at Taco Socket",
+      "speaker": "sugar",
+      "approach": true,
+      "exchanges": [
+        [
+          "lace_arrival_taco_1_1",
+          "lace_arrival_taco_1_2"
+        ],
+        [
+          "lace_arrival_taco_2_1",
+          "lace_arrival_taco_2_2"
+        ],
+        [
+          "lace_arrival_taco_3_1",
+          "lace_arrival_taco_3_2"
+        ],
+        [
+          "lace_arrival_taco_4_1",
+          "lace_arrival_taco_4_2"
+        ],
+        [
+          "lace_arrival_taco_5_1",
+          "lace_arrival_taco_5_2",
+          "lace_arrival_taco_5_3"
+        ],
+        [
+          "lace_arrival_taco_6_1",
+          "lace_arrival_taco_6_2"
+        ],
+        [
+          "lace_arrival_taco_7_1",
+          "lace_arrival_taco_7_2"
+        ],
+        [
+          "lace_arrival_taco_8_1",
+          "lace_arrival_taco_8_2"
+        ],
+        [
+          "lace_arrival_taco_9_1",
+          "lace_arrival_taco_9_2"
+        ],
+        [
+          "lace_arrival_taco_10_1",
+          "lace_arrival_taco_10_2"
+        ]
+      ],
+      "edges": [
+        {
+          "to": "invite"
+        }
+      ]
+    },
+    {
+      "id": "invite",
+      "kind": "cast",
+      "name": "Invitation",
+      "speaker": "sugar",
+      "waitForPlayer": false,
+      "exchanges": [
+        [
+          "lace_arrival_invite_1_1",
+          "lace_arrival_invite_1_2"
+        ],
+        [
+          "lace_arrival_invite_2_1",
+          "lace_arrival_invite_2_2"
+        ],
+        [
+          "lace_arrival_invite_3_1",
+          "lace_arrival_invite_3_2"
+        ]
+      ],
+      "edges": [
+        {
+          "to": "answer"
+        }
+      ]
+    },
+    {
+      "id": "answer",
+      "kind": "choice",
+      "name": "Go with Sugar and Spice?",
+      "edges": [
+        {
+          "label": "Go with Sugar and Spice",
+          "to": "accept"
+        },
+        {
+          "label": "Decline their invitation",
+          "to": "decline"
+        }
+      ]
+    },
+    {
+      "id": "accept",
+      "kind": "end",
+      "name": "Preview ends before the apartment visit",
+      "edges": []
+    },
+    {
+      "id": "decline",
+      "kind": "cast",
+      "name": "Decline the invitation",
+      "speaker": "sugar",
+      "waitForPlayer": false,
+      "exchanges": [
+        [
+          "lace_arrival_decline_0_1",
+          "lace_arrival_decline_0_2"
+        ],
+        [
+          "lace_arrival_decline_1_1",
+          "lace_arrival_decline_1_2"
+        ]
+      ],
+      "edges": [
+        {
+          "to": "end"
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "kind": "end",
+      "name": "End encounter",
+      "edges": []
+    }
+  ]
+}

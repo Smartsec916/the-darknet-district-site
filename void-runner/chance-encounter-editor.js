@@ -40,11 +40,14 @@
  async function mount(host,tools){
   const uid=tools.uid,api=root.VoidChanceEncounter;
   const current=()=>host.isConnected&&tools.authorized&&uid===tools.uid;
-  const [catalog,seed,soundLibrary]=await Promise.all([tools.request('developer/chance-encounters'),fetch(tools.seedUrl||'void-runner/chance-encounter-seed.json').then(r=>{if(!r.ok)throw Error('Could not load Pleasure Breach.');return r.json();}),
-   fetch(tools.soundLibraryUrl||'void-runner/sound-library.json').then(r=>r.ok?r.json():[]).then(list=>Array.isArray(list)?list:[]).catch(()=>[])]);
+  const seedUrl=tools.seedUrl||'void-runner/chance-encounter-seed.json';
+  const [catalog,seed,soundLibrary,streetTacos]=await Promise.all([tools.request('developer/chance-encounters'),fetch(seedUrl).then(r=>{if(!r.ok)throw Error('Could not load Pleasure Breach.');return r.json();}),
+   fetch(tools.soundLibraryUrl||'void-runner/sound-library.json').then(r=>r.ok?r.json():[]).then(list=>Array.isArray(list)?list:[]).catch(()=>[]),
+   fetch(new URL('chance-encounter-street-tacos.json',new URL(seedUrl,document.baseURI))).then(r=>r.ok?r.json():null).catch(()=>null)]);
   if(!current())return;
   const records=new Map(catalog.encounters.map(r=>[r.id,r]));
   if(!records.has(seed.id))records.set(seed.id,{id:seed.id,revision:0,draft:seed});
+  if(streetTacos&&!records.has(streetTacos.id))records.set(streetTacos.id,{id:streetTacos.id,revision:0,draft:streetTacos});
   let id,selected,dirty=false,busy=false,status='';
   let working,addBranch='arrival',dialogueOpen=!tools.mobile,preview,previewSounds,audition;
   function stopEditorAudio(){preview?.abort();previewSounds?.dispose();audition?.dispose();preview=previewSounds=audition=null;}
@@ -1204,6 +1207,11 @@
    field(detail,'Node name',input(n.name,v=>{n.name=v;mark();}));
    drawSounds(detail,'Node start and end sounds',()=>n.soundCues,value=>{n.soundCues=value;});
    if(n.kind==='cast')field(detail,'Talk to',select([['','First cast member'],...(g.cast||[]).map(actor=>[actor.id,actor.name])],n.speaker||'',value=>{n.speaker=value;mark();}));
+   if(n.kind==='cast'&&n.exchanges){
+    const exchanges=element('textarea');exchanges.value=n.exchanges.map(list=>list.join(', ')).join('\n');
+    exchanges.oninput=()=>{n.exchanges=exchanges.value.split('\n').map(row=>row.split(',').map(id=>id.trim()).filter(Boolean)).filter(row=>row.length);mark();};
+    field(detail,'Random exchange action IDs, one exchange per line',exchanges);
+   }
    if(n.kind==='animation'){
     field(detail,'Action',select([['','Choose an action'],['stumble','Fall at the crossing'],['release','Release and leave the apartment'],['roleplay','Optional Kade roleplay']],n.action||'',v=>{n.action=v;mark();}));
    }

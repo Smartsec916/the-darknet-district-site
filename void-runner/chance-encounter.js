@@ -395,10 +395,17 @@
   return at.scene==='planet-low-quay'&&location?.id===at.scene;
  }
  const npcId=value=>typeof value==='string'&&/^[a-z][a-z0-9-]{0,63}$/.test(value);
+ function castExchange(graph,node,random=Math.random){
+  const options=node.exchanges;
+  const ids=options[Math.min(options.length-1,Math.floor(random()*options.length))];
+  const rows=new Map(graph.dialogue.map(row=>[row.id,row]));
+  return ids.map(id=>rows.get(id));
+ }
  function castProblems(graph,publishing=false){
   if(graph?.cast===undefined)return [];
   if(!Array.isArray(graph.cast))return ['Choose a valid cast.'];
   const errors=[],ids=new Set();
+  if(publishing&&graph.previewOnly)errors.push('This encounter is available for private playtests only.');
   if(!Object.hasOwn(castLocations,graph.playtest?.scene))errors.push('Choose an encounter location.');
   for(const actor of graph.cast){
    if(!npcId(actor?.id)||ids.has(actor.id)){errors.push('Give each cast member a unique NPC ID using lowercase letters, numbers or hyphens.');continue;}
@@ -417,6 +424,11 @@
   }
   if(Array.isArray(graph.nodes))for(const node of graph.nodes){
    if(node?.kind==='cast'&&node.speaker&&!ids.has(node.speaker))errors.push('Choose a cast member for '+node.id+'.');
+   if(node?.kind==='cast'&&node.exchanges!==undefined){
+    const rows=new Map((Array.isArray(graph.dialogue)?graph.dialogue:[]).map(row=>[row?.id,row]));
+    if(!Array.isArray(node.exchanges)||!node.exchanges.length||node.exchanges.some(exchange=>!Array.isArray(exchange)||!exchange.length||exchange.some(id=>!ids.has(rows.get(id)?.speaker))))
+     errors.push('Choose valid dialogue actions for each exchange in '+node.id+'.');
+   }
   }
   return errors;
  }
@@ -510,7 +522,7 @@
   if(graph?.id!=='dropped-cardkey'||graph.waitingDialogueConfigured===true||!Array.isArray(graph.dialogue)||graph.dialogue.some(l=>l.id.startsWith('lace_wait_'))||graph.dialogue.length>=100)return graph;
   return {...graph,dialogue:[...graph.dialogue,{id:'lace_wait_01',speaker:'lace',text:'Still with me? Tell me what you want to do.',tags:'',delay:12,animation:''}]};
  }
- const api={kinds,startTriggers,isVisitTrigger,validate,spokenText,lineSeconds,timing,soundLists,soundProblems,previewSoundProblems,importedSoundHash,playSound,soundTimeline,withSounds,soundsFor,castLocations,matchesScene,castProblems,castAsset,validAnimationSpeed,animationSpeedProblems,createRun,withWaitingDialogue,dialogueSections,playlist,playlistSegments,runPlaylist,completionOptions,branchPlaylist,isRepeat,chooseBranch};
+ const api={kinds,startTriggers,isVisitTrigger,validate,spokenText,lineSeconds,timing,soundLists,soundProblems,previewSoundProblems,importedSoundHash,playSound,soundTimeline,withSounds,soundsFor,castLocations,matchesScene,castProblems,castAsset,castExchange,validAnimationSpeed,animationSpeedProblems,createRun,withWaitingDialogue,dialogueSections,playlist,playlistSegments,runPlaylist,completionOptions,branchPlaylist,isRepeat,chooseBranch};
  if(typeof module!=='undefined'&&module.exports)module.exports=api;
  root.VoidChanceEncounter=api;
 })(globalThis);
