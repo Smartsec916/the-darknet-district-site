@@ -62833,7 +62833,7 @@
       "spawn"
     ]
   },
-  "revision": "f8a42bb8b6d7d6ae",
+  "revision": "f526f519ac00b560",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -85014,7 +85014,7 @@
     "void-runner/cockpit-3d.js": "8c9051386e68dc866dd3e2f22bc1266611f41c00b311270a8e5e175001aad711",
     "void-runner/cockpit-math.js": "a63faf598eaf23722d22658ca22b5da5b16f0044437ac5277d34d42d1cbf0461",
     "void-runner/cockpit-overlay.js": "694bce4b45adb528d561cd0006cd9dc4d49e217a134f96bb1559bd56cc8e8bf9",
-    "void-runner/cockpit.js": "b9a03c1a5c64abeaacc9cd536b412f2ba961ded243c25d4ec628e4d54f39aa96",
+    "void-runner/cockpit.js": "e42b2e65c7e2f13853c86cb081699256ba049fff787f8bcdd491dd7852042865",
     "void-runner/combat-effects.js": "23d02e9aa41175200267e38701d8c47a60c4728743706a8edbce80d55f275064",
     "void-runner/combat.js": "8a5b96a575cba8c867929a18c96209767a53bdd61e53e21f8af9b0596a96a743",
     "void-runner/comms.js": "cbef139730e1769ad261ab1273b20ea9fde19d619004027543ef8f2c9145ee15",
@@ -85084,7 +85084,7 @@
     "void-runner/fleet.js": "3ad8d092775422ff63a7e7096df2e5211f9b3ffa01e7303fc78a3b31f083fe0b",
     "void-runner/flight-fx.js": "a39f921f115b6e0ec2830ed4a4b4dd150428654b6d5022b4ecadcfcd56bd8b97",
     "void-runner/flight-hud.js": "653ade17a4c1d4362e7a8c0661357d88a2b9c15f9c0700eae4121eb82513d060",
-    "void-runner/flight-nav.js": "697664862a7e849ebb454ee048c738f54bddf9bd7307131102db3d70acf91922",
+    "void-runner/flight-nav.js": "68f258de0d49135815f943497c73dd7dfa4c2f2e6f9ce80f86d6fe1c5c4893d0",
     "void-runner/flight-physics.js": "b996699897bb5197930c37c4e397b701b0b1ee028f9b00d474137b7e4a40a40c",
     "void-runner/flight-presentation.js": "3a2cca4e6820a3d7a10292b861b468bdaa201a68a913fc376e6963b1afc444f3",
     "void-runner/flight-runtime-integration.js": "f2afb02e6cd1c98868de7276202ffe4f7ece0e54ba34e98ad5864abc442d44de",
@@ -85156,7 +85156,7 @@
     "void-runner/music-engine.js": "3058cb35f65337dfff3bead224182fd1db113b81c6a9459a16b7f22788d4d6e5",
     "void-runner/music-integration.js": "99f6b9aa70594bc17910876deb58e68215ec00c170864a9b994c543a435e3263",
     "void-runner/music-score.js": "bd59bad727c88dacf9833c02256217f75d701b4125b40da3c22d138ca6b9c569",
-    "void-runner/nav-coords.js": "87d5a394000167f318730a1db8fe29cb8773a3235c8e7f722d9de815213c21d7",
+    "void-runner/nav-coords.js": "a75d8fbf69f1267505e95dee9799cbda108c62da349b6dc0f0a9600bc092185c",
     "void-runner/navigation-reveal.js": "187b35e52b7b2b9df53dbac8b5fd0145b97611e9052334ccb932176459636734",
     "void-runner/ncz-alley.js": "258e56647ce3958db64e6e6068e3f453b86915f7518dfbb14fb0f30c88a248c1",
     "void-runner/ncz-backalleys-integration.js": "00d1afe1e3edda336e11afc7c068129e24c62a50040f1c0a6de1ec6e3b0698b1",
@@ -85267,7 +85267,7 @@
     "void-runner/travel-visuals.js": "440e1da234f7e831c98561d3d949e3b2d911463014879f04f61199349ff5854e",
     "void-runner/unified-controls.js": "c7265b9dc46a7cb0cc7daa7df532165a5fc60d8ac59dde620be1643696422223",
     "void-runner/units.js": "d1f902e6b09495fc26e346855158055e00bb5199d9c1169d708ff6adb643ac13",
-    "void-runner/universe.js": "68ac4798101aecd966082aee49089ef0c9566c9f1b3c6ad8ee5f1b5ace0bf9b7",
+    "void-runner/universe.js": "696c0385621042f1ec0a13d3fbd20b6a0356d8ff54f2c19f9e4bd554ffe36762",
     "void-runner/update-ready.js": "7ab741c803e0f656d0fd6cf2966dfa0d0f718d28bbbdd46fa8e4734d43261ee4",
     "void-runner/vantor.js": "6034b0513aac9856a8e8ad433a78f623ba8e4692c41c0104961c360bed907c0d",
     "void-runner/vehicle-rules.js": "37c824cc8d2e48e101b4f4e5464f0ada1636d7e2b2eb3fdb6c778589397e24a9",
