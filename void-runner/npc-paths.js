@@ -229,7 +229,7 @@
   if(plan&&Array.isArray(plan.schedule)&&num(minute)){const i=blockAt(plan.schedule,minute);if(i>=0){const b=plan.schedule[i];if(b.mode==='original')return homePlan(id);const r=planNow(id,{plan:b});if(r){r.key='sched:'+i+':'+b.from+'-'+b.to+':'+r.key;r.why='schedule';r.block=i;
     if(b.cross===true){const prev=earlierBlock(plan.schedule,i)||plan,from=blockArea(prev),dest=r.area,src=prev.mode==='path'&&prev.points?prev.points[0]:prev;if(from&&dest&&from!==dest&&num(src.x)){const target=r.mode==='path'?r.points[0]:r,E=ESC(),legs=E?.areaRoute(id,{...src,area:from},{...target,area:dest});
      if(legs?.length){r.crossings={};for(const {link,a,b} of legs){
-      r.crossings[a]={...r.crossings[a],depart:link.ends[a].wait};
+      r.crossings[a]={...r.crossings[a],depart:link.ends[a].wait,via:link.id,next:b};
       r.crossings[b]={entry:link.ends[b].ahead};
      }r.key+=':cross';}}}
     if(plan.tier>=2)r.tier=plan.tier;if(plan.awareness)r.awareness=plan.awareness;}return r;}}
@@ -242,6 +242,30 @@
   const {entry,depart}=P.crossings[area];
   if(!depart)return {...P,entry};
   return {...P,entry,area,key:P.key+':'+area,mode:'stay',...depart,yaw:0,actions:MOVABLE[id]?.cat?['cat-look']:['idle','look']};
+ }
+ /* A scheduled departure is a route candidate, NOT permission to move or scan.
+    The mounted driver must supply its actual actor, current quarter and mission priority,
+    and acquire independent scanner/retreat authority before requesting any door. */
+ function scheduledGateCandidate(id,P,actor,policy){
+  try{
+   if(!MOVABLE[id]||P?.why!=='schedule'||typeof P.key!=='string'||!actor?.identity||
+    policy?.enabled!==true||policy.missionPreempted!==false||typeof policy.allowGate!=='function'||
+    !num(actor.x)||!num(actor.z))return null;
+   const A=AR(),E=ESC(),Q=QT(),area=actor.area,part=P.crossings?.[area],next=part?.next,via=part?.via;
+   if(!part||typeof via!=='string'||!via.startsWith('gate:')||area===next)return null;
+   const a=A.get(area),b=A.get(next),from=a?.quarter,to=b?.quarter;
+   if(a?.scene!=='street'||b?.scene!=='street'||!from||!to||from===to||actor.quarter!==from||
+    A.areaOf(actor,area)!==area)return null;
+   const l=E.linkById(via),w=l?.ends?.[area]?.wait,entry=l?.ends?.[next]?.ahead;
+   const same=(p,q)=>!!p&&!!q&&num(p.x)&&num(p.z)&&p.x===q.x&&p.z===q.z;
+   if(l?.kind!=='gate'||l.id!==via||!same(part.depart,w)||!same(P.crossings?.[next]?.entry,entry)||
+    A.areaOf(w,area)!==area||A.areaOf(entry,next)!==next||Math.hypot(actor.x-w.x,actor.z-w.z)>.25||
+    !E.mayEnter(id,area,actor).ok||!E.mayEnter(id,area,w).ok||!E.mayEnter(id,next,entry).ok)return null;
+   const lane=Q.lane(via.slice(5)),gate=lane&&Q.gate(lane.gate),end=gate&&Q.endOf(gate,from);
+   if(lane?.kind!=='foot'||!gate||gate.shut||!end||gate.ends[Q.other(end)]?.quarter!==to||
+    !Q.openable(lane,end,from)||policy.allowGate(id,via,area,next)!==true)return null;
+   return {actor:id,key:P.key,via,lane:lane.key,from,to,area,next,wait:{x:w.x,z:w.z}};
+  }catch{return null;}
  }
  /* No placement (or "his own routine"): an NPC with a post of his own (the tea room host) stands at it; everyone else follows their own routine (null). */
  function homePlan(id){const h=homeOf(id);if(!h)return null;return {area:AR().areaOf(h)||null,key:'home:'+h.x+':'+h.z+':'+h.yaw+':'+h.actions.join(','),mode:'stay',x:h.x,z:h.z,yaw:h.yaw,actions:h.actions,why:'home'};}
@@ -339,6 +363,6 @@
      else if(from!==dest){const why=ESC()&&ESC().reachWhy?ESC().reachWhy(id,from,dest):'there is no way through.';if(why)out.push(bw+why);}}}
    if(b.mode!=='original'){const {from,to,name,cross,...rest}=b;for(const x of planOnly(id,{...rest,...(Array.isArray(anims)?{anims}:{})}))out.push(bw+x.replace(w,''));}});
   return out;}
- const api={adultMotionTarget,homeOf,homePlan,seatList,seatPoses,POSE_OF,setMade,madeNow,CAT_ACTIONS,CAT_STAY,blockAt,scheduleProblems,toMin,hhmm,span,cleanBlock,BLOCK_KEYS,NAME_OK,HHMM,OBSTACLES,animAllowed,applyAnims,category,ADULT,INDEX,areaProblems,importPlanProblems,IMPORT,importCheck,importDocument,importClips,libraryOffer,noAI,request,MOVABLE,AREAS,AVENUE_NORTH,ACTIONS,ACTION,LIMIT,STAY_DEFAULT,actionsFor,crowdClips,ledgeAt,spotProblems,legProblems,waitAtProblems,planProblems,checkAll,clean,cleanWait,planNow,scheduledScenePlan,mapData,snap,pick,inventory,posts,ledges,wrap};
+ const api={adultMotionTarget,homeOf,homePlan,seatList,seatPoses,POSE_OF,setMade,madeNow,CAT_ACTIONS,CAT_STAY,blockAt,scheduleProblems,toMin,hhmm,span,cleanBlock,BLOCK_KEYS,NAME_OK,HHMM,OBSTACLES,animAllowed,applyAnims,category,ADULT,INDEX,areaProblems,importPlanProblems,IMPORT,importCheck,importDocument,importClips,libraryOffer,noAI,request,MOVABLE,AREAS,AVENUE_NORTH,ACTIONS,ACTION,LIMIT,STAY_DEFAULT,actionsFor,crowdClips,ledgeAt,spotProblems,legProblems,waitAtProblems,planProblems,checkAll,clean,cleanWait,planNow,scheduledScenePlan,scheduledGateCandidate,mapData,snap,pick,inventory,posts,ledges,wrap};
  if(node)module.exports=api;else root.VoidNPCPaths=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

@@ -73,6 +73,8 @@ test('daily multi-link itinerary projects each directed link and returns across 
    const {link,a,b}=legs[i];
    if(i)assert.equal(legs[i-1].b,a,'directed legs are contiguous');
    assert.deepEqual(P0.crossings[a].depart,link.ends[a].wait);
+    assert.equal(P0.crossings[a].via,link.id);
+    assert.equal(P0.crossings[a].next,b);
    assert.deepEqual(P0.crossings[b].entry,link.ends[b].ahead);
    const departing=P.scheduledScenePlan(REV,P0,new Set([a]));
    assert.equal(departing.area,a);
@@ -155,4 +157,49 @@ test('route selection can reject a registered itinerary link without synthesizin
  const alternative=E.areaRoute(REV,from,to,l=>l.id!==denied);
  if(alternative)assert.ok(alternative.every(({link})=>link.id!==denied));
  assert.equal(E.areaRoute(REV,from,to,()=>false),null);
+});
+
+test('scheduled gate candidate verifies the directed registry link and mounted source',()=>{
+ const E=require('../void-runner/npc-escort');
+ const day={mode:'original',tier:2,schedule:[
+  stay('08:00','12:00','laundry',{cross:true}),
+  stay('12:00','08:00','oldtown-alley-mouth',{cross:true})
+ ]};
+ const policy={enabled:true,missionPreempted:false,allowGate:()=>true};
+ for(const minute of [9*60,13*60]){
+  const plan=P.planNow(REV,{plan:day,minute});
+  const area=Object.keys(plan.crossings).find(a=>plan.crossings[a].depart),part=plan.crossings[area];
+  const actor={...part.depart,area,quarter:A.get(area).quarter,identity:{}};
+  const actual=E.linkById(part.via);
+  assert.equal(actual.kind,'gate');
+  const before=JSON.stringify(plan),candidate=P.scheduledGateCandidate(REV,plan,actor,policy);
+  assert.ok(candidate);
+  assert.equal(candidate.via,actual.id);
+  assert.equal(candidate.lane,actual.id.slice(5));
+  assert.equal(candidate.from,actor.quarter);
+  assert.equal(candidate.to,A.get(part.next).quarter);
+  assert.deepEqual(candidate.wait,actual.ends[area].wait);
+  assert.equal(JSON.stringify(plan),before);
+  assert.equal(P.scheduledGateCandidate(REV,plan,{...actor,quarter:candidate.to},policy),null);
+  assert.equal(P.scheduledGateCandidate(REV,plan,{...actor,identity:null},policy),null);
+  assert.equal(P.scheduledGateCandidate(REV,plan,{...actor,x:actor.x+1},policy),null);
+  assert.equal(P.scheduledGateCandidate(REV,plan,actor,{...policy,missionPreempted:true}),null);
+  assert.equal(P.scheduledGateCandidate(REV,plan,actor,{...policy,allowGate:()=>false}),null);
+  assert.equal(P.scheduledGateCandidate(REV,plan,actor,{...policy,allowGate:()=>{throw Error('stale controller');}}),null);
+  assert.equal(P.scheduledGateCandidate(REV,{...plan,why:'waiting'},actor,policy),null);
+  const altered=JSON.parse(JSON.stringify(plan));
+  altered.crossings[part.next].entry.x+=.1;
+  assert.equal(P.scheduledGateCandidate(REV,altered,actor,policy),null);
+  altered.crossings[part.next].entry.x-=.1;
+  altered.crossings[area].via='gate:missing';
+  assert.equal(P.scheduledGateCandidate(REV,altered,actor,policy),null);
+ }
+});
+test('scheduled gate candidate refuses a non-gate leg even with permission',()=>{
+ const day={mode:'original',tier:2,schedule:[stay('08:00','12:00','laundry'),stay('12:00','18:00','district-hall',{cross:true})]};
+ const plan=P.planNow(REV,{plan:day,minute:13*60});
+ const area=Object.keys(plan.crossings).find(a=>plan.crossings[a].via==='door:district');
+ assert.ok(area);
+ const actor={...plan.crossings[area].depart,area,quarter:A.get(area).quarter,identity:{}};
+ assert.equal(P.scheduledGateCandidate(REV,plan,actor,{enabled:true,missionPreempted:false,allowGate:()=>true}),null);
 });
