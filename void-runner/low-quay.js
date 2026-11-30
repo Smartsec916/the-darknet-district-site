@@ -29,7 +29,7 @@
     - The CANAL rings the core on all four sides (CANAL outer/inner rectangles, a 4 m path inside it), with the wide footbridge on the main walk at the south and a bridge on
       the west (to the West Quay strip of blocks) and on the east (to the east bank), both level with the cross alley between the south and middle rows.
     Light strips: thin blue strips at the top of the first storey on the west buildings, pink on the east (low-quay-city.js; emissive, no extra lights). */
- const SIDE_LIGHT={west:{neon:'#3188ff',wash:'#2873ff'},east:{neon:'#ff37aa',wash:'#ff299d'}};
+ const SIDE_LIGHT={west:{neon:'#3188ff',wash:'#2873ff'},east:{neon:'#ffb3d9',wash:'#ffa9d6'}};
  const AXIS=-7,WALK={x0:-14,x1:0},PASSAGE=4,CORE_HALF=43,mirrorX=x=>2*AXIS-x;
  const ROWS=[{id:'south',z0:336,z1:358,inner:8,innerH:26,outerH:34},{id:'middle',z0:362,z1:388,inner:14,innerH:48,outerH:44},{id:'north',z0:392,z1:414,inner:10,innerH:52,outerH:42}];   // inner: the inner block's width from the walk (m)
  const CANAL={outer:[-64,50,322,474.5],inner:[-54,40,332,464.5]},BRIDGES={south:[WALK.x0,WALK.x1,322,332],west:[-64,-54,356,364],east:[40,50,356,364]};
@@ -64,13 +64,16 @@
  const BLOCKS=[...CORE_BLOCKS,...WAREHOUSES.map(w=>[w.x0,w.x1,w.z0,w.z1,w.h]),
   [56,90,324,352,30],[56,90,368,400,36],[56,90,404,436,34],[56,90,440,472,40],             // the east bank, outside the canal
   [30,62,300,318,18]];                                                                       // on the station roof, east of the stairwell
- // Apartment entrances face south on the inner blocks, clear of the storefronts and dancer passages.
- const APARTMENT_DOORS=ROWS.flatMap((row,i)=>['west','east'].map(side=>{
-  const west=side==='west',x=west?mirrorX(row.inner/2):row.inner/2,z=row.z0;
-  const number=101+i*2+Number(west);
-  return {id:'apt-low-quay-'+number,street:row.id+'-quay',side,quarter:'low-quay',scene:'planet-low-quay',
-   style:['normal','rundown','luxury'][i],number,x,z,n:[0,1],ry:0,front:[x,z-1.25],
-   name:'No. '+number+', Low Quay '+(west?'West':'East')};
+ // Original cross-alley addresses and two main-walk addresses on each inner block.
+ const APARTMENT_DOORS=ROWS.flatMap((row,i)=>['west','east'].flatMap(side=>{
+  const west=side==='west',street=row.id+'-quay',style=['normal','rundown','luxury'][i];
+  function address(number,x,z,n,ry){
+   return {id:'apt-low-quay-'+number,street,side,quarter:'low-quay',scene:'planet-low-quay',
+    style,number,x,z,n,ry,front:[x-n[0]*1.25,z-n[1]*1.25],name:'No. '+number+', Low Quay '+(west?'West':'East')};
+  }
+  const x=west?WALK.x0:WALK.x1,nx=west?-1:1;
+  return [address(101+i*2+Number(west),west?mirrorX(row.inner/2):row.inner/2,row.z0,[0,1],0),
+   ...[.25,.75].map((fraction,entrance)=>address(107+i*4+entrance*2+Number(west),x,row.z0+(row.z1-row.z0)*fraction,[nx,0],nx*Math.PI/2))];
  }));
  const CONTAINERS=[[-35,-383],[-28,-383],[-35,-389],[28,-383],[34,-383],[34,-388],[-36,-444],[-36,-450]];
  const TOWERS=[[33,-398],[-36,-440]];
@@ -192,6 +195,7 @@
   function K(par=parent){const parts=new Map();   // par: the node the kit's merged parts hang from (a nightclub's frame: its instances share the frame's mirror)
   const add=(mk,m)=>{m.material=mk;(parts.get(mk)||parts.set(mk,[]).get(mk)).push(m);return m;};
    return {box(mk,w,h,d,x,y,z,ry=0,rx=0,rz=0){const m=B.MeshBuilder.CreateBox('p',{width:w,height:h,depth:d},scene);m.position.set(x,y,z);m.rotation.set(rx,ry,rz);return add(mk,m);},
+    oval(mk,w,h,d,x,y,z,rx=0){const m=B.MeshBuilder.CreateSphere('p',{diameterX:w,diameterY:h,diameterZ:d,segments:12},scene);m.position.set(x,y,z);m.rotation.x=rx;return add(mk,m);},
     cyl(mk,rad,h,x,y,z,t=10,rx=0,rz=0,top){const m=B.MeshBuilder.CreateCylinder('p',{diameterBottom:rad*2,diameterTop:(top??rad)*2,height:h,tessellation:t},scene);m.position.set(x,y,z);m.rotation.set(rx,0,rz);return add(mk,m);},
     plane(mk,w,h,x,y,z,ry=0,rx=0,uv){const m=B.MeshBuilder.CreatePlane('p',{width:w,height:h,sideOrientation:B.Mesh.DOUBLESIDE,frontUVs:uv,backUVs:uv},scene);m.position.set(x,y,z);m.rotation.set(rx,ry,0);return add(mk,m);},
     done(name){const out=[];for(const [mk,list] of parts){const m=list.length>1?B.Mesh.MergeMeshes(list,true,true,undefined,false,false):list[0];if(!m)continue;if(list.length===1)m.bakeCurrentTransformIntoVertices();m.name=name;m.material=mk;out.push(hide(m,par));m.computeWorldMatrix(true);}parts.clear();kits.push(...out);return out;}};}
@@ -397,7 +401,7 @@
    // the food court and the main walk's north end (low-quay-court.js)
    court:[[[-29,CITY_Y+3.4,440],SIDE_LIGHT.west.wash,2.2,18],[[15,CITY_Y+3.4,440],SIDE_LIGHT.east.wash,2.2,18],[[-7,CITY_Y+3.4,453],'#ffae5c',1.4,16],[[-15,CITY_Y+6.5,430],'#9a4dff',1.1,20],[[3,CITY_Y+6.5,444],'#ff7a3a',1.1,20],[[-7,CITY_Y+3,404],'#b0156e',.9,14]],
    // the city: the stairs' top, the main walk, a side passage each side (blue west, pink east, after the light strips) and the canal on both sides
-   city:[[[-7,CITY_Y+3,322],'#ff8a30',1,24],[[-7,CITY_Y+5,372],'#ffa640',.9,30],[[-26,CITY_Y+3.8,375],SIDE_LIGHT.west.wash,1.7,32],[[12,CITY_Y+3.8,375],SIDE_LIGHT.east.wash,1.7,32],[[-59,CITY_Y+3,400],'#25c9c2',.8,32],[[45,CITY_Y+3,400],'#25c9c2',.8,32]]};
+   city:[[[-7,CITY_Y+3,322],'#ff8a30',1,24],[[AXIS,CITY_Y+5,372],'#c5c5c5',.45,25],[[WALK.x0+.7,CITY_Y+3.2,375],SIDE_LIGHT.west.wash,1.35,20],[[WALK.x1-.7,CITY_Y+3.2,375],SIDE_LIGHT.east.wash,1.35,20],[[-59,CITY_Y+3,400],'#25c9c2',.8,32],[[45,CITY_Y+3,400],'#25c9c2',.8,32]]};
   ZL.freight=[
    ...WAREHOUSES.map(w=>[[w.x0-9,CITY_Y+6,w.dock],'#4d9dff',2,27]),
    [[-124,CITY_Y+6,365],'#ffa74b',1.6,40],

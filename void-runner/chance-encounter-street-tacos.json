@@ -794,14 +794,14 @@
       "gathering": {
         "positions": [
           {
-            "name": "Face to face",
-            "hostMotion": "talk",
-            "playerMotion": "look"
+            "name": "Top",
+            "hostMotion": "PgF",
+            "playerMotion": "PgF"
           },
           {
-            "name": "Side by side",
-            "hostMotion": "dance",
-            "playerMotion": "dance"
+            "name": "Bottom",
+            "hostMotion": "CowgirlF",
+            "playerMotion": "CowgirlM"
           }
         ],
         "hosts": {

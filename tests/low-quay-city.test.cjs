@@ -99,7 +99,9 @@ test('both food counters have accessible order prompts, map pins and catalog sto
 
 test('Low Quay apartment addresses are reachable, mirrored and clear of the reserved storefronts',()=>{
  const A=require('../void-runner/apartments.js'),doors=LQ.APARTMENT_DOORS;
- assert.equal(doors.length,6);
+ assert.equal(doors.length,18);
+ assert.equal(new Set(doors.map(d=>d.id)).size,18);
+ for(const side of ['west','east'])assert.equal(doors.filter(d=>d.side===side&&d.n[0]!==0).length,6);
  for(const d of doors){
   assert.ok(can(...d.front),d.id+' pedestrian approach');
   assert.ok(!LQ.STORES.some(({rect:[x0,x1,z0,z1]})=>d.x>=x0-1&&d.x<=x1+1&&d.z>=z0-1&&d.z<=z1+1));
