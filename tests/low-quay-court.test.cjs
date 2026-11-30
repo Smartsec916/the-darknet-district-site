@@ -47,7 +47,8 @@ test('every dancer booth has a small white fill under its red key light (owner, 
 test('the booth dancers occupy their assigned sides and are staggered on each side',()=>{
  const dancers=CO.WINDOW_DANCERS.map(d=>[d.name,d.slot,CO.WINDOW_ANCHORS.find(a=>a.slot===d.slot)?.side]);
  assert.deepEqual(dancers,[
-  ['Shine','lq-window-01','west'],['Six','lq-window-03','west'],
+  ['Shine','lq-window-01','west'],['Cobalt','lq-window-02','west'],['Six','lq-window-03','west'],
+  ['Copper','lq-window-04','west'],['Slate','lq-window-05','west'],
   ['Mia','lq-window-14','east'],['Fuchsia','lq-window-16','east'],['Velvet','lq-window-18','east'],
   ['Glow','lq-window-20','east'],['Chrome','lq-window-22','east']
  ]);

@@ -61991,7 +61991,7 @@
       "spawn"
     ]
   },
-  "revision": "57270a04cf90e7f8",
+  "revision": "81d0e3e35b3a0c16",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -76954,7 +76954,7 @@
     },
     {
       "source": "void-runner/low-quay-court.js",
-      "line": 248,
+      "line": 255,
       "text": "talk('',[{who:item.name,text:item.line,ambient:true}],()=>{visitorChat=null;resume();},'CLOSE');",
       "kind": "source-reference"
     },
@@ -84214,8 +84214,8 @@
     "void-runner/loading.js": "3b1ce003609f717d0bb8bc7f75ed29408007bea0fdeb582fee24247e50440d94",
     "void-runner/local-progress.js": "a277ca2a7f3c54df324fbbb99052281699e10eebae4a81ffd38c362d0ad753d8",
     "void-runner/low-quay-city.js": "7f7e9f2424352683295506e9309ba6227059e0975f5e0dad5bd533aba5e4b5d4",
-    "void-runner/low-quay-club.js": "e1ab0eb0a96938319fbefc18f9e6a24c987349d04f4b4ada71e86a4697316b2a",
-    "void-runner/low-quay-court.js": "047fe3e4478ba68eb19bff9a43b0be6601015d44f350a07473bbcf6669e126b5",
+    "void-runner/low-quay-club.js": "af002d2f442d9bd4a7268a26bfa07ed68e497cc61eca5d7183e7b177d9656c94",
+    "void-runner/low-quay-court.js": "42877884bbcaa2ff4bf09b54682f3b4691010b9c220ece97fe0df5541c85389f",
     "void-runner/low-quay.js": "64a82e486e9fc0c70b71b31f165dc0b01de1b5d88bf4ed0689e483cc98191348",
     "void-runner/lucky-cat.js": "ffd9366d9a813a05c928d66364ba72ec702d670313dd926ba5e45539b73d1b03",
     "void-runner/main-story.js": "43c23d30e6351665208bcc411a8ec0aea8cbb3d0a7f75abd53edd5eb0b545c49",
