@@ -1,0 +1,59 @@
+name: Mirror deployed browser assets to R2
+on:
+  workflow_run:
+    workflows: ["Deploy site"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      pages_run:
+        description: Successful main Pages deployment run ID
+        required: true
+        type: string
+permissions:
+  actions: read
+  contents: read
+concurrency:
+  group: r2-release-mirror
+  cancel-in-progress: false
+jobs:
+  mirror:
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event != 'pull_request')
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify source deployment
+        id: source
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ inputs.pages_run || github.event.workflow_run.id }}
+        run: |
+          set -euo pipefail
+          [[ "$RUN" =~ ^[0-9]+$ && "$GITHUB_REF" == refs/heads/main ]]
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN" > "$RUNNER_TEMP/deployment.json"
+          jq -e --arg repo "$GITHUB_REPOSITORY" '.head_repository.full_name == $repo and .path == ".github/workflows/pages.yml" and .head_branch == "main" and (.event == "push" or .event == "workflow_dispatch") and .conclusion == "success"' "$RUNNER_TEMP/deployment.json" > /dev/null
+          echo "run=$RUN" >> "$GITHUB_OUTPUT"
+          echo "release=$RUN-$(jq -r .run_attempt "$RUNNER_TEMP/deployment.json")" >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@v4
+        with:
+          name: github-pages
+          run-id: ${{ steps.source.outputs.run }}
+          github-token: ${{ github.token }}
+          path: artifact
+      - name: Unpack deployed site
+        run: |
+          mkdir site
+          tar --extract --file artifact/artifact.tar --directory site --no-same-owner --no-same-permissions
+          test -f site/void-runner.html && test -f site/void-runner/asset-pipeline.js
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Upload and verify browser assets
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          RELEASE: ${{ steps.source.outputs.release }}
+        run: node tools/assets/mirror-pages-r2.cjs site "$RELEASE"
