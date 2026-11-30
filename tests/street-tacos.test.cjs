@@ -11,9 +11,11 @@ test('Street Tacos ships the approved take for every caption and keeps delivery 
  const ids={sugar:'gZL79pBTvaNfNPOCXh6n',spice:'B4wUDSZmHFnxqY60nxXm'};
  assert.equal(draft.dialogue.length,84);
  const entries=Object.values(manifest.lines).filter(line=>line.source==='chance-encounter-street-tacos.json');
- assert.equal(entries.length,84);
+ const spectators=Object.values(draft.nodes.find(n=>n.gathering).gathering.spectator.playlists).flatMap(p=>[...p.flirt,...p.comedy]);
+ assert.equal(spectators.length,24);
+ assert.equal(entries.length,108);
  const unique=new Set();
- for(const row of draft.dialogue){
+ for(const row of [...draft.dialogue,...spectators]){
   const take=entries.find(line=>line.speaker===row.speaker&&line.text===row.text);
   assert.ok(take,'Missing take for '+row.id);
   assert.equal(take.speaker,row.speaker);
@@ -26,7 +28,7 @@ test('Street Tacos ships the approved take for every caption and keeps delivery 
   const audio=files.readFileSync(path.join(__dirname,'../void-runner/assets/audio/voice',take.file));
   assert.equal(audio.toString('ascii',0,4),'OggS');
  }
- assert.equal(unique.size,84);
+ assert.equal(unique.size,108);
 });
 
 test('Street Tacos can be published in Low Quay with independent random exchanges',()=>{

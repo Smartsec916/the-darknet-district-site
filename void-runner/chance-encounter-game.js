@@ -731,12 +731,16 @@
    const route=root.VoidNPCEscort.gridRoute(start,target,location.solids,{radius:.32,grid:.5,pad:14});
    if(!route?.length||Math.hypot(route.at(-1).x-target.x,route.at(-1).z-target.z)>.7)
     throw Error('No clear walking route for '+figure.name+'.');
-   return {figure,route,index:0,clip:null};
+   const walkingHome=run.cast.has('sugar')&&run.cast.has('spice')||run.cast.has('sterling')&&run.cast.has('dash');
+   const spice=walkingHome&&index===1;
+   const pace=spice ? .97 : walkingHome ? 1.035 : 1;
+   return {figure,route,index:0,clip:null,delay:spice ? .48 : 0,pace,phase:spice ? .43 : 0};
   });
   let last=performance.now(),waiting=false,nextReminder=0;
   while(plans.some(plan=>plan.index<plan.route.length)){
    run.signal.throwIfAborted();
    if(walkingLocation!==location)throw new DOMException('Left the walking route','AbortError');
+   if(location.part==='hall'&&run.castTransition&&mode==='preparing'){await delay(25,run.signal);continue;}
    const now=performance.now(),dt=Math.min(.1,(now-last)/1000);last=now;
    if(visit){
     const gap=Math.max(...figures.map(({parent})=>Math.hypot(parent.position.x-walker.x,parent.position.z-walker.z)));
@@ -748,9 +752,13 @@
      if(plan.clip){if(figure.idle)play(figure,figure.idle);else plan.clip.pause();plan.clip=null;}
      continue;
     }
-    if(!plan.clip)plan.clip=play(figure,'Walking');
+    if(plan.delay>0){plan.delay-=dt;continue;}
+    if(!plan.clip){
+     plan.clip=play(figure,'Walking',true,plan.pace);
+     if(plan.phase)plan.clip.goToFrame(plan.clip.from+(plan.clip.to-plan.clip.from)*plan.phase);
+    }
     const p=figure.parent.position,point=route[plan.index],dx=point.x-p.x,dz=point.z-p.z;
-    const distance=Math.hypot(dx,dz),step=Math.min(distance,dt*1.55);
+    const distance=Math.hypot(dx,dz),step=Math.min(distance,dt*1.55*plan.pace);
     if(distance>0){
      p.x+=dx*step/distance;p.z+=dz*step/distance;
      const turn=Math.atan2(dx,dz)-figure.parent.rotation.y;
@@ -795,14 +803,27 @@
   }
   run.castTransition=true;
   function clearCast(){for(const {parent} of run.cast.values()){run.owned.delete(parent);parent.dispose();}}
-  clearCast();
+  let prepared=null;
+  run.prepareVisitRoom=async def=>{
+   if(prepared===def)return;
+   if(def.part==='hall'?def.street!==door.id:def.part!=='flat'||def.inst!==inst.key)return;
+   clearCast();
+   const spawn=def.spawn;
+   const positions=def.part==='hall'?offsets.map((_,i)=>({x:spawn[0]+1.3+i*.95,z:spawn[2]-.35,yaw:Math.PI/2})):
+    offsets.map(offset=>{
+     const p=root.VoidNPCEscort.freeSpot({x:spawn[0]+offset,z:spawn[2]+2.8},def.solids,.4);
+     return {...p,yaw:Math.atan2(spawn[0]-p.x,spawn[2]-p.z)};
+    });
+   await spawnCast(run,positions);
+   prepared=def;
+  };
   await A.enterHall(door,[...occupied,inst]);
   run.signal.throwIfAborted();
   const hall=walkingLocation;
   if(hall.part!=='hall'||hall.street!==door.id)throw Error('The apartment hallway could not be entered.');
   const front=A.hallFront(unit.slot,door.style).spawn;
   // Walk the narrow hall in single file so the escorts leave a clear lane at the apartment door.
-  await spawnCast(run,offsets.map((offset,i)=>({x:hall.spawn[0]+1.3+i*.95,z:hall.spawn[2]-.35,yaw:Math.PI/2})));
+  await run.prepareVisitRoom(hall);
   try{
    await walkCast(run,offsets.map((offset,i)=>({x:front[0]+1.2+i*.95,z:front[2]-.35})),visit);
    announce('Enter apartment '+unit.number+'.');
@@ -812,10 +833,8 @@
   }
   if(walkingLocation?.inst!==inst.key)throw new DOMException('Left the apartment visit','AbortError');
   run.castRoom=walkingLocation;run.castTransition=false;
-  clearCast();
-  const spawn=walkingLocation.spawn;
-  const positions=offsets.map(offset=>root.VoidNPCEscort.freeSpot({x:spawn[0]+offset,z:spawn[2]+2.8},walkingLocation.solids,.4));
-  await spawnCast(run,positions.map(p=>({...p,yaw:Math.atan2(spawn[0]-p.x,spawn[2]-p.z)})));
+  await run.prepareVisitRoom(walkingLocation);
+  run.prepareVisitRoom=null;
  }
  async function attachBedMotions(run,figure,role){
   if(figure.bedMotions)return;
@@ -871,7 +890,8 @@
    },run.signal);
   }
   async function approach(){
-   const marks=[...run.cast].map(([id,f])=>id===run.host?{x:edge[0],z:edge[2]-.4}:{x:f.parent.position.x,z:f.parent.position.z});
+   const side=root.VoidNPCEscort.freeSpot({x:edge[0],z:edge[2]-1.7},walkingLocation.solids,.35);
+   const marks=[...run.cast.keys()].map(id=>id===run.host?{x:edge[0],z:edge[2]-.4}:side);
    await walkCast(run,marks);
    const dest={x:edge[0],z:edge[2]+.42};
    const route=root.VoidNPCEscort.gridRoute(player.parent.position,dest,walkingLocation.solids,{radius:.30,grid:.5,pad:14});
@@ -883,6 +903,24 @@
     await move([player],[{...p,y:0,yaw:Math.atan2(dx,dz)}],Math.max(100,Math.hypot(dx,dz)*630));
    }
   }
+  const heard=new Map();
+  async function spectator(id,signal){
+   const config=settings.spectator,pools=config?.playlists?.[id];
+   if(!pools)return;
+   const seen=heard.get(id)||new Set();heard.set(id,seen);
+
+   while(!signal.aborted){
+    await delay((config.minSeconds+Math.random()*(config.maxSeconds-config.minSeconds))*1000,signal);
+    if(root.VoidAudio?.voiceStatus?.active)continue;
+    const eligible=key=>(pools[key]||[]).filter(r=>r.speaker===id&&!seen.has(r.id));
+    let flirt=eligible('flirt'),comedy=eligible('comedy');
+    if(!flirt.length&&!comedy.length){seen.clear();flirt=eligible('flirt');comedy=eligible('comedy');}
+    const pool=!comedy.length||flirt.length&&Math.random()*100<config.flirtPercent?flirt:comedy;
+    if(!pool.length)return;
+    const row=pool[Math.floor(Math.random()*pool.length)];seen.add(row.id);
+    await lines(run,'spectator','spectator',signal,announce,[row]);
+   }
+  }
   let onBed=false;
   for(;;){
    const host=run.cast.get(run.host),routine=settings.positions[position];
@@ -891,14 +929,29 @@
    const blend=onBed?950:1250;
    play(host,'bed-'+run.host+'-'+routine.hostMotion,true,1,blend);
    play(player,'bed-player-'+routine.playerMotion,true,1,blend);
-   // Two copies of a single take have the same hip track. Give them
-   // separate mattress marks; authored male/female pairs share an origin.
-   const separation=routine.hostMotion===routine.playerMotion ? .32 : 0;
-   await move([host,player],[{x,y,z:z-separation,yaw},{x,y,z:z+separation,yaw}],blend);
+   const origin=routine.hostMotion==='PgF'?{x:edge[0],y:edge[1],z:edge[2],yaw}:{x,y,z,yaw};
+   const observer=[...run.cast.values()].find(f=>f!==host),p=observer.parent.position;
+   // Each authored pair shares its origin. Its hip tracks supply the relative placement.
+   await move([host,player,observer],[origin,origin,{x:p.x,y:p.y,z:p.z,yaw:Math.atan2(origin.x-p.x,origin.z-p.z)}],blend);
    onBed=true;
    const other=Object.keys(settings.hosts).find(id=>id!==run.host);
    const change='Switch to '+hostName(other);
-   answer=await prompt(run,hostName(run.host)+' · '+routine.name,[change,'Switch position','Leave']);
+   if(settings.spectator?.playlists?.[other]&&!observer.kneeling){
+    const down=observer.shared?.('floor-knees-down'),knees=observer.shared?.('floor-knees');
+    if(down){const clip=play(observer,down,false);await until(()=>!clip.isPlaying,run.signal);}
+    if(knees){play(observer,knees);observer.kneeling=true;}
+   }
+   const listening=new AbortController(),cancel=()=>listening.abort();
+   run.signal.addEventListener('abort',cancel,{once:true});
+   const section='pose_'+run.host+'_'+position;
+   const sectionSounds=run.sounds.open(run.graph.sectionSounds?.[section]);
+   const chatter=(async()=>{
+    const selected=run.graph.dialogue.filter(row=>row.id.startsWith(section+'_'));
+    if(selected.length)await lines(run,'pose-lines','pose-lines',listening.signal,announce,selected);
+    await spectator(other,listening.signal);
+   })().catch(e=>{if(!listening.signal.aborted)console.warn('Apartment dialogue:',e);});
+   try{answer=await prompt(run,hostName(run.host)+' · '+routine.name,[change,'Switch position','Leave'],'Leave');}
+   finally{cancel();run.signal.removeEventListener('abort',cancel);await chatter;sectionSounds(!run.signal.aborted);}
    if(answer==='Switch position'){
     position=1-position;
     await lines(run,'visit-switch','visit-switch',run.signal,announce,root.VoidChanceEncounter.castExchange(run.graph,{exchanges:settings.positionExchanges}));
@@ -911,6 +964,11 @@
     Object.assign(walker,{x:edge[0],y:view.anchor.y,z:edge[2]+.42});
     run.castView=null;return;
    }
+   if(observer.kneeling){
+    const up=observer.shared?.('floor-knees-up');
+    if(up){const clip=play(observer,up,false);await until(()=>!clip.isPlaying,run.signal);}
+    observer.kneeling=false;
+   }
    const away=root.VoidNPCEscort.freeSpot({x:edge[0]-1,z:edge[2]-1},walkingLocation.solids,.35);
    await walkCast(run,[...run.cast.values()].map(f=>f===host?away:f.parent.position.clone()));
    run.host=other;onBed=false;
@@ -920,15 +978,18 @@
  async function castGathering(run,settings){
   const hosts=Object.keys(settings.hosts);
   if(!hosts.includes(run.host)||!run.cast.has(run.host))throw Error('Choose a host before starting the apartment activity.');
-  if(run.graph.id==='street-tacos'){
+  if(hosts.length===2&&hosts.includes('sugar')&&hosts.includes('spice')){
    // Saved copies of the original shipped encounter still carry its placeholder motions.
    const [a,b]=settings.positions;
    if(a?.name==='Face to face'&&a.hostMotion==='talk'&&a.playerMotion==='look'&&
       b?.name==='Side by side'&&b.hostMotion==='dance'&&b.playerMotion==='dance'){
-    settings={...settings,positions:[{name:'Top',hostMotion:'PgF',playerMotion:'PgF'},
+    settings={...settings,positions:[{name:'Top',hostMotion:'PgF',playerMotion:'PgM'},
      {name:'Bottom',hostMotion:'CowgirlF',playerMotion:'CowgirlM'}]};
    }
-   if(settings.positions.every(p=>['Top','Bottom'].includes(p.name)))return bedGathering(run,settings);
+  }
+  if(settings.positions.every(p=>(p.hostMotion==='PgF'&&['PgF','PgM'].includes(p.playerMotion))||
+     (p.hostMotion==='CowgirlF'&&p.playerMotion==='CowgirlM'))){
+   return bedGathering(run,{...settings,positions:settings.positions.map(p=>p.hostMotion==='PgF'?{...p,playerMotion:'PgM'}:p)});
   }
   let position=0;
   const positions=settings.positions.map(p=>p.name);
@@ -1004,7 +1065,10 @@
   if(!actor)throw Error('Add a cast member in the editor.');
   if(node.exchanges){
    if(node.approach){
-    await until(()=>typeof walker!=='undefined'&&walker&&Math.hypot(actor.parent.position.x-walker.x,actor.parent.position.z-walker.z)<7,run.signal);
+    const meeting=run.graph.playtest;
+    await until(()=>typeof walker!=='undefined'&&walker&&
+     (Math.hypot(actor.parent.position.x-walker.x,actor.parent.position.z-walker.z)<7||
+      meeting&&Math.hypot(meeting.x-walker.x,meeting.z-walker.z)<run.graph.conditions.radius),run.signal);
     const aim={x:walker.x,z:walker.z},angle=walker.yaw||0;
     const targets=[...run.cast.keys()].map((_,i)=>{
      const offset=(i-(run.cast.size-1)/2)*1.15;
@@ -1196,7 +1260,13 @@
   checking=true;
   try{
    const now=Date.now();
-   if(now>=refreshAt){refreshAt=now+60000;catalog=(await root.VoidNetwork.request('chance-encounters')).encounters;}
+   if(now>=refreshAt){
+    refreshAt=now+60000;catalog=(await root.VoidNetwork.request('chance-encounters')).encounters;
+    if(catalog.some(g=>g.id==='street-tacos'&&g.nodes.some(n=>n.gathering&&!n.gathering.spectator))){
+     const response=await fetch('void-runner/chance-encounter-street-tacos.json');
+     if(response.ok){const seed=await response.json();catalog=catalog.map(g=>root.VoidChanceEncounter.upgradeStreetTacos(g,seed));}
+    }
+   }
    for(const graph of catalog||[]){
     const c=graph.conditions,p=graph.playtest;
     const trigger=c.startTrigger||{},visit=root.VoidChanceEncounter.isVisitTrigger(trigger.kind);
@@ -1258,7 +1328,7 @@
   else position=[run.graph.playtest.x,1,run.graph.playtest.z];
   return position?{position,quarter,key:'encounter:'+run.graph.id+'|'+run.node.id,label:run.node.name,encounter:true}:null;
  }
- root.VoidEncounterGame={recordStartEvent,playtest,stop,journal,waypoint,prepareApartment,setTracked(value){if(running?.participating)running.tracked=value;},playerStep(w){
+ root.VoidEncounterGame={recordStartEvent,playtest,stop,journal,waypoint,prepareApartment,prepareVisitRoom:def=>running?.prepareVisitRoom?.(def),setTracked(value){if(running?.participating)running.tracked=value;},playerStep(w){
    const view=running?.castView;
    if(view&&view.w===w&&walkingLocation===view.scene&&!view.head.isDisposed()){
     view.head.computeWorldMatrix(true);

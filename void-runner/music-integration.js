@@ -20,6 +20,8 @@
    const stats=flying?VoidFlightCraft.stats():null;
    // On foot but not in plain walking (a panel open, a short hand-over between rooms): the music stays with where the player stands.
    const onFoot=walking||(!!walkingLocation&&!!walker&&!flying&&mode!=='menu');
+   const exterior=onFoot&&walkingLocation.apartment&&globalThis.VoidApartments?.visit?.door;
+   const quayInterior=exterior?.scene==='planet-low-quay';
    const c={
     mode:mode==='menu'?'menu':flying?'play':walking?'walking':'dock',
     location:state?.location,
@@ -30,13 +32,13 @@
     danger:flying&&stats&&hp<stats.hull*.25,
     dialogue:mode==='dialogue'||globalThis.VoidRelayRadio?.speaking===true,conversation:onFoot&&!!globalThis.VoidConversationUI?.isOpen,
     battle:flying&&!!globalThis.VoidFactionBattleState?.(),
-    layoutKind:onFoot?walkingLocation.kind:null,place:onFoot?walkingLocation.id:null,
+    layoutKind:onFoot?walkingLocation.kind:null,place:quayInterior?exterior.scene:onFoot?walkingLocation.id:null,
     under:onFoot&&walkingLocation?.area==='street'&&walkingLocation?.quarter==='underground',
-    walker:onFoot?{x:walker.x,z:walker.z}:null
+    walker:quayInterior?{x:exterior.x,z:exterior.z}:onFoot?{x:walker.x,z:walker.z}:null
    };
    // The nightclub's own sound (ncz-club-audio.js) decides how much of the city's music is left around it; the score keeps playing underneath.
    const club=globalThis.VoidClubAudio?.update({active:walking&&state?.location==='earth',dt,walker:walking?{x:walker.x,z:walker.z,yaw:walker.yaw}:null,doorOpen:!!globalThis.VoidNeoChinatown?.nightclub?.isOpen?.()}),target=D.step(director,c,dt);
-   target.cityLevel=club?.city??1;
+   target.cityLevel=quayInterior?(walkingLocation.part==='hall'?.48:.30):(club?.city??1);
    // A conversation comes first: the music steps back a little while anyone is talking on voice chat, as it does for a spoken line.
    const talk=globalThis.VoidVoice;if(talk&&(talk.talking||talk.speaking?.length))target.duck=Math.max(target.duck||0,D.config.dialogueDuck);
    if(target.style==='low-quay-city'&&VoidAudio.voiceStatus?.active)target.duck=Math.max(target.duck||0,D.config.dialogueDuck);

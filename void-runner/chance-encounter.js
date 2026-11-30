@@ -435,6 +435,17 @@
      !Number.isFinite(visit.reminderSeconds)||visit.reminderSeconds<1||!validExchange(visit.waitExchanges)))
      errors.push('Choose a valid apartment, following distances and waiting dialogue.');
     const gathering=node.gathering;
+    const watcher=gathering?.spectator;
+    if(watcher){
+     if(!Number.isFinite(watcher.minSeconds)||watcher.minSeconds<1||!Number.isFinite(watcher.maxSeconds)||
+        watcher.maxSeconds<watcher.minSeconds||!Number.isFinite(watcher.flirtPercent)||watcher.flirtPercent<0||watcher.flirtPercent>100)
+      errors.push('Check spectator pause lengths and probability.');
+     for(const id of Object.keys(gathering.hosts||{})){
+      const p=watcher.playlists?.[id];
+      if(![p?.flirt,p?.comedy].every(pool=>Array.isArray(pool)&&pool.length&&pool.every(row=>row?.speaker===id&&typeof row.text==='string'&&row.text.trim())))
+       errors.push('Choose spectator lines spoken by '+id+'.');
+     }
+    }
     if(gathering&&(!Array.isArray(gathering.positions)||gathering.positions.length!==2||
      !gathering.positions.every(p=>p&&[p.name,p.hostMotion,p.playerMotion].every(s=>typeof s==='string'&&s.trim()))||
      !gathering.hosts||Object.keys(gathering.hosts).length!==2||
@@ -539,7 +550,21 @@
   if(graph?.id!=='dropped-cardkey'||graph.waitingDialogueConfigured===true||!Array.isArray(graph.dialogue)||graph.dialogue.some(l=>l.id.startsWith('lace_wait_'))||graph.dialogue.length>=100)return graph;
   return {...graph,dialogue:[...graph.dialogue,{id:'lace_wait_01',speaker:'lace',text:'Still with me? Tell me what you want to do.',tags:'',delay:12,animation:''}]};
  }
- const api={kinds,startTriggers,isVisitTrigger,validate,spokenText,lineSeconds,timing,soundLists,soundProblems,previewSoundProblems,importedSoundHash,playSound,soundTimeline,withSounds,soundsFor,castLocations,matchesScene,castProblems,castAsset,castExchange,validAnimationSpeed,animationSpeedProblems,createRun,withWaitingDialogue,dialogueSections,playlist,playlistSegments,runPlaylist,completionOptions,branchPlaylist,isRepeat,chooseBranch};
+ function upgradeStreetTacos(graph,seed){
+  if(graph?.id!=='street-tacos'||!seed)return graph;
+  const node=graph.nodes.find(n=>n.gathering?.hosts?.sugar&&n.gathering.hosts.spice);
+  if(!node||Object.hasOwn(node.gathering,'spectator'))return graph;
+  const defaults=seed.nodes.find(n=>n.gathering)?.gathering.spectator;
+  if(!defaults)return graph;
+  const copy=structuredClone(graph);
+  copy.nodes.find(n=>n.id===node.id).gathering.spectator=structuredClone(defaults);
+  for(const actor of copy.cast){
+   const old=actor.id==='sugar'?437.3:actor.id==='spice'?442.7:null;
+   if(actor.x===13.2&&actor.z===old){const start=seed.cast.find(a=>a.id===actor.id);actor.x=start.x;actor.z=start.z;}
+  }
+  return copy;
+ }
+ const api={upgradeStreetTacos,kinds,startTriggers,isVisitTrigger,validate,spokenText,lineSeconds,timing,soundLists,soundProblems,previewSoundProblems,importedSoundHash,playSound,soundTimeline,withSounds,soundsFor,castLocations,matchesScene,castProblems,castAsset,castExchange,validAnimationSpeed,animationSpeedProblems,createRun,withWaitingDialogue,dialogueSections,playlist,playlistSegments,runPlaylist,completionOptions,branchPlaylist,isRepeat,chooseBranch};
  if(typeof module!=='undefined'&&module.exports)module.exports=api;
  root.VoidChanceEncounter=api;
 })(globalThis);

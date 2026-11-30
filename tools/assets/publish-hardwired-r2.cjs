@@ -3,8 +3,7 @@ const crypto = require('node:crypto');
 const fs = require('node:fs/promises');
 const path = require('node:path');
 
-const name = 'hardwired-ike.vrpak';
-const file = 'void-runner/assets/models/crowd/' + name;
+
 const origin = 'https://thedarknetdistrict.com';
 const hash = data => crypto.createHash('sha256').update(data).digest('hex');
 
@@ -14,7 +13,12 @@ async function publish() {
     throw Error('Configure the R2 account and both bucket-scoped Actions secrets');
   }
   const manifest = JSON.parse(await fs.readFile('_site/void-runner/asset-manifest.json', 'utf8'));
-  const entry = manifest[file];
+  for(const name of await fs.readdir(HARDWIRED_R2_STAGE)){
+    const matches=Object.values(manifest).filter(e=>e.key?.endsWith('/'+name));
+    if(matches.length!==1)throw Error('Ambiguous staged asset '+name);
+    await publishFile(name,matches[0]);
+  }
+  async function publishFile(name,entry){
   const staged = path.join(HARDWIRED_R2_STAGE, name);
   const data = await fs.readFile(staged);
   const digest = hash(data);
@@ -43,6 +47,7 @@ async function publish() {
     throw Error('Public R2 asset or CORS check failed');
   }
   console.log('Verified ' + data.length + ' sealed bytes on Cloudflare R2');
+  }
 }
 
 publish().catch(error => { console.error(error.message); process.exitCode = 1; });

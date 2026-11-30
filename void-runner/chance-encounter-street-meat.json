@@ -1,0 +1,830 @@
+{
+  "id": "street-meat",
+  "name": "Street Meat",
+  "enabled": true,
+  "start": "opening",
+  "cast": [
+    {
+      "id": "sterling",
+      "name": "Sterling",
+      "motionSource": "npc-hacker",
+      "model": "npc-sterling",
+      "idle": "idle",
+      "x": -27.2,
+      "y": 0,
+      "z": 430.5,
+      "yaw": 0,
+      "scale": 1.079
+    },
+    {
+      "id": "dash",
+      "name": "Dash",
+      "motionSource": "npc-hacker",
+      "model": "npc-dash",
+      "idle": "idle",
+      "x": -26.3,
+      "y": 0,
+      "z": 428.8,
+      "yaw": 3.141592653589793,
+      "scale": 0.927
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "lace_arrival_meat_01",
+      "speaker": "sterling",
+      "text": "Fancy a street dog? They're pretty generous with the portions around here."
+    },
+    {
+      "id": "lace_arrival_meat_02",
+      "speaker": "sterling",
+      "text": "Why settle for one when you could have two?"
+    },
+    {
+      "id": "lace_arrival_meat_03",
+      "speaker": "sterling",
+      "text": "You look like someone who appreciates a good sausage."
+    },
+    {
+      "id": "lace_arrival_meat_04",
+      "speaker": "sterling",
+      "text": "The best meat in Low Quay isn't necessarily on the menu."
+    },
+    {
+      "id": "lace_arrival_meat_05",
+      "speaker": "sterling",
+      "text": "Don't let the cheap buns fool you. It's what's inside that counts."
+    },
+    {
+      "id": "lace_arrival_meat_06",
+      "speaker": "sterling",
+      "text": "Something caught your eye, sweetheart?"
+    },
+    {
+      "id": "lace_arrival_meat_07",
+      "speaker": "sterling",
+      "text": "We could recommend a couple of house specials."
+    },
+    {
+      "id": "lace_arrival_meat_08",
+      "speaker": "sterling",
+      "text": "Hungry? We know somewhere a little more private."
+    },
+    {
+      "id": "lace_arrival_meat_09",
+      "speaker": "sterling",
+      "text": "The secret menu is reserved for attractive customers."
+    },
+    {
+      "id": "lace_arrival_meat_10",
+      "speaker": "sterling",
+      "text": "Good company, generous portions. What more could you want?"
+    },
+    {
+      "id": "lace_arrival_meat_11",
+      "speaker": "dash",
+      "text": "Careful. Not everybody can handle a footlong."
+    },
+    {
+      "id": "lace_arrival_meat_12",
+      "speaker": "dash",
+      "text": "You ordering something or just admiring the merchandise?"
+    },
+    {
+      "id": "lace_arrival_meat_13",
+      "speaker": "dash",
+      "text": "Forget the tacos across the street. Come see what you're missing."
+    },
+    {
+      "id": "lace_arrival_meat_14",
+      "speaker": "dash",
+      "text": "They charge extra for jumbo here. Fucking capitalism."
+    },
+    {
+      "id": "lace_arrival_meat_15",
+      "speaker": "dash",
+      "text": "What's the matter? Too much meat on the menu?"
+    },
+    {
+      "id": "lace_arrival_meat_16",
+      "speaker": "dash",
+      "text": "Don't worry. We don't judge your appetite."
+    },
+    {
+      "id": "lace_arrival_meat_17",
+      "speaker": "dash",
+      "text": "The buns are optional, apparently."
+    },
+    {
+      "id": "lace_arrival_meat_18",
+      "speaker": "dash",
+      "text": "You've got good taste. You're looking in our direction."
+    },
+    {
+      "id": "lace_arrival_meat_19",
+      "speaker": "dash",
+      "text": "Two dogs, one customer. Sounds like a profitable evening."
+    },
+    {
+      "id": "lace_arrival_meat_20",
+      "speaker": "dash",
+      "text": "Corporate regulations say we're supposed to advertise responsibly. Fuck that."
+    },
+    {
+      "id": "lace_arrival_meat_21",
+      "speaker": "sterling",
+      "text": "Think they've got room for two?"
+    },
+    {
+      "id": "lace_arrival_meat_22",
+      "speaker": "dash",
+      "text": "They haven't even seen the specials yet."
+    },
+    {
+      "id": "lace_arrival_meat_23",
+      "speaker": "sterling",
+      "text": "Would you recommend the regular or the jumbo?"
+    },
+    {
+      "id": "lace_arrival_meat_24",
+      "speaker": "dash",
+      "text": "Why insult them with the regular?"
+    },
+    {
+      "id": "lace_arrival_meat_25",
+      "speaker": "sterling",
+      "text": "Sugar and Spice are working the other side of the food court again."
+    },
+    {
+      "id": "lace_arrival_meat_26",
+      "speaker": "dash",
+      "text": "Let them sell their tacos. We've got our own clientele."
+    },
+    {
+      "id": "lace_arrival_meat_27",
+      "speaker": "sterling",
+      "text": "You know what they say about Between the Buns?"
+    },
+    {
+      "id": "lace_arrival_meat_28",
+      "speaker": "dash",
+      "text": "Best damn meat in the district."
+    },
+    {
+      "id": "lace_arrival_meat_29",
+      "speaker": "sterling",
+      "text": "Should we offer our new friend the two-for-one special?"
+    },
+    {
+      "id": "lace_arrival_meat_30",
+      "speaker": "dash",
+      "text": "Depends. How adventurous are they?"
+    },
+    {
+      "id": "lace_arrival_meat_31",
+      "speaker": "sterling",
+      "text": "We should probably stop harassing the customers."
+    },
+    {
+      "id": "lace_arrival_meat_32",
+      "speaker": "dash",
+      "text": "It's called marketing, asshole."
+    },
+    {
+      "id": "lace_arrival_meat_33",
+      "speaker": "sterling",
+      "text": "Have you ever tried the street tacos across the way?"
+    },
+    {
+      "id": "lace_arrival_meat_34",
+      "speaker": "dash",
+      "text": "Yeah. Personally, I prefer the sausage."
+    },
+    {
+      "id": "lace_arrival_meat_35",
+      "speaker": "sterling",
+      "text": "Our apartment's just around the corner. Want to join us?"
+    },
+    {
+      "id": "lace_arrival_meat_36",
+      "speaker": "dash",
+      "text": "Better company, no queues, and considerably more privacy."
+    },
+    {
+      "id": "lace_arrival_meat_37",
+      "speaker": "dash",
+      "text": "We're heading home. You're welcome to come along."
+    },
+    {
+      "id": "lace_arrival_meat_38",
+      "speaker": "sterling",
+      "text": "Consider it an invitation to the secret menu."
+    },
+    {
+      "id": "lace_arrival_meat_39",
+      "speaker": "sterling",
+      "text": "How about we continue this conversation somewhere quieter?"
+    },
+    {
+      "id": "lace_arrival_meat_40",
+      "speaker": "dash",
+      "text": "Unless you'd rather spend your evening staring at hotdogs."
+    },
+    {
+      "id": "lace_arrival_meat_41",
+      "speaker": "sterling",
+      "text": "Right this way, sweetheart."
+    },
+    {
+      "id": "lace_arrival_meat_42",
+      "speaker": "dash",
+      "text": "Here we are. Make yourself at home."
+    },
+    {
+      "id": "lace_arrival_meat_43",
+      "speaker": "sterling",
+      "text": "So, who do you like more?"
+    },
+    {
+      "id": "lace_arrival_meat_44",
+      "speaker": "sterling",
+      "text": "Come here, sweetheart."
+    },
+    {
+      "id": "lace_arrival_meat_45",
+      "speaker": "dash",
+      "text": "Knew you had good taste."
+    },
+    {
+      "id": "lace_arrival_meat_46",
+      "speaker": "sterling",
+      "text": "See you around the stand."
+    },
+    {
+      "id": "lace_arrival_meat_47",
+      "speaker": "dash",
+      "text": "Suit yourself. Catch you later."
+    },
+    {
+      "id": "lace_arrival_meat_48",
+      "speaker": "sterling",
+      "text": "Still with us? We'll wait here."
+    },
+    {
+      "id": "lace_arrival_meat_49",
+      "speaker": "dash",
+      "text": "Sure. Let's switch."
+    }
+  ],
+  "conditions": {
+    "chance": 100,
+    "intervalSeconds": 120,
+    "radius": 7,
+    "repeatable": false,
+    "quarter": "oldtown"
+  },
+  "playtest": {
+    "scene": "planet-low-quay",
+    "quarter": "oldtown",
+    "delaySeconds": 0,
+    "x": -28.2,
+    "z": 440,
+    "yaw": -1.5707963267948966,
+    "pitch": 0
+  },
+  "nodes": [
+    {
+      "id": "opening",
+      "kind": "cast",
+      "name": "Street Tacos at Taco Socket",
+      "speaker": "sterling",
+      "approach": true,
+      "exchanges": [
+        [
+          "lace_arrival_meat_01"
+        ],
+        [
+          "lace_arrival_meat_02"
+        ],
+        [
+          "lace_arrival_meat_03"
+        ],
+        [
+          "lace_arrival_meat_04"
+        ],
+        [
+          "lace_arrival_meat_05"
+        ],
+        [
+          "lace_arrival_meat_06"
+        ],
+        [
+          "lace_arrival_meat_07"
+        ],
+        [
+          "lace_arrival_meat_08"
+        ],
+        [
+          "lace_arrival_meat_09"
+        ],
+        [
+          "lace_arrival_meat_10"
+        ],
+        [
+          "lace_arrival_meat_11"
+        ],
+        [
+          "lace_arrival_meat_12"
+        ],
+        [
+          "lace_arrival_meat_13"
+        ],
+        [
+          "lace_arrival_meat_14"
+        ],
+        [
+          "lace_arrival_meat_15"
+        ],
+        [
+          "lace_arrival_meat_16"
+        ],
+        [
+          "lace_arrival_meat_17"
+        ],
+        [
+          "lace_arrival_meat_18"
+        ],
+        [
+          "lace_arrival_meat_19"
+        ],
+        [
+          "lace_arrival_meat_20"
+        ],
+        [
+          "lace_arrival_meat_21",
+          "lace_arrival_meat_22"
+        ],
+        [
+          "lace_arrival_meat_23",
+          "lace_arrival_meat_24"
+        ],
+        [
+          "lace_arrival_meat_25",
+          "lace_arrival_meat_26"
+        ],
+        [
+          "lace_arrival_meat_27",
+          "lace_arrival_meat_28"
+        ],
+        [
+          "lace_arrival_meat_29",
+          "lace_arrival_meat_30"
+        ],
+        [
+          "lace_arrival_meat_31",
+          "lace_arrival_meat_32"
+        ],
+        [
+          "lace_arrival_meat_33",
+          "lace_arrival_meat_34"
+        ]
+      ],
+      "edges": [
+        {
+          "to": "invite"
+        }
+      ]
+    },
+    {
+      "id": "invite",
+      "kind": "cast",
+      "name": "Invitation",
+      "speaker": "sterling",
+      "waitForPlayer": false,
+      "exchanges": [
+        [
+          "lace_arrival_meat_35",
+          "lace_arrival_meat_36"
+        ],
+        [
+          "lace_arrival_meat_37",
+          "lace_arrival_meat_38"
+        ],
+        [
+          "lace_arrival_meat_39",
+          "lace_arrival_meat_40"
+        ]
+      ],
+      "edges": [
+        {
+          "to": "answer"
+        }
+      ]
+    },
+    {
+      "id": "answer",
+      "kind": "choice",
+      "name": "Go with Sterling and Dash?",
+      "edges": [
+        {
+          "label": "Go with Sterling and Dash",
+          "to": "accept"
+        },
+        {
+          "label": "Decline their invitation",
+          "to": "decline"
+        }
+      ]
+    },
+    {
+      "id": "accept",
+      "kind": "cast",
+      "name": "Accept the invitation",
+      "waitForPlayer": false,
+      "exchanges": [
+        [
+          "lace_arrival_meat_41"
+        ]
+      ],
+      "edges": [
+        {
+          "to": "visit"
+        }
+      ]
+    },
+    {
+      "id": "visit",
+      "kind": "cast",
+      "name": "Follow Sterling and Dash home",
+      "waitForPlayer": false,
+      "exchanges": [
+        [
+          "lace_arrival_meat_42"
+        ]
+      ],
+      "edges": [
+        {
+          "to": "favorite"
+        }
+      ],
+      "visit": {
+        "door": "apt-low-quay-106",
+        "slot": 0,
+        "waitDistance": 8,
+        "resumeDistance": 5,
+        "reminderSeconds": 24,
+        "waitExchanges": [
+          [
+            "lace_arrival_meat_48"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "favorite",
+      "kind": "cast",
+      "name": "Meet the hosts",
+      "waitForPlayer": false,
+      "exchanges": [
+        [
+          "lace_arrival_meat_43"
+        ]
+      ],
+      "edges": [
+        {
+          "to": "pick"
+        }
+      ]
+    },
+    {
+      "id": "pick",
+      "kind": "choice",
+      "name": "Who do you like more?",
+      "edges": [
+        {
+          "label": "Sterling",
+          "to": "pick-sterling"
+        },
+        {
+          "label": "Dash",
+          "to": "pick-dash"
+        }
+      ]
+    },
+    {
+      "id": "pick-sterling",
+      "kind": "cast",
+      "name": "Sterling’s answer",
+      "waitForPlayer": false,
+      "exchanges": [
+        [
+          "lace_arrival_meat_44"
+        ]
+      ],
+      "edges": [
+        {
+          "to": "gather"
+        }
+      ],
+      "host": "sterling"
+    },
+    {
+      "id": "pick-dash",
+      "kind": "cast",
+      "name": "Dash’s answer",
+      "waitForPlayer": false,
+      "exchanges": [
+        [
+          "lace_arrival_meat_45"
+        ]
+      ],
+      "edges": [
+        {
+          "to": "gather"
+        }
+      ],
+      "host": "dash"
+    },
+    {
+      "id": "gather",
+      "kind": "cast",
+      "name": "Spend time together",
+      "waitForPlayer": false,
+      "exchanges": [
+        [
+          "lace_arrival_meat_46"
+        ]
+      ],
+      "edges": [
+        {
+          "to": "end"
+        }
+      ],
+      "gathering": {
+        "spectator": {
+          "minSeconds": 15,
+          "maxSeconds": 35,
+          "flirtPercent": 80,
+          "playlists": {
+            "sterling": {
+              "flirt": [
+                {
+                  "id": "meat_watch_sterling_1",
+                  "speaker": "sterling",
+                  "tags": "[playfully jealous]",
+                  "text": "Well, somebody's getting all the attention tonight."
+                },
+                {
+                  "id": "meat_watch_sterling_2",
+                  "speaker": "sterling",
+                  "tags": "[flirty]",
+                  "text": "Don't forget you've got another handsome option over here."
+                },
+                {
+                  "id": "meat_watch_sterling_3",
+                  "speaker": "sterling",
+                  "tags": "[chuckles]",
+                  "text": "Someone's looking rather pleased with himself."
+                },
+                {
+                  "id": "meat_watch_sterling_4",
+                  "speaker": "sterling",
+                  "tags": "[teasing]",
+                  "text": "And here I thought I was the premium special."
+                },
+                {
+                  "id": "meat_watch_sterling_6",
+                  "speaker": "sterling",
+                  "tags": "[playfully]",
+                  "text": "You two look like you're having way too much fun."
+                },
+                {
+                  "id": "meat_watch_sterling_7",
+                  "speaker": "sterling",
+                  "tags": "[sarcastically]",
+                  "text": "Apparently, I'm just here for decorative purposes."
+                },
+                {
+                  "id": "meat_watch_sterling_8",
+                  "speaker": "sterling",
+                  "tags": "[flirty]",
+                  "text": "That smile looks good on you, sweetheart."
+                },
+                {
+                  "id": "meat_watch_sterling_9",
+                  "speaker": "sterling",
+                  "tags": "[playfully jealous]",
+                  "text": "Next time, I'm choosing who we invite home."
+                },
+                {
+                  "id": "meat_watch_sterling_11",
+                  "speaker": "sterling",
+                  "tags": "[amused]",
+                  "text": "He's never going to let me forget this."
+                },
+                {
+                  "id": "meat_watch_sterling_13",
+                  "speaker": "sterling",
+                  "tags": "[teasing]",
+                  "text": "Careful. Compliment him once and he'll remember it for a fucking year."
+                }
+              ],
+              "comedy": [
+                {
+                  "id": "meat_watch_sterling_5",
+                  "speaker": "sterling",
+                  "tags": "[laughs]",
+                  "text": "Should've stayed at the hotdog stand. At least there I get tips."
+                },
+                {
+                  "id": "meat_watch_sterling_10",
+                  "speaker": "sterling",
+                  "tags": "[chuckles]",
+                  "text": "So much for the two-for-one special."
+                },
+                {
+                  "id": "meat_watch_sterling_12",
+                  "speaker": "sterling",
+                  "tags": "[sighs]",
+                  "text": "I should've brought a beer."
+                },
+                {
+                  "id": "meat_watch_sterling_14",
+                  "speaker": "sterling",
+                  "tags": "[laughs]",
+                  "text": "Even the vending machines in Low Quay get more attention than me."
+                },
+                {
+                  "id": "meat_watch_sterling_15",
+                  "speaker": "sterling",
+                  "tags": "[sarcastically]",
+                  "text": "I could've beaten my high score in Hotel Headshots by now."
+                },
+                {
+                  "id": "meat_watch_sterling_16",
+                  "speaker": "sterling",
+                  "tags": "[laughs]",
+                  "text": "Maybe I should've challenged you to Hotel Headshots instead. At least I'd have a chance of winning."
+                }
+              ]
+            },
+            "dash": {
+              "flirt": [
+                {
+                  "id": "meat_watch_dash_1",
+                  "speaker": "dash",
+                  "tags": "[sarcastically]",
+                  "text": "Oh, for fuck's sake. Look at that smug bastard."
+                },
+                {
+                  "id": "meat_watch_dash_2",
+                  "speaker": "dash",
+                  "tags": "[playfully jealous]",
+                  "text": "Enjoy being the house special while it lasts."
+                },
+                {
+                  "id": "meat_watch_dash_3",
+                  "speaker": "dash",
+                  "tags": "[flirty]",
+                  "text": "Don't forget there's a premium option available."
+                },
+                {
+                  "id": "meat_watch_dash_5",
+                  "speaker": "dash",
+                  "tags": "[teasing]",
+                  "text": "Look at Romeo over here."
+                },
+                {
+                  "id": "meat_watch_dash_7",
+                  "speaker": "dash",
+                  "tags": "[playfully impatient]",
+                  "text": "Should I go order another hotdog while I wait?"
+                },
+                {
+                  "id": "meat_watch_dash_10",
+                  "speaker": "dash",
+                  "tags": "[flirty]",
+                  "text": "You've got good taste. Not perfect taste, obviously."
+                },
+                {
+                  "id": "meat_watch_dash_11",
+                  "speaker": "dash",
+                  "tags": "[playfully jealous]",
+                  "text": "I'm beginning to think inviting you over was his best idea and my worst."
+                },
+                {
+                  "id": "meat_watch_dash_12",
+                  "speaker": "dash",
+                  "tags": "[teasing]",
+                  "text": "Don't get too comfortable being everybody's favorite."
+                }
+              ],
+              "comedy": [
+                {
+                  "id": "meat_watch_dash_4",
+                  "speaker": "dash",
+                  "tags": "[laughs]",
+                  "text": "Apparently, I'm the fucking entertainment committee."
+                },
+                {
+                  "id": "meat_watch_dash_6",
+                  "speaker": "dash",
+                  "tags": "[mockingly]",
+                  "text": "Congratulations, asshole. You won the sausage popularity contest."
+                },
+                {
+                  "id": "meat_watch_dash_8",
+                  "speaker": "dash",
+                  "tags": "[chuckles]",
+                  "text": "This is why we should've advertised a combo meal."
+                },
+                {
+                  "id": "meat_watch_dash_9",
+                  "speaker": "dash",
+                  "tags": "[sarcastically]",
+                  "text": "Next time, we're settling this with a game of Hotel Headshots."
+                },
+                {
+                  "id": "meat_watch_dash_13",
+                  "speaker": "dash",
+                  "tags": "[amused]",
+                  "text": "Between the Buns should sponsor this apartment."
+                },
+                {
+                  "id": "meat_watch_dash_14",
+                  "speaker": "dash",
+                  "tags": "[sarcastically]",
+                  "text": "Great. Another evening of unpaid customer service."
+                },
+                {
+                  "id": "meat_watch_dash_15",
+                  "speaker": "dash",
+                  "tags": "[sighs]",
+                  "text": "Should've gone to the fucking arcade."
+                },
+                {
+                  "id": "meat_watch_dash_16",
+                  "speaker": "dash",
+                  "tags": "[laughs]",
+                  "text": "Even Hotel Headshots has a multiplayer option. Just saying."
+                }
+              ]
+            }
+          }
+        },
+        "positions": [
+          {
+            "name": "Top",
+            "hostMotion": "PgF",
+            "playerMotion": "PgM"
+          },
+          {
+            "name": "Bottom",
+            "hostMotion": "CowgirlF",
+            "playerMotion": "CowgirlM"
+          }
+        ],
+        "hosts": {
+          "sterling": [
+            [
+              "lace_arrival_meat_44"
+            ]
+          ],
+          "dash": [
+            [
+              "lace_arrival_meat_45"
+            ]
+          ]
+        },
+        "positionExchanges": [
+          [
+            "lace_arrival_meat_49"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "decline",
+      "kind": "cast",
+      "name": "Decline the invitation",
+      "speaker": "sterling",
+      "waitForPlayer": false,
+      "exchanges": [
+        [
+          "lace_arrival_meat_47"
+        ]
+      ],
+      "edges": [
+        {
+          "to": "end"
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "kind": "end",
+      "name": "End encounter",
+      "edges": []
+    }
+  ]
+}

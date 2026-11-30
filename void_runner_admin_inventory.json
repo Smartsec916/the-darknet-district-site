@@ -898,6 +898,7 @@
       "npc-cyber-pvc",
       "npc-cyber-respirator",
       "npc-cyber-samurai",
+      "npc-dash",
       "npc-dax",
       "npc-elder-f",
       "npc-enforcer",
@@ -931,6 +932,7 @@
       "npc-sable",
       "npc-se7en",
       "npc-security",
+      "npc-sterling",
       "npc-student",
       "npc-tacta",
       "npc-tavi",
@@ -18204,11 +18206,23 @@
         "biz-main-e-145": "far-south",
         "biz-corp-s-40": null,
         "apt-low-quay-102": null,
+        "apt-low-quay-108": null,
+        "apt-low-quay-110": null,
         "apt-low-quay-101": null,
+        "apt-low-quay-107": null,
+        "apt-low-quay-109": null,
         "apt-low-quay-104": null,
+        "apt-low-quay-112": null,
+        "apt-low-quay-114": null,
         "apt-low-quay-103": null,
+        "apt-low-quay-111": null,
+        "apt-low-quay-113": null,
         "apt-low-quay-106": null,
-        "apt-low-quay-105": null
+        "apt-low-quay-116": null,
+        "apt-low-quay-118": null,
+        "apt-low-quay-105": null,
+        "apt-low-quay-115": null,
+        "apt-low-quay-117": null
       }
     }
   },
@@ -18629,6 +18643,18 @@
         "hair": false,
         "hats": []
       },
+      "npc-dash": {
+        "licensed": false,
+        "street": false,
+        "whole": true,
+        "parts": [],
+        "colours": [
+          "*"
+        ],
+        "gear": null,
+        "hair": false,
+        "hats": []
+      },
       "npc-dax": {
         "licensed": true,
         "street": false,
@@ -19014,6 +19040,18 @@
         "hats": []
       },
       "npc-security": {
+        "licensed": false,
+        "street": false,
+        "whole": true,
+        "parts": [],
+        "colours": [
+          "*"
+        ],
+        "gear": null,
+        "hair": false,
+        "hats": []
+      },
+      "npc-sterling": {
         "licensed": false,
         "street": false,
         "whole": true,
@@ -34009,6 +34047,272 @@
           }
         }
       },
+      "npc-dash": {
+        "licensed": false,
+        "walk": false,
+        "adultOk": true,
+        "movable": {
+          "actions": [
+            "wait",
+            "idle",
+            "look",
+            "talk",
+            "sit-knees"
+          ],
+          "animationLists": [
+            0
+          ],
+          "pathOnly": [
+            "walk-on"
+          ]
+        },
+        "gestures": [
+          "idle",
+          "Walking",
+          "talk",
+          "look",
+          "dance",
+          "floor-knees",
+          "ac-sit-bench-1",
+          "ac-sit-bench-4",
+          "ac-stand-curve-2",
+          "ac-stand-curve-3",
+          "ac-ground-pose-2",
+          "ac-ground-pose-3",
+          "ac-ground-pose-4",
+          "ac-sensual-dance-3",
+          "ac-sensual-movement-1",
+          "ac-3sit-chat-g1-f1",
+          "ac-3sit-chat-drink-g2-f2",
+          "ac-3sit-chat-drink-g2-f3",
+          "ac-cuddle-kiss-f",
+          "ac-sit-cuddle-hug-f"
+        ],
+        "escort": {
+          "stops": [],
+          "stopsByArea": {
+            "avenue": [],
+            "oldtown": [],
+            "far-south": [],
+            "outskirts": [],
+            "port": [],
+            "district": [],
+            "milked": [],
+            "underground": [],
+            "corporate": [],
+            "temple": []
+          },
+          "cab": false,
+          "into": true,
+          "restrictedRooms": true,
+          "reach": {
+            "avenue": [
+              "avenue",
+              "district",
+              "far-south",
+              "oldtown",
+              "outskirts",
+              "port",
+              "underground"
+            ],
+            "oldtown": [
+              "avenue",
+              "district",
+              "far-south",
+              "oldtown",
+              "outskirts",
+              "port",
+              "underground"
+            ],
+            "far-south": [
+              "avenue",
+              "district",
+              "far-south",
+              "oldtown",
+              "outskirts",
+              "port",
+              "underground"
+            ],
+            "outskirts": [
+              "avenue",
+              "district",
+              "far-south",
+              "oldtown",
+              "outskirts",
+              "port",
+              "underground"
+            ],
+            "port": [
+              "avenue",
+              "district",
+              "far-south",
+              "oldtown",
+              "outskirts",
+              "port",
+              "underground"
+            ],
+            "district": [
+              "avenue",
+              "district",
+              "far-south",
+              "oldtown",
+              "outskirts",
+              "port",
+              "underground"
+            ],
+            "milked": [
+              "milked"
+            ],
+            "underground": [
+              "avenue",
+              "district",
+              "far-south",
+              "oldtown",
+              "outskirts",
+              "port",
+              "underground"
+            ],
+            "corporate": [
+              "corporate"
+            ],
+            "temple": [
+              "temple"
+            ]
+          }
+        },
+        "adult": {
+          "movable": {
+            "actions": [
+              "wait",
+              "idle",
+              "look",
+              "talk",
+              "sit-knees"
+            ],
+            "animationLists": [
+              0,
+              71
+            ],
+            "pathOnly": [
+              "walk-on"
+            ]
+          },
+          "gestures": [
+            "idle",
+            "Walking",
+            "talk",
+            "look",
+            "dance",
+            "floor-knees",
+            "ac-sit-bench-1",
+            "ac-sit-bench-4",
+            "ac-stand-curve-2",
+            "ac-stand-curve-3",
+            "ac-ground-pose-2",
+            "ac-ground-pose-3",
+            "ac-ground-pose-4",
+            "ac-sensual-dance-3",
+            "ac-sensual-movement-1",
+            "ac-3sit-chat-g1-f1",
+            "ac-3sit-chat-drink-g2-f2",
+            "ac-3sit-chat-drink-g2-f3",
+            "ac-cuddle-kiss-f",
+            "ac-sit-cuddle-hug-f"
+          ],
+          "escort": {
+            "stops": [],
+            "stopsByArea": {
+              "avenue": [],
+              "oldtown": [],
+              "far-south": [],
+              "outskirts": [],
+              "port": [],
+              "district": [],
+              "milked": [],
+              "underground": [],
+              "corporate": [],
+              "temple": []
+            },
+            "cab": false,
+            "into": true,
+            "restrictedRooms": false,
+            "reach": {
+              "avenue": [
+                "avenue",
+                "district",
+                "far-south",
+                "oldtown",
+                "outskirts",
+                "port",
+                "underground"
+              ],
+              "oldtown": [
+                "avenue",
+                "district",
+                "far-south",
+                "oldtown",
+                "outskirts",
+                "port",
+                "underground"
+              ],
+              "far-south": [
+                "avenue",
+                "district",
+                "far-south",
+                "oldtown",
+                "outskirts",
+                "port",
+                "underground"
+              ],
+              "outskirts": [
+                "avenue",
+                "district",
+                "far-south",
+                "oldtown",
+                "outskirts",
+                "port",
+                "underground"
+              ],
+              "port": [
+                "avenue",
+                "district",
+                "far-south",
+                "oldtown",
+                "outskirts",
+                "port",
+                "underground"
+              ],
+              "district": [
+                "avenue",
+                "district",
+                "far-south",
+                "oldtown",
+                "outskirts",
+                "port",
+                "underground"
+              ],
+              "milked": [
+                "milked"
+              ],
+              "underground": [
+                "avenue",
+                "district",
+                "far-south",
+                "oldtown",
+                "outskirts",
+                "port",
+                "underground"
+              ],
+              "corporate": [
+                "corporate"
+              ],
+              "temple": [
+                "temple"
+              ]
+            }
+          }
+        }
+      },
       "npc-fish": {
         "licensed": false,
         "walk": true,
@@ -42130,6 +42434,272 @@
             "dance",
             "idle-f",
             "talk-f",
+            "ac-sit-bench-1",
+            "ac-sit-bench-4",
+            "ac-stand-curve-2",
+            "ac-stand-curve-3",
+            "ac-ground-pose-2",
+            "ac-ground-pose-3",
+            "ac-ground-pose-4",
+            "ac-sensual-dance-3",
+            "ac-sensual-movement-1",
+            "ac-3sit-chat-g1-f1",
+            "ac-3sit-chat-drink-g2-f2",
+            "ac-3sit-chat-drink-g2-f3",
+            "ac-cuddle-kiss-f",
+            "ac-sit-cuddle-hug-f"
+          ],
+          "escort": {
+            "stops": [],
+            "stopsByArea": {
+              "avenue": [],
+              "oldtown": [],
+              "far-south": [],
+              "outskirts": [],
+              "port": [],
+              "district": [],
+              "milked": [],
+              "underground": [],
+              "corporate": [],
+              "temple": []
+            },
+            "cab": false,
+            "into": true,
+            "restrictedRooms": false,
+            "reach": {
+              "avenue": [
+                "avenue",
+                "district",
+                "far-south",
+                "oldtown",
+                "outskirts",
+                "port",
+                "underground"
+              ],
+              "oldtown": [
+                "avenue",
+                "district",
+                "far-south",
+                "oldtown",
+                "outskirts",
+                "port",
+                "underground"
+              ],
+              "far-south": [
+                "avenue",
+                "district",
+                "far-south",
+                "oldtown",
+                "outskirts",
+                "port",
+                "underground"
+              ],
+              "outskirts": [
+                "avenue",
+                "district",
+                "far-south",
+                "oldtown",
+                "outskirts",
+                "port",
+                "underground"
+              ],
+              "port": [
+                "avenue",
+                "district",
+                "far-south",
+                "oldtown",
+                "outskirts",
+                "port",
+                "underground"
+              ],
+              "district": [
+                "avenue",
+                "district",
+                "far-south",
+                "oldtown",
+                "outskirts",
+                "port",
+                "underground"
+              ],
+              "milked": [
+                "milked"
+              ],
+              "underground": [
+                "avenue",
+                "district",
+                "far-south",
+                "oldtown",
+                "outskirts",
+                "port",
+                "underground"
+              ],
+              "corporate": [
+                "corporate"
+              ],
+              "temple": [
+                "temple"
+              ]
+            }
+          }
+        }
+      },
+      "npc-sterling": {
+        "licensed": false,
+        "walk": false,
+        "adultOk": true,
+        "movable": {
+          "actions": [
+            "wait",
+            "idle",
+            "look",
+            "talk",
+            "sit-knees"
+          ],
+          "animationLists": [
+            0
+          ],
+          "pathOnly": [
+            "walk-on"
+          ]
+        },
+        "gestures": [
+          "idle",
+          "Walking",
+          "talk",
+          "look",
+          "dance",
+          "floor-knees",
+          "ac-sit-bench-1",
+          "ac-sit-bench-4",
+          "ac-stand-curve-2",
+          "ac-stand-curve-3",
+          "ac-ground-pose-2",
+          "ac-ground-pose-3",
+          "ac-ground-pose-4",
+          "ac-sensual-dance-3",
+          "ac-sensual-movement-1",
+          "ac-3sit-chat-g1-f1",
+          "ac-3sit-chat-drink-g2-f2",
+          "ac-3sit-chat-drink-g2-f3",
+          "ac-cuddle-kiss-f",
+          "ac-sit-cuddle-hug-f"
+        ],
+        "escort": {
+          "stops": [],
+          "stopsByArea": {
+            "avenue": [],
+            "oldtown": [],
+            "far-south": [],
+            "outskirts": [],
+            "port": [],
+            "district": [],
+            "milked": [],
+            "underground": [],
+            "corporate": [],
+            "temple": []
+          },
+          "cab": false,
+          "into": true,
+          "restrictedRooms": true,
+          "reach": {
+            "avenue": [
+              "avenue",
+              "district",
+              "far-south",
+              "oldtown",
+              "outskirts",
+              "port",
+              "underground"
+            ],
+            "oldtown": [
+              "avenue",
+              "district",
+              "far-south",
+              "oldtown",
+              "outskirts",
+              "port",
+              "underground"
+            ],
+            "far-south": [
+              "avenue",
+              "district",
+              "far-south",
+              "oldtown",
+              "outskirts",
+              "port",
+              "underground"
+            ],
+            "outskirts": [
+              "avenue",
+              "district",
+              "far-south",
+              "oldtown",
+              "outskirts",
+              "port",
+              "underground"
+            ],
+            "port": [
+              "avenue",
+              "district",
+              "far-south",
+              "oldtown",
+              "outskirts",
+              "port",
+              "underground"
+            ],
+            "district": [
+              "avenue",
+              "district",
+              "far-south",
+              "oldtown",
+              "outskirts",
+              "port",
+              "underground"
+            ],
+            "milked": [
+              "milked"
+            ],
+            "underground": [
+              "avenue",
+              "district",
+              "far-south",
+              "oldtown",
+              "outskirts",
+              "port",
+              "underground"
+            ],
+            "corporate": [
+              "corporate"
+            ],
+            "temple": [
+              "temple"
+            ]
+          }
+        },
+        "adult": {
+          "movable": {
+            "actions": [
+              "wait",
+              "idle",
+              "look",
+              "talk",
+              "sit-knees"
+            ],
+            "animationLists": [
+              0,
+              71
+            ],
+            "pathOnly": [
+              "walk-on"
+            ]
+          },
+          "gestures": [
+            "idle",
+            "Walking",
+            "talk",
+            "look",
+            "dance",
+            "floor-knees",
             "ac-sit-bench-1",
             "ac-sit-bench-4",
             "ac-stand-curve-2",
@@ -59121,12 +59691,44 @@
         "z": 336,
         "family": "city"
       },
+      "apt-low-quay-108": {
+        "quarter": "low-quay",
+        "style": "normal",
+        "number": 108,
+        "x": -14,
+        "z": 341.5,
+        "family": "city"
+      },
+      "apt-low-quay-110": {
+        "quarter": "low-quay",
+        "style": "normal",
+        "number": 110,
+        "x": -14,
+        "z": 352.5,
+        "family": "city"
+      },
       "apt-low-quay-101": {
         "quarter": "low-quay",
         "style": "normal",
         "number": 101,
         "x": 4,
         "z": 336,
+        "family": "city"
+      },
+      "apt-low-quay-107": {
+        "quarter": "low-quay",
+        "style": "normal",
+        "number": 107,
+        "x": 0,
+        "z": 341.5,
+        "family": "city"
+      },
+      "apt-low-quay-109": {
+        "quarter": "low-quay",
+        "style": "normal",
+        "number": 109,
+        "x": 0,
+        "z": 352.5,
         "family": "city"
       },
       "apt-low-quay-104": {
@@ -59137,12 +59739,44 @@
         "z": 362,
         "family": "city"
       },
+      "apt-low-quay-112": {
+        "quarter": "low-quay",
+        "style": "rundown",
+        "number": 112,
+        "x": -14,
+        "z": 368.5,
+        "family": "city"
+      },
+      "apt-low-quay-114": {
+        "quarter": "low-quay",
+        "style": "rundown",
+        "number": 114,
+        "x": -14,
+        "z": 381.5,
+        "family": "city"
+      },
       "apt-low-quay-103": {
         "quarter": "low-quay",
         "style": "rundown",
         "number": 103,
         "x": 7,
         "z": 362,
+        "family": "city"
+      },
+      "apt-low-quay-111": {
+        "quarter": "low-quay",
+        "style": "rundown",
+        "number": 111,
+        "x": 0,
+        "z": 368.5,
+        "family": "city"
+      },
+      "apt-low-quay-113": {
+        "quarter": "low-quay",
+        "style": "rundown",
+        "number": 113,
+        "x": 0,
+        "z": 381.5,
         "family": "city"
       },
       "apt-low-quay-106": {
@@ -59153,12 +59787,44 @@
         "z": 392,
         "family": "city"
       },
+      "apt-low-quay-116": {
+        "quarter": "low-quay",
+        "style": "luxury",
+        "number": 116,
+        "x": -14,
+        "z": 397.5,
+        "family": "city"
+      },
+      "apt-low-quay-118": {
+        "quarter": "low-quay",
+        "style": "luxury",
+        "number": 118,
+        "x": -14,
+        "z": 408.5,
+        "family": "city"
+      },
       "apt-low-quay-105": {
         "quarter": "low-quay",
         "style": "luxury",
         "number": 105,
         "x": 5,
         "z": 392,
+        "family": "city"
+      },
+      "apt-low-quay-115": {
+        "quarter": "low-quay",
+        "style": "luxury",
+        "number": 115,
+        "x": 0,
+        "z": 397.5,
+        "family": "city"
+      },
+      "apt-low-quay-117": {
+        "quarter": "low-quay",
+        "style": "luxury",
+        "number": 117,
+        "x": 0,
+        "z": 408.5,
         "family": "city"
       }
     }
@@ -61883,7 +62549,7 @@
       "spawn"
     ]
   },
-  "revision": "b0941553c68a6191",
+  "revision": "29e0c700ecd44d06",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -74614,518 +75280,536 @@
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 52,
+      "line": 55,
       "text": "let working,addBranch='arrival',dialogueOpen=!tools.mobile,preview,previewSounds,audition;",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 67,
+      "line": 70,
       "text": "draft.start='start';draft.dialogue=[];draft.cast=[];",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 77,
+      "line": 80,
       "text": "return hash?[{hash,type:cue.type,text:cue.name||'sound effect'}]:[];",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 97,
+      "line": 100,
       "text": "const recordings=[...(g.dialogue||[]),...(g.savedActions||[]).flat()].flatMap(line=>line.recording?[line.recording]:[]);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 255,
+      "line": 258,
       "text": "for(const row of [...g.dialogue,...g.nodes,...(g.savedActions||[]).flat()])if(row.speaker===actor.id){",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 325,
+      "line": 328,
       "text": "g.placement?.clip,...(g.dialogue||[]).map(line=>line.animation),",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 440,
+      "line": 443,
       "text": "if(Array.isArray(g.dialogue)){",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 441,
+      "line": 444,
       "text": "const dialogue=element('details');dialogue.className='encounter-playlist-editor';dialogue.append(element('summary','Dialogue ('+g.dialogue.length+' slots)'));dialogue.open=dialogueOpen;dialogue.ontoggle=()=>{if(dialogue.isConnected)dialogueOpen=dialogue.open;};host.insertBefore(dialogue,props);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 442,
+      "line": 445,
       "text": "const editable=!g.cast&&(g.id==='dropped-cardkey'||g.dialogue.some(line=>branchOf(line)));",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 446,
+      "line": 449,
       "text": "position.replaceChildren(new Option('End of this conversation',''));",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 449,
+      "line": 452,
       "text": "const branch=select(conversations,addBranch,v=>{addBranch=v;fillPositions();});",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 451,
+      "line": 454,
       "text": "const arrival=g.dialogue.filter(l=>l.id.startsWith('lace_arrival_'));",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 452,
+      "line": 455,
       "text": "const decisionControl=field(dialogue,'Show player choices',select([['end','After all arrival lines'],['before','Before the first line'],",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 454,
+      "line": 457,
       "text": "const updated=api.dialogueSections({...g,decisionAfter:v});",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 461,
+      "line": 464,
       "text": "field(dialogue,'Conversation',branch);field(dialogue,'Insert new line',position);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 463,
+      "line": 466,
       "text": "const line={id:nextLineId(g,addBranch),speaker:g.cast?.[0]?.id||'lace',text:'',tags:'',delay:addBranch==='wait'?12:0,animation:''};",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 464,
+      "line": 467,
       "text": "insertLine(g,line,addBranch,g.dialogue.find(l=>l.id===position.value));mark();draw();",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 467,
+      "line": 470,
       "text": "add.disabled=g.dialogue.length>=100;dialogue.append(add);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 470,
+      "line": 473,
       "text": "dialogue.append(element('p','Enter the spoken text first. For bulk import, name each recording after its line ID, such as lace_arrival_01.ogg.'));",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 472,
+      "line": 475,
       "text": "field(dialogue,'Bulk import recordings',bulk);dialogue.append(report);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 482,
+      "line": 485,
       "text": "const ordered=(editable?[...conversations.flatMap(([key])=>branchLines(g,key)),...g.dialogue.filter(l=>!branchOf(l))]:g.dialogue).filter(l=>!l.id.startsWith('branch_'));",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 488,
+      "line": 491,
       "text": "g.dialogue.push({id,speaker:g.cast?.[0]?.id||'lace',text:'',animation:'',delay:0,tags:''});return id;",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 493,
+      "line": 496,
       "text": "const line=g.dialogue.find(row=>row.id===id);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 496,
+      "line": 499,
       "text": "g.dialogue=g.dialogue.filter(row=>!removed.has(row.id));",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 498,
+      "line": 501,
       "text": "const sections=api.dialogueSections(g),selectionControls=[],sectionPreviews=new Map();",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 499,
+      "line": 502,
       "text": "const byId=new Map(g.dialogue.map(line=>[line.id,line])),actionOptions=new Map();",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 502,
+      "line": 505,
       "text": "const selectionBar=element('div');selectionBar.className='encounter-selection-bar';dialogue.append(selectionBar);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 503,
+      "line": 506,
       "text": "const savedPanel=element('details');savedPanel.append(element('summary','Saved Actions ('+saved.flat().length+')'));dialogue.append(savedPanel);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 532,
+      "line": 535,
       "text": "if(!branch.actions.length)for(const parent of g.dialogue)",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 539,
+      "line": 542,
       "text": "for(const parent of g.dialogue)for(const branch of parent.branches||[])",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 549,
+      "line": 552,
       "text": "g.dialogue=g.dialogue.filter(action=>!members.has(action));",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 555,
+      "line": 558,
       "text": "dialogue.querySelector('.encounter-action-destination')?.remove();",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 566,
+      "line": 569,
       "text": "const parent=g.dialogue.find(line=>line.branches?.includes(target.owner));",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 569,
+      "line": 572,
       "text": "return name+(target.segment?' / Main playlist '+(target.segment.rows[0].text||target.segment.key).slice(0,55):' / Conversation');",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 592,
+      "line": 595,
       "text": "if(!toSaved&&mode!=='move'&&g.dialogue.length+adding>100){feedback.textContent='The encounter can have up to 100 active actions.';return;}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 597,
+      "line": 600,
       "text": "if(target.owner&&g.dialogue.some(row=>moved.has(row)&&row.branches?.includes(target.owner))){",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 603,
+      "line": 606,
       "text": "g.dialogue=g.dialogue.filter(row=>!moved.has(row));",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 608,
+      "line": 611,
       "text": "const conversation=target?.section==='opening'||target?.section==='remaining'?'arrival':target?.section;",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 610,
+      "line": 613,
       "text": "const reserved=new Set(mode==='move'&&!target.owner?rows.filter(row=>branchOf(row)===conversation).map(row=>row.id):[]);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 616,
+      "line": 619,
       "text": "const staysInConversation=!inBranch&&branchOf(item)===conversation;",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 617,
+      "line": 620,
       "text": "const id=mode==='move'&&(staysInConversation||inBranch&&item.id.startsWith('branch_'))?item.id:inBranch?branchId():nextLineId(g,conversation,reserved);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 642,
+      "line": 645,
       "text": "links.splice(at,0,row.id);g.dialogue.push(row);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 645,
+      "line": 648,
       "text": "const last=after||(!before&&scope.filter(row=>g.dialogue.includes(row)).at(-1));",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 647,
+      "line": 650,
       "text": "const at=last?g.dialogue.indexOf(last)+1:before||boundary?g.dialogue.indexOf(before||boundary):g.dialogue.length;",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 648,
+      "line": 651,
       "text": "g.dialogue.splice(at,0,row);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 652,
+      "line": 655,
       "text": "g.dialogue.push(...group.slice(1));after=row;",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 666,
+      "line": 669,
       "text": "const orderedActive=[...targets.flatMap(target=>target.rows),...g.dialogue.filter(row=>!sourceOf(row))].filter(row=>checked.has(row.id));",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 691,
+      "line": 694,
       "text": "const owner=Object.entries(api.dialogueSections(g)).find(([,items])=>items.includes(legacyRows[0]))?.[0];",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 724,
+      "line": 727,
       "text": "if(g.dialogue.length>=100){",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 738,
+      "line": 741,
       "text": "const conversation=line?branchOf(line):section==='opening'||section==='remaining'?'arrival':section;",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 739,
+      "line": 742,
       "text": "id=nextLineId(g,conversation);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 740,
+      "line": 743,
       "text": "const added={id,speaker:g.cast?.[0]?.id||'lace',text:'',animation:'',delay:conversation==='wait'?12:0,tags:''};",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 742,
+      "line": 745,
       "text": "g.dialogue.splice(g.dialogue.indexOf(line)+(after?1:0),0,added);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 746,
+      "line": 749,
       "text": "insertLine(g,added,conversation,section==='opening'?sections.remaining[0]:null);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 749,
+      "line": 752,
       "text": "if(conversation==='wait')g.waitingDialogueConfigured=true;",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 765,
+      "line": 768,
       "text": "row.append(element('legend',number?number+' · '+(line.text.trim()?'Dialogue':line.animation?'Animation':'Action'):line.id));parent.append(row);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 772,
+      "line": 775,
       "text": "const list=owner?owner.actions:g.dialogue,index=peers.indexOf(item);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 800,
-      "text": "g.dialogue.splice(g.dialogue.indexOf(line),1);",
-      "kind": "source-reference"
-    },
-    {
-      "source": "void-runner/chance-encounter-editor.js",
       "line": 803,
-      "text": "g.dialogue.splice(g.dialogue.indexOf(boundary)+(step>0&&!following?1:0),0,line);",
+      "text": "g.dialogue.splice(g.dialogue.indexOf(line),1);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
       "line": 806,
+      "text": "g.dialogue.splice(g.dialogue.indexOf(boundary)+(step>0&&!following?1:0),0,line);",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/chance-encounter-editor.js",
+      "line": 809,
       "text": "g.decisionAfter=g.dialogue.findLast(row=>sections[section].includes(row)).id;",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 816,
+      "line": 819,
       "text": "before.disabled=g.dialogue.length>=100;toolbar.append(before);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 828,
+      "line": 831,
       "text": "if(owner||branchOf(line))row.classList.add('encounter-dialogue-action');",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 829,
+      "line": 832,
       "text": "if(!owner&&branchOf(line))row.dataset.conversation=branchOf(line);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 838,
+      "line": 841,
       "text": "field(row,'Conversation for this line',select(conversations,currentBranch,destination=>{",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 842,
+      "line": 845,
       "text": "g.dialogue.splice(g.dialogue.indexOf(line),1);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 851,
+      "line": 854,
       "text": "if(number)legend.textContent=number+' · '+(line.text.trim()?'Dialogue':line.animation?'Animation':'Action');",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 896,
+      "line": 899,
       "text": "const group=owner?g.dialogue.filter(r=>owner.actions.includes(r.id)):Object.values(api.dialogueSections(g)).find(rows=>rows.includes(line));",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 904,
+      "line": 907,
       "text": "});add.disabled=g.dialogue.length>=100;toolbar.append(add);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 945,
+      "line": 948,
       "text": "const action=g.dialogue.find(r=>r.id===id);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 959,
+      "line": 962,
       "text": "const conversation=branchOf(anchor);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 969,
+      "line": 972,
       "text": "g.dialogue.splice(g.dialogue.indexOf(action),1);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 970,
+      "line": 973,
       "text": "action.id=nextLineId(g,conversation);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 972,
+      "line": 975,
       "text": "g.dialogue.splice(g.dialogue.indexOf(last)+1,0,action);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 1001,
+      "line": 1004,
       "text": "addAction.disabled=g.dialogue.length>=100;branchTools.append(moveSelected,addSelected,addAction,button('Delete chance playlist permanently',()=>{",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 1033,
+      "line": 1036,
       "text": "const response=await tools.request('developer/companion-voice',{voiceId:voice.voiceId,text:spoken});",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 1051,
+      "line": 1054,
       "text": "const names={opening:g.cast?'Encounter dialogue':'Arrival',remaining:'Arrival after choices',free:'Free Lace',be_kade:'Be Kade',wait:'Waiting for choice'};",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 1054,
+      "line": 1057,
       "text": "const section=element('section');section.className='encounter-conversation';",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 1055,
+      "line": 1058,
       "text": "section.dataset.conversation=key==='opening'||key==='remaining'?'arrival':key;",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 1057,
+      "line": 1060,
       "text": "section.append(element('h3',names[key]));dialogue.append(section);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 1112,
+      "line": 1115,
       "text": "const line={id,speaker:g.cast?.[0]?.id||'lace',text:'',animation:'',delay:0,tags:''};",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 1113,
+      "line": 1116,
       "text": "g.dialogue.splice(g.dialogue.indexOf(last)+1,0,line);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 1118,
+      "line": 1121,
       "text": "add.disabled=g.dialogue.length>=100;controls.append(add);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 1123,
+      "line": 1126,
       "text": "outside.disabled=g.dialogue.length>=100;controls.append(outside);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 1128,
+      "line": 1131,
       "text": "actionFooter(section,'Add action to conversation',()=>insertAction(group.at(-1),null,null,true,key));",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 1130,
+      "line": 1133,
       "text": "for(const line of ordered)if(!drawn.has(line.id))drawRow(line,dialogue,null);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 1221,
+      "line": 1224,
       "text": "if(n.visit)exchangeField('Waiting dialogue exchanges',n.visit.waitExchanges,value=>{n.visit.waitExchanges=value;});",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/chance-encounter-editor.js",
+      "line": 1235,
+      "text": "for(const row of g.dialogue.filter(r=>r.id.startsWith(key+'_'))){",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/chance-encounter-editor.js",
+      "line": 1240,
+      "text": "g.dialogue.push({id:key+'_'+crypto.randomUUID().replaceAll('-','').slice(0,12),speaker:actor.id,text:''});",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/chance-encounter-editor.js",
+      "line": 1243,
+      "text": "add.disabled=g.dialogue.length>=100;section.append(add);",
       "kind": "source-reference"
     },
     {
@@ -75160,13 +75844,25 @@
     },
     {
       "source": "void-runner/chance-encounter-game.js",
-      "line": 1145,
+      "line": 949,
+      "text": "const selected=run.graph.dialogue.filter(row=>row.id.startsWith(section+'_'));",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/chance-encounter-game.js",
+      "line": 952,
+      "text": "})().catch(e=>{if(!listening.signal.aborted)console.warn('Apartment dialogue:',e);});",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/chance-encounter-game.js",
+      "line": 1209,
       "text": "const rows=api.dialogueSections(graph)[preview.section];",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-game.js",
-      "line": 1147,
+      "line": 1211,
       "text": "errors.push(...api.previewSoundProblems(graph,preview.section,rows,new Map(graph.dialogue.map(row=>[row.id,row])),preview.target));",
       "kind": "source-reference"
     },
@@ -75292,44 +75988,44 @@
     },
     {
       "source": "void-runner/chance-encounter.js",
-      "line": 442,
+      "line": 453,
       "text": "!validExchange(gathering.positionExchanges)))errors.push('Choose two hosts and valid switching dialogue.');",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter.js",
-      "line": 445,
+      "line": 456,
       "text": "const rows=new Map((Array.isArray(graph.dialogue)?graph.dialogue:[]).map(row=>[row?.id,row]));",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter.js",
-      "line": 447,
+      "line": 458,
       "text": "errors.push('Choose valid dialogue actions for each exchange in '+node.id+'.');",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter.js",
-      "line": 467,
+      "line": 478,
       "text": "const errors=[...dialogueProblems(encounter||{}),...animationSpeedProblems(encounter),...castProblems(encounter),...(sounds?soundProblems(encounter):[])],nodes=encounter?.nodes;",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter.js",
-      "line": 539,
+      "line": 550,
       "text": "if(graph?.id!=='dropped-cardkey'||graph.waitingDialogueConfigured===true||!Array.isArray(graph.dialogue)||graph.dialogue.some(l=>l.id.startsWith('lace_wait_'))||graph.dialogue.length>=100)return graph;",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter.js",
-      "line": 540,
+      "line": 551,
       "text": "return {...graph,dialogue:[...graph.dialogue,{id:'lace_wait_01',speaker:'lace',text:'Still with me? Tell me what you want to do.',tags:'',delay:12,animation:''}]};",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter.js",
-      "line": 542,
-      "text": "const api={kinds,startTriggers,isVisitTrigger,validate,spokenText,lineSeconds,timing,soundLists,soundProblems,previewSoundProblems,importedSoundHash,playSound,soundTimeline,withSounds,soundsFor,castLocations,matchesScene,castProblems,castAsset,castExchange,validAnimationSpeed,animationSpeedProblems,createRun,withWaitingDialogue,dialogueSections,playlist,playlistSegments,runPlaylist,completionOptions,branchPlaylist,isRepeat,chooseBranch};",
+      "line": 567,
+      "text": "const api={upgradeStreetTacos,kinds,startTriggers,isVisitTrigger,validate,spokenText,lineSeconds,timing,soundLists,soundProblems,previewSoundProblems,importedSoundHash,playSound,soundTimeline,withSounds,soundsFor,castLocations,matchesScene,castProblems,castAsset,castExchange,validAnimationSpeed,animationSpeedProblems,createRun,withWaitingDialogue,dialogueSections,playlist,playlistSegments,runPlaylist,completionOptions,branchPlaylist,isRepeat,chooseBranch};",
       "kind": "source-reference"
     },
     {
@@ -76846,7 +77542,7 @@
     },
     {
       "source": "void-runner/low-quay-court.js",
-      "line": 249,
+      "line": 271,
       "text": "talk('',[{who:item.name,text:item.line,ambient:true}],()=>{visitorChat=null;resume();},'CLOSE');",
       "kind": "source-reference"
     },
@@ -80314,19 +81010,19 @@
     },
     {
       "source": "void-runner/music-integration.js",
-      "line": 31,
+      "line": 33,
       "text": "dialogue:mode==='dialogue'||globalThis.VoidRelayRadio?.speaking===true,conversation:onFoot&&!!globalThis.VoidConversationUI?.isOpen,",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/music-integration.js",
-      "line": 41,
+      "line": 43,
       "text": "const talk=globalThis.VoidVoice;if(talk&&(talk.talking||talk.speaking?.length))target.duck=Math.max(target.duck||0,D.config.dialogueDuck);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/music-integration.js",
-      "line": 42,
+      "line": 44,
       "text": "if(target.style==='low-quay-city'&&VoidAudio.voiceStatus?.active)target.duck=Math.max(target.duck||0,D.config.dialogueDuck);",
       "kind": "source-reference"
     },
@@ -83967,12 +84663,12 @@
     "void-runner/animation-library.js": "99c052d646d975d912741b99dda7972234fa03a614600cf9cdc7b5c2957281c3",
     "void-runner/apartment-build.js": "6db42f7a6df1d68df515a96fb79e14d000d9dc18e0c6d0654edba7c04ae8957a",
     "void-runner/apartment-editor.js": "6d5e79bd640c23ace2a457540a08533e743f72026263720603f8a6c38e317c66",
-    "void-runner/apartment-integration.js": "8212ac88c33105d6731b6ad30d9a0e58dce1126a717025bce8b4cf0b91db7563",
+    "void-runner/apartment-integration.js": "0ecfafab47a82020065a8e5f33e3d7d592beeec0e4988719a4d61378a73a3d42",
     "void-runner/apartments.js": "cbe66ed5f03054f76981470188692a0aebe9cee7b5ca2fe2943b0341e406d6e8",
     "void-runner/area-ambience.js": "e3bd81c09e2ca25923b52fdb6f5914a8f5ea6e8219712885f2941942848c804a",
     "void-runner/area-map.js": "900ee4fc782a339ccaee6393b3643f214869263c22657ac1cce7d7a64f89125d",
     "void-runner/asset-endpoint.js": "08cc7eda8021d32c4e17b3c0d36f5ec29b2c09b4e7d3b3282ea1a5959c691581",
-    "void-runner/asset-pipeline.js": "6c9a1887d739fd17ffa25a0f5163e1fe179294421c41385d0394cb1a61cfdcc2",
+    "void-runner/asset-pipeline.js": "6fc55593f150e5876edd937126156933dda3f37132e9c7ce60001aafccfa6747",
     "void-runner/asset-url.js": "74dbc09a39944b5e5916b609c7d46548ec5ad2787205e828f0ade7a7406380d5",
     "void-runner/avatar-preview.js": "49fc0fd31a95e4d8a78968688a50a299381779839aadbc9aabe3f253a48db052",
     "void-runner/babylon-integration.js": "70cf5fada523baa2bb138e49b38730d0bc5afc79c5388fdc1283fd1ae8ba3a14",
@@ -83987,9 +84683,9 @@
     "void-runner/campaign.js": "d824957b22dcf4dd0ab2dca3f17dea2af2bb63b6eb2d945abe54b26013ee9e3f",
     "void-runner/catalog-shop.js": "515cec09499bea9b9d9aaffb9b6f03ff8684bcea24d825d85cf70d711c118077",
     "void-runner/chance-crossing.js": "9537b3ac79687f7ae96d5a8520ac431fe0ba2c401cb25010763eadb6733bc19b",
-    "void-runner/chance-encounter-editor.js": "5ec637c22c4d7fb5fd57d5d78a41e3a96e84b89499add4d5a635d8083d9551fa",
-    "void-runner/chance-encounter-game.js": "7c80617c3d0a11dd19342b75e33dcad5b96ffecd74d7009af9a362a75e1bb9bc",
-    "void-runner/chance-encounter.js": "f9ef3e73254f3aaac4e5e8985a5be38cd181847d912dc8fe1be0701acd5928c1",
+    "void-runner/chance-encounter-editor.js": "8b06a85675fedcbf345bba84b051285583156d338d74c7e84b7f8818caa48516",
+    "void-runner/chance-encounter-game.js": "739865f64052a4571754cbd1a136535906143a616596931537cf074944e477e1",
+    "void-runner/chance-encounter.js": "1fa3b96c85eb2fc6fb3f0f5f8b458b1658ad4b7c97af71951b54f59ed79d0d2f",
     "void-runner/character-appearance.js": "ca0215d4a126e1964ea6d217e2eff83af987306a73f5586e5780389d21afe8a9",
     "void-runner/character-assembler.js": "428de97795e2d6dd0add2a0cb608b262da8ec906459076dcf67f29e85cc2e42c",
     "void-runner/character-catalog.js": "fcae3cf68e6facdb3aeaf521e27f2d336ed939f8a7eef386b72e2924b9b05057",
@@ -84027,7 +84723,7 @@
     "void-runner/corporate-security.js": "dab3f0b81984694d41bd7364a2f6ed2f3bd89eeff74b4ef9db493b037220c8e4",
     "void-runner/corporate.js": "44e87ff810126250fb5005ac91f0dd05c0c71ebba394e73b66baf8313492a319",
     "void-runner/crosswalks.js": "69acf44a540a6ba7314d68bf38fa74ad93482ca993629675eae3ca0d8a9a1d60",
-    "void-runner/crowd.js": "953da0cb791cee8fc49e8d421ba9f2f3b0af6b00d3551cfd9b87dd96d9e49f72",
+    "void-runner/crowd.js": "42573f05b2417dfaec5172dacade90cef3a1d8ab96c7226eeae45ad95852b037",
     "void-runner/cult-room-build.js": "0c214de2d365ced6fb53b49724e2f1e98cd629ab16b3a2981929399237f6efc4",
     "void-runner/cult-room-editor.js": "9b23ec2070f4f29563f029af14e960326abacd20403bf53842c86af8535be865",
     "void-runner/cult-room.js": "e4c485f0586d02c2aae26b5bfb4940f4e8abc434726aa42e9044734565431a1c",
@@ -84105,10 +84801,10 @@
     "void-runner/live-content.js": "55a767e74069e0f19b224d0e87dd7cfbe40a8a41aa800537e18a1279d640e20a",
     "void-runner/loading.js": "3b1ce003609f717d0bb8bc7f75ed29408007bea0fdeb582fee24247e50440d94",
     "void-runner/local-progress.js": "a277ca2a7f3c54df324fbbb99052281699e10eebae4a81ffd38c362d0ad753d8",
-    "void-runner/low-quay-city.js": "9b809aa44515843ef1004cdba6acc947d6ad0a996aa5aa605e549e462895d597",
-    "void-runner/low-quay-club.js": "519115a825ddd1714bb408318e35da2c6e65d15c255c7db67ab277cd20383793",
-    "void-runner/low-quay-court.js": "2329a12ee371a86d6142015cf7a10e61e7400796afb6a60c7c9cd1b77a684e49",
-    "void-runner/low-quay.js": "4e7a009e576e5a373ff53d5cc8c818c3569c005f5c716f8f79d97e5383527b94",
+    "void-runner/low-quay-city.js": "7f7e9f2424352683295506e9309ba6227059e0975f5e0dad5bd533aba5e4b5d4",
+    "void-runner/low-quay-club.js": "af002d2f442d9bd4a7268a26bfa07ed68e497cc61eca5d7183e7b177d9656c94",
+    "void-runner/low-quay-court.js": "627fdc210e34dd1bc610ab170358deed9e7bd14e6942f7cd031892f000dffb89",
+    "void-runner/low-quay.js": "64a82e486e9fc0c70b71b31f165dc0b01de1b5d88bf4ed0689e483cc98191348",
     "void-runner/lucky-cat.js": "ffd9366d9a813a05c928d66364ba72ec702d670313dd926ba5e45539b73d1b03",
     "void-runner/main-story.js": "43c23d30e6351665208bcc411a8ec0aea8cbb3d0a7f75abd53edd5eb0b545c49",
     "void-runner/menu-backdrop.js": "33b1d2c38a2c2f0efc1f2ce8d64d5135180f21ca38e19aa8cbea5b5b8f394e63",
@@ -84144,7 +84840,7 @@
     "void-runner/music-catalog.js": "c8ee04d4d73ab8239c72de6d0964ffe187d39094d1d37ffdb15c463306168bdb",
     "void-runner/music-director.js": "7d3fdc410ebdf7c6f5b00eaffe3f57de056c2f61e03121fbc68259af16da2426",
     "void-runner/music-engine.js": "3058cb35f65337dfff3bead224182fd1db113b81c6a9459a16b7f22788d4d6e5",
-    "void-runner/music-integration.js": "18e68bd9df7e5a1389ad4d1653f06f6db6cb8a930c8c5d01d2c07980b3c9dc2e",
+    "void-runner/music-integration.js": "99f6b9aa70594bc17910876deb58e68215ec00c170864a9b994c543a435e3263",
     "void-runner/music-score.js": "bd59bad727c88dacf9833c02256217f75d701b4125b40da3c22d138ca6b9c569",
     "void-runner/nav-coords.js": "87d5a394000167f318730a1db8fe29cb8773a3235c8e7f722d9de815213c21d7",
     "void-runner/navigation-reveal.js": "187b35e52b7b2b9df53dbac8b5fd0145b97611e9052334ccb932176459636734",

@@ -41,13 +41,16 @@
   const uid=tools.uid,api=root.VoidChanceEncounter;
   const current=()=>host.isConnected&&tools.authorized&&uid===tools.uid;
   const seedUrl=tools.seedUrl||'void-runner/chance-encounter-seed.json';
-  const [catalog,seed,soundLibrary,streetTacos]=await Promise.all([tools.request('developer/chance-encounters'),fetch(seedUrl).then(r=>{if(!r.ok)throw Error('Could not load Pleasure Breach.');return r.json();}),
+  const [catalog,seed,soundLibrary,streetTacos,streetMeat]=await Promise.all([tools.request('developer/chance-encounters'),fetch(seedUrl).then(r=>{if(!r.ok)throw Error('Could not load Pleasure Breach.');return r.json();}),
    fetch(tools.soundLibraryUrl||'void-runner/sound-library.json').then(r=>r.ok?r.json():[]).then(list=>Array.isArray(list)?list:[]).catch(()=>[]),
-   fetch(new URL('chance-encounter-street-tacos.json',new URL(seedUrl,document.baseURI))).then(r=>r.ok?r.json():null).catch(()=>null)]);
+   ...['street-tacos','street-meat'].map(id=>fetch(new URL('chance-encounter-'+id+'.json',new URL(seedUrl,document.baseURI))).then(r=>r.ok?r.json():null).catch(()=>null))]);
   if(!current())return;
   const records=new Map(catalog.encounters.map(r=>[r.id,r]));
+  const previous=records.get('street-tacos');
+  if(previous?.draft)previous.draft=api.upgradeStreetTacos(previous.draft,streetTacos);
   if(!records.has(seed.id))records.set(seed.id,{id:seed.id,revision:0,draft:seed});
   if(streetTacos&&!records.has(streetTacos.id))records.set(streetTacos.id,{id:streetTacos.id,revision:0,draft:streetTacos});
+  if(streetMeat&&!records.has(streetMeat.id))records.set(streetMeat.id,{id:streetMeat.id,revision:0,draft:streetMeat});
   let id,selected,dirty=false,busy=false,status='';
   let working,addBranch='arrival',dialogueOpen=!tools.mobile,preview,previewSounds,audition;
   function stopEditorAudio(){preview?.abort();previewSounds?.dispose();audition?.dispose();preview=previewSounds=audition=null;}
@@ -1224,6 +1227,37 @@
      field(detail,label,input(pos[key],value=>{pos[key]=value.trim();mark();}));
     for(const [id,groups] of Object.entries(n.gathering.hosts))exchangeField('Switch to '+id,groups,value=>{n.gathering.hosts[id]=value;});
     exchangeField('Switch position',n.gathering.positionExchanges,value=>{n.gathering.positionExchanges=value;});
+    for(const actor of g.cast.filter(a=>Object.hasOwn(n.gathering.hosts,a.id))){
+     n.gathering.positions.forEach((position,i)=>{
+      const key='pose_'+actor.id+'_'+i,section=element('details');
+      section.append(element('summary',position.name+' – '+actor.name));detail.append(section);
+      drawSounds(section,'Animation section sounds',()=>g.sectionSounds?.[key],value=>soundMap('sectionSounds',key,value));
+      for(const row of g.dialogue.filter(r=>r.id.startsWith(key+'_'))){
+       field(section,'Line',input(row.text,v=>{row.text=v;delete row.recording;mark();}));
+       drawSounds(section,'Line sounds',()=>row.soundCues,v=>{row.soundCues=v;});
+      }
+      const add=button('Add line',()=>{
+       g.dialogue.push({id:key+'_'+crypto.randomUUID().replaceAll('-','').slice(0,12),speaker:actor.id,text:''});
+       mark();draw();
+      });
+      add.disabled=g.dialogue.length>=100;section.append(add);
+     });
+    }
+    const watcher=n.gathering.spectator;
+    if(watcher){
+     for(const [key,label] of Object.entries({minSeconds:'Shortest spectator pause (seconds)',maxSeconds:'Longest spectator pause (seconds)',flirtPercent:'Flirt or playful jealousy chance (%)'}))
+      field(detail,label,input(watcher[key],v=>{watcher[key]=v;mark();},'number'));
+     for(const [speaker,pools] of Object.entries(watcher.playlists)){
+      const group=element('fieldset');group.append(element('legend',speaker+' watching'));detail.append(group);
+      for(const key of ['flirt','comedy'])for(const row of [...pools[key]]){
+       field(group,'Delivery',input(row.tags,v=>{row.tags=v;mark();}));
+       field(group,'Line',input(row.text,v=>{row.text=v;mark();}));
+       field(group,'Category',select([['flirt','Flirt or jealousy'],['comedy','Comedy']],key,v=>{
+        pools[key].splice(pools[key].indexOf(row),1);pools[v].push(row);mark();draw();
+       }));
+      }
+     }
+    }
    }
    if(n.kind==='cast'&&n.exchanges){
     const exchanges=element('textarea');exchanges.value=n.exchanges.map(list=>list.join(', ')).join('\n');
