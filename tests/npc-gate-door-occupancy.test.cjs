@@ -26,3 +26,7 @@ test('occupancy never authorizes a new opening or overrides the player seal',()=
  assert.equal(doorWantsOpen(door,false,{near:true},[]),true);
  assert.equal(doorWantsOpen(door,true,{near:true},[]),false);
 });
+
+test('only an explicit retreat grant can reopen a sealed openable foot door; ordinary kick cannot',()=>{
+ const d={...door,open:0,retreat:.35};assert.equal(doorWantsOpen(d,true,{},[]),true);assert.equal(doorWantsOpen({...d,can:false},true,{},[]),false);assert.equal(doorWantsOpen({...d,foot:false},true,{},[]),false);assert.equal(doorWantsOpen({...d,retreat:0,kick:6},true,{},[]),false);
+});

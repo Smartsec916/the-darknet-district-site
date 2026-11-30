@@ -14,8 +14,12 @@
  const TALL={function:15.5,east:15.5};   // (a gate's own `height` wins: the Far South Gate, shut, is 13.5 m)
  // The mounted scene supplies actual enabled NPC nodes, not authored or off-scene positions.
  // Occupancy can only keep an already open pedestrian door open; it never grants entry.
+ function mountedActorPosition(p){
+  const n=p?.node;if(!n||n.isDisposed?.()||n.isEnabled?.()!==true||p.esc?.st?.ride==='in-cab')return null;
+  const q=n.position;return Number.isFinite(q?.x)&&Number.isFinite(q?.z)?{x:q.x,z:q.z}:null;
+ }
  function mountedActorPositions(people){
-  const positions=[];for(const p of people?.values?.()||[]){const n=p?.node;if(!n||n.isDisposed?.()||n.isEnabled?.()!==true||p.esc?.st?.ride==='in-cab')continue;const q=n.position;if(Number.isFinite(q?.x)&&Number.isFinite(q?.z))positions.push({x:q.x,z:q.z});}return positions;
+  const positions=[];for(const p of people?.values?.()||[]){const q=mountedActorPosition(p);if(q)positions.push(q);}return positions;
  }
  // A sealed door alone does not prove that a mounted pedestrian has cleared the lane.
  function mountedActorInLane(people,Q,quarter){return mountedActorPositions(people).some(p=>!!Q.laneAt(p,quarter));}
@@ -24,7 +28,7 @@
    const dx=Math.abs(p.x-d.x),dz=Math.abs(p.z-d.z),along=d.axis==='x'?dz:dx,across=d.axis==='x'?dx:dz;
    return along<.55&&across<d.half+.15;
   }));
-  return !!(occupied||(!secured&&d.can&&(near||strayed||d.kick>0||d.hold)));
+  return !!(occupied||(secured&&d.foot&&d.can&&d.retreat>0)||(!secured&&d.can&&(near||strayed||d.kick>0||d.hold)));
  }
  function build({B,scene,parent,quality,quarter,instance,actorPeople=()=>null}){
   const Q=root.VoidQuarters,low=quality==='low',high=quality==='high'||quality==='ultra',own=[],nodes=[],merge=new Map(),lights=[],guards=[];let disposed=false;
@@ -254,7 +258,8 @@
   let secured=!!root.VoidGateTransit?.busy;
   const doors={list:doorList,
    tick(dt){const p=me(),riding=typeof mode!=='undefined'&&mode==='road-taxi',actors=mountedActorPositions(actorPeople());
-    for(const d of doorList){d.kick=Math.max(0,d.kick-dt);const dx=p?p.x-d.x:99,dz=p?p.z-d.z:99,alongD=d.axis==='x'?Math.abs(dz):Math.abs(dx),acrossD=d.axis==='x'?Math.abs(dx):Math.abs(dz);
+    const scanning=[...scanners.values()].some(s=>s.on);
+    for(const d of doorList){d.kick=Math.max(0,d.kick-dt);d.retreat=scanning?0:Math.max(0,(d.retreat||0)-dt);const dx=p?p.x-d.x:99,dz=p?p.z-d.z:99,alongD=d.axis==='x'?Math.abs(dz):Math.abs(dx),acrossD=d.axis==='x'?Math.abs(dx):Math.abs(dz);
      const inDoorway=!!p&&alongD<.55&&acrossD<d.half+.15,near=!!p&&!riding&&d.foot&&alongD<2.5&&acrossD<d.half+1.1;
      // a walker who has strayed into a vehicle bay (its shutter was up for a cab) is let out again: the bay's own door rises for them
      const strayed=!d.foot&&d.can&&!!p&&!riding&&p.x>d.rect[0]&&p.x<d.rect[1]&&p.z>d.rect[2]&&p.z<d.rect[3];
@@ -264,7 +269,9 @@
      for(const part of d.parts){if(part.shutter)part.mesh.position.y=part.home+e*(d.height-.25);else part.mesh.position.x=part.home+part.sd*e*d.half*.96;}
      const s=solidOf(d);if(s)s.open=d.open>=.8;}
     for(const st of statusLights){const d=doorList.find(x=>x.id===st.door),m=!d||!d.can?red:d.open>.5?green:secured?amber:d.foot?green:amber;if(st.mesh.material!==m)st.mesh.material=m;}},
-   secure(on){secured=!!on;if(on)for(const d of doorList){d.kick=0;d.hold=false;}},
+   secure(on){secured=!!on;for(const d of doorList){d.retreat=0;if(on){d.kick=0;d.hold=false;}}},
+   // A short source-door recovery grant is separate from ordinary entry kicks and cannot run during a scan.
+   retreat(id){const d=doorList.find(x=>x.id===id);if(!secured||!d?.foot||!d.can||[...scanners.values()].some(s=>s.on))return false;d.retreat=.35;return true;},
    closed(){return doorList.every(d=>{const s=solidOf(d);return d.open<=.02&&(!s||!s.open);});},
    openness(){return doorList.reduce((t,d)=>t+d.open,0);},
    release(id,seconds=6){const d=doorList.find(x=>x.id===id);if(d&&d.can){d.kick=seconds;return true;}return false;},
@@ -279,7 +286,7 @@
     for(const b of sc.beams){if(b.ring){if(b.ring.isEnabled()!==vis){b.ring.setEnabled(vis);b.floorLine.setEnabled(vis);}if(vis){const o=Math.sin(sc.t*1.9+b.phase)*b.reach;b.ring.position.z=b.mid+o;b.floorLine.position.z=b.fmid+o;b.ring.visibility=sc.level;b.floorLine.visibility=sc.level*.6;}}
      else if(b.side){if(b.side.isEnabled()!==vis)b.side.setEnabled(vis);if(vis){b.side.position.z=b.mid+Math.sin(sc.t*2.6+b.phase)*b.reach;b.side.position.y=.75+.55*Math.sin(sc.t*1.7+b.phase);}}}
     if(sc.bar){if(sc.bar.isEnabled()!==vis)sc.bar.setEnabled(vis);if(vis)sc.bar.position.y=sc.h/2+Math.sin(sc.t*2.3)*(sc.h/2-.35);}}}
-  return {tick,doors,scan,quarter,guards,scanners,actorLaneOccupied:()=>mountedActorInLane(actorPeople(),Q,quarter),stats:()=>({gates:Q.gatesOf(quarter).map(g=>g.id),doors:doorList.length,guards:guards.filter(p=>p.node).length,lights:lights.length}),
+  return {tick,doors,scan,quarter,guards,scanners,actorLaneOccupied:()=>mountedActorInLane(actorPeople(),Q,quarter),actorPosition:actor=>{const p=mountedActorPosition(actorPeople()?.get?.(actor));return p?{...p,quarter}:null;},stats:()=>({gates:Q.gatesOf(quarter).map(g=>g.id),doors:doorList.length,guards:guards.filter(p=>p.node).length,lights:lights.length}),
    dispose(){if(disposed)return;disposed=true;for(const p of guards){try{p.anim?.dispose?.();}catch{}try{p.robot?.dispose?p.robot.dispose():p.node?.dispose?.();}catch{}}for(const l of lights)l.dispose();for(const n of nodes)try{n.dispose(false,false);}catch{}for(const o of own)try{o.dispose();}catch{}own.length=0;}};
  }
  root.VoidGates={build,mountedActorPositions,mountedActorInLane,doorWantsOpen,get STOP_POST(){return Object.fromEntries(root.VoidQuarters.STOPS.map(s=>[s.id,s.post]));}};

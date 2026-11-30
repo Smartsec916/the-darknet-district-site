@@ -104,12 +104,29 @@
    if(!actorClaim||actorClaim.token!==token)return false;
    actorClaim=null;return true;
   }
+  // Preserve only a verified, still-mounted source actor when player priority cancels its ordinary claim.
+  function preemptedActor(g){
+   const c=actorClaim;if(!c||c.g!==g||now()>=c.expires||!allScannersIdle(g)||g.doors.secured!==false)return null;
+   const q=c.request,lane=Q.lane(q.lane),gate=lane&&Q.gate(lane.gate),end=gate&&Q.endOf(gate,q.from);
+   if(!end||here()!==q.from||g.quarter!==q.from||Q.laneAt(q.position,q.from)?.key!==q.lane)return null;
+   const pos=g.actorPosition?.(q.actor);
+   if(pos?.quarter!==q.from||Q.laneAt(pos,q.from)?.key!==q.lane||!Q.openable(lane,end,q.from))return null;
+   return {actor:q.actor,quarter:q.from,lane:q.lane,door:lane.doors[end].id,until:now()+6000};
+  }
+  function renewRetreat(g,recovery){
+   if(!recovery||now()>=recovery.until||gates()!==g||here()!==recovery.quarter||!allScannersIdle(g))return false;
+   const pos=g.actorPosition?.(recovery.actor);
+   if(pos?.quarter!==recovery.quarter||Q.laneAt(pos,recovery.quarter)?.key!==recovery.lane)return false;
+   return g.doors.retreat?.(recovery.door)===true;
+  }
   // Wait for every door to report shut AND mounted pedestrians to clear the lanes. A sealed door alone is not a clearance receipt.
   // `still`: the player (or cab) is still where they must be; if not, the checkpoint is called off.
-  async function seal(g,still,name,entryDoor){
+  async function seal(g,still,name,entryDoor,recovery=null){
    g.doors.secure(true);let until=now()+SEAL_MS,told=false,last=g.doors.openness?.()??null;
    while(!g.doors.closed()||g.actorLaneOccupied?.()){
+    if(gates()!==g)return 'left';
     if(!still()){g.doors.secure(false);return 'left';}
+    renewRetreat(g,recovery);
     const open=g.doors.openness?.()??null;if(open!==null&&last!==null&&open<last-.001){last=open;until=now()+SEAL_MS;}
     if(now()>until){g.doors.secure(false);if(entryDoor)g.doors.release(entryDoor);return 'stuck';}
     if(!told){told=true;d.announce?.(name+': the doors are closing.');}
@@ -144,10 +161,10 @@
    const g=gates();if(!g)return false;
    if(!Q.atCentre(lane,w)){d.announce?.('Step into the middle of the checkpoint.');return false;}
    const G=Q.gate(lane.gate),inside=Q.internal(G),entry=inside?(entered&&entered.lane===lane.key?entered.end:'lo'):Q.endOf(G,q),exit=Q.other(entry),to=G.ends[exit];
-   busy=true;actorClaim=null;lastLane=lane.key;let from=null,frozen=false,shown=false;
+   const recovery=preemptedActor(g);busy=true;actorClaim=null;lastLane=lane.key;let from=null,frozen=false,shown=false;
    try{
     set('ENTRY_DOOR_CLOSING');
-    const r=await seal(g,()=>d.mode()==='walking'&&!!d.walker()&&Q.laneAt(d.walker(),q)===lane,G.name,lane.doors[entry].id);
+    const r=await seal(g,()=>d.mode()==='walking'&&!!d.walker()&&Q.laneAt(d.walker(),q)===lane,G.name,lane.doors[entry].id,recovery);
     if(r==='left'){set('IDLE');return false;}
     if(r==='stuck'){set('RECOVERY');armed=false;d.announce?.('The doors could not seal. Step out and walk in again.');return false;}
     set('SECURED');
@@ -176,10 +193,10 @@
   async function ride(o){
    if(busy)return false;const g=gates(),lane=Q.lane(o.lane);if(!g||!lane)return false;const G=Q.gate(lane.gate),entry=Q.endOf(G,o.from),exit=Q.other(entry);
    const rider=d.walker(),origin={quarter:o.from,spawn:[rider.x,1.7,rider.z],yaw:rider.yaw};
-   busy=true;actorClaim=null;lastLane=lane.key;let shown=false;
+   const recovery=preemptedActor(g);busy=true;actorClaim=null;lastLane=lane.key;let shown=false;
    try{
     set('ENTRY_DOOR_CLOSING');g.doors.hold(lane.doors[entry].id,false);
-    const r=await seal(g,o.still||(()=>true),G.name,null);if(r!=='sealed'){set('RECOVERY');return false;}
+    const r=await seal(g,o.still||(()=>true),G.name,null,recovery);if(r!=='sealed'){set('RECOVERY');return false;}
     set('SECURED');if(!scanClear(g))return interruptedScan(g,lane,entry);
     set('SCAN');g.scan(lane.key,true);await sleep(SCAN_MS*1.2*speed());
     if(!scanClear(g))return interruptedScan(g,lane,entry);
