@@ -1,22 +1,22 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict');
-const Q=require('../void-runner/ncz-quarters.js'),T=require('../void-runner/ncz-gate-transit.js');
+const Q=require('../void-runner/ncz-quarters.js'),T=require('../void-runner/ncz-gate-transit.js'),E=require('../void-runner/exploration-controller.js');
 const L=Q.lane('north:foot-w'),G=Q.gate(L.gate),from='oldtown',to='avenue',entry=Q.endOf(G,from),exit=Q.other(entry);
 function point(end,quarter){const p=L.doors[end],delta=end==='lo'?-1:1;return {x:p.x+(G.axis==='x'?delta:0),z:p.z+(G.axis==='z'?delta:0),quarter};}
-function world(){
- const loc={id:'neochinatown',area:'street',quarter:from,solids:[]},me={x:125,z:-75},calls=[];
- let clock=0;const doors={secured:false,list:[],closed:()=>doors.list.every(d=>d.open<=.02),secure:()=>calls.push('secure'),release:(id,seconds)=>{calls.push(['release',id,seconds]);return true;}};
+function world(physical=false){
+ const loc={id:'neochinatown',area:'street',quarter:from,bounds:[1000,1000],solids:[]},me={x:125,z:-75},calls=[];
+ let clock=0,blocked=false;const doors={secured:false,list:[],closed:()=>doors.list.every(d=>d.open<=.02),secure:()=>calls.push('secure'),release:(id,seconds)=>{calls.push(['release',id,seconds]);return true;}};
  const actors=new Map(['iris','rook'].map(id=>[id,{position:point(entry,from)}]));
  const g={quarter:from,doors,actorPosition:id=>{const node=actors.get(id);return node?{...node.position,identity:node}:null;},scanners:new Map([[L.key,{on:false}]]),scan:()=>calls.push('scan')};
- const mount=q=>{loc.quarter=g.quarter=q;doors.list=['lo','hi'].map(end=>({id:L.doors[end].id,can:Q.openable(L,end,q),open:0}));loc.solids=doors.list.map(d=>({id:d.id,open:false}));};
+ const mount=q=>{loc.quarter=g.quarter=q;doors.list=['lo','hi'].map(end=>({id:L.doors[end].id,can:Q.openable(L,end,q),open:0}));loc.solids=physical?Q.solids(q):doors.list.map(d=>({id:d.id,open:false}));};
  mount(from);
- const ctl=T.create({Q,now:()=>clock,location:()=>loc,walker:()=>me,mode:()=>'walking',gates:()=>g,enterWalking:()=>calls.push('exchange'),save:()=>calls.push('save')});
+ const ctl=T.create({Q,now:()=>clock,location:()=>loc,walker:()=>me,mode:()=>'walking',gates:()=>g,actorBlocked:(x,z)=>blocked||(physical&&E.blocked(x,z,loc)),enterWalking:()=>calls.push('exchange'),save:()=>calls.push('save')});
  const observe=(position,patch={})=>ctl.observeActorGate({lane:L.key,from,to,position,...patch});
  // Move the simulated physical node explicitly before requesting a lease for that position.
  const claim=req=>{actors.get(req.actor).position={...req.position};return ctl.claimActorGate(req);};
  const refresh=(token,p)=>{actors.get('iris').position={...p};return ctl.refreshActorGateClaim(token,p);};
  const request=(token,p)=>{actors.get('iris').position={...p};return ctl.requestActorGateEntry(token,p);};
- return {loc,me,g,doors,calls,mount,observe,ctl,actors,claim,refresh,request,advance:ms=>{clock+=ms;}};
+ return {loc,me,g,doors,calls,mount,observe,ctl,actors,claim,refresh,request,block:v=>{blocked=v;},advance:ms=>{clock+=ms;}};
 }
 test('real gate geometry observes mounted source, centre and destination without moving the player',()=>{
  const w=world(),start=w.observe(point(entry,from));
@@ -142,3 +142,47 @@ test('claims and refreshes require the actual mounted node and matching coordina
  assert.equal(w.ctl.requestActorGateEntry(token,position),false);
  assert.deepEqual(w.calls,[]);
 });
+
+test('bounded source entry needs the exact lease, explicit door request and both physical sensors',()=>{
+ const w=world(true),p=point(entry,from),req={actor:'iris',lane:L.key,from,to,position:p};
+ const token=w.claim(req);assert.ok(token);
+ assert.equal(w.ctl.actorEntryStep(token,p,.08,2),null);
+ assert.equal(w.request(token,p),true);
+ const door=w.doors.list.find(d=>d.id===L.doors[entry].id),solid=w.loc.solids.find(s=>s.id===door.id);
+ assert.equal(w.ctl.actorEntryStep({},p,.08,2),null);
+ assert.equal(w.ctl.actorEntryStep(token,p,.08,2).clip,'idle');
+ door.open=.9;assert.equal(w.ctl.actorEntryStep(token,p,.08,2).clip,'idle');
+ door.open=.7;solid.open=true;assert.equal(w.ctl.actorEntryStep(token,p,.08,2).clip,'idle');
+ door.open=.9;w.block(true);assert.equal(w.ctl.actorEntryStep(token,p,.08,2).clip,'idle');w.block(false);
+ assert.equal(w.ctl.actorEntryStep(token,p,NaN,2).clip,'idle');
+ const step=w.ctl.actorEntryStep(token,p,1,100);assert.equal(step.clip,'walk');
+ assert.ok(Math.hypot(step.x-p.x,step.z-p.z)<=.120001);
+ assert.deepEqual(w.actors.get('iris').position,p,'proposal does not mutate the mounted node');
+ assert.deepEqual(w.calls,[['release',door.id,1.5]]);
+});
+test('source entry can reach the registered scanner centre in real collision-checked bounded steps, without exchange',()=>{
+ const w=world(true),p=point(entry,from),token=w.claim({actor:'iris',lane:L.key,from,to,position:p});assert.ok(token);assert.equal(w.request(token,p),true);
+ const door=w.doors.list.find(d=>d.id===L.doors[entry].id),solid=w.loc.solids.find(s=>s.id===door.id);door.open=.9;solid.open=true;
+ let steps=0;while(steps<150){
+  const pos=w.actors.get('iris').position,step=w.ctl.actorEntryStep(token,pos,.08,2);assert.ok(step);
+  if(step.clip==='idle')break;
+  assert.ok(Math.hypot(step.x-pos.x,step.z-pos.z)<=.120001);assert.equal(E.blocked(step.x,step.z,w.loc),false);
+  w.actors.get('iris').position={x:step.x,z:step.z,quarter:from};steps++;w.advance(80);
+ }
+ assert.ok(steps>5&&steps<150);assert.equal(Q.atCentre(L,w.actors.get('iris').position),true);
+ assert.equal(w.ctl.actorEntryStep(token,w.actors.get('iris').position,.08,2).clip,'idle');
+ assert.deepEqual(w.calls,[['release',door.id,1.5]]);assert.deepEqual(w.me,{x:125,z:-75});assert.equal(w.loc.quarter,from);
+});
+for(const loss of ['player','replacement','expiry','scanner']){
+ test('source entry stops on '+loss+' without scan, transfer or save',()=>{
+  const w=world(true),p=point(entry,from),token=w.claim({actor:'iris',lane:L.key,from,to,position:p});assert.ok(token);assert.equal(w.request(token,p),true);
+  const door=w.doors.list.find(d=>d.id===L.doors[entry].id),solid=w.loc.solids.find(s=>s.id===door.id);door.open=.9;solid.open=true;
+  assert.equal(w.ctl.actorEntryStep(token,p,.08,2).clip,'walk');
+  if(loss==='player')Object.assign(w.me,{x:L.mid[0],z:L.mid[1]});
+  if(loss==='replacement')w.actors.set('iris',{position:p});
+  if(loss==='expiry')w.advance(10000);
+  if(loss==='scanner')w.g.scanners.get(L.key).on=true;
+  assert.equal(w.ctl.actorEntryStep(token,p,.08,2),null);
+  assert.deepEqual(w.calls,[['release',door.id,1.5]]);
+ });
+}

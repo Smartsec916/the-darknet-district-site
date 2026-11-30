@@ -140,6 +140,28 @@
    if(!end)return false;
    try{const ok=actorClaim.g.doors.release(lane.doors[end].id,1.5)===true;if(ok)actorClaim.entryRequested=true;return ok;}catch{return false;}
   }
+  // Source-side movement proposal only. The mounted itinerary driver must acquire its own
+  // lease, request the real door, apply these collision-checked steps, and time out separately.
+  // Never scans, changes quarter, transfers the player, or authorizes destination arrival.
+  function actorEntryStep(token,position,dt,walkSpeed){
+   if(!actorClaim||actorClaim.token!==token||!actorClaim.entryRequested)return null;
+   const o=refreshActorGateClaim(token,position);
+   if(!o||!actorClaim)return null;
+   const p=sameActor(actorClaim.g,{actor:actorClaim.request.actor,identity:actorClaim.identity,quarter:o.from});
+   const lane=Q.lane(o.lane);
+   if(!p||!lane)return null;
+   const idle={x:p.x,z:p.z,clip:'idle'};
+   if(o.atCentre||!o.entryOpen||typeof d.actorBlocked!=='function'||!Number.isFinite(dt)||dt<=0||!Number.isFinite(walkSpeed)||walkSpeed<=0)return idle;
+   const dx=lane.mid[0]-p.x,dz=lane.mid[1]-p.z,dist=Math.hypot(dx,dz);
+   const step=Math.min(dist,Math.min(walkSpeed,2)*Math.min(dt,.08),.12);
+   if(step<.001)return idle;
+   const x=p.x+dx/dist*step,z=p.z+dz/dist*step;
+   try{if(d.actorBlocked(x,z)!==false)return idle;}catch{return idle;}
+   const w=d.walker();
+   if(!Number.isFinite(w?.x)||!Number.isFinite(w?.z))return idle;
+   if(Math.hypot(x-w.x,z-w.z)<.75)return idle;
+   return {x,z,yaw:Math.atan2(dx,dz),clip:'walk'};
+  }
   function releaseActorGateClaim(token){
    pruneActorGateClaim();
    if(!actorClaim||actorClaim.token!==token)return false;
@@ -305,7 +327,7 @@
    if(!armed||!Q.atCentre(lane,w))return false;
    return go();
   }
-  return {go,ride,arrive,tick,deferExchange,observeActorGate,claimActorGate,refreshActorGateClaim,requestActorGateEntry,releaseActorGateClaim,actorGatePinned,actorRetreatStep,STATES,get busy(){return busy;},get state(){return phase;},get armed(){return armed;},get lane(){return lastLane;},get lastSwapMs(){return lastSwapMs;},get history(){return history.slice();}};
+  return {go,ride,arrive,tick,deferExchange,observeActorGate,claimActorGate,refreshActorGateClaim,requestActorGateEntry,actorEntryStep,releaseActorGateClaim,actorGatePinned,actorRetreatStep,STATES,get busy(){return busy;},get state(){return phase;},get armed(){return armed;},get lane(){return lastLane;},get lastSwapMs(){return lastSwapMs;},get history(){return history.slice();}};
  }
  /* Which quarter an entry to the street lands in: the one asked for, else the one the spawn point stands in, else the one the save remembers (the Port when
     it remembers none: that is where the street has always put a player with no position). */
