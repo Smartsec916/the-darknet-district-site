@@ -115,6 +115,14 @@
     if(!told){told=true;d.announce?.(name+': the doors are closing.');}
     await sleep(80);}
    return 'sealed';}
+  // Recheck the mounted source after every scan delay, before any scene exchange or exit authorization.
+  function scanClear(g){return gates()===g&&g.doors.closed()===true&&!g.actorLaneOccupied?.();}
+  function interruptedScan(g,lane,entry){
+   set('RECOVERY');armed=false;
+   try{g.scan(lane.key,false);}catch{}
+   if(gates()===g){g.doors.secure(false);g.doors.release(lane.doors[entry].id);}
+   d.announce?.('The checkpoint is occupied. Step out and try again.');return false;
+  }
   /* The exchange itself, for a walker or a cab. opts: {lane (key), to:{quarter|scene}, spawn, yaw, exitDoor (id in the new quarter), after(async, once the new
      place stands), hold:true to keep the exit door open (a cab's shutter)}. The caller has already sealed the doors and run the live scan. */
   async function exchange(o){
@@ -144,10 +152,12 @@
     if(r==='stuck'){set('RECOVERY');armed=false;d.announce?.('The doors could not seal. Step out and walk in again.');return false;}
     set('SECURED');
     // The scan: live, in the room, before anything else happens.
+    if(!scanClear(g))return interruptedScan(g,lane,entry);
     set('SCAN');g.scan(lane.key,true);await sleep(SCAN_MS*speed());
     if(d.mode()!=='walking'||!d.walker()){g.scan(lane.key,false);g.doors.secure(false);set('IDLE');return false;}
+    if(!scanClear(g))return interruptedScan(g,lane,entry);
     if(inside||!to||(!to.quarter&&!to.scene)){   // a checkpoint inside a quarter: scanned, then the far door opens. Nothing is exchanged.
-     await sleep(SCAN_MS*.6*speed());g.scan(lane.key,false);g.doors.secure(false);g.doors.release(lane.doors[exit].id);armed=false;set('EXIT_DOOR_OPEN');set('COMPLETE');return true;}
+     await sleep(SCAN_MS*.6*speed());if(!scanClear(g))return interruptedScan(g,lane,entry);g.scan(lane.key,false);g.doors.secure(false);g.doors.release(lane.doors[exit].id);armed=false;set('EXIT_DOOR_OPEN');set('COMPLETE');return true;}
     const w2=d.walker();from={spawn:[w2.x,1.7,w2.z],yaw:w2.yaw,quarter:q};
     set('EXCHANGE');frozen=true;shown=true;
     const arrive=to.scene?d.sceneArrival(to.scene):{spawn:from.spawn,yaw:from.yaw};
@@ -170,7 +180,9 @@
    try{
     set('ENTRY_DOOR_CLOSING');g.doors.hold(lane.doors[entry].id,false);
     const r=await seal(g,o.still||(()=>true),G.name,null);if(r!=='sealed'){set('RECOVERY');return false;}
-    set('SECURED');set('SCAN');g.scan(lane.key,true);await sleep(SCAN_MS*1.2*speed());
+    set('SECURED');if(!scanClear(g))return interruptedScan(g,lane,entry);
+    set('SCAN');g.scan(lane.key,true);await sleep(SCAN_MS*1.2*speed());
+    if(!scanClear(g))return interruptedScan(g,lane,entry);
     set('EXCHANGE');shown=true;
     await exchange({lane:lane.key,to:o.to,spawn:o.spawn,yaw:o.yaw,exitDoor:o.to.scene?null:lane.doors[exit].id,hold:true,after:o.after});shown=false;
     d.save?.();complete();return true;

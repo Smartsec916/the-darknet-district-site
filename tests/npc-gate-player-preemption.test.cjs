@@ -5,7 +5,7 @@ require('../void-runner/ncz-gates.js');
 const {mountedActorPositions,mountedActorInLane,doorWantsOpen}=globalThis.VoidGates;
 const L=Q.lane('north:foot-w'),G=Q.gate(L.gate),from='oldtown',to='avenue',entry=Q.endOf(G,from),exit=Q.other(entry);
 const outside=(end,quarter,n=1)=>{const p=L.doors[end],v=end==='lo'?-n:n;return {x:p.x+(G.axis==='x'?v:0),z:p.z+(G.axis==='z'?v:0),quarter};};
-function fixture(retreat,centre=false){
+function fixture(retreat,centre=false,lateActor=false){
  const loc={id:'neochinatown',area:'street',quarter:from,solids:[]},me={x:125,z:-75,yaw:0},calls=[];
  let clock=0,waits=0,sealedWhileOccupied=false,mode='walking',ctl,token;
  const node={position:outside(entry,from),isEnabled:()=>true},people=new Map([['iris',{node}]]);
@@ -37,6 +37,7 @@ function fixture(retreat,centre=false){
     if(!centre&&waits<=3){assert.equal(g.doors.list.find(d=>d.id===L.doors[entry].id).open,1);assert.equal(calls.some(c=>c[0]==='scan'),false);}
     if(retreat&&waits===(centre?12:3))node.position=outside(entry,from);
    }
+   if(lateActor&&g.quarter===from&&g.scanners.get(L.key).on)node.position={x:L.mid[0],z:L.mid[1],quarter:from};
    advanceDoor(ms/1000);
   },
   freeze:()=>{mode='preparing';},overlay:{show:()=>calls.push(['show']),hide:async()=>calls.push(['hide'])},
@@ -86,4 +87,13 @@ test('sealed scanner lane times out without a scan, exchange or save if an NPC c
  assert.ok(w.sealedWhileOccupied);assert.equal(w.ctl.state,'RECOVERY');assert.equal(w.gate.doors.secured,false);
  assert.deepEqual(w.me,before);assert.equal(w.loc.quarter,from);
  assert.equal(w.calls.some(c=>['scan','exchange','save'].includes(c[0])),false);
+});
+
+test('NPC appearing during a source scan cancels clearance without transfer or save',async()=>{
+ const w=fixture(true,true,true),before={...w.me};
+ assert.equal(await w.ctl.go(),false);
+ assert.equal(w.ctl.state,'RECOVERY');assert.equal(w.ctl.busy,false);assert.equal(w.gate.doors.secured,false);
+ assert.equal(w.loc.quarter,from);assert.deepEqual(w.me,before);
+ assert.deepEqual(w.calls.filter(c=>c[0]==='scan'),[['scan',from,true],['scan',from,false]]);
+ assert.equal(w.calls.some(c=>['exchange','save'].includes(c[0])),false);
 });

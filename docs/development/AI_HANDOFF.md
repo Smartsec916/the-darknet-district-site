@@ -2500,3 +2500,9 @@ So the 2026-11-11 list below is partly done: the ten pods and entrance fix are l
 
 **For historical story decisions and older implementation notes:** `VOID_RUNNER_HANDOFF.md` remains reference material, but its October 15 `main` SHA, tutorial-first start and old mission roadmap are **not current**.
 Tacta is staged in the NPC Library with the tested 95-clip private model from licensed asset PR 11. Her chosen residence is Old Town 35, apartment 101. Staging alone does not spawn her or schedule visits with Iris.
+
+### 29 Nov 2026 — Low Quay dancers, visitors, and score (local preview)
+
+The local snapshot in `work/low-quay-apartment-review` has two added east-side dancers at windows 20 and 22. The temporary names are Glow and Chrome. Indie and Sable are provisional names for the two strolling visitors. Each watches a window, enters both nightclubs, and orders the actual menu dish at each food counter as ambient dialogue. Talk uses the game’s existing floating conversation panel and voice fallback. Actor dialogue does not debit the player or modify the shop. The supplied rigs have Walking and Running. The preview adds retargeted idle, watch, and talk clips blended over 240 ms.
+
+Night Grid Metropolis plays from the pad through the ascent. Midnight Orbit takes over on the city terrace at a lower gain and ducks during dialogue. The files are the owner’s WAV exports prepared as roughly 207-second Web Audio loops. Keep the model packs in the private licensed-assets repository for a release. Low Quay preview changes are separate from deployed animation PR #675 and R2 PR #669.

@@ -88,7 +88,7 @@ test('the Temple plays the owner\'s commissioned chant: looped seamlessly, loade
   const fs=require('node:fs'),path=require('node:path'),S=require('../void-runner/music-score.js'),root=path.join(__dirname,'..');
   assert.equal(S.files.temple,'void-runner/assets/audio/score/temple-chant.ogg');assert.ok(fs.statSync(path.join(root,S.files.temple)).size>2000000,'the full 288 s recording');
   assert.ok(!fs.existsSync(path.join(root,'void-runner/assets/audio/score/temple.ogg')),'the old temple loop is gone');assert.ok(!Object.values(S.files).includes('void-runner/assets/audio/score/temple.ogg'));
-  assert.deepEqual(Object.keys(S.seamless),['temple']);assert.ok(S.seamless.temple.fadeIn>=2&&S.seamless.temple.fadeIn<=3);
+  assert.ok(S.seamless.temple.fadeIn>=2&&S.seamless.temple.fadeIn<=3);
   for(const [id,list] of Object.entries(D.neighbours))if(id!=='temple')assert.ok(!list.includes('temple'),id+' does not fetch the Temple\'s music ahead');
   const e=fs.readFileSync(path.join(root,'void-runner/music-engine.js'),'utf8');assert.match(e,/src\.loop=true/);assert.match(e,/g\.connect\(bus\)/,'on the music bus (volume, mute, crossfade, duck)');assert.match(e,/inst\.audio\.src=null/,'released when it has faded out');
   const at=(extra)=>D.step(D.create(),{...walk('earth',0,0),place:'temple',...extra},.1).duck;
@@ -96,4 +96,17 @@ test('the Temple plays the owner\'s commissioned chant: looped seamlessly, loade
   assert.ok(1-D.config.templeTalkDuck>=.35&&1-D.config.templeTalkDuck<=.4,'to about 35-40%');
   assert.equal(D.step(D.create(),{...walk('earth',0,0),conversation:true},.1).duck,0,'elsewhere an open walking conversation does not change the mix');
   assert.match(fs.readFileSync(path.join(root,'void-runner/music-integration.js'),'utf8'),/conversation:onFoot&&!!globalThis\.VoidConversationUI\?\.isOpen/);
+});
+test('Low Quay crossfades between the arrival and city recordings after reaching the top of the station stairs',()=>{
+  const top=require('../void-runner/low-quay.js').STAIRS[1];
+  const at=z=>({...walk('low-quay',-7,z),place:'planet-low-quay'});
+  const director=D.create();
+  assert.equal(D.step(director,at(top-.01),.1).style,'low-quay-arrival');
+  assert.equal(D.step(director,at(top),.1).style,'low-quay-arrival');
+  assert.equal(D.step(director,at(top),D.config.zoneHold).style,'low-quay-city');
+  assert.equal(D.step(director,at(top-.01),D.config.zoneHold).style,'low-quay-arrival');
+  for(const id of ['low-quay-arrival','low-quay-city']){
+    assert.equal(S.files[id],'void-runner/assets/audio/score/'+id+'.ogg');
+    assert.equal(S.seamless[id].rate,32000);
+  }
 });

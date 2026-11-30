@@ -43,7 +43,9 @@
   {slot:'lq-window-03',id:'six',name:'Six',phase:.24},
   {slot:'lq-window-14',id:'mia',name:'Mia',phase:.47},
   {slot:'lq-window-16',id:'lil-pinky',name:'Lil Pinky',phase:.65},
-  {slot:'lq-window-18',id:'velvet',name:'Velvet',phase:.83}
+  {slot:'lq-window-18',id:'velvet',name:'Velvet',phase:.83},
+  {slot:'lq-window-20',id:'east-glow',name:'Glow',phase:.10},
+  {slot:'lq-window-22',id:'east-chrome',name:'Chrome',phase:.36}
  ];
  const POLE_ROUTINE='low-quay-pole-routine';
  const STAIR={z0:417,z1:429};                                 // the two flights (west and east bands) rise from z0 to z1
@@ -127,6 +129,128 @@
    }
   };
  }
+
+ let visitorChat=null;
+ function stageVisitors({B,scene,parent,Y}){
+  const Q=root.VoidLowQuay,clubs=root.VoidLowQuayClub.VENUES;
+  const visitors=[
+   {id:'lq-visitor-indie',name:'Indie',window:'lq-window-20',firstClub:0,firstStand:1,line:'Taco Socket first. Then I’m going to see who’s on at Hardwired.'},
+   {id:'lq-visitor-sable',name:'Sable',window:'lq-window-01',firstClub:1,firstStand:0,line:'There’s always something going on in the side passages. Have you seen the window shows yet?'}
+  ];
+  const point=(position,extra)=>({x:position[0],z:position[2],...extra});
+  const solids=Q.solids();
+  let last=null,disposed=false;
+  for(const actor of visitors){
+   const booth=WINDOWS.find(w=>w.slot===actor.window);
+   const watch={x:booth.x-booth.into*2.7,z:booth.z,yaw:booth.into*Math.PI/2,dwell:7,activity:'watching'};
+   const clubStops=i=>{
+    const club=clubs[i],entrance=point(club.doorTarget);
+    return [entrance,{...club.APPROACH.floor,dwell:10,activity:'visiting '+club.name},entrance];
+   };
+   const foodStops=[actor.firstStand,1-actor.firstStand].map(i=>{
+    const stand=STANDS[i];
+    return point(approach(stand),{yaw:stand.yaw+Math.PI,dwell:6,activity:'ordering',order:'One '+stand.dish+', please.'});
+   });
+   actor.stops=[watch,...clubStops(actor.firstClub),foodStops[0],...clubStops(1-actor.firstClub),foodStops[1]];
+   actor.at={x:watch.x,z:watch.z};actor.yaw=watch.yaw;actor.wait=watch.dwell;actor.index=0;
+  }
+  async function load(actor){
+   actor.loading=true;
+   let container;
+   try{
+    const src='assets/models/low-quay/visitors/'+actor.id+'.vrpak';
+    container=await root.VoidAssets.loadContainer({src},scene,undefined,src);
+    if(disposed||scene.isDisposed){container.dispose();return;}
+    const clips=Object.fromEntries(['Walking','idle','watch','talk'].map(name=>[name,container.animationGroups.find(g=>g.name===name)]));
+    if(Object.values(clips).some(clip=>!clip))throw Error('Visitor animation set incomplete');
+    actor.node=new B.TransformNode(actor.id,scene);actor.node.parent=parent;
+    actor.node.metadata={npc:true,character:actor.id,name:actor.name};
+    for(const child of container.rootNodes)child.parent=actor.node;
+    for(const mesh of container.meshes)mesh.isPickable=false;
+    container.addAllToScene();
+    for(const [name,clip] of Object.entries(clips)){
+     clip.start(true);clip.weight=name==='watch'?1:0;
+    }
+    actor.container=container;actor.clips=clips;actor.pose='watch';
+    actor.interaction={id:actor.id,action:'low-quay-visitor-talk',name:actor.name,label:'TALK • '+actor.name.toUpperCase(),line:actor.line,position:[actor.at.x,1.7,actor.at.z],range:2.2};
+    actor.interactions=typeof walkingLocation!=='undefined'?walkingLocation?.interactions:null;
+    actor.interactions?.push(actor.interaction);
+   }catch(error){container?.dispose();actor.node?.dispose();actor.node=null;actor.retryAt=performance.now()+8000;if(!disposed)console.warn('[Low Quay visitor]',actor.name,error.message);}
+   finally{actor.loading=false;}
+  }
+  return {
+   tick(time,player){
+    if(disposed||!player||!root.VoidAssets||!root.VoidNPCEscort)return;
+    const dt=last===null?0:Math.min(.1,Math.max(0,time-last));last=time;
+    for(const actor of visitors){
+     if(!actor.node){
+      if(player.z>=Q.STAIRS[1]&&!actor.loading&&performance.now()>=(actor.retryAt||0))load(actor);
+      continue;
+     }
+     let moving=false;
+     const stopped=visitorChat===actor.id;
+     if(!stopped&&actor.wait>0)actor.wait=Math.max(0,actor.wait-dt);
+     else if(!stopped){
+      if(!actor.route){
+       const next=(actor.index+1)%actor.stops.length,stop=actor.stops[next];
+       actor.route=root.VoidNPCEscort.gridRoute(actor.at,stop,solids,{grid:.5,radius:.35,pad:18});
+       if(actor.route?.length)actor.index=next;
+       else{actor.route=null;actor.wait=2;}
+      }
+      const target=actor.route?.[0];
+      if(target){
+       const dx=target.x-actor.at.x,dz=target.z-actor.at.z,distance=Math.hypot(dx,dz),step=1.35*dt;
+       if(distance<=step){
+        Object.assign(actor.at,target);actor.route.shift();
+        if(!actor.route.length){
+         const stop=actor.stops[actor.index];actor.route=null;actor.wait=stop.dwell||0;
+         if(Number.isFinite(stop.yaw))actor.yaw=stop.yaw;
+         if(stop.order&&Math.hypot(player.x-actor.at.x,player.z-actor.at.z)<6&&typeof mode!=='undefined'&&mode==='walking'&&!root.VoidConversationUI?.isOpen){
+          if(typeof announce==='function')announce(actor.name+': '+stop.order);
+          if(!root.VoidAudio?.voiceStatus?.active)root.VoidAudio?.speak(actor.name,stop.order,false,true,true);
+         }
+        }
+       }else{actor.at.x+=dx*step/distance;actor.at.z+=dz*step/distance;actor.yaw=Math.atan2(dx,dz);moving=true;}
+      }
+     }
+     actor.node.position.set(actor.at.x,Y,actor.at.z);
+     if(stopped)actor.yaw=Math.atan2(player.x-actor.at.x,player.z-actor.at.z);
+     const turn=actor.yaw-actor.node.rotation.y;
+     actor.node.rotation.y+=Math.atan2(Math.sin(turn),Math.cos(turn))*Math.min(1,8*dt);
+     const stop=actor.stops[actor.index];
+     const pose=moving?'Walking':stopped||actor.wait>3&&stop.order?'talk':stop.activity==='watching'?'watch':'idle';
+     if(pose!==actor.pose){
+      actor.pose=pose;
+      actor.fade={elapsed:0,from:Object.fromEntries(Object.entries(actor.clips).map(([name,clip])=>[name,clip.weight]))};
+     }
+     if(actor.fade){
+      const f=actor.fade,t=Math.min(1,(f.elapsed+=dt)/.24),mix=t*t*(3-2*t);
+      for(const [name,clip] of Object.entries(actor.clips))clip.weight=f.from[name]*(1-mix)+(name===pose?mix:0);
+      if(t===1)actor.fade=null;
+     }
+     actor.interaction.position[0]=actor.at.x;actor.interaction.position[2]=actor.at.z;
+    }
+   },
+   dispose(){
+    disposed=true;
+    visitorChat=null;
+    for(const actor of visitors){
+     const index=actor.interactions?.indexOf(actor.interaction)??-1;
+     if(index>=0)actor.interactions.splice(index,1);
+     actor.container?.dispose();actor.node?.dispose();
+    }
+   }
+  };
+ }
+ setTimeout(()=>{
+  if(typeof VoidInteractions!=='undefined')VoidInteractions.register('low-quay-visitor-talk',({item,resume})=>{
+   if(typeof talk==='function'){
+    visitorChat=item.id;
+    talk('',[{who:item.name,text:item.line,ambient:true}],()=>{visitorChat=null;resume();},'CLOSE');
+   }
+   else resume();
+  });
+ },300);
 
  // ================= browser: the build (called from low-quay-city.js with its helpers; the quay ground is at Y) =================
  api.build=function(c){
@@ -297,8 +421,8 @@
   const steamTex=tex('court-steam',64,64,(g,w,h)=>{const gr=g.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(200,170,190,.32)');gr.addColorStop(1,'rgba(200,170,190,0)');g.fillStyle=gr;g.fillRect(0,0,w,h);},true),steamM=sprite('court-steam',steamTex,false);steamM.alpha=.8;
   const puffs=[];if(!low)STALLS.forEach((st,i)=>{const cx=st.x+Math.cos(st.yaw)*.7+Math.sin(st.yaw)*(-.8),cz=st.z-Math.sin(st.yaw)*.7+Math.cos(st.yaw)*(-.8);for(let k=0;k<3;k++){const p=B.MeshBuilder.CreatePlane('lq-court-steam',{size:.9},scene);p.material=steamM;p.billboardMode=B.Mesh.BILLBOARDMODE_ALL;p.parent=parent;p.isPickable=false;owned.push(p);puffs.push({p,x:cx,z:cz,ph:k/3+i*.13});}});
   S.done('court-static').forEach(m=>{m.isVisible=true;});   // the merged static parts are drawn (kits are hidden instancing sources)
-  const dancers=stageWindowDancers(c);
-  return {tick(time,walker){dancers.tick(walker);const t=time||0;for(const f of puffs){const u=(t*.25+f.ph)%1;f.p.position.set(f.x+Math.sin(u*6+f.ph*9)*.15,Y+1.3+u*2.2,f.z);f.p.scaling.setAll(.6+u*1.6);f.p.visibility=Math.sin(u*P)*.9;}},dispose(){dancers.dispose();}};
+  const dancers=stageWindowDancers(c),visitors=stageVisitors(c);
+  return {tick(time,walker){dancers.tick(walker);visitors.tick(time,walker);const t=time||0;for(const f of puffs){const u=(t*.25+f.ph)%1;f.p.position.set(f.x+Math.sin(u*6+f.ph*9)*.15,Y+1.3+u*2.2,f.z);f.p.scaling.setAll(.6+u*1.6);f.p.visibility=Math.sin(u*P)*.9;}},dispose(){visitors.dispose();dancers.dispose();}};
  };
  root.VoidLowQuayCourt=api;
 })(globalThis);
