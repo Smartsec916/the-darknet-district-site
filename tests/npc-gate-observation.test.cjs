@@ -265,3 +265,39 @@ test('independent retreat rate limits door requests and stops at the deadline wi
  assert.equal(w.ctl.actorGatePinned('iris',node),true);
  assert.deepEqual(node.position,inside);
 });
+
+test('cancelled NPC at scanner centre retreats through original door with physical collision checks',()=>{
+ const w=world(true),p=point(entry,from),token=w.claim({actor:'iris',lane:L.key,from,to,position:p});assert.ok(token);assert.equal(w.request(token,p),true);
+ const door=w.doors.list.find(d=>d.id===L.doors[entry].id),solid=w.loc.solids.find(s=>s.id===door.id),node=w.actors.get('iris');
+ door.open=.9;solid.open=true;
+ for(let i=0;i<60&&!w.observe(node.position).atCentre;i++){
+  const step=w.ctl.actorEntryStep(token,node.position,.08,2);assert.ok(step);assert.equal(step.clip,'walk');assert.equal(E.blocked(step.x,step.z,w.loc),false);
+  node.position={x:step.x,z:step.z,quarter:from};w.advance(80);
+ }
+ assert.equal(w.observe(node.position).atCentre,true);assert.equal(w.ctl.releaseActorGateClaim(token),true);
+ w.calls.length=0;door.open=0;solid.open=false;
+ assert.equal(w.ctl.actorRetreatStep('iris',node.position,.08,2)?.clip,'idle');
+ assert.deepEqual(w.calls,[['release',door.id,1.5]]);
+ door.open=.9;solid.open=true;
+ for(let i=0;i<70&&w.ctl.actorGatePinned('iris',node);i++){
+  const step=w.ctl.actorRetreatStep('iris',node.position,.08,2);assert.ok(step);assert.equal(step.clip,'walk');assert.equal(E.blocked(step.x,step.z,w.loc),false);
+  node.position={x:step.x,z:step.z,quarter:from};w.advance(80);
+ }
+ assert.equal(w.ctl.actorGatePinned('iris',node),false);assert.equal(w.observe(node.position).atSource,true);
+ assert.ok(w.calls.every(c=>Array.isArray(c)&&c[0]==='release'&&c[1]===door.id));
+ assert.equal(w.loc.quarter,from);assert.deepEqual(w.me,{x:125,z:-75});
+});
+test('a second NPC cannot claim a lane while the original actor is in physical recovery',()=>{
+ const w=world(true),{door,solid,node}=independentRecovery(w);
+ const request={actor:'rook',lane:L.key,from,to,position:point(entry,from)};
+ assert.equal(w.claim(request),null);assert.equal(w.ctl.actorGatePinned('iris',node),true);
+ assert.equal(w.ctl.actorRetreatStep('iris',node.position,.08,2)?.clip,'idle');door.open=.9;solid.open=true;
+ for(let i=0;i<25&&w.ctl.actorGatePinned('iris',node);i++){
+  assert.equal(w.claim(request),null);
+  const step=w.ctl.actorRetreatStep('iris',node.position,.08,2);assert.ok(step);assert.equal(step.clip,'walk');
+  node.position={x:step.x,z:step.z,quarter:from};w.advance(80);
+ }
+ assert.equal(w.ctl.actorGatePinned('iris',node),false);
+ const token=w.claim(request);assert.ok(token);assert.equal(w.ctl.releaseActorGateClaim(token),true);
+ assert.ok(w.calls.every(c=>Array.isArray(c)&&c[0]==='release'&&c[1]===door.id));
+});
