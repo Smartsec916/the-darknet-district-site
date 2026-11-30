@@ -57,7 +57,7 @@
      so there can be only one actor reservation in this controller. It neither commands doors nor authorizes crossing.
      Player traffic takes precedence, and a stale scene, missing sensor or expired lease drops the claim.
      A future NPC scan transaction must separately acquire and release physical door authority. */
-  const ACTOR_CLAIM_MS=10000;
+  const ACTOR_CLAIM_MS=10000,ACTOR_ENTRY_MS=10000,ACTOR_ENTRY_RENEW_MS=500;
   function allScannersIdle(g){
    try{return typeof g?.scanners?.values==='function'&&[...g.scanners.values()].every(s=>s?.on===false);}catch{return false;}
   }
@@ -98,7 +98,7 @@
    if(pendingActorRecovery&&(!recoveryScope(g,pendingActorRecovery)||sourceCleared(g,pendingActorRecovery)))pendingActorRecovery=null;
    if(actorClaim){
     const p=physicalActor(g,actorClaim.request.actor);
-    if(now()>=actorClaim.expires||g!==actorClaim.g||p?.identity!==actorClaim.identity||p?.quarter!==actorClaim.request.from||!claimObservation(actorClaim.request,actorClaim.g))revokeActorClaim(g);
+    if(now()>=actorClaim.expires||(actorClaim.entryRequested&&now()>=actorClaim.entryUntil)||g!==actorClaim.g||p?.identity!==actorClaim.identity||p?.quarter!==actorClaim.request.from||!claimObservation(actorClaim.request,actorClaim.g))revokeActorClaim(g);
    }
   }
   // Pin only the original node in the current physical controller. A cleared
@@ -135,10 +135,14 @@
   // Do not wire a driver until doorway occupancy, preemption and retreat are handled independently.
   function requestActorGateEntry(token,position){
    const o=refreshActorGateClaim(token,position);
-   if(!o?.atSource||!actorClaim||gates()!==actorClaim.g)return false;
+   if(!o||!actorClaim||gates()!==actorClaim.g||o.atCentre)return false;
    const lane=Q.lane(o.lane),gate=lane&&Q.gate(lane.gate),end=gate&&Q.endOf(gate,o.from);
-   if(!end)return false;
-   try{const ok=actorClaim.g.doors.release(lane.doors[end].id,1.5)===true;if(ok)actorClaim.entryRequested=true;return ok;}catch{return false;}
+   if(!end||!Q.openable(lane,end,o.from))return false;
+   const along=(gate.axis==='z'?position.z-lane.mid[1]:position.x-lane.mid[0])*(end==='lo'?-1:1);
+   if(along<=0||(!o.atSource&&(!actorClaim.entryRequested||!(o.atEntryThreshold||Q.laneAt(position,o.from)?.key===o.lane))))return false;
+   const t=now();
+   if(actorClaim.entryRequested&&t<actorClaim.entryRenewAfter)return true;
+   try{const ok=actorClaim.g.doors.release(lane.doors[end].id,1.5)===true;if(ok){if(!actorClaim.entryRequested)actorClaim.entryUntil=t+ACTOR_ENTRY_MS;actorClaim.entryRequested=true;actorClaim.entryRenewAfter=t+ACTOR_ENTRY_RENEW_MS;}return ok;}catch{return false;}
   }
   // Source-side movement proposal only. The mounted itinerary driver must acquire its own
   // lease, request the real door, apply these collision-checked steps, and time out separately.

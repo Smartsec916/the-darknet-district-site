@@ -186,3 +186,37 @@ for(const loss of ['player','replacement','expiry','scanner']){
   assert.deepEqual(w.calls,[['release',door.id,1.5]]);
  });
 }
+
+test('source door renewal is rate limited and allowed only for the original request on the source half',()=>{
+ const w=world(true),p=point(entry,from),token=w.claim({actor:'iris',lane:L.key,from,to,position:p});assert.ok(token);assert.equal(w.request(token,p),true);
+ w.advance(100);assert.equal(w.request(token,p),true);assert.equal(w.calls.length,1);
+ const door=w.doors.list.find(d=>d.id===L.doors[entry].id),solid=w.loc.solids.find(s=>s.id===door.id);door.open=.9;solid.open=true;
+ const sign=entry==='lo'?-1:1,d=L.doors[entry],threshold={x:d.x+(G.axis==='x'?sign*.3:0),z:d.z+(G.axis==='z'?sign*.3:0),quarter:from};
+ w.advance(600);assert.equal(w.request(token,threshold),true);assert.deepEqual(w.calls,[['release',door.id,1.5],['release',door.id,1.5]]);
+ const mid={x:L.mid[0],z:L.mid[1],quarter:from};w.advance(600);assert.equal(w.request(token,mid),false);assert.equal(w.calls.length,2);
+});
+test('repeated renewals cannot extend the absolute source entry attempt budget',()=>{
+ const w=world(),p=point(entry,from),token=w.claim({actor:'iris',lane:L.key,from,to,position:p});assert.ok(token);assert.equal(w.request(token,p),true);
+ for(let i=0;i<9;i++){w.advance(1000);assert.equal(w.request(token,p),true);}
+ w.advance(1000);assert.equal(w.request(token,p),false);assert.equal(w.calls.length,10);
+});
+test('renewal cannot issue a first door request from a threshold or the opposite half',()=>{
+ const w=world(),p=point(entry,from),token=w.claim({actor:'iris',lane:L.key,from,to,position:p});assert.ok(token);
+ const door=w.doors.list.find(d=>d.id===L.doors[entry].id),solid=w.loc.solids.find(s=>s.id===door.id);door.open=.9;solid.open=true;
+ const sign=entry==='lo'?-1:1,d=L.doors[entry],threshold={x:d.x+(G.axis==='x'?sign*.3:0),z:d.z+(G.axis==='z'?sign*.3:0),quarter:from};
+ assert.equal(w.request(token,threshold),false);assert.deepEqual(w.calls,[]);
+ const w2=world(),t2=w2.claim({actor:'iris',lane:L.key,from,to,position:p});assert.ok(t2);assert.equal(w2.request(t2,p),true);
+ const d2=w2.doors.list.find(d=>d.id===L.doors[entry].id),s2=w2.loc.solids.find(s=>s.id===d2.id);d2.open=.9;s2.open=true;
+ const far={x:L.mid[0]-(G.axis==='x'?sign*1.1:0),z:L.mid[1]-(G.axis==='z'?sign*1.1:0),quarter:from};
+ w2.advance(600);assert.equal(w2.request(t2,far),false);assert.equal(w2.calls.length,1);
+});
+for(const loss of ['player','replacement','scanner']){
+ test('source door renewal fails closed on '+loss,()=>{
+  const w=world(),p=point(entry,from),token=w.claim({actor:'iris',lane:L.key,from,to,position:p});assert.ok(token);assert.equal(w.request(token,p),true);
+  w.advance(600);
+  if(loss==='player')Object.assign(w.me,{x:L.mid[0],z:L.mid[1]});
+  if(loss==='replacement')w.actors.set('iris',{position:p});
+  if(loss==='scanner')w.g.scanners.get(L.key).on=true;
+  assert.equal(w.request(token,p),false);assert.equal(w.calls.length,1);
+ });
+}

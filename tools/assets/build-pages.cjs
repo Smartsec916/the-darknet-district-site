@@ -45,6 +45,12 @@ function keyFrom(b64){const k=Buffer.from(b64||'','base64');if(k.length!==32)thr
 function walk(dir,out=[]){for(const e of fs.readdirSync(dir,{withFileTypes:true})){const p=path.join(dir,e.name);if(e.isDirectory())walk(p,out);else out.push(p);}return out;}
 
 const remoteAssets=require('../../void-runner/asset-manifest.json');
+const {threshold,validateEntry}=require('./game-asset-policy.cjs');
+const legacyPacks=new Set(require('./pages-legacy-packs.json'));
+function offloadPack(rel,size){
+ return rel==='void-runner/assets/models/crowd/hardwired-ike.vrpak' || rel.startsWith('void-runner/assets/models/low-quay/dancers/') ||
+   /^void-runner\/assets\/models\/crowd\/npc-(sterling|dash)\.vrpak$/.test(rel) || (size>=threshold && !legacyPacks.has(rel));
+}
 
 function build(licensed,out,key){
  fs.rmSync(out,{recursive:true,force:true});
@@ -62,7 +68,7 @@ function build(licensed,out,key){
  // Licensed files: only the site's own tree, and never over a tracked file.
  let added=0;const root=path.join(licensed,'void-runner');
  if(fs.existsSync(root))for(const f of walk(root)){const rel=path.relative(licensed,f).split(path.sep).join('/');if(!publishable(rel))continue;
-  const to=path.join(out,rel);if(fs.existsSync(to))throw Error('Licensed file would replace a tracked file: '+rel);copy(f,to);added++;}
+  const to=path.join(out,rel);if(fs.existsSync(to)||remoteAssets[rel])throw Error('Licensed file would replace a tracked file: '+rel);copy(f,to);added++;}
  // Match local imports to the exact model bytes players will receive, including private models.
  const modelHashes={},uploaded={};
  const crowdDir=path.join(out,'void-runner/assets/models/crowd');
@@ -93,19 +99,23 @@ function build(licensed,out,key){
  const models=JSON.stringify({clips:uploaded,models:caps.models,animationLists:caps.animationLists});
  fs.writeFileSync(path.join(out,'void-runner/npc-publish-capabilities.json'),models);bytes+=Buffer.byteLength(models);files++;
  let sealed=0;
- for(const f of walk(out))if(/\.(vrpak|vrtex)$/.test(f)){const buf=fs.readFileSync(f);if(buf.readUInt32LE(0)!==PACKED)continue;
-  const plain=unscramble(buf);
+ for(const f of walk(out))if(/\.(vrpak|vrtex)$/.test(f)){const buf=fs.readFileSync(f);
   const rel=path.relative(out,f).split(path.sep).join('/');
-  if(process.env.HARDWIRED_R2_STAGE&&(rel==='void-runner/assets/models/crowd/hardwired-ike.vrpak'||rel.startsWith('void-runner/assets/models/low-quay/dancers/')||/^void-runner\/assets\/models\/crowd\/npc-(sterling|dash)\.vrpak$/.test(rel))){
+  const remote=process.env.HARDWIRED_R2_STAGE && offloadPack(rel,buf.length);
+  if(buf.readUInt32LE(0)!==PACKED){if(remote)throw Error('Expected private release pack: '+rel);continue;}
+  const plain=unscramble(buf);
+  if(remote){
    const iv=crypto.createHmac('sha256',key).update('hardwired-r2-iv-v1\0').update(plain).digest().subarray(0,12);
    const data=seal(plain,key,iv),sha256=crypto.createHash('sha256').update(data).digest('hex');
    const name=path.basename(f),entry={key:'sha256/'+sha256+'/'+name,size:data.length,sha256};
+   validateEntry(rel,entry);
    const manifestPath=path.join(out,'void-runner/asset-manifest.json');
    const manifest=JSON.parse(fs.readFileSync(manifestPath,'utf8'));manifest[rel]=entry;
    const json=JSON.stringify(manifest,null,2)+'\n';
    bytes+=Buffer.byteLength(json)-fs.statSync(manifestPath).size-buf.length;
-   fs.writeFileSync(manifestPath,json);fs.mkdirSync(process.env.HARDWIRED_R2_STAGE,{recursive:true});
-   fs.writeFileSync(path.join(process.env.HARDWIRED_R2_STAGE,name),data);
+   fs.writeFileSync(manifestPath,json);
+   const staged=path.join(process.env.HARDWIRED_R2_STAGE,rel);fs.mkdirSync(path.dirname(staged),{recursive:true});
+   fs.writeFileSync(staged,data);
    fs.unlinkSync(f);files--;sealed++;continue;
   }
   const next=seal(plain,key);bytes+=next.length-buf.length;fs.writeFileSync(f,next);sealed++;}
@@ -121,7 +131,7 @@ function build(licensed,out,key){
  if(bytes>PAGES_LIMIT)throw Error(`Site is ${(bytes/1048576).toFixed(0)} MB, over GitHub Pages' 1 GB limit`);
  return {files,added,sealed,mb:+(bytes/1048576).toFixed(1)};}
 
-module.exports={UNSHIPPED,BLACKOUT_WEBP,publishable,unscramble,seal,keyFrom,build};
+module.exports={UNSHIPPED,BLACKOUT_WEBP,publishable,unscramble,seal,keyFrom,build,offloadPack};
 if(require.main===module){
  const args=process.argv.slice(2);
  if(args[0]==='--new-key'){console.log(crypto.randomBytes(32).toString('base64'));process.exit(0);}

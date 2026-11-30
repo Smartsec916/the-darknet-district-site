@@ -8,9 +8,16 @@
 
  function dialogueSections(graph){
   const result={opening:[],remaining:[],wait:[],free:[],be_kade:[]};
+  for(const node of Array.isArray(graph.nodes)?graph.nodes:[])if(Array.isArray(node?.gathering?.positions)){
+   for(const actor of Object.keys(node.gathering.hosts||{})){
+    node.gathering.positions.forEach((_,i)=>{result['pose_'+actor+'_'+i]=[];});
+   }
+  }
   let after=graph.decisionAfter==='before';
   for(const row of graph.dialogue||[]){
-   if(row.id.startsWith('lace_arrival_')){
+   const pose=row.id.match(/^(pose_[a-z0-9_]+_\d+)_/);
+   if(pose&&result[pose[1]])result[pose[1]].push(row);
+   else if(row.id.startsWith('lace_arrival_')){
     result[after?'remaining':'opening'].push(row);
     if(row.id===graph.decisionAfter)after=true;
    }else for(const key of ['wait','free','be_kade'])if(row.id.startsWith('lace_'+key+'_'))result[key].push(row);
@@ -206,7 +213,7 @@
     errors.push('Choose a continuation chance from 0% to 100% for '+row.id+'.');
    if((row.playlistStart||row.playlistEnd)&&!isRepeat(row))errors.push('Select speech or animation to repeat on '+row.id+'.');
    if(!row.branches)continue;
-   if(!Array.isArray(row.branches)||!/^(lace_(arrival|free|be_kade|wait)|branch)_/.test(row.id)){
+   if(!Array.isArray(row.branches)||!sections.some(group=>group.includes(row))&&!/^(lace_(arrival|free|be_kade|wait)|branch)_/.test(row.id)){
     errors.push('Branches must start from conversation actions.');continue;
    }
    let total=0;
