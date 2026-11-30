@@ -1,0 +1,28 @@
+name: Authorize one game asset upload
+run-name: Game asset upload ${{ inputs.request_id }}
+on:
+  workflow_dispatch:
+    inputs:
+      request_id: {description: Local uploader request ID, required: true, type: string}
+      descriptor: {description: Public asset metadata and ephemeral public key, required: true, type: string}
+permissions:
+  contents: read
+jobs:
+  authorize:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - name: Install R2 signing client
+        run: npm install --prefix "$RUNNER_TEMP/r2-signer" --ignore-scripts --no-audit --no-fund @aws-sdk/client-s3@3.922.0 @aws-sdk/s3-request-presigner@3.922.0
+      - name: Authorize immutable object
+        env:
+          NODE_PATH: ${{ runner.temp }}/r2-signer/node_modules
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          DESCRIPTOR: ${{ inputs.descriptor }}
+        run: node tools/assets/authorize-game-upload.cjs
