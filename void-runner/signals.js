@@ -17,7 +17,7 @@
   satellite:'Communications satellite',satcom:'Satellite link',installation:'Industrial installation',facility:'Remote facility',
   automated:'Automated equipment',transmitter:'Unidentified transmitter',anomaly:'Unusual emission'
  };
- const codes={erebus:'E',sol:'T','communion':'C','natural-order':'G'},systemNames={erebus:'ERB',sol:'TES',communion:'CAN','natural-order':'GAR'};
+ const codes={erebus:'E',sol:'T','communion':'C','natural-order':'G',stale:'S'},systemNames={erebus:'ERB',sol:'TES',communion:'CAN','natural-order':'GAR',stale:'STA'};
  const settlements=['vesper','earth','mars','nexus','order-homeworld'];
  // Role -> [category, registration prefix (null: no broadcast name), roster size, systems it appears in].
  const roles={
@@ -31,9 +31,14 @@
  function staticSources(system){
   if(!U.systems[system])return [];
   const code=systemNames[system],out=[];
-  if(system==='sol')out.push({id:'satellite:relay-t07',category:'satellite',name:'RELAY T-07',system,affiliation:null,localContact:true});
-  for(const [id,l] of Object.entries(U.locations))if(U.system(id)===system)
+  
+  for(const [id,l] of Object.entries(U.locations))if(U.system(id)===system){
+   if(l.type==='relay'){
+    out.push({id:l.signalId,category:'satellite',name:l.name.replace('Comms Relay','RELAY'),system,location:id,affiliation:null,localContact:true});
+    continue;
+   }
    out.push({id:'station:'+id,category:settlements.includes(id)?'settlement':'station',name:placeName(id),system,location:id,affiliation:l.ownerFaction||null});
+  }
   for(let n=1;n<=3;n++)out.push({id:'beacon:'+system+'-'+n,category:'beacon',name:'NAV '+code+'-'+n,system,affiliation:null});
   for(let n=1;n<=2;n++)out.push({id:'satellite:'+system+'-'+n,category:'satellite',name:'COMSAT '+code+'-'+n,system,affiliation:null});
   return out;

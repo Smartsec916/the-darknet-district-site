@@ -28,7 +28,7 @@ const base = process.argv[2] || 'http://127.0.0.1:5201';
       await button.click();
       const [id, site] = target.split('/');
       await page.waitForFunction(id => VoidDevTest.active && state.location === id &&
-        (VoidUniverse.locations[id].type === 'arrival' ? mode === 'play' && flight?.route?.phase === 'align' :
+        (VoidUniverse.openSpace(id) ? mode === 'play' && flight?.route?.phase === 'align' :
           mode === 'walking' && !!walkingLocation && !!walker), id, {timeout:150000});
       const result = await page.evaluate(() => ({save:localStorage.getItem(SAVE_KEY), scene:walkingLocation?.id || walkingLocation?.kind,
         quarter:walkingLocation?.quarter,credits:state.credits,weapon:state.progression.personal.weapon,launcher:state.creditGear.includes('launcher')}));

@@ -26,7 +26,7 @@ const worldLaunch=launch;
 launch=async function(){const owner=VoidFlightSession.active;if(modernMenuPending){VoidPreparation.cancel?.();await new Promise(resolve=>{const check=()=>modernMenuPending&&VoidFlightSession.owns(owner)?setTimeout(check,20):resolve();check();});}if(!VoidFlightSession.owns(owner))return;if(state.universe.freeTravel&&!originalFlight(state)){state.destination=VoidUniverse.destinations(state)[0]||null;}return worldLaunch();};
 const worldEnterWalking=enterWalking;
 async function resumeSavedWorld(){
- if(VoidUniverse.locations[state.location]?.type==='arrival')return launch();
+ if(VoidUniverse.openSpace(state.location))return launch();
  if(!state.story?.flags?.flightCheckpoint)C.socialEntry(state);
  await dock();
 }
@@ -124,7 +124,7 @@ async function showPodWake(){
 }
 dock=async function(tab='dock'){
  if(VoidGraphics.busy){VoidPreparation.cancel?.();preparationGeneration++;await Promise.allSettled([preparingLaunch,destinationPreparation].filter(Boolean));VoidGraphics.busy=false;walkingLocation=walker=null;}
- if(VoidUniverse.locations[state.location]?.type==='arrival')return launch();
+ if(VoidUniverse.openSpace(state.location))return launch();
  if(tab==='shop'){shop();return;}
  if(walkingLocation&&walker&&!state.story.flags.podWakePending){resumeWalking();return;}
  // NeoChinatown is two environments (street and District interior); a save inside the District resumes inside it (district-area.js).

@@ -57,7 +57,7 @@
     VoidUniverse.discover(s,id);s.location=id;VoidUniverse.visit(s);return s;
    },
    async enter(){
-    if(VoidUniverse.locations[id].type==='arrival')await launch();
+    if(VoidUniverse.openSpace(id))await launch();
     else if(id==='earth')await enterWalking(VoidDistrictArea.KEY.street,{silent:true,quarter:site==='settlement'?'oldtown':'port'});
     else await dock();
     const venue=site&&globalThis.VoidPlaces?.node(site);if(venue?.enter?.spawn&&typeof walker!=='undefined'&&walker){walker.x=venue.enter.spawn[0];walker.z=venue.enter.spawn[2];walker.yaw=venue.enter.yaw||0;walker.pitch=0;}
@@ -116,7 +116,7 @@
   state=build(choice);walkingLocation=walker=null;mode='menu';
   document.getElementById('screen')?.classList.add('hidden');
   if(choice.stage==='district-ship'){state.location='earth';delete state.story.flags.area;await enterWalking(VoidDistrictArea.KEY.street,{silent:true,quarter:'port'});}   // stand on the street beside the pad (the Port quarter)
-  else if(VoidUniverse.locations[choice.location]?.type==='arrival'){
+  else if(VoidUniverse.openSpace(choice.location)){
    C.awardStarterShip(state);state.universe.freeTravel=true;state.location=choice.location;VoidUniverse.visit(state);await launch();
   }else if(choice.location==='vesper')await worldEnterWalking('vesper');else await dock();
   if(typeof hud==='function')hud();

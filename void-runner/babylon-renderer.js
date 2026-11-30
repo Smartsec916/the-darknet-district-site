@@ -871,6 +871,7 @@
     await initialize(task);
     scene.getLightByName('ambient').intensity=.48;scene.getLightByName('sun').intensity=1.5;
     task.check();
+    const place=VoidUniverse.locations[id];
     const needsRelay=id==='earth'&&typeof state!=='undefined'&&!!state?.story?.flags?.districtFreight;
     if (activeLocation === id && spaceRoot && diagnostics.exteriorReady && (!needsRelay||relayPrepared)) {
       spaceRoot.setEnabled(true);
@@ -889,7 +890,8 @@
     scene.clearColor = new b.Color4(.008, .018, .035, 1);
     await task.wait('assets',()=>VoidAssets.prepare(scene, {
       ...extraModels,
-      ...(needsRelay?{
+      ...(place?.patrol?{'patrol:hull':{src:'assets/models/patrol-stations/function-patrol-station-exterior.glb'}}:{}),
+      ...(needsRelay||place?.type==='relay'?{
         'relay:functional':{src:'assets/models/relay/relay-t07-functional.glb'},
         'relay:damaged':{src:'assets/models/relay/relay-t07-damaged.glb'}
       }:{}),
@@ -961,6 +963,22 @@
       surfaceHandle.ship.setEnabled(false); // The player is now inside this ship.
       sky.setEnabled(false);planet.setEnabled(false);
       for(const mesh of spaceRoot.getChildMeshes())if(mesh.name==='star')mesh.setEnabled(false);
+    }else if(place?.type==='relay'){
+      station=new b.TransformNode(id,scene);station.parent=spaceRoot;
+      const offline=id==='relay-t07'&&typeof state!=='undefined'&&state.story?.flags?.districtRelayOffline;
+      const relay=VoidAssets.instance(offline?'relay:damaged':'relay:functional',station);
+      if(!relay)throw Error('Missing relay model for '+id);
+      relay.position.set(12,8,55);
+      for(const group of relay.metadata.animationGroups)group.start(true);
+    }else if(place?.patrol){
+      station=new b.TransformNode(id,scene);station.parent=spaceRoot;
+      const hull=VoidAssets.instance('patrol:hull',station);
+      if(!hull)throw Error('Missing patrol hull for '+id);
+      // Align the authored H01 berth at Blender x=-38 with the standard docking frame.
+      hull.rotation.y=Math.PI;hull.position.set(38,0,-11);
+      for(const mesh of hull.getChildMeshes()){
+        if(Math.abs(mesh.position.x+38)<6&&/^patrol:hull-(Player courier|Cockpit canopy|Engine nacelle|Thruster inset|Landing strut)(\.|$)/.test(mesh.name))mesh.setEnabled(false);
+      }
     }else if(VoidUniverse.locations[id]?.type==='arrival'){
       station=new b.TransformNode('open-space-origin',scene);station.parent=spaceRoot;
     }else station = stationModel(id, spaceRoot,true);
@@ -1145,7 +1163,8 @@
       const approach=Math.max(0,Math.min(1,(snapshot.approach||0)/VoidWarp.config.approachSeconds));
       const dockPose=root.VoidDockingFlight?.stationPose(snapshot.route,Math.min(1,reveal)); // stations: the docking movement places the port (docking-flight.js)
       if(dockPose)station.position.copyFrom(vector(dockPose));else station.position.set(0,-4,arrival?120-105*approach:1500-reveal*1380);
-    } else if(atOrigin){station.rotation.y=Math.PI;station.position.copyFrom(vector(snapshot.departureStation || {x:0,y:4,z:-15}));}
+    } else if(atOrigin&&VoidUniverse.locations[activeLocation]?.type==='relay'){station.rotation.y=0;station.position.copyFrom(vector(snapshot.departureStation||{x:0,y:0,z:0}));}
+    else if(atOrigin){station.rotation.y=Math.PI;station.position.copyFrom(vector(snapshot.departureStation || {x:0,y:4,z:-15}));}
     station.metadata?.arrays?.forEach((n,i)=>n.rotation.z=.14+Math.sin(snapshot.time*.015+i*.2)*.08);
     if(station.metadata?.doors)station.metadata.doors.forEach((d,i)=>d.position.x=(i?1:-1)*(5+10*(phase==='departure'?Math.min(1,(snapshot.route.departure||0)/1.2):1)));
     if(surfaceHandle){
