@@ -38,7 +38,7 @@
   }
   return {parent,made};
  }
- function play(figure,name,loop=true,speed=1){
+ function play(figure,name,loop=true,speed=1,blendMs=CLIP_BLEND_MS){
   const all=figure.made.metadata.animationGroups||[];
   const key=name.toLowerCase();
   const clip=all.find(g=>g.name.toLowerCase()===key||g.name.toLowerCase().endsWith('-'+key));
@@ -54,7 +54,7 @@
    if(clip.isStarted)clip.stop();
    // If the previous one-shot already ended, blend from the pose it left behind.
    clip.enableBlending=!outgoing.length;
-   clip.blendingSpeed=1/Math.ceil(CLIP_BLEND_MS/(1000/60));
+   clip.blendingSpeed=1/Math.ceil(blendMs/(1000/60));
    clip.start(loop,speed);
   }
   if(outgoing.length){
@@ -71,7 +71,7 @@
    };
    frame=scene.onBeforeAnimationsObservable.add(()=>{
     if(!clip.isPlaying){cancel();for(const group of outgoing)group.stop();return;}
-    const t=Math.min(1,(performance.now()-started)/CLIP_BLEND_MS),mix=t*t*(3-2*t);
+    const t=Math.min(1,(performance.now()-started)/blendMs),mix=t*t*(3-2*t);
     clip.weight=incomingWeight+(1-incomingWeight)*mix;
     outgoing.forEach((group,i)=>{group.weight=weights[i]*(1-mix);});
     if(t===1){cancel();for(const group of outgoing)group.stop();}
@@ -817,9 +817,119 @@
   const positions=offsets.map(offset=>root.VoidNPCEscort.freeSpot({x:spawn[0]+offset,z:spawn[2]+2.8},walkingLocation.solids,.4));
   await spawnCast(run,positions.map(p=>({...p,yaw:Math.atan2(spawn[0]-p.x,spawn[2]-p.z)})));
  }
+ async function attachBedMotions(run,figure,role){
+  if(figure.bedMotions)return;
+  const scene=figure.parent.getScene(),src='assets/models/low-quay/street-tacos/'+role+'.vrpak';
+  const bundle=await root.VoidAssets.loadContainer({src},scene,undefined,'street-tacos-'+role);
+  try{
+   run.signal.throwIfAborted();
+   const bones=new Map();
+   for(const mesh of figure.made.getChildMeshes())for(const bone of mesh.skeleton?.bones||[]){
+    const target=bone.getTransformNode();
+    if(target)bones.set(bone.name.split('mixamorig:').pop(),target);
+   }
+   const groups=figure.made.metadata.animationGroups;
+   for(const source of bundle.animationGroups){
+    const group=new (B().AnimationGroup)('bed-'+role+'-'+source.name,scene);
+    for(const track of source.targetedAnimations){
+     const target=bones.get(track.target.name.split('mixamorig:').pop());
+     if(!target)throw Error('Missing paired animation joint: '+track.target.name);
+     group.addTargetedAnimation(track.animation.clone(),target);
+    }
+    run.owned.add(group);groups.push(group);
+   }
+   figure.bedMotions=true;
+  }finally{bundle.dispose();}
+ }
+ async function bedGathering(run,settings){
+  const hostName=id=>run.cast.get(id).name;
+  const choices=settings.positions.map(p=>p.name);
+  let answer=await prompt(run,'Top or Bottom?',choices.concat('Leave'));
+  if(answer==='Leave')return;
+  let position=choices.indexOf(answer);
+  const player=await model(run,'crowd:npc-hacker','assets/models/crowd/npc-hacker.glb',1.78);
+  for(const mesh of player.made.getChildMeshes())mesh.visibility=0;
+  const view={w:walker,scene:walkingLocation,anchor:{x:walker.x,y:walker.y,z:walker.z},head:joint(player,'head'),followBed:true};
+  const room=root.VoidApartments,bed=room.geo(walkingLocation.style).FURN.bed;
+  const [x,y,z]=room.world([(bed[0]+bed[1])/2,bed[4],(bed[2]+bed[3])/2]);
+  const edge=room.world([bed[0]-.65,0,(bed[2]+bed[3])/2]);
+  const start={x:walker.x,z:walker.z,yaw:walker.yaw};
+  standing(player,start);play(player,'idle');
+  await attachBedMotions(run,player,'player');
+  run.castView=view;
+  const yaw=Math.PI/2;
+  async function move(figures,targets,ms){
+   const starts=figures.map(f=>({p:f.parent.position.clone(),a:f.parent.rotation.y})),clock=performance.now();
+   await until(()=>{
+    const t=Math.min(1,(performance.now()-clock)/ms),v=t*t*(3-2*t);
+    figures.forEach((f,i)=>{
+     const {p,a}=starts[i],to=targets[i];
+     f.parent.position.set(p.x+(to.x-p.x)*v,p.y+(to.y-p.y)*v,p.z+(to.z-p.z)*v);
+     f.parent.rotation.y=a+Math.atan2(Math.sin(to.yaw-a),Math.cos(to.yaw-a))*v;
+    });
+    return t===1;
+   },run.signal);
+  }
+  async function approach(){
+   const marks=[...run.cast].map(([id,f])=>id===run.host?{x:edge[0],z:edge[2]-.4}:{x:f.parent.position.x,z:f.parent.position.z});
+   await walkCast(run,marks);
+   const dest={x:edge[0],z:edge[2]+.42};
+   const route=root.VoidNPCEscort.gridRoute(player.parent.position,dest,walkingLocation.solids,{radius:.30,grid:.5,pad:14});
+   if(!route?.length)throw Error('No clear route to the bed.');
+   const walk=player.made.metadata.animationGroups.find(g=>/(?:^|-)walk(?:ing)?$/i.test(g.name));
+   if(walk)play(player,walk.name);
+   for(const p of route){
+    const dx=p.x-player.parent.position.x,dz=p.z-player.parent.position.z;
+    await move([player],[{...p,y:0,yaw:Math.atan2(dx,dz)}],Math.max(100,Math.hypot(dx,dz)*630));
+   }
+  }
+  let onBed=false;
+  for(;;){
+   const host=run.cast.get(run.host),routine=settings.positions[position];
+   await attachBedMotions(run,host,run.host);
+   if(!onBed)await approach();
+   const blend=onBed?950:1250;
+   play(host,'bed-'+run.host+'-'+routine.hostMotion,true,1,blend);
+   play(player,'bed-player-'+routine.playerMotion,true,1,blend);
+   // Two copies of a single take have the same hip track. Give them
+   // separate mattress marks; authored male/female pairs share an origin.
+   const separation=routine.hostMotion===routine.playerMotion ? .32 : 0;
+   await move([host,player],[{x,y,z:z-separation,yaw},{x,y,z:z+separation,yaw}],blend);
+   onBed=true;
+   const other=Object.keys(settings.hosts).find(id=>id!==run.host);
+   const change='Switch to '+hostName(other);
+   answer=await prompt(run,hostName(run.host)+' · '+routine.name,[change,'Switch position','Leave']);
+   if(answer==='Switch position'){
+    position=1-position;
+    await lines(run,'visit-switch','visit-switch',run.signal,announce,root.VoidChanceEncounter.castExchange(run.graph,{exchanges:settings.positionExchanges}));
+    continue;
+   }
+   play(host,host.idle||'idle',true,1,1000);play(player,'idle',true,1,1000);
+   await move([host,player],[{x:edge[0],y:0,z:edge[2]-.4,yaw},{x:edge[0],y:0,z:edge[2]+.42,yaw}],1100);
+   if(answer==='Leave'){
+    // Release the first-person camera on walkable ground beside the bed.
+    Object.assign(walker,{x:edge[0],y:view.anchor.y,z:edge[2]+.42});
+    run.castView=null;return;
+   }
+   const away=root.VoidNPCEscort.freeSpot({x:edge[0]-1,z:edge[2]-1},walkingLocation.solids,.35);
+   await walkCast(run,[...run.cast.values()].map(f=>f===host?away:f.parent.position.clone()));
+   run.host=other;onBed=false;
+   await lines(run,'visit-switch','visit-switch',run.signal,announce,root.VoidChanceEncounter.castExchange(run.graph,{exchanges:settings.hosts[other]}));
+  }
+ }
  async function castGathering(run,settings){
   const hosts=Object.keys(settings.hosts);
   if(!hosts.includes(run.host)||!run.cast.has(run.host))throw Error('Choose a host before starting the apartment activity.');
+  if(run.graph.id==='street-tacos'){
+   // Saved copies of the original shipped encounter still carry its placeholder motions.
+   const [a,b]=settings.positions;
+   if(a?.name==='Face to face'&&a.hostMotion==='talk'&&a.playerMotion==='look'&&
+      b?.name==='Side by side'&&b.hostMotion==='dance'&&b.playerMotion==='dance'){
+    settings={...settings,positions:[{name:'Top',hostMotion:'PgF',playerMotion:'PgF'},
+     {name:'Bottom',hostMotion:'CowgirlF',playerMotion:'CowgirlM'}]};
+   }
+   if(settings.positions.every(p=>['Top','Bottom'].includes(p.name)))return bedGathering(run,settings);
+  }
   let position=0;
   const positions=settings.positions.map(p=>p.name);
   const first=await prompt(run,'Choose a position',positions.concat('Leave'));
@@ -1153,6 +1263,7 @@
    if(view&&view.w===w&&walkingLocation===view.scene&&!view.head.isDisposed()){
     view.head.computeWorldMatrix(true);
     const eye=view.head.getAbsolutePosition();
+    if(view.followBed){w.x=eye.x;w.y=eye.y+.06;w.z=eye.z;return true;}
     view.reference??=eye.clone();
     for(const axis of ['x','y','z'])w[axis]=view.anchor[axis]+Math.max(-.18,Math.min(.18,eye[axis]-view.reference[axis]));
     return true;
