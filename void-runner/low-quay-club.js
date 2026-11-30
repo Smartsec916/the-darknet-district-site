@@ -332,7 +332,7 @@
   const tex=(n,w,h,draw,alpha)=>c.tex(pre+n,w,h,tinted?(g,ww,hh)=>{draw(g,ww,hh);recolour(g,ww,hh,tint);}:draw,alpha);
   const plaster=mat('club-plaster','#3a2238',{spec:.08}),floorM=mat('club-floor','#0e0b10',{spec:.7,pow:110}),velvet=mat('club-velvet','#5a1a4a',{spec:.3,pow:40}),plum=mat('club-plum','#2c1236',{spec:.3,pow:40});
   const chrome=mat('club-chrome','#9a8aa6',{spec:1,pow:160}),black=mat('club-black','#0a080c',{spec:.45,pow:70}),duct=mat('club-duct','#2a2230',{spec:.6,pow:60});
-  const mag=glow('club-mag','#ff2d96',1.5),pink=glow('club-pink','#ff4fb0',1.2),vio=glow('club-vio','#9a4dff',1.1),amb=glow('club-amb','#ffae5c',1.2),candle=glow('club-candle','#ffa040',1.6);
+  const mag=glow('club-mag','#ff259f',1.84),pink=glow('club-pink','#ff43ae',1.48),vio=glow('club-vio','#9a4dff',1.1),amb=glow('club-amb','#ffae5c',1.2),candle=glow('club-candle','#ffa040',1.6);
   const glassM=new B.StandardMaterial('lq-club-glass',scene);glassM.diffuseColor=C('#1a1020');glassM.alpha=.18;glassM.specularColor=new B.Color3(1,.8,.95);glassM.specularPower=180;glassM.emissiveColor=C('#140a1a');glassM.backFaceCulling=false;glassM.maxSimultaneousLights=8;owned.push(glassM);
   const T=(key,w,h,draw,alpha=false)=>tex('club-'+key,w,h,draw,alpha);
   const washOf=(key,rgb,a)=>sprite('club-'+key,T(key,128,128,(g,w,h)=>{const gr=g.createRadialGradient(64,64,0,64,64,64);gr.addColorStop(0,'rgba('+rgb+','+a+')');gr.addColorStop(1,'rgba('+rgb+',0)');g.fillStyle=gr;g.fillRect(0,0,w,h);},true),true);
@@ -487,7 +487,7 @@
   // ---- the venue's name sign over the door, on the alley (PLUG & PLAY; HARDWIRED on the west club) ----
   const out=glowTex('door-sign',1024,256,(g,w,h)=>{g.clearRect(0,0,w,h);g.fillStyle='rgba(12,4,14,.9)';g.fillRect(8,8,w-16,h-16);g.strokeStyle='#9a4dff';g.lineWidth=8;g.strokeRect(14,14,w-28,h-28);
    g.font='italic 900 150px Arial,Helvetica,sans-serif';g.textAlign='center';g.textBaseline='middle';g.shadowColor='#ff2d96';g.shadowBlur=26;g.fillStyle='#ff5fb0';if(V.sign){g.save();if(V.mirror){g.translate(w,0);g.scale(-1,1);}g.fillText(V.sign,w/2,h/2+6,w-80);g.restore();}});   // each venue's own name (the west venue's sign is recoloured blue with its textures)
-  flat(out,5.2,1.3,x0-.12,Y+DOOR.h+.95,DOOR.z,P/2);   // faces the alley (-x)
+  if(!c.facade)flat(out,5.2,1.3,x0-.12,Y+DOOR.h+.95,DOOR.z,P/2);   // faces the alley (-x)
   // ---- the diners (they arrive when their models do; seated from the first frame) ----
   const seated=[];let tries=0;
   function seatAll(){if(!V.diners||!root.VoidAssets?.instance)return;DINERS.forEach(([x,z,yaw,look,clip],i)=>{if(seated[i])return;let n=null;try{n=root.VoidAssets.instance('crowd:'+look,parent);}catch{n=null;}if(!n)return;
