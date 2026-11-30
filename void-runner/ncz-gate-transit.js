@@ -16,7 +16,7 @@
  'use strict';
  const STATES=['IDLE','ENTRY_DOOR_OPEN','ENTRY_DOOR_CLOSING','SECURED','SCAN','EXCHANGE','READY','EXIT_DOOR_OPEN','COMPLETE','RECOVERY'],SEAL_MS=9000,SCAN_MS=1500,CLEAR_MS=650;
  function create(d){
-  const Q=d.Q;let busy=false,coolUntil=0,phase='IDLE',armed=true,walkingIn=null,lastLane=null,lastSwapMs=null,entered=null;const history=[],deferred=[];let actorClaim=null;
+  const Q=d.Q;let busy=false,coolUntil=0,phase='IDLE',armed=true,walkingIn=null,lastLane=null,lastSwapMs=null,entered=null;const history=[],deferred=[];let actorClaim=null,pendingActorRecovery=null;
   const sleep=d.sleep||(ms=>new Promise(r=>setTimeout(r,ms))),now=d.now||(()=>Date.now()),speed=()=>d.reducedMotion?.()?0.4:1;
   const set=p=>{if(phase!==p){phase=p;history.push(p);if(history.length>40)history.shift();d.onState?.(p);}};
   // Social arrivals are provisional until the scanner has cleared and the exit door has opened.
@@ -68,11 +68,17 @@
     (!o.atEntryThreshold||o.entryOpen)?o:null;
   }
   function pruneActorGateClaim(){
-   if(actorClaim&&(now()>=actorClaim.expires||gates()!==actorClaim.g||!claimObservation(actorClaim.request,actorClaim.g)))actorClaim=null;
+   const g=gates();
+   if(pendingActorRecovery&&!validPendingRetreat(g,pendingActorRecovery))pendingActorRecovery=null;
+   if(actorClaim&&(now()>=actorClaim.expires||g!==actorClaim.g||!claimObservation(actorClaim.request,actorClaim.g))){
+    // Player approach can revoke a claim before go() runs; keep only a physically verified source-side recovery record.
+    if(g===actorClaim.g&&observeActorGate(actorClaim.request)?.playerBusy)pendingActorRecovery=preemptedActor(g)||pendingActorRecovery;
+    actorClaim=null;
+   }
   }
   function claimActorGate(request){
    pruneActorGateClaim();
-   if(actorClaim||typeof request?.actor!=='string'||!request.actor.trim())return null;
+   if(actorClaim||pendingActorRecovery||typeof request?.actor!=='string'||!request.actor.trim())return null;
    const g=gates(),o=claimObservation(request,g);
    if(!o?.atSource)return null;
    const token=Object.freeze({});
@@ -111,7 +117,17 @@
    if(!end||here()!==q.from||g.quarter!==q.from||Q.laneAt(q.position,q.from)?.key!==q.lane)return null;
    const pos=g.actorPosition?.(q.actor);
    if(pos?.quarter!==q.from||Q.laneAt(pos,q.from)?.key!==q.lane||!Q.openable(lane,end,q.from))return null;
-   return {actor:q.actor,quarter:q.from,lane:q.lane,door:lane.doors[end].id,until:now()+6000};
+   return {g,actor:q.actor,quarter:q.from,lane:q.lane,door:lane.doors[end].id,expires:c.expires};
+  }
+  function validPendingRetreat(g,recovery){
+   if(!recovery||!g||g!==recovery.g||now()>=recovery.expires||here()!==recovery.quarter||g.doors.secured!==false||!allScannersIdle(g))return false;
+   const pos=g.actorPosition?.(recovery.actor);
+   return pos?.quarter===recovery.quarter&&Q.laneAt(pos,recovery.quarter)?.key===recovery.lane;
+  }
+  function takePreemptedActor(g){
+   const recovery=preemptedActor(g)||(validPendingRetreat(g,pendingActorRecovery)?pendingActorRecovery:null);
+   pendingActorRecovery=null;
+   return recovery?{...recovery,until:now()+6000}:null;
   }
   function renewRetreat(g,recovery){
    if(!recovery||now()>=recovery.until||gates()!==g||here()!==recovery.quarter||!allScannersIdle(g))return false;
@@ -161,7 +177,7 @@
    const g=gates();if(!g)return false;
    if(!Q.atCentre(lane,w)){d.announce?.('Step into the middle of the checkpoint.');return false;}
    const G=Q.gate(lane.gate),inside=Q.internal(G),entry=inside?(entered&&entered.lane===lane.key?entered.end:'lo'):Q.endOf(G,q),exit=Q.other(entry),to=G.ends[exit];
-   const recovery=preemptedActor(g);busy=true;actorClaim=null;lastLane=lane.key;let from=null,frozen=false,shown=false;
+   const recovery=takePreemptedActor(g);busy=true;actorClaim=null;lastLane=lane.key;let from=null,frozen=false,shown=false;
    try{
     set('ENTRY_DOOR_CLOSING');
     const r=await seal(g,()=>d.mode()==='walking'&&!!d.walker()&&Q.laneAt(d.walker(),q)===lane,G.name,lane.doors[entry].id,recovery);
@@ -193,7 +209,7 @@
   async function ride(o){
    if(busy)return false;const g=gates(),lane=Q.lane(o.lane);if(!g||!lane)return false;const G=Q.gate(lane.gate),entry=Q.endOf(G,o.from),exit=Q.other(entry);
    const rider=d.walker(),origin={quarter:o.from,spawn:[rider.x,1.7,rider.z],yaw:rider.yaw};
-   const recovery=preemptedActor(g);busy=true;actorClaim=null;lastLane=lane.key;let shown=false;
+   const recovery=takePreemptedActor(g);busy=true;actorClaim=null;lastLane=lane.key;let shown=false;
    try{
     set('ENTRY_DOOR_CLOSING');g.doors.hold(lane.doors[entry].id,false);
     const r=await seal(g,o.still||(()=>true),G.name,null,recovery);if(r!=='sealed'){set('RECOVERY');return false;}
@@ -219,7 +235,7 @@
   async function arrive(o){
    if(busy)return false;const G=Q.gate(o.gate);if(!G)return false;const q=['lo','hi'].map(e=>G.ends[e]?.quarter).find(Boolean),side=Q.endOf(G,q);
    const lane=Q.lanesOf(G.id).find(l=>l.kind===(o.by==='cab'?'bay':'foot'));if(!lane)return false;
-   busy=true;actorClaim=null;lastLane=lane.key;let shown=false;const back=d.walker()?{spawn:[d.walker().x,1.7,d.walker().z],yaw:d.walker().yaw,key:d.location()?.id}:null;
+   busy=true;actorClaim=null;pendingActorRecovery=null;lastLane=lane.key;let shown=false;const back=d.walker()?{spawn:[d.walker().x,1.7,d.walker().z],yaw:d.walker().yaw,key:d.location()?.id}:null;
    try{set('EXCHANGE');shown=true;
     const yaw=Q.yawInto(G.id,q);
     await exchange({lane:lane.key,to:{quarter:q},spawn:o.spawn||[lane.mid[0],1.7,lane.mid[1]],yaw:o.yaw??yaw,exitDoor:lane.doors[side].id,hold:o.by==='cab',after:o.after});shown=false;

@@ -124,3 +124,12 @@ test('preempted mounted actor receives only bounded original source door grants 
 test('bounded recovery grants expire if the actor cannot move; no scan or exchange',async()=>{
  const w=fixture(false,true,false,true);assert.equal(await w.ctl.go(),false);const grants=w.calls.filter(c=>c[0]==='retreat');assert.ok(grants.length>0&&grants.length<=76);assert.equal(w.ctl.state,'RECOVERY');assert.equal(w.calls.some(c=>['scan','exchange','save'].includes(c[0])),false);
 });
+
+test('frame tick preserves source recovery after player approach has already revoked the claim',async()=>{
+ const w=fixture(true,true,false,true),far=outside(entry,from,5),near=outside(entry,from,1);
+ Object.assign(w.me,far);assert.equal(w.ctl.tick(),false);Object.assign(w.me,near);assert.equal(w.ctl.tick(),false);
+ assert.equal(w.ctl.refreshActorGateClaim(w.token,w.node.position),null);
+ assert.equal(w.ctl.claimActorGate({actor:'other',lane:L.key,from,to,position:near}),null);
+ Object.assign(w.me,{x:L.mid[0],z:L.mid[1]});assert.equal(await w.ctl.tick(),true);
+ const grants=w.calls.filter(c=>c[0]==='retreat');assert.ok(grants.length>0);assert.ok(grants.every(c=>c[1]===from&&c[2]===L.doors[entry].id));assert.deepEqual(w.calls.filter(c=>c[0]==='save'),[['save']]);
+});
