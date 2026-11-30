@@ -333,6 +333,9 @@
     if(canWalk&&b.activity==='seat'&&['auto','tea','sleeping'].includes(b.room)){const actions=NPX().actionsFor(p.id),seat=nearbySeat(SP.seats?.()||[],plan,s=>{const f=SP.standOf(s);return Math.hypot(f.x-plan.x,f.z-plan.z)<=b.distance&&(!Ar.leg(plan,f,{made:true,adult:!!p.c.adult}).length)&&(b.room==='auto'||String(s.id).startsWith(b.room==='tea'?'under-tea-room-':'under-sleeping-room-'))&&actions.some(a=>a.pose&&(s.poses||['chair']).includes(a.pose))&&![...people.values()].some(o=>o!==p&&Math.hypot(o.s.x-s.x,o.s.z-s.z)<.65);});if(seat){const f=SP.standOf(seat),a=actions.find(a=>a.pose&&(seat.poses||['chair']).includes(a.pose));p.nearTarget={...plan,x:f.x,z:f.z,yaw:seat.yaw,actions:[a.id],key:plan.key+':companion-seat'};}}
    }const target=p.nearTarget||plan;if(b.activity!=='seat'&&(traits.attention??.5)>=.5)return {...target,yaw:Math.atan2(w.x-target.x,w.z-target.z)};return target;
   }
+  function gatePinned(p){
+   return !disposed&&where.scene==='street'&&mountedSession===sessionNow()&&mountedUser===userNow()&&root.VoidGateTransit?.actorGatePinned?.(p.id,p.node)===true;
+  }
   function step(p,dt,cam){const n=p.node;
    // Emergency retreat takes precedence over routine projection and distance culling.
    const retreat=where.scene==='street'&&root.VoidGateTransit?.actorRetreatStep?.(p.id,n.position,dt,p.c.companionProfile?.personality?.walkSpeed||cfg.speed);
@@ -343,6 +346,12 @@
     p.y=yAt(p.s.x,p.s.z,p.y);n.position.set(p.s.x,p.y,p.s.z);n.rotation.y=p.s.yaw;
     p.anim?.setActive?.(true);if(p.anim&&p.clip!==retreat.clip){p.clip=retreat.clip;p.anim.play(retreat.clip);}
     const it=items.get(p.id);if(it){it.position[0]=n.position.x;it.position[2]=n.position.z;}return;
+   }
+   // A live checkpoint lease/recovery owns this node. Do not project a new
+   // routine, hide it for distance, or let an escort relocate it during the scan.
+   if(gatePinned(p)){
+    p.s.x=n.position.x;p.s.z=n.position.z;p.s.clip='idle';p.s.once=false;p.s.device=null;p.s.face=null;
+    p.anim?.setActive?.(true);if(p.anim&&p.clip!=='idle'){p.clip='idle';p.anim.play('idle');}return;
    }
    const R=p.going?p.plan:scenePlan(planOf(p.id,HERE)),talk=chatting()===p.id,w=me();
    // Mounted same-area returns walk instead of spawning at a routine spot.
@@ -407,8 +416,9 @@
    if(p.anim&&clip!==p.clip){p.clip=clip;if(p.s.once&&p.s.after&&p.anim.playOnce)p.anim.playOnce(clip,p.s.after);else p.anim.play(clip);}   // a floor seat's sit-down / stand-up clip plays once, then its pose (ncz-street-pair.js FLOOR_MOVE)
    const it=items.get(p.id);if(it){it.position[0]=n.position.x;it.position[2]=n.position.z;}}
   function sync(){cache()?.select(sessionNow(),userNow());const L=wl(),cs=chars();
-   const cam=camNow();for(const [id,p] of [...people])if(!cs[id]||!present(id)||atHome(cs[id])){if(cs[id]&&inView(p.node,cam)&&!atHome(cs[id]))p.going=true;else leave(id);}else p.going=false;
+   const cam=camNow();for(const [id,p] of [...people])if(gatePinned(p))continue;else if(!cs[id]||!present(id)||atHome(cs[id])){if(cs[id]&&inView(p.node,cam)&&!atHome(cs[id]))p.going=true;else leave(id);}else p.going=false;
    for(const [id,c] of Object.entries(cs)){
+   if(people.has(id)&&gatePinned(people.get(id)))continue;
    if(root.VoidApartments?.districtPair?.[id]){
     const outing=residentOuting(id,c);
     if(!outing||outing.area==='flat'||outing.area==='hall'){if(people.has(id))leave(id);continue;}
@@ -418,7 +428,7 @@
     if(people.has(id)&&people.get(id).c!==c){leave(id);}   // changed in a new version of the content: made again
     if(!people.has(id)){const t=P&&(P.entry||(P.mode==='stay'?P:P.mode==='path'?P.points[0]:null));if(away.has(id)&&t&&seenAt(t.x,0,t.z,cam))continue;   // back from inside a place: never in front of the player
      if(has(c.model)){away.delete(id);arrive(id,c,P);}else ask(c.model);}}
-   if(L&&Array.isArray(L.interactions))for(const [id,p] of people){const it=itemFor(id,p.c),k=L.interactions.indexOf(it),want=p.node.isEnabled()&&!p.going;if(want&&k<0)L.interactions.push(it);else if(!want&&k>=0)L.interactions.splice(k,1);}
+   if(L&&Array.isArray(L.interactions))for(const [id,p] of people){const it=itemFor(id,p.c),k=L.interactions.indexOf(it),want=p.node.isEnabled()&&!p.going&&!gatePinned(p);if(want&&k<0)L.interactions.push(it);else if(!want&&k>=0)L.interactions.splice(k,1);}
    nameCards();}
   function tick(dt){if(disposed)return;clock+=dt;if((scan-=dt)<=0){scan=.25;try{sync();}catch(e){try{console.warn('[VOID//RUNNER made givers]',e);}catch{}}}const cam=scene.activeCamera?.globalPosition||null;for(const p of people.values())try{step(p,dt,cam);}catch{}}
   const self={tick,stats:()=>({here:[...HERE],people:[...people.values()].map(p=>({id:p.id,name:p.c.name,model:p.c.model,x:+p.node.position.x.toFixed(2),z:+p.node.position.z.toFixed(2),yaw:+(p.node.rotation.y||0).toFixed(2),mode:p.s.mode,clip:p.clip,device:p.c.device||null,props:p.props.map(m=>m.name),talk:!!wl()?.interactions?.includes(items.get(p.id)),look:p.node.metadata?.npcLook||null,enabled:p.node.isEnabled(),esc:p.esc?{key:p.esc.key,phase:p.esc.st.phase,ride:p.esc.st.ride||null,x:+p.esc.st.x.toFixed(2),z:+p.esc.st.z.toFixed(2),yaw:+(p.esc.st.yaw||0).toFixed(2)}:null}))}),

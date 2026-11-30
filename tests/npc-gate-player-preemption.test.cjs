@@ -47,7 +47,11 @@ function fixture(retreat,centre=false,lateActor=false,physical=false){
     else if(retreat&&physical&&waits>=12&&g.doors.list.find(d=>d.id===L.doors[entry].id).open>=.8){const target=outside(entry,from),p=node.position,dx=target.x-p.x,dz=target.z-p.z,len=Math.hypot(dx,dz);if(len<=.15)node.position=target;else node.position={x:p.x+dx/len*.15,z:p.z+dz/len*.15,quarter:from};}
    }
    if(lateActor&&g.quarter===from&&g.scanners.get(L.key).on){
-    if(lateActor==='replace'){replacedGate=g;mount(from);}
+    if(lateActor==='check-pin'){
+     assert.equal(ctl.actorGatePinned('iris',node),true,'original node stays pinned throughout source scan');
+     assert.equal(ctl.actorGatePinned('iris',{}),false);
+    }
+    else if(lateActor==='replace'){replacedGate=g;mount(from);}
     else if(lateActor==='remove-original'||lateActor==='replace-original'){
      assert.equal(g.actorLaneOccupied(),false,'original NPC already physically cleared before scan');
      if(lateActor==='remove-original')people.delete('iris');
@@ -215,3 +219,20 @@ for(const ending of ['approach','expiry','release'])for(const replace of [false,
    assert.equal(w.calls.some(c=>['exchange','save'].includes(c[0])),false);
   });
  }
+
+test('only the exact mounted source node is pinned during lease, expiry and recovery; release follows real exit',()=>{
+ const w=fixture(false,true),far=outside(entry,from,5);
+ Object.assign(w.me,far);
+ assert.equal(w.ctl.actorGatePinned('iris',w.node),true);
+ assert.equal(w.ctl.actorGatePinned('other',w.node),false);
+ assert.equal(w.ctl.actorGatePinned('iris',{}),false);
+ w.advanceClock(10001);w.ctl.tick();
+ assert.equal(w.ctl.actorGatePinned('iris',w.node),true);
+ w.node.position=outside(entry,from);
+ assert.equal(w.ctl.actorGatePinned('iris',w.node),false);
+});
+test('original NPC stays pinned throughout source scan and pin is dropped after completed transaction',async()=>{
+ const w=fixture(true,true,'check-pin');
+ assert.equal(await w.ctl.go(),true);
+ assert.equal(w.ctl.actorGatePinned('iris',w.node),false);
+});

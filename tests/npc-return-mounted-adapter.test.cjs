@@ -12,7 +12,7 @@ const end=source.indexOf('  function sync(){',start);
 assert.ok(start>=0&&end>start,'mounted actor step boundary not found');
 const stepSource=source.slice(start,end);
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
-function fixture({shift={x:10,z:20},path=false,scene='street',retreatStep}={}){
+function fixture({shift={x:10,z:20},path=false,scene='street',retreatStep,pinned=false}={}){
  const area='avenue',from={x:0,z:0},to={x:2,z:0};
  const local=q=>({x:q.x-shift.x,z:q.z-shift.z});
  const world=q=>({x:q.x+shift.x,z:q.z+shift.z});
@@ -25,7 +25,7 @@ function fixture({shift={x:10,z:20},path=false,scene='street',retreatStep}={}){
  const position={...local(from),y:0,set(x,y,z){Object.assign(this,{x,y,z});}};
  const p={id:'fixture',node:{position,rotation:{y:0},isEnabled:()=>true,setEnabled(){}},s:{...local(from),yaw:0},y:0,key:'social:fixture',plan:{key:'social:fixture',social:true,area,mode:'escort'},esc:{key:'social:fixture',st:{}},c:{}};
  const root={VoidNPCReturn:createReturnTools(A,E),VoidLiveContent:{socialPose:()=>pose},VoidGateTransit:retreatStep?{actorRetreatStep:retreatStep}:undefined};
- const deps={root,where:{scene},scenePlan:x=>x,planOf:()=>current,HERE:new Set([area]),chatting:()=>talking?p.id:null,me:()=>null,Ar:{leg:(a,b)=>A.leg(world(a),world(b))},inView:()=>false,seenAt:()=>false,yAt:()=>0,shift,cfg:{speed:1,showRadius:100},SP:{routineStep(s){routineCalls++;s.clip='idle';}},rnd:()=>.5,companionPlan:(p,plan)=>plan,items:new Map(),escTick:()=>{throw Error('unexpected escort');},animRadius:50,NPX:()=>({crowdClips:()=>['idle','talk']})};
+ const deps={root,where:{scene},gatePinned:()=>pinned,scenePlan:x=>x,planOf:()=>current,HERE:new Set([area]),chatting:()=>talking?p.id:null,me:()=>null,Ar:{leg:(a,b)=>A.leg(world(a),world(b))},inView:()=>false,seenAt:()=>false,yAt:()=>0,shift,cfg:{speed:1,showRadius:100},SP:{routineStep(s){routineCalls++;s.clip='idle';}},rnd:()=>.5,companionPlan:(p,plan)=>plan,items:new Map(),escTick:()=>{throw Error('unexpected escort');},animRadius:50,NPX:()=>({crowdClips:()=>['idle','talk']})};
  const step=new Function(...Object.keys(deps),stepSource+'\nreturn step;')(...Object.values(deps));
  return {p,A,plan,to,world,tick:()=>step(p,.05,null),talk:v=>{talking=v;},pose:v=>{pose=v;},setPlan:v=>{current=v;},routineCalls:()=>routineCalls};
 }
@@ -62,4 +62,17 @@ test('mounted adapter grants street retreat precedence without affecting other s
  const retreatStep=(id,pos,dt,speed)=>{calls++;assert.equal(id,'fixture');assert.equal(dt,.05);assert.equal(speed,1);return {x:pos.x,z:pos.z+.05,yaw:0,clip:'walk'};};
  const street=fixture({retreatStep});street.tick();assert.equal(calls,1);assert.equal(street.p.s.clip,'walk');assert.equal(street.p.s.z,-19.95);assert.equal(street.p.node.position.z,street.p.s.z);assert.equal(street.routineCalls(),0);assert.equal(street.p.returnJourney,undefined);
  const interior=fixture({scene:'interior',retreatStep});interior.tick();assert.equal(calls,1);assert.ok(interior.p.returnJourney);
+});
+
+test('checkpoint pin prevents routine relocation or distance culling until recovery releases it',()=>{
+ const f=fixture({pinned:true});
+ const pos={...f.p.node.position};
+ f.setPlan({...f.plan,key:'changed',why:'mission',x:100,z:100});
+ f.tick();assert.equal(f.routineCalls(),0);assert.equal(f.p.node.position.x,pos.x);assert.equal(f.p.node.position.z,pos.z);
+ assert.equal(f.p.s.clip,'idle');
+});
+test('physical retreat still takes priority over a checkpoint pin',()=>{
+ const f=fixture({pinned:true,retreatStep:(id,pos)=>({x:pos.x,z:pos.z+.05,yaw:0,clip:'walk'})});
+ f.tick();assert.equal(f.p.s.clip,'walk');assert.equal(f.p.s.z,-19.95);
+ assert.equal(f.routineCalls(),0);
 });

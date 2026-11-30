@@ -101,6 +101,15 @@
     if(now()>=actorClaim.expires||g!==actorClaim.g||p?.identity!==actorClaim.identity||p?.quarter!==actorClaim.request.from||!claimObservation(actorClaim.request,actorClaim.g))revokeActorClaim(g);
    }
   }
+  // Pin only the original node in the current physical controller. A cleared
+  // actor remains pinned through the scanner delay until the player transaction ends.
+  function actorGatePinned(actor,identity){
+   if(!identity||typeof actor!=='string')return false;
+   pruneActorGateClaim();const g=gates();
+   const matches=r=>recoveryScope(g,r)&&r.actor===actor&&r.identity===identity;
+   return !!((busy&&matches(activeActorRecovery))||matches(pendingActorRecovery)||
+    (actorClaim&&actorClaim.g===g&&here()===actorClaim.request.from&&actorClaim.request.actor===actor&&actorClaim.identity===identity));
+  }
   function claimActorGate(request){
    pruneActorGateClaim();
    if(actorClaim||pendingActorRecovery||typeof request?.actor!=='string'||!request.actor.trim())return null;
@@ -174,8 +183,7 @@
   // Wait for every door to report shut AND mounted pedestrians to clear the lanes. A sealed door alone is not a clearance receipt.
   // `still`: the player (or cab) is still where they must be; if not, the checkpoint is called off.
   async function seal(g,still,name,entryDoor,recovery=null){
-   activeActorRecovery=recovery;
-   try{g.doors.secure(true);let until=now()+SEAL_MS,told=false,last=g.doors.openness?.()??null;
+   g.doors.secure(true);let until=now()+SEAL_MS,told=false,last=g.doors.openness?.()??null;
    while(!g.doors.closed()||g.actorLaneOccupied?.()||(recovery&&!sourceCleared(g,recovery))){
     if(gates()!==g)return 'left';
     if(!still()){g.doors.secure(false);return 'left';}
@@ -185,7 +193,7 @@
     if(now()>until){g.doors.secure(false);if(entryDoor)g.doors.release(entryDoor);return 'stuck';}
     if(!told){told=true;d.announce?.(name+': the doors are closing.');}
     await sleep(80);}
-   return 'sealed';}finally{activeActorRecovery=null;}}
+   return 'sealed';}
   // Recheck the mounted source after every scan delay, before any scene exchange or exit authorization.
   function scanClear(g,recovery){return gates()===g&&g.doors.closed()===true&&!g.actorLaneOccupied?.()&&(!recovery||sourceCleared(g,recovery));}
   function interruptedScan(g,lane,entry){
@@ -215,7 +223,7 @@
    const g=gates();if(!g)return false;
    if(!Q.atCentre(lane,w)){d.announce?.('Step into the middle of the checkpoint.');return false;}
    const G=Q.gate(lane.gate),inside=Q.internal(G),entry=inside?(entered&&entered.lane===lane.key?entered.end:'lo'):Q.endOf(G,q),exit=Q.other(entry),to=G.ends[exit];
-   const recovery=takePreemptedActor(g);busy=true;actorClaim=null;lastLane=lane.key;let from=null,frozen=false,shown=false;
+   const recovery=takePreemptedActor(g);busy=true;activeActorRecovery=recovery;actorClaim=null;lastLane=lane.key;let from=null,frozen=false,shown=false;
    try{
     set('ENTRY_DOOR_CLOSING');
     const r=await seal(g,()=>d.mode()==='walking'&&!!d.walker()&&Q.laneAt(d.walker(),q)===lane,G.name,lane.doors[entry].id,recovery);
@@ -240,14 +248,14 @@
     try{let back=gates();for(let i=0;!back&&i<60;i++){await sleep(80);back=gates();}back?.scan(lane.key,false);back?.doors.secure(false);back?.doors.release(lane.doors[entry].id);}catch{}
     if(shown)await d.overlay.hide();armed=false;
     d.announce?.(frozen?'The checkpoint could not let you through. The door behind you is open.':'The checkpoint is not available right now.');return false;
-   }finally{deferred.length=0;busy=false;coolUntil=now()+1500;}
+   }finally{deferred.length=0;activeActorRecovery=null;busy=false;coolUntil=now()+1500;}
   }
   /* A cab standing in a bay with its passenger. o: {lane (key), from (quarter), to {quarter|scene}, spawn, yaw (the rider's seat, or the far place's
      arrival), after(gates) (road-taxi.js puts the cab and the rider back), still()}. Resolves true when the cab is on the other side with its door ahead open. */
   async function ride(o){
    if(busy)return false;const g=gates(),lane=Q.lane(o.lane);if(!g||!lane)return false;const G=Q.gate(lane.gate),entry=Q.endOf(G,o.from),exit=Q.other(entry);
    const rider=d.walker(),origin={quarter:o.from,spawn:[rider.x,1.7,rider.z],yaw:rider.yaw};
-   const recovery=takePreemptedActor(g);busy=true;actorClaim=null;lastLane=lane.key;let shown=false;
+   const recovery=takePreemptedActor(g);busy=true;activeActorRecovery=recovery;actorClaim=null;lastLane=lane.key;let shown=false;
    try{
     set('ENTRY_DOOR_CLOSING');g.doors.hold(lane.doors[entry].id,false);
     const r=await seal(g,o.still||(()=>true),G.name,null,recovery);if(r!=='sealed'){set('RECOVERY');return false;}
@@ -266,7 +274,7 @@
     const back=gates();back?.scan(lane.key,false);back?.doors.secure(false);back?.doors.release(lane.doors[entry].id);
     return false;
    }
-   finally{deferred.length=0;busy=false;coolUntil=now()+1500;}
+   finally{deferred.length=0;activeActorRecovery=null;busy=false;coolUntil=now()+1500;}
   }
   /* Coming back from a place beyond a gate (the Corporate District, the Temple). by: 'foot' (the player appears in the gate's foot lane) or 'cab' (in the bay,
      riding; o.after puts the cab there). The city-side door opens when the scan clears. */
@@ -281,7 +289,7 @@
    }catch(error){set('RECOVERY');d.warn?.(error);
     if(back?.key){try{await d.enterWalking(d.sceneKey(back.key),{silent:true,spawn:back.spawn,yaw:back.yaw});}catch(e){d.warn?.(e);}}
     if(shown)try{await d.overlay.hide();}catch{}d.announce?.('The gate is not available right now.');return false;}
-   finally{deferred.length=0;busy=false;coolUntil=now()+1500;}
+   finally{deferred.length=0;activeActorRecovery=null;busy=false;coolUntil=now()+1500;}
   }
   // Every frame: standing in the middle of a foot lane starts the checkpoint by itself. After a pass (or a failure) the player must leave the lane first.
   function tick(){
@@ -297,7 +305,7 @@
    if(!armed||!Q.atCentre(lane,w))return false;
    return go();
   }
-  return {go,ride,arrive,tick,deferExchange,observeActorGate,claimActorGate,refreshActorGateClaim,requestActorGateEntry,releaseActorGateClaim,actorRetreatStep,STATES,get busy(){return busy;},get state(){return phase;},get armed(){return armed;},get lane(){return lastLane;},get lastSwapMs(){return lastSwapMs;},get history(){return history.slice();}};
+  return {go,ride,arrive,tick,deferExchange,observeActorGate,claimActorGate,refreshActorGateClaim,requestActorGateEntry,releaseActorGateClaim,actorGatePinned,actorRetreatStep,STATES,get busy(){return busy;},get state(){return phase;},get armed(){return armed;},get lane(){return lastLane;},get lastSwapMs(){return lastSwapMs;},get history(){return history.slice();}};
  }
  /* Which quarter an entry to the street lands in: the one asked for, else the one the spawn point stands in, else the one the save remembers (the Port when
     it remembers none: that is where the street has always put a player with no position). */
