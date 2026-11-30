@@ -288,5 +288,20 @@
     "key": "sha256/b6602b39ca89bfaf8557e4c0f8f5940194445ee7812f7fd6ed01ad99840c9100/taco-socket-canopy.glb",
     "size": 45652,
     "sha256": "b6602b39ca89bfaf8557e4c0f8f5940194445ee7812f7fd6ed01ad99840c9100"
+  },
+  "hotel-headshots/assets/guest-a.glb": {
+    "key": "sha256/d09b124f7bc290774564a71eba9246ad795ebb9ee0232d178cafa2ad483b205d/guest-a.glb",
+    "size": 4787808,
+    "sha256": "d09b124f7bc290774564a71eba9246ad795ebb9ee0232d178cafa2ad483b205d"
+  },
+  "hotel-headshots/assets/guest-b.glb": {
+    "key": "sha256/361ada181a80b0a3ab6410618506e71ef6729976da693d2ed5e88fdddc944c0a/guest-b.glb",
+    "size": 4912540,
+    "sha256": "361ada181a80b0a3ab6410618506e71ef6729976da693d2ed5e88fdddc944c0a"
+  },
+  "hotel-headshots/assets/guest-c.glb": {
+    "key": "sha256/8d65c7183b8c25b4bba1b63df7506cdaad490239c11b391c29cf41edee98ecfc/guest-c.glb",
+    "size": 4716804,
+    "sha256": "8d65c7183b8c25b4bba1b63df7506cdaad490239c11b391c29cf41edee98ecfc"
   }
 }
