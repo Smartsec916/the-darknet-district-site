@@ -1,15 +1,16 @@
+const {readAsset}=require('./published-asset-fixture.cjs');
 /* The Vesper road's end (void-runner/vesper-sites.js, data from tools/assets/vesper/build_vesper_facility.py; docs/development/VESPER_ROAD.md): the guard shack,
    the warehouse-looking facility with its big doors and the shared housing unit. Pure: no browser. */
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const S=require('../void-runner/vesper-sites.js'),W=require('../void-runner/vesper-world.js'),{road:R,vehicleBounds}=require('../void-runner/vesper.js'),O=require('../void-runner/opening-data.js'),X=require('../void-runner/exploration-controller.js'),P=require('../void-runner/places.js');
 const f=S.sites().find(s=>s.id==='facility'),L=O.layout(),[ox,oz]=f.origin,solid=id=>L.solids.find(s=>s.id==='vesper-facility-'+id);
 
-test('the road ends at the facility, and the guard shack and its barrier come first',()=>{
+test('the road ends at the facility, and the guard shack and its barrier come first',async()=>{
  const end=R.centreline().at(-1);assert(Math.hypot(end.x-ox,end.z-oz)<1,'the road ends at the gateway');
  const shack=f.places.find(p=>p.id==='vesper-guard-shack'),s=R.nearest((shack.rect[0]+shack.rect[1])/2,(shack.rect[2]+shack.rect[3])/2).s,gate=R.nearest(ox-35,oz).s;
  assert(s<gate&&gate<=R.total(),'shack at s='+s.toFixed(0)+' before the gateway at '+gate.toFixed(0));
  assert(R.total()>9500,'the road is '+R.total().toFixed(0)+' m');
- const b=fs.readFileSync(path.join(__dirname,'..','void-runner',f.model));assert.equal(b.toString('latin1',0,4),'glTF');assert(b.length<3.5e6,'modest model');
+ const b=await readAsset(path.join(__dirname,'..','void-runner',f.model));assert.equal(b.toString('latin1',0,4),'glTF');assert(b.length<3.5e6,'modest model');
 });
 
 test('the barrier is open and nothing blocks the road to its end; the truck reaches the yard',()=>{
