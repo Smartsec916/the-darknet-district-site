@@ -71,16 +71,18 @@
   // ---------------- the quay terrace, the canal ring and its three bridges (low-quay.js CANAL, BRIDGES) ----------------
   const pave=new B.StandardMaterial('lq-pave',scene),pt=tex('pave',512,512,(g,w,h)=>{g.fillStyle='#24262b';g.fillRect(0,0,w,h);g.strokeStyle='rgba(0,0,0,.5)';g.lineWidth=2;for(let i=0;i<=w;i+=64){g.beginPath();g.moveTo(i,0);g.lineTo(i,h);g.stroke();g.beginPath();g.moveTo(0,i);g.lineTo(w,i);g.stroke();}for(let i=0;i<30;i++){const x=R()*w,y=R()*h,rad=20+R()*60,gr=g.createRadialGradient(x,y,0,x,y,rad);gr.addColorStop(0,'rgba(255,150,70,.16)');gr.addColorStop(1,'rgba(255,150,70,0)');g.fillStyle=gr;g.fillRect(x-rad,y-rad,rad*2,rad*2);}});
   pave.diffuseTexture=pt;pave.specularColor=new B.Color3(.4,.4,.45);pave.specularPower=40;pave.maxSimultaneousLights=8;owned.push(pave);
-  const LQ=root.VoidLowQuay,{AXIS,SIDE_LIGHT,CANAL,BRIDGES,ROWS,WALK,PASSAGE,STORES,APARTMENT_DOORS,mirrorX}=LQ,XB=LQ.BOUNDS[0],[ox0,ox1,oz0,oz1]=CANAL.outer,[ix0,ix1,iz0,iz1]=CANAL.inner;
+  const LQ=root.VoidLowQuay,{AXIS,SIDE_LIGHT,CANAL,BRIDGES,ROWS,WALK,PASSAGE,STORES,WAREHOUSES,FREIGHT_STORE,storeParts,YARD,warehouseParts,APARTMENT_DOORS,mirrorX}=LQ,XB=LQ.EAST_EDGE,[ox0,ox1,oz0,oz1]=CANAL.outer,[ix0,ix1,iz0,iz1]=CANAL.inner;
   const QZ0=Z.vestB,QZ1=496,top=(x0,x1,z0,z1)=>{const g=B.MeshBuilder.CreateGround('lq-terrace',{width:x1-x0,height:z1-z0},scene),uv=g.getVerticesData('uv');for(let i=0;i<uv.length;i+=2){uv[i]*=(x1-x0)/8;uv[i+1]*=(z1-z0)/8;}g.setVerticesData('uv',uv);g.position.set((x0+x1)/2,Y+.01,(z0+z1)/2);g.material=pave;g.parent=parent;g.isPickable=false;};
   // the ground of the quay: the station roof (x +-64) either side of the stairwell, then the city from the stairs' top (x +-XB), open over the canal ring
-  top(-64,64,QZ0,s0);top(-64,-14.8,s0,s1);top(.6,64,s0,s1);top(-XB,XB,s1,oz0);top(-XB,ox0,oz0,QZ1);top(ox1,XB,oz0,QZ1);top(ox0,ox1,oz1,QZ1);top(ix0,ix1,iz0,iz1);
+  top(-64,64,QZ0,s0);top(-64,-14.8,s0,s1);top(.6,64,s0,s1);top(-XB,XB,s1,oz0);top(-XB,ox0,oz0,QZ1);top(ox1,XB,oz0,QZ1);top(ox0,ox1,oz1,QZ1);top(ix0,ix1,iz0,iz1);top(YARD.x0,-XB,YARD.z0,YARD.z1);
   // the sea wall: the quay's outer faces, the tunnel mouth left open in the south face; the city's wider part steps out at the stairs' top
   const face=(w,h,x,y,z,ry)=>{const p=B.MeshBuilder.CreatePlane('lq-seawall',{width:w,height:h},scene);p.material=concD;p.position.set(x,y,z);p.rotation.y=ry;p.parent=parent;p.isPickable=false;return p;};
   face(64.8,Y-WY,-32,(Y+WY)/2,QZ0,0);face(46.8,Y-WY,40.6,(Y+WY)/2,QZ0,0);face(16.4,Y-8,9,(Y+8)/2,QZ0,0);face(16.4,-1.6-WY,9,(WY-1.6)/2,QZ0,0);
   face(s1-QZ0,Y-WY,64,(Y+WY)/2,(QZ0+s1)/2,-Math.PI/2);face(s1-QZ0,Y-WY,-64,(Y+WY)/2,(QZ0+s1)/2,Math.PI/2);
   face(XB-64,Y-WY,(64+XB)/2,(Y+WY)/2,s1,0);face(XB-64,Y-WY,-(64+XB)/2,(Y+WY)/2,s1,0);
-  face(QZ1-s1,Y-WY,XB,(Y+WY)/2,(s1+QZ1)/2,-Math.PI/2);face(QZ1-s1,Y-WY,-XB,(Y+WY)/2,(s1+QZ1)/2,Math.PI/2);
+  face(QZ1-s1,Y-WY,XB,(Y+WY)/2,(s1+QZ1)/2,-Math.PI/2);for(const [a,b,x] of [[s1,YARD.z0,-XB],[YARD.z0,YARD.z1,YARD.x0],[YARD.z1,QZ1,-XB]])face(b-a,Y-WY,x,(Y+WY)/2,(a+b)/2,Math.PI/2);
+  face(-XB-YARD.x0,Y-WY,(YARD.x0-XB)/2,(Y+WY)/2,YARD.z0,0);
+  face(-XB-YARD.x0,Y-WY,(YARD.x0-XB)/2,(Y+WY)/2,YARD.z1,Math.PI);
   S.box(concD,130,.5,1.2,0,Y+.25,QZ0+.6);S.box(amber,130,.06,.06,0,Y+.55,QZ0+.1);   // the parapet along the sea wall
   // the canal: its walls inside and out, the water a little below the paths (four strips round the ring)
   const wallRun=(x0,z0,x1,z1,ry)=>face(Math.hypot(x1-x0,z1-z0),1.8,(x0+x1)/2,Y-.9,(z0+z1)/2,ry);
@@ -108,6 +110,7 @@
   // the quay's south end over the tunnel and the station: buildings seen from the viaduct and across the canal, not walkable (no solids; the city's walkable ground starts at the stairwell)
   const FAR=[[22,40,175,200,30],[44,62,175,205,46],[22,40,210,240,38],[44,62,212,245,26],[22,40,250,290,52],[44,62,255,292,34],[-62,-44,175,210,30],[-62,-44,220,260,44],[-40,-22,180,215,24],[-38,-22,225,262,36],[-62,-40,268,292,28],[-36,-20,270,292,20],[-52,38,478,492,24]];   // the last: across the north canal, behind the food court
   const CLUB=root.VoidLowQuayClub,isClub=b=>!!CLUB?.isClubBlock(b),CRT=root.VoidLowQuayCourt,FIRST=CRT?CRT.BOOTH.height+.4:4;   // FIRST: the top of the first storey (the booth row with its lintel)
+  // a window block: its ground floor is set back on its side passage for the booths (the face's `into`); a store block: its alcove is cut out of the ground floor
   const eastBlock=CLUB?.east?.block;
   let facade=null;
   if(!low&&eastBlock){
@@ -120,20 +123,68 @@
    }
   }
   const isFacadeBlock=b=>!!facade&&eastBlock.every((n,i)=>n===b[i]);
-  // a window block: its ground floor is set back on its side passage for the booths (the face's `into`); a store block: its alcove is cut out of the ground floor
+  const warehouseOf=b=>WAREHOUSES.find(w=>w.x0===b[0]&&w.z0===b[2]);
   const winFace=b=>CRT?.WINDOW_FACES.find(f=>f.z0===b[2]&&f.z1===b[3]&&(f.into<0?b[1]===f.x:b[0]===f.x)),storeOf=b=>STORES.find(s=>s.rect[0]>=b[0]&&s.rect[1]<=b[1]&&s.rect[2]===b[2]&&s.rect[3]<b[3]);
   const boxAt=(k,x0,x1,z0,z1,y0,h)=>{const w=x1-x0,d=z1-z0,uv=a=>new B.Vector4(0,0,a/12,h/25.6),m=B.MeshBuilder.CreateBox('lq-block',{width:w,height:h,depth:d,faceUV:[uv(w),uv(w),uv(d),uv(d),new B.Vector4(.01,.01,.02,.02),new B.Vector4(.01,.01,.02,.02)]},scene);m.position.set((x0+x1)/2,y0+h/2,(z0+z1)/2);m.material=faceMats[k];bparts[k].push(m);};
-  [...BLOCKS,...FAR].forEach((b,i)=>{if(isFacadeBlock(b))return;let [x0,x1,z0,z1,h0]=b;const k=i%3,f=winFace(b),st=storeOf(b);if(f){if(f.into<0)x1-=CRT.BOOTH.depth;else x0+=CRT.BOOTH.depth;}
+  [...BLOCKS,...FAR].forEach((b,i)=>{if(warehouseOf(b)||isFacadeBlock(b))return;let [x0,x1,z0,z1,h0]=b;const k=i%3,f=winFace(b),st=storeOf(b);if(f){if(f.into<0)x1-=CRT.BOOTH.depth;else x0+=CRT.BOOTH.depth;}
    if(isClub(b))return boxAt(k,x0,x1,z0,z1,Y+CLUB.H,h0-CLUB.H);   // the club's block starts above its ground floor
    if(!st)return boxAt(k,x0,x1,z0,z1,Y,h0);
    const [a0,a1,,c1]=st.rect;boxAt(k,x0,x1,z0,z1,Y+st.h,h0-st.h);boxAt(k,x0,a0,z0,z1,Y,st.h);boxAt(k,a1,x1,z0,z1,Y,st.h);boxAt(k,a0,a1,c1,z1,Y,st.h);});
   bparts.forEach((list,k)=>{if(!list.length)return;const m=B.Mesh.MergeMeshes(list,true,true,undefined,false,false);m.material=faceMats[k];m.parent=parent;m.isPickable=false;});
+  // The west-bank warehouse doors and docks are real gaps in the same wall plan used for collision.
+  const skin=mat('warehouse-skin','#263240',{spec:.32,pow:55,em:'#080e17'}),
+   dockSteel=mat('warehouse-dock','#192431',{spec:.66,pow:82,em:'#080e18'}),
+   bayLight=glow('freight-blue','#418cff',1.35),mark=mat('freight-mark','#776238',{em:'#21190c'});
+  const freightPool=K();freightPool.plane(poolOf('freight-dock-wash','59,133,255',.38),11.6,8,0,.028,0,0,Math.PI/2);
+  const freightWash=freightPool.done('freight-dock-wash');
+  for(const w of WAREHOUSES){
+   const {x0,x1,z0,z1,dock,h}=w,cx=(x0+x1)/2,len=z1-z0;
+   for(const p of warehouseParts(w))S.box(skin,p.w,p.h,p.d,p.x,Y+p.y,p.z);
+   S.box(dockSteel,20.45,.32,len+.45,cx,Y+h,(z0+z1)/2);
+   S.box(steel,20.28,.22,len+.25,cx,Y+h-.46,(z0+z1)/2);
+   for(let z=z0+1.2;z<z1-1;z+=1.6){
+    for(const [x,opening] of [[x0,3.08],[x1,1.55]])if(Math.abs(z-dock)>opening)S.box(dockSteel,.11,h-.8,.062,x,Y+h/2,z);
+   }
+   for(let z=z0+2;z<z1;z+=5){
+    S.box(steel,19.25,.27,.22,cx,Y+h-1.1,z);
+    S.box(amber,3.4,.045,.11,cx,Y+h-1.29,z);
+   }
+   for(const side of [-1,1]){
+    S.box(dockSteel,.23,4.51,.14,x0-.025,Y+2.25,dock+side*2.67);
+    S.box(bayLight,.055,3.6,.078,x0-.15,Y+2.12,dock+side*2.76);
+    S.box(dockSteel,.16,2.85,.12,x1+.02,Y+1.42,dock+side*1.14);
+    for(let x=x0-18;x<x0-1;x+=2)S.box(mark,1.18,.012,.10,x,Y+.026,dock+side*2.7);
+   }
+   S.box(dockSteel,3.3,.22,5.8,x0-1.32,Y+4.72,dock);
+   S.box(bayLight,.065,.042,5.36,x0-2.92,Y+4.59,dock);
+   S.box(amber,.11,.04,2.45,x1+.22,Y+2.95,dock);
+   for(const [x,ry,label] of [[x1+.025,-Math.PI/2,w.name.toUpperCase()],[x0-.09,Math.PI/2,'LOADING · '+w.name.slice(-2)]]){
+    sg(w.id+Math.sign(ry),4.45,.66,(g,width,height)=>{
+     g.fillStyle='#0d1825';g.fillRect(0,0,width,height);
+     g.fillStyle='#63aaff';g.fillRect(8,8,7,height-16);
+     g.fillStyle='#9ab8d2';g.font='bold 52px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(label,width/2,height/2,width-49);
+    },x,Y+(x<x0?5.35:3.56),dock,ry,1.25);
+   }
+   place(freightWash,x0-5.6,Y,dock);
+   place(lampPost,x0-22,Y,dock-7,0);
+   place(lampPost,x0-22,Y,dock+7,Math.PI);
+  }
+  const store=FREIGHT_STORE,sx=(store.x0+store.x1)/2,sz=(store.z0+store.z1)/2;
+  for(const p of storeParts())S.box(skin,p.w,p.h,p.d,p.x,Y+p.y,p.z);
+  S.box(dockSteel,store.x1-store.x0+.1,.21,store.z1-store.z0+.16,sx,Y+store.h,sz);
+  S.box(bayLight,.052,.047,store.z1-store.z0-.36,store.x1+.07,Y+store.h-.19,sz);
+  for(const x of [-85,-81,-77])S.box(amber,.18,.041,1.25,x,Y+store.h-.15,sz);
+  for(let z=YARD.z0+3;z<YARD.z1-2;z+=6){
+   S.box(dockSteel,.26,.77,5.7,YARD.x0+.42,Y+.38,z);
+   S.box(bayLight,.14,.05,.21,YARD.x0+.57,Y+.73,z);
+  }
   // ---- the two Unidentified Store alcoves: empty recesses (a dark floor, walls and ceiling; no sign, no fittings: the owner decides) ----
   const alcoveM=mat('store-alcove','#3a3840',{spec:.2,em:'#141318'}),alcoveF=mat('store-floor','#2e2d33',{spec:.5,pow:60,em:'#0e0d12'});   // plain concrete with a faint self-glow (no light cast) so the empty recess reads at night
   for(const {rect:[a0,a1,c0,c1],h} of STORES){S.box(alcoveF,a1-a0,.03,c1-c0,(a0+a1)/2,Y+.015,(c0+c1)/2);S.box(alcoveM,a1-a0,h,.12,(a0+a1)/2,Y+h/2,c1-.06);S.box(alcoveM,.12,h,c1-c0,a0+.06,Y+h/2,(c0+c1)/2);S.box(alcoveM,.12,h,c1-c0,a1-.06,Y+h/2,(c0+c1)/2);S.box(alcoveM,a1-a0,.12,c1-c0,(a0+a1)/2,Y+h-.06,(c0+c1)/2);}
+  // ---- the light strips (the owner's concept): one thin strip round each building at the top of its first storey, blue on the west buildings, pink on the east.
   // One unit strip per colour, plus small pavement washes that read even on Low.
   const STRIP={y:FIRST+.08,t:.06},stripKit=hex=>{const k=K();k.box(glow('strip-'+hex.slice(1),hex,1.66),1,STRIP.t,STRIP.t,0,0,0);return k.done('light-strip-'+hex.slice(1));},strips={west:stripKit(SIDE_LIGHT.west.neon),east:stripKit(SIDE_LIGHT.east.neon)};
-  for(const b of BLOCKS){const [x0,x1,z0,z1]=b,cxm=(x0+x1)/2;if(z1<=s1)continue;const kit=strips[cxm<AXIS?'west':'east'],o=.07,y=Y+STRIP.y;
+  for(const b of BLOCKS){const [x0,x1,z0,z1]=b,cxm=(x0+x1)/2;if(z1<=s1||warehouseOf(b))continue;const kit=strips[cxm<AXIS?'west':'east'],o=.07,y=Y+STRIP.y;
    place(kit,cxm,y,z0-o,0,x1-x0+2*o);place(kit,cxm,y,z1+o,0,x1-x0+2*o);place(kit,x0-o,y,(z0+z1)/2,Math.PI/2,z1-z0);place(kit,x1+o,y,(z0+z1)/2,Math.PI/2,z1-z0);
    // Reuse the same fixtures at skirting height, with breaks for openings and recessed glass.
    const baseY=Y+.17,windows=winFace(b),store=storeOf(b);
@@ -178,7 +229,7 @@
   const pp=K();pp.cyl(steel,.1,12,.0,6,0,8);pp.box(steel,.3,.12,.3,0,4,0);pp.box(steel,.3,.12,.3,0,9,0);const pipe=pp.done('pipe');
   const AC=K();AC.box(dark,.9,.7,.5,0,0,0);AC.box(dimTeal,.3,.04,.04,0,-.1,-.27);const ac=AC.done('unit');
   let shopIdx=0;
-  for(const b of BLOCKS){const [x0,x1,z0,z1,h]=b,f=winFace(b),st=storeOf(b),club=CLUB?.VENUES.find(v=>v.block.every((n,i)=>n===b[i])),apartment=APARTMENT_DOORS.find(d=>d.z===z0&&d.x>x0&&d.x<x1);
+  for(const b of BLOCKS){if(warehouseOf(b))continue;const [x0,x1,z0,z1,h]=b,f=winFace(b),st=storeOf(b),club=CLUB?.VENUES.find(v=>v.block.every((n,i)=>n===b[i])),apartment=APARTMENT_DOORS.find(d=>d.z===z0&&d.x>x0&&d.x<x1);
    // skip the window row's face, each club's doorway face (it carries only its own sign) and the store alcove's opening
    const faces=[[x0,z0,1,0,0,-1,x1-x0],[x0,z1,1,0,0,1,x1-x0],[x0,z0,0,1,-1,0,z1-z0],[x1,z0,0,1,1,0,z1-z0]].filter(fc=>!(f&&fc[4]===-f.into)&&!(club&&fc[4]===(club.mirror?1:-1)));   // origin, along, outward normal, length
    for(const [ox,oz,ax,az,nx,nz,len] of faces){const rot=nz>0?Math.PI:nz<0?0:nx>0?-Math.PI/2:Math.PI/2;
@@ -189,7 +240,7 @@
   // abstract neon blades (no text) and the owner's LOW QUAY sign with the wave mark
   const neon=tex('neon',256,256,(g,w,h)=>{g.fillStyle='#07090d';g.fillRect(0,0,w,h);g.lineWidth=8;const cols=['#ff3fa6','#25c9c2','#ffab3d','#8f5cff'];cols.forEach((col,i)=>{g.strokeStyle=col;const x=i*64+10,y=0;g.strokeRect(x+4,y+8,48,h-16);g.beginPath();g.moveTo(x+14,h*.3);g.lineTo(x+42,h*.3);g.moveTo(x+14,h*.55);g.lineTo(x+42,h*.55);g.moveTo(x+14,h*.8);g.lineTo(x+42,h*.8);g.stroke();});}),nm=new B.StandardMaterial('lq-neon',scene);
   nm.diffuseColor=B.Color3.Black();nm.emissiveTexture=neon;nm.disableLighting=true;nm.specularColor=B.Color3.Black();nm.backFaceCulling=false;owned.push(nm);
-  const blades=[];BLOCKS.forEach(([x0,x1,z0,z1,h],i)=>{if(h<30)return;const nz=i%2?1:-1,z=nz>0?z1+.05:z0-.05,cx=(x0+x1)/2;const p=B.MeshBuilder.CreatePlane('lq-blade',{width:1.4,height:4.6,frontUVs:new B.Vector4((i%4)/4,0,(i%4)/4+.25,1),backUVs:new B.Vector4((i%4)/4,0,(i%4)/4+.25,1),sideOrientation:B.Mesh.DOUBLESIDE},scene);p.position.set(cx,Y+Math.min(h-4,10+R()*6),z);p.rotation.y=nz>0?Math.PI:0;p.material=nm;blades.push(p);});
+  const blades=[];BLOCKS.forEach(([x0,x1,z0,z1,h],i)=>{if(h<30||warehouseOf([x0,x1,z0,z1]))return;const nz=i%2?1:-1,z=nz>0?z1+.05:z0-.05,cx=(x0+x1)/2;const p=B.MeshBuilder.CreatePlane('lq-blade',{width:1.4,height:4.6,frontUVs:new B.Vector4((i%4)/4,0,(i%4)/4+.25,1),backUVs:new B.Vector4((i%4)/4,0,(i%4)/4+.25,1),sideOrientation:B.Mesh.DOUBLESIDE},scene);p.position.set(cx,Y+Math.min(h-4,10+R()*6),z);p.rotation.y=nz>0?Math.PI:0;p.material=nm;blades.push(p);});
   if(blades.length){const m=B.Mesh.MergeMeshes(blades,true,true,undefined,false,false);m.material=nm;m.parent=parent;m.isPickable=false;}
   sg('sign-city',16,5,(g,w,h)=>{g.fillStyle='#0b0d1e';g.fillRect(0,0,w,h);g.strokeStyle='#ff3fa6';g.lineWidth=10;g.strokeRect(6,6,w-12,h-12);g.fillStyle='#ff7ac8';g.font='bold 150px sans-serif';g.textAlign='center';g.fillText('LOW QUAY',w*.5,h*.5,w-44);g.strokeStyle='#25c9c2';g.lineWidth=14;for(let k=0;k<2;k++){g.beginPath();for(let q=0;q<=80;q++){const x=w*.3+q*(w*.4/80),y=h*.72+k*28+Math.sin(q*.35)*9;q?g.lineTo(x,y):g.moveTo(x,y);}g.stroke();}},AXIS,Y+14,477.95,0,1.1);   // on the building across the north canal, over the food court's north walkway, facing the court and the main walk
   // the city's lamps: quay lamp posts in the cross alleys and the side passages' mouths (none on the main walk) and on the terrace

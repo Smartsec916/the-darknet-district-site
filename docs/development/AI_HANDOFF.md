@@ -2510,3 +2510,7 @@ Night Grid Metropolis plays from the pad through the ascent. Midnight Orbit take
 ### 29 Nov 2026 — Low Quay rail, lighting, and Plug & Play facade
 
 The new rail cab and east nightclub facade use Blender GLBs on Medium and above, with procedural fallbacks. The rail keeps its original timing and stops. Blue and pink passage lighting now includes ground-level strips with gaps at doors and glass booths. Edge checks covered rail boarding on Low and High, arrival at the city station, and walking under the new facade through the Plug & Play entrance on High.
+
+### 29 Nov 2026 — West Quay freight apron
+
+Four walk-in warehouses and a reserved storefront occupy the west bank. A separate freight apron gives the four rigid trucks room to drive and reverse into their docks. The same collision plan bounds the rigs and the existing vehicle controls drive them. Edge verified entry, reverse driving, wheel movement, and exit in Low Quay, then drove the existing Vesper utility vehicle. The Vesper truck store, refurbishment, and northern village are outside this change.
