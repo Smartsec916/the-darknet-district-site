@@ -61883,7 +61883,7 @@
       "spawn"
     ]
   },
-  "revision": "72cd368801b17989",
+  "revision": "f6f75599019f73cb",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -76797,6 +76797,12 @@
       "kind": "source-reference"
     },
     {
+      "source": "void-runner/low-quay-court.js",
+      "line": 249,
+      "text": "talk('',[{who:item.name,text:item.line,ambient:true}],()=>{visitorChat=null;resume();},'CLOSE');",
+      "kind": "source-reference"
+    },
+    {
       "source": "void-runner/main-story.js",
       "line": 7,
       "text": "(what he says in person at step 3; step 4 is done when that conversation closes) is NOT written yet: the one line below is a clearly marked placeholder for the owner. It is shown only in the Mission Editor and in draft play; the game never",
@@ -80242,14 +80248,14 @@
     },
     {
       "source": "void-runner/music-director.js",
-      "line": 50,
+      "line": 55,
       "text": "if(c.mode!=='walking'&&c.mode!=='dialogue'||!c.walker)return null;",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/music-director.js",
-      "line": 74,
-      "text": "duck:c.place==='temple'&&(c.dialogue||c.conversation)?config.templeTalkDuck:c.dialogue?config.dialogueDuck:0,speaker:speaker(c)};",
+      "line": 79,
+      "text": "duck:c.place==='temple'&&(c.dialogue||c.conversation)?config.templeTalkDuck:c.dialogue||d.style==='low-quay-city'&&c.conversation?config.dialogueDuck:0,speaker:speaker(c)};",
       "kind": "source-reference"
     },
     {
@@ -80268,6 +80274,12 @@
       "source": "void-runner/music-integration.js",
       "line": 41,
       "text": "const talk=globalThis.VoidVoice;if(talk&&(talk.talking||talk.speaking?.length))target.duck=Math.max(target.duck||0,D.config.dialogueDuck);",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/music-integration.js",
+      "line": 42,
+      "text": "if(target.style==='low-quay-city'&&VoidAudio.voiceStatus?.active)target.duck=Math.max(target.duck||0,D.config.dialogueDuck);",
       "kind": "source-reference"
     },
     {
@@ -84045,7 +84057,7 @@
     "void-runner/local-progress.js": "a277ca2a7f3c54df324fbbb99052281699e10eebae4a81ffd38c362d0ad753d8",
     "void-runner/low-quay-city.js": "76af5a0d9489517c8f6e351ca7ab8fa140f2d4af17ed60ca51b3ff6cebaac3eb",
     "void-runner/low-quay-club.js": "7e6918f9c355a77ea7a30e743edac6d75c54e5fe10c5e6a1996d118f9f4ef0a0",
-    "void-runner/low-quay-court.js": "eab22a902919918ff44295e8d5f6a167e52266218b60224212506528afe2d073",
+    "void-runner/low-quay-court.js": "9f1ecd2c989bf75376750a329dba1edce81e4e4c8007abb6d94bcac8fddeba63",
     "void-runner/low-quay.js": "ddf0665ad94c11536f3f601ff7726bbc94379a2eadb1f7b5ea52fd66120de13c",
     "void-runner/lucky-cat.js": "ffd9366d9a813a05c928d66364ba72ec702d670313dd926ba5e45539b73d1b03",
     "void-runner/main-story.js": "43c23d30e6351665208bcc411a8ec0aea8cbb3d0a7f75abd53edd5eb0b545c49",
@@ -84080,10 +84092,10 @@
     "void-runner/modules.js": "baac3cc82c2f01a78418e588c7ec1210a99d392cc759c4bc710b6af49e240c3f",
     "void-runner/mouse-control.js": "33d7d3da26d2dde7a1f1c0cd88b05e15b6263ac8214f4fa8719e9d751fa3865b",
     "void-runner/music-catalog.js": "c8ee04d4d73ab8239c72de6d0964ffe187d39094d1d37ffdb15c463306168bdb",
-    "void-runner/music-director.js": "39fd2a2e99c058fd6d5e52f7e8abf6c953ca33826edd27c9f084bf439c095ddb",
+    "void-runner/music-director.js": "7d3fdc410ebdf7c6f5b00eaffe3f57de056c2f61e03121fbc68259af16da2426",
     "void-runner/music-engine.js": "3058cb35f65337dfff3bead224182fd1db113b81c6a9459a16b7f22788d4d6e5",
-    "void-runner/music-integration.js": "20c200159231f3525974c93c2d077e27a162296318b5a789a5f41edad983d75a",
-    "void-runner/music-score.js": "72746a604053fbe48a0f7c986ae5d18a83ccc48cfa5ef441490199c0a25e9b8e",
+    "void-runner/music-integration.js": "18e68bd9df7e5a1389ad4d1653f06f6db6cb8a930c8c5d01d2c07980b3c9dc2e",
+    "void-runner/music-score.js": "bd59bad727c88dacf9833c02256217f75d701b4125b40da3c22d138ca6b9c569",
     "void-runner/nav-coords.js": "87d5a394000167f318730a1db8fe29cb8773a3235c8e7f722d9de815213c21d7",
     "void-runner/navigation-reveal.js": "187b35e52b7b2b9df53dbac8b5fd0145b97611e9052334ccb932176459636734",
     "void-runner/ncz-alley.js": "258e56647ce3958db64e6e6068e3f453b86915f7518dfbb14fb0f30c88a248c1",
