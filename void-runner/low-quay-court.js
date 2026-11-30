@@ -325,7 +325,7 @@
   };
   const pill=(g,x,y,w,h)=>{g.beginPath();g.roundRect(x,y,w,h,h/2);};
   for(const st of STANDS){
-   const west=st.side==='west',skin=west?metal:enamel,s=K(),accent=glow(st.id,st.color,1.25);
+   const west=st.side==='west',skin=west?metal:enamel,s=K(),accent=glow(st.id,st.color,1.55);
    const brand=panel(st.id+'-brand',1024,288,(g,w,h)=>{
     g.fillStyle='#0c0b14';g.fillRect(0,0,w,h);
     g.strokeStyle=st.color;g.lineWidth=7;g.strokeRect(8,8,w-16,h-16);
@@ -411,7 +411,7 @@
   TABLES.forEach(t=>place(tableKit,t.x,Y,t.z));
   // the court floor: wet paving tinted by the lamps (painted washes)
   const wash=(rgb,a)=>sprite('court-wash-'+rgb,tex('court-wash-'+rgb.replace(/,/g,'-'),128,128,(g,w,h)=>{const gr=g.createRadialGradient(64,64,0,64,64,64);gr.addColorStop(0,'rgba('+rgb+','+a+')');gr.addColorStop(1,'rgba('+rgb+',0)');g.fillStyle=gr;g.fillRect(0,0,w,h);},true),true);
-  const washes=[wash('69,169,255',.35),wash('255,63,166',.3),wash('154,77,255',.3),wash('255,174,92',.32)];
+  const washes=[wash('40,115,255',.51),wash('255,41,157',.51),wash('154,77,255',.3),wash('255,174,92',.32)];
   const flat=(m,w,h,x,y,z)=>{const p=B.MeshBuilder.CreatePlane('lq-court-wash',{width:w,height:h},scene);p.material=m;p.position.set(x,y,z);p.rotation.x=P/2;p.parent=parent;p.isPickable=false;owned.push(p);};
   STALLS.forEach((st,i)=>flat(washes[i%4],5,5,st.x+Math.sin(st.yaw)*1.4,Y+.03,st.z+Math.cos(st.yaw)*1.4));TABLES.forEach((t,i)=>flat(washes[(i+1)%4],4,5,t.x,Y+.03,t.z));
   // hanging lanterns on cables across the court (one built lantern per colour, instanced)

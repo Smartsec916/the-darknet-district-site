@@ -1,0 +1,197 @@
+{
+  "blackout-protocol/assets/01_bg_far.webp": {
+    "key": "sha256/a24e74b600579bc3d520029ab88117fa9422e970d135430ea2e07c7ad03c9fd5/01_bg_far.webp",
+    "size": 1037762,
+    "sha256": "a24e74b600579bc3d520029ab88117fa9422e970d135430ea2e07c7ad03c9fd5"
+  },
+  "blackout-protocol/assets/01_bg_near.webp": {
+    "key": "sha256/2404f08a901985d1fa18de6402aed91bcce310cfbf5bb8b1ffb6a6a14abb0ad7/01_bg_near.webp",
+    "size": 1803598,
+    "sha256": "2404f08a901985d1fa18de6402aed91bcce310cfbf5bb8b1ffb6a6a14abb0ad7"
+  },
+  "blackout-protocol/assets/02_bg_far.webp": {
+    "key": "sha256/06e2ea40a24373358db826668d871510d5db8d19cb286b0f814cf8e247a5fbf2/02_bg_far.webp",
+    "size": 1114008,
+    "sha256": "06e2ea40a24373358db826668d871510d5db8d19cb286b0f814cf8e247a5fbf2"
+  },
+  "blackout-protocol/assets/02_bg_near.webp": {
+    "key": "sha256/047c9baf8b74f47068dccb88551c4b889a137e7eb732e665b97828457821e3ee/02_bg_near.webp",
+    "size": 1384752,
+    "sha256": "047c9baf8b74f47068dccb88551c4b889a137e7eb732e665b97828457821e3ee"
+  },
+  "blackout-protocol/assets/03_bg_far.webp": {
+    "key": "sha256/8c8109f2c76c0b52eff02e59f774c12b0aed46a05dd69296e993747df49d3758/03_bg_far.webp",
+    "size": 1229788,
+    "sha256": "8c8109f2c76c0b52eff02e59f774c12b0aed46a05dd69296e993747df49d3758"
+  },
+  "blackout-protocol/assets/03_bg_near.webp": {
+    "key": "sha256/3f173e40a3b864c253da68f139b333f067a6aad48be2b0e627336ce2c4d0648d/03_bg_near.webp",
+    "size": 1606188,
+    "sha256": "3f173e40a3b864c253da68f139b333f067a6aad48be2b0e627336ce2c4d0648d"
+  },
+  "blackout-protocol/assets/4K.webp": {
+    "key": "sha256/cbd61935d159dcc8b36a483fe33123828d6bd38fe77953ab23633f7842fdf848/4K.webp",
+    "size": 1642348,
+    "sha256": "cbd61935d159dcc8b36a483fe33123828d6bd38fe77953ab23633f7842fdf848"
+  },
+  "blackout-protocol/assets/Blackrock.webp": {
+    "key": "sha256/1aad4befba8542f2d5a28edabc97881fc62fb636b62222d6728072f7ebfde81c/Blackrock.webp",
+    "size": 1309702,
+    "sha256": "1aad4befba8542f2d5a28edabc97881fc62fb636b62222d6728072f7ebfde81c"
+  },
+  "blackout-protocol/assets/btc_glow.webp": {
+    "key": "sha256/6895a078b065a5749e0a517faa278a2343824f2d4b868bd70ab54cc64429fed6/btc_glow.webp",
+    "size": 735484,
+    "sha256": "6895a078b065a5749e0a517faa278a2343824f2d4b868bd70ab54cc64429fed6"
+  },
+  "blackout-protocol/assets/Bug.webp": {
+    "key": "sha256/f20aad33ed547d3831ed7c8bfeb091ad34161ee1a069b6908c0474cffcaaec44/Bug.webp",
+    "size": 1421462,
+    "sha256": "f20aad33ed547d3831ed7c8bfeb091ad34161ee1a069b6908c0474cffcaaec44"
+  },
+  "blackout-protocol/assets/Downthere.webp": {
+    "key": "sha256/fee9e2097519dc69ad447d2d82b7afc5f7493fbe3b2b3de027ebdc92200838be/Downthere.webp",
+    "size": 1557352,
+    "sha256": "fee9e2097519dc69ad447d2d82b7afc5f7493fbe3b2b3de027ebdc92200838be"
+  },
+  "blackout-protocol/assets/Drink_Oil_01.webp": {
+    "key": "sha256/ef98ab679a7e3fbd73a679547ae744296504e9d883458c0077940172736d66b1/Drink_Oil_01.webp",
+    "size": 1114276,
+    "sha256": "ef98ab679a7e3fbd73a679547ae744296504e9d883458c0077940172736d66b1"
+  },
+  "blackout-protocol/assets/Drink_Oil_02.webp": {
+    "key": "sha256/ef98ab679a7e3fbd73a679547ae744296504e9d883458c0077940172736d66b1/Drink_Oil_02.webp",
+    "size": 1114276,
+    "sha256": "ef98ab679a7e3fbd73a679547ae744296504e9d883458c0077940172736d66b1"
+  },
+  "blackout-protocol/assets/female_idle.webp": {
+    "key": "sha256/69421bdb44af830b4686e07f4f75ac77151a4d706d0b4abd20af44f67960bcf2/female_idle.webp",
+    "size": 1677916,
+    "sha256": "69421bdb44af830b4686e07f4f75ac77151a4d706d0b4abd20af44f67960bcf2"
+  },
+  "blackout-protocol/assets/female_run.webp": {
+    "key": "sha256/76bb24c02090c9cb2e3af060439246d684dfc06375331bdef4bf61f36c1a79c2/female_run.webp",
+    "size": 1714184,
+    "sha256": "76bb24c02090c9cb2e3af060439246d684dfc06375331bdef4bf61f36c1a79c2"
+  },
+  "blackout-protocol/assets/female_walk.webp": {
+    "key": "sha256/5254a0d49b43e9b771f4b21714871f5aa4d32dcbbeeab3c83d29560743d8ec8e/female_walk.webp",
+    "size": 1686054,
+    "sha256": "5254a0d49b43e9b771f4b21714871f5aa4d32dcbbeeab3c83d29560743d8ec8e"
+  },
+  "blackout-protocol/assets/HoloCompanion.webp": {
+    "key": "sha256/9f33d39afc651d3cce5b31d2e23c4f716da02b96b4b6cb5c595443ae4df79768/HoloCompanion.webp",
+    "size": 1490904,
+    "sha256": "9f33d39afc651d3cce5b31d2e23c4f716da02b96b4b6cb5c595443ae4df79768"
+  },
+  "blackout-protocol/assets/Meat.webp": {
+    "key": "sha256/29d73e0c3a0d9ffacdda9c2bb5e9b17e8a2f58b188d1df0e739eb7874bae41dc/Meat.webp",
+    "size": 819904,
+    "sha256": "29d73e0c3a0d9ffacdda9c2bb5e9b17e8a2f58b188d1df0e739eb7874bae41dc"
+  },
+  "blackout-protocol/assets/Oxygen.webp": {
+    "key": "sha256/3ec4f02cb9dee1b046130a53a55fff0080228ccee70540421eed8156e3fefd50/Oxygen.webp",
+    "size": 1539924,
+    "sha256": "3ec4f02cb9dee1b046130a53a55fff0080228ccee70540421eed8156e3fefd50"
+  },
+  "blackout-protocol/assets/Pill.webp": {
+    "key": "sha256/7ecba76e84e99c9e14a5059b9af47372c1331e00c2a1347d9977cdf9b60b63e5/Pill.webp",
+    "size": 1601222,
+    "sha256": "7ecba76e84e99c9e14a5059b9af47372c1331e00c2a1347d9977cdf9b60b63e5"
+  },
+  "blackout-protocol/assets/Pinknoise.webp": {
+    "key": "sha256/3a80300ec6b44176aa2614c80b18a1d05318fa366f0ccd8fb0a71aa0b836ba44/Pinknoise.webp",
+    "size": 1560848,
+    "sha256": "3a80300ec6b44176aa2614c80b18a1d05318fa366f0ccd8fb0a71aa0b836ba44"
+  },
+  "blackout-protocol/assets/platform_industrial.webp": {
+    "key": "sha256/1528fb4cef21a7e2cbc668387f0bd3c3761db63d0412d36d8949089ed38c247a/platform_industrial.webp",
+    "size": 1455120,
+    "sha256": "1528fb4cef21a7e2cbc668387f0bd3c3761db63d0412d36d8949089ed38c247a"
+  },
+  "blackout-protocol/assets/Plug.webp": {
+    "key": "sha256/3766b88bd85a332b5306fb782d4906b6c0af67d644dae2eabe36c539d8f4007b/Plug.webp",
+    "size": 1202540,
+    "sha256": "3766b88bd85a332b5306fb782d4906b6c0af67d644dae2eabe36c539d8f4007b"
+  },
+  "blackout-protocol/assets/Rent.webp": {
+    "key": "sha256/9cb9c519972889352b920cf66cb2e555afc8ca5418098ad201be5a9efeb217c3/Rent.webp",
+    "size": 1604820,
+    "sha256": "9cb9c519972889352b920cf66cb2e555afc8ca5418098ad201be5a9efeb217c3"
+  },
+  "blackout-protocol/assets/security_bg_far.webp": {
+    "key": "sha256/2350af6a4f614af891af5f58a9b18b1897a9cb6833b74245909e1515dd872169/security_bg_far.webp",
+    "size": 1319874,
+    "sha256": "2350af6a4f614af891af5f58a9b18b1897a9cb6833b74245909e1515dd872169"
+  },
+  "blackout-protocol/assets/security_fence_near.webp": {
+    "key": "sha256/21d9d2c4bbe0657b94bfa49c13f395bae135df2f38ac8a2a712a13a6068bc6ea/security_fence_near.webp",
+    "size": 1439970,
+    "sha256": "21d9d2c4bbe0657b94bfa49c13f395bae135df2f38ac8a2a712a13a6068bc6ea"
+  },
+  "blackout-protocol/assets/shop_addmen.webp": {
+    "key": "sha256/c47e3c6ec0924d8dd6b5564e7f62128cfdd58d252749f8273d2c038e931857ba/shop_addmen.webp",
+    "size": 1102210,
+    "sha256": "c47e3c6ec0924d8dd6b5564e7f62128cfdd58d252749f8273d2c038e931857ba"
+  },
+  "blackout-protocol/assets/shop_door_neon.webp": {
+    "key": "sha256/aa787cdbe1c3b3a84a150d71b214a726847221c3e37ab9c766520b85befd67bd/shop_door_neon.webp",
+    "size": 2058406,
+    "sha256": "aa787cdbe1c3b3a84a150d71b214a726847221c3e37ab9c766520b85befd67bd"
+  },
+  "blackout-protocol/assets/Skinshift.webp": {
+    "key": "sha256/e81c7d5b92fdde8169cf4c21e4e5fe2d7102960743daf36df97150dad94fa7e7/Skinshift.webp",
+    "size": 1715896,
+    "sha256": "e81c7d5b92fdde8169cf4c21e4e5fe2d7102960743daf36df97150dad94fa7e7"
+  },
+  "blackout-protocol/assets/Touchless.webp": {
+    "key": "sha256/f1c30560a98e49402d1dbeda2fa524d62ed4ad61a77b62e23e99491cf3fbe3d3/Touchless.webp",
+    "size": 1654062,
+    "sha256": "f1c30560a98e49402d1dbeda2fa524d62ed4ad61a77b62e23e99491cf3fbe3d3"
+  },
+  "blackout-protocol/assets/Zen.webp": {
+    "key": "sha256/b7cc5858668b10cd81823e7c2071b549816bf830c2b5e812c28c54fa63f115ec/Zen.webp",
+    "size": 1716678,
+    "sha256": "b7cc5858668b10cd81823e7c2071b549816bf830c2b5e812c28c54fa63f115ec"
+  },
+  "void-runner/assets/models/stations/foundry-surroundings.glb": {
+    "key": "sha256/6d76b796cc99e47a4674433e6d2f007c92a9de6ccf3912c724bd30d6308231e0/foundry-surroundings.glb",
+    "size": 2273268,
+    "sha256": "6d76b796cc99e47a4674433e6d2f007c92a9de6ccf3912c724bd30d6308231e0"
+  },
+  "void-runner/assets/models/stations/meridian-surroundings.glb": {
+    "key": "sha256/85395cff78d0ff045ba940799f6a671b41de868bd8bbe1aaa5534b9f2754fc7c/meridian-surroundings.glb",
+    "size": 2421556,
+    "sha256": "85395cff78d0ff045ba940799f6a671b41de868bd8bbe1aaa5534b9f2754fc7c"
+  },
+  "void-runner/assets/models/stations/rusthaven-surroundings.glb": {
+    "key": "sha256/ada160bb9b8df6bc4e703a56253beba841ac0a4daa8691ca8ce5c8196a848572/rusthaven-surroundings.glb",
+    "size": 1358340,
+    "sha256": "ada160bb9b8df6bc4e703a56253beba841ac0a4daa8691ca8ce5c8196a848572"
+  },
+  "void-runner/assets/models/vesper/vesper-facility.glb": {
+    "key": "sha256/18fe545d7ae85bbab8e6894498eb31453079383a0e59c2910f4100e24e8542cc/vesper-facility.glb",
+    "size": 2574512,
+    "sha256": "18fe545d7ae85bbab8e6894498eb31453079383a0e59c2910f4100e24e8542cc"
+  },
+  "void-runner/assets/models/vesper/vesper-mine-deep.glb": {
+    "key": "sha256/9d419c1d71bedcfc18cf9c8562d0db9e8286b0600443aa61685fe2d47258fde7/vesper-mine-deep.glb",
+    "size": 1806732,
+    "sha256": "9d419c1d71bedcfc18cf9c8562d0db9e8286b0600443aa61685fe2d47258fde7"
+  },
+  "void-runner/assets/models/vesper/vesper-mine.glb": {
+    "key": "sha256/65080e0380686900345e2015163edc0ad5b7d9a18771b6395002bb30be8e5728/vesper-mine.glb",
+    "size": 2297088,
+    "sha256": "65080e0380686900345e2015163edc0ad5b7d9a18771b6395002bb30be8e5728"
+  },
+  "void-runner/assets/models/vesper/vesper-village.glb": {
+    "key": "sha256/10ea5a5cd666a4dee981c408200c463e55e041861e65b1e7a348b1e008275617/vesper-village.glb",
+    "size": 2653648,
+    "sha256": "10ea5a5cd666a4dee981c408200c463e55e041861e65b1e7a348b1e008275617"
+  },
+  "void-runner/assets/models/vesper/vesper-workshop.glb": {
+    "key": "sha256/c6be2bf66e0020cb0c8b1d8963f89edaa5c30a15d484dd7e54d3ca4a6e264697/vesper-workshop.glb",
+    "size": 2236376,
+    "sha256": "c6be2bf66e0020cb0c8b1d8963f89edaa5c30a15d484dd7e54d3ca4a6e264697"
+  }
+}

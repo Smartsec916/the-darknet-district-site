@@ -35,8 +35,8 @@ function unscramble(buf){
  for(let i=0;i<out.length;i++){if((i&3)===0){x^=x<<13;x>>>=0;x^=x>>>17;x^=x<<5;x>>>=0;}out[i]=buf[i+8]^(x>>>((i&3)*8))&255;}
  return out;}
 
-function seal(plain,key){
- const iv=crypto.randomBytes(12),c=crypto.createCipheriv('aes-256-gcm',key,iv);
+function seal(plain,key,iv=crypto.randomBytes(12)){
+ const c=crypto.createCipheriv('aes-256-gcm',key,iv);
  const body=Buffer.concat([c.update(plain),c.final(),c.getAuthTag()]),head=Buffer.alloc(16);
  head.writeUInt32LE(SEALED,0);iv.copy(head,4);return Buffer.concat([head,body]);}
 
@@ -44,10 +44,21 @@ function keyFrom(b64){const k=Buffer.from(b64||'','base64');if(k.length!==32)thr
 
 function walk(dir,out=[]){for(const e of fs.readdirSync(dir,{withFileTypes:true})){const p=path.join(dir,e.name);if(e.isDirectory())walk(p,out);else out.push(p);}return out;}
 
+const remoteAssets=require('../../void-runner/asset-manifest.json');
+
 function build(licensed,out,key){
  fs.rmSync(out,{recursive:true,force:true});
  let bytes=0,files=0;const copy=(from,to)=>{fs.mkdirSync(path.dirname(to),{recursive:true});fs.copyFileSync(from,to);bytes+=fs.statSync(to).size;files++;};
- for(const f of execFileSync('git',['ls-files','-z'],{encoding:'utf8'}).split('\0'))if(f&&publishable(f)&&fs.existsSync(f))copy(f,path.join(out,f));
+ for(const f of execFileSync('git',['ls-files','-z'],{encoding:'utf8'}).split('\0')){
+  if(!f||!publishable(f)||!fs.existsSync(f))continue;
+  const remote=remoteAssets[f];
+  if(remote){
+   const hash=crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex');
+   if(hash!==remote.sha256||remote.key!=='sha256/'+hash+'/'+path.basename(f))throw Error('Update the R2 object before publishing '+f);
+   continue;
+  }
+  copy(f,path.join(out,f));
+ }
  // Licensed files: only the site's own tree, and never over a tracked file.
  let added=0;const root=path.join(licensed,'void-runner');
  if(fs.existsSync(root))for(const f of walk(root)){const rel=path.relative(licensed,f).split(path.sep).join('/');if(!publishable(rel))continue;
@@ -83,7 +94,21 @@ function build(licensed,out,key){
  fs.writeFileSync(path.join(out,'void-runner/npc-publish-capabilities.json'),models);bytes+=Buffer.byteLength(models);files++;
  let sealed=0;
  for(const f of walk(out))if(/\.(vrpak|vrtex)$/.test(f)){const buf=fs.readFileSync(f);if(buf.readUInt32LE(0)!==PACKED)continue;
-  const next=seal(unscramble(buf),key);bytes+=next.length-buf.length;fs.writeFileSync(f,next);sealed++;}
+  const plain=unscramble(buf);
+  const rel=path.relative(out,f).split(path.sep).join('/');
+  if(process.env.HARDWIRED_R2_STAGE&&rel==='void-runner/assets/models/crowd/hardwired-ike.vrpak'){
+   const iv=crypto.createHmac('sha256',key).update('hardwired-r2-iv-v1\0').update(plain).digest().subarray(0,12);
+   const data=seal(plain,key,iv),sha256=crypto.createHash('sha256').update(data).digest('hex');
+   const name=path.basename(f),entry={key:'sha256/'+sha256+'/'+name,size:data.length,sha256};
+   const manifestPath=path.join(out,'void-runner/asset-manifest.json');
+   const manifest=JSON.parse(fs.readFileSync(manifestPath,'utf8'));manifest[rel]=entry;
+   const json=JSON.stringify(manifest,null,2)+'\n';
+   bytes+=Buffer.byteLength(json)-fs.statSync(manifestPath).size-buf.length;
+   fs.writeFileSync(manifestPath,json);fs.mkdirSync(process.env.HARDWIRED_R2_STAGE,{recursive:true});
+   fs.writeFileSync(path.join(process.env.HARDWIRED_R2_STAGE,name),data);
+   fs.unlinkSync(f);files--;sealed++;continue;
+  }
+  const next=seal(plain,key);bytes+=next.length-buf.length;fs.writeFileSync(f,next);sealed++;}
  const loader=path.join(out,'void-runner/asset-pipeline.js'),src=fs.readFileSync(loader,'utf8');
  if(src.split("'__VOID_ASSET_KEY__'").length!==2)throw Error('Key placeholder not found once in asset-pipeline.js');
  fs.writeFileSync(loader,src.replace("'__VOID_ASSET_KEY__'","'"+key.toString('base64')+"'"));
