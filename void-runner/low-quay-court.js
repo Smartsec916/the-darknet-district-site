@@ -332,6 +332,10 @@
   // Continue the first-storey accent along the court-facing edge of each raised walkway.
   for(const [i,edge] of [x0,x1].entries()){
    const inside=edge+(i===0 ? .025 : -.025),length=z1-STAIR.z1;
+   // Low skirting follows the court floor beneath both stairs and the north deck.
+   const skirtingY=Y+.12;
+   S.box(perimeter[i],.055,.055,z1-STAIR.z0,inside,skirtingY,mid(STAIR.z0,z1));
+   S.box(perimeter[i],Math.abs(edge-AXIS),.055,.055,mid(edge,AXIS),skirtingY,z1-.025);
    const rise=U/18,tread=(STAIR.z1-STAIR.z0)/18;
    for(let step=0;step<18;step++){
     S.box(perimeter[i],.055,.065,tread,inside,Y+rise*(step+1)-.15,STAIR.z0+tread*(step+.5));
