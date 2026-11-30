@@ -71,7 +71,8 @@
   ],
   "storyTrees": [
     "main-storyline",
-    "first-cargo-delivery"
+    "first-cargo-delivery",
+    "shattered-convictions"
   ],
   "storyMissions": [
     "m001-awakening",
@@ -85,7 +86,8 @@
     "m009-ghost-in-the-network",
     "m010-the-price-of-admission",
     "m011-leverage",
-    "m012-first-cargo-delivery"
+    "m012-first-cargo-delivery",
+    "m013-west-quay-delivery"
   ],
   "missionNumbers": {
     "1": "m001-awakening",
@@ -99,7 +101,8 @@
     "9": "m009-ghost-in-the-network",
     "10": "m010-the-price-of-admission",
     "11": "m011-leverage",
-    "12": "m012-first-cargo-delivery"
+    "12": "m012-first-cargo-delivery",
+    "13": "m013-west-quay-delivery"
   },
   "retiredMissions": [
     "first-contact",

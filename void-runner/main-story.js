@@ -20,7 +20,7 @@
  'use strict';
  const TREE_ID='main-storyline';
  // The ledger: every number ever used. Append only. A removed mission keeps its number here forever.
- const NUMBERS={1:'m001-awakening',2:'m002-eyes-on-the-street',3:'m003-corporate-connections',4:'m004-a-promising-investment',5:'m005-behind-closed-doors',6:'m006-hostile-takeover',7:'m007-the-house-always-wins',8:'m008-private-network',9:'m009-ghost-in-the-network',10:'m010-the-price-of-admission',11:'m011-leverage',12:'m012-first-cargo-delivery'};
+ const NUMBERS={1:'m001-awakening',2:'m002-eyes-on-the-street',3:'m003-corporate-connections',4:'m004-a-promising-investment',5:'m005-behind-closed-doors',6:'m006-hostile-takeover',7:'m007-the-house-always-wins',8:'m008-private-network',9:'m009-ghost-in-the-network',10:'m010-the-price-of-admission',11:'m011-leverage',12:'m012-first-cargo-delivery',13:'m013-west-quay-delivery'};
  const PLACEHOLDER='[Write Admin\'s introduction to The Darknet District here]';
  const isPlaceholder=t=>typeof t==='string'&&/^\s*\[(?:[^\]:]{1,20}:\s*)?write\b/i.test(t);
  const pad=n=>String(n).padStart(3,'0');
@@ -347,8 +347,16 @@
  const TREE={id:TREE_ID,name:'Awakening',note:'Your Awakening tree. Mission 001 starts the first time a player leaves their Sleeping Pod; Missions 002 to 011 follow it (the owner\'s continuation, 20 Nov 2026); Mission 011 starts the First Cargo Delivery tree.',status:'active',shipped:true,seq:1,missions:[AWAKENING,EYES,CORPORATE,M004,M005,M006,M007,M008,M009,M010,M011]};
  const clone=v=>JSON.parse(JSON.stringify(v));
  /* The shipped story trees (copies: callers may edit them). */
- const trees=()=>[clone(TREE),clone(CARGO_TREE)];
- const STORY_TREES=[TREE_ID,CARGO_TREE_ID];
+ const M013={id:'m013-west-quay-delivery',number:13,title:'West Quay Delivery',type:'cargo',category:'Warehouse freight',giver:'rook',location:'meridian',
+  description:'Collect one crate of pump seals from Rook at the Dead Channel bar. Take it to Ivo Rusk inside Warehouse 01 on the west side of Low Quay.',
+  start:{how:'notification',channel:'messages',from:'rook',header:'ROOK // OUTBOUND FREIGHT',text:'I have a crate bound for Low Quay. Come see me at the Dead Channel.',when:{kind:'after-mission',mission:M012.id}},
+  offer:[],rewards:500,objectives:[
+   {id:'load',kind:'talk',npc:'rook',place:'',item:'',label:'Collect the pump seals from Rook at Meridian Station (1 cargo space).',early:[],say:[ROOK('Pump seals for West Quay. Take the rail up from the landing pad. Warehouse 01 has a door on the canal side. Ask for Ivo Rusk, the receiver with the cyber arm.')]},
+   {id:'handoff',kind:'deliver',npc:'warehouse-receiver',place:'',item:'',label:'Deliver the crate to Ivo Rusk inside Warehouse 01, west Low Quay.',early:[],say:[{who:'warehouse-receiver',text:'Those are the seals. That gets our pumps running again.'}]}],
+  ending:{npc:'',place:'',label:'',say:[]},choices:[],unlocks:[{kind:'location',id:'low-quay',when:'load'}]};
+ const SHATTERED={id:'shattered-convictions',name:'Shattered Convictions',note:'Rook’s onward freight run from Meridian to the warehouses of Low Quay.',status:'active',shipped:true,seq:3,missions:[M013]};
+ const trees=()=>[clone(TREE),clone(CARGO_TREE),clone(SHATTERED)];
+ const STORY_TREES=[TREE_ID,CARGO_TREE_ID,SHATTERED.id];
  /* Every mission id any version of the shipped game has run (save-manifest.json storyMissions lists the same). */
  const MISSION_IDS=Object.values(NUMBERS);
  /* Numbers in a list of trees: [{number,id,title,tree}]. */
