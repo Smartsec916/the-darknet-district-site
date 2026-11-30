@@ -161,7 +161,17 @@ test('mounted recovery driver uses actual source door collision and bounded step
 test('mounted recovery driver cannot authorize a scan when actor refuses or cannot advance',async()=>{
  const w=fixture(false,true,false,'driver');assert.equal(await w.ctl.go(),false);
  assert.equal(w.calls.some(c=>['scan','exchange','save','actor-step'].includes(c[0])),false);
- assert.equal(w.ctl.actorRetreatStep('iris',w.node.position,.08,2),null);
+ const before=w.calls.length;
+ // Failed player transfer retains physical recovery, but player proximity prevents independent movement or door grants.
+ assert.deepEqual(w.ctl.actorRetreatStep('iris',w.node.position,.08,2),{x:w.node.position.x,z:w.node.position.z,clip:'idle'});
+ assert.equal(w.calls.length,before);
+ assert.equal(w.ctl.actorGatePinned('iris',w.node),true);
+ // Once the player leaves, independent recovery may request only the original source door.
+ Object.assign(w.me,outside(entry,from,5));
+ assert.equal(w.ctl.actorRetreatStep('iris',w.node.position,.08,2)?.clip,'idle');
+ assert.deepEqual(w.calls.slice(before),[['release',from,L.doors[entry].id,1.5]]);
+ assert.equal(w.ctl.actorGatePinned('iris',w.node),true);
+ assert.equal(w.calls.some(c=>['scan','exchange','save','actor-step'].includes(c[0])),false);
 });
 
  // Reservation authority and physical lane occupancy are separate: ending a lease
