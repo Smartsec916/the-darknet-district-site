@@ -32,6 +32,7 @@
  const definitions={
   'ground-training':{title:'GROUND TRAINING',type:'tutorial',description:'Mara walks you through Elias’s workshop and his old pistol.',giver:'Mara',source:'story',start:'vesper',end:'vesper',destination:'vesper',objectives:objectives(ground)},
   'flight-training':{title:'FLIGHT TRAINING',type:'tutorial',description:'One practice circuit over Vesper: get a feel for the Kestrel, jump to the training beacon and land back on Mara’s pad.',giver:'Mara',source:'story',start:'vesper',end:'vesper',destination:'vesper',completion:{event:'training-actions'},objectives:objectives(training)},
+  'rook-quay-receiver':{title:'West Quay delivery',type:'cargo',giver:'Rook',source:'story',start:'meridian',end:'low-quay',destination:'low-quay',description:'Take Rook’s crate of pump seals to the receiver inside Warehouse 01. Use the canal-side pedestrian entrance.',objectives:[{id:'load',label:'Collect the pump seals from Rook',destination:'meridian'},{id:'handoff',label:'Hand the seals to the receiver inside Warehouse 01',destination:'low-quay'}]},
   'meet-rook':{title:'CARGO DELIVERY / MEET ROOK',type:'main',description:'Take the Kestrel to Meridian Station and meet Rook to begin the cargo campaign.',giver:'Mara',source:'story',start:'vesper',end:'meridian',destination:'meridian',interaction:'rook',objectives:[
    {id:'instructions',label:'Receive Mara’s instructions'}, {id:'travel',label:'Travel to Meridian Station'},
    {id:'dock',label:'Dock at Meridian Station'}, {id:'enter',label:'Enter the station'},
@@ -72,7 +73,7 @@
  // campaign included, is retired there (the owner, 17 Nov 2026: "Go ahead and remove all missions in the game"): never offered, tracked or shown; old records stay in the save.
  // Rook's side missions (rook-run-N) also run there once the first delivery to Rook is done (story flag rook-first-delivery-done; campaign.js rookOpen, nav-coords.js).
  const rookSide=s=>{const f=s?.story?.flags||{};return f['rook-first-delivery-done']===true;};
- const live=(s,id)=>!closed(s)||!!definitions[id]?.ownerTree||rookSide(s)&&/^rook-run-\d+$/.test(id);
+ const live=(s,id)=>!closed(s)||!!definitions[id]?.ownerTree||rookSide(s)&&(id==='rook-quay-receiver'||/^rook-run-\d+$/.test(id));
  function acquire(s,id){if(!live(s,id)||!safeId(id)||(!records(s)[id]&&!available(s,id)))return null;const entries=records(s);return entries[id]??={acquired:true,completed:false,objectives:{}};}
  function finish(s,id,entry){
   if(entry.completed&&s.universe.trackedMission===id){s.universe.trackedMission=null;s.universe.autoTrack=true;}

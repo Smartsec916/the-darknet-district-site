@@ -61883,7 +61883,7 @@
       "spawn"
     ]
   },
-  "revision": "6c9027b7b4083ea6",
+  "revision": "234c119bda3ba0b9",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -61992,6 +61992,33 @@
       ],
       "key": "registry:flight-training",
       "id": "flight-training",
+      "originSource": "story",
+      "engine": "mission registry",
+      "dependencies": []
+    },
+    {
+      "title": "West Quay delivery",
+      "type": "cargo",
+      "giver": "Rook",
+      "source": "void-runner/mission-log.js",
+      "start": "meridian",
+      "end": "low-quay",
+      "destination": "low-quay",
+      "description": "Take Rook’s crate of pump seals to the receiver inside Warehouse 01. Use the canal-side pedestrian entrance.",
+      "objectives": [
+        {
+          "id": "load",
+          "label": "Collect the pump seals from Rook",
+          "destination": "meridian"
+        },
+        {
+          "id": "handoff",
+          "label": "Hand the seals to the receiver inside Warehouse 01",
+          "destination": "low-quay"
+        }
+      ],
+      "key": "registry:rook-quay-receiver",
+      "id": "rook-quay-receiver",
       "originSource": "story",
       "engine": "mission registry",
       "dependencies": []
@@ -81844,13 +81871,13 @@
     },
     {
       "source": "void-runner/rook-cargo-jobs.js",
-      "line": 33,
+      "line": 34,
       "text": "and every finished run brings a new one. All of this is plain flavour text: change, add or remove entries freely (old saves keep their accepted job's text).",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/rook-cargo-jobs.js",
-      "line": 58,
+      "line": 59,
       "text": "(Checked against the code before approval: the coordinates line no longer says \"landing pads\" or \"anywhere\": the coordinates are stations and planets",
       "kind": "source-reference"
     },
@@ -83723,36 +83750,42 @@
     {
       "source": "void-runner/world-integration.js",
       "line": 249,
-      "text": "screen.querySelector('.speech-controls')?.insertAdjacentHTML('beforeend',board.map(j=>button(j.units>free?'NO HOLD SPACE · '+j.label.toUpperCase():'TAKE '+j.label.toUpperCase()+' →','rook-job:'+j.kind,false,j.units>free)).join('')+(district&&globalThis.VoidAccount?.user&&!globalThis.VoidAccount.user.isAnonymous?button('ACCOUNT FREIGHT CONTRACT','freight-offer'): '')+button('NOT NOW','walk-resume',true));",
-      "kind": "source-reference"
-    },
-    {
-      "source": "void-runner/world-integration.js",
-      "line": 253,
-      "text": "if(a.startsWith('rook-job:')){speech=null;globalThis.VoidAudio?.cancel?.();",
+      "text": "screen.querySelector('.speech-controls')?.insertAdjacentHTML('beforeend',board.map(j=>button(j.units>free?'NO HOLD SPACE · '+j.label.toUpperCase():'TAKE '+j.label.toUpperCase()+' →','rook-job:'+j.kind,false,j.units>free)).join('')+(C.receiverDelivery.offer(state)?button('WAREHOUSE 01 · PUMP SEALS · '+globalThis.VoidRookCargoJobs.receiverPayment+' CR','rook-warehouse-01',false,free<1):'')+(district&&globalThis.VoidAccount?.user&&!globalThis.VoidAccount.user.isAnonymous?button('ACCOUNT FREIGHT CONTRACT','freight-offer'): '')+button('NOT NOW','walk-resume',true));",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/world-integration.js",
       "line": 256,
+      "text": "talk('',[{who:'rook',text:'Pump seals for West Quay. Take the rail up from the landing pad. Warehouse 01 has a door on the canal side. Give the crate to the receiver with the cyber arm.'}],resumeWalking,'RETURN TO STATION');",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/world-integration.js",
+      "line": 259,
+      "text": "if(a.startsWith('rook-job:')){speech=null;globalThis.VoidAudio?.cancel?.();",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/world-integration.js",
+      "line": 262,
       "text": "else if(a==='rook-cancel'){speech=null;globalThis.VoidAudio?.cancel?.();if(C.cancelRook(state)){VoidMissions.sync(state,C);save();announce('Rook’s crew takes the cargo back. No pay, no hard feelings.');}resumeWalking();}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/world-integration.js",
-      "line": 265,
+      "line": 271,
       "text": "talk('',[{who:item.character,text:texts[item.character]}],resumeWalking,'RETURN TO STATION');",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/world-integration.js",
-      "line": 331,
+      "line": 337,
       "text": "if(!['play','walking','dock','dialogue'].includes(mode))return;",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/world-integration.js",
-      "line": 342,
+      "line": 348,
       "text": "addEventListener('keydown',e=>{if(e.code===(VoidInput.bindings.missionLog||'KeyL')&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)){if(!['play','walking','dock','dialogue','mission-log'].includes(mode))return;e.preventDefault();if(!e.repeat)openMissionLog();}if(e.code==='Escape'&&missionPanel){e.preventDefault();closeMissionLog();}});",
       "kind": "source-reference"
     },
@@ -83936,7 +83969,7 @@
     "void-runner/bootstrap.js": "d031dac48a60895ea5de7301e3b712e37b99b6093365edd153be8fa6a8ca26dd",
     "void-runner/cache.js": "57b745387df92716ba37cb30cd2d04160e4c14a2054088372db7667ba37f2331",
     "void-runner/camera-feed.js": "8a4ea5acdf6d64790befdcb242b9397f88b04911b68bd5832b2638aba6b5f17e",
-    "void-runner/campaign.js": "d824957b22dcf4dd0ab2dca3f17dea2af2bb63b6eb2d945abe54b26013ee9e3f",
+    "void-runner/campaign.js": "c7c55f2f801d5e4000b730b53553126410c4081ae99e04963a52ecfd09964bb1",
     "void-runner/catalog-shop.js": "515cec09499bea9b9d9aaffb9b6f03ff8684bcea24d825d85cf70d711c118077",
     "void-runner/chance-crossing.js": "9537b3ac79687f7ae96d5a8520ac431fe0ba2c401cb25010763eadb6733bc19b",
     "void-runner/chance-encounter-editor.js": "0f9bb744602acb011c7334125f7385506e1c00cdb27732fbbb245f21f79fd5b7",
@@ -84060,7 +84093,7 @@
     "void-runner/low-quay-city.js": "d9500046d298344d3b3c4164ec71580440f5f34d5470f986c1d8f68acaa76211",
     "void-runner/low-quay-club.js": "8b5d8daf04713c267ad84a5d017f4197d46e9d000a3f7a19ba15a401eb96ffda",
     "void-runner/low-quay-court.js": "2329a12ee371a86d6142015cf7a10e61e7400796afb6a60c7c9cd1b77a684e49",
-    "void-runner/low-quay.js": "4e7a009e576e5a373ff53d5cc8c818c3569c005f5c716f8f79d97e5383527b94",
+    "void-runner/low-quay.js": "797ef91afa8de29e72beb057bb86442a03fa61548fb87093f7c95d3b5a214416",
     "void-runner/lucky-cat.js": "ffd9366d9a813a05c928d66364ba72ec702d670313dd926ba5e45539b73d1b03",
     "void-runner/main-story.js": "43c23d30e6351665208bcc411a8ec0aea8cbb3d0a7f75abd53edd5eb0b545c49",
     "void-runner/menu-backdrop.js": "33b1d2c38a2c2f0efc1f2ce8d64d5135180f21ca38e19aa8cbea5b5b8f394e63",
@@ -84082,7 +84115,7 @@
     "void-runner/mission-editor.js": "95905b35b619b9cf69e16b501e9ca2d7cc5287740cfe9cff22d5e10304ca2fb3",
     "void-runner/mission-givers.js": "4eb623008b4a95f5fb638483ab22d6300ccc8411fb3a6afc9f524725c402892d",
     "void-runner/mission-guide.js": "b6812937671a2f1584662dbb9169f71cb37cb46e6356217552a4e89f1480c4d5",
-    "void-runner/mission-log.js": "4d6fb498b6ebb3777c5cd5807c6ee293b82a61403ff51206cb261e0658dbc936",
+    "void-runner/mission-log.js": "a3f24252dd742807785d6655b9a1c8e63b44d628b1c2656a6f8499b2e9627a6f",
     "void-runner/mission-mechanics-editor.js": "ca872c075a00aec311a79f23c56d78966bee0c9e7c3a8b9a2d0e0b45cc7eb458",
     "void-runner/mission-mechanics-game.js": "ebae528a80a53f0ebb204787adc356742f35ee7781010db1c3bf166fdeca7646",
     "void-runner/mission-mechanics.js": "490404ac68cb920dfe5a1fc217b16fefaa7ab007c26b4367ee60feb3ab9fff82",
@@ -84172,7 +84205,7 @@
     "void-runner/road-taxi-van.js": "136e313eadf1ec3112b310e1685f09cf5a7b55e2716b75c0ca20511b518a8f02",
     "void-runner/road-taxi.js": "4e386484bda8d6b5297320510c2fd1183f88e71a46c904c6fce8251bed38e1b6",
     "void-runner/rook-cargo-gen.js": "b6358f40ce2edc114354779615409ac917dcdd989c57231399029a1f8fdaeea6",
-    "void-runner/rook-cargo-jobs.js": "b6bc48c908815af061c0d32a1c29f981f8fbe9397ff2f5d4de74e10830b4ee5e",
+    "void-runner/rook-cargo-jobs.js": "3eb5f7642cc9bd6513ae4d6ae4a275f8f33559cf329458e8a09bde3548c5275e",
     "void-runner/scenes.js": "efd33ee10d50465473760cf9d6b93e620d36b3d9a892d2945b24f4aba6d83bb7",
     "void-runner/sensor-integration.js": "ab9806976bd703c8fcea47d7f414a72612c86efbb861a36ae8a0eb0666c83f24",
     "void-runner/sensors.js": "da2b6dc9c79cede5d52b7349e01b21ec11af02a2b8d614cd1a054c3873964f37",
@@ -84237,7 +84270,7 @@
     "void-runner/warflying-scanner.js": "065a91102a1090c014b56d1af9b41cdef0b6c8a6ce1ce9c376b055f476db71ca",
     "void-runner/warflying.js": "9ac353d5efbd49b8be8ed4e86e714d96f9e1ed538474f74165ff0758ac1e8a1b",
     "void-runner/warp.js": "126f7b6704b56d0fa405ae43f43898a49e1eacb38e55008f4a3cc2c382163726",
-    "void-runner/world-integration.js": "9130a9226cc8766455195a5e6a95ae92aae4490c658ae7c7626b4f063b0b80eb",
+    "void-runner/world-integration.js": "a6131fb5138dea7985c434058187ead4cd0513e1ee92452faf6294f524efe853",
     "void-runner/world-map-editor.js": "4b0deda894157c00d8945f40cc901d0a9c2c7710474194c87accd34d734dd613",
     "void-runner/world-markers.js": "65ce71e34220ac5640678aa939c595b5233bd9a353a4ca58e1d758f30955d2c4",
     "void-runner/world.js": "1e3f5748ffeb4f397290ff2e6c1c7f8cfabe6a8e09187094d97f2f769ebcc532",

@@ -222,6 +222,29 @@
   }
   // Free hold space (salvage aboard takes room; contract cargo is not yet aboard).
   function holdFree(s){return P.systems(s).cargo-(s.progression?.cargo||[]).reduce((n,x)=>n+x.units,0);}
+  const receiverMission='rook-quay-receiver', receiverCrate='warehouse-pump-seals';
+  function receiverOffer(s){
+    return s.location==='meridian' && s.quest==='open' && !s.contract && !s.story.flags.rookLedger && !rookOwed(s) &&
+      rookOpen(s) && rookReachable(s,'low-quay') && !s.universe.missions?.[receiverMission]?.completed &&
+      !s.progression.cargo.some(item=>item.id===receiverCrate);
+  }
+  function loadReceiverCrate(s){
+    if(!receiverOffer(s)||holdFree(s)<1||!Missions.acquire(s,receiverMission))return false;
+    s.progression.cargo.push({id:receiverCrate,units:1});
+    Missions.complete(s,receiverMission,'load',api);
+    Missions.track(s,receiverMission,api);
+    s.destination='low-quay';s.travel=null;
+    return true;
+  }
+  function handoffReceiverCrate(s){
+    const entry=s.universe.missions?.[receiverMission];
+    if(s.location!=='low-quay'||!entry?.objectives?.load||entry.completed)return false;
+    const idx=s.progression.cargo.findIndex(item=>item.id===receiverCrate);
+    if(idx<0||!Missions.complete(s,receiverMission,'handoff',api))return false;
+    s.progression.cargo.splice(idx,1);
+    s.credits+=RC.receiverPayment;
+    return true;
+  }
   function rookRun(s){
     const n=rookRunNumber(s),f=s.story?.flags||{},to=f.rookRunTo,kind=s.contract==='rook-run'&&Object.hasOwn(rookJobs,f.rookJob)?f.rookJob:null;
     const destination=s.contract==='rook-run'&&typeof to==='string'&&Object.hasOwn(stations,to)?to:rookRunTarget(s);
@@ -519,7 +542,7 @@
   /* Missions removed from the game (the owner, 17 Nov 2026): in a District campaign only the main storyline (m<NNN>-..., main-storyline-m<n>) and the owner's trees (draft-...) run.
      A tracked removed mission (the beginner campaign, anything older) is untracked; its record, credits, items and ships are kept, and nothing is rejected. void_runner_api.py clean_save does the same. */
   const storyMission=id=>typeof id==='string'&&/^(draft-|main-storyline-m\d|m\d{3}-)/.test(id);
-  function retireMissions(s){if(!Missions.closed(s)||!s.universe)return false;const t=s.universe.trackedMission;if(t==null||storyMission(t)||rookOpen(s)&&/^rook-run-\d+$/.test(t))return false;/* Rook's side missions stay tracked once his board is open */s.universe.trackedMission=null;s.universe.autoTrack=true;return true;}
+  function retireMissions(s){if(!Missions.closed(s)||!s.universe)return false;const t=s.universe.trackedMission;if(t==null||storyMission(t)||rookOpen(s)&&(t===receiverMission||/^rook-run-\d+$/.test(t)))return false;/* Rook's side missions stay tracked once his board is open */s.universe.trackedMission=null;s.universe.autoTrack=true;return true;}
   function grantShip(s){if(s.story?.flags?.shipAccess==='none')s.story.flags.shipAccess='granted';return S.hasShip(s);}
   /* The beginner campaign's reward (and the developer test ship): a REAL starter ship plus the travel the ship system needs. Idempotent: the flag makes a second call change nothing.
      What it opens: the pad ship and BOARD (shipAccess), boarding past the old Vesper opening gate (quest 'open'; a closed-pool campaign has no Vesper lessons, see progression.groundDone),
@@ -596,6 +619,7 @@
     };
   }
   const api = {retireMissions,storyMission, campaignEpoch: CAMPAIGN_EPOCH, isCurrent, isLegacy, retireLegacy, retiredKeys, startDistrictCampaign, socialEntry, grantShip, awardStarterShip, giveShip, stations, contracts, allContracts, sealedCargo, sealedStage, sealedOffered, acceptSealed, sealedDeliverable, deliverSealed, rookRun, rookRunTarget, rookReachable, rookJobs, rookBoard, rookOpen, districtBoard, districtPool, rookGen: RG, acceptRook, rookOwed, collectRook, cancelRook, rookLog, rookRunInfo, holdFree, factionDeliveries, factionStage, factionOffers, acceptFaction, deliverFaction, collectFactionPayment, heldForAdmin, supplyDeliveries, supplyStage, supplyOffers, acceptSupply, originMissions, originState, acceptOrigin, homeworlds, loadOrigin, deliverOrigin, workState, acceptWork, workStep, workReady, completeWork, factionEquipment, upgrades, fresh, restore, beginJourney, trainingPending, stats, flight, missionFlight, accept, complete, buy, buyGear, unlocked, buyShip, switchShip, ownsEquipment, equip, chooseDestination, enemyHitConsequences, missileFireConsequences, pistolConsequences, pistolHandlingConsequences };
+  api.receiverDelivery={offer:receiverOffer,load:loadReceiverCrate,handoff:handoffReceiverCrate};
   api.districtFreight={jobs:freightJobs,available:freightAvailable,job:freightJob,accept:freightAccept,cancel:freightCancel,decide:freightDecision,relay:freightRelay,traffic:freightTraffic};
   if (typeof module !== 'undefined') module.exports = api;
   else root.VoidCampaign = api;

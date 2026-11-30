@@ -42,6 +42,8 @@
  const WAREHOUSES=[[324,352],[368,384],[388,424],[428,472]].map(([z0,z1],i)=>({
   id:'low-quay-warehouse-'+(i+1),name:'Warehouse '+String(i+1).padStart(2,'0'),x0:-90,x1:-70,z0,z1,dock:(z0+z1)/2,h:i%2?9:10
  }));
+ const receiver={id:'warehouse-receiver',model:'npc-upload-362b715d3dd4e0a4bfc454fe9bee3b64',
+  x:WAREHOUSES[0].x1-3,z:WAREHOUSES[0].dock+1.5};
  const warehouseParts=w=>{
   const {x0,x1,z0,z1,dock,h}=w,parts=[];
   const wall=(x,z,w,d,height=h,y=height/2)=>parts.push({x,z,w,d,h:height,y});
@@ -110,6 +112,7 @@
  const club=()=>node?require('./low-quay-club.js'):root.VoidLowQuayClub,court=()=>node?require('./low-quay-court.js'):root.VoidLowQuayCourt;
  const interactions=()=>[
   {id:'board',label:'BOARD YOUR SHIP',position:[-2,1.7,-432],action:'board',range:3.5,when:{notFlags:{shipAccess:'none'}}},
+  {id:receiver.id,label:'SPEAK TO WAREHOUSE RECEIVER',position:[receiver.x,1.5,receiver.z],action:'quay-receive',range:2.7},
   ...TERMINAL_AT.map((t,i)=>({id:'quay-terminal-'+i,label:'ACCESS BERTH TERMINAL',position:[t.x-1.3,1.7,t.z],action:'quay-terminal',berth:i,range:2.6})),
   {id:'quay-train-pad',label:'BOARD HIGH-SPEED RAIL',position:[2.4,1.7,-353],action:'quay-train',at:'pad',range:3.2},
   {id:'quay-train-city',label:'BOARD HIGH-SPEED RAIL',position:[2.4,1.7,275],action:'quay-train',at:'city',range:3.2},
@@ -413,6 +416,27 @@
   for(const [x,z] of [...TOWERS,[-10.5,stz+6]]){const p=B.MeshBuilder.CreateGround('lq-pool',{width:44,height:44},scene);p.material=poolMat;p.position.set(x,.03,z);p.parent=parent;p.isPickable=false;}
   // ---- security vestibule, tunnel (the rail ride), then the city ----
   const city=root.VoidLowQuayCity?.build?root.VoidLowQuayCity.build({B,scene,parent,quality,K,place,frames,mat,glow,tex,sprite,owned,textures,hide,C,S,lampKit,pole,rail,deck,pier,pierGlow,edge,streak,banner,conc,concD,dark,steel,amber,warm,cool,blue,red,green,yel,hazard,glass,Z,TRACKS,CX,SEG,WY,BLOCKS,r,CITY_Y,waterMat,STAIRS,FACADE_ID}):null;
+  let receiverAnchor=null,receiverLoading=false,receiverRetry=0;
+  async function showReceiver(){
+   if(receiverAnchor||receiverLoading||Date.now()<receiverRetry)return;
+   receiverLoading=true;
+   let container=null,anchor=null;
+   try{
+    container=await root.VoidAssets.loadContainer({src:root.VoidMadeNPCs.fileOf(receiver.model)},scene,undefined,receiver.id);
+    if(parent.isDisposed()||scene.isDisposed){container.dispose();return;}
+    anchor=new B.TransformNode(receiver.id,scene);anchor.parent=parent;
+    anchor.position.set(receiver.x,CITY_Y,receiver.z);anchor.rotation.y=Math.PI/2;
+    const actor=container.instantiateModelsToScene(n=>'quay-receiver-'+n,false);
+    for(const mesh of actor.rootNodes)mesh.parent=anchor;
+    root.VoidAssets.ownInstance(actor,anchor);
+    anchor.onDisposeObservable.addOnce(()=>container.dispose());
+    actor.animationGroups.find(g=>g.name.endsWith('-idle'))?.start(true);
+    receiverAnchor=anchor;
+   }catch(error){
+    anchor?.dispose();container?.dispose();receiverRetry=Date.now()+15000;
+    console.warn('[Low Quay] Warehouse receiver:',error);
+   }finally{receiverLoading=false;}
+  }
   const rules=root.VoidVehicleRules;
   if(rules)root.VoidVehicle?.configure?.('planet-low-quay',{
    spots:rigSpots().map(s=>({...s,model:rules.RIG_MODEL,spec:rules.RIG_SPEC})),
@@ -456,6 +480,7 @@
     train1.position.z=z;
     if(typeof walker!=='undefined'&&walker){walker.x=TRACKS[0];walker.z=z+R.dir*9;}
     if(k>=1){ride=null;const toCity=R.dir>0;if(typeof walker!=='undefined'&&walker){walker.x=0;walker.z=R.z1;walker.yaw=toCity?0:Math.PI;walker.pitch=0;}if(typeof announce==='function')announce(toCity?'You have arrived at the city centre.':'You have arrived at the landing pad.');}}
+   if(Math.hypot(wx-receiver.x,wz-receiver.z)<55)void showReceiver();
    city?.tick?.(time,{x:wx,z:wz});
    aptDoors?.tick(apartmentTick===null?0:Math.min(.1,Math.max(0,time-apartmentTick)));apartmentTick=time;
   }
@@ -465,6 +490,13 @@
  }
  if(typeof document!=='undefined'){const wait=setInterval(()=>{if(typeof VoidInteractions==='undefined'||!VoidInteractions.register||typeof announce==='undefined')return;clearInterval(wait);
   VoidInteractions.register('quay-terminal',({item,resume})=>{const live=api.live;const p=live?live.callShip(item.berth):plan({shipAccess:state?.story?.flags?.shipAccess,at:HOME_BERTH,target:item.berth});announce((p||{message:MESSAGES.calling}).message);resume();});
+  VoidInteractions.register('quay-receive',({resume})=>{
+   if(typeof walkingLocation==='undefined'||walkingLocation.id!=='planet-low-quay'||Math.hypot(walker.x-receiver.x,walker.z-receiver.z)>3){resume();return;}
+   const accepted=C.receiverDelivery.handoff(state);
+   if(accepted){save();hud();}
+   announce(accepted?'Warehouse receiver: “Those are the seals. That gets our pumps running again.” · +'+root.VoidRookCargoJobs.receiverPayment+' CR':'Warehouse receiver: “Receiving for Warehouse 01. Got a crate for me?”');
+   resume();
+  });
   VoidInteractions.register('quay-train',({item,resume})=>{const live=api.live;if(live&&live.ride(item.at))announce('High-speed rail departing.');resume();});},300);}
  if(node)module.exports=api;else root.VoidLowQuay=api;
 })(globalThis);

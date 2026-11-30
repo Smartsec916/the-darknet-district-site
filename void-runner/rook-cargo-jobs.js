@@ -24,6 +24,7 @@
   pay:{base:500,perRun:150,steps:8,cap:2000},
   /* Rook's side-mission board in a District campaign, after the first delivery (story flag rook-first-delivery-done): the kinds he offers, in this order.
      Each job goes to a different place when there are enough places. A new set of places comes with every finished run. */
+  receiverPayment:500,
   districtBoard:['routine','long-haul','valuable','hazard'],
   /* Places Rook never sends freight to (Vesper, the faction homeworlds, and Meridian itself, where the freight starts). Places in a system the player
      cannot reach yet are never offered either. */
