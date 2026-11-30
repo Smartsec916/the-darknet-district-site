@@ -61883,7 +61883,7 @@
       "spawn"
     ]
   },
-  "revision": "b0941553c68a6191",
+  "revision": "7eb4e8cc8eb765db",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -61992,6 +61992,33 @@
       ],
       "key": "registry:flight-training",
       "id": "flight-training",
+      "originSource": "story",
+      "engine": "mission registry",
+      "dependencies": []
+    },
+    {
+      "title": "West Quay delivery",
+      "type": "cargo",
+      "giver": "Rook",
+      "source": "void-runner/mission-log.js",
+      "start": "meridian",
+      "end": "low-quay",
+      "destination": "low-quay",
+      "description": "Take Rook’s crate of pump seals to the receiver inside Warehouse 01. Use the canal-side pedestrian entrance.",
+      "objectives": [
+        {
+          "id": "load",
+          "label": "Collect the pump seals from Rook",
+          "destination": "meridian"
+        },
+        {
+          "id": "handoff",
+          "label": "Hand the seals to the receiver inside Warehouse 01",
+          "destination": "low-quay"
+        }
+      ],
+      "key": "registry:rook-quay-receiver",
+      "id": "rook-quay-receiver",
       "originSource": "story",
       "engine": "mission registry",
       "dependencies": []
@@ -76126,7 +76153,7 @@
     },
     {
       "source": "void-runner/game.js",
-      "line": 62,
+      "line": 63,
       "text": "else if (state.quest === 'return') story += ' “Tell Rook you kept your word,” the receiver says. Time to head back to Meridian.';",
       "kind": "source-reference"
     },
@@ -80014,133 +80041,133 @@
     },
     {
       "source": "void-runner/mission-trees.js",
-      "line": 161,
+      "line": 166,
       "text": "const dlg=src.story&&src.story.dialogue&&src.story.dialogue.mara_workshop_intro,gt=all.get('ground-training');",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-trees.js",
-      "line": 168,
+      "line": 173,
       "text": "ending:{text:'Ends on arrival at '+place(c.destination)+' (a flown contract).',next:[],branches:[]},unlocks:[...(Number(c.reward)>0?[{kind:'credits',id:'credits',amount:Number(c.reward),when:'complete',name:c.reward+' credits',source}]:[]),...(c.requires===undefined?[]:[])],order:i,server:tree==='campaign'?null:null};};",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-trees.js",
-      "line": 176,
+      "line": 181,
       "text": "if(MK&&MK.MISSION){const M=MK.MISSION,npc=M.npc,dl=(MK.DIALOGUE||{})[(String((M.dialogue||[])[0]||'').split('.')[0])]||{},said=((dl.greeting)||[]).map(t=>line(npc,t,{kind:'inline',source:'void-runner/milked.js',editable:'local',scene:'Eva’s greeting at reception'}));",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-trees.js",
-      "line": 179,
+      "line": 184,
       "text": "scenes:[{title:'Eva’s greeting at reception',slot:'reception',source:'void-runner/milked.js',doc:null,lock:'',partial:false,lines:said}],ending:{text:'Ends at Milked reception with Eva.',next:[],branches:[]},unlocks:[],order:0,server:null,inactive:true};",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-trees.js",
-      "line": 182,
+      "line": 187,
       "text": "for(const [who,d] of Object.entries(MK.DIALOGUE||{})){const id=(MK.MODELS&&MK.MODELS[who]&&MK.MODELS[who].id)||who;for(const t of d.greeting||[])extraLines.push(line(id,t,{kind:'outside',source:'void-runner/milked.js',editable:'local',group:'Greetings, idle and “come back later” lines'}));}}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-trees.js",
-      "line": 190,
+      "line": 195,
       "text": "lines:[...(o.say||[]).map((l,k)=>line(l.who||(o.kind==='photo'?m.giver:o.npc||m.giver),l.text||'',{key:'tree:'+m.id+'/'+o.id+'/say/'+k,kind:'tree',editable:'tree',source:'your new tree (draft)',needsVoice:true})),",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-trees.js",
-      "line": 196,
+      "line": 201,
       "text": "ending:{text:e.npc?'Ends when the player hands in to '+gname(e.npc)+(e.place?' at '+((G_().PLACE.get(e.place)||{}).name||e.place):''):'Ends when its last step is done',next:ot.missions[i+1]?[ot.missions[i+1].id]:[],branches:(m.choices||[]).map(c=>({text:'Choice: '+(c.label||'(no text)')+(c.next?' → '+c.next:' → not decided'),draftOnly:true}))},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-trees.js",
-      "line": 200,
+      "line": 205,
       "text": "missions:src.serverDrafts.map((d,i)=>({key:'server:'+d.id,id:d.id,tree:'draft-server',engine:'server',title:d.title||d.id,type:d.kind||'draft',description:'Private server draft r'+(d.revision||0)+'.',giver:'',giverName:'',credits:0,steps:[],offer:[],scenes:[],ending:{text:'',next:[],branches:[]},unlocks:[],order:i,server:null}))});",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-trees.js",
-      "line": 212,
+      "line": 217,
       "text": "/* \"All lines for <NPC>\": every line a character speaks, in missions (by tree, mission, step and scene) and outside missions (both voice manifests: greetings, idle remarks,",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-trees.js",
-      "line": 223,
+      "line": 228,
       "text": "l.group=/companion/.test(src2)?'VR companion talk':/district-people/.test(src2)?'Rules and remarks in the District':/prologue|world-integration|scenes\\.js|hangar/.test(src2)?'Greetings, idle and “come back later” lines':'Other lines';get(who).outside.push(l);}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-trees.js",
-      "line": 232,
+      "line": 237,
       "text": "for(const [ref,e] of Object.entries(edits||{})){const l=index.get(ref);if(!l){out.push({level:'error',text:'A changed line no longer exists in the game: '+ref.slice(0,60)});continue;}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-trees.js",
-      "line": 233,
+      "line": 238,
       "text": "const to=e&&e.to;if(typeof to!=='string'||!to.trim()||to.length>500||TAG.test(to)){out.push({level:'error',text:'“'+l.text.slice(0,40)+'…”: a line must be plain text, 500 characters at most.'});continue;}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-trees.js",
-      "line": 234,
+      "line": 239,
       "text": "if(l.locked&&!e.unlocked)out.push({level:'error',text:'“'+l.text.slice(0,40)+'…” is '+l.lock+'. Unlock it first to change your own script.'});",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-trees.js",
-      "line": 235,
+      "line": 240,
       "text": "if(l.recorded&&to!==l.text)out.push({level:'warn',text:'“'+to.slice(0,40)+'…”: voice clip out of date. Text only until re-voiced.'});",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-trees.js",
-      "line": 236,
+      "line": 241,
       "text": "if(l.adapter==='code-change'&&to!==l.text)out.push({level:'warn',text:'“'+to.slice(0,40)+'…”: can be edited after the next update (needs a code change). Saved as a draft and exported for Claude or Codex.'});}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-trees.js",
-      "line": 266,
+      "line": 271,
       "text": "const out=[],e=(t)=>out.push({level:'error',text:t}),w=(t)=>out.push({level:'warn',text:t}),TAG=/<[^>]*>/;",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-trees.js",
-      "line": 283,
+      "line": 288,
       "text": "const blank=who=>({who:who||'',text:''});",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-trees.js",
-      "line": 288,
+      "line": 293,
       "text": "const m={id,title:'',type:'side',giver:giver||'',description:'',rewards:0,seq:0,offer:[blank(giver)],objectives:[],ending:{npc:'',place:'',label:'',say:[]},choices:[],unlocks:[]};addStep(m);tree.missions.push(m);return m;}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-trees.js",
-      "line": 289,
+      "line": 294,
       "text": "function addStep(m,{kind='talk'}={}){m.seq=(m.seq||0)+1;let id='step-'+m.seq;while(m.objectives.some(o=>o.id===id)){m.seq++;id='step-'+m.seq;}const o={id,label:'',kind,npc:'',place:'',item:'',say:[blank('')],early:[]};m.objectives.push(o);return o;}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-trees.js",
-      "line": 301,
+      "line": 306,
       "text": "const line=l=>({who:l.who==='player'?'You':l.who,text:String(l.text||'').slice(0,500)});",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-trees.js",
-      "line": 303,
+      "line": 308,
       "text": "m.objectives=[];m.seq=0;for(const st of bm.steps||[]){const o=addStep(m);const npc=st.interaction&&TARGETS[st.interaction];o.label=String(st.label||'').slice(0,500);o.kind='talk';o.npc=npc&&known(npc)?npc:'';o.say=(st.lines||[]).map(line);o.early=(st.early||[]).map(line);if(!o.say.length)o.say=[blank('')];}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-trees.js",
-      "line": 330,
+      "line": 335,
       "text": "const empty=[...m.offer,...m.objectives.flatMap(o=>[...(o.say||[]),...(o.early||[]),...(o.wrong||[])]),...(m.ending.say||[])].filter(l=>!String(l.text||'').trim()).length;if(empty)add('warn',w,empty+' empty line(s): placeholders, not spoken. Write the lines yourself.');",
       "kind": "source-reference"
     },
@@ -81892,13 +81919,13 @@
     },
     {
       "source": "void-runner/rook-cargo-jobs.js",
-      "line": 33,
+      "line": 34,
       "text": "and every finished run brings a new one. All of this is plain flavour text: change, add or remove entries freely (old saves keep their accepted job's text).",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/rook-cargo-jobs.js",
-      "line": 58,
+      "line": 59,
       "text": "(Checked against the code before approval: the coordinates line no longer says \"landing pads\" or \"anywhere\": the coordinates are stations and planets",
       "kind": "source-reference"
     },
@@ -83771,36 +83798,42 @@
     {
       "source": "void-runner/world-integration.js",
       "line": 249,
-      "text": "screen.querySelector('.speech-controls')?.insertAdjacentHTML('beforeend',board.map(j=>button(j.units>free?'NO HOLD SPACE · '+j.label.toUpperCase():'TAKE '+j.label.toUpperCase()+' →','rook-job:'+j.kind,false,j.units>free)).join('')+(district&&globalThis.VoidAccount?.user&&!globalThis.VoidAccount.user.isAnonymous?button('ACCOUNT FREIGHT CONTRACT','freight-offer'): '')+button('NOT NOW','walk-resume',true));",
-      "kind": "source-reference"
-    },
-    {
-      "source": "void-runner/world-integration.js",
-      "line": 253,
-      "text": "if(a.startsWith('rook-job:')){speech=null;globalThis.VoidAudio?.cancel?.();",
+      "text": "screen.querySelector('.speech-controls')?.insertAdjacentHTML('beforeend',board.map(j=>button(j.units>free?'NO HOLD SPACE · '+j.label.toUpperCase():'TAKE '+j.label.toUpperCase()+' →','rook-job:'+j.kind,false,j.units>free)).join('')+(C.receiverDelivery.offer(state)?button('WAREHOUSE 01 · PUMP SEALS · '+globalThis.VoidRookCargoJobs.receiverPayment+' CR','rook-warehouse-01',false,free<1):'')+(district&&globalThis.VoidAccount?.user&&!globalThis.VoidAccount.user.isAnonymous?button('ACCOUNT FREIGHT CONTRACT','freight-offer'): '')+button('NOT NOW','walk-resume',true));",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/world-integration.js",
       "line": 256,
+      "text": "talk('',[{who:'rook',text:'Deliver the cargo. Then come back for more work.'}],resumeWalking,'RETURN TO STATION');",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/world-integration.js",
+      "line": 259,
+      "text": "if(a.startsWith('rook-job:')){speech=null;globalThis.VoidAudio?.cancel?.();",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/world-integration.js",
+      "line": 262,
       "text": "else if(a==='rook-cancel'){speech=null;globalThis.VoidAudio?.cancel?.();if(C.cancelRook(state)){VoidMissions.sync(state,C);save();announce('Rook’s crew takes the cargo back. No pay, no hard feelings.');}resumeWalking();}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/world-integration.js",
-      "line": 265,
+      "line": 271,
       "text": "talk('',[{who:item.character,text:texts[item.character]}],resumeWalking,'RETURN TO STATION');",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/world-integration.js",
-      "line": 331,
+      "line": 337,
       "text": "if(!['play','walking','dock','dialogue'].includes(mode))return;",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/world-integration.js",
-      "line": 342,
+      "line": 348,
       "text": "addEventListener('keydown',e=>{if(e.code===(VoidInput.bindings.missionLog||'KeyL')&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)){if(!['play','walking','dock','dialogue','mission-log'].includes(mode))return;e.preventDefault();if(!e.repeat)openMissionLog();}if(e.code==='Escape'&&missionPanel){e.preventDefault();closeMissionLog();}});",
       "kind": "source-reference"
     },
@@ -83957,7 +83990,7 @@
   ],
   "warnings": [],
   "sources": {
-    "void-runner/account.js": "3d25e4ace5843cbd501bf7525f8f8ae3d0e45dc29de6701194012ae844cb0cac",
+    "void-runner/account.js": "e4113fa57d7872e0bf84c8aa3d7b77fcda0e84c249c8f82c3eb98dd1c20636a1",
     "void-runner/achievements.js": "5135c8857ba795e90b6151168c44eb1eb2a75b4a27a2a3536827b04aee4cb74f",
     "void-runner/ad-art.js": "95aa9edc5b00507726638fd58694cf0908e54011690a013bdeb3047f7ccd511b",
     "void-runner/ad-screens-data.js": "5b13747bea7f18ff550dbd856d84d262ecc7341ee1bef68a2db446b7f1e44e50",
@@ -83984,7 +84017,7 @@
     "void-runner/bootstrap.js": "d031dac48a60895ea5de7301e3b712e37b99b6093365edd153be8fa6a8ca26dd",
     "void-runner/cache.js": "57b745387df92716ba37cb30cd2d04160e4c14a2054088372db7667ba37f2331",
     "void-runner/camera-feed.js": "8a4ea5acdf6d64790befdcb242b9397f88b04911b68bd5832b2638aba6b5f17e",
-    "void-runner/campaign.js": "d824957b22dcf4dd0ab2dca3f17dea2af2bb63b6eb2d945abe54b26013ee9e3f",
+    "void-runner/campaign.js": "cd00bc8722f9739ed81274ef892963abd2c7ddf55e3777f30fc5985e59a1ac36",
     "void-runner/catalog-shop.js": "515cec09499bea9b9d9aaffb9b6f03ff8684bcea24d825d85cf70d711c118077",
     "void-runner/chance-crossing.js": "9537b3ac79687f7ae96d5a8520ac431fe0ba2c401cb25010763eadb6733bc19b",
     "void-runner/chance-encounter-editor.js": "5ec637c22c4d7fb5fd57d5d78a41e3a96e84b89499add4d5a635d8083d9551fa",
@@ -84086,7 +84119,7 @@
     "void-runner/footsteps.js": "5caeb3f07017f1a72a1c91633de003f601104c9997862691e6b8b262ce1ff137",
     "void-runner/frame-timing.js": "e8073ded3fd716a217e0770e96d0612e7a36df133723052fe0c5c871fa0acb24",
     "void-runner/game-clock.js": "3a5769a2bd39929e1b43d05ae58689d13054105bcc5269866553a89a39a494cd",
-    "void-runner/game.js": "0e5411a35607fe1508e66ebc9d479f8326ff43a9e8c4b0647da710f3017c39f8",
+    "void-runner/game.js": "3fa4607e86e6feb3cdd56fe9ac71ad4a295d89bd33573f38038bff67bb364eaf",
     "void-runner/glb-downsizer.js": "b306d69bdbcb49713e9f6ee4eb2f8ae640c6962a492ac8ddfad23121d33df507",
     "void-runner/graphics-prefs.js": "5b0092cbc6e4ed50c21d51bc2856a2caeb0c5957e46cb4415c3f28514d2dd6fe",
     "void-runner/guide-route.js": "db25a16dadf6c3ee3d43f311417c6eba988fedf137c6580e6a396c1ef31bdf60",
@@ -84108,7 +84141,7 @@
     "void-runner/low-quay-city.js": "9b809aa44515843ef1004cdba6acc947d6ad0a996aa5aa605e549e462895d597",
     "void-runner/low-quay-club.js": "519115a825ddd1714bb408318e35da2c6e65d15c255c7db67ab277cd20383793",
     "void-runner/low-quay-court.js": "2329a12ee371a86d6142015cf7a10e61e7400796afb6a60c7c9cd1b77a684e49",
-    "void-runner/low-quay.js": "4e7a009e576e5a373ff53d5cc8c818c3569c005f5c716f8f79d97e5383527b94",
+    "void-runner/low-quay.js": "797ef91afa8de29e72beb057bb86442a03fa61548fb87093f7c95d3b5a214416",
     "void-runner/lucky-cat.js": "ffd9366d9a813a05c928d66364ba72ec702d670313dd926ba5e45539b73d1b03",
     "void-runner/main-story.js": "43c23d30e6351665208bcc411a8ec0aea8cbb3d0a7f75abd53edd5eb0b545c49",
     "void-runner/menu-backdrop.js": "33b1d2c38a2c2f0efc1f2ce8d64d5135180f21ca38e19aa8cbea5b5b8f394e63",
@@ -84130,11 +84163,11 @@
     "void-runner/mission-editor.js": "95905b35b619b9cf69e16b501e9ca2d7cc5287740cfe9cff22d5e10304ca2fb3",
     "void-runner/mission-givers.js": "4eb623008b4a95f5fb638483ab22d6300ccc8411fb3a6afc9f524725c402892d",
     "void-runner/mission-guide.js": "b6812937671a2f1584662dbb9169f71cb37cb46e6356217552a4e89f1480c4d5",
-    "void-runner/mission-log.js": "4d6fb498b6ebb3777c5cd5807c6ee293b82a61403ff51206cb261e0658dbc936",
+    "void-runner/mission-log.js": "a3f24252dd742807785d6655b9a1c8e63b44d628b1c2656a6f8499b2e9627a6f",
     "void-runner/mission-mechanics-editor.js": "ca872c075a00aec311a79f23c56d78966bee0c9e7c3a8b9a2d0e0b45cc7eb458",
     "void-runner/mission-mechanics-game.js": "ebae528a80a53f0ebb204787adc356742f35ee7781010db1c3bf166fdeca7646",
     "void-runner/mission-mechanics.js": "490404ac68cb920dfe5a1fc217b16fefaa7ab007c26b4367ee60feb3ab9fff82",
-    "void-runner/mission-trees.js": "533d45ee21f5d9ebc9f86e717004001c4f5695733b0b6bcdb48495d8d7ba4959",
+    "void-runner/mission-trees.js": "96beadba5ace47473566e319a034029c6967eac6ee4d53bbd42411a2e3017bdd",
     "void-runner/model-registry.js": "26f0e1beb4940d86a5b0e88aeb378b15ddf9aca58ffce37733364a22af15688e",
     "void-runner/module-build.js": "a77ce029aceb9b3a70c3a9f9059c599864a5ab0963c7410bcc513a1697610c38",
     "void-runner/module-editor.js": "81e84f28fe282cfdc1c2de5761b9354e0bb84a509077cc5287a10f695a903cfe",
@@ -84220,7 +84253,7 @@
     "void-runner/road-taxi-van.js": "136e313eadf1ec3112b310e1685f09cf5a7b55e2716b75c0ca20511b518a8f02",
     "void-runner/road-taxi.js": "4e386484bda8d6b5297320510c2fd1183f88e71a46c904c6fce8251bed38e1b6",
     "void-runner/rook-cargo-gen.js": "b6358f40ce2edc114354779615409ac917dcdd989c57231399029a1f8fdaeea6",
-    "void-runner/rook-cargo-jobs.js": "b6bc48c908815af061c0d32a1c29f981f8fbe9397ff2f5d4de74e10830b4ee5e",
+    "void-runner/rook-cargo-jobs.js": "3eb5f7642cc9bd6513ae4d6ae4a275f8f33559cf329458e8a09bde3548c5275e",
     "void-runner/scenes.js": "efd33ee10d50465473760cf9d6b93e620d36b3d9a892d2945b24f4aba6d83bb7",
     "void-runner/sensor-integration.js": "ab9806976bd703c8fcea47d7f414a72612c86efbb861a36ae8a0eb0666c83f24",
     "void-runner/sensors.js": "da2b6dc9c79cede5d52b7349e01b21ec11af02a2b8d614cd1a054c3873964f37",
@@ -84285,7 +84318,7 @@
     "void-runner/warflying-scanner.js": "065a91102a1090c014b56d1af9b41cdef0b6c8a6ce1ce9c376b055f476db71ca",
     "void-runner/warflying.js": "9ac353d5efbd49b8be8ed4e86e714d96f9e1ed538474f74165ff0758ac1e8a1b",
     "void-runner/warp.js": "126f7b6704b56d0fa405ae43f43898a49e1eacb38e55008f4a3cc2c382163726",
-    "void-runner/world-integration.js": "9130a9226cc8766455195a5e6a95ae92aae4490c658ae7c7626b4f063b0b80eb",
+    "void-runner/world-integration.js": "2faa963bb28a144aed04d55762505032c491b54c0fff7e72103eefcb1378e214",
     "void-runner/world-map-editor.js": "4b0deda894157c00d8945f40cc901d0a9c2c7710474194c87accd34d734dd613",
     "void-runner/world-markers.js": "65ce71e34220ac5640678aa939c595b5233bd9a353a4ca58e1d758f30955d2c4",
     "void-runner/world.js": "1e3f5748ffeb4f397290ff2e6c1c7f8cfabe6a8e09187094d97f2f769ebcc532",

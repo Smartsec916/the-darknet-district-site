@@ -1,0 +1,27 @@
+{
+  "archivedFromCommit": "5c755a10d1c553da6910de5070311afc58477c00",
+  "missions": {
+    "rook-quay-receiver": {
+      "title": "West Quay delivery",
+      "type": "cargo",
+      "giver": "Rook",
+      "source": "story",
+      "start": "meridian",
+      "end": "low-quay",
+      "destination": "low-quay",
+      "description": "Take Rook’s crate of pump seals to the receiver inside Warehouse 01. Use the canal-side pedestrian entrance.",
+      "objectives": [
+        {
+          "id": "load",
+          "label": "Collect the pump seals from Rook",
+          "destination": "meridian"
+        },
+        {
+          "id": "handoff",
+          "label": "Hand the seals to the receiver inside Warehouse 01",
+          "destination": "low-quay"
+        }
+      ]
+    }
+  }
+}

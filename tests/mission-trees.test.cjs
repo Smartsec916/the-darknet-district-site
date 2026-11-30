@@ -8,15 +8,16 @@ function sources(extra={}){fresh();return {missions:require(R('void-runner/missi
 
 test('every mission tree in the game data is listed, with its status, and no registry, contract or chapter mission is missing',()=>{
  const src=sources(),out=T.build(src),ids=out.trees.map(t=>t.id);
- assert.deepEqual(ids,['beginner','vesper-opening','sealed-cargo','communion','natural-order','rook-contracts','chapter-belt','chapter-lockdown','chapter-gate','district-drafts']);
+ assert.deepEqual(ids,['beginner','vesper-opening','sealed-cargo','communion','natural-order','west-quay-freight','rook-contracts','chapter-belt','chapter-lockdown','chapter-gate','district-drafts']);
  assert.equal(out.trees.find(t=>t.id==='district-drafts').missions[0].id,src.milked.MISSION.id);
  // 17 Nov 2026: every one of these trees was removed from the game; all are archived (readable, copyable, "not in the game")
- assert(out.trees.every(t=>t.status==='archived'&&t.archived&&/not in the game/.test(t.statusText)),'every older tree is archived');
+ assert.equal(out.trees.find(t=>t.id==='west-quay-freight').status,'active');
+ assert(out.trees.filter(t=>t.id!=='west-quay-freight').every(t=>t.status==='archived'&&t.archived&&/not in the game/.test(t.statusText)),'every older tree is archived');
  const listed=new Set(out.trees.flatMap(t=>t.missions.map(m=>m.id)));
  for(const id of Object.keys(src.missions))if(src.missions[id].beginner!==true)assert(listed.has(id),'registry mission '+id+' is listed');
  for(const m of src.beginner)assert(listed.has(m.id));for(const c of src.campaign.contracts)assert(listed.has(c.id));for(const c of src.content.missions)assert(listed.has(c.id));
  assert.equal(out.counts.missions,6+Object.keys(src.missions).length+src.campaign.contracts.length+src.content.missions.length+1);
- assert.equal(out.counts.trees,10);
+ assert.equal(out.counts.trees,11);
 });
 test('every scene anchor still exists in its script (a changed script fails here instead of silently losing lines)',()=>{
  for(const sc of T.SCENES){const text=fs.readFileSync(R(sc.file),'utf8');assert(text.includes(sc.from),sc.file+' has '+sc.from);const r=T.sceneLines(text,sc);assert(r&&r.lines.length>0,sc.title+' has lines');}

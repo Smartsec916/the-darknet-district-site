@@ -604,7 +604,7 @@ def clean_save(value):
         tracked_id = result['universe'].get('trackedMission')
         # Rook's side missions (rook-run-N) stay tracked once the first delivery to Rook is done (campaign.js rookOpen / retireMissions).
         rook_open = cleaned['flags'].get('rook-first-delivery-done') is True
-        if tracked_id is not None and not re.match(r'^(draft-|main-storyline-m\d|m\d{3}-)', tracked_id) and not (rook_open and re.fullmatch(r'rook-run-\d+', tracked_id)):
+        if tracked_id is not None and not re.match(r'^(draft-|main-storyline-m\d|m\d{3}-)', tracked_id) and not (rook_open and (tracked_id == 'rook-quay-receiver' or re.fullmatch(r'rook-run-\d+', tracked_id))):
             result['universe']['trackedMission'] = None
             result['universe']['autoTrack'] = True
     if 'story' in value:

@@ -50,3 +50,25 @@ test('the older routine board: an accepted Low Quay run survives a reload and st
  const first=C.complete(r);assert.equal(first.destination,'stale-arrival');
  fly(r);assert.equal(r.location,'low-quay');assert.equal(r.contract,null);assert.equal(r.story.flags.rookRuns,1);assert.match(r.story.flags.rookSystems,/stale/);
 });
+
+test('Rook loads one crate for Warehouse 01 and only the physical handoff pays',()=>{
+ const s=district(92),delivery=C.receiverDelivery;
+ assert.equal(delivery.load(s),false);
+ U.discover(s,'low-quay');
+ const space=C.holdFree(s);
+ assert.ok(delivery.load(s));
+ assert.equal(C.holdFree(s),space-1);
+ assert.equal(delivery.load(s),false);
+ assert.equal(delivery.handoff(s),false);
+ const carried=reload(s),balance=carried.credits;
+ assert.equal(carried.universe.trackedMission,'rook-quay-receiver');
+ assert.ok(carried.universe.missions['rook-quay-receiver'].objectives.load);
+ carried.location='low-quay';
+ assert.equal(carried.credits,balance);
+ assert.ok(delivery.handoff(carried));
+ assert.equal(carried.credits,balance+RC.receiverPayment);
+ assert.equal(C.holdFree(carried),space);
+ assert.equal(delivery.handoff(reload(carried)),false);
+ carried.location='meridian';
+ assert.equal(delivery.offer(carried),false);
+});
