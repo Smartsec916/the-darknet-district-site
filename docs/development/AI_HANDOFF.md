@@ -1,5 +1,9 @@
 # The Darknet District — current AI handoff
 
+## 29 Nov 2026 — Comms Relays and Patrol Stations asset library
+
+The owner approved publishing the asset library without adding placements. **Comms Relays** includes the existing T-07 functional and damaged GLBs, with their stable paths and spark clip. **Patrol Stations** includes The Function’s first orbital inspection station as exterior and assembled Blender exports. Neither export is registered as a destination, encounter, or spawn. The existing Tessaly freight encounter continues to use T-07. See [patrol station and communications assets](PATROL_STATION_ASSETS.md).
+
 ## 29 Nov 2026 — Low Quay food court stalls
 
 Between the Buns (west) and Taco Socket (east) replace the two graybox stalls in their existing court bays. Taco Socket uses a Blender-built canopy on Medium and above with a merged-kit fallback. Their order prompts use the catalog shop and both stalls appear in the map and Items & Vendors. The seed provides a Grilled Footlong and a Fully Loaded Taco using the existing food recovery effect, at 12 credits each. The API adds these defaults to production catalog version 1 at read time without changing the stored version. Later versions use the menu saved in Items & Vendors. Build `2026-11-29-low-quay-food-court-1`.
