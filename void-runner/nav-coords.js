@@ -4,7 +4,7 @@
    as well as warp markers to the other systems you can get to from the system you're in."
    Which warp markers flight shows (world-integration.js flightRoutes, the Map app in flight-nav.js, campaign.js chooseDestination):
     - FULL ('full'): story.flags.navCoords === true. Every location of the system the player is in, and the warp marker (the hub) of every other system they can reach.
-      grantCoordinates() makes every place of the open systems (Erebus, Tessaly) known; a faction system stays as its own story opened it (its homeworld stays closed).
+      grantCoordinates() makes every place of the open systems (Erebus, Tessaly, Stale) known; a faction system stays as its own story opened it (its homeworld stays closed).
     - ROUTE ONLY ('route'): no coordinates yet and an active mission somewhere else: only the markers on the way to it (universe.js nextHop: the place itself in this system,
       or the warp marker to its system), plus the way home to NeoChinatown (The Port).
     - KNOWN ('known'): no coordinates and no mission elsewhere: the places already discovered (as before), so nobody is ever left without a marker.
@@ -19,7 +19,7 @@
  /* The first delivery to Rook is done: Mission 012 (First Cargo Delivery) sets it with its "Shared game flag" unlock (mission-content.js contract-flag). The one switch. */
  const rookDone=s=>s?.story?.flags?.[ROOK_DONE]===true;
  /* The places the coordinates cover: every place in the open systems. */
- const coordinatePlaces=()=>Object.keys(U.locations).filter(id=>OPEN_SYSTEMS.includes(U.system(id)));
+ const coordinatePlaces=()=>Object.keys(U.locations).filter(id=>id==='stale-arrival'||OPEN_SYSTEMS.includes(U.system(id)));
  const known=s=>s?.universe?.discoveredLocations||[];
  /* Sets the flag and makes every coordinate place known. Returns true when something changed (a second call changes nothing and returns false). */
  function grant(s,reason){
@@ -29,7 +29,7 @@
  /* A save from before the coordinates existed that already flies freely keeps every marker. */
  // Every ship owner already knows the Erebus and Tessaly places (universe.js restore: fresh, freeTravel, quest 'open'), so 'discovered beyond' means a faction system's place.
  function qualifies(s){const f=s?.story?.flags||{},u=s?.universe||{};if(f.shipAccess==='none'||u.freeTravel!==true)return false;
-  return (u.visitedLocations||[]).some(id=>id!==HOME&&id!=='vesper')||known(s).some(id=>!coordinatePlaces().includes(id))||(f.missionPool!=='closed'&&s.quest!=='inheritance');}
+  return (u.visitedLocations||[]).some(id=>id!==HOME&&id!=='vesper')||known(s).some(id=>!['sol','erebus'].includes(U.system(id)))||(f.missionPool!=='closed'&&s.quest!=='inheritance');}
  function migrate(s){if(has(s)){let changed=false;for(const id of coordinatePlaces())if(!known(s).includes(id)){U.discover(s,id);changed=true;}return changed;}if(!s?.story?.flags||s.story.flags[FLAG]!==undefined||!qualifies(s))return false;grant(s,'migrated');return true;}
  /* Which mode the Map app is in (see the top). active: VoidMissions.active() (Node tests pass a list). */
  function hops(s,active){const here=s.location,need=new Set();for(const m of active||[]){if(!m||m.completed||!m.destination||!U.locations[m.destination]||m.destination===here)continue;need.add(U.nextHop(here,m.destination));}return need;}
