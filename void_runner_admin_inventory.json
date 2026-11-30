@@ -457,6 +457,13 @@
         "draft": true,
         "group": "earlier"
       },
+      "warehouse-receiver": {
+        "name": "Ivo Rusk",
+        "canTalk": true,
+        "players": true,
+        "draft": true,
+        "group": "earlier"
+      },
       "mara": {
         "name": "Mara",
         "canTalk": true,
@@ -489,13 +496,6 @@
         "name": "Rook",
         "canTalk": true,
         "players": false,
-        "draft": true,
-        "group": "earlier"
-      },
-      "warehouse-receiver": {
-        "name": "Ivo Rusk",
-        "canTalk": true,
-        "players": true,
         "draft": true,
         "group": "earlier"
       }
@@ -59038,6 +59038,7 @@
       "vr-seren",
       "vr-una",
       "vr-zane",
+      "warehouse-receiver",
       "zen-zephyr"
     ]
   },
