@@ -44,10 +44,21 @@ function keyFrom(b64){const k=Buffer.from(b64||'','base64');if(k.length!==32)thr
 
 function walk(dir,out=[]){for(const e of fs.readdirSync(dir,{withFileTypes:true})){const p=path.join(dir,e.name);if(e.isDirectory())walk(p,out);else out.push(p);}return out;}
 
+const remoteAssets=require('../../void-runner/asset-manifest.json');
+
 function build(licensed,out,key){
  fs.rmSync(out,{recursive:true,force:true});
  let bytes=0,files=0;const copy=(from,to)=>{fs.mkdirSync(path.dirname(to),{recursive:true});fs.copyFileSync(from,to);bytes+=fs.statSync(to).size;files++;};
- for(const f of execFileSync('git',['ls-files','-z'],{encoding:'utf8'}).split('\0'))if(f&&publishable(f)&&fs.existsSync(f))copy(f,path.join(out,f));
+ for(const f of execFileSync('git',['ls-files','-z'],{encoding:'utf8'}).split('\0')){
+  if(!f||!publishable(f)||!fs.existsSync(f))continue;
+  const remote=remoteAssets[f];
+  if(remote){
+   const hash=crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex');
+   if(hash!==remote.sha256||remote.key!=='sha256/'+hash+'/'+path.basename(f))throw Error('Update the R2 object before publishing '+f);
+   continue;
+  }
+  copy(f,path.join(out,f));
+ }
  // Licensed files: only the site's own tree, and never over a tracked file.
  let added=0;const root=path.join(licensed,'void-runner');
  if(fs.existsSync(root))for(const f of walk(root)){const rel=path.relative(licensed,f).split(path.sep).join('/');if(!publishable(rel))continue;
