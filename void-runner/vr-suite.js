@@ -101,7 +101,7 @@
    const lookParts=new Set(C.looks(who).flatMap(g=>g.options.flatMap(o=>o.parts||[]))),partOf=m=>{const n=m.name.replace(/_primitive\d+$/,'');let hit=null;for(const p of lookParts)if(n.endsWith('_'+p)&&(!hit||p.length>hit.length))hit=p;return hit;};// the longest part wins: "piping_jacket" is not "jacket"
    const materials=name=>{const out=new Set();for(const m of node.getChildMeshes())for(const x of m.material?.subMaterials||[m.material])if(x?.name===name)out.add(x);return [...out];};
    let picked=C.savedLooks(who);const own={},ownMat={},loaded={};
-   function variant(file){return loaded[file]??=(async()=>{const r=await fetch('void-runner/assets/models/crowd/'+look+'/'+file+'.vrtex');if(!r.ok)throw Error('Look texture HTTP '+r.status);
+   function variant(file){return loaded[file]??=(async()=>{const {assetUrl}=await import('./asset-url.js');const r=await fetch(await assetUrl('void-runner/assets/models/crowd/'+look+'/'+file+'.vrtex'));if(!r.ok)throw Error('Look texture HTTP '+r.status);
     // A variant is a scrambled PNG, JPEG or KTX2 (kept compressed on the GPU, like the model's own textures).
     const bytes=new Uint8Array(await VoidAssets.open(await r.arrayBuffer())),ktx2=bytes[0]===0xab&&bytes[1]===0x4b&&bytes[2]===0x54&&bytes[3]===0x58;
     const src=URL.createObjectURL(new Blob([bytes],{type:ktx2?'image/ktx2':bytes[0]===0x89?'image/png':'image/jpeg'}));if(ktx2)VoidAssets.useKTX2Locally();
@@ -406,7 +406,7 @@
    // Model files are checked when the picker opens; a missing one is shown but can't be chosen. Only companions
    // offered here are checked (Una's file isn't published, so asking for it would only log a 404).
    installed:{},
-   async prepare(){await globalThis.VoidVRCompanionStudio?.restore();const byModel=new Map([...C.companions.values()].filter(e=>C.offered(e)).map(e=>[e.model,e]));return Promise.all([...byModel.values()].map(e=>globalThis.VoidVRCompanionStudio?.model(e)?(this.installed[e.model]=true):fetch('void-runner/assets/models/crowd/'+C.file(e),{method:'HEAD'}).then(r=>{this.installed[e.model]=r.ok;}).catch(()=>{})));},
+   async prepare(){await globalThis.VoidVRCompanionStudio?.restore();const {assetUrl}=await import('./asset-url.js');const byModel=new Map([...C.companions.values()].filter(e=>C.offered(e)).map(e=>[e.model,e]));return Promise.all([...byModel.values()].map(e=>globalThis.VoidVRCompanionStudio?.model(e)?(this.installed[e.model]=true):assetUrl('void-runner/assets/models/crowd/'+C.file(e)).then(url=>fetch(url,{method:'HEAD'})).then(r=>{this.installed[e.model]=r.ok;}).catch(()=>{})));},
    usable(sex){return C.list({sex,has:m=>VoidCrowd.clips[m]||[],installed:this.installed}).filter(e=>C.offered(e));},
    steps:[
     {title:'COMPANION',prompt:'Who would you like to spend the evening with? Every companion is an original adult character of this simulation.',

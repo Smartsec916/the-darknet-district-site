@@ -13,13 +13,14 @@ async function publish() {
     throw Error('Configure the R2 account and both bucket-scoped Actions secrets');
   }
   const manifest = JSON.parse(await fs.readFile('_site/void-runner/asset-manifest.json', 'utf8'));
-  for(const name of await fs.readdir(HARDWIRED_R2_STAGE)){
-    const matches=Object.values(manifest).filter(e=>e.key?.endsWith('/'+name));
-    if(matches.length!==1)throw Error('Ambiguous staged asset '+name);
-    await publishFile(name,matches[0]);
+  const mapped=require('../../void-runner/asset-manifest.json');
+  for(const [file,entry] of Object.entries(manifest)){
+    if(Object.hasOwn(mapped,file))continue;
+    if(!/^void-runner\/(?:[a-z0-9_-]+\/)*[a-z0-9_.-]+\.(?:vrpak|vrtex)$/i.test(file))throw Error('Unexpected staged pack path: '+file);
+    await publishFile(file,entry);
   }
-  async function publishFile(name,entry){
-  const staged = path.join(HARDWIRED_R2_STAGE, name);
+  async function publishFile(file,entry){
+  const name=path.posix.basename(file),staged = path.join(HARDWIRED_R2_STAGE, file);
   const data = await fs.readFile(staged);
   const digest = hash(data);
   if (data.toString('ascii', 0, 4) !== 'VRPE' || entry?.size !== data.length ||
