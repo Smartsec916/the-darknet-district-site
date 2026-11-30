@@ -133,7 +133,12 @@
    bar.append(button('New encounter',()=>newGraph(false)));
    const g=graph();if(!g){message.textContent=status;host.append(message);return;}
    bar.append(button('Duplicate',()=>newGraph(true)),button('Save draft',()=>send('save')));
-   if(!tools.mobile)bar.append(button('Publish',()=>send('publish')),button('Delete',()=>send('delete')));
+   if(!tools.mobile)bar.append(button('Publish',()=>send('publish')));
+   const unpublish=button('Unpublish',()=>send('unpublish'));
+   unpublish.disabled=!record().live;
+   unpublish.title=unpublish.disabled?'This encounter is already a draft.':'Remove from live play and keep the saved draft.';
+   bar.append(unpublish);
+   if(!tools.mobile)bar.append(button('Delete',()=>send('delete')));
    const launch=async(start,previewPoint)=>{
     const errors=api.animationSpeedProblems(g);
     if(errors.length){message.textContent=errors.join(' ');return;}
@@ -152,7 +157,6 @@
    };
    if(!tools.mobile&&record().live){
     const live=record().live;
-    bar.append(button('Unpublish',()=>send('unpublish')));
     bar.append(button('Play published version',async()=>{
      try{
       stopEditorAudio();
@@ -161,7 +165,7 @@
      }catch(e){message.textContent=e.message;}
     }));
    }
-   message.textContent=status||(dirty?'Unsaved draft':record().liveRevision?'Published revision '+record().liveRevision:'Draft');host.append(message);
+   message.textContent=status||(dirty?'Unsaved draft':record().liveRevision?'Published revision '+record().liveRevision:record().live?'Published':'Draft');host.append(message);
    const props=element('div');props.className='dev-fields';host.append(props);
    field(props,'Name',input(g.name,v=>{g.name=v;mark();}));
    const on=element('input');on.type='checkbox';on.checked=g.enabled;on.onchange=()=>{g.enabled=on.checked;mark();};field(props,'Enabled',on);

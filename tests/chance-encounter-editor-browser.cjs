@@ -252,6 +252,7 @@ const seed = require('../void-runner/chance-encounter-seed.json');
     await page.getByRole('button',{name:'Unpublish',exact:true}).click();
     await page.getByText('Unpublished · Unsaved draft changes',{exact:true}).waitFor();
     assert.equal(await encounterName.inputValue(),'Unsaved after publish');
+    assert(await page.getByRole('button',{name:'Unpublish',exact:true}).isDisabled());
     assert.equal(await page.getByRole('button',{name:'Play published version',exact:true}).count(),0);
     assert.equal((await page.evaluate(()=>window.unpublishPayload)).graph,undefined);
     await page.getByRole('button',{name:'Save draft',exact:true}).click();
