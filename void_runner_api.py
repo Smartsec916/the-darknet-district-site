@@ -509,6 +509,8 @@ def clean_save(value):
             raise ApiError('Invalid universe locations.')
         cleaned_universe[key] = list(dict.fromkeys(entries))
     cleaned_universe['currentSystem'] = {'sol-belt':'sol','earth':'sol','mars':'sol','vigil':'communion','holdfast':'natural-order','nexus':'communion','order-homeworld':'natural-order','low-quay':'stale'}.get(result['location'],'erebus')
+    if result['location'].endswith('-arrival'):
+        cleaned_universe['currentSystem'] = result['location'][:-len('-arrival')]
     for key in ['missionLogUnlocked','freeTravel']:
         cleaned_universe[key] = universe.get(key) is True or result['missileOfferSeen']
     tracked = universe.get('trackedMission')

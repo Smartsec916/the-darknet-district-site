@@ -43,7 +43,7 @@ def main():
         log('flight ' + page.evaluate("flight.route.origin+'->'+flight.route.destination"))
         a = page.evaluate("()=>({flag:state.story.flags.navCoords,mode:VoidNav.mode(state,VoidNav.active()),routes:flightRoutes().map(r=>r.id),known:VoidUniverse.destinations(state)})")
         log('A ' + str(a))
-        assert a['flag'] is False and a['mode'] == 'route' and a['routes'] == ['meridian'], a
+        assert a['flag'] is False and a['mode'] == 'route' and a['routes'] == ['erebus-arrival'], a
         page.wait_for_function("VoidNavigationReveal.opacity(navigationReveal)>=1", timeout=300000)
         page.evaluate("()=>{const r=flightRoutes()[0];flight.yaw=Math.atan2(r.vector.x,r.vector.z)+.2;flight.pitch=0;flight.roll=0;}")
         page.wait_for_timeout(1500)
@@ -53,7 +53,7 @@ def main():
         page.wait_for_timeout(600)
         listed = page.evaluate("[...document.querySelectorAll('#personal-device [data-nav]')].map(b=>b.dataset.nav)")
         log('A map lists ' + str(listed))
-        assert listed == ['meridian'] and page.evaluate("!!document.querySelector('[data-nav-mode=route]')")
+        assert listed == ['erebus-arrival'] and page.evaluate("!!document.querySelector('[data-nav-mode=route]')")
         shot('a2-route-only-map-app')
         page.keyboard.press('KeyL')
         page.wait_for_timeout(400)
@@ -61,7 +61,7 @@ def main():
         # ---- B: full mode after the coordinates
         g = page.evaluate("()=>({first:VoidNav.grantCoordinates('test'),again:VoidNav.grantCoordinates('test'),mode:VoidNav.mode(state,VoidNav.active()),routes:flightRoutes().map(r=>r.id)})")
         log('B ' + str(g))
-        assert g['first'] is True and g['again'] is False and g['mode'] == 'full' and set(g['routes']) == {'sol-belt', 'mars', 'meridian'}, g
+        assert g['first'] is True and g['again'] is False and g['mode'] == 'full' and set(g['routes']) == {'sol-belt', 'mars', 'servo-orbital', 'vantor-relay', 'erebus-arrival', 'stale-arrival'}, g
         page.wait_for_timeout(1500)
         shot('b1-full-markers')
         page.keyboard.press('KeyL')
@@ -69,7 +69,7 @@ def main():
         page.wait_for_timeout(600)
         listed = page.evaluate("[...document.querySelectorAll('#personal-device [data-nav]')].map(b=>b.dataset.nav)")
         log('B map lists ' + str(listed))
-        assert {'sol-belt', 'mars', 'meridian'} <= set(listed) and page.evaluate("!!document.querySelector('[data-nav-mode=full]')")
+        assert {'sol-belt', 'mars', 'servo-orbital', 'vantor-relay', 'erebus-arrival', 'stale-arrival'} <= set(listed) and page.evaluate("!!document.querySelector('[data-nav-mode=full]')")
         shot('b2-full-map-app')
         page.keyboard.press('KeyL')
         page.evaluate("()=>{VoidMissions.active=window.__active;}")

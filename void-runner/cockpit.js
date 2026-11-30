@@ -69,7 +69,8 @@ update=function(dt){
  if(!combat){VoidAudio.update(stats.ship,flight.throttle,Math.abs(flight.yawRate),route.phase,true);updateWarpHud();if(route.phase==='arrived'&&VoidUniverse.locations[route.destination]?.type==='arrival'){
   const completed=C.complete(state);
   if(completed?.connection){
-   const next=completed.finalDestination||VoidNav.shown()[0]||VoidUniverse.destinations(state)[0];
+   const target=completed.finalDestination||VoidFlightNav.target(state);
+   const next=(target&&VoidFlightNav.markerFor(state,target,VoidUniverse,VoidMissions.active(state,C)))||VoidNav.shown()[0]||VoidUniverse.destinations(state)[0];
    if(next)setFlightDestination(next);
    flight.arrivalHeading=[flight.yaw,flight.pitch];
    save();hud();announce('Entered '+VoidUniverse.systems[VoidUniverse.system(state.location)].name+'. Align and hold warp.');

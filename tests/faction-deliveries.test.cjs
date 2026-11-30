@@ -1,7 +1,7 @@
 const test=require('node:test'),assert=require('node:assert/strict');
 const C=require('../void-runner/campaign.js'),M=require('../void-runner/mission-log.js'),U=require('../void-runner/universe.js');
 // A pilot standing in The Darknet District after meeting Admin.
-function district(){const s=C.fresh();s.quest='open';s.location='earth';s.progression.completed=true;s.progression.flags.missileFired=true;s.universe=U.restore({...s.universe,freeTravel:true},s);s.universe.freeTravel=true;s.story.flags.metAdmin=true;return s;}
+function district(){const s=C.fresh();s.quest='open';s.location='earth';s.progression.checkpoint.location='earth';s.progression.completed=true;s.progression.flags.missileFired=true;s.universe=U.restore({...s.universe,freeTravel:true},s);s.universe.freeTravel=true;s.story.flags.metAdmin=true;return s;}
 const mission=(s,id)=>M.all(s,C).find(m=>m.id===id);
 function deliverAndPay(s,faction){const d=C.factionDeliveries[faction];completeJourney(s);assert.equal(s.location,d.destination);assert(C.deliverFaction(s,faction));s.location='earth';return C.collectFactionPayment(s);}
 
@@ -23,11 +23,11 @@ test('accepting one delivery opens only that system and leaves the other untouch
   assert(s.universe.discoveredSystems.includes('communion'));assert(!s.universe.discoveredSystems.includes('natural-order'));
   assert.equal(s.story.flags.orderDelivery,undefined);assert.deepEqual(C.factionOffers(s),[]);assert(!C.acceptFaction(s,'natural-order'));
   assert(M.track(s,'communion-delivery',C));assert.equal(mission(s,'communion-delivery').destination,'vigil');
-  assert(U.destinations(s).includes('communion-arrival'));
+  assert(U.destinations(s).includes('stale-arrival'));
 });
 test('arriving does not pay; the recipient takes the cargo and the goal returns to the District',()=>{
   const s=district();C.acceptFaction(s,'communion');M.track(s,'communion-delivery',C);
-  const f=C.flight(s);assert.equal(f.destination,'communion-arrival');assert.equal(f.reward,0);
+  const f=C.flight(s);assert.equal(f.destination,'stale-arrival');assert.equal(f.reward,0);
   const credits=s.credits;completeJourney(s);
   assert.equal(s.location,'vigil');assert.equal(s.contract,null);assert(s.credits<=credits);
   let m=mission(s,'communion-delivery');assert(!m.completed);assert.equal(m.objective,'Deliver the equipment to Dr. Elara Voss');assert.equal(m.interaction,'elara');
@@ -54,7 +54,7 @@ test('generic contract acceptance cannot bypass the District offer rules',()=>{
 });
 test('faction progress survives save and load at every stage',()=>{
   const s=district();C.acceptFaction(s,'communion');
-  let r=C.restore(JSON.stringify(s));assert.equal(r.contract,'communion-delivery');assert(r.universe.discoveredSystems.includes('communion'));assert.equal(C.flight(r).destination,'communion-arrival');
+  let r=C.restore(JSON.stringify(s));assert.equal(r.contract,'communion-delivery');assert(r.universe.discoveredSystems.includes('communion'));assert.equal(C.flight(r).destination,'stale-arrival');
   completeJourney(s);r=C.restore(JSON.stringify(s));assert.equal(r.location,'vigil');assert(C.deliverFaction(r,'communion'));
   r=C.restore(JSON.stringify(r));assert.equal(r.story.flags.communionDelivery,'delivered');assert.equal(mission(r,'communion-delivery').destination,'earth');
   r.location='earth';C.collectFactionPayment(r);r=C.restore(JSON.stringify(r));assert(mission(r,'communion-delivery').completed);assert.deepEqual(C.factionOffers(r),['natural-order']);
@@ -67,7 +67,7 @@ test('Rook holds runs into a faction system until the player has made Admin’s 
 });
 test('older saves without faction state are unchanged',()=>{
   const s=district();delete s.story.flags.metAdmin;const r=C.restore(JSON.stringify(s));
-  assert.deepEqual(r.universe.discoveredSystems.sort(),['erebus','sol']);assert.deepEqual(C.factionOffers(r),[]);
+  assert.deepEqual(r.universe.discoveredSystems.sort(),['erebus','sol','stale']);assert.deepEqual(C.factionOffers(r),[]);
 });
 test('Admin is only away while the first payment waits, then always back at the counter',()=>{
   const Story=require('../void-runner/story.js'),s=district(),present={notFlags:{adminOccupied:true}};

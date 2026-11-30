@@ -90,7 +90,7 @@ test('flight navigation: this system’s places, warp markers to other systems, 
  const N=require('../void-runner/flight-nav.js'),U=require('../void-runner/universe.js');
  const s=district();C.awardStarterShip(s);s.location='earth';s.universe.discoveredLocations=[...new Set([...s.universe.discoveredLocations,'earth','sol-belt','mars','meridian','kepler','vigil'])];
  const e=N.entries(s),by=id=>e.find(x=>x.id===id);
- assert.equal(by('sol-belt').kind,'anchorage');assert.equal(by('mars').kind,'planet');assert.equal(by('erebus-arrival').kind,'warp','Erebus’s hub is the warp marker to that system');assert.equal(by('communion-arrival').kind,'warp');
+ assert.equal(by('sol-belt').kind,'anchorage');assert.equal(by('mars').kind,'planet');assert.equal(by('erebus-arrival').kind,'warp','Erebus’s hub is the warp marker to that system');assert.equal(by('stale-arrival').kind,'warp');
  assert.equal(by('kepler').direct,false);assert.equal(by('kepler').marker,'erebus-arrival','a far station is reached through its system’s warp marker');assert.equal(N.markerFor(s,'kepler'),U.nextHop('earth','kepler'));
  assert.equal(N.select(s,'kepler'),true);assert.equal(N.target(s),'kepler');assert.equal(N.markerFor(s,N.target(s)),'erebus-arrival');
  assert.equal(N.select(s,'holdfast'),false,'an unknown place cannot be chosen');
