@@ -34,7 +34,7 @@ test('no mission and no coordinates: the places already discovered (never zero m
 
 test('full mode: every location in this system and the warp marker to every reachable system',()=>{
  const s=newPilot();assert.equal(N.grant(s,'test'),true);assert.equal(N.mode(s,toMeridian),'full');
- sameSet(N.markers(s,toMeridian),['sol-belt','mars','servo-orbital','vantor-relay','erebus-arrival']);
+ sameSet(N.markers(s,toMeridian),['sol-belt','mars','servo-orbital','vantor-relay','tessaly-patrol','relay-t07','relay-t08','relay-t09','relay-t10','erebus-arrival']);
  s.location='meridian';sameSet(N.markers(s,[]),['vesper','kepler','rusthaven','foundry','cinder-landing','vesper-relay','sol-arrival'],'every Erebus place plus the Tessaly warp marker');
  for(const id of Object.keys(U.locations).filter(id=>['erebus','sol'].includes(U.system(id))))assert.ok(s.universe.discoveredLocations.includes(id),id);
  assert.ok(!s.universe.discoveredLocations.includes('vigil')&&!s.universe.discoveredLocations.includes('nexus'),'faction systems stay closed until their own story opens them');

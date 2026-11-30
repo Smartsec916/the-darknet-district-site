@@ -21,7 +21,17 @@
     "sol-arrival",
     "communion-arrival",
     "natural-order-arrival",
-    "stale-arrival"
+    "stale-arrival",
+    "tessaly-patrol",
+    "relay-t07",
+    "relay-t08",
+    "relay-t09",
+    "relay-t10",
+    "stale-patrol",
+    "relay-s01",
+    "relay-s02",
+    "relay-s03",
+    "relay-s04"
   ],
   "systems": [
     "erebus",
@@ -108,5 +118,31 @@
     "ship-opportunity",
     "first-ship",
     "first-departure"
-  ]
+  ],
+  "locationSystems": {
+    "sol-belt": "sol",
+    "earth": "sol",
+    "mars": "sol",
+    "servo-orbital": "sol",
+    "vantor-relay": "sol",
+    "sol-arrival": "sol",
+    "tessaly-patrol": "sol",
+    "relay-t07": "sol",
+    "relay-t08": "sol",
+    "relay-t09": "sol",
+    "relay-t10": "sol",
+    "vigil": "communion",
+    "nexus": "communion",
+    "communion-arrival": "communion",
+    "holdfast": "natural-order",
+    "order-homeworld": "natural-order",
+    "natural-order-arrival": "natural-order",
+    "stale-arrival": "stale",
+    "low-quay": "stale",
+    "stale-patrol": "stale",
+    "relay-s01": "stale",
+    "relay-s02": "stale",
+    "relay-s03": "stale",
+    "relay-s04": "stale"
+  }
 }

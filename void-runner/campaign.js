@@ -182,7 +182,7 @@
   const rookRunBase={ id: 'rook-run', name: 'Rook freight run', cargo: 'Rook freight', legal: true, destination: 'meridian', reward: 500, enemies: 4, tier: 1, duration: 36, contact: 'Rook', briefing: 'Rook always has another crate that needs to be somewhere else.' };
   function rookRunNumber(s){return (Number.isSafeInteger(s.story?.flags?.rookRuns)?s.story.flags.rookRuns:0)+1;}
   // Rook runs no freight to Vesper or the faction homeworlds, nor into a system Admin's delivery hasn't opened.
-  function rookPool(s){return Object.keys(U.locations).filter(id=>U.locations[id].type!=='arrival'&&!U.locations[id].placeholder&&!RC.never.includes(id)&&rookReachable(s,id));}
+  function rookPool(s){return Object.keys(U.locations).filter(id=>U.locations[id].missionDestination&&!RC.never.includes(id)&&rookReachable(s,id));}
   /* One reachability rule for both of Rook's boards (the older routine board and the District board) and the server freight desk (void_runner_freight.py eligible):
      a known place, in a known system, whose warp marker (the system's hub) is known unless it is Meridian's own system, and not held by Admin's delivery.
      Low Quay (Stale System) follows it like every other place: offered once discovered, skipped while it is not (27 Nov 2026; it was on the never list). */
@@ -191,7 +191,7 @@
     const u=s.universe||U.fresh(),served=String(s.story?.flags?.rookSystems||'erebus').split(',');
     const fresh=(u.discoveredSystems||[]).find(id=>U.systems[id]&&!served.includes(id)&&U.systems[id].hub!==s.location&&rookReachable(s,U.systems[id].hub));
     if(fresh)return U.systems[fresh].hub;
-    const pool=Object.keys(U.locations).filter(id=>U.locations[id].type!=='arrival'&&!U.locations[id].placeholder&&id!=='vesper'&&id!=='nexus'&&id!=='order-homeworld'&&id!==s.location&&rookReachable(s,id));
+    const pool=Object.keys(U.locations).filter(id=>U.locations[id].missionDestination&&id!=='vesper'&&id!=='nexus'&&id!=='order-homeworld'&&id!==s.location&&rookReachable(s,id));
     return pool.length?pool[(rookRunNumber(s)-1)%pool.length]:'meridian';
   }
   // The board for the next run: one routine job at first, two from the second run, three from the fourth.
@@ -427,7 +427,7 @@
     s.story.flags.flightCheckpoint=true;
     if(f.enemies>0&&!s.travel?.encounter?.evaded){s.combatRuns=(s.combatRuns||0)+1;if(s.combatRuns>=2)s.missileUnlocked=true;}
     s.travel=null;s.destination=null;
-    if(U.locations[f.destination]?.type==='arrival'){
+    if(U.openSpace(f.destination)){
       if(f.returnCargoToRook)s.story.flags.returnCargoToRook=true;
       s.location=f.destination;U.visit(s);P.checkpoint(s,s.location);
       return {...f,connection:true,repairCharged:0,gunReward:false};
@@ -511,7 +511,7 @@
     if(stations[out.progression.checkpoint.location]){
       out.location=out.progression.checkpoint.location;
       out.universe.currentSystem=U.system(out.location);
-      out.universe.station=U.locations[out.location]?.type==='arrival'?null:{location:out.location};
+      out.universe.station=U.openSpace(out.location)?null:{location:out.location};
     }
     out.travel=null;out.destination=null;out.story.cursor=null;out.universe.currentSystem=U.system(out.location);retireMissions(out);Ord()?.migrate(out);Nav()?.migrate(out);if(Missions.closed(out)&&rookOpen(out)&&!RG.validSeed(out.story.flags.rookSeed))out.story.flags.rookSeed=RG.seedOf(out);/* Rook's procedural board: a save with his board open but no seed gets one derived from it, once (rook-cargo-gen.js) */Missions.sync(out,{missionFlight,contracts});return out;
   }

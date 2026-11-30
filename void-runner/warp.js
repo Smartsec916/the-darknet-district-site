@@ -3,7 +3,7 @@
  const U=typeof module!=='undefined'?require('./universe.js'):root.VoidUniverse;
  const config={skyPitch:18*Math.PI/180,alignmentCos:Math.cos(8*Math.PI/180),hold:3,departureSeconds:4,warpSeconds:U.route('meridian','kepler').seconds,destinationRevealSeconds:8,decelerationSeconds:3,approachSeconds:3,interruption:.42,interdictionRange:240,interdictionArc:.9};
  function direction(origin,destination){return skyward(origin,U.direction(origin,destination)||{x:0,y:0,z:1});}
- function create(origin,destination,mission,encounter=false){const policy=U.route(origin,destination);encounter=encounter&&policy.interdiction;return {policy,origin,destination,mission:mission||null,progress:0,phase:U.locations[origin]?.type==='arrival'?'align':'departure',departure:0,aligned:0,encounter:{type:encounter?'combat':'none',state:encounter?'pending':'cleared'},vector:direction(origin,destination)};}
+ function create(origin,destination,mission,encounter=false){const policy=U.route(origin,destination);encounter=encounter&&policy.interdiction;return {policy,origin,destination,mission:mission||null,progress:0,phase:U.openSpace(origin)?'align':'departure',departure:0,aligned:0,encounter:{type:encounter?'combat':'none',state:encounter?'pending':'cleared'},vector:direction(origin,destination)};}
  // Leaving a planet the jump point is up in the sky, never on the horizon behind the mountains.
  function skyward(origin,v){
   const y=-Math.sin(config.skyPitch);
