@@ -10,6 +10,8 @@
  const node=typeof module!=='undefined'&&module.exports;
  const ID='low-quay',TERMINAL_ID='lowquay:terminal',TERMINAL_SRC='assets/models/low-quay/quay-terminal.glb';
  // ---- the layout (metres; +z runs from the pad to the city; the water is at WY, the tarmac at 0) ----
+ const RAIL_CAB_ID='lowquay:rail-cab',RAIL_CAB_SRC='assets/models/low-quay/high-speed-rail-cab.glb';
+ const FACADE_ID='lowquay:plugplay-facade',FACADE_SRC='assets/models/low-quay/plugplay-facade.glb';
  const WY=-9,SEG=24,CX=9,TRACKS=[6,12],CITY_Y=8.6,STAIRS=[300,318];   // the quay city stands on a terrace CITY_Y above the viaduct; the subway station is under it
  const Z={padA:-452,padB:-376,stA:-376,stB:-330,vestA:152,vestB:166,tunB:247,hallA:248,hallB:300,cityB:476};
  const BOUNDS=[90,476],SPAWN=[0,1.7,-423];
@@ -125,8 +127,9 @@
  // walk height: the stairs from the station to the quay (by z); on the quay, x too: the food court's walkway and its two flights (low-quay-court.js heightAt), and in
  // PLUG & PLAY the stage deck and the steps down from its rear doorway (low-quay-club.js heightAt)
  const groundHeight=(z,x)=>z<=STAIRS[0]?0:z<STAIRS[1]?CITY_Y*(z-STAIRS[0])/(STAIRS[1]-STAIRS[0]):CITY_Y+(x!=null&&court()?court().heightAt(x,z):0)+(x!=null&&club()?club().heightAt(x,z):0);
- const api={groundHeight,CITY_Y,STAIRS,AXIS,WALK,PASSAGE,CORE_HALF,ROWS,CANAL,BRIDGES,CORE_BLOCKS,STORES,APARTMENT_DOORS,mirrorX,ID,WY,SEG,CX,TRACKS,Z,BOUNDS,SPAWN,BERTHS,HOME_BERTH,PARKED,TERMINAL_AT,BLOCKS,MESSAGES,TERMINAL_ID,TERMINAL_SRC,solids,interactions,layout,plan,mapSpace,live:null};
- api.models=(location,quality)=>location===ID?{[TERMINAL_ID]:{src:TERMINAL_SRC,scale:1},...(club()?.models()||{}),...(court()?.models(quality)||{})}:{};
+ const SIDE_LIGHT={west:{neon:'#3188ff',wash:'#2873ff'},east:{neon:'#ff37aa',wash:'#ff299d'}};
+ const api={groundHeight,CITY_Y,STAIRS,AXIS,SIDE_LIGHT,WALK,PASSAGE,CORE_HALF,ROWS,CANAL,BRIDGES,CORE_BLOCKS,STORES,APARTMENT_DOORS,mirrorX,ID,WY,SEG,CX,TRACKS,Z,BOUNDS,SPAWN,BERTHS,HOME_BERTH,PARKED,TERMINAL_AT,BLOCKS,MESSAGES,TERMINAL_ID,TERMINAL_SRC,solids,interactions,layout,plan,mapSpace,live:null};
+ api.models=(location,quality)=>location===ID?{[TERMINAL_ID]:{src:TERMINAL_SRC,scale:1},...(club()?.models()||{}),...(court()?.models(quality)||{}),...(quality==='low'?{}:{[RAIL_CAB_ID]:{src:RAIL_CAB_SRC},[FACADE_ID]:{src:FACADE_SRC}})}:{};
   // ---- wiring (also in Node, so the tests see the layout) ----
  api.build=build;
  const P=node?require('./planets.js'):root.VoidPlanets;
@@ -281,24 +284,50 @@
   st.cyl(steel,.22,7,-10.5,10.6,stz+8,8);st.box(red,.3,.3,.3,-10.5,14.3,stz+8);st.box(steel,2.4,.12,.12,-10.5,13,stz+8);st.box(steel,.12,.12,1.8,-10.5,12.2,stz+8);
   // canopy over the platform
   st.box(dark,8.6,.35,34,-1.2,4.6,stz);for(const z of [-18,-9,0,9,18])st.box(steel,.3,4.4,.3,2.9,2.2,stz+z);
-  st.box(cool,.4,.06,34,2.2,4.38,stz);st.box(cool,.4,.06,34,-3.6,4.38,stz);
+  st.box(cool,.12,.06,34,2.2,4.38,stz);st.box(cool,.12,.06,34,-3.6,4.38,stz);
+  st.box(steel,.16,.34,34,3.02,4.52,stz);
+  for(const offset of [-15,-10,-5,0,5,10,15]){
+   st.box(steel,8.22,.18,.18,-1.2,4.36,stz+offset);
+   st.box(amber,.75,.03,.17,1.28,4.25,stz+offset);
+  }
   // ---- THE TRAIN (one hollow car, built once, in two cars with a nose at each end; it is also the ride) ----
   const makeTrain=(x,z)=>{const trainRoot=new B.TransformNode('lq-train',scene);trainRoot.parent=parent;
-  const T=K(),white=mat('trainWhite','#e6ebf0',{spec:.6,pow:64}),seat=mat('seat','#27364f',{spec:.1}),cab=mat('cab','#0e1620',{spec:.9,pow:100,em:'#0a1018'});
+  const T=K(),white=mat('rail-titanium','#64748a',{spec:.8,pow:88,em:'#121927'}),seat=mat('rail-seat','#27364f',{spec:.22}),sill=mat('rail-graphite','#202735',{spec:.45,pow:65}),cab=mat('cab','#0e1620',{spec:.9,pow:100,em:'#0a1018'});
   const CL=17,CW=3.3,carZ=[-9,9];
   for(const cz of carZ){T.box(white,CW,.2,CL,0,.35,cz);T.box(white,CW,.18,CL,0,3.45,cz);
+   T.box(sill,CW-.24,.23,CL-.25,0,.16,cz);
+   for(const sx of [-1,1]){
+    T.box(sill,.17,.18,CL,sx*(CW/2-.07),3.30,cz);
+    for(const dz of [-5.3,-1.7,1.7,5.3]){
+     T.box(steel,.32,.22,.68,sx*1.34,.21,cz+dz);
+     T.box(steel,.27,.09,.8,sx*.91,3.32,cz+dz);
+    }
+   }
    for(const sx of [-1,1]){T.box(white,.12,.85,CL,sx*(CW/2-.06),.88,cz);T.box(white,.12,.85,CL,sx*(CW/2-.06),3.05,cz);T.box(blue,.05,.1,CL,sx*(CW/2+.015),.62,cz);
     for(let i=-3;i<=3;i++)T.box(white,.14,1.55,.22,sx*(CW/2-.07),1.97,cz+i*2.3);
     for(let i=-3;i<=4;i++){T.box(seat,.5,.5,.5,sx*1.12,.85,cz-8+i*2.1);T.box(seat,.14,.8,.5,sx*1.32,1.3,cz-8+i*2.1);}
     T.box(glass,.04,1.55,CL,sx*(CW/2-.02),1.97,cz);}
-   T.box(blue,.22,.04,CL-1,0,3.34,cz);}
+   for(const sx of [-1,1])T.box(blue,.085,.028,CL-1,sx*.61,3.34,cz);}
   T.box(white,CW,3.3,.3,0,1.9,-17.9);T.box(white,CW,3.3,.3,0,1.9,17.9);
   const tm=T.done('train');
-  const nose=B.MeshBuilder.CreateCylinder('lq-nose',{diameterBottom:CW,diameterTop:.35,height:7,tessellation:20},scene);   // a tapered nose that starts at the car's end wall (nothing of it inside the car)nose.material=white;
   for(const m of tm){m.isVisible=true;m.parent=trainRoot;}
-  nose.position.set(0,1.95,0);nose.isVisible=false;nose.parent=parent;kits.push(nose);
-  for(const sgn of [-1,1]){const n=nose.createInstance('lq-nose-i');n.position.set(0,1.9,sgn*(17.9+3.5));n.rotation.x=sgn*Math.PI/2;n.parent=trainRoot;const cabWin=B.MeshBuilder.CreateBox('lq-cab',{width:2.5,height:.8,depth:.4},scene);cabWin.material=cab;cabWin.position.set(0,2.55,sgn*20.2);cabWin.rotation.x=sgn*.42;cabWin.scaling.set(.95,1,2.4);cabWin.parent=trainRoot;
-   const hl=B.MeshBuilder.CreateBox('lq-hl',{width:2.2,height:.12,depth:.1},scene);hl.material=sgn>0?amber:red;hl.position.set(0,1.25,sgn*22.4);hl.scaling.x=.6;hl.parent=trainRoot;}
+  for(const sgn of [-1,1]){
+   let model=null;
+   if(!low)try{model=root.VoidAssets?.instance?.(RAIL_CAB_ID,trainRoot);}catch{}
+   if(model){
+    model.position.z=sgn*17.99;
+    model.rotation.y=sgn<0?Math.PI:0;
+    if(!scene.useRightHandedSystem)model.scaling.x=-1;
+    for(const mesh of model.getChildMeshes())mesh.isPickable=false;
+    continue;
+   }
+   const nose=B.MeshBuilder.CreateCylinder('lq-nose',{diameterBottom:CW,diameterTop:.35,height:5.08,tessellation:16},scene);
+   nose.material=white;nose.rotation.x=sgn*Math.PI/2;nose.position.set(0,1.9,sgn*(17.99+2.54));nose.parent=trainRoot;nose.isPickable=false;
+   const visor=B.MeshBuilder.CreateBox('lq-cab',{width:2.15,height:.48,depth:.28},scene);
+   visor.material=cab;visor.position.set(0,2.63,sgn*19.65);visor.rotation.x=sgn*.37;visor.parent=trainRoot;visor.isPickable=false;
+   const light=B.MeshBuilder.CreateBox('lq-hl',{width:.9,height:.09,depth:.15},scene);
+   light.material=blue;light.position.set(0,1.27,sgn*22.2);light.parent=trainRoot;light.isPickable=false;
+  }
   trainRoot.position.set(x,.2,z);return trainRoot;};   // the car floor sits above the rail heads
   const trainRoot=makeTrain(TRACKS[0],-353),train2=makeTrain(TRACKS[1],-320);   // the second train, on the other track, runs along the line for life
   // ---- floodlight towers (one ring of lamps each), containers, berth craft ----
@@ -335,9 +364,9 @@
   const ZL={pad:[[[33,19,-398],'#ffa640',1.5,75],[[-36,19,-440],'#ffa640',1.3,70],[[-10.5,3.4,stz],'#ff8a30',1,26],[[-1,4.1,stz],'#3a9cff',.7,24],[[-4,9,-423],'#ff9a3c',1,60],[[9,4,-300],'#ff9a3c',.8,45]],
    hall:[[[-9,4.4,262],'#ff9a3c',1,24],[[-9,4.4,288],'#ff9a3c',1,24],[[10,4.4,262],'#3a9cff',.7,22],[[10,4.4,290],'#3a9cff',.7,22],[[-8,6,310],'#ff7a22',1,20],[[9,5,200],'#ff7a22',.5,30]],
    // the food court and the main walk's north end (low-quay-court.js)
-   court:[[[-29,CITY_Y+3.4,440],'#45a9ff',1.4,16],[[15,CITY_Y+3.4,440],'#ff3fa6',1.3,16],[[-7,CITY_Y+3.4,453],'#ffae5c',1.4,16],[[-15,CITY_Y+6.5,430],'#9a4dff',1.1,20],[[3,CITY_Y+6.5,444],'#ff7a3a',1.1,20],[[-7,CITY_Y+3,404],'#b0156e',.9,14]],
+   court:[[[-29,CITY_Y+3.4,440],SIDE_LIGHT.west.wash,2.2,18],[[15,CITY_Y+3.4,440],SIDE_LIGHT.east.wash,2.2,18],[[-7,CITY_Y+3.4,453],'#ffae5c',1.4,16],[[-15,CITY_Y+6.5,430],'#9a4dff',1.1,20],[[3,CITY_Y+6.5,444],'#ff7a3a',1.1,20],[[-7,CITY_Y+3,404],'#b0156e',.9,14]],
    // the city: the stairs' top, the main walk, a side passage each side (blue west, pink east, after the light strips) and the canal on both sides
-   city:[[[-7,CITY_Y+3,322],'#ff8a30',1,24],[[-7,CITY_Y+5,372],'#ffa640',.9,30],[[-26,CITY_Y+5,375],'#3a6bff',.8,30],[[12,CITY_Y+5,375],'#ff3fa6',.8,30],[[-59,CITY_Y+3,400],'#25c9c2',.8,32],[[45,CITY_Y+3,400],'#25c9c2',.8,32]]};
+   city:[[[-7,CITY_Y+3,322],'#ff8a30',1,24],[[-7,CITY_Y+5,372],'#ffa640',.9,30],[[-26,CITY_Y+3.8,375],SIDE_LIGHT.west.wash,1.7,32],[[12,CITY_Y+3.8,375],SIDE_LIGHT.east.wash,1.7,32],[[-59,CITY_Y+3,400],'#25c9c2',.8,32],[[45,CITY_Y+3,400],'#25c9c2',.8,32]]};
   // the nightclubs (low-quay-club.js VENUES): PLUG & PLAY's rose mood (after the VR bedroom), and its mirror image in blue; stage, dining, alcove, kitchen, backstage
   for(const v of club()?.VENUES||[])ZL['club-'+v.key]=v.lights().map(l=>[[l.x,CITY_Y+l.y,l.z],l.hex,l.i,l.range]);
   if(!low)for(let k=0;k<6;k++){const l=new B.PointLight('lq-light',B.Vector3.Zero(),scene);l.parent=parent;lights.push(l);}
@@ -348,7 +377,7 @@
   for(const [x,z] of [...TOWERS,[-10.5,stz+6]]){const p=B.MeshBuilder.CreateGround('lq-pool',{width:44,height:44},scene);p.material=poolMat;p.position.set(x,.03,z);p.parent=parent;p.isPickable=false;}
   // ---- security vestibule, tunnel (the rail ride), then the city ----
   const aptDoors=root.VoidApartments?.streetDoorsBuild?.({scene,parent,quality,quarter:ID,elevation:CITY_Y});
-  const city=root.VoidLowQuayCity?.build?root.VoidLowQuayCity.build({B,scene,parent,quality,K,place,frames,mat,glow,tex,sprite,owned,textures,hide,C,S,lampKit,pole,rail,deck,pier,pierGlow,edge,streak,banner,conc,concD,dark,steel,amber,warm,cool,blue,red,green,yel,hazard,glass,Z,TRACKS,CX,SEG,WY,BLOCKS,r,CITY_Y,waterMat,STAIRS}):null;
+  const city=root.VoidLowQuayCity?.build?root.VoidLowQuayCity.build({B,scene,parent,quality,K,place,frames,mat,glow,tex,sprite,owned,textures,hide,C,S,lampKit,pole,rail,deck,pier,pierGlow,edge,streak,banner,conc,concD,dark,steel,amber,warm,cool,blue,red,green,yel,hazard,glass,Z,TRACKS,CX,SEG,WY,BLOCKS,r,CITY_Y,waterMat,STAIRS,FACADE_ID}):null;
   // ---- finish: merge the static parts ----
   S.done('static').forEach(m=>{m.isVisible=true;});
   zone=null;setZone('pad');   // again now that the quay is built (its small pieces start off: the player arrives on the pad)   // kits are hidden sources for instancing; the static merge is drawn itself

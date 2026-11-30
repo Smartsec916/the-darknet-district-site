@@ -2502,3 +2502,7 @@ Tacta is staged in the NPC Library with the tested 95-clip private model from li
 The local snapshot in `work/low-quay-apartment-review` has two added east-side dancers at windows 20 and 22. The temporary names are Glow and Chrome. Indie and Sable are provisional names for the two strolling visitors. Each watches a window, enters both nightclubs, and orders the actual menu dish at each food counter as ambient dialogue. Talk uses the game’s existing floating conversation panel and voice fallback. Actor dialogue does not debit the player or modify the shop. The supplied rigs have Walking and Running. The preview adds retargeted idle, watch, and talk clips blended over 240 ms.
 
 Night Grid Metropolis plays from the pad through the ascent. Midnight Orbit takes over on the city terrace at a lower gain and ducks during dialogue. The files are the owner’s WAV exports prepared as roughly 207-second Web Audio loops. Keep the model packs in the private licensed-assets repository for a release. Low Quay preview changes are separate from deployed animation PR #675 and R2 PR #669.
+
+### 29 Nov 2026 — Low Quay rail, lighting, and Plug & Play facade
+
+The new rail cab and east nightclub facade use Blender GLBs on Medium and above, with procedural fallbacks. The rail keeps its original timing and stops. Blue and pink passage lighting now includes ground-level strips with gaps at doors and glass booths. Edge checks covered rail boarding on Low and High, arrival at the city station, and walking under the new facade through the Plug & Play entrance on High.
