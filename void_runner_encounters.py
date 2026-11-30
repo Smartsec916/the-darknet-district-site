@@ -17,14 +17,18 @@ def identifier(value):
     return isinstance(value, str) and re.fullmatch('[a-z][a-z0-9-]{0,63}', value) is not None
 
 
-def validate_playlists(dialogue, decision):
+def validate_playlists(dialogue, decision, poses=()):
     by_id = {row['id']: row for row in dialogue}
     sections = {key: [] for key in ('opening', 'remaining', 'free', 'be_kade', 'wait')}
+    sections.update({pose: [] for pose in poses})
     arrival = 'remaining' if decision == 'before' else 'opening'
     owned = set()
     for row in dialogue:
         key = row['id']
-        if key.startswith('lace_arrival_'):
+        pose = key.rsplit('_', 1)[0]
+        if pose in poses:
+            sections[pose].append(row)
+        elif key.startswith('lace_arrival_'):
             sections[arrival].append(row)
             if key == decision:
                 arrival = 'remaining'
@@ -36,7 +40,7 @@ def validate_playlists(dialogue, decision):
             if not (row.get('repeatSpeech') and row['text'].strip() or row.get('repeatAnimation') and row.get('animation')):
                 raise DraftError('Select speech or animation to repeat on ' + key + '.')
         branches = row.get('branches', [])
-        if not isinstance(branches, list) or branches and not re.match(r'^(lace_(arrival|free|be_kade|wait)|branch)_', key):
+        if not isinstance(branches, list) or branches and pose not in poses and not re.match(r'^(lace_(arrival|free|be_kade|wait)|branch)_', key):
             raise DraftError('Choose a valid parent action for each branch playlist.')
         total = 0
         for index, branch in enumerate(branches):
@@ -294,7 +298,13 @@ def validate(graph):
                     remaining.remove(action)
         if remaining:
             raise DraftError('Each saved branch action needs a parent.')
-    validate_playlists(dialogue, graph.get('decisionAfter'))
+    nodes = graph.get('nodes')
+    if not isinstance(nodes, list) or not all(isinstance(node, dict) for node in nodes):
+        raise DraftError('An encounter needs valid nodes.')
+    poses = {f'pose_{actor}_{i}' for node in nodes if isinstance(node.get('gathering'), dict)
+             if isinstance(node['gathering'].get('hosts'), dict) and isinstance(node['gathering'].get('positions'), list)
+             for actor in node['gathering'].get('hosts', {}) for i, _ in enumerate(node['gathering'].get('positions', []))}
+    validate_playlists(dialogue, graph.get('decisionAfter'), poses)
     nodes = graph.get('nodes')
     if not isinstance(nodes, list) or not 1 <= len(nodes) <= 128:
         raise DraftError('An encounter needs 1 to 128 nodes.')

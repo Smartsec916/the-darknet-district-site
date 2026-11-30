@@ -1,10 +1,10 @@
 (function(root){
  'use strict';
  const conversations=[['arrival','Arrival'],['free','Free Lace'],['be_kade','Be Kade'],['wait','Waiting for choice']];
- const branchOf=line=>conversations.find(([key])=>line.id.startsWith('lace_'+key+'_'))?.[0];
+ const branchOf=line=>line.id.match(/^(pose_[a-z0-9_]+_\d+)_/)?.[1]||conversations.find(([key])=>line.id.startsWith('lace_'+key+'_'))?.[0];
  const branchLines=(graph,branch)=>graph.dialogue.filter(line=>branchOf(line)===branch);
  function nextLineId(graph,branch,reserved=new Set()){
-  const prefix='lace_'+branch+'_';let n=1;
+  const prefix=(branch?.startsWith('pose_')?branch:'lace_'+branch)+'_';let n=1;
   let id=prefix+String(n).padStart(2,'0');
   while(reserved.has(id)||graph.dialogue.some(line=>line.id===id))id=prefix+String(++n).padStart(2,'0');
   return id;
@@ -55,7 +55,7 @@
   let working,addBranch='arrival',dialogueOpen=!tools.mobile,preview,previewSounds,audition;
   function stopEditorAudio(){preview?.abort();previewSounds?.dispose();audition?.dispose();preview=previewSounds=audition=null;}
   const durationLabels=[];
-  const checked=new Set(),closed=new Set();
+  const checked=new Set(),closed=new Set(),openPoses=new Set();
   const record=()=>records.get(id),graph=()=>working;
   const mark=()=>{dirty=true;tools.onDirtyChange?.(true);message.textContent='Unsaved draft';for(const refresh of durationLabels)refresh();};
   const message=element('p');message.setAttribute('role','status');
@@ -121,6 +121,9 @@
   }
   function draw(){
    stopEditorAudio();durationLabels.length=0;
+   for(const panel of host.querySelectorAll('details[data-pose]')){
+    if(panel.open)openPoses.add(panel.dataset.pose);else openPoses.delete(panel.dataset.pose);
+   }
    host.replaceChildren();
    const bar=element('div');bar.className='dev-actions';host.append(bar);
    const entries=[...records.values()].filter(r=>!r.deleted);
@@ -440,6 +443,7 @@
     durationLabels.push(refresh);refresh();
    }
    const segmentTiming=part=>api.timing({before:[],cycle:part.rows,after:[]},part.passes,clipSeconds,part.legacy,part.chance);
+   const posePanels=new Map();
    if(Array.isArray(g.dialogue)){
     const dialogue=element('details');dialogue.className='encounter-playlist-editor';dialogue.append(element('summary','Dialogue ('+g.dialogue.length+' slots)'));dialogue.open=dialogueOpen;dialogue.ontoggle=()=>{if(dialogue.isConnected)dialogueOpen=dialogue.open;};host.insertBefore(dialogue,props);
     const editable=!g.cast&&(g.id==='dropped-cardkey'||g.dialogue.some(line=>branchOf(line)));
@@ -486,9 +490,9 @@
     const drawn=new Set();
     function redraw(){mark();draw();}
     const branchId=()=> 'branch_'+crypto.randomUUID().replaceAll('-','').slice(0,12);
-    function newAction(){
+    function newAction(speaker){
      const id=branchId();
-     g.dialogue.push({id,speaker:g.cast?.[0]?.id||'lace',text:'',animation:'',delay:0,tags:''});return id;
+     g.dialogue.push({id,speaker:speaker||g.cast?.[0]?.id||'lace',text:'',animation:'',delay:0,tags:''});return id;
     }
     function removeActions(ids){
      const removed=new Set(ids);
@@ -735,12 +739,12 @@
     function insertAction(line,owner,segment,after,section){
      let id;
      if(owner){
-      id=newAction();
+      id=newAction(line.speaker);
       owner.actions.splice(owner.actions.indexOf(line.id)+(after?1:0),0,id);
      }else{
       const conversation=line?branchOf(line):section==='opening'||section==='remaining'?'arrival':section;
       id=nextLineId(g,conversation);
-      const added={id,speaker:g.cast?.[0]?.id||'lace',text:'',animation:'',delay:conversation==='wait'?12:0,tags:''};
+      const added={id,speaker:conversation?.match(/^pose_(.+)_\d+$/)?.[1]||g.cast?.[0]?.id||'lace',text:'',animation:'',delay:conversation==='wait'?12:0,tags:''};
       if(line){
        g.dialogue.splice(g.dialogue.indexOf(line)+(after?1:0),0,added);
        if(after&&g.decisionAfter===line.id)g.decisionAfter=id;
@@ -890,7 +894,7 @@
       const toggle=element('input');toggle.type='checkbox';toggle.checked=line[key]===true;
       toggle.onchange=()=>{line[key]=toggle.checked;if(!line.repeatSpeech&&!line.repeatAnimation){delete line.playlistStart;delete line.playlistEnd;redraw();}else mark();};field(advanced,label,toggle);
      }
-     if(currentBranch||owner){
+     if(currentBranch||owner||branchOf(line)?.startsWith('pose_')){
       const settings=advanced;
       if(!line.mainPlaylist)for(const [key,label] of [['playlistStart','First repeated action'],['playlistEnd','Last repeated action']]){
        const check=element('input');check.type='checkbox';check.checked=!!line[key];
@@ -903,7 +907,7 @@
       }
       const add=button('Create chance playlist',()=>{
        const used=(line.branches||[]).reduce((sum,b)=>sum+b.chance,0);
-       (line.branches||=[]).push({chance:Math.max(0,Math.min(25,100-used)),passes:1,completion:'reroll',actions:[newAction()]});redraw();
+       (line.branches||=[]).push({chance:Math.max(0,Math.min(25,100-used)),passes:1,completion:'reroll',actions:[newAction(line.speaker)]});redraw();
       });add.disabled=g.dialogue.length>=100;toolbar.append(add);
       for(const [index,branch] of (line.branches||[]).entries()){
        const lane=element('details');lane.setAttribute('aria-label','Chance playlist '+(index+1));
@@ -999,7 +1003,7 @@
         redraw();
        });
        selectionControls.push([addSelected,candidates]);
-       const addAction=button('Add branch action',()=>{branch.actions.push(newAction());redraw();});
+       const addAction=button('Add branch action',()=>{branch.actions.push(newAction(line.speaker));redraw();});
        const branchTools=element('div');branchTools.className='encounter-action-tools';lane.append(branchTools);
        addAction.disabled=g.dialogue.length>=100;branchTools.append(moveSelected,addSelected,addAction,button('Delete chance playlist permanently',()=>{
         if(!confirm('Remove this playlist and all its actions?'))return;
@@ -1053,17 +1057,18 @@
     }
     const names={opening:g.cast?'Encounter dialogue':'Arrival',remaining:'Arrival after choices',free:'Free Lace',be_kade:'Be Kade',wait:'Waiting for choice'};
     for(const [key,group] of Object.entries(sections)){
-     if(g.cast&&key!=='opening'&&!group.length)continue;
+     const pose=key.startsWith('pose_');
+     if(!pose&&g.cast&&key!=='opening'&&!group.length)continue;
      const section=element('section');section.className='encounter-conversation';
      section.dataset.conversation=key==='opening'||key==='remaining'?'arrival':key;
      section.dataset.section=key;
-     section.append(element('h3',names[key]));dialogue.append(section);
+     if(pose)posePanels.set(key,section);else{section.append(element('h3',names[key]));dialogue.append(section);}
      duration(section,()=>api.playlistSegments(group).map(segmentTiming).reduce((total,part)=>({
       seconds:total.seconds+part.seconds,unknown:total.unknown||part.unknown,variable:total.variable||part.variable,loop:total.loop||part.loop
      }),{seconds:0}));
-     drawSounds(section,'Section sounds',()=>g.sectionSounds?.[key],value=>soundMap('sectionSounds',key,value));
+     drawSounds(section,pose?'Animation section sounds':'Section sounds',()=>g.sectionSounds?.[key],value=>soundMap('sectionSounds',key,value));
      const toolsRow=element('div');toolsRow.className='encounter-action-tools';section.append(toolsRow);
-     if(group.length)sectionPreviews.set(key,drawPreview(section,toolsRow,group,key,names[key]));
+     if(group.length)sectionPreviews.set(key,drawPreview(section,toolsRow,group,key,names[key]||key));
      const segments=api.playlistSegments(group);
      segments.flatMap(part=>part.rows).forEach((line,i)=>executionNumbers.set(line.id,i+1));
      const eligible=segments.filter(part=>!part.key).flatMap(part=>part.rows);
@@ -1112,7 +1117,7 @@
        selectionControls.push([remove,segment.rows]);controls.append(remove);
        const add=button('Add playlist action',()=>{
         const last=segment.rows.at(-1),id=nextLineId(g,branchOf(last));
-        const line={id,speaker:g.cast?.[0]?.id||'lace',text:'',animation:'',delay:0,tags:''};
+        const line={id,speaker:last.speaker||g.cast?.[0]?.id||'lace',text:'',animation:'',delay:0,tags:''};
         g.dialogue.splice(g.dialogue.indexOf(last)+1,0,line);
         if(g.decisionAfter===last.id)g.decisionAfter=id;
         setMembers([...segment.rows,line],membership(),segment.passes,segment.legacy?segment.rows:[],segment.chance);redraw();
@@ -1128,7 +1133,7 @@
       }
       for(const line of segment.rows)drawRow(line,lane,null,0,String(++number),segment,eligible);
      }
-     actionFooter(section,'Add action to conversation',()=>insertAction(group.at(-1),null,null,true,key));
+     actionFooter(section,pose?'Add line':'Add action to conversation',()=>insertAction(group.at(-1),null,null,true,key));
     }
     for(const line of ordered)if(!drawn.has(line.id))drawRow(line,dialogue,null);
     refresh();
@@ -1230,17 +1235,13 @@
     for(const actor of g.cast.filter(a=>Object.hasOwn(n.gathering.hosts,a.id))){
      n.gathering.positions.forEach((position,i)=>{
       const key='pose_'+actor.id+'_'+i,section=element('details');
-      section.append(element('summary',position.name+' – '+actor.name));detail.append(section);
-      drawSounds(section,'Animation section sounds',()=>g.sectionSounds?.[key],value=>soundMap('sectionSounds',key,value));
-      for(const row of g.dialogue.filter(r=>r.id.startsWith(key+'_'))){
-       field(section,'Line',input(row.text,v=>{row.text=v;delete row.recording;mark();}));
-       drawSounds(section,'Line sounds',()=>row.soundCues,v=>{row.soundCues=v;});
-      }
-      const add=button('Add line',()=>{
-       g.dialogue.push({id:key+'_'+crypto.randomUUID().replaceAll('-','').slice(0,12),speaker:actor.id,text:''});
-       mark();draw();
-      });
-      add.disabled=g.dialogue.length>=100;section.append(add);
+      section.className='encounter-playlist-editor encounter-pose';
+      section.dataset.pose=g.id+':'+key;
+      section.dataset.actor=actor.id;
+      section.dataset.position=i;
+      section.open=openPoses.has(section.dataset.pose);
+      section.append(element('summary',position.name+' – '+actor.name),posePanels.get(key));
+      detail.append(section);
      });
     }
     const watcher=n.gathering.spectator;

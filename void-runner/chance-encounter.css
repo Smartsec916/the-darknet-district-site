@@ -51,3 +51,14 @@
 .encounter-playlist-editor>p,.encounter-playlist-editor>label{margin-block:12px}
 
 .encounter-selection-bar:not([hidden]){position:sticky;top:0;z-index:4;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px;background:#0c1720;border:1px solid #536f7c;border-radius:6px}
+
+.encounter-pose{--pose-color:#7edcf1;border-inline-start:4px solid var(--pose-color);padding:10px;margin-block:10px}
+.encounter-pose[data-actor="sugar"]{--host-color:#ffa7d7;--pose-color:var(--host-color)}
+.encounter-pose[data-actor="spice"]{--host-color:#ffac80;--pose-color:var(--host-color)}
+.encounter-pose[data-actor="sterling"]{--host-color:#8ad4ff;--pose-color:var(--host-color)}
+.encounter-pose[data-actor="dash"]{--host-color:#c5acff;--pose-color:var(--host-color)}
+.encounter-pose[data-position="1"]{border-inline-start-style:double;border-inline-start-width:7px}
+.encounter-pose[data-position="1"]{--pose-color:color-mix(in srgb,var(--host-color,#91d6e3) 60%,white)}
+.encounter-pose .encounter-conversation{--playlist-color:var(--pose-color)}
+.encounter-pose>summary{color:var(--pose-color);font-weight:700;cursor:pointer}
+.encounter-pose .encounter-conversation{margin:10px 0 0}

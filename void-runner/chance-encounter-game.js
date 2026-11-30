@@ -151,7 +151,7 @@
   const key=section||prefix;
   const startTarget=run.startPoint?.section===key?run.startPoint.target:undefined;
   if(run.startPoint?.section===key)run.startPoint=null;
-  await api.withSounds(run.sounds,startTarget?undefined:run.graph.sectionSounds?.[key],signal,()=>api.runPlaylist(selection||sections[key]||[],byId,{
+  await api.withSounds(run.sounds,startTarget||prefix==='pose-lines'?undefined:run.graph.sectionSounds?.[key],signal,()=>api.runPlaylist(selection||sections[key]||[],byId,{
    signal,play:action,pause:delay,repeat,startTarget,
    scope:(kind,item,local,work)=>api.withSounds(run.sounds,api.soundsFor(run.graph,key,kind,item),local,work)
   }));
@@ -947,7 +947,7 @@
    const sectionSounds=run.sounds.open(run.graph.sectionSounds?.[section]);
    const chatter=(async()=>{
     const selected=run.graph.dialogue.filter(row=>row.id.startsWith(section+'_'));
-    if(selected.length)await lines(run,'pose-lines','pose-lines',listening.signal,announce,selected);
+    if(selected.length)await lines(run,'pose-lines',section,listening.signal,announce,selected);
     await spectator(other,listening.signal);
    })().catch(e=>{if(!listening.signal.aborted)console.warn('Apartment dialogue:',e);});
    try{answer=await prompt(run,hostName(run.host)+' · '+routine.name,[change,'Switch position','Leave'],'Leave');}
