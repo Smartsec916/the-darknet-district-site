@@ -7,7 +7,7 @@ const L=Q.lane('north:foot-w'),G=Q.gate(L.gate),from='oldtown',to='avenue',entry
 const outside=(end,quarter,n=1)=>{const p=L.doors[end],v=end==='lo'?-n:n;return {x:p.x+(G.axis==='x'?v:0),z:p.z+(G.axis==='z'?v:0),quarter};};
 function fixture(retreat,centre=false,lateActor=false){
  const loc={id:'neochinatown',area:'street',quarter:from,solids:[]},me={x:125,z:-75,yaw:0},calls=[];
- let clock=0,waits=0,sealedWhileOccupied=false,mode='walking',ctl,token;
+ let clock=0,waits=0,sealedWhileOccupied=false,mode='walking',ctl,token,replacedGate=null;
  const node={position:outside(entry,from),isEnabled:()=>true},people=new Map([['iris',{node}]]);
  let g;
  function mount(quarter){
@@ -37,7 +37,10 @@ function fixture(retreat,centre=false,lateActor=false){
     if(!centre&&waits<=3){assert.equal(g.doors.list.find(d=>d.id===L.doors[entry].id).open,1);assert.equal(calls.some(c=>c[0]==='scan'),false);}
     if(retreat&&waits===(centre?12:3))node.position=outside(entry,from);
    }
-   if(lateActor&&g.quarter===from&&g.scanners.get(L.key).on)node.position={x:L.mid[0],z:L.mid[1],quarter:from};
+   if(lateActor&&g.quarter===from&&g.scanners.get(L.key).on){
+    if(lateActor==='replace'){replacedGate=g;mount(from);}
+    else node.position={x:L.mid[0],z:L.mid[1],quarter:from};
+   }
    advanceDoor(ms/1000);
   },
   freeze:()=>{mode='preparing';},overlay:{show:()=>calls.push(['show']),hide:async()=>calls.push(['hide'])},
@@ -53,7 +56,7 @@ function fixture(retreat,centre=false,lateActor=false){
  assert.ok(ctl.refreshActorGateClaim(token,node.position));
  if(centre){node.position={x:L.mid[0],z:L.mid[1],quarter:from};assert.ok(ctl.refreshActorGateClaim(token,node.position));}
  me.x=L.mid[0];me.z=L.mid[1];
- return {ctl,loc,me,node,calls,get gate(){return g;},get waits(){return waits;},get sealedWhileOccupied(){return sealedWhileOccupied;},token};
+ return {ctl,loc,me,node,calls,get gate(){return g;},get replacedGate(){return replacedGate;},get waits(){return waits;},get sealedWhileOccupied(){return sealedWhileOccupied;},token};
 }
 test('player preemption waits for mounted NPC retreat, then scans and exchanges exactly once',async()=>{
  const w=fixture(true);
@@ -95,5 +98,18 @@ test('NPC appearing during a source scan cancels clearance without transfer or s
  assert.equal(w.ctl.state,'RECOVERY');assert.equal(w.ctl.busy,false);assert.equal(w.gate.doors.secured,false);
  assert.equal(w.loc.quarter,from);assert.deepEqual(w.me,before);
  assert.deepEqual(w.calls.filter(c=>c[0]==='scan'),[['scan',from,true],['scan',from,false]]);
+ assert.equal(w.calls.some(c=>['exchange','save'].includes(c[0])),false);
+});
+
+test('source controller replacement during a scan cannot authorize transfer or release the new controller',async()=>{
+ const w=fixture(true,true,'replace'),before={...w.me};
+ assert.equal(await w.ctl.go(),false);
+ assert.ok(w.replacedGate);assert.notEqual(w.gate,w.replacedGate);
+ assert.equal(w.ctl.state,'RECOVERY');assert.equal(w.ctl.busy,false);
+ assert.equal(w.loc.quarter,from);assert.deepEqual(w.me,before);
+ assert.equal(w.replacedGate.scanners.get(L.key).on,false);
+ assert.equal(w.gate.scanners.get(L.key).on,false);
+ assert.deepEqual(w.calls.filter(c=>c[0]==='scan'),[['scan',from,true],['scan',from,false]]);
+ assert.equal(w.calls.filter(c=>c[0]==='release').length,1,'only initial NPC entry request may release a door');
  assert.equal(w.calls.some(c=>['exchange','save'].includes(c[0])),false);
 });
