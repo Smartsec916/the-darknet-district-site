@@ -26,8 +26,9 @@ function save() {
   P.repairOpening(state);VoidMissions.sync(state,C);
   const payload=JSON.stringify({...state,savedAt:null});
   if(payload===lastCampaignPayload&&hasSave)return true;
-  const savedAt=Date.now();localStorage.setItem(SAVE_KEY,JSON.stringify({...state,savedAt}));
-  state.savedAt=savedAt;lastCampaignPayload=payload;hasSave=true;saveAvailable=true;return true;
+  const savedAt=Math.max(Date.now(),(state.savedAt || 0) + 1),serialized=JSON.stringify({...state,savedAt});localStorage.setItem(SAVE_KEY,serialized);
+  state.savedAt=savedAt;lastCampaignPayload=payload;hasSave=true;saveAvailable=true;
+  globalThis.VoidAccount?.localCheckpoint?.();return true;
  } catch {saveAvailable=false;announce('Storage unavailable. Keep this tab open to retain progress.');return false;}
 }
 function announce(text) { $('notice').textContent = text; noticeTime = 4; }
@@ -74,6 +75,7 @@ screen.addEventListener('click', event => {
 
 });
 function newJourney(){
+  globalThis.VoidAccount?.startingNewCampaign?.();
   VoidFlightCraft.resetIdle();
   legacyRetired=false;state=C.fresh();state.location='vesper';C.startDistrictCampaign(state);current=null;trialGear=null;devMissileTrial=false;clearInput();
   elapsed=approachTime=shot=spawnClock=spawned=resolved=damageTime=0;
