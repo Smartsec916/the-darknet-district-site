@@ -1,9 +1,134 @@
-/* Firebase identity + authenticated API. Cloud save replacement is always explicit.
+/* Firebase identity + authenticated API. Cloud checkpoints use optimistic revisions.
    Sign-in: a District handle (no Google needed), an email link, or Google. */
 const account = window.VoidAccount = {user:null,authStatus:'restoring',products:[],status:'Verified purchases require a connection.',busy:false,revision:0,cloud:null,savedAt:null,character:null,handle:undefined,handleNextChange:null,profileReady:false};
 let authInitialization=null,unsubscribe=null,lastIdentity,identityWork=Promise.resolve(),accountFromGame=false;
 let firebase, generation=0, handleVersion=0, pendingCheckout=new URLSearchParams(location.search).get('checkout');
 let saveReady=false,verifiedUntil=0,ownershipTimer,refreshTimer,serviceRetryTimer,lastRefreshAttempt=0;
+const syncKey = SAVE_KEY + '.cloud-sync';
+let syncTimer, syncWrite, syncBlocked = false, copying = false, retryMs = 4000;
+let syncStatus = 'Waiting for account';
+function readBinding() {
+  const raw = localStorage.getItem(syncKey);
+  return raw ? JSON.parse(raw) : null;
+}
+function status(text) {
+  syncStatus = text;
+  const field = document.getElementById('cloud-sync-status');
+  if (field) field.textContent = text;
+}
+function pauseSync() {
+  clearTimeout(syncTimer); syncTimer = null; syncBlocked = true;
+  status('Choose Load cloud journey or Save this journey to cloud to resume');
+}
+function resetSync() {
+  clearTimeout(syncTimer); syncTimer = null; syncBlocked = false; retryMs = 4000;
+  status('Waiting for account');
+}
+function eligible() {
+  return saveReady && account.user && !account.guestOnly && !copying && !syncBlocked;
+}
+function bindingMatches(binding) {
+  return binding && binding.uid === account.user.uid && binding.revision === account.revision;
+}
+function scheduleSync(delay = 4000) {
+  if (syncTimer || syncWrite || !eligible()) return;
+  syncTimer = setTimeout(() => { syncTimer = null; flushSync(); }, delay);
+}
+function inspectCheckpoint() {
+  if (!eligible() || syncWrite) return;
+  try {
+    const binding = readBinding(), raw = localStorage.getItem(SAVE_KEY);
+    if (!binding && !account.cloud && !account.cloudRetired) {
+      localStorage.setItem(syncKey, JSON.stringify({uid:account.user.uid, revision:account.revision, syncedAt:null}));
+    } else if (!bindingMatches(binding)) { pauseSync(); return; }
+    if (raw && (!binding || binding.syncedAt !== JSON.parse(raw).savedAt)) {
+      status('Checkpoint queued'); scheduleSync();
+    } else status('On');
+  } catch { pauseSync(); }
+}
+account.localCheckpoint = () => {
+  try {
+    if (!account.user && account.authStatus === 'ready' && readBinding()) {
+      localStorage.setItem(syncKey, JSON.stringify({manual:true})); pauseSync(); return;
+    }
+    inspectCheckpoint();
+  } catch { pauseSync(); }
+};
+account.startingNewCampaign = () => {
+  try { if (account.cloud || readBinding()?.syncedAt != null) {
+    localStorage.setItem(syncKey, JSON.stringify({manual:true})); pauseSync();
+  } } catch { pauseSync(); }
+};
+async function flushSync() {
+  if (!eligible() || syncWrite) return;
+  const epoch = generation;
+  try {
+    const binding = readBinding();
+    if (!bindingMatches(binding)) { pauseSync(); return; }
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) return;
+    const snapshot = JSON.parse(raw);
+    if (!snapshot.savedAt || binding.syncedAt === snapshot.savedAt) return;
+    status('Saving…');
+    const write = api('save', {save:snapshot, revision:binding.revision});
+    syncWrite = write;
+    const data = await write;
+    const currentBinding = readBinding();
+    if (epoch !== generation || currentBinding?.uid !== binding.uid || currentBinding?.revision !== binding.revision || syncBlocked) return;
+    if (account.revision > data.revision) { pauseSync(); return; }
+    account.revision = data.revision; account.cloud = snapshot; account.savedAt = data.savedAt;
+    localStorage.setItem(syncKey, JSON.stringify({uid:account.user.uid, revision:data.revision, syncedAt:snapshot.savedAt}));
+    retryMs = 4000; status('Saved');
+  } catch (error) {
+    if (epoch !== generation) return;
+    if (error.status === 409) { pauseSync(); run(refresh,true); return; }
+    if (error.status && error.status < 500 && ![408,429].includes(error.status)) { pauseSync(); return; }
+    retryMs = Math.min(60000, retryMs * 2); status('Saved on this device · retrying cloud');
+  } finally {
+    syncWrite = null;
+    if (epoch === generation && eligible()) {
+      try {
+        const raw = localStorage.getItem(SAVE_KEY);
+        if (raw && readBinding()?.syncedAt !== JSON.parse(raw).savedAt) scheduleSync(retryMs);
+      } catch { pauseSync(); }
+    } else if (epoch !== generation) inspectCheckpoint();
+  }
+}
+// A second tab can have a different in-memory journey even on the same account.
+addEventListener('storage', event => { if (event.key === SAVE_KEY || event.key === syncKey || event.key === null) pauseSync(); });
+addEventListener('online', inspectCheckpoint);
+function bindCopy(snapshot) {
+  localStorage.setItem(syncKey, JSON.stringify({uid:account.user.uid, revision:account.revision, syncedAt:snapshot.savedAt}));
+  resetSync(); status('Saved');
+}
+async function copyJourney(action) {
+  if (!account.user || !saveReady || globalThis.VoidDevTest?.active) return;
+  const epoch = generation;
+  copying = true;
+  clearTimeout(syncTimer); syncTimer = null;
+  try {
+    if (syncWrite) await syncWrite.catch(() => {});
+    if (epoch !== generation) return;
+    if (action === 'cloud-load') {
+      const restored = C.restore(JSON.stringify(account.cloud));
+      if (!restored) throw new Error('This cloud save is incompatible. Your local progress is unchanged.');
+      globalThis.VoidFlightSession?.end(); state = restored;
+      if (!save()) throw new Error('This browser could not store the cloud journey.');
+      bindCopy(state); current = null; VoidMenu.returnTo = null; hud(); announce('Cloud journey restored.');
+    } else {
+      if (!save()) throw new Error('This browser could not save the current checkpoint.');
+      const snapshot = JSON.parse(localStorage.getItem(SAVE_KEY));
+      const data = await api('save', {save:snapshot, revision:account.revision});
+      if (epoch !== generation) return;
+      account.revision = data.revision; account.cloud = snapshot; account.savedAt = data.savedAt;
+      bindCopy(snapshot); announce('Journey saved to your account.');
+    }
+    accountPage();
+  } catch (error) {
+    if (epoch === generation && error.status === 409) { pauseSync(); await refresh(); }
+    throw error;
+  } finally { copying = false; inspectCheckpoint(); }
+}
 // Handles, email links and Google linking are shared with every District game.
 let identityModule=null;const identity=()=>identityModule??=import('../district-identity.js').catch(error=>{identityModule=null;throw error;});
 // The public handle comes from the handle registry, never from the Firebase display name (a Google account's is a real name).
@@ -12,7 +137,7 @@ async function loadHandle(){
   const user=account.user,epoch=generation,version=handleVersion;if(!user)return;
   try{const mine=await (await identity()).fetchHandle(user);if(epoch!==generation||version!==handleVersion)return;account.handle=mine.handle||null;account.handleNextChange=mine.nextChangeAt||null;}
   catch{if(epoch!==generation||version!==handleVersion)return;account.handle=(await identity()).handleOf(user)||undefined;}
-  render();
+  inspectCheckpoint();render();
 }
 function render(){
   globalThis.VoidMenu?.refreshAccount();
@@ -52,7 +177,8 @@ async function refresh(){
   verifiedUntil=Date.now()+300000;clearTimeout(ownershipTimer);ownershipTimer=setTimeout(()=>{setOwnedGear([]);verifiedUntil=0;},300000);
   clearTimeout(refreshTimer);refreshTimer=setTimeout(()=>{if(epoch===generation&&account.user)run(refresh,true);},240000);
   if(data.developer){const identityEpoch=generation;VoidDevTools.identity((path,body)=>{if(identityEpoch!==generation||!account.user)throw new Error('Sign in again.');return api(path,body);},{uid:account.user?.uid||null});}
-  account.revision=data.revision;account.cloud=data.save;account.cloudRetired=data.retired===true;account.savedAt=data.savedAt;account.character=data.character||null;account.appearance=data.appearance||null;saveReady=true;account.profileReady=true;setOwnedGear(data.owned);render();
+  if(data.revision>=account.revision){account.revision=data.revision;account.cloud=data.save;account.cloudRetired=data.retired===true;account.savedAt=data.savedAt;}
+  account.character=data.character||null;account.appearance=data.appearance||null;saveReady=true;account.profileReady=true;setOwnedGear(data.owned);inspectCheckpoint();render();
 }
 function cloudDescription(){if(account.cloudRetired&&!account.cloud)return 'Your earlier cloud campaign was retired in the District reset. Save this journey to start a new one.';return account.cloud?`${account.cloud.completed} deliveries · ${account.cloud.credits.toLocaleString()} CR · ${account.cloud.cleared?.length||0}/12 new missions`:'No cloud save yet.';}
 function handleField(id,label,action,cta,value=''){
@@ -76,7 +202,7 @@ function accountPage(){
     if(anonymous)body+=`<div class="account-warning"><strong>Handle not secured.</strong> It lives only in this browser. Add an email or Google so you can sign in anywhere. Required before buying equipment.</div>${emailField('SECURE WITH EMAIL')}<div class="account-actions">${button('SECURE WITH GOOGLE','secure-google',true,account.busy||!firebase)}</div>`;
     if(account.character)body+=`<div class="manifest"><h2>YOUR CHARACTER</h2><p>${escapeText(name)} · ${escapeText(account.character.gender)} · ${escapeText(account.character.model)}. This account has one character.</p></div>`;
     else if((!anonymous||account.handle)&&saveReady)body+=`<div class="manifest"><h2>CREATE YOUR CHARACTER</h2><p>Choose one existing District look. Hair and clothing are built into these models; more appearance options need compatible assets.</p><label for="vr-character-model">Look</label> <select id="vr-character-model"><option value="female:district-resident">Female · District resident</option><option value="male:district-smuggler">Male · District smuggler</option>${VoidDevTools.authorized?'<option value="male:admin">Admin · multiplayer control planned</option>':''}</select> ${button('CREATE CHARACTER','create-character',false,account.busy)}</div>`;
-    body+=`<div class="manifest">${row('This browser',state.completed+' deliveries / '+state.credits+' CR')}${row('Cloud save',escapeText(cloudDescription()))}${row('Owned equipment',ownedGear.length+' verified items')}</div><p>Choose when to copy progress between this browser and your account. Start New Campaign replaces the local campaign; it never deletes purchases.</p><div class="account-actions">${button('SAVE THIS JOURNEY TO CLOUD','cloud-save-prompt',false,account.busy||!saveReady)}${button('LOAD CLOUD JOURNEY','cloud-load-prompt',true,account.busy||!account.cloud||!saveReady)}${button('REFRESH / RESTORE PURCHASES','account-refresh',true,account.busy)}${button('SIGN OUT','sign-out',true,account.busy)}</div>`;
+    body+=`<div class="manifest">${row('This browser',state.completed+' deliveries / '+state.credits+' CR')}${row('Cloud save',escapeText(cloudDescription()))}${row('Owned equipment',ownedGear.length+' verified items')}</div><p>Cloud autosave: <strong id="cloud-sync-status">${escapeText(syncStatus)}</strong>. Start New Campaign replaces the local campaign; it never deletes purchases.</p><div class="account-actions">${button('SAVE THIS JOURNEY TO CLOUD','cloud-save-prompt',false,account.busy||!saveReady)}${button('LOAD CLOUD JOURNEY','cloud-load-prompt',true,account.busy||!account.cloud||!saveReady)}${button('REFRESH / RESTORE PURCHASES','account-refresh',true,account.busy)}${button('SIGN OUT','sign-out',true,account.busy)}</div>`;
     if(account.handle)body+=`<details class="account-other"><summary>Change public handle</summary>${handleField('vr-handle-change','New handle','change-handle','CHANGE HANDLE',account.handle)}<small>Handles can be changed once every 30 days. Your progress and purchases are not affected.</small></details>`;
   }
   menuPage('PILOT ACCOUNT','Pilot account',body+`<p class="fine">Cloud saves copy campaign progress only. Paid ownership is checked separately with the server. Your browser save remains available if the account service is offline.</p>`);
@@ -84,6 +210,7 @@ function accountPage(){
 }
 function fieldValue(id){return screen.querySelector('#'+id)?.value.trim()||'';}
 async function afterIdentityChange(){
+  if(lastIdentity!==firebase.auth.currentUser)await receiveIdentity(firebase.auth.currentUser);
   account.user=firebase.auth.currentUser;
   loadHandle();
   try{await confirmCheckout();await refresh();}catch(error){render();}
@@ -110,6 +237,7 @@ function receiveIdentity(user){
   if(lastIdentity===user)return identityWork;
   lastIdentity=user;
   const epoch=++generation;
+  resetSync();
   clearTimeout(ownershipTimer);clearTimeout(refreshTimer);clearTimeout(serviceRetryTimer);
   verifiedUntil=0;account.user=user;account.handle=undefined;account.handleNextChange=null;account.profileReady=false;
   VoidDevTools.identity(null,{uid:user?.uid||null});account.cloud=null;account.character=null;account.appearance=null;account.revision=0;saveReady=false;setOwnedGear([]);render();
@@ -187,15 +315,14 @@ function requestAction(action){
   }
   else if(action==='cloud-save-prompt'&&saveReady){view='save-confirm';menuPage('CLOUD SAVE','Save this <em>journey?</em>',`<p>Copy this browser’s ${state.completed} deliveries and ${state.credits} credits to your account. ${account.cloud?'This replaces your current cloud journey.':'This creates your first cloud save.'}</p>${button('SAVE TO CLOUD','cloud-save')}${button('CANCEL','account',true)}`);}
   else if(action==='cloud-load-prompt'&&account.cloud){view='load-confirm';menuPage('RESTORE JOURNEY','Load your <em>cloud save?</em>',`<p>${escapeText(cloudDescription())}. This replaces the campaign in this browser. Your purchased equipment is unaffected.</p>${button('LOAD CLOUD SAVE','cloud-load')}${button('CANCEL','account',true)}`);}
-  else if(action==='cloud-save')run(async()=>{const epoch=generation;const snapshot=JSON.parse(JSON.stringify(state));const data=await api('save',{save:snapshot,revision:account.revision});if(epoch!==generation)return;account.revision=data.revision;account.cloud=snapshot;account.savedAt=data.savedAt;accountPage();announce('Journey saved to your account.');});
-  else if(action==='cloud-load'&&account.cloud){const restored=C.restore(JSON.stringify(account.cloud));if(!restored){announce(C.isLegacy(account.cloud)?'This cloud save is from before the District reset and has been retired. Your local progress is unchanged.':'This cloud save is incompatible. Your local progress is unchanged.');return;}globalThis.VoidFlightSession?.end();state=restored;save();current=null;VoidMenu.returnTo=null;hud();accountPage();announce('Cloud journey restored.');}
+  else if(action==='cloud-save'||(action==='cloud-load'&&account.cloud))run(()=>copyJourney(action));
 }
 account.request=requestAction;
 // The Developer tools' SIGN IN bar (21 Nov 2026): a forced token refresh and an account check, without leaving the page; Google's popup only when signed out.
 account.reconfirm=async()=>{
   if(account.user){await account.user.getIdToken(true);await refresh();return true;}
   if(!firebase)throw new Error('The sign-in service is still connecting. Try again shortly.');
-  await firebase.signInWithPopup(firebase.auth,firebase.provider);account.user=firebase.auth.currentUser;await refresh();return true;
+  await firebase.signInWithPopup(firebase.auth,firebase.provider);await receiveIdentity(firebase.auth.currentUser);await refresh();return true;
 };
 // First-campaign creation checks the existing account record before offering a
 // new look. A failed lookup must never be treated as proof that the slot is empty.
