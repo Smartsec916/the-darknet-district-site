@@ -61883,7 +61883,7 @@
       "spawn"
     ]
   },
-  "revision": "b0941553c68a6191",
+  "revision": "d7a18a8d761cb562",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -76126,7 +76126,7 @@
     },
     {
       "source": "void-runner/game.js",
-      "line": 62,
+      "line": 63,
       "text": "else if (state.quest === 'return') story += ' “Tell Rook you kept your word,” the receiver says. Time to head back to Meridian.';",
       "kind": "source-reference"
     },
@@ -83957,7 +83957,7 @@
   ],
   "warnings": [],
   "sources": {
-    "void-runner/account.js": "3d25e4ace5843cbd501bf7525f8f8ae3d0e45dc29de6701194012ae844cb0cac",
+    "void-runner/account.js": "e4113fa57d7872e0bf84c8aa3d7b77fcda0e84c249c8f82c3eb98dd1c20636a1",
     "void-runner/achievements.js": "5135c8857ba795e90b6151168c44eb1eb2a75b4a27a2a3536827b04aee4cb74f",
     "void-runner/ad-art.js": "95aa9edc5b00507726638fd58694cf0908e54011690a013bdeb3047f7ccd511b",
     "void-runner/ad-screens-data.js": "5b13747bea7f18ff550dbd856d84d262ecc7341ee1bef68a2db446b7f1e44e50",
@@ -84086,7 +84086,7 @@
     "void-runner/footsteps.js": "5caeb3f07017f1a72a1c91633de003f601104c9997862691e6b8b262ce1ff137",
     "void-runner/frame-timing.js": "e8073ded3fd716a217e0770e96d0612e7a36df133723052fe0c5c871fa0acb24",
     "void-runner/game-clock.js": "3a5769a2bd39929e1b43d05ae58689d13054105bcc5269866553a89a39a494cd",
-    "void-runner/game.js": "0e5411a35607fe1508e66ebc9d479f8326ff43a9e8c4b0647da710f3017c39f8",
+    "void-runner/game.js": "3fa4607e86e6feb3cdd56fe9ac71ad4a295d89bd33573f38038bff67bb364eaf",
     "void-runner/glb-downsizer.js": "b306d69bdbcb49713e9f6ee4eb2f8ae640c6962a492ac8ddfad23121d33df507",
     "void-runner/graphics-prefs.js": "5b0092cbc6e4ed50c21d51bc2856a2caeb0c5957e46cb4415c3f28514d2dd6fe",
     "void-runner/guide-route.js": "db25a16dadf6c3ee3d43f311417c6eba988fedf137c6580e6a396c1ef31bdf60",
