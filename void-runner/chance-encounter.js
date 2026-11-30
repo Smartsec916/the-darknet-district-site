@@ -440,7 +440,6 @@
      !gathering.hosts||Object.keys(gathering.hosts).length!==2||
      !Object.entries(gathering.hosts).every(([id,options])=>ids.has(id)&&validExchange(options))||
      !validExchange(gathering.positionExchanges)))errors.push('Choose two hosts and valid switching dialogue.');
-    if(publishing)errors.push('Cast apartment visits currently require a private playtest.');
    }
    if(node?.kind==='cast'&&node.exchanges!==undefined){
     const rows=new Map((Array.isArray(graph.dialogue)?graph.dialogue:[]).map(row=>[row?.id,row]));

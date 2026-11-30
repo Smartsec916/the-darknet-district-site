@@ -772,7 +772,6 @@
   for(const {figure,clip} of plans)if(clip){if(figure.idle)play(figure,figure.idle);else clip.pause();}
  }
  async function visitCastHome(run,visit){
-  if(!run.private)throw Error('Cast home visits currently require a private playtest.');
   const A=root.VoidApartments,door=A.door(visit.door);
   if(!door||door.scene!==walkingLocation.id)throw Error('The assigned apartment entrance is unavailable in this build.');
   const rows=A.addressRegistry([...(root.VoidMainStory?.trees?.()||[]),...(root.VoidLiveContent?.env?.trees||[])],
@@ -782,13 +781,18 @@
   const unit=record.units.find(unit=>unit.slot===visit.slot);
   if(!unit||record.reserved||unit.residents.length||unit.players.length||occupied.some(home=>home.mission||home.number===unit.number))
    throw Error('This apartment is already assigned. Choose a vacant unit in the encounter editor.');
-  const inst={id:run.graph.id,key:'preview/'+run.graph.id+'/'+unit.id,door:door.id,style:door.style,number:unit.number,
+  const instanceKey=run.private?'preview/'+run.graph.id:'encounter/'+run.token;
+  const inst={id:run.graph.id,key:instanceKey+'/'+unit.id,door:door.id,style:door.style,number:unit.number,
    residenceSlot:unit.slot,locked:false,items:[],residents:[]};
   const offsets=[...run.cast.keys()].map((_,i)=>(i-(run.cast.size-1)/2)*1.1);
   await walkCast(run,offsets.map(offset=>({x:door.front[0]+offset,z:door.front[1]})),visit);
   await until(()=>Math.hypot(walker.x-door.front[0],walker.z-door.front[1])<3,run.signal);
   const enter='Enter '+door.name;
-  if(await prompt(run,door.name,[enter,'Cancel visit'])!==enter){stop(true);run.signal.throwIfAborted();}
+  if(await prompt(run,door.name,[enter,'Cancel visit'])!==enter){
+   const ending=run.graph.nodes.find(node=>node.kind==='end');
+   if(!run.private)await root.VoidConsumableGame.request('chance-encounters/outcome',{id:run.graph.id,run:run.token,outcome:ending.id});
+   stop(true);run.signal.throwIfAborted();
+  }
   run.castTransition=true;
   function clearCast(){for(const {parent} of run.cast.values()){run.owned.delete(parent);parent.dispose();}}
   clearCast();

@@ -1,8 +1,7 @@
 {
   "id": "street-tacos",
   "name": "Street Tacos",
-  "enabled": false,
-  "previewOnly": true,
+  "enabled": true,
   "start": "opening",
   "cast": [
     {

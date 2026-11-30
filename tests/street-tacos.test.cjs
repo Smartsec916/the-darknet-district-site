@@ -29,12 +29,12 @@ test('Street Tacos ships the approved take for every caption and keeps delivery 
  assert.equal(unique.size,84);
 });
 
-test('Street Tacos is a private Low Quay encounter with independent random exchanges',()=>{
+test('Street Tacos can be published in Low Quay with independent random exchanges',()=>{
  assert.equal(draft.name,'Street Tacos');
  assert.equal(draft.playtest.scene,'planet-low-quay');
- assert.equal(draft.enabled,false);
+ assert.equal(draft.enabled,true);
  assert.deepEqual(engine.validate(draft),[]);
- assert.ok(engine.castProblems(draft,true).some(error=>error.includes('private playtests')));
+ assert.deepEqual(engine.castProblems(draft,true),[]);
  for(const [id,count] of [['opening',10],['invite',3],['decline',2]]){
   const node=draft.nodes.find(n=>n.id===id);
   assert.equal(node.exchanges.length,count);

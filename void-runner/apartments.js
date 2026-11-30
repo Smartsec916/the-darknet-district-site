@@ -313,6 +313,11 @@
   const rows=addressRegistry(trees,{...districtPair,...characters});
   if(readProperties)try{
    const assignments=await readProperties();
+   for(const [unit,home] of Object.entries(assignments.encounterHomes||{})){
+    const [,door,slot]=unit.split('/');
+    if(!rows.has(door))rows.set(door,{door,missions:[],apartments:[],residents:[]});
+    for(const resident of home.residents)rows.get(door).residents.push({...resident,slot:Number(slot)});
+   }
    for(const [unit,player] of Object.entries(assignments.units)){
     const [,door,slot]=unit.split('/');
     if(!rows.has(door))rows.set(door,{door,missions:[],apartments:[],residents:[]});

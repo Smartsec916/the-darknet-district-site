@@ -61883,7 +61883,7 @@
       "spawn"
     ]
   },
-  "revision": "fb92294cf470b5a1",
+  "revision": "8b5f8c0ae65d5a56",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -74422,7 +74422,7 @@
     },
     {
       "source": "void-runner/apartments.js",
-      "line": 406,
+      "line": 411,
       "text": "const PATCH_SHIFT={open:600,breakStart:840,breakEnd:900,close:120,x:49.8,z:-79.9,yaw:Math.PI*.5,greetingCooldown:60};",
       "kind": "source-reference"
     },
@@ -75160,13 +75160,13 @@
     },
     {
       "source": "void-runner/chance-encounter-game.js",
-      "line": 1031,
+      "line": 1035,
       "text": "const rows=api.dialogueSections(graph)[preview.section];",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-game.js",
-      "line": 1033,
+      "line": 1037,
       "text": "errors.push(...api.previewSoundProblems(graph,preview.section,rows,new Map(graph.dialogue.map(row=>[row.id,row])),preview.target));",
       "kind": "source-reference"
     },
@@ -75298,37 +75298,37 @@
     },
     {
       "source": "void-runner/chance-encounter.js",
-      "line": 446,
+      "line": 445,
       "text": "const rows=new Map((Array.isArray(graph.dialogue)?graph.dialogue:[]).map(row=>[row?.id,row]));",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter.js",
-      "line": 448,
+      "line": 447,
       "text": "errors.push('Choose valid dialogue actions for each exchange in '+node.id+'.');",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter.js",
-      "line": 468,
+      "line": 467,
       "text": "const errors=[...dialogueProblems(encounter||{}),...animationSpeedProblems(encounter),...castProblems(encounter),...(sounds?soundProblems(encounter):[])],nodes=encounter?.nodes;",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter.js",
-      "line": 540,
+      "line": 539,
       "text": "if(graph?.id!=='dropped-cardkey'||graph.waitingDialogueConfigured===true||!Array.isArray(graph.dialogue)||graph.dialogue.some(l=>l.id.startsWith('lace_wait_'))||graph.dialogue.length>=100)return graph;",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter.js",
-      "line": 541,
+      "line": 540,
       "text": "return {...graph,dialogue:[...graph.dialogue,{id:'lace_wait_01',speaker:'lace',text:'Still with me? Tell me what you want to do.',tags:'',delay:12,animation:''}]};",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter.js",
-      "line": 543,
+      "line": 542,
       "text": "const api={kinds,startTriggers,isVisitTrigger,validate,spokenText,lineSeconds,timing,soundLists,soundProblems,previewSoundProblems,importedSoundHash,playSound,soundTimeline,withSounds,soundsFor,castLocations,matchesScene,castProblems,castAsset,castExchange,validAnimationSpeed,animationSpeedProblems,createRun,withWaitingDialogue,dialogueSections,playlist,playlistSegments,runPlaylist,completionOptions,branchPlaylist,isRepeat,chooseBranch};",
       "kind": "source-reference"
     },
@@ -83968,7 +83968,7 @@
     "void-runner/apartment-build.js": "6db42f7a6df1d68df515a96fb79e14d000d9dc18e0c6d0654edba7c04ae8957a",
     "void-runner/apartment-editor.js": "6d5e79bd640c23ace2a457540a08533e743f72026263720603f8a6c38e317c66",
     "void-runner/apartment-integration.js": "8212ac88c33105d6731b6ad30d9a0e58dce1126a717025bce8b4cf0b91db7563",
-    "void-runner/apartments.js": "579c581f4562b911e136ed41813fd73b05eacfecc303d4bbbb13cf276fef3e48",
+    "void-runner/apartments.js": "cbe66ed5f03054f76981470188692a0aebe9cee7b5ca2fe2943b0341e406d6e8",
     "void-runner/area-ambience.js": "e3bd81c09e2ca25923b52fdb6f5914a8f5ea6e8219712885f2941942848c804a",
     "void-runner/area-map.js": "900ee4fc782a339ccaee6393b3643f214869263c22657ac1cce7d7a64f89125d",
     "void-runner/asset-pipeline.js": "617af55e65b40c217183e56a5e8c6814fbef35d07dbaf1c5cb6534e40d54a4a4",
@@ -83986,8 +83986,8 @@
     "void-runner/catalog-shop.js": "515cec09499bea9b9d9aaffb9b6f03ff8684bcea24d825d85cf70d711c118077",
     "void-runner/chance-crossing.js": "9537b3ac79687f7ae96d5a8520ac431fe0ba2c401cb25010763eadb6733bc19b",
     "void-runner/chance-encounter-editor.js": "5ec637c22c4d7fb5fd57d5d78a41e3a96e84b89499add4d5a635d8083d9551fa",
-    "void-runner/chance-encounter-game.js": "60cf3f7a4877d0d04cf8ef61acc3623cf7268713d051cf7ecd92c687fe51b0ed",
-    "void-runner/chance-encounter.js": "44c52a2b2af4bf6f856835f96c4763b2bad5b11dab2ddec565a47b723eca450e",
+    "void-runner/chance-encounter-game.js": "3e68cd31f65f3e70ae1a04e896eaf17241f33483b27271e8ac4a706a0d3fc39c",
+    "void-runner/chance-encounter.js": "f9ef3e73254f3aaac4e5e8985a5be38cd181847d912dc8fe1be0701acd5928c1",
     "void-runner/character-appearance.js": "ca0215d4a126e1964ea6d217e2eff83af987306a73f5586e5780389d21afe8a9",
     "void-runner/character-assembler.js": "428de97795e2d6dd0add2a0cb608b262da8ec906459076dcf67f29e85cc2e42c",
     "void-runner/character-catalog.js": "fcae3cf68e6facdb3aeaf521e27f2d336ed939f8a7eef386b72e2924b9b05057",

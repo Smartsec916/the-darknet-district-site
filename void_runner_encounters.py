@@ -214,7 +214,8 @@ def validate(graph):
         if start.get('scene') not in ('sacramento', 'darknet-district', 'planet-low-quay') or not isinstance(cast, list):
             raise DraftError('Choose an encounter location and cast.')
         ids = set()
-        models = items.inventory()['madeCharacters']['models'] if cast else {}
+        from void_runner_live_content import _published_inventory
+        models = _published_inventory(dict(enumerate(cast)), items.inventory())['madeCharacters']['models'] if cast else {}
         for actor in cast:
             if not isinstance(actor, dict) or not identifier(actor.get('id')) or actor['id'] in ids:
                 raise DraftError('Give each cast member a unique NPC ID.')
@@ -307,6 +308,14 @@ def validate(graph):
             raise DraftError('Choose a cast member for '+node['id']+'.')
         if node['kind'] == 'animation' and node.get('action') not in ('stumble', 'release', 'roleplay'):
             raise DraftError('Choose a supported animation action for '+node['name']+'.')
+        if 'visit' in node:
+            visit = node['visit']
+            if node['kind'] != 'cast' or not isinstance(visit, dict) or not identifier(visit.get('door')):
+                raise DraftError('Choose a registered residential entrance for the cast.')
+            door = items.inventory()['apartments']['doors'].get(visit['door'], {})
+            if (door.get('family') != 'city' or not _int(visit.get('slot'), 0, 9)
+                    or start.get('scene') != 'planet-low-quay' or door.get('quarter') != 'low-quay'):
+                raise DraftError('Choose a residential unit reachable from the encounter.')
         by_id[node['id']] = node
     if not identifier(graph.get('start')) or graph['start'] not in by_id:
         raise DraftError('Choose a starting node.')
@@ -391,6 +400,10 @@ def edit(db, user, body):
         if record.get('revision', 0) != body['revision']:
             raise DraftError('Another editor changed this encounter. Reload before saving.', 409)
         revision = body['revision'] + 1
+        next_live = graph if action == 'publish' else {}
+        if action != 'save' and any(n.get('visit') for g in (record.get('live') or {}, next_live) for n in g.get('nodes', [])):
+            from void_runner_properties import update_encounter_homes
+            update_encounter_homes(db, tx, user, body['id'], graph if action == 'publish' else None)
         if action == 'delete':
             # Keep a revision tombstone so old drafts cannot recreate a deleted encounter.
             record = {'id': body['id'], 'revision': revision, 'deleted': True}
