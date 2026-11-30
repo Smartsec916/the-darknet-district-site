@@ -23,7 +23,9 @@
   return closest;
  }
  /* The marker (a route id from destinations()) that leads toward place id from where the player is; null when there is none (unknown system, the place itself). */
- function markerFor(s,id,U=Uof(),act){if(!id||!U.locations[id]||id===s.location)return null;const hop=U.nextHop(s.location,id),list=shownList(s,U,act);return list.includes(hop)?hop:null;}
+ function markerFor(s,id,U=Uof(),act){if(!id||!U.locations[id]||id===s.location)return null;const hop=U.nextHop(s.location,id),list=shownList(s,U,act);
+  if(U.system(hop)!==U.system(id)&&!s.universe?.discoveredSystems?.includes(U.system(id))&&!s.universe?.discoveredLocations?.includes(id))return null;
+  return list.includes(hop)?hop:null;}
  /* What the Map app lists in flight. kind: 'station' | 'planet' | 'warp' (the jump to another system's hub). */
  function entries(s,U=Uof(),act){const here=U.system(s.location),N=Nav(),routeOnly=!!N&&N.mode(s,act||[])==='route',known=routeOnly?[]:s.universe?.discoveredLocations||[],out=[];
   for(const id of shownList(s,U,act)){const other=U.system(id)!==here,l=U.locations[id]||{};out.push({id,name:nameOf(U,id),system:U.system(id),systemName:U.systems[U.system(id)]?.name||'',kind:other?'warp':l.type==='anchorage'?'anchorage':(l.surface||l.planet)?'planet':'station',marker:id,direct:true});}
@@ -74,13 +76,14 @@
   const pilots=root.VoidRemotePlayers?.arrivalPilots||[];
   const placeStatus=id=>s.location===id?' · you are here':s.universe.discoveredLocations.includes(id)?'':' · locked';
   const universe=Object.entries(U.systems).map(([key,region])=>{
-   const local=key===U.system(s.location),accessible=local||list.some(e=>e.id===region.arrival);
+   const local=key===U.system(s.location),hop=U.nextHop(s.location,region.arrival);
+   const accessible=s.universe.discoveredSystems.includes(key)&&list.some(e=>e.id===hop);
    const bodies=Object.values(U.planets).filter(p=>p.system===key);
    const lines=bodies.map(p=>{
     return '<li>◉ '+esc(p.name)+(p.provisional?' (provisional)':'')+'<ul><li>⌑ '+esc(p.settlement)+' · '+esc(p.facility)+placeStatus(p.pad)+'</li><li>▣ '+esc(nameOf(U,p.orbital))+placeStatus(p.orbital)+'</li></ul></li>';
    }).join('');
    const other=Object.entries(U.locations).filter(([,p])=>p.system===key&&!p.parentPlanet&&p.type!=='arrival').map(([id,p])=>'<li>'+(p.type==='anchorage'?'◇ ':'▣ ')+esc(nameOf(U,id))+' · '+esc(p.type)+placeStatus(id)+'</li>').join('');
-   return '<details'+(local?' open':'')+'><summary>◎ '+esc(region.name)+' · '+esc(region.ownerFaction||'Independent')+(local?' · here':accessible?'':' · locked')+'</summary><p>✧ '+esc(region.name)+' arrival · open space'+(s.location===region.arrival?' · you are here':'')+'</p><ul>'+lines+other+'</ul></details>';
+   return '<details'+(local?' open':'')+'><summary>◎ '+esc(region.name)+' · '+esc(region.ownerFaction||'Independent')+(local?' · here':accessible?(hop===region.arrival?'':' · via '+esc(nameOf(U,hop))):' · locked')+'</summary><p>✧ '+esc(region.name)+' arrival · open space'+(s.location===region.arrival?' · you are here':'')+'</p><ul>'+lines+other+'</ul></details>';
   }).join('');
   return (pilots.length?'<p>Other pilots at this arrival point · '+pilots.map(esc).join(', ')+'</p>':'')+'<details><summary>Universe map</summary>'+universe+'</details><div class="pd-note">FLIGHT NAVIGATION · '+esc(here.toUpperCase())+' · choose a place: its marker gets a <b style="color:'+BLUE+'">blue ■ square</b>. A mission in another system marks its warp marker with a <b style="color:'+YELLOW+'">yellow ◆ square</b>. Fly into a marker to set course.</div>'
    +(navMode==='route'?'<div class="pd-note" data-nav-mode="route">ROUTE ONLY · the markers on the way to your mission, and the way home. Other locations are added when you receive their nav data.</div>':navMode==='known'?'<div class="pd-note" data-nav-mode="known">KNOWN PLACES · the places you have already found. Other locations are added when you receive their nav data.</div>':'<div class="pd-note" data-nav-mode="full">ALL LOCATIONS · nav data received.</div>')

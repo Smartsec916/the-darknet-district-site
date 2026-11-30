@@ -193,5 +193,115 @@
     "key": "sha256/c6be2bf66e0020cb0c8b1d8963f89edaa5c30a15d484dd7e54d3ca4a6e264697/vesper-workshop.glb",
     "size": 2236376,
     "sha256": "c6be2bf66e0020cb0c8b1d8963f89edaa5c30a15d484dd7e54d3ca4a6e264697"
+  },
+  "void-runner/assets/models/district-props/district-bar-stool.glb": {
+    "key": "sha256/d2346d43052d738cc691581bd41ff86a1412e365dbea4bb1687f359e7a4634f7/district-bar-stool.glb",
+    "size": 624688,
+    "sha256": "d2346d43052d738cc691581bd41ff86a1412e365dbea4bb1687f359e7a4634f7"
+  },
+  "void-runner/assets/models/district-props/district-flashlight.glb": {
+    "key": "sha256/1faa0bf5bc66743989a5b83a8fe70e27e911b613967ea76988cd68e1c2a49449/district-flashlight.glb",
+    "size": 296812,
+    "sha256": "1faa0bf5bc66743989a5b83a8fe70e27e911b613967ea76988cd68e1c2a49449"
+  },
+  "void-runner/assets/models/district-props/district-o2-station.glb": {
+    "key": "sha256/92d29b0a59271061dab6e140bc3dd1afcaf77c7964c5019f61ee596394f1276b/district-o2-station.glb",
+    "size": 923516,
+    "sha256": "92d29b0a59271061dab6e140bc3dd1afcaf77c7964c5019f61ee596394f1276b"
+  },
+  "void-runner/assets/models/district-props/district-o2-tank.glb": {
+    "key": "sha256/d4f9818dd6afe2f43612f442e1786743092cd79a0d834e26f9d272eeb11c03ae/district-o2-tank.glb",
+    "size": 989812,
+    "sha256": "d4f9818dd6afe2f43612f442e1786743092cd79a0d834e26f9d272eeb11c03ae"
+  },
+  "void-runner/assets/models/district-props/district-pistol.glb": {
+    "key": "sha256/bff1e1ef5c10ca33f8c8bcc770f0c87d48f2d66a43d6808acb31482348574dd5/district-pistol.glb",
+    "size": 340960,
+    "sha256": "bff1e1ef5c10ca33f8c8bcc770f0c87d48f2d66a43d6808acb31482348574dd5"
+  },
+  "void-runner/assets/models/district-props/district-radio.glb": {
+    "key": "sha256/5e39b27cd6ba8267c1feaa4bf7f40576bb86c6f6cfdf53f44cb0f52c50517303/district-radio.glb",
+    "size": 375592,
+    "sha256": "5e39b27cd6ba8267c1feaa4bf7f40576bb86c6f6cfdf53f44cb0f52c50517303"
+  },
+  "void-runner/assets/models/district-props/district-vr-headset.glb": {
+    "key": "sha256/6209fddeaee09d16efd68ce5b34be8ec707f9487a30c4c6ac5babc5f6df07045/district-vr-headset.glb",
+    "size": 707728,
+    "sha256": "6209fddeaee09d16efd68ce5b34be8ec707f9487a30c4c6ac5babc5f6df07045"
+  },
+  "void-runner/assets/models/low-quay/high-speed-rail-cab.glb": {
+    "key": "sha256/15b1d0392b5de089985e8d2bd2f781d005e3a623966a190ceee8de5a752371c9/high-speed-rail-cab.glb",
+    "size": 13196,
+    "sha256": "15b1d0392b5de089985e8d2bd2f781d005e3a623966a190ceee8de5a752371c9"
+  },
+  "void-runner/assets/models/low-quay/plugplay-facade.glb": {
+    "key": "sha256/31d452e2c41c33a056c790feeace5d604bfe29e019ffcb22a49d07efb2acb0ae/plugplay-facade.glb",
+    "size": 2400252,
+    "sha256": "31d452e2c41c33a056c790feeace5d604bfe29e019ffcb22a49d07efb2acb0ae"
+  },
+  "void-runner/assets/models/low-quay/quay-terminal.glb": {
+    "key": "sha256/4acdbb870c4022a2ddca0987f0b389a10345678b641ca5fba35b10bf6d85e9c8/quay-terminal.glb",
+    "size": 69196,
+    "sha256": "4acdbb870c4022a2ddca0987f0b389a10345678b641ca5fba35b10bf6d85e9c8"
+  },
+  "void-runner/assets/models/low-quay/robot-base.glb": {
+    "key": "sha256/045b8c68db6b874a87836b651668773958a5c472d08b059e1e52802d0e1fba96/robot-base.glb",
+    "size": 52264,
+    "sha256": "045b8c68db6b874a87836b651668773958a5c472d08b059e1e52802d0e1fba96"
+  },
+  "void-runner/assets/models/low-quay/robot-carriage.glb": {
+    "key": "sha256/caf24adc9c69dd1e01be20a834193b029b6d2a42a196e94d7fe92eec3e4b7944/robot-carriage.glb",
+    "size": 30564,
+    "sha256": "caf24adc9c69dd1e01be20a834193b029b6d2a42a196e94d7fe92eec3e4b7944"
+  },
+  "void-runner/assets/models/low-quay/robot-fore.glb": {
+    "key": "sha256/9025bca98cd2677d2aa7bfb70c9a4e3eacd5652698930b4f1ea731641ecef8bf/robot-fore.glb",
+    "size": 29732,
+    "sha256": "9025bca98cd2677d2aa7bfb70c9a4e3eacd5652698930b4f1ea731641ecef8bf"
+  },
+  "void-runner/assets/models/low-quay/robot-gripper.glb": {
+    "key": "sha256/244aea3538811f2293f0cdf6cc4614e32e4f3b055d6257b97c0d3d61805792e2/robot-gripper.glb",
+    "size": 18184,
+    "sha256": "244aea3538811f2293f0cdf6cc4614e32e4f3b055d6257b97c0d3d61805792e2"
+  },
+  "void-runner/assets/models/low-quay/robot-ladle.glb": {
+    "key": "sha256/d4a362ce47eca0658f2e921ee16ea06c92e9be8429ae77327141c4012b7adf84/robot-ladle.glb",
+    "size": 16940,
+    "sha256": "d4a362ce47eca0658f2e921ee16ea06c92e9be8429ae77327141c4012b7adf84"
+  },
+  "void-runner/assets/models/low-quay/robot-rail.glb": {
+    "key": "sha256/ed5596e0fb75f5faf948b7aceae455acfc151af78b325f630424627b44696891/robot-rail.glb",
+    "size": 5960,
+    "sha256": "ed5596e0fb75f5faf948b7aceae455acfc151af78b325f630424627b44696891"
+  },
+  "void-runner/assets/models/low-quay/robot-spatula.glb": {
+    "key": "sha256/3265edbc8306be2b36634ce28129e7672fa30f137dba176db0f8a2fbc3d64b50/robot-spatula.glb",
+    "size": 11772,
+    "sha256": "3265edbc8306be2b36634ce28129e7672fa30f137dba176db0f8a2fbc3d64b50"
+  },
+  "void-runner/assets/models/low-quay/robot-upper.glb": {
+    "key": "sha256/d78869f20835e7b35721cb8b7bb75024944a41ceea4cd25bd5292284be82abba/robot-upper.glb",
+    "size": 19232,
+    "sha256": "d78869f20835e7b35721cb8b7bb75024944a41ceea4cd25bd5292284be82abba"
+  },
+  "void-runner/assets/models/low-quay/taco-socket-canopy.glb": {
+    "key": "sha256/b6602b39ca89bfaf8557e4c0f8f5940194445ee7812f7fd6ed01ad99840c9100/taco-socket-canopy.glb",
+    "size": 45652,
+    "sha256": "b6602b39ca89bfaf8557e4c0f8f5940194445ee7812f7fd6ed01ad99840c9100"
+  },
+  "hotel-headshots/assets/guest-a.glb": {
+    "key": "sha256/d09b124f7bc290774564a71eba9246ad795ebb9ee0232d178cafa2ad483b205d/guest-a.glb",
+    "size": 4787808,
+    "sha256": "d09b124f7bc290774564a71eba9246ad795ebb9ee0232d178cafa2ad483b205d"
+  },
+  "hotel-headshots/assets/guest-b.glb": {
+    "key": "sha256/361ada181a80b0a3ab6410618506e71ef6729976da693d2ed5e88fdddc944c0a/guest-b.glb",
+    "size": 4912540,
+    "sha256": "361ada181a80b0a3ab6410618506e71ef6729976da693d2ed5e88fdddc944c0a"
+  },
+  "hotel-headshots/assets/guest-c.glb": {
+    "key": "sha256/8d65c7183b8c25b4bba1b63df7506cdaad490239c11b391c29cf41edee98ecfc/guest-c.glb",
+    "size": 4716804,
+    "sha256": "8d65c7183b8c25b4bba1b63df7506cdaad490239c11b391c29cf41edee98ecfc"
   }
 }

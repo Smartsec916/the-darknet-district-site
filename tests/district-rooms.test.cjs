@@ -1,5 +1,6 @@
 /* The District's rebuilt rooms (district-rooms.js; the owner, 16 Nov 2026): the data behind the vending machines, the store counter's display cases and the oxygen bar. */
 'use strict';
+const {readAsset}=require('./published-asset-fixture.cjs');
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const R=require('../void-runner/district-rooms.js'),N=require('../void-runner/neochinatown.js'),read=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8');
 // a solid of the layout (world metres) against a rectangle given in the District's own metres
@@ -72,11 +73,11 @@ test('the arcade keeps a poster for every playable game and none for a game that
  assert.deepEqual(R.CAMPAIGN.screens.filter(s=>s.replaces).map(s=>s.replaces).sort(),not);assert.equal(N.arcade.length,5,'every cabinet is still there');
  const half=R.CAMPAIGN.w/2+R.CAMPAIGN.frame;for(const [x,wall] of [[-6,'arc-north'],[-4.4,'arc-south']])for(const sc of R.CAMPAIGN.screens.filter(s=>s.wall===wall))assert.ok(Math.abs(sc.x-x)>half+.5+.2,'clear of the poster beside it');
 });
-test('the modelled props: each has its file, a size and a built prop to fall back on; Low never loads one',()=>{
+test('the modelled props: each has its file, a size and a built prop to fall back on; Low never loads one',async()=>{
  const names=Object.keys(R.PROPS);assert.deepEqual(names.slice().sort(),['bar-stool','flashlight','o2-station','o2-tank','pistol','radio','vr-headset']);
  const src=read('void-runner/district-rooms.js');
- for(const n of names){const p=R.PROPS[n],file=path.join(__dirname,'..','void-runner',R.propFile(n));assert.ok(fs.existsSync(file),n+': file');const size=fs.statSync(file).size;assert.ok(size>50e3&&size<1.5e6,n+': a web-sized file ('+size+')');
-  const b=fs.readFileSync(file),json=JSON.parse(b.subarray(20,20+b.readUInt32LE(12)).toString('utf8'));assert.ok(!(json.extensionsUsed||[]).some(e=>/draco|meshopt/.test(e)&&e!=='EXT_meshopt_compression'),n+': no compressed geometry the game cannot decode (lossless meshopt is decoded locally since 18 Nov 2026)');
+ for(const n of names){const p=R.PROPS[n],file=path.join(__dirname,'..','void-runner',R.propFile(n));const b=await readAsset(file),size=b.length;assert.ok(size>50e3&&size<1.5e6,n+': a web-sized file ('+size+')');
+  const json=JSON.parse(b.subarray(20,20+b.readUInt32LE(12)).toString('utf8'));assert.ok(!(json.extensionsUsed||[]).some(e=>/draco|meshopt/.test(e)&&e!=='EXT_meshopt_compression'),n+': no compressed geometry the game cannot decode (lossless meshopt is decoded locally since 18 Nov 2026)');
   const tris=json.meshes.reduce((a,m)=>a+m.primitives.reduce((s,q)=>s+json.accessors[q.indices].count/3,0),0);assert.ok(tris>500&&tris<=12500,n+': triangles '+tris);
   assert.ok(['x','y','z'].includes(p.fit[0])&&p.fit[1]>.05&&p.fit[1]<2,n+': size');assert.ok(src.includes("prop('"+n+"',")||src.includes('prop(it.kind,'),n+': placed');}
  for(const k of ['pistol','radio','flashlight'])assert.ok(R.ITEMS.some(i=>i.kind===k),k+' is a kind of goods the counter already shows');

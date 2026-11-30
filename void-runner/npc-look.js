@@ -18,12 +18,13 @@
  root.VoidNPCLook=api;
  let B=null,M=null,qT=null,ID=null;   // Babylon is loaded after the game scripts: taken when the first 3D scene appears
  let scene=null,before=null,after=null,current=null,lastWho=null,lastPlace=null,missed=null,last=performance.now();
+ const encounterFigures=new WeakSet();
  const isPlayer=n=>/^remote-player:|^player|avatar|walker/i.test(n?.name||'');
  // VR companions (vr-suite.js) have their own attention pass; a second head turn on top of it would fight it. Never theirs (17 Nov 2026).
  const isCompanion=n=>{for(let p=n;p;p=p.parent)if(p.metadata?.companion)return true;return false;};
- function figures(sc){const out=[];for(const n of [...sc.transformNodes,...sc.meshes])if(n.metadata?.character&&!n.isDisposed()&&n.isEnabled()&&!isPlayer(n)&&!isPlayer(n.parent)&&!isCompanion(n))out.push(n);return out;}
- function bonesOf(node){const found={};for(const t of node.getDescendants(false)){if(!t.rotationQuaternion&&!(t instanceof B.TransformNode))continue;for(const [b] of CHAIN)if(!found[b]&&new RegExp('(^|[:_ .|])'+b+'$').test(t.name))found[b]=t;}
-  if(!found.Head)for(const m of node.getChildMeshes(false)){const sk=m.skeleton;if(!sk)continue;for(const [b] of CHAIN){const bone=!found[b]&&sk.bones.find(x=>new RegExp('(^|[:_ .|])'+b+'$').test(x.name)),tn=bone?.getTransformNode?.();if(tn)found[b]=tn;}if(found.Head)break;}
+ function figures(sc){const out=[];for(const n of [...sc.transformNodes,...sc.meshes])if(n.metadata?.character&&!encounterFigures.has(n)&&!n.isDisposed()&&n.isEnabled()&&!isPlayer(n)&&!isPlayer(n.parent)&&!isCompanion(n))out.push(n);return out;}
+ function bonesOf(node){const found={};for(const t of node.getDescendants(false)){if(!t.rotationQuaternion&&!(t instanceof B.TransformNode))continue;for(const [b] of CHAIN)if(!found[b]&&new RegExp('(^|mixamorig|[-:_ .|])'+b+'$','i').test(t.name))found[b]=t;}
+  if(!found.Head)for(const m of node.getChildMeshes(false)){const sk=m.skeleton;if(!sk)continue;for(const [b] of CHAIN){const bone=!found[b]&&sk.bones.find(x=>new RegExp('(^|mixamorig|[-:_ .|])'+b+'$','i').test(x.name)),tn=bone?.getTransformNode?.();if(tn)found[b]=tn;}if(found.Head)break;}
   for(const b of Object.keys(found))if(!found[b].rotationQuaternion)found[b].rotationQuaternion=B.Quaternion.FromEulerVector(found[b].rotation);
   return found.Head?found:null;}
  // The speaker's figure in the current scene.
@@ -35,8 +36,8 @@
  function bodyYawOf(node){const f=B.Vector3.TransformNormal(new B.Vector3(0,0,1),node.getWorldMatrix());return Math.atan2(f.x,f.z);}
  const refresh=b=>{const chain=[];for(let n=b;n;n=n.parent)chain.unshift(n);for(const n of chain)n.computeWorldMatrix(true);};
  function start(node){const bones=bonesOf(node);if(!bones)return null;return {node,bones,weight:0,yaw:0,pitch:0,body:0,axis:null,applied:new Map(),bodySet:null};}
- function undo(){if(!current)return;for(const [b,q] of current.applied){q.conjugateToRef(qT);qT.multiplyToRef(b.rotationQuaternion,qT);b.rotationQuaternion.copyFrom(qT);}current.applied.clear();
-  const n=current.node;if(current.bodySet&&!n.rotationQuaternion&&Math.abs(n.rotation.y-current.bodySet.to)<1e-6)n.rotation.y=current.bodySet.from;current.bodySet=null;}
+ function undo(c=current){if(!c)return;for(const [b,q] of c.applied){q.conjugateToRef(qT);qT.multiplyToRef(b.rotationQuaternion,qT);b.rotationQuaternion.copyFrom(qT);}c.applied.clear();
+  const n=c.node;if(c.bodySet&&!n.rotationQuaternion&&Math.abs(n.rotation.y-c.bodySet.to)<1e-6)n.rotation.y=c.bodySet.from;c.bodySet=null;}
  function apply(dt){
   const who=wanted(),cam=scene.activeCamera;
   if(!who)missed=null;
@@ -45,11 +46,14 @@
   if(!current||!cam)return;
   if(current.node.isDisposed()||current.bones.Head.isDisposed?.()){current=null;missed=null;return;}   // the figure was replaced (a model arriving late): found again next frame
   const c=current,active=!!who&&!c.release&&c.who===who;
+  if(!active&&c.weight<.01){current=null;return;}
+  pose(c,cam,active,dt,true);
+ }
+ function pose(c,cam,active,dt,turnBody){
   const head=c.bones.Head;refresh(head);const hp=head.getAbsolutePosition(),bodyYaw=bodyYawOf(c.node),eye=cam.globalPosition;
   const a=aim(bodyYaw,hp,eye);c.weight=ease(c.weight,active?1:0,active?3.5:2.5,dt);c.yaw=ease(c.yaw,active?a.yaw:0,6,dt);c.pitch=ease(c.pitch,active?a.pitch:0,6,dt);c.body=ease(c.body,active?a.body:0,2.5,dt);
-  if(!active&&c.weight<.01){current=null;return;}
   // The figure turns a little toward you when you are well round to one side.
-  if(!c.node.rotationQuaternion&&Math.abs(c.body)>1e-4){const from=c.node.rotation.y,to=from+c.body*c.weight;c.node.rotation.y=to;c.bodySet={from,to};c.node.computeWorldMatrix(true);}
+  if(turnBody&&!c.node.rotationQuaternion&&Math.abs(c.body)>1e-4){const from=c.node.rotation.y,to=from+c.body*c.weight;c.node.rotation.y=to;c.bodySet={from,to};c.node.computeWorldMatrix(true);}
   const yawNow=bodyYawOf(c.node);
   // The head's own forward axis: of its six local axes, the one that points most nearly where the body faces (found once, in the clip's pose).
   // A Mixamo rig (Admin, the crowd and assembler figures) faces along the head bone's own +Z. Measuring it from the pose picked an ear when the idle clip had the head turned.
@@ -67,16 +71,42 @@
   const f2=forward(),to=eye.subtract(head.getAbsolutePosition()).normalize();
   c.debug={axis:c.axis.asArray(),yaw:c.yaw,pitch:c.pitch,weight:c.weight,body:c.body,offset:a.offset,miss:Math.acos(Math.max(-1,Math.min(1,B.Vector3.Dot(f2,to))))/DEG};
  }
+ // Encounter hosts share the speaker rig solver, without turning their body off its walking path.
+ api.trackEncounter=function(node,usingSelectedAnimation){
+  initialize();
+  if(!B||node.isDisposed())return;
+  const c=start(node);if(!c)return;
+  const sc=node.getScene();encounterFigures.add(node);
+  const before=sc.onBeforeAnimationsObservable.add(()=>undo(c));
+  let previous=performance.now();
+  const after=sc.onAfterAnimationsObservable.add(()=>{
+   const now=performance.now(),dt=Math.min(.1,(now-previous)/1000);previous=now;
+   const cam=sc.activeCamera;
+   if(!cam||!node.isEnabled()||usingSelectedAnimation()){
+    c.weight=c.yaw=c.pitch=c.body=0;
+    return;
+   }
+   const eye=cam.globalPosition,at=node.getAbsolutePosition();
+   const dx=eye.x-at.x,dz=eye.z-at.z;
+   const near=Math.hypot(dx,dz)<7&&Math.abs(wrap(Math.atan2(dx,dz)-bodyYawOf(node)))<Math.PI*.7;
+   if(near||c.weight>.01)pose(c,cam,near,dt,false);
+  });
+  node.onDisposeObservable.addOnce(()=>{
+   sc.onBeforeAnimationsObservable.remove(before);sc.onAfterAnimationsObservable.remove(after);
+   encounterFigures.delete(node);
+  });
+ };
  // Who should be looking: the current line's speaker in a walking conversation (and while its choice is on screen).
  function wanted(){try{const open=typeof walkingLocation!=='undefined'&&walkingLocation&&typeof walker!=='undefined'&&walker;if(!open)return null;
   if(typeof speech!=='undefined'&&speech?.lines?.[speech.index]){lastWho=speech.lines[speech.index].who;return lastWho;}
   return root.VoidConversationUI?.isOpen?lastWho:null;}catch{return null;}}
+ function initialize(){if(!B&&root.BABYLON){B=root.BABYLON;M=new B.Matrix();qT=new B.Quaternion();ID=B.Quaternion.Identity();}}
  function attach(sc){if(scene===sc)return;try{if(scene&&!scene.isDisposed){scene.onBeforeAnimationsObservable.remove(before);scene.onAfterAnimationsObservable.remove(after);}}catch{}
   scene=sc;current=null;missed=null;if(!sc)return;
   before=sc.onBeforeAnimationsObservable.add(()=>{try{undo();}catch(e){current=null;}});
   after=sc.onAfterAnimationsObservable.add(()=>{const now=performance.now(),dt=Math.min(.1,(now-last)/1000);last=now;try{apply(dt);}catch(e){console.warn('[VOID npc look]',e);current=null;}});}
  // The interaction the player used last: finds a speaker whose line name is not its figure's id (Bartender).
  if(typeof talk==='function'){const prior=talk;talk=function(...args){try{const t=typeof walkTarget!=='undefined'&&walkTarget;lastPlace=t?{x:t.position[0],z:t.position[2]}:null;}catch{lastPlace=null;}return prior.apply(this,args);};}
- if(typeof update==='function'){const prior=update;update=function(...args){const r=prior(...args);try{const sc=root.VoidBabylon?.scene||null;if(sc&&!B&&root.BABYLON){B=root.BABYLON;M=new B.Matrix();qT=new B.Quaternion();ID=B.Quaternion.Identity();}if(sc!==scene&&B)attach(sc&&!sc.isDisposed?sc:null);}catch{}return r;};}
+ if(typeof update==='function'){const prior=update;update=function(...args){const r=prior(...args);try{const sc=root.VoidBabylon?.scene||null;if(sc)initialize();if(sc!==scene&&B)attach(sc&&!sc.isDisposed?sc:null);}catch{}return r;};}
  Object.defineProperty(api,'current',{get(){return current?{who:current.who,character:current.node.metadata?.character,...current.debug}:null;}});
 })(globalThis);

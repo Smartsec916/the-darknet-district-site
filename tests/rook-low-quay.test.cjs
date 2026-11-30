@@ -21,8 +21,8 @@ test('one reachability rule: undiscovered Low Quay is skipped by both boards, di
  for(const s of [a,b]){assert.equal(C.rookReachable(s,'low-quay'),false);assert.ok(!C.districtPool(s).includes('low-quay'));
   assert.ok(!C.rookBoard(s).some(j=>j.destination==='low-quay'),'unreachable Low Quay never offered');}
  assert.notEqual(C.rookRunTarget(a),'low-quay');
- // Rook's coordinates cover only the open systems (Erebus, Tessaly): they do not expose the Stale System.
- assert.ok(!b.universe.discoveredSystems.includes('stale'));
+ // Rook shares Stale arrival coordinates. Low Quay freight opens on local discovery.
+ assert.ok(b.universe.discoveredSystems.includes('stale'));
  for(const s of [a,b]){U.discover(s,'low-quay');assert.equal(C.rookReachable(s,'low-quay'),true);assert.ok(C.districtPool(s).includes('low-quay'));}
  // the older board sends its routine run into the newly known system first, as it does for every system
  assert.equal(C.rookRunTarget(a),'low-quay');assert.equal(C.rookBoard(a)[0].destination,'low-quay');

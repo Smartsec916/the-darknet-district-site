@@ -8,7 +8,12 @@ function sample(track,time){const keys=track.keys;if(!keys.length)return null;co
 function tracks(group){return new Map((group?.targetedAnimations||[]).filter(t=>['position','rotationQuaternion','scaling'].includes(t.animation.targetProperty)).map(t=>[t.target.name.split(':').pop()+'/'+t.animation.targetProperty,{target:t.target,property:t.animation.targetProperty,keys:t.animation.getKeys(),fps:t.animation.framePerSecond}]));}
 function prepare(scene,shadow){
  const containers=[];let failed=null;
- const ready=Promise.all(FILES.map(f=>B.SceneLoader.LoadAssetContainerAsync('assets/',f,scene))).then(a=>{if(scene.isDisposed){a.forEach(c=>c.dispose());return false;}containers.push(...a);return true;}).catch(e=>{failed=e;throw e;});
+ const ready=import('../void-runner/asset-url.js').then(({assetUrl})=>
+  Promise.all(FILES.map(async file=>{
+   const modelUrl=new URL(await assetUrl('assets/'+file),document.baseURI);
+   return B.SceneLoader.LoadAssetContainerAsync(new URL('.',modelUrl).href,file,scene);
+  }))
+ ).then(a=>{if(scene.isDisposed){a.forEach(c=>c.dispose());return false;}containers.push(...a);return true;}).catch(e=>{failed=e;throw e;});
  scene.onDisposeObservable.add(()=>containers.forEach(c=>c.dispose()));
  function person(id,x,z,style=0,reception=false){
   const node=new B.TransformNode('adult guest '+id,scene);node.position=V(x,0,z);

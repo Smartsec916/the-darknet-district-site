@@ -93,6 +93,13 @@ class StorySaveTests(unittest.TestCase):
         state['universe']['discoveredLocations']=['unknown']
         with self.assertRaises(vr.ApiError):vr.clean_save(state)
 
+    def test_arrival_checkpoint_keeps_its_system(self):
+        for system in ('sol', 'stale', 'communion', 'natural-order', 'erebus'):
+            with self.subTest(system=system):
+                state = self.state()
+                state['location'] = system + '-arrival'
+                self.assertEqual(vr.clean_save(state)['universe']['currentSystem'], system)
+
     def test_ship_access_flag_survives_cloud_validation(self):
         for value in ('none','granted'):
             state=self.state();state.update(quest='inheritance',location='earth',completed=0);state['story']['flags'].update(missionPool='closed',shipAccess=value)

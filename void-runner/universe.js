@@ -4,7 +4,7 @@
  const systems={erebus:{name:'Erebus System',hub:'meridian',ownerFaction:null,securityFaction:'erebus-local',populationPool:[],shopPool:[],missionPool:[]},sol:{name:'Tessaly System',hub:'sol-belt',ownerFaction:null,securityFaction:'sol-local',populationPool:[],shopPool:[],missionPool:[]},
   // Faction territory. Each system opens when the player accepts its District delivery.
   communion:{name:'Cantor System',hub:'vigil',ownerFaction:'communion',securityFaction:'communion',populationPool:[],shopPool:[],missionPool:[]},'natural-order':{name:'Garrow System',hub:'holdfast',ownerFaction:'natural-order',securityFaction:'natural-order',populationPool:[],shopPool:[],missionPool:[]},
-  // Stale System (owner's request 27 Nov 2026): one location, Low Quay. Not discovered by any story step; reached with the Dev Tools jump until a mission opens it.
+  // Stale System (owner's request 27 Nov 2026): Low Quay is the landing for the Tessaly–faction travel hub.
   stale:{name:'Stale System',hub:'low-quay',ownerFaction:null,securityFaction:'neutral',populationPool:[],shopPool:[],missionPool:[]}};
  const locations={
   vesper:{system:'erebus',surface:true,name:'Vesper',district:'WARD FREIGHT WORKSHOP',color:'#c2a584',bar:'Workshop'},
@@ -134,17 +134,24 @@
   out.completedObjectives=Array.isArray(raw.completedObjectives)?raw.completedObjectives.filter(x=>typeof x==='string'&&x.length<80).slice(0,200):[];
   if(state.quest==='open')out.discoveredLocations=[...new Set([...out.discoveredLocations,'kepler','rusthaven','foundry'])];
   if(out.freeTravel)out.discoveredLocations=[...new Set([...out.discoveredLocations,'sol-belt','earth','mars'])];
+  if(out.discoveredLocations.some(id=>factionSystem(system(id)))&&!out.discoveredLocations.includes('stale-arrival'))out.discoveredLocations.push('stale-arrival');
   // Known systems follow known locations, so a newly opened faction system survives a reload.
   out.discoveredSystems=[...new Set(['erebus',...(out.freeTravel?['sol']:[]),...out.discoveredLocations.map(system)])];
   if(raw.station?.location===state.location)out.station={location:state.location};return out;
  }
  function unlock(s){const travel=s.progression?.completed===true||s.progression?.flags?.missileFired===true||s.missileOfferSeen===true||s.universe?.freeTravel===true;s.universe=restore({...s.universe,missionLogUnlocked:true,freeTravel:travel},s);if(travel&&!s.universe.trackingInitialized&&!s.universe.trackedMission)s.universe.trackedMission='meet-admin';}
- function visit(s){const u=s.universe;u.currentSystem=system(s.location);for(const key of ['visitedLocations','discoveredLocations'])if(!u[key].includes(s.location))u[key].push(s.location);if(!u.discoveredSystems.includes(u.currentSystem))u.discoveredSystems.push(u.currentSystem);u.station=locations[s.location]?.type==='arrival'?null:{location:s.location};}
- function discover(s,id){const u=s.universe;if(!Object.hasOwn(locations,id))return false;if(!u.discoveredLocations.includes(id))u.discoveredLocations.push(id);if(!u.discoveredSystems.includes(system(id)))u.discoveredSystems.push(system(id));return true;}
+ function visit(s){const u=s.universe;if(s.location==='stale-arrival')discover(s,'low-quay');u.currentSystem=system(s.location);for(const key of ['visitedLocations','discoveredLocations'])if(!u[key].includes(s.location))u[key].push(s.location);if(!u.discoveredSystems.includes(u.currentSystem))u.discoveredSystems.push(u.currentSystem);u.station=locations[s.location]?.type==='arrival'?null:{location:s.location};}
+ function discover(s,id){const u=s.universe;if(!Object.hasOwn(locations,id))return false;if(!u.discoveredLocations.includes(id))u.discoveredLocations.push(id);if(!u.discoveredSystems.includes(system(id)))u.discoveredSystems.push(system(id));if(factionSystem(system(id)))discover(s,'stale-arrival');return true;}
  function destinations(s){const u=s.universe||fresh();const here=system(s.location);
   const local=u.discoveredLocations.filter(id=>id!==s.location&&system(id)===here&&locations[id]?.type!=='arrival');
-  const reachable=new Set(u.discoveredLocations.map(system));
-  return [...new Set(local),...[...reachable].filter(id=>id!==here).map(id=>systems[id].arrival)];}
- function nextHop(origin,target){return system(origin)===system(target)?target:systems[system(target)].arrival;}
+  const warps=u.discoveredLocations.filter(id=>system(id)!==here).map(id=>nextHop(s.location,id));
+  return [...new Set([...local,...warps])];}
+ function factionSystem(id){return id==='communion'||id==='natural-order';}
+ function nextHop(origin,target){
+  const from=system(origin),to=system(target);
+  if(from===to)return target;
+  if(from==='sol'&&factionSystem(to)||to==='sol'&&factionSystem(from))return systems.stale.arrival;
+  return systems[to].arrival;
+ }
  const api={systems,locations,planets,chart,chartPoint,routeCoordinates,direction,system,planetside,route,routeThreat,threatBands,fresh,restore,unlock,visit,discover,destinations,nextHop};if(typeof module!=='undefined')module.exports=api;else root.VoidUniverse=api;
 })(globalThis);

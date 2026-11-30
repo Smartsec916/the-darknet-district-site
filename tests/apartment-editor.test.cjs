@@ -1,4 +1,4 @@
-const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const test=require('node:test'),assert=require('node:assert/strict'),{assetSize}=require('./published-asset-fixture.cjs'),path=require('node:path');
 const A=require('../void-runner/apartments.js'),E=require('../void-runner/npc-escort.js'),D=require('../void-runner/apartment-editor.js');
 
 test('apartment addresses exclude mission buildings and occupied units',()=>{
@@ -44,7 +44,7 @@ test('rotated prop dimensions protect floor paths and catch other props',()=>{
  assert.equal(D.placementProblem({...box,y:2},limits,[],[{x:0,z:.9,w:.2,d:.2}],[]),'');
 });
 test('every game asset in the finder has a tracked source model',()=>{
- for(const model of D.CATALOG)assert.ok(fs.existsSync(path.join(__dirname,'../void-runner/assets/models',model.file)),model.file);
+ for(const model of D.CATALOG)assert.ok(assetSize(path.join(__dirname,'../void-runner/assets/models',model.file))>0,model.file);
 });
 test('licensed uploads keep local design IDs and resolve only to the packed asset directory',()=>{
  const id='a'.repeat(32),rows=[{id,name:'Bed',category:'Furniture'},{id:'../x',name:'Bad',category:'Other'}];

@@ -26,6 +26,56 @@ test('a new pilot starts in route-only mode: only the way to Meridian (and home)
  const r=reload(s);assert.equal(r.story.flags.navCoords,false);r.location='meridian';U.visit(r);assert.equal(reload(r).story.flags.navCoords,false,'the migration never upgrades a new pilot');
 });
 
+test('Tessaly and both faction ports use Stale in both directions on the map and in flight',()=>{
+ for(const port of ['vigil','holdfast']){
+  const s=newPilot();
+  U.discover(s,port);
+  assert.ok(s.universe.discoveredLocations.includes('stale-arrival'));
+  assert.equal(FN.markerFor(s,port==='vigil'?'holdfast':'vigil'),null,'the shared Stale marker does not reveal the other faction');
+  for(const [origin,target] of [['earth',port],[port,'earth']]){
+   s.location=origin;U.visit(s);
+   const missions=[{id:'delivery',destination:target}],finalSystem=U.systems[U.system(target)].arrival;
+   assert.ok(FN.select(s,target));
+   for(const marker of ['stale-arrival',finalSystem,target]){
+    const map=FN.entries(s,U,missions);
+    assert.ok(map.some(entry=>entry.direct&&entry.id===marker));
+    if(marker==='stale-arrival'){
+     assert.ok(!map.some(entry=>entry.id===finalSystem));
+     assert.equal(FN.missionMarkers(s,missions)[0].marker,marker);
+    }
+    assert.equal(FN.markerFor(s,FN.target(s),U,missions),marker);
+    assert.ok(C.chooseDestination(s,marker));
+    assert.equal(C.flight(s).destination,marker);
+    C.complete(s);
+    assert.equal(s.location,marker);
+    if(marker==='stale-arrival')assert.ok(U.destinations(s).includes('low-quay'));
+    if(marker!==target){
+     assert.equal(FN.arrived(s),false);
+     assert.equal(FN.target(reload(s)),target);
+    }
+   }
+   assert.ok(FN.arrived(s));
+  }
+ }
+});
+
+test('an older direct-jump save restores its checkpoint and gets the Stale marker',()=>{
+ const s=newPilot();
+ s.progression.checkpoint.location='earth';
+ s.universe.discoveredLocations.push('vigil');
+ s.universe.discoveredSystems.push('communion');
+ s.story.flags.navTarget='vigil';
+ s.destination='communion-arrival';
+ s.travel=require('../void-runner/warp.js').create('earth',s.destination,s.quest,false);
+ s.travel.progress=.7;
+ const r=reload(s);
+ assert.equal(r.location,'earth');
+ assert.equal(r.travel,null);
+ assert.equal(FN.markerFor(r,FN.target(r)),'stale-arrival');
+ assert.equal(FN.target(r),'vigil');
+ assert.ok(r.universe.discoveredLocations.includes('stale-arrival'));
+});
+
 test('no mission and no coordinates: the places already discovered (never zero markers)',()=>{
  const s=newPilot();assert.equal(N.mode(s,[]),'known');sameSet(N.markers(s,[]),U.destinations(s));assert.ok(N.markers(s,[]).length>0);
  assert.equal(N.mode(s,[{id:'x',destination:'earth'}]),'known','a mission right here needs no route');
@@ -34,12 +84,12 @@ test('no mission and no coordinates: the places already discovered (never zero m
 
 test('full mode: every location in this system and the warp marker to every reachable system',()=>{
  const s=newPilot();assert.equal(N.grant(s,'test'),true);assert.equal(N.mode(s,toMeridian),'full');
- sameSet(N.markers(s,toMeridian),['sol-belt','mars','servo-orbital','vantor-relay','erebus-arrival']);
- s.location='meridian';sameSet(N.markers(s,[]),['vesper','kepler','rusthaven','foundry','cinder-landing','vesper-relay','sol-arrival'],'every Erebus place plus the Tessaly warp marker');
+ sameSet(N.markers(s,toMeridian),['sol-belt','mars','servo-orbital','vantor-relay','erebus-arrival','stale-arrival']);
+ s.location='meridian';sameSet(N.markers(s,[]),['vesper','kepler','rusthaven','foundry','cinder-landing','vesper-relay','sol-arrival','stale-arrival'],'every Erebus place plus the Tessaly warp marker');
  for(const id of Object.keys(U.locations).filter(id=>['erebus','sol'].includes(U.system(id))))assert.ok(s.universe.discoveredLocations.includes(id),id);
  assert.ok(!s.universe.discoveredLocations.includes('vigil')&&!s.universe.discoveredLocations.includes('nexus'),'faction systems stay closed until their own story opens them');
  s.universe.discoveredLocations.push('vigil');s.universe.discoveredSystems.push('communion');assert.ok(N.markers(s,[]).includes('communion-arrival'),'an opened faction system gets its warp marker');
- s.location='earth';const kinds=Object.fromEntries(FN.entries(s,U,[]).map(e=>[e.id,e.kind]));assert.equal(kinds['sol-belt'],'anchorage');assert.equal(kinds.mars,'planet');assert.equal(kinds['erebus-arrival'],'warp');assert.equal(kinds['communion-arrival'],'warp');
+ s.location='earth';const kinds=Object.fromEntries(FN.entries(s,U,[]).map(e=>[e.id,e.kind]));assert.equal(kinds['sol-belt'],'anchorage');assert.equal(kinds.mars,'planet');assert.equal(kinds['erebus-arrival'],'warp');assert.equal(kinds['stale-arrival'],'warp');
  // flight can fly to every marker
  for(const id of N.markers(s,[]))assert.ok(C.chooseDestination({...s,universe:s.universe},id),id);
 });

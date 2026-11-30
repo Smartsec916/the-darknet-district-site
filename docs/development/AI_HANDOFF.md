@@ -1,5 +1,10 @@
 # The Darknet District — current AI handoff
 
+## 30 Nov 2026 — Stale travel hub
+
+Tessaly traffic to and from Cantor or Garrow now changes warp markers at Stale System Arrival. Pilots can continue in open space or land at Low Quay. Rook’s coordinates include Stale. Accepting a faction delivery also reveals the hub for pilots without those coordinates. The V1 flight map shows the next warp for navigation and missions. Other system connections retain their existing routes.
+
+
 ## 29 Nov 2026 — Comms Relays and Patrol Stations asset library
 
 The owner approved publishing the asset library without adding placements. **Comms Relays** includes the existing T-07 functional and damaged GLBs, with their stable paths and spark clip. **Patrol Stations** includes The Function’s first orbital inspection station as exterior and assembled Blender exports. Neither export is registered as a destination, encounter, or spawn. The existing Tessaly freight encounter continues to use T-07. See [patrol station and communications assets](PATROL_STATION_ASSETS.md).

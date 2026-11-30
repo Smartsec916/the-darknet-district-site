@@ -429,11 +429,13 @@
   const ripple={t:0};
   // ---- the ride ----
   let ride=null,craftSwap=null,flight=null;const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
-  const train1=trainRoot,trainZ={pad:-353,city:275},trainAt={v:'pad'};
+  const train1=trainRoot,trainZ={pad:-353,city:275};
+  let trainStop='pad',departure=0,commuting=null;
   api.live={
    ride(from){if(ride)return false;const dir=from==='pad'?1:-1,z0=trainZ[from],z1=trainZ[from==='pad'?'city':'pad'];ride={t:0,dur:17,dir,z0,z1,from,started:performance.now(),last:null};
     ride.yaw=dir>0?0:Math.PI;if(typeof walker!=='undefined'&&walker){walker.yaw=ride.yaw;walker.pitch=0;}return true;},
    rideState:()=>ride,
+   passengerTrain:()=>({z:train1.position.z,stop:ride||commuting?null:trainStop}),
    riding:()=>!!ride,
    callShip(target){if(flight)return null;const p=plan({shipAccess:flags().shipAccess,at,target,craftAt:crafts.map(c=>c.berth)});if(p.kind!=='move'||!ship)return p;
     const board=(root.walkingLocation||walkingLocation)?.interactions?.find(i=>i.id==='board'||i.action==='board');ship.computeWorldMatrix(true);
@@ -456,7 +458,16 @@
      at=f.target;ship.position.y=f.y0;ship.computeWorldMatrix(true);if(f.board&&f.local){const w=B.Vector3.TransformCoordinates(f.local,ship.getWorldMatrix());f.board.position=[w.x,1.7,w.z];}else if(f.board)f.board.position=[BERTHS[at][0]+2,1.7,BERTHS[at][1]+5];
      if(typeof announce==='function')announce(MESSAGES.arrived);flight=null;}
     else if(f.swap&&k>.5){f.swap.nodes.forEach(n=>n.setEnabled(false));}}
-   if(ride){const R=ride;R.t+=Math.min(.1,R.last==null?0:(now-R.last)/1000);R.last=now;const k=Math.min(1,R.t/R.dur),z=R.z0+(R.z1-R.z0)*ease(k);
+   if(!ride){
+    if(!departure)departure=time+18;
+    if(!commuting&&time>=departure)commuting={from:trainStop,to:trainStop==='pad'?'city':'pad',start:time};
+    if(commuting){
+     const k=Math.min(1,(time-commuting.start)/17);
+     train1.position.z=trainZ[commuting.from]+(trainZ[commuting.to]-trainZ[commuting.from])*ease(k);
+     if(k===1){trainStop=commuting.to;commuting=null;departure=time+18;}
+    }
+   }
+   if(ride){const R=ride;commuting=null;trainStop=R.from==='pad'?'city':'pad';departure=time+18;R.t+=Math.min(.1,R.last==null?0:(now-R.last)/1000);R.last=now;const k=Math.min(1,R.t/R.dur),z=R.z0+(R.z1-R.z0)*ease(k);
     train1.position.z=z;
     if(typeof walker!=='undefined'&&walker){walker.x=TRACKS[0];walker.z=z+R.dir*9;}
     if(k>=1){ride=null;const toCity=R.dir>0;if(typeof walker!=='undefined'&&walker){walker.x=0;walker.z=R.z1;walker.yaw=toCity?0:Math.PI;walker.pitch=0;}if(typeof announce==='function')announce(toCity?'You have arrived at the city centre.':'You have arrived at the landing pad.');}}

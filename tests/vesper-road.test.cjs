@@ -1,3 +1,4 @@
+const {readAsset}=require('./published-asset-fixture.cjs');
 /* Vesper road (void-runner/vesper.js, docs/development/VESPER_ROAD.md): the drivable-ready road out of the Ward Repair yard, its ground height, and the
    workshop layout it must leave untouched. Pure: no browser. */
 const test=require('node:test'),assert=require('node:assert/strict');
@@ -65,10 +66,10 @@ test('walking: the yard rectangle behaves exactly as before; beyond it a person 
  assert(R.nearest(w.x,w.z).s>=R.total()-41,'walked to '+w.x.toFixed(0)+', '+w.z.toFixed(0));
 });
 
-test('models: the workshop model is Medium and above (Low keeps the code-built shop); the road kit loads on every tier; only the plain fuel cylinder is replaced',()=>{
+test('models: the workshop model is Medium and above (Low keeps the code-built shop); the road kit loads on every tier; only the plain fuel cylinder is replaced',async()=>{
  assert.deepEqual(Object.keys(models('low')),['vesper:roadkit']);assert.deepEqual(Object.keys(models('medium')).sort(),['vesper:roadkit','vesper:workshop']);
  assert.deepEqual([...REPLACED].sort(),['fuel-cap','fuel-drum']);
- const fs=require('node:fs'),path=require('node:path');for(const f of ['vesper-workshop.glb','vesper-roadkit.glb']){const b=fs.readFileSync(path.join(__dirname,'..','void-runner','assets','models','vesper',f));assert.equal(b.toString('latin1',0,4),'glTF');assert(b.length<3e6,f+' stays small');}
+ const fs=require('node:fs'),path=require('node:path');for(const f of ['vesper-workshop.glb','vesper-roadkit.glb']){const b=await readAsset(path.join(__dirname,'..','void-runner','assets','models','vesper',f));assert.equal(b.toString('latin1',0,4),'glTF');assert(b.length<3e6,f+' stays small');}
 });
 
 test('the utility vehicle (vehicle-rules.js) fits the whole road and the parking apron, its own spot stays clear, and it drives from the yard over the pass to the end',()=>{
