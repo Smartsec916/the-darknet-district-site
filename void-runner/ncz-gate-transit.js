@@ -186,14 +186,32 @@
   }
   // Bounded proposed movement for the exact preempted mounted actor; no crossing or door authority.
   function actorRetreatStep(actor,position,dt,speed){
-   const r=activeActorRecovery,g=gates();
-   if(!r||r.actor!==actor||!busy||phase!=='ENTRY_DOOR_CLOSING'||r.g!==g||here()!==r.quarter||now()>=r.until)return null;
+   pruneActorGateClaim();
+   const g=gates(),playerRecovery=busy&&phase==='ENTRY_DOOR_CLOSING';
+   const r=playerRecovery?activeActorRecovery:!busy?pendingActorRecovery:null;
+   if(!r||r.actor!==actor||!recoveryScope(g,r))return null;
+   if(playerRecovery&&now()>=r.until)return null;
    const p=sameActor(g,r),lane=Q.lane(r.lane),gate=lane&&Q.gate(lane.gate),end=gate&&Q.endOf(gate,r.quarter),door=end&&lane.doors[end];
    if(!p||p.quarter!==r.quarter||!door||door.id!==r.door||!Q.openable(lane,end,r.quarter)||!Number.isFinite(position?.x)||!Number.isFinite(position?.z)||Math.hypot(p.x-position.x,p.z-position.z)>.03)return null;
    const idle={x:p.x,z:p.z,clip:'idle'},sign=end==='lo'?-1:1,u=gate.axis==='z'?'z':'x',v=u==='z'?'x':'z';
    const outward=(p[u]-door[u])*sign,across=p[v]-door[v];
    if(Q.laneAt(p,r.quarter)?.key!==r.lane&&(Math.abs(across)>door.half-.1||outward<-.6||outward>1.15))return null;
-   if(outward>=.95||!allScannersIdle(g)||g.doors.secured!==true||typeof d.actorBlocked!=='function')return idle;
+   if(outward>=.95||!allScannersIdle(g)||typeof d.actorBlocked!=='function')return idle;
+   if(!Number.isFinite(dt)||dt<=0||!Number.isFinite(speed)||speed<=0)return idle;
+   if(playerRecovery){if(g.doors.secured!==true)return idle;}
+   else{
+    // With no player transaction, request only the original entrance, never secure or scan.
+    // An unresolved physical obstruction remains pinned after the bounded attempt expires.
+    const to=gate.ends[Q.other(end)]?.quarter,o=observeActorGate({lane:r.lane,from:r.quarter,to,position:p});
+    if(!o||o.playerBusy||g.doors.secured!==false)return idle;
+    const t=now();
+    if(r.independentUntil===undefined)r.independentUntil=t+6000;
+    if(t>=r.independentUntil)return idle;
+    if(r.independentRenewAfter===undefined||t>=r.independentRenewAfter){
+     r.independentRenewAfter=t+ACTOR_ENTRY_RENEW_MS;
+     try{if(g.doors.release(r.door,1.5)!==true)return idle;}catch{return idle;}
+    }
+   }
    const sensor=g.doors.list.find(x=>x.id===door.id),solid=d.location()?.solids?.find(x=>x.id===door.id);
    if(sensor?.can!==true||!Number.isFinite(sensor.open)||sensor.open<.8||solid?.open!==true)return idle;
    if(!Number.isFinite(dt)||dt<=0||!Number.isFinite(speed)||speed<=0)return idle;

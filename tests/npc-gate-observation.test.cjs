@@ -220,3 +220,48 @@ for(const loss of ['player','replacement','scanner']){
   assert.equal(w.request(token,p),false);assert.equal(w.calls.length,1);
  });
 }
+
+function independentRecovery(w,expired=false){
+ const p=point(entry,from),token=w.claim({actor:'iris',lane:L.key,from,to,position:p});assert.ok(token);assert.equal(w.request(token,p),true);
+ const door=w.doors.list.find(d=>d.id===L.doors[entry].id),solid=w.loc.solids.find(s=>s.id===door.id);door.open=.9;solid.open=true;
+ const sign=entry==='lo'?-1:1,d=L.doors[entry],inside={x:d.x+(G.axis==='x'?-sign*.4:0),z:d.z+(G.axis==='z'?-sign*.4:0),quarter:from};
+ assert.ok(w.refresh(token,inside));
+ if(expired){w.advance(10000);assert.equal(w.refresh(token,inside),null);}else assert.equal(w.ctl.releaseActorGateClaim(token),true);
+ door.open=0;solid.open=false;w.calls.length=0;
+ return {door,solid,inside,node:w.actors.get('iris')};
+}
+for(const expired of [false,true]){
+ test('independent '+(expired?'expired':'cancelled')+' NPC retreat opens only the original entrance and clears by physical movement',()=>{
+  const w=world(true),{door,solid,inside,node}=independentRecovery(w,expired);
+  assert.equal(w.ctl.actorGatePinned('iris',node),true);
+  assert.equal(w.ctl.actorRetreatStep('iris',inside,.08,2)?.clip,'idle');
+  assert.deepEqual(w.calls,[['release',door.id,1.5]]);
+  door.open=.9;assert.equal(w.ctl.actorRetreatStep('iris',inside,.08,2)?.clip,'idle');
+  solid.open=true;
+  for(let i=0;i<25&&w.ctl.actorGatePinned('iris',node);i++){
+   const p=node.position,step=w.ctl.actorRetreatStep('iris',p,.08,2);assert.ok(step);assert.equal(step.clip,'walk');assert.ok(Math.hypot(step.x-p.x,step.z-p.z)<=.120001);assert.equal(E.blocked(step.x,step.z,w.loc),false);
+   node.position={x:step.x,z:step.z,quarter:from};w.advance(80);
+  }
+  assert.equal(w.ctl.actorGatePinned('iris',node),false);
+  assert.ok(w.calls.every(c=>Array.isArray(c)&&c[0]==='release'&&c[1]===door.id));
+  assert.deepEqual(w.me,{x:125,z:-75});assert.equal(w.loc.quarter,from);
+ });
+}
+test('independent retreat yields to player, scanner, missing identity and scene change',()=>{
+ const w=world(true),{inside,node}=independentRecovery(w);
+ assert.equal(w.ctl.actorRetreatStep('rook',inside,.08,2),null);
+ Object.assign(w.me,{x:L.mid[0],z:L.mid[1]});assert.equal(w.ctl.actorRetreatStep('iris',inside,.08,2)?.clip,'idle');
+ Object.assign(w.me,{x:125,z:-75});w.g.scanners.get(L.key).on=true;assert.equal(w.ctl.actorRetreatStep('iris',inside,.08,2)?.clip,'idle');w.g.scanners.get(L.key).on=false;
+ w.actors.set('iris',{position:inside});assert.equal(w.ctl.actorRetreatStep('iris',inside,.08,2),null);
+ w.actors.set('iris',node);w.mount(to);assert.equal(w.ctl.actorRetreatStep('iris',inside,.08,2),null);assert.deepEqual(w.calls,[]);
+});
+test('independent retreat rate limits door requests and stops at the deadline without losing physical identity pin',()=>{
+ const w=world(true),{inside,node,door,solid}=independentRecovery(w);
+ assert.equal(w.ctl.actorRetreatStep('iris',inside,.08,2)?.clip,'idle');w.advance(100);
+ assert.equal(w.ctl.actorRetreatStep('iris',inside,.08,2)?.clip,'idle');assert.equal(w.calls.length,1);
+ door.open=.9;solid.open=true;w.block(true);w.advance(500);
+ assert.equal(w.ctl.actorRetreatStep('iris',inside,.08,2)?.clip,'idle');assert.equal(w.calls.length,2);
+ w.advance(6000);w.block(false);assert.equal(w.ctl.actorRetreatStep('iris',inside,.08,2)?.clip,'idle');assert.equal(w.calls.length,2);
+ assert.equal(w.ctl.actorGatePinned('iris',node),true);
+ assert.deepEqual(node.position,inside);
+});
