@@ -40,7 +40,10 @@
  const WINDOW_ANCHORS=windowAnchors();
  const WINDOW_DANCERS=[
   {slot:'lq-window-01',id:'shine',name:'Shine',phase:0},
+  {slot:'lq-window-02',id:'cobalt',name:'Cobalt',phase:.17},
   {slot:'lq-window-03',id:'six',name:'Six',phase:.24},
+  {slot:'lq-window-04',id:'copper',name:'Copper',phase:.58},
+  {slot:'lq-window-05',id:'slate',name:'Slate',phase:.42},
   {slot:'lq-window-14',id:'mia',name:'Mia',phase:.47},
   {slot:'lq-window-16',id:'fuchsia',name:'Fuchsia',phase:.65},
   {slot:'lq-window-18',id:'velvet',name:'Velvet',phase:.83},
@@ -83,7 +86,7 @@
 
  function stageWindowDancers({B,scene,parent,Y}){
   const seats=WINDOW_DANCERS.map(dancer=>({dancer,anchor:WINDOW_ANCHORS.find(a=>a.slot===dancer.slot),retryAt:0}));
-  let disposed=false,approached=false,loading=0;
+  let disposed=false,loading=0;
   async function load(seat){
    const {dancer,anchor}=seat;
    seat.loading=true;loading++;
@@ -115,10 +118,14 @@
    tick(walker){
     if(disposed||!walker||!root.VoidAssets)return;
     const distance=seat=>Math.hypot(walker.x-seat.anchor.x,walker.z-seat.anchor.z);
-    approached||=seats.some(seat=>seat.anchor&&distance(seat)<55);
-    if(!approached||loading>=2)return;
+    for(const seat of seats){
+     if(seat.model&&distance(seat)>80){
+      seat.model.container.dispose();seat.model.actor.dispose();seat.model=null;
+     }
+    }
+    if(loading>=2)return;
     const now=performance.now();
-    const waiting=seats.filter(seat=>seat.anchor&&!seat.model&&!seat.loading&&seat.retryAt<=now);
+    const waiting=seats.filter(seat=>seat.anchor&&!seat.model&&!seat.loading&&seat.retryAt<=now&&distance(seat)<55);
     waiting.sort((a,b)=>distance(a)-distance(b));
     for(const seat of waiting.slice(0,2-loading))load(seat);
    },

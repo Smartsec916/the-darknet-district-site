@@ -326,12 +326,15 @@
  function recolour(g,w,h,tint){if(!g.getImageData)return;const img=g.getImageData(0,0,w,h),d=img.data,cache=new Map();
   for(let i=0;i<d.length;i+=4){if(d[i+3]===0)continue;const k=(d[i]<<16)|(d[i+1]<<8)|d[i+2];let o=cache.get(k);if(!o){o=tintRGB([d[i]/255,d[i+1]/255,d[i+2]/255]).map(v=>Math.round(v*255));cache.set(k,o);}d[i]=o[0];d[i+1]=o[1];d[i+2]=o[2];}g.putImageData(img,0,0);}
  function stagePerformer({B,scene,parent,Y,owned},venue){
-  const pinky=venue===east,id=pinky?'lil-pinky':'ike',name=pinky?'Lil Pinky':'Ike';
-  const nodeName=pinky?'plugplay-lil-pinky':'hardwired-ike';
-  const src=pinky?'assets/models/low-quay/dancers/lil-pinky.vrpak':'assets/models/crowd/hardwired-ike.vrpak';
-  const routine=pinky?'low-quay-pole-routine':'PoleDance';
+  let active=0, target=0, phase='dance',elapsed=0,lastTime=null;
+  const route=DANCER_ROUTE.map(key=>STAGE_WAYPOINTS[key]);
+  const cast=venue===east?[['lil-pinky','Lil Pinky'],['peony','Peony']]:[['ike','Ike'],['rook','Rook']];
+  const performers=cast.map(([id,name],index)=>{
+  const nodeName=(venue===east?'plugplay-':'hardwired-')+id;
+  const src=id==='ike'?'assets/models/crowd/hardwired-ike.vrpak':'assets/models/low-quay/dancers/'+id+'.vrpak';
+  const routine=id==='ike'?'PoleDance':'low-quay-pole-routine';
   const assets=root.VoidAssets;
-  let loading=false,retryAt=0,disposed=false,holder=null,container=null,clip=null;
+  let loading=false,retryAt=0,disposed=false,holder=null,container=null,clip=null,walk=null,motion=null;
   owned.push({dispose(){
    disposed=true;holder?.dispose();container?.dispose();
   }});
@@ -351,21 +354,48 @@
     for(const mesh of actor.rootNodes)mesh.parent=holder;
     assets.ownInstance(actor,holder);
     clip=actor.animationGroups.find(group=>group.name===nodeName+'-'+routine||group.name===routine);
+    walk=actor.animationGroups.find(group=>/(?:Walking|Walk)$/i.test(group.name));
     if(!clip)throw Error(name+' is missing '+routine);
    }catch(error){
-    holder?.dispose();container?.dispose();holder=null;container=null;
+    holder?.dispose();container?.dispose();holder=null;container=null;clip=null;walk=null;
     retryAt=performance.now()+8000;
     if(!disposed)console.warn('['+venue.name+'] '+name+' unavailable:',error.message);
    }finally{loading=false;}
   }
-  return function tick(walker){
+  return {get ready(){return !!walk&&!!clip;},tick(walker,dt){
    if(disposed||!walker)return;
    const near=venue.inside(walker.x,walker.z,12);
    if(near&&!holder&&!loading&&assets&&performance.now()>=retryAt)load();
-   if(clip&&holder.isEnabled(false)!==near){
-    holder.setEnabled(near);
-    if(near)clip.play(true);else clip.pause();
+   if(!holder||!clip)return;
+   const visible=near&&active===index;
+   holder.setEnabled(visible);
+   if(!visible){motion?.pause();return;}
+   const next=phase==='dance'?clip:walk;
+   if(motion!==next){motion?.stop();next.enableBlending=true;next.blendingSpeed=.06;motion=next;}
+   if(!motion.isPlaying)motion.play(true);
+   if(phase==='dance'){
+    holder.rotation.y*=Math.exp(-6*dt);
+    if(!performers.every(p=>p.ready))return;
+    elapsed+=dt;
+    if(elapsed>=40){phase='exit';target=1;}
+    return;
    }
+   const [x,z,h]=route[target],p=holder.position;
+   const dx=x-p.x,dz=z-p.z,d=Math.hypot(dx,dz),t=d?Math.min(1,dt*1.35/d):1;
+   if(d>.001){const angle=Math.atan2(dx,dz)-holder.rotation.y;
+    holder.rotation.y+=Math.max(-5*dt,Math.min(5*dt,Math.atan2(Math.sin(angle),Math.cos(angle))));}
+   p.set(p.x+t*dx,p.y+t*(Y+.02+h-p.y),p.z+t*dz);
+   if(t<1)return;
+   if(phase==='exit'&&target===route.length-1){
+    holder.setEnabled(false);motion.pause();active=1-active;
+    performers[active].backstage();phase='entrance';target=route.length-2;
+   }else if(phase==='entrance'&&target===0){phase='dance';elapsed=0;}
+   else target+=phase==='exit'?1:-1;
+  },backstage(){const [x,z,h]=route[route.length-1];holder.position.set(x,Y+.02+h,z);}};
+  });
+  return function tick(time,walker){
+   const dt=lastTime===null?0:Math.min(.1,Math.max(0,time-lastTime));lastTime=time;
+   performers.forEach(p=>p.tick(walker,dt));
   };
  }
  api.build=function(c){
@@ -575,7 +605,7 @@
    n.position.set(x,Y,z);n.rotation.y=yaw;try{root.VoidCrowd?.dress?.(n,look,'lq-club-'+i);}catch{}let ctrl=null;try{ctrl=root.VoidCrowd?.animate?.(n,look,clip);}catch{}seated[i]={node:n,ctrl};});}
   S.done('club-static').forEach(m=>{m.isVisible=true;});   // the club's own static parts, merged per material and drawn (kits are hidden instancing sources)
   const st={venue:V.key,seated,robots,gantry:()=>gantry,parent,Y,rehearsal:localStaff?.state};(api.states||(api.states={}))[V.key]=st;if(V.key==='east')api.state=st;   // for the browser checks (tests/*-browser, screenshots; parent and Y let a check stand a test figure on the route)
-  return {tick(time,walker){tickPerformer?.(walker);if(seated.filter(Boolean).length<DINERS.length&&(tries++%30)===0)seatAll();robotTick(time);localStaff?.tick(time);}};
+  return {tick(time,walker){tickPerformer?.(time,walker);if(seated.filter(Boolean).length<DINERS.length&&(tries++%30)===0)seatAll();robotTick(time);localStaff?.tick(time);}};
  };
  root.VoidInteractions?.register?.(NIA.action,({resume}={})=>resume?.());
  root.VoidLowQuayClub=api;
