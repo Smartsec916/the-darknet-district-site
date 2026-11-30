@@ -59,6 +59,7 @@
 .encounter-pose[data-actor="dash"]{--host-color:#c5acff;--pose-color:var(--host-color)}
 .encounter-pose[data-position="1"]{border-inline-start-style:double;border-inline-start-width:7px}
 .encounter-pose[data-position="1"]{--pose-color:color-mix(in srgb,var(--host-color,#91d6e3) 60%,white)}
-.encounter-pose .encounter-conversation{--playlist-color:var(--pose-color)}
-.encounter-pose>summary{color:var(--pose-color);font-weight:700;cursor:pointer}
-.encounter-pose .encounter-conversation{margin:10px 0 0}
+
+.encounter-pose-picker button.encounter-pose{color:var(--pose-color);margin:0}
+.encounter-pose-picker button[aria-pressed="true"]{outline:2px solid var(--pose-color);outline-offset:2px}
+.encounter-pose-picker>.encounter-pose{--playlist-color:var(--pose-color)}

@@ -51,15 +51,15 @@
   if(!records.has(seed.id))records.set(seed.id,{id:seed.id,revision:0,draft:seed});
   if(streetTacos&&!records.has(streetTacos.id))records.set(streetTacos.id,{id:streetTacos.id,revision:0,draft:streetTacos});
   if(streetMeat&&!records.has(streetMeat.id))records.set(streetMeat.id,{id:streetMeat.id,revision:0,draft:streetMeat});
-  let id,selected,dirty=false,busy=false,status='';
+  let activePose='',id,selected,dirty=false,busy=false,status='';
   let working,addBranch='arrival',dialogueOpen=!tools.mobile,preview,previewSounds,audition;
   function stopEditorAudio(){preview?.abort();previewSounds?.dispose();audition?.dispose();preview=previewSounds=audition=null;}
   const durationLabels=[];
-  const checked=new Set(),closed=new Set(),openPoses=new Set();
+  const checked=new Set(),closed=new Set();
   const record=()=>records.get(id),graph=()=>working;
   const mark=()=>{dirty=true;tools.onDirtyChange?.(true);message.textContent='Unsaved draft';for(const refresh of durationLabels)refresh();};
   const message=element('p');message.setAttribute('role','status');
-  function choose(key){checked.clear();closed.clear();id=key;working=api.withWaitingDialogue(structuredClone(record()?.draft));selected=graph()?.start;dirty=false;tools.onDirtyChange?.(false);status='';draw();}
+  function choose(key){activePose='';checked.clear();closed.clear();id=key;working=api.withWaitingDialogue(structuredClone(record()?.draft));selected=graph()?.start;dirty=false;tools.onDirtyChange?.(false);status='';draw();}
   function newGraph(duplicate){
    if(dirty&&!confirm('Discard the unsaved changes?'))return;
    const key='enc-'+crypto.randomUUID().slice(0,12);
@@ -121,9 +121,6 @@
   }
   function draw(){
    stopEditorAudio();durationLabels.length=0;
-   for(const panel of host.querySelectorAll('details[data-pose]')){
-    if(panel.open)openPoses.add(panel.dataset.pose);else openPoses.delete(panel.dataset.pose);
-   }
    host.replaceChildren();
    const bar=element('div');bar.className='dev-actions';host.append(bar);
    const entries=[...records.values()].filter(r=>!r.deleted);
@@ -443,7 +440,29 @@
     durationLabels.push(refresh);refresh();
    }
    const segmentTiming=part=>api.timing({before:[],cycle:part.rows,after:[]},part.passes,clipSeconds,part.legacy,part.chance);
-   const posePanels=new Map();
+   const poseOptions=new Map();
+   for(const node of g.nodes)if(node.gathering){
+    for(const actor of g.cast.filter(actor=>Object.hasOwn(node.gathering.hosts,actor.id))){
+     node.gathering.positions.forEach((pos,i)=>poseOptions.set('pose_'+actor.id+'_'+i,{actor,i,title:pos.name+' – '+actor.name}));
+    }
+   }
+   const poseEditor=element('section');
+   function showPose(key,scroll=false){
+    activePose=key;checked.clear();draw();
+    if(scroll)host.querySelector('.encounter-pose-picker')?.scrollIntoView({block:'start'});
+   }
+   if(poseOptions.size){
+    if(!poseOptions.has(activePose))activePose=poseOptions.keys().next().value;
+    poseEditor.className='encounter-pose-picker encounter-playlist-editor';
+    poseEditor.setAttribute('aria-label','Animation position editor');
+    host.insertBefore(poseEditor,bar.nextSibling);
+    poseEditor.append(element('h3','Animation position'));
+    const picker=element('div');picker.className='encounter-action-tools';poseEditor.append(picker);
+    for(const [key,{actor,i,title}] of poseOptions){
+     const pick=button(title,()=>showPose(key));pick.classList.add('encounter-pose');
+     pick.dataset.actor=actor.id;pick.dataset.position=i;pick.setAttribute('aria-pressed',String(key===activePose));picker.append(pick);
+    }
+   }
    if(Array.isArray(g.dialogue)){
     const dialogue=element('details');dialogue.className='encounter-playlist-editor';dialogue.append(element('summary','Dialogue ('+g.dialogue.length+' slots)'));dialogue.open=dialogueOpen;dialogue.ontoggle=()=>{if(dialogue.isConnected)dialogueOpen=dialogue.open;};host.insertBefore(dialogue,props);
     const editable=!g.cast&&(g.id==='dropped-cardkey'||g.dialogue.some(line=>branchOf(line)));
@@ -1062,12 +1081,39 @@
      const section=element('section');section.className='encounter-conversation';
      section.dataset.conversation=key==='opening'||key==='remaining'?'arrival':key;
      section.dataset.section=key;
-     if(pose)posePanels.set(key,section);else{section.append(element('h3',names[key]));dialogue.append(section);}
+     if(pose){
+      if(key===activePose){
+       const {actor,i,title}=poseOptions.get(key);
+       section.classList.add('encounter-pose');section.dataset.actor=actor.id;section.dataset.position=i;
+       section.setAttribute('aria-label',title);section.append(element('h3',title));poseEditor.append(section);
+      }
+     }else{section.append(element('h3',names[key]));dialogue.append(section);}
      duration(section,()=>api.playlistSegments(group).map(segmentTiming).reduce((total,part)=>({
       seconds:total.seconds+part.seconds,unknown:total.unknown||part.unknown,variable:total.variable||part.variable,loop:total.loop||part.loop
      }),{seconds:0}));
      drawSounds(section,pose?'Animation section sounds':'Section sounds',()=>g.sectionSounds?.[key],value=>soundMap('sectionSounds',key,value));
      const toolsRow=element('div');toolsRow.className='encounter-action-tools';section.append(toolsRow);
+     if(pose){
+      const location=select([['','End of this position'],...group.map((line,i)=>[line.id,'Before '+actionLabel(line,i+1)])],'',()=>{});
+      field(toolsRow,'Insert new line',location);
+      const add=button('Add line',()=>{
+       const before=byId.get(location.value);
+       insertAction(before||group.at(-1),null,null,!before,key);
+      });
+      add.disabled=g.dialogue.length>=100;toolsRow.append(add);
+      const create=button('Create Chance Playlist',()=>{
+       let parent=group.find(row=>checked.has(row.id))||group.at(-1);
+       if(!parent){
+        parent={id:nextLineId(g,key),speaker:poseOptions.get(key).actor.id,text:''};
+        g.dialogue.push(parent);
+       }
+       const used=(parent.branches||[]).reduce((sum,branch)=>sum+branch.chance,0);
+       (parent.branches||=[]).push({chance:Math.max(0,Math.min(25,100-used)),passes:1,completion:'reroll',actions:[newAction(parent.speaker)]});
+       redraw();
+      });
+      create.disabled=g.dialogue.length+(group.length?1:2)>100;
+      toolsRow.append(create);create.title='Attach to the first selected line, or the last line in this position.';
+     }
      if(group.length)sectionPreviews.set(key,drawPreview(section,toolsRow,group,key,names[key]||key));
      const segments=api.playlistSegments(group);
      segments.flatMap(part=>part.rows).forEach((line,i)=>executionNumbers.set(line.id,i+1));
@@ -1133,7 +1179,7 @@
       }
       for(const line of segment.rows)drawRow(line,lane,null,0,String(++number),segment,eligible);
      }
-     actionFooter(section,pose?'Add line':'Add action to conversation',()=>insertAction(group.at(-1),null,null,true,key));
+     if(!pose)actionFooter(section,'Add action to conversation',()=>insertAction(group.at(-1),null,null,true,key));
     }
     for(const line of ordered)if(!drawn.has(line.id))drawRow(line,dialogue,null);
     refresh();
@@ -1234,14 +1280,8 @@
     exchangeField('Switch position',n.gathering.positionExchanges,value=>{n.gathering.positionExchanges=value;});
     for(const actor of g.cast.filter(a=>Object.hasOwn(n.gathering.hosts,a.id))){
      n.gathering.positions.forEach((position,i)=>{
-      const key='pose_'+actor.id+'_'+i,section=element('details');
-      section.className='encounter-playlist-editor encounter-pose';
-      section.dataset.pose=g.id+':'+key;
-      section.dataset.actor=actor.id;
-      section.dataset.position=i;
-      section.open=openPoses.has(section.dataset.pose);
-      section.append(element('summary',position.name+' – '+actor.name),posePanels.get(key));
-      detail.append(section);
+      const key='pose_'+actor.id+'_'+i;
+      detail.append(button('Edit '+position.name+' – '+actor.name,()=>showPose(key,true)));
      });
     }
     const watcher=n.gathering.spectator;
