@@ -43,6 +43,9 @@
  // Vesper's road (vesper-world.js): named stretches [id, PROPOSED name, from s, to s (metres along the road), approach point s, description]. The ids stay; the names are the owner's to change.
  const VW=node?require('./vesper-world.js'):root.VoidVesperWorld;
  const VSI=node?require('./vesper-sites.js'):root.VoidVesperSites,VESPER_SITES=VSI?VSI.sites():[];
+ const VV=node?require('./vesper.js'):root.VoidVesper;
+ const branch=VW?.branchVillage?.(),branchStore=VV?.truckStore?.at?.('branch');
+ const branchTarget=(x,z)=>[branch.x+x,branch.y+1.7,branch.z+z];
  const VESPER_ROAD=VW?[['vesper-road-flats','The road across the flats',VW.usableYard(),700,520,'From the yard\'s edge east across the flats to the foot of the first range.'],
   ['vesper-pass','The pass',700,1150,990,'The climb into the first range and the saddle between its two peaks.'],
   ['vesper-road-plateau','Beyond the pass',1150,2250,1220,'The plateau east of the pass, as far as the first long descent.'],
@@ -179,6 +182,12 @@
   P({id:'vesper-yard-ground',name:'The yard',parent:'vesper-yard',scene:'vesper',rects:[[-232,232,-80,80]],fallback:true,enter:{location:'vesper'},proposed:true,where:'The rest of the yard: the pad, the range, the parking apron and the road as far as the yard\'s edge.'}),
   {id:'vesper-road',name:'The Vesper road',level:'area',parent:'vesper-planet',scene:'vesper',rects:VW?VW.corridorRects(VW.usableYard(),VW.total()):[],enter:{location:'vesper'},proposed:true,where:'The road east from the yard, through the pass between the two peaks.'},
   ...VESPER_ROAD.map(([id,name,s0,s1,at,where])=>P({id,name,parent:'vesper-road',scene:'vesper',rects:VW?VW.corridorRects(s0,s1):[],enter:{location:'vesper'},target:VW?VW.approach(at).point:null,proposed:true,where})),
+  ...(branch&&branchStore?[
+   P({id:'vesper-branch-village',name:'North Village',parent:'vesper-planet',scene:'vesper',rects:[branch.rect],enter:{location:'vesper'},target:branchTarget(0,19),proposed:true,where:'At the end of the 2 km spur north from the first village.'}),
+   P({id:'vesper-branch-truck-store',name:'Truck Store',parent:'vesper-branch-village',scene:'vesper',rects:[branchStore.rect],enter:{location:'vesper'},target:branchStore.terminal,src:'Second Truck Store requested by the owner',where:'West side of the forecourt. Sells and rents trucks and accepts rental returns.'}),
+   P({id:'vesper-branch-reserved-store',name:'Reserved storefront',parent:'vesper-branch-village',scene:'vesper',rects:[around(branch.x+26,branch.z+31,9,7)],enter:{location:'vesper'},target:branchTarget(26,33),proposed:true,where:'An unassigned shop on the east side of the forecourt.'}),
+   P({id:'vesper-branch-bunker',name:'Residential bunker',parent:'vesper-branch-village',scene:'vesper',rects:[around(branch.x,branch.z+73,4.5,5)],enter:{location:'vesper'},target:branchTarget(0,69.5),src:'Residential bunker requested by the owner',where:'Stairs down to the security vestibule and the residential halls.'})
+  ]:[]),
   // the road's sites (vesper-sites.js; their rectangles and approach points come with the models): the village and its bar and store
   ...VESPER_SITES.flatMap(site=>{const own='vesper-'+site.id,hasOwn=site.places.some(q=>q.id===own),stretch=site.id==='village'||site.id==='mine'?'vesper-road-valley':'vesper-road-far',lv=q=>q.level!=null?{y:[site.y+VSI.levelY(q.level)-6,site.y+VSI.levelY(q.level)+8]}:{};
    return [...(hasOwn?[]:[P({id:own,name:site.id==='village'?'The village':site.id,parent:stretch,scene:'vesper',rects:[site.area],enter:{location:'vesper'},target:[site.origin[0],+(site.y+1.7).toFixed(2),site.origin[1]],proposed:true,where:'The small settlement on the valley road: houses, a bar and a store.'})]),
