@@ -61883,7 +61883,7 @@
       "spawn"
     ]
   },
-  "revision": "d130893a936173a8",
+  "revision": "840c88dd3175b4c5",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -83909,7 +83909,7 @@
   ],
   "warnings": [],
   "sources": {
-    "void-runner/account.js": "85c35c8648af6f3b4b28eaef86b974b03b0406bba7118cae88007b49caf4444c",
+    "void-runner/account.js": "e4113fa57d7872e0bf84c8aa3d7b77fcda0e84c249c8f82c3eb98dd1c20636a1",
     "void-runner/achievements.js": "5135c8857ba795e90b6151168c44eb1eb2a75b4a27a2a3536827b04aee4cb74f",
     "void-runner/ad-art.js": "95aa9edc5b00507726638fd58694cf0908e54011690a013bdeb3047f7ccd511b",
     "void-runner/ad-screens-data.js": "5b13747bea7f18ff550dbd856d84d262ecc7341ee1bef68a2db446b7f1e44e50",

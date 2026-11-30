@@ -11,18 +11,18 @@ function readBinding() {
   const raw = localStorage.getItem(syncKey());
   return raw ? JSON.parse(raw) : null;
 }
-function status(text) {
+function setSyncStatus(text) {
   syncStatus = text;
   const field = document.getElementById('cloud-sync-status');
   if (field) field.textContent = text;
 }
 function pauseSync() {
   clearTimeout(syncTimer); syncTimer = null; syncBlocked = true;
-  status('Choose Load cloud journey or Save this journey to cloud to resume');
+  setSyncStatus('Choose Load cloud journey or Save this journey to cloud to resume');
 }
 function resetSync() {
   clearTimeout(syncTimer); syncTimer = null; syncBlocked = false; retryMs = 4000;
-  status('Waiting for account');
+  setSyncStatus('Waiting for account');
 }
 function eligible() {
   return typeof SAVE_KEY !== 'undefined' && saveReady && account.user && !account.guestOnly && !copying && !syncBlocked;
@@ -42,8 +42,8 @@ function inspectCheckpoint() {
       localStorage.setItem(syncKey(), JSON.stringify({uid:account.user.uid, revision:account.revision, syncedAt:null}));
     } else if (!bindingMatches(binding)) { pauseSync(); return; }
     if (raw && (!binding || binding.syncedAt !== JSON.parse(raw).savedAt)) {
-      status('Checkpoint queued'); scheduleSync();
-    } else status('On');
+      setSyncStatus('Checkpoint queued'); scheduleSync();
+    } else setSyncStatus('On');
   } catch { pauseSync(); }
 }
 account.localCheckpoint = () => {
@@ -69,7 +69,7 @@ async function flushSync() {
     if (!raw) return;
     const snapshot = JSON.parse(raw);
     if (!snapshot.savedAt || binding.syncedAt === snapshot.savedAt) return;
-    status('Saving…');
+    setSyncStatus('Saving…');
     const write = api('save', {save:snapshot, revision:binding.revision});
     syncWrite = write;
     const data = await write;
@@ -78,12 +78,12 @@ async function flushSync() {
     if (account.revision > data.revision) { pauseSync(); return; }
     account.revision = data.revision; account.cloud = snapshot; account.savedAt = data.savedAt;
     localStorage.setItem(syncKey(), JSON.stringify({uid:account.user.uid, revision:data.revision, syncedAt:snapshot.savedAt}));
-    retryMs = 4000; status('Saved');
+    retryMs = 4000; setSyncStatus('Saved');
   } catch (error) {
     if (epoch !== generation) return;
     if (error.status === 409) { pauseSync(); run(refresh,true); return; }
     if (error.status && error.status < 500 && ![408,429].includes(error.status)) { pauseSync(); return; }
-    retryMs = Math.min(60000, retryMs * 2); status('Saved on this device · retrying cloud');
+    retryMs = Math.min(60000, retryMs * 2); setSyncStatus('Saved on this device · retrying cloud');
   } finally {
     syncWrite = null;
     if (epoch === generation && eligible()) {
@@ -99,7 +99,7 @@ addEventListener('storage', event => { if (typeof SAVE_KEY !== 'undefined' && (e
 addEventListener('online', inspectCheckpoint);
 function bindCopy(snapshot) {
   localStorage.setItem(syncKey(), JSON.stringify({uid:account.user.uid, revision:account.revision, syncedAt:snapshot.savedAt}));
-  resetSync(); status('Saved');
+  resetSync(); setSyncStatus('Saved');
 }
 async function copyJourney(action) {
   if (!account.user || !saveReady || globalThis.VoidDevTest?.active) return;
@@ -180,7 +180,7 @@ async function refresh(){
   if(data.revision>=account.revision){account.revision=data.revision;account.cloud=data.save;account.cloudRetired=data.retired===true;account.savedAt=data.savedAt;}
   account.character=data.character||null;account.appearance=data.appearance||null;saveReady=true;account.profileReady=true;setOwnedGear(data.owned);inspectCheckpoint();render();
 }
-function cloudDescription(){if(account.cloudRetired&&!account.cloud)return 'Your earlier cloud campaign was retired in the District reset. Save this journey to start a new one.';return account.cloud?`${account.cloud.completed} deliveries · ${account.cloud.credits.toLocaleString()} CR · ${account.cloud.cleared?.length||0}/12 new missions`:'No cloud save yet.';}
+function cloudDescription(){if(account.cloudRetired&&!account.cloud)return 'Your earlier cloud campaign has been retired in the District reset. Save this journey to start a new one.';return account.cloud?`${account.cloud.completed} deliveries · ${account.cloud.credits.toLocaleString()} CR · ${account.cloud.cleared?.length||0}/12 new missions`:'No cloud save yet.';}
 function handleField(id,label,action,cta,value=''){
   return `<div class="account-field"><label for="${id}">${label}</label><div class="field-row"><input id="${id}" maxlength="20" autocomplete="off" spellcheck="false" placeholder="Ghost_01" value="${escapeText(value)}" data-enter="${action}">${button(cta,action,false,account.busy)}</div><small>3–20 letters, numbers or underscores. Shared across District games.</small></div>`;
 }
