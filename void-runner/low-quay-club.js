@@ -325,37 +325,43 @@
     own cache keys, so the two clubs share no material. */
  function recolour(g,w,h,tint){if(!g.getImageData)return;const img=g.getImageData(0,0,w,h),d=img.data,cache=new Map();
   for(let i=0;i<d.length;i+=4){if(d[i+3]===0)continue;const k=(d[i]<<16)|(d[i+1]<<8)|d[i+2];let o=cache.get(k);if(!o){o=tintRGB([d[i]/255,d[i+1]/255,d[i+2]/255]).map(v=>Math.round(v*255));cache.set(k,o);}d[i]=o[0];d[i+1]=o[1];d[i+2]=o[2];}g.putImageData(img,0,0);}
- function hardwiredPerformer({B,scene,parent,Y,owned}){
+ function stagePerformer({B,scene,parent,Y,owned},venue){
+  const pinky=venue===east,id=pinky?'lil-pinky':'ike',name=pinky?'Lil Pinky':'Ike';
+  const nodeName=pinky?'plugplay-lil-pinky':'hardwired-ike';
+  const src=pinky?'assets/models/low-quay/dancers/lil-pinky.vrpak':'assets/models/crowd/hardwired-ike.vrpak';
+  const routine=pinky?'low-quay-pole-routine':'PoleDance';
   const assets=root.VoidAssets;
-  let requested=false,disposed=false,holder=null,container=null,clip=null;
+  let loading=false,retryAt=0,disposed=false,holder=null,container=null,clip=null;
   owned.push({dispose(){
    disposed=true;holder?.dispose();container?.dispose();
   }});
   async function load(){
-   requested=true;
+   loading=true;
    try{
-    const model=await assets.loadContainer({src:'assets/models/crowd/hardwired-ike.vrpak'},scene,undefined,'hardwired:ike');
+    const model=await assets.loadContainer({src},scene,undefined,nodeName);
     if(disposed){model.dispose();return;}
     container=model;
-    holder=new B.TransformNode('hardwired-ike',scene);
+    holder=new B.TransformNode(nodeName,scene);
+    holder.metadata={npc:true,character:id,name,venue:venue.id};
     holder.parent=parent;
     holder.position.set(STAGE.x,Y+STAGE.h+.02,STAGE.z);
-    holder.scaling.x=-1; // Preserve the performer's handedness inside the mirrored venue.
+    holder.scaling.x=venue.mirror?-1:1;
     holder.setEnabled(false);
-    const actor=model.instantiateModelsToScene(name=>'hardwired-ike-'+name,false);
+    const actor=model.instantiateModelsToScene(part=>nodeName+'-'+part,false);
     for(const mesh of actor.rootNodes)mesh.parent=holder;
     assets.ownInstance(actor,holder);
-    clip=actor.animationGroups.find(group=>group.name==='hardwired-ike-PoleDance'||group.name==='PoleDance');
-    if(!clip)throw Error('Ike is missing PoleDance');
+    clip=actor.animationGroups.find(group=>group.name===nodeName+'-'+routine||group.name===routine);
+    if(!clip)throw Error(name+' is missing '+routine);
    }catch(error){
     holder?.dispose();container?.dispose();holder=null;container=null;
-    console.warn('[Hardwired] Ike unavailable:',error.message);
-   }
+    retryAt=performance.now()+8000;
+    if(!disposed)console.warn('['+venue.name+'] '+name+' unavailable:',error.message);
+   }finally{loading=false;}
   }
   return function tick(walker){
    if(disposed||!walker)return;
-   const near=west.inside(walker.x,walker.z,12);
-   if(near&&!requested&&assets)load();
+   const near=venue.inside(walker.x,walker.z,12);
+   if(near&&!holder&&!loading&&assets&&performance.now()>=retryAt)load();
    if(clip&&holder.isEnabled(false)!==near){
     holder.setEnabled(near);
     if(near)clip.play(true);else clip.pause();
@@ -376,8 +382,8 @@
   const wMag=washOf('wash-mag','255,45,150',.45),wAmb=washOf('wash-amb','255,160,80',.42),wVio=washOf('wash-vio','175,60,235',.38);
   const flat=(m,w,h,x,y,z,ry=0,rx=0)=>{const p=B.MeshBuilder.CreatePlane('lq-club-flat',{width:w,height:h},scene);p.material=m;p.position.set(x,y,z);p.rotation.set(rx,ry,0);p.parent=parent;p.isPickable=false;owned.push(p);return p;};
   const glowTex=(key,w,h,draw)=>{const t=T(key,w,h,draw,true),m=new B.StandardMaterial('lq-club-'+key,scene);m.diffuseColor=B.Color3.Black();m.emissiveTexture=t;m.opacityTexture=t;m.disableLighting=true;m.specularColor=B.Color3.Black();owned.push(m);return m;};
-  const tickIke=V===west?hardwiredPerformer(c):null;
   const localStaff=V.rehearsal&&rehearsalsEnabled()?rehearsal(c):null;
+  const tickPerformer=localStaff?null:stagePerformer(c,V);
   const S=K(),{x0,x1,z0,z1}=CLUB,cx=(x0+x1)/2,cz=(z0+z1)/2,fl=Y+.02;
   // ---- shell: walls (doorway open), black ceiling, polished floor ----
   S.box(plaster,x1-x0,H,WALL,cx,Y+H/2,z0+WALL/2);S.box(plaster,x1-x0,H,WALL,cx,Y+H/2,z1-WALL/2);S.box(plaster,WALL,H,z1-z0,x1-WALL/2,Y+H/2,cz);
@@ -532,7 +538,7 @@
    n.position.set(x,Y,z);n.rotation.y=yaw;try{root.VoidCrowd?.dress?.(n,look,'lq-club-'+i);}catch{}let ctrl=null;try{ctrl=root.VoidCrowd?.animate?.(n,look,clip);}catch{}seated[i]={node:n,ctrl};});}
   S.done('club-static').forEach(m=>{m.isVisible=true;});   // the club's own static parts, merged per material and drawn (kits are hidden instancing sources)
   const st={venue:V.key,seated,robots,gantry:()=>gantry,parent,Y,rehearsal:localStaff?.state};(api.states||(api.states={}))[V.key]=st;if(V.key==='east')api.state=st;   // for the browser checks (tests/*-browser, screenshots; parent and Y let a check stand a test figure on the route)
-  return {tick(time,walker){tickIke?.(walker);if(seated.filter(Boolean).length<DINERS.length&&(tries++%30)===0)seatAll();robotTick(time);localStaff?.tick(time);}};
+  return {tick(time,walker){tickPerformer?.(walker);if(seated.filter(Boolean).length<DINERS.length&&(tries++%30)===0)seatAll();robotTick(time);localStaff?.tick(time);}};
  };
  root.VoidInteractions?.register?.(NIA.action,({resume}={})=>resume?.());
  root.VoidLowQuayClub=api;

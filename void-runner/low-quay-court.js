@@ -42,7 +42,7 @@
   {slot:'lq-window-01',id:'shine',name:'Shine',phase:0},
   {slot:'lq-window-03',id:'six',name:'Six',phase:.24},
   {slot:'lq-window-14',id:'mia',name:'Mia',phase:.47},
-  {slot:'lq-window-16',id:'lil-pinky',name:'Lil Pinky',phase:.65},
+  {slot:'lq-window-16',id:'fuchsia',name:'Fuchsia',phase:.65},
   {slot:'lq-window-18',id:'velvet',name:'Velvet',phase:.83},
   {slot:'lq-window-20',id:'east-glow',name:'Glow',phase:.10},
   {slot:'lq-window-22',id:'east-chrome',name:'Chrome',phase:.36}
