@@ -4,11 +4,11 @@ const account = window.VoidAccount = {user:null,authStatus:'restoring',products:
 let authInitialization=null,unsubscribe=null,lastIdentity,identityWork=Promise.resolve(),accountFromGame=false;
 let firebase, generation=0, handleVersion=0, pendingCheckout=new URLSearchParams(location.search).get('checkout');
 let saveReady=false,verifiedUntil=0,ownershipTimer,refreshTimer,serviceRetryTimer,lastRefreshAttempt=0;
-const syncKey = SAVE_KEY + '.cloud-sync';
+const syncKey = () => SAVE_KEY + '.cloud-sync';
 let syncTimer, syncWrite, syncBlocked = false, copying = false, retryMs = 4000;
 let syncStatus = 'Waiting for account';
 function readBinding() {
-  const raw = localStorage.getItem(syncKey);
+  const raw = localStorage.getItem(syncKey());
   return raw ? JSON.parse(raw) : null;
 }
 function status(text) {
@@ -25,7 +25,7 @@ function resetSync() {
   status('Waiting for account');
 }
 function eligible() {
-  return saveReady && account.user && !account.guestOnly && !copying && !syncBlocked;
+  return typeof SAVE_KEY !== 'undefined' && saveReady && account.user && !account.guestOnly && !copying && !syncBlocked;
 }
 function bindingMatches(binding) {
   return binding && binding.uid === account.user.uid && binding.revision === account.revision;
@@ -39,7 +39,7 @@ function inspectCheckpoint() {
   try {
     const binding = readBinding(), raw = localStorage.getItem(SAVE_KEY);
     if (!binding && !account.cloud && !account.cloudRetired) {
-      localStorage.setItem(syncKey, JSON.stringify({uid:account.user.uid, revision:account.revision, syncedAt:null}));
+      localStorage.setItem(syncKey(), JSON.stringify({uid:account.user.uid, revision:account.revision, syncedAt:null}));
     } else if (!bindingMatches(binding)) { pauseSync(); return; }
     if (raw && (!binding || binding.syncedAt !== JSON.parse(raw).savedAt)) {
       status('Checkpoint queued'); scheduleSync();
@@ -49,14 +49,14 @@ function inspectCheckpoint() {
 account.localCheckpoint = () => {
   try {
     if (!account.user && account.authStatus === 'ready' && readBinding()) {
-      localStorage.setItem(syncKey, JSON.stringify({manual:true})); pauseSync(); return;
+      localStorage.setItem(syncKey(), JSON.stringify({manual:true})); pauseSync(); return;
     }
     inspectCheckpoint();
   } catch { pauseSync(); }
 };
 account.startingNewCampaign = () => {
   try { if (account.cloud || readBinding()?.syncedAt != null) {
-    localStorage.setItem(syncKey, JSON.stringify({manual:true})); pauseSync();
+    localStorage.setItem(syncKey(), JSON.stringify({manual:true})); pauseSync();
   } } catch { pauseSync(); }
 };
 async function flushSync() {
@@ -77,7 +77,7 @@ async function flushSync() {
     if (epoch !== generation || currentBinding?.uid !== binding.uid || currentBinding?.revision !== binding.revision || syncBlocked) return;
     if (account.revision > data.revision) { pauseSync(); return; }
     account.revision = data.revision; account.cloud = snapshot; account.savedAt = data.savedAt;
-    localStorage.setItem(syncKey, JSON.stringify({uid:account.user.uid, revision:data.revision, syncedAt:snapshot.savedAt}));
+    localStorage.setItem(syncKey(), JSON.stringify({uid:account.user.uid, revision:data.revision, syncedAt:snapshot.savedAt}));
     retryMs = 4000; status('Saved');
   } catch (error) {
     if (epoch !== generation) return;
@@ -95,10 +95,10 @@ async function flushSync() {
   }
 }
 // A second tab can have a different in-memory journey even on the same account.
-addEventListener('storage', event => { if (event.key === SAVE_KEY || event.key === syncKey || event.key === null) pauseSync(); });
+addEventListener('storage', event => { if (typeof SAVE_KEY !== 'undefined' && (event.key === SAVE_KEY || event.key === syncKey() || event.key === null)) pauseSync(); });
 addEventListener('online', inspectCheckpoint);
 function bindCopy(snapshot) {
-  localStorage.setItem(syncKey, JSON.stringify({uid:account.user.uid, revision:account.revision, syncedAt:snapshot.savedAt}));
+  localStorage.setItem(syncKey(), JSON.stringify({uid:account.user.uid, revision:account.revision, syncedAt:snapshot.savedAt}));
   resetSync(); status('Saved');
 }
 async function copyJourney(action) {
