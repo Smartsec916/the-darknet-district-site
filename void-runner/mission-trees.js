@@ -145,6 +145,11 @@
     ending:{text:ending,next:[],branches},unlocks,order:i,server:'registry:'+id};};
   for(const arc of ARCS){const ms=arc.missions.filter(id=>defs[id]&&defs[id].beginner!==true).map((id,i)=>regMission(id,arc.id,i));ms.forEach((m,i)=>{if(ms[i+1])m.ending.next=[ms[i+1].id];});
    trees.push({id:arc.id,title:arc.title,status:'historical',statusText:STATUS.historical,engine:'registry',source:'void-runner/mission-log.js, void-runner/campaign.js',note:arc.note,missions:ms});}
+  if(defs['rook-quay-receiver']){
+   const id='rook-quay-receiver',tree='west-quay-freight',mission=regMission(id,tree,0);
+   mission.ending.text='Hand the crate of pump seals to the receiver with the cyber arm inside Warehouse 01.';
+   trees.push({id:tree,title:'West Quay freight',status:'active',statusText:STATUS.active,engine:'registry',source:'void-runner/mission-log.js',note:'Available from Rook once Low Quay is reachable.',missions:[mission]});
+  }
   const other=Object.keys(defs).filter(id=>!seen.has(id)&&defs[id]&&defs[id].beginner!==true);
   if(other.length)trees.push({id:'other-registry',title:'Other registry missions',status:'historical',statusText:STATUS.historical,engine:'registry',source:'void-runner/mission-log.js',note:'Registry missions not run by any arc above.',missions:other.map((id,i)=>regMission(id,'other-registry',i))});
   // ---- scene lines (inline scripts and structured scenes) ----

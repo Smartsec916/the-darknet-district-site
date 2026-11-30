@@ -253,7 +253,7 @@ screen.addEventListener('click',e=>{const a=e.target.closest('button')?.dataset.
  if(a==='rook-warehouse-01'){
   if(!C.receiverDelivery.load(state))return;
   save();hud();
-  talk('',[{who:'rook',text:'Pump seals for West Quay. Take the rail up from the landing pad. Warehouse 01 has a door on the canal side. Give the crate to the receiver with the cyber arm.'}],resumeWalking,'RETURN TO STATION');
+  talk('',[{who:'rook',text:'Deliver the cargo. Then come back for more work.'}],resumeWalking,'RETURN TO STATION');
   return;
  }
  if(a.startsWith('rook-job:')){speech=null;globalThis.VoidAudio?.cancel?.();
