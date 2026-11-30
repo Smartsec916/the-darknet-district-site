@@ -17,7 +17,7 @@ function fixture(retreat,centre=false,lateActor=false,physical=false){
   const doors={list,secured:false,secure(on){this.secured=on;for(const d of list){d.retreat=0;if(on){d.kick=0;d.hold=false;}}},closed:()=>list.every(d=>d.open<=.02&&loc.solids.find(s=>s.id===d.id)?.open===false),openness:()=>list.reduce((sum,d)=>sum+d.open,0),
    release(id,seconds=6){const d=list.find(d=>d.id===id&&d.can);if(!d)return false;d.kick=seconds;calls.push(['release',quarter,id,seconds]);return true;}};
   if(physical)doors.retreat=id=>{const d=list.find(x=>x.id===id&&x.foot&&x.can);if(!doors.secured||!d||g.scanners.get(L.key).on)return false;d.retreat=.35;calls.push(['retreat',quarter,id]);return true;};
-  g={quarter,doors,actorPosition:physical?actor=>people.has(actor)?{...people.get(actor).node.position}:null:undefined,actorLaneOccupied:()=>mountedActorInLane(people,Q,quarter),scanners:new Map([[L.key,{on:false}]]),scan(key,on){assert.equal(key,L.key);if(on){assert.equal(doors.closed(),true,'scanner must not start before every door is sealed');assert.equal(doors.secured,true);assert.equal(this.actorLaneOccupied(),false,'scanner must not start while a mounted NPC is in a lane');}this.scanners.get(key).on=on;calls.push(['scan',quarter,on]);return true;}};
+  g={quarter,doors,actorPosition:actor=>people.has(actor)?{...people.get(actor).node.position,identity:people.get(actor).node}:null,actorLaneOccupied:()=>mountedActorInLane(people,Q,quarter),scanners:new Map([[L.key,{on:false}]]),scan(key,on){assert.equal(key,L.key);if(on){assert.equal(doors.closed(),true,'scanner must not start before every door is sealed');assert.equal(doors.secured,true);assert.equal(this.actorLaneOccupied(),false,'scanner must not start while a mounted NPC is in a lane');}this.scanners.get(key).on=on;calls.push(['scan',quarter,on]);return true;}};
  }
  function advanceDoor(dt){
   for(const d of g.doors.list){
@@ -65,7 +65,7 @@ function fixture(retreat,centre=false,lateActor=false,physical=false){
  assert.ok(ctl.refreshActorGateClaim(token,node.position));
  if(centre){node.position={x:L.mid[0],z:L.mid[1],quarter:from};assert.ok(ctl.refreshActorGateClaim(token,node.position));}
  me.x=L.mid[0];me.z=L.mid[1];
- return {ctl,loc,me,node,advanceClock:ms=>{clock+=ms;},calls,get gate(){return g;},get replacedGate(){return replacedGate;},get waits(){return waits;},get sealedWhileOccupied(){return sealedWhileOccupied;},token};
+ return {ctl,loc,me,node,people,advanceClock:ms=>{clock+=ms;},calls,get gate(){return g;},get replacedGate(){return replacedGate;},get waits(){return waits;},get sealedWhileOccupied(){return sealedWhileOccupied;},token};
 }
 test('player preemption waits for mounted NPC retreat, then scans and exchanges exactly once',async()=>{
  const w=fixture(true);
@@ -180,3 +180,19 @@ test('mounted recovery driver cannot authorize a scan when actor refuses or cann
    });
   }
  }
+
+// The original node must clear the lane, not merely vanish or be replaced.
+for(const ending of ['approach','expiry','release'])for(const replace of [false,true]){
+ test('lost original mounted identity after '+ending+' ('+(replace?'replacement':'removal')+') cannot authorize transfer',async()=>{
+  const w=fixture(false,true,false,'driver'),mid={x:w.me.x,z:w.me.z};
+  Object.assign(w.me,outside(entry,from,5));
+  if(ending==='approach'){Object.assign(w.me,outside(entry,from));w.ctl.tick();}
+  else if(ending==='expiry'){w.advanceClock(10001);w.ctl.tick();}
+  else assert.equal(w.ctl.releaseActorGateClaim(w.token),true);
+  if(replace)w.people.set('iris',{node:{position:outside(entry,from),isEnabled:()=>true}});else w.people.delete('iris');
+  Object.assign(w.me,mid);const before={...w.me};
+  assert.equal(await w.ctl.go(),false);assert.equal(w.ctl.state,'RECOVERY');assert.equal(w.gate.doors.secured,false);
+  assert.deepEqual(w.me,before);assert.equal(w.loc.quarter,from);
+  assert.equal(w.calls.some(c=>['scan','exchange','save','retreat'].includes(c[0])),false);
+ });
+}

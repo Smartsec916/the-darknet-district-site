@@ -40,12 +40,16 @@ jobs:
       - name: Build the site and encrypt the models
         env:
           VOID_ASSET_KEY: ${{ secrets.VOID_ASSET_KEY }}
+          HARDWIRED_R2_STAGE: ${{ runner.temp }}/hardwired-r2
         run: node tools/assets/build-pages.cjs _licensed _site
       - name: Check the build
         run: |
           crowd=_site/void-runner/assets/models/crowd
           for f in vr-companion-ava vr-companion-pg vr-companion-bf vr-companion-bm vr-companion-fc1; do
             test "$(head -c 4 "$crowd/$f.vrpak")" = VRPE || { echo "$f.vrpak is missing or not encrypted"; exit 1; }
+          done
+          for role in sugar spice player; do
+            test "$(head -c 4 "_site/void-runner/assets/models/low-quay/street-tacos/$role.vrpak")" = VRPE || exit 1
           done
           node <<'NODE'
           const fs = require('node:fs');
@@ -60,6 +64,15 @@ jobs:
           test ! -e "$crowd/vr-companion-una.vrpak" || { echo "Una must not be published"; exit 1; }
           ! grep -q "__VOID_ASSET_KEY__" _site/void-runner/asset-pipeline.js || { echo "Key not injected"; exit 1; }
           test ! -e _site/.github && test ! -e _site/_licensed && test -e _site/CNAME
+      - name: Publish and verify the sealed Hardwired model on R2
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          CLOUDFLARE_ACCOUNT_ID: f6b962732d2379b5b834f178f583b9d2
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          AWS_REQUEST_CHECKSUM_CALCULATION: WHEN_REQUIRED
+          HARDWIRED_R2_STAGE: ${{ runner.temp }}/hardwired-r2
+        run: node tools/assets/publish-hardwired-r2.cjs
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site

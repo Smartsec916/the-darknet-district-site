@@ -6,12 +6,17 @@ function point(end,quarter){const p=L.doors[end],delta=end==='lo'?-1:1;return {x
 function world(){
  const loc={id:'neochinatown',area:'street',quarter:from,solids:[]},me={x:125,z:-75},calls=[];
  let clock=0;const doors={secured:false,list:[],closed:()=>doors.list.every(d=>d.open<=.02),secure:()=>calls.push('secure'),release:(id,seconds)=>{calls.push(['release',id,seconds]);return true;}};
- const g={quarter:from,doors,scanners:new Map([[L.key,{on:false}]]),scan:()=>calls.push('scan')};
+ const actors=new Map(['iris','rook'].map(id=>[id,{position:point(entry,from)}]));
+ const g={quarter:from,doors,actorPosition:id=>{const node=actors.get(id);return node?{...node.position,identity:node}:null;},scanners:new Map([[L.key,{on:false}]]),scan:()=>calls.push('scan')};
  const mount=q=>{loc.quarter=g.quarter=q;doors.list=['lo','hi'].map(end=>({id:L.doors[end].id,can:Q.openable(L,end,q),open:0}));loc.solids=doors.list.map(d=>({id:d.id,open:false}));};
  mount(from);
  const ctl=T.create({Q,now:()=>clock,location:()=>loc,walker:()=>me,mode:()=>'walking',gates:()=>g,enterWalking:()=>calls.push('exchange'),save:()=>calls.push('save')});
  const observe=(position,patch={})=>ctl.observeActorGate({lane:L.key,from,to,position,...patch});
- return {loc,me,g,doors,calls,mount,observe,ctl,advance:ms=>{clock+=ms;}};
+ // Move the simulated physical node explicitly before requesting a lease for that position.
+ const claim=req=>{actors.get(req.actor).position={...req.position};return ctl.claimActorGate(req);};
+ const refresh=(token,p)=>{actors.get('iris').position={...p};return ctl.refreshActorGateClaim(token,p);};
+ const request=(token,p)=>{actors.get('iris').position={...p};return ctl.requestActorGateEntry(token,p);};
+ return {loc,me,g,doors,calls,mount,observe,ctl,actors,claim,refresh,request,advance:ms=>{clock+=ms;}};
 }
 test('real gate geometry observes mounted source, centre and destination without moving the player',()=>{
  const w=world(),start=w.observe(point(entry,from));
@@ -39,35 +44,37 @@ test('actor gate observations fail closed on wrong lanes, stale scene and missin
 
 test('actor advisory claim is exclusive, renewable and released only by the exact token',()=>{
  const w=world(),position=point(entry,from),req={actor:'iris',lane:L.key,from,to,position};
- const token=w.ctl.claimActorGate(req);assert.ok(token);
- assert.equal(w.ctl.claimActorGate({...req,actor:'rook'}),null);
- assert.equal(w.ctl.refreshActorGateClaim({},position),null);
+ const token=w.claim(req);assert.ok(token);
+ assert.equal(w.claim({...req,actor:'rook'}),null);
+ assert.equal(w.refresh({},position),null);
  assert.equal(w.ctl.releaseActorGateClaim({}),false);
  w.advance(9000);
  const id=L.doors[entry].id,door=w.doors.list.find(d=>d.id===id),solid=w.loc.solids.find(d=>d.id===id);
  door.open=.9;solid.open=true;
  const mid={x:L.mid[0],z:L.mid[1],quarter:from};
- assert.equal(w.ctl.refreshActorGateClaim(token,mid).atCentre,true);
+ assert.equal(w.refresh(token,mid).atCentre,true);
  door.open=0;solid.open=false;
  w.advance(9000);assert.equal(w.ctl.releaseActorGateClaim(token),true);
- const next=w.ctl.claimActorGate({...req,actor:'rook'});assert.ok(next);
+ assert.equal(w.claim({...req,actor:'rook'}),null,'occupied reservation remains unresolved after release');
+ w.actors.get('iris').position=position;
+ const next=w.claim({...req,actor:'rook'});assert.ok(next);
  assert.equal(w.ctl.releaseActorGateClaim(token),false);
  assert.equal(w.ctl.releaseActorGateClaim(next),true);assert.deepEqual(w.calls,[]);
 });
 test('actor advisory claims fail closed on player traffic, scanner ownership, expiry and scene changes',()=>{
  const w=world(),position=point(entry,from),req={actor:'iris',lane:L.key,from,to,position};
- w.doors.secured=true;assert.equal(w.ctl.claimActorGate(req),null);w.doors.secured=false;
- w.g.scanners.get(L.key).on=true;assert.equal(w.ctl.claimActorGate(req),null);w.g.scanners.get(L.key).on=false;
- let token=w.ctl.claimActorGate(req);assert.ok(token);
+ w.doors.secured=true;assert.equal(w.claim(req),null);w.doors.secured=false;
+ w.g.scanners.get(L.key).on=true;assert.equal(w.claim(req),null);w.g.scanners.get(L.key).on=false;
+ let token=w.claim(req);assert.ok(token);
  w.me.x=L.mid[0];w.me.z=L.mid[1];w.ctl.tick();
- assert.equal(w.ctl.refreshActorGateClaim(token,position),null);
+ assert.equal(w.refresh(token,position),null);
  w.me.x=125;w.me.z=-75;
- token=w.ctl.claimActorGate(req);assert.ok(token);
- w.advance(10000);assert.equal(w.ctl.refreshActorGateClaim(token,position),null);
- token=w.ctl.claimActorGate(req);assert.ok(token);w.mount(to);w.ctl.tick();w.mount(from);
- assert.equal(w.ctl.refreshActorGateClaim(token,position),null);
- token=w.ctl.claimActorGate(req);assert.ok(token);
- assert.equal(w.ctl.refreshActorGateClaim(token,{x:125,z:-75,quarter:from}),null);
+ token=w.claim(req);assert.ok(token);
+ w.advance(10000);assert.equal(w.refresh(token,position),null);
+ token=w.claim(req);assert.ok(token);w.mount(to);w.ctl.tick();w.mount(from);
+ assert.equal(w.refresh(token,position),null);
+ token=w.claim(req);assert.ok(token);
+ assert.equal(w.refresh(token,{x:125,z:-75,quarter:from}),null);
  assert.deepEqual(w.calls,[]);
 });
 
@@ -78,50 +85,60 @@ test('real doorway threshold retains a continuous advisory lease only while raw 
  const threshold=offset(sign*.3),inside=offset(-sign*.4),mid={x:L.mid[0],z:L.mid[1],quarter:from};
  assert.equal(w.observe(threshold).atEntryThreshold,true);
  assert.equal(w.observe(threshold).atSource,false);
- let token=w.ctl.claimActorGate(req);assert.ok(token);
- assert.equal(w.ctl.refreshActorGateClaim(token,threshold),null,'closed door cannot admit an actor');
+ let token=w.claim(req);assert.ok(token);
+ assert.equal(w.refresh(token,threshold),null,'closed door cannot admit an actor');
  door.open=.9;solid.open=false;
- token=w.ctl.claimActorGate(req);assert.ok(token);
- assert.equal(w.ctl.refreshActorGateClaim(token,threshold),null,'collision still solid');
+ token=w.claim(req);assert.ok(token);
+ assert.equal(w.refresh(token,threshold),null,'collision still solid');
  solid.open=true;
- token=w.ctl.claimActorGate(req);assert.ok(token);
+ token=w.claim(req);assert.ok(token);
  for(const p of [offset(sign*.8),threshold,offset(0),inside,mid]){
-  w.advance(100);assert.ok(w.ctl.refreshActorGateClaim(token,p),'continuous open-door approach');
+  w.advance(100);assert.ok(w.refresh(token,p),'continuous open-door approach');
  }
  door.open=0;solid.open=false;
- assert.equal(w.ctl.refreshActorGateClaim(token,mid).atCentre,true,'closed entry after the actor reaches the lane is allowed');
- assert.equal(w.ctl.refreshActorGateClaim(token,position),null,'closed door cannot be retreated through');
- token=w.ctl.claimActorGate(req);assert.ok(token);
- assert.equal(w.ctl.refreshActorGateClaim(token,mid),null,'a jump to the centre cannot cross a closed entry');
+ assert.equal(w.refresh(token,mid).atCentre,true,'closed entry after the actor reaches the lane is allowed');
+ assert.equal(w.refresh(token,position),null,'closed door cannot be retreated through');
+ token=w.claim(req);assert.ok(token);
+ assert.equal(w.refresh(token,mid),null,'a jump to the centre cannot cross a closed entry');
  assert.deepEqual(w.calls,[]);assert.deepEqual(w.me,{x:125,z:-75});
 });
 
 test('global scanner activity blocks another NPC lane claim or renewal',()=>{
  const w=world(),position=point(entry,from),req={actor:'iris',lane:L.key,from,to,position};
  w.g.scanners.set('other-mounted-lane',{on:true});
- assert.equal(w.ctl.claimActorGate(req),null);
+ assert.equal(w.claim(req),null);
  w.g.scanners.get('other-mounted-lane').on=false;
- const token=w.ctl.claimActorGate(req);assert.ok(token);
+ const token=w.claim(req);assert.ok(token);
  w.g.scanners.get('other-mounted-lane').on=true;
- assert.equal(w.ctl.refreshActorGateClaim(token,position),null);
+ assert.equal(w.refresh(token,position),null);
  w.g.scanners.get('other-mounted-lane').on=false;
- assert.equal(w.ctl.refreshActorGateClaim(token,position),null,'revoked tokens cannot recover');
+ assert.equal(w.refresh(token,position),null,'revoked tokens cannot recover');
  w.g.scanners.set('other-mounted-lane',{});
- assert.equal(w.ctl.claimActorGate(req),null,'unknown scanner state fails closed');
+ assert.equal(w.claim(req),null,'unknown scanner state fails closed');
  assert.deepEqual(w.calls,[]);
 });
 test('entry door request is bounded and claim-owned, not a clearance or scene exchange',()=>{
  const w=world(),position=point(entry,from),req={actor:'iris',lane:L.key,from,to,position};
- assert.equal(w.ctl.requestActorGateEntry({},position),false);
- const token=w.ctl.claimActorGate(req);assert.ok(token);
- assert.equal(w.ctl.requestActorGateEntry(token,position),true);
+ assert.equal(w.request({},position),false);
+ const token=w.claim(req);assert.ok(token);
+ assert.equal(w.request(token,position),true);
  assert.deepEqual(w.calls,[['release',L.doors[entry].id,1.5]]);
  assert.equal(w.observe(position).entryOpen,false,'actuator request is not sensor confirmation');
  const mid={x:L.mid[0],z:L.mid[1],quarter:from};
- assert.equal(w.ctl.requestActorGateEntry(token,mid),false,'closed doorway cannot be crossed');
- assert.equal(w.ctl.requestActorGateEntry(token,position),false,'claim revoked');
- const next=w.ctl.claimActorGate(req);assert.ok(next);
+ assert.equal(w.request(token,mid),false,'closed doorway cannot be crossed');
+ assert.equal(w.request(token,position),false,'claim revoked');
+ const next=w.claim(req);assert.ok(next);
  w.me.x=L.mid[0];w.me.z=L.mid[1];
- assert.equal(w.ctl.requestActorGateEntry(next,position),false,'player priority');
+ assert.equal(w.request(next,position),false,'player priority');
  assert.deepEqual(w.calls,[['release',L.doors[entry].id,1.5]]);
+});
+
+test('claims and refreshes require the actual mounted node and matching coordinates',()=>{
+ const w=world(),position=point(entry,from),req={actor:'iris',lane:L.key,from,to,position};
+ const old=w.actors.get('iris');w.actors.delete('iris');assert.equal(w.ctl.claimActorGate(req),null);
+ w.actors.set('iris',old);assert.equal(w.ctl.claimActorGate({...req,position:{...position,x:position.x+.15}}),null);
+ const token=w.ctl.claimActorGate(req);assert.ok(token);
+ w.actors.set('iris',{position});assert.equal(w.ctl.refreshActorGateClaim(token,position),null);
+ assert.equal(w.ctl.requestActorGateEntry(token,position),false);
+ assert.deepEqual(w.calls,[]);
 });

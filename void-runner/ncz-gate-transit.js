@@ -67,22 +67,47 @@
     (o.atSource||o.atEntryThreshold||Q.laneAt(request.position,o.quarter)?.key===o.lane)&&
     (!o.atEntryThreshold||o.entryOpen)?o:null;
   }
+  // Identity is the actual mounted node, not the authored NPC id. No absent-sensor fallback.
+  function physicalActor(g,actor){
+   try{const p=g?.actorPosition?.(actor);return p?.identity&&Number.isFinite(p.x)&&Number.isFinite(p.z)?p:null;}catch{return null;}
+  }
+  function sameActor(g,record){
+   const p=physicalActor(g,record.actor);
+   return p?.identity===record.identity&&p.quarter===record.quarter?p:null;
+  }
+  function recoveryScope(g,r){return !!r&&g===r.g&&here()===r.quarter&&g?.quarter===r.quarter;}
+  function sourceCleared(g,r){
+   if(!recoveryScope(g,r))return false;
+   const p=sameActor(g,r),lane=Q.lane(r.lane),gate=lane&&Q.gate(lane.gate),end=gate&&Q.endOf(gate,r.quarter),door=end&&lane.doors[end];
+   if(!p||!door||door.id!==r.door||Q.laneAt(p,r.quarter))return false;
+   const along=gate.axis==='z'?p.z-door.z:p.x-door.x;
+   return (end==='lo'?-along:along)>=.6;
+  }
+  function rememberRecovery(c,g){
+   if(!c||c.g!==g)return;
+   const q=c.request,lane=Q.lane(q.lane),gate=lane&&Q.gate(lane.gate),end=gate&&Q.endOf(gate,q.from);
+   if(!end||!Q.openable(lane,end,q.from))return;
+   const r={g,actor:q.actor,identity:c.identity,quarter:q.from,lane:q.lane,door:lane.doors[end].id};
+   if(!recoveryScope(g,r)||sourceCleared(g,r))return;
+   const p=sameActor(g,r);
+   if(c.entryRequested||Q.laneAt(q.position,q.from)?.key===q.lane||(p&&Q.laneAt(p,q.from)?.key===q.lane))pendingActorRecovery=r;
+  }
+  function revokeActorClaim(g){rememberRecovery(actorClaim,g);actorClaim=null;}
   function pruneActorGateClaim(){
    const g=gates();
-   if(pendingActorRecovery&&!validPendingRetreat(g,pendingActorRecovery))pendingActorRecovery=null;
-   if(actorClaim&&(now()>=actorClaim.expires||g!==actorClaim.g||!claimObservation(actorClaim.request,actorClaim.g))){
-    // Player approach can revoke a claim before go() runs; keep only a physically verified source-side recovery record.
-    if(g===actorClaim.g&&observeActorGate(actorClaim.request)?.playerBusy)pendingActorRecovery=preemptedActor(g)||pendingActorRecovery;
-    actorClaim=null;
+   if(pendingActorRecovery&&(!recoveryScope(g,pendingActorRecovery)||sourceCleared(g,pendingActorRecovery)))pendingActorRecovery=null;
+   if(actorClaim){
+    const p=physicalActor(g,actorClaim.request.actor);
+    if(now()>=actorClaim.expires||g!==actorClaim.g||p?.identity!==actorClaim.identity||p?.quarter!==actorClaim.request.from||!claimObservation(actorClaim.request,actorClaim.g))revokeActorClaim(g);
    }
   }
   function claimActorGate(request){
    pruneActorGateClaim();
    if(actorClaim||pendingActorRecovery||typeof request?.actor!=='string'||!request.actor.trim())return null;
-   const g=gates(),o=claimObservation(request,g);
-   if(!o?.atSource)return null;
+   const g=gates(),o=claimObservation(request,g),p=physicalActor(g,request.actor);
+   if(!o?.atSource||!p||p.quarter!==o.from||Math.hypot(p.x-request.position.x,p.z-request.position.z)>.03)return null;
    const token=Object.freeze({});
-   actorClaim={token,g,expires:now()+ACTOR_CLAIM_MS,request:{actor:request.actor,lane:o.lane,from:o.from,to:o.to,position:{...request.position}}};
+   actorClaim={token,g,identity:p.identity,entryRequested:false,expires:now()+ACTOR_CLAIM_MS,request:{actor:request.actor,lane:o.lane,from:o.from,to:o.to,position:{...request.position}}};
    return token;
   }
   function refreshActorGateClaim(token,position){
@@ -91,7 +116,8 @@
    const previous=claimObservation(actorClaim.request,actorClaim.g),request={...actorClaim.request,position},o=claimObservation(request,actorClaim.g);
    // An observation inside the lane is not evidence of having passed a solid door.
    // Keep the advisory lease over small real doorway steps, but revoke on any unverified entry or retreat.
-   if(!previous||!o||(previous.atSource!==o.atSource&&!o.entryOpen)){actorClaim=null;return null;}
+   const p=physicalActor(actorClaim.g,request.actor);
+   if(!previous||!o||!p||p.identity!==actorClaim.identity||p.quarter!==request.from||Math.hypot(p.x-position.x,p.z-position.z)>.03||(previous.atSource!==o.atSource&&!o.entryOpen)){revokeActorClaim(gates());return null;}
    actorClaim.request={...request,position:{...position}};actorClaim.expires=now()+ACTOR_CLAIM_MS;
    return o;
   }
@@ -103,43 +129,31 @@
    if(!o?.atSource||!actorClaim||gates()!==actorClaim.g)return false;
    const lane=Q.lane(o.lane),gate=lane&&Q.gate(lane.gate),end=gate&&Q.endOf(gate,o.from);
    if(!end)return false;
-   try{return actorClaim.g.doors.release(lane.doors[end].id,1.5)===true;}catch{return false;}
+   try{const ok=actorClaim.g.doors.release(lane.doors[end].id,1.5)===true;if(ok)actorClaim.entryRequested=true;return ok;}catch{return false;}
   }
   function releaseActorGateClaim(token){
    pruneActorGateClaim();
    if(!actorClaim||actorClaim.token!==token)return false;
-   actorClaim=null;return true;
+   revokeActorClaim(gates());return true;
   }
-  // Preserve only a verified, still-mounted source actor when player priority cancels its ordinary claim.
-  function preemptedActor(g){
-   const c=actorClaim;if(!c||c.g!==g||now()>=c.expires||!allScannersIdle(g)||g.doors.secured!==false)return null;
-   const q=c.request,lane=Q.lane(q.lane),gate=lane&&Q.gate(lane.gate),end=gate&&Q.endOf(gate,q.from);
-   if(!end||here()!==q.from||g.quarter!==q.from||Q.laneAt(q.position,q.from)?.key!==q.lane)return null;
-   const pos=g.actorPosition?.(q.actor);
-   if(pos?.quarter!==q.from||Q.laneAt(pos,q.from)?.key!==q.lane||!Q.openable(lane,end,q.from))return null;
-   return {g,actor:q.actor,quarter:q.from,lane:q.lane,door:lane.doors[end].id,expires:c.expires};
-  }
-  function validPendingRetreat(g,recovery){
-   if(!recovery||!g||g!==recovery.g||now()>=recovery.expires||here()!==recovery.quarter||g.doors.secured!==false||!allScannersIdle(g))return false;
-   const pos=g.actorPosition?.(recovery.actor);
-   return pos?.quarter===recovery.quarter&&Q.laneAt(pos,recovery.quarter)?.key===recovery.lane;
-  }
+  // Lease expiry/release is independent of physical clearance. Keep unresolved evidence
+  // until the same mounted node exits the original source side or its controller unloads.
   function takePreemptedActor(g){
-   const recovery=preemptedActor(g)||(validPendingRetreat(g,pendingActorRecovery)?pendingActorRecovery:null);
-   pendingActorRecovery=null;
-   return recovery?{...recovery,until:now()+6000}:null;
+   pruneActorGateClaim();rememberRecovery(actorClaim,g);
+   const r=pendingActorRecovery;
+   return recoveryScope(g,r)&&!sourceCleared(g,r)?{...r,until:now()+6000}:null;
   }
   function renewRetreat(g,recovery){
    if(!recovery||now()>=recovery.until||gates()!==g||here()!==recovery.quarter||!allScannersIdle(g))return false;
-   const pos=g.actorPosition?.(recovery.actor);
-   if(pos?.quarter!==recovery.quarter||Q.laneAt(pos,recovery.quarter)?.key!==recovery.lane)return false;
+   const pos=sameActor(g,recovery);
+   if(!pos||Q.laneAt(pos,recovery.quarter)?.key!==recovery.lane)return false;
    return g.doors.retreat?.(recovery.door)===true;
   }
   // Bounded proposed movement for the exact preempted mounted actor; no crossing or door authority.
   function actorRetreatStep(actor,position,dt,speed){
    const r=activeActorRecovery,g=gates();
    if(!r||r.actor!==actor||!busy||phase!=='ENTRY_DOOR_CLOSING'||r.g!==g||here()!==r.quarter||now()>=r.until)return null;
-   const p=g.actorPosition?.(actor),lane=Q.lane(r.lane),gate=lane&&Q.gate(lane.gate),end=gate&&Q.endOf(gate,r.quarter),door=end&&lane.doors[end];
+   const p=sameActor(g,r),lane=Q.lane(r.lane),gate=lane&&Q.gate(lane.gate),end=gate&&Q.endOf(gate,r.quarter),door=end&&lane.doors[end];
    if(!p||p.quarter!==r.quarter||!door||door.id!==r.door||!Q.openable(lane,end,r.quarter)||!Number.isFinite(position?.x)||!Number.isFinite(position?.z)||Math.hypot(p.x-position.x,p.z-position.z)>.03)return null;
    const idle={x:p.x,z:p.z,clip:'idle'},sign=end==='lo'?-1:1,u=gate.axis==='z'?'z':'x',v=u==='z'?'x':'z';
    const outward=(p[u]-door[u])*sign,across=p[v]-door[v];
@@ -162,9 +176,10 @@
   async function seal(g,still,name,entryDoor,recovery=null){
    activeActorRecovery=recovery;
    try{g.doors.secure(true);let until=now()+SEAL_MS,told=false,last=g.doors.openness?.()??null;
-   while(!g.doors.closed()||g.actorLaneOccupied?.()){
+   while(!g.doors.closed()||g.actorLaneOccupied?.()||(recovery&&!sourceCleared(g,recovery))){
     if(gates()!==g)return 'left';
     if(!still()){g.doors.secure(false);return 'left';}
+    if(recovery&&!sameActor(g,recovery)){g.doors.secure(false);if(entryDoor)g.doors.release(entryDoor);return 'stuck';}
     renewRetreat(g,recovery);
     const open=g.doors.openness?.()??null;if(open!==null&&last!==null&&open<last-.001){last=open;until=now()+SEAL_MS;}
     if(now()>until){g.doors.secure(false);if(entryDoor)g.doors.release(entryDoor);return 'stuck';}
@@ -172,7 +187,7 @@
     await sleep(80);}
    return 'sealed';}finally{activeActorRecovery=null;}}
   // Recheck the mounted source after every scan delay, before any scene exchange or exit authorization.
-  function scanClear(g){return gates()===g&&g.doors.closed()===true&&!g.actorLaneOccupied?.();}
+  function scanClear(g,recovery){return gates()===g&&g.doors.closed()===true&&!g.actorLaneOccupied?.()&&(!recovery||sourceCleared(g,recovery));}
   function interruptedScan(g,lane,entry){
    set('RECOVERY');armed=false;
    try{g.scan(lane.key,false);}catch{}
@@ -208,12 +223,12 @@
     if(r==='stuck'){set('RECOVERY');armed=false;d.announce?.('The doors could not seal. Step out and walk in again.');return false;}
     set('SECURED');
     // The scan: live, in the room, before anything else happens.
-    if(!scanClear(g))return interruptedScan(g,lane,entry);
+    if(!scanClear(g,recovery))return interruptedScan(g,lane,entry);
     set('SCAN');g.scan(lane.key,true);await sleep(SCAN_MS*speed());
     if(d.mode()!=='walking'||!d.walker()){g.scan(lane.key,false);g.doors.secure(false);set('IDLE');return false;}
-    if(!scanClear(g))return interruptedScan(g,lane,entry);
+    if(!scanClear(g,recovery))return interruptedScan(g,lane,entry);
     if(inside||!to||(!to.quarter&&!to.scene)){   // a checkpoint inside a quarter: scanned, then the far door opens. Nothing is exchanged.
-     await sleep(SCAN_MS*.6*speed());if(!scanClear(g))return interruptedScan(g,lane,entry);g.scan(lane.key,false);g.doors.secure(false);g.doors.release(lane.doors[exit].id);armed=false;set('EXIT_DOOR_OPEN');set('COMPLETE');return true;}
+     await sleep(SCAN_MS*.6*speed());if(!scanClear(g,recovery))return interruptedScan(g,lane,entry);g.scan(lane.key,false);g.doors.secure(false);g.doors.release(lane.doors[exit].id);armed=false;set('EXIT_DOOR_OPEN');set('COMPLETE');return true;}
     const w2=d.walker();from={spawn:[w2.x,1.7,w2.z],yaw:w2.yaw,quarter:q};
     set('EXCHANGE');frozen=true;shown=true;
     const arrive=to.scene?d.sceneArrival(to.scene):{spawn:from.spawn,yaw:from.yaw};
@@ -236,9 +251,9 @@
    try{
     set('ENTRY_DOOR_CLOSING');g.doors.hold(lane.doors[entry].id,false);
     const r=await seal(g,o.still||(()=>true),G.name,null,recovery);if(r!=='sealed'){set('RECOVERY');return false;}
-    set('SECURED');if(!scanClear(g))return interruptedScan(g,lane,entry);
+    set('SECURED');if(!scanClear(g,recovery))return interruptedScan(g,lane,entry);
     set('SCAN');g.scan(lane.key,true);await sleep(SCAN_MS*1.2*speed());
-    if(!scanClear(g))return interruptedScan(g,lane,entry);
+    if(!scanClear(g,recovery))return interruptedScan(g,lane,entry);
     set('EXCHANGE');shown=true;
     await exchange({lane:lane.key,to:o.to,spawn:o.spawn,yaw:o.yaw,exitDoor:o.to.scene?null:lane.doors[exit].id,hold:true,after:o.after});shown=false;
     d.save?.();complete();return true;
