@@ -14,21 +14,24 @@
 (function(){
  'use strict';
  const R=globalThis.VoidVehicleRules;if(!R||typeof document==='undefined')return;
- const S=R.SPEC,B=()=>globalThis.BABYLON,scene=()=>globalThis.VoidBabylon?.scene;
- const config={};                                         // locationId -> {spot, groundHeight, inBounds, solids}
- let v=null,loc=null,built=null,nodes=null,driving=false,view='chase',loading=false,failed=false,item=null,walk=[],keys=new Set(),prevPad={},lastYaw=0,expectYaw=null,idle=0,cam=null,hud=null,padSeen=0;
+ const B=()=>globalThis.BABYLON,scene=()=>globalThis.VoidBabylon?.scene;
+ const config={};                                         // locationId -> parking spots, driving bounds and terrain
+ let v=null,loc=null,active=null,fleet=[],assetLoads=new Map(),driving=false,view='chase',keys=new Set(),prevPad={},lastYaw=0,expectYaw=null,idle=0,cam=null,hud=null,padSeen=0;
  const exitItem={id:'utility-vehicle-exit',action:'vehicle-exit',label:'EXIT VEHICLE',position:[0,0,0],range:99};
- const spotFor=id=>config[id]?.spot||R.SPOTS[id]||null;
- const here=()=>{try{return typeof walkingLocation!=='undefined'&&walkingLocation&&typeof walker!=='undefined'&&walker&&spotFor(walkingLocation.id)?walkingLocation:null;}catch{return null;}};
+ const spotsFor=id=>{
+  const c=config[id],spot=c?.spot||R.SPOTS[id];
+  return [...(c?.spots||(spot?[spot]:[])),...(c?.extraSpots?.()||[])];
+ };
+ const here=()=>{try{return typeof walkingLocation!=='undefined'&&walkingLocation&&typeof walker!=='undefined'&&walker&&spotsFor(walkingLocation.id).length?walkingLocation:null;}catch{return null;}};
  const policy=()=>globalThis.VoidInputState?.current||{};
  const ctx=()=>({mode:typeof mode==='string'?mode:'',ui:!!policy().ui||(globalThis.VoidHUD?.isOpen??false),busy:!!globalThis.VoidGraphics?.busy,cutscene:!!document.getElementById('screen')?.dataset?.scene,driving});
- const world=()=>{const c=config[loc?.id]||{};return {solids:[...(loc?.solids||[]),...(c.solids||[])],bounds:loc?.bounds,inBounds:c.inBounds,groundHeight:c.groundHeight};};
+ const world=()=>{const c=config[loc?.id]||{};return {solids:[...(loc?.solids||[]),...(c.solids||[])],bounds:loc?.bounds,inBounds:c.inBounds,groundHeight:c.groundHeight,ignore:s=>active?.walk.includes(s)};};
  const blockedOnFoot=(x,z)=>globalThis.VoidExplorer?.blocked?.(x,z,loc)??false;
 
  // ---- model ----
- function placeholder(sc,b){   // only if the GLB cannot load: plain boxes with the same node names (a labelled placeholder, not the finished look)
+ function placeholder(sc,b,S){   // only if the GLB cannot load: plain boxes with the same node names (a labelled placeholder, not the finished look)
   const own=[],root=new b.TransformNode('utility-vehicle-fallback',sc),m=new b.PBRMaterial('utility-vehicle-fallback-paint',sc);m.albedoColor=new b.Color3(.5,.32,.14);m.roughness=.7;m.metallic=.1;own.push(m);
-  const body=b.MeshBuilder.CreateBox('body',{width:1.86,height:1.1,depth:4.6},sc);body.position.y=1.05;body.material=m;body.parent=root;
+  const body=b.MeshBuilder.CreateBox('body',{width:S.circleR*2,height:(S.walkHeight||2)*.64,depth:2*(S.circles.at(-1)+S.circleR)},sc);body.position.y=(S.walkHeight||2)*.53;body.material=m;body.parent=root;
   const parts={root,steer:{},wheel:{}};
   for(const [n,x,z] of [['FL',-S.track/2,S.wheelbase/2],['FR',S.track/2,S.wheelbase/2],['RL',-S.track/2,-S.wheelbase/2],['RR',S.track/2,-S.wheelbase/2]]){
    const p=new b.TransformNode('steer_'+n,sc);p.parent=root;p.position.set(x,S.wheelR,z);const w=b.MeshBuilder.CreateCylinder('wheel_'+n,{diameter:S.wheelR*2,height:.3,tessellation:14},sc);w.rotation.z=Math.PI/2;w.material=m;
@@ -40,50 +43,99 @@
   const inst=container.instantiateModelsToScene(n=>'utility-vehicle-'+n,false);
   for(const r of inst.rootNodes)r.parent=root;
   const all=root.getDescendants(false),find=n=>all.find(x=>x.name==='utility-vehicle-'+n||x.name.endsWith('-'+n))||null;
-  const parts={root,steer:{FL:find('steer_FL'),FR:find('steer_FR')},wheel:{FL:find('wheel_FL'),FR:find('wheel_FR'),RL:find('wheel_RL'),RR:find('wheel_RR')}};
+  const parts={root,steer:{FL:find('steer_FL'),FR:find('steer_FR')},wheel:{FL:find('wheel_FL'),FR:find('wheel_FR'),RL:find('wheel_RL'),RR:find('wheel_RR'),R2L:find('wheel_R2L'),R2R:find('wheel_R2R')}};
+  for(const group of inst.animationGroups)group.stop();
   return {root,own:[],parts,inst};
  }
  function shadows(sc,root){try{const g=sc.getLightByName('sun')?.getShadowGenerator?.();if(!g)return;for(const m of root.getChildMeshes(false)){g.addShadowCaster(m,false);m.receiveShadows=true;}}catch{}}
- function build(sc){
-  if(built||loading)return;
-  const b=B(),A=globalThis.VoidAssets;
-  const done=made=>{built=made;nodes=made.parts;for(const m of made.root.getChildMeshes(false)){m.isPickable=false;}shadows(sc,made.root);sync();if(item)item.hidden=false;};
-  if(failed||!A?.loadContainer){done(placeholder(sc,b));return;}
-  loading=true;const forLoc=loc;
-  Promise.resolve(A.loadContainer({src:R.MODEL.src},sc,null,R.MODEL.id)).then(container=>{
-   loading=false;
-   if(scene()!==sc||loc!==forLoc){container.dispose();return;}
-   const made=instantiate(sc,container);made.container=container;done(made);
-  }).catch(e=>{loading=false;failed=true;console.warn('[vehicle] the model did not load; a box placeholder stands in',e?.message||e);if(scene()===sc&&loc===forLoc)done(placeholder(sc,b));});
+ function build(sc,record){
+  if(record.built||record.loading)return;
+  const b=B(),A=globalThis.VoidAssets,model=record.model,at=loc;
+  const done=made=>{
+   record.built=made;
+   for(const m of made.root.getChildMeshes(false))m.isPickable=false;
+   for(const part of [...Object.values(made.parts.steer),...Object.values(made.parts.wheel)]){
+    if(part)record.rest.set(part,part.rotationQuaternion?.clone()||b.Quaternion.FromEulerVector(part.rotation));
+   }
+   shadows(sc,made.root);sync(record);record.item.hidden=false;
+  };
+  if(!A?.loadContainer){done(placeholder(sc,b,record.v.spec));return;}
+  record.loading=true;
+  const pending=assetLoads;
+  if(!pending.has(model.id)){
+   pending.set(model.id,Promise.resolve().then(()=>A.loadContainer({src:model.src},sc,null,model.id)));
+  }
+  pending.get(model.id).then(container=>{
+   if(scene()===sc&&loc===at&&assetLoads===pending&&fleet.includes(record))done(instantiate(sc,container));
+  }).catch(e=>{
+   if(scene()!==sc||loc!==at||assetLoads!==pending||!fleet.includes(record))return;
+   console.warn('[vehicle] model load failed; using fallback',e?.message||e);
+   done(placeholder(sc,b,record.v.spec));
+  }).finally(()=>{record.loading=false;});
  }
- function dispose(){
-  try{built?.root?.dispose(false,false);}catch{}try{built?.container?.dispose();}catch{}for(const o of built?.own||[])try{o.dispose();}catch{}
-  built=null;nodes=null;
+ function dispose(record){
+  const built=record.built;
+  try{built?.root?.dispose(false,false);}catch{}
+  for(const group of built?.inst?.animationGroups||[])group.dispose();
+  for(const o of built?.own||[])try{o.dispose();}catch{}
  }
 
- // ---- location lifecycle: a new walkingLocation object means a (re)load; the vehicle is parked at its spot again ----
+ // ---- location lifecycle ----
  function teardown(){
   if(driving)leave(true);
-  if(loc){loc.solids=loc.solids.filter(s=>!walk.includes(s));loc.interactions=loc.interactions.filter(i=>i!==item);}
-  dispose();v=null;loc=null;walk=[];item=null;keys.clear();cam=null;
+  for(const record of fleet){
+   loc.solids=loc.solids.filter(s=>!record.walk.includes(s));
+   loc.interactions=loc.interactions.filter(i=>i!==record.item);
+   dispose(record);
+  }
+  for(const pending of assetLoads.values())pending.then(c=>c.dispose(),()=>{});
+  assetLoads=new Map();fleet=[];active=null;v=null;loc=null;keys.clear();cam=null;
  }
- function setup(at){
-  loc=at;const spot=spotFor(at.id);v=R.create(spot);R.pose(v,world().groundHeight);
-  walk=R.walkSolids(v);at.solids.push(...walk);
-  item={id:'utility-vehicle-door',action:'vehicle-enter',label:'DRIVE '+R.MODEL.name,position:R.doorPoint(v),range:2.6,hidden:true};at.interactions.push(item);
+ function attachRecord(spot,key,index){
+  const model=spot.model||R.MODEL,vehicle=R.create(spot,spot.spec||R.SPEC);
+  R.pose(vehicle,world().groundHeight);
+  const suffix=index===0?'':'-'+key+'-',walk=R.walkSolids(vehicle,false,suffix);
+  const item={id:'utility-vehicle-door'+suffix,action:'vehicle-enter',label:'DRIVE '+model.name,position:R.doorPoint(vehicle),range:2.6,hidden:true};
+  loc.solids.push(...walk);loc.interactions.push(item);
+  return {key,v:vehicle,item,walk,model,rest:new Map(),built:null,loading:false};
  }
- function syncSolids(){const fresh=R.walkSolids(v,driving);walk.forEach((s,i)=>{s.position=fresh[i].position;s.open=fresh[i].open;});if(item)item.position=R.doorPoint(v);}
- function sync(){
-  if(!built||!v)return;const b=B(),r=built.root;
-  r.position.set(v.x,v.y,v.z);r.rotationQuaternion=b.Quaternion.RotationYawPitchRoll(v.yaw,v.pitch,v.roll);
-  for(const k of ['FL','FR'])if(nodes.steer[k])nodes.steer[k].rotationQuaternion=b.Quaternion.RotationAxis(b.Axis.Y,v.steer*R.MODEL.steerSign);
-  for(const k of ['FL','FR','RL','RR'])if(nodes.wheel[k])nodes.wheel[k].rotationQuaternion=b.Quaternion.RotationAxis(b.Axis.X,v.spin*R.MODEL.spinSign);
+ function refreshFleet(){
+  const wanted=spotsFor(loc.id).map((spot,index)=>({spot,index,key:spot.id||String(index)}));
+  for(const record of fleet.slice()){
+   if(driving&&record===active||wanted.some(w=>w.key===record.key))continue;
+   loc.solids=loc.solids.filter(s=>!record.walk.includes(s));
+   loc.interactions=loc.interactions.filter(i=>i!==record.item);
+   dispose(record);fleet.splice(fleet.indexOf(record),1);
+  }
+  for(const {spot,key,index} of wanted)if(!fleet.some(r=>r.key===key))fleet.push(attachRecord(spot,key,index));
+  if(!fleet.includes(active)){active=fleet[0]||null;v=active?.v||null;}
+ }
+ function setup(at){loc=at;refreshFleet();}
+ function syncSolids(){
+  const fresh=R.walkSolids(v,driving);
+  active.walk.forEach((s,i)=>{s.position=fresh[i].position;s.open=fresh[i].open;});
+  active.item.position=R.doorPoint(v);
+ }
+ function sync(record=active,dt=0){
+  if(!record?.built)return;
+  const b=B(),{root,parts}=record.built,state=record.v;
+  const offset=config[loc.id]?.renderOffset?.(walker.x,walker.z)||0;
+  root.position.set(state.x,state.y+offset,state.z);
+  const aim=b.Quaternion.RotationYawPitchRoll(state.yaw,state.pitch,state.roll);
+  root.rotationQuaternion=dt&&root.rotationQuaternion?b.Quaternion.Slerp(root.rotationQuaternion,aim,1-Math.exp(-14*dt)):aim;
+  const rotate=(part,axis,angle)=>{
+   if(part)part.rotationQuaternion=record.rest.get(part).multiply(b.Quaternion.RotationAxis(axis,angle));
+  };
+  for(const part of Object.values(parts.steer))rotate(part,b.Axis.Y,state.steer*record.model.steerSign);
+  for(const part of Object.values(parts.wheel))rotate(part,b.Axis.X,state.spin*record.model.spinSign);
  }
 
  // ---- enter / exit ----
  function lock(){setTimeout(()=>{try{const c=document.getElementById('space');if(c&&document.pointerLockElement!==c&&policy().pointerLock!==false)Promise.resolve(c.requestPointerLock?.()).catch(()=>{});}catch{}},60);}
- function enter(){
-  const ok=R.canEnter(ctx());if(!ok.ok||!v||!built)return false;
+ function enter(item){
+  const ok=R.canEnter(ctx()),target=item?fleet.find(r=>r.item===item||r.item.id===item.id):active;
+  if(!ok.ok||!target?.built)return false;
+  active=target;v=target.v;
   try{if(typeof groundState!=='undefined'&&groundState.drawn&&typeof groundAction==='function')groundAction('draw');}catch{}   // holster first (the hand weapon is drawn on the camera)
   driving=true;v.vx=v.vz=0;keys.clear();prevPad={};syncSolids();
   walker.vx=walker.vz=0;walker.jumpRequested=false;walker.height=0;walker.yaw=v.yaw;walker.pitch=.24;lastYaw=v.yaw;expectYaw=walker.yaw;idle=0;
@@ -120,10 +172,11 @@
  // ---- per frame ----
  function tick(dt){
   const at=here();
-  if(loc&&(at!==loc||(built&&built.root.isDisposed())))teardown();
+  if(loc&&(at!==loc||fleet.some(r=>r.built?.root.isDisposed())))teardown();
   if(!at)return;
   if(!loc)setup(at);
-  const sc=scene();if(sc&&!built)build(sc);
+  else if(config[loc.id]?.extraSpots)refreshFleet();
+  const sc=scene();if(sc)for(const record of fleet)if(!record.built)build(sc,record);
   if(!v)return;
   if(driving){
    const play=R.canDrive(ctx());
@@ -150,13 +203,13 @@
    cam=view==='chase'?R.chaseCamera(v,{yaw:walker.yaw,pitch:walker.pitch},occluded):R.hoodCamera(v,{yaw:walker.yaw,pitch:walker.pitch});
    paintHud();
   }
-  sync();
+  for(const record of fleet)sync(record,dt);
  }
  function paintHud(){
   if(!hud){hud=document.createElement('div');hud.id='vehicle-hud';hud.setAttribute('role','status');hud.style.cssText='position:fixed;left:50%;top:12%;transform:translateX(-50%);padding:6px 12px;color:#e2c99a;background:#0b0f12cc;border:1px solid #6b5536;font:12px monospace;letter-spacing:.08em;pointer-events:none;z-index:40;text-align:center;white-space:nowrap';document.body.append(hud);}
   const kmh=Math.round(Math.abs(v.speed)*3.6),gear=v.speed<-.3?'R':Math.abs(v.speed)<.3?'N':'D';
   const help=padSeen>0?'RT DRIVE · LT BRAKE / REVERSE · L STICK STEER · '+label('jump')+' HANDBRAKE · R3 CAMERA · '+label('interact')+' EXIT':'W DRIVE · S BRAKE / REVERSE · A/D STEER · SPACE HANDBRAKE · SHIFT BOOST · C CAMERA · E EXIT';
-  hud.innerHTML=R.MODEL.name+' · '+gear+' · '+kmh+' KM/H<br><small style="color:#9a8c74">'+help+'</small>';hud.hidden=!(driving&&typeof mode==='string'&&mode==='walking');
+  hud.innerHTML=active.model.name+' · '+gear+' · '+kmh+' KM/H<br><small style="color:#9a8c74">'+help+'</small>';hud.hidden=!(driving&&typeof mode==='string'&&mode==='walking');
  }
  const label=id=>{try{const n=['A','B','X','Y','LB','RB','LT','RT','VIEW','MENU','L3','R3','UP','DOWN','LEFT','RIGHT','HOME'];return n[globalThis.VoidInput.controller.bindings[id]]||id.toUpperCase();}catch{return id.toUpperCase();}};
 
@@ -169,14 +222,14 @@
  const VB=globalThis.VoidBabylon;
  if(VB?.renderRoom){const render=VB.renderRoom;VB.renderRoom=function(player,...a){if(driving&&cam&&typeof walker!=='undefined'&&player===walker)return render.call(this,cam,...a);return render.call(this,player,...a);};}
  const wait=setInterval(()=>{if(typeof VoidInteractions==='undefined'||!VoidInteractions.register)return;clearInterval(wait);
-  VoidInteractions.register('vehicle-enter',()=>{enter();});
+  VoidInteractions.register('vehicle-enter',({item})=>{enter(item);});
   VoidInteractions.register('vehicle-exit',()=>{leave(false);});
  },300);
  const vehicleUpdate=update;update=function(dt){vehicleUpdate(dt);try{tick(dt);}catch(e){console.warn('[vehicle]',e);}};
 
  globalThis.VoidVehicle={
-  get driving(){return driving;},get vehicle(){return v;},get view(){return view;},get camera(){return cam;},get built(){return !!built;},get location(){return loc?.id||null;},
-  configure(id,opts={}){config[id]={...(config[id]||{}),...opts};if(loc?.id===id&&opts.spot&&!driving){teardown();}},   // a new spot applies on the next frame
+  get driving(){return driving;},get vehicle(){return v;},get view(){return view;},get camera(){return cam;},get built(){return !!active?.built;},get fleet(){return fleet.map(r=>({item:r.item,state:r.v,built:!!r.built}));},get location(){return loc?.id||null;},
+  configure(id,opts={}){config[id]={...(config[id]||{}),...opts};if(loc?.id===id&&(opts.spot||opts.spots)&&!driving){teardown();}},   // a new spot applies on the next frame
   enter,exit:()=>leave(false),toggleView,
   setPose(p){if(!v)return;Object.assign(v,p);R.pose(v,world().groundHeight);syncSolids();sync();}   // tests / Dev Tools placement
  };
