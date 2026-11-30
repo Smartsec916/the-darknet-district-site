@@ -62833,7 +62833,7 @@
       "spawn"
     ]
   },
-  "revision": "2320a7ac6fcdc900",
+  "revision": "fbafe5f5d6ed640d",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -77844,7 +77844,13 @@
     },
     {
       "source": "void-runner/low-quay-court.js",
-      "line": 271,
+      "line": 167,
+      "text": "['Still the best-looking person on the platform.','And you still know exactly what to say.']",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/low-quay-court.js",
+      "line": 366,
       "text": "talk('',[{who:item.name,text:item.line,ambient:true}],()=>{visitorChat=null;resume();},'CLOSE');",
       "kind": "source-reference"
     },
@@ -84965,7 +84971,7 @@
     "void-runner/animation-library.js": "99c052d646d975d912741b99dda7972234fa03a614600cf9cdc7b5c2957281c3",
     "void-runner/apartment-build.js": "6db42f7a6df1d68df515a96fb79e14d000d9dc18e0c6d0654edba7c04ae8957a",
     "void-runner/apartment-editor.js": "6d5e79bd640c23ace2a457540a08533e743f72026263720603f8a6c38e317c66",
-    "void-runner/apartment-integration.js": "0ecfafab47a82020065a8e5f33e3d7d592beeec0e4988719a4d61378a73a3d42",
+    "void-runner/apartment-integration.js": "dbe72270e510e51ee5b548f2698fb4679b81a3568ba8c59466140eb62cb7f169",
     "void-runner/apartments.js": "cbe66ed5f03054f76981470188692a0aebe9cee7b5ca2fe2943b0341e406d6e8",
     "void-runner/area-ambience.js": "e3bd81c09e2ca25923b52fdb6f5914a8f5ea6e8219712885f2941942848c804a",
     "void-runner/area-map.js": "900ee4fc782a339ccaee6393b3643f214869263c22657ac1cce7d7a64f89125d",
@@ -85105,8 +85111,8 @@
     "void-runner/local-progress.js": "a277ca2a7f3c54df324fbbb99052281699e10eebae4a81ffd38c362d0ad753d8",
     "void-runner/low-quay-city.js": "7f7e9f2424352683295506e9309ba6227059e0975f5e0dad5bd533aba5e4b5d4",
     "void-runner/low-quay-club.js": "af002d2f442d9bd4a7268a26bfa07ed68e497cc61eca5d7183e7b177d9656c94",
-    "void-runner/low-quay-court.js": "6afd8b101657803e821aaf6394d7f53527df5fc588d94a0c34e583a0835b999b",
-    "void-runner/low-quay.js": "64a82e486e9fc0c70b71b31f165dc0b01de1b5d88bf4ed0689e483cc98191348",
+    "void-runner/low-quay-court.js": "e90994eba8d6e432f6e9148a52f22a3ba64fdd8d9634365c755df05be35f1047",
+    "void-runner/low-quay.js": "494090b132eeb04b5c53d7c02bbe418cbb697f67be5dfa65156575c44acd2a82",
     "void-runner/lucky-cat.js": "ffd9366d9a813a05c928d66364ba72ec702d670313dd926ba5e45539b73d1b03",
     "void-runner/main-story.js": "43c23d30e6351665208bcc411a8ec0aea8cbb3d0a7f75abd53edd5eb0b545c49",
     "void-runner/menu-backdrop.js": "33b1d2c38a2c2f0efc1f2ce8d64d5135180f21ca38e19aa8cbea5b5b8f394e63",
