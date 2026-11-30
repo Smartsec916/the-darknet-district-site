@@ -48,6 +48,9 @@ jobs:
           for f in vr-companion-ava vr-companion-pg vr-companion-bf vr-companion-bm vr-companion-fc1; do
             test "$(head -c 4 "$crowd/$f.vrpak")" = VRPE || { echo "$f.vrpak is missing or not encrypted"; exit 1; }
           done
+          for role in sugar spice player; do
+            test "$(head -c 4 "_site/void-runner/assets/models/low-quay/street-tacos/$role.vrpak")" = VRPE || exit 1
+          done
           node <<'NODE'
           const fs = require('node:fs');
           const library = '_site/void-runner/assets/models/apartment-library';
