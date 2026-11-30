@@ -19,6 +19,10 @@
 | `milked.ogg` | Milked | slow, glossy, dark electronica, 100 BPM |
 | `corporate.ogg` | Corporate District | cold, imposing, icy sequencer, low strings |
 | `space.ogg` | Flight in open space | vast dark ambient, slow strings |
+| `low-quay-arrival.ogg` | Low Quay landing pad, viaduct, and station stairs | Night Grid Metropolis, supplied by the owner as WAV |
+| `low-quay-city.ogg` | Low Quay city above the station stairs | Midnight Orbit, supplied by the owner as WAV |
+
+Both Low Quay recordings came from the owner's WAV exports. They were leveled and looped with a 2.5-second crossfade. Midnight Orbit plays at a lower gain and ducks during conversation.
 
 ## The Temple's chant: `temple-chant.ogg` (18 Nov 2026; replaces the 15 Nov `temple.ogg`, now deleted)
 

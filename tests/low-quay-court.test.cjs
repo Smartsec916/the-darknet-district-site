@@ -48,7 +48,8 @@ test('the booth dancers occupy their assigned sides and are staggered on each si
  const dancers=CO.WINDOW_DANCERS.map(d=>[d.name,d.slot,CO.WINDOW_ANCHORS.find(a=>a.slot===d.slot)?.side]);
  assert.deepEqual(dancers,[
   ['Shine','lq-window-01','west'],['Six','lq-window-03','west'],
-  ['Mia','lq-window-14','east'],['Lil Pinky','lq-window-16','east'],['Velvet','lq-window-18','east']
+  ['Mia','lq-window-14','east'],['Lil Pinky','lq-window-16','east'],['Velvet','lq-window-18','east'],
+  ['Glow','lq-window-20','east'],['Chrome','lq-window-22','east']
  ]);
  assert.equal(new Set(CO.WINDOW_DANCERS.map(d=>d.phase)).size,dancers.length);
 });

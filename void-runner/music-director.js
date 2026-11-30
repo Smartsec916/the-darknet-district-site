@@ -26,11 +26,12 @@
  const streetZones=[{style:'alley',rect:[71,136,-61.6,-55.5]},{style:'milked',rect:((typeof module!=='undefined'?require('./milked.js'):root.VoidMilked)||{}).FOOTPRINT||[78,98,-190,-174]}];
  const streetStyle=p=>streetZones.find(z=>p.x>=z.rect[0]&&p.x<=z.rect[1]&&p.z>=z.rect[2]&&p.z<=z.rect[3])?.style||'neochinatown';
  // Areas that are one walk apart: a change between them waits a moment (zoneHold) so a doorway never flickers.
- const local=s=>s==='neochinatown'||s==='alley'||s==='milked'||s.startsWith('district-');
+ const local=s=>s==='neochinatown'||s==='alley'||s==='milked'||s.startsWith('district-')||s.startsWith('low-quay-');
  // The areas next to each one, whose recordings are fetched ahead so the next room starts at once.
  const neighbours={theme:['district-hall','neochinatown'],neochinatown:['alley','milked','nightclub','corporate'],alley:['neochinatown','district-entry','nightclub'],'district-entry':['alley','district-hall'],
   'district-hall':['district-entry','district-store','district-bar','district-vr','district-arcade'],'district-store':['district-hall','district-bar'],'district-bar':['district-hall','district-store'],'district-vr':['district-hall'],
-  'district-arcade':['district-hall'],'district-rest':['district-hall','district-arcade'],'district-terrace':['district-hall'],milked:['neochinatown'],corporate:['neochinatown'],temple:['neochinatown'],space:['neochinatown']};
+  'district-arcade':['district-hall'],'district-rest':['district-hall','district-arcade'],'district-terrace':['district-hall'],milked:['neochinatown'],corporate:['neochinatown'],temple:['neochinatown'],space:['neochinatown'],
+  'low-quay-arrival':['low-quay-city'],'low-quay-city':['low-quay-arrival']};
  function zoneStyle(c){
   if(c.mode==='menu')return 'theme';
   if(c.mode==='play'){
@@ -42,6 +43,10 @@
   // Places reached from NeoChinatown that are their own walking location.
   if(c.place==='corporate')return 'corporate';
   if(c.place==='temple')return 'temple';
+  if(c.place==='planet-low-quay'){
+   const quay=typeof module!=='undefined'?require('./low-quay.js'):root.VoidLowQuay;
+   return c.walker?.z>=quay.STAIRS[1]?'low-quay-city':'low-quay-arrival';
+  }
   if(c.under)return 'alley';   // the tunnels under the city (ncz-underground.js, 20 Nov 2026) sound like the alley: dripping water, the city far off
   if(c.location==='earth'&&c.walker){const N=typeof module!=='undefined'?require('./neochinatown.js'):root.VoidNeoChinatown,p=N?N.zone(c.walker):{area:'district',...c.walker};return p.area==='street'?streetStyle(p):p.area==='terrace'?'district-terrace':districtZones.find(z=>z.test(p)).style;}
   return locations[c.location]||'meridian';
@@ -71,7 +76,7 @@
   return {style:d.style,intensity:d.intensity,
    // Faction skirmishes the player only watches get a tension layer, never player-combat drums.
    tension:!c.combat&&(c.battle||c.danger)?1:0,
-   duck:c.place==='temple'&&(c.dialogue||c.conversation)?config.templeTalkDuck:c.dialogue?config.dialogueDuck:0,speaker:speaker(c)};
+   duck:c.place==='temple'&&(c.dialogue||c.conversation)?config.templeTalkDuck:c.dialogue||d.style==='low-quay-city'&&c.conversation?config.dialogueDuck:0,speaker:speaker(c)};
  }
  const api={config,locations,speakers,districtZones,streetZones,neighbours,zoneStyle,speaker,create,step};
  if(typeof module!=='undefined')module.exports=api;else root.VoidMusicDirector=api;

@@ -39,6 +39,7 @@
    target.cityLevel=club?.city??1;
    // A conversation comes first: the music steps back a little while anyone is talking on voice chat, as it does for a spoken line.
    const talk=globalThis.VoidVoice;if(talk&&(talk.talking||talk.speaking?.length))target.duck=Math.max(target.duck||0,D.config.dialogueDuck);
+   if(target.style==='low-quay-city'&&VoidAudio.voiceStatus?.active)target.duck=Math.max(target.duck||0,D.config.dialogueDuck);
    E.preload?.(D.neighbours[target.style]);
    // Where the player is, for the environmental sound (area-ambience.js).
    globalThis.VoidMusicArea=onFoot?{area:target.style,x:walker.x,z:walker.z,yaw:walker.yaw||0,city:target.cityLevel,at:performance.now()}:null;
