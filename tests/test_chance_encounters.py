@@ -17,6 +17,11 @@ class ChanceTests(unittest.TestCase):
         self.graph['conditions']['chance'] = 100
         self.uid = 'owner'
 
+    def test_preview_only_graph_cannot_be_published(self):
+        self.graph['previewOnly'] = True
+        with self.assertRaisesRegex(encounters.DraftError, 'private playtests'):
+            self.edit('publish', 0)
+
     def test_nested_playlists_validate_odds_and_ownership(self):
         row = self.graph['dialogue'][0]
         a = dict(id='branch_a', text='a', speaker='lace')

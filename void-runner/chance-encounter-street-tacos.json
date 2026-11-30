@@ -8,7 +8,9 @@
     {
       "id": "sugar",
       "name": "Sugar",
-      "localAsset": "enc-glb-3597bc52-a9c5-44ea-82bc-00fc5bdfaad7",
+      "motionSource": "npc-hacker",
+      "model": "npc-upload-de5b081bd1b27ba3a6b88bd99d44d0aa",
+      "idle": "idle",
       "x": 13.2,
       "y": 0,
       "z": 437.3,
@@ -18,7 +20,9 @@
     {
       "id": "spice",
       "name": "Spice",
-      "localAsset": "enc-glb-57262e56-073f-42f6-b3bb-bfb53b512208",
+      "motionSource": "npc-hacker",
+      "model": "npc-upload-e8cb7dd3557be035cc730336fedb22c4",
+      "idle": "idle",
       "x": 13.2,
       "y": 0,
       "z": 442.7,
@@ -30,12 +34,14 @@
     {
       "id": "lace_arrival_taco_1_1",
       "speaker": "sugar",
-      "text": "Wouldn't you like some street tacos? They're a little small, but you can always order two."
+      "text": "Wouldn't you like some street tacos? They're a little small, but you can always order two.",
+      "tags": "[teasing]"
     },
     {
       "id": "lace_arrival_taco_1_2",
       "speaker": "spice",
-      "text": "And here I thought size didn't matter."
+      "text": "And here I thought size didn't matter.",
+      "tags": "[dryly]"
     },
     {
       "id": "lace_arrival_taco_2_1",
@@ -45,7 +51,8 @@
     {
       "id": "lace_arrival_taco_2_2",
       "speaker": "spice",
-      "text": "We're not talking about the seasoning, sweetheart."
+      "text": "We're not talking about the seasoning, sweetheart.",
+      "tags": "[wryly]"
     },
     {
       "id": "lace_arrival_taco_3_1",
@@ -55,12 +62,14 @@
     {
       "id": "lace_arrival_taco_3_2",
       "speaker": "spice",
-      "text": "Definitely not looking at the menu."
+      "text": "Definitely not looking at the menu.",
+      "tags": "[deadpan]"
     },
     {
       "id": "lace_arrival_taco_4_1",
       "speaker": "sugar",
-      "text": "Should we recommend the mild or the spicy?"
+      "text": "Should we recommend the mild or the spicy?",
+      "tags": "[playfully]"
     },
     {
       "id": "lace_arrival_taco_4_2",
@@ -70,12 +79,14 @@
     {
       "id": "lace_arrival_taco_5_1",
       "speaker": "sugar",
-      "text": "Remember when we tried that hotdog stand across the food court?"
+      "text": "Remember when we tried that hotdog stand across the food court?",
+      "tags": "[musing]"
     },
     {
       "id": "lace_arrival_taco_5_2",
       "speaker": "spice",
-      "text": "Between the Buns? Yeah. Generous portions."
+      "text": "Between the Buns? Yeah. Generous portions.",
+      "tags": "[dryly]"
     },
     {
       "id": "lace_arrival_taco_5_3",
@@ -90,7 +101,8 @@
     {
       "id": "lace_arrival_taco_6_2",
       "speaker": "spice",
-      "text": "Or would you rather have something that makes you sweat?"
+      "text": "Or would you rather have something that makes you sweat?",
+      "tags": "[teasing]"
     },
     {
       "id": "lace_arrival_taco_7_1",
@@ -100,12 +112,14 @@
     {
       "id": "lace_arrival_taco_7_2",
       "speaker": "spice",
-      "text": "Not when I'm hungry, bitch."
+      "text": "Not when I'm hungry, bitch.",
+      "tags": "[deadpan]"
     },
     {
       "id": "lace_arrival_taco_8_1",
       "speaker": "sugar",
-      "text": "We should probably let them eat in peace."
+      "text": "We should probably let them eat in peace.",
+      "tags": "[gently]"
     },
     {
       "id": "lace_arrival_taco_8_2",
@@ -115,12 +129,14 @@
     {
       "id": "lace_arrival_taco_9_1",
       "speaker": "sugar",
-      "text": "Welcome to Taco Socket!"
+      "text": "Welcome to Taco Socket!",
+      "tags": "[brightly]"
     },
     {
       "id": "lace_arrival_taco_9_2",
       "speaker": "spice",
-      "text": "Low Quay's favorite place to get your cravings satisfied. Allegedly."
+      "text": "Low Quay's favorite place to get your cravings satisfied. Allegedly.",
+      "tags": "[wryly]"
     },
     {
       "id": "lace_arrival_taco_10_1",
@@ -130,12 +146,14 @@
     {
       "id": "lace_arrival_taco_10_2",
       "speaker": "spice",
-      "text": "Because that's a problem we could fix."
+      "text": "Because that's a problem we could fix.",
+      "tags": "[teasing]"
     },
     {
       "id": "lace_arrival_invite_1_1",
       "speaker": "sugar",
-      "text": "Our apartment isn't far from here. Want to come hang out?"
+      "text": "Our apartment isn't far from here. Want to come hang out?",
+      "tags": "[warmly]"
     },
     {
       "id": "lace_arrival_invite_1_2",
@@ -145,7 +163,8 @@
     {
       "id": "lace_arrival_invite_2_1",
       "speaker": "spice",
-      "text": "Hey, Sugar. Think we should invite our new friend over?"
+      "text": "Hey, Sugar. Think we should invite our new friend over?",
+      "tags": "[playfully]"
     },
     {
       "id": "lace_arrival_invite_2_2",
@@ -160,12 +179,14 @@
     {
       "id": "lace_arrival_invite_3_2",
       "speaker": "spice",
-      "text": "Very exclusive guest list. Congratulations, you're on it."
+      "text": "Very exclusive guest list. Congratulations, you're on it.",
+      "tags": "[deadpan]"
     },
     {
       "id": "lace_arrival_decline_0_1",
       "speaker": "sugar",
-      "text": "Aww, maybe another time."
+      "text": "Aww, maybe another time.",
+      "tags": "[softly]"
     },
     {
       "id": "lace_arrival_decline_0_2",
@@ -175,12 +196,303 @@
     {
       "id": "lace_arrival_decline_1_1",
       "speaker": "spice",
-      "text": "Seriously? You're choosing tacos over us?"
+      "text": "Seriously? You're choosing tacos over us?",
+      "tags": "[incredulous]"
     },
     {
       "id": "lace_arrival_decline_1_2",
       "speaker": "sugar",
-      "text": "Leave them alone, Spice."
+      "text": "Leave them alone, Spice.",
+      "tags": "[gently]"
+    },
+    {
+      "id": "lace_arrival_visit_28",
+      "speaker": "sugar",
+      "text": "Wonderful! Come on, follow us.",
+      "tags": "[delighted]"
+    },
+    {
+      "id": "lace_arrival_visit_29",
+      "speaker": "spice",
+      "text": "Try to keep up, sweetheart.",
+      "tags": "[teasing]"
+    },
+    {
+      "id": "lace_arrival_visit_34",
+      "speaker": "sugar",
+      "text": "Come on, sweetheart. We're waiting for you.",
+      "tags": "[calling]"
+    },
+    {
+      "id": "lace_arrival_visit_35",
+      "speaker": "spice",
+      "text": "Did you get distracted by another taco stand?"
+    },
+    {
+      "id": "lace_arrival_visit_36",
+      "speaker": "sugar",
+      "text": "Don't worry, we're not leaving without you."
+    },
+    {
+      "id": "lace_arrival_visit_37",
+      "speaker": "spice",
+      "text": "You're taking your sweet damn time.",
+      "tags": "[impatient]"
+    },
+    {
+      "id": "lace_arrival_visit_38",
+      "speaker": "sugar",
+      "text": "Almost there!"
+    },
+    {
+      "id": "lace_arrival_visit_39",
+      "speaker": "spice",
+      "text": "Come on. My feet are killing me.",
+      "tags": "[weary]"
+    },
+    {
+      "id": "lace_arrival_visit_40",
+      "speaker": "sugar",
+      "text": "Here we are. Home sweet home.",
+      "tags": "[warmly]"
+    },
+    {
+      "id": "lace_arrival_visit_41",
+      "speaker": "spice",
+      "text": "Make yourself comfortable. Just don't touch anything expensive."
+    },
+    {
+      "id": "lace_arrival_visit_42",
+      "speaker": "sugar",
+      "text": "We don't own anything expensive."
+    },
+    {
+      "id": "lace_arrival_visit_43",
+      "speaker": "spice",
+      "text": "They don't need to know that.",
+      "tags": "[deadpan]"
+    },
+    {
+      "id": "lace_arrival_visit_44",
+      "speaker": "sugar",
+      "text": "So, be honest. Which one of us do you like more?",
+      "tags": "[curious]"
+    },
+    {
+      "id": "lace_arrival_visit_45",
+      "speaker": "spice",
+      "text": "Careful. There's definitely a wrong answer.",
+      "tags": "[teasing]"
+    },
+    {
+      "id": "lace_arrival_visit_46",
+      "speaker": "spice",
+      "text": "Everybody has a favorite. What's yours?"
+    },
+    {
+      "id": "lace_arrival_visit_47",
+      "speaker": "sugar",
+      "text": "You can tell us. We promise not to fight."
+    },
+    {
+      "id": "lace_arrival_visit_48",
+      "speaker": "spice",
+      "text": "I promise nothing.",
+      "tags": "[dryly]"
+    },
+    {
+      "id": "lace_arrival_visit_49",
+      "speaker": "sugar",
+      "text": "Are you more of a Sugar person?"
+    },
+    {
+      "id": "lace_arrival_visit_50",
+      "speaker": "spice",
+      "text": "Or do you prefer a little danger?"
+    },
+    {
+      "id": "lace_arrival_visit_51",
+      "speaker": "sugar",
+      "text": "Aww, you have excellent taste.",
+      "tags": "[pleased]"
+    },
+    {
+      "id": "lace_arrival_visit_52",
+      "speaker": "spice",
+      "text": "Whatever. Clearly you haven't experienced my charming personality.",
+      "tags": "[wryly]"
+    },
+    {
+      "id": "lace_arrival_visit_53",
+      "speaker": "sugar",
+      "text": "See? Everybody likes something sweet."
+    },
+    {
+      "id": "lace_arrival_visit_54",
+      "speaker": "spice",
+      "text": "Until they get bored.",
+      "tags": "[deadpan]"
+    },
+    {
+      "id": "lace_arrival_visit_55",
+      "speaker": "sugar",
+      "text": "I knew you liked me."
+    },
+    {
+      "id": "lace_arrival_visit_56",
+      "speaker": "spice",
+      "text": "Don't let it go to your head."
+    },
+    {
+      "id": "lace_arrival_visit_57",
+      "speaker": "spice",
+      "text": "Smart choice. I knew you had potential.",
+      "tags": "[pleased]"
+    },
+    {
+      "id": "lace_arrival_visit_58",
+      "speaker": "sugar",
+      "text": "Well, somebody likes trouble."
+    },
+    {
+      "id": "lace_arrival_visit_59",
+      "speaker": "spice",
+      "text": "Apparently someone can handle the heat."
+    },
+    {
+      "id": "lace_arrival_visit_60",
+      "speaker": "sugar",
+      "text": "Don't scare our guest away.",
+      "tags": "[gently]"
+    },
+    {
+      "id": "lace_arrival_visit_61",
+      "speaker": "spice",
+      "text": "Finally, someone with good judgment."
+    },
+    {
+      "id": "lace_arrival_visit_62",
+      "speaker": "sugar",
+      "text": "You're never going to let me forget this, are you?"
+    },
+    {
+      "id": "lace_arrival_visit_63",
+      "speaker": "sugar",
+      "text": "Miss me already?",
+      "tags": "[teasing]"
+    },
+    {
+      "id": "lace_arrival_visit_64",
+      "speaker": "sugar",
+      "text": "I knew you'd change your mind."
+    },
+    {
+      "id": "lace_arrival_visit_65",
+      "speaker": "sugar",
+      "text": "A little sweetness never hurt anybody."
+    },
+    {
+      "id": "lace_arrival_visit_66",
+      "speaker": "spice",
+      "text": "Fine. I'll be over here.",
+      "tags": "[wryly]"
+    },
+    {
+      "id": "lace_arrival_visit_67",
+      "speaker": "spice",
+      "text": "Couldn't resist, could you?"
+    },
+    {
+      "id": "lace_arrival_visit_68",
+      "speaker": "spice",
+      "text": "Back for a little more trouble?"
+    },
+    {
+      "id": "lace_arrival_visit_69",
+      "speaker": "spice",
+      "text": "About damn time.",
+      "tags": "[teasing]"
+    },
+    {
+      "id": "lace_arrival_visit_70",
+      "speaker": "sugar",
+      "text": "Don't forget about me."
+    },
+    {
+      "id": "lace_arrival_visit_71",
+      "speaker": "sugar",
+      "text": "Something different? Sure!"
+    },
+    {
+      "id": "lace_arrival_visit_72",
+      "speaker": "spice",
+      "text": "Getting adventurous, are we?"
+    },
+    {
+      "id": "lace_arrival_visit_73",
+      "speaker": "sugar",
+      "text": "Whatever makes you comfortable.",
+      "tags": "[softly]"
+    },
+    {
+      "id": "lace_arrival_visit_74",
+      "speaker": "spice",
+      "text": "You're certainly indecisive."
+    },
+    {
+      "id": "lace_arrival_visit_75",
+      "speaker": "sugar",
+      "text": "Variety is the spice of life."
+    },
+    {
+      "id": "lace_arrival_visit_76",
+      "speaker": "spice",
+      "text": "Hey, that's my line.",
+      "tags": "[indignant]"
+    },
+    {
+      "id": "lace_arrival_visit_77",
+      "speaker": "sugar",
+      "text": "Leaving already? Come visit us again.",
+      "tags": "[warmly]"
+    },
+    {
+      "id": "lace_arrival_visit_78",
+      "speaker": "spice",
+      "text": "You know where to find us."
+    },
+    {
+      "id": "lace_arrival_visit_79",
+      "speaker": "spice",
+      "text": "Back to saving the universe?",
+      "tags": "[wryly]"
+    },
+    {
+      "id": "lace_arrival_visit_80",
+      "speaker": "sugar",
+      "text": "Try not to get yourself killed."
+    },
+    {
+      "id": "lace_arrival_visit_81",
+      "speaker": "sugar",
+      "text": "Next time, bring us some tacos."
+    },
+    {
+      "id": "lace_arrival_visit_82",
+      "speaker": "spice",
+      "text": "Or something from Between the Buns.",
+      "tags": "[dryly]"
+    },
+    {
+      "id": "lace_arrival_visit_83",
+      "speaker": "spice",
+      "text": "Well, that was more entertaining than the food court."
+    },
+    {
+      "id": "lace_arrival_visit_84",
+      "speaker": "sugar",
+      "text": "Don't be a stranger, sweetheart.",
+      "tags": "[warmly]"
     }
   ],
   "conditions": {
@@ -298,9 +610,250 @@
     },
     {
       "id": "accept",
-      "kind": "end",
-      "name": "Preview ends before the apartment visit",
-      "edges": []
+      "kind": "cast",
+      "name": "Accept the invitation",
+      "waitForPlayer": false,
+      "exchanges": [
+        [
+          "lace_arrival_visit_28",
+          "lace_arrival_visit_29"
+        ]
+      ],
+      "edges": [
+        {
+          "to": "visit"
+        }
+      ]
+    },
+    {
+      "id": "visit",
+      "kind": "cast",
+      "name": "Follow Sugar and Spice home",
+      "waitForPlayer": false,
+      "exchanges": [
+        [
+          "lace_arrival_visit_40",
+          "lace_arrival_visit_41",
+          "lace_arrival_visit_42",
+          "lace_arrival_visit_43"
+        ]
+      ],
+      "edges": [
+        {
+          "to": "favorite"
+        }
+      ],
+      "visit": {
+        "door": "apt-low-quay-105",
+        "slot": 0,
+        "waitDistance": 8,
+        "resumeDistance": 5,
+        "reminderSeconds": 24,
+        "waitExchanges": [
+          [
+            "lace_arrival_visit_34"
+          ],
+          [
+            "lace_arrival_visit_35"
+          ],
+          [
+            "lace_arrival_visit_36"
+          ],
+          [
+            "lace_arrival_visit_37"
+          ],
+          [
+            "lace_arrival_visit_38"
+          ],
+          [
+            "lace_arrival_visit_39"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "favorite",
+      "kind": "cast",
+      "name": "Meet the hosts",
+      "waitForPlayer": false,
+      "exchanges": [
+        [
+          "lace_arrival_visit_44",
+          "lace_arrival_visit_45"
+        ],
+        [
+          "lace_arrival_visit_46",
+          "lace_arrival_visit_47",
+          "lace_arrival_visit_48"
+        ],
+        [
+          "lace_arrival_visit_49",
+          "lace_arrival_visit_50"
+        ]
+      ],
+      "edges": [
+        {
+          "to": "pick"
+        }
+      ]
+    },
+    {
+      "id": "pick",
+      "kind": "choice",
+      "name": "Who do you like more?",
+      "edges": [
+        {
+          "label": "Sugar",
+          "to": "pick-sugar"
+        },
+        {
+          "label": "Spice",
+          "to": "pick-spice"
+        }
+      ]
+    },
+    {
+      "id": "pick-sugar",
+      "kind": "cast",
+      "name": "Sugar’s answer",
+      "waitForPlayer": false,
+      "exchanges": [
+        [
+          "lace_arrival_visit_51",
+          "lace_arrival_visit_52"
+        ],
+        [
+          "lace_arrival_visit_53",
+          "lace_arrival_visit_54"
+        ],
+        [
+          "lace_arrival_visit_55",
+          "lace_arrival_visit_56"
+        ]
+      ],
+      "edges": [
+        {
+          "to": "gather"
+        }
+      ],
+      "host": "sugar"
+    },
+    {
+      "id": "pick-spice",
+      "kind": "cast",
+      "name": "Spice’s answer",
+      "waitForPlayer": false,
+      "exchanges": [
+        [
+          "lace_arrival_visit_57",
+          "lace_arrival_visit_58"
+        ],
+        [
+          "lace_arrival_visit_59",
+          "lace_arrival_visit_60"
+        ],
+        [
+          "lace_arrival_visit_61",
+          "lace_arrival_visit_62"
+        ]
+      ],
+      "edges": [
+        {
+          "to": "gather"
+        }
+      ],
+      "host": "spice"
+    },
+    {
+      "id": "gather",
+      "kind": "cast",
+      "name": "Spend time together",
+      "waitForPlayer": false,
+      "exchanges": [
+        [
+          "lace_arrival_visit_77",
+          "lace_arrival_visit_78"
+        ],
+        [
+          "lace_arrival_visit_79",
+          "lace_arrival_visit_80"
+        ],
+        [
+          "lace_arrival_visit_81",
+          "lace_arrival_visit_82"
+        ],
+        [
+          "lace_arrival_visit_83",
+          "lace_arrival_visit_84"
+        ]
+      ],
+      "edges": [
+        {
+          "to": "end"
+        }
+      ],
+      "gathering": {
+        "positions": [
+          {
+            "name": "Face to face",
+            "hostMotion": "talk",
+            "playerMotion": "look"
+          },
+          {
+            "name": "Side by side",
+            "hostMotion": "dance",
+            "playerMotion": "dance"
+          }
+        ],
+        "hosts": {
+          "sugar": [
+            [
+              "lace_arrival_visit_63"
+            ],
+            [
+              "lace_arrival_visit_64"
+            ],
+            [
+              "lace_arrival_visit_65"
+            ],
+            [
+              "lace_arrival_visit_66"
+            ]
+          ],
+          "spice": [
+            [
+              "lace_arrival_visit_67"
+            ],
+            [
+              "lace_arrival_visit_68"
+            ],
+            [
+              "lace_arrival_visit_69"
+            ],
+            [
+              "lace_arrival_visit_70"
+            ]
+          ]
+        },
+        "positionExchanges": [
+          [
+            "lace_arrival_visit_71"
+          ],
+          [
+            "lace_arrival_visit_72"
+          ],
+          [
+            "lace_arrival_visit_73"
+          ],
+          [
+            "lace_arrival_visit_74"
+          ],
+          [
+            "lace_arrival_visit_75",
+            "lace_arrival_visit_76"
+          ]
+        ]
+      }
     },
     {
       "id": "decline",

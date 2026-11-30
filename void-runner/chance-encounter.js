@@ -424,6 +424,24 @@
   }
   if(Array.isArray(graph.nodes))for(const node of graph.nodes){
    if(node?.kind==='cast'&&node.speaker&&!ids.has(node.speaker))errors.push('Choose a cast member for '+node.id+'.');
+   if(node?.kind==='cast'&&(node.visit||node.gathering||node.host)){
+    const validExchange=options=>Array.isArray(options)&&options.length>0&&options.every(group=>
+     Array.isArray(group)&&group.length>0&&group.every(id=>graph.dialogue?.some(row=>row.id===id&&ids.has(row.speaker))));
+    if(node.host&&!ids.has(node.host))errors.push('Choose a cast member for the apartment conversation.');
+    const visit=node.visit;
+    if(visit&&(!npcId(visit.door)||!Number.isInteger(visit.slot)||visit.slot<0||
+     !Number.isFinite(visit.resumeDistance)||!Number.isFinite(visit.waitDistance)||
+     visit.resumeDistance<=0||visit.waitDistance<=visit.resumeDistance||
+     !Number.isFinite(visit.reminderSeconds)||visit.reminderSeconds<1||!validExchange(visit.waitExchanges)))
+     errors.push('Choose a valid apartment, following distances and waiting dialogue.');
+    const gathering=node.gathering;
+    if(gathering&&(!Array.isArray(gathering.positions)||gathering.positions.length!==2||
+     !gathering.positions.every(p=>p&&[p.name,p.hostMotion,p.playerMotion].every(s=>typeof s==='string'&&s.trim()))||
+     !gathering.hosts||Object.keys(gathering.hosts).length!==2||
+     !Object.entries(gathering.hosts).every(([id,options])=>ids.has(id)&&validExchange(options))||
+     !validExchange(gathering.positionExchanges)))errors.push('Choose two hosts and valid switching dialogue.');
+    if(publishing)errors.push('Cast apartment visits currently require a private playtest.');
+   }
    if(node?.kind==='cast'&&node.exchanges!==undefined){
     const rows=new Map((Array.isArray(graph.dialogue)?graph.dialogue:[]).map(row=>[row?.id,row]));
     if(!Array.isArray(node.exchanges)||!node.exchanges.length||node.exchanges.some(exchange=>!Array.isArray(exchange)||!exchange.length||exchange.some(id=>!ids.has(rows.get(id)?.speaker))))

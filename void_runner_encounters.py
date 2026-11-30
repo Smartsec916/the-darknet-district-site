@@ -374,6 +374,8 @@ def edit(db, user, body):
         if not isinstance(graph, dict) or graph.get('id') != body['id'] or len(json.dumps(graph).encode()) > 65536:
             raise DraftError('Choose a valid encounter draft.')
         if action == 'publish':
+            if graph.get('previewOnly'):
+                raise DraftError('This encounter is available for private playtests only.')
             effects = validate(graph)
             from void_runner_live_content import clips_missing
             hashes = {line['recording']['hash'] for line in graph.get('dialogue', []) + [row for group in graph.get('savedActions', []) for row in group] if 'recording' in line}

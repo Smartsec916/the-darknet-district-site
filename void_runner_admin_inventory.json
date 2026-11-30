@@ -61883,7 +61883,7 @@
       "spawn"
     ]
   },
-  "revision": "851d76f6bf079d0e",
+  "revision": "1667257b0f144807",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -75123,6 +75123,12 @@
       "kind": "source-reference"
     },
     {
+      "source": "void-runner/chance-encounter-editor.js",
+      "line": 1221,
+      "text": "if(n.visit)exchangeField('Waiting dialogue exchanges',n.visit.waitExchanges,value=>{n.visit.waitExchanges=value;});",
+      "kind": "source-reference"
+    },
+    {
       "source": "void-runner/chance-encounter-game.js",
       "line": 101,
       "text": "const api=root.VoidChanceEncounter,sections=api.dialogueSections(run.graph);",
@@ -75142,25 +75148,25 @@
     },
     {
       "source": "void-runner/chance-encounter-game.js",
-      "line": 214,
+      "line": 216,
       "text": ".catch(error=>{if(!waitController.signal.aborted)console.warn('Encounter waiting dialogue:',error);});",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-game.js",
-      "line": 246,
+      "line": 248,
       "text": "[3,'Somewhere a little checkbox says pedestrian detected.'],",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-game.js",
-      "line": 865,
+      "line": 1031,
       "text": "const rows=api.dialogueSections(graph)[preview.section];",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-game.js",
-      "line": 867,
+      "line": 1033,
       "text": "errors.push(...api.previewSoundProblems(graph,preview.section,rows,new Map(graph.dialogue.map(row=>[row.id,row])),preview.target));",
       "kind": "source-reference"
     },
@@ -75268,37 +75274,61 @@
     },
     {
       "source": "void-runner/chance-encounter.js",
-      "line": 428,
-      "text": "const rows=new Map((Array.isArray(graph.dialogue)?graph.dialogue:[]).map(row=>[row?.id,row]));",
+      "line": 429,
+      "text": "Array.isArray(group)&&group.length>0&&group.every(id=>graph.dialogue?.some(row=>row.id===id&&ids.has(row.speaker))));",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter.js",
       "line": 430,
+      "text": "if(node.host&&!ids.has(node.host))errors.push('Choose a cast member for the apartment conversation.');",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/chance-encounter.js",
+      "line": 436,
+      "text": "errors.push('Choose a valid apartment, following distances and waiting dialogue.');",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/chance-encounter.js",
+      "line": 442,
+      "text": "!validExchange(gathering.positionExchanges)))errors.push('Choose two hosts and valid switching dialogue.');",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/chance-encounter.js",
+      "line": 446,
+      "text": "const rows=new Map((Array.isArray(graph.dialogue)?graph.dialogue:[]).map(row=>[row?.id,row]));",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/chance-encounter.js",
+      "line": 448,
       "text": "errors.push('Choose valid dialogue actions for each exchange in '+node.id+'.');",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter.js",
-      "line": 450,
+      "line": 468,
       "text": "const errors=[...dialogueProblems(encounter||{}),...animationSpeedProblems(encounter),...castProblems(encounter),...(sounds?soundProblems(encounter):[])],nodes=encounter?.nodes;",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter.js",
-      "line": 522,
+      "line": 540,
       "text": "if(graph?.id!=='dropped-cardkey'||graph.waitingDialogueConfigured===true||!Array.isArray(graph.dialogue)||graph.dialogue.some(l=>l.id.startsWith('lace_wait_'))||graph.dialogue.length>=100)return graph;",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter.js",
-      "line": 523,
+      "line": 541,
       "text": "return {...graph,dialogue:[...graph.dialogue,{id:'lace_wait_01',speaker:'lace',text:'Still with me? Tell me what you want to do.',tags:'',delay:12,animation:''}]};",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter.js",
-      "line": 525,
+      "line": 543,
       "text": "const api={kinds,startTriggers,isVisitTrigger,validate,spokenText,lineSeconds,timing,soundLists,soundProblems,previewSoundProblems,importedSoundHash,playSound,soundTimeline,withSounds,soundsFor,castLocations,matchesScene,castProblems,castAsset,castExchange,validAnimationSpeed,animationSpeedProblems,createRun,withWaitingDialogue,dialogueSections,playlist,playlistSegments,runPlaylist,completionOptions,branchPlaylist,isRepeat,chooseBranch};",
       "kind": "source-reference"
     },
@@ -83955,9 +83985,9 @@
     "void-runner/campaign.js": "d824957b22dcf4dd0ab2dca3f17dea2af2bb63b6eb2d945abe54b26013ee9e3f",
     "void-runner/catalog-shop.js": "515cec09499bea9b9d9aaffb9b6f03ff8684bcea24d825d85cf70d711c118077",
     "void-runner/chance-crossing.js": "9537b3ac79687f7ae96d5a8520ac431fe0ba2c401cb25010763eadb6733bc19b",
-    "void-runner/chance-encounter-editor.js": "acd7f9a7afe4d633bc3848e58cd13b8396252fa47b4fdf558207950bc952f1fe",
-    "void-runner/chance-encounter-game.js": "21aa77c6ddc4c6df9ad8ab65945324f938666b7897562e842ee6a5efa774f035",
-    "void-runner/chance-encounter.js": "45f0763ff13363fae1af1494b57aa18fdd106c413d6b6c073db648621b95bd66",
+    "void-runner/chance-encounter-editor.js": "5ec637c22c4d7fb5fd57d5d78a41e3a96e84b89499add4d5a635d8083d9551fa",
+    "void-runner/chance-encounter-game.js": "60cf3f7a4877d0d04cf8ef61acc3623cf7268713d051cf7ecd92c687fe51b0ed",
+    "void-runner/chance-encounter.js": "44c52a2b2af4bf6f856835f96c4763b2bad5b11dab2ddec565a47b723eca450e",
     "void-runner/character-appearance.js": "ca0215d4a126e1964ea6d217e2eff83af987306a73f5586e5780389d21afe8a9",
     "void-runner/character-assembler.js": "428de97795e2d6dd0add2a0cb608b262da8ec906459076dcf67f29e85cc2e42c",
     "void-runner/character-catalog.js": "fcae3cf68e6facdb3aeaf521e27f2d336ed939f8a7eef386b72e2924b9b05057",

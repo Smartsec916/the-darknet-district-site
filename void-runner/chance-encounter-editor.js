@@ -1207,6 +1207,24 @@
    field(detail,'Node name',input(n.name,v=>{n.name=v;mark();}));
    drawSounds(detail,'Node start and end sounds',()=>n.soundCues,value=>{n.soundCues=value;});
    if(n.kind==='cast')field(detail,'Talk to',select([['','First cast member'],...(g.cast||[]).map(actor=>[actor.id,actor.name])],n.speaker||'',value=>{n.speaker=value;mark();}));
+   if(n.visit){
+    field(detail,'Apartment entrance',input(n.visit.door,value=>{n.visit.door=value.trim();mark();}));
+    for(const [key,label] of Object.entries({slot:'Apartment slot (starting at 0)',waitDistance:'Wait beyond (metres)',resumeDistance:'Resume within (metres)',reminderSeconds:'Waiting line cooldown (seconds)'}))
+     field(detail,label,input(String(n.visit[key]),value=>{n.visit[key]=Number(value);mark();}));
+   }
+   if(n.host)field(detail,'Preferred host',select(g.cast.map(a=>[a.id,a.name]),n.host,value=>{n.host=value;mark();}));
+   function exchangeField(label,groups,set){
+    const control=element('textarea');control.value=groups.map(group=>group.join(', ')).join('\n');
+    control.oninput=()=>{set(control.value.split('\n').map(row=>row.split(',').map(id=>id.trim()).filter(Boolean)).filter(row=>row.length));mark();};
+    field(detail,label,control);
+   }
+   if(n.visit)exchangeField('Waiting dialogue exchanges',n.visit.waitExchanges,value=>{n.visit.waitExchanges=value;});
+   if(n.gathering){
+    for(const pos of n.gathering.positions)for(const [key,label] of Object.entries({name:'Position name',hostMotion:'Host motion',playerMotion:'Player motion'}))
+     field(detail,label,input(pos[key],value=>{pos[key]=value.trim();mark();}));
+    for(const [id,groups] of Object.entries(n.gathering.hosts))exchangeField('Switch to '+id,groups,value=>{n.gathering.hosts[id]=value;});
+    exchangeField('Switch position',n.gathering.positionExchanges,value=>{n.gathering.positionExchanges=value;});
+   }
    if(n.kind==='cast'&&n.exchanges){
     const exchanges=element('textarea');exchanges.value=n.exchanges.map(list=>list.join(', ')).join('\n');
     exchanges.oninput=()=>{n.exchanges=exchanges.value.split('\n').map(row=>row.split(',').map(id=>id.trim()).filter(Boolean)).filter(row=>row.length);mark();};
