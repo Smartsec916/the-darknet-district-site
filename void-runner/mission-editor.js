@@ -694,7 +694,7 @@
     r4.append(onoff('Lights start','lightsOff',{'data-me-apt-lights':a.id}));if(X.AD_SCREEN.styles.includes(a.style||'normal'))r4.append(onoff('Screen starts','screenOff',{'data-me-apt-screen':a.id}));r4.append(hint('The player can still switch them in the game (the light switch by the door; the screen itself).'));sec.append(r4);}
    const r3=el('div','','me-row');r3.append(btn('JUMP TO THE DOOR',()=>jumpApt(m,a,false),'',{'data-me-apt-jump':a.id,...(a.door?{}:{disabled:''})}),btn('JUMP INSIDE',()=>jumpApt(m,a,true),'',{'data-me-apt-inside':a.id,...(a.door?{}:{disabled:''})}),hint('A throwaway test session: nothing is saved. Inside, every object can be tried; a step only completes in PLAY THIS DRAFT.'));sec.append(r3);
    // the map: every apartment door of the chosen area; a click picks the nearest door
-   if(root.VoidNPCMap){const markers=X.doors().filter(dd=>(dd.family==='container')===!!X.isContainer(a.style||'normal')).map(dd=>({id:dd.id,x:dd.x,z:dd.z,color:dd.id===a.door?'#ffb347':'#7fd4ff',label:dd.id===a.door?dd.name:'',ghost:dd.id!==a.door}));const say=el('span',a.door?'Chosen: '+((X.door(a.door)||{}).name):'Click a door (the blue marks) to choose it.','me-small',{'data-me-apt-map-note':a.id});
+   if(root.VoidNPCMap&&!['low-quay','vesper-bunker'].includes(d?.quarter)){const markers=X.doors().filter(dd=>!['low-quay','vesper-bunker'].includes(dd.quarter)&&(dd.family==='container')===!!X.isContainer(a.style||'normal')).map(dd=>({id:dd.id,x:dd.x,z:dd.z,color:dd.id===a.door?'#ffb347':'#7fd4ff',label:dd.id===a.door?dd.name:'',ghost:dd.id!==a.door}));const say=el('span',a.door?'Chosen: '+((X.door(a.door)||{}).name):'Click a door (the blue marks) to choose it.','me-small',{'data-me-apt-map-note':a.id});
     try{const map=root.VoidNPCMap.create({markers,area:d?{avenue:'avenue',oldtown:'oldtown','far-south':'far-south',port:'port',outskirts:'outskirts'}[d.quarter]:X.isContainer(a.style||'normal')?'outskirts':'oldtown',onPick:(x,z)=>{const n=X.nearestDoor(x,z,10,X.isContainer(a.style||'normal')?'container':'city');if(!n){say.textContent='No apartment door within 33 ft of that spot. Click nearer a blue mark.';return;}ea(a.id,y=>{y.door=n.id;},true);}});map.el.dataset.meAptMap=a.id;sec.append(map.el,say);}catch(e){sec.append(el('p','The map could not be drawn here; choose the door from the list.','me-small me-warn'));}}
    // placed items: the data is kept and checked; the game shows each as a small marked case (picking up comes later)
    const it=el('div','','me-row',{'data-me-apt-items':a.id,'data-me-apt-adv':'1'});it.append(el('b','Items (coming later)'),el('span',(a.items||[]).length?(a.items.map(i=>i.label+' ('+i.type+')').join(', ')):'none yet','me-small'));
@@ -712,7 +712,15 @@
   const inst=modular?{key:m.id+'/'+a.id,mission:m.id,id:a.id,door:d.id,modular:true,loc:root.VoidModules.strip(a),hacked:[],title:m.title||m.id}:{key:m.id+'/'+a.id,mission:m.id,id:a.id,style:a.style||d.style,door:d.id,number:Number.isInteger(a.number)?a.number:null,items:a.items||[],locked:false,screenOff:a.screenOff===true,lightsOff:a.lightsOff===true,title:m.title||m.id};
   const r=await root.VoidDevTest.session({banner:'VIEWING: '+(inside?'apartment '+a.id:d.name)+' — not your real save',leave:'LEAVE',kind:'draft',apply:()=>{if(c.ok)root.VoidLiveContent?.useDraft(content);},
    build:()=>{const C=root.C||root.VoidCampaign,st=C.startDistrictCampaign(C.fresh());st.story.flags.podWakePending=false;st.story.flags.appearanceOffered=true;st.universe.trackedMission=null;return st;},
-   enter:async()=>{state.location='earth';X.setPreview(inst);const yaw=Math.atan2(d.n[0],d.n[1]);await enterWalking(VoidDistrictArea.KEY.street,{silent:true,quarter:d.quarter,spawn:[d.front[0]-d.n[0]*1.2,1.7,d.front[1]-d.n[1]*1.2],yaw});
+   enter:async()=>{
+    const quay=d.quarter==='low-quay';
+    const bunker=d.quarter==='vesper-bunker',local=quay||bunker;
+    state.location=quay?'low-quay':bunker?'vesper':'earth';
+    if(quay){state.currentSystem='stale';state.universe.freeTravel=true;VoidExplorationData.locations[d.scene]=root.VoidLowQuay.layout();}
+    if(bunker){state.universe.freeTravel=true;VoidExplorationData.locations[d.scene]=root.VoidVesper.bunkerLayout(d.scene);}
+    X.setPreview(inst);const yaw=Math.atan2(d.n[0],d.n[1]);
+    await enterWalking(local?d.scene:VoidDistrictArea.KEY.street,{silent:true,...(local?{}:{quarter:d.quarter}),
+     spawn:[d.front[0]-d.n[0]*(local?.15:1.2),1.7,d.front[1]-d.n[1]*(local?.15:1.2)],yaw});
     if(inside&&modular){await root.VoidModules.enter(d,inst);}else if(inside){await X.enterHall(d,[inst]);await X.enterFlat(inst);}},
    message:()=>'VIEWING · '+(inside?'inside apartment '+a.id:d.name)+' (the door is open for this test) · nothing is saved'});
   if(r&&r.error){status=r.error;draw();}return r;}

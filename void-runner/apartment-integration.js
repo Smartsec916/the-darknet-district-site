@@ -61,27 +61,28 @@
   if(transition)await transition;
   if(visit!==leaving||here()!==scene||transition)return;
   const door=leaving?.door,opts={};
+  const local=door&&['low-quay','vesper-bunker'].includes(door.quarter);
   if(door){
-   opts.quarter=at?.quarter||door.quarter;
+   if(!local)opts.quarter=at?.quarter||door.quarter;
    opts.spawn=Array.isArray(at?.spawn)?at.spawn.slice():[door.front[0],1.7,door.front[1]];
    opts.yaw=Array.isArray(at?.spawn)?at.yaw:Math.atan2(-door.n[0],-door.n[1]);
   }
-  await go(STREET_KEY(),opts);
+  await go(local?door.scene:STREET_KEY(),opts);
   if(visit===leaving&&!here())visit=null;
  }
  // ---- street doors: the layout's prompts (two per door: the door, its access point) ----
  const apPos=d=>{const t=d.n[0]?[0,1]:[1,0];return [d.x+t[0]*.85-d.n[0]*(.12+(d.reach||0)),d.z+t[1]*.85-d.n[1]*(.12+(d.reach||0))];};
  function streetPrompts(q){const used=inUse();return A.doorsIn(q).flatMap(d=>{const ap=apPos(d);return [{id:'aptdoor-'+d.id,label:d.name.toUpperCase()+' · LOCKED',position:[d.x-d.n[0]*(.55+(d.reach||0)),1.7,d.z-d.n[1]*(.55+(d.reach||0))],action:'apt-door',door:d.id,range:1.6},
-  {id:'aptap-'+d.id,label:'ACCESS POINT',position:[ap[0]-d.n[0]*.3,1.5,ap[1]-d.n[1]*.3],action:'apt-ap',ap:d.id,range:1.1}].map(it=>({...it,hidden:!used.has(d.id)}));});}
+  {id:'aptap-'+d.id,label:'ACCESS POINT',position:[ap[0]-d.n[0]*.3,1.5,ap[1]-d.n[1]*.3],action:'apt-ap',ap:d.id,range:1.1}].map(it=>({...it,hidden:!used.has(d.id)&&(q!=='vesper-bunker'||it.action!=='apt-door')}));});}
  {const NC=N();if(NC&&NC.layout&&!NC.layout.apartments){const orig=NC.layout;NC.layout=function(area,quarter){const l=orig.apply(this,arguments);if(area==='street'&&l&&l.quarter)l.interactions=[...l.interactions,...streetPrompts(l.quarter)];return l;};NC.layout.apartments=true;}}
  // the labels follow the player's missions (twice a second)
  setInterval(()=>{try{const wl=typeof walkingLocation!=='undefined'?walkingLocation:null;if(!wl)return;
-   if(wl.area==='street'&&wl.id==='neochinatown'){const used=inUse();for(const it of wl.interactions){if(it.action==='apt-door'){const d=A.door(it.door);if(!d)continue;it.label=allowed(d.id)?'ENTER · '+d.name.toUpperCase():d.name.toUpperCase()+' · LOCKED';it.hidden=!used.has(d.id)&&!root.VoidConsumableGame?.data?.keycards?.some(c=>c.discoverable===false);}
+   if((wl.area==='street'&&wl.id==='neochinatown')||wl.planet==='low-quay'||wl.id==='vesper-bunker'){const used=inUse();for(const it of wl.interactions){if(it.action==='apt-door'){const d=A.door(it.door);if(!d)continue;it.label=allowed(d.id)?'ENTER · '+d.name.toUpperCase():d.name.toUpperCase()+' · LOCKED';it.hidden=!used.has(d.id)&&!root.VoidConsumableGame?.data?.keycards?.some(c=>c.discoverable===false);if(wl.id==='vesper-bunker')it.hidden=false;}
     else if(it.action==='apt-ap'&&/^aptap-/.test(it.id||''))it.hidden=!used.has(it.ap);}}
    else if(wl.apartment&&wl.part==='hall'){const op=new Map((wl.open||[]).map(o=>[o.slot,o]));for(const o of op.values()){const a=(visit?.list||[]).find(x=>x.key===o.key);if(a?.residenceSlot!=null){o.locked=roomLocked(a);root.VoidBabylon?.zone?.doors?.find(d=>d.slot===o.slot)?.set?.({locked:o.locked});}}for(const it of wl.interactions)if(it.action==='apt-hall-door'){const o=op.get(it.slot),num=o&&o.number||A.slotNumber(it.slot,wl.style);it.label=o?(o.locked?'APARTMENT '+num+' · LOCKED (ACCESS POINT)':'ENTER APARTMENT '+num):'APARTMENT '+num+' · LOCKED';}}
    else if(wl.apartment&&wl.part==='flat'){for(const it of wl.interactions){if(it.object==='lights')it.label='LIGHTS · '+(root.VoidBabylon?.zone?.lightsOn===false?'ON':'OFF');if(it.object==='screen')it.label='TURN SCREEN '+(root.VoidBabylon?.zone?.interactive?.screen?.open===false?'ON':'OFF');}}}catch{}},500);
  // ---- the street doors in 3D (thin instances), their lights and the people who use them ----
- function streetDoors({scene,parent,quality,quarter,instance}){
+ function streetDoors({scene,parent,quality,quarter,instance,elevation=0}){
   const B=root.BABYLON,list=A.doorsIn(quarter);if(!list.length||!B)return null;const own=[],low=quality==='low';
   const tex=f=>{const t=new B.Texture(url('assets/textures/'+f),scene,false,true);t.wrapU=t.wrapV=B.Texture.WRAP_ADDRESSMODE;own.push(t);return t;};
   const P=(n,c,o={})=>{const m=new B.PBRMaterial('aptst-'+n,scene);m.albedoColor=B.Color3.FromHexString(c);m.roughness=o.r??.6;m.metallic=o.m??.4;m.usePhysicalLightFalloff=false;if(o.t)m.albedoTexture=tex(o.t);if(o.nrm&&!low)m.bumpTexture=tex(o.nrm);m.maxSimultaneousLights=8;own.push(m);return m;};
@@ -102,7 +103,7 @@
   const nt=new B.DynamicTexture('aptst-numbers',{width:2048,height:64},scene,true);own.push(nt);const g=nt.getContext(),cw=2048/Math.max(1,list.length);g.fillStyle='#0d0d0f';g.fillRect(0,0,2048,64);g.fillStyle='#e7e1d4';g.font='bold 52px monospace';g.textAlign='center';g.textBaseline='middle';list.forEach((d,i)=>g.fillText(String(d.number),i*cw+cw/2,34));nt.update();
   const nm=new B.StandardMaterial('aptst-num',scene);nm.diffuseTexture=nt;nm.emissiveTexture=nt;nm.emissiveColor=new B.Color3(.55,.55,.55);nm.disableLighting=true;own.push(nm);const plates=[];
   const doors=[],light={};
-  list.forEach((d,i)=>{const ry=d.ry,n=d.n,t=n[0]?[0,1]:[1,0],P0=(a,b,c)=>[d.x+t[0]*a-n[0]*c,b,d.z+t[1]*a-n[1]*c];   // a: along the wall, b: height, c: out into the street
+  list.forEach((d,i)=>{const ry=d.ry,n=d.n,t=n[0]?[0,1]:[1,0],P0=(a,b,c)=>[d.x+t[0]*a-n[0]*c,b+elevation,d.z+t[1]*a-n[1]*c];   // a: along the wall, b: height, c: out into the street
    const add=(mesh,a,b,c,s)=>{const p=P0(a,b,c);return mesh.thinInstanceAdd(mat(p[0],p[1],p[2],ry,s),false);};
    add(jamb,-.545,1.135,.11);add(jamb,.545,1.135,.11);add(head,0,2.3,.11);if(d.family!=='container'&&d.family!=='office'&&d.family!=='commercial'){add(fill,-.67,1.55,.05);add(fill,.67,1.55,.05);add(over,0,2.78,.05);}   // a container door is cut into the steel: no shopfront filleradd(rec,0,1.1,.035);
    const ai=add(apBox,.85,1.35,.12),si=add(apScr,.85,1.42,.15);
@@ -113,7 +114,7 @@
    const pp=P0(-.85,1.62,.11);pl.position.set(pp[0],pp[1],pp[2]);pl.rotation.y=ry;plates.push(pl);
    const s=A.slider({mesh:{position:new V(0,0,0)},dir:[t[0],t[1]],dist:1.02,locked:true});s.door=d;s.slab=si2;s.style=sk;s.lamps=li;s.leds=ld;s.P0=P0;doors.push(s);});
   const plateMesh=B.Mesh.MergeMeshes(plates,true,true);if(plateMesh){plateMesh.material=nm;plateMesh.parent=parent;plateMesh.isPickable=false;own.push(plateMesh);}
-  for(const m of [jamb,head,fill,over,rec,apBox,apScr,...Object.values(slab),...Object.values(lampM),...Object.values(views)]){m.thinInstanceRefreshBoundingInfo?.(false);m.freezeWorldMatrix();}
+  for(const m of [jamb,head,fill,over,rec,apBox,apScr,...Object.values(slab),...Object.values(lampM),...Object.values(views)]){m.thinInstanceRefreshBoundingInfo?.(false);if(!elevation)m.freezeWorldMatrix();}
   const hide=[0,0,0];
   function show(s,state){for(const k of Object.keys(lampM)){const p=s.P0(0,2.37,.2);lampM[k].thinInstanceSetMatrixAt(s.lamps[k],mat(p[0],p[1],p[2],s.door.ry,k===state?[1,1,1]:hide),false);const q=s.P0(.85,1.25,.15);lampM[k].thinInstanceSetMatrixAt(s.leds[k],mat(q[0],q[1],q[2],s.door.ry,k===(state==='open'?'open':state)?[.08,1,1]:hide),false);}dirty=true;}
   let dirty=true,clock=0,check=0;
@@ -207,7 +208,7 @@
  }
  async function enterDoor(id){const d=A.door(id);if(!d||transition)return;const list=onDoor(id),scene=walkingLocation;if(!allowed(id)&&!await presentCard(id)){note(d.name.toUpperCase()+': locked. '+accessHint(list.find(a=>a.streetAccess)?.streetAccess));return;}
   if(transition||walkingLocation!==scene)return;
-  let was=1;try{const h=root.VoidBabylon?.district?.aptDoors;was=h?.doors?.find(s=>s.door.id===id)?.t??0;h?.forceOpen(id);}catch{}if(was<.9)await new Promise(r=>setTimeout(r,DW()));
+  let was=1;try{const h=d.quarter==='low-quay'?root.VoidLowQuay?.live?.aptDoors:d.quarter==='vesper-bunker'?root.VoidBabylon?.zone?.aptDoors:root.VoidBabylon?.district?.aptDoors;was=h?.doors?.find(s=>s.door.id===id)?.t??0;h?.forceOpen(id);}catch{}if(was<.9)await new Promise(r=>setTimeout(r,DW()));
   const loc=list.find(a=>a.modular);if(loc&&root.VoidModules?.enter){await root.VoidModules.enter(d,loc);return;}   // a location built from modules (modules.js, module-integration.js)
   await enterHall(d,list);}
  // ---- the hack (a stand-in for a later minigame): a progress bar over a scrolling screen ----
@@ -283,6 +284,6 @@
    if(d.slot!=null){const o=(wl.open||[]).find(x=>x.slot===d.slot);const inst=o&&((visit?.list||[]).find(a=>a.key===o.key)||open().find(a=>a.key===o.key));if(inst&&!(inst.residenceSlot!=null?roomLocked(inst):o.locked)){enterFlat(inst);return;}}}}catch{}},120);
  // the apartment the player is inside now ('<mission>/<id>'), for the mission engine's place events
  function inside(){const wl=here();return wl&&wl.part==='flat'&&wl.apt?wl.apt.mission+'/'+wl.apt.id:null;}
- Object.assign(root.VoidApartments,{open,allowed,inUse,inside,presentCard,enterDoor,enterHall,enterFlat,backToStreet,backToHall,useAP,setPreview(p){preview=p||null;},resetRun(){preview=null;for(const x of [screenOff,screenSet,lightOff,lightSet])x.clear();},streetDoorsBuild:streetDoors});
+ Object.assign(root.VoidApartments,{open,allowed,inUse,inside,presentCard,enterDoor,enterHall,enterFlat,backToStreet,backToHall,useAP,setPreview(p){preview=p||null;},resetRun(){preview=null;for(const x of [screenOff,screenSet,lightOff,lightSet])x.clear();},streetDoorsBuild:streetDoors,streetPrompts});
  Object.defineProperties(root.VoidApartments,{visit:{get:()=>visit,configurable:true},hacking:{get:()=>hacking,configurable:true}});   // live values (Object.assign would copy them once)
 })(globalThis);

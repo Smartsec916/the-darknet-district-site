@@ -162,7 +162,7 @@
     homes.sort((a,b)=>a.text.localeCompare(b.text));resident.replaceChildren(...homes);
    }
    const quarters=[...new Set(doors.map(d=>d.quarter))];
-   district.replaceChildren(...quarters.map(q=>option(root.VoidNeoChinatown?.quarter?.(q)?.name||q.replaceAll('-',' '),q)));
+   district.replaceChildren(...quarters.map(q=>option(q==='low-quay'?'Low Quay':q==='vesper-bunker'?'Vesper Bunker':root.VoidNeoChinatown?.quarter?.(q)?.name||q.replaceAll('-',' '),q)));
    entrances();setStatus(panel,doors.length?'':npc?'No NPCs have an editable home assigned.':'No vacant apartments were found.');
   }
   type.onchange=filterHomes;
@@ -188,12 +188,16 @@
   }
   const target={id,key:npc?A().residenceKey(door.id,slot):id,door:door.id,residenceSlot:slot,number:unit.number,style:door.style,items:[],residents:unit.residents.map(r=>r.id)};
   const result=await root.VoidDevTest.session({kind:'apartment-editor',banner:'APARTMENT EDITOR · '+door.name+' / '+target.number,leave:'Exit Apartment Editor',
-   build(){const s=C.startDistrictCampaign(C.fresh());s.story.flags.podWakePending=false;s.story.flags.districtBadge=true;return s;},
+   build(){const s=C.startDistrictCampaign(C.fresh());s.story.flags.podWakePending=false;s.story.flags.districtBadge=true;if(door.quarter==='low-quay'){s.universe.freeTravel=true;s.location='low-quay';s.currentSystem='stale';}else if(door.quarter==='vesper-bunker'){s.location='vesper';s.universe.freeTravel=true;}return s;},
    async enter(){
     session={id,uid,target,design,assets:[...CATALOG,...library.values(),...assets],nodes:new Map(),selected:null,placement:null};
     A().setPreview(target);noticed=false;
     const at=A().editorDoorPoint(door,door.front);
-    await enterWalking(door.scene||root.VoidDistrictArea.KEY.street,{quarter:door.quarter,spawn:[at.x,1.7,at.z],yaw:Math.atan2(door.x-door.front[0],door.z-door.front[1])});
+    const quay=door.quarter==='low-quay';
+    if(quay)VoidExplorationData.locations[door.scene]=root.VoidLowQuay.layout();
+    const bunker=door.quarter==='vesper-bunker';
+    if(bunker)VoidExplorationData.locations[door.scene]=root.VoidVesper.bunkerLayout(door.scene);
+    await enterWalking(door.scene||root.VoidDistrictArea.KEY.street,{...(quay||bunker?{}:{quarter:door.quarter}),spawn:[at.x,1.7,at.z],yaw:Math.atan2(door.x-door.front[0],door.z-door.front[1])});
     if(mode!=='walking')throw Error('The street entrance could not be loaded.');
     announce('Enter '+door.name+' and walk to apartment '+target.number+'.');
    }

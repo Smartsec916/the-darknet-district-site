@@ -1310,6 +1310,11 @@
     roomRoot = new b.TransformNode('room', scene);
     room = def;
     camera.unfreezeProjectionMatrix();
+    if(def.vesperBunker&&root.VoidVesper?.buildBunker){
+      zoneHandle=root.VoidVesper.buildBunker({scene,parent:roomRoot,quality,def});
+      await task.wait('area',()=>scene.whenReadyAsync(),def.id);
+      diagnostics.location=def.name;diagnostics.meshCount=scene.meshes.length;return;
+    }
     if(def.kind==='workshop'){
       crowdLocation='vesper';root.VoidCrowd?.begin();const definitions={...(root.VoidCrowd?.models('vesper',quality)||{}),...(root.VoidVesper?.models(quality)||{}),...Object.fromEntries(Object.entries(VoidOpening.hooks).filter(([,d])=>d.src).map(([id,d])=>['opening:'+id,d]))};
       if(VoidAssets.models.ships.starter)definitions['ship:starter']=VoidAssets.models.ships.starter;

@@ -10,7 +10,7 @@ test('the village is generated with its model: collision boxes, lamps with physi
  for(const s of village.solids)assert(s.size.every(v=>v>0),s.id);
  // the yard's own layout is unchanged: its 16 solids come first
  assert.deepEqual(L.solids.slice(0,16).map(s=>s.id),['back-wall','left-wall','right-wall','left-bench','right-storage','holo-case','kestrel','target-rack','range-backstop','fuel-tank','habitat-east','habitat-north','habitat-west','habitat-ridge','frontier-supply','dust-bar']);
- assert.equal(L.solids.length,16+S.solids().length+require('../void-runner/vesper.js').truckStore.solids().length);
+ assert.equal(L.solids.length,16+S.solids().length+require('../void-runner/vesper.js').truckStore.solids().length+require('../void-runner/vesper.js').village.solids().length);
 });
 
 test('nothing solid stands on the road or its shoulders through the village; the street is flat',()=>{
@@ -40,4 +40,62 @@ test('the truck drives through the village on the road and is stopped by a build
  const VR=require('../void-runner/vehicle-rules.js'),world={solids:L.solids,bounds:L.bounds,inBounds:require('../void-runner/vesper.js').vehicleBounds,groundHeight:R.groundAt};
  for(const p of R.centreline().filter(p=>S.inRect(village.area,p.x,p.z)))assert(!VR.collides(p.x,p.z,Math.atan2(p.tx,p.tz),world),'blocked at s='+p.s.toFixed(0));
  const bar=village.solids.find(s=>s.id==='vesper-village-bar-e-0');assert(VR.collides(bar.position[0],bar.position[2],0,world));
+});
+
+test('the village junction leads to the second settlement over 2,000 drivable metres',()=>{
+ const V=require('../void-runner/vesper.js'),VR=require('../void-runner/vehicle-rules.js');
+ const points=W.branchLine(),end=points.at(-1),start=points[0],main=W.nearest(start.x,start.z);
+ assert(main.distance<.02);
+ assert(Math.abs(main.tx*start.tx+main.tz*start.tz)<.05,'near-perpendicular junction');
+ assert.equal(end.s,2000);
+ const world={solids:L.solids,bounds:L.bounds,inBounds:V.vehicleBounds,groundHeight:R.groundAt};
+ for(let i=1;i<points.length;i++){
+  const p=points[i],q=points[i-1];
+  assert(Math.abs(p.y-q.y)<=.085*(p.s-q.s),'truck grade at '+p.s.toFixed(1));
+  assert(Math.abs(W.groundAt(p.x,p.z)-p.y)<.04,'road surface at '+p.s.toFixed(1));
+  assert(!VR.collides(p.x,p.z,Math.atan2(p.tx,p.tz),world,VR.RIG_SPEC),'clear for freight at '+p.s.toFixed(1));
+ }
+ const rig=VR.create({x:start.x,z:start.z,yaw:Math.atan2(start.tx,start.tz)},VR.RIG_SPEC);
+ for(let i=0;i<24000;i++){
+  const n=W.branchNearest(rig.x,rig.z);
+  if(n.s>1995)break;
+  const ahead=points.find(p=>p.s>=n.s+13)||end;
+  const yaw=Math.atan2(ahead.x-rig.x,ahead.z-rig.z);
+  const err=Math.atan2(Math.sin(yaw-rig.yaw),Math.cos(yaw-rig.yaw));
+  VR.step(rig,{throttle:1,steer:Math.max(-1,Math.min(1,err*3))},1/60,world);
+  assert(!rig.blocked,'freight rig blocked at '+n.s.toFixed(1));
+ }
+ assert(W.branchNearest(rig.x,rig.z).s>1995,'rig reached the village');
+ for(const id of ['vesper-branch-village','vesper-branch-truck-store','vesper-branch-reserved-store','vesper-branch-bunker']){
+  const [x,y,z]=P.target(id);
+  assert(!X.blocked(x,z,L),id+' has a free approach');
+  assert(Math.abs(R.groundAt(x,z)+1.7-y)<.09,id+' approach is on the ground');
+ }
+ const bay=V.truckStore.at('branch').pickup;
+ assert(!VR.collides(bay.x,bay.z,bay.yaw,world,VR.RIG_SPEC),'freight pickup has enough room');
+});
+
+test('the second Truck Store shares the Ward rental and dispatches locally',()=>{
+ const {truckStore:store}=require('../void-runner/vesper.js'),VR=require('../void-runner/vehicle-rules.js');
+ const state={credits:2000,story:{flags:{}}},now=100;
+ assert(store.order(state,'freight','rent',now,'ward').ok);
+ assert(!store.order(state,'utility','rent',now+1,'branch').ok);
+ assert(store.order(state,'freight','return',now+2,'branch').ok);
+ assert(!store.status(state,'freight',now+2).rented);
+ assert(store.order(state,'utility','buy',now+3,'branch').ok);
+ const [truck]=store.spots(state,VR,now+3);
+ const {x,z}=store.at('branch').pickup;
+ assert.deepEqual([truck.x,truck.z],[x,z]);
+ assert.equal(state.credits,1455);
+});
+
+test('the Vesper bunker has two accessible residential wings and registered numbered doors',()=>{
+ const V=require('../void-runner/vesper.js'),A=require('../void-runner/apartments.js');
+ const stairs=V.bunkerLayout('vesper-bunker-stairs'),bunker=V.bunkerLayout('vesper-bunker');
+ for(let z=-8.7;z<=17.2;z+=.2)assert(!X.blocked(0,z,stairs));
+ for(let z=-10.2;z<=11;z+=.2)assert(!X.blocked(0,z,bunker));
+ for(let x=-17;x<=17;x+=.2)assert(!X.blocked(x,10,bunker));
+ assert(X.blocked(8,3,bunker),'the space outside the hall is sealed');
+ assert.deepEqual(A.doorsIn('vesper-bunker').map(d=>d.number),[201,202,203,301,302,303]);
+ for(const door of V.bunkerDoors)assert(!X.blocked(...door.front,bunker),door.name+' is reachable');
 });

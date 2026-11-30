@@ -212,7 +212,7 @@ let walkRetry=null;document.addEventListener('click',e=>{if(e.target.closest?.('
 async function enterWalking(id, options = {}) {
   let def = VoidExplorationData.locations[id];
   if (!def) return;
-  if (id !== 'hangar' && def.kind!=='workshop' && !VoidExplorationData.solAvailable(state)) return;
+  if (id !== 'hangar' && def.kind!=='workshop' && !def.vesperBunker && !VoidExplorationData.solAvailable(state)) return;
   if (VoidGraphics.busy) return;
   if(id==='darknet-district'&&globalThis.VoidNeoChinatown?.withKiosks){def=VoidNeoChinatown.withKiosks(def);VoidExplorationData.locations[id]=def;}
   VoidGraphics.busy = true;
