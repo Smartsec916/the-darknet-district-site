@@ -1,19 +1,19 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict');
-const Q=require('../void-runner/ncz-quarters.js'),T=require('../void-runner/ncz-gate-transit.js');
+const Q=require('../void-runner/ncz-quarters.js'),T=require('../void-runner/ncz-gate-transit.js'),E=require('../void-runner/exploration-controller.js');
 require('../void-runner/ncz-gates.js');
 const {mountedActorPositions,mountedActorInLane,doorWantsOpen}=globalThis.VoidGates;
 const L=Q.lane('north:foot-w'),G=Q.gate(L.gate),from='oldtown',to='avenue',entry=Q.endOf(G,from),exit=Q.other(entry);
 const outside=(end,quarter,n=1)=>{const p=L.doors[end],v=end==='lo'?-n:n;return {x:p.x+(G.axis==='x'?v:0),z:p.z+(G.axis==='z'?v:0),quarter};};
 function fixture(retreat,centre=false,lateActor=false,physical=false){
- const loc={id:'neochinatown',area:'street',quarter:from,solids:[]},me={x:125,z:-75,yaw:0},calls=[];
+ const loc={id:'neochinatown',area:'street',quarter:from,bounds:[1000,1000],solids:[]},me={x:125,z:-75,yaw:0},calls=[];
  let clock=0,waits=0,sealedWhileOccupied=false,mode='walking',ctl,token,replacedGate=null;
  const node={position:outside(entry,from),isEnabled:()=>true},people=new Map([['iris',{node}]]);
  let g;
  function mount(quarter){
   loc.quarter=quarter;
   const list=['lo','hi'].map(end=>({...L.doors[end],axis:G.axis==='z'?'x':'z',foot:true,can:Q.openable(L,end,quarter),open:0,kick:0,hold:false}));
-  loc.solids=list.map(d=>({id:d.id,open:false}));
+  loc.solids=physical==='driver'?Q.solids(quarter):list.map(d=>({id:d.id,open:false}));
   const doors={list,secured:false,secure(on){this.secured=on;for(const d of list){d.retreat=0;if(on){d.kick=0;d.hold=false;}}},closed:()=>list.every(d=>d.open<=.02&&loc.solids.find(s=>s.id===d.id)?.open===false),openness:()=>list.reduce((sum,d)=>sum+d.open,0),
    release(id,seconds=6){const d=list.find(d=>d.id===id&&d.can);if(!d)return false;d.kick=seconds;calls.push(['release',quarter,id,seconds]);return true;}};
   if(physical)doors.retreat=id=>{const d=list.find(x=>x.id===id&&x.foot&&x.can);if(!doors.secured||!d||g.scanners.get(L.key).on)return false;d.retreat=.35;calls.push(['retreat',quarter,id]);return true;};
@@ -29,6 +29,7 @@ function fixture(retreat,centre=false,lateActor=false,physical=false){
  }
  mount(from);
  ctl=T.create({Q,now:()=>clock,mode:()=>mode,walker:()=>me,location:()=>loc,gates:()=>g,streetKey:()=> 'street',
+  actorBlocked:(x,z)=>physical==='driver'?E.blocked(x,z,loc):true,
   sleep:async ms=>{
    clock+=ms;
    if(g.doors.secured&&g.quarter===from&&!g.scanners.get(L.key).on){
@@ -37,7 +38,13 @@ function fixture(retreat,centre=false,lateActor=false,physical=false){
     if(g.doors.closed()&&g.actorLaneOccupied())sealedWhileOccupied=true;
     if(!centre&&waits<=3){assert.equal(g.doors.list.find(d=>d.id===L.doors[entry].id).open,1);assert.equal(calls.some(c=>c[0]==='scan'),false);}
     if(retreat&&!physical&&waits===(centre?12:3))node.position=outside(entry,from);
-    if(retreat&&physical&&waits>=12&&g.doors.list.find(d=>d.id===L.doors[entry].id).open>=.8){const target=outside(entry,from),p=node.position,dx=target.x-p.x,dz=target.z-p.z,len=Math.hypot(dx,dz);if(len<=.15)node.position=target;else node.position={x:p.x+dx/len*.15,z:p.z+dz/len*.15,quarter:from};}
+    if(physical==='driver'){
+     assert.equal(ctl.actorRetreatStep('other',node.position,ms/1000,2),null);
+     assert.equal(ctl.actorRetreatStep('iris',{x:node.position.x+1,z:node.position.z},ms/1000,2),null);
+     const p=ctl.actorRetreatStep('iris',node.position,ms/1000,2);
+     if(retreat&&p?.clip==='walk'){assert.ok(Math.hypot(p.x-node.position.x,p.z-node.position.z)<=.120001);assert.equal(E.blocked(p.x,p.z,loc),false);node.position={x:p.x,z:p.z,quarter:from};calls.push(['actor-step',p.x,p.z]);}
+    }
+    else if(retreat&&physical&&waits>=12&&g.doors.list.find(d=>d.id===L.doors[entry].id).open>=.8){const target=outside(entry,from),p=node.position,dx=target.x-p.x,dz=target.z-p.z,len=Math.hypot(dx,dz);if(len<=.15)node.position=target;else node.position={x:p.x+dx/len*.15,z:p.z+dz/len*.15,quarter:from};}
    }
    if(lateActor&&g.quarter===from&&g.scanners.get(L.key).on){
     if(lateActor==='replace'){replacedGate=g;mount(from);}
@@ -132,4 +139,17 @@ test('frame tick preserves source recovery after player approach has already rev
  assert.equal(w.ctl.claimActorGate({actor:'other',lane:L.key,from,to,position:near}),null);
  Object.assign(w.me,{x:L.mid[0],z:L.mid[1]});assert.equal(await w.ctl.tick(),true);
  const grants=w.calls.filter(c=>c[0]==='retreat');assert.ok(grants.length>0);assert.ok(grants.every(c=>c[1]===from&&c[2]===L.doors[entry].id));assert.deepEqual(w.calls.filter(c=>c[0]==='save'),[['save']]);
+});
+
+test('mounted recovery driver uses actual source door collision and bounded steps before player scan',async()=>{
+ const w=fixture(true,true,false,'driver');assert.equal(await w.ctl.go(),true);
+ const steps=w.calls.filter(c=>c[0]==='actor-step');assert.ok(steps.length>5);
+ assert.ok(w.calls.findIndex(c=>c[0]==='scan')>w.calls.findLastIndex(c=>c[0]==='actor-step'));
+ assert.equal(w.ctl.actorRetreatStep('iris',w.node.position,.08,2),null);
+ assert.deepEqual(w.calls.filter(c=>c[0]==='save'),[['save']]);
+});
+test('mounted recovery driver cannot authorize a scan when actor refuses or cannot advance',async()=>{
+ const w=fixture(false,true,false,'driver');assert.equal(await w.ctl.go(),false);
+ assert.equal(w.calls.some(c=>['scan','exchange','save','actor-step'].includes(c[0])),false);
+ assert.equal(w.ctl.actorRetreatStep('iris',w.node.position,.08,2),null);
 });

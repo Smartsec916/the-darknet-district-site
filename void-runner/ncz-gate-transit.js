@@ -16,7 +16,7 @@
  'use strict';
  const STATES=['IDLE','ENTRY_DOOR_OPEN','ENTRY_DOOR_CLOSING','SECURED','SCAN','EXCHANGE','READY','EXIT_DOOR_OPEN','COMPLETE','RECOVERY'],SEAL_MS=9000,SCAN_MS=1500,CLEAR_MS=650;
  function create(d){
-  const Q=d.Q;let busy=false,coolUntil=0,phase='IDLE',armed=true,walkingIn=null,lastLane=null,lastSwapMs=null,entered=null;const history=[],deferred=[];let actorClaim=null,pendingActorRecovery=null;
+  const Q=d.Q;let busy=false,coolUntil=0,phase='IDLE',armed=true,walkingIn=null,lastLane=null,lastSwapMs=null,entered=null;const history=[],deferred=[];let actorClaim=null,pendingActorRecovery=null,activeActorRecovery=null;
   const sleep=d.sleep||(ms=>new Promise(r=>setTimeout(r,ms))),now=d.now||(()=>Date.now()),speed=()=>d.reducedMotion?.()?0.4:1;
   const set=p=>{if(phase!==p){phase=p;history.push(p);if(history.length>40)history.shift();d.onState?.(p);}};
   // Social arrivals are provisional until the scanner has cleared and the exit door has opened.
@@ -135,10 +135,33 @@
    if(pos?.quarter!==recovery.quarter||Q.laneAt(pos,recovery.quarter)?.key!==recovery.lane)return false;
    return g.doors.retreat?.(recovery.door)===true;
   }
+  // Bounded proposed movement for the exact preempted mounted actor; no crossing or door authority.
+  function actorRetreatStep(actor,position,dt,speed){
+   const r=activeActorRecovery,g=gates();
+   if(!r||r.actor!==actor||!busy||phase!=='ENTRY_DOOR_CLOSING'||r.g!==g||here()!==r.quarter||now()>=r.until)return null;
+   const p=g.actorPosition?.(actor),lane=Q.lane(r.lane),gate=lane&&Q.gate(lane.gate),end=gate&&Q.endOf(gate,r.quarter),door=end&&lane.doors[end];
+   if(!p||p.quarter!==r.quarter||!door||door.id!==r.door||!Q.openable(lane,end,r.quarter)||!Number.isFinite(position?.x)||!Number.isFinite(position?.z)||Math.hypot(p.x-position.x,p.z-position.z)>.03)return null;
+   const idle={x:p.x,z:p.z,clip:'idle'},sign=end==='lo'?-1:1,u=gate.axis==='z'?'z':'x',v=u==='z'?'x':'z';
+   const outward=(p[u]-door[u])*sign,across=p[v]-door[v];
+   if(Q.laneAt(p,r.quarter)?.key!==r.lane&&(Math.abs(across)>door.half-.1||outward<-.6||outward>1.15))return null;
+   if(outward>=.95||!allScannersIdle(g)||g.doors.secured!==true||typeof d.actorBlocked!=='function')return idle;
+   const sensor=g.doors.list.find(x=>x.id===door.id),solid=d.location()?.solids?.find(x=>x.id===door.id);
+   if(sensor?.can!==true||!Number.isFinite(sensor.open)||sensor.open<.8||solid?.open!==true)return idle;
+   if(!Number.isFinite(dt)||dt<=0||!Number.isFinite(speed)||speed<=0)return idle;
+   const target={x:p.x,z:p.z};target[v]=door[v];target[u]=Math.abs(across)>door.half-.45&&outward<-.65?p[u]:door[u]+sign;
+   const dx=target.x-p.x,dz=target.z-p.z,dist=Math.hypot(dx,dz),step=Math.min(dist,Math.min(speed,2)*Math.min(dt,.08),.12);
+   if(step<.001)return idle;
+   const x=p.x+dx/dist*step,z=p.z+dz/dist*step;
+   try{if(d.actorBlocked(x,z)!==false)return idle;}catch{return idle;}
+   const w=d.walker();
+   if(Number.isFinite(w?.x)&&Number.isFinite(w?.z)&&Math.hypot(x-w.x,z-w.z)<.75&&Math.hypot(x-w.x,z-w.z)<=Math.hypot(p.x-w.x,p.z-w.z))return idle;
+   return {x,z,yaw:Math.atan2(dx,dz),clip:'walk'};
+  }
   // Wait for every door to report shut AND mounted pedestrians to clear the lanes. A sealed door alone is not a clearance receipt.
   // `still`: the player (or cab) is still where they must be; if not, the checkpoint is called off.
   async function seal(g,still,name,entryDoor,recovery=null){
-   g.doors.secure(true);let until=now()+SEAL_MS,told=false,last=g.doors.openness?.()??null;
+   activeActorRecovery=recovery;
+   try{g.doors.secure(true);let until=now()+SEAL_MS,told=false,last=g.doors.openness?.()??null;
    while(!g.doors.closed()||g.actorLaneOccupied?.()){
     if(gates()!==g)return 'left';
     if(!still()){g.doors.secure(false);return 'left';}
@@ -147,7 +170,7 @@
     if(now()>until){g.doors.secure(false);if(entryDoor)g.doors.release(entryDoor);return 'stuck';}
     if(!told){told=true;d.announce?.(name+': the doors are closing.');}
     await sleep(80);}
-   return 'sealed';}
+   return 'sealed';}finally{activeActorRecovery=null;}}
   // Recheck the mounted source after every scan delay, before any scene exchange or exit authorization.
   function scanClear(g){return gates()===g&&g.doors.closed()===true&&!g.actorLaneOccupied?.();}
   function interruptedScan(g,lane,entry){
@@ -259,7 +282,7 @@
    if(!armed||!Q.atCentre(lane,w))return false;
    return go();
   }
-  return {go,ride,arrive,tick,deferExchange,observeActorGate,claimActorGate,refreshActorGateClaim,requestActorGateEntry,releaseActorGateClaim,STATES,get busy(){return busy;},get state(){return phase;},get armed(){return armed;},get lane(){return lastLane;},get lastSwapMs(){return lastSwapMs;},get history(){return history.slice();}};
+  return {go,ride,arrive,tick,deferExchange,observeActorGate,claimActorGate,refreshActorGateClaim,requestActorGateEntry,releaseActorGateClaim,actorRetreatStep,STATES,get busy(){return busy;},get state(){return phase;},get armed(){return armed;},get lane(){return lastLane;},get lastSwapMs(){return lastSwapMs;},get history(){return history.slice();}};
  }
  /* Which quarter an entry to the street lands in: the one asked for, else the one the spawn point stands in, else the one the save remembers (the Port when
     it remembers none: that is where the street has always put a player with no position). */
@@ -310,6 +333,7 @@
  const sceneOf={corporate:()=>root.VoidCorporate,temple:()=>root.VoidTemple};
  const ctl=create({Q,
   walker:()=>walker,mode:()=>mode,location:()=>walkingLocation,graphicsBusy:()=>VoidGraphics.busy,
+  actorBlocked:(x,z)=>root.VoidExplorer?.blocked?.(x,z,walkingLocation),
   gates:()=>walkingLocation?.id==='neochinatown'&&walkingLocation.area==='street'&&VoidBabylon.district?.quarter===walkingLocation.quarter?VoidBabylon.district.gates:null,
   enterWalking:(key,opts)=>enterWalking(key,opts),streetKey:()=>KEY,sceneKey:s=>s,sceneId:s=>s,
   sceneArrival:s=>{const A=sceneOf[s]?.()?.ARRIVAL;return A?{spawn:A.spawn.slice(),yaw:A.yaw}:{spawn:[0,1.7,0],yaw:0};},

@@ -333,7 +333,18 @@
     if(canWalk&&b.activity==='seat'&&['auto','tea','sleeping'].includes(b.room)){const actions=NPX().actionsFor(p.id),seat=nearbySeat(SP.seats?.()||[],plan,s=>{const f=SP.standOf(s);return Math.hypot(f.x-plan.x,f.z-plan.z)<=b.distance&&(!Ar.leg(plan,f,{made:true,adult:!!p.c.adult}).length)&&(b.room==='auto'||String(s.id).startsWith(b.room==='tea'?'under-tea-room-':'under-sleeping-room-'))&&actions.some(a=>a.pose&&(s.poses||['chair']).includes(a.pose))&&![...people.values()].some(o=>o!==p&&Math.hypot(o.s.x-s.x,o.s.z-s.z)<.65);});if(seat){const f=SP.standOf(seat),a=actions.find(a=>a.pose&&(seat.poses||['chair']).includes(a.pose));p.nearTarget={...plan,x:f.x,z:f.z,yaw:seat.yaw,actions:[a.id],key:plan.key+':companion-seat'};}}
    }const target=p.nearTarget||plan;if(b.activity!=='seat'&&(traits.attention??.5)>=.5)return {...target,yaw:Math.atan2(w.x-target.x,w.z-target.z)};return target;
   }
-  function step(p,dt,cam){const n=p.node,R=p.going?p.plan:scenePlan(planOf(p.id,HERE)),talk=chatting()===p.id,w=me();
+  function step(p,dt,cam){const n=p.node;
+   // Emergency retreat takes precedence over routine projection and distance culling.
+   const retreat=where.scene==='street'&&root.VoidGateTransit?.actorRetreatStep?.(p.id,n.position,dt,p.c.companionProfile?.personality?.walkSpeed||cfg.speed);
+   if(retreat){
+    p.s.x=retreat.x;p.s.z=retreat.z;p.s.mode='plan-go';p.s.clip=retreat.clip;p.s.once=false;p.s.device=null;p.s.face=null;
+    p.s.lift=0;p.s.zo=0;p.s.step=null;p.s.sub=null;p.s.planKey=null;p.s.itineraryRoute=undefined;p.s.itineraryDone=false;
+    if(Number.isFinite(retreat.yaw))p.s.yaw=retreat.yaw;
+    p.y=yAt(p.s.x,p.s.z,p.y);n.position.set(p.s.x,p.y,p.s.z);n.rotation.y=p.s.yaw;
+    p.anim?.setActive?.(true);if(p.anim&&p.clip!==retreat.clip){p.clip=retreat.clip;p.anim.play(retreat.clip);}
+    const it=items.get(p.id);if(it){it.position[0]=n.position.x;it.position[2]=n.position.z;}return;
+   }
+   const R=p.going?p.plan:scenePlan(planOf(p.id,HERE)),talk=chatting()===p.id,w=me();
    // Mounted same-area returns walk instead of spawning at a routine spot.
    // Mission, service, cab and cross-area controllers retain precedence.
    const routine=R&&['stay','path','home','schedule'].includes(R.why)&&!R.crossings&&!R.outing&&(R.mode==='stay'||R.mode==='path')&&HERE.has(R.area);
