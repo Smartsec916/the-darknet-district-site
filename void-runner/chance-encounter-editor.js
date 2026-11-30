@@ -441,9 +441,36 @@
    }
    const segmentTiming=part=>api.timing({before:[],cycle:part.rows,after:[]},part.passes,clipSeconds,part.legacy,part.chance);
    const poseOptions=new Map();
+   const watchKey=(node,speaker)=>'watch:'+node.id+':'+speaker;
+   function drawWatcher(group,speaker,pools){
+    function insertWatcherLine(key,index){
+     const id='watch_'+crypto.randomUUID().replaceAll('-','');
+     pools[key].splice(index,0,{id,speaker,tags:'',text:''});
+     mark();draw();host.querySelector('[data-watcher-line="'+id+'"] input[aria-label="Line"]')?.focus();
+    }
+    for(const [key,label] of [['flirt','Flirt or jealousy'],['comedy','Comedy']]){
+     const pool=pools[key],list=element('section');list.setAttribute('aria-label',label);
+     list.append(element('h4',label));group.append(list);
+     list.append(button('Add line',()=>insertWatcherLine(key,pool.length)),button('Insert first line',()=>insertWatcherLine(key,0)));
+     for(const [index,row] of pool.entries()){
+      const item=element('fieldset');item.dataset.watcherLine=row.id;
+      item.append(element('legend','Line '+(index+1)));list.append(item);
+      field(item,'Delivery',input(row.tags,v=>{row.tags=v;mark();}));
+      field(item,'Line',input(row.text,v=>{row.text=v;mark();}));
+      field(item,'Category',select([['flirt','Flirt or jealousy'],['comedy','Comedy']],key,v=>{
+       pool.splice(index,1);pools[v].push(row);mark();draw();
+      }));
+      item.append(button('Insert line after',()=>insertWatcherLine(key,index+1)));
+     }
+    }
+   }
    for(const node of g.nodes)if(node.gathering){
     for(const actor of g.cast.filter(actor=>Object.hasOwn(node.gathering.hosts,actor.id))){
      node.gathering.positions.forEach((pos,i)=>poseOptions.set('pose_'+actor.id+'_'+i,{actor,i,title:pos.name+' – '+actor.name}));
+    }
+    for(const [speaker,pools] of Object.entries(node.gathering.spectator?.playlists||{})){
+     const actor=g.cast.find(a=>a.id===speaker)||{id:speaker,name:speaker};
+     poseOptions.set(watchKey(node,speaker),{actor,i:'watching',title:actor.name+' watching',pools});
     }
    }
    const poseEditor=element('section');
@@ -461,6 +488,13 @@
     for(const [key,{actor,i,title}] of poseOptions){
      const pick=button(title,()=>showPose(key));pick.classList.add('encounter-pose');
      pick.dataset.actor=actor.id;pick.dataset.position=i;pick.setAttribute('aria-pressed',String(key===activePose));picker.append(pick);
+    }
+    const choice=poseOptions.get(activePose);
+    if(choice.pools){
+     const group=element('section');group.className='encounter-conversation encounter-pose';
+     group.dataset.actor=choice.actor.id;group.setAttribute('aria-label',choice.title);
+     group.append(element('h3',choice.title));poseEditor.append(group);
+     drawWatcher(group,choice.actor.id,choice.pools);
     }
    }
    if(Array.isArray(g.dialogue)){
@@ -1301,28 +1335,9 @@
     if(watcher){
      for(const [key,label] of Object.entries({minSeconds:'Shortest spectator pause (seconds)',maxSeconds:'Longest spectator pause (seconds)',flirtPercent:'Flirt or playful jealousy chance (%)'}))
       field(detail,label,input(watcher[key],v=>{watcher[key]=v;mark();},'number'));
-     for(const [speaker,pools] of Object.entries(watcher.playlists)){
-      const group=element('fieldset');group.append(element('legend',speaker+' watching'));detail.append(group);
-      function insertWatcherLine(key,index){
-       const id='watch_'+crypto.randomUUID().replaceAll('-','');
-       pools[key].splice(index,0,{id,speaker,tags:'',text:''});
-       mark();draw();host.querySelector('[data-watcher-line="'+id+'"] input[aria-label="Line"]')?.focus();
-      }
-      for(const [key,label] of [['flirt','Flirt or jealousy'],['comedy','Comedy']]){
-       const pool=pools[key],list=element('section');list.setAttribute('aria-label',label);
-       list.append(element('h4',label));group.append(list);
-       list.append(button('Insert first line',()=>insertWatcherLine(key,0)));
-       for(const [index,row] of pool.entries()){
-        const item=element('fieldset');item.dataset.watcherLine=row.id;
-        item.append(element('legend','Line '+(index+1)));list.append(item);
-        field(item,'Delivery',input(row.tags,v=>{row.tags=v;mark();}));
-        field(item,'Line',input(row.text,v=>{row.text=v;mark();}));
-        field(item,'Category',select([['flirt','Flirt or jealousy'],['comedy','Comedy']],key,v=>{
-         pool.splice(index,1);pools[v].push(row);mark();draw();
-        }));
-        item.append(button('Insert line after',()=>insertWatcherLine(key,index+1)));
-       }
-      }
+     for(const speaker of Object.keys(watcher.playlists)){
+      const key=watchKey(n,speaker),option=poseOptions.get(key);
+      if(option)detail.append(button('Edit '+option.title,()=>showPose(key,true)));
      }
     }
    }
