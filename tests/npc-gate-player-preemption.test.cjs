@@ -65,7 +65,7 @@ function fixture(retreat,centre=false,lateActor=false,physical=false){
  assert.ok(ctl.refreshActorGateClaim(token,node.position));
  if(centre){node.position={x:L.mid[0],z:L.mid[1],quarter:from};assert.ok(ctl.refreshActorGateClaim(token,node.position));}
  me.x=L.mid[0];me.z=L.mid[1];
- return {ctl,loc,me,node,calls,get gate(){return g;},get replacedGate(){return replacedGate;},get waits(){return waits;},get sealedWhileOccupied(){return sealedWhileOccupied;},token};
+ return {ctl,loc,me,node,advanceClock:ms=>{clock+=ms;},calls,get gate(){return g;},get replacedGate(){return replacedGate;},get waits(){return waits;},get sealedWhileOccupied(){return sealedWhileOccupied;},token};
 }
 test('player preemption waits for mounted NPC retreat, then scans and exchanges exactly once',async()=>{
  const w=fixture(true);
@@ -153,3 +153,30 @@ test('mounted recovery driver cannot authorize a scan when actor refuses or cann
  assert.equal(w.calls.some(c=>['scan','exchange','save','actor-step'].includes(c[0])),false);
  assert.equal(w.ctl.actorRetreatStep('iris',w.node.position,.08,2),null);
 });
+
+ // Reservation authority and physical lane occupancy are separate: ending a lease
+ // neither grants a scan through an occupied lane nor prevents one after real exit.
+ for(const ending of ['expiry','release']){
+  for(const cleared of [false,true]){
+   test('NPC gate '+ending+' '+(cleared?'allows scan after physical exit':'does not clear occupied lane'),async()=>{
+    const w=fixture(false,true,false,true),mid={x:w.me.x,z:w.me.z};
+    const far=outside(entry,from,5);
+    Object.assign(w.me,{x:far.x,z:far.z});
+    if(cleared)w.node.position=outside(entry,from);
+    if(ending==='expiry'){w.advanceClock(10001);w.ctl.tick();}
+    else assert.equal(w.ctl.releaseActorGateClaim(w.token),true);
+    Object.assign(w.me,mid);const before={...w.me};
+    assert.equal(await w.ctl.go(),cleared);
+    assert.equal(w.ctl.busy,false);
+    if(cleared){
+     assert.deepEqual(w.calls.filter(c=>c[0]==='exchange'),[['exchange',to]]);
+     assert.deepEqual(w.calls.filter(c=>c[0]==='save'),[['save']]);
+    }else{
+     assert.equal(w.ctl.state,'RECOVERY');
+     assert.equal(w.gate.doors.secured,false);
+     assert.equal(w.loc.quarter,from);assert.deepEqual(w.me,before);
+     assert.equal(w.calls.some(c=>['scan','exchange','save'].includes(c[0])),false);
+    }
+   });
+  }
+ }
