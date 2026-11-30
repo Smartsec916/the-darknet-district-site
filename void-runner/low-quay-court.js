@@ -327,9 +327,21 @@
   const panelM=new B.StandardMaterial('lq-court-panel',scene);panelM.diffuseColor=B.Color3.FromHexString('#2a1a3a');panelM.alpha=.5;panelM.emissiveColor=B.Color3.FromHexString('#1a0a22');panelM.specularColor=new B.Color3(.5,.4,.6);panelM.backFaceCulling=false;owned.push(panelM);
   const lampCols=[glow('court-lamp-a','#ff5a2a',1.2),glow('court-lamp-b','#ff3fa6',1.2),glow('court-lamp-c','#9a4dff',1.1),glow('court-lamp-d','#ffae5c',1.2)];
   const ck=K();ck.box(steel,.14,3.2,.14,-BAND/2+.2,1.6,0);ck.box(steel,.14,3.4,.14,BAND/2-.2,1.7,0);ck.box(steel,BAND+.3,.12,.14,0,3.3,0,0,0,.06);ck.box(panelM,BAND+.6,.04,3.1,0,3.42,0,0,0,.06);const canopy=ck.done('court-canopy');
-  const lamps=lampCols.map((m,k)=>{const lk=K();lk.box(steel,.02,.5,.02,0,3.05,0);lk.cyl(m,.16,.28,0,2.7,0,12);return lk.done('court-canopy-lamp-'+k);});
-  let li=0;for(let z=STAIR.z1+1;z<N_BAND[0];z+=3){place(canopy,mid(...W_BAND),yU,z,P);place(canopy,mid(...E_BAND),yU,z);place(lamps[li++%4],mid(...W_BAND),yU,z);place(lamps[li++%4],mid(...E_BAND),yU,z);}
-  for(let x=W_BAND[0]+1.5;x<E_BAND[1]-1;x+=3){place(canopy,x,yU,mid(...N_BAND),-P/2);place(lamps[li++%4],x,yU,mid(...N_BAND));}
+  const perimeterColors=root.VoidLowQuay.SIDE_LIGHT;
+  const perimeter=[perimeterColors.west,perimeterColors.east].map((side,i)=>glow('court-perimeter-'+i,side.neon,1.2));
+  // Continue the first-storey accent along the court-facing edge of each raised walkway.
+  for(const [i,edge] of [x0,x1].entries()){
+   const inside=edge+(i===0 ? .025 : -.025),length=z1-STAIR.z1;
+   const rise=U/18,tread=(STAIR.z1-STAIR.z0)/18;
+   for(let step=0;step<18;step++){
+    S.box(perimeter[i],.055,.065,tread,inside,Y+rise*(step+1)-.15,STAIR.z0+tread*(step+.5));
+   }
+   S.box(perimeter[i],.055,.065,length,inside,yU-.15,STAIR.z1+length/2);
+   S.box(perimeter[i],Math.abs(edge-AXIS),.065,.055,mid(edge,AXIS),yU-.15,z1-.025);
+  }
+  const lamps=perimeter.map((m,k)=>{const lk=K();lk.box(steel,.02,.5,.02,0,3.05,0);lk.cyl(m,.16,.28,0,2.7,0,12);return lk.done('court-canopy-lamp-'+k);});
+  for(let z=STAIR.z1+1;z<N_BAND[0];z+=3){place(canopy,mid(...W_BAND),yU,z,P);place(canopy,mid(...E_BAND),yU,z);place(lamps[0],mid(...W_BAND),yU,z);place(lamps[1],mid(...E_BAND),yU,z);}
+  for(let x=W_BAND[0]+1.5;x<E_BAND[1]-1;x+=3){place(canopy,x,yU,mid(...N_BAND),-P/2);place(lamps[x<AXIS?0:1],x,yU,mid(...N_BAND));}
   // Both service windows face the court. The equipment and signs stay within the existing bays.
   const ssM=mat('court-steel','#9699a5',{spec:.9,pow:110});
   const flour=mat('court-flour','#eccfa6',{em:'#33251e'}),leaf=mat('court-cilantro','#71934c',{em:'#152008'});

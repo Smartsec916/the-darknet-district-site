@@ -62833,7 +62833,7 @@
       "spawn"
     ]
   },
-  "revision": "c398d7c8401a259f",
+  "revision": "ee147c9a65b1a5cf",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -76134,25 +76134,25 @@
     },
     {
       "source": "void-runner/chance-encounter-game.js",
-      "line": 949,
+      "line": 964,
       "text": "const selected=run.graph.dialogue.filter(row=>row.id.startsWith(section+'_'));",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-game.js",
-      "line": 952,
+      "line": 967,
       "text": "})().catch(e=>{if(!listening.signal.aborted)console.warn('Apartment dialogue:',e);});",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-game.js",
-      "line": 1209,
+      "line": 1224,
       "text": "const rows=api.dialogueSections(graph)[preview.section];",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-game.js",
-      "line": 1211,
+      "line": 1226,
       "text": "errors.push(...api.previewSoundProblems(graph,preview.section,rows,new Map(graph.dialogue.map(row=>[row.id,row])),preview.target));",
       "kind": "source-reference"
     },
@@ -84974,7 +84974,7 @@
     "void-runner/catalog-shop.js": "515cec09499bea9b9d9aaffb9b6f03ff8684bcea24d825d85cf70d711c118077",
     "void-runner/chance-crossing.js": "9537b3ac79687f7ae96d5a8520ac431fe0ba2c401cb25010763eadb6733bc19b",
     "void-runner/chance-encounter-editor.js": "51b7d800bbda1a4cb4bdb1de1b6fe2063cd0e73a0f123fb0b60e6996ca9e666e",
-    "void-runner/chance-encounter-game.js": "3297046ba2f195d31d89d3614174b9e9940148cffdff6c5ddf7487f2449e098b",
+    "void-runner/chance-encounter-game.js": "fe700b63a586e51a1a21e4d1d51e1a5c5c1b58e3fbe2ab19342e5394fe019b5e",
     "void-runner/chance-encounter.js": "925e92cdfd80b01bcb9c57fd9ec46f98431da578d782d4bcb13415ccb9731faa",
     "void-runner/character-appearance.js": "ca0215d4a126e1964ea6d217e2eff83af987306a73f5586e5780389d21afe8a9",
     "void-runner/character-assembler.js": "428de97795e2d6dd0add2a0cb608b262da8ec906459076dcf67f29e85cc2e42c",
@@ -85093,7 +85093,7 @@
     "void-runner/local-progress.js": "a277ca2a7f3c54df324fbbb99052281699e10eebae4a81ffd38c362d0ad753d8",
     "void-runner/low-quay-city.js": "7f7e9f2424352683295506e9309ba6227059e0975f5e0dad5bd533aba5e4b5d4",
     "void-runner/low-quay-club.js": "af002d2f442d9bd4a7268a26bfa07ed68e497cc61eca5d7183e7b177d9656c94",
-    "void-runner/low-quay-court.js": "627fdc210e34dd1bc610ab170358deed9e7bd14e6942f7cd031892f000dffb89",
+    "void-runner/low-quay-court.js": "4791b2f1d172b78f188404c5e5ca358fffbae53a7ecedb859abb5a51e9ecdf95",
     "void-runner/low-quay.js": "64a82e486e9fc0c70b71b31f165dc0b01de1b5d88bf4ed0689e483cc98191348",
     "void-runner/lucky-cat.js": "ffd9366d9a813a05c928d66364ba72ec702d670313dd926ba5e45539b73d1b03",
     "void-runner/main-story.js": "43c23d30e6351665208bcc411a8ec0aea8cbb3d0a7f75abd53edd5eb0b545c49",

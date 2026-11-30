@@ -933,6 +933,21 @@
    const observer=[...run.cast.values()].find(f=>f!==host),p=observer.parent.position;
    // Each authored pair shares its origin. Its hip tracks supply the relative placement.
    await move([host,player,observer],[origin,origin,{x:p.x,y:p.y,z:p.z,yaw:Math.atan2(origin.x-p.x,origin.z-p.z)}],blend);
+   if(routine.hostMotion==='PgF'){
+    // Align the posed rigs in world space. Their scaled skeletons can put the heads
+    // off the centreline even when their root transforms coincide.
+    const head=joint(host,'head'),foot=joint(host,'leftfoot'),toe=joint(host,'lefttoebase');
+    if(head&&view.head){
+     for(const node of [head,view.head,foot,toe])node?.computeWorldMatrix(true);
+     const target=head.getAbsolutePosition(),eye=view.head.getAbsolutePosition();
+     const forward=toe&&foot?toe.getAbsolutePosition().subtract(foot.getAbsolutePosition()):null;
+     const facing=forward&&Math.hypot(forward.x,forward.z)>.02?Math.atan2(forward.x,forward.z):yaw;
+     const at=player.parent.position;
+     await move([player],[{x:at.x+target.x-eye.x-.52*Math.sin(facing),y:at.y,
+      z:at.z+target.z-eye.z-.52*Math.cos(facing),yaw}],360);
+     walker.yaw=facing;
+    }
+   }
    onBed=true;
    const other=Object.keys(settings.hosts).find(id=>id!==run.host);
    const change='Switch to '+hostName(other);
