@@ -73,6 +73,17 @@ class ChanceTests(unittest.TestCase):
         with self.assertRaises(encounters.DraftError):
             self.edit('publish',3)
 
+    def test_unpublish_builtin_before_first_activation(self):
+        for identity in encounters.BUILTIN_CAST:
+            with self.subTest(identity=identity):
+                record = encounters.edit(self.db, self.uid, dict(id=identity, action='unpublish', revision=0))
+                self.assertEqual(record['draft'], encounters.cast_seed(identity))
+                self.assertNotIn('live', record)
+                snapshot = encounters.refs(self.db).document(identity).get()
+                with patch.object(fixtures.Collection, 'stream', return_value=[snapshot], create=True):
+                    self.assertNotIn(identity, {g['id'] for g in encounters.catalog(self.db)['encounters']})
+                    self.assertIn(record, encounters.catalog(self.db, developer=True)['encounters'])
+
     def test_unpublish_removes_live_version_and_preserves_saved_draft(self):
         self.edit('publish', 0)
         self.graph['name'] = 'Newer saved draft'

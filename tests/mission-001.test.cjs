@@ -19,7 +19,7 @@ test('mission numbers: the shipped ledger matches the save manifest; "Mission 00
  assert.deepEqual(man.storyMissions,MS.MISSION_IDS);assert.deepEqual(man.storyTrees,MS.STORY_TREES);
  assert.equal(MS.label(1,'Awakening'),'Mission 001 — Awakening');assert.equal(MS.label(42,'X'),'Mission 042 — X');assert.equal(MS.pad(7),'007');
  assert.equal(MS.AWAKENING.id,'m001-awakening');assert.equal(MS.AWAKENING.number,1);
- assert.equal(MS.nextNumber(MS.trees(),MS.NUMBERS),13,'001 to 012 are used (the Awakening continuation and the First Cargo Delivery, 20 Nov 2026)');
+ assert.equal(MS.nextNumber(MS.trees(),MS.NUMBERS),14,'001 to 013 are used');
  assert.equal(MS.nextNumber([],MS.NUMBERS,{15:'retired'}),16,'a retired number is never handed out again');
  const t=(id,n)=>({id,missions:[{id:id+'-m1',number:n,title:'x'}]});
  assert.equal(MS.numberProblems([t('draft-a',50),t('draft-b',50)]).length,1,'duplicates refused');
@@ -30,7 +30,7 @@ test('mission numbers: the shipped ledger matches the save manifest; "Mission 00
 test('the content check: numbers unique and never reused, the main storyline needs numbers, new fields and step kinds are closed',()=>{
  const x=env(),{MC,MS}=x,ctx={givers:new Map(x.e.givers.map(g=>[g.id,g])),places:x.G.placeIds()};
  const doc=trees=>({format:MC.FORMAT,version:MC.VERSION,trees});
- const story=MC.treesContent(MS.trees(),{givers:x.e.givers}).trees;assert.equal(story.length,2,'the Awakening tree and the First Cargo Delivery tree (20 Nov 2026)');assert.equal(story[0].name,'Awakening','The owner calls it the Awakening tree');assert.equal(story[0].missions[0].number,1);assert.deepEqual(story[0].missions[0].start,{how:'notification',channel:'comms',from:'admin',text:ADMIN_TEXT,header:'ADMIN // INCOMING MESSAGE',when:{kind:'pod-exit'}});
+ const story=MC.treesContent(MS.trees(),{givers:x.e.givers}).trees;assert.equal(story.length,3,'includes Shattered Convictions');assert.equal(story[0].name,'Awakening','The owner calls it the Awakening tree');assert.equal(story[0].missions[0].number,1);assert.deepEqual(story[0].missions[0].start,{how:'notification',channel:'comms',from:'admin',text:ADMIN_TEXT,header:'ADMIN // INCOMING MESSAGE',when:{kind:'pod-exit'}});
  assert.deepEqual(MC.check(doc(story),ctx).errors,[]);
  const st=c=>c[0].missions[0].start;
  const bad=[c=>{delete c[0].missions[0].number;},c=>{c[0].missions[0].number=0;},c=>{c[0].missions[0].location='atlantis';},

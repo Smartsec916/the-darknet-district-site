@@ -439,6 +439,9 @@ def edit(db, user, body):
         record = ref.get(transaction=tx).to_dict() or {}
         if record.get('revision', 0) != body['revision']:
             raise DraftError('Another editor changed this encounter. Reload before saving.', 409)
+        # Built-in encounters are live in the catalog before their first stored revision.
+        if not record and action == 'unpublish' and body['id'] in BUILTIN_CAST:
+            record = dict(id=body['id'], live=cast_seed(body['id']))
         revision = body['revision'] + 1
         next_live = graph if action == 'publish' else {}
         if action != 'save' and any(n.get('visit') for g in (record.get('live') or {}, next_live) for n in g.get('nodes', [])):

@@ -22,7 +22,8 @@
       background-attachment: fixed;
       display: flex;
       align-items: center;
-      justify-content: center;
+      flex-direction: column;
+      justify-content: flex-start;
     }
 
     body::before {
@@ -251,9 +252,11 @@
 <link rel="shortcut icon" href="/favicon.ico">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
 <!-- /Site icon -->
+  <link rel="stylesheet" href="iris-protocol-nav.css">
 </head>
 
 <body>
+  <nav class="iris-site-nav" aria-label="Iris site"><a href="/">Home</a><a href="iris-protocols.html">Iris Protocols</a></nav>
   <div class="access-denied-container">
     <h1 class="main-title">ACCESS DENIED</h1>
     
