@@ -35,8 +35,8 @@ function unscramble(buf){
  for(let i=0;i<out.length;i++){if((i&3)===0){x^=x<<13;x>>>=0;x^=x>>>17;x^=x<<5;x>>>=0;}out[i]=buf[i+8]^(x>>>((i&3)*8))&255;}
  return out;}
 
-function seal(plain,key){
- const iv=crypto.randomBytes(12),c=crypto.createCipheriv('aes-256-gcm',key,iv);
+function seal(plain,key,iv=crypto.randomBytes(12)){
+ const c=crypto.createCipheriv('aes-256-gcm',key,iv);
  const body=Buffer.concat([c.update(plain),c.final(),c.getAuthTag()]),head=Buffer.alloc(16);
  head.writeUInt32LE(SEALED,0);iv.copy(head,4);return Buffer.concat([head,body]);}
 
@@ -94,7 +94,21 @@ function build(licensed,out,key){
  fs.writeFileSync(path.join(out,'void-runner/npc-publish-capabilities.json'),models);bytes+=Buffer.byteLength(models);files++;
  let sealed=0;
  for(const f of walk(out))if(/\.(vrpak|vrtex)$/.test(f)){const buf=fs.readFileSync(f);if(buf.readUInt32LE(0)!==PACKED)continue;
-  const next=seal(unscramble(buf),key);bytes+=next.length-buf.length;fs.writeFileSync(f,next);sealed++;}
+  const plain=unscramble(buf);
+  const rel=path.relative(out,f).split(path.sep).join('/');
+  if(process.env.HARDWIRED_R2_STAGE&&rel==='void-runner/assets/models/crowd/hardwired-ike.vrpak'){
+   const iv=crypto.createHmac('sha256',key).update('hardwired-r2-iv-v1\0').update(plain).digest().subarray(0,12);
+   const data=seal(plain,key,iv),sha256=crypto.createHash('sha256').update(data).digest('hex');
+   const name=path.basename(f),entry={key:'sha256/'+sha256+'/'+name,size:data.length,sha256};
+   const manifestPath=path.join(out,'void-runner/asset-manifest.json');
+   const manifest=JSON.parse(fs.readFileSync(manifestPath,'utf8'));manifest[rel]=entry;
+   const json=JSON.stringify(manifest,null,2)+'\n';
+   bytes+=Buffer.byteLength(json)-fs.statSync(manifestPath).size-buf.length;
+   fs.writeFileSync(manifestPath,json);fs.mkdirSync(process.env.HARDWIRED_R2_STAGE,{recursive:true});
+   fs.writeFileSync(path.join(process.env.HARDWIRED_R2_STAGE,name),data);
+   fs.unlinkSync(f);files--;sealed++;continue;
+  }
+  const next=seal(plain,key);bytes+=next.length-buf.length;fs.writeFileSync(f,next);sealed++;}
  const loader=path.join(out,'void-runner/asset-pipeline.js'),src=fs.readFileSync(loader,'utf8');
  if(src.split("'__VOID_ASSET_KEY__'").length!==2)throw Error('Key placeholder not found once in asset-pipeline.js');
  fs.writeFileSync(loader,src.replace("'__VOID_ASSET_KEY__'","'"+key.toString('base64')+"'"));
