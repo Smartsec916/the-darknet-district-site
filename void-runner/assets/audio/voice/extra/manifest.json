@@ -4,6 +4,721 @@
  "format": "ogg/vorbis 24 kHz mono",
  "note": "Lines voiced outside the Kokoro pipeline. voice-clips.js merges these with manifest.json; a speaker's live effect (Iris: android) still applies.",
  "lines": {
+  "street-tacos-sugar-01": {
+   "speaker": "sugar",
+   "text": "Wouldn't you like some street tacos? They're a little small, but you can always order two.",
+   "file": "extra/street-tacos-sugar-01.ogg",
+   "voice": "Mina - Soothing Storyteller",
+   "voiceId": "gZL79pBTvaNfNPOCXh6n",
+   "source": "chance-encounter-street-tacos.json",
+   "delivery": "[teasing]"
+  },
+  "street-tacos-spice-02": {
+   "speaker": "spice",
+   "text": "And here I thought size didn't matter.",
+   "file": "extra/street-tacos-spice-02.ogg",
+   "voice": "Claire - Clear, goofy and fun",
+   "voiceId": "B4wUDSZmHFnxqY60nxXm",
+   "source": "chance-encounter-street-tacos.json",
+   "delivery": "[dryly]"
+  },
+  "street-tacos-sugar-03": {
+   "speaker": "sugar",
+   "text": "The best tacos in Low Quay come with a little Sugar and Spice.",
+   "file": "extra/street-tacos-sugar-03.ogg",
+   "voice": "Mina - Soothing Storyteller",
+   "voiceId": "gZL79pBTvaNfNPOCXh6n",
+   "source": "chance-encounter-street-tacos.json"
+  },
+  "street-tacos-spice-04": {
+   "speaker": "spice",
+   "text": "We're not talking about the seasoning, sweetheart.",
+   "file": "extra/street-tacos-spice-04.ogg",
+   "voice": "Claire - Clear, goofy and fun",
+   "voiceId": "B4wUDSZmHFnxqY60nxXm",
+   "source": "chance-encounter-street-tacos.json",
+   "delivery": "[wryly]"
+  },
+  "street-tacos-sugar-05": {
+   "speaker": "sugar",
+   "text": "You look hungry. And I don't think it's for food.",
+   "file": "extra/street-tacos-sugar-05.ogg",
+   "voice": "Mina - Soothing Storyteller",
+   "voiceId": "gZL79pBTvaNfNPOCXh6n",
+   "source": "chance-encounter-street-tacos.json"
+  },
+  "street-tacos-spice-06": {
+   "speaker": "spice",
+   "text": "Definitely not looking at the menu.",
+   "file": "extra/street-tacos-spice-06.ogg",
+   "voice": "Claire - Clear, goofy and fun",
+   "voiceId": "B4wUDSZmHFnxqY60nxXm",
+   "source": "chance-encounter-street-tacos.json",
+   "delivery": "[deadpan]"
+  },
+  "street-tacos-sugar-07": {
+   "speaker": "sugar",
+   "text": "Should we recommend the mild or the spicy?",
+   "file": "extra/street-tacos-sugar-07.ogg",
+   "voice": "Mina - Soothing Storyteller",
+   "voiceId": "gZL79pBTvaNfNPOCXh6n",
+   "source": "chance-encounter-street-tacos.json",
+   "delivery": "[playfully]"
+  },
+  "street-tacos-spice-08": {
+   "speaker": "spice",
+   "text": "Both. Life's too short to choose.",
+   "file": "extra/street-tacos-spice-08.ogg",
+   "voice": "Claire - Clear, goofy and fun",
+   "voiceId": "B4wUDSZmHFnxqY60nxXm",
+   "source": "chance-encounter-street-tacos.json"
+  },
+  "street-tacos-sugar-09": {
+   "speaker": "sugar",
+   "text": "Remember when we tried that hotdog stand across the food court?",
+   "file": "extra/street-tacos-sugar-09.ogg",
+   "voice": "Mina - Soothing Storyteller",
+   "voiceId": "gZL79pBTvaNfNPOCXh6n",
+   "source": "chance-encounter-street-tacos.json",
+   "delivery": "[musing]"
+  },
+  "street-tacos-spice-10": {
+   "speaker": "spice",
+   "text": "Between the Buns? Yeah. Generous portions.",
+   "file": "extra/street-tacos-spice-10.ogg",
+   "voice": "Claire - Clear, goofy and fun",
+   "voiceId": "B4wUDSZmHFnxqY60nxXm",
+   "source": "chance-encounter-street-tacos.json",
+   "delivery": "[dryly]"
+  },
+  "street-tacos-sugar-11": {
+   "speaker": "sugar",
+   "text": "We should go back sometime.",
+   "file": "extra/street-tacos-sugar-11.ogg",
+   "voice": "Mina - Soothing Storyteller",
+   "voiceId": "gZL79pBTvaNfNPOCXh6n",
+   "source": "chance-encounter-street-tacos.json"
+  },
+  "street-tacos-sugar-12": {
+   "speaker": "sugar",
+   "text": "Would you like a little Sugar with your order?",
+   "file": "extra/street-tacos-sugar-12.ogg",
+   "voice": "Mina - Soothing Storyteller",
+   "voiceId": "gZL79pBTvaNfNPOCXh6n",
+   "source": "chance-encounter-street-tacos.json"
+  },
+  "street-tacos-spice-13": {
+   "speaker": "spice",
+   "text": "Or would you rather have something that makes you sweat?",
+   "file": "extra/street-tacos-spice-13.ogg",
+   "voice": "Claire - Clear, goofy and fun",
+   "voiceId": "B4wUDSZmHFnxqY60nxXm",
+   "source": "chance-encounter-street-tacos.json",
+   "delivery": "[teasing]"
+  },
+  "street-tacos-sugar-14": {
+   "speaker": "sugar",
+   "text": "You know, sharing is caring.",
+   "file": "extra/street-tacos-sugar-14.ogg",
+   "voice": "Mina - Soothing Storyteller",
+   "voiceId": "gZL79pBTvaNfNPOCXh6n",
+   "source": "chance-encounter-street-tacos.json"
+  },
+  "street-tacos-spice-15": {
+   "speaker": "spice",
+   "text": "Not when I'm hungry, bitch.",
+   "file": "extra/street-tacos-spice-15.ogg",
+   "voice": "Claire - Clear, goofy and fun",
+   "voiceId": "B4wUDSZmHFnxqY60nxXm",
+   "source": "chance-encounter-street-tacos.json",
+   "delivery": "[deadpan]"
+  },
+  "street-tacos-sugar-16": {
+   "speaker": "sugar",
+   "text": "We should probably let them eat in peace.",
+   "file": "extra/street-tacos-sugar-16.ogg",
+   "voice": "Mina - Soothing Storyteller",
+   "voiceId": "gZL79pBTvaNfNPOCXh6n",
+   "source": "chance-encounter-street-tacos.json",
+   "delivery": "[gently]"
+  },
+  "street-tacos-spice-17": {
+   "speaker": "spice",
+   "text": "Where's the fun in that?",
+   "file": "extra/street-tacos-spice-17.ogg",
+   "voice": "Claire - Clear, goofy and fun",
+   "voiceId": "B4wUDSZmHFnxqY60nxXm",
+   "source": "chance-encounter-street-tacos.json"
+  },
+  "street-tacos-sugar-18": {
+   "speaker": "sugar",
+   "text": "Welcome to Taco Socket!",
+   "file": "extra/street-tacos-sugar-18.ogg",
+   "voice": "Mina - Soothing Storyteller",
+   "voiceId": "gZL79pBTvaNfNPOCXh6n",
+   "source": "chance-encounter-street-tacos.json",
+   "delivery": "[brightly]"
+  },
+  "street-tacos-spice-19": {
+   "speaker": "spice",
+   "text": "Low Quay's favorite place to get your cravings satisfied. Allegedly.",
+   "file": "extra/street-tacos-spice-19.ogg",
+   "voice": "Claire - Clear, goofy and fun",
+   "voiceId": "B4wUDSZmHFnxqY60nxXm",
+   "source": "chance-encounter-street-tacos.json",
+   "delivery": "[wryly]"
+  },
+  "street-tacos-sugar-20": {
+   "speaker": "sugar",
+   "text": "Do you always come here alone?",
+   "file": "extra/street-tacos-sugar-20.ogg",
+   "voice": "Mina - Soothing Storyteller",
+   "voiceId": "gZL79pBTvaNfNPOCXh6n",
+   "source": "chance-encounter-street-tacos.json"
+  },
+  "street-tacos-spice-21": {
+   "speaker": "spice",
+   "text": "Because that's a problem we could fix.",
+   "file": "extra/street-tacos-spice-21.ogg",
+   "voice": "Claire - Clear, goofy and fun",
+   "voiceId": "B4wUDSZmHFnxqY60nxXm",
+   "source": "chance-encounter-street-tacos.json",
+   "delivery": "[teasing]"
+  },
+  "street-tacos-sugar-22": {
+   "speaker": "sugar",
+   "text": "Our apartment isn't far from here. Want to come hang out?",
+   "file": "extra/street-tacos-sugar-22.ogg",
+   "voice": "Mina - Soothing Storyteller",
+   "voiceId": "gZL79pBTvaNfNPOCXh6n",
+   "source": "chance-encounter-street-tacos.json",
+   "delivery": "[warmly]"
+  },
+  "street-tacos-spice-23": {
+   "speaker": "spice",
+   "text": "It's considerably more entertaining than standing around this food court.",
+   "file": "extra/street-tacos-spice-23.ogg",
+   "voice": "Claire - Clear, goofy and fun",
+   "voiceId": "B4wUDSZmHFnxqY60nxXm",
+   "source": "chance-encounter-street-tacos.json"
+  },
+  "street-tacos-spice-24": {
+   "speaker": "spice",
+   "text": "Hey, Sugar. Think we should invite our new friend over?",
+   "file": "extra/street-tacos-spice-24.ogg",
+   "voice": "Claire - Clear, goofy and fun",
+   "voiceId": "B4wUDSZmHFnxqY60nxXm",
+   "source": "chance-encounter-street-tacos.json",
+   "delivery": "[playfully]"
+  },
+  "street-tacos-sugar-25": {
+   "speaker": "sugar",
+   "text": "I was hoping you'd ask.",
+   "file": "extra/street-tacos-sugar-25.ogg",
+   "voice": "Mina - Soothing Storyteller",
+   "voiceId": "gZL79pBTvaNfNPOCXh6n",
+   "source": "chance-encounter-street-tacos.json"
+  },
+  "street-tacos-sugar-26": {
+   "speaker": "sugar",
+   "text": "We've got a little private party going on back at our place.",
+   "file": "extra/street-tacos-sugar-26.ogg",
+   "voice": "Mina - Soothing Storyteller",
+   "voiceId": "gZL79pBTvaNfNPOCXh6n",
+   "source": "chance-encounter-street-tacos.json"
+  },
+  "street-tacos-spice-27": {
+   "speaker": "spice",
+   "text": "Very exclusive guest list. Congratulations, you're on it.",
+   "file": "extra/street-tacos-spice-27.ogg",
+   "voice": "Claire - Clear, goofy and fun",
+   "voiceId": "B4wUDSZmHFnxqY60nxXm",
+   "source": "chance-encounter-street-tacos.json",
+   "delivery": "[deadpan]"
+  },
+  "street-tacos-sugar-28": {
+   "speaker": "sugar",
+   "text": "Wonderful! Come on, follow us.",
+   "file": "extra/street-tacos-sugar-28.ogg",
+   "voice": "Mina - Soothing Storyteller",
+   "voiceId": "gZL79pBTvaNfNPOCXh6n",
+   "source": "chance-encounter-street-tacos.json",
+   "delivery": "[delighted]"
+  },
+  "street-tacos-spice-29": {
+   "speaker": "spice",
+   "text": "Try to keep up, sweetheart.",
+   "file": "extra/street-tacos-spice-29.ogg",
+   "voice": "Claire - Clear, goofy and fun",
+   "voiceId": "B4wUDSZmHFnxqY60nxXm",
+   "source": "chance-encounter-street-tacos.json",
+   "delivery": "[teasing]"
+  },
+  "street-tacos-sugar-30": {
+   "speaker": "sugar",
+   "text": "Aww, maybe another time.",
+   "file": "extra/street-tacos-sugar-30.ogg",
+   "voice": "Mina - Soothing Storyteller",
+   "voiceId": "gZL79pBTvaNfNPOCXh6n",
+   "source": "chance-encounter-street-tacos.json",
+   "delivery": "[softly]"
+  },
+  "street-tacos-spice-31": {
+   "speaker": "spice",
+   "text": "Your loss, darling.",
+   "file": "extra/street-tacos-spice-31.ogg",
+   "voice": "Claire - Clear, goofy and fun",
+   "voiceId": "B4wUDSZmHFnxqY60nxXm",
+   "source": "chance-encounter-street-tacos.json"
+  },
+  "street-tacos-spice-32": {
+   "speaker": "spice",
+   "text": "Seriously? You're choosing tacos over us?",
+   "file": "extra/street-tacos-spice-32.ogg",
+   "voice": "Claire - Clear, goofy and fun",
+   "voiceId": "B4wUDSZmHFnxqY60nxXm",
+   "source": "chance-encounter-street-tacos.json",
+   "delivery": "[incredulous]"
+  },
+  "street-tacos-sugar-33": {
+   "speaker": "sugar",
+   "text": "Leave them alone, Spice.",
+   "file": "extra/street-tacos-sugar-33.ogg",
+   "voice": "Mina - Soothing Storyteller",
+   "voiceId": "gZL79pBTvaNfNPOCXh6n",
+   "source": "chance-encounter-street-tacos.json",
+   "delivery": "[gently]"
+  },
+  "street-tacos-sugar-34": {
+   "speaker": "sugar",
+   "text": "Come on, sweetheart. We're waiting for you.",
+   "file": "extra/street-tacos-sugar-34.ogg",
+   "voice": "Mina - Soothing Storyteller",
+   "voiceId": "gZL79pBTvaNfNPOCXh6n",
+   "source": "chance-encounter-street-tacos.json",
+   "delivery": "[calling]"
+  },
+  "street-tacos-spice-35": {
+   "speaker": "spice",
+   "text": "Did you get distracted by another taco stand?",
+   "file": "extra/street-tacos-spice-35.ogg",
+   "voice": "Claire - Clear, goofy and fun",
+   "voiceId": "B4wUDSZmHFnxqY60nxXm",
+   "source": "chance-encounter-street-tacos.json"
+  },
+  "street-tacos-sugar-36": {
+   "speaker": "sugar",
+   "text": "Don't worry, we're not leaving without you.",
+   "file": "extra/street-tacos-sugar-36.ogg",
+   "voice": "Mina - Soothing Storyteller",
+   "voiceId": "gZL79pBTvaNfNPOCXh6n",
+   "source": "chance-encounter-street-tacos.json"
+  },
+  "street-tacos-spice-37": {
+   "speaker": "spice",
+   "text": "You're taking your sweet damn time.",
+   "file": "extra/street-tacos-spice-37.ogg",
+   "voice": "Claire - Clear, goofy and fun",
+   "voiceId": "B4wUDSZmHFnxqY60nxXm",
+   "source": "chance-encounter-street-tacos.json",
+   "delivery": "[impatient]"
+  },
+  "street-tacos-sugar-38": {
+   "speaker": "sugar",
+   "text": "Almost there!",
+   "file": "extra/street-tacos-sugar-38.ogg",
+   "voice": "Mina - Soothing Storyteller",
+   "voiceId": "gZL79pBTvaNfNPOCXh6n",
+   "source": "chance-encounter-street-tacos.json"
+  },
+  "street-tacos-spice-39": {
+   "speaker": "spice",
+   "text": "Come on. My feet are killing me.",
+   "file": "extra/street-tacos-spice-39.ogg",
+   "voice": "Claire - Clear, goofy and fun",
+   "voiceId": "B4wUDSZmHFnxqY60nxXm",
+   "source": "chance-encounter-street-tacos.json",
+   "delivery": "[weary]"
+  },
+  "street-tacos-sugar-40": {
+   "speaker": "sugar",
+   "text": "Here we are. Home sweet home.",
+   "file": "extra/street-tacos-sugar-40.ogg",
+   "voice": "Mina - Soothing Storyteller",
+   "voiceId": "gZL79pBTvaNfNPOCXh6n",
+   "source": "chance-encounter-street-tacos.json",
+   "delivery": "[warmly]"
+  },
+  "street-tacos-spice-41": {
+   "speaker": "spice",
+   "text": "Make yourself comfortable. Just don't touch anything expensive.",
+   "file": "extra/street-tacos-spice-41.ogg",
+   "voice": "Claire - Clear, goofy and fun",
+   "voiceId": "B4wUDSZmHFnxqY60nxXm",
+   "source": "chance-encounter-street-tacos.json"
+  },
+  "street-tacos-sugar-42": {
+   "speaker": "sugar",
+   "text": "We don't own anything expensive.",
+   "file": "extra/street-tacos-sugar-42.ogg",
+   "voice": "Mina - Soothing Storyteller",
+   "voiceId": "gZL79pBTvaNfNPOCXh6n",
+   "source": "chance-encounter-street-tacos.json"
+  },
+  "street-tacos-spice-43": {
+   "speaker": "spice",
+   "text": "They don't need to know that.",
+   "file": "extra/street-tacos-spice-43.ogg",
+   "voice": "Claire - Clear, goofy and fun",
+   "voiceId": "B4wUDSZmHFnxqY60nxXm",
+   "source": "chance-encounter-street-tacos.json",
+   "delivery": "[deadpan]"
+  },
+  "street-tacos-sugar-44": {
+   "speaker": "sugar",
+   "text": "So, be honest. Which one of us do you like more?",
+   "file": "extra/street-tacos-sugar-44.ogg",
+   "voice": "Mina - Soothing Storyteller",
+   "voiceId": "gZL79pBTvaNfNPOCXh6n",
+   "source": "chance-encounter-street-tacos.json",
+   "delivery": "[curious]"
+  },
+  "street-tacos-spice-45": {
+   "speaker": "spice",
+   "text": "Careful. There's definitely a wrong answer.",
+   "file": "extra/street-tacos-spice-45.ogg",
+   "voice": "Claire - Clear, goofy and fun",
+   "voiceId": "B4wUDSZmHFnxqY60nxXm",
+   "source": "chance-encounter-street-tacos.json",
+   "delivery": "[teasing]"
+  },
+  "street-tacos-spice-46": {
+   "speaker": "spice",
+   "text": "Everybody has a favorite. What's yours?",
+   "file": "extra/street-tacos-spice-46.ogg",
+   "voice": "Claire - Clear, goofy and fun",
+   "voiceId": "B4wUDSZmHFnxqY60nxXm",
+   "source": "chance-encounter-street-tacos.json"
+  },
+  "street-tacos-sugar-47": {
+   "speaker": "sugar",
+   "text": "You can tell us. We promise not to fight.",
+   "file": "extra/street-tacos-sugar-47.ogg",
+   "voice": "Mina - Soothing Storyteller",
+   "voiceId": "gZL79pBTvaNfNPOCXh6n",
+   "source": "chance-encounter-street-tacos.json"
+  },
+  "street-tacos-spice-48": {
+   "speaker": "spice",
+   "text": "I promise nothing.",
+   "file": "extra/street-tacos-spice-48.ogg",
+   "voice": "Claire - Clear, goofy and fun",
+   "voiceId": "B4wUDSZmHFnxqY60nxXm",
+   "source": "chance-encounter-street-tacos.json",
+   "delivery": "[dryly]"
+  },
+  "street-tacos-sugar-49": {
+   "speaker": "sugar",
+   "text": "Are you more of a Sugar person?",
+   "file": "extra/street-tacos-sugar-49.ogg",
+   "voice": "Mina - Soothing Storyteller",
+   "voiceId": "gZL79pBTvaNfNPOCXh6n",
+   "source": "chance-encounter-street-tacos.json"
+  },
+  "street-tacos-spice-50": {
+   "speaker": "spice",
+   "text": "Or do you prefer a little danger?",
+   "file": "extra/street-tacos-spice-50.ogg",
+   "voice": "Claire - Clear, goofy and fun",
+   "voiceId": "B4wUDSZmHFnxqY60nxXm",
+   "source": "chance-encounter-street-tacos.json"
+  },
+  "street-tacos-sugar-51": {
+   "speaker": "sugar",
+   "text": "Aww, you have excellent taste.",
+   "file": "extra/street-tacos-sugar-51.ogg",
+   "voice": "Mina - Soothing Storyteller",
+   "voiceId": "gZL79pBTvaNfNPOCXh6n",
+   "source": "chance-encounter-street-tacos.json",
+   "delivery": "[pleased]"
+  },
+  "street-tacos-spice-52": {
+   "speaker": "spice",
+   "text": "Whatever. Clearly you haven't experienced my charming personality.",
+   "file": "extra/street-tacos-spice-52.ogg",
+   "voice": "Claire - Clear, goofy and fun",
+   "voiceId": "B4wUDSZmHFnxqY60nxXm",
+   "source": "chance-encounter-street-tacos.json",
+   "delivery": "[wryly]"
+  },
+  "street-tacos-sugar-53": {
+   "speaker": "sugar",
+   "text": "See? Everybody likes something sweet.",
+   "file": "extra/street-tacos-sugar-53.ogg",
+   "voice": "Mina - Soothing Storyteller",
+   "voiceId": "gZL79pBTvaNfNPOCXh6n",
+   "source": "chance-encounter-street-tacos.json"
+  },
+  "street-tacos-spice-54": {
+   "speaker": "spice",
+   "text": "Until they get bored.",
+   "file": "extra/street-tacos-spice-54.ogg",
+   "voice": "Claire - Clear, goofy and fun",
+   "voiceId": "B4wUDSZmHFnxqY60nxXm",
+   "source": "chance-encounter-street-tacos.json",
+   "delivery": "[deadpan]"
+  },
+  "street-tacos-sugar-55": {
+   "speaker": "sugar",
+   "text": "I knew you liked me.",
+   "file": "extra/street-tacos-sugar-55.ogg",
+   "voice": "Mina - Soothing Storyteller",
+   "voiceId": "gZL79pBTvaNfNPOCXh6n",
+   "source": "chance-encounter-street-tacos.json"
+  },
+  "street-tacos-spice-56": {
+   "speaker": "spice",
+   "text": "Don't let it go to your head.",
+   "file": "extra/street-tacos-spice-56.ogg",
+   "voice": "Claire - Clear, goofy and fun",
+   "voiceId": "B4wUDSZmHFnxqY60nxXm",
+   "source": "chance-encounter-street-tacos.json"
+  },
+  "street-tacos-spice-57": {
+   "speaker": "spice",
+   "text": "Smart choice. I knew you had potential.",
+   "file": "extra/street-tacos-spice-57.ogg",
+   "voice": "Claire - Clear, goofy and fun",
+   "voiceId": "B4wUDSZmHFnxqY60nxXm",
+   "source": "chance-encounter-street-tacos.json",
+   "delivery": "[pleased]"
+  },
+  "street-tacos-sugar-58": {
+   "speaker": "sugar",
+   "text": "Well, somebody likes trouble.",
+   "file": "extra/street-tacos-sugar-58.ogg",
+   "voice": "Mina - Soothing Storyteller",
+   "voiceId": "gZL79pBTvaNfNPOCXh6n",
+   "source": "chance-encounter-street-tacos.json"
+  },
+  "street-tacos-spice-59": {
+   "speaker": "spice",
+   "text": "Apparently someone can handle the heat.",
+   "file": "extra/street-tacos-spice-59.ogg",
+   "voice": "Claire - Clear, goofy and fun",
+   "voiceId": "B4wUDSZmHFnxqY60nxXm",
+   "source": "chance-encounter-street-tacos.json"
+  },
+  "street-tacos-sugar-60": {
+   "speaker": "sugar",
+   "text": "Don't scare our guest away.",
+   "file": "extra/street-tacos-sugar-60.ogg",
+   "voice": "Mina - Soothing Storyteller",
+   "voiceId": "gZL79pBTvaNfNPOCXh6n",
+   "source": "chance-encounter-street-tacos.json",
+   "delivery": "[gently]"
+  },
+  "street-tacos-spice-61": {
+   "speaker": "spice",
+   "text": "Finally, someone with good judgment.",
+   "file": "extra/street-tacos-spice-61.ogg",
+   "voice": "Claire - Clear, goofy and fun",
+   "voiceId": "B4wUDSZmHFnxqY60nxXm",
+   "source": "chance-encounter-street-tacos.json"
+  },
+  "street-tacos-sugar-62": {
+   "speaker": "sugar",
+   "text": "You're never going to let me forget this, are you?",
+   "file": "extra/street-tacos-sugar-62.ogg",
+   "voice": "Mina - Soothing Storyteller",
+   "voiceId": "gZL79pBTvaNfNPOCXh6n",
+   "source": "chance-encounter-street-tacos.json"
+  },
+  "street-tacos-sugar-63": {
+   "speaker": "sugar",
+   "text": "Miss me already?",
+   "file": "extra/street-tacos-sugar-63.ogg",
+   "voice": "Mina - Soothing Storyteller",
+   "voiceId": "gZL79pBTvaNfNPOCXh6n",
+   "source": "chance-encounter-street-tacos.json",
+   "delivery": "[teasing]"
+  },
+  "street-tacos-sugar-64": {
+   "speaker": "sugar",
+   "text": "I knew you'd change your mind.",
+   "file": "extra/street-tacos-sugar-64.ogg",
+   "voice": "Mina - Soothing Storyteller",
+   "voiceId": "gZL79pBTvaNfNPOCXh6n",
+   "source": "chance-encounter-street-tacos.json"
+  },
+  "street-tacos-sugar-65": {
+   "speaker": "sugar",
+   "text": "A little sweetness never hurt anybody.",
+   "file": "extra/street-tacos-sugar-65.ogg",
+   "voice": "Mina - Soothing Storyteller",
+   "voiceId": "gZL79pBTvaNfNPOCXh6n",
+   "source": "chance-encounter-street-tacos.json"
+  },
+  "street-tacos-spice-66": {
+   "speaker": "spice",
+   "text": "Fine. I'll be over here.",
+   "file": "extra/street-tacos-spice-66.ogg",
+   "voice": "Claire - Clear, goofy and fun",
+   "voiceId": "B4wUDSZmHFnxqY60nxXm",
+   "source": "chance-encounter-street-tacos.json",
+   "delivery": "[wryly]"
+  },
+  "street-tacos-spice-67": {
+   "speaker": "spice",
+   "text": "Couldn't resist, could you?",
+   "file": "extra/street-tacos-spice-67.ogg",
+   "voice": "Claire - Clear, goofy and fun",
+   "voiceId": "B4wUDSZmHFnxqY60nxXm",
+   "source": "chance-encounter-street-tacos.json"
+  },
+  "street-tacos-spice-68": {
+   "speaker": "spice",
+   "text": "Back for a little more trouble?",
+   "file": "extra/street-tacos-spice-68.ogg",
+   "voice": "Claire - Clear, goofy and fun",
+   "voiceId": "B4wUDSZmHFnxqY60nxXm",
+   "source": "chance-encounter-street-tacos.json"
+  },
+  "street-tacos-spice-69": {
+   "speaker": "spice",
+   "text": "About damn time.",
+   "file": "extra/street-tacos-spice-69.ogg",
+   "voice": "Claire - Clear, goofy and fun",
+   "voiceId": "B4wUDSZmHFnxqY60nxXm",
+   "source": "chance-encounter-street-tacos.json",
+   "delivery": "[teasing]"
+  },
+  "street-tacos-sugar-70": {
+   "speaker": "sugar",
+   "text": "Don't forget about me.",
+   "file": "extra/street-tacos-sugar-70.ogg",
+   "voice": "Mina - Soothing Storyteller",
+   "voiceId": "gZL79pBTvaNfNPOCXh6n",
+   "source": "chance-encounter-street-tacos.json"
+  },
+  "street-tacos-sugar-71": {
+   "speaker": "sugar",
+   "text": "Something different? Sure!",
+   "file": "extra/street-tacos-sugar-71.ogg",
+   "voice": "Mina - Soothing Storyteller",
+   "voiceId": "gZL79pBTvaNfNPOCXh6n",
+   "source": "chance-encounter-street-tacos.json"
+  },
+  "street-tacos-spice-72": {
+   "speaker": "spice",
+   "text": "Getting adventurous, are we?",
+   "file": "extra/street-tacos-spice-72.ogg",
+   "voice": "Claire - Clear, goofy and fun",
+   "voiceId": "B4wUDSZmHFnxqY60nxXm",
+   "source": "chance-encounter-street-tacos.json"
+  },
+  "street-tacos-sugar-73": {
+   "speaker": "sugar",
+   "text": "Whatever makes you comfortable.",
+   "file": "extra/street-tacos-sugar-73.ogg",
+   "voice": "Mina - Soothing Storyteller",
+   "voiceId": "gZL79pBTvaNfNPOCXh6n",
+   "source": "chance-encounter-street-tacos.json",
+   "delivery": "[softly]"
+  },
+  "street-tacos-spice-74": {
+   "speaker": "spice",
+   "text": "You're certainly indecisive.",
+   "file": "extra/street-tacos-spice-74.ogg",
+   "voice": "Claire - Clear, goofy and fun",
+   "voiceId": "B4wUDSZmHFnxqY60nxXm",
+   "source": "chance-encounter-street-tacos.json"
+  },
+  "street-tacos-sugar-75": {
+   "speaker": "sugar",
+   "text": "Variety is the spice of life.",
+   "file": "extra/street-tacos-sugar-75.ogg",
+   "voice": "Mina - Soothing Storyteller",
+   "voiceId": "gZL79pBTvaNfNPOCXh6n",
+   "source": "chance-encounter-street-tacos.json"
+  },
+  "street-tacos-spice-76": {
+   "speaker": "spice",
+   "text": "Hey, that's my line.",
+   "file": "extra/street-tacos-spice-76.ogg",
+   "voice": "Claire - Clear, goofy and fun",
+   "voiceId": "B4wUDSZmHFnxqY60nxXm",
+   "source": "chance-encounter-street-tacos.json",
+   "delivery": "[indignant]"
+  },
+  "street-tacos-sugar-77": {
+   "speaker": "sugar",
+   "text": "Leaving already? Come visit us again.",
+   "file": "extra/street-tacos-sugar-77.ogg",
+   "voice": "Mina - Soothing Storyteller",
+   "voiceId": "gZL79pBTvaNfNPOCXh6n",
+   "source": "chance-encounter-street-tacos.json",
+   "delivery": "[warmly]"
+  },
+  "street-tacos-spice-78": {
+   "speaker": "spice",
+   "text": "You know where to find us.",
+   "file": "extra/street-tacos-spice-78.ogg",
+   "voice": "Claire - Clear, goofy and fun",
+   "voiceId": "B4wUDSZmHFnxqY60nxXm",
+   "source": "chance-encounter-street-tacos.json"
+  },
+  "street-tacos-spice-79": {
+   "speaker": "spice",
+   "text": "Back to saving the universe?",
+   "file": "extra/street-tacos-spice-79.ogg",
+   "voice": "Claire - Clear, goofy and fun",
+   "voiceId": "B4wUDSZmHFnxqY60nxXm",
+   "source": "chance-encounter-street-tacos.json",
+   "delivery": "[wryly]"
+  },
+  "street-tacos-sugar-80": {
+   "speaker": "sugar",
+   "text": "Try not to get yourself killed.",
+   "file": "extra/street-tacos-sugar-80.ogg",
+   "voice": "Mina - Soothing Storyteller",
+   "voiceId": "gZL79pBTvaNfNPOCXh6n",
+   "source": "chance-encounter-street-tacos.json"
+  },
+  "street-tacos-sugar-81": {
+   "speaker": "sugar",
+   "text": "Next time, bring us some tacos.",
+   "file": "extra/street-tacos-sugar-81.ogg",
+   "voice": "Mina - Soothing Storyteller",
+   "voiceId": "gZL79pBTvaNfNPOCXh6n",
+   "source": "chance-encounter-street-tacos.json"
+  },
+  "street-tacos-spice-82": {
+   "speaker": "spice",
+   "text": "Or something from Between the Buns.",
+   "file": "extra/street-tacos-spice-82.ogg",
+   "voice": "Claire - Clear, goofy and fun",
+   "voiceId": "B4wUDSZmHFnxqY60nxXm",
+   "source": "chance-encounter-street-tacos.json",
+   "delivery": "[dryly]"
+  },
+  "street-tacos-spice-83": {
+   "speaker": "spice",
+   "text": "Well, that was more entertaining than the food court.",
+   "file": "extra/street-tacos-spice-83.ogg",
+   "voice": "Claire - Clear, goofy and fun",
+   "voiceId": "B4wUDSZmHFnxqY60nxXm",
+   "source": "chance-encounter-street-tacos.json"
+  },
+  "street-tacos-sugar-84": {
+   "speaker": "sugar",
+   "text": "Don't be a stranger, sweetheart.",
+   "file": "extra/street-tacos-sugar-84.ogg",
+   "voice": "Mina - Soothing Storyteller",
+   "voiceId": "gZL79pBTvaNfNPOCXh6n",
+   "source": "chance-encounter-street-tacos.json",
+   "delivery": "[warmly]"
+  },
   "admin-scanning-rude": {
    "speaker": "admin",
    "text": "Scanning in here is rude. Open WarFlying on your device and deactivate it.",

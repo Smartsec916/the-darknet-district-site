@@ -56,6 +56,8 @@
  /* The engine a re-voiced line goes through, per character. Default: Kokoro through tools/audio/generate.py --from-queue with the character's registered approved voice.
     Admin: ElevenLabs "Bill Adams" (the voice of his ElevenLabs lines in assets/audio/voice/extra/manifest.json). Nothing is generated from the editor; ElevenLabs re-voicing waits for the owner's approval. */
  const VOICE_ENGINES={
+  sugar:{engine:'elevenlabs',voice:'Mina - Soothing Storyteller',voiceId:'gZL79pBTvaNfNPOCXh6n',model:'eleven_v4'},
+  spice:{engine:'elevenlabs',voice:'Claire - Clear, goofy and fun',voiceId:'B4wUDSZmHFnxqY60nxXm',model:'eleven_v4'},
   "lace": {"engine":"elevenlabs","voice":"Lace","voiceId":"KR1TkIhkSykEjI4B0DtH","model":"eleven_v4"},
   "kade-mercer": {"engine":"elevenlabs","voice":"Kade Mercer","voiceId":"Mtmp3KhFIjYpWYRycDe3","model":"eleven_v4"},
   tacta:{"engine": "elevenlabs", "voice": "Owner-selected Tacta voice", "voiceId": "9wuWjGIR6FYAWDzxx9um", "model": "eleven_v4"},

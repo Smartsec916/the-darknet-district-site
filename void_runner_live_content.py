@@ -3013,7 +3013,8 @@ def _commit(db, uid, expected, action, content_for, note='', interaction_only=Fa
         if (content or {}).get('characters') or (content or {}).get('trees'):
             from void_runner_properties import registry_ref, validate_new_npc_units
             before = (_version_ref(db, live).get(transaction=tx).to_dict() or {}).get('content') if live else {}
-            players = (registry_ref(db).get(transaction=tx).to_dict() or {}).get('units', {})
+            registry = registry_ref(db).get(transaction=tx).to_dict() or {}
+            players = {**registry.get('units', {}), **registry.get('encounterHomes', {})}
             validate_new_npc_units(before, content, players)
 
         # Numbers once published are never reused: the ledger on the state document keeps every number any version published.
