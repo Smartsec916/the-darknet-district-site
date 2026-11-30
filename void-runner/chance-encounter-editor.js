@@ -849,6 +849,13 @@
       unlink(line);removeActions([line.id]);checked.delete(line.id);redraw();
      }));
      field(toolbar,'Select action',choice);toolbar.append(element('small',line.id));
+     const positionAction=branchOf(anchor)?.startsWith('pose_');
+     if(positionAction&&!owner&&!segment?.key){
+      toolbar.append(button('Repeat this action',()=>{
+       setMembers([line],newKey(),0);
+       redraw();
+      }));
+     }
      if(segment?.key)toolbar.append(button('Remove from main playlist',()=>{detach([line],segment);redraw();}));
      row.dataset.lineId=line.id;
      if(owner||branchOf(line))row.classList.add('encounter-dialogue-action');
@@ -909,9 +916,15 @@
      if(!line.mainPlaylist)row.append(advanced);
      advanced.open=closed.has('advanced:'+line.id);
      advanced.ontoggle=()=>{if(advanced.isConnected){if(advanced.open)closed.add('advanced:'+line.id);else closed.delete('advanced:'+line.id);}};
+     const repeatFields=positionAction&&!line.mainPlaylist?element('div'):advanced;
+     if(repeatFields!==advanced){
+      repeatFields.className='encounter-action-tools';row.insertBefore(repeatFields,advanced);
+     }
      for(const [key,label] of [['repeatSpeech','Repeat spoken line until canceled'],['repeatAnimation','Repeat animation until canceled']]){
       const toggle=element('input');toggle.type='checkbox';toggle.checked=line[key]===true;
-      toggle.onchange=()=>{line[key]=toggle.checked;if(!line.repeatSpeech&&!line.repeatAnimation){delete line.playlistStart;delete line.playlistEnd;redraw();}else mark();};field(advanced,label,toggle);
+      toggle.onchange=()=>{line[key]=toggle.checked;
+       if(positionAction&&owner&&toggle.checked&&(owner.passes??1)===1)owner.passes=0;
+       if(!line.repeatSpeech&&!line.repeatAnimation){delete line.playlistStart;delete line.playlistEnd;redraw();}else if(positionAction)redraw();else mark();};field(repeatFields,label,toggle);
      }
      if(currentBranch||owner||branchOf(line)?.startsWith('pose_')){
       const settings=advanced;
@@ -1290,12 +1303,25 @@
       field(detail,label,input(watcher[key],v=>{watcher[key]=v;mark();},'number'));
      for(const [speaker,pools] of Object.entries(watcher.playlists)){
       const group=element('fieldset');group.append(element('legend',speaker+' watching'));detail.append(group);
-      for(const key of ['flirt','comedy'])for(const row of [...pools[key]]){
-       field(group,'Delivery',input(row.tags,v=>{row.tags=v;mark();}));
-       field(group,'Line',input(row.text,v=>{row.text=v;mark();}));
-       field(group,'Category',select([['flirt','Flirt or jealousy'],['comedy','Comedy']],key,v=>{
-        pools[key].splice(pools[key].indexOf(row),1);pools[v].push(row);mark();draw();
-       }));
+      function insertWatcherLine(key,index){
+       const id='watch_'+crypto.randomUUID().replaceAll('-','');
+       pools[key].splice(index,0,{id,speaker,tags:'',text:''});
+       mark();draw();host.querySelector('[data-watcher-line="'+id+'"] input[aria-label="Line"]')?.focus();
+      }
+      for(const [key,label] of [['flirt','Flirt or jealousy'],['comedy','Comedy']]){
+       const pool=pools[key],list=element('section');list.setAttribute('aria-label',label);
+       list.append(element('h4',label));group.append(list);
+       list.append(button('Insert first line',()=>insertWatcherLine(key,0)));
+       for(const [index,row] of pool.entries()){
+        const item=element('fieldset');item.dataset.watcherLine=row.id;
+        item.append(element('legend','Line '+(index+1)));list.append(item);
+        field(item,'Delivery',input(row.tags,v=>{row.tags=v;mark();}));
+        field(item,'Line',input(row.text,v=>{row.text=v;mark();}));
+        field(item,'Category',select([['flirt','Flirt or jealousy'],['comedy','Comedy']],key,v=>{
+         pool.splice(index,1);pools[v].push(row);mark();draw();
+        }));
+        item.append(button('Insert line after',()=>insertWatcherLine(key,index+1)));
+       }
       }
      }
     }

@@ -38,11 +38,17 @@
   }
   return {parent,made};
  }
+ function playSelected(figure,...args){
+  const clip=play(figure,...args);
+  figure.selectedClips?.add(clip);
+  return clip;
+ }
  function play(figure,name,loop=true,speed=1,blendMs=CLIP_BLEND_MS){
   const all=figure.made.metadata.animationGroups||[];
   const key=name.toLowerCase();
   const clip=all.find(g=>g.name.toLowerCase()===key||g.name.toLowerCase().endsWith('-'+key));
   if(!clip)throw Error('The assigned animation is unavailable: '+name);
+  figure.selectedClips?.delete(clip);
   if(figure.returnToPose){
    const {group,observer}=figure.returnToPose;
    group.onAnimationGroupEndObservable.remove(observer);figure.returnToPose=null;
@@ -109,7 +115,7 @@
     if(line.delay)await delay(line.delay*1000,signal);
     const speed=api.validAnimationSpeed(line.animationSpeed)?line.animationSpeed:1;
     const cast=run.cast?.get(line.speaker);
-    const clip=animation&&(cast?play(cast,animation,false,speed):run.lace?await assignedClip(run.lace,laceLook,animation,signal,false,speed):null);
+    const clip=animation&&(cast?playSelected(cast,animation,false,speed):run.lace?await assignedClip(run.lace,laceLook,animation,signal,false,speed):null);
     try{
      if(text){
       caption((cast?.name||line.speaker)+' · '+text);
@@ -721,6 +727,8 @@
    }
    if(!figure.idle&&instance.animationGroups.some(group=>/(^|-)idle$/i.test(group.name)))figure.idle='idle';
    if(figure.idle)play(figure,figure.idle);
+   figure.selectedClips=new Set();
+   root.VoidNPCLook?.trackEncounter?.(parent,()=>Array.from(figure.selectedClips).some(clip=>clip.isPlaying));
    run.cast.set(actor.id,figure);
   }
  }
@@ -927,7 +935,7 @@
    await attachBedMotions(run,host,run.host);
    if(!onBed)await approach();
    const blend=onBed?950:1250;
-   play(host,'bed-'+run.host+'-'+routine.hostMotion,true,1,blend);
+   playSelected(host,'bed-'+run.host+'-'+routine.hostMotion,true,1,blend);
    play(player,'bed-player-'+routine.playerMotion,true,1,blend);
    const origin=routine.hostMotion==='PgF'?{x:edge[0],y:edge[1],z:edge[2],yaw}:{x,y,z,yaw};
    const observer=[...run.cast.values()].find(f=>f!==host),p=observer.parent.position;
@@ -1053,7 +1061,7 @@
    const host=run.cast.get(run.host),observer=[...run.cast.values()].find(f=>f!==host);
    const action=host.shared?.(routine.hostMotion);
    if(!action)throw Error('The selected host is missing the '+routine.hostMotion+' animation.');
-   play(host,action);play(player,routine.playerMotion);
+   playSelected(host,action);play(player,routine.playerMotion);
    const down=observer.shared?.('floor-knees-down'),knees=observer.shared?.('floor-knees');
    if(down&&knees){
     const transition=play(observer,down,false);await until(()=>!transition.isPlaying,run.signal);
