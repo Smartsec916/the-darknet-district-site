@@ -17,6 +17,29 @@ class ChanceTests(unittest.TestCase):
         self.graph['conditions']['chance'] = 100
         self.uid = 'owner'
 
+    def test_preview_only_graph_cannot_be_published(self):
+        self.graph['previewOnly'] = True
+        with self.assertRaisesRegex(encounters.DraftError, 'private playtests'):
+            self.edit('publish', 0)
+
+    def test_street_tacos_reserves_cast_home_only_while_published(self):
+        import void_runner_properties as housing
+        self.graph = json.loads((Path(__file__).parents[1] / 'void-runner/chance-encounter-street-tacos.json').read_bytes())
+        unit = 'residence/apt-low-quay-105/0'
+        caps = {'models': {actor['model']: {} for actor in self.graph['cast']}, 'animationLists': []}
+        with patch.dict(world._published_models_cache, {'at': world.time.monotonic(), 'caps': caps}):
+            registry = housing.registry_ref(self.db)
+            self.db.data[registry.key] = {'units': {unit: {'owner': 'someone'}}}
+            with self.assertRaisesRegex(encounters.DraftError, 'occupied'):
+                self.edit('publish', 0)
+            self.assertFalse(encounters.refs(self.db).document(self.graph['id']).get().to_dict())
+            self.db.data[registry.key] = {}
+            self.edit('publish', 0)
+            home = housing.assignments(self.db)['encounterHomes'][unit]
+            self.assertEqual([r['name'] for r in home['residents']], ['Sugar', 'Spice'])
+            self.edit('unpublish', 1)
+            self.assertEqual(housing.assignments(self.db)['encounterHomes'], {})
+
     def test_nested_playlists_validate_odds_and_ownership(self):
         row = self.graph['dialogue'][0]
         a = dict(id='branch_a', text='a', speaker='lace')

@@ -32,7 +32,36 @@ def validate_new_npc_units(before, after, players):
 
 def assignments(db):
     record = registry_ref(db).get().to_dict() or {}
-    return {'revision': record.get('revision', 0), 'units': record.get('units', {})}
+    return {'revision': record.get('revision', 0), 'units': record.get('units', {}), 'encounterHomes': record.get('encounterHomes', {})}
+
+
+def update_encounter_homes(db, tx, editor, identity, graph):
+    """Reserve published cast residences in the same transaction as the encounter."""
+    from void_runner_drafts import refs as draft_refs
+    import void_runner_live_content as live
+    ref = registry_ref(db)
+    registry = ref.get(transaction=tx).to_dict() or {}
+    previous = registry.get('encounterHomes', {})
+    homes = {unit: home for unit, home in previous.items() if home['encounter'] != identity}
+    visits = [node['visit'] for node in (graph or {}).get('nodes', []) if node.get('visit')]
+    if visits:
+        state = live._state_ref(db).get(transaction=tx).to_dict() or {}
+        version = state.get('live', 0)
+        content = (live._version_ref(db, version).get(transaction=tx).to_dict() or {}).get('content') if version else {}
+        _, draft_ref = draft_refs(db, editor, 'mission-editor-workspace')
+        draft = draft_ref.get(transaction=tx).to_dict() or {}
+        bundle = (draft.get('document') or {}).get('data', {}).get('bundle', {})
+        occupied = set(registry.get('units', {})) | set(homes) | set(npc_units(content)) | set(npc_units(bundle))
+        reserved = mission_entrances(content) | mission_entrances(bundle)
+        residents = [{'id': actor['id'], 'name': actor['name']} for actor in graph['cast']]
+        for visit in visits:
+            door, slot = visit['door'], visit['slot']
+            unit = f'residence/{door}/{slot}'
+            if unit in occupied or door in reserved:
+                raise DraftError('The cast apartment is occupied or reserved. Choose another unit.', 409)
+            homes[unit] = {'encounter': identity, 'residents': residents}
+    if homes != previous:
+        tx.set(ref, {**registry, 'encounterHomes': homes, 'revision': registry.get('revision', 0) + 1})
 
 
 def mission_entrances(content):
@@ -93,7 +122,7 @@ def assign(db, body, editor):
             bundle = (draft.get('document') or {}).get('data', {}).get('bundle', {})
             if entrance in mission_entrances(content) or entrance in mission_entrances(bundle):
                 raise DraftError('This street entrance is reserved by a mission.', 409)
-            if unit in npc_units(content) or unit in npc_units(bundle):
+            if unit in rec.get('encounterHomes', {}) or unit in npc_units(content) or unit in npc_units(bundle):
                 raise DraftError('An NPC already resides in this unit.', 409)
             account = db.collection('vr_players').document(owner).get(transaction=tx).to_dict()
             if not account:
@@ -109,7 +138,7 @@ def assign(db, body, editor):
                 'droppable': False, 'transferable': False, 'pickup': False
             }
             tx.set(holder, bag)
-        result = {'units': units, 'revision': revision + 1}
+        result = {**rec, 'units': units, 'revision': revision + 1}
         tx.set(ref, result)
         return result
     return write(db.transaction())

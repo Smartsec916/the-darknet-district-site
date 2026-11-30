@@ -56,6 +56,7 @@ test('the Low Quay Map App uses the rail prompts and both clubs\' actual doorway
  assert.deepEqual(at('low-quay-nightclub-west'),[CL.west.DOOR.x,CL.west.DOOR.z]);
  assert.equal(map.buildings.filter(b=>b.featured).length,2,'both nightclubs');
  // the window slot ids and the store ids are never map labels (the owner: hidden in game)
- assert.ok(!map.pois.some(p=>/lq-window|store/.test(p.id)));
+ assert.ok(!map.pois.some(p=>/lq-window|^low-quay-store-/.test(p.id)));
+ assert.ok(map.pois.some(p=>p.id==='low-quay-freight-store'));
  assert.deepEqual(map.rail.map(([a,b])=>[a[1],b[1]]),quay.TRACKS.map(()=>[at('quay-train-pad')[1],at('quay-train-city')[1]]));
 });
