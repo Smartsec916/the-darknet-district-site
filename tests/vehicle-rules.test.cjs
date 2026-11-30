@@ -157,3 +157,43 @@ test('model data is configurable and points at a locally hosted GLB',()=>{
  assert.match(V.MODEL.src,/^assets\/models\/vehicles\/.+\.glb$/);
  assert.ok(require('node:fs').existsSync(require('node:path').join(__dirname,'..','void-runner',V.MODEL.src)));
 });
+
+test('Low Quay rigs can reverse into all four docks and stay off the pedestrian quays',()=>{
+ const LQ=require('../void-runner/low-quay.js'),layout=LQ.layout();
+ const world={inBounds:LQ.yardBounds,solids:layout.solids};
+ for(const [index,spot] of LQ.rigSpots().entries()){
+  const w=LQ.WAREHOUSES[index],v=V.create(spot,V.RIG_SPEC);
+  assert.equal(V.collides(v.x,v.z,v.yaw,world,V.RIG_SPEC),false);
+  for(let i=0;i<850;i++)V.step(v,{brake:1},1/60,world);
+  assert.ok(v.x>-88&&v.x<-74,w.id+' reverses into the dock and stops inside the yard');
+  assert.ok(!E.blocked(w.x1+.55,w.dock,layout)&&!E.blocked(w.x1-.55,w.dock,layout),w.id+' pedestrian doorway remains open');
+ }
+ assert.ok(V.collides(-66,376,0,world,V.RIG_SPEC),'rigs cannot reach the canal path');
+ const store=LQ.FREIGHT_STORE,z=(store.z0+store.z1)/2;
+ assert.ok(!E.blocked(store.x1-.5,z,layout),'empty storefront can be walked into');
+ assert.ok(!E.blocked(-83,362,layout),'west bridge keeps a direct path around the store');
+});
+test('wheels spin for actual movement and stop against a wall',()=>{
+ const v=V.create(),world={bounds:[72,80],solids:[{id:'wall',position:[0,1,3],size:[16,2,.1]}]};
+ for(let i=0;i<70;i++)V.step(v,{throttle:1},1/60,world);
+ const spin=v.spin;
+ for(let i=0;i<70;i++)V.step(v,{throttle:1},1/60,world);
+ assert.equal(v.spin,spin);
+});
+
+test('exported Low Quay rig wheels are centered on their axles before steering or spin',()=>{
+ const fs=require('node:fs');
+ for(const [model,spec,wheels] of [[V.RIG_MODEL,V.RIG_SPEC,6]]){
+  const glb=fs.readFileSync(require('node:path').join(__dirname,'..','void-runner',model.src));
+  const def=JSON.parse(glb.subarray(20,20+glb.readUInt32LE(12)));
+  const nodes=def.nodes.filter(n=>n.name.startsWith('wheel_'));
+  assert.equal(nodes.length,wheels);
+  for(const wheel of nodes){
+   const points=def.meshes[wheel.mesh].primitives.map(p=>def.accessors[p.attributes.POSITION]);
+   for(const axis of [1,2]){
+    const min=Math.min(...points.map(a=>a.min[axis])),max=Math.max(...points.map(a=>a.max[axis]));
+    assert.ok(Math.abs(min+max)<.12&&Math.max(-min,max)<spec.wheelR+.04,model.id+' '+wheel.name+' is centered');
+   }
+  }
+ }
+});

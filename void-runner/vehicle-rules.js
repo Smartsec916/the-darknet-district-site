@@ -28,6 +28,17 @@
   lowSolid:.3,highSolid:2.4                              // solids lower than this (kerbs, rugs) or starting higher (signs) do not stop the body
  });
  const MODEL=Object.freeze({id:'vehicle:utility',src:'assets/models/vehicles/utility-vehicle.glb',name:'UTILITY VEHICLE',spinSign:1,steerSign:-1});   // the glTF loader mirrors X, so the steering pivot turns the other way
+ const RIG_SPEC=Object.freeze({...SPEC,
+  wheelbase:5.1,track:2.25,wheelR:.55,
+  maxSpeed:10.5,boostSpeed:12.5,accel:3.5,boostAccel:4.4,reverseSpeed:3.3,reverseAccel:2.2,
+  maxSteer:.67,steerFalloff:8,grip:10,
+  circles:[-3.75,-2.5,-1.25,0,1.25,2.5,3.75],circleR:1.46,
+  walkBoxes:[-3.65,-1.8,0,1.8,3.65],walkHalf:1.23,walkHeight:3.6,highSolid:3.85,
+  seat:[-.56,2.58,2.64],hood:[0,2.8,3.6],door:[-2.08,1.53,2.55],
+  exits:[[-2.08,2.55],[2.08,2.55],[-2.5,1],[2.5,1],[0,-5.75],[0,5.75]],
+  chase:{...SPEC.chase,distance:10,height:4.1}
+ });
+ const RIG_MODEL=Object.freeze({id:'vehicle:quay-freight',src:'assets/models/vehicles/low-quay-freight-rig.glb',name:'FREIGHT RIG',spinSign:1,steerSign:-1});
  // Where the vehicle is parked when a location loads (reset on every load; nothing is saved). Vesper: in the open east of the workshop's right wall,
  // clear of the garage door (x -11..11 at z 0), the landing pad (x 1..23, z 13..37), the shooting lane (x 34..50) and Mara, the doors and the spawn.
  const SPOTS={vesper:{x:19.5,z:-8,yaw:0}};
@@ -63,18 +74,18 @@
  function combine(a,b){return {throttle:Math.max(a.throttle,b.throttle),brake:Math.max(a.brake,b.brake),steer:clamp(a.steer+b.steer,-1,1),handbrake:!!(a.handbrake||b.handbrake),boost:!!(a.boost||b.boost),lookX:(a.lookX||0)+(b.lookX||0),lookY:(a.lookY||0)+(b.lookY||0)};}
  function edges(prev,now){const out={};for(const k of Object.keys(now||{}))out[k]=!!now[k]&&!(prev&&prev[k]);return out;}
 
- function create(spot={x:0,z:0,yaw:0}){return {x:spot.x,z:spot.z,yaw:spot.yaw||0,vx:0,vz:0,steer:0,spin:0,y:0,pitch:0,roll:0,speed:0,blocked:false};}
+ function create(spot={x:0,z:0,yaw:0},spec=SPEC){return {spec,x:spot.x,z:spot.z,yaw:spot.yaw||0,vx:0,vz:0,steer:0,spin:0,y:0,pitch:0,roll:0,speed:0,blocked:false};}
  const forward=v=>{const b=basis(v.yaw);return v.vx*b.fx+v.vz*b.fz;};
 
  // Does the body at (x, z, yaw) overlap a solid or leave the area? world: {solids, bounds:[hx,hz], inBounds(x,z,r)?, ignore(id)?}
- function collides(x,z,yaw,world){
-  const b=basis(yaw),R=SPEC.circleR,solids=world?.solids||[];
-  for(const c of SPEC.circles){const cx=x+b.fx*c,cz=z+b.fz*c;
+ function collides(x,z,yaw,world,spec=SPEC){
+  const b=basis(yaw),R=spec.circleR,solids=world?.solids||[];
+  for(const c of spec.circles){const cx=x+b.fx*c,cz=z+b.fz*c;
    if(world?.inBounds){if(!world.inBounds(cx,cz,R))return true;}
    else if(world?.bounds&&(Math.abs(cx)>world.bounds[0]-R||Math.abs(cz)>world.bounds[1]-R))return true;
    for(const s of solids){
-    if(!s||s.open||String(s.id||'').startsWith(SOLID_PREFIX)||world.ignore?.(s))continue;
-    const top=s.position[1]+s.size[1]/2,bottom=s.position[1]-s.size[1]/2;if(top<SPEC.lowSolid||bottom>SPEC.highSolid)continue;
+    if(!s||s.open||(world.ignore?world.ignore(s):String(s.id||'').startsWith(SOLID_PREFIX)))continue;
+    const top=s.position[1]+s.size[1]/2,bottom=s.position[1]-s.size[1]/2;if(top<spec.lowSolid||bottom>spec.highSolid)continue;
     const dx=Math.max(Math.abs(cx-s.position[0])-s.size[0]/2,0),dz=Math.max(Math.abs(cz-s.position[2])-s.size[2]/2,0);
     if(dx*dx+dz*dz<R*R)return true;
    }
@@ -84,40 +95,42 @@
 
  // The body on the ground: height from the four wheel contacts, nose-down pitch positive, right-side-up roll positive (Babylon's yaw/pitch/roll).
  function pose(v,groundHeight){
-  const g=typeof groundHeight==='function'?groundHeight:()=>0,h=SPEC.wheelbase/2,t=SPEC.track/2;
+  const spec=v.spec||SPEC;
+  const g=typeof groundHeight==='function'?groundHeight:()=>0,h=spec.wheelbase/2,t=spec.track/2;
   const at=(lx,lz)=>{const p=local(v,lx,lz);const y=Number(g(p.x,p.z));return Number.isFinite(y)?y:0;};
   const fl=at(-t,h),fr=at(t,h),rl=at(-t,-h),rr=at(t,-h);
-  v.y=(fl+fr+rl+rr)/4;v.pitch=Math.atan2((rl+rr)/2-(fl+fr)/2,SPEC.wheelbase);v.roll=Math.atan2((fr+rr)/2-(fl+rl)/2,SPEC.track);
+  v.y=(fl+fr+rl+rr)/4;v.pitch=Math.atan2((rl+rr)/2-(fl+fr)/2,spec.wheelbase);v.roll=Math.atan2((fr+rr)/2-(fl+rl)/2,spec.track);
   return v;
  }
 
  // One frame. input from keyboardInput/gamepadInput/combine; world: {solids, bounds, inBounds?, ignore?, groundHeight?}.
  function step(v,input,dt,world={}){
+  const spec=v.spec||SPEC;
   dt=clamp(Number(dt)||0,0,.1);const n=Math.max(1,Math.ceil(dt/(1/60))),h=dt/n,inp=input||none();
   const throttle=clamp(inp.throttle||0,0,1),brake=clamp(inp.brake||0,0,1),steerIn=clamp(inp.steer||0,-1,1);
   v.blocked=false;
   for(let k=0;k<n;k++){
-   const b=basis(v.yaw);let fwd=v.vx*b.fx+v.vz*b.fz,lat=v.vx*b.rx+v.vz*b.rz;
-   const vmax=inp.boost?SPEC.boostSpeed:SPEC.maxSpeed,acc=inp.boost?SPEC.boostAccel:SPEC.accel;
-   const target=steerIn*SPEC.maxSteer/(1+Math.abs(fwd)/SPEC.steerFalloff);
-   v.steer=approach(v.steer,target,SPEC.steerRate*h);
+   const x0=v.x,z0=v.z,b=basis(v.yaw);let fwd=v.vx*b.fx+v.vz*b.fz,lat=v.vx*b.rx+v.vz*b.rz;
+   const vmax=inp.boost?spec.boostSpeed:spec.maxSpeed,acc=inp.boost?spec.boostAccel:spec.accel;
+   const target=steerIn*spec.maxSteer/(1+Math.abs(fwd)/spec.steerFalloff);
+   v.steer=approach(v.steer,target,spec.steerRate*h);
    if(throttle>0&&fwd>=-.5){if(fwd<vmax*throttle)fwd=Math.min(vmax*throttle,fwd+acc*throttle*(1-Math.max(0,fwd)/vmax*.6)*h);}
-   else if(throttle>0)fwd=approach(fwd,0,SPEC.brake*throttle*h);                       // throttle while rolling back: brake first
-   if(brake>0&&fwd>.5)fwd=approach(fwd,0,SPEC.brake*brake*h);
-   else if(brake>0&&throttle===0)fwd=approach(fwd,-SPEC.reverseSpeed*brake,SPEC.reverseAccel*brake*h);   // stopped (or nearly): reverse
-   if(!throttle&&!brake)fwd=approach(fwd,0,(SPEC.rolling+SPEC.drag*Math.abs(fwd))*h);
-   if(fwd>vmax)fwd=approach(fwd,vmax,SPEC.brake*.3*h);                                  // boost released
-   if(inp.handbrake)fwd=approach(fwd,0,SPEC.handbrake*h);
-   lat*=Math.exp(-(inp.handbrake?SPEC.handbrakeGrip:SPEC.grip)*h);
+   else if(throttle>0)fwd=approach(fwd,0,spec.brake*throttle*h);                       // throttle while rolling back: brake first
+   if(brake>0&&fwd>.5)fwd=approach(fwd,0,spec.brake*brake*h);
+   else if(brake>0&&throttle===0)fwd=approach(fwd,-spec.reverseSpeed*brake,spec.reverseAccel*brake*h);   // stopped (or nearly): reverse
+   if(!throttle&&!brake)fwd=approach(fwd,0,(spec.rolling+spec.drag*Math.abs(fwd))*h);
+   if(fwd>vmax)fwd=approach(fwd,vmax,spec.brake*.3*h);                                  // boost released
+   if(inp.handbrake)fwd=approach(fwd,0,spec.handbrake*h);
+   lat*=Math.exp(-(inp.handbrake?spec.handbrakeGrip:spec.grip)*h);
    v.vx=b.fx*fwd+b.rx*lat;v.vz=b.fz*fwd+b.rz*lat;
-   const yaw=v.yaw+fwd/SPEC.wheelbase*Math.tan(v.steer)*h;
+   const yaw=v.yaw+fwd/spec.wheelbase*Math.tan(v.steer)*h;
    const nx=v.x+v.vx*h,nz=v.z+v.vz*h;
-   if(!collides(nx,nz,yaw,world)){v.x=nx;v.z=nz;v.yaw=yaw;}
-   else if(!collides(nx,nz,v.yaw,world)){v.x=nx;v.z=nz;}
-   else if(!collides(nx,v.z,v.yaw,world)){v.x=nx;v.vz=0;v.vx*=.985;v.blocked=true;}   // slide along (the blocked axis stops, the free one keeps most of its speed)
-   else if(!collides(v.x,nz,v.yaw,world)){v.z=nz;v.vx=0;v.vz*=.985;v.blocked=true;}
+   if(!collides(nx,nz,yaw,world,spec)){v.x=nx;v.z=nz;v.yaw=yaw;}
+   else if(!collides(nx,nz,v.yaw,world,spec)){v.x=nx;v.z=nz;}
+   else if(!collides(nx,v.z,v.yaw,world,spec)){v.x=nx;v.vz=0;v.vx*=.985;v.blocked=true;}   // slide along (the blocked axis stops, the free one keeps most of its speed)
+   else if(!collides(v.x,nz,v.yaw,world,spec)){v.z=nz;v.vx=0;v.vz*=.985;v.blocked=true;}
    else{v.vx=0;v.vz=0;v.blocked=true;}
-   v.spin=(v.spin+forward(v)/SPEC.wheelR*h)%(Math.PI*2);
+   v.spin=(v.spin+((v.x-x0)*b.fx+(v.z-z0)*b.fz)/spec.wheelR)%(Math.PI*2);
   }
   v.speed=forward(v);
   pose(v,world.groundHeight);
@@ -125,12 +138,13 @@
  }
 
  // Walking players treat the parked body as three boxes (open while someone drives, so the driver's own seat is never inside a wall).
- function walkSolids(v,open=false){return SPEC.walkBoxes.map((c,i)=>{const p=local(v,0,c);return {id:SOLID_PREFIX+i,position:[p.x,1,p.z],size:[SPEC.walkHalf*2,2,SPEC.walkHalf*2],open:!!open};});}
- const seat=v=>{const p=local(v,SPEC.seat[0],SPEC.seat[2]);return {x:p.x,y:v.y+SPEC.seat[1],z:p.z};};
- const doorPoint=v=>{const p=local(v,SPEC.door[0],SPEC.door[2]);return [p.x,v.y+SPEC.door[1],p.z];};
+ function walkSolids(v,open=false,key=''){const spec=v.spec||SPEC,h=spec.walkHeight||2;return spec.walkBoxes.map((c,i)=>{const p=local(v,0,c);return {id:SOLID_PREFIX+key+i,position:[p.x,h/2,p.z],size:[spec.walkHalf*2,h,spec.walkHalf*2],open:!!open};});}
+ const seat=v=>{const spec=v.spec||SPEC,p=local(v,spec.seat[0],spec.seat[2]);return {x:p.x,y:v.y+spec.seat[1],z:p.z};};
+ const doorPoint=v=>{const spec=v.spec||SPEC,p=local(v,spec.door[0],spec.door[2]);return [p.x,v.y+spec.door[1],p.z];};
  // blocked(x, z): the location's on-foot test (VoidExplorer.blocked with the parked body's walkSolids in place). null when every candidate is blocked.
  function exitPoint(v,blocked){
-  for(const [lx,lz] of SPEC.exits){const p=local(v,lx,lz);if(!blocked(p.x,p.z))return {x:p.x,z:p.z,yaw:v.yaw};}
+  const spec=v.spec||SPEC;
+  for(const [lx,lz] of spec.exits){const p=local(v,lx,lz);if(!blocked(p.x,p.z))return {x:p.x,z:p.z,yaw:v.yaw};}
   return null;
  }
 
@@ -145,15 +159,15 @@
 
  // Cameras. look: the player's own yaw / pitch (mouse or right stick). occluded(x, y, z): true inside something solid (pulls the chase camera in).
  function chaseCamera(v,look,occluded){
-  const c=SPEC.chase,pitch=clamp(look.pitch,c.minPitch,c.maxPitch),yaw=look.yaw;
+  const c=(v.spec||SPEC).chase,pitch=clamp(look.pitch,c.minPitch,c.maxPitch),yaw=look.yaw;
   const dx=Math.sin(yaw)*Math.cos(pitch),dy=-Math.sin(pitch),dz=Math.cos(yaw)*Math.cos(pitch);
   const tx=v.x,ty=v.y+c.height,tz=v.z;let d=c.distance;
   if(occluded)for(let s=c.near;s<=c.distance;s+=.25){if(occluded(tx-dx*s,ty-dy*s,tz-dz*s)){d=Math.max(c.near,s-.35);break;}}
   return {x:tx-dx*d,y:Math.max(v.y+.45,ty-dy*d),z:tz-dz*d,yaw,pitch,distance:d};
  }
- function hoodCamera(v,look){const p=local(v,SPEC.hood[0],SPEC.hood[2]);return {x:p.x,y:v.y+SPEC.hood[1],z:p.z,yaw:look.yaw,pitch:clamp(look.pitch,-.6,.8)};}
+ function hoodCamera(v,look){const spec=v.spec||SPEC,p=local(v,spec.hood[0],spec.hood[2]);return {x:p.x,y:v.y+spec.hood[1],z:p.z,yaw:look.yaw,pitch:clamp(look.pitch,-.6,.8)};}
  const yawDelta=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a));
 
- const api={SPEC,MODEL,SPOTS,SOLID_PREFIX,KEYS,DRIVE_KEYS,PAD,dead,keyboardInput,gamepadInput,combine,edges,create,forward,collides,pose,step,walkSolids,seat,doorPoint,exitPoint,canEnter,canDrive,chaseCamera,hoodCamera,yawDelta,local,none};
+ const api={SPEC,MODEL,RIG_SPEC,RIG_MODEL,SPOTS,SOLID_PREFIX,KEYS,DRIVE_KEYS,PAD,dead,keyboardInput,gamepadInput,combine,edges,create,forward,collides,pose,step,walkSolids,seat,doorPoint,exitPoint,canEnter,canDrive,chaseCamera,hoodCamera,yawDelta,local,none};
  if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.VoidVehicleRules=api;
 })(globalThis);
