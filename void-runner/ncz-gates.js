@@ -17,6 +17,8 @@
  function mountedActorPositions(people){
   const positions=[];for(const p of people?.values?.()||[]){const n=p?.node;if(!n||n.isDisposed?.()||n.isEnabled?.()!==true||p.esc?.st?.ride==='in-cab')continue;const q=n.position;if(Number.isFinite(q?.x)&&Number.isFinite(q?.z))positions.push({x:q.x,z:q.z});}return positions;
  }
+ // A sealed door alone does not prove that a mounted pedestrian has cleared the lane.
+ function mountedActorInLane(people,Q,quarter){return mountedActorPositions(people).some(p=>!!Q.laneAt(p,quarter));}
  function doorWantsOpen(d,secured,{near=false,strayed=false,inDoorway=false}={},actors=[]){
   const occupied=d.foot&&d.open>.05&&(inDoorway||actors.some(p=>{
    const dx=Math.abs(p.x-d.x),dz=Math.abs(p.z-d.z),along=d.axis==='x'?dz:dx,across=d.axis==='x'?dx:dz;
@@ -277,8 +279,8 @@
     for(const b of sc.beams){if(b.ring){if(b.ring.isEnabled()!==vis){b.ring.setEnabled(vis);b.floorLine.setEnabled(vis);}if(vis){const o=Math.sin(sc.t*1.9+b.phase)*b.reach;b.ring.position.z=b.mid+o;b.floorLine.position.z=b.fmid+o;b.ring.visibility=sc.level;b.floorLine.visibility=sc.level*.6;}}
      else if(b.side){if(b.side.isEnabled()!==vis)b.side.setEnabled(vis);if(vis){b.side.position.z=b.mid+Math.sin(sc.t*2.6+b.phase)*b.reach;b.side.position.y=.75+.55*Math.sin(sc.t*1.7+b.phase);}}}
     if(sc.bar){if(sc.bar.isEnabled()!==vis)sc.bar.setEnabled(vis);if(vis)sc.bar.position.y=sc.h/2+Math.sin(sc.t*2.3)*(sc.h/2-.35);}}}
-  return {tick,doors,scan,quarter,guards,scanners,stats:()=>({gates:Q.gatesOf(quarter).map(g=>g.id),doors:doorList.length,guards:guards.filter(p=>p.node).length,lights:lights.length}),
+  return {tick,doors,scan,quarter,guards,scanners,actorLaneOccupied:()=>mountedActorInLane(actorPeople(),Q,quarter),stats:()=>({gates:Q.gatesOf(quarter).map(g=>g.id),doors:doorList.length,guards:guards.filter(p=>p.node).length,lights:lights.length}),
    dispose(){if(disposed)return;disposed=true;for(const p of guards){try{p.anim?.dispose?.();}catch{}try{p.robot?.dispose?p.robot.dispose():p.node?.dispose?.();}catch{}}for(const l of lights)l.dispose();for(const n of nodes)try{n.dispose(false,false);}catch{}for(const o of own)try{o.dispose();}catch{}own.length=0;}};
  }
- root.VoidGates={build,mountedActorPositions,doorWantsOpen,get STOP_POST(){return Object.fromEntries(root.VoidQuarters.STOPS.map(s=>[s.id,s.post]));}};
+ root.VoidGates={build,mountedActorPositions,mountedActorInLane,doorWantsOpen,get STOP_POST(){return Object.fromEntries(root.VoidQuarters.STOPS.map(s=>[s.id,s.post]));}};
 })(typeof globalThis!=='undefined'?globalThis:this);

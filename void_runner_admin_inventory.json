@@ -61883,7 +61883,7 @@
       "spawn"
     ]
   },
-  "revision": "9ede6cdd635738ee",
+  "revision": "75f7d3741fc2395a",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -75124,43 +75124,43 @@
     },
     {
       "source": "void-runner/chance-encounter-game.js",
-      "line": 71,
+      "line": 101,
       "text": "const api=root.VoidChanceEncounter,sections=api.dialogueSections(run.graph);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-game.js",
-      "line": 72,
+      "line": 102,
       "text": "const byId=new Map(run.graph.dialogue.map(row=>[row.id,row])),controls=[];",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-game.js",
-      "line": 91,
+      "line": 121,
       "text": "try{await root.VoidVoiceClips.speak({characterId:line.speaker,text:line.text,bus:bus.node,recording});}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-game.js",
-      "line": 184,
+      "line": 214,
       "text": ".catch(error=>{if(!waitController.signal.aborted)console.warn('Encounter waiting dialogue:',error);});",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-game.js",
-      "line": 216,
+      "line": 246,
       "text": "[3,'Somewhere a little checkbox says pedestrian detected.'],",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-game.js",
-      "line": 803,
+      "line": 833,
       "text": "const rows=api.dialogueSections(graph)[preview.section];",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-game.js",
-      "line": 805,
+      "line": 835,
       "text": "errors.push(...api.previewSoundProblems(graph,preview.section,rows,new Map(graph.dialogue.map(row=>[row.id,row])),preview.target));",
       "kind": "source-reference"
     },
@@ -83926,7 +83926,7 @@
     "void-runner/catalog-shop.js": "515cec09499bea9b9d9aaffb9b6f03ff8684bcea24d825d85cf70d711c118077",
     "void-runner/chance-crossing.js": "9537b3ac79687f7ae96d5a8520ac431fe0ba2c401cb25010763eadb6733bc19b",
     "void-runner/chance-encounter-editor.js": "0f9bb744602acb011c7334125f7385506e1c00cdb27732fbbb245f21f79fd5b7",
-    "void-runner/chance-encounter-game.js": "7e4a04093c133ae4360bfa1c4eeedc6c4381f150368f5a595388284e309b0614",
+    "void-runner/chance-encounter-game.js": "e8e5d4c783a31dc1c4d005373e289394c3496b19aa6238957164e34732682e60",
     "void-runner/chance-encounter.js": "8b2cbaf5080b881c92e5c1c8b8bf67f75546c2202f645b4c61cd1749a1ab335a",
     "void-runner/character-appearance.js": "ca0215d4a126e1964ea6d217e2eff83af987306a73f5586e5780389d21afe8a9",
     "void-runner/character-assembler.js": "428de97795e2d6dd0add2a0cb608b262da8ec906459076dcf67f29e85cc2e42c",
@@ -84093,8 +84093,8 @@
     "void-runner/ncz-containers.js": "85116b48b6e91853e438ac176f98cee2c2c8c61414f66d6a4b4b911fd4040e1f",
     "void-runner/ncz-food-interactions.js": "5991011d6da0ad76f49edec181e26a0596080c3028d785c60dd65cbef1e479e5",
     "void-runner/ncz-food-stands.js": "8fc0dde859347fde1ef224da33f236fe8493efdefa4dbd76ab3b3862ed2ad6f6",
-    "void-runner/ncz-gate-transit.js": "5ae459e94d440a1a43173ca7dc6b4813e05ca8499d9ce1003b0bc4c0477656be",
-    "void-runner/ncz-gates.js": "5eee790d5405f43b48d1cb47f07cf86d0b05a400ab761bdddbb399b9c8a9fbc2",
+    "void-runner/ncz-gate-transit.js": "02839c935a8f9dd635e9fb56bb7ce928e98eb11ec24c123d6f22482b32285e96",
+    "void-runner/ncz-gates.js": "e23cb704be8e44b8ce8611de0db52d7371732528fa68270876a3195398cb9dad",
     "void-runner/ncz-nightclub.js": "333b3963ce534b64b4eb29c348f3f75bca2b1c5eedda6d5db10702fe747e7eb4",
     "void-runner/ncz-nightlife.js": "cbdf405a66688c0f67da12e4fa3d246de3fbbd35449768875ad36af6a6874987",
     "void-runner/ncz-outskirts-life.js": "499e7eb615081e6575e17d8f357887f2b54f48db480463cd0381ef31a633010b",

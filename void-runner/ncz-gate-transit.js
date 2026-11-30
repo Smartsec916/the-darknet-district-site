@@ -104,10 +104,11 @@
    if(!actorClaim||actorClaim.token!==token)return false;
    actorClaim=null;return true;
   }
-  // Wait for every door to report shut. `still`: the player (or cab) is still where they must be; if not, the checkpoint is called off.
+  // Wait for every door to report shut AND mounted pedestrians to clear the lanes. A sealed door alone is not a clearance receipt.
+  // `still`: the player (or cab) is still where they must be; if not, the checkpoint is called off.
   async function seal(g,still,name,entryDoor){
    g.doors.secure(true);let until=now()+SEAL_MS,told=false,last=g.doors.openness?.()??null;
-   while(!g.doors.closed()){
+   while(!g.doors.closed()||g.actorLaneOccupied?.()){
     if(!still()){g.doors.secure(false);return 'left';}
     const open=g.doors.openness?.()??null;if(open!==null&&last!==null&&open<last-.001){last=open;until=now()+SEAL_MS;}
     if(now()>until){g.doors.secure(false);if(entryDoor)g.doors.release(entryDoor);return 'stuck';}
