@@ -56,18 +56,20 @@ async function main(dir,release) {
     region: 'auto', forcePathStyle: true, requestChecksumCalculation: 'WHEN_REQUIRED',
     maxAttempts: 5, credentials: {accessKeyId: AWS_ACCESS_KEY_ID, secretAccessKey: AWS_SECRET_ACCESS_KEY}
   });
-  async function exists(key) {
+  async function ready(key, type) {
     try {
-      await client.send(new HeadObjectCommand({Bucket: bucket, Key: key}));
-      return true;
+      const metadata = await client.send(new HeadObjectCommand({Bucket: bucket, Key: key}));
+      // HTML must retain its bytes even when it contains a mailto link.
+      return type !== 'text/html' || (metadata.CacheControl || '').split(',').some(value => value.trim().toLowerCase() === 'no-transform');
     } catch (error) {
       if (error.$metadata?.httpStatusCode === 404) return false;
       throw error;
     }
   }
   async function put(key,bytes,type) {
+    const policy = 'public, max-age=31536000, immutable' + (type === 'text/html' ? ', no-transform' : '');
     await client.send(new PutObjectCommand({Bucket: bucket, Key: key, Body: bytes,
-      ContentType: type, CacheControl: 'public, max-age=31536000, immutable'}));
+      ContentType: type, CacheControl: policy}));
   }
   async function verify(key,hash,size) {
     const r=await request(origin+'/'+encode(key));
@@ -92,7 +94,8 @@ async function main(dir,release) {
       const sha256=digest(bytes), key='sha256/'+sha256+'/'+path.posix.basename(name), size=bytes.length;
       if(!uploads.has(key))uploads.set(key,(async()=>{
         // Authenticated lookup avoids caching a public 404 before a new object is written.
-        if(!await exists(key)){await put(key,bytes,assetType(name));uploaded++;}
+        const type = assetType(name);
+        if(!await ready(key,type)){await put(key,bytes,type);uploaded++;}
         await verify(key,sha256,size);
       })());
       await uploads.get(key);entries[name]={key,size,sha256};
@@ -102,7 +105,7 @@ async function main(dir,release) {
   const ordered=Object.fromEntries(Object.keys(entries).sort().map(name=>[name,entries[name]]));
   const data=Buffer.from(JSON.stringify({release,assets:ordered})+'\n'), key='releases/'+release+'/browser-assets.json';
   await put(key,data,'application/json');await verify(key,digest(data),data.length);
-  console.log(Object.keys(ordered).length+' paths verified, '+uploaded+' new objects. '+origin+'/'+key);
+  console.log(Object.keys(ordered).length+' paths verified, '+uploaded+' objects written. '+origin+'/'+key);
 }
 if(require.main===module)main(process.argv[2],process.argv[3]).catch(e=>{console.error(e.message);process.exitCode=1;});
 module.exports={list,assetType};
