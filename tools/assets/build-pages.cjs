@@ -96,7 +96,7 @@ function build(licensed,out,key){
  for(const f of walk(out))if(/\.(vrpak|vrtex)$/.test(f)){const buf=fs.readFileSync(f);if(buf.readUInt32LE(0)!==PACKED)continue;
   const plain=unscramble(buf);
   const rel=path.relative(out,f).split(path.sep).join('/');
-  if(process.env.HARDWIRED_R2_STAGE&&rel==='void-runner/assets/models/crowd/hardwired-ike.vrpak'){
+  if(process.env.HARDWIRED_R2_STAGE&&(rel==='void-runner/assets/models/crowd/hardwired-ike.vrpak'||rel.startsWith('void-runner/assets/models/low-quay/dancers/')||/^void-runner\/assets\/models\/crowd\/npc-(sterling|dash)\.vrpak$/.test(rel))){
    const iv=crypto.createHmac('sha256',key).update('hardwired-r2-iv-v1\0').update(plain).digest().subarray(0,12);
    const data=seal(plain,key,iv),sha256=crypto.createHash('sha256').update(data).digest('hex');
    const name=path.basename(f),entry={key:'sha256/'+sha256+'/'+name,size:data.length,sha256};

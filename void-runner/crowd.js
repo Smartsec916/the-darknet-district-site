@@ -80,6 +80,7 @@
     played by the seat runtime (ncz-street-pair.js FLOOR_MOVE), never offered as a choice in the editors (npc-gestures.js NO). */
  const FLOOR_MOVES=['kneel','cross','knees'].flatMap(p=>['floor-'+p+'-down','floor-'+p+'-up']).concat(['cross','knees'].flatMap(p=>['floor-'+p+'-down-hi','floor-'+p+'-up-hi']));
  for(const k of Object.keys(clips))if(!NO_FLOOR.test(k))clips[k]=[...clips[k],...FLOOR,...FLOOR_MOVES];
+ prepared.push(...[{"id":"street-meat-sterling","asset":"npc-sterling","name":"Sterling","clips":["idle","Walking","talk","look","dance","floor-knees","floor-knees-down","floor-knees-up"]},{"id":"street-meat-dash","asset":"npc-dash","name":"Dash","clips":["idle","Walking","talk","look","dance","floor-knees","floor-knees-down","floor-knees-up"]}]);
  for(const entry of prepared)clips[entry.asset]=entry.clips.slice();
  function registerPublishedModel(asset,names){
   if(!/^npc-upload-[a-f0-9]{32}$/.test(asset)||!Array.isArray(names)||!names.includes('idle'))return;

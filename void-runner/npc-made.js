@@ -338,7 +338,8 @@
   }
   function step(p,dt,cam){const n=p.node;
    // Emergency retreat takes precedence over routine projection and distance culling.
-   const retreat=where.scene==='street'&&root.VoidGateTransit?.actorRetreatStep?.(p.id,n.position,dt,p.c.companionProfile?.personality?.walkSpeed||cfg.speed);
+   const pinned=gatePinned(p);
+   const retreat=pinned&&n.isEnabled()===true&&!n.isDisposed?.()&&root.VoidGateTransit?.actorRetreatStep?.(p.id,n.position,dt,p.c.companionProfile?.personality?.walkSpeed||cfg.speed);
    if(retreat){
     p.s.x=retreat.x;p.s.z=retreat.z;p.s.mode='plan-go';p.s.clip=retreat.clip;p.s.once=false;p.s.device=null;p.s.face=null;
     p.s.lift=0;p.s.zo=0;p.s.step=null;p.s.sub=null;p.s.planKey=null;p.s.itineraryRoute=undefined;p.s.itineraryDone=false;
@@ -349,7 +350,7 @@
    }
    // A live checkpoint lease/recovery owns this node. Do not project a new
    // routine, hide it for distance, or let an escort relocate it during the scan.
-   if(gatePinned(p)){
+   if(pinned){
     p.s.x=n.position.x;p.s.z=n.position.z;p.s.clip='idle';p.s.once=false;p.s.device=null;p.s.face=null;
     p.anim?.setActive?.(true);if(p.anim&&p.clip!=='idle'){p.clip='idle';p.anim.play('idle');}return;
    }

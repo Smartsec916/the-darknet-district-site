@@ -46,10 +46,7 @@ test('every dancer booth has a small white fill under its red key light (owner, 
 
 test('the booth dancers occupy their assigned sides and are staggered on each side',()=>{
  const dancers=CO.WINDOW_DANCERS.map(d=>[d.name,d.slot,CO.WINDOW_ANCHORS.find(a=>a.slot===d.slot)?.side]);
- assert.deepEqual(dancers,[
-  ['Shine','lq-window-01','west'],['Six','lq-window-03','west'],
-  ['Mia','lq-window-14','east'],['Lil Pinky','lq-window-16','east'],['Velvet','lq-window-18','east'],
-  ['Glow','lq-window-20','east'],['Chrome','lq-window-22','east']
- ]);
+ assert.deepEqual(dancers.sort((a,b)=>a[1].localeCompare(b[1])),
+  ["Shine","Cobalt","Six","Copper","Slate","Drift","Rivet","Jet","Alloy","Flint","Voltage","Indigo","Onyx","Mia","Dahlia","Fuchsia","Lumen","Velvet","Cherry","Glow","Zinnia","Chrome","Prism","Orchid","Rouge","Satin"].map((name,i)=>[name,'lq-window-'+String(i+1).padStart(2,'0'),i<13?'west':'east']));
  assert.equal(new Set(CO.WINDOW_DANCERS.map(d=>d.phase)).size,dancers.length);
 });

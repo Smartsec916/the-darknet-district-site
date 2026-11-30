@@ -1721,6 +1721,902 @@
    "source": "iris-ambient.js",
    "note": "owner-approved 21 Nov 2026; Iris's ambient Comms line (store). Recorded with ElevenLabs eleven_v4, one take, sent dry: her android effect is applied live in voice-clips.js."
   },
+  "lace_arrival_watch_sugar_1": {
+   "speaker": "sugar",
+   "text": "Well, somebody's having more fun than I am.",
+   "file": "extra/lace-arrival-watch-sugar-1.ogg",
+   "voice": "Mina - Soothing Storyteller",
+   "voiceId": "gZL79pBTvaNfNPOCXh6n",
+   "source": "chance-encounter-street-tacos.json",
+   "delivery": "[playfully jealous]"
+  },
+  "lace_arrival_watch_sugar_2": {
+   "speaker": "sugar",
+   "text": "Spice, you greedy little bitch.",
+   "file": "extra/lace-arrival-watch-sugar-2.ogg",
+   "voice": "Mina - Soothing Storyteller",
+   "voiceId": "gZL79pBTvaNfNPOCXh6n",
+   "source": "chance-encounter-street-tacos.json",
+   "delivery": "[giggles]"
+  },
+  "lace_arrival_watch_sugar_3": {
+   "speaker": "sugar",
+   "text": "Save some attention for me, sweetheart.",
+   "file": "extra/lace-arrival-watch-sugar-3.ogg",
+   "voice": "Mina - Soothing Storyteller",
+   "voiceId": "gZL79pBTvaNfNPOCXh6n",
+   "source": "chance-encounter-street-tacos.json",
+   "delivery": "[flirty]"
+  },
+  "lace_arrival_watch_sugar_4": {
+   "speaker": "sugar",
+   "text": "And here I thought I was the irresistible one.",
+   "file": "extra/lace-arrival-watch-sugar-4.ogg",
+   "voice": "Mina - Soothing Storyteller",
+   "voiceId": "gZL79pBTvaNfNPOCXh6n",
+   "source": "chance-encounter-street-tacos.json",
+   "delivery": "[pouting]"
+  },
+  "lace_arrival_watch_sugar_5": {
+   "speaker": "sugar",
+   "text": "This is what I get for being the nice girl.",
+   "file": "extra/lace-arrival-watch-sugar-5.ogg",
+   "voice": "Mina - Soothing Storyteller",
+   "voiceId": "gZL79pBTvaNfNPOCXh6n",
+   "source": "chance-encounter-street-tacos.json",
+   "delivery": "[laughs]"
+  },
+  "lace_arrival_watch_sugar_6": {
+   "speaker": "sugar",
+   "text": "Careful, Spice. Your ego's already big enough.",
+   "file": "extra/lace-arrival-watch-sugar-6.ogg",
+   "voice": "Mina - Soothing Storyteller",
+   "voiceId": "gZL79pBTvaNfNPOCXh6n",
+   "source": "chance-encounter-street-tacos.json",
+   "delivery": "[teasing]"
+  },
+  "lace_arrival_watch_sugar_7": {
+   "speaker": "sugar",
+   "text": "I'm beginning to regret advertising the two-for-one special.",
+   "file": "extra/lace-arrival-watch-sugar-7.ogg",
+   "voice": "Mina - Soothing Storyteller",
+   "voiceId": "gZL79pBTvaNfNPOCXh6n",
+   "source": "chance-encounter-street-tacos.json",
+   "delivery": "[playfully]"
+  },
+  "lace_arrival_watch_sugar_8": {
+   "speaker": "sugar",
+   "text": "You two certainly know how to make a girl jealous.",
+   "file": "extra/lace-arrival-watch-sugar-8.ogg",
+   "voice": "Mina - Soothing Storyteller",
+   "voiceId": "gZL79pBTvaNfNPOCXh6n",
+   "source": "chance-encounter-street-tacos.json",
+   "delivery": "[flirty]"
+  },
+  "lace_arrival_watch_sugar_11": {
+   "speaker": "sugar",
+   "text": "How long does a girl have to wait around here?",
+   "file": "extra/lace-arrival-watch-sugar-11.ogg",
+   "voice": "Mina - Soothing Storyteller",
+   "voiceId": "gZL79pBTvaNfNPOCXh6n",
+   "source": "chance-encounter-street-tacos.json",
+   "delivery": "[playfully impatient]"
+  },
+  "lace_arrival_watch_sugar_9": {
+   "speaker": "sugar",
+   "text": "Should've brought popcorn.",
+   "file": "extra/lace-arrival-watch-sugar-9.ogg",
+   "voice": "Mina - Soothing Storyteller",
+   "voiceId": "gZL79pBTvaNfNPOCXh6n",
+   "source": "chance-encounter-street-tacos.json",
+   "delivery": "[giggles]"
+  },
+  "lace_arrival_watch_sugar_10": {
+   "speaker": "sugar",
+   "text": "Next time, I'm rigging the vote.",
+   "file": "extra/lace-arrival-watch-sugar-10.ogg",
+   "voice": "Mina - Soothing Storyteller",
+   "voiceId": "gZL79pBTvaNfNPOCXh6n",
+   "source": "chance-encounter-street-tacos.json",
+   "delivery": "[sarcastically]"
+  },
+  "lace_arrival_watch_sugar_12": {
+   "speaker": "sugar",
+   "text": "Worst loyalty rewards program ever.",
+   "file": "extra/lace-arrival-watch-sugar-12.ogg",
+   "voice": "Mina - Soothing Storyteller",
+   "voiceId": "gZL79pBTvaNfNPOCXh6n",
+   "source": "chance-encounter-street-tacos.json",
+   "delivery": "[laughs]"
+  },
+  "lace_arrival_watch_spice_1": {
+   "speaker": "spice",
+   "text": "Oh, fuck off, Sugar. Nobody likes a show-off.",
+   "file": "extra/lace-arrival-watch-spice-1.ogg",
+   "voice": "Claire - Clear, goofy and fun",
+   "voiceId": "B4wUDSZmHFnxqY60nxXm",
+   "source": "chance-encounter-street-tacos.json",
+   "delivery": "[playfully jealous]"
+  },
+  "lace_arrival_watch_spice_2": {
+   "speaker": "spice",
+   "text": "Having fun, sweetheart? Don't forget about your other hostess.",
+   "file": "extra/lace-arrival-watch-spice-2.ogg",
+   "voice": "Claire - Clear, goofy and fun",
+   "voiceId": "B4wUDSZmHFnxqY60nxXm",
+   "source": "chance-encounter-street-tacos.json",
+   "delivery": "[flirty]"
+  },
+  "lace_arrival_watch_spice_3": {
+   "speaker": "spice",
+   "text": "Apparently, everybody wants dessert before dinner.",
+   "file": "extra/lace-arrival-watch-spice-3.ogg",
+   "voice": "Claire - Clear, goofy and fun",
+   "voiceId": "B4wUDSZmHFnxqY60nxXm",
+   "source": "chance-encounter-street-tacos.json",
+   "delivery": "[sarcastically]"
+  },
+  "lace_arrival_watch_spice_4": {
+   "speaker": "spice",
+   "text": "Look at you two. Absolutely shameless.",
+   "file": "extra/lace-arrival-watch-spice-4.ogg",
+   "voice": "Claire - Clear, goofy and fun",
+   "voiceId": "B4wUDSZmHFnxqY60nxXm",
+   "source": "chance-encounter-street-tacos.json",
+   "delivery": "[laughs]"
+  },
+  "lace_arrival_watch_spice_5": {
+   "speaker": "spice",
+   "text": "Enjoy being the favorite while it lasts.",
+   "file": "extra/lace-arrival-watch-spice-5.ogg",
+   "voice": "Claire - Clear, goofy and fun",
+   "voiceId": "B4wUDSZmHFnxqY60nxXm",
+   "source": "chance-encounter-street-tacos.json",
+   "delivery": "[teasing]"
+  },
+  "lace_arrival_watch_spice_6": {
+   "speaker": "spice",
+   "text": "What am I supposed to do? Check my fucking messages?",
+   "file": "extra/lace-arrival-watch-spice-6.ogg",
+   "voice": "Claire - Clear, goofy and fun",
+   "voiceId": "B4wUDSZmHFnxqY60nxXm",
+   "source": "chance-encounter-street-tacos.json",
+   "delivery": "[playfully impatient]"
+  },
+  "lace_arrival_watch_spice_8": {
+   "speaker": "spice",
+   "text": "You haven't forgotten about the spicy option, have you?",
+   "file": "extra/lace-arrival-watch-spice-8.ogg",
+   "voice": "Claire - Clear, goofy and fun",
+   "voiceId": "B4wUDSZmHFnxqY60nxXm",
+   "source": "chance-encounter-street-tacos.json",
+   "delivery": "[flirty]"
+  },
+  "lace_arrival_watch_spice_11": {
+   "speaker": "spice",
+   "text": "Congratulations, Sugar. You've won the Low Quay popularity contest.",
+   "file": "extra/lace-arrival-watch-spice-11.ogg",
+   "voice": "Claire - Clear, goofy and fun",
+   "voiceId": "B4wUDSZmHFnxqY60nxXm",
+   "source": "chance-encounter-street-tacos.json",
+   "delivery": "[mockingly]"
+  },
+  "lace_arrival_watch_spice_12": {
+   "speaker": "spice",
+   "text": "I'm going to be an absolute menace when it's my turn.",
+   "file": "extra/lace-arrival-watch-spice-12.ogg",
+   "voice": "Claire - Clear, goofy and fun",
+   "voiceId": "B4wUDSZmHFnxqY60nxXm",
+   "source": "chance-encounter-street-tacos.json",
+   "delivery": "[mischievously]"
+  },
+  "lace_arrival_watch_spice_7": {
+   "speaker": "spice",
+   "text": "This is false advertising. We promised two tacos.",
+   "file": "extra/lace-arrival-watch-spice-7.ogg",
+   "voice": "Claire - Clear, goofy and fun",
+   "voiceId": "B4wUDSZmHFnxqY60nxXm",
+   "source": "chance-encounter-street-tacos.json",
+   "delivery": "[chuckles]"
+  },
+  "lace_arrival_watch_spice_9": {
+   "speaker": "spice",
+   "text": "Next time, we're flipping a credit chip.",
+   "file": "extra/lace-arrival-watch-spice-9.ogg",
+   "voice": "Claire - Clear, goofy and fun",
+   "voiceId": "B4wUDSZmHFnxqY60nxXm",
+   "source": "chance-encounter-street-tacos.json",
+   "delivery": "[sarcastically]"
+  },
+  "lace_arrival_watch_spice_10": {
+   "speaker": "spice",
+   "text": "I've had more attention from a vending machine.",
+   "file": "extra/lace-arrival-watch-spice-10.ogg",
+   "voice": "Claire - Clear, goofy and fun",
+   "voiceId": "B4wUDSZmHFnxqY60nxXm",
+   "source": "chance-encounter-street-tacos.json",
+   "delivery": "[laughs]"
+  },
+  "lace_arrival_meat_01": {
+   "speaker": "sterling",
+   "text": "Fancy a street dog? They're pretty generous with the portions around here.",
+   "file": "extra/lace-arrival-meat-01.ogg",
+   "voice": "Giles - Aristocratic British Narrator",
+   "voiceId": "Qnp3tqhQHIbPOCt45v0T",
+   "source": "chance-encounter-street-meat.json"
+  },
+  "lace_arrival_meat_02": {
+   "speaker": "sterling",
+   "text": "Why settle for one when you could have two?",
+   "file": "extra/lace-arrival-meat-02.ogg",
+   "voice": "Giles - Aristocratic British Narrator",
+   "voiceId": "Qnp3tqhQHIbPOCt45v0T",
+   "source": "chance-encounter-street-meat.json"
+  },
+  "lace_arrival_meat_03": {
+   "speaker": "sterling",
+   "text": "You look like someone who appreciates a good sausage.",
+   "file": "extra/lace-arrival-meat-03.ogg",
+   "voice": "Giles - Aristocratic British Narrator",
+   "voiceId": "Qnp3tqhQHIbPOCt45v0T",
+   "source": "chance-encounter-street-meat.json"
+  },
+  "lace_arrival_meat_04": {
+   "speaker": "sterling",
+   "text": "The best meat in Low Quay isn't necessarily on the menu.",
+   "file": "extra/lace-arrival-meat-04.ogg",
+   "voice": "Giles - Aristocratic British Narrator",
+   "voiceId": "Qnp3tqhQHIbPOCt45v0T",
+   "source": "chance-encounter-street-meat.json"
+  },
+  "lace_arrival_meat_05": {
+   "speaker": "sterling",
+   "text": "Don't let the cheap buns fool you. It's what's inside that counts.",
+   "file": "extra/lace-arrival-meat-05.ogg",
+   "voice": "Giles - Aristocratic British Narrator",
+   "voiceId": "Qnp3tqhQHIbPOCt45v0T",
+   "source": "chance-encounter-street-meat.json"
+  },
+  "lace_arrival_meat_06": {
+   "speaker": "sterling",
+   "text": "Something caught your eye, sweetheart?",
+   "file": "extra/lace-arrival-meat-06.ogg",
+   "voice": "Giles - Aristocratic British Narrator",
+   "voiceId": "Qnp3tqhQHIbPOCt45v0T",
+   "source": "chance-encounter-street-meat.json"
+  },
+  "lace_arrival_meat_07": {
+   "speaker": "sterling",
+   "text": "We could recommend a couple of house specials.",
+   "file": "extra/lace-arrival-meat-07.ogg",
+   "voice": "Giles - Aristocratic British Narrator",
+   "voiceId": "Qnp3tqhQHIbPOCt45v0T",
+   "source": "chance-encounter-street-meat.json"
+  },
+  "lace_arrival_meat_08": {
+   "speaker": "sterling",
+   "text": "Hungry? We know somewhere a little more private.",
+   "file": "extra/lace-arrival-meat-08.ogg",
+   "voice": "Giles - Aristocratic British Narrator",
+   "voiceId": "Qnp3tqhQHIbPOCt45v0T",
+   "source": "chance-encounter-street-meat.json"
+  },
+  "lace_arrival_meat_09": {
+   "speaker": "sterling",
+   "text": "The secret menu is reserved for attractive customers.",
+   "file": "extra/lace-arrival-meat-09.ogg",
+   "voice": "Giles - Aristocratic British Narrator",
+   "voiceId": "Qnp3tqhQHIbPOCt45v0T",
+   "source": "chance-encounter-street-meat.json"
+  },
+  "lace_arrival_meat_10": {
+   "speaker": "sterling",
+   "text": "Good company, generous portions. What more could you want?",
+   "file": "extra/lace-arrival-meat-10.ogg",
+   "voice": "Giles - Aristocratic British Narrator",
+   "voiceId": "Qnp3tqhQHIbPOCt45v0T",
+   "source": "chance-encounter-street-meat.json"
+  },
+  "lace_arrival_meat_11": {
+   "speaker": "dash",
+   "text": "Careful. Not everybody can handle a footlong.",
+   "file": "extra/lace-arrival-meat-11.ogg",
+   "voice": "Jay - POV, Storytime & Explainers",
+   "voiceId": "HuzL5SjSLF79ufYBmYgt",
+   "source": "chance-encounter-street-meat.json"
+  },
+  "lace_arrival_meat_12": {
+   "speaker": "dash",
+   "text": "You ordering something or just admiring the merchandise?",
+   "file": "extra/lace-arrival-meat-12.ogg",
+   "voice": "Jay - POV, Storytime & Explainers",
+   "voiceId": "HuzL5SjSLF79ufYBmYgt",
+   "source": "chance-encounter-street-meat.json"
+  },
+  "lace_arrival_meat_13": {
+   "speaker": "dash",
+   "text": "Forget the tacos across the street. Come see what you're missing.",
+   "file": "extra/lace-arrival-meat-13.ogg",
+   "voice": "Jay - POV, Storytime & Explainers",
+   "voiceId": "HuzL5SjSLF79ufYBmYgt",
+   "source": "chance-encounter-street-meat.json"
+  },
+  "lace_arrival_meat_14": {
+   "speaker": "dash",
+   "text": "They charge extra for jumbo here. Fucking capitalism.",
+   "file": "extra/lace-arrival-meat-14.ogg",
+   "voice": "Jay - POV, Storytime & Explainers",
+   "voiceId": "HuzL5SjSLF79ufYBmYgt",
+   "source": "chance-encounter-street-meat.json"
+  },
+  "lace_arrival_meat_15": {
+   "speaker": "dash",
+   "text": "What's the matter? Too much meat on the menu?",
+   "file": "extra/lace-arrival-meat-15.ogg",
+   "voice": "Jay - POV, Storytime & Explainers",
+   "voiceId": "HuzL5SjSLF79ufYBmYgt",
+   "source": "chance-encounter-street-meat.json"
+  },
+  "lace_arrival_meat_16": {
+   "speaker": "dash",
+   "text": "Don't worry. We don't judge your appetite.",
+   "file": "extra/lace-arrival-meat-16.ogg",
+   "voice": "Jay - POV, Storytime & Explainers",
+   "voiceId": "HuzL5SjSLF79ufYBmYgt",
+   "source": "chance-encounter-street-meat.json"
+  },
+  "lace_arrival_meat_17": {
+   "speaker": "dash",
+   "text": "The buns are optional, apparently.",
+   "file": "extra/lace-arrival-meat-17.ogg",
+   "voice": "Jay - POV, Storytime & Explainers",
+   "voiceId": "HuzL5SjSLF79ufYBmYgt",
+   "source": "chance-encounter-street-meat.json"
+  },
+  "lace_arrival_meat_18": {
+   "speaker": "dash",
+   "text": "You've got good taste. You're looking in our direction.",
+   "file": "extra/lace-arrival-meat-18.ogg",
+   "voice": "Jay - POV, Storytime & Explainers",
+   "voiceId": "HuzL5SjSLF79ufYBmYgt",
+   "source": "chance-encounter-street-meat.json"
+  },
+  "lace_arrival_meat_19": {
+   "speaker": "dash",
+   "text": "Two dogs, one customer. Sounds like a profitable evening.",
+   "file": "extra/lace-arrival-meat-19.ogg",
+   "voice": "Jay - POV, Storytime & Explainers",
+   "voiceId": "HuzL5SjSLF79ufYBmYgt",
+   "source": "chance-encounter-street-meat.json"
+  },
+  "lace_arrival_meat_20": {
+   "speaker": "dash",
+   "text": "Corporate regulations say we're supposed to advertise responsibly. Fuck that.",
+   "file": "extra/lace-arrival-meat-20.ogg",
+   "voice": "Jay - POV, Storytime & Explainers",
+   "voiceId": "HuzL5SjSLF79ufYBmYgt",
+   "source": "chance-encounter-street-meat.json"
+  },
+  "lace_arrival_meat_21": {
+   "speaker": "sterling",
+   "text": "Think they've got room for two?",
+   "file": "extra/lace-arrival-meat-21.ogg",
+   "voice": "Giles - Aristocratic British Narrator",
+   "voiceId": "Qnp3tqhQHIbPOCt45v0T",
+   "source": "chance-encounter-street-meat.json"
+  },
+  "lace_arrival_meat_22": {
+   "speaker": "dash",
+   "text": "They haven't even seen the specials yet.",
+   "file": "extra/lace-arrival-meat-22.ogg",
+   "voice": "Jay - POV, Storytime & Explainers",
+   "voiceId": "HuzL5SjSLF79ufYBmYgt",
+   "source": "chance-encounter-street-meat.json"
+  },
+  "lace_arrival_meat_23": {
+   "speaker": "sterling",
+   "text": "Would you recommend the regular or the jumbo?",
+   "file": "extra/lace-arrival-meat-23.ogg",
+   "voice": "Giles - Aristocratic British Narrator",
+   "voiceId": "Qnp3tqhQHIbPOCt45v0T",
+   "source": "chance-encounter-street-meat.json"
+  },
+  "lace_arrival_meat_24": {
+   "speaker": "dash",
+   "text": "Why insult them with the regular?",
+   "file": "extra/lace-arrival-meat-24.ogg",
+   "voice": "Jay - POV, Storytime & Explainers",
+   "voiceId": "HuzL5SjSLF79ufYBmYgt",
+   "source": "chance-encounter-street-meat.json"
+  },
+  "lace_arrival_meat_25": {
+   "speaker": "sterling",
+   "text": "Sugar and Spice are working the other side of the food court again.",
+   "file": "extra/lace-arrival-meat-25.ogg",
+   "voice": "Giles - Aristocratic British Narrator",
+   "voiceId": "Qnp3tqhQHIbPOCt45v0T",
+   "source": "chance-encounter-street-meat.json"
+  },
+  "lace_arrival_meat_26": {
+   "speaker": "dash",
+   "text": "Let them sell their tacos. We've got our own clientele.",
+   "file": "extra/lace-arrival-meat-26.ogg",
+   "voice": "Jay - POV, Storytime & Explainers",
+   "voiceId": "HuzL5SjSLF79ufYBmYgt",
+   "source": "chance-encounter-street-meat.json"
+  },
+  "lace_arrival_meat_27": {
+   "speaker": "sterling",
+   "text": "You know what they say about Between the Buns?",
+   "file": "extra/lace-arrival-meat-27.ogg",
+   "voice": "Giles - Aristocratic British Narrator",
+   "voiceId": "Qnp3tqhQHIbPOCt45v0T",
+   "source": "chance-encounter-street-meat.json"
+  },
+  "lace_arrival_meat_28": {
+   "speaker": "dash",
+   "text": "Best damn meat in the district.",
+   "file": "extra/lace-arrival-meat-28.ogg",
+   "voice": "Jay - POV, Storytime & Explainers",
+   "voiceId": "HuzL5SjSLF79ufYBmYgt",
+   "source": "chance-encounter-street-meat.json"
+  },
+  "lace_arrival_meat_29": {
+   "speaker": "sterling",
+   "text": "Should we offer our new friend the two-for-one special?",
+   "file": "extra/lace-arrival-meat-29.ogg",
+   "voice": "Giles - Aristocratic British Narrator",
+   "voiceId": "Qnp3tqhQHIbPOCt45v0T",
+   "source": "chance-encounter-street-meat.json"
+  },
+  "lace_arrival_meat_30": {
+   "speaker": "dash",
+   "text": "Depends. How adventurous are they?",
+   "file": "extra/lace-arrival-meat-30.ogg",
+   "voice": "Jay - POV, Storytime & Explainers",
+   "voiceId": "HuzL5SjSLF79ufYBmYgt",
+   "source": "chance-encounter-street-meat.json"
+  },
+  "lace_arrival_meat_31": {
+   "speaker": "sterling",
+   "text": "We should probably stop harassing the customers.",
+   "file": "extra/lace-arrival-meat-31.ogg",
+   "voice": "Giles - Aristocratic British Narrator",
+   "voiceId": "Qnp3tqhQHIbPOCt45v0T",
+   "source": "chance-encounter-street-meat.json"
+  },
+  "lace_arrival_meat_32": {
+   "speaker": "dash",
+   "text": "It's called marketing, asshole.",
+   "file": "extra/lace-arrival-meat-32.ogg",
+   "voice": "Jay - POV, Storytime & Explainers",
+   "voiceId": "HuzL5SjSLF79ufYBmYgt",
+   "source": "chance-encounter-street-meat.json"
+  },
+  "lace_arrival_meat_33": {
+   "speaker": "sterling",
+   "text": "Have you ever tried the street tacos across the way?",
+   "file": "extra/lace-arrival-meat-33.ogg",
+   "voice": "Giles - Aristocratic British Narrator",
+   "voiceId": "Qnp3tqhQHIbPOCt45v0T",
+   "source": "chance-encounter-street-meat.json"
+  },
+  "lace_arrival_meat_34": {
+   "speaker": "dash",
+   "text": "Yeah. Personally, I prefer the sausage.",
+   "file": "extra/lace-arrival-meat-34.ogg",
+   "voice": "Jay - POV, Storytime & Explainers",
+   "voiceId": "HuzL5SjSLF79ufYBmYgt",
+   "source": "chance-encounter-street-meat.json"
+  },
+  "lace_arrival_meat_35": {
+   "speaker": "sterling",
+   "text": "Our apartment's just around the corner. Want to join us?",
+   "file": "extra/lace-arrival-meat-35.ogg",
+   "voice": "Giles - Aristocratic British Narrator",
+   "voiceId": "Qnp3tqhQHIbPOCt45v0T",
+   "source": "chance-encounter-street-meat.json"
+  },
+  "lace_arrival_meat_36": {
+   "speaker": "dash",
+   "text": "Better company, no queues, and considerably more privacy.",
+   "file": "extra/lace-arrival-meat-36.ogg",
+   "voice": "Jay - POV, Storytime & Explainers",
+   "voiceId": "HuzL5SjSLF79ufYBmYgt",
+   "source": "chance-encounter-street-meat.json"
+  },
+  "lace_arrival_meat_37": {
+   "speaker": "dash",
+   "text": "We're heading home. You're welcome to come along.",
+   "file": "extra/lace-arrival-meat-37.ogg",
+   "voice": "Jay - POV, Storytime & Explainers",
+   "voiceId": "HuzL5SjSLF79ufYBmYgt",
+   "source": "chance-encounter-street-meat.json"
+  },
+  "lace_arrival_meat_38": {
+   "speaker": "sterling",
+   "text": "Consider it an invitation to the secret menu.",
+   "file": "extra/lace-arrival-meat-38.ogg",
+   "voice": "Giles - Aristocratic British Narrator",
+   "voiceId": "Qnp3tqhQHIbPOCt45v0T",
+   "source": "chance-encounter-street-meat.json"
+  },
+  "lace_arrival_meat_39": {
+   "speaker": "sterling",
+   "text": "How about we continue this conversation somewhere quieter?",
+   "file": "extra/lace-arrival-meat-39.ogg",
+   "voice": "Giles - Aristocratic British Narrator",
+   "voiceId": "Qnp3tqhQHIbPOCt45v0T",
+   "source": "chance-encounter-street-meat.json"
+  },
+  "lace_arrival_meat_40": {
+   "speaker": "dash",
+   "text": "Unless you'd rather spend your evening staring at hotdogs.",
+   "file": "extra/lace-arrival-meat-40.ogg",
+   "voice": "Jay - POV, Storytime & Explainers",
+   "voiceId": "HuzL5SjSLF79ufYBmYgt",
+   "source": "chance-encounter-street-meat.json"
+  },
+  "lace_arrival_meat_41": {
+   "speaker": "sterling",
+   "text": "Right this way, sweetheart.",
+   "file": "extra/lace-arrival-meat-41.ogg",
+   "voice": "Giles - Aristocratic British Narrator",
+   "voiceId": "Qnp3tqhQHIbPOCt45v0T",
+   "source": "chance-encounter-street-meat.json"
+  },
+  "lace_arrival_meat_42": {
+   "speaker": "dash",
+   "text": "Here we are. Make yourself at home.",
+   "file": "extra/lace-arrival-meat-42.ogg",
+   "voice": "Jay - POV, Storytime & Explainers",
+   "voiceId": "HuzL5SjSLF79ufYBmYgt",
+   "source": "chance-encounter-street-meat.json"
+  },
+  "lace_arrival_meat_43": {
+   "speaker": "sterling",
+   "text": "So, who do you like more?",
+   "file": "extra/lace-arrival-meat-43.ogg",
+   "voice": "Giles - Aristocratic British Narrator",
+   "voiceId": "Qnp3tqhQHIbPOCt45v0T",
+   "source": "chance-encounter-street-meat.json"
+  },
+  "lace_arrival_meat_44": {
+   "speaker": "sterling",
+   "text": "Come here, sweetheart.",
+   "file": "extra/lace-arrival-meat-44.ogg",
+   "voice": "Giles - Aristocratic British Narrator",
+   "voiceId": "Qnp3tqhQHIbPOCt45v0T",
+   "source": "chance-encounter-street-meat.json"
+  },
+  "lace_arrival_meat_45": {
+   "speaker": "dash",
+   "text": "Knew you had good taste.",
+   "file": "extra/lace-arrival-meat-45.ogg",
+   "voice": "Jay - POV, Storytime & Explainers",
+   "voiceId": "HuzL5SjSLF79ufYBmYgt",
+   "source": "chance-encounter-street-meat.json"
+  },
+  "lace_arrival_meat_46": {
+   "speaker": "sterling",
+   "text": "See you around the stand.",
+   "file": "extra/lace-arrival-meat-46.ogg",
+   "voice": "Giles - Aristocratic British Narrator",
+   "voiceId": "Qnp3tqhQHIbPOCt45v0T",
+   "source": "chance-encounter-street-meat.json"
+  },
+  "lace_arrival_meat_47": {
+   "speaker": "dash",
+   "text": "Suit yourself. Catch you later.",
+   "file": "extra/lace-arrival-meat-47.ogg",
+   "voice": "Jay - POV, Storytime & Explainers",
+   "voiceId": "HuzL5SjSLF79ufYBmYgt",
+   "source": "chance-encounter-street-meat.json"
+  },
+  "lace_arrival_meat_48": {
+   "speaker": "sterling",
+   "text": "Still with us? We'll wait here.",
+   "file": "extra/lace-arrival-meat-48.ogg",
+   "voice": "Giles - Aristocratic British Narrator",
+   "voiceId": "Qnp3tqhQHIbPOCt45v0T",
+   "source": "chance-encounter-street-meat.json"
+  },
+  "lace_arrival_meat_49": {
+   "speaker": "dash",
+   "text": "Sure. Let's switch.",
+   "file": "extra/lace-arrival-meat-49.ogg",
+   "voice": "Jay - POV, Storytime & Explainers",
+   "voiceId": "HuzL5SjSLF79ufYBmYgt",
+   "source": "chance-encounter-street-meat.json"
+  },
+  "meat_watch_sterling_1": {
+   "speaker": "sterling",
+   "text": "Well, somebody's getting all the attention tonight.",
+   "file": "extra/meat-watch-sterling-1.ogg",
+   "voice": "Giles - Aristocratic British Narrator",
+   "voiceId": "Qnp3tqhQHIbPOCt45v0T",
+   "source": "chance-encounter-street-meat.json",
+   "delivery": "[playfully jealous]"
+  },
+  "meat_watch_sterling_2": {
+   "speaker": "sterling",
+   "text": "Don't forget you've got another handsome option over here.",
+   "file": "extra/meat-watch-sterling-2.ogg",
+   "voice": "Giles - Aristocratic British Narrator",
+   "voiceId": "Qnp3tqhQHIbPOCt45v0T",
+   "source": "chance-encounter-street-meat.json",
+   "delivery": "[flirty]"
+  },
+  "meat_watch_sterling_3": {
+   "speaker": "sterling",
+   "text": "Someone's looking rather pleased with himself.",
+   "file": "extra/meat-watch-sterling-3.ogg",
+   "voice": "Giles - Aristocratic British Narrator",
+   "voiceId": "Qnp3tqhQHIbPOCt45v0T",
+   "source": "chance-encounter-street-meat.json",
+   "delivery": "[chuckles]"
+  },
+  "meat_watch_sterling_4": {
+   "speaker": "sterling",
+   "text": "And here I thought I was the premium special.",
+   "file": "extra/meat-watch-sterling-4.ogg",
+   "voice": "Giles - Aristocratic British Narrator",
+   "voiceId": "Qnp3tqhQHIbPOCt45v0T",
+   "source": "chance-encounter-street-meat.json",
+   "delivery": "[teasing]"
+  },
+  "meat_watch_sterling_6": {
+   "speaker": "sterling",
+   "text": "You two look like you're having way too much fun.",
+   "file": "extra/meat-watch-sterling-6.ogg",
+   "voice": "Giles - Aristocratic British Narrator",
+   "voiceId": "Qnp3tqhQHIbPOCt45v0T",
+   "source": "chance-encounter-street-meat.json",
+   "delivery": "[playfully]"
+  },
+  "meat_watch_sterling_7": {
+   "speaker": "sterling",
+   "text": "Apparently, I'm just here for decorative purposes.",
+   "file": "extra/meat-watch-sterling-7.ogg",
+   "voice": "Giles - Aristocratic British Narrator",
+   "voiceId": "Qnp3tqhQHIbPOCt45v0T",
+   "source": "chance-encounter-street-meat.json",
+   "delivery": "[sarcastically]"
+  },
+  "meat_watch_sterling_8": {
+   "speaker": "sterling",
+   "text": "That smile looks good on you, sweetheart.",
+   "file": "extra/meat-watch-sterling-8.ogg",
+   "voice": "Giles - Aristocratic British Narrator",
+   "voiceId": "Qnp3tqhQHIbPOCt45v0T",
+   "source": "chance-encounter-street-meat.json",
+   "delivery": "[flirty]"
+  },
+  "meat_watch_sterling_9": {
+   "speaker": "sterling",
+   "text": "Next time, I'm choosing who we invite home.",
+   "file": "extra/meat-watch-sterling-9.ogg",
+   "voice": "Giles - Aristocratic British Narrator",
+   "voiceId": "Qnp3tqhQHIbPOCt45v0T",
+   "source": "chance-encounter-street-meat.json",
+   "delivery": "[playfully jealous]"
+  },
+  "meat_watch_sterling_11": {
+   "speaker": "sterling",
+   "text": "He's never going to let me forget this.",
+   "file": "extra/meat-watch-sterling-11.ogg",
+   "voice": "Giles - Aristocratic British Narrator",
+   "voiceId": "Qnp3tqhQHIbPOCt45v0T",
+   "source": "chance-encounter-street-meat.json",
+   "delivery": "[amused]"
+  },
+  "meat_watch_sterling_13": {
+   "speaker": "sterling",
+   "text": "Careful. Compliment him once and he'll remember it for a fucking year.",
+   "file": "extra/meat-watch-sterling-13.ogg",
+   "voice": "Giles - Aristocratic British Narrator",
+   "voiceId": "Qnp3tqhQHIbPOCt45v0T",
+   "source": "chance-encounter-street-meat.json",
+   "delivery": "[teasing]"
+  },
+  "meat_watch_sterling_5": {
+   "speaker": "sterling",
+   "text": "Should've stayed at the hotdog stand. At least there I get tips.",
+   "file": "extra/meat-watch-sterling-5.ogg",
+   "voice": "Giles - Aristocratic British Narrator",
+   "voiceId": "Qnp3tqhQHIbPOCt45v0T",
+   "source": "chance-encounter-street-meat.json",
+   "delivery": "[laughs]"
+  },
+  "meat_watch_sterling_10": {
+   "speaker": "sterling",
+   "text": "So much for the two-for-one special.",
+   "file": "extra/meat-watch-sterling-10.ogg",
+   "voice": "Giles - Aristocratic British Narrator",
+   "voiceId": "Qnp3tqhQHIbPOCt45v0T",
+   "source": "chance-encounter-street-meat.json",
+   "delivery": "[chuckles]"
+  },
+  "meat_watch_sterling_12": {
+   "speaker": "sterling",
+   "text": "I should've brought a beer.",
+   "file": "extra/meat-watch-sterling-12.ogg",
+   "voice": "Giles - Aristocratic British Narrator",
+   "voiceId": "Qnp3tqhQHIbPOCt45v0T",
+   "source": "chance-encounter-street-meat.json",
+   "delivery": "[sighs]"
+  },
+  "meat_watch_sterling_14": {
+   "speaker": "sterling",
+   "text": "Even the vending machines in Low Quay get more attention than me.",
+   "file": "extra/meat-watch-sterling-14.ogg",
+   "voice": "Giles - Aristocratic British Narrator",
+   "voiceId": "Qnp3tqhQHIbPOCt45v0T",
+   "source": "chance-encounter-street-meat.json",
+   "delivery": "[laughs]"
+  },
+  "meat_watch_sterling_15": {
+   "speaker": "sterling",
+   "text": "I could've beaten my high score in Hotel Headshots by now.",
+   "file": "extra/meat-watch-sterling-15.ogg",
+   "voice": "Giles - Aristocratic British Narrator",
+   "voiceId": "Qnp3tqhQHIbPOCt45v0T",
+   "source": "chance-encounter-street-meat.json",
+   "delivery": "[sarcastically]"
+  },
+  "meat_watch_sterling_16": {
+   "speaker": "sterling",
+   "text": "Maybe I should've challenged you to Hotel Headshots instead. At least I'd have a chance of winning.",
+   "file": "extra/meat-watch-sterling-16.ogg",
+   "voice": "Giles - Aristocratic British Narrator",
+   "voiceId": "Qnp3tqhQHIbPOCt45v0T",
+   "source": "chance-encounter-street-meat.json",
+   "delivery": "[laughs]"
+  },
+  "meat_watch_dash_1": {
+   "speaker": "dash",
+   "text": "Oh, for fuck's sake. Look at that smug bastard.",
+   "file": "extra/meat-watch-dash-1.ogg",
+   "voice": "Jay - POV, Storytime & Explainers",
+   "voiceId": "HuzL5SjSLF79ufYBmYgt",
+   "source": "chance-encounter-street-meat.json",
+   "delivery": "[sarcastically]"
+  },
+  "meat_watch_dash_2": {
+   "speaker": "dash",
+   "text": "Enjoy being the house special while it lasts.",
+   "file": "extra/meat-watch-dash-2.ogg",
+   "voice": "Jay - POV, Storytime & Explainers",
+   "voiceId": "HuzL5SjSLF79ufYBmYgt",
+   "source": "chance-encounter-street-meat.json",
+   "delivery": "[playfully jealous]"
+  },
+  "meat_watch_dash_3": {
+   "speaker": "dash",
+   "text": "Don't forget there's a premium option available.",
+   "file": "extra/meat-watch-dash-3.ogg",
+   "voice": "Jay - POV, Storytime & Explainers",
+   "voiceId": "HuzL5SjSLF79ufYBmYgt",
+   "source": "chance-encounter-street-meat.json",
+   "delivery": "[flirty]"
+  },
+  "meat_watch_dash_5": {
+   "speaker": "dash",
+   "text": "Look at Romeo over here.",
+   "file": "extra/meat-watch-dash-5.ogg",
+   "voice": "Jay - POV, Storytime & Explainers",
+   "voiceId": "HuzL5SjSLF79ufYBmYgt",
+   "source": "chance-encounter-street-meat.json",
+   "delivery": "[teasing]"
+  },
+  "meat_watch_dash_7": {
+   "speaker": "dash",
+   "text": "Should I go order another hotdog while I wait?",
+   "file": "extra/meat-watch-dash-7.ogg",
+   "voice": "Jay - POV, Storytime & Explainers",
+   "voiceId": "HuzL5SjSLF79ufYBmYgt",
+   "source": "chance-encounter-street-meat.json",
+   "delivery": "[playfully impatient]"
+  },
+  "meat_watch_dash_10": {
+   "speaker": "dash",
+   "text": "You've got good taste. Not perfect taste, obviously.",
+   "file": "extra/meat-watch-dash-10.ogg",
+   "voice": "Jay - POV, Storytime & Explainers",
+   "voiceId": "HuzL5SjSLF79ufYBmYgt",
+   "source": "chance-encounter-street-meat.json",
+   "delivery": "[flirty]"
+  },
+  "meat_watch_dash_11": {
+   "speaker": "dash",
+   "text": "I'm beginning to think inviting you over was his best idea and my worst.",
+   "file": "extra/meat-watch-dash-11.ogg",
+   "voice": "Jay - POV, Storytime & Explainers",
+   "voiceId": "HuzL5SjSLF79ufYBmYgt",
+   "source": "chance-encounter-street-meat.json",
+   "delivery": "[playfully jealous]"
+  },
+  "meat_watch_dash_12": {
+   "speaker": "dash",
+   "text": "Don't get too comfortable being everybody's favorite.",
+   "file": "extra/meat-watch-dash-12.ogg",
+   "voice": "Jay - POV, Storytime & Explainers",
+   "voiceId": "HuzL5SjSLF79ufYBmYgt",
+   "source": "chance-encounter-street-meat.json",
+   "delivery": "[teasing]"
+  },
+  "meat_watch_dash_4": {
+   "speaker": "dash",
+   "text": "Apparently, I'm the fucking entertainment committee.",
+   "file": "extra/meat-watch-dash-4.ogg",
+   "voice": "Jay - POV, Storytime & Explainers",
+   "voiceId": "HuzL5SjSLF79ufYBmYgt",
+   "source": "chance-encounter-street-meat.json",
+   "delivery": "[laughs]"
+  },
+  "meat_watch_dash_6": {
+   "speaker": "dash",
+   "text": "Congratulations, asshole. You won the sausage popularity contest.",
+   "file": "extra/meat-watch-dash-6.ogg",
+   "voice": "Jay - POV, Storytime & Explainers",
+   "voiceId": "HuzL5SjSLF79ufYBmYgt",
+   "source": "chance-encounter-street-meat.json",
+   "delivery": "[mockingly]"
+  },
+  "meat_watch_dash_8": {
+   "speaker": "dash",
+   "text": "This is why we should've advertised a combo meal.",
+   "file": "extra/meat-watch-dash-8.ogg",
+   "voice": "Jay - POV, Storytime & Explainers",
+   "voiceId": "HuzL5SjSLF79ufYBmYgt",
+   "source": "chance-encounter-street-meat.json",
+   "delivery": "[chuckles]"
+  },
+  "meat_watch_dash_9": {
+   "speaker": "dash",
+   "text": "Next time, we're settling this with a game of Hotel Headshots.",
+   "file": "extra/meat-watch-dash-9.ogg",
+   "voice": "Jay - POV, Storytime & Explainers",
+   "voiceId": "HuzL5SjSLF79ufYBmYgt",
+   "source": "chance-encounter-street-meat.json",
+   "delivery": "[sarcastically]"
+  },
+  "meat_watch_dash_13": {
+   "speaker": "dash",
+   "text": "Between the Buns should sponsor this apartment.",
+   "file": "extra/meat-watch-dash-13.ogg",
+   "voice": "Jay - POV, Storytime & Explainers",
+   "voiceId": "HuzL5SjSLF79ufYBmYgt",
+   "source": "chance-encounter-street-meat.json",
+   "delivery": "[amused]"
+  },
+  "meat_watch_dash_14": {
+   "speaker": "dash",
+   "text": "Great. Another evening of unpaid customer service.",
+   "file": "extra/meat-watch-dash-14.ogg",
+   "voice": "Jay - POV, Storytime & Explainers",
+   "voiceId": "HuzL5SjSLF79ufYBmYgt",
+   "source": "chance-encounter-street-meat.json",
+   "delivery": "[sarcastically]"
+  },
+  "meat_watch_dash_15": {
+   "speaker": "dash",
+   "text": "Should've gone to the fucking arcade.",
+   "file": "extra/meat-watch-dash-15.ogg",
+   "voice": "Jay - POV, Storytime & Explainers",
+   "voiceId": "HuzL5SjSLF79ufYBmYgt",
+   "source": "chance-encounter-street-meat.json",
+   "delivery": "[sighs]"
+  },
+  "meat_watch_dash_16": {
+   "speaker": "dash",
+   "text": "Even Hotel Headshots has a multiplayer option. Just saying.",
+   "file": "extra/meat-watch-dash-16.ogg",
+   "voice": "Jay - POV, Storytime & Explainers",
+   "voiceId": "HuzL5SjSLF79ufYBmYgt",
+   "source": "chance-encounter-street-meat.json",
+   "delivery": "[laughs]"
+  },
   "zen-greeting": {
    "speaker": "zen-zephyr",
    "text": "Welcome, wanderer. The city offers endless answers, yet few know which questions to ask. Tell me, what wisdom do you seek?",

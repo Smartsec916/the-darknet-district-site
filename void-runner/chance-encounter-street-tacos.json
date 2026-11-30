@@ -12,7 +12,7 @@
       "idle": "idle",
       "x": 13.2,
       "y": 0,
-      "z": 437.3,
+      "z": 430.5,
       "yaw": 0,
       "scale": 1
     },
@@ -22,9 +22,9 @@
       "motionSource": "npc-hacker",
       "model": "npc-upload-e8cb7dd3557be035cc730336fedb22c4",
       "idle": "idle",
-      "x": 13.2,
+      "x": 12.3,
       "y": 0,
-      "z": 442.7,
+      "z": 428.8,
       "yaw": 3.141592653589793,
       "scale": 1
     }
@@ -792,11 +792,174 @@
         }
       ],
       "gathering": {
+        "spectator": {
+          "minSeconds": 15,
+          "maxSeconds": 35,
+          "flirtPercent": 80,
+          "playlists": {
+            "sugar": {
+              "flirt": [
+                {
+                  "id": "lace_arrival_watch_sugar_1",
+                  "speaker": "sugar",
+                  "tags": "[playfully jealous]",
+                  "text": "Well, somebody's having more fun than I am."
+                },
+                {
+                  "id": "lace_arrival_watch_sugar_2",
+                  "speaker": "sugar",
+                  "tags": "[giggles]",
+                  "text": "Spice, you greedy little bitch."
+                },
+                {
+                  "id": "lace_arrival_watch_sugar_3",
+                  "speaker": "sugar",
+                  "tags": "[flirty]",
+                  "text": "Save some attention for me, sweetheart."
+                },
+                {
+                  "id": "lace_arrival_watch_sugar_4",
+                  "speaker": "sugar",
+                  "tags": "[pouting]",
+                  "text": "And here I thought I was the irresistible one."
+                },
+                {
+                  "id": "lace_arrival_watch_sugar_5",
+                  "speaker": "sugar",
+                  "tags": "[laughs]",
+                  "text": "This is what I get for being the nice girl."
+                },
+                {
+                  "id": "lace_arrival_watch_sugar_6",
+                  "speaker": "sugar",
+                  "tags": "[teasing]",
+                  "text": "Careful, Spice. Your ego's already big enough."
+                },
+                {
+                  "id": "lace_arrival_watch_sugar_7",
+                  "speaker": "sugar",
+                  "tags": "[playfully]",
+                  "text": "I'm beginning to regret advertising the two-for-one special."
+                },
+                {
+                  "id": "lace_arrival_watch_sugar_8",
+                  "speaker": "sugar",
+                  "tags": "[flirty]",
+                  "text": "You two certainly know how to make a girl jealous."
+                },
+                {
+                  "id": "lace_arrival_watch_sugar_11",
+                  "speaker": "sugar",
+                  "tags": "[playfully impatient]",
+                  "text": "How long does a girl have to wait around here?"
+                }
+              ],
+              "comedy": [
+                {
+                  "id": "lace_arrival_watch_sugar_9",
+                  "speaker": "sugar",
+                  "tags": "[giggles]",
+                  "text": "Should've brought popcorn."
+                },
+                {
+                  "id": "lace_arrival_watch_sugar_10",
+                  "speaker": "sugar",
+                  "tags": "[sarcastically]",
+                  "text": "Next time, I'm rigging the vote."
+                },
+                {
+                  "id": "lace_arrival_watch_sugar_12",
+                  "speaker": "sugar",
+                  "tags": "[laughs]",
+                  "text": "Worst loyalty rewards program ever."
+                }
+              ]
+            },
+            "spice": {
+              "flirt": [
+                {
+                  "id": "lace_arrival_watch_spice_1",
+                  "speaker": "spice",
+                  "tags": "[playfully jealous]",
+                  "text": "Oh, fuck off, Sugar. Nobody likes a show-off."
+                },
+                {
+                  "id": "lace_arrival_watch_spice_2",
+                  "speaker": "spice",
+                  "tags": "[flirty]",
+                  "text": "Having fun, sweetheart? Don't forget about your other hostess."
+                },
+                {
+                  "id": "lace_arrival_watch_spice_3",
+                  "speaker": "spice",
+                  "tags": "[sarcastically]",
+                  "text": "Apparently, everybody wants dessert before dinner."
+                },
+                {
+                  "id": "lace_arrival_watch_spice_4",
+                  "speaker": "spice",
+                  "tags": "[laughs]",
+                  "text": "Look at you two. Absolutely shameless."
+                },
+                {
+                  "id": "lace_arrival_watch_spice_5",
+                  "speaker": "spice",
+                  "tags": "[teasing]",
+                  "text": "Enjoy being the favorite while it lasts."
+                },
+                {
+                  "id": "lace_arrival_watch_spice_6",
+                  "speaker": "spice",
+                  "tags": "[playfully impatient]",
+                  "text": "What am I supposed to do? Check my fucking messages?"
+                },
+                {
+                  "id": "lace_arrival_watch_spice_8",
+                  "speaker": "spice",
+                  "tags": "[flirty]",
+                  "text": "You haven't forgotten about the spicy option, have you?"
+                },
+                {
+                  "id": "lace_arrival_watch_spice_11",
+                  "speaker": "spice",
+                  "tags": "[mockingly]",
+                  "text": "Congratulations, Sugar. You've won the Low Quay popularity contest."
+                },
+                {
+                  "id": "lace_arrival_watch_spice_12",
+                  "speaker": "spice",
+                  "tags": "[mischievously]",
+                  "text": "I'm going to be an absolute menace when it's my turn."
+                }
+              ],
+              "comedy": [
+                {
+                  "id": "lace_arrival_watch_spice_7",
+                  "speaker": "spice",
+                  "tags": "[chuckles]",
+                  "text": "This is false advertising. We promised two tacos."
+                },
+                {
+                  "id": "lace_arrival_watch_spice_9",
+                  "speaker": "spice",
+                  "tags": "[sarcastically]",
+                  "text": "Next time, we're flipping a credit chip."
+                },
+                {
+                  "id": "lace_arrival_watch_spice_10",
+                  "speaker": "spice",
+                  "tags": "[laughs]",
+                  "text": "I've had more attention from a vending machine."
+                }
+              ]
+            }
+          }
+        },
         "positions": [
           {
             "name": "Top",
             "hostMotion": "PgF",
-            "playerMotion": "PgF"
+            "playerMotion": "PgM"
           },
           {
             "name": "Bottom",

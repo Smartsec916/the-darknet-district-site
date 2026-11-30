@@ -355,11 +355,37 @@ def validate(graph):
 def refs(db):
     return db.collection('vr_chance_encounters')
 
+BUILTIN_CAST = ('street-tacos', 'street-meat')
+
+
+def cast_seed(identity):
+    if identity in BUILTIN_CAST:
+        return json.loads((Path(__file__).parent / 'void-runner' /
+                           ('chance-encounter-' + identity + '.json')).read_text(encoding='utf-8'))
+
+
+def register_cast_seed(db, identity):
+    """Reserve the built-in home on first activation, respecting all editor revisions."""
+    from firebase_admin import firestore
+    from void_runner_properties import update_encounter_homes
+    ref = refs(db).document(identity)
+
+    @firestore.transactional
+    def register(tx):
+        if ref.get(transaction=tx).exists:
+            return
+        graph = cast_seed(identity)
+        update_encounter_homes(db, tx, 'void-runner', identity, graph)
+        tx.set(ref, dict(id=identity, draft=graph, live=graph, revision=1, liveRevision=1))
+    register(db.transaction())
+
 
 def catalog(db, developer=False):
     entries = []
+    known = set()
     for snapshot in refs(db).stream():
         record = snapshot.to_dict()
+        known.add(record.get('id'))
         for version in ('live', 'draft'):
             graph = record.get(version) or {}
             if graph.get('id') == 'dropped-cardkey' and graph.get('name') == 'The Dropped Cardkey':
@@ -368,6 +394,10 @@ def catalog(db, developer=False):
             entries.append(record)
         elif record.get('live', {}).get('enabled'):
             entries.append(record['live'])
+    for identity in BUILTIN_CAST:
+        if identity not in known:
+            graph = cast_seed(identity)
+            entries.append(dict(id=identity, revision=0, draft=graph, live=graph) if developer else graph)
     return {'encounters': entries}
 
 
@@ -503,6 +533,8 @@ def opportunity(db, uid, body):
     position = body.get('position') or {}
     if not isinstance(position, dict) or not all(_num(position.get(k), -100000, 100000) for k in ('x', 'z')):
         raise DraftError('Street position is required.')
+    if identity in BUILTIN_CAST and not refs(db).document(identity).get().exists:
+        register_cast_seed(db, identity)
     ref = db.collection('vr_encounter_runs').document(items._tag(uid+'/'+identity))
     now = int(time.time())
     roll = secrets.randbelow(1000000) / 10000

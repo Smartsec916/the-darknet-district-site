@@ -47,14 +47,29 @@ async function request(url, options={}) {
   }
 }
 async function main(dir,release) {
-  const account=process.env.CLOUDFLARE_ACCOUNT_ID, token=process.env.CLOUDFLARE_API_TOKEN;
-  if(!/^[a-f0-9]{32}$/i.test(account||'') || !token) throw Error('Configure CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN in GitHub Actions secrets.');
+  const {CLOUDFLARE_ACCOUNT_ID: account, AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY} = process.env;
+  if(!/^[a-f0-9]{32}$/i.test(account||'') || !AWS_ACCESS_KEY_ID || !AWS_SECRET_ACCESS_KEY) throw Error('Missing R2 account or bucket credentials.');
   if(!/^\d+-\d+$/.test(release)) throw Error('Expected Pages run and attempt.');
-  const api='https://api.cloudflare.com/client/v4/accounts/'+account+'/r2/buckets/'+bucket+'/objects/';
-  const auth={Authorization:'Bearer '+token};
+  const {S3Client, HeadObjectCommand, PutObjectCommand} = require('@aws-sdk/client-s3');
+  const client = new S3Client({
+    endpoint: 'https://' + account + '.r2.cloudflarestorage.com',
+    region: 'auto', forcePathStyle: true, requestChecksumCalculation: 'WHEN_REQUIRED',
+    maxAttempts: 5, credentials: {accessKeyId: AWS_ACCESS_KEY_ID, secretAccessKey: AWS_SECRET_ACCESS_KEY}
+  });
+  async function ready(key, type) {
+    try {
+      const metadata = await client.send(new HeadObjectCommand({Bucket: bucket, Key: key}));
+      // HTML must retain its bytes even when it contains a mailto link.
+      return type !== 'text/html' || (metadata.CacheControl || '').split(',').some(value => value.trim().toLowerCase() === 'no-transform');
+    } catch (error) {
+      if (error.$metadata?.httpStatusCode === 404) return false;
+      throw error;
+    }
+  }
   async function put(key,bytes,type) {
-    const response=await request(api+encode(key),{method:'PUT',headers:{...auth,'Content-Type':type,'Cache-Control':'public, max-age=31536000, immutable'},body:bytes});
-    if(!response.ok || !(await response.json()).success) throw Error('Upload failed '+response.status+' '+key);
+    const policy = 'public, max-age=31536000, immutable' + (type === 'text/html' ? ', no-transform' : '');
+    await client.send(new PutObjectCommand({Bucket: bucket, Key: key, Body: bytes,
+      ContentType: type, CacheControl: policy}));
   }
   async function verify(key,hash,size) {
     const r=await request(origin+'/'+encode(key));
@@ -79,10 +94,8 @@ async function main(dir,release) {
       const sha256=digest(bytes), key='sha256/'+sha256+'/'+path.posix.basename(name), size=bytes.length;
       if(!uploads.has(key))uploads.set(key,(async()=>{
         // Authenticated lookup avoids caching a public 404 before a new object is written.
-        const check=await request(api+encode(key),{headers:auth});
-        await check.body?.cancel();
-        if(check.status===404){await put(key,bytes,assetType(name));uploaded++;}
-        else if(!check.ok)throw Error('R2 lookup HTTP '+check.status+' '+key);
+        const type = assetType(name);
+        if(!await ready(key,type)){await put(key,bytes,type);uploaded++;}
         await verify(key,sha256,size);
       })());
       await uploads.get(key);entries[name]={key,size,sha256};
@@ -92,7 +105,7 @@ async function main(dir,release) {
   const ordered=Object.fromEntries(Object.keys(entries).sort().map(name=>[name,entries[name]]));
   const data=Buffer.from(JSON.stringify({release,assets:ordered})+'\n'), key='releases/'+release+'/browser-assets.json';
   await put(key,data,'application/json');await verify(key,digest(data),data.length);
-  console.log(Object.keys(ordered).length+' paths verified, '+uploaded+' new objects. '+origin+'/'+key);
+  console.log(Object.keys(ordered).length+' paths verified, '+uploaded+' objects written. '+origin+'/'+key);
 }
 if(require.main===module)main(process.argv[2],process.argv[3]).catch(e=>{console.error(e.message);process.exitCode=1;});
 module.exports={list,assetType};

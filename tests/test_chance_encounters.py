@@ -86,8 +86,8 @@ class ChanceTests(unittest.TestCase):
         self.assertEqual(record['draft']['name'], 'Newer saved draft')
         snapshot = encounters.refs(self.db).document(self.graph['id']).get()
         with patch.object(fixtures.Collection, 'stream', return_value=[snapshot], create=True):
-            self.assertEqual(encounters.catalog(self.db)['encounters'], [])
-            self.assertEqual(encounters.catalog(self.db, developer=True)['encounters'], [record])
+            self.assertEqual({g['id'] for g in encounters.catalog(self.db)['encounters']}, set(encounters.BUILTIN_CAST))
+            self.assertIn(record, encounters.catalog(self.db, developer=True)['encounters'])
         self.assertEqual(self.edit('publish', 3)['liveRevision'], 4)
 
     def test_chance_bounds_survive_publication_and_stay_in_their_own_playlist(self):
