@@ -158,6 +158,12 @@
   ['vale','Vale','Corporate','Tie comes off as soon as the rail doors close.'],
   ['mox','Mox','Punk','Kite keeps trying to get the DJ to play his demo.'],
   ['kite','Kite','Punk','See the stitching on this jacket? Mox did that by hand.'],
+  ['nella','Nella','Worker','Somebody changed all the loading bay numbers again. I need dinner.'],
+  ['bram','Bram','Worker','The west docks run all night. Luckily, so does that grill.'],
+  ['opal','Opal','Android','I can remember every set the club has ever played. I still like surprises.'],
+  ['flux','Flux','Android','Opal says I count the beat out loud. Occupational hazard.'],
+  ['maude','Maude','Older','They put up a new sign every year. The grill still smells exactly the same.'],
+  ['orrin','Orrin','Older','I met Maude on this platform. We both missed our train.']
  ];
  const compliments=[
   ['You make overtime look almost appealing.','Then let me buy you dinner off the clock.'],
@@ -332,7 +338,7 @@
         root.VoidAudio?.speak(actor.name,words,false,true,true);
         actor.flirtAfter=time+100;mate.flirtAfter=Math.max(mate.flirtAfter||0,time+4.5);
        }
-      }else if(actor.wait<2&&!actor.waitedForMate){actor.wait=32;actor.waitedForMate=true;}
+      }else if(actor.wait<2&&!actor.waitedForMate){actor.wait=mate?.node&&actor.style==='Older'?150:32;actor.waitedForMate=true;}
      }else actor.waitedForMate=false;
      const pose=moving?'Walking':stopped||chatting||actor.wait>3&&stop.order?'talk':stop.activity==='watching'?'watch':'idle';
      actor.node.metadata.activity=moving?'walking':chatting?'flirting':stop.activity||'standing';
