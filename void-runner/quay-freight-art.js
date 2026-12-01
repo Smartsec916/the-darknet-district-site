@@ -114,9 +114,9 @@
   g.fillStyle='#bebbb6';g.fillRect(0,0,256,256);
   for(let i=0;i<6600;i++){g.fillStyle=rand()<.5?'rgba(10,16,22,.17)':'rgba(255,250,230,.19)';g.fillRect(rand()*256,rand()*256,1+rand()*2,1);}
   grain.update();roadSeal.albedoTexture=grain;roadSeal.metallicF0Factor=.16;asphalt.albedoTexture=grain;concrete.albedoTexture=grain;
-  function box(m,x,y,z,w,h,d,ry=0,rz=0){
+  function box(m,x,y,z,w,h,d,ry=0,rz=0,rx=0){
    const key=m.name+':'+Math.floor(x/128);if(!batches.has(key))batches.set(key,{m,matrices:[]});
-   const a=B.Matrix.Compose(new B.Vector3(w,h,d),B.Quaternion.RotationYawPitchRoll(ry,0,rz),new B.Vector3(x,y,z));
+   const a=B.Matrix.Compose(new B.Vector3(w,h,d),B.Quaternion.RotationYawPitchRoll(ry,rx,rz),new B.Vector3(x,y,z));
    batches.get(key).matrices.push(...a.m);
   }
   function sign(text,x,y,z,w,h,yaw=0,largeType=false){
@@ -197,11 +197,11 @@
    sign('INBOUND MANIFESTS',-5,3.4,8.9,7,.9);box(glass,-5,2.5,8.93,8,2,.09);
   }
   function buildRoad(pts,branch){
-   const first=pts[0].s,last=pts.at(-1).s,at=branch?.at||A.road;
+   const first=pts[0].s,last=pts.at(-1).s,at=branch?.at||A.road,outer=branch===A.highlands;
    // The old industrial shoreline runs below the viaduct. Gantry cranes and
    // tank farms give the unlit water a visible scale from the driver's seat.
    for(let s=first+96;s<last;s+=144){
-    if(branch&&s<200)continue;
+    if(outer||(branch&&s<200))continue;
     const p=at(s),side=(s-first)%288===96?1:-1,shore=p.z+(branch?.dz?0:side*(105+rand()*48)),top=-10+rand()*18;
     if(branch?.dz)p.x+=side*(105+rand()*48);
     box(dark,p.x,-28,shore,110,26,45);box(steel,p.x,-14,shore,48,5,18);
@@ -223,8 +223,12 @@
     }
    }
    pts.forEach((p,i)=>{
-    if(branch?(p.s>0&&p.s<branch.check&&(p.s%200===0||p.s===branch.check-80)):A.markerStations.has(p.s))for(const dir of [-1,1]){
-     const marker=branch?{label:'NEXT LOCATION',metres:dir===1?branch.check-p.s:p.s}:A.nextMarker(p.s,dir===1);if(!marker)continue;
+    for(const dir of [-1,1]){
+     let marker;
+     if(outer)marker=branch.marker(p.s,dir===1);
+     else if(branch){if(p.s>0&&p.s<branch.check&&(p.s%200===0||p.s===branch.check-80))marker={label:'NEXT LOCATION',metres:dir===1?branch.check-p.s:p.s};}
+     else if(A.markerStations.has(p.s))marker=A.nextMarker(p.s,dir===1);
+     if(!marker)continue;
      const place=at(p.s,dir*11.4),yaw=Math.atan2(-p.nz*dir,p.nx*dir);
      box(steel,place.x,1.45,place.z,.15,2.9,.2,yaw);
      sign(marker.label+'   '+marker.metres+' m',place.x,3.4,place.z,5.4,1.02,yaw);
@@ -233,6 +237,8 @@
     box(steel,cx,-1.15,cz,20,2.15,8.2,angle);
     if(i%2===0)box(line,cx,.034,cz,.22,.038,5,angle);
     for(const n of [-1,1]){
+     if(outer&&n===1&&p.s>=3792&&p.s<4272)continue;
+     if(outer&&id===A.highlands.sea&&p.s>=A.highlands.end-64)continue;
      if(lot&&n===1&&Math.abs(p.s-760)<44)continue;
      if(id===A.WEST&&n===1&&((!branch&&p.s>=A.LENGTH-24)||(branch?.key==='straight'&&p.s<24)))continue;
      if(branch?.dz&&id===A.WEST&&p.s<16)continue;
@@ -246,7 +252,8 @@
   }
   if(indoor)hall();else{
    // One water plane covers both arms of the fork without overlapping surfaces.
-   const basinCenter=lot?A.road(600):A.end;box(water,basinCenter.x,-43,basinCenter.z+220,3100,.6,2400);
+   const high=A.highlands,range=high.ranges[id];
+   const basinCenter=range?high.at((range[0]+range[1])/2):lot?A.road(600):A.end;box(water,basinCenter.x,-43,basinCenter.z+180,range?range[1]-range[0]+1200:3100,.6,2400);
    if(lot)apron();
    if(lot||id===A.WEST){
     buildRoad(A.stations.filter(p=>p.s>=(lot?0:A.CHECK-32)&&p.s<=(lot?A.CHECK+32:A.LENGTH)));
@@ -262,8 +269,18 @@
     const x=A.end.x+32,z=A.end.z+9.6;
     box(steel,x,2.9,z,.24,5.8,.24);sign('01  →',x,6.6,z,6.8,1.65,-Math.PI/2,true);
    }
+   if(range){
+    buildRoad(high.stations.filter(p=>p.s>=range[0]&&p.s<=range[1]),high);
+    const gates=[0,...high.gates.map(g=>g.s)].filter(s=>s>=range[0]&&s<=range[1]);
+    for(const s of gates){const p=high.at(s);portal(p.x,p.z,19,'VEHICLE INSPECTION',true);}
+    if(id===high.island)root.VoidQuaySolarField.build(high,{B,scene,world,material,box,lamp,sign,rand,steel,dark,concrete,asphalt,amber,glass,grain});
+    if(id===high.sea){const p=high.at(high.end-32);box(roadSeal,p.x,-.18,p.z,64,.32,46);
+     for(const side of [-23,23])box(concrete,p.x,.5,p.z+side,64,1,.45);
+     box(concrete,p.x-32,.5,p.z,.45,1,46);
+    }
+   }
    for(const b of A.branches){
-    if(id!==A.WEST&&id!==b.sector)continue;
+    if(range||id!==A.WEST&&id!==b.sector)continue;
     const beyond=id===b.sector,start=beyond?b.check-32:(b.dz?8:0),finish=beyond?b.length:b.check+32;
     buildRoad(b.stations.filter(p=>p.s>=start&&p.s<=finish),b);
     const gate=b.at(b.check);portal(gate.x,gate.z,19,'VEHICLE INSPECTION',!b.dz);

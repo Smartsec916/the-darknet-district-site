@@ -65331,7 +65331,7 @@
       "spawn"
     ]
   },
-  "revision": "87c12af25c31b425",
+  "revision": "5e4cdc1c5f60cc6e",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -87761,8 +87761,10 @@
     "void-runner/preparation.js": "488475633495762419719b2875b689feb9d29cf9db45239de74b34d04787c407",
     "void-runner/progression.js": "07a3023e2607df4cbb5c3ecdc9ad97d2f88cc59bd1f6cea1419421e2d678a574",
     "void-runner/prologue-integration.js": "4f9b1b8dd7b36b40569bc97eee05a78c0e8d767ab709d72b664439d81cbadb6c",
-    "void-runner/quay-freight-art.js": "2a41354309261a64f9b1f86f26417e2d98e550d8b1fa34e0e6b00c2bb58eccb2",
-    "void-runner/quay-freight-road.js": "c80941a900451e945efb26a741686f7bd0baf5b125a97c2edcce4f2d2b8618c6",
+    "void-runner/quay-freight-art.js": "23befdfae6bd5e88ef199c214239e856c91e8d9494ad806eb7784089dcc2b1d6",
+    "void-runner/quay-freight-road.js": "c915e0ad54317a1ba9ea2a48f3f00123e88f4ad5027417e516bb220c164d44a0",
+    "void-runner/quay-solar-field.js": "90fd37e4a754bf101436c7dd0ae1c5d70aee100e335d2b93793ec29b96276767",
+    "void-runner/quay-west-highlands.js": "d7bac9b061ffbf53eaeadff49f2657d91b9acc7075ee1d472212d582589683f5",
     "void-runner/radio.js": "a9d04c53cfb34748f9c30054ffdb28f02a5fb87114883c71149b691e0ff5c313",
     "void-runner/relay-radio.js": "bc9a3967eb832f5d5a4d61927de3d5a88f610d23bb274064e90e98fc0761020d",
     "void-runner/relay-screens.js": "64da1a6937cd486085d4d3297d3fbb9c32bb68bba1dc7ce34c3e6c079f3e6aff",

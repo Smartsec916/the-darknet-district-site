@@ -66,3 +66,20 @@ test('both fork approaches fit a loaded rig and cross only their own inspection 
   assert.equal(vehicles.collides(x,z,-Math.PI/2+a,{inBounds:(x,z,r)=>freight.deck(freight.WEST,x,z,r)},loaded),false,'turn '+deg);
  }
 });
+
+test('the west extension carries the trailer through the winding section, island checkpoints and solar service lot',()=>{
+ const h=freight.highlands,loaded={...vehicles.RIG_SPEC,circles:[-13.6,-12,-10,-8,-6,...vehicles.RIG_SPEC.circles]};
+ assert.equal(h.gates[0].s,2000);
+ for(const [id,[start,finish]] of Object.entries(h.ranges)){
+  const layout=freight.layout(id);
+  for(let s=start+24;s<=finish-24;s+=8)for(const dir of [-1,1]){
+   const p=h.at(s,dir*4);
+   assert.ok(!vehicles.collides(p.x,p.z,Math.atan2(-p.nz,p.nx)+(dir<0?Math.PI:0),{inBounds:layout.walkable,solids:layout.solids},loaded),'station '+s);
+  }
+ }
+ assert.ok(h.height(2700,0)<-43&&Math.abs(h.height(3000,0))<.2);
+ assert.ok(h.height(3220,80)>25&&h.height(4680,-80)>25&&h.height(5200,0)<-43);
+ const lot=freight.layout(h.island);
+ for(let side=4;side<60;side++){const p=h.at(4100,side);assert.ok(!explorer.blocked(p.x,p.z,lot));}
+ for(const a of h.arrays.concat(h.buildings)){const p=h.at(a.s,a.side);assert.ok(explorer.blocked(p.x,p.z,lot));}
+});
