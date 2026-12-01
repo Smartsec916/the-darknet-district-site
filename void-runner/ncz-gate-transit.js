@@ -231,17 +231,14 @@
   function endActorSourceSeal(s){
    if(actorSeal!==s)return false;
    const c=s.claim,g=gates();
-   // A newly mounted controller is never ours to unlock.
-   if(g!==c.g||here()!==c.request.from){actorSeal=null;return true;}
-   // If another scanner unexpectedly owns the doors, retain the pin and defer
-   // cleanup until idle. Never unlock somebody else's scan.
    s.phase='RECOVERY';
-   // Stop only this transaction's scanner before even considering door unlock.
-   // A foreign/replacement active scanner still blocks recovery.
+   // Stop only this transaction's scanner on the original controller before
+   // dropping stale scope. Never command doors on a detached controller.
    if(s.scanToken){
-    try{g.endActorScan(c.request.lane,s.scanToken);}catch{return false;}
+    try{c.g.endActorScan(c.request.lane,s.scanToken);}catch{return false;}
     s.scanToken=null;
    }
+   if(g!==c.g||here()!==c.request.from){actorSeal=null;return true;}
    if(!allScannersIdle(g))return false;
    try{g.doors.secure(false);if(g.doors.secured!==false)return false;}catch{return false;}
    actorSeal=null;rememberRecovery(c,g);return true;

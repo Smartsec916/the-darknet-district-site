@@ -8,15 +8,16 @@ function world(physical=false,scanAllowed){
  let clock=0,blocked=false;const doors={secured:false,list:[],closed:()=>doors.list.every(d=>d.open<=.02),secure:()=>calls.push('secure'),release:(id,seconds)=>{calls.push(['release',id,seconds]);return true;}};
  const actors=new Map(['iris','rook'].map(id=>[id,{position:point(entry,from)}]));
  const g={quarter:from,doors,actorPosition:id=>{const node=actors.get(id);return node?{...node.position,identity:node}:null;},scanners:new Map([[L.key,{on:false}]]),scan:()=>calls.push('scan')};
+ let mounted=g;
  const mount=q=>{loc.quarter=g.quarter=q;doors.list=['lo','hi'].map(end=>({id:L.doors[end].id,can:Q.openable(L,end,q),open:0}));loc.solids=physical?Q.solids(q):doors.list.map(d=>({id:d.id,open:false}));};
  mount(from);
- const ctl=T.create({Q,actorScanAllowed:scanAllowed,now:()=>clock,location:()=>loc,walker:()=>me,mode:()=>'walking',gates:()=>g,actorBlocked:(x,z)=>blocked||(physical&&E.blocked(x,z,loc)),enterWalking:()=>calls.push('exchange'),save:()=>calls.push('save')});
+ const ctl=T.create({Q,actorScanAllowed:scanAllowed,now:()=>clock,location:()=>loc,walker:()=>me,mode:()=>'walking',gates:()=>mounted,actorBlocked:(x,z)=>blocked||(physical&&E.blocked(x,z,loc)),enterWalking:()=>calls.push('exchange'),save:()=>calls.push('save')});
  const observe=(position,patch={})=>ctl.observeActorGate({lane:L.key,from,to,position,...patch});
  // Move the simulated physical node explicitly before requesting a lease for that position.
  const claim=req=>{actors.get(req.actor).position={...req.position};return ctl.claimActorGate(req);};
  const refresh=(token,p)=>{actors.get('iris').position={...p};return ctl.refreshActorGateClaim(token,p);};
  const request=(token,p)=>{actors.get('iris').position={...p};return ctl.requestActorGateEntry(token,p);};
- return {loc,me,g,doors,calls,mount,observe,ctl,actors,claim,refresh,request,block:v=>{blocked=v;},advance:ms=>{clock+=ms;}};
+ return {loc,me,g,doors,calls,mount,replaceController:next=>{mounted=next;},observe,ctl,actors,claim,refresh,request,block:v=>{blocked=v;},advance:ms=>{clock+=ms;}};
 }
 test('real gate geometry observes mounted source, centre and destination without moving the player',()=>{
  const w=world(),start=w.observe(point(entry,from));
@@ -553,4 +554,35 @@ test('NPC source scan fails closed if insufficient time remains or actuator is m
   assert.equal(start(),false);assert.equal(w.ctl.actorSourceSealState,'IDLE');
   assert.equal(w.g.scanners.get(L.key).on,false);assert.equal(w.doors.secured,false);
  }
+});
+
+test('NPC scan cleanup stops the original actuator when the quarter changes without commanding doors',()=>{
+ const {w,start}=sourceScanFixture();assert.equal(start(),true);
+ const scanner=w.g.scanners.get(L.key);
+ w.mount(to);w.ctl.tick();
+ assert.equal(scanner.on,false);
+ assert.equal(w.ctl.actorSourceSealState,'IDLE');
+ assert.deepEqual(w.calls.slice(1),[['secure',true]]);
+});
+for(const replaced of [false,true]){
+ test('detached NPC scan preserves replacement controller and '+(replaced?'replacement lane scanner':'original door state'),()=>{
+  const {w,start}=sourceScanFixture();assert.equal(start(),true);
+  const original=w.g.scanners.get(L.key),replacement={on:true},other={on:true};
+  if(replaced)w.g.scanners.set(L.key,replacement);
+  const next={quarter:from,scanners:new Map([[L.key,other]]),doors:{secure:()=>assert.fail('new controller doors touched')},endActorScan:()=>assert.fail('new controller scanner touched')};
+  w.replaceController(next);w.ctl.tick();
+  assert.equal(w.ctl.actorSourceSealState,'IDLE');
+  assert.equal((replaced?replacement:original).on,replaced);
+  assert.equal(other.on,true);assert.deepEqual(w.calls.slice(1),[['secure',true]]);
+ });
+}
+test('detached NPC scan cleanup failure retains ownership until exact actuator retry',()=>{
+ const {w,start}=sourceScanFixture();assert.equal(start(),true);
+ const original=w.g.scanners.get(L.key),stop=w.g.endActorScan;
+ w.g.endActorScan=()=>{throw Error('temporary actuator failure');};
+ w.replaceController({quarter:from});w.ctl.tick();
+ assert.equal(w.ctl.actorSourceSealState,'RECOVERY');assert.equal(original.on,true);
+ w.g.endActorScan=stop;w.ctl.tick();
+ assert.equal(w.ctl.actorSourceSealState,'IDLE');assert.equal(original.on,false);
+ assert.deepEqual(w.calls.slice(1),[['secure',true]]);
 });
