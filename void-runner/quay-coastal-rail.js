@@ -20,10 +20,10 @@
   const sites=[{id:green,sector:north.sector,p:north.at(farms.arrival+210,43),y:farms.landY},
    {id:solar,sector:high.island,p:high.at(4020,29),y:0}];
   const board=(from,to,l)=>({...door('rail-'+from+'-'+to,'BOARD TO '+names[to].toUpperCase(),...ramps.prompt(l),
-   to===1?city:stations[to-2],to===1?[0,1.68,285]:[0,1.68,6],to===1?Math.PI/2:Math.PI),action:'quay-coastal-board',next:names[to],boardingWaypoint:ramps.waypoint(l)});
+   to===1?city:stations[to-2],to===1?[17.1,1.68,285]:[0,1.68,6],to===1?Math.PI/2:Math.PI),action:'quay-coastal-board',stop:from,direction:Math.sign(to-from),next:names[to],boardingWaypoint:ramps.waypoint(l)});
   const highArrival={...board(3,4,ramps.east),to:security,spawn:[0,1.68,-9],yaw:0};
   const highReturn=board(4,3,ramps.inbound);
-  const cityOutbound=board(1,2,ramps.outbound);
+  const cityOutbound={...board(1,2,ramps.outbound),label:'BOARD HIGH QUAY LINE / NEXT: GREENHOUSE'};
   function surface(site){
    return door(site.id+'-entrance','ENTER HIGH-SPEED RAIL',site.p.x,site.y+1.68,site.p.z-2,site.id,[0,7.68,-23]);
   }
@@ -40,13 +40,36 @@
   const carriage={id:car,name:'Coastal High-Speed Rail',planet:car,location:'low-quay',kind:'planet',bounds:[1.7,5.5],spawn:[0,1.68,-3],yaw:0,solids:[],signs:[],interactions:[]};
   return {terminal,security,highReturn,sites,stations,car,carriage,cityOutbound,surface,layout};
  }
+ // A platform's train, departure board and boarding action all read the same clock.
+ function service(stop,dir,now=performance.now()){
+  const phase=(now/1000+60+(stop-1)*13+(dir<0?30:0))%60;
+  const docked=phase>=16&&phase<40;
+  const u=phase<16?1-phase/16:phase<40?0:Math.min(1,(phase-40)/16);
+  return {phase,docked,seconds:docked?40-phase:(phase<16?16:76)-phase,offset:dir*(phase<16?-1:1)*175*u*u*(3-2*u)};
+ }
+ function boardDisplay(B,scene,parent,x,y,z,yaw,title,materials,textures){
+  const tex=new B.DynamicTexture('rail-board-'+title,{width:768,height:192},scene,false);
+  const mat=new B.StandardMaterial('rail-board',scene);mat.emissiveTexture=tex;mat.disableLighting=true;mat.backFaceCulling=false;
+  const panel=B.MeshBuilder.CreatePlane('departures-'+title,{width:5.3,height:1.33,sideOrientation:B.Mesh.DOUBLESIDE},scene);
+  panel.parent=parent;panel.position.set(x,y,z);panel.rotation.y=yaw;panel.material=mat;panel.isPickable=false;
+  materials.push(mat);textures.push(tex);let previous='';
+  const draw=(docked,seconds)=>{
+   const count=Math.max(0,Math.ceil(seconds)),status=(docked?'DEPARTS IN  ':'ARRIVES IN  ')+Math.floor(count/60)+':'+String(count%60).padStart(2,'0');
+   if(status===previous)return;previous=status;
+   const c=tex.getContext();c.fillStyle='#0b1921';c.fillRect(0,0,768,192);c.fillStyle='#82e4db';c.font='bold 44px sans-serif';c.fillText(title,24,64,720);
+   c.fillStyle='#ffd678';c.font='bold 65px monospace';c.fillText(status,24,153,720);tex.update();panel.metadata={direction:title,status};
+  };
+  // Babylon waits for every platform texture before the first simulation tick.
+  draw(false,0);
+  return draw;
+ }
  function entrance(site,{box,sign,steel,concrete,amber}){
   const {x,z}=site.p;
   for(const n of [-1,1]){box(concrete,x+n*2.7,1.6,z,.35,3.2,4);box(amber,x+n*2.45,1.5,z-1.9,.08,2.9,.08);}
   box(steel,x,3.3,z,6,.35,4.6);box(steel,x,1.5,z+1.8,5.3,3,.3);
   sign('HIGH-SPEED RAIL  ↓',x,2.9,z-2.34,5.1,.8);
  }
- function platform(id,{glazing,shaped,box,sign,steel,concrete,amber,glass,dark,line,underpassFinish}){
+ function platform(id,{glazing,shaped,box,sign,steel,concrete,amber,glass,dark,line,underpassFinish,trainGroup,stationBoard}){
   const index=stations.indexOf(id)+2;
   tunnels.build(crossing,box,underpassFinish,sign);
   for(const [a,b,c,d] of [crossing.landings[0],crossing.landings[2]]){
@@ -77,6 +100,7 @@
    if(n===1&&index===4)continue;
    const next=names[index+n],lane=n<0?ramps.inbound:ramps.east;
    ramps.draw(lane,box,{steel,amber,dark});
+   trainGroup(n);
    box(dark,n*6.4,-.22,4,4.1,.7,23);
    const cx=n*6.4;
    box(steel,cx,.85,4,3.90,1.44,21.8);
@@ -95,6 +119,8 @@
    for(let z=-6;z<=14;z+=2.5){box(dark,cx, .16,z,3.5,.36,1.1);box(steel,cx,2.98,z,.95,.11,.96);}
    box(steel,cx,2.64,4,.32,.18,18.8);
    box(dark,n*4.34,1.35,6,.14,2.55,1.7);box(line,n*4.24,2.63,6,.08,.08,1.7);
+   trainGroup(0);
+   stationBoard(n,index,(n<0?'LOW QUAY':'HIGH QUAY')+' LINE / '+next.toUpperCase(),n*2.65,3.1,9,n*Math.PI/2);
    sign('BOARD  /  '+next.toUpperCase(),n*2.65,3.3,6,4.7,.75,n*Math.PI/2);
   }
   for(const n of [-1,1]){
@@ -126,6 +152,6 @@
   }
   sign('NEXT  /  '+next.toUpperCase(),0,2.55,6.38,3.7,.62);
  }
- const api={network,platform,entrance,carriage};
+ const api={network,platform,entrance,carriage,service,boardDisplay};
  if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.VoidCoastalRail=api;
 })(globalThis);

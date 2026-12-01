@@ -235,7 +235,46 @@
   if(timeline.at(-1).end<goodbyeAt)add(bye,goodbyeAt);
   return timeline;
  }
- const pure={SPEED,ROUND,HOMES,WHO,PLACES,CLIPS,route,length,along,round,at,homeMask,tactaVisits,tactaRoute,tactaAt,visitDialogue,PATCH_SHIFT,patchRoute,patchAt};
+ // The same route clock is sampled in the flat, hallway and both city scenes.
+ function sableRoute(A,N,F,C,E){
+  const home=A.sable.residence,bar=PLACES.find(p=>p.kind==='bar'),shop=PLACES.find(p=>p.kind==='store');
+  const path=tactaRoute(A.door(home.door),N,C,E,A,home.slot,bar.at);
+  if(!path)return null;
+  const [west,east]=C.get('ot-alley').ends;
+  const cut=path.street.findIndex(p=>dist(p,west)<.1);
+  if(cut<0)return null;
+  const food=F.front(F.STANDS.oldtown),floor=[35,-58.5];
+  const steps=[];
+  const walk=(area,path)=>steps.push({area,path,phase:'walk',seconds:length(path)/SPEED});
+  const stop=(area,at,phase,seconds,clip,yaw=0)=>steps.push({area,path:[at],phase,seconds,clip,yaw});
+  const back=p=>p.slice().reverse();
+  stop('flat',path.flat[0],'home',180,'idle');
+  walk('flat',path.flat);walk('hall',path.hall);
+  walk('street',[...path.street.slice(0,cut+1),floor]);
+  for(const clip of ['dance-egocentric','dance-stage','dance-knees'])stop('street',floor,'dance',45,clip);
+  const toFood=[floor,west,east,[east[0],food[1]],food];
+  walk('street',toFood);stop('street',food,'food',35,'talk',Math.PI/2);
+  walk('street',[food,[east[0],food[1]],east,...path.street.slice(cut+2)]);
+  walk('interior',path.interior);
+  stop('interior',path.interior.at(-1),'order',20,'talk',Math.atan2(bar.face[0]-bar.at[0],bar.face[1]-bar.at[1])+Math.PI);
+  const browse=route(bar,shop).map(p=>N.toWorld(...p));
+  walk('interior',browse);
+  stop('interior',browse.at(-1),'browse',65,'watch',Math.atan2(shop.face[0]-shop.at[0],shop.face[1]-shop.at[1])+Math.PI);
+  walk('interior',[...back(browse),...back(path.interior)]);
+  walk('street',back(path.street));walk('hall',back(path.hall));walk('flat',back(path.flat));
+  return steps;
+ }
+ function sableAt(steps,seconds){
+  if(!steps||!Number.isFinite(seconds))return null;
+  const total=steps.reduce((sum,s)=>sum+s.seconds,0);
+  let t=((seconds%total)+total)%total;
+  for(const [key,s] of steps.entries()){
+   if(t>=s.seconds){t-=s.seconds;continue;}
+   const p=along(s.path,t*SPEED);
+   return {key,phase:s.phase,area:s.area,x:p.x,z:p.z,yaw:s.yaw??Math.atan2(p.dx,p.dz),clip:s.clip};
+  }
+ }
+ const pure={sableRoute,sableAt,SPEED,ROUND,HOMES,WHO,PLACES,CLIPS,route,length,along,round,at,homeMask,tactaVisits,tactaRoute,tactaAt,visitDialogue,PATCH_SHIFT,patchRoute,patchAt};
  if(typeof module!=='undefined'&&module.exports){module.exports=pure;return;}
  if(typeof document==='undefined')return;
 

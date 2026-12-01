@@ -97,7 +97,7 @@
   TERMINAL_AT.forEach((t,i)=>W('terminal-'+i,t.x-.5,t.x+.5,t.z-.5,t.z+.5,1.2));
   CONTAINERS.forEach(([x,z],i)=>W('container-'+i,x-3,x+3,z-1.2,z+1.2,2.6));TOWERS.forEach(([x,z],i)=>W('tower-'+i,x-.8,x+.8,z-.8,z+.8,20));
   // the city hall (arrival station), then the water either side and the canal
-  W('hall-w',-18,-16,Z.hallA,Z.hallB,7);W('hall-front',-18,3.5,Z.hallA-1,Z.hallA+1,7);trackEdge('hall-tracks',18.5,Z.hallA,Z.hallB,[ramps.city,ramps.outbound]);W('hall-e',18.5,19.5,Z.hallA,Z.hallB,7);
+  W('hall-w',-18,-16,Z.hallA,Z.hallB,7);W('hall-front',-18,3.5,Z.hallA-1,Z.hallA+1,7);trackEdge('hall-tracks',18.5,Z.hallA,Z.hallB,[ramps.city]);W('hall-e',18.5,19.5,Z.hallA,Z.hallB,7);
   W('hall-back-w',-18,-14,Z.hallB-1,STAIRS[1],7);W('hall-back-e',0,3.5,Z.hallB-1,STAIRS[1],7);W('terrace-w',-30,-18,Z.hallA,Z.hallB);W('hall-mid',3.5,19.5,Z.hallB,STAIRS[1]);
   W('quay-edge-w',-64,-18,STAIRS[0],STAIRS[1]);W('quay-edge-e',19.5,64,STAIRS[0],STAIRS[1]);   // the city level ends at the stairwell: no walking off the terrace edge over the station
   W('water-w',-64,-30,Z.hallA,Z.hallB);W('water-e',19.5,64,Z.hallA,Z.hallB);
@@ -127,7 +127,7 @@
     if(!solid.id.startsWith(prefix))continue;
     const [x,,z]=solid.position,[w,,d]=solid.size;
     S.splice(S.indexOf(solid),1);
-    p.cut([x-w/2,x+w/2,z-d/2,z+d/2],p.paths).forEach(([a,b,c,d],i)=>W(solid.id+'-'+i,a,b,c,d));
+    p.cut([x-w/2,x+w/2,z-d/2,z+d/2],p===tunnels.city?[...p.paths,[ramps.outbound.x,18.5,ramps.outbound.z-1.2,ramps.outbound.z+1.2]]:p.paths).forEach(([a,b,c,d],i)=>W(solid.id+'-'+i,a,b,c,d));
    }
    S.push(...p.walls);
   }
@@ -492,6 +492,10 @@
   // ---- the ride ----
   let ride=null,craftSwap=null,flight=null;const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
   const train1=trainRoot,trainZ={pad:-353,city:275};
+  let coastalAtPlatform=false,coastalPhase=null;
+  const boardAt=(x,z,yaw,title)=>root.VoidCoastalRail.boardDisplay(B,scene,parent,x,3.15,z,yaw,title,owned,textures);
+  const coastalBoard=boardAt(15.7,287,-Math.PI/2,'HIGH QUAY LINE / GREENHOUSE');
+  const shuttleBoards={city:boardAt(2.6,269,Math.PI/2,'TO LOW QUAY SPACE PORT'),pad:boardAt(2.6,-365,Math.PI/2,'TO LOW QUAY CITY')};
   let trainStop='pad',departure=0,commuting=null,warnedDeparture=0;
   const stopName=stop=>stop==='pad'?'Low Quay Space Port':'Low Quay';
   const speaker=()=>({x:TRACKS[0]+.6,y:2.8,z:train1.position.z+(ride?.dir||0)*9});
@@ -505,6 +509,7 @@
     root.VoidRailPA?.say('departure',stopName(from),speaker);
     ride.yaw=dir>0?0:Math.PI;if(typeof walker!=='undefined'&&walker){walker.yaw=ride.yaw;walker.pitch=0;}return true;},
    rideState:()=>ride,
+   coastalBoarding:()=>coastalAtPlatform,
    passengerTrain:()=>({z:train1.position.z,stop:ride||commuting?null:trainStop}),
    riding:()=>!!ride,
    callShip(target){if(flight)return null;const p=plan({shipAccess:flags().shipAccess,at,target,craftAt:crafts.map(c=>c.berth)});if(p.kind!=='move'||!ship)return p;
@@ -521,7 +526,20 @@
    const now=performance.now();
    if(waterMat.bumpTexture){bump.uOffset=(time*.004)%1;bump.vOffset=(time*.0025)%1;}
    // the second train, looping, and the berth hop
-   train2.position.z=-320+((time*30)%470);
+   const coastal=root.VoidCoastalRail.service(1,1,now),phase=coastal.phase;
+   coastalAtPlatform=coastal.docked;train2.position.z=trainZ.city-Math.abs(coastal.offset);
+   coastalBoard(coastal.docked,coastal.seconds);
+   const servicePhase=phase<12?'transit':phase<16?'approach':phase<36?'arrival':phase<40?'departure':'transit';
+   if(servicePhase!==coastalPhase){
+    coastalPhase=servicePhase;
+    const item=typeof walkingLocation!=='undefined'&&walkingLocation?.id==='planet-low-quay'&&walkingLocation.interactions.find(i=>i.id==='rail-1-2');
+    if(item)item.label=coastalAtPlatform?'BOARD HIGH QUAY LINE / NEXT: GREENHOUSE':'WAIT FOR HIGH QUAY LINE';
+    if(servicePhase!=='transit'&&typeof walker!=='undefined'&&walker&&Math.hypot(walker.x-16,walker.z-284)<12)
+     root.VoidRailPA?.say(servicePhase,'Low Quay',{x:16,y:3,z:284});
+   }
+   if(typeof walker!=='undefined'&&walker&&typeof mode!=='undefined'&&mode==='walking'&&walkingLocation?.id==='planet-low-quay'){
+    freightRoad()?.enterWestGate(walker);
+   }
    const wz=typeof walker!=='undefined'&&walker?walker.z:-423,wx=typeof walker!=='undefined'&&walker?walker.x:0,gh=ride?0:groundHeight(wz,wx);setZone(zoneOf(wz,typeof walker!=='undefined'&&walker?walker.x:0));
    if(Math.abs(parent.position.y+gh)>1e-4){parent.position.y=-gh;parent.computeWorldMatrix(true);for(const f of frames)f.computeWorldMatrix(true);for(const f of frozen)f.freezeWorldMatrix();}   // the player's eye height is fixed: the world moves down as he climbs
    if(flight){const f=flight;f.t+=Math.min(.1,(f.last==null?0:(now-f.last)/1000));f.last=now;const k=Math.min(1,f.t/f.dur),e=ease(k),lift=Math.sin(Math.min(1,k*1.0)*Math.PI);
@@ -530,22 +548,28 @@
      at=f.target;ship.position.y=f.y0;ship.computeWorldMatrix(true);if(f.board&&f.local){const w=B.Vector3.TransformCoordinates(f.local,ship.getWorldMatrix());f.board.position=[w.x,1.7,w.z];}else if(f.board)f.board.position=[BERTHS[at][0]+2,1.7,BERTHS[at][1]+5];
      if(typeof announce==='function')announce(MESSAGES.arrived);flight=null;}
     else if(f.swap&&k>.5){f.swap.nodes.forEach(n=>n.setEnabled(false));}}
+   const clock=now/1000;
    if(!ride){
-    if(!departure)departure=time+18;
-    if(!commuting&&time>=departure-4&&time<departure&&warnedDeparture!==departure){warnedDeparture=departure;platformPA('departure',trainStop);}
-    if(!commuting&&time>=departure)commuting={from:trainStop,to:trainStop==='pad'?'city':'pad',start:time};
+    if(!departure)departure=clock+18;
+    if(!commuting&&clock>=departure-4&&clock<departure&&warnedDeparture!==departure){warnedDeparture=departure;platformPA('departure',trainStop);}
+    if(!commuting&&clock>=departure)commuting={from:trainStop,to:trainStop==='pad'?'city':'pad',start:clock};
     if(commuting){
-     const k=Math.min(1,(time-commuting.start)/17);
+     const k=Math.min(1,(clock-commuting.start)/17);
      train1.position.z=trainZ[commuting.from]+(trainZ[commuting.to]-trainZ[commuting.from])*ease(k);
      if(k>=.72&&k<1&&!commuting.announced){commuting.announced=true;platformPA('approach',commuting.to);}
-     if(k===1){trainStop=commuting.to;platformPA('arrival',trainStop);commuting=null;departure=time+18;}
+     if(k===1){trainStop=commuting.to;platformPA('arrival',trainStop);commuting=null;departure=clock+18;}
     }
    }
-   if(ride){const R=ride;commuting=null;trainStop=R.from==='pad'?'city':'pad';departure=time+18;R.t+=Math.min(.1,R.last==null?0:(now-R.last)/1000);R.last=now;const k=Math.max(0,Math.min(1,R.t/R.dur)),z=R.z0+(R.z1-R.z0)*ease(k);
+   if(ride){const R=ride;commuting=null;trainStop=R.from==='pad'?'city':'pad';departure=clock+18;R.t+=R.last==null?0:(now-R.last)/1000;R.last=now;const k=Math.max(0,Math.min(1,R.t/R.dur)),z=R.z0+(R.z1-R.z0)*ease(k);
     if(R.t>=R.dur-4&&!R.announced){R.announced=true;root.VoidRailPA?.say('approach',stopName(trainStop),speaker);}
     train1.position.z=z;
     if(typeof walker!=='undefined'&&walker){walker.x=TRACKS[0];walker.z=z+R.dir*9;}
     if(k>=1){ride=null;const toCity=R.dir>0;if(typeof walker!=='undefined'&&walker){walker.x=0;walker.z=R.z1;walker.yaw=toCity?0:Math.PI;walker.pitch=0;}platformPA('arrival',trainStop);}}
+   for(const [stop,draw] of Object.entries(shuttleBoards)){
+    const docked=!ride&&!commuting&&stop===trainStop;
+    const remaining=ride?(ride.dur-ride.t)+(trainStop===stop?0:35):commuting?(17-(clock-commuting.start))+(commuting.to===stop?0:35):departure-clock+(docked?0:17);
+    draw(docked,remaining);
+   }
    if(Math.hypot(wx-receiver.x,wz-receiver.z)<55)void showReceiver();
    city?.tick?.(time,{x:wx,z:wz});
    aptDoors?.tick(apartmentTick===null?0:Math.min(.1,Math.max(0,time-apartmentTick)));apartmentTick=time;

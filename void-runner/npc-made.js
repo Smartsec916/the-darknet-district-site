@@ -87,7 +87,7 @@
  const modelOf=a=>models().find(m=>m.asset===a)||null;
  /* The file the game loads for a model: a licensed one ships scrambled (.vrpak) where its licence asks for it (vr-companions.js says which). */
  function teaResident(asset){const duo=node?req('./tea-duo.js'):root.VoidTeaDuo;return Object.values(duo?.PEOPLE||{}).find(p=>p.model===asset);}
- function fileOf(asset){if(['npc-pixel','npc-neon'].includes(asset))return 'assets/models/crowd/'+asset+'.vrpak';if(/^npc-upload-[a-f0-9]{32}$/.test(asset)||CROWD()?.prepared?.some(p=>p.asset===asset))return 'assets/models/crowd/'+asset+'.vrpak';const tea=teaResident(asset);if(tea)return tea.file;const C=COMP();const e=C&&C.list?C.list().find(x=>x&&x.model===asset&&x.file):null;if(e)return 'assets/models/crowd/'+e.file;if(/^(studio-warrior|npc-dax)$/.test(asset))return 'assets/models/crowd/'+asset+'.vrpak';return 'assets/models/crowd/'+asset+'.glb';}
+ function fileOf(asset){if(['npc-pixel','npc-neon','npc-riva-lux'].includes(asset))return 'assets/models/crowd/'+asset+'.vrpak';if(/^npc-upload-[a-f0-9]{32}$/.test(asset)||CROWD()?.prepared?.some(p=>p.asset===asset))return 'assets/models/crowd/'+asset+'.vrpak';const tea=teaResident(asset);if(tea)return tea.file;const C=COMP();const e=C&&C.list?C.list().find(x=>x&&x.model===asset&&x.file):null;if(e)return 'assets/models/crowd/'+e.file;if(/^(studio-warrior|npc-dax)$/.test(asset))return 'assets/models/crowd/'+asset+'.vrpak';return 'assets/models/crowd/'+asset+'.glb';}
  /* Every item a giver can carry: personal gear, a hacking device when the game has one, ship modules and ship gear. show: how it is seen on them, or null (data only). */
  function items(){const out=new Map(),add=(id,name,kind)=>{if(typeof id==='string'&&/^[a-z][a-z0-9-]{0,40}$/.test(id)&&!out.has(id))out.set(id,{id,name:String(name||id),kind,show:SHOW[id]||null});};
   add('ward-pistol','Ward pistol (gun)','weapon');add('red-dot','Red-dot sight (pistol optic)','weapon part');
@@ -181,16 +181,23 @@
 
  // ================================================================= browser: the figures in the game
  const env=()=>(root.VoidLiveContent&&root.VoidLiveContent.env)||null;
- const chars=()=>{const own=(env()&&env().characters)||{},out={...BUILTIN};Object.assign(out,root.VoidApartments?.districtPair);for(const [id,c] of Object.entries(own))if(!BUILTIN[id])out[id]=c;return out;};   // the built-in ones first (an editor character never takes their id)
+ const chars=()=>{const own=(env()&&env().characters)||{},out={...BUILTIN};Object.assign(out,root.VoidApartments?.districtPair,{'sable-volt':root.VoidApartments.sable});for(const [id,c] of Object.entries(own))if(!BUILTIN[id])out[id]=c;return out;};   // the built-in ones first (an editor character never takes their id)
  const plansAll=()=>{try{return (root.VoidLiveContent&&root.VoidLiveContent.plans&&root.VoidLiveContent.plans())||{};}catch{return {};}};
  /* What she does now: the plan live-content.js works out (a mission's "waits at", a follow / lead step, her daily schedule), else her all-day spot or route. */
  let visitDoor=null,visitPaths=null;
+ let sableSteps=null;
  let patchAddress='',patchPaths=null;
  function outingMinute(){
   const shared=root.VoidRemotePlayers?.serverNow?.();
   return Number.isFinite(shared)?shared*root.VoidClock.RATE/60000:root.VoidLiveContent?.campaignMinute?.();
  }
  function residentOuting(id,c){
+  if(id==='sable-volt'){
+   const A=root.VoidApartments,L=root.VoidDistrictLife,N=root.VoidNeoChinatown,F=root.VoidFoodStands;
+   if(!L||!F||!N)return null;
+   if(!sableSteps)sableSteps=L.sableRoute(A,N,F,root.VoidCrosswalks,root.VoidNPCEscort);
+   return L.sableAt(sableSteps,outingMinute()*60/root.VoidClock.RATE);
+  }
   if(root.VoidApartments?.districtPair?.[id])return root.VoidPixelNeon?.commute?.(id)||null;
   if(env()?.npcPlans?.[id])return null;
   if(id==='tacta')return tactaOuting(c);
@@ -217,7 +224,7 @@
   return life.tactaAt(1+Math.floor(minute/1440),minute%1440,visitPaths,root.VoidClock.RATE,home.visitMinutes);
  }
  function planOf(id,here){const P=plansAll()[id];if(P)return NPX().scheduledScenePlan(id,P,here);
-  if(id==='tacta'||id==='patch'||root.VoidApartments?.districtPair?.[id]){
+  if(id==='sable-volt'||id==='tacta'||id==='patch'||root.VoidApartments?.districtPair?.[id]){
    const outing=residentOuting(id,env()?.characters?.[id]);
    if(outing){
     const sceneArea=outing.area==='checkpoint'&&typeof walkingLocation!=='undefined'?walkingLocation?.area:outing.area;
@@ -229,7 +236,27 @@
   const b=basePlan(((env()&&env().npcPlans)||{})[id]);return NPX().planNow(id,{plan:b||null});}   // no plan: a built-in character's post (npc-paths.js homePlan), else nothing
  const areaOfPlan=P=>P?(P.area||(AR()&&AR().areaOf(P.mode==='path'?P.points[0]:P))||null):null;
  function present(id){const c=chars()[id];if(!c)return false;try{return exists(c,typeof state!=='undefined'?state:null,env()&&env().trees);}catch{return true;}}
- function atHome(c){for(const [id,record] of Object.entries(root.VoidApartments?.districtPair||{}))if(record===c)return root.VoidPixelNeon?.commute?.(id)?.phase==='home';if(c&&['patch','tacta'].some(id=>c===env()?.characters?.[id]&&residentOuting(id,c)))return false;return residenceAtHome(c?.residence,root.VoidClock?.now?.(typeof state!=='undefined'?state:null)?.minuteOfDay);}
+ // Check the actual instantiated figures so the greeting also works in the shared hallway.
+ function sableSay(line,position){
+  if(typeof walker==='undefined'||!walker||Math.hypot(walker.x-position.x,walker.z-position.z)>9)return;
+  if(typeof announce==='function')announce('Sable Volt · '+line);
+  if(!root.VoidAudio?.voiceStatus?.active)root.VoidAudio?.speakNearby('sable-volt',line,position,walker);
+ }
+ function sableGreet(p,scene,people){
+  if((p.nextGreetingCheck||0)>performance.now())return;
+  p.nextGreetingCheck=performance.now()+450;
+  const at=p.node.getAbsolutePosition(),near=p.nearResidents||(p.nearResidents=new Set());
+  const arrived=[];
+  for(const [id,name] of [['pixel','Pixel'],['neon','Neon']]){
+   const peer=people.get(id)?.node||scene.getTransformNodeByName?.('npc-'+id);
+   if(!peer?.isEnabled()||peer.isDisposed?.()){near.delete(id);continue;}
+   const pos=peer.getAbsolutePosition(),d=Math.hypot(pos.x-at.x,pos.y-at.y,pos.z-at.z);
+   if(d>4)near.delete(id);
+   if(d<=3&&!near.has(id)){near.add(id);arrived.push(name);}
+  }
+  if(arrived.length)sableSay('Hi, '+arrived.join(' and ')+'!',at);
+ }
+ function atHome(c){if(c===root.VoidApartments.sable)return residentOuting('sable-volt',c)?.phase==='home';for(const [id,record] of Object.entries(root.VoidApartments?.districtPair||{}))if(record===c)return root.VoidPixelNeon?.commute?.(id)?.phase==='home';if(c&&['patch','tacta'].some(id=>c===env()?.characters?.[id]&&residentOuting(id,c)))return false;return residenceAtHome(c?.residence,root.VoidClock?.now?.(typeof state!=='undefined'?state:null)?.minuteOfDay);}
  // ---- props: a holstered pistol and a hand-held device, built from boxes (one merged mesh, one shared material each per scene), on the figure's own bones
  function mat(scene,name,hex,glow){const B=root.BABYLON;let m=scene.getMaterialByName(name);if(m)return m;m=new B.PBRMaterial(name,scene);m.albedoColor=B.Color3.FromHexString(hex);m.metallic=.55;m.roughness=.45;if(glow){m.emissiveColor=B.Color3.FromHexString(glow);m.emissiveIntensity=1.4;}return m;}
  function boxes(scene,name,parts){const B=root.BABYLON,ms=parts.map(([w,h,d,x,y,z],i)=>{const b=B.MeshBuilder.CreateBox(name+'-'+i,{width:w,height:h,depth:d},scene);b.position.set(x,y,z);return b;});return B.Mesh.MergeMeshes(ms,true,true);}
@@ -388,7 +415,11 @@
     p.s.yaw+=Math.atan2(Math.sin(yaw-p.s.yaw),Math.cos(yaw-p.s.yaw))*Math.min(1,dt*5);
     const voice=root.VoidAudio?.voiceStatus;
     const expression=p.id==='tacta'?root.VoidDistrictLife.visitGesture(p.id):null;
-    clip=walking?'walk':p.anim?.has?.(expression)?expression:voice?.active&&voice.id===p.id?'talk':'idle';
+    if(p.id==='sable-volt'){
+     sableGreet(p,scene,people);
+     if(p.lastStop!==target.key){p.lastStop=target.key;if(target.phase==='order')sableSay('One drink, please.',target);}
+    }
+    clip=target.clip|| (walking?'walk':p.anim?.has?.(expression)?expression:voice?.active&&voice.id===p.id?'talk':'idle');
     if(target.phase==='visit'&&!voice?.active){
      const sign=target.remaining<4?'wave':target.elapsed<4?'wave':null;
      if(sign&&p.anim?.has?.(sign))clip=sign;
@@ -397,7 +428,7 @@
      const crossing=root.VoidCrosswalks?.at(target.x,target.z,'oldtown');
      if(crossing)root.VoidCrosswalks.mark('made-'+p.id,target.x,target.z);
      const doors=root.VoidBabylon?.district?.doors;
-     if(p.id==='tacta'&&doors&&!doors.secured){
+     if((p.id==='tacta'||p.id==='sable-volt')&&doors&&!doors.secured){
       const [x,z]=root.VoidNeoChinatown.toWorld(target.x,target.z);
       const street=target.area==='street';
       if(Math.abs(x)<2&&Math.abs(z-(street?20:26))<3)doors.kick(street?'district-door':'district-inner-door',.4);
@@ -482,12 +513,12 @@
   function tick(){
    if(stopped)return;
    const cs=chars();
-   const ids=hall?['tacta','patch','pixel','neon'].filter(id=>cs[id]?.residence?.door===def.street):def.residents||[];
+   const ids=hall?['sable-volt','tacta','patch','pixel','neon'].filter(id=>cs[id]?.residence?.door===def.street):def.residents||[];
    for(const id of people.keys())if(!ids.includes(id))remove(id);
    for(const [i,id] of ids.entries()){
     const c=cs[id],p=people.get(id),target=pose(id,c,i);
     if(!target){if(p)remove(id);continue;}
-    if(p){if(target.clip==='walk'||p.clip!==target.clip)position(p,target);}
+    if(p){if(id==='sable-volt')sableGreet(p,scene,people);if(target.clip==='walk'||p.clip!==target.clip)position(p,target);}
     else if(!pending.has(id)&&!failed.has(id))load(id,c,i);
    }
   }

@@ -30,7 +30,55 @@ class ChanceTests(unittest.TestCase):
         home = housing.registry_ref(self.db).get().to_dict()['encounterHomes']['residence/apt-road-n-27/1']
         self.assertEqual(home['residents'][0]['name'], 'Riva Lux')
         encounters.outcome(self.db, self.uid, dict(id='no-strings', run=result['run'], outcome='end'))
-        self.assertIn('Already completed', encounters.opportunity(self.db, self.uid, body)['reason'])
+        with patch.object(encounters.time, 'time', return_value=result['next'] + 1), patch.object(encounters.secrets, 'randbelow', return_value=0):
+            repeated = encounters.opportunity(self.db, self.uid, body)
+        self.assertTrue(repeated['active'])
+        self.assertNotEqual(repeated['run'], result['run'])
+
+    def test_repeatability_upgrade_preserves_unpublished_changes_and_later_editor_choices(self):
+        from copy import deepcopy
+        live = encounters.cast_seed('no-strings')
+        live['conditions']['repeatable'] = False
+        draft = deepcopy(live)
+        draft['conditions']['chance'] = 70
+        ref = encounters.refs(self.db).document('no-strings')
+        self.db.data[ref.key] = dict(id='no-strings', draft=draft, live=live, revision=5, liveRevision=3)
+        result = encounters.upgrade_no_strings_repeats(self.db)
+        self.assertTrue(result['live']['conditions']['repeatable'])
+        self.assertEqual(result['live']['conditions']['chance'], 50)
+        self.assertEqual(result['draft']['conditions']['chance'], 70)
+        self.assertLess(result['liveRevision'], result['revision'])
+        self.db.data[ref.key]['live']['conditions']['repeatable'] = False
+        self.assertFalse(encounters.upgrade_no_strings_repeats(self.db)['live']['conditions']['repeatable'])
+
+    def test_no_strings_decline_allows_exactly_one_eligible_roll(self):
+        pos = dict(scene='sacramento', area='street', quarter='oldtown', x=38.5, z=-58.5)
+        body = dict(id='no-strings', position=pos)
+        graph = encounters.cast_seed('no-strings')
+        graph['conditions']['repeatable'] = False
+        self.db.data[encounters.refs(self.db).document('no-strings').key] = {'live':graph}
+        for roll, expected in [(499999, True), (500000, False)]:
+            uid = 'retry-player-' + str(roll)
+            with patch.object(encounters.time, 'time', return_value=1000), patch.object(encounters.secrets, 'randbelow', return_value=0):
+                first = encounters.opportunity(self.db, uid, body)
+                end = dict(id='no-strings', run=first['run'], outcome='end')
+                encounters.outcome(self.db, uid, end)
+                decline = dict(end, declinedAt='answer')
+                self.assertTrue(encounters.outcome(self.db, uid, decline)['retryPending'])
+                self.assertTrue(encounters.outcome(self.db, uid, decline)['duplicate'])
+                self.assertFalse(encounters.opportunity(self.db, uid, body).get('rolled'))
+            with patch.object(encounters.time, 'time', return_value=1002), patch.object(encounters.secrets, 'randbelow', return_value=roll):
+                outside = dict(body, position=dict(pos, x=500))
+                self.assertFalse(encounters.opportunity(self.db, uid, outside).get('rolled'))
+                self.assertTrue(encounters.opportunity(self.db, uid, body, inspect_only=True)['eligible'])
+                second = encounters.opportunity(self.db, uid, body)
+                self.assertTrue(second['rolled'])
+                self.assertEqual(second['active'], expected)
+                if expected:
+                    encounters.outcome(self.db, uid, dict(end, run=second['run']))
+                    decline['run'] = second['run']
+                self.assertFalse(encounters.outcome(self.db, uid, decline)['retryPending'])
+                self.assertIn('Already completed', encounters.opportunity(self.db, uid, body)['reason'])
 
     def test_admin_rolls_use_published_conditions_and_only_session_history(self):
         from copy import deepcopy

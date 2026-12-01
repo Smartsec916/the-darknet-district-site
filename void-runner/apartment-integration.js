@@ -19,7 +19,7 @@
  const STREET_KEY=()=>root.VoidDistrictArea?.KEY?.street||'sacramento';
  // ---- what is open for this player now ----
  let preview=null;   // the Mission Editor's "JUMP INSIDE" (a throwaway test session): {style, door, number, key, items}
- function open(){let list=[];try{list=LC()?.apartments?.()||[];}catch{}if(preview&&!list.some(a=>a.key===preview.key))list=[...list,preview];const homes=A.residenceInstances({...A.districtPair,...root.VoidHighQuay?.homes,...LC()?.env?.characters});return A.mergeResidenceInstances(list,homes.filter(h=>h.key!==preview?.key));}
+ function open(){let list=[];try{list=LC()?.apartments?.()||[];}catch{}if(preview&&!list.some(a=>a.key===preview.key))list=[...list,preview];const homes=A.residenceInstances({...A.districtPair,'sable-volt':A.sable,...root.VoidHighQuay?.homes,...LC()?.env?.characters});return A.mergeResidenceInstances(list,homes.filter(h=>h.key!==preview?.key));}
  function hacked(){try{return LC()?.hackedDoors?.()||[];}catch{return [];}}
  const onDoor=id=>open().filter(a=>a.door===id);
  const playerState=()=>typeof state==='undefined'?null:state;

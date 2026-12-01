@@ -18,6 +18,7 @@
   "radio": "Reserved for Relay broadcasts (transmission filtering); separate from voice identity. Not built yet."
  },
  "npcs": {
+  "sable-volt": {"displayName":"Sable Volt","role":"Old Town resident","voice":"af_jessica","speed":1.02,"lang":"en-us","profile":"none","status":"provisional","notes":"Old Town greetings and District bar order."},
   "mara": {"displayName": "Mara", "role": "Older mechanic, Vesper", "voice": "af_bella", "speed": 0.94, "lang": "en-us", "profile": "none", "status": "approved", "approvedConfigHash": "2b2afe60ca06", "approvedAt": "2026-10-16", "notes": "Mature, somewhat subdued, natural and reassuring."},
   "elias": {"displayName": "Elias Ward", "role": "Late employer, hologram recording", "voice": "am_santa", "speed": 0.92, "lang": "en-gb", "profile": "hologram", "status": "approved", "approvedConfigHash": "c692269e1911", "approvedAt": "2026-10-16", "notes": "Older, compassionate; the hologram effect is separate from the voice."},
   "rook": {"displayName": "Rook", "role": "Cargo broker, Meridian", "voice": "bm_fable", "speed": 1.0, "lang": "en-us", "profile": "none", "status": "approved", "approvedConfigHash": "43ded265d771", "approvedAt": "2026-10-16", "notes": "Experienced, practical; slightly rough is fine, no distortion."},

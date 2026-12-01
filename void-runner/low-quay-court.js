@@ -89,17 +89,62 @@
  // Walk height above the quay ground: 0 in the court and the alleys, U on the walkway, a straight ramp on the two flights.
  function heightAt(x,z){if(!inBand(x,z))return 0;if(z>=N_BAND[0])return U;return z<=STAIR.z0?0:z>=STAIR.z1?U:U*(z-STAIR.z0)/(STAIR.z1-STAIR.z0);}
  const inCourt=(x,z)=>x>=W_BAND[0]&&x<E_BAND[1]&&z>=PLAZA.z0-2&&z<N_BAND[1];
+ // A positive opening faces east. Inner booths open onto the main walk, outer booths onto their vendor aisle.
+ function boothOpening(t){return Math.sign(t.x-AXIS)*(Math.abs(t.x-AXIS)>10?1:-1);}
+ const boothArc=Array.from({length:25},(_,i)=>{
+  const a=(70+220*i/24)*P/180;
+  return {x:2.35*Math.cos(a),z:3.1*Math.sin(a)};
+ });
  function solids(){const S=[],W=(id,x0,x1,z0,z1,h=1.1)=>S.push({id:'court-'+id,position:[(x0+x1)/2,h/2,(z0+z1)/2],size:[x1-x0,h,z1-z0]});
   // railings on the walkway's inner edge (open at the foot of each flight), and on the north band's outer edge over the canal path (the bands' west and east outer
   // sides are the blocks beside the court)
   W('rail-w',PLAZA.x0-.3,PLAZA.x0,STAIR.z0+.6,PLAZA.z1);W('rail-e',PLAZA.x1,PLAZA.x1+.3,STAIR.z0+.6,PLAZA.z1);W('rail-n',PLAZA.x0-.3,PLAZA.x1+.3,PLAZA.z1,PLAZA.z1+.3);
   W('out-n',W_BAND[0],E_BAND[1],N_BAND[1],N_BAND[1]+.3);
-  STANDS.forEach((s,i)=>{const along=Math.abs(Math.sin(s.yaw))>.5;W('stall-'+i,s.x-(along?.8:1.7),s.x+(along?.8:1.7),s.z-(along?1.7:.8),s.z+(along?1.7:.8),1.2);});
+  STANDS.forEach((s,i)=>{const along=Math.abs(Math.sin(s.yaw))>.5;W('stall-'+i,s.x-(along?.8:4.8),s.x+(along?.8:4.8),s.z-(along?4.8:.8),s.z+(along?4.8:.8),1.2);});
   TABLES.forEach((t,i)=>W('table-'+i,t.x-.5,t.x+.5,t.z-1.6,t.z+1.6,.8));
+  TABLES.forEach((t,i)=>{
+   const sign=boothOpening(t);
+   for(let j=1;j<boothArc.length;j++){
+    const a=boothArc[j-1],b=boothArc[j],x=t.x+sign*a.x,end=t.x+sign*b.x;
+    W('divider-'+i+'-'+j,Math.min(x,end)-.065,Math.max(x,end)+.065,t.z+Math.min(a.z,b.z)-.065,t.z+Math.max(a.z,b.z)+.065,1.36);
+   }
+  });
   return S;}
- const api={WALK,ALLEY,BOOTH,WINDOW_FACES,BOOTH_LIGHT,boothColor,WINDOWS,WINDOW_YAW,windowAnchors,WINDOW_ANCHORS,WINDOW_DANCERS,POLE_ROUTINE,PLAZA,U,BAND,STAIR,W_BAND,E_BAND,N_BAND,STANDS,STALLS,TABLES,inBand,heightAt,inCourt,solids,interactions,models};
+ const api={WALK,ALLEY,BOOTH,WINDOW_FACES,BOOTH_LIGHT,boothColor,WINDOWS,WINDOW_YAW,windowAnchors,WINDOW_ANCHORS,WINDOW_DANCERS,POLE_ROUTINE,PLAZA,U,BAND,STAIR,W_BAND,E_BAND,N_BAND,STANDS,STALLS,TABLES,boothOpening,boothArc,inBand,heightAt,inCourt,solids,interactions,models};
  if(node){module.exports=api;return;}
 
+ function stageDiners({scene,parent,Y}){
+  const pairs=[
+   [0,['hacker-01','Venn','You always steal the last fry.'],['fixer-01','Sola','You always leave it for me.']],
+   [7,['regular-01','Kit','Is this seat taken tomorrow too?'],['cyborg-01','Lio','Depends. Are you asking me back?']],
+   [9,['outlaw-01','Rell','Did you see the lights down by the docks?'],['vesper-trader','Paz','From the night ferry. Best view in the Quay.']]
+  ].map(([index,...guests])=>({table:TABLES[index],turn:0,next:0,guests:guests.map(([look,name,line])=>({look,name,line,retry:0}))}));
+  let quietUntil=0;
+  return {tick(time,walker){
+   if(!walker)return;
+   for(const pair of pairs){
+    const t=pair.table,distance=Math.hypot(t.x-walker.x,t.z-walker.z);
+    pair.guests.forEach((guest,i)=>{
+     if(!guest.node&&distance<40&&time>=guest.retry){
+      const key='crowd:'+guest.look,n=root.VoidAssets.instance(key,parent);
+      if(!n){root.VoidAssets.requestModel(key,{src:'assets/models/crowd/'+guest.look+'.glb'},scene);guest.retry=time+2;return;}
+      n.position.set(t.x+(i?.85:-.85),Y,t.z);n.rotation.y=i?-P/2:P/2;
+      n.metadata={...n.metadata,courtDiner:guest.name};
+      n.getChildMeshes().forEach(m=>{m.isPickable=false;});
+      guest.node=n;guest.anim=root.VoidCrowd.animate(n,guest.look,'sit');
+     }
+     guest.anim?.setActive(distance<40);
+    });
+    if(distance>6||time<pair.next||time<quietUntil||!pair.guests.every(g=>g.anim))continue;
+    if(typeof mode==='undefined'||mode!=='walking'||root.VoidConversationUI?.isOpen||root.VoidAudio?.voiceStatus?.active)continue;
+    const speaker=pair.guests[pair.turn];
+    speaker.anim.playOnce('sit-talk','sit');
+    if(typeof announce==='function')announce(speaker.name+': '+speaker.line);
+    root.VoidAudio?.speak(speaker.name,speaker.line,false,false,true,undefined,speaker.node);
+    pair.turn=1-pair.turn;quietUntil=time+5;pair.next=time+(pair.turn?5:95);
+   }
+  },dispose(){for(const pair of pairs)for(const g of pair.guests){g.anim?.dispose();g.node?.dispose(false,false);}}};
+ }
  function stageCooks({scene,parent,Y}){
   const crew=STANDS.map(stand=>({stand,nextLoad:0,nextReach:0}));
   return {
@@ -530,7 +575,7 @@
   }
   for(const st of STANDS){
    const west=st.side==='west',s=K();
-   const skin=west?mat('grill-indigo','#233c56',{spec:.6,em:'#102034'}):mat('taqueria-clay','#965949',{spec:.32,em:'#3a1917'});
+   const skin=west?mat('grill-indigo','#121d2b',{spec:.6,em:'#102034'}):mat('taqueria-clay','#25151f',{spec:.32,em:'#1d0b15'});
    const trim=west?ssM:brass,light=glow(st.id+'-worklamp',west?'#bceaff':'#ffdeaf',1.08);
    const badge=enamelSign(st.id+'-emblem',512,512,(g)=>{
     g.save();g.scale(2,2);
@@ -569,7 +614,7 @@
     s.plane(menu,1.22,.74,.79,1.83,-.535,P);
    }else{
     // A fan of soft awning pleats floats over a curved terracotta counter.
-    const fabric=mat('taqueria-rose-linen','#cb8494',{em:'#60313c',spec:.12});
+    const fabric=mat('taqueria-rose-linen','#402237',{em:'#251021',spec:.12});
     s.oval(skin,3.24,1.19,1.32,0,.49,0);
     s.oval(trim,3.30,.12,1.38,0,1.02,0);
     s.box(skin,2.98,1.79,.14,0,1.27,-.66);
@@ -588,16 +633,46 @@
     }
     for(const x of [-.85,-.48]){s.oval(flour,.35,.09,.24,x,1.12,.22);s.oval(leaf,.25,.065,.10,x,1.16,.22);}
    }
+   const neon=glow(st.id+'-neon',st.color,1.15);
+   for(const side of [-1,1]){
+    const x=side*3.18;
+    s.box(skin,3.24,.95,1.36,x,.48,-.04);
+    s.box(trim,3.24,.07,1.48,x,1,-.02);
+    s.box(skin,3.24,1.68,.13,x,1.86,-.64);
+    s.oval(skin,3.55,.38,1.71,x,2.66,-.02);
+    for(const h of [.21,.84,2.53,2.66])s.box(neon,3.14,.027,.055,x,h,h>2?.64:.65);
+    for(let j=-3;j<=3;j++)s.box(dark,.06,.46,.045,x+j*.35,.54,.66);
+    s.cyl(trim,.07,1.55,side*4.68,1.79,.52,12);
+    s.cyl(neon,.03,1.26,side*4.68,1.8,.57,12);
+    for(const offset of [-.63,.63]){
+     s.oval(trim,.85,.08,.55,x+offset,1.07,.12);
+     s.oval(west?paprika:leaf,.62,.15,.32,x+offset,1.15,.12);
+    }
+   }
    place(s.done('court-stall-'+st.side),st.x,Y,st.z,st.yaw);
   }
   // shared tables: a long table with six stools
-  const tk=K();tk.box(mat('court-table','#2a1e1a',{spec:.3}),1,.06,3.2,0,.76,0);for(const sz of [-1.3,1.3])tk.box(steel,.8,.72,.06,0,.37,sz);for(const sx of [-.85,.85])for(const sz of [-1.1,0,1.1]){tk.cyl(ssM,.18,.05,sx,.48,sz,12);tk.cyl(steel,.03,.46,sx,.23,sz,6);}const tableKit=tk.done('court-table');
-  TABLES.forEach(t=>place(tableKit,t.x,Y,t.z));
+  const tk=K();tk.box(mat('court-table','#2a1e1a',{spec:.3}),1,.06,3.2,0,.76,0);for(const sz of [-1.3,1.3])tk.box(steel,.8,.72,.06,0,.37,sz);for(const sx of [-.85,.85])for(const sz of [-1.1,0,1.1]){tk.cyl(mat('court-seat','#382733',{spec:.25}),.29,.11,sx,.48,sz,12);tk.cyl(steel,.03,.46,sx,.23,sz,6);}const tableKit=tk.done('court-table');
+  const dividers=STANDS.map(st=>{
+   const kit=K(),shell=mat('court-divider','#17212a',{spec:.38}),lip=glow(st.id+'-booth-strip',st.color,.8);
+   for(let i=1;i<boothArc.length;i++){
+    const a=boothArc[i-1],b=boothArc[i],dx=b.x-a.x,dz=b.z-a.z;
+    const x=(a.x+b.x)/2,z=(a.z+b.z)/2,len=Math.hypot(dx,dz)+.015,yaw=Math.atan2(-dz,dx);
+    kit.box(shell,len,1.32,.13,x,.66,z,yaw);
+    kit.box(lip,len,.025,.15,x,1.29,z,yaw);
+    kit.box(shell,len,.04,.17,x,1.34,z,yaw);
+   }
+   return kit.done('court-divider-'+st.side);
+  });
+  TABLES.forEach(t=>{
+   place(tableKit,t.x,Y,t.z);
+   place(dividers[t.x<AXIS?0:1],t.x,Y,t.z,boothOpening(t)>0?0:P);
+  });
   // the court floor: wet paving tinted by the lamps (painted washes)
   const wash=(rgb,a)=>sprite('court-wash-'+rgb,tex('court-wash-'+rgb.replace(/,/g,'-'),128,128,(g,w,h)=>{const gr=g.createRadialGradient(64,64,0,64,64,64);gr.addColorStop(0,'rgba('+rgb+','+a+')');gr.addColorStop(1,'rgba('+rgb+',0)');g.fillStyle=gr;g.fillRect(0,0,w,h);},true),true);
   const washes=[wash('40,115,255',.51),wash('255,41,157',.51),wash('154,77,255',.3),wash('255,174,92',.32)];
   const flat=(m,w,h,x,y,z)=>{const p=B.MeshBuilder.CreatePlane('lq-court-wash',{width:w,height:h},scene);p.material=m;p.position.set(x,y,z);p.rotation.x=P/2;p.parent=parent;p.isPickable=false;owned.push(p);};
-  STALLS.forEach((st,i)=>flat(washes[i%4],5,5,st.x+Math.sin(st.yaw)*1.4,Y+.03,st.z+Math.cos(st.yaw)*1.4));TABLES.forEach((t,i)=>flat(washes[(i+1)%4],4,5,t.x,Y+.03,t.z));
+  STALLS.forEach((st,i)=>flat(washes[i%4],5,11,st.x+Math.sin(st.yaw)*1.4,Y+.03,st.z+Math.cos(st.yaw)*1.4));TABLES.forEach((t,i)=>flat(washes[t.x<AXIS?0:1],4,5,t.x,Y+.03,t.z));
   // hanging lanterns on cables across the court (one built lantern per colour, instanced)
   const lan=lampCols.map((m,k)=>{const l=K();l.cyl(m,.22,.42,0,0,0,10);l.cyl(dark,.24,.05,0,.23,0,10);l.cyl(dark,.24,.05,0,-.23,0,10);return l.done('court-lantern-'+k);});
   for(let r=0;r<5;r++){const z=PLAZA.z0+6+r*7.4;S.box(dark,x1-x0,.02,.02,mid(x0,x1),Y+5.2,z);for(let x=x0+2;x<x1-1;x+=3.2){const sag=Math.sin((x-x0)/(x1-x0)*P);place(lan[(r+Math.round(x))%4&3],x,Y+4.95-sag*.9,z);}}
@@ -605,8 +680,8 @@
   const steamTex=tex('court-steam',64,64,(g,w,h)=>{const gr=g.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(200,170,190,.32)');gr.addColorStop(1,'rgba(200,170,190,0)');g.fillStyle=gr;g.fillRect(0,0,w,h);},true),steamM=sprite('court-steam',steamTex,false);steamM.alpha=.8;
   const puffs=[];if(!low)STALLS.forEach((st,i)=>{const cx=st.x+Math.cos(st.yaw)*st.prepX+Math.sin(st.yaw)*.15,cz=st.z-Math.sin(st.yaw)*st.prepX+Math.cos(st.yaw)*.15;for(let k=0;k<3;k++){const p=B.MeshBuilder.CreatePlane('lq-court-steam',{size:.9},scene);p.material=steamM;p.billboardMode=B.Mesh.BILLBOARDMODE_ALL;p.parent=parent;p.isPickable=false;owned.push(p);puffs.push({p,x:cx,z:cz,ph:k/3+i*.13});}});
   S.done('court-static').forEach(m=>{m.isVisible=true;});   // the merged static parts are drawn (kits are hidden instancing sources)
-  const cooks=stageCooks(c),dancers=stageWindowDancers(c),visitors=stageVisitors(c);
-  return {tick(time,walker){cooks.tick(time,walker);dancers.tick(walker);visitors.tick(time,walker);const t=time||0;for(const f of puffs){const u=(t*.25+f.ph)%1;f.p.position.set(f.x+Math.sin(u*6+f.ph*9)*.15,Y+1.3+u*2.2,f.z);f.p.scaling.setAll(.6+u*1.6);f.p.visibility=Math.sin(u*P)*.9;}},dispose(){cooks.dispose();visitors.dispose();dancers.dispose();}};
+  const diners=stageDiners(c),cooks=stageCooks(c),dancers=stageWindowDancers(c),visitors=stageVisitors(c);
+  return {tick(time,walker){diners.tick(time,walker);cooks.tick(time,walker);dancers.tick(walker);visitors.tick(time,walker);const t=time||0;for(const f of puffs){const u=(t*.25+f.ph)%1;f.p.position.set(f.x+Math.sin(u*6+f.ph*9)*.15,Y+1.3+u*2.2,f.z);f.p.scaling.setAll(.6+u*1.6);f.p.visibility=Math.sin(u*P)*.9;}},dispose(){diners.dispose();cooks.dispose();visitors.dispose();dancers.dispose();}};
  };
  root.VoidLowQuayCourt=api;
 })(globalThis);

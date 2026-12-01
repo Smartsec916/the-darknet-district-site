@@ -58,9 +58,10 @@
   }
   S.box(steel,.24,.31,hz1-hz0,2.81,H-.26,(hz0+hz1)/2);
   for(let z=hz0+8;z<hz1-4;z+=10)place(bench,-14.8,0,z,Math.PI/2);
-  for(const [z,label] of [[root.VoidBoardingRamps.city.z,'BOARD  /  SPACE PORT'],[root.VoidBoardingRamps.outbound.z,'BOARD  /  GREENHOUSE']]){
-   sg('coastal-direction-'+z,5.2,.8,(g,w,h)=>{g.fillStyle='#10232a';g.fillRect(0,0,w,h);g.fillStyle='#83e3d2';g.font='bold 64px sans-serif';g.textAlign='center';g.fillText(label,w/2,h*.7,w-36);},2.6,3.6,z,Math.PI/2,1);
+  for(const [z,label] of [[root.VoidBoardingRamps.city.z,'BOARD  /  SPACE PORT'],[root.VoidBoardingRamps.outbound.z,'HIGH QUAY  /  VIA GREENHOUSE']]){
+   sg('coastal-direction-'+z,5.2,.8,(g,w,h)=>{g.fillStyle='#10232a';g.fillRect(0,0,w,h);g.fillStyle='#83e3d2';g.font='bold 64px sans-serif';g.textAlign='center';g.fillText(label,w/2,h*.7,w-36);},z===root.VoidBoardingRamps.outbound.z?15.7:2.6,3.6,z,z===root.VoidBoardingRamps.outbound.z?-Math.PI/2:Math.PI/2,1);
   }
+  sg('hq-underpass',6,.8,(g,w,h)=>{g.fillStyle='#10232a';g.fillRect(0,0,w,h);g.fillStyle='#83e3d2';g.font='bold 46px sans-serif';g.textAlign='center';g.fillText('HIGH QUAY LINE  /  USE UNDERPASS',w/2,h*.72,w-20);},-9,3,279.8,Math.PI,1);
   // the route map and departure board: plain graphics, no text
   sg('route-map',7,2.6,(g,w,h)=>{g.fillStyle='#07090d';g.fillRect(0,0,w,h);g.strokeStyle='#25c9c2';g.lineWidth=14;g.beginPath();g.moveTo(40,h*.7);g.lineTo(w*.4,h*.7);g.lineTo(w*.55,h*.3);g.lineTo(w-40,h*.3);g.stroke();g.strokeStyle='#ff3fa6';g.beginPath();g.moveTo(40,h*.3);g.lineTo(w*.3,h*.3);g.lineTo(w*.55,h*.7);g.lineTo(w-40,h*.7);g.stroke();g.fillStyle='#ffab3d';for(const [x,y] of [[w*.4,h*.7],[w*.55,h*.3],[w*.3,h*.3],[w*.55,h*.7]]){g.beginPath();g.arc(x,y,16,0,7);g.fill();}g.strokeStyle='#ffab3d';g.lineWidth=5;g.strokeRect(6,6,w-12,h-12);},-17.95,2.8,hz0+16,-Math.PI/2,1);
   sg('board',4.4,1.1,(g,w,h)=>{g.fillStyle='#07090d';g.fillRect(0,0,w,h);const cols=['#25c9c2','#ffab3d','#ff3fa6'];for(let i=0;i<4;i++){g.fillStyle=cols[i%3];g.fillRect(24,18+i*(h/4.3),70+R()*140,h/9);g.fillStyle='#8f5cff';g.fillRect(w-120,18+i*(h/4.3),90,h/9);}g.strokeStyle='#25c9c2';g.lineWidth=5;g.strokeRect(4,4,w-8,h-8);},-6,4.2,hz0+30,0,1);
@@ -148,7 +149,9 @@
   S.box(skin,.8,5.4,8,-140,Y+2.7,360);
   for(const z of [355.8,364.2]){S.box(dockSteel,7,5.6,.48,-137,Y+2.8,z);S.box(amber,5,.09,.14,-137,Y+4.65,z+(z<360?.27:-.27));}
   S.box(dockSteel,7.5,.42,9,-137,Y+5.6,360);
-  sg('west-freight-gate',6,.9,(g,w,h)=>{g.fillStyle='#17202a';g.fillRect(0,0,w,h);g.fillStyle='#f0ac69';g.font='bold 48px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('WEST FREIGHT  /  SECURITY',w/2,h/2,w-24);},-133.18,Y+5.62,360,-Math.PI/2,1);
+  sg('west-freight-gate',6,.9,(g,w,h)=>{g.fillStyle='#17202a';g.fillRect(0,0,w,h);g.fillStyle='#f0ac69';g.font='bold 48px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('WEST HIGHWAY  /  FREIGHT SECURITY',w/2,h/2,w-24);},-133.18,Y+5.62,360,-Math.PI/2,1);
+  for(const x of [-138,-136,-134])S.box(amber,.14,.04,6.3,x,Y+.03,360);
+  sg('west-gate-access',5,.8,(g,w,h)=>{g.fillStyle='#112421';g.fillRect(0,0,w,h);g.fillStyle='#9beec9';g.font='bold 44px sans-serif';g.textAlign='center';g.fillText('ENTER  /  WEST CAUSEWAY',w/2,h*.72,w-20);},-139.55,Y+2.5,360,-Math.PI/2,1);
   const freightPool=K();freightPool.plane(poolOf('freight-dock-wash','59,133,255',.38),11.6,8,0,.028,0,0,Math.PI/2);
   const freightWash=freightPool.done('freight-dock-wash');
   for(const w of WAREHOUSES){

@@ -9,7 +9,7 @@ function header(f){const b=fs.readFileSync(f);if(b.readUInt32LE(0)!==0x46546c67)
 const r4=q=>q.map(v=>Math.round(v*1e4)/1e4);
 function build(){const files={};
  for(const [asset,clips] of Object.entries(C.clips).sort(([a],[b])=>a.localeCompare(b))){const f=path.join(dir,asset+'.glb');
-  if(!fs.existsSync(f)){files[asset]={public:false,clips:clips.slice()};continue;}
+  if(asset==='npc-riva-lux'||!fs.existsSync(f)){files[asset]={public:false,clips:clips.slice()};continue;}
   const j=header(f),sk=j&&j.skins&&j.skins[0],joints=sk?sk.joints.map(i=>j.nodes[i]):[],rest={};
   for(const n of joints){const b=L.bare(n.name);if(L.CORE.includes(b))rest[b]=r4(n.rotation||[0,0,0,1]);}
   const anims=(j.animations||[]).map(a=>a.name),bare=a=>a.replace(/\.\d{3}$/,'');

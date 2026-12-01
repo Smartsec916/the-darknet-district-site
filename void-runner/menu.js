@@ -6,6 +6,7 @@ const VoidMenu = window.VoidMenu = {
   transitioning: false,
   refreshAccount() {
     if (this.page === 'main' && mode === 'menu') renderMainMenu();
+    if (this.page === 'load' && mode === 'menu') loadMenu();
   }
 };
 
@@ -42,12 +43,38 @@ function renderMainMenu() {
     );
 }
 
+function saveTimeMs(value) {
+  const ms=typeof value==='number'&&value>0?(value<1e11?value*1000:value):NaN;
+  return new Date(ms).getTime();
+}
+function cloudSaveTime(account) {
+  return Number.isFinite(saveTimeMs(account?.cloud?.savedAt)) ? account.cloud.savedAt : account?.savedAt;
+}
+function latestSaveSource(account) {
+  const local = hasSave ? saveTimeMs(state.savedAt) : NaN;
+  const cloudExists = !!(account?.user && account.cloud);
+  const cloud = cloudExists ? saveTimeMs(cloudSaveTime(account)) : NaN;
+  if (Number.isFinite(local) && (!cloudExists || local > cloud)) return 'local';
+  if (Number.isFinite(cloud) && (!hasSave || cloud > local)) return 'cloud';
+  return null;
+}
+function markLatestSave(action) {
+  if (!action) return;
+  const control = screen.querySelector('button[data-action="'+action+'"]');
+  if (!control) return;
+  control.append(' · LATEST SAVE');
+  if (VoidGuidance.enabled(state)) control.classList.add('mission-click');
+}
+function saveTimeLabel(value) {
+  const ms = saveTimeMs(value);
+  return Number.isFinite(ms)?'Saved '+new Date(ms).toLocaleString(undefined,{year:'numeric',month:'short',day:'numeric',hour:'numeric',minute:'2-digit',second:'2-digit',timeZoneName:'short'}):'Save time unavailable';
+}
 function saveDescription(s) {
   const mission = C.allContracts.find(m => m.id === s.contract);
-  if(s.story?.flags?.missionPool === 'closed') return 'NeoChinatown · Outside The Darknet District' + (s.savedAt ? '<br>Saved ' + escapeText(new Date(s.savedAt).toLocaleString()) : '');
+  if(s.story?.flags?.missionPool === 'closed') return 'NeoChinatown · Outside The Darknet District' + ('<br>' + escapeText(saveTimeLabel(s.savedAt)));
   return escapeText((s.quest === 'inheritance' ? 'Vesper workshop' : C.stations[s.location]?.name || s
       .location) + ' · ' + VoidShips.get(s).name + ' · ' + (mission?.name || s.quest.replaceAll('-', ' '))) +
-    (s.savedAt ? '<br>Saved ' + escapeText(new Date(s.savedAt).toLocaleString()) : '');
+    ('<br>' + escapeText(saveTimeLabel(s.savedAt)));
 }
 title = function() {
   VoidMenu.returnTo = null;
@@ -105,7 +132,7 @@ screen.addEventListener('change', e => {
 const guidanceKey = 'void-runner-mission-guidance';
 let guidancePreference;
 try { guidancePreference = localStorage.getItem(guidanceKey); } catch {}
-globalThis.VoidGuidance = {
+globalThis.VoidGuidance = { ...globalThis.VoidGuidance,
   enabled(player) {
     if (guidancePreference === 'on' || guidancePreference === 'off') return guidancePreference === 'on';
     return player?.story?.flags?.helpOff !== true;
@@ -132,8 +159,10 @@ function bindingsPage() {
 
 function loadMenu() {
   menuShell('load',
-    `<section class="settings-panel menu-confirm"><h1 tabindex="-1">Load campaign</h1>${hasSave?'<p>'+saveDescription(state)+'</p>'+button('LOAD LOCAL CAMPAIGN','menu-load-local'):'<p>No local campaign saved.</p>'}${window.VoidAccount?.user?button('ACCOUNT CLOUD SAVES','menu-account',true):''}${button('BACK','menu-back',true)}</section>`
+    `<section class="settings-panel menu-confirm"><h1 tabindex="-1">Load campaign</h1>${hasSave?'<p>'+saveDescription(state)+'</p>'+button('LOAD LOCAL CAMPAIGN','menu-load-local'):'<p>No local campaign saved.</p>'}${window.VoidAccount?.user?(window.VoidAccount.cloud?'<p>Cloud campaign · '+escapeText(saveTimeLabel(cloudSaveTime(window.VoidAccount)))+'</p>':'')+button('ACCOUNT CLOUD SAVES','menu-account',true):''}${button('BACK','menu-back',true)}</section>`
     );
+  const latest = latestSaveSource(window.VoidAccount);
+  markLatestSave(latest === 'local' ? 'menu-load-local' : latest === 'cloud' ? 'menu-account' : null);
 }
 
 function campaignMenu(){menuShell('campaign','<section class="settings-panel menu-confirm"><h1 tabindex="-1">Campaign</h1>'+button('CONTINUE / LOAD CAMPAIGN','menu-load',false,!hasSave&&!window.VoidAccount?.cloud)+button('START NEW CAMPAIGN','menu-new')+button('MAIN MENU','menu-back',true)+'</section>');}

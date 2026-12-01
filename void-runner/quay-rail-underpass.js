@@ -45,6 +45,11 @@
     box(steel,edge,.87-depth/2,(p.start+p.end)/2,.07,.08,span,0,0,tilt);
     for(const f of [.06,.28,.5,.72,.94])box(steel,edge,.44-depth*f,p.start+run*f*p.dir,.075,.88,.075);
    }
+   for(const fraction of [.14,.48,.82]){
+    const z=p.start+p.dir*run*fraction,y=-depth*fraction;
+    box(lenses[0],x-rampHalfWidth+.12,y+.78,z,.07,.08,1.8);
+    box(lenses[1],x+rampHalfWidth-.12,y+.78,z,.07,.08,1.8);
+   }
    sign('TRACK UNDERPASS',x,2.15,p.start+p.dir*.2,2.55,.44,p.dir===1?0:Math.PI);
    box(steel,x+rampHalfWidth+.08,1.1,p.start,.12,2.2,.12);
   }
@@ -90,7 +95,7 @@
   ctx.putImageData(pixels,0,0);grain.update();textures.push(grain);
   function matte(name,color){
    const m=new B.StandardMaterial('underpass-'+name,scene);
-   m.diffuseColor=B.Color3.FromHexString(color);m.diffuseTexture=grain;
+   m.diffuseColor=B.Color3.FromHexString(color);m.diffuseTexture=grain;m.emissiveColor=m.diffuseColor.scale(.18);
    m.specularColor=B.Color3.Black();m.maxSimultaneousLights=8;
    materials.push(m);return m;
   }
@@ -109,12 +114,16 @@
    light.parent=parent;light.diffuse=B.Color3.FromHexString(floodColors[i%floodColors.length]);light.range=8.5;
    light.specular=B.Color3.Black();light.renderPriority=2;light.setEnabled(false);return light;
   }));
+  for(const [i,p] of stations.entries())for(const x of p.xs)for(const fraction of [.14,.48,.82]){
+   const light=new B.PointLight('underpass-ramp-wash',new B.Vector3(x,-depth*fraction+1.45,p.start+p.dir*run*fraction),scene);
+   light.parent=parent;light.range=7.5;light.renderPriority=3;light.diffuse=B.Color3.FromHexString(fraction===.48?'#ad80e4':'#79e2e9');light.specular=B.Color3.Black();light.setEnabled(false);lights[i].push(light);
+  }
   return {tick(player){
    for(let n=0;n<stations.length;n++){
-    const p=stations[n],inside=player&&p.height(player.x,player.z)<-1;
     for(const light of lights[n]){
-     const fade=inside?Math.min(1,Math.max(0,(10-Math.abs(player.x-light.position.x))/3)):0;
-     light.intensity=4.8*fade;light.setEnabled(fade>0);
+     const distance=player?Math.hypot(player.x-light.position.x,player.z-light.position.z):Infinity;
+     const fade=Math.min(1,Math.max(0,(16-distance)/5));
+     light.intensity=12*fade;light.setEnabled(fade>0);
     }
    }
   },dispose(){for(const group of lights)for(const light of group)light.dispose();}};

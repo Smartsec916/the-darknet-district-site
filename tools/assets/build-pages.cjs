@@ -128,6 +128,18 @@ function build(licensed,out,key){
  fs.writeFileSync(loader,src.replace("'__VOID_ASSET_KEY__'","'"+key.toString('base64')+"'"));
  // Every deploy starts a fresh offline cache (void-runner-sw.js caches game files per BUILD), so a forgotten BUILD
  // bump or a new key can never leave players on stale files.
+ if(process.env.GITHUB_WORKFLOW==='Deploy site'){
+  // Pages run 1788 shipped Alpha 1. Rerunning a workflow keeps its version.
+  const patch=Number(process.env.GITHUB_RUN_NUMBER)-1788;
+  if(!Number.isSafeInteger(patch)||patch<0)throw Error('Invalid Pages release number');
+  const version=patch===0?'Alpha 1':'Alpha 1.'+patch;
+  const entry=path.join(out,'void-runner.html'),html=fs.readFileSync(entry,'utf8');
+  const label='<small class="build-version">Alpha 1</small>';
+  if(!html.includes(label))throw Error('Missing game version in HUD');
+  fs.writeFileSync(entry,html.replace(label,'<small class="build-version">'+version+'</small>').replace('aria-label="Void Runner Alpha 1"','aria-label="Void Runner '+version+'"'));
+  console.log('Void Runner '+version);
+  if(process.env.GITHUB_STEP_SUMMARY)fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,'Void Runner **'+version+'**\n');
+ }
  const modelsStamp=crypto.createHash('sha256').update(index).digest('hex').slice(0,12);
  const sw=path.join(out,'void-runner-sw.js'),worker=fs.readFileSync(sw,'utf8'),stamp=(process.env.GITHUB_SHA||Date.now().toString(36)).slice(0,10);
  if(!/const BUILD='[^']*';/.test(worker))throw Error('BUILD not found in void-runner-sw.js');

@@ -393,8 +393,35 @@ def register_cast_seed(db, identity):
             return
         graph = cast_seed(identity)
         update_encounter_homes(db, tx, 'void-runner', identity, graph)
-        tx.set(ref, dict(id=identity, draft=graph, live=graph, revision=1, liveRevision=1))
+        record = dict(id=identity, draft=graph, live=graph, revision=1, liveRevision=1)
+        if identity == 'no-strings':
+            record['repeatabilityMigrated'] = True
+        tx.set(ref, record)
     register(db.transaction())
+
+
+def upgrade_no_strings_repeats(db):
+    """Apply the release setting once, keeping other published and draft edits."""
+    from firebase_admin import firestore
+    ref = refs(db).document('no-strings')
+
+    @firestore.transactional
+    def upgrade(tx):
+        record = ref.get(transaction=tx).to_dict() or {}
+        if not record or record.get('repeatabilityMigrated'):
+            return record
+        revision = record.get('revision', 0)
+        has_draft = record.get('liveRevision') != revision
+        for key in ('live', 'draft'):
+            if record.get(key):
+                record[key]['conditions']['repeatable'] = True
+        if record.get('live'):
+            revision += 1
+            record['liveRevision'] = revision
+        record.update(repeatabilityMigrated=True, revision=revision + int(has_draft))
+        tx.set(ref, record)
+        return record
+    return upgrade(db.transaction())
 
 
 def catalog(db, developer=False):
@@ -402,6 +429,8 @@ def catalog(db, developer=False):
     known = set()
     for snapshot in refs(db).stream():
         record = snapshot.to_dict()
+        if record.get('id') == 'no-strings' and not record.get('repeatabilityMigrated'):
+            record = upgrade_no_strings_repeats(db)
         known.add(record.get('id'))
         for version in ('live', 'draft'):
             graph = record.get(version) or {}
@@ -468,6 +497,8 @@ def edit(db, user, body):
             record.update(id=body['id'], revision=revision, draft=graph, editor=user, deleted=False)
             if action == 'publish':
                 record.update(live=graph, liveRevision=revision)
+        if body['id'] == 'no-strings':
+            record['repeatabilityMigrated'] = True
         tx.set(ref, record)
         return record
     return write(db.transaction())
@@ -484,6 +515,18 @@ def outcome(db, uid, body):
         record = ref.get(transaction=tx).to_dict() or {}
         if not record.get('run') or record['run'] != body.get('run'):
             raise DraftError('This encounter is unavailable.', 409)
+        if body.get('declinedAt') == 'answer' and body['id'] == 'no-strings':
+            graph = (refs(db).document(body['id']).get(transaction=tx).to_dict() or {}).get('live') or {}
+            ending = body['outcome']
+            valid = any(n['id'] == 'answer' and n['kind'] == 'choice' and
+                        any(e['to'] == ending for e in n['edges']) for n in graph.get('nodes', []))
+            if not valid or not any(n['kind'] == 'end' and n['id'] == ending for n in graph.get('nodes', [])):
+                raise DraftError('Choose the invitation decline ending.')
+            if record.get('declineRun'):
+                return {'retryPending': bool(record.get('retryPending')), 'duplicate': True}
+            record.update(declineRun=record['run'], retryPending=True, outcome=ending, finished=True, stage='finished')
+            tx.set(ref, record)
+            return {'retryPending': True, 'duplicate': False}
         if record.get('finished') and record.get('outcome') == body['outcome']:
             return {'duplicate':True}
         if record.get('finished'):
@@ -603,7 +646,8 @@ def opportunity(db, uid, body, *, inspect_only=False, admin_session=False):
             if inspect_only:
                 return {'active':True, 'reason':'An existing run can resume.', 'stage':record['stage']}
             return {'active':True, 'run':record.get('run'), 'stage':record['stage']}
-        if record.get('finished') and not cond.get('repeatable'):
+        retry = identity == 'no-strings' and record.get('retryPending') is True
+        if record.get('finished') and not cond.get('repeatable') and not retry:
             scope = 'in this Play As Admin session' if admin_session else 'on this account'
             return {'active':False, 'reason':f'Already completed {scope}. Repeat visits are disabled.'}
         if now < record.get('next', 0):
@@ -647,9 +691,13 @@ def opportunity(db, uid, body, *, inspect_only=False, admin_session=False):
         event_trigger = event is not None and trigger.get('kind') in ('near', 'place', 'leave', 'pod-exit')
         if event_trigger:
             record['recentStartEvents'] = [*record.get('recentStartEvents', [])[-31:], event['token']]
+        if retry:
+            record['retryPending'] = False
         active = roll < cond['chance']
         if active:
             record.pop('drop',None)
+            if identity == 'no-strings' and cond.get('repeatable') and not retry:
+                record.pop('declineRun', None)
             record.update(stage='activated', run=secrets.token_hex(16), started=now, finished=False,
                           day=day,count=count+1,next=now+max(cond['intervalSeconds'],cond.get('cooldownSeconds',0)))
         if not admin_session:

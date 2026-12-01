@@ -83,5 +83,5 @@
   if(a==='guide-toggle'){state.story.flags.guidanceOff=state.story.flags.guidanceOff===true?false:true;save();return page();}
   if(a==='guide-stop'){delete state.story.flags.guideTopic;save();return page();}
   if(a.startsWith('guide-topic:')){state.story.flags.guideTopic=a.slice(12);state.story.flags.guidanceOff=false;save();if(VoidMenu.returnTo){VoidMenu.returnTo();return;}return page();}});
- globalThis.VoidGuidance={topics,topic,hasWork,page};
+ globalThis.VoidGuidance={...globalThis.VoidGuidance,topics,topic,hasWork,page};
 })();

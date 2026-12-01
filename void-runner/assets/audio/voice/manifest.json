@@ -120,6 +120,10 @@
   "vr-zane": {
    "voice": "am_onyx:0.6+am_echo:0.4",
    "status": "provisional"
+  },
+  "sable-volt": {
+   "voice": "af_jessica",
+   "status": "provisional"
   }
  },
  "lines": {
@@ -5652,6 +5656,34 @@
    "file": "vr-zane-fa87915573.ogg",
    "source": "vr-companions.js",
    "configHash": "94c9b7cd8d66"
+  },
+  "sable-volt-10d9c6fa1c": {
+   "speaker": "sable-volt",
+   "text": "Hi, Pixel and Neon!",
+   "file": "sable-volt-10d9c6fa1c.ogg",
+   "source": "npc-made.js",
+   "configHash": "0a89565d474f"
+  },
+  "sable-volt-551a03b5dc": {
+   "speaker": "sable-volt",
+   "text": "Hi, Pixel!",
+   "file": "sable-volt-551a03b5dc.ogg",
+   "source": "npc-made.js",
+   "configHash": "0a89565d474f"
+  },
+  "sable-volt-aa01f577e3": {
+   "speaker": "sable-volt",
+   "text": "Hi, Neon!",
+   "file": "sable-volt-aa01f577e3.ogg",
+   "source": "npc-made.js",
+   "configHash": "0a89565d474f"
+  },
+  "sable-volt-d4a2685616": {
+   "speaker": "sable-volt",
+   "text": "One drink, please.",
+   "file": "sable-volt-d4a2685616.ogg",
+   "source": "npc-made.js",
+   "configHash": "0a89565d474f"
   }
  }
 }

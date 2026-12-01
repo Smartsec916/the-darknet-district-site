@@ -1067,7 +1067,21 @@
    apply:()=>{if(c.ok){root.VoidLiveContent?.useDraft(content);if(npc==='dax')root.VoidDax?.previewAt(opts.minute);}},
    build:()=>{jumpTo.notes=[];const C=root.C||root.VoidCampaign,st=C.startDistrictCampaign(C.fresh());st.story.flags.podWakePending=false;st.story.flags.appearanceOffered=true;st.universe.trackedMission=null;
     if(Number.isFinite(opts.minute)){const GC=root.VoidClock;if(GC){const m=((Math.floor(opts.minute)%1440)+1440)%1440,t=(m-GC.START_MIN%1440+1440)%1440;if(t>0)st.story.flags[GC.FLAG]=t;}}return st;},
-   clock:clockText,enter:async()=>{if(opts.entry?.location==='low-quay'){state.location=opts.entry.location;await enterWalking(opts.entry.walk,{silent:true,spawn:opts.entry.spawn,yaw:opts.entry.yaw});return;}state.location='earth';
+   clock:clockText,enter:async()=>{
+    if(opts.door){
+     const A=root.VoidApartments,d=A.door(opts.door),quay=['low-quay','high-quay'].includes(d.quarter);
+     state.location=quay?'low-quay':'earth';
+     if(quay){state.universe.freeTravel=true;state.universe.currentSystem='stale';}
+     if(d.quarter==='low-quay')VoidExplorationData.locations[d.scene]=root.VoidLowQuay.layout();
+     await enterWalking(d.scene||VoidDistrictArea.KEY.street,{silent:true,quarter:d.quarter,spawn:[d.front[0],1.7,d.front[1]]});
+     const homes=A.open().filter(h=>h.door===d.id&&!h.modular),slots=A.slotsFor(homes,d.style);
+     const inst=homes.find(h=>slots[h.key]===opts.slot)||{key:A.residenceKey(d.id,opts.slot),id:'residence-'+opts.slot,
+      door:d.id,style:d.style,residenceSlot:opts.slot,number:A.slotNumber(opts.slot,d.style),items:[],residents:[]};
+     if(!homes.includes(inst))homes.push(inst);
+     await A.enterHall(d,homes);await A.enterFlat(inst);return;
+    }
+    if(opts.canonical&&opts.entry){await enterTree(opts.entry);if(!opts.entry.spawn&&Number.isFinite(x)&&Number.isFinite(z)&&typeof walker!=='undefined'&&walker){walker.x=x;walker.z=z;}return;}
+    if(opts.entry?.location==='low-quay'){state.location=opts.entry.location;await enterWalking(opts.entry.walk,{silent:true,spawn:opts.entry.spawn,yaw:opts.entry.yaw});return;}state.location='earth';
     // the area of the spot (npc-areas.js): a street quarter or the District interior; the player stands a few steps away on ground they can walk, facing it
     const AR=root.VoidNPCAreas,a=AR?.list().some(p=>p.id===opts.area)?opts.area:AR&&AR.areaOf({x,z})||'avenue',w=AR?AR.enter(a):{walk:'sacramento',quarter:'avenue'};
     if(w.walk==='darknet-district'){state.story.flags.area='district';state.story.flags.districtBadge=true;await enterWalking(VoidDistrictArea.KEY.interior,{silent:true});}

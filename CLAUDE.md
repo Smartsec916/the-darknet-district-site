@@ -52,6 +52,7 @@ Applies to all VOID//RUNNER work and to every brief one agent gives another.
   - **Plug & Play stage:** the two dancers must be able to leave through the rear stage door into backstage; the front glass stays solid. The owner adds and chooses the dancers. Don't seal the rear route or decide general player access to the stage, backstage or alley booths; explain the options and let the owner decide.
   - **Editor markers and anchors:** every editor option must lead to a usable point; check each room's own approach point in the browser (a shared preview spawn is not proof). A performer's facing is a configurable default: test the anchor works without pinning one angle. Keep the owner's coloured-light direction within the scope he gave it.
 - Every PR summary lists each restriction added, widened, removed or kept under review, with its source, what it blocks, and the test proving the intended behaviour.
+- When reporting a live game update, verify and tell the owner the exact version shown in the deployed HUD. Pages assigns the Alpha version during the build.
 - Keep PRs open until the owner explicitly authorizes a merge or deployment.
 
 ## The owner and how to work with him
