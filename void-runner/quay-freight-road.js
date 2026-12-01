@@ -43,7 +43,8 @@
  const makeHighlands=typeof module!=='undefined'&&module.exports?require('./quay-west-highlands.js'):root.VoidWestHighlands;
  const straight=branches[0],highlands=makeHighlands(straight.at(straight.check),straight.sector);
  const railway=(typeof module!=='undefined'&&module.exports?require('./quay-coastal-rail.js'):root.VoidCoastalRail).network(north,farms,highlands);
- const sectorIds=[LOT,WEST,...branches.map(b=>b.sector),highlands.island,highlands.sea];
+ const HQ=typeof module!=='undefined'&&module.exports?require('./high-quay.js'):root.VoidHighQuay;
+ const sectorIds=[LOT,WEST,...branches.map(b=>b.sector),highlands.island,highlands.sea,highlands.warehouse];
  function branchDeck(id,x,z,r){
   return branches.some(b=>{
    if(id!==WEST&&id!==b.sector)return false;
@@ -86,7 +87,8 @@
   return Math.abs(x*dx+z*dz)<1.6&&Math.abs(x*dz-z*dx)<HALF;
  }
  function layout(id){
-  if(railway.stations.includes(id))return railway.layout(id);
+  if(id===HQ.city||id===HQ.security)return HQ.layout(id,highlands,railway);
+  if(railway.stations.includes(id)){const room=railway.layout(id);if(id===HQ.station)room.solids=room.solids.concat(HQ.guardSolids(id,highlands));return room;}
   const site=railway.sites.find(s=>s.sector===id);
   const indoor=id===HUB,west=id===WEST,lot=id===LOT,beyond=branches.find(b=>b.sector===id);
   const interactions=indoor?[point('hub-exit','EXIT TO RECEIVING APRON',0,-7,LOT,{x:hubDoor.x,z:hubDoor.z-4},Math.PI)]:
@@ -97,6 +99,12 @@
     ...highlands.gates.filter(g=>g.from===id||g.to===id).map(g=>inspection('west-inspection-'+g.s,highlands.at(g.s),-1,0,id===g.from?g.to:g.from,id===g.from?1:-1))];
   const solids=indoor?[block('manifest-desk',-5,3,5,2),block('pallet-bank',6,4,3,4)]:
    id===north.sector?farms.solids.slice():id===highlands.island?highlands.solids.slice():!lot?[]:[block('receiving-building',hubDoor.x,hubDoor.z+8,26,15),block('yard-door',36,0,.6,8)];
+  if(id===highlands.warehouse||id===highlands.sea)solids.push(...HQ.guardSolids(id,highlands));
+  if(id===highlands.warehouse){
+   const p=HQ.warehouseDoor(highlands);
+   for(const [offset,side,w,d] of HQ.cargo){const a=highlands.at(highlands.end+offset,side);solids.push(block('bonded-cargo-'+offset,a.x,a.z,w,d));}
+   interactions.push(point('high-quay-freight-city-gate','PASS PEDESTRIAN SECURITY TO HIGH QUAY',p.x,p.z,HQ.city,{x:163,z:0},-Math.PI/2));
+  }
   if(id===highlands.island){
    const rack=highlands.at(3960,163);
    interactions.push({id:'forest-fishing-rack',action:'quay-fish',label:'TAKE A ROD AND CAST',position:[rack.x,highlands.height(3960,163)+1.2,rack.z],range:4});
@@ -108,14 +116,14 @@
   }
   const entry=highlands.gates.find(g=>g.to===id);
   const arrival=entry?highlands.at(entry.s+24):beyond?.at(beyond.check+24);
-  return {id,name:indoor?'West Quay Receiving Hub':id===highlands.island?'Solar Highlands':(entry||beyond)?'Freight Causeway':west?'West Causeway':'West Quay Freight Parking',location:'low-quay',kind:'planet',planet:id,
-   bounds:indoor?[12,9]:[0,0],...(id===north.sector?{walkFloor:farms.groundHeight}:{}),...(id===highlands.island?{walkFloor:(x,z)=>{const p=highlands.relative(x,z);return p.side>65?highlands.height(p.s,p.side):0;}}:{}),walkable:indoor?undefined:(x,z,r)=>{if(deck(id,x,z,r))return true;if(id!==highlands.island)return false;const p=highlands.relative(x,z);return highlands.footpath(p.s,p.side,r);},solids,interactions,signs:[],spawn:indoor?[0,1.7,-5]:arrival?[arrival.x,1.7,arrival.z]:west?[gate.x-24,1.7,gate.z]:[29,1.7,0],yaw:indoor?0:(beyond?.yaw??-Math.PI/2)};
+  return {id,name:id===highlands.warehouse?'High Quay Freight Terminal':indoor?'West Quay Receiving Hub':id===highlands.island?'Solar Highlands':(entry||beyond)?'Freight Causeway':west?'West Causeway':'West Quay Freight Parking',location:'low-quay',kind:'planet',planet:id,
+   bounds:indoor?[12,9]:[0,0],...(id===north.sector?{walkFloor:farms.groundHeight}:{}),...(id===highlands.island?{walkFloor:(x,z)=>{const p=highlands.relative(x,z);return p.side>65?highlands.height(p.s,p.side):0;}}:{}),walkable:indoor?undefined:(x,z,r)=>{if(deck(id,x,z,r))return true;if(id===highlands.warehouse)return HQ.warehouseFloor(highlands,x,z,r);if(id!==highlands.island)return false;const p=highlands.relative(x,z);return highlands.footpath(p.s,p.side,r);},solids,interactions,signs:[],spawn:indoor?[0,1.7,-5]:arrival?[arrival.x,1.7,arrival.z]:west?[gate.x-24,1.7,gate.z]:[29,1.7,0],yaw:indoor?0:(beyond?.yaw??-Math.PI/2)};
  }
  let journey=null;
  const api={get railDestination(){return journey?.next||'Low Quay';},railway,north,farms,highlands,branches,sectorIds,atInspection,LOT,WEST,HUB,LENGTH,CHECK,stations,road,markerStations,nextMarker,metresAt,starVisibility,deck,layout,entrance,depot,hubDoor,gate,end};
  if(typeof module!=='undefined'&&module.exports){module.exports=api;return;}
  root.VoidQuayFreight=api;
- for(const id of [...sectorIds,HUB,...railway.stations])VoidExplorationData.locations[id]=layout(id);
+ for(const id of [...sectorIds,HUB,HQ.city,HQ.security,...railway.stations])VoidExplorationData.locations[id]=layout(id);
  VoidExplorationData.locations[railway.car]=railway.carriage;
  let pending=null,transit=false;
  function capture(id){
@@ -124,6 +132,7 @@
  }
  async function pass(item){
   if(transit||VoidGraphics.busy)return;
+  if(root.VoidVehicle?.driving&&!item.axis&&walkingLocation.id===highlands.warehouse){announce('Park and exit the vehicle to enter pedestrian security.');return;}
   transit=true;
   const from=walkingLocation.id,V=root.VoidVehicle,driver=V?.driving&&V.fleet.find(r=>r.state===V.vehicle);
   if(stay.has(from))capture(from);
@@ -157,7 +166,7 @@
   try{await enterWalking(railway.car);}finally{if(walkingLocation?.id!==railway.car)journey=null;}
  });
  const previous=VoidPlanets.build;
- VoidPlanets.build=(id,ctx)=>(id===railway.car||id===HUB||railway.stations.includes(id)||stay.has(id))?build(id,ctx):previous(id,ctx);
+ VoidPlanets.build=(id,ctx)=>(id===HQ.city||id===HQ.security||id===railway.car||id===HUB||railway.stations.includes(id)||stay.has(id))?build(id,ctx):previous(id,ctx);
  function build(id,{scene,parent}){
   const graphics=root.VoidQuayFreightArt.build(api,id,scene,parent);
   const V=root.VoidVehicle,R=root.VoidVehicleRules;
@@ -180,7 +189,7 @@
     });
    }};
   }
-  if(railway.stations.includes(id))return {...graphics,dispose(){root.VoidRailPA?.stop();graphics.dispose();}};
+  if(id===HQ.city||id===HQ.security||railway.stations.includes(id))return {...graphics,dispose(){root.VoidRailPA?.stop();graphics.dispose();}};
   if(id!==HUB){
    const long={...R.RIG_SPEC,circles:[-13.6,-12,-10,-8,-6,...R.RIG_SPEC.circles],walkBoxes:[-13.5,-11.7,-9.9,-8.1,-6.3,...R.RIG_SPEC.walkBoxes]};
    V.configure(id,{groundHeight:id===north.sector?farms.groundHeight:undefined,spots:stay.get(id).map(s=>({...s,model:R.RIG_MODEL,spec:long,decorate:graphics.trailer})),inBounds:(x,z,r)=>deck(id,x,z,r)});

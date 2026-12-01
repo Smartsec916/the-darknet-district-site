@@ -96,12 +96,12 @@
  function build(A,id,scene,parent){
   const B=root.BABYLON,world=new B.TransformNode('west-quay-freight',scene);world.parent=parent;
   const farming=id===A.north.sector,ground=farming?A.farms.groundHeight:()=>0;
-  const materials=[],textures=[],batches=new Map(),car=id===A.railway.car,rail=A.railway.stations.includes(id),indoor=car||rail||id===A.HUB,lot=id===A.LOT;
+  const materials=[],textures=[],batches=new Map(),car=id===A.railway.car,rail=A.railway.stations.includes(id),indoor=car||rail||id===A.HUB||id===root.VoidHighQuay.security,lot=id===A.LOT;
   const prev={clear:scene.clearColor,fog:scene.fogMode,color:scene.fogColor,density:scene.fogDensity};
   scene.clearColor=new B.Color4(.035,.052,.075,1);scene.fogMode=B.Scene.FOGMODE_EXP2;scene.fogColor=new B.Color3(.065,.09,.118);scene.fogDensity=indoor?.008:.0028;
   const borrowed=['ambient','sun'].map(n=>scene.getLightByName(n)).filter(Boolean).map(l=>[l,l.intensity]);
   for(const [l] of borrowed)l.intensity=l.name==='sun'?.36:.18;
-  const fill=new B.HemisphericLight('freight-night-fill',new B.Vector3(.2,1,.4),scene);fill.intensity=.38;fill.diffuse=B.Color3.FromHexString('#afc3d1');fill.groundColor=B.Color3.FromHexString('#514039');
+  const fill=new B.HemisphericLight('freight-night-fill',new B.Vector3(.2,1,.4),scene);fill.intensity=id===root.VoidHighQuay.city ? .68 :.38;fill.diffuse=B.Color3.FromHexString('#afc3d1');fill.groundColor=B.Color3.FromHexString('#514039');
   function material(name,color,rough,metal=0,em){
    if(em){const m=new B.StandardMaterial('freight-'+name,scene);materials.push(m);m.disableLighting=true;m.diffuseColor=B.Color3.Black();m.emissiveColor=B.Color3.FromHexString(em);return m;}
    const m=new B.PBRMaterial('freight-'+name,scene);materials.push(m);m.albedoColor=B.Color3.FromHexString(color).toLinearSpace();m.roughness=rough;m.metallic=metal;m.maxSimultaneousLights=8;
@@ -189,7 +189,7 @@
   const bulbs=[];
   const practical=(x,y,z)=>bulbs.push(new B.Vector3(x,y,z));
   function starDome(){
-   if(indoor)return null;
+   if(indoor||id===root.VoidHighQuay.city||id===A.highlands.warehouse)return null;
    const t=new B.DynamicTexture('west-quay-galaxy-atlas',{width:2048,height:1024},scene,false),c=t.getContext();textures.push(t);
    c.drawImage(galaxyAtlas(),0,0);t.update(false);const m=new B.StandardMaterial('causeway-stars',scene);materials.push(m);m.disableLighting=true;m.fogEnabled=false;m.disableDepthWrite=true;
    m.diffuseColor=B.Color3.Black();m.specularColor=B.Color3.Black();m.emissiveTexture=t;m.emissiveColor=B.Color3.Black();m.alphaMode=B.Engine.ALPHA_ADD;m.transparencyMode=B.Material.MATERIAL_ALPHABLEND;m.alpha=0;
@@ -312,7 +312,7 @@
     if(i%2===0)box(line,cx,.034,cz,.22,.038,5,angle,0,grade);
     for(const n of [-1,1]){
      if(outer&&n===1&&p.s>=3792&&p.s<4272)continue;
-     if(outer&&id===A.highlands.sea&&p.s>=A.highlands.end-64)continue;
+     if(outer&&id===A.highlands.warehouse&&p.s>=A.highlands.inspection+40)continue;
      if(farming&&p.s>=A.farms.arrival&&p.s<A.farms.arrival+272)continue;
      if(lot&&n===1&&Math.abs(p.s-760)<44)continue;
      if(id===A.WEST&&n===1&&((!branch&&p.s>=A.LENGTH-24)||(branch?.key==='straight'&&p.s<24)))continue;
@@ -332,7 +332,9 @@
    Object.assign(railArt,{glazing,fabric});
   }
   if(rail)railArt.underpassFinish=root.VoidRailUnderpass.finishes(B,scene,materials,textures,amber);
-  if(car)root.VoidCoastalRail.carriage(A.railDestination,railArt);else if(rail)root.VoidCoastalRail.platform(id,railArt);else if(indoor)hall();else{
+  const hq=root.VoidHighQuay,custom=id===hq.city||id===hq.security;
+  const scan=([hq.city,hq.security,hq.station,A.highlands.warehouse,A.highlands.sea].includes(id))?hq.art(id,A.highlands,{B,scene,world,box,sign,portal,shaped,lamp,practical,material,steel,concrete,glass,dark,asphalt,amber,materials}):null;
+  if(car)root.VoidCoastalRail.carriage(A.railDestination,railArt);else if(rail)root.VoidCoastalRail.platform(id,railArt);else if(id===A.HUB)hall();else if(!custom){
    const site=A.railway.sites.find(s=>s.sector===id);if(site)root.VoidCoastalRail.entrance(site,railArt);
    // One water plane covers both arms of the fork without overlapping surfaces.
    const high=A.highlands,range=high.ranges[id];
@@ -356,12 +358,9 @@
    if(range){
     buildRoad(high.stations.filter(p=>p.s>=range[0]&&p.s<=range[1]),high);
     const gates=[0,...high.gates.map(g=>g.s)].filter(s=>s>=range[0]&&s<=range[1]);
-    for(const s of gates){const p=high.at(s);portal(p.x,p.z,19,'VEHICLE INSPECTION',true);}
+    for(const s of gates){const p=high.at(s);portal(p.x,p.z,19,s===high.inspection?'HIGH QUAY CUSTOMS':'VEHICLE INSPECTION',true);}
     if(id===high.island)fishing=root.VoidQuaySolarField.build(high,{practical,groundCover,basin,shaped,B,scene,world,material,box,lamp,sign,rand,steel,dark,concrete,asphalt,amber,glass,grain});
-    if(id===high.sea){const p=high.at(high.end-32);box(roadSeal,p.x,-.18,p.z,64,.32,46);
-     for(const side of [-23,23])box(concrete,p.x,.5,p.z+side,64,1,.45);
-     box(concrete,p.x-32,.5,p.z,.45,1,46);
-    }
+
    }
    for(const b of A.branches){
     if(range||id!==A.WEST&&id!==b.sector)continue;
@@ -408,10 +407,12 @@
   let lastX=Infinity,lastZ=Infinity;
   const underpassLights=rail?root.VoidRailUnderpass.lighting(B,scene,world,[root.VoidRailUnderpass.remote]):null;
   function tick(p){
+   if(!Number.isFinite(p?.x)||!Number.isFinite(p?.z))p=typeof walker!=='undefined'?walker:null;
    for(const m of waters){m.setFloat('time',performance.now()*.001);m.setVector3('eye',scene.activeCamera.globalPosition);}
+   scan?.();
    underpassLights?.tick(typeof walker!=='undefined'?walker:null);
    if(car){const phase=performance.now()*.023;for(let i=0;i<tunnelLamps.length;i++)tunnelLamps[i].position.z=12-((phase+i*6)%24);return;}
-   if(sky&&p){sky.sky.scaling.setAll((scene.activeCamera?.maxZ||2000)*.85);sky.m.alpha=A.starVisibility(A.metresAt(p.x,p.z));}
+   if(sky&&p){sky.sky.scaling.setAll((scene.activeCamera?.maxZ||2000)*.85);sky.m.alpha=id===hq.city||id===A.highlands.warehouse?0:id===A.highlands.sea?A.highlands.approachSky(A.highlands.relative(p.x,p.z).s):A.starVisibility(A.metresAt(p.x,p.z));}
    if(indoor||!p||Math.hypot(p.x-lastX,p.z-lastZ)<5)return;lastX=p.x;lastZ=p.z;const distance=b=>(b.x-p.x)**2+(b.z-p.z)**2;const nearest=bulbs.slice().sort((a,b)=>distance(a)-distance(b));pools.forEach((l,i)=>{if(nearest[i])l.position.copyFrom(nearest[i]);});}
   return {trailer,tick,fishing,dispose(){underpassLights?.dispose();sky?.sky.dispose();for(const [l,intensity] of borrowed)l.intensity=intensity;for(const light of pools)light.dispose();world.dispose();fill.dispose();for(const m of materials)m.dispose();for(const t of textures)t.dispose();scene.clearColor=prev.clear;scene.fogMode=prev.fog;scene.fogColor=prev.color;scene.fogDensity=prev.density;}};
  }

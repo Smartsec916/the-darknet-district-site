@@ -1,0 +1,178 @@
+/* High Quay's customs facilities and the city streets shared by truck and rail arrivals. */
+(function(root){
+ 'use strict';
+ const city='high-quay-city',security='high-quay-rail-security',station='high-quay-station';
+ const blocks=[];
+ for(let row=-3;row<3;row++)for(let col=-3;col<3;col++){
+  const x=col*56+28,z=row*56+28,seed=(row+3)*6+col+3;
+  blocks.push({x,z,w:34+seed*7%9,d:34+seed*5%8,h:24+seed*37%87+(Math.abs(x)<60&&Math.abs(z)<60?55:0),seed});
+ }
+ const wall=(id,x,z,w,d)=>({id,position:[x,2,z],size:[w,4,d]});
+ const frontages=[[172,0,Math.PI/2],[0,-171,Math.PI]];
+ const cargo=[[-81,-21,12,3.1],[-66,-21,12,3.1],[-79,-16,12,3.1]];
+ const door=(id,label,x,z,to,spawn,yaw)=>({id,label,action:'quay-freight-door',position:[x,1.68,z],range:2.8,to,spawn,yaw});
+ function warehouseDoor(h){return h.at(h.end-65,50);}
+ function warehouseFloor(h,x,z,r=0){const p=h.relative(x,z);return Math.abs(p.s-(h.end-65))<=22-r&&p.side>=28+r&&p.side<=53-r;}
+ function posts(id,h){
+  const list=[];
+  function paired(x,z,angle,depths,level=()=>0){
+   for(const n of [-1,1])for(const b of depths){
+    const a=n*1.78,px=x+a*Math.cos(angle)+b*Math.sin(angle),pz=z-a*Math.sin(angle)+b*Math.cos(angle);
+    list.push([px,level(pz),pz,angle-n*.62+(b>0?Math.PI:0)]);
+   }
+  }
+  if(id===city){paired(176,0,Math.PI/2,[-3,0,3]);paired(0,-175,Math.PI,[-3,0,3]);}
+  if(id===station)paired(0,-20.5,Math.PI,[-2.15,0,2.15],z=>Math.min(6,(-8-z)*.5));
+  if(id===security)paired(0,0,0,[-3.4,0,3.4]);
+  if(id===h.warehouse||id===h.sea){const gate=h.at(h.inspection);
+   for(const n of [-1,1])for(const dx of [-5,5])list.push([gate.x+dx,0,gate.z+n*8.55,n>0?Math.PI:0]);
+   if(id===h.warehouse){const p=warehouseDoor(h);paired(p.x,p.z,0,[-3,0,3]);}
+  }
+  return list;
+ }
+ function guardSolids(id,h){return posts(id,h).map(([x,y,z],i)=>({id:'security-robot-'+i,position:[x,y+1,z],size:[.8,2,.66]}));}
+ function layout(id,h,rail){
+  const town=id===city,p=warehouseDoor(h);
+  const wings=town?frontages.flatMap(([x,z,angle],i)=>[-1,1].map(n=>wall('gatehouse-'+i+'-'+n,x+n*Math.cos(angle)*9,z-n*Math.sin(angle)*9,i?10.5:7,i?7:10.5))):[];
+  const interactions=town?[door('outbound-freight','ENTER FREIGHT CUSTOMS',178,0,h.warehouse,[p.x,1.68,p.z-4],Math.PI),
+   door('outbound-rail','ENTER STATION SECURITY',0,-177,station,[0,7.68,-21],0)]:
+   [door('arrivals-platform','CLEAR INSPECTION TO HIGH QUAY STATION',0,12,station,[0,1.68,3],0),
+    {...rail.highReturn,id:'depart-for-solar',label:'BOARD TO SOLAR PANEL AREA',position:[0,1.68,-12]}];
+  return {id,planet:id,kind:'planet',location:'low-quay',name:town?'High Quay':'High Quay Rail Customs',bounds:town?[182,182]:[4,14],
+   spawn:town?[0,1.68,-161]:[0,1.68,-9],yaw:0,interactions,signs:[],
+   solids:[...wings,...guardSolids(id,h),...(town?blocks.map(b=>wall('high-quay-block-'+b.seed,b.x,b.z,b.w,b.d)):[wall('scanner-left',-3.32,0,1.5,4.8),wall('scanner-right',3.32,0,1.5,4.8)])]};
+ }
+ function art(id,h,{B,scene,world,box,sign,portal,shaped,lamp,practical,material,steel,concrete,glass,dark,asphalt,amber,materials}){
+  const guards=[];
+  function guard(x,y,z,yaw){
+   const g=root.VoidCorporateActors.buildRobot({B,scene,parent:world,own:materials,id:id+'-'+guards.length,x,z,yaw});
+   g.root.position.y=y;guards.push(g);
+  }
+  function pedestrian(x,y,z,angle,label){
+   const co=Math.cos(angle),si=Math.sin(angle);
+   const p=(a,b)=>[x+a*co+b*si,z-a*si+b*co];
+   for(const n of [-1,1]){
+    const [px,pz]=p(n*2.65,0);box(steel,px,y+1.9,pz,.35,3.8,5.2,angle);
+    for(const b of [-2.35,2.35]){const [a,c]=p(n*2.42,b);box(amber,a,y+1.65,c,.065,3.1,.12,angle);}
+
+   }
+   box(dark,x,y+3.92,z,5.8,.35,5.4,angle);
+   const [sx,sz]=p(0,-2.75);sign(label,sx,y+3.65,sz,5.1,.56,angle);practical(sx,y+3.15,sz);
+  }
+  for(const post of posts(id,h))guard(...post);
+  const windows=material('high-quay-lit-offices','#829ea3',.6,0,'#80989c');
+  function tower(x,z,w,d,height,seed,detail){
+   box(concrete,x,height*.48,z,w,height*.96,d);
+   box(steel,x,height*.98,z,w*.86,height*.12,d*.86);
+   box(dark,x,height*1.06,z,w*.50,height*.10,d*.50);
+   for(const n of [-1,1]){
+    for(let y=7+seed%4;y<height*.94;y+=detail?6:14){
+     box(glass,x,y,z+n*(d/2+.1),w*.93,1.35,.22);
+     box(glass,x+n*(w/2+.1),y,z,.22,1.35,d*.93);
+     if((Math.floor(y)+seed)%3){box(windows,x+n*w*.18,y,z+n*(d/2+.24),w*.18,.51,.06);
+      box(windows,x+n*(w/2+.24),y,z-n*d*.18,.06,.51,d*.20);}
+    }
+    if(detail){box(steel,x+n*w*.46,height*.51,z,w*.055,height*1.02,d+.35);
+     box(steel,x,4.35,z+n*(d/2+.65),w*.72,.3,2);}
+   }
+  }
+  if(id===city){
+   box(asphalt,0,-.3,0,365,.6,365);
+   for(const b of blocks){
+    box(concrete,b.x,.075,b.z,b.w+3,.15,b.d+3);
+    tower(b.x,b.z,b.w,b.d,b.h,b.seed,true);
+    lamp(b.x-b.w/2-2,b.z-b.d/2-2,Math.PI*.25);
+   }
+   const lobby=material('recessed-lobby','#547282',.24,.29),brass=material('aged-bronze','#725343',.64,.4);
+   for(const b of blocks){
+    const side=b.seed%2?1:-1,front=b.z+side*(b.d/2+.20),canopy=front+side*1.45;
+    box(lobby,b.x,2.05,front,7.8,4.1,.25);
+    for(const dx of [-3.95,0,3.95])box(brass,b.x+dx,2.05,front+side*.18,.14,4.12,.16);
+    box(dark,b.x,4.4,canopy,10.3,.34,3.25);box(amber,b.x,4.16,canopy,4.6,.055,.22);
+    practical(b.x,3.8,canopy);
+    if(b.seed%3===0){
+     shaped('rooftop-plant',steel,b.x,b.h*1.12,b.z,[1,1,1],[[-4.8,.65,.8],[-4,2.5,2],[4,2.5,2],[4.8,.65,.8]]);
+     box(steel,b.x,b.h*1.12+5,b.z,.25,10,.25);box(amber,b.x,b.h*1.12+10,b.z,.25,.18,.25);
+    }
+   }
+   for(const [x,z,y] of [[0,-84,18],[-112,28,24],[112,84,31]]){
+    box(steel,x,y,z,32,1,5);box(dark,x,y+4.4,z,32,.55,5.4);
+    for(const n of [-1,1]){box(glass,x,y+2.3,z+n*2.38,32,3.6,.16);
+     for(let dx=-15;dx<=15;dx+=3)box(brass,x+dx,y+2.3,z+n*2.52,.22,3.75,.25);}
+   }
+   for(const [x,z,txt] of [[-8,-149,'HIGH QUAY CENTRAL'],[145,8,'BONDED FREIGHT'],[-9,69,'CIVIC EXCHANGE']]){
+    box(concrete,x,1.65,z,1.12,3.3,.82);box(amber,x,3.34,z,1.22,.10,.92);
+    sign(txt,x,2.25,z-.46,2.8,.58);practical(x,2.7,z-.75);
+   }
+   for(const [x,z,angle] of frontages){
+    for(const side of [-1,1]){
+     const px=x+side*Math.cos(angle)*9,pz=z-side*Math.sin(angle)*9;
+     box(concrete,px,4.35,pz,10.5,8.7,7,angle);box(steel,px,8.8,pz,11.3,.5,7.8,angle);
+     for(let y=2;y<7;y+=1.9)box(glass,px-3.55*Math.sin(angle),y,pz-3.55*Math.cos(angle),9,1.2,.2,angle);
+    }
+    box(steel,x,6.4,z,23,.55,7.4,angle);sign(angle===Math.PI?'HIGH QUAY CENTRAL':'FREIGHT EXCHANGE',
+     x-3.85*Math.sin(angle),5.94,z-3.85*Math.cos(angle),8,.85,angle);
+   }
+   for(const [x,z] of [[-6,-161],[6,-109],[-6,-52],[6,8],[-6,61],[6,120],[158,6],[103,-6],[49,6]]){
+    lamp(x,z,x<0?Math.PI/2:-Math.PI/2);
+   }
+   for(const [x,z,angle,label] of [[176,0,Math.PI/2,'FREIGHT CUSTOMS'],[0,-175,Math.PI,'HIGH QUAY CENTRAL']])pedestrian(x,0,z,angle,label);
+   for(const [x,z,txt] of [[0,-119,'HIGH QUAY CENTRAL'],[114,0,'FREIGHT EXCHANGE'],[0,60,'CIVIC SQUARE']]){box(steel,x+4,2,z,.18,4,.18);sign(txt,x+4,3.65,z-.12,5.8,.66);}
+  }
+  if(id===security){
+   box(concrete,0,-.18,0,9,.36,29);
+   for(const n of [-1,1]){box(steel,n*4.3,2.3,0,.55,4.6,29);for(let z=-12;z<=12;z+=4)box(glass,n*4,2.45,z,.12,1.3,2.8);}
+   box(dark,0,4.7,0,9,.45,29);for(const z of [-14,14])box(steel,0,2.2,z,9,4.4,.4);
+   pedestrian(0,0,0,0,'HIGH QUAY / RAIL INSPECTION');
+   for(const side of [-1,1]){box(dark,side*3.32,1.15,0,1.5,2.3,4.8);box(glass,side*3.32,2.88,0,1.5,1.15,4.8);}
+   sign('HIGH QUAY CENTRAL',0,2.8,13.74,5,.65,Math.PI);sign('SOLAR PANEL AREA',0,2.8,-13.74,5,.65,0);
+  }
+  if(id===station){
+   pedestrian(0,6,-21,Math.PI,'CITY / PEDESTRIAN CUSTOMS');
+   const downlight=new B.PointLight('central-customs-light',new B.Vector3(0,9,-20),scene);
+   downlight.diffuse=B.Color3.FromHexString('#b1c7ce');downlight.range=13;downlight.intensity=65;downlight.renderPriority=4;
+   world.onDisposeObservable.addOnce(()=>downlight.dispose());
+  }
+  if(id===h.sea||id===h.warehouse){
+   const gate=h.at(h.inspection);
+   for(const n of [-1,1]){
+    box(concrete,gate.x,1.3,gate.z+n*10.4,22,2.6,.85);
+    box(glass,gate.x,3.3,gate.z+n*10.4,19,1.4,.4);
+    for(const dx of [-10,0,10]){
+     box(steel,gate.x+dx,4.1,gate.z+n*10.4,.65,8.2,.85);box(amber,gate.x+dx,5.35,gate.z+n*9.95,.21,2.3,.1);
+    }
+    box(steel,gate.x,8.2,gate.z+n*6.5,23,.55,8.5);
+   }
+   for(const dx of [-9,9]){box(steel,gate.x+dx,8.14,gate.z,.55,.46,21);
+    box(amber,gate.x+dx,7.88,gate.z,.14,.08,17);practical(gate.x+dx,6.5,gate.z);}
+   for(const side of [-1,1])sign('HIGH QUAY / FREIGHT INSPECTION',gate.x+side*10.85,7.85,gate.z,13,.86,-side*Math.PI/2);
+   if(id===h.warehouse){
+    const mid=h.at(h.end-65,38),p=warehouseDoor(h),apron=h.at(h.end-93);
+    box(asphalt,apron.x,-.16,apron.z,181,.32,64);
+    box(concrete,mid.x,-.12,mid.z,48,.24,31);
+    for(const n of [-1,1]){box(concrete,mid.x+n*23.5,5,mid.z,.8,10,31);
+     for(let k=-18;k<=18;k+=6)box(steel,mid.x+k,5,mid.z+n*15,.32,10,.48);}
+    box(steel,mid.x,10,mid.z,49,.55,32);box(concrete,mid.x,4.8,mid.z+15.5,48,9.6,.5);
+    for(const d of [-15,0,15]){box(steel,mid.x+d,7.9,mid.z-15,13,4.2,.5);box(amber,mid.x+d,5.7,mid.z-15,10,.1,.16);}
+    for(const [offset,z,w,d] of cargo){
+     const a=h.at(h.end+offset,z);box(dark,a.x,1.42,a.z,w,2.84,d);
+     for(let j=-w/2+.22;j<w/2;j+=.56)box(steel,a.x+j,1.44,a.z+d/2,.095,2.60,.09);
+    }
+    pedestrian(p.x,0,p.z,0,'HIGH QUAY / CITY ACCESS');
+    sign('HIGH QUAY FREIGHT TERMINAL',mid.x,8.0,mid.z-15.4,19,1.3);
+    for(const d of [-57,-24,25,62])lamp(apron.x+d,apron.z-26,0);
+   }
+   if(id===h.sea)for(let j=0;j<5;j++){
+    const p=h.at(h.inspection-480+j*96,65+j%2*29);
+    box(concrete,p.x,-6.2,p.z,52,12,38);box(dark,p.x,10,p.z,1.4,21,1.4);
+    box(steel,p.x-7,20.4,p.z,26,1.4,1.1);box(amber,p.x-19,20.65,p.z,.45,.45,.45);
+    box(steel,p.x-15,16.4,p.z,.12,7.5,.12);box(dark,p.x-15,12.6,p.z,3.1,.5,.75);
+   }
+   const end=h.at(h.end);
+   for(let i=0;i<32;i++)tower(end.x-75-(i%5)*42,end.z+(Math.floor(i/5)-3)*68+(i%2)*18,19+i*3%22,24+i%13,38+i*31%93,i,false);
+  }
+  return ()=>{const time=performance.now()*.00065;guards.forEach((g,i)=>g.look(g.yaw+.45*Math.sin(time+i*2.1)));};
+ }
+ const api={cargo,guardSolids,posts,city,security,station,blocks,warehouseDoor,warehouseFloor,layout,art};
+ if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.VoidHighQuay=api;
+})(globalThis);

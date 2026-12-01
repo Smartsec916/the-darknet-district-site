@@ -1,6 +1,6 @@
 # Low Quay coastal expansion audit
 
-Route distances below follow the road centreline. The same inspection canopy appears in both adjoining scenes so a truck can cross in either direction. This gives five physical vehicle checkpoints. The warehouse door and the receiving-office door bring the total to seven security vestibules. Station entrances and boarding transitions are counted separately.
+Route distances below follow the road centreline. The same inspection canopy appears in both adjoining scenes so a truck can cross in either direction. The Low Quay–solar portion has five vehicle checkpoints and two pedestrian vestibules. The High Quay extension adds a sixth vehicle checkpoint, a rail inspection hall, and two guarded pedestrian entrances into the city.
 
 | Area | Bounds and transitions | Contents |
 | --- | --- | --- |
@@ -9,9 +9,11 @@ Route distances below follow the road centreline. The same inspection canopy app
 | West causeway junction | 768 m from the first vehicle inspection to the fork at 2,000 m. Separate vehicle inspections 640 m down the straight arm and 560 m down Route 01. | Three connections, signed fork, highway lamps and distance markers. |
 | Straight outbound | From the straight-arm inspection, a further 2,000 m to the highlands inspection. | Winding elevated road over open water. |
 | Solar highlands | Between 2,000 m and 5,440 m from the straight-arm inspection. The last vehicle inspection is at the seaward end. | 24 photovoltaic arrays, three maintenance workers, three service buildings, seven diagonal truck bays and one rail entrance. The signed pedestrian trail leaves the field, loops around a lake with a five-rod rack and continues to the beach. |
-| Outer sea causeway | Beyond the 5,440 m inspection. | 160 m of road ending in a turnaround. |
+| Outer sea causeway | Beyond the 5,440 m inspection. | 1,920 m of winding approach to High Quay freight customs. Stars fade across the final approach. |
 | Route 01 greenhouse coast | The farm begins 2,000 m past the northern inspection. The road continues 320 m beyond the start of the farm. | Five glazed growing halls, three support buildings, hydroponic beds for lettuce, tomatoes and peppers, and one rail entrance. |
-| Coastal rail | Low Quay Space Port ↔ Low Quay ↔ Greenhouse ↔ Solar Panel Area. | Four stops, three adjacent connections in each direction, boarding ramps and four track underpasses. The greenhouse and solar stations use the underground platform art. The original city and port share their existing surface railway. |
+| High Quay freight terminal | Beyond the inspection at 7,360 m from the straight-arm inspection. | Truck apron, bonded cargo stacks, three loading bays and a six-robot pedestrian vestibule into the east side of High Quay. |
+| High Quay streets | Enter through freight customs in the east or Central Station in the south. | 36 city blocks with tower setbacks, covered entrances, skywalks, Central Avenue, Freight Exchange and Civic Square. |
+| Coastal rail | Low Quay Space Port ↔ Low Quay ↔ Greenhouse ↔ Solar Panel Area ↔ High Quay Central. | Both directions on the High Quay leg use the rail inspection hall. The terminal has a boarding ramp, track underpass and a six-robot pedestrian vestibule at the concourse. |
 
 ## Findings and changes
 

@@ -6,8 +6,8 @@
  const crossing=tunnels.remote;
  const ramps=typeof module!=='undefined'&&module.exports?require('./quay-boarding-ramps.js'):root.VoidBoardingRamps;
  const city='planet-low-quay',green='quay-greenhouse-rail',solar='quay-solar-rail';
- const names=['Low Quay Space Port','Low Quay','Greenhouse','Solar Panel Area'];
- const stations=[green,solar],car='quay-coastal-rail-car';
+ const names=['Low Quay Space Port','Low Quay','Greenhouse','Solar Panel Area','High Quay'];
+ const terminal='high-quay-station',security='high-quay-rail-security',stations=[green,solar,terminal],car='quay-coastal-rail-car';
  const floor=(_,z)=>Math.min(6,Math.max(0,(-8-z)*.5));
  function walkable(x,z,r=0){
   return Math.abs(x)<=4-r&&z>=-8+r&&z<=15-r ||
@@ -21,21 +21,24 @@
    {id:solar,sector:high.island,p:high.at(4020,29),y:0}];
   const board=(from,to,l)=>({...door('rail-'+from+'-'+to,'BOARD TO '+names[to].toUpperCase(),...ramps.prompt(l),
    to===1?city:stations[to-2],to===1?[0,1.68,285]:[0,1.68,6],to===1?Math.PI/2:Math.PI),action:'quay-coastal-board',next:names[to],boardingWaypoint:ramps.waypoint(l)});
+  const highArrival={...board(3,4,ramps.east),to:security,spawn:[0,1.68,-9],yaw:0};
+  const highReturn=board(4,3,ramps.inbound);
   const cityOutbound=board(1,2,ramps.outbound);
   function surface(site){
    return door(site.id+'-entrance','ENTER HIGH-SPEED RAIL',site.p.x,site.y+1.68,site.p.z-2,site.id,[0,7.68,-23]);
   }
   function layout(id){
    const site=sites.find(s=>s.id===id),index=stations.indexOf(id)+2;
-   const interactions=[door(id+'-exit','EXIT TO '+names[index].toUpperCase(),0,7.68,-23,site.sector,[site.p.x,site.y+1.68,site.p.z-5],Math.PI),
-    board(index,index-1,ramps.inbound)];
+   const exit=id===terminal?door('high-quay-station-gate','PASS PEDESTRIAN SECURITY TO HIGH QUAY',0,7.68,-23,'high-quay-city',[0,1.68,-161],0):door(id+'-exit','EXIT TO '+names[index].toUpperCase(),0,7.68,-23,site.sector,[site.p.x,site.y+1.68,site.p.z-5],Math.PI);
+   const interactions=[exit,id===terminal?door('high-quay-platform-inspection','ENTER RAIL SECURITY FOR SOLAR PANEL AREA',...ramps.prompt(ramps.inbound),security,[0,1.68,9],Math.PI):board(index,index-1,ramps.inbound)];
    if(index===2)interactions.push(board(index,3,ramps.east));
-   const lanes=index===2?[ramps.inbound,ramps.east]:[ramps.inbound];
+   if(id===solar)interactions.push(highArrival);
+   const lanes=id!==terminal?[ramps.inbound,ramps.east]:[ramps.inbound];
    return {id,name:names[index]+' / High-Speed Rail',planet:id,location:'low-quay',kind:'planet',bounds:[0,0],walkable:(x,z,r)=>walkable(x,z,r)||crossing.walkable(x,z)||lanes.some(l=>Math.abs(z-l.z)<=l.width/2-r&&x*l.dir>=0&&x*l.dir<=Math.abs(l.x)-r),walkFloor:(x,z)=>crossing.height(x,z)||Math.max(floor(x,z),...lanes.map(l=>ramps.height(l,x,z))),
     spawn:[0,1.68,6],yaw:Math.PI,solids:crossing.walls,signs:[],interactions};
   }
   const carriage={id:car,name:'Coastal High-Speed Rail',planet:car,location:'low-quay',kind:'planet',bounds:[1.7,5.5],spawn:[0,1.68,-3],yaw:0,solids:[],signs:[],interactions:[]};
-  return {sites,stations,car,carriage,cityOutbound,surface,layout};
+  return {terminal,security,highReturn,sites,stations,car,carriage,cityOutbound,surface,layout};
  }
  function entrance(site,{box,sign,steel,concrete,amber}){
   const {x,z}=site.p;
@@ -71,7 +74,7 @@
     box(steel,n*10.8,4.14,z+.65,3.8,.32,.24,0,n*.20);
    }
    for(const offset of [-.8,.8])box(steel,n*6.4+offset,-.72,10,.12,.24,64);
-   if(n===1&&index===3)continue;
+   if(n===1&&index===4)continue;
    const next=names[index+n],lane=n<0?ramps.inbound:ramps.east;
    ramps.draw(lane,box,{steel,amber,dark});
    box(dark,n*6.4,-.22,4,4.1,.7,23);
