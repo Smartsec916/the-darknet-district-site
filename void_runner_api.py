@@ -1275,6 +1275,14 @@ def edit_chance_encounters(db, uid):
     return jsonify(encounters.catalog(db, developer=True))
 
 
+@api.post('/developer/chance-encounters/diagnose')
+@signed_in
+def diagnose_chance_encounter(db, uid):
+    import void_runner_encounters as encounters
+    items_admin(uid)
+    return jsonify(encounters.opportunity(db, uid, request.get_json(silent=True), inspect_only=True))
+
+
 @api.get('/keycards/drops/<door>')
 @signed_in
 def keycard_drops(db, uid, door):

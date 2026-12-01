@@ -23,6 +23,7 @@ const seed = require('../void-runner/chance-encounter-seed.json');
     await page.evaluate(async () => {
       let saved;
       const tools = { uid: 'test', authorized: true, request: async (path, body) => {
+        if(path==='developer/chance-encounters/diagnose')return {eligible:true,reason:'Eligible for a percentage roll.'};
         if(path==='developer/voice-clips')return {missing:[]};
         if(!body)return { encounters: saved ? [saved] : [] };
         if(body.action==='unpublish'){
@@ -35,7 +36,7 @@ const seed = require('../void-runner/chance-encounter-seed.json');
         return saved;
       } };
       window.mountEncounter = () => VoidEncounterEditor.mount(document.querySelector('main'), tools);
-      window.VoidEncounterGame = { playtest: (graph, start, point) => {
+      window.VoidEncounterGame = { diagnostic:()=>({reason:'Inside the published activation area.',position:{scene:'sacramento',x:52,z:-84},distance:0,ready:true,next:Date.now()+26000}),playtest: (graph, start, point) => {
         window.waitingRepeat = graph.dialogue.find(line => line.id === 'lace_wait_01')?.repeatSpeech;
         window.testStart = start;window.testPoint=point;window.playedGraph=structuredClone(graph);
         window.decisionAfter = graph.decisionAfter;
@@ -124,7 +125,7 @@ const seed = require('../void-runner/chance-encounter-seed.json');
     await main.getByLabel('Main playlist passes').fill('2');
     await first.getByRole('button',{name:'Create chance playlist',exact:true}).click();
     const chance=first.locator(':scope > .encounter-chance-playlist');
-    await chance.getByLabel('Chance (%)',{exact:true}).fill('50');
+    await chance.getByLabel('Playlist chance (%)',{exact:true}).fill('50');
     await chance.getByLabel('Spoken line',{exact:true}).fill('Branch dialogue');
     assert.equal(await chance.getByLabel('After chance playlist').inputValue(),'reroll');
     await chance.getByRole('button',{name:'Add branch action'}).click();
@@ -134,7 +135,7 @@ const seed = require('../void-runner/chance-encounter-seed.json');
     assert.equal(await branchActions.count(),1);
     await second.getByRole('button',{name:'Create chance playlist',exact:true}).click();
     const later=second.locator(':scope > .encounter-chance-playlist');
-    await later.getByLabel('Chance (%)',{exact:true}).fill('0');
+    await later.getByLabel('Playlist chance (%)',{exact:true}).fill('0');
     await later.getByLabel('After chance playlist').selectOption('action');
     await later.getByLabel('Return to action').selectOption('lace_free_01');
     // A recorded action changes conversation with its recording intact.
@@ -183,7 +184,7 @@ const seed = require('../void-runner/chance-encounter-seed.json');
     assert.deepEqual(await members(),['lace_free_01','lace_free_04','lace_free_02']);
     assert.equal(await main.getByLabel('Main playlist passes').inputValue(),'2');
     assert.equal(await second.locator(':scope > .encounter-action-fields').getByLabel('Animation speed (×)',{exact:true}).inputValue(),'0.5');
-    assert.equal(await chance.getByLabel('Chance (%)',{exact:true}).inputValue(),'50');
+    assert.equal(await chance.getByLabel('Playlist chance (%)',{exact:true}).inputValue(),'50');
     assert.equal(await later.getByLabel('Return to action').inputValue(),'lace_free_01');
     await group('lace_arrival_02').getByText('Recorded',{exact:true}).waitFor();
     assert.equal(await second.locator(':scope > .encounter-action-fields').getByLabel('Animation',{exact:true}).inputValue(),'sz-tiedbf-look-back-return');
@@ -249,6 +250,13 @@ const seed = require('../void-runner/chance-encounter-seed.json');
     await page.getByRole('button',{name:'Publish',exact:true}).click();
     await page.getByRole('button',{name:'Unpublish',exact:true}).waitFor();
     await encounterName.fill('Unsaved after publish');
+    const published=page.getByRole('group',{name:'Currently published settings'});
+    const chanceBefore=await page.getByLabel('Encounter activation chance (%)').inputValue();
+    await page.getByLabel('Encounter activation chance (%)').fill('3');
+    await published.getByText(new RegExp('Encounter activation '+chanceBefore+'%')).waitFor();
+    await published.getByText('Live activation diagnostics').click();
+    await published.getByText(/Published account check.*Eligible for a percentage roll/).waitFor();
+    await published.getByText(/Next check.*in \d+s/).waitFor();
     await page.getByRole('button',{name:'Unpublish',exact:true}).click();
     await page.getByText('Unpublished · Unsaved draft changes',{exact:true}).waitFor();
     assert.equal(await encounterName.inputValue(),'Unsaved after publish');
