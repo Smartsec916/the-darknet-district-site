@@ -46,7 +46,7 @@ const { chromium } = require('playwright');
     await page.getByText('Eligibility and repeat visits',{exact:true}).click();
     const dailyLimit=page.getByLabel('Maximum occurrences per game day (0 = unlimited, 0.5 = every other day)',{exact:true});
     await dailyLimit.fill('0.5');
-    await page.getByLabel('Chance (%)',{exact:true}).fill('37');
+    await page.getByLabel('Encounter activation chance (%)',{exact:true}).fill('37');
     await page.getByRole('button',{name:'Save draft',exact:true}).click();
     await page.getByText('Saved draft',{exact:true}).waitFor();
     assert.equal(saved.draft.conditions.chance,37);

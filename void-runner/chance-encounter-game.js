@@ -691,7 +691,7 @@
  async function spawnCast(run,positions){
   const assets=root.VoidAssets,scene=root.VoidBabylon.scene;
   run.cast=new Map();
-  for(const actor of run.graph.cast){
+  async function loadActor(actor,index){
    const file=actor.localAsset&&await root.VoidChanceEncounter.castAsset(actor.localAsset);
    if(actor.localAsset&&(!run.private||!file))throw Error('Import the GLB for '+actor.name+' on this browser before playing.');
    if(!file&&!root.VoidMadeNPCs?.modelOf(actor.model))throw Error('Choose a registered game model for '+actor.name+'.');
@@ -703,7 +703,7 @@
    }
    const parent=new (B().TransformNode)('encounter-cast-'+actor.id,scene);
    run.owned.add(parent);
-   const at=positions?.[run.cast.size]||actor;
+   const at=positions?.[index]||actor;
    parent.position.set(at.x,at.y||0,at.z);
    parent.rotation.y=at.yaw??actor.yaw;parent.scaling.setAll(actor.scale);
    parent.metadata={character:actor.id,displayName:actor.name};
@@ -729,8 +729,11 @@
    if(figure.idle)play(figure,figure.idle);
    figure.selectedClips=new Set();
    root.VoidNPCLook?.trackEncounter?.(parent,()=>Array.from(figure.selectedClips).some(clip=>clip.isPlaying));
-   run.cast.set(actor.id,figure);
+   return [actor.id,figure];
   }
+  const actors=await Promise.all(run.graph.cast.map(loadActor));
+  run.signal.throwIfAborted();
+  run.cast=new Map(actors);
  }
  async function walkCast(run,destinations,visit){
   const figures=[...run.cast.values()],location=walkingLocation;
@@ -1259,10 +1262,37 @@
  }
  let catalog=null,refreshAt=0,checking=false,lastUser;
  const nextCheck=new Map(),startEvents=new Map(),nearby=new Set(),nearEvents=new Map();
+ const results=new Map();
+ let catalogError='';
+ function hasCampaignAccount(user){return !!user&&(!user.isAnonymous||!!root.VoidAccount.handle);}
+ function position(){
+  if(typeof walker==='undefined'||!walker||typeof walkingLocation==='undefined'||!walkingLocation)return null;
+  const loc=walkingLocation;
+  const scene=loc.id==='planet-low-quay'?loc.id:loc.id==='neochinatown'&&loc.area==='interior'?'darknet-district':loc.area==='street'?'sacramento':loc.id;
+  return {scene,quarter:loc.quarter,area:loc.area,x:walker.x,z:walker.z};
+ }
+ function diagnostic(graph){
+  const p=position(),c=graph.conditions,at=graph.playtest,user=root.VoidAccount?.user;
+  const distance=p?Math.hypot(p.x-at.x,p.z-at.z):null;
+  const reason=!hasCampaignAccount(user)?'Sign in or register a District handle for published encounters.':
+   root.VoidDevTest?.active?'Private developer session. Published campaign checks are paused.':
+   running?(running.graph.id===graph.id?(running.cast?.size?'Encounter running.':'Encounter accepted. Loading the cast.'):'Another encounter is running.'):
+   typeof mode==='undefined'||mode!=='walking'||!p?'Waiting for on-foot campaign play.':
+   !graph.enabled?'Encounter disabled.':
+   !root.VoidChanceEncounter.matchesScene(graph.cast?at:{quarter:c.quarter},walkingLocation)?'Outside the published scene or quarter.':
+   distance>c.radius?'Outside the activation radius.':catalogError||(!catalog?'Waiting for the published catalog.':!catalog.some(g=>g.id===graph.id)?'Waiting for this publication in the game catalog.':'Inside the published activation area.');
+  const trigger=c.startTrigger||{},key=graph.id+'/near/'+trigger.target+'/'+trigger.distance;
+  const pulse=trigger.kind==='near'?nearEvents.get(key):startEvents.get(trigger.kind+'/'+(trigger.target||''));
+  return {position:p,distance,reason,ready:reason==='Inside the published activation area.',last:results.get(graph.id)||'',next:Math.max(nextCheck.get(graph.id)||0,nextCheck.get(graph.id+'/retry')||0),
+   startEvent:pulse?.token!==nextCheck.get(graph.id+'/event/'+trigger.kind+'/'+(trigger.target||''))?pulse:undefined};
+ }
+ function refreshPublication(){refreshAt=0;}
+ root.addEventListener('storage',event=>{if(event.key==='chance-publication-updated')refreshPublication();});
+ root.addEventListener('focus',refreshPublication);
  let eventUser;
  function recordStartEvent(kind,target){
   const user=root.VoidAccount?.user;
-  if(!user||user.isAnonymous||root.VoidDevTest?.active||running?.private)return;
+  if(!hasCampaignAccount(user)||root.VoidDevTest?.active||running?.private)return;
   if(eventUser!==user.uid){startEvents.clear();eventUser=user.uid;}
   startEvents.set(kind+'/'+(target||''),{kind,target,token:crypto.randomUUID()});
  }
@@ -1274,17 +1304,26 @@
   const user=root.VoidAccount?.user;
   if(lastUser!==user?.uid){
    if(running&&!running.private)stop();
-   catalog=null;nextCheck.clear();nearby.clear();nearEvents.clear();refreshAt=0;
+   catalog=null;nextCheck.clear();results.clear();nearby.clear();nearEvents.clear();refreshAt=0;catalogError='';
    if(eventUser!==user?.uid){startEvents.clear();eventUser=user?.uid;}lastUser=user?.uid;
   }
-  if(checking||running||root.VoidDevTest?.active||!user||user.isAnonymous||typeof mode==='undefined'||mode!=='walking')return;
+  if(checking||running||root.VoidDevTest?.active||!hasCampaignAccount(user)||typeof mode==='undefined'||mode!=='walking')return;
   const inside=walkingLocation?.part==='flat';
 
   checking=true;
   try{
    const now=Date.now();
    if(now>=refreshAt){
-    refreshAt=now+60000;catalog=(await root.VoidNetwork.request('chance-encounters')).encounters;
+    refreshAt=now+60000;
+    const previous=new Map((catalog||[]).map(g=>[g.id,JSON.stringify([g.conditions,g.playtest,g.enabled])]));
+    try{
+     const incoming=(await root.VoidNetwork.request('chance-encounters')).encounters;
+     if(root.VoidAccount?.user?.uid!==user.uid)return;
+     for(const g of incoming)if(previous.get(g.id)!==JSON.stringify([g.conditions,g.playtest,g.enabled])){
+      nextCheck.delete(g.id);nextCheck.delete(g.id+'/retry');results.delete(g.id);
+     }
+     catalog=incoming;catalogError='';
+    }catch(e){refreshAt=now+5000;catalogError='Catalog refresh failed: '+e.message;throw e;}
     if(catalog.some(g=>g.id==='street-tacos'&&g.nodes.some(n=>n.gathering&&!n.gathering.spectator))){
      const response=await fetch('void-runner/chance-encounter-street-tacos.json');
      if(response.ok){const seed=await response.json();catalog=catalog.map(g=>root.VoidChanceEncounter.upgradeStreetTacos(g,seed));}
@@ -1317,16 +1356,21 @@
     const pulse=trigger.kind==='near'?nearEvents.get(nearKey):visit&&startEvents.get(trigger.kind+'/'+(trigger.target||''));
     const usedKey=graph.id+'/event/'+trigger.kind+'/'+(trigger.target||''),pending=pulse&&pulse.token!==nextCheck.get(usedKey);
     if(!graph.enabled||!walker||Math.hypot(walker.x-p.x,walker.z-p.z)>c.radius||(!pending&&now<(nextCheck.get(graph.id)||0))||now<(nextCheck.get(graph.id+'/retry')||0))continue;
-    nextCheck.set(graph.id,now+c.intervalSeconds*1000);
-    const event=await root.VoidConsumableGame.request('chance-encounters/opportunity',{id:graph.id,
-     ...(pending?{startEvent:pulse}:{}),position:{area:walkingLocation.area,quarter:walkingLocation.quarter,scene:graph.cast?p.scene:undefined,x:walker.x,z:walker.z}});
+    let event;
+    try{event=await root.VoidConsumableGame.request('chance-encounters/opportunity',{id:graph.id,
+     ...(pending?{startEvent:pulse}:{}),position:position()});}
+    catch(e){if(root.VoidAccount?.user?.uid!==user.uid)return;results.set(graph.id,'Opportunity request failed: '+e.message);nextCheck.set(graph.id+'/retry',Date.now()+5000);continue;}
+    if(root.VoidAccount?.user?.uid!==user.uid)return;
+    nextCheck.set(graph.id,event.next?event.next*1000:now+c.intervalSeconds*1000);
+    results.set(graph.id,event.reason||(event.active?'Server accepted the encounter.':event.rolled?'Percentage roll missed.':'Server rejected the opportunity.'));
     if(pending&&user.uid===root.VoidAccount?.user?.uid){
      if(event.rolled)nextCheck.set(usedKey,pulse.token);
      else nextCheck.set(graph.id+'/retry',event.next?event.next*1000:now+5000);
     }
     if(!event.active||root.VoidAccount?.user?.uid!==user.uid||root.VoidDevTest?.active)continue;
     const start=event.stage==='collected'?'flat':event.stage==='dropped'?'drop':graph.start;
-    begin(graph,start,false,event.run).catch(e=>{if(e.name!=='AbortError')console.warn('[Chance encounters]',e.message);});break;
+    if(!position()||!root.VoidChanceEncounter.matchesScene(graph.cast?p:{quarter:c.quarter},walkingLocation)||Math.hypot(walker.x-p.x,walker.z-p.z)>c.radius)continue;
+    begin(graph,start,false,event.run).catch(e=>{if(e.name!=='AbortError'){results.set(graph.id,'Cast or encounter failed: '+e.message);console.warn('[Chance encounters]',e.message);}});break;
    }
   }catch(e){console.warn('[Chance encounters]',e.message);}finally{checking=false;}
  }
@@ -1351,7 +1395,7 @@
   else position=[run.graph.playtest.x,1,run.graph.playtest.z];
   return position?{position,quarter,key:'encounter:'+run.graph.id+'|'+run.node.id,label:run.node.name,encounter:true}:null;
  }
- root.VoidEncounterGame={recordStartEvent,playtest,stop,journal,waypoint,prepareApartment,prepareVisitRoom:def=>running?.prepareVisitRoom?.(def),setTracked(value){if(running?.participating)running.tracked=value;},playerStep(w){
+ root.VoidEncounterGame={diagnostic,refreshPublication,recordStartEvent,playtest,stop,journal,waypoint,prepareApartment,prepareVisitRoom:def=>running?.prepareVisitRoom?.(def),setTracked(value){if(running?.participating)running.tracked=value;},playerStep(w){
    const view=running?.castView;
    if(view&&view.w===w&&walkingLocation===view.scene&&!view.head.isDisposed()){
     view.head.computeWorldMatrix(true);

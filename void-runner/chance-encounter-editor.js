@@ -110,6 +110,10 @@
     const saved=await tools.request('developer/chance-encounters',payload);
     if(!current())return;
     records.set(id,saved);
+    if(action!=='save'){
+     root.VoidEncounterGame?.refreshPublication?.();
+     try{localStorage.setItem('chance-publication-updated',String(Date.now()));}catch{}
+    }
     if(action==='unpublish'){
      status=dirty?'Unpublished · Unsaved draft changes':'Unpublished · Draft';draw();return;
     }
@@ -118,6 +122,34 @@
     working=api.withWaitingDialogue(structuredClone(record()?.draft));if(action==='delete')selected=working?.start;
     status=action==='publish'?'Published revision '+saved.revision:action==='save'?'Saved draft':'Encounter deleted';draw();
    }catch(e){message.textContent=e.message;}finally{busy=false;host.inert=false;}
+  }
+  function showPublication(host,live){
+   const section=element('fieldset');section.append(element('legend','Currently published settings'));host.append(section);
+   if(!live){section.append(element('p','This encounter has no published version.'));return;}
+   const c=live.conditions,p=live.playtest,scene=p.scene||'sacramento',t=c.startTrigger||{kind:'interval'};
+   section.append(element('p',(record().liveRevision?'Revision '+record().liveRevision:'Built-in publication')+' · '+(live.enabled?'Enabled':'Disabled')),
+    element('p',`Encounter activation ${c.chance}% · Check every ${c.intervalSeconds}s · Radius ${c.radius??20} m · ${c.repeatable?'Repeatable':'Once per account'} · Cooldown ${c.cooldownSeconds||0}s`),
+    element('p',`${api.castLocations[scene]||scene}${scene==='sacramento'?' / '+c.quarter:''} · X ${p.x}, Z ${p.z} · ${api.startTriggers[t.kind]||t.kind}${t.target?' / '+t.target:''}${t.distance?' / '+t.distance+' m':''}${t.minutes?' / '+t.minutes+' min':''}${t.alsoRandom?' + nearby rolls':''}`));
+   const diag=element('details'),player=element('p'),last=element('p'),clock=element('p'),account=element('p');
+   diag.append(element('summary','Live activation diagnostics'),player,clock,last,account);section.append(diag);
+   let timer,requestAt=0,pending=false,deadline=0;
+   async function refresh(){
+    if(!diag.open||!diag.isConnected||!current()){clearInterval(timer);return;}
+    const state=root.VoidEncounterGame?.diagnostic?.(live);
+    if(!state){player.textContent='Open this encounter in the active desktop game to inspect the player.';return;}
+    player.textContent=state.reason+(state.position?' '+state.position.scene+' · X '+state.position.x.toFixed(1)+', Z '+state.position.z.toFixed(1)+' · '+state.distance.toFixed(1)+' m from activation.':'');
+    last.textContent='Last game decision · '+(state.last||'No decision recorded in this session.');
+    const seconds=Math.ceil((Math.max(state.next,deadline)-Date.now())/1000);
+    clock.textContent='Next check · '+(state.ready?(seconds>0?'in '+seconds+'s':'due on the next two-second poll'): 'waiting for the local conditions above');
+    if(!state.position||pending||Date.now()<requestAt)return;
+    pending=true;requestAt=Date.now()+15000;
+    try{
+     const result=await tools.request('developer/chance-encounters/diagnose',{id:live.id,position:state.position,startEvent:state.startEvent});
+     deadline=(result.next||0)*1000;account.textContent='Published account check · '+result.reason;
+    }catch(e){deadline=0;account.textContent='Published account check unavailable · '+e.message;}
+    finally{pending=false;}
+   }
+   diag.ontoggle=()=>{clearInterval(timer);if(diag.open){requestAt=0;refresh();timer=setInterval(refresh,1000);}};
   }
   function draw(){
    stopEditorAudio();durationLabels.length=0;
@@ -166,7 +198,8 @@
     }));
    }
    message.textContent=status||(dirty?'Unsaved draft':record().liveRevision?'Published revision '+record().liveRevision:record().live?'Published':'Draft');host.append(message);
-   const props=element('div');props.className='dev-fields';host.append(props);
+   const props=element('fieldset');props.className='dev-fields';props.append(element('legend','Draft activation settings'));host.append(props);
+   showPublication(host,record().live);
    field(props,'Name',input(g.name,v=>{g.name=v;mark();}));
    const on=element('input');on.type='checkbox';on.checked=g.enabled;on.onchange=()=>{g.enabled=on.checked;mark();};field(props,'Enabled',on);
    const trigger=g.conditions.startTrigger||{kind:'interval'};
@@ -217,12 +250,20 @@
    if(trigger.kind==='game-time')field(props,'In-game minutes after completion',input(trigger.minutes,v=>{trigger.minutes=v;mark();},'number'));
    if(api.isVisitTrigger(trigger.kind))props.append(element('small','The latest matching visit is held until you reach the activation radius during this session, then rolled once. The interval sets the minimum time between rolls.'));
    else if(trigger.kind!=='interval')props.append(element('small','Once your saved campaign meets this condition, the encounter rolls its percentage at the configured interval inside the activation radius.'));
-   field(props,'Chance (%)',input(g.conditions.chance,v=>{g.conditions.chance=v;mark();},'number'));
-   field(props,'Opportunity interval (seconds)',input(g.conditions.intervalSeconds,v=>{g.conditions.intervalSeconds=v;mark();},'number'));
+   for(const [key,label,initial,min,max,step] of [
+    ['chance','Encounter activation chance (%)',100,0,100,'any'],['intervalSeconds','Activation check interval (seconds)',15,1,86400,1],
+    ['radius','Activation radius (metres)',20,1,200,'any'],['cooldownSeconds','Cooldown (seconds)',0,0,31536000,1]]){
+    const control=field(props,label,input(g.conditions[key]??initial,v=>{g.conditions[key]=v;mark();},'number'));
+    Object.assign(control,{min,max,step});
+   }
+   const repeat=element('input');repeat.type='checkbox';repeat.checked=!!g.conditions.repeatable;repeat.onchange=()=>{g.conditions.repeatable=repeat.checked;mark();};field(props,'Allow repeat visits',repeat);
+   if(!g.cast){
+    field(props,'Encounter location',select([['sacramento',api.castLocations.sacramento]],'sacramento',()=>{}));
+    field(props,'Street quarter',input(g.conditions.quarter,v=>{g.playtest.quarter=g.conditions.quarter=v;mark();}));
+   }
    const conditions=element('details');conditions.append(element('summary','Eligibility and repeat visits'));host.append(conditions);
-   for(const [key,label,initial] of [['radius','Activation radius (metres)',20],['cooldownSeconds','Cooldown (seconds)',0],['dailyLimit','Maximum occurrences per game day (0 = unlimited, 0.5 = every other day)',0],['fromMinute','Start minute of game day',0],['toMinute','End minute of game day',0]])
+   for(const [key,label,initial] of [['dailyLimit','Maximum occurrences per game day (0 = unlimited, 0.5 = every other day)',0],['fromMinute','Start minute of game day',0],['toMinute','End minute of game day',0]])
     field(conditions,label,input(g.conditions[key]??initial,v=>{g.conditions[key]=v;mark();},'number')).step=key==='dailyLimit'?'0.5':'1';
-   const repeat=element('input');repeat.type='checkbox';repeat.checked=!!g.conditions.repeatable;repeat.onchange=()=>{g.conditions.repeatable=repeat.checked;mark();};field(conditions,'Allow repeat visits',repeat);
    for(const [key,label] of [['requiredItems','Required item IDs'],['requiredNPCs','Required NPC IDs'],['requiredDoors','Required door permissions'],['requiredFlags','Required story flags']])
     field(conditions,label+' (comma separated)',input((g.conditions[key]||[]).join(', '),v=>{g.conditions[key]=v.split(',').map(s=>s.trim()).filter(Boolean);mark();}));
    const names=g.nodes.map(n=>[n.id,n.name]);field(props,'First node',select(names,g.start,v=>{g.start=v;mark();draw();}));
@@ -235,18 +276,18 @@
     map?.set({area:g.playtest.quarter,markers:[marker()]});mark();
    };
    for(const [key,label] of [['x','East / west'],['z','North / south'],['yaw','Facing (radians)'],['pitch','Camera pitch'],['delaySeconds','Activation delay (seconds)']]){
-    coords[key]=field(setup,label,input(g.playtest[key],v=>updateStart({[key]:v}),'number'));
+    coords[key]=field(['x','z'].includes(key)?props:setup,label,input(g.playtest[key],v=>updateStart({[key]:v}),'number'));
    }
-   if(!tools.mobile)setup.append(button('Set From Current Player Position',()=>{
+   if(!tools.mobile)props.append(button('Set From Current Player Position',()=>{
     const loc=typeof walkingLocation!=='undefined'?walkingLocation:null;
     if(typeof walker==='undefined'||!walker||!loc||(g.cast?!api.matchesScene(g.playtest,loc):loc.area!=='street')){message.textContent='Stand in the selected encounter location first.';return;}
     updateStart({x:walker.x,z:walker.z,yaw:walker.yaw,pitch:walker.pitch,...(loc.quarter?{quarter:loc.quarter}:{})});
-    if(g.cast&&loc.quarter)g.conditions.quarter=loc.quarter;
+    if(loc.area==='street'&&loc.quarter)g.conditions.quarter=loc.quarter;
    }));
    setup.addEventListener('toggle',()=>{
     if(!setup.open||map||!root.VoidNPCMap||(g.cast&&g.playtest.scene!=='sacramento'))return;
     map=root.VoidNPCMap.create({npc:null,area:g.playtest.quarter,markers:[marker()],selected:'player',
-     onArea:quarter=>{g.playtest.quarter=quarter;if(g.cast)g.conditions.quarter=quarter;mark();},onPick:(x,z)=>updateStart({x,z}),
+     onArea:quarter=>{g.playtest.quarter=g.conditions.quarter=quarter;mark();},onPick:(x,z)=>updateStart({x,z}),
      onDrag:(_,x,z)=>updateStart({x,z}),onFacing:(_,yaw)=>updateStart({yaw})});
     setup.append(map.el);
    });
@@ -432,7 +473,7 @@
     update();return details;
    }
    const soundMap=(key,id,value)=>{(g[key]||={})[id]=value;};
-   host.insertBefore(drawSounds(host,'Encounter start and stop sounds',()=>g.soundCues,value=>{g.soundCues=value;}),props);
+   host.insertBefore(drawSounds(host,'Encounter start and stop sounds',()=>g.soundCues,value=>{g.soundCues=value;}),conditions);
    const clipSeconds=row=>g.cast?.find(actor=>actor.id===row.speaker)?.clipSeconds?.[row.animation]??root.VoidAnimLibrary?.clip?.(row.animation)?.seconds;
    function duration(host,calculate){
     const line=element('p');line.className='encounter-duration';host.append(line);
@@ -486,7 +527,7 @@
     if(!poseOptions.has(activePose))activePose=poseOptions.keys().next().value;
     poseEditor.className='encounter-pose-picker encounter-playlist-editor';
     poseEditor.setAttribute('aria-label','Animation position editor');
-    host.insertBefore(poseEditor,bar.nextSibling);
+    host.insertBefore(poseEditor,conditions);
     poseEditor.append(element('h3','Animation position'));
     const picker=element('div');picker.className='encounter-action-tools';poseEditor.append(picker);
     for(const [key,{actor,i,title}] of poseOptions){
@@ -502,7 +543,7 @@
     }
    }
    if(Array.isArray(g.dialogue)){
-    const dialogue=element('details');dialogue.className='encounter-playlist-editor';dialogue.append(element('summary','Dialogue ('+g.dialogue.length+' slots)'));dialogue.open=dialogueOpen;dialogue.ontoggle=()=>{if(dialogue.isConnected)dialogueOpen=dialogue.open;};host.insertBefore(dialogue,props);
+    const dialogue=element('details');dialogue.className='encounter-playlist-editor';dialogue.append(element('summary','Dialogue ('+g.dialogue.length+' slots)'));dialogue.open=dialogueOpen;dialogue.ontoggle=()=>{if(dialogue.isConnected)dialogueOpen=dialogue.open;};host.insertBefore(dialogue,conditions);
     const editable=!g.cast&&(g.id==='dropped-cardkey'||g.dialogue.some(line=>branchOf(line)));
     if(editable){
      const position=element('select');position.setAttribute('aria-label','Insert new line');
@@ -997,7 +1038,7 @@
        drawSounds(lane,'Chance playlist sounds',()=>branch.soundCues,value=>{branch.soundCues=value;});
        lane.style.setProperty('--playlist-color',['#f3c55b','#f896cc','#aaafff'][depth%3]);
 
-       const probability=field(chanceFields,'Chance (%)',input(branch.chance,v=>{branch.chance=v;heading.textContent='Chance playlist '+(index+1)+' · '+v+'%';mark();},'number'));
+       const probability=field(chanceFields,'Playlist chance (%)',input(branch.chance,v=>{branch.chance=v;heading.textContent='Chance playlist '+(index+1)+' · '+v+'%';mark();},'number'));
        probability.min=0;probability.max=100;probability.step='any';
        const passes=field(chanceFields,'Playlist passes (0 = until canceled)',input(branch.passes??1,v=>{branch.passes=v;mark();},'number'));
        passes.min=0;passes.max=100;passes.step=1;
