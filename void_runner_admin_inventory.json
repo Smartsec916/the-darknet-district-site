@@ -65331,7 +65331,7 @@
       "spawn"
     ]
   },
-  "revision": "b0e6f0ed37c9aca8",
+  "revision": "3def31266c04dcfc",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -87761,7 +87761,7 @@
     "void-runner/preparation.js": "488475633495762419719b2875b689feb9d29cf9db45239de74b34d04787c407",
     "void-runner/progression.js": "07a3023e2607df4cbb5c3ecdc9ad97d2f88cc59bd1f6cea1419421e2d678a574",
     "void-runner/prologue-integration.js": "4f9b1b8dd7b36b40569bc97eee05a78c0e8d767ab709d72b664439d81cbadb6c",
-    "void-runner/quay-freight-art.js": "d8ee33ce12b3d92c5f52cb133bb99bd6619001d444cc9e0e4a6469260753feaf",
+    "void-runner/quay-freight-art.js": "8d654279171ad39b2ea2918952e97e54612776e951fade1c2a6534fac234c0df",
     "void-runner/quay-freight-road.js": "fd163f9a3cfd64f69c27a94074ae31222fb23b154997a09ff7c1307dacb60c08",
     "void-runner/radio.js": "a9d04c53cfb34748f9c30054ffdb28f02a5fb87114883c71149b691e0ff5c313",
     "void-runner/relay-radio.js": "bc9a3967eb832f5d5a4d61927de3d5a88f610d23bb274064e90e98fc0761020d",

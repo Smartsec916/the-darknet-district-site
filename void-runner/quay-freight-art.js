@@ -50,6 +50,46 @@
    const glow=c.createRadialGradient(x,y,0,x,y,r);glow.addColorStop(0,'rgba('+(warm?'255,225,192':'215,231,255')+','+opacity+')');glow.addColorStop(1,'rgba(170,192,230,0)');
    c.fillStyle=glow;c.fillRect(x-r,y-r,r*2,r*2);
   }
+  // Draw in angular sky coordinates so both limbs stay round on the dome.
+  // Each disc masks the stars behind it and receives the same low, oblique light.
+  function moon(longitude,elevation,radius,rock,offset){
+   const sinE=Math.sin(elevation),cosE=Math.cos(elevation),disc=Math.sin(radius);
+   const cx=(longitude/(2*Math.PI)+.5)*atlas.width,cy=(1-elevation/(Math.PI/2))*atlas.height;
+   const halfWidth=Math.ceil(atlas.width*radius/(2*Math.PI*Math.cos(elevation+radius)))+2;
+   const halfHeight=Math.ceil(atlas.height*radius/(Math.PI/2))+2;
+   const left=Math.floor(cx)-halfWidth,top=Math.floor(cy)-halfHeight;
+   const patch=c.getImageData(left,top,2*halfWidth+1,2*halfHeight+1),rgba=patch.data;
+   const pits=[];
+   for(let i=0;i<88;i++){
+    const theta=random()*Math.PI*2,z=random(),r=Math.sqrt(1-z*z);
+    pits.push({x:r*Math.cos(theta),y:r*Math.sin(theta),z,size:.026+.19*random()**3});
+   }
+   for(let j=0;j<patch.height;j++){
+    const el=(1-(top+j+.5)/atlas.height)*(Math.PI/2),ce=Math.cos(el),se=Math.sin(el);
+    for(let i=0;i<patch.width;i++){
+     const dl=((left+i+.5)/atlas.width-.5)*2*Math.PI-longitude;
+     const x=ce*Math.sin(dl)/disc,y=(se*cosE-ce*sinE*Math.cos(dl))/disc,rr=x*x+y*y;
+     if(rr>=1)continue;
+     const z=Math.sqrt(1-rr),basin=cloud(3*x+offset,3*y,3*z);
+     const grit=.55*cloud(14*x,14*y+offset,14*z)+.30*cloud(37*x,37*y,37*z)+.15*cloud(91*x,91*y,91*z);
+     let lithology=.71+.27*Math.tanh((basin-.5)*8)+.55*(grit-.5),relief=0;
+     for(const pit of pits){
+      const dx=x-pit.x,dy=y-pit.y,dz=z-pit.z,dist=Math.hypot(dx,dy,dz)/pit.size;
+      if(dist>1.35)continue;
+      const rim=Math.exp(-((dist-1)**2)/.031),bowl=Math.max(0,1-dist*dist);
+      lithology+=.17*rim-.11*bowl;
+      relief+=((-.72*dx+.56*dy+.41*dz)/pit.size)*(1.1*rim-.48*bowl);
+     }
+     const sunlight=Math.max(0,-.72*x+.56*y+.41*z+relief);
+     const light=.065+.96*sunlight**.76,k=4*(j*patch.width+i);
+     const coverage=Math.min(1,(1-Math.sqrt(rr))*halfWidth*1.4);
+     for(let channel=0;channel<3;channel++)rgba[k+channel]=mix(rgba[k+channel],rock[channel]*lithology*light,coverage);
+    }
+   }
+   c.putImageData(patch,left,top);
+  }
+  moon(.12,.22,.112,[229,218,204],3.1);
+  moon(.276,.29,.036,[188,202,222],9.7);
   panorama=atlas;return atlas;
  }
  function build(A,id,scene,parent){
