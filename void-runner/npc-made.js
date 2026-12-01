@@ -181,7 +181,7 @@
 
  // ================================================================= browser: the figures in the game
  const env=()=>(root.VoidLiveContent&&root.VoidLiveContent.env)||null;
- const chars=()=>{const own=(env()&&env().characters)||{},out={...BUILTIN,'sable-volt':root.VoidApartments.sable};Object.assign(out,root.VoidApartments?.districtPair);for(const [id,c] of Object.entries(own))if(!BUILTIN[id])out[id]=c;return out;};   // the built-in ones first (an editor character never takes their id)
+ const chars=()=>{const own=(env()&&env().characters)||{},out={...BUILTIN};Object.assign(out,root.VoidApartments?.districtPair,{'sable-volt':root.VoidApartments.sable});for(const [id,c] of Object.entries(own))if(!BUILTIN[id])out[id]=c;return out;};   // the built-in ones first (an editor character never takes their id)
  const plansAll=()=>{try{return (root.VoidLiveContent&&root.VoidLiveContent.plans&&root.VoidLiveContent.plans())||{};}catch{return {};}};
  /* What she does now: the plan live-content.js works out (a mission's "waits at", a follow / lead step, her daily schedule), else her all-day spot or route. */
  let visitDoor=null,visitPaths=null;
