@@ -292,7 +292,7 @@
  // ---------------------------------------------------------------- "when walked near"
  // Distances are kept in one object (no allocation per tick); treeEvent runs only when someone on the list is close enough.
  const nearD={};let nearFor=null,nearWatch=[],nearLast=null;
- function giverDistance(id,L,px,pz){const g=env.givers.find(x=>x.id===id);if(!g||!g.targets.length||!L||!Array.isArray(L.interactions))return Infinity;let best=Infinity;
+ function giverDistance(id,L,px,pz){const g=env.givers.find(x=>x.id===id);if(!g||!g.targets?.length||!L||!Array.isArray(L.interactions))return Infinity;let best=Infinity;
   for(const it of L.interactions){if(!it||!Array.isArray(it.position))continue;for(const t of g.targets)if(it.action===t.action&&(!t.character||it.character===t.character)){const d=Math.hypot(it.position[0]-px,it.position[2]-pz);if(d<best)best=d;}}return best;}
  function nearBlocked(){try{return typeof mode==='undefined'||mode!=='walking'||!!root.VoidConversationUI?.isOpen||typeof walker==='undefined'||!walker||typeof walkingLocation==='undefined'||!walkingLocation||state?.story?.flags?.podWakePending===true||!!root.VoidCharacterCreator?.isOpen||!!root.VoidKeyMapUI?.open;}catch{return true;}}
  function nearTick(){try{if(!treesOn()||nearBlocked())return null;if(nearFor!==env.trees){nearFor=env.trees;nearWatch=MC.nearList(env.trees);}if(!nearWatch.length)return null;
@@ -304,7 +304,7 @@
  function socialPose(id){const service=root.VoidNPCServices?.pose(id);if(service&&!missionBusy(id))return service;const p=socialPoses.get(id);return p&&p.until>Date.now()?p.clip:null;}
  function poseUntil(id,clip,ms=2800){if(id)socialPoses.set(id,{clip,until:Date.now()+ms});}
  function missionBusy(id){try{const g=env.givers.find(x=>x.id===id);if(g&&g.targets.some(t=>beginnerWants(t.action)))return true;if(treesOn()&&(MC.treeWants(state,env,[id])||MC.escortNow(state,env)[id]))return true;}catch{}return false;}
- function saySocial(id,pool){const g=env.givers.find(x=>x.id===id),line=pool?MC.interactionLine(pool,0):'';if(!line)return;try{announce((g?.name||id)+' · '+line);root.VoidAudio?.speak?.(g?.say||id,line,false,false,true);poseUntil(id,'talk');}catch{}}
+ function saySocial(id,pool){const g=env.givers.find(x=>x.id===id),line=pool?MC.interactionLine(pool,0):'';if(!line)return;try{announce((g?.name||id)+' · '+line);root.VoidAudio?.speak?.(g?.say||id,line,false,false,true,undefined,speakerSource(id));poseUntil(id,'talk');}catch{}}
  function endSocial(id,why){const s=social.get(id),f=env.interactions?.[id]?.advanced?.follow;if(!s)return;social.delete(id);if(String(carry[id]?.key||'').startsWith('social:'))delete carry[id];planAt=0;if(s.phase==='active'&&s.record===f){if(why==='cancel')saySocial(id,f?.cancel);if(why==='arrive')saySocial(id,f?.arrive);}}
  function beginSocial(id,offer,record){
   const f=env.interactions?.[id]?.advanced?.follow,A=root.VoidAdvancedInteractions;
@@ -370,7 +370,7 @@
    for(const it of L.interactions||[]){if(!Array.isArray(it.position)||!g.targets.some(t=>it.action===t.action&&(!t.character||it.character===t.character)))continue;const [x,y,z]=it.position,d=Math.hypot(x-W.x,z-W.z);if(d<dist&&inRoom(room.id,{scene:L.id,x,y,z})){point=it.position;dist=d;}}
    const inside=inRoom(room.id,W),audible=!!point&&dist<=8&&Number.isFinite(W.y)&&A.clearRoomLine([W.x,W.y,W.z],point,L.solids),busy=blocked||spoken||g.targets.some(t=>beginnerWants(t.action))||(treesOn()&&MC.treeWants(state,env,[id]));
    const next=A.roomDialogueStep(room,roomVisits.get(id),{inside,npcPresent:!!point,audible,blocked:busy,now});roomVisits.set(id,next.state);if(!next.line)continue;
-   announce(g.name+' · '+next.line);root.VoidAudio?.speak?.(g.say||id,next.line,false,false,true);spoken=true;if(r.near)ordinaryNear.set(id,{...ordinaryNear.get(id),inside:true,last:now,index:ordinaryNear.get(id)?.index||0});
+   announce(g.name+' · '+next.line);root.VoidAudio?.speak?.(g.say||id,next.line,false,false,true,undefined,speakerSource(id));spoken=true;if(r.near)ordinaryNear.set(id,{...ordinaryNear.get(id),inside:true,last:now,index:ordinaryNear.get(id)?.index||0});
   }return spoken;}catch{return false;}}
  function syncOrdinaryInteractions(){
   if(ordinaryFor===env.interactions)return;
@@ -455,7 +455,7 @@
     groupPlayback={speaker:step.speaker,members,scene:walkingLocation,finish:step.finish,
      voiceKey:null,readUntil:now+Math.min(6500,1800+step.line.length*35),limit:now+46000};
     announce((giver?.name||step.speaker)+' · '+step.line);
-    if(root.VoidAudio?.speak?.(who,step.line,false,false,true))groupPlayback.voiceKey=root.VoidAudio.voiceStatus?.key??null;
+    if(root.VoidAudio?.speak?.(who,step.line,false,false,true,undefined,root.VoidLiveContent?.speakerSource?.(step.speaker)))groupPlayback.voiceKey=root.VoidAudio.voiceStatus?.key??null;
     for(const [id,clip] of Object.entries(step.poses))poseUntil(id,clip,650);
     return true;
    }
@@ -463,7 +463,7 @@
   }catch{finishGroup(false);return false;}
  }
  function ordinaryTick(){try{syncOrdinaryInteractions();if((typeof document!=='undefined'&&document.hidden)||nearBlocked()||(typeof speech!=='undefined'&&speech)||!env.interactions)return;const now=Date.now();for(const [id,r] of Object.entries(env.interactions)){if(!r.near)continue;const d=giverDistance(id,walkingLocation,walker.x,walker.z),p=ordinaryNear.get(id)||{inside:false,last:-Infinity,index:0};ordinaryNear.set(id,p);if(d>r.distance+.75){p.inside=false;continue;}if(d>r.distance||p.inside)continue;const g=env.givers.find(x=>x.id===id);if(!g||g.targets.some(t=>beginnerWants(t.action))||(treesOn()&&MC.treeWants(state,env,[id])))continue;
-  if(walkingLocation.quarter==='underground'){const at=giverPoint(id),U=root.VoidUnderground;if(!at||!U||U.placeAt(...at)!==U.placeAt(walker.x,walker.z)){p.inside=false;continue;}}if(!MC.interactionDue(r,p,d,now))continue;const line=MC.interactionPick(r.near,p);announce(g.name+' · '+line);root.VoidAudio?.speak?.(g.say||id,line,false,false,true);p.last=now;break;}}catch{}}
+  if(walkingLocation.quarter==='underground'){const at=giverPoint(id),U=root.VoidUnderground;if(!at||!U||U.placeAt(...at)!==U.placeAt(walker.x,walker.z)){p.inside=false;continue;}}if(!MC.interactionDue(r,p,d,now))continue;const line=MC.interactionPick(r.near,p);announce(g.name+' · '+line);root.VoidAudio?.speak?.(g.say||id,line,false,false,true,undefined,speakerSource(id));p.last=now;break;}}catch{}}
  const missionNearTick=nearTick;
  nearTick=function(){
   const result=missionNearTick();
@@ -478,8 +478,14 @@
     mission that has such conditions could start, once per event. People: every animated figure in the scene (crowd.js figures: the street crowd, residents, characters made in
     the editor, people placed for a mission), not the person measured from, not the player's companion, not other players (their own condition), not the street cat.
     "Placed" = a named person (metadata.character, not an anonymous crew-* extra); the rest is the crowd. Positions are measured from the person's TALK prompt, as walk near is. */
- function giverPoint(id){const g=env.givers.find(x=>x.id===id),L=typeof walkingLocation!=='undefined'?walkingLocation:null;if(!g||!g.targets.length||!L||!Array.isArray(L.interactions)||typeof walker==='undefined'||!walker)return null;let best=null,bd=Infinity;
-  for(const it of L.interactions){if(!it||!Array.isArray(it.position))continue;for(const t of g.targets)if(it.action===t.action&&(!t.character||it.character===t.character)){const d=Math.hypot(it.position[0]-walker.x,it.position[2]-walker.z);if(d<bd){bd=d;best=[it.position[0],it.position[2]];}}}return best;}
+ function speakerSource(id){
+  const giver=env.givers.find(g=>g.id===id||g.say===id||g.name===id);
+  if(!giver)return null;
+  const point=()=>giverPoint(giver.id,true);
+  return point()?point:null;
+ }
+ function giverPoint(id,spatial=false){const g=env.givers.find(x=>x.id===id),L=typeof walkingLocation!=='undefined'?walkingLocation:null;if(!g||!g.targets?.length||!L||!Array.isArray(L.interactions)||typeof walker==='undefined'||!walker)return null;let best=null,bd=Infinity;
+  for(const it of L.interactions){if(!it||!Array.isArray(it.position))continue;for(const t of g.targets)if(it.action===t.action&&(!t.character||it.character===t.character)){const d=Math.hypot(it.position[0]-walker.x,it.position[2]-walker.z);if(d<bd){bd=d;best=spatial?{x:it.position[0],y:(it.position[1]||0)+1.5,z:it.position[2]}:[it.position[0],it.position[2]];}}}return best;}
  function metaOf(n){const m={};for(let k=0,x=n;x&&k<4;k++,x=x.parent)if(x.metadata&&typeof x.metadata==='object')for(const [a,b] of Object.entries(x.metadata))if(!(a in m))m[a]=b;return m;}
  function peopleNear(id,metres,crowd){const at=giverPoint(id);if(!at)return null;const g=env.givers.find(x=>x.id===id)||{},self=new Set([id,...(g.targets||[]).map(t=>t.character).filter(Boolean)]);let n=0;
   for(const f of root.VoidCrowd?.figures?.()||[]){const node=f&&f.node;if(!node||node.isDisposed?.()||!node.isEnabled?.())continue;const m=metaOf(node);
@@ -581,5 +587,5 @@ const r=MC.treeEvent(state,env,{type:'escort',step:x.step},root.VoidMissions,roo
  /* A new throwaway draft session (mission-editor.js play, PLAY FROM THE START OF THIS TREE): forget what the running game remembers about the missions played before it
     (animation and step-timer countdowns, follow / lead / cab steps that had started, offers asked, walked-near distances), so the session starts clean. The saved state is the new session's own. */
  function resetRun(){for(const o of [animRun,timerLeft,promptAt,needAt,nearD])for(const k of Object.keys(o))delete o[k];ordinaryNear.clear();roomVisits.clear();roomScene=null;ordinaryTalkCounts.clear();social.clear();socialPoses.clear();finishGroup(true);groupCoordinator=null;for(const k of Object.keys(groupIndex))delete groupIndex[k];for(const o of [askShown])for(const k of Object.keys(o))delete o[k];escOn.clear();for(const k of Object.keys(holdAt))delete holdAt[k];for(const k of Object.keys(carry))delete carry[k];for(const k of Object.keys(escHome))delete escHome[k];planCache={};planAt=0;escortLog.length=0;nearFor=null;nearWatch=[];nearLast=null;lastContact=null;askOpen=null;try{root.VoidEscortIndoors?.resetRun?.();}catch{}}
- root.VoidLiveContent={giverDistance,socialTravelPolicy,arriveSocial,report,deliver,show:(l,r)=>show(l,r),nearBlocked:()=>{try{return nearBlocked();}catch{return true;}},socialPose,zoneStep,treesOn:()=>{try{return treesOn();}catch{return false;}},denyClock,skipButton,denyWaits:()=>{try{return treesOn()?MC.denyWaits(state,env):[];}catch{return [];}},resetRun,askTick,askNow:()=>{try{return treesOn()?MC.askNow(state,env):[];}catch{return [];}},apartments,hackedDoors,hacks,doorsInUse,aptUse,stepWants,hack,feedSaved,offerPrompt,plans,replan:()=>{planAt=0;},onEscort,setCarry,escortWhere,carried:id=>carry[id]?{...carry[id]}:null,escortLog:()=>escortLog.slice(),escortNow:()=>{try{return treesOn()?MC.escortNow(state,env):{};}catch{return {};}},env,use,useDraft,refresh,podExit,inbox,markRead,photo,sendPhoto,step:stepNow,contacts,during,giverName,merge,gameClock,campaignMinute,clockTick,nearTick,nearDistances:()=>({...nearD}),onlyNow:()=>{try{return treesOn()?MC.onlyNow(state,env):[];}catch{return [];}},peopleNear:(id,m,c=true)=>{try{return peopleNear(id,m,c);}catch{return null;}},get nearLast(){return nearLast;},get lastContact(){return lastContact;},places:()=>lastPlaces.slice(),get tracker(){return tracker;},get current(){return current;},get draft(){return draft;}};
+ root.VoidLiveContent={speakerSource,giverDistance,socialTravelPolicy,arriveSocial,report,deliver,show:(l,r)=>show(l,r),nearBlocked:()=>{try{return nearBlocked();}catch{return true;}},socialPose,zoneStep,treesOn:()=>{try{return treesOn();}catch{return false;}},denyClock,skipButton,denyWaits:()=>{try{return treesOn()?MC.denyWaits(state,env):[];}catch{return [];}},resetRun,askTick,askNow:()=>{try{return treesOn()?MC.askNow(state,env):[];}catch{return [];}},apartments,hackedDoors,hacks,doorsInUse,aptUse,stepWants,hack,feedSaved,offerPrompt,plans,replan:()=>{planAt=0;},onEscort,setCarry,escortWhere,carried:id=>carry[id]?{...carry[id]}:null,escortLog:()=>escortLog.slice(),escortNow:()=>{try{return treesOn()?MC.escortNow(state,env):{};}catch{return {};}},env,use,useDraft,refresh,podExit,inbox,markRead,photo,sendPhoto,step:stepNow,contacts,during,giverName,merge,gameClock,campaignMinute,clockTick,nearTick,nearDistances:()=>({...nearD}),onlyNow:()=>{try{return treesOn()?MC.onlyNow(state,env):[];}catch{return [];}},peopleNear:(id,m,c=true)=>{try{return peopleNear(id,m,c);}catch{return null;}},get nearLast(){return nearLast;},get lastContact(){return lastContact;},places:()=>lastPlaces.slice(),get tracker(){return tracker;},get current(){return current;},get draft(){return draft;}};
 })(globalThis);

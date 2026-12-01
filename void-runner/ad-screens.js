@@ -335,8 +335,9 @@
    // who is heard: the screen heard best leads; its feed alone may speak
    audioTimer-=dt;
    if(audioTimer<=0){audioTimer=.1;let best=null,bestLevel=0;const near=[];
-    if(me)for(const s of spots){const dx=s.x-me.x,dz=s.z-me.z,front=-(dx*s.nx+dz*s.nz)>-.5?1:.45,v=heard(dx,dz,me.yaw||0,VOICE_RANGE[s.kind]);s.level=v.level*front;s.pan=v.pan;
-     if(D.ZONES[s.zone].speaks&&s.level>bestLevel){bestLevel=s.level;best=s;}const h=heard(dx,dz,me.yaw||0,HUM_RANGE[s.kind]);if(h.level>0)near.push({s,level:h.level,pan:h.pan});}
+    const yaw=root.VoidAudio?.cameraYaw?.(me?.yaw)??me?.yaw??0;
+    if(me)for(const s of spots){const dx=s.x-me.x,dz=s.z-me.z,front=-(dx*s.nx+dz*s.nz)>-.5?1:.45,v=heard(dx,dz,yaw,VOICE_RANGE[s.kind]);s.level=v.level*front;s.pan=v.pan;
+     if(D.ZONES[s.zone].speaks&&s.level>bestLevel){bestLevel=s.level;best=s;}const h=heard(dx,dz,yaw,HUM_RANGE[s.kind]);if(h.level>0)near.push({s,level:h.level,pan:h.pan});}
     lead=loud>0&&best&&bestLevel>.004?best:null;
     // a feed that is talking keeps the voice while one of its screens is still heard; otherwise it is cut off and the best-heard screen takes over at its next line
     if(audio.busy){const own=feeds.get(audio.busy.id)===audio.busy?audio.busy.spots.reduce((a,s)=>(s.level||0)>(a?.level||0)?s:a,null):null;if(own&&own.level>.015&&loud>0)lead=own;else stopClip(audio.busy);}

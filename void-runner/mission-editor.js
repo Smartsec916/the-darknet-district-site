@@ -72,12 +72,15 @@
  /* The draft. The main storyline is always in it: until the owner edits it, the shipped tree (main-story.js) is shown; his first edit saves his copy. */
  function local(){const raw=readDraft(),d=raw&&raw.version===1?{missions:{},lines:{},played:{},trees:[],names:{},retiredNumbers:[],npcs:{},animRequests:[],voices:{},looks:{},characters:{},...raw}:{version:1,missions:{},lines:{},played:{},trees:[],names:{},retiredNumbers:[],npcs:{},animRequests:[],voices:{},looks:{},characters:{}};
   if(['district-resident','npc-office-m'].includes(d.characters?.['kade-mercer']?.model))d.characters['kade-mercer'].model='npc-hacker';
-  const S=MS();if(S){const own=d.trees.find(t=>t.id===S.TREE_ID);if(!own)d.trees.unshift(S.trees()[0]);
-   // A copy saved before a shipped mission existed (Mission 002, 17 Nov 2026) gets that mission, where it stands in the shipped tree, unless its number was removed in the draft.
-   // The tree's old default name "Main storyline" becomes "Awakening" (the owner calls it the Awakening Tree; the id never changes). Saved with the next edit.
-   else{if(own.name===S.OLD_NAME)own.name=S.TREE.name;S.trees()[0].missions.forEach((m,i)=>{if(!own.missions.some(x=>x.id===m.id)&&!(d.retiredNumbers||[]).includes(m.number))own.missions.splice(Math.min(i,own.missions.length),0,m);});
-   // A step still holding lines the owner later changed in the shipped game (002's call, before the zoom line) takes the shipped text; his own edits are kept.
-   if(S.refreshShipped)S.refreshShipped(own);}}
+  const S=MS();
+  for(const [index,tree] of (S?.trees()||[]).entries()){
+   const own=d.trees.find(t=>t.id===tree.id);
+   const missing=tree.missions.filter(m=>!d.retiredNumbers?.includes(m.number)&&!d.trees.some(t=>t.missions.some(x=>x.id===m.id)));
+   if(!own){if(missing.length)d.trees.splice(index,0,{...tree,missions:missing});continue;}
+   if(own.id===S.TREE_ID&&own.name===S.OLD_NAME)own.name=S.TREE.name;
+   for(const m of missing)own.missions.splice(Math.min(tree.missions.indexOf(m),own.missions.length),0,m);
+   S.refreshShipped?.(own,tree);
+  }
   return d;}
  // ---- mission numbers: the ledgers (shipped, published), every number in the draft, and numbers retired in the draft are all "used"; the next free one is one past them all.
  const serverNumbers=()=>Object.fromEntries(Object.entries(server.live?.numbers||{}).map(([k,v])=>[Number(k),v]));
@@ -100,7 +103,8 @@
   backupNote='A draft in this browser could not be read; it was kept unchanged under '+bk+' (nothing was deleted). EXPORT it from the browser\'s storage or ask Claude/Codex to restore it.';return null;}
  // ---- the server copy of the whole draft (Stage 3B private draft "mission-editor-workspace"; the owner, 17 Nov 2026: a cleared browser must not lose his trees)
  const WS='mission-editor-workspace',ws={state:'unknown',revision:0,savedAt:null,timer:0,conflict:null,note:''};
- const bundle=()=>{const d=local(),x={version:1,savedAt:d.savedAt||new Date().toISOString(),missions:d.missions,lines:d.lines,played:d.played,names:d.names,npcs:d.npcs||{},interactions:d.interactions||{},animRequests:d.animRequests||[],voices:d.voices||{},looks:d.looks||{},clips:d.clips||{},...(d.characters&&Object.keys(d.characters).length?{characters:d.characters}:{}),retiredNumbers:d.retiredNumbers||[],trees:d.trees.filter(t=>!(t.shipped&&t.id===MS()?.TREE_ID&&JSON.stringify(t)===JSON.stringify(MS().trees()[0])))};const st=studio();if(st)x.studio=st;return x;};
+ const changedTree=t=>!t.shipped||JSON.stringify(t)!==JSON.stringify(MS()?.trees().find(s=>s.id===t.id));
+ const bundle=()=>{const d=local(),x={version:1,savedAt:d.savedAt||new Date().toISOString(),missions:d.missions,lines:d.lines,played:d.played,names:d.names,npcs:d.npcs||{},interactions:d.interactions||{},animRequests:d.animRequests||[],voices:d.voices||{},looks:d.looks||{},clips:d.clips||{},...(d.characters&&Object.keys(d.characters).length?{characters:d.characters}:{}),retiredNumbers:d.retiredNumbers||[],trees:d.trees.filter(changedTree)};const st=studio();if(st)x.studio=st;return x;};
  const wsDoc=b=>({schemaVersion:1,kind:'workspace',adapter:'mission-editor',sourceKey:WS,baseRevision:0,data:{id:WS,title:'Mission Editor workspace',bundle:b}});
  const wsOn=()=>!!(server.roles?.roles?.editor&&server.roles.roles.draftsEnabled);
  function scheduleServer(){if(!wsOn()||ws.conflict)return;clearTimeout(ws.timer);ws.state='pending';showServerState();ws.timer=setTimeout(()=>{saveServer();},5000);}
@@ -115,12 +119,12 @@
   if(p==='signin')DTX()?.signin?.(true);ws.tries=(ws.tries||0)+1;const sec=ES.retryDelay(ws.tries);ws.state=p;
   ws.note=(p==='signin'?'Sign-in expired: press SIGN IN on the bar below; the server copy saves again by itself':ES.TEXT.waking+' next try in '+sec+' s')+' · your draft is safe in this browser.';
   clearTimeout(ws.retry);ws.retry=setTimeout(()=>{Promise.resolve(again()).catch(()=>{}).then(()=>{if(ws.conflict&&host&&!host.hidden)draw();else showServerState();});},sec*1000);return true;}
- const treesOf=b=>(b&&b.trees||[]).filter(t=>!t.shipped).length;
+ const treesOf=b=>(b&&b.trees||[]).filter(changedTree).length;
  /* On open: an empty (or older) browser draft takes the server copy; a newer server copy over a browser draft with content is never applied silently: both are shown. */
  async function loadServer(afterConflict){if(!wsOn()){if(!refreshServer.waiting)ws.state='off';return;}
   let rec=null;try{rec=await call('developer/drafts/'+WS);}catch(e){if(e.status===404){ws.state=afterConflict?'off':'none';if(!afterConflict)scheduleServer();return;}if(!trouble(e,()=>loadServer(afterConflict)))ws.state='off';return;}
   ws.tries=0;ws.revision=rec.revision||0;const b=rec.document&&rec.document.data&&rec.document.data.bundle;if(!b){ws.state='saved';return;}
-  const raw=readDraft(),empty=!raw||(!(raw.trees||[]).some(t=>!t.shipped)&&!Object.keys(raw.missions||{}).length&&!Object.keys(raw.lines||{}).length&&!Object.keys(raw.names||{}).length&&!Object.keys(raw.npcs||{}).length&&!Object.keys(raw.voices||{}).length&&!Object.keys(raw.looks||{}).length&&!Object.keys(raw.clips||{}).length&&!Object.keys(raw.characters||{}).length&&!Object.keys(raw.interactions||{}).length);
+  const raw=readDraft(),empty=!raw||(!(raw.trees||[]).some(changedTree)&&!raw.retiredNumbers?.length&&!Object.keys(raw.missions||{}).length&&!Object.keys(raw.lines||{}).length&&!Object.keys(raw.names||{}).length&&!Object.keys(raw.npcs||{}).length&&!Object.keys(raw.voices||{}).length&&!Object.keys(raw.looks||{}).length&&!Object.keys(raw.clips||{}).length&&!Object.keys(raw.characters||{}).length&&!Object.keys(raw.interactions||{}).length);
   const serverAt=Date.parse(b.savedAt||'')||0,localAt=Date.parse((raw&&raw.savedAt)||'')||0;
   if(empty&&!afterConflict){useServer(b,rec.updatedAt);return;}
   if(serverAt>localAt||afterConflict){ws.conflict={server:b,serverAt,local:raw,localAt,revision:rec.revision};ws.state='conflict';return;}

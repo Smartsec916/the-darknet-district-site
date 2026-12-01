@@ -315,7 +315,7 @@
          if(stop.activity==='home'){actor.threshold=0;actor.leavingHome=false;}
          if(stop.order&&Math.hypot(player.x-actor.at.x,player.z-actor.at.z)<6&&typeof mode!=='undefined'&&mode==='walking'&&!root.VoidConversationUI?.isOpen){
           if(typeof announce==='function')announce(actor.name+': '+stop.order);
-          if(!root.VoidAudio?.voiceStatus?.active)root.VoidAudio?.speak(actor.name,stop.order,false,true,true);
+          if(!root.VoidAudio?.voiceStatus?.active)root.VoidAudio?.speak(actor.name,stop.order,false,false,true,undefined,actor.node);
          }
         }
        }else{actor.at.x+=dx*step/distance;actor.at.z+=dz*step/distance;actor.yaw=Math.atan2(dx,dz);moving=true;}
@@ -335,7 +335,7 @@
           !root.VoidAudio?.voiceStatus?.active&&!root.VoidConversationUI?.isOpen){
         const words=compliments[Math.floor(actor.indexInCrowd/2)][actor.indexInCrowd%2];
         if(typeof announce==='function')announce(actor.name+': '+words);
-        root.VoidAudio?.speak(actor.name,words,false,true,true);
+        root.VoidAudio?.speak(actor.name,words,false,false,true,undefined,actor.node);
         actor.flirtAfter=time+100;mate.flirtAfter=Math.max(mate.flirtAfter||0,time+4.5);
        }
       }else if(actor.wait<2&&!actor.waitedForMate){actor.wait=mate?.node&&actor.style==='Older'?150:32;actor.waitedForMate=true;}
