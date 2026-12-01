@@ -33,5 +33,5 @@
  // The walking update (babylon-integration.js) returns before the older update chain, so scenes.js never typed or advanced a walking conversation:
  // the line sat empty until the player clicked (the owner, 17 Nov 2026). Tick it here, outside that chain (tickSpeech is safe to call twice a frame).
  const priorUpdate=update;update=function(...args){const result=priorUpdate(...args);if(mode!=='pause')tickSpeech();return result;};
- globalThis.VoidConversationUI={get isOpen(){return hasContent()&&screen.classList.contains('conversation-live');},continueWalking(){if(!this.isOpen)return false;activeMode='walking';mode='walking';walkingKeys.clear();canvas.focus({preventScroll:true});return true;}};
+ globalThis.VoidConversationUI={get isMinimized(){return this.isOpen&&minimized;},get isOpen(){return hasContent()&&screen.classList.contains('conversation-live');},continueWalking(){if(!this.isOpen)return false;activeMode='walking';mode='walking';walkingKeys.clear();canvas.focus({preventScroll:true});return true;}};
 })();

@@ -241,9 +241,10 @@
     +(()=>{try{return root.VoidMissionExtras?root.VoidMissionExtras(m.id,!!m.completed):'';}catch{return '';}})()   // the mission's evidence, REPORT, OPEN REMOTE FEED (mission-mechanics-game.js)
     +(m.completed?'':'<button type="button" data-'+(m.tracked?'untrack':'track')+'="'+esc(m.id)+'">'+(m.tracked?'STOP TRACKING':'TRACK')+'</button>')+'</article>';};
    const category=m=>m.type==='encounter'?'encounters':m.type==='main'||m.type==='tutorial'||/^main story/i.test(m.category||'')?'main':'side';
-   const tab=stack[1]||category(list.find(m=>m.tracked)||{type:'main'});
+   const tracked=list.find(m=>m.tracked),trackedTab=tracked?category(tracked):null;
+   const tab=stack[1]||trackedTab||'main';
    const tabs=[['main','Main Mission'],['side','Side Missions'],['encounters','Chance Encounters']];
-   const navigation='<div class="pd-tabs">'+tabs.map(([id,label])=>'<button type="button" data-sub="'+id+'" aria-pressed="'+(tab===id)+'">'+label+'</button>').join('')+'</div>';
+   const navigation='<div class="pd-tabs">'+tabs.map(([id,label])=>'<button type="button" data-sub="'+id+'" aria-pressed="'+(tab===id)+'"'+(trackedTab===id?' data-tracked-mission-tab':'')+'>'+label+'</button>').join('')+'</div>';
    list=list.filter(m=>category(m)===tab);
    const active=list.filter(m=>!m.completed),done=list.filter(m=>m.completed);
    return navigation+(active.length?active.map(card).join(''):tab==='encounters'?'<div class="pd-empty">No active chance encounters.</div>':'<div class="pd-empty">No active missions.<br>Missions appear here when someone in the District offers you work.</div>')+(done.length?'<h2>COMPLETED</h2>'+done.map(card).join(''):'');
@@ -419,14 +420,14 @@
  }
  /* The app the current mission step wants opened (device-v1.js appGoal): its tile glows in the mission yellow, with "ADMIN: OPEN CAMERA" over the apps. Hidden with
     the help hints (story.flags.helpOff), like mission-guide.js's hints. */
- function missionApp(){try{if(state_()?.story?.flags?.helpOff===true)return null;const L=root.VoidLiveContent,s=L?.step?.();if(!s||!s.step)return null;
+ function missionApp(){try{if(root.VoidGuidance?!root.VoidGuidance.enabled(state_()):state_()?.story?.flags?.helpOff===true)return null;const L=root.VoidLiveContent,s=L?.step?.();if(!s||!s.step)return null;
   const m=((L.env&&L.env.trees)||[]).flatMap(t=>t.missions||[]).find(x=>x.id===s.mission),who=m&&m.giver?(L.giverName?L.giverName(m.giver):m.giver):'',g=D.appGoal?.(s.step,who,dev);
   return g&&dev.apps.includes(g.app)&&D.APPS[g.app]?.state==='ready'?g:null;}catch{return null;}}
  function render(opts={}){
   if(!el||!open||busy)return;   // while a transition card is showing nothing else redraws the screen
   const app=stack[0],def=D.DEVICES[dev.model];chrome();syncViewing();
   const top=body.scrollTop;
-  if(!app){const st=D.storage(dev),goal=missionApp();body.innerHTML='<div class="pd-home">'+(goal?'<div class="pd-goalhint" data-help="1" data-goal-app="'+esc(goal.app)+'" role="status">'+esc(goal.text)+'</div><button data-item-bag>Consumable inventory</button>':'')+'<div class="pd-grid">'+dev.apps.filter(id=>D.APPS[id]).map((id,i)=>{const a=D.APPS[id],off=a.state==='placeholder';return '<button type="button" class="pd-app'+(off?' off':'')+(goal&&goal.app===id?' pd-goal':'')+'" data-app="'+id+'" style="--i:'+i+'" aria-label="'+esc(D.appTitle(id,dev))+(off?' (not available yet)':'')+'">'+FRAME+'<span class="pd-index" aria-hidden="true">'+String(i+1).padStart(2,'0')+'</span>'+(id==='messages'||id==='comms'?'<span class="pd-badge" hidden></span>':'')+icon(id)+'<span class="pd-name">'+esc(D.appTitle(id,dev))+'</span><span class="pd-sub">'+(off?'COMING LATER':'')+'</span></button>';}).join('')+'</div><div class="pd-home-foot"><div class="pd-storage pd-mini" aria-label="Device storage"><div class="pd-stat"><span>STORAGE USED: '+st.usedPct+'%</span><span>AVAILABLE: '+st.availablePct+'%</span></div><div class="pd-bar"><i style="width:'+st.usedPct+'%"></i></div></div><div class="pd-foot">'+esc(def.tagline)+'</div></div></div>';}
+  if(!app){const st=D.storage(dev),goal=missionApp();body.innerHTML='<div class="pd-home">'+(goal?'<div class="pd-goalhint" data-help="1" data-goal-app="'+esc(goal.app)+'" role="status">'+esc(goal.text)+'</div>':'')+'<button data-item-bag>Consumable inventory</button><div class="pd-grid">'+dev.apps.filter(id=>D.APPS[id]).map((id,i)=>{const a=D.APPS[id],off=a.state==='placeholder';return '<button type="button" class="pd-app'+(off?' off':'')+(goal&&goal.app===id?' pd-goal':'')+'" data-app="'+id+'" style="--i:'+i+'" aria-label="'+esc(D.appTitle(id,dev))+(off?' (not available yet)':'')+'">'+FRAME+'<span class="pd-index" aria-hidden="true">'+String(i+1).padStart(2,'0')+'</span>'+(id==='messages'||id==='comms'?'<span class="pd-badge" hidden></span>':'')+icon(id)+'<span class="pd-name">'+esc(D.appTitle(id,dev))+'</span><span class="pd-sub">'+(off?'COMING LATER':'')+'</span></button>';}).join('')+'</div><div class="pd-home-foot"><div class="pd-storage pd-mini" aria-label="Device storage"><div class="pd-stat"><span>STORAGE USED: '+st.usedPct+'%</span><span>AVAILABLE: '+st.availablePct+'%</span></div><div class="pd-bar"><i style="width:'+st.usedPct+'%"></i></div></div><div class="pd-foot">'+esc(def.tagline)+'</div></div></div>';}
   else{try{body.innerHTML=APP_VIEW[app]();}catch(e){body.innerHTML='<div class="pd-empty">This app could not be shown.</div>';}}
   body.scrollTop=opts.keepScroll?top:0;
   hydratePortraits();if(app==='map')drawMap();if(app==='comms')fillVoiceDevices();
@@ -621,6 +622,7 @@
  // The banner is shown only on foot (a conversation, a menu or the pod card hides it; it comes back while it is still due).
  setInterval(()=>{if(!banner||banner.hidden&&!bannerKey)return;const show=!open&&typeof mode!=='undefined'&&mode==='walking'&&!root.VoidCharacterCreator?.isOpen;banner.classList.toggle('away',!show);},250);
  root.VoidV1={get bannerMs(){return FADE_MS;},set bannerMs(v){FADE_MS=Math.max(1000,Number(v)||15000);},get callTail(){return callTail;},set callTail(v){callTail=Math.max(0,Number(v)||0);},get call(){return call?{id:call.id,from:call.from,ended:call.ended,line:callLive()?callIndex():-1,lines:call.lines.slice(),voiced:!!call.voice}:null;},notify,get pending(){return notes;},get banner(){return banner&&!banner.hidden&&banner.classList.contains('on')?banner.textContent:'';},clear:()=>{notes=0;noteApp=null;hideBanner();updateBadges();}};
+ root.addEventListener?.('void-guidance-change',()=>{if(open&&!busy&&!stack[0])render({keepScroll:true});});
  root.addEventListener?.('void-encounter-journal',()=>{if(open&&stack[0]==='missions')render({keepScroll:true});});
  root.VoidPersonalDevice={get isOpen(){return open;},get expanded(){return expanded;},open:()=>setOpen(true),close:()=>setOpen(false),toggle,get app(){return stack[0]||null;},get sub(){return stack[1]||null;},get thread(){return stack[0]==='messages'&&stack[1]==='inbox'?stack[2]||null:null;},get attach(){return {picking:attach.picking,photo:attach.photo};},contacts,openApp,get busy(){return busy;},get suppressed(){return [...suppressed];},get device(){return dev;},APP_VIEW};
 })(globalThis);

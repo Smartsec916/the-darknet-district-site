@@ -52,6 +52,13 @@ function serve(){const root=path.resolve(__dirname,'..'),types={'.js':'text/java
    // ---- the offer: NOT NOW, then again and ACCEPT
    log('offer');await useE('admin');
    let d=await toLast();assert.ok(d,'Admin offers it in person');assert.deepEqual(d.lines,OFFER,'The owner\'s four lines, verbatim');assert.equal(d.main,'ACCEPT');assert.deepEqual(d.choices,['NOT NOW']);
+   const guided = selector => page.waitForFunction(selector => {
+     const button=document.querySelector(selector);
+     if(!button?.classList.contains('mission-click'))return false;
+     const frame=getComputedStyle(button);
+     return frame.borderTopColor==='rgb(255, 214, 120)' && frame.borderImageSource==='none';
+   },selector,{timeout:6000});
+   await guided('#speech-next');
    await shot('offer');
    await page.locator('[data-talk-choice]').dispatchEvent('click');await page.waitForFunction(()=>mode==='walking'&&!speech);
    let s=await S();assert.equal(s.rec,null,'NOT NOW takes nothing');assert.deepEqual(s.log,[]);
@@ -86,7 +93,7 @@ function serve(){const root=path.resolve(__dirname,'..'),types={'.js':'text/java
    assert.equal(await page.evaluate(()=>getComputedStyle(document.querySelector('#personal-device .pd-goalhint')).color),'rgb(255, 214, 120)','the mission yellow of the arrow');
    assert.equal((await S()).hint.id,'camera','hint: select the Camera app');await page.waitForTimeout(1200);await shot('call-home');
    await page.locator('#personal-device [data-app=camera]').dispatchEvent('click');await page.waitForFunction(()=>VoidDeviceCamera.active&&!VoidPersonalDevice.isOpen);
-   await page.waitForFunction(()=>!document.getElementById('pd-callpill').hidden&&VoidV1.call.line>=1);assert.equal(await page.evaluate(()=>VoidV1.call.ended),false,'the call goes on with the camera up');await page.waitForTimeout(1500);await shot('call-camera');
+   await page.waitForFunction(()=>!document.getElementById('pd-callpill').hidden&&VoidV1.call.line>=1);assert.equal(await page.evaluate(()=>VoidV1.call.ended),false,'the call goes on with the camera up');await page.waitForTimeout(1500);assert.deepEqual(await page.evaluate(()=>[VoidInputState.current.camera,VoidInputState.current.movement]),[true,true]);await shot('call-camera');
    await page.keyboard.press('KeyB');await page.waitForFunction(()=>!VoidDeviceCamera.active);await page.keyboard.press('KeyL');await page.waitForFunction(()=>VoidPersonalDevice.isOpen&&VoidPersonalDevice.app===null&&!VoidPersonalDevice.busy);
    await page.locator('#personal-device .pd-callbar:not([hidden])').dispatchEvent('click');await page.waitForFunction(()=>VoidPersonalDevice.app==='comms'&&!VoidPersonalDevice.busy);const call=page.locator('#personal-device [data-call-live]');await call.waitFor();
    await page.waitForFunction(()=>[...document.querySelectorAll('#personal-device .pd-call-line')].length===6&&[...document.querySelectorAll('#personal-device .pd-call-line')].every(l=>getComputedStyle(l).opacity==='1'),null,{timeout:30000});
@@ -136,9 +143,10 @@ function serve(){const root=path.resolve(__dirname,'..'),types={'.js':'text/java
    await page.keyboard.press('KeyL');await page.waitForFunction(()=>VoidPersonalDevice.isOpen&&!VoidPersonalDevice.busy);
    if(await page.evaluate(()=>VoidPersonalDevice.app!==null))await page.evaluate(()=>VoidPersonalDevice.openApp('messages'));else{assert.equal((await S()).hint.id,'messages');await page.locator('#personal-device [data-app=messages]').dispatchEvent('click');}
    await page.waitForFunction(()=>VoidPersonalDevice.app==='messages'&&!VoidPersonalDevice.busy);assert.equal((await S()).hint.id,'thread');
+   await guided('[data-thread=admin]');
    await page.locator('#personal-device [data-thread=admin]').dispatchEvent('click');await page.waitForFunction(()=>VoidPersonalDevice.thread==='admin'&&!VoidPersonalDevice.busy);assert.equal((await S()).hint.id,'attach');
-   const send=async id=>{await page.locator('#personal-device [data-attach-open]').dispatchEvent('click');await page.locator('#personal-device [data-attach-photo="'+id+'"]').waitFor();await page.locator('#personal-device [data-attach-photo="'+id+'"]').dispatchEvent('click');
-    await page.locator('#personal-device [data-attach-form]').waitFor();await page.waitForFunction(()=>VoidMissionGuide.hint?.id==='send',null,{timeout:5000}).catch(()=>{});assert.equal((await S()).hint.id,'send');return page.locator('#personal-device [data-attach-send]').click();};
+   const send=async id=>{await guided('[data-attach-open]');await page.locator('#personal-device [data-attach-open]').dispatchEvent('click');await page.locator('#personal-device [data-attach-photo="'+id+'"]').waitFor();await guided('[data-attach-photo="'+good.id+'"]');await page.locator('#personal-device [data-attach-photo="'+id+'"]').dispatchEvent('click');
+    await page.locator('#personal-device [data-attach-form]').waitFor();await page.waitForFunction(()=>VoidMissionGuide.hint?.id==='send',null,{timeout:5000}).catch(()=>{});assert.equal((await S()).hint.id,'send');if(id===good.id)await guided('[data-attach-send]');return page.locator('#personal-device [data-attach-send]').click();};
    const nots=()=>page.evaluate(()=>((document.querySelector('#personal-device [data-thread-log]')?.innerText||'').match(/That's not the person I'm looking for\. Check the description and try again\./g)||[]).length);
    await send(wrong.id);await page.waitForFunction(()=>/That's not the person I'm looking for\. Check the description and try again\./.test(document.querySelector('#personal-device [data-thread-log]')?.innerText||''),null,{timeout:30000});
    assert.equal((await S()).rec.objectives['send-photo'],undefined,'no fail, try again');await shot('wrong-photo-reply');

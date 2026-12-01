@@ -108,19 +108,20 @@ test('THE IN-GAME CLOCK: 12 in-game minutes a real minute of walking or flight; 
  for(const v of [{visible:false,mode:'walking'},{visible:true,mode:'menu'},{visible:true,mode:'pause'},{visible:true,mode:'dialogue'},{visible:true,mode:'walking',podCard:true},{visible:true,mode:'character-creator'},{visible:true,mode:'loading'},{visible:true,mode:'dock'}])assert.equal(GC.active(v),false,JSON.stringify(v));
  for(let i=0;i<600;i++)clock.add(s,1,false);assert.equal(f.gameMin,12,'paused: ten minutes in a menu changed nothing');
  clock.add(s,3600,true);assert.equal(f.gameMin,13,'a gap (offline, asleep) counts 5 real seconds at most: 1 in-game minute');assert.ok(Number.isSafeInteger(f.gameMin));
- // The follow-up is due after 10 in-game minutes, or 50 active real seconds.
- const F=MS.FOLLOWUPS;assert.deepEqual(F.map(x=>[x.event,x.after,x.gameMinutes,x.from,x.status]),[['fish-followup-due',ID,10,'milked-fish','live']]);
+ // The follow-up is due after ten real minutes of active play outside the initial visit.
+ const F=MS.FOLLOWUPS;assert.deepEqual(F.map(x=>[x.event,x.after,x.gameMinutes,x.from,x.status]),[['fish-followup-due',ID,120,'milked-fish','live']]);
  assert.deepEqual(GC.fire(s,F),[],'not before the mission is done');assert.equal(GC.status(s,F)[0].started,false);
- s.universe.missions[ID]={acquired:true,completed:true,objectives:{}};GC.stamp(s,ID);assert.equal(f['gc_'+ID],13);assert.equal(GC.status(s,F)[0].dueAt,GC.at(13+10).label);
- for(let i=0;i<9;i++)clock.add(s,5,true);assert.deepEqual(GC.fire(s,F),[]);assert.equal(GC.status(s,F)[0].remaining,1,'45 active seconds leave one in-game minute');
+ s.universe.missions[ID]={acquired:true,completed:true,objectives:{}};GC.stamp(s,ID);assert.equal(f['gc_'+ID],13);GC.observeExit(s,F[0],['milked']);assert.equal(GC.status(s,F)[0].started,false);
+ GC.observeExit(s,F[0],['far-south']);assert.equal(GC.status(s,F)[0].dueAt,GC.at(13+120).label);
+ for(let i=0;i<119;i++)clock.add(s,5,true);assert.deepEqual(GC.fire(s,F),[]);assert.equal(GC.status(s,F)[0].remaining,1,'595 active seconds leave one in-game minute');
  for(let i=0;i<300;i++)clock.add(s,1,false);assert.deepEqual(GC.fire(s,F),[],'five minutes paused changed nothing');
  clock.add(s,5,true);const due=GC.fire(s,F);assert.equal(due.length,1);assert.equal(due[0].event,'fish-followup-due');assert.equal(f['ev_fish-followup-due'],true);
  assert.deepEqual(GC.fire(s,F),[],'never twice');for(let i=0;i<3600;i++)clock.add(s,1,true);assert.deepEqual(GC.fire(s,F),[]);assert.equal(GC.status(s,F)[0].fired,true);
  // persists: plain story flags (a reload, another computer through the cloud save)
  const back=C.restore(JSON.stringify(s));assert.equal(back.story.flags.gameMin,f.gameMin);assert.equal(GC.now(back).label,GC.now(s).label);assert.equal(back.story.flags['ev_fish-followup-due'],true);assert.deepEqual(GC.fire(back,F),[]);
  // a reload part-way keeps the in-game time already passed
- const t=C.startDistrictCampaign(C.fresh());t.universe.missions[ID]={acquired:true,completed:true,objectives:{}};const c1=GC.clock();for(let i=0;i<300;i++)c1.add(t,1,true);GC.stamp(t,ID);for(let i=0;i<4;i++)c1.add(t,5,true);
- const u=C.restore(JSON.stringify(t)),c2=GC.clock();assert.equal(GC.since(u,ID),4);for(let i=0;i<5;i++)c2.add(u,5,true);assert.deepEqual(GC.fire(u,F),[]);c2.add(u,5,true);assert.equal(GC.fire(u,F).length,1);
+ const t=C.startDistrictCampaign(C.fresh());t.universe.missions[ID]={acquired:true,completed:true,objectives:{}};const c1=GC.clock();for(let i=0;i<300;i++)c1.add(t,1,true);GC.stamp(t,ID);GC.observeExit(t,F[0],['far-south']);for(let i=0;i<4;i++)c1.add(t,5,true);
+ const u=C.restore(JSON.stringify(t)),c2=GC.clock();assert.equal(GC.since(u,ID),4);for(let i=0;i<115;i++)c2.add(u,5,true);assert.deepEqual(GC.fire(u,F),[]);c2.add(u,5,true);assert.equal(GC.fire(u,F).length,1);
  // a mission completed before the stamp existed starts its wait the first time it is checked
  const v=C.startDistrictCampaign(C.fresh());v.story.flags.gameMin=1000;v.universe.missions[ID]={acquired:true,completed:true,objectives:{}};assert.equal(GC.since(v,ID),0);assert.equal(v.story.flags['gc_'+ID],1000);
  // the V1 photo metadata keeps the in-game time (device-gallery.js cleanMeta)
@@ -141,7 +142,9 @@ test('the reusable trigger "after in-game time": a mission started by Comms call
  assert.equal(s.universe.missions[ID].completed,true);assert.equal(Number.isSafeInteger(s.story.flags['gc_'+ID]),true,'stamped at completion');
  assert.equal(place(x,s,'milked').offered,false);
  s.story.flags.gameMin=s.story.flags['gc_'+ID]+10;
- assert.equal(place(x,s,'milked').mission,MS.M004.id,'the shipped Fish call has its own shorter delay');
+ assert.equal(place(x,s,'milked').offered,false,'remaining inside does not start the wait');
+ place(x,s,'far-south');const activeClock=x.GC.clock();for(let i=0;i<119;i++)activeClock.add(s,5,true);activeClock.add(s,4.999,true);assert.equal(place(x,s,'far-south').offered,false);activeClock.add(s,.001,true);
+ assert.equal(place(x,s,'far-south').mission,MS.M004.id,'Fish calls after 600 active seconds');
  assert.equal(s.universe.missions['draft-fish-m1'],undefined);
  s.story.flags.gameMin=s.story.flags['gc_'+ID]+359;
  assert.equal(place(x,s,'milked').offered,false);

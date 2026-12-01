@@ -1,5 +1,7 @@
 # CLAUDE.md: The Darknet District site / VOID//RUNNER
 
+For every future mission, follow the yellow click guidance and Settings requirements in [the Mission Editor guide](docs/development/MISSION_EDITOR.md#guidance-for-every-new-mission).
+
 ## Resume point and in-flight work
 
 **Open `docs/development/AI_HANDOFF.md` and read "CURRENT DEVELOPMENT STATE — RESUME HERE" first.** It lists the verified repo and deployment state, what is done, blocked and next (Corporate District, then Zen Zephyr Temple: `docs/development/THREE_LOCATION_EXPANSION.md`), and the Blender/Higgsfield status (`docs/development/BLENDER_HIGGSFIELD.md`, **not functional yet**). Anything below that conflicts with it is older.

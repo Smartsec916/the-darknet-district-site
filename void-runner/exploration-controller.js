@@ -90,9 +90,17 @@
         if (person && (facing < personScore.facing - .02 || (Math.abs(facing - personScore.facing) <= .02 && distance >= personScore.distance))) continue;
         if (visible(player, location, item, dx, dz, distance)) { person = item; personScore = {facing, distance}; }
       } else {
-        if (distance > item.range * reach || distance > objectDistance || !allowed(item)) continue;
+        if (distance > item.range * reach || !allowed(item)) continue;
+        if (object?.missionHack && !item.missionHack) continue;
+        if (!!object?.missionHack === !!item.missionHack && distance > objectDistance) continue;
         if (facing < TALK.objectCos) continue;
         if (visible(player, location, item, dx, dz, distance)) { object = item; objectDistance = distance; }
+      }
+    }
+    if (location.legacyPart==="hall" && !object?.missionHack) {
+      const exit=location.interactions.find(it=>it.action==="mod-exit"&&it.id==="hall-exit");
+      if(exit&&!exit.hidden&&allowed(exit)){const dx=exit.position[0]-player.x,dz=exit.position[2]-player.z,d=Math.hypot(dx,dz);
+        if(d>0&&d<=exit.range*reach&&(fx*dx+fz*dz)/d>.94&&visible(player,location,exit,dx,dz,d))return exit;
       }
     }
     if (!person) return object;

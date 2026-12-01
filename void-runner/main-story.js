@@ -14,7 +14,7 @@
    MISSION 003 — CORPORATE CONNECTIONS is the owner's, APPROVED 17 Nov 2026 (VOID_RUNNER_HANDOFF.md §11, his words verbatim): Admin's briefing in person after Eyes on the Street
    (ACCEPT / NOT NOW, as 002), walk into Milked (Far South), Eva at reception (the staff-only door opens for this player: story flag mf_milkedStaff), Fish in her office
    (her Mandarin line with the V1's English translation over it), Fish is added to the V1 contacts and followed on Social, and the mission ends ("Await Fish's response").
-   Her follow-up call starts Mission 004 after 10 in-game minutes (50 seconds of active play).
+   Her follow-up call starts Mission 004 10 active minutes after leaving Milked.
    Lines marked in PROPOSED below are Claude's short drafts of what the owner described but did not write word for word: text only (no voice) until he approves them. */
 (function(root){
  'use strict';
@@ -83,10 +83,10 @@
    {id:'await-fish',kind:'await-call',npc:'milked-fish',label:'Await Fish\'s response.',place:'',item:'',say:[],early:[]}],
   ending:{npc:'',place:'',label:'',say:[]},choices:[],
   unlocks:[{kind:'flag',id:'milkedStaff',value:true,when:'speak-eva'},{kind:'contact',id:'milked-fish',when:'meet-fish'},{kind:'follow',id:'milked-fish',when:'meet-fish'}]};
- // Fish's callback starts when Corporate Connections completes. The mission
+ // Fish's callback starts on the first confirmed location outside Milked after Corporate Connections. The mission
  // trigger and the diagnostic follow-up event use the same saved game clock.
- const FISH_DELAY=10;
- const FOLLOWUPS=[{event:'fish-followup-due',after:CORPORATE.id,gameMinutes:FISH_DELAY,from:'milked-fish',channel:'comms',status:'live',note:"Fish's follow-up call starts Mission 004 (A Promising Investment)."}];
+ const FISH_DELAY=120;
+ const FOLLOWUPS=[{event:'fish-followup-due',mission:'m004-a-promising-investment',leavePlace:'milked',after:CORPORATE.id,gameMinutes:FISH_DELAY,from:'milked-fish',channel:'comms',status:'live',note:"Fish's follow-up call starts Mission 004 (A Promising Investment)."}];
  /* ======== THE AWAKENING CONTINUATION: MISSIONS 004-011 (the owner's spec, 20 Nov 2026, APPROVED: his dialogue below is used word for word) and the FIRST CARGO
     DELIVERY tree (Mission 012). Built from the reusable mechanics of mission-mechanics.js (observe, overhear, sneak, collect, report, call, in-game wait, camera feed,
     tail, leave, flight; mission cast and evidence) and the existing ones (apartments and locations from modules, hack steps, zones and armed people, photo steps).
@@ -109,14 +109,14 @@
  const M004={id:'m004-a-promising-investment',number:4,title:'A Promising Investment',type:'main',category:'Intelligence gathering / Eavesdropping',giver:'milked-fish',location:'under-tea-room',description:'',
   start:{how:'notification',channel:'comms',from:'milked-fish',header:'FISH // INCOMING CALL · V1 TRANSLATION',text:FISH_CALL.join('\n'),when:{kind:'game-time',mission:CORPORATE.id,value:FISH_DELAY}},
   offer:[],
-  cast:[{id:'tea-associate-1',name:'Associate 1',model:'npc-office-m',place:'under-tea-room',x:-6.55,z:-104.2,y:UT,yaw:1.57,clip:'talk',from:'travel'},{id:'tea-associate-2',name:'Associate 2',model:'npc-executive',place:'under-tea-room',x:-5.25,z:-104.2,y:UT,yaw:-1.57,clip:'listen',from:'travel'}],
+  cast:[{id:'tea-associate-1',name:'Associate 1',model:'npc-office-m',place:'under-tea-room',x:-6.55,z:-104.2,y:UT,yaw:1.57,clip:'talk',from:'travel',until:'overhear'},{id:'tea-associate-2',name:'Associate 2',model:'npc-executive',place:'under-tea-room',x:-5.25,z:-104.2,y:UT,yaw:-1.57,clip:'listen',from:'travel',until:'overhear'}],
   evidence:[{id:'tea-talk',title:'Overheard at the tea house',kind:'audio',text:'Associate 1: "Reyes is getting desperate. He\'s running out of options."\nAssociate 2: "Has he agreed to the percentage?"\nAssociate 1: "Fifty-one. He\'s not happy about it, but he doesn\'t have much choice."\nAssociate 2: "And the admission requirement?"\nAssociate 1: "That comes later. The preliminary agreement has already been sent to his personal computer."\nAssociate 2: "The board wants this completed before the end of the week."'}],
   objectives:[
    {id:'receive-call',kind:'message',label:'Receive Fish\'s call.',npc:'',place:'',item:'',say:[],early:[]},
    // entering the tea house: Iris calls (the owner's lines)
    {id:'travel',kind:'enter',place:'under-tea-room',label:'Travel to the underground tea house.',via:'comms',npc:'',item:'',early:[],say:[IRIS('Fish brought me up to speed. Find somewhere nearby where you can hear them.'),IRIS('Don\'t get too close. You\'re just another customer having tea.')]},
    {id:'locate',kind:'observe',npc:'tea-associate-1',near:12,hold:2,label:'Locate the two associates.'},
-   {id:'blend-in',kind:'observe',npc:'tea-associate-1',near:6,close:1.5,hold:6,label:'Sit or stand nearby without drawing attention (stay within about twenty feet, not right beside them).'},
+   {id:'blend-in',kind:'observe',npc:'tea-associate-1',near:6,close:1.5,hold:6,label:'Sit or stand about five feet from the group without drawing attention.'},
    {id:'overhear',kind:'overhear',npc:'tea-associate-1',near:6,close:1.5,label:'Overhear their conversation.',
     say:[AS1('Reyes is getting desperate. He\'s running out of options.'),AS2('Has he agreed to the percentage?'),AS1('Fifty-one. He\'s not happy about it, but he doesn\'t have much choice.'),AS2('And the admission requirement?'),AS1('That comes later. The preliminary agreement has already been sent to his personal computer.'),AS2('The board wants this completed before the end of the week.')]},
    // the player reports from the V1 (REPORT TO FISH on the mission card); Fish's reply arrives as her call (English: the V1 translation)
@@ -377,15 +377,25 @@
  const SUPERSEDED={'m002-eyes-on-the-street/enter-null':[['Your V1 has a camera. Press L to open your device, then select the Camera app.','Point it at the target. Your device should identify them automatically.','Left click will take a picture','Once you\'ve taken the photograph, open Messages, select my conversation, attach the photograph, and send it to me.','Nothing complicated. Just keep your eyes open.']],
   'm003-corporate-connections/speak-eva':[['Welcome to Milked! I\'m Eva. Can I get you a water while you wait?','We\'re the district\'s top adult stream and donor programme. Members watch from home; a courier collects their donations.','Performers are paid by volume collected. Our top earner led the board three quarters running. We\'re so proud of her.','Admin sent me. I\'m here to see Fish.','He also said to tell you hi.','Oh, Admin! Tell him I said hi, too.','Fish is through the staff-only door. You\'ll find her in her office.']]};
  const textsOf=say=>(say||[]).map(l=>l&&l.text);
+ function refreshTeaInstruction(tree){
+  if(tree?.id!==TREE_ID)return 0;
+  const mission=tree.missions?.find(m=>m.id===M004.id);
+  let changes=0;
+  for(const c of mission?.cast||[])if(['tea-associate-1','tea-associate-2'].includes(c.id)&&c.from==='travel'&&c.until==null){c.until='overhear';changes++;}
+  const step=mission?.objectives?.find(o=>o.id==='blend-in');
+  if(step?.label!=='Sit or stand nearby without drawing attention (stay within about twenty feet, not right beside them).')return changes;
+  step.label=M004.objectives.find(o=>o.id==='blend-in').label;
+  return changes+1;
+ }
  function refreshFishDelay(tree){
   if(tree?.id!==TREE_ID)return 0;
   const when=tree.missions?.find(m=>m?.id===M004.id)?.start?.when;
-  if(when?.kind!=='game-time'||when.mission!==CORPORATE.id||when.value!==360)return 0;
+  if(when?.kind!=='game-time'||when.mission!==CORPORATE.id||![10,360].includes(when.value))return 0;
   when.value=FISH_DELAY;
   return 1;
  }
  function refreshShipped(tree,shipped=TREE){
-  let changed=refreshFishDelay(tree);
+  let changed=refreshFishDelay(tree)+refreshTeaInstruction(tree);
   for(const m of (tree&&tree.missions)||[]){
    for(const o of (m&&m.objectives)||[]){
     const old=SUPERSEDED[m.id+'/'+o.id];if(!old)continue;
@@ -396,6 +406,6 @@
   }
   return changed;
  }
- const api={M004,M005,M006,M007,M008,M009,M010,M011,M012,CARGO_TREE,CARGO_TREE_ID,CARGO_LINES,ROOK_CARGO,IRIS_OK,IRIS_NEW,isApprovedCargo,REWARD,ALL_EVIDENCE,RITUAL,FISH_CALL,CORPORATE,APPROVED,DRAFT,PROPOSED,isProposed,FOLLOWUPS,GESTURES,TRANSLATION:{zh:ZH,en:EN},TREE_ID,SUPERSEDED,refreshFishDelay,refreshShipped,STORY_TREES,NUMBERS,MISSION_IDS,PLACEHOLDER,TREE,AWAKENING,EYES,OLD_NAME:'Main storyline',isPlaceholder,pad,label,trees,numbersIn,numberProblems,nextNumber};
+ const api={M004,M005,M006,M007,M008,M009,M010,M011,M012,CARGO_TREE,CARGO_TREE_ID,CARGO_LINES,ROOK_CARGO,IRIS_OK,IRIS_NEW,isApprovedCargo,REWARD,ALL_EVIDENCE,RITUAL,FISH_CALL,CORPORATE,APPROVED,DRAFT,PROPOSED,isProposed,FOLLOWUPS,GESTURES,TRANSLATION:{zh:ZH,en:EN},TREE_ID,SUPERSEDED,refreshTeaInstruction,refreshFishDelay,refreshShipped,STORY_TREES,NUMBERS,MISSION_IDS,PLACEHOLDER,TREE,AWAKENING,EYES,OLD_NAME:'Main storyline',isPlaceholder,pad,label,trees,numbersIn,numberProblems,nextNumber};
  if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.VoidMainStory=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

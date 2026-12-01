@@ -48,8 +48,20 @@
   return {c,node,anim,pos:{x:sp.x,z:sp.z,yaw:node.rotation?node.rotation.y:0},model:c.model,tail:null};}
  function drop(k){const x=cast.get(k);if(!x)return;cast.delete(k);try{root.VoidPhotoSubjects?.remove(x.c.id,x.node);}catch{}try{x.anim?.dispose?.();}catch{}try{x.node.dispose();}catch{}}
  let builtFor=null;
- function castTick(){const L=wl();if(L!==builtFor){retryAfter.clear();for(const k of [...cast.keys()])drop(k);builtFor=L;}const want=wantNow(),keys=new Set(want.map(c=>c.key));
-  for(const k of [...cast.keys()])if(!keys.has(k))drop(k);for(const c of want)if(!cast.has(c.key)){const x=build(c);if(x)cast.set(c.key,x);}}
+ // Walk the associates along the aisle, through the tea room's front door, then around the tunnel corner.
+ function leavingTea(x,dt){
+  const c=x.c;
+  if(c.mission!=='m004-a-promising-investment'||!['tea-associate-1','tea-associate-2'].includes(c.id)||c.until!=='overhear'||!st_()?.universe?.missions?.[c.mission]?.objectives?.overhear)return false;
+  if(!x.exitRoute)x.exitRoute=[[x.pos.x,-103.5],[-2.73,-103.5],[-2.73,-99.8]];
+  const point=x.exitRoute[0];if(!point)return false;
+  const dx=point[0]-x.pos.x,dz=point[1]-x.pos.z,d=Math.hypot(dx,dz),step=Math.min(d,dt*1.4);
+  if(d){x.node.rotation.y=Math.atan2(dx,dz);x.node.position.x=x.pos.x+=dx/d*step;x.node.position.z=x.pos.z+=dz/d*step;}
+  x.anim?.walk?.(performance.now()/1000);
+  if(step===d)x.exitRoute.shift();
+  return x.exitRoute.length>0;
+ }
+ function castTick(dt){const L=wl();if(L!==builtFor){retryAfter.clear();for(const k of [...cast.keys()])drop(k);builtFor=L;}const want=wantNow(),keys=new Set(want.map(c=>c.key));
+  for(const [k,x] of cast)if(!keys.has(k)&&!(on()&&md()==='walking'&&leavingTea(x,dt)))drop(k);for(const c of want)if(!cast.has(c.key)){const x=build(c);if(x)cast.set(c.key,x);}}
  /* Where a person is now: a cast member of a running mission (the nearest key), else anyone the camera can identify in this scene. */
  function posOf(id,mission){for(const [k,x] of cast)if(x.c.id===id&&(!mission||k.startsWith(mission+'/')))return x.pos;const S=root.VoidPhotoSubjects?.get?.(id);if(S&&S.node&&!S.node.isDisposed?.()){const p=S.node.getAbsolutePosition?.()||S.node.position;return p?{x:p.x,z:p.z}:null;}return null;}
  const dist=(a,b)=>a&&b?Math.hypot(a.x-b.x,a.z-b.z):Infinity;
@@ -84,7 +96,7 @@
   if(a.clear)say('Out of sight. The guard goes back to his rounds.');
   if(a.alarm){try{R?.alarm?.();}catch{}say('ALARM · Security opens fire. Get out to the street.');try{root.VoidDevTest?.stepNote?.('still seen: the guards open fire');}catch{}}
   return false;}
- function tick(){const t=performance.now(),dt=Math.min(.5,(t-lastT)/1000);lastT=t;try{castTick();}catch(e){console.warn('[mission cast]',e);}
+ function tick(){const t=performance.now(),dt=Math.min(.5,(t-lastT)/1000);lastT=t;try{castTick(dt);}catch(e){console.warn('[mission cast]',e);}
   if(!on()){sub.hidden=true;meter.hidden=true;return;}const blocked=(()=>{try{return LC().nearBlocked();}catch{return true;}})(),p=me(),list=nowList();let subShown=false,meterUsed=false;
   for(const x of list){if(x.delayed)continue;const o=x.o,k=x.kind;
    if(k==='wait-game'){if(x.wait&&x.wait.due){fire({type:'game-wait',step:x.key});return;}continue;}
@@ -118,7 +130,7 @@
  function openDoc(x){const d=MM.evidenceDefs(LC().env.trees)[x.o.evidence];if(!d||typeof root.talkChoice!=='function')return false;
   return root.talkChoice(lines(d),[{label:'COPY TO V1',run:()=>{fire({type:'collect',step:x.key});try{resumeWalking();}catch{}
     // the next step copies another document from the same thing (Mission 006: the letters, then the induction file; Awakening QA 20 Nov 2026: the player had to press E at it again, unprompted)
-    setTimeout(()=>{try{const y=nowList().find(z=>z.kind==='collect'&&z.mission===x.mission&&!z.delayed&&z.o.object&&z.o.object===x.o.object&&z.o.apt===x.o.apt);if(y&&md()==='walking')openDoc(y);}catch{}},500);}},{label:'CLOSE',run:()=>{try{resumeWalking();}catch{}}}],'',{});}
+    setTimeout(()=>{try{const y=nowList().find(z=>z.kind==='collect'&&z.mission===x.mission&&!z.delayed&&z.o.object&&z.o.object===x.o.object&&z.o.apt===x.o.apt);if(y&&md()==='walking')openDoc(y);}catch{}},500);}},{label:'CLOSE',run:()=>{try{resumeWalking();}catch{}}}],'',{guideMission:x.mission,guidePrimary:true});}
  function read(id){const d=MM.evidenceDefs(LC().env.trees)[id];if(!d||typeof root.talkChoice!=='function')return;try{root.VoidPersonalDevice?.close?.();}catch{}root.talkChoice(lines(d),[{label:'CLOSE',run:()=>{try{resumeWalking();}catch{}}}],'',{});}
  // a use of something: the evidence the step in progress copies there (the window opens a moment after the use itself is reported)
  {const wrapUse=()=>{const L=LC();if(!L||L.__mx)return !!L;const orig=L.aptUse;L.aptUse=function(arg){const r=orig.apply(this,arguments);setTimeout(()=>{try{const x=nowList().find(y=>y.kind==='collect'&&y.mission===arg.mission&&(!y.o.apt||y.o.apt===arg.apt)&&(!y.o.object||y.o.object===arg.object)&&(!y.o.mod||!arg.mod||y.o.mod===arg.mod));if(x)openDoc(x);}catch{}},700);return r;};L.__mx=true;return true;};

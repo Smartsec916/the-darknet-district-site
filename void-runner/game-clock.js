@@ -21,9 +21,14 @@
  function active(v){return !!(v&&v.visible&&ACTIVE_MODES.includes(v.mode)&&!v.paused&&!v.menu&&!v.podCard);}
  /* A clock for one page: add(s, dt, active) advances by dt real seconds (at most MAX_STEP) x RATE when active; whole in-game minutes go into the save, the fraction stays here.
     Returns the whole in-game minutes added this time. */
- function clock(){let frac=0;
-  return {add(s,dt,on){const f=flagsOf(s);if(!f||!on||!(dt>0))return 0;frac+=Math.min(MAX_STEP,dt)*RATE/60;const whole=Math.floor(frac);if(!whole)return 0;frac-=whole;f[FLAG]=Math.min(MAX,minutes(s)+whole);return whole;},
-   get fraction(){return frac;},reset(){frac=0;}};}
+ function clock(){let frac=0,msFraction=0;
+  return {add(s,dt,on){const f=flagsOf(s);if(!f||!on||!(dt>0))return 0;const seconds=Math.min(MAX_STEP,dt);
+   msFraction+=seconds*1000;
+   const ms=Math.floor(msFraction);
+   msFraction-=ms;
+   f.gc_activeMs=(f.gc_activeMs||0)+ms;
+   frac+=seconds*RATE/60;const whole=Math.floor(frac);if(!whole)return 0;frac-=whole;f[FLAG]=Math.min(MAX,minutes(s)+whole);return whole;},
+   get fraction(){return frac;},reset(){frac=0;msFraction=0;}};}
  const pad=n=>String(n).padStart(2,'0');
  /* The time of day for an in-game minute count (since the campaign started): {total, day, hour, minute, minuteOfDay, label:'21:40 · DAY 1'}. */
  function at(total){const t=START_MIN+Math.max(0,Math.floor(total||0)),day=Math.floor(t/DAY)+1,mod=t%DAY,hour=Math.floor(mod/60),minute=mod%60;
@@ -37,12 +42,22 @@
  const due=(s,mission,mins)=>{const t=since(s,mission);return t!==null&&Number.isFinite(mins)&&t>=mins;};
  const need=x=>Number.isFinite(x&&x.gameMinutes)?x.gameMinutes:Number.isFinite(x&&x.hours)?x.hours*60:NaN;
  /* The follow-ups due now that have not fired: each is marked fired (ev_<event> = true) and returned. Pure: the caller dispatches. */
- function fire(s,list){const f=flagsOf(s),out=[];if(!f)return out;for(const x of list||[]){if(!x||!x.event||f[eventKey(x.event)]===true)continue;if(due(s,x.after,need(x))){f[eventKey(x.event)]=true;out.push(x);}}return out;}
+ function observeExit(s,x,places){
+  if(!x.leavePlace||!places.length||places.includes(x.leavePlace)||!completed(s,x.after)||s.universe.missions[x.mission]?.acquired)return;
+  const f=flagsOf(s),key=stampKey(x.event);
+  if(f&&!Number.isSafeInteger(f[key])){f[key]=minutes(s);f[key+'_ms']=f.gc_activeMs||0;return true;}
+ }
+ function elapsed(s,x){
+  if(!x.leavePlace)return since(s,x.after);
+  const f=flagsOf(s),start=f?.[stampKey(x.event)+'_ms'];
+  return Number.isSafeInteger(start)?Math.max(0,(f.gc_activeMs||0)-start)*RATE/60000:null;
+ }
+ function fire(s,list){const f=flagsOf(s),out=[];if(!f)return out;for(const x of list||[]){if(!x||!x.event||f[eventKey(x.event)]===true)continue;const t=elapsed(s,x);if(t!==null&&t>=need(x)){f[eventKey(x.event)]=true;out.push(x);}}return out;}
  /* For Developer Tools and the Mission Editor: where each follow-up stands, with the in-game time it is (or was) due. */
- function status(s,list){const f=flagsOf(s)||{};return (list||[]).map(x=>{const t=since(s,x.after),n=need(x),st=Number(f[stampKey(x.after)]);
+ function status(s,list){const f=flagsOf(s)||{};return (list||[]).map(x=>{const t=elapsed(s,x),n=need(x),st=Number(f[stampKey(x.leavePlace?x.event:x.after)]);
   return {event:x.event,after:x.after,gameMinutes:n,status:x.status||'',fired:f[eventKey(x.event)]===true,started:t!==null,elapsed:t,remaining:t===null?null:Math.max(0,n-t),due:t!==null&&t>=n,dueAt:t!==null&&Number.isFinite(st)?at(st+n).label:null};});}
  /* Real minutes of active play for a span of in-game minutes (for the editor: 3 in-game hours = 15 minutes of play). */
  const realMinutes=gameMinutes=>gameMinutes/RATE;
- const api={FLAG,RATE,MAX_STEP,START,START_MIN,ACTIVE_MODES,stampKey,eventKey,minutes,active,clock,at,now,stamp,since,due,fire,status,realMinutes};
+ const api={FLAG,RATE,MAX_STEP,START,START_MIN,ACTIVE_MODES,stampKey,eventKey,minutes,active,clock,at,now,stamp,since,due,observeExit,elapsed,fire,status,realMinutes};
  if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.VoidClock=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

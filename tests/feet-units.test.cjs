@@ -60,7 +60,7 @@ test('player-facing distances use feet: arrow, markers, caption, V1 map, taxi, n
   'void-runner/device-gallery.js':/VoidUnits\|\|require\('\.\/units\.js'\)\)\.fmtDist\(x\.dist\)/,'void-runner/skirmish.js':/' · NEAREST '\+VoidUnits\.fmtDist/};
  for(const [f,re] of Object.entries(files)){const s=src(f);assert.match(s,re,f);assert.doesNotMatch(s,/\)\s*\+\s*' ?[mM]( away| from you| ·)?'/,f+' has no number followed by a metre unit');}
  assert.doesNotMatch(src('void-runner/world-integration.js'),/guideMetres\(waypoint\)\)\+'m'/);
- assert.match(src('void-runner/main-story.js'),/stay within about twenty feet/);
+ assert.match(src('void-runner/main-story.js'),/Sit or stand about five feet from the group/);
 });
 
 test('editors show feet with "ft" labels and store metres',()=>{

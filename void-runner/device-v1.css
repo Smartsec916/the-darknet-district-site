@@ -147,6 +147,9 @@
 #personal-device .pd-app.pd-goal::after{content:"";position:absolute;inset:3px;z-index:-1;pointer-events:none;border:2px solid var(--mission-yellow,#ffd678);box-shadow:0 0 16px rgba(var(--mission-yellow-rgb,255,214,120),.65),inset 0 0 12px rgba(var(--mission-yellow-rgb,255,214,120),.25);animation:pd-goal 1.4s ease-in-out infinite}
 @keyframes pd-goal{0%,100%{opacity:.4}50%{opacity:1}}
 @media (prefers-reduced-motion:reduce){.pd-cb-dot,#personal-device .pd-app.pd-goal::after{animation:none;opacity:1}}
+/* Current main mission action, using the same yellow as the world guide. */
+.mission-click{outline:2px solid var(--mission-yellow,#ffd678)!important;outline-offset:2px;box-shadow:0 0 9px var(--mission-yellow,#ffd678)!important}
+
 /* ---- Camera viewfinder (device-camera.js). Every colour is a device variable, so a later model's theme restyles it; --pd-tag is the name-tag green. ---- */
 #pd-camera{--pd-tag:#9dff5a;position:fixed;inset:0;z-index:240;pointer-events:none;font:600 clamp(11px,1.25vw,17px)/1.5 ui-monospace,Consolas,monospace;letter-spacing:.06em;color:var(--pd-text-hi);text-shadow:0 0 6px rgba(97,238,233,.45),0 1px 2px #000}
 #pd-camera[hidden]{display:none}

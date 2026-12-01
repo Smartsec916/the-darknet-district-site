@@ -47,7 +47,7 @@
   const surfaces=[
     ['loading','#district-transition,#milked-transition,#vr-transition,#gate-transit,#landing-seq'],
     ['menu','dialog[open],#dev-balance,#keymap,#personal-hud,#mission-log,#character-creator'],
-    ['device','#personal-device.open,#pd-callpill,#pod-music-input'],
+    ['device','#personal-device.open,#pod-music-input'],
     ['vr','#vr-menu'],
     ['store','#trade-window,#trade-toast:has(button),.pod-vend,#shop-here:has(button)'],
     ['activity','#milked-studio-request-panel,#arcade-play'],
@@ -91,6 +91,22 @@
     }
     return state;
   }
+  const choiceSelector='.speech-controls #speech-next,.speech-controls [data-talk-choice],.tea-duo-choices button,.vr-companion-menu .vr-choice,.choice-menu button[data-action]:not([data-action="speech-replay"])';
+  let numbered=[];
+  function numberChoices(){
+    const next=panel&&['floating','conversation','activity'].includes(surface)
+      ? [...panel.querySelectorAll(choiceSelector)].filter(visible) : [];
+    const shortcuts=next.slice(0,10);
+    for(const b of numbered)if(!shortcuts.includes(b)){delete b.dataset.choiceKey;b.removeAttribute('aria-keyshortcuts');}
+    shortcuts.forEach((b,i)=>{
+      const key=String((i+1)%10);
+      b.setAttribute('aria-keyshortcuts',key);
+      // Some older dialogue already includes the key in its label.
+      b.dataset.choiceKey=new RegExp('^'+key+'\\s*[·.)]').test(b.textContent.trim())?'':key;
+    });
+    numbered=shortcuts;
+    return next;
+  }
   function scan(){
     const priorPanel=panel;panel=null;surface=null;
     for(const [name,selector] of surfaces){
@@ -101,12 +117,18 @@
       const first=[...panel.querySelectorAll('button:not([disabled]),[role="button"]')].find(visible);
       first?.focus({preventScroll:true});
     }
+    numberChoices();
     refresh();
   }
   // Observe panel roots, not the changing text of HUD counters or subtitles.
   const observer=new MutationObserver(records=>{
     if(records.some(r=>r.type==='attributes'?r.target.matches(watched)||(panel&&r.target.contains(panel)):
       r.target.id==='screen'||[...r.addedNodes,...r.removedNodes].some(n=>n.nodeType===1&&(n.matches(watched)||n===panel))))scan();
+    else if(panel&&records.some(r=>{
+      if(!panel.contains(r.target))return false;
+      if(r.type==='attributes')return r.target.matches(choiceSelector);
+      return [...r.addedNodes,...r.removedNodes].some(n=>n.nodeType===1&&(n.matches(choiceSelector)||n.querySelector(choiceSelector)));
+    }))numberChoices();
   });
   observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','open','class','aria-hidden']});
   root.addEventListener('blur',()=>{away=true;manual=false;clear();refresh();});
@@ -145,8 +167,8 @@
       e.preventDefault();e.stopImmediatePropagation();e.target.click();return;
     }
     if(!['conversation','activity'].includes(current().name))return;
-    const choices=[...panel.querySelectorAll('.speech-controls #speech-next,.speech-controls [data-talk-choice],.tea-duo-choices button,.choice-menu button[data-action]')].filter(visible);
-    const i=/^Digit[1-9]$/.test(e.code)?Number(e.code.slice(-1))-1:-1;
+    const choices=numberChoices();
+    const i=!e.shiftKey&&/^(Digit|Numpad)[0-9]$/.test(e.code)?(Number(e.code.slice(-1))+9)%10:-1;
     if(i>=0&&choices[i]){e.preventDefault();e.stopImmediatePropagation();if(!choices[i].disabled)choices[i].click();}
     if(choices.length&&['ArrowDown','ArrowUp'].includes(e.code)){
       e.preventDefault();e.stopImmediatePropagation();const buttons=choices.filter(b=>!b.disabled);

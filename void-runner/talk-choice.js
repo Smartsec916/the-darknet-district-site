@@ -31,7 +31,7 @@ const next=box.querySelector('#speech-next');if(next)next.style.display='none';
   let done=false;const once=c=>()=>{if(done)return;done=true;clear();try{c.run();}catch(e){try{console.warn('[VOID//RUNNER] choice failed',e);}catch{}}};
   const list=choices.map(c=>({label:String(c.label||'CONTINUE'),leave:!!c.leave,disabled:!!c.disabled,run:c.disabled?()=>{}:once(c)})),menu=!!opts.menu;
   talk('',lines,menu?once({run:opts.cancel||(()=>{try{resumeWalking();}catch{}})}):list[0].run,menu?'CONTINUE':list[0].label,heading||'');
-  if(typeof speech!=='undefined'&&speech){speech.choices=list;speech.menu=menu;speech.offer=opts.offer||null;decorate();}
+  if(typeof speech!=='undefined'&&speech){speech.choices=list;speech.menu=menu;speech.guideMission=opts.guideMission||opts.offer?.mission;speech.guidePrimary=opts.guidePrimary===true;speech.offer=opts.offer||null;decorate();}
   return true;
  }
  // The other choices: the window closes (as advanceSpeech would), then the choice runs.
