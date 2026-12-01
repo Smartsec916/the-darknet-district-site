@@ -147,7 +147,7 @@
   if(!driving)return;driving=false;v.vx=v.vz=0;v.speed=0;keys.clear();syncSolids();   // the vehicle parks where it is
   if(!silent&&loc&&walker){
    const p=R.exitPoint(v,blockedOnFoot)||(()=>{const s=R.seat(v),f=globalThis.VoidExplorer?.free?.(s.x,s.z,loc,8);return f&&!f.failed?{x:f.x,z:f.z,yaw:v.yaw}:{x:s.x,z:s.z,yaw:v.yaw};})();
-   walker.x=p.x;walker.z=p.z;walker.yaw=p.yaw;walker.pitch=0;walker.vx=walker.vz=0;walker.height=0;walker.jumpRequested=false;walker.y=walker.eye||1.68;
+   walker.x=p.x;walker.z=p.z;walker.yaw=p.yaw;walker.pitch=0;walker.vx=walker.vz=0;walker.height=0;walker.jumpRequested=false;walker.y=(walker.eye||1.68)+(loc.walkFloor?.(walker.x,walker.z)||0);
    try{VoidAudio.event('door');}catch{}lock();
   }
   cam=null;if(hud)hud.hidden=true;
@@ -199,7 +199,7 @@
    if(view==='chase'&&idle>1.5&&Math.abs(v.speed)>2){const back=v.speed<0?Math.PI:0;walker.yaw+=R.yawDelta(walker.yaw,v.yaw+back)*Math.min(1,dt*1.6);}
    expectYaw=walker.yaw;
    placeDriver();syncSolids();
-   const w=world();const occluded=(x,y,z)=>{if(w.inBounds&&!w.inBounds(x,z,0))return false;return w.solids.some(s=>!s.open&&!String(s.id||'').startsWith(R.SOLID_PREFIX)&&Math.abs(x-s.position[0])<s.size[0]/2&&Math.abs(z-s.position[2])<s.size[2]/2&&y<s.position[1]+s.size[1]/2&&y>s.position[1]-s.size[1]/2);};
+   const w=world();const occluded=(x,y,z)=>{y-=loc.walkFloor?.(x,z)||0;if(w.inBounds&&!w.inBounds(x,z,0))return false;return w.solids.some(s=>!s.open&&!String(s.id||'').startsWith(R.SOLID_PREFIX)&&Math.abs(x-s.position[0])<s.size[0]/2&&Math.abs(z-s.position[2])<s.size[2]/2&&y<s.position[1]+s.size[1]/2&&y>s.position[1]-s.size[1]/2);};
    cam=view==='chase'?R.chaseCamera(v,{yaw:walker.yaw,pitch:walker.pitch},occluded):R.hoodCamera(v,{yaw:walker.yaw,pitch:walker.pitch});
    paintHud();
   }

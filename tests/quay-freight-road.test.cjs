@@ -105,3 +105,20 @@ test('loaded trucks fit the seven diagonal solar lot bays and can pull forward i
   }
  }
 });
+
+test('01 descends continuously to the north farms two kilometres after inspection; drivers and walkers share its floor',()=>{
+ const {north:b,farms:f}=freight,loc=freight.layout(b.sector),loaded={...vehicles.RIG_SPEC,circles:[-13.6,-12,-10,-8,-6,...vehicles.RIG_SPEC.circles]};
+ assert.equal(f.arrival-b.check,2000);assert.equal(f.elevation(b.check),0);
+ let prev=0;
+ for(let s=b.check;s<=f.arrival;s+=8){
+  const p=b.at(s,4),y=f.groundHeight(p.x,p.z);assert(y<=prev&&prev-y<.65);prev=y;
+  const rig=vehicles.create({...p,yaw:b.yaw},loaded);vehicles.pose(rig,f.groundHeight);
+  assert(Math.abs(y-rig.y)<.04);assert(!vehicles.collides(p.x,p.z,b.yaw,{inBounds:loc.walkable,solids:loc.solids},loaded));
+ }
+ assert.equal(prev,f.landY);assert.equal(f.elevation(f.arrival+240),prev);
+ for(const h of f.halls){
+  for(let ds=-17;ds<=17;ds++){const p=b.at(h.s+ds,h.side);assert.ok(!explorer.blocked(p.x,p.z,loc));}
+  const p=b.at(h.s,h.side),walker={x:p.x,z:p.z,y:0,yaw:0};
+  explorer.step(walker,{x:0,z:0},.016,loc);assert(Math.abs(walker.y-f.landY-1.68)<.01);
+ }
+});

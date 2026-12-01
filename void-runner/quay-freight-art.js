@@ -95,6 +95,7 @@
  }
  function build(A,id,scene,parent){
   const B=root.BABYLON,world=new B.TransformNode('west-quay-freight',scene);world.parent=parent;
+  const farming=id===A.north.sector,ground=farming?A.farms.groundHeight:()=>0;
   const materials=[],textures=[],batches=new Map(),indoor=id===A.HUB,lot=id===A.LOT;
   const prev={clear:scene.clearColor,fog:scene.fogMode,color:scene.fogColor,density:scene.fogDensity};
   scene.clearColor=new B.Color4(.035,.052,.075,1);scene.fogMode=B.Scene.FOGMODE_EXP2;scene.fogColor=new B.Color3(.065,.09,.118);scene.fogDensity=indoor?.008:.0028;
@@ -116,7 +117,7 @@
   grain.update();roadSeal.albedoTexture=grain;roadSeal.metallicF0Factor=.16;asphalt.albedoTexture=grain;concrete.albedoTexture=grain;
   function box(m,x,y,z,w,h,d,ry=0,rz=0,rx=0){
    const key=m.name+':'+Math.floor(x/128);if(!batches.has(key))batches.set(key,{m,matrices:[]});
-   const a=B.Matrix.Compose(new B.Vector3(w,h,d),B.Quaternion.RotationYawPitchRoll(ry,rx,rz),new B.Vector3(x,y,z));
+   const a=B.Matrix.Compose(new B.Vector3(w,h,d),B.Quaternion.RotationYawPitchRoll(ry,rx,rz),new B.Vector3(x,y+(m===water?0:ground(x,z)),z));
    batches.get(key).matrices.push(...a.m);
   }
   function sign(text,x,y,z,w,h,yaw=0,largeType=false){
@@ -124,7 +125,7 @@
    c.fillStyle='#18212a';c.fillRect(0,0,1024,192);c.fillStyle='#ef953e';c.fillRect(12,14,14,164);
    c.fillStyle='#dfddd0';c.font=largeType?'bold 156px sans-serif':'bold 72px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(text,522,96,955);t.update();
    const m=new B.StandardMaterial(text,scene);materials.push(m);m.emissiveTexture=t;m.diffuseTexture=t;m.disableLighting=true;m.backFaceCulling=false;
-   const p=B.MeshBuilder.CreatePlane(text,{width:w,height:h,sideOrientation:B.Mesh.DOUBLESIDE},scene);p.position.set(x,y,z);p.rotation.y=yaw;p.parent=world;p.material=m;
+   const p=B.MeshBuilder.CreatePlane(text,{width:w,height:h,sideOrientation:B.Mesh.DOUBLESIDE},scene);p.position.set(x,y+ground(x,z),z);p.rotation.y=yaw;p.parent=world;p.material=m;
   }
   const bulbs=[];
   function starDome(){
@@ -139,7 +140,7 @@
   const sky=starDome();
   function lamp(x,z,yaw){
    const dx=Math.sin(yaw),dz=Math.cos(yaw);
-   bulbs.push(new B.Vector3(x+dx*3,7.45,z+dz*3));
+   bulbs.push(new B.Vector3(x+dx*3,7.45+ground(x,z),z+dz*3));
    box(concrete,x,.33,z,.78,.66,.78);box(steel,x,4.15,z,.22,7.9,.28,yaw);
    box(copper,x,1,z,.32,.75,.38,yaw);box(steel,x+dx*1.5,8,z+dz*1.5,.32,.24,3.25,yaw);
    box(dark,x+dx*3,7.86,z+dz*3,.69,.27,1.35,yaw);box(amber,x+dx*3,7.70,z+dz*3,.74,.16,1.42,yaw);
@@ -167,7 +168,7 @@
   halo.diffuseTexture=haloTexture;halo.useAlphaFromDiffuseTexture=true;halo.disableDepthWrite=true;halo.alphaMode=B.Engine.ALPHA_ADD;
   function strip(pts,left,right,y,m,dashes=false){
    const mesh=new B.Mesh('freight-road-'+m.name,scene),p=[],indices=[],uv=[];
-   pts.forEach((a,i)=>{for(const side of [left,right]){p.push(a.x+a.nx*side,y,a.z+a.nz*side);uv.push(m===halo?(side===left?0:1):side/7,a.s/7);}
+   pts.forEach((a,i)=>{for(const side of [left,right]){p.push(a.x+a.nx*side,y+ground(a.x,a.z),a.z+a.nz*side);uv.push(m===halo?(side===left?0:1):side/7,a.s/7);}
     if(i&&(!dashes||i%2===1)){const j=2*i;indices.push(j-2,j-1,j,j,j-1,j+1);}});
    const v=new B.VertexData();v.positions=p;v.indices=indices;v.uvs=uv;v.normals=[];B.VertexData.ComputeNormals(p,indices,v.normals);
    v.applyToMesh(mesh);mesh.parent=world;mesh.material=m;m.backFaceCulling=false;mesh.isPickable=false;
@@ -201,7 +202,7 @@
    // The old industrial shoreline runs below the viaduct. Gantry cranes and
    // tank farms give the unlit water a visible scale from the driver's seat.
    for(let s=first+96;s<last;s+=144){
-    if(outer||(branch&&s<200))continue;
+    if(outer||(farming&&s>A.farms.arrival-768)||(branch&&s<200))continue;
     const p=at(s),side=(s-first)%288===96?1:-1,shore=p.z+(branch?.dz?0:side*(105+rand()*48)),top=-10+rand()*18;
     if(branch?.dz)p.x+=side*(105+rand()*48);
     box(dark,p.x,-28,shore,110,26,45);box(steel,p.x,-14,shore,48,5,18);
@@ -226,6 +227,7 @@
     for(const dir of [-1,1]){
      let marker;
      if(outer)marker=branch.marker(p.s,dir===1);
+     else if(farming&&p.s>branch.check&&p.s<A.farms.arrival&&(p.s-branch.check)%200===0){marker={label:'NEXT LOCATION',metres:dir===1?A.farms.arrival-p.s:p.s-branch.check};}
      else if(branch){if(p.s>0&&p.s<branch.check&&(p.s%200===0||p.s===branch.check-80))marker={label:'NEXT LOCATION',metres:dir===1?branch.check-p.s:p.s};}
      else if(A.markerStations.has(p.s))marker=A.nextMarker(p.s,dir===1);
      if(!marker)continue;
@@ -234,17 +236,19 @@
      sign(marker.label+'   '+marker.metres+' m',place.x,3.4,place.z,5.4,1.02,yaw);
     }
     if(i===pts.length-1)return;const q=pts[i+1],cx=(p.x+q.x)/2,cz=(p.z+q.z)/2,angle=Math.atan2(q.x-p.x,q.z-p.z);
-    box(steel,cx,-1.15,cz,20,2.15,8.2,angle);
-    if(i%2===0)box(line,cx,.034,cz,.22,.038,5,angle);
+    const grade=-Math.atan2(ground(q.x,q.z)-ground(p.x,p.z),8);
+    box(steel,cx,-1.15,cz,20,2.15,8.2,angle,0,grade);
+    if(i%2===0)box(line,cx,.034,cz,.22,.038,5,angle,0,grade);
     for(const n of [-1,1]){
      if(outer&&n===1&&p.s>=3792&&p.s<4272)continue;
      if(outer&&id===A.highlands.sea&&p.s>=A.highlands.end-64)continue;
+     if(farming&&p.s>=A.farms.arrival&&p.s<A.farms.arrival+272)continue;
      if(lot&&n===1&&Math.abs(p.s-760)<44)continue;
      if(id===A.WEST&&n===1&&((!branch&&p.s>=A.LENGTH-24)||(branch?.key==='straight'&&p.s<24)))continue;
      if(branch?.dz&&id===A.WEST&&p.s<16)continue;
      if(branch&&id===branch.sector&&p.s>=branch.length-64)continue;
      const ex=cx+n*(p.nx+q.nx)*4.93,ez=cz+n*(p.nz+q.nz)*4.93;
-     box(concrete,ex,.48,ez,.45,.96,8.19,angle);box(steel,ex,1,ez,.32,.16,8.19,angle);
+     box(concrete,ex,.48,ez,.45,.96,8.19,angle,0,grade);box(steel,ex,1,ez,.32,.16,8.19,angle,0,grade);
     }
     if(p.s%48===0&&!(branch&&p.s<24)){const n=p.s%96===0?1:-1;lamp(p.x+n*p.nx*9.8,p.z+n*p.nz*9.8,Math.atan2(-n*p.nx,-n*p.nz));}
     if(p.s%64===0){box(concrete,p.x,-4,p.z,16,3.7,3.2,angle);for(const n of [-1,1])box(concrete,p.x+n*p.nx*5,-24,p.z+n*p.nz*5,2.7,39,3.6,angle);}
@@ -253,8 +257,9 @@
   if(indoor)hall();else{
    // One water plane covers both arms of the fork without overlapping surfaces.
    const high=A.highlands,range=high.ranges[id];
-   const basinCenter=range?high.at((range[0]+range[1])/2):lot?A.road(600):A.end;box(water,basinCenter.x,-43,basinCenter.z+180,range?range[1]-range[0]+1200:3100,.6,2400);
+   const basinCenter=farming?A.north.at(A.north.check+1100):range?high.at((range[0]+range[1])/2):lot?A.road(600):A.end;box(water,basinCenter.x,-43,basinCenter.z+180,range?range[1]-range[0]+1200:3100,.6,farming?3900:2400);
    if(lot)apron();
+   if(farming)root.VoidNorthFarms.build(A.farms,{B,scene,world,box,material,steel,dark,concrete,amber,glass,lamp,sign,grain});
    if(lot||id===A.WEST){
     buildRoad(A.stations.filter(p=>p.s>=(lot?0:A.CHECK-32)&&p.s<=(lot?A.CHECK+32:A.LENGTH)));
     portal(A.gate.x,A.gate.z,19,'VEHICLE INSPECTION',true);

@@ -35,10 +35,11 @@
   {key:'north',sector:'quay-north-outbound',dx:0,dz:1,check:560}
  ];
  for(const b of branches){
-  b.length=b.check+(b.key==='straight'?32:160);b.yaw=Math.atan2(b.dx,b.dz);
+  b.length=b.check+(b.key==='straight'?32:2320);b.yaw=Math.atan2(b.dx,b.dz);
   b.at=(s,side=0)=>({s,x:end.x+s*b.dx+side*b.dz,z:end.z+s*b.dz-side*b.dx,nx:b.dz,nz:-b.dx});
   b.stations=Array.from({length:b.length/STEP+1},(_,i)=>b.at(i*STEP));
  }
+ const north=branches[1],farms=(typeof module!=='undefined'&&module.exports?require('./quay-north-farms.js'):root.VoidNorthFarms).plan(north);
  const makeHighlands=typeof module!=='undefined'&&module.exports?require('./quay-west-highlands.js'):root.VoidWestHighlands;
  const straight=branches[0],highlands=makeHighlands(straight.at(straight.check),straight.sector);
  const sectorIds=[LOT,WEST,...branches.map(b=>b.sector),highlands.island,highlands.sea];
@@ -47,6 +48,7 @@
    if(id!==WEST&&id!==b.sector)return false;
    const dx=x-end.x,dz=z-end.z,s=dx*b.dx+dz*b.dz,side=dx*b.dz-dz*b.dx;
    const after=id===b.sector,limit=after?b.length:b.check+32;
+   if(after&&b===north&&farms.onFarm(s,side,r))return true;
    const halfWidth=after&&s>b.length-58+r?23:HALF;
    return s>=(after?b.check-32:-9.75)+r&&s<=limit-r-.3&&Math.abs(side)<=halfWidth-r-.25;
   });
@@ -91,13 +93,13 @@
     ...branches.filter(b=>west||id===b.sector).map(b=>inspection('inspection-'+b.key,b.at(b.check),b.dx,b.dz,west?b.sector:WEST,west?1:-1)),
     ...highlands.gates.filter(g=>g.from===id||g.to===id).map(g=>inspection('west-inspection-'+g.s,highlands.at(g.s),-1,0,id===g.from?g.to:g.from,id===g.from?1:-1))];
   const solids=indoor?[block('manifest-desk',-5,3,5,2),block('pallet-bank',6,4,3,4)]:
-   id===highlands.island?highlands.solids.slice():!lot?[]:[block('receiving-building',hubDoor.x,hubDoor.z+8,26,15),block('yard-door',36,0,.6,8)];
+   id===north.sector?farms.solids.slice():id===highlands.island?highlands.solids.slice():!lot?[]:[block('receiving-building',hubDoor.x,hubDoor.z+8,26,15),block('yard-door',36,0,.6,8)];
   const entry=highlands.gates.find(g=>g.to===id);
   const arrival=entry?highlands.at(entry.s+24):beyond?.at(beyond.check+24);
   return {id,name:indoor?'West Quay Receiving Hub':id===highlands.island?'Solar Highlands':(entry||beyond)?'Freight Causeway':west?'West Causeway':'West Quay Freight Parking',location:'low-quay',kind:'planet',planet:id,
-   bounds:indoor?[12,9]:[0,0],walkable:indoor?undefined:(x,z,r)=>deck(id,x,z,r),solids,interactions,signs:[],spawn:indoor?[0,1.7,-5]:arrival?[arrival.x,1.7,arrival.z]:west?[gate.x-24,1.7,gate.z]:[29,1.7,0],yaw:indoor?0:(beyond?.yaw??-Math.PI/2)};
+   bounds:indoor?[12,9]:[0,0],...(id===north.sector?{walkFloor:farms.groundHeight}:{}),walkable:indoor?undefined:(x,z,r)=>deck(id,x,z,r),solids,interactions,signs:[],spawn:indoor?[0,1.7,-5]:arrival?[arrival.x,1.7,arrival.z]:west?[gate.x-24,1.7,gate.z]:[29,1.7,0],yaw:indoor?0:(beyond?.yaw??-Math.PI/2)};
  }
- const api={highlands,branches,sectorIds,atInspection,LOT,WEST,HUB,LENGTH,CHECK,stations,road,markerStations,nextMarker,metresAt,starVisibility,deck,layout,entrance,depot,hubDoor,gate,end};
+ const api={north,farms,highlands,branches,sectorIds,atInspection,LOT,WEST,HUB,LENGTH,CHECK,stations,road,markerStations,nextMarker,metresAt,starVisibility,deck,layout,entrance,depot,hubDoor,gate,end};
  if(typeof module!=='undefined'&&module.exports){module.exports=api;return;}
  root.VoidQuayFreight=api;
  for(const id of [...sectorIds,HUB])VoidExplorationData.locations[id]=layout(id);
@@ -132,7 +134,7 @@
   const V=root.VoidVehicle,R=root.VoidVehicleRules;
   if(id!==HUB){
    const long={...R.RIG_SPEC,circles:[-13.6,-12,-10,-8,-6,...R.RIG_SPEC.circles],walkBoxes:[-13.5,-11.7,-9.9,-8.1,-6.3,...R.RIG_SPEC.walkBoxes]};
-   V.configure(id,{spots:stay.get(id).map(s=>({...s,model:R.RIG_MODEL,spec:long,decorate:graphics.trailer})),inBounds:(x,z,r)=>deck(id,x,z,r)});
+   V.configure(id,{groundHeight:id===north.sector?farms.groundHeight:undefined,spots:stay.get(id).map(s=>({...s,model:R.RIG_MODEL,spec:long,decorate:graphics.trailer})),inBounds:(x,z,r)=>deck(id,x,z,r)});
   }
   return {dispose:graphics.dispose,tick(){
    graphics.tick(typeof walker==='undefined'?null:walker);

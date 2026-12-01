@@ -62,7 +62,7 @@
       {const nx=player.x+player.vx*t;if(!blocked(nx,player.z,location)||(player.vx&&depth(nx,player.z,location)<depth(player.x,player.z,location)-1e-6))player.x=nx;else player.vx=0;}
       {const nz=player.z+player.vz*t;if(!blocked(player.x,nz,location)||(player.vz&&depth(player.x,nz,location)<depth(player.x,player.z,location)-1e-6))player.z=nz;else player.vz=0;}
       if(player.height>0){player.vy-=config.gravity*t;player.height=Math.max(0,player.height+player.vy*t);if(!player.height)player.vy=0;}
-      player.eye=approach(player.eye||1.68,input.crouch?1.08:1.68,4*t);player.y=player.eye+(player.height||0);
+      player.eye=approach(player.eye||1.68,input.crouch?1.08:1.68,4*t);player.y=player.eye+(player.height||0)+(location.walkFloor?.(player.x,player.z)||0);
     }
   }
 
