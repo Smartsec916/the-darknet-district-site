@@ -52,7 +52,7 @@
   if(record.built||record.loading)return;
   const b=B(),A=globalThis.VoidAssets,model=record.model,at=loc;
   const done=made=>{
-   record.built=made;
+   record.built=made;record.decorate?.(made,record);
    for(const m of made.root.getChildMeshes(false))m.isPickable=false;
    for(const part of [...Object.values(made.parts.steer),...Object.values(made.parts.wheel)]){
     if(part)record.rest.set(part,part.rotationQuaternion?.clone()||b.Quaternion.FromEulerVector(part.rotation));
@@ -97,7 +97,7 @@
   const suffix=index===0?'':'-'+key+'-',walk=R.walkSolids(vehicle,false,suffix);
   const item={id:'utility-vehicle-door'+suffix,action:'vehicle-enter',label:'DRIVE '+model.name,position:R.doorPoint(vehicle),range:2.6,hidden:true};
   loc.solids.push(...walk);loc.interactions.push(item);
-  return {key,v:vehicle,item,walk,model,rest:new Map(),built:null,loading:false};
+  return {key,decorate:spot.decorate,v:vehicle,item,walk,model,rest:new Map(),built:null,loading:false};
  }
  function refreshFleet(){
   const wanted=spotsFor(loc.id).map((spot,index)=>({spot,index,key:spot.id||String(index)}));
@@ -228,7 +228,7 @@
  const vehicleUpdate=update;update=function(dt){vehicleUpdate(dt);try{tick(dt);}catch(e){console.warn('[vehicle]',e);}};
 
  globalThis.VoidVehicle={
-  get driving(){return driving;},get vehicle(){return v;},get view(){return view;},get camera(){return cam;},get built(){return !!active?.built;},get fleet(){return fleet.map(r=>({item:r.item,state:r.v,built:!!r.built}));},get location(){return loc?.id||null;},
+  get driving(){return driving;},get vehicle(){return v;},get view(){return view;},get camera(){return cam;},get built(){return !!active?.built;},get fleet(){return fleet.map(r=>({key:r.key,item:r.item,state:r.v,built:!!r.built}));},get location(){return loc?.id||null;},
   configure(id,opts={}){config[id]={...(config[id]||{}),...opts};if(loc?.id===id&&(opts.spot||opts.spots)&&!driving){teardown();}},   // a new spot applies on the next frame
   enter,exit:()=>leave(false),toggleView,
   setPose(p){if(!v)return;Object.assign(v,p);R.pose(v,world().groundHeight);syncSolids();sync();}   // tests / Dev Tools placement

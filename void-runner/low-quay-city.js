@@ -139,6 +139,11 @@
   const skin=mat('warehouse-skin','#263240',{spec:.32,pow:55,em:'#080e17'}),
    dockSteel=mat('warehouse-dock','#192431',{spec:.66,pow:82,em:'#080e18'}),
    bayLight=glow('freight-blue','#418cff',1.35),mark=mat('freight-mark','#776238',{em:'#21190c'});
+  // Security exit aligned with the cross alley through the west warehouse apron.
+  S.box(skin,.8,5.4,8,-140,Y+2.7,360);
+  for(const z of [355.8,364.2]){S.box(dockSteel,7,5.6,.48,-137,Y+2.8,z);S.box(amber,5,.09,.14,-137,Y+4.65,z+(z<360?.27:-.27));}
+  S.box(dockSteel,7.5,.42,9,-137,Y+5.6,360);
+  sg('west-freight-gate',6,.9,(g,w,h)=>{g.fillStyle='#17202a';g.fillRect(0,0,w,h);g.fillStyle='#f0ac69';g.font='bold 48px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('WEST FREIGHT  /  SECURITY',w/2,h/2,w-24);},-133.18,Y+5.62,360,-Math.PI/2,1);
   const freightPool=K();freightPool.plane(poolOf('freight-dock-wash','59,133,255',.38),11.6,8,0,.028,0,0,Math.PI/2);
   const freightWash=freightPool.done('freight-dock-wash');
   for(const w of WAREHOUSES){

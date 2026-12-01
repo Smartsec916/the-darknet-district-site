@@ -1,0 +1,164 @@
+/* Freight apron, receiving hall and elevated roadway. Repeated hardware shares
+   geometry and material by 128 m span so distant spans can be culled together. */
+(function(root){
+ 'use strict';
+ function build(A,id,scene,parent){
+  const B=root.BABYLON,world=new B.TransformNode('west-quay-freight',scene);world.parent=parent;
+  const materials=[],textures=[],batches=new Map(),indoor=id===A.HUB,lot=id===A.LOT;
+  const prev={clear:scene.clearColor,fog:scene.fogMode,color:scene.fogColor,density:scene.fogDensity};
+  scene.clearColor=new B.Color4(.035,.052,.075,1);scene.fogMode=B.Scene.FOGMODE_EXP2;scene.fogColor=new B.Color3(.065,.09,.118);scene.fogDensity=indoor?.008:.0028;
+  const borrowed=['ambient','sun'].map(n=>scene.getLightByName(n)).filter(Boolean).map(l=>[l,l.intensity]);
+  for(const [l] of borrowed)l.intensity=l.name==='sun'?.36:.18;
+  const fill=new B.HemisphericLight('freight-night-fill',new B.Vector3(.2,1,.4),scene);fill.intensity=.38;fill.diffuse=B.Color3.FromHexString('#afc3d1');fill.groundColor=B.Color3.FromHexString('#514039');
+  function material(name,color,rough,metal=0,em){
+   if(em){const m=new B.StandardMaterial('freight-'+name,scene);materials.push(m);m.disableLighting=true;m.diffuseColor=B.Color3.Black();m.emissiveColor=B.Color3.FromHexString(em);return m;}
+   const m=new B.PBRMaterial('freight-'+name,scene);materials.push(m);m.albedoColor=B.Color3.FromHexString(color).toLinearSpace();m.roughness=rough;m.metallic=metal;
+   return m;
+  }
+  const roadSeal=material('charcoal-roadbed','#161c24',.98),asphalt=material('aggregate','#48515b',.87),concrete=material('concrete','#687078',.9),steel=material('girder','#475464',.45,.62),
+   dark=material('weathered-iron','#2b343f',.76,.46),copper=material('oxide','#87452e',.74,.37),line=material('lane-inlay','#a5c9bf',.42,.16,'#70fff1'),
+   amber=material('sodium','#ff912e',.24,0,'#ff610d'),glass=material('smoke-glass','#315263',.21,.48),water=material('basin','#162532',.21,.38);
+  const grain=new B.DynamicTexture('quay-surface-grain',256,scene,false),g=grain.getContext();textures.push(grain);
+  let seed=69;const rand=()=>((seed=seed*16807%2147483647)/2147483647);
+  g.fillStyle='#bebbb6';g.fillRect(0,0,256,256);
+  for(let i=0;i<6600;i++){g.fillStyle=rand()<.5?'rgba(10,16,22,.17)':'rgba(255,250,230,.19)';g.fillRect(rand()*256,rand()*256,1+rand()*2,1);}
+  grain.update();roadSeal.albedoTexture=grain;roadSeal.metallicF0Factor=.16;asphalt.albedoTexture=grain;concrete.albedoTexture=grain;
+  function box(m,x,y,z,w,h,d,ry=0,rz=0){
+   const key=m.name+':'+Math.floor(x/128);if(!batches.has(key))batches.set(key,{m,matrices:[]});
+   const a=B.Matrix.Compose(new B.Vector3(w,h,d),B.Quaternion.RotationYawPitchRoll(ry,0,rz),new B.Vector3(x,y,z));
+   batches.get(key).matrices.push(...a.m);
+  }
+  function sign(text,x,y,z,w,h,yaw=0){
+   const t=new B.DynamicTexture(text,{width:1024,height:192},scene,false),c=t.getContext();textures.push(t);
+   c.fillStyle='#18212a';c.fillRect(0,0,1024,192);c.fillStyle='#ef953e';c.fillRect(12,14,14,164);
+   c.fillStyle='#dfddd0';c.font='bold 72px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(text,522,96,955);t.update();
+   const m=new B.StandardMaterial(text,scene);materials.push(m);m.emissiveTexture=t;m.diffuseTexture=t;m.disableLighting=true;m.backFaceCulling=false;
+   const p=B.MeshBuilder.CreatePlane(text,{width:w,height:h,sideOrientation:B.Mesh.DOUBLESIDE},scene);p.position.set(x,y,z);p.rotation.y=yaw;p.parent=world;p.material=m;
+  }
+  const bulbs=[];
+  function lamp(x,z,yaw){
+   const dx=Math.sin(yaw),dz=Math.cos(yaw);
+   bulbs.push(new B.Vector3(x+dx*3,7.45,z+dz*3));
+   box(concrete,x,.33,z,.78,.66,.78);box(steel,x,4.15,z,.22,7.9,.28,yaw);
+   box(copper,x,1,z,.32,.75,.38,yaw);box(steel,x+dx*1.5,8,z+dz*1.5,.32,.24,3.25,yaw);
+   box(dark,x+dx*3,7.86,z+dz*3,.69,.27,1.35,yaw);box(amber,x+dx*3,7.70,z+dz*3,.74,.16,1.42,yaw);
+   box(steel,x+dx*.52,7.3,z+dz*.52,.18,1.6,.38,yaw);
+   box(amber,x,6.55,z,.26,.58,.32,yaw);
+  }
+  function portal(x,z,w,label,alongX){
+   for(const n of [-1,1]){
+    const px=x+(alongX?0:n*w/2),pz=z+(alongX?n*w/2:0);
+    box(concrete,px,1,pz,alongX?7:.9,2,alongX?.9:7);
+    box(steel,px,4.7,pz,alongX?7:.62,5.6,alongX?.62:7);
+   }
+   box(dark,x,7.5,z,alongX?8:w+1,.65,alongX?w+1:8);
+   for(const d of [-3,3]){
+    box(amber,x+(alongX?d:0),7.12,z+(alongX?0:d),alongX?.12:w-.6,.07,alongX?w-.6:.12);
+   }
+   sign(label,x+(alongX?4.06:0),7.55,z+(alongX?0:-4.06),Math.min(10,w),1,alongX?-Math.PI/2:0);
+  }
+  // A soft luminous fringe stays visible even at quality levels without bloom.
+  const haloTexture=new B.DynamicTexture('lane-light-falloff',{width:64,height:4},scene,false),hc=haloTexture.getContext();textures.push(haloTexture);
+  const falloff=hc.createLinearGradient(0,0,64,0);
+  for(const [at,opacity] of [[0,0],[.22,.06],[.5,.44],[.78,.06],[1,0]])falloff.addColorStop(at,'rgba(72,236,218,'+opacity+')');
+  hc.fillStyle=falloff;hc.fillRect(0,0,64,4);haloTexture.hasAlpha=true;haloTexture.update();
+  const halo=new B.StandardMaterial('freight-lane-halo',scene);materials.push(halo);halo.disableLighting=true;halo.emissiveTexture=haloTexture;
+  halo.diffuseTexture=haloTexture;halo.useAlphaFromDiffuseTexture=true;halo.disableDepthWrite=true;halo.alphaMode=B.Engine.ALPHA_ADD;
+  function strip(pts,left,right,y,m,dashes=false){
+   const mesh=new B.Mesh('freight-road-'+m.name,scene),p=[],indices=[],uv=[];
+   pts.forEach((a,i)=>{for(const side of [left,right]){p.push(a.x+a.nx*side,y,a.z+a.nz*side);uv.push(m===halo?(side===left?0:1):side/7,a.s/7);}
+    if(i&&(!dashes||i%2===1)){const j=2*i;indices.push(j-2,j-1,j,j,j-1,j+1);}});
+   const v=new B.VertexData();v.positions=p;v.indices=indices;v.uvs=uv;v.normals=[];B.VertexData.ComputeNormals(p,indices,v.normals);
+   v.applyToMesh(mesh);mesh.parent=world;mesh.material=m;m.backFaceCulling=false;mesh.isPickable=false;
+  }
+  function apron(){
+   box(concrete,-7,-1.2,0,90,2.3,68);strip([{x:38,z:0,nx:0,nz:1,s:0},{x:-52,z:0,nx:0,nz:1,s:90}],-34,34,0,asphalt);
+   for(const z of [-28,-14,0,14,28])box(concrete,-4,.015,z,32,.03,.14);
+   for(const z of [-34,34]){box(concrete,-7,.55,z,90,1.1,.6);for(const x of [-38,-4,25])lamp(x,z,z<0?0:Math.PI);}
+   for(const z of [-20,20])box(concrete,38,.65,z,.7,1.3,27);
+   portal(34,0,8,'WEST WAREHOUSES',true);box(steel,36,3,0,.8,6,8);
+   sign('WEST CAUSEWAY',-40,4,-12,8,1.2,-Math.PI/2);box(steel,-40,2,-12,.22,4,.22);
+   const {x,z}=A.depot,h=A.hubDoor;
+   box(concrete,x,-1,z+25,84,2,41);box(asphalt,x,-.06,z+25,84,.12,41);
+   box(concrete,h.x,3.3,h.z+8,26,6.6,15);box(steel,h.x,6.65,h.z+8,27,.46,16);
+   for(let i=-11;i<=11;i+=2)box(steel,h.x+i,3.4,h.z+.44,.16,6.4,.24);
+   box(glass,h.x,2,h.z+.28,4,4,.28);portal(h.x,h.z-2,6,'FREIGHT RECEIVING',false);
+   for(const dx of [-36,36])lamp(x+dx,z+40,Math.PI);
+  }
+  function hall(){
+   box(asphalt,0,-.15,0,25,.3,19);box(concrete,0,2.8,9.4,25,5.6,.8);
+   for(const x of [-12.4,12.4])box(concrete,x,2.8,0,.8,5.6,19);
+   box(steel,0,5.7,0,25,.5,19);box(steel,0,2.75,-9.4,25,5.5,.8);
+   box(glass,0,2,-8.94,3.8,4,.12);sign('FREIGHT APRON',0,4.4,-8.8,4,.63,Math.PI);
+   for(const z of [-6,-2,2,6]){box(dark,0,5.28,z,24,.48,.4);box(amber,0,5.0,z,8,.08,.15);}
+   box(steel,-5,.65,3,5,1.3,2);box(glass,-5,1.65,3.3,1.4,.64,.13);
+   for(const z of [3,5])for(const y of [.65,1.95])box(copper,6,y,z,3,1.2,1.8);
+   sign('INBOUND MANIFESTS',-5,3.4,8.9,7,.9);box(glass,-5,2.5,8.93,8,2,.09);
+  }
+  if(indoor)hall();else{
+   if(lot)apron();
+   const first=lot?0:A.CHECK-32,last=lot?A.CHECK+32:A.LENGTH,pts=A.stations.filter(p=>p.s>=first&&p.s<=last);
+   // The old industrial shoreline runs below the viaduct. Gantry cranes and
+   // tank farms give the unlit water a visible scale from the driver's seat.
+   for(let s=first+96;s<last;s+=144){
+    const p=A.road(s),side=(s-first)%288===96?1:-1,shore=p.z+side*(105+rand()*48),top=-10+rand()*18;
+    box(dark,p.x,-28,shore,110,26,45);box(steel,p.x,-14,shore,48,5,18);
+    for(const offset of [-14,14]){box(steel,p.x+offset,(top-14)/2,shore,2.1,top+14,3);
+     box(amber,p.x+offset,top+1.7,shore,.4,.35,.48);}
+    box(dark,p.x,top,shore,43,2.9,4);
+    for(let j=0;j<6;j++)box(steel,p.x-18+j*6,top+1.6,shore,3.8,.38,2.3);
+    box(steel,p.x+16,top-4,shore,.17,8,.18);box(copper,p.x+16,top-8,shore,3.4,.9,2.2);
+   }
+   const middle=pts[Math.floor(pts.length/2)];box(water,middle.x,-43,middle.z,last-first+900,.6,900);
+   for(let i=0;i<pts.length-1;i+=16){
+    const span=pts.slice(i,i+17),dashEnds=[];
+    for(let j=0;j<span.length-1;j+=2){const a=span[j],b=span[j+1];for(const t of [.1875,.8125])dashEnds.push({x:a.x+(b.x-a.x)*t,z:a.z+(b.z-a.z)*t,nx:a.nx,nz:a.nz,s:a.s+8*t});}
+    if(dashEnds.length)strip(dashEnds,-.35,.35,.016,halo,true);
+    strip(span,-10,10,0,roadSeal);
+    for(const n of [-1,1]){
+     strip(span,n*8.5-.35,n*8.5+.35,.015,halo);
+     strip(span,n*8.5-.09,n*8.5+.09,.032,line);
+    }
+   }
+   pts.forEach((p,i)=>{
+    if(i===pts.length-1)return;const q=pts[i+1],cx=(p.x+q.x)/2,cz=(p.z+q.z)/2,angle=Math.atan2(q.x-p.x,q.z-p.z);
+    box(steel,cx,-1.15,cz,20,2.15,8.2,angle);
+    if(i%2===0)box(line,cx,.034,cz,.22,.038,5,angle);
+    for(const n of [-1,1]){
+     if(lot&&n===1&&Math.abs(p.s-760)<44)continue;
+     const ex=cx+n*(p.nx+q.nx)*4.93,ez=cz+n*(p.nz+q.nz)*4.93;
+     box(concrete,ex,.48,ez,.45,.96,8.19,angle);box(steel,ex,1,ez,.32,.16,8.19,angle);
+    }
+    if(p.s%48===0){const n=p.s%96===0?1:-1;lamp(p.x+n*p.nx*9.8,p.z+n*p.nz*9.8,Math.atan2(-n*p.nx,-n*p.nz));}
+    if(p.s%64===0){box(concrete,p.x,-4,p.z,16,3.7,3.2,angle);for(const n of [-1,1])box(concrete,p.x+n*p.nx*5,-24,p.z+n*p.nz*5,2.7,39,3.6,angle);}
+   });
+   portal(A.gate.x,A.gate.z,19,'VEHICLE INSPECTION',true);
+   if(!lot){box(concrete,A.end.x,.78,A.end.z,.8,1.56,20);sign('END OF CAUSEWAY',A.end.x,3,A.end.z,7,.9,-Math.PI/2);}
+  }
+  for(const [key,{m,matrices}] of batches){
+   const mesh=B.MeshBuilder.CreateBox(key,{size:1},scene);mesh.parent=world;mesh.material=m;mesh.isPickable=false;
+   mesh.thinInstanceSetBuffer('matrix',new Float32Array(matrices),16,true);
+  }
+  function trailer(made,record){
+   const carrier=made.root,group=new B.TransformNode('container-chassis',scene);group.parent=carrier;
+   const shell=record.key==='carrier-1'?copper:record.key==='carrier-2'?steel:dark;
+   function part(name,m,x,y,z,w,h,d){
+    const p=B.MeshBuilder.CreateBox(name,{width:w,height:h,depth:d},scene);p.position.set(x,y,z);p.material=m;p.parent=group;p.isPickable=false;return p;
+   }
+   part('fifth-wheel-frame',dark,0,.96,-8.9,2.38,.45,12.1);part('sealed-container',shell,0,2.58,-9.2,2.5,2.72,11.6);
+   for(const n of [-1,1]){
+    for(let i=0;i<23;i++)part('corrugation',shell,n*1.26,2.58,-14.7+i*.50,.075,2.53,.085);
+    for(const y of [1.24,3.92])part('container-rail',steel,n*1.25,y,-9.2,.09,.14,11.7);
+    for(const z of [-13.3,-12.1]){const wheel=B.MeshBuilder.CreateCylinder('trailer-wheel',{diameter:1.07,height:.32,tessellation:14},scene);wheel.rotation.z=Math.PI/2;wheel.position.set(n*1.08,.53,z);wheel.material=dark;wheel.parent=group;}
+    part('door-lock',steel,n*.51,2.58,-15.04,.06,2.44,.08);part('rear-marker',amber,n*1.03,1.03,-15,.22,.08,.1);
+   }
+   const combined=B.Mesh.MergeMeshes(group.getChildMeshes(),true,true,undefined,false,true);if(combined)combined.parent=group;
+  }
+  const pools=Array.from({length:indoor?1:3},(_,i)=>{const l=new B.PointLight("freight-practical-"+i,B.Vector3.Zero(),scene);l.diffuse=B.Color3.FromHexString("#ff8b39");l.range=23;l.intensity=indoor?40:110;return l;});
+  if(indoor)pools[0].position.set(0,4.7,0);
+  let lastX=Infinity,lastZ=Infinity;
+  function tick(p){if(indoor||!p||Math.hypot(p.x-lastX,p.z-lastZ)<5)return;lastX=p.x;lastZ=p.z;const distance=b=>(b.x-p.x)**2+(b.z-p.z)**2;const nearest=bulbs.slice().sort((a,b)=>distance(a)-distance(b));pools.forEach((l,i)=>{if(nearest[i])l.position.copyFrom(nearest[i]);});}
+  return {trailer,tick,dispose(){for(const [l,intensity] of borrowed)l.intensity=intensity;for(const light of pools)light.dispose();world.dispose();fill.dispose();for(const m of materials)m.dispose();for(const t of textures)t.dispose();scene.clearColor=prev.clear;scene.fogMode=prev.fog;scene.fogColor=prev.color;scene.fogDensity=prev.density;}};
+ }
+ root.VoidQuayFreightArt={build};
+})(globalThis);

@@ -65331,7 +65331,7 @@
       "spawn"
     ]
   },
-  "revision": "44c9a9619561e600",
+  "revision": "11f9ef4acbb68db0",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -87655,10 +87655,10 @@
     "void-runner/live-content.js": "111ea837d1f6439c7f39d8a430da65a2bbdcaf4c4dae3ee5d2aceb2f1b145952",
     "void-runner/loading.js": "3b1ce003609f717d0bb8bc7f75ed29408007bea0fdeb582fee24247e50440d94",
     "void-runner/local-progress.js": "a277ca2a7f3c54df324fbbb99052281699e10eebae4a81ffd38c362d0ad753d8",
-    "void-runner/low-quay-city.js": "7f7e9f2424352683295506e9309ba6227059e0975f5e0dad5bd533aba5e4b5d4",
+    "void-runner/low-quay-city.js": "c9ee88f463c06419de1b0fef4a39daa94433de8f90d5394c0eb8617d8b98b43d",
     "void-runner/low-quay-club.js": "af002d2f442d9bd4a7268a26bfa07ed68e497cc61eca5d7183e7b177d9656c94",
     "void-runner/low-quay-court.js": "fa5a68822c4a29192f7d10ab174e51cf138598c22c5b31c34f8640b1be56cc44",
-    "void-runner/low-quay.js": "cdb20f2ec3bd6b4445bb3d9f54695a2109ef28f740a4bcad7e787298eae30992",
+    "void-runner/low-quay.js": "5a41d01a6660ddbbec44d7858fc581ce97789e39c59d054e1e5d74c81bcbdf69",
     "void-runner/lucky-cat.js": "ffd9366d9a813a05c928d66364ba72ec702d670313dd926ba5e45539b73d1b03",
     "void-runner/main-story.js": "c6816c94ccaebc5e7bdf0ebde17b23bc1999ceaadc8f5bd2fd8c3fe1314315a3",
     "void-runner/menu-backdrop.js": "33b1d2c38a2c2f0efc1f2ce8d64d5135180f21ca38e19aa8cbea5b5b8f394e63",
@@ -87761,6 +87761,8 @@
     "void-runner/preparation.js": "488475633495762419719b2875b689feb9d29cf9db45239de74b34d04787c407",
     "void-runner/progression.js": "07a3023e2607df4cbb5c3ecdc9ad97d2f88cc59bd1f6cea1419421e2d678a574",
     "void-runner/prologue-integration.js": "4f9b1b8dd7b36b40569bc97eee05a78c0e8d767ab709d72b664439d81cbadb6c",
+    "void-runner/quay-freight-art.js": "ab0b30e379b28c3dad32899e57e31fe229df6cffcc8b1d5f694a421e64c64639",
+    "void-runner/quay-freight-road.js": "d27295fd00a3df32147e3e928a76822088aeb1182003b1dc7bb42359367eb9ec",
     "void-runner/radio.js": "a9d04c53cfb34748f9c30054ffdb28f02a5fb87114883c71149b691e0ff5c313",
     "void-runner/relay-radio.js": "bc9a3967eb832f5d5a4d61927de3d5a88f610d23bb274064e90e98fc0761020d",
     "void-runner/relay-screens.js": "64da1a6937cd486085d4d3297d3fbb9c32bb68bba1dc7ce34c3e6c079f3e6aff",
@@ -87811,7 +87813,7 @@
     "void-runner/update-ready.js": "7ab741c803e0f656d0fd6cf2966dfa0d0f718d28bbbdd46fa8e4734d43261ee4",
     "void-runner/vantor.js": "6034b0513aac9856a8e8ad433a78f623ba8e4692c41c0104961c360bed907c0d",
     "void-runner/vehicle-rules.js": "37c824cc8d2e48e101b4f4e5464f0ada1636d7e2b2eb3fdb6c778589397e24a9",
-    "void-runner/vehicle.js": "5fd9b1732180e409aae8130195235b104d4a9874168e9c03e79b7d134a340465",
+    "void-runner/vehicle.js": "c9dc2883575afb320dbdafdb82477f8d0377d9824d2804fcf7f71a77e0e51aa1",
     "void-runner/vesper-sites-data.js": "1ae0cb574c3c113058e3f680f34a83228be224be1011f66d261e287b169489ed",
     "void-runner/vesper-sites.js": "17ce998bc64c98cc06645cc09980ac2d906a15f021a4032c22c00a98974e48bd",
     "void-runner/vesper-terrain.js": "eabe721718fb3fb66a4d658d5a09fcbfa724173f6ff28c7bd624ca03bd085c58",

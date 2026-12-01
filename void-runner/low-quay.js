@@ -110,10 +110,13 @@
    if(!st)return W('block-'+i,b[0],b[1],b[2],b[3],b[4]);
    const [a0,a1,,c1]=st.rect;W('block-'+i+'-w',b[0],a0,b[2],b[3],b[4]);W('block-'+i+'-e',a1,b[1],b[2],b[3],b[4]);W('block-'+i+'-back',a0,a1,c1,b[3],b[4]);});   // the store alcove is left open
   storeParts().forEach((p,i)=>S.push({id:FREIGHT_STORE.id+'-wall-'+i,position:[p.x,p.y,p.z],size:[p.w,p.h,p.d]}));
+  S.push({id:'west-freight-security-door',position:[-140,2,360],size:[.8,4,8]});
   if(CL)S.push(...CL.solids());
   return S;};
  const club=()=>node?require('./low-quay-club.js'):root.VoidLowQuayClub,court=()=>node?require('./low-quay-court.js'):root.VoidLowQuayCourt;
+ const freightRoad=()=>node?require('./quay-freight-road.js'):root.VoidQuayFreight;
  const interactions=()=>[
+  ...(freightRoad()?[freightRoad().entrance]:[]),
   {id:'board',label:'BOARD YOUR SHIP',position:[-2,1.7,-432],action:'board',range:3.5,when:{notFlags:{shipAccess:'none'}}},
   {id:receiver.id,character:receiver.id,label:'SPEAK TO IVO RUSK',position:[receiver.x,1.5,receiver.z],action:'quay-receive',range:2.7},
   ...TERMINAL_AT.map((t,i)=>({id:'quay-terminal-'+i,label:'ACCESS BERTH TERMINAL',position:[t.x-1.3,1.7,t.z],action:'quay-terminal',berth:i,range:2.6})),
@@ -134,6 +137,7 @@
   for(const v of CL?.VENUES||[])pois.push(point(v.key==='east'?'low-quay-plug-play':v.id,v.name,'shop',v.DOOR.x,v.DOOR.z,v.key==='east'?'Enter from the side passage east of the main walk. From the landing pad, take high-speed rail into the city first.':'Enter from the side passage west of the main walk.'));
   for(const s of CO?.STANDS||[])pois.push(point(s.id,s.name,'shop',s.x,s.z,'Food court, '+s.side+' counter.'));
   for(const d of APARTMENT_DOORS)pois.push(point(d.id,d.name,'service',d.x,d.z,'Apartment entrance.'));
+  pois.push(point('west-freight-security','West freight security vestibule','transit',-137,360,'West parking and causeway.'));
   const store=FREIGHT_STORE;pois.push(point(store.id,store.name,'shop',store.x1,(store.z0+store.z1)/2,'Empty retail space near the west bridge.'));
   pois.push(point(receiver.id,'Ivo Rusk','service',receiver.x,receiver.z,'Warehouse 01 freight receiver.'));
   for(const w of WAREHOUSES)pois.push(point(w.id,w.name,'service',w.x1,w.dock,'Pedestrian entrance on the canal side. Freight dock on the west side.'));
