@@ -119,7 +119,7 @@
     try{
      if(text){
       caption((cast?.name||line.speaker)+' · '+text);
-      const recording=line.recording&&{...line.recording,src:run.private?'draft':'live'};
+      const recording=line.recording&&{...line.recording,src:run.private&&!run.adminHistory?'draft':'live'};
       const bus=root.VoidAudio?.bus('voice');
       if(bus&&(recording||root.VoidVoiceClips?.has(line.speaker,line.text))){
        const silence=()=>root.VoidVoiceClips.cancel();
@@ -168,7 +168,7 @@
  }
  function address(run){
   const live=root.VoidLiveContent?.current?.content?.characters?.[run.graph.residence?.character]?.residence;
-  const home=live||(run.private?{door:'apt-road-n-27',slot:0}:null);
+  const home=live||(run.private&&!run.adminHistory?{door:'apt-road-n-27',slot:0}:null);
   const door=home&&root.VoidApartments.door(home.door);
   if(!door||!Number.isInteger(home.slot))throw Error('Kade needs a registered apartment.');
   return {door,slot:home.slot,number:root.VoidApartments.slotNumber(home.slot,door.style),
@@ -233,8 +233,9 @@
   run.actor=await model(run,'crowd:'+kadeLook,'assets/models/crowd/'+kadeLook+'.glb',1.78);
   run.impactVoice=await voiceBuffer(run,'kade-taxi-impact.mp3');
   const crossing=root.VoidChanceCrossing;
-  await until(()=>{run.plan=crossing.plan(root.VoidRoadTaxi.world,run.graph.playtest.crossing,run.graph.playtest.delaySeconds,run.private);return run.plan;},run.signal,65000);
-  if(run.private)crossing.preparePrivate(run.plan);
+  const forced=run.private&&!run.adminHistory;
+  await until(()=>{run.plan=crossing.plan(root.VoidRoadTaxi.world,run.graph.playtest.crossing,run.graph.playtest.delaySeconds,forced);return run.plan;},run.signal,65000);
+  if(forced)crossing.preparePrivate(run.plan);
   play(run.actor,'walk');
   let lastProgress=0,lastMotion=performance.now();
   await until(()=>{
@@ -809,7 +810,7 @@
   const enter='Enter '+door.name;
   if(await prompt(run,door.name,[enter,'Cancel visit'])!==enter){
    const ending=run.graph.nodes.find(node=>node.kind==='end');
-   if(!run.private)await root.VoidConsumableGame.request('chance-encounters/outcome',{id:run.graph.id,run:run.token,outcome:ending.id});
+   await finishOutcome(run,ending.id);
    stop(true);run.signal.throwIfAborted();
   }
   run.castTransition=true;
@@ -1119,14 +1120,18 @@
   if(!run.startPoint)await until(nearby,run.signal);
   const answer=run.startPoint?'Talk':await prompt(run,node.name==='Talk to the cast'?'Talk to '+actor.name:node.name,['Talk','Cancel encounter']);
   if(answer!=='Talk'){
-   if(!run.private){
+   if(!run.private||run.adminHistory){
     const ending=run.graph.nodes.find(n=>n.kind==='end');
-    await root.VoidConsumableGame.request('chance-encounters/outcome',{id:run.graph.id,run:run.token,outcome:ending.id});
+    await finishOutcome(run,ending.id);
    }
    stop(true);return;
   }
   const sections=['opening','remaining','wait','free','be_kade'];
   for(const section of run.startPoint?sections.slice(sections.indexOf(run.startPoint.section)):sections)await lines(run,section,section);
+ }
+ async function finishOutcome(run,outcome){
+  if(run.adminHistory)Object.assign(run.adminHistory,{finished:true,stage:'finished',outcome});
+  else if(!run.private)await root.VoidConsumableGame.request('chance-encounters/outcome',{id:run.graph.id,run:run.token,outcome});
  }
  async function runGraph(run,start){
   const sequence=root.VoidChanceEncounter.createRun(run.graph,start);
@@ -1162,7 +1167,7 @@
      root.dispatchEvent(new Event('void-encounter-journal'));
      await until(()=>false,run.signal);
     }
-    if(!run.private)await root.VoidConsumableGame.request('chance-encounters/outcome',{id:run.graph.id,run:run.token,outcome:node.id});
+    await finishOutcome(run,node.id);
     break;
    }
    sequence.step(choice);first=false;
@@ -1174,9 +1179,9 @@
   while(!run.signal.aborted){
    await delay(200,run.signal);
    if(!run.holds)continue;
-   if(run.private&&performance.now()>=run.expiresAt)return;
+   if(run.private&&performance.now()>=run.expiresAt){await finishOutcome(run,'expired');return;}
    left=left||run.entered&&(typeof walkingLocation==='undefined'||walkingLocation?.inst!==run.entered);
-   if(run.private&&left)return;
+   if(run.private&&left){await finishOutcome(run,run.ending||'leave');return;}
    if(run.private||Date.now()<nextPoll)continue;
    if(!left&&Date.now()<(run.nextExpiryCheck||0))continue;
    try{
@@ -1209,13 +1214,13 @@
   if(!node)throw Error('Connect this section to an encounter node before starting the playtest.');
   await runGraph(run,node.id);
  }
- async function begin(graph,start,privateTest,token,preview){
+ async function begin(graph,start,privateTest,token,preview,adminHistory){
   stop();soundTail?.dispose();soundTail=null;const controller=new AbortController();
-  const run={graph:root.VoidChanceEncounter.withWaitingDialogue(graph),private:privateTest,token,controller,signal:controller.signal,owned:new Set(),holds:false,expiresAt:Infinity};
+  const run={graph:root.VoidChanceEncounter.withWaitingDialogue(graph),private:privateTest,adminHistory,token,controller,signal:controller.signal,owned:new Set(),holds:false,expiresAt:Infinity};
   run.participating=!!preview||graph.id!=='dropped-cardkey'||graph.nodes.some(node=>node.id===start&&node.kind==='location');
   run.tracked=run.participating;running=run;
   const encounters=root.VoidChanceEncounter;
-  run.sounds=encounters.soundTimeline((cue,done)=>encounters.playSound(cue,done,privateTest));
+  run.sounds=encounters.soundTimeline((cue,done)=>encounters.playSound(cue,done,privateTest&&!adminHistory));
   if(!preview)run.endSounds=run.sounds.open(graph.soundCues);
   let completed=false;
   try{
@@ -1265,6 +1270,15 @@
  const results=new Map();
  let catalogError='';
  function hasCampaignAccount(user){return !!user&&(!user.isAnonymous||!!root.VoidAccount.handle);}
+ // null is campaign play, false is a forced test, and a Map belongs to one Play As Admin run.
+ function encounterSession(){return root.VoidDevTest?.active?(root.VoidDevTest.adminEncounters||false):null;}
+ function adminSnapshot(graph,session){
+  const c=graph.conditions,t=c.startTrigger||{},flags={},missions={};
+  const story=state.story?.flags||{};
+  for(const key of ['gameMin',...(c.requiredFlags||[]),t.target,t.target&&'gc_'+t.target.slice(0,60)])if(key&&Object.hasOwn(story,key))flags[key]=story[key];
+  if(t.target&&state.universe?.missions?.[t.target])missions[t.target]={completed:state.universe.missions[t.target].completed===true};
+  return {history:session.get(graph.id)||{},flags,missions};
+ }
  function position(){
   if(typeof walker==='undefined'||!walker||typeof walkingLocation==='undefined'||!walkingLocation)return null;
   const loc=walkingLocation;
@@ -1275,7 +1289,7 @@
   const p=position(),c=graph.conditions,at=graph.playtest,user=root.VoidAccount?.user;
   const distance=p?Math.hypot(p.x-at.x,p.z-at.z):null;
   const reason=!hasCampaignAccount(user)?'Sign in or register a District handle for published encounters.':
-   root.VoidDevTest?.active?'Private developer session. Published campaign checks are paused.':
+   encounterSession()===false?'Private developer session. Published campaign checks are paused.':
    running?(running.graph.id===graph.id?(running.cast?.size?'Encounter running.':'Encounter accepted. Loading the cast.'):'Another encounter is running.'):
    typeof mode==='undefined'||mode!=='walking'||!p?'Waiting for on-foot campaign play.':
    !graph.enabled?'Encounter disabled.':
@@ -1283,17 +1297,19 @@
    distance>c.radius?'Outside the activation radius.':catalogError||(!catalog?'Waiting for the published catalog.':!catalog.some(g=>g.id===graph.id)?'Waiting for this publication in the game catalog.':'Inside the published activation area.');
   const trigger=c.startTrigger||{},key=graph.id+'/near/'+trigger.target+'/'+trigger.distance;
   const pulse=trigger.kind==='near'?nearEvents.get(key):startEvents.get(trigger.kind+'/'+(trigger.target||''));
-  return {position:p,distance,reason,ready:reason==='Inside the published activation area.',last:results.get(graph.id)||'',next:Math.max(nextCheck.get(graph.id)||0,nextCheck.get(graph.id+'/retry')||0),
+  const session=encounterSession();
+  return {position:p,distance,reason,adminSession:session?adminSnapshot(graph,session):undefined,ready:reason==='Inside the published activation area.',last:results.get(graph.id)||'',next:Math.max(nextCheck.get(graph.id)||0,nextCheck.get(graph.id+'/retry')||0),
    startEvent:pulse?.token!==nextCheck.get(graph.id+'/event/'+trigger.kind+'/'+(trigger.target||''))?pulse:undefined};
  }
  function refreshPublication(){refreshAt=0;}
  root.addEventListener('storage',event=>{if(event.key==='chance-publication-updated')refreshPublication();});
  root.addEventListener('focus',refreshPublication);
- let eventUser;
+ let eventUser,eventSession,lastSession;
  function recordStartEvent(kind,target){
   const user=root.VoidAccount?.user;
-  if(!hasCampaignAccount(user)||root.VoidDevTest?.active||running?.private)return;
-  if(eventUser!==user.uid){startEvents.clear();eventUser=user.uid;}
+  const session=encounterSession();
+  if(!hasCampaignAccount(user)||session===false||running?.private&&!running.adminHistory)return;
+  if(eventUser!==user.uid||eventSession!==session){startEvents.clear();eventUser=user.uid;eventSession=session;}
   startEvents.set(kind+'/'+(target||''),{kind,target,token:crypto.randomUUID()});
  }
  root.addEventListener('void-place',({detail})=>{
@@ -1302,12 +1318,15 @@
  });
  async function opportunities(){
   const user=root.VoidAccount?.user;
-  if(lastUser!==user?.uid){
-   if(running&&!running.private)stop();
+  const session=encounterSession(),current=()=>root.VoidAccount?.user?.uid===user?.uid&&encounterSession()===session;
+  if(lastUser!==user?.uid||lastSession!==session){
+   if(running&&(!running.private||running.adminHistory))stop();
+   if(lastUser!==user?.uid&&lastSession===session&&session)session.clear();
    catalog=null;nextCheck.clear();results.clear();nearby.clear();nearEvents.clear();refreshAt=0;catalogError='';
-   if(eventUser!==user?.uid){startEvents.clear();eventUser=user?.uid;}lastUser=user?.uid;
+   if(eventUser!==user?.uid||eventSession!==session){startEvents.clear();eventUser=user?.uid;eventSession=session;}
+   lastUser=user?.uid;lastSession=session;
   }
-  if(checking||running||root.VoidDevTest?.active||!hasCampaignAccount(user)||typeof mode==='undefined'||mode!=='walking')return;
+  if(checking||running||session===false||!hasCampaignAccount(user)||typeof mode==='undefined'||mode!=='walking')return;
   const inside=walkingLocation?.part==='flat';
 
   checking=true;
@@ -1318,7 +1337,7 @@
     const previous=new Map((catalog||[]).map(g=>[g.id,JSON.stringify([g.conditions,g.playtest,g.enabled])]));
     try{
      const incoming=(await root.VoidNetwork.request('chance-encounters')).encounters;
-     if(root.VoidAccount?.user?.uid!==user.uid)return;
+     if(!current())return;
      for(const g of incoming)if(previous.get(g.id)!==JSON.stringify([g.conditions,g.playtest,g.enabled])){
       nextCheck.delete(g.id);nextCheck.delete(g.id+'/retry');results.delete(g.id);
      }
@@ -1330,6 +1349,7 @@
     }
    }
    for(const graph of catalog||[]){
+    if(!current())return;
     const c=graph.conditions,p=graph.playtest;
     const trigger=c.startTrigger||{},visit=root.VoidChanceEncounter.isVisitTrigger(trigger.kind);
     // Poll the same moving TALK point as the Mission Editor, including visits outside the staging area.
@@ -1342,6 +1362,7 @@
      }
     }
     if(inside){
+     if(session)continue;
      const home=root.VoidLiveContent?.current?.content?.characters?.[graph.residence?.character]?.residence;
      const target=home&&root.VoidApartments.residenceKey(home.door,home.slot);
      const location=graph.nodes.find(n=>n.kind==='location'),key=graph.id+'/resume';
@@ -1357,20 +1378,22 @@
     const usedKey=graph.id+'/event/'+trigger.kind+'/'+(trigger.target||''),pending=pulse&&pulse.token!==nextCheck.get(usedKey);
     if(!graph.enabled||!walker||Math.hypot(walker.x-p.x,walker.z-p.z)>c.radius||(!pending&&now<(nextCheck.get(graph.id)||0))||now<(nextCheck.get(graph.id+'/retry')||0))continue;
     let event;
-    try{event=await root.VoidConsumableGame.request('chance-encounters/opportunity',{id:graph.id,
-     ...(pending?{startEvent:pulse}:{}),position:position()});}
-    catch(e){if(root.VoidAccount?.user?.uid!==user.uid)return;results.set(graph.id,'Opportunity request failed: '+e.message);nextCheck.set(graph.id+'/retry',Date.now()+5000);continue;}
-    if(root.VoidAccount?.user?.uid!==user.uid)return;
+    const body={id:graph.id,...(pending?{startEvent:pulse}:{}),position:position()};
+    try{event=session?await VoidDevTools.request('developer/chance-encounters/opportunity',{...body,adminSession:adminSnapshot(graph,session)}):
+     await root.VoidConsumableGame.request('chance-encounters/opportunity',body);}
+    catch(e){if(!current())return;results.set(graph.id,'Opportunity request failed: '+e.message);nextCheck.set(graph.id+'/retry',Date.now()+5000);continue;}
+    if(!current())return;
+    if(session&&event.history)session.set(graph.id,event.history);
     nextCheck.set(graph.id,event.next?event.next*1000:now+c.intervalSeconds*1000);
     results.set(graph.id,event.reason||(event.active?'Server accepted the encounter.':event.rolled?'Percentage roll missed.':'Server rejected the opportunity.'));
     if(pending&&user.uid===root.VoidAccount?.user?.uid){
      if(event.rolled)nextCheck.set(usedKey,pulse.token);
      else nextCheck.set(graph.id+'/retry',event.next?event.next*1000:now+5000);
     }
-    if(!event.active||root.VoidAccount?.user?.uid!==user.uid||root.VoidDevTest?.active)continue;
+    if(!event.active)continue;
     const start=event.stage==='collected'?'flat':event.stage==='dropped'?'drop':graph.start;
     if(!position()||!root.VoidChanceEncounter.matchesScene(graph.cast?p:{quarter:c.quarter},walkingLocation)||Math.hypot(walker.x-p.x,walker.z-p.z)>c.radius)continue;
-    begin(graph,start,false,event.run).catch(e=>{if(e.name!=='AbortError'){results.set(graph.id,'Cast or encounter failed: '+e.message);console.warn('[Chance encounters]',e.message);}});break;
+    begin(graph,start,!!session,event.run,undefined,session?.get?.(graph.id)).catch(e=>{if(e.name!=='AbortError'){results.set(graph.id,'Cast or encounter failed: '+e.message);console.warn('[Chance encounters]',e.message);}});break;
    }
   }catch(e){console.warn('[Chance encounters]',e.message);}finally{checking=false;}
  }

@@ -144,8 +144,8 @@
     if(!state.position||pending||Date.now()<requestAt)return;
     pending=true;requestAt=Date.now()+15000;
     try{
-     const result=await tools.request('developer/chance-encounters/diagnose',{id:live.id,position:state.position,startEvent:state.startEvent});
-     deadline=(result.next||0)*1000;account.textContent='Published account check · '+result.reason;
+     const result=await tools.request('developer/chance-encounters/diagnose',{id:live.id,position:state.position,startEvent:state.startEvent,adminSession:state.adminSession});
+     deadline=(result.next||0)*1000;account.textContent=(state.adminSession?'Play As Admin session check · ':'Published account check · ')+result.reason;
     }catch(e){deadline=0;account.textContent='Published account check unavailable · '+e.message;}
     finally{pending=false;}
    }

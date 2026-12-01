@@ -1280,7 +1280,16 @@ def edit_chance_encounters(db, uid):
 def diagnose_chance_encounter(db, uid):
     import void_runner_encounters as encounters
     items_admin(uid)
-    return jsonify(encounters.opportunity(db, uid, request.get_json(silent=True), inspect_only=True))
+    body = request.get_json(silent=True)
+    return jsonify(encounters.opportunity(db, uid, body, inspect_only=True, admin_session=isinstance(body, dict) and 'adminSession' in body))
+
+
+@api.post('/developer/chance-encounters/opportunity')
+@signed_in
+def admin_chance_opportunity(db, uid):
+    import void_runner_encounters as encounters
+    items_admin(uid)
+    return jsonify(encounters.opportunity(db, uid, request.get_json(silent=True), admin_session=True))
 
 
 @api.get('/keycards/drops/<door>')

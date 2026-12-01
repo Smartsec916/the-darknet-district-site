@@ -10,6 +10,43 @@ import void_runner_live_content as world
 
 
 class ChanceTests(unittest.TestCase):
+    def test_admin_rolls_use_published_conditions_and_only_session_history(self):
+        from copy import deepcopy
+        path = '/api/void-runner/developer/chance-encounters/opportunity'
+        graph = encounters.cast_seed('street-tacos')
+        c = graph['conditions']
+        c.update(chance=25, cooldownSeconds=300, requiredFlags=['adminOccupied'])
+        record = encounters.refs(self.db).document(graph['id'])
+        self.db.data[record.key] = {'live':graph, 'draft':dict(graph, enabled=False)}
+        run = self.db.collection('vr_encounter_runs').document(items._tag(self.uid+'/street-tacos'))
+        self.db.data[run.key] = {'finished':True, 'stage':'finished'}
+        before = deepcopy(self.db.data)
+        sandbox = {'flags':{}, 'missions':{}, 'history':{}}
+        body = dict(id=graph['id'], position=dict(scene='planet-low-quay', x=14.2, z=440), adminSession=sandbox)
+        def check():
+            response = self.client.post(path, headers=self.header, json=body)
+            self.assertEqual(response.status_code, 200)
+            return response.json
+        self.assertEqual(self.client.post(path, json=body).status_code, 401)
+        self.assertIn('flag', check()['reason'])
+        sandbox['flags']['adminOccupied'] = True
+        with patch.object(encounters.time, 'time', return_value=1000), patch.object(encounters.secrets, 'randbelow', return_value=250000):
+            miss = check()
+            self.assertFalse(miss['active'])
+            self.assertTrue(miss['rolled'])
+            sandbox['history'] = miss['history']
+            self.assertEqual(check()['next'], 1120)
+        with patch.object(encounters.time, 'time', return_value=1120), patch.object(encounters.secrets, 'randbelow', return_value=249999):
+            hit = check()
+            self.assertTrue(hit['active'])
+            self.assertEqual(hit['next'], 1420)
+            sandbox['history'] = dict(hit['history'], stage='finished', finished=True)
+            self.assertIn('completed', check()['reason'])
+            c['repeatable'] = True
+            self.assertEqual(check()['next'], 1420)
+        c['repeatable'] = before[record.key]['live']['conditions']['repeatable']
+        self.assertEqual(self.db.data, before)
+
     def setUp(self):
         fixtures.DraftTests.setUp(self)
         self.graph = json.loads((Path(__file__).parents[1] / 'void-runner/chance-encounter-seed.json').read_bytes())
