@@ -151,7 +151,7 @@
    deliver(x);if(followUp(x))return;try{resumeWalking();}catch{}};
   const yes={label:a.ask.accept,run:pick(true)},no={label:a.ask.decline,run:pick(false)},choices=a.afford?[yes,no]:[no,{label:yes.label+' · YOU NEED '+a.need+' CR',disabled:true,run:()=>{}}];
   const o=a.price&&!a.paid?{mission:a.mission,title:a.title,description:'',cost:a.price,costWhen:'accept',yes:a.ask.accept,need:a.need}:a.gain?{mission:a.mission,title:a.title,description:'',reward:a.gain,yes:a.ask.accept}:null;askOpen=a.key;
-  const ls=lead&&lead.length?lead:a.lines;if(!root.talkChoice(merge(ls.map(l=>MC.mapLine(env,l))),choices,'',o?{offer:o}:{})){askOpen=null;return false;}if(typeof speech!=='undefined'&&speech)speech.askStep=a.key;return true;}catch{askOpen=null;return false;}}
+  const ls=lead&&lead.length?lead:a.lines;if(!root.talkChoice(merge(ls.map(l=>MC.mapLine(env,l))),choices,'',{offer:o,guideMission:a.mission})){askOpen=null;return false;}if(typeof speech!=='undefined'&&speech)speech.askStep=a.key;return true;}catch{askOpen=null;return false;}}
  /* A player reply that is a choice (mission-content.js CHOICE: an inline ask right after the step whose lines were just said). */
  function inlineAsk(r){try{if(!r||!r.mission||!treesOn())return null;return MC.askNow(state,env).find(a=>a.inline&&a.mission===r.mission)||null;}catch{return null;}}
  setInterval(askTick,250);
@@ -162,6 +162,7 @@
  const heard=r=>()=>{try{const x=MC.treeEvent(state,env,{type:'heard',mission:r.hear.mission},root.VoidMissions,root.C||root.VoidCampaign);report(x);deliver(x);if(x.lines&&x.lines.length&&show(x.lines,x))return;}catch{}try{resumeWalking();}catch{}};   // (20 Nov 2026) the next 'hear' step's lines follow in the same conversation
  const show=(lines,r)=>{try{{const a=inlineAsk(r);if(a&&openAsk(a,lines))return true;}   // the lines lead into the player's choice: its buttons on the last line
   const after=r&&r.hear?heard(r):()=>{try{resumeWalking();}catch{}};talk('',merge(lines.map(l=>MC.mapLine(env,l))),()=>{after();contactBanner(r);},'CONTINUE');
+  if(r?.mission&&typeof speech!=='undefined'&&speech)speech.guideMission=r.mission;
   const g=r&&r.mission&&MSx()?.GESTURES?.[r.mission+'/'+r.objective];if(g&&typeof speech!=='undefined'&&speech){speech.gesture=g;gestureNow();}return true;}catch{return false;}};
  /* An offer with ACCEPT / DENY (talk-choice.js; the owner's labels, default ACCEPT / DENY): the window shows the mission's name, short description and its cost or reward
     (r.offer, mission-content.js offerOf). ACCEPT takes the mission (Mission Log, tracked, the arrow) and charges a cost at ACCEPT once; when the player has too few credits
@@ -171,7 +172,7 @@
   const pick=type=>()=>{let x=null;try{x=MC.treeEvent(state,env,{type,mission:a.mission},M,Cp);report(x);deliver(x);if(x&&x.declined)declined(x);}catch{}if(x&&followUp(x))return;try{resumeWalking();}catch{}};
   const yes={label:a.accept||'ACCEPT',run:pick('accept')},no={label:a.decline||'DENY',run:pick('decline')};
   const choices=o&&o.afford===false?[no,{label:yes.label+' · YOU NEED '+o.need+' CR',disabled:true,run:()=>{}}]:[yes,no];
-  return root.talkChoice(merge(r.lines.map(l=>MC.mapLine(env,l))),choices,'',o?{offer:o}:{});}
+  return root.talkChoice(merge(r.lines.map(l=>MC.mapLine(env,l))),choices,'',{offer:o,guideMission:a.mission});}
  /* DENY said: one short notice of when it comes back (the mission's DENY setting). */
  function declined(x){try{const w=x.denyWait,t=title(x.mission);announce('DECLINED · '+t+(Number.isInteger(w)?' · offered again after '+w+' min of play':w==='pod'?' · offered again after you next leave your Sleeping Pod':x.deny==='never'?' · it will not be offered again':x.deny==='start'?'':''));save();}catch{}}
  /* After a choice: the DENY lines, another mission offered instead (in person or on the device), or nothing. */

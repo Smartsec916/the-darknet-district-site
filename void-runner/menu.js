@@ -102,10 +102,25 @@ screen.addEventListener('change', e => {
   const id = e.target.dataset.characterVoice;
   if (id) { VoidAudio.chooseVoice(id, e.target.value); VoidAudio.speak(id, 'Flight systems ready. Keep her flying.'); }
 });
+const guidanceKey = 'void-runner-mission-guidance';
+let guidancePreference;
+try { guidancePreference = localStorage.getItem(guidanceKey); } catch {}
+globalThis.VoidGuidance = {
+  enabled(player) {
+    if (guidancePreference === 'on' || guidancePreference === 'off') return guidancePreference === 'on';
+    return player?.story?.flags?.helpOff !== true;
+  }
+};
+screen.addEventListener('change', event => {
+  if (event.target.id !== 'mission-guidance-setting') return;
+  guidancePreference = event.target.checked ? 'on' : 'off';
+  try { localStorage.setItem(guidanceKey, guidancePreference); } catch {}
+  globalThis.dispatchEvent(new Event('void-guidance-change'));
+});
 function settingsPage() {
   const s = VoidAudio.settings;
   menuShell('settings',
-    `<section class="settings-panel">${button('BACK','menu-back',true)}<h1 tabindex="-1">Settings</h1>${[['music','Music volume'],['effects','Sound effects volume'],['ambient','Ambient volume'],['voice','Voice volume']].map(([id,label])=>`<label>${label}<input type="range" min="0" max="100" step="1" data-setting="${id}" value="${Math.round(s[id]*100)}"><output>${Math.round(s[id]*100)}</output></label>`).join('')}${button('KEYBINDINGS','menu-bindings')}${button(s.enabled?'MUTE ALL':'UNMUTE ALL','menu-mute',true)}<p class="fine">Audio starts after interaction. Voices use this device’s speech engine. Set a category to zero to mute it.</p>${voiceSettingsHTML()}</section>`
+    `<section class="settings-panel">${button('BACK','menu-back',true)}<h1 tabindex="-1">Settings</h1><label>Guidance<input id="mission-guidance-setting" type="checkbox" aria-describedby="guidance-description" ${globalThis.VoidGuidance.enabled(typeof state === 'undefined' ? null : state) ? 'checked' : ''}></label><p id="guidance-description" class="fine">Show mission hints and highlight the next control to click in yellow.</p>${[['music','Music volume'],['effects','Sound effects volume'],['ambient','Ambient volume'],['voice','Voice volume']].map(([id,label])=>`<label>${label}<input type="range" min="0" max="100" step="1" data-setting="${id}" value="${Math.round(s[id]*100)}"><output>${Math.round(s[id]*100)}</output></label>`).join('')}${button('KEYBINDINGS','menu-bindings')}${button(s.enabled?'MUTE ALL':'UNMUTE ALL','menu-mute',true)}<p class="fine">Audio starts after interaction. Voices use this device’s speech engine. Set a category to zero to mute it.</p>${voiceSettingsHTML()}</section>`
     );
 }
 

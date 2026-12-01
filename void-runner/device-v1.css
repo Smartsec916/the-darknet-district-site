@@ -232,3 +232,6 @@ body.pd-camera-on>:not(#space):not(#pd-camera):not(#screen):not(#game-menu):not(
 /* While the V1 is open beside the game (body.v1-side, mission-guide.js), the game's top lines keep clear of it and of each other (Awakening QA 20 Nov 2026: at 1366 x 768 the notice ran under the device, the tracked mission sat over the PLAYING SOLO chip): the notice in the free left part right of the FRIENDLY chip, the tracked mission below the chips, the hint line below it. */
 body.v1-side #notice{left:264px;right:calc(50vw + 12px)}
 body.v1-side #mission-tracker:not([hidden]){top:150px}body.v1-side #mission-hint:not([hidden]){top:192px}
+
+/* Current main mission action, using the same yellow as the world guide. */
+.mission-click{outline:2px solid var(--mission-yellow,#ffd678)!important;outline-offset:2px;box-shadow:0 0 9px var(--mission-yellow,#ffd678)!important}

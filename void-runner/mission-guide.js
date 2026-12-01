@@ -182,11 +182,58 @@
   if(app&&!v.feed){const t=({missions:'Mission Log',loadout:'Ship Loadout',map:'Map'})[app]||String(app).toUpperCase();if(!v.deviceOpen)return {id:'open',text:'Press <b>'+v.key+'</b> to open your V1, then <b>'+t+'</b>'};if(v.app!==app)return v.app?{id:'app',text:'Go back (<b>Esc</b>) and open <b>'+t+'</b>'}:{id:'app',text:'Open <b>'+t+'</b>'};
    if(st.kind==='report')return {id:'report',text:'Press <b>REPORT TO '+String(v.name(st.npc)).toUpperCase()+'</b> on this mission'};if(st.kind==='feed')return {id:'feed',text:'Press <b>OPEN REMOTE FEED</b> on this mission'};}
   return null;}
+ // Resolve only controls for the current objective, using the same photo checks as submission.
+ function clickTargets(cur,device,missionSpeech){
+  const all=selector=>Array.from(document.querySelectorAll(selector)).filter(el=>!el.disabled&&!el.closest('[hidden]'));
+  if(missionSpeech?.guideMission)return all(missionSpeech.guidePrimary?'#screen #speech-next':'#screen #speech-next, #screen [data-talk-choice]');
+  if(!cur?.mission||!cur.step)return [];
+  const step=cur.step;
+  if(root.VoidDeviceCamera?.active)return step.kind==='photo'?all('#pd-camera .pc-aperture, #pd-camera .pc-hint'):[];
+  if(root.VoidCameraFeed?.active)return step.kind==='feed'?all('#cam-feed [data-cf="hold"]'):[];
+  if(!device?.isOpen||device.busy)return [];
+  const find=selector=>all('#personal-device '+selector);
+  const value=(attr,id)=>find('['+attr+']').filter(el=>el.getAttribute(attr)===id);
+  const back=()=>find('[data-do="back"]');
+  const app=root.VoidDeviceV1?.stepApp(step)||(step.kind==='flight'&&step.stage==='jump'?'map':null);
+  if(!app)return [];
+  if(!device.app)return value('data-app',app);
+  if(device.app!==app)return back();
+  if(step.kind==='send-photo'){
+   if(device.thread!==step.npc){
+    if(device.thread)return back();
+    const thread=value('data-thread',step.npc);
+    return thread.length?thread:find('[data-sub="inbox"]:not([aria-pressed="true"])');
+   }
+   const ctl=root.VoidMissionContent,mission=LC()?.env?.trees?.flatMap(t=>t.missions||[]).find(m=>m.id===cur.mission);
+   const valid=id=>mission&&ctl.photoOk(root.VoidGallery?.meta(id),ctl.photoNeed(step),mission);
+   if(device.attach.picking)return find('[data-attach-photo]').filter(el=>valid(el.dataset.attachPhoto));
+   if(device.attach.photo)return find(valid(device.attach.photo)?'[data-attach-send]':'[data-attach-cancel]');
+   return find('[data-attach-open]');
+  }
+  if(step.kind==='feed'||step.kind==='report'){
+   const tab=find('[data-tracked-mission-tab]:not([aria-pressed="true"])');
+   return tab.length?tab:value(step.kind==='report'?'data-mx-report':'data-mx-feed',cur.mission+'/'+step.id);
+  }
+  if(step.kind==='flight'){
+   const destination=step.place||(step.stage==='launch'?'erebus-arrival':null);
+   return value('data-nav',destination).filter(el=>el.getAttribute('aria-pressed')!=='true');
+  }
+  return [];
+ }
+ let marked=new Set();
+ function markClicks(targets){
+  const next=new Set(targets);
+  for(const el of marked)if(!next.has(el))el.classList.remove('mission-click');
+  for(const el of next)if(!marked.has(el))el.classList.add('mission-click');
+  marked=next;
+ }
  let shown='';
  setInterval(()=>{try{
-  const s=typeof state!=='undefined'&&state?state:null,off=s?.story?.flags?.helpOff===true,D=root.VoidPersonalDevice,on=typeof mode!=='undefined'&&(mode==='walking'||D?.isOpen);
+  const s=typeof state!=='undefined'&&state?state:null,off=root.VoidGuidance?!root.VoidGuidance.enabled(s):s?.story?.flags?.helpOff===true,D=root.VoidPersonalDevice,on=typeof mode!=='undefined'&&(mode==='walking'||D?.isOpen);
   const cur=!off&&on?LC()?.step?.():null,h=cur?hintFor({step:cur.step,deviceOpen:!!D?.isOpen,app:D?.app||null,thread:D?.thread||null,attach:D?.attach||{},camera:!!root.VoidDeviceCamera?.active,feed:!!root.VoidCameraFeed?.active,key:key(),name}):null;
+  const speechMission=typeof speech!=='undefined'&&speech;
+  markClicks(off?[]:clickTargets(cur||(D?.isOpen?LC()?.step?.():null),D,speechMission));
   {const pd=document.getElementById('personal-device'),open=!!D?.isOpen&&!!pd&&pd.classList.contains('open')&&!root.VoidDeviceCamera?.active,wide=open&&pd.classList.contains('expanded');document.body.classList.toggle('v1-side',open&&!wide);document.body.classList.toggle('v1-wide',wide);}
-  const html=h?h.text:'';if(html!==shown){shown=html;hint.innerHTML=html;hint.dataset.hint=h?h.id:'';}hint.hidden=!h;}catch{hint.hidden=true;}},300);
- root.VoidMissionGuide={missionPlaceRoute,escortGoal,aptGoal,madePerson,hintFor,subjectPoint,get hint(){return hint.hidden?null:{id:hint.dataset.hint,text:hint.textContent};},markerShown:0};
+  const html=h?h.text:'';if(html!==shown){shown=html;hint.innerHTML=html;hint.dataset.hint=h?h.id:'';}hint.hidden=!h;}catch{hint.hidden=true;markClicks([]);}},300);
+ root.VoidMissionGuide={missionPlaceRoute,escortGoal,aptGoal,madePerson,hintFor,clickTargets,subjectPoint,get hint(){return hint.hidden?null:{id:hint.dataset.hint,text:hint.textContent};},markerShown:0};
 })(globalThis);

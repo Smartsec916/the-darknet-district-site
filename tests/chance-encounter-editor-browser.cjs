@@ -11,6 +11,8 @@ const seed = require('../void-runner/chance-encounter-seed.json');
     await page.route('http://localhost/**', route => {
       if (route.request().url().endsWith('/asset-pipeline.js')) return route.fulfill({path:path.join(base,'asset-pipeline.js'),contentType:'text/javascript'});
       if (route.request().url().endsWith('/sound-library.json')) return route.fulfill({json:['assets/audio/ambience/door-lock.ogg']});
+      const castFile = new URL(route.request().url()).pathname.match(/chance-encounter-(street-tacos|street-meat|no-strings)\.json$/);
+      if (castFile) return route.fulfill({json:require(path.join(base, castFile[0]))});
       if (route.request().url().endsWith('.json')) return route.fulfill({ json: seed });
       return route.fulfill({ contentType: 'text/html', body: '<main></main>' });
     });
@@ -52,6 +54,19 @@ const seed = require('../void-runner/chance-encounter-seed.json');
       assert.equal(await page.getByLabel('Name', { exact: true }).count(), 0);
       await picker.selectOption(seed.id);
     };
+    page.on('dialog',dialog=>dialog.accept());
+    for (const id of ['street-tacos','street-meat','no-strings']) {
+      await picker.selectOption(id);
+      const graph = require(path.join(base,'chance-encounter-'+id+'.json'));
+      assert.equal(await page.getByLabel('Encounter activation chance (%)',{exact:true}).inputValue(),String(graph.conditions.chance));
+      await page.getByRole('button',{name:'Publish',exact:true}).click();
+      const publication = page.getByRole('group',{name:'Currently published settings'});
+      await publication.getByText('Revision 1 · Enabled').waitFor();
+      if(id==='no-strings')await publication.getByText(/Blocked during active missions: m002-eyes-on-the-street/).waitFor();
+      await page.getByRole('button',{name:/Play This Chance Encounter/}).click();
+      assert.equal(await page.evaluate(()=>window.playedGraph.id),id);
+    }
+    await page.evaluate(()=>{sessionStorage.removeItem('chance-editor-return');return mountEncounter();});
     await pickSeed();
     await page.getByLabel('Name', { exact: true }).fill('Old Town draft');
     await page.getByLabel('Start trigger',{exact:true}).selectOption('game-time');
@@ -245,7 +260,7 @@ const seed = require('../void-runner/chance-encounter-seed.json');
     await page.getByLabel('Destination',{exact:true}).selectOption({label:'Free Lace / Conversation'});
     await page.getByRole('button',{name:'Apply',exact:true}).click();
     assert.equal(await standalone.last().getByLabel('Spoken line',{exact:true}).inputValue(),'Inserted in chance playlist');
-    page.on('dialog',dialog=>dialog.accept());
+
     const encounterName=page.getByLabel('Name',{exact:true});
     await page.getByRole('button',{name:'Publish',exact:true}).click();
     await page.getByRole('button',{name:'Unpublish',exact:true}).waitFor();

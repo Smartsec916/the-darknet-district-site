@@ -1,5 +1,9 @@
 # Mission Editor (Developer Tools > Mission Editor)
 
+## Guidance for every new mission
+
+Highlight each required click with the existing yellow mission guide. For dialogue choices, highlight every valid response. Reuse the objective guidance in `void-runner/mission-guide.js`; when a new mechanic introduces a clickable control, add its target there. Verify that the highlight follows the current objective and disappears with Settings → Guidance turned off.
+
 ## Dev Tools NPC capability audit (19 Nov 2026)
 
 Full matrix: [NPC_CAPABILITY_AUDIT.md](NPC_CAPABILITY_AUDIT.md).
