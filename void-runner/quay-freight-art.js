@@ -90,7 +90,7 @@
    c.putImageData(patch,left,top);
   }
   moon(.12,.22,.112,[229,218,204],3.1);
-  moon(.276,.29,.036,[188,202,222],9.7);
+  moon(.276,.29,.036,[235,153,92],9.7);
   panorama=atlas;return atlas;
  }
  function build(A,id,scene,parent){
