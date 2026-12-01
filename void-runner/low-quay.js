@@ -29,7 +29,7 @@
     - The CANAL rings the core on all four sides (CANAL outer/inner rectangles, a 4 m path inside it), with the wide footbridge on the main walk at the south and a bridge on
       the west (to the West Quay strip of blocks) and on the east (to the east bank), both level with the cross alley between the south and middle rows.
     Light strips: thin blue strips at the top of the first storey on the west buildings, pink on the east (low-quay-city.js; emissive, no extra lights). */
- const SIDE_LIGHT={west:{neon:'#3188ff',wash:'#2873ff'},east:{neon:'#ffb3d9',wash:'#ffa9d6'}};
+ const SIDE_LIGHT={west:{neon:'#3188ff',wash:'#2873ff'},east:{neon:'#ff247c',wash:'#f52a78'}};
  const AXIS=-7,WALK={x0:-14,x1:0},PASSAGE=4,CORE_HALF=43,mirrorX=x=>2*AXIS-x;
  const ROWS=[{id:'south',z0:336,z1:358,inner:8,innerH:26,outerH:34},{id:'middle',z0:362,z1:388,inner:14,innerH:48,outerH:44},{id:'north',z0:392,z1:414,inner:10,innerH:52,outerH:42}];   // inner: the inner block's width from the walk (m)
  const CANAL={outer:[-64,50,322,474.5],inner:[-54,40,332,464.5]},BRIDGES={south:[WALK.x0,WALK.x1,322,332],west:[-64,-54,356,364],east:[40,50,356,364]};
