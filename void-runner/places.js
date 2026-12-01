@@ -229,6 +229,7 @@
   return {
    update(p){if(!p||typeof p.scene!=='string')return {entered:[],left:[],inside:[...inside]};const now=new Set(at(p)),entered=[...now].filter(x=>!inside.has(x)),left=[...inside].filter(x=>!now.has(x));inside=now;started=true;return {entered,left,inside:[...now]};},
    get inside(){return [...inside];},get started(){return started;},has:id=>inside.has(id),reset(){inside=new Set();started=false;}};}
- const api={LEVELS,LEVEL_INDEX,NODES,IDS,BY,DISTRICT_DOOR,SHOPFRONTS,at,deepest,path,label,chain,name,tree,options,target,within,parents,tracker,node:id=>BY.get(id)||null};
+ function jumpLocations(location){return NODES.filter(n=>n.enter?.location===location&&n.enter.spawn&&(n.enter.walk||n.level==='venue'||BY.get(n.parent)?.level==='venue'));}
+ const api={jumpLocations,LEVELS,LEVEL_INDEX,NODES,IDS,BY,DISTRICT_DOOR,SHOPFRONTS,at,deepest,path,label,chain,name,tree,options,target,within,parents,tracker,node:id=>BY.get(id)||null};
  if(node)module.exports=api;else root.VoidPlaces=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
