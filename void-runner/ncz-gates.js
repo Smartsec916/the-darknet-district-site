@@ -47,6 +47,37 @@
   }));
   return !!(occupied||(secured&&d.foot&&d.can&&d.retreat>0)||(!secured&&d.can&&(near||strayed||d.kick>0||d.hold)));
  }
+ // An actuator-local opaque owner prevents a legacy player scan or another NPC
+ // from switching off an in-flight actor's scanner. This does not authorize a
+ // crossing: the transit controller must separately validate the actor and seal.
+ function scannerAuthority(scanners,canStart){
+  let owner=null;
+  function scan(key,on){
+   if(owner)return false;
+   const sc=scanners.get(key);if(!sc)return false;sc.on=!!on;return true;
+  }
+  function beginActorScan(key){
+   try{
+    const sc=scanners.get(key);
+    if(owner||!sc||canStart(key)!==true||![...scanners.values()].every(s=>s?.on===false))return null;
+    const token=Object.freeze({});
+    sc.on=true;owner={key,sc,token};return token;
+   }catch{return null;}
+  }
+  function ownsActorScan(key,token){
+   try{return !!(owner&&owner.key===key&&owner.token===token&&scanners.get(key)===owner.sc&&
+    owner.sc.on===true&&canStart(key)===true&&[...scanners.entries()].every(([k,s])=>k===key?s===owner.sc:s?.on===false));}
+   catch{return false;}
+  }
+  function endActorScan(key,token){
+   if(!owner||owner.key!==key||owner.token!==token)return false;
+   // A stale scanner object must never switch off a replacement or another lane.
+   const sc=owner.sc;owner=null;
+   if(scanners.get(key)!==sc)return false;
+   sc.on=false;return true;
+  }
+  return {scan,beginActorScan,ownsActorScan,endActorScan};
+ }
  function build({B,scene,parent,quality,quarter,instance,actorPeople=()=>null}){
   const Q=root.VoidQuarters,low=quality==='low',high=quality==='high'||quality==='ultra',own=[],nodes=[],merge=new Map(),lights=[],guards=[];let disposed=false;
   const tex=(name,w,h,draw)=>{const t=new B.DynamicTexture('gate-'+name,{width:w,height:h},scene,true);draw(t.getContext(),w,h);t.update();own.push(t);return t;};
@@ -294,7 +325,7 @@
    release(id,seconds=6){const d=doorList.find(x=>x.id===id);if(d&&d.can){d.kick=seconds;return true;}return false;},
    hold(id,on){const d=doorList.find(x=>x.id===id);if(d&&d.can){d.hold=!!on;return true;}return false;},
    state(){return Object.fromEntries(doorList.map(d=>[d.id,{open:+d.open.toFixed(3),can:d.can}]));},get secured(){return secured;}};
-  function scan(key,on){const sc=scanners.get(key);if(!sc)return false;sc.on=!!on;return true;}
+  const {scan,beginActorScan,ownsActorScan,endActorScan}=scannerAuthority(scanners,()=>!disposed&&doors.secured===true&&doors.closed()===true);
   let clock=0,guardCheck=0;
   function tick(dt,time){if(disposed)return;clock+=dt;doors.tick(dt);
    guardCheck-=dt;if(guardCheck<=0){guardCheck=.7;for(const p of guards)if(!p.node&&p.tried<40){p.tried++;try{spawnGuard(p);}catch(e){p.tried=99;console.warn('[gates] guard',e);}}}
@@ -303,8 +334,8 @@
     for(const b of sc.beams){if(b.ring){if(b.ring.isEnabled()!==vis){b.ring.setEnabled(vis);b.floorLine.setEnabled(vis);}if(vis){const o=Math.sin(sc.t*1.9+b.phase)*b.reach;b.ring.position.z=b.mid+o;b.floorLine.position.z=b.fmid+o;b.ring.visibility=sc.level;b.floorLine.visibility=sc.level*.6;}}
      else if(b.side){if(b.side.isEnabled()!==vis)b.side.setEnabled(vis);if(vis){b.side.position.z=b.mid+Math.sin(sc.t*2.6+b.phase)*b.reach;b.side.position.y=.75+.55*Math.sin(sc.t*1.7+b.phase);}}}
     if(sc.bar){if(sc.bar.isEnabled()!==vis)sc.bar.setEnabled(vis);if(vis)sc.bar.position.y=sc.h/2+Math.sin(sc.t*2.3)*(sc.h/2-.35);}}}
-  return {tick,doors,scan,quarter,guards,scanners,actorLaneOccupied:()=>mountedActorInLane(actorPeople(),Q,quarter),actorOwnsLane:(actor,identity,lane)=>mountedActorOwnsLane(actorPeople(),Q,quarter,actor,identity,lane),actorPosition:actor=>{const actorRecord=actorPeople()?.get?.(actor),p=mountedActorPosition(actorRecord);return p?{...p,quarter,identity:actorRecord.node}:null;},stats:()=>({gates:Q.gatesOf(quarter).map(g=>g.id),doors:doorList.length,guards:guards.filter(p=>p.node).length,lights:lights.length}),
+  return {tick,doors,scan,beginActorScan,ownsActorScan,endActorScan,quarter,guards,scanners,actorLaneOccupied:()=>mountedActorInLane(actorPeople(),Q,quarter),actorOwnsLane:(actor,identity,lane)=>mountedActorOwnsLane(actorPeople(),Q,quarter,actor,identity,lane),actorPosition:actor=>{const actorRecord=actorPeople()?.get?.(actor),p=mountedActorPosition(actorRecord);return p?{...p,quarter,identity:actorRecord.node}:null;},stats:()=>({gates:Q.gatesOf(quarter).map(g=>g.id),doors:doorList.length,guards:guards.filter(p=>p.node).length,lights:lights.length}),
    dispose(){if(disposed)return;disposed=true;for(const p of guards){try{p.anim?.dispose?.();}catch{}try{p.robot?.dispose?p.robot.dispose():p.node?.dispose?.();}catch{}}for(const l of lights)l.dispose();for(const n of nodes)try{n.dispose(false,false);}catch{}for(const o of own)try{o.dispose();}catch{}own.length=0;}};
  }
- root.VoidGates={build,mountedActorPositions,mountedActorInLane,mountedActorOwnsLane,doorWantsOpen,get STOP_POST(){return Object.fromEntries(root.VoidQuarters.STOPS.map(s=>[s.id,s.post]));}};
+ root.VoidGates={build,mountedActorPositions,mountedActorInLane,mountedActorOwnsLane,doorWantsOpen,scannerAuthority,get STOP_POST(){return Object.fromEntries(root.VoidQuarters.STOPS.map(s=>[s.id,s.post]));}};
 })(typeof globalThis!=='undefined'?globalThis:this);

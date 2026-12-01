@@ -57,3 +57,43 @@ test('NPC scanner occupancy fails closed for missing sensors, invalid quarter an
  own.node.isDisposed=()=>false;own.esc={st:{ride:'in-cab'}};assert.equal(f(people,Q,'oldtown','iris',own.node,lane.key),false);
  assert.equal(f(people,{valid:()=>true,laneAt:()=>{throw Error('missing sensor');}},'oldtown','iris',own.node,lane.key),false);
 });
+
+test('actor scanner actuator preserves legacy scan behavior until exact ownership is acquired',()=>{
+ const {scannerAuthority}=globalThis.VoidGates,scanners=new Map([['foot',{on:false}],['bay',{on:false}]]);
+ let sealed=false;const a=scannerAuthority(scanners,()=>sealed);
+ assert.equal(a.scan('missing',true),false);
+ assert.equal(a.scan('foot',true),true);assert.equal(a.beginActorScan('bay'),null);
+ assert.equal(a.scan('foot',false),true);assert.equal(a.beginActorScan('foot'),null);
+ sealed=true;const token=a.beginActorScan('foot');assert.ok(token);
+ assert.equal(a.ownsActorScan('foot',token),true);assert.equal(a.beginActorScan('bay'),null);
+ assert.equal(a.scan('foot',false),false);assert.equal(a.scan('bay',true),false);
+ assert.equal(a.endActorScan('foot',{}),false);assert.equal(a.endActorScan('bay',token),false);
+ assert.equal(scanners.get('foot').on,true);assert.equal(scanners.get('bay').on,false);
+ assert.equal(a.endActorScan('foot',token),true);assert.equal(a.endActorScan('foot',token),false);
+ assert.equal(a.scan('bay',true),true);
+});
+test('actor scanner actuator invalidates lost seal or foreign scanning without stopping foreign scanner',()=>{
+ const {scannerAuthority}=globalThis.VoidGates,scanners=new Map([['foot',{on:false}],['bay',{on:false}]]);
+ let sealed=true;const a=scannerAuthority(scanners,()=>sealed),token=a.beginActorScan('foot');assert.ok(token);
+ sealed=false;assert.equal(a.ownsActorScan('foot',token),false);
+ sealed=true;scanners.get('bay').on=true;assert.equal(a.ownsActorScan('foot',token),false);
+ assert.equal(a.endActorScan('foot',token),true);assert.equal(scanners.get('foot').on,false);
+ assert.equal(scanners.get('bay').on,true);assert.equal(a.beginActorScan('foot'),null);
+});
+test('actor scanner actuator never switches off a replacement scanner using stale ownership',()=>{
+ const {scannerAuthority}=globalThis.VoidGates,scanners=new Map([['foot',{on:false}]]);
+ const a=scannerAuthority(scanners,()=>true),old=a.beginActorScan('foot');assert.ok(old);
+ const replacement={on:true};scanners.set('foot',replacement);
+ assert.equal(a.ownsActorScan('foot',old),false);assert.equal(a.endActorScan('foot',old),false);
+ assert.equal(replacement.on,true);assert.equal(a.scan('foot',false),true);
+ const token=a.beginActorScan('foot');assert.ok(token);assert.notEqual(token,old);
+ assert.equal(a.endActorScan('foot',old),false);assert.equal(replacement.on,true);
+ assert.equal(a.endActorScan('foot',token),true);
+});
+test('actor scanner actuator fails closed on absent or throwing seal policy',()=>{
+ const {scannerAuthority}=globalThis.VoidGates,scanners=new Map([['foot',{on:false}]]);
+ for(const policy of [undefined,()=>1,()=>{throw Error('sensor missing');}]){
+  const a=scannerAuthority(scanners,policy);assert.equal(a.beginActorScan('foot'),null);
+  assert.equal(scanners.get('foot').on,false);
+ }
+});
