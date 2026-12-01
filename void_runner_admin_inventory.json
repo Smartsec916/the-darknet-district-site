@@ -65331,7 +65331,7 @@
       "spawn"
     ]
   },
-  "revision": "8dde1fd2aaa344ef",
+  "revision": "7757622a89c239e4",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -78638,31 +78638,31 @@
     },
     {
       "source": "void-runner/chance-encounter-game.js",
-      "line": 254,
+      "line": 255,
       "text": "[3,'Somewhere a little checkbox says pedestrian detected.'],",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-game.js",
-      "line": 975,
+      "line": 976,
       "text": "const selected=run.graph.dialogue.filter(row=>row.id.startsWith(section+'_'));",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-game.js",
-      "line": 978,
+      "line": 979,
       "text": "})().catch(e=>{if(!listening.signal.aborted)console.warn('Apartment dialogue:',e);});",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-game.js",
-      "line": 1235,
+      "line": 1240,
       "text": "const rows=api.dialogueSections(graph)[preview.section];",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-game.js",
-      "line": 1237,
+      "line": 1242,
       "text": "errors.push(...api.previewSoundProblems(graph,preview.section,rows,new Map(graph.dialogue.map(row=>[row.id,row])),preview.target));",
       "kind": "source-reference"
     },
@@ -87531,8 +87531,8 @@
     "void-runner/campaign.js": "d824957b22dcf4dd0ab2dca3f17dea2af2bb63b6eb2d945abe54b26013ee9e3f",
     "void-runner/catalog-shop.js": "515cec09499bea9b9d9aaffb9b6f03ff8684bcea24d825d85cf70d711c118077",
     "void-runner/chance-crossing.js": "9537b3ac79687f7ae96d5a8520ac431fe0ba2c401cb25010763eadb6733bc19b",
-    "void-runner/chance-encounter-editor.js": "95a5f9691667c711f46782172e82877b7bae40778923affb9257ec8367322bc8",
-    "void-runner/chance-encounter-game.js": "559f4558e5e0e5506e052d93a9de5dfa700f2a55e532d5f175f1228fedf47505",
+    "void-runner/chance-encounter-editor.js": "cef46fcd4dc81efaa0e04879148f8b36ef4df67de2b3b876c18c67b8c1fb2c8d",
+    "void-runner/chance-encounter-game.js": "ef1481ea40330fe56eb5e0e79a068899a4f94bda44452759bed68fa0c7cbf163",
     "void-runner/chance-encounter.js": "925e92cdfd80b01bcb9c57fd9ec46f98431da578d782d4bcb13415ccb9731faa",
     "void-runner/character-appearance.js": "ca0215d4a126e1964ea6d217e2eff83af987306a73f5586e5780389d21afe8a9",
     "void-runner/character-assembler.js": "428de97795e2d6dd0add2a0cb608b262da8ec906459076dcf67f29e85cc2e42c",
@@ -87580,7 +87580,7 @@
     "void-runner/departure-art.js": "3e461d2b650ad6fdc202ec9166b87ec99d272ddf9110dd1f51c313c90fba831a",
     "void-runner/derelict-station.js": "fef89722c796bc18545313d6b37ba76c69ee0abac739fcee15c6da11756b9539",
     "void-runner/dev-studios.js": "d20cb566e6c14a03770e889c2dd908016d263491d75831cf34204c5f3bfc10b0",
-    "void-runner/dev-test.js": "07c264114f52229cb3fc5a8ce9f8158564120e11894e12fbf35297397fadef5e",
+    "void-runner/dev-test.js": "bfc7c5c3336bc431bdcc43e5d8580e1c48991819b1fea22a4ca43da378aa4737",
     "void-runner/dev-tools.js": "28dd28cbf7145f381250dbef3a11caf9ca55d4c01be5d429c10519b0498b8b6d",
     "void-runner/device-camera.js": "5e2680987c125b06983fe037095b3c63c773d4d28acc754b26d743779e264019",
     "void-runner/device-gallery.js": "221abd30684d44a0f30ec913c48f3b87a90bfeef9674536bd95f6107a8649764",

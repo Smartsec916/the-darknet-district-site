@@ -6,6 +6,40 @@ const { randomUUID } = require('node:crypto');
 const engine = require('../void-runner/chance-encounter.js');
 const source = fs.readFileSync(require.resolve('../void-runner/chance-encounter-game.js'), 'utf8');
 
+test('finishing a published Admin encounter changes only the temporary run', async () => {
+  const posts=[];
+  const world={VoidConsumableGame:{request:(path,body)=>posts.push([path,body])},setInterval(){},addEventListener(){}};
+  vm.runInNewContext(source.replace('root.VoidEncounterGame={','root.VoidEncounterGame={finishOutcome,'),world);
+  const graph={id:'street-tacos'},adminHistory={stage:'activated'};
+  await world.VoidEncounterGame.finishOutcome({graph,private:true,adminHistory},'leave');
+  assert.deepEqual(adminHistory,{stage:'finished',finished:true,outcome:'leave'});
+  await world.VoidEncounterGame.finishOutcome({graph,private:true},'leave');
+  assert.equal(posts.length,0);
+  await world.VoidEncounterGame.finishOutcome({graph,private:false,token:'campaign-run'},'leave');
+  assert.equal(posts[0][0],'chance-encounters/outcome');assert.equal(posts[0][1].run,'campaign-run');
+});
+
+test('Play As Admin checks published stands in range and keeps timers and outcomes in its session', async () => {
+  const graphs=['street-tacos','street-meat'].map(id=>require('../void-runner/chance-encounter-'+id+'.json'));
+  let tick,time=1e6;
+  const requests=[],writes=[],first=new Map();
+  const world={mode:'walking',walker:{x:0,z:440},walkingLocation:{id:'planet-low-quay'},VoidAccount:{user:{uid:'owner'}},
+    VoidDevTest:{active:true,adminEncounters:first},state:{story:{flags:{gameMin:14}}},VoidChanceEncounter:engine,Date:{now:()=>time},console,
+    addEventListener(){},setInterval:fn=>{tick=fn;},VoidNetwork:{request:async()=>({encounters:graphs})},
+    VoidConsumableGame:{request:async(path)=>{writes.push(path);return {active:false};}},
+    VoidDevTools:{request:async(path,body)=>{
+      assert.equal(path,'developer/chance-encounters/opportunity');requests.push(body);
+      return {active:false,rolled:true,history:{next:1120},next:1120};
+    }}};
+  vm.runInNewContext(source,world);await tick();assert.equal(requests.length,0);
+  for(const g of graphs){world.walker.x=g.playtest.x;await tick();await tick();}
+  assert.deepEqual(requests.map(r=>r.id),graphs.map(g=>g.id));assert.equal(first.size,2);
+  assert.equal(requests[0].adminSession.flags.gameMin,14);
+  world.VoidDevTest.adminEncounters=new Map();await tick();assert.equal(requests.length,3);
+  world.VoidDevTest.adminEncounters=null;time+=121000;await tick();assert.equal(requests.length,3);
+  assert.deepEqual(writes,[]);
+});
+
 test('standing players receive new publications and recover from request failures without spending an interval', async () => {
   const graph=structuredClone(require('../void-runner/chance-encounter-street-tacos.json'));
   let tick,time=1e6,graphs=[],attempts=0;

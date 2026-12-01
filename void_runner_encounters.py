@@ -538,7 +538,7 @@ def resume(db, uid, identity):
     return {'active': True, 'run': record['run'], 'target': target}
 
 
-def opportunity(db, uid, body, *, inspect_only=False):
+def opportunity(db, uid, body, *, inspect_only=False, admin_session=False):
     """Roll once per eligible interval. Retries return the same active encounter."""
     from firebase_admin import firestore
     if not isinstance(body, dict) or not identifier(body.get('id')):
@@ -547,7 +547,18 @@ def opportunity(db, uid, body, *, inspect_only=False):
     position = body.get('position') or {}
     if not isinstance(position, dict) or not all(_num(position.get(k), -100000, 100000) for k in ('x', 'z')):
         raise DraftError('Street position is required.')
-    if not inspect_only and identity in BUILTIN_CAST and not refs(db).document(identity).get().exists:
+    sandbox = body.get('adminSession') if admin_session else None
+    if admin_session:
+        if not isinstance(sandbox, dict) or len(json.dumps(sandbox)) > 65536:
+            raise DraftError('Invalid admin session.')
+        history = sandbox.get('history', {})
+        flags, missions = sandbox.get('flags', {}), sandbox.get('missions', {})
+        if (not all(isinstance(x, dict) for x in (history, flags, missions))
+                or not all(_int(history.get(k, 0), 0, 2**53-1) for k in ('next', 'count', 'day'))
+                or not all(isinstance(m, dict) for m in missions.values())
+                or not isinstance(history.get('recentStartEvents', []), list)):
+            raise DraftError('Invalid admin encounter history or campaign.')
+    if not (inspect_only or admin_session) and identity in BUILTIN_CAST and not refs(db).document(identity).get().exists:
         register_cast_seed(db, identity)
     ref = db.collection('vr_encounter_runs').document(items._tag(uid+'/'+identity))
     now = int(time.time())
@@ -557,7 +568,7 @@ def opportunity(db, uid, body, *, inspect_only=False):
     def activate(tx):
         publication = refs(db).document(identity).get(transaction=tx).to_dict() or {}
         definition = publication.get('live') or {}
-        if inspect_only and not publication and identity in BUILTIN_CAST:
+        if (inspect_only or admin_session) and not publication and identity in BUILTIN_CAST:
             definition = cast_seed(identity)
         if not definition.get('enabled'):
             return {'active': False, 'reason': 'Encounter is unpublished or disabled.'}
@@ -572,18 +583,20 @@ def opportunity(db, uid, body, *, inspect_only=False):
             return {'active': False, 'reason': 'Outside the District interior.'}
         if sum((position[k]-origin[k])**2 for k in ('x','z')) > cond.get('radius', 20)**2:
             return {'active': False, 'reason': 'Outside the activation radius.'}
-        record = ref.get(transaction=tx).to_dict() or {}
-        if retire_expired(db, tx, uid, ref, record, inspect_only=inspect_only):
+        record = dict(history) if admin_session else ref.get(transaction=tx).to_dict() or {}
+        if not admin_session and retire_expired(db, tx, uid, ref, record, inspect_only=inspect_only):
             return {'active': False, 'reason': 'Previous encounter keycard expired.'}
         if record.get('stage') in ('activated', 'dropped', 'collected'):
             if inspect_only:
                 return {'active':True, 'reason':'An existing run can resume.', 'stage':record['stage']}
-            return {'active':True, 'run':record['run'], 'stage':record['stage']}
+            return {'active':True, 'run':record.get('run'), 'stage':record['stage']}
         if record.get('finished') and not cond.get('repeatable'):
-            return {'active':False, 'reason':'Already completed on this account. Repeat visits are disabled.'}
+            scope = 'in this Play As Admin session' if admin_session else 'on this account'
+            return {'active':False, 'reason':f'Already completed {scope}. Repeat visits are disabled.'}
         if now < record.get('next', 0):
             return {'active':False, 'next':record['next'], 'reason':'Waiting for the saved interval or cooldown.'}
-        campaign = db.collection('vr_players').document(items._tag(uid)).get(transaction=tx).to_dict() or {}
+        campaign = ({'save': {'story': {'flags': sandbox.get('flags', {})}, 'universe': {'missions': sandbox.get('missions', {})}}}
+                    if admin_session else db.collection('vr_players').document(items._tag(uid)).get(transaction=tx).to_dict() or {})
         trigger = cond.get('startTrigger', {})
         event = body.get('startEvent')
         if not (trigger.get('alsoRandom') is True and event is None) and not start_trigger_ready(trigger, event, campaign, record):
@@ -628,8 +641,10 @@ def opportunity(db, uid, body, *, inspect_only=False):
             record.pop('drop',None)
             record.update(stage='activated', run=secrets.token_hex(16), started=now, finished=False,
                           day=day,count=count+1,next=now+max(cond['intervalSeconds'],cond.get('cooldownSeconds',0)))
-        tx.set(ref, record)
-        return {'active':active, 'rolled':True, 'next':record['next'], **({'run':record['run'],'stage':'activated'} if active else {})}
+        if not admin_session:
+            tx.set(ref, record)
+        return {'active':active, 'rolled':True, 'next':record['next'], **({'history':record} if admin_session else {}),
+                **({'run':record['run'],'stage':'activated'} if active else {})}
     return activate(db.transaction())
 
 
