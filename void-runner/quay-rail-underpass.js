@@ -1,6 +1,7 @@
 /* Cross passages use the same footprint for the slab openings, pedestrian
    collision and walking height. z increases along the ramp by dir * run. */
 (function(root){
+ const floodColors=['#18cdeb','#aa40ed'];
  const rampHalfWidth=1.35,passageHalfWidth=3,depth=5,run=21;
  function strip(x0,x1,z0,z1){return [x0,x1,Math.min(z0,z1),Math.max(z0,z1)];}
  function subtract(rect,cut){
@@ -34,7 +35,7 @@
    cut:(rect,rects)=>rects.reduce((parts,c)=>parts.flatMap(p=>subtract(p,c)),[rect])};
  }
  const pad=station([-2.9,18.4],-359,1,15),city=station([-9,17.1],280,-1,16),remote=station([-12,0,12],15,1,22);
- function build(p,box,{concrete,wall,steel,lamp},sign){
+ function build(p,box,{concrete,wall,steel,lamp,lenses},sign){
   const [left,right]=p.tunnel;
   const tilt=p.dir*Math.atan2(depth,run),span=Math.hypot(depth,run);
   for(const x of p.xs){
@@ -72,7 +73,7 @@
   for(let i=0;i<p.fixtures.length;i++){
    const {x,z}=p.fixtures[i],side=Math.sign(z-p.mid);
    box(steel,x,-2.85,z+side*.1,.98,.32,.14);
-   box(lamp,x,-2.84,z,.78,.11,.08);
+   box(lenses[i%lenses.length],x,-2.88,z,.64,.17,.10);
   }
  }
  // A shared matte finish keeps the two station renderers consistent. The grain
@@ -93,18 +94,28 @@
    m.specularColor=B.Color3.Black();m.maxSimultaneousLights=8;
    materials.push(m);return m;
   }
-  return {wall:matte('charcoal','#2a2b2d'),concrete:matte('basalt','#37383a'),steel:matte('blackened-steel','#323336'),lamp};
+  const lenses=floodColors.map((color,i)=>{
+   const m=new B.StandardMaterial('underpass-flood-lens-'+i,scene);
+   m.disableLighting=true;m.emissiveColor=B.Color3.FromHexString(color);
+   materials.push(m);return m;
+  });
+  return {lenses,wall:matte('charcoal','#2a2b2d'),concrete:matte('basalt','#37383a'),steel:matte('blackened-steel','#323336'),lamp};
  }
  function lighting(B,scene,parent,stations){
   const lights=stations.map(p=>p.fixtures.map(({x,z},i)=>{
-   const light=new B.PointLight('underpass-practical',new B.Vector3(x,-2.92,z-Math.sign(z-p.mid)*.44),scene);
-   light.parent=parent;light.diffuse=B.Color3.FromHexString('#ffac55');light.range=4.4;light.intensity=1.35;
+   const side=Math.sign(z-p.mid);
+   const light=new B.SpotLight('underpass-flood',new B.Vector3(x,-2.92,z-side*.24),
+    new B.Vector3(.16,-.65,-side).normalize(),2.1,1.1,scene);
+   light.parent=parent;light.diffuse=B.Color3.FromHexString(floodColors[i%floodColors.length]);light.range=8.5;
    light.specular=B.Color3.Black();light.renderPriority=2;light.setEnabled(false);return light;
   }));
   return {tick(player){
    for(let n=0;n<stations.length;n++){
     const p=stations[n],inside=player&&p.height(player.x,player.z)<-1;
-    for(const light of lights[n])light.setEnabled(!!inside&&Math.abs(player.x-light.position.x)<6);
+    for(const light of lights[n]){
+     const fade=inside?Math.min(1,Math.max(0,(10-Math.abs(player.x-light.position.x))/3)):0;
+     light.intensity=4.8*fade;light.setEnabled(fade>0);
+    }
    }
   },dispose(){for(const group of lights)for(const light of group)light.dispose();}};
  }
