@@ -146,6 +146,14 @@
             "area": "street",
             "x": 20,
             "z": -86.23878722452719
+          },
+          {
+            "id": "quay-map-quay-freight-apron-manifest-low",
+            "name": "FREIGHT DISPATCH & RECEIVING",
+            "kind": "transit",
+            "area": "street",
+            "x": 11,
+            "z": 20
           }
         ]
       },
@@ -242,6 +250,14 @@
             "area": "street",
             "x": -1926.2458448244968,
             "z": 568
+          },
+          {
+            "id": "quay-map-quay-north-outbound-manifest-farm",
+            "name": "GREENHOUSE PRODUCE LOADING",
+            "kind": "transit",
+            "area": "street",
+            "x": -1876.2458448244968,
+            "z": 2802
           },
           {
             "id": "quay-map-quay-north-outbound-quay-greenhouse-rail-entrance",
@@ -476,6 +492,22 @@
             "area": "street",
             "x": -9861.616696525318,
             "z": 50
+          },
+          {
+            "id": "quay-map-high-quay-warehouse-manifest-high",
+            "name": "FREIGHT DISPATCH & RECEIVING",
+            "kind": "transit",
+            "area": "street",
+            "x": -9866.616696525318,
+            "z": 12.000000000000002
+          },
+          {
+            "id": "quay-map-high-quay-warehouse-vanta-rose-dispatch",
+            "name": "SPEAK TO VANTA ROSE · FREIGHT DISPATCH",
+            "kind": "transit",
+            "area": "street",
+            "x": -9852.616696525318,
+            "z": 38.8
           },
           {
             "id": "quay-map-return-truck-pickup",
@@ -1316,6 +1348,7 @@
       "quay-map-quay-freight-apron-hub-entry",
       "quay-map-quay-freight-apron-vehicle-inspection",
       "quay-map-quay-freight-apron-low-return-customs",
+      "quay-map-quay-freight-apron-manifest-low",
       "quay-map-quay-west-causeway-vehicle-inspection",
       "quay-map-quay-west-causeway-inspection-straight",
       "quay-map-quay-west-causeway-inspection-north",
@@ -1323,6 +1356,7 @@
       "quay-map-quay-west-outbound-inspection-straight",
       "quay-map-quay-west-outbound-west-inspection-2000",
       "quay-map-quay-north-outbound-inspection-north",
+      "quay-map-quay-north-outbound-manifest-farm",
       "quay-map-quay-north-outbound-quay-greenhouse-rail-entrance",
       "quay-map-quay-west-solar-highlands-west-inspection-2000",
       "quay-map-quay-west-solar-highlands-west-inspection-5440",
@@ -1336,6 +1370,8 @@
       "quay-map-high-quay-warehouse-west-inspection-7360",
       "quay-map-high-quay-warehouse-high-return-customs",
       "quay-map-high-quay-warehouse-high-quay-freight-city-gate",
+      "quay-map-high-quay-warehouse-manifest-high",
+      "quay-map-high-quay-warehouse-vanta-rose-dispatch",
       "quay-map-high-quay-city-outbound-freight",
       "quay-map-high-quay-city-outbound-rail",
       "quay-map-high-quay-rail-security-arrivals-platform",
@@ -66025,7 +66061,7 @@
       "spawn"
     ]
   },
-  "revision": "b2b8209201840f2d",
+  "revision": "3a0a54e351f035de",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -86070,25 +86106,31 @@
     },
     {
       "source": "void-runner/quay-freight-road.js",
-      "line": 172,
+      "line": 226,
+      "text": "root.talkChoice([{who:item.worker?'Vanta Rose':'Freight terminal',text:message,silent:true}],choices,'QUAY FREIGHT',{menu:true,cancel:resume});",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/quay-freight-road.js",
+      "line": 236,
       "text": "talk('',[{who:'Fishing',text:result}],resume,'RETURN TO THE BANK');",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/quay-freight-road.js",
-      "line": 191,
+      "line": 255,
       "text": "if(start===null){start=performance.now();root.VoidRailPA?.say('departure',destination.next,speaker);}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/quay-freight-road.js",
-      "line": 195,
+      "line": 259,
       "text": "if(elapsed>=6000&&!approaching){approaching=true;root.VoidRailPA?.say('approach',destination.next,speaker);}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/quay-freight-road.js",
-      "line": 200,
+      "line": 264,
       "text": "if(walkingLocation?.id===to.to)root.VoidRailPA?.say('arrival',to.next,{x:to.spawn[0]+1,y:2.8,z:to.spawn[2]});",
       "kind": "source-reference"
     },
@@ -88518,8 +88560,9 @@
     "void-runner/prologue-integration.js": "4f9b1b8dd7b36b40569bc97eee05a78c0e8d767ab709d72b664439d81cbadb6c",
     "void-runner/quay-boarding-ramps.js": "0d69b18be440f1c2f4f2bda325943786324a5064f32def40ee2c1934334e4128",
     "void-runner/quay-coastal-rail.js": "d67e33743f17660a9bae18b52d120550389924448bed2478cddbd1940f6d8ffe",
-    "void-runner/quay-freight-art.js": "4db3cce40b32824e1694893359ebc24928dfc59631426f95c52a0606d813d133",
-    "void-runner/quay-freight-road.js": "c37c48e0bff9f0d2c930afad9a0598babdfffa6eff1228e676822045c33da053",
+    "void-runner/quay-freight-art.js": "8ab5ff6615764d3c802d208ca4718e5cc77b370cfd8c4e21c71543fc0b9aae5f",
+    "void-runner/quay-freight-jobs.js": "15c0151b35e1d57cc214be7f8d96dbc17dd5e1667ecc3b4e7533d1569da781d3",
+    "void-runner/quay-freight-road.js": "f38bbca3abaceed0f149aac28e634d3bbf06af087d4c3922d74f524497bba706",
     "void-runner/quay-location-maps.js": "2849c6701f0e8a2336505b08dc1b5328a524c4c343a9174d34b3af18e5917045",
     "void-runner/quay-north-farms.js": "956c457073d09a5a75642daa5ba68a64f74119aa2ad25fdbbb3a4afb7aa63e2e",
     "void-runner/quay-rail-pa.js": "0423ec110c3563c4ea3140213249d1db0e96fdea21c1ebb379263771129fd1d1",

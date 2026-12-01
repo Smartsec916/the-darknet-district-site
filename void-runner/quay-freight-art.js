@@ -404,6 +404,30 @@
     }
    }
   }
+  const dock=A.docks[id];
+  if(dock){
+   const {bay,worker}=dock;
+   for(const side of [-1,1]){
+    box(amber,bay.x+side*5,.03,bay.z,.10,.04,16);
+    box(line,bay.x,.03,bay.z+side*8,10,.04,.09);
+   }
+   box(steel,bay.x+6,.62,bay.z+1,.82,1.24,.65);
+   sign(dock.site==='farm'?'PRODUCE / COLD CHAIN':'FREIGHT / RECEIVING',bay.x+6,1.55,bay.z+1,2.7,.57);
+   if(worker){
+    sign('VANTA ROSE / DISPATCH',worker.x,2.4,worker.z+1.3,3.1,.55);
+    const asset=root.VoidAssets.loadContainer({src:'assets/models/crowd/npc-vanta-rose.vrpak'},scene,undefined,'warehouse-dispatcher');
+    world.onDisposeObservable.addOnce(()=>asset.then(c=>c.dispose()).catch(()=>{}));
+    asset.then(container=>{
+     if(world.isDisposed())return;
+     const anchor=new B.TransformNode('vanta-warehouse-dispatch',scene);
+     anchor.parent=world;anchor.position.set(worker.x,0,worker.z);
+     const actor=container.instantiateModelsToScene(n=>'dispatch-'+n,false);
+     for(const node of actor.rootNodes)node.parent=anchor;
+     root.VoidAssets.ownInstance(actor,anchor);
+     actor.animationGroups.find(g=>g.name.endsWith('idle'))?.start(true);
+    }).catch(e=>console.warn('[freight] Vanta Rose',e.message));
+   }
+  }
   for(const [key,{m,matrices}] of batches){
    const mesh=B.MeshBuilder.CreateBox(key,{size:1},scene);mesh.parent=world;mesh.material=m;mesh.isPickable=false;
    mesh.thinInstanceSetBuffer('matrix',new Float32Array(matrices),16,true);
