@@ -22,6 +22,26 @@ class ChanceTests(unittest.TestCase):
         with self.assertRaisesRegex(encounters.DraftError, 'private playtests'):
             self.edit('publish', 0)
 
+    def test_diagnose_published_food_stands_without_any_roll_or_write(self):
+        from copy import deepcopy
+        endpoint = '/api/void-runner/developer/chance-encounters/diagnose'
+        for identity, x in [('street-tacos', 15.9), ('street-meat', -29.9)]:
+            body = dict(id=identity, position=dict(scene='planet-low-quay', x=x, z=440))
+            before = deepcopy(self.db.data)
+            self.assertEqual(self.client.post(endpoint, json=body).status_code, 401)
+            with patch.object(encounters.secrets, 'randbelow', side_effect=AssertionError('diagnostic rolled')):
+                result = self.client.post(endpoint, headers=self.header, json=body)
+                self.assertEqual(result.status_code, 200)
+                self.assertTrue(result.json['eligible'])
+                self.assertEqual(result.json['chance'], 100)
+                self.assertIn('radius', encounters.opportunity(self.db, self.uid, dict(body, position=dict(body['position'], z=400)), inspect_only=True)['reason'])
+            self.assertEqual(self.db.data, before)
+            ref = self.db.collection('vr_encounter_runs').document(items._tag(self.uid+'/'+identity))
+            self.db.data[ref.key] = {'finished': True}
+            self.assertIn('Already completed', self.client.post(endpoint, headers=self.header, json=body).json['reason'])
+            self.db.data[ref.key] = {'next': 9999999999}
+            self.assertEqual(self.client.post(endpoint, headers=self.header, json=body).json['next'], 9999999999)
+
     def test_street_tacos_reserves_cast_home_only_while_published(self):
         import void_runner_properties as housing
         self.graph = json.loads((Path(__file__).parents[1] / 'void-runner/chance-encounter-street-tacos.json').read_bytes())

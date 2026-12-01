@@ -492,7 +492,7 @@ def outcome(db, uid, body):
     return finish(db.transaction())
 
 
-def retire_expired(db, tx, uid, ref, record):
+def retire_expired(db, tx, uid, ref, record, *, inspect_only=False):
     if record.get('stage') != 'collected':
         return False
     bag = items._clean_player(items._player_ref(db, uid).get(transaction=tx).to_dict())
@@ -506,7 +506,8 @@ def retire_expired(db, tx, uid, ref, record):
         deadline = card.get('connectedUntil')
     if deadline is None or bag.get('connectedClock', {}).get('total', 0) < deadline:
         return False
-    tx.set(ref, dict(record, finished=True, stage='finished', outcome='expired'))
+    if not inspect_only:
+        tx.set(ref, dict(record, finished=True, stage='finished', outcome='expired'))
     return True
 
 
@@ -537,7 +538,7 @@ def resume(db, uid, identity):
     return {'active': True, 'run': record['run'], 'target': target}
 
 
-def opportunity(db, uid, body):
+def opportunity(db, uid, body, *, inspect_only=False):
     """Roll once per eligible interval. Retries return the same active encounter."""
     from firebase_admin import firestore
     if not isinstance(body, dict) or not identifier(body.get('id')):
@@ -546,71 +547,78 @@ def opportunity(db, uid, body):
     position = body.get('position') or {}
     if not isinstance(position, dict) or not all(_num(position.get(k), -100000, 100000) for k in ('x', 'z')):
         raise DraftError('Street position is required.')
-    if identity in BUILTIN_CAST and not refs(db).document(identity).get().exists:
+    if not inspect_only and identity in BUILTIN_CAST and not refs(db).document(identity).get().exists:
         register_cast_seed(db, identity)
     ref = db.collection('vr_encounter_runs').document(items._tag(uid+'/'+identity))
     now = int(time.time())
-    roll = secrets.randbelow(1000000) / 10000
+    roll = None if inspect_only else secrets.randbelow(1000000) / 10000
 
     @firestore.transactional
     def activate(tx):
-        definition = (refs(db).document(identity).get(transaction=tx).to_dict() or {}).get('live') or {}
+        publication = refs(db).document(identity).get(transaction=tx).to_dict() or {}
+        definition = publication.get('live') or {}
+        if inspect_only and not publication and identity in BUILTIN_CAST:
+            definition = cast_seed(identity)
         if not definition.get('enabled'):
-            return {'active': False}
+            return {'active': False, 'reason': 'Encounter is unpublished or disabled.'}
         cond = definition['conditions']
         origin = definition['playtest']
         expected_scene = origin.get('scene', 'sacramento') if 'cast' in definition else 'sacramento'
         if position.get('scene', 'sacramento') != expected_scene:
-            return {'active': False}
+            return {'active': False, 'reason': 'Outside the published scene.'}
         if expected_scene == 'sacramento' and (position.get('quarter') != cond['quarter'] or position.get('area') != 'street'):
-            return {'active': False}
+            return {'active': False, 'reason': 'Outside the published street quarter.'}
         if expected_scene == 'darknet-district' and position.get('area') != 'interior':
-            return {'active': False}
+            return {'active': False, 'reason': 'Outside the District interior.'}
         if sum((position[k]-origin[k])**2 for k in ('x','z')) > cond.get('radius', 20)**2:
-            return {'active': False}
+            return {'active': False, 'reason': 'Outside the activation radius.'}
         record = ref.get(transaction=tx).to_dict() or {}
-        if retire_expired(db, tx, uid, ref, record):
-            return {'active': False}
+        if retire_expired(db, tx, uid, ref, record, inspect_only=inspect_only):
+            return {'active': False, 'reason': 'Previous encounter keycard expired.'}
         if record.get('stage') in ('activated', 'dropped', 'collected'):
+            if inspect_only:
+                return {'active':True, 'reason':'An existing run can resume.', 'stage':record['stage']}
             return {'active':True, 'run':record['run'], 'stage':record['stage']}
         if record.get('finished') and not cond.get('repeatable'):
-            return {'active':False}
+            return {'active':False, 'reason':'Already completed on this account. Repeat visits are disabled.'}
         if now < record.get('next', 0):
-            return {'active':False, 'next':record['next']}
+            return {'active':False, 'next':record['next'], 'reason':'Waiting for the saved interval or cooldown.'}
         campaign = db.collection('vr_players').document(items._tag(uid)).get(transaction=tx).to_dict() or {}
         trigger = cond.get('startTrigger', {})
         event = body.get('startEvent')
         if not (trigger.get('alsoRandom') is True and event is None) and not start_trigger_ready(trigger, event, campaign, record):
-            return {'active': False}
+            return {'active': False, 'reason':'The configured start trigger has not been met.'}
         minute = items.saved_minute(campaign)
         day, tod = divmod(minute,1440)
         after,before = cond.get('fromMinute',0),cond.get('toMinute',0)
         if after != before and not (after<=tod<before if after<before else tod>=after or tod<before):
-            return {'active':False}
+            return {'active':False, 'reason':'Outside the allowed game-time window.'}
         flags = (campaign.get('save') or {}).get('story',{}).get('flags',{})
         if any(not flags.get(k) for k in cond.get('requiredFlags',[])):
-            return {'active':False}
+            return {'active':False, 'reason':'A required story flag is missing.'}
         if cond.get('requiredItems') or cond.get('requiredDoors'):
             bag=items._clean_player(items._player_ref(db,uid).get(transaction=tx).to_dict())
             if any(not bag['owned'].get(k) for k in cond.get('requiredItems',[])):
-                return {'active':False}
+                return {'active':False, 'reason':'A required item is missing.'}
             if any(not any(items.card_allows(c,uid,d,now,bag.get('connectedClock',{}).get('total',0)) for c in bag['cards'].values()) for d in cond.get('requiredDoors',[])):
-                return {'active':False}
+                return {'active':False, 'reason':'A required door permission is missing.'}
         if cond.get('requiredNPCs'):
             import void_runner_live_content as world
             version=(world._state_ref(db).get(transaction=tx).to_dict() or {}).get('live')
             content=(world._version_ref(db,version).get(transaction=tx).to_dict() or {}).get('content',{}) if version else {}
             known=set(content.get('characters',{})) | set(items.inventory()['missionEditor']['givers'])
             if any(n not in known for n in cond['requiredNPCs']):
-                return {'active':False}
+                return {'active':False, 'reason':'A required NPC is unavailable.'}
         count=record.get('count',0) if record.get('day')==day else 0
         daily_limit = cond.get('dailyLimit', 0)
         last_day = record.get('day')
         if daily_limit == 0.5:
             if last_day is not None and day < last_day + 2:
-                return {'active':False}
+                return {'active':False, 'reason':'The every-other-game-day limit applies.'}
         elif daily_limit and count >= daily_limit:
-            return {'active':False}
+            return {'active':False, 'reason':'The daily encounter limit has been reached.'}
+        if inspect_only:
+            return {'active':False, 'eligible':True, 'reason':'Eligible for a percentage roll.', 'chance':cond['chance']}
         record['next'] = now + cond['intervalSeconds']
         event_trigger = event is not None and trigger.get('kind') in ('near', 'place', 'leave', 'pod-exit')
         if event_trigger:

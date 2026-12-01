@@ -6,6 +6,29 @@ const { randomUUID } = require('node:crypto');
 const engine = require('../void-runner/chance-encounter.js');
 const source = fs.readFileSync(require.resolve('../void-runner/chance-encounter-game.js'), 'utf8');
 
+test('standing players receive new publications and recover from request failures without spending an interval', async () => {
+  const graph=structuredClone(require('../void-runner/chance-encounter-street-tacos.json'));
+  let tick,time=1e6,graphs=[],attempts=0;
+  const world={mode:'walking',walker:{x:15.9,z:440},walkingLocation:{id:'planet-low-quay'},VoidAccount:{user:{uid:'a',isAnonymous:true}},
+    VoidChanceEncounter:engine,Date:{now:()=>time},console,addEventListener(){},setInterval:fn=>{tick=fn;},
+    VoidNetwork:{request:async()=>({encounters:structuredClone(graphs)})},
+    VoidConsumableGame:{request:async(_,body)=>{
+      assert.equal(body.position.scene,'planet-low-quay');
+      if(++attempts===1)throw Error('temporary outage');
+      return {active:false,rolled:true,next:time/1000+120};
+    }}};
+  vm.runInNewContext(source,world);
+  await tick();assert.match(world.VoidEncounterGame.diagnostic(graph).reason,/register a District handle/);
+  world.VoidAccount.handle='quay-runner';await tick();graphs=[graph];time+=60001;await tick();
+  assert.match(world.VoidEncounterGame.diagnostic(graph).last,/temporary outage/);
+  time+=5001;await tick();assert.equal(attempts,2);
+  time+=2000;await tick();assert.equal(attempts,2);
+  graphs[0].conditions.chance=73;
+  world.VoidEncounterGame.refreshPublication();await tick();assert.equal(attempts,3);
+  world.VoidDevTest={active:true};await tick();
+  assert.match(world.VoidEncounterGame.diagnostic(graph).reason,/Private developer/);
+});
+
 test('place and moving NPC visits arm one roll on arrival and stay private to the current player', async () => {
   const seed = require('../void-runner/chance-encounter-seed.json');
   const graphs = ['place','near'].map(kind => ({
