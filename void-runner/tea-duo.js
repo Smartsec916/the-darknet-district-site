@@ -301,7 +301,8 @@
   if(!spot||Math.hypot(f.node.position.x-spot.x,f.node.position.z)<.22)return true;
   if(f.greetMoved)return true;
   f.greetMoved=walkTo(f,spot,w);
-  return false;
+  // If the approach is blocked, greet from here once the guest is within earshot.
+  return !f.greetMoved;
  }
  function driveArrival(w){
   if(!arrival||arrival.index>=MEMBERS.length)return true;
@@ -459,7 +460,7 @@
    f.acts.push({id:a,t0:at,dur:P.dur,s:side()});at+=P.dur*.8;}
   if(o&&o.pl.pose==='sit'&&Math.random()<.6){const pick=['head-tilt','nod','laugh','glance','look','lean-in'][Math.floor(Math.random()*6)];if(!(pick==='laugh'&&line.pool==='bye'))o.acts.push({id:pick,t0:t+.8+Math.random()*(Math.max(1,(info?.duration||3)-1.5)),dur:POSES[pick].dur,s:side(),a:{yaw:rnd(-40,40)}});}
  }
- const isBlocked=()=>{try{return !!((typeof speech!=='undefined'&&speech)||root.VoidLiveContent?.nearBlocked?.()||(typeof document!=='undefined'&&document.hidden));}catch{return true;}};
+ const isBlocked=()=>{try{return !!((typeof speech!=='undefined'&&speech&&!root.VoidConversationUI?.isMinimized)||root.VoidLiveContent?.nearBlocked?.(true)||(typeof document!=='undefined'&&document.hidden));}catch{return true;}};
  function audible(w){const f=figs.get(MEMBERS[arrival?.index]||lastSpeaker)||figs.get('nomi');if(!f)return false;const A=ADV();const p=f.node.position,to=[p.x,UG().Y+1.2,p.z],d=Math.hypot(w.x-p.x,w.z-p.z);
   return d<=HEAR&&A.clearRoomLine([w.x,Number.isFinite(w.y)?w.y:UG().Y+1.7,w.z],to,walkingLocation.solids);}
  // is the recording of the line just started still sounding? (the voice player's own record of the line; a line that has none is held for its recorded length, or its text's)

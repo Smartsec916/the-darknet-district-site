@@ -13,7 +13,7 @@ function after004(x){const s=x.C.startDistrictCampaign(x.C.fresh());s.story.flag
  const ev=e=>x.MC.treeEvent(s,x.e,e,x.M,x.C);ev({type:'pod-exit',at:1});ev({type:'talk',npcs:['admin']});ev({type:'talk',npcs:['admin']});ev({type:'accept',mission:'m002-eyes-on-the-street'});ev({type:'place',places:['null']});
  ev({type:'photo',subjects:['juno-vex','halden-reyes']});ev({type:'send-photo',to:'admin',photo:{subjects:[{id:'juno-vex',valid:true},{id:'halden-reyes',valid:true}],during:['m002-eyes-on-the-street/photograph'],place:'null',at:1}});
  ev({type:'talk',npcs:['admin']});ev({type:'accept',mission:'m003-corporate-connections'});ev({type:'place',places:['milked']});ev({type:'talk',npcs:['milked-eva']});ev({type:'talk',npcs:['milked-fish']});
- s.story.flags.gameMin=(Number(s.story.flags.gameMin)||0)+361;ev({type:'place',places:['far-south']});ev({type:'place',places:['underground','under-tea-room']});
+ ev({type:'place',places:['far-south']});const clock=require('../void-runner/game-clock.js').clock();for(let i=0;i<120;i++)clock.add(s,5,true);ev({type:'place',places:['far-south']});ev({type:'place',places:['underground','under-tea-room']});
  for(const k of ['locate','blend-in'])ev({type:'observe',step:ID4+'/'+k});ev({type:'overhear',step:ID4+'/overhear'});return {s,ev};}
 
 test('decision 2: Iris\'s Mission 005 call comes 20 in-game minutes after Fish\'s 004 reply, not in the same second',()=>{const x=env(),{s,ev}=after004(x);

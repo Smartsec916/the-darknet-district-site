@@ -58,8 +58,21 @@
  setInterval(()=>{try{const wl=here(),z=zone();if(!wl||!z||!visit)return;const inst=now(visit.inst.key);if(!inst)return;visit.inst=inst;const an=M.analyse(inst.loc);
    for(const d of an.doors){if(M.lockedNow(inst,an,d))continue;const routeDoor=wl.cluster?.doors?.find(r=>r.id===d.id);if(routeDoor)routeDoor.locked=false;if(wl.legacyPart){const k=/\.d(\d+)$/.exec(d.a.startsWith(wl.modId+'.')?d.a:d.b||'');const sd=k&&(z.doors||[]).find(x=>x.slot===+k[1]);if(sd&&sd.locked){sd.set({locked:false,mine:true});}for(const o of wl.open||[])if(o.door===d.id)o.locked=false;}
     else{const zd=z.door?.(d.id);if(zd&&zd.locked)z.unlock(d.id);wl.interactions=wl.interactions.filter(i=>!(i.action==='mod-door'&&i.door===d.id));}}
-   for(const it of wl.interactions){if(it.action==='mod-use'&&it.object==='lights')it.label='LIGHTS · '+(z.lightsOf?.(it.mod)===false?'ON':'OFF');else if(it.action==='mod-use'&&it.object==='screen')it.label='TURN SCREEN '+(z.screenOf?.(it.mod)===false?'ON':'OFF');
-    else if(it.action==='mod-portal'&&it.door){const d=an.doors.find(x=>x.id===it.door);if(d){const locked=M.lockedNow(inst,an,d),to=wl.legacyPart?null:null;it.label=locked?'DOOR · LOCKED (ACCESS POINT)':wl.legacyPart==='hall'?it.label.replace(/ · LOCKED.*$/,'').replace(/^APARTMENT/,'ENTER APARTMENT').replace(/^ENTER ENTER/,'ENTER'):'GO THROUGH';}}}}catch{}},500);
+   const hacks=LC()?.hacks?.()||[];
+   for(const it of wl.interactions){
+    if(wl.legacyPart==='hall'&&it.action==='apt-ap'){
+     const active=hacks.some(j=>j.mission===inst.mission&&j.ap===it.ap);
+     it.missionHack=active;it.range=active?2.3:1;it.label=active?'HACK ACCESS POINT':'ACCESS POINT';
+    }
+    if(it.action==='mod-use'&&it.object==='lights')it.label='LIGHTS · '+(z.lightsOf?.(it.mod)===false?'ON':'OFF');else if(it.action==='mod-use'&&it.object==='screen')it.label='TURN SCREEN '+(z.screenOf?.(it.mod)===false?'ON':'OFF');
+    else if(it.action==='mod-portal'&&it.door){const d=an.doors.find(x=>x.id===it.door);if(d){const locked=M.lockedNow(inst,an,d);
+     if(it.slot!=null&&wl.legacyPart==='hall'){
+      const ap=inst.id+'/'+wl.modId+'.d'+it.slot;
+      it.hidden=locked&&hacks.some(j=>j.mission===inst.mission&&j.ap===ap);
+      const number=wl.open?.find(o=>o.slot===it.slot)?.number||A.slotNumber(it.slot,wl.style);
+      it.label=locked?'DOOR · LOCKED (ACCESS POINT)':'ENTER APARTMENT '+number;
+     }else if(it.id!=='apt-exit'&&it.id!=='hall-exit')it.label=locked?'DOOR · LOCKED (ACCESS POINT)':'GO THROUGH';
+    }}}}catch{}},500);
  // ---- what using things says (stubs for later gameplay) ----
  const SAY={computer:'DESK COMPUTER: a locked workstation. Mail, a ticket queue, a half-written report. It wants a badge and a PIN.','manager-pc':'MANAGER’S COMPUTER: locked behind a biometric pad. A calendar notification glows: “Board call — 09:00”.',
   safe:'SAFE: a keypad safe, bolted down. Locked.',printer:'COPIER: a jam light blinks. Somebody left a page in the tray: a seating plan with names blacked out.',directory:'BUILDING DIRECTORY: suites, a reception desk, a data centre in the basement.',

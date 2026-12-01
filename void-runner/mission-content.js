@@ -477,6 +477,7 @@
   const out={tree:null,mission:null,offered:false,objective:null,done:[],lines:[],early:null,completed:false,reward:0,notes:[],messages:[],hear:null};
   if(!treeLive(s)||!env||!Array.isArray(env.trees)||!env.trees.length||!ev)return out;
   const npcs=ev.npcs||[],places=ev.places||[],gv=id=>(env.givers||[]).find(g=>g.id===id)||{};
+  if(ev.type==='place'&&GC)for(const followup of MS?.FOLLOWUPS||[])if(GC.observeExit(s,followup,places))out.timerStarted=true;
   if(ev.type==='pod-exit')for(const k of Object.keys(s.story.flags))if(k.startsWith('md_')&&s.story.flags[k]==='later')delete s.story.flags[k];   // a DENY on the device: offered again from this pod exit
   const speak=ls=>(ls||[]).filter(l=>env.draft||!placeholder(l.text)).map(l=>{const x={who:l.who==='You'?'You':gv(l.who).say||l.who,text:l.text};if(l.who==='You')x.player=true;   // the player's own line: never voiced (live-content.js)
 if(l.anim&&l.who!=='You'){x.anim=l.anim;x.npc=l.who;if(l.animFor)x.animFor=l.animFor;}if(l.wait)x.wait=l.wait;if(l.show)x.show=l.show;return x;});
@@ -523,7 +524,12 @@ if(l.anim&&l.who!=='You'){x.anim=l.anim;x.npc=l.who;if(l.animFor)x.animFor=l.ani
   const fires=m=>{const st=m.start;if(!st||st.how!=='notification')return ev.type==='talk'&&npcs.includes(m.giver)&&duty(m.giver);const w=st.when||{};
    if(w.kind==='near'){const id=w.npc||m.giver;return ev.type==='near'&&!!ev.near&&nearHit(ev.near[id],w.distance)&&duty(id);}
    if(w.kind==='pod-exit')return ev.type==='pod-exit';if(w.kind==='place')return ev.type==='place'&&places.includes(w.place);if(w.kind==='leave')return ev.type==='place'&&(ev.left||[]).includes(w.place);
-   if(w.kind==='after-mission')return !!(s.universe.missions&&s.universe.missions[w.mission]&&s.universe.missions[w.mission].completed===true);if(w.kind==='game-time')return !!(GC&&GC.due(s,w.mission,w.value));if(w.kind==='flag')return s.story.flags[w.flag]===w.value;return false;};
+   if(w.kind==='after-mission')return !!(s.universe.missions&&s.universe.missions[w.mission]&&s.universe.missions[w.mission].completed===true);if(w.kind==='game-time'){
+    const followup=MS?.FOLLOWUPS.find(x=>x.mission===m.id&&x.after===w.mission&&x.leavePlace);
+    if(!followup)return !!GC?.due(s,w.mission,w.value);
+    const elapsed=GC?.elapsed(s,followup);
+    return elapsed!=null&&elapsed>=w.value;
+   }if(w.kind==='flag')return s.story.flags[w.flag]===w.value;return false;};
   /* "…and only when" (start.only, start-conditions.js, 20 Nov 2026): the trigger fires AND every condition is true. A one-moment trigger (pod exit, enter / leave a place) whose
      conditions are not met is remembered (story.flags.mq_<mission>) and checked on every event after it until they are; the other triggers are checked again by themselves. */
   let world;const worldNow=()=>{if(world===undefined){world=null;try{world=typeof env.world==='function'?env.world():null;}catch{world=null;}}return world;};
@@ -778,7 +784,7 @@ if(l.anim&&l.who!=='You'){x.anim=l.anim;x.npc=l.who;if(l.animFor)x.animFor=l.ani
   return out;
  }
  /* The trees that run: the shipped story trees (an edited copy in the content replaces the one with the same id), then the content's other trees. */
- function storyTrees(list){const own=clone(list||[]),shipped=MS?MS.trees():[];return [...shipped.map(t=>own.find(x=>x.id===t.id)||t),...own.filter(x=>!shipped.some(t=>t.id===x.id))].map(t=>{const x=shownTree(t);MS?.refreshFishDelay(x);delete x.status;delete x.shipped;delete x.seq;if(Array.isArray(x.missions))x.missions=x.missions.map(expandChoices);return x;});}   // player reply choices: inline "Ask the player" steps (CHOICE)
+ function storyTrees(list){const own=clone(list||[]),shipped=MS?MS.trees():[];return [...shipped.map(t=>own.find(x=>x.id===t.id)||t),...own.filter(x=>!shipped.some(t=>t.id===x.id))].map(t=>{const x=shownTree(t);MS?.refreshFishDelay(x);MS?.refreshTeaInstruction(x);delete x.status;delete x.shipped;delete x.seq;if(Array.isArray(x.missions))x.missions=x.missions.map(expandChoices);return x;});}   // player reply choices: inline "Ask the player" steps (CHOICE)
  /* A line about to be shown ({who,text}) → the edited line, or the same object when nothing applies. */
  function mapLine(env,l){if(!l||l.ambient||!env||!env.lineMap||!env.lineMap.size||typeof l.text!=='string')return l;const to=env.lineMap.get(who(l.who)+'|'+l.text);return to==null?l:{...l,text:to,edited:true};}
  /* Builds content from the owner's drafts. studio: the Developer Studio's local draft {missions:[...]} (beginner campaign); local: Mission Editor edits {missions:{key:edit}}. */

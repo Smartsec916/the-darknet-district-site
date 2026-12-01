@@ -19,7 +19,12 @@ const stars = Array.from({ length: 320 }, () => ({ x: (random() - .5) * 300, y: 
 function resize() { W = innerWidth; H = innerHeight; D = Math.min(devicePixelRatio || 1, 2); canvas.width = W * D; canvas.height = H * D; ctx.setTransform(D, 0, 0, D, 0, 0); }
 addEventListener('resize', resize); resize();
 const frameMetrics=globalThis.VoidFrameMetrics=VoidFrameTiming.create();
-let lastCampaignPayload=null;
+let lastCampaignPayload=null,saveNoticeTimer;
+function showAutosave(){
+ const notice=document.getElementById('campaign-save-status');if(!notice)return;
+ notice.textContent='Autosaved on this device';notice.hidden=false;clearTimeout(saveNoticeTimer);
+ saveNoticeTimer=setTimeout(()=>{notice.hidden=true;},1800);
+}
 function save() {
  if(globalThis.VoidSkirmish?.active||globalThis.VoidFlightSkirmish?.active)return false;
  try {
@@ -27,7 +32,7 @@ function save() {
   const payload=JSON.stringify({...state,savedAt:null});
   if(payload===lastCampaignPayload&&hasSave)return true;
   const savedAt=Date.now();localStorage.setItem(SAVE_KEY,JSON.stringify({...state,savedAt}));
-  state.savedAt=savedAt;lastCampaignPayload=payload;hasSave=true;saveAvailable=true;return true;
+  state.savedAt=savedAt;lastCampaignPayload=payload;hasSave=true;saveAvailable=true;showAutosave();return true;
  } catch {saveAvailable=false;announce('Storage unavailable. Keep this tab open to retain progress.');return false;}
 }
 function announce(text) { $('notice').textContent = text; noticeTime = 4; }
