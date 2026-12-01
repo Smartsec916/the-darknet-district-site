@@ -71,17 +71,18 @@
      const x=ce*Math.sin(dl)/disc,y=(se*cosE-ce*sinE*Math.cos(dl))/disc,rr=x*x+y*y;
      if(rr>=1)continue;
      const z=Math.sqrt(1-rr),basin=cloud(3*x+offset,3*y,3*z);
-     const grit=.55*cloud(14*x,14*y+offset,14*z)+.30*cloud(37*x,37*y,37*z)+.15*cloud(91*x,91*y,91*z);
-     let lithology=.71+.27*Math.tanh((basin-.5)*8)+.55*(grit-.5),relief=0;
+     const grit=.8*cloud(9*x,9*y+offset,9*z)+.2*cloud(23*x,23*y,23*z);
+     let lithology=.80+.17*Math.tanh((basin-.5)*4)+.18*(grit-.5),relief=0;
      for(const pit of pits){
       const dx=x-pit.x,dy=y-pit.y,dz=z-pit.z,dist=Math.hypot(dx,dy,dz)/pit.size;
-      if(dist>1.35)continue;
-      const rim=Math.exp(-((dist-1)**2)/.031),bowl=Math.max(0,1-dist*dist);
-      lithology+=.17*rim-.11*bowl;
-      relief+=((-.72*dx+.56*dy+.41*dz)/pit.size)*(1.1*rim-.48*bowl);
+      if(dist>1.8)continue;
+      const rim=Math.exp(-((dist-1)**2)/.075),bowl=Math.max(0,1-dist*dist);
+      lithology+=.045*rim-.045*bowl;
+      relief+=((-.72*dx+.56*dy+.41*dz)/pit.size)*(.18*rim-.11*bowl);
      }
-     const sunlight=Math.max(0,-.72*x+.56*y+.41*z+relief);
-     const light=.065+.96*sunlight**.76,k=4*(j*patch.width+i);
+     const incidence=-.72*x+.56*y+.41*z+relief;
+     const sunlight=(incidence+Math.hypot(incidence,.08))/2;
+     const light=.11+.88*sunlight**.86,k=4*(j*patch.width+i);
      const coverage=Math.min(1,(1-Math.sqrt(rr))*halfWidth*1.4);
      for(let channel=0;channel<3;channel++)rgba[k+channel]=mix(rgba[k+channel],rock[channel]*lithology*light,coverage);
     }
