@@ -96,7 +96,7 @@ test('High Quay approaches pass through guarded customs and both pedestrian gate
  assert.equal(exits(rail.stations[1]).find(i=>i.id==='rail-3-4').to,HQ.security);
  assert.deepEqual(exits(HQ.security).map(i=>i.to),[HQ.station,rail.stations[1]]);
  assert.deepEqual(exits(HQ.station).map(i=>i.to),[HQ.city,HQ.security]);
- assert.deepEqual(exits(HQ.city).map(i=>i.to),[h.warehouse,HQ.station]);
+ assert.deepEqual(exits(HQ.city).filter(i=>i.to).map(i=>i.to),[h.warehouse,HQ.station]);
  for(const [scene,count] of [[h.sea,4],[h.warehouse,10],[HQ.security,6],[HQ.station,6],[HQ.city,12]]){
   const room=freight.layout(scene),guards=room.solids.filter(s=>s.id.startsWith('security-robot-'));assert.equal(guards.length,count);
   for(const g of guards){const [x,y,z]=g.position;assert.ok(Math.abs(y-1-(room.walkFloor?.(x,z)||0))<.001);}

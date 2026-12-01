@@ -162,7 +162,7 @@
     homes.sort((a,b)=>a.text.localeCompare(b.text));resident.replaceChildren(...homes);
    }
    const quarters=[...new Set(doors.map(d=>d.quarter))];
-   district.replaceChildren(...quarters.map(q=>option(q==='low-quay'?'Low Quay':root.VoidNeoChinatown?.quarter?.(q)?.name||q.replaceAll('-',' '),q)));
+   district.replaceChildren(...quarters.map(q=>option(q==='high-quay'?'High Quay':q==='low-quay'?'Low Quay':root.VoidNeoChinatown?.quarter?.(q)?.name||q.replaceAll('-',' '),q)));
    entrances();setStatus(panel,doors.length?'':npc?'No NPCs have an editable home assigned.':'No vacant apartments were found.');
   }
   type.onchange=filterHomes;
@@ -188,13 +188,13 @@
   }
   const target={id,key:npc?A().residenceKey(door.id,slot):id,door:door.id,residenceSlot:slot,number:unit.number,style:door.style,items:[],residents:unit.residents.map(r=>r.id)};
   const result=await root.VoidDevTest.session({kind:'apartment-editor',banner:'APARTMENT EDITOR · '+door.name+' / '+target.number,leave:'Exit Apartment Editor',
-   build(){const s=C.startDistrictCampaign(C.fresh());s.story.flags.podWakePending=false;s.story.flags.districtBadge=true;if(door.quarter==='low-quay'){s.universe.freeTravel=true;s.location='low-quay';s.universe.currentSystem='stale';}return s;},
+   build(){const s=C.startDistrictCampaign(C.fresh());s.story.flags.podWakePending=false;s.story.flags.districtBadge=true;if(['low-quay','high-quay'].includes(door.quarter)){s.universe.freeTravel=true;s.location='low-quay';s.universe.currentSystem='stale';}return s;},
    async enter(){
     session={id,uid,target,design,assets:[...CATALOG,...library.values(),...assets],nodes:new Map(),selected:null,placement:null};
     A().setPreview(target);noticed=false;
     const at=A().editorDoorPoint(door,door.front);
-    const quay=door.quarter==='low-quay';
-    if(quay)VoidExplorationData.locations[door.scene]=root.VoidLowQuay.layout();
+    const quay=['low-quay','high-quay'].includes(door.quarter);
+    if(door.quarter==='low-quay')VoidExplorationData.locations[door.scene]=root.VoidLowQuay.layout();
     await enterWalking(door.scene||root.VoidDistrictArea.KEY.street,{...(quay?{}:{quarter:door.quarter}),spawn:[at.x,1.7,at.z],yaw:Math.atan2(door.x-door.front[0],door.z-door.front[1])});
     if(mode!=='walking')throw Error('The street entrance could not be loaded.');
     announce('Enter '+door.name+' and walk to apartment '+target.number+'.');

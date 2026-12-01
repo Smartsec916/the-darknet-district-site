@@ -1,5 +1,11 @@
 # The Darknet District — current AI handoff
 
+## 1 Dec 2026 — High Quay residents and businesses (local)
+
+Mara Argent, Oren Slate and Iona Vale have original Meshy models with locally transferred humanoid rigs and idle, talk, watch and walk clips. Oren wears a black three-piece suit. The sealed models belong in the private asset repository before building Pages. Five returning corporate looks populate the streets. Their talk prompts, names and positions feed the NPC, mission and map editors.
+
+Steam Ledger, Orchard Grill, Night Optics and Shift Supply use the server-backed vendor catalog and Consumables Studio. Meridian House, Argent Court and Crown Terrace use the shared apartment entrances, access rules and property editor. The first flat in each building is assigned to its resident. The city layout is in `void-runner/high-quay.js`.
+
 ## 1 Dec 2026 — High Quay (local)
 
 The coastal highway continues past the solar field to High Quay freight customs. The last 1.92 km of open causeway approaches the warehouse, with the stars fading before vehicle inspection. The fifth coastal rail stop is High Quay Central. Both rail directions use a separate inspection hall. The warehouse and Central Station have independent guarded pedestrian entrances to the same city grid. The guards use the NeoChinatown Function Gate robot. See [the route and area audit](LOW_QUAY_COASTAL_AUDIT.md).

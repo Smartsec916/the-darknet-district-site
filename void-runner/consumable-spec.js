@@ -177,6 +177,10 @@ globalThis.VoidConsumableSpec = {
   "assets/models/district-interior/district_arcade_change_1m.glb":{"name":"District change machine","kit":"arcade_change_1m"}
  },
  "vendorRegistry": [
+  {"entity":"hq-steam-ledger","name":"Steam Ledger","kind":"counter","location":"High Quay · Market"},
+  {"entity":"hq-orchard-grill","name":"Orchard Grill","kind":"counter","location":"High Quay · Market"},
+  {"entity":"hq-night-optics","name":"Night Optics","kind":"counter","location":"High Quay · Exchange"},
+  {"entity":"hq-shift-supply","name":"Shift Supply","kind":"counter","location":"High Quay · Exchange"},
   {"entity":"lq-food-stand-west","name":"Between the Buns","kind":"counter","location":"Low Quay · Food Court"},
   {"entity":"lq-food-stand-east","name":"Taco Socket","kind":"counter","location":"Low Quay · Food Court"},
   {"entity": "npc-patch", "name": "Patch", "kind": "npc", "location": "Old Town · Alley south of NULL"},

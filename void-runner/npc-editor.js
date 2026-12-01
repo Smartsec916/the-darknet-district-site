@@ -55,7 +55,7 @@
   wear:'Which look the game uses for everyone drawn with this model: none (as made), one of your looks, or a mix (each person keeps one of your looks).'};
  // ---------------------------------------------------------------- who is in the list
  const people=()=>root.VoidDistrictPeople?.npcs?.()||root.VoidDistrictPeople?.NPCS||[];
- function lookOf(id){if(id==='pixel'||id==='neon')return 'npc-'+id;const tea=root.VoidTeaDuo?.PEOPLE?.[id];if(tea)return tea.model;const M=X().MOVABLE[id];if(M)return M.asset;const p=people().find(n=>n.id===id);if(p)return p.model||p.own||p.figure||p.look||null;
+ function lookOf(id){const local=root.VoidHighQuay?.residents.find(p=>p.id===id);if(local)return local.model;if(id==='pixel'||id==='neon')return 'npc-'+id;const tea=root.VoidTeaDuo?.PEOPLE?.[id];if(tea)return tea.model;const M=X().MOVABLE[id];if(M)return M.asset;const p=people().find(n=>n.id===id);if(p)return p.model||p.own||p.figure||p.look||null;
   const MM=root.VoidMilked?.MODELS||{};for(const k in MM)if(MM[k].id===id)return MM[k].asset||MM[k].look||null;if(root.VoidTemple?.MODEL?.id===id)return root.VoidTemple.MODEL.asset||null;return null;}
  const clipsOf=asset=>(root.VoidCrowd?.clips?.[asset]||[]).slice();
  function entries(){const g=S().givers||[],out=[];

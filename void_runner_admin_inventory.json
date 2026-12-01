@@ -528,6 +528,30 @@
         ],
         "points": [
           {
+            "id": "quay-map-apt-high-quay-201",
+            "name": "Meridian House",
+            "kind": "service",
+            "area": "street",
+            "x": 28,
+            "z": -105.5
+          },
+          {
+            "id": "quay-map-apt-high-quay-202",
+            "name": "Argent Court",
+            "kind": "service",
+            "area": "street",
+            "x": -84,
+            "z": 5.5
+          },
+          {
+            "id": "quay-map-apt-high-quay-203",
+            "name": "Crown Terrace",
+            "kind": "service",
+            "area": "street",
+            "x": 84,
+            "z": 6
+          },
+          {
             "id": "quay-map-high-quay-city-outbound-freight",
             "name": "ENTER FREIGHT CUSTOMS",
             "kind": "transit",
@@ -542,6 +566,102 @@
             "area": "street",
             "x": 0,
             "z": -177
+          },
+          {
+            "id": "quay-map-high-quay-city-hq-steam-ledger",
+            "name": "ORDER AT STEAM LEDGER",
+            "kind": "shop",
+            "area": "street",
+            "x": -28,
+            "z": -51.3
+          },
+          {
+            "id": "quay-map-high-quay-city-hq-orchard-grill",
+            "name": "ORDER AT ORCHARD GRILL",
+            "kind": "shop",
+            "area": "street",
+            "x": 28,
+            "z": -49.8
+          },
+          {
+            "id": "quay-map-high-quay-city-hq-night-optics",
+            "name": "SHOP AT NIGHT OPTICS",
+            "kind": "shop",
+            "area": "street",
+            "x": -28,
+            "z": 5.7
+          },
+          {
+            "id": "quay-map-high-quay-city-hq-shift-supply",
+            "name": "SHOP AT SHIFT SUPPLY",
+            "kind": "shop",
+            "area": "street",
+            "x": 28,
+            "z": 7.2
+          },
+          {
+            "id": "quay-map-high-quay-city-mara-argent",
+            "name": "TALK TO MARA ARGENT",
+            "kind": "service",
+            "area": "street",
+            "x": -3,
+            "z": -60
+          },
+          {
+            "id": "quay-map-high-quay-city-oren-slate",
+            "name": "TALK TO OREN SLATE",
+            "kind": "service",
+            "area": "street",
+            "x": 115,
+            "z": 4
+          },
+          {
+            "id": "quay-map-high-quay-city-iona-vale",
+            "name": "TALK TO IONA VALE",
+            "kind": "service",
+            "area": "street",
+            "x": 4,
+            "z": -116
+          },
+          {
+            "id": "quay-map-high-quay-city-vera-kade",
+            "name": "TALK TO VERA KADE",
+            "kind": "service",
+            "area": "street",
+            "x": -6,
+            "z": 52
+          },
+          {
+            "id": "quay-map-high-quay-city-tomas-reed",
+            "name": "TALK TO TOMAS REED",
+            "kind": "service",
+            "area": "street",
+            "x": 109,
+            "z": -6
+          },
+          {
+            "id": "quay-map-high-quay-city-selene-moss",
+            "name": "TALK TO SELENE MOSS",
+            "kind": "service",
+            "area": "street",
+            "x": -59,
+            "z": 4
+          },
+          {
+            "id": "quay-map-high-quay-city-astrid-wren",
+            "name": "TALK TO ASTRID WREN",
+            "kind": "service",
+            "area": "street",
+            "x": -112,
+            "z": 6
+          },
+          {
+            "id": "quay-map-high-quay-city-lucan-grey",
+            "name": "TALK TO LUCAN GREY",
+            "kind": "service",
+            "area": "street",
+            "x": 57,
+            "z": 53
           },
           {
             "id": "quay-map-central-avenue",
@@ -795,6 +915,13 @@
         "draft": false,
         "group": "district"
       },
+      "astrid-wren": {
+        "name": "Astrid Wren",
+        "canTalk": true,
+        "players": true,
+        "draft": true,
+        "group": "district"
+      },
       "vr-ava": {
         "name": "Ava",
         "canTalk": false,
@@ -928,6 +1055,13 @@
         "draft": false,
         "group": "district"
       },
+      "iona-vale": {
+        "name": "Iona Vale",
+        "canTalk": true,
+        "players": true,
+        "draft": true,
+        "group": "district"
+      },
       "jonah-pike": {
         "name": "Jonah Pike",
         "canTalk": false,
@@ -963,6 +1097,13 @@
         "draft": true,
         "group": "district"
       },
+      "lucan-grey": {
+        "name": "Lucan Grey",
+        "canTalk": true,
+        "players": true,
+        "draft": true,
+        "group": "district"
+      },
       "lumi-ashby": {
         "name": "Lumi Ashby",
         "canTalk": false,
@@ -977,6 +1118,13 @@
         "draft": false,
         "group": "district"
       },
+      "mara-argent": {
+        "name": "Mara Argent",
+        "canTalk": true,
+        "players": true,
+        "draft": true,
+        "group": "district"
+      },
       "vr-nadia": {
         "name": "Nadia",
         "canTalk": false,
@@ -986,6 +1134,13 @@
       },
       "nyx-district": {
         "name": "Nyx",
+        "canTalk": true,
+        "players": true,
+        "draft": true,
+        "group": "district"
+      },
+      "oren-slate": {
+        "name": "Oren Slate",
         "canTalk": true,
         "players": true,
         "draft": true,
@@ -1003,6 +1158,13 @@
         "canTalk": false,
         "players": false,
         "draft": false,
+        "group": "district"
+      },
+      "selene-moss": {
+        "name": "Selene Moss",
+        "canTalk": true,
+        "players": true,
+        "draft": true,
         "group": "district"
       },
       "vr-seren": {
@@ -1033,6 +1195,13 @@
         "draft": true,
         "group": "district"
       },
+      "tomas-reed": {
+        "name": "Tomas Reed",
+        "canTalk": true,
+        "players": true,
+        "draft": true,
+        "group": "district"
+      },
       "vr-una": {
         "name": "Una",
         "canTalk": false,
@@ -1045,6 +1214,13 @@
         "canTalk": false,
         "players": false,
         "draft": false,
+        "group": "district"
+      },
+      "vera-kade": {
+        "name": "Vera Kade",
+        "canTalk": true,
+        "players": true,
+        "draft": true,
         "group": "district"
       },
       "vr-base-f": {
@@ -1344,6 +1520,9 @@
       "high-quay-station",
       "quay-greenhouse-rail",
       "quay-solar-rail",
+      "quay-map-apt-high-quay-201",
+      "quay-map-apt-high-quay-202",
+      "quay-map-apt-high-quay-203",
       "quay-map-quay-freight-apron-yard-exit",
       "quay-map-quay-freight-apron-hub-entry",
       "quay-map-quay-freight-apron-vehicle-inspection",
@@ -1374,6 +1553,18 @@
       "quay-map-high-quay-warehouse-vanta-rose-dispatch",
       "quay-map-high-quay-city-outbound-freight",
       "quay-map-high-quay-city-outbound-rail",
+      "quay-map-high-quay-city-hq-steam-ledger",
+      "quay-map-high-quay-city-hq-orchard-grill",
+      "quay-map-high-quay-city-hq-night-optics",
+      "quay-map-high-quay-city-hq-shift-supply",
+      "quay-map-high-quay-city-mara-argent",
+      "quay-map-high-quay-city-oren-slate",
+      "quay-map-high-quay-city-iona-vale",
+      "quay-map-high-quay-city-vera-kade",
+      "quay-map-high-quay-city-tomas-reed",
+      "quay-map-high-quay-city-selene-moss",
+      "quay-map-high-quay-city-astrid-wren",
+      "quay-map-high-quay-city-lucan-grey",
       "quay-map-high-quay-rail-security-arrivals-platform",
       "quay-map-high-quay-rail-security-depart-for-solar",
       "quay-map-high-quay-station-high-quay-station-gate",
@@ -1645,6 +1836,7 @@
       "npc-fish",
       "npc-fixer",
       "npc-hacker",
+      "npc-iona-vale",
       "npc-iris",
       "npc-jonah",
       "npc-kai",
@@ -1654,6 +1846,7 @@
       "npc-lookout",
       "npc-luna",
       "npc-mags",
+      "npc-mara-argent",
       "npc-medic",
       "npc-merc",
       "npc-milked-auburn",
@@ -1664,6 +1857,7 @@
       "npc-nyx",
       "npc-office-f",
       "npc-office-m",
+      "npc-oren-slate",
       "npc-outskirts-f",
       "npc-outskirts-m",
       "npc-patch",
@@ -18965,7 +19159,10 @@
         "apt-low-quay-118": null,
         "apt-low-quay-105": null,
         "apt-low-quay-115": null,
-        "apt-low-quay-117": null
+        "apt-low-quay-117": null,
+        "apt-high-quay-201": "port",
+        "apt-high-quay-202": null,
+        "apt-high-quay-203": null
       }
     }
   },
@@ -19506,6 +19703,18 @@
         "hair": false,
         "hats": []
       },
+      "npc-iona-vale": {
+        "licensed": false,
+        "street": false,
+        "whole": true,
+        "parts": [],
+        "colours": [
+          "*"
+        ],
+        "gear": null,
+        "hair": false,
+        "hats": []
+      },
       "npc-iris": {
         "licensed": false,
         "street": false,
@@ -19603,6 +19812,18 @@
         "hats": []
       },
       "npc-mags": {
+        "licensed": false,
+        "street": false,
+        "whole": true,
+        "parts": [],
+        "colours": [
+          "*"
+        ],
+        "gear": null,
+        "hair": false,
+        "hats": []
+      },
+      "npc-mara-argent": {
         "licensed": false,
         "street": false,
         "whole": true,
@@ -19723,6 +19944,18 @@
         "hats": []
       },
       "npc-office-m": {
+        "licensed": false,
+        "street": false,
+        "whole": true,
+        "parts": [],
+        "colours": [
+          "*"
+        ],
+        "gear": null,
+        "hair": false,
+        "hats": []
+      },
+      "npc-oren-slate": {
         "licensed": false,
         "street": false,
         "whole": true,
@@ -36500,6 +36733,408 @@
           }
         }
       },
+      "npc-iona-vale": {
+        "licensed": false,
+        "walk": true,
+        "adultOk": true,
+        "movable": {
+          "actions": [
+            "wait",
+            "idle",
+            "watch",
+            "talk",
+            "walk-on"
+          ],
+          "animationLists": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            72,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55,
+            56,
+            57,
+            58,
+            59,
+            60,
+            61,
+            62,
+            63,
+            64,
+            65,
+            66,
+            67,
+            68,
+            69,
+            70
+          ],
+          "pathOnly": [
+            "walk-on"
+          ]
+        },
+        "gestures": [
+          "idle",
+          "watch",
+          "talk",
+          "ac-sit-bench-1",
+          "ac-sit-bench-4",
+          "ac-stand-curve-2",
+          "ac-stand-curve-3",
+          "ac-ground-pose-2",
+          "ac-ground-pose-3",
+          "ac-ground-pose-4",
+          "ac-sensual-dance-3",
+          "ac-sensual-movement-1",
+          "ac-3sit-chat-g1-f1",
+          "ac-3sit-chat-drink-g2-f2",
+          "ac-3sit-chat-drink-g2-f3",
+          "ac-cuddle-kiss-f",
+          "ac-sit-cuddle-hug-f"
+        ],
+        "escort": {
+          "stops": [],
+          "stopsByArea": {
+            "avenue": [],
+            "oldtown": [],
+            "far-south": [],
+            "outskirts": [],
+            "port": [],
+            "district": [],
+            "milked": [],
+            "underground": [],
+            "corporate": [],
+            "temple": []
+          },
+          "cab": false,
+          "into": true,
+          "restrictedRooms": true,
+          "reach": {
+            "avenue": [
+              "avenue",
+              "district",
+              "far-south",
+              "oldtown",
+              "outskirts",
+              "port",
+              "underground"
+            ],
+            "oldtown": [
+              "avenue",
+              "district",
+              "far-south",
+              "oldtown",
+              "outskirts",
+              "port",
+              "underground"
+            ],
+            "far-south": [
+              "avenue",
+              "district",
+              "far-south",
+              "oldtown",
+              "outskirts",
+              "port",
+              "underground"
+            ],
+            "outskirts": [
+              "avenue",
+              "district",
+              "far-south",
+              "oldtown",
+              "outskirts",
+              "port",
+              "underground"
+            ],
+            "port": [
+              "avenue",
+              "district",
+              "far-south",
+              "oldtown",
+              "outskirts",
+              "port",
+              "underground"
+            ],
+            "district": [
+              "avenue",
+              "district",
+              "far-south",
+              "oldtown",
+              "outskirts",
+              "port",
+              "underground"
+            ],
+            "milked": [
+              "milked"
+            ],
+            "underground": [
+              "avenue",
+              "district",
+              "far-south",
+              "oldtown",
+              "outskirts",
+              "port",
+              "underground"
+            ],
+            "corporate": [
+              "corporate"
+            ],
+            "temple": [
+              "temple"
+            ]
+          }
+        },
+        "adult": {
+          "movable": {
+            "actions": [
+              "wait",
+              "idle",
+              "watch",
+              "talk",
+              "walk-on"
+            ],
+            "animationLists": [
+              0,
+              71,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              72,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              22,
+              23,
+              24,
+              25,
+              26,
+              27,
+              28,
+              29,
+              30,
+              31,
+              32,
+              33,
+              34,
+              35,
+              36,
+              37,
+              38,
+              39,
+              40,
+              41,
+              42,
+              43,
+              44,
+              45,
+              46,
+              47,
+              48,
+              49,
+              50,
+              51,
+              52,
+              53,
+              54,
+              55,
+              56,
+              57,
+              58,
+              59,
+              60,
+              61,
+              62,
+              63,
+              64,
+              65,
+              66,
+              67,
+              68,
+              69,
+              70
+            ],
+            "pathOnly": [
+              "walk-on"
+            ]
+          },
+          "gestures": [
+            "idle",
+            "watch",
+            "talk",
+            "ac-sit-bench-1",
+            "ac-sit-bench-4",
+            "ac-stand-curve-2",
+            "ac-stand-curve-3",
+            "ac-ground-pose-2",
+            "ac-ground-pose-3",
+            "ac-ground-pose-4",
+            "ac-sensual-dance-3",
+            "ac-sensual-movement-1",
+            "ac-3sit-chat-g1-f1",
+            "ac-3sit-chat-drink-g2-f2",
+            "ac-3sit-chat-drink-g2-f3",
+            "ac-cuddle-kiss-f",
+            "ac-sit-cuddle-hug-f"
+          ],
+          "escort": {
+            "stops": [],
+            "stopsByArea": {
+              "avenue": [],
+              "oldtown": [],
+              "far-south": [],
+              "outskirts": [],
+              "port": [],
+              "district": [],
+              "milked": [],
+              "underground": [],
+              "corporate": [],
+              "temple": []
+            },
+            "cab": false,
+            "into": true,
+            "restrictedRooms": false,
+            "reach": {
+              "avenue": [
+                "avenue",
+                "district",
+                "far-south",
+                "oldtown",
+                "outskirts",
+                "port",
+                "underground"
+              ],
+              "oldtown": [
+                "avenue",
+                "district",
+                "far-south",
+                "oldtown",
+                "outskirts",
+                "port",
+                "underground"
+              ],
+              "far-south": [
+                "avenue",
+                "district",
+                "far-south",
+                "oldtown",
+                "outskirts",
+                "port",
+                "underground"
+              ],
+              "outskirts": [
+                "avenue",
+                "district",
+                "far-south",
+                "oldtown",
+                "outskirts",
+                "port",
+                "underground"
+              ],
+              "port": [
+                "avenue",
+                "district",
+                "far-south",
+                "oldtown",
+                "outskirts",
+                "port",
+                "underground"
+              ],
+              "district": [
+                "avenue",
+                "district",
+                "far-south",
+                "oldtown",
+                "outskirts",
+                "port",
+                "underground"
+              ],
+              "milked": [
+                "milked"
+              ],
+              "underground": [
+                "avenue",
+                "district",
+                "far-south",
+                "oldtown",
+                "outskirts",
+                "port",
+                "underground"
+              ],
+              "corporate": [
+                "corporate"
+              ],
+              "temple": [
+                "temple"
+              ]
+            }
+          }
+        }
+      },
       "npc-iris": {
         "licensed": false,
         "walk": true,
@@ -40000,6 +40635,408 @@
           }
         }
       },
+      "npc-mara-argent": {
+        "licensed": false,
+        "walk": true,
+        "adultOk": true,
+        "movable": {
+          "actions": [
+            "wait",
+            "idle",
+            "watch",
+            "talk",
+            "walk-on"
+          ],
+          "animationLists": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            72,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55,
+            56,
+            57,
+            58,
+            59,
+            60,
+            61,
+            62,
+            63,
+            64,
+            65,
+            66,
+            67,
+            68,
+            69,
+            70
+          ],
+          "pathOnly": [
+            "walk-on"
+          ]
+        },
+        "gestures": [
+          "idle",
+          "watch",
+          "talk",
+          "ac-sit-bench-1",
+          "ac-sit-bench-4",
+          "ac-stand-curve-2",
+          "ac-stand-curve-3",
+          "ac-ground-pose-2",
+          "ac-ground-pose-3",
+          "ac-ground-pose-4",
+          "ac-sensual-dance-3",
+          "ac-sensual-movement-1",
+          "ac-3sit-chat-g1-f1",
+          "ac-3sit-chat-drink-g2-f2",
+          "ac-3sit-chat-drink-g2-f3",
+          "ac-cuddle-kiss-f",
+          "ac-sit-cuddle-hug-f"
+        ],
+        "escort": {
+          "stops": [],
+          "stopsByArea": {
+            "avenue": [],
+            "oldtown": [],
+            "far-south": [],
+            "outskirts": [],
+            "port": [],
+            "district": [],
+            "milked": [],
+            "underground": [],
+            "corporate": [],
+            "temple": []
+          },
+          "cab": false,
+          "into": true,
+          "restrictedRooms": true,
+          "reach": {
+            "avenue": [
+              "avenue",
+              "district",
+              "far-south",
+              "oldtown",
+              "outskirts",
+              "port",
+              "underground"
+            ],
+            "oldtown": [
+              "avenue",
+              "district",
+              "far-south",
+              "oldtown",
+              "outskirts",
+              "port",
+              "underground"
+            ],
+            "far-south": [
+              "avenue",
+              "district",
+              "far-south",
+              "oldtown",
+              "outskirts",
+              "port",
+              "underground"
+            ],
+            "outskirts": [
+              "avenue",
+              "district",
+              "far-south",
+              "oldtown",
+              "outskirts",
+              "port",
+              "underground"
+            ],
+            "port": [
+              "avenue",
+              "district",
+              "far-south",
+              "oldtown",
+              "outskirts",
+              "port",
+              "underground"
+            ],
+            "district": [
+              "avenue",
+              "district",
+              "far-south",
+              "oldtown",
+              "outskirts",
+              "port",
+              "underground"
+            ],
+            "milked": [
+              "milked"
+            ],
+            "underground": [
+              "avenue",
+              "district",
+              "far-south",
+              "oldtown",
+              "outskirts",
+              "port",
+              "underground"
+            ],
+            "corporate": [
+              "corporate"
+            ],
+            "temple": [
+              "temple"
+            ]
+          }
+        },
+        "adult": {
+          "movable": {
+            "actions": [
+              "wait",
+              "idle",
+              "watch",
+              "talk",
+              "walk-on"
+            ],
+            "animationLists": [
+              0,
+              71,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              72,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              22,
+              23,
+              24,
+              25,
+              26,
+              27,
+              28,
+              29,
+              30,
+              31,
+              32,
+              33,
+              34,
+              35,
+              36,
+              37,
+              38,
+              39,
+              40,
+              41,
+              42,
+              43,
+              44,
+              45,
+              46,
+              47,
+              48,
+              49,
+              50,
+              51,
+              52,
+              53,
+              54,
+              55,
+              56,
+              57,
+              58,
+              59,
+              60,
+              61,
+              62,
+              63,
+              64,
+              65,
+              66,
+              67,
+              68,
+              69,
+              70
+            ],
+            "pathOnly": [
+              "walk-on"
+            ]
+          },
+          "gestures": [
+            "idle",
+            "watch",
+            "talk",
+            "ac-sit-bench-1",
+            "ac-sit-bench-4",
+            "ac-stand-curve-2",
+            "ac-stand-curve-3",
+            "ac-ground-pose-2",
+            "ac-ground-pose-3",
+            "ac-ground-pose-4",
+            "ac-sensual-dance-3",
+            "ac-sensual-movement-1",
+            "ac-3sit-chat-g1-f1",
+            "ac-3sit-chat-drink-g2-f2",
+            "ac-3sit-chat-drink-g2-f3",
+            "ac-cuddle-kiss-f",
+            "ac-sit-cuddle-hug-f"
+          ],
+          "escort": {
+            "stops": [],
+            "stopsByArea": {
+              "avenue": [],
+              "oldtown": [],
+              "far-south": [],
+              "outskirts": [],
+              "port": [],
+              "district": [],
+              "milked": [],
+              "underground": [],
+              "corporate": [],
+              "temple": []
+            },
+            "cab": false,
+            "into": true,
+            "restrictedRooms": false,
+            "reach": {
+              "avenue": [
+                "avenue",
+                "district",
+                "far-south",
+                "oldtown",
+                "outskirts",
+                "port",
+                "underground"
+              ],
+              "oldtown": [
+                "avenue",
+                "district",
+                "far-south",
+                "oldtown",
+                "outskirts",
+                "port",
+                "underground"
+              ],
+              "far-south": [
+                "avenue",
+                "district",
+                "far-south",
+                "oldtown",
+                "outskirts",
+                "port",
+                "underground"
+              ],
+              "outskirts": [
+                "avenue",
+                "district",
+                "far-south",
+                "oldtown",
+                "outskirts",
+                "port",
+                "underground"
+              ],
+              "port": [
+                "avenue",
+                "district",
+                "far-south",
+                "oldtown",
+                "outskirts",
+                "port",
+                "underground"
+              ],
+              "district": [
+                "avenue",
+                "district",
+                "far-south",
+                "oldtown",
+                "outskirts",
+                "port",
+                "underground"
+              ],
+              "milked": [
+                "milked"
+              ],
+              "underground": [
+                "avenue",
+                "district",
+                "far-south",
+                "oldtown",
+                "outskirts",
+                "port",
+                "underground"
+              ],
+              "corporate": [
+                "corporate"
+              ],
+              "temple": [
+                "temple"
+              ]
+            }
+          }
+        }
+      },
       "npc-milked-auburn": {
         "licensed": false,
         "walk": false,
@@ -42401,6 +43438,408 @@
             "floor-kneel",
             "floor-cross",
             "floor-knees",
+            "ac-sit-bench-1",
+            "ac-sit-bench-4",
+            "ac-stand-curve-2",
+            "ac-stand-curve-3",
+            "ac-ground-pose-2",
+            "ac-ground-pose-3",
+            "ac-ground-pose-4",
+            "ac-sensual-dance-3",
+            "ac-sensual-movement-1",
+            "ac-3sit-chat-g1-f1",
+            "ac-3sit-chat-drink-g2-f2",
+            "ac-3sit-chat-drink-g2-f3",
+            "ac-cuddle-kiss-f",
+            "ac-sit-cuddle-hug-f"
+          ],
+          "escort": {
+            "stops": [],
+            "stopsByArea": {
+              "avenue": [],
+              "oldtown": [],
+              "far-south": [],
+              "outskirts": [],
+              "port": [],
+              "district": [],
+              "milked": [],
+              "underground": [],
+              "corporate": [],
+              "temple": []
+            },
+            "cab": false,
+            "into": true,
+            "restrictedRooms": false,
+            "reach": {
+              "avenue": [
+                "avenue",
+                "district",
+                "far-south",
+                "oldtown",
+                "outskirts",
+                "port",
+                "underground"
+              ],
+              "oldtown": [
+                "avenue",
+                "district",
+                "far-south",
+                "oldtown",
+                "outskirts",
+                "port",
+                "underground"
+              ],
+              "far-south": [
+                "avenue",
+                "district",
+                "far-south",
+                "oldtown",
+                "outskirts",
+                "port",
+                "underground"
+              ],
+              "outskirts": [
+                "avenue",
+                "district",
+                "far-south",
+                "oldtown",
+                "outskirts",
+                "port",
+                "underground"
+              ],
+              "port": [
+                "avenue",
+                "district",
+                "far-south",
+                "oldtown",
+                "outskirts",
+                "port",
+                "underground"
+              ],
+              "district": [
+                "avenue",
+                "district",
+                "far-south",
+                "oldtown",
+                "outskirts",
+                "port",
+                "underground"
+              ],
+              "milked": [
+                "milked"
+              ],
+              "underground": [
+                "avenue",
+                "district",
+                "far-south",
+                "oldtown",
+                "outskirts",
+                "port",
+                "underground"
+              ],
+              "corporate": [
+                "corporate"
+              ],
+              "temple": [
+                "temple"
+              ]
+            }
+          }
+        }
+      },
+      "npc-oren-slate": {
+        "licensed": false,
+        "walk": true,
+        "adultOk": true,
+        "movable": {
+          "actions": [
+            "wait",
+            "idle",
+            "watch",
+            "talk",
+            "walk-on"
+          ],
+          "animationLists": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            72,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55,
+            56,
+            57,
+            58,
+            59,
+            60,
+            61,
+            62,
+            63,
+            64,
+            65,
+            66,
+            67,
+            68,
+            69,
+            70
+          ],
+          "pathOnly": [
+            "walk-on"
+          ]
+        },
+        "gestures": [
+          "idle",
+          "watch",
+          "talk",
+          "ac-sit-bench-1",
+          "ac-sit-bench-4",
+          "ac-stand-curve-2",
+          "ac-stand-curve-3",
+          "ac-ground-pose-2",
+          "ac-ground-pose-3",
+          "ac-ground-pose-4",
+          "ac-sensual-dance-3",
+          "ac-sensual-movement-1",
+          "ac-3sit-chat-g1-f1",
+          "ac-3sit-chat-drink-g2-f2",
+          "ac-3sit-chat-drink-g2-f3",
+          "ac-cuddle-kiss-f",
+          "ac-sit-cuddle-hug-f"
+        ],
+        "escort": {
+          "stops": [],
+          "stopsByArea": {
+            "avenue": [],
+            "oldtown": [],
+            "far-south": [],
+            "outskirts": [],
+            "port": [],
+            "district": [],
+            "milked": [],
+            "underground": [],
+            "corporate": [],
+            "temple": []
+          },
+          "cab": false,
+          "into": true,
+          "restrictedRooms": true,
+          "reach": {
+            "avenue": [
+              "avenue",
+              "district",
+              "far-south",
+              "oldtown",
+              "outskirts",
+              "port",
+              "underground"
+            ],
+            "oldtown": [
+              "avenue",
+              "district",
+              "far-south",
+              "oldtown",
+              "outskirts",
+              "port",
+              "underground"
+            ],
+            "far-south": [
+              "avenue",
+              "district",
+              "far-south",
+              "oldtown",
+              "outskirts",
+              "port",
+              "underground"
+            ],
+            "outskirts": [
+              "avenue",
+              "district",
+              "far-south",
+              "oldtown",
+              "outskirts",
+              "port",
+              "underground"
+            ],
+            "port": [
+              "avenue",
+              "district",
+              "far-south",
+              "oldtown",
+              "outskirts",
+              "port",
+              "underground"
+            ],
+            "district": [
+              "avenue",
+              "district",
+              "far-south",
+              "oldtown",
+              "outskirts",
+              "port",
+              "underground"
+            ],
+            "milked": [
+              "milked"
+            ],
+            "underground": [
+              "avenue",
+              "district",
+              "far-south",
+              "oldtown",
+              "outskirts",
+              "port",
+              "underground"
+            ],
+            "corporate": [
+              "corporate"
+            ],
+            "temple": [
+              "temple"
+            ]
+          }
+        },
+        "adult": {
+          "movable": {
+            "actions": [
+              "wait",
+              "idle",
+              "watch",
+              "talk",
+              "walk-on"
+            ],
+            "animationLists": [
+              0,
+              71,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              72,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              22,
+              23,
+              24,
+              25,
+              26,
+              27,
+              28,
+              29,
+              30,
+              31,
+              32,
+              33,
+              34,
+              35,
+              36,
+              37,
+              38,
+              39,
+              40,
+              41,
+              42,
+              43,
+              44,
+              45,
+              46,
+              47,
+              48,
+              49,
+              50,
+              51,
+              52,
+              53,
+              54,
+              55,
+              56,
+              57,
+              58,
+              59,
+              60,
+              61,
+              62,
+              63,
+              64,
+              65,
+              66,
+              67,
+              68,
+              69,
+              70
+            ],
+            "pathOnly": [
+              "walk-on"
+            ]
+          },
+          "gestures": [
+            "idle",
+            "watch",
+            "talk",
             "ac-sit-bench-1",
             "ac-sit-bench-4",
             "ac-stand-curve-2",
@@ -62205,6 +63644,7 @@
     ],
     "reserved": [
       "admin",
+      "astrid-wren",
       "attendant",
       "bartender",
       "bishop-hale",
@@ -62217,15 +63657,18 @@
       "elias",
       "halden-reyes",
       "iona",
+      "iona-vale",
       "iris",
       "jonah-pike",
       "juno-vex",
       "kei-navarro",
       "kess",
       "landing-terminal",
+      "lucan-grey",
       "lumi-ashby",
       "mags-oduya",
       "mara",
+      "mara-argent",
       "marcus",
       "mercer",
       "milked-eva",
@@ -62233,6 +63676,7 @@
       "nia",
       "nyx",
       "nyx-district",
+      "oren-slate",
       "rin-takeda",
       "robed-1",
       "robed-2",
@@ -62242,13 +63686,16 @@
       "robed-6",
       "rook",
       "sable-quon",
+      "selene-moss",
       "sol",
       "street-cat",
       "tavi-rourke",
       "tea-associate-1",
       "tea-associate-2",
       "tea-host",
+      "tomas-reed",
       "v1-translator",
+      "vera-kade",
       "vr-ava",
       "vr-base-f",
       "vr-base-m",
@@ -62287,6 +63734,68 @@
           "mode": "always",
           "from": "00:00",
           "to": "00:00",
+          "apartmentAccess": {
+            "mode": "locked"
+          }
+        }
+      }
+    },
+    "highQuayHomes": {
+      "mara-argent": {
+        "id": "mara-argent",
+        "name": "Mara Argent",
+        "role": "Capital auditor",
+        "model": "npc-mara-argent",
+        "variant": "orig",
+        "x": -3,
+        "z": -59,
+        "line": "I sign off on the cold-chain figures. Every minute a truck waits at customs costs the greenhouse money.",
+        "residence": {
+          "door": "apt-high-quay-201",
+          "slot": 0,
+          "streetAccess": {
+            "mode": "public"
+          },
+          "apartmentAccess": {
+            "mode": "locked"
+          }
+        }
+      },
+      "oren-slate": {
+        "id": "oren-slate",
+        "name": "Oren Slate",
+        "role": "Freight broker",
+        "model": "npc-oren-slate",
+        "variant": "orig",
+        "x": 115,
+        "z": 5,
+        "line": "An empty return trailer costs just as much in tolls. I always ask dispatch for a backhaul.",
+        "residence": {
+          "door": "apt-high-quay-202",
+          "slot": 0,
+          "streetAccess": {
+            "mode": "public"
+          },
+          "apartmentAccess": {
+            "mode": "locked"
+          }
+        }
+      },
+      "iona-vale": {
+        "id": "iona-vale",
+        "name": "Iona Vale",
+        "role": "Transit architect",
+        "model": "npc-iona-vale",
+        "variant": "orig",
+        "x": 4,
+        "z": -115,
+        "line": "The last train brings the night shift in. Watch this avenue fill up when the platform clears.",
+        "residence": {
+          "door": "apt-high-quay-203",
+          "slot": 0,
+          "streetAccess": {
+            "mode": "public"
+          },
           "apartmentAccess": {
             "mode": "locked"
           }
@@ -63337,6 +64846,30 @@
         "number": 117,
         "x": 0,
         "z": 408.5,
+        "family": "city"
+      },
+      "apt-high-quay-201": {
+        "quarter": "high-quay",
+        "style": "luxury",
+        "number": 201,
+        "x": 28,
+        "z": -103.5,
+        "family": "city"
+      },
+      "apt-high-quay-202": {
+        "quarter": "high-quay",
+        "style": "normal",
+        "number": 202,
+        "x": -84,
+        "z": 7.5,
+        "family": "city"
+      },
+      "apt-high-quay-203": {
+        "quarter": "high-quay",
+        "style": "luxury",
+        "number": 203,
+        "x": 84,
+        "z": 8,
         "family": "city"
       }
     }
@@ -66061,7 +67594,7 @@
       "spawn"
     ]
   },
-  "revision": "50f20ed3ad9a5716",
+  "revision": "ee3b2d13df5b38ce",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -78600,7 +80133,7 @@
     },
     {
       "source": "void-runner/apartments.js",
-      "line": 411,
+      "line": 412,
       "text": "const PATCH_SHIFT={open:600,breakStart:840,breakEnd:900,close:120,x:49.8,z:-79.9,yaw:Math.PI*.5,greetingCooldown:60};",
       "kind": "source-reference"
     },
@@ -83616,301 +85149,307 @@
     },
     {
       "source": "void-runner/mission-givers.js",
-      "line": 15,
-      "text": "admin:{name:'Admin',group:D,say:'Admin',where:'The Darknet District, at the store counter (neochinatown.js: SPEAK WITH ADMIN).',targets:[{action:'admin'}],layout:'admin',enter:AREA.district,players:true,draft:true,",
+      "line": 16,
+      "text": "...Object.fromEntries((highQuay?.residents||[]).map(p=>[p.id,{name:p.name,group:D,say:p.name,where:p.role+' in High Quay.',model:p.model,targets:[{action:'hq-resident',character:p.id}],enter:{location:'low-quay',walk:highQuay.city,spawn:[p.x,1.68,p.z-2]},players:true,draft:true}])),",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-givers.js",
       "line": 17,
+      "text": "admin:{name:'Admin',group:D,say:'Admin',where:'The Darknet District, at the store counter (neochinatown.js: SPEAK WITH ADMIN).',targets:[{action:'admin'}],layout:'admin',enter:AREA.district,players:true,draft:true,",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/mission-givers.js",
+      "line": 19,
       "text": "dax:{name:'Dax',group:D,say:'dax',where:'The Darknet District, on her current route.',targets:[{action:'district-dax',character:'dax'}],layout:'district-dax',enter:AREA.district,players:true,draft:true},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-givers.js",
-      "line": 18,
+      "line": 20,
       "text": "iris:{name:'Iris',group:D,say:'Iris',where:'The Darknet District, at the store counter beside Admin (neochinatown.js: SPEAK WITH IRIS).',targets:[{action:'district-iris'}],layout:'district-iris',enter:AREA.district,players:true,draft:true,",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-givers.js",
-      "line": 20,
+      "line": 22,
       "text": "bartender:{name:'District bartender',group:D,say:'Bartender',where:'The Darknet District bar and oxygen lounge (neochinatown.js: TALK TO THE BARTENDER). The figure behind the bar is Nyx (district-people.js).',targets:[{action:'district-bar'}],layout:'district-bar',enter:AREA.district,players:true,draft:true},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-givers.js",
-      "line": 21,
+      "line": 23,
       "text": "'nyx-district':{name:'Nyx',group:D,say:'Bartender',where:'Behind the District bar (district-people.js). The same TALK TO THE BARTENDER prompt as the District bartender in the voice list.',targets:[{action:'district-bar'}],layout:'district-bar',enter:AREA.district,players:true,draft:true},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-givers.js",
-      "line": 22,
+      "line": 24,
       "text": "nia:{name:'Nia',group:E,say:'nia',where:'At the entrance to Plug & Play on Low Quay.',targets:[{action:'plugplay-nia',character:'nia'}],layout:'plugplay-nia',enter:AREA.station('low-quay'),players:true,draft:true},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-givers.js",
-      "line": 23,
+      "line": 25,
       "text": "attendant:{name:'Arcade attendant',group:D,say:'Arcade attendant',where:'The Darknet District VR booths. Today the ACCESS VR EXPERIENCES prompt opens the VR menu (vr-core.js); the attendant only speaks if that menu is missing (prologue-integration.js).',targets:[],players:false,draft:false,",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-givers.js",
-      "line": 24,
+      "line": 26,
       "text": "why:'The VR prompt opens the VR menu, not a conversation (needs a code change to talk to the attendant).'},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-givers.js",
-      "line": 25,
+      "line": 27,
       "text": "'landing-terminal':{name:'Landing terminal',group:D,kind:'machine',say:'Landing terminal',where:'The Landing Terminal on the street by Pad 01, The Port (neochinatown.js: terminal).',targets:[{action:'terminal'}],layout:'terminal',enter:AREA.street('port'),players:true,draft:true,",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-givers.js",
-      "line": 27,
+      "line": 29,
       "text": "'milked-eva':{name:'Eva',group:D,say:'milked-eva',where:'Milked reception, Far South (milked-integration.js: Eva). Main Street south through the South Gate.',targets:[{action:'milked-eva'}],layout:'milked-eva',enter:AREA.milked,players:true,draft:true,",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-givers.js",
-      "line": 29,
+      "line": 31,
       "text": "'milked-fish':{name:'Fish',group:D,say:'milked-fish',where:'Milked, Far South (milked-integration.js: Fish).',targets:[{action:'milked-fish'}],layout:'milked-fish',enter:AREA.milked,players:true,draft:true,note:'Draft play starts on Far South’s street; walk into Milked. Provisional voice.'},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-givers.js",
-      "line": 30,
+      "line": 32,
       "text": "'zen-zephyr':{name:'Zen Zephyr',group:D,say:'zen-zephyr',where:'Zen Zephyr’s Temple, past the East Gate (temple.js: SPEAK WITH ZEN ZEPHYR).',targets:[{action:'temple-monk'}],enter:AREA.temple,players:true,draft:true,",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-givers.js",
-      "line": 34,
+      "line": 36,
       "text": "'v1-translator':{name:'V1 translation',group:D,kind:'device',say:'v1-translator',where:'The player\\u2019s V1 device: translates what is said in another language, in the speaker\\u2019s own voice.',targets:[],players:false,draft:false,",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-givers.js",
-      "line": 37,
+      "line": 39,
       "text": "'juno-vex':{name:'Juno Vex',group:D,say:'Juno Vex',where:'NULL, at the bar talking with Halden Reyes, checking her device (ncz-nightclub.js).',targets:[],photo:true,place:'null',players:false,draft:false,",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-givers.js",
-      "line": 40,
+      "line": 42,
       "text": "'halden-reyes':{name:'Halden Reyes',group:D,say:'Halden Reyes',where:'NULL, at the bar talking with Juno Vex (ncz-nightclub.js).',targets:[],photo:true,place:'null',players:false,draft:false,",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-givers.js",
-      "line": 44,
+      "line": 46,
       "text": "'tea-associate-1':{name:'Associate 1',group:D,say:'Associate 1',where:'The underground tea house (under-tea-room), placed by Mission 004 (mission cast).',targets:[],photo:true,place:'under-tea-room',players:false,draft:false,why:'No TALK prompt: overheard in Mission 004.'},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-givers.js",
-      "line": 45,
+      "line": 47,
       "text": "'tea-associate-2':{name:'Associate 2',group:D,say:'Associate 2',where:'The underground tea house (under-tea-room), placed by Mission 004 (mission cast).',targets:[],photo:true,place:'under-tea-room',players:false,draft:false,why:'No TALK prompt: overheard in Mission 004.'},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-givers.js",
-      "line": 46,
+      "line": 48,
       "text": "'blackrock-associate':{name:'Blackrock associate',group:D,say:'Blackrock associate',where:'The underground fight pit (under-fight-pit), then Far South, placed by Mission 007 (mission cast).',targets:[],photo:true,place:'under-fight-pit',players:false,draft:false,why:'No TALK prompt: watched, photographed and followed in Mission 007.'},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-givers.js",
-      "line": 47,
+      "line": 49,
       "text": "'blackrock-entrance':{name:'Commercial back entrance',group:D,kind:'thing',say:'Commercial back entrance',where:'No. 166, Main Street (Far South): the back entrance the Blackrock associate goes into (Mission 007; a marker the V1 camera identifies).',targets:[],photo:true,place:'far-south',players:false,draft:false,why:'A doorway, not a person: something to photograph.'},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-givers.js",
-      "line": 49,
+      "line": 51,
       "text": "'robed-1':{name:'Blackrock Member 1',group:D,say:'robed-1',where:'The Blackrock Cult Room (cult-room.js): robed figure 1, seen only through the hacked camera feed (Mission 010). Voice: Blackrock Member 1 (Jacob L.), chosen by the owner 20 Nov 2026.',targets:[],players:false,draft:false,why:'Seen only on a camera feed: no TALK prompt.'},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-givers.js",
-      "line": 50,
+      "line": 52,
       "text": "'robed-2':{name:'Blackrock Member 2',group:D,say:'robed-2',where:'The Blackrock Cult Room (cult-room.js): robed figure 2, seen only through the hacked camera feed (Mission 010). Voice: Blackrock Member 2 (Edward Sterling), chosen by the owner 20 Nov 2026.',targets:[],players:false,draft:false,why:'Seen only on a camera feed: no TALK prompt.'},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-givers.js",
-      "line": 51,
+      "line": 53,
       "text": "'robed-3':{name:'Blackrock Member 3',group:D,say:'robed-3',where:'The Blackrock Cult Room (cult-room.js): robed figure 3, seen only through the hacked camera feed (Mission 010). Voice: Blackrock Member 3 (Cole), chosen by the owner 20 Nov 2026.',targets:[],players:false,draft:false,why:'Seen only on a camera feed: no TALK prompt.'},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-givers.js",
-      "line": 52,
+      "line": 54,
       "text": "'robed-4':{name:'Blackrock Member 4',group:D,say:'robed-4',where:'The Blackrock Cult Room (cult-room.js): robed figure 4, seen only through the hacked camera feed (Mission 010). Voice: Blackrock Member 4 (Alex), chosen by the owner 20 Nov 2026.',targets:[],players:false,draft:false,why:'Seen only on a camera feed: no TALK prompt.'},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-givers.js",
-      "line": 53,
+      "line": 55,
       "text": "'robed-5':{name:'Blackrock Member 5',group:D,say:'robed-5',where:'The Blackrock Cult Room (cult-room.js): robed figure 5, seen only through the hacked camera feed (Mission 010). Voice: Blackrock Member 5 (Dean), chosen by the owner 20 Nov 2026.',targets:[],players:false,draft:false,why:'Seen only on a camera feed: no TALK prompt.'},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-givers.js",
-      "line": 54,
+      "line": 56,
       "text": "'robed-6':{name:'Blackrock Member 6',group:D,say:'robed-6',where:'The Blackrock Cult Room (cult-room.js): robed figure 6, seen only through the hacked camera feed (Mission 010). Voice: Blackrock Member 6 (Gareth), chosen by the owner 20 Nov 2026.',targets:[],players:false,draft:false,why:'Seen only on a camera feed: no TALK prompt.'},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-givers.js",
-      "line": 57,
+      "line": 59,
       "text": "'street-cat':{name:'Street cat',group:D,say:'street-cat',where:'The Avenue (or wherever Developer Tools > NPCs places it), the north pavement by the LAUNDRY door (ncz-street-pair.js: PET THE CAT).',targets:[{action:'street-cat',character:'street-cat'}],layout:'street-cat',enter:AREA.street('avenue'),players:true,draft:true,",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-givers.js",
-      "line": 62,
+      "line": 64,
       "text": "'tea-host':{name:'Tea Room Host',group:D,say:'tea-host',where:'The Underground: the tea room, behind the tea station (or wherever Developer Tools > NPCs places him) (npc-made.js: TALK TO TEA ROOM HOST).',targets:[{action:'made-npc',character:'tea-host'}],layout:null,enter:AREA.street('underground'),players:true,draft:true,",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-givers.js",
-      "line": 65,
+      "line": 67,
       "text": "'warehouse-receiver':{name:'Ivo Rusk',group:E,say:'warehouse-receiver',where:'Warehouse 01, west Low Quay. Enter from the canal.',targets:[{action:'quay-receive'}],players:true,draft:true},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-givers.js",
-      "line": 66,
+      "line": 68,
       "text": "rook:{name:'Rook',group:E,say:'rook',where:'Meridian Station, the Dead Channel bar (meridian-interior.js: TALK / ROOK).',targets:[{action:'talk',character:'rook'}],layout:'rook',enter:AREA.station('meridian'),players:false,draft:true,",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-givers.js",
-      "line": 67,
+      "line": 69,
       "text": "reach:'Not in the District. Since the missions were removed (17 Nov 2026) nothing gives a District player a ship, so nobody reaches Meridian until a mission grants a ship (GRANT SHIP). Talking to him otherwise runs his older freight conversation.'},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-givers.js",
-      "line": 68,
+      "line": 70,
       "text": "nyx:{name:'Nyx',group:E,say:'nyx',where:'Meridian Station, the Dead Channel bar (meridian-interior.js: TALK / NYX).',targets:[{action:'talk',character:'nyx'}],layout:'nyx',enter:AREA.station('meridian'),players:false,draft:true,",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-givers.js",
-      "line": 70,
+      "line": 72,
       "text": "mara:{name:'Mara',group:E,say:'mara',where:'Vesper, the Ward Freight workshop of the old opening (opening-data.js, station-layouts.js).',targets:[{action:'talk',character:'mara'},{action:'opening-mara'}],enter:AREA.station('vesper'),players:false,draft:true,",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-givers.js",
-      "line": 71,
+      "line": 73,
       "text": "reach:'Not in the District. Vesper is on a District campaign’s list of known places, so a player with a ship (once a mission grants one) can fly there; what she says there today is her old opening scene. Not checked with a draft mission in a browser.'},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-givers.js",
-      "line": 72,
+      "line": 74,
       "text": "elias:{name:'Elias Ward',group:E,kind:'recording',say:'elias',where:'Vesper: an archived recording (PLAY ARCHIVE), not a person.',targets:[],players:false,draft:false,why:'A recording cannot hand over a mission (needs a code change).'},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-givers.js",
-      "line": 73,
+      "line": 75,
       "text": "elara:{name:'Dr. Elara Voss',group:E,say:'Dr. Elara Voss',where:'The Vigil, Cantor System (station-layouts.js: TALK / DR. ELARA VOSS).',targets:[{action:'talk',character:'elara'}],layout:'elara',enter:AREA.station('vigil'),players:false,draft:true,",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-givers.js",
-      "line": 75,
+      "line": 77,
       "text": "marcus:{name:'Marcus Vale',group:E,say:'Marcus Vale',where:'Holdfast, Garrow System (station-layouts.js: TALK / MARCUS VALE).',targets:[{action:'talk',character:'marcus'}],layout:'marcus',enter:AREA.station('holdfast'),players:false,draft:true,",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-givers.js",
-      "line": 77,
+      "line": 79,
       "text": "kess:{name:'Dr. Adrian Kess',group:E,say:'Dr. Adrian Kess',where:'The Nexus, the Communion homeworld (planets.js: TALK / DR. ADRIAN KESS).',targets:[{action:'homeworld-talk',character:'kess'}],layout:'kess',enter:AREA.station('nexus'),players:false,draft:true,",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-givers.js",
-      "line": 79,
+      "line": 81,
       "text": "mercer:{name:'Daniel Mercer',group:E,say:'Daniel Mercer',where:'The Natural Order homeworld, Garrow (planets.js: TALK / DANIEL MERCER).',targets:[{action:'homeworld-talk',character:'mercer'}],layout:'mercer',enter:AREA.station('order-homeworld'),players:false,draft:true,",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-givers.js",
-      "line": 81,
+      "line": 83,
       "text": "iona:{name:'Iona Vale',group:E,say:'iona',where:'Rusthaven Port (station-layouts.js: TALK / IONA).',targets:[{action:'talk',character:'iona'}],layout:'iona',enter:AREA.station('rusthaven'),players:false,draft:true,",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-givers.js",
-      "line": 83,
+      "line": 85,
       "text": "sol:{name:'Dr. Sol',group:E,say:'sol',where:'Kepler, the clinic network’s station (station-layouts.js: TALK / DR. SOL).',targets:[{action:'talk',character:'sol'}],layout:'sol',enter:AREA.station('kepler'),players:false,draft:true,",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-givers.js",
-      "line": 103,
+      "line": 105,
       "text": "/* What a step can ask for. supported: the game can run it today (draft play and publish). The others are listed so the owner can plan them; they say \"needs a code change\". */",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-givers.js",
-      "line": 111,
+      "line": 113,
       "text": "{id:'enter',name:'Enter a place',supported:true,needs:'region',note:'Done while the player is inside the place (places.js; a player already inside when the step starts counts). Use “say it as a Comms call” for a call that arrives as they walk in.'},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-givers.js",
-      "line": 114,
+      "line": 116,
       "text": "{id:'send-photo',name:'Send a photo to someone',supported:true,needs:'recipient',note:'In Messages: the player opens the recipient’s conversation, ATTACH, picks the photo, SEND. Only a photo of the chosen person taken during this mission counts. “What is said” is the reply to the right photo; the second set of lines is the reply to any other photo (unlimited tries, no fail). Photos stay on the player’s computer; only what was checked when the photo was taken is used.'},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-givers.js",
-      "line": 117,
+      "line": 119,
       "text": "{id:'hear',name:'Hear what they say',supported:true,note:'The lines below are shown right after the talk step before it; the step is done when the player closes that conversation.'},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-givers.js",
-      "line": 124,
+      "line": 126,
       "text": "{id:'anim',name:'Someone plays an animation',supported:true,needs:'anim',note:'The person you choose does the animation (a shrug, a laugh, looking about …) where they stand, as soon as the step before is done and the conversation is closed; the mission then waits the seconds you set (0 to 30) and goes on to the next step. Only animations that person really has.'},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-givers.js",
-      "line": 133,
+      "line": 135,
       "text": "{id:'overhear',name:'Overhear a conversation (eavesdrop)',supported:true,needs:'observe',note:'While the player stays within the distance (and not too close) the lines play as overheard subtitles, one by one. Walking away pauses it; too close: “they noticed you”, it starts again once the player backs off. Done when the last line is heard. Unlimited tries.'},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-givers.js",
-      "line": 149,
+      "line": 151,
       "text": "{id:'wait',name:'Wait (a number of seconds)',supported:true,needs:'seconds',note:'The mission waits the seconds you set (1 to 600), then goes on to the next step. Optionally only while the player stays within a distance of someone. The clock stops in the pause menu, conversations and the KeyMap, and carries on after a reload.'}];",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-givers.js",
-      "line": 174,
+      "line": 176,
       "text": "{id:'near',name:'When walked near',note:'The mission starts when the player comes within this many feet of the person chosen (4 to 98 ft; 16 ft if not set), without talking to them. Measured from where their TALK prompt is, so it follows people who move (Reverie and Lace). Checked four times a second while the player walks: never in a conversation, a cutscene, the character creator, the pod or the KeyMap. Once only; the missions before it in the tree must be done.'},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-givers.js",
-      "line": 175,
+      "line": 177,
       "text": "{id:'game-time',name:'After in-game time',note:'N in-game hours / minutes after a mission is completed. The in-game clock runs 12 in-game minutes for every real minute of walking or flight with the game on screen (not menus, pause, conversations, a hidden tab or time offline): 6 in-game hours is about 30 minutes of play. Kept in the save, so it carries on after a reload or on another computer (game-clock.js).'}];",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-givers.js",
-      "line": 207,
+      "line": 209,
       "text": "out.push({id,name,say:/^[a-zA-Z][\\w-]{0,63}$/.test(e.say||'')?e.say:id,kind:e.kind||'person',group:e.group,groupText:e.group===D?'in the current District game':'earlier character (not in the District today)',where:e.where,targets:e.targets,layout:e.layout||null,enter:e.enter||null,",
       "kind": "source-reference"
     },
@@ -86112,25 +87651,31 @@
     },
     {
       "source": "void-runner/quay-freight-road.js",
-      "line": 236,
+      "line": 230,
+      "text": "if(p)talk('',[{who:p.name,text:p.line,unvoiced:true}],resume,'BACK',p.role);",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/quay-freight-road.js",
+      "line": 240,
       "text": "talk('',[{who:'Fishing',text:result}],resume,'RETURN TO THE BANK');",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/quay-freight-road.js",
-      "line": 255,
+      "line": 259,
       "text": "if(start===null){start=performance.now();root.VoidRailPA?.say('departure',destination.next,speaker);}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/quay-freight-road.js",
-      "line": 259,
+      "line": 263,
       "text": "if(elapsed>=6000&&!approaching){approaching=true;root.VoidRailPA?.say('approach',destination.next,speaker);}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/quay-freight-road.js",
-      "line": 264,
+      "line": 268,
       "text": "if(walkingLocation?.id===to.to)root.VoidRailPA?.say('arrival',to.next,{x:to.spawn[0]+1,y:2.8,z:to.spawn[2]});",
       "kind": "source-reference"
     },
@@ -88312,9 +89857,9 @@
     "void-runner/anim-library.js": "3c8856db93b375570f00f37993ae04571ae0bdc93dfd66aa609e1b9beedbfa74",
     "void-runner/animation-library.js": "99c052d646d975d912741b99dda7972234fa03a614600cf9cdc7b5c2957281c3",
     "void-runner/apartment-build.js": "6db42f7a6df1d68df515a96fb79e14d000d9dc18e0c6d0654edba7c04ae8957a",
-    "void-runner/apartment-editor.js": "6d5e79bd640c23ace2a457540a08533e743f72026263720603f8a6c38e317c66",
-    "void-runner/apartment-integration.js": "dbe72270e510e51ee5b548f2698fb4679b81a3568ba8c59466140eb62cb7f169",
-    "void-runner/apartments.js": "cbe66ed5f03054f76981470188692a0aebe9cee7b5ca2fe2943b0341e406d6e8",
+    "void-runner/apartment-editor.js": "f91fe6b31bf72056979202ed33f6e118cdff4d726e129c4cb11c97e01ac55bd2",
+    "void-runner/apartment-integration.js": "6042b24e3ab87f372fda8caf1c8872b5829374b4af24bc7023dd53934652633d",
+    "void-runner/apartments.js": "8365be856aa2e7c3d2076aa7c29bd4e340cd4a290c09eb74cae2107192e57a64",
     "void-runner/area-ambience.js": "c16cf52f8a00d04285b5221aa0eb5f7d39909b0ab201da8891006093e566d0f0",
     "void-runner/area-map.js": "f3f3872ab9d5fdbec33fbb2c84d673bfd14ff2f3af3f7c87a1452d230c0865ec",
     "void-runner/asset-endpoint.js": "08cc7eda8021d32c4e17b3c0d36f5ec29b2c09b4e7d3b3282ea1a5959c691581",
@@ -88361,9 +89906,9 @@
     "void-runner/consumable-dashboard.js": "60dfc3121ee67516863c8fce653259b7ab56f6b82dcd36285f861abba6cbfb72",
     "void-runner/consumable-gameplay.js": "9183edf2e4a4fd3747d9cc962aa57be0f170b41fbb9cd8de73c12cb0cb372de7",
     "void-runner/consumable-renderer.js": "b78947437dd2926c92d9620f0b75854306b6579e7134d0777a95834d6220dfda",
-    "void-runner/consumable-spec.js": "7d75d737db749a31d494ade19415d02e2a586ac116fe721b4075b0d2c07e0149",
+    "void-runner/consumable-spec.js": "cb0cef66b22e2b43d45bb697426b965edae3241ee3ae1a757980da058bf81f03",
     "void-runner/consumable-studio.js": "6a2e0b66eb6c2e50b656574b10a4c7e72233d0108ba27812d5e2f4cfe834d1a0",
-    "void-runner/consumables.js": "a185103ee2d39768e96f0f332a57d8a10cc546e8bbd4617799b1800ce1ed4be0",
+    "void-runner/consumables.js": "47658dc680afeae6d8985036b3a1d549a89c4f410d7e9dddb89f112373c80918",
     "void-runner/content.js": "f0a387c90a7359a9f9571dc31f8fac19c26c74f8108380e854a06b1804d7f9dd",
     "void-runner/conversation-history.js": "81244b2e623ec0aa9a0bad40fb6d5705c264b61f790bff8dc5391885f8ccccba",
     "void-runner/conversation-ui.js": "24768521dd4388327e201ef446fd27eb4d91af22b13b4f97d3e94c05dd9dcd1f",
@@ -88373,7 +89918,7 @@
     "void-runner/corporate-security.js": "dab3f0b81984694d41bd7364a2f6ed2f3bd89eeff74b4ef9db493b037220c8e4",
     "void-runner/corporate.js": "44e87ff810126250fb5005ac91f0dd05c0c71ebba394e73b66baf8313492a319",
     "void-runner/crosswalks.js": "69acf44a540a6ba7314d68bf38fa74ad93482ca993629675eae3ca0d8a9a1d60",
-    "void-runner/crowd.js": "42cd144888fc1a9454a9b11993e9110c5ad375646376755d526d963d50370c1d",
+    "void-runner/crowd.js": "bab3c17b1b51ae7ea4fc05b46e3f41d693913ed7c90c8824bd401670ab74af7b",
     "void-runner/cult-room-build.js": "0c214de2d365ced6fb53b49724e2f1e98cd629ab16b3a2981929399237f6efc4",
     "void-runner/cult-room-editor.js": "9b23ec2070f4f29563f029af14e960326abacd20403bf53842c86af8535be865",
     "void-runner/cult-room.js": "e4c485f0586d02c2aae26b5bfb4940f4e8abc434726aa42e9044734565431a1c",
@@ -88437,7 +89982,7 @@
     "void-runner/graphics-prefs.js": "5b0092cbc6e4ed50c21d51bc2856a2caeb0c5957e46cb4415c3f28514d2dd6fe",
     "void-runner/guide-route.js": "db25a16dadf6c3ee3d43f311417c6eba988fedf137c6580e6a396c1ef31bdf60",
     "void-runner/hangar.js": "8ceb40058d57a9eca0ae79632472ec0414928a0c5a12d38ad5f506feba31349e",
-    "void-runner/high-quay.js": "86c908887b97c4dd1313d445a245758d8cc52cd9982a9a6652db774b21beb6db",
+    "void-runner/high-quay.js": "19ef877b2dca00f08db56eb85dfa0f3f135d84815f18637d80f660be0d1b2208",
     "void-runner/homeworld-scenes.js": "5463d4ea8c97fd9db8ce8a47e10d0fd2bcceacf68c64866fd6da2aba960e9312",
     "void-runner/hotel-scores.js": "3ef8f9b4ebf0eb58093a52caf931d4f419943eb76c41d93aa5e0303301390dbc",
     "void-runner/hud-data.js": "fa55712c0156aabca3454ec157145e1ea8e2dc2e5fcdd41b35aee344864e2455",
@@ -88475,7 +90020,7 @@
     "void-runner/mission-content.js": "b6fdb62283ddeb9be1acac0829679186f631fee7d70d674757cf09b8e408eeae",
     "void-runner/mission-editor-guide.js": "9e04141f7f9c444414cbdc9846be4940344aca0d7ca2e236ba81a67cbe19d1cf",
     "void-runner/mission-editor.js": "5e67d485fe4f9732038a6a748938fc258ce421c63dd23128dcf20d9b3312ddbc",
-    "void-runner/mission-givers.js": "6d958634130b168b60e909de9b3aed1d35ad1eb38d6e279ea9bdacfc68a10e9e",
+    "void-runner/mission-givers.js": "15189e0fb0dd2e318dd798c1b7ccf066966f5907c36c4a87e6e8d0270bb50ada",
     "void-runner/mission-guide.js": "b6812937671a2f1584662dbb9169f71cb37cb46e6356217552a4e89f1480c4d5",
     "void-runner/mission-log.js": "4d6fb498b6ebb3777c5cd5807c6ee293b82a61403ff51206cb261e0658dbc936",
     "void-runner/mission-mechanics-editor.js": "ca872c075a00aec311a79f23c56d78966bee0c9e7c3a8b9a2d0e0b45cc7eb458",
@@ -88522,7 +90067,7 @@
     "void-runner/npc-behaviour.js": "6775dd9da8524828963be74a3ec45ba24c0dbd324d86889438a303533f3021db",
     "void-runner/npc-companion-import.js": "0b2421c102f2534e70748579888c98cf42984a82ab540c448d32f58b83d4f131",
     "void-runner/npc-device.js": "2881c25c2e22b0efa4423d61f1c27e2a821cb67d01757c72773d6604a668119e",
-    "void-runner/npc-editor.js": "951184d9ba0495770f3f943fa962de67433d22f7c73dcec7bccbe478fc377557",
+    "void-runner/npc-editor.js": "47e4864c1a7398edba079ffc01a211ded433034f4e9efcb88bfded39faa9f4a7",
     "void-runner/npc-escort-across.js": "a1c21e16ceaf86318ff57077c2f31475645ff02d4bec45816fcf9e97428f5aa4",
     "void-runner/npc-escort-indoors.js": "822721e1aa6390e8746040b3c7956dde5d8228da9c7b6507564ac4ce0f279939",
     "void-runner/npc-escort.js": "98cbd375e54499812db35c2b3f42103012a5cc4b8ff9a5624a86d147eff10bb4",
@@ -88560,10 +90105,10 @@
     "void-runner/prologue-integration.js": "4f9b1b8dd7b36b40569bc97eee05a78c0e8d767ab709d72b664439d81cbadb6c",
     "void-runner/quay-boarding-ramps.js": "0d69b18be440f1c2f4f2bda325943786324a5064f32def40ee2c1934334e4128",
     "void-runner/quay-coastal-rail.js": "d67e33743f17660a9bae18b52d120550389924448bed2478cddbd1940f6d8ffe",
-    "void-runner/quay-freight-art.js": "8ab5ff6615764d3c802d208ca4718e5cc77b370cfd8c4e21c71543fc0b9aae5f",
+    "void-runner/quay-freight-art.js": "e466eb4085e4343361fad98cc734a49d20c122be6d5c4c812fbe109a1daa4ed0",
     "void-runner/quay-freight-jobs.js": "15c0151b35e1d57cc214be7f8d96dbc17dd5e1667ecc3b4e7533d1569da781d3",
-    "void-runner/quay-freight-road.js": "f38bbca3abaceed0f149aac28e634d3bbf06af087d4c3922d74f524497bba706",
-    "void-runner/quay-location-maps.js": "636b4a609f0a1606ae20467273fc8b39a9baef940c0d488d892e561aa3a681b1",
+    "void-runner/quay-freight-road.js": "fabd1a487781bf759b9a720d36a820a303ff0c36fba3e1f062da9fc79de04419",
+    "void-runner/quay-location-maps.js": "4138b2601f6bafe8c97d8a0c86392fc8ee03ea7450e60d01775b139999dd014e",
     "void-runner/quay-north-farms.js": "956c457073d09a5a75642daa5ba68a64f74119aa2ad25fdbbb3a4afb7aa63e2e",
     "void-runner/quay-rail-pa.js": "0423ec110c3563c4ea3140213249d1db0e96fdea21c1ebb379263771129fd1d1",
     "void-runner/quay-rail-underpass.js": "6fc207b1e840bc7a88d0a4768f1bc23d178d40c83bbf4f9994a106f4dd06d083",

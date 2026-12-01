@@ -327,6 +327,18 @@ class ItemTests(unittest.TestCase):
         self.assertFalse(self.post('keycards/access', {'door': unit}).json['allowed'])
         self.assertEqual(self.get('shop/state').json['keycards'], [])
 
+    def test_high_quay_upgrades_old_catalogs_without_replacing_editor_stock(self):
+        original = catalog()
+        custom = copy.deepcopy(next(v for v in items.SEED['vendors'] if v['id'] == 'hq-night-optics'))
+        custom['entries'][0]['price'] = 77
+        original['vendors'].append(custom)
+        upgraded = items._high_quay_defaults(original)
+        self.assertEqual(items.problems(upgraded), [])
+        self.assertEqual(len([v for v in upgraded['vendors'] if v['entity'].startswith('hq-')]), 4)
+        self.assertIn(custom, upgraded['vendors'])
+        self.assertEqual(items._high_quay_defaults(upgraded), upgraded)
+        self.assertEqual(len(original['vendors']), 4)
+
     def test_seed_is_valid_and_matches_the_browser(self):
         self.assertEqual(items.problems(items.SEED), [])
         self.assertEqual(self.client.get(U + 'items/catalog').json['content']['items'][0]['id'], 'sprint-tonic')
@@ -404,6 +416,20 @@ class ItemTests(unittest.TestCase):
         v = {e['item']: e for e in self.get('shop/vendor/vend-drinks').json['entries']}['ghost-circuit']
         self.assertEqual((k['price'], k['stock'], v['price'], v['stock']), (75, 2, 50, 9))
         self.assertEqual(self.get('shop/vendor/nowhere').status_code, 404)
+
+    def test_high_quay_counters_sell_their_listed_goods(self):
+        self.fund('owner', 500)
+        balance = 500
+        for vendor, item in [('hq-steam-ledger', 'hq-sesame-buns'), ('hq-orchard-grill', 'hq-pepper-skewers'),
+                             ('hq-night-optics', 'hq-amber-lens'), ('hq-shift-supply', 'hardcase')]:
+            menu = self.get('shop/vendor/' + vendor)
+            self.assertEqual(menu.status_code, 200)
+            entry = next(e for e in menu.json['entries'] if e['item'] == item)
+            buy = self.buy(vendor=vendor, item=item, credits=balance)
+            self.assertEqual(buy.status_code, 200)
+            balance -= entry['price']
+            self.assertEqual(buy.json['credits'], balance)
+            self.assertEqual(buy.json['stock'], entry['stock'] - 1)
 
     def test_surface_food_stalls_charge_the_listed_price_and_record_stock(self):
         self.fund('owner', 1000)

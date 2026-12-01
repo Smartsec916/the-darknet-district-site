@@ -111,9 +111,109 @@
       }
     },
     {
+      "id": "hq-amber-lens",
+      "name": "Amber Contrast Lens",
+      "description": "A disposable optical film that tints your view amber for one minute.",
+      "category": "substances",
+      "subcategory": "",
+      "kind": "consumable",
+      "icon": "◐",
+      "model": null,
+      "animation": "drink",
+      "price": 28,
+      "stack": 5,
+      "weight": 0.1,
+      "rarity": "common",
+      "status": "published",
+      "cooldown": 0,
+      "consumable": {
+        "effects": [
+          {
+            "id": "tint-wash",
+            "type": "colorShift",
+            "intensity": 1,
+            "delay": 0,
+            "duration": 60,
+            "fadeIn": 2,
+            "fadeOut": 4,
+            "speed": 1,
+            "stacking": "max",
+            "params": {
+              "hue": 8,
+              "hueSpeed": 0,
+              "saturation": 1.15,
+              "contrast": 1.12,
+              "exposure": 0,
+              "invert": 0,
+              "channelSplit": 0.2,
+              "tintHue": 37,
+              "tintAmount": 0.23
+            }
+          }
+        ],
+        "modifiers": []
+      }
+    },
+    {
       "id": "street-supper",
       "name": "Street supper",
       "description": "A hot meal from a NeoChinatown counter. Restores 1% of maximum health per second for 10 seconds.",
+      "category": "food",
+      "subcategory": "",
+      "kind": "consumable",
+      "icon": "♨",
+      "model": null,
+      "animation": "eat",
+      "price": 12,
+      "stack": 5,
+      "weight": 0.1,
+      "rarity": "common",
+      "status": "published",
+      "cooldown": 0,
+      "consumable": {
+        "effects": [],
+        "modifiers": [
+          {
+            "stat": "healthRecovery",
+            "amount": 0.01,
+            "delay": 0,
+            "duration": 10
+          }
+        ]
+      }
+    },
+    {
+      "id": "hq-sesame-buns",
+      "name": "Sesame Steam Buns",
+      "description": "Two black sesame buns from Steam Ledger. Restores 1% of maximum health per second for 10 seconds.",
+      "category": "food",
+      "subcategory": "",
+      "kind": "consumable",
+      "icon": "♨",
+      "model": null,
+      "animation": "eat",
+      "price": 12,
+      "stack": 5,
+      "weight": 0.1,
+      "rarity": "common",
+      "status": "published",
+      "cooldown": 0,
+      "consumable": {
+        "effects": [],
+        "modifiers": [
+          {
+            "stat": "healthRecovery",
+            "amount": 0.01,
+            "delay": 0,
+            "duration": 10
+          }
+        ]
+      }
+    },
+    {
+      "id": "hq-pepper-skewers",
+      "name": "Greenhouse Pepper Skewers",
+      "description": "Charred greenhouse peppers with a tamarind glaze. Restores 1% of maximum health per second for 10 seconds.",
       "category": "food",
       "subcategory": "",
       "kind": "consumable",
@@ -601,6 +701,48 @@
       ]
     },
     {
+      "entity": "hq-steam-ledger",
+      "name": "Steam Ledger",
+      "kind": "counter",
+      "location": "High Quay · Market",
+      "id": "hq-steam-ledger",
+      "entries": [
+        {
+          "item": "hq-sesame-buns",
+          "price": 12,
+          "stock": 40,
+          "maxStock": 40,
+          "restock": {
+            "mode": "interval",
+            "every": 300,
+            "amount": 4
+          },
+          "available": true
+        }
+      ]
+    },
+    {
+      "entity": "hq-orchard-grill",
+      "name": "Orchard Grill",
+      "kind": "counter",
+      "location": "High Quay · Market",
+      "id": "hq-orchard-grill",
+      "entries": [
+        {
+          "item": "hq-pepper-skewers",
+          "price": 12,
+          "stock": 40,
+          "maxStock": 40,
+          "restock": {
+            "mode": "interval",
+            "every": 300,
+            "amount": 4
+          },
+          "available": true
+        }
+      ]
+    },
+    {
       "entity": "lq-food-stand-west",
       "name": "Between the Buns",
       "kind": "counter",
@@ -637,6 +779,84 @@
             "mode": "interval",
             "every": 300,
             "amount": 4
+          },
+          "available": true
+        }
+      ]
+    },
+    {
+      "entity": "hq-night-optics",
+      "name": "Night Optics",
+      "kind": "counter",
+      "location": "High Quay · Exchange",
+      "id": "hq-night-optics",
+      "entries": [
+        {
+          "item": "hq-amber-lens",
+          "price": 28,
+          "stock": 20,
+          "maxStock": 20,
+          "restock": {
+            "mode": "interval",
+            "every": 300,
+            "amount": 2
+          },
+          "available": true
+        },
+        {
+          "item": "street-tint",
+          "price": 15,
+          "stock": 20,
+          "maxStock": 20,
+          "restock": {
+            "mode": "interval",
+            "every": 300,
+            "amount": 2
+          },
+          "available": true
+        }
+      ]
+    },
+    {
+      "entity": "hq-shift-supply",
+      "name": "Shift Supply",
+      "kind": "counter",
+      "location": "High Quay · Exchange",
+      "id": "hq-shift-supply",
+      "entries": [
+        {
+          "item": "sprint-tonic",
+          "price": 40,
+          "stock": 20,
+          "maxStock": 20,
+          "restock": {
+            "mode": "interval",
+            "every": 300,
+            "amount": 2
+          },
+          "available": true
+        },
+        {
+          "item": "wirewake",
+          "price": 45,
+          "stock": 20,
+          "maxStock": 20,
+          "restock": {
+            "mode": "interval",
+            "every": 300,
+            "amount": 2
+          },
+          "available": true
+        },
+        {
+          "item": "hardcase",
+          "price": 65,
+          "stock": 20,
+          "maxStock": 20,
+          "restock": {
+            "mode": "interval",
+            "every": 300,
+            "amount": 2
           },
           "available": true
         }

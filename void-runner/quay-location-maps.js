@@ -17,13 +17,15 @@
    enter:{location:'low-quay',walk:scene,spawn:[x,1.68+floorAt(scene,x,z),z]},kind,src:'quay-location-maps.js'});
  }
  const ids=Object.keys(names);
+ const hq=node?require('./high-quay.js'):root.VoidHighQuay;
+ for(const d of hq.addresses)mark(hq.city,d.id,d.name,...d.front,undefined,'service');
  for(const scene of ids){
   const loc=F.layout(scene);
   for(const item of loc.interactions){
    if(item.action==='quay-fish')continue;
    let [x,,z]=item.position;
    if(item.axis){x-=(item.spawn[0]-x)/3;z-=(item.spawn[2]-z)/3;}
-   mark(scene,scene+'-'+item.id,item.label,x,z);
+   mark(scene,scene+'-'+item.id,item.label,x,z,undefined,item.vendor?'shop':item.character?'service':'transit');
   }
  }
  for(const [scene,u,key,name] of [[city,U.pad,'port','Low Quay Space Port'],[city,U.city,'city','Low Quay'],[green,U.remote,'greenhouse','Greenhouse'],[solar,U.remote,'solar','Solar Panel Area']]){

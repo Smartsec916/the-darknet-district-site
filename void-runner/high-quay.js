@@ -7,6 +7,26 @@
   const x=col*56+28,z=row*56+28,seed=(row+3)*6+col+3;
   blocks.push({x,z,w:34+seed*7%9,d:34+seed*5%8,h:24+seed*37%87+(Math.abs(x)<60&&Math.abs(z)<60?55:0),seed});
  }
+ const frontage=seed=>{const b=blocks[seed];return {x:b.x,z:b.z-b.d/2};};
+ const businesses=[
+  ['hq-steam-ledger','Steam Ledger',14,'food'],['hq-orchard-grill','Orchard Grill',15,'food'],
+  ['hq-night-optics','Night Optics',20,'store'],['hq-shift-supply','Shift Supply',21,'store']
+ ].map(([id,name,seed,kind])=>({id,name,kind,...frontage(seed)}));
+ const addresses=[['Meridian House',9,'luxury'],['Argent Court',19,'normal'],['Crown Terrace',22,'luxury']].map(([name,seed,style],i)=>{
+  const {x,z}=frontage(seed),number=201+i;
+  return {id:'apt-high-quay-'+number,name,number,street:'high-quay',side:'south',quarter:'high-quay',scene:city,style,x,z,n:[0,1],ry:0,front:[x,z-2]};
+ });
+ const residents=[
+  ['mara-argent','Mara Argent','Capital auditor','npc-mara-argent','orig',-3,-59,'I sign off on the cold-chain figures. Every minute a truck waits at customs costs the greenhouse money.'],
+  ['oren-slate','Oren Slate','Freight broker','npc-oren-slate','orig',115,5,'An empty return trailer costs just as much in tolls. I always ask dispatch for a backhaul.'],
+  ['iona-vale','Iona Vale','Transit architect','npc-iona-vale','orig',4,-115,'The last train brings the night shift in. Watch this avenue fill up when the platform clears.'],
+  ['vera-kade','Vera Kade','Exchange director','npc-cyber-exec','orig',-6,53,'The exchange used to close at midnight. Now the solar crews trade on the way home.'],
+  ['tomas-reed','Tomas Reed','Security contractor','npc-security','orig',109,-5,'Cargo inspections are down at the warehouse. Pedestrians have their own entrance.'],
+  ['selene-moss','Selene Moss','Gallery buyer','npc-office-f','warm',-59,5,'The evening light on the waterfront is worth missing a train for.'],
+  ['astrid-wren','Astrid Wren','Portfolio director','npc-executive','orig',-112,7,'Our first office overlooked these docks. Now I have to come down here to see what we actually ship.'],
+  ['lucan-grey','Lucan Grey','Account manager','npc-office-m','orig',57,54,'I take clients to Steam Ledger. Lunch is the only thing here that runs on time.']
+ ].map(([id,name,role,model,variant,x,z,line],i)=>({id,name,role,model,variant,x,z,line,...(i<3?{residence:{door:addresses[i].id,slot:0,streetAccess:{mode:'public'},apartmentAccess:{mode:'locked'}}}:{})}));
+ const homes=Object.fromEntries(residents.filter(p=>p.residence).map(p=>[p.id,p]));
  const wall=(id,x,z,w,d)=>({id,position:[x,2,z],size:[w,4,d]});
  const frontages=[[172,0,Math.PI/2],[0,-171,Math.PI]];
  const cargo=[[-81,-21,12,3.1],[-66,-21,12,3.1],[-79,-16,12,3.1]];
@@ -38,9 +58,13 @@
    door('outbound-rail','ENTER STATION SECURITY',0,-177,station,[0,7.68,-21],0)]:
    [door('arrivals-platform','CLEAR INSPECTION TO HIGH QUAY STATION',0,12,station,[0,1.68,3],0),
     {...rail.highReturn,id:'depart-for-solar',label:'BOARD TO SOLAR PANEL AREA',position:[0,1.68,-12]}];
+  if(town){
+   for(const v of businesses)interactions.push({id:v.id,action:'catalog-vendor',vendor:v.id,label:(v.kind==='food'?'ORDER AT ':'SHOP AT ')+v.name.toUpperCase(),position:[v.x,1.65,v.z-3.3],range:2});
+   for(const p of residents)interactions.push({id:p.id,action:'hq-resident',character:p.id,label:'TALK TO '+p.name.toUpperCase(),position:[p.x,1.65,p.z-1],range:2.5});
+  }
   return {id,planet:id,kind:'planet',location:'low-quay',name:town?'High Quay':'High Quay Rail Customs',bounds:town?[182,182]:[4,14],
    spawn:town?[0,1.68,-161]:[0,1.68,-9],yaw:0,interactions,signs:[],
-   solids:[...wings,...guardSolids(id,h),...(town?blocks.map(b=>wall('high-quay-block-'+b.seed,b.x,b.z,b.w,b.d)):[wall('scanner-left',-3.32,0,1.5,4.8),wall('scanner-right',3.32,0,1.5,4.8)])]};
+   solids:[...(town?[...businesses.map(v=>wall(v.id+'-counter',v.x,v.z-1.6,4,1.2)),...residents.map(p=>wall(p.id,p.x,p.z,.5,.5))]:[]),...wings,...guardSolids(id,h),...(town?blocks.map(b=>wall('high-quay-block-'+b.seed,b.x,b.z,b.w,b.d)):[wall('scanner-left',-3.32,0,1.5,4.8),wall('scanner-right',3.32,0,1.5,4.8)])]};
  }
  function art(id,h,{B,scene,world,box,sign,portal,shaped,lamp,practical,material,steel,concrete,glass,dark,asphalt,amber,materials}){
   const guards=[];
@@ -77,6 +101,33 @@
    }
   }
   if(id===city){
+   for(const v of businesses){
+    const {x,z}=v,food=v.kind==='food';
+    box(steel,x,.55,z-1.6,4,1.1,1.2);box(glass,x,1.14,z-1.65,4.2,.1,1.35);
+    for(const dx of [-2,2])box(steel,x+dx,1.6,z-1.2,.14,3.2,.14);
+    box(dark,x,3.12,z-1.45,4.8,.22,2.7);box(amber,x,3,z-2.81,4.5,.07,.08);
+    sign(v.name.toUpperCase(),x,2.71,z-2.84,4.3,.63);
+    for(const dx of [-1.1,0,1.1]){
+     if(food){const pot=B.MeshBuilder.CreateCylinder(v.id+'-steamer',{diameter:.58,height:.33,tessellation:20},scene);pot.material=steel;pot.parent=world;pot.position.set(x+dx,1.36,z-1.65);}
+     else{box(glass,x+dx,1.49,z-1.7,.82,.59,.6);box(amber,x+dx,1.21,z-2,.8,.035,.04);}
+    }
+    practical(x,2.7,z-1.8);
+   }
+   for(const d of addresses)sign(d.name.toUpperCase(),d.x,3.1,d.z-.38,3.7,.49);
+   const containers=new Map();
+   for(const p of residents){
+    if(!containers.has(p.model))containers.set(p.model,root.VoidAssets.loadContainer({src:root.VoidMadeNPCs.fileOf(p.model)},scene,undefined,'hq-'+p.model));
+    containers.get(p.model).then(container=>{
+     if(world.isDisposed())return;
+     const anchor=new B.TransformNode('hq-resident-'+p.id,scene);anchor.parent=world;anchor.position.set(p.x,0,p.z);anchor.rotation.y=Math.PI;
+     anchor.metadata={character:p.id,name:p.name};
+     const actor=container.instantiateModelsToScene(n=>p.id+'-'+n,false,{doNotInstantiate:true});
+     for(const node of actor.rootNodes)node.parent=anchor;
+     root.VoidAssets.ownInstance(actor,anchor);root.VoidNPCVariants?.apply(anchor,p.model,p.variant);
+     const idle=actor.animationGroups.find(a=>/idle$/i.test(a.name));idle?.start(true);
+    }).catch(e=>console.warn('[High Quay]',p.name,e.message));
+   }
+   world.onDisposeObservable.addOnce(()=>{for(const promise of containers.values())promise.then(c=>c.dispose()).catch(()=>{});});
    box(asphalt,0,-.3,0,365,.6,365);
    for(const b of blocks){
     box(concrete,b.x,.075,b.z,b.w+3,.15,b.d+3);
@@ -173,6 +224,6 @@
   }
   return ()=>{const time=performance.now()*.00065;guards.forEach((g,i)=>g.look(g.yaw+.45*Math.sin(time+i*2.1)));};
  }
- const api={cargo,guardSolids,posts,city,security,station,blocks,warehouseDoor,warehouseFloor,layout,art};
+ const api={businesses,addresses,residents,homes,cargo,guardSolids,posts,city,security,station,blocks,warehouseDoor,warehouseFloor,layout,art};
  if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.VoidHighQuay=api;
 })(globalThis);
