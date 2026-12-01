@@ -30,3 +30,30 @@ test('occupancy never authorizes a new opening or overrides the player seal',()=
 test('only an explicit retreat grant can reopen a sealed openable foot door; ordinary kick cannot',()=>{
  const d={...door,open:0,retreat:.35};assert.equal(doorWantsOpen(d,true,{},[]),true);assert.equal(doorWantsOpen({...d,can:false},true,{},[]),false);assert.equal(doorWantsOpen({...d,foot:false},true,{},[]),false);assert.equal(doorWantsOpen({...d,retreat:0,kick:6},true,{},[]),false);
 });
+
+test('NPC scanner occupancy requires the exact sole mounted actor across all lanes',()=>{
+ const Q=require('../void-runner/ncz-quarters.js'),lane=Q.lane('north:foot-w'),other=Q.lane('north:bay-n'),quarter='oldtown';
+ const {mountedActorOwnsLane,mountedActorInLane}=globalThis.VoidGates;
+ const own=actor(...lane.mid),people=new Map([['iris',own]]);
+ const check=()=>mountedActorOwnsLane(people,Q,quarter,'iris',own.node,lane.key);
+ assert.equal(check(),true);
+ assert.equal(mountedActorInLane(people,Q,quarter),true,'ordinary player occupancy still includes the NPC');
+ assert.equal(mountedActorOwnsLane(people,Q,quarter,'iris',{},lane.key),false);
+ assert.equal(mountedActorOwnsLane(people,Q,quarter,'iris',own.node,other.key),false);
+ people.set('rook',actor(...lane.mid));assert.equal(check(),false);
+ people.set('rook',actor(...other.mid));assert.equal(check(),false,'all lanes must be exclusive');
+ people.set('rook',actor(...other.mid,false));assert.equal(check(),true);
+ people.set('rook',own);assert.equal(check(),false,'duplicate record cannot be excluded by identity alone');
+ people.delete('rook');people.set('iris',actor(...lane.mid));assert.equal(check(),false,'replacement node cannot acquire old authority');
+});
+test('NPC scanner occupancy fails closed for missing sensors, invalid quarter and unavailable actor',()=>{
+ const Q=require('../void-runner/ncz-quarters.js'),lane=Q.lane('north:foot-w'),own=actor(...lane.mid),people=new Map([['iris',own]]);
+ const f=globalThis.VoidGates.mountedActorOwnsLane;
+ assert.equal(f(null,Q,'oldtown','iris',own.node,lane.key),false);
+ assert.equal(f(people,Q,'missing','iris',own.node,lane.key),false);
+ assert.equal(f(people,Q,'oldtown','missing',own.node,lane.key),false);
+ own.node.isEnabled=()=>false;assert.equal(f(people,Q,'oldtown','iris',own.node,lane.key),false);
+ own.node.isEnabled=()=>true;own.node.isDisposed=()=>true;assert.equal(f(people,Q,'oldtown','iris',own.node,lane.key),false);
+ own.node.isDisposed=()=>false;own.esc={st:{ride:'in-cab'}};assert.equal(f(people,Q,'oldtown','iris',own.node,lane.key),false);
+ assert.equal(f(people,{valid:()=>true,laneAt:()=>{throw Error('missing sensor');}},'oldtown','iris',own.node,lane.key),false);
+});

@@ -23,6 +23,23 @@
  }
  // A sealed door alone does not prove that a mounted pedestrian has cleared the lane.
  function mountedActorInLane(people,Q,quarter){return mountedActorPositions(people).some(p=>!!Q.laneAt(p,quarter));}
+ // Read-only exclusive mounted lane occupancy for a future NPC scanner transaction.
+ // The player and scanner controller still have to check doors, traffic and authority separately.
+ function mountedActorOwnsLane(people,Q,quarter,actor,identity,laneKey){
+  try{
+   if(!identity||typeof actor!=='string'||!actor||typeof laneKey!=='string'||!laneKey||!Q.valid(quarter)||typeof people?.get!=='function'||typeof people?.entries!=='function')return false;
+   const selected=people.get(actor),p=mountedActorPosition(selected);
+   if(selected?.node!==identity||!p||Q.laneAt(p,quarter)?.key!==laneKey)return false;
+   let found=false;
+   for(const [id,record] of people.entries()){
+    const pos=mountedActorPosition(record);
+    if(!pos||!Q.laneAt(pos,quarter))continue;
+    if(id!==actor||record.node!==identity||found)return false;
+    found=true;
+   }
+   return found;
+  }catch{return false;}
+ }
  function doorWantsOpen(d,secured,{near=false,strayed=false,inDoorway=false}={},actors=[]){
   const occupied=d.foot&&d.open>.05&&(inDoorway||actors.some(p=>{
    const dx=Math.abs(p.x-d.x),dz=Math.abs(p.z-d.z),along=d.axis==='x'?dz:dx,across=d.axis==='x'?dx:dz;
@@ -286,8 +303,8 @@
     for(const b of sc.beams){if(b.ring){if(b.ring.isEnabled()!==vis){b.ring.setEnabled(vis);b.floorLine.setEnabled(vis);}if(vis){const o=Math.sin(sc.t*1.9+b.phase)*b.reach;b.ring.position.z=b.mid+o;b.floorLine.position.z=b.fmid+o;b.ring.visibility=sc.level;b.floorLine.visibility=sc.level*.6;}}
      else if(b.side){if(b.side.isEnabled()!==vis)b.side.setEnabled(vis);if(vis){b.side.position.z=b.mid+Math.sin(sc.t*2.6+b.phase)*b.reach;b.side.position.y=.75+.55*Math.sin(sc.t*1.7+b.phase);}}}
     if(sc.bar){if(sc.bar.isEnabled()!==vis)sc.bar.setEnabled(vis);if(vis)sc.bar.position.y=sc.h/2+Math.sin(sc.t*2.3)*(sc.h/2-.35);}}}
-  return {tick,doors,scan,quarter,guards,scanners,actorLaneOccupied:()=>mountedActorInLane(actorPeople(),Q,quarter),actorPosition:actor=>{const actorRecord=actorPeople()?.get?.(actor),p=mountedActorPosition(actorRecord);return p?{...p,quarter,identity:actorRecord.node}:null;},stats:()=>({gates:Q.gatesOf(quarter).map(g=>g.id),doors:doorList.length,guards:guards.filter(p=>p.node).length,lights:lights.length}),
+  return {tick,doors,scan,quarter,guards,scanners,actorLaneOccupied:()=>mountedActorInLane(actorPeople(),Q,quarter),actorOwnsLane:(actor,identity,lane)=>mountedActorOwnsLane(actorPeople(),Q,quarter,actor,identity,lane),actorPosition:actor=>{const actorRecord=actorPeople()?.get?.(actor),p=mountedActorPosition(actorRecord);return p?{...p,quarter,identity:actorRecord.node}:null;},stats:()=>({gates:Q.gatesOf(quarter).map(g=>g.id),doors:doorList.length,guards:guards.filter(p=>p.node).length,lights:lights.length}),
    dispose(){if(disposed)return;disposed=true;for(const p of guards){try{p.anim?.dispose?.();}catch{}try{p.robot?.dispose?p.robot.dispose():p.node?.dispose?.();}catch{}}for(const l of lights)l.dispose();for(const n of nodes)try{n.dispose(false,false);}catch{}for(const o of own)try{o.dispose();}catch{}own.length=0;}};
  }
- root.VoidGates={build,mountedActorPositions,mountedActorInLane,doorWantsOpen,get STOP_POST(){return Object.fromEntries(root.VoidQuarters.STOPS.map(s=>[s.id,s.post]));}};
+ root.VoidGates={build,mountedActorPositions,mountedActorInLane,mountedActorOwnsLane,doorWantsOpen,get STOP_POST(){return Object.fromEntries(root.VoidQuarters.STOPS.map(s=>[s.id,s.post]));}};
 })(typeof globalThis!=='undefined'?globalThis:this);
