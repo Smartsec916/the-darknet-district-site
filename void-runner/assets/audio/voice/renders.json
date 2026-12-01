@@ -4979,5 +4979,29 @@
   "textHash": "fd65ed061253",
   "generatedAt": "2026-11-18",
   "runtime": "kokoro-onnx 0.6.1 / onnxruntime 1.31.0"
+ },
+ "sable-volt-10d9c6fa1c": {
+  "configHash": "0a89565d474f",
+  "textHash": "9c778ba7cddb",
+  "generatedAt": "2026-12-01",
+  "runtime": "kokoro-onnx 0.6.1 / onnxruntime 1.31.0"
+ },
+ "sable-volt-551a03b5dc": {
+  "configHash": "0a89565d474f",
+  "textHash": "d34bb7783216",
+  "generatedAt": "2026-12-01",
+  "runtime": "kokoro-onnx 0.6.1 / onnxruntime 1.31.0"
+ },
+ "sable-volt-aa01f577e3": {
+  "configHash": "0a89565d474f",
+  "textHash": "f07fca5596d0",
+  "generatedAt": "2026-12-01",
+  "runtime": "kokoro-onnx 0.6.1 / onnxruntime 1.31.0"
+ },
+ "sable-volt-d4a2685616": {
+  "configHash": "0a89565d474f",
+  "textHash": "12d085eac808",
+  "generatedAt": "2026-12-01",
+  "runtime": "kokoro-onnx 0.6.1 / onnxruntime 1.31.0"
  }
 }

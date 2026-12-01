@@ -12,7 +12,7 @@ def registry_ref(db):
 def npc_units(content):
     result = {}
     housing = inventory()['apartments']
-    characters = {**housing.get('districtPair', {}), **housing.get('highQuayHomes', {}), **((content or {}).get('characters') or {})}
+    characters = {**housing.get('districtPair', {}), **housing.get('residents', {}), **housing.get('highQuayHomes', {}), **((content or {}).get('characters') or {})}
     for npc, character in characters.items():
         home = character.get('residence') or {}
         if home.get('door') and type(home.get('slot')) is int:

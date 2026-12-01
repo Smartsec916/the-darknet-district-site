@@ -739,7 +739,7 @@
   run.signal.throwIfAborted();
   run.cast=new Map(actors);
  }
- async function walkCast(run,destinations,visit){
+ async function walkCast(run,destinations,visit,followPlayer=false){
   const figures=[...run.cast.values()],location=walkingLocation;
   const plans=figures.map((figure,index)=>{
    const start=figure.parent.position,target=destinations[index];
@@ -751,13 +751,19 @@
    const pace=spice ? .97 : walkingHome ? 1.035 : 1;
    return {figure,route,index:0,clip:null,delay:spice ? .48 : 0,pace,phase:spice ? .43 : 0};
   });
-  let last=performance.now(),waiting=false,nextReminder=0;
+  let last=performance.now(),waiting=false,nextReminder=0,lastTarget=followPlayer?{x:walker.x,z:walker.z}:null;
   let reminders=[];
   while(plans.some(plan=>plan.index<plan.route.length)){
    run.signal.throwIfAborted();
    if(walkingLocation!==location)throw new DOMException('Left the walking route','AbortError');
    if(location.part==='hall'&&run.castTransition&&mode==='preparing'){await delay(25,run.signal);continue;}
    const now=performance.now(),dt=Math.min(.1,(now-last)/1000);last=now;
+   if(followPlayer&&Math.hypot(walker.x-lastTarget.x,walker.z-lastTarget.z)>.65){
+    const plan=plans[0],start=plan.figure.parent.position,target=meetingSpot(start);
+    const route=root.VoidNPCEscort.gridRoute(start,target,location.solids,{radius:.32,grid:.5,pad:14});
+    if(route?.length){plan.route=route;plan.index=0;}
+    lastTarget={x:walker.x,z:walker.z};
+   }
    if(visit){
     const gap=Math.max(...figures.map(({parent})=>Math.hypot(parent.position.x-walker.x,parent.position.z-walker.z)));
     waiting=gap>(waiting?visit.resumeDistance:visit.waitDistance);
@@ -770,7 +776,7 @@
     }
     if(plan.delay>0){plan.delay-=dt;continue;}
     if(!plan.clip){
-     plan.clip=play(figure,'Walking',true,plan.pace);
+     plan.clip=play(figure,figure.model==='npc-riva-lux'&&!figure.sourceFile?'walk-f':'Walking',true,plan.pace);
      if(plan.phase)plan.clip.goToFrame(plan.clip.from+(plan.clip.to-plan.clip.from)*plan.phase);
     }
     const p=figure.parent.position,point=route[plan.index],dx=point.x-p.x,dz=point.z-p.z;
@@ -801,7 +807,7 @@
   const A=root.VoidApartments,door=A.door(visit.door);
   if(!door||(door.scene||'neochinatown')!==walkingLocation.id)throw Error('The assigned apartment entrance is unavailable in this build.');
   const rows=A.addressRegistry([...(root.VoidMainStory?.trees?.()||[]),...(root.VoidLiveContent?.env?.trees||[])],
-   {...A.districtPair,...root.VoidLiveContent?.env?.characters});
+   {...A.districtPair,'sable-volt':A.sable,...root.VoidLiveContent?.env?.characters});
   const occupied=A.open().filter(home=>home.door===door.id);
   const record=A.propertyRecord(door,rows.get(door.id));
   const unit=record.units.find(unit=>unit.slot===visit.slot);
@@ -1093,6 +1099,38 @@
    await lines(run,'visit-switch','visit-switch',run.signal,announce,root.VoidChanceEncounter.castExchange(run.graph,{exchanges}));
   }
  }
+ function meetingSpot(from){
+  const dx=from.x-walker.x,dz=from.z-walker.z,d=Math.hypot(dx,dz)||1;
+  return root.VoidNPCEscort.freeSpot({x:walker.x+1.35*dx/d,z:walker.z+1.35*dz/d},walkingLocation.solids,.32);
+ }
+ async function meetPlayer(run,actor){
+  const p=actor.parent.position;
+  while(Math.hypot(p.x-walker.x,p.z-walker.z)>2){
+   await walkCast(run,[meetingSpot(p)],null,true);
+   await delay(25,run.signal);
+  }
+  actor.parent.rotation.y=Math.atan2(walker.x-p.x,walker.z-p.z);
+ }
+ async function keepConversationNear(run,actor,signal){
+  const follow={...run,signal};
+  try{
+   while(!signal.aborted){
+    if(Math.hypot(actor.parent.position.x-walker.x,actor.parent.position.z-walker.z)>2.4)await meetPlayer(follow,actor);
+    else actor.parent.rotation.y=Math.atan2(walker.x-actor.parent.position.x,walker.z-actor.parent.position.z);
+    await delay(180,signal);
+   }
+  }catch(error){if(!signal.aborted)throw error;}
+ }
+ async function rivaClubIntro(run,actor){
+  for(const [x,z,clip,ms] of [[41,-57,'idle',800],[35,-60,'dance-egocentric',4200],[32,-57,'dance-egocentric',3200]]){
+   await walkCast(run,[{x,z}]);play(actor,clip);await delay(ms,run.signal);
+   const p=actor.parent.position,yaw=actor.parent.rotation.y;
+   const angle=Math.atan2(walker.x-p.x,walker.z-p.z)-yaw,delta=Math.atan2(Math.sin(angle),Math.cos(angle));
+   for(let step=1;step<=8;step++){actor.parent.rotation.y=yaw+delta*step/8;await delay(50,run.signal);}
+   await delay(500,run.signal);
+  }
+  await meetPlayer(run,actor);
+ }
  async function castConversation(run,node){
   const actor=(node.speaker&&run.cast.get(node.speaker))||run.cast.values().next().value;
   if(!actor)throw Error('Add a cast member in the editor.');
@@ -1102,6 +1140,9 @@
     await until(()=>typeof walker!=='undefined'&&walker&&
      (Math.hypot(actor.parent.position.x-walker.x,actor.parent.position.z-walker.z)<7||
       meeting&&Math.hypot(meeting.x-walker.x,meeting.z-walker.z)<run.graph.conditions.radius),run.signal);
+    if(run.graph.id==='no-strings'&&actor.model==='npc-riva-lux'&&!actor.sourceFile&&run.cast.size===1){
+     await rivaClubIntro(run,actor);
+    }else{
     const aim={x:walker.x,z:walker.z},angle=walker.yaw||0;
     const targets=[...run.cast.keys()].map((_,i)=>{
      const offset=(i-(run.cast.size-1)/2)*1.15;
@@ -1114,8 +1155,10 @@
      if(dist(a,targets[1])+dist(b,targets[0])<dist(a,targets[0])+dist(b,targets[1]))targets.reverse();
     }
     await walkCast(run,targets);
+    }
     if(run.graph.conditions.consumeOnApproach){const end=run.graph.nodes.find(n=>n.kind==='end');await finishOutcome(run,end.id);run.consumed=true;}
    }else if(node.waitForPlayer!==false)await until(()=>typeof walker!=='undefined'&&walker&&Math.hypot(actor.parent.position.x-walker.x,actor.parent.position.z-walker.z)<=2.75,run.signal);
+   if(run.graph.id==='no-strings'&&node.id==='invite')await meetPlayer(run,actor);
    if(node.host)run.host=node.host;
    if(node.visit)await visitCastHome(run,node.visit);
    if(node.gathering)await castGathering(run,node.gathering);
@@ -1156,7 +1199,13 @@
    if(node.kind==='choice'){
     if(!run.lace&&node.speaker==='lace'&&run.graph.residence){run.holds=true;await flat(run,true);}
     const exit=run.lace&&node.edges.find(e=>run.graph.nodes.some(n=>n.id===e.to&&n.kind==='end'&&n.id==='leave'));
-    choice=await prompt(run,node.name,node.edges.map(e=>e.label),exit?.label,!!run.lace&&node.speaker==='lace');
+    const riva=run.graph.id==='no-strings'&&node.id==='answer'&&run.cast.get('riva-lux');
+    if(riva)await meetPlayer(run,riva);
+    const follow=new AbortController();
+    try{
+     const answer=prompt(run,node.name,node.edges.map(e=>e.label),exit?.label,!!run.lace&&node.speaker==='lace');
+     choice=riva?await Promise.race([answer,keepConversationNear(run,riva,AbortSignal.any([follow.signal,run.signal]))]):await answer;
+    }finally{follow.abort();}
     if(run.lace&&node.speaker==='lace'&&choice!==exit?.label&&!run.alreadyPlayedRemaining)await lines(run,'arrival','remaining');
     run.alreadyPlayedRemaining=false;
    }

@@ -42,12 +42,16 @@ function renderMainMenu() {
     );
 }
 
+function saveTimeLabel(value) {
+  const ms=typeof value==='number'&&value>0?(value<1e11?value*1000:value):NaN;
+  return Number.isFinite(new Date(ms).getTime())?'Saved '+new Date(ms).toLocaleString(undefined,{year:'numeric',month:'short',day:'numeric',hour:'numeric',minute:'2-digit',second:'2-digit',timeZoneName:'short'}):'Save time unavailable';
+}
 function saveDescription(s) {
   const mission = C.allContracts.find(m => m.id === s.contract);
-  if(s.story?.flags?.missionPool === 'closed') return 'NeoChinatown · Outside The Darknet District' + (s.savedAt ? '<br>Saved ' + escapeText(new Date(s.savedAt).toLocaleString()) : '');
+  if(s.story?.flags?.missionPool === 'closed') return 'NeoChinatown · Outside The Darknet District' + ('<br>' + escapeText(saveTimeLabel(s.savedAt)));
   return escapeText((s.quest === 'inheritance' ? 'Vesper workshop' : C.stations[s.location]?.name || s
       .location) + ' · ' + VoidShips.get(s).name + ' · ' + (mission?.name || s.quest.replaceAll('-', ' '))) +
-    (s.savedAt ? '<br>Saved ' + escapeText(new Date(s.savedAt).toLocaleString()) : '');
+    ('<br>' + escapeText(saveTimeLabel(s.savedAt)));
 }
 title = function() {
   VoidMenu.returnTo = null;
@@ -132,7 +136,7 @@ function bindingsPage() {
 
 function loadMenu() {
   menuShell('load',
-    `<section class="settings-panel menu-confirm"><h1 tabindex="-1">Load campaign</h1>${hasSave?'<p>'+saveDescription(state)+'</p>'+button('LOAD LOCAL CAMPAIGN','menu-load-local'):'<p>No local campaign saved.</p>'}${window.VoidAccount?.user?button('ACCOUNT CLOUD SAVES','menu-account',true):''}${button('BACK','menu-back',true)}</section>`
+    `<section class="settings-panel menu-confirm"><h1 tabindex="-1">Load campaign</h1>${hasSave?'<p>'+saveDescription(state)+'</p>'+button('LOAD LOCAL CAMPAIGN','menu-load-local'):'<p>No local campaign saved.</p>'}${window.VoidAccount?.user?(window.VoidAccount.cloud?'<p>Cloud campaign · '+escapeText(saveTimeLabel(window.VoidAccount.savedAt||window.VoidAccount.cloud.savedAt))+'</p>':'')+button('ACCOUNT CLOUD SAVES','menu-account',true):''}${button('BACK','menu-back',true)}</section>`
     );
 }
 

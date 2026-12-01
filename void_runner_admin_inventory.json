@@ -1327,6 +1327,13 @@
         "players": false,
         "draft": true,
         "group": "earlier"
+      },
+      "sable-volt": {
+        "name": "Sable Volt",
+        "canTalk": false,
+        "players": false,
+        "draft": false,
+        "group": "earlier"
       }
     },
     "places": [
@@ -1865,6 +1872,7 @@
       "npc-rin",
       "npc-riva-lux",
       "npc-sable",
+      "npc-sable-volt",
       "npc-se7en",
       "npc-security",
       "npc-serein",
@@ -20116,6 +20124,18 @@
         "hats": []
       },
       "npc-sable": {
+        "licensed": false,
+        "street": false,
+        "whole": true,
+        "parts": [],
+        "colours": [
+          "*"
+        ],
+        "gear": null,
+        "hair": false,
+        "hats": []
+      },
+      "npc-sable-volt": {
         "licensed": false,
         "street": false,
         "whole": true,
@@ -45314,6 +45334,7 @@
           "talk",
           "Walking",
           "Running",
+          "dance-egocentric",
           "floor-kneel",
           "floor-cross",
           "floor-knees",
@@ -45519,6 +45540,7 @@
             "talk",
             "Walking",
             "Running",
+            "dance-egocentric",
             "floor-kneel",
             "floor-cross",
             "floor-knees",
@@ -45952,6 +45974,272 @@
             "floor-kneel",
             "floor-cross",
             "floor-knees",
+            "ac-sit-bench-1",
+            "ac-sit-bench-4",
+            "ac-stand-curve-2",
+            "ac-stand-curve-3",
+            "ac-ground-pose-2",
+            "ac-ground-pose-3",
+            "ac-ground-pose-4",
+            "ac-sensual-dance-3",
+            "ac-sensual-movement-1",
+            "ac-3sit-chat-g1-f1",
+            "ac-3sit-chat-drink-g2-f2",
+            "ac-3sit-chat-drink-g2-f3",
+            "ac-cuddle-kiss-f",
+            "ac-sit-cuddle-hug-f"
+          ],
+          "escort": {
+            "stops": [],
+            "stopsByArea": {
+              "avenue": [],
+              "oldtown": [],
+              "far-south": [],
+              "outskirts": [],
+              "port": [],
+              "district": [],
+              "milked": [],
+              "underground": [],
+              "corporate": [],
+              "temple": []
+            },
+            "cab": false,
+            "into": true,
+            "restrictedRooms": false,
+            "reach": {
+              "avenue": [
+                "avenue",
+                "district",
+                "far-south",
+                "oldtown",
+                "outskirts",
+                "port",
+                "underground"
+              ],
+              "oldtown": [
+                "avenue",
+                "district",
+                "far-south",
+                "oldtown",
+                "outskirts",
+                "port",
+                "underground"
+              ],
+              "far-south": [
+                "avenue",
+                "district",
+                "far-south",
+                "oldtown",
+                "outskirts",
+                "port",
+                "underground"
+              ],
+              "outskirts": [
+                "avenue",
+                "district",
+                "far-south",
+                "oldtown",
+                "outskirts",
+                "port",
+                "underground"
+              ],
+              "port": [
+                "avenue",
+                "district",
+                "far-south",
+                "oldtown",
+                "outskirts",
+                "port",
+                "underground"
+              ],
+              "district": [
+                "avenue",
+                "district",
+                "far-south",
+                "oldtown",
+                "outskirts",
+                "port",
+                "underground"
+              ],
+              "milked": [
+                "milked"
+              ],
+              "underground": [
+                "avenue",
+                "district",
+                "far-south",
+                "oldtown",
+                "outskirts",
+                "port",
+                "underground"
+              ],
+              "corporate": [
+                "corporate"
+              ],
+              "temple": [
+                "temple"
+              ]
+            }
+          }
+        }
+      },
+      "npc-sable-volt": {
+        "licensed": false,
+        "walk": true,
+        "adultOk": true,
+        "movable": {
+          "actions": [
+            "wait",
+            "idle",
+            "watch",
+            "talk",
+            "walk-on"
+          ],
+          "animationLists": [
+            0
+          ],
+          "pathOnly": [
+            "walk-on"
+          ]
+        },
+        "gestures": [
+          "idle",
+          "watch",
+          "talk",
+          "dance-egocentric",
+          "dance-knees",
+          "dance-stage",
+          "ac-sit-bench-1",
+          "ac-sit-bench-4",
+          "ac-stand-curve-2",
+          "ac-stand-curve-3",
+          "ac-ground-pose-2",
+          "ac-ground-pose-3",
+          "ac-ground-pose-4",
+          "ac-sensual-dance-3",
+          "ac-sensual-movement-1",
+          "ac-3sit-chat-g1-f1",
+          "ac-3sit-chat-drink-g2-f2",
+          "ac-3sit-chat-drink-g2-f3",
+          "ac-cuddle-kiss-f",
+          "ac-sit-cuddle-hug-f"
+        ],
+        "escort": {
+          "stops": [],
+          "stopsByArea": {
+            "avenue": [],
+            "oldtown": [],
+            "far-south": [],
+            "outskirts": [],
+            "port": [],
+            "district": [],
+            "milked": [],
+            "underground": [],
+            "corporate": [],
+            "temple": []
+          },
+          "cab": false,
+          "into": true,
+          "restrictedRooms": true,
+          "reach": {
+            "avenue": [
+              "avenue",
+              "district",
+              "far-south",
+              "oldtown",
+              "outskirts",
+              "port",
+              "underground"
+            ],
+            "oldtown": [
+              "avenue",
+              "district",
+              "far-south",
+              "oldtown",
+              "outskirts",
+              "port",
+              "underground"
+            ],
+            "far-south": [
+              "avenue",
+              "district",
+              "far-south",
+              "oldtown",
+              "outskirts",
+              "port",
+              "underground"
+            ],
+            "outskirts": [
+              "avenue",
+              "district",
+              "far-south",
+              "oldtown",
+              "outskirts",
+              "port",
+              "underground"
+            ],
+            "port": [
+              "avenue",
+              "district",
+              "far-south",
+              "oldtown",
+              "outskirts",
+              "port",
+              "underground"
+            ],
+            "district": [
+              "avenue",
+              "district",
+              "far-south",
+              "oldtown",
+              "outskirts",
+              "port",
+              "underground"
+            ],
+            "milked": [
+              "milked"
+            ],
+            "underground": [
+              "avenue",
+              "district",
+              "far-south",
+              "oldtown",
+              "outskirts",
+              "port",
+              "underground"
+            ],
+            "corporate": [
+              "corporate"
+            ],
+            "temple": [
+              "temple"
+            ]
+          }
+        },
+        "adult": {
+          "movable": {
+            "actions": [
+              "wait",
+              "idle",
+              "watch",
+              "talk",
+              "walk-on"
+            ],
+            "animationLists": [
+              0,
+              73
+            ],
+            "pathOnly": [
+              "walk-on"
+            ]
+          },
+          "gestures": [
+            "idle",
+            "watch",
+            "talk",
+            "dance-egocentric",
+            "dance-knees",
+            "dance-stage",
             "ac-sit-bench-1",
             "ac-sit-bench-4",
             "ac-stand-curve-2",
@@ -64625,6 +64913,7 @@
       "robed-6",
       "rook",
       "sable-quon",
+      "sable-volt",
       "selene-moss",
       "sol",
       "street-cat",
@@ -64677,6 +64966,66 @@
             "mode": "locked"
           }
         }
+      }
+    },
+    "residents": {
+      "sable-volt": {
+        "name": "Sable Volt",
+        "adult": true,
+        "model": "npc-sable-volt",
+        "role": "Old Town regular",
+        "residence": {
+          "door": "apt-road-n-34",
+          "slot": 8,
+          "mode": "always",
+          "from": "00:00",
+          "to": "00:00",
+          "apartmentAccess": {
+            "mode": "locked"
+          }
+        },
+        "relationships": [
+          {
+            "target": "admin",
+            "type": "friend",
+            "affection": 1,
+            "distance": 3,
+            "activity": "greet",
+            "lines": [
+              "Hi, Admin!"
+            ]
+          },
+          {
+            "target": "iris",
+            "type": "friend",
+            "affection": 1,
+            "distance": 3,
+            "activity": "greet",
+            "lines": [
+              "Hi, Iris!"
+            ]
+          },
+          {
+            "target": "pixel",
+            "type": "acquaintance",
+            "affection": 1,
+            "distance": 3,
+            "activity": "greet",
+            "lines": [
+              "Hi, Pixel!"
+            ]
+          },
+          {
+            "target": "neon",
+            "type": "acquaintance",
+            "affection": 1,
+            "distance": 3,
+            "activity": "greet",
+            "lines": [
+              "Hi, Neon!"
+            ]
+          }
+        ]
       }
     },
     "highQuayHomes": {
@@ -68533,7 +68882,7 @@
       "spawn"
     ]
   },
-  "revision": "e5bb70f858854f4c",
+  "revision": "c556510e80a8c288",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -69513,6 +69862,18 @@
     }
   ],
   "characters": [
+    {
+      "id": "sable-volt",
+      "name": "Sable Volt",
+      "sources": [
+        "tools/audio/npc-voice-registry.json"
+      ],
+      "voice": {
+        "voice": "af_jessica",
+        "status": "provisional",
+        "profile": "none"
+      }
+    },
     {
       "id": "mara",
       "name": "Mara",
@@ -77131,6 +77492,42 @@
       "voiceProfile": "vr-zane"
     },
     {
+      "id": "sable-volt-10d9c6fa1c",
+      "character": "sable-volt",
+      "text": "Hi, Pixel and Neon!",
+      "source": "void-runner/npc-made.js",
+      "kind": "recorded-literal",
+      "provenance": "Voice manifest literal; may be conditional or retained for archived playback. Source references show current code.",
+      "voiceProfile": "sable-volt"
+    },
+    {
+      "id": "sable-volt-551a03b5dc",
+      "character": "sable-volt",
+      "text": "Hi, Pixel!",
+      "source": "void-runner/npc-made.js",
+      "kind": "recorded-literal",
+      "provenance": "Voice manifest literal; may be conditional or retained for archived playback. Source references show current code.",
+      "voiceProfile": "sable-volt"
+    },
+    {
+      "id": "sable-volt-aa01f577e3",
+      "character": "sable-volt",
+      "text": "Hi, Neon!",
+      "source": "void-runner/npc-made.js",
+      "kind": "recorded-literal",
+      "provenance": "Voice manifest literal; may be conditional or retained for archived playback. Source references show current code.",
+      "voiceProfile": "sable-volt"
+    },
+    {
+      "id": "sable-volt-d4a2685616",
+      "character": "sable-volt",
+      "text": "One drink, please.",
+      "source": "void-runner/npc-made.js",
+      "kind": "recorded-literal",
+      "provenance": "Voice manifest literal; may be conditional or retained for archived playback. Source references show current code.",
+      "voiceProfile": "sable-volt"
+    },
+    {
       "id": "kai:dialogue.greet.0",
       "character": "kai",
       "text": "Hey. Glad you came up. The city can wait an hour.",
@@ -81072,7 +81469,7 @@
     },
     {
       "source": "void-runner/apartments.js",
-      "line": 412,
+      "line": 415,
       "text": "const PATCH_SHIFT={open:600,breakStart:840,breakEnd:900,close:120,x:49.8,z:-79.9,yaw:Math.PI*.5,greetingCooldown:60};",
       "kind": "source-reference"
     },
@@ -81846,25 +82243,25 @@
     },
     {
       "source": "void-runner/chance-encounter-game.js",
-      "line": 982,
+      "line": 988,
       "text": "const selected=run.graph.dialogue.filter(row=>row.id.startsWith(section+'_'));",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-game.js",
-      "line": 985,
+      "line": 991,
       "text": "})().catch(e=>{if(!listening.signal.aborted)console.warn('Apartment dialogue:',e);});",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-game.js",
-      "line": 1249,
+      "line": 1298,
       "text": "const rows=api.dialogueSections(graph)[preview.section];",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-game.js",
-      "line": 1251,
+      "line": 1300,
       "text": "errors.push(...api.previewSoundProblems(graph,preview.section,rows,new Map(graph.dialogue.map(row=>[row.id,row])),preview.target));",
       "kind": "source-reference"
     },
@@ -82422,31 +82819,31 @@
     },
     {
       "source": "void-runner/district-life.js",
-      "line": 285,
+      "line": 324,
       "text": "function greetingPose(visit){",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/district-life.js",
-      "line": 364,
+      "line": 403,
       "text": "const pose=next===metres&&visiting&&available?greetingPose(v):null;",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/district-life.js",
-      "line": 397,
+      "line": 436,
       "text": "function say(line){",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/district-life.js",
-      "line": 410,
+      "line": 449,
       "text": "if(cue&&v.elapsed-cue.start<1.5&&cue.line!==lastLine&&!status?.active&&!document.hidden)say(cue.line);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/district-life.js",
-      "line": 433,
+      "line": 472,
       "text": "if(r.line)say(r.line);",
       "kind": "source-reference"
     },
@@ -84348,37 +84745,37 @@
     },
     {
       "source": "void-runner/menu.js",
-      "line": 66,
+      "line": 70,
       "text": "speech,",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/menu.js",
-      "line": 77,
+      "line": 81,
       "text": "speech = snapshot.speech;",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/menu.js",
-      "line": 82,
+      "line": 86,
       "text": "if (speech) renderLine();",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/menu.js",
-      "line": 99,
+      "line": 103,
       "text": "return '<details><summary>Character voices</summary><p class=\"fine\">Automatic selection matches known voices to each character. If this device has no matching voice, dialogue stays subtitled. Choose a voice below to override it. Naturalness depends on voices installed on your device.</p>' + Object.entries(VoidStoryContent.characters).map(([id,c]) => '<label>'+escapeText(c.name)+'<select data-character-voice=\"'+id+'\"><option value=\"\">Automatic matching</option>'+voices.map(v=>'<option value=\"'+escapeText(v.voiceURI)+'\" '+(VoidAudio.voiceChoice(id)===v.voiceURI?'selected':'')+'>'+escapeText(v.name)+'</option>').join('')+'</select></label>').join('')+'</details>';",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/menu.js",
-      "line": 123,
+      "line": 127,
       "text": "`<section class=\"settings-panel\">${button('BACK','menu-back',true)}<h1 tabindex=\"-1\">Settings</h1><label>Guidance<input id=\"mission-guidance-setting\" type=\"checkbox\" aria-describedby=\"guidance-description\" ${globalThis.VoidGuidance.enabled(typeof state === 'undefined' ? null : state) ? 'checked' : ''}></label><p id=\"guidance-description\" class=\"fine\">Show mission hints and highlight the next control to click in yellow.</p>${[['music','Music volume'],['effects','Sound effects volume'],['ambient','Ambient volume'],['voice','Voice volume']].map(([id,label])=>`<label>${label}<input type=\"range\" min=\"0\" max=\"100\" step=\"1\" data-setting=\"${id}\" value=\"${Math.round(s[id]*100)}\"><output>${Math.round(s[id]*100)}</output></label>`).join('')}${button('KEYBINDINGS','menu-bindings')}${button(s.enabled?'MUTE ALL':'UNMUTE ALL','menu-mute',true)}<p class=\"fine\">Audio starts after interaction. Voices use this device’s speech engine. Set a category to zero to mute it.</p>${voiceSettingsHTML()}</section>`",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/menu.js",
-      "line": 144,
+      "line": 148,
       "text": "mode='menu';VoidMenu.returnTo=null;speech=null;VoidAudio.cancel();clearInput();walkingKeys.clear();document.exitPointerLock?.();{const pw=document.getElementById('pod-wake');if(pw)pw.hidden=true;}   /* leaving from inside a pod left the pod's strip lying over the main menu */",
       "kind": "source-reference"
     },
@@ -86028,61 +86425,61 @@
     },
     {
       "source": "void-runner/mission-editor.js",
-      "line": 1096,
+      "line": 1110,
       "text": "'step-subject':(m,o)=>'[data-me-step-subject=\"'+CSS.escape(o)+'\"]',label:(m,o)=>'[data-me-label=\"'+CSS.escape(o)+'\"]',say:(m,o)=>'[data-me-tstep=\"'+CSS.escape(o)+'\"] textarea',ending:m=>'[data-me-ending=\"'+CSS.escape(m.id)+'\"]','wait-at':m=>'[data-me-wait-at=\"'+CSS.escape(m.id)+'\"] canvas','step-spot':(m,o)=>'[data-me-esc-map=\"'+CSS.escape(o)+'\"] canvas','step-stop':(m,o)=>'[data-me-esc-stop=\"'+CSS.escape(o)+'\"]','step-into':(m,o)=>'[data-me-esc-into=\"'+CSS.escape(o)+'\"]',",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-editor.js",
-      "line": 1107,
+      "line": 1121,
       "text": "if(ui.newTree){const nm=sc.querySelector('[data-me-new-name]');return Gd.show(sc,nm&&!nm.value.trim()?[{sel:'[data-me-new-name]',text:'the tree’s name'}]:[],{done:{sel:'[data-me-create-tree]',text:'CREATE TREE'}});}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-editor.js",
-      "line": 1109,
+      "line": 1123,
       "text": "const needs=[];if(!String(raw.name||'').trim())needs.push({sel:'[data-me-rename=\"'+CSS.escape(raw.id)+'\"]',text:'the tree’s name'});",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-editor.js",
-      "line": 1110,
+      "line": 1124,
       "text": "if(!raw.missions.length)needs.push({sel:'[data-me-add-mission]',text:'add its first mission (+ NEW MISSION)'});",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-editor.js",
-      "line": 1112,
+      "line": 1126,
       "text": "for(const n of list){const f=NEED_SEL[n.field];if(f)needs.push({sel:'[data-me-tree-mission=\"'+CSS.escape(m.id)+'\"] '+f(m,n.step),text:n.text});}}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-editor.js",
-      "line": 1113,
+      "line": 1127,
       "text": "return Gd.show(sc,needs,{done:doneM?{sel:'[data-me-play=\"tree:'+CSS.escape(doneM.id)+'\"]',text:'PLAY THIS DRAFT'}:null,box:sc.querySelector('[data-me-owner-tree]')});}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-editor.js",
-      "line": 1116,
+      "line": 1130,
       "text": "const items=lines.filter(l=>l.who!=='player'&&(l.voice||canVoice(l))).map(l=>{const v=(local().voices||{})[l.who],x={ref:l.ref||l.key,who:l.who,text:shownText(l),from:l.text,mission:m?.key||l.mission||'',source:l.source||''};if(v&&V()&&V().clean(v)){x.voiceId=v.voiceId;x.voiceName=v.name;x.model=V().modelOf(v);}return x;});   // a voice chosen in the editor goes with the line (the server checks it)",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-editor.js",
-      "line": 1204,
+      "line": 1218,
       "text": "used to vanish as an unhandled promise rejection; now the editor says what stopped it, in the status line, and the browser console keeps the details. */",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-editor.js",
-      "line": 1234,
+      "line": 1248,
       "text": "chk.append(el('h5','What changes for players'));if(content.rookFreight)chk.append(el('p','Rook freight contracts: '+content.rookFreight.destinations.length+' configured destinations, '+content.rookFreight.minReward+' to '+content.rookFreight.maxReward+' credits.'));if(content.pixelVR)chk.append(el('p','Pixel VR: '+content.pixelVR.sequences.length+' configured sequences.'));if(content.pairDialogue)chk.append(el('p','Shared dialogue: '+Object.keys(content.pairDialogue).length+' customized conversations.'));if(!content.pairDialogue&&!content.pixelVR&&!content.rookFreight&&!ch.length&&!regN&&!linesN&&!(content.trees||[]).length&&!Object.keys(content.names||{}).length)chk.append(el('p','Nothing: your draft matches the shipped missions.','me-small'));",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-editor.js",
-      "line": 1298,
+      "line": 1312,
       "text": "addGiverMission(npc,treeId,opt={}){const d=local();let t=d.trees.find(x=>x.id===treeId);if(!t){t=T().newTree(d.trees,{name:'Missions from '+((giver(npc)||{}).name||npc),note:''});d.trees.push(t);}const m=T().addMission(t,{giver:npc});m.number=nextFree(d);if(opt.notification===true)m.start={how:'notification',channel:'notify',from:npc,text:'',when:{kind:'pod-exit'}};saveLocal(d);stale=true;",
       "kind": "source-reference"
     },
@@ -88008,49 +88405,49 @@
     },
     {
       "source": "void-runner/npc-made.js",
-      "line": 278,
+      "line": 305,
       "text": "const s={who:id,mode:'plan-go',x:t.x,z:t.z,dir:1,left:0,step:null,yaw:resumed?resumed.yaw:Number.isFinite(P&&P.yaw)?P.yaw:0,clip:'idle',once:false,device:null,face:null,sub:null,seatBack:SEAT_BACK_STREET};",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/npc-made.js",
-      "line": 296,
+      "line": 323,
       "text": "const convo=()=>!!root.VoidConversationUI?.isOpen||(typeof mode!=='undefined'&&mode==='dialogue');let chatSeen=false,chatWho=null;",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/npc-made.js",
-      "line": 298,
+      "line": 325,
       "text": "const speaker=()=>{try{if(typeof speech==='undefined'||!speech||!Array.isArray(speech.lines))return null;const cs=chars();const l=speech.lines.find(x=>x&&cs[x.who]);return l?l.who:null;}catch{return null;}};",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/npc-made.js",
-      "line": 331,
+      "line": 358,
       "text": "if(!p.near){p.near=true;p.nearTarget=null;const last=p.lastRemark??-Infinity;if(clock-last>=(traits.remarkCooldown??30)){p.lastRemark=clock;const lines=rel?.r.lines.length?[rel.r.lines[Math.floor(rnd()*rel.r.lines.length)]]:conversationLines(p.c,rnd);if(lines[0]!=='…'&&rnd()<(rel?rel.r.affection:traits.initiative??.5)&&(!rel||rel.r.target==='player'||player&&Math.hypot(player.x-origin.x,player.z-origin.z)<8)){try{if(typeof announce==='function')announce(p.c.name+(rel&&rel.r.target!=='player'?' → '+rel.r.target:'')+' · '+lines[0]);}catch{}}}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/npc-made.js",
-      "line": 364,
+      "line": 391,
       "text": "if(near&&!p.wasNear&&!talk)root.VoidNPCServices?.greet?.(p.c.residence?.vendorShift?.greetingCooldown??root.VoidDistrictLife.PATCH_SHIFT.greetingCooldown);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/npc-made.js",
-      "line": 387,
+      "line": 418,
       "text": "else{if(P&&P.mode==='escort'){/* talked to during the step: she stops for the conversation */}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/npc-made.js",
-      "line": 416,
+      "line": 447,
       "text": "/* Name cards for the dialogue window (as mission-givers do for their speakers). */",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/npc-made.js",
-      "line": 489,
+      "line": 520,
       "text": "VoidInteractions.register(ACTION,({item}={})=>{const id=item&&item.character;nameCards();const contextual=root.VoidNPCServices?.conversation?.(id);talk('',(contextual?[contextual]:conversationLines(chars()[id])).map(text=>({who:id,text})),()=>{try{resumeWalking();}catch{}},'CLOSE');});},300);",
       "kind": "source-reference"
     },
@@ -90817,7 +91214,7 @@
   ],
   "warnings": [],
   "sources": {
-    "void-runner/account.js": "3d25e4ace5843cbd501bf7525f8f8ae3d0e45dc29de6701194012ae844cb0cac",
+    "void-runner/account.js": "d3dcf60d35d3bf880e7ca2d75380a0abcafd50a64cd91d2a58dc0baa103e31c5",
     "void-runner/achievements.js": "5135c8857ba795e90b6151168c44eb1eb2a75b4a27a2a3536827b04aee4cb74f",
     "void-runner/ad-art.js": "95aa9edc5b00507726638fd58694cf0908e54011690a013bdeb3047f7ccd511b",
     "void-runner/ad-screens-data.js": "5b13747bea7f18ff550dbd856d84d262ecc7341ee1bef68a2db446b7f1e44e50",
@@ -90827,8 +91224,8 @@
     "void-runner/animation-library.js": "99c052d646d975d912741b99dda7972234fa03a614600cf9cdc7b5c2957281c3",
     "void-runner/apartment-build.js": "6db42f7a6df1d68df515a96fb79e14d000d9dc18e0c6d0654edba7c04ae8957a",
     "void-runner/apartment-editor.js": "f91fe6b31bf72056979202ed33f6e118cdff4d726e129c4cb11c97e01ac55bd2",
-    "void-runner/apartment-integration.js": "20289b00d7edb6cdae8ef0f1ab0cf46196e2bfce5b2923e22f3dd243827ded12",
-    "void-runner/apartments.js": "8365be856aa2e7c3d2076aa7c29bd4e340cd4a290c09eb74cae2107192e57a64",
+    "void-runner/apartment-integration.js": "da4242c5572f4be909e42a2f7dec393c691610bd714272786b11a51dae479511",
+    "void-runner/apartments.js": "812ebf7dcdfb67fd015f392b0617193709a50b99dd05f5c90c33ee35356eff1e",
     "void-runner/area-ambience.js": "c16cf52f8a00d04285b5221aa0eb5f7d39909b0ab201da8891006093e566d0f0",
     "void-runner/area-map.js": "f3f3872ab9d5fdbec33fbb2c84d673bfd14ff2f3af3f7c87a1452d230c0865ec",
     "void-runner/asset-endpoint.js": "08cc7eda8021d32c4e17b3c0d36f5ec29b2c09b4e7d3b3282ea1a5959c691581",
@@ -90848,7 +91245,7 @@
     "void-runner/catalog-shop.js": "515cec09499bea9b9d9aaffb9b6f03ff8684bcea24d825d85cf70d711c118077",
     "void-runner/chance-crossing.js": "9537b3ac79687f7ae96d5a8520ac431fe0ba2c401cb25010763eadb6733bc19b",
     "void-runner/chance-encounter-editor.js": "a900c76b4a8bd09d243e0c78c5b2ff4ab59cba8586f20eb2712198c44056f8b3",
-    "void-runner/chance-encounter-game.js": "0b1c3e7bbe091b886bf54f43ba2aeafcf738455cb41fdc2f4ef6631fa4439808",
+    "void-runner/chance-encounter-game.js": "7ccd7a37073b4e21a6b5b5126b2bbd1c5a4112800ffbd2d3d50867915f029cd3",
     "void-runner/chance-encounter.js": "9267eca1378165d3ea737ffd6cf325a852e8006860a6b788cf76eb89216d3822",
     "void-runner/character-appearance.js": "ca0215d4a126e1964ea6d217e2eff83af987306a73f5586e5780389d21afe8a9",
     "void-runner/character-assembler.js": "428de97795e2d6dd0add2a0cb608b262da8ec906459076dcf67f29e85cc2e42c",
@@ -90887,7 +91284,7 @@
     "void-runner/corporate-security.js": "dab3f0b81984694d41bd7364a2f6ed2f3bd89eeff74b4ef9db493b037220c8e4",
     "void-runner/corporate.js": "44e87ff810126250fb5005ac91f0dd05c0c71ebba394e73b66baf8313492a319",
     "void-runner/crosswalks.js": "69acf44a540a6ba7314d68bf38fa74ad93482ca993629675eae3ca0d8a9a1d60",
-    "void-runner/crowd.js": "b5d3e53f5c889403ec839475e98f0fbd60d88dac49f23e176dee2020927ea053",
+    "void-runner/crowd.js": "e36f68697c79f6836180bef024b38da90dcf0b6a7d866cfb3aee54894261209a",
     "void-runner/cult-room-build.js": "0c214de2d365ced6fb53b49724e2f1e98cd629ab16b3a2981929399237f6efc4",
     "void-runner/cult-room-editor.js": "9b23ec2070f4f29563f029af14e960326abacd20403bf53842c86af8535be865",
     "void-runner/cult-room.js": "e4c485f0586d02c2aae26b5bfb4940f4e8abc434726aa42e9044734565431a1c",
@@ -90906,7 +91303,7 @@
     "void-runner/district-arcade.js": "d87ede7efe30433b77f2bd3db5ae0e44ce7e03714d56e37d5e9f784ca9586208",
     "void-runner/district-area.js": "79c5ecc0b211ae9659e1a27e1fdbda54324c89adaa400fa85d53d1c4e0933a38",
     "void-runner/district-chat.js": "343251c89f1e226ebbe94bdc52a9cf0daad5ff93885e54ea5033a1617646cbee",
-    "void-runner/district-life.js": "e9c5f020689661541de5187452fa936df8c1b9f4955b021687d3e49cad6a58f3",
+    "void-runner/district-life.js": "b92cbdc6385eaaab92d7e595482826f44083a157565662f11c443ece346579f1",
     "void-runner/district-map.js": "5c4b9f9f86f111e79ad078c9b95bee66d08e0fa2f4d35e3404a13707c83cf07e",
     "void-runner/district-people.js": "14bc80f15ded29f9dc47f4976387d7866bc6aed60322f2356e7b3865407012d7",
     "void-runner/district-rooms.js": "03178692e6f969a25be4447aa8197758da8ab527b9921d21e02a7e493fa0850c",
@@ -90973,7 +91370,7 @@
     "void-runner/lucky-cat.js": "ffd9366d9a813a05c928d66364ba72ec702d670313dd926ba5e45539b73d1b03",
     "void-runner/main-story.js": "197538ece83d426bdee596c0c4ec03eab34c89dbfcfe392fad59be2e6636143c",
     "void-runner/menu-backdrop.js": "33b1d2c38a2c2f0efc1f2ce8d64d5135180f21ca38e19aa8cbea5b5b8f394e63",
-    "void-runner/menu.js": "80c9a9828bc332e88e03c532b59d8c10da48ef0a2daad67dcc1fe498f1fb6b7a",
+    "void-runner/menu.js": "91adaa9cfb2f70f7658de78ff8991789f1013ad0320aec3d9daee51ac87f951e",
     "void-runner/meridian-art.js": "8c37173337a1b4cfbc9164a5f7c5a62547eb9f93916abb2b9e036b5e2cbeb00b",
     "void-runner/meridian-interior-kit.js": "8ba96cf08df03ca3ae29397f5f71cbb20f4402195c6686ff120320ec81d1f846",
     "void-runner/meridian-interior.js": "a0689f98ce5713e84c4fd36d9ee5147a790837838dca04ca98b1fbc449354b1b",
@@ -90988,7 +91385,7 @@
     "void-runner/mission-blocks.js": "1af9c0a679b9b1503b92760f1110decd16cf68f5719cabfa320bbab98d94364a",
     "void-runner/mission-content.js": "a5562f3d528ea869db8ac879189b924c060ade16ba61adc5174e2ae5ffe27272",
     "void-runner/mission-editor-guide.js": "9e04141f7f9c444414cbdc9846be4940344aca0d7ca2e236ba81a67cbe19d1cf",
-    "void-runner/mission-editor.js": "5e67d485fe4f9732038a6a748938fc258ce421c63dd23128dcf20d9b3312ddbc",
+    "void-runner/mission-editor.js": "6f4e18f6086e3eb7cfd1db457f0a4ea16c4ea18d6d2f85e64d788410708d75d8",
     "void-runner/mission-givers.js": "15189e0fb0dd2e318dd798c1b7ccf066966f5907c36c4a87e6e8d0270bb50ada",
     "void-runner/mission-guide.js": "90714380827669857d12fa751183a939ce10430ae67c13f452bb02bd300a9be3",
     "void-runner/mission-log.js": "4d6fb498b6ebb3777c5cd5807c6ee293b82a61403ff51206cb261e0658dbc936",
@@ -90998,7 +91395,7 @@
     "void-runner/mission-trees.js": "dff92bf7fd9624bbe3270bf04127474015784beb4d1551cc50c4a4448b10259c",
     "void-runner/model-registry.js": "26f0e1beb4940d86a5b0e88aeb378b15ddf9aca58ffce37733364a22af15688e",
     "void-runner/module-build.js": "a77ce029aceb9b3a70c3a9f9059c599864a5ab0963c7410bcc513a1697610c38",
-    "void-runner/module-editor.js": "81e84f28fe282cfdc1c2de5761b9354e0bb84a509077cc5287a10f695a903cfe",
+    "void-runner/module-editor.js": "7d4fd3cc5e8c56483f203b07936590363c728803a2f32c01b0eed40776251794",
     "void-runner/module-integration.js": "b5f728e2795a7c04978eca13e3094b3028cfcd977568c1d5bc4b29fd51a5d503",
     "void-runner/modules.js": "230a85d1f2161ec7d7f802bb3503bd57b8529332f431f3e973e8b681d86f0282",
     "void-runner/mouse-control.js": "33d7d3da26d2dde7a1f1c0cd88b05e15b6263ac8214f4fa8719e9d751fa3865b",
@@ -91018,7 +91415,7 @@
     "void-runner/ncz-food-stands.js": "8fc0dde859347fde1ef224da33f236fe8493efdefa4dbd76ab3b3862ed2ad6f6",
     "void-runner/ncz-gate-transit.js": "1d14588bf28e78b8983afeab2ef0359a664a6c50431f2ace9bcd1ba19dbf0b8b",
     "void-runner/ncz-gates.js": "b18462d37472b9b02d0761d15f5efca0073c7abab8f95378bb8636338a9d1598",
-    "void-runner/ncz-nightclub.js": "333b3963ce534b64b4eb29c348f3f75bca2b1c5eedda6d5db10702fe747e7eb4",
+    "void-runner/ncz-nightclub.js": "6856a359e15d533c78ffe04fde94d1c31f4eaf49d88d11ffd0404732b7a8787d",
     "void-runner/ncz-nightlife.js": "cbdf405a66688c0f67da12e4fa3d246de3fbbd35449768875ad36af6a6874987",
     "void-runner/ncz-outskirts-life.js": "499e7eb615081e6575e17d8f357887f2b54f48db480463cd0381ef31a633010b",
     "void-runner/ncz-quarters.js": "add265e7bd1863d86370b8b41fd2b01504793365c0c2cd6b6bb9b85d5f66d8ac",
@@ -91044,7 +91441,7 @@
     "void-runner/npc-library.js": "e844f74f5cc952adea5b83494d9ab29b9d4344ff29fd283a6d6560a1a9f408b2",
     "void-runner/npc-look.js": "9dfce09ebb79d4f6b9176b5c1e7772ccf1c137fba578f5bb541b6ee7876d44f5",
     "void-runner/npc-looks.js": "733033d838fddc6a7fcc448619b1c3829fae46fa3465007796406145f494ddc6",
-    "void-runner/npc-made.js": "9808a976a9458e6f863675ccb8e6ccfcd183c433cfa4d466d230baac9d6de77b",
+    "void-runner/npc-made.js": "cdbc2c89552e6cc4441445024d98891437ce8dfb71a0ca7f397ef10bae53c1bf",
     "void-runner/npc-map.js": "6e5e33b47b1b088f43f414c02ac38fe5f5c61d136e1d6efc1573c46ba2c62368",
     "void-runner/npc-paths.js": "641e022f4001fa1eb70bfd362c59cb983fb01ce6a01a94174934e6dec5169519",
     "void-runner/npc-preview.js": "d02e7fd47d5e3aaff55ef9ad619b46e83e71c05f371ed5869013a112bb1fc2c5",
@@ -91159,7 +91556,7 @@
     "void-runner/warflying.js": "7add42c8589a85f55ed0e9437c3feab0b69c34be7a459da0414dc678e2e68b30",
     "void-runner/warp.js": "126f7b6704b56d0fa405ae43f43898a49e1eacb38e55008f4a3cc2c382163726",
     "void-runner/world-integration.js": "9130a9226cc8766455195a5e6a95ae92aae4490c658ae7c7626b4f063b0b80eb",
-    "void-runner/world-map-editor.js": "58df0d2416818b911304afd77f5eda2faf34dd4796e60001019cb35a09e6cce0",
+    "void-runner/world-map-editor.js": "db3162aec8237e6389f4db8d5b2708f44be80eff22734e2ed7564fc93ee59d5c",
     "void-runner/world-markers.js": "65ce71e34220ac5640678aa939c595b5233bd9a353a4ca58e1d758f30955d2c4",
     "void-runner/world.js": "1e3f5748ffeb4f397290ff2e6c1c7f8cfabe6a8e09187094d97f2f769ebcc532",
     "void-runner/zen-chat.js": "1e748415af78a2a016abd238ac07b1b94c3521d3881653fa0724352f4e4419ae",
@@ -91168,8 +91565,8 @@
     "void-runner/zones.js": "d5b1201f90f4a4edbcab30e2408061df4ff8b331e7c40ead1e3c79c9bae3ccc5",
     "void-runner/zoom-detail.js": "6510598c4633a95bb673d68d16707784fe394fdff50a5842561ffb5e4675b0b3",
     "tools/admin-inventory.cjs": "6ac2791d1520daa80c0932c7be6bad00687d76e38ef8b8015a95ed0d0a219a9e",
-    "tools/audio/npc-voice-registry.json": "8f0a8641d70af25a63feebfb149399580d4c1d36827d7bdc30867b9cf30b99cc",
-    "void-runner/assets/audio/voice/manifest.json": "edcb82b66784d955f92d42544495a083408ef7b588f7bf30eb4b8872f35cc166",
+    "tools/audio/npc-voice-registry.json": "036b02424be239a05f5c9174650189f49fb48fae45bb9560aeff84a8336e7b0a",
+    "void-runner/assets/audio/voice/manifest.json": "3f61d9cb6f9b17fc9eef808039ff44b2423bf73909755bf42333888df1af9452",
     "void-runner/save-manifest.json": "8e0379ecc721b83cd6b4700630211c1d2b21bb2ecba62894337df76135855fa9"
   },
   "coverage": {
