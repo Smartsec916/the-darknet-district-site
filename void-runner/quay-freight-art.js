@@ -135,12 +135,21 @@
   surface(concrete,'textures/district-interior','concrete','jpg');
   for(const m of [steel,dark,copper])surface(m,'textures/district-interior','steel','jpg');
   // Lathed profiles for cabs, vent housings and service tanks.
+  let batchParent=world;
+  const trainGroups=new Map(),boards=[];
+  function trainGroup(dir){
+   if(!dir){batchParent=world;return;}
+   const group=new B.TransformNode('platform-train-'+dir,scene);group.parent=world;trainGroups.set(dir,group);batchParent=group;
+  }
+  function stationBoard(dir,stop,title,x,y,z,yaw){
+   boards.push({dir,stop,draw:root.VoidCoastalRail.boardDisplay(B,scene,world,x,y,z,yaw,title,materials,textures)});
+  }
   function shaped(name,m,x,y,z,scales,rings){
    const paths=rings.map(([length,width,height,lift=0])=>Array.from({length:17},(_,i)=>{
     const a=i*Math.PI/8;return new B.Vector3(Math.cos(a)*width,lift+Math.sin(a)*height,length);
    }));
    const mesh=B.MeshBuilder.CreateRibbon(name,{pathArray:paths,sideOrientation:B.Mesh.DOUBLESIDE},scene);
-   mesh.position.set(x,y+ground(x,z),z);mesh.scaling.set(...scales);mesh.material=m;mesh.parent=world;mesh.isPickable=false;return mesh;
+   mesh.position.set(x,y+ground(x,z),z);mesh.scaling.set(...scales);mesh.material=m;mesh.parent=batchParent;mesh.isPickable=false;return mesh;
   }
   const waters=[];
   function basin(name,x,y,z,w,d,lake=false){
@@ -175,7 +184,7 @@
    t.update();t.anisotropicFilteringLevel=4;return t;
   }
   function box(m,x,y,z,w,h,d,ry=0,rz=0,rx=0){
-   const key=m.name+':'+Math.floor(x/128);if(!batches.has(key))batches.set(key,{m,matrices:[]});
+   const key=m.name+':'+Math.floor(x/128)+':'+batchParent.name;if(!batches.has(key))batches.set(key,{m,parent:batchParent,matrices:[]});
    const a=B.Matrix.Compose(new B.Vector3(w,h,d),B.Quaternion.RotationYawPitchRoll(ry,rx,rz),new B.Vector3(x,y+ground(x,z),z));
    batches.get(key).matrices.push(...a.m);
   }
@@ -330,7 +339,7 @@
     if(p.s%64===0){box(concrete,p.x,-4,p.z,16,3.7,3.2,angle);for(const n of [-1,1])box(concrete,p.x+n*p.nx*5,-24,p.z+n*p.nz*5,2.7,39,3.6,angle);}
    });
   }
-  const railArt={shaped,box,sign,steel,concrete,amber,glass,dark,line};
+  const railArt={trainGroup,stationBoard,shaped,box,sign,steel,concrete,amber,glass,dark,line};
   if(rail||car){
    const glazing=material('rail-laminated-glass','#5d858b',.16,.12);glazing.alpha=.42;glazing.backFaceCulling=false;
    const fabric=material('woven-seat-fabric','#45646a',.97);fabric.albedoTexture=grain;
@@ -341,6 +350,7 @@
   const homeDoors=id===hq.city?root.VoidApartments?.streetDoorsBuild?.({scene,parent:world,quarter:'high-quay'}):null;
   if(homeDoors)hq.apartmentDoors=homeDoors;
   let lastHomeTick=performance.now();
+  if(id===hq.security)stationBoard(-1,4,'LOW QUAY LINE / SOLAR PANEL AREA',0,3.1,-12.4,Math.PI);
   const scan=([hq.city,hq.security,hq.station,A.highlands.warehouse,A.highlands.sea].includes(id))?hq.art(id,A.highlands,{B,scene,world,box,sign,portal,shaped,lamp,practical,material,steel,concrete,glass,dark,asphalt,amber,materials}):null;
   if(car)root.VoidCoastalRail.carriage(A.railDestination,railArt);else if(rail)root.VoidCoastalRail.platform(id,railArt);else if(id===A.HUB)hall();else if(!custom){
    const site=A.railway.sites.find(s=>s.sector===id);if(site)root.VoidCoastalRail.entrance(site,railArt);
@@ -431,8 +441,8 @@
     }).catch(e=>console.warn('[freight] Vanta Rose',e.message));
    }
   }
-  for(const [key,{m,matrices}] of batches){
-   const mesh=B.MeshBuilder.CreateBox(key,{size:1},scene);mesh.parent=world;mesh.material=m;mesh.isPickable=false;
+  for(const [key,{m,parent,matrices}] of batches){
+   const mesh=B.MeshBuilder.CreateBox(key,{size:1},scene);mesh.parent=parent;mesh.material=m;mesh.isPickable=false;
    mesh.thinInstanceSetBuffer('matrix',new Float32Array(matrices),16,true);
   }
   function trailer(made,record){
@@ -464,6 +474,10 @@
    if(!Number.isFinite(p?.x)||!Number.isFinite(p?.z))p=typeof walker!=='undefined'?walker:null;
    for(const m of waters){m.setFloat('time',performance.now()*.001);m.setVector3('eye',scene.activeCamera.globalPosition);}
    if(homeDoors){const now=performance.now();homeDoors.tick(Math.min(.1,(now-lastHomeTick)/1000));lastHomeTick=now;}
+   for(const board of boards){
+    const train=root.VoidCoastalRail.service(board.stop,board.dir);board.draw(train.docked,train.seconds);
+    const group=trainGroups.get(board.dir);if(group)group.position.z=train.offset;
+   }
    scan?.();
    underpassLights?.tick(typeof walker!=='undefined'?walker:null);
    if(car){const phase=performance.now()*.023;for(let i=0;i<tunnelLamps.length;i++)tunnelLamps[i].position.z=12-((phase+i*6)%24);return;}

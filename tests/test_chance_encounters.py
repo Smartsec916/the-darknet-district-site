@@ -30,11 +30,33 @@ class ChanceTests(unittest.TestCase):
         home = housing.registry_ref(self.db).get().to_dict()['encounterHomes']['residence/apt-road-n-27/1']
         self.assertEqual(home['residents'][0]['name'], 'Riva Lux')
         encounters.outcome(self.db, self.uid, dict(id='no-strings', run=result['run'], outcome='end'))
-        self.assertIn('Already completed', encounters.opportunity(self.db, self.uid, body)['reason'])
+        with patch.object(encounters.time, 'time', return_value=result['next'] + 1), patch.object(encounters.secrets, 'randbelow', return_value=0):
+            repeated = encounters.opportunity(self.db, self.uid, body)
+        self.assertTrue(repeated['active'])
+        self.assertNotEqual(repeated['run'], result['run'])
+
+    def test_repeatability_upgrade_preserves_unpublished_changes_and_later_editor_choices(self):
+        from copy import deepcopy
+        live = encounters.cast_seed('no-strings')
+        live['conditions']['repeatable'] = False
+        draft = deepcopy(live)
+        draft['conditions']['chance'] = 70
+        ref = encounters.refs(self.db).document('no-strings')
+        self.db.data[ref.key] = dict(id='no-strings', draft=draft, live=live, revision=5, liveRevision=3)
+        result = encounters.upgrade_no_strings_repeats(self.db)
+        self.assertTrue(result['live']['conditions']['repeatable'])
+        self.assertEqual(result['live']['conditions']['chance'], 50)
+        self.assertEqual(result['draft']['conditions']['chance'], 70)
+        self.assertLess(result['liveRevision'], result['revision'])
+        self.db.data[ref.key]['live']['conditions']['repeatable'] = False
+        self.assertFalse(encounters.upgrade_no_strings_repeats(self.db)['live']['conditions']['repeatable'])
 
     def test_no_strings_decline_allows_exactly_one_eligible_roll(self):
         pos = dict(scene='sacramento', area='street', quarter='oldtown', x=38.5, z=-58.5)
         body = dict(id='no-strings', position=pos)
+        graph = encounters.cast_seed('no-strings')
+        graph['conditions']['repeatable'] = False
+        self.db.data[encounters.refs(self.db).document('no-strings').key] = {'live':graph}
         for roll, expected in [(499999, True), (500000, False)]:
             uid = 'retry-player-' + str(roll)
             with patch.object(encounters.time, 'time', return_value=1000), patch.object(encounters.secrets, 'randbelow', return_value=0):

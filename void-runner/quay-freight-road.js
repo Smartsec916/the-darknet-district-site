@@ -148,6 +148,9 @@
  let journey=null;
  const api={get railDestination(){return journey?.next||'Low Quay';},railway,north,farms,highlands,docks,returning,branches,sectorIds,atInspection,LOT,WEST,HUB,LENGTH,CHECK,stations,road,markerStations,nextMarker,metresAt,starVisibility,deck,layout,entrance,depot,hubDoor,gate,end};
  if(typeof module!=='undefined'&&module.exports){module.exports=api;return;}
+ api.enterWestGate=walker=>{
+  if(!transit&&!root.VoidVehicle?.driving&&walker.x<=-137&&walker.x>-139.6&&Math.abs(walker.z-360)<3.6)void pass(entrance);
+ };
  root.VoidQuayFreight=api;
  for(const id of [...sectorIds,HUB,HQ.city,HQ.security,...railway.stations])VoidExplorationData.locations[id]=layout(id);
  VoidExplorationData.locations[railway.car]=railway.carriage;
@@ -242,6 +245,9 @@
  VoidInteractions.register('quay-freight-door',({item})=>pass(item));
  VoidInteractions.register('quay-coastal-board',async({item})=>{
   if(journey||transit||VoidGraphics.busy)return;
+  if(!root.VoidCoastalRail.service(item.stop,item.direction).docked){
+   announce('Train to '+item.next+' · Check the platform countdown.');return;
+  }
   journey=item;
   try{await enterWalking(railway.car);}finally{if(walkingLocation?.id!==railway.car)journey=null;}
  });

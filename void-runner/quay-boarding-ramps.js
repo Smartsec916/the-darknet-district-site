@@ -4,7 +4,7 @@
  const width=2.4;
  function lane(x,z,dir,length,rise){return {x,z,dir,length,rise,width};}
  const pad=lane(4.35,-362,1,5.4,.65),city=lane(4.35,266,1,5.4,.65),
-  outbound=lane(4.35,284,1,5.4,.65),inbound=lane(-4.3,6,-1,3,.32),east=lane(4.3,6,1,3,.32);
+  outbound=lane(13.65,284,-1,3.45,.65),inbound=lane(-4.3,6,-1,3,.32),east=lane(4.3,6,1,3,.32);
  const main=[pad,city,outbound];
  function height(l,x,z){
   const along=(l.x-x)*l.dir;
