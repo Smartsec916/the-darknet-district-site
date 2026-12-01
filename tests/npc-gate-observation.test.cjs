@@ -3,14 +3,14 @@ const test=require('node:test'),assert=require('node:assert/strict');
 const Q=require('../void-runner/ncz-quarters.js'),T=require('../void-runner/ncz-gate-transit.js'),E=require('../void-runner/exploration-controller.js');
 const L=Q.lane('north:foot-w'),G=Q.gate(L.gate),from='oldtown',to='avenue',entry=Q.endOf(G,from),exit=Q.other(entry);
 function point(end,quarter){const p=L.doors[end],delta=end==='lo'?-1:1;return {x:p.x+(G.axis==='x'?delta:0),z:p.z+(G.axis==='z'?delta:0),quarter};}
-function world(physical=false){
+function world(physical=false,scanAllowed){
  const loc={id:'neochinatown',area:'street',quarter:from,bounds:[1000,1000],solids:[]},me={x:125,z:-75},calls=[];
  let clock=0,blocked=false;const doors={secured:false,list:[],closed:()=>doors.list.every(d=>d.open<=.02),secure:()=>calls.push('secure'),release:(id,seconds)=>{calls.push(['release',id,seconds]);return true;}};
  const actors=new Map(['iris','rook'].map(id=>[id,{position:point(entry,from)}]));
  const g={quarter:from,doors,actorPosition:id=>{const node=actors.get(id);return node?{...node.position,identity:node}:null;},scanners:new Map([[L.key,{on:false}]]),scan:()=>calls.push('scan')};
  const mount=q=>{loc.quarter=g.quarter=q;doors.list=['lo','hi'].map(end=>({id:L.doors[end].id,can:Q.openable(L,end,q),open:0}));loc.solids=physical?Q.solids(q):doors.list.map(d=>({id:d.id,open:false}));};
  mount(from);
- const ctl=T.create({Q,now:()=>clock,location:()=>loc,walker:()=>me,mode:()=>'walking',gates:()=>g,actorBlocked:(x,z)=>blocked||(physical&&E.blocked(x,z,loc)),enterWalking:()=>calls.push('exchange'),save:()=>calls.push('save')});
+ const ctl=T.create({Q,actorScanAllowed:scanAllowed,now:()=>clock,location:()=>loc,walker:()=>me,mode:()=>'walking',gates:()=>g,actorBlocked:(x,z)=>blocked||(physical&&E.blocked(x,z,loc)),enterWalking:()=>calls.push('exchange'),save:()=>calls.push('save')});
  const observe=(position,patch={})=>ctl.observeActorGate({lane:L.key,from,to,position,...patch});
  // Move the simulated physical node explicitly before requesting a lease for that position.
  const claim=req=>{actors.get(req.actor).position={...req.position};return ctl.claimActorGate(req);};
@@ -300,4 +300,68 @@ test('a second NPC cannot claim a lane while the original actor is in physical r
  assert.equal(w.ctl.actorGatePinned('iris',node),false);
  const token=w.claim(request);assert.ok(token);assert.equal(w.ctl.releaseActorGateClaim(token),true);
  assert.ok(w.calls.every(c=>Array.isArray(c)&&c[0]==='release'&&c[1]===door.id));
+});
+
+require('../void-runner/ncz-gates.js');
+function atScanPreflight(policy){
+ const w=world(true,policy),p=point(entry,from),token=w.claim({actor:'iris',lane:L.key,from,to,position:p});
+ const node=w.actors.get('iris');
+ for(const n of w.actors.values())n.isEnabled=()=>true;
+ w.g.actorOwnsLane=(actor,identity,lane)=>globalThis.VoidGates.mountedActorOwnsLane(new Map([...w.actors].map(([id,n])=>[id,{node:n}])),Q,from,actor,identity,lane);
+ assert.ok(token);assert.equal(w.ctl.actorScanPreflight(token),false);
+ assert.equal(w.request(token,p),true);
+ const door=w.doors.list.find(d=>d.id===L.doors[entry].id),solid=w.loc.solids.find(s=>s.id===door.id);
+ door.open=.9;solid.open=true;
+ let reached=false;
+ for(let i=0;i<80;i++){
+  const pos=node.position,step=w.ctl.actorEntryStep(token,pos,.08,2);
+  assert.ok(step);
+  if(step.clip==='idle'){reached=true;break;}
+  assert.equal(E.blocked(step.x,step.z,w.loc),false);
+  node.position={x:step.x,z:step.z,quarter:from};w.advance(80);
+ }
+ assert.equal(reached,true);assert.equal(Q.atCentre(L,node.position),true);
+ return {w,token,node,door};
+}
+test('NPC source scan preflight requires exact live lease, physical centre, exclusive occupancy and explicit eligibility',()=>{
+ let allowed=false,seen;
+ const {w,token,node,door}=atScanPreflight(q=>{seen=q;return allowed;});
+ assert.equal(w.ctl.actorScanPreflight(token),false);
+ allowed=true;assert.equal(w.ctl.actorScanPreflight({}),false);
+ assert.equal(w.ctl.actorScanPreflight(token),true);
+ assert.equal(seen.actor,'iris');assert.equal(seen.identity,node);assert.equal(seen.lane,L.key);assert.equal(seen.from,from);assert.equal(seen.to,to);
+ assert.deepEqual(w.calls,[['release',door.id,1.5]],'preflight commands no door or scanner');
+ assert.deepEqual(w.me,{x:125,z:-75});assert.equal(w.loc.quarter,from);
+ allowed=false;assert.equal(w.ctl.actorScanPreflight(token),false,'mission eligibility rechecked');
+});
+test('NPC source scan preflight fails closed without trusted policy or exclusive occupancy sensor',()=>{
+ for(const policy of [undefined,()=>1,()=>{throw Error('policy unavailable');}]){
+  const {w,token}=atScanPreflight(policy);assert.equal(w.ctl.actorScanPreflight(token),false);
+ }
+ const {w,token}=atScanPreflight(()=>true);
+ assert.equal(w.ctl.actorScanPreflight(token),true);
+ w.g.actorOwnsLane=undefined;assert.equal(w.ctl.actorScanPreflight(token),false);
+ w.g.actorOwnsLane=()=>{throw Error('sensor unavailable');};assert.equal(w.ctl.actorScanPreflight(token),false);
+});
+test('NPC source scan preflight rechecks competing lanes, player traffic and live scanner state',()=>{
+ const {w,token,door}=atScanPreflight(()=>true);
+ const competitor=w.actors.get('rook'),other=Q.lane('north:bay-n');
+ competitor.position={x:other.mid[0],z:other.mid[1],quarter:from};
+ assert.equal(w.ctl.actorScanPreflight(token),false);
+ competitor.position=point(entry,from);assert.equal(w.ctl.actorScanPreflight(token),true);
+ Object.assign(w.me,{x:L.mid[0],z:L.mid[1]});assert.equal(w.ctl.actorScanPreflight(token),false);
+ Object.assign(w.me,{x:125,z:-75});w.g.scanners.get(L.key).on=true;assert.equal(w.ctl.actorScanPreflight(token),false);
+ assert.deepEqual(w.calls,[['release',door.id,1.5]]);
+});
+test('NPC source scan preflight rejects identity replacement, expired lease and cancellation',()=>{
+ for(const loss of ['replacement','expiry','cancel','unobserved-position']){
+  const {w,token,node,door}=atScanPreflight(()=>true);
+  assert.equal(w.ctl.actorScanPreflight(token),true);
+  if(loss==='replacement')w.actors.set('iris',{...node});
+  if(loss==='expiry')w.advance(10000);
+  if(loss==='cancel')assert.equal(w.ctl.releaseActorGateClaim(token),true);
+  if(loss==='unobserved-position')node.position={...node.position,x:node.position.x+.1};
+  assert.equal(w.ctl.actorScanPreflight(token),false,loss);
+  assert.deepEqual(w.calls,[['release',door.id,1.5]]);
+ }
 });

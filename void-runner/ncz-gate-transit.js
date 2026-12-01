@@ -166,6 +166,21 @@
    if(Math.hypot(x-w.x,z-w.z)<.75)return idle;
    return {x,z,yaw:Math.atan2(dx,dz),clip:'walk'};
   }
+  // Source scan preflight only: no scan ownership, door command, crossing receipt or transfer.
+  // A future driver must supply a current mission/session eligibility predicate and prove
+  // physical entry continuity before acquiring independent scanner authority.
+  function actorScanPreflight(token){
+   try{
+    const c=actorClaim,g=gates(),t=now();
+    if(!c||c.token!==token||!c.entryRequested||g!==c.g||pendingActorRecovery||activeActorRecovery||
+     !Number.isFinite(t)||!Number.isFinite(c.entryUntil)||t>=c.expires||t>=c.entryUntil)return false;
+    const q=c.request,p=physicalActor(g,q.actor);
+    if(!p||p.identity!==c.identity||p.quarter!==q.from||Math.hypot(p.x-q.position.x,p.z-q.position.z)>.03)return false;
+    const o=claimObservation({...q,position:p},g);
+    if(!o?.atCentre||g.actorOwnsLane?.(q.actor,c.identity,o.lane)!==true)return false;
+    return d.actorScanAllowed?.(Object.freeze({actor:q.actor,identity:c.identity,lane:o.lane,from:o.from,to:o.to}))===true;
+   }catch{return false;}
+  }
   function releaseActorGateClaim(token){
    pruneActorGateClaim();
    if(!actorClaim||actorClaim.token!==token)return false;
@@ -349,7 +364,7 @@
    if(!armed||!Q.atCentre(lane,w))return false;
    return go();
   }
-  return {go,ride,arrive,tick,deferExchange,observeActorGate,claimActorGate,refreshActorGateClaim,requestActorGateEntry,actorEntryStep,releaseActorGateClaim,actorGatePinned,actorRetreatStep,STATES,get busy(){return busy;},get state(){return phase;},get armed(){return armed;},get lane(){return lastLane;},get lastSwapMs(){return lastSwapMs;},get history(){return history.slice();}};
+  return {go,ride,arrive,tick,deferExchange,observeActorGate,claimActorGate,refreshActorGateClaim,requestActorGateEntry,actorEntryStep,actorScanPreflight,releaseActorGateClaim,actorGatePinned,actorRetreatStep,STATES,get busy(){return busy;},get state(){return phase;},get armed(){return armed;},get lane(){return lastLane;},get lastSwapMs(){return lastSwapMs;},get history(){return history.slice();}};
  }
  /* Which quarter an entry to the street lands in: the one asked for, else the one the spawn point stands in, else the one the save remembers (the Port when
     it remembers none: that is where the street has always put a player with no position). */
