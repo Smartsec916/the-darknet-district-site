@@ -64,7 +64,7 @@
     and the line stays up until the recording has been heard. Noticed: they stop talking (the voice stops). */
  const heardVoice={};
  const heardSecs=l=>{const s=MM.lineSecs(l&&l.text);try{const d=root.VoidVoiceClips?.duration?.(l.who,l.text)||0;return d>0?Math.max(s,d+.6):s;}catch{return s;}};
- function voiceHeard(key,i,l){if(heardVoice[key]===i)return;heardVoice[key]=i;try{if(root.VoidVoiceClips?.has?.(l.who,l.text))root.VoidAudio?.speak?.(l.who,l.text);}catch{}}
+ function voiceHeard(key,i,l,source){if(heardVoice[key]===i)return;heardVoice[key]=i;try{if(root.VoidVoiceClips?.has?.(l.who,l.text))root.VoidAudio?.speak?.(l.who,l.text,false,false,false,undefined,source);}catch{}}
  function hush(key){if(heardVoice[key]==null)return;delete heardVoice[key];try{const n=root.VoidVoiceClips?.now;if(n&&!n.ended)root.VoidAudio?.cancel?.();}catch{}}
  function showSub(who,text,note){sub.hidden=false;sub.innerHTML='<small>OVERHEARD</small>';const b=document.createElement('span');b.textContent=note?text:giverName(who)+': '+text;if(note)b.style.opacity='.75';sub.append(b);}
  // ---------------------------------------------------------------- the running steps
@@ -100,7 +100,7 @@
     else if(k==='overhear'){const lines=(o.say||[]).filter(l=>l&&l.text);const r=MM.overhearStep(run[x.key],{d,dt,near:MM.near(o),close:MM.close(o),lines:lines.length,secs:i=>heardSecs(lines[i])});run[x.key]=r.st;
      if(r.noticed){say('THEY NOTICED YOU · They stop talking. Back off and wait for them to start again.');hush(x.key);}if(r.show>=0&&lines[r.show]){const speaker=lines[r.show].who;
       for(const c of x.cast||[]){if((o.say||[]).some(l=>l.who===c.id))cast.get(x.mission+'/'+c.id)?.anim?.play?.(c.id===speaker?'talk':'idle');}
-      showSub(speaker,lines[r.show].text);subShown=true;voiceHeard(x.key,r.show,lines[r.show]);}
+      showSub(speaker,lines[r.show].text);subShown=true;voiceHeard(x.key,r.show,lines[r.show],()=>posOf(speaker,x.mission)||posOf(o.npc,x.mission));}
      // walked away part-way (Awakening QA 20 Nov 2026: the subtitle just vanished): say why it paused, until they are in range again
      else if(!r.noticed&&!(r.st.noticed>0)&&(r.st.line>0||r.st.at>0)&&!(d<=MM.near(o))){showSub('','Too far away to hear them. Move closer (not right beside them).',true);subShown=true;}
      if(r.done){delete run[x.key];sub.hidden=true;fire({type:'overhear',step:x.key});return;}}

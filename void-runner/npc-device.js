@@ -233,7 +233,7 @@
  const byKey=new Map();
  // ---- spectacle ----
  function spectacle(ev={}){const list=listAgents().filter(a=>a.kind!=='story'&&!a.remote&&a.node.isEnabled()).map(a=>{const p=a.node.getAbsolutePosition();return {id:a.id,x:p.x,z:p.z,tier:a.tier,monk:a.monk};});
-  const e=reactor.spectacle({filmCap:filmCapFor(quality()),...ev,skip:new Set(ev.skip||[])},list,clock);return {id:e.id,kind:e.kind,x:e.x,z:e.z,radius:e.radius,end:()=>reactor.end(e.id,clock),reactions:[...e.who.values()].map(r=>({id:r.id,mode:r.mode,step:r.step}))};}
+  const e=reactor.spectacle({filmCap:filmCapFor(quality()),...ev,skip:new Set(ev.skip||[])},list,clock);const nodes=new Map([...agents.values()].filter(Boolean).map(a=>[a.id,a.node]));return {id:e.id,kind:e.kind,x:e.x,z:e.z,radius:e.radius,end:()=>reactor.end(e.id,clock),reactions:[...e.who.values()].map(r=>({id:r.id,mode:r.mode,step:r.step,node:nodes.get(r.id)}))};}
  const reactionOf=node=>{for(const a of agents.values())if(a&&a.node===node)return reactor.reactionOf(a.id,clock);return null;};
  const sessionOf=node=>{for(const a of agents.values())if(a&&a.node===node)return sched.session(a.id);return null;};
  // A walker the owner's script should keep still (a photo, a selfie, filming, watching).

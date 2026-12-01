@@ -408,7 +408,7 @@
   });
   if(s.line!==observedLine){if(observedLine)stopSpeech();observedLine=s.line;
    if(s.line&&!isBlocked()){const who=s.line.split('-')[0],entry=allLines(who).find(l=>l.id===s.line);
-    if(entry){announce(PEOPLE[who].name+' · '+strip(entry.text));root.VoidAudio?.speak?.(who,entry.text,false,false,true);}
+    if(entry){announce(PEOPLE[who].name+' · '+strip(entry.text));root.VoidAudio?.speak?.(who,entry.text,false,false,true,undefined,figs.get(who)?.node);}
    }
   }
  }
@@ -608,7 +608,7 @@
    if(r.line){
     const id=r.line.speaker,info=lineInfo(id,r.line.text),P=PEOPLE[id];lastSpeaker=id;
     try{if(typeof announce==='function')announce(P.name+' · '+strip(r.line.text));}catch{}
-    let spoke=false;try{spoke=!!root.VoidAudio?.speak?.(id,r.line.text,false,false,true);}catch{}
+    let spoke=false;try{spoke=!!root.VoidAudio?.speak?.(id,r.line.text,false,false,true,undefined,figs.get(id)?.node);}catch{}
     const ms=spoke&&info?info.duration*1000+2500:Math.min(MAX_LINE,2200+strip(r.line.text).length*65);
     rec={id,text:r.line.text,perf:performance.now(),until:now+ms,hardEnd:now+MAX_LINE-250};
     if(r.line.step==='arrive')arrival.sounded=true;
