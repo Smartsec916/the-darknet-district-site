@@ -73,10 +73,10 @@
  // The named counters retain the original placeholder bays and collision footprints.
  const STANDS=[
   {id:'lq-food-stand-west',side:'west',x:PLAZA.x0+1.1,z:440,yaw:P/2,name:'Between the Buns',
-   item:'low-quay-footlong',dish:'Grilled Footlong',price:12,color:'#45a9ff',
+   cook:'npc-cook-old',prepX:-.68,item:'low-quay-footlong',dish:'Grilled Footlong',price:12,color:'#45a9ff',
    slogans:['Size Matters.','More Meat Between Your Buns.','Footlong Satisfaction.','Grab It With Both Hands.']},
   {id:'lq-food-stand-east',side:'east',x:mirrorX(PLAZA.x0+1.1),z:440,yaw:-P/2,name:'Taco Socket',
-   item:'low-quay-loaded-taco',dish:'Fully Loaded Taco',price:12,color:'#ff4cae',
+   cook:'npc-cook-f',prepX:.57,item:'low-quay-loaded-taco',dish:'Fully Loaded Taco',price:12,color:'#ff4cae',
    slogans:['Get Stuffed.','Hot, Juicy & Fully Loaded.','Eat Outside the Box.']}
  ];
  const approach=s=>[s.x+Math.sin(s.yaw)*1.6,1.7,s.z];
@@ -100,6 +100,35 @@
  const api={WALK,ALLEY,BOOTH,WINDOW_FACES,BOOTH_LIGHT,boothColor,WINDOWS,WINDOW_YAW,windowAnchors,WINDOW_ANCHORS,WINDOW_DANCERS,POLE_ROUTINE,PLAZA,U,BAND,STAIR,W_BAND,E_BAND,N_BAND,STANDS,STALLS,TABLES,inBand,heightAt,inCourt,solids,interactions,models};
  if(node){module.exports=api;return;}
 
+ function stageCooks({scene,parent,Y}){
+  const crew=STANDS.map(stand=>({stand,nextLoad:0,nextReach:0}));
+  return {
+   tick(time,walker){
+    if(!walker)return;
+    for(const cook of crew){
+     const s=cook.stand,near=Math.hypot(walker.x-s.x,walker.z-s.z)<55;
+     if(!cook.node&&near&&time>=cook.nextLoad){
+      const key='crowd:'+s.cook,node=root.VoidAssets.instance(key,parent);
+      if(!node){root.VoidAssets.requestModel(key,{src:'assets/models/crowd/'+s.cook+'.glb'},scene);cook.nextLoad=time+1;continue;}
+      const sin=Math.sin(s.yaw),cos=Math.cos(s.yaw),back=-.32;
+      node.position.set(s.x+s.prepX*cos+back*sin,Y+.06,s.z-s.prepX*sin+back*cos);
+      node.rotation.y=s.yaw;node.metadata={...node.metadata,npc:true,foodVendor:s.id};
+      node.getChildMeshes().forEach(m=>{m.isPickable=false;});
+      cook.node=node;cook.anim=root.VoidCrowd.animate(node,s.cook,'idle');
+      cook.nextReach=time+(s.side==='east'?.3:1.4);
+     }
+     if(cook.anim){
+      cook.anim.setActive(near);
+      if(near&&time>=cook.nextReach){
+       const duration=cook.anim.playOnce('interact','idle');
+       cook.nextReach=time+duration+(s.side==='east'?1.1:1.8);
+      }
+     }
+    }
+   },
+   dispose(){for(const cook of crew){cook.anim?.dispose();cook.node?.dispose(false,false);}}
+  };
+ }
  function stageWindowDancers({B,scene,parent,Y}){
   const seats=WINDOW_DANCERS.map(dancer=>({dancer,anchor:WINDOW_ANCHORS.find(a=>a.slot===dancer.slot),retryAt:0}));
   let disposed=false,loading=0;
@@ -574,10 +603,10 @@
   for(let r=0;r<5;r++){const z=PLAZA.z0+6+r*7.4;S.box(dark,x1-x0,.02,.02,mid(x0,x1),Y+5.2,z);for(let x=x0+2;x<x1-1;x+=3.2){const sag=Math.sin((x-x0)/(x1-x0)*P);place(lan[(r+Math.round(x))%4&3],x,Y+4.95-sag*.9,z);}}
   // steam over the cookers: soft sprites that rise and fade in a loop
   const steamTex=tex('court-steam',64,64,(g,w,h)=>{const gr=g.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(200,170,190,.32)');gr.addColorStop(1,'rgba(200,170,190,0)');g.fillStyle=gr;g.fillRect(0,0,w,h);},true),steamM=sprite('court-steam',steamTex,false);steamM.alpha=.8;
-  const puffs=[];if(!low)STALLS.forEach((st,i)=>{const cx=st.x+Math.cos(st.yaw)*.7+Math.sin(st.yaw)*(-.8),cz=st.z-Math.sin(st.yaw)*.7+Math.cos(st.yaw)*(-.8);for(let k=0;k<3;k++){const p=B.MeshBuilder.CreatePlane('lq-court-steam',{size:.9},scene);p.material=steamM;p.billboardMode=B.Mesh.BILLBOARDMODE_ALL;p.parent=parent;p.isPickable=false;owned.push(p);puffs.push({p,x:cx,z:cz,ph:k/3+i*.13});}});
+  const puffs=[];if(!low)STALLS.forEach((st,i)=>{const cx=st.x+Math.cos(st.yaw)*st.prepX+Math.sin(st.yaw)*.15,cz=st.z-Math.sin(st.yaw)*st.prepX+Math.cos(st.yaw)*.15;for(let k=0;k<3;k++){const p=B.MeshBuilder.CreatePlane('lq-court-steam',{size:.9},scene);p.material=steamM;p.billboardMode=B.Mesh.BILLBOARDMODE_ALL;p.parent=parent;p.isPickable=false;owned.push(p);puffs.push({p,x:cx,z:cz,ph:k/3+i*.13});}});
   S.done('court-static').forEach(m=>{m.isVisible=true;});   // the merged static parts are drawn (kits are hidden instancing sources)
-  const dancers=stageWindowDancers(c),visitors=stageVisitors(c);
-  return {tick(time,walker){dancers.tick(walker);visitors.tick(time,walker);const t=time||0;for(const f of puffs){const u=(t*.25+f.ph)%1;f.p.position.set(f.x+Math.sin(u*6+f.ph*9)*.15,Y+1.3+u*2.2,f.z);f.p.scaling.setAll(.6+u*1.6);f.p.visibility=Math.sin(u*P)*.9;}},dispose(){visitors.dispose();dancers.dispose();}};
+  const cooks=stageCooks(c),dancers=stageWindowDancers(c),visitors=stageVisitors(c);
+  return {tick(time,walker){cooks.tick(time,walker);dancers.tick(walker);visitors.tick(time,walker);const t=time||0;for(const f of puffs){const u=(t*.25+f.ph)%1;f.p.position.set(f.x+Math.sin(u*6+f.ph*9)*.15,Y+1.3+u*2.2,f.z);f.p.scaling.setAll(.6+u*1.6);f.p.visibility=Math.sin(u*P)*.9;}},dispose(){cooks.dispose();visitors.dispose();dancers.dispose();}};
  };
  root.VoidLowQuayCourt=api;
 })(globalThis);

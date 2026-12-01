@@ -67594,7 +67594,7 @@
       "spawn"
     ]
   },
-  "revision": "ee3b2d13df5b38ce",
+  "revision": "76866b2f53f9858e",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -82611,19 +82611,19 @@
     },
     {
       "source": "void-runner/low-quay-court.js",
-      "line": 164,
+      "line": 193,
       "text": "['flux','Flux','Android','Opal says I count the beat out loud. Occupational hazard.'],",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/low-quay-court.js",
-      "line": 173,
+      "line": 202,
       "text": "['Still the best-looking person on the platform.','And you still know exactly what to say.']",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/low-quay-court.js",
-      "line": 376,
+      "line": 405,
       "text": "talk('',[{who:item.name,text:item.line,ambient:true}],()=>{visitorChat=null;resume();},'CLOSE');",
       "kind": "source-reference"
     },
@@ -89999,7 +89999,7 @@
     "void-runner/local-progress.js": "a277ca2a7f3c54df324fbbb99052281699e10eebae4a81ffd38c362d0ad753d8",
     "void-runner/low-quay-city.js": "77cb500840cec3bf6f0db608540c867955398ff83431b59ae1a16013bc747800",
     "void-runner/low-quay-club.js": "af002d2f442d9bd4a7268a26bfa07ed68e497cc61eca5d7183e7b177d9656c94",
-    "void-runner/low-quay-court.js": "0a17ba029b63f3e6ccbe44bf22ddd22bd848288e0369b8f294d53c5831d118a0",
+    "void-runner/low-quay-court.js": "456088ebd10ecfc7cd77fd2641ddbd766d54af1a3509f300159083dda847a12c",
     "void-runner/low-quay.js": "b3f4294def66fd2e1dc93045afe715044e41c14305c67b5c3e2f50d447147190",
     "void-runner/lucky-cat.js": "ffd9366d9a813a05c928d66364ba72ec702d670313dd926ba5e45539b73d1b03",
     "void-runner/main-story.js": "c6816c94ccaebc5e7bdf0ebde17b23bc1999ceaadc8f5bd2fd8c3fe1314315a3",
