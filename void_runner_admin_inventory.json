@@ -891,6 +891,7 @@
       "ncz-neon",
       "npc-admin",
       "npc-bishop",
+      "npc-buckle",
       "npc-busker",
       "npc-casual-f",
       "npc-casual-m",
@@ -907,6 +908,7 @@
       "npc-cyber-samurai",
       "npc-dash",
       "npc-dax",
+      "npc-dr-suture",
       "npc-elder-f",
       "npc-enforcer",
       "npc-executive",
@@ -939,11 +941,15 @@
       "npc-sable",
       "npc-se7en",
       "npc-security",
+      "npc-serein",
+      "npc-splice",
       "npc-sterling",
       "npc-student",
+      "npc-switchback",
       "npc-tacta",
       "npc-tavi",
       "npc-tourist",
+      "npc-vanta-rose",
       "npc-vendor",
       "npc-veteran",
       "npc-zane",
@@ -18482,6 +18488,18 @@
         "hair": false,
         "hats": []
       },
+      "npc-buckle": {
+        "licensed": false,
+        "street": false,
+        "whole": true,
+        "parts": [],
+        "colours": [
+          "*"
+        ],
+        "gear": null,
+        "hair": false,
+        "hats": []
+      },
       "npc-busker": {
         "licensed": false,
         "street": false,
@@ -18664,6 +18682,18 @@
       },
       "npc-dax": {
         "licensed": true,
+        "street": false,
+        "whole": true,
+        "parts": [],
+        "colours": [
+          "*"
+        ],
+        "gear": null,
+        "hair": false,
+        "hats": []
+      },
+      "npc-dr-suture": {
+        "licensed": false,
         "street": false,
         "whole": true,
         "parts": [],
@@ -19058,6 +19088,30 @@
         "hair": false,
         "hats": []
       },
+      "npc-serein": {
+        "licensed": false,
+        "street": false,
+        "whole": true,
+        "parts": [],
+        "colours": [
+          "*"
+        ],
+        "gear": null,
+        "hair": false,
+        "hats": []
+      },
+      "npc-splice": {
+        "licensed": false,
+        "street": false,
+        "whole": true,
+        "parts": [],
+        "colours": [
+          "*"
+        ],
+        "gear": null,
+        "hair": false,
+        "hats": []
+      },
       "npc-sterling": {
         "licensed": false,
         "street": false,
@@ -19071,6 +19125,18 @@
         "hats": []
       },
       "npc-student": {
+        "licensed": false,
+        "street": false,
+        "whole": true,
+        "parts": [],
+        "colours": [
+          "*"
+        ],
+        "gear": null,
+        "hair": false,
+        "hats": []
+      },
+      "npc-switchback": {
         "licensed": false,
         "street": false,
         "whole": true,
@@ -19107,6 +19173,18 @@
         "hats": []
       },
       "npc-tourist": {
+        "licensed": false,
+        "street": false,
+        "whole": true,
+        "parts": [],
+        "colours": [
+          "*"
+        ],
+        "gear": null,
+        "hair": false,
+        "hats": []
+      },
+      "npc-vanta-rose": {
         "licensed": false,
         "street": false,
         "whole": true,
@@ -34054,6 +34132,266 @@
           }
         }
       },
+      "npc-buckle": {
+        "licensed": false,
+        "walk": true,
+        "adultOk": true,
+        "movable": {
+          "actions": [
+            "wait",
+            "idle",
+            "watch",
+            "talk",
+            "walk-on"
+          ],
+          "animationLists": [
+            0
+          ],
+          "pathOnly": [
+            "walk-on"
+          ]
+        },
+        "gestures": [
+          "idle",
+          "watch",
+          "talk",
+          "ac-sit-bench-1",
+          "ac-sit-bench-4",
+          "ac-stand-curve-2",
+          "ac-stand-curve-3",
+          "ac-ground-pose-2",
+          "ac-ground-pose-3",
+          "ac-ground-pose-4",
+          "ac-sensual-dance-3",
+          "ac-sensual-movement-1",
+          "ac-3sit-chat-g1-f1",
+          "ac-3sit-chat-drink-g2-f2",
+          "ac-3sit-chat-drink-g2-f3",
+          "ac-cuddle-kiss-f",
+          "ac-sit-cuddle-hug-f"
+        ],
+        "escort": {
+          "stops": [],
+          "stopsByArea": {
+            "avenue": [],
+            "oldtown": [],
+            "far-south": [],
+            "outskirts": [],
+            "port": [],
+            "district": [],
+            "milked": [],
+            "underground": [],
+            "corporate": [],
+            "temple": []
+          },
+          "cab": false,
+          "into": true,
+          "restrictedRooms": true,
+          "reach": {
+            "avenue": [
+              "avenue",
+              "district",
+              "far-south",
+              "oldtown",
+              "outskirts",
+              "port",
+              "underground"
+            ],
+            "oldtown": [
+              "avenue",
+              "district",
+              "far-south",
+              "oldtown",
+              "outskirts",
+              "port",
+              "underground"
+            ],
+            "far-south": [
+              "avenue",
+              "district",
+              "far-south",
+              "oldtown",
+              "outskirts",
+              "port",
+              "underground"
+            ],
+            "outskirts": [
+              "avenue",
+              "district",
+              "far-south",
+              "oldtown",
+              "outskirts",
+              "port",
+              "underground"
+            ],
+            "port": [
+              "avenue",
+              "district",
+              "far-south",
+              "oldtown",
+              "outskirts",
+              "port",
+              "underground"
+            ],
+            "district": [
+              "avenue",
+              "district",
+              "far-south",
+              "oldtown",
+              "outskirts",
+              "port",
+              "underground"
+            ],
+            "milked": [
+              "milked"
+            ],
+            "underground": [
+              "avenue",
+              "district",
+              "far-south",
+              "oldtown",
+              "outskirts",
+              "port",
+              "underground"
+            ],
+            "corporate": [
+              "corporate"
+            ],
+            "temple": [
+              "temple"
+            ]
+          }
+        },
+        "adult": {
+          "movable": {
+            "actions": [
+              "wait",
+              "idle",
+              "watch",
+              "talk",
+              "walk-on"
+            ],
+            "animationLists": [
+              0,
+              71
+            ],
+            "pathOnly": [
+              "walk-on"
+            ]
+          },
+          "gestures": [
+            "idle",
+            "watch",
+            "talk",
+            "ac-sit-bench-1",
+            "ac-sit-bench-4",
+            "ac-stand-curve-2",
+            "ac-stand-curve-3",
+            "ac-ground-pose-2",
+            "ac-ground-pose-3",
+            "ac-ground-pose-4",
+            "ac-sensual-dance-3",
+            "ac-sensual-movement-1",
+            "ac-3sit-chat-g1-f1",
+            "ac-3sit-chat-drink-g2-f2",
+            "ac-3sit-chat-drink-g2-f3",
+            "ac-cuddle-kiss-f",
+            "ac-sit-cuddle-hug-f"
+          ],
+          "escort": {
+            "stops": [],
+            "stopsByArea": {
+              "avenue": [],
+              "oldtown": [],
+              "far-south": [],
+              "outskirts": [],
+              "port": [],
+              "district": [],
+              "milked": [],
+              "underground": [],
+              "corporate": [],
+              "temple": []
+            },
+            "cab": false,
+            "into": true,
+            "restrictedRooms": false,
+            "reach": {
+              "avenue": [
+                "avenue",
+                "district",
+                "far-south",
+                "oldtown",
+                "outskirts",
+                "port",
+                "underground"
+              ],
+              "oldtown": [
+                "avenue",
+                "district",
+                "far-south",
+                "oldtown",
+                "outskirts",
+                "port",
+                "underground"
+              ],
+              "far-south": [
+                "avenue",
+                "district",
+                "far-south",
+                "oldtown",
+                "outskirts",
+                "port",
+                "underground"
+              ],
+              "outskirts": [
+                "avenue",
+                "district",
+                "far-south",
+                "oldtown",
+                "outskirts",
+                "port",
+                "underground"
+              ],
+              "port": [
+                "avenue",
+                "district",
+                "far-south",
+                "oldtown",
+                "outskirts",
+                "port",
+                "underground"
+              ],
+              "district": [
+                "avenue",
+                "district",
+                "far-south",
+                "oldtown",
+                "outskirts",
+                "port",
+                "underground"
+              ],
+              "milked": [
+                "milked"
+              ],
+              "underground": [
+                "avenue",
+                "district",
+                "far-south",
+                "oldtown",
+                "outskirts",
+                "port",
+                "underground"
+              ],
+              "corporate": [
+                "corporate"
+              ],
+              "temple": [
+                "temple"
+              ]
+            }
+          }
+        }
+      },
       "npc-dash": {
         "licensed": false,
         "walk": false,
@@ -34353,6 +34691,266 @@
             "look",
             "dance",
             "floor-knees",
+            "ac-sit-bench-1",
+            "ac-sit-bench-4",
+            "ac-stand-curve-2",
+            "ac-stand-curve-3",
+            "ac-ground-pose-2",
+            "ac-ground-pose-3",
+            "ac-ground-pose-4",
+            "ac-sensual-dance-3",
+            "ac-sensual-movement-1",
+            "ac-3sit-chat-g1-f1",
+            "ac-3sit-chat-drink-g2-f2",
+            "ac-3sit-chat-drink-g2-f3",
+            "ac-cuddle-kiss-f",
+            "ac-sit-cuddle-hug-f"
+          ],
+          "escort": {
+            "stops": [],
+            "stopsByArea": {
+              "avenue": [],
+              "oldtown": [],
+              "far-south": [],
+              "outskirts": [],
+              "port": [],
+              "district": [],
+              "milked": [],
+              "underground": [],
+              "corporate": [],
+              "temple": []
+            },
+            "cab": false,
+            "into": true,
+            "restrictedRooms": false,
+            "reach": {
+              "avenue": [
+                "avenue",
+                "district",
+                "far-south",
+                "oldtown",
+                "outskirts",
+                "port",
+                "underground"
+              ],
+              "oldtown": [
+                "avenue",
+                "district",
+                "far-south",
+                "oldtown",
+                "outskirts",
+                "port",
+                "underground"
+              ],
+              "far-south": [
+                "avenue",
+                "district",
+                "far-south",
+                "oldtown",
+                "outskirts",
+                "port",
+                "underground"
+              ],
+              "outskirts": [
+                "avenue",
+                "district",
+                "far-south",
+                "oldtown",
+                "outskirts",
+                "port",
+                "underground"
+              ],
+              "port": [
+                "avenue",
+                "district",
+                "far-south",
+                "oldtown",
+                "outskirts",
+                "port",
+                "underground"
+              ],
+              "district": [
+                "avenue",
+                "district",
+                "far-south",
+                "oldtown",
+                "outskirts",
+                "port",
+                "underground"
+              ],
+              "milked": [
+                "milked"
+              ],
+              "underground": [
+                "avenue",
+                "district",
+                "far-south",
+                "oldtown",
+                "outskirts",
+                "port",
+                "underground"
+              ],
+              "corporate": [
+                "corporate"
+              ],
+              "temple": [
+                "temple"
+              ]
+            }
+          }
+        }
+      },
+      "npc-dr-suture": {
+        "licensed": false,
+        "walk": true,
+        "adultOk": true,
+        "movable": {
+          "actions": [
+            "wait",
+            "idle",
+            "watch",
+            "talk",
+            "walk-on"
+          ],
+          "animationLists": [
+            0
+          ],
+          "pathOnly": [
+            "walk-on"
+          ]
+        },
+        "gestures": [
+          "idle",
+          "watch",
+          "talk",
+          "ac-sit-bench-1",
+          "ac-sit-bench-4",
+          "ac-stand-curve-2",
+          "ac-stand-curve-3",
+          "ac-ground-pose-2",
+          "ac-ground-pose-3",
+          "ac-ground-pose-4",
+          "ac-sensual-dance-3",
+          "ac-sensual-movement-1",
+          "ac-3sit-chat-g1-f1",
+          "ac-3sit-chat-drink-g2-f2",
+          "ac-3sit-chat-drink-g2-f3",
+          "ac-cuddle-kiss-f",
+          "ac-sit-cuddle-hug-f"
+        ],
+        "escort": {
+          "stops": [],
+          "stopsByArea": {
+            "avenue": [],
+            "oldtown": [],
+            "far-south": [],
+            "outskirts": [],
+            "port": [],
+            "district": [],
+            "milked": [],
+            "underground": [],
+            "corporate": [],
+            "temple": []
+          },
+          "cab": false,
+          "into": true,
+          "restrictedRooms": true,
+          "reach": {
+            "avenue": [
+              "avenue",
+              "district",
+              "far-south",
+              "oldtown",
+              "outskirts",
+              "port",
+              "underground"
+            ],
+            "oldtown": [
+              "avenue",
+              "district",
+              "far-south",
+              "oldtown",
+              "outskirts",
+              "port",
+              "underground"
+            ],
+            "far-south": [
+              "avenue",
+              "district",
+              "far-south",
+              "oldtown",
+              "outskirts",
+              "port",
+              "underground"
+            ],
+            "outskirts": [
+              "avenue",
+              "district",
+              "far-south",
+              "oldtown",
+              "outskirts",
+              "port",
+              "underground"
+            ],
+            "port": [
+              "avenue",
+              "district",
+              "far-south",
+              "oldtown",
+              "outskirts",
+              "port",
+              "underground"
+            ],
+            "district": [
+              "avenue",
+              "district",
+              "far-south",
+              "oldtown",
+              "outskirts",
+              "port",
+              "underground"
+            ],
+            "milked": [
+              "milked"
+            ],
+            "underground": [
+              "avenue",
+              "district",
+              "far-south",
+              "oldtown",
+              "outskirts",
+              "port",
+              "underground"
+            ],
+            "corporate": [
+              "corporate"
+            ],
+            "temple": [
+              "temple"
+            ]
+          }
+        },
+        "adult": {
+          "movable": {
+            "actions": [
+              "wait",
+              "idle",
+              "watch",
+              "talk",
+              "walk-on"
+            ],
+            "animationLists": [
+              0,
+              71
+            ],
+            "pathOnly": [
+              "walk-on"
+            ]
+          },
+          "gestures": [
+            "idle",
+            "watch",
+            "talk",
             "ac-sit-bench-1",
             "ac-sit-bench-4",
             "ac-stand-curve-2",
@@ -42692,6 +43290,526 @@
           }
         }
       },
+      "npc-serein": {
+        "licensed": false,
+        "walk": true,
+        "adultOk": true,
+        "movable": {
+          "actions": [
+            "wait",
+            "idle",
+            "watch",
+            "talk",
+            "walk-on"
+          ],
+          "animationLists": [
+            0
+          ],
+          "pathOnly": [
+            "walk-on"
+          ]
+        },
+        "gestures": [
+          "idle",
+          "watch",
+          "talk",
+          "ac-sit-bench-1",
+          "ac-sit-bench-4",
+          "ac-stand-curve-2",
+          "ac-stand-curve-3",
+          "ac-ground-pose-2",
+          "ac-ground-pose-3",
+          "ac-ground-pose-4",
+          "ac-sensual-dance-3",
+          "ac-sensual-movement-1",
+          "ac-3sit-chat-g1-f1",
+          "ac-3sit-chat-drink-g2-f2",
+          "ac-3sit-chat-drink-g2-f3",
+          "ac-cuddle-kiss-f",
+          "ac-sit-cuddle-hug-f"
+        ],
+        "escort": {
+          "stops": [],
+          "stopsByArea": {
+            "avenue": [],
+            "oldtown": [],
+            "far-south": [],
+            "outskirts": [],
+            "port": [],
+            "district": [],
+            "milked": [],
+            "underground": [],
+            "corporate": [],
+            "temple": []
+          },
+          "cab": false,
+          "into": true,
+          "restrictedRooms": true,
+          "reach": {
+            "avenue": [
+              "avenue",
+              "district",
+              "far-south",
+              "oldtown",
+              "outskirts",
+              "port",
+              "underground"
+            ],
+            "oldtown": [
+              "avenue",
+              "district",
+              "far-south",
+              "oldtown",
+              "outskirts",
+              "port",
+              "underground"
+            ],
+            "far-south": [
+              "avenue",
+              "district",
+              "far-south",
+              "oldtown",
+              "outskirts",
+              "port",
+              "underground"
+            ],
+            "outskirts": [
+              "avenue",
+              "district",
+              "far-south",
+              "oldtown",
+              "outskirts",
+              "port",
+              "underground"
+            ],
+            "port": [
+              "avenue",
+              "district",
+              "far-south",
+              "oldtown",
+              "outskirts",
+              "port",
+              "underground"
+            ],
+            "district": [
+              "avenue",
+              "district",
+              "far-south",
+              "oldtown",
+              "outskirts",
+              "port",
+              "underground"
+            ],
+            "milked": [
+              "milked"
+            ],
+            "underground": [
+              "avenue",
+              "district",
+              "far-south",
+              "oldtown",
+              "outskirts",
+              "port",
+              "underground"
+            ],
+            "corporate": [
+              "corporate"
+            ],
+            "temple": [
+              "temple"
+            ]
+          }
+        },
+        "adult": {
+          "movable": {
+            "actions": [
+              "wait",
+              "idle",
+              "watch",
+              "talk",
+              "walk-on"
+            ],
+            "animationLists": [
+              0,
+              71
+            ],
+            "pathOnly": [
+              "walk-on"
+            ]
+          },
+          "gestures": [
+            "idle",
+            "watch",
+            "talk",
+            "ac-sit-bench-1",
+            "ac-sit-bench-4",
+            "ac-stand-curve-2",
+            "ac-stand-curve-3",
+            "ac-ground-pose-2",
+            "ac-ground-pose-3",
+            "ac-ground-pose-4",
+            "ac-sensual-dance-3",
+            "ac-sensual-movement-1",
+            "ac-3sit-chat-g1-f1",
+            "ac-3sit-chat-drink-g2-f2",
+            "ac-3sit-chat-drink-g2-f3",
+            "ac-cuddle-kiss-f",
+            "ac-sit-cuddle-hug-f"
+          ],
+          "escort": {
+            "stops": [],
+            "stopsByArea": {
+              "avenue": [],
+              "oldtown": [],
+              "far-south": [],
+              "outskirts": [],
+              "port": [],
+              "district": [],
+              "milked": [],
+              "underground": [],
+              "corporate": [],
+              "temple": []
+            },
+            "cab": false,
+            "into": true,
+            "restrictedRooms": false,
+            "reach": {
+              "avenue": [
+                "avenue",
+                "district",
+                "far-south",
+                "oldtown",
+                "outskirts",
+                "port",
+                "underground"
+              ],
+              "oldtown": [
+                "avenue",
+                "district",
+                "far-south",
+                "oldtown",
+                "outskirts",
+                "port",
+                "underground"
+              ],
+              "far-south": [
+                "avenue",
+                "district",
+                "far-south",
+                "oldtown",
+                "outskirts",
+                "port",
+                "underground"
+              ],
+              "outskirts": [
+                "avenue",
+                "district",
+                "far-south",
+                "oldtown",
+                "outskirts",
+                "port",
+                "underground"
+              ],
+              "port": [
+                "avenue",
+                "district",
+                "far-south",
+                "oldtown",
+                "outskirts",
+                "port",
+                "underground"
+              ],
+              "district": [
+                "avenue",
+                "district",
+                "far-south",
+                "oldtown",
+                "outskirts",
+                "port",
+                "underground"
+              ],
+              "milked": [
+                "milked"
+              ],
+              "underground": [
+                "avenue",
+                "district",
+                "far-south",
+                "oldtown",
+                "outskirts",
+                "port",
+                "underground"
+              ],
+              "corporate": [
+                "corporate"
+              ],
+              "temple": [
+                "temple"
+              ]
+            }
+          }
+        }
+      },
+      "npc-splice": {
+        "licensed": false,
+        "walk": true,
+        "adultOk": true,
+        "movable": {
+          "actions": [
+            "wait",
+            "idle",
+            "watch",
+            "talk",
+            "walk-on"
+          ],
+          "animationLists": [
+            0
+          ],
+          "pathOnly": [
+            "walk-on"
+          ]
+        },
+        "gestures": [
+          "idle",
+          "watch",
+          "talk",
+          "ac-sit-bench-1",
+          "ac-sit-bench-4",
+          "ac-stand-curve-2",
+          "ac-stand-curve-3",
+          "ac-ground-pose-2",
+          "ac-ground-pose-3",
+          "ac-ground-pose-4",
+          "ac-sensual-dance-3",
+          "ac-sensual-movement-1",
+          "ac-3sit-chat-g1-f1",
+          "ac-3sit-chat-drink-g2-f2",
+          "ac-3sit-chat-drink-g2-f3",
+          "ac-cuddle-kiss-f",
+          "ac-sit-cuddle-hug-f"
+        ],
+        "escort": {
+          "stops": [],
+          "stopsByArea": {
+            "avenue": [],
+            "oldtown": [],
+            "far-south": [],
+            "outskirts": [],
+            "port": [],
+            "district": [],
+            "milked": [],
+            "underground": [],
+            "corporate": [],
+            "temple": []
+          },
+          "cab": false,
+          "into": true,
+          "restrictedRooms": true,
+          "reach": {
+            "avenue": [
+              "avenue",
+              "district",
+              "far-south",
+              "oldtown",
+              "outskirts",
+              "port",
+              "underground"
+            ],
+            "oldtown": [
+              "avenue",
+              "district",
+              "far-south",
+              "oldtown",
+              "outskirts",
+              "port",
+              "underground"
+            ],
+            "far-south": [
+              "avenue",
+              "district",
+              "far-south",
+              "oldtown",
+              "outskirts",
+              "port",
+              "underground"
+            ],
+            "outskirts": [
+              "avenue",
+              "district",
+              "far-south",
+              "oldtown",
+              "outskirts",
+              "port",
+              "underground"
+            ],
+            "port": [
+              "avenue",
+              "district",
+              "far-south",
+              "oldtown",
+              "outskirts",
+              "port",
+              "underground"
+            ],
+            "district": [
+              "avenue",
+              "district",
+              "far-south",
+              "oldtown",
+              "outskirts",
+              "port",
+              "underground"
+            ],
+            "milked": [
+              "milked"
+            ],
+            "underground": [
+              "avenue",
+              "district",
+              "far-south",
+              "oldtown",
+              "outskirts",
+              "port",
+              "underground"
+            ],
+            "corporate": [
+              "corporate"
+            ],
+            "temple": [
+              "temple"
+            ]
+          }
+        },
+        "adult": {
+          "movable": {
+            "actions": [
+              "wait",
+              "idle",
+              "watch",
+              "talk",
+              "walk-on"
+            ],
+            "animationLists": [
+              0,
+              71
+            ],
+            "pathOnly": [
+              "walk-on"
+            ]
+          },
+          "gestures": [
+            "idle",
+            "watch",
+            "talk",
+            "ac-sit-bench-1",
+            "ac-sit-bench-4",
+            "ac-stand-curve-2",
+            "ac-stand-curve-3",
+            "ac-ground-pose-2",
+            "ac-ground-pose-3",
+            "ac-ground-pose-4",
+            "ac-sensual-dance-3",
+            "ac-sensual-movement-1",
+            "ac-3sit-chat-g1-f1",
+            "ac-3sit-chat-drink-g2-f2",
+            "ac-3sit-chat-drink-g2-f3",
+            "ac-cuddle-kiss-f",
+            "ac-sit-cuddle-hug-f"
+          ],
+          "escort": {
+            "stops": [],
+            "stopsByArea": {
+              "avenue": [],
+              "oldtown": [],
+              "far-south": [],
+              "outskirts": [],
+              "port": [],
+              "district": [],
+              "milked": [],
+              "underground": [],
+              "corporate": [],
+              "temple": []
+            },
+            "cab": false,
+            "into": true,
+            "restrictedRooms": false,
+            "reach": {
+              "avenue": [
+                "avenue",
+                "district",
+                "far-south",
+                "oldtown",
+                "outskirts",
+                "port",
+                "underground"
+              ],
+              "oldtown": [
+                "avenue",
+                "district",
+                "far-south",
+                "oldtown",
+                "outskirts",
+                "port",
+                "underground"
+              ],
+              "far-south": [
+                "avenue",
+                "district",
+                "far-south",
+                "oldtown",
+                "outskirts",
+                "port",
+                "underground"
+              ],
+              "outskirts": [
+                "avenue",
+                "district",
+                "far-south",
+                "oldtown",
+                "outskirts",
+                "port",
+                "underground"
+              ],
+              "port": [
+                "avenue",
+                "district",
+                "far-south",
+                "oldtown",
+                "outskirts",
+                "port",
+                "underground"
+              ],
+              "district": [
+                "avenue",
+                "district",
+                "far-south",
+                "oldtown",
+                "outskirts",
+                "port",
+                "underground"
+              ],
+              "milked": [
+                "milked"
+              ],
+              "underground": [
+                "avenue",
+                "district",
+                "far-south",
+                "oldtown",
+                "outskirts",
+                "port",
+                "underground"
+              ],
+              "corporate": [
+                "corporate"
+              ],
+              "temple": [
+                "temple"
+              ]
+            }
+          }
+        }
+      },
       "npc-sterling": {
         "licensed": false,
         "walk": false,
@@ -42991,6 +44109,266 @@
             "look",
             "dance",
             "floor-knees",
+            "ac-sit-bench-1",
+            "ac-sit-bench-4",
+            "ac-stand-curve-2",
+            "ac-stand-curve-3",
+            "ac-ground-pose-2",
+            "ac-ground-pose-3",
+            "ac-ground-pose-4",
+            "ac-sensual-dance-3",
+            "ac-sensual-movement-1",
+            "ac-3sit-chat-g1-f1",
+            "ac-3sit-chat-drink-g2-f2",
+            "ac-3sit-chat-drink-g2-f3",
+            "ac-cuddle-kiss-f",
+            "ac-sit-cuddle-hug-f"
+          ],
+          "escort": {
+            "stops": [],
+            "stopsByArea": {
+              "avenue": [],
+              "oldtown": [],
+              "far-south": [],
+              "outskirts": [],
+              "port": [],
+              "district": [],
+              "milked": [],
+              "underground": [],
+              "corporate": [],
+              "temple": []
+            },
+            "cab": false,
+            "into": true,
+            "restrictedRooms": false,
+            "reach": {
+              "avenue": [
+                "avenue",
+                "district",
+                "far-south",
+                "oldtown",
+                "outskirts",
+                "port",
+                "underground"
+              ],
+              "oldtown": [
+                "avenue",
+                "district",
+                "far-south",
+                "oldtown",
+                "outskirts",
+                "port",
+                "underground"
+              ],
+              "far-south": [
+                "avenue",
+                "district",
+                "far-south",
+                "oldtown",
+                "outskirts",
+                "port",
+                "underground"
+              ],
+              "outskirts": [
+                "avenue",
+                "district",
+                "far-south",
+                "oldtown",
+                "outskirts",
+                "port",
+                "underground"
+              ],
+              "port": [
+                "avenue",
+                "district",
+                "far-south",
+                "oldtown",
+                "outskirts",
+                "port",
+                "underground"
+              ],
+              "district": [
+                "avenue",
+                "district",
+                "far-south",
+                "oldtown",
+                "outskirts",
+                "port",
+                "underground"
+              ],
+              "milked": [
+                "milked"
+              ],
+              "underground": [
+                "avenue",
+                "district",
+                "far-south",
+                "oldtown",
+                "outskirts",
+                "port",
+                "underground"
+              ],
+              "corporate": [
+                "corporate"
+              ],
+              "temple": [
+                "temple"
+              ]
+            }
+          }
+        }
+      },
+      "npc-switchback": {
+        "licensed": false,
+        "walk": true,
+        "adultOk": true,
+        "movable": {
+          "actions": [
+            "wait",
+            "idle",
+            "watch",
+            "talk",
+            "walk-on"
+          ],
+          "animationLists": [
+            0
+          ],
+          "pathOnly": [
+            "walk-on"
+          ]
+        },
+        "gestures": [
+          "idle",
+          "watch",
+          "talk",
+          "ac-sit-bench-1",
+          "ac-sit-bench-4",
+          "ac-stand-curve-2",
+          "ac-stand-curve-3",
+          "ac-ground-pose-2",
+          "ac-ground-pose-3",
+          "ac-ground-pose-4",
+          "ac-sensual-dance-3",
+          "ac-sensual-movement-1",
+          "ac-3sit-chat-g1-f1",
+          "ac-3sit-chat-drink-g2-f2",
+          "ac-3sit-chat-drink-g2-f3",
+          "ac-cuddle-kiss-f",
+          "ac-sit-cuddle-hug-f"
+        ],
+        "escort": {
+          "stops": [],
+          "stopsByArea": {
+            "avenue": [],
+            "oldtown": [],
+            "far-south": [],
+            "outskirts": [],
+            "port": [],
+            "district": [],
+            "milked": [],
+            "underground": [],
+            "corporate": [],
+            "temple": []
+          },
+          "cab": false,
+          "into": true,
+          "restrictedRooms": true,
+          "reach": {
+            "avenue": [
+              "avenue",
+              "district",
+              "far-south",
+              "oldtown",
+              "outskirts",
+              "port",
+              "underground"
+            ],
+            "oldtown": [
+              "avenue",
+              "district",
+              "far-south",
+              "oldtown",
+              "outskirts",
+              "port",
+              "underground"
+            ],
+            "far-south": [
+              "avenue",
+              "district",
+              "far-south",
+              "oldtown",
+              "outskirts",
+              "port",
+              "underground"
+            ],
+            "outskirts": [
+              "avenue",
+              "district",
+              "far-south",
+              "oldtown",
+              "outskirts",
+              "port",
+              "underground"
+            ],
+            "port": [
+              "avenue",
+              "district",
+              "far-south",
+              "oldtown",
+              "outskirts",
+              "port",
+              "underground"
+            ],
+            "district": [
+              "avenue",
+              "district",
+              "far-south",
+              "oldtown",
+              "outskirts",
+              "port",
+              "underground"
+            ],
+            "milked": [
+              "milked"
+            ],
+            "underground": [
+              "avenue",
+              "district",
+              "far-south",
+              "oldtown",
+              "outskirts",
+              "port",
+              "underground"
+            ],
+            "corporate": [
+              "corporate"
+            ],
+            "temple": [
+              "temple"
+            ]
+          }
+        },
+        "adult": {
+          "movable": {
+            "actions": [
+              "wait",
+              "idle",
+              "watch",
+              "talk",
+              "walk-on"
+            ],
+            "animationLists": [
+              0,
+              71
+            ],
+            "pathOnly": [
+              "walk-on"
+            ]
+          },
+          "gestures": [
+            "idle",
+            "watch",
+            "talk",
             "ac-sit-bench-1",
             "ac-sit-bench-4",
             "ac-stand-curve-2",
@@ -43935,6 +45313,266 @@
             "floor-kneel",
             "floor-cross",
             "floor-knees",
+            "ac-sit-bench-1",
+            "ac-sit-bench-4",
+            "ac-stand-curve-2",
+            "ac-stand-curve-3",
+            "ac-ground-pose-2",
+            "ac-ground-pose-3",
+            "ac-ground-pose-4",
+            "ac-sensual-dance-3",
+            "ac-sensual-movement-1",
+            "ac-3sit-chat-g1-f1",
+            "ac-3sit-chat-drink-g2-f2",
+            "ac-3sit-chat-drink-g2-f3",
+            "ac-cuddle-kiss-f",
+            "ac-sit-cuddle-hug-f"
+          ],
+          "escort": {
+            "stops": [],
+            "stopsByArea": {
+              "avenue": [],
+              "oldtown": [],
+              "far-south": [],
+              "outskirts": [],
+              "port": [],
+              "district": [],
+              "milked": [],
+              "underground": [],
+              "corporate": [],
+              "temple": []
+            },
+            "cab": false,
+            "into": true,
+            "restrictedRooms": false,
+            "reach": {
+              "avenue": [
+                "avenue",
+                "district",
+                "far-south",
+                "oldtown",
+                "outskirts",
+                "port",
+                "underground"
+              ],
+              "oldtown": [
+                "avenue",
+                "district",
+                "far-south",
+                "oldtown",
+                "outskirts",
+                "port",
+                "underground"
+              ],
+              "far-south": [
+                "avenue",
+                "district",
+                "far-south",
+                "oldtown",
+                "outskirts",
+                "port",
+                "underground"
+              ],
+              "outskirts": [
+                "avenue",
+                "district",
+                "far-south",
+                "oldtown",
+                "outskirts",
+                "port",
+                "underground"
+              ],
+              "port": [
+                "avenue",
+                "district",
+                "far-south",
+                "oldtown",
+                "outskirts",
+                "port",
+                "underground"
+              ],
+              "district": [
+                "avenue",
+                "district",
+                "far-south",
+                "oldtown",
+                "outskirts",
+                "port",
+                "underground"
+              ],
+              "milked": [
+                "milked"
+              ],
+              "underground": [
+                "avenue",
+                "district",
+                "far-south",
+                "oldtown",
+                "outskirts",
+                "port",
+                "underground"
+              ],
+              "corporate": [
+                "corporate"
+              ],
+              "temple": [
+                "temple"
+              ]
+            }
+          }
+        }
+      },
+      "npc-vanta-rose": {
+        "licensed": false,
+        "walk": true,
+        "adultOk": true,
+        "movable": {
+          "actions": [
+            "wait",
+            "idle",
+            "watch",
+            "talk",
+            "walk-on"
+          ],
+          "animationLists": [
+            0
+          ],
+          "pathOnly": [
+            "walk-on"
+          ]
+        },
+        "gestures": [
+          "idle",
+          "watch",
+          "talk",
+          "ac-sit-bench-1",
+          "ac-sit-bench-4",
+          "ac-stand-curve-2",
+          "ac-stand-curve-3",
+          "ac-ground-pose-2",
+          "ac-ground-pose-3",
+          "ac-ground-pose-4",
+          "ac-sensual-dance-3",
+          "ac-sensual-movement-1",
+          "ac-3sit-chat-g1-f1",
+          "ac-3sit-chat-drink-g2-f2",
+          "ac-3sit-chat-drink-g2-f3",
+          "ac-cuddle-kiss-f",
+          "ac-sit-cuddle-hug-f"
+        ],
+        "escort": {
+          "stops": [],
+          "stopsByArea": {
+            "avenue": [],
+            "oldtown": [],
+            "far-south": [],
+            "outskirts": [],
+            "port": [],
+            "district": [],
+            "milked": [],
+            "underground": [],
+            "corporate": [],
+            "temple": []
+          },
+          "cab": false,
+          "into": true,
+          "restrictedRooms": true,
+          "reach": {
+            "avenue": [
+              "avenue",
+              "district",
+              "far-south",
+              "oldtown",
+              "outskirts",
+              "port",
+              "underground"
+            ],
+            "oldtown": [
+              "avenue",
+              "district",
+              "far-south",
+              "oldtown",
+              "outskirts",
+              "port",
+              "underground"
+            ],
+            "far-south": [
+              "avenue",
+              "district",
+              "far-south",
+              "oldtown",
+              "outskirts",
+              "port",
+              "underground"
+            ],
+            "outskirts": [
+              "avenue",
+              "district",
+              "far-south",
+              "oldtown",
+              "outskirts",
+              "port",
+              "underground"
+            ],
+            "port": [
+              "avenue",
+              "district",
+              "far-south",
+              "oldtown",
+              "outskirts",
+              "port",
+              "underground"
+            ],
+            "district": [
+              "avenue",
+              "district",
+              "far-south",
+              "oldtown",
+              "outskirts",
+              "port",
+              "underground"
+            ],
+            "milked": [
+              "milked"
+            ],
+            "underground": [
+              "avenue",
+              "district",
+              "far-south",
+              "oldtown",
+              "outskirts",
+              "port",
+              "underground"
+            ],
+            "corporate": [
+              "corporate"
+            ],
+            "temple": [
+              "temple"
+            ]
+          }
+        },
+        "adult": {
+          "movable": {
+            "actions": [
+              "wait",
+              "idle",
+              "watch",
+              "talk",
+              "walk-on"
+            ],
+            "animationLists": [
+              0,
+              71
+            ],
+            "pathOnly": [
+              "walk-on"
+            ]
+          },
+          "gestures": [
+            "idle",
+            "watch",
+            "talk",
             "ac-sit-bench-1",
             "ac-sit-bench-4",
             "ac-stand-curve-2",
@@ -62841,7 +64479,7 @@
       "spawn"
     ]
   },
-  "revision": "dbf25c5bec53d1ce",
+  "revision": "24d5d885c809501d",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -85081,7 +86719,7 @@
     "void-runner/corporate-security.js": "dab3f0b81984694d41bd7364a2f6ed2f3bd89eeff74b4ef9db493b037220c8e4",
     "void-runner/corporate.js": "44e87ff810126250fb5005ac91f0dd05c0c71ebba394e73b66baf8313492a319",
     "void-runner/crosswalks.js": "69acf44a540a6ba7314d68bf38fa74ad93482ca993629675eae3ca0d8a9a1d60",
-    "void-runner/crowd.js": "42573f05b2417dfaec5172dacade90cef3a1d8ab96c7226eeae45ad95852b037",
+    "void-runner/crowd.js": "42cd144888fc1a9454a9b11993e9110c5ad375646376755d526d963d50370c1d",
     "void-runner/cult-room-build.js": "0c214de2d365ced6fb53b49724e2f1e98cd629ab16b3a2981929399237f6efc4",
     "void-runner/cult-room-editor.js": "9b23ec2070f4f29563f029af14e960326abacd20403bf53842c86af8535be865",
     "void-runner/cult-room.js": "e4c485f0586d02c2aae26b5bfb4940f4e8abc434726aa42e9044734565431a1c",

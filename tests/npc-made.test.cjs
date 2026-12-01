@@ -19,6 +19,29 @@ const OLDTOWN={mode:'stay',x:52.5,z:-90,yaw:Math.PI/2,actions:['idle','look']};
 const tree=(giver,extra={})=>[{id:'draft-kara',name:'Kara',missions:[{id:'draft-kara-m1',number:81,title:'A job from Kara',type:'side',giver,offer:[{who:giver,text:'I have work.'}],objectives:[{id:'go',kind:'go',place:'port',label:'Go to the Port.'}],...extra}]}];
 const doc=(x,{characters={'kara-voss':KARA},npcs={'kara-voss':OLDTOWN},trees=tree('kara-voss')}={})=>({format:x.MC.FORMAT,version:x.MC.VERSION,characters,npcs,trees});
 
+test('the six Meshy residents resolve to distinct prepared models and survive a placement draft round trip',()=>{
+ const x=env(), prepared=require(R('void-runner/crowd.js')).prepared, characters={}, npcs={}, hashes=new Set();
+ for(const name of ['Splice','Serein','Vanta Rose','Buckle','Switchback','Dr. Suture']){
+  const entry=prepared.find(p=>p.name===name);
+  assert.ok(entry,name);
+  assert.match(entry.sha256,/^[a-f0-9]{64}$/);
+  hashes.add(entry.sha256);
+  assert.equal(x.MD.modelOf(entry.asset).label,name);
+  assert.equal(x.MD.modelOf(entry.asset).walk,true);
+  assert.equal(x.MD.fileOf(entry.asset),'assets/models/crowd/'+entry.asset+'.vrpak');
+  characters[entry.id]={name,model:entry.asset};
+  npcs[entry.id]={...OLDTOWN,yaw:hashes.size/8,actions:['idle']};
+ }
+ assert.equal(hashes.size,6);
+ const draft=JSON.parse(JSON.stringify(doc(x,{characters,npcs,trees:[]})));
+ assert.deepEqual(x.MC.check(draft,ctx(x)).errors,[]);
+ assert.deepEqual(x.MC.apply(draft,x.e,ctx(x)).refused,[]);
+ for(const id of Object.keys(characters)){
+  assert.equal(x.e.givers.find(g=>g.id===id).name,characters[id].name);
+  assert.equal(x.X.planNow(id,{plan:x.e.npcPlans[id]}).x,npcs[id].x);
+ }
+});
+
 test('a made giver: checked, movable, in the roster with a TALK prompt, offers her mission and the registration is put back after a check',()=>{
  const x=env(),d=doc(x);assert.deepEqual(x.MC.check(d,ctx(x)).errors,[]);assert.equal(x.X.MOVABLE['kara-voss'],undefined,'a check leaves the registry as it was');
  const r=x.MC.apply(d,x.e,ctx(x));assert.deepEqual(r.refused,[]);assert.ok(x.X.MOVABLE['kara-voss']&&x.X.MOVABLE['kara-voss'].made);
