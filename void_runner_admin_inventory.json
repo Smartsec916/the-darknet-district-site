@@ -138,6 +138,22 @@
             "area": "street",
             "x": -1208.0312797638182,
             "z": 8.826273045769994e-15
+          },
+          {
+            "id": "quay-map-quay-freight-apron-low-return-customs",
+            "name": "HIGH QUAY / FREIGHT CAUSEWAY",
+            "kind": "transit",
+            "area": "street",
+            "x": 20,
+            "z": -86.23878722452719
+          },
+          {
+            "id": "quay-map-quay-freight-apron-manifest-low",
+            "name": "FREIGHT DISPATCH & RECEIVING",
+            "kind": "transit",
+            "area": "street",
+            "x": 11,
+            "z": 20
           }
         ]
       },
@@ -236,6 +252,14 @@
             "z": 568
           },
           {
+            "id": "quay-map-quay-north-outbound-manifest-farm",
+            "name": "GREENHOUSE PRODUCE LOADING",
+            "kind": "transit",
+            "area": "street",
+            "x": -1876.2458448244968,
+            "z": 2802
+          },
+          {
             "id": "quay-map-quay-north-outbound-quay-greenhouse-rail-entrance",
             "name": "ENTER HIGH-SPEED RAIL",
             "kind": "transit",
@@ -332,6 +356,30 @@
             "area": "street",
             "x": -6542.343941343111,
             "z": 39.499999999999986
+          },
+          {
+            "id": "quay-map-trailhead",
+            "name": "Solar Forest Trail",
+            "kind": "service",
+            "area": "street",
+            "x": -6360.343941343111,
+            "z": 61.999999999999986
+          },
+          {
+            "id": "quay-map-fishing-bank",
+            "name": "Lake Fishing Rack",
+            "kind": "service",
+            "area": "street",
+            "x": -6390.343941343111,
+            "z": 163
+          },
+          {
+            "id": "quay-map-forest-beach",
+            "name": "Forest Beach",
+            "kind": "service",
+            "area": "street",
+            "x": -6377.343941343111,
+            "z": 400
           }
         ]
       },
@@ -350,6 +398,234 @@
             "area": "street",
             "x": -7849.033872860414,
             "z": 3.4416913763379853e-15
+          },
+          {
+            "id": "quay-map-quay-west-outer-sea-west-inspection-7360",
+            "name": "PASS VEHICLE INSPECTION",
+            "kind": "transit",
+            "area": "street",
+            "x": -9694.616696525318,
+            "z": 1.1934897514720433e-15
+          }
+        ]
+      },
+      "quay-return-west": {
+        "name": "Low Quay Return Causeway / West Span",
+        "spawn": [
+          -9810.616696525318,
+          1.7,
+          -112
+        ],
+        "points": [
+          {
+            "id": "quay-map-quay-return-west-high-return-customs",
+            "name": "HIGH QUAY / FREIGHT CAUSEWAY",
+            "kind": "transit",
+            "area": "street",
+            "x": -9810.616696525318,
+            "z": -96
+          },
+          {
+            "id": "quay-map-quay-return-west-return-span-inspection",
+            "name": "LOW QUAY / RETURN CAUSEWAY",
+            "kind": "transit",
+            "area": "street",
+            "x": -4902.427739221753,
+            "z": -574.9938536203202
+          }
+        ]
+      },
+      "quay-return-east": {
+        "name": "Low Quay Return Causeway / East Span",
+        "spawn": [
+          -4870.428223448858,
+          1.7,
+          -575.1341794066443
+        ],
+        "points": [
+          {
+            "id": "quay-map-quay-return-east-return-span-inspection",
+            "name": "HIGH QUAY / FREIGHT CAUSEWAY",
+            "kind": "transit",
+            "area": "street",
+            "x": -4886.427745184453,
+            "z": -575.00766688592
+          },
+          {
+            "id": "quay-map-quay-return-east-low-return-customs",
+            "name": "LOW QUAY / RETURN CAUSEWAY",
+            "kind": "transit",
+            "area": "street",
+            "x": 20,
+            "z": -102.23878722452719
+          }
+        ]
+      },
+      "high-quay-warehouse": {
+        "name": "High Quay Freight Terminal",
+        "spawn": [
+          -9726.616696525318,
+          1.7,
+          1.1934897514720433e-15
+        ],
+        "points": [
+          {
+            "id": "quay-map-high-quay-warehouse-west-inspection-7360",
+            "name": "PASS VEHICLE INSPECTION",
+            "kind": "transit",
+            "area": "street",
+            "x": -9710.616696525318,
+            "z": 1.1934897514720433e-15
+          },
+          {
+            "id": "quay-map-high-quay-warehouse-high-return-customs",
+            "name": "LOW QUAY / RETURN CAUSEWAY",
+            "kind": "transit",
+            "area": "street",
+            "x": -9810.616696525318,
+            "z": -80
+          },
+          {
+            "id": "quay-map-high-quay-warehouse-high-quay-freight-city-gate",
+            "name": "PASS PEDESTRIAN SECURITY TO HIGH QUAY",
+            "kind": "transit",
+            "area": "street",
+            "x": -9861.616696525318,
+            "z": 50
+          },
+          {
+            "id": "quay-map-high-quay-warehouse-manifest-high",
+            "name": "FREIGHT DISPATCH & RECEIVING",
+            "kind": "transit",
+            "area": "street",
+            "x": -9866.616696525318,
+            "z": 12.000000000000002
+          },
+          {
+            "id": "quay-map-high-quay-warehouse-vanta-rose-dispatch",
+            "name": "SPEAK TO VANTA ROSE · FREIGHT DISPATCH",
+            "kind": "transit",
+            "area": "street",
+            "x": -9852.616696525318,
+            "z": 38.8
+          },
+          {
+            "id": "quay-map-return-truck-pickup",
+            "name": "Low Quay Return Truck Pickup",
+            "kind": "transit",
+            "area": "street",
+            "x": -9814.616696525318,
+            "z": 5.000000000000002
+          }
+        ]
+      },
+      "high-quay-city": {
+        "name": "High Quay City Streets",
+        "spawn": [
+          0,
+          1.68,
+          -161
+        ],
+        "points": [
+          {
+            "id": "quay-map-high-quay-city-outbound-freight",
+            "name": "ENTER FREIGHT CUSTOMS",
+            "kind": "transit",
+            "area": "street",
+            "x": 178,
+            "z": 0
+          },
+          {
+            "id": "quay-map-high-quay-city-outbound-rail",
+            "name": "ENTER STATION SECURITY",
+            "kind": "transit",
+            "area": "street",
+            "x": 0,
+            "z": -177
+          },
+          {
+            "id": "quay-map-central-avenue",
+            "name": "Central Avenue",
+            "kind": "service",
+            "area": "street",
+            "x": 0,
+            "z": -112
+          },
+          {
+            "id": "quay-map-freight-exchange",
+            "name": "Freight Exchange",
+            "kind": "service",
+            "area": "street",
+            "x": 112,
+            "z": 0
+          },
+          {
+            "id": "quay-map-civic-square",
+            "name": "Civic Square",
+            "kind": "service",
+            "area": "street",
+            "x": 0,
+            "z": 60
+          }
+        ]
+      },
+      "high-quay-rail-security": {
+        "name": "High Quay Rail Customs",
+        "spawn": [
+          0,
+          1.68,
+          -9
+        ],
+        "points": [
+          {
+            "id": "quay-map-high-quay-rail-security-arrivals-platform",
+            "name": "CLEAR INSPECTION TO HIGH QUAY STATION",
+            "kind": "transit",
+            "area": "street",
+            "x": 0,
+            "z": 12
+          },
+          {
+            "id": "quay-map-high-quay-rail-security-depart-for-solar",
+            "name": "BOARD TO SOLAR PANEL AREA",
+            "kind": "transit",
+            "area": "street",
+            "x": 0,
+            "z": -12
+          }
+        ]
+      },
+      "high-quay-station": {
+        "name": "High Quay Central Station",
+        "spawn": [
+          0,
+          1.68,
+          6
+        ],
+        "points": [
+          {
+            "id": "quay-map-high-quay-station-high-quay-station-gate",
+            "name": "PASS PEDESTRIAN SECURITY TO HIGH QUAY",
+            "kind": "transit",
+            "area": "street",
+            "x": 0,
+            "z": -23
+          },
+          {
+            "id": "quay-map-high-quay-station-high-quay-platform-inspection",
+            "name": "ENTER RAIL SECURITY FOR SOLAR PANEL AREA",
+            "kind": "transit",
+            "area": "street",
+            "x": -3.5999999999999996,
+            "z": 6
+          },
+          {
+            "id": "quay-map-central-underpass",
+            "name": "High Quay Central Track Underpass",
+            "kind": "transit",
+            "area": "street",
+            "x": -12,
+            "z": 39
           }
         ]
       },
@@ -417,6 +693,14 @@
             "kind": "transit",
             "area": "street",
             "x": -3.5999999999999996,
+            "z": 6
+          },
+          {
+            "id": "quay-map-quay-solar-rail-rail-3-4",
+            "name": "BOARD TO HIGH QUAY",
+            "kind": "transit",
+            "area": "street",
+            "x": 3.5999999999999996,
             "z": 6
           },
           {
@@ -1052,11 +1336,19 @@
       "quay-north-outbound",
       "quay-west-solar-highlands",
       "quay-west-outer-sea",
+      "quay-return-west",
+      "quay-return-east",
+      "high-quay-warehouse",
+      "high-quay-city",
+      "high-quay-rail-security",
+      "high-quay-station",
       "quay-greenhouse-rail",
       "quay-solar-rail",
       "quay-map-quay-freight-apron-yard-exit",
       "quay-map-quay-freight-apron-hub-entry",
       "quay-map-quay-freight-apron-vehicle-inspection",
+      "quay-map-quay-freight-apron-low-return-customs",
+      "quay-map-quay-freight-apron-manifest-low",
       "quay-map-quay-west-causeway-vehicle-inspection",
       "quay-map-quay-west-causeway-inspection-straight",
       "quay-map-quay-west-causeway-inspection-north",
@@ -1064,16 +1356,34 @@
       "quay-map-quay-west-outbound-inspection-straight",
       "quay-map-quay-west-outbound-west-inspection-2000",
       "quay-map-quay-north-outbound-inspection-north",
+      "quay-map-quay-north-outbound-manifest-farm",
       "quay-map-quay-north-outbound-quay-greenhouse-rail-entrance",
       "quay-map-quay-west-solar-highlands-west-inspection-2000",
       "quay-map-quay-west-solar-highlands-west-inspection-5440",
       "quay-map-quay-west-solar-highlands-quay-solar-rail-entrance",
       "quay-map-quay-west-outer-sea-west-inspection-5440",
+      "quay-map-quay-west-outer-sea-west-inspection-7360",
+      "quay-map-quay-return-west-high-return-customs",
+      "quay-map-quay-return-west-return-span-inspection",
+      "quay-map-quay-return-east-return-span-inspection",
+      "quay-map-quay-return-east-low-return-customs",
+      "quay-map-high-quay-warehouse-west-inspection-7360",
+      "quay-map-high-quay-warehouse-high-return-customs",
+      "quay-map-high-quay-warehouse-high-quay-freight-city-gate",
+      "quay-map-high-quay-warehouse-manifest-high",
+      "quay-map-high-quay-warehouse-vanta-rose-dispatch",
+      "quay-map-high-quay-city-outbound-freight",
+      "quay-map-high-quay-city-outbound-rail",
+      "quay-map-high-quay-rail-security-arrivals-platform",
+      "quay-map-high-quay-rail-security-depart-for-solar",
+      "quay-map-high-quay-station-high-quay-station-gate",
+      "quay-map-high-quay-station-high-quay-platform-inspection",
       "quay-map-quay-greenhouse-rail-quay-greenhouse-rail-exit",
       "quay-map-quay-greenhouse-rail-rail-2-1",
       "quay-map-quay-greenhouse-rail-rail-2-3",
       "quay-map-quay-solar-rail-quay-solar-rail-exit",
       "quay-map-quay-solar-rail-rail-3-2",
+      "quay-map-quay-solar-rail-rail-3-4",
       "quay-map-port-underpass",
       "quay-map-city-underpass",
       "quay-map-greenhouse-underpass",
@@ -1088,6 +1398,14 @@
       "quay-map-glasshouse-4",
       "quay-map-solar-field",
       "quay-map-truck-parking",
+      "quay-map-trailhead",
+      "quay-map-fishing-bank",
+      "quay-map-forest-beach",
+      "quay-map-central-avenue",
+      "quay-map-freight-exchange",
+      "quay-map-civic-square",
+      "quay-map-central-underpass",
+      "quay-map-return-truck-pickup",
       "low-quay-plug-and-play",
       "low-quay-plug-and-play-floor",
       "low-quay-plug-and-play-stage",
@@ -65743,7 +66061,7 @@
       "spawn"
     ]
   },
-  "revision": "53c402e7fa5beb3c",
+  "revision": "7e84f336acd4a7a0",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -85788,19 +86106,31 @@
     },
     {
       "source": "void-runner/quay-freight-road.js",
-      "line": 156,
+      "line": 226,
+      "text": "root.talkChoice([{who:item.worker?'Vanta Rose':'Freight terminal',text:message,silent:true}],choices,'QUAY FREIGHT',{menu:true,cancel:resume});",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/quay-freight-road.js",
+      "line": 236,
+      "text": "talk('',[{who:'Fishing',text:result}],resume,'RETURN TO THE BANK');",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/quay-freight-road.js",
+      "line": 255,
       "text": "if(start===null){start=performance.now();root.VoidRailPA?.say('departure',destination.next,speaker);}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/quay-freight-road.js",
-      "line": 160,
+      "line": 259,
       "text": "if(elapsed>=6000&&!approaching){approaching=true;root.VoidRailPA?.say('approach',destination.next,speaker);}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/quay-freight-road.js",
-      "line": 165,
+      "line": 264,
       "text": "if(walkingLocation?.id===to.to)root.VoidRailPA?.say('arrival',to.next,{x:to.spawn[0]+1,y:2.8,z:to.spawn[2]});",
       "kind": "source-reference"
     },
@@ -88107,6 +88437,7 @@
     "void-runner/graphics-prefs.js": "5b0092cbc6e4ed50c21d51bc2856a2caeb0c5957e46cb4415c3f28514d2dd6fe",
     "void-runner/guide-route.js": "db25a16dadf6c3ee3d43f311417c6eba988fedf137c6580e6a396c1ef31bdf60",
     "void-runner/hangar.js": "8ceb40058d57a9eca0ae79632472ec0414928a0c5a12d38ad5f506feba31349e",
+    "void-runner/high-quay.js": "86c908887b97c4dd1313d445a245758d8cc52cd9982a9a6652db774b21beb6db",
     "void-runner/homeworld-scenes.js": "5463d4ea8c97fd9db8ce8a47e10d0fd2bcceacf68c64866fd6da2aba960e9312",
     "void-runner/hotel-scores.js": "3ef8f9b4ebf0eb58093a52caf931d4f419943eb76c41d93aa5e0303301390dbc",
     "void-runner/hud-data.js": "fa55712c0156aabca3454ec157145e1ea8e2dc2e5fcdd41b35aee344864e2455",
@@ -88216,7 +88547,7 @@
     "void-runner/personal-hud.js": "a9126fc52339462d86eb60228b6fbfe96deb02b57df991b13e57514b486d6be5",
     "void-runner/pilot-flight.js": "81d1478343c5cb3b0d4db602b75e8103811c811fa692e0ec0be3ac3d185a30cb",
     "void-runner/pixel-neon.js": "9e26755a889329bcbe6bce4e562b225dde8a768bcca47db867ef6b207456a54c",
-    "void-runner/places.js": "90815722fa60ef682633912101428928a7f7a9404cb7fdb82c511dc2f44c2a19",
+    "void-runner/places.js": "c2b8965ea4afeda41d265ab29772a569bba4fc0583dbc56094a56d121bcfcdb4",
     "void-runner/planet-landing.js": "67b2111aa65ec14b409c8c74a9110751ca7bde8335cbcfba430c61bde5dc1682",
     "void-runner/planets.js": "d7e09f3f8af53f791c91368925b8b96f52d5f26f63a9623cda262e065f5413c7",
     "void-runner/pod-music.js": "133d8bbe8e94332eb6a51bbb73ea3c3a170ca7cd4aa18474e1607635c5e03a89",
@@ -88228,15 +88559,17 @@
     "void-runner/progression.js": "07a3023e2607df4cbb5c3ecdc9ad97d2f88cc59bd1f6cea1419421e2d678a574",
     "void-runner/prologue-integration.js": "4f9b1b8dd7b36b40569bc97eee05a78c0e8d767ab709d72b664439d81cbadb6c",
     "void-runner/quay-boarding-ramps.js": "0d69b18be440f1c2f4f2bda325943786324a5064f32def40ee2c1934334e4128",
-    "void-runner/quay-coastal-rail.js": "6637e903a12f4a16c2ef658a518ad0a38c9e07fb962c6a37924254df5e4e3211",
-    "void-runner/quay-freight-art.js": "64415bfc8ded849990d1fd88eaabd9bb25656729da60672ec1fae6dc9e7cf877",
-    "void-runner/quay-freight-road.js": "76d1896f23354ffe043ed83daee1e0e45e41ab4088112efa2cc3fd3e171a3b8e",
-    "void-runner/quay-location-maps.js": "aeff12cd8e604fbace1b1d54b511f32c9d4157662a5a89b6ac17f1dd8a28747f",
-    "void-runner/quay-north-farms.js": "9b634ac2c09897bd3c0e22b2459147e476ab0979beaa4d6f4cf1220d5d66cfdd",
-    "void-runner/quay-rail-pa.js": "bf82db552c1f261046d7a10e056a078366752a4866bd7e8571e46c30edc102a6",
+    "void-runner/quay-coastal-rail.js": "d67e33743f17660a9bae18b52d120550389924448bed2478cddbd1940f6d8ffe",
+    "void-runner/quay-freight-art.js": "8ab5ff6615764d3c802d208ca4718e5cc77b370cfd8c4e21c71543fc0b9aae5f",
+    "void-runner/quay-freight-jobs.js": "15c0151b35e1d57cc214be7f8d96dbc17dd5e1667ecc3b4e7533d1569da781d3",
+    "void-runner/quay-freight-road.js": "f38bbca3abaceed0f149aac28e634d3bbf06af087d4c3922d74f524497bba706",
+    "void-runner/quay-location-maps.js": "636b4a609f0a1606ae20467273fc8b39a9baef940c0d488d892e561aa3a681b1",
+    "void-runner/quay-north-farms.js": "956c457073d09a5a75642daa5ba68a64f74119aa2ad25fdbbb3a4afb7aa63e2e",
+    "void-runner/quay-rail-pa.js": "0423ec110c3563c4ea3140213249d1db0e96fdea21c1ebb379263771129fd1d1",
     "void-runner/quay-rail-underpass.js": "6fc207b1e840bc7a88d0a4768f1bc23d178d40c83bbf4f9994a106f4dd06d083",
-    "void-runner/quay-solar-field.js": "7e47cdbd03cc898d2a9e5594b1c5161f6b46065e9de8ecb3fce20be6703d7839",
-    "void-runner/quay-west-highlands.js": "3ded6efa7b417be7f98bd65c45611b4d86828087024af9d36693b5293420f512",
+    "void-runner/quay-return-causeway.js": "03c0f00adb2f817e470fe815247f74ed89e2d74042dd8a7ed692c04670043caa",
+    "void-runner/quay-solar-field.js": "883265584284d099c6c429c1e95929bba828979801075b71153a509420da9661",
+    "void-runner/quay-west-highlands.js": "656adcfbb459448331af2031f337b07430b7b12bcbc00e0fad03b92d79ae7d0e",
     "void-runner/radio.js": "a9d04c53cfb34748f9c30054ffdb28f02a5fb87114883c71149b691e0ff5c313",
     "void-runner/relay-radio.js": "bc9a3967eb832f5d5a4d61927de3d5a88f610d23bb274064e90e98fc0761020d",
     "void-runner/relay-screens.js": "64da1a6937cd486085d4d3297d3fbb9c32bb68bba1dc7ce34c3e6c079f3e6aff",

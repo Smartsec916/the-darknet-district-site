@@ -6,6 +6,7 @@
  const city='planet-low-quay',[green,solar]=F.railway.stations,[straight,north]=F.branches,H=F.highlands;
  const names={[F.LOT]:'West Quay Freight Parking',[F.WEST]:'West Causeway Junction',[F.HUB]:'West Quay Receiving Hub',
   [straight.sector]:'Westbound Freight Causeway',[north.sector]:'Route 01 / Greenhouse',[H.island]:'Solar Highlands',[H.sea]:'Outer Sea Causeway',
+  [F.returning.west]:'Low Quay Return Causeway / West Span',[F.returning.east]:'Low Quay Return Causeway / East Span',[H.warehouse]:'High Quay Freight Terminal','high-quay-city':'High Quay City Streets','high-quay-rail-security':'High Quay Rail Customs','high-quay-station':'High Quay Central Station',
   [green]:'Greenhouse Rail Station',[solar]:'Solar Panel Rail Station'};
  const places=[];
  const definitions=new Map(Object.keys(names).map(id=>[id,F.layout(id)]));
@@ -19,6 +20,7 @@
  for(const scene of ids){
   const loc=F.layout(scene);
   for(const item of loc.interactions){
+   if(item.action==='quay-fish')continue;
    let [x,,z]=item.position;
    if(item.axis){x-=(item.spawn[0]-x)/3;z-=(item.spawn[2]-z)/3;}
    mark(scene,scene+'-'+item.id,item.label,x,z);
@@ -34,6 +36,13 @@
  for(const [key,name,s,side] of [['solar-field','Solar Panel Area',3910,10],['truck-parking','Diagonal Truck Parking',4112,39.5]]){
   const {x,z}=H.at(s,side);mark(H.island,key,name,x,z,undefined,'service');
  }
+ for(const [key,name,s,b] of [['trailhead','Solar Forest Trail',3930,62],['fishing-bank','Lake Fishing Rack',3960,163],['forest-beach','Forest Beach',3947,400]]){
+  const p=H.at(s,b);mark(H.island,key,name,p.x,p.z,undefined,'service');
+ }
+ for(const [key,name,x,z] of [['central-avenue','Central Avenue',0,-112],['freight-exchange','Freight Exchange',112,0],['civic-square','Civic Square',0,60]])mark('high-quay-city',key,name,x,z,undefined,'service');
+ mark('high-quay-station','central-underpass','High Quay Central Track Underpass',U.remote.xs[0],U.remote.mid,[U.remote.tunnel,...U.remote.holes]);
+ const pickup=F.returning.origin;
+ mark(H.warehouse,'return-truck-pickup','Low Quay Return Truck Pickup',pickup.x-4,pickup.z+21,undefined,'transit');
  function paths(scene){
   if(scene===F.LOT)return [F.stations.filter(p=>p.s<=F.CHECK+32)];
   if(scene===F.WEST)return [F.stations.filter(p=>p.s>=F.CHECK-32),...F.branches.map(b=>b.stations.filter(p=>p.s<=b.check+32))];
@@ -44,9 +53,15 @@
  function space(scene){
   const loc=F.layout(scene),pois=points(scene),streets=[],rail=[],buildings=[];
   const street=(name,rect)=>streets.push({name,rect});
-  for(const road of paths(scene))for(let i=0;i<road.length-1;i+=2){
+  for(const road of [...paths(scene),...(F.returning.spans[scene]?[F.returning.spans[scene]]:[])])for(let i=0;i<road.length-1;i+=2){
    const a=road[i],b=road[Math.min(i+2,road.length-1)];street(names[scene],[Math.min(a.x,b.x)-9,Math.max(a.x,b.x)+9,Math.min(a.z,b.z)-9,Math.max(a.z,b.z)+9]);
   }
+  if(scene===H.island)for(const trail of H.trails)for(let i=1;i<trail.length;i++){
+   const a=H.at(...trail[i-1]),b=H.at(...trail[i]);street('Forest trail',[Math.min(a.x,b.x)-2,Math.max(a.x,b.x)+2,Math.min(a.z,b.z)-2,Math.max(a.z,b.z)+2]);
+  }
+  if(scene==='high-quay-city')for(let n=-3;n<=3;n++){street('City avenue',[56*n-6,56*n+6,-182,182]);street('Cross street',[-182,182,56*n-6,56*n+6]);}
+  if(scene==='high-quay-rail-security')street('Inspection hall',[-4,4,-14,14]);
+  if(scene===H.warehouse){const a=H.at(H.end-93);street('Freight apron',[a.x-89,a.x+89,a.z-30,a.z+32]);const d=H.at(H.end-65,38);street('Warehouse',[d.x-22,d.x+22,d.z-12,d.z+15]);}
   if(scene===F.HUB)street(names[scene],[-12,12,-9,9]);
   if(scene===F.LOT)street(names[scene],[-52,38,-34,34]);
   if(F.railway.stations.includes(scene)){
@@ -59,7 +74,7 @@
   const [x0,x1,z0,z1]=bounds;
   return {id:scene,name:names[scene],publicMap:true,bounds,model:()=>({bounds:{x0,x1,z0,z1},pois,streets,buildings,walls:{street:[]},rail})};
  }
- const scenes=ids.map(scene=>({id:scene,name:names[scene],parent:'low-quay',level:'area',scene,whole:true,src:'quay-freight-road.js',
+ const scenes=ids.map(scene=>({id:scene,name:names[scene],parent:scene.startsWith('high-quay-')?'high-quay':'low-quay',level:'area',scene,whole:true,src:'quay-freight-road.js',
   enter:{location:'low-quay',walk:scene,spawn:F.layout(scene).spawn}}));
  function editorData(scene){
   const map=scene===city?root.VoidLowQuay?.mapSpace:names[scene]?space(scene):null;

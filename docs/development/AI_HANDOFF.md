@@ -1,6 +1,14 @@
 # The Darknet District — current AI handoff
 
-## 1 Dec 2026 — Low Quay rail underpasses (local highway branch)
+## 1 Dec 2026 — High Quay (local)
+
+The coastal highway continues past the solar field to High Quay freight customs. The last 1.92 km of open causeway approaches the warehouse, with the stars fading before vehicle inspection. The fifth coastal rail stop is High Quay Central. Both rail directions use a separate inspection hall. The warehouse and Central Station have independent guarded pedestrian entrances to the same city grid. The guards use the NeoChinatown Function Gate robot. See [the route and area audit](LOW_QUAY_COASTAL_AUDIT.md).
+
+## 1 Dec 2026 — Coastal graphics and solar forest fishing trail (local)
+
+The [coastal area audit](LOW_QUAY_COASTAL_AUDIT.md) lists the five vehicle inspections, two pedestrian vestibules, route lengths, contents and station connections. The field trail, lake rack and beach are registered in the player map and editor inventory. The route and walk heights share the highland plan. Fishing is a timed, catch-and-release interaction at the bank.
+
+## 1 Dec 2026 — Low Quay rail underpasses (published in 8922d4eb)
 
 All four stations have six-metre-wide pedestrian crossings five metres beneath the parallel rails. The passage walls, floors, ceilings and handrails share a dark, textured matte finish, with alternating cyan and violet floodlights across the walkway and amber guide lights at floor level. The Space Port and Low Quay use side ramps. Greenhouse and Solar Panel Area also connect their center boarding platforms to the crossing. Station floor cutouts, walk heights and collision use the layout in `void-runner/quay-rail-underpass.js`. The crossing test in `tests/quay-freight-road.test.cjs` covers all four stops.
 

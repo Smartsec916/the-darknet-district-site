@@ -2,7 +2,7 @@
    the dialogue mixer without taking ownership of a character's conversation. */
 (function(root){
  const base=new URL('assets/audio/rail/',document.currentScript.src);
- const stops={'Low Quay Space Port':'space-port','Low Quay':'low-quay','Greenhouse':'greenhouse','Solar Panel Area':'solar'};
+ const stops={'Low Quay Space Port':'space-port','Low Quay':'low-quay','Greenhouse':'greenhouse','Solar Panel Area':'solar','High Quay':'high-quay'};
  const clips=new Map();
  let generation=0,playing=null;
  function stop(){

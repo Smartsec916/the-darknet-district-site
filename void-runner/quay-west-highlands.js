@@ -2,9 +2,9 @@
 (function(root){
  'use strict';
  function route(origin,firstSector){
-  const step=8,island='quay-west-solar-highlands',sea='quay-west-outer-sea',last=5440,end=last+160;
-  const ranges={[firstSector]:[-32,2032],[island]:[1968,last+32],[sea]:[last-32,end]};
-  const bends=[[64,880,.51],[880,1584,-.43],[1584,1920,.36],[2104,2944,-.37],[3008,3520,.31],[4560,5232,-.42]];
+  const step=8,island='quay-west-solar-highlands',sea='quay-west-outer-sea',last=5440,inspection=last+1920,end=inspection+224,warehouse='high-quay-warehouse';
+  const ranges={[firstSector]:[-32,2032],[island]:[1968,last+32],[sea]:[last-32,inspection+32],[warehouse]:[inspection-32,end]};
+  const bends=[[64,880,.51],[880,1584,-.43],[1584,1920,.36],[2104,2944,-.37],[3008,3520,.31],[4560,5232,-.42],[5520,6240,.43],[6320,7072,-.37]];
   const angle=s=>{const bend=bends.find(([a,b])=>s>a&&s<b);return bend?bend[2]*Math.sin(2*Math.PI*(s-bend[0])/(bend[1]-bend[0])):0;};
   const stations=[];let x=origin.x+32,z=origin.z;
   for(let s=-32;s<=end;s+=step){
@@ -22,13 +22,33 @@
    return {s:p.s+(x-p.x)*dx+(z-p.z)*dz,side:(x-p.x)*dz-(z-p.z)*dx};
   }
   function ramp(a,b,v){const t=Math.max(0,Math.min(1,(v-a)/(b-a)));return t*t*(3-2*t);}
+  // Local metres along and across the road. Both shores of the loop join the beach trail.
+  const pool={s:3960,side:210,rx:53,rz:35,water:1.65};
+  const loop=Array.from({length:65},(_,i)=>{const a=i*Math.PI/32-Math.PI/2;return [pool.s+65*Math.cos(a),pool.side+47*Math.sin(a)];});
+  const trails=[[[3930,62],[3934,85],[3949,99],[3965,112],[3974,130],[3968,147],loop[0]],loop,
+   [loop[32],[3945,271],[3928,282],[3921,302],[3930,326],[3954,342],[3961,364],[3953,384],[3947,400]]];
+  function pathDistance(s,side){
+   let nearest=Infinity;
+   for(const path of trails)for(let i=1;i<path.length;i++){
+    const [a,b]=path[i-1],[c,d]=path[i],u=c-a,v=d-b,t=Math.max(0,Math.min(1,((s-a)*u+(side-b)*v)/(u*u+v*v)));
+    nearest=Math.min(nearest,Math.hypot(s-a-t*u,side-b-t*v));
+   }
+   return nearest;
+  }
+  const lakeRadius=(s,side)=>Math.hypot((s-pool.s)/pool.rx,(side-pool.side)/pool.rz);
   function height(s,side){
    const d=Math.abs(side),isle=ramp(2752,3000,s)*(1-ramp(4900,5152,s));
    const ridge=ramp(2880,3180,s)*(1-ramp(3328,3700,s))+ramp(4312,4632,s)*(1-ramp(4824,5096,s));
    const shoulders=ramp(10,76,d),back=ramp(110,240,d);
    const strata=.78+.15*Math.sin(s/83+side/33)+.07*Math.sin(s/37-side/19);
    const land=(ridge*shoulders*68+back*(48+22*Math.cos(s/130+side/86)))*strata;
-   return -48+isle*(47.85+land)*(1-ramp(295,430,d));
+   const original=-48+isle*(47.85+land)*(1-ramp(295,430,d));
+   const preserve=ramp(3776,3864,s)*(1-ramp(4060,4150,s))*ramp(65,95,side);
+   if(!preserve)return original;
+   const forest=3.8+1.3*Math.sin(s/30+side/27)+.55*Math.cos(side/12);
+   const shore=forest-(forest+46)*ramp(250,439,side);
+   const r=lakeRadius(s,side),bed=-2.8+4.45*ramp(.62,1,r)+(shore-1.65)*ramp(1,1.19,r);
+   return original+(bed-original)*preserve;
   }
   const lots={s0:4064,s1:4160,left:12,right:67};
   // A single row of pull-throughs separates the entry and departure aisles.
@@ -37,9 +57,9 @@
   function parkingPoint(s,along=0){return at(s+along*Math.cos(angleToRoad),39.5+along*Math.sin(angleToRoad));}
   const boundaries=Array.from({length:8},(_,i)=>4082+i*pitch);
   const parking={angle:angleToRoad,width:bayWidth,length:bayLength,boundaries,point:parkingPoint};
-  const destinations=[0,2000,(lots.s0+lots.s1)/2,last];
+  const destinations=[0,2000,(lots.s0+lots.s1)/2,last,inspection,end];
   function marker(s,forward){
-   if(s<=0||s>=last||destinations.includes(s)||s%400!==0)return null;
+   if(s<=0||s>=end||destinations.includes(s)||s%400!==0)return null;
    const target=forward?destinations.find(v=>v>s):destinations.findLast(v=>v<s);
    return {label:'NEXT LOCATION',metres:Math.abs(s-target)};
   }
@@ -55,10 +75,14 @@
    const range=ranges[id];if(!range)return false;const {s,side}=relative(x,z);
    if(s<range[0]+r||s>range[1]-r-.25)return false;
    if(id===island&&s>=3792+r&&s<=4272-r&&side>=5+r&&side<=84-r)return true;
-   return Math.abs(side)<=(id===sea&&s>end-58+r?23:10)-r-.25;
+   if(id===warehouse&&s>=inspection+46+r&&s<=end-3-r&&side>=-30+r&&side<=32-r)return true;
+   return Math.abs(side)<=10-r-.25;
   }
-  return {key:'highlands',island,sea,firstSector,ranges,last,end,stations,at,relative,height,deck,marker,lots,parking,arrays,buildings,crew,solids,
-   gates:[{s:2000,from:firstSector,to:island},{s:last,from:island,to:sea}]};
+  const footpath=(s,side,r=0)=>s>3860&&s<4050&&side>55&&side<418&&
+   (pathDistance(s,side)<=3.15-r||(side>378+r&&side<410-r&&height(s,side)>-42.55&&Math.abs(s-3947)<28-r));
+  const approachSky=s=>1-ramp(last+320,inspection-48,s);
+  return {approachSky,warehouse,inspection,trails,pool,lakeRadius,pathDistance,footpath,key:'highlands',island,sea,firstSector,ranges,last,end,stations,at,relative,height,deck,marker,lots,parking,arrays,buildings,crew,solids,
+   gates:[{s:2000,from:firstSector,to:island},{s:last,from:island,to:sea},{s:inspection,from:sea,to:warehouse}]};
  }
  if(typeof module!=='undefined'&&module.exports)module.exports=route;else root.VoidWestHighlands=route;
 })(globalThis);
