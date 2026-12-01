@@ -75,11 +75,31 @@
    box(lamp,x,-2.84,z,.78,.11,.08);
   }
  }
+ // A shared matte finish keeps the two station renderers consistent. The grain
+ // is baked once per station scene, rather than generated for each wall segment.
+ function finishes(B,scene,materials,textures,lamp){
+  const grain=new B.DynamicTexture('underpass-mineral-grain',256,scene,true);
+  const ctx=grain.getContext(),pixels=ctx.createImageData(256,256);
+  let seed=3217;
+  for(let i=0;i<pixels.data.length;i+=4){
+   seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+   const shade=145+(seed>>>25)*.6;
+   pixels.data[i]=pixels.data[i+1]=pixels.data[i+2]=shade;pixels.data[i+3]=255;
+  }
+  ctx.putImageData(pixels,0,0);grain.update();textures.push(grain);
+  function matte(name,color){
+   const m=new B.StandardMaterial('underpass-'+name,scene);
+   m.diffuseColor=B.Color3.FromHexString(color);m.diffuseTexture=grain;
+   m.specularColor=B.Color3.Black();m.maxSimultaneousLights=8;
+   materials.push(m);return m;
+  }
+  return {wall:matte('charcoal','#2a2b2d'),concrete:matte('basalt','#37383a'),steel:matte('blackened-steel','#323336'),lamp};
+ }
  function lighting(B,scene,parent,stations){
   const lights=stations.map(p=>p.fixtures.map(({x,z},i)=>{
    const light=new B.PointLight('underpass-practical',new B.Vector3(x,-2.92,z-Math.sign(z-p.mid)*.44),scene);
-   light.parent=parent;light.diffuse=B.Color3.FromHexString('#ffac55');light.range=6;light.intensity=3;
-   light.renderPriority=2;light.setEnabled(false);return light;
+   light.parent=parent;light.diffuse=B.Color3.FromHexString('#ffac55');light.range=4.4;light.intensity=1.35;
+   light.specular=B.Color3.Black();light.renderPriority=2;light.setEnabled(false);return light;
   }));
   return {tick(player){
    for(let n=0;n<stations.length;n++){
@@ -88,6 +108,6 @@
    }
   },dispose(){for(const group of lights)for(const light of group)light.dispose();}};
  }
- const api={pad,city,remote,build,lighting};
+ const api={pad,city,remote,build,finishes,lighting};
  if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.VoidRailUnderpass=api;
 })(globalThis);

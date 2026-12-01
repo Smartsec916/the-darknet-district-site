@@ -255,6 +255,7 @@
    });
   }
   const railArt={box,sign,steel,concrete,amber,glass,dark,line};
+  if(rail)railArt.underpassFinish=root.VoidRailUnderpass.finishes(B,scene,materials,textures,amber);
   if(car)root.VoidCoastalRail.carriage(A.railDestination,railArt);else if(rail)root.VoidCoastalRail.platform(id,railArt);else if(indoor)hall();else{
    const site=A.railway.sites.find(s=>s.sector===id);if(site)root.VoidCoastalRail.entrance(site,railArt);
    // One water plane covers both arms of the fork without overlapping surfaces.

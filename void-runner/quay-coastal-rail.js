@@ -43,14 +43,14 @@
   box(steel,x,3.3,z,6,.35,4.6);box(steel,x,1.5,z+1.8,5.3,3,.3);
   sign('HIGH-SPEED RAIL  ↓',x,2.9,z-2.34,5.1,.8);
  }
- function platform(id,{box,sign,steel,concrete,amber,glass,dark,line}){
+ function platform(id,{box,sign,steel,concrete,amber,glass,dark,line,underpassFinish}){
   const index=stations.indexOf(id)+2;
-  tunnels.build(crossing,box,{concrete,wall:dark,steel,lamp:amber},sign);
+  tunnels.build(crossing,box,underpassFinish,sign);
   for(const [a,b,c,d] of [crossing.landings[0],crossing.landings[2]]){
    const x=(a+b)/2,z=(c+d)/2;
-   box(concrete,x,-.2,z,b-a,.4,d-c);
-   for(const edge of [a,b])box(steel,edge,.55,z,.1,1.1,d-c);
-   box(concrete,x,.5,c,b-a,1,.2);
+   box(underpassFinish.concrete,x,-.2,z,b-a,.4,d-c);
+   for(const edge of [a,b])box(underpassFinish.steel,edge,.55,z,.1,1.1,d-c);
+   box(underpassFinish.wall,x,.5,c,b-a,1,.2);
    sign('PLATFORM UNDERPASS',x,1.6,c+.14,2.55,.45,Math.PI);
   }
   box(concrete,0,-.25,3.5,8,.5,23);

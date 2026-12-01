@@ -2,7 +2,7 @@
 
 ## 1 Dec 2026 — Low Quay rail underpasses (local highway branch)
 
-All four stations have six-metre-wide pedestrian crossings five metres beneath the parallel rails. The Space Port and Low Quay use side ramps. Greenhouse and Solar Panel Area also connect their center boarding platforms to the crossing. Station floor cutouts, walk heights and collision use the layout in `void-runner/quay-rail-underpass.js`. The crossing test in `tests/quay-freight-road.test.cjs` covers all four stops.
+All four stations have six-metre-wide pedestrian crossings five metres beneath the parallel rails. The passage walls, floors, ceilings and handrails share a dark, textured matte finish, with local amber fixtures providing light. The Space Port and Low Quay use side ramps. Greenhouse and Solar Panel Area also connect their center boarding platforms to the crossing. Station floor cutouts, walk heights and collision use the layout in `void-runner/quay-rail-underpass.js`. The crossing test in `tests/quay-freight-road.test.cjs` covers all four stops.
 
 ## 30 Nov 2026 — Stale travel hub
 
