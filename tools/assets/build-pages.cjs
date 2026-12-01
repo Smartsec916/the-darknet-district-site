@@ -71,6 +71,10 @@ function build(licensed,out,key){
   const to=path.join(out,rel);if(fs.existsSync(to)||remoteAssets[rel])throw Error('Licensed file would replace a tracked file: '+rel);copy(f,to);added++;}
  // Match local imports to the exact model bytes players will receive, including private models.
  const modelHashes={},uploaded={};
+ for(const [file,entry] of Object.entries(remoteAssets)){
+  const match=/^void-runner\/assets\/models\/crowd\/([a-z0-9-]+)\.glb$/.exec(file);
+  if(match)(modelHashes[entry.sha256]||=[]).push(match[1]);
+ }
  const crowdDir=path.join(out,'void-runner/assets/models/crowd');
  if(fs.existsSync(crowdDir))for(const f of fs.readdirSync(crowdDir).sort()){
   if(!/\.(glb|vrpak)$/.test(f))continue;

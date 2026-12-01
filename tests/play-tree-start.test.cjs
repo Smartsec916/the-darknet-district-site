@@ -16,6 +16,7 @@ test('apartments.js: the door list is pure data and an early call (before ncz-qu
  context.VoidQuarters=require('../void-runner/ncz-quarters.js');
  context.VoidContainers=require('../void-runner/ncz-containers.js');
  context.VoidLowQuay=require('../void-runner/low-quay.js');
+ context.VoidHighQuay=require('../void-runner/high-quay.js');
  const complete=context.VoidApartments.doors();
  assert(complete.length>early);
  assert(complete.some(d=>d.quarter==='low-quay'));

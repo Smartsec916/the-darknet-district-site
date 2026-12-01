@@ -303,5 +303,15 @@
     "key": "sha256/8d65c7183b8c25b4bba1b63df7506cdaad490239c11b391c29cf41edee98ecfc/guest-c.glb",
     "size": 4716804,
     "sha256": "8d65c7183b8c25b4bba1b63df7506cdaad490239c11b391c29cf41edee98ecfc"
+  },
+  "void-runner/assets/models/crowd/npc-riva-lux.glb": {
+    "key": "sha256/4bfc0aee76eca669b47e5833c0cd2c0e8bfe58a134770391c44ee4c2010bef00/npc-riva-lux.glb",
+    "size": 9920816,
+    "sha256": "4bfc0aee76eca669b47e5833c0cd2c0e8bfe58a134770391c44ee4c2010bef00"
+  },
+  "void-runner/assets/models/crowd/npc-nyx-violet.glb": {
+    "key": "sha256/87ea4ac40c542e996ad25f28a26977430a1953bb8e55d7993e887b447e706b11/npc-nyx-violet.glb",
+    "size": 10792528,
+    "sha256": "87ea4ac40c542e996ad25f28a26977430a1953bb8e55d7993e887b447e706b11"
   }
 }
