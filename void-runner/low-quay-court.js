@@ -203,7 +203,7 @@
     const meet={x:Q.AXIS+side*.9,z:419+pair*2.6,yaw:-side*Math.PI/2,dwell:12,activity:'meeting'};
     const stairs={x:Q.AXIS+side,z:Q.STAIRS[1]+1};
     actor.stops=[watch,foodStops[0],meet,...clubStops(actor.firstClub),home,
-     stairs,{x:1.9,z:275+i*.45-2,activity:'boarding',dwell:.5},stairs];
+     stairs,{...Q.ramps.waypoint(Q.ramps.city,(i%5-2)*.29),activity:'boarding',dwell:.5},stairs];
     if(actor.style==='Worker'){
      const w=Q.WAREHOUSES[i%Q.WAREHOUSES.length],bridge={x:-59,z:360};
      actor.stops.push(bridge,{x:w.x1+1,z:w.dock},{x:w.x1-3,z:w.dock,activity:'working',dwell:28},bridge);
@@ -255,22 +255,26 @@
       if(train?.stop==='pad')actor.reachedPad=true;
       if(train?.stop==='city'&&actor.reachedPad){
        actor.riding=false;actor.reachedPad=false;actor.wait=0;
-       Object.assign(actor.at,{x:2.2,z:275+actor.seat});
-       actor.interaction.range=2.2;
+       Object.assign(actor.at,Q.ramps.waypoint(Q.ramps.city,actor.seat+275-Q.ramps.city.z));
+       actor.crossing=1;actor.alighting=true;
       }else continue;
      }
      if(!stopped&&!actor.route&&here.activity==='boarding'&&actor.wait>0&&actor.wait<=.55){
       if(train?.stop!=='city')continue;
-      actor.seat=actor.indexInCrowd*.45-2;actor.crossing=0;actor.wait=0;
+      actor.seat=actor.at.z-275;actor.crossing=0;actor.wait=0;
       actor.interaction.range=0;
      }
      if(actor.crossing!==undefined){
-      actor.crossing=Math.min(1,actor.crossing+dt/.95);
-      actor.node.position.set(actor.at.x+(6-actor.at.x)*actor.crossing,.65*actor.crossing,train.z+actor.seat);
-      actor.node.rotation.y=Math.PI/2;
+      actor.crossing=Math.max(0,Math.min(1,actor.crossing+(actor.alighting?-1:1)*dt/.95));
+      const x=actor.at.x+(6-actor.at.x)*actor.crossing;
+      const y=x>=Q.ramps.city.x ? .65 : Q.ramps.height(Q.ramps.city,x,actor.at.z);
+      actor.node.position.set(x,y,train.z+actor.seat);
+      actor.node.rotation.y=actor.alighting?-Math.PI/2:Math.PI/2;
       for(const [name,clip] of Object.entries(actor.clips))clip.weight=name==='Walking'?1:0;
-      actor.pose='Walking';actor.node.metadata.activity='boarding the high-speed rail';
-      if(actor.crossing===1){
+      actor.pose='Walking';actor.node.metadata.activity=actor.alighting?'leaving the high-speed rail':'boarding the high-speed rail';
+      if(actor.alighting&&actor.crossing===0){
+       delete actor.crossing;delete actor.alighting;actor.interaction.range=2.2;
+      }else if(!actor.alighting&&actor.crossing===1){
        delete actor.crossing;actor.riding=true;actor.pose='idle';
        for(const [name,clip] of Object.entries(actor.clips))clip.weight=name==='idle'?1:0;
       }

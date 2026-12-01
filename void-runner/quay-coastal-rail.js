@@ -2,6 +2,7 @@
    share one station cross-section, with the concourse six metres above track level. */
 (function(root){
  'use strict';
+ const ramps=typeof module!=='undefined'&&module.exports?require('./quay-boarding-ramps.js'):root.VoidBoardingRamps;
  const city='planet-low-quay',green='quay-greenhouse-rail',solar='quay-solar-rail';
  const names=['Low Quay Space Port','Low Quay','Greenhouse','Solar Panel Area'];
  const stations=[green,solar],car='quay-coastal-rail-car';
@@ -16,18 +17,19 @@
  function network(north,farms,high){
   const sites=[{id:green,sector:north.sector,p:north.at(farms.arrival+210,43),y:farms.landY},
    {id:solar,sector:high.island,p:high.at(4020,29),y:0}];
-  const board=(from,to,x,z)=>({...door('rail-'+from+'-'+to,'BOARD TO '+names[to].toUpperCase(),x,1.68,z,
-   to===1?city:stations[to-2],to===1?[0,1.68,285]:[0,1.68,6],to===1?Math.PI/2:Math.PI),action:'quay-coastal-board',next:names[to]});
-  const cityOutbound=board(1,2,2.4,285);
+  const board=(from,to,l)=>({...door('rail-'+from+'-'+to,'BOARD TO '+names[to].toUpperCase(),...ramps.prompt(l),
+   to===1?city:stations[to-2],to===1?[0,1.68,285]:[0,1.68,6],to===1?Math.PI/2:Math.PI),action:'quay-coastal-board',next:names[to],boardingWaypoint:ramps.waypoint(l)});
+  const cityOutbound=board(1,2,ramps.outbound);
   function surface(site){
    return door(site.id+'-entrance','ENTER HIGH-SPEED RAIL',site.p.x,site.y+1.68,site.p.z-2,site.id,[0,7.68,-23]);
   }
   function layout(id){
    const site=sites.find(s=>s.id===id),index=stations.indexOf(id)+2;
    const interactions=[door(id+'-exit','EXIT TO '+names[index].toUpperCase(),0,7.68,-23,site.sector,[site.p.x,site.y+1.68,site.p.z-5],Math.PI),
-    board(index,index-1,-3.2,6)];
-   if(index===2)interactions.push(board(index,3,3.2,6));
-   return {id,name:names[index]+' / High-Speed Rail',planet:id,location:'low-quay',kind:'planet',bounds:[0,0],walkable,walkFloor:floor,
+    board(index,index-1,ramps.inbound)];
+   if(index===2)interactions.push(board(index,3,ramps.east));
+   const lanes=index===2?[ramps.inbound,ramps.east]:[ramps.inbound];
+   return {id,name:names[index]+' / High-Speed Rail',planet:id,location:'low-quay',kind:'planet',bounds:[0,0],walkable:(x,z,r)=>walkable(x,z,r)||lanes.some(l=>Math.abs(z-l.z)<=l.width/2-r&&x*l.dir>=0&&x*l.dir<=Math.abs(l.x)-r),walkFloor:(x,z)=>Math.max(floor(x,z),...lanes.map(l=>ramps.height(l,x,z))),
     spawn:[0,1.68,6],yaw:Math.PI,solids:[],signs:[],interactions};
   }
   const carriage={id:car,name:'Coastal High-Speed Rail',planet:car,location:'low-quay',kind:'planet',bounds:[1.7,5.5],spawn:[0,1.68,-3],yaw:0,solids:[],signs:[],interactions:[]};
@@ -55,12 +57,13 @@
    box(amber,n*3.83,.02,3.5,.12,.04,23);
    for(const offset of [-.8,.8])box(steel,n*6.4+offset,-.72,3,.12,.24,46);
    if(n===1&&index===3)continue;
-   const next=names[index+n];
+   const next=names[index+n],lane=n<0?ramps.inbound:ramps.east;
+   ramps.draw(lane,box,{steel,amber,dark});
    box(dark,n*6.4,-.22,4,4.1,.7,23);
    box(steel,n*6.4,1.48,4,4,2.9,22);
    for(let z=-5;z<15;z+=2.5)box(glass,n*4.38,1.82,z,.08,.98,2);
    box(dark,n*4.34,1.35,6,.14,2.55,1.7);box(line,n*4.24,2.63,6,.08,.08,1.7);
-   sign('NEXT  /  '+next.toUpperCase(),n*2.65,3.3,6,4.7,.75,n*Math.PI/2);
+   sign('BOARD  /  '+next.toUpperCase(),n*2.65,3.3,6,4.7,.75,n*Math.PI/2);
   }
   box(concrete,0,4.6,5,20,.5,26);
   box(concrete,0,9.9,-16,5.5,.4,17);

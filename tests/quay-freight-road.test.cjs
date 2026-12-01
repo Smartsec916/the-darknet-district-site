@@ -133,3 +133,23 @@ test('coastal passengers can board each adjacent stop and walk each station stai
   assert.equal(room.walkFloor(0,-23),6);assert.equal(room.walkFloor(0,-14),3);assert.equal(room.walkFloor(0,6),0);
  }
 });
+test('each service has a rising, walkable boarding ramp and a reachable NPC waypoint at its prompt',()=>{
+ const route=require('../void-runner/npc-escort.js');
+ const R=city.ramps,rail=freight.railway,[green,solar]=rail.stations,main=city.layout();
+ for(const [place,lane,id] of [[main,R.pad,'quay-train-pad'],[main,R.city,'quay-train-city'],
+  [main,R.outbound,'rail-1-2'],[rail.layout(green),R.inbound,'rail-2-1'],
+  [rail.layout(green),R.east,'rail-2-3'],[rail.layout(solar),R.inbound,'rail-3-2']]){
+  const board=place.interactions.find(i=>i.id===id),[x,,z]=board.position;
+  const bottom={x:lane.x-lane.dir*lane.length,z};
+  const floor=place.walkFloor||((px,pz)=>city.groundHeight(pz,px));
+  let last=0;
+  for(let i=0;i<=20;i++){
+   const px=bottom.x+(x-bottom.x)*i/20;
+   const h=floor(px,z);assert.ok(!explorer.blocked(px,z,place),id);assert.ok(h>=last-1e-9);last=h;
+  }
+  assert.ok(last>.2);
+  const npc=board.boardingWaypoint;
+  assert.ok(route.gridRoute(bottom,npc,place.solids,{grid:.5,radius:.35,pad:6})?.length,id);
+  assert.ok(Math.hypot(x-npc.x,z-npc.z)<board.range);
+ }
+});

@@ -56,8 +56,8 @@
   }
   S.box(steel,.24,.31,hz1-hz0,2.81,H-.26,(hz0+hz1)/2);
   for(let z=hz0+8;z<hz1-4;z+=10)place(bench,-14.8,0,z,Math.PI/2);
-  for(const [z,label] of [[275,'LOW QUAY SPACE PORT'],[285,'GREENHOUSE  /  SOLAR PANEL AREA']]){
-   sg('coastal-direction-'+z,5.2,.8,(g,w,h)=>{g.fillStyle='#10232a';g.fillRect(0,0,w,h);g.fillStyle='#83e3d2';g.font='bold 64px sans-serif';g.textAlign='center';g.fillText(label,w/2,h*.7,w-36);},2.6,3.6,z,-Math.PI/2,1);
+  for(const [z,label] of [[root.VoidBoardingRamps.city.z,'BOARD  /  SPACE PORT'],[root.VoidBoardingRamps.outbound.z,'BOARD  /  GREENHOUSE']]){
+   sg('coastal-direction-'+z,5.2,.8,(g,w,h)=>{g.fillStyle='#10232a';g.fillRect(0,0,w,h);g.fillStyle='#83e3d2';g.font='bold 64px sans-serif';g.textAlign='center';g.fillText(label,w/2,h*.7,w-36);},2.6,3.6,z,Math.PI/2,1);
   }
   // the route map and departure board: plain graphics, no text
   sg('route-map',7,2.6,(g,w,h)=>{g.fillStyle='#07090d';g.fillRect(0,0,w,h);g.strokeStyle='#25c9c2';g.lineWidth=14;g.beginPath();g.moveTo(40,h*.7);g.lineTo(w*.4,h*.7);g.lineTo(w*.55,h*.3);g.lineTo(w-40,h*.3);g.stroke();g.strokeStyle='#ff3fa6';g.beginPath();g.moveTo(40,h*.3);g.lineTo(w*.3,h*.3);g.lineTo(w*.55,h*.7);g.lineTo(w-40,h*.7);g.stroke();g.fillStyle='#ffab3d';for(const [x,y] of [[w*.4,h*.7],[w*.55,h*.3],[w*.3,h*.3],[w*.55,h*.7]]){g.beginPath();g.arc(x,y,16,0,7);g.fill();}g.strokeStyle='#ffab3d';g.lineWidth=5;g.strokeRect(6,6,w-12,h-12);},-17.95,2.8,hz0+16,-Math.PI/2,1);

@@ -8,6 +8,7 @@
 (function(root){
  'use strict';
  const node=typeof module!=='undefined'&&module.exports;
+ const ramps=node?require('./quay-boarding-ramps.js'):root.VoidBoardingRamps;
  const RAIL_CAB_ID='lowquay:rail-cab',RAIL_CAB_SRC='assets/models/low-quay/high-speed-rail-cab.glb';
  const ID='low-quay',TERMINAL_ID='lowquay:terminal',TERMINAL_SRC='assets/models/low-quay/quay-terminal.glb';
  // ---- the layout (metres; +z runs from the pad to the city; the water is at WY, the tarmac at 0) ----
@@ -80,14 +81,22 @@
  const CONTAINERS=[[-35,-383],[-28,-383],[-35,-389],[28,-383],[34,-383],[34,-388],[-36,-444],[-36,-450]];
  const TOWERS=[[33,-398],[-36,-440]];
  const solids=()=>{const S=[],W=(id,x0,x1,z0,z1,h=6)=>S.push({id,position:[(x0+x1)/2,h/2,(z0+z1)/2],size:[x1-x0,h,z1-z0]});
+  function trackEdge(id,right,start,end,lanes){
+   let z=start;
+   for(const l of lanes){
+    const a=l.z-l.width/2,b=l.z+l.width/2;
+    W(id+'-'+a,3.5,right,z,a);W(id+'-sill-'+a,l.x,right,a,b);z=b;
+   }
+   W(id+'-end',3.5,right,z,end);
+  }
   // the pad's sides, the station and the line (the player never reaches the water or the tracks)
-  W('pad-w',-64,-40,Z.padA,Z.padB);W('pad-e',40,64,Z.padA,Z.padB);W('st-w',-64,-16,Z.padB,Z.stB);W('st-tracks',3.5,64,Z.padB,Z.stB);
+  W('pad-w',-64,-40,Z.padA,Z.padB);W('pad-e',40,64,Z.padA,Z.padB);W('st-w',-64,-16,Z.padB,Z.stB);trackEdge('st-tracks',64,Z.padB,Z.stB,[ramps.pad]);
   W('station',-16,-6,-372,-338,7);W('causeway',-64,64,Z.stB,Z.hallA);
   // berth terminals, containers and the floodlight towers
   TERMINAL_AT.forEach((t,i)=>W('terminal-'+i,t.x-.5,t.x+.5,t.z-.5,t.z+.5,1.2));
   CONTAINERS.forEach(([x,z],i)=>W('container-'+i,x-3,x+3,z-1.2,z+1.2,2.6));TOWERS.forEach(([x,z],i)=>W('tower-'+i,x-.8,x+.8,z-.8,z+.8,20));
   // the city hall (arrival station), then the water either side and the canal
-  W('hall-w',-18,-16,Z.hallA,Z.hallB,7);W('hall-front',-18,3.5,Z.hallA-1,Z.hallA+1,7);W('hall-tracks',3.5,18.5,Z.hallA,Z.hallB,7);W('hall-e',18.5,19.5,Z.hallA,Z.hallB,7);
+  W('hall-w',-18,-16,Z.hallA,Z.hallB,7);W('hall-front',-18,3.5,Z.hallA-1,Z.hallA+1,7);trackEdge('hall-tracks',18.5,Z.hallA,Z.hallB,[ramps.city,ramps.outbound]);W('hall-e',18.5,19.5,Z.hallA,Z.hallB,7);
   W('hall-back-w',-18,-14,Z.hallB-1,STAIRS[1],7);W('hall-back-e',0,3.5,Z.hallB-1,STAIRS[1],7);W('terrace-w',-30,-18,Z.hallA,Z.hallB);W('hall-mid',3.5,19.5,Z.hallB,STAIRS[1]);
   W('quay-edge-w',-64,-18,STAIRS[0],STAIRS[1]);W('quay-edge-e',19.5,64,STAIRS[0],STAIRS[1]);   // the city level ends at the stairwell: no walking off the terrace edge over the station
   W('water-w',-64,-30,Z.hallA,Z.hallB);W('water-e',19.5,64,Z.hallA,Z.hallB);
@@ -120,8 +129,8 @@
   {id:'board',label:'BOARD YOUR SHIP',position:[-2,1.7,-432],action:'board',range:3.5,when:{notFlags:{shipAccess:'none'}}},
   {id:receiver.id,character:receiver.id,label:'SPEAK TO IVO RUSK',position:[receiver.x,1.5,receiver.z],action:'quay-receive',range:2.7},
   ...TERMINAL_AT.map((t,i)=>({id:'quay-terminal-'+i,label:'ACCESS BERTH TERMINAL',position:[t.x-1.3,1.7,t.z],action:'quay-terminal',berth:i,range:2.6})),
-  {id:'quay-train-pad',label:'BOARD TO LOW QUAY',position:[2.4,1.7,-353],action:'quay-train',at:'pad',range:3.2},
-  {id:'quay-train-city',label:'BOARD TO LOW QUAY SPACE PORT',position:[2.4,1.7,275],action:'quay-train',at:'city',range:3.2},
+  {id:'quay-train-pad',label:'BOARD TO LOW QUAY',position:ramps.prompt(ramps.pad),boardingWaypoint:ramps.waypoint(ramps.pad),action:'quay-train',at:'pad',range:3.2},
+  {id:'quay-train-city',label:'BOARD TO LOW QUAY SPACE PORT',position:ramps.prompt(ramps.city),boardingWaypoint:ramps.waypoint(ramps.city),action:'quay-train',at:'city',range:3.2},
   ...(court()?.interactions()||[]),...(root.VoidApartments?.streetPrompts?.(ID)||[])];
  function layout(){return {id:'planet-'+ID,location:ID,name:'LOW QUAY / STALE',kind:'planet',planet:ID,mapSpace:ID,bounds:BOUNDS.slice(),spawn:SPAWN.slice(),yaw:0,color:'#5fb4c8',ship:'starter',solids:solids(),interactions:interactions(),signs:[]};}
  const MAP_BOUNDS=[YARD.x0-2,EAST_EDGE+2,Z.padA-12,Z.cityB+12];
@@ -169,8 +178,8 @@
   return {kind:'move',from:at,to:target,swap:craftAt.includes(target)?target:null,message:MESSAGES.calling};}
  // walk height: the stairs from the station to the quay (by z); on the quay, x too: the food court's walkway and its two flights (low-quay-court.js heightAt), and in
  // PLUG & PLAY the stage deck and the steps down from its rear doorway (low-quay-club.js heightAt)
- const groundHeight=(z,x)=>z<=STAIRS[0]?0:z<STAIRS[1]?CITY_Y*(z-STAIRS[0])/(STAIRS[1]-STAIRS[0]):CITY_Y+(x!=null&&court()?court().heightAt(x,z):0)+(x!=null&&club()?club().heightAt(x,z):0);
- const api={groundHeight,CITY_Y,STAIRS,AXIS,SIDE_LIGHT,WALK,PASSAGE,CORE_HALF,ROWS,CANAL,BRIDGES,CORE_BLOCKS,STORES,WAREHOUSES,FREIGHT_STORE,storeParts,YARD,EAST_EDGE,warehouseParts,rigSpots,yardBounds,APARTMENT_DOORS,mirrorX,ID,WY,SEG,CX,TRACKS,Z,BOUNDS,SPAWN,BERTHS,HOME_BERTH,PARKED,TERMINAL_AT,BLOCKS,MESSAGES,TERMINAL_ID,TERMINAL_SRC,solids,interactions,layout,plan,mapSpace,live:null};
+ const groundHeight=(z,x)=>z<=STAIRS[0]?ramps.main.reduce((h,l)=>Math.max(h,ramps.height(l,x,z)||0),0):z<STAIRS[1]?CITY_Y*(z-STAIRS[0])/(STAIRS[1]-STAIRS[0]):CITY_Y+(x!=null&&court()?court().heightAt(x,z):0)+(x!=null&&club()?club().heightAt(x,z):0);
+ const api={ramps,groundHeight,CITY_Y,STAIRS,AXIS,SIDE_LIGHT,WALK,PASSAGE,CORE_HALF,ROWS,CANAL,BRIDGES,CORE_BLOCKS,STORES,WAREHOUSES,FREIGHT_STORE,storeParts,YARD,EAST_EDGE,warehouseParts,rigSpots,yardBounds,APARTMENT_DOORS,mirrorX,ID,WY,SEG,CX,TRACKS,Z,BOUNDS,SPAWN,BERTHS,HOME_BERTH,PARKED,TERMINAL_AT,BLOCKS,MESSAGES,TERMINAL_ID,TERMINAL_SRC,solids,interactions,layout,plan,mapSpace,live:null};
  api.models=(location,quality)=>location===ID?{[TERMINAL_ID]:{src:TERMINAL_SRC,scale:1},...(club()?.models()||{}),...(court()?.models(quality)||{}),...(quality==='low'?{}:{[RAIL_CAB_ID]:{src:RAIL_CAB_SRC},[FACADE_ID]:{src:FACADE_SRC}})}:{};
   // ---- wiring (also in Node, so the tests see the layout) ----
  api.build=build;
@@ -307,6 +316,7 @@
   S.box(hazard,80,.07,.07,0,1.0,Z.padA+.5);S.box(hazard,.07,.07,PAD.z1-PAD.z0,-39.5,1.0,(PAD.z0+PAD.z1)/2);S.box(hazard,.07,.07,PAD.z1-PAD.z0,39.5,1.0,(PAD.z0+PAD.z1)/2);
   // ---- the station platform and the line's deck at the pad ----
   S.box(concD,19.6,1.44,Z.stB-Z.stA,-6.2,-.68,(Z.stA+Z.stB)/2);S.box(yel,.3,.04,Z.stB-Z.stA,3.1,.06,(Z.stA+Z.stB)/2);S.box(hazard,.1,.12,Z.stB-Z.stA,-15.9,.5,(Z.stA+Z.stB)/2);   // the platform reaches to within a step of the train
+  for(const l of ramps.main)ramps.draw(l,(m,x,y,z,w,h,d,ry,rz)=>S.box(m,w,h,d,x,y,z,ry,0,rz),{steel,amber,dark});
   for(let z=Z.stA+3;z<Z.stB;z+=6){place(lampKit,-15.6,0,z);}
   // ---- THE STATION: a small curved-glass hall with a lit interior, a canopy, a mast and the owner's signs ----
   const st=S,stz=(Z.stA+Z.stB)/2-3;
@@ -320,6 +330,7 @@
   const wp=(w,h,x,y,z,ry)=>{const p=B.MeshBuilder.CreatePlane('lq-stwin',{width:w,height:h},scene);p.material=wMat;p.position.set(x,y,z);p.rotation.y=ry;p.parent=parent;p.isPickable=false;};
   wp(9.6,2.6,-10.5,1.8,Z.stA+2.95,0);wp(30,2.8,-4.92,2.1,stz,-Math.PI/2);
   const sign=(key,w,h,draw,x,y,z,ry,glowk=1)=>{const t=tex(key,512,Math.round(512*h/w),draw);const m=new B.StandardMaterial('lq-'+key,scene);m.diffuseColor=B.Color3.Black();m.emissiveTexture=t;m.disableLighting=true;m.specularColor=B.Color3.Black();t.level=glowk;owned.push(m);const p=B.MeshBuilder.CreatePlane('lq-'+key,{width:w,height:h},scene);p.material=m;p.position.set(x,y,z);p.rotation.y=ry;p.parent=parent;p.isPickable=false;return p;};
+  sign('pad-board-here',3.6,.65,(g,w,h)=>{g.fillStyle='#10232a';g.fillRect(0,0,w,h);g.fillStyle='#83e3d2';g.font='bold 64px sans-serif';g.textAlign='center';g.fillText('BOARD  /  LOW QUAY',w/2,h*.72,w-24);},2.6,3.6,ramps.pad.z,Math.PI/2,1);
   sign('sign-landing',6.4,2.0,(g,w,h)=>{g.fillStyle='#0d1624';g.fillRect(0,0,w,h);g.strokeStyle='#ffab3d';g.lineWidth=5;g.strokeRect(6,6,w-12,h-12);g.fillStyle='#ffc266';g.font='bold 92px sans-serif';g.textAlign='center';g.fillText('LOW QUAY',w/2,h*.46,w-44);g.font='bold 78px sans-serif';g.fillText('LANDING',w/2,h*.88,w-44);},-10.5,6.9,Z.stA+3.6,0,1);
   sign('sign-rail',5.2,1.0,(g,w,h)=>{g.fillStyle='#0b2a4e';g.fillRect(0,0,w,h);g.strokeStyle='#58b0ff';g.lineWidth=6;g.strokeRect(5,5,w-10,h-10);g.fillStyle='#8fcaff';g.font='bold 74px sans-serif';g.textAlign='center';g.fillText('HIGH-SPEED RAIL',w/2,h*.7,w-44);},-10.5,3.65,Z.stA+2.93,0,1.05);
   sign('sign-rail-side',5.2,1.0,(g,w,h)=>{g.fillStyle='#0b2a4e';g.fillRect(0,0,w,h);g.strokeStyle='#58b0ff';g.lineWidth=6;g.strokeRect(5,5,w-10,h-10);g.fillStyle='#8fcaff';g.font='bold 74px sans-serif';g.textAlign='center';g.fillText('HIGH-SPEED RAIL',w/2,h*.7,w-44);},-4.8,4.2,stz+8,-Math.PI/2,1.05);
@@ -346,10 +357,15 @@
      T.box(steel,.27,.09,.8,sx*.91,3.32,cz+dz);
     }
    }
-   for(const sx of [-1,1]){T.box(white,.12,.85,CL,sx*(CW/2-.06),.88,cz);T.box(white,.12,.85,CL,sx*(CW/2-.06),3.05,cz);T.box(blue,.05,.1,CL,sx*(CW/2+.015),.62,cz);
-    for(let i=-3;i<=3;i++)T.box(white,.14,1.55,.22,sx*(CW/2-.07),1.97,cz+i*2.3);
-    for(let i=-3;i<=4;i++){T.box(seat,.5,.5,.5,sx*1.12,.85,cz-8+i*2.1);T.box(seat,.14,.8,.5,sx*1.32,1.3,cz-8+i*2.1);}
-    T.box(glass,.04,1.55,CL,sx*(CW/2-.02),1.97,cz);}
+   for(const sx of [-1,1]){
+    function siding(m,w,h,x,y){
+     const length=(CL-2.4)/2;
+     for(const side of [-1,1])T.box(m,w,h,length,x,y,cz+side*(1.2+length/2));
+    }
+    siding(white,.12,.85,sx*(CW/2-.06),.88);T.box(white,.12,.85,CL,sx*(CW/2-.06),3.05,cz);siding(blue,.05,.1,sx*(CW/2+.015),.62);
+    for(let i=-3;i<=3;i++)if(i!==0)T.box(white,.14,1.55,.22,sx*(CW/2-.07),1.97,cz+i*2.3);
+    for(let i=-3;i<=4;i++){if(Math.abs(-8+i*2.1)<1.5)continue;T.box(seat,.5,.5,.5,sx*1.12,.85,cz-8+i*2.1);T.box(seat,.14,.8,.5,sx*1.32,1.3,cz-8+i*2.1);}
+    siding(glass,.04,1.55,sx*(CW/2-.02),1.97);}
    for(const sx of [-1,1])T.box(blue,.085,.028,CL-1,sx*.61,3.34,cz);}
   T.box(white,CW,3.3,.3,0,1.9,-17.9);T.box(white,CW,3.3,.3,0,1.9,17.9);
   const tm=T.done('train');
