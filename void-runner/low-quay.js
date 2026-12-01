@@ -116,12 +116,12 @@
  const club=()=>node?require('./low-quay-club.js'):root.VoidLowQuayClub,court=()=>node?require('./low-quay-court.js'):root.VoidLowQuayCourt;
  const freightRoad=()=>node?require('./quay-freight-road.js'):root.VoidQuayFreight;
  const interactions=()=>[
-  ...(freightRoad()?[freightRoad().entrance]:[]),
+  ...(freightRoad()?[freightRoad().entrance,freightRoad().railway.cityOutbound]:[]),
   {id:'board',label:'BOARD YOUR SHIP',position:[-2,1.7,-432],action:'board',range:3.5,when:{notFlags:{shipAccess:'none'}}},
   {id:receiver.id,character:receiver.id,label:'SPEAK TO IVO RUSK',position:[receiver.x,1.5,receiver.z],action:'quay-receive',range:2.7},
   ...TERMINAL_AT.map((t,i)=>({id:'quay-terminal-'+i,label:'ACCESS BERTH TERMINAL',position:[t.x-1.3,1.7,t.z],action:'quay-terminal',berth:i,range:2.6})),
-  {id:'quay-train-pad',label:'BOARD HIGH-SPEED RAIL',position:[2.4,1.7,-353],action:'quay-train',at:'pad',range:3.2},
-  {id:'quay-train-city',label:'BOARD HIGH-SPEED RAIL',position:[2.4,1.7,275],action:'quay-train',at:'city',range:3.2},
+  {id:'quay-train-pad',label:'BOARD TO LOW QUAY',position:[2.4,1.7,-353],action:'quay-train',at:'pad',range:3.2},
+  {id:'quay-train-city',label:'BOARD TO LOW QUAY SPACE PORT',position:[2.4,1.7,275],action:'quay-train',at:'city',range:3.2},
   ...(court()?.interactions()||[]),...(root.VoidApartments?.streetPrompts?.(ID)||[])];
  function layout(){return {id:'planet-'+ID,location:ID,name:'LOW QUAY / STALE',kind:'planet',planet:ID,mapSpace:ID,bounds:BOUNDS.slice(),spawn:SPAWN.slice(),yaw:0,color:'#5fb4c8',ship:'starter',solids:solids(),interactions:interactions(),signs:[]};}
  const MAP_BOUNDS=[YARD.x0-2,EAST_EDGE+2,Z.padA-12,Z.cityB+12];

@@ -3,7 +3,7 @@ const freight=require('../void-runner/quay-freight-road.js'),city=require('../vo
 const explorer=require('../void-runner/exploration-controller.js'),vehicles=require('../void-runner/vehicle-rules.js');
 
 test('the west warehouse gate and each return door land on walkable ground',()=>{
- const places=new Map([['planet-low-quay',city.layout()],...[...freight.sectorIds,freight.HUB].map(id=>[id,freight.layout(id)])]);
+ const places=new Map([['planet-low-quay',city.layout()],...[...freight.sectorIds,...freight.railway.stations,freight.HUB].map(id=>[id,freight.layout(id)])]);
  const entry=places.get('planet-low-quay').interactions.find(i=>i.id==='west-apron-gate');
  assert.equal(entry.to,freight.LOT);
  for(const place of places.values())for(const door of place.interactions.filter(i=>i.action==='quay-freight-door')){
@@ -120,5 +120,16 @@ test('01 descends continuously to the north farms two kilometres after inspectio
   for(let ds=-17;ds<=17;ds++){const p=b.at(h.s+ds,h.side);assert.ok(!explorer.blocked(p.x,p.z,loc));}
   const p=b.at(h.s,h.side),walker={x:p.x,z:p.z,y:0,yaw:0};
   explorer.step(walker,{x:0,z:0},.016,loc);assert(Math.abs(walker.y-f.landY-1.68)<.01);
+ }
+});
+
+test('coastal passengers can board each adjacent stop and walk each station staircase',()=>{
+ const rail=freight.railway,[green,solar]=rail.stations;
+ assert.equal(rail.cityOutbound.to,green);
+ for(const [id,adjacent] of [[green,['planet-low-quay',solar]],[solar,[green]]]){
+  const room=rail.layout(id);
+  assert.deepEqual(room.interactions.filter(i=>i.action==='quay-coastal-board').map(i=>i.to),adjacent);
+  for(let z=-23;z<=9;z+=.25)assert.equal(explorer.blocked(0,z,room),false);
+  assert.equal(room.walkFloor(0,-23),6);assert.equal(room.walkFloor(0,-14),3);assert.equal(room.walkFloor(0,6),0);
  }
 });
