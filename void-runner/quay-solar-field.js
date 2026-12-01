@@ -62,7 +62,17 @@
   // A paved shoulder connects the field and lot to the westbound lane.
   slab(asphalt,(lot.s0+lot.s1)/2,(lot.left+lot.right)/2,-.08,lot.s1-lot.s0,.16,lot.right-lot.left);
   slab(asphalt,4120,10,-.08,72,.16,12);
-  for(let s=4080;s<=4152;s+=8)for(const side of [38,59])slab(concrete,s,side,.018,.12,.035,12);
+  const bays=route.parking,paint=material('truck-bay-paint','#e3cf98',.81);
+  function stripe(a,b,width){
+   const dx=b.x-a.x,dz=b.z-a.z;
+   box(paint,(a.x+b.x)/2,.022,(a.z+b.z)/2,width,.025,Math.hypot(dx,dz),Math.atan2(dx,dz));
+  }
+  for(const s of bays.boundaries)stripe(bays.point(s,-bays.length/2),bays.point(s,bays.length/2),.19);
+  // Both aisles flow west; the open apron at the west end leads back to the highway.
+  for(const side of [21,57])for(const s of [4090,4134]){
+   const tip=at(s+3,side);stripe(at(s-3,side),tip,.28);
+   for(const n of [-1,1])stripe(at(s+.7,side+n*1.25),tip,.24);
+  }
   for(const h of route.buildings){
    slab(concrete,h.s,h.side,2.45,h.w,4.9,h.d);slab(steel,h.s,h.side,5.0,h.w+.8,.35,h.d+.8);
    slab(dark,h.s+1,h.side-h.d/2-.1,1.6,2.3,3.2,.25);
@@ -70,7 +80,7 @@
    slab(glass,h.s-3,h.side-h.d/2-.12,2.3,3.4,1.35,.2);
    slab(steel,h.s+2,h.side,5.7,3,1.3,2.7);
   }
-  for(const [s,side] of [[3878,12],[3923,12],[3973,14],[4081,27],[4152,64]]){
+  for(const [s,side] of [[3878,12],[3923,12],[3973,14],[4073,66],[4159,66]]){
    const p=at(s,side);lamp(p.x,p.z,0);
   }
   const signAt=at(4064,12);sign('SERVICE PARKING',signAt.x,3,signAt.z,5,.88,-Math.PI/2);

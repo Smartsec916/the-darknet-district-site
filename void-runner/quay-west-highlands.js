@@ -30,7 +30,13 @@
    const land=(ridge*shoulders*68+back*(48+22*Math.cos(s/130+side/86)))*strata;
    return -48+isle*(47.85+land)*(1-ramp(295,430,d));
   }
-  const lots={s0:4072,s1:4160,left:12,right:67};
+  const lots={s0:4064,s1:4160,left:12,right:67};
+  // A single row of pull-throughs separates the entry and departure aisles.
+  // The bay angle is measured from the westbound road in the (station, side) plane.
+  const angleToRoad=Math.PI/4,bayWidth=5,bayLength=26,pitch=bayWidth/Math.sin(angleToRoad);
+  function parkingPoint(s,along=0){return at(s+along*Math.cos(angleToRoad),39.5+along*Math.sin(angleToRoad));}
+  const boundaries=Array.from({length:8},(_,i)=>4082+i*pitch);
+  const parking={angle:angleToRoad,width:bayWidth,length:bayLength,boundaries,point:parkingPoint};
   const destinations=[0,2000,(lots.s0+lots.s1)/2,last];
   function marker(s,forward){
    if(s<=0||s>=last||destinations.includes(s)||s%400!==0)return null;
@@ -51,7 +57,7 @@
    if(id===island&&s>=3792+r&&s<=4272-r&&side>=5+r&&side<=84-r)return true;
    return Math.abs(side)<=(id===sea&&s>end-58+r?23:10)-r-.25;
   }
-  return {key:'highlands',island,sea,firstSector,ranges,last,end,stations,at,relative,height,deck,marker,lots,arrays,buildings,crew,solids,
+  return {key:'highlands',island,sea,firstSector,ranges,last,end,stations,at,relative,height,deck,marker,lots,parking,arrays,buildings,crew,solids,
    gates:[{s:2000,from:firstSector,to:island},{s:last,from:island,to:sea}]};
  }
  if(typeof module!=='undefined'&&module.exports)module.exports=route;else root.VoidWestHighlands=route;

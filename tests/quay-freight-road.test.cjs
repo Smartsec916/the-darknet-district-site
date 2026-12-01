@@ -83,3 +83,25 @@ test('the west extension carries the trailer through the winding section, island
  for(let side=4;side<60;side++){const p=h.at(4100,side);assert.ok(!explorer.blocked(p.x,p.z,lot));}
  for(const a of h.arrays.concat(h.buildings)){const p=h.at(a.s,a.side);assert.ok(explorer.blocked(p.x,p.z,lot));}
 });
+
+test('loaded trucks fit the seven diagonal solar lot bays and can pull forward into the departure aisle',()=>{
+ const h=freight.highlands,b=h.parking,layout=freight.layout(h.island);
+ const spec={...vehicles.RIG_SPEC,circles:[-13.6,-12,-10,-8,-6,...vehicles.RIG_SPEC.circles]};
+ const clear=(p,yaw)=>!vehicles.collides(p.x,p.z,yaw,{inBounds:layout.walkable,solids:layout.solids},spec);
+ assert.equal(b.boundaries.length-1,7);assert.equal(b.angle,Math.PI/4);
+ for(let i=1;i<b.boundaries.length;i++){
+  const mid=(b.boundaries[i]+b.boundaries[i-1])/2;
+  const width=(b.boundaries[i]-b.boundaries[i-1])*Math.sin(b.angle);
+  assert.ok(width>spec.circleR*2+1);
+  const tail=Math.min(...spec.circles)-spec.circleR,nose=Math.max(...spec.circles)+spec.circleR;
+  assert.ok(b.length>nose-tail+3);
+  for(let t=-16;t<=19;t+=.5)assert.ok(clear(b.point(mid,t),-Math.PI/2+b.angle));
+  // Follow 15 m radius forward-only arcs from the entry aisle and into the exit aisle.
+  const a=b.point(mid,-16),z=b.point(mid,19);
+  for(let d=0;d<=45;d++){
+   const u=d*Math.PI/180,ds=15*(Math.sin(b.angle)-Math.sin(u)),dl=15*(Math.cos(u)-Math.cos(b.angle));
+   assert.ok(clear({x:a.x+ds,z:a.z-dl},-Math.PI/2+u));
+   assert.ok(clear({x:z.x-ds,z:z.z+dl},-Math.PI/2+u));
+  }
+ }
+});
