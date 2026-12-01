@@ -3,7 +3,7 @@ const test=require('node:test'),assert=require('node:assert/strict');
 const Q=require('../void-runner/ncz-quarters.js'),T=require('../void-runner/ncz-gate-transit.js'),E=require('../void-runner/exploration-controller.js');
 const L=Q.lane('north:foot-w'),G=Q.gate(L.gate),from='oldtown',to='avenue',entry=Q.endOf(G,from),exit=Q.other(entry);
 function point(end,quarter){const p=L.doors[end],delta=end==='lo'?-1:1;return {x:p.x+(G.axis==='x'?delta:0),z:p.z+(G.axis==='z'?delta:0),quarter};}
-function world(physical=false,scanAllowed){
+function world(physical=false,scanAllowed,onActorSourceScanComplete){
  const loc={id:'neochinatown',area:'street',quarter:from,bounds:[1000,1000],solids:[]},me={x:125,z:-75},calls=[];
  let clock=0,blocked=false;const doors={secured:false,list:[],closed:()=>doors.list.every(d=>d.open<=.02),secure:()=>calls.push('secure'),release:(id,seconds)=>{calls.push(['release',id,seconds]);return true;}};
  const actors=new Map(['iris','rook'].map(id=>[id,{position:point(entry,from)}]));
@@ -11,7 +11,7 @@ function world(physical=false,scanAllowed){
  let mounted=g;
  const mount=q=>{loc.quarter=g.quarter=q;doors.list=['lo','hi'].map(end=>({id:L.doors[end].id,can:Q.openable(L,end,q),open:0}));loc.solids=physical?Q.solids(q):doors.list.map(d=>({id:d.id,open:false}));};
  mount(from);
- const ctl=T.create({Q,actorScanAllowed:scanAllowed,now:()=>clock,location:()=>loc,walker:()=>me,mode:()=>'walking',gates:()=>mounted,actorBlocked:(x,z)=>blocked||(physical&&E.blocked(x,z,loc)),enterWalking:()=>calls.push('exchange'),save:()=>calls.push('save')});
+ const ctl=T.create({Q,actorScanAllowed:scanAllowed,onActorSourceScanComplete,now:()=>clock,location:()=>loc,walker:()=>me,mode:()=>'walking',gates:()=>mounted,actorBlocked:(x,z)=>blocked||(physical&&E.blocked(x,z,loc)),enterWalking:()=>calls.push('exchange'),save:()=>calls.push('save')});
  const observe=(position,patch={})=>ctl.observeActorGate({lane:L.key,from,to,position,...patch});
  // Move the simulated physical node explicitly before requesting a lease for that position.
  const claim=req=>{actors.get(req.actor).position={...req.position};return ctl.claimActorGate(req);};
@@ -304,8 +304,8 @@ test('a second NPC cannot claim a lane while the original actor is in physical r
 });
 
 require('../void-runner/ncz-gates.js');
-function atScanPreflight(policy){
- const w=world(true,policy),p=point(entry,from),token=w.claim({actor:'iris',lane:L.key,from,to,position:p});
+function atScanPreflight(policy,onComplete){
+ const w=world(true,policy,onComplete),p=point(entry,from),token=w.claim({actor:'iris',lane:L.key,from,to,position:p});
  const node=w.actors.get('iris');
  for(const n of w.actors.values())n.isEnabled=()=>true;
  w.g.actorOwnsLane=(actor,identity,lane)=>globalThis.VoidGates.mountedActorOwnsLane(new Map([...w.actors].map(([id,n])=>[id,{node:n}])),Q,from,actor,identity,lane);
@@ -423,8 +423,8 @@ test('an unapplied proposal may be retried at the original position without fabr
 
  // Independent source seal is only a door-owner transaction, never a scanner
  // receipt. These fixtures simulate the real actuator and raw door sensors.
-function sourceSealFixture(policy=()=>true){
- const f=atScanPreflight(policy),{w,door}=f;
+function sourceSealFixture(policy=()=>true,onComplete){
+ const f=atScanPreflight(policy,onComplete),{w,door}=f;
  w.doors.secure=on=>{w.doors.secured=on;w.calls.push(['secure',on]);};
  const close=()=>{door.open=0;w.loc.solids.find(s=>s.id===door.id).open=false;};
  return {...f,close};
@@ -486,8 +486,8 @@ test('NPC source seal cannot unlock a changed quarter controller or reuse its ol
  assert.equal(w.ctl.beginActorSourceSeal(token),false);
 });
 
-function sourceScanFixture(policy=()=>true){
- const f=sourceSealFixture(policy),{w,token,close}=f;
+function sourceScanFixture(policy=()=>true,onComplete){
+ const f=sourceSealFixture(policy,onComplete),{w,token,close}=f;
  Object.assign(w.g,globalThis.VoidGates.scannerAuthority(w.g.scanners,()=>w.doors.secured===true&&w.doors.closed()===true));
  assert.equal(w.ctl.beginActorSourceSeal(token),true);
  return {...f,start:()=>{close();w.ctl.tick();return w.ctl.beginActorSourceScan(token);}};
@@ -585,4 +585,41 @@ test('detached NPC scan cleanup failure retains ownership until exact actuator r
  w.g.endActorScan=stop;w.ctl.tick();
  assert.equal(w.ctl.actorSourceSealState,'IDLE');assert.equal(original.on,false);
  assert.deepEqual(w.calls.slice(1),[['secure',true]]);
+});
+
+test('source evidence is emitted once for the exact physical scan after safe cleanup, not a crossing receipt',()=>{
+ const events=[];const {w,token,node,start}=sourceScanFixture(()=>true,e=>events.push(e));
+ assert.equal(start(),true);w.advance(T.SCAN_MS-1);w.ctl.tick();assert.equal(events.length,0);
+ w.advance(1);w.ctl.tick();assert.equal(events.length,1);
+ const e=events[0];assert.equal(Object.isFrozen(e),true);assert.equal(e.actor,'iris');
+ assert.equal(e.sourceIdentity,node);assert.equal(e.sourceController,w.g);assert.equal(e.sourceLease,token);
+ assert.equal(e.lane,L.key);assert.equal(e.from,from);assert.equal(e.to,to);
+ assert.equal(e.completedAt-e.scanStartedAt,T.SCAN_MS);
+ assert.equal(w.ctl.actorSourceSealState,'IDLE');assert.equal(w.doors.secured,false);
+ assert.equal(w.g.scanners.get(L.key).on,false);assert.equal(w.ctl.actorGatePinned('iris',node),true);
+ w.ctl.tick();assert.equal(events.length,1);assert.equal(w.loc.quarter,from);
+ assert.deepEqual(w.me,{x:125,z:-75});
+});
+for(const loss of ['mission','player','identity','controller','cancel','cleanup']){
+ test('source evidence is suppressed on '+loss+' even at completion time',()=>{
+  let allowed=true;const events=[];const {w,token,node,start}=sourceScanFixture(()=>allowed,e=>events.push(e));
+  assert.equal(start(),true);w.advance(T.SCAN_MS);
+  const stop=w.g.endActorScan;
+  if(loss==='mission')allowed=false;
+  if(loss==='player')Object.assign(w.me,point(entry,from));
+  if(loss==='identity')w.actors.set('iris',{...node});
+  if(loss==='controller')w.replaceController({quarter:from});
+  if(loss==='cleanup')w.g.endActorScan=()=>{throw Error('cleanup blocked');};
+  if(loss==='cancel')assert.equal(w.ctl.releaseActorGateClaim(token),true);
+  else w.ctl.tick();
+  assert.equal(events.length,0);
+  if(loss==='cleanup'){assert.equal(w.ctl.actorSourceSealState,'RECOVERY');w.g.endActorScan=stop;w.ctl.tick();}
+  w.ctl.tick();assert.equal(events.length,0);assert.equal(w.ctl.actorSourceSealState,'IDLE');
+ });
+}
+test('source evidence observer failure cannot prevent recovery or repeat the notification',()=>{
+ let calls=0;const {w,node,start}=sourceScanFixture(()=>true,()=>{calls++;throw Error('observer failed');});
+ assert.equal(start(),true);w.advance(T.SCAN_MS);w.ctl.tick();w.ctl.tick();
+ assert.equal(calls,1);assert.equal(w.ctl.actorSourceSealState,'IDLE');assert.equal(w.doors.secured,false);
+ assert.equal(w.g.scanners.get(L.key).on,false);assert.equal(w.ctl.actorGatePinned('iris',node),true);
 });

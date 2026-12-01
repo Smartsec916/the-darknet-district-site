@@ -274,9 +274,27 @@
    const s=actorSeal;if(!s)return;
    if(s.phase==='RECOVERY'||!actorSealValid(s)){endActorSourceSeal(s);return;}
    if(s.phase==='SCANNING'){
-    // No clearance or receipt from this timer. Until destination integration,
-    // completion uses the same physical source recovery as cancellation.
-    if(now()-s.scanStarted>=SCAN_MS)endActorSourceSeal(s);
+    // Completion is source-side evidence only, never clearance to cross.
+    // Finish existing physical recovery first. A failed cleanup must not
+    // produce evidence later when a stale controller finally recovers.
+    const completedAt=now();
+    if(completedAt-s.scanStarted>=SCAN_MS){
+     const c=s.claim,q=c.request,g=c.g;
+     const evidence=Object.freeze({actor:q.actor,sourceIdentity:c.identity,sourceController:g,sourceLease:c.token,
+      lane:q.lane,from:q.from,to:q.to,scanStartedAt:s.scanStarted,completedAt});
+     if(endActorSourceSeal(s)&&typeof d.onActorSourceScanComplete==='function'){
+      try{
+       const p=sameActor(g,{actor:q.actor,identity:c.identity,quarter:q.from});
+       const o=p&&observeActorGate({...q,position:p});
+       if(Number.isFinite(completedAt)&&completedAt<s.until&&gates()===g&&o?.atCentre&&!o.playerBusy&&
+        Math.hypot(p.x-c.entryProof.position.x,p.z-c.entryProof.position.z)<=ENTRY_ACK_EPS&&
+        allScannersIdle(g)&&g.actorOwnsLane?.(q.actor,c.identity,q.lane)===true&&
+        d.actorScanAllowed?.(Object.freeze({actor:q.actor,identity:c.identity,lane:q.lane,from:q.from,to:q.to}))===true){
+        d.onActorSourceScanComplete(evidence);
+       }
+      }catch(e){try{d.warn?.(e);}catch{}}
+     }
+    }
     return;
    }
    try{s.phase=s.claim.g.doors.closed()===true?'SEALED':'SEALING';}catch{endActorSourceSeal(s);}
