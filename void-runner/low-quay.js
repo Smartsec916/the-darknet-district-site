@@ -459,9 +459,17 @@
   // ---- the ride ----
   let ride=null,craftSwap=null,flight=null;const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
   const train1=trainRoot,trainZ={pad:-353,city:275};
-  let trainStop='pad',departure=0,commuting=null;
+  let trainStop='pad',departure=0,commuting=null,warnedDeparture=0;
+  const stopName=stop=>stop==='pad'?'Low Quay Space Port':'Low Quay';
+  const speaker=()=>({x:TRACKS[0]+.6,y:2.8,z:train1.position.z+(ride?.dir||0)*9});
+  function platformPA(phase,stop){
+   const z=trainZ[stop];
+   if(typeof walker!=='undefined'&&walker&&Math.hypot(walker.x-2,walker.z-z)<18)
+    root.VoidRailPA?.say(phase,stopName(stop),{x:2,y:3,z});
+  }
   api.live={
-   ride(from){if(ride)return false;const dir=from==='pad'?1:-1,z0=trainZ[from],z1=trainZ[from==='pad'?'city':'pad'];ride={t:0,dur:17,dir,z0,z1,from,started:performance.now(),last:null};
+   ride(from){if(ride)return false;const dir=from==='pad'?1:-1,z0=trainZ[from],z1=trainZ[from==='pad'?'city':'pad'];ride={t:-4,dur:17,dir,z0,z1,from,started:performance.now(),last:null};
+    root.VoidRailPA?.say('departure',stopName(from),speaker);
     ride.yaw=dir>0?0:Math.PI;if(typeof walker!=='undefined'&&walker){walker.yaw=ride.yaw;walker.pitch=0;}return true;},
    rideState:()=>ride,
    passengerTrain:()=>({z:train1.position.z,stop:ride||commuting?null:trainStop}),
@@ -489,28 +497,31 @@
     else if(f.swap&&k>.5){f.swap.nodes.forEach(n=>n.setEnabled(false));}}
    if(!ride){
     if(!departure)departure=time+18;
+    if(!commuting&&time>=departure-4&&time<departure&&warnedDeparture!==departure){warnedDeparture=departure;platformPA('departure',trainStop);}
     if(!commuting&&time>=departure)commuting={from:trainStop,to:trainStop==='pad'?'city':'pad',start:time};
     if(commuting){
      const k=Math.min(1,(time-commuting.start)/17);
      train1.position.z=trainZ[commuting.from]+(trainZ[commuting.to]-trainZ[commuting.from])*ease(k);
-     if(k===1){trainStop=commuting.to;commuting=null;departure=time+18;}
+     if(k>=.72&&k<1&&!commuting.announced){commuting.announced=true;platformPA('approach',commuting.to);}
+     if(k===1){trainStop=commuting.to;platformPA('arrival',trainStop);commuting=null;departure=time+18;}
     }
    }
-   if(ride){const R=ride;commuting=null;trainStop=R.from==='pad'?'city':'pad';departure=time+18;R.t+=Math.min(.1,R.last==null?0:(now-R.last)/1000);R.last=now;const k=Math.min(1,R.t/R.dur),z=R.z0+(R.z1-R.z0)*ease(k);
+   if(ride){const R=ride;commuting=null;trainStop=R.from==='pad'?'city':'pad';departure=time+18;R.t+=Math.min(.1,R.last==null?0:(now-R.last)/1000);R.last=now;const k=Math.max(0,Math.min(1,R.t/R.dur)),z=R.z0+(R.z1-R.z0)*ease(k);
+    if(R.t>=R.dur-4&&!R.announced){R.announced=true;root.VoidRailPA?.say('approach',stopName(trainStop),speaker);}
     train1.position.z=z;
     if(typeof walker!=='undefined'&&walker){walker.x=TRACKS[0];walker.z=z+R.dir*9;}
-    if(k>=1){ride=null;const toCity=R.dir>0;if(typeof walker!=='undefined'&&walker){walker.x=0;walker.z=R.z1;walker.yaw=toCity?0:Math.PI;walker.pitch=0;}if(typeof announce==='function')announce(toCity?'You have arrived at the city centre.':'You have arrived at the landing pad.');}}
+    if(k>=1){ride=null;const toCity=R.dir>0;if(typeof walker!=='undefined'&&walker){walker.x=0;walker.z=R.z1;walker.yaw=toCity?0:Math.PI;walker.pitch=0;}platformPA('arrival',trainStop);}}
    if(Math.hypot(wx-receiver.x,wz-receiver.z)<55)void showReceiver();
    city?.tick?.(time,{x:wx,z:wz});
    aptDoors?.tick(apartmentTick===null?0:Math.min(.1,Math.max(0,time-apartmentTick)));apartmentTick=time;
   }
-  return {tick,dispose(){aptDoors?.dispose();city?.dispose();for(const l of lights)l.dispose();for(const t of textures)t.dispose();for(const m of owned)m.dispose(false,true);for(const m of kits)m.dispose();api.live=null;
+  return {tick,dispose(){root.VoidRailPA?.stop();aptDoors?.dispose();city?.dispose();for(const l of lights)l.dispose();for(const t of textures)t.dispose();for(const m of owned)m.dispose(false,true);for(const m of kits)m.dispose();api.live=null;
    scene.clearColor=prev.clear;scene.fogMode=prev.fogMode;scene.fogDensity=prev.fogDensity;scene.fogColor=prev.fogColor;ip.exposure=look.exposure;ip.contrast=look.contrast;
    if(sun&&saved.sun){sun.intensity=saved.sun.i;sun.direction=saved.sun.d;sun.diffuse=saved.sun.c;sun.specular=saved.sun.s;}if(ambient&&saved.amb){ambient.intensity=saved.amb.i;ambient.diffuse=saved.amb.d;ambient.groundColor=saved.amb.g;}}};
  }
  if(typeof document!=='undefined'){const wait=setInterval(()=>{if(typeof VoidInteractions==='undefined'||!VoidInteractions.register||typeof announce==='undefined')return;clearInterval(wait);
   VoidInteractions.register('quay-terminal',({item,resume})=>{const live=api.live;const p=live?live.callShip(item.berth):plan({shipAccess:state?.story?.flags?.shipAccess,at:HOME_BERTH,target:item.berth});announce((p||{message:MESSAGES.calling}).message);resume();});
   VoidInteractions.register('quay-receive',({resume})=>{announce('Ivo Rusk · Warehouse 01 receiving');resume();});
-  VoidInteractions.register('quay-train',({item,resume})=>{const live=api.live;if(live&&live.ride(item.at))announce('High-speed rail departing.');resume();});},300);}
+  VoidInteractions.register('quay-train',({item,resume})=>{const live=api.live;live?.ride(item.at);resume();});},300);}
  if(node)module.exports=api;else root.VoidLowQuay=api;
 })(globalThis);

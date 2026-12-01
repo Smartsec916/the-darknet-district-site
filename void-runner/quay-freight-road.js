@@ -148,15 +148,25 @@
   const graphics=root.VoidQuayFreightArt.build(api,id,scene,parent);
   const V=root.VoidVehicle,R=root.VoidVehicleRules;
   if(id===railway.car){
-   const ticket=journey,start=performance.now();let arriving=false;
-   return {dispose(){if(journey===ticket)journey=null;graphics.dispose();},tick(){
-    graphics.tick();if(arriving||VoidGraphics.busy||walkingLocation?.id!==id||performance.now()-start<5500)return;
+   const ticket=journey;let start=null,approaching=false,arriving=false;
+   return {dispose(){root.VoidRailPA?.stop();if(journey===ticket)journey=null;graphics.dispose();},tick(){
+    if(arriving||VoidGraphics.busy||walkingLocation?.id!==id)return;
+    const destination=ticket||railway.cityOutbound;
+    const speaker={x:0,y:2.8,z:-2};
+    if(start===null){start=performance.now();root.VoidRailPA?.say('departure',destination.next,speaker);}
+    const elapsed=performance.now()-start;
+    if(elapsed<4000)return;
+    graphics.tick();
+    if(elapsed>=6000&&!approaching){approaching=true;root.VoidRailPA?.say('approach',destination.next,speaker);}
+    if(elapsed<10500)return;
     arriving=true;
     const to=ticket||railway.cityOutbound;
-    void enterWalking(to.to,{spawn:to.spawn,yaw:to.yaw});
+    void enterWalking(to.to,{spawn:to.spawn,yaw:to.yaw}).then(()=>{
+     if(walkingLocation?.id===to.to)root.VoidRailPA?.say('arrival',to.next,{x:to.spawn[0]+1,y:2.8,z:to.spawn[2]});
+    });
    }};
   }
-  if(railway.stations.includes(id))return graphics;
+  if(railway.stations.includes(id))return {...graphics,dispose(){root.VoidRailPA?.stop();graphics.dispose();}};
   if(id!==HUB){
    const long={...R.RIG_SPEC,circles:[-13.6,-12,-10,-8,-6,...R.RIG_SPEC.circles],walkBoxes:[-13.5,-11.7,-9.9,-8.1,-6.3,...R.RIG_SPEC.walkBoxes]};
    V.configure(id,{groundHeight:id===north.sector?farms.groundHeight:undefined,spots:stay.get(id).map(s=>({...s,model:R.RIG_MODEL,spec:long,decorate:graphics.trailer})),inBounds:(x,z,r)=>deck(id,x,z,r)});
