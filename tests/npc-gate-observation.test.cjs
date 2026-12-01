@@ -419,3 +419,68 @@ test('an unapplied proposal may be retried at the original position without fabr
  assert.equal(Q.atCentre(L,node.position),true);
  assert.equal(w.ctl.actorScanPreflight(token),true);
 });
+
+ // Independent source seal is only a door-owner transaction, never a scanner
+ // receipt. These fixtures simulate the real actuator and raw door sensors.
+function sourceSealFixture(policy=()=>true){
+ const f=atScanPreflight(policy),{w,door}=f;
+ w.doors.secure=on=>{w.doors.secured=on;w.calls.push(['secure',on]);};
+ const close=()=>{door.open=0;w.loc.solids.find(s=>s.id===door.id).open=false;};
+ return {...f,close};
+}
+test('NPC source seal acquires exact ownership, verifies closed doors, and ends in physical recovery without scan',()=>{
+ const {w,token,node,close}=sourceSealFixture();
+ assert.equal(w.ctl.beginActorSourceSeal({}),false);
+ assert.equal(w.ctl.beginActorSourceSeal(token),true);
+ assert.equal(w.ctl.actorSourceSealState,'SEALING');
+ assert.equal(w.ctl.actorGatePinned('iris',node),true);
+ assert.equal(w.ctl.actorGatePinned('iris',{}),false);
+ assert.equal(w.claim({actor:'rook',lane:L.key,from,to,position:point(entry,from)}),null);
+ assert.equal(w.ctl.releaseActorGateClaim({}),false);
+ w.ctl.tick();assert.equal(w.ctl.actorSourceSealState,'SEALING');
+ close();w.ctl.tick();assert.equal(w.ctl.actorSourceSealState,'SEALED');
+ assert.equal(w.ctl.actorScanPreflight(token),false,'old advisory token is not a scan receipt');
+ assert.equal(w.ctl.beginActorSourceSeal(token),false);
+ assert.equal(w.ctl.releaseActorGateClaim(token),true);
+ assert.equal(w.ctl.actorSourceSealState,'IDLE');assert.equal(w.doors.secured,false);
+ assert.equal(w.ctl.actorGatePinned('iris',node),true,'original actor must physically retreat');
+ assert.equal(w.ctl.releaseActorGateClaim(token),false);
+ assert.deepEqual(w.calls.slice(1),[['secure',true],['secure',false]]);
+});
+for(const loss of ['mission','player','replacement','timeout','occupancy']){
+ test('NPC source seal fails closed on '+loss+' without moving player or scanning',()=>{
+  let allowed=true;const {w,token,node,close}=sourceSealFixture(()=>allowed);
+  assert.equal(w.ctl.beginActorSourceSeal(token),true);close();w.ctl.tick();
+  assert.equal(w.ctl.actorSourceSealState,'SEALED');
+  if(loss==='mission')allowed=false;
+  if(loss==='player')Object.assign(w.me,point(entry,from));
+  if(loss==='replacement')w.actors.set('iris',{...node});
+  if(loss==='timeout')w.advance(9000);
+  if(loss==='occupancy')w.actors.get('rook').position={x:L.mid[0],z:L.mid[1],quarter:from};
+  w.ctl.tick();
+  assert.equal(w.ctl.actorSourceSealState,'IDLE');assert.equal(w.doors.secured,false);
+  assert.equal(w.ctl.actorGatePinned('iris',node),true);
+  assert.deepEqual(w.calls.slice(1),[['secure',true],['secure',false]]);
+  assert.equal(w.loc.quarter,from);
+ });
+}
+test('NPC source seal cannot unlock a foreign scanner and recovers once it is idle',()=>{
+ const {w,token,node,close}=sourceSealFixture();
+ assert.equal(w.ctl.beginActorSourceSeal(token),true);close();w.ctl.tick();
+ w.g.scanners.set('foreign',{on:true});w.ctl.tick();
+ assert.equal(w.ctl.actorSourceSealState,'RECOVERY');assert.equal(w.doors.secured,true);
+ assert.equal(w.ctl.actorGatePinned('iris',node),true);
+ assert.equal(w.ctl.releaseActorGateClaim(token),false);
+ assert.deepEqual(w.calls.slice(1),[['secure',true]]);
+ w.g.scanners.get('foreign').on=false;w.ctl.tick();
+ assert.equal(w.ctl.actorSourceSealState,'IDLE');assert.equal(w.doors.secured,false);
+ assert.deepEqual(w.calls.slice(1),[['secure',true],['secure',false]]);
+});
+test('NPC source seal cannot unlock a changed quarter controller or reuse its old token',()=>{
+ const {w,token}=sourceSealFixture();
+ assert.equal(w.ctl.beginActorSourceSeal(token),true);
+ w.mount(to);w.ctl.tick();
+ assert.equal(w.ctl.actorSourceSealState,'IDLE');
+ assert.deepEqual(w.calls.slice(1),[['secure',true]]);
+ assert.equal(w.ctl.beginActorSourceSeal(token),false);
+});

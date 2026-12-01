@@ -16,7 +16,7 @@
  'use strict';
  const STATES=['IDLE','ENTRY_DOOR_OPEN','ENTRY_DOOR_CLOSING','SECURED','SCAN','EXCHANGE','READY','EXIT_DOOR_OPEN','COMPLETE','RECOVERY'],SEAL_MS=9000,SCAN_MS=1500,CLEAR_MS=650;
  function create(d){
-  const Q=d.Q;let busy=false,coolUntil=0,phase='IDLE',armed=true,walkingIn=null,lastLane=null,lastSwapMs=null,entered=null;const history=[],deferred=[];let actorClaim=null,pendingActorRecovery=null,activeActorRecovery=null;
+  const Q=d.Q;let busy=false,coolUntil=0,phase='IDLE',armed=true,walkingIn=null,lastLane=null,lastSwapMs=null,entered=null;const history=[],deferred=[];let actorClaim=null,actorSeal=null,pendingActorRecovery=null,activeActorRecovery=null;
   const sleep=d.sleep||(ms=>new Promise(r=>setTimeout(r,ms))),now=d.now||(()=>Date.now()),speed=()=>d.reducedMotion?.()?0.4:1;
   const set=p=>{if(phase!==p){phase=p;history.push(p);if(history.length>40)history.shift();d.onState?.(p);}};
   // Social arrivals are provisional until the scanner has cleared and the exit door has opened.
@@ -108,11 +108,12 @@
    pruneActorGateClaim();const g=gates();
    const matches=r=>recoveryScope(g,r)&&r.actor===actor&&r.identity===identity;
    return !!((busy&&matches(activeActorRecovery))||matches(pendingActorRecovery)||
-    (actorClaim&&actorClaim.g===g&&here()===actorClaim.request.from&&actorClaim.request.actor===actor&&actorClaim.identity===identity));
+    (actorClaim&&actorClaim.g===g&&here()===actorClaim.request.from&&actorClaim.request.actor===actor&&actorClaim.identity===identity)||
+    (actorSeal&&actorSeal.claim.g===g&&here()===actorSeal.claim.request.from&&actorSeal.claim.request.actor===actor&&actorSeal.claim.identity===identity));
   }
   function claimActorGate(request){
    pruneActorGateClaim();
-   if(actorClaim||pendingActorRecovery||typeof request?.actor!=='string'||!request.actor.trim())return null;
+   if(actorClaim||actorSeal||pendingActorRecovery||typeof request?.actor!=='string'||!request.actor.trim())return null;
    const g=gates(),o=claimObservation(request,g),p=physicalActor(g,request.actor);
    if(!o?.atSource||!p||p.quarter!==o.from||Math.hypot(p.x-request.position.x,p.z-request.position.z)>.03)return null;
    const token=Object.freeze({});
@@ -205,7 +206,53 @@
     return d.actorScanAllowed?.(Object.freeze({actor:q.actor,identity:c.identity,lane:o.lane,from:o.from,to:o.to}))===true;
    }catch{return false;}
   }
+  // Independent NPC source-seal authority. Deliberately not a scanner or crossing
+  // receipt: the browser driver has no policy and never calls beginActorSourceSeal.
+  // A bounded, exact-token owner can close the source doors, but cannot scan or
+  // transfer anyone. End the transaction through the original physical recovery.
+  const ACTOR_SEAL_MS=9000;
+  function actorSealValid(s){
+   try{
+    const c=s.claim,q=c.request,g=gates(),t=now();
+    if(actorSeal!==s||g!==c.g||busy||!Number.isFinite(t)||t<s.started||t>=s.until||
+     g.doors.secured!==true||!allScannersIdle(g))return false;
+    const p=physicalActor(g,q.actor),proof=c.entryProof;
+    if(!p||p.identity!==c.identity||p.quarter!==q.from||!proof?.valid||
+     Math.hypot(p.x-proof.position.x,p.z-proof.position.z)>ENTRY_ACK_EPS)return false;
+    const o=observeActorGate({...q,position:p});
+    return !!(o?.atCentre&&!o.playerBusy&&g.actorOwnsLane?.(q.actor,c.identity,q.lane)===true&&
+     d.actorScanAllowed?.(Object.freeze({actor:q.actor,identity:c.identity,lane:q.lane,from:q.from,to:q.to}))===true);
+   }catch{return false;}
+  }
+  function endActorSourceSeal(s){
+   if(actorSeal!==s)return false;
+   const c=s.claim,g=gates();
+   // A newly mounted controller is never ours to unlock.
+   if(g!==c.g||here()!==c.request.from){actorSeal=null;return true;}
+   // If another scanner unexpectedly owns the doors, retain the pin and defer
+   // cleanup until idle. Never unlock somebody else's scan.
+   s.phase='RECOVERY';
+   if(!allScannersIdle(g))return false;
+   try{g.doors.secure(false);if(g.doors.secured!==false)return false;}catch{return false;}
+   actorSeal=null;rememberRecovery(c,g);return true;
+  }
+  function beginActorSourceSeal(token){
+   if(actorSeal||!actorScanPreflight(token))return false;
+   const c=actorClaim,t=now();
+   if(!c||c.token!==token||!Number.isFinite(t))return false;
+   const s={claim:c,started:t,until:t+ACTOR_SEAL_MS,phase:'SEALING'};
+   actorClaim=null;actorSeal=s;
+   try{c.g.doors.secure(true);}catch{endActorSourceSeal(s);return false;}
+   if(!actorSealValid(s)){endActorSourceSeal(s);return false;}
+   return true;
+  }
+  function tickActorSourceSeal(){
+   const s=actorSeal;if(!s)return;
+   if(s.phase==='RECOVERY'||!actorSealValid(s)){endActorSourceSeal(s);return;}
+   try{s.phase=s.claim.g.doors.closed()===true?'SEALED':'SEALING';}catch{endActorSourceSeal(s);}
+  }
   function releaseActorGateClaim(token){
+   if(actorSeal?.claim.token===token)return endActorSourceSeal(actorSeal);
    pruneActorGateClaim();
    if(!actorClaim||actorClaim.token!==token)return false;
    revokeActorClaim(gates());return true;
@@ -306,6 +353,7 @@
    const g=gates();if(!g)return false;
    if(!Q.atCentre(lane,w)){d.announce?.('Step into the middle of the checkpoint.');return false;}
    const G=Q.gate(lane.gate),inside=Q.internal(G),entry=inside?(entered&&entered.lane===lane.key?entered.end:'lo'):Q.endOf(G,q),exit=Q.other(entry),to=G.ends[exit];
+   if(actorSeal&&!endActorSourceSeal(actorSeal))return false;
    const recovery=takePreemptedActor(g);busy=true;activeActorRecovery=recovery;actorClaim=null;lastLane=lane.key;let from=null,frozen=false,shown=false;
    try{
     set('ENTRY_DOOR_CLOSING');
@@ -338,6 +386,7 @@
   async function ride(o){
    if(busy)return false;const g=gates(),lane=Q.lane(o.lane);if(!g||!lane)return false;const G=Q.gate(lane.gate),entry=Q.endOf(G,o.from),exit=Q.other(entry);
    const rider=d.walker(),origin={quarter:o.from,spawn:[rider.x,1.7,rider.z],yaw:rider.yaw};
+   if(actorSeal&&!endActorSourceSeal(actorSeal))return false;
    const recovery=takePreemptedActor(g);busy=true;activeActorRecovery=recovery;actorClaim=null;lastLane=lane.key;let shown=false;
    try{
     set('ENTRY_DOOR_CLOSING');g.doors.hold(lane.doors[entry].id,false);
@@ -364,6 +413,7 @@
   async function arrive(o){
    if(busy)return false;const G=Q.gate(o.gate);if(!G)return false;const q=['lo','hi'].map(e=>G.ends[e]?.quarter).find(Boolean),side=Q.endOf(G,q);
    const lane=Q.lanesOf(G.id).find(l=>l.kind===(o.by==='cab'?'bay':'foot'));if(!lane)return false;
+   if(actorSeal&&!endActorSourceSeal(actorSeal))return false;
    busy=true;actorClaim=null;pendingActorRecovery=null;lastLane=lane.key;let shown=false;const back=d.walker()?{spawn:[d.walker().x,1.7,d.walker().z],yaw:d.walker().yaw,key:d.location()?.id}:null;
    try{set('EXCHANGE');shown=true;
     const yaw=Q.yawInto(G.id,q);
@@ -376,7 +426,7 @@
   }
   // Every frame: standing in the middle of a foot lane starts the checkpoint by itself. After a pass (or a failure) the player must leave the lane first.
   function tick(){
-   pruneActorGateClaim();
+   tickActorSourceSeal();pruneActorGateClaim();
    if(busy)return false;if(d.mode()!=='walking'||!d.walker()){walkingIn=null;return false;}const q=here(),w=d.walker();
    if(!q){walkingIn=null;return false;}
    const lane=Q.laneAt(w,q);
@@ -388,7 +438,7 @@
    if(!armed||!Q.atCentre(lane,w))return false;
    return go();
   }
-  return {go,ride,arrive,tick,deferExchange,observeActorGate,claimActorGate,refreshActorGateClaim,requestActorGateEntry,actorEntryStep,actorScanPreflight,releaseActorGateClaim,actorGatePinned,actorRetreatStep,STATES,get busy(){return busy;},get state(){return phase;},get armed(){return armed;},get lane(){return lastLane;},get lastSwapMs(){return lastSwapMs;},get history(){return history.slice();}};
+  return {go,ride,arrive,tick,deferExchange,observeActorGate,claimActorGate,refreshActorGateClaim,requestActorGateEntry,actorEntryStep,actorScanPreflight,beginActorSourceSeal,get actorSourceSealState(){return actorSeal?.phase||'IDLE';},releaseActorGateClaim,actorGatePinned,actorRetreatStep,STATES,get busy(){return busy;},get state(){return phase;},get armed(){return armed;},get lane(){return lastLane;},get lastSwapMs(){return lastSwapMs;},get history(){return history.slice();}};
  }
  /* Which quarter an entry to the street lands in: the one asked for, else the one the spawn point stands in, else the one the save remembers (the Port when
     it remembers none: that is where the street has always put a player with no position). */
