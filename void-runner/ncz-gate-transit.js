@@ -206,16 +206,20 @@
     return d.actorScanAllowed?.(Object.freeze({actor:q.actor,identity:c.identity,lane:o.lane,from:o.from,to:o.to}))===true;
    }catch{return false;}
   }
-  // Independent NPC source-seal authority. Deliberately not a scanner or crossing
-  // receipt: the browser driver has no policy and never calls beginActorSourceSeal.
-  // A bounded, exact-token owner can close the source doors, but cannot scan or
-  // transfer anyone. End the transaction through the original physical recovery.
+  // Independent NPC source-seal and timed scanner authority. No crossing receipt:
+  // the browser driver has no eligibility policy and never requests either action.
+  // Even a full source scan ends in physical retreat until destination lifecycle
+  // and one-use crossing authority exist. Never exchange the player's scene.
   const ACTOR_SEAL_MS=9000;
   function actorSealValid(s){
    try{
     const c=s.claim,q=c.request,g=gates(),t=now();
     if(actorSeal!==s||g!==c.g||busy||!Number.isFinite(t)||t<s.started||t>=s.until||
-     g.doors.secured!==true||!allScannersIdle(g))return false;
+     g.doors.secured!==true)return false;
+    if(s.scanToken){
+     if(!Number.isFinite(s.scanStarted)||t<s.scanStarted||g.doors.closed()!==true||
+      g.ownsActorScan?.(q.lane,s.scanToken)!==true)return false;
+    }else if(!allScannersIdle(g))return false;
     const p=physicalActor(g,q.actor),proof=c.entryProof;
     if(!p||p.identity!==c.identity||p.quarter!==q.from||!proof?.valid||
      Math.hypot(p.x-proof.position.x,p.z-proof.position.z)>ENTRY_ACK_EPS)return false;
@@ -232,6 +236,12 @@
    // If another scanner unexpectedly owns the doors, retain the pin and defer
    // cleanup until idle. Never unlock somebody else's scan.
    s.phase='RECOVERY';
+   // Stop only this transaction's scanner before even considering door unlock.
+   // A foreign/replacement active scanner still blocks recovery.
+   if(s.scanToken){
+    try{g.endActorScan(c.request.lane,s.scanToken);}catch{return false;}
+    s.scanToken=null;
+   }
    if(!allScannersIdle(g))return false;
    try{g.doors.secure(false);if(g.doors.secured!==false)return false;}catch{return false;}
    actorSeal=null;rememberRecovery(c,g);return true;
@@ -246,9 +256,32 @@
    if(!actorSealValid(s)){endActorSourceSeal(s);return false;}
    return true;
   }
+  // Explicit request by the exact source lease. Do not auto-start on a closed door.
+  function beginActorSourceScan(token){
+   const s=actorSeal;
+   if(!s||s.claim.token!==token||s.phase!=='SEALED'||s.scanToken)return false;
+   try{
+    const g=s.claim.g,t=now(),lane=s.claim.request.lane;
+    if(!actorSealValid(s)||g.doors.closed()!==true||t+SCAN_MS>=s.until||
+     typeof g.beginActorScan!=='function'||typeof g.ownsActorScan!=='function'||typeof g.endActorScan!=='function'){
+     endActorSourceSeal(s);return false;
+    }
+    const scanToken=g.beginActorScan(lane);
+    if(!scanToken){endActorSourceSeal(s);return false;}
+    s.scanToken=scanToken;s.scanStarted=t;s.phase='SCANNING';
+    if(!actorSealValid(s)){endActorSourceSeal(s);return false;}
+    return true;
+   }catch{endActorSourceSeal(s);return false;}
+  }
   function tickActorSourceSeal(){
    const s=actorSeal;if(!s)return;
    if(s.phase==='RECOVERY'||!actorSealValid(s)){endActorSourceSeal(s);return;}
+   if(s.phase==='SCANNING'){
+    // No clearance or receipt from this timer. Until destination integration,
+    // completion uses the same physical source recovery as cancellation.
+    if(now()-s.scanStarted>=SCAN_MS)endActorSourceSeal(s);
+    return;
+   }
    try{s.phase=s.claim.g.doors.closed()===true?'SEALED':'SEALING';}catch{endActorSourceSeal(s);}
   }
   function releaseActorGateClaim(token){
@@ -438,7 +471,7 @@
    if(!armed||!Q.atCentre(lane,w))return false;
    return go();
   }
-  return {go,ride,arrive,tick,deferExchange,observeActorGate,claimActorGate,refreshActorGateClaim,requestActorGateEntry,actorEntryStep,actorScanPreflight,beginActorSourceSeal,get actorSourceSealState(){return actorSeal?.phase||'IDLE';},releaseActorGateClaim,actorGatePinned,actorRetreatStep,STATES,get busy(){return busy;},get state(){return phase;},get armed(){return armed;},get lane(){return lastLane;},get lastSwapMs(){return lastSwapMs;},get history(){return history.slice();}};
+  return {go,ride,arrive,tick,deferExchange,observeActorGate,claimActorGate,refreshActorGateClaim,requestActorGateEntry,actorEntryStep,actorScanPreflight,beginActorSourceSeal,beginActorSourceScan,get actorSourceSealState(){return actorSeal?.phase||'IDLE';},releaseActorGateClaim,actorGatePinned,actorRetreatStep,STATES,get busy(){return busy;},get state(){return phase;},get armed(){return armed;},get lane(){return lastLane;},get lastSwapMs(){return lastSwapMs;},get history(){return history.slice();}};
  }
  /* Which quarter an entry to the street lands in: the one asked for, else the one the spawn point stands in, else the one the save remembers (the Port when
     it remembers none: that is where the street has always put a player with no position). */

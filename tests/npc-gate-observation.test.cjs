@@ -484,3 +484,73 @@ test('NPC source seal cannot unlock a changed quarter controller or reuse its ol
  assert.deepEqual(w.calls.slice(1),[['secure',true]]);
  assert.equal(w.ctl.beginActorSourceSeal(token),false);
 });
+
+function sourceScanFixture(policy=()=>true){
+ const f=sourceSealFixture(policy),{w,token,close}=f;
+ Object.assign(w.g,globalThis.VoidGates.scannerAuthority(w.g.scanners,()=>w.doors.secured===true&&w.doors.closed()===true));
+ assert.equal(w.ctl.beginActorSourceSeal(token),true);
+ return {...f,start:()=>{close();w.ctl.tick();return w.ctl.beginActorSourceScan(token);}};
+}
+test('explicit NPC scan requires exact lease and sealed doors, lasts full source duration, and returns to source recovery only',()=>{
+ const {w,token,node,start}=sourceScanFixture();
+ assert.equal(w.ctl.beginActorSourceScan(token),false);
+ assert.equal(w.ctl.beginActorSourceScan({}),false);
+ assert.equal(start(),true);
+ assert.equal(w.ctl.actorSourceSealState,'SCANNING');
+ assert.equal(w.g.scanners.get(L.key).on,true);
+ assert.equal(w.g.scan(L.key,false),false);
+ assert.equal(w.ctl.beginActorSourceScan(token),false);
+ w.advance(T.SCAN_MS-1);w.ctl.tick();
+ assert.equal(w.ctl.actorSourceSealState,'SCANNING');
+ assert.equal(w.doors.secured,true);
+ w.advance(1);w.ctl.tick();
+ assert.equal(w.ctl.actorSourceSealState,'IDLE');
+ assert.equal(w.g.scanners.get(L.key).on,false);
+ assert.equal(w.doors.secured,false);
+ assert.equal(w.ctl.actorGatePinned('iris',node),true);
+ assert.equal(w.ctl.beginActorSourceScan(token),false);
+ assert.equal(w.loc.quarter,from);assert.deepEqual(w.me,{x:125,z:-75});
+ assert.deepEqual(w.calls.slice(1),[['secure',true],['secure',false]]);
+});
+for(const loss of ['mission','player','door','identity','occupancy','cancel','timeout']){
+ test('active NPC source scan stops only its scanner before recovery on '+loss,()=>{
+  let allowed=true;const {w,token,node,door,start}=sourceScanFixture(()=>allowed);
+  assert.equal(start(),true);
+  const secure=w.doors.secure;
+  w.doors.secure=on=>{if(!on)assert.equal(w.g.scanners.get(L.key).on,false);secure(on);};
+  if(loss==='mission')allowed=false;
+  if(loss==='player')Object.assign(w.me,point(entry,from));
+  if(loss==='door')door.open=.9;
+  if(loss==='identity')w.actors.set('iris',{...node});
+  if(loss==='occupancy')w.actors.get('rook').position={x:L.mid[0],z:L.mid[1],quarter:from};
+  if(loss==='timeout')w.advance(9000);
+  if(loss==='cancel')assert.equal(w.ctl.releaseActorGateClaim(token),true);
+  else w.ctl.tick();
+  assert.equal(w.ctl.actorSourceSealState,'IDLE');
+  assert.equal(w.g.scanners.get(L.key).on,false);
+  assert.equal(w.doors.secured,false);
+  assert.equal(w.ctl.actorGatePinned('iris',node),true);
+  assert.equal(w.loc.quarter,from);
+  assert.deepEqual(w.calls.slice(1),[['secure',true],['secure',false]]);
+ });
+}
+test('active NPC source scan never stops a foreign or replacement scanner and holds seal until idle',()=>{
+ for(const replace of [false,true]){
+  const {w,token,start}=sourceScanFixture();assert.equal(start(),true);
+  const key=replace?L.key:'foreign',foreign={on:true};w.g.scanners.set(key,foreign);
+  w.ctl.tick();assert.equal(w.ctl.actorSourceSealState,'RECOVERY');
+  assert.equal(foreign.on,true);assert.equal(w.doors.secured,true);
+  assert.equal(w.ctl.releaseActorGateClaim(token),false);
+  foreign.on=false;w.ctl.tick();
+  assert.equal(w.ctl.actorSourceSealState,'IDLE');assert.equal(w.doors.secured,false);
+ }
+});
+test('NPC source scan fails closed if insufficient time remains or actuator is missing',()=>{
+ for(const loss of ['time','actuator']){
+  const {w,start}=sourceScanFixture();
+  if(loss==='time')w.advance(9000-T.SCAN_MS);
+  else w.g.beginActorScan=undefined;
+  assert.equal(start(),false);assert.equal(w.ctl.actorSourceSealState,'IDLE');
+  assert.equal(w.g.scanners.get(L.key).on,false);assert.equal(w.doors.secured,false);
+ }
+});
