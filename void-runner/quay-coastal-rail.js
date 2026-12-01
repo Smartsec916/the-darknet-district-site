@@ -45,7 +45,7 @@
  }
  function platform(id,{box,sign,steel,concrete,amber,glass,dark,line}){
   const index=stations.indexOf(id)+2;
-  tunnels.build(crossing,box,{concrete,steel,lamp:amber},sign);
+  tunnels.build(crossing,box,{concrete,wall:dark,steel,lamp:amber},sign);
   for(const [a,b,c,d] of [crossing.landings[0],crossing.landings[2]]){
    const x=(a+b)/2,z=(c+d)/2;
    box(concrete,x,-.2,z,b-a,.4,d-c);

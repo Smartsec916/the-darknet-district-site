@@ -342,7 +342,7 @@
   const wp=(w,h,x,y,z,ry)=>{const p=B.MeshBuilder.CreatePlane('lq-stwin',{width:w,height:h},scene);p.material=wMat;p.position.set(x,y,z);p.rotation.y=ry;p.parent=parent;p.isPickable=false;};
   wp(9.6,2.6,-10.5,1.8,Z.stA+2.95,0);wp(30,2.8,-4.92,2.1,stz,-Math.PI/2);
   const sign=(key,w,h,draw,x,y,z,ry,glowk=1)=>{const t=tex(key,512,Math.round(512*h/w),draw);const m=new B.StandardMaterial('lq-'+key,scene);m.diffuseColor=B.Color3.Black();m.emissiveTexture=t;m.disableLighting=true;m.specularColor=B.Color3.Black();t.level=glowk;owned.push(m);const p=B.MeshBuilder.CreatePlane('lq-'+key,{width:w,height:h},scene);p.material=m;p.position.set(x,y,z);p.rotation.y=ry;p.parent=parent;p.isPickable=false;return p;};
-  for(const p of [tunnels.pad,tunnels.city])tunnels.build(p,(m,x,y,z,w,h,d,ry,rz,rx)=>S.box(m,w,h,d,x,y,z,ry,rx,rz),{concrete:mat('underpass-concrete','#64615b',{spec:.14,em:'#272526'}),steel:mat('underpass-galvanized','#797c7b',{spec:.48,em:'#343334'}),lamp:amber},
+  for(const p of [tunnels.pad,tunnels.city])tunnels.build(p,(m,x,y,z,w,h,d,ry,rz,rx)=>S.box(m,w,h,d,x,y,z,ry,rx,rz),{wall:mat('underpass-charcoal','#242527',{spec:.12,em:'#09090b'}),concrete:mat('underpass-concrete','#64615b',{spec:.14,em:'#272526'}),steel:mat('underpass-galvanized','#797c7b',{spec:.48,em:'#343334'}),lamp:amber},
    (label,x,y,z,w,h,yaw)=>sign('underpass-'+x+'-'+z,w,h,(g,W,H)=>{g.fillStyle='#172024';g.fillRect(0,0,W,H);g.fillStyle='#ffd08a';g.font='bold 60px sans-serif';g.textAlign='center';g.fillText(label,W/2,H*.74,W-18);},x,y,z,yaw));
   sign('pad-board-here',3.6,.65,(g,w,h)=>{g.fillStyle='#10232a';g.fillRect(0,0,w,h);g.fillStyle='#83e3d2';g.font='bold 64px sans-serif';g.textAlign='center';g.fillText('BOARD  /  LOW QUAY',w/2,h*.72,w-24);},2.6,3.6,ramps.pad.z,Math.PI/2,1);
   sign('sign-landing',6.4,2.0,(g,w,h)=>{g.fillStyle='#0d1624';g.fillRect(0,0,w,h);g.strokeStyle='#ffab3d';g.lineWidth=5;g.strokeRect(6,6,w-12,h-12);g.fillStyle='#ffc266';g.font='bold 92px sans-serif';g.textAlign='center';g.fillText('LOW QUAY',w/2,h*.46,w-44);g.font='bold 78px sans-serif';g.fillText('LANDING',w/2,h*.88,w-44);},-10.5,6.9,Z.stA+3.6,0,1);
@@ -512,7 +512,9 @@
     if(board)board.position=[tx+2,1.7,tz+5];return p;}};   // the board prompt waits at the new berth (set exactly when the ship lands)
   api.live.berth=()=>at;api.live.aptDoors=aptDoors;
   let apartmentTick=null;
+  const underpassLights=tunnels.lighting(B,scene,parent,[tunnels.pad,tunnels.city]);
   function tick(time){
+   underpassLights.tick(!ride&&typeof walker!=='undefined'?walker:null);
    const now=performance.now();
    if(waterMat.bumpTexture){bump.uOffset=(time*.004)%1;bump.vOffset=(time*.0025)%1;}
    // the second train, looping, and the berth hop
@@ -545,7 +547,7 @@
    city?.tick?.(time,{x:wx,z:wz});
    aptDoors?.tick(apartmentTick===null?0:Math.min(.1,Math.max(0,time-apartmentTick)));apartmentTick=time;
   }
-  return {tick,dispose(){root.VoidRailPA?.stop();aptDoors?.dispose();city?.dispose();for(const l of lights)l.dispose();for(const t of textures)t.dispose();for(const m of owned)m.dispose(false,true);for(const m of kits)m.dispose();api.live=null;
+  return {tick,dispose(){underpassLights.dispose();root.VoidRailPA?.stop();aptDoors?.dispose();city?.dispose();for(const l of lights)l.dispose();for(const t of textures)t.dispose();for(const m of owned)m.dispose(false,true);for(const m of kits)m.dispose();api.live=null;
    scene.clearColor=prev.clear;scene.fogMode=prev.fogMode;scene.fogDensity=prev.fogDensity;scene.fogColor=prev.fogColor;ip.exposure=look.exposure;ip.contrast=look.contrast;
    if(sun&&saved.sun){sun.intensity=saved.sun.i;sun.direction=saved.sun.d;sun.diffuse=saved.sun.c;sun.specular=saved.sun.s;}if(ambient&&saved.amb){ambient.intensity=saved.amb.i;ambient.diffuse=saved.amb.d;ambient.groundColor=saved.amb.g;}}};
  }

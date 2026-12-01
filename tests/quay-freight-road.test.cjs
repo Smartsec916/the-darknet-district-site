@@ -164,9 +164,12 @@ test('every parallel-track station has a continuous ramp down, crossing and ramp
     assert.ok(Math.abs(floor(x,z)+5*Math.min(1,Math.max(0,s/21)))<1e-8);
    }
   }
+  assert.equal(p.tunnel[3]-p.tunnel[2],6);
   for(let x=p.xs[0];x<=p.xs.at(-1);x+=.125){
-   assert.equal(explorer.blocked(x,p.mid,place),false);
-   assert.equal(floor(x,p.mid),-5);
+   for(const offset of [-2.5,0,2.5]){
+    assert.equal(explorer.blocked(x,p.mid+offset,place),false);
+    assert.equal(floor(x,p.mid+offset),-5);
+   }
   }
   assert.ok(explorer.blocked((p.xs[0]+p.xs[1])/2,p.end-.1*p.dir,place));
  }
