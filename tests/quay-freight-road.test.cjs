@@ -153,3 +153,21 @@ test('each service has a rising, walkable boarding ramp and a reachable NPC wayp
   assert.ok(Math.hypot(x-npc.x,z-npc.z)<board.range);
  }
 });
+test('every parallel-track station has a continuous ramp down, crossing and ramp up on the opposite side',()=>{
+ const U=require('../void-runner/quay-rail-underpass.js');
+ for(const [p,place] of [[U.pad,city.layout()],[U.city,city.layout()],...freight.railway.stations.map(id=>[U.remote,freight.layout(id)])]){
+  const floor=place.walkFloor||((x,z)=>city.groundHeight(z,x));
+  for(const x of p.xs){
+   for(let s=-2;s<=Math.abs(p.mid-p.start);s+=.125){
+    const z=p.start+s*p.dir;
+    assert.equal(explorer.blocked(x,z,place),false,place.id+' approach '+x+','+z);
+    assert.ok(Math.abs(floor(x,z)+5*Math.min(1,Math.max(0,s/21)))<1e-8);
+   }
+  }
+  for(let x=p.xs[0];x<=p.xs.at(-1);x+=.125){
+   assert.equal(explorer.blocked(x,p.mid,place),false);
+   assert.equal(floor(x,p.mid),-5);
+  }
+  assert.ok(explorer.blocked((p.xs[0]+p.xs[1])/2,p.end-.1*p.dir,place));
+ }
+});

@@ -2,6 +2,8 @@
    share one station cross-section, with the concourse six metres above track level. */
 (function(root){
  'use strict';
+ const tunnels=typeof module!=='undefined'&&module.exports?require('./quay-rail-underpass.js'):root.VoidRailUnderpass;
+ const crossing=tunnels.remote;
  const ramps=typeof module!=='undefined'&&module.exports?require('./quay-boarding-ramps.js'):root.VoidBoardingRamps;
  const city='planet-low-quay',green='quay-greenhouse-rail',solar='quay-solar-rail';
  const names=['Low Quay Space Port','Low Quay','Greenhouse','Solar Panel Area'];
@@ -29,8 +31,8 @@
     board(index,index-1,ramps.inbound)];
    if(index===2)interactions.push(board(index,3,ramps.east));
    const lanes=index===2?[ramps.inbound,ramps.east]:[ramps.inbound];
-   return {id,name:names[index]+' / High-Speed Rail',planet:id,location:'low-quay',kind:'planet',bounds:[0,0],walkable:(x,z,r)=>walkable(x,z,r)||lanes.some(l=>Math.abs(z-l.z)<=l.width/2-r&&x*l.dir>=0&&x*l.dir<=Math.abs(l.x)-r),walkFloor:(x,z)=>Math.max(floor(x,z),...lanes.map(l=>ramps.height(l,x,z))),
-    spawn:[0,1.68,6],yaw:Math.PI,solids:[],signs:[],interactions};
+   return {id,name:names[index]+' / High-Speed Rail',planet:id,location:'low-quay',kind:'planet',bounds:[0,0],walkable:(x,z,r)=>walkable(x,z,r)||crossing.walkable(x,z)||lanes.some(l=>Math.abs(z-l.z)<=l.width/2-r&&x*l.dir>=0&&x*l.dir<=Math.abs(l.x)-r),walkFloor:(x,z)=>crossing.height(x,z)||Math.max(floor(x,z),...lanes.map(l=>ramps.height(l,x,z))),
+    spawn:[0,1.68,6],yaw:Math.PI,solids:crossing.walls,signs:[],interactions};
   }
   const carriage={id:car,name:'Coastal High-Speed Rail',planet:car,location:'low-quay',kind:'planet',bounds:[1.7,5.5],spawn:[0,1.68,-3],yaw:0,solids:[],signs:[],interactions:[]};
   return {sites,stations,car,carriage,cityOutbound,surface,layout};
@@ -43,6 +45,14 @@
  }
  function platform(id,{box,sign,steel,concrete,amber,glass,dark,line}){
   const index=stations.indexOf(id)+2;
+  tunnels.build(crossing,box,{concrete,steel,lamp:amber},sign);
+  for(const [a,b,c,d] of [crossing.landings[0],crossing.landings[2]]){
+   const x=(a+b)/2,z=(c+d)/2;
+   box(concrete,x,-.2,z,b-a,.4,d-c);
+   for(const edge of [a,b])box(steel,edge,.55,z,.1,1.1,d-c);
+   box(concrete,x,.5,c,b-a,1,.2);
+   sign('PLATFORM UNDERPASS',x,1.6,c+.14,2.55,.45,Math.PI);
+  }
   box(concrete,0,-.25,3.5,8,.5,23);
   for(let i=0;i<24;i++){
    const y=(24-i)*.25,z=-19.75+i*.5;
@@ -52,10 +62,10 @@
   box(concrete,0,5.85,-22,4.8,.3,4);
   for(const n of [-1,1]){
    box(steel,n*2.55,5,-16,.3,10,16);
-   box(concrete,n*10,2.4,3,.5,7,43);
-   for(let z=-15;z<=22;z+=5){box(steel,n*9.7,2,z,.4,6,.4);box(amber,n*9.48,3.8,z,.1,.18,2.8);}
+   box(concrete,n*14,2.4,3,.5,7,43);
+   for(let z=-15;z<=22;z+=5){box(steel,n*13.7,2,z,.4,6,.4);box(amber,n*13.48,3.8,z,.1,.18,2.8);}
    box(amber,n*3.83,.02,3.5,.12,.04,23);
-   for(const offset of [-.8,.8])box(steel,n*6.4+offset,-.72,3,.12,.24,46);
+   for(const offset of [-.8,.8])box(steel,n*6.4+offset,-.72,10,.12,.24,64);
    if(n===1&&index===3)continue;
    const next=names[index+n],lane=n<0?ramps.inbound:ramps.east;
    ramps.draw(lane,box,{steel,amber,dark});
@@ -67,8 +77,8 @@
   }
   box(concrete,0,4.6,5,20,.5,26);
   box(concrete,0,9.9,-16,5.5,.4,17);
-  box(dark,0,3,16,20,7,.5);box(dark,0,7.5,-24.2,5,4,.4);
-  sign(names[index].toUpperCase(),0,2.8,15.68,6.4,1);
+  for(const side of [-1,1])box(dark,side*5.75,3,16,8.5,7,.5);box(dark,0,7.5,-24.2,5,4,.4);
+  sign(names[index].toUpperCase(),0,3.8,15.68,6.4,1);
   sign('STREET EXIT  ↑',0,8.2,-24,3.9,.8,Math.PI);
  }
  function carriage(next,{box,sign,steel,concrete,amber,dark,line}){

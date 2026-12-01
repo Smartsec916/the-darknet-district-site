@@ -42,13 +42,15 @@
   wallBox(.8,H,hz1-hz0,-18.4,H/2,(hz0+hz1)/2);wallBox(.8,H,hz1-hz0,19.9,H/2,(hz0+hz1)/2);wallBox(3.7,H,.8,-16.35,H/2,hz1+.4);wallBox(19.2,H,.8,9.9,H/2,hz1+.4);wallBox(15,Y+1.2-H,.8,-7.1,H+(Y+1.2-H)/2,hz1+.4);   // the back wall, open at the stairwell (x -14.6..0.4); the headwall above it rises to a parapet on the quay
   wallBox(1,H,.8,-17.5,H/2,hz0-.4);wallBox(21.6,H,.8,-7,H/2,hz0-.4);
   S.box(concD,38.4,.6,hz1-hz0,.75,H+.3,(hz0+hz1)/2);                      // roof (the terrace's underside)
-  const floorM=mat('hfloor','#2a2d31',{spec:.45,pow:48});S.box(floorM,21.9,.54,hz1-hz0,-7.25,-.23,(hz0+hz1)/2);S.box(floorM,3.5,.54,hz1-hz0,17.75,-.23,(hz0+hz1)/2);   // platform floor either side of the line's deck (x 2..16)
+  const floorM=mat('hfloor','#2a2d31',{spec:.45,pow:48});const underpass=root.VoidRailUnderpass.city;
+  for(const slab of [[-18.2,3.7,hz0,hz1],[16,19.5,hz0,hz1]])
+   for(const [a,b,c,d] of underpass.cut(slab,underpass.holes))S.box(floorM,b-a,.54,d-c,(a+b)/2,-.23,(c+d)/2);   // platform floor either side of the line's deck (x 2..16)
   S.box(hazard,.3,.05,hz1-hz0-2,2.9,.06,(hz0+hz1)/2);S.box(red,.08,.04,hz1-hz0-2,3.3,.07,(hz0+hz1)/2);   // platform-edge markings
   // ceiling light rows and pillars
   const PL=K();PL.box(conc,.9,H,.9,0,H/2,0);PL.box(orange,.1,.12,.05,0,1.2,.47);PL.box(orange,.1,.12,.05,0,1.2,-.47);const pillars=PL.done('pillar');
   const CL=K();CL.box(dark,2.6,.12,.7,0,0,0);CL.box(teal,2.3,.06,.45,0,-.08,0);const ceilLamp=CL.done('ceil-lamp');
   const BN=K();BN.box(steel,2.2,.12,.6,0,.5,0);BN.box(steel,2.2,.7,.1,0,.9,-.28);BN.box(dark,.1,.5,.5,-.9,.25,0);BN.box(dark,.1,.5,.5,.9,.25,0);const bench=BN.done('bench');
-  for(let z=hz0+6;z<hz1;z+=8){place(pillars,-6,0,z);place(pillars,17.6,0,z);}   // clear of both tracks (the second train runs at x 12)
+  for(let z=hz0+6;z<hz1;z+=8){place(pillars,-6,0,z);if(!underpass.walkable(17.6,z))place(pillars,17.6,0,z);}   // clear of both tracks (the second train runs at x 12)
   for(let z=hz0+4;z<hz1;z+=6){
    place(ceilLamp,-10,H-.1,z);place(ceilLamp,1,H-.1,z);place(ceilLamp,9,H-.1,z);
    S.box(steel,17.5,.17,.25,-7.1,H-.18,z);

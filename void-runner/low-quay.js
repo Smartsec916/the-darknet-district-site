@@ -8,6 +8,7 @@
 (function(root){
  'use strict';
  const node=typeof module!=='undefined'&&module.exports;
+ const tunnels=node?require('./quay-rail-underpass.js'):root.VoidRailUnderpass;
  const ramps=node?require('./quay-boarding-ramps.js'):root.VoidBoardingRamps;
  const RAIL_CAB_ID='lowquay:rail-cab',RAIL_CAB_SRC='assets/models/low-quay/high-speed-rail-cab.glb';
  const ID='low-quay',TERMINAL_ID='lowquay:terminal',TERMINAL_SRC='assets/models/low-quay/quay-terminal.glb';
@@ -121,6 +122,15 @@
   storeParts().forEach((p,i)=>S.push({id:FREIGHT_STORE.id+'-wall-'+i,position:[p.x,p.y,p.z],size:[p.w,p.h,p.d]}));
   S.push({id:'west-freight-security-door',position:[-140,2,360],size:[.8,4,8]});
   if(CL)S.push(...CL.solids());
+  for(const [prefix,p] of [['st-tracks',tunnels.pad],['hall-tracks',tunnels.city]]){
+   for(const solid of S.slice()){
+    if(!solid.id.startsWith(prefix))continue;
+    const [x,,z]=solid.position,[w,,d]=solid.size;
+    S.splice(S.indexOf(solid),1);
+    p.cut([x-w/2,x+w/2,z-d/2,z+d/2],p.paths).forEach(([a,b,c,d],i)=>W(solid.id+'-'+i,a,b,c,d));
+   }
+   S.push(...p.walls);
+  }
   return S;};
  const club=()=>node?require('./low-quay-club.js'):root.VoidLowQuayClub,court=()=>node?require('./low-quay-court.js'):root.VoidLowQuayCourt;
  const freightRoad=()=>node?require('./quay-freight-road.js'):root.VoidQuayFreight;
@@ -178,7 +188,7 @@
   return {kind:'move',from:at,to:target,swap:craftAt.includes(target)?target:null,message:MESSAGES.calling};}
  // walk height: the stairs from the station to the quay (by z); on the quay, x too: the food court's walkway and its two flights (low-quay-court.js heightAt), and in
  // PLUG & PLAY the stage deck and the steps down from its rear doorway (low-quay-club.js heightAt)
- const groundHeight=(z,x)=>z<=STAIRS[0]?ramps.main.reduce((h,l)=>Math.max(h,ramps.height(l,x,z)||0),0):z<STAIRS[1]?CITY_Y*(z-STAIRS[0])/(STAIRS[1]-STAIRS[0]):CITY_Y+(x!=null&&court()?court().heightAt(x,z):0)+(x!=null&&club()?club().heightAt(x,z):0);
+ const groundHeight=(z,x)=>z<=STAIRS[0]?(tunnels.pad.height(x,z)||tunnels.city.height(x,z)||ramps.main.reduce((h,l)=>Math.max(h,ramps.height(l,x,z)||0),0)):z<STAIRS[1]?CITY_Y*(z-STAIRS[0])/(STAIRS[1]-STAIRS[0]):CITY_Y+(x!=null&&court()?court().heightAt(x,z):0)+(x!=null&&club()?club().heightAt(x,z):0);
  const api={ramps,groundHeight,CITY_Y,STAIRS,AXIS,SIDE_LIGHT,WALK,PASSAGE,CORE_HALF,ROWS,CANAL,BRIDGES,CORE_BLOCKS,STORES,WAREHOUSES,FREIGHT_STORE,storeParts,YARD,EAST_EDGE,warehouseParts,rigSpots,yardBounds,APARTMENT_DOORS,mirrorX,ID,WY,SEG,CX,TRACKS,Z,BOUNDS,SPAWN,BERTHS,HOME_BERTH,PARKED,TERMINAL_AT,BLOCKS,MESSAGES,TERMINAL_ID,TERMINAL_SRC,solids,interactions,layout,plan,mapSpace,live:null};
  api.models=(location,quality)=>location===ID?{[TERMINAL_ID]:{src:TERMINAL_SRC,scale:1},...(club()?.models()||{}),...(court()?.models(quality)||{}),...(quality==='low'?{}:{[RAIL_CAB_ID]:{src:RAIL_CAB_SRC},[FACADE_ID]:{src:FACADE_SRC}})}:{};
   // ---- wiring (also in Node, so the tests see the layout) ----
@@ -315,7 +325,9 @@
   for(const [x,z] of lampSpots)place(lampKit,x,0,z);
   S.box(hazard,80,.07,.07,0,1.0,Z.padA+.5);S.box(hazard,.07,.07,PAD.z1-PAD.z0,-39.5,1.0,(PAD.z0+PAD.z1)/2);S.box(hazard,.07,.07,PAD.z1-PAD.z0,39.5,1.0,(PAD.z0+PAD.z1)/2);
   // ---- the station platform and the line's deck at the pad ----
-  S.box(concD,19.6,1.44,Z.stB-Z.stA,-6.2,-.68,(Z.stA+Z.stB)/2);S.box(yel,.3,.04,Z.stB-Z.stA,3.1,.06,(Z.stA+Z.stB)/2);S.box(hazard,.1,.12,Z.stB-Z.stA,-15.9,.5,(Z.stA+Z.stB)/2);   // the platform reaches to within a step of the train
+  for(const [a,b,c,d] of tunnels.pad.cut([-16,3.6,Z.stA,Z.stB],tunnels.pad.holes))S.box(concD,b-a,1.44,d-c,(a+b)/2,-.68,(c+d)/2);
+  const [a,b,c,d]=tunnels.pad.landings[1];S.box(concD,b-a,.45,d-c,(a+b)/2,-.225,(c+d)/2);
+  S.box(yel,.3,.04,Z.stB-Z.stA,3.1,.06,(Z.stA+Z.stB)/2);S.box(hazard,.1,.12,Z.stB-Z.stA,-15.9,.5,(Z.stA+Z.stB)/2);   // the platform reaches to within a step of the train
   for(const l of ramps.main)ramps.draw(l,(m,x,y,z,w,h,d,ry,rz)=>S.box(m,w,h,d,x,y,z,ry,0,rz),{steel,amber,dark});
   for(let z=Z.stA+3;z<Z.stB;z+=6){place(lampKit,-15.6,0,z);}
   // ---- THE STATION: a small curved-glass hall with a lit interior, a canopy, a mast and the owner's signs ----
@@ -330,6 +342,8 @@
   const wp=(w,h,x,y,z,ry)=>{const p=B.MeshBuilder.CreatePlane('lq-stwin',{width:w,height:h},scene);p.material=wMat;p.position.set(x,y,z);p.rotation.y=ry;p.parent=parent;p.isPickable=false;};
   wp(9.6,2.6,-10.5,1.8,Z.stA+2.95,0);wp(30,2.8,-4.92,2.1,stz,-Math.PI/2);
   const sign=(key,w,h,draw,x,y,z,ry,glowk=1)=>{const t=tex(key,512,Math.round(512*h/w),draw);const m=new B.StandardMaterial('lq-'+key,scene);m.diffuseColor=B.Color3.Black();m.emissiveTexture=t;m.disableLighting=true;m.specularColor=B.Color3.Black();t.level=glowk;owned.push(m);const p=B.MeshBuilder.CreatePlane('lq-'+key,{width:w,height:h},scene);p.material=m;p.position.set(x,y,z);p.rotation.y=ry;p.parent=parent;p.isPickable=false;return p;};
+  for(const p of [tunnels.pad,tunnels.city])tunnels.build(p,(m,x,y,z,w,h,d,ry,rz,rx)=>S.box(m,w,h,d,x,y,z,ry,rx,rz),{concrete:mat('underpass-concrete','#64615b',{spec:.14,em:'#272526'}),steel:mat('underpass-galvanized','#797c7b',{spec:.48,em:'#343334'}),lamp:amber},
+   (label,x,y,z,w,h,yaw)=>sign('underpass-'+x+'-'+z,w,h,(g,W,H)=>{g.fillStyle='#172024';g.fillRect(0,0,W,H);g.fillStyle='#ffd08a';g.font='bold 60px sans-serif';g.textAlign='center';g.fillText(label,W/2,H*.74,W-18);},x,y,z,yaw));
   sign('pad-board-here',3.6,.65,(g,w,h)=>{g.fillStyle='#10232a';g.fillRect(0,0,w,h);g.fillStyle='#83e3d2';g.font='bold 64px sans-serif';g.textAlign='center';g.fillText('BOARD  /  LOW QUAY',w/2,h*.72,w-24);},2.6,3.6,ramps.pad.z,Math.PI/2,1);
   sign('sign-landing',6.4,2.0,(g,w,h)=>{g.fillStyle='#0d1624';g.fillRect(0,0,w,h);g.strokeStyle='#ffab3d';g.lineWidth=5;g.strokeRect(6,6,w-12,h-12);g.fillStyle='#ffc266';g.font='bold 92px sans-serif';g.textAlign='center';g.fillText('LOW QUAY',w/2,h*.46,w-44);g.font='bold 78px sans-serif';g.fillText('LANDING',w/2,h*.88,w-44);},-10.5,6.9,Z.stA+3.6,0,1);
   sign('sign-rail',5.2,1.0,(g,w,h)=>{g.fillStyle='#0b2a4e';g.fillRect(0,0,w,h);g.strokeStyle='#58b0ff';g.lineWidth=6;g.strokeRect(5,5,w-10,h-10);g.fillStyle='#8fcaff';g.font='bold 74px sans-serif';g.textAlign='center';g.fillText('HIGH-SPEED RAIL',w/2,h*.7,w-44);},-10.5,3.65,Z.stA+2.93,0,1.05);
@@ -503,7 +517,7 @@
    if(waterMat.bumpTexture){bump.uOffset=(time*.004)%1;bump.vOffset=(time*.0025)%1;}
    // the second train, looping, and the berth hop
    train2.position.z=-320+((time*30)%470);
-   const wz=typeof walker!=='undefined'&&walker?walker.z:-423,wx=typeof walker!=='undefined'&&walker?walker.x:0,gh=groundHeight(wz,wx);setZone(zoneOf(wz,typeof walker!=='undefined'&&walker?walker.x:0));
+   const wz=typeof walker!=='undefined'&&walker?walker.z:-423,wx=typeof walker!=='undefined'&&walker?walker.x:0,gh=ride?0:groundHeight(wz,wx);setZone(zoneOf(wz,typeof walker!=='undefined'&&walker?walker.x:0));
    if(Math.abs(parent.position.y+gh)>1e-4){parent.position.y=-gh;parent.computeWorldMatrix(true);for(const f of frames)f.computeWorldMatrix(true);for(const f of frozen)f.freezeWorldMatrix();}   // the player's eye height is fixed: the world moves down as he climbs
    if(flight){const f=flight;f.t+=Math.min(.1,(f.last==null?0:(now-f.last)/1000));f.last=now;const k=Math.min(1,f.t/f.dur),e=ease(k),lift=Math.sin(Math.min(1,k*1.0)*Math.PI);
     ship.position.set(f.fx+(f.tx-f.fx)*e,f.y0+lift*5,f.fz+(f.tz-f.fz)*e);ship.rotation.y=f.yaw0+(f.yaw1-f.yaw0)*e;
