@@ -97,6 +97,10 @@
     ...highlands.gates.filter(g=>g.from===id||g.to===id).map(g=>inspection('west-inspection-'+g.s,highlands.at(g.s),-1,0,id===g.from?g.to:g.from,id===g.from?1:-1))];
   const solids=indoor?[block('manifest-desk',-5,3,5,2),block('pallet-bank',6,4,3,4)]:
    id===north.sector?farms.solids.slice():id===highlands.island?highlands.solids.slice():!lot?[]:[block('receiving-building',hubDoor.x,hubDoor.z+8,26,15),block('yard-door',36,0,.6,8)];
+  if(id===highlands.island){
+   const rack=highlands.at(3960,163);
+   interactions.push({id:'forest-fishing-rack',action:'quay-fish',label:'TAKE A ROD AND CAST',position:[rack.x,highlands.height(3960,163)+1.2,rack.z],range:4});
+  }
   if(site){
    interactions.push(railway.surface(site));
    for(const n of [-1,1])solids.push(block(site.id+n,site.p.x+n*2.7,site.p.z,.35,4));
@@ -105,7 +109,7 @@
   const entry=highlands.gates.find(g=>g.to===id);
   const arrival=entry?highlands.at(entry.s+24):beyond?.at(beyond.check+24);
   return {id,name:indoor?'West Quay Receiving Hub':id===highlands.island?'Solar Highlands':(entry||beyond)?'Freight Causeway':west?'West Causeway':'West Quay Freight Parking',location:'low-quay',kind:'planet',planet:id,
-   bounds:indoor?[12,9]:[0,0],...(id===north.sector?{walkFloor:farms.groundHeight}:{}),walkable:indoor?undefined:(x,z,r)=>deck(id,x,z,r),solids,interactions,signs:[],spawn:indoor?[0,1.7,-5]:arrival?[arrival.x,1.7,arrival.z]:west?[gate.x-24,1.7,gate.z]:[29,1.7,0],yaw:indoor?0:(beyond?.yaw??-Math.PI/2)};
+   bounds:indoor?[12,9]:[0,0],...(id===north.sector?{walkFloor:farms.groundHeight}:{}),...(id===highlands.island?{walkFloor:(x,z)=>{const p=highlands.relative(x,z);return p.side>65?highlands.height(p.s,p.side):0;}}:{}),walkable:indoor?undefined:(x,z,r)=>{if(deck(id,x,z,r))return true;if(id!==highlands.island)return false;const p=highlands.relative(x,z);return highlands.footpath(p.s,p.side,r);},solids,interactions,signs:[],spawn:indoor?[0,1.7,-5]:arrival?[arrival.x,1.7,arrival.z]:west?[gate.x-24,1.7,gate.z]:[29,1.7,0],yaw:indoor?0:(beyond?.yaw??-Math.PI/2)};
  }
  let journey=null;
  const api={get railDestination(){return journey?.next||'Low Quay';},railway,north,farms,highlands,branches,sectorIds,atInspection,LOT,WEST,HUB,LENGTH,CHECK,stations,road,markerStations,nextMarker,metresAt,starVisibility,deck,layout,entrance,depot,hubDoor,gate,end};
@@ -136,6 +140,16 @@
    transit=false;
   }
  }
+ let cast=null;
+ const rackLabel='TAKE A ROD AND CAST';
+ function resetFishing(item){cast=null;if(item)item.label=rackLabel;}
+ VoidInteractions.register('quay-fish',({item,resume})=>{
+  const now=performance.now();
+  if(!cast){cast={bite:now+2400+Math.random()*4200,item};item.label='REEL IN';resume();return;}
+  const elapsed=now-cast.bite;resetFishing(item);
+  const result=elapsed<0?'You reel the line back before a bite.':elapsed<3900?'You land a silver lake perch and release it into the shallows.':'The fish slipped the hook.';
+  talk('',[{who:'Fishing',text:result}],resume,'RETURN TO THE BANK');
+ });
  VoidInteractions.register('quay-freight-door',({item})=>pass(item));
  VoidInteractions.register('quay-coastal-board',async({item})=>{
   if(journey||transit||VoidGraphics.busy)return;
@@ -171,7 +185,9 @@
    const long={...R.RIG_SPEC,circles:[-13.6,-12,-10,-8,-6,...R.RIG_SPEC.circles],walkBoxes:[-13.5,-11.7,-9.9,-8.1,-6.3,...R.RIG_SPEC.walkBoxes]};
    V.configure(id,{groundHeight:id===north.sector?farms.groundHeight:undefined,spots:stay.get(id).map(s=>({...s,model:R.RIG_MODEL,spec:long,decorate:graphics.trailer})),inBounds:(x,z,r)=>deck(id,x,z,r)});
   }
-  return {dispose:graphics.dispose,tick(){
+  return {dispose(){if(id===highlands.island&&cast)resetFishing(cast.item);graphics.dispose();},tick(){
+   if(cast&&id===highlands.island){const elapsed=performance.now()-cast.bite;cast.item.label=elapsed<0?'LINE CAST · WAIT FOR A BITE':elapsed<3900?'BITE! REEL IN':'RETRIEVE YOUR LINE';}
+   graphics.fishing?.(cast?.bite);
    graphics.tick(typeof walker==='undefined'?null:walker);
    if(id===HUB||typeof walker==='undefined'||walkingLocation?.id!==id||mode!=='walking'||transit)return;
    if(pending&&V.location===id){const r=V.fleet.find(f=>f.key===pending);if(r?.built&&V.enter(r.item))pending=null;}

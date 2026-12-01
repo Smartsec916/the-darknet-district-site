@@ -19,6 +19,7 @@
  for(const scene of ids){
   const loc=F.layout(scene);
   for(const item of loc.interactions){
+   if(item.action==='quay-fish')continue;
    let [x,,z]=item.position;
    if(item.axis){x-=(item.spawn[0]-x)/3;z-=(item.spawn[2]-z)/3;}
    mark(scene,scene+'-'+item.id,item.label,x,z);
@@ -34,6 +35,9 @@
  for(const [key,name,s,side] of [['solar-field','Solar Panel Area',3910,10],['truck-parking','Diagonal Truck Parking',4112,39.5]]){
   const {x,z}=H.at(s,side);mark(H.island,key,name,x,z,undefined,'service');
  }
+ for(const [key,name,s,b] of [['trailhead','Solar Forest Trail',3930,62],['fishing-bank','Lake Fishing Rack',3960,163],['forest-beach','Forest Beach',3947,400]]){
+  const p=H.at(s,b);mark(H.island,key,name,p.x,p.z,undefined,'service');
+ }
  function paths(scene){
   if(scene===F.LOT)return [F.stations.filter(p=>p.s<=F.CHECK+32)];
   if(scene===F.WEST)return [F.stations.filter(p=>p.s>=F.CHECK-32),...F.branches.map(b=>b.stations.filter(p=>p.s<=b.check+32))];
@@ -46,6 +50,9 @@
   const street=(name,rect)=>streets.push({name,rect});
   for(const road of paths(scene))for(let i=0;i<road.length-1;i+=2){
    const a=road[i],b=road[Math.min(i+2,road.length-1)];street(names[scene],[Math.min(a.x,b.x)-9,Math.max(a.x,b.x)+9,Math.min(a.z,b.z)-9,Math.max(a.z,b.z)+9]);
+  }
+  if(scene===H.island)for(const trail of H.trails)for(let i=1;i<trail.length;i++){
+   const a=H.at(...trail[i-1]),b=H.at(...trail[i]);street('Forest trail',[Math.min(a.x,b.x)-2,Math.max(a.x,b.x)+2,Math.min(a.z,b.z)-2,Math.max(a.z,b.z)+2]);
   }
   if(scene===F.HUB)street(names[scene],[-12,12,-9,9]);
   if(scene===F.LOT)street(names[scene],[-52,38,-34,34]);

@@ -174,6 +174,26 @@ test('every parallel-track station has a continuous ramp down, crossing and ramp
   assert.ok(explorer.blocked((p.xs[0]+p.xs[1])/2,p.end-.1*p.dir,place));
  }
 });
+test('both lakeshore paths, the fishing rack and the beach are connected on foot',()=>{
+ const h=freight.highlands,area=freight.layout(h.island),paths=h.trails;
+ assert.deepEqual(paths[0].at(-1),paths[1][0]);
+ assert.ok(paths[1].some(p=>p.every((v,i)=>v===paths[2][0][i])));
+ for(const path of paths)for(let i=1;i<path.length;i++){
+  const [s,b]=path[i-1],[ds,db]=[path[i][0]-s,path[i][1]-b],steps=Math.ceil(Math.hypot(ds,db));
+  let previous;
+  for(let j=0;j<=steps;j++){
+   const p=h.at(s+ds*j/steps,b+db*j/steps),y=area.walkFloor(p.x,p.z);
+   assert.equal(explorer.blocked(p.x,p.z,area),false);
+   assert.ok(Number.isFinite(y)&&(previous===undefined||Math.abs(y-previous)<.4));previous=y;
+  }
+ }
+ const rack=area.interactions.find(i=>i.action==='quay-fish');
+ assert.equal(explorer.blocked(rack.position[0],rack.position[2],area),false);
+ assert.equal(freight.deck(h.island,rack.position[0],rack.position[2],1),false);
+ const center=h.at(h.pool.s,h.pool.side);assert.ok(h.height(h.pool.s,h.pool.side)<h.pool.water);
+ assert.ok(explorer.blocked(center.x,center.z,area));assert.ok(h.height(...paths[2].at(-1))>-42.7);
+});
+
 test('coastal map and editor destinations refer to the same registered walking scenes',()=>{
  const maps=require('../void-runner/quay-location-maps.js'),places=require('../void-runner/places.js');
  const encounters=require('../void-runner/chance-encounter.js');

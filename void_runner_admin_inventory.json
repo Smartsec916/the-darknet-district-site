@@ -332,6 +332,30 @@
             "area": "street",
             "x": -6542.343941343111,
             "z": 39.499999999999986
+          },
+          {
+            "id": "quay-map-trailhead",
+            "name": "Solar Forest Trail",
+            "kind": "service",
+            "area": "street",
+            "x": -6360.343941343111,
+            "z": 61.999999999999986
+          },
+          {
+            "id": "quay-map-fishing-bank",
+            "name": "Lake Fishing Rack",
+            "kind": "service",
+            "area": "street",
+            "x": -6390.343941343111,
+            "z": 163
+          },
+          {
+            "id": "quay-map-forest-beach",
+            "name": "Forest Beach",
+            "kind": "service",
+            "area": "street",
+            "x": -6377.343941343111,
+            "z": 400
           }
         ]
       },
@@ -1088,6 +1112,9 @@
       "quay-map-glasshouse-4",
       "quay-map-solar-field",
       "quay-map-truck-parking",
+      "quay-map-trailhead",
+      "quay-map-fishing-bank",
+      "quay-map-forest-beach",
       "low-quay-plug-and-play",
       "low-quay-plug-and-play-floor",
       "low-quay-plug-and-play-stage",
@@ -65743,7 +65770,7 @@
       "spawn"
     ]
   },
-  "revision": "9f76436c1c6b64f3",
+  "revision": "c7fee95871e60d89",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -85788,19 +85815,25 @@
     },
     {
       "source": "void-runner/quay-freight-road.js",
-      "line": 156,
+      "line": 151,
+      "text": "talk('',[{who:'Fishing',text:result}],resume,'RETURN TO THE BANK');",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/quay-freight-road.js",
+      "line": 170,
       "text": "if(start===null){start=performance.now();root.VoidRailPA?.say('departure',destination.next,speaker);}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/quay-freight-road.js",
-      "line": 160,
+      "line": 174,
       "text": "if(elapsed>=6000&&!approaching){approaching=true;root.VoidRailPA?.say('approach',destination.next,speaker);}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/quay-freight-road.js",
-      "line": 165,
+      "line": 179,
       "text": "if(walkingLocation?.id===to.to)root.VoidRailPA?.say('arrival',to.next,{x:to.spawn[0]+1,y:2.8,z:to.spawn[2]});",
       "kind": "source-reference"
     },
@@ -88228,15 +88261,15 @@
     "void-runner/progression.js": "07a3023e2607df4cbb5c3ecdc9ad97d2f88cc59bd1f6cea1419421e2d678a574",
     "void-runner/prologue-integration.js": "4f9b1b8dd7b36b40569bc97eee05a78c0e8d767ab709d72b664439d81cbadb6c",
     "void-runner/quay-boarding-ramps.js": "0d69b18be440f1c2f4f2bda325943786324a5064f32def40ee2c1934334e4128",
-    "void-runner/quay-coastal-rail.js": "6637e903a12f4a16c2ef658a518ad0a38c9e07fb962c6a37924254df5e4e3211",
-    "void-runner/quay-freight-art.js": "64415bfc8ded849990d1fd88eaabd9bb25656729da60672ec1fae6dc9e7cf877",
-    "void-runner/quay-freight-road.js": "76d1896f23354ffe043ed83daee1e0e45e41ab4088112efa2cc3fd3e171a3b8e",
-    "void-runner/quay-location-maps.js": "aeff12cd8e604fbace1b1d54b511f32c9d4157662a5a89b6ac17f1dd8a28747f",
-    "void-runner/quay-north-farms.js": "9b634ac2c09897bd3c0e22b2459147e476ab0979beaa4d6f4cf1220d5d66cfdd",
+    "void-runner/quay-coastal-rail.js": "3b08416bf2e83c69f0ce26fa282b1c00ab9b1e8311850e87597cb2debc43348a",
+    "void-runner/quay-freight-art.js": "a885ec28c650b5e6474c3e9d11824ef57eba58a4fbc482db0f5daf42047e6d02",
+    "void-runner/quay-freight-road.js": "1660ebb63453124e77e1bb7acbd19daa06eee7ba32bd66ecac351bde24fb07ef",
+    "void-runner/quay-location-maps.js": "3b0da180ef262bb40ae1f0c0048028d9e6dbc6ed24299d666b0540c0848a1d7f",
+    "void-runner/quay-north-farms.js": "956c457073d09a5a75642daa5ba68a64f74119aa2ad25fdbbb3a4afb7aa63e2e",
     "void-runner/quay-rail-pa.js": "bf82db552c1f261046d7a10e056a078366752a4866bd7e8571e46c30edc102a6",
     "void-runner/quay-rail-underpass.js": "6fc207b1e840bc7a88d0a4768f1bc23d178d40c83bbf4f9994a106f4dd06d083",
-    "void-runner/quay-solar-field.js": "7e47cdbd03cc898d2a9e5594b1c5161f6b46065e9de8ecb3fce20be6703d7839",
-    "void-runner/quay-west-highlands.js": "3ded6efa7b417be7f98bd65c45611b4d86828087024af9d36693b5293420f512",
+    "void-runner/quay-solar-field.js": "883265584284d099c6c429c1e95929bba828979801075b71153a509420da9661",
+    "void-runner/quay-west-highlands.js": "c2241dae9774d4e7437b84ef2deb9460277dc606719c1fd1431d4992c9c56d82",
     "void-runner/radio.js": "a9d04c53cfb34748f9c30054ffdb28f02a5fb87114883c71149b691e0ff5c313",
     "void-runner/relay-radio.js": "bc9a3967eb832f5d5a4d61927de3d5a88f610d23bb274064e90e98fc0761020d",
     "void-runner/relay-screens.js": "64da1a6937cd486085d4d3297d3fbb9c32bb68bba1dc7ce34c3e6c079f3e6aff",

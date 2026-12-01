@@ -28,20 +28,21 @@
   const onFarm=(s,side,r)=>s>=arrival+r&&s<=arrival+272-r&&Math.abs(side)<=78-r;
   return {arrival,landY,elevation,groundHeight,halls,buildings,solids,land,onFarm,at};
  }
- function build(f,{B,scene,world,box,material,steel,dark,concrete,amber,glass,lamp,sign,grain}){
+ function build(f,{groundCover,shaped,B,scene,world,box,material,steel,dark,concrete,amber,glass,lamp,sign,grain}){
   const at=f.at,soil=material('cultivation-soil','#716553',.96),bed=material('hydro-beds','#68757a',.53,.27),
    film=material('greenhouse-glazing','#69a4ab',.19,.16),leaf=material('vegetable-foliage','#68a84b',.73),
    fruit=material('ripening-produce','#db5032',.48),gold=material('ripe-peppers','#e5a636',.49),
    grow=material('horticultural-lamps','#fff0cf',.4,0,'#ffe6b7');
-  soil.albedoTexture=grain;film.alpha=.19;film.backFaceCulling=false;film.transparencyMode=B.PBRMaterial.PBRMATERIAL_ALPHABLEND;
+  soil.albedoTexture=groundCover('alluvial-soil');film.alpha=.19;film.backFaceCulling=false;film.transparencyMode=B.PBRMaterial.PBRMATERIAL_ALPHABLEND;
   let seed=574;const random=()=>((seed=seed*16807%2147483647)/2147483647);
-  const p=[],uv=[],idx=[];
+  const p=[],uv=[],idx=[],colors=[];
   for(let row=0;row<=44;row++)for(let col=0;col<=40;col++){
    const s=f.arrival-300+row*24,side=(col-20)*16,a=at(s,side);
-   p.push(a.x,f.land(s,side),a.z);uv.push(s/8,side/8);
+   const y=f.land(s,side),wet=Math.max(0,Math.min(1,(-36-y)/8)),v=.82+.08*Math.sin(s/42+side/35);
+   colors.push(v+.12*wet,v-.045*wet,v-.12*wet,1);p.push(a.x,y,a.z);uv.push(s/8,side/8);
    if(row&&col){const k=row*41+col;idx.push(k-42,k-41,k,k-42,k,k-1);}
   }
-  const terrain=new B.Mesh('north-tidal-plain',scene),vd=new B.VertexData();vd.positions=p;vd.indices=idx;vd.uvs=uv;vd.normals=[];
+  const terrain=new B.Mesh('north-tidal-plain',scene),vd=new B.VertexData();vd.positions=p;vd.indices=idx;vd.uvs=uv;vd.colors=colors;vd.normals=[];
   B.VertexData.ComputeNormals(p,idx,vd.normals);if(vd.normals[1]<0)for(let i=0;i<vd.normals.length;i++)vd.normals[i]*=-1;
   vd.applyToMesh(terrain);terrain.parent=world;terrain.material=soil;soil.backFaceCulling=false;
   // Geometry shared by thousands of individual curved leaves and clusters of produce.
@@ -54,6 +55,13 @@
   function part(m,s,side,y,w,h,d,rz=0){const a=at(s,side);box(m,a.x,y,a.z,w,h,d,0,rz);}
   for(const h of f.halls){
    const a=at(h.s,h.side),vine=h.crop!=='lettuce';
+   for(const side of [-1,1]){
+    for(let ds=-13;ds<=13;ds+=6.5){
+     part(steel,h.s+ds,h.side+side*9.14,2.36,.12,4.38,.12);
+     part(bed,h.s+ds,h.side+side*8.83,.35,.7,.43,.66);
+    }
+    part(bed,h.s,h.side+side*9.24,4.21,.32,.22,32.7);
+   }
    part(concrete,h.s,h.side,-.07,18.4,.14,32.4);
    for(const n of [-1,1]){
     part(film,h.s,h.side+n*9,2.15,.11,4.3,32);
@@ -105,6 +113,12 @@
   }
   for(const b of f.buildings){
    part(concrete,b.s,b.side,2.7,b.w,5.4,b.d);part(steel,b.s,b.side,5.54,b.w+.65,.34,b.d+.65);
+   const a=at(b.s,b.side);
+   shaped('rainwater-collector',steel,a.x+b.w*.29,6.0,a.z,[1,1,1],[[-3,.03,.03],[-2.75,1.02,.84],[2.75,1.02,.84],[3,.03,.03]]);
+   for(const n of [-1,1]){
+    for(let ds=-b.d/2+1;ds<b.d/2;ds+=3.5)part(steel,b.s+ds,b.side+n*(b.w/2+.15),2.71,.25,5.28,.22);
+    part(dark,b.s,b.side+n*(b.w/2+.24),4.35,.65,.18,b.d+.6);
+   }
    const near=b.side-Math.sign(b.side)*b.w/2;
    for(let ds=-b.d/2+3;ds<b.d/2;ds+=4)part(glass,b.s+ds,near-.1*Math.sign(b.side),2.75,.24,1.65,2.7);
    part(dark,b.s-b.d/2-.12,b.side,1.65,3.6,3.3,.24);part(amber,b.s-b.d/2-.28,b.side,3.5,3.6,.09,.1);part(steel,b.s+2,b.side,6.25,3,1.2,3.5);
