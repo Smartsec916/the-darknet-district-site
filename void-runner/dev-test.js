@@ -36,7 +36,7 @@
     }
     // places inside a location with an id of their own (places.js: PLUG & PLAY at Low Quay): a button that lands inside
     // and each of its rooms with an approach point of its own (places.js enter.spawn), so every room marker can be checked on its own
-    const PL=globalThis.VoidPlaces,inner=(PL?.NODES||[]).filter(n=>n.enter?.location===id&&n.enter.spawn&&(n.level==='venue'||PL.node(n.parent)?.level==='venue')).map(n=>button(id+'/'+n.id,n.level==='venue'?n.name+' · venue at '+(C.stations[id]?.name||id):n.name+' · room of '+(PL.node(n.parent)?.name||n.parent))).join('');
+    const PL=globalThis.VoidPlaces,inner=(PL?.NODES||[]).filter(n=>n.enter?.location===id&&n.enter.spawn&&(n.enter.walk||n.level==='venue'||PL.node(n.parent)?.level==='venue')).map(n=>button(id+'/'+n.id,n.level==='venue'?n.name+' · venue at '+(C.stations[id]?.name||id):n.name+' · '+(PL.node(n.parent)?.name||n.parent))).join('');
     return button(id,name(C.stations[id]?.name||id,l.placeholder)+' · '+l.type+' · '+status)+inner;
    }).join('');
    return '<details><summary>'+escapeText(sys.name)+'</summary><div class="dev-actions">'+entries+'</div></details>';
@@ -58,6 +58,8 @@
     VoidUniverse.discover(s,id);s.location=id;VoidUniverse.visit(s);return s;
    },
    async enter(){
+    const entry=site&&globalThis.VoidPlaces?.node(site)?.enter;
+    if(entry?.walk&&entry.location===id){state.universe.freeTravel=true;await enterWalking(entry.walk,{silent:true,spawn:entry.spawn,yaw:entry.yaw});return;}
     if(VoidUniverse.locations[id].type==='arrival')await launch();
     else if(id==='earth')await enterWalking(VoidDistrictArea.KEY.street,{silent:true,quarter:site==='settlement'?'oldtown':'port'});
     else await dock();

@@ -215,7 +215,9 @@ def validate(graph):
         raise DraftError('Check the starting view and delay.')
     if 'cast' in graph:
         cast = graph['cast']
-        if start.get('scene') not in ('sacramento', 'darknet-district', 'planet-low-quay') or not isinstance(cast, list):
+        valid_scene = start.get('scene') in ('sacramento', 'darknet-district', 'planet-low-quay') or (
+            isinstance(start.get('scene'), str) and start['scene'] in items.inventory()['missionEditor'].get('coastalMaps', {}))
+        if not valid_scene or not isinstance(cast, list):
             raise DraftError('Choose an encounter location and cast.')
         ids = set()
         from void_runner_live_content import _published_inventory

@@ -156,6 +156,8 @@
   for(const v of CL?.VENUES||[])pois.push(point(v.key==='east'?'low-quay-plug-play':v.id,v.name,'shop',v.DOOR.x,v.DOOR.z,v.key==='east'?'Enter from the side passage east of the main walk. From the landing pad, take high-speed rail into the city first.':'Enter from the side passage west of the main walk.'));
   for(const s of CO?.STANDS||[])pois.push(point(s.id,s.name,'shop',s.x,s.z,'Food court, '+s.side+' counter.'));
   for(const d of APARTMENT_DOORS)pois.push(point(d.id,d.name,'service',d.x,d.z,'Apartment entrance.'));
+  const coastal=node?require('./quay-location-maps.js'):root.VoidQuayLocationMaps;
+  pois.push(...(coastal?.points('planet-low-quay')||[]));
   pois.push(point('west-freight-security','West freight security vestibule','transit',-137,360,'West parking and causeway.'));
   const store=FREIGHT_STORE;pois.push(point(store.id,store.name,'shop',store.x1,(store.z0+store.z1)/2,'Empty retail space near the west bridge.'));
   pois.push(point(receiver.id,'Ivo Rusk','service',receiver.x,receiver.z,'Warehouse 01 freight receiver.'));
@@ -164,7 +166,7 @@
   const passages=ROWS.flatMap(r=>{const a=WALK.x1+r.inner;return [{name:'Side passage',rect:[a,a+PASSAGE,r.z0,r.z1]},{name:'Side passage',rect:[mirrorX(a+PASSAGE),mirrorX(a),r.z0,r.z1]}];});
   const cross=ROWS.slice(1).map((r,i)=>({name:'Cross alley',rect:[ix0,ix1,ROWS[i].z1,r.z0]}));
   return {bounds:{x0,x1,z0,z1},pois,walls:{street:[]},
-   streets:[{name:'West Quay freight apron',rect:[YARD.x0,-90,YARD.z0,YARD.z1]},{name:'Low Quay Landing',rect:[-40,40,Z.padA,Z.padB]},
+   streets:[...[tunnels.pad,tunnels.city].flatMap(p=>p.paths.map(rect=>({name:'Track underpass',rect}))),{name:'West Quay freight apron',rect:[YARD.x0,-90,YARD.z0,YARD.z1]},{name:'Low Quay Landing',rect:[-40,40,Z.padA,Z.padB]},
     {name:'Landing platform',rect:[-16,3.5,Z.stA,Z.stB]},
     {name:'City platform',rect:[-16,3.5,Z.hallA,Z.hallB]},
     {name:'Quay stairs',rect:[-14,0,...STAIRS]},

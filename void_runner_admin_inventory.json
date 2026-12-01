@@ -106,6 +106,375 @@
     "biz-main-w-166"
   ],
   "missionEditor": {
+    "coastalMaps": {
+      "quay-freight-apron": {
+        "name": "West Quay Freight Parking",
+        "spawn": [
+          29,
+          1.7,
+          0
+        ],
+        "points": [
+          {
+            "id": "quay-map-quay-freight-apron-yard-exit",
+            "name": "RETURN TO WEST WAREHOUSES",
+            "kind": "transit",
+            "area": "street",
+            "x": 34,
+            "z": 0
+          },
+          {
+            "id": "quay-map-quay-freight-apron-hub-entry",
+            "name": "ENTER RECEIVING HUB",
+            "kind": "transit",
+            "area": "street",
+            "x": -764.7687044729398,
+            "z": 29.999999999999993
+          },
+          {
+            "id": "quay-map-quay-freight-apron-vehicle-inspection",
+            "name": "PASS VEHICLE INSPECTION",
+            "kind": "transit",
+            "area": "street",
+            "x": -1208.0312797638182,
+            "z": 8.826273045769994e-15
+          }
+        ]
+      },
+      "quay-west-causeway": {
+        "name": "West Causeway Junction",
+        "spawn": [
+          -1240.0312797638182,
+          1.7,
+          8.826273045769994e-15
+        ],
+        "points": [
+          {
+            "id": "quay-map-quay-west-causeway-vehicle-inspection",
+            "name": "PASS VEHICLE INSPECTION",
+            "kind": "transit",
+            "area": "street",
+            "x": -1224.0312797638182,
+            "z": 8.826273045769994e-15
+          },
+          {
+            "id": "quay-map-quay-west-causeway-inspection-straight",
+            "name": "PASS VEHICLE INSPECTION",
+            "kind": "transit",
+            "area": "street",
+            "x": -2558.245844824497,
+            "z": -1.6653345369377348e-15
+          },
+          {
+            "id": "quay-map-quay-west-causeway-inspection-north",
+            "name": "PASS VEHICLE INSPECTION",
+            "kind": "transit",
+            "area": "street",
+            "x": -1926.2458448244968,
+            "z": 552
+          }
+        ]
+      },
+      "quay-receiving-hub": {
+        "name": "West Quay Receiving Hub",
+        "spawn": [
+          0,
+          1.7,
+          -5
+        ],
+        "points": [
+          {
+            "id": "quay-map-quay-receiving-hub-hub-exit",
+            "name": "EXIT TO RECEIVING APRON",
+            "kind": "transit",
+            "area": "street",
+            "x": 0,
+            "z": -7
+          }
+        ]
+      },
+      "quay-west-outbound": {
+        "name": "Westbound Freight Causeway",
+        "spawn": [
+          -2590.245844824497,
+          1.7,
+          -1.6653345369377348e-15
+        ],
+        "points": [
+          {
+            "id": "quay-map-quay-west-outbound-inspection-straight",
+            "name": "PASS VEHICLE INSPECTION",
+            "kind": "transit",
+            "area": "street",
+            "x": -2574.245844824497,
+            "z": -1.6653345369377348e-15
+          },
+          {
+            "id": "quay-map-quay-west-outbound-west-inspection-2000",
+            "name": "PASS VEHICLE INSPECTION",
+            "kind": "transit",
+            "area": "street",
+            "x": -4463.075006381933,
+            "z": -1.6237011735142914e-14
+          }
+        ]
+      },
+      "quay-north-outbound": {
+        "name": "Route 01 / Greenhouse",
+        "spawn": [
+          -1926.2458448244968,
+          1.7,
+          584
+        ],
+        "points": [
+          {
+            "id": "quay-map-quay-north-outbound-inspection-north",
+            "name": "PASS VEHICLE INSPECTION",
+            "kind": "transit",
+            "area": "street",
+            "x": -1926.2458448244968,
+            "z": 568
+          },
+          {
+            "id": "quay-map-quay-north-outbound-quay-greenhouse-rail-entrance",
+            "name": "ENTER HIGH-SPEED RAIL",
+            "kind": "transit",
+            "area": "street",
+            "x": -1883.2458448244968,
+            "z": 2768
+          },
+          {
+            "id": "quay-map-glasshouse-0",
+            "name": "Greenhouse 1 / lettuce",
+            "kind": "service",
+            "area": "street",
+            "x": -1896.2458448244968,
+            "z": 2600
+          },
+          {
+            "id": "quay-map-glasshouse-1",
+            "name": "Greenhouse 2 / tomato",
+            "kind": "service",
+            "area": "street",
+            "x": -1896.2458448244968,
+            "z": 2665
+          },
+          {
+            "id": "quay-map-glasshouse-2",
+            "name": "Greenhouse 3 / pepper",
+            "kind": "service",
+            "area": "street",
+            "x": -1896.2458448244968,
+            "z": 2730
+          },
+          {
+            "id": "quay-map-glasshouse-3",
+            "name": "Greenhouse 4 / tomato",
+            "kind": "service",
+            "area": "street",
+            "x": -1968.2458448244968,
+            "z": 2640
+          },
+          {
+            "id": "quay-map-glasshouse-4",
+            "name": "Greenhouse 5 / lettuce",
+            "kind": "service",
+            "area": "street",
+            "x": -1968.2458448244968,
+            "z": 2725
+          }
+        ]
+      },
+      "quay-west-solar-highlands": {
+        "name": "Solar Highlands",
+        "spawn": [
+          -4495.075006381933,
+          1.7,
+          -1.6237011735142914e-14
+        ],
+        "points": [
+          {
+            "id": "quay-map-quay-west-solar-highlands-west-inspection-2000",
+            "name": "PASS VEHICLE INSPECTION",
+            "kind": "transit",
+            "area": "street",
+            "x": -4479.075006381933,
+            "z": -1.6237011735142914e-14
+          },
+          {
+            "id": "quay-map-quay-west-solar-highlands-west-inspection-5440",
+            "name": "PASS VEHICLE INSPECTION",
+            "kind": "transit",
+            "area": "street",
+            "x": -7833.033872860414,
+            "z": 3.4416913763379853e-15
+          },
+          {
+            "id": "quay-map-quay-west-solar-highlands-quay-solar-rail-entrance",
+            "name": "ENTER HIGH-SPEED RAIL",
+            "kind": "transit",
+            "area": "street",
+            "x": -6450.343941343111,
+            "z": 26.99999999999999
+          },
+          {
+            "id": "quay-map-solar-field",
+            "name": "Solar Panel Area",
+            "kind": "service",
+            "area": "street",
+            "x": -6340.343941343111,
+            "z": 9.99999999999999
+          },
+          {
+            "id": "quay-map-truck-parking",
+            "name": "Diagonal Truck Parking",
+            "kind": "service",
+            "area": "street",
+            "x": -6542.343941343111,
+            "z": 39.499999999999986
+          }
+        ]
+      },
+      "quay-west-outer-sea": {
+        "name": "Outer Sea Causeway",
+        "spawn": [
+          -7865.033872860414,
+          1.7,
+          3.4416913763379853e-15
+        ],
+        "points": [
+          {
+            "id": "quay-map-quay-west-outer-sea-west-inspection-5440",
+            "name": "PASS VEHICLE INSPECTION",
+            "kind": "transit",
+            "area": "street",
+            "x": -7849.033872860414,
+            "z": 3.4416913763379853e-15
+          }
+        ]
+      },
+      "quay-greenhouse-rail": {
+        "name": "Greenhouse Rail Station",
+        "spawn": [
+          0,
+          1.68,
+          6
+        ],
+        "points": [
+          {
+            "id": "quay-map-quay-greenhouse-rail-quay-greenhouse-rail-exit",
+            "name": "EXIT TO GREENHOUSE",
+            "kind": "transit",
+            "area": "street",
+            "x": 0,
+            "z": -23
+          },
+          {
+            "id": "quay-map-quay-greenhouse-rail-rail-2-1",
+            "name": "BOARD TO LOW QUAY",
+            "kind": "transit",
+            "area": "street",
+            "x": -3.5999999999999996,
+            "z": 6
+          },
+          {
+            "id": "quay-map-quay-greenhouse-rail-rail-2-3",
+            "name": "BOARD TO SOLAR PANEL AREA",
+            "kind": "transit",
+            "area": "street",
+            "x": 3.5999999999999996,
+            "z": 6
+          },
+          {
+            "id": "quay-map-greenhouse-underpass",
+            "name": "Greenhouse Track Underpass",
+            "kind": "transit",
+            "area": "street",
+            "x": -12,
+            "z": 39
+          }
+        ]
+      },
+      "quay-solar-rail": {
+        "name": "Solar Panel Rail Station",
+        "spawn": [
+          0,
+          1.68,
+          6
+        ],
+        "points": [
+          {
+            "id": "quay-map-quay-solar-rail-quay-solar-rail-exit",
+            "name": "EXIT TO SOLAR PANEL AREA",
+            "kind": "transit",
+            "area": "street",
+            "x": 0,
+            "z": -23
+          },
+          {
+            "id": "quay-map-quay-solar-rail-rail-3-2",
+            "name": "BOARD TO GREENHOUSE",
+            "kind": "transit",
+            "area": "street",
+            "x": -3.5999999999999996,
+            "z": 6
+          },
+          {
+            "id": "quay-map-solar-underpass",
+            "name": "Solar Panel Area Track Underpass",
+            "kind": "transit",
+            "area": "street",
+            "x": -12,
+            "z": 39
+          }
+        ]
+      },
+      "planet-low-quay": {
+        "name": "Low Quay",
+        "points": [
+          {
+            "id": "quay-map-port-underpass",
+            "name": "Low Quay Space Port Track Underpass",
+            "kind": "transit",
+            "area": "street",
+            "x": -2.9,
+            "z": -335
+          },
+          {
+            "id": "quay-map-city-underpass",
+            "name": "Low Quay Track Underpass",
+            "kind": "transit",
+            "area": "street",
+            "x": -9,
+            "z": 256
+          },
+          {
+            "id": "quay-map-port-platform",
+            "name": "Low Quay Space Port Platform",
+            "kind": "transit",
+            "area": "street",
+            "x": 2.4,
+            "z": -362
+          },
+          {
+            "id": "quay-map-city-platform",
+            "name": "Low Quay City Platform",
+            "kind": "transit",
+            "area": "street",
+            "x": 2.4,
+            "z": 266
+          },
+          {
+            "id": "quay-map-city-greenhouse",
+            "name": "Greenhouse Boarding Ramp",
+            "kind": "transit",
+            "area": "street",
+            "x": 2.4,
+            "z": 284
+          }
+        ]
+      }
+    },
     "givers": {
       "admin": {
         "name": "Admin",
@@ -676,6 +1045,49 @@
       "temple-altar-4",
       "stale-system",
       "low-quay",
+      "quay-freight-apron",
+      "quay-west-causeway",
+      "quay-receiving-hub",
+      "quay-west-outbound",
+      "quay-north-outbound",
+      "quay-west-solar-highlands",
+      "quay-west-outer-sea",
+      "quay-greenhouse-rail",
+      "quay-solar-rail",
+      "quay-map-quay-freight-apron-yard-exit",
+      "quay-map-quay-freight-apron-hub-entry",
+      "quay-map-quay-freight-apron-vehicle-inspection",
+      "quay-map-quay-west-causeway-vehicle-inspection",
+      "quay-map-quay-west-causeway-inspection-straight",
+      "quay-map-quay-west-causeway-inspection-north",
+      "quay-map-quay-receiving-hub-hub-exit",
+      "quay-map-quay-west-outbound-inspection-straight",
+      "quay-map-quay-west-outbound-west-inspection-2000",
+      "quay-map-quay-north-outbound-inspection-north",
+      "quay-map-quay-north-outbound-quay-greenhouse-rail-entrance",
+      "quay-map-quay-west-solar-highlands-west-inspection-2000",
+      "quay-map-quay-west-solar-highlands-west-inspection-5440",
+      "quay-map-quay-west-solar-highlands-quay-solar-rail-entrance",
+      "quay-map-quay-west-outer-sea-west-inspection-5440",
+      "quay-map-quay-greenhouse-rail-quay-greenhouse-rail-exit",
+      "quay-map-quay-greenhouse-rail-rail-2-1",
+      "quay-map-quay-greenhouse-rail-rail-2-3",
+      "quay-map-quay-solar-rail-quay-solar-rail-exit",
+      "quay-map-quay-solar-rail-rail-3-2",
+      "quay-map-port-underpass",
+      "quay-map-city-underpass",
+      "quay-map-greenhouse-underpass",
+      "quay-map-solar-underpass",
+      "quay-map-port-platform",
+      "quay-map-city-platform",
+      "quay-map-city-greenhouse",
+      "quay-map-glasshouse-0",
+      "quay-map-glasshouse-1",
+      "quay-map-glasshouse-2",
+      "quay-map-glasshouse-3",
+      "quay-map-glasshouse-4",
+      "quay-map-solar-field",
+      "quay-map-truck-parking",
       "low-quay-plug-and-play",
       "low-quay-plug-and-play-floor",
       "low-quay-plug-and-play-stage",
@@ -65331,7 +65743,7 @@
       "spawn"
     ]
   },
-  "revision": "ea6e42e709cf73ab",
+  "revision": "8d5be41d27ec4525",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -78062,553 +78474,553 @@
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 55,
+      "line": 56,
       "text": "let working,addBranch='arrival',dialogueOpen=!tools.mobile,preview,previewSounds,audition;",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 70,
+      "line": 71,
       "text": "draft.start='start';draft.dialogue=[];draft.cast=[];",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 80,
+      "line": 81,
       "text": "return hash?[{hash,type:cue.type,text:cue.name||'sound effect'}]:[];",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 100,
+      "line": 101,
       "text": "const recordings=[...(g.dialogue||[]),...(g.savedActions||[]).flat()].flatMap(line=>line.recording?[line.recording]:[]);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 303,
+      "line": 306,
       "text": "for(const row of [...g.dialogue,...g.nodes,...(g.savedActions||[]).flat()])if(row.speaker===actor.id){",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 373,
+      "line": 376,
       "text": "g.placement?.clip,...(g.dialogue||[]).map(line=>line.animation),",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 493,
+      "line": 496,
       "text": "pools[key].splice(index,0,{id,speaker,tags:'',text:''});",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 539,
+      "line": 542,
       "text": "const group=element('section');group.className='encounter-conversation encounter-pose';",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 545,
+      "line": 548,
       "text": "if(Array.isArray(g.dialogue)){",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 546,
+      "line": 549,
       "text": "const dialogue=element('details');dialogue.className='encounter-playlist-editor';dialogue.append(element('summary','Dialogue ('+g.dialogue.length+' slots)'));dialogue.open=dialogueOpen;dialogue.ontoggle=()=>{if(dialogue.isConnected)dialogueOpen=dialogue.open;};host.insertBefore(dialogue,conditions);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 547,
+      "line": 550,
       "text": "const editable=!g.cast&&(g.id==='dropped-cardkey'||g.dialogue.some(line=>branchOf(line)));",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 551,
+      "line": 554,
       "text": "position.replaceChildren(new Option('End of this conversation',''));",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 554,
+      "line": 557,
       "text": "const branch=select(conversations,addBranch,v=>{addBranch=v;fillPositions();});",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 556,
+      "line": 559,
       "text": "const arrival=g.dialogue.filter(l=>l.id.startsWith('lace_arrival_'));",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 557,
+      "line": 560,
       "text": "const decisionControl=field(dialogue,'Show player choices',select([['end','After all arrival lines'],['before','Before the first line'],",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 559,
+      "line": 562,
       "text": "const updated=api.dialogueSections({...g,decisionAfter:v});",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 566,
+      "line": 569,
       "text": "field(dialogue,'Conversation',branch);field(dialogue,'Insert new line',position);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 568,
+      "line": 571,
       "text": "const line={id:nextLineId(g,addBranch),speaker:g.cast?.[0]?.id||'lace',text:'',tags:'',delay:addBranch==='wait'?12:0,animation:''};",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 569,
+      "line": 572,
       "text": "insertLine(g,line,addBranch,g.dialogue.find(l=>l.id===position.value));mark();draw();",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 572,
+      "line": 575,
       "text": "add.disabled=g.dialogue.length>=100;dialogue.append(add);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 575,
+      "line": 578,
       "text": "dialogue.append(element('p','Enter the spoken text first. For bulk import, name each recording after its line ID, such as lace_arrival_01.ogg.'));",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 577,
+      "line": 580,
       "text": "field(dialogue,'Bulk import recordings',bulk);dialogue.append(report);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 587,
+      "line": 590,
       "text": "const ordered=(editable?[...conversations.flatMap(([key])=>branchLines(g,key)),...g.dialogue.filter(l=>!branchOf(l))]:g.dialogue).filter(l=>!l.id.startsWith('branch_'));",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 593,
+      "line": 596,
       "text": "g.dialogue.push({id,speaker:speaker||g.cast?.[0]?.id||'lace',text:'',animation:'',delay:0,tags:''});return id;",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 598,
+      "line": 601,
       "text": "const line=g.dialogue.find(row=>row.id===id);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 601,
+      "line": 604,
       "text": "g.dialogue=g.dialogue.filter(row=>!removed.has(row.id));",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 603,
+      "line": 606,
       "text": "const sections=api.dialogueSections(g),selectionControls=[],sectionPreviews=new Map();",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 604,
+      "line": 607,
       "text": "const byId=new Map(g.dialogue.map(line=>[line.id,line])),actionOptions=new Map();",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 607,
+      "line": 610,
       "text": "const selectionBar=element('div');selectionBar.className='encounter-selection-bar';dialogue.append(selectionBar);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 608,
+      "line": 611,
       "text": "const savedPanel=element('details');savedPanel.append(element('summary','Saved Actions ('+saved.flat().length+')'));dialogue.append(savedPanel);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 637,
+      "line": 640,
       "text": "if(!branch.actions.length)for(const parent of g.dialogue)",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 644,
+      "line": 647,
       "text": "for(const parent of g.dialogue)for(const branch of parent.branches||[])",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 654,
+      "line": 657,
       "text": "g.dialogue=g.dialogue.filter(action=>!members.has(action));",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 660,
+      "line": 663,
       "text": "dialogue.querySelector('.encounter-action-destination')?.remove();",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 671,
+      "line": 674,
       "text": "const parent=g.dialogue.find(line=>line.branches?.includes(target.owner));",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 674,
+      "line": 677,
       "text": "return name+(target.segment?' / Main playlist '+(target.segment.rows[0].text||target.segment.key).slice(0,55):' / Conversation');",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 697,
+      "line": 700,
       "text": "if(!toSaved&&mode!=='move'&&g.dialogue.length+adding>100){feedback.textContent='The encounter can have up to 100 active actions.';return;}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 702,
+      "line": 705,
       "text": "if(target.owner&&g.dialogue.some(row=>moved.has(row)&&row.branches?.includes(target.owner))){",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 708,
+      "line": 711,
       "text": "g.dialogue=g.dialogue.filter(row=>!moved.has(row));",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 713,
+      "line": 716,
       "text": "const conversation=target?.section==='opening'||target?.section==='remaining'?'arrival':target?.section;",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 715,
+      "line": 718,
       "text": "const reserved=new Set(mode==='move'&&!target.owner?rows.filter(row=>branchOf(row)===conversation).map(row=>row.id):[]);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 721,
+      "line": 724,
       "text": "const staysInConversation=!inBranch&&branchOf(item)===conversation;",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 722,
+      "line": 725,
       "text": "const id=mode==='move'&&(staysInConversation||inBranch&&item.id.startsWith('branch_'))?item.id:inBranch?branchId():nextLineId(g,conversation,reserved);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 747,
+      "line": 750,
       "text": "links.splice(at,0,row.id);g.dialogue.push(row);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 750,
+      "line": 753,
       "text": "const last=after||(!before&&scope.filter(row=>g.dialogue.includes(row)).at(-1));",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 752,
+      "line": 755,
       "text": "const at=last?g.dialogue.indexOf(last)+1:before||boundary?g.dialogue.indexOf(before||boundary):g.dialogue.length;",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 753,
+      "line": 756,
       "text": "g.dialogue.splice(at,0,row);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 757,
+      "line": 760,
       "text": "g.dialogue.push(...group.slice(1));after=row;",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 771,
+      "line": 774,
       "text": "const orderedActive=[...targets.flatMap(target=>target.rows),...g.dialogue.filter(row=>!sourceOf(row))].filter(row=>checked.has(row.id));",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 796,
+      "line": 799,
       "text": "const owner=Object.entries(api.dialogueSections(g)).find(([,items])=>items.includes(legacyRows[0]))?.[0];",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 829,
+      "line": 832,
       "text": "if(g.dialogue.length>=100){",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 843,
+      "line": 846,
       "text": "const conversation=line?branchOf(line):section==='opening'||section==='remaining'?'arrival':section;",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 844,
+      "line": 847,
       "text": "id=nextLineId(g,conversation);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 845,
+      "line": 848,
       "text": "const added={id,speaker:conversation?.match(/^pose_(.+)_\\d+$/)?.[1]||g.cast?.[0]?.id||'lace',text:'',animation:'',delay:conversation==='wait'?12:0,tags:''};",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 847,
+      "line": 850,
       "text": "g.dialogue.splice(g.dialogue.indexOf(line)+(after?1:0),0,added);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 851,
+      "line": 854,
       "text": "insertLine(g,added,conversation,section==='opening'?sections.remaining[0]:null);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 854,
+      "line": 857,
       "text": "if(conversation==='wait')g.waitingDialogueConfigured=true;",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 870,
+      "line": 873,
       "text": "row.append(element('legend',number?number+' · '+(line.text.trim()?'Dialogue':line.animation?'Animation':'Action'):line.id));parent.append(row);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 877,
+      "line": 880,
       "text": "const list=owner?owner.actions:g.dialogue,index=peers.indexOf(item);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 905,
-      "text": "g.dialogue.splice(g.dialogue.indexOf(line),1);",
-      "kind": "source-reference"
-    },
-    {
-      "source": "void-runner/chance-encounter-editor.js",
       "line": 908,
-      "text": "g.dialogue.splice(g.dialogue.indexOf(boundary)+(step>0&&!following?1:0),0,line);",
+      "text": "g.dialogue.splice(g.dialogue.indexOf(line),1);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
       "line": 911,
+      "text": "g.dialogue.splice(g.dialogue.indexOf(boundary)+(step>0&&!following?1:0),0,line);",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/chance-encounter-editor.js",
+      "line": 914,
       "text": "g.decisionAfter=g.dialogue.findLast(row=>sections[section].includes(row)).id;",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 921,
+      "line": 924,
       "text": "before.disabled=g.dialogue.length>=100;toolbar.append(before);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 940,
+      "line": 943,
       "text": "if(owner||branchOf(line))row.classList.add('encounter-dialogue-action');",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 941,
+      "line": 944,
       "text": "if(!owner&&branchOf(line))row.dataset.conversation=branchOf(line);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 950,
+      "line": 953,
       "text": "field(row,'Conversation for this line',select(conversations,currentBranch,destination=>{",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 954,
+      "line": 957,
       "text": "g.dialogue.splice(g.dialogue.indexOf(line),1);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 963,
+      "line": 966,
       "text": "if(number)legend.textContent=number+' · '+(line.text.trim()?'Dialogue':line.animation?'Animation':'Action');",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 1014,
+      "line": 1017,
       "text": "const group=owner?g.dialogue.filter(r=>owner.actions.includes(r.id)):Object.values(api.dialogueSections(g)).find(rows=>rows.includes(line));",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 1022,
+      "line": 1025,
       "text": "});add.disabled=g.dialogue.length>=100;toolbar.append(add);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 1063,
+      "line": 1066,
       "text": "const action=g.dialogue.find(r=>r.id===id);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 1077,
+      "line": 1080,
       "text": "const conversation=branchOf(anchor);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 1087,
+      "line": 1090,
       "text": "g.dialogue.splice(g.dialogue.indexOf(action),1);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 1088,
+      "line": 1091,
       "text": "action.id=nextLineId(g,conversation);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 1090,
+      "line": 1093,
       "text": "g.dialogue.splice(g.dialogue.indexOf(last)+1,0,action);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 1119,
+      "line": 1122,
       "text": "addAction.disabled=g.dialogue.length>=100;branchTools.append(moveSelected,addSelected,addAction,button('Delete chance playlist permanently',()=>{",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 1151,
+      "line": 1154,
       "text": "const response=await tools.request('developer/companion-voice',{voiceId:voice.voiceId,text:spoken});",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 1169,
+      "line": 1172,
       "text": "const names={opening:g.cast?'Encounter dialogue':'Arrival',remaining:'Arrival after choices',free:'Free Lace',be_kade:'Be Kade',wait:'Waiting for choice'};",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 1173,
+      "line": 1176,
       "text": "const section=element('section');section.className='encounter-conversation';",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 1174,
+      "line": 1177,
       "text": "section.dataset.conversation=key==='opening'||key==='remaining'?'arrival':key;",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 1182,
+      "line": 1185,
       "text": "}else{section.append(element('h3',names[key]));dialogue.append(section);}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 1195,
+      "line": 1198,
       "text": "add.disabled=g.dialogue.length>=100;toolsRow.append(add);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 1199,
+      "line": 1202,
       "text": "parent={id:nextLineId(g,key),speaker:poseOptions.get(key).actor.id,text:''};",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 1200,
+      "line": 1203,
       "text": "g.dialogue.push(parent);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 1206,
+      "line": 1209,
       "text": "create.disabled=g.dialogue.length+(group.length?1:2)>100;",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 1258,
+      "line": 1261,
       "text": "const line={id,speaker:last.speaker||g.cast?.[0]?.id||'lace',text:'',animation:'',delay:0,tags:''};",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 1259,
+      "line": 1262,
       "text": "g.dialogue.splice(g.dialogue.indexOf(last)+1,0,line);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 1264,
+      "line": 1267,
       "text": "add.disabled=g.dialogue.length>=100;controls.append(add);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 1269,
+      "line": 1272,
       "text": "outside.disabled=g.dialogue.length>=100;controls.append(outside);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 1274,
+      "line": 1277,
       "text": "if(!pose)actionFooter(section,'Add action to conversation',()=>insertAction(group.at(-1),null,null,true,key));",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 1276,
+      "line": 1279,
       "text": "for(const line of ordered)if(!drawn.has(line.id))drawRow(line,dialogue,null);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 1367,
+      "line": 1370,
       "text": "if(n.visit)exchangeField('Waiting dialogue exchanges',n.visit.waitExchanges,value=>{n.visit.waitExchanges=value;});",
       "kind": "source-reference"
     },
@@ -78758,73 +79170,73 @@
     },
     {
       "source": "void-runner/chance-encounter.js",
-      "line": 408,
+      "line": 409,
       "text": "const rows=new Map(graph.dialogue.map(row=>[row.id,row]));",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter.js",
-      "line": 429,
+      "line": 430,
       "text": "if(Array.isArray(graph.dialogue))for(const row of graph.dialogue){",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter.js",
-      "line": 436,
+      "line": 437,
       "text": "Array.isArray(group)&&group.length>0&&group.every(id=>graph.dialogue?.some(row=>row.id===id&&ids.has(row.speaker))));",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter.js",
-      "line": 437,
+      "line": 438,
       "text": "if(node.host&&!ids.has(node.host))errors.push('Choose a cast member for the apartment conversation.');",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter.js",
-      "line": 443,
+      "line": 444,
       "text": "errors.push('Choose a valid apartment, following distances and waiting dialogue.');",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter.js",
-      "line": 460,
+      "line": 461,
       "text": "!validExchange(gathering.positionExchanges)))errors.push('Choose two hosts and valid switching dialogue.');",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter.js",
-      "line": 463,
+      "line": 464,
       "text": "const rows=new Map((Array.isArray(graph.dialogue)?graph.dialogue:[]).map(row=>[row?.id,row]));",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter.js",
-      "line": 465,
+      "line": 466,
       "text": "errors.push('Choose valid dialogue actions for each exchange in '+node.id+'.');",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter.js",
-      "line": 485,
+      "line": 486,
       "text": "const errors=[...dialogueProblems(encounter||{}),...animationSpeedProblems(encounter),...castProblems(encounter),...(sounds?soundProblems(encounter):[])],nodes=encounter?.nodes;",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter.js",
-      "line": 557,
+      "line": 558,
       "text": "if(graph?.id!=='dropped-cardkey'||graph.waitingDialogueConfigured===true||!Array.isArray(graph.dialogue)||graph.dialogue.some(l=>l.id.startsWith('lace_wait_'))||graph.dialogue.length>=100)return graph;",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter.js",
-      "line": 558,
+      "line": 559,
       "text": "return {...graph,dialogue:[...graph.dialogue,{id:'lace_wait_01',speaker:'lace',text:'Still with me? Tell me what you want to do.',tags:'',delay:12,animation:''}]};",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter.js",
-      "line": 574,
+      "line": 575,
       "text": "const api={upgradeStreetTacos,kinds,startTriggers,isVisitTrigger,validate,spokenText,lineSeconds,timing,soundLists,soundProblems,previewSoundProblems,importedSoundHash,playSound,soundTimeline,withSounds,soundsFor,castLocations,matchesScene,castProblems,castAsset,castExchange,validAnimationSpeed,animationSpeedProblems,createRun,withWaitingDialogue,dialogueSections,playlist,playlistSegments,runPlaylist,completionOptions,branchPlaylist,isRepeat,chooseBranch};",
       "kind": "source-reference"
     },
@@ -80366,19 +80778,19 @@
     },
     {
       "source": "void-runner/low-quay.js",
-      "line": 499,
+      "line": 501,
       "text": "root.VoidRailPA?.say(phase,stopName(stop),{x:2,y:3,z});",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/low-quay.js",
-      "line": 503,
+      "line": 505,
       "text": "root.VoidRailPA?.say('departure',stopName(from),speaker);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/low-quay.js",
-      "line": 543,
+      "line": 545,
       "text": "if(R.t>=R.dur-4&&!R.announced){R.announced=true;root.VoidRailPA?.say('approach',stopName(trainStop),speaker);}",
       "kind": "source-reference"
     },
@@ -82856,19 +83268,19 @@
     },
     {
       "source": "void-runner/mission-editor.js",
-      "line": 1203,
+      "line": 1204,
       "text": "used to vanish as an unhandled promise rejection; now the editor says what stopped it, in the status line, and the browser console keeps the details. */",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-editor.js",
-      "line": 1233,
+      "line": 1234,
       "text": "chk.append(el('h5','What changes for players'));if(content.rookFreight)chk.append(el('p','Rook freight contracts: '+content.rookFreight.destinations.length+' configured destinations, '+content.rookFreight.minReward+' to '+content.rookFreight.maxReward+' credits.'));if(content.pixelVR)chk.append(el('p','Pixel VR: '+content.pixelVR.sequences.length+' configured sequences.'));if(content.pairDialogue)chk.append(el('p','Shared dialogue: '+Object.keys(content.pairDialogue).length+' customized conversations.'));if(!content.pairDialogue&&!content.pixelVR&&!content.rookFreight&&!ch.length&&!regN&&!linesN&&!(content.trees||[]).length&&!Object.keys(content.names||{}).length)chk.append(el('p','Nothing: your draft matches the shipped missions.','me-small'));",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-editor.js",
-      "line": 1297,
+      "line": 1298,
       "text": "addGiverMission(npc,treeId,opt={}){const d=local();let t=d.trees.find(x=>x.id===treeId);if(!t){t=T().newTree(d.trees,{name:'Missions from '+((giver(npc)||{}).name||npc),note:''});d.trees.push(t);}const m=T().addMission(t,{giver:npc});m.number=nextFree(d);if(opt.notification===true)m.start={how:'notification',channel:'notify',from:npc,text:'',when:{kind:'pod-exit'}};saveLocal(d);stale=true;",
       "kind": "source-reference"
     },
@@ -87574,7 +87986,7 @@
     "void-runner/apartment-integration.js": "dbe72270e510e51ee5b548f2698fb4679b81a3568ba8c59466140eb62cb7f169",
     "void-runner/apartments.js": "cbe66ed5f03054f76981470188692a0aebe9cee7b5ca2fe2943b0341e406d6e8",
     "void-runner/area-ambience.js": "c16cf52f8a00d04285b5221aa0eb5f7d39909b0ab201da8891006093e566d0f0",
-    "void-runner/area-map.js": "900ee4fc782a339ccaee6393b3643f214869263c22657ac1cce7d7a64f89125d",
+    "void-runner/area-map.js": "f3f3872ab9d5fdbec33fbb2c84d673bfd14ff2f3af3f7c87a1452d230c0865ec",
     "void-runner/asset-endpoint.js": "08cc7eda8021d32c4e17b3c0d36f5ec29b2c09b4e7d3b3282ea1a5959c691581",
     "void-runner/asset-pipeline.js": "14729a84b5c6ed3dba0edd3af27dad2eb22332635f67385de45f856e1a4b6daa",
     "void-runner/asset-url.js": "74dbc09a39944b5e5916b609c7d46548ec5ad2787205e828f0ade7a7406380d5",
@@ -87591,9 +88003,9 @@
     "void-runner/campaign.js": "d824957b22dcf4dd0ab2dca3f17dea2af2bb63b6eb2d945abe54b26013ee9e3f",
     "void-runner/catalog-shop.js": "515cec09499bea9b9d9aaffb9b6f03ff8684bcea24d825d85cf70d711c118077",
     "void-runner/chance-crossing.js": "9537b3ac79687f7ae96d5a8520ac431fe0ba2c401cb25010763eadb6733bc19b",
-    "void-runner/chance-encounter-editor.js": "cef46fcd4dc81efaa0e04879148f8b36ef4df67de2b3b876c18c67b8c1fb2c8d",
-    "void-runner/chance-encounter-game.js": "f03536b0a361d7d15e54d2025d926d895b5c313d09fda855d0cf61c2719d6a54",
-    "void-runner/chance-encounter.js": "3666b1b341e793b7f0aa8e32579c69704c793dd1aa1890d77257cf6434cf1ca3",
+    "void-runner/chance-encounter-editor.js": "8846987d19156f84e6daa90a0b41d1f20e43848f0ed15bc5073087b7131c2535",
+    "void-runner/chance-encounter-game.js": "7e900852c4a363dd6b425f951df4d3a92beaa6ebbcca0690ec2402ac3606951c",
+    "void-runner/chance-encounter.js": "9267eca1378165d3ea737ffd6cf325a852e8006860a6b788cf76eb89216d3822",
     "void-runner/character-appearance.js": "ca0215d4a126e1964ea6d217e2eff83af987306a73f5586e5780389d21afe8a9",
     "void-runner/character-assembler.js": "428de97795e2d6dd0add2a0cb608b262da8ec906459076dcf67f29e85cc2e42c",
     "void-runner/character-catalog.js": "fcae3cf68e6facdb3aeaf521e27f2d336ed939f8a7eef386b72e2924b9b05057",
@@ -87640,7 +88052,7 @@
     "void-runner/departure-art.js": "3e461d2b650ad6fdc202ec9166b87ec99d272ddf9110dd1f51c313c90fba831a",
     "void-runner/derelict-station.js": "fef89722c796bc18545313d6b37ba76c69ee0abac739fcee15c6da11756b9539",
     "void-runner/dev-studios.js": "d20cb566e6c14a03770e889c2dd908016d263491d75831cf34204c5f3bfc10b0",
-    "void-runner/dev-test.js": "bfc7c5c3336bc431bdcc43e5d8580e1c48991819b1fea22a4ca43da378aa4737",
+    "void-runner/dev-test.js": "20463a7872da4ee2fa098eb1a046f267c92a09a77eb4990ef065fe05e53fff23",
     "void-runner/dev-tools.js": "28dd28cbf7145f381250dbef3a11caf9ca55d4c01be5d429c10519b0498b8b6d",
     "void-runner/device-camera.js": "5e2680987c125b06983fe037095b3c63c773d4d28acc754b26d743779e264019",
     "void-runner/device-gallery.js": "221abd30684d44a0f30ec913c48f3b87a90bfeef9674536bd95f6107a8649764",
@@ -87712,7 +88124,7 @@
     "void-runner/low-quay-city.js": "77cb500840cec3bf6f0db608540c867955398ff83431b59ae1a16013bc747800",
     "void-runner/low-quay-club.js": "af002d2f442d9bd4a7268a26bfa07ed68e497cc61eca5d7183e7b177d9656c94",
     "void-runner/low-quay-court.js": "0a17ba029b63f3e6ccbe44bf22ddd22bd848288e0369b8f294d53c5831d118a0",
-    "void-runner/low-quay.js": "3b0e07c1fa9423c7a986061e69a16afd46c1e7746f38a781380721e9b65a4b9d",
+    "void-runner/low-quay.js": "b3f4294def66fd2e1dc93045afe715044e41c14305c67b5c3e2f50d447147190",
     "void-runner/lucky-cat.js": "ffd9366d9a813a05c928d66364ba72ec702d670313dd926ba5e45539b73d1b03",
     "void-runner/main-story.js": "c6816c94ccaebc5e7bdf0ebde17b23bc1999ceaadc8f5bd2fd8c3fe1314315a3",
     "void-runner/menu-backdrop.js": "33b1d2c38a2c2f0efc1f2ce8d64d5135180f21ca38e19aa8cbea5b5b8f394e63",
@@ -87731,7 +88143,7 @@
     "void-runner/mission-blocks.js": "1af9c0a679b9b1503b92760f1110decd16cf68f5719cabfa320bbab98d94364a",
     "void-runner/mission-content.js": "b6fdb62283ddeb9be1acac0829679186f631fee7d70d674757cf09b8e408eeae",
     "void-runner/mission-editor-guide.js": "9e04141f7f9c444414cbdc9846be4940344aca0d7ca2e236ba81a67cbe19d1cf",
-    "void-runner/mission-editor.js": "f6d886f674c661439467ea2bfe4d3baed0dea04cf606e853f83859274ef49957",
+    "void-runner/mission-editor.js": "7023299f22ce951a364fed86fa13302e1abef7437b55d40347c8c4d0ebf36d10",
     "void-runner/mission-givers.js": "6d958634130b168b60e909de9b3aed1d35ad1eb38d6e279ea9bdacfc68a10e9e",
     "void-runner/mission-guide.js": "b6812937671a2f1584662dbb9169f71cb37cb46e6356217552a4e89f1480c4d5",
     "void-runner/mission-log.js": "4d6fb498b6ebb3777c5cd5807c6ee293b82a61403ff51206cb261e0658dbc936",
@@ -87804,7 +88216,7 @@
     "void-runner/personal-hud.js": "a9126fc52339462d86eb60228b6fbfe96deb02b57df991b13e57514b486d6be5",
     "void-runner/pilot-flight.js": "81d1478343c5cb3b0d4db602b75e8103811c811fa692e0ec0be3ac3d185a30cb",
     "void-runner/pixel-neon.js": "9e26755a889329bcbe6bce4e562b225dde8a768bcca47db867ef6b207456a54c",
-    "void-runner/places.js": "80089c209c7cd633a40db485a8eeb80082542245ec42060d7a0445aa5fc509c2",
+    "void-runner/places.js": "17663c6600c22a577dedb0afdbcf7b347b42b5fce183922b7e59272987554ce0",
     "void-runner/planet-landing.js": "67b2111aa65ec14b409c8c74a9110751ca7bde8335cbcfba430c61bde5dc1682",
     "void-runner/planets.js": "d7e09f3f8af53f791c91368925b8b96f52d5f26f63a9623cda262e065f5413c7",
     "void-runner/pod-music.js": "133d8bbe8e94332eb6a51bbb73ea3c3a170ca7cd4aa18474e1607635c5e03a89",
@@ -87819,6 +88231,7 @@
     "void-runner/quay-coastal-rail.js": "6637e903a12f4a16c2ef658a518ad0a38c9e07fb962c6a37924254df5e4e3211",
     "void-runner/quay-freight-art.js": "64415bfc8ded849990d1fd88eaabd9bb25656729da60672ec1fae6dc9e7cf877",
     "void-runner/quay-freight-road.js": "76d1896f23354ffe043ed83daee1e0e45e41ab4088112efa2cc3fd3e171a3b8e",
+    "void-runner/quay-location-maps.js": "cac1cc075749b8ccb43bd2f6e30b54d92f6d0c362752ff22d9d0d6ab3cc8015a",
     "void-runner/quay-north-farms.js": "9b634ac2c09897bd3c0e22b2459147e476ab0979beaa4d6f4cf1220d5d66cfdd",
     "void-runner/quay-rail-pa.js": "bf82db552c1f261046d7a10e056a078366752a4866bd7e8571e46c30edc102a6",
     "void-runner/quay-rail-underpass.js": "6fc207b1e840bc7a88d0a4768f1bc23d178d40c83bbf4f9994a106f4dd06d083",
@@ -87907,7 +88320,7 @@
     "void-runner/zone-integration.js": "25f9be857aa4751d97a5a61e44e4921436a99f8dece0799eadd492d8e5c66e1a",
     "void-runner/zones.js": "d5b1201f90f4a4edbcab30e2408061df4ff8b331e7c40ead1e3c79c9bae3ccc5",
     "void-runner/zoom-detail.js": "6510598c4633a95bb673d68d16707784fe394fdff50a5842561ffb5e4675b0b3",
-    "tools/admin-inventory.cjs": "4cba225b1c4a56bfa9ed659f9ed0dfc80028442615992ebecb43aa997c6b352a",
+    "tools/admin-inventory.cjs": "6ac2791d1520daa80c0932c7be6bad00687d76e38ef8b8015a95ed0d0a219a9e",
     "tools/audio/npc-voice-registry.json": "8f0a8641d70af25a63feebfb149399580d4c1d36827d7bdc30867b9cf30b99cc",
     "void-runner/assets/audio/voice/manifest.json": "edcb82b66784d955f92d42544495a083408ef7b588f7bf30eb4b8872f35cc166",
     "void-runner/save-manifest.json": "8e0379ecc721b83cd6b4700630211c1d2b21bb2ecba62894337df76135855fa9"

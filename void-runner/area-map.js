@@ -32,6 +32,7 @@
  function load(space,flags){const fog=createFog(space.bounds,space.cell);try{fog.decode(flags?.[space.flag]);}catch{}return fog;}
  function save(space,fog,flags){if(!flags)return false;const text=fog.encode();if(text.length>190)return false;flags[space.flag]=text;return true;}
  const api={createFog,register,get,list,load,save,spaces};
+ if(root.VoidQuayLocationMaps)for(const id of Object.keys(root.VoidQuayLocationMaps.names))register(root.VoidQuayLocationMaps.space(id));
  if(root.VoidLowQuay?.mapSpace)register(root.VoidLowQuay.mapSpace);
  if(typeof module==='object'&&module.exports)module.exports=api;else root.VoidAreaMap=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

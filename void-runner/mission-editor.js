@@ -1171,6 +1171,7 @@
   try{if(GC&&state)t+=(t?' · ':'')+'In-game '+GC.now(state).label;}catch{}return t;}
  async function enterTree(w){
   if(w.walk==='darknet-district'){state.location='earth';await enterWalking(VoidDistrictArea.KEY.interior,{silent:true,...VoidDistrictArea.resume(state,VoidNeoChinatown)});}
+  else if(w.location==='low-quay'&&w.walk){state.location='low-quay';state.universe.freeTravel=true;state.universe.currentSystem='stale';await enterWalking(w.walk,{silent:true,spawn:w.spawn,yaw:w.yaw});}
   else if(['milked','corporate','temple'].includes(w.walk)){state.location='earth';delete state.story.flags.area;await enterWalking(w.walk,{silent:true});}
   else if(w.walk==='sacramento'){state.location='earth';delete state.story.flags.area;await enterWalking(VoidDistrictArea.KEY.street,{silent:true,quarter:w.quarter});}
   else if(w.location==='vesper')await worldEnterWalking('vesper');else{state.location=w.location;await dock();if(w.spawn&&typeof walker!=='undefined'&&walker){walker.x=w.spawn[0];walker.z=w.spawn[2];walker.yaw=w.yaw||0;}}}   // a venue inside a location (places.js enter.spawn: PLUG & PLAY)

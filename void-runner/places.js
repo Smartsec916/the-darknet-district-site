@@ -26,6 +26,7 @@
  const CT=node?require('./ncz-containers.js'):root.VoidContainers,CO=node?require('./corporate.js'):root.VoidCorporate,TP=node?require('./temple.js'):root.VoidTemple;
  // neochinatown.js DOOR: the District door in world metres; local (x,z) -> world (DOOR.x-x, DOOR.z+20-z), a half turn (its own inverse).
  const LQC=node?require('./low-quay-club.js'):root.VoidLowQuayClub;const LQ=node?require('./low-quay.js'):root.VoidLowQuay;   // PLUG & PLAY at Low Quay (27 Nov 2026)
+ const coastal=node?require('./quay-location-maps.js'):root.VoidQuayLocationMaps;
  const DISTRICT_DOOR={x:126.9,z:-61.9};
  const local=([x0,x1,z0,z1])=>[DISTRICT_DOOR.x-x1,DISTRICT_DOOR.x-x0,DISTRICT_DOOR.z+20-z1,DISTRICT_DOOR.z+20-z0];
  const localPoint=(x,z)=>[DISTRICT_DOOR.x-x,DISTRICT_DOOR.z+20-z];
@@ -154,6 +155,7 @@
   //      low-quay-plug-and-play (27 Nov 2026); its rooms follow the NULL pattern (venue id + '-' + room). enter: draft play docks at Low Quay and, with `spawn`, stands the player inside.
   {id:'stale-system',name:'Stale System',level:'system',parent:null,system:'stale',src:'universe.js (system "stale")',where:'The star system of Low Quay.'},
   {id:'low-quay',name:'Low Quay',level:'city',parent:'stale-system',location:'low-quay',scenes:['planet-low-quay'],enter:{location:'low-quay'},src:'universe.js, signs "LOW QUAY"',where:'The quay city and its landing pad on the viaducts.'},
+  ...(coastal?[...coastal.scenes,...coastal.places]:[]),
   // The city redesign (28 Nov 2026): Plug & Play moved east of the main walk; its mirror image west of the walk is a second venue with the same rooms (low-quay-club.js
   // VENUES: every rect and approach point is the same design mapped into each venue). The west venue's name and ids are PROPOSED working names (no brand).
   ...(LQC?LQC.VENUES.flatMap(V=>{const sp=V.SPAWN,en={location:'low-quay',spawn:[sp.x,1.7,sp.z],yaw:sp.yaw},AP=k=>{const a=V.APPROACH[k];return {enter:{location:'low-quay',spawn:[a.x,1.7,a.z],yaw:a.yaw},target:[a.x,1.7,a.z]};},R=V.rooms,own=V.key==='east',pr=!!V.proposed;return [

@@ -395,11 +395,12 @@
  function soundsFor(graph,section,kind,item){
   return kind==='main'?graph.playlistSounds?.[section+':'+item.key]:item.soundCues;
  }
- const castLocations={sacramento:'NeoChinatown street','darknet-district':'The Darknet District','planet-low-quay':'Low Quay'};
+ const coastal=typeof module!=='undefined'&&module.exports?require('./quay-location-maps.js'):root.VoidQuayLocationMaps;
+ const castLocations={sacramento:'NeoChinatown street','darknet-district':'The Darknet District','planet-low-quay':'Low Quay',...coastal?.names};
  function matchesScene(at,location){
   if((at.scene||'sacramento')==='sacramento')return location?.area==='street'&&location.quarter===at.quarter;
   if(at.scene==='darknet-district')return location?.id==='neochinatown'&&location.area==='interior';
-  return at.scene==='planet-low-quay'&&location?.id===at.scene;
+  return Object.hasOwn(castLocations,at.scene)&&location?.id===at.scene;
  }
  const npcId=value=>typeof value==='string'&&/^[a-z][a-z0-9-]{0,63}$/.test(value);
  function castExchange(graph,node,random=Math.random){

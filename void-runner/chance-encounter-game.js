@@ -1248,10 +1248,10 @@
   if(errors.length)throw Error(errors.join(' '));
   if(!graph.nodes.some(n=>n.id===start))throw Error('Choose a starting node.');
   const at=graph.playtest,scene=at.scene||root.VoidDistrictArea.KEY.street;
-  const location=scene==='planet-low-quay'?'low-quay':'earth';
+  const location=(scene==='planet-low-quay'||root.VoidQuayLocationMaps?.names[scene])?'low-quay':'earth';
   sessionStorage.setItem('chance-editor-return',graph.id);
   const result=await root.VoidDevTest.session({kind:'encounter',banner:graph.name,leave:'Return to Editor',
-   build(){const s=C.startDistrictCampaign(C.fresh());s.story.flags.podWakePending=false;s.story.flags.districtBadge=true;s.location=location;return s;},
+   build(){const s=C.startDistrictCampaign(C.fresh());s.story.flags.podWakePending=false;s.story.flags.districtBadge=true;s.location=location;if(location==='low-quay'){s.universe.freeTravel=true;s.universe.currentSystem='stale';}return s;},
    async enter(){
     await enterWalking(scene,{silent:true,quarter:at.quarter,spawn:[at.x,1.7,at.z],yaw:at.yaw});
     if(typeof walker!=='undefined'&&walker)walker.pitch=at.pitch||0;

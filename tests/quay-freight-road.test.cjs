@@ -174,3 +174,18 @@ test('every parallel-track station has a continuous ramp down, crossing and ramp
   assert.ok(explorer.blocked((p.xs[0]+p.xs[1])/2,p.end-.1*p.dir,place));
  }
 });
+test('coastal map and editor destinations refer to the same registered walking scenes',()=>{
+ const maps=require('../void-runner/quay-location-maps.js'),places=require('../void-runner/places.js');
+ const encounters=require('../void-runner/chance-encounter.js');
+ for(const entry of maps.scenes){
+  assert.equal(encounters.castLocations[entry.id],entry.name);
+  assert.equal(places.node(entry.id).enter.walk,entry.id);
+  const model=maps.space(entry.id).model();
+  for(const p of model.pois){
+   const node=places.node(p.id);
+   assert.equal(node.enter.walk,entry.id);
+   assert.deepEqual(node.target,[p.x,p.z]);
+   assert.ok(p.x>=model.bounds.x0&&p.x<=model.bounds.x1&&p.z>=model.bounds.z0&&p.z<=model.bounds.z1);
+  }
+ }
+});
