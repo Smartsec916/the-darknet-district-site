@@ -17,13 +17,27 @@
  function road(s,side=0){
   const p=stations[Math.round(s/STEP)];return {x:p.x+p.nx*side,z:p.z+p.nz*side};
  }
- const depot=road(760,0),gate=road(CHECK),end=road(LENGTH);
+ const RECEIVING=760;
+ const stops=[{s:0,name:''},{s:RECEIVING,name:''},{s:CHECK,name:''},{s:LENGTH,name:''}];
+ function nextMarker(s,westbound){
+  const next=westbound?stops.find(stop=>stop.s>s):stops.findLast(stop=>stop.s<s);
+  return next?{label:next.name||'NEXT LOCATION',metres:Math.abs(next.s-s)}:null;
+ }
+ const markerStations=new Set([40,LENGTH-40]);
+ for(let s=200;s<LENGTH;s+=200)markerStations.add(s);
+ for(const stop of stops.slice(1,-1))for(const offset of [-80,80])markerStations.add(stop.s+offset);
+ function starVisibility(s){const t=Math.min(1,Math.max(0,(s-80)/1520));return t*t*(3-2*t);}
+ const depot=road(RECEIVING,0),gate=road(CHECK),end=road(LENGTH);
  const rectangle=(x,z,r,x0,x1,z0,z1)=>x-r>=x0&&x+r<=x1&&z-r>=z0&&z+r<=z1;
+ function segmentAt(x){
+  let lo=0,hi=stations.length-1;while(hi-lo>1){const m=(hi+lo)>>1;if(stations[m].x>x)lo=m;else hi=m;}return lo;
+ }
+ function metresAt(x,z,i=segmentAt(x)){
+  const a=stations[i],b=stations[i+1];return a.s+((x-a.x)*(b.x-a.x)+(z-a.z)*(b.z-a.z))/STEP;
+ }
  function deck(id,x,z,r=0){
   if(id===LOT&&(rectangle(x,z,r,-52,38,-34,34)||rectangle(x,z,r,depot.x-42,depot.x+42,depot.z+5,depot.z+46)))return true;
-  let lo=0,hi=stations.length-1;
-  while(hi-lo>1){const m=(hi+lo)>>1;if(stations[m].x>x)lo=m;else hi=m;}
-  const a=stations[lo],b=stations[hi],dx=b.x-a.x,dz=b.z-a.z,t=((x-a.x)*dx+(z-a.z)*dz)/(STEP*STEP),s=a.s+t*STEP;
+  const i=segmentAt(x),a=stations[i],b=stations[i+1],dx=b.x-a.x,dz=b.z-a.z,s=metresAt(x,z,i);
   return s>= (id===WEST?CHECK-32:0)+r&&s<= (id===WEST?LENGTH:CHECK+32)-r&&Math.abs((x-a.x)*dz-(z-a.z)*dx)/STEP<=HALF-r-.25;
  }
  const spot=(id,x,z,yaw)=>({id,x,z,yaw});
@@ -44,7 +58,7 @@
   return {id,name:indoor?'West Quay Receiving Hub':west?'West Causeway':'West Quay Freight Parking',location:'low-quay',kind:'planet',planet:id,
    bounds:indoor?[12,9]:[0,0],walkable:indoor?undefined:(x,z,r)=>deck(id,x,z,r),solids,interactions,signs:[],spawn:indoor?[0,1.7,-5]:west?[gate.x-24,1.7,gate.z]:[29,1.7,0],yaw:indoor?0:-Math.PI/2};
  }
- const api={LOT,WEST,HUB,LENGTH,CHECK,stations,road,deck,layout,entrance,depot,hubDoor,gate,end};
+ const api={LOT,WEST,HUB,LENGTH,CHECK,stations,road,markerStations,nextMarker,metresAt,starVisibility,deck,layout,entrance,depot,hubDoor,gate,end};
  if(typeof module!=='undefined'&&module.exports){module.exports=api;return;}
  root.VoidQuayFreight=api;
  for(const id of [LOT,WEST,HUB])VoidExplorationData.locations[id]=layout(id);

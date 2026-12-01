@@ -36,6 +36,24 @@
    const p=B.MeshBuilder.CreatePlane(text,{width:w,height:h,sideOrientation:B.Mesh.DOUBLESIDE},scene);p.position.set(x,y,z);p.rotation.y=yaw;p.parent=world;p.material=m;
   }
   const bulbs=[];
+  function starDome(){
+   if(indoor)return null;
+   const t=new B.DynamicTexture('west-quay-star-atlas',{width:2048,height:1024},scene,false),c=t.getContext();textures.push(t);
+   c.fillStyle='#000';c.fillRect(0,0,2048,1024);
+   let skySeed=671;const uniform=()=>((skySeed=skySeed*16807%2147483647)/2147483647);
+   for(let i=0;i<8600;i++){
+    const x=uniform()*2048,latitude=Math.asin(uniform()*2-1),y=(.5-latitude/Math.PI)*1024;
+    const haze=Math.min(1,Math.abs(latitude)*4),magnitude=uniform(),r=.55+1.6*magnitude**6,strength=(.42+.58*magnitude)*haze;
+    const glow=c.createRadialGradient(x,y,0,x,y,r);glow.addColorStop(0,'rgba(211,227,255,'+strength+')');glow.addColorStop(1,'rgba(160,190,236,0)');
+    c.fillStyle=glow;c.fillRect(x-r,y-r,r*2,r*2);
+   }
+   t.update();const m=new B.StandardMaterial('causeway-stars',scene);materials.push(m);m.disableLighting=true;m.fogEnabled=false;m.disableDepthWrite=true;
+   m.diffuseColor=B.Color3.Black();m.specularColor=B.Color3.Black();m.emissiveTexture=t;m.emissiveColor=B.Color3.Black();m.alphaMode=B.Engine.ALPHA_ADD;m.transparencyMode=B.Material.MATERIAL_ALPHABLEND;m.alpha=0;
+   const sky=B.MeshBuilder.CreateSphere('causeway-star-dome',{diameter:2,segments:48,slice:.5,sideOrientation:B.Mesh.BACKSIDE},scene);
+   sky.infiniteDistance=true;sky.isPickable=false;sky.alwaysSelectAsActiveMesh=true;sky.material=m;
+   return {sky,m};
+  }
+  const sky=starDome();
   function lamp(x,z,yaw){
    const dx=Math.sin(yaw),dz=Math.cos(yaw);
    bulbs.push(new B.Vector3(x+dx*3,7.45,z+dz*3));
@@ -121,6 +139,12 @@
     }
    }
    pts.forEach((p,i)=>{
+    if(A.markerStations.has(p.s))for(const dir of [-1,1]){
+     const marker=A.nextMarker(p.s,dir===1);if(!marker)continue;
+     const place=A.road(p.s,dir*11.4),yaw=Math.atan2(-p.nz*dir,p.nx*dir);
+     box(steel,place.x,1.45,place.z,.15,2.9,.2,yaw);
+     sign(marker.label+'   '+marker.metres+' m',place.x,3.4,place.z,5.4,1.02,yaw);
+    }
     if(i===pts.length-1)return;const q=pts[i+1],cx=(p.x+q.x)/2,cz=(p.z+q.z)/2,angle=Math.atan2(q.x-p.x,q.z-p.z);
     box(steel,cx,-1.15,cz,20,2.15,8.2,angle);
     if(i%2===0)box(line,cx,.034,cz,.22,.038,5,angle);
@@ -157,8 +181,10 @@
   const pools=Array.from({length:indoor?1:3},(_,i)=>{const l=new B.PointLight("freight-practical-"+i,B.Vector3.Zero(),scene);l.diffuse=B.Color3.FromHexString("#ff8b39");l.range=23;l.intensity=indoor?40:110;return l;});
   if(indoor)pools[0].position.set(0,4.7,0);
   let lastX=Infinity,lastZ=Infinity;
-  function tick(p){if(indoor||!p||Math.hypot(p.x-lastX,p.z-lastZ)<5)return;lastX=p.x;lastZ=p.z;const distance=b=>(b.x-p.x)**2+(b.z-p.z)**2;const nearest=bulbs.slice().sort((a,b)=>distance(a)-distance(b));pools.forEach((l,i)=>{if(nearest[i])l.position.copyFrom(nearest[i]);});}
-  return {trailer,tick,dispose(){for(const [l,intensity] of borrowed)l.intensity=intensity;for(const light of pools)light.dispose();world.dispose();fill.dispose();for(const m of materials)m.dispose();for(const t of textures)t.dispose();scene.clearColor=prev.clear;scene.fogMode=prev.fog;scene.fogColor=prev.color;scene.fogDensity=prev.density;}};
+  function tick(p){
+   if(sky&&p){sky.sky.scaling.setAll((scene.activeCamera?.maxZ||2000)*.85);sky.m.alpha=A.starVisibility(A.metresAt(p.x,p.z));}
+   if(indoor||!p||Math.hypot(p.x-lastX,p.z-lastZ)<5)return;lastX=p.x;lastZ=p.z;const distance=b=>(b.x-p.x)**2+(b.z-p.z)**2;const nearest=bulbs.slice().sort((a,b)=>distance(a)-distance(b));pools.forEach((l,i)=>{if(nearest[i])l.position.copyFrom(nearest[i]);});}
+  return {trailer,tick,dispose(){sky?.sky.dispose();for(const [l,intensity] of borrowed)l.intensity=intensity;for(const light of pools)light.dispose();world.dispose();fill.dispose();for(const m of materials)m.dispose();for(const t of textures)t.dispose();scene.clearColor=prev.clear;scene.fogMode=prev.fog;scene.fogColor=prev.color;scene.fogDensity=prev.density;}};
  }
  root.VoidQuayFreightArt={build};
 })(globalThis);

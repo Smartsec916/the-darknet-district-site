@@ -26,3 +26,23 @@ test('the two-kilometre road carries a loaded rig around the bends and keeps it 
  const edge=freight.road(544,14);assert.equal(freight.deck(LOT,edge.x,edge.z,.38),false);
  assert.ok(freight.deck(LOT,freight.depot.x,freight.depot.z+18,1.46));
 });
+
+test('markers give remaining road metres to the next stop on each carriageway',()=>{
+ for(const s of freight.markerStations){
+  const west=freight.nextMarker(s,true),east=freight.nextMarker(s,false);
+  assert.ok(west.metres>0&&east.metres>0);assert.equal(west.label,'NEXT LOCATION');
+  assert.ok([760,1232,2000].includes(s+west.metres));assert.ok([0,760,1232].includes(s-east.metres));
+ }
+ assert.equal(freight.nextMarker(680,true).metres,80);
+ assert.equal(freight.nextMarker(840,false).metres,80);
+});
+
+test('stars fade by distance travelled on the bends, independently of the scene or travel direction',()=>{
+ let last=-1;
+ for(const p of freight.stations){
+  const s=freight.metresAt(p.x,p.z);assert.ok(Math.abs(s-p.s)<1e-6);
+  const alpha=freight.starVisibility(s);assert.ok(alpha>=last&&alpha<=1);last=alpha;
+ }
+ assert.equal(freight.starVisibility(0),0);assert.equal(freight.starVisibility(2000),1);
+ assert.ok(freight.starVisibility(800)>.4&&freight.starVisibility(800)<.6);
+});
