@@ -783,7 +783,7 @@ def clean_warflying(raw):
             raise ApiError('Invalid WarFlying record.')
         conf = r.get('conf') if r.get('conf') in ('partial', 'confirmed') else 'partial'
         stamp = lambda v: v if type(v) is int and 0 <= v <= 9007199254740991 else 0
-        places = [x for x in r.get('places', []) if isinstance(x, str) and re.fullmatch(r'[a-z0-9][a-z0-9:>-]{0,47}', x)][-6:] if isinstance(r.get('places'), list) else []
+        places = [x for x in r.get('places', []) if isinstance(x, str) and re.fullmatch(r'[a-z0-9][a-z0-9:>-]{0,63}', x)][-6:] if isinstance(r.get('places'), list) else []
         entry = {'c': r.get('c') if isinstance(r.get('c'), str) and len(r.get('c')) <= 24 else 'transmitter', 'f': stamp(r.get('f')), 'l': stamp(r.get('l')),
                  'k': r.get('k') if type(r.get('k')) is int and 0 < r.get('k') <= 1000000 else 1, 'conf': conf, 'places': places,
                  'p': 1 if conf == 'confirmed' and r.get('p') == 1 else 0, 'u': r.get('u') if r.get('u') in ('local', 'pending', 'uploaded') else 'local'}
@@ -796,7 +796,7 @@ def clean_warflying(raw):
     recent = trail.get('recent') if isinstance(trail.get('recent'), list) else []
     trail = {'linked': count(trail.get('linked')), 'unlinked': count(trail.get('unlinked')),
              'recent': [{'t': e['t'] if type(e.get('t')) is int and 0 <= e['t'] <= 9007199254740991 else 0,
-                         'place': e['place'] if isinstance(e.get('place'), str) and re.fullmatch(r'[a-z0-9][a-z0-9:>-]{0,47}', e['place']) else 'unknown',
+                         'place': e['place'] if isinstance(e.get('place'), str) and re.fullmatch(r'[a-z0-9][a-z0-9:>-]{0,63}', e['place']) else 'unknown',
                          'linked': 0 if e.get('linked') == 0 else 1} for e in recent if isinstance(e, dict)][-8:]}
     return {'version': 1, 'records': cleaned, 'autoUpload': raw.get('autoUpload') is not False, 'clock': clock if type(clock) is int and 0 <= clock <= 1000000000 else 0, 'trail': trail}
 def clean_relay(raw):

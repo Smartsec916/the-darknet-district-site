@@ -65743,7 +65743,7 @@
       "spawn"
     ]
   },
-  "revision": "d66dc06befce1e65",
+  "revision": "9f76436c1c6b64f3",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -88309,7 +88309,7 @@
     "void-runner/warflying-board.js": "38e3f8bd2f2619a8c847785517603ca24ba1a56a2950a65782b46aeb51ea0c5b",
     "void-runner/warflying-scan.js": "fdc27d22d70c12827d9deeac5ac751edb09699c81a99dd31cf3375d175654797",
     "void-runner/warflying-scanner.js": "065a91102a1090c014b56d1af9b41cdef0b6c8a6ce1ce9c376b055f476db71ca",
-    "void-runner/warflying.js": "9ac353d5efbd49b8be8ed4e86e714d96f9e1ed538474f74165ff0758ac1e8a1b",
+    "void-runner/warflying.js": "7add42c8589a85f55ed0e9437c3feab0b69c34be7a459da0414dc678e2e68b30",
     "void-runner/warp.js": "126f7b6704b56d0fa405ae43f43898a49e1eacb38e55008f4a3cc2c382163726",
     "void-runner/world-integration.js": "9130a9226cc8766455195a5e6a95ae92aae4490c658ae7c7626b4f063b0b80eb",
     "void-runner/world-map-editor.js": "58df0d2416818b911304afd77f5eda2faf34dd4796e60001019cb35a09e6cce0",

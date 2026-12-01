@@ -10,7 +10,7 @@
  const POINTS_PER_SOURCE=1;
  const limits={records:2000,places:6,text:48,sightingGap:60000,trail:8};
  const confidence=['partial','confirmed'],uploads=['local','pending','uploaded'];
- const placePattern=/^[a-z0-9][a-z0-9:>-]{0,47}$/;
+ const placePattern=/^[a-z0-9][a-z0-9:>-]{0,63}$/;
  // clock: seconds of play, which paces the leaderboard rivals.
  // trail: other pilots' sightings of the player's own ship, as uploaded to the Relay (§25).
  const freshTrail=()=>({linked:0,unlinked:0,recent:[]});

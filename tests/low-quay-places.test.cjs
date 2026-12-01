@@ -26,6 +26,6 @@ test('entering it: draft play and the Dev Tools jump land inside the club (the v
  for(const v of CL.VENUES)for(const id of [v.id,...P.NODES.filter(n=>n.parent===v.id).map(n=>n.id)])assert.ok(jumps.has(id),id+' is a jump destination');
 });
 test('the id fits the save formats (photo and trigger place ids) and no location id changed',()=>{
- for(const id of [...CL.VENUES.flatMap(V=>[V.id,...['floor','stage','alcove','kitchen','backstage'].map(r=>V.id+'-'+r)]),...LQ.STORES.map(s=>s.id)])assert.match(id,/^[a-z0-9][a-z0-9:>-]{0,47}$/,id);   // void_runner_api.py place pattern
+ for(const id of [...CL.VENUES.flatMap(V=>[V.id,...['floor','stage','alcove','kitchen','backstage'].map(r=>V.id+'-'+r)]),...LQ.STORES.map(s=>s.id),...P.jumpLocations('low-quay').map(n=>n.id)])assert.match(id,/^[a-z0-9][a-z0-9:>-]{0,63}$/,id);   // void_runner_api.py place pattern
  const man=JSON.parse(fs.readFileSync('void-runner/save-manifest.json','utf8'));assert.ok(man.locations.includes('low-quay'));assert.ok(man.systems.includes('stale'));
 });
