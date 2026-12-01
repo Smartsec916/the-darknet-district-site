@@ -185,7 +185,7 @@
  // Resolve only controls for the current objective, using the same photo checks as submission.
  function clickTargets(cur,device,missionSpeech){
   const all=selector=>Array.from(document.querySelectorAll(selector)).filter(el=>!el.disabled&&!el.closest('[hidden]'));
-  if(missionSpeech?.guideMission)return all(missionSpeech.guidePrimary?'#screen #speech-next':'#screen #speech-next, #screen [data-talk-choice]');
+  if(missionSpeech?.guideMission||missionSpeech?.offer?.mission)return all(missionSpeech.guidePrimary||missionSpeech.offer?'#screen #speech-next':'#screen #speech-next, #screen [data-talk-choice]');
   if(!cur?.mission||!cur.step)return [];
   const step=cur.step;
   if(root.VoidDeviceCamera?.active)return step.kind==='photo'?all('#pd-camera .pc-aperture, #pd-camera .pc-hint'):[];

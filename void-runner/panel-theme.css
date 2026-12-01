@@ -52,5 +52,20 @@ body :is(button, [role="button"], input[type="button"], input[type="submit"], .p
 }
 }
 
+/* Keep the guide inside the clipped frame, including on photo thumbnails. */
+@layer game-frame {
+  body :is(#screen, #personal-device) button.mission-click {
+    background: #412f13 !important;
+    border: 2px solid var(--mission-yellow, #ffd678) !important;
+    border-image: none !important;
+    color: var(--mission-yellow-text, #ffe7a8) !important;
+    box-shadow: inset 0 0 0 2px var(--mission-yellow, #ffd678) !important;
+  }
+  #personal-device button.mission-click img {
+    outline: 3px solid var(--mission-yellow, #ffd678);
+    outline-offset: -3px;
+  }
+}
+
 #dev-test-banner { color: #ffd27a; }
 #dev-test-banner[data-kind="draft"] { color: #ffb392; }

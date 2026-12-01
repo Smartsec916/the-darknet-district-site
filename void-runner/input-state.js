@@ -47,7 +47,7 @@
   const surfaces=[
     ['loading','#district-transition,#milked-transition,#vr-transition,#gate-transit,#landing-seq'],
     ['menu','dialog[open],#dev-balance,#keymap,#personal-hud,#mission-log,#character-creator'],
-    ['device','#personal-device.open,#pd-callpill,#pod-music-input'],
+    ['device','#personal-device.open,#pod-music-input'],
     ['vr','#vr-menu'],
     ['store','#trade-window,#trade-toast:has(button),.pod-vend,#shop-here:has(button)'],
     ['activity','#milked-studio-request-panel,#arcade-play'],
