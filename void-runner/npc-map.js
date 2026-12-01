@@ -19,7 +19,8 @@
   // Dax currently has an interior-only runtime; do not offer unsupported city map choices.
   if(o.npc==='dax')o.area='district';
   if(typeof o.center==='number'){const m=(o.markers||[]).find(q=>q.drag)||(o.route||[])[0];o.center={x:o.center,z:m?m.z:null};}if(!o.zoom)o.zoom=o.area==='avenue'?'pair':'all';
-  let data=X().mapData(o.area,o.npc);
+  const loadData=()=>o.mapData||X().mapData(o.area,o.npc);
+  let data=loadData();
   const wrap=document.createElement('div');wrap.className='npcmap';wrap.dataset.npcMap='1';
   const bar=document.createElement('div');bar.className='npcmap-bar';
   const areaSel=document.createElement('select');areaSel.setAttribute('aria-label','Which area the map shows');areaSel.dataset.npcMapArea='1';for(const a of data.areas.filter(a=>o.npc!=='dax'||a.id==='district'))areaSel.append(new Option(a.name,a.id));areaSel.value=data.area;
@@ -27,6 +28,7 @@
   const pan=document.createElement('input');pan.type='range';pan.step='1';pan.setAttribute('aria-label','Move the map east or west');
   const panZ=document.createElement('input');panZ.type='range';panZ.step='1';panZ.setAttribute('aria-label','Move the map north or south');
   const tip=document.createElement('span');tip.className='me-small';tip.textContent='Pick the area, then click the green ground to place. Drag a marker to move it; drag its small round handle to turn which way she faces.';
+  if(o.mapData)tip.textContent=o.onPick?'Click to set the position or drag the marker to adjust it.':'';
   bar.append(areaSel,zoomSel,pan,panZ,tip);
   const cv=document.createElement('canvas');cv.className='npcmap-canvas';cv.setAttribute('role','img');cv.tabIndex=0;
   const read=document.createElement('div');read.className='me-small npcmap-read';
@@ -80,7 +82,7 @@
     if(Number.isFinite(m.yaw)){const hx=x+Math.sin(m.yaw)*Math.max(18,1.3*k),hy=y-Math.cos(m.yaw)*Math.max(18,1.3*k);c.strokeStyle='#fff';c.beginPath();c.moveTo(x,y);c.lineTo(hx,hy);c.stroke();if(m.facing){c.fillStyle='#fff';c.beginPath();c.arc(hx,hy,5,0,7);c.fill();}}
     if(m.label){c.font='11px ui-monospace,monospace';c.fillStyle='#fff';c.fillText(m.label,x+r+3,y-r);}c.globalAlpha=1;}
    const elsewhere=[...(o.markers||[]).filter(m=>m.drag),...(o.route||[]).slice(0,1)].map(p=>AR()&&AR().areaOf(p)).filter(a=>a&&a!==data.area);
-   if(elsewhere.length){c.fillStyle='#ffd34d';c.font='12px ui-monospace,monospace';c.fillText('Her spot is in '+AR().get(elsewhere[0]).name+': pick it in the area list to see it.',8,H-8);}
+   if(!o.mapData&&elsewhere.length){c.fillStyle='#ffd34d';c.font='12px ui-monospace,monospace';c.fillText('Her spot is in '+AR().get(elsewhere[0]).name+': pick it in the area list to see it.',8,H-8);}
   }
   // the line under the map survives the editor drawing itself again after a placement (the next map shows it for a few seconds)
   const say=t=>{note.textContent=t||'';root.VoidNPCMap.lastNote={text:t||'',at:Date.now(),npc:o.npc||null};};
@@ -103,13 +105,13 @@
    const lockWas=o.lock;if(d.kind==='point'&&(o.route||[]).length<=1)o.lock=null;   // the only point of a route may go anywhere
    const src=d.kind==='marker'?d.m:o.route[d.i],q=place(src.x,src.z);o.lock=lockWas;
    if(!q){src.x=d.x0;src.z=d.z0;draw();return;}src.x=q.x;src.z=q.z;if(d.kind==='marker')o.onDrag?.(d.m.id,q.x,q.z);else o.onPoint?.(d.i,q.x,q.z);};
-  areaSel.onchange=()=>{o.area=areaSel.value;o.center=null;data=X().mapData(o.area,o.npc);if(o.zoom==='pair'&&o.area!=='avenue')o.zoom='all';zooms();say('');draw();o.onArea?.(o.area);};
-  zoomSel.onchange=()=>{o.zoom=zoomSel.value;if(o.zoom!=='all'&&!o.center){const m=(o.markers||[]).find(q=>AR()&&AR().areaOf(q)===data.area)||(o.route||[])[0];o.center=m?{x:m.x,z:m.z}:null;}draw();};
+  areaSel.onchange=()=>{o.area=areaSel.value;o.center=null;data=loadData();if(o.zoom==='pair'&&o.area!=='avenue')o.zoom='all';zooms();say('');draw();o.onArea?.(o.area);};
+  zoomSel.onchange=()=>{o.zoom=zoomSel.value;if(o.zoom!=='all'&&!o.center){const m=(o.markers||[]).find(q=>o.mapData||(AR()&&AR().areaOf(q)===data.area))||(o.route||[])[0];o.center=m?{x:m.x,z:m.z}:null;}draw();};
   pan.oninput=()=>{o.center={...(o.center||{}),x:Number(pan.value),z:o.center&&Number.isFinite(o.center.z)?o.center.z:Number(panZ.value)};draw();};
   panZ.oninput=()=>{o.center={...(o.center||{}),z:Number(panZ.value),x:o.center&&Number.isFinite(o.center.x)?o.center.x:Number(pan.value)};draw();};
   const ro=root.ResizeObserver?new ResizeObserver(()=>draw()):null;ro?.observe(wrap);
   setTimeout(draw,0);
-  const api={el:wrap,draw,set(n){o={...o,...n};if(typeof o.center==='number')o.center={x:o.center,z:null};if(n.area&&n.area!==data.area){data=X().mapData(o.area,o.npc);areaSel.value=data.area;zooms();}draw();},get opts(){return o;},get area(){return data.area;},toWorld:(a,b)=>({x:wx(a),z:wz(b)}),toScreen:(x,z)=>({x:px(x),y:py(z)}),canvas:cv,say};cv.npcMap=api;   // tests and the guide reach the map from its canvas
+  const api={el:wrap,draw,set(n){o={...o,...n};if(typeof o.center==='number')o.center={x:o.center,z:null};if(n.area&&n.area!==data.area){data=loadData();areaSel.value=data.area;zooms();}draw();},get opts(){return o;},get area(){return data.area;},toWorld:(a,b)=>({x:wx(a),z:wz(b)}),toScreen:(x,z)=>({x:px(x),y:py(z)}),canvas:cv,say};cv.npcMap=api;   // tests and the guide reach the map from its canvas
   return api;
  }
  root.VoidNPCMap={create,ZOOMS};

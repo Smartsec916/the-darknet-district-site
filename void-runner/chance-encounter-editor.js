@@ -273,10 +273,11 @@
    const setup=element('details');setup.append(element('summary','Playtest starting position'));host.append(setup);
    const coords={},marker=()=>({id:'player',x:g.playtest.x,z:g.playtest.z,yaw:g.playtest.yaw,color:'#4debd5',label:'Player start',drag:true,facing:true});
    let map;
+   const sceneMap=g.cast&&root.VoidQuayLocationMaps?.editorData(g.playtest.scene);
    const updateStart=changes=>{
     Object.assign(g.playtest,changes);
     for(const [key,value] of Object.entries(changes))if(coords[key])coords[key].value=value;
-    map?.set({area:g.playtest.quarter,markers:[marker()]});mark();
+    map?.set({area:sceneMap?.area||g.playtest.quarter,markers:[marker()]});mark();
    };
    for(const [key,label] of [['x','East / west'],['z','North / south'],['yaw','Facing (radians)'],['pitch','Camera pitch'],['delaySeconds','Activation delay (seconds)']]){
     coords[key]=field(['x','z'].includes(key)?props:setup,label,input(g.playtest[key],v=>updateStart({[key]:v}),'number'));
@@ -288,8 +289,8 @@
     if(loc.area==='street'&&loc.quarter)g.conditions.quarter=loc.quarter;
    }));
    setup.addEventListener('toggle',()=>{
-    if(!setup.open||map||!root.VoidNPCMap||(g.cast&&g.playtest.scene!=='sacramento'))return;
-    map=root.VoidNPCMap.create({npc:null,area:g.playtest.quarter,markers:[marker()],selected:'player',
+    if(!setup.open||map||!root.VoidNPCMap||(g.cast&&g.playtest.scene!=='sacramento'&&!sceneMap))return;
+    map=root.VoidNPCMap.create({npc:null,mapData:sceneMap,area:sceneMap?.area||g.playtest.quarter,markers:[marker()],selected:'player',
      onArea:quarter=>{g.playtest.quarter=g.conditions.quarter=quarter;mark();},onPick:(x,z)=>updateStart({x,z}),
      onDrag:(_,x,z)=>updateStart({x,z}),onFacing:(_,yaw)=>updateStart({yaw})});
     setup.append(map.el);

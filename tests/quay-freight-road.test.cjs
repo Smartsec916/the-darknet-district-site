@@ -181,6 +181,10 @@ test('coastal map and editor destinations refer to the same registered walking s
   assert.equal(encounters.castLocations[entry.id],entry.name);
   assert.equal(places.node(entry.id).enter.walk,entry.id);
   const model=maps.space(entry.id).model();
+  const editor=maps.editorData(entry.id);
+  assert.deepEqual(editor.view,model.bounds);
+  assert.deepEqual(editor.shops,model.pois);
+  assert.equal(editor.walk.length,model.streets.length);
   for(const p of model.pois){
    const node=places.node(p.id);
    assert.equal(node.enter.walk,entry.id);

@@ -61,7 +61,15 @@
  }
  const scenes=ids.map(scene=>({id:scene,name:names[scene],parent:'low-quay',level:'area',scene,whole:true,src:'quay-freight-road.js',
   enter:{location:'low-quay',walk:scene,spawn:F.layout(scene).spawn}}));
- const api={names,scenes,places,points,space,floorAt};
+ function editorData(scene){
+  const map=scene===city?root.VoidLowQuay?.mapSpace:names[scene]?space(scene):null;
+  if(!map)return null;
+  const model=map.model(),rect=({rect:[x0,x1,z0,z1]})=>({x0,x1,z0,z1});
+  return {area:scene,name:map.name,view:model.bounds,areas:[{id:scene,name:map.name}],
+   floors:model.buildings.map(rect),walk:model.streets.map(rect),shops:model.pois,
+   roads:[],no:[],gates:[],ledges:[],obstacles:[],posts:[],labels:[]};
+ }
+ const api={names,scenes,places,points,space,floorAt,editorData};
  if(node)module.exports=api;else{
   root.VoidQuayLocationMaps=api;
   for(const id of ids)root.VoidExplorationData.locations[id].mapSpace=id;
