@@ -3,7 +3,7 @@ const freight=require('../void-runner/quay-freight-road.js'),city=require('../vo
 const explorer=require('../void-runner/exploration-controller.js'),vehicles=require('../void-runner/vehicle-rules.js');
 
 test('the west warehouse gate and each return door land on walkable ground',()=>{
- const places=new Map([['planet-low-quay',city.layout()],...[freight.LOT,freight.HUB,freight.WEST].map(id=>[id,freight.layout(id)])]);
+ const places=new Map([['planet-low-quay',city.layout()],...[...freight.sectorIds,freight.HUB].map(id=>[id,freight.layout(id)])]);
  const entry=places.get('planet-low-quay').interactions.find(i=>i.id==='west-apron-gate');
  assert.equal(entry.to,freight.LOT);
  for(const place of places.values())for(const door of place.interactions.filter(i=>i.action==='quay-freight-door')){
@@ -45,4 +45,24 @@ test('stars fade by distance travelled on the bends, independently of the scene 
  }
  assert.equal(freight.starVisibility(0),0);assert.equal(freight.starVisibility(2000),1);
  assert.ok(freight.starVisibility(800)>.4&&freight.starVisibility(800)<.6);
+});
+
+test('both fork approaches fit a loaded rig and cross only their own inspection lane',()=>{
+ const loaded={...vehicles.RIG_SPEC,circles:[-13.6,-12,-10,-8,-6,...vehicles.RIG_SPEC.circles]};
+ const main=freight.layout(freight.WEST);
+ for(const b of freight.branches){
+  const out=main.interactions.find(i=>i.to===b.sector),back=freight.layout(b.sector).interactions[0];
+  assert.equal(back.to,freight.WEST);
+  for(const dir of [-1,1])for(let s=24;s<b.length-24;s+=4){
+   const id=s<b.check?freight.WEST:b.sector,p=b.at(s,dir*4);
+   assert.equal(vehicles.collides(p.x,p.z,b.yaw+(dir<0?Math.PI:0),{inBounds:(x,z,r)=>freight.deck(id,x,z,r)},loaded),false,b.key+' '+s);
+  }
+  assert.ok(freight.atInspection(out,b.at(b.check,5)));assert.ok(!freight.atInspection(out,b.at(b.check,20)));
+  assert.ok(!freight.atInspection(back,b.at(b.check+24)));
+ }
+ // A quarter circle from the westbound lane into the northbound lane.
+ for(let deg=0;deg<=90;deg++){
+  const a=deg*Math.PI/180,r=16,x=freight.end.x+4+r*(1-Math.sin(a)),z=freight.end.z+4+r*(1-Math.cos(a));
+  assert.equal(vehicles.collides(x,z,-Math.PI/2+a,{inBounds:(x,z,r)=>freight.deck(freight.WEST,x,z,r)},loaded),false,'turn '+deg);
+ }
 });

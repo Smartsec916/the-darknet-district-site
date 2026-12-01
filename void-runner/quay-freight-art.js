@@ -119,10 +119,10 @@
    const a=B.Matrix.Compose(new B.Vector3(w,h,d),B.Quaternion.RotationYawPitchRoll(ry,0,rz),new B.Vector3(x,y,z));
    batches.get(key).matrices.push(...a.m);
   }
-  function sign(text,x,y,z,w,h,yaw=0){
+  function sign(text,x,y,z,w,h,yaw=0,largeType=false){
    const t=new B.DynamicTexture(text,{width:1024,height:192},scene,false),c=t.getContext();textures.push(t);
    c.fillStyle='#18212a';c.fillRect(0,0,1024,192);c.fillStyle='#ef953e';c.fillRect(12,14,14,164);
-   c.fillStyle='#dfddd0';c.font='bold 72px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(text,522,96,955);t.update();
+   c.fillStyle='#dfddd0';c.font=largeType?'bold 156px sans-serif':'bold 72px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(text,522,96,955);t.update();
    const m=new B.StandardMaterial(text,scene);materials.push(m);m.emissiveTexture=t;m.diffuseTexture=t;m.disableLighting=true;m.backFaceCulling=false;
    const p=B.MeshBuilder.CreatePlane(text,{width:w,height:h,sideOrientation:B.Mesh.DOUBLESIDE},scene);p.position.set(x,y,z);p.rotation.y=yaw;p.parent=world;p.material=m;
   }
@@ -196,13 +196,14 @@
    for(const z of [3,5])for(const y of [.65,1.95])box(copper,6,y,z,3,1.2,1.8);
    sign('INBOUND MANIFESTS',-5,3.4,8.9,7,.9);box(glass,-5,2.5,8.93,8,2,.09);
   }
-  if(indoor)hall();else{
-   if(lot)apron();
-   const first=lot?0:A.CHECK-32,last=lot?A.CHECK+32:A.LENGTH,pts=A.stations.filter(p=>p.s>=first&&p.s<=last);
+  function buildRoad(pts,branch){
+   const first=pts[0].s,last=pts.at(-1).s,at=branch?.at||A.road;
    // The old industrial shoreline runs below the viaduct. Gantry cranes and
    // tank farms give the unlit water a visible scale from the driver's seat.
    for(let s=first+96;s<last;s+=144){
-    const p=A.road(s),side=(s-first)%288===96?1:-1,shore=p.z+side*(105+rand()*48),top=-10+rand()*18;
+    if(branch&&s<200)continue;
+    const p=at(s),side=(s-first)%288===96?1:-1,shore=p.z+(branch?.dz?0:side*(105+rand()*48)),top=-10+rand()*18;
+    if(branch?.dz)p.x+=side*(105+rand()*48);
     box(dark,p.x,-28,shore,110,26,45);box(steel,p.x,-14,shore,48,5,18);
     for(const offset of [-14,14]){box(steel,p.x+offset,(top-14)/2,shore,2.1,top+14,3);
      box(amber,p.x+offset,top+1.7,shore,.4,.35,.48);}
@@ -210,21 +211,21 @@
     for(let j=0;j<6;j++)box(steel,p.x-18+j*6,top+1.6,shore,3.8,.38,2.3);
     box(steel,p.x+16,top-4,shore,.17,8,.18);box(copper,p.x+16,top-8,shore,3.4,.9,2.2);
    }
-   const middle=pts[Math.floor(pts.length/2)];box(water,middle.x,-43,middle.z,last-first+900,.6,900);
+
    for(let i=0;i<pts.length-1;i+=16){
     const span=pts.slice(i,i+17),dashEnds=[];
     for(let j=0;j<span.length-1;j+=2){const a=span[j],b=span[j+1];for(const t of [.1875,.8125])dashEnds.push({x:a.x+(b.x-a.x)*t,z:a.z+(b.z-a.z)*t,nx:a.nx,nz:a.nz,s:a.s+8*t});}
     if(dashEnds.length)strip(dashEnds,-.35,.35,.016,halo,true);
     strip(span,-10,10,0,roadSeal);
     for(const n of [-1,1]){
-     strip(span,n*8.5-.35,n*8.5+.35,.015,halo);
-     strip(span,n*8.5-.09,n*8.5+.09,.032,line);
+     const edge=span.filter(p=>!(n===1&&id===A.WEST&&((!branch&&p.s>A.LENGTH-24)||(branch?.key==='straight'&&p.s<24))));
+     if(edge.length>1){strip(edge,n*8.5-.35,n*8.5+.35,.015,halo);strip(edge,n*8.5-.09,n*8.5+.09,.032,line);}
     }
    }
    pts.forEach((p,i)=>{
-    if(A.markerStations.has(p.s))for(const dir of [-1,1]){
-     const marker=A.nextMarker(p.s,dir===1);if(!marker)continue;
-     const place=A.road(p.s,dir*11.4),yaw=Math.atan2(-p.nz*dir,p.nx*dir);
+    if(branch?(p.s>0&&p.s<branch.check&&(p.s%200===0||p.s===branch.check-80)):A.markerStations.has(p.s))for(const dir of [-1,1]){
+     const marker=branch?{label:'NEXT LOCATION',metres:dir===1?branch.check-p.s:p.s}:A.nextMarker(p.s,dir===1);if(!marker)continue;
+     const place=at(p.s,dir*11.4),yaw=Math.atan2(-p.nz*dir,p.nx*dir);
      box(steel,place.x,1.45,place.z,.15,2.9,.2,yaw);
      sign(marker.label+'   '+marker.metres+' m',place.x,3.4,place.z,5.4,1.02,yaw);
     }
@@ -233,14 +234,48 @@
     if(i%2===0)box(line,cx,.034,cz,.22,.038,5,angle);
     for(const n of [-1,1]){
      if(lot&&n===1&&Math.abs(p.s-760)<44)continue;
+     if(id===A.WEST&&n===1&&((!branch&&p.s>=A.LENGTH-24)||(branch?.key==='straight'&&p.s<24)))continue;
+     if(branch?.dz&&id===A.WEST&&p.s<16)continue;
+     if(branch&&id===branch.sector&&p.s>=branch.length-64)continue;
      const ex=cx+n*(p.nx+q.nx)*4.93,ez=cz+n*(p.nz+q.nz)*4.93;
      box(concrete,ex,.48,ez,.45,.96,8.19,angle);box(steel,ex,1,ez,.32,.16,8.19,angle);
     }
-    if(p.s%48===0){const n=p.s%96===0?1:-1;lamp(p.x+n*p.nx*9.8,p.z+n*p.nz*9.8,Math.atan2(-n*p.nx,-n*p.nz));}
+    if(p.s%48===0&&!(branch&&p.s<24)){const n=p.s%96===0?1:-1;lamp(p.x+n*p.nx*9.8,p.z+n*p.nz*9.8,Math.atan2(-n*p.nx,-n*p.nz));}
     if(p.s%64===0){box(concrete,p.x,-4,p.z,16,3.7,3.2,angle);for(const n of [-1,1])box(concrete,p.x+n*p.nx*5,-24,p.z+n*p.nz*5,2.7,39,3.6,angle);}
    });
-   portal(A.gate.x,A.gate.z,19,'VEHICLE INSPECTION',true);
-   if(!lot){box(concrete,A.end.x,.78,A.end.z,.8,1.56,20);sign('END OF CAUSEWAY',A.end.x,3,A.end.z,7,.9,-Math.PI/2);}
+  }
+  if(indoor)hall();else{
+   // One water plane covers both arms of the fork without overlapping surfaces.
+   const basinCenter=lot?A.road(600):A.end;box(water,basinCenter.x,-43,basinCenter.z+220,3100,.6,2400);
+   if(lot)apron();
+   if(lot||id===A.WEST){
+    buildRoad(A.stations.filter(p=>p.s>=(lot?0:A.CHECK-32)&&p.s<=(lot?A.CHECK+32:A.LENGTH)));
+    portal(A.gate.x,A.gate.z,19,'VEHICLE INSPECTION',true);
+   }
+   if(id===A.WEST){
+    // Wider pavement at the throat clears the inside swing of a container rig.
+    box(roadSeal,A.end.x,-.22,A.end.z+3,48,.4,26);
+    for(const side of [-1,1]){
+     box(concrete,A.end.x+side*17,.48,A.end.z+16,14,.96,.45);
+     box(concrete,A.end.x+side*24,.48,A.end.z+13,.45,.96,6);
+    }
+    const x=A.end.x+32,z=A.end.z+9.6;
+    box(steel,x,2.9,z,.24,5.8,.24);sign('01  →',x,6.6,z,6.8,1.65,-Math.PI/2,true);
+   }
+   for(const b of A.branches){
+    if(id!==A.WEST&&id!==b.sector)continue;
+    const beyond=id===b.sector,start=beyond?b.check-32:(b.dz?8:0),finish=beyond?b.length:b.check+32;
+    buildRoad(b.stations.filter(p=>p.s>=start&&p.s<=finish),b);
+    const gate=b.at(b.check);portal(gate.x,gate.z,19,'VEHICLE INSPECTION',!b.dz);
+    if(beyond){
+     const bay=b.at(b.length-32);box(concrete,bay.x,-1.18,bay.z,46,2.24,64,b.yaw);
+     for(const side of [-1,1]){
+      const a=b.at(b.length-32,side*22.9);box(concrete,a.x,.52,a.z,.45,1.04,64,b.yaw);
+      const wall=b.at(b.length-64,side*16.5);box(concrete,wall.x,.52,wall.z,13,1.04,.42,b.yaw);
+     }
+     const stop=b.at(b.length);box(concrete,stop.x,.52,stop.z,46,1.04,.45,b.yaw);
+    }
+   }
   }
   for(const [key,{m,matrices}] of batches){
    const mesh=B.MeshBuilder.CreateBox(key,{size:1},scene);mesh.parent=world;mesh.material=m;mesh.isPickable=false;
