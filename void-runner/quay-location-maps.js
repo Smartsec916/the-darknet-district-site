@@ -6,7 +6,7 @@
  const city='planet-low-quay',[green,solar]=F.railway.stations,[straight,north]=F.branches,H=F.highlands;
  const names={[F.LOT]:'West Quay Freight Parking',[F.WEST]:'West Causeway Junction',[F.HUB]:'West Quay Receiving Hub',
   [straight.sector]:'Westbound Freight Causeway',[north.sector]:'Route 01 / Greenhouse',[H.island]:'Solar Highlands',[H.sea]:'Outer Sea Causeway',
-  [F.returning.west]:'Low Quay Return Causeway / West Span',[F.returning.east]:'Low Quay Return Causeway / East Span',[H.warehouse]:'High Quay Freight Terminal','high-quay-city':'High Quay','high-quay-rail-security':'High Quay Rail Customs','high-quay-station':'High Quay Central Station',
+  [F.returning.west]:'Low Quay Return Causeway / West Span',[F.returning.east]:'Low Quay Return Causeway / East Span',[H.warehouse]:'High Quay Freight Terminal','high-quay-city':'High Quay City Streets','high-quay-rail-security':'High Quay Rail Customs','high-quay-station':'High Quay Central Station',
   [green]:'Greenhouse Rail Station',[solar]:'Solar Panel Rail Station'};
  const places=[];
  const definitions=new Map(Object.keys(names).map(id=>[id,F.layout(id)]));
@@ -74,7 +74,7 @@
   const [x0,x1,z0,z1]=bounds;
   return {id:scene,name:names[scene],publicMap:true,bounds,model:()=>({bounds:{x0,x1,z0,z1},pois,streets,buildings,walls:{street:[]},rail})};
  }
- const scenes=ids.map(scene=>({id:scene,name:names[scene],parent:scene.startsWith('high-quay-')&&scene!=='high-quay-city'?'high-quay-city':'low-quay',level:'area',scene,whole:true,src:'quay-freight-road.js',
+ const scenes=ids.map(scene=>({id:scene,name:names[scene],parent:scene.startsWith('high-quay-')?'high-quay':'low-quay',level:'area',scene,whole:true,src:'quay-freight-road.js',
   enter:{location:'low-quay',walk:scene,spawn:F.layout(scene).spawn}}));
  function editorData(scene){
   const map=scene===city?root.VoidLowQuay?.mapSpace:names[scene]?space(scene):null;
