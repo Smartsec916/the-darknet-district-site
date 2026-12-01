@@ -50,3 +50,14 @@ test('the booth dancers occupy their assigned sides and are staggered on each si
   ["Shine","Cobalt","Six","Copper","Slate","Drift","Rivet","Jet","Alloy","Flint","Voltage","Indigo","Onyx","Mia","Dahlia","Fuchsia","Lumen","Velvet","Cherry","Glow","Zinnia","Chrome","Prism","Orchid","Rouge","Satin"].map((name,i)=>[name,'lq-window-'+String(i+1).padStart(2,'0'),i<13?'west':'east']));
  assert.equal(new Set(CO.WINDOW_DANCERS.map(d=>d.phase)).size,dancers.length);
 });
+
+test('all twelve booths admit a player from their designated aisle and block passage through the curved back',()=>{
+ for(const t of CO.TABLES){
+  const side=Math.sign(t.x-LQ.AXIS),inner=Math.abs(t.x-LQ.AXIS)===8;
+  const opening=inner?-side:side;
+  assert.equal(CO.boothOpening(t),opening);
+  for(const offset of [1.2,2,3,4])assert.ok(can(t.x+opening*offset,t.z));
+  assert.ok(blocked(t.x-opening*2.35,t.z));
+ }
+ for(const s of CO.STANDS)assert.ok(can(s.x+Math.sin(s.yaw)*1.6,s.z));
+});

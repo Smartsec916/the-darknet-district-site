@@ -252,3 +252,32 @@ test('coastal map and editor destinations refer to the same registered walking s
   }
  }
 });
+
+test('loaded trucks have continuous lane clearance in both directions along the trunk, both branches and the return causeway',()=>{
+ const {highlands:h,returning:r,branches:[west,north]}=freight;
+ const rooms=new Map(freight.sectorIds.map(id=>[id,freight.layout(id)]));
+ const truck={...vehicles.RIG_SPEC,circles:[-13.6,-12,-10,-8,-6,...vehicles.RIG_SPEC.circles]};
+ function sector(s,start,gates){return gates.reduce((id,g)=>s>=g.s?g.to:id,start);}
+ function verify(name,start,end,at,room){
+  for(let s=start;s<=end;s+=2)for(const dir of [-1,1]){
+   const p=at(s,dir*4),ahead=at(s+1,dir*4),loc=rooms.get(room(s));
+   const yaw=Math.atan2(ahead.x-p.x,ahead.z-p.z)+(dir<0?Math.PI:0);
+   assert.equal(vehicles.collides(p.x,p.z,yaw,{inBounds:loc.walkable,solids:loc.solids},truck),false,name+' '+s+' m, direction '+dir);
+  }
+ }
+ const trunk=(s,side)=>{
+  const i=Math.min(Math.floor(s/8),freight.stations.length-2),a=freight.road(i*8,side),b=freight.road((i+1)*8,side),t=s/8-i;
+  return {x:a.x+t*(b.x-a.x),z:a.z+t*(b.z-a.z)};
+ };
+ verify('main approach',0,2000,trunk,s=>s<freight.CHECK?freight.LOT:freight.WEST);
+ verify('west fork',0,west.check,west.at,()=>freight.WEST);
+ // The quarter-circle junction test above covers the turn up to the northbound straight.
+ verify('north fork',20,north.length-18,north.at,s=>s<north.check?freight.WEST:north.sector);
+ verify('solar to High Quay',0,h.end-18,h.at,s=>sector(s,west.sector,h.gates));
+ verify('southern return',18,r.length-18,r.at,s=>sector(s,h.warehouse,r.gates));
+ for(const loc of rooms.values())for(const gate of loc.interactions.filter(i=>i.axis)){
+  assert.ok(freight.atInspection(gate,{x:gate.position[0],z:gate.position[2]}));
+  const dest=rooms.get(gate.to);
+  assert.equal(vehicles.collides(gate.spawn[0],gate.spawn[2],gate.yaw,{inBounds:dest.walkable,solids:dest.solids},truck),false,gate.id+' arrival');
+ }
+});
