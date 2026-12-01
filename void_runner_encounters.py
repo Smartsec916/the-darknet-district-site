@@ -204,9 +204,12 @@ def validate(graph):
     for field in ('fromMinute','toMinute'):
         if not _int(conditions.get(field, 0), 0, 1439):
             raise DraftError('Choose the eligible time of day.')
-    for field in ('requiredItems','requiredDoors','requiredNPCs','requiredFlags'):
+    for field in ('requiredItems','requiredDoors','requiredNPCs','requiredFlags','blockedMissions'):
         values = conditions.get(field, [])
         if not isinstance(values,list) or len(values)>32 or not all(_plain(v,100) and v for v in values):
+            raise DraftError('Check '+field+'.')
+    for field in ('oncePerEntry', 'consumeOnApproach'):
+        if field in conditions and not isinstance(conditions[field], bool):
             raise DraftError('Check '+field+'.')
     start = graph.get('playtest')
     if not isinstance(start, dict) or not all(_num(start.get(k), -100000, 100000) for k in ('x', 'z')):
@@ -326,7 +329,9 @@ def validate(graph):
                 raise DraftError('Choose a registered residential entrance for the cast.')
             door = items.inventory()['apartments']['doors'].get(visit['door'], {})
             if (door.get('family') != 'city' or not _int(visit.get('slot'), 0, 9)
-                    or start.get('scene') != 'planet-low-quay' or door.get('quarter') != 'low-quay'):
+                    or not ((start.get('scene') == 'planet-low-quay' and door.get('quarter') == 'low-quay')
+                            or (start.get('scene') == 'sacramento' and door.get('quarter') != 'low-quay'
+                                and door.get('quarter') == start.get('quarter')))):
                 raise DraftError('Choose a residential unit reachable from the encounter.')
         by_id[node['id']] = node
     if not identifier(graph.get('start')) or graph['start'] not in by_id:
@@ -367,7 +372,7 @@ def validate(graph):
 def refs(db):
     return db.collection('vr_chance_encounters')
 
-BUILTIN_CAST = ('street-tacos', 'street-meat')
+BUILTIN_CAST = ('street-tacos', 'street-meat', 'no-strings')
 
 
 def cast_seed(identity):
@@ -588,6 +593,12 @@ def opportunity(db, uid, body, *, inspect_only=False, admin_session=False):
         record = dict(history) if admin_session else ref.get(transaction=tx).to_dict() or {}
         if not admin_session and retire_expired(db, tx, uid, ref, record, inspect_only=inspect_only):
             return {'active': False, 'reason': 'Previous encounter keycard expired.'}
+        campaign = ({'save': {'story': {'flags': sandbox.get('flags', {})}, 'universe': {'missions': sandbox.get('missions', {})}}}
+                    if admin_session else db.collection('vr_players').document(items._tag(uid)).get(transaction=tx).to_dict() or {})
+        if cond.get('blockedMissions'):
+            missions = (campaign.get('save') or {}).get('universe', {}).get('missions', {})
+            if any(missions.get(key, {}).get('acquired') and not missions[key].get('completed') for key in cond['blockedMissions']):
+                return {'active': False, 'reason': 'A blocking mission is active.'}
         if record.get('stage') in ('activated', 'dropped', 'collected'):
             if inspect_only:
                 return {'active':True, 'reason':'An existing run can resume.', 'stage':record['stage']}
@@ -597,8 +608,6 @@ def opportunity(db, uid, body, *, inspect_only=False, admin_session=False):
             return {'active':False, 'reason':f'Already completed {scope}. Repeat visits are disabled.'}
         if now < record.get('next', 0):
             return {'active':False, 'next':record['next'], 'reason':'Waiting for the saved interval or cooldown.'}
-        campaign = ({'save': {'story': {'flags': sandbox.get('flags', {})}, 'universe': {'missions': sandbox.get('missions', {})}}}
-                    if admin_session else db.collection('vr_players').document(items._tag(uid)).get(transaction=tx).to_dict() or {})
         trigger = cond.get('startTrigger', {})
         event = body.get('startEvent')
         if not (trigger.get('alsoRandom') is True and event is None) and not start_trigger_ready(trigger, event, campaign, record):

@@ -743,7 +743,7 @@
   const figures=[...run.cast.values()],location=walkingLocation;
   const plans=figures.map((figure,index)=>{
    const start=figure.parent.position,target=destinations[index];
-   const route=root.VoidNPCEscort.gridRoute(start,target,location.solids,{radius:.32,grid:.5,pad:14});
+   const route=root.VoidNPCEscort.gridRoute(start,target,location.solids,{radius:.32,grid:.5,pad:visit&&location.area==='street'?32:14});
    if(!route?.length||Math.hypot(route.at(-1).x-target.x,route.at(-1).z-target.z)>.7)
     throw Error('No clear walking route for '+figure.name+'.');
    const walkingHome=run.cast.has('sugar')&&run.cast.has('spice')||run.cast.has('sterling')&&run.cast.has('dash');
@@ -752,6 +752,7 @@
    return {figure,route,index:0,clip:null,delay:spice ? .48 : 0,pace,phase:spice ? .43 : 0};
   });
   let last=performance.now(),waiting=false,nextReminder=0;
+  let reminders=[];
   while(plans.some(plan=>plan.index<plan.route.length)){
    run.signal.throwIfAborted();
    if(walkingLocation!==location)throw new DOMException('Left the walking route','AbortError');
@@ -786,8 +787,10 @@
     if(distance<=step)plan.index++;
    }
    if(waiting&&now>=nextReminder&&visit.waitExchanges?.length){
+    if(!reminders.length)reminders=visit.waitExchanges.slice();
+    const pick=reminders.splice(Math.floor(Math.random()*reminders.length),1);
     await lines(run,'escort-wait','escort-wait',run.signal,announce,
-     root.VoidChanceEncounter.castExchange(run.graph,{exchanges:visit.waitExchanges}));
+     root.VoidChanceEncounter.castExchange(run.graph,{exchanges:pick}));
     nextReminder=performance.now()+visit.reminderSeconds*1000;
    }
    await delay(25,run.signal);
@@ -796,7 +799,7 @@
  }
  async function visitCastHome(run,visit){
   const A=root.VoidApartments,door=A.door(visit.door);
-  if(!door||door.scene!==walkingLocation.id)throw Error('The assigned apartment entrance is unavailable in this build.');
+  if(!door||(door.scene||'neochinatown')!==walkingLocation.id)throw Error('The assigned apartment entrance is unavailable in this build.');
   const rows=A.addressRegistry([...(root.VoidMainStory?.trees?.()||[]),...(root.VoidLiveContent?.env?.trees||[])],
    {...A.districtPair,...root.VoidLiveContent?.env?.characters});
   const occupied=A.open().filter(home=>home.door===door.id);
@@ -1111,6 +1114,7 @@
      if(dist(a,targets[1])+dist(b,targets[0])<dist(a,targets[0])+dist(b,targets[1]))targets.reverse();
     }
     await walkCast(run,targets);
+    if(run.graph.conditions.consumeOnApproach){const end=run.graph.nodes.find(n=>n.kind==='end');await finishOutcome(run,end.id);run.consumed=true;}
    }else if(node.waitForPlayer!==false)await until(()=>typeof walker!=='undefined'&&walker&&Math.hypot(actor.parent.position.x-walker.x,actor.parent.position.z-walker.z)<=2.75,run.signal);
    if(node.host)run.host=node.host;
    if(node.visit)await visitCastHome(run,node.visit);
@@ -1133,6 +1137,7 @@
   for(const section of run.startPoint?sections.slice(sections.indexOf(run.startPoint.section)):sections)await lines(run,section,section);
  }
  async function finishOutcome(run,outcome){
+  if(run.consumed)return;
   if(run.adminHistory)Object.assign(run.adminHistory,{finished:true,stage:'finished',outcome});
   else if(!run.private)await root.VoidConsumableGame.request('chance-encounters/outcome',{id:run.graph.id,run:run.token,outcome});
  }
@@ -1280,6 +1285,7 @@
   const c=graph.conditions,t=c.startTrigger||{},flags={},missions={};
   const story=state.story?.flags||{};
   for(const key of ['gameMin',...(c.requiredFlags||[]),t.target,t.target&&'gc_'+t.target.slice(0,60)])if(key&&Object.hasOwn(story,key))flags[key]=story[key];
+  for(const id of c.blockedMissions||[]){const m=state.universe?.missions?.[id];if(m)missions[id]={acquired:!!m.acquired,completed:!!m.completed};}
   if(t.target&&state.universe?.missions?.[t.target])missions[t.target]={completed:state.universe.missions[t.target].completed===true};
   return {history:session.get(graph.id)||{},flags,missions};
  }
@@ -1297,6 +1303,7 @@
    running?(running.graph.id===graph.id?(running.cast?.size?'Encounter running.':'Encounter accepted. Loading the cast.'):'Another encounter is running.'):
    typeof mode==='undefined'||mode!=='walking'||!p?'Waiting for on-foot campaign play.':
    !graph.enabled?'Encounter disabled.':
+   (c.blockedMissions||[]).some(id=>{const m=state.universe?.missions?.[id];return m?.acquired&&!m.completed;})?'A blocking mission is active.':
    !root.VoidChanceEncounter.matchesScene(graph.cast?at:{quarter:c.quarter},walkingLocation)?'Outside the published scene or quarter.':
    distance>c.radius?'Outside the activation radius.':catalogError||(!catalog?'Waiting for the published catalog.':!catalog.some(g=>g.id===graph.id)?'Waiting for this publication in the game catalog.':'Inside the published activation area.');
   const trigger=c.startTrigger||{},key=graph.id+'/near/'+trigger.target+'/'+trigger.distance;
@@ -1365,6 +1372,10 @@
       nearby.add(nearKey);nearEvents.set(nearKey,{kind:'near',target:trigger.target,token:crypto.randomUUID()});
      }
     }
+    const entryKey=graph.id+'/inside';
+    if(c.oncePerEntry&&(!walker||!root.VoidChanceEncounter.matchesScene(p,walkingLocation)||Math.hypot(walker.x-p.x,walker.z-p.z)>c.radius))nearby.delete(entryKey);
+    if((c.blockedMissions||[]).some(id=>{const m=state.universe?.missions?.[id];return m?.acquired&&!m.completed;})){results.set(graph.id,'A blocking mission is active.');continue;}
+    if(c.oncePerEntry&&nearby.has(entryKey))continue;
     if(inside){
      if(session)continue;
      const home=root.VoidLiveContent?.current?.content?.characters?.[graph.residence?.character]?.residence;
@@ -1387,6 +1398,7 @@
      await root.VoidConsumableGame.request('chance-encounters/opportunity',body);}
     catch(e){if(!current())return;results.set(graph.id,'Opportunity request failed: '+e.message);nextCheck.set(graph.id+'/retry',Date.now()+5000);continue;}
     if(!current())return;
+    if(c.oncePerEntry&&event.rolled)nearby.add(entryKey);
     if(session&&event.history)session.set(graph.id,event.history);
     nextCheck.set(graph.id,event.next?event.next*1000:now+c.intervalSeconds*1000);
     results.set(graph.id,event.reason||(event.active?'Server accepted the encounter.':event.rolled?'Percentage roll missed.':'Server rejected the opportunity.'));
@@ -1396,6 +1408,7 @@
     }
     if(!event.active)continue;
     const start=event.stage==='collected'?'flat':event.stage==='dropped'?'drop':graph.start;
+    if((c.blockedMissions||[]).some(id=>{const m=state.universe?.missions?.[id];return m?.acquired&&!m.completed;}))continue;
     if(!position()||!root.VoidChanceEncounter.matchesScene(graph.cast?p:{quarter:c.quarter},walkingLocation)||Math.hypot(walker.x-p.x,walker.z-p.z)>c.radius)continue;
     begin(graph,start,!!session,event.run,undefined,session?.get?.(graph.id)).catch(e=>{if(e.name!=='AbortError'){results.set(graph.id,'Cast or encounter failed: '+e.message);console.warn('[Chance encounters]',e.message);}});break;
    }

@@ -1,0 +1,908 @@
+{
+  "id": "no-strings",
+  "name": "No Strings",
+  "enabled": true,
+  "start": "approach",
+  "conditions": {
+    "quarter": "oldtown",
+    "chance": 50,
+    "intervalSeconds": 1,
+    "radius": 23,
+    "repeatable": false,
+    "oncePerEntry": true,
+    "consumeOnApproach": true,
+    "blockedMissions": [
+      "m002-eyes-on-the-street"
+    ]
+  },
+  "playtest": {
+    "scene": "sacramento",
+    "quarter": "oldtown",
+    "x": 38.5,
+    "z": -58.5,
+    "yaw": -1.57,
+    "pitch": 0,
+    "delaySeconds": 0
+  },
+  "cast": [
+    {
+      "id": "riva-lux",
+      "name": "Riva Lux",
+      "model": "npc-riva-lux",
+      "idle": "idle",
+      "x": 48,
+      "y": 0,
+      "z": -58.5,
+      "yaw": 0,
+      "scale": 1
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "riva_1_1",
+      "speaker": "riva-lux",
+      "text": "Hey, stranger. You look like an interesting way to waste an evening.",
+      "tags": "flirty"
+    },
+    {
+      "id": "riva_1_2",
+      "speaker": "riva-lux",
+      "text": "You're either lost, lonely, or looking for trouble. I can help with all three.",
+      "tags": "playfully"
+    },
+    {
+      "id": "riva_1_3",
+      "speaker": "riva-lux",
+      "text": "Well, aren't you a pleasant change from the usual street trash?",
+      "tags": "confidently"
+    },
+    {
+      "id": "riva_1_4",
+      "speaker": "riva-lux",
+      "text": "You always walk around looking that good, or is today special?",
+      "tags": "teasing"
+    },
+    {
+      "id": "riva_1_5",
+      "speaker": "riva-lux",
+      "text": "Relax. I'm not selling anything.",
+      "tags": "giggles"
+    },
+    {
+      "id": "riva_1_6",
+      "speaker": "riva-lux",
+      "text": "Don't worry, I'm not another fucking corpo recruiter.",
+      "tags": "sarcastically"
+    },
+    {
+      "id": "riva_1_7",
+      "speaker": "riva-lux",
+      "text": "I was having a boring evening. Then you walked past.",
+      "tags": "flirty"
+    },
+    {
+      "id": "riva_1_8",
+      "speaker": "riva-lux",
+      "text": "Hey, handsome. Or should I call you trouble?",
+      "tags": "playfully"
+    },
+    {
+      "id": "riva_1_9",
+      "speaker": "riva-lux",
+      "text": "You look considerably more entertaining than my plans tonight.",
+      "tags": "amused"
+    },
+    {
+      "id": "riva_1_10",
+      "speaker": "riva-lux",
+      "text": "Quick question. How good are you at making questionable decisions?",
+      "tags": "mischievously"
+    },
+    {
+      "id": "riva_1_11",
+      "speaker": "riva-lux",
+      "text": "Normally, I have terrible taste in strangers. Let's see if that changes.",
+      "tags": "laughs"
+    },
+    {
+      "id": "riva_1_12",
+      "speaker": "riva-lux",
+      "text": "You're not one of those people who spends all night staring at the Warflying leaderboard, are you?",
+      "tags": "teasing"
+    },
+    {
+      "id": "riva_2_1",
+      "speaker": "riva-lux",
+      "text": "My apartment's nearby. Want to come over and have a little fun?",
+      "tags": "flirty"
+    },
+    {
+      "id": "riva_2_2",
+      "speaker": "riva-lux",
+      "text": "I've got an empty apartment and absolutely no intention of behaving myself.",
+      "tags": "mischievously"
+    },
+    {
+      "id": "riva_2_3",
+      "speaker": "riva-lux",
+      "text": "How about we make tonight a little less forgettable?",
+      "tags": "playfully"
+    },
+    {
+      "id": "riva_2_4",
+      "speaker": "riva-lux",
+      "text": "You're cute. I'm bored. My place is close. Do the math.",
+      "tags": "confidently"
+    },
+    {
+      "id": "riva_2_5",
+      "speaker": "riva-lux",
+      "text": "I'd invite you for coffee, but we both know that's a terrible excuse.",
+      "tags": "giggles"
+    },
+    {
+      "id": "riva_2_6",
+      "speaker": "riva-lux",
+      "text": "Want to come over? I promise I'm more entertaining than your device.",
+      "tags": "teasing"
+    },
+    {
+      "id": "riva_2_7",
+      "speaker": "riva-lux",
+      "text": "I've got some free time and a few bad ideas. Interested?",
+      "tags": "flirty"
+    },
+    {
+      "id": "riva_2_8",
+      "speaker": "riva-lux",
+      "text": "My apartment has terrible Wi-Fi but excellent company.",
+      "tags": "laughs"
+    },
+    {
+      "id": "riva_2_9",
+      "speaker": "riva-lux",
+      "text": "Come back to my place. Worst-case scenario, you get a free drink.",
+      "tags": "playfully"
+    },
+    {
+      "id": "riva_2_10",
+      "speaker": "riva-lux",
+      "text": "No subscription fees, no corporate advertisements, just me. Interested?",
+      "tags": "sarcastically"
+    },
+    {
+      "id": "riva_3_1",
+      "speaker": "riva-lux",
+      "text": "Come on. It's not far.",
+      "tags": "cheerfully"
+    },
+    {
+      "id": "riva_3_2",
+      "speaker": "riva-lux",
+      "text": "Try to keep up. I don't usually chase people twice.",
+      "tags": "teasing"
+    },
+    {
+      "id": "riva_3_3",
+      "speaker": "riva-lux",
+      "text": "You're surprisingly trusting. I like that.",
+      "tags": "giggles"
+    },
+    {
+      "id": "riva_3_4",
+      "speaker": "riva-lux",
+      "text": "This is probably the best decision you've made all day.",
+      "tags": "playfully"
+    },
+    {
+      "id": "riva_3_5",
+      "speaker": "riva-lux",
+      "text": "Ignore the neighborhood. The rent's cheap for a reason.",
+      "tags": "sarcastically"
+    },
+    {
+      "id": "riva_3_6",
+      "speaker": "riva-lux",
+      "text": "If we pass my neighbor, pretend you're here to fix something.",
+      "tags": "laughs"
+    },
+    {
+      "id": "riva_3_7",
+      "speaker": "riva-lux",
+      "text": "You'd think with all this technology they'd finally fix these damn sidewalks.",
+      "tags": "amused"
+    },
+    {
+      "id": "riva_3_8",
+      "speaker": "riva-lux",
+      "text": "I hope you're as charming in private.",
+      "tags": "flirty"
+    },
+    {
+      "id": "riva_3_9",
+      "speaker": "riva-lux",
+      "text": "You can tell your friends you were doing important undercover work.",
+      "tags": "playfully"
+    },
+    {
+      "id": "riva_3_10",
+      "speaker": "riva-lux",
+      "text": "Congratulations. You've unlocked the unofficial NeoChinatown hospitality package.",
+      "tags": "sarcastically"
+    },
+    {
+      "id": "riva_3_11",
+      "speaker": "riva-lux",
+      "text": "I probably should've asked your name first.",
+      "tags": "giggles"
+    },
+    {
+      "id": "riva_3_12",
+      "speaker": "riva-lux",
+      "text": "No, this isn't a mission. Not everything comes with a credit reward.",
+      "tags": "teasing"
+    },
+    {
+      "id": "riva_4_1",
+      "speaker": "riva-lux",
+      "text": "Hey! Over here, sweetheart!",
+      "tags": "calling out"
+    },
+    {
+      "id": "riva_4_2",
+      "speaker": "riva-lux",
+      "text": "Come on! I'm not getting any younger.",
+      "tags": "playfully impatient"
+    },
+    {
+      "id": "riva_4_3",
+      "speaker": "riva-lux",
+      "text": "Did you stop to buy something?",
+      "tags": "laughs"
+    },
+    {
+      "id": "riva_4_4",
+      "speaker": "riva-lux",
+      "text": "Should I send you a fucking waypoint?",
+      "tags": "sarcastically"
+    },
+    {
+      "id": "riva_4_5",
+      "speaker": "riva-lux",
+      "text": "You're making me question your enthusiasm.",
+      "tags": "teasing"
+    },
+    {
+      "id": "riva_4_6",
+      "speaker": "riva-lux",
+      "text": "Don't tell me you're getting nervous.",
+      "tags": "giggles"
+    },
+    {
+      "id": "riva_4_7",
+      "speaker": "riva-lux",
+      "text": "What happened? Distracted by a shiny advertisement?",
+      "tags": "amused"
+    },
+    {
+      "id": "riva_4_8",
+      "speaker": "riva-lux",
+      "text": "Come on, trouble. We're almost there.",
+      "tags": "playfully"
+    },
+    {
+      "id": "riva_5_1",
+      "speaker": "riva-lux",
+      "text": "Welcome to my little corner of the universe.",
+      "tags": "cheerfully"
+    },
+    {
+      "id": "riva_5_2",
+      "speaker": "riva-lux",
+      "text": "It's not much, but at least nobody shoots at me in here.",
+      "tags": "laughs"
+    },
+    {
+      "id": "riva_5_3",
+      "speaker": "riva-lux",
+      "text": "Much better. A little privacy.",
+      "tags": "flirty"
+    },
+    {
+      "id": "riva_5_4",
+      "speaker": "riva-lux",
+      "text": "I'd give you the grand tour, but you've already seen half of it.",
+      "tags": "sarcastically"
+    },
+    {
+      "id": "riva_5_5",
+      "speaker": "riva-lux",
+      "text": "Make yourself comfortable. Ignore the questionable decorating choices.",
+      "tags": "playfully"
+    },
+    {
+      "id": "riva_5_6",
+      "speaker": "riva-lux",
+      "text": "Well, here we are. No awkward loading-screen conversation required.",
+      "tags": "giggles"
+    },
+    {
+      "id": "riva_5_7",
+      "speaker": "riva-lux",
+      "text": "Home sweet overpriced rental.",
+      "tags": "amused"
+    },
+    {
+      "id": "riva_5_8",
+      "speaker": "riva-lux",
+      "text": "Still think following a stranger home was a good idea?",
+      "tags": "teasing"
+    },
+    {
+      "id": "riva_6_1",
+      "speaker": "riva-lux",
+      "text": "So, sweetheart, how adventurous are you feeling?",
+      "tags": "flirty"
+    },
+    {
+      "id": "riva_6_2",
+      "speaker": "riva-lux",
+      "text": "Do you like taking charge, or should I?",
+      "tags": "playfully"
+    },
+    {
+      "id": "riva_6_3",
+      "speaker": "riva-lux",
+      "text": "Are you the bossy type? You look like the bossy type.",
+      "tags": "teasing"
+    },
+    {
+      "id": "riva_6_4",
+      "speaker": "riva-lux",
+      "text": "Your choice. I'm flexible about plans.",
+      "tags": "confidently"
+    },
+    {
+      "id": "riva_6_5",
+      "speaker": "riva-lux",
+      "text": "Decisions, decisions. Don't hurt yourself thinking.",
+      "tags": "giggles"
+    },
+    {
+      "id": "riva_6_6",
+      "speaker": "riva-lux",
+      "text": "Finally, a decision that doesn't involve faction politics.",
+      "tags": "sarcastically"
+    },
+    {
+      "id": "riva_6_7",
+      "speaker": "riva-lux",
+      "text": "Go on. Surprise me.",
+      "tags": "playfully"
+    },
+    {
+      "id": "riva_6_8",
+      "speaker": "riva-lux",
+      "text": "There's no wrong answer. Although I'll probably make fun of you anyway.",
+      "tags": "laughs"
+    },
+    {
+      "id": "riva_7_1",
+      "speaker": "riva-lux",
+      "text": "You're definitely more fun than my usual company.",
+      "tags": "giggles"
+    },
+    {
+      "id": "riva_7_2",
+      "speaker": "riva-lux",
+      "text": "I'm glad I stopped you.",
+      "tags": "flirty"
+    },
+    {
+      "id": "riva_7_3",
+      "speaker": "riva-lux",
+      "text": "Look at you, all confident now.",
+      "tags": "teasing"
+    },
+    {
+      "id": "riva_7_4",
+      "speaker": "riva-lux",
+      "text": "And to think I almost stayed home tonight.",
+      "tags": "laughs"
+    },
+    {
+      "id": "riva_7_5",
+      "speaker": "riva-lux",
+      "text": "You're going to be a terrible influence on me.",
+      "tags": "playfully"
+    },
+    {
+      "id": "riva_7_6",
+      "speaker": "riva-lux",
+      "text": "This beats another evening playing Hotel Headshots.",
+      "tags": "amused"
+    },
+    {
+      "id": "riva_7_7",
+      "speaker": "riva-lux",
+      "text": "Five stars. Would make questionable decisions again.",
+      "tags": "sarcastically"
+    },
+    {
+      "id": "riva_7_8",
+      "speaker": "riva-lux",
+      "text": "I hope nobody's waiting for you somewhere.",
+      "tags": "giggles"
+    },
+    {
+      "id": "riva_7_9",
+      "speaker": "riva-lux",
+      "text": "You're dangerously easy to like.",
+      "tags": "flirty"
+    },
+    {
+      "id": "riva_7_10",
+      "speaker": "riva-lux",
+      "text": "Best random encounter ever.",
+      "tags": "laughs"
+    },
+    {
+      "id": "riva_7_11",
+      "speaker": "riva-lux",
+      "text": "Don't let this go to your head.",
+      "tags": "playfully"
+    },
+    {
+      "id": "riva_7_12",
+      "speaker": "riva-lux",
+      "text": "Maybe I should start being more spontaneous.",
+      "tags": "teasing"
+    },
+    {
+      "id": "riva_7_13",
+      "speaker": "riva-lux",
+      "text": "The Function would probably find a way to tax this evening.",
+      "tags": "sarcastically"
+    },
+    {
+      "id": "riva_7_14",
+      "speaker": "riva-lux",
+      "text": "Imagine trying to explain tonight in your mission log.",
+      "tags": "amused"
+    },
+    {
+      "id": "riva_8_1",
+      "speaker": "riva-lux",
+      "text": "Well, that was a pleasant distraction.",
+      "tags": "flirty"
+    },
+    {
+      "id": "riva_8_2",
+      "speaker": "riva-lux",
+      "text": "Try not to get yourself killed out there.",
+      "tags": "playfully"
+    },
+    {
+      "id": "riva_8_3",
+      "speaker": "riva-lux",
+      "text": "See? Not every stranger in NeoChinatown is trying to rob you.",
+      "tags": "giggles"
+    },
+    {
+      "id": "riva_8_4",
+      "speaker": "riva-lux",
+      "text": "Go on, superstar. The universe needs saving or something.",
+      "tags": "teasing"
+    },
+    {
+      "id": "riva_8_5",
+      "speaker": "riva-lux",
+      "text": "Don't forget to leave a five-star review.",
+      "tags": "laughs"
+    },
+    {
+      "id": "riva_8_6",
+      "speaker": "riva-lux",
+      "text": "Take care of yourself, trouble.",
+      "tags": "softly"
+    },
+    {
+      "id": "riva_8_7",
+      "speaker": "riva-lux",
+      "text": "Back to corporate oppression and overpriced noodles.",
+      "tags": "sarcastically"
+    },
+    {
+      "id": "riva_8_8",
+      "speaker": "riva-lux",
+      "text": "Thanks for making my evening interesting.",
+      "tags": "playfully"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "approach",
+      "name": "Riva approaches",
+      "kind": "cast",
+      "speaker": "riva-lux",
+      "waitForPlayer": false,
+      "exchanges": [
+        [
+          "riva_1_1"
+        ],
+        [
+          "riva_1_2"
+        ],
+        [
+          "riva_1_3"
+        ],
+        [
+          "riva_1_4"
+        ],
+        [
+          "riva_1_5"
+        ],
+        [
+          "riva_1_6"
+        ],
+        [
+          "riva_1_7"
+        ],
+        [
+          "riva_1_8"
+        ],
+        [
+          "riva_1_9"
+        ],
+        [
+          "riva_1_10"
+        ],
+        [
+          "riva_1_11"
+        ],
+        [
+          "riva_1_12"
+        ]
+      ],
+      "edges": [
+        {
+          "to": "invite"
+        }
+      ],
+      "approach": true
+    },
+    {
+      "id": "invite",
+      "name": "An invitation",
+      "kind": "cast",
+      "speaker": "riva-lux",
+      "waitForPlayer": false,
+      "exchanges": [
+        [
+          "riva_2_1"
+        ],
+        [
+          "riva_2_2"
+        ],
+        [
+          "riva_2_3"
+        ],
+        [
+          "riva_2_4"
+        ],
+        [
+          "riva_2_5"
+        ],
+        [
+          "riva_2_6"
+        ],
+        [
+          "riva_2_7"
+        ],
+        [
+          "riva_2_8"
+        ],
+        [
+          "riva_2_9"
+        ],
+        [
+          "riva_2_10"
+        ]
+      ],
+      "edges": [
+        {
+          "to": "answer"
+        }
+      ]
+    },
+    {
+      "id": "answer",
+      "name": "Go home with Riva?",
+      "kind": "choice",
+      "edges": [
+        {
+          "label": "Go with Riva",
+          "to": "walk"
+        },
+        {
+          "label": "Decline",
+          "to": "end"
+        }
+      ]
+    },
+    {
+      "id": "walk",
+      "name": "Follow Riva home",
+      "kind": "cast",
+      "speaker": "riva-lux",
+      "waitForPlayer": false,
+      "exchanges": [
+        [
+          "riva_3_1"
+        ],
+        [
+          "riva_3_2"
+        ],
+        [
+          "riva_3_3"
+        ],
+        [
+          "riva_3_4"
+        ],
+        [
+          "riva_3_5"
+        ],
+        [
+          "riva_3_6"
+        ],
+        [
+          "riva_3_7"
+        ],
+        [
+          "riva_3_8"
+        ],
+        [
+          "riva_3_9"
+        ],
+        [
+          "riva_3_10"
+        ],
+        [
+          "riva_3_11"
+        ],
+        [
+          "riva_3_12"
+        ]
+      ],
+      "edges": [
+        {
+          "to": "arrival"
+        }
+      ]
+    },
+    {
+      "id": "arrival",
+      "name": "Door 27 · Apartment 102",
+      "kind": "cast",
+      "speaker": "riva-lux",
+      "waitForPlayer": false,
+      "exchanges": [
+        [
+          "riva_5_1"
+        ],
+        [
+          "riva_5_2"
+        ],
+        [
+          "riva_5_3"
+        ],
+        [
+          "riva_5_4"
+        ],
+        [
+          "riva_5_5"
+        ],
+        [
+          "riva_5_6"
+        ],
+        [
+          "riva_5_7"
+        ],
+        [
+          "riva_5_8"
+        ]
+      ],
+      "edges": [
+        {
+          "to": "plans"
+        }
+      ],
+      "visit": {
+        "door": "apt-road-n-27",
+        "slot": 1,
+        "waitDistance": 8,
+        "resumeDistance": 5,
+        "reminderSeconds": 22,
+        "waitExchanges": [
+          [
+            "riva_4_1"
+          ],
+          [
+            "riva_4_2"
+          ],
+          [
+            "riva_4_3"
+          ],
+          [
+            "riva_4_4"
+          ],
+          [
+            "riva_4_5"
+          ],
+          [
+            "riva_4_6"
+          ],
+          [
+            "riva_4_7"
+          ],
+          [
+            "riva_4_8"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "plans",
+      "name": "Make yourself at home",
+      "kind": "cast",
+      "speaker": "riva-lux",
+      "waitForPlayer": false,
+      "exchanges": [
+        [
+          "riva_6_1"
+        ],
+        [
+          "riva_6_2"
+        ],
+        [
+          "riva_6_3"
+        ],
+        [
+          "riva_6_4"
+        ],
+        [
+          "riva_6_5"
+        ],
+        [
+          "riva_6_6"
+        ],
+        [
+          "riva_6_7"
+        ],
+        [
+          "riva_6_8"
+        ]
+      ],
+      "edges": [
+        {
+          "to": "stay"
+        }
+      ]
+    },
+    {
+      "id": "stay",
+      "name": "Stay a little longer?",
+      "kind": "choice",
+      "edges": [
+        {
+          "label": "Stay and flirt",
+          "to": "banter"
+        },
+        {
+          "label": "Head home",
+          "to": "bye"
+        }
+      ]
+    },
+    {
+      "id": "banter",
+      "name": "Time with Riva",
+      "kind": "cast",
+      "speaker": "riva-lux",
+      "waitForPlayer": false,
+      "exchanges": [
+        [
+          "riva_7_1"
+        ],
+        [
+          "riva_7_2"
+        ],
+        [
+          "riva_7_3"
+        ],
+        [
+          "riva_7_4"
+        ],
+        [
+          "riva_7_5"
+        ],
+        [
+          "riva_7_6"
+        ],
+        [
+          "riva_7_7"
+        ],
+        [
+          "riva_7_8"
+        ],
+        [
+          "riva_7_9"
+        ],
+        [
+          "riva_7_10"
+        ],
+        [
+          "riva_7_11"
+        ],
+        [
+          "riva_7_12"
+        ],
+        [
+          "riva_7_13"
+        ],
+        [
+          "riva_7_14"
+        ]
+      ],
+      "edges": [
+        {
+          "to": "bye"
+        }
+      ]
+    },
+    {
+      "id": "bye",
+      "name": "Saying goodbye",
+      "kind": "cast",
+      "speaker": "riva-lux",
+      "waitForPlayer": false,
+      "exchanges": [
+        [
+          "riva_8_1"
+        ],
+        [
+          "riva_8_2"
+        ],
+        [
+          "riva_8_3"
+        ],
+        [
+          "riva_8_4"
+        ],
+        [
+          "riva_8_5"
+        ],
+        [
+          "riva_8_6"
+        ],
+        [
+          "riva_8_7"
+        ],
+        [
+          "riva_8_8"
+        ]
+      ],
+      "edges": [
+        {
+          "to": "end"
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "kind": "end",
+      "name": "Evening ends",
+      "edges": []
+    }
+  ]
+}

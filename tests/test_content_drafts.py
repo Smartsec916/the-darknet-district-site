@@ -12,7 +12,7 @@ import void_runner_drafts as drafts
 class Ref:
     def __init__(self, db, key): self.db,self.key=db,key
     def collection(self,name): return Collection(self.db,self.key+'/'+name)
-    def get(self,**kwargs): return SimpleNamespace(to_dict=lambda:copy.deepcopy(self.db.data.get(self.key)))
+    def get(self,**kwargs): return SimpleNamespace(exists=self.key in self.db.data,to_dict=lambda:copy.deepcopy(self.db.data.get(self.key)))
 class Collection:
     def __init__(self,db,key):self.db,self.key=db,key
     def document(self,key):return Ref(self.db,self.key+'/'+key)

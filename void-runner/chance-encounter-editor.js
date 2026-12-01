@@ -42,16 +42,16 @@
   for(const [id,scene] of Object.entries(tools.coastalMaps||{}))api.castLocations[id]=scene.name;
   const current=()=>host.isConnected&&tools.authorized&&uid===tools.uid;
   const seedUrl=tools.seedUrl||'void-runner/chance-encounter-seed.json';
-  const [catalog,seed,soundLibrary,streetTacos,streetMeat]=await Promise.all([tools.request('developer/chance-encounters'),fetch(seedUrl).then(r=>{if(!r.ok)throw Error('Could not load Pleasure Breach.');return r.json();}),
+  const [catalog,seed,soundLibrary,streetTacos,streetMeat,noStrings]=await Promise.all([tools.request('developer/chance-encounters'),fetch(seedUrl).then(r=>{if(!r.ok)throw Error('Could not load Pleasure Breach.');return r.json();}),
    fetch(tools.soundLibraryUrl||'void-runner/sound-library.json').then(r=>r.ok?r.json():[]).then(list=>Array.isArray(list)?list:[]).catch(()=>[]),
-   ...['street-tacos','street-meat'].map(id=>fetch(new URL('chance-encounter-'+id+'.json',new URL(seedUrl,document.baseURI))).then(r=>r.ok?r.json():null).catch(()=>null))]);
+   ...['street-tacos','street-meat','no-strings'].map(id=>fetch(new URL('chance-encounter-'+id+'.json',new URL(seedUrl,document.baseURI))).then(r=>r.ok?r.json():null).catch(()=>null))]);
   if(!current())return;
   const records=new Map(catalog.encounters.map(r=>[r.id,r]));
   const previous=records.get('street-tacos');
   if(previous?.draft)previous.draft=api.upgradeStreetTacos(previous.draft,streetTacos);
   if(!records.has(seed.id))records.set(seed.id,{id:seed.id,revision:0,draft:seed});
   if(streetTacos&&!records.has(streetTacos.id))records.set(streetTacos.id,{id:streetTacos.id,revision:0,draft:streetTacos});
-  if(streetMeat&&!records.has(streetMeat.id))records.set(streetMeat.id,{id:streetMeat.id,revision:0,draft:streetMeat});
+  for(const graph of [streetMeat,noStrings])if(graph&&!records.has(graph.id))records.set(graph.id,{id:graph.id,revision:0,draft:graph});
   let activePose='',id,selected,dirty=false,busy=false,status='';
   let working,addBranch='arrival',dialogueOpen=!tools.mobile,preview,previewSounds,audition;
   function stopEditorAudio(){preview?.abort();previewSounds?.dispose();audition?.dispose();preview=previewSounds=audition=null;}
@@ -260,6 +260,9 @@
     Object.assign(control,{min,max,step});
    }
    const repeat=element('input');repeat.type='checkbox';repeat.checked=!!g.conditions.repeatable;repeat.onchange=()=>{g.conditions.repeatable=repeat.checked;mark();};field(props,'Allow repeat visits',repeat);
+   for(const [key,label] of [['oncePerEntry','Roll once per entry into the activation area'],['consumeOnApproach','Consume the encounter after a successful approach']]){
+    const box=element('input');box.type='checkbox';box.checked=!!g.conditions[key];box.onchange=()=>{g.conditions[key]=box.checked;mark();};field(props,label,box);
+   }
    if(!g.cast){
     field(props,'Encounter location',select([['sacramento',api.castLocations.sacramento]],'sacramento',()=>{}));
     field(props,'Street quarter',input(g.conditions.quarter,v=>{g.playtest.quarter=g.conditions.quarter=v;mark();}));
@@ -267,7 +270,7 @@
    const conditions=element('details');conditions.append(element('summary','Eligibility and repeat visits'));host.append(conditions);
    for(const [key,label,initial] of [['dailyLimit','Maximum occurrences per game day (0 = unlimited, 0.5 = every other day)',0],['fromMinute','Start minute of game day',0],['toMinute','End minute of game day',0]])
     field(conditions,label,input(g.conditions[key]??initial,v=>{g.conditions[key]=v;mark();},'number')).step=key==='dailyLimit'?'0.5':'1';
-   for(const [key,label] of [['requiredItems','Required item IDs'],['requiredNPCs','Required NPC IDs'],['requiredDoors','Required door permissions'],['requiredFlags','Required story flags']])
+   for(const [key,label] of [['requiredItems','Required item IDs'],['requiredNPCs','Required NPC IDs'],['requiredDoors','Required door permissions'],['requiredFlags','Required story flags'],['blockedMissions','Block while mission IDs are active']])
     field(conditions,label+' (comma separated)',input((g.conditions[key]||[]).join(', '),v=>{g.conditions[key]=v.split(',').map(s=>s.trim()).filter(Boolean);mark();}));
    const names=g.nodes.map(n=>[n.id,n.name]);field(props,'First node',select(names,g.start,v=>{g.start=v;mark();draw();}));
    const setup=element('details');setup.append(element('summary','Playtest starting position'));host.append(setup);
