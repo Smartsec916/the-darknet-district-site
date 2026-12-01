@@ -16,7 +16,7 @@
  'use strict';
  const STATES=['IDLE','ENTRY_DOOR_OPEN','ENTRY_DOOR_CLOSING','SECURED','SCAN','EXCHANGE','READY','EXIT_DOOR_OPEN','COMPLETE','RECOVERY'],SEAL_MS=9000,SCAN_MS=1500,CLEAR_MS=650;
  function create(d){
-  const Q=d.Q;let busy=false,coolUntil=0,phase='IDLE',armed=true,walkingIn=null,lastLane=null,lastSwapMs=null,entered=null;const history=[],deferred=[];let actorClaim=null,actorSeal=null,pendingActorRecovery=null,activeActorRecovery=null;
+  const Q=d.Q;let busy=false,coolUntil=0,phase='IDLE',armed=true,walkingIn=null,lastLane=null,lastSwapMs=null,entered=null;const history=[],deferred=[];let actorClaim=null,actorSeal=null,pendingActorRecovery=null,activeActorRecovery=null,actorSourceEvidence=null;
   const sleep=d.sleep||(ms=>new Promise(r=>setTimeout(r,ms))),now=d.now||(()=>Date.now()),speed=()=>d.reducedMotion?.()?0.4:1;
   const set=p=>{if(phase!==p){phase=p;history.push(p);if(history.length>40)history.shift();d.onState?.(p);}};
   // Social arrivals are provisional until the scanner has cleared and the exit door has opened.
@@ -92,6 +92,28 @@
    const current=readSourceScope(c);
    return !!(c.sourceScope&&current&&scopeKeys.every(k=>current[k]===c.sourceScope[k]));
   }
+  // A scoped source scan is short-lived evidence, not permission to cross.
+  // Keep at most one record and invalidate it if the physical source is lost.
+  const ACTOR_SOURCE_EVIDENCE_MS=1000;
+  function pruneActorSourceEvidence(){
+   const r=actorSourceEvidence;if(!r)return;
+   let valid=false;
+   try{
+    const c=r.claim,q=c.request,g=gates(),t=now();
+    if(g===c.g&&here()===q.from&&Number.isFinite(t)&&t>=r.evidence.completedAt&&
+     t-r.evidence.completedAt<ACTOR_SOURCE_EVIDENCE_MS&&!busy&&g.doors.secured===false&&sourceScopeCurrent(c)){
+     const p=sameActor(g,{actor:q.actor,identity:c.identity,quarter:q.from}),o=p&&observeActorGate({...q,position:p});
+     valid=!!(o?.atCentre&&!o.playerBusy&&Math.hypot(p.x-c.entryProof.position.x,p.z-c.entryProof.position.z)<=ENTRY_ACK_EPS&&
+      allScannersIdle(g)&&g.actorOwnsLane?.(q.actor,c.identity,q.lane)===true&&
+      d.actorScanAllowed?.(Object.freeze({actor:q.actor,identity:c.identity,lane:q.lane,from:q.from,to:q.to}))===true);
+    }
+   }catch{}
+   if(!valid&&actorSourceEvidence===r)actorSourceEvidence=null;
+  }
+  function peekActorSourceEvidence(token){
+   pruneActorSourceEvidence();
+   return token&&actorSourceEvidence?.claim.token===token?actorSourceEvidence.evidence:null;
+  }
   function recoveryScope(g,r){return !!r&&g===r.g&&here()===r.quarter&&g?.quarter===r.quarter;}
   function sourceCleared(g,r){
    if(!recoveryScope(g,r))return false;
@@ -136,7 +158,7 @@
    const token=Object.freeze({});
    const claim={token,g,identity:p.identity,entryRequested:false,entryProof:{position:{x:p.x,z:p.z},valid:true,moves:0,proposal:null},expires:now()+ACTOR_CLAIM_MS,request:{actor:request.actor,lane:o.lane,from:o.from,to:o.to,position:{...request.position}},sourceScope:null};
    if(d.actorHandoffContext!==undefined){claim.sourceScope=readSourceScope(claim);if(!claim.sourceScope)return null;}
-   actorClaim=claim;
+   actorSourceEvidence=null;actorClaim=claim;
    return token;
   }
   // Advisory observations alone are not proof of a physical walk. Only an exact,
@@ -309,9 +331,10 @@
         Math.hypot(p.x-c.entryProof.position.x,p.z-c.entryProof.position.z)<=ENTRY_ACK_EPS&&
         allScannersIdle(g)&&g.actorOwnsLane?.(q.actor,c.identity,q.lane)===true&&
         d.actorScanAllowed?.(Object.freeze({actor:q.actor,identity:c.identity,lane:q.lane,from:q.from,to:q.to}))===true){
+        if(c.sourceScope)actorSourceEvidence={claim:c,evidence};
         d.onActorSourceScanComplete(evidence);
        }
-      }catch(e){try{d.warn?.(e);}catch{}}
+      }catch(e){if(actorSourceEvidence?.claim===c)actorSourceEvidence=null;try{d.warn?.(e);}catch{}}
      }
     }
     return;
@@ -319,6 +342,7 @@
    try{s.phase=s.claim.g.doors.closed()===true?'SEALED':'SEALING';}catch{endActorSourceSeal(s);}
   }
   function releaseActorGateClaim(token){
+   if(token&&actorSourceEvidence?.claim.token===token){actorSourceEvidence=null;return true;}
    if(actorSeal?.claim.token===token)return endActorSourceSeal(actorSeal);
    pruneActorGateClaim();
    if(!actorClaim||actorClaim.token!==token)return false;
@@ -493,7 +517,7 @@
   }
   // Every frame: standing in the middle of a foot lane starts the checkpoint by itself. After a pass (or a failure) the player must leave the lane first.
   function tick(){
-   tickActorSourceSeal();pruneActorGateClaim();
+   tickActorSourceSeal();pruneActorGateClaim();pruneActorSourceEvidence();
    if(busy)return false;if(d.mode()!=='walking'||!d.walker()){walkingIn=null;return false;}const q=here(),w=d.walker();
    if(!q){walkingIn=null;return false;}
    const lane=Q.laneAt(w,q);
@@ -505,7 +529,7 @@
    if(!armed||!Q.atCentre(lane,w))return false;
    return go();
   }
-  return {go,ride,arrive,tick,deferExchange,observeActorGate,claimActorGate,refreshActorGateClaim,requestActorGateEntry,actorEntryStep,actorScanPreflight,beginActorSourceSeal,beginActorSourceScan,get actorSourceSealState(){return actorSeal?.phase||'IDLE';},releaseActorGateClaim,actorGatePinned,actorRetreatStep,STATES,get busy(){return busy;},get state(){return phase;},get armed(){return armed;},get lane(){return lastLane;},get lastSwapMs(){return lastSwapMs;},get history(){return history.slice();}};
+  return {go,ride,arrive,tick,deferExchange,observeActorGate,claimActorGate,refreshActorGateClaim,requestActorGateEntry,actorEntryStep,actorScanPreflight,beginActorSourceSeal,beginActorSourceScan,get actorSourceSealState(){return actorSeal?.phase||'IDLE';},releaseActorGateClaim,peekActorSourceEvidence,actorGatePinned,actorRetreatStep,STATES,get busy(){return busy;},get state(){return phase;},get armed(){return armed;},get lane(){return lastLane;},get lastSwapMs(){return lastSwapMs;},get history(){return history.slice();}};
  }
  /* Which quarter an entry to the street lands in: the one asked for, else the one the spawn point stands in, else the one the save remembers (the Port when
     it remembers none: that is where the street has always put a player with no position). */

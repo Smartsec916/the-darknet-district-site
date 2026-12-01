@@ -670,3 +670,58 @@ test('scope is revalidated after cleanup before evidence can be emitted',()=>{
  f.w.advance(T.SCAN_MS);f.w.ctl.tick();
  assert.equal(f.events.length,0);assert.equal(f.w.ctl.actorSourceSealState,'IDLE');assert.equal(f.w.doors.secured,false);
 });
+
+function completedScopedEvidence(policy=()=>true,notify){
+ let context={account:'pilot-a',session:{},generation:3,leg:1,link:'gate:north:foot-w'};
+ const events=[];
+ const f=sourceScanFixture(policy,e=>{events.push(e);notify?.(e);},()=>context);
+ assert.equal(f.start(),true);
+ f.w.advance(T.SCAN_MS);f.w.ctl.tick();
+ assert.equal(events.length,1);
+ return {...f,events,change:p=>{context={...context,...p};}};
+}
+test('scoped source evidence requires its exact lease and cannot be cancelled by a foreign lease',()=>{
+ const f=completedScopedEvidence(),ctl=f.w.ctl;
+ assert.equal(ctl.peekActorSourceEvidence(f.token),f.events[0]);
+ assert.equal(ctl.peekActorSourceEvidence({}),null);
+ assert.equal(ctl.releaseActorGateClaim({}),false);
+ assert.equal(ctl.peekActorSourceEvidence(f.token),f.events[0]);
+ assert.equal(ctl.releaseActorGateClaim(f.token),true);
+ assert.equal(ctl.peekActorSourceEvidence(f.token),null);
+ assert.equal(ctl.releaseActorGateClaim(f.token),false);
+ assert.equal(ctl.actorGatePinned('iris',f.node),true);
+ assert.equal(f.w.loc.quarter,from);
+});
+for(const loss of ['expiry','rollback','account','session','generation','leg','link','identity','controller','retreat','player','mission','foreign scanner']){
+ test('scoped source evidence is irrevocably invalidated by '+loss,()=>{
+  let allowed=true;
+  const f=completedScopedEvidence(()=>allowed),ctl=f.w.ctl,w=f.w;
+  assert.equal(ctl.peekActorSourceEvidence(f.token),f.events[0]);
+  if(loss==='expiry'){w.advance(999);assert.equal(ctl.peekActorSourceEvidence(f.token),f.events[0]);w.advance(1);}
+  if(loss==='rollback')w.advance(-1);
+  if(loss==='account')f.change({account:'pilot-b'});
+  if(loss==='session')f.change({session:{}});
+  if(loss==='generation')f.change({generation:4});
+  if(loss==='leg')f.change({leg:2});
+  if(loss==='link')f.change({link:'other'});
+  if(loss==='identity')w.actors.set('iris',{...f.node});
+  if(loss==='controller')w.replaceController({quarter:from});
+  if(loss==='retreat')f.node.position=point(entry,from);
+  if(loss==='player')Object.assign(w.me,point(entry,from));
+  if(loss==='mission')allowed=false;
+  if(loss==='foreign scanner')w.g.scanners.set('foreign',{on:true});
+  assert.equal(ctl.peekActorSourceEvidence(f.token),null);
+  allowed=true;w.actors.set('iris',f.node);w.replaceController(w.g);
+  Object.assign(w.me,{x:125,z:-75});w.g.scanners.delete('foreign');
+  assert.equal(ctl.peekActorSourceEvidence(f.token),null);
+  assert.equal(w.loc.quarter,from);
+ });
+}
+test('scope-less scans and failing completion consumers cannot retain source evidence',()=>{
+ const a=sourceScanFixture(()=>true,()=>{});assert.equal(a.start(),true);
+ a.w.advance(T.SCAN_MS);a.w.ctl.tick();
+ assert.equal(a.w.ctl.peekActorSourceEvidence(a.token),null);
+ const b=completedScopedEvidence(()=>true,()=>{throw Error('driver failed');});
+ assert.equal(b.w.ctl.peekActorSourceEvidence(b.token),null);
+ assert.equal(b.w.ctl.actorGatePinned('iris',b.node),true);
+});
