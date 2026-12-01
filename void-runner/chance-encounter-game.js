@@ -1206,6 +1206,27 @@
      const answer=prompt(run,node.name,node.edges.map(e=>e.label),exit?.label,!!run.lace&&node.speaker==='lace');
      choice=riva?await Promise.race([answer,keepConversationNear(run,riva,AbortSignal.any([follow.signal,run.signal]))]):await answer;
     }finally{follow.abort();}
+    const declined=riva&&node.edges.find(e=>e.label===choice);
+    if(declined&&run.graph.nodes.some(n=>n.id===declined.to&&n.kind==='end')){
+     if(run.adminHistory){
+      if(!run.adminHistory.declineRun){
+       Object.assign(run.adminHistory,{declineRun:run.token,retryPending:true,finished:true,stage:'finished',outcome:declined.to});
+       nearby.delete(run.graph.id+'/inside');
+      }
+     }else if(!run.private){
+      const result=await root.VoidConsumableGame.request('chance-encounters/outcome',{
+       id:run.graph.id,run:run.token,outcome:declined.to,declinedAt:node.id
+      });
+      if(result.retryPending)nearby.delete(run.graph.id+'/inside');
+     }else if(!run.previewRetryUsed){
+      run.previewRetryUsed=true;
+      const c=run.graph.conditions,p=run.graph.playtest;
+      await delay(Math.max(c.intervalSeconds,c.cooldownSeconds||0)*1000,run.signal);
+      if(root.VoidChanceEncounter.matchesScene(p,walkingLocation)&&Math.hypot(walker.x-p.x,walker.z-p.z)<=c.radius&&
+       !(c.blockedMissions||[]).some(id=>state.universe?.missions?.[id]?.acquired&&!state.universe.missions[id].completed)&&
+       Math.random()*100<c.chance){endNodeSounds?.();return runGraph(run,run.graph.start);}
+     }
+    }
     if(run.lace&&node.speaker==='lace'&&choice!==exit?.label&&!run.alreadyPlayedRemaining)await lines(run,'arrival','remaining');
     run.alreadyPlayedRemaining=false;
    }

@@ -484,6 +484,18 @@ def outcome(db, uid, body):
         record = ref.get(transaction=tx).to_dict() or {}
         if not record.get('run') or record['run'] != body.get('run'):
             raise DraftError('This encounter is unavailable.', 409)
+        if body.get('declinedAt') == 'answer' and body['id'] == 'no-strings':
+            graph = (refs(db).document(body['id']).get(transaction=tx).to_dict() or {}).get('live') or {}
+            ending = body['outcome']
+            valid = any(n['id'] == 'answer' and n['kind'] == 'choice' and
+                        any(e['to'] == ending for e in n['edges']) for n in graph.get('nodes', []))
+            if not valid or not any(n['kind'] == 'end' and n['id'] == ending for n in graph.get('nodes', [])):
+                raise DraftError('Choose the invitation decline ending.')
+            if record.get('declineRun'):
+                return {'retryPending': bool(record.get('retryPending')), 'duplicate': True}
+            record.update(declineRun=record['run'], retryPending=True, outcome=ending, finished=True, stage='finished')
+            tx.set(ref, record)
+            return {'retryPending': True, 'duplicate': False}
         if record.get('finished') and record.get('outcome') == body['outcome']:
             return {'duplicate':True}
         if record.get('finished'):
@@ -603,7 +615,8 @@ def opportunity(db, uid, body, *, inspect_only=False, admin_session=False):
             if inspect_only:
                 return {'active':True, 'reason':'An existing run can resume.', 'stage':record['stage']}
             return {'active':True, 'run':record.get('run'), 'stage':record['stage']}
-        if record.get('finished') and not cond.get('repeatable'):
+        retry = identity == 'no-strings' and record.get('retryPending') is True
+        if record.get('finished') and not cond.get('repeatable') and not retry:
             scope = 'in this Play As Admin session' if admin_session else 'on this account'
             return {'active':False, 'reason':f'Already completed {scope}. Repeat visits are disabled.'}
         if now < record.get('next', 0):
@@ -647,6 +660,8 @@ def opportunity(db, uid, body, *, inspect_only=False, admin_session=False):
         event_trigger = event is not None and trigger.get('kind') in ('near', 'place', 'leave', 'pod-exit')
         if event_trigger:
             record['recentStartEvents'] = [*record.get('recentStartEvents', [])[-31:], event['token']]
+        if retry:
+            record['retryPending'] = False
         active = roll < cond['chance']
         if active:
             record.pop('drop',None)

@@ -68781,7 +68781,7 @@
       "spawn"
     ]
   },
-  "revision": "c9fe6717a4375acd",
+  "revision": "74b3e5c19b3875db",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -82154,13 +82154,13 @@
     },
     {
       "source": "void-runner/chance-encounter-game.js",
-      "line": 1298,
+      "line": 1319,
       "text": "const rows=api.dialogueSections(graph)[preview.section];",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-game.js",
-      "line": 1300,
+      "line": 1321,
       "text": "errors.push(...api.previewSoundProblems(graph,preview.section,rows,new Map(graph.dialogue.map(row=>[row.id,row])),preview.target));",
       "kind": "source-reference"
     },
@@ -91144,7 +91144,7 @@
     "void-runner/catalog-shop.js": "515cec09499bea9b9d9aaffb9b6f03ff8684bcea24d825d85cf70d711c118077",
     "void-runner/chance-crossing.js": "9537b3ac79687f7ae96d5a8520ac431fe0ba2c401cb25010763eadb6733bc19b",
     "void-runner/chance-encounter-editor.js": "a900c76b4a8bd09d243e0c78c5b2ff4ab59cba8586f20eb2712198c44056f8b3",
-    "void-runner/chance-encounter-game.js": "7ccd7a37073b4e21a6b5b5126b2bbd1c5a4112800ffbd2d3d50867915f029cd3",
+    "void-runner/chance-encounter-game.js": "acecaef6b24e8db7b23dfd3425cbbe01c5ba9511c46c85fd1704bda1c0bc18e9",
     "void-runner/chance-encounter.js": "9267eca1378165d3ea737ffd6cf325a852e8006860a6b788cf76eb89216d3822",
     "void-runner/character-appearance.js": "ca0215d4a126e1964ea6d217e2eff83af987306a73f5586e5780389d21afe8a9",
     "void-runner/character-assembler.js": "428de97795e2d6dd0add2a0cb608b262da8ec906459076dcf67f29e85cc2e42c",

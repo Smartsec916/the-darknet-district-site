@@ -32,6 +32,32 @@ class ChanceTests(unittest.TestCase):
         encounters.outcome(self.db, self.uid, dict(id='no-strings', run=result['run'], outcome='end'))
         self.assertIn('Already completed', encounters.opportunity(self.db, self.uid, body)['reason'])
 
+    def test_no_strings_decline_allows_exactly_one_eligible_roll(self):
+        pos = dict(scene='sacramento', area='street', quarter='oldtown', x=38.5, z=-58.5)
+        body = dict(id='no-strings', position=pos)
+        for roll, expected in [(499999, True), (500000, False)]:
+            uid = 'retry-player-' + str(roll)
+            with patch.object(encounters.time, 'time', return_value=1000), patch.object(encounters.secrets, 'randbelow', return_value=0):
+                first = encounters.opportunity(self.db, uid, body)
+                end = dict(id='no-strings', run=first['run'], outcome='end')
+                encounters.outcome(self.db, uid, end)
+                decline = dict(end, declinedAt='answer')
+                self.assertTrue(encounters.outcome(self.db, uid, decline)['retryPending'])
+                self.assertTrue(encounters.outcome(self.db, uid, decline)['duplicate'])
+                self.assertFalse(encounters.opportunity(self.db, uid, body).get('rolled'))
+            with patch.object(encounters.time, 'time', return_value=1002), patch.object(encounters.secrets, 'randbelow', return_value=roll):
+                outside = dict(body, position=dict(pos, x=500))
+                self.assertFalse(encounters.opportunity(self.db, uid, outside).get('rolled'))
+                self.assertTrue(encounters.opportunity(self.db, uid, body, inspect_only=True)['eligible'])
+                second = encounters.opportunity(self.db, uid, body)
+                self.assertTrue(second['rolled'])
+                self.assertEqual(second['active'], expected)
+                if expected:
+                    encounters.outcome(self.db, uid, dict(end, run=second['run']))
+                    decline['run'] = second['run']
+                self.assertFalse(encounters.outcome(self.db, uid, decline)['retryPending'])
+                self.assertIn('Already completed', encounters.opportunity(self.db, uid, body)['reason'])
+
     def test_admin_rolls_use_published_conditions_and_only_session_history(self):
         from copy import deepcopy
         path = '/api/void-runner/developer/chance-encounters/opportunity'
