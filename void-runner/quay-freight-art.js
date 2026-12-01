@@ -2,6 +2,56 @@
    geometry and material by 128 m span so distant spans can be culled together. */
 (function(root){
  'use strict';
+ // Bake one equirectangular panorama per session. Sampling noise on the sphere
+ // keeps the tilted galactic plane continuous at the longitude seam and zenith.
+ let panorama;
+ function galaxyAtlas(){
+  if(panorama)return panorama;
+  const atlas=document.createElement('canvas');atlas.width=2048;atlas.height=1024;
+  const layer=document.createElement('canvas');layer.width=1024;layer.height=512;
+  const ctx=layer.getContext('2d'),pixels=ctx.createImageData(layer.width,layer.height),data=pixels.data;
+  let seed=9127;const random=()=>((seed=seed*16807%2147483647)/2147483647);
+  const noise=new Float32Array(32**3);for(let i=0;i<noise.length;i++)noise[i]=random();
+  const sample=(x,y,z)=>noise[((z&31)*32+(y&31))*32+(x&31)];
+  const mix=(a,b,t)=>a+(b-a)*t,smooth=t=>t*t*(3-2*t);
+  function cloud(x,y,z){
+   const a=Math.floor(x),b=Math.floor(y),c=Math.floor(z);
+   const fx=smooth(x-a),fy=smooth(y-b),fz=smooth(z-c);
+   return mix(mix(mix(sample(a,b,c),sample(a+1,b,c),fx),mix(sample(a,b+1,c),sample(a+1,b+1,c),fx),fy),
+    mix(mix(sample(a,b,c+1),sample(a+1,b,c+1),fx),mix(sample(a,b+1,c+1),sample(a+1,b+1,c+1),fx),fy),fz);
+  }
+  const longitudes=Array.from({length:layer.width},(_,i)=>{const a=2*Math.PI*((i+.5)/layer.width-.5);return [Math.cos(a),Math.sin(a)];});
+  for(let j=0;j<layer.height;j++){
+   const lat=(1-(j+.5)/layer.height)*Math.PI/2,h=Math.sin(lat),horizontal=Math.cos(lat);
+   for(let i=0;i<layer.width;i++){
+    const [cos,sin]=longitudes[i],x=cos*horizontal,z=sin*horizontal;
+    const warp=cloud(5*x+3,5*h,5*z)-.5,dist=.9*h-.2*x-.41*z+warp*.065;
+    const broad=Math.exp(-dist*dist*46),band=Math.exp(-dist*dist*330);
+    const billow=.47*cloud(12*x+warp,12*h+1,12*z)+.30*cloud(29*x,29*h,29*z+warp)+.16*cloud(75*x,75*h,75*z)+.07*cloud(170*x,170*h,170*z);
+    const rift=Math.exp(-(((dist-.018-.077*warp-(billow-.5)*.16)/.021)**2));
+    const stars=(.3+1.25*billow)*(.48*broad+.75*band)*(1-.82*rift);
+    // The westward cloud has a cool outer shell and warm pockets of emitting gas.
+    const core=Math.exp(-((x-.97)**2*15+(z+.035)**2*10+(h-.24)**2*48));
+    const gas=core*Math.max(0,(billow-.26)*2.9)*(1-.73*rift);
+    const filaments=gas*Math.exp(-(((billow-.54)/.105)**2));
+    const horizon=.30+.70*Math.min(1,h/.14),k=(j*layer.width+i)*4;
+    data[k]=horizon*(stars*45+gas*73+filaments*50);
+    data[k+1]=horizon*(stars*53+gas*24+filaments*39);
+    data[k+2]=horizon*(stars*75+gas*72+filaments*47);data[k+3]=255;
+   }
+  }
+  ctx.putImageData(pixels,0,0);const c=atlas.getContext('2d');c.drawImage(layer,0,0,atlas.width,atlas.height);
+  for(let i=0;i<21500;i++){
+   const lon=(random()-.5)*2*Math.PI;
+   const lat=i<10500?Math.asin(random()):Math.atan((.2*Math.cos(lon)+.41*Math.sin(lon))/.9)+(random()+random()+random()-1.5)*.16;
+   if(lat<=0||lat>Math.PI/2)continue;
+   const x=(lon/(2*Math.PI)+.5)*atlas.width,y=(1-lat/(Math.PI/2))*atlas.height;
+   const brightness=random(),r=.43+1.65*brightness**7,opacity=(.36+.62*brightness)*Math.min(1,lat/.09),warm=random()<.16;
+   const glow=c.createRadialGradient(x,y,0,x,y,r);glow.addColorStop(0,'rgba('+(warm?'255,225,192':'215,231,255')+','+opacity+')');glow.addColorStop(1,'rgba(170,192,230,0)');
+   c.fillStyle=glow;c.fillRect(x-r,y-r,r*2,r*2);
+  }
+  panorama=atlas;return atlas;
+ }
  function build(A,id,scene,parent){
   const B=root.BABYLON,world=new B.TransformNode('west-quay-freight',scene);world.parent=parent;
   const materials=[],textures=[],batches=new Map(),indoor=id===A.HUB,lot=id===A.LOT;
@@ -38,16 +88,8 @@
   const bulbs=[];
   function starDome(){
    if(indoor)return null;
-   const t=new B.DynamicTexture('west-quay-star-atlas',{width:2048,height:1024},scene,false),c=t.getContext();textures.push(t);
-   c.fillStyle='#000';c.fillRect(0,0,2048,1024);
-   let skySeed=671;const uniform=()=>((skySeed=skySeed*16807%2147483647)/2147483647);
-   for(let i=0;i<8600;i++){
-    const x=uniform()*2048,latitude=Math.asin(uniform()*2-1),y=(.5-latitude/Math.PI)*1024;
-    const haze=Math.min(1,Math.abs(latitude)*4),magnitude=uniform(),r=.55+1.6*magnitude**6,strength=(.42+.58*magnitude)*haze;
-    const glow=c.createRadialGradient(x,y,0,x,y,r);glow.addColorStop(0,'rgba(211,227,255,'+strength+')');glow.addColorStop(1,'rgba(160,190,236,0)');
-    c.fillStyle=glow;c.fillRect(x-r,y-r,r*2,r*2);
-   }
-   t.update();const m=new B.StandardMaterial('causeway-stars',scene);materials.push(m);m.disableLighting=true;m.fogEnabled=false;m.disableDepthWrite=true;
+   const t=new B.DynamicTexture('west-quay-galaxy-atlas',{width:2048,height:1024},scene,false),c=t.getContext();textures.push(t);
+   c.drawImage(galaxyAtlas(),0,0);t.update(false);const m=new B.StandardMaterial('causeway-stars',scene);materials.push(m);m.disableLighting=true;m.fogEnabled=false;m.disableDepthWrite=true;
    m.diffuseColor=B.Color3.Black();m.specularColor=B.Color3.Black();m.emissiveTexture=t;m.emissiveColor=B.Color3.Black();m.alphaMode=B.Engine.ALPHA_ADD;m.transparencyMode=B.Material.MATERIAL_ALPHABLEND;m.alpha=0;
    const sky=B.MeshBuilder.CreateSphere('causeway-star-dome',{diameter:2,segments:48,slice:.5,sideOrientation:B.Mesh.BACKSIDE},scene);
    sky.infiniteDistance=true;sky.isPickable=false;sky.alwaysSelectAsActiveMesh=true;sky.material=m;
