@@ -75,6 +75,23 @@
    const p=physicalActor(g,record.actor);
    return p?.identity===record.identity&&p.quarter===record.quarter?p:null;
   }
+  // Source context is supplied by the trusted itinerary driver, never the request.
+  // Capture at initial lease acquisition; a later generation must acquire anew.
+  const scopeKeys=['account','session','generation','leg','link'];
+  function readSourceScope(c){
+   try{
+    const q=c.request,raw=d.actorHandoffContext(Object.freeze({actor:q.actor,identity:c.identity,sourceController:c.g,sourceLease:c.token,lane:q.lane,from:q.from,to:q.to}));
+    if(!raw||typeof raw.account!=='string'||!raw.account.trim()||!raw.session||typeof raw.session!=='object'||
+     !Number.isSafeInteger(raw.generation)||raw.generation<1||!Number.isSafeInteger(raw.leg)||raw.leg<0||
+     typeof raw.link!=='string'||!raw.link.trim())return null;
+    return Object.freeze(Object.fromEntries(scopeKeys.map(k=>[k,raw[k]])));
+   }catch{return null;}
+  }
+  function sourceScopeCurrent(c){
+   if(d.actorHandoffContext===undefined)return c.sourceScope===null;
+   const current=readSourceScope(c);
+   return !!(c.sourceScope&&current&&scopeKeys.every(k=>current[k]===c.sourceScope[k]));
+  }
   function recoveryScope(g,r){return !!r&&g===r.g&&here()===r.quarter&&g?.quarter===r.quarter;}
   function sourceCleared(g,r){
    if(!recoveryScope(g,r))return false;
@@ -98,7 +115,7 @@
    if(pendingActorRecovery&&(!recoveryScope(g,pendingActorRecovery)||sourceCleared(g,pendingActorRecovery)))pendingActorRecovery=null;
    if(actorClaim){
     const p=physicalActor(g,actorClaim.request.actor);
-    if(now()>=actorClaim.expires||(actorClaim.entryRequested&&now()>=actorClaim.entryUntil)||g!==actorClaim.g||p?.identity!==actorClaim.identity||p?.quarter!==actorClaim.request.from||!claimObservation(actorClaim.request,actorClaim.g))revokeActorClaim(g);
+    if(!sourceScopeCurrent(actorClaim)||now()>=actorClaim.expires||(actorClaim.entryRequested&&now()>=actorClaim.entryUntil)||g!==actorClaim.g||p?.identity!==actorClaim.identity||p?.quarter!==actorClaim.request.from||!claimObservation(actorClaim.request,actorClaim.g))revokeActorClaim(g);
    }
   }
   // Pin only the original node in the current physical controller. A cleared
@@ -117,7 +134,9 @@
    const g=gates(),o=claimObservation(request,g),p=physicalActor(g,request.actor);
    if(!o?.atSource||!p||p.quarter!==o.from||Math.hypot(p.x-request.position.x,p.z-request.position.z)>.03)return null;
    const token=Object.freeze({});
-   actorClaim={token,g,identity:p.identity,entryRequested:false,entryProof:{position:{x:p.x,z:p.z},valid:true,moves:0,proposal:null},expires:now()+ACTOR_CLAIM_MS,request:{actor:request.actor,lane:o.lane,from:o.from,to:o.to,position:{...request.position}}};
+   const claim={token,g,identity:p.identity,entryRequested:false,entryProof:{position:{x:p.x,z:p.z},valid:true,moves:0,proposal:null},expires:now()+ACTOR_CLAIM_MS,request:{actor:request.actor,lane:o.lane,from:o.from,to:o.to,position:{...request.position}},sourceScope:null};
+   if(d.actorHandoffContext!==undefined){claim.sourceScope=readSourceScope(claim);if(!claim.sourceScope)return null;}
+   actorClaim=claim;
    return token;
   }
   // Advisory observations alone are not proof of a physical walk. Only an exact,
@@ -195,7 +214,7 @@
   function actorScanPreflight(token){
    try{
     const c=actorClaim,g=gates(),t=now();
-    if(!c||c.token!==token||!c.entryRequested||g!==c.g||pendingActorRecovery||activeActorRecovery||
+    if(!c||c.token!==token||!c.entryRequested||g!==c.g||!sourceScopeCurrent(c)||pendingActorRecovery||activeActorRecovery||
      !Number.isFinite(t)||!Number.isFinite(c.entryUntil)||t>=c.expires||t>=c.entryUntil)return false;
     const q=c.request,p=physicalActor(g,q.actor);
     if(!p||p.identity!==c.identity||p.quarter!==q.from||Math.hypot(p.x-q.position.x,p.z-q.position.z)>.03)return false;
@@ -214,7 +233,7 @@
   function actorSealValid(s){
    try{
     const c=s.claim,q=c.request,g=gates(),t=now();
-    if(actorSeal!==s||g!==c.g||busy||!Number.isFinite(t)||t<s.started||t>=s.until||
+    if(actorSeal!==s||g!==c.g||busy||!sourceScopeCurrent(c)||!Number.isFinite(t)||t<s.started||t>=s.until||
      g.doors.secured!==true)return false;
     if(s.scanToken){
      if(!Number.isFinite(s.scanStarted)||t<s.scanStarted||g.doors.closed()!==true||
@@ -281,12 +300,12 @@
     if(completedAt-s.scanStarted>=SCAN_MS){
      const c=s.claim,q=c.request,g=c.g;
      const evidence=Object.freeze({actor:q.actor,sourceIdentity:c.identity,sourceController:g,sourceLease:c.token,
-      lane:q.lane,from:q.from,to:q.to,scanStartedAt:s.scanStarted,completedAt});
+      lane:q.lane,from:q.from,to:q.to,scanStartedAt:s.scanStarted,completedAt,...(c.sourceScope?{sourceScope:c.sourceScope}:{})});
      if(endActorSourceSeal(s)&&typeof d.onActorSourceScanComplete==='function'){
       try{
        const p=sameActor(g,{actor:q.actor,identity:c.identity,quarter:q.from});
        const o=p&&observeActorGate({...q,position:p});
-       if(Number.isFinite(completedAt)&&completedAt<s.until&&gates()===g&&o?.atCentre&&!o.playerBusy&&
+       if(Number.isFinite(completedAt)&&completedAt<s.until&&gates()===g&&sourceScopeCurrent(c)&&o?.atCentre&&!o.playerBusy&&
         Math.hypot(p.x-c.entryProof.position.x,p.z-c.entryProof.position.z)<=ENTRY_ACK_EPS&&
         allScannersIdle(g)&&g.actorOwnsLane?.(q.actor,c.identity,q.lane)===true&&
         d.actorScanAllowed?.(Object.freeze({actor:q.actor,identity:c.identity,lane:q.lane,from:q.from,to:q.to}))===true){

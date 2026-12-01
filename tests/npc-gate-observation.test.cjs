@@ -3,7 +3,7 @@ const test=require('node:test'),assert=require('node:assert/strict');
 const Q=require('../void-runner/ncz-quarters.js'),T=require('../void-runner/ncz-gate-transit.js'),E=require('../void-runner/exploration-controller.js');
 const L=Q.lane('north:foot-w'),G=Q.gate(L.gate),from='oldtown',to='avenue',entry=Q.endOf(G,from),exit=Q.other(entry);
 function point(end,quarter){const p=L.doors[end],delta=end==='lo'?-1:1;return {x:p.x+(G.axis==='x'?delta:0),z:p.z+(G.axis==='z'?delta:0),quarter};}
-function world(physical=false,scanAllowed,onActorSourceScanComplete){
+function world(physical=false,scanAllowed,onActorSourceScanComplete,actorHandoffContext){
  const loc={id:'neochinatown',area:'street',quarter:from,bounds:[1000,1000],solids:[]},me={x:125,z:-75},calls=[];
  let clock=0,blocked=false;const doors={secured:false,list:[],closed:()=>doors.list.every(d=>d.open<=.02),secure:()=>calls.push('secure'),release:(id,seconds)=>{calls.push(['release',id,seconds]);return true;}};
  const actors=new Map(['iris','rook'].map(id=>[id,{position:point(entry,from)}]));
@@ -11,7 +11,7 @@ function world(physical=false,scanAllowed,onActorSourceScanComplete){
  let mounted=g;
  const mount=q=>{loc.quarter=g.quarter=q;doors.list=['lo','hi'].map(end=>({id:L.doors[end].id,can:Q.openable(L,end,q),open:0}));loc.solids=physical?Q.solids(q):doors.list.map(d=>({id:d.id,open:false}));};
  mount(from);
- const ctl=T.create({Q,actorScanAllowed:scanAllowed,onActorSourceScanComplete,now:()=>clock,location:()=>loc,walker:()=>me,mode:()=>'walking',gates:()=>mounted,actorBlocked:(x,z)=>blocked||(physical&&E.blocked(x,z,loc)),enterWalking:()=>calls.push('exchange'),save:()=>calls.push('save')});
+ const ctl=T.create({Q,actorScanAllowed:scanAllowed,onActorSourceScanComplete,actorHandoffContext,now:()=>clock,location:()=>loc,walker:()=>me,mode:()=>'walking',gates:()=>mounted,actorBlocked:(x,z)=>blocked||(physical&&E.blocked(x,z,loc)),enterWalking:()=>calls.push('exchange'),save:()=>calls.push('save')});
  const observe=(position,patch={})=>ctl.observeActorGate({lane:L.key,from,to,position,...patch});
  // Move the simulated physical node explicitly before requesting a lease for that position.
  const claim=req=>{actors.get(req.actor).position={...req.position};return ctl.claimActorGate(req);};
@@ -304,8 +304,8 @@ test('a second NPC cannot claim a lane while the original actor is in physical r
 });
 
 require('../void-runner/ncz-gates.js');
-function atScanPreflight(policy,onComplete){
- const w=world(true,policy,onComplete),p=point(entry,from),token=w.claim({actor:'iris',lane:L.key,from,to,position:p});
+function atScanPreflight(policy,onComplete,context){
+ const w=world(true,policy,onComplete,context),p=point(entry,from),token=w.claim({actor:'iris',lane:L.key,from,to,position:p});
  const node=w.actors.get('iris');
  for(const n of w.actors.values())n.isEnabled=()=>true;
  w.g.actorOwnsLane=(actor,identity,lane)=>globalThis.VoidGates.mountedActorOwnsLane(new Map([...w.actors].map(([id,n])=>[id,{node:n}])),Q,from,actor,identity,lane);
@@ -423,8 +423,8 @@ test('an unapplied proposal may be retried at the original position without fabr
 
  // Independent source seal is only a door-owner transaction, never a scanner
  // receipt. These fixtures simulate the real actuator and raw door sensors.
-function sourceSealFixture(policy=()=>true,onComplete){
- const f=atScanPreflight(policy,onComplete),{w,door}=f;
+function sourceSealFixture(policy=()=>true,onComplete,context){
+ const f=atScanPreflight(policy,onComplete,context),{w,door}=f;
  w.doors.secure=on=>{w.doors.secured=on;w.calls.push(['secure',on]);};
  const close=()=>{door.open=0;w.loc.solids.find(s=>s.id===door.id).open=false;};
  return {...f,close};
@@ -486,8 +486,8 @@ test('NPC source seal cannot unlock a changed quarter controller or reuse its ol
  assert.equal(w.ctl.beginActorSourceSeal(token),false);
 });
 
-function sourceScanFixture(policy=()=>true,onComplete){
- const f=sourceSealFixture(policy,onComplete),{w,token,close}=f;
+function sourceScanFixture(policy=()=>true,onComplete,context){
+ const f=sourceSealFixture(policy,onComplete,context),{w,token,close}=f;
  Object.assign(w.g,globalThis.VoidGates.scannerAuthority(w.g.scanners,()=>w.doors.secured===true&&w.doors.closed()===true));
  assert.equal(w.ctl.beginActorSourceSeal(token),true);
  return {...f,start:()=>{close();w.ctl.tick();return w.ctl.beginActorSourceScan(token);}};
@@ -622,4 +622,51 @@ test('source evidence observer failure cannot prevent recovery or repeat the not
  assert.equal(start(),true);w.advance(T.SCAN_MS);w.ctl.tick();w.ctl.tick();
  assert.equal(calls,1);assert.equal(w.ctl.actorSourceSealState,'IDLE');assert.equal(w.doors.secured,false);
  assert.equal(w.g.scanners.get(L.key).on,false);assert.equal(w.ctl.actorGatePinned('iris',node),true);
+});
+
+function handoffScopeFixture(){
+ let current={account:'pilot-a',session:{},generation:3,leg:1,link:'gate:north:foot-w'},fail=false;
+ const calls=[],events=[];
+ const context=q=>{calls.push(q);if(fail)throw Error('context unavailable');return current;};
+ const f=sourceScanFixture(()=>true,e=>events.push(e),context);
+ return {...f,calls,events,get current(){return current;},change:p=>{current={...current,...p};},clear:()=>{current=null;},fail:()=>{fail=true;}};
+}
+test('scoped source completion snapshots exact driver context at lease acquisition',()=>{
+ const f=handoffScopeFixture(),original={...f.current};
+ assert.equal(f.start(),true);f.w.advance(T.SCAN_MS);f.w.ctl.tick();
+ assert.equal(f.events.length,1);const evidence=f.events[0],scope=evidence.sourceScope;
+ assert.ok(Object.isFrozen(scope));assert.deepEqual(scope,original);assert.equal(scope.session,original.session);
+ for(const q of f.calls){assert.ok(Object.isFrozen(q));assert.equal(q.actor,'iris');assert.equal(q.identity,f.node);assert.equal(q.sourceController,f.w.g);assert.equal(q.sourceLease,f.token);assert.equal(q.lane,L.key);assert.equal(q.from,from);assert.equal(q.to,to);}
+ f.change({generation:4});assert.equal(scope.generation,3);
+ assert.equal(f.w.loc.quarter,from);assert.equal(f.w.ctl.actorGatePinned('iris',f.node),true);
+});
+for(const field of ['account','session','generation','leg','link','missing','throw']){
+ test('scoped scan revokes on changed '+field+' before completion',()=>{
+  const f=handoffScopeFixture();assert.equal(f.start(),true);f.w.advance(T.SCAN_MS);
+  if(field==='missing')f.clear();
+  else if(field==='throw')f.fail();
+  else f.change({[field]:field==='session'?{}:typeof f.current[field]==='number'?f.current[field]+1:'different'});
+  f.w.ctl.tick();assert.equal(f.events.length,0);assert.equal(f.w.ctl.actorSourceSealState,'IDLE');
+  assert.equal(f.w.g.scanners.get(L.key).on,false);assert.equal(f.w.doors.secured,false);
+  assert.equal(f.w.ctl.actorGatePinned('iris',f.node),true);assert.equal(f.w.loc.quarter,from);
+ });
+}
+test('generation change after entry but before source seal revokes original lease',()=>{
+ let generation=1;const session={};
+ const {w,token,node}=atScanPreflight(()=>true,undefined,()=>({account:'pilot-a',session,generation,leg:0,link:'north'}));
+ generation++;assert.equal(w.ctl.actorScanPreflight(token),false);assert.equal(w.ctl.beginActorSourceSeal(token),false);
+ w.ctl.tick();assert.equal(w.ctl.actorGatePinned('iris',node),true);assert.equal(w.ctl.actorSourceSealState,'IDLE');
+});
+test('invalid or unavailable configured context cannot acquire a source lease',()=>{
+ for(const context of [()=>null,()=>({account:'pilot-a',session:{},generation:0,leg:0,link:'north'}),()=>({account:'',session:{},generation:1,leg:0,link:'north'}),()=>{throw Error('unavailable');},null]){
+  const w=world(true,()=>true,undefined,context);
+  assert.equal(w.claim({actor:'iris',lane:L.key,from,to,position:point(entry,from)}),null);
+  assert.equal(w.ctl.actorSourceSealState,'IDLE');
+ }
+});
+test('scope is revalidated after cleanup before evidence can be emitted',()=>{
+ const f=handoffScopeFixture();assert.equal(f.start(),true);
+ const secure=f.w.doors.secure;f.w.doors.secure=on=>{secure(on);if(!on)f.change({generation:4});};
+ f.w.advance(T.SCAN_MS);f.w.ctl.tick();
+ assert.equal(f.events.length,0);assert.equal(f.w.ctl.actorSourceSealState,'IDLE');assert.equal(f.w.doors.secured,false);
 });
