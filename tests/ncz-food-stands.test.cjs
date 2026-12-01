@@ -109,7 +109,7 @@ test('vendor menus and both maps resolve the physical counter in every surface q
 });
 
 test('frontage furniture preserves the 99 existing street entrance records',()=>{
- const doors=require('../void-runner/apartments.js').doors().filter(d=>!['low-quay'].includes(d.quarter));
+ const doors=require('../void-runner/apartments.js').doors().filter(d=>!['low-quay','high-quay'].includes(d.quarter));
  assert.equal(doors.length,99);
  // Baseline on dcc5a3c5, including displayed numbers, exact positions and arrival directions.
  assert.equal(require('node:crypto').createHash('sha256').update(JSON.stringify(doors)).digest('hex'),

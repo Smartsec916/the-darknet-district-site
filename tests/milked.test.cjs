@@ -103,8 +103,8 @@ test('reception, a narrow hallway with four studios, and a rear staff area are r
 test('each occupied studio has exactly one adult dancer, a window and a closed door on the hallway, an ON AIR indicator and its own lighting and set',()=>{
   const Crowd=require('../void-runner/crowd.js'),Lib=require('../void-runner/anim-library.js');
   assert.equal(MK.STUDIOS.length,4);assert.deepEqual(MK.STUDIOS.map(s=>s.n),[1,2,3,4]);
-  assert.equal(new Set(MK.STUDIOS.map(s=>s.theme)).size,4,'four different sets');assert.equal(new Set(MK.STUDIOS.filter(s=>s.dancer).map(s=>s.dancer.look)).size,3,'three different figures');
-  assert.equal(new Set(MK.STUDIOS.filter(s=>s.dancer).map(s=>s.dancer.clips[0])).size>=3,true,'the dances differ where the figures\' own clips allow');assert.equal(new Set(MK.STUDIOS.filter(s=>s.dancer).map(s=>s.dancer.library)).size,3,'and all three differ with the shared library');
+  assert.equal(new Set(MK.STUDIOS.map(s=>s.theme)).size,4,'four different sets');assert.equal(new Set(MK.STUDIOS.filter(s=>s.dancer).map(s=>s.dancer.look)).size,4,'four different figures');
+  assert.equal(new Set(MK.STUDIOS.filter(s=>s.dancer).map(s=>s.dancer.clips[0])).size>=3,true,'the dances differ where the figures\' own clips allow');assert.equal(new Set(MK.STUDIOS.filter(s=>s.dancer?.library).map(s=>s.dancer.library)).size,3,'and all three differ with the shared library');
   for(const c of ['pink','green','mixed'])assert.ok(MK.STUDIOS.some(s=>s.light===c),c+' lighting');
   for(const s of MK.STUDIOS){const r=MK.ROOMS.find(q=>q.id===s.room),d=s.dancer;assert.ok(r&&r.kind==='studio'&&r.closed);
    if(d){assert.ok(Crowd.clips[d.look],d.look+' is a crowd figure');assert.ok(Crowd.clips[d.look].includes(d.clips[0]),d.look+' really has '+d.clips[0]);assert.match(d.clips[0],/dance|hips/);if(d.look==='studio-warrior'){assert.equal(d.id,'milked-dancer-2','the licensed Female Warrior (private .vrpak, not in the public repository) dances in studio 2: the owner\'s choice, 18 Nov 2026');assert.equal(d.file,'studio-warrior.vrpak');}else if(d.look==='vr-companion-bm')assert.equal(d.id,'milked-dancer-3','Dex (licensed, private .vrpak, not in the public repository) dances in studio 3: the owner\'s choice, 18 Nov 2026');else assert.ok(fs.existsSync(path.join(__dirname,'../void-runner/assets/models/crowd/'+d.look+'.glb')),d.look+' is in the repository');
@@ -156,8 +156,20 @@ test('every interaction has a registered handler in the integration script',()=>
   for(const a of new Set(MK.INTERACTIONS.map(i=>i.action)))assert.ok(integ.includes("R('"+a+"'"),a);
 });
 
-test('Studio 1 is vacant and the retired figures have no registered clips',()=>{
- assert.equal(MK.STUDIOS[0].dancer,null);
+test('Studio 1 features Nyx Violet and the retired figures have no registered clips',()=>{
+ assert.equal(MK.STUDIOS[0].dancer.name,'Nyx Violet');
+ const dancer=MK.STUDIOS[0].dancer;
+ const glb=fs.readFileSync(path.join(__dirname,'../void-runner/assets/models/crowd',dancer.look+'.glb'));
+ const end=20+glb.readUInt32LE(12),model=JSON.parse(glb.subarray(20,end));
+ for(const clip of dancer.dances){
+  const motion=model.animations.find(a=>a.name===clip);
+  assert.ok(motion?.channels.length>=20,clip+' animates the body');
+  for(const channel of motion.channels){
+   const track=motion.samplers[channel.sampler],a=model.accessors[track.output],v=model.bufferViews[a.bufferView];
+   const count=a.type==='VEC4'?4:3,start=end+8+(v.byteOffset||0)+(a.byteOffset||0);
+   for(let i=0;i<a.count*count;i++)assert.ok(Math.abs(glb.readFloatLE(start+i*4))<3,clip+' has finite, stage-sized motion');
+  }
+ }
  const crowd=require('../void-runner/crowd.js');
  for(const id of ['npc-grey-reverie','npc-ethereal-lace'])assert.equal(crowd.clips[id],undefined);
 });
@@ -174,6 +186,6 @@ test('the existing studio E action opens a translucent view with validated anima
  assert.match(bcode,/g\.name\.endsWith\('-'\+name\)/);
  assert.match(bcode,/!available\.clips\.some\(c=>c\.id===clip\)/);
  assert.match(bcode,/p\.requestUntil=k\.clock\+12/);
- assert.equal(MK.STUDIOS[0].dancer,null);
+ assert.equal(MK.STUDIOS[0].dancer.name,'Nyx Violet');
  assert.match(bcode,/!p\.requestUntil/);
 });

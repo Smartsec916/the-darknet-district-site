@@ -338,6 +338,9 @@
   }
   if(rail)railArt.underpassFinish=root.VoidRailUnderpass.finishes(B,scene,materials,textures,amber);
   const hq=root.VoidHighQuay,custom=id===hq.city||id===hq.security;
+  const homeDoors=id===hq.city?root.VoidApartments?.streetDoorsBuild?.({scene,parent:world,quarter:'high-quay'}):null;
+  if(homeDoors)hq.apartmentDoors=homeDoors;
+  let lastHomeTick=performance.now();
   const scan=([hq.city,hq.security,hq.station,A.highlands.warehouse,A.highlands.sea].includes(id))?hq.art(id,A.highlands,{B,scene,world,box,sign,portal,shaped,lamp,practical,material,steel,concrete,glass,dark,asphalt,amber,materials}):null;
   if(car)root.VoidCoastalRail.carriage(A.railDestination,railArt);else if(rail)root.VoidCoastalRail.platform(id,railArt);else if(id===A.HUB)hall();else if(!custom){
    const site=A.railway.sites.find(s=>s.sector===id);if(site)root.VoidCoastalRail.entrance(site,railArt);
@@ -460,6 +463,7 @@
   function tick(p){
    if(!Number.isFinite(p?.x)||!Number.isFinite(p?.z))p=typeof walker!=='undefined'?walker:null;
    for(const m of waters){m.setFloat('time',performance.now()*.001);m.setVector3('eye',scene.activeCamera.globalPosition);}
+   if(homeDoors){const now=performance.now();homeDoors.tick(Math.min(.1,(now-lastHomeTick)/1000));lastHomeTick=now;}
    scan?.();
    underpassLights?.tick(typeof walker!=='undefined'?walker:null);
    if(car){const phase=performance.now()*.023;for(let i=0;i<tunnelLamps.length;i++)tunnelLamps[i].position.z=12-((phase+i*6)%24);return;}
@@ -467,7 +471,7 @@
     else if(id===A.highlands.sea)sky.m.alpha=A.highlands.approachSky(A.highlands.relative(p.x,p.z).s);
     else sky.m.alpha=A.starVisibility(A.metresAt(p.x,p.z));}
    if(indoor||!p||Math.hypot(p.x-lastX,p.z-lastZ)<5)return;lastX=p.x;lastZ=p.z;const distance=b=>(b.x-p.x)**2+(b.z-p.z)**2;const nearest=bulbs.slice().sort((a,b)=>distance(a)-distance(b));pools.forEach((l,i)=>{if(nearest[i])l.position.copyFrom(nearest[i]);});}
-  return {trailer,tick,fishing,dispose(){underpassLights?.dispose();sky?.sky.dispose();for(const [l,intensity] of borrowed)l.intensity=intensity;for(const light of pools)light.dispose();world.dispose();fill.dispose();for(const m of materials)m.dispose();for(const t of textures)t.dispose();scene.clearColor=prev.clear;scene.fogMode=prev.fog;scene.fogColor=prev.color;scene.fogDensity=prev.density;}};
+  return {trailer,tick,fishing,dispose(){if(homeDoors){homeDoors.dispose();if(hq.apartmentDoors===homeDoors)hq.apartmentDoors=null;}underpassLights?.dispose();sky?.sky.dispose();for(const [l,intensity] of borrowed)l.intensity=intensity;for(const light of pools)light.dispose();world.dispose();fill.dispose();for(const m of materials)m.dispose();for(const t of textures)t.dispose();scene.clearColor=prev.clear;scene.fogMode=prev.fog;scene.fogColor=prev.color;scene.fogDensity=prev.density;}};
  }
  root.VoidQuayFreightArt={build};
 })(globalThis);

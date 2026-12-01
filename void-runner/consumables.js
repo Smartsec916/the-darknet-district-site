@@ -151,6 +151,8 @@
    vendors.push({...reg,id:reg.entity,entries:menu});
   }
   const courtMeals=[
+   ['hq-steam-ledger','hq-sesame-buns','Sesame Steam Buns','Two black sesame buns from Steam Ledger.'],
+   ['hq-orchard-grill','hq-pepper-skewers','Greenhouse Pepper Skewers','Charred greenhouse peppers with a tamarind glaze.'],
    ['lq-food-stand-west','low-quay-footlong','Grilled Footlong','A chrome-grill footlong with mustard from Between the Buns.'],
    ['lq-food-stand-east','low-quay-loaded-taco','Fully Loaded Taco','A warm taco with seasoned meat, greens and salsa from Taco Socket.']
   ].map(([entity,id,name,description])=>{
@@ -165,9 +167,16 @@
    Object.assign(item,{id,name,price,description:label+' increases by '+Math.round(amount*100)+'% for '+duration+' seconds.'});
    item.consumable.modifiers=[{stat,amount,delay:0,duration}];return item;
   });
+  const nightLens=clone(tint);
+  Object.assign(nightLens,{id:'hq-amber-lens',name:'Amber Contrast Lens',description:'A disposable optical film that tints your view amber for one minute.',price:28});
+  Object.assign(nightLens.consumable.effects[0].params,{tintHue:37,tintAmount:.23,contrast:1.12});
+  for(const [entity,items] of [['hq-night-optics',[nightLens,tint]],['hq-shift-supply',[sprint,...patchItems]]]){
+   const seller=S.vendorRegistry.find(v=>v.entity===entity);
+   vendors.push({...seller,id:entity,entries:items.map(it=>({...newVendorEntry(it.id,it.price),stock:20,maxStock:20,restock:{mode:'interval',every:300,amount:2}}))});
+  }
   const patch=S.vendorRegistry.find(v=>v.entity==='npc-patch');
   vendors.push({...patch,id:patch.entity,entries:[...patchItems,tint,sprint].map(it=>({...newVendorEntry(it.id,it.price),stock:10,maxStock:10,restock:{mode:'interval',every:300,amount:1}}))});
-  return {format:S.format,version:S.version,categories:clone(S.categories),items:[sprint,tint,meal,...courtMeals,...patchItems],vendors,presets:[]};}
+  return {format:S.format,version:S.version,categories:clone(S.categories),items:[sprint,tint,nightLens,meal,...courtMeals,...patchItems],vendors,presets:[]};}
  /* ---------- vendor listing math (the server runs the same rules on its own stock record) ---------- */
  function restocked(entry,rec,now){const base={remaining:entry.stock,at:now,base:entry.stock};let r=rec&&rec.base===entry.stock?{...rec}:base;
   if(entry.restock.mode==='interval'&&entry.restock.every>0&&r.remaining<entry.maxStock){const k=Math.floor(Math.max(0,now-r.at)/entry.restock.every);if(k>0){r.remaining=Math.min(entry.maxStock,r.remaining+k*entry.restock.amount);r.at+=k*entry.restock.every;}}

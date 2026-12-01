@@ -119,7 +119,7 @@
  // to Meshy or any AI tool: CGTrader "No AI" licence). Studio 4: Auburn's own Meshy rig, club dances from the Meshy library. Clip names are in crowd.js.
  const DANCES={dex:['dance-hiphop','dance-hiphop-2','dance-hiphop-3','dance-groove','dance-bass','dance-samba','dance'],auburn:['dance-allnight','dance-shake','dance-lovepop','dance-denim','dance-omg']};
  const STUDIOS=[
-  {n:1,room:'studio-1',light:'pink',theme:'velvet',window:[86,88.4],door:[88.55,89.35],dancer:null},
+  {n:1,room:'studio-1',light:'pink',theme:'velvet',window:[86,88.4],door:[88.55,89.35],dancer:{id:'milked-nyx-violet',name:'Nyx Violet',look:'npc-nyx-violet',clips:['dance-denim','dance-shake'],dances:['dance-denim','dance-shake','dance-egocentric','dance-knees','dance-stage','dance-girlmasturbate','dance-femalemasturbation']}},
   {n:2,room:'studio-2',light:'green',theme:'fern',window:[90,92.4],door:[92.55,93.35],dancer:{id:'milked-dancer-2',look:'studio-warrior',file:'studio-warrior.vrpak',clips:['slow-dance','dance','idle'],library:'ac-sensual-movement-1'}},
   {n:3,room:'studio-3',light:'mixed',theme:'arcade',window:[86.6,89],door:[85.65,86.45],dancer:{id:'milked-dancer-3',look:'vr-companion-bm',clips:['dance-hiphop','dance','idle'],library:'ac-stand-curve-2',dances:DANCES.dex}},
   {n:4,room:'studio-4',light:'mixed',theme:'mirror',window:[90.6,93],door:[89.65,90.45],dancer:{id:'milked-auburn',name:'Auburn',look:'npc-milked-auburn',clips:['dance-allnight','dance','idle'],library:'ac-stand-curve-3',dances:DANCES.auburn}}];   // Auburn: the owner's own Meshy model (an adult woman of 21, his statement of 18 Nov 2026)

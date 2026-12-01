@@ -225,6 +225,10 @@
   if(document.pointerLockElement)document.exitPointerLock();
   root.talkChoice([{who:item.worker?'Vanta Rose':'Freight terminal',text:message,silent:true}],choices,'QUAY FREIGHT',{menu:true,cancel:resume});
  });
+ VoidInteractions.register('hq-resident',({item,resume})=>{
+  const p=HQ.residents.find(person=>person.id===item.character);
+  if(p)talk('',[{who:p.name,text:p.line,unvoiced:true}],resume,'BACK',p.role);
+ });
  let cast=null;
  const rackLabel='TAKE A ROD AND CAST';
  function resetFishing(item){cast=null;if(item)item.label=rackLabel;}

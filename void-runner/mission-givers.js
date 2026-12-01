@@ -11,7 +11,9 @@
  const D='district',E='earlier';
  const AREA={district:{walk:'darknet-district'},street:q=>({walk:'sacramento',quarter:q}),milked:{walk:'sacramento',quarter:'far-south'},temple:{walk:'sacramento',quarter:'avenue'},station:id=>({location:id})};
  /* id: the voice registry id (tools/audio/npc-voice-registry.json) or, for people only listed elsewhere, that list's id. say: the speaker name the dialogue window shows. */
+ const highQuay=typeof module!=='undefined'&&module.exports?require('./high-quay.js'):root.VoidHighQuay;
  const FACTS={
+  ...Object.fromEntries((highQuay?.residents||[]).map(p=>[p.id,{name:p.name,group:D,say:p.name,where:p.role+' in High Quay.',model:p.model,targets:[{action:'hq-resident',character:p.id}],enter:{location:'low-quay',walk:highQuay.city,spawn:[p.x,1.68,p.z-2]},players:true,draft:true}])),
   admin:{name:'Admin',group:D,say:'Admin',where:'The Darknet District, at the store counter (neochinatown.js: SPEAK WITH ADMIN).',targets:[{action:'admin'}],layout:'admin',enter:AREA.district,players:true,draft:true,
    note:'His prompt is hidden while the story flag adminOccupied is set (Play as Admin uses it).'},
   dax:{name:'Dax',group:D,say:'dax',where:'The Darknet District, on her current route.',targets:[{action:'district-dax',character:'dax'}],layout:'district-dax',enter:AREA.district,players:true,draft:true},

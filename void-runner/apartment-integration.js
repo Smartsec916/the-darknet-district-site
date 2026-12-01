@@ -19,7 +19,7 @@
  const STREET_KEY=()=>root.VoidDistrictArea?.KEY?.street||'sacramento';
  // ---- what is open for this player now ----
  let preview=null;   // the Mission Editor's "JUMP INSIDE" (a throwaway test session): {style, door, number, key, items}
- function open(){let list=[];try{list=LC()?.apartments?.()||[];}catch{}if(preview&&!list.some(a=>a.key===preview.key))list=[...list,preview];const homes=A.residenceInstances({...A.districtPair,...LC()?.env?.characters});return A.mergeResidenceInstances(list,homes.filter(h=>h.key!==preview?.key));}
+ function open(){let list=[];try{list=LC()?.apartments?.()||[];}catch{}if(preview&&!list.some(a=>a.key===preview.key))list=[...list,preview];const homes=A.residenceInstances({...A.districtPair,...root.VoidHighQuay?.homes,...LC()?.env?.characters});return A.mergeResidenceInstances(list,homes.filter(h=>h.key!==preview?.key));}
  function hacked(){try{return LC()?.hackedDoors?.()||[];}catch{return [];}}
  const onDoor=id=>open().filter(a=>a.door===id);
  const playerState=()=>typeof state==='undefined'?null:state;
@@ -61,7 +61,7 @@
   if(transition)await transition;
   if(visit!==leaving||here()!==scene||transition)return;
   const door=leaving?.door,opts={};
-  const local=door&&['low-quay'].includes(door.quarter);
+  const local=door&&['low-quay','high-quay'].includes(door.quarter);
   if(door){
    if(!local)opts.quarter=at?.quarter||door.quarter;
    opts.spawn=Array.isArray(at?.spawn)?at.spawn.slice():[door.front[0],1.7,door.front[1]];
@@ -74,10 +74,12 @@
  const apPos=d=>{const t=d.n[0]?[0,1]:[1,0];return [d.x+t[0]*.85-d.n[0]*(.12+(d.reach||0)),d.z+t[1]*.85-d.n[1]*(.12+(d.reach||0))];};
  function streetPrompts(q){const used=inUse();return A.doorsIn(q).flatMap(d=>{const ap=apPos(d);return [{id:'aptdoor-'+d.id,label:d.name.toUpperCase()+' · LOCKED',position:[d.x-d.n[0]*(.55+(d.reach||0)),1.7,d.z-d.n[1]*(.55+(d.reach||0))],action:'apt-door',door:d.id,range:1.6},
   {id:'aptap-'+d.id,label:'ACCESS POINT',position:[ap[0]-d.n[0]*.3,1.5,ap[1]-d.n[1]*.3],action:'apt-ap',ap:d.id,range:1.1}].map(it=>({...it,hidden:!used.has(d.id)}));});}
+ const hqStreet=root.VoidExplorationData?.locations?.[root.VoidHighQuay?.city];
+ if(hqStreet)hqStreet.interactions.push(...streetPrompts('high-quay'));
  {const NC=N();if(NC&&NC.layout&&!NC.layout.apartments){const orig=NC.layout;NC.layout=function(area,quarter){const l=orig.apply(this,arguments);if(area==='street'&&l&&l.quarter)l.interactions=[...l.interactions,...streetPrompts(l.quarter)];return l;};NC.layout.apartments=true;}}
  // the labels follow the player's missions (twice a second)
  setInterval(()=>{try{const wl=typeof walkingLocation!=='undefined'?walkingLocation:null;if(!wl)return;
-   if((wl.area==='street'&&wl.id==='neochinatown')||wl.planet==='low-quay'){const used=inUse();for(const it of wl.interactions){if(it.action==='apt-door'){const d=A.door(it.door);if(!d)continue;it.label=allowed(d.id)?'ENTER · '+d.name.toUpperCase():d.name.toUpperCase()+' · LOCKED';it.hidden=!used.has(d.id)&&!root.VoidConsumableGame?.data?.keycards?.some(c=>c.discoverable===false);}
+   if((wl.area==='street'&&wl.id==='neochinatown')||wl.planet==='low-quay'||wl.id===root.VoidHighQuay?.city){const used=inUse();for(const it of wl.interactions){if(it.action==='apt-door'){const d=A.door(it.door);if(!d)continue;it.label=allowed(d.id)?'ENTER · '+d.name.toUpperCase():d.name.toUpperCase()+' · LOCKED';it.hidden=!used.has(d.id)&&!root.VoidConsumableGame?.data?.keycards?.some(c=>c.discoverable===false);}
     else if(it.action==='apt-ap'&&/^aptap-/.test(it.id||''))it.hidden=!used.has(it.ap);}}
    else if(wl.apartment&&wl.part==='hall'){const op=new Map((wl.open||[]).map(o=>[o.slot,o]));for(const o of op.values()){const a=(visit?.list||[]).find(x=>x.key===o.key);if(a?.residenceSlot!=null){o.locked=roomLocked(a);root.VoidBabylon?.zone?.doors?.find(d=>d.slot===o.slot)?.set?.({locked:o.locked});}}for(const it of wl.interactions)if(it.action==='apt-hall-door'){const o=op.get(it.slot),num=o&&o.number||A.slotNumber(it.slot,wl.style);it.label=o?(o.locked?'APARTMENT '+num+' · LOCKED (ACCESS POINT)':'ENTER APARTMENT '+num):'APARTMENT '+num+' · LOCKED';}}
    else if(wl.apartment&&wl.part==='flat'){for(const it of wl.interactions){if(it.object==='lights')it.label='LIGHTS · '+(root.VoidBabylon?.zone?.lightsOn===false?'ON':'OFF');if(it.object==='screen')it.label='TURN SCREEN '+(root.VoidBabylon?.zone?.interactive?.screen?.open===false?'ON':'OFF');}}}catch{}},500);
@@ -208,7 +210,7 @@
  }
  async function enterDoor(id){const d=A.door(id);if(!d||transition)return;const list=onDoor(id),scene=walkingLocation;if(!allowed(id)&&!await presentCard(id)){note(d.name.toUpperCase()+': locked. '+accessHint(list.find(a=>a.streetAccess)?.streetAccess));return;}
   if(transition||walkingLocation!==scene)return;
-  let was=1;try{const h=d.quarter==='low-quay'?root.VoidLowQuay?.live?.aptDoors:root.VoidBabylon?.district?.aptDoors;was=h?.doors?.find(s=>s.door.id===id)?.t??0;h?.forceOpen(id);}catch{}if(was<.9)await new Promise(r=>setTimeout(r,DW()));
+  let was=1;try{const h=d.quarter==='high-quay'?root.VoidHighQuay?.apartmentDoors:d.quarter==='low-quay'?root.VoidLowQuay?.live?.aptDoors:root.VoidBabylon?.district?.aptDoors;was=h?.doors?.find(s=>s.door.id===id)?.t??0;h?.forceOpen(id);}catch{}if(was<.9)await new Promise(r=>setTimeout(r,DW()));
   const loc=list.find(a=>a.modular);if(loc&&root.VoidModules?.enter){await root.VoidModules.enter(d,loc);return;}   // a location built from modules (modules.js, module-integration.js)
   await enterHall(d,list);}
  // ---- the hack (a stand-in for a later minigame): a progress bar over a scrolling screen ----

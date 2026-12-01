@@ -102,7 +102,7 @@
     let num=along;if((side==='e'||side==='n')!==(num%2===1))num+=1;   // west and south sides even, east and north sides odd
     out.push({id:'apt-'+e.street+'-'+side+'-'+along,street:e.street,side,x:r2(p[0]),z:r2(p[1]),n:e.n.slice(),ry:faceInto(e.n),front,quarter:q,style:styleAt(q,p[0]),number:num,
      name:'No. '+num+', '+(STREET_NAMES[e.street]||e.street)});}}
-  out.push(...containerDoors(),...bizDoors(Q),...CORP_DOORS.map(d=>({...d,n:d.n.slice(),front:d.front.slice()})));const quay=node?require('./low-quay.js'):root.VoidLowQuay;out.push(...(quay?.APARTMENT_DOORS||[]));if(Q&&CT()&&quay&&out.length)cache=out;return out;}
+  out.push(...containerDoors(),...bizDoors(Q),...CORP_DOORS.map(d=>({...d,n:d.n.slice(),front:d.front.slice()})));const quay=node?require('./low-quay.js'):root.VoidLowQuay;const hq=node?require('./high-quay.js'):root.VoidHighQuay;out.push(...(quay?.APARTMENT_DOORS||[]),...(hq?.addresses||[]));if(Q&&CT()&&quay&&hq&&out.length)cache=out;return out;}
  /* THE CORPORATE DISTRICT'S MAINTENANCE DOOR (20 Nov 2026, the owner's Mission 009: "use an existing available mission entrance in the Corporate District"): the locked
     MAINTENANCE DOOR on the back alley (corporate.js corp-back-door, its keypad and camera) as a mission entrance: a location may stand behind it like behind any office door.
     scene 'corporate': the Corporate District's own scene builds the door (corporate-integration.js routes its prompt to the hack and to the location); never a street door. */
@@ -140,7 +140,7 @@
      !Number.isFinite(player.x)||!Number.isFinite(player.z)||Math.hypot(player.x-d.x,player.z-d.z)>=5)return null;
   return {area:'street',quarter:d.quarter,x:player.x,z:player.z};
  }
- function nearestDoor(x,z,max=12,family=null,quarter=null){let best=null,bd=max;for(const d of doors()){if(quarter?d.quarter!==quarter:['low-quay'].includes(d.quarter))continue;if(family&&(d.family||'city')!==family)continue;const k=Math.hypot(d.x-x,d.z-z);if(k<bd){bd=k;best=d;}}return best;}
+ function nearestDoor(x,z,max=12,family=null,quarter=null){let best=null,bd=max;for(const d of doors()){if(quarter?d.quarter!==quarter:['low-quay','high-quay'].includes(d.quarter))continue;if(family&&(d.family||'city')!==family)continue;const k=Math.hypot(d.x-x,d.z-z);if(k<bd){bd=k;best=d;}}return best;}
 
  // ---------------------------------------------------------------- the interiors (local metres; world = ORIGIN + local)
  const ORIGIN=[600,600],BOUNDS=[700,700],CEIL=2.8,HALL_CEIL=2.7;
@@ -310,7 +310,8 @@
   if(readDraft)try{const rec=await readDraft();add(rec?.document?.data?.bundle,'Draft');}catch(e){if(e?.status!==404)complete=false;}
   if(readLocal)try{const d=readLocal();if(d&&d.version!==1)throw Error('Unrecognized draft');add(d,'Local draft');}catch{complete=false;}
   Object.assign(characters,companions);
-  const rows=addressRegistry(trees,{...districtPair,...characters});
+  const hq=node?require('./high-quay.js'):root.VoidHighQuay;
+  const rows=addressRegistry(trees,{...districtPair,...hq?.homes,...characters});
   if(readProperties)try{
    const assignments=await readProperties();
    for(const [unit,home] of Object.entries(assignments.encounterHomes||{})){
@@ -406,7 +407,7 @@
   const its=(a.items||[]).filter(i=>i&&ITEM_TYPES.some(t=>t.id===i.type)&&plain(i.label,LIMIT.label)).slice(0,LIMIT.items).map(i=>{const y={type:i.type,label:i.label.trim(),x:r2(Number(i.x)||0),z:r2(Number(i.z)||0)};if(Number.isFinite(i.y))y.y=r2(i.y);return y;});if(its.length)x.items=its;out.push(x);}
   return out.length?out:null;}
  // The admin inventory: what the server checks a published mission against.
- function inventory(){return {districtPair,hack:{...HACK},items:itemIds(),styles:STYLE_IDS.slice(),objects:OBJECT_IDS.slice(),itemTypes:ITEM_TYPES.map(t=>t.id),limit:{...LIMIT},bounds:{x:AX.slice(),z:AZ.slice()},boundsByStyle:Object.fromEntries(STYLE_IDS.map(st=>[st,{x:geo(st).APT.x.slice(),z:geo(st).APT.z.slice()}])),containerStyles:CONTAINER_STYLES.slice(),screenStyles:SCREEN_STYLES.slice(),
+ function inventory(){const hq=node?require('./high-quay.js'):root.VoidHighQuay;return {districtPair,highQuayHomes:hq?.homes||{},hack:{...HACK},items:itemIds(),styles:STYLE_IDS.slice(),objects:OBJECT_IDS.slice(),itemTypes:ITEM_TYPES.map(t=>t.id),limit:{...LIMIT},bounds:{x:AX.slice(),z:AZ.slice()},boundsByStyle:Object.fromEntries(STYLE_IDS.map(st=>[st,{x:geo(st).APT.x.slice(),z:geo(st).APT.z.slice()}])),containerStyles:CONTAINER_STYLES.slice(),screenStyles:SCREEN_STYLES.slice(),
   doors:Object.fromEntries(doors().map(d=>[d.id,{quarter:d.quarter,style:d.style,number:d.number,x:d.x,z:d.z,family:d.family||'city'}]))};}
  const PATCH_SHIFT={open:600,breakStart:840,breakEnd:900,close:120,x:49.8,z:-79.9,yaw:Math.PI*.5,greetingCooldown:60};
  const api={districtPair,PATCH_SHIFT,DOOR,CONTAINER_STYLES,isContainer,geo,containerDoors,CAPT,CFURN,CHALL,STYLES,STYLE_IDS,OBJECTS,OBJECT_IDS,ITEM_TYPES,LIMIT,INST_ID,EDGES,KEEP_OUT,SEG,ORIGIN,BOUNDS,CEIL,HALL_CEIL,APT,FURN,SEATS,AD_SCREEN,PANEL,SWITCH,HALL,APT_INTERACTIONS,STREET_NAMES,

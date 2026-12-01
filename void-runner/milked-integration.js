@@ -60,7 +60,7 @@
      if(clips.some(c=>c.id===previous))select.value=previous;
      status.textContent='';
     }
-    who.textContent='PERFORMER · '+(names[look]||look||'Loading');
+    who.textContent='PERFORMER · '+((MK.STUDIOS[studio-1]?.dancer?.look===look&&MK.STUDIOS[studio-1].dancer.name)||names[look]||look||'Loading');
     request.disabled=!clips.length;select.disabled=!clips.length;request.style.opacity=clips.length?'1':'.5';
    }
    request.addEventListener('click',()=>{

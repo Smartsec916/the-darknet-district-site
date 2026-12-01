@@ -859,6 +859,18 @@ def _low_quay_catalog_defaults(content):
     return content if problems(updated) else updated
 
 
+def _high_quay_defaults(content):
+    """Supply new counters to catalogs published before High Quay opened."""
+    sellers = {key for vendor in content['vendors'] for key in (vendor['id'], vendor['entity'])}
+    vendors = [v for v in SEED['vendors'] if v['entity'].startswith('hq-') and v['entity'] not in sellers]
+    if not vendors:
+        return content
+    missing = {entry['item'] for v in vendors for entry in v['entries']} - {i['id'] for i in content['items']}
+    items = [item for item in SEED['items'] if item['id'] in missing]
+    updated = {**content, 'items': content['items'] + items, 'vendors': content['vendors'] + vendors}
+    return content if problems(updated) else updated
+
+
 def live(db, now=None):
     """The catalog players see: {version, content}. The shipped seed while nothing is published."""
     now = now or time.time()
@@ -871,6 +883,8 @@ def live(db, now=None):
         rec = _version_ref(db, n).get().to_dict() or {}
         if rec.get('content') is not None and not problems(rec['content']):
             content = _low_quay_catalog_defaults(rec['content']) if n == 1 else rec['content']
+            if not rec.get('highQuayCatalog'):
+                content = _high_quay_defaults(content)
             value = {'version': n, 'content': content, 'publishedAt': rec.get('at')}
     _cache.update(at=now, value=value)
     return value
@@ -977,7 +991,7 @@ def _commit(db, uid, expected, action, content_for, note=''):
             raise DraftError('The catalog has problems: ' + '; '.join(bad[:5]), 422, {'problems': bad})
         nxt = (history[-1]['version'] if history else 0) + 1
         at = int(time.time())
-        tx.create(_version_ref(db, nxt), {'version': nxt, 'action': action, 'content': content, 'at': at, 'by': owner_tag, 'note': note})
+        tx.create(_version_ref(db, nxt), {'highQuayCatalog': True, 'version': nxt, 'action': action, 'content': content, 'at': at, 'by': owner_tag, 'note': note})
         history.append({'version': nxt, 'at': at, 'action': action, 'note': note})
         ids = sorted(set(state.get('ids', [])) | {i['id'] for i in content['items'] if i['status'] != 'draft'})
         tx.set(_state_ref(db), {'live': nxt, 'at': at, 'history': history, 'ids': ids})

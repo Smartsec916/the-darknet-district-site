@@ -10,6 +10,28 @@ import void_runner_live_content as world
 
 
 class ChanceTests(unittest.TestCase):
+    def test_no_strings_blocks_active_eyes_mission_and_reserves_102(self):
+        import void_runner_properties as housing
+        graph = encounters.cast_seed('no-strings')
+        encounters.validate(graph)
+        position = dict(scene='sacramento', area='street', quarter='oldtown', x=53, z=-58.5)
+        mission = 'm002-eyes-on-the-street'
+        body = dict(id=graph['id'], position=position)
+        account = self.db.collection('vr_players').document(items._tag(self.uid))
+        story = {mission: {'acquired': True, 'completed': False}}
+        self.db.data[account.key] = {'save': {'universe': {'missions': story}}}
+        self.assertIn('blocking mission', encounters.opportunity(self.db, self.uid, body)['reason'])
+        admin = dict(body, adminSession={'missions':story, 'flags':{}, 'history':{}})
+        self.assertIn('blocking mission', encounters.opportunity(self.db, self.uid, admin, admin_session=True)['reason'])
+        story[mission]['completed'] = True
+        with patch.object(encounters.secrets, 'randbelow', return_value=0):
+            result = encounters.opportunity(self.db, self.uid, body)
+        self.assertTrue(result['active'])
+        home = housing.registry_ref(self.db).get().to_dict()['encounterHomes']['residence/apt-road-n-27/1']
+        self.assertEqual(home['residents'][0]['name'], 'Riva Lux')
+        encounters.outcome(self.db, self.uid, dict(id='no-strings', run=result['run'], outcome='end'))
+        self.assertIn('Already completed', encounters.opportunity(self.db, self.uid, body)['reason'])
+
     def test_admin_rolls_use_published_conditions_and_only_session_history(self):
         from copy import deepcopy
         path = '/api/void-runner/developer/chance-encounters/opportunity'

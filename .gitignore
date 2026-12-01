@@ -79,3 +79,7 @@ void-runner/assets/models/anim/anim-meshy.vrpak
 void-runner/assets/models/crowd/npc-lib-*.vrpak
 
 /void-runner/assets/models/crowd/hardwired-ike.vrpak
+
+# Public crowd model fixtures downloaded from the game asset manifest
+/void-runner/assets/models/crowd/npc-nyx-violet.glb
+/void-runner/assets/models/crowd/npc-riva-lux.glb
