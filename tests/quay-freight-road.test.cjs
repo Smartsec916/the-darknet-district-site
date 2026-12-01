@@ -88,7 +88,7 @@ test('High Quay approaches pass through guarded customs and both pedestrian gate
  const h=freight.highlands,rail=freight.railway,HQ=require('../void-runner/high-quay.js');
  const exits=(id)=>freight.layout(id).interactions;
  const vehicleGate=exits(h.sea).find(i=>i.to===h.warehouse);
- assert.ok(vehicleGate.axis);assert.equal(exits(h.warehouse).filter(i=>i.axis).length,1);
+ assert.ok(vehicleGate.axis);assert.deepEqual(exits(h.warehouse).filter(i=>i.axis).map(i=>i.to).sort(),[h.sea,freight.returning.west].sort());
  assert.ok(exits(h.warehouse).some(i=>i.to===HQ.city&&!i.axis));
  assert.equal(h.approachSky(h.last),1);let previous=1;
  for(let s=h.last;s<=h.inspection;s+=8){const alpha=h.approachSky(s);assert.ok(alpha<=previous&&previous-alpha<.02);previous=alpha;}
@@ -102,6 +102,25 @@ test('High Quay approaches pass through guarded customs and both pedestrian gate
   for(const g of guards){const [x,y,z]=g.position;assert.ok(Math.abs(y-1-(room.walkFloor?.(x,z)||0))<.001);}
  }
  const town=freight.layout(HQ.city);for(let n=-160;n<=160;n++)for(const [x,z] of [[n,0],[0,n]])assert.equal(explorer.blocked(x,z,town),false);
+});
+
+test('the southern return causeway carries a loaded truck from High Quay to the Low Quay freight apron',()=>{
+ const r=freight.returning,h=freight.highlands,loaded={...vehicles.RIG_SPEC,circles:[-13.6,-12,-10,-8,-6,...vehicles.RIG_SPEC.circles]};
+ const route=[h.warehouse,r.west,r.east,freight.LOT];
+ assert.ok(r.length>10000);
+ for(let i=0;i<route.length;i++){
+  const id=route[i],place=freight.layout(id),span=r.spans[id];
+  for(let s=span[0].s+18;s<span.at(-1).s-18;s+=4){
+   const p=r.at(s,3.8);
+   assert.ok(!vehicles.collides(p.x,p.z,Math.atan2(-p.nz,p.nx),{inBounds:place.walkable,solids:place.solids},loaded),id+' at '+s);
+   assert.ok(Math.abs(r.project(id,p.x,p.z).s-s)<.5);
+  }
+  if(i+1===route.length)break;
+  const gate=place.interactions.find(g=>g.to===route[i+1]&&g.id===r.gates[i].key);
+  assert.ok(gate.axis&&freight.atInspection(gate,{x:gate.position[0],z:gate.position[2]}));
+  const next=freight.layout(gate.to);assert.ok(!vehicles.collides(gate.spawn[0],gate.spawn[2],gate.yaw,{inBounds:next.walkable,solids:next.solids},loaded));
+ }
+ assert.equal(r.marker(400,true).metres,Math.round(r.length-400));assert.equal(r.sky(r.length),0);
 });
 
 test('loaded trucks fit the seven diagonal solar lot bays and can pull forward into the departure aisle',()=>{

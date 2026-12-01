@@ -160,7 +160,7 @@
     }
     pedestrian(p.x,0,p.z,0,'HIGH QUAY / CITY ACCESS');
     sign('HIGH QUAY FREIGHT TERMINAL',mid.x,8.0,mid.z-15.4,19,1.3);
-    for(const d of [-57,-24,25,62])lamp(apron.x+d,apron.z-26,0);
+    for(const d of [-57,-24,43,62])lamp(apron.x+d,apron.z-26,0);
    }
    if(id===h.sea)for(let j=0;j<5;j++){
     const p=h.at(h.inspection-480+j*96,65+j%2*29);

@@ -6,7 +6,7 @@
  const city='planet-low-quay',[green,solar]=F.railway.stations,[straight,north]=F.branches,H=F.highlands;
  const names={[F.LOT]:'West Quay Freight Parking',[F.WEST]:'West Causeway Junction',[F.HUB]:'West Quay Receiving Hub',
   [straight.sector]:'Westbound Freight Causeway',[north.sector]:'Route 01 / Greenhouse',[H.island]:'Solar Highlands',[H.sea]:'Outer Sea Causeway',
-  [H.warehouse]:'High Quay Freight Terminal','high-quay-city':'High Quay','high-quay-rail-security':'High Quay Rail Customs','high-quay-station':'High Quay Central Station',
+  [F.returning.west]:'Low Quay Return Causeway / West Span',[F.returning.east]:'Low Quay Return Causeway / East Span',[H.warehouse]:'High Quay Freight Terminal','high-quay-city':'High Quay','high-quay-rail-security':'High Quay Rail Customs','high-quay-station':'High Quay Central Station',
   [green]:'Greenhouse Rail Station',[solar]:'Solar Panel Rail Station'};
  const places=[];
  const definitions=new Map(Object.keys(names).map(id=>[id,F.layout(id)]));
@@ -41,6 +41,8 @@
  }
  for(const [key,name,x,z] of [['central-avenue','Central Avenue',0,-112],['freight-exchange','Freight Exchange',112,0],['civic-square','Civic Square',0,60]])mark('high-quay-city',key,name,x,z,undefined,'service');
  mark('high-quay-station','central-underpass','High Quay Central Track Underpass',U.remote.xs[0],U.remote.mid,[U.remote.tunnel,...U.remote.holes]);
+ const pickup=F.returning.origin;
+ mark(H.warehouse,'return-truck-pickup','Low Quay Return Truck Pickup',pickup.x-4,pickup.z+21,undefined,'transit');
  function paths(scene){
   if(scene===F.LOT)return [F.stations.filter(p=>p.s<=F.CHECK+32)];
   if(scene===F.WEST)return [F.stations.filter(p=>p.s>=F.CHECK-32),...F.branches.map(b=>b.stations.filter(p=>p.s<=b.check+32))];
@@ -51,7 +53,7 @@
  function space(scene){
   const loc=F.layout(scene),pois=points(scene),streets=[],rail=[],buildings=[];
   const street=(name,rect)=>streets.push({name,rect});
-  for(const road of paths(scene))for(let i=0;i<road.length-1;i+=2){
+  for(const road of [...paths(scene),...(F.returning.spans[scene]?[F.returning.spans[scene]]:[])])for(let i=0;i<road.length-1;i+=2){
    const a=road[i],b=road[Math.min(i+2,road.length-1)];street(names[scene],[Math.min(a.x,b.x)-9,Math.max(a.x,b.x)+9,Math.min(a.z,b.z)-9,Math.max(a.z,b.z)+9]);
   }
   if(scene===H.island)for(const trail of H.trails)for(let i=1;i<trail.length;i++){

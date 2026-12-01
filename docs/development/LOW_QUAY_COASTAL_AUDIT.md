@@ -12,6 +12,7 @@ Route distances below follow the road centreline. The same inspection canopy app
 | Outer sea causeway | Beyond the 5,440 m inspection. | 1,920 m of winding approach to High Quay freight customs. Stars fade across the final approach. |
 | Route 01 greenhouse coast | The farm begins 2,000 m past the northern inspection. The road continues 320 m beyond the start of the farm. | Five glazed growing halls, three support buildings, hydroponic beds for lettuce, tomatoes and peppers, and one rail entrance. |
 | High Quay freight terminal | Beyond the inspection at 7,360 m from the straight-arm inspection. | Truck apron, bonded cargo stacks, three loading bays and a six-robot pedestrian vestibule into the east side of High Quay. |
+| Low Quay Return Causeway | 10.54 km from the south side of the High Quay truck apron to Low Quay’s west freight yard. | A pickup rig at High Quay, departure customs, midspan inspection, Low Quay arrivals and distance signs in both directions. |
 | High Quay streets | Enter through freight customs in the east or Central Station in the south. | 36 city blocks with tower setbacks, covered entrances, skywalks, Central Avenue, Freight Exchange and Civic Square. |
 | Coastal rail | Low Quay Space Port ↔ Low Quay ↔ Greenhouse ↔ Solar Panel Area ↔ High Quay Central. | Both directions on the High Quay leg use the rail inspection hall. The terminal has a boarding ramp, track underpass and a six-robot pedestrian vestibule at the concourse. |
 

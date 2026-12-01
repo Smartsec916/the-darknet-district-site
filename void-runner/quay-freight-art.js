@@ -241,7 +241,11 @@
   function apron(){
    box(concrete,-7,-1.2,0,90,2.3,68);strip([{x:38,z:0,nx:0,nz:1,s:0},{x:-52,z:0,nx:0,nz:1,s:90}],-34,34,0,asphalt);
    for(const z of [-28,-14,0,14,28])box(concrete,-4,.015,z,32,.03,.14);
-   for(const z of [-34,34]){box(concrete,-7,.55,z,90,1.1,.6);for(const x of [-38,-4,25])lamp(x,z,z<0?0:Math.PI);}
+   for(const z of [-34,34]){
+    if(z>0)box(concrete,-7,.55,z,90,1.1,.6);
+    else{box(concrete,-21.5,.55,z,61,1.1,.6);box(concrete,34.5,.55,z,7,1.1,.6);}
+    for(const x of [-38,-4,z<0?35:25])lamp(x,z,z<0?0:Math.PI);
+   }
    for(const z of [-20,20])box(concrete,38,.65,z,.7,1.3,27);
    portal(34,0,8,'WEST WAREHOUSES',true);box(steel,36,3,0,.8,6,8);
    sign('WEST CAUSEWAY',-40,4,-12,8,1.2,-Math.PI/2);box(steel,-40,2,-12,.22,4,.22);
@@ -269,11 +273,11 @@
    sign('INBOUND MANIFESTS',-5,3.4,8.9,7,.9);box(glass,-5,2.5,8.93,8,2,.09);
   }
   function buildRoad(pts,branch){
-   const first=pts[0].s,last=pts.at(-1).s,at=branch?.at||A.road,outer=branch===A.highlands;
+   const first=pts[0].s,last=pts.at(-1).s,at=branch?.at||A.road,outer=branch===A.highlands,returnRoad=branch===A.returning;
    // The old industrial shoreline runs below the viaduct. Gantry cranes and
    // tank farms give the unlit water a visible scale from the driver's seat.
    for(let s=first+96;s<last;s+=144){
-    if(outer||(farming&&s>A.farms.arrival-768)||(branch&&s<200))continue;
+    if(returnRoad||outer||(farming&&s>A.farms.arrival-768)||(branch&&s<200))continue;
     const p=at(s),side=(s-first)%288===96?1:-1,shore=p.z+(branch?.dz?0:side*(105+rand()*48)),top=-10+rand()*18;
     if(branch?.dz)p.x+=side*(105+rand()*48);
     box(dark,p.x,-28,shore,110,26,45);box(steel,p.x,-14,shore,48,5,18);
@@ -288,7 +292,7 @@
     const span=pts.slice(i,i+17),dashEnds=[];
     for(let j=0;j<span.length-1;j+=2){const a=span[j],b=span[j+1];for(const t of [.1875,.8125])dashEnds.push({x:a.x+(b.x-a.x)*t,z:a.z+(b.z-a.z)*t,nx:a.nx,nz:a.nz,s:a.s+8*t});}
     if(dashEnds.length)strip(dashEnds,-.35,.35,.016,halo,true);
-    strip(span,-10,10,0,roadSeal);
+    strip(span,-10,10,returnRoad ? .006 : 0,roadSeal);
     for(const n of [-1,1]){
      const edge=span.filter(p=>!(n===1&&id===A.WEST&&((!branch&&p.s>A.LENGTH-24)||(branch?.key==='straight'&&p.s<24))));
      if(edge.length>1){strip(edge,n*8.5-.35,n*8.5+.35,.015,halo);strip(edge,n*8.5-.09,n*8.5+.09,.032,line);}
@@ -297,7 +301,7 @@
    pts.forEach((p,i)=>{
     for(const dir of [-1,1]){
      let marker;
-     if(outer)marker=branch.marker(p.s,dir===1);
+     if(outer||returnRoad)marker=branch.marker(p.s,dir===1);
      else if(farming&&p.s>branch.check&&p.s<A.farms.arrival&&(p.s-branch.check)%200===0){marker={label:'NEXT LOCATION',metres:dir===1?A.farms.arrival-p.s:p.s-branch.check};}
      else if(branch){if(p.s>0&&p.s<branch.check&&(p.s%200===0||p.s===branch.check-80))marker={label:'NEXT LOCATION',metres:dir===1?branch.check-p.s:p.s};}
      else if(A.markerStations.has(p.s))marker=A.nextMarker(p.s,dir===1);
@@ -311,6 +315,7 @@
     box(steel,cx,-1.15,cz,20,2.15,8.2,angle,0,grade);
     if(i%2===0)box(line,cx,.034,cz,.22,.038,5,angle,0,grade);
     for(const n of [-1,1]){
+     if(returnRoad&&(p.s<20||p.s>A.returning.length-20))continue;
      if(outer&&n===1&&p.s>=3792&&p.s<4272)continue;
      if(outer&&id===A.highlands.warehouse&&p.s>=A.highlands.inspection+40)continue;
      if(farming&&p.s>=A.farms.arrival&&p.s<A.farms.arrival+272)continue;
@@ -338,7 +343,29 @@
    const site=A.railway.sites.find(s=>s.sector===id);if(site)root.VoidCoastalRail.entrance(site,railArt);
    // One water plane covers both arms of the fork without overlapping surfaces.
    const high=A.highlands,range=high.ranges[id];
-   const basinCenter=farming?A.north.at(A.north.check+1100):range?high.at((range[0]+range[1])/2):lot?A.road(600):A.end;basin('causeway-tidal-water',basinCenter.x,-42.7,basinCenter.z+180,range?range[1]-range[0]+1200:3100,farming?3900:2400);
+   const link=A.returning,linkSpan=link.spans[id],openReturn=id===link.west||id===link.east;
+   const basinCenter=openReturn?link.at((linkSpan[0].s+linkSpan.at(-1).s)/2):farming?A.north.at(A.north.check+1100):range?high.at((range[0]+range[1])/2):lot?A.road(600):A.end;basin('causeway-tidal-water',basinCenter.x,-42.7,basinCenter.z+180,openReturn?linkSpan.at(-1).s-linkSpan[0].s+1600:range?range[1]-range[0]+1200:3100,farming?3900:2400);
+   if(linkSpan){
+    buildRoad(linkSpan,link);
+    for(const gate of link.gates.filter(g=>g.from===id||g.to===id)){
+     const p=link.at(gate.s),crossesX=Math.abs(p.nz)>.7;
+     portal(p.x,p.z,19,gate.key==='return-span-inspection'?'EASTBOUND FREIGHT INSPECTION':gate.key==='high-return-customs'?'HIGH QUAY DEPARTURES':'LOW QUAY FREIGHT ARRIVALS',crossesX);
+
+    }
+    for(const [i,post] of link.guardPosts(id).entries())root.VoidCorporateActors.buildRobot({B,scene,parent:world,own:materials,id:'return-customs-'+i,x:post.x,z:post.z,yaw:post.yaw});
+    if(id===high.warehouse||lot){
+     const yard=lot?link.finish:link.origin;
+     sign(lot?'WEST FREIGHT YARD':'LOW QUAY / RETURN CAUSEWAY',yard.x-9.9,4.1,yard.z-2,8.5,.93,lot?0:Math.PI);
+     box(steel,yard.x-9.9,1.95,yard.z-2,.18,3.9,.2);
+     if(lot){sign('LOW QUAY  /  WAREHOUSES  →',yard.x+9,3.25,yard.z-8,7,.75,0);box(steel,yard.x+9,1.55,yard.z-8,.15,3.1,.18);}
+     else{
+      const door=hq.warehouseDoor(high);
+      sign('←  LOW QUAY  /  TRUCK PICKUP',door.x+4.5,2.55,door.z-6.5,4.8,.58,Math.PI);
+      box(steel,door.x+4.5,1.2,door.z-6.5,.14,2.4,.18);
+      for(const x of [-2.4,2.4])box(concrete,yard.x+x,.023,yard.z+22,.12,.04,17);
+     }
+    }
+   }
    if(lot)apron();
    if(farming)root.VoidNorthFarms.build(A.farms,{groundCover,shaped,B,scene,world,box,material,steel,dark,concrete,amber,glass,lamp,sign,grain});
    if(lot||id===A.WEST){
@@ -412,7 +439,9 @@
    scan?.();
    underpassLights?.tick(typeof walker!=='undefined'?walker:null);
    if(car){const phase=performance.now()*.023;for(let i=0;i<tunnelLamps.length;i++)tunnelLamps[i].position.z=12-((phase+i*6)%24);return;}
-   if(sky&&p){sky.sky.scaling.setAll((scene.activeCamera?.maxZ||2000)*.85);sky.m.alpha=id===hq.city||id===A.highlands.warehouse?0:id===A.highlands.sea?A.highlands.approachSky(A.highlands.relative(p.x,p.z).s):A.starVisibility(A.metresAt(p.x,p.z));}
+   if(sky&&p){sky.sky.scaling.setAll((scene.activeCamera?.maxZ||2000)*.85);if(id===A.returning.west||id===A.returning.east)sky.m.alpha=A.returning.sky(A.returning.project(id,p.x,p.z)?.s??0);
+    else if(id===A.highlands.sea)sky.m.alpha=A.highlands.approachSky(A.highlands.relative(p.x,p.z).s);
+    else sky.m.alpha=A.starVisibility(A.metresAt(p.x,p.z));}
    if(indoor||!p||Math.hypot(p.x-lastX,p.z-lastZ)<5)return;lastX=p.x;lastZ=p.z;const distance=b=>(b.x-p.x)**2+(b.z-p.z)**2;const nearest=bulbs.slice().sort((a,b)=>distance(a)-distance(b));pools.forEach((l,i)=>{if(nearest[i])l.position.copyFrom(nearest[i]);});}
   return {trailer,tick,fishing,dispose(){underpassLights?.dispose();sky?.sky.dispose();for(const [l,intensity] of borrowed)l.intensity=intensity;for(const light of pools)light.dispose();world.dispose();fill.dispose();for(const m of materials)m.dispose();for(const t of textures)t.dispose();scene.clearColor=prev.clear;scene.fogMode=prev.fog;scene.fogColor=prev.color;scene.fogDensity=prev.density;}};
  }
