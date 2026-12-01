@@ -365,3 +365,57 @@ test('NPC source scan preflight rejects identity replacement, expired lease and 
   assert.deepEqual(w.calls,[['release',door.id,1.5]]);
  }
 });
+
+function sourceProofFixture(){
+ const w=world(true,()=>true),p=point(entry,from),token=w.claim({actor:'iris',lane:L.key,from,to,position:p});
+ const node=w.actors.get('iris');
+ for(const n of w.actors.values())n.isEnabled=()=>true;
+ w.g.actorOwnsLane=(actor,identity,lane)=>globalThis.VoidGates.mountedActorOwnsLane(new Map([...w.actors].map(([id,n])=>[id,{node:n}])),Q,from,actor,identity,lane);
+ assert.ok(token);assert.equal(w.request(token,p),true);
+ const door=w.doors.list.find(d=>d.id===L.doors[entry].id),solid=w.loc.solids.find(s=>s.id===door.id);
+ door.open=.9;solid.open=true;
+ return {w,p,token,node,door,solid};
+}
+test('scanner preflight denies a direct open-door jump to the centre even with a valid lease and policy',()=>{
+ const {w,token,node,door}=sourceProofFixture(),mid={x:L.mid[0],z:L.mid[1],quarter:from};
+ assert.equal(w.refresh(token,mid).atCentre,true,'advisory observation is still allowed');
+ assert.equal(w.ctl.actorScanPreflight(token),false);
+ assert.equal(w.ctl.actorEntryStep(token,node.position,.08,2).clip,'idle');
+ assert.equal(w.ctl.actorScanPreflight(token),false);
+ assert.deepEqual(w.calls,[['release',door.id,1.5]]);
+});
+for(const loss of ['altered','stale','blocked']){
+ test('scanner entry proof rejects '+loss+' movement even if later steps reach centre',()=>{
+  const {w,token,node,door}=sourceProofFixture();
+  const proposal=w.ctl.actorEntryStep(token,node.position,.08,2);
+  assert.equal(proposal.clip,'walk');
+  if(loss==='stale')w.advance(251);
+  if(loss==='blocked')w.block(true);
+  node.position={x:proposal.x+(loss==='altered'?.01:0),z:proposal.z,quarter:from};
+  assert.ok(w.refresh(token,node.position));
+  w.block(false);
+  for(let i=0;i<80;i++){
+   const s=w.ctl.actorEntryStep(token,node.position,.08,2);assert.ok(s);
+   if(s.clip==='idle')break;
+   node.position={x:s.x,z:s.z,quarter:from};w.advance(80);
+  }
+  assert.equal(Q.atCentre(L,node.position),true);
+  assert.equal(w.ctl.actorScanPreflight(token),false);
+  assert.deepEqual(w.calls,[['release',door.id,1.5]]);
+ });
+}
+test('an unapplied proposal may be retried at the original position without fabricating progress',()=>{
+ const {w,token,node}=sourceProofFixture();
+ const s=w.ctl.actorEntryStep(token,node.position,.08,2);assert.equal(s.clip,'walk');
+ w.advance(300);
+ const retry=w.ctl.actorEntryStep(token,node.position,.08,2);assert.equal(retry.clip,'walk');
+ assert.equal(retry.x,s.x);assert.equal(retry.z,s.z);
+ assert.equal(w.ctl.actorScanPreflight(token),false);
+ for(let i=0;i<80;i++){
+  const step=w.ctl.actorEntryStep(token,node.position,.08,2);assert.ok(step);
+  if(step.clip==='idle')break;
+  node.position={x:step.x,z:step.z,quarter:from};w.advance(80);
+ }
+ assert.equal(Q.atCentre(L,node.position),true);
+ assert.equal(w.ctl.actorScanPreflight(token),true);
+});

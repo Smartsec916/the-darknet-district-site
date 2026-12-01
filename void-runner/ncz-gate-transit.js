@@ -116,8 +116,28 @@
    const g=gates(),o=claimObservation(request,g),p=physicalActor(g,request.actor);
    if(!o?.atSource||!p||p.quarter!==o.from||Math.hypot(p.x-request.position.x,p.z-request.position.z)>.03)return null;
    const token=Object.freeze({});
-   actorClaim={token,g,identity:p.identity,entryRequested:false,expires:now()+ACTOR_CLAIM_MS,request:{actor:request.actor,lane:o.lane,from:o.from,to:o.to,position:{...request.position}}};
+   actorClaim={token,g,identity:p.identity,entryRequested:false,entryProof:{position:{x:p.x,z:p.z},valid:true,moves:0,proposal:null},expires:now()+ACTOR_CLAIM_MS,request:{actor:request.actor,lane:o.lane,from:o.from,to:o.to,position:{...request.position}}};
    return token;
+  }
+  // Advisory observations alone are not proof of a physical walk. Only an exact,
+  // fresh, collision-checked movement proposal acknowledged by the same node counts.
+  // Invalid proof is permanent for this lease; normal cancellation/recovery still works.
+  const ENTRY_ACK_MS=250,ENTRY_ACK_EPS=1e-5;
+  function acknowledgeEntry(c,p,o){
+   const proof=c.entryProof;
+   if(!proof?.valid)return;
+   const near=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z)<=ENTRY_ACK_EPS;
+   const proposal=proof.proposal,t=now();
+   if(near(p,proof.position)){
+    if(proposal&&(!Number.isFinite(t)||t<proposal.at||t-proposal.at>ENTRY_ACK_MS||!o.entryOpen))proof.proposal=null;
+    return;
+   }
+   let clear=false;
+   try{clear=typeof d.actorBlocked==='function'&&d.actorBlocked(p.x,p.z)===false;}catch{}
+   if(!c.entryRequested||!proposal||!Number.isFinite(t)||t<proposal.at||t-proposal.at>ENTRY_ACK_MS||!o.entryOpen||!near(p,proposal)||!clear){
+    proof.valid=false;proof.proposal=null;return;
+   }
+   proof.position={x:p.x,z:p.z};proof.moves++;proof.proposal=null;
   }
   function refreshActorGateClaim(token,position){
    pruneActorGateClaim();
@@ -127,6 +147,7 @@
    // Keep the advisory lease over small real doorway steps, but revoke on any unverified entry or retreat.
    const p=physicalActor(actorClaim.g,request.actor);
    if(!previous||!o||!p||p.identity!==actorClaim.identity||p.quarter!==request.from||Math.hypot(p.x-position.x,p.z-position.z)>.03||(previous.atSource!==o.atSource&&!o.entryOpen)){revokeActorClaim(gates());return null;}
+   acknowledgeEntry(actorClaim,p,o);
    actorClaim.request={...request,position:{...position}};actorClaim.expires=now()+ACTOR_CLAIM_MS;
    return o;
   }
@@ -164,11 +185,12 @@
    const w=d.walker();
    if(!Number.isFinite(w?.x)||!Number.isFinite(w?.z))return idle;
    if(Math.hypot(x-w.x,z-w.z)<.75)return idle;
+   if(actorClaim.entryProof?.valid)actorClaim.entryProof.proposal={x,z,at:now()};
    return {x,z,yaw:Math.atan2(dx,dz),clip:'walk'};
   }
   // Source scan preflight only: no scan ownership, door command, crossing receipt or transfer.
-  // A future driver must supply a current mission/session eligibility predicate and prove
-  // physical entry continuity before acquiring independent scanner authority.
+  // Require acknowledged source movement and a trusted mission/session predicate.
+  // A future driver still needs independent scanner authority and destination lifecycle.
   function actorScanPreflight(token){
    try{
     const c=actorClaim,g=gates(),t=now();
@@ -176,6 +198,8 @@
      !Number.isFinite(t)||!Number.isFinite(c.entryUntil)||t>=c.expires||t>=c.entryUntil)return false;
     const q=c.request,p=physicalActor(g,q.actor);
     if(!p||p.identity!==c.identity||p.quarter!==q.from||Math.hypot(p.x-q.position.x,p.z-q.position.z)>.03)return false;
+    const proof=c.entryProof;
+    if(!proof?.valid||proof.moves<1||Math.hypot(p.x-proof.position.x,p.z-proof.position.z)>ENTRY_ACK_EPS)return false;
     const o=claimObservation({...q,position:p},g);
     if(!o?.atCentre||g.actorOwnsLane?.(q.actor,c.identity,o.lane)!==true)return false;
     return d.actorScanAllowed?.(Object.freeze({actor:q.actor,identity:c.identity,lane:o.lane,from:o.from,to:o.to}))===true;
