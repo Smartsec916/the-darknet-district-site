@@ -336,12 +336,12 @@
   }
   return lists.flatMap(soundListProblems);
  }
- function playSound(cue,done,draft=true){
+ function playSound(cue,done,draft=true,source){
   const studio=root.VoidSoundStudio;
   if(!studio)return null;
   const hash=importedSoundHash(cue.src),imports=root.VoidVoiceImports;
   if(hash&&!imports)return null;
-  const options={loop:cue.loop,done};
+  const options={loop:cue.loop,done,source};
   if(hash){
    if(draft)options.blob=()=>imports.getData(hash).then(data=>new Blob([data],{type:cue.type||'application/octet-stream'}));
    else options.url=imports.url(hash);
@@ -364,7 +364,7 @@
    if((owner.ended&&cue.loop&&cue.stop==='scope')||(finished&&cue.loop&&cue.stop==='encounter'))return;
    for(const source of active.keys())if(source.ended)stop(source);
    let player;
-   try{player=play(cue,()=>{clear(active.get(player)?.timer??null);active.delete(player);});}catch{ return; }
+   try{player=play(cue,()=>{clear(active.get(player)?.timer??null);active.delete(player);},owner.source);}catch{ return; }
    if(!player)return;
    const item={owner,cue,timer:null};active.set(player,item);
    if(cue.loop&&cue.stop==='seconds'){
@@ -372,8 +372,8 @@
     if(player.media?.paused)player.media.addEventListener('playing',item.arm,{once:true});else item.arm();
    }
   }
-  function open(cues){
-   const list=(cues||[]).filter(validSound),owner={ended:false};
+  function open(cues,source){
+   const list=(cues||[]).filter(validSound),owner={ended:false,source};
    const starts=list.filter(cue=>cue.when==='start').map(cue=>schedule(cue.offset,()=>fire(cue,owner)));
    return (complete=true)=>{
     if(owner.ended)return;
@@ -385,10 +385,10 @@
   return {open,finish(){finished=true;for(const [player,item] of active)if(item.cue.loop&&item.cue.stop==='encounter')stop(player);},
    dispose(){closed=true;for(const id of pending)clear(id);for(const player of active.keys())stop(player);}};
  }
- async function withSounds(timeline,cues,signal,work){
+ async function withSounds(timeline,cues,signal,work,source){
   if(!timeline||!cues?.length)return work();
   signal.throwIfAborted();
-  const end=timeline.open(cues);
+  const end=timeline.open(cues,source);
   try{const result=await work();end(!signal.aborted);return result;}
   finally{end(false);}
  }

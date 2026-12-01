@@ -89,8 +89,9 @@
    if(!v){if(!(target>0))continue;v=voice(bus,name,false);if(!v)continue;bedVoices.set(name,v);}setLevel(v,target,2.4);}
   // emitters: by distance and side
   const N=root.VoidNeoChinatown,active=area&&N?emittersFor(area):[];
+  const yaw=root.VoidAudio?.cameraYaw?.(a?.yaw)??a?.yaw??0;
   for(const e of EMITTERS){let level=0,pan=0;
-   if(active.includes(e)){const p=e.plan?N.toWorld(e.plan[0],e.plan[1]):e.street,h=heard(p[0]-a.x,p[1]-a.z,a.yaw||0,e.range);level=h.level*e.gain*share;pan=h.pan;}
+   if(active.includes(e)){const p=e.plan?N.toWorld(e.plan[0],e.plan[1]):e.street,h=heard(p[0]-a.x,p[1]-a.z,yaw,e.range);level=h.level*e.gain*share;pan=h.pan;}
    let v=emitterVoices.get(e.id);if(!v){if(!(level>0))continue;v=voice(bus,e.loop,true);if(!v)continue;emitterVoices.set(e.id,v);}
    setLevel(v,level,.5);if(v.pan&&level>0)v.pan.pan.setTargetAtTime(pan,ctx.currentTime,.08);}
   // the floor's steps and the lock, fetched as soon as the area is known

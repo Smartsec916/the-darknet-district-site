@@ -42,7 +42,7 @@
    const v=Math.hypot(p.x-t.x,p.z-t.z)/dt;t.speed=v>12?0:t.speed*.5+v*.5;t.x=p.x;t.z=p.z;   // a jump (teleport, a figure put back) is not a step
    if(d<=config.range)movers.push({id:n,dist:d,speed:t.speed,x:p.x,z:p.z});}
   const voiced=pure.audible(movers);if(!voiced.length)return;
-  const bus=root.VoidAudio?.bus?.('effects');if(!bus||bus.context.state!=='running')return;listener(bus.context,cam);
+  const bus=root.VoidAudio?.bus?.('effects');if(!bus||bus.context.state!=='running')return;if(!root.VoidAudio?.syncListener)listener(bus.context,cam);
   for(const m of voiced){const t=track.get(m.id),g=pure.gait(m.speed);t.next-=dt;if(t.next<=0){t.next=g.every;play(bus,m.x,m.z,g.gain);}}
  }
  setInterval(tick,50);

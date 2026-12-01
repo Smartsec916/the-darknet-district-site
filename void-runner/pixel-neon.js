@@ -317,7 +317,7 @@
     if(lastBeat!==key){
      lastBeat=key;
      if(age<.9&&(!status?.active||own)){
-      spoken=line;announce(names[line.speaker]+' · '+line.text);root.VoidAudio?.speak(line.speaker,line.text,false,false,true);
+      spoken=line;announce(names[line.speaker]+' · '+line.text);root.VoidAudio?.speak(line.speaker,line.text,false,false,true,undefined,figs.get(line.speaker)?.node);
      }
     }
     break;

@@ -124,7 +124,7 @@
   if(graph){
    const c=graph.ctx,far=ext.distance>cfg.maxDistance+cfg.suspendMargin&&state.inside===0;
    if(far)graph.source.suspend();else graph.source.resume();
-   setListener(c,x,z,yaw);
+   if(!root.VoidAudio?.syncListener)setListener(c,x,z,yaw);
    setPos(graph.paths.wall,ext.wall.x,2.5,ext.wall.z);
    put(graph.ext.wall.gain.gain,ext.wall.gain*m.exterior,c);put(graph.ext.wall.lp.frequency,ext.wall.cutoff,c);
    put(graph.ext.door.gain.gain,ext.door.gain*m.exterior,c);put(graph.ext.door.lp.frequency,ext.door.cutoff,c);

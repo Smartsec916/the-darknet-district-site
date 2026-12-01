@@ -151,6 +151,7 @@
 
   function cancel() {
     token++;
+    voiceLocation=null;
     speaking = false;
     voiceLine = null;
     voicePending = false;
@@ -384,6 +385,8 @@
   function tick(dt) {
     ensureContext();
     if (!context || context.state !== 'running') return;
+    syncListener(context);
+    if(voiceLocation&&voiceLocation!==currentPlace())cancel();
     mix();
     const p = musicProfiles[profile];
     if (!bed) {
@@ -478,10 +481,51 @@
     const score = v => (/natural|neural|enhanced|premium/i.test(v.name) ? 20 : 0) + (p.preferred?.some(n => v.name.toLowerCase().includes(n)) ? 5 : 0);
     return matches.sort((a,b) => score(b)-score(a) || a.name.localeCompare(b.name))[0] || null;
   }
+  const currentPlace=()=>typeof walkingLocation==='undefined'?null:walkingLocation;
+  let voiceLocation=null;
+  function cameraYaw(fallback=0){
+    const forward=root.VoidBabylon?.scene?.activeCamera?.getForwardRay?.(1)?.direction;
+    return forward?Math.atan2(forward.x,forward.z):fallback;
+  }
+  function syncListener(ctx){
+    const cam=root.VoidBabylon?.scene?.activeCamera,L=ctx?.listener;
+    if(!cam?.globalPosition||!cam.getForwardRay||!L)return;
+    const p=cam.globalPosition,f=cam.getForwardRay(1).direction;
+    const up=cam.getDirection&&root.BABYLON?.Axis?.Y?cam.getDirection(root.BABYLON.Axis.Y):{x:0,y:1,z:0};
+    // Babylon's walking world is left handed. Reflect Z for both listener and emitters.
+    if(L.positionX){
+      L.positionX.value=p.x;L.positionY.value=p.y;L.positionZ.value=-p.z;
+      L.forwardX.value=f.x;L.forwardY.value=f.y;L.forwardZ.value=-f.z;
+      L.upX.value=up.x;L.upY.value=up.y;L.upZ.value=-up.z;
+    }else{L.setPosition?.(p.x,p.y,-p.z);L.setOrientation?.(f.x,f.y,-f.z,up.x,up.y,-up.z);}
+  }
+  function worldPoint(source){
+    const value=typeof source==='function'?source():source;
+    if(!value||value.isDisposed?.())return null;
+    if(value.getAbsolutePosition){const p=value.getAbsolutePosition();return {x:p.x,y:p.y+1.5,z:p.z};}
+    return Number.isFinite(value.x)&&Number.isFinite(value.z)?value:null;
+  }
+  function worldOutput(bus,source){
+    const ctx=bus?.context,scene=root.VoidBabylon?.scene,place=currentPlace();
+    if(!ctx?.createPanner||!scene?.onBeforeRenderObservable||!source)return null;
+    const node=ctx.createPanner();node.panningModel='HRTF';node.distanceModel='inverse';node.refDistance=2;node.maxDistance=40;
+    let closed=false,observer,ending;
+    function dispose(){if(closed)return;closed=true;scene.onBeforeRenderObservable.remove(observer);scene.onDisposeObservable?.remove(ending);node.disconnect();}
+    function update(){
+      if(root.VoidBabylon.scene!==scene||currentPlace()!==place){dispose();return;}
+      syncListener(ctx);
+      const p=worldPoint(source);if(!p){dispose();return;}
+      if(node.positionX){node.positionX.value=p.x;node.positionY.value=p.y??1.5;node.positionZ.value=-p.z;}
+      else node.setPosition(p.x,p.y??1.5,-p.z);
+    }
+    node.connect(bus);observer=scene.onBeforeRenderObservable.add(update);ending=scene.onDisposeObservable?.addOnce(dispose);
+    update();return {node,dispose};
+  }
   function speak(id, text, waitedForVoices = false, browserOnly = false, ordinary = false, key = token + 1, placement = null) {
     cancel();
     if (!settings.enabled || !settings.voiceEnabled || !settings.voice) return false;
     voiceLine = {id,text,ordinary,key};
+    voiceLocation=placement?currentPlace():null;
     const p = profileOf(id);
     // Recorded clips when the line has one; otherwise (or if a clip fails) the browser voice.
     if (voiceProvider && !browserOnly && (!voiceProvider.has || voiceProvider.has(id, text, ordinary))) {
@@ -490,17 +534,8 @@
         mix();
         const current = token;
         let voiceBus=buses?.voice;
-        const links=[];
-        if(placement&&voiceBus){
-          const gain=context.createGain();
-          gain.gain.value=placement.volume;
-          links.push(gain);
-          const pan=context.createStereoPanner?.();
-          if(pan){
-            links.push(pan);pan.pan.value=placement.pan;gain.connect(pan);pan.connect(voiceBus);
-          }else gain.connect(voiceBus);
-          voiceBus=gain;
-        }
+        const output=placement&&worldOutput(voiceBus,placement);
+        if(output)voiceBus=output.node;
         Promise.resolve(voiceProvider.speak({
           characterId: id,
           text, ordinary,
@@ -508,7 +543,7 @@
           volume: settings.master * settings.voice,
           bus: voiceBus
         })).catch(error => {console.warn('[VOID voice]',{character:id,recovery:'browser voice',reason:error.message});if (token === current) speak(id, text, false, true, ordinary, key,placement);}).finally(() => {
-          for(const link of links)link.disconnect();
+          output?.dispose();
           if (token === current) {
             speaking = false;
             mix();
@@ -536,7 +571,9 @@
       u.lang = u.voice?.lang || 'en-US';
       u.pitch = p.pitch;
       u.rate = p.rate;
-      u.volume = settings.master * studioMix.master * settings.voice * studioMix.dialogue * p.volume * (placement?.volume??1);
+      const at=worldPoint(placement),ear=root.VoidBabylon?.scene?.activeCamera?.globalPosition;
+      const distanceGain=at&&ear?1/(1+(Math.hypot(at.x-ear.x,at.z-ear.z)/4)**2):1;
+      u.volume = Math.min(1,settings.master * studioMix.master * settings.voice * studioMix.dialogue * p.volume * distanceGain);
       speaking = true;
       mix();
       const current = token;
@@ -603,12 +640,8 @@
     tick,
     update,
     speak,
-    speakNearby(id,text,position,listener){
-      const offset={x:position.x-listener.x,y:0,z:position.z-listener.z};
-      const ear=spatial(offset,{r:{x:Math.cos(listener.yaw),y:0,z:-Math.sin(listener.yaw)}});
-      ear.volume=1/(1+(Math.hypot(offset.x,offset.z)/4)**2);
-      return speak(id,text,false,false,true,undefined,ear);
-    },
+    syncListener,worldOutput,cameraYaw,
+    speakNearby(id,text,source,_listener,ordinary=true){return speak(id,text,false,false,ordinary,undefined,source);},
     cancel,
     suspend,
     setVoiceProvider(provider) {

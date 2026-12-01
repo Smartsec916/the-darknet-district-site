@@ -124,8 +124,10 @@
       if(bus&&(recording||root.VoidVoiceClips?.has(line.speaker,line.text))){
        const silence=()=>root.VoidVoiceClips.cancel();
        signal.addEventListener('abort',silence,{once:true});
-       try{await root.VoidVoiceClips.speak({characterId:line.speaker,text:line.text,bus:bus.node,recording});}
-       finally{signal.removeEventListener('abort',silence);}
+       const source=cast?.parent||(line.speaker==='lace'?run.lace?.parent:line.speaker==='kade'?run.actor?.parent:null);
+       const output=root.VoidAudio?.worldOutput?.(bus.node,source);
+       try{await root.VoidVoiceClips.speak({characterId:line.speaker,text:line.text,bus:output?.node||bus.node,recording});}
+       finally{output?.dispose();signal.removeEventListener('abort',silence);}
       }else await delay(Math.max(1500,text.length*55),signal);
      }
      if(clip)await until(()=>!clip.isPlaying,signal);
@@ -159,7 +161,7 @@
   if(run.startPoint?.section===key)run.startPoint=null;
   await api.withSounds(run.sounds,startTarget||prefix==='pose-lines'?undefined:run.graph.sectionSounds?.[key],signal,()=>api.runPlaylist(selection||sections[key]||[],byId,{
    signal,play:action,pause:delay,repeat,startTarget,
-   scope:(kind,item,local,work)=>api.withSounds(run.sounds,api.soundsFor(run.graph,key,kind,item),local,work)
+   scope:(kind,item,local,work)=>api.withSounds(run.sounds,api.soundsFor(run.graph,key,kind,item),local,work,run.cast?.get(item.speaker)?.parent)
   }));
  }
  function standing(figure,pose){
@@ -280,12 +282,12 @@
    return await bus.context.decodeAudioData(await response.arrayBuffer());
   }catch{return null;}
  }
- function playVoice(run,buffer){
+ function playVoice(run,buffer,at=run.actor?.parent){
   const voice=root.VoidAudio?.bus('voice');
   if(!voice||!buffer||run.signal.aborted)return;
-  const source=voice.context.createBufferSource();source.buffer=buffer;source.connect(voice.node);
+  const source=voice.context.createBufferSource();source.buffer=buffer;const output=root.VoidAudio.worldOutput?.(voice.node,at);source.connect(output?.node||voice.node);
   const stop=()=>source.stop();
-  source.onended=()=>{source.disconnect();run.signal.removeEventListener('abort',stop);};
+  source.onended=()=>{output?.dispose();source.disconnect();run.signal.removeEventListener('abort',stop);};
   run.signal.addEventListener('abort',stop,{once:true});source.start();
  }
  function tireSqueal(run){
@@ -296,9 +298,9 @@
   tire.frequency.exponentialRampToValueAtTime(760,now+.23);
   gain.gain.setValueAtTime(.001,now);gain.gain.exponentialRampToValueAtTime(.07,now+.045);
   gain.gain.exponentialRampToValueAtTime(.001,now+.25);
-  tire.connect(gain);gain.connect(bus.node);
+  const output=root.VoidAudio.worldOutput?.(bus.node,run.plan.hit);tire.connect(gain);gain.connect(output?.node||bus.node);
   const stop=()=>tire.stop();
-  tire.onended=()=>{tire.disconnect();gain.disconnect();run.signal.removeEventListener('abort',stop);};
+  tire.onended=()=>{output?.dispose();tire.disconnect();gain.disconnect();run.signal.removeEventListener('abort',stop);};
   run.signal.addEventListener('abort',stop,{once:true});tire.start(now);tire.stop(now+.26);
  }
  function taxiImpact(run){
@@ -308,18 +310,19 @@
    body.type='triangle';body.frequency.setValueAtTime(143,now);body.frequency.exponentialRampToValueAtTime(42,now+.14);
    volume.gain.setValueAtTime(.001,now);volume.gain.exponentialRampToValueAtTime(.92,now+.008);
    volume.gain.exponentialRampToValueAtTime(.001,now+.30);
-   body.connect(volume);volume.connect(bus.node);body.onended=()=>{body.disconnect();volume.disconnect();};
+   const output=root.VoidAudio.worldOutput?.(bus.node,run.plan.hit);body.connect(volume);volume.connect(output?.node||bus.node);body.onended=()=>{output?.dispose();body.disconnect();volume.disconnect();};
    body.start(now);body.stop(now+.31);
   }
   playVoice(run,run.impactVoice);
   const event=root.VoidCrowdReact?.spectacle({...run.plan.hit,radius:12,duration:6,kind:'taxi-impact',filmCap:0});
   if(!event)return;
   run.signal.addEventListener('abort',event.end,{once:true});
-  if(event.reactions.some(person=>person.mode==='watch')){
+  const witness=event.reactions.find(person=>person.mode==='watch');
+  if(witness){
    const [clip,text]=witnessLines[Math.floor(Math.random()*witnessLines.length)];
    Promise.all([delay(1400,run.signal),voiceBuffer(run,'taxi-witness-'+clip+'.ogg')]).then(([,buffer])=>{
     if(!run.signal.aborted&&walkingLocation?.area==='street'&&root.VoidRoadTaxi?.world?.quarter==='oldtown'){
-     announce('Passer-by: '+text);playVoice(run,buffer);
+     announce('Passer-by: '+text);playVoice(run,buffer,witness.node||run.plan.hit);
     }
    }).catch(e=>{if(e.name!=='AbortError')console.warn(e);});
   }
@@ -1220,7 +1223,8 @@
   run.participating=!!preview||graph.id!=='dropped-cardkey'||graph.nodes.some(node=>node.id===start&&node.kind==='location');
   run.tracked=run.participating;running=run;
   const encounters=root.VoidChanceEncounter;
-  run.sounds=encounters.soundTimeline((cue,done)=>encounters.playSound(cue,done,privateTest&&!adminHistory));
+  run.sounds=encounters.soundTimeline((cue,done,source)=>encounters.playSound(cue,done,privateTest&&!adminHistory,
+   source||run.cast?.get(run.host)?.parent||run.cast?.values().next().value?.parent||run.lace?.parent||run.actor?.parent||graph.playtest));
   if(!preview)run.endSounds=run.sounds.open(graph.soundCues);
   let completed=false;
   try{

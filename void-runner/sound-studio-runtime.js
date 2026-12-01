@@ -43,10 +43,11 @@
   media.crossOrigin='anonymous';media.preload='auto';
   media.preservesPitch=true;
   media.playbackRate=limit(a.rate,.25,4);
-  let output=owner.gain,pitch;
+  let output=owner.gain,pitch,world;
   if(a.pitch){const bus=root.VoidAudio.bus(channel).node;output.disconnect(bus);pitch=transpose(ctx,output,a.pitch);output=pitch.output;output.connect(bus);}
+  if(options.source){const bus=root.VoidAudio.bus(channel).node;world=root.VoidAudio.worldOutput?.(bus,options.source);if(world){output.disconnect(bus);output.connect(world.node);}}
   const level=limit(a.volume*volume,0,1);g.value=0;
-  function dispose(){if(closed)return;closed=true;clearTimeout(tail);media.pause();media.removeAttribute('src');media.load();if(objectUrl)URL.revokeObjectURL(objectUrl);pitch?.dispose();owner.dispose();additional?.disconnect();}
+  function dispose(){if(closed)return;closed=true;clearTimeout(tail);media.pause();media.removeAttribute('src');media.load();if(objectUrl)URL.revokeObjectURL(objectUrl);world?.dispose();pitch?.dispose();owner.dispose();additional?.disconnect();}
   function fade(seconds){if(closed||tail)return;if(seconds<=0){dispose();return;}
    g.cancelScheduledValues(ctx.currentTime);g.setValueAtTime(g.value,ctx.currentTime);g.linearRampToValueAtTime(0,ctx.currentTime+seconds);tail=setTimeout(dispose,seconds*1000+30);}
   function start(){if(closed)return;media.currentTime=limit(options.seek??a.start,a.start,Math.max(a.start,(a.end||media.duration)-.02));
@@ -90,7 +91,7 @@
   if(!project.sources.length)return;
   const w=world.walker,cam=root.VoidBabylon?.scene?.activeCamera,ctx=root.VoidAudio?.bus?.('ambient')?.context;
   if(!ctx)return;
-  if(w&&cam&&project.sources.length){const p=cam.globalPosition,f=cam.getForwardRay(1).direction;
+  if(!root.VoidAudio?.syncListener&&w&&cam&&project.sources.length){const p=cam.globalPosition,f=cam.getForwardRay(1).direction;
    ctx.listener.setPosition(p.x,p.y,-p.z);ctx.listener.setOrientation(f.x,f.y,-f.z,0,1,0);}
   for(const s of project.sources){
    const on=w&&world.areas.includes(s.area)&&(!s.mission||world.missions.includes(s.mission))&&(s.environment==='both'||s.environment===world.environment)&&Math.hypot(s.x-w.x,s.z-w.z,s.y-(w.y||0))<=s.far;

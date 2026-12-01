@@ -53,7 +53,7 @@ test('a Comms call with lines recorded one by one plays them in turn and shows t
 });
 
 test('overheard lines and the camera feed speak through the game voice channel',()=>{
- const g=fs.readFileSync(R('void-runner/mission-mechanics-game.js'),'utf8');assert.match(g,/voiceHeard\(x\.key,r\.show,lines\[r\.show\]\)/);assert.match(g,/secs:i=>heardSecs\(lines\[i\]\)/);
+ const g=fs.readFileSync(R('void-runner/mission-mechanics-game.js'),'utf8');assert.match(g,/voiceHeard\(x\.key,r\.show,lines\[r\.show\],\(\)=>posOf\(speaker,x\.mission\)/);assert.match(g,/secs:i=>heardSecs\(lines\[i\]\)/);
  const f=fs.readFileSync(R('void-runner/camera-feed.js'),'utf8');assert.match(f,/root\.VoidAudio\.speak\(e\.who,vt\)/);assert.match(f,/const vt=CR\(\)\.voiceText\?CR\(\)\.voiceText\(e\):e\.text;if\(!vt\)continue;/);
 });
 
