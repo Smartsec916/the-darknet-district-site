@@ -1,5 +1,9 @@
 # The Darknet District — current AI handoff
 
+## 1 Dec 2026 — Low Quay rail underpasses (local highway branch)
+
+All four stations have six-metre-wide pedestrian crossings five metres beneath the parallel rails. The passage walls, floors, ceilings and handrails share a dark, textured matte finish, with alternating cyan and violet floodlights across the walkway and amber guide lights at floor level. The Space Port and Low Quay use side ramps. Greenhouse and Solar Panel Area also connect their center boarding platforms to the crossing. Station floor cutouts, walk heights and collision use the layout in `void-runner/quay-rail-underpass.js`. The crossing test in `tests/quay-freight-road.test.cjs` covers all four stops.
+
 ## 30 Nov 2026 — Stale travel hub
 
 Tessaly traffic to and from Cantor or Garrow now changes warp markers at Stale System Arrival. Pilots can continue in open space or land at Low Quay. Rook’s coordinates include Stale. Accepting a faction delivery also reveals the hub for pilots without those coordinates. The V1 flight map shows the next warp for navigation and missions. Other system connections retain their existing routes.

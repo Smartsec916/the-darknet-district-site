@@ -42,13 +42,15 @@
   wallBox(.8,H,hz1-hz0,-18.4,H/2,(hz0+hz1)/2);wallBox(.8,H,hz1-hz0,19.9,H/2,(hz0+hz1)/2);wallBox(3.7,H,.8,-16.35,H/2,hz1+.4);wallBox(19.2,H,.8,9.9,H/2,hz1+.4);wallBox(15,Y+1.2-H,.8,-7.1,H+(Y+1.2-H)/2,hz1+.4);   // the back wall, open at the stairwell (x -14.6..0.4); the headwall above it rises to a parapet on the quay
   wallBox(1,H,.8,-17.5,H/2,hz0-.4);wallBox(21.6,H,.8,-7,H/2,hz0-.4);
   S.box(concD,38.4,.6,hz1-hz0,.75,H+.3,(hz0+hz1)/2);                      // roof (the terrace's underside)
-  const floorM=mat('hfloor','#2a2d31',{spec:.45,pow:48});S.box(floorM,21.9,.54,hz1-hz0,-7.25,-.23,(hz0+hz1)/2);S.box(floorM,3.5,.54,hz1-hz0,17.75,-.23,(hz0+hz1)/2);   // platform floor either side of the line's deck (x 2..16)
+  const floorM=mat('hfloor','#2a2d31',{spec:.45,pow:48});const underpass=root.VoidRailUnderpass.city;
+  for(const slab of [[-18.2,3.7,hz0,hz1],[16,19.5,hz0,hz1]])
+   for(const [a,b,c,d] of underpass.cut(slab,underpass.holes))S.box(floorM,b-a,.54,d-c,(a+b)/2,-.23,(c+d)/2);   // platform floor either side of the line's deck (x 2..16)
   S.box(hazard,.3,.05,hz1-hz0-2,2.9,.06,(hz0+hz1)/2);S.box(red,.08,.04,hz1-hz0-2,3.3,.07,(hz0+hz1)/2);   // platform-edge markings
   // ceiling light rows and pillars
   const PL=K();PL.box(conc,.9,H,.9,0,H/2,0);PL.box(orange,.1,.12,.05,0,1.2,.47);PL.box(orange,.1,.12,.05,0,1.2,-.47);const pillars=PL.done('pillar');
   const CL=K();CL.box(dark,2.6,.12,.7,0,0,0);CL.box(teal,2.3,.06,.45,0,-.08,0);const ceilLamp=CL.done('ceil-lamp');
   const BN=K();BN.box(steel,2.2,.12,.6,0,.5,0);BN.box(steel,2.2,.7,.1,0,.9,-.28);BN.box(dark,.1,.5,.5,-.9,.25,0);BN.box(dark,.1,.5,.5,.9,.25,0);const bench=BN.done('bench');
-  for(let z=hz0+6;z<hz1;z+=8){place(pillars,-6,0,z);place(pillars,17.6,0,z);}   // clear of both tracks (the second train runs at x 12)
+  for(let z=hz0+6;z<hz1;z+=8){place(pillars,-6,0,z);if(!underpass.walkable(17.6,z))place(pillars,17.6,0,z);}   // clear of both tracks (the second train runs at x 12)
   for(let z=hz0+4;z<hz1;z+=6){
    place(ceilLamp,-10,H-.1,z);place(ceilLamp,1,H-.1,z);place(ceilLamp,9,H-.1,z);
    S.box(steel,17.5,.17,.25,-7.1,H-.18,z);
@@ -56,6 +58,9 @@
   }
   S.box(steel,.24,.31,hz1-hz0,2.81,H-.26,(hz0+hz1)/2);
   for(let z=hz0+8;z<hz1-4;z+=10)place(bench,-14.8,0,z,Math.PI/2);
+  for(const [z,label] of [[root.VoidBoardingRamps.city.z,'BOARD  /  SPACE PORT'],[root.VoidBoardingRamps.outbound.z,'BOARD  /  GREENHOUSE']]){
+   sg('coastal-direction-'+z,5.2,.8,(g,w,h)=>{g.fillStyle='#10232a';g.fillRect(0,0,w,h);g.fillStyle='#83e3d2';g.font='bold 64px sans-serif';g.textAlign='center';g.fillText(label,w/2,h*.7,w-36);},2.6,3.6,z,Math.PI/2,1);
+  }
   // the route map and departure board: plain graphics, no text
   sg('route-map',7,2.6,(g,w,h)=>{g.fillStyle='#07090d';g.fillRect(0,0,w,h);g.strokeStyle='#25c9c2';g.lineWidth=14;g.beginPath();g.moveTo(40,h*.7);g.lineTo(w*.4,h*.7);g.lineTo(w*.55,h*.3);g.lineTo(w-40,h*.3);g.stroke();g.strokeStyle='#ff3fa6';g.beginPath();g.moveTo(40,h*.3);g.lineTo(w*.3,h*.3);g.lineTo(w*.55,h*.7);g.lineTo(w-40,h*.7);g.stroke();g.fillStyle='#ffab3d';for(const [x,y] of [[w*.4,h*.7],[w*.55,h*.3],[w*.3,h*.3],[w*.55,h*.7]]){g.beginPath();g.arc(x,y,16,0,7);g.fill();}g.strokeStyle='#ffab3d';g.lineWidth=5;g.strokeRect(6,6,w-12,h-12);},-17.95,2.8,hz0+16,-Math.PI/2,1);
   sg('board',4.4,1.1,(g,w,h)=>{g.fillStyle='#07090d';g.fillRect(0,0,w,h);const cols=['#25c9c2','#ffab3d','#ff3fa6'];for(let i=0;i<4;i++){g.fillStyle=cols[i%3];g.fillRect(24,18+i*(h/4.3),70+R()*140,h/9);g.fillStyle='#8f5cff';g.fillRect(w-120,18+i*(h/4.3),90,h/9);}g.strokeStyle='#25c9c2';g.lineWidth=5;g.strokeRect(4,4,w-8,h-8);},-6,4.2,hz0+30,0,1);
@@ -139,6 +144,11 @@
   const skin=mat('warehouse-skin','#263240',{spec:.32,pow:55,em:'#080e17'}),
    dockSteel=mat('warehouse-dock','#192431',{spec:.66,pow:82,em:'#080e18'}),
    bayLight=glow('freight-blue','#418cff',1.35),mark=mat('freight-mark','#776238',{em:'#21190c'});
+  // Security exit aligned with the cross alley through the west warehouse apron.
+  S.box(skin,.8,5.4,8,-140,Y+2.7,360);
+  for(const z of [355.8,364.2]){S.box(dockSteel,7,5.6,.48,-137,Y+2.8,z);S.box(amber,5,.09,.14,-137,Y+4.65,z+(z<360?.27:-.27));}
+  S.box(dockSteel,7.5,.42,9,-137,Y+5.6,360);
+  sg('west-freight-gate',6,.9,(g,w,h)=>{g.fillStyle='#17202a';g.fillRect(0,0,w,h);g.fillStyle='#f0ac69';g.font='bold 48px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('WEST FREIGHT  /  SECURITY',w/2,h/2,w-24);},-133.18,Y+5.62,360,-Math.PI/2,1);
   const freightPool=K();freightPool.plane(poolOf('freight-dock-wash','59,133,255',.38),11.6,8,0,.028,0,0,Math.PI/2);
   const freightWash=freightPool.done('freight-dock-wash');
   for(const w of WAREHOUSES){

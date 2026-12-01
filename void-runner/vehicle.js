@@ -52,7 +52,7 @@
   if(record.built||record.loading)return;
   const b=B(),A=globalThis.VoidAssets,model=record.model,at=loc;
   const done=made=>{
-   record.built=made;
+   record.built=made;record.decorate?.(made,record);
    for(const m of made.root.getChildMeshes(false))m.isPickable=false;
    for(const part of [...Object.values(made.parts.steer),...Object.values(made.parts.wheel)]){
     if(part)record.rest.set(part,part.rotationQuaternion?.clone()||b.Quaternion.FromEulerVector(part.rotation));
@@ -97,7 +97,7 @@
   const suffix=index===0?'':'-'+key+'-',walk=R.walkSolids(vehicle,false,suffix);
   const item={id:'utility-vehicle-door'+suffix,action:'vehicle-enter',label:'DRIVE '+model.name,position:R.doorPoint(vehicle),range:2.6,hidden:true};
   loc.solids.push(...walk);loc.interactions.push(item);
-  return {key,v:vehicle,item,walk,model,rest:new Map(),built:null,loading:false};
+  return {key,decorate:spot.decorate,v:vehicle,item,walk,model,rest:new Map(),built:null,loading:false};
  }
  function refreshFleet(){
   const wanted=spotsFor(loc.id).map((spot,index)=>({spot,index,key:spot.id||String(index)}));
@@ -147,7 +147,7 @@
   if(!driving)return;driving=false;v.vx=v.vz=0;v.speed=0;keys.clear();syncSolids();   // the vehicle parks where it is
   if(!silent&&loc&&walker){
    const p=R.exitPoint(v,blockedOnFoot)||(()=>{const s=R.seat(v),f=globalThis.VoidExplorer?.free?.(s.x,s.z,loc,8);return f&&!f.failed?{x:f.x,z:f.z,yaw:v.yaw}:{x:s.x,z:s.z,yaw:v.yaw};})();
-   walker.x=p.x;walker.z=p.z;walker.yaw=p.yaw;walker.pitch=0;walker.vx=walker.vz=0;walker.height=0;walker.jumpRequested=false;walker.y=walker.eye||1.68;
+   walker.x=p.x;walker.z=p.z;walker.yaw=p.yaw;walker.pitch=0;walker.vx=walker.vz=0;walker.height=0;walker.jumpRequested=false;walker.y=(walker.eye||1.68)+(loc.walkFloor?.(walker.x,walker.z)||0);
    try{VoidAudio.event('door');}catch{}lock();
   }
   cam=null;if(hud)hud.hidden=true;
@@ -199,7 +199,7 @@
    if(view==='chase'&&idle>1.5&&Math.abs(v.speed)>2){const back=v.speed<0?Math.PI:0;walker.yaw+=R.yawDelta(walker.yaw,v.yaw+back)*Math.min(1,dt*1.6);}
    expectYaw=walker.yaw;
    placeDriver();syncSolids();
-   const w=world();const occluded=(x,y,z)=>{if(w.inBounds&&!w.inBounds(x,z,0))return false;return w.solids.some(s=>!s.open&&!String(s.id||'').startsWith(R.SOLID_PREFIX)&&Math.abs(x-s.position[0])<s.size[0]/2&&Math.abs(z-s.position[2])<s.size[2]/2&&y<s.position[1]+s.size[1]/2&&y>s.position[1]-s.size[1]/2);};
+   const w=world();const occluded=(x,y,z)=>{y-=loc.walkFloor?.(x,z)||0;if(w.inBounds&&!w.inBounds(x,z,0))return false;return w.solids.some(s=>!s.open&&!String(s.id||'').startsWith(R.SOLID_PREFIX)&&Math.abs(x-s.position[0])<s.size[0]/2&&Math.abs(z-s.position[2])<s.size[2]/2&&y<s.position[1]+s.size[1]/2&&y>s.position[1]-s.size[1]/2);};
    cam=view==='chase'?R.chaseCamera(v,{yaw:walker.yaw,pitch:walker.pitch},occluded):R.hoodCamera(v,{yaw:walker.yaw,pitch:walker.pitch});
    paintHud();
   }
@@ -228,7 +228,7 @@
  const vehicleUpdate=update;update=function(dt){vehicleUpdate(dt);try{tick(dt);}catch(e){console.warn('[vehicle]',e);}};
 
  globalThis.VoidVehicle={
-  get driving(){return driving;},get vehicle(){return v;},get view(){return view;},get camera(){return cam;},get built(){return !!active?.built;},get fleet(){return fleet.map(r=>({item:r.item,state:r.v,built:!!r.built}));},get location(){return loc?.id||null;},
+  get driving(){return driving;},get vehicle(){return v;},get view(){return view;},get camera(){return cam;},get built(){return !!active?.built;},get fleet(){return fleet.map(r=>({key:r.key,item:r.item,state:r.v,built:!!r.built}));},get location(){return loc?.id||null;},
   configure(id,opts={}){config[id]={...(config[id]||{}),...opts};if(loc?.id===id&&(opts.spot||opts.spots)&&!driving){teardown();}},   // a new spot applies on the next frame
   enter,exit:()=>leave(false),toggleView,
   setPose(p){if(!v)return;Object.assign(v,p);R.pose(v,world().groundHeight);syncSolids();sync();}   // tests / Dev Tools placement

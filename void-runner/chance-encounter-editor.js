@@ -39,6 +39,7 @@
  }
  async function mount(host,tools){
   const uid=tools.uid,api=root.VoidChanceEncounter;
+  for(const [id,scene] of Object.entries(tools.coastalMaps||{}))api.castLocations[id]=scene.name;
   const current=()=>host.isConnected&&tools.authorized&&uid===tools.uid;
   const seedUrl=tools.seedUrl||'void-runner/chance-encounter-seed.json';
   const [catalog,seed,soundLibrary,streetTacos,streetMeat]=await Promise.all([tools.request('developer/chance-encounters'),fetch(seedUrl).then(r=>{if(!r.ok)throw Error('Could not load Pleasure Breach.');return r.json();}),
@@ -207,12 +208,14 @@
     field(props,'Encounter location',select(Object.entries(api.castLocations),g.playtest.scene,value=>{
      const previous={x:g.playtest.x,z:g.playtest.z};
      g.playtest.scene=value;
-     const spawn=value==='planet-low-quay'?(root.VoidLowQuayClub?.east?.toWorld(27.4,371)||[19.4,375]):value==='darknet-district'?root.VoidNeoChinatown?.layout('interior')?.spawn?.filter((_,i)=>i!==1):null;
+     const spawn=value==='planet-low-quay'?(root.VoidLowQuayClub?.east?.toWorld(27.4,371)||[19.4,375]):value==='darknet-district'?root.VoidNeoChinatown?.layout('interior')?.spawn?.filter((_,i)=>i!==1):(root.VoidExplorationData?.locations[value]?.spawn||tools.coastalMaps?.[value]?.spawn)?.filter((_,i)=>i!==1);
      const [x,z]=spawn||[seed.playtest.x,seed.playtest.z];
      g.playtest.x=x;g.playtest.z=z;
-     for(const [i,actor] of g.cast.entries())if(actor.x===previous.x+1+i*.75&&actor.z===previous.z+1){actor.x=x+1+i*.75;actor.z=z+1;}
+     for(const [i,actor] of g.cast.entries())if(actor.x===previous.x+1+i*.75&&actor.z===previous.z+1){actor.x=x+1+i*.75;actor.z=z+1;if(root.VoidQuayLocationMaps?.names[value])actor.y=root.VoidQuayLocationMaps.floorAt(value,actor.x,actor.z);}
      mark();draw();
     }));
+    const stops=root.VoidQuayLocationMaps?.points(g.playtest.scene)||tools.coastalMaps?.[g.playtest.scene]?.points||[];
+    if(stops.length)field(props,'Map location',select([['','Choose a map location'],...stops.map(p=>[p.id,p.name])],stops.find(p=>p.x===g.playtest.x&&p.z===g.playtest.z)?.id||'',id=>{const p=stops.find(q=>q.id===id);if(p){updateStart({x:p.x,z:p.z});draw();}}));
     if(g.playtest.scene==='sacramento'){
      const quarters=Object.values(root.VoidQuarters?.QUARTERS||{}).filter(q=>q.id!=='underground');
      if(quarters.length)field(props,'Street quarter',select(quarters.map(q=>[q.id,q.name]),g.playtest.quarter,id=>{
@@ -270,10 +273,11 @@
    const setup=element('details');setup.append(element('summary','Playtest starting position'));host.append(setup);
    const coords={},marker=()=>({id:'player',x:g.playtest.x,z:g.playtest.z,yaw:g.playtest.yaw,color:'#4debd5',label:'Player start',drag:true,facing:true});
    let map;
+   const sceneMap=g.cast&&root.VoidQuayLocationMaps?.editorData(g.playtest.scene);
    const updateStart=changes=>{
     Object.assign(g.playtest,changes);
     for(const [key,value] of Object.entries(changes))if(coords[key])coords[key].value=value;
-    map?.set({area:g.playtest.quarter,markers:[marker()]});mark();
+    map?.set({area:sceneMap?.area||g.playtest.quarter,markers:[marker()]});mark();
    };
    for(const [key,label] of [['x','East / west'],['z','North / south'],['yaw','Facing (radians)'],['pitch','Camera pitch'],['delaySeconds','Activation delay (seconds)']]){
     coords[key]=field(['x','z'].includes(key)?props:setup,label,input(g.playtest[key],v=>updateStart({[key]:v}),'number'));
@@ -285,8 +289,8 @@
     if(loc.area==='street'&&loc.quarter)g.conditions.quarter=loc.quarter;
    }));
    setup.addEventListener('toggle',()=>{
-    if(!setup.open||map||!root.VoidNPCMap||(g.cast&&g.playtest.scene!=='sacramento'))return;
-    map=root.VoidNPCMap.create({npc:null,area:g.playtest.quarter,markers:[marker()],selected:'player',
+    if(!setup.open||map||!root.VoidNPCMap||(g.cast&&g.playtest.scene!=='sacramento'&&!sceneMap))return;
+    map=root.VoidNPCMap.create({npc:null,mapData:sceneMap,area:sceneMap?.area||g.playtest.quarter,markers:[marker()],selected:'player',
      onArea:quarter=>{g.playtest.quarter=g.conditions.quarter=quarter;mark();},onPick:(x,z)=>updateStart({x,z}),
      onDrag:(_,x,z)=>updateStart({x,z}),onFacing:(_,yaw)=>updateStart({yaw})});
     setup.append(map.el);
@@ -309,7 +313,7 @@
     for(const look of looks)pick.append(new Option(look,look));
     cast.append(pick,button('Add cast member',()=>{
      let n=1;while(g.cast.some(actor=>actor.id==='npc-'+n))n++;
-     g.cast.push({id:'npc-'+n,name:'NPC '+n,model:'',x:g.playtest.x+1+(n-1)*.75,y:0,z:g.playtest.z+1,yaw:0,scale:1,idle:''});
+     g.cast.push({id:'npc-'+n,name:'NPC '+n,model:'',x:g.playtest.x+1+(n-1)*.75,y:root.VoidQuayLocationMaps?.floorAt(g.playtest.scene,g.playtest.x+1+(n-1)*.75,g.playtest.z+1)||0,z:g.playtest.z+1,yaw:0,scale:1,idle:''});
      mark();draw();
     }));
     for(const actor of g.cast){

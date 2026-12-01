@@ -1,0 +1,195 @@
+const test=require('node:test'),assert=require('node:assert/strict');
+const freight=require('../void-runner/quay-freight-road.js'),city=require('../void-runner/low-quay.js');
+const explorer=require('../void-runner/exploration-controller.js'),vehicles=require('../void-runner/vehicle-rules.js');
+
+test('the west warehouse gate and each return door land on walkable ground',()=>{
+ const places=new Map([['planet-low-quay',city.layout()],...[...freight.sectorIds,...freight.railway.stations,freight.HUB].map(id=>[id,freight.layout(id)])]);
+ const entry=places.get('planet-low-quay').interactions.find(i=>i.id==='west-apron-gate');
+ assert.equal(entry.to,freight.LOT);
+ for(const place of places.values())for(const door of place.interactions.filter(i=>i.action==='quay-freight-door')){
+  assert.ok(!explorer.blocked(door.position[0],door.position[2],place),door.id+' approach');
+  assert.ok(!explorer.blocked(door.spawn[0],door.spawn[2],places.get(door.to)),door.id+' arrival');
+ }
+});
+
+test('the two-kilometre road carries a loaded rig around the bends and keeps it on deck',()=>{
+ const {stations,LOT,WEST,CHECK,LENGTH}=freight;
+ let length=0;
+ const loaded={...vehicles.RIG_SPEC,circles:[-13.6,-12,-10,-8,-6,...vehicles.RIG_SPEC.circles]};
+ for(let i=1;i<stations.length;i++){
+  const a=stations[i-1],b=stations[i],dx=b.x-a.x,dz=b.z-a.z;length+=Math.hypot(dx,dz);
+  if(b.s<24||b.s>LENGTH-24)continue;
+  const id=b.s<CHECK?LOT:WEST,inBounds=(x,z,r)=>freight.deck(id,x,z,r);
+  for(const lane of [-4,4])assert.equal(vehicles.collides(b.x+b.nx*lane,b.z+b.nz*lane,Math.atan2(dx,dz),{inBounds},loaded),false,'station '+b.s);
+ }
+ assert.ok(Math.abs(length-2000)<.001);
+ const edge=freight.road(544,14);assert.equal(freight.deck(LOT,edge.x,edge.z,.38),false);
+ assert.ok(freight.deck(LOT,freight.depot.x,freight.depot.z+18,1.46));
+});
+
+test('markers give remaining road metres to the next stop on each carriageway',()=>{
+ for(const s of freight.markerStations){
+  const west=freight.nextMarker(s,true),east=freight.nextMarker(s,false);
+  assert.ok(west.metres>0&&east.metres>0);assert.equal(west.label,'NEXT LOCATION');
+  assert.ok([760,1232,2000].includes(s+west.metres));assert.ok([0,760,1232].includes(s-east.metres));
+ }
+ assert.equal(freight.nextMarker(680,true).metres,80);
+ assert.equal(freight.nextMarker(840,false).metres,80);
+});
+
+test('stars fade by distance travelled on the bends, independently of the scene or travel direction',()=>{
+ let last=-1;
+ for(const p of freight.stations){
+  const s=freight.metresAt(p.x,p.z);assert.ok(Math.abs(s-p.s)<1e-6);
+  const alpha=freight.starVisibility(s);assert.ok(alpha>=last&&alpha<=1);last=alpha;
+ }
+ assert.equal(freight.starVisibility(0),0);assert.equal(freight.starVisibility(2000),1);
+ assert.ok(freight.starVisibility(800)>.4&&freight.starVisibility(800)<.6);
+});
+
+test('both fork approaches fit a loaded rig and cross only their own inspection lane',()=>{
+ const loaded={...vehicles.RIG_SPEC,circles:[-13.6,-12,-10,-8,-6,...vehicles.RIG_SPEC.circles]};
+ const main=freight.layout(freight.WEST);
+ for(const b of freight.branches){
+  const out=main.interactions.find(i=>i.to===b.sector),back=freight.layout(b.sector).interactions[0];
+  assert.equal(back.to,freight.WEST);
+  for(const dir of [-1,1])for(let s=24;s<b.length-24;s+=4){
+   const id=s<b.check?freight.WEST:b.sector,p=b.at(s,dir*4);
+   assert.equal(vehicles.collides(p.x,p.z,b.yaw+(dir<0?Math.PI:0),{inBounds:(x,z,r)=>freight.deck(id,x,z,r)},loaded),false,b.key+' '+s);
+  }
+  assert.ok(freight.atInspection(out,b.at(b.check,5)));assert.ok(!freight.atInspection(out,b.at(b.check,20)));
+  assert.ok(!freight.atInspection(back,b.at(b.check+24)));
+ }
+ // A quarter circle from the westbound lane into the northbound lane.
+ for(let deg=0;deg<=90;deg++){
+  const a=deg*Math.PI/180,r=16,x=freight.end.x+4+r*(1-Math.sin(a)),z=freight.end.z+4+r*(1-Math.cos(a));
+  assert.equal(vehicles.collides(x,z,-Math.PI/2+a,{inBounds:(x,z,r)=>freight.deck(freight.WEST,x,z,r)},loaded),false,'turn '+deg);
+ }
+});
+
+test('the west extension carries the trailer through the winding section, island checkpoints and solar service lot',()=>{
+ const h=freight.highlands,loaded={...vehicles.RIG_SPEC,circles:[-13.6,-12,-10,-8,-6,...vehicles.RIG_SPEC.circles]};
+ assert.equal(h.gates[0].s,2000);
+ for(const [id,[start,finish]] of Object.entries(h.ranges)){
+  const layout=freight.layout(id);
+  for(let s=start+24;s<=finish-24;s+=8)for(const dir of [-1,1]){
+   const p=h.at(s,dir*4);
+   assert.ok(!vehicles.collides(p.x,p.z,Math.atan2(-p.nz,p.nx)+(dir<0?Math.PI:0),{inBounds:layout.walkable,solids:layout.solids},loaded),'station '+s);
+  }
+ }
+ assert.ok(h.height(2700,0)<-43&&Math.abs(h.height(3000,0))<.2);
+ assert.ok(h.height(3220,80)>25&&h.height(4680,-80)>25&&h.height(5200,0)<-43);
+ const lot=freight.layout(h.island);
+ for(let side=4;side<60;side++){const p=h.at(4100,side);assert.ok(!explorer.blocked(p.x,p.z,lot));}
+ for(const a of h.arrays.concat(h.buildings)){const p=h.at(a.s,a.side);assert.ok(explorer.blocked(p.x,p.z,lot));}
+});
+
+test('loaded trucks fit the seven diagonal solar lot bays and can pull forward into the departure aisle',()=>{
+ const h=freight.highlands,b=h.parking,layout=freight.layout(h.island);
+ const spec={...vehicles.RIG_SPEC,circles:[-13.6,-12,-10,-8,-6,...vehicles.RIG_SPEC.circles]};
+ const clear=(p,yaw)=>!vehicles.collides(p.x,p.z,yaw,{inBounds:layout.walkable,solids:layout.solids},spec);
+ assert.equal(b.boundaries.length-1,7);assert.equal(b.angle,Math.PI/4);
+ for(let i=1;i<b.boundaries.length;i++){
+  const mid=(b.boundaries[i]+b.boundaries[i-1])/2;
+  const width=(b.boundaries[i]-b.boundaries[i-1])*Math.sin(b.angle);
+  assert.ok(width>spec.circleR*2+1);
+  const tail=Math.min(...spec.circles)-spec.circleR,nose=Math.max(...spec.circles)+spec.circleR;
+  assert.ok(b.length>nose-tail+3);
+  for(let t=-16;t<=19;t+=.5)assert.ok(clear(b.point(mid,t),-Math.PI/2+b.angle));
+  // Follow 15 m radius forward-only arcs from the entry aisle and into the exit aisle.
+  const a=b.point(mid,-16),z=b.point(mid,19);
+  for(let d=0;d<=45;d++){
+   const u=d*Math.PI/180,ds=15*(Math.sin(b.angle)-Math.sin(u)),dl=15*(Math.cos(u)-Math.cos(b.angle));
+   assert.ok(clear({x:a.x+ds,z:a.z-dl},-Math.PI/2+u));
+   assert.ok(clear({x:z.x-ds,z:z.z+dl},-Math.PI/2+u));
+  }
+ }
+});
+
+test('01 descends continuously to the north farms two kilometres after inspection; drivers and walkers share its floor',()=>{
+ const {north:b,farms:f}=freight,loc=freight.layout(b.sector),loaded={...vehicles.RIG_SPEC,circles:[-13.6,-12,-10,-8,-6,...vehicles.RIG_SPEC.circles]};
+ assert.equal(f.arrival-b.check,2000);assert.equal(f.elevation(b.check),0);
+ let prev=0;
+ for(let s=b.check;s<=f.arrival;s+=8){
+  const p=b.at(s,4),y=f.groundHeight(p.x,p.z);assert(y<=prev&&prev-y<.65);prev=y;
+  const rig=vehicles.create({...p,yaw:b.yaw},loaded);vehicles.pose(rig,f.groundHeight);
+  assert(Math.abs(y-rig.y)<.04);assert(!vehicles.collides(p.x,p.z,b.yaw,{inBounds:loc.walkable,solids:loc.solids},loaded));
+ }
+ assert.equal(prev,f.landY);assert.equal(f.elevation(f.arrival+240),prev);
+ for(const h of f.halls){
+  for(let ds=-17;ds<=17;ds++){const p=b.at(h.s+ds,h.side);assert.ok(!explorer.blocked(p.x,p.z,loc));}
+  const p=b.at(h.s,h.side),walker={x:p.x,z:p.z,y:0,yaw:0};
+  explorer.step(walker,{x:0,z:0},.016,loc);assert(Math.abs(walker.y-f.landY-1.68)<.01);
+ }
+});
+
+test('coastal passengers can board each adjacent stop and walk each station staircase',()=>{
+ const rail=freight.railway,[green,solar]=rail.stations;
+ assert.equal(rail.cityOutbound.to,green);
+ for(const [id,adjacent] of [[green,['planet-low-quay',solar]],[solar,[green]]]){
+  const room=rail.layout(id);
+  assert.deepEqual(room.interactions.filter(i=>i.action==='quay-coastal-board').map(i=>i.to),adjacent);
+  for(let z=-23;z<=9;z+=.25)assert.equal(explorer.blocked(0,z,room),false);
+  assert.equal(room.walkFloor(0,-23),6);assert.equal(room.walkFloor(0,-14),3);assert.equal(room.walkFloor(0,6),0);
+ }
+});
+test('each service has a rising, walkable boarding ramp and a reachable NPC waypoint at its prompt',()=>{
+ const route=require('../void-runner/npc-escort.js');
+ const R=city.ramps,rail=freight.railway,[green,solar]=rail.stations,main=city.layout();
+ for(const [place,lane,id] of [[main,R.pad,'quay-train-pad'],[main,R.city,'quay-train-city'],
+  [main,R.outbound,'rail-1-2'],[rail.layout(green),R.inbound,'rail-2-1'],
+  [rail.layout(green),R.east,'rail-2-3'],[rail.layout(solar),R.inbound,'rail-3-2']]){
+  const board=place.interactions.find(i=>i.id===id),[x,,z]=board.position;
+  const bottom={x:lane.x-lane.dir*lane.length,z};
+  const floor=place.walkFloor||((px,pz)=>city.groundHeight(pz,px));
+  let last=0;
+  for(let i=0;i<=20;i++){
+   const px=bottom.x+(x-bottom.x)*i/20;
+   const h=floor(px,z);assert.ok(!explorer.blocked(px,z,place),id);assert.ok(h>=last-1e-9);last=h;
+  }
+  assert.ok(last>.2);
+  const npc=board.boardingWaypoint;
+  assert.ok(route.gridRoute(bottom,npc,place.solids,{grid:.5,radius:.35,pad:6})?.length,id);
+  assert.ok(Math.hypot(x-npc.x,z-npc.z)<board.range);
+ }
+});
+test('every parallel-track station has a continuous ramp down, crossing and ramp up on the opposite side',()=>{
+ const U=require('../void-runner/quay-rail-underpass.js');
+ for(const [p,place] of [[U.pad,city.layout()],[U.city,city.layout()],...freight.railway.stations.map(id=>[U.remote,freight.layout(id)])]){
+  const floor=place.walkFloor||((x,z)=>city.groundHeight(z,x));
+  for(const x of p.xs){
+   for(let s=-2;s<=Math.abs(p.mid-p.start);s+=.125){
+    const z=p.start+s*p.dir;
+    assert.equal(explorer.blocked(x,z,place),false,place.id+' approach '+x+','+z);
+    assert.ok(Math.abs(floor(x,z)+5*Math.min(1,Math.max(0,s/21)))<1e-8);
+   }
+  }
+  assert.equal(p.tunnel[3]-p.tunnel[2],6);
+  for(let x=p.xs[0];x<=p.xs.at(-1);x+=.125){
+   for(const offset of [-2.5,0,2.5]){
+    assert.equal(explorer.blocked(x,p.mid+offset,place),false);
+    assert.equal(floor(x,p.mid+offset),-5);
+   }
+  }
+  assert.ok(explorer.blocked((p.xs[0]+p.xs[1])/2,p.end-.1*p.dir,place));
+ }
+});
+test('coastal map and editor destinations refer to the same registered walking scenes',()=>{
+ const maps=require('../void-runner/quay-location-maps.js'),places=require('../void-runner/places.js');
+ const encounters=require('../void-runner/chance-encounter.js');
+ for(const entry of maps.scenes){
+  assert.equal(encounters.castLocations[entry.id],entry.name);
+  assert.equal(places.node(entry.id).enter.walk,entry.id);
+  const model=maps.space(entry.id).model();
+  const editor=maps.editorData(entry.id);
+  assert.deepEqual(editor.view,model.bounds);
+  assert.deepEqual(editor.shops,model.pois);
+  assert.equal(editor.walk.length,model.streets.length);
+  for(const p of model.pois){
+   const node=places.node(p.id);
+   assert.equal(node.enter.walk,entry.id);
+   assert.deepEqual(node.target,[p.x,p.z]);
+   assert.ok(p.x>=model.bounds.x0&&p.x<=model.bounds.x1&&p.z>=model.bounds.z0&&p.z<=model.bounds.z1);
+  }
+ }
+});

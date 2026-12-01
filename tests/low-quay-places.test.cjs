@@ -22,9 +22,10 @@ test('entering it: draft play and the Dev Tools jump land inside the club (the v
   assert.ok(!L.solids.some(s=>Math.abs(x-s.position[0])<s.size[0]/2+.38&&Math.abs(z-s.position[2])<s.size[2]/2+.38),V.id+' spawn is free');
   for(const id of ['floor','stage','alcove','kitchen','backstage'])assert.equal(P.node(V.id+'-'+id).parent,V.id);}
  assert.equal(P.node('low-quay-nightclub-west').name,'Hardwired');assert.ok(!P.node('low-quay-nightclub-west').proposed,'the owner named the west club Hardwired (29 Nov 2026)');
- const dev=fs.readFileSync('void-runner/dev-test.js','utf8');assert.match(dev,/n\.enter\?\.location===id&&n\.enter\.spawn&&\(n\.level==='venue'\|\|PL\.node\(n\.parent\)\?\.level==='venue'\)/,'the jump lists the venue and each of its rooms');
+ const jumps=new Set(P.jumpLocations('low-quay').map(n=>n.id));
+ for(const v of CL.VENUES)for(const id of [v.id,...P.NODES.filter(n=>n.parent===v.id).map(n=>n.id)])assert.ok(jumps.has(id),id+' is a jump destination');
 });
 test('the id fits the save formats (photo and trigger place ids) and no location id changed',()=>{
- for(const id of [...CL.VENUES.flatMap(V=>[V.id,...['floor','stage','alcove','kitchen','backstage'].map(r=>V.id+'-'+r)]),...LQ.STORES.map(s=>s.id)])assert.match(id,/^[a-z0-9][a-z0-9:>-]{0,47}$/,id);   // void_runner_api.py place pattern
+ for(const id of [...CL.VENUES.flatMap(V=>[V.id,...['floor','stage','alcove','kitchen','backstage'].map(r=>V.id+'-'+r)]),...LQ.STORES.map(s=>s.id),...P.jumpLocations('low-quay').map(n=>n.id)])assert.match(id,/^[a-z0-9][a-z0-9:>-]{0,63}$/,id);   // void_runner_api.py place pattern
  const man=JSON.parse(fs.readFileSync('void-runner/save-manifest.json','utf8'));assert.ok(man.locations.includes('low-quay'));assert.ok(man.systems.includes('stale'));
 });

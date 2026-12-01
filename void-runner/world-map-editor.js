@@ -12,7 +12,7 @@
   const A=root.VoidNPCAreas,P=root.VoidPlaces;
   function area(place,x,z){
    const entry=P?.node(place)?.enter;
-   return entry?.quarter||(entry?.walk==='darknet-district'?'district':null)||
+   return (entry?.location==='low-quay'&&entry.walk)||entry?.quarter||(entry?.walk==='darknet-district'?'district':null)||
     (A.list().some(a=>a.id===place)?place:A.areaOf({x,z}));
   }
   function markPlace(id,label){
@@ -101,22 +101,38 @@
     if(Number.isFinite(spot.x)&&Number.isFinite(spot.z))landmarks.push({...spot,area:area.id,district:area.name});
    }
   }
+  const coastal=root.VoidQuayLocationMaps;
+  for(const p of [...(coastal?.scenes||[]),...(coastal?.places||[])]){
+   const [x,,z]=p.enter.spawn;
+   landmarks.push({x,z,area:p.scene,entry:p.enter,name:p.name,district:coastal.names[p.scene]||'Low Quay'});
+  }
+  const preview=element('div');
+  function previewPlace(){
+   const spot=landmarks[Number(places.value)];
+   const data=places.selectedIndex>=0&&spot?.entry&&coastal.editorData(spot.area);
+   preview.replaceChildren();
+   if(data&&root.VoidNPCMap){
+    const view=root.VoidNPCMap.create({area:spot.area,mapData:data,markers:[{x:spot.x,z:spot.z,label:spot.name}]});
+    preview.append(view.el);view.draw();
+   }
+  }
+  places.onchange=previewPlace;
   function filterPlaces(){
    const q=placeSearch.value.trim().toLowerCase();
    places.replaceChildren(...landmarks.flatMap((spot,i)=>{
     const label=spot.district+' · '+spot.name;
     return label.toLowerCase().includes(q)?[new Option(label,String(i))]:[];
    }));
-   jumpPlace.disabled=places.selectedIndex<0;
+   jumpPlace.disabled=places.selectedIndex<0;previewPlace();
   }
   placeSearch.oninput=filterPlaces;filterPlaces();
   jumpPlace.onclick=async()=>{
    const spot=landmarks[Number(places.value)];if(!spot)return;
-   await M.shared.ensure();M.shared.jumpTo(spot.x,spot.z,null,spot.name,null,{area:spot.area});
+   await M.shared.ensure();M.shared.jumpTo(spot.x,spot.z,null,spot.name,null,{area:spot.area,entry:spot.entry});
   };
   const map=element('div'),detail=element('section'),summary=element('p');
   detail.setAttribute('aria-live','polite');
-  panel.replaceChildren(field('Search entrances',search),field('Property type',type),field('Mission tree',tree),field('Mission',mission),field('Entrance',entrance),layers,summary,map,detail,field('Search locations',placeSearch),field('Registered location',places),jumpPlace);
+  panel.replaceChildren(field('Search entrances',search),field('Property type',type),field('Mission tree',tree),field('Mission',mission),field('Entrance',entrance),layers,summary,map,detail,field('Search locations',placeSearch),field('Registered location',places),jumpPlace,preview);
   const doors=A.doors(),records=new Map(doors.map(d=>[d.id,A.propertyRecord(d,registry.rows.get(d.id),players.get(d.id))]));
   function show(){
    detail.replaceChildren();

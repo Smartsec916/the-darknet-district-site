@@ -1067,7 +1067,7 @@
    apply:()=>{if(c.ok){root.VoidLiveContent?.useDraft(content);if(npc==='dax')root.VoidDax?.previewAt(opts.minute);}},
    build:()=>{jumpTo.notes=[];const C=root.C||root.VoidCampaign,st=C.startDistrictCampaign(C.fresh());st.story.flags.podWakePending=false;st.story.flags.appearanceOffered=true;st.universe.trackedMission=null;
     if(Number.isFinite(opts.minute)){const GC=root.VoidClock;if(GC){const m=((Math.floor(opts.minute)%1440)+1440)%1440,t=(m-GC.START_MIN%1440+1440)%1440;if(t>0)st.story.flags[GC.FLAG]=t;}}return st;},
-   clock:clockText,enter:async()=>{state.location='earth';
+   clock:clockText,enter:async()=>{if(opts.entry?.location==='low-quay'){state.location=opts.entry.location;await enterWalking(opts.entry.walk,{silent:true,spawn:opts.entry.spawn,yaw:opts.entry.yaw});return;}state.location='earth';
     // the area of the spot (npc-areas.js): a street quarter or the District interior; the player stands a few steps away on ground they can walk, facing it
     const AR=root.VoidNPCAreas,a=AR?.list().some(p=>p.id===opts.area)?opts.area:AR&&AR.areaOf({x,z})||'avenue',w=AR?AR.enter(a):{walk:'sacramento',quarter:'avenue'};
     if(w.walk==='darknet-district'){state.story.flags.area='district';state.story.flags.districtBadge=true;await enterWalking(VoidDistrictArea.KEY.interior,{silent:true});}
@@ -1171,6 +1171,7 @@
   try{if(GC&&state)t+=(t?' · ':'')+'In-game '+GC.now(state).label;}catch{}return t;}
  async function enterTree(w){
   if(w.walk==='darknet-district'){state.location='earth';await enterWalking(VoidDistrictArea.KEY.interior,{silent:true,...VoidDistrictArea.resume(state,VoidNeoChinatown)});}
+  else if(w.location==='low-quay'&&w.walk){state.location='low-quay';state.universe.freeTravel=true;state.universe.currentSystem='stale';await enterWalking(w.walk,{silent:true,spawn:w.spawn,yaw:w.yaw});}
   else if(['milked','corporate','temple'].includes(w.walk)){state.location='earth';delete state.story.flags.area;await enterWalking(w.walk,{silent:true});}
   else if(w.walk==='sacramento'){state.location='earth';delete state.story.flags.area;await enterWalking(VoidDistrictArea.KEY.street,{silent:true,quarter:w.quarter});}
   else if(w.location==='vesper')await worldEnterWalking('vesper');else{state.location=w.location;await dock();if(w.spawn&&typeof walker!=='undefined'&&walker){walker.x=w.spawn[0];walker.z=w.spawn[2];walker.yaw=w.yaw||0;}}}   // a venue inside a location (places.js enter.spawn: PLUG & PLAY)
