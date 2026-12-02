@@ -521,7 +521,7 @@
    }
    for(const node of g.nodes)if(node.gathering){
     for(const actor of g.cast.filter(actor=>Object.hasOwn(node.gathering.hosts,actor.id))){
-     node.gathering.positions.forEach((pos,i)=>poseOptions.set('pose_'+actor.id+'_'+i,{actor,i,title:pos.name+' – '+actor.name}));
+     node.gathering.positions.forEach((pos,i)=>poseOptions.set('pose_'+actor.id.replaceAll('-','_')+'_'+i,{actor,i,title:pos.name+' – '+actor.name}));
     }
     for(const [speaker,pools] of Object.entries(node.gathering.spectator?.playlists||{})){
      const actor=g.cast.find(a=>a.id===speaker)||{id:speaker,name:speaker};
@@ -579,7 +579,7 @@
       insertLine(g,line,addBranch,g.dialogue.find(l=>l.id===position.value));mark();draw();
       host.querySelector('[data-line-id="'+line.id+'"] textarea')?.focus();
      });
-     add.disabled=g.dialogue.length>=100;dialogue.append(add);
+     add.disabled=g.dialogue.length>=200;dialogue.append(add);
     }
     const uploads=new Map();
     dialogue.append(element('p','Enter the spoken text first. For bulk import, name each recording after its line ID, such as lace_arrival_01.ogg.'));
@@ -704,7 +704,7 @@
        bundle(row,mode!=='clone'||include.checked));
       const copies=actions.map(group=>mode==='clone'?structuredClone(include.checked?group:group.slice(0,1)):group);
       const adding=copies.reduce((sum,group)=>sum+group.length,0);
-      if(!toSaved&&mode!=='move'&&g.dialogue.length+adding>100){feedback.textContent='The encounter can have up to 100 active actions.';return;}
+      if(!toSaved&&mode!=='move'&&g.dialogue.length+adding>200){feedback.textContent='The encounter can have up to 200 active actions.';return;}
       if(toSaved&&saved.reduce((sum,group)=>sum+group.length,0)+adding>100){feedback.textContent='The encounter can have up to 100 saved actions.';return;}
       if(mode==='move'){
        const moved=new Set(actions.flat());
@@ -836,8 +836,8 @@
      const footer=element('div');footer.className='encounter-action-tools encounter-add-action';
      const feedback=element('output');feedback.setAttribute('role','status');
      footer.append(button(label,()=>{
-      if(g.dialogue.length>=100){
-       feedback.textContent='This encounter has 100 active actions. Move an action to Saved Actions to make room.';
+      if(g.dialogue.length>=200){
+       feedback.textContent='This encounter has 200 active actions. Move an action to Saved Actions to make room.';
        return;
       }
       add();
@@ -928,7 +928,7 @@
      choice.onchange=()=>{if(choice.checked)checked.add(line.id);else checked.delete(line.id);refresh();};
      if(owner||branchOf(line)){
       const before=button('Add action before',()=>insertAction(line,owner,segment,false));
-      before.disabled=g.dialogue.length>=100;toolbar.append(before);
+      before.disabled=g.dialogue.length>=200;toolbar.append(before);
       toolbar.append(button('Move action',()=>destination([line],'move')));
      }
      toolbar.append(button('Clone action',()=>destination([line],'clone')));
@@ -1029,7 +1029,7 @@
       const add=button('Create chance playlist',()=>{
        const used=(line.branches||[]).reduce((sum,b)=>sum+b.chance,0);
        (line.branches||=[]).push({chance:Math.max(0,Math.min(25,100-used)),passes:1,completion:'reroll',actions:[newAction(line.speaker)]});redraw();
-      });add.disabled=g.dialogue.length>=100;toolbar.append(add);
+      });add.disabled=g.dialogue.length>=200;toolbar.append(add);
       for(const [index,branch] of (line.branches||[]).entries()){
        const lane=element('details');lane.setAttribute('aria-label','Chance playlist '+(index+1));
        const heading=element('summary','Chance playlist '+(index+1)+' · '+branch.chance+'%');
@@ -1126,7 +1126,7 @@
        selectionControls.push([addSelected,candidates]);
        const addAction=button('Add branch action',()=>{branch.actions.push(newAction(line.speaker));redraw();});
        const branchTools=element('div');branchTools.className='encounter-action-tools';lane.append(branchTools);
-       addAction.disabled=g.dialogue.length>=100;branchTools.append(moveSelected,addSelected,addAction,button('Delete chance playlist permanently',()=>{
+       addAction.disabled=g.dialogue.length>=200;branchTools.append(moveSelected,addSelected,addAction,button('Delete chance playlist permanently',()=>{
         if(!confirm('Remove this playlist and all its actions?'))return;
         removeActions(branch.actions);line.branches.splice(index,1);redraw();
        }));
@@ -1202,7 +1202,7 @@
        const before=byId.get(location.value);
        insertAction(before||group.at(-1),null,null,!before,key);
       });
-      add.disabled=g.dialogue.length>=100;toolsRow.append(add);
+      add.disabled=g.dialogue.length>=200;toolsRow.append(add);
       const create=button('Create Chance Playlist',()=>{
        let parent=group.find(row=>checked.has(row.id))||group.at(-1);
        if(!parent){
@@ -1213,7 +1213,7 @@
        (parent.branches||=[]).push({chance:Math.max(0,Math.min(25,100-used)),passes:1,completion:'reroll',actions:[newAction(parent.speaker)]});
        redraw();
       });
-      create.disabled=g.dialogue.length+(group.length?1:2)>100;
+      create.disabled=g.dialogue.length+(group.length?1:2)>200;
       toolsRow.append(create);create.title='Attach to the first selected line, or the last line in this position.';
      }
      if(group.length)sectionPreviews.set(key,drawPreview(section,toolsRow,group,key,names[key]||key));
@@ -1271,12 +1271,12 @@
         setMembers([...segment.rows,line],membership(),segment.passes,segment.legacy?segment.rows:[],segment.chance);redraw();
         host.querySelector('[data-line-id="'+id+'"] textarea')?.focus();
        });
-       add.disabled=g.dialogue.length>=100;controls.append(add);
+       add.disabled=g.dialogue.length>=200;controls.append(add);
        const next=segments[segments.indexOf(segment)+1]?.rows[0];
        for(const [label,after] of [['Add action before playlist',false],['Add action after playlist',true]]){
         const anchor=after?(next||segment.rows.at(-1)):segment.rows[0];
         const outside=button(label,()=>insertAction(anchor,null,null,after&&!next));
-        outside.disabled=g.dialogue.length>=100;controls.append(outside);
+        outside.disabled=g.dialogue.length>=200;controls.append(outside);
        }
       }
       for(const line of segment.rows)drawRow(line,lane,null,0,String(++number),segment,eligible);
@@ -1378,11 +1378,13 @@
    if(n.gathering){
     for(const pos of n.gathering.positions)for(const [key,label] of Object.entries({name:'Position name',hostMotion:'Host motion',playerMotion:'Player motion'}))
      field(detail,label,input(pos[key],value=>{pos[key]=value.trim();mark();}));
-    for(const [id,groups] of Object.entries(n.gathering.hosts))exchangeField('Switch to '+id,groups,value=>{n.gathering.hosts[id]=value;});
-    exchangeField('Switch position',n.gathering.positionExchanges,value=>{n.gathering.positionExchanges=value;});
+    if(Object.keys(n.gathering.hosts).length>1)for(const [id,groups] of Object.entries(n.gathering.hosts))exchangeField('Switch to '+id,groups,value=>{n.gathering.hosts[id]=value;});
+    if(n.gathering.introExchanges)exchangeField('Before choosing a position',n.gathering.introExchanges,value=>{n.gathering.introExchanges=value;});
+    for(const pos of n.gathering.positions)if(pos.reactions)exchangeField(pos.name+' reactions',pos.reactions,value=>{pos.reactions=value;});
+    exchangeField(n.gathering.introExchanges?'Shared private banter':'Switch position',n.gathering.positionExchanges,value=>{n.gathering.positionExchanges=value;});
     for(const actor of g.cast.filter(a=>Object.hasOwn(n.gathering.hosts,a.id))){
      n.gathering.positions.forEach((position,i)=>{
-      const key='pose_'+actor.id+'_'+i;
+      const key='pose_'+actor.id.replaceAll('-','_')+'_'+i;
       detail.append(button('Edit '+position.name+' – '+actor.name,()=>showPose(key,true)));
      });
     }
@@ -1399,7 +1401,7 @@
    if(n.kind==='cast'&&n.exchanges){
     const exchanges=element('textarea');exchanges.value=n.exchanges.map(list=>list.join(', ')).join('\n');
     exchanges.oninput=()=>{n.exchanges=exchanges.value.split('\n').map(row=>row.split(',').map(id=>id.trim()).filter(Boolean)).filter(row=>row.length);mark();};
-    field(detail,'Random exchange action IDs, one exchange per line',exchanges);
+    field(detail,n.gathering?.introExchanges?'Departure dialogue, one exchange per line':'Random exchange action IDs, one exchange per line',exchanges);
    }
    if(n.kind==='animation'){
     field(detail,'Action',select([['','Choose an action'],['stumble','Fall at the crossing'],['release','Release and leave the apartment'],['roleplay','Optional Kade roleplay']],n.action||'',v=>{n.action=v;mark();}));

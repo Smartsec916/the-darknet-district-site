@@ -31,6 +31,7 @@
  const frontages=[[172,0,Math.PI/2],[0,-171,Math.PI]];
  const cargo=[[-81,-21,12,3.1],[-66,-21,12,3.1],[-79,-16,12,3.1]];
  const door=(id,label,x,z,to,spawn,yaw)=>({id,label,action:'quay-freight-door',position:[x,1.68,z],range:2.8,to,spawn,yaw});
+ function carrierBay(h){return {...h.at(h.end-148,18),yaw:-2*Math.PI/3,width:5.6,length:22};}
  function warehouseDoor(h){return h.at(h.end-65,50);}
  function warehouseFloor(h,x,z,r=0){const p=h.relative(x,z);return Math.abs(p.s-(h.end-65))<=22-r&&p.side>=28+r&&p.side<=53-r;}
  function posts(id,h){
@@ -205,6 +206,14 @@
      for(let k=-18;k<=18;k+=6)box(steel,mid.x+k,5,mid.z+n*15,.32,10,.48);}
     box(steel,mid.x,10,mid.z,49,.55,32);box(concrete,mid.x,4.8,mid.z+15.5,48,9.6,.5);
     for(const d of [-15,0,15]){box(steel,mid.x+d,7.9,mid.z-15,13,4.2,.5);box(amber,mid.x+d,5.7,mid.z-15,10,.1,.16);}
+    const bay=carrierBay(h),sin=Math.sin(bay.yaw),cos=Math.cos(bay.yaw);
+    // Centre the markings on the trailer and cab together. The spawn is the cab pivot.
+    const bx=bay.x-5*sin,bz=bay.z-5*cos;
+    for(const side of [-1,1]){
+     const offset=side*bay.width/2;
+     box(amber,bx+offset*cos,.026,bz-offset*sin,.12,.025,bay.length,bay.yaw);
+    }
+    box(amber,bx-bay.length/2*sin,.026,bz-bay.length/2*cos,bay.width,.025,.12,bay.yaw);
     for(const [offset,z,w,d] of cargo){
      const a=h.at(h.end+offset,z);box(dark,a.x,1.42,a.z,w,2.84,d);
      for(let j=-w/2+.22;j<w/2;j+=.56)box(steel,a.x+j,1.44,a.z+d/2,.095,2.60,.09);
@@ -224,6 +233,6 @@
   }
   return ()=>{const time=performance.now()*.00065;guards.forEach((g,i)=>g.look(g.yaw+.45*Math.sin(time+i*2.1)));};
  }
- const api={businesses,addresses,residents,homes,cargo,guardSolids,posts,city,security,station,blocks,warehouseDoor,warehouseFloor,layout,art};
+ const api={businesses,addresses,residents,homes,cargo,carrierBay,guardSolids,posts,city,security,station,blocks,warehouseDoor,warehouseFloor,layout,art};
  if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.VoidHighQuay=api;
 })(globalThis);

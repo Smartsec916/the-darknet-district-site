@@ -260,8 +260,8 @@ def validate(graph):
     if 'pickupNoticeSeconds' in graph and not _num(graph['pickupNoticeSeconds'], 1, 60):
         raise DraftError('Use 1 to 60 seconds for the pickup notification.')
     dialogue = graph.get('dialogue', [])
-    if not isinstance(dialogue, list) or len(dialogue) > 100:
-        raise DraftError('Use up to 100 dialogue lines.')
+    if not isinstance(dialogue, list) or len(dialogue) > 200:
+        raise DraftError('Use up to 200 dialogue lines.')
     saved = graph.get('savedActions', [])
     if not isinstance(saved, list) or any(not isinstance(group, list) or not group for group in saved):
         raise DraftError('Saved actions must be stored as action groups.')
@@ -306,7 +306,7 @@ def validate(graph):
     nodes = graph.get('nodes')
     if not isinstance(nodes, list) or not all(isinstance(node, dict) for node in nodes):
         raise DraftError('An encounter needs valid nodes.')
-    poses = {f'pose_{actor}_{i}' for node in nodes if isinstance(node.get('gathering'), dict)
+    poses = {f"pose_{actor.replace('-', '_')}_{i}" for node in nodes if isinstance(node.get('gathering'), dict)
              if isinstance(node['gathering'].get('hosts'), dict) and isinstance(node['gathering'].get('positions'), list)
              for actor in node['gathering'].get('hosts', {}) for i, _ in enumerate(node['gathering'].get('positions', []))}
     validate_playlists(dialogue, graph.get('decisionAfter'), poses)
@@ -396,6 +396,7 @@ def register_cast_seed(db, identity):
         record = dict(id=identity, draft=graph, live=graph, revision=1, liveRevision=1)
         if identity == 'no-strings':
             record['repeatabilityMigrated'] = True
+            record['soloActivityMigrated'] = True
         tx.set(ref, record)
     register(db.transaction())
 
@@ -424,6 +425,51 @@ def upgrade_no_strings_repeats(db):
     return upgrade(db.transaction())
 
 
+def upgrade_no_strings_linger(db):
+    """Upgrade the shipped flirt branch to the solo activity, preserving independent editor changes."""
+    from firebase_admin import firestore
+    ref = refs(db).document('no-strings')
+    seed = cast_seed('no-strings')
+    linger = next(n for n in seed['nodes'] if n['id'] == 'linger')
+    extra = [r for r in seed['dialogue'] if r['id'].startswith(('riva_position_intro_', 'riva_react_', 'riva_private_', 'riva_after_'))]
+
+    @firestore.transactional
+    def upgrade(tx):
+        record = ref.get(transaction=tx).to_dict() or {}
+        if not record or record.get('soloActivityMigrated'):
+            return record
+        revision = record.get('revision', 0)
+        pending = revision != record.get('liveRevision')
+        changed = set()
+        for key in ('live', 'draft'):
+            nodes = (record.get(key) or {}).get('nodes', [])
+            by_id = {n['id']: n for n in nodes}
+            banter = by_id.get('banter', {})
+            old_linger = by_id.get('linger')
+            prior_release = old_linger == dict(id='linger', name='Spend time with Riva', kind='choice', edges=[{'label': 'Head home', 'to': 'bye'}])
+            if ((not old_linger or prior_release) and 'bye' in by_id and banter.get('kind') == 'cast'
+                    and banter.get('edges') == [{'to': 'linger' if prior_release else 'bye'}]
+                    and any(e['to'] == 'banter' for e in by_id.get('stay', {}).get('edges', []))):
+                banter['edges'] = [{'to': 'linger'}]
+                if prior_release:
+                    nodes.remove(old_linger)
+                nodes.insert(nodes.index(by_id['bye']), linger)
+                dialogue = record[key]['dialogue']
+                existing = {r['id'] for r in dialogue}
+                dialogue.extend(r for r in extra if r['id'] not in existing)
+                changed.add(key)
+        if 'live' in changed:
+            revision += 1
+            record['liveRevision'] = revision
+            record['revision'] = revision + int(pending)
+        elif 'draft' in changed:
+            record['revision'] = revision + 1
+        record['soloActivityMigrated'] = True
+        tx.set(ref, record)
+        return record
+    return upgrade(db.transaction())
+
+
 def catalog(db, developer=False):
     entries = []
     known = set()
@@ -431,6 +477,8 @@ def catalog(db, developer=False):
         record = snapshot.to_dict()
         if record.get('id') == 'no-strings' and not record.get('repeatabilityMigrated'):
             record = upgrade_no_strings_repeats(db)
+        if record.get('id') == 'no-strings' and not record.get('soloActivityMigrated'):
+            record = upgrade_no_strings_linger(db)
         known.add(record.get('id'))
         for version in ('live', 'draft'):
             graph = record.get(version) or {}
@@ -499,6 +547,8 @@ def edit(db, user, body):
                 record.update(live=graph, liveRevision=revision)
         if body['id'] == 'no-strings':
             record['repeatabilityMigrated'] = True
+            if body['revision'] == 0 or action == 'delete':
+                record['soloActivityMigrated'] = True
         tx.set(ref, record)
         return record
     return write(db.transaction())

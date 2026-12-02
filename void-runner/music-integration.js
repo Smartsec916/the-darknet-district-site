@@ -32,13 +32,13 @@
     danger:flying&&stats&&hp<stats.hull*.25,
     dialogue:mode==='dialogue'||globalThis.VoidRelayRadio?.speaking===true,conversation:onFoot&&!!globalThis.VoidConversationUI?.isOpen,
     battle:flying&&!!globalThis.VoidFactionBattleState?.(),
-    layoutKind:onFoot?walkingLocation.kind:null,place:quayInterior?exterior.scene:onFoot?walkingLocation.id:null,
+    roomMusic:onFoot&&walkingLocation.musicStyle,layoutKind:onFoot?walkingLocation.kind:null,place:quayInterior?exterior.scene:onFoot?walkingLocation.id:null,
     under:onFoot&&walkingLocation?.area==='street'&&walkingLocation?.quarter==='underground',
     walker:quayInterior?{x:exterior.x,z:exterior.z}:onFoot?{x:walker.x,z:walker.z}:null
    };
    // The nightclub's own sound (ncz-club-audio.js) decides how much of the city's music is left around it; the score keeps playing underneath.
    const club=globalThis.VoidClubAudio?.update({active:walking&&state?.location==='earth',dt,walker:walking?{x:walker.x,z:walker.z,yaw:walker.yaw}:null,doorOpen:!!globalThis.VoidNeoChinatown?.nightclub?.isOpen?.()}),target=D.step(director,c,dt);
-   target.cityLevel=quayInterior?(walkingLocation.part==='hall'?.48:.30):(club?.city??1);
+   target.cityLevel=c.roomMusic?1:quayInterior?(walkingLocation.part==='hall'?.48:.30):(club?.city??1);
    // A conversation comes first: the music steps back a little while anyone is talking on voice chat, as it does for a spoken line.
    const talk=globalThis.VoidVoice;if(talk&&(talk.talking||talk.speaking?.length))target.duck=Math.max(target.duck||0,D.config.dialogueDuck);
    if(target.style==='low-quay-city'&&VoidAudio.voiceStatus?.active)target.duck=Math.max(target.duck||0,D.config.dialogueDuck);

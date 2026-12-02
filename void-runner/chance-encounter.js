@@ -10,7 +10,7 @@
   const result={opening:[],remaining:[],wait:[],free:[],be_kade:[]};
   for(const node of Array.isArray(graph.nodes)?graph.nodes:[])if(Array.isArray(node?.gathering?.positions)){
    for(const actor of Object.keys(node.gathering.hosts||{})){
-    node.gathering.positions.forEach((_,i)=>{result['pose_'+actor+'_'+i]=[];});
+    node.gathering.positions.forEach((_,i)=>{result['pose_'+actor.replaceAll('-','_')+'_'+i]=[];});
    }
   }
   let after=graph.decisionAfter==='before';
@@ -184,7 +184,7 @@
  }
  function dialogueProblems(graph){
   const errors=[],rows=graph.dialogue??[],seen=new Set();
-  if(!Array.isArray(rows)||rows.length>100||rows.some(row=>typeof row?.id!=='string'||typeof row.text!=='string'))return ['Use up to 100 valid dialogue actions.'];
+  if(!Array.isArray(rows)||rows.length>200||rows.some(row=>typeof row?.id!=='string'||typeof row.text!=='string'))return ['Use up to 200 valid dialogue actions.'];
   const ids=new Set(rows.map(row=>row.id));
   if(ids.size!==rows.length)errors.push('Each dialogue action needs a distinct ID.');
   const byId=new Map(rows.map(row=>[row.id,row]));
@@ -456,9 +456,10 @@
     }
     if(gathering&&(!Array.isArray(gathering.positions)||gathering.positions.length!==2||
      !gathering.positions.every(p=>p&&[p.name,p.hostMotion,p.playerMotion].every(s=>typeof s==='string'&&s.trim()))||
-     !gathering.hosts||Object.keys(gathering.hosts).length!==2||
+     !gathering.hosts||![1,2].includes(Object.keys(gathering.hosts).length)||
      !Object.entries(gathering.hosts).every(([id,options])=>ids.has(id)&&validExchange(options))||
-     !validExchange(gathering.positionExchanges)))errors.push('Choose two hosts and valid switching dialogue.');
+     !validExchange(gathering.positionExchanges)||gathering.introExchanges&&!validExchange(gathering.introExchanges)||
+     gathering.positions.some(p=>p.reactions&&!validExchange(p.reactions))))errors.push('Choose one or two hosts and valid dialogue playlists.');
    }
    if(node?.kind==='cast'&&node.exchanges!==undefined){
     const rows=new Map((Array.isArray(graph.dialogue)?graph.dialogue:[]).map(row=>[row?.id,row]));

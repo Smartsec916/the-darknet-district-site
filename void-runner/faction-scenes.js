@@ -24,6 +24,7 @@
   };
   if(lines.length>1)talk('',lines.slice(0,-1),menu,'NEXT →',heading);else menu();
  }
+ globalThis.VoidFactionAsk=ask;
  screen.addEventListener('click',e=>{
   const a=e.target.closest('button')?.dataset.action;if(!a?.startsWith('faction-choice:')||!choices)return;
   const option=choices[Number(a.split(':')[1])];choices=null;speech=null;globalThis.VoidAudio?.cancel();option?.run();

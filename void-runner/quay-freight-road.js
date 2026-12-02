@@ -75,8 +75,8 @@
  }
  const spot=(id,x,z,yaw)=>({id,x,z,yaw});
  const parked=[-21,-7,7].map((z,i)=>spot('carrier-'+(i+1),-9,z,-Math.PI/2));
- const highRig=highlands.at(highlands.end-116,5);
- const stay=new Map(sectorIds.map(id=>[id,id===LOT?parked:id===highlands.warehouse?[spot('high-quay-carrier',highRig.x,highRig.z,Math.PI)]:[]]));
+ const highRig=HQ.carrierBay(highlands);
+ const stay=new Map(sectorIds.map(id=>[id,id===LOT?parked:id===highlands.warehouse?[spot('high-quay-carrier',highRig.x,highRig.z,highRig.yaw)]:[]]));
  const point=(id,label,x,z,to,spawn,yaw)=>({id,action:'quay-freight-door',label,position:[x,1.6,z],range:3.6,to,spawn:[spawn.x,1.7,spawn.z],yaw});
  const entrance=point('west-apron-gate','ENTER WEST FREIGHT PARKING',-137,360,LOT,{x:29,z:0},-Math.PI/2);
  const hubDoor={x:depot.x,z:depot.z+30};
