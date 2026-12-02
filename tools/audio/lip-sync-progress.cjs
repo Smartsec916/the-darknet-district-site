@@ -21,6 +21,7 @@ if(published){let c=read(published).content||{};for(const [id,p] of Object.entri
 if(encounters)for(const e of read(encounters).encounters||[])scene(e,'Published encounter');
 for(const m of Object.values(require(dir+'/milked').MODELS))models.set(m.id,m.look);
 for(const [id,asset] of Object.entries({'lace':'npc-lib-eb1d6cc8','warehouse-receiver':'npc-upload-362b715d3dd4e0a4bfc454fe9bee3b64','associate-street':'npc-fixer','six':'npc-blackrock-robe','robed-all':'npc-blackrock-robe','initiate':'npc-blackrock-robe'}))models.set(id,asset);
+for(const id of ['nomi','se7en'])add(id,'Tea Room encounter','npc-'+id);
 const priv=require('../animation-pipeline/private-speech-recipes.json'),banks=new Map();
 for(const file of fs.readdirSync(path.join(dir,'assets/audio/voice/lip-sync'))){const id=file.replace('.json','');banks.set(id,Object.keys(read(path.join(dir,'assets/audio/voice/lip-sync',file))).length);}
 const lines=['# NPC lip sync progress','','## Coverage','','This inventory scans the shipped mission trees, mission log, VR companion registry, packaged encounters and supplied public content snapshots. Counts are distinct recorded audio hashes under the speaker ID. A zero requires verifying recording availability and aliases. The same model can serve multiple roles.','','| Character | Registration | Model | Facial preparation | Recorded tracks | Validation |','|---|---|---|---|---:|---|'];

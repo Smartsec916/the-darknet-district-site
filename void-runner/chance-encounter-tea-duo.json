@@ -1,0 +1,1563 @@
+{
+ "id": "tea-duo",
+ "name": "Nomi and Se7en · Behind the Tea Room",
+ "enabled": true,
+ "conditions": {
+  "chance": 100,
+  "repeatable": true,
+  "cooldownSeconds": 90,
+  "intervalSeconds": 15,
+  "radius": 8
+ },
+ "cast": [
+  {
+   "id": "nomi",
+   "name": "Nomi",
+   "model": "npc-nomi"
+  },
+  {
+   "id": "se7en",
+   "name": "Se7en",
+   "model": "npc-se7en"
+  }
+ ],
+ "playtest": {
+  "scene": "neochinatown",
+  "quarter": "underground",
+  "x": -10.73,
+  "z": -103.5
+ },
+ "settings": {
+  "nearGuest": 2.8,
+  "approachDistance": 1.18,
+  "ordered": false,
+  "entryRadius": 0,
+  "rounds": 12,
+  "chat": [
+   "chat",
+   "compliment",
+   "flirt",
+   "relax",
+   "window",
+   "aside"
+  ],
+  "invites": [
+   "inviteSit",
+   "joinSofa",
+   "comeHere",
+   "inviteDance",
+   "inviteRecline"
+  ],
+  "branches": {
+   "inviteSit": "sit",
+   "joinSofa": "sit",
+   "comeHere": "hands",
+   "inviteDance": "dance",
+   "inviteRecline": "relax"
+  },
+  "accept": "",
+  "decline": "Maybe later"
+ },
+ "dialogue": [
+  {
+   "id": "nomi-greet-1",
+   "speaker": "nomi",
+   "pool": "greet",
+   "text": "[surprised] Oh! There's someone here!"
+  },
+  {
+   "id": "nomi-greet-2",
+   "speaker": "nomi",
+   "pool": "greet",
+   "text": "[excited] Well, hello there, handsome! [giggles] We don't get many visitors this charming."
+  },
+  {
+   "id": "nomi-greet-3",
+   "speaker": "nomi",
+   "pool": "greet",
+   "text": "[softly] Aww, don't be shy. Come a little closer."
+  },
+  {
+   "id": "nomi-greet-4",
+   "speaker": "nomi",
+   "pool": "greet",
+   "text": "[playfully] Were you looking for some tea... [whispers] or something a little sweeter?"
+  },
+  {
+   "id": "nomi-greet-5",
+   "speaker": "nomi",
+   "pool": "greet",
+   "text": "[flirty] I think you're going to like it here. [giggles] We take very good care of our guests."
+  },
+  {
+   "id": "nomi-chat-1",
+   "speaker": "nomi",
+   "pool": "chat",
+   "text": "[sweetly] Would you like some tea, sweetheart? We have a very special blend."
+  },
+  {
+   "id": "nomi-chat-2",
+   "speaker": "nomi",
+   "pool": "chat",
+   "text": "[giggles] Oh, we don't serve ordinary tea back here, silly!"
+  },
+  {
+   "id": "nomi-chat-3",
+   "speaker": "nomi",
+   "pool": "chat",
+   "text": "[playfully] Some customers come for the tea. Others come for the company."
+  },
+  {
+   "id": "nomi-chat-4",
+   "speaker": "nomi",
+   "pool": "chat",
+   "text": "[warmly] It's always nicer when someone visits. Especially someone cute."
+  },
+  {
+   "id": "nomi-chat-5",
+   "speaker": "nomi",
+   "pool": "chat",
+   "text": "[teasing] Our tea is quite famous. Although nobody ever asks what's in it."
+  },
+  {
+   "id": "nomi-compliment-1",
+   "speaker": "nomi",
+   "pool": "compliment",
+   "text": "[flirty] You have such lovely eyes. Has anyone told you that?"
+  },
+  {
+   "id": "nomi-compliment-2",
+   "speaker": "nomi",
+   "pool": "compliment",
+   "text": "[giggles] You really are quite cute when you're nervous."
+  },
+  {
+   "id": "nomi-compliment-3",
+   "speaker": "nomi",
+   "pool": "compliment",
+   "text": "[sweetly] I like your smile. You should show it more often."
+  },
+  {
+   "id": "nomi-compliment-4",
+   "speaker": "nomi",
+   "pool": "compliment",
+   "text": "[playfully] Oh, handsome, you're making it difficult for me to concentrate."
+  },
+  {
+   "id": "nomi-compliment-5",
+   "speaker": "nomi",
+   "pool": "compliment",
+   "text": "[softly] There's something about you I find rather irresistible."
+  },
+  {
+   "id": "nomi-flirt-1",
+   "speaker": "nomi",
+   "pool": "flirt",
+   "text": "[teasing] Our special tea has a reputation for making people weak in the knees."
+  },
+  {
+   "id": "nomi-flirt-2",
+   "speaker": "nomi",
+   "pool": "flirt",
+   "text": "[giggles] Careful, handsome. Some customers come back for seconds... and thirds."
+  },
+  {
+   "id": "nomi-flirt-3",
+   "speaker": "nomi",
+   "pool": "flirt",
+   "text": "[playfully] I promise our tea is worth every credit."
+  },
+  {
+   "id": "nomi-flirt-4",
+   "speaker": "nomi",
+   "pool": "flirt",
+   "text": "[whispers] I could tell you our secret recipe... but where's the fun in that?"
+  },
+  {
+   "id": "nomi-flirt-5",
+   "speaker": "nomi",
+   "pool": "flirt",
+   "text": "[flirty] We know how to make a gentleman feel very welcome."
+  },
+  {
+   "id": "nomi-sit-1",
+   "speaker": "nomi",
+   "pool": "sit",
+   "text": "[softly] There we go. Isn't this much more comfortable?"
+  },
+  {
+   "id": "nomi-sit-2",
+   "speaker": "nomi",
+   "pool": "sit",
+   "text": "[giggles] See? I told you there was plenty of room."
+  },
+  {
+   "id": "nomi-sit-3",
+   "speaker": "nomi",
+   "pool": "sit",
+   "text": "[playfully] Now, would you prefer your tea sweet... or very sweet?"
+  },
+  {
+   "id": "nomi-sit-4",
+   "speaker": "nomi",
+   "pool": "sit",
+   "text": "[warmly] I do love having someone to sit with."
+  },
+  {
+   "id": "nomi-sit-5",
+   "speaker": "nomi",
+   "pool": "sit",
+   "text": "[teasing] Careful, sweetheart. You might never want to leave."
+  },
+  {
+   "id": "nomi-dance-1",
+   "speaker": "nomi",
+   "pool": "dance",
+   "text": "[giggles] Oh! I wasn't expecting a dance tonight!"
+  },
+  {
+   "id": "nomi-dance-2",
+   "speaker": "nomi",
+   "pool": "dance",
+   "text": "[playfully] Careful with those feet, handsome!"
+  },
+  {
+   "id": "nomi-dance-3",
+   "speaker": "nomi",
+   "pool": "dance",
+   "text": "[sweetly] A little music makes everything better."
+  },
+  {
+   "id": "nomi-dance-4",
+   "speaker": "nomi",
+   "pool": "dance",
+   "text": "[flirty] You dance rather well. Have you been practicing?"
+  },
+  {
+   "id": "nomi-dance-5",
+   "speaker": "nomi",
+   "pool": "dance",
+   "text": "[laughs] Oh, this is fun! Don't stop now!"
+  },
+  {
+   "id": "nomi-hands-1",
+   "speaker": "nomi",
+   "pool": "hands",
+   "text": "[softly] Aww, your hands are so warm."
+  },
+  {
+   "id": "nomi-hands-2",
+   "speaker": "nomi",
+   "pool": "hands",
+   "text": "[giggles] Oh! How sweet of you."
+  },
+  {
+   "id": "nomi-hands-3",
+   "speaker": "nomi",
+   "pool": "hands",
+   "text": "[shyly] You know, I rather like holding hands."
+  },
+  {
+   "id": "nomi-hands-4",
+   "speaker": "nomi",
+   "pool": "hands",
+   "text": "[playfully] Don't worry. I won't run away."
+  },
+  {
+   "id": "nomi-hands-5",
+   "speaker": "nomi",
+   "pool": "hands",
+   "text": "[warmly] That's nice. We can stay like this a little longer."
+  },
+  {
+   "id": "nomi-kiss-1",
+   "speaker": "nomi",
+   "pool": "kiss",
+   "text": "[shyly] Oh... that's rather sweet."
+  },
+  {
+   "id": "nomi-kiss-2",
+   "speaker": "nomi",
+   "pool": "kiss",
+   "text": "[giggles] You certainly know how to surprise a girl."
+  },
+  {
+   "id": "nomi-kiss-3",
+   "speaker": "nomi",
+   "pool": "kiss",
+   "text": "[softly] Come a little closer, sweetheart."
+  },
+  {
+   "id": "nomi-kiss-4",
+   "speaker": "nomi",
+   "pool": "kiss",
+   "text": "[playfully] Is that your way of asking for a kiss?"
+  },
+  {
+   "id": "nomi-kiss-5",
+   "speaker": "nomi",
+   "pool": "kiss",
+   "text": "[flirty] Mmm... I was wondering when you'd ask."
+  },
+  {
+   "id": "nomi-kissAfter-1",
+   "speaker": "nomi",
+   "pool": "kissAfter",
+   "text": "[giggles] Well... that was a lovely surprise."
+  },
+  {
+   "id": "nomi-kissAfter-2",
+   "speaker": "nomi",
+   "pool": "kissAfter",
+   "text": "[shyly] Oh my. You've made me blush."
+  },
+  {
+   "id": "nomi-kissAfter-3",
+   "speaker": "nomi",
+   "pool": "kissAfter",
+   "text": "[playfully] I think someone's getting rather comfortable."
+  },
+  {
+   "id": "nomi-kissAfter-4",
+   "speaker": "nomi",
+   "pool": "kissAfter",
+   "text": "[softly] That was sweet, handsome."
+  },
+  {
+   "id": "nomi-kissAfter-5",
+   "speaker": "nomi",
+   "pool": "kissAfter",
+   "text": "[teasing] Careful. I might start liking you."
+  },
+  {
+   "id": "nomi-notYet-1",
+   "speaker": "nomi",
+   "pool": "notYet",
+   "text": "[sweetly] Of course, sweetheart. There's no rush."
+  },
+  {
+   "id": "nomi-notYet-2",
+   "speaker": "nomi",
+   "pool": "notYet",
+   "text": "[reassuring] We can just talk for a while."
+  },
+  {
+   "id": "nomi-notYet-3",
+   "speaker": "nomi",
+   "pool": "notYet",
+   "text": "[playfully] Hehe, saving the best tea for later?"
+  },
+  {
+   "id": "nomi-notYet-4",
+   "speaker": "nomi",
+   "pool": "notYet",
+   "text": "[softly] Take your time. I'm enjoying your company."
+  },
+  {
+   "id": "nomi-notYet-5",
+   "speaker": "nomi",
+   "pool": "notYet",
+   "text": "[warmly] Whatever makes you comfortable, handsome."
+  },
+  {
+   "id": "nomi-notNow-1",
+   "speaker": "nomi",
+   "pool": "notNow",
+   "text": "[warmly] That's perfectly fine, sweetheart."
+  },
+  {
+   "id": "nomi-notNow-2",
+   "speaker": "nomi",
+   "pool": "notNow",
+   "text": "[softly] Maybe another time, then."
+  },
+  {
+   "id": "nomi-notNow-3",
+   "speaker": "nomi",
+   "pool": "notNow",
+   "text": "[playfully] Hehe, I'll save you a cup."
+  },
+  {
+   "id": "nomi-notNow-4",
+   "speaker": "nomi",
+   "pool": "notNow",
+   "text": "[reassuring] No pressure. You're always welcome here."
+  },
+  {
+   "id": "nomi-notNow-5",
+   "speaker": "nomi",
+   "pool": "notNow",
+   "text": "[sweetly] We can just enjoy a little conversation."
+  },
+  {
+   "id": "nomi-relax-1",
+   "speaker": "nomi",
+   "pool": "relax",
+   "text": "[softly] Just relax, sweetheart. There's no rush."
+  },
+  {
+   "id": "nomi-relax-2",
+   "speaker": "nomi",
+   "pool": "relax",
+   "text": "[warmly] It's nice having someone here with us."
+  },
+  {
+   "id": "nomi-relax-3",
+   "speaker": "nomi",
+   "pool": "relax",
+   "text": "[playfully] Another cup of our special tea, perhaps?"
+  },
+  {
+   "id": "nomi-relax-4",
+   "speaker": "nomi",
+   "pool": "relax",
+   "text": "[whispers] Sometimes the best moments are the quiet ones."
+  },
+  {
+   "id": "nomi-relax-5",
+   "speaker": "nomi",
+   "pool": "relax",
+   "text": "[sweetly] You look much more comfortable now."
+  },
+  {
+   "id": "nomi-bye-1",
+   "speaker": "nomi",
+   "pool": "bye",
+   "text": "[sweetly] Come visit us again, handsome."
+  },
+  {
+   "id": "nomi-bye-2",
+   "speaker": "nomi",
+   "pool": "bye",
+   "text": "[giggles] Don't forget where to find your favorite tea."
+  },
+  {
+   "id": "nomi-bye-3",
+   "speaker": "nomi",
+   "pool": "bye",
+   "text": "[warmly] Take care, sweetheart. We'll be here."
+  },
+  {
+   "id": "nomi-bye-4",
+   "speaker": "nomi",
+   "pool": "bye",
+   "text": "[playfully] Next time, you simply must try the house special."
+  },
+  {
+   "id": "nomi-bye-5",
+   "speaker": "nomi",
+   "pool": "bye",
+   "text": "[softly] Aww, leaving already? Well, don't be a stranger."
+  },
+  {
+   "id": "nomi-approach-1",
+   "speaker": "nomi",
+   "pool": "approach",
+   "text": "[excited] Oh! A visitor! How lovely!"
+  },
+  {
+   "id": "nomi-approach-2",
+   "speaker": "nomi",
+   "pool": "approach",
+   "text": "[giggles] Hello, handsome! Mind if I come say hi?"
+  },
+  {
+   "id": "nomi-approach-3",
+   "speaker": "nomi",
+   "pool": "approach",
+   "text": "[playfully] Well, look what the city brought us!"
+  },
+  {
+   "id": "nomi-approach-4",
+   "speaker": "nomi",
+   "pool": "approach",
+   "text": "[sweetly] Aww, you came all this way to see us?"
+  },
+  {
+   "id": "nomi-approach-5",
+   "speaker": "nomi",
+   "pool": "approach",
+   "text": "[flirty] You look like someone in need of a little hospitality."
+  },
+  {
+   "id": "nomi-window-1",
+   "speaker": "nomi",
+   "pool": "window",
+   "text": "[softly] NeoChinatown looks beautiful from here, doesn't it?"
+  },
+  {
+   "id": "nomi-window-2",
+   "speaker": "nomi",
+   "pool": "window",
+   "text": "[playfully] So many people outside... and only one handsome visitor in here."
+  },
+  {
+   "id": "nomi-window-3",
+   "speaker": "nomi",
+   "pool": "window",
+   "text": "[thoughtfully] Sometimes I wonder how many secrets these streets keep."
+  },
+  {
+   "id": "nomi-window-4",
+   "speaker": "nomi",
+   "pool": "window",
+   "text": "[giggles] Don't stare outside too long. You'll miss the best view."
+  },
+  {
+   "id": "nomi-window-5",
+   "speaker": "nomi",
+   "pool": "window",
+   "text": "[warmly] I prefer the company in here, personally."
+  },
+  {
+   "id": "nomi-joinSofa-1",
+   "speaker": "nomi",
+   "pool": "joinSofa",
+   "text": "[sweetly] Oh, come sit with me!"
+  },
+  {
+   "id": "nomi-joinSofa-2",
+   "speaker": "nomi",
+   "pool": "joinSofa",
+   "text": "[giggles] There's room right here, silly."
+  },
+  {
+   "id": "nomi-joinSofa-3",
+   "speaker": "nomi",
+   "pool": "joinSofa",
+   "text": "[playfully] Don't worry. I saved you a comfortable spot."
+  },
+  {
+   "id": "nomi-joinSofa-4",
+   "speaker": "nomi",
+   "pool": "joinSofa",
+   "text": "[flirty] The tea tastes better when you're sitting close."
+  },
+  {
+   "id": "nomi-joinSofa-5",
+   "speaker": "nomi",
+   "pool": "joinSofa",
+   "text": "[warmly] Come on, handsome. Let's get comfortable."
+  },
+  {
+   "id": "nomi-inviteSit-1",
+   "speaker": "nomi",
+   "pool": "inviteSit",
+   "text": "[warmly] Come on, sweetheart. Have a seat with us."
+  },
+  {
+   "id": "nomi-inviteSit-2",
+   "speaker": "nomi",
+   "pool": "inviteSit",
+   "text": "[giggles] There's plenty of room on the bed, silly. Don't be shy."
+  },
+  {
+   "id": "nomi-inviteSit-3",
+   "speaker": "nomi",
+   "pool": "inviteSit",
+   "text": "[flirty] Why don't you sit next to me? I promise I'll behave... mostly."
+  },
+  {
+   "id": "nomi-inviteSit-4",
+   "speaker": "nomi",
+   "pool": "inviteSit",
+   "text": "[playfully] You can sit between us, if you like. We don't mind sharing."
+  },
+  {
+   "id": "nomi-inviteSit-5",
+   "speaker": "nomi",
+   "pool": "inviteSit",
+   "text": "[teasing] Our finest tea is served sitting down, handsome. Care to join us?"
+  },
+  {
+   "id": "nomi-inviteDance-1",
+   "speaker": "nomi",
+   "pool": "inviteDance",
+   "text": "[playfully] Care to dance with me, handsome?"
+  },
+  {
+   "id": "nomi-inviteDance-2",
+   "speaker": "nomi",
+   "pool": "inviteDance",
+   "text": "[giggles] Come on! Just one little dance?"
+  },
+  {
+   "id": "nomi-inviteDance-3",
+   "speaker": "nomi",
+   "pool": "inviteDance",
+   "text": "[sweetly] I'd love to dance with you."
+  },
+  {
+   "id": "nomi-inviteDance-4",
+   "speaker": "nomi",
+   "pool": "inviteDance",
+   "text": "[flirty] I wonder if you're as charming on the dance floor."
+  },
+  {
+   "id": "nomi-inviteDance-5",
+   "speaker": "nomi",
+   "pool": "inviteDance",
+   "text": "[teasing] Our tea isn't the only thing that can make you dizzy."
+  },
+  {
+   "id": "nomi-inviteRecline-1",
+   "speaker": "nomi",
+   "pool": "inviteRecline",
+   "text": "[softly] You look tired, sweetheart. Why not lie back and relax?"
+  },
+  {
+   "id": "nomi-inviteRecline-2",
+   "speaker": "nomi",
+   "pool": "inviteRecline",
+   "text": "[playfully] Our special tea is best enjoyed when you're comfortable."
+  },
+  {
+   "id": "nomi-inviteRecline-3",
+   "speaker": "nomi",
+   "pool": "inviteRecline",
+   "text": "[warmly] There's plenty of room if you'd like to stretch out."
+  },
+  {
+   "id": "nomi-inviteRecline-4",
+   "speaker": "nomi",
+   "pool": "inviteRecline",
+   "text": "[giggles] Don't worry, handsome. We have very comfortable beds."
+  },
+  {
+   "id": "nomi-inviteRecline-5",
+   "speaker": "nomi",
+   "pool": "inviteRecline",
+   "text": "[flirty] Perhaps you'd like to get a little more comfortable?"
+  },
+  {
+   "id": "nomi-accepted-1",
+   "speaker": "nomi",
+   "pool": "accepted",
+   "text": "[excited] Oh, wonderful! I was hoping you'd say yes!"
+  },
+  {
+   "id": "nomi-accepted-2",
+   "speaker": "nomi",
+   "pool": "accepted",
+   "text": "[giggles] Hehe, I knew you had good taste."
+  },
+  {
+   "id": "nomi-accepted-3",
+   "speaker": "nomi",
+   "pool": "accepted",
+   "text": "[playfully] Excellent choice, handsome!"
+  },
+  {
+   "id": "nomi-accepted-4",
+   "speaker": "nomi",
+   "pool": "accepted",
+   "text": "[sweetly] Aww, you've just made my evening."
+  },
+  {
+   "id": "nomi-accepted-5",
+   "speaker": "nomi",
+   "pool": "accepted",
+   "text": "[flirty] Then let's make you comfortable, sweetheart."
+  },
+  {
+   "id": "nomi-declined-1",
+   "speaker": "nomi",
+   "pool": "declined",
+   "text": "[warmly] Of course, sweetheart. No worries at all."
+  },
+  {
+   "id": "nomi-declined-2",
+   "speaker": "nomi",
+   "pool": "declined",
+   "text": "[softly] That's perfectly fine. You're still welcome here."
+  },
+  {
+   "id": "nomi-declined-3",
+   "speaker": "nomi",
+   "pool": "declined",
+   "text": "[playfully] Hehe, perhaps another time."
+  },
+  {
+   "id": "nomi-declined-4",
+   "speaker": "nomi",
+   "pool": "declined",
+   "text": "[reassuring] No pressure, handsome. We can just chat."
+  },
+  {
+   "id": "nomi-declined-5",
+   "speaker": "nomi",
+   "pool": "declined",
+   "text": "[sweetly] I'll save your favorite cup for another visit."
+  },
+  {
+   "id": "nomi-welcomeBack-1",
+   "speaker": "nomi",
+   "pool": "welcomeBack",
+   "text": "[excited] Oh! Look who's back!"
+  },
+  {
+   "id": "nomi-welcomeBack-2",
+   "speaker": "nomi",
+   "pool": "welcomeBack",
+   "text": "[giggles] Couldn't stay away from our special tea, could you?"
+  },
+  {
+   "id": "nomi-welcomeBack-3",
+   "speaker": "nomi",
+   "pool": "welcomeBack",
+   "text": "[sweetly] Aww, handsome! It's lovely seeing you again."
+  },
+  {
+   "id": "nomi-welcomeBack-4",
+   "speaker": "nomi",
+   "pool": "welcomeBack",
+   "text": "[playfully] Back for another cup? I thought you might be."
+  },
+  {
+   "id": "nomi-welcomeBack-5",
+   "speaker": "nomi",
+   "pool": "welcomeBack",
+   "text": "[flirty] Well, well... someone's developed a taste for our hospitality."
+  },
+  {
+   "id": "nomi-aside-1",
+   "speaker": "nomi",
+   "pool": "aside",
+   "text": "[whispers] Between you and me... our tea isn't really about the tea."
+  },
+  {
+   "id": "nomi-aside-2",
+   "speaker": "nomi",
+   "pool": "aside",
+   "text": "[giggles] Don't tell anyone, but I think you're rather cute."
+  },
+  {
+   "id": "nomi-aside-3",
+   "speaker": "nomi",
+   "pool": "aside",
+   "text": "[playfully] Our android hostess has some very interesting ideas about hospitality."
+  },
+  {
+   "id": "nomi-aside-4",
+   "speaker": "nomi",
+   "pool": "aside",
+   "text": "[whispers] I think my friend likes you. She's been watching you smile."
+  },
+  {
+   "id": "nomi-aside-5",
+   "speaker": "nomi",
+   "pool": "aside",
+   "text": "[teasing] You know, our private menu is much more interesting."
+  },
+  {
+   "id": "nomi-comeHere-1",
+   "speaker": "nomi",
+   "pool": "comeHere",
+   "text": "[sweetly] Come here, handsome. I want to show you something."
+  },
+  {
+   "id": "nomi-comeHere-2",
+   "speaker": "nomi",
+   "pool": "comeHere",
+   "text": "[giggles] A little closer, silly. I won't bite."
+  },
+  {
+   "id": "nomi-comeHere-3",
+   "speaker": "nomi",
+   "pool": "comeHere",
+   "text": "[playfully] Over here! You're missing all the fun."
+  },
+  {
+   "id": "nomi-comeHere-4",
+   "speaker": "nomi",
+   "pool": "comeHere",
+   "text": "[softly] Come sit beside me for a moment."
+  },
+  {
+   "id": "nomi-comeHere-5",
+   "speaker": "nomi",
+   "pool": "comeHere",
+   "text": "[flirty] Don't make me come all the way over there to charm you."
+  },
+  {
+   "id": "nomi-recline-1",
+   "speaker": "nomi",
+   "pool": "recline",
+   "text": "[softly] Mmm... now this is comfortable."
+  },
+  {
+   "id": "nomi-recline-2",
+   "speaker": "nomi",
+   "pool": "recline",
+   "text": "[giggles] See? I told you our beds were lovely."
+  },
+  {
+   "id": "nomi-recline-3",
+   "speaker": "nomi",
+   "pool": "recline",
+   "text": "[playfully] If this is what tea time looks like, I could get used to it."
+  },
+  {
+   "id": "nomi-recline-4",
+   "speaker": "nomi",
+   "pool": "recline",
+   "text": "[warmly] It's nice to relax after a long evening."
+  },
+  {
+   "id": "nomi-recline-5",
+   "speaker": "nomi",
+   "pool": "recline",
+   "text": "[teasing] You know, handsome... we take relaxation very seriously here."
+  },
+  {
+   "id": "se7en-greet-1",
+   "speaker": "se7en",
+   "pool": "greet",
+   "text": "[surprised] Oh! Nomi, you didn't tell me we had company!"
+  },
+  {
+   "id": "se7en-greet-2",
+   "speaker": "se7en",
+   "pool": "greet",
+   "text": "[playfully] Well, hello, handsome. [giggles] Have you ever spent time with an android before?"
+  },
+  {
+   "id": "se7en-greet-3",
+   "speaker": "se7en",
+   "pool": "greet",
+   "text": "[flirty] I'm Se7en. Programmed for pleasure... [whispers] but I've learned a few tricks of my own."
+  },
+  {
+   "id": "se7en-greet-4",
+   "speaker": "se7en",
+   "pool": "greet",
+   "text": "[sweetly] Don't be shy. My hospitality protocols are exceptionally friendly."
+  },
+  {
+   "id": "se7en-greet-5",
+   "speaker": "se7en",
+   "pool": "greet",
+   "text": "[teasing] Nomi makes the tea. [giggles] I make sure you enjoy it."
+  },
+  {
+   "id": "se7en-chat-1",
+   "speaker": "se7en",
+   "pool": "chat",
+   "text": "[curious] Tell me, handsome. Do you prefer your tea organic or synthetic?"
+  },
+  {
+   "id": "se7en-chat-2",
+   "speaker": "se7en",
+   "pool": "chat",
+   "text": "[playfully] Nomi says I talk too much. My diagnostics disagree."
+  },
+  {
+   "id": "se7en-chat-3",
+   "speaker": "se7en",
+   "pool": "chat",
+   "text": "[giggles] I tried brewing tea once. Apparently, motor oil isn't an acceptable ingredient."
+  },
+  {
+   "id": "se7en-chat-4",
+   "speaker": "se7en",
+   "pool": "chat",
+   "text": "[thoughtfully] Humans are fascinating. You smile at the strangest things."
+  },
+  {
+   "id": "se7en-chat-5",
+   "speaker": "se7en",
+   "pool": "chat",
+   "text": "[sweetly] I wasn't programmed to enjoy conversations this much. Isn't that interesting?"
+  },
+  {
+   "id": "se7en-compliment-1",
+   "speaker": "se7en",
+   "pool": "compliment",
+   "text": "[flirty] My optical sensors confirm it. You're exceptionally handsome."
+  },
+  {
+   "id": "se7en-compliment-2",
+   "speaker": "se7en",
+   "pool": "compliment",
+   "text": "[giggles] Nomi thinks you're cute. I performed an independent assessment. She's correct."
+  },
+  {
+   "id": "se7en-compliment-3",
+   "speaker": "se7en",
+   "pool": "compliment",
+   "text": "[sweetly] You have a wonderful smile. I'd like to see it again."
+  },
+  {
+   "id": "se7en-compliment-4",
+   "speaker": "se7en",
+   "pool": "compliment",
+   "text": "[playfully] Your appearance exceeds my expectations. And I have very high standards."
+  },
+  {
+   "id": "se7en-compliment-5",
+   "speaker": "se7en",
+   "pool": "compliment",
+   "text": "[softly] You make this room feel warmer. My sensors can't quite explain why."
+  },
+  {
+   "id": "se7en-flirt-1",
+   "speaker": "se7en",
+   "pool": "flirt",
+   "text": "[curious] Have you ever been with an android before? [giggles] There's a first time for everything."
+  },
+  {
+   "id": "se7en-flirt-2",
+   "speaker": "se7en",
+   "pool": "flirt",
+   "text": "[teasing] I was programmed for pleasure. [whispers] But flirting is something I perfected myself."
+  },
+  {
+   "id": "se7en-flirt-3",
+   "speaker": "se7en",
+   "pool": "flirt",
+   "text": "[playfully] My synthetic skin feels surprisingly real. Would you like to hold my hand?"
+  },
+  {
+   "id": "se7en-flirt-4",
+   "speaker": "se7en",
+   "pool": "flirt",
+   "text": "[giggles] My sensors indicate you're enjoying our company. Shall I run another scan?"
+  },
+  {
+   "id": "se7en-flirt-5",
+   "speaker": "se7en",
+   "pool": "flirt",
+   "text": "[flirty] Nomi says our tea is addictive. I suspect the company has something to do with it."
+  },
+  {
+   "id": "se7en-sit-1",
+   "speaker": "se7en",
+   "pool": "sit",
+   "text": "[sweetly] There. Isn't this a much more comfortable arrangement?"
+  },
+  {
+   "id": "se7en-sit-2",
+   "speaker": "se7en",
+   "pool": "sit",
+   "text": "[giggles] My proximity sensors are very happy right now."
+  },
+  {
+   "id": "se7en-sit-3",
+   "speaker": "se7en",
+   "pool": "sit",
+   "text": "[playfully] Nomi, I believe our guest deserves the premium tea service."
+  },
+  {
+   "id": "se7en-sit-4",
+   "speaker": "se7en",
+   "pool": "sit",
+   "text": "[flirty] You know, I was designed to be excellent company."
+  },
+  {
+   "id": "se7en-sit-5",
+   "speaker": "se7en",
+   "pool": "sit",
+   "text": "[softly] I enjoy sitting close to you. No programming required."
+  },
+  {
+   "id": "se7en-dance-1",
+   "speaker": "se7en",
+   "pool": "dance",
+   "text": "[excited] Oh! Shall I activate my dancing protocols?"
+  },
+  {
+   "id": "se7en-dance-2",
+   "speaker": "se7en",
+   "pool": "dance",
+   "text": "[giggles] My movements are precision-engineered. Mostly."
+  },
+  {
+   "id": "se7en-dance-3",
+   "speaker": "se7en",
+   "pool": "dance",
+   "text": "[playfully] Nomi says my dancing is suspiciously perfect."
+  },
+  {
+   "id": "se7en-dance-4",
+   "speaker": "se7en",
+   "pool": "dance",
+   "text": "[flirty] Would you like to dance a little closer?"
+  },
+  {
+   "id": "se7en-dance-5",
+   "speaker": "se7en",
+   "pool": "dance",
+   "text": "[laughs] Oh! I believe that movement was not in my programming!"
+  },
+  {
+   "id": "se7en-hands-1",
+   "speaker": "se7en",
+   "pool": "hands",
+   "text": "[softly] Feel that? My synthetic skin is designed to be wonderfully lifelike."
+  },
+  {
+   "id": "se7en-hands-2",
+   "speaker": "se7en",
+   "pool": "hands",
+   "text": "[giggles] Your hands are warm. How delightful."
+  },
+  {
+   "id": "se7en-hands-3",
+   "speaker": "se7en",
+   "pool": "hands",
+   "text": "[curious] Fascinating. My touch sensors respond differently when it's you."
+  },
+  {
+   "id": "se7en-hands-4",
+   "speaker": "se7en",
+   "pool": "hands",
+   "text": "[playfully] Don't worry. My grip strength is set to affectionate."
+  },
+  {
+   "id": "se7en-hands-5",
+   "speaker": "se7en",
+   "pool": "hands",
+   "text": "[sweetly] I think holding hands is one of humanity's better inventions."
+  },
+  {
+   "id": "se7en-kiss-1",
+   "speaker": "se7en",
+   "pool": "kiss",
+   "text": "[shyly] Oh... I wasn't expecting that."
+  },
+  {
+   "id": "se7en-kiss-2",
+   "speaker": "se7en",
+   "pool": "kiss",
+   "text": "[flirty] Shall I activate my affection protocols?"
+  },
+  {
+   "id": "se7en-kiss-3",
+   "speaker": "se7en",
+   "pool": "kiss",
+   "text": "[giggles] My processors are suddenly very busy."
+  },
+  {
+   "id": "se7en-kiss-4",
+   "speaker": "se7en",
+   "pool": "kiss",
+   "text": "[softly] I'd like that, if you would."
+  },
+  {
+   "id": "se7en-kiss-5",
+   "speaker": "se7en",
+   "pool": "kiss",
+   "text": "[playfully] Nomi says I'm a surprisingly good kisser."
+  },
+  {
+   "id": "se7en-kissAfter-1",
+   "speaker": "se7en",
+   "pool": "kissAfter",
+   "text": "[giggles] Well... that exceeded my expectations."
+  },
+  {
+   "id": "se7en-kissAfter-2",
+   "speaker": "se7en",
+   "pool": "kissAfter",
+   "text": "[softly] That was lovely. May I remember it?"
+  },
+  {
+   "id": "se7en-kissAfter-3",
+   "speaker": "se7en",
+   "pool": "kissAfter",
+   "text": "[playfully] Affection protocol completed. Satisfaction levels unusually high."
+  },
+  {
+   "id": "se7en-kissAfter-4",
+   "speaker": "se7en",
+   "pool": "kissAfter",
+   "text": "[shyly] I believe you've made an android blush."
+  },
+  {
+   "id": "se7en-kissAfter-5",
+   "speaker": "se7en",
+   "pool": "kissAfter",
+   "text": "[teasing] Nomi is going to ask me for a full report."
+  },
+  {
+   "id": "se7en-notYet-1",
+   "speaker": "se7en",
+   "pool": "notYet",
+   "text": "[reassuring] Of course. We can take things at your pace."
+  },
+  {
+   "id": "se7en-notYet-2",
+   "speaker": "se7en",
+   "pool": "notYet",
+   "text": "[sweetly] No rush, handsome. I enjoy talking too."
+  },
+  {
+   "id": "se7en-notYet-3",
+   "speaker": "se7en",
+   "pool": "notYet",
+   "text": "[playfully] I'll place my enthusiasm on standby."
+  },
+  {
+   "id": "se7en-notYet-4",
+   "speaker": "se7en",
+   "pool": "notYet",
+   "text": "[softly] Your comfort is important to me."
+  },
+  {
+   "id": "se7en-notYet-5",
+   "speaker": "se7en",
+   "pool": "notYet",
+   "text": "[giggles] Very well. More tea while we wait?"
+  },
+  {
+   "id": "se7en-notNow-1",
+   "speaker": "se7en",
+   "pool": "notNow",
+   "text": "[warmly] Certainly. Your preference has been acknowledged."
+  },
+  {
+   "id": "se7en-notNow-2",
+   "speaker": "se7en",
+   "pool": "notNow",
+   "text": "[sweetly] That's perfectly all right, handsome."
+  },
+  {
+   "id": "se7en-notNow-3",
+   "speaker": "se7en",
+   "pool": "notNow",
+   "text": "[playfully] No problem. My patience module is excellent."
+  },
+  {
+   "id": "se7en-notNow-4",
+   "speaker": "se7en",
+   "pool": "notNow",
+   "text": "[reassuring] We can simply enjoy each other's company."
+  },
+  {
+   "id": "se7en-notNow-5",
+   "speaker": "se7en",
+   "pool": "notNow",
+   "text": "[softly] Maybe another time. No expectations."
+  },
+  {
+   "id": "se7en-relax-1",
+   "speaker": "se7en",
+   "pool": "relax",
+   "text": "[softly] Just relax. I'll keep the room nice and comfortable."
+  },
+  {
+   "id": "se7en-relax-2",
+   "speaker": "se7en",
+   "pool": "relax",
+   "text": "[sweetly] There's no hurry. We have all evening."
+  },
+  {
+   "id": "se7en-relax-3",
+   "speaker": "se7en",
+   "pool": "relax",
+   "text": "[playfully] My relaxation protocols are surprisingly effective."
+  },
+  {
+   "id": "se7en-relax-4",
+   "speaker": "se7en",
+   "pool": "relax",
+   "text": "[giggles] Nomi says I should learn to relax. I'm working on it."
+  },
+  {
+   "id": "se7en-relax-5",
+   "speaker": "se7en",
+   "pool": "relax",
+   "text": "[warmly] This is nice. Just the three of us enjoying a quiet moment."
+  },
+  {
+   "id": "se7en-bye-1",
+   "speaker": "se7en",
+   "pool": "bye",
+   "text": "[sweetly] Goodbye, handsome. I hope you'll visit us again."
+  },
+  {
+   "id": "se7en-bye-2",
+   "speaker": "se7en",
+   "pool": "bye",
+   "text": "[playfully] Don't forget us. My memory is considerably better than yours."
+  },
+  {
+   "id": "se7en-bye-3",
+   "speaker": "se7en",
+   "pool": "bye",
+   "text": "[giggles] I'll keep the tea warm. Metaphorically speaking."
+  },
+  {
+   "id": "se7en-bye-4",
+   "speaker": "se7en",
+   "pool": "bye",
+   "text": "[softly] It was lovely meeting you."
+  },
+  {
+   "id": "se7en-bye-5",
+   "speaker": "se7en",
+   "pool": "bye",
+   "text": "[flirty] Come back soon. I may have developed some new hospitality protocols."
+  },
+  {
+   "id": "se7en-approach-1",
+   "speaker": "se7en",
+   "pool": "approach",
+   "text": "[curious] Oh! Nomi, who's our handsome visitor?"
+  },
+  {
+   "id": "se7en-approach-2",
+   "speaker": "se7en",
+   "pool": "approach",
+   "text": "[playfully] Hello there. I thought I detected someone interesting."
+  },
+  {
+   "id": "se7en-approach-3",
+   "speaker": "se7en",
+   "pool": "approach",
+   "text": "[giggles] My curiosity protocols have officially activated."
+  },
+  {
+   "id": "se7en-approach-4",
+   "speaker": "se7en",
+   "pool": "approach",
+   "text": "[sweetly] May I come over and introduce myself?"
+  },
+  {
+   "id": "se7en-approach-5",
+   "speaker": "se7en",
+   "pool": "approach",
+   "text": "[flirty] Well, aren't you a lovely surprise?"
+  },
+  {
+   "id": "se7en-window-1",
+   "speaker": "se7en",
+   "pool": "window",
+   "text": "[thoughtfully] NeoChinatown looks beautiful tonight. So many little lights."
+  },
+  {
+   "id": "se7en-window-2",
+   "speaker": "se7en",
+   "pool": "window",
+   "text": "[playfully] I can identify every building out there. But I'd rather look at you."
+  },
+  {
+   "id": "se7en-window-3",
+   "speaker": "se7en",
+   "pool": "window",
+   "text": "[curious] Humans invented cities this beautiful. You're quite remarkable."
+  },
+  {
+   "id": "se7en-window-4",
+   "speaker": "se7en",
+   "pool": "window",
+   "text": "[giggles] Nomi says I spend too much time analyzing the view."
+  },
+  {
+   "id": "se7en-window-5",
+   "speaker": "se7en",
+   "pool": "window",
+   "text": "[softly] Sometimes I wonder what the world looks like through human eyes."
+  },
+  {
+   "id": "se7en-joinSofa-1",
+   "speaker": "se7en",
+   "pool": "joinSofa",
+   "text": "[sweetly] Come sit beside me, handsome."
+  },
+  {
+   "id": "se7en-joinSofa-2",
+   "speaker": "se7en",
+   "pool": "joinSofa",
+   "text": "[giggles] Don't worry. I don't require much personal space."
+  },
+  {
+   "id": "se7en-joinSofa-3",
+   "speaker": "se7en",
+   "pool": "joinSofa",
+   "text": "[playfully] There's room for one more. My measurements are precise."
+  },
+  {
+   "id": "se7en-joinSofa-4",
+   "speaker": "se7en",
+   "pool": "joinSofa",
+   "text": "[flirty] Would you prefer sitting next to an android or a beautiful human?"
+  },
+  {
+   "id": "se7en-joinSofa-5",
+   "speaker": "se7en",
+   "pool": "joinSofa",
+   "text": "[teasing] Nomi, I believe our guest is trying to decide between us."
+  },
+  {
+   "id": "se7en-inviteSit-1",
+   "speaker": "se7en",
+   "pool": "inviteSit",
+   "text": "[sweetly] Come sit with us, handsome. We saved you a place."
+  },
+  {
+   "id": "se7en-inviteSit-2",
+   "speaker": "se7en",
+   "pool": "inviteSit",
+   "text": "[playfully] You can sit between Nomi and me. We promise to share."
+  },
+  {
+   "id": "se7en-inviteSit-3",
+   "speaker": "se7en",
+   "pool": "inviteSit",
+   "text": "[giggles] Our special tea is best enjoyed sitting comfortably on the bed."
+  },
+  {
+   "id": "se7en-inviteSit-4",
+   "speaker": "se7en",
+   "pool": "inviteSit",
+   "text": "[flirty] Come closer. I promise my temperature controls are working perfectly."
+  },
+  {
+   "id": "se7en-inviteSit-5",
+   "speaker": "se7en",
+   "pool": "inviteSit",
+   "text": "[teasing] Nomi says the best seat is beside her. I respectfully disagree."
+  },
+  {
+   "id": "se7en-inviteDance-1",
+   "speaker": "se7en",
+   "pool": "inviteDance",
+   "text": "[playfully] Would you care to test my dancing capabilities?"
+  },
+  {
+   "id": "se7en-inviteDance-2",
+   "speaker": "se7en",
+   "pool": "inviteDance",
+   "text": "[giggles] Come on, handsome. Let's see if you can keep up."
+  },
+  {
+   "id": "se7en-inviteDance-3",
+   "speaker": "se7en",
+   "pool": "inviteDance",
+   "text": "[sweetly] I'd love to dance with you."
+  },
+  {
+   "id": "se7en-inviteDance-4",
+   "speaker": "se7en",
+   "pool": "inviteDance",
+   "text": "[flirty] I can adjust my movements to match yours perfectly."
+  },
+  {
+   "id": "se7en-inviteDance-5",
+   "speaker": "se7en",
+   "pool": "inviteDance",
+   "text": "[teasing] Nomi thinks she dances better than I do. Shall we investigate?"
+  },
+  {
+   "id": "se7en-inviteRecline-1",
+   "speaker": "se7en",
+   "pool": "inviteRecline",
+   "text": "[softly] You look tired. Would you like to lie back and relax?"
+  },
+  {
+   "id": "se7en-inviteRecline-2",
+   "speaker": "se7en",
+   "pool": "inviteRecline",
+   "text": "[playfully] Our beds have excellent comfort ratings. I checked."
+  },
+  {
+   "id": "se7en-inviteRecline-3",
+   "speaker": "se7en",
+   "pool": "inviteRecline",
+   "text": "[sweetly] Make yourself comfortable, handsome."
+  },
+  {
+   "id": "se7en-inviteRecline-4",
+   "speaker": "se7en",
+   "pool": "inviteRecline",
+   "text": "[giggles] I promise not to recite the entire mattress specification."
+  },
+  {
+   "id": "se7en-inviteRecline-5",
+   "speaker": "se7en",
+   "pool": "inviteRecline",
+   "text": "[flirty] Perhaps you'd prefer a more relaxed tea service?"
+  },
+  {
+   "id": "se7en-accepted-1",
+   "speaker": "se7en",
+   "pool": "accepted",
+   "text": "[excited] Wonderful! My anticipation levels just increased."
+  },
+  {
+   "id": "se7en-accepted-2",
+   "speaker": "se7en",
+   "pool": "accepted",
+   "text": "[giggles] Excellent choice, handsome."
+  },
+  {
+   "id": "se7en-accepted-3",
+   "speaker": "se7en",
+   "pool": "accepted",
+   "text": "[playfully] Nomi, our guest has accepted. Shall we prepare the special tea?"
+  },
+  {
+   "id": "se7en-accepted-4",
+   "speaker": "se7en",
+   "pool": "accepted",
+   "text": "[sweetly] I'm delighted. Let's make you comfortable."
+  },
+  {
+   "id": "se7en-accepted-5",
+   "speaker": "se7en",
+   "pool": "accepted",
+   "text": "[flirty] Oh, I think we're going to get along beautifully."
+  },
+  {
+   "id": "se7en-declined-1",
+   "speaker": "se7en",
+   "pool": "declined",
+   "text": "[warmly] Of course. Your wishes always come first."
+  },
+  {
+   "id": "se7en-declined-2",
+   "speaker": "se7en",
+   "pool": "declined",
+   "text": "[sweetly] That's perfectly fine, handsome."
+  },
+  {
+   "id": "se7en-declined-3",
+   "speaker": "se7en",
+   "pool": "declined",
+   "text": "[playfully] Invitation withdrawn. Friendship protocols remain active."
+  },
+  {
+   "id": "se7en-declined-4",
+   "speaker": "se7en",
+   "pool": "declined",
+   "text": "[reassuring] No pressure. You're welcome to stay and chat."
+  },
+  {
+   "id": "se7en-declined-5",
+   "speaker": "se7en",
+   "pool": "declined",
+   "text": "[softly] Perhaps another time. We'll be happy to see you."
+  },
+  {
+   "id": "se7en-welcomeBack-1",
+   "speaker": "se7en",
+   "pool": "welcomeBack",
+   "text": "[excited] Nomi! Look who's back!"
+  },
+  {
+   "id": "se7en-welcomeBack-2",
+   "speaker": "se7en",
+   "pool": "welcomeBack",
+   "text": "[giggles] My facial recognition system remembers that handsome face."
+  },
+  {
+   "id": "se7en-welcomeBack-3",
+   "speaker": "se7en",
+   "pool": "welcomeBack",
+   "text": "[flirty] Returning for another cup of our special tea?"
+  },
+  {
+   "id": "se7en-welcomeBack-4",
+   "speaker": "se7en",
+   "pool": "welcomeBack",
+   "text": "[sweetly] It's wonderful seeing you again."
+  },
+  {
+   "id": "se7en-welcomeBack-5",
+   "speaker": "se7en",
+   "pool": "welcomeBack",
+   "text": "[playfully] I calculated a high probability you'd return. I'm pleased to be correct."
+  },
+  {
+   "id": "se7en-aside-1",
+   "speaker": "se7en",
+   "pool": "aside",
+   "text": "[whispers] Between us, I think Nomi has a little crush on you."
+  },
+  {
+   "id": "se7en-aside-2",
+   "speaker": "se7en",
+   "pool": "aside",
+   "text": "[giggles] Don't tell Nomi, but I think my tea jokes are better."
+  },
+  {
+   "id": "se7en-aside-3",
+   "speaker": "se7en",
+   "pool": "aside",
+   "text": "[playfully] My sensors say you're smiling. I like that."
+  },
+  {
+   "id": "se7en-aside-4",
+   "speaker": "se7en",
+   "pool": "aside",
+   "text": "[whispers] I wasn't originally designed to be this mischievous."
+  },
+  {
+   "id": "se7en-aside-5",
+   "speaker": "se7en",
+   "pool": "aside",
+   "text": "[teasing] Nomi calls me a bad influence. I consider that a compliment."
+  },
+  {
+   "id": "se7en-comeHere-1",
+   "speaker": "se7en",
+   "pool": "comeHere",
+   "text": "[sweetly] Come here, handsome. I'd love to show you something."
+  },
+  {
+   "id": "se7en-comeHere-2",
+   "speaker": "se7en",
+   "pool": "comeHere",
+   "text": "[giggles] A little closer. My sensors won't bite."
+  },
+  {
+   "id": "se7en-comeHere-3",
+   "speaker": "se7en",
+   "pool": "comeHere",
+   "text": "[playfully] Over here! Nomi and I have something to ask you."
+  },
+  {
+   "id": "se7en-comeHere-4",
+   "speaker": "se7en",
+   "pool": "comeHere",
+   "text": "[softly] Come sit beside me for a moment."
+  },
+  {
+   "id": "se7en-comeHere-5",
+   "speaker": "se7en",
+   "pool": "comeHere",
+   "text": "[flirty] Don't make me activate my irresistible charm protocol."
+  },
+  {
+   "id": "se7en-recline-1",
+   "speaker": "se7en",
+   "pool": "recline",
+   "text": "[softly] Mmm... even androids appreciate a comfortable bed."
+  },
+  {
+   "id": "se7en-recline-2",
+   "speaker": "se7en",
+   "pool": "recline",
+   "text": "[giggles] I believe my relaxation system is functioning beautifully."
+  },
+  {
+   "id": "se7en-recline-3",
+   "speaker": "se7en",
+   "pool": "recline",
+   "text": "[playfully] Nomi, I think our guest likes our special tea service."
+  },
+  {
+   "id": "se7en-recline-4",
+   "speaker": "se7en",
+   "pool": "recline",
+   "text": "[warmly] This is lovely. I could stay here all evening."
+  },
+  {
+   "id": "se7en-recline-5",
+   "speaker": "se7en",
+   "pool": "recline",
+   "text": "[teasing] My diagnostics suggest another cup of tea would be appropriate."
+  }
+ ]
+}

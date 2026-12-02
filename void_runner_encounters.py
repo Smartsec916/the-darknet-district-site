@@ -171,7 +171,58 @@ def validate_sound_cues(graph, rows):
     return imported
 
 
+def validate_room_duo(graph):
+    from void_runner_live_content import clip_problems
+    seed = cast_seed('tea-duo')
+    original = {r['id']: r for r in seed['dialogue']}
+    settings, conditions = graph.get('settings'), graph.get('conditions')
+    if (not isinstance(settings, dict) or not isinstance(conditions, dict) or
+            type(graph.get('enabled')) is not bool or not _plain(graph.get('name'), 100) or
+            not graph['name'].strip() or graph.get('cast') != seed['cast'] or graph.get('playtest') != seed['playtest']):
+        raise DraftError('Keep the Tea Room hosts and room assigned.')
+    if (not _num(conditions.get('chance'), 0, 100) or type(conditions.get('repeatable')) is not bool or
+            not _int(conditions.get('cooldownSeconds'), 0, 31536000) or not _int(conditions.get('intervalSeconds'), 1, 86400) or
+            not _num(conditions.get('radius'), 1, 30) or not _num(settings.get('entryRadius'),0,30) or not _num(settings.get('approachDistance'),1,3) or type(settings.get('ordered')) is not bool or not _num(settings.get('nearGuest'), 0.5, 10) or not _int(settings.get('rounds'), 1, 40)):
+        raise DraftError('Check the Tea Room trigger distance, probability, cooldown and rounds.')
+    defaults = seed['settings']
+    for key in ('chat','invites'):
+        chosen = settings.get(key)
+        if not isinstance(chosen, list) or not chosen or any(x not in defaults[key] for x in chosen):
+            raise DraftError('Select at least one valid '+key+' pool.')
+    branches = settings.get('branches')
+    if (not isinstance(branches, dict) or branches.keys() != defaults['branches'].keys() or
+            any(v not in ('sit','dance','hands','relax') for v in branches.values()) or
+            not all(_plain(settings.get(k), 80) for k in ('accept','decline')) or not settings['decline'].strip()):
+        raise DraftError('Check the invitation labels and activities.')
+    rows = graph.get('dialogue')
+    if not isinstance(rows, list) or not 1 <= len(rows) <= 600:
+        raise DraftError('Choose up to 600 Tea Room lines.')
+    ids, pools = set(), set()
+    gestures = {'wave','head-tilt','glance','nod','lean-in','lean-back','laugh','blow-kiss','reach-hand','hands-out','settle','recline','dance','look','shift','adjust','stretch'}
+    for row in rows:
+        if not isinstance(row, dict):
+            raise DraftError('Choose a valid Tea Room line.')
+        who, pool, key = row.get('speaker'), row.get('pool'), row.get('id')
+        if (who not in ('nomi','se7en') or pool not in {r['pool'] for r in seed['dialogue']} or
+                not isinstance(key,str) or not re.fullmatch(who+'-[a-zA-Z]+-[0-9]{1,3}',key) or key in ids or
+                not _plain(row.get('text'), 1000) or not row['text'].strip() or row.get('gesture','') not in gestures | {''}):
+            raise DraftError('Check the speaker, pool, gesture and text of each Tea Room line.')
+        clip = row.get('recording')
+        if clip is not None:
+            if clip_problems([clip]) or clip['who'] != who or clip['text'] != row['text']:
+                raise DraftError('Replace the recording for '+key+'.')
+        elif original.get(key, {}).get('text') != row['text']:
+            raise DraftError('Attach a matching recording for '+key+'.')
+        ids.add(key)
+        pools.add((who, pool))
+    if pools != {(r['speaker'],r['pool']) for r in seed['dialogue']}:
+        raise DraftError('Keep a recorded line for each speaker in every conversation pool.')
+    return set()
+
+
 def validate(graph):
+    if isinstance(graph, dict) and graph.get('id') == 'tea-duo' and len(json.dumps(graph).encode()) <= 245760:
+        return validate_room_duo(graph)
     if not isinstance(graph, dict) or len(json.dumps(graph).encode()) > 65536:
         raise DraftError('Encounter exceeds the 64 KB limit.')
     if not identifier(graph.get('id')) or not _plain(graph.get('name'), 100) or not graph['name'].strip():
@@ -372,7 +423,7 @@ def validate(graph):
 def refs(db):
     return db.collection('vr_chance_encounters')
 
-BUILTIN_CAST = ('street-tacos', 'street-meat', 'no-strings')
+BUILTIN_CAST = ('street-tacos', 'street-meat', 'no-strings', 'tea-duo')
 
 
 def cast_seed(identity):
@@ -504,7 +555,7 @@ def edit(db, user, body):
         raise DraftError('Choose a supported encounter operation.')
     graph = body.get('graph')
     if action in ('save', 'publish'):
-        if not isinstance(graph, dict) or graph.get('id') != body['id'] or len(json.dumps(graph).encode()) > 65536:
+        if not isinstance(graph, dict) or graph.get('id') != body['id'] or len(json.dumps(graph).encode()) > (245760 if body['id']=='tea-duo' else 65536):
             raise DraftError('Choose a valid encounter draft.')
         if action == 'publish':
             if graph.get('previewOnly'):
@@ -644,6 +695,8 @@ def opportunity(db, uid, body, *, inspect_only=False, admin_session=False):
     if not isinstance(body, dict) or not identifier(body.get('id')):
         raise DraftError('Choose an encounter.')
     identity = body['id']
+    if identity == 'tea-duo':
+        return {'rolled': False, 'reason': 'The two residents coordinate this encounter inside the sleeping room.'}
     position = body.get('position') or {}
     if not isinstance(position, dict) or not all(_num(position.get(k), -100000, 100000) for k in ('x', 'z')):
         raise DraftError('Street position is required.')

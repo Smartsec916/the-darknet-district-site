@@ -59,11 +59,11 @@
   }));
  }
  // Keep the entrance clear even when the guest is standing in the doorway.
- function greetingPoint(id,guest,blocked,other){
+ function greetingPoint(id,guest,blocked,other,approachDistance=1.18){
   const entry=door(),room=UG()?.placeById(ROOM)?.rects[0];
   if(!entry||!room)return null;
   const side=id==='nomi'?1:-1,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-  const x=clamp(guest.x-1.18,room[0]+.48,entry[0]-1.25);
+  const x=clamp(guest.x-approachDistance,room[0]+.48,entry[0]-1.25);
   for(const lateral of [side*.74,side*1.1,-side*.85]){
    const z=clamp(guest.z+lateral,room[2]+.62,room[3]-.62);
    if(Math.hypot(x-guest.x,z-guest.z)<1.02||other&&Math.hypot(x-other.x,z-other.z)<.92||blocked(x,z))continue;
@@ -101,6 +101,7 @@
     Nomi first. ctx.near(speaker) says whether the guest has come close to that hostess (the game measures it; the tests set it). memory: {visits, last: line id -> the visit it last
     played in, pools: pool -> same}; it is returned updated and never changed. rng is any () => [0,1) (Math.random in the game, a seeded one in the tests). */
  function visit(rng=Math.random,memory=null,ctx={near:()=>true},opts={}){
+  const pools=ctx.playlists||LINES, chatsAvailable=ctx.settings?.chat||MIDDLE, invitesAvailable=ctx.settings?.invites||INVITES;
   const arrive=opts.arrive!==false,close=opts.bye!==false;
   const mem={visits:memory?.visits||0,n:memory?.n??Math.max(0,...Object.values(memory?.last||{}).filter(Number.isFinite)),last:{...(memory?.last||{})},pools:{...(memory?.pools||{})}},used=new Set();
   const poolAge=p=>Number.isFinite(mem.pools[p])?Math.min(80,mem.n-mem.pools[p]):80;
@@ -109,7 +110,7 @@
   const steps=[],back=arrive&&mem.visits>0&&rng()<.5,first=back?BACK:pickWeighted(OPEN,p=>1+poolAge(p),rng);
   const target=opts.steps?opts.steps[0]+Math.floor(rng()*(opts.steps[1]-opts.steps[0]+1)):9+Math.floor(rng()*4);
   if(arrive){steps.push({k:'arrive',pool:first},{k:'arrive',pool:first});mem.visits++;}
-  const need=target-(arrive?2:0)-(close?1:0),invites=pickPools(INVITES,need>=8?2:need>=4?1:0),beats=invites.map(type=>({kind:'invite',type}));
+  const need=target-(arrive?2:0)-(close?1:0),invites=pickPools(invitesAvailable,need>=8?2:need>=4?1:0),beats=invites.map(type=>({kind:'invite',type}));
   const cost=b=>b.kind==='invite'?3:b.kind==='affection'?2:1,sum=()=>beats.reduce((n,b)=>n+cost(b),0);
   if(rng()<.65&&need-sum()>=2)beats.push({kind:'affection'});
   if(rng()<.5&&need-sum()>=1)beats.push({kind:'hands'});
@@ -121,8 +122,8 @@
   // the resolver (stateful: who spoke last, who asked what, who stands)
   let last=opts.after||null,ask=null,touch=null,recent=[];const stand={nomi:false,se7en:false};
   // of the lines of a pool not yet used in this round, the one heard longest ago (never = first), so the whole set is heard before any comes round again
-  const line=(speaker,pool)=>{const free=LINES[speaker][pool].filter(l=>!used.has(l.id));if(!free.length)return null;const old=Math.min(...free.map(l=>Number.isFinite(mem.last[l.id])?mem.last[l.id]:-1)),oldest=free.filter(l=>(Number.isFinite(mem.last[l.id])?mem.last[l.id]:-1)===old),l=oldest[Math.floor(rng()*oldest.length)];used.add(l.id);mem.n++;mem.last[l.id]=mem.n;mem.pools[pool]=mem.n;return {speaker,text:l.text,id:l.id,pool};};
-  const chatPool=speaker=>{const ok=MIDDLE.filter(p=>!recent.includes(p)&&LINES[speaker][p].some(l=>!used.has(l.id)));const list=ok.length?ok:MIDDLE;return pickWeighted(list,p=>1+poolAge(p),rng);};
+  const line=(speaker,pool)=>{const free=(pools[speaker]?.[pool]||[]).filter(l=>!used.has(l.id));if(!free.length)return null;const old=Math.min(...free.map(l=>Number.isFinite(mem.last[l.id])?mem.last[l.id]:-1)),oldest=free.filter(l=>(Number.isFinite(mem.last[l.id])?mem.last[l.id]:-1)===old),l=ctx.settings?.ordered?oldest[0]:oldest[Math.floor(rng()*oldest.length)];used.add(l.id);mem.n++;mem.last[l.id]=mem.n;mem.pools[pool]=mem.n;return {...l,speaker,pool};};
+  const chatPool=speaker=>{const ok=chatsAvailable.filter(p=>!recent.includes(p)&&pools[speaker][p]?.some(l=>!used.has(l.id)));const list=ok.length?ok:chatsAvailable;return pickWeighted(list,p=>1+poolAge(p),rng);};
   function resolve(step){
    const speaker=last?MEMBERS[1-MEMBERS.indexOf(last)]:MEMBERS[0];let pool=null;
    // whoever stood for an invitation sits back down once its beat is over
@@ -132,7 +133,7 @@
     case 'chat':pool=chatPool(speaker);recent.push(pool);if(recent.length>2)recent.shift();break;
     case 'invite':pool=step.type;ask={type:step.type,by:speaker,yes:false};if(STANDS.includes(step.type))stand[speaker]=true;break;
     case 'reply':{const yes=typeof ctx.accepted==='function'?ctx.accepted(ask.type):!!ctx.near(ask.by);ask.yes=yes;pool=yes?REPLY_YES:pickWeighted(REPLY_NO,p=>1+poolAge(p),rng);break;}
-    case 'show':if(!ask||!ask.yes){ask=null;return null;}pool=ACT_OF[ask.type];break;
+    case 'show':if(!ask||!ask.yes){ask=null;return null;}pool=ctx.settings?.branches?.[ask.type]||ACT_OF[ask.type];if(pool==='relax')pool='recline';break;
     case 'kiss':pool=TOUCH;touch={by:speaker};break;
     case 'after':pool=!ctx.accepted&&ctx.near(touch.by)?AFTER_YES:AFTER_NO;break;
     case 'hands':pool=ctx.accepted?'chat':HANDS;break;
@@ -141,10 +142,10 @@
    let l=line(speaker,pool);if(!l)l=line(speaker,chatPool(speaker));if(!l)return null;
    const choices=ACTS[l.pool]||[],actions=[];
    if(choices.length&&rng()<.88)actions.push(choices[Math.floor(rng()*rng()*choices.length)]);   // the first is likeliest
-   const info=lineInfo(speaker,l.text);if(choices.length&&info&&info.duration>4&&rng()<.7){const more=choices.filter(a=>!actions.includes(a));if(more.length)actions.push(more[Math.floor(rng()*more.length)]);}
+   const info=l.duration?l:lineInfo(speaker,l.text);if(choices.length&&info&&info.duration>4&&rng()<.7){const more=choices.filter(a=>!actions.includes(a));if(more.length)actions.push(more[Math.floor(rng()*more.length)]);}
    if(step.k==='show'&&ask)ask=null;
    last=speaker;
-   return {...l,step:step.k,activity:step.k==='invite'&&invitedActivity[step.type]||null,actions,posture:{nomi:stand.nomi?'stand':'sit',se7en:stand.se7en?'stand':'sit'}};}
+   return {...l,step:step.k,activity:step.k==='invite'&&(ctx.settings?.branches?.[step.type]||invitedActivity[step.type])||null,actions:l.gesture?[l.gesture]:actions,posture:{nomi:stand.nomi?'stand':'sit',se7en:stand.se7en?'stand':'sit'}};}
   return {steps,resolve,memory:mem,mem};}
  /* A guest who stays: more rounds, each 4 to 8 lines (no arrival, no goodbye until the last), a quiet gap of GAP ms between them; ROUNDS rounds in all, the last ends on a goodbye,
     then they only live on quietly until the guest leaves. */
@@ -220,6 +221,24 @@
  // ---------------- the browser part ----------------
  const figs=new Map();let loading=null,missing=false,told=false,sceneRef=null,duo=null,rec=null,memory=null,current=null,obs=null,beforeObs=null,visiting=false,lastSpeaker=null,lastT=0;
  const NEAR=[ROOM,TEA];
+ let graph=null,playlists=null,lastRoll=0,admitted=false,historyKey='',lastVisit=0;
+ function configure(next){
+  if(graph===next)return;
+  graph=next;playlists=null;
+  if(!next){if(arrival||visiting||rec){stopSpeech();sitAll();}duo=null;rec=null;admitted=false;return;}
+  playlists={nomi:{},se7en:{}};
+  for(const row of next.dialogue){const base=LINES[row.speaker]?.[row.pool]?.find(l=>l.id===row.id);
+   (playlists[row.speaker][row.pool]??=[]).push({...base,...row,duration:row.recording?.duration||base?.duration});}
+ }
+ function voice(id,line){
+  const actor=figs.get(id)?.node;
+  if(!line.recording)return root.VoidAudio?.speak?.(id,line.text,false,false,true,undefined,actor);
+  const bus=root.VoidAudio?.bus('voice');if(!bus)return false;
+  const output=root.VoidAudio.worldOutput?.(bus.node,actor);
+  root.VoidVoiceClips.speak({characterId:id,text:line.text,actor,bus:output?.node||bus.node,recording:{...line.recording,src:'live'}})
+   .catch(e=>console.warn('[Tea room voice]',e)).finally(()=>output?.dispose());
+  return true;
+ }
  let arrival=null,invitation=null,activity=null,playerSeat=null,panel=null,owner=null,ownerReady=0;
 
  const where=()=>{try{if(typeof walkingLocation==='undefined'||!walkingLocation||walkingLocation.id!=='neochinatown'||walkingLocation.area!=='street'||walkingLocation.quarter!=='underground')return null;if(typeof mode==='undefined'||!['walking','dialogue','mission-log'].includes(mode))return null;const w=typeof walker!=='undefined'?walker:null;return w&&Number.isFinite(w.x+w.z)?w:null;}catch{return null;}};
@@ -297,7 +316,7 @@
  function seekGuest(f,w){
   if(!standing(f)||f.walk)return false;
   const other=figs.get(MEMBERS.find(id=>id!==f.id))?.node.position;
-  const spot=greetingPoint(f.id,w,(x,z)=>blockedAt(x,z,f,w),other);
+  const spot=greetingPoint(f.id,w,(x,z)=>blockedAt(x,z,f,w),other,graph?.settings.approachDistance??1.18);
   if(!spot||Math.hypot(f.node.position.x-spot.x,f.node.position.z)<.22)return true;
   if(f.greetMoved)return true;
   f.greetMoved=walkTo(f,spot,w);
@@ -408,8 +427,8 @@
    applyPose(f,overlay);
   });
   if(s.line!==observedLine){if(observedLine)stopSpeech();observedLine=s.line;
-   if(s.line&&!isBlocked()){const who=s.line.split('-')[0],entry=allLines(who).find(l=>l.id===s.line);
-    if(entry){announce(PEOPLE[who].name+' · '+strip(entry.text));root.VoidAudio?.speak?.(who,entry.text,false,false,true,undefined,figs.get(who)?.node);}
+   if(s.line&&!isBlocked()){const who=s.line.split('-')[0],entry=Object.values(playlists?.[who]||{}).flat().find(l=>l.id===s.line);
+    if(entry){announce(PEOPLE[who].name+' · '+strip(entry.text));voice(who,entry);}
    }
   }
  }
@@ -462,14 +481,14 @@
  }
  const isBlocked=()=>{try{return !!((typeof speech!=='undefined'&&speech&&!root.VoidConversationUI?.isMinimized)||root.VoidLiveContent?.nearBlocked?.(true)||(typeof document!=='undefined'&&document.hidden));}catch{return true;}};
  function audible(w){const f=figs.get(MEMBERS[arrival?.index]||lastSpeaker)||figs.get('nomi');if(!f)return false;const A=ADV();const p=f.node.position,to=[p.x,UG().Y+1.2,p.z],d=Math.hypot(w.x-p.x,w.z-p.z);
-  return d<=HEAR&&A.clearRoomLine([w.x,Number.isFinite(w.y)?w.y:UG().Y+1.7,w.z],to,walkingLocation.solids);}
+  return d<=(graph?.conditions.radius??HEAR)&&A.clearRoomLine([w.x,Number.isFinite(w.y)?w.y:UG().Y+1.7,w.z],to,walkingLocation.solids);}
  // is the recording of the line just started still sounding? (the voice player's own record of the line; a line that has none is held for its recorded length, or its text's)
  function playing(now){if(!rec)return false;const v=root.VoidVoiceClips?.now;if(v&&v.who===rec.id&&v.text===rec.text){
   if(v.ended&&v.endedAt>=rec.perf-50)return false;
   if(!v.ended&&now<rec.hardEnd)return true;
   if(!v.ended)stopSpeech();
  }return now<rec.until;}
- const guestNear=id=>{const w=where(),f=figs.get(id);return !!(w&&f&&Math.hypot(w.x-f.node.position.x,w.z-f.node.position.z)<=NEAR_GUEST);};
+ const guestNear=id=>{const w=where(),f=figs.get(id);return !!(w&&f&&Math.hypot(w.x-f.node.position.x,w.z-f.node.position.z)<=(graph?.settings.nearGuest??NEAR_GUEST));};
  // Local play uses the player as the guest. Online, the same ordered set of
  // occupants elects one guest. Observers follow that guest's approach anchors.
  function guestOf(w){
@@ -569,20 +588,20 @@
   for(const f of figs.values()){const change=f.pl!==f.home;assignSeat(f,f.home);f.greetMoved=false;f.returnHome=change&&f.post!=='stand';f.want=f.returnHome?'stand':'sit';f.walk=null;f.route=[];f.acts=[];f.ep=null;f.doClip=null;f.accent=null;}
  }
  const round=k=>{
-  current=visit(Math.random,memory,{near:guestNear,accepted:()=>invitation?.answer===true},
-    k===0?{bye:false}:{arrive:false,bye:k>=ROUNDS-1,steps:ROUND_STEPS,after:lastSpeaker});
+  current=visit(Math.random,memory,{playlists,settings:graph?.settings,near:guestNear,accepted:()=>invitation?.answer===true},
+    k===0?{bye:false}:{arrive:false,bye:k>=graph.settings.rounds-1,steps:ROUND_STEPS,after:lastSpeaker});
   memory=current.memory;return current.steps;
  };
  function tick(){
   try{
    const w=where(),scene=root.VoidBabylon?.scene;
-   if(!w){if(duo?.inside||rec)stopSpeech();if(duo?.inside||arrival||playerSeat)sitAll();duo=null;rec=null;visiting=false;owner=null;
+   if(!w){admitted=false;lastRoll=0;if(duo?.inside||rec)stopSpeech();if(duo?.inside||arrival||playerSeat)sitAll();duo=null;rec=null;visiting=false;owner=null;
     if(figs.size&&(!scene||scene!==sceneRef||typeof mode!=='undefined'&&mode==='menu'))drop();return;}
    if(sceneRef&&scene!==sceneRef){stopSpeech();sitAll();drop();}
    const place_=placeOf(w),near=NEAR.includes(place_);
    if(near&&scene&&!figs.size)ensure(scene);
    for(const f of figs.values())f.node.setEnabled(near||f.post!=='sit');
-   const A=ADV(),inside=place_===ROOM,now=Date.now();if(!A)return;
+   const A=ADV(),inside=place_===ROOM,now=Date.now();if(!A||!graph?.enabled)return;
    if(spectator(w)){if(arrival||playerSeat||activity){sitAll();duo=null;rec=null;visiting=false;}return;}
    if(observedOwner){stopSpeech();observedOwner=null;observedLine=null;sitAll();duo=null;owner=null;}
    const present=figs.size===MEMBERS.length,guest=guestOf(w),ours=inside&&!(guest.id&&!guest.local);
@@ -590,7 +609,14 @@
    if(!inside||owner!==null&&owner!==guestKey){if(arrival||rec||activity){stopSpeech();rec=null;sitAll();visiting=false;lastSpeaker=null;}}
    if(owner!==guestKey)ownerReady=now+1000;
    owner=inside?guestKey:null;
-   if(inside&&present&&!arrival&&now>=ownerReady&&now-(duo?.last??-Infinity)>=COOLDOWN)arrival={index:0,sounded:false};
+   if(!inside){admitted=false;lastRoll=0;}
+   const c=graph.conditions,cooldown=c.cooldownSeconds*1000,key='tea-duo-visit/'+(root.VoidAccount?.user?.uid||'local');
+   if(historyKey!==key){historyKey=key;try{lastVisit=Number(localStorage.getItem(key))||0;}catch{lastVisit=0;}}
+   const inRange=!graph.settings.entryRadius||Math.hypot(w.x-door()[0],w.z-door()[1])<=graph.settings.entryRadius;
+   if(ours&&inRange&&present&&!admitted&&!arrival&&now>=ownerReady&&now>=lastRoll&&now-lastVisit>=cooldown&&(c.repeatable||!lastVisit)){
+    lastRoll=now+c.intervalSeconds*1000;
+    if(Math.random()*100<c.chance){admitted=true;arrival={index:0,sounded:false};lastVisit=now;try{localStorage.setItem(key,String(now));}catch{}}
+   }
    let ready=!!arrival&&driveArrival(guest);
    if(!ours&&ready&&arrival?.index<MEMBERS.length){arrival.sounded=true;ready=false;}
    if(invitation&&invitation.answer===null&&!playing(now)){
@@ -598,20 +624,20 @@
     else if(!panel){
      invitation.expires=now+30000;
      const label={sit:'Sit together',dance:'Dance together',hands:'Hold hands',relax:'Relax together'}[invitation.kind];
-     panelFor(label,[['1 · '+label,()=>answer(true)],['2 · Maybe later',()=>answer(false)]]);
+     panelFor(label,[['1 · '+(graph.settings.accept||label),()=>answer(true)],['2 · '+graph.settings.decline,()=>answer(false)]]);
     }
    }
    const r=A.roomDuoStep(duo,{inside:ours,present:present&&!!arrival,blocked:!ready||isBlocked()||!audible(w)||invitation?.answer===null||(activity?.kind==='sit'&&!activity.seated&&!!playerSeat),
     playing:playing(now),now,script:()=>round(0),resolve:s=>current?current.resolve(s):null,
-    refill:{gap:()=>gapAfter(Math.random),script:k=>round(k),max:ROUNDS},members:MEMBERS,pauseMs:PAUSE,noticeMs:NOTICE,cooldownMs:COOLDOWN,maxTurns:14,maxLineMs:MAX_LINE});
+    refill:{gap:()=>gapAfter(Math.random),script:k=>round(k),max:graph.settings.rounds},members:MEMBERS,pauseMs:PAUSE,noticeMs:NOTICE,cooldownMs:cooldown,maxTurns:14,maxLineMs:MAX_LINE});
    duo=r.state;
    if(r.cancel){stopSpeech();rec=null;lastSpeaker=null;}
    if(r.line){
-    const id=r.line.speaker,info=lineInfo(id,r.line.text),P=PEOPLE[id];lastSpeaker=id;
+    const id=r.line.speaker,info=r.line,P=PEOPLE[id];lastSpeaker=id;
     try{if(typeof announce==='function')announce(P.name+' · '+strip(r.line.text));}catch{}
-    let spoke=false;try{spoke=!!root.VoidAudio?.speak?.(id,r.line.text,false,false,true,undefined,figs.get(id)?.node);}catch{}
+    let spoke=false;try{spoke=!!voice(id,r.line);}catch{}
     const ms=spoke&&info?info.duration*1000+2500:Math.min(MAX_LINE,2200+strip(r.line.text).length*65);
-    rec={id,text:r.line.text,perf:performance.now(),until:now+ms,hardEnd:now+MAX_LINE-250};
+    rec={id,lineId:r.line.id,text:r.line.text,perf:performance.now(),until:now+ms,hardEnd:now+MAX_LINE-250};
     if(r.line.step==='arrive')arrival.sounded=true;
     if(r.line.activity&&activity)invitation={kind:r.line.activity,speaker:id,answer:false,expires:now};
     else if(r.line.activity)invitation={kind:r.line.activity,speaker:id,answer:null,expires:now+ms+18000};
@@ -626,9 +652,9 @@
      if(gesture)at.push([gesture.id,+((t-gesture.t0)/gesture.dur).toFixed(3),gesture.s]);
      return at;
     });
-    root.VoidRemotePlayers?.teaPose?.({actors,activity:activity?.kind||null,seated:!!playerSeat,line:rec&&playing(now)?lineInfo(rec.id,rec.text)?.id||null:null});
+    root.VoidRemotePlayers?.teaPose?.({actors,activity:activity?.kind||null,seated:!!playerSeat,line:rec&&playing(now)?rec.lineId||null:null});
    }
-   if(duo&&!duo.queue.length&&!duo.waiting&&!playing(now)&&visiting&&duo.rounds>=ROUNDS){visiting=false;if(!activity)for(const f of figs.values())f.want='sit';}
+   if(duo&&!duo.queue.length&&!duo.waiting&&!playing(now)&&visiting&&duo.rounds>=graph.settings.rounds&&!activity){visiting=false;sitAll();}
   }catch(e){if(!tick.warned){tick.warned=true;console.warn('[VOID//RUNNER] Nomi and Se7en',e);}}
  }
  function stopSpeech(){try{const v=root.VoidVoiceClips?.now;if(v&&MEMBERS.includes(v.who)&&!v.ended)root.VoidAudio?.cancel?.();}catch{}}
@@ -640,7 +666,7 @@
    e.preventDefault();e.stopImmediatePropagation();answer(e.code==='Digit1');
   }
  },true);
- setInterval(tick,250);
+ // The Chance Encounter scheduler owns this room.
  // Apply the same limited head and neck rotation to another humanoid without
  // baking over its animation. Each instance owns its observers and base pose.
  function attachGaze(node,getTarget){
@@ -664,5 +690,5 @@
   });
   return head;
  }
- root.VoidTeaDuo={...pure,attachGaze,get ready(){return figs.size===MEMBERS.length;},get available(){return !missing;},figure:id=>figs.get(id)||null,get state(){return duo;},get memory(){return memory;},get speaking(){return rec?{id:rec.id,text:rec.text}:null;},tick,perform,guestNear,playerStep,standPlayer,leaveSeat,get seated(){return !!playerSeat;},get activity(){return activity?.kind||null;},get rounds(){return duo?duo.rounds:0;}};
+ root.VoidTeaDuo={...pure,configure,get nearby(){const w=where();return !!w&&NEAR.includes(placeOf(w));},attachGaze,get ready(){return figs.size===MEMBERS.length;},get available(){return !missing;},figure:id=>figs.get(id)||null,get state(){return duo;},get memory(){return memory;},get speaking(){return rec?{id:rec.id,text:rec.text}:null;},tick,perform,guestNear,playerStep,standPlayer,leaveSeat,get seated(){return !!playerSeat;},get activity(){return activity?.kind||null;},get rounds(){return duo?duo.rounds:0;}};
 })(typeof globalThis!=='undefined'?globalThis:this);

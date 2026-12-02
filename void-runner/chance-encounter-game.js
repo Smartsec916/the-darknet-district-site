@@ -1401,7 +1401,7 @@
   return {position:p,distance,reason,adminSession:session?adminSnapshot(graph,session):undefined,ready:reason==='Inside the published activation area.',last:results.get(graph.id)||'',next:Math.max(nextCheck.get(graph.id)||0,nextCheck.get(graph.id+'/retry')||0),
    startEvent:pulse?.token!==nextCheck.get(graph.id+'/event/'+trigger.kind+'/'+(trigger.target||''))?pulse:undefined};
  }
- function refreshPublication(){refreshAt=0;}
+ function refreshPublication(){refreshAt=0;roomRefreshAt=0;}
  root.addEventListener('storage',event=>{if(event.key==='chance-publication-updated')refreshPublication();});
  root.addEventListener('focus',refreshPublication);
  let eventUser,eventSession,lastSession;
@@ -1441,7 +1441,7 @@
      for(const g of incoming)if(previous.get(g.id)!==JSON.stringify([g.conditions,g.playtest,g.enabled])){
       nextCheck.delete(g.id);nextCheck.delete(g.id+'/retry');results.delete(g.id);
      }
-     catalog=incoming;catalogError='';
+     catalog=incoming;catalogError='';if(root.VoidTeaDuo?.nearby)applyRoom(incoming);
     }catch(e){refreshAt=now+5000;catalogError='Catalog refresh failed: '+e.message;throw e;}
     if(catalog.some(g=>g.id==='street-tacos'&&g.nodes.some(n=>n.gathering&&!n.gathering.spectator))){
      const response=await fetch('void-runner/chance-encounter-street-tacos.json');
@@ -1449,6 +1449,7 @@
     }
    }
    for(const graph of catalog||[]){
+    if(graph.id==='tea-duo')continue; // The room controller shares its elected guest and seats with spectators.
     if(!current())return;
     const c=graph.conditions,p=graph.playtest;
     const trigger=c.startTrigger||{},visit=root.VoidChanceEncounter.isVisitTrigger(trigger.kind);
@@ -1504,6 +1505,17 @@
   }catch(e){console.warn('[Chance encounters]',e.message);}finally{checking=false;}
  }
  setInterval(opportunities,2000);
+ // This encounter uses two resident actors. The generic cast runner would spawn duplicates.
+ let roomRefreshAt=0,roomRequest=null;
+ function applyRoom(entries){root.VoidTeaDuo?.configure(entries.find(g=>g.id==='tea-duo'&&g.enabled)||null);roomRefreshAt=Date.now()+60000;}
+ setInterval(()=>{
+  const duo=root.VoidTeaDuo;if(!duo)return;
+  if(duo.nearby&&Date.now()>=roomRefreshAt&&!roomRequest&&root.VoidNetwork){
+   roomRefreshAt=Date.now()+5000;
+   roomRequest=root.VoidNetwork.request('chance-encounters').then(data=>applyRoom(data.encounters)).catch(()=>{}).finally(()=>{roomRequest=null;});
+  }
+  duo.tick();
+ },250);
  function journal(){
   if(!running?.node||!running.participating)return null;
   return {id:'encounter:'+running.graph.id,title:running.graph.name,type:'encounter',objective:running.node.name,objectives:[],completed:false,tracked:running.tracked};
