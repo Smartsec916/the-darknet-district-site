@@ -1,0 +1,112 @@
+/* Street and station offers for the optional device app. Bracketed directions are for voice production. */
+(function(root){
+ 'use strict';
+ const PRICE=25,APP='warflying',NORTH=[87,-7.5],STATION=[-4,275];
+ const pitch=[
+  "[casually] Hey, runner. You ever look up at those advertising screens and wonder what it'd be like to see your own name up there?",
+  "[enthusiastically] The WarFlying Leadership Board. Five names. Five of the coolest runners out there. And there's absolutely no reason one of them couldn't be yours.",
+  "[confidently] All you need is the WarFlying Scanning Unit app. Install it on your device, activate it while you're flying, and start collecting signals. Every new discovery earns you a point.",
+  "[chuckles] Imagine walking through NeoChinatown and seeing your handle up on those big screens. Hearing people talk about you on the radio.",
+  "[excited] And the best part? Reach number one and you'll earn credits. That's right. Get paid for being cool.",
+  "[playfully] Anyone can buy a fancy ship. But recognition? You've gotta earn that.",
+  "[persuasively] So, what do you say? Ready to make a name for yourself?"
+ ];
+ const decline="[teasing] What, afraid of a little competition? No worries. Somebody else will take that number one spot.";
+ const bought="[excited] Now we're talking! Get out there, collect those signals, and knock that smug bastard off the top of the board. I'll be looking for your name up there!";
+ const installed=s=>String(s.story.flags.deviceApps||'').split(',').includes(APP);
+ function milestone(s,numbers){
+  const done=n=>s.universe?.missions?.[numbers[n]]?.completed||s.story.flags['br_'+numbers[n]]===true;
+  return done(2)?Math.max(2,...Object.keys(numbers).map(Number).filter(done)):0;
+ }
+ function purchase(s,D){
+  if(installed(s))return 'owned';
+  if(!Number.isFinite(s.credits)||s.credits<PRICE)return 'credits';
+  const device=D.restore(s.story.flags),apps=D.install(device,APP);
+  if(!apps)return 'storage';
+  device.apps=apps;D.write(s.story.flags,device);s.credits-=PRICE;return 'purchased';
+ }
+ const api={PRICE,pitch,decline,bought,milestone,purchase};
+ if(typeof module!=='undefined'&&module.exports){module.exports=api;return;}
+ root.VoidWarFlyingSellers=api;
+ let cast=null;
+ function remove(){if(!cast)return;cast.disposed=true;cast.node?.dispose();cast.model?.dispose();cast=null;}
+ function begin(id,scene,location,point){
+  const a={id,scene,location,x:point[0],z:point[1],armed:true,disposed:false,retry:0};cast=a;return a;
+ }
+ async function load(a){
+  a.loading=true;
+  try{
+   const model=await root.VoidAssets.loadContainer({src:'assets/models/warflying/'+a.id+'.vrpak'},a.scene);
+   if(a.disposed){model.dispose();return;}
+   a.model=model;a.node=new BABYLON.TransformNode('warflying-seller-'+a.id,a.scene);
+   const instance=model.instantiateModelsToScene(n=>'warflying-'+a.id+'-'+n,false);
+   instance.rootNodes.forEach(n=>n.parent=a.node);root.VoidAssets.ownInstance(instance,a.node);
+   a.walk=instance.animationGroups.find(g=>g.name.endsWith('Walking'));
+   a.walk?.start(true);a.walk?.goToFrame(a.walk.from);a.walk?.pause();
+   a.node.metadata={npc:true,character:'warflying-seller-'+a.id};
+   a.node.position.set(a.x,0,a.z);
+  }catch(e){a.node?.dispose();a.model?.dispose();a.node=null;a.model=null;a.retry=performance.now()+15000;}
+  finally{a.loading=false;}
+ }
+ function offer(a,level){
+  const who='warflying-seller-'+a.id;
+  characters[who]={name:'WarFlying salesperson',role:'WARFLYING SCANNING UNIT'};
+  const line=s=>({who,text:s.replace(/^\[[^\]]+\]\s*/,'')});
+  const finish=s=>talk('',[line(s)],resumeWalking,'CONTINUE','WarFlying');
+  function record(){if(a.id==='city')state.story.flags.warflyingSellerMission=level;save();}
+  a.armed=false;
+  root.VoidFactionAsk(pitch.map(line),[
+   {label:'BUY APP · 25 CREDITS',run(){
+    const result=purchase(state,root.VoidDeviceV1);
+    if(result==='purchased'){
+     const cached=root.VoidPersonalDevice?.device;if(cached)cached.apps=root.VoidDeviceV1.restore(state.story.flags).apps;
+    }
+    record();finish(({purchased:bought,credits:'You need 25 credits.',storage:'Your device needs more free storage.',owned:'You already have the app.'})[result]);
+   }},
+   {label:'NO THANKS',quiet:true,run(){record();finish(decline);}}
+  ],'WarFlying Scanning Unit · 25 credits');
+ }
+ function approachPoint(location){
+  for(const [dx,dz] of [[5,0],[-5,0],[0,5],[0,-5],[3,3],[-3,-3]]){
+   if([1,.75,.5,.25].every(k=>!VoidExplorer.blocked(walker.x+dx*k,walker.z+dz*k,location)))return [walker.x+dx,walker.z+dz];
+  }
+  return null;
+ }
+ api.tick=function(dt){
+  if(typeof walkingLocation==='undefined'||!walkingLocation||!root.VoidBabylon?.scene){remove();return;}
+  if(typeof state==='undefined'||!state?.story?.flags||installed(state)){remove();return;}
+  const location=walkingLocation,scene=root.VoidBabylon.scene;
+  if(cast&&(cast.location!==location||cast.scene!==scene||scene.isDisposed))remove();
+  if(mode!=='walking'||!walker||root.VoidPersonalDevice?.isOpen||document.querySelector('dialog[open]'))return;
+  if(location.id!=='neochinatown'&&location.id!=='planet-low-quay'){remove();return;}
+  const level=milestone(state,root.VoidMainStory.NUMBERS),last=Number(state.story.flags.warflyingSellerMission)||0;
+  const city=location.id==='neochinatown'&&location.area==='street'&&level>=2;
+  const quay=location.id==='planet-low-quay',seeking=city&&level>last;
+  if(!quay&&!(city&&(seeking||location.quarter==='avenue'))){remove();return;}
+  if(seeking&&cast&&cast.seekLevel!==level)remove();
+  if(!cast){
+   const start=quay?STATION:seeking?approachPoint(location):NORTH;
+   if(!start)return;
+   begin(quay?'quay':'city',scene,location,start).seekLevel=seeking?level:0;
+  }
+  const a=cast,d=Math.hypot(walker.x-a.x,walker.z-a.z);
+  if(!a.node){if(d<45&&!a.loading&&performance.now()>=a.retry)load(a);return;}
+  if(d>7)a.armed=true;
+  const inStation=walker.x>=-15&&walker.x<=3&&walker.z>249&&walker.z<299;
+  const approach=a.armed&&(quay?inStation&&d<6:seeking||d<6);
+  const home=quay?STATION:NORTH;
+  const tx=approach?walker.x:home[0],tz=approach?walker.z:home[1];
+  const dx=tx-a.x,dz=tz-a.z,dist=Math.hypot(dx,dz);
+  const step=Math.min(Math.max(0,dt)*1.45,Math.max(0,dist-(approach?1.8:0)));
+  let moving=false;
+  if(step>.001){
+   const x=a.x+step*dx/dist,z=a.z+step*dz/dist;
+   if(!VoidExplorer.blocked(x,z,location)&&(!quay||(x>=-15&&x<=3&&z>249&&z<299))){
+    a.x=x;a.z=z;a.node.position.set(x,0,z);moving=true;
+   }
+  }
+  if(moving||approach)a.node.rotation.y=Math.atan2(dx,dz);
+  if(moving&&!a.walk?.isPlaying)a.walk?.play(true);else if(!moving&&a.walk?.isPlaying){a.walk.goToFrame(a.walk.from);a.walk.pause();}
+  if(approach&&d<2.4&&root.VoidFactionAsk&&!root.VoidExplorer.blocked((walker.x+a.x)/2,(walker.z+a.z)/2,location))offer(a,level);
+ };
+})(globalThis);
