@@ -374,12 +374,32 @@
  // ---- the 3D preview
  function previewBox(main,e,asset,clips,pv,file){const box=el('section','','me-check',{'data-npc-preview':e.id});box.append(el('h4','Preview'),hint(HELP.preview));
   const stage=pv||el('div','','npc-preview');box.append(stage);
+  const lip=el('fieldset'),lipNote=el('p','Load the model to detect its facial controls.','me-small');
+  lip.append(el('legend','Lip Sync'),lipNote);
+  const who=e.say||e.id,voice=root.VoidVRCompanions?.voiceOf?.(who)?.characterId||e.id,api=root.VoidLipSync;
+  if(api){
+   const pref=api.preferences(voice);
+   for(const [key,label,type,min,max,step] of [['enabled','Enable lip sync','checkbox'],['intensity','Mouth intensity','range',0,1.5,.05],['offsetMs','Timing offset (ms)','number',-300,300,5]]){
+    const input=document.createElement('input');input.type=type;input.setAttribute('aria-label',label);
+    if(type==='checkbox')input.checked=pref.enabled;else{input.min=min;input.max=max;input.step=step;input.value=pref[key];}
+    input.oninput=()=>api.configure(voice,{[key]:type==='checkbox'?input.checked:Math.max(min,Math.min(max,Number(input.value)||0))});
+    const field=el('label',label+' ');field.append(input);lip.append(field);
+   }
+   const words=el('select','','',{'aria-label':'Recording to preview'});
+   const refill=()=>{for(const text of root.VoidVoiceClips?.linesFor(voice)||[])words.add(new Option(text,text));};refill();
+   lip.append(words,btn('Preview speech',async()=>{if(!ui.preview?.actor||ui.previewFor!==e.id){lipNote.textContent='Load this NPC in the 3D preview first.';return;}
+    if(!words.length)refill();const bus=root.VoidAudio?.bus('voice');if(!bus||!words.value){lipNote.textContent='Choose an available recorded line with audio enabled.';return;}
+    try{await root.VoidVoiceClips.speak({characterId:voice,text:words.value,bus:bus.node,actor:ui.preview.actor});}catch(err){lipNote.textContent=err.message;}
+   }),btn('Stop speech',()=>root.VoidVoiceClips?.cancel()));
+  }
+  const showRig=info=>{lipNote.textContent=info?.speechRig==='unrigged'?'Facial controls missing. Prepare this model before assigning it a speaking role.':info?'Detected '+info.speechRig+' rig. Preview settings are saved in this browser.':'Load the model to detect its facial controls.';};
+  if(ui.previewFor===e.id)showRig(ui.preview?.info);box.append(lip);
   const cl=el('div','','me-row',{'data-npc-clips':e.id});box.append(cl,hint(HELP.clips));
   const note=el('p',ui.previewNote||'','me-small',{'data-npc-preview-note':'1'});box.append(note);
   const fill=names=>{cl.replaceChildren();cl.append(el('b',names.length+' animation clips available in this preview','me-small',{'data-npc-clip-count':String(names.length)}));for(const c of names){const button=btn(c.replace(/\.\d{3}$/,''),()=>{ui.preview?.play(c);for(const b of cl.querySelectorAll('[data-npc-clip]'))b.classList.toggle('on',b===button);},ui.preview?.current===c?'on':'',{'data-npc-clip':c});cl.append(button);}};
   if(ui.preview&&ui.previewFor===e.id){fill(ui.preview.clips);}
   else{const go=btn('Show me in 3D',async()=>{go.disabled=true;note.textContent='Loading the model…';try{ui.preview?.dispose();ui.preview=root.VoidNPCPreview.mount(stage);ui.previewFor=e.id;
-    const info=await ui.preview.show(file?{file,buffer:file.buffer}:{asset});ui.previewNote=info?'Loaded: '+info.triangles.toLocaleString('en')+' triangles · '+ui.preview.clips.length+' clips in the file.':'';note.textContent=ui.previewNote;fill(ui.preview.clips);go.remove();if(e.onInfo)e.onInfo(info);host.querySelector('[data-npc-appearance]')?.refill?.();}
+    const info=await ui.preview.show(file?{file,buffer:file.buffer}:{asset});showRig(info);ui.previewNote=info?'Loaded: '+info.triangles.toLocaleString('en')+' triangles · '+ui.preview.clips.length+' clips in the file.':'';note.textContent=ui.previewNote;fill(ui.preview.clips);go.remove();if(e.onInfo)e.onInfo(info);host.querySelector('[data-npc-appearance]')?.refill?.();}
     catch(err){note.textContent='No preview: '+(/HTTP 404|unavailable/.test(String(err&&err.message))?'this model file is not in the public files here (a licensed model is published with the live site only; the game still shows it there).':err.message);go.disabled=false;}},'',{'data-npc-preview-go':e.id});
    if(asset||file)cl.append(go);else note.textContent='No model file to preview (this person is drawn by their scene’s own code).';
    if(clips.length&&!file)box.append(el('p','Clips in their file (crowd.js): '+clips.join(', '),'me-small'));}
@@ -1145,6 +1165,7 @@
  async function publishImport(rec,progress){
   const {deployedModel}=await import('./npc-publish.mjs');
   const prepared=preparedModel(rec);
+  if((rec.companion||prepared?.profileFile)&&(!rec.info?.speechRig||rec.info.speechRig==='unrigged'))throw Error('This companion needs a verified speech rig. Preview the model and prepare its facial controls before publishing.');
   if(prepared?.profileFile&&!rec.companion){progress('Loading companion dialogue and recordings…');await loadPreparedProfile(rec,prepared);}
   const model=await deployedModel(rec,progress);
   const id=rec.id,character={name:rec.name,model},clips=[];

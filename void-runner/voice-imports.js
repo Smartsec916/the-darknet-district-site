@@ -105,15 +105,15 @@
  /* ================================================================ browser ================================================================ */
  const DB='void-runner-voice-imports',STORE='clips',CACHE='void-runner-voice-imports-v1',memory=new Map(),log=[];
  const idb=()=>new Promise((res,rej)=>{try{const r=root.indexedDB.open(DB,1);r.onupgradeneeded=()=>{try{r.result.createObjectStore(STORE,{keyPath:'hash'});}catch{}};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);r.onblocked=()=>rej(new Error('blocked'));}catch(e){rej(e);}});
- async function store(hash,type,data,duration){memory.set(hash,{hash,type,data:data.slice(0),duration});try{const db=await idb();await new Promise((res,rej)=>{const tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).put({hash,type,data:data.slice(0),duration,at:Date.now()});tx.oncomplete=res;tx.onerror=()=>rej(tx.error);});db.close();return true;}catch{return false;}}
+ async function store(hash,type,data,duration){memory.set(hash,{hash,type,data:data.slice(0),duration,speechTrack:root.VoidImportedSpeech?.sequence(hash)});try{const db=await idb();await new Promise((res,rej)=>{const tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).put({hash,type,data:data.slice(0),duration,speechTrack:root.VoidImportedSpeech?.sequence(hash),at:Date.now()});tx.oncomplete=res;tx.onerror=()=>rej(tx.error);});db.close();return true;}catch{return false;}}
  async function local(hash){if(memory.has(hash))return memory.get(hash);try{const db=await idb();const v=await new Promise((res,rej)=>{const r=db.transaction(STORE,'readonly').objectStore(STORE).get(hash);r.onsuccess=()=>res(r.result||null);r.onerror=()=>rej(r.error);});db.close();if(v)memory.set(hash,v);return v;}catch{return null;}}
  const url=hash=>(root.VoidNetwork&&root.VoidNetwork.base||'')+'/api/void-runner/voice-clip/'+hash;
  /* The published copy (no sign-in): the Cache Storage first, then the network (kept in the cache; the address is the content, so it never goes stale). */
  async function remote(hash){let res=null,how='network';try{const c=await root.caches.open(CACHE);res=await c.match(url(hash));if(res)how='cache';}catch{}
   if(!res){res=await fetch(url(hash),{credentials:'omit'});if(!res.ok)throw new Error('Imported voice file '+res.status);try{const c=await root.caches.open(CACHE);await c.put(url(hash),res.clone());}catch{}}
-  const data=await res.arrayBuffer();if(await sha256(data)!==hash)throw new Error('Imported voice file does not match its address');return {data,how};}
+  const data=await res.arrayBuffer();if(await sha256(data)!==hash)throw new Error('Imported voice file does not match its address');root.VoidImportedSpeech?.remember(hash,res.headers.get('X-Void-Speech-Track'));return {data,how};}
  /* The audio of a file (ArrayBuffer, a fresh copy every time: decodeAudioData takes it). Draft play: this browser first, then the published copy. */
- async function getData(hash,{draft=true}={}){if(draft){const v=await local(hash);if(v){log.push({hash,how:'browser'});return v.data.slice(0);}}const r=await remote(hash);log.push({hash,how:r.how});return r.data;}
+ async function getData(hash,{draft=true}={}){if(draft){const v=await local(hash);if(v){log.push({hash,how:'browser'});root.VoidImportedSpeech?.remember(hash,v.speechTrack);return v.data.slice(0);}}const r=await remote(hash);log.push({hash,how:r.how});return r.data;}
  async function available(hash){return !!(await local(hash));}
  function ctxFor(rate){const O=root.OfflineAudioContext||root.webkitOfflineAudioContext;return new O(1,Math.max(1,Math.ceil(rate)),rate);}
  async function decode(buf){return await ctxFor(44100).decodeAudioData(buf.slice(0));}
@@ -144,7 +144,7 @@
    step('Making it smaller (Ogg Opus, mono, 24 kHz)…');try{data=(await encodeOpus(ab)).buffer;type='audio/ogg';reencoded=true;}catch{return fail('The file could not be made smaller in this browser. In ElevenLabs, download the line as a lower-quality MP3 (for example 64 kbps) and import that.');}
    try{await decode(data);}catch{return fail('The smaller copy did not play back. In ElevenLabs, download the line as an MP3 and import that.');}}
   {const p=caps({duration,bytes:data.byteLength});if(p.length)return fail(p[0]);}
-  const hash=await sha256(data);return {ok:true,data,hash,type,duration:r2(duration),bytes:data.byteLength,reencoded,name:String(file.name||'voice file').slice(0,LIMIT.name)};}
+  const hash=await sha256(data);if(root.VoidImportedSpeech)root.VoidImportedSpeech.remember(hash,root.VoidImportedSpeech.bake(reencoded?await decode(data):ab));return {ok:true,data,hash,type,duration:r2(duration),bytes:data.byteLength,reencoded,name:String(file.name||'voice file').slice(0,LIMIT.name)};}
  /* ---- the game: which lines have an imported file (draft or published) ---- */
  let byKey=new Map(),ordinaryByKey=new Map(),source='none';
  function use(list,opt={}){byKey=new Map();ordinaryByKey=new Map();source=opt.draft?'draft':'live';const givers=opt.givers||[];
@@ -155,9 +155,9 @@
  /* ---- PUBLISH: upload what the server does not have yet. request: VoidDevTools.request. Returns {uploaded, kept}. ---- */
  const b64=buf=>{const u=new Uint8Array(buf);let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s);};
  async function upload(request,clips,step=()=>{}){const hashes=[...new Set((clips||[]).map(c=>c.hash))];if(!hashes.length)return {uploaded:0,kept:0};
-  const missing=(await request('developer/voice-clips',{hashes})).missing||[];let n=0;
+  const support=await request('developer/voice-clips',{hashes}),missing=support.missing||[];let n=0;
   for(const h of missing){const c=clips.find(x=>x.hash===h),v=await local(h);if(!v)throw new Error('The voice file for “'+String(c.text).slice(0,40)+'” is not in this browser. Import it again (REPLACE), then publish.');
-   step('Uploading voice file '+(++n)+' of '+missing.length+'…');await request('developer/voice-clips/'+h,{type:v.type||c.type,data:b64(v.data)});}
+   step('Uploading voice file '+(++n)+' of '+missing.length+'…');await request('developer/voice-clips/'+h,{type:v.type||c.type,data:b64(v.data),...(support.speechTracks&&(v.speechTrack||root.VoidImportedSpeech?.sequence(h))?{speechTrack:v.speechTrack||root.VoidImportedSpeech.sequence(h)}:{})});}
   return {uploaded:missing.length,kept:hashes.length-missing.length};}
  root.VoidVoiceImports={...api,url,store,getData,available,decode,prepare,canEncode,encodeOpus,use,find,load,upload,get source(){return source;},get count(){return byKey.size;},get log(){return log.slice();}};
 })(globalThis);

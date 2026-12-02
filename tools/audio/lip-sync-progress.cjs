@@ -1,0 +1,28 @@
+const fs=require('node:fs'),path=require('node:path');
+const dir=path.resolve(__dirname,'../../void-runner'),rows=new Map(),models=new Map();
+const read=file=>JSON.parse(fs.readFileSync(file,'utf8'));
+const slug=s=>String(s).trim().toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/-$/,'');
+const skip=new Set(['pilot','you','player','system','v1-translator','v1','facility-door','blackrock-entrance','the-darknet-district']);
+function add(id,role,model,voice){if(!id||typeof id!=='string')return;id=slug(id);if(skip.has(id))return;
+ const r=rows.get(id)||{id,roles:new Set(),voice:id};r.roles.add(role);if(model&&model!=='marker')r.model=model;if(voice)r.voice=voice;rows.set(id,r);}
+function scene(obj,role){if(!obj||typeof obj!=='object')return;
+ if(obj.id&&obj.model&&obj.model!=='marker')add(obj.id,role,obj.model);
+ for(const k of ['giver','npc','speaker','who'])if(typeof obj[k]==='string')add(obj[k],role);
+ for(const v of Object.values(obj))scene(v,role);}
+for(const npc of require(dir+'/district-people').npcs())models.set(npc.id,npc.model);
+for(const t of require(dir+'/main-story').trees())for(const m of t.missions)scene(m,'Story');
+for(const m of Object.values(require(dir+'/mission-log').definitions))scene(m,'Mission registry');
+for(const c of require(dir+'/vr-companions').list())add(c.id,'VR companion',c.model,c.voice.characterId);
+for(const f of fs.readdirSync(dir).filter(f=>/^chance-encounter-.*\.json$/.test(f)))scene(read(path.join(dir,f)),'Packaged encounter');
+const [published,encounters]=process.argv.slice(2);
+if(published){let c=read(published).content||{};for(const [id,p] of Object.entries(c.characters||{})){models.set(id,p.model);add(id,'Published character',p.model);}scene(c.trees,'Published mission');}
+if(encounters)for(const e of read(encounters).encounters||[])scene(e,'Published encounter');
+for(const m of Object.values(require(dir+'/milked').MODELS))models.set(m.id,m.look);
+for(const [id,asset] of Object.entries({'lace':'npc-lib-eb1d6cc8','warehouse-receiver':'npc-upload-362b715d3dd4e0a4bfc454fe9bee3b64','associate-street':'npc-fixer'}))models.set(id,asset);
+const priv=require('../animation-pipeline/private-speech-recipes.json'),banks=new Map();
+for(const file of fs.readdirSync(path.join(dir,'assets/audio/voice/lip-sync'))){const id=file.replace('.json','');banks.set(id,Object.keys(read(path.join(dir,'assets/audio/voice/lip-sync',file))).length);}
+const lines=['# NPC lip sync progress','','## Coverage','','This inventory scans the shipped mission trees, mission log, VR companion registry, packaged encounters and supplied public content snapshots. Counts are distinct recorded audio hashes under the speaker ID. A zero requires verifying recording availability and aliases. The same model can serve multiple roles.','','| Character | Registration | Model | Facial preparation | Recorded tracks | Validation |','|---|---|---|---|---:|---|'];
+for(const r of [...rows.values()].sort((a,b)=>a.id.localeCompare(b.id))){const model=r.model||models.get(r.id)||'',state=priv[model]?'Private build recipe':fs.existsSync(path.join(dir,'face-patches',model+'.json'))?'Eight speech shapes':/^vr-companion-(fc1|ava|bf|bm)$/.test(model)?'Existing facial controls':/robe/.test(model)?'Mouth concealed':'Requires rig review';
+lines.push('| '+[r.id,[...r.roles].join(', '),model||'Needs actor mapping',state,banks.get(r.voice)||0,r.id==='milked-fish'?'Mandarin, English overlay, skip and rest passed':'In-game close-up pending'].join(' | ')+' |');}
+lines.push('','## Recording coverage','','The bake produced '+[...banks.values()].reduce((a,b)=>a+b,0)+' speaker/hash entries across '+banks.size+' banks. Fish has '+banks.get('milked-fish')+' Mandarin masters. Imported recordings use locally generated acoustic cues until a phonetic master is available.','','## Outstanding validation','','Physical ROG Ally and headset measurements, two-client facial timing, private build verification, and visual review of each upgraded model remain open. The companion publisher checks the detected rig. Mission and encounter publication still need equivalent validation. Unmapped characters need actor identification before model surgery. Masked faces require an art decision if a visible mouth is desired.','');
+fs.writeFileSync(path.join(dir,'../docs/development/NPC_LIP_SYNC_PROGRESS.md'),lines.join('\n'));

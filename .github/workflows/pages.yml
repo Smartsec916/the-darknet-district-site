@@ -51,7 +51,9 @@ jobs:
         env:
           VOID_ASSET_KEY: ${{ secrets.VOID_ASSET_KEY }}
           HARDWIRED_R2_STAGE: ${{ runner.temp }}/hardwired-r2
-        run: node tools/assets/build-pages.cjs _licensed _site
+        run: |
+          node tools/animation-pipeline/prepare-private-speech.cjs _licensed
+          node tools/assets/build-pages.cjs _licensed _site
       - name: Check the build
         run: |
           crowd=_site/void-runner/assets/models/crowd

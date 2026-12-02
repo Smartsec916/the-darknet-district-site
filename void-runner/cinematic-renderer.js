@@ -43,16 +43,16 @@
    if(!soundCtx){soundCtx=new AudioContext();recordMix=soundCtx.createMediaStreamDestination();monitor=soundCtx.createGain();monitor.connect(soundCtx.destination);}
    if(soundCtx.state==='suspended')soundCtx.resume().catch(()=>{});return soundCtx;
   }
-  function clearSounds(){for(const s of sounds.values()){s.el.pause();s.el.removeAttribute('src');s.el.load();s.source.disconnect();s.gain.disconnect();}sounds.clear();}
+  function clearSounds(){for(const s of sounds.values()){s.stopFace?.();s.el.pause();s.el.removeAttribute('src');s.el.load();s.source.disconnect();s.gain.disconnect();}sounds.clear();}
   function syncSound(t){
    const active=[...C.on(project,'Music',t),...C.on(project,'Dialogue',t),...C.on(project,'Sound effects',t)].filter(c=>c.src);
    const live=new Set(active.map(c=>c.id));
-   for(const [id,s] of sounds)if(!live.has(id)){s.el.pause();s.el.removeAttribute('src');s.el.load();s.source.disconnect();s.gain.disconnect();sounds.delete(id);}
+   for(const [id,s] of sounds)if(!live.has(id)){s.stopFace?.();s.el.pause();s.el.removeAttribute('src');s.el.load();s.source.disconnect();s.gain.disconnect();sounds.delete(id);}
    if(!project.clips.some(c=>c.src))return;
    const ctx=audio();
    for(const c of active){if(sounds.has(c.id))continue;
     const el=new Audio();el.crossOrigin='anonymous';el.src=root.VoidSoundStudio.mediaUrl(c.src);const source=ctx.createMediaElementSource(el),gain=ctx.createGain();gain.gain.value=c.volume*(root.VoidSoundStudio.project.mix.cinematic??1);
-    source.connect(gain);gain.connect(recordMix);gain.connect(monitor);sounds.set(c.id,{el,source,gain});
+    source.connect(gain);gain.connect(recordMix);gain.connect(monitor);const stopFace=c.track==='Dialogue'&&actor?root.VoidLipSync?.cinematic(actor,project.actor,el):null;sounds.set(c.id,{el,source,gain,stopFace});
     const begin=()=>{if(!sounds.has(c.id))return;el.currentTime=Math.min(Math.max(0,time-c.start+c.offset),Math.max(0,el.duration-.02));el.play().catch(e=>note(e.message));};
     el.addEventListener('loadedmetadata',begin,{once:true});el.onerror=()=>note('A timeline recording could not be loaded.');
    }

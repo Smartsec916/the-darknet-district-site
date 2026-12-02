@@ -35,6 +35,13 @@ function pose(cues,time){
  const t=Math.min(1,(stamp-start)/Math.max(.1,Math.min(4,span*.5)));
  return [cues[i-1]?.[1]||'X',id,t*t*(3-2*t)];
 }
+const prefs=new Map();
+function preferences(id){
+ if(!prefs.has(id)){let saved={};try{saved=JSON.parse(localStorage.getItem('vr-lip-settings:'+id))||{};}catch{}
+  prefs.set(id,{enabled:saved.enabled!==false,intensity:Math.max(0,Math.min(1.5,Number(saved.intensity??1))),offsetMs:Math.max(-300,Math.min(300,Number(saved.offsetMs||0)))});}
+ return prefs.get(id);
+}
+function configure(id,values){const p=preferences(id);Object.assign(p,values);try{localStorage.setItem('vr-lip-settings:'+id,JSON.stringify(p));}catch{}}
 const registrations=new Map(),sessions=new WeakMap(),banks=new Map();
 const base=typeof document==='undefined'?null:new URL('assets/audio/voice/lip-sync/',document.currentScript.src);
 function bind(node,id){
@@ -58,7 +65,7 @@ function bank(id){
  }
  return banks.get(id);
 }
-function animate(node,track,elapsed){
+function animate(node,track,elapsed,settings={}){
  const r=inspect(node),scene=node.getScene(),B=root.BABYLON;
  if(!r.face||r.kind==='unrigged')return ()=>{};
  const jaw=r.jaw,rest=B.Quaternion.Identity(),delta=B.Quaternion.Identity();
@@ -82,7 +89,7 @@ function animate(node,track,elapsed){
  const restore=()=>{if(!applied)return;for(const x of r.targets)x.t.influence=x.base;if(axis)jaw.rotationQuaternion.copyFrom(rest);for(const l of lips)l.n.position.copyFrom(l.rest);r.blinks.forEach((target,i)=>target.influence=blinkRest[i]);applied=false;};
  const before=scene.onBeforeAnimationsObservable.add(restore);
  const after=scene.onAfterAnimationsObservable.add(()=>{
-  const t=elapsed(),cam=scene.activeCamera,settings=node.metadata?.lipSync||{};
+  const t=elapsed(),cam=scene.activeCamera;
   if(!cam||settings.enabled===false||t<0||t>=track.duration||!node.isEnabled()||
     B.Vector3.DistanceSquared(cam.globalPosition,node.getAbsolutePosition())>49||!r.face.isInFrustum(scene.frustumPlanes))return;
   const [a,b,m]=pose(track.cues,t+Math.max(-.3,Math.min(.3,(settings.offsetMs||0)/1000)));
@@ -99,18 +106,32 @@ function animate(node,track,elapsed){
  });
  return ()=>{restore();scene.onBeforeAnimationsObservable.remove(before);scene.onAfterAnimationsObservable.remove(after);};
 }
-function start({node,speaker,hash,source,at,original=true}){
+function start({node,speaker,hash,source,at,original=true,imported=false}){
  if(!original||!hash||!source)return;
  node=resolve(speaker,node);if(!node)return;
  sessions.get(node)?.();
  let stopped=false,release;
  function stop(){if(stopped)return;stopped=true;release?.();source.removeEventListener('ended',stop);if(sessions.get(node)===stop)sessions.delete(node);}
  sessions.set(node,stop);source.addEventListener('ended',stop,{once:true});
- Promise.all([hash,bank(speaker)]).then(([key,tracks])=>{
-  if(!stopped&&tracks[key]&&!node.isDisposed())release=animate(node,tracks[key],()=>source.context.currentTime-at);
+ Promise.all([hash,imported?{}:bank(speaker)]).then(([key,tracks])=>{
+  const prepared=tracks[key]||root.VoidImportedSpeech?.track(root.VoidImportedSpeech.sequence(key),source.buffer.duration);
+  if(!stopped&&prepared&&!node.isDisposed())release=animate(node,prepared,()=>source.context.currentTime-at,preferences(speaker));
  }).catch(()=>{stop();});
  return stop;
 }
-const api={start,bind,resolve,inspect,pose};
+function cinematic(node,model,el){
+ const speaker=({'npc-fish':'milked-fish','npc-milked-auburn':'milked-eva','npc-sterling':'sterling','npc-dash':'dash'})[model]||model.replace(/^npc-/,'');
+ let stopped=false,release;const controller=new AbortController();
+ async function attach(){
+  const cues=await bank(speaker);if(stopped||!Object.keys(cues).length)return;
+  const response=await fetch(el.src,{signal:controller.signal,cache:'force-cache'});if(!response.ok)return;
+  const hash=await crypto.subtle.digest('SHA-256',await response.arrayBuffer());
+  const track=cues[Array.from(new Uint8Array(hash),b=>b.toString(16).padStart(2,'0')).join('')];
+  if(!stopped&&track&&!node.isDisposed())release=animate(node,track,()=>el.paused?-1:el.currentTime,preferences(speaker));
+ }
+ attach().catch(()=>{});
+ return ()=>{stopped=true;controller.abort();release?.();};
+}
+const api={cinematic,start,bind,resolve,inspect,pose,preferences,configure,animate};
 if(typeof module==='object'&&module.exports)module.exports=api;else root.VoidLipSync=api;
 })(globalThis);

@@ -120,13 +120,16 @@
  let now=null;
  async function speak(o){const job={who:o&&o.characterId,text:o&&o.text,ended:false,endedAt:0};now=job;try{return await speakOne(o);}finally{job.ended=true;job.endedAt=performance.now();}}
  async function speakOne({characterId,text,bus,ordinary,recording,actor,faceToFace}){
-  cancel();const mine=seq,im=recording||imported(characterId,text,ordinary),line=im?importLine(im,characterId):lookup.get(key(characterId,text));if(!line||!bus)throw Error('No recorded line');
+  cancel();const mine=seq,baseLine=lookup.get(key(characterId,text)),im=recording||imported(characterId,text,ordinary);
+  const fishPair=baseLine?.speaker==='milked-fish'&&baseLine.with;
+  const originalImport=fishPair&&baseLine.shown?imported(characterId,baseLine.text,ordinary):im;
+  const line=originalImport?{...(fishPair?baseLine:{}),...importLine(originalImport,characterId)}:baseLine;if(!line||!bus)throw Error('No recorded line');
   // The conversation's line this recording is for (scenes.js speakLine): told when it starts and ends, so a walking conversation moves on when it has been heard.
   const v=typeof speech!=='undefined'&&speech&&speech.lines[speech.index]?.text===text?speech.voice:null,play={};
   const ctx=bus.context,data=await clip(ctx,line);if(mine!==seq)return;const cast=manifest?.cast?.[line.speaker]||extraCast[line.speaker]||{};
   // the translation that plays over this line (loaded first, so the two start on time)
   const effect2=p=>'effect' in tset?tset.effect:(manifest?.cast?.[p.line.speaker]||extraCast[p.line.speaker]||{}).effect;
-  let pair=null;const w=line.with&&extraById.get(line.with.id),tset={...(translations[line.speaker]||{}),...(line.with||{})};if(w){try{pair={line:w,data:await clip(ctx,w)};}catch{pair=null;}if(mine!==seq)return;}
+  let pair=null;const w=line.with&&extraById.get(line.with.id),tset={...(translations[line.speaker]||{}),...(line.with||{})};if(w){try{const dubImport=fishPair?(baseLine.shown&&im?im:imported(characterId,w.text,ordinary)):null;const dub=dubImport?importLine(dubImport,characterId):w;pair={line:dub,data:await clip(ctx,dub)};}catch{pair=null;}if(mine!==seq)return;}
   const playing=ctx.createBufferSource();playing.buffer=data;source=playing;
   const input=ctx.createGain(),out=ctx.createGain();out.connect(bus);playing.connect(input);if(pair)input.gain.value=Number.isFinite(tset.gain)?tset.gain:.7;
   if(characterId==='spice')input.gain.value*=10**(2/20); // +2 dB before spatial attenuation and the voice bus.
@@ -140,7 +143,7 @@
   if(actor||faceToFace){
    // Only the original Fish recording owns her face. A V1 dub never drives it.
    const original=line.speaker!=='milked-fish'||Boolean(line.with)||line.language==='zh'||line.imported?.language==='zh';
-   stopFace=root.VoidLipSync?.start({node:actor,speaker:line.speaker,hash:audioHashes.get(data),source:playing,at:t0,original});
+   stopFace=root.VoidLipSync?.start({node:actor,speaker:line.speaker,hash:audioHashes.get(data),source:playing,at:t0,original,imported:!!line.imported});
   }
   if(second)second.start(t0+offset);
   // what started when (ctx time and page time): the browser test checks the translator's offset from these
@@ -156,7 +159,7 @@
  // ({text, translation}) when the line asked for is its translation, else null: a Comms call shows them as the original and V1 TRANSLATION (personal-device.js).
  function duration(who,text){const l=lookup.get(key(who,text)),d=l&&cache.get(l.id);if(!d)return 0;const w=l.with&&extraById.get(l.with.id),pd=w&&cache.get(w.id),t={...(translations[l.speaker]||{}),...(l.with||{})};return pd?Math.max(d.duration,Math.max(0,Number(t.offset)||0)+pd.duration):d.duration;}
  function foreign(who,text){const l=lookup.get(key(who,text));return l&&l.shown===text&&l.text!==text?{text:l.text,translation:text}:null;}
- root.VoidVoiceClips={districtExchanges,tactaExchanges,patchLines,has,speak,cancel,broadcast,PRESETS,duration,foreign,get now(){return now;},get count(){return lookup.size;},get played(){return played.slice();},pairOf:(who,text)=>{const l=lookup.get(key(who,text));return l&&l.with?{...(translations[l.speaker]||{}),...l.with}:null;},get translations(){return JSON.parse(JSON.stringify(translations));}};
+ root.VoidVoiceClips={districtExchanges,tactaExchanges,patchLines,has,speak,cancel,broadcast,PRESETS,duration,foreign,linesFor(who){const id=key(who,'').slice(0,-1);return [...new Set([...lookup.values()].filter(l=>l.speaker===id&&(!l.shown)&&!(id==='milked-fish'&&!l.with)).map(l=>l.text))];},get now(){return now;},get count(){return lookup.size;},get played(){return played.slice();},pairOf:(who,text)=>{const l=lookup.get(key(who,text));return l&&l.with?{...(translations[l.speaker]||{}),...l.with}:null;},get translations(){return JSON.parse(JSON.stringify(translations));}};
  root.VoidAudio?.setVoiceProvider?.(root.VoidVoiceClips);
  // Replay the current line on demand.
  const voicedRender=renderLine;
