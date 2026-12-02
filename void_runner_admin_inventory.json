@@ -69231,7 +69231,7 @@
       "spawn"
     ]
   },
-  "revision": "2b94c76e06594863",
+  "revision": "4ef2aa2abc13e8f6",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -82028,541 +82028,541 @@
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 101,
+      "line": 102,
       "text": "const recordings=[...(g.dialogue||[]),...(g.savedActions||[]).flat()].flatMap(line=>line.recording?[line.recording]:[]);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 313,
+      "line": 314,
       "text": "for(const row of [...g.dialogue,...g.nodes,...(g.savedActions||[]).flat()])if(row.speaker===actor.id){",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 383,
+      "line": 384,
       "text": "g.placement?.clip,...(g.dialogue||[]).map(line=>line.animation),",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 503,
+      "line": 504,
       "text": "pools[key].splice(index,0,{id,speaker,tags:'',text:''});",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 549,
+      "line": 550,
       "text": "const group=element('section');group.className='encounter-conversation encounter-pose';",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 555,
+      "line": 556,
       "text": "if(Array.isArray(g.dialogue)){",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 556,
+      "line": 557,
       "text": "const dialogue=element('details');dialogue.className='encounter-playlist-editor';dialogue.append(element('summary','Dialogue ('+g.dialogue.length+' slots)'));dialogue.open=dialogueOpen;dialogue.ontoggle=()=>{if(dialogue.isConnected)dialogueOpen=dialogue.open;};host.insertBefore(dialogue,conditions);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 557,
+      "line": 558,
       "text": "const editable=!g.cast&&(g.id==='dropped-cardkey'||g.dialogue.some(line=>branchOf(line)));",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 561,
+      "line": 562,
       "text": "position.replaceChildren(new Option('End of this conversation',''));",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 564,
+      "line": 565,
       "text": "const branch=select(conversations,addBranch,v=>{addBranch=v;fillPositions();});",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 566,
+      "line": 567,
       "text": "const arrival=g.dialogue.filter(l=>l.id.startsWith('lace_arrival_'));",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 567,
+      "line": 568,
       "text": "const decisionControl=field(dialogue,'Show player choices',select([['end','After all arrival lines'],['before','Before the first line'],",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 569,
+      "line": 570,
       "text": "const updated=api.dialogueSections({...g,decisionAfter:v});",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 576,
+      "line": 577,
       "text": "field(dialogue,'Conversation',branch);field(dialogue,'Insert new line',position);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 578,
+      "line": 579,
       "text": "const line={id:nextLineId(g,addBranch),speaker:g.cast?.[0]?.id||'lace',text:'',tags:'',delay:addBranch==='wait'?12:0,animation:''};",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 579,
+      "line": 580,
       "text": "insertLine(g,line,addBranch,g.dialogue.find(l=>l.id===position.value));mark();draw();",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 582,
+      "line": 583,
       "text": "add.disabled=g.dialogue.length>=200;dialogue.append(add);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 585,
+      "line": 586,
       "text": "dialogue.append(element('p','Enter the spoken text first. For bulk import, name each recording after its line ID, such as lace_arrival_01.ogg.'));",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 587,
+      "line": 588,
       "text": "field(dialogue,'Bulk import recordings',bulk);dialogue.append(report);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 597,
+      "line": 598,
       "text": "const ordered=(editable?[...conversations.flatMap(([key])=>branchLines(g,key)),...g.dialogue.filter(l=>!branchOf(l))]:g.dialogue).filter(l=>!l.id.startsWith('branch_'));",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 603,
+      "line": 604,
       "text": "g.dialogue.push({id,speaker:speaker||g.cast?.[0]?.id||'lace',text:'',animation:'',delay:0,tags:''});return id;",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 608,
+      "line": 609,
       "text": "const line=g.dialogue.find(row=>row.id===id);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 611,
+      "line": 612,
       "text": "g.dialogue=g.dialogue.filter(row=>!removed.has(row.id));",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 613,
+      "line": 614,
       "text": "const sections=api.dialogueSections(g),selectionControls=[],sectionPreviews=new Map();",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 614,
+      "line": 615,
       "text": "const byId=new Map(g.dialogue.map(line=>[line.id,line])),actionOptions=new Map();",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 617,
+      "line": 618,
       "text": "const selectionBar=element('div');selectionBar.className='encounter-selection-bar';dialogue.append(selectionBar);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 618,
+      "line": 619,
       "text": "const savedPanel=element('details');savedPanel.append(element('summary','Saved Actions ('+saved.flat().length+')'));dialogue.append(savedPanel);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 647,
+      "line": 648,
       "text": "if(!branch.actions.length)for(const parent of g.dialogue)",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 654,
+      "line": 655,
       "text": "for(const parent of g.dialogue)for(const branch of parent.branches||[])",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 664,
+      "line": 665,
       "text": "g.dialogue=g.dialogue.filter(action=>!members.has(action));",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 670,
+      "line": 671,
       "text": "dialogue.querySelector('.encounter-action-destination')?.remove();",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 681,
+      "line": 682,
       "text": "const parent=g.dialogue.find(line=>line.branches?.includes(target.owner));",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 684,
+      "line": 685,
       "text": "return name+(target.segment?' / Main playlist '+(target.segment.rows[0].text||target.segment.key).slice(0,55):' / Conversation');",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 707,
+      "line": 708,
       "text": "if(!toSaved&&mode!=='move'&&g.dialogue.length+adding>200){feedback.textContent='The encounter can have up to 200 active actions.';return;}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 712,
+      "line": 713,
       "text": "if(target.owner&&g.dialogue.some(row=>moved.has(row)&&row.branches?.includes(target.owner))){",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 718,
+      "line": 719,
       "text": "g.dialogue=g.dialogue.filter(row=>!moved.has(row));",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 723,
+      "line": 724,
       "text": "const conversation=target?.section==='opening'||target?.section==='remaining'?'arrival':target?.section;",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 725,
+      "line": 726,
       "text": "const reserved=new Set(mode==='move'&&!target.owner?rows.filter(row=>branchOf(row)===conversation).map(row=>row.id):[]);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 731,
+      "line": 732,
       "text": "const staysInConversation=!inBranch&&branchOf(item)===conversation;",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 732,
+      "line": 733,
       "text": "const id=mode==='move'&&(staysInConversation||inBranch&&item.id.startsWith('branch_'))?item.id:inBranch?branchId():nextLineId(g,conversation,reserved);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 757,
+      "line": 758,
       "text": "links.splice(at,0,row.id);g.dialogue.push(row);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 760,
+      "line": 761,
       "text": "const last=after||(!before&&scope.filter(row=>g.dialogue.includes(row)).at(-1));",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 762,
+      "line": 763,
       "text": "const at=last?g.dialogue.indexOf(last)+1:before||boundary?g.dialogue.indexOf(before||boundary):g.dialogue.length;",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 763,
+      "line": 764,
       "text": "g.dialogue.splice(at,0,row);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 767,
+      "line": 768,
       "text": "g.dialogue.push(...group.slice(1));after=row;",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 781,
+      "line": 782,
       "text": "const orderedActive=[...targets.flatMap(target=>target.rows),...g.dialogue.filter(row=>!sourceOf(row))].filter(row=>checked.has(row.id));",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 806,
+      "line": 807,
       "text": "const owner=Object.entries(api.dialogueSections(g)).find(([,items])=>items.includes(legacyRows[0]))?.[0];",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 839,
+      "line": 840,
       "text": "if(g.dialogue.length>=200){",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 853,
+      "line": 854,
       "text": "const conversation=line?branchOf(line):section==='opening'||section==='remaining'?'arrival':section;",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 854,
+      "line": 855,
       "text": "id=nextLineId(g,conversation);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 855,
+      "line": 856,
       "text": "const added={id,speaker:conversation?.match(/^pose_(.+)_\\d+$/)?.[1]||g.cast?.[0]?.id||'lace',text:'',animation:'',delay:conversation==='wait'?12:0,tags:''};",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 857,
+      "line": 858,
       "text": "g.dialogue.splice(g.dialogue.indexOf(line)+(after?1:0),0,added);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 861,
+      "line": 862,
       "text": "insertLine(g,added,conversation,section==='opening'?sections.remaining[0]:null);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 864,
+      "line": 865,
       "text": "if(conversation==='wait')g.waitingDialogueConfigured=true;",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 880,
+      "line": 881,
       "text": "row.append(element('legend',number?number+' · '+(line.text.trim()?'Dialogue':line.animation?'Animation':'Action'):line.id));parent.append(row);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 887,
+      "line": 888,
       "text": "const list=owner?owner.actions:g.dialogue,index=peers.indexOf(item);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 915,
+      "line": 916,
       "text": "g.dialogue.splice(g.dialogue.indexOf(line),1);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 918,
+      "line": 919,
       "text": "g.dialogue.splice(g.dialogue.indexOf(boundary)+(step>0&&!following?1:0),0,line);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 921,
+      "line": 922,
       "text": "g.decisionAfter=g.dialogue.findLast(row=>sections[section].includes(row)).id;",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 931,
+      "line": 932,
       "text": "before.disabled=g.dialogue.length>=200;toolbar.append(before);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 950,
+      "line": 951,
       "text": "if(owner||branchOf(line))row.classList.add('encounter-dialogue-action');",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 951,
+      "line": 952,
       "text": "if(!owner&&branchOf(line))row.dataset.conversation=branchOf(line);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 960,
+      "line": 961,
       "text": "field(row,'Conversation for this line',select(conversations,currentBranch,destination=>{",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 964,
+      "line": 965,
       "text": "g.dialogue.splice(g.dialogue.indexOf(line),1);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 973,
+      "line": 974,
       "text": "if(number)legend.textContent=number+' · '+(line.text.trim()?'Dialogue':line.animation?'Animation':'Action');",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 1024,
+      "line": 1025,
       "text": "const group=owner?g.dialogue.filter(r=>owner.actions.includes(r.id)):Object.values(api.dialogueSections(g)).find(rows=>rows.includes(line));",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 1032,
+      "line": 1033,
       "text": "});add.disabled=g.dialogue.length>=200;toolbar.append(add);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 1073,
+      "line": 1074,
       "text": "const action=g.dialogue.find(r=>r.id===id);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 1087,
+      "line": 1088,
       "text": "const conversation=branchOf(anchor);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 1097,
+      "line": 1098,
       "text": "g.dialogue.splice(g.dialogue.indexOf(action),1);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 1098,
+      "line": 1099,
       "text": "action.id=nextLineId(g,conversation);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 1100,
+      "line": 1101,
       "text": "g.dialogue.splice(g.dialogue.indexOf(last)+1,0,action);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 1129,
+      "line": 1130,
       "text": "addAction.disabled=g.dialogue.length>=200;branchTools.append(moveSelected,addSelected,addAction,button('Delete chance playlist permanently',()=>{",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 1161,
+      "line": 1162,
       "text": "const response=await tools.request('developer/companion-voice',{voiceId:voice.voiceId,text:spoken});",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 1179,
+      "line": 1180,
       "text": "const names={opening:g.cast?'Encounter dialogue':'Arrival',remaining:'Arrival after choices',free:'Free Lace',be_kade:'Be Kade',wait:'Waiting for choice'};",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 1183,
+      "line": 1184,
       "text": "const section=element('section');section.className='encounter-conversation';",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 1184,
+      "line": 1185,
       "text": "section.dataset.conversation=key==='opening'||key==='remaining'?'arrival':key;",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 1192,
+      "line": 1193,
       "text": "}else{section.append(element('h3',names[key]));dialogue.append(section);}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 1205,
+      "line": 1206,
       "text": "add.disabled=g.dialogue.length>=200;toolsRow.append(add);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 1209,
+      "line": 1210,
       "text": "parent={id:nextLineId(g,key),speaker:poseOptions.get(key).actor.id,text:''};",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 1210,
+      "line": 1211,
       "text": "g.dialogue.push(parent);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 1216,
+      "line": 1217,
       "text": "create.disabled=g.dialogue.length+(group.length?1:2)>200;",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 1268,
+      "line": 1269,
       "text": "const line={id,speaker:last.speaker||g.cast?.[0]?.id||'lace',text:'',animation:'',delay:0,tags:''};",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 1269,
+      "line": 1270,
       "text": "g.dialogue.splice(g.dialogue.indexOf(last)+1,0,line);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 1274,
+      "line": 1275,
       "text": "add.disabled=g.dialogue.length>=200;controls.append(add);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 1279,
+      "line": 1280,
       "text": "outside.disabled=g.dialogue.length>=200;controls.append(outside);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 1284,
+      "line": 1285,
       "text": "if(!pose)actionFooter(section,'Add action to conversation',()=>insertAction(group.at(-1),null,null,true,key));",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 1286,
+      "line": 1287,
       "text": "for(const line of ordered)if(!drawn.has(line.id))drawRow(line,dialogue,null);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 1377,
+      "line": 1378,
       "text": "if(n.visit)exchangeField('Waiting dialogue exchanges',n.visit.waitExchanges,value=>{n.visit.waitExchanges=value;});",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 1404,
+      "line": 1405,
       "text": "field(detail,n.gathering?.introExchanges?'Departure dialogue, one exchange per line':'Random exchange action IDs, one exchange per line',exchanges);",
       "kind": "source-reference"
     },
@@ -88795,6 +88795,18 @@
       "kind": "source-reference"
     },
     {
+      "source": "void-runner/npc-lip-sync.js",
+      "line": 159,
+      "text": "const container=await root.VoidAssets.loadContainer({src:file},scene,null,'speech-check:'+model);",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/npc-lip-sync.js",
+      "line": 161,
+      "text": "if(rig.kind==='unrigged')throw Error(id+' ('+model+') needs facial controls before publication. Open the NPC Importer to prepare or replace its speech rig.');",
+      "kind": "source-reference"
+    },
+    {
       "source": "void-runner/npc-look.js",
       "line": 2,
       "text": "mission giver NPC\"). While a walking conversation is open, its speaker's head (and a little of the neck) turns toward the player's eyes, eased in and out,",
@@ -91792,7 +91804,7 @@
     "void-runner/asset-url.js": "74dbc09a39944b5e5916b609c7d46548ec5ad2787205e828f0ade7a7406380d5",
     "void-runner/avatar-preview.js": "49fc0fd31a95e4d8a78968688a50a299381779839aadbc9aabe3f253a48db052",
     "void-runner/babylon-integration.js": "70cf5fada523baa2bb138e49b38730d0bc5afc79c5388fdc1283fd1ae8ba3a14",
-    "void-runner/babylon-renderer.js": "9f72e15003b6133f23a0bb4e7d82421672a60d7f4b6659322318bcc55b9c512f",
+    "void-runner/babylon-renderer.js": "20ebebedd159c72607bc6cc7d375319e9b064b8e065c2b0d730ecb7209ef778b",
     "void-runner/balance-data.js": "78e49f9fdb352f7d3ede4c3992299eb1ab841af5264ae9b1d2fe596aaa4a14d7",
     "void-runner/balance.js": "5242a74a3d861c5b434054a5256c566edee636f8b12782e931c1ed661b8c5b3c",
     "void-runner/beginner-integration.js": "dc9e0807b340fb5e91e14ed5f84a0ff36469e318447ef67a0d700f0c42c18a19",
@@ -91803,7 +91815,7 @@
     "void-runner/campaign.js": "d824957b22dcf4dd0ab2dca3f17dea2af2bb63b6eb2d945abe54b26013ee9e3f",
     "void-runner/catalog-shop.js": "515cec09499bea9b9d9aaffb9b6f03ff8684bcea24d825d85cf70d711c118077",
     "void-runner/chance-crossing.js": "9537b3ac79687f7ae96d5a8520ac431fe0ba2c401cb25010763eadb6733bc19b",
-    "void-runner/chance-encounter-editor.js": "53e05fbfc24df0667d54a8cdea0f15e8ddade5126523c5beb46676cb3c5ce935",
+    "void-runner/chance-encounter-editor.js": "9bc488bc97ba3f6de33b02df8b2a212704fa218d6092840488da0d9926d4b375",
     "void-runner/chance-encounter-game.js": "0dce57f348db2be21e30bb5286fbf639e3c1cc123386d5fab44d14653971aed8",
     "void-runner/chance-encounter.js": "d252f0134eb1d6fdb4c8691ba853dca2b1ad8cb06b7734c1b8fc3af6d2978740",
     "void-runner/character-appearance.js": "ca0215d4a126e1964ea6d217e2eff83af987306a73f5586e5780389d21afe8a9",
@@ -91883,7 +91895,7 @@
     "void-runner/expansion.js": "7e1b2af1a7bf64ae417ed6a139647020b314a13d5dbab2a56b5aa1a30ca0f5c8",
     "void-runner/exploration-controller.js": "184fe08eb451c9a5e3162f1bd0bf2404926346e665c037da5480cb0adf4f14fe",
     "void-runner/exploration-data.js": "1a7f311dd37ddf545a0d83423848a7959f66976456f8dfbdcb7c1e6c56e6c638",
-    "void-runner/face-patches.js": "556add10ff9a43946f6021852e2efebd2845f3f62acdecf3e4a2a86c169b91e7",
+    "void-runner/face-patches.js": "7f331e82ce21e303d90e970abc6fe257550d4d17aaa63a5e5bed6517213e6b37",
     "void-runner/faction-battle.js": "3566336f27e8a33636ec164fd2a31c2d3c2d1473bbdac3ca02df176432d3887a",
     "void-runner/faction-battles.js": "a5eb4863fb899e5cffa3c20a451cb342588026b45c400ade1bcacdf955aa4add",
     "void-runner/faction-scenes.js": "f7bde138b844f9e0d1bc86db9a5789a6c5e013295899088949ec2f8590ba096a",
@@ -91947,12 +91959,12 @@
     "void-runner/mission-blocks.js": "1af9c0a679b9b1503b92760f1110decd16cf68f5719cabfa320bbab98d94364a",
     "void-runner/mission-content.js": "a5562f3d528ea869db8ac879189b924c060ade16ba61adc5174e2ae5ffe27272",
     "void-runner/mission-editor-guide.js": "9e04141f7f9c444414cbdc9846be4940344aca0d7ca2e236ba81a67cbe19d1cf",
-    "void-runner/mission-editor.js": "6f4e18f6086e3eb7cfd1db457f0a4ea16c4ea18d6d2f85e64d788410708d75d8",
+    "void-runner/mission-editor.js": "6a0fc0aed67464be5936db8fcce2affeef9fe1f26c1cfb3f218055134d2b71ee",
     "void-runner/mission-givers.js": "15189e0fb0dd2e318dd798c1b7ccf066966f5907c36c4a87e6e8d0270bb50ada",
     "void-runner/mission-guide.js": "90714380827669857d12fa751183a939ce10430ae67c13f452bb02bd300a9be3",
     "void-runner/mission-log.js": "4d6fb498b6ebb3777c5cd5807c6ee293b82a61403ff51206cb261e0658dbc936",
     "void-runner/mission-mechanics-editor.js": "ca872c075a00aec311a79f23c56d78966bee0c9e7c3a8b9a2d0e0b45cc7eb458",
-    "void-runner/mission-mechanics-game.js": "2c006c4ebf5423704e60e0366dac053a2adf16fd1f3cd9adfcb3aac7fae41ba3",
+    "void-runner/mission-mechanics-game.js": "8f25dea5b61e6df56d3217f71fd712926900fe116a3dd0a653fe4993df2623f0",
     "void-runner/mission-mechanics.js": "490404ac68cb920dfe5a1fc217b16fefaa7ab007c26b4367ee60feb3ab9fff82",
     "void-runner/mission-trees.js": "dff92bf7fd9624bbe3270bf04127474015784beb4d1551cc50c4a4448b10259c",
     "void-runner/model-registry.js": "26f0e1beb4940d86a5b0e88aeb378b15ddf9aca58ffce37733364a22af15688e",
@@ -92001,7 +92013,7 @@
     "void-runner/npc-escort.js": "98cbd375e54499812db35c2b3f42103012a5cc4b8ff9a5624a86d147eff10bb4",
     "void-runner/npc-gestures.js": "6bae4ee5f32d94ace98b05e0418ef448128342ad1e58d471763328ea3b02668a",
     "void-runner/npc-library.js": "e844f74f5cc952adea5b83494d9ab29b9d4344ff29fd283a6d6560a1a9f408b2",
-    "void-runner/npc-lip-sync.js": "b9d9d885dcbcccfbfd8727a3c7279f693de4f7b3ad9dfda52788ff4aba425908",
+    "void-runner/npc-lip-sync.js": "80bb30461cd4887878608fdd0f0028ef5f40b3093eff2a81dd06a405cb6bbf2a",
     "void-runner/npc-look.js": "acd494ddabfe62ef20eb125cba7d60d67fbe2f294addb9c7b72be2177116d7cf",
     "void-runner/npc-looks.js": "733033d838fddc6a7fcc448619b1c3829fae46fa3465007796406145f494ddc6",
     "void-runner/npc-made.js": "d7eda244356c6fae6ebf7a7951301743f9d9d37904b3c739f193ee097f189d99",

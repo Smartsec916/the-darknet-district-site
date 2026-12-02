@@ -16,6 +16,7 @@ This inventory scans the shipped mission trees, mission log, VR companion regist
 | dash | Packaged encounter, Published encounter | npc-dash | Private build recipe | 40 | In-game close-up pending |
 | dr-adrian-kess | Mission registry | Needs actor mapping | Requires rig review | 0 | In-game close-up pending |
 | dr-elara-voss | Mission registry | Needs actor mapping | Requires rig review | 0 | In-game close-up pending |
+| elias | Story dialogue | Needs actor mapping | Requires rig review | 1 | In-game close-up pending |
 | eva | VR companion | vr-companion-pg | Requires rig review | 55 | In-game close-up pending |
 | initiate | Story | npc-blackrock-robe | Mouth concealed | 4 | In-game close-up pending |
 | iris | Story, Mission registry | npc-iris | Eight speech shapes | 120 | Babylon eight-shape load passed; close-up pending |
@@ -24,7 +25,7 @@ This inventory scans the shipped mission trees, mission log, VR companion regist
 | kai | VR companion | npc-kai | Eight speech shapes | 54 | Babylon eight-shape load passed; close-up pending |
 | lace | Packaged encounter | npc-lib-eb1d6cc8 | Private build recipe | 0 | In-game close-up pending |
 | luna | VR companion | npc-luna | Eight speech shapes | 0 | Babylon eight-shape load passed; close-up pending |
-| mara | Mission registry | Needs actor mapping | Requires rig review | 13 | In-game close-up pending |
+| mara | Mission registry, Story dialogue | Needs actor mapping | Requires rig review | 13 | In-game close-up pending |
 | marcus-vale | Mission registry | Needs actor mapping | Requires rig review | 0 | In-game close-up pending |
 | milked-eva | Story | npc-milked-eva | Requires rig review | 5 | In-game close-up pending |
 | milked-fish | Story | npc-fish | Eight speech shapes | 11 | Mandarin, English overlay, skip and rest passed |
@@ -32,7 +33,7 @@ This inventory scans the shipped mission trees, mission log, VR companion regist
 | patch | Published character | npc-patch | Private build recipe | 161 | In-game close-up pending |
 | riva-lux | Packaged encounter, Published encounter | npc-riva-lux | Eight speech shapes | 0 | Babylon eight-shape load passed; close-up pending |
 | robed-all | Story | npc-blackrock-robe | Mouth concealed | 8 | In-game close-up pending |
-| rook | Story, Mission registry | Needs actor mapping | Requires rig review | 10 | In-game close-up pending |
+| rook | Story, Mission registry, Campaign contract | Needs actor mapping | Requires rig review | 10 | In-game close-up pending |
 | six | Story | npc-blackrock-robe | Mouth concealed | 0 | In-game close-up pending |
 | spectator-1 | Story | npc-club-m | Eight speech shapes | 0 | Babylon eight-shape load passed; close-up pending |
 | spectator-2 | Story | npc-merc | Eight speech shapes | 0 | Babylon eight-shape load passed; close-up pending |
@@ -53,7 +54,7 @@ The bake produced 1975 speaker/hash entries across 49 banks. Fish has 11 Mandari
 
 ## Outstanding validation
 
-Physical ROG Ally and headset measurements, two-client facial timing, private per-actor playback, and visual review of each upgraded model remain open. The companion publisher checks the detected rig. The NPC Importer also checks saved mission and encounter assignments. Direct publication through the mission and encounter editors still needs equivalent validation. Unmapped characters need actor identification before model surgery. Masked faces require an art decision if a visible mouth is desired.
+Physical ROG Ally and headset measurements, two-client facial timing, private per-actor playback, and visual review of each upgraded model remain open. The companion publisher checks the detected rig. The NPC Importer also checks saved mission and encounter assignments. The mission and encounter editors check newly assigned models through the game loader before publishing. Unmapped characters need actor identification before model surgery. Masked faces require an art decision if a visible mouth is desired.
 
 ## Test evidence
 

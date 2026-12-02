@@ -98,6 +98,7 @@
    busy=true;host.inert=true;
    try{
     if(action==='save'||action==='publish'){
+     if(action==='publish')await root.VoidLipSync?.checkAssignments({encounters:[g]},{encounters:r.live?[r.live]:[]});
      const recordings=[...(g.dialogue||[]),...(g.savedActions||[]).flat()].flatMap(line=>line.recording?[line.recording]:[]);
      const upload=clips=>root.VoidVoiceImports.upload((path,body)=>tools.request(path,body),clips);
      if(recordings.length)await upload(recordings);

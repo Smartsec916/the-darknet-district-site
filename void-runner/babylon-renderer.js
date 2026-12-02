@@ -717,7 +717,7 @@
   function vary(actor,c,base,dt=1/60){actor.varyIn=(actor.varyIn??6+Math.random()*14)-dt;if(actor.varyIn>0)return false;actor.varyIn=12+Math.random()*18;
    const options=VoidCrowd.varietyFor?.(c.look,base)||[];if(!options.length||Math.random()<.35)return false;return c.playOnce(options[Math.floor(Math.random()*options.length)],base)>0;}
   function characterModel(id,parent,position,ambient=false){
-    const model=VoidAssets.instance('character:'+id,parent);if(model){model.position.set(position[0],0,position[2]);actors.push({node:model,base:position.slice(),ambient});return model;}const look=ambient&&id.startsWith('crew-')&&root.VoidCrowd?VoidCrowd.pick(crowdLocation,id):null,figure=look&&VoidAssets.instance('crowd:'+look,parent);if(figure){figure.position.set(position[0],0,position[2]);figure.metadata={...figure.metadata,crowd:look,character:id,ambient};actors.push({node:figure,base:position.slice(),ambient,crowd:VoidCrowd.animate(figure,look,VoidCrowd.clipFor(id))});return figure;}
+    const model=VoidAssets.instance('character:'+id,parent);if(model){if(!ambient)root.VoidLipSync?.bind(model,id);model.position.set(position[0],0,position[2]);actors.push({node:model,base:position.slice(),ambient});return model;}const look=ambient&&id.startsWith('crew-')&&root.VoidCrowd?VoidCrowd.pick(crowdLocation,id):null,figure=look&&VoidAssets.instance('crowd:'+look,parent);if(figure){figure.position.set(position[0],0,position[2]);figure.metadata={...figure.metadata,crowd:look,character:id,ambient};actors.push({node:figure,base:position.slice(),ambient,crowd:VoidCrowd.animate(figure,look,VoidCrowd.clipFor(id))});return figure;}
     const b=B(),a=VoidStationLayouts.appearances[id]||{coat:['#48565b','#665541','#566249','#4d5264'][Number(id.slice(-1))%4]||'#59676e',hair:'#30363c',skin:['#ae8a70','#75533f','#c7a184'][Number(id.slice(-1))%3]||'#ae8a70'},node=new b.TransformNode('npc-'+id,scene);
     node.parent=parent;node.position.set(...position);node.position.y=0;
     const coat=material('coat',a.coat),skin=material('skin',a.skin),dark=material('clothing','#252b33');
@@ -1137,6 +1137,20 @@
     const destinationVisible = (warp && progress*VoidWarp.config.warpSeconds>=VoidWarp.config.destinationRevealSeconds || arrival) && activeLocation===snapshot.route?.destination;
     const atOrigin = (phase==='departure'||phase==='align') && progress===0 && activeLocation===snapshot.route?.origin;
     station.setEnabled(destinationVisible || atOrigin);
+    const skirmish=root.VoidFlightSkirmish?.active;
+    if(skirmish?.ctf?.stations){
+      const ship=skirmish.position,ports=spaceRoot.metadata??={};
+      const team=ship.system===0?0:ship.system===2?1:null;
+      for(const side of [0,1]){
+        const key=side?'ctfHoldfast':'ctfVigil';
+        if(side===team){
+          const port=ports[key]??=stationModel(side?'holdfast':'vigil',spaceRoot,true);
+          const base=root.VoidFlightCTF.bases[side],direction=side?1:-1;
+          port.setEnabled(true);port.rotation.y=side?0:Math.PI;
+          port.position.set(base.x-ship.x,ship.y-4,base.z-ship.z+26*direction);
+        }else ports[key]?.setEnabled(false);
+      }
+    }
     if (destinationVisible) {
       const reveal = Math.max(0, (progress * 12 - 8) / 4);
       // H01 opens along local -Z, directly into the player's +Z approach.

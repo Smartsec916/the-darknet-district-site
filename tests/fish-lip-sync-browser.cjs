@@ -18,6 +18,7 @@ const html='<canvas id="view" width="640" height="480"></canvas><button id="spea
    const files=fs.readdirSync(path.join(root,'void-runner/face-patches')).filter(f=>f.endsWith('.json'));
    const cast=await p.evaluate(async files=>{
     const engine=new BABYLON.Engine(document.querySelector('canvas'),true),scene=new BABYLON.Scene(engine);
+    await VoidLipSync.checkAssignments({encounters:[{cast:[{id:'qa-fish',model:'npc-fish'}]}]});
     const results=[];
     for(const file of files){
      const id=file.slice(0,-5),src='assets/models/crowd/'+id+'.glb';

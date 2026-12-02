@@ -63,5 +63,5 @@
   const key=imports[Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('')];
   return key?prepare(buffer,new URL(key,base)):buffer;
  }
- if(typeof module==='object'&&module.exports)module.exports={apply};else root.VoidFacePatches={prepare,prepareImport};
+ if(typeof module==='object'&&module.exports)module.exports={apply};else root.VoidFacePatches={prepare,prepareImport,assetFile(model){const f=Object.values(imports).find(name=>name===model+'.glb'||name===model+'.vrpak');return f?'assets/models/crowd/'+f:null;}};
 })(globalThis);

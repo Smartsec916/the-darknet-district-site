@@ -132,6 +132,37 @@ function cinematic(node,model,el){
  attach().catch(()=>{});
  return ()=>{stopped=true;controller.abort();release?.();};
 }
-const api={cinematic,start,bind,resolve,inspect,pose,preferences,configure,animate};
+function assignedModels(content={}){
+ const characters=new Map((root.VoidDistrictPeople?.npcs?.()||[]).map(c=>[c.id,c.model]));
+ for(const [id,c] of Object.entries(content.characters||{}))if(c?.model)characters.set(id,c.model);
+ const result=new Map();
+ function include(id,model){if(typeof id!=='string')return;model=model||characters.get(id);
+  if(typeof model==='string'&&model!=='marker')result.set(id,model);}
+ function scene(value){
+  if(!value||typeof value!=='object')return;
+  for(const member of Array.isArray(value.cast)?value.cast:[])include(member.id,member.model);
+  for(const key of ['who','speaker','npc','giver'])include(value[key]);
+  for(const child of Object.values(value))if(typeof child==='object')scene(child);
+ }
+ scene(content.trees);scene(content.encounters);
+ for(const [id,c] of Object.entries(content.characters||{}))if(c?.companionProfile)include(id,c.model);
+ return result;
+}
+async function checkAssignments(content,previous){
+ const existing=assignedModels(previous||{}),next=assignedModels(content),checked=new Set();
+ const pending=[...next].filter(([id,model])=>existing.get(id)!==model);
+ if(!pending.length)return;
+ const B=root.BABYLON,engine=new B.NullEngine(),scene=new B.Scene(engine);
+ try{for(const [id,model] of pending){
+  if(checked.has(model))continue;
+  const file=root.VoidFacePatches?.assetFile(model)||root.VoidPixelNeon?.modelFile?.(model)||root.VoidMadeNPCs?.fileOf(model)||'assets/models/crowd/'+model+'.glb';
+  const container=await root.VoidAssets.loadContainer({src:file},scene,null,'speech-check:'+model);
+  try{const rig=inspect({getChildMeshes:()=>container.meshes});
+   if(rig.kind==='unrigged')throw Error(id+' ('+model+') needs facial controls before publication. Open the NPC Importer to prepare or replace its speech rig.');
+  }finally{container.dispose();}
+  checked.add(model);
+ }}finally{scene.dispose();engine.dispose();}
+}
+const api={assignedModels,checkAssignments,cinematic,start,bind,resolve,inspect,pose,preferences,configure,animate};
 if(typeof module==='object'&&module.exports)module.exports=api;else root.VoidLipSync=api;
 })(globalThis);
