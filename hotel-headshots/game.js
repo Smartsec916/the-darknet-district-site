@@ -37,7 +37,7 @@
   const count=Math.round(map.theme.count*R.DIFFICULTIES[run.difficulty].count);
   const specs=saved?.npcs||R.residents(map,count).map(s=>({...s,resistance:100+index*12+(s.id%3)*10,retreat:false,speed:(1.35+index*.55+(s.id%4)*.25)*R.DIFFICULTIES[run.difficulty].speed}));
   npcs=specs.map(s=>({...s,view:art.person(s.id,s.x,s.z,s.style),state:s.retreat?'retreat':s.activity,route:[],repath:s.id*.07,attack:1,alert:0,shield:0,lastSeen:null,search:0,target:null}));
-  for(const n of npcs){if(['sleep','waking'].includes(n.activity))n.view.node.rotation.y=map.rooms[n.room].facing<0?Math.PI:0;n.view.activity={kind:n.activity,progress:n.activity==='waking'?1-n.wakeRemaining/n.wakeDuration:n.activity==='rising'?n.rise||0:n.climb||0};}
+  for(const n of npcs){if(['sleep','waking'].includes(n.activity))n.view.node.rotation.y=map.rooms[n.room].facing<0?Math.PI:0;n.view.activity={kind:n.activity,railX:R.world(map.pool.edge[0])-.95,centerZ:R.world(map.pool.edge[1]),progress:n.activity==='waking'?1-n.wakeRemaining/n.wakeDuration:n.activity==='rising'?n.rise||0:n.climb||0};}
   if(index===0){receptionist=art.person(-1,R.world(map.receptionNPC[0]),R.world(map.receptionNPC[1]),1,true);art.sign('WELCOME / RECEPTION',[R.world(map.reception[0]),2.8,R.world(map.reception[1])],3,.45);}
   if(attract){art.camera.position.copyFromFloats(R.world(15),1.72,R.world(2));yaw=.55;art.camera.rotation.y=yaw;}else{toast('FLOOR '+(index+1)+' · '+map.theme.subtitle,4);updateHud();}
  }
@@ -91,9 +91,22 @@
    if(['swim','exit-pool','climb'].includes(n.activity)){
     if(n.activity==='swim'&&(R.inside(map.pool.zone,p)||n.retreat||n.alert>0))n.activity='exit-pool';
     if(n.activity==='swim'){const a=R.world(map.pool.bounds[0]+1),b=R.world(map.pool.bounds[2]-1),t=ambientTime*.28+n.id;pos.x=a+(Math.sin(t)+1)*.5*(b-a);pos.z=R.world(27)+(n.id%2?-.6:.6);n.view.node.rotation.y=Math.cos(t)>0?Math.PI/2:-Math.PI/2;}
-    if(n.activity==='exit-pool'){const ex=R.world(map.pool.edge[0])-.95,ez=R.world(map.pool.edge[1]),dx=ex-pos.x,dz=ez-pos.z,d=Math.hypot(dx,dz);n.view.node.rotation.y=Math.atan2(dx,dz)+Math.PI;const step=Math.min(d,dt*1.5);if(d>.03){pos.x+=dx/d*step;pos.z+=dz/d*step;}if(d<.1&&!npcs.some(other=>other!==n&&other.activity==='climb')){n.activity='climb';n.climb=0;}}
-    if(n.activity==='climb'){n.climb=Math.min(1,(n.climb||0)+dt/1.4);const edge=R.world(map.pool.edge[0])-.95;pos.x=edge+(R.world(map.pool.exit[0])-edge)*n.climb;pos.z=R.world(map.pool.exit[1]);if(n.climb===1){pos.x=R.world(map.pool.exit[0]);pos.z=R.world(map.pool.exit[1]);n.activity=run.paid||n.retreat?'active':'idle';n.state=n.retreat?'retreat':run.paid?'chase':'idle';n.repath=0;}}
-    n.state=n.activity;n.view.activity={kind:n.activity,progress:n.climb||0};n.view.animate(dt,0,false);if(n.activity!=='active')continue;
+    const railX=R.world(map.pool.edge[0])-.95,centerZ=R.world(map.pool.edge[1]);
+    if(n.activity==='exit-pool'){
+     const busy=npcs.some(other=>other!==n&&other.activity==='climb');
+     const dx=railX-.42-(busy?1:0)-pos.x,dz=centerZ-pos.z,d=Math.hypot(dx,dz);
+     if(d>.03){const step=Math.min(d,dt*1.5);pos.x+=dx/d*step;pos.z+=dz/d*step;
+      const turn=Math.atan2(dx,dz)+Math.PI-n.view.node.rotation.y;n.view.node.rotation.y+=Math.atan2(Math.sin(turn),Math.cos(turn))*Math.min(1,dt*8);}
+     if(d<.06&&!busy){n.activity='climb';n.climb=0;}
+    }
+    if(n.activity==='climb'){
+     n.climb=Math.min(1,(n.climb||0)+dt/4.1);const t=n.climb;
+     const plant=Math.max(0,Math.min(1,(t-.42)/.28)),stride=Math.max(0,(t-.70)/.30);
+     const grip=Math.min(1,t/.22),settle=grip*grip*(3-2*grip);
+     pos.x=railX-.42+.33*settle+.66*plant*plant*(3-2*plant)+(R.world(map.pool.exit[0])-railX-.57)*stride;
+     pos.z=centerZ+.12*settle*(1-stride);n.view.node.rotation.y=-Math.PI/2;
+     if(n.climb===1){pos.x=R.world(map.pool.exit[0]);pos.z=R.world(map.pool.exit[1]);n.activity=run.paid||n.retreat?'active':'idle';n.state=n.retreat?'retreat':run.paid?'chase':'idle';n.repath=0;}}
+    n.state=n.activity;n.view.activity={kind:n.activity,progress:n.climb||0,railX,centerZ};n.view.animate(dt,n.activity==='climb'&&n.climb>.70?1.8:0,false);if(n.activity!=='active')continue;
    }
    if(n.retreat&&['sleep','waking'].includes(n.activity)){pos.x=R.world(room.bedside[0]);pos.z=R.world(room.bedside[1]);n.activity='active';}
    n.view.activity={kind:'stand'};
