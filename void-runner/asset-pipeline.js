@@ -133,8 +133,9 @@
     }
     await loadPlugin(task);
     task?.check();
-    const container = packed || def.localBuffer || source!==url.href
-      ? await BABYLON.SceneLoader.LoadAssetContainerAsync('', new Uint8Array(buffer), scene, null, '.glb')
+    const prepared=root.VoidFacePatches?await root.VoidFacePatches.prepare(buffer,url):buffer;
+    const container = prepared!==buffer || packed || def.localBuffer || source!==url.href
+      ? await BABYLON.SceneLoader.LoadAssetContainerAsync('', new Uint8Array(prepared), scene, null, '.glb')
       : await BABYLON.SceneLoader.LoadAssetContainerAsync(url.href.slice(0, url.href.lastIndexOf('/') + 1), url.href.slice(url.href.lastIndexOf('/') + 1), scene);
     if(task?.signal.aborted){container.dispose();task.check();}
     // When a model finishes loading, the glTF loader raises every material in the scene to one light slot per

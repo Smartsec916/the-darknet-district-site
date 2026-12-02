@@ -179,7 +179,7 @@ for o in list(meshes):
     keep = set(part.get('shapeKeys', []))
     if keys:
         for kb in list(keys.key_blocks)[1:]:
-            if kb.name not in keep:
+            if kb.name not in keep and not kb.name.lower().startswith(('viseme', 'vrc.v_', 'vrc_v_', 'mouth', 'jawopen', 'eye_blink', 'eyeblink')):
                 o.shape_key_remove(kb)
         if len(o.data.shape_keys.key_blocks) == 1:
             o.shape_key_remove(o.data.shape_keys.key_blocks[0])

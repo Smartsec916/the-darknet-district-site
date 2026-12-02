@@ -28,7 +28,7 @@
   function ensureEdit(){if(recording)throw Error('Stop the recording before editing.');}
   async function open(){ensureEdit();const problem=C.validate(p);if(problem)throw Error(problem);close();const version=loadId;note(p.place==='Gameplay tab'?'Choose the gameplay tab to record.':'Loading scene…');
    const v=await root.VoidCinemaRenderer.create(preview,p,note);if(!valid()||version!==loadId){v.dispose();return;}viewer=v;fields();note('Preview ready.');}
-  function prop(obj,name,value){const before=obj[name];obj[name]=value;const problem=C.validate(p);if(problem){obj[name]=before;throw Error(problem);}if(name==='start'||name==='duration')arrangeTimeline();}
+  function prop(obj,name,value){if(name==='src')delete obj.speech;const before=obj[name];obj[name]=value;const problem=C.validate(p);if(problem){obj[name]=before;throw Error(problem);}if(name==='start'||name==='duration')arrangeTimeline();}
   function heading(){head.replaceChildren();
    const pick=box(head,'Saved project',key,Object.entries(projects).map(([value,proj])=>({value,name:proj.name})),value=>{close();key=value;p=structuredClone(projects[key]);selected=p.clips[0]?.id;render();});
    if(!projects[key])pick.append(new Option(p.name+' (unsaved)',key,true,true));
@@ -45,7 +45,7 @@
    box(head,'Lighting hour',p.hour??21,Array.from({length:24},(_,h)=>({value:h,name:String(h).padStart(2,'0')+'00'})),v=>prop(p,'hour',v));
    if(p.place==='Blackrock camera feed')box(head,'Mission camera sequence',p.feed||'',[{value:'',name:'Original Blackrock sequence'},...feeds().map(f=>({value:f.id,name:f.name}))],v=>{if(v)p.feed=v;else delete p.feed;close();});
    button(head,'Save private project',async()=>{ensureEdit();if(busy)return;const problem=C.validate(p);if(problem)throw Error(problem);
-    busy=true;try{const next={...projects,[key]:structuredClone(p)},r=await request({revision,projects:next});revision=r.revision;projects=next;heading();note('Private project saved.');}finally{busy=false;}});
+    busy=true;try{await prepareDialogue();const next={...projects,[key]:structuredClone(p)},r=await request({revision,projects:next});revision=r.revision;projects=next;heading();note('Private project saved.');}finally{busy=false;}});
    button(head,'Duplicate project',()=>{ensureEdit();key=crypto.randomUUID();p=structuredClone(p);p.name+=' copy';close();render();});
    button(head,'Export project JSON',()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(p,null,2)],{type:'application/json'})),a=node('a');a.download='void-runner-cinematic.json';a.href=url;a.click();setTimeout(()=>URL.revokeObjectURL(url),5000);});
    const l=node('label','Import project JSON '),input=node('input');input.type='file';input.accept='.json';input.onchange=async()=>{try{ensureEdit();const file=input.files[0];if(!file||file.size>600000)throw Error('Choose a project smaller than 600 KB.');const next=JSON.parse(await file.text()),error=C.validate(next);if(error)throw Error(error);close();key=crypto.randomUUID();p=next;selected=p.clips[0]?.id;render();}catch(e){note(e);}};l.append(input);head.append(l);
@@ -81,10 +81,17 @@
    arrangeTimeline();
   }
   const labels={start:'Start time',duration:'Duration',mode:'Camera mode',x:'Start X',y:'Start Y',z:'Start Z',toX:'End X',toY:'End Y',toZ:'End Z',targetX:'Look at X',targetY:'Look at Y',targetZ:'Look at Z',yaw:'Yaw (degrees)',pitch:'Tilt (degrees)',fov:'Field of view (degrees)',zoom:'Zoom',shake:'Camera shake',easing:'Movement easing',focus:'Focus distance (0 disables depth of field)',brightness:'Light intensity',fog:'Fog density',color:'Color',clip:'Animation clip',src:'Recording',text:'Overlay text',volume:'Volume',offset:'Recording trim start',kind:'Transition'};
+  async function prepareDialogue(){
+   if(p.clips.some(c=>c.track==='Dialogue'&&c.src)&&p.actor!=='none'&&p.actor!=='saved-player')
+    await root.VoidLipSync?.checkAssignments({encounters:[{cast:[{id:p.actor,model:p.actor}]}]});
+   for(const c of p.clips)await root.VoidVoiceImports.cinemaSpeech(c,p.actor);
+  }
   function fields(){edit.replaceChildren();const c=p.clips.find(c=>c.id===selected);if(!c)return;edit.append(node('legend',c.track+' clip'));
-   for(const [k,v] of Object.entries(c)){if(['id','track'].includes(k))continue;
+   for(const [k,v] of Object.entries(c)){if(['id','track','speech'].includes(k))continue;
     const opts=k==='mode'?C.modes:k==='easing'?['Linear','Smooth']:k==='kind'?['Fade in','Fade out']:k==='clip'&&viewer?.animations.length?viewer.animations:k==='src'?['',...audioFiles,...(root.VoidSoundStudio?.project.assets||[]).map(a=>({name:a.name,value:a.src}))]:null;
-    const input=box(edit,labels[k]||k,v,opts,n=>prop(c,k,n));if(k==='color')input.type='color';}
+    const input=box(edit,labels[k]||k,v,opts,n=>{prop(c,k,n);if(k==='src'&&c.track==='Dialogue')fields();});if(k==='color')input.type='color';}
+   if(c.track==='Dialogue'&&c.src&&p.actor!=='none'){const badge=node('small','Generating Lip Sync');edit.append(badge);
+    root.VoidVoiceImports.cinemaSpeech(c,p.actor).then(()=>badge.textContent='Lip Sync Ready').catch(e=>{badge.textContent='Generation Failed';badge.title=e.message;});}
    button(edit,'Duplicate clip',()=>{ensureEdit();const copy={...c,id:C.clip(c.track).id,start:c.start+c.duration};if(copy.start+copy.duration>600)throw Error('Clip exceeds ten minutes.');p.clips.push(copy);selected=copy.id;timeline();fields();});
    button(edit,'Remove clip',()=>{ensureEdit();p.clips=p.clips.filter(row=>row!==c);selected=p.clips[0]?.id;timeline();fields();});
   }
@@ -98,7 +105,7 @@
   scrub.oninput=()=>{if(viewer&&!recording){viewer.pause();viewer.seek(Number(scrub.value));}};
   const formats=C.formats(),selector=box(transport,'Recording format',formats[0]||'',formats,()=>{});
   const rec=button(transport,'Record timeline',async()=>{if(recording)return;const v=ready();recording=true;note('Recording…');
-   try{const r=await v.exportVideo(selector.value);if(!valid()||viewer!==v)return;
+   try{await prepareDialogue();const r=await v.exportVideo(selector.value);if(!valid()||viewer!==v)return;
     const link=node('a','Download '+r.extension.toUpperCase());link.href=r.url;link.download=(p.name.replace(/[^a-z0-9_-]/gi,'-')||'cinematic')+'.'+r.extension;links.replaceChildren(link);note('Recording ready · '+Math.ceil(r.blob.size/1024)+' KiB.');}finally{recording=false;}});
   rec.disabled=!formats.length;if(!formats.length)note('Video recording is unavailable in this browser.');
   render();timer=setInterval(()=>{if(!viewer)return;scrub.value=viewer.time;clock.value=viewer.time.toFixed(2)+' / '+C.span(p).toFixed(2)+' s';},100);
