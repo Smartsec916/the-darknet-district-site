@@ -517,6 +517,312 @@
       "speaker": "riva-lux",
       "text": "Thanks for making my evening interesting.",
       "tags": "playfully"
+    },
+    {
+      "id": "riva_position_intro_1",
+      "speaker": "riva-lux",
+      "text": "So, top or bottom? I'll let you decide.",
+      "tags": "flirty"
+    },
+    {
+      "id": "riva_position_intro_2",
+      "speaker": "riva-lux",
+      "text": "Do you like taking charge, or should I?",
+      "tags": "playfully"
+    },
+    {
+      "id": "riva_position_intro_3",
+      "speaker": "riva-lux",
+      "text": "Time to find out how adventurous you are.",
+      "tags": "giggles"
+    },
+    {
+      "id": "riva_position_intro_4",
+      "speaker": "riva-lux",
+      "text": "You look like someone who enjoys being in control. Am I wrong?",
+      "tags": "teasing"
+    },
+    {
+      "id": "riva_position_intro_5",
+      "speaker": "riva-lux",
+      "text": "Don't worry. Neither option requires a fucking subscription.",
+      "tags": "sarcastically"
+    },
+    {
+      "id": "riva_position_intro_6",
+      "speaker": "riva-lux",
+      "text": "Feeling bossy tonight, sweetheart?",
+      "tags": "mischievously"
+    },
+    {
+      "id": "riva_position_intro_7",
+      "speaker": "riva-lux",
+      "text": "Probably the easiest decision you'll make in NeoChinatown.",
+      "tags": "laughs"
+    },
+    {
+      "id": "riva_position_intro_8",
+      "speaker": "riva-lux",
+      "text": "Your choice, trouble.",
+      "tags": "flirty"
+    },
+    {
+      "id": "riva_position_intro_9",
+      "speaker": "riva-lux",
+      "text": "I could flip a credit chip if you're having difficulty deciding.",
+      "tags": "playfully"
+    },
+    {
+      "id": "riva_position_intro_10",
+      "speaker": "riva-lux",
+      "text": "Come on. This isn't a character creation screen.",
+      "tags": "teasing"
+    },
+    {
+      "id": "riva_react_top_1",
+      "speaker": "riva-lux",
+      "text": "Oh, you're the confident type. I like that.",
+      "tags": "flirty"
+    },
+    {
+      "id": "riva_react_top_2",
+      "speaker": "riva-lux",
+      "text": "Someone likes being in charge.",
+      "tags": "giggles"
+    },
+    {
+      "id": "riva_react_top_3",
+      "speaker": "riva-lux",
+      "text": "Well, look who's feeling adventurous.",
+      "tags": "playfully"
+    },
+    {
+      "id": "riva_react_top_4",
+      "speaker": "riva-lux",
+      "text": "Bossy, aren't we?",
+      "tags": "teasing"
+    },
+    {
+      "id": "riva_react_top_5",
+      "speaker": "riva-lux",
+      "text": "I had a feeling you'd pick that.",
+      "tags": "laughs"
+    },
+    {
+      "id": "riva_react_top_6",
+      "speaker": "riva-lux",
+      "text": "Alright, superstar. Impress me.",
+      "tags": "mischievously"
+    },
+    {
+      "id": "riva_react_bottom_1",
+      "speaker": "riva-lux",
+      "text": "Oh, you want me to take charge? Interesting.",
+      "tags": "confidently"
+    },
+    {
+      "id": "riva_react_bottom_2",
+      "speaker": "riva-lux",
+      "text": "Excellent choice, sweetheart.",
+      "tags": "giggles"
+    },
+    {
+      "id": "riva_react_bottom_3",
+      "speaker": "riva-lux",
+      "text": "Finally, someone who appreciates my initiative.",
+      "tags": "playfully"
+    },
+    {
+      "id": "riva_react_bottom_4",
+      "speaker": "riva-lux",
+      "text": "Well, aren't you trusting?",
+      "tags": "teasing"
+    },
+    {
+      "id": "riva_react_bottom_5",
+      "speaker": "riva-lux",
+      "text": "I knew you'd be trouble.",
+      "tags": "laughs"
+    },
+    {
+      "id": "riva_react_bottom_6",
+      "speaker": "riva-lux",
+      "text": "Careful. I might let this go to my head.",
+      "tags": "mischievously"
+    },
+    {
+      "id": "riva_private_1",
+      "speaker": "riva-lux",
+      "text": "I'm definitely glad I stopped you.",
+      "tags": "giggles"
+    },
+    {
+      "id": "riva_private_2",
+      "speaker": "riva-lux",
+      "text": "You're a very attractive distraction.",
+      "tags": "flirty"
+    },
+    {
+      "id": "riva_private_3",
+      "speaker": "riva-lux",
+      "text": "Imagine putting this in your mission log.",
+      "tags": "laughs"
+    },
+    {
+      "id": "riva_private_4",
+      "speaker": "riva-lux",
+      "text": "Best questionable decision I've made this week.",
+      "tags": "playfully"
+    },
+    {
+      "id": "riva_private_5",
+      "speaker": "riva-lux",
+      "text": "And people say there's nothing to do in NeoChinatown.",
+      "tags": "sarcastically"
+    },
+    {
+      "id": "riva_private_6",
+      "speaker": "riva-lux",
+      "text": "This beats spending another evening playing Hotel Headshots.",
+      "tags": "amused"
+    },
+    {
+      "id": "riva_private_7",
+      "speaker": "riva-lux",
+      "text": "You're going to make me late for absolutely nothing.",
+      "tags": "teasing"
+    },
+    {
+      "id": "riva_private_8",
+      "speaker": "riva-lux",
+      "text": "Don't get too attached. I'm terrible at remembering birthdays.",
+      "tags": "giggles"
+    },
+    {
+      "id": "riva_private_9",
+      "speaker": "riva-lux",
+      "text": "Achievement unlocked: Questionable Judgment.",
+      "tags": "laughs"
+    },
+    {
+      "id": "riva_private_10",
+      "speaker": "riva-lux",
+      "text": "You're making it very difficult to behave myself.",
+      "tags": "flirty"
+    },
+    {
+      "id": "riva_private_11",
+      "speaker": "riva-lux",
+      "text": "I wonder if the Function considers flirting an unauthorized transaction.",
+      "tags": "sarcastically"
+    },
+    {
+      "id": "riva_private_12",
+      "speaker": "riva-lux",
+      "text": "You're considerably more charming than the last person who knocked on my door.",
+      "tags": "playfully"
+    },
+    {
+      "id": "riva_private_13",
+      "speaker": "riva-lux",
+      "text": "Maybe I should go outside more often.",
+      "tags": "giggles"
+    },
+    {
+      "id": "riva_private_14",
+      "speaker": "riva-lux",
+      "text": "Five stars. Would abandon my evening plans again.",
+      "tags": "amused"
+    },
+    {
+      "id": "riva_after_1",
+      "speaker": "riva-lux",
+      "text": "Well, that was certainly worth leaving the apartment for.",
+      "tags": "satisfied"
+    },
+    {
+      "id": "riva_after_2",
+      "speaker": "riva-lux",
+      "text": "See? Sometimes talking to strangers pays off.",
+      "tags": "giggles"
+    },
+    {
+      "id": "riva_after_3",
+      "speaker": "riva-lux",
+      "text": "No strings, no contracts, no recurring payments.",
+      "tags": "playfully"
+    },
+    {
+      "id": "riva_after_4",
+      "speaker": "riva-lux",
+      "text": "Don't worry. I'm not going to send you a customer satisfaction survey.",
+      "tags": "laughs"
+    },
+    {
+      "id": "riva_after_5",
+      "speaker": "riva-lux",
+      "text": "You're a pleasant little memory, sweetheart.",
+      "tags": "flirty"
+    },
+    {
+      "id": "riva_after_6",
+      "speaker": "riva-lux",
+      "text": "Now back to our regularly scheduled corporate dystopia.",
+      "tags": "sarcastically"
+    },
+    {
+      "id": "riva_after_7",
+      "speaker": "riva-lux",
+      "text": "Try not to look too pleased with yourself when you leave.",
+      "tags": "teasing"
+    },
+    {
+      "id": "riva_after_8",
+      "speaker": "riva-lux",
+      "text": "If anyone asks, we were discussing faction politics.",
+      "tags": "giggles"
+    },
+    {
+      "id": "riva_after_9",
+      "speaker": "riva-lux",
+      "text": "Well, that's one way to spend an evening without spending credits.",
+      "tags": "laughs"
+    },
+    {
+      "id": "riva_after_10",
+      "speaker": "riva-lux",
+      "text": "Don't go telling everybody I'm NeoChinatown's unofficial welcome committee.",
+      "tags": "playfully"
+    },
+    {
+      "id": "riva_after_11",
+      "speaker": "riva-lux",
+      "text": "Congratulations. You've completed a mission that doesn't pay shit.",
+      "tags": "sarcastically"
+    },
+    {
+      "id": "riva_after_12",
+      "speaker": "riva-lux",
+      "text": "Take care of yourself out there, trouble.",
+      "tags": "warmly"
+    },
+    {
+      "id": "riva_after_13",
+      "speaker": "riva-lux",
+      "text": "Now get out before I start charging rent.",
+      "tags": "mischievously"
+    },
+    {
+      "id": "riva_after_14",
+      "speaker": "riva-lux",
+      "text": "No refunds. No complaints. No fucking paperwork.",
+      "tags": "laughs"
+    },
+    {
+      "id": "riva_after_15",
+      "speaker": "riva-lux",
+      "text": "Thanks for making tonight a little less ordinary.",
+      "tags": "softly"
     }
   ],
   "nodes": [
@@ -863,13 +1169,199 @@
     {
       "id": "linger",
       "name": "Spend time with Riva",
-      "kind": "choice",
+      "kind": "cast",
       "edges": [
         {
-          "label": "Head home",
           "to": "bye"
         }
-      ]
+      ],
+      "speaker": "riva-lux",
+      "host": "riva-lux",
+      "waitForPlayer": false,
+      "exchanges": [
+        [
+          "riva_after_1"
+        ],
+        [
+          "riva_after_2"
+        ],
+        [
+          "riva_after_3"
+        ],
+        [
+          "riva_after_4"
+        ],
+        [
+          "riva_after_5"
+        ],
+        [
+          "riva_after_6"
+        ],
+        [
+          "riva_after_7"
+        ],
+        [
+          "riva_after_8"
+        ],
+        [
+          "riva_after_9"
+        ],
+        [
+          "riva_after_10"
+        ],
+        [
+          "riva_after_11"
+        ],
+        [
+          "riva_after_12"
+        ],
+        [
+          "riva_after_13"
+        ],
+        [
+          "riva_after_14"
+        ],
+        [
+          "riva_after_15"
+        ]
+      ],
+      "gathering": {
+        "positions": [
+          {
+            "name": "Top",
+            "hostMotion": "PgF",
+            "playerMotion": "PgM",
+            "reactions": [
+              [
+                "riva_react_top_1"
+              ],
+              [
+                "riva_react_top_2"
+              ],
+              [
+                "riva_react_top_3"
+              ],
+              [
+                "riva_react_top_4"
+              ],
+              [
+                "riva_react_top_5"
+              ],
+              [
+                "riva_react_top_6"
+              ]
+            ]
+          },
+          {
+            "name": "Bottom",
+            "hostMotion": "CowgirlF",
+            "playerMotion": "CowgirlM",
+            "reactions": [
+              [
+                "riva_react_bottom_1"
+              ],
+              [
+                "riva_react_bottom_2"
+              ],
+              [
+                "riva_react_bottom_3"
+              ],
+              [
+                "riva_react_bottom_4"
+              ],
+              [
+                "riva_react_bottom_5"
+              ],
+              [
+                "riva_react_bottom_6"
+              ]
+            ]
+          }
+        ],
+        "hosts": {
+          "riva-lux": [
+            [
+              "riva_7_2"
+            ]
+          ]
+        },
+        "introExchanges": [
+          [
+            "riva_position_intro_1"
+          ],
+          [
+            "riva_position_intro_2"
+          ],
+          [
+            "riva_position_intro_3"
+          ],
+          [
+            "riva_position_intro_4"
+          ],
+          [
+            "riva_position_intro_5"
+          ],
+          [
+            "riva_position_intro_6"
+          ],
+          [
+            "riva_position_intro_7"
+          ],
+          [
+            "riva_position_intro_8"
+          ],
+          [
+            "riva_position_intro_9"
+          ],
+          [
+            "riva_position_intro_10"
+          ]
+        ],
+        "positionExchanges": [
+          [
+            "riva_private_1"
+          ],
+          [
+            "riva_private_2"
+          ],
+          [
+            "riva_private_3"
+          ],
+          [
+            "riva_private_4"
+          ],
+          [
+            "riva_private_5"
+          ],
+          [
+            "riva_private_6"
+          ],
+          [
+            "riva_private_7"
+          ],
+          [
+            "riva_private_8"
+          ],
+          [
+            "riva_private_9"
+          ],
+          [
+            "riva_private_10"
+          ],
+          [
+            "riva_private_11"
+          ],
+          [
+            "riva_private_12"
+          ],
+          [
+            "riva_private_13"
+          ],
+          [
+            "riva_private_14"
+          ]
+        ]
+      }
     },
     {
       "id": "bye",

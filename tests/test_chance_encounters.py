@@ -54,6 +54,7 @@ class ChanceTests(unittest.TestCase):
     def test_no_strings_stay_upgrade_preserves_edited_draft_and_keeps_live_visit_open(self):
         from copy import deepcopy
         live = encounters.cast_seed('no-strings')
+        live['dialogue'] = [r for r in live['dialogue'] if not r['id'].startswith(('riva_position_intro_', 'riva_react_', 'riva_private_', 'riva_after_'))]
         live['nodes'] = [n for n in live['nodes'] if n['id'] != 'linger']
         banter = next(n for n in live['nodes'] if n['id'] == 'banter')
         banter['edges'] = [{'to': 'bye'}]

@@ -887,9 +887,14 @@
  async function bedGathering(run,settings){
   const hostName=id=>run.cast.get(id).name;
   const choices=settings.positions.map(p=>p.name);
+  const say=async exchanges=>{
+   if(exchanges?.length)await lines(run,'apartment-exchange','apartment-exchange',run.signal,announce,root.VoidChanceEncounter.castExchange(run.graph,{exchanges}));
+  };
+  await say(settings.introExchanges);
   let answer=await prompt(run,'Top or Bottom?',choices.concat('Leave'));
-  if(answer==='Leave')return;
+  if(answer==='Leave')return settings.introExchanges?false:undefined;
   let position=choices.indexOf(answer);
+  await say(settings.positions[position].reactions);
   const player=await model(run,'crowd:npc-hacker','assets/models/crowd/npc-hacker.glb',1.78);
   for(const mesh of player.made.getChildMeshes())mesh.visibility=0;
   const view={w:walker,scene:walkingLocation,anchor:{x:walker.x,y:walker.y,z:walker.z},head:joint(player,'head'),followBed:true};
@@ -949,14 +954,19 @@
   for(;;){
    const host=run.cast.get(run.host),routine=settings.positions[position];
    await attachBedMotions(run,host,run.host);
-   if(!onBed)await approach();
+   if(!onBed){await approach();if(settings.introExchanges)await say(settings.positionExchanges);}
    const blend=onBed?950:1250;
    playSelected(host,'bed-'+run.host+'-'+routine.hostMotion,true,1,blend);
    play(player,'bed-player-'+routine.playerMotion,true,1,blend);
    const origin=routine.hostMotion==='PgF'?{x:edge[0],y:edge[1],z:edge[2],yaw}:{x,y,z,yaw};
-   const observer=[...run.cast.values()].find(f=>f!==host),p=observer.parent.position;
+   const observer=[...run.cast.values()].find(f=>f!==host);
    // Each authored pair shares its origin. Its hip tracks supply the relative placement.
-   await move([host,player,observer],[origin,origin,{x:p.x,y:p.y,z:p.z,yaw:Math.atan2(origin.x-p.x,origin.z-p.z)}],blend);
+   const figures=[host,player],targets=[origin,origin];
+   if(observer){
+    const p=observer.parent.position;figures.push(observer);
+    targets.push({x:p.x,y:p.y,z:p.z,yaw:Math.atan2(origin.x-p.x,origin.z-p.z)});
+   }
+   await move(figures,targets,blend);
    if(routine.hostMotion==='PgF'){
     // Align the posed rigs in world space. Their scaled skeletons can put the heads
     // off the centreline even when their root transforms coincide.
@@ -974,26 +984,31 @@
    }
    onBed=true;
    const other=Object.keys(settings.hosts).find(id=>id!==run.host);
-   const change='Switch to '+hostName(other);
-   if(settings.spectator?.playlists?.[other]&&!observer.kneeling){
-    const down=observer.shared?.('floor-knees-down'),knees=observer.shared?.('floor-knees');
+   const change=other?'Switch to '+hostName(other):null;
+   if(settings.spectator?.playlists?.[other]&&observer&&!observer.kneeling){
+    const down=observer?.shared?.('floor-knees-down'),knees=observer?.shared?.('floor-knees');
     if(down){const clip=play(observer,down,false);await until(()=>!clip.isPlaying,run.signal);}
     if(knees){play(observer,knees);observer.kneeling=true;}
    }
    const listening=new AbortController(),cancel=()=>listening.abort();
    run.signal.addEventListener('abort',cancel,{once:true});
-   const section='pose_'+run.host+'_'+position;
+   const section='pose_'+run.host.replaceAll('-','_')+'_'+position;
    const sectionSounds=run.sounds.open(run.graph.sectionSounds?.[section]);
    const chatter=(async()=>{
     const selected=run.graph.dialogue.filter(row=>row.id.startsWith(section+'_'));
     if(selected.length)await lines(run,'pose-lines',section,listening.signal,announce,selected);
     await spectator(other,listening.signal);
    })().catch(e=>{if(!listening.signal.aborted)console.warn('Apartment dialogue:',e);});
-   try{answer=await prompt(run,hostName(run.host)+' · '+routine.name,[change,'Switch position','Leave'],'Leave');}
+   try{answer=await prompt(run,hostName(run.host)+' · '+routine.name,[change,'Switch position','Leave'].filter(Boolean),'Leave');}
    finally{cancel();run.signal.removeEventListener('abort',cancel);await chatter;sectionSounds(!run.signal.aborted);}
    if(answer==='Switch position'){
     position=1-position;
-    await lines(run,'visit-switch','visit-switch',run.signal,announce,root.VoidChanceEncounter.castExchange(run.graph,{exchanges:settings.positionExchanges}));
+    if(routine.reactions){
+     play(host,host.idle||'idle');play(player,'idle');
+     await move([host,player],[{x:edge[0],y:0,z:edge[2]-.4,yaw},{x:edge[0],y:0,z:edge[2]+.42,yaw}],750);
+     await say(settings.positionExchanges);
+     await say(settings.positions[position].reactions);
+    }else await say(settings.positionExchanges);
     continue;
    }
    play(host,host.idle||'idle',true,1,1000);play(player,'idle',true,1,1000);
@@ -1078,14 +1093,14 @@
    const action=host.shared?.(routine.hostMotion);
    if(!action)throw Error('The selected host is missing the '+routine.hostMotion+' animation.');
    playSelected(host,action);play(player,routine.playerMotion);
-   const down=observer.shared?.('floor-knees-down'),knees=observer.shared?.('floor-knees');
+   const down=observer?.shared?.('floor-knees-down'),knees=observer?.shared?.('floor-knees');
    if(down&&knees){
     const transition=play(observer,down,false);await until(()=>!transition.isPlaying,run.signal);
     play(observer,knees);observer.kneeling=true;
    }
    const other=hosts.find(id=>id!==run.host);
-   const change='Switch to '+run.cast.get(other).name;
-   const answer=await prompt(run,run.cast.get(run.host).name+' · '+positions[position],[change,'Switch position','Leave']);
+   const change=other?'Switch to '+run.cast.get(other).name:null;
+   const answer=await prompt(run,run.cast.get(run.host).name+' · '+positions[position],[change,'Switch position','Leave'].filter(Boolean));
    if(answer==='Leave'){
     play(player,'idle');
     if(host.idle)play(host,host.idle);
@@ -1161,7 +1176,7 @@
    if(run.graph.id==='no-strings'&&node.id==='invite')await meetPlayer(run,actor);
    if(node.host)run.host=node.host;
    if(node.visit)await visitCastHome(run,node.visit);
-   if(node.gathering)await castGathering(run,node.gathering);
+   if(node.gathering&&await castGathering(run,node.gathering)===false)return;
    const rows=root.VoidChanceEncounter.castExchange(run.graph,node);
    await lines(run,node.id,node.id,run.signal,announce,rows);
    return;
