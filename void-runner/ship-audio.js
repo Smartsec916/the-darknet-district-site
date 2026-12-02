@@ -79,6 +79,7 @@
     pistolDistant: [125,.17,'triangle',.06],
     pistolReload: [880,.09,'triangle',.04],
     pistolDry: [720,.035,'triangle',.035],
+    flagPickup: [1046.5,.34,'sine',.12],
     pistolHit: [88,.13,'triangle',.06],
     asteroidImpact: [62,.36,'triangle',.13],
     laser: [620, .08, 'sawtooth', .035],

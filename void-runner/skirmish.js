@@ -107,12 +107,14 @@
  function flagDistance(s,flag){return Math.hypot(s.player.x-flag.x,s.player.z-flag.z);}
  function flagHint(s){
   const distance=flagDistance(s,s.flags[s.carrying?0:1]);
+  if(s.carrying&&s.elapsed<s.flagAnnounceUntil)return 'EAST TEAM FLAG PICKED UP · RETURN TO BLUE WEST BASE';
   if(!s.carrying&&distance<=2.5)return '[F] PICK UP EAST FLAG';
-  return (s.carrying?'CARRYING FLAG · RETURN TO BLUE WEST BASE':'TAKE THE PINK EAST FLAG · F TO PICK UP')+' · '+VoidUnits.fmtDist(distance).toUpperCase();
+  return (s.carrying?'CARRYING EAST TEAM FLAG · RETURN TO BLUE WEST BASE':'TAKE THE PINK EAST FLAG · F TO PICK UP')+' · '+VoidUnits.fmtDist(distance).toUpperCase();
  }
  function takeFlag(s){
   if(s.status!=='active'||s.carrying||flagDistance(s,s.flags[1])>2.5)return;
-  s.carrying=true;s.flags[1].banner.setEnabled(false);refresh();
+  s.carrying=true;s.flagAnnounceUntil=s.elapsed+4;
+  s.flags[1].banner.setEnabled(false);VoidAudio.event('flagPickup');refresh();
  }
  function outcome(won){if(!match)return;const s=match,hostiles=s.enemies.filter(e=>e.zone==='hostile');s.status=won?'cleared':'defeated';keys.clear();document.exitPointerLock?.();hud.hidden=true;mode='skirmish-result';screen.classList.remove('hidden');const mins=Math.floor(s.elapsed/60),secs=String(Math.floor(s.elapsed%60)).padStart(2,'0');panel(village()?'CINDERWASH CROSSING':scenario()?'THREE-ZONE SKIRMISH':'FPS SKIRMISH',won?(s.flags?'FLAG CAPTURED · WEST TEAM WINS':village()?'WEST TEAM WINS':scenario()?'STRONGHOLD CLEARED':'THREE-SECTOR STATION CLEARED'):'SKIRMISH DEFEAT','<p>'+s.difficulty.toUpperCase()+' · '+hostiles.filter(e=>e.dead).length+'/'+hostiles.length+' hostiles defeated · '+mins+':'+secs+'</p><p>Campaign progress is unchanged.</p>',button('RESTART SKIRMISH','skirmish-restart')+button('SKIRMISH SETUP','skirmish-setup',true)+exitButton());verify(s.original);}
  function refresh(){if(!match||hud.hidden)return;const s=match,p=s.player,zone=currentZone(p),I=Z.INFO[zone],alive=s.enemies.filter(e=>!e.dead&&e.zone==='hostile'),next=alive.reduce((best,e)=>!best||Math.hypot(e.x-p.x,e.z-p.z)<Math.hypot(best.x-p.x,best.z-p.z)?e:best,null);hud.innerHTML='<div class="skirmish-vitals"><b style="color:'+I.colour+'">'+I.icon+' '+I.word+'</b><span>'+I.help+'</span><span>HEALTH '+Math.ceil(s.health)+'</span><span>WARD PISTOL '+s.ammo+' / '+s.reserve+(s.reload?' · RELOADING':'')+'</span></div><div class="skirmish-objective">'+(s.flags?flagHint(s):s.noticeUntil>s.elapsed?s.notice:alive.length+(village()?' EAST TEAM REMAINING':scenario()?(zone==='friendly'?' HOSTILES · LEAVE THE HANGAR THROUGH CUSTOMS':zone==='neutral'?' HOSTILES · FOLLOW THE CONCOURSE TO THE STRONGHOLD':' HOSTILES IN THE STRONGHOLD'):' HOSTILES REMAIN · TEST ALL THREE ZONES')+(next?' · NEAREST '+VoidUnits.fmtDist(Math.hypot(next.x-p.x,next.z-p.z)).toUpperCase():''))+'</div><div class="skirmish-controls">WASD MOVE · SHIFT RUN · C CROUCH · SPACE JUMP · 1 DRAW · RMB AIM · LMB FIRE · R RELOAD · ESC MENU</div>';}
