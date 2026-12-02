@@ -128,7 +128,7 @@
        signal.addEventListener('abort',silence,{once:true});
        const source=cast?.parent||(line.speaker==='lace'?run.lace?.parent:line.speaker==='kade'?run.actor?.parent:null);
        const output=root.VoidAudio?.worldOutput?.(bus.node,source);
-       try{await root.VoidVoiceClips.speak({characterId:line.speaker,text:line.text,bus:output?.node||bus.node,recording});}
+       try{await root.VoidVoiceClips.speak({characterId:line.speaker,text:line.text,bus:output?.node||bus.node,actor:source,recording});}
        finally{output?.dispose();signal.removeEventListener('abort',silence);}
       }else await delay(Math.max(1500,text.length*55),signal);
      }

@@ -43,11 +43,16 @@
  const imported=(who,text,ordinary)=>{const I=root.VoidVoiceImports;return I&&I.find?I.find(who,text,ordinary):null;};
  const importLine=(im,who)=>({id:'import:'+im.hash,speaker:manifest?.cast?.[im.who]||extraCast[im.who]?im.who:key(who,'').slice(0,-1),imported:im});
  function has(who,text,ordinary){return !!imported(who,text,ordinary)||lookup.has(key(who,text));}
+ const audioHashes=new WeakMap();
+ async function decoded(context,bytes){
+  const digest=root.crypto?.subtle?.digest('SHA-256',bytes).then(b=>Array.from(new Uint8Array(b),n=>n.toString(16).padStart(2,'0')).join('')).catch(()=>null);
+  const data=await context.decodeAudioData(bytes);if(digest)audioHashes.set(data,digest);return data;
+ }
  async function clip(context,line){
   if(cache.has(line.id))return cache.get(line.id);
-  if(line.imported){const data=await context.decodeAudioData(await root.VoidVoiceImports.load(line.imported));cache.set(line.id,data);if(cache.size>40)cache.delete(cache.keys().next().value);return data;}
+  if(line.imported){const data=await decoded(context,await root.VoidVoiceImports.load(line.imported));cache.set(line.id,data);if(cache.size>40)cache.delete(cache.keys().next().value);return data;}
   const response=await fetch(new URL(line.file,base));if(!response.ok)throw Error('Voice clip '+response.status);
-  const data=await context.decodeAudioData(await response.arrayBuffer());
+  const data=await decoded(context,await response.arrayBuffer());
   cache.set(line.id,data);if(cache.size>40)cache.delete(cache.keys().next().value);return data;
  }
  // Iris: ~95% natural. A faint short comb resonance, a soft high sheen and a tiny chorus; no vocoder.
@@ -109,11 +114,12 @@
   return {done,stop(){stopped=true;try{playing?.stop();}catch{}},get duration(){return duration;},get progress(){return startedAt===null||!duration?0:Math.min(1,(bus.context.currentTime-startedAt)/duration);}};
  }
  // seq: a clip still loading when the next line (or a cancel) comes is dropped instead of playing over it.
- function cancel(){seq++;clearTimeout(stopTimer);try{source?.stop();}catch{}try{source2?.stop();}catch{}source=null;source2=null;}
+ let stopFace=null;
+ function cancel(){stopFace?.();stopFace=null;seq++;clearTimeout(stopTimer);try{source?.stop();}catch{}try{source2?.stop();}catch{}source=null;source2=null;}
  // now: the line being said ({who, text, ended, endedAt}): a Comms call with recorded lines (personal-device.js) moves on when its line has been heard.
  let now=null;
  async function speak(o){const job={who:o&&o.characterId,text:o&&o.text,ended:false,endedAt:0};now=job;try{return await speakOne(o);}finally{job.ended=true;job.endedAt=performance.now();}}
- async function speakOne({characterId,text,bus,ordinary,recording}){
+ async function speakOne({characterId,text,bus,ordinary,recording,actor,faceToFace}){
   cancel();const mine=seq,im=recording||imported(characterId,text,ordinary),line=im?importLine(im,characterId):lookup.get(key(characterId,text));if(!line||!bus)throw Error('No recorded line');
   // The conversation's line this recording is for (scenes.js speakLine): told when it starts and ends, so a walking conversation moves on when it has been heard.
   const v=typeof speech!=='undefined'&&speech&&speech.lines[speech.index]?.text===text?speech.voice:null,play={};
@@ -130,7 +136,13 @@
   // Subtitles reveal in step with the recording.
   if(typeof speech!=='undefined'&&speech&&speech.lines[speech.index]?.text===text)speech.rate=Math.max(20,text.length/Math.max(.5,data.duration-.15));
   const ends=[new Promise(resolve=>{playing.onended=resolve;})];if(second)ends.push(new Promise(resolve=>{second.onended=resolve;}));
-  const t0=ctx.currentTime+.02,wall=performance.now()+20;playing.start(t0);if(second)second.start(t0+offset);
+  const t0=ctx.currentTime+.02,wall=performance.now()+20;playing.start(t0);
+  if(actor||faceToFace){
+   // Only the original Fish recording owns her face. A V1 dub never drives it.
+   const original=line.speaker!=='milked-fish'||Boolean(line.with)||line.language==='zh'||line.imported?.language==='zh';
+   stopFace=root.VoidLipSync?.start({node:actor,speaker:line.speaker,hash:audioHashes.get(data),source:playing,at:t0,original});
+  }
+  if(second)second.start(t0+offset);
   // what started when (ctx time and page time): the browser test checks the translator's offset from these
   const rec={primary:{id:line.id,speaker:line.speaker,...(line.imported?{imported:line.imported.src}:{}),gain:input.gain.value,at:t0,wall,duration:data.duration}};if(second)rec.secondary={id:pair.line.id,speaker:pair.line.speaker,gain:1,at:t0+offset,wall:wall+offset*1000,offset,duration:pair.data.duration,effect:effect2(pair)||null};
   played.push(rec);if(played.length>20)played.shift();
