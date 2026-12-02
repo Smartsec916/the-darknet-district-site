@@ -66145,7 +66145,7 @@
         "style": "container-regular",
         "number": 22,
         "x": 104.28,
-        "z": -243.6,
+        "z": -241.5,
         "family": "container"
       },
       "biz-avenue-n-13": {
@@ -69231,7 +69231,7 @@
       "spawn"
     ]
   },
-  "revision": "827bea3989ab32b2",
+  "revision": "4f24b0968f7fab9d",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -92054,7 +92054,7 @@
     "void-runner/apartment-build.js": "6db42f7a6df1d68df515a96fb79e14d000d9dc18e0c6d0654edba7c04ae8957a",
     "void-runner/apartment-editor.js": "f91fe6b31bf72056979202ed33f6e118cdff4d726e129c4cb11c97e01ac55bd2",
     "void-runner/apartment-integration.js": "7e9cecf63d311352de75d659f3d1affe6e7d58e8772270b196498fcd660df42d",
-    "void-runner/apartments.js": "812ebf7dcdfb67fd015f392b0617193709a50b99dd05f5c90c33ee35356eff1e",
+    "void-runner/apartments.js": "bc49a634c2782bce2b9b8e71cfda02023cd95bf7301f0db50aeb279d9cf35223",
     "void-runner/area-ambience.js": "c16cf52f8a00d04285b5221aa0eb5f7d39909b0ab201da8891006093e566d0f0",
     "void-runner/area-map.js": "f3f3872ab9d5fdbec33fbb2c84d673bfd14ff2f3af3f7c87a1452d230c0865ec",
     "void-runner/asset-endpoint.js": "08cc7eda8021d32c4e17b3c0d36f5ec29b2c09b4e7d3b3282ea1a5959c691581",
