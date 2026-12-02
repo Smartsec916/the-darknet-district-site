@@ -19,6 +19,8 @@
   {id:'os-smoke-2',x:36.2,z:-245.0,face:[44,-245],clips:['smoke','idle'],poor:true},{id:'os-lane-1',x:30,z:-245,face:[40,-245],clips:['idle'],poor:false},
   // a few who walk the gravel (x or z ping-pong between two points)
   {id:'os-walk-1',x:48,z:-236,to:[76,-236],clips:['walk','idle'],poor:true,walks:true},{id:'os-walk-2',x:70,z:-248.4,to:[49,-248.4],clips:['walk','idle'],poor:false,walks:true},{id:'os-walk-3',x:96,z:-244,to:[104,-244],clips:['walk','idle'],poor:true,walks:true}];
+ // The salvage lookout watches the east lane on every graphics setting.
+ const lookout={id:'os-salvage-lookout',x:94,z:-242,face:[89,-244],look:'npc-lookout',clips:['watch','idle'],poor:true};
  const TIER={low:1,medium:2,high:3,ultra:3},KEEP={low:7,medium:15,high:16,ultra:16};
  // The dull, faded, dirty colours of worn clothes (multiplied into the look's own colours): earth, ash, faded blue, rust, olive. A piece takes its own, so an outfit is mismatched.
  const WORN=[[.42,.38,.31],[.34,.35,.33],[.3,.34,.42],[.46,.32,.26],[.33,.36,.27],[.4,.4,.38]];
@@ -26,11 +28,13 @@
  const rng=seed=>{let a=seed>>>0;return()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296;};};
  function plan(quality='medium',clipsOf=()=>['idle'],seed=4127){const r=rng(seed),keep=KEEP[quality]||KEEP.medium,out=[];let deal=0;
   const list=quality==='low'?PEOPLE.filter((_,i)=>i%2===0||PEOPLE[i].poor&&i%3===0).slice(0,keep):PEOPLE.slice(0,keep);
-  for(const p of list){let look=null,clip=null;for(const want of p.clips){for(let i=0;i<CAST.length&&!look;i++){const c=CAST[(deal+i)%CAST.length];if((clipsOf(c)||[]).includes(want)){look=c;clip=want;deal+=i+1;}}if(look)break;}
+  for(const p of [...list,lookout]){
+   if(p===lookout){out.push({...p,clip:p.clips.find(c=>(clipsOf(p.look)||[]).includes(c))||'idle',yaw:Math.atan2(p.face[0]-p.x,p.face[1]-p.z),worn:WORN});continue;}
+   let look=null,clip=null;for(const want of p.clips){for(let i=0;i<CAST.length&&!look;i++){const c=CAST[(deal+i)%CAST.length];if((clipsOf(c)||[]).includes(want)){look=c;clip=want;deal+=i+1;}}if(look)break;}
    if(!look){look=CAST[deal++%CAST.length];clip='idle';}
    out.push({...p,look,clip,yaw:Math.atan2((p.face?p.face[0]-p.x:p.to[0]-p.x),(p.face?p.face[1]-p.z:p.to[1]-p.z)),worn:p.poor?WORN.map((_,i)=>WORN[(i+Math.floor(r()*WORN.length))%WORN.length]):null});}
   return out;}
- const api={CAST,PEOPLE,WORN,CLOTHES,GEAR,KEEP,plan};
+ const api={CAST:[...CAST,lookout.look],PEOPLE:[...PEOPLE,lookout],WORN,CLOTHES,GEAR,KEEP,plan};
  if(typeof module==='object'&&module.exports){module.exports=api;return;}
  // ---- the browser part ----
  function start({scene,parent,quality,instance,animate=root.VoidCrowd?.animate,player=()=>typeof walker!=='undefined'?walker:null}){
