@@ -396,6 +396,7 @@ def register_cast_seed(db, identity):
         record = dict(id=identity, draft=graph, live=graph, revision=1, liveRevision=1)
         if identity == 'no-strings':
             record['repeatabilityMigrated'] = True
+            record['lingerMigrated'] = True
         tx.set(ref, record)
     register(db.transaction())
 
@@ -424,6 +425,42 @@ def upgrade_no_strings_repeats(db):
     return upgrade(db.transaction())
 
 
+def upgrade_no_strings_linger(db):
+    """Hold the original flirt branch open. Preserve separately edited drafts and live branches."""
+    from firebase_admin import firestore
+    ref = refs(db).document('no-strings')
+    linger = next(n for n in cast_seed('no-strings')['nodes'] if n['id'] == 'linger')
+
+    @firestore.transactional
+    def upgrade(tx):
+        record = ref.get(transaction=tx).to_dict() or {}
+        if not record or record.get('lingerMigrated'):
+            return record
+        revision = record.get('revision', 0)
+        pending = revision != record.get('liveRevision')
+        changed = set()
+        for key in ('live', 'draft'):
+            nodes = (record.get(key) or {}).get('nodes', [])
+            by_id = {n['id']: n for n in nodes}
+            banter = by_id.get('banter', {})
+            if ('linger' not in by_id and 'bye' in by_id and banter.get('kind') == 'cast'
+                    and banter.get('edges') == [{'to': 'bye'}]
+                    and any(e['to'] == 'banter' for e in by_id.get('stay', {}).get('edges', []))):
+                banter['edges'] = [{'to': 'linger'}]
+                nodes.insert(nodes.index(by_id['bye']), linger)
+                changed.add(key)
+        if 'live' in changed:
+            revision += 1
+            record['liveRevision'] = revision
+            record['revision'] = revision + int(pending)
+        elif 'draft' in changed:
+            record['revision'] = revision + 1
+        record['lingerMigrated'] = True
+        tx.set(ref, record)
+        return record
+    return upgrade(db.transaction())
+
+
 def catalog(db, developer=False):
     entries = []
     known = set()
@@ -431,6 +468,8 @@ def catalog(db, developer=False):
         record = snapshot.to_dict()
         if record.get('id') == 'no-strings' and not record.get('repeatabilityMigrated'):
             record = upgrade_no_strings_repeats(db)
+        if record.get('id') == 'no-strings' and not record.get('lingerMigrated'):
+            record = upgrade_no_strings_linger(db)
         known.add(record.get('id'))
         for version in ('live', 'draft'):
             graph = record.get(version) or {}
@@ -499,6 +538,8 @@ def edit(db, user, body):
                 record.update(live=graph, liveRevision=revision)
         if body['id'] == 'no-strings':
             record['repeatabilityMigrated'] = True
+            if body['revision'] == 0 or action == 'delete':
+                record['lingerMigrated'] = True
         tx.set(ref, record)
         return record
     return write(db.transaction())

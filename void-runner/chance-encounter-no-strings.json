@@ -856,6 +856,17 @@
       ],
       "edges": [
         {
+          "to": "linger"
+        }
+      ]
+    },
+    {
+      "id": "linger",
+      "name": "Spend time with Riva",
+      "kind": "choice",
+      "edges": [
+        {
+          "label": "Head home",
           "to": "bye"
         }
       ]

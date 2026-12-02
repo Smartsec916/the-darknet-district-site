@@ -51,6 +51,22 @@ class ChanceTests(unittest.TestCase):
         self.db.data[ref.key]['live']['conditions']['repeatable'] = False
         self.assertFalse(encounters.upgrade_no_strings_repeats(self.db)['live']['conditions']['repeatable'])
 
+    def test_no_strings_stay_upgrade_preserves_edited_draft_and_keeps_live_visit_open(self):
+        from copy import deepcopy
+        live = encounters.cast_seed('no-strings')
+        live['nodes'] = [n for n in live['nodes'] if n['id'] != 'linger']
+        banter = next(n for n in live['nodes'] if n['id'] == 'banter')
+        banter['edges'] = [{'to': 'bye'}]
+        draft = deepcopy(live)
+        next(n for n in draft['nodes'] if n['id'] == 'banter')['edges'] = [{'to': 'end'}]
+        ref = encounters.refs(self.db).document('no-strings')
+        self.db.data[ref.key] = dict(id='no-strings', live=live, draft=draft, revision=8, liveRevision=6)
+        updated = encounters.upgrade_no_strings_linger(self.db)
+        self.assertEqual(updated['draft'], draft)
+        self.assertEqual(updated['live'], encounters.cast_seed('no-strings'))
+        self.assertGreater(updated['revision'], updated['liveRevision'])
+        self.assertEqual(encounters.upgrade_no_strings_linger(self.db), updated)
+
     def test_no_strings_decline_allows_exactly_one_eligible_roll(self):
         pos = dict(scene='sacramento', area='street', quarter='oldtown', x=38.5, z=-58.5)
         body = dict(id='no-strings', position=pos)
