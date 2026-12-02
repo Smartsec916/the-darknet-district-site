@@ -16,8 +16,8 @@ function list(){
    lines.push({...l,file:'extra/'+folder+'/'+l.id+'.mp3'});
  return lines;
 }
-async function bake(line,bytes,tmp){
- const input=path.resolve(audio,line.file);let source=input;
+async function bake(line,bytes,tmp,localInput){
+ const input=localInput||path.resolve(audio,line.file);let source=input;
  if(!bytes.subarray(0,128).includes(Buffer.from('vorbis'))&&!input.endsWith('.wav')){
   source=path.join(tmp,'voice.wav');await run(process.env.FFMPEG||'ffmpeg',['-v','error','-y','-i',input,'-ac','1','-ar','16000',source]);
  }
@@ -28,8 +28,17 @@ async function bake(line,bytes,tmp){
  return {lang,duration:metadata.duration,cues:mouthCues.map(c=>[Math.round(c.start*100),c.value])};
 }
 async function main(){
- fs.mkdirSync(dest,{recursive:true});const requested=process.argv.slice(2);
- const jobs=Map.groupBy(list().filter(l=>!requested.length||requested.includes(l.speaker)),l=>l.speaker);
+ fs.mkdirSync(dest,{recursive:true});const requested=process.argv.slice(2),sources=list(),flag=requested.indexOf('--published');
+ if(flag>=0){
+  const [,snapshot]=requested.splice(flag,2);
+  const data=read(snapshot),effects=new Set();
+  const lines=(data.encounters||[]).flatMap(g=>[...(g.dialogue||[]),...(g.savedActions||[]).flat()]);
+  for(const l of lines)for(const cue of l.soundCues||[])if(cue.src?.startsWith('imported:'))effects.add(cue.src.slice(9));
+  for(const l of lines){const r=l.recording;if(!r?.hash||effects.has(r.hash)||r.who!==l.speaker||!/^([a-f0-9]{64})$/.test(r.hash))continue;
+   if(l.speaker==='milked-fish'&&!/[\u3400-\u9fff]/u.test(l.text))continue;
+   sources.push({speaker:l.speaker,text:l.text,hash:r.hash});}
+ }
+ const jobs=Map.groupBy(sources.filter(l=>!requested.length||requested.includes(l.speaker)),l=>l.speaker);
  const queue=[...jobs].sort(([a],[b])=>Number(b==='milked-fish')-Number(a==='milked-fish'));
  let failed=0;
  async function worker(){
@@ -40,14 +49,22 @@ async function main(){
    const file=path.join(dest,speaker+'.json'),old=fs.existsSync(file)?read(file):{},bank={};
    for(const line of lines){
     try{
-     const bytes=fs.readFileSync(path.join(audio,line.file));
+     if(line.hash&&old[line.hash]){bank[line.hash]=old[line.hash];continue;}
+     let bytes,localInput;
+     if(line.hash){
+      const response=await fetch('https://the-darknet-district-site.onrender.com/api/void-runner/voice-clip/'+line.hash);
+      if(!response.ok)throw Error('Published voice HTTP '+response.status);
+      bytes=Buffer.from(await response.arrayBuffer());
+      if(crypto.createHash('sha256').update(bytes).digest('hex')!==line.hash)throw Error('Published voice checksum mismatch');
+      localInput=path.join(tmp,'published.audio');fs.writeFileSync(localInput,bytes);
+     }else bytes=fs.readFileSync(path.join(audio,line.file));
      const hash=crypto.createHash('sha256').update(bytes).digest('hex');
-     bank[hash]=bank[hash]||old[hash]||await bake(line,bytes,tmp);
+     bank[hash]=bank[hash]||old[hash]||await bake(line,bytes,tmp,localInput);
     }catch(e){failed++;console.error(speaker,line.file,(e.stderr||e.message).slice(-240));}
    }
    if(Object.keys(bank).length){const staged=file+'.'+process.pid+'.tmp';fs.writeFileSync(staged,JSON.stringify({...old,...bank})+'\n');fs.renameSync(staged,file);}
    console.log(speaker,Object.keys(bank).length,'tracks');
-  }}finally{for(const n of ['voice.wav','words.txt'])if(fs.existsSync(path.join(tmp,n)))fs.unlinkSync(path.join(tmp,n));fs.rmdirSync(tmp);}
+  }}finally{for(const n of ['voice.wav','words.txt','published.audio'])if(fs.existsSync(path.join(tmp,n)))fs.unlinkSync(path.join(tmp,n));fs.rmdirSync(tmp);}
  }
  await Promise.all(Array.from({length:4},worker));if(failed)process.exitCode=1;
 }

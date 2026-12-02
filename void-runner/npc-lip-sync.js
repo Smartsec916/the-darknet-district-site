@@ -113,7 +113,7 @@ function start({node,speaker,hash,source,at,original=true,imported=false}){
  let stopped=false,release;
  function stop(){if(stopped)return;stopped=true;release?.();source.removeEventListener('ended',stop);if(sessions.get(node)===stop)sessions.delete(node);}
  sessions.set(node,stop);source.addEventListener('ended',stop,{once:true});
- Promise.all([hash,imported?{}:bank(speaker)]).then(([key,tracks])=>{
+ Promise.all([hash,bank(speaker)]).then(([key,tracks])=>{
   const prepared=tracks[key]||root.VoidImportedSpeech?.track(root.VoidImportedSpeech.sequence(key),source.buffer.duration);
   if(!stopped&&prepared&&!node.isDisposed())release=animate(node,prepared,()=>source.context.currentTime-at,preferences(speaker));
  }).catch(()=>{stop();});

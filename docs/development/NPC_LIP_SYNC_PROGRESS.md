@@ -40,7 +40,7 @@ This inventory scans the shipped mission trees, mission log, VR companion regist
 | spectator-3 | Story | npc-casual-f | Eight speech shapes | 0 | Babylon eight-shape load passed; close-up pending |
 | spice | Packaged encounter, Published encounter | npc-upload-e8cb7dd3557be035cc730336fedb22c4 | Private build recipe | 54 | In-game close-up pending |
 | sterling | Packaged encounter, Published encounter | npc-sterling | Private build recipe | 41 | In-game close-up pending |
-| sugar | Packaged encounter, Published encounter | npc-upload-de5b081bd1b27ba3a6b88bd99d44d0aa | Private build recipe | 54 | In-game close-up pending |
+| sugar | Packaged encounter, Published encounter | npc-upload-de5b081bd1b27ba3a6b88bd99d44d0aa | Private build recipe | 64 | In-game close-up pending |
 | tacta | Published character | npc-tacta | Private build recipe | 71 | In-game close-up pending |
 | tea-associate-1 | Story | npc-office-m | Eight speech shapes | 3 | Babylon eight-shape load passed; close-up pending |
 | tea-associate-2 | Story | npc-executive | Eight speech shapes | 3 | Babylon eight-shape load passed; close-up pending |
@@ -50,7 +50,7 @@ This inventory scans the shipped mission trees, mission log, VR companion regist
 
 ## Recording coverage
 
-The bake produced 1975 speaker/hash entries across 49 banks. Fish has 11 Mandarin masters. Imported recordings use locally generated acoustic cues until a phonetic master is available.
+The bake produced 1985 speaker/hash entries across 49 banks. Fish has 11 Mandarin masters. Imported recordings use locally generated acoustic cues until a phonetic master is available.
 
 ## Outstanding validation
 
