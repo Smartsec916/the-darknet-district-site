@@ -69198,7 +69198,7 @@
       "spawn"
     ]
   },
-  "revision": "86bd0b2b46629790",
+  "revision": "3e2068b0c82c32b3",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -84275,37 +84275,43 @@
     },
     {
       "source": "void-runner/low-quay-court.js",
-      "line": 193,
+      "line": 238,
       "text": "['flux','Flux','Android','Opal says I count the beat out loud. Occupational hazard.'],",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/low-quay-court.js",
-      "line": 202,
+      "line": 247,
       "text": "['Still the best-looking person on the platform.','And you still know exactly what to say.']",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/low-quay-court.js",
-      "line": 405,
+      "line": 450,
       "text": "talk('',[{who:item.name,text:item.line,ambient:true}],()=>{visitorChat=null;resume();},'CLOSE');",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/low-quay.js",
-      "line": 501,
+      "line": 505,
       "text": "root.VoidRailPA?.say(phase,stopName(stop),{x:2,y:3,z});",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/low-quay.js",
-      "line": 505,
+      "line": 509,
       "text": "root.VoidRailPA?.say('departure',stopName(from),speaker);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/low-quay.js",
-      "line": 545,
+      "line": 538,
+      "text": "root.VoidRailPA?.say(servicePhase,'Low Quay',{x:16,y:3,z:284});",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/low-quay.js",
+      "line": 564,
       "text": "if(R.t>=R.dur-4&&!R.announced){R.announced=true;root.VoidRailPA?.say('approach',stopName(trainStop),speaker);}",
       "kind": "source-reference"
     },
@@ -85055,43 +85061,43 @@
     },
     {
       "source": "void-runner/menu.js",
-      "line": 14,
+      "line": 15,
       "text": "speech = null;",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/menu.js",
-      "line": 70,
+      "line": 93,
       "text": "speech,",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/menu.js",
-      "line": 81,
+      "line": 104,
       "text": "speech = snapshot.speech;",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/menu.js",
-      "line": 86,
+      "line": 109,
       "text": "if (speech) renderLine();",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/menu.js",
-      "line": 103,
+      "line": 126,
       "text": "return '<details><summary>Character voices</summary><p class=\"fine\">Automatic selection matches known voices to each character. If this device has no matching voice, dialogue stays subtitled. Choose a voice below to override it. Naturalness depends on voices installed on your device.</p>' + Object.entries(VoidStoryContent.characters).map(([id,c]) => '<label>'+escapeText(c.name)+'<select data-character-voice=\"'+id+'\"><option value=\"\">Automatic matching</option>'+voices.map(v=>'<option value=\"'+escapeText(v.voiceURI)+'\" '+(VoidAudio.voiceChoice(id)===v.voiceURI?'selected':'')+'>'+escapeText(v.name)+'</option>').join('')+'</select></label>').join('')+'</details>';",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/menu.js",
-      "line": 127,
+      "line": 150,
       "text": "`<section class=\"settings-panel\">${button('BACK','menu-back',true)}<h1 tabindex=\"-1\">Settings</h1><label>Guidance<input id=\"mission-guidance-setting\" type=\"checkbox\" aria-describedby=\"guidance-description\" ${globalThis.VoidGuidance.enabled(typeof state === 'undefined' ? null : state) ? 'checked' : ''}></label><p id=\"guidance-description\" class=\"fine\">Show mission hints and highlight the next control to click in yellow.</p>${[['music','Music volume'],['effects','Sound effects volume'],['ambient','Ambient volume'],['voice','Voice volume']].map(([id,label])=>`<label>${label}<input type=\"range\" min=\"0\" max=\"100\" step=\"1\" data-setting=\"${id}\" value=\"${Math.round(s[id]*100)}\"><output>${Math.round(s[id]*100)}</output></label>`).join('')}${button('KEYBINDINGS','menu-bindings')}${button(s.enabled?'MUTE ALL':'UNMUTE ALL','menu-mute',true)}<p class=\"fine\">Audio starts after interaction. Voices use this device’s speech engine. Set a category to zero to mute it.</p>${voiceSettingsHTML()}</section>`",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/menu.js",
-      "line": 148,
+      "line": 173,
       "text": "mode='menu';VoidMenu.returnTo=null;speech=null;VoidAudio.cancel();clearInput();walkingKeys.clear();document.exitPointerLock?.();{const pw=document.getElementById('pod-wake');if(pw)pw.hidden=true;}   /* leaving from inside a pod left the pod's strip lying over the main menu */",
       "kind": "source-reference"
     },
@@ -89327,37 +89333,37 @@
     },
     {
       "source": "void-runner/quay-freight-road.js",
-      "line": 226,
+      "line": 229,
       "text": "root.talkChoice([{who:item.worker?'Vanta Rose':'Freight terminal',text:message,silent:true}],choices,'QUAY FREIGHT',{menu:true,cancel:resume});",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/quay-freight-road.js",
-      "line": 230,
+      "line": 233,
       "text": "if(p)talk('',[{who:p.name,text:p.line,unvoiced:true}],resume,'BACK',p.role);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/quay-freight-road.js",
-      "line": 240,
+      "line": 243,
       "text": "talk('',[{who:'Fishing',text:result}],resume,'RETURN TO THE BANK');",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/quay-freight-road.js",
-      "line": 259,
+      "line": 265,
       "text": "if(start===null){start=performance.now();root.VoidRailPA?.say('departure',destination.next,speaker);}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/quay-freight-road.js",
-      "line": 263,
+      "line": 269,
       "text": "if(elapsed>=6000&&!approaching){approaching=true;root.VoidRailPA?.say('approach',destination.next,speaker);}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/quay-freight-road.js",
-      "line": 268,
+      "line": 274,
       "text": "if(walkingLocation?.id===to.to)root.VoidRailPA?.say('arrival',to.next,{x:to.spawn[0]+1,y:2.8,z:to.spawn[2]});",
       "kind": "source-reference"
     },
@@ -91530,7 +91536,7 @@
   ],
   "warnings": [],
   "sources": {
-    "void-runner/account.js": "d3dcf60d35d3bf880e7ca2d75380a0abcafd50a64cd91d2a58dc0baa103e31c5",
+    "void-runner/account.js": "66646eb8556dd509b1ca3a4f813861e532ef1b7e7ec7a380168b8488b2aff142",
     "void-runner/achievements.js": "5135c8857ba795e90b6151168c44eb1eb2a75b4a27a2a3536827b04aee4cb74f",
     "void-runner/ad-art.js": "95aa9edc5b00507726638fd58694cf0908e54011690a013bdeb3047f7ccd511b",
     "void-runner/ad-screens-data.js": "5b13747bea7f18ff550dbd856d84d262ecc7341ee1bef68a2db446b7f1e44e50",
@@ -91679,14 +91685,14 @@
     "void-runner/live-content.js": "54330fffffab87c30b8499cf168e9baf1392d500e3474b9e8f170e2a02279dad",
     "void-runner/loading.js": "3b1ce003609f717d0bb8bc7f75ed29408007bea0fdeb582fee24247e50440d94",
     "void-runner/local-progress.js": "a277ca2a7f3c54df324fbbb99052281699e10eebae4a81ffd38c362d0ad753d8",
-    "void-runner/low-quay-city.js": "77cb500840cec3bf6f0db608540c867955398ff83431b59ae1a16013bc747800",
+    "void-runner/low-quay-city.js": "4c1e0113ad0543214492300fe5d8583891d8d9853b641d472814bcc7b119fc99",
     "void-runner/low-quay-club.js": "af002d2f442d9bd4a7268a26bfa07ed68e497cc61eca5d7183e7b177d9656c94",
-    "void-runner/low-quay-court.js": "456088ebd10ecfc7cd77fd2641ddbd766d54af1a3509f300159083dda847a12c",
-    "void-runner/low-quay.js": "b3f4294def66fd2e1dc93045afe715044e41c14305c67b5c3e2f50d447147190",
+    "void-runner/low-quay-court.js": "beadf752edccd3adb33421e3b8c72479f5d31b0a6d4bd0bfc834c3a851f428a9",
+    "void-runner/low-quay.js": "0e34ff97736cfb9bc56e74ea0fe94d33bae09348c2a1cf5c227e94168d24bf5b",
     "void-runner/lucky-cat.js": "ffd9366d9a813a05c928d66364ba72ec702d670313dd926ba5e45539b73d1b03",
     "void-runner/main-story.js": "197538ece83d426bdee596c0c4ec03eab34c89dbfcfe392fad59be2e6636143c",
     "void-runner/menu-backdrop.js": "33b1d2c38a2c2f0efc1f2ce8d64d5135180f21ca38e19aa8cbea5b5b8f394e63",
-    "void-runner/menu.js": "91adaa9cfb2f70f7658de78ff8991789f1013ad0320aec3d9daee51ac87f951e",
+    "void-runner/menu.js": "b3815d1dc4fee83a7748fab07ba482000b888e51a6a07f07d4f81e3f6658edda",
     "void-runner/meridian-art.js": "8c37173337a1b4cfbc9164a5f7c5a62547eb9f93916abb2b9e036b5e2cbeb00b",
     "void-runner/meridian-interior-kit.js": "8ba96cf08df03ca3ae29397f5f71cbb20f4402195c6686ff120320ec81d1f846",
     "void-runner/meridian-interior.js": "a0689f98ce5713e84c4fd36d9ee5147a790837838dca04ca98b1fbc449354b1b",
@@ -91785,15 +91791,15 @@
     "void-runner/preparation.js": "488475633495762419719b2875b689feb9d29cf9db45239de74b34d04787c407",
     "void-runner/progression.js": "07a3023e2607df4cbb5c3ecdc9ad97d2f88cc59bd1f6cea1419421e2d678a574",
     "void-runner/prologue-integration.js": "4f9b1b8dd7b36b40569bc97eee05a78c0e8d767ab709d72b664439d81cbadb6c",
-    "void-runner/quay-boarding-ramps.js": "0d69b18be440f1c2f4f2bda325943786324a5064f32def40ee2c1934334e4128",
-    "void-runner/quay-coastal-rail.js": "d67e33743f17660a9bae18b52d120550389924448bed2478cddbd1940f6d8ffe",
-    "void-runner/quay-freight-art.js": "e466eb4085e4343361fad98cc734a49d20c122be6d5c4c812fbe109a1daa4ed0",
+    "void-runner/quay-boarding-ramps.js": "820bd051cb61ccdebb24230754d8043b1d512180c330e4e3b54a2dd839d85f99",
+    "void-runner/quay-coastal-rail.js": "2436a47ec6df5aa69a8b3ffa9354c9b2e2f70b3cc16107215a82b4479ca37077",
+    "void-runner/quay-freight-art.js": "a99afa4459fee2cefa7edaafa3d001977cd6165151ff2d2ce2511a9d45075665",
     "void-runner/quay-freight-jobs.js": "15c0151b35e1d57cc214be7f8d96dbc17dd5e1667ecc3b4e7533d1569da781d3",
-    "void-runner/quay-freight-road.js": "fabd1a487781bf759b9a720d36a820a303ff0c36fba3e1f062da9fc79de04419",
+    "void-runner/quay-freight-road.js": "2fe0c6f59bc161757ce5745ea150e1448a271f48d7f7e9bb595f723f7d7d5f4c",
     "void-runner/quay-location-maps.js": "4138b2601f6bafe8c97d8a0c86392fc8ee03ea7450e60d01775b139999dd014e",
     "void-runner/quay-north-farms.js": "956c457073d09a5a75642daa5ba68a64f74119aa2ad25fdbbb3a4afb7aa63e2e",
     "void-runner/quay-rail-pa.js": "0423ec110c3563c4ea3140213249d1db0e96fdea21c1ebb379263771129fd1d1",
-    "void-runner/quay-rail-underpass.js": "6fc207b1e840bc7a88d0a4768f1bc23d178d40c83bbf4f9994a106f4dd06d083",
+    "void-runner/quay-rail-underpass.js": "2ee2f95207d87a25d87a9a65671a1b12d9f60b9038cb6606a8a3192d4daa99ba",
     "void-runner/quay-return-causeway.js": "03c0f00adb2f817e470fe815247f74ed89e2d74042dd8a7ed692c04670043caa",
     "void-runner/quay-solar-field.js": "883265584284d099c6c429c1e95929bba828979801075b71153a509420da9661",
     "void-runner/quay-west-highlands.js": "656adcfbb459448331af2031f337b07430b7b12bcbc00e0fad03b92d79ae7d0e",
@@ -91873,7 +91879,7 @@
     "void-runner/warp.js": "126f7b6704b56d0fa405ae43f43898a49e1eacb38e55008f4a3cc2c382163726",
     "void-runner/world-integration.js": "9130a9226cc8766455195a5e6a95ae92aae4490c658ae7c7626b4f063b0b80eb",
     "void-runner/world-map-editor.js": "db3162aec8237e6389f4db8d5b2708f44be80eff22734e2ed7564fc93ee59d5c",
-    "void-runner/world-markers.js": "65ce71e34220ac5640678aa939c595b5233bd9a353a4ca58e1d758f30955d2c4",
+    "void-runner/world-markers.js": "e03ad0912c1b64bdf7beee6a390fb16464bcf79f2feb52c710cfe4de613ccfe3",
     "void-runner/world.js": "1e3f5748ffeb4f397290ff2e6c1c7f8cfabe6a8e09187094d97f2f769ebcc532",
     "void-runner/zen-chat.js": "1e748415af78a2a016abd238ac07b1b94c3521d3881653fa0724352f4e4419ae",
     "void-runner/zone-editor.js": "f28cd8fcbacc6784c44e0633718de00b400ce9d06fcdf81e8b5d5166cc7ff7ef",
