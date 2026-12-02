@@ -799,3 +799,24 @@ test('invalid cancellation cannot release another mounted actor lease',()=>{
  assert.equal(w.ctl.actorGatePinned('iris',w.actors.get('iris')),false);
  assert.deepEqual(w.calls,[]);
 });
+
+for(const quarter of [from,to]){
+ test('actor door observation rejects ambiguous local sensors in '+quarter,()=>{
+  const w=world(),end=quarter===from?entry:exit,key=quarter===from?'entryOpen':'exitOpen';w.mount(quarter);
+  const id=L.doors[end].id,p=point(end,quarter),door=w.doors.list.find(x=>x.id===id),solid=w.loc.solids.find(x=>x.id===id);
+  door.open=.9;solid.open=true;assert.equal(w.observe(p)[key],true);
+  w.loc.solids.push({...solid,open:false});assert.equal(w.observe(p)[key],false);w.loc.solids.pop();
+  w.doors.list.push({...door,open:0});assert.equal(w.observe(p)[key],false);w.doors.list.pop();
+  assert.equal(w.observe(p)[key],true);
+ });
+}
+test('independent actor retreat waits when a local doorway has duplicate sensors or solids',()=>{
+ const w=world(),{door,solid,inside,node}=independentRecovery(w);
+ door.open=.9;solid.open=true;
+ w.doors.list.push({...door,open:0});
+ assert.equal(w.ctl.actorRetreatStep('iris',inside,.08,2)?.clip,'idle');w.doors.list.pop();
+ w.loc.solids.push({...solid,open:false});
+ assert.equal(w.ctl.actorRetreatStep('iris',inside,.08,2)?.clip,'idle');w.loc.solids.pop();
+ assert.equal(w.ctl.actorRetreatStep('iris',inside,.08,2)?.clip,'walk');
+ assert.equal(w.ctl.actorGatePinned('iris',node),true);
+});

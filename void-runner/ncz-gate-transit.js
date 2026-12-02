@@ -27,6 +27,13 @@
   /* Read-only observations for a mounted NPC's own gate transaction. Never calls the player exchange or changes a door.
      The caller must supply the actual mounted actor position and independently check NPC access, mission priority and scan ownership.
      Cross-quarter foot lanes only; the other side is not observable until that scene is mounted. This is not a clearance receipt. */
+  // The physical door must have one unambiguous local sensor and solid.
+  function actorDoorOpen(g,solids,id){
+   if(!Array.isArray(g?.doors?.list)||!Array.isArray(solids))return false;
+   const sensors=g.doors.list.filter(x=>x?.id===id),matches=solids.filter(x=>x?.id===id);
+   const sensor=sensors[0];
+   return sensors.length===1&&matches.length===1&&sensor.can===true&&Number.isFinite(sensor.open)&&sensor.open>=.8&&matches[0].open===true;
+  }
   function observeActorGate(q){
    try{
     const quarter=here(),pos=q?.position,finite=p=>Number.isFinite(p?.x)&&Number.isFinite(p?.z);
@@ -37,8 +44,7 @@
     if(!entry||gate.ends[exit]?.quarter!==q.to||(quarter!==q.from&&quarter!==q.to))return null;
     const g=gates(),loc=d.location(),solids=loc?.solids;
     if(!g||g.quarter!==quarter||!Array.isArray(g.doors?.list)||!Array.isArray(solids)||typeof g.doors.closed!=='function')return null;
-    const doorOpen=end=>{const id=lane.doors[end].id,door=g.doors.list.find(x=>x.id===id),solid=solids.find(x=>x.id===id);
-     return Q.openable(lane,end,quarter)&&door?.can===true&&Number.isFinite(door.open)&&door.open>=.8&&solid?.open===true;};
+    const doorOpen=end=>Q.openable(lane,end,quarter)&&actorDoorOpen(g,solids,lane.doors[end].id);
     // Both end observations must be just outside the registered door and aligned with its opening.
     const outside=end=>{const door=lane.doors[end],along=gate.axis==='z'?pos.z-door.z:pos.x-door.x,across=gate.axis==='z'?pos.x-door.x:pos.z-door.z,out=end==='lo'?-along:along;
      return out>=.6&&out<=2.5&&Math.abs(across)<=door.half-.15;};
@@ -389,8 +395,7 @@
      try{if(g.doors.release(r.door,1.5)!==true)return idle;}catch{return idle;}
     }
    }
-   const sensor=g.doors.list.find(x=>x.id===door.id),solid=d.location()?.solids?.find(x=>x.id===door.id);
-   if(sensor?.can!==true||!Number.isFinite(sensor.open)||sensor.open<.8||solid?.open!==true)return idle;
+   if(!actorDoorOpen(g,d.location()?.solids,door.id))return idle;
    if(!Number.isFinite(dt)||dt<=0||!Number.isFinite(speed)||speed<=0)return idle;
    const target={x:p.x,z:p.z};target[v]=door[v];target[u]=Math.abs(across)>door.half-.45&&outward<-.65?p[u]:door[u]+sign;
    const dx=target.x-p.x,dz=target.z-p.z,dist=Math.hypot(dx,dz),step=Math.min(dist,Math.min(speed,2)*Math.min(dt,.08),.12);
