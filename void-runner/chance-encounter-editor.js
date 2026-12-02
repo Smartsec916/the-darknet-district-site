@@ -99,12 +99,12 @@
    try{
     if(action==='save'||action==='publish'){
      if(action==='publish')await root.VoidLipSync?.checkAssignments({encounters:[g]},{encounters:r.live?[r.live]:[]});
-     const recordings=[...(g.dialogue||[]),...(g.savedActions||[]).flat()].flatMap(line=>line.recording?[line.recording]:[]);
-     const upload=clips=>root.VoidVoiceImports.upload((path,body)=>tools.request(path,body),clips);
+     const effects=new Set(importedSounds(g).map(c=>c.hash));const recordings=root.VoidVoiceImports.recordings(g).filter(c=>!effects.has(c.hash));
+     const upload=(clips,speech=true)=>root.VoidVoiceImports.upload((path,body)=>tools.request(path,body),clips,()=>{},{speech});
      if(recordings.length)await upload(recordings);
      if(action==='publish'){
       const sounds=importedSounds(g);
-      for(let i=0;i<sounds.length;i+=200)await upload(sounds.slice(i,i+200));
+      for(let i=0;i<sounds.length;i+=200)await upload(sounds.slice(i,i+200),false);
      }
     }
     const payload={action,id,revision:r.revision};
@@ -448,9 +448,9 @@
         const chosen=local.files[0];if(!chosen)return;
         local.disabled=file.disabled=true;
         try{
-         const prepared=await imports.prepare(chosen,v=>{feedback.textContent=v;});
+         const prepared=await imports.prepare(chosen,v=>{feedback.textContent=v;},{speech:false});
          if(!prepared.ok)throw Error(prepared.why);
-         await imports.store(prepared.hash,prepared.type,prepared.data,prepared.duration);
+         await imports.store(prepared.hash,prepared.type,prepared.data,prepared.duration,{speech:false});
          if(!current()||graph()!==g||!get()?.includes(cue))return;
          audition?.dispose();cue.src='imported:'+prepared.hash;cue.name=prepared.name.replace(/<[^>]*>|[\u0000-\u001f]/g,'').trim()||'Sound effect';cue.type=prepared.type;mark();
          if(form.isConnected)update();else draw();
@@ -967,7 +967,7 @@
        insertLine(g,line,destination);redrawLine();
       }));
      }
-     const audio=element('output',line.recording?'Recorded':'No recording');
+     const audio=element('output',line.recording?'Recorded':'No recording');if(line.recording?.hash)audio.replaceChildren(element('span','Recorded'),root.VoidVoiceImports.indicator(line.recording.hash));
      const spoken=element('textarea');spoken.value=line.text;spoken.rows=3;spoken.maxLength=1000;
      const legend=row.querySelector('legend');
      const updateLabels=()=>{
@@ -1139,7 +1139,7 @@
       if(!p.ok)throw Error(p.why);
       if(!await I.store(p.hash,p.type,p.data,p.duration))throw Error('Could not store the recording.');
       if(line.speaker!==who||line.text!==text)throw Error('The line changed during import.');
-      line.recording={who,text,hash:p.hash,type:p.type,bytes:p.bytes,duration:p.duration};mark();audio.textContent='Recorded';
+      line.recording={who,text,hash:p.hash,type:p.type,bytes:p.bytes,duration:p.duration};mark();audio.replaceChildren(element('span','Recorded'),I.indicator(p.hash));
      };
      uploads.set(line.id.toLowerCase(),attach);
      const upload=element('input');upload.type='file';upload.accept='audio/*,.ogg,.mp3,.wav';

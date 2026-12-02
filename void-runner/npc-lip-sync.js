@@ -113,16 +113,25 @@ function start({node,speaker,hash,source,at,original=true,imported=false}){
  let stopped=false,release;
  function stop(){if(stopped)return;stopped=true;release?.();source.removeEventListener('ended',stop);if(sessions.get(node)===stop)sessions.delete(node);}
  sessions.set(node,stop);source.addEventListener('ended',stop,{once:true});
- Promise.all([hash,bank(speaker)]).then(([key,tracks])=>{
-  const prepared=tracks[key]||root.VoidImportedSpeech?.track(root.VoidImportedSpeech.sequence(key),source.buffer.duration);
+ Promise.all([hash,bank(speaker)]).then(async([key,tracks])=>{
+  let prepared=tracks[key];if(!prepared&&imported&&!stopped&&!await root.VoidVoiceImports?.isTranslation?.(key)){
+   const sequence=root.VoidImportedSpeech?.sequence(key)||await root.VoidVoiceImports?.publishedTiming?.(key);
+   if(sequence)prepared=root.VoidImportedSpeech?.track(sequence,source.buffer.duration);
+  }
   if(!stopped&&prepared&&!node.isDisposed())release=animate(node,prepared,()=>source.context.currentTime-at,preferences(speaker));
  }).catch(()=>{stop();});
  return stop;
 }
-function cinematic(node,model,el){
+function cinematic(node,model,el,clip){
  const speaker=({'npc-fish':'milked-fish','npc-milked-auburn':'milked-eva','npc-sterling':'sterling','npc-dash':'dash'})[model]||model.replace(/^npc-/,'');
  let stopped=false,release;const controller=new AbortController();
  async function attach(){
+  if(clip){
+   const s=clip.speech?.actor===model&&clip.speech.src===clip.src?clip.speech:await root.VoidVoiceImports.cinemaSpeech(clip,model);
+   if(stopped||!s||s.dub||node.isDisposed())return;
+   const track=root.VoidImportedSpeech.track(s.sequence,s.sequence.length*.05);
+   release=animate(node,track,()=>el.paused?-1:el.currentTime,preferences(speaker));return;
+  }
   const cues=await bank(speaker);if(stopped||!Object.keys(cues).length)return;
   const response=await fetch(el.src,{signal:controller.signal,cache:'force-cache'});if(!response.ok)return;
   const hash=await crypto.subtle.digest('SHA-256',await response.arrayBuffer());
@@ -158,7 +167,7 @@ async function checkAssignments(content,previous){
   const file=root.VoidFacePatches?.assetFile(model)||root.VoidPixelNeon?.modelFile?.(model)||root.VoidMadeNPCs?.fileOf(model)||'assets/models/crowd/'+model+'.glb';
   const container=await root.VoidAssets.loadContainer({src:file},scene,null,'speech-check:'+model);
   try{const rig=inspect({getChildMeshes:()=>container.meshes});
-   if(rig.kind==='unrigged')throw Error(id+' ('+model+') needs facial controls before publication. Open the NPC Importer to prepare or replace its speech rig.');
+   if(rig.kind==='unrigged')throw Error('Facial Rig Incompatible · '+id+' ('+model+') needs facial controls before publication. Open the NPC Importer to prepare or replace its speech rig.');
   }finally{container.dispose();}
   checked.add(model);
  }}finally{scene.dispose();engine.dispose();}

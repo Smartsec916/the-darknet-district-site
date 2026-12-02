@@ -52,7 +52,7 @@
    const ctx=audio();
    for(const c of active){if(sounds.has(c.id))continue;
     const el=new Audio();el.crossOrigin='anonymous';el.src=root.VoidSoundStudio.mediaUrl(c.src);const source=ctx.createMediaElementSource(el),gain=ctx.createGain();gain.gain.value=c.volume*(root.VoidSoundStudio.project.mix.cinematic??1);
-    source.connect(gain);gain.connect(recordMix);gain.connect(monitor);const stopFace=c.track==='Dialogue'&&actor?root.VoidLipSync?.cinematic(actor,project.actor,el):null;sounds.set(c.id,{el,source,gain,stopFace});
+    source.connect(gain);gain.connect(recordMix);gain.connect(monitor);const stopFace=c.track==='Dialogue'&&actor?root.VoidLipSync?.cinematic(actor,project.actor,el,c):null;sounds.set(c.id,{el,source,gain,stopFace});
     const begin=()=>{if(!sounds.has(c.id))return;el.currentTime=Math.min(Math.max(0,time-c.start+c.offset),Math.max(0,el.duration-.02));el.play().catch(e=>note(e.message));};
     el.addEventListener('loadedmetadata',begin,{once:true});el.onerror=()=>note('A timeline recording could not be loaded.');
    }

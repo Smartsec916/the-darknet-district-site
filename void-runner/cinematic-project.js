@@ -30,6 +30,8 @@
    ids.add(c.id);
    if(!Number.isFinite(c.start)||c.start<0||!Number.isFinite(c.duration)||c.duration<.05||c.start+c.duration>600)return 'Clips must fit within ten minutes.';
    const allowed=new Set(['id','track','start','duration',...Object.keys(base[c.track])]);
+   if(c.track==='Dialogue'&&c.speech){allowed.add('speech');const f=c.speech;
+    if(f.src!==c.src||typeof f.actor!=='string'||!/^([a-f0-9]{64})$/.test(f.hash)||f.version!=='rhubarb-phonetic-1'||typeof f.dub!=='boolean'||typeof f.sequence!=='string'||!(f.dub?f.sequence==='':/^[A-HX]{1,144000}$/.test(f.sequence)))return 'Invalid dialogue timing.';}
    if(Object.keys(c).some(k=>!allowed.has(k)))return 'Unknown clip setting.';
    for(const [key,def] of Object.entries(base[c.track])){const v=c[key];if(typeof v!==typeof def||(typeof v==='number'&&(!Number.isFinite(v)||Math.abs(v)>5000))||(typeof v==='string'&&v.length>240))return 'Invalid '+key+'.';}
    if(c.mode&&!modes.includes(c.mode)||c.easing&&!['Linear','Smooth'].includes(c.easing)||c.kind&&!['Fade in','Fade out'].includes(c.kind))return 'Unknown shot option.';

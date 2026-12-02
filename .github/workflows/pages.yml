@@ -47,6 +47,18 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Backfill new and replaced packaged NPC dialogue
+        shell: bash
+        run: |
+          if ! node tools/audio/bake-lip-sync.cjs --check; then
+            archive="$RUNNER_TEMP/rhubarb.zip"
+            curl --fail --location --retry 2 --output "$archive" https://github.com/DanielSWolf/rhubarb-lip-sync/releases/download/v1.14.0/Rhubarb-Lip-Sync-1.14.0-Linux.zip
+            echo "a9a9074862cff47b2d59b8bf399a678a3b0b74f9452ad6ad94cb292913dd8667  $archive" | sha256sum -c -
+            unzip -q "$archive" -d "$RUNNER_TEMP"
+            command -v ffmpeg || { sudo apt-get update && sudo apt-get install -y ffmpeg; }
+            RHUBARB="$RUNNER_TEMP/Rhubarb-Lip-Sync-1.14.0-Linux/rhubarb" node tools/audio/bake-lip-sync.cjs
+            node tools/audio/bake-lip-sync.cjs --check
+          fi
       - name: Build the site and encrypt the models
         env:
           VOID_ASSET_KEY: ${{ secrets.VOID_ASSET_KEY }}
@@ -54,6 +66,8 @@ jobs:
         run: |
           node tools/animation-pipeline/prepare-private-speech.cjs _licensed
           node tools/assets/build-pages.cjs _licensed _site
+          cp -a void-runner/assets/audio/voice/lip-sync/. _site/void-runner/assets/audio/voice/lip-sync/
+          node tools/audio/install-editor-phonemes.cjs _site/void-runner/vendor/phonemes
       - name: Check the build
         run: |
           crowd=_site/void-runner/assets/models/crowd

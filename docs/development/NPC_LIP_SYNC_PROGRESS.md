@@ -44,13 +44,14 @@ This inventory scans the shipped mission trees, mission log, VR companion regist
 | tacta | Published character | npc-tacta | Private build recipe | 71 | In-game close-up pending |
 | tea-associate-1 | Story | npc-office-m | Eight speech shapes | 3 | Babylon eight-shape load passed; close-up pending |
 | tea-associate-2 | Story | npc-executive | Eight speech shapes | 3 | Babylon eight-shape load passed; close-up pending |
+| tea-host | Published interaction | Needs actor mapping | Requires rig review | 9 | In-game close-up pending |
 | una | VR companion | vr-companion-una | Requires rig review | 55 | In-game close-up pending |
 | warehouse-receiver | Story | npc-upload-362b715d3dd4e0a4bfc454fe9bee3b64 | Private build recipe | 0 | In-game close-up pending |
 | zane | VR companion | npc-zane | Eight speech shapes | 54 | Babylon eight-shape load passed; close-up pending |
 
 ## Recording coverage
 
-The bake produced 1985 speaker/hash entries across 49 banks. Fish has 11 Mandarin masters. Imported recordings use locally generated acoustic cues until a phonetic master is available.
+The bake produced 1994 speaker/hash entries across 50 banks. Fish has 11 Mandarin masters. New recordings receive versioned phonetic timing in the editor worker. Publishing repairs older audio in place by its original byte hash.
 
 ## Outstanding validation
 

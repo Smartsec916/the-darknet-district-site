@@ -59,6 +59,8 @@ jobs:
           node-version: 22
       - run: npm ci --ignore-scripts
       - run: npx playwright install --with-deps chromium firefox
+      - run: node tools/audio/install-editor-phonemes.cjs void-runner/vendor/phonemes
+      - run: node tests/editor-dialogue-phonemes-browser.cjs
       - run: node tests/item-catalog-browser.cjs
       - run: node tests/equipment-studio-browser.cjs
       - run: node tests/chance-encounter-editor-browser.cjs

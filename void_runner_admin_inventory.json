@@ -69231,7 +69231,7 @@
       "spawn"
     ]
   },
-  "revision": "772b464db1232534",
+  "revision": "e1c770a1901160f9",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -82028,8 +82028,8 @@
     },
     {
       "source": "void-runner/chance-encounter-editor.js",
-      "line": 102,
-      "text": "const recordings=[...(g.dialogue||[]),...(g.savedActions||[]).flat()].flatMap(line=>line.recording?[line.recording]:[]);",
+      "line": 103,
+      "text": "const upload=(clips,speech=true)=>root.VoidVoiceImports.upload((path,body)=>tools.request(path,body),clips,()=>{},{speech});",
       "kind": "source-reference"
     },
     {
@@ -82042,6 +82042,18 @@
       "source": "void-runner/chance-encounter-editor.js",
       "line": 384,
       "text": "g.placement?.clip,...(g.dialogue||[]).map(line=>line.animation),",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/chance-encounter-editor.js",
+      "line": 451,
+      "text": "const prepared=await imports.prepare(chosen,v=>{feedback.textContent=v;},{speech:false});",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/chance-encounter-editor.js",
+      "line": 453,
+      "text": "await imports.store(prepared.hash,prepared.type,prepared.data,prepared.duration,{speech:false});",
       "kind": "source-reference"
     },
     {
@@ -82832,8 +82844,38 @@
     },
     {
       "source": "void-runner/cinematic-editor.js",
+      "line": 31,
+      "text": "function prop(obj,name,value){if(name==='src')delete obj.speech;const before=obj[name];obj[name]=value;const problem=C.validate(p);if(problem){obj[name]=before;throw Error(problem);}if(name==='start'||name==='duration')arrangeTimeline();}",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/cinematic-editor.js",
       "line": 83,
       "text": "const labels={start:'Start time',duration:'Duration',mode:'Camera mode',x:'Start X',y:'Start Y',z:'Start Z',toX:'End X',toY:'End Y',toZ:'End Z',targetX:'Look at X',targetY:'Look at Y',targetZ:'Look at Z',yaw:'Yaw (degrees)',pitch:'Tilt (degrees)',fov:'Field of view (degrees)',zoom:'Zoom',shake:'Camera shake',easing:'Movement easing',focus:'Focus distance (0 disables depth of field)',brightness:'Light intensity',fog:'Fog density',color:'Color',clip:'Animation clip',src:'Recording',text:'Overlay text',volume:'Volume',offset:'Recording trim start',kind:'Transition'};",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/cinematic-editor.js",
+      "line": 85,
+      "text": "if(p.clips.some(c=>c.track==='Dialogue'&&c.src)&&p.actor!=='none'&&p.actor!=='saved-player')",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/cinematic-editor.js",
+      "line": 90,
+      "text": "for(const [k,v] of Object.entries(c)){if(['id','track','speech'].includes(k))continue;",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/cinematic-editor.js",
+      "line": 92,
+      "text": "const input=box(edit,labels[k]||k,v,opts,n=>{prop(c,k,n);if(k==='src'&&c.track==='Dialogue')fields();});if(k==='color')input.type='color';}",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/cinematic-editor.js",
+      "line": 93,
+      "text": "if(c.track==='Dialogue'&&c.src&&p.actor!=='none'){const badge=node('small','Generating Lip Sync');edit.append(badge);",
       "kind": "source-reference"
     },
     {
@@ -82855,6 +82897,18 @@
       "kind": "source-reference"
     },
     {
+      "source": "void-runner/cinematic-project.js",
+      "line": 33,
+      "text": "if(c.track==='Dialogue'&&c.speech){allowed.add('speech');const f=c.speech;",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/cinematic-project.js",
+      "line": 34,
+      "text": "if(f.src!==c.src||typeof f.actor!=='string'||!/^([a-f0-9]{64})$/.test(f.hash)||f.version!=='rhubarb-phonetic-1'||typeof f.dub!=='boolean'||typeof f.sequence!=='string'||!(f.dub?f.sequence==='':/^[A-HX]{1,144000}$/.test(f.sequence)))return 'Invalid dialogue timing.';}",
+      "kind": "source-reference"
+    },
+    {
       "source": "void-runner/cinematic-renderer.js",
       "line": 48,
       "text": "const active=[...C.on(project,'Music',t),...C.on(project,'Dialogue',t),...C.on(project,'Sound effects',t)].filter(c=>c.src);",
@@ -82863,7 +82917,7 @@
     {
       "source": "void-runner/cinematic-renderer.js",
       "line": 55,
-      "text": "source.connect(gain);gain.connect(recordMix);gain.connect(monitor);const stopFace=c.track==='Dialogue'&&actor?root.VoidLipSync?.cinematic(actor,project.actor,el):null;sounds.set(c.id,{el,source,gain,stopFace});",
+      "text": "source.connect(gain);gain.connect(recordMix);gain.connect(monitor);const stopFace=c.track==='Dialogue'&&actor?root.VoidLipSync?.cinematic(actor,project.actor,el,c):null;sounds.set(c.id,{el,source,gain,stopFace});",
       "kind": "source-reference"
     },
     {
@@ -86906,6 +86960,12 @@
     },
     {
       "source": "void-runner/mission-editor.js",
+      "line": 1269,
+      "text": "row.append(btn('PUBLISH TO ALL PLAYERS',async()=>{if(changedSince())return;if(!confirm('Publish your draft to every player now? You can undo it afterwards.'))return;try{await root.VoidLipSync?.checkAssignments(content,server.live?.content);const speechFiles=VI().recordings(content);if(speechFiles.length){const u=await VI().upload(call,speechFiles,t=>{status=t;const n=host&&host.querySelector('#me-status');if(n)n.textContent=t;});if(u.uploaded)status=u.uploaded+' voice file(s) uploaded.';}const rec=await call('developer/live-content/publish',{expected:live.version||0,content:{...content,note:(ui.note||'').slice(0,200)||undefined}});status='Published version '+rec.version+'. Players get it the next time the game loads.';await refreshServer();}catch(e){status='Not published: '+VoidUnits.text(e.message);}draw();},'me-publish',{'data-me-publish':'1',...(blocked?{disabled:''}:{})}));",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/mission-editor.js",
       "line": 1312,
       "text": "addGiverMission(npc,treeId,opt={}){const d=local();let t=d.trees.find(x=>x.id===treeId);if(!t){t=T().newTree(d.trees,{name:'Missions from '+((giver(npc)||{}).name||npc),note:''});d.trees.push(t);}const m=T().addMission(t,{giver:npc});m.number=nextFree(d);if(opt.notification===true)m.start={how:'notification',channel:'notify',from:npc,text:'',when:{kind:'pod-exit'}};saveLocal(d);stale=true;",
       "kind": "source-reference"
@@ -88407,7 +88467,7 @@
     {
       "source": "void-runner/npc-editor.js",
       "line": 395,
-      "text": "const showRig=info=>{lipNote.textContent=info?.speechRig==='unrigged'?'Facial controls missing. Prepare this model before assigning it a speaking role.':info?'Detected '+info.speechRig+' rig. Preview settings are saved in this browser.':'Load the model to detect its facial controls.';};",
+      "text": "const showRig=info=>{lipNote.textContent=info?.speechRig==='unrigged'?'Facial Rig Incompatible · Prepare this model before assigning it a speaking role.':info?'Detected '+info.speechRig+' rig. Preview settings are saved in this browser.':'Load the model to detect its facial controls.';};",
       "kind": "source-reference"
     },
     {
@@ -88796,14 +88856,20 @@
     },
     {
       "source": "void-runner/npc-lip-sync.js",
-      "line": 159,
+      "line": 130,
+      "text": "const s=clip.speech?.actor===model&&clip.speech.src===clip.src?clip.speech:await root.VoidVoiceImports.cinemaSpeech(clip,model);",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/npc-lip-sync.js",
+      "line": 168,
       "text": "const container=await root.VoidAssets.loadContainer({src:file},scene,null,'speech-check:'+model);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/npc-lip-sync.js",
-      "line": 161,
-      "text": "if(rig.kind==='unrigged')throw Error(id+' ('+model+') needs facial controls before publication. Open the NPC Importer to prepare or replace its speech rig.');",
+      "line": 170,
+      "text": "if(rig.kind==='unrigged')throw Error('Facial Rig Incompatible · '+id+' ('+model+') needs facial controls before publication. Open the NPC Importer to prepare or replace its speech rig.');",
       "kind": "source-reference"
     },
     {
@@ -90789,31 +90855,151 @@
     {
       "source": "void-runner/voice-imports.js",
       "line": 108,
-      "text": "async function store(hash,type,data,duration){memory.set(hash,{hash,type,data:data.slice(0),duration,speechTrack:root.VoidImportedSpeech?.sequence(hash)});try{const db=await idb();await new Promise((res,rej)=>{const tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).put({hash,type,data:data.slice(0),duration,speechTrack:root.VoidImportedSpeech?.sequence(hash),at:Date.now()});tx.oncomplete=res;tx.onerror=()=>rej(tx.error);});db.close();return true;}catch{return false;}}",
+      "text": "const speechModule=()=>import('./dialogue-speech.mjs');",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/voice-imports.js",
-      "line": 114,
-      "text": "const data=await res.arrayBuffer();if(await sha256(data)!==hash)throw new Error('Imported voice file does not match its address');root.VoidImportedSpeech?.remember(hash,res.headers.get('X-Void-Speech-Track'));return {data,how};}",
+      "line": 111,
+      "text": "const listen=e=>{if(!label.isConnected){removeEventListener('void-dialogue-speech',listen);return;}if(e.detail.hash===hash){label.textContent=e.detail.status;label.title=e.detail.detail;}};",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/voice-imports.js",
-      "line": 116,
-      "text": "async function getData(hash,{draft=true}={}){if(draft){const v=await local(hash);if(v){log.push({hash,how:'browser'});root.VoidImportedSpeech?.remember(hash,v.speechTrack);return v.data.slice(0);}}const r=await remote(hash);log.push({hash,how:r.how});return r.data;}",
+      "line": 112,
+      "text": "addEventListener('void-dialogue-speech',listen);speechModule().then(async m=>{if(!await m.cached(hash))await ensureSpeech(hash);label.textContent=m.status(hash);}).catch(()=>{label.textContent='Generation Failed';});",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/voice-imports.js",
-      "line": 151,
-      "text": "for(const [table,records] of [[byKey,list],[ordinaryByKey,opt.interactions]])for(const c of Array.isArray(records)?records:[]){if(clipShape(c).length)continue;const e={...c,src:source},g=givers.find(x=>x&&x.id===c.who),names=new Set([c.who,g&&g.say,g&&g.name].filter(Boolean));for(const n of names)table.set(keyOf(n,c.text),e);}",
+      "line": 115,
+      "text": "async function ensureSpeech(hash,buffer){const m=await speechModule();return m.ensure(hash,buffer||(()=>getData(hash).then(decode)));}",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/voice-imports.js",
+      "line": 117,
+      "text": "async function store(hash,type,data,duration,{speech=true}={}){if(speech)ensureSpeech(hash,()=>decode(data)).catch(()=>{});memory.set(hash,{hash,type,data:data.slice(0),duration,speechTrack:root.VoidImportedSpeech?.sequence(hash)});try{const db=await idb();await new Promise((res,rej)=>{const tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).put({hash,type,data:data.slice(0),duration,speechTrack:root.VoidImportedSpeech?.sequence(hash),at:Date.now()});tx.oncomplete=res;tx.onerror=()=>rej(tx.error);});db.close();return true;}catch{return false;}}",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/voice-imports.js",
+      "line": 122,
+      "text": "if(!res){res=await fetch(url(hash)+'?speech=rhubarb-phonetic-1',{credentials:'omit'});if(!res.ok)throw new Error('Imported voice file '+res.status);try{const c=await root.caches.open(CACHE);await c.put(url(hash),res.clone());}catch{}}",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/voice-imports.js",
+      "line": 123,
+      "text": "const data=await res.arrayBuffer();if(await sha256(data)!==hash)throw new Error('Imported voice file does not match its address');const timing=res.headers.get('X-Void-Speech-Track');if(timing&&res.headers.get('X-Void-Speech-Version')==='rhubarb-phonetic-1')await (await speechModule()).adopt(hash,timing);else root.VoidImportedSpeech?.remember(hash,timing);return {data,how};}",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/voice-imports.js",
+      "line": 125,
+      "text": "async function getData(hash,{draft=true}={}){if(draft){const v=await local(hash);if(v){log.push({hash,how:'browser'});root.VoidImportedSpeech?.remember(hash,v.speechTrack);await (await speechModule()).cached(hash);return v.data.slice(0);}}const r=await remote(hash);log.push({hash,how:r.how});return r.data;}",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/voice-imports.js",
+      "line": 144,
+      "text": "async function prepare(file,step=()=>{},{speech=true}={}){",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/voice-imports.js",
+      "line": 156,
+      "text": "const hash=await sha256(data);if(speech){step('Generating Lip Sync');ensureSpeech(hash,()=>reencoded?decode(data):ab).catch(()=>{});}return {ok:true,data,hash,type,duration:r2(duration),bytes:data.byteLength,reencoded,name:String(file.name||'voice file').slice(0,LIMIT.name)};}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/voice-imports.js",
       "line": 160,
-      "text": "step('Uploading voice file '+(++n)+' of '+missing.length+'…');await request('developer/voice-clips/'+h,{type:v.type||c.type,data:b64(v.data),...(support.speechTracks&&(v.speechTrack||root.VoidImportedSpeech?.sequence(h))?{speechTrack:v.speechTrack||root.VoidImportedSpeech.sequence(h)}:{})});}",
+      "text": "for(const [table,records] of [[byKey,list],[ordinaryByKey,opt.interactions]])for(const c of Array.isArray(records)?records:[]){if(clipShape(c).length)continue;const e={...c,src:source},g=givers.find(x=>x&&x.id===c.who),names=new Set([c.who,g&&g.say,g&&g.name].filter(Boolean));for(const n of names)table.set(keyOf(n,c.text),e);}",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/voice-imports.js",
+      "line": 184,
+      "text": "if(c.track!=='Dialogue'||!c.src||!actor||actor==='none'){delete c.speech;return;}",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/voice-imports.js",
+      "line": 191,
+      "text": "const version=(await speechModule()).version;",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/voice-imports.js",
+      "line": 193,
+      "text": "if(c.speech?.hash===hash&&c.speech.actor===actor&&c.speech.version===version&&c.speech.src===src)return c.speech;",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/voice-imports.js",
+      "line": 196,
+      "text": "if(c.src===src&&cinemaJobs.get(c)?.actor===actor)c.speech={version,src,actor,hash,sequence,dub:!!dub};",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/voice-imports.js",
+      "line": 197,
+      "text": "return c.speech;",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/voice-imports.js",
+      "line": 210,
+      "text": "const m=await speechModule(),local=await m.cached(hash);if(local)return local;",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/voice-imports.js",
+      "line": 212,
+      "text": "const check=fetch(url(hash)+'?speech='+m.version,{method:'HEAD',credentials:'omit'}).then(r=>{",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/voice-imports.js",
+      "line": 213,
+      "text": "const timing=r.headers.get('X-Void-Speech-Track');",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/voice-imports.js",
+      "line": 214,
+      "text": "return r.ok&&timing&&r.headers.get('X-Void-Speech-Version')===m.version?m.adopt(hash,timing):null;",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/voice-imports.js",
+      "line": 220,
+      "text": "async function upload(request,clips,step=()=>{},{speech=true}={}){",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/voice-imports.js",
+      "line": 225,
+      "text": "if(speech&&info.speechVersion!=='rhubarb-phonetic-1')throw Error('The voice server cannot store phonetic timing yet. Your draft is saved.');",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/voice-imports.js",
+      "line": 227,
+      "text": "if(!missing.has(h)&&!(speech&&repair.has(h)))continue;",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/voice-imports.js",
+      "line": 231,
+      "text": "let timing={};if(speech){step('Generating Lip Sync · '+(c.who||'NPC')+' · '+c.text);",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/voice-imports.js",
+      "line": 232,
+      "text": "try{timing={speechTrack:await ensureSpeech(h,()=>decode(data)),speechVersion:info.speechVersion};}",
       "kind": "source-reference"
     },
     {
@@ -91047,7 +91233,7 @@
     {
       "source": "void-runner/vr-companion-studio.js",
       "line": 338,
-      "text": "function lines(){lineList.replaceChildren();if(!d)return;for(const [pool,items] of Object.entries(d.entry.dialogue||{})){if(voicePool.value&&voicePool.value!==pool)continue;for(const text of items){const row=el('div');row.className='companion-card';row.append(el('p',labels[pool]+' · '+text));const pick=el('input');pick.type='file';pick.accept='audio/*,.ogg,.mp3,.wav';const key=V().keyOf(d.entry.id,text),status=el('small',d.voices?.[key]?'Imported recording':'Existing recording or captions');pick.onchange=async()=>{const id=d.entry.id;try{if(!auth())throw Error('Sign in again.');if(!pick.files[0])return;const p=await V().prepare(pick.files[0]);if(!p.ok)throw Error(p.why||'Cannot decode audio.');if(!await V().store(p.hash,p.type,p.data,p.duration))throw Error('Browser storage is unavailable. Audio was not saved.');const r=V().record({...p,who:id,text}),now=drafts.get(id)||d;if(now.entry.id!==id)throw Error('The selected companion changed.');const updated={...now,voices:{...now.voices,[key]:r}};await save(updated);if(d.entry.id===id)d=updated;status.textContent='Imported recording';}catch(e){fail(e);}};row.append(field('Choose voice recording',pick),status,button('Play recording',async()=>{const r=d.voices?.[key];if(!r)throw Error('No imported recording for this line.');const data=await V().getData(r.hash,{draft:true}),url=URL.createObjectURL(new Blob([data],{type:r.type})),audio=new Audio(url);audio.onended=audio.onerror=()=>URL.revokeObjectURL(url);try{await audio.play();}catch(e){URL.revokeObjectURL(url);throw e;}}));lineList.append(row);}}if(!lineList.children.length)lineList.append(el('p','No saved lines in this category. Add some in Personality.'));}",
+      "text": "function lines(){lineList.replaceChildren();if(!d)return;for(const [pool,items] of Object.entries(d.entry.dialogue||{})){if(voicePool.value&&voicePool.value!==pool)continue;for(const text of items){const row=el('div');row.className='companion-card';row.append(el('p',labels[pool]+' · '+text));const pick=el('input');pick.type='file';pick.accept='audio/*,.ogg,.mp3,.wav';const key=V().keyOf(d.entry.id,text),status=el('small',d.voices?.[key]?'Imported recording':'Existing recording or captions');if(d.voices?.[key]?.hash)row.append(V().indicator(d.voices[key].hash));pick.onchange=async()=>{const id=d.entry.id;try{if(!auth())throw Error('Sign in again.');if(!pick.files[0])return;const p=await V().prepare(pick.files[0]);if(!p.ok)throw Error(p.why||'Cannot decode audio.');if(!await V().store(p.hash,p.type,p.data,p.duration))throw Error('Browser storage is unavailable. Audio was not saved.');const r=V().record({...p,who:id,text}),now=drafts.get(id)||d;if(now.entry.id!==id)throw Error('The selected companion changed.');const updated={...now,voices:{...now.voices,[key]:r}};await save(updated);if(d.entry.id===id)d=updated;status.replaceChildren(V().indicator(p.hash));}catch(e){fail(e);}};row.append(field('Choose voice recording',pick),status,button('Play recording',async()=>{const r=d.voices?.[key];if(!r)throw Error('No imported recording for this line.');await V().previewRecording(r,preview?.actor);}));lineList.append(row);}}if(!lineList.children.length)lineList.append(el('p','No saved lines in this category. Add some in Personality.'));}",
       "kind": "source-reference"
     },
     {
@@ -91815,7 +92001,7 @@
     "void-runner/campaign.js": "d824957b22dcf4dd0ab2dca3f17dea2af2bb63b6eb2d945abe54b26013ee9e3f",
     "void-runner/catalog-shop.js": "515cec09499bea9b9d9aaffb9b6f03ff8684bcea24d825d85cf70d711c118077",
     "void-runner/chance-crossing.js": "9537b3ac79687f7ae96d5a8520ac431fe0ba2c401cb25010763eadb6733bc19b",
-    "void-runner/chance-encounter-editor.js": "9bc488bc97ba3f6de33b02df8b2a212704fa218d6092840488da0d9926d4b375",
+    "void-runner/chance-encounter-editor.js": "d0e01e28d453500f6e3acabdf6481b7c783d13e4adf22b70bb6796d59410d6fb",
     "void-runner/chance-encounter-game.js": "0dce57f348db2be21e30bb5286fbf639e3c1cc123386d5fab44d14653971aed8",
     "void-runner/chance-encounter.js": "d252f0134eb1d6fdb4c8691ba853dca2b1ad8cb06b7734c1b8fc3af6d2978740",
     "void-runner/character-appearance.js": "ca0215d4a126e1964ea6d217e2eff83af987306a73f5586e5780389d21afe8a9",
@@ -91824,11 +92010,11 @@
     "void-runner/character-creator.js": "cfd0082b0171c612f0881f485a9879e677a1af7e5d84d66d5a14d39c97c39d86",
     "void-runner/character-finish.js": "4fc7c0c8dd611061b6664284fe9dbee2708169cf01147e4db9afc0cb6a40908d",
     "void-runner/character-fit.js": "ee63772c43aa17513e8325b03ee8fee759e3fbf2407fa9adc3912921a6efcbc9",
-    "void-runner/cinematic-editor.js": "5fdcf40104ceff8a06a53449d8c3b563076ab25f70c21084b5e731e28d88a316",
+    "void-runner/cinematic-editor.js": "8146a792526d5f8108dbdb4df496f8f35e9a1aaa9bbfea9ce885e524ee3d32bb",
     "void-runner/cinematic-locations.js": "c6ddd2b2b9f3f68cba4ad3c9a1552090c2c247a83394dab9645302ef46896a47",
     "void-runner/cinematic-presentation.js": "2dbeba72a9edb91ec379f3e4d5dd8fba8d7cf0170e939d35345cfbed55a7a76d",
-    "void-runner/cinematic-project.js": "37f3e0b256ada78fba8f83427d65e2efc616e574b6629649405d203b5d6f5bce",
-    "void-runner/cinematic-renderer.js": "217d1989d88d25cab0e772ccf9828fe1f8e18838c32718d8db32782c10dbb6da",
+    "void-runner/cinematic-project.js": "018a2eeff2ba4dc085207cd5bfd3d8866513ba1c75fd9125d2ae3dde0a7e299d",
+    "void-runner/cinematic-renderer.js": "502eb2c59cbefe055dc0fa9a4bdd393bd81f18d8e81f8f6c7229473043832b85",
     "void-runner/cockpit-3d.js": "8c9051386e68dc866dd3e2f22bc1266611f41c00b311270a8e5e175001aad711",
     "void-runner/cockpit-math.js": "a63faf598eaf23722d22658ca22b5da5b16f0044437ac5277d34d42d1cbf0461",
     "void-runner/cockpit-overlay.js": "694bce4b45adb528d561cd0006cd9dc4d49e217a134f96bb1559bd56cc8e8bf9",
@@ -91871,6 +92057,7 @@
     "void-runner/device-gate.js": "69755eb313451dfdc5b9079e21610d4d6283c3142336aa345edd2733e8f07598",
     "void-runner/device-portraits.js": "ac582ed30699de5c983ef2f3f74b711e3818db33c17a574f4649fbb4aa14e95d",
     "void-runner/device-v1.js": "4fb198cb4b873819aa7b1224780b4bb23c11431983c59b44cd5504d5c08375d5",
+    "void-runner/dialogue-phonemes-worker.js": "4d7cf8c09ba835cc775bc3c7bbed98895799127f44cd2afebee6ec93ca9a35e3",
     "void-runner/district-arcade.js": "d87ede7efe30433b77f2bd3db5ae0e44ce7e03714d56e37d5e9f784ca9586208",
     "void-runner/district-area.js": "79c5ecc0b211ae9659e1a27e1fdbda54324c89adaa400fa85d53d1c4e0933a38",
     "void-runner/district-chat.js": "343251c89f1e226ebbe94bdc52a9cf0daad5ff93885e54ea5033a1617646cbee",
@@ -91895,7 +92082,7 @@
     "void-runner/expansion.js": "7e1b2af1a7bf64ae417ed6a139647020b314a13d5dbab2a56b5aa1a30ca0f5c8",
     "void-runner/exploration-controller.js": "184fe08eb451c9a5e3162f1bd0bf2404926346e665c037da5480cb0adf4f14fe",
     "void-runner/exploration-data.js": "1a7f311dd37ddf545a0d83423848a7959f66976456f8dfbdcb7c1e6c56e6c638",
-    "void-runner/face-patches.js": "7f331e82ce21e303d90e970abc6fe257550d4d17aaa63a5e5bed6517213e6b37",
+    "void-runner/face-patches.js": "745e12a724f777cb54118b09b9a3b12d0bd2213b272c55aa5a2dc64824598bd4",
     "void-runner/faction-battle.js": "3566336f27e8a33636ec164fd2a31c2d3c2d1473bbdac3ca02df176432d3887a",
     "void-runner/faction-battles.js": "a5eb4863fb899e5cffa3c20a451cb342588026b45c400ade1bcacdf955aa4add",
     "void-runner/faction-scenes.js": "f7bde138b844f9e0d1bc86db9a5789a6c5e013295899088949ec2f8590ba096a",
@@ -91959,7 +92146,7 @@
     "void-runner/mission-blocks.js": "1af9c0a679b9b1503b92760f1110decd16cf68f5719cabfa320bbab98d94364a",
     "void-runner/mission-content.js": "a5562f3d528ea869db8ac879189b924c060ade16ba61adc5174e2ae5ffe27272",
     "void-runner/mission-editor-guide.js": "9e04141f7f9c444414cbdc9846be4940344aca0d7ca2e236ba81a67cbe19d1cf",
-    "void-runner/mission-editor.js": "6a0fc0aed67464be5936db8fcce2affeef9fe1f26c1cfb3f218055134d2b71ee",
+    "void-runner/mission-editor.js": "ff4da871299c3531aa70336faf1df96d939cbb7ab689b8167329742b0d8e3460",
     "void-runner/mission-givers.js": "15189e0fb0dd2e318dd798c1b7ccf066966f5907c36c4a87e6e8d0270bb50ada",
     "void-runner/mission-guide.js": "90714380827669857d12fa751183a939ce10430ae67c13f452bb02bd300a9be3",
     "void-runner/mission-log.js": "4d6fb498b6ebb3777c5cd5807c6ee293b82a61403ff51206cb261e0658dbc936",
@@ -92007,13 +92194,13 @@
     "void-runner/npc-behaviour.js": "6775dd9da8524828963be74a3ec45ba24c0dbd324d86889438a303533f3021db",
     "void-runner/npc-companion-import.js": "0b2421c102f2534e70748579888c98cf42984a82ab540c448d32f58b83d4f131",
     "void-runner/npc-device.js": "2881c25c2e22b0efa4423d61f1c27e2a821cb67d01757c72773d6604a668119e",
-    "void-runner/npc-editor.js": "bff927390a98846cd8a4a62cc79c83d36b6105ac6bfb423a8a4f9ab0db5513a8",
+    "void-runner/npc-editor.js": "dd97214a7da31564be2bb4c7b422ebe4e2a105c28c3b24138dcb5023c6de32ee",
     "void-runner/npc-escort-across.js": "a1c21e16ceaf86318ff57077c2f31475645ff02d4bec45816fcf9e97428f5aa4",
     "void-runner/npc-escort-indoors.js": "822721e1aa6390e8746040b3c7956dde5d8228da9c7b6507564ac4ce0f279939",
     "void-runner/npc-escort.js": "98cbd375e54499812db35c2b3f42103012a5cc4b8ff9a5624a86d147eff10bb4",
     "void-runner/npc-gestures.js": "6bae4ee5f32d94ace98b05e0418ef448128342ad1e58d471763328ea3b02668a",
     "void-runner/npc-library.js": "e844f74f5cc952adea5b83494d9ab29b9d4344ff29fd283a6d6560a1a9f408b2",
-    "void-runner/npc-lip-sync.js": "50187a21dc1f78548270dc587a61fcc91e396e77ea6cdac2bc09e8ae837c53bd",
+    "void-runner/npc-lip-sync.js": "8670747ef2aef5770a23be76afc5ab8ce6a742c537309e82f20e9b4916d71047",
     "void-runner/npc-look.js": "acd494ddabfe62ef20eb125cba7d60d67fbe2f294addb9c7b72be2177116d7cf",
     "void-runner/npc-looks.js": "733033d838fddc6a7fcc448619b1c3829fae46fa3465007796406145f494ddc6",
     "void-runner/npc-made.js": "d7eda244356c6fae6ebf7a7951301743f9d9d37904b3c739f193ee097f189d99",
@@ -92116,11 +92303,11 @@
     "void-runner/vesper-visuals.js": "4843fb84e033b55247464c6e255b7ef2c08b35cb4e3218149c72e36c2a6e00d1",
     "void-runner/vesper-world.js": "ec9e3939b4facd150b5235cc69d00161c9c1c698388c4782f35cefa64d074b6d",
     "void-runner/vesper.js": "7ba61da7ff678896d3ab4a162cbbcc9e51b4bb452d8d58c97382979c600123a1",
-    "void-runner/voice-clips.js": "38451dfb310c566c0cd4d0dd76c35304ee1c9722de67d38053e0de8cb24dcdb2",
-    "void-runner/voice-imports.js": "1f42000db6e12241b25cf8c8e203664922b8d6027b3d4dded3cf644519bc7fb6",
+    "void-runner/voice-clips.js": "94c0ec7bb91e23c7ba9144fb5bf22108ce2c1184dd246cf7af25e93e9676c4f2",
+    "void-runner/voice-imports.js": "84ed9a5d6f05c079dbd5961d41b1a208e2edb4ca50c752cc5b2ffb990761f90f",
     "void-runner/voice-provider.js": "8a1cd10de8ea7160bbeafe0853204b996fff4e1d6a8e5dbf654a60f132a319ef",
     "void-runner/vr-combat.js": "cb3efeecb5aa2e84d49c1590b4bc916e2bf9e4ddb7194c97ef07b400b80d24d0",
-    "void-runner/vr-companion-studio.js": "209d6ed92a40c777516837a7b323ff87d6b68f1e3017ffd904534361b209ac60",
+    "void-runner/vr-companion-studio.js": "bac94c7ba342660516aa9792a89ef70eacf1e8e957d4dba04fab2cb83c0660d3",
     "void-runner/vr-companions.js": "406f9b8480b4405823d894fd91df65624ea690f1c3557214b27f2df4b5618b96",
     "void-runner/vr-core.js": "3369b37385f9ad5357c38d4d21d4a96a03c05c21e581d21cbe5c1727e466519f",
     "void-runner/vr-forest.js": "6f3d4e0566de2bf9b5a73021a5a97471e8a735e582ff38bf09fbb960a544bf2b",

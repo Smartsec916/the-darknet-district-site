@@ -3543,7 +3543,14 @@ def clips_check(db, payload):
     if not _keys(payload, ['hashes']) or not isinstance(payload.get('hashes'), list) or not 1 <= len(payload['hashes']) <= CLIP_MAX_CLIPS \
             or not all(isinstance(h, str) and HASH.match(h) for h in payload['hashes']):
         raise DraftError('Send the addresses of 1 to 200 voice files.')
-    return {'missing': clips_missing(db, sorted(set(payload['hashes']))), 'speechTracks': True}
+    missing, repair = [], []
+    for h in sorted(set(payload['hashes'])):
+        record = _clip_ref(db, h).get().to_dict()
+        if not record:
+            missing.append(h)
+        elif record.get('speechVersion') != 'rhubarb-phonetic-1' or not record.get('speechTrack'):
+            repair.append(h)
+    return {'missing': missing, 'missingPhonemes': repair, 'speechTracks': True, 'speechVersion': 'rhubarb-phonetic-1'}
 
 
 def store_clip(db, uid, h, payload):
@@ -3552,7 +3559,7 @@ def store_clip(db, uid, h, payload):
     import binascii
     if not isinstance(h, str) or not HASH.match(h):
         raise DraftError('Bad voice file address.', 404)
-    if not _keys(payload, ['type', 'data', 'speechTrack']) or not isinstance(payload.get('data'), str) or payload.get('type') not in CLIP_TYPES:
+    if not _keys(payload, ['type', 'data', 'speechTrack', 'speechVersion']) or not isinstance(payload.get('data'), str) or payload.get('type') not in CLIP_TYPES:
         raise DraftError('Send an MP3, WAV or Ogg voice file.', 415)
     if len(payload['data']) > (CLIP_MAX_BYTES + 2) // 3 * 4 + 4:
         raise DraftError('The voice file is larger than 600 KB.', 413)
@@ -3571,6 +3578,9 @@ def store_clip(db, uid, h, payload):
     if seconds is None or seconds <= 0.05:
         raise DraftError('The voice file has no readable sound.', 422)
     sequence = payload.get('speechTrack')
+    version = payload.get('speechVersion')
+    if version is not None and (version != 'rhubarb-phonetic-1' or not sequence):
+        raise DraftError('Invalid speech track version.', 422)
     if sequence is not None and (not isinstance(sequence, str) or not re.fullmatch(r'[A-HX]{1,820}', sequence) or abs(len(sequence) * .05 - seconds) > .35):
         raise DraftError('Invalid facial timing for this recording.', 422)
     if seconds > CLIP_MAX_SECONDS + CLIP_SLACK:
@@ -3581,23 +3591,29 @@ def store_clip(db, uid, h, payload):
               'at': int(time.time()), 'by': hashlib.sha256(uid.encode()).hexdigest()[:12]}
     if sequence:
         record['speechTrack'] = sequence
+    if version:
+        record['speechVersion'] = version
 
     @firestore.transactional
     def commit(tx):
-        if (ref.get(transaction=tx).to_dict() or None) is not None:
+        previous = ref.get(transaction=tx).to_dict()
+        if previous is not None:
+            if version and previous.get('speechVersion') != version:
+                tx.set(ref, {**previous, 'speechVersion': version, 'speechTrack': sequence})
             return False
         tx.create(ref, record)
         return True
     created = commit(db.transaction())
+    _clip_cache.pop(h, None)
     return {'hash': h, 'type': kind, 'bytes': len(data), 'duration': record['duration'], 'stored': True, 'existed': not created}
 
 
-def get_clip(db, h, include_speech=False):
+def get_clip(db, h, include_speech=False, include_version=False):
     """The published file (public). (bytes, type) or None. A small in-memory copy saves Firestore reads on the free tier."""
     if not isinstance(h, str) or not HASH.match(h):
         return None
     if h in _clip_cache:
-        return _clip_cache[h] if include_speech else _clip_cache[h][:2]
+        return _clip_cache[h][:(4 if include_version else 3 if include_speech else 2)]
     rec = _clip_ref(db, h).get().to_dict()
     if not rec or rec.get('type') not in CLIP_TYPES or not isinstance(rec.get('data'), str):
         return None
@@ -3607,8 +3623,8 @@ def get_clip(db, h, include_speech=False):
         return None
     while _clip_cache and sum(len(v[0]) for v in _clip_cache.values()) + len(data) > _CLIP_CACHE_BYTES:
         _clip_cache.pop(next(iter(_clip_cache)))
-    _clip_cache[h] = (data, rec['type'], rec.get('speechTrack'))
-    return _clip_cache[h] if include_speech else _clip_cache[h][:2]
+    _clip_cache[h] = (data, rec['type'], rec.get('speechTrack'), rec.get('speechVersion'))
+    return _clip_cache[h][:(4 if include_version else 3 if include_speech else 2)]
 
 
 # ---- Mission givers made in the editor (void-runner/npc-made.js, Developer Tools > NPCs > Create a mission giver): content.characters[id] ----

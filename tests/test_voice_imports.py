@@ -111,6 +111,23 @@ class ClipRouteTests(unittest.TestCase):
         self.assertEqual(result.data, data)
         self.assertEqual(result.headers['X-Void-Speech-Track'], 'D' * 20)
 
+    def test_phoneme_backfill_repairs_older_audio_and_keeps_hash(self):
+        data = wav(1)
+        key = hashlib.sha256(data).hexdigest()
+        self.upload(data)
+        self.client.get('/api/void-runner/voice-clip/' + key)
+        self.assertEqual(self.post('voice-clips', {'hashes': [key]}).json['missingPhonemes'], [key])
+        body = {'type': 'audio/wav', 'data': base64.b64encode(data).decode(),
+                'speechTrack': 'C' * 20, 'speechVersion': 'rhubarb-phonetic-1'}
+        self.assertTrue(self.post('voice-clips/' + key, body).json['existed'])
+        self.assertEqual(self.post('voice-clips', {'hashes': [key]}).json['missingPhonemes'], [])
+        response = self.client.get('/api/void-runner/voice-clip/' + key)
+        self.assertEqual(response.data, data)
+        self.assertEqual(response.headers['X-Void-Speech-Track'], 'C' * 20)
+        self.assertEqual(response.headers['X-Void-Speech-Version'], 'rhubarb-phonetic-1')
+        self.post('voice-clips/' + key, {**body, 'speechTrack': 'F' * 20})
+        self.assertEqual(self.client.get('/api/void-runner/voice-clip/' + key).headers['X-Void-Speech-Track'], 'C' * 20)
+
     def test_only_the_content_editor_uploads(self):
         data = wav(1)
         for token, status in [(None, 401), ('forged', 401), ('outsider', 403)]:

@@ -392,7 +392,7 @@
     try{await root.VoidVoiceClips.speak({characterId:voice,text:words.value,bus:bus.node,actor:ui.preview.actor});}catch(err){lipNote.textContent=err.message;}
    }),btn('Stop speech',()=>root.VoidVoiceClips?.cancel()));
   }
-  const showRig=info=>{lipNote.textContent=info?.speechRig==='unrigged'?'Facial controls missing. Prepare this model before assigning it a speaking role.':info?'Detected '+info.speechRig+' rig. Preview settings are saved in this browser.':'Load the model to detect its facial controls.';};
+  const showRig=info=>{lipNote.textContent=info?.speechRig==='unrigged'?'Facial Rig Incompatible · Prepare this model before assigning it a speaking role.':info?'Detected '+info.speechRig+' rig. Preview settings are saved in this browser.':'Load the model to detect its facial controls.';};
   if(ui.previewFor===e.id)showRig(ui.preview?.info);box.append(lip);
   const cl=el('div','','me-row',{'data-npc-clips':e.id});box.append(cl,hint(HELP.clips));
   const note=el('p',ui.previewNote||'','me-small',{'data-npc-preview-note':'1'});box.append(note);

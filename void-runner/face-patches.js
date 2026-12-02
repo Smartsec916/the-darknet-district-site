@@ -24,7 +24,7 @@
   out.fill(32,20,20+jlen);out.set(json,20);out.set(bin,28+jlen);out.set(extra,28+jlen+bin.length);return out.buffer;
  }
  async function prepare(buffer,url){
-  const key=url.pathname.split('/').pop();const sealed=privateModels.has(key);if(!sealed&&!/^npc-(fish|hacker|admin|iris|kai|zane|luna|office-m|executive|cyber-exec|fixer|club-m|merc|casual-f|riva-lux|milked-auburn)\.glb$/.test(key))return buffer;
+  const key=url.pathname.split('/').pop();const sealed=privateModels.has(key);if(!sealed&&/^npc-upload-[a-f0-9]+\.(glb|vrpak)$/.test(key))return prepareImport(buffer);if(!sealed&&!/^npc-(fish|hacker|admin|iris|kai|zane|luna|office-m|executive|cyber-exec|fixer|club-m|merc|casual-f|riva-lux|milked-auburn)\.glb$/.test(key))return buffer;
   try{
    if(!recipes.has(key))recipes.set(key,fetch(new URL(sealed?'../face-patches-private/'+key:key.replace(/\.glb$/,'.json'),base)).then(async r=>{if(!r.ok)throw Error('HTTP '+r.status);return sealed?JSON.parse(new TextDecoder().decode(await root.VoidAssets.open(await r.arrayBuffer()))):r.json();}).catch(e=>{recipes.delete(key);throw e;}));
    const [p,digest]=await Promise.all([recipes.get(key),crypto.subtle.digest('SHA-256',buffer)]);

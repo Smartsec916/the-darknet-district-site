@@ -9,6 +9,9 @@ const seed = require('../void-runner/chance-encounter-seed.json');
   try {
     const page = await browser.newPage({viewport:{width:1400,height:1250}});
     await page.route('http://localhost/**', route => {
+      const speechPath=new URL(route.request().url()).pathname.replace(/^\/(?:void-runner\/)?/, '');
+      if(['dialogue-speech.mjs','dialogue-phonemes-worker.js','vendor/phonemes/engine.js','vendor/phonemes/engine.wasm.gz','vendor/phonemes/acoustic.gz'].includes(speechPath))
+        return route.fulfill({path:path.join(base,speechPath),contentType:/\.m?js$/.test(speechPath)?'application/javascript':'application/octet-stream'});
       if (route.request().url().endsWith('/asset-pipeline.js')) return route.fulfill({path:path.join(base,'asset-pipeline.js'),contentType:'text/javascript'});
       if (route.request().url().endsWith('/sound-library.json')) return route.fulfill({json:['assets/audio/ambience/door-lock.ogg']});
       const castFile = new URL(route.request().url()).pathname.match(/chance-encounter-(street-tacos|street-meat|no-strings)\.json$/);
@@ -26,7 +29,7 @@ const seed = require('../void-runner/chance-encounter-seed.json');
       let saved;
       const tools = { uid: 'test', authorized: true, request: async (path, body) => {
         if(path==='developer/chance-encounters/diagnose')return {eligible:true,reason:'Eligible for a percentage roll.'};
-        if(path==='developer/voice-clips')return {missing:[]};
+        if(path==='developer/voice-clips')return {missing:[],missingPhonemes:[],speechVersion:'rhubarb-phonetic-1'};
         if(!body)return { encounters: saved ? [saved] : [] };
         if(body.action==='unpublish'){
           window.unpublishPayload=body;
