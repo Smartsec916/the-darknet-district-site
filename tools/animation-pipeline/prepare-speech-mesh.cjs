@@ -9,8 +9,8 @@ async function build(bytes,recipe){
  const end=20+bytes.readUInt32LE(12),doc=JSON.parse(bytes.toString('utf8',20,end)),bin=bytes.subarray(end+8);
  const hash=crypto.createHash('sha256').update(bytes).digest('hex');
  if(hash!==recipe.hash)throw Error('The model has changed. Review mouth landmarks before rebuilding.');
- const mesh=doc.meshes[recipe.mesh],prim=mesh.primitives[0];
- if(mesh.primitives.length!==1||prim.targets||(prim.mode??4)!==4)throw Error('Unexpected mesh layout');
+ const mesh=doc.meshes[recipe.mesh],prim=mesh.primitives[recipe.primitive??0];
+ if((mesh.primitives.length!==1 && recipe.primitive===undefined)||!prim||prim.targets||(prim.mode??4)!==4)throw Error('Unexpected mesh layout');
  function read(index){
   const a=doc.accessors[index],v=doc.bufferViews[a.bufferView],e=v.extensions?.EXT_meshopt_compression;
   let data=bin.subarray(v.byteOffset||0,(v.byteOffset||0)+v.byteLength);
@@ -78,7 +78,7 @@ async function build(bytes,recipe){
   return {mode:4,material,attributes,targets:poses.map((p,i)=>({POSITION:accessor(items.flatMap(s=>s.delta[i]),'VEC3',5126,true)}))};
  }
  const added=[surface(skin,prim.material),surface(inside,doc.materials.length)];
- return {hash,mesh:recipe.mesh,names,zero,sparse,added,views,accessors,bytes:Buffer.concat(chunks).toString('base64')};
+ return {hash,mesh:recipe.mesh,primitive:recipe.primitive,names,zero,sparse,added,views,accessors,bytes:Buffer.concat(chunks).toString('base64')};
 }
 module.exports={build};
 if(require.main===module){const [file,spec,out]=process.argv.slice(2);build(fs.readFileSync(file),JSON.parse(fs.readFileSync(spec))).then(p=>fs.writeFileSync(out,JSON.stringify(p)+'\n')).catch(e=>{console.error(e);process.exitCode=1;});}

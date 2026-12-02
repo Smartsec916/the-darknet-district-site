@@ -104,7 +104,7 @@
  if(NODE){module.exports=api;return;}
  /* ================================================================ browser ================================================================ */
  const DB='void-runner-voice-imports',STORE='clips',CACHE='void-runner-voice-imports-v1',memory=new Map(),log=[];
- const moduleBase=document.currentScript?.src||new URL('void-runner/voice-imports.js',document.baseURI).href;
+ const moduleBase=document.currentScript?.src;
  const speechModule=()=>import('./dialogue-speech.mjs');
  function indicator(hash){
   const label=document.createElement('small');label.setAttribute('role','status');label.textContent='Lip Sync Missing';
@@ -177,7 +177,7 @@
   }catch(e){stop();throw e;}
  }
  const cinemaJobs=new WeakMap();let translations;
- async function isTranslation(hash){translations??=fetch(new URL('assets/audio/voice/translations-by-hash.json',moduleBase)).then(r=>{if(!r.ok)throw Error('Translation index unavailable');return r.json();}).catch(e=>{translations=null;throw e;});
+ async function isTranslation(hash){translations??=fetch(new URL('assets/audio/voice/translations-by-hash.json',moduleBase||new URL('void-runner/voice-imports.js',document.baseURI))).then(r=>{if(!r.ok)throw Error('Translation index unavailable');return r.json();}).catch(e=>{translations=null;throw e;});
   return !!(await translations)[hash];
  }
  async function cinemaSpeech(c,actor){

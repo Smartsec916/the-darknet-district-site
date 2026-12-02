@@ -7,7 +7,7 @@
   const header=new DataView(buffer),size=header.getUint32(12,true),offset=20+size+8;
   const doc=JSON.parse(new TextDecoder().decode(new Uint8Array(buffer,20,size)));
   const bin=new Uint8Array(buffer,offset),extra=Uint8Array.from(atob(p.bytes),c=>c.charCodeAt(0));
-  const primitive=doc.meshes[p.mesh].primitives[0],src=doc.nodes.findIndex(n=>n.mesh===p.mesh);
+  const primitive=doc.meshes[p.mesh].primitives[p.primitive??0],src=doc.nodes.findIndex(n=>n.mesh===p.mesh);
   if(src<0||doc.accessors[primitive.indices].sparse)throw Error('Unsupported face patch layout');
   const remaining={...doc.accessors[primitive.indices],sparse:p.sparse};
   doc.bufferViews.push(...p.views);doc.accessors.push(...p.accessors);primitive.indices=doc.accessors.push(remaining)-1;

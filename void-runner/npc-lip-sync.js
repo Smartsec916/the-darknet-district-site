@@ -143,7 +143,9 @@ function cinematic(node,model,el,clip){
 }
 function assignedModels(content={}){
  const characters=new Map((root.VoidDistrictPeople?.npcs?.()||[]).map(c=>[c.id,c.model]));
- for(const [id,c] of Object.entries(content.characters||{}))if(c?.model)characters.set(id,c.model);
+ for(const c of root.VoidVRCompanions?.list?.()||[]){characters.set(c.id,c.model);if(c.voice?.characterId)characters.set(c.voice.characterId,c.model);}
+ for(const c of Object.values(root.VoidMilked?.MODELS||{}))if(c.look)characters.set(c.id,c.look);
+ for(const [id,c] of Object.entries({...root.VoidLiveContent?.env?.characters,...content.characters}))if(c?.model)characters.set(id,c.model);
  const result=new Map();
  function include(id,model){if(typeof id!=='string')return;model=model||characters.get(id);
   if(typeof model==='string'&&model!=='marker')result.set(id,model);}
@@ -153,13 +155,15 @@ function assignedModels(content={}){
   for(const key of ['who','speaker','npc','giver'])include(value[key]);
   for(const child of Object.values(value))if(typeof child==='object')scene(child);
  }
- scene(content.trees);scene(content.encounters);
+ scene(content.trees);scene(content.encounters);scene(content.interactions);scene(content.clips);
  for(const [id,c] of Object.entries(content.characters||{}))if(c?.companionProfile)include(id,c.model);
  return result;
 }
 async function checkAssignments(content,previous){
  const existing=assignedModels(previous||{}),next=assignedModels(content),checked=new Set();
- const pending=[...next].filter(([id,model])=>existing.get(id)!==model);
+ const files=root.VoidVoiceImports?.recordings,oldFiles=new Set((files?.(previous)||[]).map(r=>r.who+'|'+r.hash));
+ const changed=new Set((files?.(content)||[]).filter(r=>!oldFiles.has(r.who+'|'+r.hash)).map(r=>r.who));
+ const pending=[...next].filter(([id,model])=>existing.get(id)!==model||changed.has(id));
  if(!pending.length)return;
  const B=root.BABYLON,engine=new B.NullEngine(),scene=new B.Scene(engine);
  try{for(const [id,model] of pending){

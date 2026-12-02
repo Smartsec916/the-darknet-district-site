@@ -51,7 +51,8 @@
     "y": 1.3880002603530883,
     "z": 0.06170920618324194,
     "half": 0.0185,
-    "raise": 0
+    "raise": 0,
+    "primitive": 0
   },
   "npc-patch": {
     "hash": "ddc76061e8c89a26774300dd010650fc3fc4409ebb94be4753c1cff6cff0f32b",
