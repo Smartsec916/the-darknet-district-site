@@ -25,8 +25,8 @@ const local=!process.env.SITE_TEST_URL,base=process.env.SITE_TEST_URL||'http://l
    window.walker={x:x-.85,z,y:y+1.6};window.walkingLocation={id:'neochinatown',area:'street',quarter:'underground',solids:[]};
    const cam=new B.FreeCamera('visitor',new B.Vector3(walker.x,y+1.5,z),scene);
    cam.setTarget(new B.Vector3(T.placement('nomi').x,y+1.2,z));new B.HemisphericLight('room',B.Axis.Y,scene);
-   const ctx=new AudioContext();window.events=[];window.peaks={nomi:0,se7en:0};window.leaks=0;window.moves={nomi:0,se7en:0};
-   window.VoidAudio={speak(id,text,a,b,c,d,actor){events.push(id);VoidVoiceClips.speak({characterId:id,text,actor,bus:ctx.destination});return true;},cancel:()=>VoidVoiceClips.cancel()};
+   const ctx=new AudioContext();window.events=[];window.phrases=[];new MutationObserver(()=>{const text=document.querySelector('.tea-duo-choices')?.textContent;if(text&&phrases.at(-1)!==text)phrases.push(text);}).observe(document.body,{subtree:true,childList:true});window.peaks={nomi:0,se7en:0};window.leaks=0;window.moves={nomi:0,se7en:0};
+   window.VoidAudio={speak(id,text,a,b,c,d,actor){events.push(id);phrases.push(text);VoidVoiceClips.speak({characterId:id,text,actor,bus:ctx.destination});return true;},cancel:()=>VoidVoiceClips.cancel()};
    window.announce=()=>{};
    scene.onBeforeRenderObservable.add(()=>{
     const actor=T.figure(events.at(-1)||'nomi');if(actor){const eye=actor.head.computeWorldMatrix(true).getTranslation();cam.setTarget(eye);}
@@ -44,9 +44,9 @@ const local=!process.env.SITE_TEST_URL,base=process.env.SITE_TEST_URL||'http://l
   catch(e){console.error(await page.evaluate(()=>({events,peaks,moves,ready:VoidTeaDuo.ready,state:VoidTeaDuo.state,played:VoidVoiceClips.played,now:VoidVoiceClips.now,figs:VoidTeaDuo.MEMBERS.map(id=>{const f=VoidTeaDuo.figure(id);return f&&[f.post,f.clip,f.node.position.asArray(),VoidLipSync.inspect(f.node).targets.length];})})));throw e;}
   const report=await page.evaluate(()=>({events,peaks,moves,leaks}));assert.deepEqual(report.events.slice(0,2),['nomi','se7en']);assert.equal(report.leaks,0);assert.ok(Object.values(report.moves).every(n=>n>.35));
   if(process.env.TEA_SEATING_CHECK){
-   const choice=page.getByRole('button',{name:'1 · Sit together',exact:true});
+   const choice=page.locator('.tea-duo-choices button').first();
    try{await choice.waitFor({timeout:120000});}catch(e){
-    console.log(await page.evaluate(()=>({events,buttons:[...document.querySelectorAll('button')].map(b=>b.textContent),state:VoidTeaDuo.state,activity:VoidTeaDuo.activity})));throw e;}await choice.click();
+    console.log(await page.evaluate(()=>({events,phrases,buttons:[...document.querySelectorAll('button')].map(b=>b.textContent),state:VoidTeaDuo.state,activity:VoidTeaDuo.activity})));throw e;}assert.match(await choice.innerText(),/Sit together/);await choice.click();
    await page.evaluate(()=>Object.assign(walker,VoidTeaDuo.groupSeats().player.stand));
    await page.waitForFunction(()=>VoidTeaDuo.seated&&VoidTeaDuo.MEMBERS.every(id=>VoidTeaDuo.figure(id).post==='sit'),null,{timeout:45000});
    await page.getByRole('button',{name:'Stand up',exact:true}).click();
