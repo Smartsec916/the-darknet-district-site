@@ -45,7 +45,8 @@ const local=!process.env.SITE_TEST_URL,base=process.env.SITE_TEST_URL||'http://l
   const report=await page.evaluate(()=>({events,peaks,moves,leaks}));assert.deepEqual(report.events.slice(0,2),['nomi','se7en']);assert.equal(report.leaks,0);assert.ok(Object.values(report.moves).every(n=>n>.35));
   if(process.env.TEA_SEATING_CHECK){
    const choice=page.getByRole('button',{name:'1 · Sit together',exact:true});
-   await choice.waitFor({timeout:120000});await choice.click();
+   try{await choice.waitFor({timeout:120000});}catch(e){
+    console.log(await page.evaluate(()=>({events,buttons:[...document.querySelectorAll('button')].map(b=>b.textContent),state:VoidTeaDuo.state,activity:VoidTeaDuo.activity})));throw e;}await choice.click();
    await page.evaluate(()=>Object.assign(walker,VoidTeaDuo.groupSeats().player.stand));
    await page.waitForFunction(()=>VoidTeaDuo.seated&&VoidTeaDuo.MEMBERS.every(id=>VoidTeaDuo.figure(id).post==='sit'),null,{timeout:45000});
    await page.getByRole('button',{name:'Stand up',exact:true}).click();
