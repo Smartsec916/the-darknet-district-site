@@ -725,3 +725,54 @@ test('scope-less scans and failing completion consumers cannot retain source evi
  assert.equal(b.w.ctl.peekActorSourceEvidence(b.token),null);
  assert.equal(b.w.ctl.actorGatePinned('iris',b.node),true);
 });
+
+
+/* The mounted renderer must actually apply the gate controller's recovery
+   proposal to the same node. Exercise that adapter rather than moving the
+   fixture by hand; no browser, player exchange or destination is simulated. */
+function mountedRecoveryStep(w,node){
+ const source=require('node:fs').readFileSync(require.resolve('../void-runner/npc-made.js'),'utf8');
+ const a=source.indexOf('  function gatePinned(p){'),b=source.indexOf('   const R=p.going?',a);
+ assert.ok(a>=0&&b>a);
+ node.isEnabled=()=>true;node.isDisposed=()=>false;node.rotation={y:0};
+ const position=node.position;
+ position.set=(x,y,z)=>{position.x=x;position.y=y;position.z=z;};
+ position.y=.18;
+ const session={},user={},item={position:[position.x,1.6,position.z]},items=new Map([['iris',item]]),clips=[];
+ const p={id:'iris',node,c:{},s:{x:position.x,z:position.z,yaw:0,lift:1,zo:1,step:{},sub:'chat',planKey:'stale',itineraryRoute:{},itineraryDone:true},y:.18,clip:'talk',anim:{setActive:()=>{},play:c=>clips.push(c)}};
+ const deps={root:{VoidGateTransit:w.ctl},disposed:false,where:{scene:'street'},mountedSession:session,mountedUser:user,sessionNow:()=>session,userNow:()=>user,cfg:{speed:2},yAt:()=>.18,items};
+ // The cut point deliberately throws if routine/escort handling runs while
+ // the gate owns the node, making priority violations visible.
+ const step=new Function(...Object.keys(deps),source.slice(a,b)+'throw Error("ordinary routine ran while checkpoint pinned");}\nreturn step;')(...Object.values(deps));
+ return {p,item,clips,tick:()=>step(p,.08,null)};
+}
+test('mounted renderer applies real cancelled checkpoint recovery without routine projection or crossing',()=>{
+ const w=world(true),{door,solid,inside,node}=independentRecovery(w),m=mountedRecoveryStep(w,node);
+ m.tick();assert.equal(node.position.x,inside.x);assert.equal(node.position.z,inside.z);assert.equal(m.p.clip,'idle');
+ assert.deepEqual(w.calls,[['release',door.id,1.5]]);
+ door.open=.9;m.tick();assert.equal(node.position.x,inside.x);assert.equal(node.position.z,inside.z);
+ solid.open=true;
+ let moved=0;
+ for(let i=0;i<40&&w.ctl.actorGatePinned('iris',node);i++){
+  const x=node.position.x,z=node.position.z;m.tick();const distance=Math.hypot(node.position.x-x,node.position.z-z);
+  assert.ok(distance<=.120001);if(distance>0)moved++;
+  assert.equal(E.blocked(node.position.x,node.position.z,w.loc),false);
+  assert.equal(m.p.s.x,node.position.x);assert.equal(m.p.s.z,node.position.z);
+  assert.equal(m.item.position[0],node.position.x);assert.equal(m.item.position[2],node.position.z);
+  assert.equal(m.p.s.lift,0);assert.equal(m.p.s.itineraryDone,false);assert.equal(m.p.s.itineraryRoute,undefined);
+  w.advance(80);
+ }
+ assert.ok(moved>0);assert.equal(w.ctl.actorGatePinned('iris',node),false);
+ assert.equal(w.observe(node.position).atSource,true);assert.equal(w.loc.quarter,from);
+ assert.deepEqual(w.me,{x:125,z:-75});assert.ok(w.calls.every(c=>Array.isArray(c)&&c[0]==='release'&&c[1]===door.id));
+});
+test('mounted renderer yields recovery movement to player traffic and competing scanners',()=>{
+ const w=world(true),{door,solid,inside,node}=independentRecovery(w),m=mountedRecoveryStep(w,node);
+ door.open=.9;solid.open=true;Object.assign(w.me,{x:L.mid[0],z:L.mid[1]});
+ m.tick();assert.equal(node.position.x,inside.x);assert.equal(node.position.z,inside.z);assert.equal(m.p.clip,'idle');
+ Object.assign(w.me,{x:125,z:-75});w.g.scanners.get(L.key).on=true;
+ m.tick();assert.equal(node.position.x,inside.x);assert.equal(node.position.z,inside.z);assert.equal(m.p.clip,'idle');
+ w.g.scanners.get(L.key).on=false;m.tick();
+ assert.ok(Math.hypot(node.position.x-inside.x,node.position.z-inside.z)>0);
+ assert.equal(w.ctl.actorGatePinned('iris',node),true);assert.equal(w.loc.quarter,from);
+});
