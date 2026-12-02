@@ -78,7 +78,44 @@
   }
   return {scan,beginActorScan,ownsActorScan,endActorScan};
  }
- function build({B,scene,parent,quality,quarter,instance,actorPeople=()=>null}){
+ // Gate actuators may be mounted with an explicit local scene context. The legacy
+ // player mount still reads its existing globals; an explicit mount must never
+ // borrow player collision solids, traffic, seal state or sound from that mount.
+ function createDoorContext(context){
+  const explicit=context!==undefined;
+  if(explicit&&(!context||['solids','traffic','initialSecured'].some(k=>typeof context[k]!=='function')||
+   (context.doorOpened!==undefined&&typeof context.doorOpened!=='function')))throw new TypeError('Incomplete gate door context');
+  const localSolids=explicit?()=>context.solids():()=>typeof walkingLocation!=='undefined'?walkingLocation?.solids:null;
+  const solidOf=d=>{
+   const solids=localSolids();
+   if(!explicit)return solids?.find?.(s=>s.id===d.id)||null;
+   if(!Array.isArray(solids))return null;
+   const matches=solids.filter(s=>s?.id===d.id);
+   return matches.length===1?matches[0]:null;
+  };
+  function traffic(){
+   if(explicit){
+    const t=context.traffic();
+    if(!t||typeof t.riding!=='boolean'||!(t.walker===null||Number.isFinite(t.walker?.x)&&Number.isFinite(t.walker?.z)))throw new TypeError('Invalid gate traffic context');
+    return {walker:t.walker,riding:t.riding};
+   }
+   let p=null;try{p=typeof walker!=='undefined'&&walker&&typeof mode!=='undefined'&&['walking','road-taxi','preparing'].includes(mode)?walker:null;}catch{}
+   return {walker:p,riding:typeof mode!=='undefined'&&mode==='road-taxi'};
+  }
+  function initialSecured(){
+   const value=explicit?context.initialSecured():!!root.VoidGateTransit?.busy;
+   if(typeof value!=='boolean')throw new TypeError('Invalid gate seal context');
+   return value;
+  }
+  function closed(list){
+   if(explicit&&(!Array.isArray(list)||!list.length))return false;
+   return list.every(d=>{const s=solidOf(d);return d.open<=.02&&(explicit?s?.open===false:(!s||!s.open));});
+  }
+  function doorOpened(){if(explicit)context.doorOpened?.();else root.VoidAudio?.event?.('door');}
+  return {solidOf,traffic,initialSecured,closed,doorOpened};
+ }
+ function build({B,scene,parent,quality,quarter,instance,actorPeople=()=>null,doorContext}){
+  const doorEnv=createDoorContext(doorContext),initialSecured=doorEnv.initialSecured();
   const Q=root.VoidQuarters,low=quality==='low',high=quality==='high'||quality==='ultra',own=[],nodes=[],merge=new Map(),lights=[],guards=[];let disposed=false;
   const tex=(name,w,h,draw)=>{const t=new B.DynamicTexture('gate-'+name,{width:w,height:h},scene,true);draw(t.getContext(),w,h);t.update();own.push(t);return t;};
   const file=name=>{const rel='assets/textures/ncz/'+name+'.jpg',t=new B.Texture(base?new URL(rel,base).href:rel,scene,false,true);t.wrapU=t.wrapV=B.Texture.WRAP_ADDRESSMODE;own.push(t);return t;};
@@ -301,18 +338,17 @@
   merge.clear();
 
   // ---- the doors' controller ----
-  const solidOf=d=>(typeof walkingLocation!=='undefined'?walkingLocation?.solids:null)?.find?.(s=>s.id===d.id)||null;
-  const me=()=>{try{return typeof walker!=='undefined'&&walker&&typeof mode!=='undefined'&&['walking','road-taxi','preparing'].includes(mode)?walker:null;}catch{return null;}};
-  let secured=!!root.VoidGateTransit?.busy;
+  const solidOf=doorEnv.solidOf;
+  let secured=initialSecured;
   const doors={list:doorList,
-   tick(dt){const p=me(),riding=typeof mode!=='undefined'&&mode==='road-taxi',actors=mountedActorPositions(actorPeople());
+   tick(dt){const {walker:p,riding}=doorEnv.traffic(),actors=mountedActorPositions(actorPeople());
     const scanning=[...scanners.values()].some(s=>s.on);
     for(const d of doorList){d.kick=Math.max(0,d.kick-dt);d.retreat=scanning?0:Math.max(0,(d.retreat||0)-dt);const dx=p?p.x-d.x:99,dz=p?p.z-d.z:99,alongD=d.axis==='x'?Math.abs(dz):Math.abs(dx),acrossD=d.axis==='x'?Math.abs(dx):Math.abs(dz);
      const inDoorway=!!p&&alongD<.55&&acrossD<d.half+.15,near=!!p&&!riding&&d.foot&&alongD<2.5&&acrossD<d.half+1.1;
      // a walker who has strayed into a vehicle bay (its shutter was up for a cab) is let out again: the bay's own door rises for them
      const strayed=!d.foot&&d.can&&!!p&&!riding&&p.x>d.rect[0]&&p.x<d.rect[1]&&p.z>d.rect[2]&&p.z<d.rect[3];
      const want=doorWantsOpen(d,secured,{near,strayed,inDoorway},actors);
-     if(want&&d.open===0&&d.can)try{root.VoidAudio?.event?.('door');}catch{}
+     if(want&&d.open===0&&d.can)try{doorEnv.doorOpened();}catch{}
      d.open=Math.max(0,Math.min(1,d.open+(want?1:-1)*dt*(d.foot?1.5:.9)));const e=d.open*d.open*(3-2*d.open);
      for(const part of d.parts){if(part.shutter)part.mesh.position.y=part.home+e*(d.height-.25);else part.mesh.position.x=part.home+part.sd*e*d.half*.96;}
      const s=solidOf(d);if(s)s.open=d.open>=.8;}
@@ -320,7 +356,7 @@
    secure(on){secured=!!on;for(const d of doorList){d.retreat=0;if(on){d.kick=0;d.hold=false;}}},
    // A short source-door recovery grant is separate from ordinary entry kicks and cannot run during a scan.
    retreat(id){const d=doorList.find(x=>x.id===id);if(!secured||!d?.foot||!d.can||[...scanners.values()].some(s=>s.on))return false;d.retreat=.35;return true;},
-   closed(){return doorList.every(d=>{const s=solidOf(d);return d.open<=.02&&(!s||!s.open);});},
+   closed(){return doorEnv.closed(doorList);},
    openness(){return doorList.reduce((t,d)=>t+d.open,0);},
    release(id,seconds=6){const d=doorList.find(x=>x.id===id);if(d&&d.can){d.kick=seconds;return true;}return false;},
    hold(id,on){const d=doorList.find(x=>x.id===id);if(d&&d.can){d.hold=!!on;return true;}return false;},
@@ -337,5 +373,5 @@
   return {tick,doors,scan,beginActorScan,ownsActorScan,endActorScan,quarter,guards,scanners,actorLaneOccupied:()=>mountedActorInLane(actorPeople(),Q,quarter),actorOwnsLane:(actor,identity,lane)=>mountedActorOwnsLane(actorPeople(),Q,quarter,actor,identity,lane),actorPosition:actor=>{const actorRecord=actorPeople()?.get?.(actor),p=mountedActorPosition(actorRecord);return p?{...p,quarter,identity:actorRecord.node}:null;},stats:()=>({gates:Q.gatesOf(quarter).map(g=>g.id),doors:doorList.length,guards:guards.filter(p=>p.node).length,lights:lights.length}),
    dispose(){if(disposed)return;disposed=true;for(const p of guards){try{p.anim?.dispose?.();}catch{}try{p.robot?.dispose?p.robot.dispose():p.node?.dispose?.();}catch{}}for(const l of lights)l.dispose();for(const n of nodes)try{n.dispose(false,false);}catch{}for(const o of own)try{o.dispose();}catch{}own.length=0;}};
  }
- root.VoidGates={build,mountedActorPositions,mountedActorInLane,mountedActorOwnsLane,doorWantsOpen,scannerAuthority,get STOP_POST(){return Object.fromEntries(root.VoidQuarters.STOPS.map(s=>[s.id,s.post]));}};
+ root.VoidGates={build,createDoorContext,mountedActorPositions,mountedActorInLane,mountedActorOwnsLane,doorWantsOpen,scannerAuthority,get STOP_POST(){return Object.fromEntries(root.VoidQuarters.STOPS.map(s=>[s.id,s.post]));}};
 })(typeof globalThis!=='undefined'?globalThis:this);

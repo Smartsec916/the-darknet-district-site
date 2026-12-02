@@ -97,3 +97,45 @@ test('actor scanner actuator fails closed on absent or throwing seal policy',()=
   assert.equal(scanners.get('foot').on,false);
  }
 });
+
+test('explicit gate contexts keep identical door IDs, traffic, seal and sound isolated',()=>{
+ const {createDoorContext}=globalThis.VoidGates;
+ const d={id:'shared-gate-door',open:0},a={id:d.id,open:false},b={id:d.id,open:false};
+ let sounds=0;
+ const A=createDoorContext({solids:()=>[a],traffic:()=>({walker:{x:1,z:2},riding:true}),initialSecured:()=>true,doorOpened:()=>sounds++});
+ const B=createDoorContext({solids:()=>[b],traffic:()=>({walker:null,riding:false}),initialSecured:()=>false});
+ assert.equal(A.solidOf(d),a);assert.equal(B.solidOf(d),b);
+ A.solidOf(d).open=true;assert.equal(A.closed([d]),false);assert.equal(B.closed([d]),true);
+ assert.deepEqual(A.traffic(),{walker:{x:1,z:2},riding:true});
+ assert.deepEqual(B.traffic(),{walker:null,riding:false});
+ assert.equal(A.initialSecured(),true);assert.equal(B.initialSecured(),false);
+ A.doorOpened();B.doorOpened();assert.equal(sounds,1);
+});
+test('explicit gate context refuses absent, ambiguous or invalid collision sensors',()=>{
+ const {createDoorContext}=globalThis.VoidGates,d={id:'door',open:0};
+ let solids=[],traffic={walker:null,riding:false},secured=false;
+ const C=createDoorContext({solids:()=>solids,traffic:()=>traffic,initialSecured:()=>secured});
+ assert.equal(C.closed([d]),false);assert.equal(C.closed([]),false);
+ solids=[{id:'door'}];assert.equal(C.closed([d]),false);
+ solids=[{id:'door',open:false},{id:'door',open:false}];assert.equal(C.solidOf(d),null);assert.equal(C.closed([d]),false);
+ solids=[{id:'door',open:false}];assert.equal(C.closed([d]),true);
+ assert.equal(C.closed([{...d,open:.03}]),false);
+ traffic={walker:{x:NaN,z:2},riding:false};assert.throws(()=>C.traffic(),TypeError);
+ secured='false';assert.throws(()=>C.initialSecured(),TypeError);
+ assert.throws(()=>createDoorContext(null),TypeError);assert.throws(()=>createDoorContext({solids:()=>[]}),TypeError);
+});
+test('legacy player gate context retains dynamic globals; explicit context never falls back to them',()=>{
+ const {createDoorContext}=globalThis.VoidGates;
+ const names=['walkingLocation','walker','mode','VoidGateTransit','VoidAudio'];
+ const saved=names.map(k=>[k,Object.getOwnPropertyDescriptor(globalThis,k)]);
+ try{
+  const d={id:'door',open:0},solid={id:d.id,open:false},p={x:3,z:4};let sounds=0;
+  Object.assign(globalThis,{walkingLocation:{solids:[solid]},walker:p,mode:'road-taxi',VoidGateTransit:{busy:true},VoidAudio:{event:()=>sounds++}});
+  const A=createDoorContext(),B=createDoorContext({solids:()=>[],traffic:()=>({walker:null,riding:false}),initialSecured:()=>false});
+  assert.equal(A.solidOf(d),solid);assert.equal(A.closed([d]),true);assert.deepEqual(A.traffic(),{walker:p,riding:true});assert.equal(A.initialSecured(),true);
+  assert.equal(B.solidOf(d),null);assert.equal(B.closed([d]),false);assert.deepEqual(B.traffic(),{walker:null,riding:false});assert.equal(B.initialSecured(),false);
+  A.doorOpened();B.doorOpened();assert.equal(sounds,1);
+  globalThis.mode='menu';globalThis.walkingLocation={solids:[]};globalThis.VoidGateTransit.busy=false;
+  assert.deepEqual(A.traffic(),{walker:null,riding:false});assert.equal(A.closed([d]),true);assert.equal(A.initialSecured(),false);
+ }finally{for(const [k,v] of saved){if(v)Object.defineProperty(globalThis,k,v);else delete globalThis[k];}}
+});
