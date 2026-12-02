@@ -199,11 +199,12 @@ def validate_room_duo(graph):
         raise DraftError('Choose up to 600 Tea Room lines.')
     ids, pools = set(), set()
     gestures = {'wave','head-tilt','glance','nod','lean-in','lean-back','laugh','blow-kiss','reach-hand','hands-out','settle','recline','dance','look','shift','adjust','stretch'}
+    valid_pools = {r['pool'] for r in seed['dialogue']}
     for row in rows:
         if not isinstance(row, dict):
             raise DraftError('Choose a valid Tea Room line.')
         who, pool, key = row.get('speaker'), row.get('pool'), row.get('id')
-        if (who not in ('nomi','se7en') or pool not in {r['pool'] for r in seed['dialogue']} or
+        if (who not in ('nomi','se7en') or not isinstance(pool, str) or pool not in valid_pools or
                 not isinstance(key,str) or not re.fullmatch(who+'-[a-zA-Z]+-[0-9]{1,3}',key) or key in ids or
                 not _plain(row.get('text'), 1000) or not row['text'].strip() or row.get('gesture','') not in gestures | {''}):
             raise DraftError('Check the speaker, pool, gesture and text of each Tea Room line.')
@@ -563,7 +564,14 @@ def edit(db, user, body):
             effects = validate(graph)
             from void_runner_live_content import clips_missing
             hashes = {line['recording']['hash'] for line in graph.get('dialogue', []) + [row for group in graph.get('savedActions', []) for row in group] if 'recording' in line}
-            if hashes and clips_missing(db, sorted(hashes)):
+            if body['id'] == 'tea-duo' and hashes:
+                from void_runner_live_content import clips_check
+                ordered = sorted(hashes)
+                for i in range(0, len(ordered), 200):
+                    check = clips_check(db, {'hashes': ordered[i:i+200]})
+                    if check['missing'] or check['missingPhonemes']:
+                        raise DraftError('Finish uploading the recorded dialogue and its lip sync before publication.')
+            elif hashes and clips_missing(db, sorted(hashes)):
                 raise DraftError('Upload the dialogue recordings before publishing.')
             if effects and clips_missing(db, sorted(effects)):
                 raise DraftError('Upload the imported sound effects before publishing.')
@@ -575,7 +583,8 @@ def edit(db, user, body):
         if record.get('revision', 0) != body['revision']:
             raise DraftError('Another editor changed this encounter. Reload before saving.', 409)
         # Built-in encounters are live in the catalog before their first stored revision.
-        if not record and action == 'unpublish' and body['id'] in BUILTIN_CAST:
+        if not record and ((action == 'unpublish' and body['id'] in BUILTIN_CAST) or
+                           (action == 'save' and body['id'] == 'tea-duo')):
             record = dict(id=body['id'], live=cast_seed(body['id']))
         revision = body['revision'] + 1
         next_live = graph if action == 'publish' else {}

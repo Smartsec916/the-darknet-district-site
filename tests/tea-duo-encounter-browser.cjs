@@ -16,6 +16,8 @@ const local=!process.env.SITE_TEST_URL,base=process.env.SITE_TEST_URL||'http://l
   const graph=local?require('../void-runner/chance-encounter-tea-duo.json'):(await (await page.request.get('https://the-darknet-district-site.onrender.com/api/void-runner/chance-encounters')).json()).encounters.find(g=>g.id==='tea-duo');
   assert.ok(graph?.enabled);
   for(const name of ['vendor/babylon-8.26.0.js','vendor/babylonjs-loaders-8.26.0.min.js','asset-pipeline.js','face-patches.js','npc-lip-sync.js','modules.js','ncz-underground.js','crowd.js','vr-companions.js','voice-clips.js','npc-advanced-interactions.js','tea-duo.js','chance-encounter-game.js'])await page.addScriptTag({url:base+'/void-runner/'+name});
+  const rehearsal=structuredClone(graph);
+  if(process.env.TEA_SEATING_CHECK)rehearsal.settings.invites=['inviteSit','joinSofa'];
   await page.evaluate(graph=>{
    const B=BABYLON,T=VoidTeaDuo,scene=new B.Scene(new B.Engine(document.querySelector('canvas'),true));
    window.VoidNetwork={request:async()=>({encounters:[graph]})};window.VoidBabylon={scene};window.mode='walking';
@@ -26,7 +28,9 @@ const local=!process.env.SITE_TEST_URL,base=process.env.SITE_TEST_URL||'http://l
    const ctx=new AudioContext();window.events=[];window.peaks={nomi:0,se7en:0};window.leaks=0;window.moves={nomi:0,se7en:0};
    window.VoidAudio={speak(id,text,a,b,c,d,actor){events.push(id);VoidVoiceClips.speak({characterId:id,text,actor,bus:ctx.destination});return true;},cancel:()=>VoidVoiceClips.cancel()};
    window.announce=()=>{};
-   let speaker;
+   scene.onBeforeRenderObservable.add(()=>{
+    const actor=T.figure(events.at(-1)||'nomi');if(actor){const eye=actor.head.computeWorldMatrix(true).getTranslation();cam.setTarget(eye);}
+   });
    scene.onAfterRenderObservable.add(()=>{
     for(const id of T.MEMBERS){const f=T.figure(id);if(!f)continue;
      moves[id]=Math.max(moves[id],Math.hypot(f.node.position.x-f.home.x,f.node.position.z-f.home.z));
@@ -35,12 +39,37 @@ const local=!process.env.SITE_TEST_URL,base=process.env.SITE_TEST_URL||'http://l
     }
    });
    scene.getEngine().runRenderLoop(()=>scene.render());ctx.resume();
-  },graph);
+  },rehearsal);
   try{await page.waitForFunction(()=>peaks.nomi>.1&&peaks.se7en>.1,null,{timeout:120000});}
-  catch(e){console.error(await page.evaluate(()=>({events,peaks,moves,ready:VoidTeaDuo.ready,state:VoidTeaDuo.state,figs:VoidTeaDuo.MEMBERS.map(id=>{const f=VoidTeaDuo.figure(id);return f&&[f.post,f.clip,f.node.position.asArray(),VoidLipSync.inspect(f.node).targets.length];})})));throw e;}
+  catch(e){console.error(await page.evaluate(()=>({events,peaks,moves,ready:VoidTeaDuo.ready,state:VoidTeaDuo.state,played:VoidVoiceClips.played,now:VoidVoiceClips.now,figs:VoidTeaDuo.MEMBERS.map(id=>{const f=VoidTeaDuo.figure(id);return f&&[f.post,f.clip,f.node.position.asArray(),VoidLipSync.inspect(f.node).targets.length];})})));throw e;}
   const report=await page.evaluate(()=>({events,peaks,moves,leaks}));assert.deepEqual(report.events.slice(0,2),['nomi','se7en']);assert.equal(report.leaks,0);assert.ok(Object.values(report.moves).every(n=>n>.35));
+  if(process.env.TEA_SEATING_CHECK){
+   const choice=page.getByRole('button',{name:'1 · Sit together',exact:true});
+   await choice.waitFor({timeout:120000});await choice.click();
+   await page.evaluate(()=>Object.assign(walker,VoidTeaDuo.groupSeats().player.stand));
+   await page.waitForFunction(()=>VoidTeaDuo.seated&&VoidTeaDuo.MEMBERS.every(id=>VoidTeaDuo.figure(id).post==='sit'),null,{timeout:45000});
+   await page.getByRole('button',{name:'Stand up',exact:true}).click();
+   assert.equal(await page.evaluate(()=>VoidTeaDuo.seated),false);report.seating='Both hosts and guest seated, then stood';
+  }
   await page.evaluate(()=>{walker.x=VoidTeaDuo.door()[0]+1;});
   await page.waitForFunction(()=>!VoidTeaDuo.seated&&VoidTeaDuo.MEMBERS.every(id=>{const f=VoidTeaDuo.figure(id);return f.post==='sit'&&Math.hypot(f.node.position.x-f.home.x,f.node.position.z-f.home.z)<.1&&VoidLipSync.inspect(f.node).targets.every(t=>t.t.influence<.01);}),null,{timeout:45000});
-  console.log(JSON.stringify(report));
+  for(const name of ['voice-imports.js','chance-encounter.js','chance-encounter-editor.js'])await page.addScriptTag({url:base+'/void-runner/'+name});
+  await page.evaluate(async graph=>{
+   const host=document.createElement('div');document.body.append(host);
+   await VoidEncounterEditor.mount(host,{uid:'qa',authorized:true,request:async (route,body)=>{
+    if(!body)return {encounters:[{id:graph.id,revision:1,live:graph,draft:graph}]};
+    if(route!=='developer/chance-encounters'||body.action!=='save')throw Error('Unexpected editor request');
+    window.savedRoom=body.graph;return {id:graph.id,revision:2,draft:body.graph,live:graph};
+   }});
+  },graph);
+  await page.getByLabel('Select an encounter').selectOption('tea-duo');
+  await page.getByLabel('Encounter probability (%)').fill('42');
+  await page.getByLabel('Speaker',{exact:true}).selectOption('se7en');
+  await page.getByLabel('Dialogue pool').selectOption('inviteDance');
+  await page.getByLabel('On accepting inviteDance').selectOption('sit');
+  await page.getByRole('button',{name:'Save draft',exact:true}).click();
+  await page.waitForFunction(()=>window.savedRoom?.conditions.chance===42);
+  assert.deepEqual(await page.evaluate(()=>[savedRoom.dialogue.length,savedRoom.settings.branches.inviteDance]),[250,'sit']);
+  console.log(JSON.stringify({...report,editorDraft:'passed'}));
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

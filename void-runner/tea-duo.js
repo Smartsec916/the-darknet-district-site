@@ -589,7 +589,7 @@
  }
  const round=k=>{
   current=visit(Math.random,memory,{playlists,settings:graph?.settings,near:guestNear,accepted:()=>invitation?.answer===true},
-    k===0?{bye:false}:{arrive:false,bye:k>=graph.settings.rounds-1,steps:ROUND_STEPS,after:lastSpeaker});
+    k===0?{bye:graph.settings.rounds===1}:{arrive:false,bye:k>=graph.settings.rounds-1,steps:ROUND_STEPS,after:lastSpeaker});
   memory=current.memory;return current.steps;
  };
  function tick(){
