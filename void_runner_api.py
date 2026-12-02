@@ -1456,7 +1456,7 @@ def cinematic_projects(db, uid):
                 raise DraftError('Choose a game recording.',422)
             if 'speech' in clip:
                 face = clip['speech']
-                if not isinstance(face, dict) or clip.get('track') != 'Dialogue' or face.get('actor') != project['actor'] or face.get('src') != clip.get('src') or face.get('version') != 'rhubarb-phonetic-1':
+                if not isinstance(face, dict) or clip.get('track') != 'Dialogue' or face.get('actor') != project['actor'] or not isinstance(clip.get('src'), str) or not clip['src'] or face.get('src') != clip.get('src') or face.get('version') != 'rhubarb-phonetic-1':
                     raise DraftError('Outdated cinematic dialogue timing.', 422)
                 digest, sequence = face.get('hash'), face.get('sequence')
                 if not isinstance(digest, str) or not sound_studio.HASH.fullmatch(digest) or not isinstance(sequence, str) or type(face.get('dub')) is not bool:

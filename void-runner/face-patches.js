@@ -2,12 +2,12 @@
  * matching revision in memory before Babylon imports the actor. */
 (function(root){
  const base=typeof document==='undefined'?null:new URL('face-patches/',document.currentScript.src);
- const recipes=new Map();const privateModels=new Set(['npc-lib-eb1d6cc8.vrpak',"npc-sterling.vrpak","npc-dash.vrpak","npc-upload-362b715d3dd4e0a4bfc454fe9bee3b64.vrpak","npc-upload-de5b081bd1b27ba3a6b88bd99d44d0aa.vrpak","npc-upload-e8cb7dd3557be035cc730336fedb22c4.vrpak"]);
+ const recipes=new Map();const privateModels=new Set(["npc-sterling.vrpak","npc-dash.vrpak","npc-upload-362b715d3dd4e0a4bfc454fe9bee3b64.vrpak","npc-upload-de5b081bd1b27ba3a6b88bd99d44d0aa.vrpak","npc-upload-e8cb7dd3557be035cc730336fedb22c4.vrpak","npc-lib-eb1d6cc8.vrpak","npc-patch.vrpak","npc-tacta.vrpak"]);
  function apply(buffer,p){
   const header=new DataView(buffer),size=header.getUint32(12,true),offset=20+size+8;
   const doc=JSON.parse(new TextDecoder().decode(new Uint8Array(buffer,20,size)));
   const bin=new Uint8Array(buffer,offset),extra=Uint8Array.from(atob(p.bytes),c=>c.charCodeAt(0));
-  const primitive=doc.meshes[p.mesh].primitives[0],src=doc.nodes.findIndex(n=>n.mesh===p.mesh);
+  const primitive=doc.meshes[p.mesh].primitives[p.primitive??0],src=doc.nodes.findIndex(n=>n.mesh===p.mesh);
   if(src<0||doc.accessors[primitive.indices].sparse)throw Error('Unsupported face patch layout');
   const remaining={...doc.accessors[primitive.indices],sparse:p.sparse};
   doc.bufferViews.push(...p.views);doc.accessors.push(...p.accessors);primitive.indices=doc.accessors.push(remaining)-1;
@@ -24,8 +24,7 @@
   out.fill(32,20,20+jlen);out.set(json,20);out.set(bin,28+jlen);out.set(extra,28+jlen+bin.length);return out.buffer;
  }
  async function prepare(buffer,url){
-  if(!url.pathname.endsWith('/npc-fish.glb'))return buffer;
-  const key=url.pathname.split('/').pop();const sealed=privateModels.has(key);if(!sealed&&!/^npc-(fish|admin|iris|kai|zane|luna|office-m|executive|cyber-exec|fixer|club-m|merc|casual-f|riva-lux|milked-auburn)\.glb$/.test(key))return buffer;
+  const key=url.pathname.split('/').pop();const sealed=privateModels.has(key);if(!sealed&&/^npc-upload-[a-f0-9]+\.(glb|vrpak)$/.test(key))return prepareImport(buffer);if(!sealed&&!/^npc-(fish|hacker|admin|iris|kai|zane|luna|office-m|executive|cyber-exec|fixer|club-m|merc|casual-f|riva-lux|milked-auburn)\.glb$/.test(key))return buffer;
   try{
    if(!recipes.has(key))recipes.set(key,fetch(new URL(sealed?'../face-patches-private/'+key:key.replace(/\.glb$/,'.json'),base)).then(async r=>{if(!r.ok)throw Error('HTTP '+r.status);return sealed?JSON.parse(new TextDecoder().decode(await root.VoidAssets.open(await r.arrayBuffer()))):r.json();}).catch(e=>{recipes.delete(key);throw e;}));
    const [p,digest]=await Promise.all([recipes.get(key),crypto.subtle.digest('SHA-256',buffer)]);
@@ -41,6 +40,7 @@
  "c8ced4973cc059e1bb542de505943f00909039ddb096a732ee4ba14d09758bef": "npc-executive.glb",
  "76526498ecc64204ae6ce7314a730fdee6a4f38dde117cf5e4a7ae6fb2a2b3fc": "npc-fish.glb",
  "3a302e924c12c2204bd507b28b83c4aab8f64f018cd733e08f170bd1c4139884": "npc-fixer.glb",
+ "767155aaad6f37b0e0e6b2245c9a0321c32659b59eed177160ea48e5b1759843": "npc-hacker.glb",
  "0020301f80e86a24de5268d8db664d1c758cf3e872898dbaadd5dafea18b0641": "npc-iris.glb",
  "91a069f4fbdca7a61f19ac265b857590efd14684fb790d693eb8f3536dc3a183": "npc-kai.glb",
  "796c14c65b9c45a412efd559b91391c2adbe3e1d17792001ecdd918aec77386a": "npc-luna.glb",
@@ -54,12 +54,14 @@
  "362b715d3dd4e0a4bfc454fe9bee3b646f6ab82eb50e62ef9c8d5a5b54938a38": "npc-upload-362b715d3dd4e0a4bfc454fe9bee3b64.vrpak",
  "de5b081bd1b27ba3a6b88bd99d44d0aa3484a7eeff9e8546f248cdf69252d35b": "npc-upload-de5b081bd1b27ba3a6b88bd99d44d0aa.vrpak",
  "e8cb7dd3557be035cc730336fedb22c49231a35b63467a5043d7e6f9ef997678": "npc-upload-e8cb7dd3557be035cc730336fedb22c4.vrpak",
- "628a3e53483a8bd33092cf77884b8e68c550477c6e541ec27e212e2a146e2f94": "npc-lib-eb1d6cc8.vrpak"
+ "628a3e53483a8bd33092cf77884b8e68c550477c6e541ec27e212e2a146e2f94": "npc-lib-eb1d6cc8.vrpak",
+ "ddc76061e8c89a26774300dd010650fc3fc4409ebb94be4753c1cff6cff0f32b": "npc-patch.vrpak",
+ "bc662798775ba7bc16cfda6f8b4dc0812947be79ca3062586384f7e82717467c": "npc-tacta.vrpak"
 };
  async function prepareImport(buffer){
   const digest=await crypto.subtle.digest('SHA-256',buffer);
   const key=imports[Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('')];
   return key?prepare(buffer,new URL(key,base)):buffer;
  }
- if(typeof module==='object'&&module.exports)module.exports={apply};else root.VoidFacePatches={prepare,prepareImport};
+ if(typeof module==='object'&&module.exports)module.exports={apply};else root.VoidFacePatches={prepare,prepareImport,assetFile(model){const f=Object.values(imports).find(name=>name===model+'.glb'||name===model+'.vrpak');return f?'assets/models/crowd/'+f:null;}};
 })(globalThis);

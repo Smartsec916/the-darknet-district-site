@@ -104,16 +104,25 @@
  if(NODE){module.exports=api;return;}
  /* ================================================================ browser ================================================================ */
  const DB='void-runner-voice-imports',STORE='clips',CACHE='void-runner-voice-imports-v1',memory=new Map(),log=[];
+ const moduleBase=document.currentScript?.src;
+ const speechModule=()=>import('./dialogue-speech.mjs');
+ function indicator(hash){
+  const label=document.createElement('small');label.setAttribute('role','status');label.textContent='Lip Sync Missing';
+  const listen=e=>{if(!label.isConnected){removeEventListener('void-dialogue-speech',listen);return;}if(e.detail.hash===hash){label.textContent=e.detail.status;label.title=e.detail.detail;}};
+  addEventListener('void-dialogue-speech',listen);speechModule().then(async m=>{if(!await m.cached(hash))await ensureSpeech(hash);label.textContent=m.status(hash);}).catch(()=>{label.textContent='Generation Failed';});
+  return label;
+ }
+ async function ensureSpeech(hash,buffer){const m=await speechModule();return m.ensure(hash,buffer||(()=>getData(hash).then(decode)));}
  const idb=()=>new Promise((res,rej)=>{try{const r=root.indexedDB.open(DB,1);r.onupgradeneeded=()=>{try{r.result.createObjectStore(STORE,{keyPath:'hash'});}catch{}};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);r.onblocked=()=>rej(new Error('blocked'));}catch(e){rej(e);}});
- async function store(hash,type,data,duration){memory.set(hash,{hash,type,data:data.slice(0),duration});try{const db=await idb();await new Promise((res,rej)=>{const tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).put({hash,type,data:data.slice(0),duration,at:Date.now()});tx.oncomplete=res;tx.onerror=()=>rej(tx.error);});db.close();return true;}catch{return false;}}
+ async function store(hash,type,data,duration,{speech=true}={}){if(speech)ensureSpeech(hash,()=>decode(data)).catch(()=>{});memory.set(hash,{hash,type,data:data.slice(0),duration,speechTrack:root.VoidImportedSpeech?.sequence(hash)});try{const db=await idb();await new Promise((res,rej)=>{const tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).put({hash,type,data:data.slice(0),duration,speechTrack:root.VoidImportedSpeech?.sequence(hash),at:Date.now()});tx.oncomplete=res;tx.onerror=()=>rej(tx.error);});db.close();return true;}catch{return false;}}
  async function local(hash){if(memory.has(hash))return memory.get(hash);try{const db=await idb();const v=await new Promise((res,rej)=>{const r=db.transaction(STORE,'readonly').objectStore(STORE).get(hash);r.onsuccess=()=>res(r.result||null);r.onerror=()=>rej(r.error);});db.close();if(v)memory.set(hash,v);return v;}catch{return null;}}
  const url=hash=>(root.VoidNetwork&&root.VoidNetwork.base||'')+'/api/void-runner/voice-clip/'+hash;
  /* The published copy (no sign-in): the Cache Storage first, then the network (kept in the cache; the address is the content, so it never goes stale). */
  async function remote(hash){let res=null,how='network';try{const c=await root.caches.open(CACHE);res=await c.match(url(hash));if(res)how='cache';}catch{}
-  if(!res){res=await fetch(url(hash),{credentials:'omit'});if(!res.ok)throw new Error('Imported voice file '+res.status);try{const c=await root.caches.open(CACHE);await c.put(url(hash),res.clone());}catch{}}
-  const data=await res.arrayBuffer();if(await sha256(data)!==hash)throw new Error('Imported voice file does not match its address');return {data,how};}
+  if(!res){res=await fetch(url(hash)+'?speech=rhubarb-phonetic-1',{credentials:'omit'});if(!res.ok)throw new Error('Imported voice file '+res.status);try{const c=await root.caches.open(CACHE);await c.put(url(hash),res.clone());}catch{}}
+  const data=await res.arrayBuffer();if(await sha256(data)!==hash)throw new Error('Imported voice file does not match its address');const timing=res.headers.get('X-Void-Speech-Track');if(timing&&res.headers.get('X-Void-Speech-Version')==='rhubarb-phonetic-1')await (await speechModule()).adopt(hash,timing);else root.VoidImportedSpeech?.remember(hash,timing);return {data,how};}
  /* The audio of a file (ArrayBuffer, a fresh copy every time: decodeAudioData takes it). Draft play: this browser first, then the published copy. */
- async function getData(hash,{draft=true}={}){if(draft){const v=await local(hash);if(v){log.push({hash,how:'browser'});return v.data.slice(0);}}const r=await remote(hash);log.push({hash,how:r.how});return r.data;}
+ async function getData(hash,{draft=true}={}){if(draft){const v=await local(hash);if(v){log.push({hash,how:'browser'});root.VoidImportedSpeech?.remember(hash,v.speechTrack);await (await speechModule()).cached(hash);return v.data.slice(0);}}const r=await remote(hash);log.push({hash,how:r.how});return r.data;}
  async function available(hash){return !!(await local(hash));}
  function ctxFor(rate){const O=root.OfflineAudioContext||root.webkitOfflineAudioContext;return new O(1,Math.max(1,Math.ceil(rate)),rate);}
  async function decode(buf){return await ctxFor(44100).decodeAudioData(buf.slice(0));}
@@ -132,7 +141,7 @@
   const packets=chunks.map(c=>({data:c.data,samples:Math.round((c.us||20000)*48/1000)}));
   return oggOpus(packets,{preSkip:pre==null?312:pre,inputRate:rate,length:pcm.length});}
  /* An imported file -> {ok, data, hash, type, duration, bytes, reencoded, name} or {ok:false, why}. step(text) reports progress in plain words. */
- async function prepare(file,step=()=>{}){
+ async function prepare(file,step=()=>{},{speech=true}={}){
   const fail=why=>({ok:false,why});
   if(!file)return fail('No file was chosen.');if(file.size>LIMIT.read)return fail('This file is '+Math.round(file.size/1048576)+' MB, far too big for one line. In ElevenLabs, download the line as an MP3 and import that.');
   step('Reading '+file.name+'…');let data;try{data=await file.arrayBuffer();}catch{return fail('The file could not be read. Try again, or save it to your computer first and import that copy.');}
@@ -144,7 +153,7 @@
    step('Making it smaller (Ogg Opus, mono, 24 kHz)…');try{data=(await encodeOpus(ab)).buffer;type='audio/ogg';reencoded=true;}catch{return fail('The file could not be made smaller in this browser. In ElevenLabs, download the line as a lower-quality MP3 (for example 64 kbps) and import that.');}
    try{await decode(data);}catch{return fail('The smaller copy did not play back. In ElevenLabs, download the line as an MP3 and import that.');}}
   {const p=caps({duration,bytes:data.byteLength});if(p.length)return fail(p[0]);}
-  const hash=await sha256(data);return {ok:true,data,hash,type,duration:r2(duration),bytes:data.byteLength,reencoded,name:String(file.name||'voice file').slice(0,LIMIT.name)};}
+  const hash=await sha256(data);if(speech){step('Generating Lip Sync');ensureSpeech(hash,()=>reencoded?decode(data):ab).catch(()=>{});}return {ok:true,data,hash,type,duration:r2(duration),bytes:data.byteLength,reencoded,name:String(file.name||'voice file').slice(0,LIMIT.name)};}
  /* ---- the game: which lines have an imported file (draft or published) ---- */
  let byKey=new Map(),ordinaryByKey=new Map(),source='none';
  function use(list,opt={}){byKey=new Map();ordinaryByKey=new Map();source=opt.draft?'draft':'live';const givers=opt.givers||[];
@@ -154,10 +163,78 @@
  const load=e=>getData(e.hash,{draft:e.src==='draft'});
  /* ---- PUBLISH: upload what the server does not have yet. request: VoidDevTools.request. Returns {uploaded, kept}. ---- */
  const b64=buf=>{const u=new Uint8Array(buf);let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s);};
- async function upload(request,clips,step=()=>{}){const hashes=[...new Set((clips||[]).map(c=>c.hash))];if(!hashes.length)return {uploaded:0,kept:0};
-  const missing=(await request('developer/voice-clips',{hashes})).missing||[];let n=0;
-  for(const h of missing){const c=clips.find(x=>x.hash===h),v=await local(h);if(!v)throw new Error('The voice file for “'+String(c.text).slice(0,40)+'” is not in this browser. Import it again (REPLACE), then publish.');
-   step('Uploading voice file '+(++n)+' of '+missing.length+'…');await request('developer/voice-clips/'+h,{type:v.type||c.type,data:b64(v.data)});}
-  return {uploaded:missing.length,kept:hashes.length-missing.length};}
- root.VoidVoiceImports={...api,url,store,getData,available,decode,prepare,canEncode,encodeOpus,use,find,load,upload,get source(){return source;},get count(){return byKey.size;},get log(){return log.slice();}};
+ let currentPreview;
+ async function previewRecording(record,actor){
+  currentPreview?.();const data=await getData(record.hash),url=URL.createObjectURL(new Blob([data],{type:record.type})),el=new Audio(url);
+  let release,stopped=false;
+  function stop(){if(stopped)return;stopped=true;el.pause();release?.();URL.revokeObjectURL(url);if(currentPreview===stop)currentPreview=null;}
+  currentPreview?.();currentPreview=stop;el.onended=el.onerror=stop;
+  try{
+   if(actor&&root.VoidLipSync&&!await isTranslation(record.hash)){const sequence=await ensureSpeech(record.hash,()=>decode(data));
+    if(stopped)return;const track=root.VoidImportedSpeech.track(sequence,sequence.length*.05);
+    release=root.VoidLipSync.animate(actor,track,()=>el.paused?-1:el.currentTime,root.VoidLipSync.preferences(record.who));actor.onDisposeObservable?.addOnce(stop);}
+   if(!stopped)await el.play();
+  }catch(e){stop();throw e;}
+ }
+ const cinemaJobs=new WeakMap();let translations;
+ async function isTranslation(hash){translations??=fetch(new URL('assets/audio/voice/translations-by-hash.json',moduleBase||new URL('void-runner/voice-imports.js',document.baseURI))).then(r=>{if(!r.ok)throw Error('Translation index unavailable');return r.json();}).catch(e=>{translations=null;throw e;});
+  return !!(await translations)[hash];
+ }
+ async function cinemaSpeech(c,actor){
+  if(c.track!=='Dialogue'||!c.src||!actor||actor==='none'){delete c.speech;return;}
+  const src=c.src,existing=cinemaJobs.get(c);if(existing?.src===src&&existing.actor===actor)return existing.job;
+  const job=(async()=>{
+   const url=root.VoidSoundStudio.mediaUrl(src),response=await fetch(url,{cache:'no-cache'});
+   if(!response.ok)throw Error('Lip Sync Missing · '+src);
+   const data=await response.arrayBuffer(),hash=await sha256(data);
+   if(/^[a-f0-9]{64}$/.test(src)&&src!==hash)throw Error('Cinematic recording checksum mismatch');
+   const version=(await speechModule()).version;
+   if(c.src!==src)return;
+   if(c.speech?.hash===hash&&c.speech.actor===actor&&c.speech.version===version&&c.speech.src===src)return c.speech;
+   const dub=await isTranslation(hash)||root.VoidVoiceClips?.translationFile?.(src);
+   const sequence=dub?'':await ensureSpeech(hash,()=>decode(data));
+   if(c.src===src&&cinemaJobs.get(c)?.actor===actor)c.speech={version,src,actor,hash,sequence,dub:!!dub};
+   return c.speech;
+  })().finally(()=>{if(cinemaJobs.get(c)?.job===job)cinemaJobs.delete(c);});cinemaJobs.set(c,{src,actor,job});return job;
+ }
+ function recordings(value){
+  const found=new Map();
+  function visit(item){if(!item||typeof item!=='object')return;
+   if(HASH.test(item.hash||'')&&typeof item.who==='string'&&typeof item.text==='string'&&item.type){found.set(item.hash,item);return;}
+   for(const [key,child] of Object.entries(item))if(key!=='soundCues')visit(child);
+  }
+  visit(value);return [...found.values()];
+ }
+ const headerChecks=new Map();
+ async function publishedTiming(hash){
+  const m=await speechModule(),local=await m.cached(hash);if(local)return local;
+  if(!headerChecks.has(hash)){
+   const check=fetch(url(hash)+'?speech='+m.version,{method:'HEAD',credentials:'omit'}).then(r=>{
+    const timing=r.headers.get('X-Void-Speech-Track');
+    return r.ok&&timing&&r.headers.get('X-Void-Speech-Version')===m.version?m.adopt(hash,timing):null;
+   }).catch(()=>{headerChecks.delete(hash);return null;});
+   headerChecks.set(hash,check);if(headerChecks.size>200)headerChecks.delete(headerChecks.keys().next().value);
+  }
+  return headerChecks.get(hash);
+ }
+ async function upload(request,clips,step=()=>{},{speech=true}={}){
+  const unique=new Map(clips.map(c=>[c.hash,c])),entries=[...unique.entries()];let uploaded=0;
+  for(let i=0;i<entries.length;i+=200){
+   const chunk=entries.slice(i,i+200),info=await request('developer/voice-clips',{hashes:chunk.map(([h])=>h)});
+   const missing=new Set(info.missing),repair=new Set(info.missingPhonemes||[]);
+   if(speech&&info.speechVersion!=='rhubarb-phonetic-1')throw Error('The voice server cannot store phonetic timing yet. Your draft is saved.');
+   for(const [h,c] of chunk){
+    if(!missing.has(h)&&!(speech&&repair.has(h)))continue;
+    const localClip=await local(h);let data;
+    try{data=localClip?.data||await getData(h,{draft:false});}catch{throw Error('Lip Sync Missing · '+(c.who||'NPC')+' · '+c.text+' · The original recording is unavailable.');}
+    if(await sha256(data)!==h)throw Error('Audio checksum mismatch: '+c.text);
+    let timing={};if(speech){step('Generating Lip Sync · '+(c.who||'NPC')+' · '+c.text);
+     try{timing={speechTrack:await ensureSpeech(h,()=>decode(data)),speechVersion:info.speechVersion};}
+     catch(e){throw Error('Generation Failed · '+(c.who||'NPC')+' · '+c.text+' · '+e.message);}}
+    await request('developer/voice-clips/'+h,{type:localClip?.type||c.type,data:b64(data),...timing});uploaded++;
+   }
+  }
+  return {uploaded,kept:entries.length-uploaded};
+ }
+ root.VoidVoiceImports={...api,isTranslation,publishedTiming,previewRecording,recordings,cinemaSpeech,indicator,ensureSpeech,url,store,getData,available,decode,prepare,canEncode,encodeOpus,use,find,load,upload,get source(){return source;},get count(){return byKey.size;},get log(){return log.slice();}};
 })(globalThis);

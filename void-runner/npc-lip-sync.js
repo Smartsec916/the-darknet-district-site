@@ -25,7 +25,7 @@ function inspect(node){
  }
  const find=(pattern)=>[...bones].find(([name,n])=>n&&pattern.test(name))?.[1];
  const jaw=find(/^(JawRoot|jaw|c_jawbone\.x)$/i);
- return {targets,blinks,jaw,bones,face:meshes.find(m=>m.skeleton&&m.getTotalVertices?.()),kind:targets.length?'visemes':jaw?'jaw':'unrigged'};
+ return {targets,blinks,jaw,bones,face:meshes.find(m=>m.morphTargetManager&&m.getTotalVertices?.())||meshes.find(m=>m.skeleton&&m.getTotalVertices?.()),kind:targets.length?'visemes':jaw?'jaw':'unrigged'};
 }
 function pose(cues,time){
  const stamp=time*100;let lo=0,hi=cues.length;
@@ -107,22 +107,31 @@ function animate(node,track,elapsed,settings={}){
  return ()=>{restore();scene.onBeforeAnimationsObservable.remove(before);scene.onAfterAnimationsObservable.remove(after);};
 }
 function start({node,speaker,hash,source,at,original=true,imported=false}){
- if(speaker!=='milked-fish'||!original||!hash||!source)return;
+ if(!original||!hash||!source)return;
  node=resolve(speaker,node);if(!node)return;
  sessions.get(node)?.();
  let stopped=false,release;
  function stop(){if(stopped)return;stopped=true;release?.();source.removeEventListener('ended',stop);if(sessions.get(node)===stop)sessions.delete(node);}
  sessions.set(node,stop);source.addEventListener('ended',stop,{once:true});
- Promise.all([hash,imported?{}:bank(speaker)]).then(([key,tracks])=>{
-  const prepared=tracks[key]||root.VoidImportedSpeech?.track(root.VoidImportedSpeech.sequence(key),source.buffer.duration);
+ Promise.all([hash,bank(speaker)]).then(async([key,tracks])=>{
+  let prepared=tracks[key];if(!prepared&&imported&&!stopped&&!await root.VoidVoiceImports?.isTranslation?.(key)){
+   const sequence=root.VoidImportedSpeech?.sequence(key)||await root.VoidVoiceImports?.publishedTiming?.(key);
+   if(sequence)prepared=root.VoidImportedSpeech?.track(sequence,source.buffer.duration);
+  }
   if(!stopped&&prepared&&!node.isDisposed())release=animate(node,prepared,()=>source.context.currentTime-at,preferences(speaker));
  }).catch(()=>{stop();});
  return stop;
 }
-function cinematic(node,model,el){
+function cinematic(node,model,el,clip){
  const speaker=({'npc-fish':'milked-fish','npc-milked-auburn':'milked-eva','npc-sterling':'sterling','npc-dash':'dash'})[model]||model.replace(/^npc-/,'');
  let stopped=false,release;const controller=new AbortController();
  async function attach(){
+  if(clip){
+   const s=clip.speech?.actor===model&&clip.speech.src===clip.src?clip.speech:await root.VoidVoiceImports.cinemaSpeech(clip,model);
+   if(stopped||!s||s.dub||node.isDisposed())return;
+   const track=root.VoidImportedSpeech.track(s.sequence,s.sequence.length*.05);
+   release=animate(node,track,()=>el.paused?-1:el.currentTime,preferences(speaker));return;
+  }
   const cues=await bank(speaker);if(stopped||!Object.keys(cues).length)return;
   const response=await fetch(el.src,{signal:controller.signal,cache:'force-cache'});if(!response.ok)return;
   const hash=await crypto.subtle.digest('SHA-256',await response.arrayBuffer());
@@ -132,6 +141,41 @@ function cinematic(node,model,el){
  attach().catch(()=>{});
  return ()=>{stopped=true;controller.abort();release?.();};
 }
-const api={cinematic,start,bind,resolve,inspect,pose,preferences,configure,animate};
+function assignedModels(content={}){
+ const characters=new Map((root.VoidDistrictPeople?.npcs?.()||[]).map(c=>[c.id,c.model]));
+ for(const c of root.VoidVRCompanions?.list?.()||[]){characters.set(c.id,c.model);if(c.voice?.characterId)characters.set(c.voice.characterId,c.model);}
+ for(const c of Object.values(root.VoidMilked?.MODELS||{}))if(c.look)characters.set(c.id,c.look);
+ for(const [id,c] of Object.entries({...root.VoidLiveContent?.env?.characters,...content.characters}))if(c?.model)characters.set(id,c.model);
+ const result=new Map();
+ function include(id,model){if(typeof id!=='string')return;model=model||characters.get(id);
+  if(typeof model==='string'&&model!=='marker')result.set(id,model);}
+ function scene(value){
+  if(!value||typeof value!=='object')return;
+  for(const member of Array.isArray(value.cast)?value.cast:[])include(member.id,member.model);
+  for(const key of ['who','speaker','npc','giver'])include(value[key]);
+  for(const child of Object.values(value))if(typeof child==='object')scene(child);
+ }
+ scene(content.trees);scene(content.encounters);scene(content.interactions);scene(content.clips);
+ for(const [id,c] of Object.entries(content.characters||{}))if(c?.companionProfile)include(id,c.model);
+ return result;
+}
+async function checkAssignments(content,previous){
+ const existing=assignedModels(previous||{}),next=assignedModels(content),checked=new Set();
+ const files=root.VoidVoiceImports?.recordings,oldFiles=new Set((files?.(previous)||[]).map(r=>r.who+'|'+r.hash));
+ const changed=new Set((files?.(content)||[]).filter(r=>!oldFiles.has(r.who+'|'+r.hash)).map(r=>r.who));
+ const pending=[...next].filter(([id,model])=>existing.get(id)!==model||changed.has(id));
+ if(!pending.length)return;
+ const B=root.BABYLON,engine=new B.NullEngine(),scene=new B.Scene(engine);
+ try{for(const [id,model] of pending){
+  if(checked.has(model))continue;
+  const file=root.VoidFacePatches?.assetFile(model)||root.VoidPixelNeon?.modelFile?.(model)||root.VoidMadeNPCs?.fileOf(model)||'assets/models/crowd/'+model+'.glb';
+  const container=await root.VoidAssets.loadContainer({src:file},scene,null,'speech-check:'+model);
+  try{const rig=inspect({getChildMeshes:()=>container.meshes});
+   if(rig.kind==='unrigged')throw Error('Facial Rig Incompatible · '+id+' ('+model+') needs facial controls before publication. Open the NPC Importer to prepare or replace its speech rig.');
+  }finally{container.dispose();}
+  checked.add(model);
+ }}finally{scene.dispose();engine.dispose();}
+}
+const api={assignedModels,checkAssignments,cinematic,start,bind,resolve,inspect,pose,preferences,configure,animate};
 if(typeof module==='object'&&module.exports)module.exports=api;else root.VoidLipSync=api;
 })(globalThis);
