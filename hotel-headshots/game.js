@@ -32,7 +32,7 @@
  function loadFloor(index,descending=false,attract=false,stairId='east'){
   reactions.stop();if(art)art.scene.dispose();bullets=[];splats=[];npcs=[];receptionist=null;policeViews=[];policeShotViews=new Map();map=R.level(index);art=HotelScene.build(engine,map,settings);const loadingArt=art;$('loading').hidden=false;art.ready.then(()=>{if(art!==loadingArt)return;art.readyState=true;$('loading').hidden=true;}).catch(()=>{if(art!==loadingArt)return;mode='error';unlock();$('loading').textContent='CHARACTERS COULD NOT LOAD. PLEASE RELOAD.';});gun=art.weapon();gun.setEnabled(!attract);yaw=descending?Math.PI:0;pitch=0;
   liquid=HotelLiquid.create(B,art.scene);loadTexture=new B.DynamicTexture('white load splatter',128,art.scene,false);loadTexture.hasAlpha=true;{const g=loadTexture.getContext();g.clearRect(0,0,128,128);g.fillStyle='#f4f7ff';g.beginPath();g.ellipse(64,48,24,17,.15,0,Math.PI*2);g.fill();for(let i=0;i<5;i++){g.beginPath();g.roundRect(43+i*8,46,4+i%3,26+(i*17%42),3);g.fill();}loadTexture.update();}
-  const arrival=map.stairways.find(s=>s.id===stairId)||map.stairways[0];const start=descending||index>0?arrival.landing:map.start;if(descending||index>0)yaw=-Math.PI/2;art.camera.position.copyFromFloats(R.world(start[0]),1.68,R.world(start[1]));
+  const arrival=map.stairways.find(s=>s.id===stairId)||map.stairways[0];const start=descending||index>0?arrival.landing:map.start;if(descending||index>0)yaw=arrival.id==='west'?Math.PI/2:-Math.PI/2;art.camera.position.copyFromFloats(R.world(start[0]),1.68,R.world(start[1]));
   const saved=floorStates[index];if(saved)map.doors.forEach((d,i)=>d.open=!!saved.doors[i]);
   const count=Math.round(map.theme.count*R.DIFFICULTIES[run.difficulty].count);
   const specs=saved?.npcs||R.residents(map,count).map(s=>({...s,resistance:100+index*12+(s.id%3)*10,retreat:false,speed:(1.35+index*.55+(s.id%4)*.25)*R.DIFFICULTIES[run.difficulty].speed}));
@@ -42,13 +42,15 @@
   if(attract){art.camera.position.copyFromFloats(R.world(15),1.72,R.world(2));yaw=.55;art.camera.rotation.y=yaw;}else{toast('FLOOR '+(index+1)+' · '+map.theme.subtitle,4);updateHud();}
  }
  async function start(){if(mode==='intro')return;mode='intro';clearInput();lock();const overlay=$('sponsor'),card=overlay.firstElementChild;overlay.hidden=false;await overlay.animate([{opacity:0},{opacity:1}],{duration:600,fill:'forwards'}).finished;raid=null;sirenClock=0;run=R.newRun($('difficulty').value);R.pay(run);HotelAccount.begin(run.difficulty);floorStates={};scoreSaved=false;shotTimer=0;recoil=0;mode='intro';$('menu').hidden=true;$('dialog').hidden=true;$('hud').hidden=false;clearInput();loadFloor(0);frame.classList.remove('attract-tour');$('attract-caption').textContent='';await card.animate([{opacity:0},{opacity:1,offset:.2},{opacity:1,offset:.8},{opacity:0}],{duration:2800,fill:'forwards'}).finished;try{await art.ready;}catch{overlay.hidden=true;return;}await overlay.animate([{opacity:1},{opacity:0}],{duration:700,fill:'forwards'}).finished;overlay.hidden=true;mode='playing';if(document.hidden||document.pointerLockElement!==canvas)pause();toast('Find the stairs. Left-click to fire a load.',5);}
- function stairsHeight(x,z){for(const stair of map.stairways){const sx=R.world(stair.up[0]),sz=R.world(stair.up[1]);if(Math.abs(x-sx)<1.1&&z>sz-2.2&&z<sz+.4)return Math.max(0,Math.min(1.12,(z-sz+2.2)*.45));}return 0;}
- function interaction(){const pos=art.camera.position,items=[];for(const d of map.doors)items.push({kind:run.raid&&map.exits.some(e=>e.point[0]===d.x&&e.point[1]===d.z)?'cordon':'door',x:R.world(d.x),z:R.world(d.z),label:run.raid&&map.exits.some(e=>e.point[0]===d.x&&e.point[1]===d.z)?'POLICE CORDON / NO EXIT':'[E] '+(d.open?'CLOSE ':'OPEN ')+(d.label||'DOOR'),data:d,range:3});for(const stair of map.stairways){if(map.index<4)items.push({kind:'up',stairId:stair.id,x:R.world(stair.up[0]),z:R.world(stair.up[1]),label:'[E] CLIMB TO FLOOR '+(map.index+2),range:1.9});if(map.index>0)items.push({kind:'down',stairId:stair.id,x:R.world(stair.down[0]),z:R.world(stair.down[1]),label:'[E] STAIRS DOWN · FLOOR '+map.index,range:2});}
+ function stairsHeight(x,z){return map.index===4?0:Math.max(...map.stairways.map(stair=>R.stairHeight(stair,x,z)));}
+ function interaction(){const pos=art.camera.position,items=[];for(const d of map.doors)items.push({kind:run.raid&&map.exits.some(e=>e.point[0]===d.x&&e.point[1]===d.z)?'cordon':'door',x:R.world(d.x),z:R.world(d.z),label:run.raid&&map.exits.some(e=>e.point[0]===d.x&&e.point[1]===d.z)?'POLICE CORDON / NO EXIT':'[E] '+(d.open?'CLOSE ':'OPEN ')+(d.label||'DOOR'),data:d,range:3});for(const stair of map.stairways){if(map.index<4&&stairsHeight(pos.x,pos.z)>1.5)items.push({kind:'up',stairId:stair.id,x:R.world(stair.up[0]),z:R.world(stair.up[1]),label:'[E] CLIMB TO FLOOR '+(map.index+2),range:.85});if(map.index>0)items.push({kind:'down',stairId:stair.id,x:R.world(stair.down[0]),z:R.world(stair.down[1]),label:'[E] STAIRS DOWN · FLOOR '+map.index,range:2});}
   return items.map(i=>({...i,dist:Math.hypot(i.x-pos.x,i.z-pos.z)})).filter(i=>i.dist<i.range&&(i.kind==='up'||i.kind==='down'||((i.x-pos.x)*Math.sin(yaw)+(i.z-pos.z)*Math.cos(yaw)>-.3))).sort((a,b)=>a.dist-b.dist)[0]||null;
  }
  function interact(){if(mode!=='playing'||!art.readyState)return;const i=interaction();if(!i)return;if(i.kind==='door'){if(i.data.open){const x=R.world(i.data.x),z=R.world(i.data.z);if([art.camera.position,...npcs.map(n=>n.view.node.position)].some(p=>Math.abs(p.x-x)<1.5&&Math.abs(p.z-z)<1.5)){toast('Doorway occupied. Step clear to close.',1.5);return;}}i.data.open=!i.data.open;sound(90,.18,'triangle',.12,150);}
   if(i.kind==='cordon'){toast('Police have sealed every ground-floor exit.',3);return;}
-  if(i.kind==='up'||i.kind==='down'){if(!run.paid){toast('Reception insists you check in first.',3);return;}saveFloor();R.advance(run,i.kind==='up'?1:-1);HotelAccount.checkpoint(run);if(run.ended)end();else{loadFloor(run.floor,i.kind==='down',false,i.stairId);clearInput();}}
+  if(i.kind==='up'||i.kind==='down'){if(!run.paid){toast('Reception insists you check in first.',3);return;}saveFloor();R.advance(run,i.kind==='up'?1:-1);HotelAccount.checkpoint(run);if(run.ended)end();else{mode='stairs-loading';clearInput();$('loading').textContent='FLOOR '+(run.floor+1)+' · '+R.THEMES[run.floor].name.toUpperCase();$('loading').hidden=false;
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{loadFloor(run.floor,i.kind==='down',false,i.stairId);art.ready.then(()=>{mode='playing';$('loading').textContent='PREPARING YOUR ROOM…';if(document.hidden||document.pointerLockElement!==canvas)pause();},()=>{});}));
+   }}
   updateHud();
  }
  function updateHud(){$('money').textContent='$'+run.money.toLocaleString();$('repelled').textContent=String(run.repelled).padStart(2,'0');$('floor').textContent=String(run.floor+1).padStart(2,'0')+' / '+map.theme.name.toUpperCase();$('objective').textContent=run.paid?(run.raid?'POLICE RAID · ALL EXITS SEALED':'Reach the penthouse → stairs up'):'Pay the receptionist to begin';}
@@ -70,9 +72,14 @@
    }else b.mesh.position.addInPlace(delta);b.life-=step;}if(b.life<=0){b.mesh.dispose();b.material.dispose();bullets.splice(i,1);}}
   liquid.update(dt);for(let i=splats.length-1;i>=0;i--){const s=splats[i];s.life-=dt;s.mesh.scaling.setAll(Math.min(1,Math.max(.001,s.life)));if(s.life<=0){s.mesh.dispose();s.material.dispose();splats.splice(i,1);}}
  }
- function move(p,dx,dz,r=.3){if(R.fits(map,p.x+dx,p.z,r))p.x+=dx;if(R.fits(map,p.x,p.z+dz,r))p.z+=dz;}
+ function move(p,dx,dz,r=.3){const pass=(x,z)=>R.fits(map,x,z,r)&&(p!==art.camera.position||Math.abs(stairsHeight(x,z)-stairsHeight(p.x,p.z))<.38);if(pass(p.x+dx,p.z))p.x+=dx;if(pass(p.x,p.z+dz))p.z+=dz;}
  function updateNPCs(dt){const p=art.camera.position;
   for(const n of npcs){const pos=n.view.node.position,dist=Math.hypot(pos.x-p.x,pos.z-p.z);n.attack-=dt;n.alert-=dt;n.shield=Math.max(0,n.shield-dt);n.repath-=dt;
+   const notices=!n.retreat&&!['sleep','waking'].includes(n.activity)&&dist<14&&R.sight(map,pos,p);
+   if(notices){
+    if(!n.spotted&&ambientTime>=(n.nextGasp||0)){reactions.notice(n,p,yaw);n.nextGasp=ambientTime+12;}
+    n.spotted=true;
+   }else n.spotted=false;
    n.view.guardStyle=n.guardStyle||0;
    const room=map.rooms[n.room],entered=room&&R.inside(room.bounds,p);
    if(n.activity==='eating'&&(n.retreat||n.alert>0||(run.paid&&R.inside(map.dining.bounds,p)&&R.sight(map,pos,p)))){n.activity='rising';n.rise=0;}

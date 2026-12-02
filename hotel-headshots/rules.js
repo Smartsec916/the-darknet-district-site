@@ -17,7 +17,7 @@
   const door=(x,z,label)=>{grid[z][x]='D';doors.push({x,z,label,open:false});};
   const prop=(kind,x,z,extra={})=>{props.push({kind,x,z,...extra});if(['desk','couch','bed','bar','tub','dining-table','buffet','mini-fridge','room-desk'].includes(kind))grid[z][x]='F';};
   // Front lobby, a longitudinal hall, and a double-loaded cross corridor.
-  wall(1,6,29,6);door(15,6,'GUEST WING');
+  wall(1,index===0?6:1,29,6);if(index===0)door(15,6,'GUEST WING');
   const columns=index===3?[[1,13],[17,23],[25,29]]:index===4?[[1,13],[17,29]]:index===2?[[1,6],[8,13],[17,29]]:[[1,6],[8,13],[17,23],[25,29]];
   for(const [row,z0,z1,entryZ] of [[0,7,12,13],[1,18,23,17]])for(const [x0,x1] of columns){
    wall(x0-1,z0-1,x0-1,z1+1);wall(x1+1,z0-1,x1+1,z1+1);wall(x0,z1+1,x1,z1+1);wall(x0,z0-1,x1,z0-1);
@@ -46,34 +46,44 @@
    }
   }
   // Rear pool is reached through its own door, never through a guest bedroom.
-  wall(1,24,29,24);door(15,24,'REAR HALL / STAIRS');
+  wall(1,24,29,24);door(15,24,index===0?'REAR HALL / STAIRS':'POOL ACCESS');
   // Dry passage reaches the stair core without entering the pool enclosure.
   wall(1,25,14,25);wall(14,26,25,26);door(15,26,index===4?'ROOFTOP POOL':'POOL / SPA');
-  wall(26,25,26,29);door(26,27,'STAIRWELL');door(26,25,'STAIR LOBBY');
+  if(index===0){wall(26,25,26,29);door(26,27,'STAIRWELL');door(26,25,'STAIR LOBBY');}
   const pool={bounds:index===2?[4,26,13,28]:[6,26,12,28],zone:[1,26,25,29],exit:[15,26],edge:[13,27]};
   pool.edge=[pool.bounds[2]+1,27];pool.exit=[pool.bounds[2]+2,27];
   for(let z=pool.bounds[1];z<=pool.bounds[3];z++)for(let x=pool.bounds[0];x<=pool.bounds[2];x++)grid[z][x]='W';
   props.push({kind:'pool',x:(pool.bounds[0]+pool.bounds[2])/2,z:27,width:(pool.bounds[2]-pool.bounds[0]+1)*TILE,depth:3*TILE});
   prop('bar',20,28);prop('lounger',3,26);prop('lounger',3,28);prop('lounger',17,28);
   if(index===2)prop('tub',22,27);
-  if(index===0)prop('desk',12,4);else prop('couch',12,4);prop('couch',5,3);
+  if(index===0){prop('desk',12,4);prop('couch',5,3);}
   const dining=index===0?{bounds:[20,1,29,5],seats:[[22,4],[24,4]],stands:[[23,4],[25,4]]}:null;
-  if(dining){wall(19,1,19,1);wall(19,5,19,5);for(const x of [22,24])prop('dining-table',x,3);prop('buffet',27,1);grid[1][26]=grid[1][28]='F';prop('mini-fridge',29,1);roomLabels.push(['NIGHT BITES',25,1]);}else prop('couch',23,3);
-  if(index===4){prop('bar',23,5);roomLabels.push(['PENTHOUSE LOUNGE',20,3]);}
-  if(index===1)prop('couch',3,15);
-  if(index===3)prop('couch',27,15);
-  roomLabels.push(['FRONT LOBBY',15,4],['GUEST CORRIDOR',15,15],['POOL / SPA',19,26]);
+  if(dining){wall(19,1,19,1);wall(19,5,19,5);for(const x of [22,24])prop('dining-table',x,3);prop('buffet',27,1);grid[1][26]=grid[1][28]='F';prop('mini-fridge',29,1);roomLabels.push(['NIGHT BITES',25,1]);}
+  if(index===1)prop('couch',6,16);
+  if(index===3)prop('couch',24,14);
+  if(index===0)roomLabels.push(['FRONT LOBBY',15,4]);
+  roomLabels.push(['GUEST CORRIDOR',15,15],['POOL / SPA',19,26]);
   for(let z=7;z<24;z++)for(let x=1;x<30;x++)if(grid[z][x]==='.'&&(z===15||x===15))spawns.push([x,z]);
-  const stairways=[{id:'east',up:[28,28],down:[28,25],landing:[28,26.5]},{id:'west',up:[2,4],down:[2,1],landing:[2,2.5]}];
+  const stairways=index>0?[{id:'east',up:[28,16],down:[28,14],landing:[27,15]},{id:'west',up:[2,16],down:[2,14],landing:[3,15]}]:[{id:'east',up:[28,28],down:[28,25],landing:[28,26.5]},{id:'west',up:[2,4],down:[2,1],landing:[2,2.5]}];
   const exits=index===0?[{id:'front',point:[15,0],label:'LOBBY / MAIN EXIT'},{id:'pool',point:[15,26],label:'REAR EXIT / POOL'},{id:'east-emergency',point:[30,25],label:'EMERGENCY EXIT / EAST STAIRS'},{id:'west-emergency',point:[2,0],label:'EMERGENCY EXIT / WEST STAIRS'}]:[];
   for(const exit of exits){const existing=doors.find(d=>d.x===exit.point[0]&&d.z===exit.point[1]);if(existing)existing.label=exit.label;else door(...exit.point,exit.label);}
   const artworks=[];
   const art=(x,z,rotation,zone,room=null)=>artworks.push({x,z,rotation,zone,room,variant:(artworks.length+index)%4});
   for(const room of rooms){const [x0,z0,x1]=room.bounds;art(world(x0+2)+1.26,world(room.bath[1]),-Math.PI/2,'room',room.id);const front=room.door[1]===13;art(world(x0+1),world(room.door[1])+(front?1.26:-1.26),front?Math.PI:0,'hall');}
-  for(const x of [4,9,21,26])art(world(x),world(6)-1.26,0,'lobby');
+  if(index===0)for(const x of [4,9,21,26])art(world(x),world(6)-1.26,0,'lobby');
   for(const x of [4,17,22])art(world(x),world(30)-1.26,0,'pool');
-  art(world(28),world(30)-1.26,0,'stairs');
-  return {index,theme:THEMES[index],grid,doors,props,spawns,roomLabels,rooms,pool,dining,obstacles,artworks,stairways,exits,start:[12,2],stairs:[28,28],down:[28,25],landing:[28,26.5],reception:[12,4],receptionNPC:[11.65,4.65]};
+  if(index===0)art(world(28),world(30)-1.26,0,'stairs');else art(world(30)-1.26,world(15),Math.PI/2,'stairs');
+  return {index,theme:THEMES[index],grid,doors,props,spawns,roomLabels,rooms,pool,dining,obstacles,artworks,stairways,exits,start:index===0?[12,2]:[16,14],stairs:stairways[0].up,down:stairways[0].down,landing:stairways[0].landing,reception:[12,4],receptionNPC:[11.65,4.65]};
+ }
+ // Half-turn stair, measured from the bottom nosing to the upper landing.
+ function stairPoint(stair,t){
+  const angle=Math.PI*t,side=stair.id==='west'?-1:1;
+  return {x:world(stair.up[0])+side*1.4*Math.sin(angle),z:world(stair.up[1])-1.4*(1+Math.cos(angle)),height:1.8*t};
+ }
+ function stairHeight(stair,x,z){
+  const dx=(x-world(stair.up[0]))*(stair.id==='west'?-1:1),dz=z-world(stair.up[1])+1.4;
+  if(dx<-.32||Math.abs(Math.hypot(dx,dz)-1.4)>.82)return 0;
+  return 1.8*Math.atan2(Math.max(0,dx),-dz)/Math.PI;
  }
  function inside(bounds,p){const x=cell(p.x),z=cell(p.z);return x>=bounds[0]&&x<=bounds[2]&&z>=bounds[1]&&z<=bounds[3];}
  function residents(map,count){return Array.from({length:count},(_,i)=>{const room=map.rooms[i%map.rooms.length];let role,point;
@@ -100,6 +110,6 @@
  function advance(run,direction){if(!run.paid||run.ended)return false;if(direction<0){run.floor=Math.max(0,run.floor-1);return true;}if(run.floor===4)return false;run.floor++;if(run.floor===4){run.topReached=true;run.raid=true;}return true;}
 
  function leaderboard(entries,result){return [...(Array.isArray(entries)?entries:[]).filter(e=>e&&Number.isFinite(e.money)&&e.money>=0&&e.money<=10000&&Object.hasOwn(DIFFICULTIES,e.difficulty)).slice(0,20),...((result?.won||(result?.caught&&result?.topReached))?[{money:result.money,difficulty:result.difficulty,time:Math.round(result.time),date:new Date().toISOString().slice(0,10)}]:[])].sort((a,b)=>b.money-a.money||a.time-b.time).slice(0,10);}
- const api={SIZE,TILE,DIFFICULTIES,THEMES,level,inside,residents,cell,world,blocked,fits,path,sight,loadVelocity,loadStep,newRun,pay,steal,hit,advance,leaderboard};
+ const api={SIZE,TILE,DIFFICULTIES,THEMES,level,stairPoint,stairHeight,inside,residents,cell,world,blocked,fits,path,sight,loadVelocity,loadStep,newRun,pay,steal,hit,advance,leaderboard};
  if(typeof module==='object'&&module.exports)module.exports=api;else root.HotelRules=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
