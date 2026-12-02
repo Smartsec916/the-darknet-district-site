@@ -69231,7 +69231,7 @@
       "spawn"
     ]
   },
-  "revision": "76647100badafe1c",
+  "revision": "ec954a85f41cbe91",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -91786,6 +91786,7 @@
     "void-runner/faction-scenes.js": "f7bde138b844f9e0d1bc86db9a5789a6c5e013295899088949ec2f8590ba096a",
     "void-runner/factions.js": "f7328ffb89f28c2579613d502da7c7572491f3b26d3f1511e1cd0781680c568e",
     "void-runner/fleet.js": "3ad8d092775422ff63a7e7096df2e5211f9b3ffa01e7303fc78a3b31f083fe0b",
+    "void-runner/flight-ctf.js": "74bcb4ed2160f9881ca34b3b4d24f0c412242c1d77a910e9ce08d16e55fe37e3",
     "void-runner/flight-fx.js": "a39f921f115b6e0ec2830ed4a4b4dd150428654b6d5022b4ecadcfcd56bd8b97",
     "void-runner/flight-hud.js": "653ade17a4c1d4362e7a8c0661357d88a2b9c15f9c0700eae4121eb82513d060",
     "void-runner/flight-nav.js": "68f258de0d49135815f943497c73dd7dfa4c2f2e6f9ce80f86d6fe1c5c4893d0",
@@ -91793,10 +91794,10 @@
     "void-runner/flight-presentation.js": "3a2cca4e6820a3d7a10292b861b468bdaa201a68a913fc376e6963b1afc444f3",
     "void-runner/flight-runtime-integration.js": "f2afb02e6cd1c98868de7276202ffe4f7ece0e54ba34e98ad5864abc442d44de",
     "void-runner/flight-runtime.js": "8fa697c7a0be1e670c21009fd995974f4c790802f1328372a44a08589cf39784",
-    "void-runner/flight-session-integration.js": "0dc63b7cdab18fa333bed6e699c55b58b5ab6c391153fc414b8093bfb452a154",
+    "void-runner/flight-session-integration.js": "6444e64af9336c2c640abb5d9bb004bc0a3366f3b640b17a46b15885887ab8f1",
     "void-runner/flight-session.js": "1027dd1a11d5c087d2d754f96cfd8ecce8948ace49398ac78aab5efef0e52bfa",
     "void-runner/flight-sfx.js": "9a2ab93df696b792a6a68f2f3a24ef88f5378e4bb575b81ec92595609a9f3aa2",
-    "void-runner/flight-skirmish.js": "1c94b08616df52404e81bf975808ee98c45b593a5378fedfafc41254988e9a32",
+    "void-runner/flight-skirmish.js": "6d4f8a03eb2a4feb6e8324e186d1f953723838ba52b35b92859bb63278d81648",
     "void-runner/footsteps.js": "36154cb1ce32ec09d4b711cd3696a7654b0cab7be800f6354cc80805b18c68e0",
     "void-runner/frame-timing.js": "e8073ded3fd716a217e0770e96d0612e7a36df133723052fe0c5c871fa0acb24",
     "void-runner/game-clock.js": "5c5a091fd542f6fa4a1a9744800deafbe953599ca9f76badb21f22de6eb06536",
