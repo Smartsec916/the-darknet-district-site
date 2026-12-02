@@ -1117,12 +1117,15 @@ def voice_clip_public(clip_hash):
     if not live_content.enabled():
         return jsonify(error='Published mission content is switched off.'), 404
     db, _, _ = services()
-    found = live_content.get_clip(db, clip_hash)
+    found = live_content.get_clip(db, clip_hash, include_speech=True)
     if not found:
         return jsonify(error='No such voice file.'), 404
-    data, kind = found
+    data, kind, speech_track = found
     response = current_app.response_class(data, mimetype=kind)
     response.headers['Cache-Control'] = 'public, max-age=31536000, immutable'
+    if speech_track:
+        response.headers['X-Void-Speech-Track'] = speech_track
+        response.headers['Access-Control-Expose-Headers'] = 'X-Void-Speech-Track'
     response.headers['ETag'] = '"' + clip_hash + '"'
     return response
 
