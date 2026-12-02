@@ -321,9 +321,10 @@
    setTimeout(()=>{if(!n.isDisposed())p.props=props(n,c);},0);}
   // talking to her: a conversation opened from her prompt (latched until it closes)
   const convo=()=>!!root.VoidConversationUI?.isOpen||(typeof mode!=='undefined'&&mode==='dialogue');let chatSeen=false,chatWho=null;
-  // (fix 19 Nov 2026) else the made character whose lines the conversation has: walkTarget is picked again every frame while a conversation floats over walking
-  const speaker=()=>{try{if(typeof speech==='undefined'||!speech||!Array.isArray(speech.lines))return null;const cs=chars();const l=speech.lines.find(x=>x&&cs[x.who]);return l?l.who:null;}catch{return null;}};
-  function chatting(){if(!convo()){chatSeen=false;chatWho=null;return null;}if(!chatSeen){chatSeen=true;const t=typeof walkTarget!=='undefined'?walkTarget:null;chatWho=t&&t.action===ACTION?t.character:speaker();}return chatWho;}
+  // A nearby prompt is not the dialogue origin: an automatic conversation can open while the player targets another NPC.
+  // Explicit named speakers outrank the changing walkTarget. Keep the original choice-only fallback and latch until close.
+  const speaker=preferred=>{try{if(typeof speech==='undefined'||!speech||!Array.isArray(speech.lines))return undefined;const ids=speech.lines.map(x=>x?.who).filter(id=>typeof id==='string'&&id.trim());if(!ids.length)return undefined;const cs=chars();return ids.includes(preferred)&&Object.hasOwn(cs,preferred)?preferred:ids.find(id=>Object.hasOwn(cs,id))||null;}catch{return undefined;}};
+  function chatting(){if(!convo()){chatSeen=false;chatWho=null;return null;}if(!chatSeen){chatSeen=true;const t=typeof walkTarget!=='undefined'?walkTarget:null,target=t&&t.action===ACTION?t.character:null,actual=speaker(target);chatWho=actual===undefined?target:actual;}return chatWho;}
   // a follow / lead step (npc-escort.js; cab rides are only Reverie's and Lace's)
   /* the player's street taxi (road-taxi.js), as ncz-street-pair.js reads it: a follow / lead step's person rides along (20 Nov 2026) */
   function taxiJob(){const T=root.VoidRoadTaxi,R=root.VoidRoadTaxiRules,j=T&&T.world&&T.world.job;if(!j||j.released||!j.cab)return null;const did=j.dest&&j.dest.id;return {id:j.cab.id+':'+did,phase:j.cab.phase,dest:did,far:!!(root.VoidQuarters?.FAR||[]).some(f=>f.id===did),released:false,cab:{x:j.cab.x,z:j.cab.z,yaw:j.cab.yaw},doors:R?R.doorPoints(j.cab):[]};}
