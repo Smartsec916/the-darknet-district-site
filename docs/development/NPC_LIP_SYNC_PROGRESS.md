@@ -30,10 +30,12 @@ This inventory scans the shipped mission trees, mission log, VR companion regist
 | milked-eva | Story | npc-milked-eva | Requires rig review | 5 | In-game close-up pending |
 | milked-fish | Story | npc-fish | Eight speech shapes | 11 | Mandarin, English overlay, skip and rest passed |
 | nadia | VR companion | vr-companion-fc1 | Existing facial controls | 55 | In-game close-up pending |
+| nomi | Packaged encounter, Tea Room encounter | npc-nomi | Private build recipe | 125 | Eight shapes; greeting, listener isolation and return to cot passed |
 | patch | Published character | npc-patch | Private build recipe | 161 | In-game close-up pending |
 | riva-lux | Packaged encounter, Published encounter | npc-riva-lux | Eight speech shapes | 0 | Babylon eight-shape load passed; close-up pending |
 | robed-all | Story | npc-blackrock-robe | Mouth concealed | 8 | In-game close-up pending |
 | rook | Story, Mission registry, Campaign contract | Needs actor mapping | Requires rig review | 10 | In-game close-up pending |
+| se7en | Packaged encounter, Tea Room encounter | npc-se7en | Private build recipe | 125 | Eight shapes; greeting, listener isolation and return to cot passed |
 | six | Story | npc-blackrock-robe | Mouth concealed | 0 | In-game close-up pending |
 | spectator-1 | Story | npc-club-m | Eight speech shapes | 0 | Babylon eight-shape load passed; close-up pending |
 | spectator-2 | Story | npc-merc | Eight speech shapes | 0 | Babylon eight-shape load passed; close-up pending |
