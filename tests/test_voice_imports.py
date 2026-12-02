@@ -124,6 +124,7 @@ class ClipRouteTests(unittest.TestCase):
         response = self.client.get('/api/void-runner/voice-clip/' + key)
         self.assertEqual(response.data, data)
         self.assertEqual(response.headers['X-Void-Speech-Track'], 'C' * 20)
+        self.assertEqual(response.headers['X-Void-Speech-Version'], 'rhubarb-phonetic-1')
         self.post('voice-clips/' + key, {**body, 'speechTrack': 'F' * 20})
         self.assertEqual(self.client.get('/api/void-runner/voice-clip/' + key).headers['X-Void-Speech-Track'], 'C' * 20)
 

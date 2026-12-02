@@ -3608,12 +3608,12 @@ def store_clip(db, uid, h, payload):
     return {'hash': h, 'type': kind, 'bytes': len(data), 'duration': record['duration'], 'stored': True, 'existed': not created}
 
 
-def get_clip(db, h, include_speech=False):
+def get_clip(db, h, include_speech=False, include_version=False):
     """The published file (public). (bytes, type) or None. A small in-memory copy saves Firestore reads on the free tier."""
     if not isinstance(h, str) or not HASH.match(h):
         return None
     if h in _clip_cache:
-        return _clip_cache[h] if include_speech else _clip_cache[h][:2]
+        return _clip_cache[h][:(4 if include_version else 3 if include_speech else 2)]
     rec = _clip_ref(db, h).get().to_dict()
     if not rec or rec.get('type') not in CLIP_TYPES or not isinstance(rec.get('data'), str):
         return None
@@ -3623,8 +3623,8 @@ def get_clip(db, h, include_speech=False):
         return None
     while _clip_cache and sum(len(v[0]) for v in _clip_cache.values()) + len(data) > _CLIP_CACHE_BYTES:
         _clip_cache.pop(next(iter(_clip_cache)))
-    _clip_cache[h] = (data, rec['type'], rec.get('speechTrack'))
-    return _clip_cache[h] if include_speech else _clip_cache[h][:2]
+    _clip_cache[h] = (data, rec['type'], rec.get('speechTrack'), rec.get('speechVersion'))
+    return _clip_cache[h][:(4 if include_version else 3 if include_speech else 2)]
 
 
 # ---- Mission givers made in the editor (void-runner/npc-made.js, Developer Tools > NPCs > Create a mission giver): content.characters[id] ----

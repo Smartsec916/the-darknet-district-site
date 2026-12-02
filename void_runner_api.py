@@ -1117,15 +1117,19 @@ def voice_clip_public(clip_hash):
     if not live_content.enabled():
         return jsonify(error='Published mission content is switched off.'), 404
     db, _, _ = services()
-    found = live_content.get_clip(db, clip_hash, include_speech=True)
+    found = live_content.get_clip(db, clip_hash, include_speech=True, include_version=True)
     if not found:
         return jsonify(error='No such voice file.'), 404
-    data, kind, speech_track = found
+    data, kind, speech_track, speech_version = found
     response = current_app.response_class(data, mimetype=kind)
     response.headers['Cache-Control'] = 'public, max-age=31536000, immutable'
     if speech_track:
         response.headers['X-Void-Speech-Track'] = speech_track
-        response.headers['Access-Control-Expose-Headers'] = 'X-Void-Speech-Track'
+        response.headers['Access-Control-Expose-Headers'] = 'X-Void-Speech-Track, X-Void-Speech-Version'
+    if speech_version:
+        response.headers['X-Void-Speech-Version'] = speech_version
+    elif request.args.get('speech'):
+        response.headers['Cache-Control'] = 'no-store'
     response.headers['ETag'] = '"' + clip_hash + '"'
     return response
 
@@ -1450,6 +1454,15 @@ def cinematic_projects(db, uid):
                 raise DraftError('Invalid timeline range.',422)
             if 'src' in clip and clip['src'] and (not isinstance(clip['src'],str) or not (sound_studio.HASH.fullmatch(clip['src']) or clip['src'] in sound_studio.packaged_recordings())):
                 raise DraftError('Choose a game recording.',422)
+            if 'speech' in clip:
+                face = clip['speech']
+                if not isinstance(face, dict) or clip.get('track') != 'Dialogue' or face.get('actor') != project['actor'] or face.get('src') != clip.get('src') or face.get('version') != 'rhubarb-phonetic-1':
+                    raise DraftError('Outdated cinematic dialogue timing.', 422)
+                digest, sequence = face.get('hash'), face.get('sequence')
+                if not isinstance(digest, str) or not sound_studio.HASH.fullmatch(digest) or not isinstance(sequence, str) or type(face.get('dub')) is not bool:
+                    raise DraftError('Invalid cinematic speech track.', 422)
+                if (face['dub'] and sequence) or (not face['dub'] and not re.fullmatch(r'[A-HX]{1,144000}', sequence)) or (sound_studio.HASH.fullmatch(face['src']) and face['src'] != digest):
+                    raise DraftError('Invalid cinematic speech timing.', 422)
     from firebase_admin import firestore
 
     @firestore.transactional
