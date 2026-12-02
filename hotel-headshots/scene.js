@@ -138,7 +138,14 @@
   const ex=R.world(map.pool.edge[0])-.95,ez=R.world(map.pool.edge[1]);
   for(const side of [-1,1])cylinder('pool ladder rail',[ex,.2,ez+side*.4],1.5,.065,gold);
   for(let i=0;i<5;i++){const rung=cylinder('pool ladder rung',[ex,-.8+i*.3,ez],.8,.055,gold);rung.rotation.x=Math.PI/2;}
-  for(const room of map.rooms){const meshStart=scene.meshes.length,x=R.world(room.bath[0]),z=R.world(room.bath[1]);box('shower tray',[x-.65,.04,z-.5],[.9,.08,1],white);cylinder('shower riser',[x-.9,1.3,z-.8],2.2,.04,gold);sphere('toilet bowl',[x+.55,.36,z-.5],[.5,.55,.75],white);box('toilet cistern',[x+.55,.65,z-.85],[.52,.65,.22],white);if(room.facing<0)for(const mesh of scene.meshes.slice(meshStart))mesh.position.z=2*z-mesh.position.z;}
+  const spray=new B.DynamicTexture('falling shower water',{width:128,height:128},scene,false);
+  const waterInk=spray.getContext();waterInk.clearRect(0,0,128,128);
+  for(let i=0;i<64;i++){const x=(i*47)%128,y=(i*31)%128;waterInk.fillStyle=i%3?'#b7e2ed':'#ffffff';waterInk.fillRect(x,y,1,5+i%17);}
+  spray.hasAlpha=true;spray.update();spray.wrapV=B.Texture.WRAP_ADDRESSMODE;
+  const showerWater=new B.StandardMaterial('shower spray',scene);showerWater.diffuseTexture=spray;showerWater.useAlphaFromDiffuseTexture=true;showerWater.backFaceCulling=false;showerWater.alpha=.65;
+  for(const room of map.rooms){const meshStart=scene.meshes.length,x=R.world(room.bath[0]),z=R.world(room.bath[1]);box('shower tray',[x-.65,.04,z-.5],[.9,.08,1],white);cylinder('shower riser',[x-.9,1.3,z-.8],2.2,.04,gold);cylinder('shower head',[x-.65,2.3,z-.5],.07,.43,gold);box('shower arm',[x-.77,2.36,z-.65],[.3,.05,.35],gold);
+   if(room.id===2){const stream=B.MeshBuilder.CreateCylinder('running shower',{height:2.2,diameterTop:.4,diameterBottom:.84,tessellation:18},scene);stream.position.set(x-.65,1.18,z-.5);stream.material=showerWater;stream.isPickable=false;}
+   sphere('toilet bowl',[x+.55,.36,z-.5],[.5,.55,.75],white);box('toilet cistern',[x+.55,.65,z-.85],[.52,.65,.22],white);if(room.facing<0)for(const mesh of scene.meshes.slice(meshStart))mesh.position.z=2*z-mesh.position.z;}
   if(map.index===4)sign('PENTHOUSE / NO REFUNDS',[sx,2.9,sz+.65],3,.55);
   // Merge static architecture by material; interactive/hit-tested parts stay separate.
   for(const material of new Set(statics.map(m=>m.material))){const list=statics.filter(m=>m.material===material);if(list.length>1){const merged=B.Mesh.MergeMeshes(list,true,true,undefined,false,true);if(merged){merged.name='hotel '+material.name;merged.receiveShadows=true;}}}
@@ -162,7 +169,7 @@
    for(const mesh of node.getChildMeshes())shadow?.addShadowCaster(mesh);
    return {node,animate(time,firing){legs[0].rotation.x=Math.sin(time)*.38;legs[1].rotation.x=-Math.sin(time)*.38;torso.rotation.z=Math.sin(time)*.015;flash.setEnabled(firing);}};
   }
-  return {scene,camera,shadow,windows,artworkMeshes,person,officer,policeTracer,weapon,ready:characters.ready,readyState:false,doors,objects,curtains,sign,ground,update(dt){windows.update(dt);for(const d of doors){d.angle+=(Number(d.data.open)*1.5-d.angle)*Math.min(1,dt*7);d.hinge.rotation.y=d.base+d.angle;d.mesh.isPickable=!d.data.open;}for(const o of objects)if(o.fall){o.fall=Math.min(1.7,o.fall+dt*4);o.node.rotation.z=o.fall;o.node.position.y=o.base-.08*Math.sin(o.fall);}for(const c of curtains){c.sway=Math.max(0,c.sway-dt);c.node.rotation.x=Math.sin(performance.now()*.016)*c.sway*.14;}}};
+  return {scene,camera,shadow,windows,artworkMeshes,person,officer,policeTracer,weapon,ready:characters.ready,readyState:false,doors,objects,curtains,sign,ground,update(dt){spray.vOffset=(spray.vOffset+dt*1.5)%1;windows.update(dt);for(const d of doors){d.angle+=(Number(d.data.open)*1.5-d.angle)*Math.min(1,dt*7);d.hinge.rotation.y=d.base+d.angle;d.mesh.isPickable=!d.data.open;}for(const o of objects)if(o.fall){o.fall=Math.min(1.7,o.fall+dt*4);o.node.rotation.z=o.fall;o.node.position.y=o.base-.08*Math.sin(o.fall);}for(const c of curtains){c.sway=Math.max(0,c.sway-dt);c.node.rotation.x=Math.sin(performance.now()*.016)*c.sway*.14;}}};
  }
  root.HotelScene={build};
 })(globalThis);

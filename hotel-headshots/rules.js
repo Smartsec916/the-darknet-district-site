@@ -78,7 +78,7 @@
  function inside(bounds,p){const x=cell(p.x),z=cell(p.z);return x>=bounds[0]&&x<=bounds[2]&&z>=bounds[1]&&z<=bounds[3];}
  function residents(map,count){return Array.from({length:count},(_,i)=>{const room=map.rooms[i%map.rooms.length];let role,point;
   if(i<2){role='sleep';point=room.bed;}else if(i===2){role='bathroom';point=room.bath;}else if(i===3){role='room';point=room.awake;}else if(i===4||i===5){role='swim';point=[map.pool.bounds[0]+1+(i-4)*2,27];}else if(map.dining&&(i===6||i===7)){role='diner';point=map.dining.seats[i-6];}else if(i%3===0){role='room';point=room.awake;}else{role='hall';point=map.spawns[(i*7+map.index*3)%map.spawns.length];}
-  return {id:i,role,room:room.id,x:world(point[0]),z:world(point[1]),style:i%6,wakeDuration:i%2?.45:2.6,wakeRemaining:0,activity:role==='diner'?'eating':role==='sleep'?'sleep':role==='swim'?'swim':role==='hall'?'wander':'idle',guardStyle:i%3};});}
+  return {id:i,role,room:room.id,x:world(point[0])-(role==='bathroom'?.65:0),z:world(point[1])-(role==='bathroom'?room.facing*.5:0),style:[1,2,4,5,0,1,2,4,3,5][(i+map.index*3)%10],wakeDelay:i===1?-1:1.5+map.index*.45,wakeDuration:i%2?.45:2.6,wakeRemaining:0,activity:role==='bathroom'?'shower':role==='diner'?'eating':role==='sleep'?'sleep':role==='swim'?'swim':role==='hall'?'wander':'idle',guardStyle:i%3};});}
  const cell=v=>Math.floor(v/TILE+.5),world=v=>v*TILE;
  function blocked(map,x,z,doors=true){const c=map.grid[z]?.[x];return !c||c==='#'||(c==='F'||c==='W')||(c==='D'&&doors&&!map.doors.find(d=>d.x===x&&d.z===z)?.open);}
  function fits(map,x,z,r=.28){return !(map.obstacles||[]).some(o=>Math.abs(x-o.x)<o.hx+r&&Math.abs(z-o.z)<o.hz+r)&&[[-r,-r],[-r,r],[r,-r],[r,r]].every(([dx,dz])=>!blocked(map,cell(x+dx),cell(z+dz)));}
