@@ -39,6 +39,7 @@
    if(c.hazard)return 'danger';
    return systemSpace[c.system]||'space';
   }
+  if(c.roomMusic)return c.roomMusic;
   if(c.layoutKind==='derelict')return 'derelict';
   // Places reached from NeoChinatown that are their own walking location.
   if(c.place==='corporate')return 'corporate';
@@ -53,6 +54,7 @@
  }
  function speaker(c){
   if(c.mode!=='walking'&&c.mode!=='dialogue'||!c.walker)return null;
+  if(c.roomMusic)return null;
   const s=c.location==='earth'?speakers.neochinatown:c.location==='meridian'?speakers.meridian:c.layoutKind==='station'?speakers.station:null;
   if(!s)return null;
   const N=c.location==='earth'?(typeof module!=='undefined'?require('./neochinatown.js'):root.VoidNeoChinatown):null,w=N?N.zone(c.walker):c.walker;
