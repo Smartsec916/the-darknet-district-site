@@ -342,7 +342,7 @@
    try{s.phase=s.claim.g.doors.closed()===true?'SEALED':'SEALING';}catch{endActorSourceSeal(s);}
   }
   function releaseActorGateClaim(token){
-   if(token&&actorSourceEvidence?.claim.token===token){actorSourceEvidence=null;return true;}
+   if(!token)return false;if(actorSourceEvidence?.claim.token===token){actorSourceEvidence=null;return true;}
    if(actorSeal?.claim.token===token)return endActorSourceSeal(actorSeal);
    pruneActorGateClaim();
    if(!actorClaim||actorClaim.token!==token)return false;

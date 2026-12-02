@@ -776,3 +776,26 @@ test('mounted renderer yields recovery movement to player traffic and competing 
  assert.ok(Math.hypot(node.position.x-inside.x,node.position.z-inside.z)>0);
  assert.equal(w.ctl.actorGatePinned('iris',node),true);assert.equal(w.loc.quarter,from);
 });
+
+test('checkpoint cancellation before lease acquisition is a harmless no-op',()=>{
+ const w=world();
+ for(const token of [undefined,null,false,0,'',{}]){
+  assert.equal(w.ctl.releaseActorGateClaim(token),false);
+ }
+ assert.equal(w.ctl.releaseActorGateClaim(),false);
+ assert.equal(w.ctl.actorSourceSealState,'IDLE');
+ assert.deepEqual(w.calls,[]);
+});
+test('invalid cancellation cannot release another mounted actor lease',()=>{
+ const w=world(),position=point(entry,from),req={actor:'iris',lane:L.key,from,to,position};
+ const token=w.claim(req);assert.ok(token);
+ for(const invalid of [undefined,null,false,0,'',{}]){
+  assert.equal(w.ctl.releaseActorGateClaim(invalid),false);
+  assert.equal(w.ctl.actorGatePinned('iris',w.actors.get('iris')),true);
+  assert.equal(w.claim({...req,actor:'rook'}),null);
+ }
+ assert.equal(w.ctl.releaseActorGateClaim(token),true);
+ assert.equal(w.ctl.releaseActorGateClaim(),false);
+ assert.equal(w.ctl.actorGatePinned('iris',w.actors.get('iris')),false);
+ assert.deepEqual(w.calls,[]);
+});
