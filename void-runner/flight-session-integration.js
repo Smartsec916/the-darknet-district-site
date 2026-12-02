@@ -54,7 +54,7 @@ safeRespawn=async function(...args){
  return sessionRespawn(...args);
 };
 const sessionHurt=hurt;
-hurt=function(...args){const result=sessionHurt(...args);if(mode==='over')VoidFlightSession.end();return result;};
+hurt=function(...args){const result=sessionHurt(...args);if(mode==='over'&&!globalThis.VoidFlightSkirmish?.active?.ctf)VoidFlightSession.end();return result;};
 const sessionEscortImpact=escortImpact;
 escortImpact=function(...args){const result=sessionEscortImpact(...args);if(mode==='over')VoidFlightSession.end();return result;};
 // Delayed/direct UI dispatch must not operate on an obsolete or paused flight.
