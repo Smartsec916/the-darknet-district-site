@@ -1045,7 +1045,7 @@
    main.append(summary);
   }
   const file=rec.blob;const e={id:'import:'+rec.id,onInfo:async info=>{if(file&&!rec.library){const buf=await file.arrayBuffer();rec.library=await root.VoidNPCLibrary.inspect(buf,X().importDocument(buf,/\.gltf$/i.test(rec.fileName)?'.gltf':'.glb'));}let compatibility=null;if(file&&/\.glb$/i.test(rec.fileName)){try{const w=await import('./rig-workshop.mjs'),r=await w.check(rec.blob);compatibility={bound:r.rig.state!=='unrigged',ready:r.rig.ready,missing:r.missing,issues:r.rig.issues};}catch(err){compatibility={bound:true,ready:false,missing:[],issues:[err.message]};}}
-   rec.info={triangles:info.triangles,bytes:rec.bytes,textures:info.textures,bones:info.bones,rest:info.rest,clips:info.clips,height:info.height,compatibility};await saveRec(rec);draw();}};
+   rec.info={speechRig:info.speechRig,triangles:info.triangles,bytes:rec.bytes,textures:info.textures,bones:info.bones,rest:info.rest,clips:info.clips,height:info.height,compatibility};await saveRec(rec);draw();}};
   previewBox(main,e,preparedModel(rec)?.asset||null,[],pv,file);
   if(file&&/\.glb$/i.test(rec.fileName)){
    const workshop=el('div');main.append(workshop);
@@ -1165,7 +1165,9 @@
  async function publishImport(rec,progress){
   const {deployedModel}=await import('./npc-publish.mjs');
   const prepared=preparedModel(rec);
-  if((rec.companion||prepared?.profileFile)&&(!rec.info?.speechRig||rec.info.speechRig==='unrigged'))throw Error('This companion needs a verified speech rig. Preview the model and prepare its facial controls before publishing.');
+  const assigned=(value)=>value&&typeof value==='object'&&(value.giver===rec.id||value.npc===rec.id||value.who===rec.id||value.speaker===rec.id||(value.id===rec.id&&!!value.model)||Object.values(value).some(assigned));
+  const content=S().local();
+  if((rec.companion||prepared?.profileFile||assigned(content.trees)||assigned(content.encounters))&&!['jaw','visemes'].includes(rec.info?.speechRig))throw Error('This speaking NPC needs a verified speech rig. Preview the model and prepare its facial controls before publishing.');
   if(prepared?.profileFile&&!rec.companion){progress('Loading companion dialogue and recordings…');await loadPreparedProfile(rec,prepared);}
   const model=await deployedModel(rec,progress);
   const id=rec.id,character={name:rec.name,model},clips=[];

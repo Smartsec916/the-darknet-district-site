@@ -25,7 +25,7 @@ function inspect(node){
  }
  const find=(pattern)=>[...bones].find(([name,n])=>n&&pattern.test(name))?.[1];
  const jaw=find(/^(JawRoot|jaw|c_jawbone\.x)$/i);
- return {targets,blinks,jaw,bones,face:meshes.find(m=>m.skeleton&&m.getTotalVertices?.()),kind:targets.length?'visemes':jaw?'jaw':'unrigged'};
+ return {targets,blinks,jaw,bones,face:meshes.find(m=>m.morphTargetManager&&m.getTotalVertices?.())||meshes.find(m=>m.skeleton&&m.getTotalVertices?.()),kind:targets.length?'visemes':jaw?'jaw':'unrigged'};
 }
 function pose(cues,time){
  const stamp=time*100;let lo=0,hi=cues.length;
