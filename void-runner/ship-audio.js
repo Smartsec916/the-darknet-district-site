@@ -539,6 +539,7 @@
         if(output)voiceBus=output.node;
         Promise.resolve(voiceProvider.speak({
           characterId: id,
+          actor:placement?.getScene?placement:null,faceToFace:!!placement||(typeof speech!=='undefined'&&speech?.scene!=='transmission'&&speech?.lines?.[speech.index]?.who===id),
           text, ordinary,
           profile: p,
           volume: settings.master * settings.voice,
