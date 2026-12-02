@@ -22,7 +22,7 @@ const shot=async(page,name)=>{if(shots)await page.screenshot({path:path.join(sho
   await page.reload();await boot();
   await page.evaluate(()=>VoidDevTools.identity(async p=>{if(p==='developer/balance')return {values:VoidBalance.defaults,revision:1,preset:'NORMAL'};const e=new Error('off');e.status=404;throw e;}));
   await page.waitForTimeout(3000);const before=await page.evaluate(()=>localStorage.getItem('void-runner-campaign-v1'));
-  const ID='draft-flat-m1',DOOR=/^container-/.test(style)?'apt-yard-s-10':'apt-main-w-96';   // STYLE=container-rundown|container-regular: a container in The Outskirts
+  const ID='draft-flat-m1',DOOR=process.env.APARTMENT_DOOR||(/^container-/.test(style)?'apt-yard-s-10':'apt-main-w-96');   // STYLE=container-rundown|container-regular: a container in The Outskirts
   const r=await page.evaluate(async({ID,DOOR,style})=>{const MC=VoidMissionContent,L=VoidLiveContent;
    const trees=[{id:'draft-flat',name:'The flat',missions:[{id:ID,number:72,title:'Someone’s flat',type:'side',giver:'admin',offer:[{who:'admin',text:'There is a flat on Main Street.'}],
     apartments:[{id:'safehouse',style,door:DOOR,number:13}],
@@ -70,6 +70,27 @@ const shot=async(page,name)=>{if(shots)await page.screenshot({path:path.join(sho
   const back=await page.evaluate(id=>{const d=VoidApartments.door(id);return {q:walkingLocation.quarter,dist:Math.hypot(walker.x-d.front[0],walker.z-d.front[1])};},DOOR);assert.equal(back.q,await page.evaluate(id=>VoidApartments.door(id).quarter,DOOR));assert.ok(back.dist<1.5,JSON.stringify(back));
   await page.waitForTimeout(1500);assert.match(await label(),/LOCKED/,'locked again once the mission is done');await shot(page,'7-back');
   assert.equal(await page.evaluate(()=>localStorage.getItem('void-runner-campaign-v1')),before,'the real save is untouched');
-  assert.deepEqual(errors.filter(e=>!/offline|Failed to fetch|NetworkError|ERR_/.test(e)),[]);log('PASS',style);
+  if(DOOR==='apt-yard-e-22'){
+   const grade=await page.evaluate(id=>{
+    const d=VoidApartments.door(id),C=VoidContainers;
+    return {door:[d.x,d.z],front:d.front,arrival:C.rangeFloor(walker.x,walker.z),frontGrade:C.rangeFloor(...d.front),oldGrade:C.rangeFloor(102.43,-243.6)};
+   },DOOR);
+   assert.deepEqual(grade,{door:[104.28,-241.5],front:[102.43,-241.5],arrival:0,frontGrade:0,oldGrade:-3},'Container 22 real hallway exit returns to street grade');
+   const route=await page.evaluate(()=>{
+    const before={...walker},C=VoidContainers;
+    try{
+     Object.assign(walker,{x:95.5,z:-244,vx:0,vz:0,yaw:Math.PI/2});
+     for(let i=0;i<240&&walker.x<101.1;i++)VoidExplorer.step(walker,{x:0,z:1,run:false},1/60,walkingLocation);
+     const down={x:walker.x,z:walker.z,floor:C.rangeFloor(walker.x,walker.z)};
+     Object.assign(walker,{vx:0,vz:0,yaw:-Math.PI/2});
+     for(let i=0;i<240&&walker.x>95.8;i++)VoidExplorer.step(walker,{x:0,z:1,run:false},1/60,walkingLocation);
+     return {down,up:{x:walker.x,z:walker.z,floor:C.rangeFloor(walker.x,walker.z)}};
+    }finally{Object.assign(walker,before);}
+   });
+   log('Container 22 and range approach',JSON.stringify({grade,route}));
+   assert.ok(route.down.x>=101&&route.down.floor===-3,'range stairs remain reachable using the walking collision step: '+JSON.stringify(route.down));
+   assert.ok(route.up.x<96&&route.up.floor===0,'range stairs allow return to street level: '+JSON.stringify(route.up));
+  }
+  assert.deepEqual(errors.filter(e=>!/offline|Failed to fetch|NetworkError|ERR_/.test(e)),[]);log('PASS',style,DOOR);
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exit(1);});
