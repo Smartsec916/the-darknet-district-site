@@ -1,6 +1,16 @@
 /* SITE_TEST_URL=http://127.0.0.1:5187 node tests/ncz-food-stands-browser.cjs */
 'use strict';
 const {chromium}=require('playwright'),assert=require('node:assert/strict'),path=require('node:path'),os=require('node:os'),fs=require('node:fs'),F=require('../void-runner/ncz-food-stands.js');
+async function seatInputSnapshot(page){
+ return page.evaluate(()=>{
+  const visible=el=>!el.closest('[hidden],.hidden,[aria-hidden="true"]')&&!!el.getClientRects().length&&getComputedStyle(el).visibility!=='hidden';
+  const describe=el=>el?{tag:el.tagName,id:el.id,classes:el.getAttribute('class'),role:el.getAttribute('role')}:null;
+  return {mode,policy:window.VoidInputState?.current||null,seatActive:window.VoidFoodSeat?.active??null,
+   focused:document.hasFocus(),visibility:document.visibilityState,pointerLock:describe(document.pointerLockElement),activeElement:describe(document.activeElement),
+   visiblePanels:[...document.querySelectorAll('#screen,#personal-device,.vr-companion-menu,.tea-duo-choices,dialog[open],[role="dialog"],#trade-window,#shop-here,#district-transition,#gate-transit,#resume-hint')].filter(visible).map(describe),
+   speakerIds:typeof speech!=='undefined'&&Array.isArray(speech?.lines)?[...new Set(speech.lines.map(l=>l?.who).filter(id=>typeof id==='string'&&id.trim()))]:[]};
+ });
+}
 (async()=>{
  const browser=await chromium.launch({...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:['--use-gl=swiftshader','--enable-unsafe-swiftshader','--enable-webgl','--ignore-gpu-blocklist','--no-sandbox']});
  const page=await browser.newPage({viewport:{width:1280,height:720},serviceWorkers:'block'}),errors=[];page.setDefaultTimeout(300000);
@@ -54,7 +64,10 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
    await page.evaluate(item=>VoidInteractions.handlers.get('ncz-food-seat')({item}),seat);
    assert.equal(await page.evaluate(()=>mode),'food-seated');
    if(q==='oldtown')await page.screenshot({path:process.env.FOOD_SCREENSHOT||path.join(os.tmpdir(),'food-stand-oldtown-seat.png')});
-   await page.keyboard.press('KeyE');assert.equal(await page.evaluate(()=>mode),'walking');
+   console.log('FOOD SEAT INPUT before E',q,JSON.stringify(await seatInputSnapshot(page)));
+   await page.keyboard.press('KeyE');
+   console.log('FOOD SEAT INPUT after E',q,JSON.stringify(await seatInputSnapshot(page)));
+   assert.equal(await page.evaluate(()=>mode),'walking');
    await page.evaluate(q=>VoidInteractions.handlers.get('ncz-food-vendor')({item:walkingLocation.interactions.find(i=>i.id==='food-stand-'+q),resume:resumeWalking}),q);
    const menu=page.getByRole('dialog',{name:'Vendor catalog'});await menu.waitFor();
    await menu.getByRole('button',{name:'Close',exact:true}).click();
