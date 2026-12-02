@@ -1341,6 +1341,11 @@
     // VR arcade simulations (vr-core.js): each experience builds its own world here.
     if(def.vr&&root.VoidVR){vrHandle=await root.VoidVR.buildWorld(def,{scene,parent:roomRoot,quality,task,camera,characterModel,assets:VoidAssets});
       await task.wait('scene',()=>scene.whenReadyAsync(),'vr');diagnostics.location=def.name;diagnostics.meshCount=scene.meshes.length;return;}
+    if(def.kind==='village-skirmish'){
+      await task.wait('assets',()=>VoidAssets.prepare(scene,def.actorModels,task),'village teams');
+      zoneHandle=await task.wait('scene',()=>root.VoidVillageArena.build(b,scene,roomRoot),'Cinderwash Crossing');
+      await task.wait('scene',()=>scene.whenReadyAsync(),'village arena');diagnostics.location=def.name;return;
+    }
     if(def.kind==='derelict'){
       if(await root.VoidStationKit?.fetchAll(task)&&quality!=='low')await root.VoidStationKit.fetchProps('interior',task); // wall plating, crates and service gear (station-kit.js); optional
       await task.wait('assets',()=>VoidAssets.prepare(scene,{...kestrel,...def.actorModels},task),'derelict models');
@@ -1431,6 +1436,17 @@
     const steel=finish('gunmetal','#555b5b',.62,.45),trim=finish('wear','#848889',.68,.48);
     const grip=finish('polymer','#292e2f',.08,.8),inset=finish('inset','#181d20',.25,.62);
     const amber=finish('sight','#b98e5b',.29,.47);
+    const finishMaps=[];
+    function textureFinish(surface,materials,strength){
+      const url=suffix=>new URL('art/ward-'+surface+suffix+'.png',base).href;
+      const color=new b.Texture(url(''),scene),normal=new b.Texture(url('-normal'),scene);
+      normal.gammaSpace=false;
+      normal.level=strength;
+      finishMaps.push(color,normal);
+      for(const mat of materials){mat.albedoTexture=color;mat.bumpTexture=normal;}
+    }
+    textureFinish('steel',[steel,trim],.52);
+    textureFinish('grip',[grip],.7);
     function place(mesh,position,mat,pitch){
       mesh.position.set(...position);
       mesh.rotation.x=pitch;
@@ -1462,7 +1478,7 @@
       mesh.renderingGroupId=1;
       mesh.isPickable=false;
     }
-    node.onDisposeObservable.addOnce(()=>{for(const mat of batches.keys())mat.dispose();});
+    node.onDisposeObservable.addOnce(()=>{for(const mat of batches.keys())mat.dispose();for(const map of finishMaps)map.dispose();});
     return node;
   }
   let handGun=null;

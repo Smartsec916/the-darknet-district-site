@@ -24,6 +24,7 @@
  const veil=document.createElement('div');veil.id='mod-veil';veil.style.cssText='position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .35s ease;z-index:60';document.body.append(veil);
  const fade=v=>new Promise(r=>{veil.style.opacity=v?'1':'0';setTimeout(r,360);});
  async function goCluster(inst,cid,from,{silent=true,veiled=false}={}){const def=M.layout(inst,cid,{from});if(!def)return false;
+  if(inst.key==='outskirts/range-security'){def.private=false;def.publicRoom='outskirts-practice-lobby';}
   for(const m of def.cluster?.mods||[]){const k=inst.key+'|'+m.id;if(memo.lights.has(k))m.lightsOff=!memo.lights.get(k);if(memo.screens.has(k))m.screenOff=!memo.screens.get(k);}
   if(def.legacyPart==='flat'){const k=inst.key+'|'+def.modId;if(memo.lights.has(k))def.lightsOff=!memo.lights.get(k);if(memo.screens.has(k))def.screenOff=!memo.screens.get(k);}
   VoidExplorationData.locations[KEY]=def;visit={...(visit||{}),inst,cluster:def.cluster?.id||cid};return await go(KEY,{silent});}   // go() fades (the elevator's own longer fade stays in ride())
@@ -52,6 +53,7 @@
  A.insideMod=function(){const wl=here();if(!wl)return null;try{return moduleAt(wl,walker.x,walker.z);}catch{return null;}};
  // ---- walking through doors; labels; doors a hack opened ----
  setInterval(()=>{try{const wl=here(),z=zone();if(!wl||!z||busy||mode!=='walking'||typeof walker==='undefined'||!walker)return;
+  if(visit?.inst?.key==='outskirts/range-security')root.VoidRangeLookout?.inside(wl);
   if(wl.legacyPart){for(const d of z.doors||[]){if(!(d.t>.9))continue;const dx=A.ORIGIN[0]+d.at[0]-walker.x,dz=A.ORIGIN[1]+d.at[1]-walker.z;if(dx*dx+dz*dz>.36)continue;
     const sock=d.id==='street'?'street':d.id==='entry'?'entry':d.slot!=null?'d'+d.slot:null;if(!sock)continue;const inst=visit&&now(visit.inst.key);if(!inst)return;const dd=M.doorOf(M.analyse(inst.loc),wl.modId+'.'+sock);if(dd){cross(dd.id);return;}}return;}
   for(const d of z.doors||[]){const r=d.rec;if(!r||!r.leads||!(d.t>.6))continue;const vx=walker.x-r.x,vz=walker.z-r.z,out=vx*r.n[0]+vz*r.n[1],al=vx*r.tg[0]+vz*r.tg[1];if(out>.22&&Math.abs(al)<.6){cross(r.id);return;}}}catch(e){}},120);

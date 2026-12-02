@@ -21,6 +21,7 @@
  'use strict';
  const node=typeof module!=='undefined'&&module.exports;
  const W=node?require('./vesper-world.js'):root.VoidVesperWorld,DATA=(node?require('./vesper-sites-data.js'):root.VoidVesperSitesData)||{};
+ const VILLAGE_NAME='Cinderwash Crossing';
  const LOAD_M=3000,UNLOAD_M=3600,LIGHT_M=170,MAX_LIGHTS=6,POOL=4;
  /* THE MINE'S DEPTH: a placeholder (the owner, 27 Nov 2026: "My plan is to make the mine go far down. Make the depth a placeholder for now."). Metres from the
     adit level's floor down to the bottom level's floor; any multiple of 10 (the shaft's sections). */
@@ -33,7 +34,7 @@
    const solid=(s,lv)=>({id:'vesper-'+id+'-'+(lv?'deep-':'')+s.id,position:[(s.rect[0]+s.rect[1])/2+ox,s.h/2,(s.rect[2]+s.rect[3])/2+oz],size:[s.rect[1]-s.rect[0],s.h,s.rect[3]-s.rect[2]],level:lv,open:lv!==level});
    const lamp=(l,lv)=>({...l,level:lv,pos:[l.pos[0]+ox,l.pos[1]+y+levelY(lv),l.pos[2]+oz]});
    const deep=d.deep||{solids:[],lamps:[],floors:[]};
-   return {id,origin:[ox,oz],y,model:d.zone.model,deepModel:d.zone.deep||null,cage:d.zone.cage?[d.zone.cage[0]+ox,d.zone.cage[1]+oz]:null,section:d.zone.shaftSection||10,
+   return {id,name:id==='village'?VILLAGE_NAME:id,origin:[ox,oz],y,model:d.zone.model,deepModel:d.zone.deep||null,cage:d.zone.cage?[d.zone.cage[0]+ox,d.zone.cage[1]+oz]:null,section:d.zone.shaftSection||10,
     area:R(d.zone.area),pad:R(d.zone.pad),hole:d.zone.hole?R(d.zone.hole):null,
     solids:[...d.solids.map(s=>solid(s,0)),...deep.solids.map(s=>solid(s,1))],
     lamps:[...d.lamps.map(l=>lamp(l,0)),...deep.lamps.map(l=>lamp(l,1))],shaftLamps:(d.shaftLamps||[]).map(l=>({...l,pos:[l.pos[0]+ox,l.pos[1]+y,l.pos[2]+oz]})),
@@ -62,7 +63,7 @@
  const RIDE={vmax:8,acc:2.5,hold:15};
  function rideAdvance(r,dt,ready){const remaining=Math.abs(r.target-r.y);let goal=Math.min(RIDE.vmax,Math.sqrt(2*RIDE.acc*Math.max(0,remaining-(ready?0:RIDE.hold))));
   if(!ready&&remaining<=RIDE.hold+.5){goal=0;r.waited=(r.waited||0)+dt;}r.v=r.v<goal?Math.min(goal,r.v+RIDE.acc*dt):Math.max(goal,r.v-RIDE.acc*2*dt);r.y+=r.dir*Math.min(remaining,r.v*dt);return r;}
- const api={RIDE,rideAdvance,LOAD_M,UNLOAD_M,LIGHT_M,MINE_DEPTH_M,LEVELS,levelY,sites,walkable,walkPoint,floorAt,solids,interactions,siteAt,holes,inRect,setLevel,get level(){return level;},ride:null,_reset(){cache=null;level=0;}};
+ const api={VILLAGE_NAME,RIDE,rideAdvance,LOAD_M,UNLOAD_M,LIGHT_M,MINE_DEPTH_M,LEVELS,levelY,sites,walkable,walkPoint,floorAt,solids,interactions,siteAt,holes,inRect,setLevel,get level(){return level;},ride:null,_reset(){cache=null;level=0;}};
 
  /* ---------------- browser: streaming the models, lamps, the cage ---------------- */
  api.create=function({scene,parent,quality,terrain}){

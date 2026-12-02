@@ -55,6 +55,21 @@
   // The figure turns a little toward you when you are well round to one side.
   if(turnBody&&!c.node.rotationQuaternion&&Math.abs(c.body)>1e-4){const from=c.node.rotation.y,to=from+c.body*c.weight;c.node.rotation.y=to;c.bodySet={from,to};c.node.computeWorldMatrix(true);}
   const yawNow=bodyYawOf(c.node);
+  // For these imported encounter rigs, turn around world up relative to the animated pose.
+  // Their head bone's local +Z is not a reliable face direction.
+  if(c.upright){
+   for(const [name,share] of CHAIN){
+    const bone=c.bones[name];if(!bone?.parent||!bone.rotationQuaternion)continue;
+    refresh(bone);bone.parent.getWorldMatrix().invertToRef(M);
+    const forward=new B.Vector3(Math.sin(yawNow),0,Math.cos(yawNow));
+    const angle=yawNow+Math.max(-.55,Math.min(.55,c.yaw))*c.weight*share;
+    const from=B.Vector3.TransformNormal(forward,M).normalize();
+    const to=B.Vector3.TransformNormal(new B.Vector3(Math.sin(angle),0,Math.cos(angle)),M).normalize();
+    const delta=new B.Quaternion();B.Quaternion.FromUnitVectorsToRef(from,to,delta);
+    delta.multiplyToRef(bone.rotationQuaternion,qT);bone.rotationQuaternion.copyFrom(qT);c.applied.set(bone,delta);
+   }
+   return;
+  }
   // The head's own forward axis: of its six local axes, the one that points most nearly where the body faces (found once, in the clip's pose).
   // A Mixamo rig (Admin, the crowd and assembler figures) faces along the head bone's own +Z. Measuring it from the pose picked an ear when the idle clip had the head turned.
   if(!c.axis&&/mixamorig/i.test(head.name))c.axis=new B.Vector3(0,0,1);
@@ -72,11 +87,11 @@
   c.debug={axis:c.axis.asArray(),yaw:c.yaw,pitch:c.pitch,weight:c.weight,body:c.body,offset:a.offset,miss:Math.acos(Math.max(-1,Math.min(1,B.Vector3.Dot(f2,to))))/DEG};
  }
  // Encounter hosts share the speaker rig solver, without turning their body off its walking path.
- api.trackEncounter=function(node,usingSelectedAnimation){
+ api.trackEncounter=function(node,usingSelectedAnimation,{upright=false}={}){
   initialize();
   if(!B||node.isDisposed())return;
   const c=start(node);if(!c)return;
-  const sc=node.getScene();encounterFigures.add(node);
+  c.upright=upright;const sc=node.getScene();encounterFigures.add(node);
   const before=sc.onBeforeAnimationsObservable.add(()=>undo(c));
   let previous=performance.now();
   const after=sc.onAfterAnimationsObservable.add(()=>{

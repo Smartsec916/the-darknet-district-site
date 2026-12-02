@@ -66,7 +66,7 @@ test('chat, ignore and report messages: only exact shapes parse; identity or ext
  for(const bad of ['{"t":"chat","text":"hi","name":"Admin"}','{"t":"chat","text":5}','{"t":"chat"}','{"t":"chat","text":"'+'a'.repeat(900)+'"}','{"t":"ignore","id":"nope","on":true}','{"t":"ignore","id":"0123456789ab","on":"yes"}','{"t":"report","id":"0123456789ab","reason":"made-up"}','{"t":"report","id":"0123456789ab","reason":"spam","uid":"x"}','{"t":"report","id":"0123456789ab","reason":"spam","note":5}'])assert.equal(parse(bad),null,bad);
 });
 test('players are visible everywhere they can walk: one room per place, people in the same place see each other, an unknown place is refused',()=>{
- for(const id of ['district-interior','neochinatown-street','corporate','temple','meridian','vesper'])assert(ROOMS[id],id);
+ for(const id of ['district-interior','outskirts-practice-lobby','neochinatown-street','corporate','temple','meridian','vesper'])assert(ROOMS[id],id);
  const r=rig(),a={},b={},c={},street={t:'hello',token:'x',room:'neochinatown-street'};
  assert(r.hub.join(a,street,who('A',{handle:'Ann_1'})));assert(r.hub.join(b,street,who('B',{handle:'Bob_1'})));assert(r.hub.join(c,hello,who('C',{handle:'Cat_1'})));
  r.hub.state(a,st(30,-90));r.adv(100);r.hub.state(b,st(32,-90));r.adv(100);r.hub.state(c,st(0,30));
@@ -140,4 +140,15 @@ test('pilots at each open-space arrival see joins and departures without reporti
   r.hub.drop(b,1000,'left arrival');
   assert.equal(r.last(a).t,'leave');
  }
+});
+
+test('the Outskirts practice lobby shares presence between visitors',()=>{
+ const r=rig(),first={},second={},street={},join={...hello,room:'outskirts-practice-lobby'};
+ assert(r.hub.join(first,join,who('A',{handle:'Ann_1'})));
+ assert(r.hub.join(second,join,who('B',{handle:'Bob_1'})));
+ assert(r.hub.join(street,{...hello,room:'neochinatown-street'},who('C')));
+ r.hub.state(first,st(600,600));r.adv(100);r.hub.state(second,st(601,600));
+ assert.equal(r.hub.roomPeers(join.room).length,2);
+ assert.ok(r.msgs(first).some(m=>m.t==='join'&&m.peer.name==='Bob_1'));
+ assert.equal(r.msgs(street).filter(m=>m.t==='join').length,0);
 });

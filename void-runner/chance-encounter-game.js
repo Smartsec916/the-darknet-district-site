@@ -61,7 +61,9 @@
    // If the previous one-shot already ended, blend from the pose it left behind.
    clip.enableBlending=!outgoing.length;
    clip.blendingSpeed=1/Math.ceil(blendMs/(1000/60));
-   clip.start(loop,speed);
+   const idle=loop&&name===figure.idle&&figure.waitingIdle;
+   clip.start(loop,idle?speed*idle.speed:speed);
+   if(idle)clip.goToFrame(clip.from+(clip.to-clip.from)*idle.phase);
   }
   if(outgoing.length){
    const scene=figure.parent.getScene();
@@ -730,9 +732,11 @@
     figure.idle=figure.shared('idle')||figure.idle;
    }
    if(!figure.idle&&instance.animationGroups.some(group=>/(^|-)idle$/i.test(group.name)))figure.idle='idle';
+   const tacoHost=run.graph.id==='street-tacos'&&['sugar','spice'].includes(actor.id);
+   if(tacoHost&&positions)figure.waitingIdle=actor.id==='sugar'?{speed:.97,phase:.13}:{speed:1.035,phase:.64};
    if(figure.idle)play(figure,figure.idle);
    figure.selectedClips=new Set();
-   root.VoidNPCLook?.trackEncounter?.(parent,()=>Array.from(figure.selectedClips).some(clip=>clip.isPlaying));
+   root.VoidNPCLook?.trackEncounter?.(parent,()=>Array.from(figure.selectedClips).some(clip=>clip.isPlaying),{upright:tacoHost});
    return [actor.id,figure];
   }
   const actors=await Promise.all(run.graph.cast.map(loadActor));

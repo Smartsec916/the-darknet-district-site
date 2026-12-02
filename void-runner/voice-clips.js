@@ -123,6 +123,7 @@
   let pair=null;const w=line.with&&extraById.get(line.with.id),tset={...(translations[line.speaker]||{}),...(line.with||{})};if(w){try{pair={line:w,data:await clip(ctx,w)};}catch{pair=null;}if(mine!==seq)return;}
   const playing=ctx.createBufferSource();playing.buffer=data;source=playing;
   const input=ctx.createGain(),out=ctx.createGain();out.connect(bus);playing.connect(input);if(pair)input.gain.value=Number.isFinite(tset.gain)?tset.gain:.7;
+  if(characterId==='spice')input.gain.value*=10**(2/20); // +2 dB before spatial attenuation and the voice bus.
   const extra=effectOf(ctx,cast.effect,input,out);
   let second=null,extra2=[];if(pair){second=ctx.createBufferSource();second.buffer=pair.data;source2=second;const in2=ctx.createGain();second.connect(in2);extra2=effectOf(ctx,effect2(pair),in2,out);}
   const offset=pair?Math.max(0,Number(tset.offset)||0):0,total=pair?Math.max(data.duration,offset+pair.data.duration):data.duration;

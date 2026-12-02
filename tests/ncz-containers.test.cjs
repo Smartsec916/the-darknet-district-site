@@ -27,3 +27,14 @@ test('The Outskirts has no taxi stop, no road network, no ad screens and no vehi
  const R=require('../void-runner/road-taxi-rules.js'),A=require('../void-runner/ad-screens-data.js');
  assert.deepEqual(R.createTraffic(2,1,'outskirts').taxis,[]);assert.equal(A.zoneAt('outskirts',61,-240),null);assert.deepEqual(Q.callPrompts('outskirts'),[]);
 });
+
+test('the east lane container has a continuous walk down to its security door',()=>{
+ const layout=N.layout('street','outskirts'),z=-244;
+ for(let x=95;x<=102.8;x+=.1)assert.equal(E.blocked(x,z,layout),false,'clear at '+x);
+ assert.deepEqual([96,98.5,101,102.5].map(x=>Math.abs(CT.rangeFloor(x,z))),[0,1.5,3,3]);
+ assert.equal(CT.rangeFloor(99,-247),0);
+ assert.ok(E.blocked(99,-242.6,layout));
+ assert.ok(E.blocked(103.4,z,layout));
+ const target=E.select({x:102.3,z,yaw:Math.PI/2},layout,()=>true);
+ assert.equal(target?.action,'outskirts-range-security');
+});

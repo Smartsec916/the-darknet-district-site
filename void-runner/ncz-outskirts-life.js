@@ -18,7 +18,7 @@
   {id:'os-sit-2',x:43.0,z:-233.0,face:[47,-233],clips:['sit','idle'],poor:false,seat:0,sits:true},{id:'os-lean-1',x:66.5,z:-254.2,face:[66.5,-250],clips:['idle','watch'],poor:true},
   {id:'os-smoke-2',x:36.2,z:-245.0,face:[44,-245],clips:['smoke','idle'],poor:true},{id:'os-lane-1',x:30,z:-245,face:[40,-245],clips:['idle'],poor:false},
   // a few who walk the gravel (x or z ping-pong between two points)
-  {id:'os-walk-1',x:48,z:-236,to:[76,-236],clips:['walk','idle'],poor:true,walks:true},{id:'os-walk-2',x:70,z:-248.4,to:[49,-248.4],clips:['walk','idle'],poor:false,walks:true},{id:'os-walk-3',x:96,z:-244,to:[104,-244],clips:['walk','idle'],poor:true,walks:true}];
+  {id:'os-walk-1',x:48,z:-236,to:[76,-236],clips:['walk','idle'],poor:true,walks:true},{id:'os-walk-2',x:70,z:-248.4,to:[49,-248.4],clips:['walk','idle'],poor:false,walks:true},{id:'os-walk-3',x:93,z:-246.7,to:[102,-246.7],clips:['walk','idle'],poor:true,walks:true}];
  // The salvage lookout watches the east lane on every graphics setting.
  const lookout={id:'os-salvage-lookout',x:94,z:-242,face:[89,-244],look:'npc-lookout',clips:['watch','idle'],poor:true};
  const TIER={low:1,medium:2,high:3,ultra:3},KEEP={low:7,medium:15,high:16,ultra:16};

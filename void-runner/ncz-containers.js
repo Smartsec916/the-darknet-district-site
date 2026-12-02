@@ -38,7 +38,11 @@
     here later. NOTHING else: no character, model, line, voice or text. */
  const KAI_HOME={id:'kai-kryptos-home',position:[KAI.x-CW/2,0,KAI.z],yaw:-Math.PI/2,door:{x:KAI.x-CW/2,z:KAI.z,width:.95,height:2.05},window:{x:KAI.x-CW/2,z:KAI.z+1.75},step:{x:KAI.x-CW/2-.4,z:KAI.z,w:1.3,d:.8,h:.28},interaction:null};
  // Collision: one box per container over its whole stack, the decks' and stairs' footprint, the fences, and the step.
- function solids(){const out=[];
+ const rangeStair={opening:[96,103.4,-245.3,-242.7],landing:[102.5,-244]};
+ function rangeFloor(x,z){const [start,end,left,right]=rangeStair.opening;
+  return x>=start&&x<=end&&z>=left&&z<=right?-Math.min(3,(x-start)*.6):0;}
+ function solids(){const out=[{id:'range-left',position:[99.7,0,-245.4],size:[7.4,6,.2]},
+  {id:'range-right',position:[99.7,0,-242.6],size:[7.4,6,.2]},{id:'range-end',position:[103.4,0,-244],size:[.2,6,2.8]}];
   for(const c of PLAN){const h=c.stack*CH,[w,d]=[c.w+(c.stack>1?1.2:0),c.d+(c.stack>1?1.2:0)];out.push({id:c.id,position:[c.x,h/2,c.z],size:[w,h,d]});
    if(c.flag==='deck'){const s=deckRect(c);out.push({id:c.id+'-stairs',position:[(s[0]+s[1])/2,1.4,(s[2]+s[3])/2],size:[s[1]-s[0],2.8,s[3]-s[2]]});}
    if(c.flag==='lean'){const s=leanRect(c);out.push({id:c.id+'-leanto',position:[(s[0]+s[1])/2,1.2,(s[2]+s[3])/2],size:[s[1]-s[0],2.4,s[3]-s[2]]});}}
@@ -56,7 +60,7 @@
  /* GRAFFITI (the owner, 16 Nov 2026: "some graffiti everywhere would help with the feel of The Outskirts"). The marks are ABSTRACT: tags and scribbles, arrows, hazard triangles, crossed circles, stars, eyes,
     lightning, simple skulls, drips and stencilled container-style codes. NO invented slogans or readable invented words. GRAFFITI_TEXT is the owner's own list of words, EMPTY until he supplies it. */
  const GRAFFITI_TEXT=[];
- const api={WRECKS,GRAFFITI_TEXT,CL,CW,CH,PAINT,BASE,PLAN,FENCES,KAI_HOME,plan,solids,deckRect,leanRect,rng,size};
+ const api={rangeStair,rangeFloor,WRECKS,GRAFFITI_TEXT,CL,CW,CH,PAINT,BASE,PLAN,FENCES,KAI_HOME,plan,solids,deckRect,leanRect,rng,size};
  if(typeof module!=='undefined'&&module.exports){module.exports=api;return;}
  root.VoidContainers=api;
  if(typeof document==='undefined')return;
@@ -120,6 +124,14 @@
   const body=(w,h,d,x,y,z,m)=>{const side=a=>new B.Vector4(0,0,a/2.4,h/2.4);return add(B.MeshBuilder.CreateBox('o-body',{width:w,height:h,depth:d,faceUV:[side(w),side(w),side(d),side(d),new B.Vector4(0,0,w/3,d/3),new B.Vector4(0,0,.1,.1)],wrap:true},scene),m,x,y,z);};
   const roofs=[];   // the top of each stack: where the clutter goes
   // ---- the purchased packs (Royalty Free, no AI, never in the public repository): present only where the private files are installed ----
+  // Open-ended corrugated shell over a flight of steel steps and a recessed security door.
+  for(const z of [-245.4,-242.6])box(7.4,5.8,.2,99.7,-.25,z,paint('#4c615d'));
+  box(7.4,.16,3,99.7,2.65,-244,rust);
+  for(let i=0;i<20;i++){const x=96+(i+.5)*.25,y=-(i+1)*.15;box(.25,.16,2.6,x,y-.08,-244,steel);
+   if(i%4===0)box(.06,.04,.45,x-.08,y+.015,-244.96,lamp);}
+  box(2.4,.18,2.6,102.2,-3.09,-244,steel);
+  box(.2,5.8,2.8,103.4,-.25,-244,steel);box(.12,2.35,1.8,103.22,-1.82,-244,door);
+  box(.14,.25,.18,103.12,-1.55,-244.98,lamp);
   const A=root.VoidAssets,licC=!!A?.container?.('ncz:outskirts-containers'),licS=!!A?.container?.('ncz:outskirts-solar'),licD=!!A?.container?.('ncz:outskirts-dish'),tinted=new Map(),BLUE=[.2,.36,.6];
   api.lastSource={containers:licC?'LICENSED':'FALLBACK',solar:licS?'LICENSED':'FALLBACK',dish:licD?'LICENSED':'FALLBACK'};
   const tintOf=(mat,hex)=>{const key=(mat?.name||'')+hex;if(tinted.has(key))return tinted.get(key);const m=mat.clone(mat.name+'-'+hex);const c=B.Color3.FromHexString(hex);const sc=[c.r/BLUE[0],c.g/BLUE[1],c.b/BLUE[2]].map(v=>Math.min(2.2,v));if(m.albedoColor)m.albedoColor=new B.Color3(...sc).scale(.9);else if(m.diffuseColor)m.diffuseColor=new B.Color3(...sc).scale(.9);track(m);tinted.set(key,m);return m;};

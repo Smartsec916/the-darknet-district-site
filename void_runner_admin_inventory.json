@@ -67643,6 +67643,39 @@
           3.9
         ]
       },
+      "outskirts-range": {
+        "cat": "hallway",
+        "name": "Salvage shooting range",
+        "w": 3,
+        "d": 5,
+        "ceil": 3,
+        "portal": false,
+        "cab": false,
+        "screen": false,
+        "family": null,
+        "legacy": null,
+        "stairs": false,
+        "underground": true,
+        "spots": [],
+        "sits": [],
+        "sockets": [
+          {
+            "id": "s0",
+            "edge": "s",
+            "cell": 0
+          }
+        ],
+        "objects": [
+          "lights",
+          "practice"
+        ],
+        "bounds": [
+          -2.9,
+          2.9,
+          -4.9,
+          4.9
+        ]
+      },
       "gang-vestibule": {
         "cat": "hallway",
         "name": "Gang checkpoint (vestibule)",
