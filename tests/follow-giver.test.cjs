@@ -48,7 +48,17 @@ test('the figures: kept out for her mission, held while the conversation has her
  // never popped in or out in front of the player: main's hold (holdCheck / p.going, 19 Nov 2026) is kept; a follow step is never held
  assert.match(sp,/function holdCheck\(/);assert.match(sp,/if\(k===body\.key\|\|\(R&&R\.mode==='escort'\)\|\|!seen\)return false;/,'a follow step starts at once; the end of one is held while seen');
  assert.match(sp,/P\.mode==='escort'\?ok\(P\.resume\)\|\|ok\(P\.from\):ok\(P\.entry\)\|\|planSpot\(P\)/);assert.match(sp,/const P=planOf\(CAT_ID\),t=appearAt\(P\)/);
- assert.match(md,/ok\(P\.resume\)\|\|ok\(P\.from\)\|\|ok\(P\.to\)/);assert.match(md,/chatWho=t&&t\.action===ACTION\?t\.character:speaker\(\);/);
+ assert.match(md,/ok\(P\.resume\)\|\|ok\(P\.from\)\|\|ok\(P\.to\)/);// Exercise conversation ownership rather than freezing the old target-first assignment.
+ const start=md.indexOf('  const convo=()=>'),end=md.indexOf('  // a follow / lead step',start);
+ assert.ok(start>=0&&end>start,'conversation adapter present');
+ const root={VoidConversationUI:{isOpen:true}},context={mode:'walking',walkTarget:{action:'made-npc',character:'other'},speech:{lines:[{who:'giver'}]}};
+ const tick=new Function('root','chars','getContext','ACTION','let mode,walkTarget,speech;'+md.slice(start,end)+';return ()=>{({mode,walkTarget,speech}=getContext());return chatting();};')(root,()=>({giver:{},other:{}}),()=>context,'made-npc');
+ assert.equal(tick(),'giver','mission giver is held for her actual lines, even with a different interaction target');
+ context.walkTarget=null;context.speech=null;
+ assert.equal(tick(),'giver','giver stays held through dialogue choices');
+ root.VoidConversationUI.isOpen=false;assert.equal(tick(),null,'conversation closure releases the giver');
+ root.VoidConversationUI.isOpen=true;context.walkTarget={action:'made-npc',character:'giver'};context.speech={lines:[{who:'unrelated-lookout'}]};
+ assert.equal(tick(),null,'unrelated automatic speech does not hold the giver');
  assert.match(fs.readFileSync(R('void-runner-sw.js'),'utf8'),/const BUILD='20\d\d-\d\d-\d\d-[a-z0-9-]+'/);});
 
 test('walkRoute: along the pavements, in her area, the road crossed only where it must be, never through a building',()=>{fresh();const E=require(R('void-runner/npc-escort.js')),A=require(R('void-runner/npc-areas.js'));

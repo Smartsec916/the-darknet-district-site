@@ -119,7 +119,7 @@
     container, at the other end of the front from its own side door (ncz-containers.js), never Kai Kryptos' home, never a container with a deck and stairs on that front, never
     in the yard's middle or a lane. family 'container'; styles alternate rundown / regular; reach: how far the collision of a stacked container stands out (its upper levels). */
  let ySolids=null;
- function clearAt(x,z,own){const C=CT();if(!ySolids)ySolids=C.solids();for(const so of ySolids){if(so.id===own)continue;if(Math.abs(x-so.position[0])<so.size[0]/2+.5&&Math.abs(z-so.position[2])<so.size[2]/2+.5)return false;}
+ function clearAt(x,z,own){const C=CT();if(C.rangeFloor&&C.rangeFloor(x,z)<-.1)return false;if(!ySolids)ySolids=C.solids();for(const so of ySolids){if(so.id===own)continue;if(Math.abs(x-so.position[0])<so.size[0]/2+.5&&Math.abs(z-so.position[2])<so.size[2]/2+.5)return false;}
   const A=NA(),ar=A&&A.get&&A.get('outskirts');for(const o of (ar&&(ar.addressObstacles||ar.obstacles))||[])if(x>o[0]-.45&&x<o[1]+.45&&z>o[2]-.45&&z<o[3]+.45)return false;return true;}
  function containerDoors(){const C=CT();if(!C||!C.PLAN)return [];const out=[],Q=QT(),hw=C.CW/2;
   C.PLAN.forEach((c,i)=>{const n=i+1,edge=c.axis==='x'?c.z<-255:(c.x<40||c.x>88);if(!edge||c.flag==='kai'||c.flag==='deck'||c.levels[0].sideDoor===undefined)return;

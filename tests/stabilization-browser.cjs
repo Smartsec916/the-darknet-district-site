@@ -118,7 +118,25 @@ const channel=process.env.BROWSER_CHANNEL||'msedge',result={resources:[],vr:[],t
  const taxiSnapshot=()=>page.evaluate(id=>{
   const T=VoidRoadTaxi,j=T.world?.job,p=VoidLiveContent.plans()[id],a=VoidMadeNPCs.live?.()?.people.find(x=>x.id===id),c=VoidLiveContent.carried(id),policy=VoidLiveContent.socialTravelPolicy(id,p?.step);
   const seat=j&&!j.released?VoidRoadTaxiRules.companionSeat(j.cab):null;
-  return {quarter:walkingLocation?.quarter,mode,gate:VoidGateTransit.state,rideOutcome:globalThis.socialTaxiProbe?.outcome||null,busy:VoidGateTransit.busy,crossing:T.crossing,active:T.active,phase:j&&!j.released?j.cab.phase:null,area:p?.area,session:p?.step,leg:policy?.leg,carry:c,actor:a||null,seatDistance:seat&&a?.esc?Math.hypot(a.esc.x-seat.x,a.esc.z-seat.z):null,credits:state.credits,trip:state.story.flags.roadTaxiTrip||null};
+  // Distinguish an available TALK prompt from a genuinely paused escort.
+  // Report only synthetic fixture identifiers and positions, never dialogue text or credentials.
+  const mounted=VoidBabylon.district?.streetPair?.made?.people?.get(id);
+  const pos=v=>Number.isFinite(v?.x)&&Number.isFinite(v?.z)?{x:v.x,z:v.z}:null;
+  const distance=(u,v)=>{const a=pos(u),b=pos(v);return a&&b?Math.hypot(a.x-b.x,a.z-b.z):null;};
+  const target=typeof walkTarget==='undefined'?null:walkTarget;
+  const dialogue=typeof speech==='undefined'?null:speech;
+  const doors=j&&!j.released&&j.cab?VoidRoadTaxiRules.doorPoints(j.cab).slice(0,2).map(pos):[];
+  const diagnostic={conversationOpen:!!globalThis.VoidConversationUI?.isOpen,
+   speakerIds:Array.isArray(dialogue?.lines)?[...new Set(dialogue.lines.map(l=>l?.who).filter(v=>typeof v==='string'))]:[],
+   target:target?{action:target.action??null,character:target.character??null}:null,
+   authoredPlan:p?{key:p.key??null,mode:p.mode??null,kind:p.kind??null}:null,
+   mountedPlan:mounted?.plan?{key:mounted.plan.key??null,mode:mounted.plan.mode??null,kind:mounted.plan.kind??null}:null,
+   hold:!!mounted?.hold,going:!!mounted?.going,returning:!!mounted?.returnJourney,
+   actorSub:mounted?.s?.sub??null,talkPromptAvailable:a?.talk??null,
+   walker:pos(walker),cab:pos(j?.cab),doors,playerCabDistance:distance(walker,j?.cab),
+   playerActorDistance:distance(walker,mounted?.esc?.st||mounted?.s||a),
+   actorDoorDistances:doors.map(d=>distance(mounted?.esc?.st||mounted?.s||a,d))};
+  return {diagnostic,quarter:walkingLocation?.quarter,mode,gate:VoidGateTransit.state,rideOutcome:globalThis.socialTaxiProbe?.outcome||null,busy:VoidGateTransit.busy,crossing:T.crossing,active:T.active,phase:j&&!j.released?j.cab.phase:null,area:p?.area,session:p?.step,leg:policy?.leg,carry:c,actor:a||null,seatDistance:seat&&a?.esc?Math.hypot(a.esc.x-seat.x,a.esc.z-seat.z):null,credits:state.credits,trip:state.story.flags.roadTaxiTrip||null};
  },socialId);
  async function taxiUntil(test,label,advancePickup=false,advanceOccupied=false){
   const deadline=Date.now()+240000;let previous='';
@@ -135,7 +153,7 @@ const channel=process.env.BROWSER_CHANNEL||'msedge',result={resources:[],vr:[],t
     }
    },{pickup:advancePickup,occupied:advanceOccupied});
    const s=await taxiSnapshot();
-   const key=JSON.stringify([s.mode,s.quarter,s.gate,s.crossing,s.phase,s.session,s.actor?.esc?.ride,s.rideOutcome?.ok]);
+   const key=JSON.stringify([s.mode,s.quarter,s.gate,s.crossing,s.phase,s.session,s.actor?.esc?.ride,s.rideOutcome?.ok,s.diagnostic.actorSub,s.diagnostic.conversationOpen,s.diagnostic.speakerIds,s.diagnostic.target,s.diagnostic.authoredPlan,s.diagnostic.mountedPlan,s.diagnostic.hold,s.diagnostic.going,s.diagnostic.returning]);
    if(key!==previous){previous=key;console.log('SOCIAL TAXI PROGRESS',label,JSON.stringify(s));}
    if(test(s))return s;
    assert(Date.now()<deadline,label+' timed out: '+JSON.stringify(s));await page.waitForTimeout(350);

@@ -111,7 +111,15 @@ test('vendor menus and both maps resolve the physical counter in every surface q
 test('frontage furniture preserves the 99 existing street entrance records',()=>{
  const doors=require('../void-runner/apartments.js').doors().filter(d=>!['low-quay','high-quay'].includes(d.quarter));
  assert.equal(doors.length,99);
- // Baseline on dcc5a3c5, including displayed numbers, exact positions and arrival directions.
- assert.equal(require('node:crypto').createHash('sha256').update(JSON.stringify(doors)).digest('hex'),
+ // Container 22 is the sole intentional relocation: its old approach is now in the range stairwell.
+ const moved=doors.find(d=>d.id==='apt-yard-e-22');
+ assert.ok(moved,'Container 22 retains its stable entrance identity');
+ assert.deepEqual([moved.x,moved.z,...moved.front],[104.28,-241.5,102.43,-241.5]);
+ assert.equal(Containers.rangeFloor(...moved.front),0);
+ assert.equal(Containers.rangeFloor(102.43,-242.7),-3,'historical arrival is now below grade');
+ for(const d of doors.filter(d=>d.family==='container'))assert.equal(Containers.rangeFloor(...d.front),0,d.id+' arrival must be at grade');
+ // Normalize only the verified relocation; retain the original checksum for all other properties and entrances.
+ const historical=doors.map(d=>d.id===moved.id?{...d,z:-242.7,front:[d.front[0],-242.7]}:d);
+ assert.equal(require('node:crypto').createHash('sha256').update(JSON.stringify(historical)).digest('hex'),
   'e18e53994d299deb065f0a06d2caf6c178b6c074b5993b954cb0f69ce6e1d0f3');
 });
