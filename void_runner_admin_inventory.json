@@ -69231,7 +69231,7 @@
       "spawn"
     ]
   },
-  "revision": "42b15956503de18d",
+  "revision": "2de0965411b11c4a",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -88766,37 +88766,37 @@
     },
     {
       "source": "void-runner/npc-made.js",
-      "line": 325,
-      "text": "const speaker=()=>{try{if(typeof speech==='undefined'||!speech||!Array.isArray(speech.lines))return null;const cs=chars();const l=speech.lines.find(x=>x&&cs[x.who]);return l?l.who:null;}catch{return null;}};",
+      "line": 326,
+      "text": "const speaker=preferred=>{try{if(typeof speech==='undefined'||!speech||!Array.isArray(speech.lines))return undefined;const ids=speech.lines.map(x=>x?.who).filter(id=>typeof id==='string'&&id.trim());if(!ids.length)return undefined;const cs=chars();return ids.includes(preferred)&&Object.hasOwn(cs,preferred)?preferred:ids.find(id=>Object.hasOwn(cs,id))||null;}catch{return undefined;}};",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/npc-made.js",
-      "line": 358,
+      "line": 359,
       "text": "if(!p.near){p.near=true;p.nearTarget=null;const last=p.lastRemark??-Infinity;if(clock-last>=(traits.remarkCooldown??30)){p.lastRemark=clock;const lines=rel?.r.lines.length?[rel.r.lines[Math.floor(rnd()*rel.r.lines.length)]]:conversationLines(p.c,rnd);if(lines[0]!=='…'&&rnd()<(rel?rel.r.affection:traits.initiative??.5)&&(!rel||rel.r.target==='player'||player&&Math.hypot(player.x-origin.x,player.z-origin.z)<8)){try{if(typeof announce==='function')announce(p.c.name+(rel&&rel.r.target!=='player'?' → '+rel.r.target:'')+' · '+lines[0]);}catch{}}}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/npc-made.js",
-      "line": 391,
+      "line": 392,
       "text": "if(near&&!p.wasNear&&!talk)root.VoidNPCServices?.greet?.(p.c.residence?.vendorShift?.greetingCooldown??root.VoidDistrictLife.PATCH_SHIFT.greetingCooldown);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/npc-made.js",
-      "line": 418,
+      "line": 419,
       "text": "else{if(P&&P.mode==='escort'){/* talked to during the step: she stops for the conversation */}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/npc-made.js",
-      "line": 447,
+      "line": 448,
       "text": "/* Name cards for the dialogue window (as mission-givers do for their speakers). */",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/npc-made.js",
-      "line": 520,
+      "line": 521,
       "text": "VoidInteractions.register(ACTION,({item}={})=>{const id=item&&item.character;nameCards();const contextual=root.VoidNPCServices?.conversation?.(id);talk('',(contextual?[contextual]:conversationLines(chars()[id])).map(text=>({who:id,text})),()=>{try{resumeWalking();}catch{}},'CLOSE');});},300);",
       "kind": "source-reference"
     },
@@ -91790,7 +91790,7 @@
     "void-runner/npc-library.js": "e844f74f5cc952adea5b83494d9ab29b9d4344ff29fd283a6d6560a1a9f408b2",
     "void-runner/npc-look.js": "9dfce09ebb79d4f6b9176b5c1e7772ccf1c137fba578f5bb541b6ee7876d44f5",
     "void-runner/npc-looks.js": "733033d838fddc6a7fcc448619b1c3829fae46fa3465007796406145f494ddc6",
-    "void-runner/npc-made.js": "d7eda244356c6fae6ebf7a7951301743f9d9d37904b3c739f193ee097f189d99",
+    "void-runner/npc-made.js": "a64491b7d3979bc3f702b470a2a3a2df3ac27933a6fb1f5af102dd839173fd29",
     "void-runner/npc-map.js": "6e5e33b47b1b088f43f414c02ac38fe5f5c61d136e1d6efc1573c46ba2c62368",
     "void-runner/npc-paths.js": "641e022f4001fa1eb70bfd362c59cb983fb01ce6a01a94174934e6dec5169519",
     "void-runner/npc-preview.js": "d02e7fd47d5e3aaff55ef9ad619b46e83e71c05f371ed5869013a112bb1fc2c5",
