@@ -11,6 +11,27 @@ async function seatInputSnapshot(page){
    speakerIds:typeof speech!=='undefined'&&Array.isArray(speech?.lines)?[...new Set(speech.lines.map(l=>l?.who).filter(id=>typeof id==='string'&&id.trim()))]:[]};
  });
 }
+async function standFromFoodSeat(page,q){
+ const before=await seatInputSnapshot(page);
+ assert.equal(before.mode,'food-seated',q+' before E');
+ assert.equal(before.seatActive,true,q+' seat active');
+ console.log('FOOD SEAT INPUT before E',q,JSON.stringify(before));
+ await page.keyboard.press('KeyE');
+ const after=await seatInputSnapshot(page);
+ console.log('FOOD SEAT INPUT after E',q,JSON.stringify(after));
+ if(before.policy?.name==='conversation'&&before.policy.ui&&after.policy?.name==='conversation'&&after.policy.ui){
+  // The active conversation owns E, even if the seat was entered via the test handler.
+  // Verify the protection, then return control using the same visible minimize action as a player.
+  assert.equal(after.mode,'food-seated',q+' conversation must retain seat');
+  assert.equal(after.seatActive,true,q+' conversation must retain active seat');
+  await page.locator('#screen.conversation-live .conversation-minimize').click({timeout:15000,noWaitAfter:true});
+  await page.waitForFunction(()=>mode==='food-seated'&&window.VoidInputState?.current?.shortcuts==='seat'&&window.VoidFoodSeat?.active===true,null,{timeout:15000});
+  await page.keyboard.press('KeyE');
+  console.log('FOOD SEAT INPUT after minimize and E',q,JSON.stringify(await seatInputSnapshot(page)));
+ }
+ assert.equal(await page.evaluate(()=>mode),'walking',q+' E stands after seat owns input');
+ assert.equal((await seatInputSnapshot(page)).seatActive,false,q+' seat released');
+}
 (async()=>{
  const browser=await chromium.launch({...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:['--use-gl=swiftshader','--enable-unsafe-swiftshader','--enable-webgl','--ignore-gpu-blocklist','--no-sandbox']});
  const page=await browser.newPage({viewport:{width:1280,height:720},serviceWorkers:'block'}),errors=[];page.setDefaultTimeout(300000);
@@ -64,10 +85,7 @@ async function seatInputSnapshot(page){
    await page.evaluate(item=>VoidInteractions.handlers.get('ncz-food-seat')({item}),seat);
    assert.equal(await page.evaluate(()=>mode),'food-seated');
    if(q==='oldtown')await page.screenshot({path:process.env.FOOD_SCREENSHOT||path.join(os.tmpdir(),'food-stand-oldtown-seat.png')});
-   console.log('FOOD SEAT INPUT before E',q,JSON.stringify(await seatInputSnapshot(page)));
-   await page.keyboard.press('KeyE');
-   console.log('FOOD SEAT INPUT after E',q,JSON.stringify(await seatInputSnapshot(page)));
-   assert.equal(await page.evaluate(()=>mode),'walking');
+   await standFromFoodSeat(page,q);
    await page.evaluate(q=>VoidInteractions.handlers.get('ncz-food-vendor')({item:walkingLocation.interactions.find(i=>i.id==='food-stand-'+q),resume:resumeWalking}),q);
    const menu=page.getByRole('dialog',{name:'Vendor catalog'});await menu.waitFor();
    await menu.getByRole('button',{name:'Close',exact:true}).click();
