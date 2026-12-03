@@ -69231,7 +69231,7 @@
       "spawn"
     ]
   },
-  "revision": "4f24b0968f7fab9d",
+  "revision": "0589c6805c208fea",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -82676,67 +82676,67 @@
     },
     {
       "source": "void-runner/chance-encounter-game.js",
-      "line": 894,
+      "line": 897,
       "text": "const say=async exchanges=>{",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-game.js",
-      "line": 897,
+      "line": 900,
       "text": "await say(settings.introExchanges);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-game.js",
-      "line": 901,
+      "line": 904,
       "text": "await say(settings.positions[position].reactions);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-game.js",
-      "line": 961,
+      "line": 964,
       "text": "if(!onBed){await approach();if(settings.introExchanges)await say(settings.positionExchanges);}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-game.js",
-      "line": 1002,
+      "line": 1005,
       "text": "const selected=run.graph.dialogue.filter(row=>row.id.startsWith(section+'_'));",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-game.js",
-      "line": 1005,
+      "line": 1008,
       "text": "})().catch(e=>{if(!listening.signal.aborted)console.warn('Apartment dialogue:',e);});",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-game.js",
-      "line": 1013,
+      "line": 1016,
       "text": "await say(settings.positionExchanges);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-game.js",
-      "line": 1014,
+      "line": 1017,
       "text": "await say(settings.positions[position].reactions);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-game.js",
-      "line": 1015,
+      "line": 1018,
       "text": "}else await say(settings.positionExchanges);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-game.js",
-      "line": 1338,
+      "line": 1341,
       "text": "const rows=api.dialogueSections(graph)[preview.section];",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-game.js",
-      "line": 1340,
+      "line": 1343,
       "text": "errors.push(...api.previewSoundProblems(graph,preview.section,rows,new Map(graph.dialogue.map(row=>[row.id,row])),preview.target));",
       "kind": "source-reference"
     },
@@ -89672,37 +89672,37 @@
     },
     {
       "source": "void-runner/quay-freight-road.js",
-      "line": 229,
+      "line": 270,
       "text": "root.talkChoice([{who:item.worker?'Vanta Rose':'Freight terminal',text:message,silent:true}],choices,'QUAY FREIGHT',{menu:true,cancel:resume});",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/quay-freight-road.js",
-      "line": 233,
+      "line": 274,
       "text": "if(p)talk('',[{who:p.name,text:p.line,unvoiced:true}],resume,'BACK',p.role);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/quay-freight-road.js",
-      "line": 243,
+      "line": 284,
       "text": "talk('',[{who:'Fishing',text:result}],resume,'RETURN TO THE BANK');",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/quay-freight-road.js",
-      "line": 265,
+      "line": 306,
       "text": "if(start===null){start=performance.now();root.VoidRailPA?.say('departure',destination.next,speaker);}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/quay-freight-road.js",
-      "line": 269,
+      "line": 310,
       "text": "if(elapsed>=6000&&!approaching){approaching=true;root.VoidRailPA?.say('approach',destination.next,speaker);}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/quay-freight-road.js",
-      "line": 274,
+      "line": 315,
       "text": "if(walkingLocation?.id===to.to)root.VoidRailPA?.say('arrival',to.next,{x:to.spawn[0]+1,y:2.8,z:to.spawn[2]});",
       "kind": "source-reference"
     },
@@ -92074,7 +92074,7 @@
     "void-runner/catalog-shop.js": "515cec09499bea9b9d9aaffb9b6f03ff8684bcea24d825d85cf70d711c118077",
     "void-runner/chance-crossing.js": "9537b3ac79687f7ae96d5a8520ac431fe0ba2c401cb25010763eadb6733bc19b",
     "void-runner/chance-encounter-editor.js": "99ef3101a17bcc9843c0f80d2a1870b6792f51b9dfbafc44c99c8b18397efa2e",
-    "void-runner/chance-encounter-game.js": "522c2ed3cfacaca22f46c9152e11c46e38d43661490524104a5a2a4c70eb0bbb",
+    "void-runner/chance-encounter-game.js": "92296249751a906e09fb2ba5d659db930e84d1bd300b6bd7931fb70dd517e314",
     "void-runner/chance-encounter.js": "d252f0134eb1d6fdb4c8691ba853dca2b1ad8cb06b7734c1b8fc3af6d2978740",
     "void-runner/character-appearance.js": "ca0215d4a126e1964ea6d217e2eff83af987306a73f5586e5780389d21afe8a9",
     "void-runner/character-assembler.js": "428de97795e2d6dd0add2a0cb608b262da8ec906459076dcf67f29e85cc2e42c",
@@ -92122,7 +92122,7 @@
     "void-runner/departure-art.js": "3e461d2b650ad6fdc202ec9166b87ec99d272ddf9110dd1f51c313c90fba831a",
     "void-runner/derelict-station.js": "fef89722c796bc18545313d6b37ba76c69ee0abac739fcee15c6da11756b9539",
     "void-runner/dev-studios.js": "d20cb566e6c14a03770e889c2dd908016d263491d75831cf34204c5f3bfc10b0",
-    "void-runner/dev-test.js": "9040364b1950f1595c78ab98d1d80b37a5da729e94e0b9ddd912c95bfab1972d",
+    "void-runner/dev-test.js": "4d9cfcf3e50a80d6b236950bfd4f8db34ae7f2bc109d2a28c26398150dd26c0d",
     "void-runner/dev-tools.js": "28dd28cbf7145f381250dbef3a11caf9ca55d4c01be5d429c10519b0498b8b6d",
     "void-runner/device-camera.js": "5e2680987c125b06983fe037095b3c63c773d4d28acc754b26d743779e264019",
     "void-runner/device-gallery.js": "221abd30684d44a0f30ec913c48f3b87a90bfeef9674536bd95f6107a8649764",
@@ -92309,7 +92309,7 @@
     "void-runner/quay-coastal-rail.js": "2436a47ec6df5aa69a8b3ffa9354c9b2e2f70b3cc16107215a82b4479ca37077",
     "void-runner/quay-freight-art.js": "a99afa4459fee2cefa7edaafa3d001977cd6165151ff2d2ce2511a9d45075665",
     "void-runner/quay-freight-jobs.js": "15c0151b35e1d57cc214be7f8d96dbc17dd5e1667ecc3b4e7533d1569da781d3",
-    "void-runner/quay-freight-road.js": "0f8a14b2fd9650c27ad165333293d9672d1158b0682b0022c022558029933579",
+    "void-runner/quay-freight-road.js": "0dde9395ce3496d15de34dd79b571df9da4b376a0c51fe02676d57ccf571d266",
     "void-runner/quay-location-maps.js": "4138b2601f6bafe8c97d8a0c86392fc8ee03ea7450e60d01775b139999dd014e",
     "void-runner/quay-north-farms.js": "956c457073d09a5a75642daa5ba68a64f74119aa2ad25fdbbb3a4afb7aa63e2e",
     "void-runner/quay-rail-pa.js": "0423ec110c3563c4ea3140213249d1db0e96fdea21c1ebb379263771129fd1d1",

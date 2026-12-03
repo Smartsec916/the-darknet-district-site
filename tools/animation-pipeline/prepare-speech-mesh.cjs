@@ -28,6 +28,17 @@ async function build(bytes,recipe){
  function intersect(a,b){
   const t=profile(a.POSITION)/(profile(a.POSITION)-profile(b.POSITION));
   const v={};for(const k of ['POSITION','NORMAL','TEXCOORD_0'])v[k]=a[k].map((n,i)=>n+t*(b[k][i]-n));
+  const unit=(xyz,fallback)=>{
+   const length=Math.hypot(...xyz);
+   return length>1e-8?xyz.map(n=>n/length):fallback;
+  };
+  v.NORMAL=unit(v.NORMAL,a.NORMAL);
+  if(a.TANGENT){
+   const nearest=t<.5?a.TANGENT:b.TANGENT;
+   const tangent=a.TANGENT.slice(0,3).map((n,i)=>n+t*(b.TANGENT[i]-n));
+   const dot=tangent.reduce((sum,n,i)=>sum+n*v.NORMAL[i],0);
+   v.TANGENT=[...unit(tangent.map((n,i)=>n-dot*v.NORMAL[i]),nearest.slice(0,3)),nearest[3]];
+  }
   const w=new Map();for(const [src,f] of [[a,1-t],[b,t]])src.JOINTS_0.forEach((id,i)=>w.set(id,(w.get(id)||0)+f*src.WEIGHTS_0[i]));
   const sorted=[...w].sort((a,b)=>b[1]-a[1]).slice(0,4);while(sorted.length<4)sorted.push([0,0]);
   const total=sorted.reduce((s,item)=>s+item[1],0);v.JOINTS_0=sorted.map(p=>p[0]);v.WEIGHTS_0=sorted.map(p=>p[1]/total);return v;
@@ -73,7 +84,9 @@ async function build(bytes,recipe){
  const zero=doc.accessors.length;accessors.push({type:'VEC3',componentType:5126,count:attrs.POSITION.length/3,min:[0,0,0],max:[0,0,0]});
  function surface(items,material){
   const attributes={};for(const [name,id] of Object.entries(prim.attributes)){
-   const a=doc.accessors[id];attributes[name]=accessor(items.flatMap(({v})=>v[name]),a.type,a.componentType,name==='POSITION');
+   const a=doc.accessors[id],values=items.flatMap(({v})=>v[name]);
+   if(values.length!==items.length*widths[a.type]||!values.every(Number.isFinite))throw Error('Invalid speech surface attribute: '+name);
+   attributes[name]=accessor(values,a.type,a.componentType,name==='POSITION');
   }
   return {mode:4,material,attributes,targets:poses.map((p,i)=>({POSITION:accessor(items.flatMap(s=>s.delta[i]),'VEC3',5126,true)}))};
  }

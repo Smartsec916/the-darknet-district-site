@@ -823,7 +823,7 @@
   const offsets=[...run.cast.keys()].map((_,i)=>(i-(run.cast.size-1)/2)*1.1);
   await walkCast(run,offsets.map(offset=>({x:door.front[0]+offset,z:door.front[1]})),visit);
   await until(()=>Math.hypot(walker.x-door.front[0],walker.z-door.front[1])<3,run.signal);
-  const enter='Enter '+door.name;
+  const enter='Enter '+door.name+' · Apartment '+unit.number;
   if(await prompt(run,door.name,[enter,'Cancel visit'])!==enter){
    const ending=run.graph.nodes.find(node=>node.kind==='end');
    await finishOutcome(run,ending.id);
@@ -850,11 +850,14 @@
   const hall=walkingLocation;
   if(hall.part!=='hall'||hall.street!==door.id)throw Error('The apartment hallway could not be entered.');
   const front=A.hallFront(unit.slot,door.style).spawn;
-  // Walk the narrow hall in single file so the escorts leave a clear lane at the apartment door.
+  const doorGoal='Enter apartment '+unit.number;
+  run.node={...run.node,name:doorGoal};
+  announce(doorGoal+'.');
   await run.prepareVisitRoom(hall);
   try{
-   await walkCast(run,offsets.map((offset,i)=>({x:front[0]+1.2+i*.95,z:front[2]-.35})),visit);
-   announce('Enter apartment '+unit.number+'.');
+   // Flank the invited door on its own side of the hall, leaving its interaction point clear.
+   await walkCast(run,offsets.map((offset,i)=>({x:front[0]+(i%2?1:-1)*(1+Math.floor(i/2)*.65),z:front[2]})),visit);
+   announce(doorGoal+'.');
    await until(()=>walkingLocation!==hall,run.signal);
   }catch(error){
    if(error.name!=='AbortError'||run.signal.aborted||walkingLocation?.inst!==inst.key)throw error;
