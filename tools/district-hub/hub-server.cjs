@@ -84,17 +84,19 @@ function start({voice=null,ledger=null,identify,access={allowed:null,denied:new 
       if(m.t==='ignore'){hub.ignore(ws,m);return;}
       if(m.t==='report'){hub.reportPlayer(ws,m);return;}
       if(m.t==='trade'){hub.trade(ws,m);return;}
+      if(m.t.startsWith('sk-')){const r=hub.skirmish.handle(ws,m);if(m.t==='sk-create'&&r?.ok)log('sk-create',m.private?'private':'public',m.mode);return;}
       hub.state(ws,m);
     });
     ws.on('close',(code)=>{clearTimeout(hello);release();const p=hub.byConn.get(ws);if(p)log('leave',p.id,code);hub.closed(ws);});
     log('connection',ip);
     ws.on('error',()=>{});
   });
+  const skTimer=setInterval(()=>hub.skirmish.tick(),250);   // respawns, countdowns and time limits of running skirmish matches
   const timer=setInterval(()=>{hub.sweep();for(const ws of wss.clients){if(!ws.alive){ws.terminate();continue;}ws.alive=false;try{ws.ping();}catch{}}},4000);
   return new Promise(resolve=>server.listen(port,host,()=>resolve({
     server,wss,hub,gate,get port(){return server.address().port;},
     /* A restart or a stop tells every client "service restarting" (1012) so they reconnect at once, then closes. */
-    close:()=>new Promise(res=>{stopping=true;clearInterval(timer);for(const c of wss.clients)try{c.close(1012,'restarting');}catch{}
+    close:()=>new Promise(res=>{stopping=true;clearInterval(timer);clearInterval(skTimer);for(const c of wss.clients)try{c.close(1012,'restarting');}catch{}
       setTimeout(()=>{for(const c of wss.clients)c.terminate();wss.close(()=>server.close(()=>res()));},250);})
   })));
 }
