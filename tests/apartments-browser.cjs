@@ -56,10 +56,42 @@ const shot=async(page,name)=>{if(shots)await page.screenshot({path:path.join(sho
   const said={};for(const o of objs){said[o]=await page.evaluate(o=>{let t='';const a=globalThis.announce;globalThis.announce=x=>{t=x;};try{const it=walkingLocation.interactions.find(i=>i.object===o);VoidInteractions.handlers.get('apt-use')({item:it});}finally{globalThis.announce=a;}if(typeof speech!=='undefined'&&speech)resumeWalking();return t;},o);if(o==='lights')await page.evaluate(()=>{});}
   log('used',JSON.stringify(said));for(const o of objs)assert.ok(said[o]&&said[o].length>5,o);
   assert.ok((await step()).includes('safe'),'the safe step');
-  // the hack at the entry access point
-  await page.evaluate(()=>{const it=walkingLocation.interactions.find(i=>i.action==='apt-ap');walker.x=it.position[0];walker.z=it.position[2]+.6;VoidInteractions.handlers.get('apt-ap')({item:it});});
-  await page.waitForTimeout(800);assert.equal(await page.evaluate(()=>!!VoidApartments.hacking),true,'the hack runs');await shot(page,'5-hack');
-  await page.waitForFunction(id=>state.universe.missions[id]?.objectives?.hack===true,ID,{timeout:30000});log('hack done');
+  // The entry access-point hack. Record bounded, read-only telemetry so a timeout distinguishes
+  // timer starvation, range cancellation, mode changes and mission dispatch failure.
+  try{
+   await page.evaluate(id=>{
+    const it=walkingLocation.interactions.find(i=>i.action==='apt-ap');
+    walker.x=it.position[0];walker.z=it.position[2]+.6;
+    const origin=performance.now(),samples=[];
+    const sample=()=>{
+     const h=VoidApartments.hacking,rec=state.universe.missions[id];
+     const p=typeof walker!=='undefined'?walker:null;
+     samples.push({ms:Math.round(performance.now()-origin),mode,part:walkingLocation?.part,
+      ap:it.ap,active:!!h,progress:h?.t??null,hold:h?.job?.hold??null,job:h?.job?.key??null,
+      stay:h?.job?.stay??null,range:Math.max(1.8,it.range||0),
+      distance:p?Math.hypot(p.x-it.position[0],p.z-it.position[2]):null,
+      objectives:{...rec?.objectives},completed:!!rec?.completed,
+      available:VoidLiveContent.hacks().map(j=>j.key),
+      notice:document.getElementById('notice')?.textContent??null,
+      visibility:document.visibilityState});
+     if(samples.length>80)samples.shift();
+    };
+    globalThis.__vrApartmentHackTrace={samples,sample,timer:setInterval(sample,500)};
+    sample();
+    VoidInteractions.handlers.get('apt-ap')({item:it});
+    sample();
+   },ID);
+   await page.waitForTimeout(800);assert.equal(await page.evaluate(()=>!!VoidApartments.hacking),true,'the hack runs');await shot(page,'5-hack');
+   await page.waitForFunction(id=>state.universe.missions[id]?.objectives?.hack===true,ID,{timeout:30000});log('hack done');
+  }finally{
+   const trace=await page.evaluate(()=>{
+    const trace=globalThis.__vrApartmentHackTrace;
+    if(!trace)return [];
+    clearInterval(trace.timer);
+    try{trace.sample();return trace.samples;}finally{delete globalThis.__vrApartmentHackTrace;}
+   }).catch(e=>({diagnosticError:String(e)}));
+   log('hack telemetry',JSON.stringify({samples:trace,pageErrors:errors}));
+  }
   // lights: the earlier use switched them off; the step is done now that it is the step in progress -> switch again
   const lights=async()=>page.evaluate(()=>{const it=walkingLocation.interactions.find(i=>i.object==='lights');VoidInteractions.handlers.get('apt-use')({item:it});return VoidBabylon.zone.lightsOn;});
   const l1=await lights(),l2=await lights();assert.notEqual(l1,l2,'the lights toggle');if(l2)await lights();await page.waitForTimeout(800);await shot(page,'6-dark');
