@@ -61,8 +61,11 @@
     const entry=site&&globalThis.VoidPlaces?.node(site)?.enter;
     if(entry?.walk&&entry.location===id){
      state.universe.freeTravel=true;
-     if(site===entry.walk)globalThis.VoidQuayFreight?.parkTestRig?.(entry.walk);
-     await enterWalking(entry.walk,{silent:true,spawn:entry.spawn,yaw:entry.yaw});return;
+     const truck=globalThis.VoidQuayFreight?.parkTestRig?.(entry.walk,entry.spawn);
+     await enterWalking(entry.walk,{silent:true,spawn:entry.spawn,yaw:truck?.yaw??entry.yaw});
+     if(truck)announce(truck.distance<3?'Test freight rig · use Interact at the driver door.':
+      'Test freight rig · '+Math.round(truck.distance)+' m ahead on the road.');
+     return;
     }
     if(VoidUniverse.locations[id].type==='arrival')await launch();
     else if(id==='earth')await enterWalking(VoidDistrictArea.KEY.street,{silent:true,quarter:site==='settlement'?'oldtown':'port'});
