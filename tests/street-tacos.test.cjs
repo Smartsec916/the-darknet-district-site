@@ -50,3 +50,40 @@ test('Street Tacos can be published in Low Quay with independent random exchange
  invalid.nodes[0].exchanges=[['missing']];
  assert.ok(engine.validate(invalid).some(error=>error.includes('valid dialogue actions')));
 });
+
+test('Sugar and Spice leave their own apartment, walk to Taco Socket, then go to the player wherever the player is',()=>{
+ const fs=require('node:fs'),path=require('node:path');
+ const game=fs.readFileSync(path.join(__dirname,'../void-runner/chance-encounter-game.js'),'utf8');
+ const A=require('../void-runner/apartments.js'),Q=require('../void-runner/low-quay.js'),E=require('../void-runner/npc-escort.js'),court=require('../void-runner/low-quay-court.js');
+ // their home is the door the encounter's own visit step leads back to: one setting, the editor's
+ const visit=draft.nodes.find(node=>node.visit).visit,door=A.door(visit.door);
+ assert.ok(door,'the visit door exists');assert.equal(door.scene,draft.playtest.scene,'in the scene the encounter plays in');
+ assert.match(game,/const visit=graph\.nodes\.find\(node=>node\.visit\)\?\.visit,door=visit&&root\.VoidApartments\?\.door\?\.\(visit\.door\)/);
+ assert.match(game,/const home=graph\.cast\?\.length&&!preview\?castHomeDoor\(graph\):null;\n   if\(home\)await leaveHome\(run,home\);/);
+ assert.match(game,/visitorPassage\?\.\(door\.id\)/,'the street door slides open for them');
+ // if anything about leaving home fails they are placed where the editor put them: the encounter never fails because of it
+ assert.match(game,/the cast could not leave home; placed as the editor has them:[^\n]*restore\(\)/);
+ assert.match(game,/if\(error\?\.name==='AbortError'\)throw error;/);
+ // then: look round at the player and walk to them, re-planning as the player moves, without waiting for the player to come back
+ assert.match(game,/\}else if\(run\.fromHome\)\{\n     await castMeetsPlayer\(run\);/);
+ assert.match(game,/if\(!run\.fromHome\)await until\(\(\)=>typeof walker!=='undefined'&&walker&&/);
+ assert.match(game,/await walkCast\(run,figures\.map\(\(_,k\)=>spot\(k\)\),null,k=>spot\(k\)\);/,'each of them follows to a spot of her own');
+ // No Strings keeps its own follow exactly as it was (the first figure, to the meeting spot)
+ assert.match(game,/await walkCast\(run,\[meetingSpot\(p\)\],null,true\);/);
+ assert.match(game,/target=each\?followPlayer\(k,start\):meetingSpot\(start\)/);
+ // the walk: out of the door onto clear pavement, to the counter of Taco Socket, and from there to the meeting point; every route is clear and ends on its target
+ const solids=Q.solids(),n=door.n,blocked=(x,z)=>solids.some(s=>!s.door&&!s.open&&Math.abs(x-s.position[0])<s.size[0]/2+.3&&Math.abs(z-s.position[2])<s.size[2]/2+.3);
+ const stand=court.STANDS.find(st=>st.name==='Taco Socket');assert.ok(stand,'Taco Socket is a stand of the court');
+ const side=Math.sign(door.front[0]-stand.x)||-1,counter=draft.cast.map((_,i)=>E.freeSpot({x:stand.x+side*3.1,z:stand.z+(i-.5)*2.8},solids,.32));
+ assert.ok(Math.hypot(counter[0].x-counter[1].x,counter[0].z-counter[1].z)>1.2,'side by side at the counter, not in one place');
+ for(const [i,actor] of draft.cast.entries()){
+  const from={x:door.front[0]+(i-.5)*.9-n[0]*(.5+i*.35),z:door.front[1]-n[1]*(.5+i*.35)};
+  assert.equal(blocked(from.x,from.z),false,actor.id+' steps out onto clear pavement');
+  assert.equal(blocked(counter[i].x,counter[i].z),false,actor.id+' stands clear at the counter');
+  assert.ok(Math.hypot(counter[i].x-stand.x,counter[i].z-stand.z)<4,'at Taco Socket');
+  for(const [a,b] of [[from,counter[i]],[counter[i],E.freeSpot({x:-10,z:446},solids,.32)],[from,{x:actor.x,z:actor.z}]]){
+   const route=E.gridRoute(a,b,solids,{radius:.32,grid:.5,pad:14});
+   assert.ok(route?.length,actor.id+' has a route');assert.ok(Math.hypot(route.at(-1).x-b.x,route.at(-1).z-b.z)<.6);
+  }
+ }
+});

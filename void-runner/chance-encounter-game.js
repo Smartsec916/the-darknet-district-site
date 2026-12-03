@@ -745,6 +745,59 @@
   run.signal.throwIfAborted();
   run.cast=new Map(actors);
  }
+ /* Sugar and Spice come out of their own apartment (the owner, 3 Dec 2026: "make them start their Chance Encounter from inside their apartment, not just appear
+    near the food court"). Their home is the door the encounter's own "visit" step takes the player back to, so the editor's choice of door decides it; there is no
+    second setting. The door slides open (the same passage the street residents use), they step out one after the other, and from there the encounter runs as
+    they walk to Taco Socket and stand at the counter; the opening then has them look round at the player and walk to wherever the player is (castMeetsPlayer).
+    Any failure here (door not in this scene, no clear route) leaves them where the editor put them, as before: the encounter itself never fails because of it. */
+ function castHomeDoor(graph){
+  if(graph.id!=='street-tacos'||typeof walkingLocation==='undefined'||!walkingLocation)return null;
+  const visit=graph.nodes.find(node=>node.visit)?.visit,door=visit&&root.VoidApartments?.door?.(visit.door);
+  return door&&(door.scene||'neochinatown')===walkingLocation.id&&Array.isArray(door.front)?door:null;
+ }
+ async function leaveHome(run,door){
+  const figures=[...run.cast.values()],location=walkingLocation,n=door.n||[0,1],along=[n[1],-n[0]];
+  const spots=figures.map(({parent})=>({x:parent.position.x,z:parent.position.z,yaw:parent.rotation.y}));
+  const offsets=figures.map((_,i)=>(i-(figures.length-1)/2)*.9);
+  const inside={x:door.x+n[0]*.45,z:door.z+n[1]*.45},out=Math.atan2(door.front[0]-door.x,door.front[1]-door.z);
+  const ground=p=>{if(location.planet==='low-quay'){const g=root.VoidLowQuay.groundHeight;p.y=g(p.z,p.x)-g(walker.z,walker.x);}};
+  const passage=()=>{const live=location.planet==='low-quay'?root.VoidLowQuay?.live:location.live;(live?.aptDoors||root.VoidNeoChinatown?.live?.aptDoors)?.visitorPassage?.(door.id);};
+  const restore=()=>figures.forEach(({parent},i)=>{parent.setEnabled(true);parent.position.x=spots[i].x;parent.position.z=spots[i].z;parent.rotation.y=spots[i].yaw;ground(parent.position);});
+  try{
+   for(const {parent} of figures){parent.position.x=inside.x;parent.position.z=inside.z;parent.rotation.y=out;ground(parent.position);parent.setEnabled(false);}
+   // out through the doorway in a straight line (the wall either side is solid, so this step is not path-found), one after the other
+   const steps=figures.map((figure,i)=>({figure,to:{x:door.front[0]+along[0]*offsets[i]-n[0]*(.5+i*.35),z:door.front[1]+along[1]*offsets[i]-n[1]*(.5+i*.35)},delay:.9+i*1.3,clip:null,done:false}));
+   let last=performance.now();
+   while(steps.some(step=>!step.done)){
+    run.signal.throwIfAborted();
+    if(walkingLocation!==location)throw new DOMException('Left the walking route','AbortError');
+    const now=performance.now(),dt=Math.min(.1,(now-last)/1000);last=now;passage();
+    for(const step of steps){
+     if(step.done)continue;
+     if(step.delay>0){step.delay-=dt;continue;}
+     const {figure,to}=step,p=figure.parent.position;
+     if(!step.clip){figure.parent.setEnabled(true);step.clip=play(figure,'Walking',true);}
+     const dx=to.x-p.x,dz=to.z-p.z,distance=Math.hypot(dx,dz),move=Math.min(distance,dt*1.45);
+     if(distance>0){p.x+=dx*move/distance;p.z+=dz*move/distance;const turn=Math.atan2(dx,dz)-figure.parent.rotation.y;figure.parent.rotation.y+=Math.atan2(Math.sin(turn),Math.cos(turn))*Math.min(1,dt*7);}
+     ground(p);
+     if(distance<=move){step.done=true;if(figure.idle)play(figure,figure.idle);else step.clip.pause();}
+    }
+    await delay(25,run.signal);
+   }
+   // to Taco Socket: side by side just behind the counter's queue, facing the stand; if the stand is not in this build, to the places the editor gave them
+   const stand=location.planet==='low-quay'?root.VoidLowQuayCourt?.STANDS?.find(st=>st.name==='Taco Socket'):null;
+   const side=stand?Math.sign(door.front[0]-stand.x)||-1:0;
+   const counter=stand?figures.map((_,i)=>root.VoidNPCEscort.freeSpot({x:stand.x+side*3.1,z:stand.z+(i-(figures.length-1)/2)*2.8},location.solids,.32)):spots;
+   await walkCast(run,counter);
+   if(stand)for(const {parent} of figures){const from=parent.rotation.y,turn=Math.atan2(stand.x-parent.position.x,stand.z-parent.position.z)-from,delta=Math.atan2(Math.sin(turn),Math.cos(turn));
+    for(let step=1;step<=8;step++){parent.rotation.y=from+delta*step/8;await delay(40,run.signal);}}
+   run.fromHome=true;
+  }catch(error){
+   if(error?.name==='AbortError')throw error;
+   console.warn('[encounter] the cast could not leave home; placed as the editor has them:',error?.message||error);restore();run.fromHome=true;
+   for(const figure of figures)if(figure.idle)try{play(figure,figure.idle);}catch{}
+  }
+ }
  async function walkCast(run,destinations,visit,followPlayer=false){
   const figures=[...run.cast.values()],location=walkingLocation;
   const plans=figures.map((figure,index)=>{
@@ -765,9 +818,13 @@
    if(location.part==='hall'&&run.castTransition&&mode==='preparing'){await delay(25,run.signal);continue;}
    const now=performance.now(),dt=Math.min(.1,(now-last)/1000);last=now;
    if(followPlayer&&Math.hypot(walker.x-lastTarget.x,walker.z-lastTarget.z)>.65){
-    const plan=plans[0],start=plan.figure.parent.position,target=meetingSpot(start);
-    const route=root.VoidNPCEscort.gridRoute(start,target,location.solids,{radius:.32,grid:.5,pad:14});
-    if(route?.length){plan.route=route;plan.index=0;}
+    // true: the first figure keeps heading for the player (No Strings). A function (index, from) -> spot: every figure does, each to its own spot.
+    const each=typeof followPlayer==='function';
+    for(const [k,plan] of (each?plans:[plans[0]]).entries()){
+     const start=plan.figure.parent.position,target=each?followPlayer(k,start):meetingSpot(start);
+     const route=root.VoidNPCEscort.gridRoute(start,target,location.solids,{radius:.32,grid:.5,pad:14});
+     if(route?.length){plan.route=route;plan.index=0;}
+    }
     lastTarget={x:walker.x,z:walker.z};
    }
    if(visit){
@@ -1145,6 +1202,35 @@
    }
   }catch(error){if(!signal.aborted)throw error;}
  }
+ /* After arriving at Taco Socket (leaveHome): a moment at the counter, both turn to look at the player who set the encounter off, and then they walk to that
+    player wherever the player has gone in the meantime, re-planning as the player moves (the owner, 3 Dec 2026: "like No Strings ... regardless of where that
+    player walked to"). Each has a spot of her own in front of the player, side by side, so they never end up in one place. */
+ async function castMeetsPlayer(run){
+  const figures=[...run.cast.values()];
+  await delay(1600,run.signal);
+  for(const {parent} of figures){
+   const from=parent.rotation.y,turn=Math.atan2(walker.x-parent.position.x,walker.z-parent.position.z)-from,delta=Math.atan2(Math.sin(turn),Math.cos(turn));
+   for(let step=1;step<=8;step++){parent.rotation.y=from+delta*step/8;await delay(50,run.signal);}
+  }
+  await delay(700,run.signal);
+  const centre=()=>{let x=0,z=0;for(const {parent} of figures){x+=parent.position.x/figures.length;z+=parent.position.z/figures.length;}return {x,z};};
+  let order=null;
+  const spot=k=>{   // 1.6 m from the player on the side they come from, 1.15 m apart
+   const c=centre(),dx=c.x-walker.x,dz=c.z-walker.z,d=Math.hypot(dx,dz)||1,ux=dx/d,uz=dz/d,offset=((order?order[k]:k)-(figures.length-1)/2)*1.15;
+   return root.VoidNPCEscort.freeSpot({x:walker.x+ux*1.6+uz*offset,z:walker.z+uz*1.6-ux*offset},walkingLocation.solids,.32);
+  };
+  const far=()=>figures.some(({parent},k)=>{const t=spot(k);return Math.hypot(parent.position.x-t.x,parent.position.z-t.z)>.45;})||
+   figures.some(({parent})=>Math.hypot(parent.position.x-walker.x,parent.position.z-walker.z)>3.2);
+  if(figures.length===2){   // whoever is on the left stays on the left: they do not cross each other on the way
+   order=[0,1];const [a,b]=figures.map(f=>f.parent.position),t0=spot(0),t1=spot(1),dist=(p,q)=>Math.hypot(p.x-q.x,p.z-q.z);
+   if(dist(a,t1)+dist(b,t0)<dist(a,t0)+dist(b,t1))order=[1,0];
+  }
+  while(far()){
+   await walkCast(run,figures.map((_,k)=>spot(k)),null,k=>spot(k));
+   await delay(25,run.signal);
+  }
+  for(const {parent} of figures)parent.rotation.y=Math.atan2(walker.x-parent.position.x,walker.z-parent.position.z);
+ }
  async function rivaClubIntro(run,actor){
   for(const [x,z,clip,ms] of [[41,-57,'idle',800],[35,-60,'dance-egocentric',4200],[32,-57,'dance-egocentric',3200]]){
    await walkCast(run,[{x,z}]);play(actor,clip);await delay(ms,run.signal);
@@ -1161,11 +1247,14 @@
   if(node.exchanges){
    if(node.approach){
     const meeting=run.graph.playtest;
-    await until(()=>typeof walker!=='undefined'&&walker&&
+    // a cast that walked in from home goes to the player wherever they are now: it does not wait for the player to come back
+    if(!run.fromHome)await until(()=>typeof walker!=='undefined'&&walker&&
      (Math.hypot(actor.parent.position.x-walker.x,actor.parent.position.z-walker.z)<7||
       meeting&&Math.hypot(meeting.x-walker.x,meeting.z-walker.z)<run.graph.conditions.radius),run.signal);
     if(run.graph.id==='no-strings'&&actor.model==='npc-riva-lux'&&!actor.sourceFile&&run.cast.size===1){
      await rivaClubIntro(run,actor);
+    }else if(run.fromHome){
+     await castMeetsPlayer(run);
     }else{
     const aim={x:walker.x,z:walker.z},angle=walker.yaw||0;
     const targets=[...run.cast.keys()].map((_,i)=>{
@@ -1329,6 +1418,8 @@
   try{
    const location=graph.cast&&typeof walkingLocation!=='undefined'?walkingLocation:null;
    if(graph.cast?.length)await spawnCast(run);
+   const home=graph.cast?.length&&!preview?castHomeDoor(graph):null;
+   if(home)await leaveHome(run,home);
    const playback=preview?runTimeline(run,preview):runGraph(run,start);
    if(graph.id==='dropped-cardkey')await Promise.race([playback,watchApartment(run)]);
    else if(location)await Promise.race([playback,until(()=>!run.castTransition&&walkingLocation!==(run.castRoom||location),run.signal)]);
