@@ -227,12 +227,28 @@
  let hacking=null;
  const css=document.createElement('style');css.textContent='#apt-hack{position:fixed;left:50%;bottom:16vh;transform:translateX(-50%);z-index:55;width:min(440px,86vw);padding:12px 16px;background:rgba(4,10,12,.86);border:1px solid #39ff9c;border-radius:8px;font:12px/1.4 ui-monospace,Consolas,monospace;color:#9af5c8;pointer-events:none}#apt-hack[hidden]{display:none}#apt-hack pre{margin:0 0 8px;height:72px;overflow:hidden;color:#59ff8a;opacity:.85}#apt-hack .bar{height:8px;background:#0c2a1c;border-radius:4px;overflow:hidden}#apt-hack .bar i{display:block;height:100%;width:0;background:#39ff9c}#apt-hack b{color:#e8fff3;letter-spacing:.12em}';document.head.append(css);
  const hud=document.createElement('div');hud.id='apt-hack';hud.hidden=true;hud.setAttribute('role','status');hud.innerHTML='<b>HACKING ACCESS POINT</b><pre></pre><div class="bar"><i></i></div>';document.body.append(hud);
- function run(job,pos,range=1.8){hacking={job,pos,t:0};hud.hidden=false;const pre=hud.querySelector('pre'),bar=hud.querySelector('i'),lines=[];let last=0;
-  const id=setInterval(()=>{if(!hacking){clearInterval(id);return;}const now=performance.now();if(!last)last=now;const dt=Math.min(.25,(now-last)/1000);last=now;if(typeof mode!=='undefined'&&mode==='pause')return;hacking.t+=dt;
-   lines.push(Array.from({length:6},()=>Math.floor(Math.random()*65536).toString(16).padStart(4,'0')).join(' ')+(Math.random()<.2?'  >> handshake':''));if(lines.length>5)lines.shift();pre.textContent=lines.join('\n');bar.style.width=Math.min(100,hacking.t/job.hold*100)+'%';
-   if(job.stay&&typeof walker!=='undefined'&&walker&&Math.hypot(walker.x-pos[0],walker.z-pos[2])>range){end(false,'Connection lost: you walked away from the access point. Go back and press E at it to try again.');return;}
-   if(hacking.t>=job.hold)end(true);},80);}
- function end(ok,why){const job=hacking&&hacking.job;hacking=null;hud.hidden=true;if(!job)return;if(!ok){try{announce(why||'Hack cancelled.');}catch{}return;}
+ function run(job,pos,range=1.8){
+  const attempt=hacking={job,pos,t:0},owner=playerState(),scene=typeof walkingLocation==='undefined'?null:walkingLocation;
+  hud.hidden=false;const pre=hud.querySelector('pre'),bar=hud.querySelector('i'),lines=[];
+  bar.style.width='0%';
+  // An authored hold is elapsed active seconds, not a count of rendered frames or interval callbacks.
+  const active=()=>!document.hidden&&typeof mode!=='undefined'&&mode==='walking';
+  let last=performance.now(),wasActive=active();
+  const resetClock=()=>{last=performance.now();wasActive=active();};
+  document.addEventListener('visibilitychange',resetClock);
+  const id=setInterval(()=>{
+   if(hacking!==attempt){attempt.stop();return;}
+   if(!owner||playerState()!==owner){end(false,'Connection lost: session changed.');return;}
+   if(job.stay&&(typeof walker==='undefined'||!walker||typeof walkingLocation==='undefined'||walkingLocation!==scene||Math.hypot(walker.x-pos[0],walker.z-pos[2])>range)){end(false,'Connection lost: you walked away from the access point. Go back and press E at it to try again.');return;}
+   const now=performance.now(),on=active(),dt=wasActive&&on?Math.max(0,now-last):0;last=now;wasActive=on;
+   if(!on)return;
+   attempt.ms=(attempt.ms||0)+dt;attempt.t=Math.min(job.hold,attempt.ms/1000);
+   lines.push(Array.from({length:6},()=>Math.floor(Math.random()*65536).toString(16).padStart(4,'0')).join(' ')+(Math.random()<.2?'  >> handshake':''));if(lines.length>5)lines.shift();pre.textContent=lines.join('\n');bar.style.width=Math.min(100,attempt.t/job.hold*100)+'%';
+   if(attempt.t>=job.hold)end(true);
+  },80);
+  attempt.stop=()=>{clearInterval(id);document.removeEventListener('visibilitychange',resetClock);};
+ }
+ function end(ok,why){const attempt=hacking,job=attempt&&attempt.job;hacking=null;attempt?.stop?.();hud.hidden=true;if(!job)return;if(!ok){try{announce(why||'Hack cancelled.');}catch{}return;}
   if(job.residenceKey){const f=playerState()?.story?.flags;if(f){f[job.residenceKey]=true;try{save();}catch{}}try{announce('ACCESS POINT: bypassed. The door is open to you.');}catch{}return;}
   let r=null;try{r=LC()?.hack?.(job);}catch{}
   try{const wl=here(),z=root.VoidBabylon?.zone;if(wl&&wl.part==='hall'&&job.unlock)for(const o of wl.open||[])if(o.id+'/hall'===job.ap&&o.mission===job.mission){o.locked=false;z?.doors?.find(d=>d.slot===o.slot)?.set?.({locked:false});}
