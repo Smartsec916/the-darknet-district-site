@@ -59,7 +59,11 @@
    },
    async enter(){
     const entry=site&&globalThis.VoidPlaces?.node(site)?.enter;
-    if(entry?.walk&&entry.location===id){state.universe.freeTravel=true;await enterWalking(entry.walk,{silent:true,spawn:entry.spawn,yaw:entry.yaw});return;}
+    if(entry?.walk&&entry.location===id){
+     state.universe.freeTravel=true;
+     if(site===entry.walk)globalThis.VoidQuayFreight?.parkTestRig?.(entry.walk);
+     await enterWalking(entry.walk,{silent:true,spawn:entry.spawn,yaw:entry.yaw});return;
+    }
     if(VoidUniverse.locations[id].type==='arrival')await launch();
     else if(id==='earth')await enterWalking(VoidDistrictArea.KEY.street,{silent:true,quarter:site==='settlement'?'oldtown':'port'});
     else await dock();

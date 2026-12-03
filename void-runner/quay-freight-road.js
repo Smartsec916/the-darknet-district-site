@@ -152,6 +152,18 @@
   if(!transit&&!root.VoidVehicle?.driving&&walker.x<=-137&&walker.x>-139.6&&Math.abs(walker.z-360)<3.6)void pass(entrance);
  };
  root.VoidQuayFreight=api;
+ api.parkTestRig=id=>{
+  if(!root.VoidDevTest?.active||!stay.has(id)||stay.get(id).length)return;
+  const {spawn,yaw,solids}=layout(id),rules=root.VoidVehicleRules;
+  const spec={...rules.RIG_SPEC,circles:[-13.6,-12,-10,-8,-6,...rules.RIG_SPEC.circles]};
+  const world={solids,inBounds:(x,z,r)=>deck(id,x,z,r)};
+  const [sx,,sz]=spawn;
+  // Park beside the arrival point with the driver's door toward the player.
+  const x=sx+3.2*Math.cos(yaw)-2.55*Math.sin(yaw);
+  const z=sz-3.2*Math.sin(yaw)-2.55*Math.cos(yaw);
+  if(rules.collides(x,z,yaw,world,spec))return;
+  stay.get(id).push(spot('test-rig-'+crypto.randomUUID(),x,z,yaw));
+ };
  for(const id of [...sectorIds,HUB,HQ.city,HQ.security,...railway.stations])VoidExplorationData.locations[id]=layout(id);
  VoidExplorationData.locations[railway.car]=railway.carriage;
  let pending=null,transit=false;
