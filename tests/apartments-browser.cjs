@@ -59,7 +59,7 @@ const shot=async(page,name)=>{if(shots)await page.screenshot({path:path.join(sho
   // The entry access-point hack. Record bounded, read-only telemetry so a timeout distinguishes
   // timer starvation, range cancellation, mode changes and mission dispatch failure.
   try{
-   await page.evaluate(id=>{
+   const started=await page.evaluate(id=>{
     const it=walkingLocation.interactions.find(i=>i.action==='apt-ap');
     walker.x=it.position[0];walker.z=it.position[2]+.6;
     const origin=performance.now(),samples=[];
@@ -76,12 +76,20 @@ const shot=async(page,name)=>{if(shots)await page.screenshot({path:path.join(sho
       visibility:document.visibilityState});
      if(samples.length>80)samples.shift();
     };
-    globalThis.__vrApartmentHackTrace={samples,sample,timer:setInterval(sample,500)};
+    globalThis.__vrApartmentHackTrace={samples,sample,origin,timer:setInterval(sample,500)};
     sample();
     VoidInteractions.handlers.get('apt-ap')({item:it});
     sample();
+    return {active:!!VoidApartments.hacking,hold:VoidApartments.hacking?.job?.hold,completed:state.universe.missions[id]?.objectives?.hack===true};
    },ID);
-   await page.waitForTimeout(800);assert.equal(await page.evaluate(()=>!!VoidApartments.hacking),true,'the hack runs');await shot(page,'5-hack');
+   assert.deepEqual(started,{active:true,hold:2,completed:false},'the hack begins without instant completion');
+   await page.waitForTimeout(800);
+   const early=await page.evaluate(id=>({active:!!VoidApartments.hacking,completed:state.universe.missions[id]?.objectives?.hack===true,elapsed:performance.now()-globalThis.__vrApartmentHackTrace.origin}),ID);
+   // A software-rendered frame can delay the 800 ms observation beyond the entire two-second hold.
+   // Require active progress before the hold expires; after it expires accept only active work or a real mission event.
+   if(early.elapsed<started.hold*1000)assert.deepEqual({active:early.active,completed:early.completed},{active:true,completed:false},'the hack runs for the authored hold');
+   else assert.ok(early.active||early.completed,'delayed observation must see active progress or actual mission completion');
+   await shot(page,'5-hack');
    await page.waitForFunction(id=>state.universe.missions[id]?.objectives?.hack===true,ID,{timeout:30000});log('hack done');
   }finally{
    const trace=await page.evaluate(()=>{
