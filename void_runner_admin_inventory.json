@@ -69231,7 +69231,7 @@
       "spawn"
     ]
   },
-  "revision": "4622df79b2f2ebb1",
+  "revision": "65bfd64910093c47",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -92180,7 +92180,7 @@
     "void-runner/fleet.js": "3ad8d092775422ff63a7e7096df2e5211f9b3ffa01e7303fc78a3b31f083fe0b",
     "void-runner/flight-ctf.js": "74bcb4ed2160f9881ca34b3b4d24f0c412242c1d77a910e9ce08d16e55fe37e3",
     "void-runner/flight-fx.js": "a39f921f115b6e0ec2830ed4a4b4dd150428654b6d5022b4ecadcfcd56bd8b97",
-    "void-runner/flight-hud.js": "653ade17a4c1d4362e7a8c0661357d88a2b9c15f9c0700eae4121eb82513d060",
+    "void-runner/flight-hud.js": "cdfa9b93144510993829ea0c5844832efb420a5c4e53a90191cda8277ee4a045",
     "void-runner/flight-nav.js": "68f258de0d49135815f943497c73dd7dfa4c2f2e6f9ce80f86d6fe1c5c4893d0",
     "void-runner/flight-physics.js": "b996699897bb5197930c37c4e397b701b0b1ee028f9b00d474137b7e4a40a40c",
     "void-runner/flight-presentation.js": "3a2cca4e6820a3d7a10292b861b468bdaa201a68a913fc376e6963b1afc444f3",
