@@ -11,7 +11,7 @@ const out=process.argv[2]||'graphics-measure.json',dpr=Number(process.argv[3]||1
  await page.goto(base+'/void-runner.html');await page.waitForFunction(()=>window.VoidStartup?.started);
  const startQuality=await page.evaluate(()=>({quality:VoidGraphics.quality,chosen:VoidGraphics.chosen,stored:localStorage.getItem('void-runner-graphics-v1')}));
  await page.evaluate(()=>Object.assign(VoidPreparation.limits,{scene:240000,assets:240000,optional:120000}));
- await page.click('[data-action=menu-campaign]');await page.click('[data-action=menu-new]');const c=page.locator('[data-action=menu-new-confirm]');if(await c.count())await c.click();
+ await page.click('[data-action=menu-new]');const c=page.locator('[data-action=menu-new-confirm]');if(await c.count())await c.click();
  await page.waitForSelector('#character-creator.on');await page.waitForFunction(()=>!document.querySelector('[data-cc=confirm]').disabled);await page.locator('[data-cc=confirm]').click();
  await page.waitForFunction(()=>mode==='pod-waking'&&walker);await page.waitForTimeout(2500);
  const measure=async(scene,quality)=>{

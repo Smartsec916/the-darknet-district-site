@@ -26,7 +26,7 @@ function serve(){const types={'.js':'text/javascript','.css':'text/css','.html':
   const shot=async(name,wait=1500)=>{await page.waitForTimeout(wait);await bare(true);await page.screenshot({path:path.join(shots,name+'-'+tier+'.png')});await bare(false);log('shot '+name);};
   // 1. the creator: every cyberpunk preset, a colour version, a clothing colour; saved and read back
   if(only.includes('creator')){
-   await page.click('[data-action=menu-campaign]');await page.click('[data-action=menu-new]');const confirm=page.locator('[data-action=menu-new-confirm]');if(await confirm.count())await confirm.click();
+   await page.click('[data-action=menu-new]');const confirm=page.locator('[data-action=menu-new-confirm]');if(await confirm.count())await confirm.click();
    await page.waitForSelector('#character-creator.on',{timeout:300000});const ready=()=>page.waitForFunction(()=>!document.querySelector('[data-cc=confirm]')?.disabled,null,{timeout:300000});await ready();
    const click=async(k,v)=>{await page.click(`[data-cc="${k}"][data-v="${v}"]`);await page.waitForTimeout(300);await ready();await page.waitForTimeout(1500);};
    for(const [bs,look] of [['female','street-cyber-exec'],['female','street-cyber-pvc'],['female','street-cyber-courier'],['male','street-cyber-samurai'],['male','street-cyber-respirator'],['male','street-cyber-bouncer']]){

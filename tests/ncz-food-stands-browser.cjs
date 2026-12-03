@@ -39,7 +39,7 @@ async function standFromFoodSeat(page,q){
  await page.addInitScript(()=>localStorage.setItem('void-runner-graphics-v1',JSON.stringify({renderer:'babylon',quality:'low',v:2,chosen:true})));
  await page.goto((process.env.SITE_TEST_URL||'http://127.0.0.1:5187')+'/void-runner.html');await page.waitForFunction(()=>window.VoidStartup?.started);
  await page.evaluate(()=>Object.assign(VoidPreparation.limits,{scene:900000,assets:600000,optional:600000,area:900000,total:1800000}));
- await page.click('[data-action=menu-campaign]');await page.click('[data-action=menu-new]');const confirm=page.locator('[data-action=menu-new-confirm]');if(await confirm.count())await confirm.click();
+ await page.click('[data-action=menu-new]');const confirm=page.locator('[data-action=menu-new-confirm]');if(await confirm.count())await confirm.click();
  await page.waitForSelector('#character-creator.on');await page.waitForFunction(()=>!document.querySelector('[data-cc=confirm]').disabled);await page.locator('[data-cc=confirm]').click();
  await page.waitForFunction(()=>mode==='pod-waking'&&walker);await page.keyboard.press('KeyE');await page.waitForFunction(()=>mode==='walking');
  for(const q of (process.env.FOOD_QUARTER?[process.env.FOOD_QUARTER]:Object.keys(F.STANDS))){

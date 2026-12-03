@@ -6,8 +6,8 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
  try{
   await page.route('**/api/void-runner/**',r=>r.fulfill({status:503,body:'offline'}));await page.route('**/firebase-auth.js',r=>r.fulfill({status:503,body:'offline'}));
   await page.goto('http://127.0.0.1:5187/void-runner.html');await page.waitForFunction(()=>window.VoidStartup?.started);
-  assert.equal(await page.locator('[data-action="menu-continue"]').isDisabled(),true);
-  await page.locator('[data-action="menu-campaign"]').click();assert.equal(await page.evaluate(()=>hasSave),false);
+  assert.equal(await page.locator('[data-action="menu-continue"]').count(),0);
+  assert.equal(await page.evaluate(()=>hasSave),false);
   await page.locator('[data-action="menu-new"]').click();
   // Mara offers the optional basics on a fresh campaign; this suite plays them.
   await page.locator('[data-action="tutorial-yes"]').click({timeout:90000});await page.waitForFunction(()=>mode==='walking'&&state.story.flags.tutorialChoice==='tutorial');
@@ -80,7 +80,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
   await page.evaluate(async()=>{await mainAction('menu-main');});
   await page.setViewportSize({width:390,height:844});await page.screenshot({path:path.resolve('work/menu-mobile.png')});
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
-  for(const action of ['menu-campaign','menu-skirmish','menu-continue'])assert.equal(await page.locator('[data-action="'+action+'"]').isVisible(),true);
+  for(const action of ['menu-new','menu-skirmish','menu-continue'])assert.equal(await page.locator('[data-action="'+action+'"]').isVisible(),true);
   assert.deepEqual(errors,[]);console.log('PASS real can hits, missed completion recovery, reload, Mara fallback, boarding autosave, repeated FPS/Flight switching, save isolation, deduplicated writes, mobile menu.');
  }finally{await browser.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;});

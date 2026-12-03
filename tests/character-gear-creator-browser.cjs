@@ -18,7 +18,7 @@ const base=process.env.SITE_TEST_URL||'http://127.0.0.1:5187',shots=process.env.
  await page.addInitScript(()=>localStorage.setItem('void-runner-graphics-v1',JSON.stringify({quality:'high'})));
  await page.goto(base+'/void-runner.html');await page.waitForFunction(()=>window.VoidStartup?.started);
  await page.evaluate(()=>Object.assign(VoidPreparation.limits,{scene:120000,assets:120000,optional:60000}));
- await page.click('[data-action=menu-campaign]');await page.click('[data-action=menu-new]');const c=page.locator('[data-action=menu-new-confirm]');if(await c.count())await c.click();
+ await page.click('[data-action=menu-new]');const c=page.locator('[data-action=menu-new-confirm]');if(await c.count())await c.click();
  await page.waitForSelector('#character-creator.on');await page.waitForFunction(()=>!document.querySelector('[data-cc=confirm]').disabled);await page.waitForTimeout(1500);
  const btn=(k,v)=>page.locator('[data-cc="'+k+'"][data-v="'+v+'"]');
  const pressed=async(k,v)=>(await btn(k,v).getAttribute('aria-pressed'))==='true';
@@ -98,7 +98,7 @@ const base=process.env.SITE_TEST_URL||'http://127.0.0.1:5187',shots=process.env.
  // --- cost, and gear in the District on moving characters (a character with a saved look is never asked to create one again, so forget it first)
  await page.evaluate(()=>{for(const k of Object.keys(localStorage).filter(k=>k.startsWith(VoidCharacterAppearance.KEY)))localStorage.removeItem(k);});
  await page.reload();await page.waitForFunction(()=>window.VoidStartup?.started);
- await page.click('[data-action=menu-campaign]');await page.click('[data-action=menu-new]');const c2=page.locator('[data-action=menu-new-confirm]');if(await c2.count())await c2.click();
+ await page.click('[data-action=menu-new]');const c2=page.locator('[data-action=menu-new-confirm]');if(await c2.count())await c2.click();
  await page.waitForSelector('#character-creator.on');await page.waitForFunction(()=>!document.querySelector('[data-cc=confirm]').disabled);
  await page.locator('[data-cc=confirm]').click();await page.waitForFunction(()=>mode==='pod-waking'&&walker&&VoidAssets.pending===0);await page.waitForSelector('#pod-wake:not([hidden])');await page.keyboard.press('KeyE');await page.waitForFunction(()=>mode==='walking');
  // stand in the open hallway, looking down it, so characters placed in front of the player are in plain view (at the pod exit the point in front is inside the pod wall)

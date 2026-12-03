@@ -9,7 +9,7 @@ const tier=process.argv[2]==='high'?'high':'low',base=process.env.SITE_TEST_URL|
   await page.route('https://**/*',r=>r.abort());await page.route('**/api/**',r=>r.fulfill({status:503,body:'{}'}));
   await page.addInitScript(q=>localStorage.setItem('void-runner-graphics-v1',JSON.stringify({quality:q})),tier);await page.goto(base+'/void-runner.html');
   await page.waitForFunction(()=>window.VoidStartup?.started,null,{timeout:120000});
-  await page.click('[data-action=menu-campaign]');await page.click('[data-action=menu-new]');const confirm=page.locator('[data-action=menu-new-confirm]');if(await confirm.count())await confirm.click();
+  await page.click('[data-action=menu-new]');const confirm=page.locator('[data-action=menu-new-confirm]');if(await confirm.count())await confirm.click();
   // 1. A new campaign opens the creator before showing the pod wake screen.
   await page.waitForSelector('#character-creator.on',{timeout:120000});
   await page.waitForFunction(()=>VoidAssets.pending===0,null,{timeout:120000});

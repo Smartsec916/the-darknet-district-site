@@ -64,11 +64,16 @@ function emailField(cta,quiet=false){
 function accountPage(){
   view='account';
   const user=account.user,anonymous=!!user?.isAnonymous,name=account.handle||'Pilot';
+  const form = screen.querySelector('[data-account-form]');
+  const sameUser = form?.dataset.accountForm === (user?.uid || '');
+  const fields = sameUser ? Array.from(form.querySelectorAll('input,select'), field => [field.id, field.value]) : [];
+  const focused = sameUser && form.contains(document.activeElement) ? document.activeElement : null;
+  const expanded = sameUser && form.querySelector('details')?.open;
   let body;
   if(!user){
-    body=`<p class="account-detail">Register a handle to keep cloud saves and buy equipment. No Google account needed, and you can keep playing locally without one.</p>
-      ${handleField('vr-handle','Choose your handle','register-handle','REGISTER HANDLE')}
-      <details class="account-other"><summary>Already have an account?</summary>${emailField('SEND LINK',true)}<div class="account-actions">${button('SIGN IN WITH GOOGLE','sign-in',true,account.busy||!firebase)}${!firebase?button('RETRY CONNECTION','auth-retry',true,account.busy):''}</div></details>`;
+    body=`<p class="account-detail">Sign in to use your cloud saves.</p>
+      ${emailField('SEND SIGN-IN LINK')}<div class="account-actions">${button('SIGN IN WITH GOOGLE','sign-in',true,account.busy||!firebase)}${!firebase?button('RETRY CONNECTION','auth-retry',true,account.busy):''}</div>
+      <details class="account-other"><summary>New player? Register a handle</summary>${handleField('vr-handle','Choose your handle','register-handle','REGISTER HANDLE')}</details>`;
   } else {
     body=`<p class="account-detail">Signed in as <strong>${escapeText(name)}</strong>.</p>`;
     if(account.handle===undefined)body+=`<p class="account-detail">Your handle could not be loaded right now. Try again shortly.</p>`;
@@ -80,6 +85,19 @@ function accountPage(){
     if(account.handle)body+=`<details class="account-other"><summary>Change public handle</summary>${handleField('vr-handle-change','New handle','change-handle','CHANGE HANDLE',account.handle)}<small>Handles can be changed once every 30 days. Your progress and purchases are not affected.</small></details>`;
   }
   menuPage('PILOT ACCOUNT','Pilot account',body+`<p class="fine">Cloud saves copy campaign progress only. Paid ownership is checked separately with the server. Your browser save remains available if the account service is offline.</p>`);
+  const next = screen.querySelector('.expansion-panel');
+  next.dataset.accountForm = user?.uid || '';
+  if (expanded && next.querySelector('details')) next.querySelector('details').open = true;
+  for (const [id, value] of fields) {
+    const field = document.getElementById(id);
+    if (field && next.contains(field)) field.value = value;
+  }
+  if (focused) {
+    const target = focused.id ? document.getElementById(focused.id) :
+      Array.from(next.querySelectorAll('button,summary')).find(el => focused.matches('summary') ? el.matches('summary') : el.dataset.action === focused.dataset.action);
+    target?.focus({preventScroll:true});
+    if (target && focused.selectionStart != null) target.setSelectionRange(focused.selectionStart, focused.selectionEnd);
+  }
   if(user && latestSaveSource(account)==='cloud') markLatestSave('cloud-load-prompt');
   const back=screen.querySelector('.shop-heading button');if(back){back.dataset.action=accountFromGame?'account-resume':'account-main-menu';back.textContent=accountFromGame?'RETURN TO GAME':'BACK TO MAIN MENU';}
 }

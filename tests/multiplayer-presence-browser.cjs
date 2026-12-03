@@ -21,7 +21,7 @@ const WHO={'tok-a':{uid:'uid-a',anonymous:false,model:'district-resident',handle
   await page.addInitScript(t=>{localStorage.setItem('void-runner-graphics-v1',JSON.stringify({quality:'low'}));if(t)localStorage.setItem('tdd-dev-mp-token',t);},tok);
   await page.goto(`${base}/void-runner.html?multiplayer=1&hub=ws://127.0.0.1:${hub.port}`);await page.waitForFunction(()=>window.VoidStartup?.started);
   assert(!(await page.content()).includes('EARLIER CAMPAIGN'),'the main menu no longer offers the earlier-campaign download');
-  await page.click('[data-action=menu-campaign]');await page.click('[data-action=menu-new]');const c=page.locator('[data-action=menu-new-confirm]');if(await c.count())await c.click();
+  await page.click('[data-action=menu-new]');const c=page.locator('[data-action=menu-new-confirm]');if(await c.count())await c.click();
   await page.waitForFunction(()=>document.querySelector('#character-creator.on')||(mode==='pod-waking'&&walker));
   if(await page.locator('#character-creator.on').count()){await page.waitForFunction(()=>!document.querySelector('[data-cc=confirm]').disabled);await page.locator('[data-cc=confirm]').click();}
   await page.waitForFunction(()=>mode==='pod-waking'&&walker&&VoidAssets.pending===0);return {ctx,page};}

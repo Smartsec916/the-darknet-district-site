@@ -12,7 +12,7 @@ const tier=process.argv[2]==='high'?'high':'low',base=process.env.SITE_TEST_URL|
   await page.addInitScript(q=>{if(!sessionStorage.getItem('km-init')){localStorage.setItem('void-runner-graphics-v1',JSON.stringify({quality:q}));sessionStorage.setItem('km-init','1');}},tier);
   const vis=()=>page.evaluate(()=>!!document.getElementById('keymap')&&!document.getElementById('keymap').hidden);
   await page.goto(base+'/void-runner.html');await page.waitForFunction(()=>window.VoidStartup?.started);
-  await page.click('[data-action=menu-campaign]');await page.click('[data-action=menu-new]');const c=page.locator('[data-action=menu-new-confirm]');if(await c.count())await c.click();
+  await page.click('[data-action=menu-new]');const c=page.locator('[data-action=menu-new-confirm]');if(await c.count())await c.click();
   // character creation: the KeyMap is not there
   await page.waitForSelector('#character-creator.on');assert.equal(await vis(),false,'not during character creation');await page.keyboard.press('KeyK');assert.equal(await vis(),false,'K does nothing in the character creator');
   await page.waitForFunction(()=>!document.querySelector('[data-cc=confirm]').disabled);await page.locator('[data-cc=confirm]').click();

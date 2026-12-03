@@ -13,7 +13,7 @@ const out=process.argv[2]||'perf.json',quality=process.argv[3]||'medium',base=pr
  const cdp=await ctx.newCDPSession(page);await cdp.send('Profiler.enable');
  const t0=Date.now();await page.goto(base+'/void-runner.html');await page.waitForFunction(()=>window.VoidStartup?.started);const startupMs=Date.now()-t0;
  await page.evaluate(()=>Object.assign(VoidPreparation.limits,{scene:900000,assets:900000,optional:600000,total:1800000,module:900000,artwork:600000}));
- await page.click('[data-action=menu-campaign]');await page.click('[data-action=menu-new]');const c=page.locator('[data-action=menu-new-confirm]');if(await c.count())await c.click();
+ await page.click('[data-action=menu-new]');const c=page.locator('[data-action=menu-new-confirm]');if(await c.count())await c.click();
  await page.waitForSelector('#character-creator.on');await page.waitForFunction(()=>!document.querySelector('[data-cc=confirm]').disabled);await page.locator('[data-cc=confirm]').click();
  await page.waitForFunction(()=>mode==='pod-waking'&&walker);
  const rows=[];
