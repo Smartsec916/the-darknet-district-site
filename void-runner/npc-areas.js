@@ -146,10 +146,18 @@
     A.push({id,name,scene,quarter:null,view:R(box),floors:walk.map(w=>({...w})),walk,roads:[],no:[],obstacles:blocks.map(b=>[...move(b.rect,sx,sz),b.name]),posts:[],labels:streets.slice(0,4).map(s=>({name:s.name,x:sx+(s.rect[0]+s.rect[1])/2,z:sz+(s.rect[2]+s.rect[3])/2})),gates:[]});};
    if(CO&&CO.STREETS)sceneArea('corporate','The Corporate District','corporate',0,220,CO.STREETS,[...CO.BLOCKS.map(b=>({rect:b.rect,name:b.name})),...CO.PROPS.map(p=>({rect:p[1],name:p[0]})),...CO.DOORS.map(d=>({rect:d.rect,name:d.name})),...CO.PERIMETER.map((r,i)=>({rect:r,name:'the perimeter'}))]);
    if(TP&&TP.STREETS)sceneArea('temple','Zen Zephyr Temple','temple',280,0,TP.STREETS,[...TP.PROPS.map(p=>({rect:p[1],name:p[0]})),...TP.PARAPET.map(r=>({rect:r,name:'the parapet'}))]);}
+  const freight=node?require('./ncz-industrial.js'):root.VoidIndustrial;
+  for(const q of Object.values(freight.quarters)){
+   const floor=R(q.streets[0],{name:q.name,y:0});
+   const obstacles=freight.layout(q.id).solids.map(s=>{
+    const [x,,z]=s.position,[w,,d]=s.size;return [x-w/2,x+w/2,z-d/2,z+d/2,'a freight district barrier'];
+   });
+   A.push({id:q.id,name:q.name,scene:'street',quarter:q.id,view:floor,floors:[floor],walk:[floor],roads:[],no:[],obstacles,posts:[],labels:[],gates:gates(q.id)});
+  }
   // Places beyond the city (never used): reasons for a spot there
   const OUT=[R([-120,-60,-40,15],{why:RULE.corporate,rule:true,name:'the Corporate District'}),R([-60,2,-20,-5],{why:'That is beyond the Function Gate (the way to the Corporate District: never used for her).',rule:true}),R([152,200,-20,-5],{why:'That is beyond the East Gate (the way to the Temple: never used for her).',rule:true})];
   const res={list:A,by:new Map(A.map(a=>[a.id,a])),out:OUT};if((U&&!uOk)||!res.by.has('corporate')||!res.by.has('temple'))return res;return CACHE=res;}   // (the underground is added once modules.js has loaded)
- const IDS=['avenue','oldtown','far-south','outskirts','port','district','milked','underground','corporate','temple'];
+ const IDS=['avenue','oldtown','far-south','outskirts','port','district','milked','underground','corporate','temple','industrial','industrial-rail'];
  const SCENE_SHIFT={corporate:{x:0,z:220},temple:{x:280,z:0}};
  const inR=(r,x,z,m=0)=>x>r.x0-m&&x<r.x1+m&&z>r.z0-m&&z<r.z1+m,inO=(o,x,z,m)=>x>o[0]-m&&x<o[1]+m&&z>o[2]-m&&z<o[3]+m,size=r=>(r.x1-r.x0)*(r.z1-r.z0);
  const num=v=>typeof v==='number'&&Number.isFinite(v);
@@ -203,7 +211,7 @@
   for(const [word,x,z,side] of (P&&P.SHOPFRONTS)||[]){const nm=word.replace(/\s*·.*$/,'').trim(),s=slug(nm.replace(/\b24H\b/i,'')),side_=({n:'north',s:'south',w:'west',e:'east'})[side];
    const at=side==='n'?{x,z:-6.4}:side==='s'?{x,z:-18.3}:side==='w'?{x:52.5,z}:{x:69.5,z},area=areaOf(at);if(!area)continue;
    const id=area==='avenue'&&side==='n'?s:area==='avenue'?'south-'+s:area+'-'+side_+'-'+s;add(id,'in front of '+nm+' ('+get(area).name+', '+side_+' side)',area,at.x,at.z);}
-  const L=[['avenue','north-gate-west','by the North Gate (west walkers’ door, the Avenue side)',52,-18.4],['oldtown','oldtown-district-door','outside the District’s door (the alley)',126.9,-58],
+  const L=[['industrial','freight-receiving','Receiving apron',-69,-129],['industrial','freight-shipping','Shipping apron',-25,-129],['industrial-rail','rail-head-concourse','Head concourse',-135,-89],['industrial-rail','rail-west-platform','West platform',-140,-125],['avenue','north-gate-west','by the North Gate (west walkers’ door, the Avenue side)',52,-18.4],['oldtown','oldtown-district-door','outside the District’s door (the alley)',126.9,-58],
    ['oldtown','oldtown-alley-mouth','the alley’s mouth on Main Street',73,-58.5],['oldtown','oldtown-north-gate','Main Street by the North Gate',52.5,-28],['oldtown','oldtown-south-end','Main Street’s south end',69.5,-122],
    ['oldtown','oldtown-access-road','the access road',28,-116.8],['oldtown','oldtown-customs','by Port Customs (Old Town side)',39.2,-114.5],
    ['far-south','far-south-north','by the South Gate (Far South side)',52.5,-132],['far-south','far-south-middle','Main Street, Far South (middle)',52.5,-160],['far-south','far-south-gate','by the Far South Gate',61,-216.5],['far-south','far-south-milked-lane','Milked’s side street (by the corner)',76,-171.2],['far-south','far-south-milked-alley','Milked’s service alley (by the corner)',76,-191.8],

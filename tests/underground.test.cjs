@@ -73,7 +73,7 @@ test('the stair doors: down from each landing, up to the same landing; the check
 
 test('in world metres under the city: legacy surface streets clear the tunnels, the floor is 3 m down, the trunk runs north-south on the west side',()=>{
  const ar=A.get('underground');assert.equal(U.Y,-3);for(const w of ar.walk)assert.equal(w.y,-3);
- for(const a of A.list().filter(a=>a.id!=='underground'&&a.scene==='street'))for(const w of a.walk)for(const v of ar.walk)assert.ok(!(w.x0<v.x1&&w.x1>v.x0&&w.z0<v.z1&&w.z1>v.z0),'tunnel ground '+v.name+' overlaps '+a.id+' '+w.name);
+ for(const a of A.list().filter(a=>a.id!=='underground'&&a.id!=='industrial'&&a.scene==='street'))for(const w of a.walk)for(const v of ar.walk)assert.ok(!(w.x0<v.x1&&w.x1>v.x0&&w.z0<v.z1&&w.z1>v.z0),'tunnel ground '+v.name+' overlaps '+a.id+' '+w.name);
  for(const q of Q.IDS.filter(q=>q!=='underground'&&q!=='industrial'))for(const r of [...Q.QUARTERS[q].streets,...(Q.QUARTERS[q].places||[])])for(const m of U.MODS){const g=U.ground(m);assert.ok(!(r[0]<g[1]&&r[1]>g[0]&&r[2]<g[3]&&r[3]>g[2]),m.id+' meets a '+q+' street');}
  const trunk=U.MODS.filter(m=>['under-trunk-north','under-trunk-south'].includes(U.PLACE_OF[m.id])).map(U.footprint);assert.ok(trunk.every(r=>r[0]===trunk[0][0]&&r[1]===trunk[0][1]),'one straight column');
  assert.ok(Math.max(...trunk.map(r=>r[3]))>5&&Math.min(...trunk.map(r=>r[2]))<-184,'from under the Avenue to under Far South');assert.ok(trunk[0][1]<2,'west of every street');});
