@@ -97,25 +97,27 @@ function verifyPeerEvidence(appearance,assert){
 }
 // The visible observer has its own active-play clock even while the other
 // browser receives keyboard input. Keep all campaign fields exact except for
-// the one documented clock flag, which must still advance at a bounded rate.
+// the documented clock counters, which must still advance at a bounded rate.
 function assertObserverCampaign(after,before,message,clock){
-  const {gameMin:oldMinute,capturedAt:oldTime,...oldCampaign}=before;
-  const {gameMin:newMinute,capturedAt:newTime,...newCampaign}=after;
+  const {activeMs:oldMs,gameMin:oldMinute,capturedAt:oldTime,...oldCampaign}=before;
+  const {activeMs:newMs,gameMin:newMinute,capturedAt:newTime,...newCampaign}=after;
   assert.deepEqual(newCampaign,oldCampaign,message);
   assert(Number.isSafeInteger(oldMinute)&&oldMinute>=0&&Number.isSafeInteger(newMinute)&&newMinute>=oldMinute,message+': invalid or reversed observer clock');
   assert(Number.isFinite(oldTime)&&Number.isFinite(newTime)&&newTime>=oldTime,message+': invalid observer sampling times');
   // The first tick after a sample may include up to MAX_STEP seconds from
   // before the sample; the fractional clock also rounds to whole minutes.
+  assert(Number.isSafeInteger(oldMs)&&oldMs>=0&&Number.isSafeInteger(newMs)&&newMs>=oldMs,message+': invalid or reversed active-play time');
+  assert(newMs-oldMs<=Math.ceil(newTime-oldTime+clock.MAX_STEP*1000),message+': active-play time exceeds local elapsed time');
   const maxAdvance=Math.ceil(((newTime-oldTime)/1000+clock.MAX_STEP)*clock.RATE/60);
   assert(newMinute-oldMinute<=maxAdvance,message+': observer clock exceeds local elapsed time');
 }
 function verifyObserverCampaign(clock){
-  const before={gameMin:17,capturedAt:1000,location:'earth',credits:100,quest:'inheritance',story:JSON.stringify({flags:{keymapSeen:true},events:[]}),model:'district-resident',uid:'observer'};
-  const after={...before,gameMin:29,capturedAt:61000};
+  const before={activeMs:5000,gameMin:17,capturedAt:1000,location:'earth',credits:100,quest:'inheritance',story:JSON.stringify({flags:{keymapSeen:true},events:[]}),model:'district-resident',uid:'observer'};
+  const after={...before,activeMs:65000,gameMin:29,capturedAt:61000};
   assertObserverCampaign(before,before,'unchanged observer',clock);
   assertObserverCampaign(after,before,'normal clock progress',clock);
   const rejected=[
-    {gameMin:16},{gameMin:32},{gameMin:29.5},{gameMin:NaN},{capturedAt:999},
+    {activeMs:4999},{activeMs:71000},{activeMs:NaN},{gameMin:16},{gameMin:32},{gameMin:29.5},{gameMin:NaN},{capturedAt:999},
     {credits:101},{story:JSON.stringify({flags:{keymapSeen:false},events:[]})},
     {quest:'changed'},{location:'changed'},{model:'district-smuggler'},{uid:'other'}
   ];
@@ -695,10 +697,12 @@ async function main(){
       for(const who of [a,b])assert(hub.hub.peers.get(who.uid)?.placed,'authoritative hub must place the actual account');
       const snap=s=>s.page.evaluate(()=>{
         const story=JSON.parse(JSON.stringify(state.story)),gameMin=story.flags.gameMin??0;
+        const activeMs=story.flags.gc_activeMs??0;
+        delete story.flags.gc_activeMs;
         delete story.flags.gameMin;
         return {location:state.location,credits:state.credits,quest:state.quest,
           story:JSON.stringify(story),model:VoidAccount.character.model,uid:VoidAccount.user.uid,
-          gameMin,capturedAt:performance.now()};
+          activeMs,gameMin,capturedAt:performance.now()};
       });
       const before=await snap(A),start=await B.page.evaluate(()=>({x:walker.x,z:walker.z}));
       await B.page.bringToFront();
