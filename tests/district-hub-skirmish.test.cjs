@@ -31,7 +31,7 @@ test('only well-formed skirmish messages parse; nothing carries a health, a scor
 });
 test('a host\'s balance values are held to a quarter to four times the defaults',()=>{
  const c=SK.cleanBalance({damage:9999,health:1,enemyDamage:0,cooldown:.01});
- assert.equal(c.gun.damage,GUN.damage*4);assert.equal(c.gun.health,GUN.health/4);assert.equal(c.gun.cooldown,GUN.cooldown/4);assert(c.gun.aimDamage>=c.gun.damage);
+ assert.equal(c.gun.damage,GUN.damage*4);assert.equal(c.gun.health,GUN.health/4);assert.equal(c.gun.cooldown,Math.round(GUN.cooldown/4*1000)/1000);assert(c.gun.aimDamage>=c.gun.damage);
  assert.equal(c.bots.normal.damage,SK.DEFAULTS.bots.normal.damage/4);assert(c.bots.hard.damage>c.bots.normal.damage,'the difficulties keep their own scaling');
  assert.deepEqual(SK.cleanBalance(undefined).gun,GUN);
 });
@@ -153,4 +153,19 @@ test('a full lobby refuses another player; a match changes nothing outside itsel
  assert.equal(r.sk(c,{t:'sk-join',id:r.lobby(a).id}).ok,false);assert.equal(r.last(c,'sk-refused').reason,'That lobby is full.');
  const src=require('node:fs').readFileSync(require.resolve('../tools/district-hub/skirmish.cjs'),'utf8');
  assert.doesNotMatch(src,/ledger|credits\s*[+\-=]|fetch\(|require\('\.\/(trade|ledger|api-providers)/,'no ledger, no credits, no network: nothing is granted for a match');
+});
+test('the last player dropping out of a running match does not end it: they can come straight back; if nobody does, the lobby is removed',()=>{
+ const r=rig(),a=r.join('Ann');r.sk(a,make('coop',1));const id=r.lobby(a).id;r.sk(a,{t:'sk-start'});r.sk(a,{t:'sk-loaded'});r.adv(R.countdownMs+10);
+ r.hub.drop(a,1012,'restarting');assert.equal(r.hub.skirmish.lobbies.size,1,'kept while empty');
+ const o=r.join('Out');r.sk(o,{t:'sk-list'});assert.deepEqual(r.last(o,'sk-lobbies').list,[],'an empty lobby is not offered');
+ r.adv(5000);const a2=r.join('Ann');assert.equal(r.sk(a2,{t:'sk-join',id}).ok,true);const L=r.last(a2,'sk-room').lobby;assert.deepEqual([L.status,L.host,L.ai.length],['active',r.id(a2),4]);
+ r.sk(a2,{t:'sk-loaded'});r.adv(1600);assert.equal(r.last(a2,'sk-spawn').id,r.id(a2));
+ r.hub.drop(a2,1006,'gone');r.adv(R.rejoinMs+500);assert.equal(r.hub.skirmish.lobbies.size,0);
+ const a3=r.join('Ann');assert.equal(r.sk(a3,{t:'sk-join',id}).ok,false);assert.equal(r.last(a3,'sk-refused').reason,'That lobby is not available.');
+ // leaving on purpose ends an empty lobby at once
+ const b=r.join('Bob');r.sk(b,make('coop',1));r.sk(b,{t:'sk-start'});r.sk(b,{t:'sk-loaded'});r.sk(b,{t:'sk-leave'});assert.equal(r.hub.skirmish.lobbies.size,0);
+});
+test('a flood of skirmish messages from one connection is dropped, not obeyed',()=>{
+ const r=rig(),a=r.join('Ann');let refused=0;for(let i=0;i<R.perSecond+40;i++)if(r.sk(a,{t:'sk-list'})?.reason==='flood')refused++;
+ assert.equal(refused,40);assert.equal(r.of(a,'sk-lobbies').length,R.perSecond);r.adv(1000);assert.notEqual(r.sk(a,{t:'sk-list'})?.reason,'flood');
 });

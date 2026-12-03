@@ -69231,7 +69231,7 @@
       "spawn"
     ]
   },
-  "revision": "7f8805a72f7a0ca0",
+  "revision": "5e628ea86cfaa4a3",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -89732,7 +89732,7 @@
     },
     {
       "source": "void-runner/relay-radio.js",
-      "line": 85,
+      "line": 87,
       "text": "const priority=['dialogue','pause','menu','recovery','over','mission-log'].includes(mode)||!!(typeof speech!=='undefined'&&speech)",
       "kind": "source-reference"
     },
@@ -89774,19 +89774,31 @@
     },
     {
       "source": "void-runner/remote-players.js",
-      "line": 191,
+      "line": 79,
+      "text": "there is no walker yet), and during a match it says where the player stands in the arena and whether the other players are to be drawn there. ---- */",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/remote-players.js",
+      "line": 200,
       "text": "sock.onclose=e=>{if(ws===sock){features={trade:false,tradeSimulated:false,chat:false};emitChat({t:'chat-status',on:false});for(const fn of listeners)try{fn({t:'trade',ev:'offline'});}catch{}}trace('close '+e.code+(ws===sock?'':' (stale)'));clearTimeout(giveUp);clearTimeout(wakeTimer);if(ws!==sock)return;   // a socket this client already gave up on says nothing about the current one",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/remote-players.js",
-      "line": 245,
+      "line": 231,
+      "text": "if(skSession){   // a skirmish match: the arena is flat, everyone in the room is in the match; the bridge says who is shown (a player who is down is not)",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/remote-players.js",
+      "line": 266,
       "text": "/* The device itself (any model, see myDevice): sent only to a hub that says it knows it (features.dev; an older hub would count the message as a fault), and only",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/remote-players.js",
-      "line": 286,
+      "line": 307,
       "text": "sendChat(text){if(ws?.readyState===1&&status==='in'&&features.chat&&typeof text==='string'){ws.send(JSON.stringify({t:'chat',text:text.slice(0,800)}));return true;}return false;},",
       "kind": "source-reference"
     },
@@ -90178,6 +90190,24 @@
       "source": "void-runner/ship-loadout.js",
       "line": 66,
       "text": "if(root.VoidV1?.notify?.({app:'loadout',key:'loadout-app',text:'Ship Loadout app installed: your ship, its slots and missiles'})!==false){f.loadoutAppSeen=true;persist();}},1000);",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/skirmish-net.js",
+      "line": 119,
+      "text": "+(rp?.features?.chat?'<div class=\"skirmish-code\"><input id=\"sk-net-chat\" maxlength=\"200\" autocomplete=\"off\" placeholder=\"Say something to the lobby (no links)\"><button data-action=\"sk-net-say\" class=\"quiet\">SEND</button></div>':'');",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/skirmish-net.js",
+      "line": 256,
+      "text": "if(a==='sk-net-say'){const el=document.getElementById('sk-net-chat'),text=(el?.value||'').trim();if(text&&rp.sendChat(text))el.value='';return;}",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/skirmish-net.js",
+      "line": 260,
+      "text": "if(e.target?.id==='sk-net-chat'){e.preventDefault();e.stopPropagation();document.querySelector('[data-action=\"sk-net-say\"]')?.click();}",
       "kind": "source-reference"
     },
     {
@@ -92336,10 +92366,10 @@
     "void-runner/quay-solar-field.js": "883265584284d099c6c429c1e95929bba828979801075b71153a509420da9661",
     "void-runner/quay-west-highlands.js": "656adcfbb459448331af2031f337b07430b7b12bcbc00e0fad03b92d79ae7d0e",
     "void-runner/radio.js": "a9d04c53cfb34748f9c30054ffdb28f02a5fb87114883c71149b691e0ff5c313",
-    "void-runner/relay-radio.js": "bc9a3967eb832f5d5a4d61927de3d5a88f610d23bb274064e90e98fc0761020d",
+    "void-runner/relay-radio.js": "99b016e1f7e382db82c9678523bd156468fee3e8934bf9f328571039902b3a1e",
     "void-runner/relay-screens.js": "64da1a6937cd486085d4d3297d3fbb9c32bb68bba1dc7ce34c3e6c079f3e6aff",
     "void-runner/relay.js": "9d6ddf78aba19d66545431c4eb87d23e974991792851191548039b80f2097b3f",
-    "void-runner/remote-players.js": "4dd17fc541d090adce18909dbb4abba1f9b62cba98ef95e740ff92b37904c598",
+    "void-runner/remote-players.js": "7b17d2b70409b7a8ff9ccb0088e2d2df67bb9c855b8895ef4f44103170d8197b",
     "void-runner/road-taxi-rules.js": "1b8ff8145d975777eee18b76bffbe971cf42ed5462f0392e6a73ecc81bc4a947",
     "void-runner/road-taxi-van.js": "136e313eadf1ec3112b310e1685f09cf5a7b55e2716b75c0ca20511b518a8f02",
     "void-runner/road-taxi.js": "4e386484bda8d6b5297320510c2fd1183f88e71a46c904c6fce8251bed38e1b6",
@@ -92355,8 +92385,9 @@
     "void-runner/ships.js": "33d74147ff088df45b50ef2b7e204f7a7cb7b68786913a159b843766d1062466",
     "void-runner/signals.js": "b285bf5cb059d0fc50916f78b9d9616a9aaefb77ecb64adfadd254220eff53de",
     "void-runner/simulation-effects.js": "f6aac1ce655f6f79e900da09e79938ecf7c162aa6d5c765187b294510793342a",
+    "void-runner/skirmish-net.js": "995a9229736a0db1929caaf15934b7654a04992161e47da6823e075310801498",
     "void-runner/skirmish-village.js": "d3c168b5775a3684441b1444c4867a3a158151f210c25ce4b261125dc296bd29",
-    "void-runner/skirmish.js": "b1d119741bf04840ea937fe98c85174065cde98874e8c963cda17b91ee5c5082",
+    "void-runner/skirmish.js": "b0983c33035c8c23f050405112f65e6ea88473ab2a1fefe4dd50e15fced216fa",
     "void-runner/social-profiles.js": "fd88c0388f4dfccdb0bfc24edaabb5ce48e415b1d3cceb1bb82a235ef8bed418",
     "void-runner/sound-studio-editor.js": "18382f9f26e4641af878e9436a2a668f8129ccca1bd32e2daf72654fbdcb4b04",
     "void-runner/sound-studio-runtime.js": "581a0d5c1c5de8fd33795b2cdbdc372721a2d2d21d88f3fbea98a16a694f5bd3",

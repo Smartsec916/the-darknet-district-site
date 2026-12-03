@@ -22,7 +22,7 @@ const ARENA=RULES_FILE.arena;
 const R={
   cap:8,maxLobbies:30,createEveryMs:5000,codeMs:30*60*1000,badCodes:5,badCodeWindowMs:60000,
   loadMs:35000,countdownMs:5000,respawnMs:4000,coopRespawnMs:8000,shieldMs:2500,resultMs:25000,forfeitMs:20000,rejoinMs:90000,
-  range:65,rangeSlack:4,baseRadius:3.5,botsRelayMs:90,maxBots:12,
+  range:65,rangeSlack:4,baseRadius:3.5,botsRelayMs:90,maxBots:12,perSecond:60,
   modes:['team','ctf','coop'],sizes:[1,2,3,4],kills:[5,10,15,20,30],minutes:[3,5,8,10,15],caps:[1,3,5],difficulty:['easy','normal','hard'],
   defaults:{mode:'team',size:2,opts:{kills:10,minutes:8,caps:3,difficulty:'normal'}},
   // A host's game may pass the Combat Balance values it runs with (the owner: what changes in ground combat changes in Skirmish too). Each is held to a
@@ -46,7 +46,7 @@ function cleanBalance(b){
   const gun={...RULES_FILE.gun},bots=JSON.parse(JSON.stringify(RULES_FILE.bots));
   if(b===undefined)return {gun,bots};
   if(!b||typeof b!=='object'||Array.isArray(b))return null;
-  const [lo,hi]=R.balanceSpan,hold=(v,d)=>Math.min(d*hi,Math.max(d*lo,v));
+  const [lo,hi]=R.balanceSpan,r3=v=>Math.round(v*1000)/1000,hold=(v,d)=>r3(Math.min(d*hi,Math.max(d*lo,v)));
   for(const k of Object.keys(b)){
     if(!num(b[k]))return null;
     if(k==='magazine'){gun.magazine=Math.round(hold(b[k],RULES_FILE.gun.magazine));continue;}
@@ -54,7 +54,7 @@ function cleanBalance(b){
     // enemy values are the Normal ones; the three difficulties keep their own scaling of them
     const m=/^enemy(Damage|Accuracy|Reaction|Speed|Health)$/.exec(k);if(!m)return null;
     const f=m[1].toLowerCase(),base=RULES_FILE.bots.normal[f];
-    for(const d of R.difficulty){const scale=RULES_FILE.bots[d][f]/base;bots[d][f]=f==='accuracy'?Math.min(1,hold(b[k],base)*scale):hold(b[k],base)*scale;}
+    for(const d of R.difficulty){const scale=RULES_FILE.bots[d][f]/base;bots[d][f]=r3(f==='accuracy'?Math.min(1,hold(b[k],base)*scale):hold(b[k],base)*scale);}
   }
   gun.aimDamage=Math.max(gun.aimDamage,gun.damage);
   return {gun,bots};
@@ -137,7 +137,7 @@ class Skirmish{
     if(s.mode!=='coop')team=this.teamCount(s,'west')<=this.teamCount(s,'east')?'west':'east';
     return {uid:p.uid,id:p.id,name:p.name,team,ready:false,loaded:false,alive:false,hp:0,kills:0,deaths:0,respawnAt:0,shieldUntil:0,lastShot:-Infinity,shots:[],joinedAt:this.now(),gone:0};
   }
-  list(conn){const p=this.hub.byConn.get(conn);if(!p)return;this.hub.send(conn,{t:'sk-lobbies',list:[...this.lobbies.values()].filter(s=>!s.private).map(s=>this.info(s,false))});}
+  list(conn){const p=this.hub.byConn.get(conn);if(!p)return;this.hub.send(conn,{t:'sk-lobbies',list:[...this.lobbies.values()].filter(s=>!s.private&&s.members.size).map(s=>this.info(s,false))});}
   create(conn,m){
     const p=this.hub.byConn.get(conn);if(!p)return {ok:false};const t=this.now();
     if(p.anonymous)return this.refuse(conn,'Multiplayer skirmish needs a registered account.');
@@ -147,7 +147,7 @@ class Skirmish{
     p.lastSkCreate=t;let id;do{id=crypto.randomBytes(6).toString('hex');}while(this.lobbies.has(id));
     const bal=cleanBalance(m.bal);
     const s={id,private:m.private,code:m.private?newCode():null,createdAt:t,owner:p.uid,mode:m.mode,size:m.size,opts:cleanOpts(m.opts),gun:bal.gun,bots:bal.bots,status:'lobby',
-      members:new Set(),allowed:new Set([p.uid]),seats:new Map(),score:{west:0,east:0},flags:{west:null,east:null},ai:[],goAt:0,endsAt:0,loadBy:0,resultUntil:0,empty:{west:0,east:0},lastBots:0,winner:null,reason:'',from:new Map()};
+      members:new Set(),allowed:new Set([p.uid]),seats:new Map(),score:{west:0,east:0},flags:{west:null,east:null},ai:[],goAt:0,endsAt:0,loadBy:0,resultUntil:0,empty:{west:0,east:0},emptyAt:0,lastBots:0,winner:null,reason:'',from:new Map()};
     this.lobbies.set(id,s);this.enter(p,s);return {ok:true,id};
   }
   enter(p,s){
@@ -155,7 +155,7 @@ class Skirmish{
     let seat=s.seats.get(p.uid);
     if(seat){seat.gone=0;seat.id=p.id;seat.name=p.name;seat.loaded=false;seat.alive=false;seat.respawnAt=0;}
     else{seat=this.seatFor(s,p);s.seats.set(p.uid,seat);}
-    s.members.add(p.uid);this.move(p,'sk:'+s.id);this.sync(s);
+    s.members.add(p.uid);s.emptyAt=0;if(!s.members.has(s.owner))s.owner=p.uid;this.move(p,'sk:'+s.id);this.sync(s);
   }
   join(conn,m){
     const p=this.hub.byConn.get(conn);if(!p)return {ok:false};const t=this.now(),NONE='That lobby is not available.';
@@ -188,7 +188,11 @@ class Skirmish{
       if(keep&&(s.status==='active'||s.status==='loading')){seat.gone=this.now();seat.alive=false;seat.loaded=false;}
       else s.seats.delete(p.uid);
     }
-    if(!s.members.size){this.lobbies.delete(s.id);return;}
+    if(!s.members.size){
+      // the last player's connection dropped mid-match: the match waits for them (a network blip must not end it); nobody comes back -> tick() removes it
+      if(keep&&seat&&seat.gone){s.emptyAt=this.now();return;}
+      this.lobbies.delete(s.id);return;
+    }
     if(s.owner===p.uid)s.owner=[...s.members][0];
     this.sync(s);
   }
@@ -254,6 +258,7 @@ class Skirmish{
   tick(){
     const t=this.now();
     for(const s of [...this.lobbies.values()]){
+      if(!s.members.size){if(t-(s.emptyAt||0)>R.rejoinMs)this.lobbies.delete(s.id);continue;}   // waiting for a dropped player: nothing moves on meanwhile
       if(s.status==='loading'){const seats=this.here(s);if(seats.length&&(seats.every(x=>x.loaded)||t>=s.loadBy))this.go(s);continue;}
       if(s.status==='ended'){if(t>=s.resultUntil)this.reset(s);continue;}
       if(s.status!=='active')continue;
@@ -345,6 +350,8 @@ class Skirmish{
   }
   /* One message of this family from a joined connection. */
   handle(conn,m){
+    // at most R.perSecond messages of this family a second from one connection; the rest are dropped (a match needs about 15)
+    const who=this.hub.byConn.get(conn);if(who){const t=this.now();if(t-(who.skAt??-Infinity)>=1000){who.skAt=t;who.skCount=0;}if(++who.skCount>R.perSecond)return {ok:false,reason:'flood'};}
     this.tick();
     switch(m.t){
       case 'sk-list':return this.list(conn);

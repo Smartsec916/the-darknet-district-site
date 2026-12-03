@@ -48,7 +48,8 @@
  let rp=null,off=null,offChat=null,view='closed',lobby=null,list=[],note='',loading=false,wantId=null,ticker=0,pollAt=0,lastCap=0,end=null;
  const form={mode:'team',size:2,private:false,kills:10,minutes:8,caps:3,difficulty:'normal'};
  const SK=()=>root.VoidSkirmish,N=()=>root.VoidSkirmish?.net;
- const me=()=>rp?.me||'',seat=id=>lobby?.members.find(m=>m.id===(id||me()))||null,myTeam=()=>seat()?.team||'west';
+ let lastTeam='west';
+ const me=()=>rp?.me||'',seat=id=>lobby?.members.find(m=>m.id===(id||me()))||null,myTeam=()=>{const t=seat()?.team;if(t)lastTeam=t;return lastTeam;};   // the last known team holds while the connection is away
  const now=()=>rp?.serverNow?.()??Date.now();
  const send=m=>!!rp?.skirmish.send(m);
  const base=team=>{const A=root.VoidVillageArena,p=team==='east'?A.posts[0].enemies[0]:[A.layout.spawn[0],A.layout.spawn[2]];return {x:p[0],z:p[1],yaw:team==='east'?-Math.PI/2:Math.PI/2};};
@@ -63,7 +64,7 @@
   bots(b){if(b.length)send({t:'sk-bots',b});},
   botHit(bot,target){send({t:'sk-bot-hit',bot,target});},
   flag(){if(!lobby||lobby.mode!=='ctf')return;send({t:'sk-flag',act:lobby.flags[other(myTeam())]===me()?'cap':'take'});},
-  badge(){const t=TEAM[myTeam()];return [lobby?.mode==='coop'?'SQUAD':t.name+' TEAM',t.colour];},
+  badge(){const t=TEAM[myTeam()],coop=(lobby?.mode||N()?.match?.net.mode)==='coop';return [coop?'SQUAD':t.name+' TEAM',t.colour];},
   line(s){
    if(!lobby)return 'CONNECTION LOST · RECONNECTING…';
    const t=now(),mine=seat();
@@ -187,7 +188,9 @@
    case 'sk-online':if(wantId)send({t:'sk-join',id:wantId});else if(view==='browse'){send({t:'sk-list'});render();}break;
    case 'sk-offline':lobby=null;N()?.freeze(true);N()?.note('Connection lost. Reconnecting…',8);if(view==='lobby'){view='browse';note='The connection was lost. Your lobby is rejoined when it is back.';}render();break;
    case 'sk-lobbies':list=Array.isArray(m.list)?m.list.slice(0,30):[];if(view==='browse')render();break;
-   case 'sk-refused':note=String(m.reason||'Refused.').slice(0,160);if(wantId&&!lobby)wantId=null;N()?.note(note);render();break;
+   case 'sk-refused':note=String(m.reason||'Refused.').slice(0,160);
+    if(wantId&&!lobby){wantId=null;if(view==='match'){closeMatch();view='browse';pollAt=0;note='Your match is no longer running ('+note+')';}}   // I was coming back to a match that ended while I was away
+    N()?.note(note);render();break;
    case 'sk-room':
     lobby=m.lobby||null;
     if(!lobby){wantId=null;closeMatch();view='browse';pollAt=0;render();break;}

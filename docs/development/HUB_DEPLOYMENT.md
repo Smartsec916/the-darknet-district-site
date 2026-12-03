@@ -94,3 +94,7 @@ The owner created a LiveKit project (free Build plan) and prepared `LIVEKIT_URL`
 - **Not built:** private calls, group calls, ringing and notification sounds, voice inside shared VR menus beyond the automatic separate room, reports that reference voice, participant-minute metering and a quota message, Admin's character voice transformation (ElevenLabs speech-to-speech), lip movement.
 - **NOT TESTED END TO END.** The cloud session cannot reach LiveKit or see the secret, so no audio has been sent between two sessions. Unit tests cover token shape and signature, room naming, refusal rules and the loudness rules. The owner must try it live with two accounts: both press ENABLE VOICE in Comms, stand near each other, hold V.
 
+
+## Multiplayer skirmish (3 Dec 2026)
+
+The hub gained `skirmish.cjs` and `skirmish-rules.json` (lobbies and matches: [`MULTIPLAYER_SKIRMISH.md`](MULTIPLAYER_SKIRMISH.md)). It needs no new environment variable, database or service. It goes live with the next hub deploy the owner authorises: copy `tools/district-hub/` to the deploy branch and redeploy. An older hub does not announce the feature and the game then says so; nothing else changes.
