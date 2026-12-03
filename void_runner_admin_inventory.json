@@ -69231,7 +69231,7 @@
       "spawn"
     ]
   },
-  "revision": "5e628ea86cfaa4a3",
+  "revision": "1315d5014258873b",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -84500,19 +84500,19 @@
     },
     {
       "source": "void-runner/low-quay-court.js",
-      "line": 238,
+      "line": 241,
       "text": "['flux','Flux','Android','Opal says I count the beat out loud. Occupational hazard.'],",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/low-quay-court.js",
-      "line": 247,
+      "line": 250,
       "text": "['Still the best-looking person on the platform.','And you still know exactly what to say.']",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/low-quay-court.js",
-      "line": 450,
+      "line": 453,
       "text": "talk('',[{who:item.name,text:item.line,ambient:true,dismissAfterSpeech:true}],()=>{visitorChat=null;resume();},'CLOSE');",
       "kind": "source-reference"
     },
@@ -88124,13 +88124,13 @@
     },
     {
       "source": "void-runner/ncz-nightclub.js",
-      "line": 219,
+      "line": 226,
       "text": "Mission 002's photo needs both. No dialogue for him (what Admin learns about him is the owner's to write). Nobody talks to either of them.",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/ncz-nightclub.js",
-      "line": 220,
+      "line": 227,
       "text": "The conversation (BEATS): she talks, he listens; he talks with his hands, she listens; she glances at her device (the screen brightens) while he looks round the",
       "kind": "source-reference"
     },
@@ -92246,8 +92246,8 @@
     "void-runner/local-progress.js": "a277ca2a7f3c54df324fbbb99052281699e10eebae4a81ffd38c362d0ad753d8",
     "void-runner/low-quay-city.js": "4c1e0113ad0543214492300fe5d8583891d8d9853b641d472814bcc7b119fc99",
     "void-runner/low-quay-club.js": "af002d2f442d9bd4a7268a26bfa07ed68e497cc61eca5d7183e7b177d9656c94",
-    "void-runner/low-quay-court.js": "40753914afd2d4f181ca48c0cdd207baa7ba6a6a389ca83de02dec8dc756064c",
-    "void-runner/low-quay.js": "0e34ff97736cfb9bc56e74ea0fe94d33bae09348c2a1cf5c227e94168d24bf5b",
+    "void-runner/low-quay-court.js": "e208847ae6bf7cafc575586e8d40585b71cbd482369f0d1de5e0bd8502cb0b69",
+    "void-runner/low-quay.js": "dee9c035ba15a3cc2c31b39d640e047c98d4a2b99069534a939dbc9b8e077cb9",
     "void-runner/lucky-cat.js": "ffd9366d9a813a05c928d66364ba72ec702d670313dd926ba5e45539b73d1b03",
     "void-runner/main-story.js": "197538ece83d426bdee596c0c4ec03eab34c89dbfcfe392fad59be2e6636143c",
     "void-runner/menu-backdrop.js": "33b1d2c38a2c2f0efc1f2ce8d64d5135180f21ca38e19aa8cbea5b5b8f394e63",
@@ -92296,7 +92296,7 @@
     "void-runner/ncz-food-stands.js": "8fc0dde859347fde1ef224da33f236fe8493efdefa4dbd76ab3b3862ed2ad6f6",
     "void-runner/ncz-gate-transit.js": "1d14588bf28e78b8983afeab2ef0359a664a6c50431f2ace9bcd1ba19dbf0b8b",
     "void-runner/ncz-gates.js": "b18462d37472b9b02d0761d15f5efca0073c7abab8f95378bb8636338a9d1598",
-    "void-runner/ncz-nightclub.js": "6856a359e15d533c78ffe04fde94d1c31f4eaf49d88d11ffd0404732b7a8787d",
+    "void-runner/ncz-nightclub.js": "63a2505c36a83f4887757ffd3a123691bf2ad0431703288428397186bcc40537",
     "void-runner/ncz-nightlife.js": "cbdf405a66688c0f67da12e4fa3d246de3fbbd35449768875ad36af6a6874987",
     "void-runner/ncz-outskirts-life.js": "65be84d3c881f20bcded13b5492986e413b2e351e79fa93245903671fd500d70",
     "void-runner/ncz-quarters.js": "add265e7bd1863d86370b8b41fd2b01504793365c0c2cd6b6bb9b85d5f66d8ac",
