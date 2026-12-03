@@ -259,7 +259,28 @@ def account(db, uid):
     saved = player_ref(db, uid).get().to_dict() or {}
     # A cloud save from before the District reset is retired: it is not returned (and not deleted here; see docs/void-runner/SAVE-RESET.md).
     retired = saved.get('save') is not None and not is_current_save(saved.get('save'))
-    return jsonify(owned=inventory(db, uid), developer=balance_admin(uid), character=saved.get('character'), appearance=saved.get('appearance'), save=None if retired else saved.get('save'), retired=retired, revision=saved.get('revision', 0), savedAt=None if retired else saved.get('savedAt'))
+    return jsonify(owned=inventory(db, uid), developer=balance_admin(uid), character=saved.get('character'), appearance=saved.get('appearance'), adminWarFlyingStage=saved.get('adminWarFlyingStage', 0), save=None if retired else saved.get('save'), retired=retired, revision=saved.get('revision', 0), savedAt=None if retired else saved.get('savedAt'))
+
+
+@api.post('/account/admin-warflying')
+@signed_in
+def admin_warflying_topic(db, uid):
+    from firebase_admin import firestore
+    payload = request.get_json(silent=True)
+    stage = payload.get('stage') if isinstance(payload, dict) else None
+    if type(stage) is not int or stage not in (1, 2, 3):
+        raise ApiError('Invalid conversation stage.')
+    ref = player_ref(db, uid)
+
+    @firestore.transactional
+    def advance(transaction):
+        old = (ref.get(transaction=transaction).to_dict() or {}).get('adminWarFlyingStage', 0)
+        if stage > old:
+            transaction.set(ref, {'adminWarFlyingStage': stage}, merge=True)
+        return max(old, stage), old < 2 and stage == 2
+
+    current, notify = advance(db.transaction())
+    return jsonify(stage=current, notify=notify)
 
 
 def require_handle_if_guest(db, uid, message):

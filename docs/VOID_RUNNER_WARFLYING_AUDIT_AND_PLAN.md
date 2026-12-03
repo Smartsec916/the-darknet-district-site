@@ -114,3 +114,11 @@ The Signal Tracker is defined as equipment but stays non-purchasable and inert.
   - `tests/warflying-comms.test.cjs` (unit tests)
   - `tests/warflying-c-browser.cjs` (play-test: Admin's scene and store, auto and manual uploads, warp outage, District, scrambler)
   - `tests/test_warflying_save.py` (server save check)
+
+## WarFlying broadcasts and privacy in the five systems
+
+Pilots keep scan logs on their own devices. Relay uploads can be automatic or manual. Submitted discoveries feed the public competition. Another sighting of the same signal does not earn another discovery point. Broadcasts, recognition and the credits for reaching first place make WarFlying popular across the five systems.
+
+Bounty hunters use submitted sightings to locate people. A sighting records where a signal was observed. A series of sightings can reveal a route. A private log stays with the pilot until it is submitted.
+
+Admin refuses to participate. He suspects the competition encourages pilots to do surveillance work voluntarily and believes the Function benefits. Those claims about the organizers' motives are his interpretation. Future dialogue can refer to bounty hunters using published sightings as established lore.

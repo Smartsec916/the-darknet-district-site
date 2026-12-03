@@ -61,7 +61,12 @@
   const who='warflying-seller-'+a.id;
   characters[who]={name:'WarFlying salesperson',role:'WARFLYING SCANNING UNIT'};
   const line=s=>({who,text:s.replace(/^\[[^\]]+\]\s*/,'')});
-  const finish=s=>talk('',[line(s)],resumeWalking,'CONTINUE','WarFlying');
+  const flags=state.story.flags;
+  if(!flags.adminWarFlyingKnown){flags.adminWarFlyingKnown=true;save();}
+  const finish=s=>talk('',[line(s)],()=>{
+   resumeWalking();
+   root.VoidAdminWarFlying?.finishSeller(flags);
+  },'CONTINUE','WarFlying');
   a.armed=false;
   root.VoidFactionAsk(pitch.map(line),[
    {label:'BUY APP · 25 CREDITS',run(){
@@ -84,6 +89,7 @@
   return null;
  }
  api.tick=function(dt){
+  if(typeof state!=='undefined'&&state?.story?.flags?.adminWarFlyingKnown)root.VoidAdminWarFlying?.sync(state.story.flags);
   if(typeof walkingLocation==='undefined'||!walkingLocation||!root.VoidBabylon?.scene){remove();return;}
   if(typeof state==='undefined'||!state?.story?.flags||installed(state)){remove();return;}
   const location=walkingLocation,scene=root.VoidBabylon.scene;
