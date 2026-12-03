@@ -340,8 +340,8 @@
   // ---- the doors' controller ----
   const solidOf=doorEnv.solidOf;
   let secured=initialSecured;
-  const doors={list:doorList,
-   tick(dt){const {walker:p,riding}=doorEnv.traffic(),actors=mountedActorPositions(actorPeople());
+  const doors={get list(){return disposed?[]:doorList;},
+   tick(dt){if(disposed)return;const {walker:p,riding}=doorEnv.traffic(),actors=mountedActorPositions(actorPeople());
     const scanning=[...scanners.values()].some(s=>s.on);
     for(const d of doorList){d.kick=Math.max(0,d.kick-dt);d.retreat=scanning?0:Math.max(0,(d.retreat||0)-dt);const dx=p?p.x-d.x:99,dz=p?p.z-d.z:99,alongD=d.axis==='x'?Math.abs(dz):Math.abs(dx),acrossD=d.axis==='x'?Math.abs(dx):Math.abs(dz);
      const inDoorway=!!p&&alongD<.55&&acrossD<d.half+.15,near=!!p&&!riding&&d.foot&&alongD<2.5&&acrossD<d.half+1.1;
@@ -353,15 +353,16 @@
      for(const part of d.parts){if(part.shutter)part.mesh.position.y=part.home+e*(d.height-.25);else part.mesh.position.x=part.home+part.sd*e*d.half*.96;}
      const s=solidOf(d);if(s)s.open=d.open>=.8;}
     for(const st of statusLights){const d=doorList.find(x=>x.id===st.door),m=!d||!d.can?red:d.open>.5?green:secured?amber:d.foot?green:amber;if(st.mesh.material!==m)st.mesh.material=m;}},
-   secure(on){secured=!!on;for(const d of doorList){d.retreat=0;if(on){d.kick=0;d.hold=false;}}},
+   secure(on){if(disposed)return false;secured=!!on;for(const d of doorList){d.retreat=0;if(on){d.kick=0;d.hold=false;}}},
    // A short source-door recovery grant is separate from ordinary entry kicks and cannot run during a scan.
-   retreat(id){const d=doorList.find(x=>x.id===id);if(!secured||!d?.foot||!d.can||[...scanners.values()].some(s=>s.on))return false;d.retreat=.35;return true;},
-   closed(){return doorEnv.closed(doorList);},
-   openness(){return doorList.reduce((t,d)=>t+d.open,0);},
-   release(id,seconds=6){const d=doorList.find(x=>x.id===id);if(d&&d.can){d.kick=seconds;return true;}return false;},
-   hold(id,on){const d=doorList.find(x=>x.id===id);if(d&&d.can){d.hold=!!on;return true;}return false;},
-   state(){return Object.fromEntries(doorList.map(d=>[d.id,{open:+d.open.toFixed(3),can:d.can}]));},get secured(){return secured;}};
-  const {scan,beginActorScan,ownsActorScan,endActorScan}=scannerAuthority(scanners,()=>!disposed&&doors.secured===true&&doors.closed()===true);
+   retreat(id){if(disposed)return false;const d=doorList.find(x=>x.id===id);if(!secured||!d?.foot||!d.can||[...scanners.values()].some(s=>s.on))return false;d.retreat=.35;return true;},
+   closed(){return !disposed&&doorEnv.closed(doorList);},
+   openness(){if(disposed)return null;return doorList.reduce((t,d)=>t+d.open,0);},
+   release(id,seconds=6){if(disposed)return false;const d=doorList.find(x=>x.id===id);if(d&&d.can){d.kick=seconds;return true;}return false;},
+   hold(id,on){if(disposed)return false;const d=doorList.find(x=>x.id===id);if(d&&d.can){d.hold=!!on;return true;}return false;},
+   state(){if(disposed)return {};return Object.fromEntries(doorList.map(d=>[d.id,{open:+d.open.toFixed(3),can:d.can}]));},get secured(){return disposed?null:secured;}};
+  const authority=scannerAuthority(scanners,()=>!disposed&&doors.secured===true&&doors.closed()===true);
+  const scan=(key,on)=>!disposed&&authority.scan(key,on),beginActorScan=key=>disposed?null:authority.beginActorScan(key),ownsActorScan=(key,token)=>!disposed&&authority.ownsActorScan(key,token),endActorScan=(key,token)=>!disposed&&authority.endActorScan(key,token);
   let clock=0,guardCheck=0;
   function tick(dt,time){if(disposed)return;clock+=dt;doors.tick(dt);
    guardCheck-=dt;if(guardCheck<=0){guardCheck=.7;for(const p of guards)if(!p.node&&p.tried<40){p.tried++;try{spawnGuard(p);}catch(e){p.tried=99;console.warn('[gates] guard',e);}}}
@@ -370,7 +371,7 @@
     for(const b of sc.beams){if(b.ring){if(b.ring.isEnabled()!==vis){b.ring.setEnabled(vis);b.floorLine.setEnabled(vis);}if(vis){const o=Math.sin(sc.t*1.9+b.phase)*b.reach;b.ring.position.z=b.mid+o;b.floorLine.position.z=b.fmid+o;b.ring.visibility=sc.level;b.floorLine.visibility=sc.level*.6;}}
      else if(b.side){if(b.side.isEnabled()!==vis)b.side.setEnabled(vis);if(vis){b.side.position.z=b.mid+Math.sin(sc.t*2.6+b.phase)*b.reach;b.side.position.y=.75+.55*Math.sin(sc.t*1.7+b.phase);}}}
     if(sc.bar){if(sc.bar.isEnabled()!==vis)sc.bar.setEnabled(vis);if(vis)sc.bar.position.y=sc.h/2+Math.sin(sc.t*2.3)*(sc.h/2-.35);}}}
-  return {tick,doors,scan,beginActorScan,ownsActorScan,endActorScan,quarter,guards,scanners,actorLaneOccupied:()=>mountedActorInLane(actorPeople(),Q,quarter),actorOwnsLane:(actor,identity,lane)=>mountedActorOwnsLane(actorPeople(),Q,quarter,actor,identity,lane),actorPosition:actor=>{const actorRecord=actorPeople()?.get?.(actor),p=mountedActorPosition(actorRecord);return p?{...p,quarter,identity:actorRecord.node}:null;},stats:()=>({gates:Q.gatesOf(quarter).map(g=>g.id),doors:doorList.length,guards:guards.filter(p=>p.node).length,lights:lights.length}),
+  return {tick,doors,scan,beginActorScan,ownsActorScan,endActorScan,quarter,guards,scanners,actorLaneOccupied:()=>!disposed&&mountedActorInLane(actorPeople(),Q,quarter),actorOwnsLane:(actor,identity,lane)=>!disposed&&mountedActorOwnsLane(actorPeople(),Q,quarter,actor,identity,lane),actorPosition:actor=>{if(disposed)return null;const actorRecord=actorPeople()?.get?.(actor),p=mountedActorPosition(actorRecord);return p?{...p,quarter,identity:actorRecord.node}:null;},stats:()=>({gates:Q.gatesOf(quarter).map(g=>g.id),doors:doorList.length,guards:guards.filter(p=>p.node).length,lights:lights.length}),
    dispose(){if(disposed)return;disposed=true;for(const p of guards){try{p.anim?.dispose?.();}catch{}try{p.robot?.dispose?p.robot.dispose():p.node?.dispose?.();}catch{}}for(const l of lights)l.dispose();for(const n of nodes)try{n.dispose(false,false);}catch{}for(const o of own)try{o.dispose();}catch{}own.length=0;}};
  }
  root.VoidGates={build,createDoorContext,mountedActorPositions,mountedActorInLane,mountedActorOwnsLane,doorWantsOpen,scannerAuthority,get STOP_POST(){return Object.fromEntries(root.VoidQuarters.STOPS.map(s=>[s.id,s.post]));}};

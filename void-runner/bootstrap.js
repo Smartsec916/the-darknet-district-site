@@ -6,7 +6,9 @@ function beginStartup(){
  pendingStartup=(async()=>{
  VoidLoading.stage('data','GAME DATA READY');
  VoidLoading.stage('campaign','CAMPAIGN RESTORED · LOADING ESSENTIAL ART');
- await VoidBabylon.prepareMenu();
+ // The menu picture is the painted city (menu-backdrop.js), so only the 3D engine is started here. The old space-station menu scene (about 11 MB of
+ // textures and models, thrown away again as soon as the player starts) is built only if that picture is unavailable (live-site audit, 3 Dec 2026).
+ if(globalThis.VoidMenuBackdrop?.draw&&typeof VoidBabylon.initialize==='function')await VoidBabylon.initialize();else await VoidBabylon.prepareMenu();
  modernMenuReady=true;
  VoidLoading.stage('art','MODERN ENVIRONMENT READY');
  if(VoidStartup.started)return true;

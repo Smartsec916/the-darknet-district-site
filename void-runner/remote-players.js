@@ -64,15 +64,20 @@
  const QZ=root.VoidQuarters||null;
  const roomNow=()=>{try{return spaceRoom()||(typeof walkingLocation!=='undefined'?roomOf(walkingLocation):null);}catch{return null;}};
  let joinedRoom=null,refusedRoom=null;
- const inRoom=()=>!!spaceRoom()&&spaceRoom()!==refusedRoom||typeof walker!=='undefined'&&walker&&(ROOM_MODES.has(mode)||(mode==='dock'&&!!root.VoidMenu?.returnTo))&&((!!roomNow()&&roomNow()!==refusedRoom)||(inVrWorld()&&hubVr));
+ const inRoom=()=>!!skBridge||!!spaceRoom()&&spaceRoom()!==refusedRoom||typeof walker!=='undefined'&&walker&&(ROOM_MODES.has(mode)||(mode==='dock'&&!!root.VoidMenu?.returnTo))&&((!!roomNow()&&roomNow()!==refusedRoom)||(inVrWorld()&&hubVr));
  // What the others are told about where I am. A pod is private: while I lie in mine they see me standing at its door, never inside it.
  /* THE UNDERGROUND (ncz-underground.js, 20 Nov 2026) is a quarter of the street, so it shares the street's room on the hub (no hub change), but it lies UNDER the city in the same
     x / z: a player down there reports x + UNDER_SHIFT (the hub's rooms accept +-3000 m), so everyone can tell the two levels apart and draws only the people on their own level. */
  const UNDER_SHIFT=2000,underNow=()=>{try{return typeof walkingLocation!=='undefined'&&walkingLocation?.area==='street'&&walkingLocation.quarter==='underground';}catch{return false;}};
- const reported=()=>{if(mode==='pod-waking'){try{const e=root.VoidDistrictArea.podExit(root.VoidNeoChinatown,state.story.flags.activePod||1);return [e.spawn[0],e.spawn[2],e.yaw];}catch{}}return [walker.x+(underNow()?UNDER_SHIFT:0),walker.z,walker.yaw];};
- const floorY=()=>walker.y-(walker.eye||1.68);
+ const reported=()=>{if(skSession)return skBridge?.pos?.()||null;if(typeof walker==='undefined'||!walker)return null;   // in a lobby or a match the bridge answers (nothing while the lobby screen is up); on the main menu there is no position
+  if(mode==='pod-waking'){try{const e=root.VoidDistrictArea.podExit(root.VoidNeoChinatown,state.story.flags.activePod||1);return [e.spawn[0],e.spawn[2],e.yaw];}catch{}}return [walker.x+(underNow()?UNDER_SHIFT:0),walker.z,walker.yaw];};
+ const floorY=()=>skSession?0:walker.y-(walker.eye||1.68);
  // ---- Shared VR sessions (the hub's rules are in tools/district-hub/protocol.cjs; the menu is in vr-core.js) ----
  let vrSession=null,vrWant=null,vrWaiting=null,vrListWaiting=null,outSince=0;
+ /* ---- Multiplayer skirmish (the hub's rules: tools/district-hub/skirmish.cjs; the lobby screens and the match glue: skirmish-net.js). A lobby is a room of its own
+    on the hub ('sk:<id>'), like a VR session. While the skirmish screens are open they hold a BRIDGE: it keeps this connection open (also from the main menu, where
+    there is no walker yet), and during a match it says where the player stands in the arena and whether the other players are to be drawn there. ---- */
+ let skSession=null,skBridge=null;const skListeners=new Set(),skEmit=m=>{for(const fn of skListeners)try{fn(m);}catch{}};
  /* Voice (district-voice.js): ask the hub for a short-lived token for the voice room of the place I am in. The hub decides the room; nothing is named here. */
  let voiceWaiting=null;
  const voiceToken=()=>new Promise((resolve,reject)=>{if(!(ws?.readyState===1&&status==='in'&&features.voice))return reject(new Error(status==='in'?'Voice is not available for this account or server.':'You are not connected to other players.'));if(voiceWaiting)return reject(new Error('Already asking.'));voiceWaiting={resolve,reject,timer:setTimeout(()=>{const w=voiceWaiting;voiceWaiting=null;w?.reject(new Error('The server did not answer.'));},8000)};ws.send('{"t":"voice-token"}');});
@@ -80,7 +85,7 @@
  const vrAsk=message=>new Promise((resolve,reject)=>{if(!(ws?.readyState===1&&status==='in'&&hubVr))return reject(new Error('You are not online, so this will be a solo session.'));if(vrWaiting)return reject(new Error('Another request is still being answered.'));
   vrWaiting={resolve,reject,timer:setTimeout(()=>vrSettle(false,'The server did not answer.'),8000)};ws.send(JSON.stringify(message));});
  // Peers are drawn only when my screen and the hub agree on where I am (the District, or the same VR world): never a District player inside a simulation.
- const consistent=()=>inVrWorld()===!!vrSession;
+ const consistent=()=>!!skSession||inVrWorld()===!!vrSession;
  const vrActive=()=>inVrWorld()||!!root.VoidVR?.busy||!!root.VoidVR?.active;
  const diag={joins:0,reconnects:0,refusals:0,modelFailures:0,fallbacks:0,lastRefusal:''};
  // The player's own Firebase sign-in. A local emulator token (tests) is honoured only on a local page.
@@ -96,7 +101,7 @@
  const npcTurns=new Map();
  function clearPeers(){teaState=null;npcTurns.clear();for(const id of [...peers.keys()])removePeer(id);}
  function place(p){
-  const scene=root.VoidBabylon?.scene;if(spaceRoom()||!scene||!walker||!consistent())return false;if(p.node&&!p.node.isDisposed())return true;
+  const scene=root.VoidBabylon?.scene;if(skSession?(!scene||!skBridge?.draws?.()):(spaceRoom()||!scene||typeof walker==='undefined'||!walker||!consistent()))return false;if(p.node&&!p.node.isDisposed())return true;
   // A player with a saved creator look (ids already checked by the hub, checked again here) is built by the assembler; anyone else uses the plain crowd model.
   if(p.appearance&&root.VoidCharacterAssembler&&root.VoidCharacterAppearance?.validate(p.appearance)){
    const parent=new root.BABYLON.TransformNode('remote-player:'+p.id,scene);mark(parent,p);p.node=parent;p.tag=makeTag(scene,parent,p.name);parent.position.set(p.x,floorY(),p.z);parent.rotation.y=p.yaw;p.shownClip=p.clip||'idle';
@@ -127,6 +132,10 @@
   if(!place(p)&&!p.off&&root.VoidAssets.onLoaded)p.off=root.VoidAssets.onLoaded(id=>{if(id==='crowd:'+p.model&&peers.get(p.id)===p){place(p);p.off?.();p.off=null;}});
  }
  function onMessage(m){
+  if(typeof m.t==='string'&&m.t.startsWith('sk-')){
+   if(m.t==='sk-room'){clearPeers();skSession=m.lobby?{id:String(m.lobby.id||'')}:null;for(const v of m.peers||[])upsert(v);}
+   skEmit(m);return;
+  }
   if(m.t==='tea-state'){teaState=m;return;}
   if(m.t==='npc-turn'){
    const turn={...m,at:performance.now()};npcTurns.set(m.group,turn);
@@ -135,7 +144,7 @@
   }
   if(m.t==='error'&&m.reason==='unknown room'){refusedRoom=joinedRoom;return;}   // this hub does not carry this place: it is played alone, and other places still connect
   if(m.t==='voice-token'||m.t==='voice-refused'){const w=voiceWaiting;voiceWaiting=null;if(w){clearTimeout(w.timer);m.t==='voice-token'&&/^wss:\/\//.test(String(m.url))?w.resolve({url:m.url,token:m.token,room:m.room,identity:m.identity,expires:m.expires}):w.reject(new Error(m.reason||'Voice is not available.'));}return;}
-  if(m.t==='welcome'){serverClock={local:performance.now(),server:Number.isFinite(m.serverTime)?m.serverTime:Date.now()};renewFor=null;diag.joins++;emitChat({t:'chat-status',on:true});if(diag.joins>1)diag.reconnects++;selfId=String(m.you||'');clearPeers();retry=0;status='in';clearTimeout(wakeTimer);features={teaRoom:!!m.features?.teaRoom,npcDialogue:!!m.features?.npcDialogue,trade:!!m.features?.trade,tradeSimulated:!!m.features?.tradeSimulated,chat:!!m.features?.chat,voice:!!m.features?.voice,dev:!!m.features?.dev};devSent='';hubVr=!!m.features?.vr;loadIgnored();for(const [id,mode] of ignored)if(ws?.readyState===1)ws.send(JSON.stringify({t:'ignore',id,on:true}));for(const v of m.peers)upsert(v);emitChat({t:'chat-status',on:features.chat});vrSession=null;
+  if(m.t==='welcome'){serverClock={local:performance.now(),server:Number.isFinite(m.serverTime)?m.serverTime:Date.now()};renewFor=null;diag.joins++;emitChat({t:'chat-status',on:true});if(diag.joins>1)diag.reconnects++;selfId=String(m.you||'');clearPeers();retry=0;status='in';clearTimeout(wakeTimer);features={teaRoom:!!m.features?.teaRoom,npcDialogue:!!m.features?.npcDialogue,trade:!!m.features?.trade,tradeSimulated:!!m.features?.tradeSimulated,chat:!!m.features?.chat,voice:!!m.features?.voice,dev:!!m.features?.dev,skirmish:!!m.features?.skirmish};devSent='';hubVr=!!m.features?.vr;loadIgnored();for(const [id,mode] of ignored)if(ws?.readyState===1)ws.send(JSON.stringify({t:'ignore',id,on:true}));for(const v of m.peers)upsert(v);emitChat({t:'chat-status',on:features.chat});vrSession=null;skSession=null;skEmit({t:'sk-online'});
    if(vrWant&&vrActive()&&ws?.readyState===1)ws.send(JSON.stringify({t:'vr-join',id:vrWant.id}));}   // reconnected during a simulation (or while it loads): go back into the same session
   else if(m.t==='vr-room'){clearPeers();vrSession=m.session||null;vrWant=vrSession?{id:vrSession.id,exp:vrSession.exp,opts:vrSession.opts,private:vrSession.private}:null;for(const v of m.peers||[])upsert(v);vrSettle(true,vrSession);}
   else if(m.t==='vr-update'){if(vrSession&&m.session?.id===vrSession.id)vrSession=m.session;}
@@ -189,7 +198,7 @@
   sock.onopen=()=>{if(ws!==sock||uid!==accountUid()||!wantOn){sock.close();return;}trace('open');clearTimeout(giveUp);joinedRoom=inVrWorld()?ROOM:(roomNow()||ROOM);sock.send(JSON.stringify({t:'hello',token:tok,room:joinedRoom}));};   // a VR simulation is entered from the District, so its connection starts there
   sock.onmessage=e=>{if(ws!==sock||uid!==accountUid())return;trace('message');try{onMessage(JSON.parse(e.data));}catch{}};
   sock.onclose=e=>{if(ws===sock){features={trade:false,tradeSimulated:false,chat:false};emitChat({t:'chat-status',on:false});for(const fn of listeners)try{fn({t:'trade',ev:'offline'});}catch{}}trace('close '+e.code+(ws===sock?'':' (stale)'));clearTimeout(giveUp);clearTimeout(wakeTimer);if(ws!==sock)return;   // a socket this client already gave up on says nothing about the current one
-   ws=null;clearPeers();vrSession=null;vrSettle(false,'The connection was lost.');lastClose=e.code+(e.reason?' '+e.reason:'');
+   ws=null;clearPeers();vrSession=null;if(skSession||skBridge){skSession=null;skEmit({t:'sk-offline'});}vrSettle(false,'The connection was lost.');lastClose=e.code+(e.reason?' '+e.reason:'');
    status=e.code===4001?'replaced by another session':e.code===4401?'sign-in not accepted':e.code===4403?'not on the test list':e.code===4407?'registered account required':e.code===4408?'verified email required':e.code===4410?'District handle required':e.code===4411?'saved character required':e.code===4412?'duplicate District handle':e.code===4414?'District handle and character required':e.code===4413?'account verification unavailable':e.code===1012||e.code===1001?'server restarting':'offline';
    if(e.code===4401&&uid&&uid===accountUid()&&renewFor!==uid){
     renewFor=uid;renewNext=true;status='connecting';scheduleRetry(1012);return;
@@ -198,27 +207,39 @@
    scheduleRetry(e.code);};
   sock.onerror=()=>{};
  }
- function disconnect(){loadingSince=0;vrSession=null;clearTimeout(retryTimer);retryTimer=0;clearTimeout(wakeTimer);const s=ws;ws=null;if(s){try{if(s.readyState===1)s.send('{"t":"bye"}');s.close(1000);}catch{}}clearPeers();status='off';}
+ function disconnect(){loadingSince=0;vrSession=null;skSession=null;clearTimeout(retryTimer);retryTimer=0;clearTimeout(wakeTimer);const s=ws;ws=null;if(s){try{if(s.readyState===1)s.send('{"t":"bye"}');s.close(1000);}catch{}}clearPeers();status='off';}
 
  function syncNetwork(now){
   // Outside the District and its simulations there is no connection at all. Loading screens between them last a few seconds: the connection is kept across those.
   if(!inRoom()){if(!outSince)outSince=now;if(now-outSince>12000&&(ws||peers.size||retryTimer)){vrWant=null;disconnect();}else if(ws?.readyState===1&&status==='in'&&hubVr&&now-lastSend>=4000){lastSend=now;ws.send('{"t":"vr-list"}');}return;}   // the list of players is kept while a place loads; their figures are drawn again once it is there
   outSince=0;
   // Walked into a different place (street to District, a taxi to another district, a landing): leave the old room and join the new one.
-  if(ws&&status==='in'&&!inVrWorld()&&!vrSession&&roomNow()&&joinedRoom&&roomNow()!==joinedRoom){disconnect();wantOn=true;retry=0;}
+  if(ws&&status==='in'&&!inVrWorld()&&!vrSession&&!skSession&&!skBridge&&roomNow()&&joinedRoom&&roomNow()!==joinedRoom){disconnect();wantOn=true;retry=0;}
   // Signing in as someone else (or out) ends the session; the next one is for the new account.
   if(!isLocalPage&&(ws||retryTimer)&&connectedUid!==accountUid()){disconnect();wantOn=true;retry=0;}
   if(!isLocalPage&&!wantOn&&!ws&&blockedUid!==accountUid()){wantOn=true;retry=0;}
   if(!ws&&wantOn&&!retryTimer)connect();
   // While a simulation loads (my screen and the hub briefly disagree about where I am) no position is sent; a small question keeps the connection alive instead.
   if(ws?.readyState===1&&status==='in'&&!consistent()){if(hubVr&&now-lastSend>=4000){lastSend=now;ws.send('{"t":"vr-list"}');}}
-  else if(!spaceRoom()&&ws?.readyState===1&&status==='in'&&now-lastSend>=SEND_MS){lastSend=now;const at=reported();ws.send(JSON.stringify({t:'state',x:+at[0].toFixed(3),z:+at[1].toFixed(3),yaw:+at[2].toFixed(4)}));}
+  else if(!spaceRoom()&&ws?.readyState===1&&status==='in'&&now-lastSend>=SEND_MS){const at=reported();if(at){lastSend=now;ws.send(JSON.stringify({t:'state',x:+at[0].toFixed(3),z:+at[1].toFixed(3),yaw:+at[2].toFixed(4)}));}}   // no position to give (a lobby screen, the main menu): the keep-alive question below holds the connection
   return true;
  }
  function frame(now){
   requestAnimationFrame(frame);
   if(!syncNetwork(now)||spaceRoom())return;
   const k=1-Math.exp(-SMOOTH*Math.min(.1,(now-(frame.last||now))/1000));frame.last=now;
+  if(skSession){   // a skirmish match: the arena is flat, everyone in the room is in the match; the bridge says who is shown (a player who is down is not)
+   if(!skBridge?.draws?.())return;
+   for(const p of peers.values()){
+    if(!p.node||p.node.isDisposed()){p.node=null;place(p);if(!p.node)continue;}
+    p.x+=(p.tx-p.x)*k;p.z+=(p.tz-p.z)*k;let d=p.tyaw-p.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));p.yaw+=d*k;
+    p.node.position.set(p.x,0,p.z);p.node.rotation.y=p.yaw;
+    const show=skBridge.shown?!!skBridge.shown(p.id):true;if(p.node.isEnabled()!==show)p.node.setEnabled(show);p.elsewhere=!show;
+    if(show&&p.shownClip!==p.clip){p.shownClip=p.clip;p.ctrl?.play(p.clip);}
+   }
+   return;
+  }
+  if(typeof walker==='undefined'||!walker)return;
   for(const p of peers.values()){
    if(!p.node||p.node.isDisposed()){p.node=null;place(p);if(!p.node)continue;}
    p.x+=(p.tx-p.x)*k;p.z+=(p.tz-p.z)*k;let d=p.tyaw-p.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));p.yaw+=d*k;
@@ -288,6 +309,15 @@
   setIgnore(id,mode,name){if(!/^[0-9a-f]{12}$/.test(String(id)))return false;if(mode==='mute'||mode==='block'){ignored.set(id,mode);ignoredNames.set(id,clean(name||peers.get(id)?.name));}else{ignored.delete(id);ignoredNames.delete(id);mode=null;}saveIgnored();
    if(ws?.readyState===1)ws.send(JSON.stringify({t:'ignore',id,on:!!mode}));if(mode==='block')removePeer(id);return true;},
   report(id,reason,note){if(!(ws?.readyState===1&&status==='in'&&features.chat))return false;const m={t:'report',id,reason};if(typeof note==='string'&&note.trim())m.note=note.trim().slice(0,120);ws.send(JSON.stringify(m));return true;},
+  /* Multiplayer skirmish (skirmish-net.js). send: one 'sk-...' message to the hub (false when not connected or the hub does not know them); on: every 'sk-...'
+     message from the hub, plus {t:'sk-online'} / {t:'sk-offline'} as the connection comes and goes; bridge: see skBridge above (null to let go);
+     jump: a player the hub has just put somewhere (a respawn) is moved there at once instead of gliding across the arena. */
+  skirmish:{get available(){return status==='in'&&ws?.readyState===1&&!!features.skirmish;},get session(){return skSession;},
+   send(m){if(!(ws?.readyState===1&&status==='in'&&features.skirmish&&m&&typeof m.t==='string'&&m.t.startsWith('sk-')))return false;ws.send(JSON.stringify(m));return true;},
+   on(fn){skListeners.add(fn);return ()=>skListeners.delete(fn);},
+   bridge(b){skBridge=b||null;if(skBridge){outSince=0;if(!wantOn&&blockedUid===null)wantOn=true;syncNetwork(performance.now());}},
+   peer(id){const p=peers.get(id);return p?{id:p.id,name:p.name,x:p.x,z:p.z,yaw:p.yaw,node:p.node&&!p.node.isDisposed()?p.node:null}:null;},
+   jump(id,x,z,yaw){const p=peers.get(id);if(p){p.x=p.tx=x;p.z=p.tz=z;p.yaw=p.tyaw=yaw;}}},
   disconnect(){wantOn=false;blockedUid=accountUid();disconnect();},reconnect(){wantOn=true;blockedUid=null;retry=0;clearTimeout(retryTimer);retryTimer=0;},
   setupError(message){status='setup error: '+String(message).slice(0,160);},hubUrl:()=>hubUrl(root.location,root.localStorage)};
  }
@@ -347,10 +377,22 @@
   const css=document.createElement('style');css.textContent='#mp-chip{position:fixed;left:32px;top:58px;z-index:130;max-width:min(34rem,70vw);padding:5px 10px;border:1px solid #2b5560;background:rgba(3,9,15,.82);color:#9fd0d6;font:11px/1.35 ui-monospace,Consolas,monospace;letter-spacing:.09em;text-align:left;cursor:default}#mp-chip[hidden]{display:none}#mp-chip::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:8px;background:#ffb347}#mp-chip.on{border-color:#2fd3a0;color:#d9fff2}#mp-chip.on::before{background:#3dffb0;box-shadow:0 0 8px #3dffb0}#mp-chip.wait::before{background:#5ff2ff}#mp-chip.act{cursor:pointer}#mp-chip.act:hover{border-color:#fff}';document.head.appendChild(css);
   const chip=document.createElement('button');chip.type='button';chip.id='mp-chip';chip.hidden=true;chip.setAttribute('aria-live','polite');document.body.appendChild(chip);let action='',shown='';
   chip.addEventListener('click',()=>{if(action==='account')root.VoidAccount?.request('account-game');else if(action==='auth-retry')root.VoidAccount?.request('auth-retry');else if(action==='people')root.VoidPersonalDevice?.openApp?.('messages','players');else if(action==='character')root.VoidCharacterCreator?.open?.({context:'multiplayer-setup'});else if(action==='reconnect'){boot();root.VoidRemotePlayers?.reconnect();}else if(action==='menu'&&typeof openGameMenu==='function'&&mode==='walking')openGameMenu();chip.blur();});
-  setInterval(()=>{let inside=false;try{inside=typeof walker!=='undefined'&&!!walker&&walkingLocation?.id==='neochinatown'&&walkingLocation.area==='interior'&&['walking','pod-waking'].includes(mode);}catch{}
+  // Inside the District the chip always says where the player stands (online, solo and why). Elsewhere (the streets, the practice lobby, other places) it shows only
+  // while the player is really connected: live-site audit, 3 Dec 2026, two players shared the Outskirts practice lobby with nothing on screen saying so.
+  setInterval(()=>{let inside=false;try{const walk=typeof walker!=='undefined'&&!!walker&&['walking','pod-waking'].includes(mode);inside=walk&&(walkingLocation?.id==='neochinatown'&&walkingLocation.area==='interior'||(mode==='walking'&&root.VoidRemotePlayers?.status==='in'));}catch{}
    if(!inside){if(!chip.hidden)chip.hidden=true;return;}const [text,kind,act]=chipState();action=act;if(chip.hidden)chip.hidden=false;if(shown!==text+kind+act){shown=text+kind+act;chip.textContent=text;chip.className=kind+(act?' act':'');}},500);
  }
  if(typeof document!=='undefined'&&document.body)installChip();
  if(allowed(root.location,root.localStorage))boot();
  installMenu();
+ // The hub's free host sleeps when nobody is connected and takes most of a minute to wake (measured 46 s on 3 Dec 2026). A signed-in player on the main menu
+ // is about to need it, so ask for its health page once: by the time they walk in, it is awake. Costs one small request; never sent for a signed-out visitor,
+ // on a local page, or with multiplayer switched off.
+ function prewarm(){
+  if(isLocalPage||typeof fetch!=='function'||!allowed(root.location,root.localStorage))return;
+  let tries=0;const t=setInterval(()=>{const a=root.VoidAccount;
+   if(a?.user&&!a.user.isAnonymous){clearInterval(t);try{fetch(LIVE_HUB.replace(/^wss:/,'https:')+'/health',{mode:'no-cors',cache:'no-store'}).catch(()=>{});}catch{}}
+   else if(++tries>20)clearInterval(t);},1500);
+ }
+ if(typeof document!=='undefined')prewarm();
 })(globalThis);
