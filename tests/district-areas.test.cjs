@@ -57,6 +57,11 @@ test('every pod hatch is reachable from the shared room and exits onto open floo
 });
 test('each environment loads only its own assets',()=>{
  const s=Object.keys(N.modelsFor('street')),i=Object.keys(N.modelsFor('interior')),a=Object.keys(N.modelsFor('all'));
+ for(const quarter of ['oldtown','outskirts','far-south']){
+  const assets=N.modelsFor('street',quarter);
+  assert.equal(!!assets['ncz:outskirts-dish'],quarter!=='oldtown');
+  assert.ok(assets['entry:district_door_portal_6m']);
+ }
  // 'entry:' models are the security vestibule's pieces: the vestibule is built in both areas, so both load them.
  const entry=k=>k.startsWith('entry:');assert(s.every(k=>k.startsWith('ncz:')||entry(k))&&s.length>0);assert(i.every(k=>!k.startsWith('ncz:'))&&i.length>0);assert.deepEqual(s.filter(entry),i.filter(entry));assert(s.filter(entry).length>=6);assert.deepEqual([...s,...i.filter(k=>!entry(k))].sort(),a.sort());
  const cs=Object.keys(Crowd.models('neochinatown','high','street')),ci=Object.keys(Crowd.models('neochinatown','high','interior')),ca=Object.keys(Crowd.models('neochinatown','high'));
@@ -76,7 +81,7 @@ test('the build is split into gated sections, the entrance is built in every are
  assert(/else if\(!wantStreet\)seed=SEAMS\[0\]/.test(src)&&/if\(!wantInterior\)\{seed=SEAMS\[1\]/.test(src),'each separate build resumes the combined build\'s random sequence');
 });
 test('the room loader passes the area to the build and to the asset lists',()=>{
- const r=fs.readFileSync('void-runner/babylon-renderer.js','utf8');assert(r.includes("area:def.area||'all'"));assert(r.includes("VoidNeoChinatown.modelsFor(def.area||'all')"));assert(r.includes("models('neochinatown',quality,def.area||'all',def.quarter||null)"));
+ const r=fs.readFileSync('void-runner/babylon-renderer.js','utf8');assert(r.includes("area:def.area||'all'"));assert(r.includes("VoidNeoChinatown.modelsFor(def.area||'all',def.quarter)"));assert(r.includes("models('neochinatown',quality,def.area||'all',def.quarter||null)"));
 });
 test('the security entrance has no interaction prompt and scans automatically',()=>{
  assert(!all.interactions.some(i=>i.id==='district-scan'||i.id==='tdd'));

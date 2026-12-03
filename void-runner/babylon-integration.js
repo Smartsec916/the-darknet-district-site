@@ -219,7 +219,15 @@ async function enterWalking(id, options = {}) {
   const token = ++preparationGeneration;
   if (options.silent) { mode = 'preparing'; clearInput(); flightUI(false); } else preparationPanel('Preparing <em>' + escapeText(def.name) + '.</em>', false);
   try {
-    await boundedPrepare(task => VoidBabylon.prepareRoom(def, task));
+    await boundedPrepare(async task => {
+      const signal=options.signal;
+      task.checkpointExit=options.checkpointExit===true;
+      if(signal?.aborted)throw signal.reason;
+      const cancel=()=>task.cancel();
+      signal?.addEventListener('abort',cancel,{once:true});
+      try{await VoidBabylon.prepareRoom(def,task);task.check();}
+      finally{signal?.removeEventListener('abort',cancel);}
+    });
     if (token !== preparationGeneration) return;
     if (options.beforeReveal) await options.beforeReveal(def);
     if (token !== preparationGeneration) return;
@@ -239,6 +247,7 @@ async function enterWalking(id, options = {}) {
     VoidAudio.event('door');
   } catch (error) {
     if(token!==preparationGeneration)return;
+    if(options.signal?.aborted)throw error;
     walkingLocation = null;
     mode = 'dock';
     // A player with no ship has no ship page to go back to (the District-first game starts on foot): offer another try and the main menu. RETURN TO SHIP only for a player who has one.
