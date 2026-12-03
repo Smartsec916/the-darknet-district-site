@@ -1,0 +1,28 @@
+const test=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
+const source=fs.readFileSync(require.resolve('../void-runner/warflying-sellers.js'),'utf8');
+test('a city refusal survives reload and quarter changes until another main mission finishes',async()=>{
+ const numbers={2:'eyes',3:'corporate',4:'investment'};
+ const state={story:{flags:{br_eyes:true,br_investment:true}},universe:{missions:{}}};
+ let offers=0;
+ const game={
+  state,VoidMainStory:{NUMBERS:numbers},VoidBabylon:{scene:{}},walker:{x:0,z:0},mode:'walking',
+  walkingLocation:{id:'neochinatown',area:'street',quarter:'oldtown'},characters:{},performance,
+  document:{querySelector:()=>null},VoidExplorer:{blocked:()=>false},save(){},talk(){},resumeWalking(){},
+  BABYLON:{TransformNode:class{position={set(){}};rotation={};dispose(){}}},
+  VoidAssets:{async loadContainer(){return {instantiateModelsToScene:()=>({rootNodes:[],animationGroups:[]}),dispose(){}};},ownInstance(){}},
+  VoidFactionAsk(lines,choices){offers++;choices.find(c=>c.label==='NO THANKS').run();}
+ };
+ vm.runInNewContext(source,game);
+ const approach=async()=>{for(let i=0;i<10;i++){game.VoidWarFlyingSellers.tick(1);await Promise.resolve();}};
+ await approach();assert.equal(offers,1);
+ game.state=JSON.parse(JSON.stringify(state));vm.runInNewContext(source,game);
+ game.state.universe.missions.side={completed:true};
+ game.state.universe.missions.corporate={acquired:true};
+ for(const quarter of ['avenue','oldtown','far-south','avenue']){
+  game.walkingLocation={...game.walkingLocation,quarter};await approach();
+ }
+ assert.equal(offers,1);
+ game.state.universe.missions.corporate.completed=true;
+ await approach();assert.equal(offers,2);
+ await approach();assert.equal(offers,2);
+});
