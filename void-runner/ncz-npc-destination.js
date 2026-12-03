@@ -1,10 +1,10 @@
 /* Isolated destination gate mount foundation. Not loaded by gameplay.
-   Owns local gate solids and one actor registry; no crossing permission. */
+   Owns local gate solids, one actor registry and scoped source-proof admission. */
 (function(root){
  'use strict';
- function createDestinationMount({Q,buildGate,makeScene,isCurrent,blocked}){
+ function createDestinationMount({Q,buildGate,makeScene,isCurrent,blocked,consumeSourceEvidence}){
   if(!Q||typeof buildGate!=='function'||typeof makeScene!=='function'||typeof isCurrent!=='function')throw new TypeError('Missing destination mount dependencies');
-  let slot=null;
+  let slot=null;const usedSourceProofs=new WeakSet();
   const object=v=>!!v&&typeof v==='object';
   function route(s){
    try{
@@ -33,7 +33,7 @@
   }
   function open(request){
    if(slot||!route(request))return null;
-   const scope=Object.freeze(Object.fromEntries(['account','session','actor','generation','leg','link','lane','from','to','sourceScene','sourceIdentity'].map(k=>[k,request[k]])));
+   const scope=Object.freeze(Object.fromEntries(['account','session','actor','generation','leg','link','lane','from','to','sourceScene','sourceIdentity','sourceController','sourceLease'].map(k=>[k,request[k]])));
    const rec={scope,people:new Map(),closed:false,cleanupOK:true,gate:null,resources:null,node:null};
    slot=rec;
    try{
@@ -51,13 +51,13 @@
     rec.gate=gate;
     if(!gate||typeof gate.dispose!=='function'||typeof gate.tick!=='function'||typeof gate.actorPosition!=='function'||gate.quarter!==scope.to||!allowed(scope))throw new Error('Invalid destination gate mount');
     const usable=node=>{try{return object(node)&&node!==scope.sourceIdentity&&node.getScene?.()===resources.scene&&node.isDisposed?.()!==true&&node.isEnabled?.()===true;}catch{return false;}};
-    // Motion is local mechanics only. A trusted driver must own source proof and
-    // separately release the destination door; this module never grants clearance.
+    // A trusted driver must own source proof. Admission releases only the
+    // isolated exit; it never commits a crossing or changes the player scene.
     const lane=Q.lane(scope.lane),layout=Q.gate(lane.gate),end=Q.endOf(layout,scope.to);
     const exit=lane.doors?.[end],axis=layout.axis,sign=end==='lo'?-1:1;
     const goal=exit&&{x:exit.x+(axis==='x'?sign*1.1:0),z:exit.z+(axis==='z'?sign*1.1:0)};
     const eps=.0001,near=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z)<=eps;
-    let movement=null,invalidMotion=false,stepping=false;
+    let movement=null,invalidMotion=false,stepping=false,authorized=false,authorizationAttempted=false;
     function observe(){
      if(!live(rec)||!usable(rec.node))return null;
      try{
@@ -76,12 +76,28 @@
      const sensors=gate.doors.list.filter(s=>s?.id===exit.id),matches=solids.filter(s=>s.id===exit.id);
      return sensors.length===1&&matches.length===1&&sensors[0].can===true&&Number.isFinite(sensors[0].open)&&sensors[0].open>=.8&&matches[0].open===true;
     }
+    function authorizeExit(proof){
+     if(authorizationAttempted||!live(rec)||invalidMotion||!movement||!goal||typeof consumeSourceEvidence!=='function'||!object(proof)||usedSourceProofs.has(proof))return false;
+     try{
+      if(!object(scope.sourceController)||!object(scope.sourceLease)||
+       !['actor','lane','from','to','sourceIdentity','sourceController','sourceLease'].every(k=>proof[k]===scope[k])||
+       !['account','session','generation','leg','link'].every(k=>proof.sourceScope?.[k]===scope[k])||
+       !Number.isFinite(proof.completedAt)||!Number.isFinite(proof.scanStartedAt)||proof.completedAt-proof.scanStartedAt<1500)return false;
+      if(!checkedPosition()||gate.doors?.secured!==true||gate.doors.closed?.()!==true||gate.actorOwnsLane?.(scope.actor,rec.node,scope.lane)!==true)return false;
+      // Mark before the callback: even reentrant or failed transfers cannot replay.
+      authorizationAttempted=true;usedSourceProofs.add(proof);
+      if(consumeSourceEvidence(scope,proof)!==proof||!checkedPosition()||gate.doors.secured!==true||gate.doors.closed()!==true||gate.actorOwnsLane(scope.actor,rec.node,scope.lane)!==true){close(rec);return false;}
+      gate.doors.secure(false);
+      if(!live(rec)||gate.doors.secured!==false||gate.doors.release(exit.id,6)!==true||!checkedPosition()){close(rec);return false;}
+      authorized=true;return true;
+     }catch{close(rec);return false;}
+    }
     function observeArrival(){
-     if(invalidMotion||!movement?.arrived)return null;
+     if(!authorized||invalidMotion||!movement?.arrived)return null;
      const p=checkedPosition();return p&&near(p,goal)?p:null;
     }
     function stepExit(dt,speed){
-     if(stepping||invalidMotion||!goal||!['x','z'].includes(axis)||!['lo','hi'].includes(end)||typeof blocked!=='function'||!Number.isFinite(dt)||dt<=0||!Number.isFinite(speed)||speed<=0)return null;
+     if(!authorized||stepping||invalidMotion||!goal||!['x','z'].includes(axis)||!['lo','hi'].includes(end)||typeof blocked!=='function'||!Number.isFinite(dt)||dt<=0||!Number.isFinite(speed)||speed<=0)return null;
      const p=checkedPosition();if(!p||movement.arrived)return null;
      stepping=true;
      try{
@@ -107,7 +123,7 @@
       if(p&&goal&&Array.isArray(lane.mid)&&lane.mid.length===2&&near(p,{x:lane.mid[0],z:lane.mid[1]}))movement={last:{x:p.x,z:p.z},arrived:false};
       return true;
      },
-     observe,stepExit,observeArrival,
+     observe,authorizeExit,stepExit,observeArrival,
      tick(dt,time){
       if(!live(rec)||!Number.isFinite(dt)||dt<0||!Number.isFinite(time))return false;
       try{gate.tick(dt,time);return true;}catch{close(rec);return false;}

@@ -1,18 +1,20 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict');
 const {createDestinationMount}=require('../void-runner/ncz-npc-destination.js');
-function fixture({axis='z',end='hi',start=null,collision=true}={}){
- const sourceScene={},sourceIdentity={},scene={},parent={getScene:()=>scene},session={};
+function fixture({axis='z',end='hi',start=null,collision=true,consume=true}={}){
+ const sourceScene={},sourceIdentity={},sourceController={},sourceLease={},scene={},parent={getScene:()=>scene},session={};
  const sign=end==='hi'?1:-1,exit={id:'exit',x:axis==='x'?sign*2:0,z:axis==='z'?sign*2:0};
  const lane={kind:'foot',gate:'north',mid:[0,0],doors:{[end]:exit}};
- const scope={account:'pilot',session,actor:'iris',generation:1,leg:0,link:'north-link',lane:'north:foot-w',from:'oldtown',to:'avenue',sourceScene,sourceIdentity};
+ const scope={account:'pilot',session,actor:'iris',generation:1,leg:0,link:'north-link',lane:'north:foot-w',from:'oldtown',to:'avenue',sourceScene,sourceIdentity,sourceController,sourceLease};
+ const proof={actor:scope.actor,lane:scope.lane,from:scope.from,to:scope.to,sourceIdentity,sourceController,sourceLease,scanStartedAt:0,completedAt:1500,sourceScope:{account:scope.account,session,generation:scope.generation,leg:scope.leg,link:scope.link}};
  const Q={valid:q=>['oldtown','avenue'].includes(q),lane:()=>lane,gate:()=>({axis}),endOf:(g,q)=>q==='avenue'?end:end==='hi'?'lo':'hi',beyond:()=>({quarter:'avenue'}),solids:()=>[{id:'exit',position:[exit.x,1,exit.z],size:[1,2,1],open:false}]};
- let active=true,opts,obstructed=false,disposed=0,hook=null;
- const doors={secured:true,list:[{id:'exit',can:true,open:0}]};
- const mount=createDestinationMount({Q,isCurrent:()=>active,makeScene:()=>({scene,parent,dispose(){disposed++;}}),buildGate:o=>{opts=o;return {quarter:o.quarter,doors,tick(){},dispose(){},actorPosition(id){const node=o.actorPeople().get(id)?.node;return node?{...node.position,quarter:o.quarter,identity:node}:null;}};},blocked:collision?(x,z,loc)=>{assert.equal(loc.quarter,'avenue');assert.equal(loc.solids,opts.doorContext.solids());hook?.();return obstructed;}:undefined});
+ let active=true,opts,obstructed=false,disposed=0,hook=null,takes=0,consumeHook=null,releaseCalls=0;
+ const doors={secured:true,list:[{id:'exit',can:true,open:0}],closed(){return this.list.every(d=>d.open===0);},secure(v){this.secured=v;},release(id){releaseCalls++;return id==='exit';}};
+ const mount=createDestinationMount({Q,isCurrent:()=>active,consumeSourceEvidence:(s,p)=>{takes++;consumeHook?.();return consume&&p===proof&&s.session===session?proof:null;},makeScene:()=>({scene,parent,dispose(){disposed++;}}),buildGate:o=>{opts=o;return {quarter:o.quarter,doors,tick(){},dispose(){},actorOwnsLane(id,node){return o.actorPeople().get(id)?.node===node;},actorPosition(id){const node=o.actorPeople().get(id)?.node;return node?{...node.position,quarter:o.quarter,identity:node}:null;}};},blocked:collision?(x,z,loc)=>{assert.equal(loc.quarter,'avenue');assert.equal(loc.solids,opts.doorContext.solids());hook?.();return obstructed;}:undefined});
  const handle=mount.open(scope),actor={getScene:()=>scene,isEnabled:()=>true,isDisposed:()=>false,position:start||{x:0,z:0}};
  assert.ok(handle.attach(actor));
- return {handle,actor,doors,exit,sign,axis,solids:()=>opts.doorContext.solids(),open(){doors.secured=false;doors.list[0].open=1;opts.doorContext.solids()[0].open=true;},block:v=>obstructed=v,invalidate:()=>active=false,hook:v=>hook=v,disposed:()=>disposed};
+ const rawOpen=()=>{doors.secured=false;doors.list[0].open=1;opts.doorContext.solids()[0].open=true;};
+ return {handle,actor,doors,exit,sign,axis,proof,scope,mount,rawOpen,solids:()=>opts.doorContext.solids(),open(){const ok=handle.authorizeExit(proof);rawOpen();return ok;},block:v=>obstructed=v,invalidate:()=>active=false,hook:v=>hook=v,consumeHook:v=>consumeHook=v,takes:()=>takes,releases:()=>releaseCalls,disposed:()=>disposed};
 }
 for(const axis of ['x','z'])for(const end of ['lo','hi'])test('continuous bounded motion to exact destination '+axis+' '+end,()=>{
  const f=fixture({axis,end}),m=f.handle;assert.equal(m.observeArrival(),null);assert.equal(m.stepExit(1,99),null);f.open();let n=0;
@@ -26,3 +28,10 @@ test('arbitrary starting position and later displacement cannot establish arriva
 test('session invalidation during collision check closes mount without moving',()=>{const f=fixture();f.open();f.hook(f.invalidate);assert.equal(f.handle.stepExit(1,1),null);assert.equal(f.disposed(),1);assert.deepEqual(f.actor.position,{x:0,z:0});assert.equal(f.handle.observeArrival(),null);});
 test('door reclosure during collision check prevents step',()=>{const f=fixture();f.open();f.hook(()=>f.doors.secured=true);assert.equal(f.handle.stepExit(1,1),null);assert.deepEqual(f.actor.position,{x:0,z:0});});
 test('reentrant collision callback cannot create a second motion step',()=>{const f=fixture();f.open();f.hook(()=>assert.equal(f.handle.stepExit(1,1),null));assert.ok(f.handle.stepExit(1,1));assert.ok(Math.abs(f.actor.position.z-.08)<.0001);});
+
+test('opening mechanics without an owned source proof cannot authorize movement',()=>{const f=fixture();f.rawOpen();assert.equal(f.handle.stepExit(.08,2),null);assert.equal(f.handle.observeArrival(),null);assert.equal(f.handle.authorizeExit(f.proof),false);assert.equal(f.takes(),0);});
+test('mismatched source proof is rejected before consumption or door release',()=>{const f=fixture();for(const proof of [{...f.proof,sourceIdentity:{}},{...f.proof,sourceController:{}},{...f.proof,sourceLease:{}},{...f.proof,lane:'other'},{...f.proof,sourceScope:{...f.proof.sourceScope,session:{}}},{...f.proof,sourceScope:{...f.proof.sourceScope,generation:2}},{...f.proof,completedAt:1499}])assert.equal(f.handle.authorizeExit(proof),false);assert.equal(f.takes(),0);assert.equal(f.releases(),0);assert.equal(f.doors.secured,true);assert.equal(f.open(),true);assert.equal(f.takes(),1);assert.equal(f.releases(),1);});
+test('same proof cannot be consumed twice or replayed in a replacement destination mount',()=>{const f=fixture();assert.equal(f.handle.authorizeExit(f.proof),true);assert.equal(f.handle.authorizeExit(f.proof),false);assert.equal(f.takes(),1);f.handle.close();f.doors.secure(true);const next=f.mount.open(f.scope);assert.ok(next);assert.ok(next.attach(f.actor));assert.equal(next.authorizeExit(f.proof),false);assert.equal(f.takes(),1);assert.equal(f.releases(),1);next.close();});
+test('source consumer refusal closes the destination without releasing its door',()=>{const f=fixture({consume:false});assert.equal(f.handle.authorizeExit(f.proof),false);assert.equal(f.takes(),1);assert.equal(f.releases(),0);assert.equal(f.disposed(),1);assert.equal(f.handle.observe(),null);});
+test('session invalidation during source consumption closes without release',()=>{const f=fixture();f.consumeHook(f.invalidate);assert.equal(f.handle.authorizeExit(f.proof),false);assert.equal(f.releases(),0);assert.equal(f.disposed(),1);});
+test('reentrant source consumption cannot issue a second release',()=>{const f=fixture();f.consumeHook(()=>assert.equal(f.handle.authorizeExit(f.proof),false));assert.equal(f.handle.authorizeExit(f.proof),true);assert.equal(f.takes(),1);assert.equal(f.releases(),1);});

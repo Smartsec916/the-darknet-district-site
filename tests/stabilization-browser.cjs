@@ -64,7 +64,7 @@ const channel=process.env.BROWSER_CHANNEL||'msedge',result={resources:[],vr:[],t
  await page.evaluate(async()=>{state.location='earth';state.universe.currentSystem='sol';Object.assign(state.story.flags,{metAdmin:true,metIris:true,districtDoor:true,districtBadge:true});await enterWalking('sacramento',{spawn:[61,1.7,-65],yaw:0});Object.assign(walker,{x:61,z:-65,yaw:0,pitch:0});});await settled();
  assert.equal(await page.evaluate(()=>walkingLocation.quarter),'oldtown');assert(await page.evaluate(()=>VoidBabylon.district.nightlife.stats().people)>=8,'Old Town has its street crowd');
  // Draft #671: exercise the actual gate builder in a separate Babylon scene.
- // Direct door commands here are a mechanical test, NOT travel authorization.
+ // The test-owned source-proof consumer below is synthetic, NOT a real source scan.
  const destinationMount=await page.evaluate(async()=>{
   const response=await fetch('./void-runner/ncz-npc-destination.js');
   if(!response.ok)throw Error('Destination module unavailable: '+response.status);
@@ -76,10 +76,12 @@ const channel=process.env.BROWSER_CHANNEL||'msedge',result={resources:[],vr:[],t
   const sourceSolidState=JSON.stringify(sourceLocation.solids.filter(s=>s.door).map(s=>[s.id,s.open]));
   const sourceCamera=sourceScene.activeCamera,sourceScenes=engine.scenes.slice();
   const lane=Q.lane('north:foot-w'),g=Q.gate(lane.gate),exit=lane.doors[Q.endOf(g,'avenue')];
-  const session={},sourceIdentity={},scope={account:'browser-fixture',session,actor:'fixture-actor',generation:1,leg:0,link:'north-fixture',lane:lane.key,from:'oldtown',to:'avenue',sourceScene,sourceIdentity};
-  let scene,gate,solids,mount,active=true,cleanup=0;
+  const session={},sourceIdentity={},scope={account:'browser-fixture',session,actor:'fixture-actor',generation:1,leg:0,link:'north-fixture',lane:lane.key,from:'oldtown',to:'avenue',sourceScene,sourceIdentity,sourceController:sourceGate,sourceLease:{}};
+  const proof={actor:scope.actor,lane:scope.lane,from:scope.from,to:scope.to,sourceIdentity,sourceController:sourceGate,sourceLease:scope.sourceLease,scanStartedAt:0,completedAt:1500,sourceScope:{account:scope.account,session,generation:scope.generation,leg:scope.leg,link:scope.link}};
+  let scene,gate,solids,mount,active=true,cleanup=0,takes=0;
   try{
    const factory=createDestinationMount({Q,isCurrent:s=>active&&s.session===session,
+    consumeSourceEvidence:(s,p)=>s.session===session&&p===proof&&takes++===0?proof:null,
     blocked:(x,z,loc)=>VoidExplorer.blocked(x,z,{bounds:[1000,1000],solids:loc.solids}),
     makeScene:()=>{scene=new B.Scene(engine,{virtual:true});const parent=new B.TransformNode('npc-destination-fixture-root',scene);return {B,scene,parent,quality:'low',dispose(){cleanup++;scene.dispose();}};},
     buildGate:opts=>{solids=opts.doorContext.solids();gate=VoidGates.build(opts);return gate;}});
@@ -90,12 +92,11 @@ const channel=process.env.BROWSER_CHANNEL||'msedge',result={resources:[],vr:[],t
    const attached=mount.attach(actor),observed=mount.observe()?.identity===actor&&gate.actorOwnsLane(scope.actor,actor,lane.key);
    const rejectedSource=mount.attach(sourceIdentity)===false;
    const sealedMovement=mount.stepExit(.08,2)===null&&mount.observeArrival()===null;
-   gate.doors.secure(false);const release=gate.doors.release(exit.id,3);
+   const release=mount.authorizeExit(proof),singleUse=mount.authorizeExit(proof)===false&&takes===1;
    for(let i=0;i<4;i++)if(!mount.tick(.25,i*.25))throw Error('Destination tick failed');
    const open=gate.doors.state()[exit.id]?.open>=.8&&solids.find(s=>s.id===exit.id)?.open===true&&!VoidExplorer.blocked(exit.x,exit.z,localLocation);
    // Actual local collision query and mounted actor position, not a teleport.
    let bounded=true;for(let i=0;i<200&&!mount.observeArrival();i++){
-    if(i%10===0)gate.doors.release(exit.id,3);
     if(!mount.tick(.08,1+i*.08))throw Error('Destination movement tick failed');
     const before=mount.observe(),after=mount.stepExit(.08,2);
     if(after&&Math.hypot(after.x-before.x,after.z-before.z)>.120001)bounded=false;
@@ -105,7 +106,7 @@ const channel=process.env.BROWSER_CHANNEL||'msedge',result={resources:[],vr:[],t
    const independent=VoidBabylon.scene===sourceScene&&walkingLocation===sourceLocation&&walker===sourceWalker&&state===sourceState&&mode===sourceMode&&sourceScene.activeCamera===sourceCamera&&JSON.stringify(sourceGate.doors.state())===sourceDoorState&&JSON.stringify(sourceLocation.solids.filter(s=>s.door).map(s=>[s.id,s.open]))===sourceSolidState;
    active=false;const invalidated=mount.observe()===null&&mount.tick(.25,1)===false&&gate.actorPosition(scope.actor)===null;
    const cleaned=cleanup===1&&scene.isDisposed===true&&engine.scenes.length===sourceScenes.length&&sourceScenes.every((s,i)=>engine.scenes[i]===s)&&VoidBabylon.scene===sourceScene;
-   return {initial,attached,observed,rejectedSource,release,open,sealedMovement,bounded,physicalArrival,independent,invalidated,cleaned};
+   return {initial,attached,observed,rejectedSource,release,singleUse,open,sealedMovement,bounded,physicalArrival,independent,invalidated,cleaned};
   }finally{mount?.close();if(scene&&!scene.isDisposed)scene.dispose();}
  });
  console.log('NPC DESTINATION BABYLON',JSON.stringify(destinationMount));
