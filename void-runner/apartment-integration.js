@@ -25,13 +25,19 @@
  const playerState=()=>typeof state==='undefined'?null:state;
  const deviceModel=()=>root.VoidDeviceV1?.restore?.(playerState()?.story?.flags)?.model||'v1';
  const ruleAllows=(rule,door,slot)=>A.accessAllows(rule,playerState(),A.accessKey(door,slot),deviceModel());
- const allowed=id=>{const list=onDoor(id);return list.some(a=>a.mission||a.modular||!a.streetAccess||ruleAllows(a.streetAccess,id))||hacked().some(h=>h.door===id);};
+ const streetAccess=a=>a.mission||a.modular||!a.streetAccess||ruleAllows(a.streetAccess,a.door);
+ const allowed=id=>onDoor(id).some(streetAccess)||hacked().some(h=>h.door===id);
+ function unlockedStreetDoors(homes,hacks){
+  const unlocked=new Set(hacks.map(h=>h.door));
+  for(const home of homes)if(streetAccess(home))unlocked.add(home.door);
+  return unlocked;
+ }
  const roomLocked=a=>a.residenceSlot!=null?!ruleAllows(a.apartmentAccess,a.door,a.residenceSlot):!!a.locked;
  const accessHint=a=>!a?'A keypad and an intercom; nobody answers.':a.mode==='item'?'Requires '+(root.VoidProgression?.personalItems?.[a.value]?.name||a.value)+'.':a.mode==='device'?'Requires '+a.value.toUpperCase()+'.':a.mode==='hack'?'Use the access point with a hacking device.':a.mode==='mission'?'Authorization required.':'Access denied.';
  /* Street doors IN USE for this player (the owner, 20 Nov 2026: "doors on the streets without anything placed on them shouldn't show the option to open it when walking by"):
     only these show their prompts (the door and its access point; apartments.js doorsInUse: a taken mission's apartment or location on it, from-step reached or not, a hack
     step aimed at it) or one a hack opened, or the Mission Editor's test apartment. Every other street door shows nothing: the door itself is still drawn, locked. */
- function inUse(){const u=new Set();try{for(const id of LC()?.doorsInUse?.()||[])u.add(id);}catch{}for(const a of open())u.add(a.door);for(const h of hacked())u.add(h.door);for(const c of root.VoidConsumableGame?.data?.keycards||[])for(const id of c.doors||[])if(!id.includes('/'))u.add(id);return u;}
+ function inUse(homes=open(),hacks=hacked()){const u=new Set();try{for(const id of LC()?.doorsInUse?.()||[])u.add(id);}catch{}for(const a of homes)u.add(a.door);for(const h of hacks)u.add(h.door);for(const c of root.VoidConsumableGame?.data?.keycards||[])for(const id of c.doors||[])if(!id.includes('/'))u.add(id);return u;}
  let visit=null;   // {door (street door record), list (instances on it), inst (the one inside), slots}
  const here=()=>{try{return typeof walkingLocation!=='undefined'&&walkingLocation?.apartment?walkingLocation:null;}catch{return null;}};
  // ---- the locations ----
@@ -81,7 +87,9 @@
  {const NC=N();if(NC&&NC.layout&&!NC.layout.apartments){const orig=NC.layout;NC.layout=function(area,quarter){const l=orig.apply(this,arguments);if(area==='street'&&l&&l.quarter)l.interactions=[...l.interactions,...streetPrompts(l.quarter)];return l;};NC.layout.apartments=true;}}
  // the labels follow the player's missions (twice a second)
  setInterval(()=>{try{const wl=typeof walkingLocation!=='undefined'?walkingLocation:null;if(!wl)return;
-   if((wl.area==='street'&&wl.id==='neochinatown')||wl.planet==='low-quay'||wl.id===root.VoidHighQuay?.city){const used=inUse();for(const it of wl.interactions){if(it.action==='apt-door'){const d=A.door(it.door);if(!d)continue;it.label=allowed(d.id)?'ENTER · '+d.name.toUpperCase():d.name.toUpperCase()+' · LOCKED';it.hidden=!used.has(d.id)&&!root.VoidConsumableGame?.data?.keycards?.some(c=>c.discoverable===false);}
+   if((wl.area==='street'&&wl.id==='neochinatown')||wl.planet==='low-quay'||wl.id===root.VoidHighQuay?.city){const homes=open(),hacks=hacked(),used=inUse(homes,hacks);
+    const unlocked=unlockedStreetDoors(homes,hacks);
+    for(const it of wl.interactions){if(it.action==='apt-door'){const d=A.door(it.door);if(!d)continue;it.label=unlocked.has(d.id)?'ENTER · '+d.name.toUpperCase():d.name.toUpperCase()+' · LOCKED';it.hidden=!used.has(d.id)&&!root.VoidConsumableGame?.data?.keycards?.some(c=>c.discoverable===false);}
     else if(it.action==='apt-ap'&&/^aptap-/.test(it.id||''))it.hidden=!used.has(it.ap);}}
    else if(wl.apartment&&wl.part==='hall'){const op=new Map((wl.open||[]).map(o=>[o.slot,o]));for(const o of op.values()){const a=(visit?.list||[]).find(x=>x.key===o.key);if(a?.residenceSlot!=null){o.locked=roomLocked(a);root.VoidBabylon?.zone?.doors?.find(d=>d.slot===o.slot)?.set?.({locked:o.locked});}}for(const it of wl.interactions)if(it.action==='apt-hall-door'){const o=op.get(it.slot),num=o&&o.number||A.slotNumber(it.slot,wl.style);it.label=o?(o.locked?'APARTMENT '+num+' · LOCKED (ACCESS POINT)':'ENTER APARTMENT '+num):'APARTMENT '+num+' · LOCKED';}}
    else if(wl.apartment&&wl.part==='flat'){for(const it of wl.interactions){if(it.object==='lights')it.label='LIGHTS · '+(root.VoidBabylon?.zone?.lightsOn===false?'ON':'OFF');if(it.object==='screen')it.label='TURN SCREEN '+(root.VoidBabylon?.zone?.interactive?.screen?.open===false?'ON':'OFF');}}}catch{}},500);
@@ -186,7 +194,7 @@
    }).catch(()=>{}).finally(()=>{polling=false;});
   }
   function tick(dt){clock+=dt;const p=typeof walker!=='undefined'?walker:null;check-=dt;
-   if(check<=0){check=.5;updatePickups(p);checkNpcDoors();const mine=new Set([...open().map(a=>a.door),...hacked().map(h=>h.door)].filter(allowed));for(const s of doors){const ok=mine.has(s.door.id);s.locked=!ok&&!(clock-(s.nearNpc??-9)<1.6);s.mine=ok;}}
+   if(check<=0){check=.5;updatePickups(p);checkNpcDoors();const mine=unlockedStreetDoors(open(),hacked());for(const s of doors){const ok=mine.has(s.door.id);s.locked=!ok&&!(clock-(s.nearNpc??-9)<1.6);s.mine=ok;}}
    for(const r of residents)try{resTick(r,dt);}catch{}
    for(const s of doors){const npc=clock-(s.nearNpc??-9)<1.6;if(npc)s.locked=false;let near=npc;if(p&&s.mine){const dx=s.door.x-p.x,dz=s.door.z-p.z;near=near||dx*dx+dz*dz<3.2+(s.door.reach||0)*2.6;}s.near(near);const t0=s.t;s.tick(dt);
     const state=s.t>.02?'open':s.mine?'mine':'locked';if(state!==s.shown){s.shown=state;show(s,state);}

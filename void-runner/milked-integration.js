@@ -12,7 +12,7 @@
   const chars=root.VoidStoryContent?.characters;
   if(chars)for(const m of [MK.MODELS.eva,MK.MODELS.fish])if(!chars[m.id])chars[m.id]={id:m.id,name:m.name,role:m.role,portrait:'art/characters.png',cell:'0% 0%',faction:'independent',tags:['milked'],biography:'Placeholder. Provisional until approved.',relationshipDefault:0};
   const done=()=>{try{resumeWalking();}catch{}};
-  const say=(who,texts)=>talk('',texts.map(text=>({who,text})),done,'CLOSE');
+  const say=(who,texts)=>talk('',texts.map(text=>({who,text})),resumeWalking,'CLOSE');
   const note=text=>{done();try{announce(text);}catch{}};
   const R=(action,fn)=>VoidInteractions.register(action,fn);
   R('milked-eva',()=>say(MK.MODELS.eva.id,MK.DIALOGUE.eva.greeting));

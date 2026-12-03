@@ -413,6 +413,6 @@
  const wait=setInterval(()=>{if(typeof VoidInteractions==='undefined'||!VoidInteractions.register||typeof talk!=='function')return;clearInterval(wait);
   const chars=root.VoidStoryContent?.characters;
   if(chars&&!chars[CAT_ID])chars[CAT_ID]={id:CAT_ID,name:'Street cat',role:'',portrait:'art/characters.png',cell:'0% 0%',faction:'independent',tags:['street'],biography:'',relationshipDefault:0};
-  VoidInteractions.register(CAT_ACTION,()=>{talk('',CAT_REACTION.map(text=>({who:CAT_ID,text})),()=>{try{resumeWalking();}catch{}},'CLOSE');});
+  VoidInteractions.register(CAT_ACTION,()=>{talk('',CAT_REACTION.map(text=>({who:CAT_ID,text})),resumeWalking,'CLOSE');});
  },300);
 })(typeof globalThis!=='undefined'?globalThis:this);
