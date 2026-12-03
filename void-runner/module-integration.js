@@ -18,7 +18,8 @@
  const note=t=>{try{resumeWalking();}catch{}try{announce(t);}catch{}};
  // the instance as it is now (a hack may have opened a door since the area was built)
  function now(key){let list=[];try{list=A.open?.()||[];}catch{}return list.find(a=>a.key===key&&a.modular)||(visit&&visit.inst&&visit.inst.key===key?visit.inst:null);}
- async function go(key,opts){if(busy)return false;busy=true;try{const V=root.VoidDoorViews;if(V&&V.pass)await V.pass(()=>enterWalking(key,{...(opts||{}),silent:true}));else await enterWalking(key,opts);return true;}finally{busy=false;}}   // a short fade over a silent load (door-views.js pass)
+ let passage=null;
+ async function go(key,opts){if(busy)return false;busy=true;passage=(async()=>{const V=root.VoidDoorViews;if(V&&V.pass)await V.pass(()=>enterWalking(key,{...(opts||{}),silent:true}));else await enterWalking(key,opts);return true;})();try{return await passage;}finally{busy=false;passage=null;}}   // a short fade over a silent load (door-views.js pass)
  const DW=d=>(d?.t??0)>.9?0:Math.round(((A.DOOR&&A.DOOR.wait)||.62)*1000);   // the shared door timing: wait for the door to be open
  // a short black fade over a transition inside (elevator rides, doors that lead elsewhere)
  const veil=document.createElement('div');veil.id='mod-veil';veil.style.cssText='position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .35s ease;z-index:60';document.body.append(veil);
@@ -31,8 +32,8 @@
  /* In from the street: the location's entrance. */
  async function enter(door,inst){if(!inst||!inst.loc)return;visit={door,inst,cluster:null};const an=M.analyse(inst.loc),e=M.parseRef(inst.loc.entry),c=e&&an.clusterOf(e.mod);if(!c){note('Locked.');return;}
   return goCluster(inst,c.id,{ref:inst.loc.entry},{silent:false});}
- async function backToStreet(){const d=visit?.door;visit=null;if(!d){await go(STREET_KEY(),{});return;}const yaw=Math.atan2(-d.n[0],-d.n[1]);if(d.scene==='corporate'||['low-quay'].includes(d.quarter)){await go(d.scene,{spawn:[d.front[0],1.7,d.front[1]],yaw});return;}   // the Corporate District's maintenance door (apartments.js CORP_DOORS)
- await go(STREET_KEY(),{quarter:d.quarter,spawn:[d.front[0],1.7,d.front[1]],yaw});}
+ async function backToStreet(){const leaving=visit;if(passage)await passage;if(visit!==leaving)return;const d=visit?.door;visit=null;if(!d){await go(STREET_KEY(),{});return;}const yaw=Math.atan2(-d.n[0],-d.n[1]);if(d.scene==='corporate'||['low-quay'].includes(d.quarter)){await go(d.scene,{spawn:[d.front[0],1.7,d.front[1]],yaw});return;}   // the Corporate District's maintenance door (apartments.js CORP_DOORS)
+ await go(STREET_KEY(),{checkpointArrival:true,quarter:d.quarter,spawn:[d.front[0],1.7,d.front[1]],yaw});}
  /* Through a door that leads elsewhere (a connection) or out to the street. */
  async function presentInteriorCard(inst,d){
   const target=['interior',inst.door,inst.mission,inst.id,d.id].join('/');

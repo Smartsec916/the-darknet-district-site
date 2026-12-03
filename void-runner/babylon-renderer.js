@@ -1314,8 +1314,8 @@
     return mesh;
   }
   let openingHandle=null,derelictHandle=null,districtHandle=null,planetHandle=null,vrHandle=null,zoneHandle=null;
-  async function waitForGate(task,meshes,all){
-    if(!meshes.length)throw Error('The checkpoint arrival geometry is missing.');
+  async function waitForGate(task,meshes,all,label='checkpoint arrival'){
+    if(!meshes.length)throw Error('Missing arrival geometry: '+label);
     await task.wait('scene',async()=>{
       for(;;){
         task.check();scene.incrementRenderId();
@@ -1323,7 +1323,7 @@
         if(all?meshes.every(ready):meshes.some(ready))return;
         await new Promise(resolve=>setTimeout(resolve,32));
       }
-    },'checkpoint arrival');
+    },label);
   }
   function arrivalMeshes(spawn){
     const [x,y,z]=spawn;
@@ -1358,7 +1358,8 @@
       zoneHandle=(def.corporate?root.VoidCorporate:def.temple?root.VoidTemple:def.apartment?root.VoidApartments:root.VoidMilked).build({scene,parent:roomRoot,quality,def,camera,characterModel,state:typeof state!=='undefined'?state:{}});
       await zoneHandle?.prepare?.();   // Milked: its people and their shaders, behind the check-in card (milked-build.js prepare; bounded, never throws)
       if(task.gateSpawn)await waitForGate(task,arrivalMeshes(task.gateSpawn),false);
-      else await task.wait(def.corporate||def.temple||def.apartment?'area':'scene',()=>scene.whenReadyAsync(),def.id);
+      else if(def.apartment)await waitForGate(task,arrivalMeshes(def.spawn),false,def.name+' entrance');
+      else await task.wait(def.corporate||def.temple?'area':'scene',()=>scene.whenReadyAsync(),def.id);
       diagnostics.location=def.name;diagnostics.meshCount=scene.meshes.length;return;
     }
     if(def.district&&root.VoidNeoChinatown){

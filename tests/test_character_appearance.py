@@ -20,7 +20,9 @@ class AppearanceValidation(unittest.TestCase):
 
     def test_street_looks(self):
         street = [k for k, l in CAT['looks'].items() if l.get('street')]
-        self.assertEqual(len(street), 36)   # 18 from the NPC upgrade and 18 CYBERPUNK PRESETS (19 Nov 2026)
+        players = [CAT['looks'][k]['base'] for k in street if CAT['looks'][k].get('group') == 'player']
+        self.assertCountEqual(players, ['male'] * 5 + ['female'] * 5)
+        self.assertEqual(len(street) - len(players), 36)
         cyber = [k for k in street if CAT['looks'][k].get('group') == 'cyber']
         self.assertEqual(len(cyber), 18)
         self.assertEqual({CAT['looks'][k]['model'] for k in cyber}, {'npc-cyber-samurai', 'npc-cyber-exec', 'npc-cyber-respirator', 'npc-cyber-pvc', 'npc-cyber-bouncer', 'npc-cyber-courier'})
