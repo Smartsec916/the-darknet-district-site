@@ -1434,6 +1434,10 @@
       "far-south-west-alley",
       "far-south-west-bay",
       "far-south-west-yard",
+      "industrial",
+      "industrial-rail",
+      "industrial-yard",
+      "industrial-concourse",
       "underground",
       "under-checkpoint-avenue",
       "under-avenue-passage",
@@ -1481,6 +1485,8 @@
       "gate-east",
       "gate-south",
       "gate-far-south",
+      "gate-freight-entry",
+      "gate-freight-rail",
       "corp-boulevard",
       "corp-north-plaza",
       "corp-south-plaza",
@@ -8766,6 +8772,15 @@
                 -124
               ],
               "name": "South Gate"
+            },
+            {
+              "rect": [
+                5,
+                13,
+                -121,
+                -116
+              ],
+              "name": "Freight access"
             }
           ],
           "no": [
@@ -10131,6 +10146,10 @@
             ]
           ],
           "posts": [
+            [
+              46,
+              -120.62
+            ],
             [
               68.3,
               -100
@@ -69231,7 +69250,7 @@
       "spawn"
     ]
   },
-  "revision": "1315d5014258873b",
+  "revision": "e6361b4d490f23e5",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -88232,19 +88251,19 @@
     },
     {
       "source": "void-runner/neochinatown.js",
-      "line": 1030,
+      "line": 1035,
       "text": "rooms.every(dt=>{if(!ctrl||gone)return;const now=typeof speech!=='undefined'&&!!speech&&speech.lines?.[speech.index]?.who==='Bartender';if(now!==talking){talking=now;ctrl.play(now?'talk':'idle');next=8+Math.random()*8;return;}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/neochinatown.js",
-      "line": 1200,
+      "line": 1205,
       "text": "const podPick=(x,y)=>{   // (x, y) is where the pointer is in the window. The game's picture is drawn smaller than the window and stretched whenever the quality setting says so, so the point is first brought to the picture's own size: without this a click landed beside what was drawn.",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/neochinatown.js",
-      "line": 1321,
+      "line": 1326,
       "text": "const playableGames=new Set((root.VoidNeoChinatown?.arcade||api.arcade).filter(c=>c.playable).map(c=>c.game));   /* a switched-on cabinet invites play; only the placeholders say COMING SOON */",
       "kind": "source-reference"
     },
@@ -92110,7 +92129,7 @@
     "void-runner/asset-url.js": "74dbc09a39944b5e5916b609c7d46548ec5ad2787205e828f0ade7a7406380d5",
     "void-runner/avatar-preview.js": "49fc0fd31a95e4d8a78968688a50a299381779839aadbc9aabe3f253a48db052",
     "void-runner/babylon-integration.js": "c711be854bbb1d5f4a8dc697d2d0898751e7427ebdddc592d12d578fb0b2fafa",
-    "void-runner/babylon-renderer.js": "20ebebedd159c72607bc6cc7d375319e9b064b8e065c2b0d730ecb7209ef778b",
+    "void-runner/babylon-renderer.js": "56309197474aa59b352657fbfc8957189297e8f42283b3ed56edb28347037706",
     "void-runner/balance-data.js": "78e49f9fdb352f7d3ede4c3992299eb1ab841af5264ae9b1d2fe596aaa4a14d7",
     "void-runner/balance.js": "5242a74a3d861c5b434054a5256c566edee636f8b12782e931c1ed661b8c5b3c",
     "void-runner/beginner-integration.js": "dc9e0807b340fb5e91e14ed5f84a0ff36469e318447ef67a0d700f0c42c18a19",
@@ -92161,7 +92180,7 @@
     "void-runner/corporate-security.js": "dab3f0b81984694d41bd7364a2f6ed2f3bd89eeff74b4ef9db493b037220c8e4",
     "void-runner/corporate.js": "44e87ff810126250fb5005ac91f0dd05c0c71ebba394e73b66baf8313492a319",
     "void-runner/crosswalks.js": "69acf44a540a6ba7314d68bf38fa74ad93482ca993629675eae3ca0d8a9a1d60",
-    "void-runner/crowd.js": "d1a0e82318fd76750fcd62023e94fff1562d912451dbfcae10a1ec38a0bc625d",
+    "void-runner/crowd.js": "387d7ecfa5e8f4f8db36452174a76abc1db50eb699c01acab6b1ed88d4a0f177",
     "void-runner/cult-room-build.js": "0c214de2d365ced6fb53b49724e2f1e98cd629ab16b3a2981929399237f6efc4",
     "void-runner/cult-room-editor.js": "9b23ec2070f4f29563f029af14e960326abacd20403bf53842c86af8535be865",
     "void-runner/cult-room.js": "e4c485f0586d02c2aae26b5bfb4940f4e8abc434726aa42e9044734565431a1c",
@@ -92170,7 +92189,7 @@
     "void-runner/departure-art.js": "3e461d2b650ad6fdc202ec9166b87ec99d272ddf9110dd1f51c313c90fba831a",
     "void-runner/derelict-station.js": "fef89722c796bc18545313d6b37ba76c69ee0abac739fcee15c6da11756b9539",
     "void-runner/dev-studios.js": "d20cb566e6c14a03770e889c2dd908016d263491d75831cf34204c5f3bfc10b0",
-    "void-runner/dev-test.js": "4d9cfcf3e50a80d6b236950bfd4f8db34ae7f2bc109d2a28c26398150dd26c0d",
+    "void-runner/dev-test.js": "f3a55dd79ee95dc45990cc52c2041cc7c1659f4fa3318261ed92c4719e92e273",
     "void-runner/dev-tools.js": "28dd28cbf7145f381250dbef3a11caf9ca55d4c01be5d429c10519b0498b8b6d",
     "void-runner/device-camera.js": "5e2680987c125b06983fe037095b3c63c773d4d28acc754b26d743779e264019",
     "void-runner/device-gallery.js": "221abd30684d44a0f30ec913c48f3b87a90bfeef9674536bd95f6107a8649764",
@@ -92182,7 +92201,7 @@
     "void-runner/district-area.js": "79c5ecc0b211ae9659e1a27e1fdbda54324c89adaa400fa85d53d1c4e0933a38",
     "void-runner/district-chat.js": "5d2a807880f66269fb4a9ed675e83fa7f2e430d2f7ecd9d7bfe4fe2430596814",
     "void-runner/district-life.js": "b92cbdc6385eaaab92d7e595482826f44083a157565662f11c443ece346579f1",
-    "void-runner/district-map.js": "5c4b9f9f86f111e79ad078c9b95bee66d08e0fa2f4d35e3404a13707c83cf07e",
+    "void-runner/district-map.js": "3881f4ed193ced2415397791be781ddd28b7d48b2db4cc66b5ebb631e459c51d",
     "void-runner/district-people.js": "14bc80f15ded29f9dc47f4976387d7866bc6aed60322f2356e7b3865407012d7",
     "void-runner/district-rooms.js": "03178692e6f969a25be4447aa8197758da8ab527b9921d21e02a7e493fa0850c",
     "void-runner/district-transition.js": "b30bd28e61d9965793fd3ec207c303b8b9a1b4de7b88682ac8fd67ac0bd45684",
@@ -92296,16 +92315,17 @@
     "void-runner/ncz-food-stands.js": "8fc0dde859347fde1ef224da33f236fe8493efdefa4dbd76ab3b3862ed2ad6f6",
     "void-runner/ncz-gate-transit.js": "1d14588bf28e78b8983afeab2ef0359a664a6c50431f2ace9bcd1ba19dbf0b8b",
     "void-runner/ncz-gates.js": "b18462d37472b9b02d0761d15f5efca0073c7abab8f95378bb8636338a9d1598",
+    "void-runner/ncz-industrial.js": "467a551c3cf17a9d3eeebebae7f4d8b907d55060463d47c33ef97bc04ed2b721",
     "void-runner/ncz-nightclub.js": "63a2505c36a83f4887757ffd3a123691bf2ad0431703288428397186bcc40537",
     "void-runner/ncz-nightlife.js": "cbdf405a66688c0f67da12e4fa3d246de3fbbd35449768875ad36af6a6874987",
     "void-runner/ncz-outskirts-life.js": "65be84d3c881f20bcded13b5492986e413b2e351e79fa93245903671fd500d70",
-    "void-runner/ncz-quarters.js": "add265e7bd1863d86370b8b41fd2b01504793365c0c2cd6b6bb9b85d5f66d8ac",
+    "void-runner/ncz-quarters.js": "d24496bdbf4953c350bcbf3f1642df353782a26b5c562c97aae49ab065bcb45b",
     "void-runner/ncz-rooftop-signs.js": "c9f7ed074eec8ef818999e1e359a36d2378907fab0b57c9b0623575655f619f1",
     "void-runner/ncz-street-glow.js": "08f704732726789a8373078904d8250827715b442750e1f69da992b78195354f",
     "void-runner/ncz-street-pair.js": "41608891a8f5765afe4206c5e7dfe74ef87e961121785519c7147be2bc3fed1e",
     "void-runner/ncz-underground-integration.js": "e5b9d8a2498beadcc76450bab246ab5016c42b974e998b79297e11028e9db938",
     "void-runner/ncz-underground.js": "d60f8e42332df925e60bf43f467d96397a2ee3d5f0b6f2a168d8bbe3a54e17b3",
-    "void-runner/neochinatown.js": "a126b65981fadc7d54f6dd9ffd46bf6977c0bef198b5f5c7d7caf61cbd7f9084",
+    "void-runner/neochinatown.js": "10a74ac22dc2bbbae3327b6c6c3205de52027a12e5620c2bc692c36293817c13",
     "void-runner/network.js": "5740953eccbbd9dd90568ebb040d3847bc02b0270c7f78c397c4239993395307",
     "void-runner/news-feed.js": "b2a2c5821fbf1216e678cb1dd2bafc81218e4df89da39d242348d0380d4ecb19",
     "void-runner/npc-advanced-interactions.js": "d794457d9800046f2e5a39826017264d0275ce976cfa4208dcd8542329c3f818",
@@ -92342,7 +92362,7 @@
     "void-runner/personal-hud.js": "a9126fc52339462d86eb60228b6fbfe96deb02b57df991b13e57514b486d6be5",
     "void-runner/pilot-flight.js": "81d1478343c5cb3b0d4db602b75e8103811c811fa692e0ec0be3ac3d185a30cb",
     "void-runner/pixel-neon.js": "9e26755a889329bcbe6bce4e562b225dde8a768bcca47db867ef6b207456a54c",
-    "void-runner/places.js": "a90897fa1d8a7d4f505aba1c7288ec05c796c2be6183177550902c0781c1766c",
+    "void-runner/places.js": "ebc49f0146b3388a27bb6284dd2279676fe5912a0ae0ff78f32bfa41eca3543e",
     "void-runner/planet-landing.js": "67b2111aa65ec14b409c8c74a9110751ca7bde8335cbcfba430c61bde5dc1682",
     "void-runner/planets.js": "d7e09f3f8af53f791c91368925b8b96f52d5f26f63a9623cda262e065f5413c7",
     "void-runner/pod-music.js": "133d8bbe8e94332eb6a51bbb73ea3c3a170ca7cd4aa18474e1607635c5e03a89",
@@ -92370,7 +92390,7 @@
     "void-runner/relay-screens.js": "64da1a6937cd486085d4d3297d3fbb9c32bb68bba1dc7ce34c3e6c079f3e6aff",
     "void-runner/relay.js": "9d6ddf78aba19d66545431c4eb87d23e974991792851191548039b80f2097b3f",
     "void-runner/remote-players.js": "7b17d2b70409b7a8ff9ccb0088e2d2df67bb9c855b8895ef4f44103170d8197b",
-    "void-runner/road-taxi-rules.js": "1b8ff8145d975777eee18b76bffbe971cf42ed5462f0392e6a73ecc81bc4a947",
+    "void-runner/road-taxi-rules.js": "98532d396bd554ee823666087a394473eb62b5f60aebc793336de1db6b6cd6fd",
     "void-runner/road-taxi-van.js": "136e313eadf1ec3112b310e1685f09cf5a7b55e2716b75c0ca20511b518a8f02",
     "void-runner/road-taxi.js": "4e386484bda8d6b5297320510c2fd1183f88e71a46c904c6fce8251bed38e1b6",
     "void-runner/rook-cargo-gen.js": "b6358f40ce2edc114354779615409ac917dcdd989c57231399029a1f8fdaeea6",
