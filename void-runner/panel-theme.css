@@ -11,7 +11,7 @@ body :is(button, [role="button"], input[type="button"], input[type="submit"], .p
   #zone-toast, #notice:not(:empty), #shop-here, #police-hail, #resume-hint, .dt-frame,
   .skirmish-menu, .skirmish-vitals, .skirmish-objective, .skirmish-controls, .skirmish-location,
   #walking-caption, #walking-interact:enabled, #systems-hud, #fps-ammo-hud, #dev-test-banner,
-  .companion-guide, .cs-card, .pd-frame, [role="dialog"], dialog),
+  .companion-guide, .cs-card, .pd-frame, [role="dialog"]:not(:where(#character-creator)), dialog),
 #screen.conversation-live .dialogue-window:has(.talk-menu) {
   background:
     linear-gradient(#61eee9, #61eee9) left 12px top 3px / 30px 2px,

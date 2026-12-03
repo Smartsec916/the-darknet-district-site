@@ -8,6 +8,7 @@
  'use strict';
  const A=root.VoidCharacterAppearance,F=root.VoidCharacterFit,CAT=A&&A.CATALOG;
  const CROWD='assets/models/crowd/',PARTS='assets/models/parts/',TINT_GAIN=1.5;
+ const packedLooks=new Set(Object.values(CAT.looks).filter(look=>look.packed).map(look=>look.model));
  const once=(map,key,make)=>{if(!map.has(key)){const p=make();map.set(key,p);p.catch(()=>map.delete(key));}return map.get(key);};
  const looks=new Map(),hairParts=new Map(),greys=new Map(),fits=new Map(),gearParts=new Map();let bindP=null;
  /* Cyberpunk gear (docs/development/CHARACTER_GEAR.md): optional accessories whose ids start with "gear-". Each part is its own small file, skinned 100% to one joint of the
@@ -31,7 +32,8 @@
      The finished promise used to be kept, so on coming back in every retry "succeeded" with no model: Admin stayed on his creator look, and Iris and Nyx on their
      stand-in figures, until the page was reloaded (the owner, 18 Nov 2026, after Mission 002). */
   if(looks.get(model)?.settled)looks.delete(model);
-  return once(looks,model,()=>{const p=root.VoidAssets.load(id,{src:CROWD+model+'.glb',background:true},scene).then(()=>{p.settled=true;if(!root.VoidAssets.container(id))throw Error('look not loaded');return id;});return p;});   /* a download dropped by a change of scene used to be remembered as done: the figure then stayed on its fallback until the page was reloaded */
+  const src=CROWD+model+(packedLooks.has(model)?'.vrpak':'.glb');
+  return once(looks,model,()=>{const p=root.VoidAssets.load(id,{src,background:true},scene).then(()=>{p.settled=true;if(!root.VoidAssets.container(id))throw Error('look not loaded');return id;});return p;});
  }
  function ensureHairPart(style,scene){
   return once(hairParts,style,()=>root.VoidAssets.loadContainer({src:PARTS+CAT.hair[style].part},scene,null,'hair:'+style).then(c=>{
