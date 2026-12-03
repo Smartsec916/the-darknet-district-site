@@ -1247,7 +1247,8 @@
   if(node.exchanges){
    if(node.approach){
     const meeting=run.graph.playtest;
-    await until(()=>typeof walker!=='undefined'&&walker&&
+    // a cast that walked in from home goes to the player wherever they are now: it does not wait for the player to come back
+    if(!run.fromHome)await until(()=>typeof walker!=='undefined'&&walker&&
      (Math.hypot(actor.parent.position.x-walker.x,actor.parent.position.z-walker.z)<7||
       meeting&&Math.hypot(meeting.x-walker.x,meeting.z-walker.z)<run.graph.conditions.radius),run.signal);
     if(run.graph.id==='no-strings'&&actor.model==='npc-riva-lux'&&!actor.sourceFile&&run.cast.size===1){
