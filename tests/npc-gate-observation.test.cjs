@@ -875,3 +875,39 @@ test('source proof invalidates on idle scanner replacement after successful comp
  assert.equal(w.ctl.peekActorSourceEvidence(f.token),null);
  assert.equal(w.ctl.actorGatePinned('iris',f.node),true);
 });
+
+test('one-use source handoff takes only exact evidence and lease, retaining physical recovery',()=>{
+ const f=completedScopedEvidence(),w=f.w,ctl=w.ctl,e=f.events[0];
+ assert.equal(ctl.takeActorSourceEvidence({},e),null);
+ assert.equal(ctl.takeActorSourceEvidence(f.token,{...e}),null);
+ assert.equal(ctl.peekActorSourceEvidence(f.token),e);
+ assert.equal(ctl.takeActorSourceEvidence(f.token,e),e);
+ assert.equal(ctl.takeActorSourceEvidence(f.token,e),null);
+ assert.equal(ctl.peekActorSourceEvidence(f.token),null);
+ assert.equal(ctl.releaseActorGateClaim(f.token),false);
+ assert.equal(ctl.actorGatePinned('iris',f.node),true);
+ assert.equal(w.loc.quarter,from);
+ assert.ok(!w.calls.includes('exchange')&&!w.calls.includes('save'));
+});
+for(const invalidation of ['expiry','mission','scope','scene']){
+ test('one-use source handoff rejects stale '+invalidation+' before taking evidence',()=>{
+  let allowed=true;const f=completedScopedEvidence(()=>allowed),w=f.w,ctl=w.ctl,e=f.events[0];
+  if(invalidation==='expiry')w.advance(1000);
+  if(invalidation==='mission')allowed=false;
+  if(invalidation==='scope')f.change({generation:4});
+  if(invalidation==='scene')w.mount(to);
+  assert.equal(ctl.takeActorSourceEvidence(f.token,e),null);
+  allowed=true;f.change({generation:3});w.mount(from);
+  assert.equal(ctl.takeActorSourceEvidence(f.token,e),null);
+  assert.ok(!w.calls.includes('exchange')&&!w.calls.includes('save'));
+ });
+}
+test('one-use source handoff may take the exact proof synchronously during completion',()=>{
+ const session={};let f,seen;
+ f=sourceScanFixture(()=>true,e=>{seen=f.w.ctl.takeActorSourceEvidence(f.token,e);},()=>({account:'pilot-a',session,generation:1,leg:0,link:'north'}));
+ assert.equal(f.start(),true);f.w.advance(T.SCAN_MS);f.w.ctl.tick();
+ assert.ok(seen);assert.equal(seen.sourceLease,f.token);
+ assert.equal(f.w.ctl.peekActorSourceEvidence(f.token),null);
+ assert.equal(f.w.ctl.actorGatePinned('iris',f.node),true);
+ assert.ok(!f.w.calls.includes('exchange')&&!f.w.calls.includes('save'));
+});
