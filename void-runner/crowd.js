@@ -165,6 +165,10 @@
  function models(location,quality,area='all',quarter=null){
   if(!casts[location])return {};
   // area: NeoChinatown's street and the District interior are separate environments; each needs only its own people.
+  if(location==='neochinatown'&&area==='street'&&['industrial','industrial-rail'].includes(quarter)){
+   const looks=quarter==='industrial'?['communion-tech','fixer-01']:[];
+   return Object.fromEntries(looks.map(l=>['crowd:'+l,{src:base+l+'.glb',background:true}]));
+  }
   const set=new Set(area==='interior'&&location==='neochinatown'?[]:[...casts[location],...(staff[location]||[])]);if(location==='neochinatown'&&area!=='interior'){monks.forEach(l=>set.add(l));   /* the street's monks (ncz-nightlife.js) */streetFigures(quarter,quality).forEach(l=>set.add(l));}   /* the street people of this quarter (ncz-nightlife.js, ncz-outskirts-life.js, NULL) */if(location==='neochinatown'&&area!=='street')casts.district.forEach(l=>set.add(l));
   // Dedicated food stand figures use their measured apron and seat rigs; do not replace the newer street cast.
   if(location==='neochinatown'&&area!=='interior'){const F=typeof module!=='undefined'?require('./ncz-food-stands.js'):root.VoidFoodStands,stand=F?.STANDS[quarter];if(stand){set.add(stand.look);set.add('fixer-01');}}

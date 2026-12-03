@@ -8,7 +8,7 @@ const zone=id=>N.taxiZones.find(z=>z.id===id);
 test('the stops are the only destination list, each in its own quarter, plus the two places beyond the gates',()=>{
   const stops=R.stops(),ids=stops.map(d=>d.id);
   assert.deepEqual(ids,R.REGISTRY);
-  assert.deepEqual(ids,['passage','main','milked','alley-mouth','avenue','function-gate','east-gate']);
+  assert.deepEqual(ids,['passage','freight-access','main','milked','alley-mouth','avenue','function-gate','east-gate']);
   for(const d of stops){const z=zone(d.id);assert.ok(z,d.id);assert.deepEqual(d.position,z.position);assert.equal(d.label,z.name);assert.equal(Q.quarterAt(d.position[0],d.position[1]),d.quarter);}
   assert.deepEqual(R.stops('port').map(d=>d.id),['passage']);
   for(const d of N.districts.filter(d=>d.retired))assert.ok(!ids.includes(d.id),d.id+' is behind a shut gate, not a stop');

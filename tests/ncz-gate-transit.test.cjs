@@ -81,7 +81,7 @@ test('nothing on screen speaks of loading: no words, no bar; the scan is a pictu
  for(const f of [src,gsrc])assert.doesNotMatch(f.replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm,''),/contraband|bribe|confiscat/i,'no contraband rule is built');
  // signs: plain functional words only
  const words=[...gsrc.replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm,'').matchAll(/'([A-Z][A-Z ]{2,})'/g)].map(m=>m[1]);assert.deepEqual([...new Set(words)].sort(),['CHECKPOINT','CLOSED','PEDESTRIANS','SCAN','TAXI','VEHICLES']);
- assert.deepEqual(Q.GATES.map(g=>g.sign),['CUSTOMS','NORTH GATE','FUNCTION GATE','EAST GATE','SOUTH GATE','FAR SOUTH GATE']);
+ assert.deepEqual(Q.GATES.map(g=>g.sign),['CUSTOMS','NORTH GATE','FUNCTION GATE','EAST GATE','SOUTH GATE','FAR SOUTH GATE','FREIGHT ACCESS','RAIL SECURITY']);
  // the Function Gate's guards are the existing silent robots, and no guard has a line
  assert.match(gsrc,/VoidCorporateActors/);assert.doesNotMatch(gsrc,/announce\(|speak\(|say\(/);
 });
