@@ -28,7 +28,7 @@
    const entryDoor=direction==='in'?DOOR.outer:DOOR.inner,exitDoor=direction==='in'?DOOR.inner:DOOR.outer;
    // With real doors the checkpoint works only from the middle of the vestibule.
    if(doors()&&!A.centre(N,d.walker())){d.announce?.('Step into the middle of the security vestibule.');return false;}
-   busy=true;const s=d.state(),text=TEXT[direction];let from=null,frozen=false,shown=false;
+   busy=true;const s=d.state(),text=TEXT[direction],transfer=new AbortController();let from=null,frozen=false,shown=false;
    const firstBadge=direction==='in'&&s.story.flags.districtBadge!==true;
    try{
     // 1. Seal: both doors are told to close; wait for the sensors. The player may still walk; stepping back out of the vestibule calls it off.
@@ -50,7 +50,11 @@
     // 3. Load. The old environment is released and the new one built inside enterWalking; the scan never ends before the load does.
     set('DESTINATION_LOADING');d.overlay.step?.(2);
     const to={key:direction==='in'?A.KEY.interior:A.KEY.street,spawn:from.spawn,yaw:from.yaw};
-    await Promise.all([d.enterWalking(to.key,{silent:true,spawn:to.spawn,yaw:to.yaw}),wait(text.min*speed())]);
+    const options={silent:true,spawn:to.spawn,yaw:to.yaw,signal:transfer.signal};
+    if(direction==='out'){options.quarter='oldtown';options.checkpointExit=true;}
+    d.overlay.offerReturn?.(direction,()=>transfer.abort());
+    await Promise.all([d.enterWalking(to.key,options),wait(text.min*speed())]);
+    if(transfer.signal.aborted)throw Error('Checkpoint transfer cancelled.');
     if(d.mode()!=='walking'||d.location()?.area!==(direction==='in'?'interior':'street'))throw new Error('The next area did not load.');
     // 4. Ready: the new environment's doors start sealed, so nothing opens while the scan clears.
     set('DESTINATION_READY');const nd=doors();nd?.secure(true);
@@ -60,7 +64,8 @@
     set('EXIT_DOOR_OPEN');nd?.release(exitDoor);armed=false;set('COMPLETE');if(firstBadge)d.afterBadge?.();
     return true;
    }catch(error){
-    set('RECOVERY');d.warn?.(error);
+    set('RECOVERY');if(!transfer.signal.aborted)d.warn?.(error);
+    d.overlay.returning?.();
     // Put the player back where they were, in the environment they left, with the door they came through open.
     if(from){try{await d.enterWalking(direction==='in'?A.KEY.street:A.KEY.interior,{silent:true,spawn:from.spawn,yaw:from.yaw});}catch(e){d.warn?.(e);}}
     try{doors()?.release(entryDoor);}catch{}
@@ -93,12 +98,18 @@
  const el=document.createElement('div');el.id='district-transition';el.hidden=true;el.setAttribute('role','status');el.setAttribute('aria-live','polite');document.body.append(el);
  const still=document.createElement('canvas');still.className='dt-scene';still.setAttribute('aria-hidden','true');el.append(still);
  const overlay={
+  offerReturn(direction,cancel){
+   const button=document.createElement('button');button.type='button';button.textContent=direction==='out'?'RETURN TO DISTRICT':'RETURN TO OLD TOWN';
+   button.onclick=()=>{button.disabled=true;button.textContent='RETURNING…';cancel();};
+   button.className='dt-return';el.append(button);
+  },
+  returning(){const title=el.querySelector('h2');if(title)title.textContent='RETURNING TO ENTRY';el.querySelector('button')?.remove();},
   show(direction,t){el.className='dt-'+direction;
    const source=document.getElementById('space');still.width=source?.width||innerWidth;still.height=source?.height||innerHeight;
    try{if(source)still.getContext('2d').drawImage(source,0,0,still.width,still.height);}catch{}
    el.replaceChildren(still);el.insertAdjacentHTML('beforeend','<div class="dt-beam" aria-hidden="true"></div><div class="dt-beam dt-beam2" aria-hidden="true"></div><div class="dt-frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="dt-panel"><p class="dt-kicker">'+t.kicker+'</p><h2>'+t.title+'</h2><ul>'+t.steps.map(x=>'<li>'+x+'</li>').join('')+'</ul><div class="dt-bar" aria-hidden="true"><i></i></div></div>');
    el.hidden=false;void el.offsetWidth;el.classList.add('on');overlay.step(0);},
-  step(i){const lis=[...el.querySelectorAll('li')];lis.forEach((li,k)=>{li.classList.toggle('done',k<i);li.classList.toggle('now',k===i);});if(lis[i])el.setAttribute('aria-label',lis[i].textContent);},
+  step(i){if(i===3)el.querySelector('button')?.remove();const lis=[...el.querySelectorAll('li')];lis.forEach((li,k)=>{li.classList.toggle('done',k<i);li.classList.toggle('now',k===i);});if(lis[i])el.setAttribute('aria-label',lis[i].textContent);},
   hide(){el.classList.remove('on');return new Promise(r=>setTimeout(()=>{el.hidden=true;el.replaceChildren(still);r();},450));}};
  const ctl=create({A:root.VoidDistrictArea,N:root.VoidNeoChinatown,
   state:()=>state,walker:()=>walker,mode:()=>mode,location:()=>walkingLocation,graphicsBusy:()=>VoidGraphics.busy,

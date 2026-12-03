@@ -77555,7 +77555,7 @@
       "spawn"
     ]
   },
-  "revision": "f6952a154e9ca7f1",
+  "revision": "b7424f0a8be80401",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -90160,19 +90160,19 @@
     },
     {
       "source": "void-runner/babylon-integration.js",
-      "line": 255,
+      "line": 264,
       "text": "speech = null;",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/babylon-integration.js",
-      "line": 296,
+      "line": 305,
       "text": "screen.querySelector('.speech-controls,.cinematic-space')?.insertAdjacentHTML('beforeend', button('RETURN TO EXPLORATION', 'walk-resume', true));",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/babylon-integration.js",
-      "line": 348,
+      "line": 357,
       "text": "if(walkKey&&policy.name==='conversation'&&policy.camera&&globalThis.VoidTeaDuo?.standPlayer?.()){",
       "kind": "source-reference"
     },
@@ -91000,67 +91000,67 @@
     },
     {
       "source": "void-runner/chance-encounter-game.js",
-      "line": 899,
+      "line": 956,
       "text": "const say=async exchanges=>{",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-game.js",
-      "line": 902,
+      "line": 959,
       "text": "await say(settings.introExchanges);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-game.js",
-      "line": 906,
+      "line": 963,
       "text": "await say(settings.positions[position].reactions);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-game.js",
-      "line": 966,
+      "line": 1023,
       "text": "if(!onBed){await approach();if(settings.introExchanges)await say(settings.positionExchanges);}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-game.js",
-      "line": 1007,
+      "line": 1064,
       "text": "const selected=run.graph.dialogue.filter(row=>row.id.startsWith(section+'_'));",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-game.js",
-      "line": 1010,
+      "line": 1067,
       "text": "})().catch(e=>{if(!listening.signal.aborted)console.warn('Apartment dialogue:',e);});",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-game.js",
-      "line": 1018,
+      "line": 1075,
       "text": "await say(settings.positionExchanges);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-game.js",
-      "line": 1019,
+      "line": 1076,
       "text": "await say(settings.positions[position].reactions);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-game.js",
-      "line": 1020,
+      "line": 1077,
       "text": "}else await say(settings.positionExchanges);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-game.js",
-      "line": 1343,
+      "line": 1434,
       "text": "const rows=api.dialogueSections(graph)[preview.section];",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-game.js",
-      "line": 1345,
+      "line": 1436,
       "text": "errors.push(...api.previewSoundProblems(graph,preview.section,rows,new Map(graph.dialogue.map(row=>[row.id,row])),preview.target));",
       "kind": "source-reference"
     },
@@ -96574,19 +96574,19 @@
     },
     {
       "source": "void-runner/neochinatown.js",
-      "line": 1035,
+      "line": 1047,
       "text": "rooms.every(dt=>{if(!ctrl||gone)return;const now=typeof speech!=='undefined'&&!!speech&&speech.lines?.[speech.index]?.who==='Bartender';if(now!==talking){talking=now;ctrl.play(now?'talk':'idle');next=8+Math.random()*8;return;}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/neochinatown.js",
-      "line": 1205,
+      "line": 1217,
       "text": "const podPick=(x,y)=>{   // (x, y) is where the pointer is in the window. The game's picture is drawn smaller than the window and stretched whenever the quality setting says so, so the point is first brought to the picture's own size: without this a click landed beside what was drawn.",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/neochinatown.js",
-      "line": 1326,
+      "line": 1338,
       "text": "const playableGames=new Set((root.VoidNeoChinatown?.arcade||api.arcade).filter(c=>c.playable).map(c=>c.game));   /* a switched-on cabinet invites play; only the placeholders say COMING SOON */",
       "kind": "source-reference"
     },
@@ -97384,25 +97384,25 @@
     },
     {
       "source": "void-runner/npc-made.js",
-      "line": 413,
+      "line": 419,
       "text": "if(near&&!p.wasNear&&!talk)root.VoidNPCServices?.greet?.(p.c.residence?.vendorShift?.greetingCooldown??root.VoidDistrictLife.PATCH_SHIFT.greetingCooldown);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/npc-made.js",
-      "line": 440,
+      "line": 447,
       "text": "else{if(P&&P.mode==='escort'){/* talked to during the step: she stops for the conversation */}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/npc-made.js",
-      "line": 470,
+      "line": 477,
       "text": "/* Name cards for the dialogue window (as mission-givers do for their speakers). */",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/npc-made.js",
-      "line": 543,
+      "line": 550,
       "text": "VoidInteractions.register(ACTION,({item}={})=>{const id=item&&item.character;nameCards();const contextual=root.VoidNPCServices?.conversation?.(id);talk('',(contextual?[contextual]:conversationLines(chars()[id])).map(text=>({who:id,text})),()=>{try{resumeWalking();}catch{}},'CLOSE');});},300);",
       "kind": "source-reference"
     },
@@ -100451,8 +100451,8 @@
     "void-runner/asset-pipeline.js": "a9c5f8b2af42c14117148ac9cbb7c61befeef2f2d8f3fc1e13d9b4565b233ee8",
     "void-runner/asset-url.js": "74dbc09a39944b5e5916b609c7d46548ec5ad2787205e828f0ade7a7406380d5",
     "void-runner/avatar-preview.js": "49fc0fd31a95e4d8a78968688a50a299381779839aadbc9aabe3f253a48db052",
-    "void-runner/babylon-integration.js": "c711be854bbb1d5f4a8dc697d2d0898751e7427ebdddc592d12d578fb0b2fafa",
-    "void-runner/babylon-renderer.js": "56309197474aa59b352657fbfc8957189297e8f42283b3ed56edb28347037706",
+    "void-runner/babylon-integration.js": "821a58b745a1f7695e72659f0803484179a130940748c68d35e46eae2966d8ad",
+    "void-runner/babylon-renderer.js": "04d0b291ba34cfc20ec0a533f9fee3f3a5a78ac6f504fbcfb30960ca09e8ee2f",
     "void-runner/balance-data.js": "78e49f9fdb352f7d3ede4c3992299eb1ab841af5264ae9b1d2fe596aaa4a14d7",
     "void-runner/balance.js": "5242a74a3d861c5b434054a5256c566edee636f8b12782e931c1ed661b8c5b3c",
     "void-runner/beginner-integration.js": "dc9e0807b340fb5e91e14ed5f84a0ff36469e318447ef67a0d700f0c42c18a19",
@@ -100464,12 +100464,12 @@
     "void-runner/catalog-shop.js": "515cec09499bea9b9d9aaffb9b6f03ff8684bcea24d825d85cf70d711c118077",
     "void-runner/chance-crossing.js": "9537b3ac79687f7ae96d5a8520ac431fe0ba2c401cb25010763eadb6733bc19b",
     "void-runner/chance-encounter-editor.js": "99ef3101a17bcc9843c0f80d2a1870b6792f51b9dfbafc44c99c8b18397efa2e",
-    "void-runner/chance-encounter-game.js": "9064651b00976f3b4420623e100e8d8f87116e894531ea9d04c58de608cab6c0",
+    "void-runner/chance-encounter-game.js": "23643a01c75383670ace27976abf60485647b00599d46f10010f26c760ff242b",
     "void-runner/chance-encounter.js": "d252f0134eb1d6fdb4c8691ba853dca2b1ad8cb06b7734c1b8fc3af6d2978740",
     "void-runner/character-appearance.js": "ca0215d4a126e1964ea6d217e2eff83af987306a73f5586e5780389d21afe8a9",
     "void-runner/character-assembler.js": "428de97795e2d6dd0add2a0cb608b262da8ec906459076dcf67f29e85cc2e42c",
     "void-runner/character-catalog.js": "fcae3cf68e6facdb3aeaf521e27f2d336ed939f8a7eef386b72e2924b9b05057",
-    "void-runner/character-creator.js": "cfd0082b0171c612f0881f485a9879e677a1af7e5d84d66d5a14d39c97c39d86",
+    "void-runner/character-creator.js": "9e83fe0a3d9d17fb8bfdc80320486d8ea2a74ea567d5dbd1837e385407f26b33",
     "void-runner/character-finish.js": "4fc7c0c8dd611061b6664284fe9dbee2708169cf01147e4db9afc0cb6a40908d",
     "void-runner/character-fit.js": "ee63772c43aa17513e8325b03ee8fee759e3fbf2407fa9adc3912921a6efcbc9",
     "void-runner/cinematic-editor.js": "8146a792526d5f8108dbdb4df496f8f35e9a1aaa9bbfea9ce885e524ee3d32bb",
@@ -100527,7 +100527,7 @@
     "void-runner/district-map.js": "3881f4ed193ced2415397791be781ddd28b7d48b2db4cc66b5ebb631e459c51d",
     "void-runner/district-people.js": "14bc80f15ded29f9dc47f4976387d7866bc6aed60322f2356e7b3865407012d7",
     "void-runner/district-rooms.js": "03178692e6f969a25be4447aa8197758da8ab527b9921d21e02a7e493fa0850c",
-    "void-runner/district-transition.js": "b30bd28e61d9965793fd3ec207c303b8b9a1b4de7b88682ac8fd67ac0bd45684",
+    "void-runner/district-transition.js": "970d5cb358a8aab9d33fbdd9281702ae74bbe0be10f4e8b113bdf54caf378b18",
     "void-runner/district-voice.js": "4c549a456326175ce56172049951f23549da96159a70e1e356511122431f29c1",
     "void-runner/docking-flight.js": "3c748112b74d9e8d3d1f355771da398933af8e3a377b20a172b46c82767d2ecc",
     "void-runner/docking.js": "82dec8be384ce3795da0c69ccdede9dca1dcf1296da53104c4ebbdfffdcab279",
@@ -100649,7 +100649,7 @@
     "void-runner/ncz-street-pair.js": "41608891a8f5765afe4206c5e7dfe74ef87e961121785519c7147be2bc3fed1e",
     "void-runner/ncz-underground-integration.js": "e5b9d8a2498beadcc76450bab246ab5016c42b974e998b79297e11028e9db938",
     "void-runner/ncz-underground.js": "d60f8e42332df925e60bf43f467d96397a2ee3d5f0b6f2a168d8bbe3a54e17b3",
-    "void-runner/neochinatown.js": "851547e9858207a75aa51809402ecfb45b650c64671447bd4adc25141d071969",
+    "void-runner/neochinatown.js": "abcac460751f6d58964a17c7a2fd0d7291335c3bc92768d38ab7a94f55d9fe8e",
     "void-runner/network.js": "5740953eccbbd9dd90568ebb040d3847bc02b0270c7f78c397c4239993395307",
     "void-runner/news-feed.js": "b2a2c5821fbf1216e678cb1dd2bafc81218e4df89da39d242348d0380d4ecb19",
     "void-runner/npc-advanced-interactions.js": "d794457d9800046f2e5a39826017264d0275ce976cfa4208dcd8542329c3f818",
@@ -100668,7 +100668,7 @@
     "void-runner/npc-lip-sync.js": "a5e4958312bd6ca9ce2d3de59ab275d5b18eb49768737e193bf5f2b8f6757862",
     "void-runner/npc-look.js": "acd494ddabfe62ef20eb125cba7d60d67fbe2f294addb9c7b72be2177116d7cf",
     "void-runner/npc-looks.js": "733033d838fddc6a7fcc448619b1c3829fae46fa3465007796406145f494ddc6",
-    "void-runner/npc-made.js": "74c280bdfa81bc7e7229152583f25ccae2173901955f8a69f8abcc2f4f22026e",
+    "void-runner/npc-made.js": "5c1a942712d713efe1147adade4601d548d8fab3466515d5f324e9d8e0336dda",
     "void-runner/npc-map.js": "6e5e33b47b1b088f43f414c02ac38fe5f5c61d136e1d6efc1573c46ba2c62368",
     "void-runner/npc-paths.js": "07dbc9dd1340ba7e6a0e39ee6b65f0edf8ff3c0faa7f9bced005188da2f56f95",
     "void-runner/npc-preview.js": "09e42df9a74f8f733ce539447f17f04d84fe2d9f723b4b203923e974f7516761",

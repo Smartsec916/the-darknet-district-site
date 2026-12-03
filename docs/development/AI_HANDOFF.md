@@ -308,7 +308,19 @@ Read [NPC_CAPABILITY_AUDIT.md](NPC_CAPABILITY_AUDIT.md) before changing NPC/Miss
 
 ## CURRENT DEVELOPMENT STATE — RESUME HERE
 
-### 3 Dec 2026 (newest): NPC BEHAVIOUR AND MOVEMENT (PR #718, MERGED AND LIVE 3 Dec 2026 on the owner's "deploy"; Alpha 1.76, build `2026-12-03-npc-life-1`)
+### 3 Dec 2026 (newest): STREET TACOS STARTS AT HOME (branch `claude/friendly-bardeen-in9syv`, build `2026-12-03-tacos-home-2`; NOT merged until the owner says so)
+
+The owner: "make them start their Chance Encounter from inside their apartment, not just appear near the food court", then "like No Strings I want them to walk to Taco Socket, then look at the player who triggered it, then make their way to that player regardless of where that player walked to". He confirmed No Strings itself is only the example and is not to change.
+
+- `chance-encounter-game.js` `castHomeDoor` / `leaveHome` / `castMeetsPlayer` (Street Tacos only): when the encounter starts, the street door of their apartment (the door of the encounter's own "visit" step, now No. 105 Low Quay East) slides open, Sugar then Spice step out, walk to the counter of Taco Socket and stand side by side facing it. After a moment both turn to look at the player and walk to wherever the player is, re-planning whenever the player moves, each to a spot of her own in front of the player. Then the dialogue runs as before.
+- `walkCast`'s follow option also accepts a function (every figure follows to its own spot). `true` behaves exactly as before, which is what No Strings uses.
+- If the door is not in the scene or no route is clear, they are placed where the editor has them and still go to the player: the encounter never fails because of this.
+- The two start positions in the encounter editor are now only that fallback. Their home is not a new setting: change the visit door in the editor and they come out of that door.
+- Restrictions added, widened or removed: none. Dialogue, voices, choices, the visit home and No Strings are untouched.
+- Test: `tests/street-tacos.test.cjs` (third test). Checked in the game (live site with this branch's file, software rendering, walk sped up for the test): door opened, both came out, reached the counter, turned, followed the player through two moves, stopped 1.1 m apart in front of the player, and the opening dialogue began.
+- Limits: the walk from the door to Taco Socket is about 45 m (roughly half a minute) before anything is said; on the way they walk close together in single file rather than abreast; each player sees their own encounter, as before.
+
+### 3 Dec 2026: NPC BEHAVIOUR AND MOVEMENT (PR #718, MERGED AND LIVE 3 Dec 2026 on the owner's "deploy"; Alpha 1.76, build `2026-12-03-npc-life-1`)
 
 The owner's brief "NPC Behavior and Movement Improvements": three tasks only, existing models and clips only, no new missions, no environment changes.
 

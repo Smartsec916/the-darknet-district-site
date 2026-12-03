@@ -698,7 +698,19 @@
     if(!(lined&&kitPiece('district_scanner_kiosk_1m',[2.05,0,24.25],Math.PI))){box('scanner-post',[.35,1.3,.35],[2.6,.65,24.5],frame);box('scanner-face',[.3,.4,.05],[2.6,1.25,24.31],cyan);}
     for(const z of [21.5,24.5])box('status-display',[.05,.6,1],[-2.92,2.2,z],[cyan,magenta][z>23?1:0]);
     box('vestibule-light',[4,.05,.3],[0,3.42,23],white);
-    const innerDoor=doorPanels('district-inner-door',26,mat('door-inner','#1d2026',{rough:.35,metal:.9}),25.84);if(lined)for(const p of [...outerDoor.panels,...innerDoor.panels])p.material=kitMat('kit_metal');   // the door leaves share the lining's steel, so a shut door reads as a door and not as a black opening
+    const innerDoor=doorPanels('district-inner-door',26,mat('door-inner','#1d2026',{rough:.35,metal:.9}),25.84);
+    if(lined){
+      const metal=kitMat('kit_metal'),panels=[...outerDoor.panels,...innerDoor.panels];
+      const finish=()=>{for(const panel of panels)panel.material=metal;};
+      if(area!=='street'||metal.getActiveTextures().every(t=>t.isReady()))finish();
+      else{
+        // Keep the steel door leaves visible while their detailed finish streams in.
+        const observer=scene.onBeforeRenderObservable.add(()=>{
+          if(metal.getActiveTextures().every(t=>t.isReady())){finish();scene.onBeforeRenderObservable.remove(observer);}
+        });
+        panels[0].onDisposeObservable.addOnce(()=>scene.onBeforeRenderObservable.remove(observer));
+      }
+    }
     // ---- The doors after the owner's references (Nov 2026): heavy dark leaves with a raised octagonal panel, thin pink and blue light lines, twin handles and the District's name on the right-hand leaf,
     // seen the same from either side; a pink bar in every lintel; a fingerprint pad and a warm lamp outside; brighter light in the middle of the vestibule. Everything on a leaf is its child, so it slides with it.
     // Built in both areas alike (the vestibule must look the same on each side of the checkpoint); no real lamps, so the light budget is untouched.
@@ -1596,6 +1608,14 @@
    // The Outskirts' purchased packs (CGTrader, Royalty Free, NO AI use, no redistribution; docs/VOID_RUNNER_ASSET_LICENSES.md): 20 ft containers and dirty solar panels. Private repository only; without them ncz-containers.js builds its own.
    'ncz:outskirts-containers':{src:'assets/models/ncz/outskirts-containers.vrpak'},'ncz:outskirts-solar':{src:'assets/models/ncz/outskirts-solar.vrpak'},'ncz:outskirts-dish':{src:'assets/models/ncz/outskirts-dish.vrpak'}};
   // The models one environment needs: the street's city pack, or the District's furniture and VR players.
-  function modelsFor(area='all'){if(area==='all')return models;const street=k=>k.startsWith('ncz:'),entry=k=>k.startsWith('entry:');return Object.fromEntries(Object.entries(models).filter(([k])=>entry(k)||(area==='street'?street(k):!street(k))));}
+  function modelsFor(area='all',quarter=null){
+    if(area==='all')return models;
+    const containerYard=!quarter||quarter==='outskirts'||quarter==='far-south';
+    return Object.fromEntries(Object.entries(models).filter(([key])=>{
+      if(key.startsWith('entry:'))return true;
+      if(area!=='street')return !key.startsWith('ncz:');
+      return key.startsWith('ncz:')&&(containerYard||!key.startsWith('ncz:outskirts-'));
+    }));
+  }
   const api={configuredKiosks,withKiosks,layout,layoutByArea,build,models,modelsFor,toWorld,zone,streets,footprints,milked:MK,door:DOOR,districts,taxiZones,cityBox,arcade:ARCADE,quarters:QT};if(typeof module!=='undefined')module.exports=api;else root.VoidNeoChinatown=api;
 })(globalThis);
