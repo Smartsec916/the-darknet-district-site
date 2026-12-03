@@ -222,6 +222,8 @@ async function enterWalking(id, options = {}) {
     await boundedPrepare(async task => {
       const signal=options.signal;
       task.checkpointExit=options.checkpointExit===true;
+      task.gateLane=options.gateLane;
+      if(options.gateLane||options.checkpointArrival)task.gateSpawn=options.spawn;
       if(signal?.aborted)throw signal.reason;
       const cancel=()=>task.cancel();
       signal?.addEventListener('abort',cancel,{once:true});

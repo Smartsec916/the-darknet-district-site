@@ -56,7 +56,7 @@
     // 3. Load. The old environment is released and the new one built inside enterWalking; the card never clears before the load does.
     set('DESTINATION_LOADING');d.overlay.step?.(2);
     const key=direction==='in'?M.KEY:d.streetKey();
-    await Promise.all([d.enterWalking(key,{silent:true,spawn:from.spawn,yaw:from.yaw}),wait(text.min*speed())]);
+    await Promise.all([d.enterWalking(key,{silent:true,spawn:from.spawn,yaw:from.yaw,checkpointArrival:true,quarter:direction==='out'?'far-south':undefined}),wait(text.min*speed())]);
     if(d.mode()!=='walking'||areaOf()!==(direction==='in'?'interior':'street'))throw new Error('The next area did not load.');
     // 4. Ready: wait until the new environment's doors exist (on the street the building streams in on the first frames); they start sealed, so nothing
     //    opens while the card clears.

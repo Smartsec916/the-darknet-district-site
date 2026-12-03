@@ -221,8 +221,12 @@
   if(!npcs.length||beginnerWants(action))return handler.apply(self,args);
   if(!treesOn()||!MC.treeWants(state,env,npcs)){
    const normal=()=>{if(ordinaryTalk(npcs))return;return handler.apply(self,args);};
-   if(root.VoidNPCServices?.has(npcs)&&!npcs.some(missionBusy)&&root.VoidNPCServices.offer(npcs,normal))return;
-   return normal();
+   const standard=()=>{
+    if(root.VoidNPCServices?.has(npcs)&&!npcs.some(missionBusy)&&root.VoidNPCServices.offer(npcs,normal))return;
+    return normal();
+   };
+   if(action==='admin'&&root.VoidAdminWarFlying?.unlocked(state.story.flags)&&!npcs.some(missionBusy)&&root.VoidAdminWarFlying.menu(standard))return;
+   return standard();
   }
   const r=MC.treeEvent(state,env,{type:'talk',npcs},root.VoidMissions,root.C||root.VoidCampaign);report(r);deliver(r);
   if(r.ask&&ask(r))return;if(r.need&&r.mission){try{resumeWalking();}catch{}return;}   // a step that costs: "YOU NEED N CR" (report) and nothing else happens
@@ -231,7 +235,7 @@
   return handler.apply(self,args);
  }
  if(root.VoidInteractions?.handlers&&G){const map=root.VoidInteractions.handlers,get=map.get.bind(map);let busy=false;
-  map.get=function(action){const h=get(action);if(typeof h!=='function')return h;return function(arg){if(busy||(!treesOn()&&!Object.keys(env.interactions||{}).length))return h.apply(this,arguments);busy=true;try{return talkTo(action,arg,h,this,arguments);}finally{busy=false;}};};}
+  map.get=function(action){const h=get(action);if(typeof h!=='function')return h;return function(arg){if(busy||(action!=='admin'&&!treesOn()&&!Object.keys(env.interactions||{}).length))return h.apply(this,arguments);busy=true;try{return talkTo(action,arg,h,this,arguments);}finally{busy=false;}};};}
  // The place the player is in (twice a second): the "go to" places (mission-givers.js) and every named place of places.js the player stands in, with this player's own
  // enter / leave events (a tracker per page: nothing fires twice; a menu, the pod card or a vestibule exchange changes nothing, so walking through it never fires a leave
  // and an enter again). A step "enter NULL" that starts while the player is already in NULL is done on the next tick.

@@ -1314,6 +1314,26 @@
     return mesh;
   }
   let openingHandle=null,derelictHandle=null,districtHandle=null,planetHandle=null,vrHandle=null,zoneHandle=null;
+  async function waitForGate(task,meshes,all,label='checkpoint arrival'){
+    if(!meshes.length)throw Error('Missing arrival geometry: '+label);
+    await task.wait('scene',async()=>{
+      for(;;){
+        task.check();scene.incrementRenderId();
+        const ready=mesh=>mesh.isReady(true);
+        if(all?meshes.every(ready):meshes.some(ready))return;
+        await new Promise(resolve=>setTimeout(resolve,32));
+      }
+    },label);
+  }
+  function arrivalMeshes(spawn){
+    const [x,y,z]=spawn;
+    return roomRoot.getChildMeshes().filter(mesh=>{
+      if(!mesh.isEnabled()||!mesh.isVisible||!mesh.getTotalVertices()||!mesh.material||mesh.material.alpha!==1)return false;
+      mesh.computeWorldMatrix(true);
+      const {minimumWorld:a,maximumWorld:b}=mesh.getBoundingInfo().boundingBox;
+      return x>=a.x-4&&x<=b.x+4&&y>=a.y-3&&y<=b.y+3&&z>=a.z-4&&z<=b.z+4;
+    });
+  }
   async function prepareRoom(def, task) {
     if(!task)return VoidPreparation.run(t=>prepareRoom(def,t));
     if(def.kind==='station')return prepareStation(def,task);
@@ -1337,7 +1357,9 @@
       crowdLocation=def.id;root.VoidCrowd?.begin();
       zoneHandle=(def.corporate?root.VoidCorporate:def.temple?root.VoidTemple:def.apartment?root.VoidApartments:root.VoidMilked).build({scene,parent:roomRoot,quality,def,camera,characterModel,state:typeof state!=='undefined'?state:{}});
       await zoneHandle?.prepare?.();   // Milked: its people and their shaders, behind the check-in card (milked-build.js prepare; bounded, never throws)
-      await task.wait(def.corporate||def.temple||def.apartment?'area':'scene',()=>scene.whenReadyAsync(),def.id);
+      if(task.gateSpawn)await waitForGate(task,arrivalMeshes(task.gateSpawn),false);
+      else if(def.apartment)await waitForGate(task,arrivalMeshes(def.spawn),false,def.name+' entrance');
+      else await task.wait(def.corporate||def.temple?'area':'scene',()=>scene.whenReadyAsync(),def.id);
       diagnostics.location=def.name;diagnostics.meshCount=scene.meshes.length;return;
     }
     if(def.district&&root.VoidNeoChinatown){
@@ -1348,14 +1370,12 @@
         // The player arrives between the closed doors. Distant scenery and NPC textures
         // can finish streaming while the player walks out of the checkpoint.
         const panels=districtHandle.doors.list.flatMap(door=>door.panels);
-        await task.wait('scene',async()=>{
-          while(true){
-            task.check();scene.incrementRenderId();
-            if(panels.every(panel=>panel.isReady(true)))return;
-            await new Promise(resolve=>setTimeout(resolve,32));
-          }
-        },'Old Town checkpoint doors');
-      }else await task.wait('scene',()=>scene.whenReadyAsync(),'neochinatown');
+        await waitForGate(task,panels,true);
+      }else if(task.gateLane){
+        const doors=districtHandle.gates?.doors.list.filter(door=>door.lane===task.gateLane&&door.can)||[];
+        await waitForGate(task,doors.flatMap(door=>door.parts.map(part=>part.mesh)),true);
+      }else if(task.gateSpawn)await waitForGate(task,arrivalMeshes(task.gateSpawn),false);
+      else await task.wait('scene',()=>scene.whenReadyAsync(),'neochinatown');
       diagnostics.location=def.name;diagnostics.meshCount=scene.meshes.length;return;
     }
     if(def.planet&&root.VoidPlanets){crowdLocation=def.planet;root.VoidCrowd?.begin();await task.wait('assets',()=>VoidAssets.prepare(scene,{...(root.VoidCrowd?.models(def.planet,quality)||{}),...(root.VoidLowQuay?.models(def.planet,quality)||{}),...kestrel},task),'crowd models');

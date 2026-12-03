@@ -62,6 +62,9 @@
      if(!live(rec)||!usable(rec.node))return null;
      try{
       const p=gate.actorPosition(scope.actor);
+      // Observing the mounted actor may synchronously invalidate this scene.
+      // Never return physical evidence from a mount that closed during the read.
+      if(!live(rec)||!usable(rec.node))return null;
       return p?.identity===rec.node&&p.quarter===scope.to&&Number.isFinite(p.x)&&Number.isFinite(p.z)?
        Object.freeze({x:p.x,z:p.z,quarter:p.quarter,identity:p.identity}):null;
      }catch{close(rec);return null;}

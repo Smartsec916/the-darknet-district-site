@@ -65,11 +65,11 @@ test('every figure has 2-4 colour variants; a person always gets the same one an
  assert.match(V.GLSL,/skin/);assert.match(V.WGSL,/skin/);
 });
 test('the character creator: six street bases with their colour versions replace the old figures; old saves load as the figure that replaced them',()=>{
- const live=Object.entries(CAT.looks).filter(([,l])=>!l.retired);assert.equal(live.length,36);assert.ok(live.every(([,l])=>l.street));
+ const live=Object.entries(CAT.looks).filter(([,l])=>!l.retired&&l.group!=='player');assert.equal(live.length,36);assert.ok(live.every(([,l])=>l.street));
  assert.deepEqual([...new Set(live.filter(([,l])=>l.group!=='cyber').map(([,l])=>l.model))].sort(),['npc-casual-f','npc-casual-m','npc-hacker','npc-merc','npc-office-f','npc-office-m']);
  assert.deepEqual([...new Set(live.filter(([,l])=>l.group==='cyber').map(([,l])=>l.model))].sort(),Object.keys(C.street).filter(l=>C.street[l].cyber).sort(),'every cyberpunk figure is a creator preset');
  for(const [id,l] of live){assert.equal(l.base,C.street[l.model].sex==='f'?'female':'male',id);assert.ok(V.find(l.model,l.variant),id+' variant');}
- for(const base of ['male','female']){const o=A.options(A.defaults(A.DEFAULT_LOOK[base]));assert.equal(o.looks.length,18);assert.equal(o.looks.filter(x=>x.group==='cyber').length,9,'nine cyberpunk presets per body (three figures in three colours)');assert.ok(o.looks.every(x=>!CAT.looks[x.id].retired));assert.equal(o.hairColor,false);
+ for(const base of ['male','female']){const o=A.options(A.defaults(A.DEFAULT_LOOK[base]));assert.equal(o.looks.length,23);assert.equal(o.looks.filter(x=>x.group==='player').length,5);assert.equal(o.looks.filter(x=>x.group==='cyber').length,9,'nine cyberpunk presets per body (three figures in three colours)');assert.ok(o.looks.every(x=>!CAT.looks[x.id].retired));assert.equal(o.hairColor,false);
   assert.deepEqual(o.hair.filter(h=>h.enabled).map(h=>h.id),['native']);assert.deepEqual(o.accessories,[]);}
  // every retired look moves to a street look of the same body, keeping the clothing colour; anything else is untouched
  for(const [id,l] of Object.entries(CAT.looks).filter(([,l])=>l.retired)){const old={...A.defaults(id),clothingColor:'teal'},m=A.migrate(old);

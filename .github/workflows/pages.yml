@@ -79,6 +79,17 @@ jobs:
           done
           node <<'NODE'
           const fs = require('node:fs');
+          const looks = Object.values(require('./void-runner/character-catalog.json').looks);
+          const manifest = require('./_site/void-runner/asset-manifest.json');
+          for (const look of looks.filter(l => l.packed)) {
+            const rel = 'void-runner/assets/models/crowd/' + look.model + '.vrpak';
+            const sealed = fs.readFileSync((manifest[rel] ? process.env.RUNNER_TEMP + '/hardwired-r2/' : '_site/') + rel);
+            if (sealed.toString('ascii', 0, 4) !== 'VRPE') throw Error('Unsealed player model: ' + look.model);
+            const raw = require('./tools/assets/build-pages.cjs').unscramble(fs.readFileSync('_licensed/' + rel));
+            const gltf = JSON.parse(raw.toString('utf8', 20, 20 + raw.readUInt32LE(12)));
+            const clips = new Set(gltf.animations.map(a => a.name));
+            if (!gltf.skins.length || !clips.has('idle') || !clips.has('walk')) throw Error('Incomplete player model: ' + look.model);
+          }
           const library = '_site/void-runner/assets/models/apartment-library';
           for (const {id} of JSON.parse(fs.readFileSync(library + '/catalog.json', 'utf8'))) {
             if (!/^[a-f0-9]{32}$/.test(id) || fs.existsSync(library + '/' + id + '.glb') ||

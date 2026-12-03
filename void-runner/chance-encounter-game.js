@@ -1618,7 +1618,13 @@
  }
  function waypoint(){
   const run=running,loc=typeof walkingLocation!=='undefined'&&walkingLocation;
-  if(!run?.tracked||!loc||loc.id!=='neochinatown')return null;
+  if(!run?.tracked||!run.node||!loc)return null;
+  if(run.graph.id==='no-strings'&&['walk','arrival'].includes(run.node?.id)){
+   const guide=run.cast?.get('riva-lux')?.parent;
+   if(guide&&!guide.isDisposed()&&guide.getScene()===root.VoidBabylon.scene)return {position:guide.position.asArray(),quarter:loc.quarter,key:'encounter:no-strings|riva',label:'Follow Riva',encounter:true};
+   return null;
+  }
+  if(loc.id!=='neochinatown')return null;
   let position,quarter=run.graph.playtest.quarter;
   if(run.holds&&run.graph.residence){
    const a=address(run);
@@ -1632,7 +1638,7 @@
   else position=[run.graph.playtest.x,1,run.graph.playtest.z];
   return position?{position,quarter,key:'encounter:'+run.graph.id+'|'+run.node.id,label:run.node.name,encounter:true}:null;
  }
- root.VoidEncounterGame={diagnostic,refreshPublication,recordStartEvent,playtest,stop,journal,waypoint,prepareApartment,prepareVisitRoom:def=>running?.prepareVisitRoom?.(def),setTracked(value){if(running?.participating)running.tracked=value;},playerStep(w){
+ root.VoidEncounterGame={diagnostic,refreshPublication,recordStartEvent,playtest,stop,journal,waypoint,prepareApartment,prepareVisitRoom:def=>running?.graph.id==='no-strings'?undefined:running?.prepareVisitRoom?.(def),setTracked(value){if(running?.participating)running.tracked=value;},playerStep(w){
    const view=running?.castView;
    if(view&&view.w===w&&walkingLocation===view.scene&&!view.head.isDisposed()){
     view.head.computeWorldMatrix(true);

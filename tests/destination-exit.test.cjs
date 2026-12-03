@@ -8,13 +8,13 @@ function fixture({axis='z',end='hi',start=null,collision=true,consume=true}={}){
  const scope={account:'pilot',session,actor:'iris',generation:1,leg:0,link:'north-link',lane:'north:foot-w',from:'oldtown',to:'avenue',sourceScene,sourceIdentity,sourceController,sourceLease};
  const proof={actor:scope.actor,lane:scope.lane,from:scope.from,to:scope.to,sourceIdentity,sourceController,sourceLease,scanStartedAt:0,completedAt:1500,sourceScope:{account:scope.account,session,generation:scope.generation,leg:scope.leg,link:scope.link}};
  const Q={valid:q=>['oldtown','avenue'].includes(q),lane:()=>lane,gate:()=>({axis}),endOf:(g,q)=>q==='avenue'?end:end==='hi'?'lo':'hi',beyond:()=>({quarter:'avenue'}),solids:()=>[{id:'exit',position:[exit.x,1,exit.z],size:[1,2,1],open:false}]};
- let active=true,opts,obstructed=false,disposed=0,hook=null,takes=0,consumeHook=null,releaseCalls=0;
+ let active=true,opts,obstructed=false,disposed=0,hook=null,takes=0,consumeHook=null,releaseCalls=0,observationHook=null;
  const doors={secured:true,list:[{id:'exit',can:true,open:0}],closed(){return this.list.every(d=>d.open===0);},secure(v){this.secured=v;},release(id){releaseCalls++;return id==='exit';}};
- const mount=createDestinationMount({Q,isCurrent:()=>active,consumeSourceEvidence:(s,p)=>{takes++;consumeHook?.();return consume&&p===proof&&s.session===session?proof:null;},makeScene:()=>({scene,parent,dispose(){disposed++;}}),buildGate:o=>{opts=o;return {quarter:o.quarter,doors,tick(){},dispose(){},actorOwnsLane(id,node){return o.actorPeople().get(id)?.node===node;},actorPosition(id){const node=o.actorPeople().get(id)?.node;return node?{...node.position,quarter:o.quarter,identity:node}:null;}};},blocked:collision?(x,z,loc)=>{assert.equal(loc.quarter,'avenue');assert.equal(loc.solids,opts.doorContext.solids());hook?.();return obstructed;}:undefined});
+ const mount=createDestinationMount({Q,isCurrent:()=>active,consumeSourceEvidence:(s,p)=>{takes++;consumeHook?.();return consume&&p===proof&&s.session===session?proof:null;},makeScene:()=>({scene,parent,dispose(){disposed++;}}),buildGate:o=>{opts=o;return {quarter:o.quarter,doors,tick(){},dispose(){},actorOwnsLane(id,node){return o.actorPeople().get(id)?.node===node;},actorPosition(id){const node=o.actorPeople().get(id)?.node;const observed=node?{...node.position,quarter:o.quarter,identity:node}:null;observationHook?.();return observed;}};},blocked:collision?(x,z,loc)=>{assert.equal(loc.quarter,'avenue');assert.equal(loc.solids,opts.doorContext.solids());hook?.();return obstructed;}:undefined});
  const handle=mount.open(scope),actor={getScene:()=>scene,isEnabled:()=>true,isDisposed:()=>false,position:start||{x:0,z:0}};
  assert.ok(handle.attach(actor));
  const rawOpen=()=>{doors.secured=false;doors.list[0].open=1;opts.doorContext.solids()[0].open=true;};
- return {handle,actor,doors,exit,sign,axis,proof,scope,mount,rawOpen,solids:()=>opts.doorContext.solids(),open(){const ok=handle.authorizeExit(proof);rawOpen();return ok;},block:v=>obstructed=v,invalidate:()=>active=false,hook:v=>hook=v,consumeHook:v=>consumeHook=v,takes:()=>takes,releases:()=>releaseCalls,disposed:()=>disposed};
+ return {handle,actor,doors,exit,sign,axis,proof,scope,mount,rawOpen,solids:()=>opts.doorContext.solids(),open(){const ok=handle.authorizeExit(proof);rawOpen();return ok;},block:v=>obstructed=v,invalidate:()=>active=false,hook:v=>hook=v,consumeHook:v=>consumeHook=v,observationHook:v=>observationHook=v,takes:()=>takes,releases:()=>releaseCalls,disposed:()=>disposed};
 }
 for(const axis of ['x','z'])for(const end of ['lo','hi'])test('continuous bounded motion to exact destination '+axis+' '+end,()=>{
  const f=fixture({axis,end}),m=f.handle;assert.equal(m.observeArrival(),null);assert.equal(m.stepExit(1,99),null);f.open();let n=0;
@@ -62,4 +62,14 @@ test('arrival receipt cannot survive invalidated session or closed mount',()=>{
 test('receipt from an old mount cannot affect a replacement',()=>{
  const f=fixture();reachArrival(f);const token=f.handle.issueArrivalReceipt();assert.ok(token);f.handle.close();
  const next=f.mount.open(f.scope);assert.ok(next);assert.equal(next.consumeArrivalReceipt(token),null);assert.equal(f.handle.consumeArrivalReceipt(token),null);next.close();
+});
+
+test('arrival receipt cannot be issued when the scene closes during physical observation',()=>{
+ const f=fixture();reachArrival(f);f.observationHook(()=>f.handle.close());
+ assert.equal(f.handle.issueArrivalReceipt(),null);assert.equal(f.disposed(),1);
+});
+test('arrival receipt cannot be consumed when session invalidates during physical observation',()=>{
+ const f=fixture();reachArrival(f);const token=f.handle.issueArrivalReceipt();assert.ok(token);
+ f.observationHook(f.invalidate);assert.equal(f.handle.consumeArrivalReceipt(token),null);
+ assert.equal(f.disposed(),1);assert.equal(f.handle.consumeArrivalReceipt(token),null);
 });

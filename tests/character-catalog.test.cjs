@@ -16,7 +16,9 @@ test('catalog integrity: counts, ids, files, colours',()=>{
  for(const [id,h] of Object.entries(CAT.hair)){assert.ok(fs.existsSync(path.join(ROOT,'void-runner/assets/models/parts',h.part)),id);assert.ok(BIND.parts[id],id);}
  assert.deepEqual(Object.keys(CAT.bases).sort(),['female','male']);
  for(const [id,l] of Object.entries(CAT.looks)){
-  assert.ok(CAT.bases[l.base]);assert.ok(fs.existsSync(path.join(ROOT,'void-runner/assets/models/crowd',l.model+'.glb')),id);
+  assert.ok(CAT.bases[l.base]);
+  if(l.packed)assert.match(l.model,/^player-meshy-[a-z0-9-]+$/,id);
+  else assert.ok(fs.existsSync(path.join(ROOT,'void-runner/assets/models/crowd',l.model+'.glb')),id);
   if(l.street){assert.deepEqual(l.hairOk,[]);assert.deepEqual(l.accessories,{});assert.deepEqual(l.defaultAccessories,[]);assert.ok(l.topY>1.4&&l.topY<2,id);assert.ok(!l.retired,id);continue;}   // a street figure (one Meshy mesh): its own hair, no extras
   assert.ok(BIND.bodies[l.model],'no bind data for '+id);
   const names=parseGlb(path.join(ROOT,'void-runner/assets/models/crowd',l.model+'.glb')).json.materials.map(m=>m.name);   // runtime mesh names are the material names

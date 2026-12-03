@@ -52,6 +52,7 @@ async function refresh(){
   verifiedUntil=Date.now()+300000;clearTimeout(ownershipTimer);ownershipTimer=setTimeout(()=>{setOwnedGear([]);verifiedUntil=0;},300000);
   clearTimeout(refreshTimer);refreshTimer=setTimeout(()=>{if(epoch===generation&&account.user)run(refresh,true);},240000);
   if(data.developer){const identityEpoch=generation;VoidDevTools.identity((path,body)=>{if(identityEpoch!==generation||!account.user)throw new Error('Sign in again.');return api(path,body);},{uid:account.user?.uid||null});}
+  account.adminWarFlyingStage=Math.max(account.adminWarFlyingStage||0,data.adminWarFlyingStage||0);
   account.revision=data.revision;account.cloud=data.save;account.cloudRetired=data.retired===true;account.savedAt=data.savedAt;account.character=data.character||null;account.appearance=data.appearance||null;saveReady=true;account.profileReady=true;setOwnedGear(data.owned);render();
 }
 function cloudDescription(){if(account.cloudRetired&&!account.cloud)return 'Your earlier cloud campaign was retired in the District reset. Save this journey to start a new one.';return account.cloud?`${account.cloud.completed} deliveries · ${account.cloud.credits.toLocaleString()} CR · ${account.cloud.cleared?.length||0}/12 new missions · ${saveTimeLabel(cloudSaveTime(account))}`:'No cloud save yet.';}
@@ -132,7 +133,7 @@ function receiveIdentity(user){
   lastIdentity=user;
   const epoch=++generation;
   clearTimeout(ownershipTimer);clearTimeout(refreshTimer);clearTimeout(serviceRetryTimer);
-  verifiedUntil=0;account.user=user;account.handle=undefined;account.handleNextChange=null;account.profileReady=false;
+  verifiedUntil=0;account.user=user;account.adminWarFlyingStage=0;account.handle=undefined;account.handleNextChange=null;account.profileReady=false;
   VoidDevTools.identity(null,{uid:user?.uid||null});account.cloud=null;account.character=null;account.appearance=null;account.revision=0;saveReady=false;setOwnedGear([]);render();
   if(!user)return identityWork=Promise.resolve();
   loadHandle().catch(()=>{});
@@ -216,6 +217,13 @@ function requestAction(action){
   else if(action==='cloud-load'&&account.cloud){const restored=C.restore(JSON.stringify(account.cloud));if(!restored){announce(C.isLegacy(account.cloud)?'This cloud save is from before the District reset and has been retired. Your local progress is unchanged.':'This cloud save is incompatible. Your local progress is unchanged.');return;}globalThis.VoidFlightSession?.end();state=restored;save();current=null;VoidMenu.returnTo=null;hud();accountPage();announce('Cloud journey restored.');}
 }
 account.request=requestAction;
+account.advanceAdminWarFlying=async stage=>{
+  const epoch=generation;
+  const result=await api('account/admin-warflying',{stage});
+  if(epoch!==generation)return false;
+  account.adminWarFlyingStage=Math.max(account.adminWarFlyingStage||0,result.stage);
+  return result.notify===true;
+};
 // The Developer tools' SIGN IN bar (21 Nov 2026): a forced token refresh and an account check, without leaving the page; Google's popup only when signed out.
 account.reconfirm=async()=>{
   if(account.user){await account.user.getIdToken(true);await refresh();return true;}

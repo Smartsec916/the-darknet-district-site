@@ -69,6 +69,18 @@ class ApiTests(unittest.TestCase):
         self.stripe=SimpleNamespace(checkout=SimpleNamespace(Session=SimpleNamespace(retrieve=lambda *a,**k:copy.deepcopy(self.session))))
         self.db.collection('vr_checkouts').document('abc').set({'uid':'pilot','price':'price_example','item':'wraith','amount':499,'currency':'usd','live':False})
     def tearDown(self): self.services.stop();self.tx.stop()
+    def test_admin_warflying_dialogue_progress_is_account_scoped_and_monotonic(self):
+        route = '/api/void-runner/account/admin-warflying'
+        self.assertEqual(self.client.post(route, json={'stage': 1}).status_code, 401)
+        for value in [True, 0, 4]:
+            self.assertEqual(self.client.post(route, headers=self.header, json={'stage': value}).status_code, 400)
+        for stage, expected, notify in [(1, 1, False), (2, 2, True), (2, 2, False), (3, 3, False), (1, 3, False)]:
+            response = self.client.post(route, headers=self.header, json={'stage': stage})
+            self.assertEqual(response.get_json(), {'stage': expected, 'notify': notify})
+        account = self.client.get('/api/void-runner/account', headers=self.header).get_json()
+        self.assertEqual(account['adminWarFlyingStage'], 3)
+        self.assertEqual(account['revision'], 0)
+        self.assertIsNone(account['save'])
     def test_companion_voice_requires_developer_and_uses_v4(self):
         route='/api/void-runner/developer/companion-voice'
         body={'voiceId':'abcdefghij1234567890','text':'[excited] Hello!'}

@@ -71,7 +71,7 @@
   const door=leaving?.door,opts={};
   const local=door&&['low-quay','high-quay'].includes(door.quarter);
   if(door){
-   if(!local)opts.quarter=at?.quarter||door.quarter;
+   if(!local){opts.quarter=at?.quarter||door.quarter;opts.checkpointArrival=true;}
    opts.spawn=Array.isArray(at?.spawn)?at.spawn.slice():[door.front[0],1.7,door.front[1]];
    opts.yaw=Array.isArray(at?.spawn)?at.yaw:Math.atan2(-door.n[0],-door.n[1]);
   }
