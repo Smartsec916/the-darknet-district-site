@@ -77555,7 +77555,7 @@
       "spawn"
     ]
   },
-  "revision": "1fa17531fb22eeb5",
+  "revision": "8c4b175d6c8d0bec",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -91265,7 +91265,7 @@
     {
       "source": "void-runner/character-catalog.js",
       "line": 2,
-      "text": "(function(r){r.VoidCharacterCatalog={\"version\":1,\"note\":\"Source of truth for the character creator. Ids only: no file paths are ever accepted from a player or the server. character-catalog.js is generated from this file by tools/assets/build-character-catalog.cjs (a test checks they match). The same file is read by void_runner_api.py to validate appearances. Accessories whose id starts with \\\"gear-\\\" are the cyberpunk gear parts (assets/models/gear): a look lists them with no mesh names because they are separate files skinned to the shared skeleton. None is ever a default.\",\"bases\":{\"male\":{\"label\":\"MALE\",\"height\":1.78,\"eyeHeight\":1.68,\"note\":\"Standard heights in metres. The body is scaled uniformly (never stretched) so its top of head equals this value; eye height places the camera. Change here to retune; nothing else needs editing.\"},\"female\":{\"label\":\"FEMALE\",\"height\":1.66,\"eyeHeight\":1.55}},\"looks\":{\"district-smuggler\":{\"base\":\"male\",\"model\":\"district-smuggler\",\"label\":\"SMUGGLER\",\"preset\":true,\"outfit\":\"district_smuggler.male_casualsuit01\",\"shoes\":\"district_smuggler.shoes03\",\"nativeHair\":\"district_smuggler.short04\",\"accessories\":{\"hat\":[\"district_smuggler.fedora_cocked\"],\"eyewear\":[\"district_smuggler.shades0\"],\"gear-visor\":[],\"gear-collar\":[],\"gear-shoulders\":[],\"gear-chest\":[]},\"defaultAccessories\":[\"hat\",\"eyewear\"],\"hairOk\":[\"short01\",\"short02\",\"short03\",\"short04\",\"bob01\",\"bob02\",\"braid01\",\"long01\",\"ponytail01\"],\"legacy\":{\"gender\":\"male\",\"model\":\"district-smuggler\"},\"body\":\"district_smuggler.body\",\"retired\":true,\"replacedBy\":\"street-casual-m\"},\"hacker-01\":{\"base\":\"male\",\"model\":\"hacker-01\",\"label\":\"NETRUNNER\",\"outfit\":\"hacker_01.male_casualsuit05\",\"shoes\":\"hacker_01.shoes03\",\"nativeHair\":\"hacker_01.short02\",\"accessories\":{\"eyewear\":[\"hacker_01.visor0\"],\"gear-visor\":[],\"gear-collar\":[],\"gear-shoulders\":[],\"gear-chest\":[]},\"defaultAccessories\":[\"eyewear\"],\"hairOk\":[\"short01\",\"short02\",\"short03\",\"short04\",\"bob01\",\"bob02\",\"braid01\",\"long01\",\"ponytail01\"],\"body\":\"hacker_01.body\",\"retired\":true,\"replacedBy\":\"street-hacker\"},\"regular-01\":{\"base\":\"male\",\"model\":\"regular-01\",\"label\":\"WORKER\",\"outfit\":\"regular_01.male_worksuit01\",\"shoes\":\"regular_01.shoes03\",\"nativeHair\":\"regular_01.short03\",\"accessories\":{\"mask\":[\"regular_01.mask0\",\"regular_01.mask0.slit0\",\"regular_01.mask0.slit1\"],\"gear-visor\":[],\"gear-collar\":[],\"gear-shoulders\":[],\"gear-chest\":[]},\"defaultAccessories\":[\"mask\"],\"hairOk\":[\"short01\",\"short02\",\"short03\",\"short04\",\"bob01\",\"bob02\",\"braid01\",\"long01\",\"ponytail01\"],\"body\":\"regular_01.body\",\"retired\":true,\"replacedBy\":\"street-office-m\"},\"vesper-trader\":{\"base\":\"male\",\"model\":\"vesper-trader\",\"label\":\"TRADER\",\"outfit\":\"vesper_trader.male_casualsuit03\",\"shoes\":\"vesper_trader.shoes01\",\"nativeHair\":\"vesper_trader.short02\",\"accessories\":{\"hat\":[\"vesper_trader.fedora01\"],\"mask\":[\"vesper_trader.mask0\"],\"gear-visor\":[],\"gear-collar\":[],\"gear-shoulders\":[],\"gear-chest\":[]},\"defaultAccessories\":[\"hat\"],\"hairOk\":[\"short01\",\"short02\",\"short03\",\"short04\",\"bob01\",\"bob02\",\"braid01\",\"long01\",\"ponytail01\"],\"body\":\"vesper_trader.body\",\"retired\":true,\"replacedBy\":\"street-office-m-warm\"},\"district-resident\":{\"base\":\"female\",\"model\":\"district-resident\",\"label\":\"RESIDENT\",\"preset\":true,\"outfit\":\"district_resident.female_sportsuit01\",\"shoes\":\"district_resident.shoes04\",\"nativeHair\":\"district_resident.braid01\",\"accessories\":{\"mask\":[\"district_resident.mask0\",\"district_resident.mask0.slit0\",\"district_resident.mask0.slit1\"],\"gear-visor\":[],\"gear-collar\":[],\"gear-shoulders\":[],\"gear-chest\":[]},\"defaultAccessories\":[\"mask\"],\"hairOk\":[\"short01\",\"short02\",\"short03\",\"short04\",\"bob01\",\"bob02\",\"braid01\",\"long01\",\"ponytail01\"],\"legacy\":{\"gender\":\"female\",\"model\":\"district-resident\"},\"body\":\"district_resident.body\",\"retired\":true,\"replacedBy\":\"street-casual-f\"},\"ncz-neon\":{\"base\":\"female\",\"model\":\"ncz-neon\",\"label\":\"NEON\",\"outfit\":\"ncz_neon.female_sportsuit01\",\"shoes\":\"ncz_neon.shoes05\",\"nativeHair\":\"ncz_neon.long01\",\"accessories\":{\"collar\":[\"ncz_neon.co",
+      "text": "(function(r){r.VoidCharacterCatalog={\"version\":1,\"note\":\"Source of truth for the character creator. Ids only: no file paths are ever accepted from a player or the server. character-catalog.js is generated from this file by tools/assets/build-character-catalog.cjs (a test checks they match). The same file is read by void_runner_api.py to validate appearances. Accessories whose id starts with \\\"gear-\\\" are the cyberpunk gear parts (assets/models/gear): a look lists them with no mesh names because they are separate files skinned to the shared skeleton. None is ever a default.\",\"bases\":{\"male\":{\"label\":\"MALE\",\"height\":1.78,\"eyeHeight\":1.68,\"note\":\"Standard heights in metres. The body is scaled uniformly (never stretched) so its top of head equals this value; eye height places the camera. Change here to retune; nothing else needs editing.\"},\"female\":{\"label\":\"FEMALE\",\"height\":1.66,\"eyeHeight\":1.55}},\"looks\":{\"player-ivo-kade\":{\"base\":\"male\",\"model\":\"player-meshy-ivo-kade\",\"label\":\"Ivo Kade\",\"group\":\"player\",\"street\":true,\"packed\":true,\"variant\":\"orig\",\"topY\":1.83,\"accessories\":{},\"defaultAccessories\":[],\"hairOk\":[]},\"player-malik-oran\":{\"base\":\"male\",\"model\":\"player-meshy-malik-oran\",\"label\":\"Malik Oran\",\"group\":\"player\",\"street\":true,\"packed\":true,\"variant\":\"orig\",\"topY\":1.88,\"accessories\":{},\"defaultAccessories\":[],\"hairOk\":[]},\"player-kenji-ro\":{\"base\":\"male\",\"model\":\"player-meshy-kenji-ro\",\"label\":\"Kenji Ro\",\"group\":\"player\",\"street\":true,\"packed\":true,\"variant\":\"orig\",\"topY\":1.82,\"accessories\":{},\"defaultAccessories\":[],\"hairOk\":[]},\"player-rafael-sola\":{\"base\":\"male\",\"model\":\"player-meshy-rafael-sola\",\"label\":\"Rafael Sola\",\"group\":\"player\",\"street\":true,\"packed\":true,\"variant\":\"orig\",\"topY\":1.8,\"accessories\":{},\"defaultAccessories\":[],\"hairOk\":[]},\"player-dev-arin\":{\"base\":\"male\",\"model\":\"player-meshy-dev-arin\",\"label\":\"Dev Arin\",\"group\":\"player\",\"street\":true,\"packed\":true,\"variant\":\"orig\",\"topY\":1.88,\"accessories\":{},\"defaultAccessories\":[],\"hairOk\":[]},\"player-alba-serrat\":{\"base\":\"female\",\"model\":\"player-meshy-alba-serrat\",\"label\":\"Alba Serrat\",\"group\":\"player\",\"street\":true,\"packed\":true,\"variant\":\"orig\",\"topY\":1.68,\"accessories\":{},\"defaultAccessories\":[],\"hairOk\":[]},\"player-tamsin-ko\":{\"base\":\"female\",\"model\":\"player-meshy-tamsin-ko\",\"label\":\"Tamsin Ko\",\"group\":\"player\",\"street\":true,\"packed\":true,\"variant\":\"orig\",\"topY\":1.68,\"accessories\":{},\"defaultAccessories\":[],\"hairOk\":[]},\"player-solene-ayo\":{\"base\":\"female\",\"model\":\"player-meshy-solene-ayo\",\"label\":\"Solene Ayo\",\"group\":\"player\",\"street\":true,\"packed\":true,\"variant\":\"orig\",\"topY\":1.75,\"accessories\":{},\"defaultAccessories\":[],\"hairOk\":[]},\"player-noor-basri\":{\"base\":\"female\",\"model\":\"player-meshy-noor-basri\",\"label\":\"Noor Basri\",\"group\":\"player\",\"street\":true,\"packed\":true,\"variant\":\"orig\",\"topY\":1.7,\"accessories\":{},\"defaultAccessories\":[],\"hairOk\":[]},\"player-freya-linn\":{\"base\":\"female\",\"model\":\"player-meshy-freya-linn\",\"label\":\"Freya Linn\",\"group\":\"player\",\"street\":true,\"packed\":true,\"variant\":\"orig\",\"topY\":1.72,\"accessories\":{},\"defaultAccessories\":[],\"hairOk\":[]},\"district-smuggler\":{\"base\":\"male\",\"model\":\"district-smuggler\",\"label\":\"SMUGGLER\",\"preset\":true,\"outfit\":\"district_smuggler.male_casualsuit01\",\"shoes\":\"district_smuggler.shoes03\",\"nativeHair\":\"district_smuggler.short04\",\"accessories\":{\"hat\":[\"district_smuggler.fedora_cocked\"],\"eyewear\":[\"district_smuggler.shades0\"],\"gear-visor\":[],\"gear-collar\":[],\"gear-shoulders\":[],\"gear-chest\":[]},\"defaultAccessories\":[\"hat\",\"eyewear\"],\"hairOk\":[\"short01\",\"short02\",\"short03\",\"short04\",\"bob01\",\"bob02\",\"braid01\",\"long01\",\"ponytail01\"],\"legacy\":{\"gender\":\"male\",\"model\":\"district-smuggler\"},\"body\":\"district_smuggler.body\",\"retired\":true,\"replacedBy\":\"street-casual-m\"},\"hacker-01\":{\"base\":\"male\",\"model\":\"hacker-01\",\"label\":\"NETRUNNER\",\"outfit\":\"hacker_01.male_casualsuit05\",\"shoes\":\"hacker_01.shoes03\",\"nativeHair\":\"hacker_01.short02\",\"accessories\":{\"eyewear\":[\"hacker_01.visor0\"],\"gear-visor\":[],\"gear-collar\":[],\"gear",
       "kind": "source-reference"
     },
     {
@@ -97636,31 +97636,31 @@
     },
     {
       "source": "void-runner/outskirts-range.js",
-      "line": 56,
-      "text": "if(!second){say('city',()=>{remember('met');finish();});return;}",
+      "line": 59,
+      "text": "if(!second){say('city',()=>{flags.rangeLookoutCityCount=root.VoidWarFlyingSellers.completedMain(state,root.VoidMainStory.NUMBERS).length;remember('met');finish();});return;}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/outskirts-range.js",
-      "line": 57,
+      "line": 60,
       "text": "const respond=(pool,stage)=>say(pool,()=>{remember(stage);finish();});",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/outskirts-range.js",
-      "line": 58,
+      "line": 61,
       "text": "root.VoidFactionAsk([{who,text:pick('outskirts')}],[",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/outskirts-range.js",
-      "line": 67,
+      "line": 70,
       "text": "if((typeof speech!=='undefined'&&speech)||state.story.flags.rangeLookout!=='leading'||root.VoidModules.visit?.inst?.key!==checkpoint.key)return;",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/outskirts-range.js",
-      "line": 74,
+      "line": 77,
       "text": "if(root.VoidModules.moduleAt(wl,walker.x,walker.z)==='gallery'){characters[who]={name:'Salvage lookout',role:'THE OUTSKIRTS'};say('arrival',()=>{remember('arrived');resumeWalking();});}",
       "kind": "source-reference"
     },
@@ -100180,7 +100180,7 @@
     },
     {
       "source": "void-runner/warflying-sellers.js",
-      "line": 63,
+      "line": 74,
       "text": "const line=s=>({who,text:s.replace(/^\\[[^\\]]+\\]\\s*/,'')});",
       "kind": "source-reference"
     },
@@ -100507,12 +100507,12 @@
     "void-runner/catalog-shop.js": "515cec09499bea9b9d9aaffb9b6f03ff8684bcea24d825d85cf70d711c118077",
     "void-runner/chance-crossing.js": "9537b3ac79687f7ae96d5a8520ac431fe0ba2c401cb25010763eadb6733bc19b",
     "void-runner/chance-encounter-editor.js": "99ef3101a17bcc9843c0f80d2a1870b6792f51b9dfbafc44c99c8b18397efa2e",
-    "void-runner/chance-encounter-game.js": "23643a01c75383670ace27976abf60485647b00599d46f10010f26c760ff242b",
+    "void-runner/chance-encounter-game.js": "da1eef3e7da2ec39080f190e4eb043a9dfca2c3c5e4fe465efc1e0039473ecf9",
     "void-runner/chance-encounter.js": "d252f0134eb1d6fdb4c8691ba853dca2b1ad8cb06b7734c1b8fc3af6d2978740",
     "void-runner/character-appearance.js": "ca0215d4a126e1964ea6d217e2eff83af987306a73f5586e5780389d21afe8a9",
-    "void-runner/character-assembler.js": "428de97795e2d6dd0add2a0cb608b262da8ec906459076dcf67f29e85cc2e42c",
-    "void-runner/character-catalog.js": "fcae3cf68e6facdb3aeaf521e27f2d336ed939f8a7eef386b72e2924b9b05057",
-    "void-runner/character-creator.js": "9e83fe0a3d9d17fb8bfdc80320486d8ea2a74ea567d5dbd1837e385407f26b33",
+    "void-runner/character-assembler.js": "f767aeba9246cfa668243356e9a81d70c349275a438539cd541c81771c2a261f",
+    "void-runner/character-catalog.js": "338549a049498fed9221265fe94b0100445cbb2f17f8cdc40a077057b70b1e5d",
+    "void-runner/character-creator.js": "a942efa8e6797848f2c5ea4957d6010d842b6680bc65a73e10de58e53e91af15",
     "void-runner/character-finish.js": "4fc7c0c8dd611061b6664284fe9dbee2708169cf01147e4db9afc0cb6a40908d",
     "void-runner/character-fit.js": "ee63772c43aa17513e8325b03ee8fee759e3fbf2407fa9adc3912921a6efcbc9",
     "void-runner/cinematic-editor.js": "8146a792526d5f8108dbdb4df496f8f35e9a1aaa9bbfea9ce885e524ee3d32bb",
@@ -100684,7 +100684,7 @@
     "void-runner/ncz-industrial.js": "467a551c3cf17a9d3eeebebae7f4d8b907d55060463d47c33ef97bc04ed2b721",
     "void-runner/ncz-nightclub.js": "63a2505c36a83f4887757ffd3a123691bf2ad0431703288428397186bcc40537",
     "void-runner/ncz-nightlife.js": "cbdf405a66688c0f67da12e4fa3d246de3fbbd35449768875ad36af6a6874987",
-    "void-runner/ncz-outskirts-life.js": "65be84d3c881f20bcded13b5492986e413b2e351e79fa93245903671fd500d70",
+    "void-runner/ncz-outskirts-life.js": "6d7976ff5655a62ac39cca452661744c1a5c408c356f6a0a938216ed64dfdec9",
     "void-runner/ncz-quarters.js": "d24496bdbf4953c350bcbf3f1642df353782a26b5c562c97aae49ab065bcb45b",
     "void-runner/ncz-rooftop-signs.js": "c9f7ed074eec8ef818999e1e359a36d2378907fab0b57c9b0623575655f619f1",
     "void-runner/ncz-street-glow.js": "08f704732726789a8373078904d8250827715b442750e1f69da992b78195354f",
@@ -100723,7 +100723,7 @@
     "void-runner/opening-scene.js": "a7154626bc686cab0f619735d9eed493d12a1e3c67ae1e55f32e929c66b8c623",
     "void-runner/ordnance.js": "058611efdb6a6db1ea6a10da24c0362207cc447c29c47642c61c58eac236b8f3",
     "void-runner/outskirts-range-lines.js": "943202529a7dc0d424c8ca668cc812231e5befd3889504e3c00dcda922075fbc",
-    "void-runner/outskirts-range.js": "5c7c12200f0b42d44ae866d329f13977e7a2d302dea9e02c976ab010e3bc4cc3",
+    "void-runner/outskirts-range.js": "cd1ce6fe3cb2994a026423763f0062d9a803633921347c2d076e987941fd44d6",
     "void-runner/pawn-shop.js": "88eef96f4d1f0506fb51ec3f54b74d7f27c7bfbd97307d2ce9d97ce070c58823",
     "void-runner/personal-device.js": "6b5ffa8b2f0f1dc000ed1b1b37f066103e936b0771d5309517ec658368281be8",
     "void-runner/personal-hud.js": "a9126fc52339462d86eb60228b6fbfe96deb02b57df991b13e57514b486d6be5",
@@ -100826,7 +100826,7 @@
     "void-runner/warflying-board.js": "38e3f8bd2f2619a8c847785517603ca24ba1a56a2950a65782b46aeb51ea0c5b",
     "void-runner/warflying-scan.js": "fdc27d22d70c12827d9deeac5ac751edb09699c81a99dd31cf3375d175654797",
     "void-runner/warflying-scanner.js": "5f5a1b1e77bf630a4192a362eac66297d9a830d54f9fe866b90d308b48d441d1",
-    "void-runner/warflying-sellers.js": "8575a054d61dd2ae725ecc0bc69f1af68be61f344ef266ccda324e5e08778171",
+    "void-runner/warflying-sellers.js": "7d795ba11d680d2ce2e09238eb7ddc01767ad51f399be93fba3258839d3c548a",
     "void-runner/warflying.js": "7add42c8589a85f55ed0e9437c3feab0b69c34be7a459da0414dc678e2e68b30",
     "void-runner/warp.js": "126f7b6704b56d0fa405ae43f43898a49e1eacb38e55008f4a3cc2c382163726",
     "void-runner/world-integration.js": "a71e6c0231b961bc0ba405efc490c80cadc6587c966a76029c6727b00f307fcf",
