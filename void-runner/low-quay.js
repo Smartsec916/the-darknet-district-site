@@ -141,7 +141,7 @@
   ...TERMINAL_AT.map((t,i)=>({id:'quay-terminal-'+i,label:'ACCESS BERTH TERMINAL',position:[t.x-1.3,1.7,t.z],action:'quay-terminal',berth:i,range:2.6})),
   {id:'quay-train-pad',label:'BOARD TO LOW QUAY',position:ramps.prompt(ramps.pad),boardingWaypoint:ramps.waypoint(ramps.pad),action:'quay-train',at:'pad',range:3.2},
   {id:'quay-train-city',label:'BOARD TO LOW QUAY SPACE PORT',position:ramps.prompt(ramps.city),boardingWaypoint:ramps.waypoint(ramps.city),action:'quay-train',at:'city',range:3.2},
-  ...(court()?.interactions()||[]),...(root.VoidApartments?.streetPrompts?.(ID)||[])];
+  ...(court()?.interactions()||[]),...(court()?[court().barInteraction()]:[]),...(root.VoidApartments?.streetPrompts?.(ID)||[])];
  function layout(){return {id:'planet-'+ID,location:ID,name:'LOW QUAY / STALE',kind:'planet',planet:ID,mapSpace:ID,bounds:BOUNDS.slice(),spawn:SPAWN.slice(),yaw:0,color:'#5fb4c8',ship:'starter',solids:solids(),interactions:interactions(),signs:[]};}
  const MAP_BOUNDS=[YARD.x0-2,EAST_EDGE+2,Z.padA-12,Z.cityB+12];
  function mapModel(){
@@ -440,7 +440,7 @@
   const ZL={pad:[[[33,19,-398],'#ffa640',1.5,75],[[-36,19,-440],'#ffa640',1.3,70],[[-10.5,3.4,stz],'#ff8a30',1,26],[[-1,4.1,stz],'#3a9cff',.7,24],[[-4,9,-423],'#ff9a3c',1,60],[[9,4,-300],'#ff9a3c',.8,45]],
    hall:[[[-9,4.4,262],'#ff9a3c',1,24],[[-9,4.4,288],'#ff9a3c',1,24],[[10,4.4,262],'#3a9cff',.7,22],[[10,4.4,290],'#3a9cff',.7,22],[[-8,6,310],'#ff7a22',1,20],[[9,5,200],'#ff7a22',.5,30]],
    // the food court and the main walk's north end (low-quay-court.js)
-   court:[[[-29,CITY_Y+3.4,440],SIDE_LIGHT.west.wash,2.2,18],[[15,CITY_Y+3.4,440],SIDE_LIGHT.east.wash,2.2,18],[[-7,CITY_Y+3.4,453],'#ffae5c',1.4,16],[[-15,CITY_Y+6.5,430],'#9a4dff',1.1,20],[[3,CITY_Y+6.5,444],'#ff7a3a',1.1,20],[[-7,CITY_Y+3,404],'#b0156e',.9,14]],
+   court:[[[-29,CITY_Y+3.4,440],SIDE_LIGHT.west.wash,2.2,18],[[15,CITY_Y+3.4,440],SIDE_LIGHT.east.wash,2.2,18],(court()?[[AXIS,CITY_Y+court().U+2,court().BAR.z],'#9a43ff',1.5,9]:[[-7,CITY_Y+3.4,453],'#ffae5c',1.4,16]),[[-15,CITY_Y+6.5,430],'#9a4dff',1.1,20],[[3,CITY_Y+6.5,444],'#ff7a3a',1.1,20],[[-7,CITY_Y+3,404],'#b0156e',.9,14]],
    // the city: the stairs' top, the main walk, a side passage each side (blue west, pink east, after the light strips) and the canal on both sides
    city:[[[-7,CITY_Y+3,322],'#ff8a30',1,24],[[AXIS,CITY_Y+5,372],'#c5c5c5',.45,25],[[WALK.x0+.7,CITY_Y+3.2,375],SIDE_LIGHT.west.wash,1.35,20],[[WALK.x1-.7,CITY_Y+3.2,375],SIDE_LIGHT.east.wash,1.35,20],[[-59,CITY_Y+3,400],'#25c9c2',.8,32],[[45,CITY_Y+3,400],'#25c9c2',.8,32]]};
   ZL.freight=[

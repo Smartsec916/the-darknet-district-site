@@ -127,9 +127,16 @@
   /* Prepared early (prepare(), 17 Nov 2026): the street's loading screen builds the club, so the build and its shaders are not paid in the middle of a walk.
      It stays hidden (shutter shut, nothing drawn, no lights) until the player first comes within 70 m, exactly as when it was built there. */
   let shown=false,loading=null;
+  let barRoom=null;
+  function furnishBar(){
+   barRoom=new B.TransformNode('null-bar-room',scene);barRoom.parent=built||parent;
+   const workLight=new B.SpotLight('null-bar-task-light',new B.Vector3(BUILT.bar.x,2.65,-50.75),new B.Vector3(0,-.6,1),1.6,2,scene);
+   workLight.parent=barRoom;workLight.diffuse=B.Color3.FromHexString('#ecd5bf');workLight.range=4;workLight.intensity=3.2;workLight.renderPriority=2;
+   const anchor=barRoom;import('./district-service-bar.mjs').then(m=>m.mountBar(B,scene,anchor,'null',BUILT.bar.x,0,-50.15)).catch(e=>console.warn('[NULL bar]',e));
+  }
   const rootOf=()=>built||model;
-  function reveal(){if(shown||state.phase!=='ready')return;shown=true;rootOf()?.setEnabled(true);setOpen(true);}
-  function hold(){if(!shown)rootOf()?.setEnabled(false);}
+  function reveal(){if(shown||state.phase!=='ready')return;shown=true;rootOf()?.setEnabled(true);barRoom?.setEnabled(true);setOpen(true);}
+  function hold(){if(!shown){rootOf()?.setEnabled(false);barRoom?.setEnabled(false);}}
   function load(){if(!loading)loading=load_().finally(()=>{loading=null;});return loading;}
   async function load_(){
    if(state.phase==='loading'||state.phase==='ready'||state.phase==='failed')return;state.phase='loading';
@@ -145,7 +152,7 @@
     // Placed; now the parts that never move again are frozen (the cut above needed them unplaced).
     model.computeWorldMatrix(true);
     for(const mesh of model.getChildMeshes(false)){mesh.computeWorldMatrix(true);{const n=mesh.name.slice(ID.length+1);if(!/^(Box538|head_|_light|lightcone|ball)/.test(n)&&!mesh.parent?.name?.match(/Box538|head_|_light/))mesh.freezeWorldMatrix();}}
-    placeBeams();state.phase='ready';state.loads++;hold();
+    furnishBar();people.push({id:'bartender',x:BUILT.bar.x,z:-49.34,yaw:Math.PI,clips:['idle'],plain:true});placeBeams();state.phase='ready';state.loads++;hold();
    }catch(error){
     // The purchased model is not published here: the club is built in code instead, in the same hall, round the same furniture.
     try{if(disposed)return;buildOwn();placeBeams();state.phase='ready';state.variant='built';state.loads++;state.error=null;staff(0,false);hold();}
@@ -155,7 +162,7 @@
      the people: dancers, the DJ, a bartender, the door staff, guests. Everything is added to `built` and removed with the club. */
   let built=null,floorTex=null,people=[],looksAsked=false,screenTex=null;
   function buildOwn(){
-   const root0=new B.TransformNode('ncz-null',scene);root0.parent=parent;built=root0;const all=[];
+   const root0=new B.TransformNode('ncz-null',scene);root0.parent=parent;built=root0;furnishBar();const all=[];
    const M=(name,hex,em)=>{const m=new B.StandardMaterial('ncz-null-'+name,scene);m.diffuseColor=B.Color3.FromHexString(hex);m.specularColor=new B.Color3(.18,.18,.22);if(em)m.emissiveColor=B.Color3.FromHexString(em);own.push(m);return m;};
    const G=(name,hex,k=1)=>{const m=new B.StandardMaterial('ncz-null-'+name,scene);m.diffuseColor=B.Color3.Black();m.specularColor=B.Color3.Black();m.emissiveColor=B.Color3.FromHexString(hex).scale(k);m.disableLighting=true;own.push(m);return m;};
    const put=(mesh,mat,x,y,z,detail)=>{mesh.material=mat;mesh.parent=root0;mesh.position.set(x,y,z);mesh.isPickable=false;all.push(mesh);if(detail)interior.push(mesh);return mesh;};
@@ -188,7 +195,7 @@
    const nm=new B.StandardMaterial('ncz-null-name',scene);nm.diffuseColor=B.Color3.Black();nm.specularColor=B.Color3.Black();nm.emissiveTexture=nt;nm.opacityTexture=nt;nm.disableLighting=true;nm.backFaceCulling=false;own.push(nm);
    const name=put(B.MeshBuilder.CreatePlane('ncz-null-name',{width:5,height:1.9},scene),nm,x1-.25,5,cz);name.rotation.y=Math.PI/2;
    // the bar on the north wall: counter, lit front, back shelf of bottles
-   const bar=BUILT.solid[0],bw=bar.x1-bar.x0,bx=(bar.x0+bar.x1)/2;box('bar',bw,1.1,.7,bx,.55,-50.15,trimM);box('bar-top',bw+.1,.05,.8,bx,1.12,-50.15,darkM);box('bar-front',bw,.5,.03,bx,.5,-50.52,blu);
+   const bar=BUILT.solid[0],bw=bar.x1-bar.x0,bx=(bar.x0+bar.x1)/2;
    box('bar-shelf',bw,2.2,.25,bx,1.9,z1-.2,darkM);for(let k=0;k<3;k++)box('bar-shelf-light',bw-.3,.04,.05,bx,1.3+k*.6,z1-.34,k%2?hot:ice);
    for(let i=0;i<16;i++)box('bottle',.09,.3,.09,bar.x0+.4+i*.41,1.5+(i%3)*.6,z1-.38,[amb,ice,hot,vio][i%4],true);for(let i=0;i<5;i++)box('stool',.36,.74,.36,bar.x0+.9+i*1.25,.37,-51.15,darkM,true);
    // the VIP corner on the south wall: a low riser, a long sofa, a lit table, rope posts
@@ -271,8 +278,8 @@
    pairBuild();pairTick(dt,near);
    people.forEach((p,i)=>{
     if(!p.node){const want=p.clips[0],order=[...CAST.slice(i%CAST.length),...CAST.slice(0,i%CAST.length)].filter(c=>!(p.plain&&SUITED.includes(c)));let node=null,look=null,clip=null;
-     for(const c of order){if(clipsOf(c).includes(want)&&(node=assets.instance('crowd:'+c,built))){look=c;clip=want;break;}}
-     if(!node&&clock>14)for(const c of order){if((node=assets.instance('crowd:'+c,built))){look=c;clip=p.clips.find(k=>clipsOf(c).includes(k))||'idle';break;}}
+     for(const c of order){if(clipsOf(c).includes(want)&&(node=assets.instance('crowd:'+c,built||barRoom))){look=c;clip=want;break;}}
+     if(!node&&clock>14)for(const c of order){if((node=assets.instance('crowd:'+c,built||barRoom))){look=c;clip=p.clips.find(k=>clipsOf(c).includes(k))||'idle';break;}}
      if(!node)return;root.VoidCrowd?.dress?.(node,look,p.id);p.node=node;p.look=look;p.clip=clip;p.anim=root.VoidCrowd?.animate?.(node,look,clip);node.position.set(p.x,0,p.z);node.rotation.y=p.yaw;node.metadata={...node.metadata,crowd:look,club:p.id};return;}
     if(p.node.isEnabled()!==near)p.node.setEnabled(near);if(!near)return;
     // Dancers without a dance of their own still move with the beat: a small bounce and sway.
@@ -284,7 +291,7 @@
   }
   function unload(){
    if(built)return;   // the code-built club stays for the visit: it is small, and there is nothing to download again
-   if(!model)return;setOpen(false);const gone=new Set(model.getChildMeshes(false));for(const l of excluded)l.excludedMeshes=l.excludedMeshes.filter(m=>!gone.has(m));excluded=[];for(const l of lights)l.dispose();lights=[];for(const b of beams)b.pivot.dispose(false,true);beams=[];for(const o of own)o.dispose();own=[];fade=null;cones=[];interior=[];ball=null;
+   if(!model)return;for(const p of people){p.anim?.dispose?.();p.node?.dispose?.();}people=[];barRoom?.dispose();barRoom=null;looksAsked=false;setOpen(false);const gone=new Set(model.getChildMeshes(false));for(const l of excluded)l.excludedMeshes=l.excludedMeshes.filter(m=>!gone.has(m));excluded=[];for(const l of lights)l.dispose();lights=[];for(const b of beams)b.pivot.dispose(false,true);beams=[];for(const o of own)o.dispose();own=[];fade=null;cones=[];interior=[];ball=null;
    model.dispose(false,true);model=null;assets.unload(ID);state.phase='idle';state.unloads++;shown=false;}
 
   function tick(cam,dt,time){
