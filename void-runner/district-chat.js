@@ -9,13 +9,16 @@
  let lines=[],seq=0,unread=0,viewing=false,note='',rp=null,unsub=null,booted=false,tick=0;
  const subs=new Set();
  const emit=()=>{for(const fn of subs)try{fn();}catch{}};
- const inRoom=()=>typeof mode!=='undefined'&&mode==='walking'&&typeof walkingLocation!=='undefined'&&walkingLocation?.id==='neochinatown'&&walkingLocation.area==='interior';
+ // Anywhere the player is on foot in a shared place (the District, the streets, the practice lobby, other places): the hub's chat is per room, so the shortcut
+ // follows the connection instead of naming one room (live-site audit, 3 Dec 2026: Enter did nothing in the Outskirts practice lobby although chat worked there).
+ const inRoom=()=>typeof mode!=='undefined'&&mode==='walking'&&typeof walkingLocation!=='undefined'&&!!walkingLocation;
 
  function add(kind,name,text,id,at){
   at=Number.isFinite(at)?at:Date.now();
   // the hub never replays or repeats a line, but a repeated delivery (a re-subscribed listener, a reconnect) must never show twice
   if(kind==='chat'||kind==='me'){const key=id+'|'+at+'|'+text;for(let i=lines.length-1;i>=0&&i>=lines.length-30;i--)if(lines[i].key===key)return false;lines.push({seq:++seq,kind,name,text,at,key});}
-  else lines.push({seq:++seq,kind,name,text,at});
+  else{const last=lines[lines.length-1];if(kind==='sys'&&last&&last.kind==='sys'&&last.text===text)return false;   // moving between rooms reconnects: one notice, not one per room
+   lines.push({seq:++seq,kind,name,text,at});}
   if(lines.length>KEEP)lines.shift();
   if(kind==='chat'&&!viewing)unread++;   // only other people's messages, and only while the player is not looking at the chat
   emit();return true;
@@ -50,7 +53,8 @@
  addEventListener('keydown',e=>{
   if(e.key!=='Enter'||e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;
   if(!rp?.connected||!inRoom()||root.VoidCharacterCreator?.isOpen||root.VoidPersonalDevice?.isOpen)return;
-  if(/INPUT|TEXTAREA|SELECT|BUTTON/.test(e.target?.tagName||''))return;
+  // a focused control keeps Enter; a button that is no longer on screen (a closed overlay's) does not swallow it
+  {const el=e.target,tag=el?.tagName||'';if(/INPUT|TEXTAREA|SELECT/.test(tag)||(tag==='BUTTON'&&el.offsetParent!==null))return;}
   if(!rp.features.chat){note='Chat needs a registered account.';emit();}
   e.preventDefault();root.VoidPersonalDevice?.openApp?.('messages','chat',{focus:true});
  },true);

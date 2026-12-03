@@ -347,10 +347,22 @@
   const css=document.createElement('style');css.textContent='#mp-chip{position:fixed;left:32px;top:58px;z-index:130;max-width:min(34rem,70vw);padding:5px 10px;border:1px solid #2b5560;background:rgba(3,9,15,.82);color:#9fd0d6;font:11px/1.35 ui-monospace,Consolas,monospace;letter-spacing:.09em;text-align:left;cursor:default}#mp-chip[hidden]{display:none}#mp-chip::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:8px;background:#ffb347}#mp-chip.on{border-color:#2fd3a0;color:#d9fff2}#mp-chip.on::before{background:#3dffb0;box-shadow:0 0 8px #3dffb0}#mp-chip.wait::before{background:#5ff2ff}#mp-chip.act{cursor:pointer}#mp-chip.act:hover{border-color:#fff}';document.head.appendChild(css);
   const chip=document.createElement('button');chip.type='button';chip.id='mp-chip';chip.hidden=true;chip.setAttribute('aria-live','polite');document.body.appendChild(chip);let action='',shown='';
   chip.addEventListener('click',()=>{if(action==='account')root.VoidAccount?.request('account-game');else if(action==='auth-retry')root.VoidAccount?.request('auth-retry');else if(action==='people')root.VoidPersonalDevice?.openApp?.('messages','players');else if(action==='character')root.VoidCharacterCreator?.open?.({context:'multiplayer-setup'});else if(action==='reconnect'){boot();root.VoidRemotePlayers?.reconnect();}else if(action==='menu'&&typeof openGameMenu==='function'&&mode==='walking')openGameMenu();chip.blur();});
-  setInterval(()=>{let inside=false;try{inside=typeof walker!=='undefined'&&!!walker&&walkingLocation?.id==='neochinatown'&&walkingLocation.area==='interior'&&['walking','pod-waking'].includes(mode);}catch{}
+  // Inside the District the chip always says where the player stands (online, solo and why). Elsewhere (the streets, the practice lobby, other places) it shows only
+  // while the player is really connected: live-site audit, 3 Dec 2026, two players shared the Outskirts practice lobby with nothing on screen saying so.
+  setInterval(()=>{let inside=false;try{const walk=typeof walker!=='undefined'&&!!walker&&['walking','pod-waking'].includes(mode);inside=walk&&(walkingLocation?.id==='neochinatown'&&walkingLocation.area==='interior'||(mode==='walking'&&root.VoidRemotePlayers?.status==='in'));}catch{}
    if(!inside){if(!chip.hidden)chip.hidden=true;return;}const [text,kind,act]=chipState();action=act;if(chip.hidden)chip.hidden=false;if(shown!==text+kind+act){shown=text+kind+act;chip.textContent=text;chip.className=kind+(act?' act':'');}},500);
  }
  if(typeof document!=='undefined'&&document.body)installChip();
  if(allowed(root.location,root.localStorage))boot();
  installMenu();
+ // The hub's free host sleeps when nobody is connected and takes most of a minute to wake (measured 46 s on 3 Dec 2026). A signed-in player on the main menu
+ // is about to need it, so ask for its health page once: by the time they walk in, it is awake. Costs one small request; never sent for a signed-out visitor,
+ // on a local page, or with multiplayer switched off.
+ function prewarm(){
+  if(isLocalPage||typeof fetch!=='function'||!allowed(root.location,root.localStorage))return;
+  let tries=0;const t=setInterval(()=>{const a=root.VoidAccount;
+   if(a?.user&&!a.user.isAnonymous){clearInterval(t);try{fetch(LIVE_HUB.replace(/^wss:/,'https:')+'/health',{mode:'no-cors',cache:'no-store'}).catch(()=>{});}catch{}}
+   else if(++tries>20)clearInterval(t);},1500);
+ }
+ if(typeof document!=='undefined')prewarm();
 })(globalThis);

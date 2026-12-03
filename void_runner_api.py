@@ -239,7 +239,13 @@ def product(stripe, item):
 @api.get('/catalog')
 def catalog():
     services()
-    stripe = payment_service()
+    # A store that is not open is an ordinary answer, not a server fault: the menu asks on every load (live-site audit, 3 Dec 2026).
+    try:
+        stripe = payment_service()
+    except ApiError as closed:
+        if closed.status != 503:
+            raise
+        return jsonify(products=[], testMode=False, open=False)
     products = []
     for item in ITEMS:
         if os.getenv('VOID_PRICE_' + item.upper()):

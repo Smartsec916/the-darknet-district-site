@@ -10,7 +10,8 @@ function texture(path,lazy=false){
  img.fetchPriority=['cockpit-kestrel.png','station.png','vesper-people.png'].includes(path)?'high':'low';
  img.decoding='async';img.load=()=>{if(!img.src)img.src=url;return img.ready;};textureCache.set(path,img);if(!lazy)img.load();return img;
 }
-for (const id of Object.keys(C.stations)) skyboxes[id] = texture('sky-' + id + '.png',true);
+// Each sky is downloaded the first time something asks for it (it used to be requested at startup for Meridian, 2.2 MB, whether or not the player ever flies there).
+for (const id of Object.keys(C.stations)) { const img = texture('sky-' + id + '.png',true); Object.defineProperty(skyboxes, id, { enumerable: true, get() { img.load(); return img; } }); }
 const stationTexture = texture('station.png',true);
 const keplerStationTexture = texture('station-kepler.png',true);
 const rusthavenStationTexture = texture('station-rusthaven.png',true);

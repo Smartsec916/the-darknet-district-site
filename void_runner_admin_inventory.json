@@ -69231,7 +69231,7 @@
       "spawn"
     ]
   },
-  "revision": "65bfd64910093c47",
+  "revision": "7f8805a72f7a0ca0",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -83324,13 +83324,13 @@
     },
     {
       "source": "void-runner/district-chat.js",
-      "line": 33,
+      "line": 36,
       "text": "if(!rp)return {ok:false,text:'Not connected right now.'};",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/district-chat.js",
-      "line": 34,
+      "line": 37,
       "text": "if(t[0]!=='/')return rp.sendChat(t)?{ok:true}:{ok:false,text:'Not connected right now.'};",
       "kind": "source-reference"
     },
@@ -91976,7 +91976,7 @@
     },
     {
       "source": "void-runner/world.js",
-      "line": 92,
+      "line": 93,
       "text": "speech=null;scene('');mode='dock';view=tab;clearInput();flightUI(false);hud();",
       "kind": "source-reference"
     },
@@ -92061,7 +92061,7 @@
   ],
   "warnings": [],
   "sources": {
-    "void-runner/account.js": "e3399e7fe554dff3bb2925a2b8a8e0c8feff5569f9bc96435ab89335d26c2da5",
+    "void-runner/account.js": "f92e8508b984cf87e657a0450e05ff058c7249b7e6592331ce6d8a31c9e9f356",
     "void-runner/achievements.js": "5135c8857ba795e90b6151168c44eb1eb2a75b4a27a2a3536827b04aee4cb74f",
     "void-runner/ad-art.js": "95aa9edc5b00507726638fd58694cf0908e54011690a013bdeb3047f7ccd511b",
     "void-runner/ad-screens-data.js": "5b13747bea7f18ff550dbd856d84d262ecc7341ee1bef68a2db446b7f1e44e50",
@@ -92085,7 +92085,7 @@
     "void-runner/balance.js": "5242a74a3d861c5b434054a5256c566edee636f8b12782e931c1ed661b8c5b3c",
     "void-runner/beginner-integration.js": "dc9e0807b340fb5e91e14ed5f84a0ff36469e318447ef67a0d700f0c42c18a19",
     "void-runner/beginner.js": "b7a0e7b500706d75256d9703a46ea22b701094cf585ae0bc45222cf39dacf3e1",
-    "void-runner/bootstrap.js": "d031dac48a60895ea5de7301e3b712e37b99b6093365edd153be8fa6a8ca26dd",
+    "void-runner/bootstrap.js": "07dc069a69623d8a082c2937ddcb75b7384905cec274bb00d18302be79af1c23",
     "void-runner/cache.js": "57b745387df92716ba37cb30cd2d04160e4c14a2054088372db7667ba37f2331",
     "void-runner/camera-feed.js": "8a4ea5acdf6d64790befdcb242b9397f88b04911b68bd5832b2638aba6b5f17e",
     "void-runner/campaign.js": "d824957b22dcf4dd0ab2dca3f17dea2af2bb63b6eb2d945abe54b26013ee9e3f",
@@ -92150,7 +92150,7 @@
     "void-runner/dialogue-phonemes-worker.js": "4d7cf8c09ba835cc775bc3c7bbed98895799127f44cd2afebee6ec93ca9a35e3",
     "void-runner/district-arcade.js": "d87ede7efe30433b77f2bd3db5ae0e44ce7e03714d56e37d5e9f784ca9586208",
     "void-runner/district-area.js": "79c5ecc0b211ae9659e1a27e1fdbda54324c89adaa400fa85d53d1c4e0933a38",
-    "void-runner/district-chat.js": "343251c89f1e226ebbe94bdc52a9cf0daad5ff93885e54ea5033a1617646cbee",
+    "void-runner/district-chat.js": "5d2a807880f66269fb4a9ed675e83fa7f2e430d2f7ecd9d7bfe4fe2430596814",
     "void-runner/district-life.js": "b92cbdc6385eaaab92d7e595482826f44083a157565662f11c443ece346579f1",
     "void-runner/district-map.js": "5c4b9f9f86f111e79ad078c9b95bee66d08e0fa2f4d35e3404a13707c83cf07e",
     "void-runner/district-people.js": "14bc80f15ded29f9dc47f4976387d7866bc6aed60322f2356e7b3865407012d7",
@@ -92189,7 +92189,7 @@
     "void-runner/flight-session-integration.js": "6444e64af9336c2c640abb5d9bb004bc0a3366f3b640b17a46b15885887ab8f1",
     "void-runner/flight-session.js": "1027dd1a11d5c087d2d754f96cfd8ecce8948ace49398ac78aab5efef0e52bfa",
     "void-runner/flight-sfx.js": "9a2ab93df696b792a6a68f2f3a24ef88f5378e4bb575b81ec92595609a9f3aa2",
-    "void-runner/flight-skirmish.js": "6d4f8a03eb2a4feb6e8324e186d1f953723838ba52b35b92859bb63278d81648",
+    "void-runner/flight-skirmish.js": "43e0d06ec8f71bbf7b6150514822e0674896bf61704978a82bbe63e698008bb9",
     "void-runner/footsteps.js": "36154cb1ce32ec09d4b711cd3696a7654b0cab7be800f6354cc80805b18c68e0",
     "void-runner/frame-timing.js": "e8073ded3fd716a217e0770e96d0612e7a36df133723052fe0c5c871fa0acb24",
     "void-runner/game-clock.js": "5c5a091fd542f6fa4a1a9744800deafbe953599ca9f76badb21f22de6eb06536",
@@ -92221,7 +92221,7 @@
     "void-runner/lucky-cat.js": "ffd9366d9a813a05c928d66364ba72ec702d670313dd926ba5e45539b73d1b03",
     "void-runner/main-story.js": "197538ece83d426bdee596c0c4ec03eab34c89dbfcfe392fad59be2e6636143c",
     "void-runner/menu-backdrop.js": "33b1d2c38a2c2f0efc1f2ce8d64d5135180f21ca38e19aa8cbea5b5b8f394e63",
-    "void-runner/menu.js": "f7ba3f114198f900540cfb08ca9dfcaf5ed9b13edc760a420f2118289ecbbec4",
+    "void-runner/menu.js": "5d7517510079d735d0ec48a3c68c96036e6808b77cc5d36a411a085f867dfbc7",
     "void-runner/meridian-art.js": "8c37173337a1b4cfbc9164a5f7c5a62547eb9f93916abb2b9e036b5e2cbeb00b",
     "void-runner/meridian-interior-kit.js": "8ba96cf08df03ca3ae29397f5f71cbb20f4402195c6686ff120320ec81d1f846",
     "void-runner/meridian-interior.js": "a0689f98ce5713e84c4fd36d9ee5147a790837838dca04ca98b1fbc449354b1b",
@@ -92339,7 +92339,7 @@
     "void-runner/relay-radio.js": "bc9a3967eb832f5d5a4d61927de3d5a88f610d23bb274064e90e98fc0761020d",
     "void-runner/relay-screens.js": "64da1a6937cd486085d4d3297d3fbb9c32bb68bba1dc7ce34c3e6c079f3e6aff",
     "void-runner/relay.js": "9d6ddf78aba19d66545431c4eb87d23e974991792851191548039b80f2097b3f",
-    "void-runner/remote-players.js": "fef72f07dd4cde5f7a190d5bd8e26ae162b6067baa422bb8769071a3d3a4ec5d",
+    "void-runner/remote-players.js": "4dd17fc541d090adce18909dbb4abba1f9b62cba98ef95e740ff92b37904c598",
     "void-runner/road-taxi-rules.js": "1b8ff8145d975777eee18b76bffbe971cf42ed5462f0392e6a73ecc81bc4a947",
     "void-runner/road-taxi-van.js": "136e313eadf1ec3112b310e1685f09cf5a7b55e2716b75c0ca20511b518a8f02",
     "void-runner/road-taxi.js": "4e386484bda8d6b5297320510c2fd1183f88e71a46c904c6fce8251bed38e1b6",
@@ -92411,10 +92411,10 @@
     "void-runner/warflying-sellers.js": "dc3e9076d5697b1735461dc25bba296db7f60681809b9628ae1c854be3ffe72e",
     "void-runner/warflying.js": "7add42c8589a85f55ed0e9437c3feab0b69c34be7a459da0414dc678e2e68b30",
     "void-runner/warp.js": "126f7b6704b56d0fa405ae43f43898a49e1eacb38e55008f4a3cc2c382163726",
-    "void-runner/world-integration.js": "9130a9226cc8766455195a5e6a95ae92aae4490c658ae7c7626b4f063b0b80eb",
+    "void-runner/world-integration.js": "a71e6c0231b961bc0ba405efc490c80cadc6587c966a76029c6727b00f307fcf",
     "void-runner/world-map-editor.js": "db3162aec8237e6389f4db8d5b2708f44be80eff22734e2ed7564fc93ee59d5c",
     "void-runner/world-markers.js": "e03ad0912c1b64bdf7beee6a390fb16464bcf79f2feb52c710cfe4de613ccfe3",
-    "void-runner/world.js": "1e3f5748ffeb4f397290ff2e6c1c7f8cfabe6a8e09187094d97f2f769ebcc532",
+    "void-runner/world.js": "e6fd1e1265e19218edc36c4a5ebae8bd649e378f16f2a118518139bdafc03525",
     "void-runner/zen-chat.js": "1e748415af78a2a016abd238ac07b1b94c3521d3881653fa0724352f4e4419ae",
     "void-runner/zone-editor.js": "f28cd8fcbacc6784c44e0633718de00b400ce9d06fcdf81e8b5d5166cc7ff7ef",
     "void-runner/zone-integration.js": "25f9be857aa4751d97a5a61e44e4921436a99f8dece0799eadd492d8e5c66e1a",
