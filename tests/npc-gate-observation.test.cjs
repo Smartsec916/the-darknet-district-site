@@ -820,3 +820,21 @@ test('independent actor retreat waits when a local doorway has duplicate sensors
  assert.equal(w.ctl.actorRetreatStep('iris',inside,.08,2)?.clip,'walk');
  assert.equal(w.ctl.actorGatePinned('iris',node),true);
 });
+
+test('a mounted destination with an open exit does not convert source evidence into crossing clearance',()=>{
+ const f=completedScopedEvidence(),w=f.w,ctl=w.ctl;
+ assert.equal(ctl.peekActorSourceEvidence(f.token),f.events[0]);
+ // Changing the mounted quarter invalidates the source evidence. An open
+ // destination door and an apparent arrival are not independent handoff authority.
+ w.mount(to);
+ const p=point(exit,to),door=w.doors.list.find(d=>d.id===L.doors[exit].id),solid=w.loc.solids.find(s=>s.id===door.id);
+ door.open=.9;solid.open=true;
+ assert.equal(w.observe(p).atDestination,true);
+ assert.equal(w.observe(p).exitOpen,true);
+ assert.equal(ctl.peekActorSourceEvidence(f.token),null);
+ w.mount(from);
+ assert.equal(ctl.peekActorSourceEvidence(f.token),null,'remount cannot revive a stale source proof');
+ assert.equal(f.events.length,1);
+ assert.deepEqual(w.me,{x:125,z:-75});
+ assert.ok(!w.calls.includes('exchange')&&!w.calls.includes('save'));
+});
