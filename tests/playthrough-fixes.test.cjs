@@ -25,13 +25,13 @@ test('in the Port and on the Avenue every gate lane, taxi stop and prompt can be
   for(const p of Q.callPrompts(q))assert.ok(can(p.position[0],p.position[2],.4),q+': '+p.id);}
  const port=street('port'),can=reachable(port,[port.spawn[0],port.spawn[2]]);for(const id of ['board','terminal']){const i=port.interactions.find(x=>x.id===id);assert.ok(can(i.position[0],i.position[2],i.range),'the pad\'s '+id);}
 });
-test('CALL A TAXI: a prompt at the post of each of the seven stops and one by the District\'s door, each on open ground beside its post',()=>{
+test('CALL A TAXI: a prompt at the post of each of the eight stops and one by the District\'s door, each on open ground beside its post',()=>{
  assert.equal(Q.CALL_LABEL,'CALL A TAXI');assert.deepEqual(Q.CALL_POINTS.map(c=>c.id),[...Q.STOPS.map(s=>s.id),'district-door']);
  let n=0;for(const q of Q.IDS){const L=street(q),prompts=L.interactions.filter(i=>i.action==='road-taxi-call');assert.deepEqual(prompts.map(p=>p.id),Q.CALL_POINTS.filter(c=>c.quarter===q).map(c=>'taxi-call-'+c.id),q+' has its own prompts and nobody else\'s');
   for(const p of prompts){n++;assert.equal(p.label,'CALL A TAXI');assert.equal(E.blocked(p.position[0],p.position[2],L),false,p.id+' stands on open ground');
    const c=Q.CALL_POINTS.find(c=>'taxi-call-'+c.id===p.id);assert.ok(Math.hypot(p.position[0]-c.post[0],p.position[2]-c.post[1])<1,'beside its post');assert.ok(Q.inQuarter(q,c.post[0],c.post[1]),p.id+' post is in its quarter');
    for(const o of L.interactions)if(o!==p&&o.action!=='road-taxi-call')assert.ok(Math.hypot(o.position[0]-p.position[0],o.position[2]-p.position[2])>1.5,p.id+' does not sit on top of '+o.id);}}
- assert.equal(n,8);
+ assert.equal(n,9);
  for(const s of Q.STOPS){assert.equal(s.post.length,3);assert.ok(Math.hypot(s.post[0]-s.position[0],s.post[1]-s.position[1])<8,s.id+': the post is at its stop');}
  const d=districtDoor(),door=Q.callPrompts('oldtown').find(p=>p.id==='taxi-call-district-door');assert.ok(Math.hypot(door.position[0]-d[0],door.position[2]-d[2])<5,'a taxi can be called a few steps from the District\'s door');
  assert.equal(N.layout('interior').interactions.some(i=>i.action==='road-taxi-call'),false,'no taxi prompt indoors');assert.equal(N.layout('all').interactions.some(i=>i.action==='road-taxi-call'),false);
@@ -62,7 +62,7 @@ test('the body of every plot that faces a street is kept as a building, not thro
  assert.ok(kept.includes('old-building'),'the plot bodies are on it');assert.match(src,/CreateBox\('old-building'/,'and that is still the name oldBox gives them');
  // what the old rule did: count the street-facing plots of each quarter whose middle is further than the street-detail margin from the quarter (their bodies were dropped)
  const blocks=N.layout('all').solids.filter(s=>/^city-block-/.test(s.id)),open=[...Object.values(N.streets),...Object.values(N.footprints)],near=(x0,x1,z0,z1)=>open.some(([a,b,c,d])=>x0<b&&x1>a&&z0<d&&z1>c);
- for(const q of Q.IDS){let faced=0,lost=0;for(const s of blocks){const [cx,,cz]=s.position,[w,,d]=s.size,X0=cx-w/2,Z0=cz-d/2,nx=Math.ceil(w/12),nz=Math.ceil(d/12),E=.3;
+ for(const q of Q.IDS.filter(id=>!require('../void-runner/ncz-industrial.js').quarters[id])){let faced=0,lost=0;for(const s of blocks){const [cx,,cz]=s.position,[w,,d]=s.size,X0=cx-w/2,Z0=cz-d/2,nx=Math.ceil(w/12),nz=Math.ceil(d/12),E=.3;
    for(let i=0;i<nx;i++)for(let j=0;j<nz;j++){const a=X0+w*i/nx,b=X0+w*(i+1)/nx,c=Z0+d*j/nz,e=Z0+d*(j+1)/nz,mx=(a+b)/2,mz=(c+e)/2;
     if(!(near(a-E,a,c,e)||near(b,b+E,c,e)||near(a,b,c-E,c)||near(a,b,e,e+E))||!Q.keepBuilding(q,mx,mz)||Q.distanceTo(q,mx,mz)>14)continue;faced++;if(!Q.keepDetail(q,mx,mz))lost++;}}
   assert.ok(faced>10,q+' has street-facing plots');assert.ok(lost>faced/2,q+': the street-detail rule would drop most of them ('+lost+' of '+faced+'), which is why their bodies must not go through it');}

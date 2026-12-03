@@ -31,11 +31,12 @@
   // The three quarters and the checkpoints between them (ncz-quarters.js): which quarter a build makes, and the gates' collision.
   const QT=typeof module!=='undefined'?require('./ncz-quarters.js'):root.VoidQuarters;
   const UGM=()=>{try{return typeof module!=='undefined'?require('./ncz-underground.js'):root.VoidUnderground||null;}catch{return null;}};   // the tunnels under the city (ncz-underground.js)
+  const industrial=typeof module!=="undefined"?require("./ncz-industrial.js"):root.VoidIndustrial;
   const CT=typeof module!=='undefined'?require('./ncz-containers.js'):root.VoidContainers;   // The Outskirts' container homes (the owner, 16 Nov 2026)
   const FS=typeof module!=='undefined'?require('./ncz-food-stands.js'):root.VoidFoodStands;
   const DOOR={x:126.9,z:-61.9};
   const toWorld=(x,z)=>[DOOR.x-x,DOOR.z+20-z];
-  const streets={avenue:[2,152,-20,-5],main:[51,71,-124,-20],alley:[71,136,-61.6,-55.5],road:[13,51,-121,-116],passage:[37.5,44,-116,-92],pad:[13,37.5,-106,-86],
+  const streets={avenue:[2,152,-20,-5],main:[51,71,-124,-20],alley:[71,136,-61.6,-55.5],road:[13,51,-121,-116],freightAccess:[5,13,-121,-116],passage:[37.5,44,-116,-92],pad:[13,37.5,-106,-86],
     // City expansion (the owner's brief, 2026-10-27): walkable streets out to three future districts. The neighbourhood above is
     // unchanged; only the avenue's closed ends and the main street's south end now open onto these.
     avenueWest:[-60,2,-20,-5],corporate:[-120,-60,-40,15],avenueEast:[152,200,-20,-5],
@@ -184,6 +185,9 @@
     const l=fullLayout();if(area==='all')return l;
     const keep=area==='interior'?insideSide:i=>!insideSide(i)||ENTRANCE.has(i.id),base={...l,area,solids:l.solids.filter(keep),interactions:l.interactions.filter(keep)};
     // The underground (ncz-underground.js, 20 Nov 2026): its own walls, doors and prompts only; none of the city's.
+    if(area==='street'&&QT.valid(quarter)&&industrial.quarters[quarter]){
+      const w=industrial.layout(quarter),q=industrial.quarters[quarter];return {...base,quarter,quarterName:q.name,spawn:q.spawn.slice(),yaw:q.yaw,solids:[...w.solids,...QT.solids(quarter)],interactions:w.interactions};
+    }
     if(area==='street'&&quarter==='underground'&&UGM()){const U=UGM(),w=U.walking(),Q=QT.QUARTERS.underground;if(w&&Q)return {...base,quarter:'underground',quarterName:Q.name,spawn:Q.spawn.slice(),yaw:Q.yaw,solids:w.solids,interactions:w.interactions.slice(),underground:true};}
     if(area==='street'){const q=QT.valid(quarter),Q=q&&QT.QUARTERS[q],food=FS?.STANDS[q]&&!(q==='port'&&root.VoidPort?.enabled);return Q?{...base,quarter:q,quarterName:Q.name,spawn:Q.spawn.slice(),yaw:Q.yaw,solids:[...base.solids,...QT.solids(q),...(q==='outskirts'&&CT?CT.solids():[]),...(food?FS.solids(q):[])],interactions:[...base.interactions,...(q==='outskirts'?[{id:'range-security',action:'outskirts-range-security',label:'ENTER SECURITY VESTIBULE',position:[103,-1.6,-244],range:1.65}]:[]),...QT.callPrompts(q),...(food?[FS.prompt(q),...FS.seatPrompts(q)]:[])]}:base;}   // callPrompts: CALL A TAXI at every stop's post and by the District's door
     const [x,z]=toWorld(0,22.5);delete base.ship;
@@ -196,6 +200,7 @@
     // QK: the one quarter this street build makes (null: the whole city, as before the quarters). `free` lifts the test for pieces placed by a parent.
     const QK=area==='street'?QT.valid(quarter):null;let free=false;
     // The underground (ncz-underground.js): only the tunnel network is built in its quarter (no city above, no crowd, no weather); the handle has the street's shape.
+    if(industrial.quarters[QK])return industrial.build({scene,parent,quality,instance:modelInstance,quarter:QK});
     if(QK==='underground'&&UGM()){if(root.VoidNeoChinatown)for(const k of ['city','nightclub','booths','podPick','podHover'])root.VoidNeoChinatown[k]=undefined;const h=UGM().build({scene,parent,quality,instance:modelInstance,state});
       if(h){let last=null;const pair=root.VoidStreetPair&&modelInstance?root.VoidStreetPair.start({B:root.BABYLON,scene,parent,quality,where:{scene:'street',quarter:QK}}):null;
         return {bladeWords:[],rooftop:null,wallScreens:[],city:null,nightlife:null,alleyLife:null,streetPair:pair,streetGlow:null,crosswalks:null,backAlleys:null,sight:null,doors:null,etiquette:null,gates:null,adScreens:null,quarter:QK,underground:h,

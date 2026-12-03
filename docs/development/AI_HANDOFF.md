@@ -1,5 +1,15 @@
 # The Darknet District — current AI handoff
 
+## 3 Dec 2026 — NeoChinatown freight district and high-speed rail (local)
+
+Door 35 is apt-road-n-34 at (34, −116). Its access road is 5 m wide and extended west from its former end at x=13 into the F1 foot checkpoint (x=5…13). The new 100 × 102 m freight quarter is west of F1. Its east boundary clears Old Town's southwestern yard. The existing Underground runs beneath the east edge. Quarter selection and location naming distinguish the two floors. R1 at the west edge exchanges the freight quarter for the 45 × 65 m terminal. Both gates use the existing unmanned scan, door, collision and multiplayer systems.
+
+Freight access road is the Old Town taxi drop-off. The Map App shows both checkpoints, the yard, driver office and rail platform. The two sheds have four dock openings, 6 m racks, staged freight and independent staff routes. The apron separates truck parking from the dock line. The service strip south of the sheds allows access along their backs. The northern facades reserve frontage for future doors. Driver check-in is staffed and informational. Future trucking assignments, cargo transfer and external road connections are unimplemented.
+
+Test & Jump To lists both quarters under Servo. Rail station test connection selects an existing quarter and a boarding point for the throwaway session. Production configuration starts empty. Future services use VoidIndustrial.addDestination with id, name, walk, spawn, z and optional quarter/yaw. The destination scene owns its return connection. Both platforms share the head concourse around the buffer stop. No passenger train, timetable or destination city has been authored.
+
+The build reuses NeoChinatown PBR textures, the freight tractor GLB, crowd animation rigs and checkpoint kit. Forklifts, pallet jacks, trailers, cargo and office fittings are modular geometry. Equipment is parked. Each quarter builds its own assets. Small hardware has distance cutoffs, matching parts are thin-instanced, and singleton geometry is merged by material and sector. The local Edge playthrough checked all four gate crossings, driver check-in, three loaded employees and tractors, test boarding, and station disposal. Two Edge clients connected to a local hub with simulated identities verified same-quarter presence and separation. Production multiplayer, headset play and hardware frame-time budgets still need validation.
+
 ## 1 Dec 2026 — High Quay residents and businesses (local)
 
 Mara Argent, Oren Slate and Iona Vale have original Meshy models with locally transferred humanoid rigs and idle, talk, watch and walk clips. Oren wears a black three-piece suit. The sealed models belong in the private asset repository before building Pages. Five returning corporate looks populate the streets. Their talk prompts, names and positions feed the NPC, mission and map editors.

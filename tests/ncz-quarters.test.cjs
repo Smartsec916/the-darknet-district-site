@@ -9,7 +9,7 @@ function reach(L,from,limit=60000){const key=(x,z)=>Math.round(x*2)+':'+Math.rou
 
 test('the streets here are the streets neochinatown.js walks',()=>{for(const k of Object.keys(Q.S))assert.deepEqual(Q.S[k],N.streets[k],k);assert.equal(N.quarters,Q);});
 test('four quarters; the everyday loop (the District, the alley, NULL) is all in Old Town and never meets a checkpoint',()=>{
- assert.deepEqual(Q.IDS,['port','oldtown','avenue','far-south','outskirts','underground']);assert.deepEqual(Object.values(Q.QUARTERS).map(q=>q.name),['The Port','Old Town','The Avenue','Far South','The Outskirts','The Underground']);
+ assert.deepEqual(Q.IDS,['port','oldtown','avenue','far-south','outskirts','underground','industrial','industrial-rail']);assert.deepEqual(Object.values(Q.QUARTERS).map(q=>q.name),['The Port','Old Town','The Avenue','Far South','The Outskirts','The Underground','NeoChinatown Freight District','High-Speed Rail Station']);
  const exit=A.exitSpawn(N).spawn,loop={districtDoor:[exit[0],exit[2]],alley:[100,-58.5],mainStreet:[61,-58.5],nullDoor:[52,-58.5],accessRoad:[30,-118.5]};
  for(const [name,[x,z]] of Object.entries(loop)){assert.equal(Q.quarterAt(x,z),'oldtown',name);assert.equal(Q.laneAt({x,z}),null,name+' is not inside a checkpoint');}
  // and a walker really can get round it with every gate door shut
@@ -32,10 +32,10 @@ test('each quarter is sealed by its gates: with the doors shut nobody walks out 
  assert.equal(N.layout('street').quarter,undefined);assert.ok(!N.layout('street').solids.some(s=>String(s.id).startsWith('gate-')));
 });
 test('the checkpoints of map A: who runs them, what they join, their lanes',()=>{
- const by=Object.fromEntries(Q.GATES.map(g=>[g.id,g]));assert.deepEqual(Q.GATES.map(g=>g.code+' '+g.name),['A1 Port Customs','A2 North Gate','A3 Function Gate','A4 East Gate','A5 South Gate','A6 Far South Gate']);
+ const by=Object.fromEntries(Q.GATES.map(g=>[g.id,g]));assert.deepEqual(Q.GATES.map(g=>g.code+' '+g.name),['A1 Port Customs','A2 North Gate','A3 Function Gate','A4 East Gate','A5 South Gate','A6 Far South Gate','F1 Freight access','R1 Rail security']);
  assert.deepEqual([by.customs.ends.lo.quarter,by.customs.ends.hi.quarter],['oldtown','port']);assert.deepEqual([by.north.ends.lo.quarter,by.north.ends.hi.quarter],['oldtown','avenue']);
  assert.equal(by.function.ends.lo.scene,'corporate');assert.equal(by.function.ends.hi.quarter,'avenue');assert.equal(by.east.ends.hi.scene,'temple');assert.ok(!by.south.shut,'the South Gate is open since Far South');assert.deepEqual([by.south.ends.lo.quarter,by.south.ends.hi.quarter],['far-south','oldtown']);assert.ok(!by['far-south-gate'].shut,'the Far South Gate is live (stage 2)');assert.deepEqual([by['far-south-gate'].ends.lo.quarter,by['far-south-gate'].ends.hi.quarter],['outskirts','far-south']);
- assert.deepEqual(Q.GATES.map(g=>g.guard),['private','private','function','private','private','private']);assert.equal(by['far-south-gate'].sign,'FAR SOUTH GATE');assert.equal(by.south.sign,'SOUTH GATE');
+ assert.deepEqual(Q.GATES.map(g=>g.guard),['private','private','function','private','private','private',null,null]);assert.equal(by['far-south-gate'].sign,'FAR SOUTH GATE');assert.equal(by.south.sign,'SOUTH GATE');
  const kinds=id=>Q.lanesOf(id).map(l=>l.kind).sort().join();assert.equal(kinds('customs'),'bay,foot');assert.equal(kinds('north'),'bay,bay,foot,foot');assert.equal(kinds('function'),'bay,foot','The Function\'s gate is walkable and takes cabs');assert.equal(kinds('east'),'bay,foot','the East Gate is walkable and takes cabs (walkers\' lane added 16 Nov 2026)');assert.equal(kinds('south'),'bay,bay,foot,foot','the South Gate is the North Gate\'s twin: a walkers\' lane on each pavement and two vehicle bays');assert.equal(kinds('far-south-gate'),'foot','the Far South Gate is a PEDESTRIAN vestibule only: one walkers\' lane, no vehicle bay');assert.ok(!Q.lanesOf('far-south-gate').some(l=>l.kind==='bay'));
  for(const l of Q.LANES){const g=Q.gate(l.gate);assert.ok(l.rect[0]>=g.rect[0]-1e-9&&l.rect[1]<=g.rect[1]+1e-9&&l.rect[2]>=g.rect[2]-1e-9&&l.rect[3]<=g.rect[3]+1e-9,l.key+' lies in its gate');
   const c={x:l.mid[0],z:l.mid[1]};assert.equal(Q.laneAt(c).key,l.key);assert.ok(Q.atCentre(l,c));
@@ -56,7 +56,7 @@ test('a quarter\'s build keeps its own street furniture and the buildings in sig
  assert.ok(!Q.keepBuilding('oldtown',61,-200),'Far South\'s far end is not built for Old Town');assert.ok(Q.keepBuilding('far-south',61,-200));assert.ok(Q.keepBuilding('oldtown',61,-300)&&Q.keepBuilding('far-south',61,-300),'the far city beyond is everyone\'s backdrop');
 });
 test('taxis: seven kerbside stops, two places beyond the gates at 60 CR, and the gates a trip passes',()=>{
- assert.deepEqual(Q.STOPS.map(s=>s.id),['passage','main','milked','alley-mouth','avenue','function-gate','east-gate']);
+ assert.deepEqual(Q.STOPS.map(s=>s.id),['passage','freight-access','main','milked','alley-mouth','avenue','function-gate','east-gate']);
  for(const s of Q.STOPS){assert.equal(Q.quarterAt(s.position[0],s.position[1]),s.quarter,s.id);assert.equal(E.blocked(s.position[0],s.position[1],N.layout('street',s.quarter)),false,s.id);}
  assert.deepEqual(N.taxiZones.map(z=>z.id),Q.STOPS.map(s=>s.id));
  assert.deepEqual(Q.FAR.map(f=>[f.id,f.fare,f.gate]),[['corporate',60,'function'],['temple',60,'east']]);
