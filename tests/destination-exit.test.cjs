@@ -35,3 +35,31 @@ test('same proof cannot be consumed twice or replayed in a replacement destinati
 test('source consumer refusal closes the destination without releasing its door',()=>{const f=fixture({consume:false});assert.equal(f.handle.authorizeExit(f.proof),false);assert.equal(f.takes(),1);assert.equal(f.releases(),0);assert.equal(f.disposed(),1);assert.equal(f.handle.observe(),null);});
 test('session invalidation during source consumption closes without release',()=>{const f=fixture();f.consumeHook(f.invalidate);assert.equal(f.handle.authorizeExit(f.proof),false);assert.equal(f.releases(),0);assert.equal(f.disposed(),1);});
 test('reentrant source consumption cannot issue a second release',()=>{const f=fixture();f.consumeHook(()=>assert.equal(f.handle.authorizeExit(f.proof),false));assert.equal(f.handle.authorizeExit(f.proof),true);assert.equal(f.takes(),1);assert.equal(f.releases(),1);});
+
+function reachArrival(f){
+ assert.equal(f.open(),true);
+ for(let i=0;i<100&&!f.handle.observeArrival();i++)assert.ok(f.handle.stepExit(.08,2));
+ assert.ok(f.handle.observeArrival());
+}
+test('arrival receipt is unavailable before physical arrival and is exact and single-use',()=>{
+ const f=fixture(),m=f.handle;assert.equal(m.issueArrivalReceipt(),null);reachArrival(f);
+ const token=m.issueArrivalReceipt();assert.ok(token);assert.ok(Object.isFrozen(token));assert.equal(m.issueArrivalReceipt(),null);
+ assert.equal(m.consumeArrivalReceipt({...token}),null);
+ const arrival=m.consumeArrivalReceipt(token);assert.equal(arrival.identity,f.actor);assert.equal(arrival.quarter,f.scope.to);
+ assert.equal(m.consumeArrivalReceipt(token),null);assert.equal(m.issueArrivalReceipt(),null);
+});
+test('arrival receipt is permanently spent if destination actor moved before consumption',()=>{
+ const f=fixture(),m=f.handle;reachArrival(f);const token=m.issueArrivalReceipt();assert.ok(token);
+ const z=f.actor.position.z;f.actor.position.z+=.2;assert.equal(m.consumeArrivalReceipt(token),null);
+ f.actor.position.z=z;assert.equal(m.consumeArrivalReceipt(token),null);assert.equal(m.issueArrivalReceipt(),null);
+});
+test('arrival receipt cannot survive invalidated session or closed mount',()=>{
+ for(const invalidate of [f=>f.invalidate(),f=>f.handle.close()]){
+  const f=fixture();reachArrival(f);const token=f.handle.issueArrivalReceipt();assert.ok(token);invalidate(f);
+  assert.equal(f.handle.consumeArrivalReceipt(token),null);assert.equal(f.handle.issueArrivalReceipt(),null);assert.equal(f.disposed(),1);
+ }
+});
+test('receipt from an old mount cannot affect a replacement',()=>{
+ const f=fixture();reachArrival(f);const token=f.handle.issueArrivalReceipt();assert.ok(token);f.handle.close();
+ const next=f.mount.open(f.scope);assert.ok(next);assert.equal(next.consumeArrivalReceipt(token),null);assert.equal(f.handle.consumeArrivalReceipt(token),null);next.close();
+});

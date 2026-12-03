@@ -96,6 +96,23 @@
      if(!authorized||invalidMotion||!movement?.arrived)return null;
      const p=checkedPosition();return p&&near(p,goal)?p:null;
     }
+    // A local arrival receipt is an opaque, single-use handle. It does not
+    // change actor ownership or advance the itinerary; a trusted driver must
+    // commit that separately. Revalidate the exact mounted actor on consume.
+    let receipt=null,receiptIssued=false,receipting=false;
+    function issueArrivalReceipt(){
+     if(receiptIssued||receipting||stepping)return null;
+     receipting=true;
+     try{
+      if(!observeArrival())return null;
+      receiptIssued=true;receipt=Object.freeze({});return receipt;
+     }finally{receipting=false;}
+    }
+    function consumeArrivalReceipt(token){
+     if(receipting||stepping||!receipt||token!==receipt)return null;
+     receipt=null;receipting=true;
+     try{return observeArrival();}finally{receipting=false;}
+    }
     function stepExit(dt,speed){
      if(!authorized||stepping||invalidMotion||!goal||!['x','z'].includes(axis)||!['lo','hi'].includes(end)||typeof blocked!=='function'||!Number.isFinite(dt)||dt<=0||!Number.isFinite(speed)||speed<=0)return null;
      const p=checkedPosition();if(!p||movement.arrived)return null;
@@ -123,7 +140,7 @@
       if(p&&goal&&Array.isArray(lane.mid)&&lane.mid.length===2&&near(p,{x:lane.mid[0],z:lane.mid[1]}))movement={last:{x:p.x,z:p.z},arrived:false};
       return true;
      },
-     observe,authorizeExit,stepExit,observeArrival,
+     observe,authorizeExit,stepExit,observeArrival,issueArrivalReceipt,consumeArrivalReceipt,
      tick(dt,time){
       if(!live(rec)||!Number.isFinite(dt)||dt<0||!Number.isFinite(time))return false;
       try{gate.tick(dt,time);return true;}catch{close(rec);return false;}
