@@ -6,6 +6,51 @@ const channel=process.env.BROWSER_CHANNEL||'msedge',result={resources:[],vr:[],t
  const page=await browser.newPage({viewport:{width:1280,height:720},serviceWorkers:'block'});page.on('pageerror',e=>result.errors.push(e.stack));page.on('console',async m=>{if(/\[escort across\]|\[escort arrival\]/.test(m.text())){const details=await Promise.all(m.args().map(a=>a.evaluate(v=>v?.stack||v)));console.log('ESCORT DIAGNOSTIC',details);}if(/VOID frame|VOID.*preparation/.test(m.text())){const details=await Promise.all(m.args().map(a=>a.evaluate(v=>v?.error?.stack||v?.stack||v)));console.log('GAME ERROR',details);result.errors.push(m.text());}});
  await page.route('https://**/*',r=>r.abort());await page.route('**/api/**',r=>r.fulfill({status:503,body:'offline test'}));await page.route('**/firebase-auth.js',r=>r.fulfill({status:503,body:'offline test'}));
  await page.goto(base+'/void-runner.html');await page.waitForFunction(()=>VoidStartup.started,null,{timeout:90000});
+ // Verify the served HUD source with real Chromium Canvas2D rendering and actual
+ // VoidWarp transitions. Keep this presentation fixture separate from campaign state.
+ const interdiction=await page.evaluate(async()=>{
+  const response=await fetch('./void-runner/flight-hud.js');
+  if(!response.ok)throw Error('Unable to load flight HUD: '+response.status);
+  const source=await response.text(),W=1200,H=800;
+  const canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;
+  const ctx=canvas.getContext('2d'),clock={now:()=>now},flight={route:null};
+  let now=0,labels=[];
+  const fillText=ctx.fillText.bind(ctx);
+  ctx.fillText=(text,...args)=>{labels.push(text);return fillText(text,...args);};
+  const draw=new Function('flight','ctx','W','H','performance',source+'\nreturn drawInterdictionWarning;')(flight,ctx,W,H,clock);
+  const sample=t=>{
+   now=t;labels=[];ctx.clearRect(0,0,W,H);draw();
+   const pixel=Array.from(ctx.getImageData(451,89,1,1).data);
+   return {labels:[...labels],pixel};
+  };
+  const route=flight.route=VoidWarp.create('meridian','kepler','legal-run',true);
+  route.phase='encounter';route.encounter.state='active';route.progress=VoidWarp.config.interruption;
+  const red=sample(100),redImage=canvas.toDataURL('image/png');
+  for(let i=0;i<11;i++)VoidWarp.step(route,.25,route.vector,false,{held:true,escape:true});
+  const before=sample(2850),beforePhase=route.phase;
+  VoidWarp.step(route,.25,route.vector,false,{held:true,escape:true});
+  const green=sample(3100),greenImage=canvas.toDataURL('image/png');
+  const fade=sample(6099),expired=sample(6100),after=sample(6500);
+  const outcome={phase:route.phase,evaded:route.encounter.evaded,state:route.encounter.state};
+  flight.route=VoidWarp.restore(route,route.origin,route.destination,route.mission,true);
+  const restored=sample(6600);
+  return {red,before,beforePhase,green,fade,expired,after,outcome,restored,redImage,greenImage};
+ });
+ const {redImage,greenImage,...interdictionResults}=interdiction;
+ for(const [name,data] of [['interdicted',redImage],['interdiction-clear',greenImage]])fs.writeFileSync(path.join(out,name+'.png'),Buffer.from(data.split(',')[1],'base64'));
+ result.interdiction=interdictionResults;
+ console.log('INTERDICTION CANVAS',JSON.stringify(interdictionResults));
+ assert.deepEqual(interdiction.red.labels,['INTERDICTED','HOSTILES IN RANGE']);
+ assert.deepEqual(interdiction.red.pixel,[255,104,110,255],'red accent actually painted');
+ assert.equal(interdiction.beforePhase,'encounter');
+ assert.deepEqual(interdiction.before.labels,interdiction.red.labels);
+ assert.deepEqual(interdiction.outcome,{phase:'warp',evaded:true,state:'cleared'});
+ assert.deepEqual(interdiction.green.labels,['INTERDICTION CLEAR','WARP DRIVE AVAILABLE']);
+ assert.deepEqual(interdiction.green.pixel,[112,245,167,255],'green accent actually painted');
+ assert.deepEqual(interdiction.fade.labels,interdiction.green.labels);
+ for(const frame of [interdiction.expired,interdiction.after,interdiction.restored]){
+  assert.deepEqual(frame.labels,[]);assert.deepEqual(frame.pixel,[0,0,0,0],'no stale popup pixels');
+ }
  // A software-rendered CI machine builds a scene several times slower than any player's device: give scene building room here, so the check measures the game and not the runner.
  await page.evaluate(()=>Object.assign(VoidPreparation.limits,{scene:60000,assets:60000,optional:30000}));
  await page.evaluate(()=>{leaveMenu();state=C.fresh();state.quest='open';state.location='meridian';state.universe.freeTravel=true;state.story.flags.tutorialSkipped=true;VoidGraphics.quality='low';VoidBabylon.setQuality('low');});
