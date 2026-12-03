@@ -25,3 +25,23 @@ The seven people the District already stands in the hallway, by the VR glass and
 - The mask is placed on the standing figure's face and tied to the head bone; it was checked on the District looks at medium quality (see the handoff for the pictures taken).
 - The terrace smokers, the staff (Admin, Iris, Nyx), the VR players and Dax are not part of this.
 - No lines are spoken at the bar; "ordering" is standing at the counter with a drink or talk clip.
+
+## Hanging out in the hallway, and walking round corners (3 Dec 2026)
+
+The owner: "NPCs frequently remain motionless … occasionally approach nearby NPCs and socialize … sit … should not appear synchronized", and "NPCs frequently make abrupt 90-degree turns … resemble how a real person walks around a corner".
+
+**Hanging out.** Between rounds a resident no longer only stands at their own spot.
+
+- The clock is cut into 90-second windows. In each window one of four places in the hallway is "where people are": the east bench, the west bench, and a spot against the east and the west wall. Every resident who is at their own spot for that whole window decides for themselves (a little over an even chance) whether to walk over.
+- So sometimes nobody is out, sometimes one person sits or stands alone and looks about, sometimes two or three are together. Together they face each other; one talks while the others listen, and the turn passes on every few seconds. A listener sometimes laughs or shrugs. On a bench they sit (the first two to arrive; a third stands facing them).
+- Stays differ in length because each person's walk there and back is different; they leave and return one by one, not as a block.
+- The places are against the walls, at least a metre from every doorway, and nobody stands nearer the middle of the hallway than 1.1 m, so the way through stays free.
+- Nobody is taken out of the arcade, the store or the bar for this, and it runs on the clock, so every player sees the same people in the same place.
+- Device checks are the existing ones (`npc-device.js`), unchanged.
+- Fixed on the way: two residents whose stays at the same place overlapped stood inside each other. The later one now stands 0.8 m to the side for that stay.
+
+**Corners.** `void-runner/npc-corner.js` (`VoidNPCCorner.round`) turns each sharp corner of a route into a short curve through the inside of the turn. It is applied inside the shared pathfinder (`VoidNPCEscort.gridRoute`), so escorts, schedules, visitors and everything else that uses it get it, and in the residents' own hallway routes. It never moves the first or last point of a route (doors, chairs, counters are reached exactly as before), tests every curve against the same obstacles as the route, and leaves a corner sharp when no clear curve exists. The body turns toward its heading over about a third of a second instead of at once. The mission arrow (`guide-route.js`) keeps the plain route. The pathfinding itself is unchanged.
+
+Code: `district-life.js` (`NOOKS`, `gathering`, `hang`, `hallWay`), `npc-corner.js`, `npc-escort.js`. Tests: `tests/district-life.test.cjs` (5 new), `tests/npc-corner.test.cjs` (7).
+
+Limits: the figures have no lean clip, so "leaning" is standing with the back to the wall; sitting down and standing up are not animated for residents (they are seated when they arrive); walking residents still pass through each other.

@@ -77555,7 +77555,7 @@
       "spawn"
     ]
   },
-  "revision": "bf4c0ba0cf4f12b9",
+  "revision": "4b07bb7d548e24b1",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -100523,7 +100523,7 @@
     "void-runner/district-arcade.js": "d87ede7efe30433b77f2bd3db5ae0e44ce7e03714d56e37d5e9f784ca9586208",
     "void-runner/district-area.js": "79c5ecc0b211ae9659e1a27e1fdbda54324c89adaa400fa85d53d1c4e0933a38",
     "void-runner/district-chat.js": "5d2a807880f66269fb4a9ed675e83fa7f2e430d2f7ecd9d7bfe4fe2430596814",
-    "void-runner/district-life.js": "91f9a139e1a9d986f58acf02ff090ca059ff27d24bb943c5d73a37f74a7c5d15",
+    "void-runner/district-life.js": "5d52b9f46985e237bc3015a52d630b04d2ca1220cdf4a80c5cf5185e62ef3eeb",
     "void-runner/district-map.js": "3881f4ed193ced2415397791be781ddd28b7d48b2db4cc66b5ebb631e459c51d",
     "void-runner/district-people.js": "14bc80f15ded29f9dc47f4976387d7866bc6aed60322f2356e7b3865407012d7",
     "void-runner/district-rooms.js": "03178692e6f969a25be4447aa8197758da8ab527b9921d21e02a7e493fa0850c",

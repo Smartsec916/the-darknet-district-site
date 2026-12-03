@@ -100,7 +100,7 @@
  function hallWay(home,spot){
   const side=Math.sign(home.at[0]);
   if((home.via||[]).length||Math.abs(home.at[0])>2.8||side!==Math.sign(spot.at[0]))return route(home,spot);
-  const lane=side*1.25,p=[home.at.slice(),[lane,home.at[1]],[lane,spot.at[1]],spot.at.slice()];
+  const lane=Math.abs(spot.at[0]-side*1.25)<.2?spot.at[0]:side*1.25,p=[home.at.slice(),[lane,home.at[1]],[lane,spot.at[1]],spot.at.slice()];
   return CN.round(p.filter((q,i)=>i===0||dist(q,p[i-1])>.05),{radius:.6});}
  const hangCache=new Map();
  /* Window w: {nook, who:[ids in slot order], plan:{id -> {slot, out (path), back (path), tOut, tBack}}}; a resident too far away to have 20 seconds there stays home. */
