@@ -308,7 +308,7 @@ Read [NPC_CAPABILITY_AUDIT.md](NPC_CAPABILITY_AUDIT.md) before changing NPC/Miss
 
 ## CURRENT DEVELOPMENT STATE — RESUME HERE
 
-### 3 Dec 2026 (newest): NPC BEHAVIOUR AND MOVEMENT (branch `claude/friendly-bardeen-in9syv`, build `2026-12-03-npc-life-1`; NOT merged, NOT live: waits for the owner's word)
+### 3 Dec 2026 (newest): NPC BEHAVIOUR AND MOVEMENT (PR #718, MERGED AND LIVE 3 Dec 2026 on the owner's "deploy"; Alpha 1.76, build `2026-12-03-npc-life-1`)
 
 The owner's brief "NPC Behavior and Movement Improvements": three tasks only, existing models and clips only, no new missions, no environment changes.
 
