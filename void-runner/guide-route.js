@@ -141,7 +141,7 @@
    const blocked=(a,b)=>{const m=Math.ceil(Math.hypot(b.x-a.x,b.z-a.z)/.2);for(let t=1;t<m;t++)if(hit(a.x+(b.x-a.x)*t/m,a.z+(b.z-a.z)*t/m))return true;return false;};
    const memo=new Map(),E=()=>{try{return typeof module!=='undefined'&&module.exports?require('./npc-escort.js'):root.VoidNPCEscort;}catch{return null;}};
    G.cross=(a,b)=>{if(!blocked(a,b))return null;const k=Math.round(a.x*2)+','+Math.round(a.z*2)+'>'+b.x.toFixed(2)+','+b.z.toFixed(2);if(memo.has(k))return memo.get(k);
-    const e=E(),pts=e&&e.gridRoute?e.gridRoute({x:a.x,z:a.z},{x:b.x,z:b.z},S,{grid:.25,radius:R,pad:3}):null;let prev=a;
+    const e=E(),pts=e&&e.gridRoute?e.gridRoute({x:a.x,z:a.z},{x:b.x,z:b.z},S,{grid:.25,radius:R,pad:3,round:false}):null;let prev=a;
     // each corner kept clear of the walker's own collision radius (.38 m, exploration-controller.js; Awakening QA 20 Nov 2026: a corner 0.37 m from a cubicle wall stopped the
     // player dead in Mission 006's office): nudged up to 0.24 m to the nearest spot clear by WALK
     const clr=(x,z)=>!S.some(s=>Math.abs(x-s.position[0])<s.size[0]/2+WALK&&Math.abs(z-s.position[2])<s.size[2]/2+WALK),nudge=q=>{if(clr(q.x,q.z))return q;for(const d of [.08,.16,.24])for(const [ox,oz] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]])if(clr(q.x+ox*d,q.z+oz*d))return {x:q.x+ox*d,z:q.z+oz*d};return q;};
@@ -213,7 +213,7 @@
     if(!blocked(from.x+(to.x-from.x)*i/steps,from.z+(to.z-from.z)*i/steps))continue;
     const escort=node?require('./npc-escort.js'):root.VoidNPCEscort;
     const aim=(to.kind==='goal'||to.transition)&&blocked(to.x,to.z)?escort?.freeSpot(to,nearby,.40):to;
-    const path=aim&&escort?.gridRoute(from,aim,nearby,{grid:.125,radius:.39,pad:margin});
+    const path=aim&&escort?.gridRoute(from,aim,nearby,{grid:.125,radius:.39,pad:margin,round:false});
     points=path?path.filter(q=>Math.hypot(q.x-to.x,q.z-to.z)>.08).map(q=>({...q,id:'clear:'+q.x+','+q.z,kind:'corner'})):null;
     if(points?.length&&aim!==to){const end=points[points.length-1];end.approach=true;end.transition=to.transition;end.id=to.id;}
     break;

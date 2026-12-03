@@ -308,7 +308,22 @@ Read [NPC_CAPABILITY_AUDIT.md](NPC_CAPABILITY_AUDIT.md) before changing NPC/Miss
 
 ## CURRENT DEVELOPMENT STATE — RESUME HERE
 
-### 3 Dec 2026 (newest): LIVE-SITE AUDIT FIXES AND MULTIPLAYER SKIRMISH (branch `claude/friendly-bardeen-in9syv`, build `2026-12-03-skirmish-net-1`, pushed, NO PR, not merged)
+### 3 Dec 2026 (newest): NPC BEHAVIOUR AND MOVEMENT (branch `claude/friendly-bardeen-in9syv`, build `2026-12-03-npc-life-1`; NOT merged, NOT live: waits for the owner's word)
+
+The owner's brief "NPC Behavior and Movement Improvements": three tasks only, existing models and clips only, no new missions, no environment changes.
+
+1. **District residents hang out** (`district-life.js`; details in `DISTRICT_LIFE.md`, last section). Between rounds they walk to one of four places in the hallway (two benches, two wall spots), alone or in twos and threes, sit or stand facing each other and talk in turns. Clear of doorways and the middle of the hallway. Runs on the clock (every player sees the same). Also fixed: two residents standing inside each other at a shared place.
+2. **Natural cornering everywhere** (`npc-corner.js`, applied in `VoidNPCEscort.gridRoute` and the residents' routes). Curves through the inside of each corner, checked against the route's own obstacles; end points never move; the body turns gradually. Pathfinding unchanged. The mission arrow keeps the plain route (`round:false`).
+3. **Low Quay food court** (`low-quay-court.js`): `stagePatrons` adds 4 / 6 / 8 ordinary street people (low / medium / high quality) who come in, queue at a stand at a place of their own, then eat in (find a free stool, often at a table that already has people, sit, talk in turns, stay 1 to 3 minutes), take away, or just stand about in a group at one of four spots. `Seating` gives a stool to one person at a time (the people who are always seated hold theirs). The named visitors now sometimes eat standing after buying, stay for varied times, and chat with another visitor waiting nearby.
+
+**Restrictions added, widened or removed: none.** Kept as found: named NPC schedules, mission interactions and Chance Encounters (not touched; patrons are anonymous street figures and read no schedule or save). Codex's player-character files not touched. No new assets.
+
+**Tests:** `tests/npc-corner.test.cjs` (7), `tests/low-quay-social.test.cjs` (7), `tests/district-life.test.cjs` (+5). `npm test`: 2,364 pass, the 3 known failures need the private model `npc-nyx-violet`.
+**Checked in the game** (live site with this branch's files, software rendering): District groups stand and sit where the schedule says, facing each other; Low Quay ten-minute run (see `DISTRICT_LIFE.md` and the PR / report for numbers).
+
+**Limits:** no lean clip exists (standing with the back to a wall instead); residents are seated on arrival (no sit-down animation; Low Quay patrons do have one); named Low Quay visitors have no sit clip, so the dining is done by the street figures; Low Quay patrons are each player's own (not synchronised between players; District residents are); walkers can still pass through each other (patrons give way briefly); street crowds on straight lanes are unchanged; not checked on a real graphics card.
+
+### 3 Dec 2026: LIVE-SITE AUDIT FIXES AND MULTIPLAYER SKIRMISH (PR #717, MERGED AND LIVE 3 Dec 2026 on the owner's "Yes multiplayer live"; Alpha 1.69, build `2026-12-03-skirmish-net-1`; hub redeployed from `claude/character-creator` `51c1cf1f`)
 
 The owner asked for a read-only audit of the live game page, then: "fix everything from this audit … Make playable multiplayer skirmish matches", keeping in mind that Codex is making new player character models.
 
@@ -326,7 +341,7 @@ The owner asked for a read-only audit of the live game page, then: "fix everythi
 - **Audit claim corrected:** the menu's "choose a District handle in Settings" was right (Settings › Multiplayer test has the field); it now names ACCOUNT / CLOUD SAVES, which is beside it. Both work.
 
 **Multiplayer skirmish: [`MULTIPLAYER_SKIRMISH.md`](MULTIPLAYER_SKIRMISH.md).** Team battle, capture the flag and co-op against the East team's AI on Cinderwash Crossing, with public / private lobbies. The hub decides every hit, health, takedown, flag, score and result (`tools/district-hub/skirmish.cjs`); the game reports shots and shows what the hub decided (`void-runner/skirmish.js` NET, `void-runner/skirmish-net.js`); the District connection carries it (`remote-players.js` bridge). Single-player Skirmish is unchanged. Nothing is granted for a match.
-- **NOT LIVE until the hub is redeployed (owner's authorisation needed):** copy `tools/district-hub/` to the deploy branch `claude/character-creator` and redeploy `district-hub` on Render. Until then the multiplayer screen says the server does not offer it yet. No Render or Firebase setting was changed by this work.
+- **LIVE:** the hub was redeployed (Render deploy `dep-dc8n3r7lk1mc73eb3j6g`); a private team battle was played on the live site with two registered accounts. No Render or Firebase setting was changed. **The game API was NOT redeployed**: the closed-store answer (200 instead of 503) waits for the owner's word; the game handles both answers.
 - **Files Codex's character work may also touch:** none of `character-creator.js`, `character-assembler*.js`, `character-catalog.json`, `character-appearance.js` or `tools/district-hub/appearance/` were changed. Other players in a match are drawn by the existing `remote-players.js` path (assembler looks or crowd models), so new player models appear in matches with no change here. `remote-players.js` WAS changed (the skirmish bridge: `skSession`, `skBridge`, the `skirmish` API block, `place()`'s first line, `frame()`): a character-model branch that edits `place()` or `frame()` will need a hand merge there.
 - **Tests:** `tests/district-hub-skirmish.test.cjs` (15), `tests/skirmish-net.test.cjs` (9); two browsers against a local hub: `node tests/skirmish-net-browser.cjs` (needs `node tests/serve-modern.cjs`). Played in two windows (software GL): all three modes, a private code, lobby chat, host hand-over, reconnect into a running match, the range terminal route.
 - **Not verified:** more than two players, real latency, a real GPU, the live hub (not deployed). **Not built:** flight skirmish with other players, other maps, rewards / achievements for matches, a talk button in the lobby, crouch / aim poses on other players' figures (list with reasons in the doc).

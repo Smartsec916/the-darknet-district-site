@@ -113,15 +113,48 @@
    }
   });
   return S;}
- const api={BAR,barInteraction,WALK,ALLEY,BOOTH,WINDOW_FACES,BOOTH_LIGHT,boothColor,WINDOWS,WINDOW_YAW,windowAnchors,WINDOW_ANCHORS,WINDOW_DANCERS,POLE_ROUTINE,PLAZA,U,BAND,STAIR,W_BAND,E_BAND,N_BAND,STANDS,STALLS,TABLES,boothOpening,boothArc,inBand,heightAt,inCourt,solids,interactions,models};
+
+ /* ---- EATING IN, SHARING A TABLE, STANDING ABOUT (the owner, 3 Dec 2026: "many NPCs in Low Quay simply walk to assigned locations, briefly perform an activity, and
+    immediately leave. Make Low Quay feel more populated, social, and lived-in"). The rules here are pure (tests/low-quay-social.test.cjs); stagePatrons below moves people.
+    - SEATS: every stool of the twelve shared tables (the table kit: three a side, 0.85 m either side of the middle, at -1.1 / 0 / 1.1 along it). One person a stool:
+      Seating hands a stool to one owner and to nobody else until it is given back. The six diners who are always there hold theirs.
+    - seatPath: the way from a booth's open side to a stool. A stool on the open side is straight in; one on the far side is reached round the end of the table,
+      between it and the booth's curved wall (the gap is checked against the court's collision boxes in the test). Corners are rounded by npc-corner.js.
+    - HANGOUTS: four places off the walk's middle and clear of the tables and stands where up to three people stand facing each other.
+    - GATES: where a patron comes into the court and leaves it (on the walk, a few metres south of the plaza).
+    - patronChoice: what a patron does on arriving: eat in, take away, or just stand about with whoever is there (no purchase needed). */
+ const SEATS=[];TABLES.forEach((t,ti)=>{for(const side of [-1,1])[-1.1,0,1.1].forEach((sz,k)=>SEATS.push({id:'lq-seat-'+ti+(side<0?'w':'e')+k,table:ti,side,x:t.x+side*.85,z:t.z+sz,yaw:side>0?-P/2:P/2}));});
+ const seatById=id=>SEATS.find(q=>q.id===id)||null;
+ function seatPath(seat){const t=TABLES[seat.table],o=boothOpening(t),sz=seat.z-t.z;
+  if(seat.side===o)return [[t.x+o*1.6,seat.z],[seat.x,seat.z]];
+  const e=sz<0?-1:1;return [[t.x+o*1.6,t.z+e*1.1],[t.x+o*1.05,t.z+e*1.98],[seat.x,t.z+e*1.98],[seat.x,seat.z]];}
+ const HANGOUTS=[[-24,419.6],[10,419.6],[-18,450.6],[4,450.6]].map(([x,z],i)=>({id:'lq-hang-'+i,x,z,slots:[[x-.75,z-.4],[x+.75,z-.4],[x,z+.8]].map(([sx,sz])=>({x:sx,z:sz,yaw:Math.atan2(x-sx,z+.1-sz)}))}));
+ const GATES=[{x:AXIS-3,z:409},{x:AXIS+3,z:409}];
+ function Seating(){const held=new Map();return {
+  claim(id,who){if(!seatById(id)||held.has(id))return false;held.set(id,who);return true;},
+  release(id,who){if(held.get(id)===who)held.delete(id);},owner:id=>held.get(id)||null,
+  free:()=>SEATS.filter(q=>!held.has(q.id)),at:table=>SEATS.filter(q=>q.table===table&&held.has(q.id)).map(q=>({seat:q,who:held.get(q.id)})),
+  /* A stool for someone arriving: with company (a table that has people and a free stool) when `social`, otherwise at a table of their own if there is one. r1, r2: 0..1. */
+  pick(social,r1,r2){const free=this.free();if(!free.length)return null;const busy=free.filter(q=>this.at(q.table).length>0),empty=free.filter(q=>this.at(q.table).length===0);
+   const pool=social&&busy.length?busy:empty.length?empty:free,tables=[...new Set(pool.map(q=>q.table))],table=tables[Math.floor(r1*tables.length)%tables.length],own=pool.filter(q=>q.table===table);
+   // beside or across from someone already there rather than at the far end of the table
+   const there=this.at(table).map(o=>o.seat),near=there.length?own.slice().sort((a,b)=>Math.min(...there.map(o=>Math.hypot(a.x-o.x,a.z-o.z)))-Math.min(...there.map(o=>Math.hypot(b.x-o.x,b.z-o.z)))).slice(0,2):own;
+   return near[Math.floor(r2*near.length)%near.length];}};}
+ const PATRON={speed:1.3,order:[5,9],dine:[55,170],hang:[25,75],away:[12,45],count:{low:4,medium:6,high:8,ultra:8},
+  // ordinary street people (crowd.js street figures: each can walk, talk, sit down, sit and talk); never a named resident
+  looks:['npc-casual-f','npc-tourist','npc-office-m','npc-student','npc-club-f','npc-courier','npc-casual-m','npc-office-f','npc-elder-f','npc-club-m','npc-veteran','npc-hacker']};
+ const patronChoice=r=>r<.42?'dine':r<.62?'takeaway':'hang';
+ const span=([a,b],r)=>a+(b-a)*r;
+ const api={SEATS,seatById,seatPath,HANGOUTS,GATES,Seating,PATRON,patronChoice,span,BAR,barInteraction,WALK,ALLEY,BOOTH,WINDOW_FACES,BOOTH_LIGHT,boothColor,WINDOWS,WINDOW_YAW,windowAnchors,WINDOW_ANCHORS,WINDOW_DANCERS,POLE_ROUTINE,PLAZA,U,BAND,STAIR,W_BAND,E_BAND,N_BAND,STANDS,STALLS,TABLES,boothOpening,boothArc,inBand,heightAt,inCourt,solids,interactions,models};
  if(node){module.exports=api;return;}
 
- function stageDiners({scene,parent,Y}){
+ function stageDiners({scene,parent,Y},seating){
   const pairs=[
    [0,['hacker-01','Venn','You always steal the last fry.'],['fixer-01','Sola','You always leave it for me.']],
    [7,['regular-01','Kit','Is this seat taken tomorrow too?'],['cyborg-01','Lio','Depends. Are you asking me back?']],
    [9,['outlaw-01','Rell','Did you see the lights down by the docks?'],['vesper-trader','Paz','From the night ferry. Best view in the Quay.']]
-  ].map(([index,...guests])=>({table:TABLES[index],turn:0,next:0,guests:guests.map(([look,name,line])=>({look,name,line,retry:0}))}));
+  ].map(([index,...guests])=>({index,table:TABLES[index],turn:0,next:0,guests:guests.map(([look,name,line])=>({look,name,line,retry:0}))}));
+  for(const pair of pairs)pair.guests.forEach((g,i)=>seating?.claim('lq-seat-'+pair.index+(i?'e':'w')+'1','diner:'+g.name));   // the middle stool each side: nobody else is ever given it
   let quietUntil=0;
   return {tick(time,walker){
    if(!walker)return;
@@ -147,6 +180,99 @@
     pair.turn=1-pair.turn;quietUntil=time+5;pair.next=time+(pair.turn?5:95);
    }
   },dispose(){for(const pair of pairs)for(const g of pair.guests){g.anim?.dispose();g.node?.dispose(false,false);}}};
+ }
+
+ /* PATRONS: ordinary people who come to the food court, order, and (most of them) stay: they take a free stool, eat, talk with whoever shares the table, and leave
+    when they have finished; some take their food away; some come only to stand about with other people at one of the HANGOUTS. Each one's times and choices are
+    drawn afresh every visit, so no two are in step. Rules and places: SEATS, Seating, seatPath, HANGOUTS, GATES, PATRON above.
+    - Who: street figures the game already has (PATRON.looks), dressed by crowd.js like the people of the streets; 4, 6 or 8 of them by graphics quality. They are
+      scenery: no name, no line to speak, nothing to click. The named visitors and the six diners are unchanged and separate.
+    - Walking: the court's own collision boxes through npc-escort.js gridRoute (curved corners), the last steps into a booth by seatPath. Someone about to walk into
+      another person slows for a moment and lets them by.
+    - Each player's game runs its own patrons, like the rest of Low Quay's people: nothing is sent to or needed from the multiplayer hub.
+    - Cost: nothing runs while the player is more than 150 m from the court; figures further than 45 m are not animated. */
+ function stagePatrons({scene,parent,Y},seating,others){
+  const Q=root.VoidLowQuay,CN=root.VoidNPCCorner,solids=Q.solids(),R=Math.random,centre={x:AXIS,z:(PLAZA.z0+PLAZA.z1)/2};
+  const count=PATRON.count[root.VoidGraphics?.quality]||PATRON.count.medium,spots=new Map();   // hangout slot -> patron
+  const patrons=Array.from({length:count},(_,i)=>({i,key:'patron:'+i,look:PATRON.looks[(i*5+3)%PATRON.looks.length],state:'away',timer:1+i*4+R()*6,visit:0,at:{x:GATES[i%2].x,z:GATES[i%2].z},yaw:0,route:null,seat:null,spot:null,retry:0,clip:''}));
+  let last=null,disposed=false;
+  const set=(p,clip)=>{if(p.clip===clip||!p.anim)return;p.clip=clip;try{p.anim.play(p.anim.has(clip)?clip:'idle');}catch{}};
+  const once=(p,clip,after)=>{if(!p.anim)return;p.clip=after;try{if(p.anim.has(clip))p.anim.playOnce(clip,after);else p.anim.play(after);}catch{}};
+  const go=(p,to)=>{const r=root.VoidNPCEscort.gridRoute(p.at,to,solids,{grid:.5,radius:.35,pad:18});p.route=r&&r.length?r:null;return !!p.route;};
+  const along=(p,pts)=>{p.route=CN.round([[p.at.x,p.at.z],...pts],{radius:.5}).slice(1).map(([x,z])=>({x,z}));};
+  const leave=p=>{p.state=go(p,GATES[Math.floor(R()*GATES.length)])?'leave':'gone';};
+  const freeSpot=()=>{const open=[];for(const h of HANGOUTS)h.slots.forEach((slot,k)=>{if(!spots.has(h.id+k))open.push({h,k,slot,busy:h.slots.some((_,j)=>spots.has(h.id+j))});});const busy=open.filter(o=>o.busy),pool=busy.length&&R()<.7?busy:open;return pool[Math.floor(R()*pool.length)]||null;};   // mostly where somebody already is
+  function begin(p){   // a new visit: come in at a gate and decide what for
+   p.visit++;const g=GATES[Math.floor(R()*GATES.length)];p.at.x=g.x+(R()-.5);p.at.z=g.z+(R()-.5);p.node.setEnabled(true);
+   try{root.VoidCrowd.dress?.(p.node,p.look,'lq-patron-'+p.i+'-'+p.visit);}catch{}   // another outfit of the same figure each visit
+   p.plan=patronChoice(R());
+   if(p.plan==='hang'){const f=freeSpot();if(f&&go(p,f.slot)){p.spot=f;spots.set(f.h.id+f.k,p);p.state='toHang';return;}p.plan='takeaway';}
+   toStand(p);}
+  // A place at the counter of one's own: four along each stand, either side of the middle (the middle is where the named visitors order). Held from setting off
+  // until the order is done, so two people never stand in the same spot.
+  const QUEUE=[-.95,.95,-1.9,1.9],counter=new Map();
+  const quit=p=>{if(p.queue){counter.delete(p.queue);p.queue=null;}};
+  function toStand(p){const first=Math.floor(R()*STANDS.length);
+   for(let n=0;n<STANDS.length;n++){const st=STANDS[(first+n)%STANDS.length],a=approach(st),k=QUEUE.findIndex((_,j)=>!counter.has(st.id+j));if(k<0)continue;
+    if(go(p,{x:a[0]+Math.sin(st.yaw)*(.15+R()*.35),z:a[2]+QUEUE[k]})){p.stand=st;p.queue=st.id+k;counter.set(p.queue,p);p.state='toStand';return;}}
+   p.state='gone';}
+  function arrive(p,time){
+   if(p.state==='toStand'){p.state='order';p.timer=span(PATRON.order,R());p.yaw=p.stand.yaw+Math.PI;set(p,'talk');}
+   else if(p.state==='toTable'){along(p,seatPath(p.seat).slice(1));p.state='toSeat';}
+   else if(p.state==='toSeat'){p.state='sit';p.timer=span(PATRON.dine,R());p.yaw=p.seat.yaw;p.at.x=p.seat.x;p.at.z=p.seat.z;p.nextTalk=time+3+R()*6;once(p,'sit-enter','sit');}
+   else if(p.state==='fromSeat'){seating.release(p.seat.id,p.key);p.seat=null;if(R()<.25){const f=freeSpot();if(f&&go(p,f.slot)){p.spot=f;spots.set(f.h.id+f.k,p);p.state='toHang';return;}}leave(p);}
+   else if(p.state==='toHang'){p.state='hang';p.timer=span(PATRON.hang,R());p.yaw=p.spot.slot.yaw;p.nextTalk=time+2+R()*4;set(p,'idle');}
+   else if(p.state==='leave')p.state='gone';
+  }
+  function think(p,dt,time){
+   p.timer-=dt;
+   if(p.state==='order'){if(p.timer<2)set(p,'idle');if(p.timer>0)return;quit(p);
+    const seat=p.plan==='dine'?seating.pick(R()<.55,R(),R()):null,mouth=seat&&seatPath(seat)[0];
+    if(seat&&seating.claim(seat.id,p.key)&&go(p,{x:mouth[0],z:mouth[1]})){p.seat=seat;p.state='toTable';}else{if(seat)seating.release(seat.id,p.key);leave(p);}}
+   else if(p.state==='sit'){
+    // sharing the table: whoever's turn it is says something (sit-talk); the others listen. A different pause each time, so tables are never in step.
+    const mates=seating.at(p.seat.table).filter(o=>o.who!==p.key);
+    if(mates.length&&time>=p.nextTalk){p.nextTalk=time+5+R()*9*(mates.length+1);once(p,'sit-talk','sit');}
+    if(p.timer<=0){p.state='rise';p.timer=p.anim?.has('sit-exit')?1.1:.2;once(p,'sit-exit','idle');}}
+   else if(p.state==='rise'){if(p.timer>0)return;along(p,seatPath(p.seat).slice(0,-1).reverse());p.state='fromSeat';}
+   else if(p.state==='hang'){
+    const h=p.spot.h,there=h.slots.map((_,k)=>spots.get(h.id+k)).filter(q=>q&&q!==p&&q.state==='hang');
+    if(there.length){const c=there.reduce((a,q)=>({x:a.x+q.at.x/there.length,z:a.z+q.at.z/there.length}),{x:0,z:0});p.yaw=Math.atan2(c.x-p.at.x,c.z-p.at.z);
+     if(time>=p.nextTalk){p.nextTalk=time+4+R()*8*(there.length+1);once(p,'talk','idle');}}
+    else if(time>=p.nextTalk){p.nextTalk=time+6+R()*10;if(p.anim?.has('look'))once(p,'look','idle');}
+    if(p.timer<=0){spots.delete(h.id+p.spot.k);p.spot=null;if(R()<.35){p.plan=R()<.6?'dine':'takeaway';toStand(p);}else leave(p);}}
+   else if(p.state==='gone'){quit(p);p.node.setEnabled(false);p.state='away';p.timer=span(PATRON.away,R());if(p.seat){seating.release(p.seat.id,p.key);p.seat=null;}if(p.spot){spots.delete(p.spot.h.id+p.spot.k);p.spot=null;}}
+   else if(p.state==='away'&&p.timer<=0)begin(p);
+  }
+  return {
+   get people(){return patrons.map(p=>({i:p.i,look:p.look,state:p.state,x:p.at.x,z:p.at.z,seat:p.seat?.id||null,spot:p.spot?p.spot.h.id:null,loaded:!!p.node,clip:p.clip}));},
+   tick(time,player){
+    if(disposed||!player||!root.VoidAssets||!root.VoidNPCEscort||!CN)return;
+    const dt=last===null?0:Math.min(.1,Math.max(0,time-last));last=time;
+    if(Math.hypot(centre.x-player.x,centre.z-player.z)>150)return;
+    const around=[...patrons,...(others?.()||[])];
+    for(const p of patrons){
+     if(!p.node){if(time<p.retry)continue;const key='crowd:'+p.look,n=root.VoidAssets.instance(key,parent);
+      if(!n){root.VoidAssets.requestModel(key,{src:'assets/models/crowd/'+p.look+'.glb'},scene);p.retry=time+2;continue;}
+      n.metadata={...n.metadata,courtPatron:p.i};n.getChildMeshes().forEach(m=>{m.isPickable=false;});n.setEnabled(false);p.node=n;p.anim=root.VoidCrowd.animate(n,p.look,'idle');p.clip='idle';}
+     if(p.route){
+      // someone right in front (another patron or a visitor): slow down and let them by, never for long
+      let pace=1;const t0=p.route[0],hx=t0.x-p.at.x,hz=t0.z-p.at.z,hl=Math.hypot(hx,hz)||1;
+      for(const q of around){if(q===p||q.state==='away'||q.state==='sit')continue;const qx=(q.at?.x??q.x)-p.at.x,qz=(q.at?.z??q.z)-p.at.z,d=Math.hypot(qx,qz);if(d<.85&&d>.01&&(qx*hx+qz*hz)/(d*hl)>.5&&(q.i===undefined||q.i<p.i||!q.route)){pace=.25;break;}}
+      p.yield=pace<1?(p.yield||0)+dt:0;if(p.yield>1.5)pace=1;
+      let step=PATRON.speed*pace*dt;
+      while(p.route&&step>0){const t=p.route[0],dx=t.x-p.at.x,dz=t.z-p.at.z,d=Math.hypot(dx,dz);
+       if(d<=step){p.at.x=t.x;p.at.z=t.z;step-=d;p.route.shift();if(!p.route.length){p.route=null;arrive(p,time);}}
+       else{p.at.x+=dx*step/d;p.at.z+=dz*step/d;p.yaw=Math.atan2(dx,dz);step=0;}}
+      if(p.route)set(p,'walk');
+     }else think(p,dt,time);
+     if(!p.node.isEnabled())continue;
+     p.node.position.set(p.at.x,Q.groundHeight(p.at.z,p.at.x),p.at.z);p.node.rotation.y=CN.ease(p.node.rotation.y,p.yaw,dt,p.state==='sit'?12:7);
+     p.anim?.setActive(Math.hypot(p.at.x-player.x,p.at.z-player.z)<45);
+    }
+   },
+   dispose(){disposed=true;for(const p of patrons){try{p.anim?.dispose();p.node?.dispose(false,false);}catch{}}}
+  };
  }
  function stageCooks({scene,parent,Y}){
   const crew=STANDS.map(stand=>({stand,nextLoad:0,nextReach:0}));
@@ -271,21 +397,25 @@
     const stand=STANDS[i];
     return point(approach(stand),{yaw:stand.yaw+Math.PI,dwell:6,activity:'ordering',order:'One '+stand.dish+', please.'});
    });
-   actor.stops=[watch,...clubStops(actor.firstClub),foodStops[0],...clubStops(1-actor.firstClub),foodStops[1]];
+   // After ordering they do not walk straight off (the owner, 3 Dec 2026): a while eating beside the stand, at one of three spots clear of the counter, so two
+   // people who ordered at the same stand end up standing together. (Their own figures have no sitting animation; the patrons are the ones who take stools.)
+   const n=visitors.indexOf(actor),eatStops=[actor.firstStand,1-actor.firstStand].map(i=>{const stand=STANDS[i],a=approach(stand);
+    return {x:a[0]+Math.sin(stand.yaw)*(2.3+(n%3)*.5),z:a[2]+((n%3)-1)*1.25+3.1*(n%2?1:-1),yaw:stand.yaw+Math.PI,dwell:16+(n%4)*5,activity:'eating',social:true};});
+   actor.stops=[watch,...clubStops(actor.firstClub),foodStops[0],eatStops[0],...clubStops(1-actor.firstClub),foodStops[1],eatStops[1]];
    actor.at={x:watch.x,z:watch.z};actor.yaw=watch.yaw;actor.wait=watch.dwell;actor.index=0;
    if(actor.style){
     const i=actor.indexInCrowd,pair=Math.floor(i/2),side=i%2?1:-1;
     const door=Q.APARTMENT_DOORS[(i*5)%Q.APARTMENT_DOORS.length];
     const home={x:door.front[0],z:door.front[1],door,dwell:15+i,activity:'home'};
-    const meet={x:Q.AXIS+side*.9,z:419+pair*2.6,yaw:-side*Math.PI/2,dwell:12,activity:'meeting'};
+    const meet={x:Q.AXIS+side*.9,z:419+pair*2.6,yaw:-side*Math.PI/2,dwell:12,activity:'meeting',social:true};
     const stairs={x:Q.AXIS+side,z:Q.STAIRS[1]+1};
-    actor.stops=[watch,foodStops[0],meet,...clubStops(actor.firstClub),home,
+    actor.stops=[watch,foodStops[0],eatStops[0],meet,...clubStops(actor.firstClub),home,
      stairs,{...Q.ramps.waypoint(Q.ramps.city,(i%5-2)*.29),activity:'boarding',dwell:.5},stairs];
     if(actor.style==='Worker'){
      const w=Q.WAREHOUSES[i%Q.WAREHOUSES.length],bridge={x:-59,z:360};
      actor.stops.push(bridge,{x:w.x1+1,z:w.dock},{x:w.x1-3,z:w.dock,activity:'working',dwell:28},bridge);
     }
-    actor.index=i<2?2:i%actor.stops.length;
+    actor.index=i<2?actor.stops.indexOf(meet):i%actor.stops.length;
     const first=actor.stops[actor.index];actor.at={x:first.x,z:first.z};actor.wait=3+i*.7;
    }
   }
@@ -314,6 +444,7 @@
    finally{actor.loading=false;}
   }
   return {
+   get people(){return visitors.filter(v=>v.node&&!v.insideHome&&!v.riding).map(v=>({x:v.at.x,z:v.at.z,state:v.route?'walking':'standing',activity:v.node.metadata?.activity||'',name:v.name,route:v.route}));},
    tick(time,player){
     if(disposed||!player||!root.VoidAssets||!root.VoidNPCEscort)return;
     const dt=last===null?0:Math.min(.1,Math.max(0,time-last));last=time;
@@ -391,7 +522,7 @@
        if(distance<=step){
         Object.assign(actor.at,target);actor.route.shift();
         if(!actor.route.length){
-         const stop=actor.stops[actor.index];actor.route=null;actor.wait=stop.dwell||0;
+         const stop=actor.stops[actor.index];actor.route=null;actor.wait=(stop.dwell||0)>=5?stop.dwell*(.7+Math.random()*1.1):stop.dwell||0;actor.chatted=false;   // a different length of stay every time
          if(Number.isFinite(stop.yaw))actor.yaw=stop.yaw;
          if(stop.activity==='home'){actor.threshold=0;actor.leavingHome=false;}
          if(stop.order&&Math.hypot(player.x-actor.at.x,player.z-actor.at.z)<6&&typeof mode!=='undefined'&&mode==='walking'&&!root.VoidConversationUI?.isOpen){
@@ -407,7 +538,13 @@
      const turn=actor.yaw-actor.node.rotation.y;
      actor.node.rotation.y+=Math.atan2(Math.sin(turn),Math.cos(turn))*Math.min(1,8*dt);
      const stop=actor.stops[actor.index];
-     let chatting=false;
+     let chatting=false,listening=false;
+     // Two visitors who are standing about within a couple of steps of each other turn to one another and talk, in turns, and stay a little longer for it (once).
+     if(!moving&&!stopped&&actor.wait>0&&stop.social&&!(actor.style&&stop.activity==='meeting')){
+      const other=visitors.find(v=>v!==actor&&v.node&&!v.route&&v.wait>0&&!v.insideHome&&!v.riding&&v.stops[v.index].social&&Math.hypot(v.at.x-actor.at.x,v.at.z-actor.at.z)<2.6);
+      if(other){chatting=true;actor.yaw=Math.atan2(other.at.x-actor.at.x,other.at.z-actor.at.z);listening=(Math.floor(time/6)+(visitors.indexOf(actor)<visitors.indexOf(other)?0:1))%2===1;
+       if(!actor.chatted){actor.chatted=true;actor.wait+=8+Math.random()*10;}}
+     }
      if(actor.style&&!moving&&!stopped&&actor.wait>0&&stop.activity==='meeting'){
       const mate=visitors.find(v=>v.indexInCrowd===(actor.indexInCrowd^1));
       if(mate?.node&&Math.hypot(mate.at.x-actor.at.x,mate.at.z-actor.at.z)<2.5){
@@ -421,8 +558,8 @@
        }
       }else if(actor.wait<2&&!actor.waitedForMate){actor.wait=mate?.node&&actor.style==='Older'?150:32;actor.waitedForMate=true;}
      }else actor.waitedForMate=false;
-     const pose=moving?'Walking':stopped||chatting||actor.wait>3&&stop.order?'talk':stop.activity==='watching'?'watch':'idle';
-     actor.node.metadata.activity=moving?'walking':chatting?'flirting':stop.activity||'standing';
+     const pose=moving?'Walking':stopped||(chatting&&!listening)||actor.wait>3&&stop.order?'talk':stop.activity==='watching'?'watch':'idle';
+     actor.node.metadata.activity=moving?'walking':chatting?(stop.activity==='meeting'?'flirting':'chatting'):stop.activity||'standing';
      if(pose!==actor.pose){
       actor.pose=pose;
       actor.fade={elapsed:0,from:Object.fromEntries(Object.entries(actor.clips).map(([name,clip])=>[name,clip.weight]))};
@@ -686,8 +823,9 @@
   const steamTex=tex('court-steam',64,64,(g,w,h)=>{const gr=g.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(200,170,190,.32)');gr.addColorStop(1,'rgba(200,170,190,0)');g.fillStyle=gr;g.fillRect(0,0,w,h);},true),steamM=sprite('court-steam',steamTex,false);steamM.alpha=.8;
   const puffs=[];if(!low)STALLS.forEach((st,i)=>{const cx=st.x+Math.cos(st.yaw)*st.prepX+Math.sin(st.yaw)*.15,cz=st.z-Math.sin(st.yaw)*st.prepX+Math.cos(st.yaw)*.15;for(let k=0;k<3;k++){const p=B.MeshBuilder.CreatePlane('lq-court-steam',{size:.9},scene);p.material=steamM;p.billboardMode=B.Mesh.BILLBOARDMODE_ALL;p.parent=parent;p.isPickable=false;owned.push(p);puffs.push({p,x:cx,z:cz,ph:k/3+i*.13});}});
   S.done('court-static').forEach(m=>{m.isVisible=true;});   // the merged static parts are drawn (kits are hidden instancing sources)
-  const diners=stageDiners(c),cooks=stageCooks(c),dancers=stageWindowDancers(c),visitors=stageVisitors(c);
-  return {tick(time,walker){diners.tick(time,walker);cooks.tick(time,walker);dancers.tick(walker);visitors.tick(time,walker);const t=time||0;for(const f of puffs){const u=(t*.25+f.ph)%1;f.p.position.set(f.x+Math.sin(u*6+f.ph*9)*.15,Y+1.3+u*2.2,f.z);f.p.scaling.setAll(.6+u*1.6);f.p.visibility=Math.sin(u*P)*.9;}},dispose(){diners.dispose();cooks.dispose();visitors.dispose();dancers.dispose();}};
+  const seating=Seating(),diners=stageDiners(c,seating),cooks=stageCooks(c),dancers=stageWindowDancers(c),visitors=stageVisitors(c),patrons=stagePatrons(c,seating,()=>visitors.people);
+  // api.live: the court that is running now (who sits where, where the patrons and visitors are): for checks and tests
+  return api.live={seating,get patrons(){return patrons.people;},get visitors(){return visitors.people;},tick(time,walker){diners.tick(time,walker);cooks.tick(time,walker);dancers.tick(walker);visitors.tick(time,walker);patrons.tick(time,walker);const t=time||0;for(const f of puffs){const u=(t*.25+f.ph)%1;f.p.position.set(f.x+Math.sin(u*6+f.ph*9)*.15,Y+1.3+u*2.2,f.z);f.p.scaling.setAll(.6+u*1.6);f.p.visibility=Math.sin(u*P)*.9;}},dispose(){diners.dispose();cooks.dispose();visitors.dispose();dancers.dispose();patrons.dispose();}};
  };
  root.VoidLowQuayCourt=api;
 })(globalThis);

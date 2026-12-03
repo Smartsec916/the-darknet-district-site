@@ -10,6 +10,7 @@
 (function(root){
  'use strict';
  const SPEED=1.25,ROUND=480;
+ const CN=typeof module!=='undefined'&&module.exports?require('./npc-corner.js'):root.VoidNPCCorner;
  // Store-local coordinates, alongside the middle survival case. Iris approaches
  // from the staff side and Tacta from the sales floor, leaving the counter aisle open.
  const STORE_VISIT={tacta:[15.55,47.2],iris:[15.55,48.3]};
@@ -36,28 +37,101 @@
  ];
  function rnd(a,b){let h=(Math.imul(a|0,374761393)+Math.imul(b|0,668265263))|0;h=Math.imul(h^(h>>>13),1274126177);return ((h^(h>>>16))>>>0)/4294967296;}
  const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
- function route(a,b){const p=[a.at.slice()];for(const v of (a.via||[]).slice().reverse())p.push(v.slice());p.push([0,a.door]);if(Math.abs(a.door-b.door)>.05)p.push([0,b.door]);for(const v of b.via||[])p.push(v.slice());p.push(b.at.slice());
-  return p.filter((q,i)=>i===0||dist(q,p[i-1])>.05);}
+ function route(a,b){const av=a.via||[],bv=b.via||[];let same=0;while(same<av.length&&same<bv.length&&dist(av[same],bv[same])<.05)same++;
+  let p;
+  // Two places behind the same door (two arcade machines, two shelves, two places at the bar): straight from one to the other along the way they share, instead of
+  // out to the hallway's centre line and back in through the same door (which was a walk to the middle, an about-face and a walk back: 3 Dec 2026).
+  if(same&&Math.abs(a.door-b.door)<.05)p=[a.at.slice(),...av.slice(same).reverse().map(v=>v.slice()),...bv.slice(same).map(v=>v.slice()),b.at.slice()];
+  else{p=[a.at.slice()];for(const v of av.slice().reverse())p.push(v.slice());p.push([0,a.door]);if(Math.abs(a.door-b.door)>.05)p.push([0,b.door]);for(const v of bv)p.push(v.slice());p.push(b.at.slice());}
+  // Natural cornering (npc-corner.js, the owner, 3 Dec 2026): out of a room and along the hallway on a curve, not two right angles. The ends never move.
+  return CN.round(p.filter((q,i)=>i===0||dist(q,p[i-1])>.05),{radius:.75});}
  const length=p=>p.reduce((s,q,i)=>i?s+dist(q,p[i-1]):0,0);
  function along(p,d){for(let i=1;i<p.length;i++){const L=dist(p[i],p[i-1]);if(d<=L||i===p.length-1){const k=L?Math.min(1,d/L):1;return {x:p[i-1][0]+(p[i][0]-p[i-1][0])*k,z:p[i-1][1]+(p[i][1]-p[i-1][1])*k,dx:p[i][0]-p[i-1][0],dz:p[i][1]-p[i-1][1]};}d-=L;}return {x:p[0][0],z:p[0][1],dx:0,dz:1};}
  /* One resident's round `n` (a whole number): at home, to a first place, to a second, home again. Two residents are never sent to the same first place or
     the same second place in one round (the places are dealt out, not drawn). */
  function round(id,n){
   const k=WHO.indexOf(id),home=HOMES[id],N=PLACES.length,first=(Math.floor(rnd(n,11)*N)+k*5)%N;let second=(Math.floor(rnd(n,23)*N)+k*5+5)%N;if(second===first)second=(second+1)%N;
-  const A=PLACES[first],B=PLACES[second],steps=[];let t=0;
-  const stay=(place,index,seconds,hold)=>{steps.push({kind:hold?'home':'stay',place:index,start:t,end:t+seconds,mask:!hold&&place.kind==='bar'&&rnd(n,400+k*7+index)<.5});t+=seconds;};
+  const steps=[];let t=0;
+  /* Two residents' rounds are offset, so one can be sent to a machine, shelf or place at the bar while another is still at it. The one later in WHO then gets a spot
+     a step to the side (decided here for the whole stay, so nobody shuffles sideways when the other arrives or leaves), and watches instead of using it. */
+  const clock=at=>n*ROUND+at-k*ROUND/WHO.length;
+  const spotAt=(index,from,seconds)=>{const p=PLACES[index];let taken=false;
+   for(let o=0;o<k&&!taken;o++)for(let u=0;u<=seconds&&!taken;u+=4){const q=stepAt(WHO[o],clock(from+u)).s;taken=q.kind==='stay'&&q.place===index;}
+   if(!taken)return p;const fx=p.face[0]-p.at[0],fz=p.face[1]-p.at[1],L=Math.hypot(fx,fz)||1,side=k%2?1:-1;
+   return {...p,at:[p.at[0]-fz/L*.8*side-fx/L*.25,p.at[1]+fx/L*.8*side-fz/L*.25],beside:true};};
+  const stay=(place,index,seconds,hold)=>{steps.push({kind:hold?'home':'stay',place:index,spot:hold?null:place.at,beside:!!place.beside,start:t,end:t+seconds,mask:!hold&&!place.beside&&place.kind==='bar'&&rnd(n,400+k*7+index)<.5});t+=seconds;};
   const walk=(a,b,to)=>{const path=route(a,b),time=length(path)/SPEED;steps.push({kind:'walk',to,start:t,end:t+time,path});t+=time;};
-  stay(home,-1,50+rnd(n,31+k)*60,true);walk(home,A,first);stay(A,first,60+rnd(n,47+k)*40);walk(A,B,second);stay(B,second,50+rnd(n,59+k)*35);walk(B,home,-1);
+  const homeFor=50+rnd(n,31+k)*60,forA=60+rnd(n,47+k)*40,forB=50+rnd(n,59+k)*35;
+  // (the arrival times used to look for someone already there are close estimates: the walk to a spot beside a place is a step longer or shorter than to the place)
+  const A=spotAt(first,homeFor+length(route(home,PLACES[first]))/SPEED,forA),toB=homeFor+length(route(home,A))/SPEED+forA,B=spotAt(second,toB+length(route(A,PLACES[second]))/SPEED,forB);
+  stay(home,-1,homeFor,true);walk(home,A,first);stay(A,first,forA);walk(A,B,second);stay(B,second,forB);walk(B,home,-1);
   steps.push({kind:'home',place:-1,start:t,end:Math.max(t,ROUND)+1});return steps;}
  const cache=new Map();
  /* Where a resident is at a moment (seconds since 1970): {home} when they are at their own spot (the game animates them as before), or
     {x, z, yaw (plan), kind:'walk'|'stay', what:'arcade'|'store'|'bar'|null, clips, mask, label}. */
- function at(id,seconds){
+ function stepAt(id,seconds){
   const k=WHO.indexOf(id);if(k<0)return null;const shifted=seconds+k*ROUND/WHO.length,n=Math.floor(shifted/ROUND),t=shifted-n*ROUND,key=id+'|'+n;
   let steps=cache.get(key);if(!steps){steps=round(id,n);cache.set(key,steps);if(cache.size>40)cache.delete(cache.keys().next().value);}
-  const s=steps.find(q=>t>=q.start&&t<q.end)||steps[steps.length-1];
-  if(s.kind==='home')return {home:true,label:null};
-  if(s.kind==='stay'){const p=PLACES[s.place];return {home:false,kind:'stay',x:p.at[0],z:p.at[1],yaw:Math.atan2(p.face[0]-p.at[0],p.face[1]-p.at[1]),what:p.kind,clips:CLIPS[s.mask?'oxygen':p.kind],mask:s.mask,label:p.label};}
+  return {s:steps.find(q=>t>=q.start&&t<q.end)||steps[steps.length-1],t};}
+ /* ---- HANGING OUT (the owner, 3 Dec 2026: "some NPCs inside the Darknet District stand in hallways without doing anything or interacting with anyone ... The goal
+    is to make their presence feel intentional"). While a resident would only be standing at their own spot, they sometimes go and spend a while somewhere in the
+    hallway instead: on one of the two benches, or at a spot by the wall; when two or three of them are there together they face each other and talk in turns.
+    - WHEN: the clock is cut into HANG-second windows. In each window one place (a NOOK) is "where people are"; every resident who is at their own spot for the whole
+      window decides for themselves (JOIN chance) whether to go. So groups of one, two or three form by themselves, differently each time, and every player sees the
+      same thing (it is the clock, like the rest of this file). Nobody is pulled out of the arcade, the store or the bar for it.
+    - WHERE: NOOKS are against the walls, inside a wall segment and at least a metre from every doorway (the hallway's doors are at z 31.5-36.5 and 46.5-52.5 west,
+      30.5-35.5, 44.5-49.5 and 60.5-64.5 east), and no slot is nearer the middle than 1.1 m: the centre line everybody walks along stays free.
+      A slot with `sit` is a place on a bench (the figure's sit clip puts the hips 0.36 m behind its origin); the others are standing places. A standing slot right
+      at the wall, looking into the hallway, is the nearest thing to leaning the figures can do: they have no lean clip.
+    - WHAT: alone, a resident sits or stands and looks about. Together, one talks (talk / sit-talk) while the others listen, and the turn passes on every few
+      seconds; now and then a listener laughs or shrugs if their figure can. They check their device by themselves as before (npc-device.js does that for residents).
+    Limits: no one avoids anyone (as in the rest of this file); sitting down and standing up are not animated (the figure is seated when it arrives). */
+ const HANG=90,JOIN=.55,TURN=6.5,LEAD=1.5;   // LEAD: a moment at their own spot before setting off (time to turn round after arriving from somewhere else)
+ const NOOKS=[
+  {id:'bench-east',door:54,slots:[{at:[1.99,53.5],face:[0,53.6],sit:true},{at:[1.99,54.5],face:[0,54.4],sit:true},{at:[1.15,54],face:[2.4,54]}]},
+  {id:'bench-west',door:55.5,slots:[{at:[-1.99,55],face:[0,55.1],sit:true},{at:[-1.99,56],face:[0,55.9],sit:true},{at:[-1.15,55.5],face:[-2.4,55.5]}]},
+  {id:'wall-east',door:42.3,slots:[{at:[2.42,41.6],face:[1.3,42.2]},{at:[2.42,43],face:[1.3,42.4]},{at:[1.3,42.3],face:[2.42,42.3]}]},
+  {id:'wall-west',door:67.2,slots:[{at:[-2.42,66.5],face:[-1.3,67.1]},{at:[-2.42,67.9],face:[-1.3,67.3]},{at:[-1.3,67.2],face:[-2.42,67.2]}]}
+ ];
+ const atHome=(id,seconds)=>stepAt(id,seconds).s.kind==='home';
+ const freeFor=(id,w)=>[0,HANG/3,2*HANG/3,HANG-.01].every(d=>atHome(id,w*HANG+d));
+ /* The way from a resident's own spot to a place in the hallway. From a room (the bar, the VR glass): the usual way, out to the centre line and along it. From a spot
+    in the hallway on the same side: along that side, 1.25 m out from the middle (clear of the benches and crates, which reach 1.8 m), not across to the centre and back. */
+ function hallWay(home,spot){
+  const side=Math.sign(home.at[0]);
+  if((home.via||[]).length||Math.abs(home.at[0])>2.8||side!==Math.sign(spot.at[0]))return route(home,spot);
+  const lane=Math.abs(spot.at[0]-side*1.25)<.2?spot.at[0]:side*1.25,p=[home.at.slice(),[lane,home.at[1]],[lane,spot.at[1]],spot.at.slice()];
+  return CN.round(p.filter((q,i)=>i===0||dist(q,p[i-1])>.05),{radius:.6});}
+ const hangCache=new Map();
+ /* Window w: {nook, who:[ids in slot order], plan:{id -> {slot, out (path), back (path), tOut, tBack}}}; a resident too far away to have 20 seconds there stays home. */
+ function gathering(w){
+  let g=hangCache.get(w);if(g)return g;
+  const nook=NOOKS[Math.floor(rnd(w,900)*NOOKS.length)],who=[],plan={};
+  for(const [k,id] of WHO.entries()){
+   if(who.length>=nook.slots.length||rnd(w,700+k*13)>=JOIN||!freeFor(id,w))continue;
+   const slot=nook.slots[who.length],spot={at:slot.at,face:slot.face,door:nook.door,via:[]},out=hallWay(HOMES[id],spot),back=out.slice().reverse(),tOut=length(out)/SPEED,tBack=tOut;
+   if(HANG-LEAD-tOut-tBack<20)continue;
+   plan[id]={slot,out,back,tOut,tBack};who.push(id);
+  }
+  g={nook,who,plan};hangCache.set(w,g);if(hangCache.size>12)hangCache.delete(hangCache.keys().next().value);return g;}
+ /* A resident who is hanging out at this moment: the same shape at() returns, or null (at their own spot, as before). */
+ function hang(id,seconds){
+  const w=Math.floor(seconds/HANG),g=gathering(w),p=g.plan[id];if(!p)return null;const t=seconds-w*HANG-LEAD,k=WHO.indexOf(id);if(t<0)return null;
+  if(t<p.tOut){const a=along(p.out,t*SPEED);return {home:false,kind:'walk',x:a.x,z:a.z,yaw:Math.atan2(a.dx,a.dz),what:null,clips:['walk'],mask:false,label:null,hang:g.nook.id};}
+  if(t>=HANG-LEAD-p.tBack){const a=along(p.back,(t-(HANG-LEAD-p.tBack))*SPEED);return {home:false,kind:'walk',x:a.x,z:a.z,yaw:Math.atan2(a.dx,a.dz),what:null,clips:['walk'],mask:false,label:null,hang:g.nook.id};}
+  // who is really there now (the others may still be on their way, or already leaving)
+  const there=g.who.filter(o=>{const q=g.plan[o];return t>=q.tOut&&t<HANG-LEAD-q.tBack;}),sit=!!p.slot.sit,turn=Math.floor(t/TURN),speaker=there.length>1?there[(turn+w)%there.length]:null;
+  let face=p.slot.face,clips;
+  if(speaker===id)clips=sit?['sit-talk','sit']:['talk','idle'];
+  else if(speaker){const r=rnd(w*31+turn,40+k);clips=sit?['sit']:r<.18?['laugh','idle']:r<.3?['shrug','idle']:['idle'];face=g.plan[speaker].slot.at;}   // a listener looks at whoever is talking
+  else clips=sit?['sit']:rnd(w*31+turn,60+k)<.5?['look','watch','idle']:['idle'];
+  if(speaker===id){const others=there.filter(o=>o!==id),c=[0,0];for(const o of others){c[0]+=g.plan[o].slot.at[0]/others.length;c[1]+=g.plan[o].slot.at[1]/others.length;}if(!sit)face=c;}
+  return {home:false,kind:'stay',x:p.slot.at[0],z:p.slot.at[1],yaw:sit?Math.atan2(p.slot.face[0]-p.slot.at[0],p.slot.face[1]-p.slot.at[1]):Math.atan2(face[0]-p.slot.at[0],face[1]-p.slot.at[1]),what:'hang',clips,mask:false,label:null,hang:g.nook.id,sit,with:there.filter(o=>o!==id),talking:speaker===id};}
+ function at(id,seconds){
+  const st=stepAt(id,seconds);if(!st)return null;const {s,t}=st;
+  if(s.kind==='home')return hang(id,seconds)||{home:true,label:null};
+  if(s.kind==='stay'){const p=PLACES[s.place],x=s.spot[0],z=s.spot[1];
+   return {home:false,kind:'stay',x,z,yaw:Math.atan2(p.face[0]-x,p.face[1]-z),what:p.kind,clips:s.beside?['watch','look','idle']:CLIPS[s.mask?'oxygen':p.kind],mask:s.mask,label:p.label,beside:s.beside};}
   const a=along(s.path,(t-s.start)*SPEED);return {home:false,kind:'walk',x:a.x,z:a.z,yaw:Math.atan2(a.dx,a.dz),what:null,clips:['walk'],mask:false,label:s.to<0?null:PLACES[s.to].label};}
  /* Residents whose own spot is at the bar: about half of them wear a mask there too (fixed per person, so it does not flicker). */
  const homeMask=id=>id==='crew-bar1';
@@ -274,7 +348,7 @@
    return {key,phase:s.phase,area:s.area,x:p.x,z:p.z,yaw:s.yaw??Math.atan2(p.dx,p.dz),clip:s.clip};
   }
  }
- const pure={sableRoute,sableAt,SPEED,ROUND,HOMES,WHO,PLACES,CLIPS,route,length,along,round,at,homeMask,tactaVisits,tactaRoute,tactaAt,visitDialogue,PATCH_SHIFT,patchRoute,patchAt};
+ const pure={sableRoute,sableAt,SPEED,ROUND,HOMES,WHO,PLACES,CLIPS,NOOKS,HANG,gathering,hang,hallWay,stepAt,route,length,along,round,at,homeMask,tactaVisits,tactaRoute,tactaAt,visitDialogue,PATCH_SHIFT,patchRoute,patchAt};
  if(typeof module!=='undefined'&&module.exports){module.exports=pure;return;}
  if(typeof document==='undefined')return;
 
@@ -305,7 +379,10 @@
   const scene=sceneRef;if(!scene||scene.isDisposed||!interior()){drop();return;}
   const t=now(),ms=performance.now();if(ms-lastScan>1500){lastScan=ms;scan(scene);}
   for(const f of figs.values()){if(f.node.isDisposed())continue;const s=at(f.id,t);
-   if(!s||s.home){release(f);mask(f,homeMask(f.id));continue;}
+   if(!s||s.home){
+    if(f.driven){f.node.position.x=f.home.x;f.node.position.z=f.home.z;let d=f.home.ry-f.node.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));   // just back: turn to face the usual way, then hand over to the scene's own idle
+     if(Math.abs(d)>.06){f.node.rotation.y+=d*.14;if(f.clip!=='idle'){f.clip='idle';try{f.ctrl.play('idle');}catch{}}mask(f,homeMask(f.id));continue;}}
+    release(f);mask(f,homeMask(f.id));continue;}
    if(!f.driven){f.driven=true;f.node.metadata.life=true;}
    f.node.position.x=s.x;f.node.position.z=s.z;let d=s.yaw-f.node.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));f.node.rotation.y+=d*.14;
    const have=root.VoidCrowd.clips[f.look]||[],clip=s.clips.find(c=>have.includes(c))||'idle';if(clip!==f.clip){f.clip=clip;try{f.ctrl.play(clip);}catch{}}

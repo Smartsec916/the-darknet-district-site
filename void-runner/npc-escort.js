@@ -305,7 +305,14 @@
   const end=hit(b.x,b.z)?cells[cells.length-1]:{x:b.x,z:b.z},P=[{x:a.x,z:a.z},...cells,end];
   const clear=(u,v)=>{const p=P[u],q=P[v],d=dist(p,q),m=Math.max(1,Math.ceil(d/.1));for(let t=1;t<m;t++){if(hit(p.x+(q.x-p.x)*t/m,p.z+(q.z-p.z)*t/m))return false;}return true;};
   const out=[];for(let u=0;u<P.length-1;){let v=P.length-1;while(v>u+1&&!clear(u,v))v--;out.push({x:+P[v].x.toFixed(2),z:+P[v].z.toFixed(2)});u=v;}
-  if(out.length&&dist(out[out.length-1],P[P.length-1])>.01)out.push({x:+end.x.toFixed(2),z:+end.z.toFixed(2)});return out;}
+  if(out.length&&dist(out[out.length-1],P[P.length-1])>.01)out.push({x:+end.x.toFixed(2),z:+end.z.toFixed(2)});
+  /* Natural cornering (npc-corner.js; the owner, 3 Dec 2026): each sharp corner of the straight legs becomes a short curve through the inside of the turn, so everyone
+     who walks a route from here turns gradually. A curve may come up to 15 cm (never more than 40% of the body's clearance) closer to a wall than the legs do, and is
+     dropped where even that is not clear; the first and last points never move. opt.round false: the legs as they are (the mission arrow, which draws them). */
+  const CN=opt.round===false?null:(node?require('./npc-corner.js'):root.VoidNPCCorner);
+  if(!CN||out.length<2)return out;
+  const R2=Math.max(R*.6,R-.15),near2=(x,z)=>S.some(s=>Math.abs(x-s.position[0])<s.size[0]/2+R2&&Math.abs(z-s.position[2])<s.size[2]/2+R2);
+  return CN.round([{x:a.x,z:a.z},...out],{radius:opt.corner||.8,hit:near2}).slice(1).map(p=>({x:+p.x.toFixed(2),z:+p.z.toFixed(2)}));}
  /* A free standing spot near p (the walking area's solids), searched in rings: for where she waits and where she stays. */
  function freeSpot(p,solids,R=.35){const S=(solids||[]).filter(s=>s&&!s.door&&Array.isArray(s.position)&&Array.isArray(s.size)),hit=(x,z)=>S.some(s=>Math.abs(x-s.position[0])<s.size[0]/2+R&&Math.abs(z-s.position[2])<s.size[2]/2+R);
   if(!hit(p.x,p.z))return {x:p.x,z:p.z};for(let r=.25;r<=4;r+=.25)for(let k=0;k<16;k++){const t=k/16*Math.PI*2,q={x:p.x+Math.sin(t)*r,z:p.z+Math.cos(t)*r};if(!hit(q.x,q.z))return {x:+q.x.toFixed(2),z:+q.z.toFixed(2)};}return {x:p.x,z:p.z};}
