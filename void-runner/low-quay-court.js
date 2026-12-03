@@ -71,6 +71,8 @@
  const W_BAND=[PLAZA.x0-BAND,PLAZA.x0],E_BAND=[PLAZA.x1,PLAZA.x1+BAND],N_BAND=[PLAZA.z1,PLAZA.z1+BAND+1];   // the north band ends at the canal path
  // Exactly two food stand spots, mirrored across the walk, one each side at the foot of the walkway, facing into the court (the owner decides what goes there).
  // The named counters retain the original placeholder bays and collision footprints.
+ const BAR={x:AXIS,z:N_BAND[1]-1.45,width:5.4,depth:.84};
+ const barInteraction=()=>({id:'lq-upper-bar',action:'lq-bar-pour',label:'POUR A DRINK',position:[BAR.x,U+1.7,BAR.z-1.05],range:1.45});
  const STANDS=[
   {id:'lq-food-stand-west',side:'west',x:PLAZA.x0+1.1,z:440,yaw:P/2,name:'Between the Buns',
    cook:'npc-cook-old',prepX:-.68,item:'low-quay-footlong',dish:'Grilled Footlong',price:12,color:'#45a9ff',
@@ -100,6 +102,7 @@
   // sides are the blocks beside the court)
   W('rail-w',PLAZA.x0-.3,PLAZA.x0,STAIR.z0+.6,PLAZA.z1);W('rail-e',PLAZA.x1,PLAZA.x1+.3,STAIR.z0+.6,PLAZA.z1);W('rail-n',PLAZA.x0-.3,PLAZA.x1+.3,PLAZA.z1,PLAZA.z1+.3);
   W('out-n',W_BAND[0],E_BAND[1],N_BAND[1],N_BAND[1]+.3);
+  S.push({id:'court-upper-bar',position:[BAR.x,U+.55,BAR.z],size:[BAR.width,1.1,BAR.depth]});
   STANDS.forEach((s,i)=>{const along=Math.abs(Math.sin(s.yaw))>.5;W('stall-'+i,s.x-(along?.8:4.8),s.x+(along?.8:4.8),s.z-(along?4.8:.8),s.z+(along?4.8:.8),1.2);});
   TABLES.forEach((t,i)=>W('table-'+i,t.x-.5,t.x+.5,t.z-1.6,t.z+1.6,.8));
   TABLES.forEach((t,i)=>{
@@ -110,7 +113,7 @@
    }
   });
   return S;}
- const api={WALK,ALLEY,BOOTH,WINDOW_FACES,BOOTH_LIGHT,boothColor,WINDOWS,WINDOW_YAW,windowAnchors,WINDOW_ANCHORS,WINDOW_DANCERS,POLE_ROUTINE,PLAZA,U,BAND,STAIR,W_BAND,E_BAND,N_BAND,STANDS,STALLS,TABLES,boothOpening,boothArc,inBand,heightAt,inCourt,solids,interactions,models};
+ const api={BAR,barInteraction,WALK,ALLEY,BOOTH,WINDOW_FACES,BOOTH_LIGHT,boothColor,WINDOWS,WINDOW_YAW,windowAnchors,WINDOW_ANCHORS,WINDOW_DANCERS,POLE_ROUTINE,PLAZA,U,BAND,STAIR,W_BAND,E_BAND,N_BAND,STANDS,STALLS,TABLES,boothOpening,boothArc,inBand,heightAt,inCourt,solids,interactions,models};
  if(node){module.exports=api;return;}
 
  function stageDiners({scene,parent,Y}){
@@ -497,6 +500,9 @@
   for(const [a0,a1] of [W_BAND,E_BAND]){band(a0,a1,STAIR.z1,N_BAND[0]);const n=18,run=(STAIR.z1-STAIR.z0)/n;for(let i=0;i<n;i++){const h=U*(i+1)/n;S.box(plinth,a1-a0,h,run,mid(a0,a1),Y+h/2,STAIR.z0+run*(i+.5));if(i%3===2)S.box(amber,a1-a0,.03,.05,mid(a0,a1),Y+h+.015,STAIR.z0+run*i+.03);}
    S.box(plinth,a1-a0,.02,STAIR.z0-z0+.1,mid(a0,a1),Y+.01,mid(z0,STAIR.z0));}
   band(W_BAND[0],E_BAND[1],N_BAND[0],N_BAND[1]);
+  const upperBar=new B.TransformNode('quay-upper-bar',scene);upperBar.parent=parent;owned.push(upperBar);
+  import('./district-service-bar.mjs').then(m=>m.mountBar(B,scene,upperBar,'low-quay',BAR.x,yU,BAR.z)).catch(e=>console.warn('[Low Quay bar]',e));
+  root.VoidInteractions?.register('lq-bar-pour',()=>{if(typeof announce==='function')announce('The tap fills your glass with chilled soda.');});
   // railings on the inner edge (posts, a top rail, a glass infill) and along the flights
   const rk=K();rk.box(steel,.08,1.05,.08,0,.52,0);rk.box(steel,.06,.06,3,0,1.05,1.5);rk.box(glassM,.03,.8,2.9,0,.5,1.5);const railKit=rk.done('court-rail');
   for(let z=STAIR.z1;z<z1-.5;z+=3){place(railKit,x0-.15,yU,z);place(railKit,x1+.15,yU,z);place(railKit,W_BAND[0]+.15,yU,z);place(railKit,E_BAND[1]-.15,yU,z);}   // inner and outer edges
