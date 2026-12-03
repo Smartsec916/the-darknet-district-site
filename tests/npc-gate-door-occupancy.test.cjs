@@ -139,3 +139,43 @@ test('legacy player gate context retains dynamic globals; explicit context never
   assert.deepEqual(A.traffic(),{walker:null,riding:false});assert.equal(A.closed([d]),true);assert.equal(A.initialSecured(),false);
  }finally{for(const [k,v] of saved){if(v)Object.defineProperty(globalThis,k,v);else delete globalThis[k];}}
 });
+
+test('source and destination gate contexts with the same lane id isolate concurrent scanner leases',()=>{
+ const {createDoorContext,scannerAuthority}=globalThis.VoidGates;
+ const id='north:foot-w',door={id:'shared-door',open:0};
+ function mount(){
+  const solid={id:door.id,open:false},scanners=new Map([[id,{on:false}]]);let secured=true;
+  const env=createDoorContext({solids:()=>[solid],traffic:()=>({walker:null,riding:false}),initialSecured:()=>secured});
+  const ctl=scannerAuthority(scanners,()=>secured&&env.closed([door]));
+  return {solid,scanners,ctl,env,unseal:()=>{secured=false;}};
+ }
+ const a=mount(),b=mount();
+ const ta=a.ctl.beginActorScan(id),tb=b.ctl.beginActorScan(id);
+ assert.ok(ta);assert.ok(tb);assert.notEqual(ta,tb);
+ assert.equal(a.ctl.ownsActorScan(id,tb),false);
+ assert.equal(b.ctl.ownsActorScan(id,ta),false);
+ assert.equal(a.ctl.endActorScan(id,tb),false);
+ assert.equal(b.ctl.endActorScan(id,ta),false);
+ a.solid.open=true;
+ assert.equal(a.ctl.ownsActorScan(id,ta),false);
+ assert.equal(b.ctl.ownsActorScan(id,tb),true);
+ a.unseal();assert.equal(a.ctl.endActorScan(id,ta),true);
+ assert.equal(a.scanners.get(id).on,false);
+ assert.equal(b.scanners.get(id).on,true);
+ assert.equal(b.ctl.endActorScan(id,tb),true);
+});
+test('a replacement destination controller cannot inherit a disposed mount scanner token',()=>{
+ const {scannerAuthority}=globalThis.VoidGates,id='north:foot-w';
+ let oldMounted=true;
+ const oldMap=new Map([[id,{on:false}]]),freshMap=new Map([[id,{on:false}]]);
+ const old=scannerAuthority(oldMap,()=>oldMounted),fresh=scannerAuthority(freshMap,()=>true);
+ const prior=old.beginActorScan(id);assert.ok(prior);
+ oldMounted=false;assert.equal(old.ownsActorScan(id,prior),false);
+ const next=fresh.beginActorScan(id);assert.ok(next);
+ assert.equal(fresh.ownsActorScan(id,prior),false);
+ assert.equal(fresh.endActorScan(id,prior),false);
+ assert.equal(old.endActorScan(id,prior),true);
+ assert.equal(freshMap.get(id).on,true);
+ assert.equal(fresh.ownsActorScan(id,next),true);
+ assert.equal(fresh.endActorScan(id,next),true);
+});
