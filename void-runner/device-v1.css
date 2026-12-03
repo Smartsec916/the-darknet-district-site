@@ -235,3 +235,8 @@ body.pd-camera-on>:not(#space):not(#pd-camera):not(#screen):not(#game-menu):not(
 /* While the V1 is open beside the game (body.v1-side, mission-guide.js), the game's top lines keep clear of it and of each other (Awakening QA 20 Nov 2026: at 1366 x 768 the notice ran under the device, the tracked mission sat over the PLAYING SOLO chip): the notice in the free left part right of the FRIENDLY chip, the tracked mission below the chips, the hint line below it. */
 body.v1-side #notice{left:264px;right:calc(50vw + 12px)}
 body.v1-side #mission-tracker:not([hidden]){top:150px}body.v1-side #mission-hint:not([hidden]){top:192px}
+/* Live-site audit (3 Dec 2026): beside the game the device also covered the CREDITS / SHIP readout, the service line, the autosave notice and the [E] prompt. The readout and the autosave notice move to the left of the device; the service line and the prompt are centred in the free part. */
+body.v1-side header{padding-right:calc(max(430px,50vw - 12px) + 28px)}
+body.v1-side #campaign-save-status{right:calc(max(430px,50vw - 12px) + 24px)}
+body.v1-side #service-status{left:calc((100vw - 12px - max(430px,50vw - 12px))/2);max-width:calc(100vw - 48px - max(430px,50vw - 12px))}
+body.v1-side #walking-ui{right:calc(max(430px,50vw - 12px) + 12px)}

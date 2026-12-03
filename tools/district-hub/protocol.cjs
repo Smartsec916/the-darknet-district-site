@@ -7,6 +7,7 @@ const {TradeBook,parseTrade,RULES:TRADE_RULES}=require('./trade.cjs');
 const Tea=require('./tea-room.cjs');
 const {NpcDialogue}=require('./npc-dialogue.cjs');
 const Chat=require('./chat.cjs');
+const Skirmish=require('./skirmish.cjs');
 
 // Whitelisted rooms. The bounds are a coarse sanity box around the district interior (this is NOT the floor plan; the real
 // footprint is owned by void-runner/neochinatown.js). The prototype supports the interior only, because that is where the
@@ -48,7 +49,8 @@ function parse(raw){
   let m;try{m=JSON.parse(raw);}catch{return null;}
   if(!m||typeof m!=='object'||Array.isArray(m))return null;
   const keys=Object.keys(m).sort().join();
-  if(m.t==='trade')return raw.length<=TRADE_RULES.maxBytes?parseTrade(m):null;   // trades carry an item list, so a little more room
+  if(m.t==='trade')return raw.length<=TRADE_RULES.maxBytes?parseTrade(m):null;
+  if(typeof m.t==='string'&&m.t.startsWith('sk-'))return raw.length<=LIMITS.maxBytes?Skirmish.parse(m):null;   // multiplayer skirmish lobbies and matches (skirmish.cjs)   // trades carry an item list, so a little more room
   if(m.t!=='hello'&&m.t!=='refresh'&&raw.length>LIMITS.maxBytes)return null;
   if(m.t==='hello')return keys==='room,t,token'&&typeof m.token==='string'&&m.token.length<4096&&typeof m.room==='string'?m:null;
   if(m.t==='state')return keys==='t,x,yaw,z'&&num(m.x)&&num(m.z)&&num(m.yaw)&&Math.abs(m.x)<1e5&&Math.abs(m.z)<1e5&&Math.abs(m.yaw)<1e4?m:null;
@@ -75,7 +77,7 @@ const wrap=a=>{a=a%(Math.PI*2);return a>Math.PI?a-Math.PI*2:a<-Math.PI?a+Math.PI
 
 class Hub{
   /* send(connection, object) and close(connection, code, reason) are supplied by the transport. */
-  constructor({send,close,now=()=>Date.now(),report=()=>{},voice=null}){this.voice=voice;this.Voice=require('./voice.cjs');this.send=send;this.closeConn=close;this.now=now;this.report=report;this.peers=new Map();this.byConn=new Map();this.trades=null;this.history=[];this.sessions=new Map();this.tea=new Tea.TeaRoom(send,now);this.dialogue=new NpcDialogue(now,send);}
+  constructor({send,close,now=()=>Date.now(),report=()=>{},voice=null}){this.voice=voice;this.Voice=require('./voice.cjs');this.send=send;this.closeConn=close;this.now=now;this.report=report;this.peers=new Map();this.byConn=new Map();this.trades=null;this.history=[];this.sessions=new Map();this.tea=new Tea.TeaRoom(send,now);this.dialogue=new NpcDialogue(now,send);this.skirmish=new Skirmish.Skirmish(this);}
   /* Turns player-to-player trading on for this hub, against a ledger (ledger.cjs). The production ledger is the disabled one. */
   attachTrades(ledger,{simulated=false,rules}={}){
    this.trades=new TradeBook({ledger,simulated,rules,now:()=>this.now(),peers:{byUid:u=>this.peers.get(u)||null,byPublicId:id=>[...this.peers.values()].find(p=>p.id===id)||null},
@@ -119,7 +121,7 @@ class Hub{
     // Pilots are present immediately; flight does not send walking coordinates.
     peer.placed=message.room.endsWith('-arrival');
     this.peers.set(who.uid,peer);this.byConn.set(conn,peer);
-    this.send(conn,{t:'welcome',you:id,serverTime:this.now(),features:{teaRoom:true,npcDialogue:true,dev:true,trade:!!this.trades?.enabled,tradeSimulated:!!this.trades?.simulated,chat:!who.anonymous,vr:true,voice:!!this.voice&&!who.anonymous},peers:this.roomPeers(message.room).filter(p=>p.id!==id&&p.placed).map(p=>this.view(p))});
+    this.send(conn,{t:'welcome',you:id,serverTime:this.now(),features:{teaRoom:true,npcDialogue:true,dev:true,trade:!!this.trades?.enabled,tradeSimulated:!!this.trades?.simulated,chat:!who.anonymous,vr:true,skirmish:!who.anonymous,voice:!!this.voice&&!who.anonymous},peers:this.roomPeers(message.room).filter(p=>p.id!==id&&p.placed).map(p=>this.view(p))});
     if(peer.placed)this.broadcast(peer.room,{t:'join',peer:this.view(peer)},id);
     return true;
   }
@@ -204,7 +206,7 @@ class Hub{
   /* Leave, close or kick: the avatar goes from every other screen exactly once. */
   drop(conn,code,reason){
     const p=this.byConn.get(conn);this.byConn.delete(conn);
-    if(p&&this.peers.get(p.uid)===p){this.tea.leave(p);this.dialogue.depart(p);this.trades?.onLeave(p.uid);this.peers.delete(p.uid);if(p.placed)this.broadcast(p.room,{t:'leave',id:p.id});this.vrDepart(p);}
+    if(p&&this.peers.get(p.uid)===p){this.tea.leave(p);this.dialogue.depart(p);this.trades?.onLeave(p.uid);this.peers.delete(p.uid);if(p.placed)this.broadcast(p.room,{t:'leave',id:p.id});this.skirmish.depart(p);this.vrDepart(p);}
     if(code)this.closeConn(conn,code,reason||'');
   }
   /* ---- Shared VR sessions ---- */
@@ -216,7 +218,7 @@ class Hub{
    if(s.owner===p.uid)s.owner=[...s.members][0];
    for(const uid of s.members){const q=this.peers.get(uid);if(q)this.send(q.conn,{t:'vr-update',session:this.vrInfo(s,true)});}}
   /* Move a player between the District and a session: gone from the old room's screens, and shown in the new one with its next position. */
-  vrMove(p,room){this.tea.leave(p);this.dialogue.depart(p);this.trades?.onLeave(p.uid);if(p.placed)this.broadcast(p.room,{t:'leave',id:p.id});this.vrDepart(p);p.room=room;p.placed=false;p.lastSnap=-Infinity;p.clip='idle';
+  vrMove(p,room){this.skirmish.depart(p,false);this.tea.leave(p);this.dialogue.depart(p);this.trades?.onLeave(p.uid);if(p.placed)this.broadcast(p.room,{t:'leave',id:p.id});this.vrDepart(p);p.room=room;p.placed=false;p.lastSnap=-Infinity;p.clip='idle';
    const s=this.vrOf(p);if(s)s.members.add(p.uid);
    this.send(p.conn,{t:'vr-room',session:s?this.vrInfo(s,true):null,peers:this.roomPeers(room).filter(q=>q.id!==p.id&&q.placed).map(q=>this.view(q))});
    if(s)for(const uid of s.members){const q=this.peers.get(uid);if(q&&q!==p)this.send(q.conn,{t:'vr-update',session:this.vrInfo(s,true)});}}
@@ -253,6 +255,6 @@ class Hub{
    this.send(conn,{t:'voice-token',url:this.voice.url,token:made.token,room:this.Voice.roomName(p.room),identity:p.id,expires:made.expires});return {ok:true};}
   closed(conn){this.drop(conn,0);}
   /* Players that went silent (a dead network, a sleeping laptop) leave too, so no ghost avatar stays. */
-  sweep(){this.dialogue.sweep();this.trades?.sweep();const t=this.now();for(const p of [...this.peers.values()])if(t-p.lastAt>LIMITS.staleMs)this.drop(p.conn,4004,'timed out');}
+  sweep(){this.skirmish.tick();this.dialogue.sweep();this.trades?.sweep();const t=this.now();for(const p of [...this.peers.values()])if(t-p.lastAt>LIMITS.staleMs)this.drop(p.conn,4004,'timed out');}
 }
 module.exports={ROOMS,RENDERABLE,DEFAULT_MODEL,LIMITS,VR,DEVICE,publicId,parse,Hub};

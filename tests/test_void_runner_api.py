@@ -89,6 +89,12 @@ class ApiTests(unittest.TestCase):
             self.assertEqual(json.loads(req.data),{'text':body['text'],'model_id':'eleven_v4'})
             self.assertNotIn('test-key',result.get_data(as_text=True))
 
+    def test_closed_store_is_an_ordinary_answer_not_a_server_fault(self):
+        # Live-site audit, 3 Dec 2026: the menu asks for the catalogue on every load; with sales not configured that was a 503 each time.
+        with patch.dict(os.environ, {'STRIPE_SECRET_KEY':''}):
+            response=self.client.get('/api/void-runner/catalog')
+            self.assertEqual(response.status_code,200)
+            self.assertEqual(response.json,{'products':[],'testMode':False,'open':False})
     def test_missing_and_invalid_login_rejected(self):
         self.assertEqual(self.client.get('/api/void-runner/account').status_code,401)
         self.assertEqual(self.client.get('/api/void-runner/account',headers={'Authorization':'Bearer forged'}).status_code,401)

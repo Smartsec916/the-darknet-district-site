@@ -8,7 +8,7 @@ function drawModernBackground(){
  if(mode==='menu'){
   // The menu picture is the city around the District (menu-backdrop.js), not the old space station. The 3D engine is still warmed up here, as before.
   const painted=globalThis.VoidMenuBackdrop?.draw(ctx,W,H,time,reducedMotion,0),image=painted?null:VoidBabylon.renderMenu(W,H,time,reducedMotion);
-  if(image)ctx.drawImage(image,0,0,W,H);else{if(!painted){ctx.fillStyle='#030813';ctx.fillRect(0,0,W,H);}if(!modernMenuPending&&!VoidBabylon.diagnostics.menuReady&&!modernMenuFailure){modernMenuPending=true;VoidBabylon.prepareMenu().then(()=>modernMenuReady=true).catch(e=>{if(mode==='menu'&&!/cancel/i.test(e.message)){modernMenuFailure=true;console.warn('[VOID menu background]',e.message);}}).finally(()=>modernMenuPending=false);}}
+  if(image)ctx.drawImage(image,0,0,W,H);else{if(!painted){ctx.fillStyle='#030813';ctx.fillRect(0,0,W,H);}if(!painted&&!modernMenuPending&&!VoidBabylon.diagnostics.menuReady&&!modernMenuFailure){modernMenuPending=true;VoidBabylon.prepareMenu().then(()=>modernMenuReady=true).catch(e=>{if(mode==='menu'&&!/cancel/i.test(e.message)){modernMenuFailure=true;console.warn('[VOID menu background]',e.message);}}).finally(()=>modernMenuPending=false);}}
   return;
  }
  if(walkingLocation&&walker&&VoidBabylon.scene){const img=VoidBabylon.renderRoom(walker,W,H,time);if(img)ctx.drawImage(img,0,0,W,H);return;}

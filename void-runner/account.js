@@ -36,7 +36,7 @@ async function api(path,body,authenticated=true){
 }
 
 async function catalog(){
-  try{const data=await api('catalog',null,false);account.products=data.products;account.status=data.testMode?'TEST STORE · Checkout uses test payments. No real equipment sales yet.':'Permanent equipment · Secure checkout · No subscription';}
+  try{const data=await api('catalog',null,false);account.products=data.products;account.status=data.open===false?'Equipment sales are not open yet. Nothing can be bought or charged.':data.testMode?'TEST STORE · Checkout uses test payments. No real equipment sales yet.':'Permanent equipment · Secure checkout · No subscription';}
   catch{account.products=[];account.status='VOID NETWORK unavailable. Purchases remain locked. Try again shortly.';}
   render();
 }
@@ -101,6 +101,8 @@ function accountPage(){
   if(user && latestSaveSource(account)==='cloud') markLatestSave('cloud-load-prompt');
   const back=screen.querySelector('.shop-heading button');if(back){back.dataset.action=accountFromGame?'account-resume':'account-main-menu';back.textContent=accountFromGame?'RETURN TO GAME':'BACK TO MAIN MENU';}
 }
+// The cloud save / load confirmation pages: their header button returns to the account page (menuPage's own says BACK TO SHIP; a new player has no ship).
+function accountBack(){const back=screen.querySelector('.shop-heading button');if(back){back.dataset.action='account';back.textContent='BACK TO ACCOUNT';}}
 function fieldValue(id){return screen.querySelector('#'+id)?.value.trim()||'';}
 async function afterIdentityChange(){
   account.user=firebase.auth.currentUser;
@@ -187,8 +189,12 @@ function requestAction(action){
   });
   if(action==='sign-in')run(async()=>{
     if(!firebase)throw new Error('Google sign-in is still connecting. Try again shortly.');
-    try{await firebase.signInWithPopup(firebase.auth,firebase.provider);}
+    // Google's sign-in script can be blocked (privacy tools, some networks); the popup then never opens and Firebase reports nothing for a long while.
+    // Only when that script (gapi) has not arrived after 12 s: a player who is slowly choosing an account in an open popup is left alone.
+    let slow=null;const stalled=new Promise((_,no)=>{slow=setTimeout(()=>{if(!globalThis.gapi)no(Object.assign(new Error('stalled'),{code:'district/google-stalled'}));},12000);});
+    try{await Promise.race([firebase.signInWithPopup(firebase.auth,firebase.provider).finally(()=>clearTimeout(slow)),stalled]);}
     catch(error){
+      if(error.code==='district/google-stalled'&&!firebase.auth.currentUser)throw new Error('Google sign-in did not open. A blocker may be stopping Google\'s sign-in script: allow it, or use the email sign-in link instead.');
       if(error.code==='auth/popup-closed-by-user')return;
       if(error.code==='auth/popup-blocked')throw new Error('Allow the Google sign-in popup, then try again.');
       throw new Error('Google sign-in failed. Please try again.');
@@ -204,8 +210,8 @@ function requestAction(action){
     run(async()=>{await catalog();if(!account.products.some(p=>p.id===action.slice(9)))throw new Error(account.status+' This item is not currently available.');const epoch=generation;const data=await api('checkout',{item:action.slice(9)});if(epoch!==generation)return;
       const target=new URL(data.url);if(target.protocol!=='https:'||target.hostname!=='checkout.stripe.com')throw new Error('Unexpected checkout address.');location.assign(target.href);});
   }
-  else if(action==='cloud-save-prompt'&&saveReady){view='save-confirm';menuPage('CLOUD SAVE','Save this <em>journey?</em>',`<p>Local campaign · ${escapeText(saveTimeLabel(state.savedAt))}. Copy this browser’s ${state.completed} deliveries and ${state.credits} credits to your account. ${account.cloud?'This replaces your cloud journey ('+saveTimeLabel(account.savedAt||account.cloud.savedAt)+').':'This creates your first cloud save.'}</p>${button('SAVE TO CLOUD','cloud-save')}${button('CANCEL','account',true)}`);}
-  else if(action==='cloud-load-prompt'&&account.cloud){view='load-confirm';menuPage('RESTORE JOURNEY','Load your <em>cloud save?</em>',`<p>${escapeText(cloudDescription())}. This replaces the campaign in this browser (${escapeText(saveTimeLabel(state.savedAt))}). Your purchased equipment is unaffected.</p>${button('LOAD CLOUD SAVE','cloud-load')}${button('CANCEL','account',true)}`);}
+  else if(action==='cloud-save-prompt'&&saveReady){view='save-confirm';menuPage('CLOUD SAVE','Save this <em>journey?</em>',`<p>Local campaign · ${escapeText(saveTimeLabel(state.savedAt))}. Copy this browser’s ${state.completed} deliveries and ${state.credits} credits to your account. ${account.cloud?'This replaces your cloud journey ('+saveTimeLabel(account.savedAt||account.cloud.savedAt)+').':'This creates your first cloud save.'}</p>${button('SAVE TO CLOUD','cloud-save')}${button('CANCEL','account',true)}`);accountBack();}
+  else if(action==='cloud-load-prompt'&&account.cloud){view='load-confirm';menuPage('RESTORE JOURNEY','Load your <em>cloud save?</em>',`<p>${escapeText(cloudDescription())}. This replaces the campaign in this browser (${escapeText(saveTimeLabel(state.savedAt))}). Your purchased equipment is unaffected.</p>${button('LOAD CLOUD SAVE','cloud-load')}${button('CANCEL','account',true)}`);accountBack();}
   else if(action==='cloud-save')run(async()=>{const epoch=generation;const snapshot=JSON.parse(JSON.stringify(state));const data=await api('save',{save:snapshot,revision:account.revision});if(epoch!==generation)return;account.revision=data.revision;account.cloud=snapshot;account.savedAt=data.savedAt;accountPage();announce('Journey saved to your account.');});
   else if(action==='cloud-load'&&account.cloud){const restored=C.restore(JSON.stringify(account.cloud));if(!restored){announce(C.isLegacy(account.cloud)?'This cloud save is from before the District reset and has been retired. Your local progress is unchanged.':'This cloud save is incompatible. Your local progress is unchanged.');return;}globalThis.VoidFlightSession?.end();state=restored;save();current=null;VoidMenu.returnTo=null;hud();accountPage();announce('Cloud journey restored.');}
 }
