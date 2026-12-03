@@ -22,6 +22,9 @@ const base=process.env.SITE_TEST_URL||'http://127.0.0.1:5187',tier=process.argv[
   const doorOpen=id=>page.waitForFunction(i=>VoidBabylon.district?.doors?.state().find(x=>x.id===i)?.open>=.8,id);
   const arrived=area=>page.waitForFunction(a=>mode==='walking'&&walkingLocation?.area===a&&document.getElementById('district-transition').hidden&&VoidDistrict.state==='COMPLETE',area);
   // ---- Leaving: hall -> inner door opens by itself -> middle of the vestibule -> both shut -> scan -> street loaded -> outer door opens ----
+  let releaseBrick;
+  const heldBrick=new Promise(resolve=>{releaseBrick=resolve;});
+  await page.route('**/textures/ncz/brick-*',async route=>{await heldBrick;await route.continue();});
   await stand(0,28.6,Math.PI);await doorOpen('district-inner-door');let w=await where();assert.equal(w.doors.find(x=>x.id==='district-door').open,0,'inside, the outer door stays shut');
   await stand(.4,23,2.6);await page.waitForFunction(()=>VoidDistrict.state==='ENTRY_DOOR_CLOSING'||VoidDistrict.busy);w=await where();
   assert.equal(w.scan,false,'no scan yet: the inner door is still closing');assert.equal(w.mode,'walking','the player is not frozen while the doors close');
@@ -29,6 +32,16 @@ const base=process.env.SITE_TEST_URL||'http://127.0.0.1:5187',tier=process.argv[
   assert(w.sealed&&w.sealed.length===2&&w.sealed.every(x=>x.open<=.02&&x.blocking),'when the scan appears both doors are shut and solid: '+JSON.stringify(w.sealed));
   assert.doesNotMatch(await page.locator('#district-transition').textContent(),/airlock|%/i);await page.screenshot({path:'/tmp/vestibule-scan-out.png'});
   await arrived('street');w=await where();assert.deepEqual([w.lx,w.lz,w.yaw],[.4,23,2.6],'same spot, same facing, now on the street side');
+  await page.waitForFunction(()=>{
+   const scene=VoidBabylon.scene,brick=scene.getMaterialByName('ncz-alley-brick');
+   const walls=scene.meshes.filter(mesh=>mesh.material===brick&&mesh.isEnabled()&&mesh.getTotalVertices());
+   return brick?.alpha===1&&!brick.diffuseTexture&&!brick.bumpTexture&&walls.length&&walls.every(mesh=>mesh.isReady(true));
+  });
+  releaseBrick();
+  await page.waitForFunction(()=>{
+   const brick=VoidBabylon.scene.getMaterialByName('ncz-alley-brick');
+   return brick.diffuseTexture?.isReady()&&brick.bumpTexture?.isReady();
+  });
   await doorOpen('district-door');w=await where();assert.equal(w.doors.find(x=>x.id==='district-inner-door').open,0,'on the street side the inner door stays shut');await page.screenshot({path:'/tmp/vestibule-after-out.png'});
   // standing still in the middle does not send the player back
   await page.waitForTimeout(2500);assert.equal((await where()).area,'street');

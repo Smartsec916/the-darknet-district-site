@@ -24,7 +24,7 @@
  const fade=v=>new Promise(r=>{const D=root.VoidApartments?.DOOR||{fadeIn:.18,fadeOut:.32},t=v?D.fadeIn:D.fadeOut;veil.style.transition='opacity '+t+'s ease';veil.style.opacity=v?'1':'0';setTimeout(r,t*1000+20);});   // the shared door fade (apartments.js DOOR)
  let busy=false;
  async function go(to){if(busy||!to)return;busy=true;try{resumeWalking();}catch{}try{root.VoidAudio?.event?.('door');}catch{}
-  try{await fade(1);await enterWalking(KEY(),{silent:true,quarter:to.quarter,spawn:to.spawn,yaw:to.yaw});}catch(e){console.warn('[underground]',e);note('The door is stuck.');}
+  try{await fade(1);await enterWalking(KEY(),{silent:true,quarter:to.quarter,spawn:to.spawn,yaw:to.yaw,checkpointArrival:true});}catch(e){console.warn('[underground]',e);if(walkingLocation&&mode==='walking')note('The door is stuck.');}
   finally{setTimeout(()=>{fade(0);busy=false;},250);}}
  const wait=setInterval(()=>{if(typeof VoidInteractions==='undefined'||!VoidInteractions.register||typeof enterWalking==='undefined')return;clearInterval(wait);
   const DW=()=>Math.round(((root.VoidApartments?.DOOR?.wait)||.62)*1000);   // the shared door timing: the door is open (and the place beyond shows in it) before the fade

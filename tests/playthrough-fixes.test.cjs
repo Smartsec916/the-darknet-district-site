@@ -60,6 +60,9 @@ test('a taxi can be called from every CALL A TAXI prompt, including the one by t
 test('the body of every plot that faces a street is kept as a building, not thrown away as street detail (the cause of "gaps in the buildings")',()=>{
  const src=read('neochinatown.js'),m=/roofPiece=\/\^\(([a-z|-]+)\)\$\//.exec(src);assert.ok(m,'the list of building-level pieces');const kept=m[1].split('|');
  assert.ok(kept.includes('old-building'),'the plot bodies are on it');assert.match(src,/CreateBox\('old-building'/,'and that is still the name oldBox gives them');
+ for(const name of ['alley-building','alley-building-side','alley-roof','alley-south','alley-end','district-facade','district-facade-over-door'])assert.ok(kept.includes(name),name);
+ assert.equal(Q.keepBuilding('oldtown',87,-52.7),true);
+ assert.equal(Q.keepDetail('oldtown',87,-52.7),false);
  // what the old rule did: count the street-facing plots of each quarter whose middle is further than the street-detail margin from the quarter (their bodies were dropped)
  const blocks=N.layout('all').solids.filter(s=>/^city-block-/.test(s.id)),open=[...Object.values(N.streets),...Object.values(N.footprints)],near=(x0,x1,z0,z1)=>open.some(([a,b,c,d])=>x0<b&&x1>a&&z0<d&&z1>c);
  for(const q of Q.IDS.filter(id=>!require('../void-runner/ncz-industrial.js').quarters[id])){let faced=0,lost=0;for(const s of blocks){const [cx,,cz]=s.position,[w,,d]=s.size,X0=cx-w/2,Z0=cz-d/2,nx=Math.ceil(w/12),nz=Math.ceil(d/12),E=.3;

@@ -77555,7 +77555,7 @@
       "spawn"
     ]
   },
-  "revision": "b7c22eb344b5e4fb",
+  "revision": "3cabb55ef1711aaa",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -90160,19 +90160,19 @@
     },
     {
       "source": "void-runner/babylon-integration.js",
-      "line": 264,
+      "line": 266,
       "text": "speech = null;",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/babylon-integration.js",
-      "line": 305,
+      "line": 307,
       "text": "screen.querySelector('.speech-controls,.cinematic-space')?.insertAdjacentHTML('beforeend', button('RETURN TO EXPLORATION', 'walk-resume', true));",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/babylon-integration.js",
-      "line": 357,
+      "line": 359,
       "text": "if(walkKey&&policy.name==='conversation'&&policy.camera&&globalThis.VoidTeaDuo?.standPlayer?.()){",
       "kind": "source-reference"
     },
@@ -100451,8 +100451,8 @@
     "void-runner/asset-pipeline.js": "a9c5f8b2af42c14117148ac9cbb7c61befeef2f2d8f3fc1e13d9b4565b233ee8",
     "void-runner/asset-url.js": "74dbc09a39944b5e5916b609c7d46548ec5ad2787205e828f0ade7a7406380d5",
     "void-runner/avatar-preview.js": "49fc0fd31a95e4d8a78968688a50a299381779839aadbc9aabe3f253a48db052",
-    "void-runner/babylon-integration.js": "821a58b745a1f7695e72659f0803484179a130940748c68d35e46eae2966d8ad",
-    "void-runner/babylon-renderer.js": "04d0b291ba34cfc20ec0a533f9fee3f3a5a78ac6f504fbcfb30960ca09e8ee2f",
+    "void-runner/babylon-integration.js": "d6b6c67eb6f7111a3e5cfbd18f93db5239f64f75e40c5aff29946488877335e6",
+    "void-runner/babylon-renderer.js": "4bda1966193a9ac7ebc813e85f55dbf40812f4e6b8623a9fd5546eb166b6586f",
     "void-runner/balance-data.js": "78e49f9fdb352f7d3ede4c3992299eb1ab841af5264ae9b1d2fe596aaa4a14d7",
     "void-runner/balance.js": "5242a74a3d861c5b434054a5256c566edee636f8b12782e931c1ed661b8c5b3c",
     "void-runner/beginner-integration.js": "dc9e0807b340fb5e91e14ed5f84a0ff36469e318447ef67a0d700f0c42c18a19",
@@ -100601,7 +100601,7 @@
     "void-runner/meridian-station.js": "09b2cd52cc2ccaa693af4f3f840761fba7de0042f75b70f205bda5954d4466da",
     "void-runner/milked-build.js": "b96352d8693bff4d8ced91364486c36a74144c6ebb624c66fbd95a7416ce3dba",
     "void-runner/milked-integration.js": "650d2ddae685bfe7cb9d6f2f1032ec272feedea00837ec4290dc523360feff69",
-    "void-runner/milked-transition.js": "7500b9256cf7eee7aa0a8f7fbc3622512ede8b7e7c5dc71b5732892a69f59688",
+    "void-runner/milked-transition.js": "286d99e55d57141a154c6adc62f004581893eafeb32b930652dfc97f1f026c4f",
     "void-runner/milked.js": "10d2a0ea69dde87c8c8edbe67c42a8eb65050cef09ad8f399efb9f4496d25a59",
     "void-runner/missiles.js": "93cf62bef160ca18ee2293b6df654447e5a0b3851f2b0ecf65bc472e7ebf2a8d",
     "void-runner/mission-blocks-view.js": "8b506f0eb062f07591d8d5b26b264fa56ceba8aff0fdde6b1802a4099e35054c",
@@ -100646,9 +100646,9 @@
     "void-runner/ncz-rooftop-signs.js": "c9f7ed074eec8ef818999e1e359a36d2378907fab0b57c9b0623575655f619f1",
     "void-runner/ncz-street-glow.js": "08f704732726789a8373078904d8250827715b442750e1f69da992b78195354f",
     "void-runner/ncz-street-pair.js": "41608891a8f5765afe4206c5e7dfe74ef87e961121785519c7147be2bc3fed1e",
-    "void-runner/ncz-underground-integration.js": "e5b9d8a2498beadcc76450bab246ab5016c42b974e998b79297e11028e9db938",
+    "void-runner/ncz-underground-integration.js": "e5c5c42ebef3627ce8fc8999b261e7f7d81f5e53e1239807d2eb76fbbee14047",
     "void-runner/ncz-underground.js": "d60f8e42332df925e60bf43f467d96397a2ee3d5f0b6f2a168d8bbe3a54e17b3",
-    "void-runner/neochinatown.js": "c86cf426c6f0ed9e55e60f3e049890572384466318ce3cc29d5aee02fee007ac",
+    "void-runner/neochinatown.js": "cb20cdf8ab4ebb962ca8d6e88632026fd0659c81adec5b61689fa41167cf4246",
     "void-runner/network.js": "5740953eccbbd9dd90568ebb040d3847bc02b0270c7f78c397c4239993395307",
     "void-runner/news-feed.js": "b2a2c5821fbf1216e678cb1dd2bafc81218e4df89da39d242348d0380d4ecb19",
     "void-runner/npc-advanced-interactions.js": "d794457d9800046f2e5a39826017264d0275ce976cfa4208dcd8542329c3f818",
