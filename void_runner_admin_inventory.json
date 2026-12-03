@@ -77555,7 +77555,7 @@
       "spawn"
     ]
   },
-  "revision": "6d0d332f2419439f",
+  "revision": "1fa17531fb22eeb5",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -90137,7 +90137,7 @@
     {
       "source": "void-runner/admin-warflying.js",
       "line": 122,
-      "text": "talk('',texts.map(text=>({who:'Admin',text})),()=>{",
+      "text": "talk('',texts.map(text=>({who:'Admin',text,unvoiced:true})),()=>{",
       "kind": "source-reference"
     },
     {
@@ -100480,7 +100480,7 @@
     "void-runner/ad-art.js": "95aa9edc5b00507726638fd58694cf0908e54011690a013bdeb3047f7ccd511b",
     "void-runner/ad-screens-data.js": "5b13747bea7f18ff550dbd856d84d262ecc7341ee1bef68a2db446b7f1e44e50",
     "void-runner/ad-screens.js": "3f13029ca373136562fee696bc2a673d3ea9ac30ded95995092b664cbff25236",
-    "void-runner/admin-warflying.js": "47259da5a0d03bf584b13fc70156365cb673ab3820dfdc4e3ba5e0636bfb7135",
+    "void-runner/admin-warflying.js": "94342329827c4fbd1b1daf39a50661a3a871f5c4332bb237ef50fa74339032a1",
     "void-runner/anchorage.js": "d14cb16e54a7d807696eed2f4a1492168e66b62aff9fe46e121283caee54570c",
     "void-runner/anim-library.js": "3c8856db93b375570f00f37993ae04571ae0bdc93dfd66aa609e1b9beedbfa74",
     "void-runner/animation-library.js": "99c052d646d975d912741b99dda7972234fa03a614600cf9cdc7b5c2957281c3",

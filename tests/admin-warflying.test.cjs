@@ -32,8 +32,8 @@ for(const choice of [0,1])test('seller introduction, notification and repeat Adm
  topic.finishSeller(flags);assert.deepEqual(notices,['Admin might know more about WarFlying.']);
  let normal=0;topic.menu(()=>normal++);choices[0].run();assert.equal(normal,1);
  topic.menu(()=>{});choices[1].run();assert.deepEqual(Array.from(shown,l=>l.text),Array.from(topic.primary));
- assert.equal(shown.length,10);assert(shown.every(l=>l.who==='Admin'));finish();await new Promise(setImmediate);
+ assert.equal(shown.length,10);assert(shown.every(l=>l.who==='Admin'&&l.unvoiced===true));finish();await new Promise(setImmediate);
  game.state={story:{flags:{}}};assert(topic.unlocked(game.state.story.flags));
- topic.menu(()=>{});choices[1].run();assert.equal(shown.length,1);assert(Object.values(A.pools).flat().includes(shown[0].text));
+ topic.menu(()=>{});choices[1].run();assert.equal(shown.length,1);assert.equal(shown[0].unvoiced,true);assert(Object.values(A.pools).flat().includes(shown[0].text));
  topic.finishSeller(game.state.story.flags);await new Promise(setImmediate);assert.equal(notices.length,1);
 });
