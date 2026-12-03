@@ -80,6 +80,7 @@ const channel=process.env.BROWSER_CHANNEL||'msedge',result={resources:[],vr:[],t
   let scene,gate,solids,mount,active=true,cleanup=0;
   try{
    const factory=createDestinationMount({Q,isCurrent:s=>active&&s.session===session,
+    blocked:(x,z,loc)=>VoidExplorer.blocked(x,z,{bounds:[1000,1000],solids:loc.solids}),
     makeScene:()=>{scene=new B.Scene(engine,{virtual:true});const parent=new B.TransformNode('npc-destination-fixture-root',scene);return {B,scene,parent,quality:'low',dispose(){cleanup++;scene.dispose();}};},
     buildGate:opts=>{solids=opts.doorContext.solids();gate=VoidGates.build(opts);return gate;}});
    mount=factory.open(scope);if(!mount)throw Error('Actual Babylon destination gate mount failed');
@@ -88,13 +89,23 @@ const channel=process.env.BROWSER_CHANNEL||'msedge',result={resources:[],vr:[],t
    const initial=gate.doors.secured===true&&gate.doors.closed()===true&&VoidExplorer.blocked(exit.x,exit.z,localLocation);
    const attached=mount.attach(actor),observed=mount.observe()?.identity===actor&&gate.actorOwnsLane(scope.actor,actor,lane.key);
    const rejectedSource=mount.attach(sourceIdentity)===false;
+   const sealedMovement=mount.stepExit(.08,2)===null&&mount.observeArrival()===null;
    gate.doors.secure(false);const release=gate.doors.release(exit.id,3);
    for(let i=0;i<4;i++)if(!mount.tick(.25,i*.25))throw Error('Destination tick failed');
    const open=gate.doors.state()[exit.id]?.open>=.8&&solids.find(s=>s.id===exit.id)?.open===true&&!VoidExplorer.blocked(exit.x,exit.z,localLocation);
+   // Actual local collision query and mounted actor position, not a teleport.
+   let bounded=true;for(let i=0;i<200&&!mount.observeArrival();i++){
+    if(i%10===0)gate.doors.release(exit.id,3);
+    if(!mount.tick(.08,1+i*.08))throw Error('Destination movement tick failed');
+    const before=mount.observe(),after=mount.stepExit(.08,2);
+    if(after&&Math.hypot(after.x-before.x,after.z-before.z)>.120001)bounded=false;
+   }
+   const arrival=mount.observeArrival(),end=Q.endOf(g,'avenue'),sign=end==='lo'?-1:1;
+   const physicalArrival=!!arrival&&arrival.identity===actor&&Math.hypot(arrival.x-exit.x-(g.axis==='x'?sign*1.1:0),arrival.z-exit.z-(g.axis==='z'?sign*1.1:0))<.001&&!VoidExplorer.blocked(arrival.x,arrival.z,localLocation);
    const independent=VoidBabylon.scene===sourceScene&&walkingLocation===sourceLocation&&walker===sourceWalker&&state===sourceState&&mode===sourceMode&&sourceScene.activeCamera===sourceCamera&&JSON.stringify(sourceGate.doors.state())===sourceDoorState&&JSON.stringify(sourceLocation.solids.filter(s=>s.door).map(s=>[s.id,s.open]))===sourceSolidState;
    active=false;const invalidated=mount.observe()===null&&mount.tick(.25,1)===false&&gate.actorPosition(scope.actor)===null;
    const cleaned=cleanup===1&&scene.isDisposed===true&&engine.scenes.length===sourceScenes.length&&sourceScenes.every((s,i)=>engine.scenes[i]===s)&&VoidBabylon.scene===sourceScene;
-   return {initial,attached,observed,rejectedSource,release,open,independent,invalidated,cleaned};
+   return {initial,attached,observed,rejectedSource,release,open,sealedMovement,bounded,physicalArrival,independent,invalidated,cleaned};
   }finally{mount?.close();if(scene&&!scene.isDisposed)scene.dispose();}
  });
  console.log('NPC DESTINATION BABYLON',JSON.stringify(destinationMount));

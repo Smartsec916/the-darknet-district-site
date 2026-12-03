@@ -2,7 +2,7 @@
    Owns local gate solids and one actor registry; no crossing permission. */
 (function(root){
  'use strict';
- function createDestinationMount({Q,buildGate,makeScene,isCurrent}){
+ function createDestinationMount({Q,buildGate,makeScene,isCurrent,blocked}){
   if(!Q||typeof buildGate!=='function'||typeof makeScene!=='function'||typeof isCurrent!=='function')throw new TypeError('Missing destination mount dependencies');
   let slot=null;
   const object=v=>!!v&&typeof v==='object';
@@ -51,19 +51,63 @@
     rec.gate=gate;
     if(!gate||typeof gate.dispose!=='function'||typeof gate.tick!=='function'||typeof gate.actorPosition!=='function'||gate.quarter!==scope.to||!allowed(scope))throw new Error('Invalid destination gate mount');
     const usable=node=>{try{return object(node)&&node!==scope.sourceIdentity&&node.getScene?.()===resources.scene&&node.isDisposed?.()!==true&&node.isEnabled?.()===true;}catch{return false;}};
+    // Motion is local mechanics only. A trusted driver must own source proof and
+    // separately release the destination door; this module never grants clearance.
+    const lane=Q.lane(scope.lane),layout=Q.gate(lane.gate),end=Q.endOf(layout,scope.to);
+    const exit=lane.doors?.[end],axis=layout.axis,sign=end==='lo'?-1:1;
+    const goal=exit&&{x:exit.x+(axis==='x'?sign*1.1:0),z:exit.z+(axis==='z'?sign*1.1:0)};
+    const eps=.0001,near=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z)<=eps;
+    let movement=null,invalidMotion=false,stepping=false;
+    function observe(){
+     if(!live(rec)||!usable(rec.node))return null;
+     try{
+      const p=gate.actorPosition(scope.actor);
+      return p?.identity===rec.node&&p.quarter===scope.to&&Number.isFinite(p.x)&&Number.isFinite(p.z)?
+       Object.freeze({x:p.x,z:p.z,quarter:p.quarter,identity:p.identity}):null;
+     }catch{close(rec);return null;}
+    }
+    function checkedPosition(){
+     const p=observe();
+     if(!p||!movement||!near(p,movement.last)){invalidMotion=true;return null;}
+     return p;
+    }
+    function exitOpen(){
+     if(!exit||gate.doors?.secured!==false||!Array.isArray(gate.doors.list))return false;
+     const sensors=gate.doors.list.filter(s=>s?.id===exit.id),matches=solids.filter(s=>s.id===exit.id);
+     return sensors.length===1&&matches.length===1&&sensors[0].can===true&&Number.isFinite(sensors[0].open)&&sensors[0].open>=.8&&matches[0].open===true;
+    }
+    function observeArrival(){
+     if(invalidMotion||!movement?.arrived)return null;
+     const p=checkedPosition();return p&&near(p,goal)?p:null;
+    }
+    function stepExit(dt,speed){
+     if(stepping||invalidMotion||!goal||!['x','z'].includes(axis)||!['lo','hi'].includes(end)||typeof blocked!=='function'||!Number.isFinite(dt)||dt<=0||!Number.isFinite(speed)||speed<=0)return null;
+     const p=checkedPosition();if(!p||movement.arrived)return null;
+     stepping=true;
+     try{
+      if(!exitOpen())return null;
+      const dx=goal.x-p.x,dz=goal.z-p.z,dist=Math.hypot(dx,dz),step=Math.min(dist,Math.min(speed,2)*Math.min(dt,.08),.12);
+      if(!(step>0))return null;
+      const next={x:p.x+dx/dist*step,z:p.z+dz/dist*step};
+      // Check the local collision map, then recheck identity, scope and door
+      // before committing a bounded step. No caller-supplied target position.
+      if(blocked(next.x,next.z,{quarter:scope.to,solids})!==false)return null;
+      const before=checkedPosition();if(!before||!exitOpen())return null;
+      rec.node.position.x=next.x;rec.node.position.z=next.z;
+      const after=observe();if(!after||!near(after,next)){invalidMotion=true;return null;}
+      movement.last=after;movement.arrived=near(after,goal);
+      return after;
+     }catch{invalidMotion=true;close(rec);return null;}finally{stepping=false;}
+    }
     return Object.freeze({
      attach(node){
       if(!live(rec)||rec.node||!usable(node))return false;
-      rec.node=node;rec.people.set(scope.actor,{node});return true;
+      rec.node=node;rec.people.set(scope.actor,{node});
+      const p=node.position;
+      if(p&&goal&&Array.isArray(lane.mid)&&lane.mid.length===2&&near(p,{x:lane.mid[0],z:lane.mid[1]}))movement={last:{x:p.x,z:p.z},arrived:false};
+      return true;
      },
-     observe(){
-      if(!live(rec)||!usable(rec.node))return null;
-      try{
-       const p=gate.actorPosition(scope.actor);
-       return p?.identity===rec.node&&p.quarter===scope.to&&Number.isFinite(p.x)&&Number.isFinite(p.z)?
-        Object.freeze({x:p.x,z:p.z,quarter:p.quarter,identity:p.identity}):null;
-      }catch{close(rec);return null;}
-     },
+     observe,stepExit,observeArrival,
      tick(dt,time){
       if(!live(rec)||!Number.isFinite(dt)||dt<0||!Number.isFinite(time))return false;
       try{gate.tick(dt,time);return true;}catch{close(rec);return false;}
