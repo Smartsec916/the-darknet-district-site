@@ -14,3 +14,27 @@
 #skirmish-hud.hit{box-shadow:inset 0 0 130px #d13139b8}
 .skirmish-active header .stats,.skirmish-active #service-status{display:none}
 @media(max-width:700px){.skirmish-menu{margin:5vh 1rem;padding:1rem}#skirmish-hud .skirmish-controls{font-size:9px;white-space:normal;width:90%}#skirmish-hud .skirmish-objective{font-size:10px;width:74%;white-space:normal;top:9%}}
+/* Multiplayer skirmish: the lobby screens (skirmish-net.js) and the match's notices and result table. */
+.skirmish-net{max-width:760px;max-height:86vh;overflow:auto}
+.skirmish-net .skirmish-sub{font-size:1.5rem;margin-top:2rem;letter-spacing:.14em}
+.skirmish-net button[aria-pressed=true]{border-color:#7ff0ff;box-shadow:inset 0 0 0 1px #7ff0ff55}
+.skirmish-net button[disabled]{opacity:.42;cursor:not-allowed}
+.skirmish-lobby-row{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.55rem .8rem;margin:.35rem 0;border:1px solid #3d5961;background:#0d202a}
+.skirmish-lobby-row button{flex:0 0 auto;min-width:6rem}
+.skirmish-code{display:flex;gap:.55rem;margin:.4rem 0}
+.skirmish-code input{flex:1;min-width:0;padding:.6rem .7rem;background:#06121a;border:1px solid #4f6871;color:#e6f2f3;font:inherit;letter-spacing:.08em}
+.skirmish-note{padding:.6rem .9rem;border-left:3px solid #f0b974;background:#2a1f12;color:#f6d7a8}
+.skirmish-invite{padding:.6rem .9rem;border:1px dashed #61a9bc;background:#0b1f29}
+.skirmish-invite b{font-size:1.25rem;letter-spacing:.3em;color:#f1ffff;user-select:all}
+.skirmish-teams{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.skirmish-roster{list-style:none;margin:0;padding:0}
+.skirmish-roster li{padding:.4rem .7rem;margin:.25rem 0;border:1px solid #2f4a52;background:#0b1c25}
+.skirmish-roster .ok{color:#7dffb0}
+.skirmish-chat{max-height:9.5rem;overflow:auto;padding:.5rem .8rem;border:1px solid #2f4a52;background:#081820}
+.skirmish-chat p{margin:.15rem 0;line-height:1.35;overflow-wrap:anywhere}
+.skirmish-chat b{color:#89c6ce}
+.skirmish-scores{width:100%;border-collapse:collapse;margin:.8rem 0}
+.skirmish-scores th,.skirmish-scores td{padding:.35rem .6rem;border-bottom:1px solid #2f4a52;text-align:left}
+.skirmish-scores th{font-size:.75rem;letter-spacing:.16em;color:#89c6ce}
+#skirmish-hud .skirmish-feed{color:#d9eef0;font-weight:400}
+@media(max-width:700px){.skirmish-teams{grid-template-columns:1fr}}

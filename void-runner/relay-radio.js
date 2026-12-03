@@ -76,7 +76,9 @@
  const relayUpdate=update;
  update=function(dt){
   relayUpdate(dt);
-  if(!state||['menu','recovery'].includes(mode))return;
+  // A Skirmish (solo or multiplayer) is a sealed simulation: the campaign's news does not move on while one runs (found 3 Dec 2026: this used to write
+  // state.relay during a match, which Skirmish's own check reported as "Campaign state changed during isolated match").
+  if(!state||['menu','recovery'].includes(mode)||String(mode).startsWith('skirmish'))return;
   // Events and the leaderboard are checked every few seconds, not every frame.
   tick-=dt;if(tick<=0){tick=2;if(content.events.length)R.occur(rs(),content,{clock:clock(),matches});}
   boardTick-=dt;if(boardTick<=0){boardTick=20;watchBoard();}
