@@ -28,27 +28,29 @@
  HotelAccount.onChange(accountStatus);
  function scores(){mode='scores';dialog('THE LEAST ROBBED','<p id="account-score-status"></p><p><a href="../void-runner.html" target="_blank" rel="noopener">Sign in / manage your District account in Void Runner</a></p><div id="global-scores">Loading account leaderboard…</div>',[['REFRESH',scores,true],['RETRY ACCOUNT SAVE',()=>HotelAccount.retry()],['LOCAL SCORES',localScores],['BACK',title]]);accountStatus();const target=$('global-scores');HotelAccount.leaderboard().then(data=>{if(!target.isConnected)return;target.innerHTML=data.entries.length?'<p>Account leaderboard · best completed run per player · balance, then fastest time</p><table class="score-table"><thead><tr><th>#</th><th>PLAYER</th><th>BALANCE</th><th>MODE</th></tr></thead><tbody>'+data.entries.map((e,i)=>'<tr><td>'+(i+1)+'</td><td>'+escapeScore(e.handle)+'</td><td>$'+Number(e.money).toLocaleString()+'</td><td>'+escapeScore(e.difficulty)+'</td></tr>').join('')+'</tbody></table>':'<p>No account scores yet. Reach the penthouse and finish a run.</p>';}).catch(()=>{if(target.isConnected)target.textContent='Account leaderboard unavailable. Your local scores are still available.';});}
  function end(){if(mode==='ended')return;reactions.stop();mode='ended';unlock();let kept=true;if((run.won||run.caught)&&!scoreSaved){kept=storage.write('hotel-headshots-scores-v1',R.leaderboard(storage.read('hotel-headshots-scores-v1',[]),run));scoreSaved=true;HotelAccount.finish({...run});}sound(run.won?660:110,.5,'triangle',.15,run.won?990:55);dialog(run.caught?'BUSTED. NO CHECKOUT.':run.won?'CHECKED OUT. CASH INTACT.':'INSUFFICIENT FUNDS.',`<p id="account-score-status"></p><div class="score-big">$${run.money.toLocaleString()}</div><p>${run.caught?'Police entered through every ground-floor entrance. You were shot. There was no escape.':run.won?'You escaped the Grand Liability. Management regrets your departure.':'The hotel thanks you for your generous, involuntary contribution.'}</p><p>${run.repelled} guests repelled · ${Math.floor(run.time/60)}m ${Math.floor(run.time%60)}s · ${run.difficulty.toUpperCase()}</p><p>${run.won||run.caught?(kept?'Score saved to this browser’s leaderboard.':'Browser storage unavailable; this score could not be saved.'):'Reach the penthouse to record a final score.'}</p>`,[['RETRY ACCOUNT SAVE',()=>HotelAccount.retry()],['PLAY AGAIN',start,true],['HIGH SCORES',scores],['MAIN MENU',title]]);accountStatus();}
- function saveFloor(){if(!map)return;floorStates[map.index]={doors:map.doors.map(d=>d.open),npcs:npcs.map(n=>({id:n.id,x:n.view.node.position.x,z:n.view.node.position.z,resistance:n.resistance,retreat:n.retreat,style:n.style,speed:n.speed,role:n.role,room:n.room,activity:n.activity,wakeDuration:n.wakeDuration,wakeRemaining:n.wakeRemaining,guardStyle:n.guardStyle,climb:n.climb,rise:n.rise}))};}
+ function saveFloor(){if(!map)return;floorStates[map.index]={doors:map.doors.map(d=>d.open),npcs:npcs.map(n=>({id:n.id,x:n.view.node.position.x,z:n.view.node.position.z,resistance:n.resistance,retreat:n.retreat,style:n.style,speed:n.speed,role:n.role,room:n.room,activity:n.activity,wakeDelay:n.wakeDelay,wakeWait:n.wakeWait,wakeDuration:n.wakeDuration,wakeRemaining:n.wakeRemaining,guardStyle:n.guardStyle,climb:n.climb,rise:n.rise}))};}
  function loadFloor(index,descending=false,attract=false,stairId='east'){
   reactions.stop();if(art)art.scene.dispose();bullets=[];splats=[];npcs=[];receptionist=null;policeViews=[];policeShotViews=new Map();map=R.level(index);art=HotelScene.build(engine,map,settings);const loadingArt=art;$('loading').hidden=false;art.ready.then(()=>{if(art!==loadingArt)return;art.readyState=true;$('loading').hidden=true;}).catch(()=>{if(art!==loadingArt)return;mode='error';unlock();$('loading').textContent='CHARACTERS COULD NOT LOAD. PLEASE RELOAD.';});gun=art.weapon();gun.setEnabled(!attract);yaw=descending?Math.PI:0;pitch=0;
   liquid=HotelLiquid.create(B,art.scene);loadTexture=new B.DynamicTexture('white load splatter',128,art.scene,false);loadTexture.hasAlpha=true;{const g=loadTexture.getContext();g.clearRect(0,0,128,128);g.fillStyle='#f4f7ff';g.beginPath();g.ellipse(64,48,24,17,.15,0,Math.PI*2);g.fill();for(let i=0;i<5;i++){g.beginPath();g.roundRect(43+i*8,46,4+i%3,26+(i*17%42),3);g.fill();}loadTexture.update();}
-  const arrival=map.stairways.find(s=>s.id===stairId)||map.stairways[0];const start=descending||index>0?arrival.landing:map.start;if(descending||index>0)yaw=-Math.PI/2;art.camera.position.copyFromFloats(R.world(start[0]),1.68,R.world(start[1]));
+  const arrival=map.stairways.find(s=>s.id===stairId)||map.stairways[0];const start=descending||index>0?arrival.landing:map.start;if(descending||index>0)yaw=arrival.id==='west'?Math.PI/2:-Math.PI/2;art.camera.position.copyFromFloats(R.world(start[0]),1.68,R.world(start[1]));
   const saved=floorStates[index];if(saved)map.doors.forEach((d,i)=>d.open=!!saved.doors[i]);
   const count=Math.round(map.theme.count*R.DIFFICULTIES[run.difficulty].count);
   const specs=saved?.npcs||R.residents(map,count).map(s=>({...s,resistance:100+index*12+(s.id%3)*10,retreat:false,speed:(1.35+index*.55+(s.id%4)*.25)*R.DIFFICULTIES[run.difficulty].speed}));
   npcs=specs.map(s=>({...s,view:art.person(s.id,s.x,s.z,s.style),state:s.retreat?'retreat':s.activity,route:[],repath:s.id*.07,attack:1,alert:0,shield:0,lastSeen:null,search:0,target:null}));
-  for(const n of npcs){if(['sleep','waking'].includes(n.activity))n.view.node.rotation.y=map.rooms[n.room].facing<0?Math.PI:0;n.view.activity={kind:n.activity,progress:n.activity==='waking'?1-n.wakeRemaining/n.wakeDuration:n.activity==='rising'?n.rise||0:n.climb||0};}
+  for(const n of npcs){if(['sleep','waking'].includes(n.activity))n.view.node.rotation.y=map.rooms[n.room].facing<0?Math.PI:0;n.view.activity={kind:n.activity,railX:R.world(map.pool.edge[0])-.95,centerZ:R.world(map.pool.edge[1]),progress:n.activity==='waking'?1-n.wakeRemaining/n.wakeDuration:n.activity==='rising'?n.rise||0:n.climb||0};}
   if(index===0){receptionist=art.person(-1,R.world(map.receptionNPC[0]),R.world(map.receptionNPC[1]),1,true);art.sign('WELCOME / RECEPTION',[R.world(map.reception[0]),2.8,R.world(map.reception[1])],3,.45);}
   if(attract){art.camera.position.copyFromFloats(R.world(15),1.72,R.world(2));yaw=.55;art.camera.rotation.y=yaw;}else{toast('FLOOR '+(index+1)+' · '+map.theme.subtitle,4);updateHud();}
  }
  async function start(){if(mode==='intro')return;mode='intro';clearInput();lock();const overlay=$('sponsor'),card=overlay.firstElementChild;overlay.hidden=false;await overlay.animate([{opacity:0},{opacity:1}],{duration:600,fill:'forwards'}).finished;raid=null;sirenClock=0;run=R.newRun($('difficulty').value);R.pay(run);HotelAccount.begin(run.difficulty);floorStates={};scoreSaved=false;shotTimer=0;recoil=0;mode='intro';$('menu').hidden=true;$('dialog').hidden=true;$('hud').hidden=false;clearInput();loadFloor(0);frame.classList.remove('attract-tour');$('attract-caption').textContent='';await card.animate([{opacity:0},{opacity:1,offset:.2},{opacity:1,offset:.8},{opacity:0}],{duration:2800,fill:'forwards'}).finished;try{await art.ready;}catch{overlay.hidden=true;return;}await overlay.animate([{opacity:1},{opacity:0}],{duration:700,fill:'forwards'}).finished;overlay.hidden=true;mode='playing';if(document.hidden||document.pointerLockElement!==canvas)pause();toast('Find the stairs. Left-click to fire a load.',5);}
- function stairsHeight(x,z){for(const stair of map.stairways){const sx=R.world(stair.up[0]),sz=R.world(stair.up[1]);if(Math.abs(x-sx)<1.1&&z>sz-2.2&&z<sz+.4)return Math.max(0,Math.min(1.12,(z-sz+2.2)*.45));}return 0;}
- function interaction(){const pos=art.camera.position,items=[];for(const d of map.doors)items.push({kind:run.raid&&map.exits.some(e=>e.point[0]===d.x&&e.point[1]===d.z)?'cordon':'door',x:R.world(d.x),z:R.world(d.z),label:run.raid&&map.exits.some(e=>e.point[0]===d.x&&e.point[1]===d.z)?'POLICE CORDON / NO EXIT':'[E] '+(d.open?'CLOSE ':'OPEN ')+(d.label||'DOOR'),data:d,range:3});for(const stair of map.stairways){if(map.index<4)items.push({kind:'up',stairId:stair.id,x:R.world(stair.up[0]),z:R.world(stair.up[1]),label:'[E] CLIMB TO FLOOR '+(map.index+2),range:1.9});if(map.index>0)items.push({kind:'down',stairId:stair.id,x:R.world(stair.down[0]),z:R.world(stair.down[1]),label:'[E] STAIRS DOWN · FLOOR '+map.index,range:2});}
+ function stairsHeight(x,z){return map.index===4?0:Math.max(...map.stairways.map(stair=>R.stairHeight(stair,x,z)));}
+ function interaction(){const pos=art.camera.position,items=[];for(const d of map.doors)items.push({kind:run.raid&&map.exits.some(e=>e.point[0]===d.x&&e.point[1]===d.z)?'cordon':'door',x:R.world(d.x),z:R.world(d.z),label:run.raid&&map.exits.some(e=>e.point[0]===d.x&&e.point[1]===d.z)?'POLICE CORDON / NO EXIT':'[E] '+(d.open?'CLOSE ':'OPEN ')+(d.label||'DOOR'),data:d,range:3});for(const stair of map.stairways){if(map.index<4&&stairsHeight(pos.x,pos.z)>1.5)items.push({kind:'up',stairId:stair.id,x:R.world(stair.up[0]),z:R.world(stair.up[1]),label:'[E] CLIMB TO FLOOR '+(map.index+2),range:.85});if(map.index>0)items.push({kind:'down',stairId:stair.id,x:R.world(stair.down[0]),z:R.world(stair.down[1]),label:'[E] STAIRS DOWN · FLOOR '+map.index,range:2});}
   return items.map(i=>({...i,dist:Math.hypot(i.x-pos.x,i.z-pos.z)})).filter(i=>i.dist<i.range&&(i.kind==='up'||i.kind==='down'||((i.x-pos.x)*Math.sin(yaw)+(i.z-pos.z)*Math.cos(yaw)>-.3))).sort((a,b)=>a.dist-b.dist)[0]||null;
  }
  function interact(){if(mode!=='playing'||!art.readyState)return;const i=interaction();if(!i)return;if(i.kind==='door'){if(i.data.open){const x=R.world(i.data.x),z=R.world(i.data.z);if([art.camera.position,...npcs.map(n=>n.view.node.position)].some(p=>Math.abs(p.x-x)<1.5&&Math.abs(p.z-z)<1.5)){toast('Doorway occupied. Step clear to close.',1.5);return;}}i.data.open=!i.data.open;sound(90,.18,'triangle',.12,150);}
   if(i.kind==='cordon'){toast('Police have sealed every ground-floor exit.',3);return;}
-  if(i.kind==='up'||i.kind==='down'){if(!run.paid){toast('Reception insists you check in first.',3);return;}saveFloor();R.advance(run,i.kind==='up'?1:-1);HotelAccount.checkpoint(run);if(run.ended)end();else{loadFloor(run.floor,i.kind==='down',false,i.stairId);clearInput();}}
+  if(i.kind==='up'||i.kind==='down'){if(!run.paid){toast('Reception insists you check in first.',3);return;}saveFloor();R.advance(run,i.kind==='up'?1:-1);HotelAccount.checkpoint(run);if(run.ended)end();else{mode='stairs-loading';clearInput();$('loading').textContent='FLOOR '+(run.floor+1)+' · '+R.THEMES[run.floor].name.toUpperCase();$('loading').hidden=false;
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{loadFloor(run.floor,i.kind==='down',false,i.stairId);art.ready.then(()=>{mode='playing';$('loading').textContent='PREPARING YOUR ROOM…';if(document.hidden||document.pointerLockElement!==canvas)pause();},()=>{});}));
+   }}
   updateHud();
  }
  function updateHud(){$('money').textContent='$'+run.money.toLocaleString();$('repelled').textContent=String(run.repelled).padStart(2,'0');$('floor').textContent=String(run.floor+1).padStart(2,'0')+' / '+map.theme.name.toUpperCase();$('objective').textContent=run.paid?(run.raid?'POLICE RAID · ALL EXITS SEALED':'Reach the penthouse → stairs up'):'Pay the receptionist to begin';}
@@ -59,28 +61,52 @@
  }
  function splatter(hit){if(!hit.pickedMesh||!hit.pickedPoint)return;const normal=hit.getNormal(true)||B.Vector3.Up(),size=.25+Math.random()*.25;let mesh;try{mesh=B.MeshBuilder.CreateDecal('temporary load',hit.pickedMesh,{position:hit.pickedPoint,normal,size:new B.Vector3(size,size,.16)},art.scene);}catch{return;}const material=new B.StandardMaterial('load splat',art.scene);material.diffuseColor=new B.Color3(.96,.97,1);material.diffuseTexture=loadTexture;material.opacityTexture=loadTexture;material.specularColor=B.Color3.Black();material.zOffset=-2;material.backFaceCulling=false;mesh.material=material;mesh.isPickable=false;if(hit.pickedMesh.metadata?.npc!==undefined)mesh.setParent(hit.pickedMesh);liquid.hit(hit,art.camera.position);splats.push({mesh,material,life:9});while(splats.length>64){const old=splats.shift();old.mesh.dispose();old.material.dispose();}}
  function projectiles(dt){for(let i=bullets.length-1;i>=0;i--){const b=bullets[i];for(let remaining=dt;remaining>0&&b.life>0;){const step=Math.min(remaining,1/60);remaining-=step;const d=R.loadStep(b.velocity,step),delta=new B.Vector3(d.x,d.y,d.z),dist=delta.length(),ray=new B.Ray(b.mesh.position,delta.scale(1/Math.max(dist,.000001)),dist),hit=art.scene.pickWithRay(ray,m=>m.isPickable&&m.isEnabled()&&m.isVisible&&!m.name.startsWith('sign'));
-   if(hit?.hit){const data=hit.pickedMesh.metadata;if(data?.npc>=0){const n=npcs.find(n=>n.id===data.npc);if(n&&!n.retreat){R.hit(n,data.part);if(mode==='playing')reactions.play(n,art.camera.position,yaw);n.alert=6;if(n.activity==='sleep'){n.activity='waking';n.wakeRemaining=Math.min(.45,n.wakeDuration);}n.shield=.9;hitTimer=.18;$('hit').textContent='×';toast(data.part==='head'?'HEADSHOT · 100%':data.part==='arm'?'BLOCKED · 15%':'BODY HIT · 50%',.65);sound(data.part==='head'?920:620,.06,'triangle',.08);if(n.retreat){run.repelled++;n.state='retreat';n.route=[];n.target=null;n.repath=0;toast('GUEST REPELLED',1.4);updateHud();}}}
+   if(hit?.hit){const data=hit.pickedMesh.metadata;if(data?.npc===-1&&receptionist&&mode==='playing'){
+     receptionist.guardRemaining=1.2;receptionist.flinch=.5;
+     reactions.play({id:-1,style:1,view:receptionist},art.camera.position,yaw);
+     hitTimer=.18;$('hit').textContent='×';
+    }else if(data?.npc>=0){const n=npcs.find(n=>n.id===data.npc);if(n&&mode==='playing'){n.view.flinch=.5;reactions.play(n,art.camera.position,yaw);}
+    if(n&&!n.retreat){R.hit(n,data.part);n.alert=6;if(n.activity==='sleep'){n.activity='waking';n.wakeRemaining=Math.min(.45,n.wakeDuration);}n.shield=.9;hitTimer=.18;$('hit').textContent='×';toast(data.part==='head'?'HEADSHOT · 100%':data.part==='arm'?'BLOCKED · 15%':'BODY HIT · 50%',.65);sound(data.part==='head'?920:620,.06,'triangle',.08);if(n.retreat){run.repelled++;n.state='retreat';n.route=[];n.target=null;n.repath=0;toast('GUEST REPELLED',1.4);updateHud();}}}
     if(data?.object){data.object.fall=.01;sound(1200,.08,'triangle',.08,500);}if(data?.curtain){const c=art.curtains.find(c=>c.node===data.curtain);if(c)c.sway=1;}
     splatter(hit);b.life=0;
    }else b.mesh.position.addInPlace(delta);b.life-=step;}if(b.life<=0){b.mesh.dispose();b.material.dispose();bullets.splice(i,1);}}
   liquid.update(dt);for(let i=splats.length-1;i>=0;i--){const s=splats[i];s.life-=dt;s.mesh.scaling.setAll(Math.min(1,Math.max(.001,s.life)));if(s.life<=0){s.mesh.dispose();s.material.dispose();splats.splice(i,1);}}
  }
- function move(p,dx,dz,r=.3){if(R.fits(map,p.x+dx,p.z,r))p.x+=dx;if(R.fits(map,p.x,p.z+dz,r))p.z+=dz;}
+ function move(p,dx,dz,r=.3){const pass=(x,z)=>R.fits(map,x,z,r)&&(p!==art.camera.position||Math.abs(stairsHeight(x,z)-stairsHeight(p.x,p.z))<.38);if(pass(p.x+dx,p.z))p.x+=dx;if(pass(p.x,p.z+dz))p.z+=dz;}
  function updateNPCs(dt){const p=art.camera.position;
   for(const n of npcs){const pos=n.view.node.position,dist=Math.hypot(pos.x-p.x,pos.z-p.z);n.attack-=dt;n.alert-=dt;n.shield=Math.max(0,n.shield-dt);n.repath-=dt;
+   const notices=!n.retreat&&!['sleep','waking'].includes(n.activity)&&dist<14&&R.sight(map,pos,p);
+   if(notices){
+    if(!n.spotted&&ambientTime>=(n.nextGasp||0)){reactions.notice(n,p,yaw);n.nextGasp=ambientTime+12;}
+    n.spotted=true;
+   }else n.spotted=false;
    n.view.guardStyle=n.guardStyle||0;
    const room=map.rooms[n.room],entered=room&&R.inside(room.bounds,p);
    if(n.activity==='eating'&&(n.retreat||n.alert>0||(run.paid&&R.inside(map.dining.bounds,p)&&R.sight(map,pos,p)))){n.activity='rising';n.rise=0;}
    if(n.activity==='eating'){n.state='eating';n.view.node.rotation.y=0;n.view.activity={kind:'eating'};n.view.animate(dt,0,false);continue;}
    if(n.activity==='rising'){const seat=map.dining.seats[n.id-6],stand=map.dining.stands[n.id-6];n.rise=Math.min(1,(n.rise||0)+dt/(n.id===6?1.2:.75));const slide=Math.max(0,n.rise*2-1);pos.x=R.world(seat[0]+(stand[0]-seat[0])*slide);pos.z=R.world(seat[1]+(stand[1]-seat[1])*slide);n.state='rising';n.view.activity={kind:'rising',progress:n.rise};n.view.animate(dt,0,false);if(n.rise<1)continue;n.activity=run.paid||n.retreat?'active':'idle';n.state=n.retreat?'retreat':run.paid?'chase':'idle';n.repath=0;}
-   if(n.activity==='sleep'&&!n.retreat){if(entered||n.alert>0){n.activity='waking';n.wakeRemaining=n.wakeDuration;}else{n.state='sleep';n.view.activity={kind:'sleep'};n.view.animate(dt,0,false);continue;}}
+   if(n.activity==='shower'){if(!entered&&n.alert<=0&&!n.retreat){n.view.animate(dt,0,false);continue;}n.activity='active';}
+   if(n.activity==='sleep'&&!n.retreat){if(entered)n.wakeWait=(n.wakeWait||0)+dt;else n.wakeWait=0;if(entered&&n.wakeDelay>=0&&n.wakeWait>=n.wakeDelay){n.activity='waking';n.wakeRemaining=n.wakeDuration;}else{n.state='sleep';n.view.activity={kind:'sleep'};n.view.animate(dt,0,false);continue;}}
    if(n.activity==='waking'&&!n.retreat){n.wakeRemaining=Math.max(0,n.wakeRemaining-dt);n.state='waking';const progress=1-n.wakeRemaining/n.wakeDuration,offBed=Math.max(0,progress*2-1);pos.x=R.world(room.bed[0]+(room.bedside[0]-room.bed[0])*offBed);pos.z=R.world(room.bed[1]+(room.bedside[1]-room.bed[1])*offBed);n.view.activity={kind:'waking',progress};n.view.animate(dt,0,false);if(n.wakeRemaining>0)continue;pos.x=R.world(room.bedside[0]);pos.z=R.world(room.bedside[1]);n.activity=run.paid?'active':'idle';n.state=run.paid?'chase':'idle';n.repath=0;}
    if(['swim','exit-pool','climb'].includes(n.activity)){
     if(n.activity==='swim'&&(R.inside(map.pool.zone,p)||n.retreat||n.alert>0))n.activity='exit-pool';
     if(n.activity==='swim'){const a=R.world(map.pool.bounds[0]+1),b=R.world(map.pool.bounds[2]-1),t=ambientTime*.28+n.id;pos.x=a+(Math.sin(t)+1)*.5*(b-a);pos.z=R.world(27)+(n.id%2?-.6:.6);n.view.node.rotation.y=Math.cos(t)>0?Math.PI/2:-Math.PI/2;}
-    if(n.activity==='exit-pool'){const ex=R.world(map.pool.edge[0])-.95,ez=R.world(map.pool.edge[1]),dx=ex-pos.x,dz=ez-pos.z,d=Math.hypot(dx,dz);n.view.node.rotation.y=Math.atan2(dx,dz)+Math.PI;const step=Math.min(d,dt*1.5);if(d>.03){pos.x+=dx/d*step;pos.z+=dz/d*step;}if(d<.1&&!npcs.some(other=>other!==n&&other.activity==='climb')){n.activity='climb';n.climb=0;}}
-    if(n.activity==='climb'){n.climb=Math.min(1,(n.climb||0)+dt/1.4);const edge=R.world(map.pool.edge[0])-.95;pos.x=edge+(R.world(map.pool.exit[0])-edge)*n.climb;pos.z=R.world(map.pool.exit[1]);if(n.climb===1){pos.x=R.world(map.pool.exit[0]);pos.z=R.world(map.pool.exit[1]);n.activity=run.paid||n.retreat?'active':'idle';n.state=n.retreat?'retreat':run.paid?'chase':'idle';n.repath=0;}}
-    n.state=n.activity;n.view.activity={kind:n.activity,progress:n.climb||0};n.view.animate(dt,0,false);if(n.activity!=='active')continue;
+    const railX=R.world(map.pool.edge[0])-.95,centerZ=R.world(map.pool.edge[1]);
+    if(n.activity==='exit-pool'){
+     const busy=npcs.some(other=>other!==n&&other.activity==='climb');
+     const dx=railX-.42-(busy?1:0)-pos.x,dz=centerZ-pos.z,d=Math.hypot(dx,dz);
+     if(d>.03){const step=Math.min(d,dt*1.5);pos.x+=dx/d*step;pos.z+=dz/d*step;
+      const turn=Math.atan2(dx,dz)+Math.PI-n.view.node.rotation.y;n.view.node.rotation.y+=Math.atan2(Math.sin(turn),Math.cos(turn))*Math.min(1,dt*8);}
+     if(d<.06&&!busy){n.activity='climb';n.climb=0;}
+    }
+    if(n.activity==='climb'){
+     n.climb=Math.min(1,(n.climb||0)+dt/4.1);const t=n.climb;
+     const plant=Math.max(0,Math.min(1,(t-.42)/.28)),stride=Math.max(0,(t-.70)/.30);
+     const grip=Math.min(1,t/.22),settle=grip*grip*(3-2*grip);
+     pos.x=railX-.42+.33*settle+.66*plant*plant*(3-2*plant)+(R.world(map.pool.exit[0])-railX-.57)*stride;
+     pos.z=centerZ+.12*settle*(1-stride);n.view.node.rotation.y=-Math.PI/2;
+     if(n.climb===1){pos.x=R.world(map.pool.exit[0]);pos.z=R.world(map.pool.exit[1]);n.activity=run.paid||n.retreat?'active':'idle';n.state=n.retreat?'retreat':run.paid?'chase':'idle';n.repath=0;}}
+    n.state=n.activity;n.view.activity={kind:n.activity,progress:n.climb||0,railX,centerZ};n.view.animate(dt,n.activity==='climb'&&n.climb>.70?1.8:0,false);if(n.activity!=='active')continue;
    }
    if(n.retreat&&['sleep','waking'].includes(n.activity)){pos.x=R.world(room.bedside[0]);pos.z=R.world(room.bedside[1]);n.activity='active';}
    n.view.activity={kind:'stand'};
@@ -102,7 +128,10 @@
    n.view.animate(dt,speed,n.shield>0&&!n.retreat);n.view.node.position.y+=stairsHeight(pos.x,pos.z);
    if(sees&&dist<1.15&&n.attack<=0){n.attack=1.2;const amount=R.steal(run);if(amount){lossTimer=.8;$('loss').textContent='−$'+amount;$('hurt').style.opacity='.2';sound(170,.2,'square',.08,70);toast('SERVICE CHARGE! −$'+amount,1.1);updateHud();if(run.ended){end();return;}}}
   }
-  receptionist?.animate(dt,0,false);
+  if(receptionist){
+   receptionist.guardRemaining=Math.max(0,(receptionist.guardRemaining||0)-dt);
+   receptionist.animate(dt,0,receptionist.guardRemaining>0);
+  }
  }
  function updateRaid(dt){
   if(!run.raid)return;

@@ -23,7 +23,7 @@ function wav(seconds,rate=16000,channels=1,freq=220){const n=Math.round(seconds*
   await page.exposeFunction('fakeServer',(p,body)=>{
    if(p==='developer/balance')return {values:null,revision:1,preset:'NORMAL'};
    if(p==='developer/live-content')return {enabled:true,editor:true,version:server.published?1:0,history:server.published?[{version:1,at:1700000000,action:'publish',from:null,note:''}]:[],numbers:{}};
-   if(p==='developer/voice-clips')return {missing:body.hashes.filter(h=>!server.clips.has(h))};
+   if(p==='developer/voice-clips')return {missing:body.hashes.filter(h=>!server.clips.has(h)),missingPhonemes:[],speechVersion:"rhubarb-phonetic-1"};
    if(p.startsWith('developer/voice-clips/')){const h=p.split('/').pop(),data=Buffer.from(body.data,'base64');if(crypto.createHash('sha256').update(data).digest('hex')!==h)return {status:422,error:'address'};if(data.length>600000)return {status:413,error:'big'};
     const kind=data.subarray(0,4).toString('latin1')==='OggS'?'audio/ogg':data.subarray(0,4).toString('latin1')==='RIFF'?'audio/wav':null;if(kind!==body.type)return {status:415,error:'type'};server.clips.set(h,{type:kind,data});server.uploads++;return {hash:h,type:kind,bytes:data.length,stored:true,existed:false};}
    if(p==='developer/live-content/publish'){const missing=(body.content.clips||[]).filter(c=>!server.clips.has(c.hash));if(missing.length)return {status:422,error:'missing'};server.published=body.content;return {version:1,content:body.content};}

@@ -524,7 +524,8 @@
     tatamiMats(-2.85,-.65,.75,2.85);tatamiMats(-2.85,-.65,-2.85,-.75);lowTable(-2.3,-1.1,1.1,2.3,.03);lowTable(-2.3,-1.1,-2.3,-1.1,.03);cyl(S.dark,.12,.03,[-1.35,.45,-2],10);
     // backlit paper sliding screens on the north and south walls (a patched pane), dark-wood beams overhead
     shojiWall('n',-2.85,-.75,3,3);shojiWall('n',.75,2.85,3,3);shojiWall('s',-2.85,-1.2,3,3);shojiWall('s',.75,2.85,3,3);box2(P('patch',{c:'#e8dcc0',rough:.9}),-2.2,-1.95,1.2,1.45,2.884,2.886);
-    for(const x of [-1.8,0,1.8])box2(dw,x-.08,x+.08,t.ceil-.14,t.ceil,-2.9,2.9);
+    box2(S.steel,2.05,2.75,0,1.05,-3.18,-2.48);box2(S.dark,2.1,2.7,1.05,1.53,-2.86,-2.76);box2(S.ledA,2.14,2.66,1.1,1.47,-2.87,-2.85);
+   for(const x of [-1.8,0,1.8])box2(dw,x-.08,x+.08,t.ceil-.14,t.ceil,-2.9,2.9);
     // the tea station: cabinet, kettle on a hot plate, cups upside down on a cloth, tins on a shelf; a cheap heater; an extension cord
     box2(dw,2.35,2.9,0,.85,.9,2.6);box2(lq,2.33,2.9,.85,.88,.88,2.62);kettleSet(2.6,2.15,.88);box2(P('cloth-w',{c:'#d8d4c8',rough:1}),2.45,2.8,.88,.885,1,1.75);const ce=celadon();for(let i=0;i<6;i++)cyl(ce,.07,.06,[2.53+(i%2)*.16,.915,1.1+Math.floor(i/2)*.22],10);
     box2(dw,2.62,2.9,1.45,1.48,1,2.45);for(let i=0;i<4;i++)cyl(P('tin'+(i%2),{c:['#5a4a2a','#2a3a3a'][i%2],rough:.4,metal:.6}),.11,.15,[2.76,1.555,1.15+i*.3],12);
@@ -780,6 +781,10 @@ const sh=P('shade-green',{c:'#1e3a2a',rough:.45,metal:.3});cyl(S.black,.01,Ch-2.
     for(const z of [-1,0,1])lantern(.4,z,2.0,Ch,lamp,.3);crate(-1.6,1.6,.2,.4);box2(P('greens',{c:'#4a7a3a',rough:.8}),-1.75,-1.45,.4,.48,1.45,1.75);cyl(pipeM('#5a5e5a'),.14,3.8,[-1.82,Ch-.25,0],10,HALF);decal(puddleMat(),.9,.6,-1.2,-1.2);decal(oilMat(),.8,.6,1,-.4);}
   });
   for(const id of ['tunnel','tunnel-short','tunnel-mid','tunnel-junction','tunnel-lantern','tunnel-lantern-junction'])BUILD[id]=tube;
+  BUILD['outskirts-range']=function(){const plate=P('range-scrap',{c:'#725442',rough:.85,metal:.55});
+   for(const x of [-1.8,0,1.8]){box2(S.steel,x-.08,x+.08,0,1.6,4.15,4.25);
+    cyl(plate,.85,.08,[x,1.55,4.1],12,HALF);torus(S.steel,.48,.025,[x,1.55,4.045],HALF);}
+  };
   BUILD['tunnel-chamber']=function(mod,t){const hw=t.w*M.GRID/2,hd=t.d*M.GRID/2,Ch=t.ceil,lamp=lampOf(mod.id),pm=pipeM('#5a5e5a');
    // the sump in the middle (a grated pit, the pump, its riser and a pipe across the ceiling), the valve wheel on a corner riser, pipe runs and a tray round the ceiling
    box2(S.concrete,-.45,.45,0,.12,-.45,.45);box2(P('drain-water',{c:'#0a0e10',rough:.02,metal:.4}),-.38,.38,.121,.125,-.38,.38);cyl(P('pump',{c:'#3a5a7a',rough:.45,metal:.5}),.4,.55,[0,.4,0],14);cyl(S.dark,.3,.3,[0,.8,0],12);cyl(pm,.12,Ch-.95,[0,.95+(Ch-.95)/2,0],10);cyl(pm,.12,hd*2-.2,[0,Ch-.25,0],10,HALF);

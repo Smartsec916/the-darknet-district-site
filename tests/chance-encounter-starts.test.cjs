@@ -25,7 +25,7 @@ test('Play As Admin checks published stands in range and keeps timers and outcom
   const requests=[],writes=[],first=new Map();
   const world={mode:'walking',walker:{x:0,z:440},walkingLocation:{id:'planet-low-quay'},VoidAccount:{user:{uid:'owner'}},
     VoidDevTest:{active:true,adminEncounters:first},state:{story:{flags:{gameMin:14}}},VoidChanceEncounter:engine,Date:{now:()=>time},console,
-    addEventListener(){},setInterval:fn=>{tick=fn;},VoidNetwork:{request:async()=>({encounters:graphs})},
+    addEventListener(){},setInterval:(fn,ms)=>{if(ms===2000)tick=fn;},VoidNetwork:{request:async()=>({encounters:graphs})},
     VoidConsumableGame:{request:async(path)=>{writes.push(path);return {active:false};}},
     VoidDevTools:{request:async(path,body)=>{
       assert.equal(path,'developer/chance-encounters/opportunity');requests.push(body);
@@ -44,7 +44,7 @@ test('standing players receive new publications and recover from request failure
   const graph=structuredClone(require('../void-runner/chance-encounter-street-tacos.json'));
   let tick,time=1e6,graphs=[],attempts=0;
   const world={mode:'walking',walker:{x:15.9,z:440},walkingLocation:{id:'planet-low-quay'},VoidAccount:{user:{uid:'a',isAnonymous:true}},
-    VoidChanceEncounter:engine,Date:{now:()=>time},console,addEventListener(){},setInterval:fn=>{tick=fn;},
+    VoidChanceEncounter:engine,Date:{now:()=>time},console,addEventListener(){},setInterval:(fn,ms)=>{if(ms===2000)tick=fn;},
     VoidNetwork:{request:async()=>({encounters:structuredClone(graphs)})},
     VoidConsumableGame:{request:async(_,body)=>{
       assert.equal(body.position.scene,'planet-low-quay');
@@ -77,7 +77,7 @@ test('place and moving NPC visits arm one roll on arrival and stay private to th
     VoidChanceEncounter:engine,VoidNetwork:{request:async()=>({encounters:graphs})},
     VoidLiveContent:{nearBlocked:()=>false,giverDistance:()=>distance},
     VoidConsumableGame:{request:async(_,body)=>{requests.push(body);return {active:false,rolled:!!body.startEvent};}},
-    setInterval:fn=>{tick=fn;},addEventListener:(name,fn)=>listeners.set(name,fn)
+    setInterval:(fn,ms)=>{if(ms===2000)tick=fn;},addEventListener:(name,fn)=>listeners.set(name,fn)
   };
   vm.runInNewContext(source,world);
   const enter=()=>listeners.get('void-place')({detail:{entered:['store'],left:[]}});

@@ -32,7 +32,7 @@ const log=m=>console.log(new Date().toISOString().slice(11,19),m);
  try{
   if(!process.env.ONLY||process.env.ONLY.includes('A')){
   // ---- A: a new character, the ship grant, the V1 app
-  await page.click('[data-action=menu-campaign]');await page.click('[data-action=menu-new]');const c=page.locator('[data-action=menu-new-confirm]');if(await c.count())await c.click();
+  await page.click('[data-action=menu-new]');const c=page.locator('[data-action=menu-new-confirm]');if(await c.count())await c.click();
   await page.waitForSelector('#character-creator.on');await page.waitForFunction(()=>!document.querySelector('[data-cc=confirm]').disabled);await page.locator('[data-cc=confirm]').click();
   await page.waitForFunction(()=>mode==='pod-waking'&&walker,null,{timeout:300000});await page.waitForFunction(()=>VoidAssets.pending===0,null,{timeout:300000});await page.waitForTimeout(800);
   await page.keyboard.press('KeyE');await page.waitForFunction(()=>mode==='walking'&&walker,null,{timeout:300000});log('walking');

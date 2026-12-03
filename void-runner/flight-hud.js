@@ -35,7 +35,7 @@ let interdictionAlertRoute=null,interdictionAlertState=null,interdictionAlertSta
 function drawInterdictionWarning(){
  const r=flight.route;
  const now=performance.now();
- const status=r?.policy?.interdiction&&r.encounter?.type==='combat'&&!r.encounter.evaded?r.encounter.state:null;
+ const status=r?.policy?.interdiction&&r.encounter?.type==='combat'&&(!r.encounter.evaded||r.encounter.state==='cleared')?r.encounter.state:null;
  if(interdictionAlertRoute!==r){interdictionAlertRoute=r;interdictionAlertState=null;interdictionAlertKind=null;}
  const active=status==='active'&&r.phase==='encounter';
  if(active&&interdictionAlertState!=='active'){interdictionAlertKind='active';interdictionAlertStart=now;}

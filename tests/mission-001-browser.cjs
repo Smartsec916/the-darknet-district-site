@@ -32,7 +32,7 @@ function serve(){const root=path.resolve(__dirname,'..'),types={'.js':'text/java
   await page.goto(base+'/void-runner.html');await page.waitForFunction(()=>window.VoidStartup?.started);
   await page.evaluate(()=>Object.assign(VoidPreparation.limits,{scene:600000,assets:600000,optional:300000,total:1200000,module:600000,artwork:300000}));
   return {ctx,page,errors,sounds};}
- const newCharacter=async page=>{await page.click('[data-action=menu-campaign]');await page.click('[data-action=menu-new]');const c=page.locator('[data-action=menu-new-confirm]');if(await c.count())await c.click();
+ const newCharacter=async page=>{await page.click('[data-action=menu-new]');const c=page.locator('[data-action=menu-new-confirm]');if(await c.count())await c.click();
   await page.waitForSelector('#character-creator.on');await page.waitForFunction(()=>!document.querySelector('[data-cc=confirm]').disabled);await page.locator('[data-cc=confirm]').click();};
  const toPod=page=>page.waitForFunction(()=>mode==='pod-waking'&&walker&&!document.getElementById('pod-wake').hidden,null,{timeout:300000});
  // The banner shows for about 8 s after the pod exit, so the walking state is awaited without waiting for every model to finish loading.
@@ -100,7 +100,7 @@ function serve(){const root=path.resolve(__dirname,'..'),types={'.js':'text/java
    await page.reload();await page.waitForFunction(()=>window.VoidStartup?.started);
    let s=await S(page);assert.equal(s.tracked,null,'the removed mission is untracked on load');assert.deepEqual(s.log,[],'nothing old in the Mission Log');assert.equal(s.credits,640);assert.equal(s.ship,true,'the ship is kept');
    assert.equal(s.m['district-errand'],'open bar','the old record is kept');assert.equal(s.m['m001-awakening'],undefined);
-   await page.click('[data-action=menu-campaign]');await page.click('[data-action=menu-load]');await page.click('[data-action=menu-load-local]');
+   await page.click('[data-action=menu-continue]');
    await Promise.race([toPod(page),page.waitForSelector('#character-creator.on').then(async()=>{await page.waitForFunction(()=>!document.querySelector('[data-cc=confirm]').disabled);await page.locator('[data-cc=confirm]').click();await toPod(page);})]);
    s=await S(page);assert.equal(s.m['m001-awakening'],undefined,'not before the pod exit');
    await exitPod(page);await page.waitForFunction(()=>!!state.universe.missions['m001-awakening']?.acquired,null,{timeout:30000});await page.waitForSelector('#pd-notify.on:not(.away)',{timeout:30000});

@@ -68,7 +68,7 @@ def main():
 
         page.goto(BASE + '/void-runner.html'); boot()
         if RUN == 'fresh':
-            page.click('[data-action=menu-campaign]'); page.click('[data-action=menu-new]')
+            page.click('[data-action=menu-new]')
             if page.locator('[data-action=menu-new-confirm]').count(): page.click('[data-action=menu-new-confirm]')
             page.wait_for_selector('#character-creator.on'); page.wait_for_function("()=>!document.querySelector('[data-cc=confirm]').disabled"); page.locator('[data-cc=confirm]').click()
             into_world(); log('new character in the world')

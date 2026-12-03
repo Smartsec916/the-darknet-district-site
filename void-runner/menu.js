@@ -36,10 +36,11 @@ function leaveMenu() {
 }
 
 function renderMainMenu() {
+  const version = document.querySelector('.brand .build-version')?.textContent.trim();
   const a = window.VoidAccount,
     u = a?.user;
   menuShell('main',
-    `<section class="main-menu"><p class="menu-kicker">SYSTEMS ONLINE</p><h1 class="game-logo" tabindex="-1">VOID<br>RUNNER</h1>${legacyRetired?'<p class="menu-subtitle">Your earlier campaign was retired in the District reset. A new campaign begins at The Darknet District.</p>':''}<nav class="menu-options" aria-label="Main menu">${VoidMenu.returnTo?button('RESUME GAME','menu-resume'):''}${button('CONTINUE CAMPAIGN','menu-continue',false,!hasSave)}${button('CAMPAIGN','menu-campaign')}${button('SKIRMISH','menu-skirmish')}${(typeof VoidDevTools!=='undefined'&&VoidDevTools.authorized)?button('DEVELOPER TOOLS','menu-devtools')+button('PLAY AS ADMIN','menu-admin'):''}${VoidMenu.returnTo?button('GUIDANCE','menu-guidance'):''}${button('SETTINGS / KEYBINDINGS','menu-settings')}${VoidMenu.returnTo?button('MAIN MENU','menu-main',true):''}${button('LOGOUT','menu-logout',false,!u||a?.busy)}${button('BACK TO WEBSITE','menu-website',true)}</nav><div class="menu-account">${u?(u.isAnonymous?'GUEST · SOLO PLAY ONLY. Create an account to meet other players.':'SIGNED IN'+(a.handle?' · '+escapeText(a.handle):' · choose a District handle in Settings to go online')):'NOT SIGNED IN · SOLO PLAY ONLY. Sign in to meet other players.'}${button(u?'ACCOUNT / CLOUD SAVES':'SIGN IN','menu-account',true)}</div><p class="menu-save">${hasSave?saveDescription(state):'Your journey begins in a Sleeping Pod.'}</p></section>`
+    `<section class="main-menu"><p class="menu-kicker">SYSTEMS ONLINE${version ? ' · '+escapeText(version) : ''}</p><h1 class="game-logo" tabindex="-1">VOID<br>RUNNER</h1>${legacyRetired?'<p class="menu-subtitle">Your earlier campaign was retired in the District reset. A new campaign begins at The Darknet District.</p>':''}<nav class="menu-options" aria-label="Main menu">${VoidMenu.returnTo?button('RESUME GAME','menu-resume'):hasSave?button('CONTINUE CAMPAIGN','menu-continue'):''}${button(hasSave?'NEW CAMPAIGN':'START CAMPAIGN','menu-new')}${button('SKIRMISH','menu-skirmish')}${(typeof VoidDevTools!=='undefined'&&VoidDevTools.authorized)?button('DEVELOPER TOOLS','menu-devtools')+button('PLAY AS ADMIN','menu-admin'):''}${VoidMenu.returnTo?button('GUIDANCE','menu-guidance'):''}${button('SETTINGS / KEYBINDINGS','menu-settings')}${VoidMenu.returnTo?button('MAIN MENU','menu-main',true):''}${u?button('SIGN OUT','menu-logout',true,a.busy):''}${button('BACK TO WEBSITE','menu-website',true)}</nav><div class="menu-account">${u?(u.isAnonymous?'GUEST · SOLO PLAY ONLY. Create an account to meet other players.':'SIGNED IN'+(a.handle?' · '+escapeText(a.handle):' · choose a District handle in Settings to go online')):'NOT SIGNED IN · SOLO PLAY ONLY. Sign in to meet other players.'}${button(u?'ACCOUNT / CLOUD SAVES':'SIGN IN','menu-account',true)}</div><p class="menu-save">${hasSave?saveDescription(state):'Your journey begins in a Sleeping Pod.'}</p></section>`
     );
 }
 
@@ -87,6 +88,9 @@ function openGameMenu() {
   walkingKeys.clear();document.exitPointerLock?.();
   const owner=mode==='play'?VoidFlightSession.active:null;
   if(mode==='play'&&!VoidFlightSession.pause(owner))return;
+  const podPanel = document.getElementById('pod-wake');
+  const restorePodPanel = mode === 'pod-waking' && podPanel && !podPanel.hidden;
+  if (restorePodPanel) podPanel.hidden = true;
   const snapshot = {
     mode,
     view,
@@ -99,6 +103,7 @@ function openGameMenu() {
     if(owner&&!VoidFlightSession.resume(owner))return;
     leaveMenu();
     mode = snapshot.mode;
+    if (restorePodPanel) podPanel.hidden = false;
     view = snapshot.view;
     scene(snapshot.scene);
     speech = snapshot.speech;
@@ -165,11 +170,10 @@ function loadMenu() {
   markLatestSave(latest === 'local' ? 'menu-load-local' : latest === 'cloud' ? 'menu-account' : null);
 }
 
-function campaignMenu(){menuShell('campaign','<section class="settings-panel menu-confirm"><h1 tabindex="-1">Campaign</h1>'+button('CONTINUE / LOAD CAMPAIGN','menu-load',false,!hasSave&&!window.VoidAccount?.cloud)+button('START NEW CAMPAIGN','menu-new')+button('MAIN MENU','menu-back',true)+'</section>');}
 
 async function exitActiveGame(){
  const skirmish=globalThis.VoidSkirmish?.active||globalThis.VoidFlightSkirmish?.active;
- if(!skirmish&&(hasSave||mode!=='menu'&&mode!=='title'))save();
+ if(!skirmish&&(VoidMenu.returnTo||mode!=='menu'&&mode!=='title'))save();
  mode='menu';VoidMenu.returnTo=null;speech=null;VoidAudio.cancel();clearInput();walkingKeys.clear();document.exitPointerLock?.();{const pw=document.getElementById('pod-wake');if(pw)pw.hidden=true;}   /* leaving from inside a pod left the pod's strip lying over the main menu */
  const pending=[preparingLaunch,destinationPreparation].filter(Boolean);
  preparationGeneration++;VoidPreparation.cancel();
@@ -186,13 +190,13 @@ async function exitActiveGame(){
 
 async function mainAction(a) {
   if(VoidMenu.transitioning)return;
-  const transition=['menu-main','menu-campaign','menu-skirmish','menu-continue','menu-load-local','menu-new-confirm','menu-account','menu-logout'].includes(a);
+  const transition=['menu-main','menu-skirmish','menu-continue','menu-load-local','menu-new-confirm','menu-account','menu-logout'].includes(a);
   if(transition){VoidMenu.transitioning=true;try{await exitActiveGame();}catch(error){announce('Unable to leave the current session. Try again.');console.error(error);VoidMenu.transitioning=false;return;}VoidMenu.transitioning=false;}
   if (a === 'menu-admin') { if(typeof VoidDevTools==='undefined'||!VoidDevTools.authorized||!globalThis.VoidDevTest?.playAsAdmin)return; VoidMenu.transitioning=true;try{await exitActiveGame();}catch{}VoidMenu.transitioning=false;await VoidDevTest.playAsAdmin();return; }   // developers only; the server is asked again before the session starts
   if (a === 'game-menu') openGameMenu();
   else if (a === 'menu-resume') resumeMenu();
   else if (a === 'menu-main') renderMainMenu();
-  else if (a === 'menu-campaign') campaignMenu();
+
   else if (a === 'menu-skirmish') VoidSkirmish.setup();
   else if (a === 'menu-settings') settingsPage();
   else if (a === 'menu-devtools') VoidDevTools.open();
@@ -211,7 +215,7 @@ async function mainAction(a) {
     if (hasSave) menuShell('confirm',
       `<section class="settings-panel menu-confirm"><h1 tabindex="-1">Start new campaign?</h1><p>Existing campaign data was found. Starting a new campaign will overwrite your current local campaign. Account purchases and your cloud save are preserved.</p>${button('CANCEL','menu-back',true)}${button('START NEW CAMPAIGN','menu-new-confirm')}</section>`
       );
-    else mainAction('menu-new-confirm');
+    else return mainAction('menu-new-confirm');
   } else if (a === 'menu-new-confirm') {
     VoidMenu.returnTo = null;
     leaveMenu();
@@ -221,7 +225,7 @@ async function mainAction(a) {
     try {
       restored = C.restore(localStorage.getItem(SAVE_KEY));
     } catch {}
-    if(!restored){announce('The local campaign could not be loaded.');renderMainMenu();return;}
+    if(!restored){renderMainMenu();announce('The local campaign could not be loaded.');return;}
     state=restored;
     VoidMenu.returnTo = null;
     leaveMenu();

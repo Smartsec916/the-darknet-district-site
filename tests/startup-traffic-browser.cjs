@@ -25,7 +25,7 @@ try{
  await pilot(p);await p.evaluate(()=>{speech.shown=speech.lines[0].text.length;updateSpeech(0);});await p.getByRole('button',{name:'GO BACK TO YOUR SHIP →',exact:true}).click();
  assert.equal(await p.locator('[data-action=launch]').count(),1);assert(!/Make this ship|KEEP PLAYING/.test(await p.locator('#screen').innerText()));
  const saved=await p.evaluate(()=>({credits:state.credits,quest:state.quest,ship:state.activeShip,upgrades:state.upgrades}));
- await p.unroute('**/vendor/babylon-8.26.0.js');await p.reload();await p.waitForFunction(()=>VoidStartup.started);await p.click('[data-action=menu-load]');await p.click('[data-action=menu-load-local]');await p.waitForFunction(()=>mode==='play');
+ await p.unroute('**/vendor/babylon-8.26.0.js');await p.reload();await p.waitForFunction(()=>VoidStartup.started);await p.click('[data-action=menu-continue]');await p.waitForFunction(()=>mode==='play');
  assert.deepEqual(await p.evaluate(()=>({credits:state.credits,quest:state.quest,ship:state.activeShip,upgrades:state.upgrades})),saved);
  await p.evaluate(()=>{mode='pause';});
  // Same physical station cannot appear during early warp or an interdiction.

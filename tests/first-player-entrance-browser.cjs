@@ -9,7 +9,7 @@ const tier=process.argv[2]==='high'?'high':'low',base=process.env.SITE_TEST_URL|
   await page.addInitScript(q=>localStorage.setItem('void-runner-graphics-v1',JSON.stringify({quality:q})),tier);
   await page.goto(base+'/void-runner.html');await page.waitForFunction(()=>window.VoidStartup?.started,null,{timeout:120000});
   await page.evaluate(()=>Object.assign(VoidPreparation.limits,{scene:900000,assets:300000,optional:300000,total:1500000}));
-  await page.click('[data-action=menu-campaign]');await page.click('[data-action=menu-new]');
+  await page.click('[data-action=menu-new]');
   const confirm=page.locator('[data-action=menu-new-confirm]');if(await confirm.count())await confirm.click();
   await page.waitForSelector('#character-creator.on',{timeout:180000});await page.waitForFunction(()=>!document.querySelector('[data-cc=confirm]')?.disabled,null,{timeout:180000});
   await page.locator('[data-cc=confirm]').click();await page.waitForFunction(()=>mode==='pod-waking',null,{timeout:60000});

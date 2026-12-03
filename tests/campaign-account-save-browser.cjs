@@ -27,7 +27,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
   await page.locator('[data-action="menu-account"]').click();await page.locator('[data-action="sign-in"]').click();await page.waitForFunction(()=>VoidAccount.user&&!VoidAccount.busy&&VoidAccount.cloud);
   await page.locator('[data-action="cloud-load-prompt"]').click();await page.locator('[data-action="cloud-load"]').click();
   assert.equal(await page.evaluate(()=>state.credits),765);assert.equal(await page.evaluate(()=>VoidOpening.next(state)),'handoff');
-  await page.locator('[data-action="account-main-menu"]').click();await page.locator('[data-action="menu-campaign"]').click();await page.locator('[data-action="menu-new"]').click();
+  await page.locator('[data-action="account-main-menu"]').click();await page.locator('[data-action="menu-new"]').click();
   assert.equal(await page.locator('[data-action="menu-new-confirm"]').count(),1);assert.equal(await page.evaluate(()=>state.credits),765);
   await page.locator('[data-action="menu-back"]').click();assert.equal(await page.evaluate(()=>state.credits),765);
   assert.deepEqual(errors,[]);console.log('PASS simulated identity login/logout, local continuity, manual cloud copy/restore, ten-round magazine, tutorial continuity, new-Campaign overwrite confirmation.');

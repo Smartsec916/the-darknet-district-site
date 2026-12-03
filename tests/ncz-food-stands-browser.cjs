@@ -1,6 +1,37 @@
 /* SITE_TEST_URL=http://127.0.0.1:5187 node tests/ncz-food-stands-browser.cjs */
 'use strict';
 const {chromium}=require('playwright'),assert=require('node:assert/strict'),path=require('node:path'),os=require('node:os'),fs=require('node:fs'),F=require('../void-runner/ncz-food-stands.js');
+async function seatInputSnapshot(page){
+ return page.evaluate(()=>{
+  const visible=el=>!el.closest('[hidden],.hidden,[aria-hidden="true"]')&&!!el.getClientRects().length&&getComputedStyle(el).visibility!=='hidden';
+  const describe=el=>el?{tag:el.tagName,id:el.id,classes:el.getAttribute('class'),role:el.getAttribute('role')}:null;
+  return {mode,policy:window.VoidInputState?.current||null,seatActive:window.VoidFoodSeat?.active??null,
+   focused:document.hasFocus(),visibility:document.visibilityState,pointerLock:describe(document.pointerLockElement),activeElement:describe(document.activeElement),
+   visiblePanels:[...document.querySelectorAll('#screen,#personal-device,.vr-companion-menu,.tea-duo-choices,dialog[open],[role="dialog"],#trade-window,#shop-here,#district-transition,#gate-transit,#resume-hint')].filter(visible).map(describe),
+   speakerIds:typeof speech!=='undefined'&&Array.isArray(speech?.lines)?[...new Set(speech.lines.map(l=>l?.who).filter(id=>typeof id==='string'&&id.trim()))]:[]};
+ });
+}
+async function standFromFoodSeat(page,q){
+ const before=await seatInputSnapshot(page);
+ assert.equal(before.mode,'food-seated',q+' before E');
+ assert.equal(before.seatActive,true,q+' seat active');
+ console.log('FOOD SEAT INPUT before E',q,JSON.stringify(before));
+ await page.keyboard.press('KeyE');
+ const after=await seatInputSnapshot(page);
+ console.log('FOOD SEAT INPUT after E',q,JSON.stringify(after));
+ if(before.policy?.name==='conversation'&&before.policy.ui&&after.policy?.name==='conversation'&&after.policy.ui){
+  // The active conversation owns E, even if the seat was entered via the test handler.
+  // Verify the protection, then return control using the same visible minimize action as a player.
+  assert.equal(after.mode,'food-seated',q+' conversation must retain seat');
+  assert.equal(after.seatActive,true,q+' conversation must retain active seat');
+  await page.locator('#screen.conversation-live .conversation-minimize').click({timeout:15000,noWaitAfter:true});
+  await page.waitForFunction(()=>mode==='food-seated'&&window.VoidInputState?.current?.shortcuts==='seat'&&window.VoidFoodSeat?.active===true,null,{timeout:15000});
+  await page.keyboard.press('KeyE');
+  console.log('FOOD SEAT INPUT after minimize and E',q,JSON.stringify(await seatInputSnapshot(page)));
+ }
+ assert.equal(await page.evaluate(()=>mode),'walking',q+' E stands after seat owns input');
+ assert.equal((await seatInputSnapshot(page)).seatActive,false,q+' seat released');
+}
 (async()=>{
  const browser=await chromium.launch({...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:['--use-gl=swiftshader','--enable-unsafe-swiftshader','--enable-webgl','--ignore-gpu-blocklist','--no-sandbox']});
  const page=await browser.newPage({viewport:{width:1280,height:720},serviceWorkers:'block'}),errors=[];page.setDefaultTimeout(300000);
@@ -8,7 +39,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
  await page.addInitScript(()=>localStorage.setItem('void-runner-graphics-v1',JSON.stringify({renderer:'babylon',quality:'low',v:2,chosen:true})));
  await page.goto((process.env.SITE_TEST_URL||'http://127.0.0.1:5187')+'/void-runner.html');await page.waitForFunction(()=>window.VoidStartup?.started);
  await page.evaluate(()=>Object.assign(VoidPreparation.limits,{scene:900000,assets:600000,optional:600000,area:900000,total:1800000}));
- await page.click('[data-action=menu-campaign]');await page.click('[data-action=menu-new]');const confirm=page.locator('[data-action=menu-new-confirm]');if(await confirm.count())await confirm.click();
+ await page.click('[data-action=menu-new]');const confirm=page.locator('[data-action=menu-new-confirm]');if(await confirm.count())await confirm.click();
  await page.waitForSelector('#character-creator.on');await page.waitForFunction(()=>!document.querySelector('[data-cc=confirm]').disabled);await page.locator('[data-cc=confirm]').click();
  await page.waitForFunction(()=>mode==='pod-waking'&&walker);await page.keyboard.press('KeyE');await page.waitForFunction(()=>mode==='walking');
  for(const q of (process.env.FOOD_QUARTER?[process.env.FOOD_QUARTER]:Object.keys(F.STANDS))){
@@ -54,7 +85,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
    await page.evaluate(item=>VoidInteractions.handlers.get('ncz-food-seat')({item}),seat);
    assert.equal(await page.evaluate(()=>mode),'food-seated');
    if(q==='oldtown')await page.screenshot({path:process.env.FOOD_SCREENSHOT||path.join(os.tmpdir(),'food-stand-oldtown-seat.png')});
-   await page.keyboard.press('KeyE');assert.equal(await page.evaluate(()=>mode),'walking');
+   await standFromFoodSeat(page,q);
    await page.evaluate(q=>VoidInteractions.handlers.get('ncz-food-vendor')({item:walkingLocation.interactions.find(i=>i.id==='food-stand-'+q),resume:resumeWalking}),q);
    const menu=page.getByRole('dialog',{name:'Vendor catalog'});await menu.waitFor();
    await menu.getByRole('button',{name:'Close',exact:true}).click();
@@ -62,4 +93,11 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
   }
  }
  assert.deepEqual(errors,[]);await browser.close();
+ // Run the existing full mission-apartment browser scenario for the affected frontage.
+ // A quarter-filtered developer run remains focused; the unfiltered native job always exercises it.
+ if(!process.env.FOOD_QUARTER){
+  require('node:child_process').execFileSync(process.execPath,[path.join(__dirname,'apartments-browser.cjs')],{
+   env:{...process.env,STYLE:'container-regular',APARTMENT_DOOR:'apt-yard-e-22'},stdio:'inherit',timeout:12*60*1000
+  });
+ }
 })().catch(e=>{console.error(e);process.exit(1);});

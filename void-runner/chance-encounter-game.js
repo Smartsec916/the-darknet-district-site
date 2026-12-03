@@ -61,7 +61,9 @@
    // If the previous one-shot already ended, blend from the pose it left behind.
    clip.enableBlending=!outgoing.length;
    clip.blendingSpeed=1/Math.ceil(blendMs/(1000/60));
-   clip.start(loop,speed);
+   const idle=loop&&name===figure.idle&&figure.waitingIdle;
+   clip.start(loop,idle?speed*idle.speed:speed);
+   if(idle)clip.goToFrame(clip.from+(clip.to-clip.from)*idle.phase);
   }
   if(outgoing.length){
    const scene=figure.parent.getScene();
@@ -118,17 +120,19 @@
     const clip=animation&&(cast?playSelected(cast,animation,false,speed):run.lace?await assignedClip(run.lace,laceLook,animation,signal,false,speed):null);
     try{
      if(text){
-      caption((cast?.name||line.speaker)+' · '+text);
-      const recording=line.recording&&{...line.recording,src:run.private&&!run.adminHistory?'draft':'live'};
-      const bus=root.VoidAudio?.bus('voice');
-      if(bus&&(recording||root.VoidVoiceClips?.has(line.speaker,line.text))){
-       const silence=()=>root.VoidVoiceClips.cancel();
-       signal.addEventListener('abort',silence,{once:true});
-       const source=cast?.parent||(line.speaker==='lace'?run.lace?.parent:line.speaker==='kade'?run.actor?.parent:null);
-       const output=root.VoidAudio?.worldOutput?.(bus.node,source);
-       try{await root.VoidVoiceClips.speak({characterId:line.speaker,text:line.text,bus:output?.node||bus.node,recording});}
-       finally{output?.dispose();signal.removeEventListener('abort',silence);}
-      }else await delay(Math.max(1500,text.length*55),signal);
+      const clearCaption=caption((cast?.name||line.speaker)+' · '+text);
+      try{
+       const recording=line.recording&&{...line.recording,src:run.private&&!run.adminHistory?'draft':'live'};
+       const bus=root.VoidAudio?.bus('voice');
+       if(bus&&(recording||root.VoidVoiceClips?.has(line.speaker,line.text))){
+        const silence=()=>root.VoidVoiceClips.cancel();
+        signal.addEventListener('abort',silence,{once:true});
+        const source=cast?.parent||(line.speaker==='lace'?run.lace?.parent:line.speaker==='kade'?run.actor?.parent:null);
+        const output=root.VoidAudio?.worldOutput?.(bus.node,source);
+        try{await root.VoidVoiceClips.speak({characterId:line.speaker,text:line.text,bus:output?.node||bus.node,actor:source,recording});}
+        finally{output?.dispose();signal.removeEventListener('abort',silence);}
+       }else await delay(Math.max(1500,text.length*55),signal);
+      }finally{if(typeof clearCaption==='function')clearCaption();}
      }
      if(clip)await until(()=>!clip.isPlaying,signal);
     }finally{if(clip&&signal.aborted)clip.stop();}
@@ -220,7 +224,7 @@
    if(waiting){
     waitController=new AbortController();
     const subtitle=document.createElement('p');subtitle.setAttribute('role','status');subtitle.hidden=true;host.append(subtitle);
-    lines(run,'wait',null,waitController.signal,text=>{subtitle.textContent=text;subtitle.hidden=false;})
+    lines(run,'wait',null,waitController.signal,text=>{subtitle.textContent=text;subtitle.hidden=false;return ()=>{subtitle.textContent='';subtitle.hidden=true;};})
      .catch(error=>{if(!waitController.signal.aborted)console.warn('Encounter waiting dialogue:',error);});
    }
    for(const label of choices){
@@ -730,9 +734,11 @@
     figure.idle=figure.shared('idle')||figure.idle;
    }
    if(!figure.idle&&instance.animationGroups.some(group=>/(^|-)idle$/i.test(group.name)))figure.idle='idle';
+   const tacoHost=run.graph.id==='street-tacos'&&['sugar','spice'].includes(actor.id);
+   if(tacoHost&&positions)figure.waitingIdle=actor.id==='sugar'?{speed:.97,phase:.13}:{speed:1.035,phase:.64};
    if(figure.idle)play(figure,figure.idle);
    figure.selectedClips=new Set();
-   root.VoidNPCLook?.trackEncounter?.(parent,()=>Array.from(figure.selectedClips).some(clip=>clip.isPlaying));
+   root.VoidNPCLook?.trackEncounter?.(parent,()=>Array.from(figure.selectedClips).some(clip=>clip.isPlaying),{upright:tacoHost});
    return [actor.id,figure];
   }
   const actors=await Promise.all(run.graph.cast.map(loadActor));
@@ -819,7 +825,7 @@
   const offsets=[...run.cast.keys()].map((_,i)=>(i-(run.cast.size-1)/2)*1.1);
   await walkCast(run,offsets.map(offset=>({x:door.front[0]+offset,z:door.front[1]})),visit);
   await until(()=>Math.hypot(walker.x-door.front[0],walker.z-door.front[1])<3,run.signal);
-  const enter='Enter '+door.name;
+  const enter='Enter '+door.name+' · Apartment '+unit.number;
   if(await prompt(run,door.name,[enter,'Cancel visit'])!==enter){
    const ending=run.graph.nodes.find(node=>node.kind==='end');
    await finishOutcome(run,ending.id);
@@ -846,11 +852,14 @@
   const hall=walkingLocation;
   if(hall.part!=='hall'||hall.street!==door.id)throw Error('The apartment hallway could not be entered.');
   const front=A.hallFront(unit.slot,door.style).spawn;
-  // Walk the narrow hall in single file so the escorts leave a clear lane at the apartment door.
+  const doorGoal='Enter apartment '+unit.number;
+  run.node={...run.node,name:doorGoal};
+  announce(doorGoal+'.');
   await run.prepareVisitRoom(hall);
   try{
-   await walkCast(run,offsets.map((offset,i)=>({x:front[0]+1.2+i*.95,z:front[2]-.35})),visit);
-   announce('Enter apartment '+unit.number+'.');
+   // Flank the invited door on its own side of the hall, leaving its interaction point clear.
+   await walkCast(run,offsets.map((offset,i)=>({x:front[0]+(i%2?1:-1)*(1+Math.floor(i/2)*.65),z:front[2]})),visit);
+   announce(doorGoal+'.');
    await until(()=>walkingLocation!==hall,run.signal);
   }catch(error){
    if(error.name!=='AbortError'||run.signal.aborted||walkingLocation?.inst!==inst.key)throw error;
@@ -1397,7 +1406,7 @@
   return {position:p,distance,reason,adminSession:session?adminSnapshot(graph,session):undefined,ready:reason==='Inside the published activation area.',last:results.get(graph.id)||'',next:Math.max(nextCheck.get(graph.id)||0,nextCheck.get(graph.id+'/retry')||0),
    startEvent:pulse?.token!==nextCheck.get(graph.id+'/event/'+trigger.kind+'/'+(trigger.target||''))?pulse:undefined};
  }
- function refreshPublication(){refreshAt=0;}
+ function refreshPublication(){refreshAt=0;roomRefreshAt=0;}
  root.addEventListener('storage',event=>{if(event.key==='chance-publication-updated')refreshPublication();});
  root.addEventListener('focus',refreshPublication);
  let eventUser,eventSession,lastSession;
@@ -1437,7 +1446,7 @@
      for(const g of incoming)if(previous.get(g.id)!==JSON.stringify([g.conditions,g.playtest,g.enabled])){
       nextCheck.delete(g.id);nextCheck.delete(g.id+'/retry');results.delete(g.id);
      }
-     catalog=incoming;catalogError='';
+     catalog=incoming;catalogError='';if(root.VoidTeaDuo?.nearby)applyRoom(incoming);
     }catch(e){refreshAt=now+5000;catalogError='Catalog refresh failed: '+e.message;throw e;}
     if(catalog.some(g=>g.id==='street-tacos'&&g.nodes.some(n=>n.gathering&&!n.gathering.spectator))){
      const response=await fetch('void-runner/chance-encounter-street-tacos.json');
@@ -1445,6 +1454,7 @@
     }
    }
    for(const graph of catalog||[]){
+    if(graph.id==='tea-duo')continue; // The room controller shares its elected guest and seats with spectators.
     if(!current())return;
     const c=graph.conditions,p=graph.playtest;
     const trigger=c.startTrigger||{},visit=root.VoidChanceEncounter.isVisitTrigger(trigger.kind);
@@ -1500,6 +1510,17 @@
   }catch(e){console.warn('[Chance encounters]',e.message);}finally{checking=false;}
  }
  setInterval(opportunities,2000);
+ // This encounter uses two resident actors. The generic cast runner would spawn duplicates.
+ let roomRefreshAt=0,roomRequest=null;
+ function applyRoom(entries){root.VoidTeaDuo?.configure(entries.find(g=>g.id==='tea-duo'&&g.enabled)||null);roomRefreshAt=Date.now()+60000;}
+ setInterval(()=>{
+  const duo=root.VoidTeaDuo;if(!duo)return;
+  if(duo.nearby&&Date.now()>=roomRefreshAt&&!roomRequest&&root.VoidNetwork){
+   roomRefreshAt=Date.now()+5000;
+   roomRequest=root.VoidNetwork.request('chance-encounters').then(data=>applyRoom(data.encounters)).catch(()=>{}).finally(()=>{roomRequest=null;});
+  }
+  duo.tick();
+ },250);
  function journal(){
   if(!running?.node||!running.participating)return null;
   return {id:'encounter:'+running.graph.id,title:running.graph.name,type:'encounter',objective:running.node.name,objectives:[],completed:false,tracked:running.tracked};

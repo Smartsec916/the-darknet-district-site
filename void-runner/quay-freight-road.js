@@ -152,6 +152,47 @@
   if(!transit&&!root.VoidVehicle?.driving&&walker.x<=-137&&walker.x>-139.6&&Math.abs(walker.z-360)<3.6)void pass(entrance);
  };
  root.VoidQuayFreight=api;
+ const trailerSpec=()=>({...root.VoidVehicleRules.RIG_SPEC,circles:[-13.6,-12,-10,-8,-6,...root.VoidVehicleRules.RIG_SPEC.circles],walkBoxes:[-13.5,-11.7,-9.9,-8.1,-6.3,...root.VoidVehicleRules.RIG_SPEC.walkBoxes]});
+ api.parkTestRig=(id,spawn)=>{
+  if(!root.VoidDevTest?.active||!stay.has(id)||!spawn)return;
+  const rules=root.VoidVehicleRules,loc=layout(id),[sx,,sz]=spawn;
+  const parked=stay.get(id);
+  const distance=p=>Math.hypot(p.x-sx,p.z-sz);
+  const stationsHere=[...(returning.spans[id]||[]),...(highlands.ranges[id]?highlands.stations:[]),
+   ...(id===LOT||id===WEST?stations:[]),...branches.filter(b=>id===WEST||b.sector===id).flatMap(b=>b.stations)];
+  const nearest=[...stationsHere].sort((a,b)=>distance(a)-distance(b));
+  const yaw=Math.atan2(-nearest[0].nz,nearest[0].nx);
+  const spec=trailerSpec();
+  const world={ignore:()=>false,solids:[...loc.solids,...parked.flatMap(p=>rules.walkSolids(rules.create(p,spec),false))],inBounds:(x,z,r)=>deck(id,x,z,r)};
+  function fit(x,z,yaw){
+   if(rules.collides(x,z,yaw,world,spec))return;
+   const p=spot('test-rig-'+crypto.randomUUID(),x,z,yaw);
+   parked.push(p);return p;
+  }
+  let truck=parked.find(p=>distance(p)<7);
+  if(!truck){
+   // Put the cab door beside the jump point when the tractor and trailer both fit.
+   for(const direction of [yaw,yaw+Math.PI]){
+    truck=fit(sx+3.2*Math.cos(direction)-2.55*Math.sin(direction),sz-3.2*Math.sin(direction)-2.55*Math.cos(direction),direction);
+    if(truck)break;
+   }
+  }
+  for(const radius of [5,10,16,24,32]){
+   if(truck)break;
+   for(let i=0;i<8&&!truck;i++){
+    const angle=yaw+i*Math.PI/4,x=sx+radius*Math.sin(angle),z=sz+radius*Math.cos(angle);
+    truck=fit(x,z,yaw)||fit(x,z,yaw+Math.PI/2);
+   }
+  }
+  if(!truck)for(const p of nearest){
+   truck=parked.find(other=>Math.hypot(other.x-p.x,other.z-p.z)<7)||
+    fit(p.x+3*p.nx,p.z+3*p.nz,Math.atan2(-p.nz,p.nx));
+   if(truck)break;
+  }
+  if(!truck)return;
+  const door=rules.doorPoint(rules.create(truck,spec)),dx=door[0]-sx,dz=door[2]-sz;
+  return {distance:Math.hypot(dx,dz),yaw:Math.atan2(dx,dz)};
+ };
  for(const id of [...sectorIds,HUB,HQ.city,HQ.security,...railway.stations])VoidExplorationData.locations[id]=layout(id);
  VoidExplorationData.locations[railway.car]=railway.carriage;
  let pending=null,transit=false;
@@ -278,7 +319,7 @@
   if(id===HQ.city||id===HQ.security||railway.stations.includes(id))return {...graphics,dispose(){root.VoidRailPA?.stop();graphics.dispose();}};
   if(id!==HUB){
    restoreCargo();
-   const long={...R.RIG_SPEC,circles:[-13.6,-12,-10,-8,-6,...R.RIG_SPEC.circles],walkBoxes:[-13.5,-11.7,-9.9,-8.1,-6.3,...R.RIG_SPEC.walkBoxes]};
+   const long=trailerSpec();
    V.configure(id,{groundHeight:id===north.sector?farms.groundHeight:undefined,spots:stay.get(id).map(s=>({...s,model:R.RIG_MODEL,spec:long,decorate:graphics.trailer})),inBounds:(x,z,r)=>deck(id,x,z,r)});
   }
   return {dispose(){if(id===highlands.island&&cast)resetFishing(cast.item);graphics.dispose();},tick(){

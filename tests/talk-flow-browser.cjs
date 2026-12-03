@@ -24,7 +24,6 @@ function serve(){const root=path.resolve(__dirname,'..'),types={'.js':'text/java
   await page.goto(base+'/void-runner.html');await page.waitForFunction(()=>window.VoidStartup?.started);
   await page.evaluate(()=>Object.assign(VoidPreparation.limits,{scene:600000,assets:600000,optional:300000,total:1200000,module:600000,artwork:300000}));
   log('new character');
-  await page.click('[data-action=menu-campaign]');log('campaign menu');
   await page.click('[data-action=menu-new]');log('new campaign selected');{const c=page.locator('[data-action=menu-new-confirm]');if(await c.count())await c.click();}
   await page.waitForSelector('#character-creator.on',{timeout:60000});log('character creator open');
   await page.waitForFunction(()=>!document.querySelector('[data-cc=confirm]')?.disabled,null,{timeout:60000});await page.locator('[data-cc=confirm]').click();log('character confirmed');

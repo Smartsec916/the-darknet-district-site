@@ -29,11 +29,15 @@ function advanceSpeech(){
  if(speech.index<speech.lines.length-1){speech.index++;renderLine();return;}
  const done=speech.done;speech=null;globalThis.VoidAudio?.cancel();done();
 }
-function updateSpeech(dt){if(!speech)return;const line=speech.lines[speech.index];speech.shown=Math.min(line.text.length,speech.shown+dt*(speech.rate||48));$('spoken-text').textContent=line.text.slice(0,Math.floor(speech.shown));const finished=speech.shown>=line.text.length;$('speech-next').textContent=finished?nextLabel():typingLabel();$('speech-status').textContent=finished?`${speech.index+1} / ${speech.lines.length} · END OF LINE`:'● SPEAKING';}
+function setSpeechText(id,text){const el=$(id);if(el&&el.textContent!==text)el.textContent=text;}
+function updateSpeech(dt){if(!speech)return;const line=speech.lines[speech.index];speech.shown=Math.min(line.text.length,speech.shown+dt*(speech.rate||48));const finished=speech.shown>=line.text.length;
+ setSpeechText('spoken-text',line.text.slice(0,Math.floor(speech.shown)));
+ setSpeechText('speech-next',finished?nextLabel():typingLabel());
+ setSpeechText('speech-status',finished?`${speech.index+1} / ${speech.lines.length} · END OF LINE`:'● SPEAKING');}
 /* Conversations flow by themselves in walking mode (the owner, 17 Nov 2026: clicking SHOW FULL LINE between every line "kind of stopped the natural flow").
    Text types at once, in real time (frame rate does not slow it). A line with a recording advances when the recording has ended; a line without one (or whose
    recording fails or has not started within 1.5 s) after its typing plus a reading pause of 1.2 s + 35 ms a character. Then a beat of 0.5 s and the next line.
-   The LAST line never advances by itself: it waits for CONTINUE or a choice. A minimized conversation or a choice menu holds. Safe to call more than once a frame. */
+   A last line that simply returns to walking dismisses itself. Other completion actions wait for input. A minimized conversation or a choice menu holds. Safe to call more than once a frame. */
 const SPEECH_TIMING={beat:500,clipWait:1500,read:1200,perChar:35};
 function speechDue(now){const line=speech.lines[speech.index],v=speech.voice||{},T=SPEECH_TIMING;if(speech.shown<line.text.length)return null;speech.readyAt??=now;
  if(v.started&&!v.ended){if(now-v.startedAt<(v.duration||0)*1000+T.clipWait)return null;v.ended=true;v.endedAt=now;}   // a recording that never reports its end (a suspended audio device) does not hold the conversation
@@ -41,7 +45,7 @@ function speechDue(now){const line=speech.lines[speech.index],v=speech.voice||{}
  if(v.clip&&now-v.at<T.clipWait)return null;
  return speech.readyAt+T.read+T.perChar*line.text.length+T.beat;}
 function tickSpeech(){if(!speech)return;const now=performance.now(),dt=speech.tick?Math.max(0,Math.min(.25,(now-speech.tick)/1000)):0;speech.tick=now;updateSpeech(dt);
- if(!speech?.auto||speech.index>=speech.lines.length-1||screen.classList.contains('hidden')||screen.querySelector('.choice-menu')||$('speech-next')?.style.display==='none')return;
+ if(!speech?.auto||(speech.index===speech.lines.length-1&&((speech.done!==resumeWalking&&!speech.lines[speech.index].dismissAfterSpeech)||speech.choices||screen.querySelector('.speech-controls button:not(#speech-next):not([data-action=speech-replay])')))||screen.classList.contains('hidden')||screen.querySelector('.choice-menu')||$('speech-next')?.style.display==='none')return;
  const due=speechDue(now);if(due!==null&&now>=due)advanceSpeech();}
 const originalUpdate=update;update=function(dt){originalUpdate(dt);tickSpeech();};
 function barRoom(){

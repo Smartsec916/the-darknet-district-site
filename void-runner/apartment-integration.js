@@ -25,13 +25,19 @@
  const playerState=()=>typeof state==='undefined'?null:state;
  const deviceModel=()=>root.VoidDeviceV1?.restore?.(playerState()?.story?.flags)?.model||'v1';
  const ruleAllows=(rule,door,slot)=>A.accessAllows(rule,playerState(),A.accessKey(door,slot),deviceModel());
- const allowed=id=>{const list=onDoor(id);return list.some(a=>a.mission||a.modular||!a.streetAccess||ruleAllows(a.streetAccess,id))||hacked().some(h=>h.door===id);};
+ const streetAccess=a=>a.mission||a.modular||!a.streetAccess||ruleAllows(a.streetAccess,a.door);
+ const allowed=id=>onDoor(id).some(streetAccess)||hacked().some(h=>h.door===id);
+ function unlockedStreetDoors(homes,hacks){
+  const unlocked=new Set(hacks.map(h=>h.door));
+  for(const home of homes)if(streetAccess(home))unlocked.add(home.door);
+  return unlocked;
+ }
  const roomLocked=a=>a.residenceSlot!=null?!ruleAllows(a.apartmentAccess,a.door,a.residenceSlot):!!a.locked;
  const accessHint=a=>!a?'A keypad and an intercom; nobody answers.':a.mode==='item'?'Requires '+(root.VoidProgression?.personalItems?.[a.value]?.name||a.value)+'.':a.mode==='device'?'Requires '+a.value.toUpperCase()+'.':a.mode==='hack'?'Use the access point with a hacking device.':a.mode==='mission'?'Authorization required.':'Access denied.';
  /* Street doors IN USE for this player (the owner, 20 Nov 2026: "doors on the streets without anything placed on them shouldn't show the option to open it when walking by"):
     only these show their prompts (the door and its access point; apartments.js doorsInUse: a taken mission's apartment or location on it, from-step reached or not, a hack
     step aimed at it) or one a hack opened, or the Mission Editor's test apartment. Every other street door shows nothing: the door itself is still drawn, locked. */
- function inUse(){const u=new Set();try{for(const id of LC()?.doorsInUse?.()||[])u.add(id);}catch{}for(const a of open())u.add(a.door);for(const h of hacked())u.add(h.door);for(const c of root.VoidConsumableGame?.data?.keycards||[])for(const id of c.doors||[])if(!id.includes('/'))u.add(id);return u;}
+ function inUse(homes=open(),hacks=hacked()){const u=new Set();try{for(const id of LC()?.doorsInUse?.()||[])u.add(id);}catch{}for(const a of homes)u.add(a.door);for(const h of hacks)u.add(h.door);for(const c of root.VoidConsumableGame?.data?.keycards||[])for(const id of c.doors||[])if(!id.includes('/'))u.add(id);return u;}
  let visit=null;   // {door (street door record), list (instances on it), inst (the one inside), slots}
  const here=()=>{try{return typeof walkingLocation!=='undefined'&&walkingLocation?.apartment?walkingLocation:null;}catch{return null;}};
  // ---- the locations ----
@@ -81,7 +87,9 @@
  {const NC=N();if(NC&&NC.layout&&!NC.layout.apartments){const orig=NC.layout;NC.layout=function(area,quarter){const l=orig.apply(this,arguments);if(area==='street'&&l&&l.quarter)l.interactions=[...l.interactions,...streetPrompts(l.quarter)];return l;};NC.layout.apartments=true;}}
  // the labels follow the player's missions (twice a second)
  setInterval(()=>{try{const wl=typeof walkingLocation!=='undefined'?walkingLocation:null;if(!wl)return;
-   if((wl.area==='street'&&wl.id==='neochinatown')||wl.planet==='low-quay'||wl.id===root.VoidHighQuay?.city){const used=inUse();for(const it of wl.interactions){if(it.action==='apt-door'){const d=A.door(it.door);if(!d)continue;it.label=allowed(d.id)?'ENTER · '+d.name.toUpperCase():d.name.toUpperCase()+' · LOCKED';it.hidden=!used.has(d.id)&&!root.VoidConsumableGame?.data?.keycards?.some(c=>c.discoverable===false);}
+   if((wl.area==='street'&&wl.id==='neochinatown')||wl.planet==='low-quay'||wl.id===root.VoidHighQuay?.city){const homes=open(),hacks=hacked(),used=inUse(homes,hacks);
+    const unlocked=unlockedStreetDoors(homes,hacks);
+    for(const it of wl.interactions){if(it.action==='apt-door'){const d=A.door(it.door);if(!d)continue;it.label=unlocked.has(d.id)?'ENTER · '+d.name.toUpperCase():d.name.toUpperCase()+' · LOCKED';it.hidden=!used.has(d.id)&&!root.VoidConsumableGame?.data?.keycards?.some(c=>c.discoverable===false);}
     else if(it.action==='apt-ap'&&/^aptap-/.test(it.id||''))it.hidden=!used.has(it.ap);}}
    else if(wl.apartment&&wl.part==='hall'){const op=new Map((wl.open||[]).map(o=>[o.slot,o]));for(const o of op.values()){const a=(visit?.list||[]).find(x=>x.key===o.key);if(a?.residenceSlot!=null){o.locked=roomLocked(a);root.VoidBabylon?.zone?.doors?.find(d=>d.slot===o.slot)?.set?.({locked:o.locked});}}for(const it of wl.interactions)if(it.action==='apt-hall-door'){const o=op.get(it.slot),num=o&&o.number||A.slotNumber(it.slot,wl.style);it.label=o?(o.locked?'APARTMENT '+num+' · LOCKED (ACCESS POINT)':'ENTER APARTMENT '+num):'APARTMENT '+num+' · LOCKED';}}
    else if(wl.apartment&&wl.part==='flat'){for(const it of wl.interactions){if(it.object==='lights')it.label='LIGHTS · '+(root.VoidBabylon?.zone?.lightsOn===false?'ON':'OFF');if(it.object==='screen')it.label='TURN SCREEN '+(root.VoidBabylon?.zone?.interactive?.screen?.open===false?'ON':'OFF');}}}catch{}},500);
@@ -186,7 +194,7 @@
    }).catch(()=>{}).finally(()=>{polling=false;});
   }
   function tick(dt){clock+=dt;const p=typeof walker!=='undefined'?walker:null;check-=dt;
-   if(check<=0){check=.5;updatePickups(p);checkNpcDoors();const mine=new Set([...open().map(a=>a.door),...hacked().map(h=>h.door)].filter(allowed));for(const s of doors){const ok=mine.has(s.door.id);s.locked=!ok&&!(clock-(s.nearNpc??-9)<1.6);s.mine=ok;}}
+   if(check<=0){check=.5;updatePickups(p);checkNpcDoors();const mine=unlockedStreetDoors(open(),hacked());for(const s of doors){const ok=mine.has(s.door.id);s.locked=!ok&&!(clock-(s.nearNpc??-9)<1.6);s.mine=ok;}}
    for(const r of residents)try{resTick(r,dt);}catch{}
    for(const s of doors){const npc=clock-(s.nearNpc??-9)<1.6;if(npc)s.locked=false;let near=npc;if(p&&s.mine){const dx=s.door.x-p.x,dz=s.door.z-p.z;near=near||dx*dx+dz*dz<3.2+(s.door.reach||0)*2.6;}s.near(near);const t0=s.t;s.tick(dt);
     const state=s.t>.02?'open':s.mine?'mine':'locked';if(state!==s.shown){s.shown=state;show(s,state);}
@@ -219,12 +227,28 @@
  let hacking=null;
  const css=document.createElement('style');css.textContent='#apt-hack{position:fixed;left:50%;bottom:16vh;transform:translateX(-50%);z-index:55;width:min(440px,86vw);padding:12px 16px;background:rgba(4,10,12,.86);border:1px solid #39ff9c;border-radius:8px;font:12px/1.4 ui-monospace,Consolas,monospace;color:#9af5c8;pointer-events:none}#apt-hack[hidden]{display:none}#apt-hack pre{margin:0 0 8px;height:72px;overflow:hidden;color:#59ff8a;opacity:.85}#apt-hack .bar{height:8px;background:#0c2a1c;border-radius:4px;overflow:hidden}#apt-hack .bar i{display:block;height:100%;width:0;background:#39ff9c}#apt-hack b{color:#e8fff3;letter-spacing:.12em}';document.head.append(css);
  const hud=document.createElement('div');hud.id='apt-hack';hud.hidden=true;hud.setAttribute('role','status');hud.innerHTML='<b>HACKING ACCESS POINT</b><pre></pre><div class="bar"><i></i></div>';document.body.append(hud);
- function run(job,pos,range=1.8){hacking={job,pos,t:0};hud.hidden=false;const pre=hud.querySelector('pre'),bar=hud.querySelector('i'),lines=[];let last=0;
-  const id=setInterval(()=>{if(!hacking){clearInterval(id);return;}const now=performance.now();if(!last)last=now;const dt=Math.min(.25,(now-last)/1000);last=now;if(typeof mode!=='undefined'&&mode==='pause')return;hacking.t+=dt;
-   lines.push(Array.from({length:6},()=>Math.floor(Math.random()*65536).toString(16).padStart(4,'0')).join(' ')+(Math.random()<.2?'  >> handshake':''));if(lines.length>5)lines.shift();pre.textContent=lines.join('\n');bar.style.width=Math.min(100,hacking.t/job.hold*100)+'%';
-   if(job.stay&&typeof walker!=='undefined'&&walker&&Math.hypot(walker.x-pos[0],walker.z-pos[2])>range){end(false,'Connection lost: you walked away from the access point. Go back and press E at it to try again.');return;}
-   if(hacking.t>=job.hold)end(true);},80);}
- function end(ok,why){const job=hacking&&hacking.job;hacking=null;hud.hidden=true;if(!job)return;if(!ok){try{announce(why||'Hack cancelled.');}catch{}return;}
+ function run(job,pos,range=1.8){
+  const attempt=hacking={job,pos,t:0},owner=playerState(),scene=typeof walkingLocation==='undefined'?null:walkingLocation;
+  hud.hidden=false;const pre=hud.querySelector('pre'),bar=hud.querySelector('i'),lines=[];
+  bar.style.width='0%';
+  // An authored hold is elapsed active seconds, not a count of rendered frames or interval callbacks.
+  const active=()=>!document.hidden&&typeof mode!=='undefined'&&mode==='walking';
+  let last=performance.now(),wasActive=active();
+  const resetClock=()=>{last=performance.now();wasActive=active();};
+  document.addEventListener('visibilitychange',resetClock);
+  const id=setInterval(()=>{
+   if(hacking!==attempt){attempt.stop();return;}
+   if(!owner||playerState()!==owner){end(false,'Connection lost: session changed.');return;}
+   if(job.stay&&(typeof walker==='undefined'||!walker||typeof walkingLocation==='undefined'||walkingLocation!==scene||Math.hypot(walker.x-pos[0],walker.z-pos[2])>range)){end(false,'Connection lost: you walked away from the access point. Go back and press E at it to try again.');return;}
+   const now=performance.now(),on=active(),dt=wasActive&&on?Math.max(0,now-last):0;last=now;wasActive=on;
+   if(!on)return;
+   attempt.ms=(attempt.ms||0)+dt;attempt.t=Math.min(job.hold,attempt.ms/1000);
+   lines.push(Array.from({length:6},()=>Math.floor(Math.random()*65536).toString(16).padStart(4,'0')).join(' ')+(Math.random()<.2?'  >> handshake':''));if(lines.length>5)lines.shift();pre.textContent=lines.join('\n');bar.style.width=Math.min(100,attempt.t/job.hold*100)+'%';
+   if(attempt.t>=job.hold)end(true);
+  },80);
+  attempt.stop=()=>{clearInterval(id);document.removeEventListener('visibilitychange',resetClock);};
+ }
+ function end(ok,why){const attempt=hacking,job=attempt&&attempt.job;hacking=null;attempt?.stop?.();hud.hidden=true;if(!job)return;if(!ok){try{announce(why||'Hack cancelled.');}catch{}return;}
   if(job.residenceKey){const f=playerState()?.story?.flags;if(f){f[job.residenceKey]=true;try{save();}catch{}}try{announce('ACCESS POINT: bypassed. The door is open to you.');}catch{}return;}
   let r=null;try{r=LC()?.hack?.(job);}catch{}
   try{const wl=here(),z=root.VoidBabylon?.zone;if(wl&&wl.part==='hall'&&job.unlock)for(const o of wl.open||[])if(o.id+'/hall'===job.ap&&o.mission===job.mission){o.locked=false;z?.doors?.find(d=>d.slot===o.slot)?.set?.({locked:false});}

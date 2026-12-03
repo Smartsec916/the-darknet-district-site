@@ -13,7 +13,7 @@ const tier=process.argv[2]==='high'?'high':'low',base=process.env.SITE_TEST_URL|
   // 2. With the flag, in the District street.
   page=await open(base+'/void-runner.html?avatar-preview=1');await page.waitForFunction(()=>window.VoidStartup?.started,null,{timeout:120000});
   // A new campaign wakes in Sleeping Pod 01 inside The Darknet District, which loads the district looks (the street loads other crowd models).
-  await page.click('[data-action=menu-campaign]');await page.click('[data-action=menu-new]');
+  await page.click('[data-action=menu-new]');
   const confirm=page.locator('[data-action=menu-new-confirm]');if(await confirm.count())await confirm.click();
   await page.waitForFunction(()=>mode==='pod-waking'&&walker,null,{timeout:120000});await page.evaluate(()=>{state.story.flags.appearanceOffered=true;});await page.waitForSelector('#pod-wake:not([hidden])');await page.keyboard.press('KeyE');
   await page.waitForFunction(()=>mode==='walking'&&walker&&VoidAssets.pending===0,null,{timeout:120000});await page.waitForTimeout(3000);

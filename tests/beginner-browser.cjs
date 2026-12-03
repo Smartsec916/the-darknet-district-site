@@ -30,7 +30,7 @@ const base=process.env.SITE_TEST_URL||'http://127.0.0.1:5187',shots=process.env.
   await page.waitForFunction(k=>mode==='walking'&&walkingLocation?.area===k&&VoidAssets.pending===0,key,{timeout:300000});await page.waitForTimeout(2000);};
  // ---- boot: fresh save, character, pod
  await page.goto(base+'/void-runner.html');await page.waitForFunction(()=>window.VoidStartup?.started);await page.evaluate(()=>Object.assign(VoidPreparation.limits,{scene:600000,assets:600000,optional:300000,total:1200000,module:600000,artwork:300000}));
- await page.click('[data-action=menu-campaign]');await page.click('[data-action=menu-new]');const c=page.locator('[data-action=menu-new-confirm]');if(await c.count())await c.click();
+ await page.click('[data-action=menu-new]');const c=page.locator('[data-action=menu-new-confirm]');if(await c.count())await c.click();
  await page.waitForSelector('#character-creator.on');await page.waitForFunction(()=>!document.querySelector('[data-cc=confirm]').disabled);await page.locator('[data-cc=confirm]').click();
  await page.waitForFunction(()=>mode==='pod-waking'&&walker);let s=await S();log('in the pod '+JSON.stringify(s));
  assert.equal(s.ship,false,'the player starts without a ship');assert.equal(s.pool,'closed');assert.deepEqual(s.m,{},'no mission before the pod exit');assert.equal(s.free,false);

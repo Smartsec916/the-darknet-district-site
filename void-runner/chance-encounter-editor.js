@@ -42,9 +42,9 @@
   for(const [id,scene] of Object.entries(tools.coastalMaps||{}))api.castLocations[id]=scene.name;
   const current=()=>host.isConnected&&tools.authorized&&uid===tools.uid;
   const seedUrl=tools.seedUrl||'void-runner/chance-encounter-seed.json';
-  const [catalog,seed,soundLibrary,streetTacos,streetMeat,noStrings]=await Promise.all([tools.request('developer/chance-encounters'),fetch(seedUrl).then(r=>{if(!r.ok)throw Error('Could not load Pleasure Breach.');return r.json();}),
+  const [catalog,seed,soundLibrary,streetTacos,streetMeat,noStrings,roomTemplate]=await Promise.all([tools.request('developer/chance-encounters'),fetch(seedUrl).then(r=>{if(!r.ok)throw Error('Could not load Pleasure Breach.');return r.json();}),
    fetch(tools.soundLibraryUrl||'void-runner/sound-library.json').then(r=>r.ok?r.json():[]).then(list=>Array.isArray(list)?list:[]).catch(()=>[]),
-   ...['street-tacos','street-meat','no-strings'].map(id=>fetch(new URL('chance-encounter-'+id+'.json',new URL(seedUrl,document.baseURI))).then(r=>r.ok?r.json():null).catch(()=>null))]);
+   ...['street-tacos','street-meat','no-strings','tea-duo'].map(id=>fetch(new URL('chance-encounter-'+id+'.json',new URL(seedUrl,document.baseURI))).then(r=>r.ok?r.json():null).catch(()=>null))]);
   if(!current())return;
   const records=new Map(catalog.encounters.map(r=>[r.id,r]));
   const previous=records.get('street-tacos');
@@ -83,13 +83,13 @@
   async function send(action){
    if(!current()||busy)return;
    const g=graph(),r=record();
-   if(action==='save'){
+   if(action==='save'&&g.id!=='tea-duo'){
     const errors=api.animationSpeedProblems(g);
     if(errors.length){message.textContent=errors.join(' ');return;}
    }
    if(action==='publish'){
     const invalidSound=api.soundLists(g).some(cues=>Array.isArray(cues)&&cues.some(cue=>!soundLibrary.includes(cue?.src)&&!api.importedSoundHash(cue?.src)));
-    const errors=[...api.validate(g),...api.castProblems(g,true),...(invalidSound?['Choose a packaged sound or import an audio file.']:[])];
+    const errors=g.id==='tea-duo'?[]:[...api.validate(g),...api.castProblems(g,true),...(invalidSound?['Choose a packaged sound or import an audio file.']:[])];
     if(errors.length){message.textContent=[...new Set(errors)].join(' ');return;}
     if(!confirm('Publish '+g.name+' for all players?'))return;
    }
@@ -98,12 +98,13 @@
    busy=true;host.inert=true;
    try{
     if(action==='save'||action==='publish'){
-     const recordings=[...(g.dialogue||[]),...(g.savedActions||[]).flat()].flatMap(line=>line.recording?[line.recording]:[]);
-     const upload=clips=>root.VoidVoiceImports.upload((path,body)=>tools.request(path,body),clips);
+     if(action==='publish')await root.VoidLipSync?.checkAssignments({encounters:[g]},{encounters:r.live?[r.live]:[]});
+     const effects=new Set(importedSounds(g).map(c=>c.hash));const recordings=root.VoidVoiceImports.recordings(g).filter(c=>!effects.has(c.hash));
+     const upload=(clips,speech=true)=>root.VoidVoiceImports.upload((path,body)=>tools.request(path,body),clips,()=>{},{speech});
      if(recordings.length)await upload(recordings);
      if(action==='publish'){
       const sounds=importedSounds(g);
-      for(let i=0;i<sounds.length;i+=200)await upload(sounds.slice(i,i+200));
+      for(let i=0;i<sounds.length;i+=200)await upload(sounds.slice(i,i+200),false);
      }
     }
     const payload={action,id,revision:r.revision};
@@ -155,6 +156,57 @@
    }
    diag.ontoggle=()=>{clearInterval(timer);if(diag.open){requestAt=0;refresh();timer=setInterval(refresh,1000);}};
   }
+  function drawRoom(g){
+   const pane=element('fieldset');pane.append(element('legend','Sleeping room behind the Tea Room'));host.append(pane);
+   function numeric(label,obj,key,min,max){const i=input(obj[key],v=>{obj[key]=v;mark();},'number');i.min=min;i.max=max;i.step='any';field(pane,label,i);}
+   function toggle(label,obj,key){const i=element('input');i.type='checkbox';i.checked=!!obj[key];i.onchange=()=>{obj[key]=i.checked;mark();};field(pane,label,i);}
+   field(pane,'Encounter name',input(g.name,v=>{g.name=v;mark();}));
+   toggle('Enabled',g,'enabled');toggle('Repeatable',g.conditions,'repeatable');
+   numeric('Encounter probability (%)',g.conditions,'chance',0,100);numeric('Retry interval (seconds)',g.conditions,'intervalSeconds',1,86400);
+   numeric('Cooldown (seconds)',g.conditions,'cooldownSeconds',0,31536000);numeric('Hearing distance (metres)',g.conditions,'radius',1,30);
+   numeric('Invitation proximity (metres)',g.settings,'nearGuest',0.5,10);numeric('Approach distance (metres)',g.settings,'approachDistance',1,3);numeric('Conversation rounds',g.settings,'rounds',1,40);
+   field(pane,'Accept button (blank uses activity name)',input(g.settings.accept,v=>{g.settings.accept=v;mark();}));
+   field(pane,'Decline button',input(g.settings.decline,v=>{g.settings.decline=v;mark();}));
+   const template=roomTemplate||g;
+   const duo=root.VoidTeaDuo||{MIDDLE:template.settings.chat,INVITES:Object.keys(template.settings.branches),POOLS:[...new Set(template.dialogue.map(r=>r.pool))],ACTIONS:['wave','head-tilt','glance','nod','lean-in','lean-back','laugh','blow-kiss','reach-hand','hands-out','settle','recline','dance','look','shift','adjust','stretch'],allLines:id=>template.dialogue.filter(r=>r.speaker===id)};
+   numeric('Start within metres of doorway (0 = whole sleeping room)',g.settings,'entryRadius',0,30);
+   for(const [key,choices] of [['chat',duo.MIDDLE],['invites',duo.INVITES]]){
+    const box=element('fieldset');box.append(element('legend',key==='chat'?'Conversation pools':'Invitation branches'));pane.append(box);
+    for(const choice of choices){const i=element('input');i.type='checkbox';i.checked=g.settings[key].includes(choice);i.onchange=()=>{
+     if(i.checked)g.settings[key].push(choice);else g.settings[key]=g.settings[key].filter(x=>x!==choice);mark();};field(box,choice,i);
+     if(key==='invites')field(box,'On accepting '+choice,select(['sit','dance','hands','relax'].map(x=>[x,x]),g.settings.branches[choice],v=>{g.settings.branches[choice]=v;mark();}));
+    }
+   }
+   toggle('Play alternatives in listed order',g.settings,'ordered');
+   const list=element('fieldset');list.append(element('legend','Dialogue playlists'));host.append(list);
+   const rows=element('div');let speaker='nomi',pool='greet';
+   field(list,'Speaker',select(g.cast.map(a=>[a.id,a.name]),speaker,v=>{speaker=v;show();}));
+   field(list,'Dialogue pool',select(duo.POOLS.map(p=>[p,p]),pool,v=>{pool=v;show();}));
+   list.append(rows);
+   function show(){
+    rows.replaceChildren();const alternatives=g.dialogue.filter(r=>r.speaker===speaker&&r.pool===pool);
+    for(const [index,row] of alternatives.entries()){
+     const box=element('fieldset');rows.append(box);box.append(element('legend',row.id));
+     field(box,'Spoken line',input(row.text,v=>{row.text=v;mark();}));
+     field(box,'Body gesture',select([['','Original choreography'],...duo.ACTIONS.map(a=>[a,a])],row.gesture||'',v=>{row.gesture=v;mark();}));
+     const file=element('input');file.type='file';file.accept='audio/*';field(box,'Replace dialogue recording',file);
+     const I=root.VoidVoiceImports,status=element('span');box.append(status);
+     if(row.recording)status.append(I.indicator(row.recording.hash));else if(duo.allLines(speaker).some(l=>l.id===row.id&&l.text===row.text))status.textContent='Original recording · Lip Sync Ready';
+     file.onchange=async()=>{const text=row.text,who=row.speaker;try{
+      if(!text.trim())throw Error('Enter the spoken line first.');if(!file.files[0])return;
+      const p=await I.prepare(file.files[0]);if(!p.ok)throw Error(p.why);
+      if(!await I.store(p.hash,p.type,p.data,p.duration))throw Error('Could not save the recording.');
+      if(row.text!==text)throw Error('The spoken line changed during import.');
+      row.recording={who,text,hash:p.hash,type:p.type,bytes:p.bytes,duration:p.duration};mark();show();
+     }catch(e){status.textContent=e.message;}};
+     if(index)box.append(button('Move earlier',()=>{const a=g.dialogue.indexOf(row),b=g.dialogue.indexOf(alternatives[index-1]);[g.dialogue[a],g.dialogue[b]]=[g.dialogue[b],g.dialogue[a]];mark();show();}));
+     if(alternatives.length>1)box.append(button('Remove alternative',()=>{g.dialogue.splice(g.dialogue.indexOf(row),1);mark();show();}));
+    }
+    rows.append(button('Add recorded alternative',()=>{let n=1;while(g.dialogue.some(r=>r.id===speaker+'-'+pool+'-'+n)||duo.allLines(speaker).some(r=>r.id===speaker+'-'+pool+'-'+n))n++;
+     g.dialogue.push({id:speaker+'-'+pool+'-'+n,speaker,pool,text:''});mark();show();}));
+   }
+   show();
+  }
   function draw(){
    stopEditorAudio();durationLabels.length=0;
    host.replaceChildren();
@@ -168,13 +220,18 @@
    }
    bar.append(button('New encounter',()=>newGraph(false)));
    const g=graph();if(!g){message.textContent=status;host.append(message);return;}
-   bar.append(button('Duplicate',()=>newGraph(true)),button('Save draft',()=>send('save')));
+   if(g.id!=='tea-duo')bar.append(button('Duplicate',()=>newGraph(true)));
+   bar.append(button('Save draft',()=>send('save')));
    if(!tools.mobile)bar.append(button('Publish',()=>send('publish')));
    const unpublish=button('Unpublish',()=>send('unpublish'));
    unpublish.disabled=!record().live;
    unpublish.title=unpublish.disabled?'This encounter is already a draft.':'Remove from live play and keep the saved draft.';
    bar.append(unpublish);
    if(!tools.mobile)bar.append(button('Delete',()=>send('delete')));
+   if(g.id==='tea-duo'){
+    message.textContent=status||(dirty?'Unsaved draft':record().live?'Published':'Draft');host.append(message);
+    drawRoom(g);return;
+   }
    const launch=async(start,previewPoint)=>{
     const errors=api.animationSpeedProblems(g);
     if(errors.length){message.textContent=errors.join(' ');return;}
@@ -447,9 +504,9 @@
         const chosen=local.files[0];if(!chosen)return;
         local.disabled=file.disabled=true;
         try{
-         const prepared=await imports.prepare(chosen,v=>{feedback.textContent=v;});
+         const prepared=await imports.prepare(chosen,v=>{feedback.textContent=v;},{speech:false});
          if(!prepared.ok)throw Error(prepared.why);
-         await imports.store(prepared.hash,prepared.type,prepared.data,prepared.duration);
+         await imports.store(prepared.hash,prepared.type,prepared.data,prepared.duration,{speech:false});
          if(!current()||graph()!==g||!get()?.includes(cue))return;
          audition?.dispose();cue.src='imported:'+prepared.hash;cue.name=prepared.name.replace(/<[^>]*>|[\u0000-\u001f]/g,'').trim()||'Sound effect';cue.type=prepared.type;mark();
          if(form.isConnected)update();else draw();
@@ -966,7 +1023,7 @@
        insertLine(g,line,destination);redrawLine();
       }));
      }
-     const audio=element('output',line.recording?'Recorded':'No recording');
+     const audio=element('output',line.recording?'Recorded':'No recording');if(line.recording?.hash)audio.replaceChildren(element('span','Recorded'),root.VoidVoiceImports.indicator(line.recording.hash));
      const spoken=element('textarea');spoken.value=line.text;spoken.rows=3;spoken.maxLength=1000;
      const legend=row.querySelector('legend');
      const updateLabels=()=>{
@@ -1138,7 +1195,7 @@
       if(!p.ok)throw Error(p.why);
       if(!await I.store(p.hash,p.type,p.data,p.duration))throw Error('Could not store the recording.');
       if(line.speaker!==who||line.text!==text)throw Error('The line changed during import.');
-      line.recording={who,text,hash:p.hash,type:p.type,bytes:p.bytes,duration:p.duration};mark();audio.textContent='Recorded';
+      line.recording={who,text,hash:p.hash,type:p.type,bytes:p.bytes,duration:p.duration};mark();audio.replaceChildren(element('span','Recorded'),I.indicator(p.hash));
      };
      uploads.set(line.id.toLowerCase(),attach);
      const upload=element('input');upload.type='file';upload.accept='audio/*,.ogg,.mp3,.wav';

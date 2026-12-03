@@ -45,7 +45,7 @@
   // A companion's line in the game's dialogue panel. With no line (a companion without dialogue) there's no panel at
   // all: whatever follows the line happens straight away. A companion whose voice is still to be chosen by the owner (voice.pending: Luna) is shown,
   // not read aloud: an unvoiced line skips the voice and still goes in the history (talk-choice.js speakLine).
-  function say(comp,text,done,label='CONTINUE'){if(!text){done?.();return;}talk('',[{who:comp.who.name,text,unvoiced:!!comp.who.voice?.pending&&!globalThis.VoidVRCompanionStudio?.findVoice(comp.who.name,text)}],()=>{done?done():resumeWalking();},label);comp.talking();comp.brain.note('talked');}
+  function say(comp,text,done,label='CONTINUE'){if(!text){done?.();return;}talk('',[{who:comp.who.name,text,unvoiced:!!comp.who.voice?.pending&&!globalThis.VoidVRCompanionStudio?.findVoice(comp.who.name,text)}],done||resumeWalking,label);comp.talking();comp.brain.note('talked');}
   let choices=null;
   // The choice panel (vr.css: compact, opaque, beside the room rather than across it). Options may carry a group
   // (Talk / Together / Leave); arrows, WASD or the d-pad move the highlight, Enter / Space / E or A choose, Escape or B
@@ -92,7 +92,7 @@
    const L=who.dialogue||{},cfg=C.settings(who),look=who.model,mem={},home=S.home,talks=C.speaks(who),tag=slot?'-'+(slot+1):'',self={who,slot,cfg};
    const local=globalThis.VoidVRCompanionStudio?.model(who),container=await VoidAssets.loadContainer({src:'assets/models/crowd/'+C.file(who),localBuffer:local?await local.arrayBuffer():null},k.scene,ctx.task,'vr:'+look);(k._containers||(k._containers=[])).push(container);
    const inst=VoidAssets.keepTrim(container,container.instantiateModelsToScene(n=>look+'-'+n,false,{doNotInstantiate:true})),node=new B.TransformNode('vr-companion'+tag,k.scene),asset=new B.TransformNode('vr-companion-asset'+tag,k.scene);node.parent=k.parent;VoidAssets.ownInstance(inst,node);asset.parent=node;for(const r of inst.rootNodes)r.parent=asset;
-   for(const g of inst.animationGroups)g.stop();node.metadata={animationGroups:inst.animationGroups,companion:who.id};for(const m of node.getChildMeshes())m.isPickable=false;
+   for(const g of inst.animationGroups)g.stop();node.metadata={animationGroups:inst.animationGroups,companion:who.id};globalThis.VoidLipSync?.bind(node,who.voice?.characterId||who.id);for(const m of node.getChildMeshes())m.isPickable=false;
    // The shared motion-capture library (anim-library.js): extra clips for any companion whose skeleton takes them; nothing happens where the library file is not installed.
    try{self.library=await globalThis.VoidAnimLibrary?.apply(node,look,{scene:k.scene})||[];}catch(e){self.library=[];console.warn('[VR companion library]',e);}
    try{self.localMotions=await globalThis.VoidVRCompanionStudio?.applyMotions(node,who)||[];self.library.push(...self.localMotions);}catch{self.localMotions=[];}

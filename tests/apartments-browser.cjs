@@ -22,7 +22,7 @@ const shot=async(page,name)=>{if(shots)await page.screenshot({path:path.join(sho
   await page.reload();await boot();
   await page.evaluate(()=>VoidDevTools.identity(async p=>{if(p==='developer/balance')return {values:VoidBalance.defaults,revision:1,preset:'NORMAL'};const e=new Error('off');e.status=404;throw e;}));
   await page.waitForTimeout(3000);const before=await page.evaluate(()=>localStorage.getItem('void-runner-campaign-v1'));
-  const ID='draft-flat-m1',DOOR=/^container-/.test(style)?'apt-yard-s-10':'apt-main-w-96';   // STYLE=container-rundown|container-regular: a container in The Outskirts
+  const ID='draft-flat-m1',DOOR=process.env.APARTMENT_DOOR||(/^container-/.test(style)?'apt-yard-s-10':'apt-main-w-96');   // STYLE=container-rundown|container-regular: a container in The Outskirts
   const r=await page.evaluate(async({ID,DOOR,style})=>{const MC=VoidMissionContent,L=VoidLiveContent;
    const trees=[{id:'draft-flat',name:'The flat',missions:[{id:ID,number:72,title:'Someone’s flat',type:'side',giver:'admin',offer:[{who:'admin',text:'There is a flat on Main Street.'}],
     apartments:[{id:'safehouse',style,door:DOOR,number:13}],
@@ -56,10 +56,50 @@ const shot=async(page,name)=>{if(shots)await page.screenshot({path:path.join(sho
   const said={};for(const o of objs){said[o]=await page.evaluate(o=>{let t='';const a=globalThis.announce;globalThis.announce=x=>{t=x;};try{const it=walkingLocation.interactions.find(i=>i.object===o);VoidInteractions.handlers.get('apt-use')({item:it});}finally{globalThis.announce=a;}if(typeof speech!=='undefined'&&speech)resumeWalking();return t;},o);if(o==='lights')await page.evaluate(()=>{});}
   log('used',JSON.stringify(said));for(const o of objs)assert.ok(said[o]&&said[o].length>5,o);
   assert.ok((await step()).includes('safe'),'the safe step');
-  // the hack at the entry access point
-  await page.evaluate(()=>{const it=walkingLocation.interactions.find(i=>i.action==='apt-ap');walker.x=it.position[0];walker.z=it.position[2]+.6;VoidInteractions.handlers.get('apt-ap')({item:it});});
-  await page.waitForTimeout(800);assert.equal(await page.evaluate(()=>!!VoidApartments.hacking),true,'the hack runs');await shot(page,'5-hack');
-  await page.waitForFunction(id=>state.universe.missions[id]?.objectives?.hack===true,ID,{timeout:30000});log('hack done');
+  // The entry access-point hack. Record bounded, read-only telemetry so a timeout distinguishes
+  // timer starvation, range cancellation, mode changes and mission dispatch failure.
+  try{
+   const started=await page.evaluate(id=>{
+    const it=walkingLocation.interactions.find(i=>i.action==='apt-ap');
+    walker.x=it.position[0];walker.z=it.position[2]+.6;
+    const origin=performance.now(),samples=[];
+    const sample=()=>{
+     const h=VoidApartments.hacking,rec=state.universe.missions[id];
+     const p=typeof walker!=='undefined'?walker:null;
+     samples.push({ms:Math.round(performance.now()-origin),mode,part:walkingLocation?.part,
+      ap:it.ap,active:!!h,progress:h?.t??null,hold:h?.job?.hold??null,job:h?.job?.key??null,
+      stay:h?.job?.stay??null,range:Math.max(1.8,it.range||0),
+      distance:p?Math.hypot(p.x-it.position[0],p.z-it.position[2]):null,
+      objectives:{...rec?.objectives},completed:!!rec?.completed,
+      available:VoidLiveContent.hacks().map(j=>j.key),
+      notice:document.getElementById('notice')?.textContent??null,
+      visibility:document.visibilityState});
+     if(samples.length>80)samples.shift();
+    };
+    globalThis.__vrApartmentHackTrace={samples,sample,origin,timer:setInterval(sample,500)};
+    sample();
+    VoidInteractions.handlers.get('apt-ap')({item:it});
+    sample();
+    return {active:!!VoidApartments.hacking,hold:VoidApartments.hacking?.job?.hold,completed:state.universe.missions[id]?.objectives?.hack===true};
+   },ID);
+   assert.deepEqual(started,{active:true,hold:2,completed:false},'the hack begins without instant completion');
+   await page.waitForTimeout(800);
+   const early=await page.evaluate(id=>({active:!!VoidApartments.hacking,completed:state.universe.missions[id]?.objectives?.hack===true,elapsed:performance.now()-globalThis.__vrApartmentHackTrace.origin}),ID);
+   // A software-rendered frame can delay the 800 ms observation beyond the entire two-second hold.
+   // Require active progress before the hold expires; after it expires accept only active work or a real mission event.
+   if(early.elapsed<started.hold*1000)assert.deepEqual({active:early.active,completed:early.completed},{active:true,completed:false},'the hack runs for the authored hold');
+   else assert.ok(early.active||early.completed,'delayed observation must see active progress or actual mission completion');
+   await shot(page,'5-hack');
+   await page.waitForFunction(id=>state.universe.missions[id]?.objectives?.hack===true,ID,{timeout:30000});log('hack done');
+  }finally{
+   const trace=await page.evaluate(()=>{
+    const trace=globalThis.__vrApartmentHackTrace;
+    if(!trace)return [];
+    clearInterval(trace.timer);
+    try{trace.sample();return trace.samples;}finally{delete globalThis.__vrApartmentHackTrace;}
+   }).catch(e=>({diagnosticError:String(e)}));
+   log('hack telemetry',JSON.stringify({samples:trace,pageErrors:errors}));
+  }
   // lights: the earlier use switched them off; the step is done now that it is the step in progress -> switch again
   const lights=async()=>page.evaluate(()=>{const it=walkingLocation.interactions.find(i=>i.object==='lights');VoidInteractions.handlers.get('apt-use')({item:it});return VoidBabylon.zone.lightsOn;});
   const l1=await lights(),l2=await lights();assert.notEqual(l1,l2,'the lights toggle');if(l2)await lights();await page.waitForTimeout(800);await shot(page,'6-dark');
@@ -70,6 +110,27 @@ const shot=async(page,name)=>{if(shots)await page.screenshot({path:path.join(sho
   const back=await page.evaluate(id=>{const d=VoidApartments.door(id);return {q:walkingLocation.quarter,dist:Math.hypot(walker.x-d.front[0],walker.z-d.front[1])};},DOOR);assert.equal(back.q,await page.evaluate(id=>VoidApartments.door(id).quarter,DOOR));assert.ok(back.dist<1.5,JSON.stringify(back));
   await page.waitForTimeout(1500);assert.match(await label(),/LOCKED/,'locked again once the mission is done');await shot(page,'7-back');
   assert.equal(await page.evaluate(()=>localStorage.getItem('void-runner-campaign-v1')),before,'the real save is untouched');
-  assert.deepEqual(errors.filter(e=>!/offline|Failed to fetch|NetworkError|ERR_/.test(e)),[]);log('PASS',style);
+  if(DOOR==='apt-yard-e-22'){
+   const grade=await page.evaluate(id=>{
+    const d=VoidApartments.door(id),C=VoidContainers;
+    return {door:[d.x,d.z],front:d.front,arrival:C.rangeFloor(walker.x,walker.z),frontGrade:C.rangeFloor(...d.front),oldGrade:C.rangeFloor(102.43,-243.6)};
+   },DOOR);
+   assert.deepEqual(grade,{door:[104.28,-241.5],front:[102.43,-241.5],arrival:0,frontGrade:0,oldGrade:-3},'Container 22 real hallway exit returns to street grade');
+   const route=await page.evaluate(()=>{
+    const before={...walker},C=VoidContainers;
+    try{
+     Object.assign(walker,{x:95.5,z:-244,vx:0,vz:0,yaw:Math.PI/2});
+     for(let i=0;i<240&&walker.x<101.1;i++)VoidExplorer.step(walker,{x:0,z:1,run:false},1/60,walkingLocation);
+     const down={x:walker.x,z:walker.z,floor:C.rangeFloor(walker.x,walker.z)};
+     Object.assign(walker,{vx:0,vz:0,yaw:-Math.PI/2});
+     for(let i=0;i<240&&walker.x>95.8;i++)VoidExplorer.step(walker,{x:0,z:1,run:false},1/60,walkingLocation);
+     return {down,up:{x:walker.x,z:walker.z,floor:C.rangeFloor(walker.x,walker.z)}};
+    }finally{Object.assign(walker,before);}
+   });
+   log('Container 22 and range approach',JSON.stringify({grade,route}));
+   assert.ok(route.down.x>=101&&route.down.floor===-3,'range stairs remain reachable using the walking collision step: '+JSON.stringify(route.down));
+   assert.ok(route.up.x<96&&route.up.floor===0,'range stairs allow return to street level: '+JSON.stringify(route.up));
+  }
+  assert.deepEqual(errors.filter(e=>!/offline|Failed to fetch|NetworkError|ERR_/.test(e)),[]);log('PASS',style,DOOR);
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exit(1);});

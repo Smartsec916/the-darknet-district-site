@@ -32,7 +32,7 @@
   if(st&&st.loc!==loc){st=null;p.height=0;}
   if(!st){if(p.jumpRequested&&loc&&loc.area==='street'&&loc.quarter&&!(p.height>0)){const e=BA.grab(p,loc.quarter);if(e){p.jumpRequested=false;st={e,phase:'up',k:0,loc};p.vx=p.vz=p.vy=0;}}
    // the stairs down to the tunnels' doors (UNDERGROUND_ENTRANCES): the ordinary walk, then the ground's height under him (the stairwell's walls are solid; the stairs are walked)
-   if(!st){const r=step0.apply(this,arguments);if(loc&&loc.area==='street'){const g=BA.groundAt(p.x,p.z);if(g<0)p.y+=g;}return r;}}
+   if(!st){const r=step0.apply(this,arguments);if(loc&&loc.area==='street'){const g=loc.quarter==='outskirts'?root.VoidContainers.rangeFloor(p.x,p.z):BA.groundAt(p.x,p.z);if(g<0)p.y+=g;}return r;}}
   dt=Math.max(0,Math.min(.1,dt));p.jumpRequested=false;
   if(st.phase!=='perch'){const up=st.phase==='up';st.k+=dt/(up?BA.CLIMB.up:BA.CLIMB.down);const k=Math.min(1,st.k),pose=BA.climbPose(st.e,up?k:1-k);p.x=pose.x;p.z=pose.z;p.vx=p.vz=p.vy=0;p.height=Math.max(.001,pose.h);p.eye=1.68;p.y=p.eye+p.height;
    if(k>=1){if(up)st.phase='perch';else{p.height=0;p.y=p.eye;st=null;}}return;}

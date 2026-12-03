@@ -25,16 +25,16 @@
   function sphere(name,pos,size,material,parent=null,dynamic=false){const m=B.MeshBuilder.CreateSphere(name,{diameter:1,segments:12},scene);m.scaling.copyFromFloats(...size);return finish(m,material,pos,parent,dynamic);}
   function cylinder(name,pos,h,d,material,parent=null,dynamic=false){return finish(B.MeshBuilder.CreateCylinder(name,{height:h,diameter:d,tessellation:16},scene),material,pos,parent,dynamic);}
   function sign(text,pos,w=3,h=.65,rot=0,color='#67edee'){const t=new B.DynamicTexture('sign '+text,{width:768,height:192},scene,false),g=t.getContext();g.fillStyle='#09121a';g.fillRect(0,0,768,192);g.strokeStyle=map.theme.accent;g.lineWidth=4;g.strokeRect(9,9,750,174);g.font='bold '+Math.min(65,Math.floor(1150/text.length))+'px monospace';g.textAlign='center';g.textBaseline='middle';g.shadowColor=color;g.shadowBlur=16;g.fillStyle=color;g.fillText(text,384,96);g.shadowBlur=0;for(let y=0;y<192;y+=4){g.fillStyle='#00000025';g.fillRect(0,y,768,1);}t.update();const m=new B.StandardMaterial('lettering',scene);m.diffuseColor=B.Color3.Black();m.emissiveTexture=t;m.disableLighting=true;m.specularColor=B.Color3.Black();const mesh=B.MeshBuilder.CreatePlane('sign',{width:w,height:h,sideOrientation:B.Mesh.DOUBLESIDE},scene);mesh.material=m;mesh.position.copyFromFloats(...pos);mesh.rotation.y=rot;return mesh;}
-  const center=R.world((R.SIZE-1)/2),extent=R.SIZE*R.TILE;const ground=box('pool foundation',[center,-1.55,center],[extent,.3,extent],stone);for(let z=0;z<R.SIZE;z++){let start=0;for(let x=0;x<=R.SIZE;x++)if(x===R.SIZE||map.grid[z][x]==='W'){if(x>start)box('floor',[R.world((start+x-1)/2),-.16,R.world(z)],[(x-start)*R.TILE,.3,R.TILE],z>=25?stone:carpet);start=x+1;}}
-  for(let z=0;z<R.SIZE;z++)for(let x=0;x<R.SIZE;x++)if(map.grid[z][x]==='#'){
+  const center=R.world((R.SIZE-1)/2),extent=R.SIZE*R.TILE;const ground=box('pool foundation',[center,-1.55,center],[extent,.3,extent],stone);for(let z=map.index===0?0:6;z<R.SIZE;z++){let start=0;for(let x=0;x<=R.SIZE;x++)if(x===R.SIZE||map.grid[z][x]==='W'){if(x>start)box('floor',[R.world((start+x-1)/2),-.16,R.world(z)],[(x-start)*R.TILE,.3,R.TILE],z>=25?stone:carpet);start=x+1;}}
+  for(let z=map.index===0?0:6;z<R.SIZE;z++)for(let x=0;x<R.SIZE;x++)if(map.grid[z][x]==='#'){
    const wx=R.world(x),wz=R.world(z);box('wall',[wx,1.9,wz],[2.4,3.8,2.4],wallpaper);box('wainscot',[wx,.58,wz],[2.42,1.16,2.42],wood);box('skirting',[wx,.16,wz],[2.44,.2,2.44],dark);box('chair rail',[wx,1.17,wz],[2.46,.065,2.46],gold);box('crown',[wx,3.45,wz],[2.47,.13,2.47],gold);
   }
   // Daylight reaches the lobby and indoor pool through framed glazed roofs.
   box('guest wing ceiling',[center,3.95,37.2],[extent,.15,48],ceiling);
   const roofGlass=new B.StandardMaterial('daylight skylight glass',scene);roofGlass.diffuseColor=new B.Color3(.65,.82,.9);roofGlass.alpha=.12;roofGlass.specularColor=new B.Color3(.8,.85,.9);roofGlass.backFaceCulling=false;
-  box('lobby glazed roof',[center,3.95,6],[extent,.08,14.4],roofGlass,null,true);
+  if(map.index===0)box('lobby glazed roof',[center,3.95,6],[extent,.08,14.4],roofGlass,null,true);
   if(map.index<4)box('pool glazed roof',[center,3.95,67.2],[extent,.08,12],roofGlass,null,true);
-  for(const z of [6,67.2]){if(z>60&&map.index===4)continue;for(let x=0;x<=72;x+=12)box('skylight mullion',[x,3.91,z],[.12,.14,z<10?14.4:12],gold);}
+  for(const z of (map.index===0?[6,67.2]:[67.2])){if(z>60&&map.index===4)continue;for(let x=0;x<=72;x+=12)box('skylight mullion',[x,3.91,z],[.12,.14,z<10?14.4:12],gold);}
   const skyCloud=new B.StandardMaterial('daytime clouds',scene);skyCloud.diffuseColor=B.Color3.Black();skyCloud.emissiveColor=new B.Color3(.94,.97,1);skyCloud.disableLighting=true;
   for(let i=0;i<8;i++){const x=8+(i%4)*18,z=i<4?7:66;for(let j=0;j<3;j++){const cloud=sphere('daytime cloud',[x+(j-1)*3,18+(i%3)*2,z+j*2],[10,2.8+j%2,6],skyCloud);cloud.isPickable=false;}}
 
@@ -125,20 +125,57 @@
   for(const [gx,gz] of [[8,5],[12,15],[16,4]])if(!R.blocked(map,gx,gz)){const x=R.world(gx),z=R.world(gz);cylinder('side table stem',[x,.4,z],.8,.09,gold);cylinder('side table',[x,.8,z],.08,.6,wood);cylinder('table lamp base',[x,.9,z],.15,.13,gold);cylinder('table lamp shade',[x,1.2,z],.28,.35,lampMat);for(let j=0;j<3;j++)box('magazine',[x+.12,.87+j*.02,z+.08],[.18,.02,.24],j%2?cloth:white);}
   for(const stair of map.stairways){const sx=R.world(stair.up[0]),sz=R.world(stair.up[1]);
   sign('STAIRS / '+(map.index===4?'TOP FLOOR':'FLOOR '+(map.index+2)),[sx,3.3,sz+.8],3,.5);
-  for(let i=0;i<8;i++)box('stair tread',[sx,.07+i*.07,sz-2+i*.3],[2.2,.14+i*.14,.3],stone);
-  for(const side of [-1,1]){for(let i=0;i<4;i++)cylinder('banister',[sx+side*1.03,.7+i*.2,sz-2+i*.6],1,.04,gold);const rail=box('stair handrail',[sx+side*1.03,1.5,sz-1],[.06,.06,2.8],gold);rail.rotation.x=-.35;}
+  if(map.index<4)for(let i=0;i<=12;i++){
+   const t=i/12,p=R.stairPoint(stair,t),height=.08+p.height;
+   const tread=box('curved stair tread',[p.x,height/2,p.z],[.49,height,1.55],stone);
+   tread.rotation.y=(stair.id==='west'?1:-1)*Math.PI*t;
+   const side=stair.id==='west'?-1:1,angle=t*Math.PI;
+   const postX=p.x+side*.79*Math.sin(angle),postZ=p.z-.79*Math.cos(angle);
+   cylinder('stair rail post',[postX,height+.43,postZ],.86,.05,gold);
+   if(i){const prev=R.stairPoint(stair,(i-1)/12),a=(i-1)*Math.PI/12;
+    const from=V(prev.x+side*.79*Math.sin(a),prev.height+.94,prev.z-.79*Math.cos(a)),to=V(postX,height+.86,postZ);
+    const rail=cylinder('curved stair handrail',from.add(to).scale(.5).asArray(),B.Vector3.Distance(from,to),.07,gold);
+    rail.rotationQuaternion=B.Quaternion.FromUnitVectorsToRef(B.Axis.Y,to.subtract(from).normalize(),B.Quaternion.Identity());
+   }
+  }
   if(map.index>0)sign('STAIRS DOWN / FLOOR '+map.index,[R.world(stair.down[0]),2.5,R.world(stair.down[1])-.9],3,.5,Math.PI);
   }
   const sx=R.world(map.stairs[0]),sz=R.world(map.stairs[1]);
-  for(const exit of map.exits){const x=R.world(exit.point[0]),z=R.world(exit.point[1]),side=exit.point[0]===30,front=exit.point[1]===0;sign(exit.label,[x-(side?1.25:0),3.1,z+(side?0:front?1.25:-1.25)],side?3.2:3.8,.45,side?Math.PI/2:front?Math.PI:0,'#9ce5aa');}
-  sign('HOTEL // LIABILITY',[R.world(10),3.1,.95],6,.6,Math.PI);
-  sign('POOL / STAIRS',[R.world(15),2.8,R.world(24)-.2],2,.4);
-  sign('POOL / SPA',[R.world(15),2.8,R.world(26)-.2],2,.4);
+  for(const exit of map.exits){if(exit.id==='pool')continue;const x=R.world(exit.point[0]),z=R.world(exit.point[1]),side=exit.point[0]===30,front=exit.point[1]===0;sign(exit.label,[x-(side?1.25:0),3.1,z+(side?0:front?1.25:-1.25)],side?3.2:3.8,.45,side?Math.PI/2:front?Math.PI:0,'#9ce5aa');}
+  if(map.index===0)sign('HOTEL // LIABILITY',[R.world(10),3.1,.95],6,.6,Math.PI);
+  sign(map.index===0?'POOL / STAIRS':'POOL / SPA',[R.world(15),2.8,R.world(24)-.2],2,.4);
+  const doorX=R.world(15),doorZ=R.world(26);
+  for(const side of [-1,1]){
+   const z=doorZ+side*.32,angle=side>0?Math.PI:0;
+   box('pool exit sign housing',[doorX,2.96,z],[2.6,.55,.16],dark);
+   sign(side>0?(map.index===0?'REAR EXIT / GUEST HALL':'EXIT / GUEST HALL'):'POOL / SPA',[doorX,2.96,z+side*.1],2.4,.4,angle,'#a2f6df');
+   for(const dx of [-1.18,1.18]){
+    box('brushed pool door jamb',[doorX+dx,1.35,z],[.1,2.7,.13],gold);
+    box('jamb guide light',[doorX+dx,1.35,z+side*.08],[.035,2.55,.025],cyan);
+   }
+  }
   // A visible ladder marks the only swimmers' exit; swimmers climb before pursuing.
   const ex=R.world(map.pool.edge[0])-.95,ez=R.world(map.pool.edge[1]);
-  for(const side of [-1,1])cylinder('pool ladder rail',[ex,.2,ez+side*.4],1.5,.065,gold);
+  const steel=mat('brushed ladder steel','#a6bbc0',.3,.75);
+  for(const side of [-1,1]){
+   const z=ez+side*.44,path=[V(ex,-1.02,z),V(ex,.62,z)];
+   for(let i=1;i<=12;i++){const a=Math.PI*i/12;path.push(V(ex+.23*(1-Math.cos(a)),.62+.23*Math.sin(a),z));}
+   path.push(V(ex+.46,.07,z));
+   B.MeshBuilder.CreateTube('arched pool handrail',{path,radius:.045,tessellation:10},scene).material=steel;
+   cylinder('rail mounting plate',[ex+.46,.065,z],.05,.19,steel);
+  }
+  box('pool ladder landing',[ex+.87,.036,ez],[1.26,.06,1.35],dark);
+  for(let i=0;i<7;i++)box('non-slip landing rib',[ex+.38+i*.16,.077,ez],[.035,.022,1.23],stone);
+  for(const side of [-1,1])box('ladder edge beacon',[ex+.86,.08,ez+side*.66],[1.2,.025,.035],cyan);
   for(let i=0;i<5;i++){const rung=cylinder('pool ladder rung',[ex,-.8+i*.3,ez],.8,.055,gold);rung.rotation.x=Math.PI/2;}
-  for(const room of map.rooms){const meshStart=scene.meshes.length,x=R.world(room.bath[0]),z=R.world(room.bath[1]);box('shower tray',[x-.65,.04,z-.5],[.9,.08,1],white);cylinder('shower riser',[x-.9,1.3,z-.8],2.2,.04,gold);sphere('toilet bowl',[x+.55,.36,z-.5],[.5,.55,.75],white);box('toilet cistern',[x+.55,.65,z-.85],[.52,.65,.22],white);if(room.facing<0)for(const mesh of scene.meshes.slice(meshStart))mesh.position.z=2*z-mesh.position.z;}
+  const spray=new B.DynamicTexture('falling shower water',{width:128,height:128},scene,false);
+  const waterInk=spray.getContext();waterInk.clearRect(0,0,128,128);
+  for(let i=0;i<64;i++){const x=(i*47)%128,y=(i*31)%128;waterInk.fillStyle=i%3?'#b7e2ed':'#ffffff';waterInk.fillRect(x,y,1,5+i%17);}
+  spray.hasAlpha=true;spray.update();spray.wrapV=B.Texture.WRAP_ADDRESSMODE;
+  const showerWater=new B.StandardMaterial('shower spray',scene);showerWater.diffuseTexture=spray;showerWater.useAlphaFromDiffuseTexture=true;showerWater.backFaceCulling=false;showerWater.alpha=.65;
+  for(const room of map.rooms){const meshStart=scene.meshes.length,x=R.world(room.bath[0]),z=R.world(room.bath[1]);box('shower tray',[x-.65,.04,z-.5],[.9,.08,1],white);cylinder('shower riser',[x-.9,1.3,z-.8],2.2,.04,gold);cylinder('shower head',[x-.65,2.3,z-.5],.07,.43,gold);box('shower arm',[x-.77,2.36,z-.65],[.3,.05,.35],gold);
+   if(room.id===2){const stream=B.MeshBuilder.CreateCylinder('running shower',{height:2.2,diameterTop:.4,diameterBottom:.84,tessellation:18},scene);stream.position.set(x-.65,1.18,z-.5);stream.material=showerWater;stream.isPickable=false;}
+   sphere('toilet bowl',[x+.55,.36,z-.5],[.5,.55,.75],white);box('toilet cistern',[x+.55,.65,z-.85],[.52,.65,.22],white);if(room.facing<0)for(const mesh of scene.meshes.slice(meshStart))mesh.position.z=2*z-mesh.position.z;}
   if(map.index===4)sign('PENTHOUSE / NO REFUNDS',[sx,2.9,sz+.65],3,.55);
   // Merge static architecture by material; interactive/hit-tested parts stay separate.
   for(const material of new Set(statics.map(m=>m.material))){const list=statics.filter(m=>m.material===material);if(list.length>1){const merged=B.Mesh.MergeMeshes(list,true,true,undefined,false,true);if(merged){merged.name='hotel '+material.name;merged.receiveShadows=true;}}}
@@ -162,7 +199,7 @@
    for(const mesh of node.getChildMeshes())shadow?.addShadowCaster(mesh);
    return {node,animate(time,firing){legs[0].rotation.x=Math.sin(time)*.38;legs[1].rotation.x=-Math.sin(time)*.38;torso.rotation.z=Math.sin(time)*.015;flash.setEnabled(firing);}};
   }
-  return {scene,camera,shadow,windows,artworkMeshes,person,officer,policeTracer,weapon,ready:characters.ready,readyState:false,doors,objects,curtains,sign,ground,update(dt){windows.update(dt);for(const d of doors){d.angle+=(Number(d.data.open)*1.5-d.angle)*Math.min(1,dt*7);d.hinge.rotation.y=d.base+d.angle;d.mesh.isPickable=!d.data.open;}for(const o of objects)if(o.fall){o.fall=Math.min(1.7,o.fall+dt*4);o.node.rotation.z=o.fall;o.node.position.y=o.base-.08*Math.sin(o.fall);}for(const c of curtains){c.sway=Math.max(0,c.sway-dt);c.node.rotation.x=Math.sin(performance.now()*.016)*c.sway*.14;}}};
+  return {scene,camera,shadow,windows,artworkMeshes,person,officer,policeTracer,weapon,ready:characters.ready,readyState:false,doors,objects,curtains,sign,ground,update(dt){spray.vOffset=(spray.vOffset+dt*1.5)%1;windows.update(dt);for(const d of doors){d.angle+=(Number(d.data.open)*1.5-d.angle)*Math.min(1,dt*7);d.hinge.rotation.y=d.base+d.angle;d.mesh.isPickable=!d.data.open;}for(const o of objects)if(o.fall){o.fall=Math.min(1.7,o.fall+dt*4);o.node.rotation.z=o.fall;o.node.position.y=o.base-.08*Math.sin(o.fall);}for(const c of curtains){c.sway=Math.max(0,c.sway-dt);c.node.rotation.x=Math.sin(performance.now()*.016)*c.sway*.14;}}};
  }
  root.HotelScene={build};
 })(globalThis);

@@ -60,7 +60,7 @@
  const PLACES=new Set(['corporate','temple','vesper','meridian','kepler','foundry','rusthaven','sol-belt','vigil','holdfast','mars','nexus','order-homeworld']);
  const spaceRoom=()=>!root.VoidDevTest?.active&&typeof mode!=='undefined'&&['play','pause','mission-log'].includes(mode)&&
   typeof state!=='undefined'&&root.VoidUniverse?.locations[state.location]?.type==='arrival'&&typeof flight!=='undefined'&&flight.route?.phase==='align'?state.location:null;
- const roomOf=wl=>!wl||wl.kind==='vr'||wl.private?null:wl.id==='neochinatown'?(wl.area==='interior'?ROOM:'neochinatown-street'):PLACES.has(wl.id)?wl.id:root.VoidUniverse?.locations[wl.location||wl.id]?.placeholder?(wl.location||wl.id):null;
+ const roomOf=wl=>!wl||wl.kind==='vr'||wl.private?null:wl.publicRoom==='outskirts-practice-lobby'?wl.publicRoom:wl.id==='neochinatown'?(wl.area==='interior'?ROOM:'neochinatown-street'):PLACES.has(wl.id)?wl.id:root.VoidUniverse?.locations[wl.location||wl.id]?.placeholder?(wl.location||wl.id):null;
  const QZ=root.VoidQuarters||null;
  const roomNow=()=>{try{return spaceRoom()||(typeof walkingLocation!=='undefined'?roomOf(walkingLocation):null);}catch{return null;}};
  let joinedRoom=null,refusedRoom=null;

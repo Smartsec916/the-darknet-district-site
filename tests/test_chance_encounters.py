@@ -217,6 +217,16 @@ class ChanceTests(unittest.TestCase):
         with self.assertRaises(encounters.DraftError):
             self.edit('publish',3)
 
+    def test_room_draft_keeps_public_seed_until_publish(self):
+        self.graph = encounters.cast_seed('tea-duo')
+        self.graph['conditions']['chance'] = 38
+        self.assertEqual(self.edit('save', 0)['live']['conditions']['chance'], 100)
+        self.assertEqual(self.edit('publish', 1)['live']['conditions']['chance'], 38)
+        self.graph['dialogue'][0]['text'] = 'Edited transcript without replacement audio.'
+        with self.assertRaises(encounters.DraftError):
+            self.edit('publish', 2)
+        self.assertNotIn('live', self.edit('unpublish', 2))
+
     def test_unpublish_builtin_before_first_activation(self):
         for identity in encounters.BUILTIN_CAST:
             with self.subTest(identity=identity):

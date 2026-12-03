@@ -205,11 +205,14 @@
   }
   for(const record of fleet)sync(record,dt);
  }
+ let lastHudMarkup;
  function paintHud(){
   if(!hud){hud=document.createElement('div');hud.id='vehicle-hud';hud.setAttribute('role','status');hud.style.cssText='position:fixed;left:50%;top:12%;transform:translateX(-50%);padding:6px 12px;color:#e2c99a;background:#0b0f12cc;border:1px solid #6b5536;font:12px monospace;letter-spacing:.08em;pointer-events:none;z-index:40;text-align:center;white-space:nowrap';document.body.append(hud);}
   const kmh=Math.round(Math.abs(v.speed)*3.6),gear=v.speed<-.3?'R':Math.abs(v.speed)<.3?'N':'D';
   const help=padSeen>0?'RT DRIVE · LT BRAKE / REVERSE · L STICK STEER · '+label('jump')+' HANDBRAKE · R3 CAMERA · '+label('interact')+' EXIT':'W DRIVE · S BRAKE / REVERSE · A/D STEER · SPACE HANDBRAKE · SHIFT BOOST · C CAMERA · E EXIT';
-  hud.innerHTML=active.model.name+' · '+gear+' · '+kmh+' KM/H<br><small style="color:#9a8c74">'+help+'</small>';hud.hidden=!(driving&&typeof mode==='string'&&mode==='walking');
+  const markup=active.model.name+' · '+gear+' · '+kmh+' KM/H<br><small style="color:#9a8c74">'+help+'</small>';
+  if(markup!==lastHudMarkup){hud.innerHTML=markup;lastHudMarkup=markup;}
+  const hidden=!(driving&&typeof mode==='string'&&mode==='walking');if(hud.hidden!==hidden)hud.hidden=hidden;
  }
  const label=id=>{try{const n=['A','B','X','Y','LB','RB','LT','RT','VIEW','MENU','L3','R3','UP','DOWN','LEFT','RIGHT','HOME'];return n[globalThis.VoidInput.controller.bindings[id]]||id.toUpperCase();}catch{return id.toUpperCase();}};
 

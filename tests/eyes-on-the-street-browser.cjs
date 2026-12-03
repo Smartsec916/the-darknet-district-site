@@ -31,7 +31,7 @@ function serve(){const root=path.resolve(__dirname,'..'),types={'.js':'text/java
    await page.goto(base+'/void-runner.html');await page.waitForFunction(()=>window.VoidStartup?.started);
    await page.evaluate(()=>Object.assign(VoidPreparation.limits,{scene:600000,assets:600000,optional:300000,total:1200000,module:600000,artwork:300000}));
    log(W+'x'+H+' · new character');
-   await page.click('[data-action=menu-campaign]');await page.click('[data-action=menu-new]');{const c=page.locator('[data-action=menu-new-confirm]');if(await c.count())await c.click();}
+   await page.click('[data-action=menu-new]');{const c=page.locator('[data-action=menu-new-confirm]');if(await c.count())await c.click();}
    await page.waitForSelector('#character-creator.on');await page.waitForFunction(()=>!document.querySelector('[data-cc=confirm]').disabled);await page.locator('[data-cc=confirm]').click();
    await page.waitForFunction(()=>mode==='pod-waking'&&walker&&!document.getElementById('pod-wake').hidden,null,{timeout:300000});
    await page.waitForFunction(()=>VoidAssets.pending===0,null,{timeout:300000});await page.waitForTimeout(800);await page.keyboard.press('KeyE');await page.waitForFunction(()=>mode==='walking'&&walker,null,{timeout:300000});
