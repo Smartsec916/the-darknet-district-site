@@ -1,7 +1,7 @@
 const test=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
 const source=fs.readFileSync(require.resolve('../void-runner/warflying-sellers.js'),'utf8');
 test('a city refusal survives reload and quarter changes until another main mission finishes',async()=>{
- const numbers={2:'eyes',3:'corporate',4:'investment'};
+ const numbers={2:'eyes',3:'corporate',4:'investment',5:'doors'};
  const state={story:{flags:{br_eyes:true,br_investment:true}},universe:{missions:{}}};
  let offers=0;
  const game={
@@ -23,6 +23,8 @@ test('a city refusal survives reload and quarter changes until another main miss
  }
  assert.equal(offers,1);
  game.state.universe.missions.corporate.completed=true;
+ await approach();assert.equal(offers,1,'the next main mission reserves the city approach for the lookout');
+ game.state.story.flags.br_doors=true;
  await approach();assert.equal(offers,2);
  await approach();assert.equal(offers,2);
 });

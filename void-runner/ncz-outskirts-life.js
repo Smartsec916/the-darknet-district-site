@@ -48,7 +48,7 @@
    p.anim=animate(node,p.look,p.clip);node.position.set(p.x,-(p.seat||0),p.z);node.rotation.y=p.rot;}
   function tick(dt){if(disposed)return;clock+=dt;const c=cam();if(!asked&&clock>3&&typeof mode!=='undefined'&&mode==='walking')askForLooks();
    for(const p of people){if(!p.node){spawn(p);continue;}
-    const far=c?Math.hypot(c.x-p.x,c.z-p.z)*(root.VoidZoom?root.VoidZoom.now():1)>80:false;if(p.node.isEnabled()===far)p.node.setEnabled(!far);if(far)continue;
+    const far=c?Math.hypot(c.x-p.node.position.x,c.z-p.node.position.z)*(root.VoidZoom?root.VoidZoom.now():1)>80:false;if(p.node.isEnabled()===far)p.node.setEnabled(!far);if(far)continue;
     if(p.walks){const [tx,tz]=p.dir>0?p.to:[p.x0??(p.x0=p.x,p.x0),p.z0??(p.z0=p.z,p.z0)];void tx;const a=p.dir>0?p.to:[p.x0,p.z0],dx=a[0]-p.node.position.x,dz=a[1]-p.node.position.z,d=Math.hypot(dx,dz);
      if(d<.3)p.dir*=-1;else{const s=Math.min(d,1.0*dt);p.node.position.x+=dx/d*s;p.node.position.z+=dz/d*s;p.rot=Math.atan2(dx,dz);p.node.rotation.y=p.rot;}}}}
   return {tick,people,stats:()=>({people:people.length,spawned:people.filter(p=>p.node).length,poor:people.filter(p=>p.poor).length}),dispose(){disposed=true;for(const p of people){p.anim?.dispose?.();p.node?.dispose?.();p.node=null;}for(const o of own)try{o.dispose();}catch{}own.length=0;}};

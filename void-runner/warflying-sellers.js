@@ -21,9 +21,20 @@
   const done=completedMain(s,numbers);
   return done.includes(2)?Math.max(...done):0;
  }
+ function lookoutDue(s,numbers){
+  const flags=s.story.flags;
+  if(flags.rangeLookout)return false;
+  const done=completedMain(s,numbers);
+  if(!done.includes(2))return false;
+  const first=flags.warflyingCityFirstOfferCount;
+  if(Number.isInteger(first))return done.length>first&&(done.length-first)%2===1;
+  // Existing saves can predate the first-offer marker.
+  if(Number.isInteger(flags.warflyingSellerDeclinedCount))return done.length>flags.warflyingSellerDeclinedCount;
+  return done.includes(3)&&(installed(s)||!!flags.adminWarFlyingKnown||!!flags.warflyingSellerMission);
+ }
  function cityOfferDue(s,numbers){
   const done=completedMain(s,numbers),flags=s.story.flags;
-  if(!done.includes(2))return false;
+  if(!done.includes(2)||lookoutDue(s,numbers)||flags.rangeLookoutCityCount===done.length)return false;
   if(Number.isInteger(flags.warflyingSellerDeclinedCount))return done.length>flags.warflyingSellerDeclinedCount;
   return Math.max(...done)>(Number(flags.warflyingSellerMission)||0);
  }
@@ -34,7 +45,7 @@
   if(!apps)return 'storage';
   device.apps=apps;D.write(s.story.flags,device);s.credits-=PRICE;return 'purchased';
  }
- const api={PRICE,pitch,decline,bought,milestone,purchase,cityOfferDue};
+ const api={PRICE,pitch,decline,bought,milestone,purchase,cityOfferDue,lookoutDue,completedMain};
  if(typeof module!=='undefined'&&module.exports){module.exports=api;return;}
  root.VoidWarFlyingSellers=api;
  let cast=null;
@@ -62,6 +73,7 @@
   characters[who]={name:'WarFlying salesperson',role:'WARFLYING SCANNING UNIT'};
   const line=s=>({who,text:s.replace(/^\[[^\]]+\]\s*/,'')});
   const flags=state.story.flags;
+  if(a.id==='city'&&!Number.isInteger(flags.warflyingCityFirstOfferCount)){flags.warflyingCityFirstOfferCount=completedMain(state,root.VoidMainStory.NUMBERS).length;save();}
   if(!flags.adminWarFlyingKnown){flags.adminWarFlyingKnown=true;save();}
   const finish=s=>talk('',[line(s)],()=>{
    resumeWalking();
