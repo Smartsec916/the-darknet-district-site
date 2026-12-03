@@ -70,6 +70,22 @@ test('going out is the same sequence from the same spot: the street loads around
  assert.equal(r.st.story.flags.area,undefined);assert.equal(r.st.story.flags.districtBadge,true,'the badge is kept');assert.equal(r.location.area,'street');
  assert.deepEqual([r.walker.x,r.walker.z,r.walker.yaw],before,'no jump and no turn');
 });
+test('a cancelled Old Town load returns to the District, then the same checkpoint can be retried',async()=>{
+ const r=rig({from:'interior',doors:true,flags:{area:'district',districtBadge:true}});r.stand(0,23);
+ const enter=r.d.enterWalking;let cancel;
+ r.d.overlay.offerReturn=(_,cb)=>{cancel=cb;};
+ r.d.enterWalking=async(key,opts)=>{
+  if(key===A.KEY.street){
+   assert.equal(opts.quarter,'oldtown');assert.equal(opts.checkpointExit,true);
+   cancel();assert.equal(opts.signal.aborted,true);throw Error('cancelled');
+  }
+  return enter(key,opts);
+ };
+ assert.equal(await r.ctl.go('out'),false);assert.equal(r.location.area,'interior');
+ assert.equal(r.st.story.flags.area,'district');assert.equal(r.door.released.at(-1),'district-inner-door');
+ r.advance(2000);r.d.enterWalking=enter;
+ assert.equal(await r.ctl.go('out'),true);assert.equal(r.location.area,'street');
+});
 test('the scan cannot start while a door is open: stuck doors end in recovery with the entry door released, and nothing was loaded',async()=>{
  const r=rig({doors:true,stuck:true});r.stand(0,23);assert.equal(await r.ctl.go('in'),false);
  assert(!r.log.some(x=>x.startsWith('show')||x.startsWith('enter')||x==='freeze'),'no scan, no load, the player was never frozen');

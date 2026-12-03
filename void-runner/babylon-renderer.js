@@ -1341,10 +1341,21 @@
       diagnostics.location=def.name;diagnostics.meshCount=scene.meshes.length;return;
     }
     if(def.district&&root.VoidNeoChinatown){
-      crowdLocation='neochinatown';root.VoidCrowd?.begin();await task.wait('assets',()=>VoidAssets.prepare(scene,{...(root.VoidCrowd?.models('neochinatown',quality,def.area||'all',def.quarter||null)||{}),...(root.VoidIndustrial?.quarters[def.quarter]?{}:(VoidNeoChinatown.modelsFor?VoidNeoChinatown.modelsFor(def.area||'all'):VoidNeoChinatown.models)||{}),...((typeof state!=='undefined'?state:{})?.story?.flags?.shipAccess!=='none'&&(def.area!=='street'||!def.quarter||def.quarter==='port')?kestrel:{})},task),'district models');
+      crowdLocation='neochinatown';root.VoidCrowd?.begin();await task.wait('assets',()=>VoidAssets.prepare(scene,{...(root.VoidCrowd?.models('neochinatown',quality,def.area||'all',def.quarter||null)||{}),...(root.VoidIndustrial?.quarters[def.quarter]?{}:(VoidNeoChinatown.modelsFor?VoidNeoChinatown.modelsFor(def.area||'all',def.quarter):VoidNeoChinatown.models)||{}),...((typeof state!=='undefined'?state:{})?.story?.flags?.shipAccess!=='none'&&(def.area!=='street'||!def.quarter||def.quarter==='port')?kestrel:{})},task),'district models');
       districtHandle=VoidNeoChinatown.build({scene,parent:roomRoot,quality,characterModel,shipModel,kiosks:def.kiosks,state:typeof state!=='undefined'?state:{},area:def.area||'all',quarter:def.quarter||null,instance:(id,parent,only)=>VoidAssets.instance(id,parent,only)});landBoarding(def);
       await districtHandle.prepare?.();   // NULL and the street's light slots, behind the loading screen (neochinatown.js prepare; bounded, never throws)
-      await task.wait('scene',()=>scene.whenReadyAsync(),'neochinatown');
+      if(task.checkpointExit&&def.area==='street'&&def.quarter==='oldtown'){
+        // The player arrives between the closed doors. Distant scenery and NPC textures
+        // can finish streaming while the player walks out of the checkpoint.
+        const panels=districtHandle.doors.list.flatMap(door=>door.panels);
+        await task.wait('scene',async()=>{
+          while(true){
+            task.check();scene.incrementRenderId();
+            if(panels.every(panel=>panel.isReady(true)))return;
+            await new Promise(resolve=>setTimeout(resolve,32));
+          }
+        },'Old Town checkpoint doors');
+      }else await task.wait('scene',()=>scene.whenReadyAsync(),'neochinatown');
       diagnostics.location=def.name;diagnostics.meshCount=scene.meshes.length;return;
     }
     if(def.planet&&root.VoidPlanets){crowdLocation=def.planet;root.VoidCrowd?.begin();await task.wait('assets',()=>VoidAssets.prepare(scene,{...(root.VoidCrowd?.models(def.planet,quality)||{}),...(root.VoidLowQuay?.models(def.planet,quality)||{}),...kestrel},task),'crowd models');
