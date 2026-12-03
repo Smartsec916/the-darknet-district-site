@@ -838,3 +838,40 @@ test('a mounted destination with an open exit does not convert source evidence i
  assert.deepEqual(w.me,{x:125,z:-75});
  assert.ok(!w.calls.includes('exchange')&&!w.calls.includes('save'));
 });
+
+test('source proof requires affirmative scanner cleanup, even when the scanner is idle',()=>{
+ const f=handoffScopeFixture(),w=f.w;assert.equal(f.start(),true);
+ const stop=w.g.endActorScan;
+ w.g.endActorScan=(...args)=>{stop(...args);return false;};
+ w.advance(T.SCAN_MS);w.ctl.tick();
+ assert.equal(f.events.length,0);assert.equal(w.ctl.peekActorSourceEvidence(f.token),null);
+ assert.equal(w.ctl.actorSourceSealState,'IDLE');assert.equal(w.doors.secured,false);
+ assert.equal(w.ctl.actorGatePinned('iris',f.node),true);
+});
+test('source proof rejects scanner replacement during cleanup',()=>{
+ const f=handoffScopeFixture(),w=f.w;assert.equal(f.start(),true);
+ const stop=w.g.endActorScan;
+ w.g.endActorScan=(...args)=>{w.g.scanners.set(L.key,{on:false});return stop(...args);};
+ w.advance(T.SCAN_MS);w.ctl.tick();
+ assert.equal(f.events.length,0);assert.equal(w.ctl.peekActorSourceEvidence(f.token),null);
+ assert.equal(w.ctl.actorSourceSealState,'IDLE');assert.equal(w.doors.secured,false);
+ assert.equal(w.ctl.actorGatePinned('iris',f.node),true);
+});
+test('source proof rejects scanner replacement during door unseal',()=>{
+ const f=handoffScopeFixture(),w=f.w;assert.equal(f.start(),true);
+ const secure=w.doors.secure;
+ w.doors.secure=on=>{secure(on);if(!on)w.g.scanners.set(L.key,{on:false});};
+ w.advance(T.SCAN_MS);w.ctl.tick();
+ assert.equal(f.events.length,0);assert.equal(w.ctl.peekActorSourceEvidence(f.token),null);
+ assert.equal(w.ctl.actorSourceSealState,'IDLE');assert.equal(w.doors.secured,false);
+ assert.equal(w.ctl.actorGatePinned('iris',f.node),true);
+});
+test('source proof invalidates on idle scanner replacement after successful completion',()=>{
+ const f=completedScopedEvidence(),w=f.w,original=w.g.scanners.get(L.key);
+ assert.equal(w.ctl.peekActorSourceEvidence(f.token),f.events[0]);
+ w.g.scanners.set(L.key,{on:false});
+ assert.equal(w.ctl.peekActorSourceEvidence(f.token),null);
+ w.g.scanners.set(L.key,original);
+ assert.equal(w.ctl.peekActorSourceEvidence(f.token),null);
+ assert.equal(w.ctl.actorGatePinned('iris',f.node),true);
+});

@@ -106,7 +106,7 @@
    let valid=false;
    try{
     const c=r.claim,q=c.request,g=gates(),t=now();
-    if(g===c.g&&here()===q.from&&Number.isFinite(t)&&t>=r.evidence.completedAt&&
+    if(g===c.g&&g.scanners.get(q.lane)===r.scanner&&here()===q.from&&Number.isFinite(t)&&t>=r.evidence.completedAt&&
      t-r.evidence.completedAt<ACTOR_SOURCE_EVIDENCE_MS&&!busy&&g.doors.secured===false&&sourceScopeCurrent(c)){
      const p=sameActor(g,{actor:q.actor,identity:c.identity,quarter:q.from}),o=p&&observeActorGate({...q,position:p});
      valid=!!(o?.atCentre&&!o.playerBusy&&Math.hypot(p.x-c.entryProof.position.x,p.z-c.entryProof.position.z)<=ENTRY_ACK_EPS&&
@@ -282,7 +282,7 @@
    // Stop only this transaction's scanner on the original controller before
    // dropping stale scope. Never command doors on a detached controller.
    if(s.scanToken){
-    try{c.g.endActorScan(c.request.lane,s.scanToken);}catch{return false;}
+    try{s.scanStopped=c.g.endActorScan(c.request.lane,s.scanToken)===true;}catch{return false;}
     s.scanToken=null;
    }
    if(g!==c.g||here()!==c.request.from){actorSeal=null;return true;}
@@ -312,7 +312,7 @@
     }
     const scanToken=g.beginActorScan(lane);
     if(!scanToken){endActorSourceSeal(s);return false;}
-    s.scanToken=scanToken;s.scanStarted=t;s.phase='SCANNING';
+    s.scanToken=scanToken;s.scanner=g.scanners.get(lane);s.scanStarted=t;s.phase='SCANNING';
     if(!actorSealValid(s)){endActorSourceSeal(s);return false;}
     return true;
    }catch{endActorSourceSeal(s);return false;}
@@ -329,15 +329,15 @@
      const c=s.claim,q=c.request,g=c.g;
      const evidence=Object.freeze({actor:q.actor,sourceIdentity:c.identity,sourceController:g,sourceLease:c.token,
       lane:q.lane,from:q.from,to:q.to,scanStartedAt:s.scanStarted,completedAt,...(c.sourceScope?{sourceScope:c.sourceScope}:{})});
-     if(endActorSourceSeal(s)&&typeof d.onActorSourceScanComplete==='function'){
+     if(endActorSourceSeal(s)&&s.scanStopped===true&&typeof d.onActorSourceScanComplete==='function'){
       try{
        const p=sameActor(g,{actor:q.actor,identity:c.identity,quarter:q.from});
        const o=p&&observeActorGate({...q,position:p});
-       if(Number.isFinite(completedAt)&&completedAt<s.until&&gates()===g&&sourceScopeCurrent(c)&&o?.atCentre&&!o.playerBusy&&
+       if(Number.isFinite(completedAt)&&completedAt<s.until&&gates()===g&&g.scanners.get(q.lane)===s.scanner&&sourceScopeCurrent(c)&&o?.atCentre&&!o.playerBusy&&
         Math.hypot(p.x-c.entryProof.position.x,p.z-c.entryProof.position.z)<=ENTRY_ACK_EPS&&
         allScannersIdle(g)&&g.actorOwnsLane?.(q.actor,c.identity,q.lane)===true&&
         d.actorScanAllowed?.(Object.freeze({actor:q.actor,identity:c.identity,lane:q.lane,from:q.from,to:q.to}))===true){
-        if(c.sourceScope)actorSourceEvidence={claim:c,evidence};
+        if(c.sourceScope)actorSourceEvidence={claim:c,evidence,scanner:s.scanner};
         d.onActorSourceScanComplete(evidence);
        }
       }catch(e){if(actorSourceEvidence?.claim===c)actorSourceEvidence=null;try{d.warn?.(e);}catch{}}
