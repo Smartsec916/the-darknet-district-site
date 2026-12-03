@@ -47,6 +47,7 @@
   return ui=el;
  }
  const swatch=(kind,c,sel)=>`<button class="cc-sw" data-cc="${kind}" data-v="${c.id}" style="background:${c.hex}" aria-pressed="${sel}" aria-label="${c.label}" title="${c.label}"></button>`;
+ let previewState='loading';
  function render(){
   if(!ui)return;const o=A.options(draft),look=CAT.looks[draft.look],keep=ui.querySelector('.cc-panel')?.scrollTop||0,focus=document.activeElement?.dataset?.cc?document.activeElement.dataset.cc+'|'+(document.activeElement.dataset.v||''):null;
   const btn=(k,v,label,sel,en=true,why='')=>`<button data-cc="${k}" data-v="${v}" aria-pressed="${sel}"${en?'':' disabled'}${why?` title="${why}"`:''}>${label}</button>`;
@@ -61,14 +62,23 @@
   ${o.accessories.filter(a=>!a.gear).length?`<h2>EXTRAS</h2><div class="cc-row">${o.accessories.filter(a=>!a.gear).map(a=>btn('acc',a.id,a.label+(draft.accessories.includes(a.id)?' · ON':' · OFF'),draft.accessories.includes(a.id))).join('')}</div>`:''}
   ${o.accessories.some(a=>a.gear)?`<h2>CYBER GEAR</h2><div class="cc-row">${o.accessories.filter(a=>a.gear).map(a=>btn('acc',a.id,a.label+(draft.accessories.includes(a.id)?' · ON':' · OFF'),draft.accessories.includes(a.id))).join('')}</div><p class="cc-note">Each piece switches on or off on its own. The visor replaces eyewear and the tech collar replaces a collar.</p>`:''}
   <p class="cc-note">Height is standard for each body (${CAT.bases.male.height} m / ${CAT.bases.female.height} m).</p></div>
-  <div class="cc-bar"><button class="cc-ok" data-cc="confirm"${char?.ready&&!closing?'':' disabled'}>SAVE CHARACTER</button><button data-cc="cancel"${closing?' disabled':''}>${ctx.context==='first'?'BACK TO MENU':'CANCEL'}</button></div>
+  <div class="cc-bar">${previewState==='error'?'<button data-cc="retry">RETRY PREVIEW</button>':''}<button class="cc-ok" data-cc="confirm"${previewState==='ready'&&char?.ready&&!closing?'':' disabled'}>SAVE CHARACTER</button><button data-cc="cancel"${closing?' disabled':''}>${ctx.context==='first'?'BACK TO MENU':'CANCEL'}</button></div>
   <div class="cc-spin"><button data-cc="rotl" aria-label="Rotate left">&#9664;</button><button data-cc="auto" aria-pressed="${auto}">SPIN</button><button data-cc="rotr" aria-label="Rotate right">&#9654;</button></div>
   <div class="cc-hint">DRAG TO ROTATE · ARROWS ◀ ▶ · ESC CANCELS</div>`;
+  if(previewState==='error')ui.querySelector('.cc-sub').textContent='Character preview could not load. Retry or choose another outfit.';
   const p=ui.querySelector('.cc-panel');p.scrollTop=keep;if(focus){const [k,v]=focus.split('|');[...ui.querySelectorAll('[data-cc]')].find(b=>b.dataset.cc===k&&(b.dataset.v||'')===v)?.focus({preventScroll:true});}
  }
  async function apply(next){
-  if(!A.validate(next))return;draft=A.normalize(next);const my=++seq;render();
-  if(char){try{await char.set(draft);}catch(e){console.warn('[character creator]',e.message);}}
+  if(!A.validate(next))return;draft=A.normalize(next);const my=++seq;previewState='loading';render();
+  try{
+   if(char)await char.set(draft);
+   else{
+    const model=await root.VoidCharacterAssembler.build(draft,holder,{scene:holder.getScene()});
+    if(my!==seq){model.dispose();return;}
+    char=model;char.play('idle');
+   }
+   if(my===seq)previewState=char.ready?'ready':'error';
+  }catch(e){if(my===seq){previewState='error';console.warn('[character creator]',e.message);}}
   if(my===seq)render();
  }
  // Cyber gear that replaces an outfit's own piece (visor for eyewear, tech collar for collar): while it is on the native piece is off; the native piece is remembered
@@ -80,6 +90,7 @@
  // What carries over to a new body or outfit: the gear it offers, the hair colour where the new figure takes one, the clothing colour. A street figure (one mesh) has none of the extras.
  const carry=(n,gearOn,d)=>{const street=!!CAT.looks[n.look].street,gear=gearOn.filter(g=>CAT.looks[n.look].accessories[g]);return {...n,accessories:street?[]:withoutCovered([...n.accessories,...gear]),hairColor:street?null:d.hairColor,clothingColor:d.clothingColor};};
  function act(kind,v){
+  if(kind==='retry')return apply(draft);
   if(kind==='confirm')return close(true);if(kind==='cancel')return close(false);
   if(kind==='rotl'){spin-=.5;auto=false;return render();}if(kind==='rotr'){spin+=.5;auto=false;return render();}if(kind==='auto'){auto=!auto;return render();}
   const d={...draft,accessories:[...draft.accessories]};
@@ -124,14 +135,10 @@
    for(const x of [.3,.4,.6,.7]){g.fillStyle='rgba(120,235,250,.5)';g.fillRect(w*x-1,h*.16,2,h*.68);}g.fillStyle='rgba(120,235,250,.22)';for(let y=h*.2;y<h*.82;y+=9)g.fillRect(w*.3,y,w*.4,1);}));
   set.dispose=(orig=>function(){for(const x of made)x.dispose();return orig.call(this,false,false);})(set.dispose);
   lamps=[key,rim,fill];for(const l of lamps){scene.lights.splice(scene.lights.indexOf(l),1);scene.lights.unshift(l);}scene.markAllMaterialsAsDirty?.(S.Constants.MATERIAL_LightDirtyFlag);lamps.push(set);
-  spin=0;auto=true;ui.classList.add('on');render();ui.querySelector('[data-cc=confirm]')?.focus();
-  const mine=++seq;
-  try{char=await root.VoidCharacterAssembler.build(draft,holder,{scene});if(mine===seq&&open){char.play('idle');render();}else char.dispose();}
-  catch(e){console.warn('[character creator]',e.message);if(open){ui.querySelector('.cc-sub').textContent='The character models could not be loaded. Nothing was changed.';}}
-  tick();return true;
+  spin=0;auto=true;ui.classList.add('on');tick();await apply(draft);return true;
  }
  async function close(confirm){
-  if(!open||closing)return;
+  if(!open||closing||(confirm&&previewState!=='ready'))return;
   let selected=A.normalize(draft),keepSelection=true;
   // A registered account's existing character is authoritative. Check again
   // before writing the first local look so a late account response cannot be overwritten.

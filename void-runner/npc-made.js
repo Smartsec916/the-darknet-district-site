@@ -370,7 +370,12 @@
     p.returnJourney={area:R.area,driver:root.VoidNPCReturn.createMountedReturn()};p.esc=null;p.seat=null;
    }
    const returning=!!p.returnJourney;
+   // An outing's walk and stop are consecutive samples of the same authored route.
+   // Reaching the bar changes its phase key even though the actor is already there.
+   const nextOutingStep=R?.outing&&p.plan?.outing&&R.area===p.plan.area&&
+    Math.hypot(R.x-n.position.x,R.z-n.position.z)<=cfg.speed*dt+.15;
    if(returning){p.hold=false;p.key=R.key;}
+   else if(nextOutingStep)p.hold=false;
    else if(!p.going&&R&&R.key!==p.key&&R.mode!=='escort'){   /* (follow fix) the end of a follow step is held too, as in ncz-street-pair.js */const t=R.mode==='stay'?R:R.mode==='path'?R.points[0]:null;if(t&&!R.crossings&&Ar&&Ar.leg({x:n.position.x,z:n.position.z},t).length&&(inView(n,cam)||seenAt(t.x,n.position.y,t.z,cam)))p.hold=true;else p.hold=false;}else if(!R||R.key===p.key)p.hold=false;
    const P=p.hold?p.plan:R;if(!p.hold)p.plan=P;
    const d=cam?Math.hypot(cam.x-n.position.x,cam.z-n.position.z)*(root.VoidZoom?root.VoidZoom.now():1):0,far=d>cfg.showRadius;if(n.isEnabled()===far)n.setEnabled(!far);
@@ -386,7 +391,8 @@
     if(result.status==='arrived'){p.returnJourney=null;p.s.mode='plan-go';p.s.planKey=null;}
    }
    else if(P?.outing){
-    const target=P.outing,walking=target.phase==='walk';
+    const target=P.outing,walking=target.phase==='walk'&&!p.hold&&!p.going&&
+     Math.hypot(target.x-n.position.x,target.z-n.position.z)>.00001;
     p.s.x=target.x;p.s.z=target.z;p.s.mode=walking?'walk':'stay';
     const near=p.id==='patch'&&target.phase==='sell'&&w&&Math.hypot(w.x-target.x,w.z-target.z)<=1.22;
     if(near&&!p.wasNear&&!talk)root.VoidNPCServices?.greet?.(p.c.residence?.vendorShift?.greetingCooldown??root.VoidDistrictLife.PATCH_SHIFT.greetingCooldown);
@@ -399,7 +405,8 @@
      sableGreet(p,scene,people);
      if(p.lastStop!==target.key){p.lastStop=target.key;if(target.phase==='order')sableSay('One drink, please.',target);}
     }
-    clip=target.clip|| (walking?'walk':p.anim?.has?.(expression)?expression:voice?.active&&voice.id===p.id?'talk':'idle');
+    clip=target.phase==='walk'?(walking?'walk':'idle'):target.clip||
+     (p.anim?.has?.(expression)?expression:voice?.active&&voice.id===p.id?'talk':'idle');
     if(target.phase==='visit'&&!voice?.active){
      const sign=target.remaining<4?'wave':target.elapsed<4?'wave':null;
      if(sign&&p.anim?.has?.(sign))clip=sign;
