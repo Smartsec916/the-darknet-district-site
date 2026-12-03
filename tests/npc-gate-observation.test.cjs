@@ -911,3 +911,55 @@ test('one-use source handoff may take the exact proof synchronously during compl
  assert.equal(f.w.ctl.actorGatePinned('iris',f.node),true);
  assert.ok(!f.w.calls.includes('exchange')&&!f.w.calls.includes('save'));
 });
+
+
+// Exercise both actual controller modules together. The destination scene and
+// door actuators are fixtures, but source evidence is emitted and consumed by
+// the real source controller, not fabricated by the destination fixture.
+function connectedDestination(f){
+ const {w,token,node}=f,e=f.events[0],scene={},sourceScene={};
+ const scope={...e.sourceScope,actor:e.actor,lane:e.lane,from:e.from,to:e.to,sourceIdentity:node,sourceController:w.g,sourceLease:token,sourceScene};
+ let opts,disposals=0,releases=0,takes=0;
+ const doors={secured:true,list:['lo','hi'].map(end=>({id:L.doors[end].id,can:Q.openable(L,end,to),open:0})),
+  closed(){return this.list.every(d=>d.open===0);},secure(on){this.secured=on;},
+  release(id){const sensor=this.list.find(d=>d.id===id&&d.can);if(!sensor)return false;releases++;sensor.open=1;opts.doorContext.solids().find(s=>s.id===id).open=true;return true;}};
+ const factory=require('../void-runner/ncz-npc-destination.js').createDestinationMount({
+  Q,isCurrent:s=>s.session===scope.session&&s.generation===scope.generation,
+  consumeSourceEvidence:(s,p)=>{takes++;return w.ctl.takeActorSourceEvidence(s.sourceLease,p);},
+  makeScene:()=>({scene,parent:{getScene:()=>scene},dispose(){disposals++;}}),
+  buildGate:o=>{opts=o;return {quarter:o.quarter,doors,tick(){},dispose(){},
+   actorOwnsLane:(id,identity,lane)=>globalThis.VoidGates.mountedActorOwnsLane(o.actorPeople(),Q,to,id,identity,lane),
+   actorPosition(id){const n=o.actorPeople().get(id)?.node;return n?{...n.position,quarter:to,identity:n}:null;}};},
+  blocked:(x,z,loc)=>E.blocked(x,z,{...loc,bounds:[1000,1000]})});
+ const mount=factory.open(scope),actor={position:{x:L.mid[0],z:L.mid[1]},getScene:()=>scene,isEnabled:()=>true,isDisposed:()=>false};
+ assert.ok(mount);assert.ok(mount.attach(actor));
+ return {mount,actor,scope,doors,releases:()=>releases,takes:()=>takes,disposals:()=>disposals};
+}
+test('actual source controller proof authorizes independent destination once without player exchange',()=>{
+ const f=completedScopedEvidence(),d=connectedDestination(f),e=f.events[0];
+ assert.equal(d.mount.stepExit(.08,2),null);
+ assert.equal(d.mount.authorizeExit(e),true);
+ assert.equal(d.takes(),1);assert.equal(d.releases(),1);
+ assert.equal(f.w.ctl.peekActorSourceEvidence(f.token),null);
+ assert.equal(d.mount.authorizeExit(e),false);
+ let steps=0;
+ while(!d.mount.observeArrival()&&steps++<150)assert.ok(d.mount.stepExit(.08,2));
+ assert.ok(steps>0&&steps<150);assert.equal(d.mount.observeArrival()?.identity,d.actor);
+ assert.equal(f.w.ctl.actorGatePinned('iris',f.node),true,'source recovery is not a committed transfer');
+ assert.equal(f.w.loc.quarter,from);assert.deepEqual(f.w.me,{x:125,z:-75});
+ assert.ok(!f.w.calls.includes('exchange')&&!f.w.calls.includes('save'));
+ assert.equal(d.mount.close(),true);
+});
+for(const invalid of ['copy','expired','mission','source replacement']){
+ test('actual source consumer refuses destination admission for '+invalid,()=>{
+  let allowed=true;const f=completedScopedEvidence(()=>allowed),d=connectedDestination(f),e=f.events[0];
+  if(invalid==='expired')f.w.advance(1000);
+  if(invalid==='mission')allowed=false;
+  if(invalid==='source replacement')f.w.actors.set('iris',{...f.node});
+  assert.equal(d.mount.authorizeExit(invalid==='copy'?{...e}:e),false);
+  assert.equal(d.takes(),1);assert.equal(d.releases(),0);assert.equal(d.disposals(),1);
+  assert.equal(d.mount.observeArrival(),null);assert.equal(f.w.loc.quarter,from);
+  assert.ok(!f.w.calls.includes('exchange')&&!f.w.calls.includes('save'));
+  if(invalid==='copy')assert.equal(f.w.ctl.peekActorSourceEvidence(f.token),e,'forgery cannot consume real proof');
+ });
+}
