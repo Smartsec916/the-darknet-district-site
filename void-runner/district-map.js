@@ -40,8 +40,15 @@
   for(const g of N.quarters?.GATES||[])pois.push({id:'gate-'+g.id,name:g.name+(g.shut?' (closed)':' · checkpoint'),kind:'guard',area:'street',x:(g.rect[0]+g.rect[1])/2,z:(g.rect[2]+g.rect[3])/2});
   // Places that exist in the layout only as placeholders: shown to developers, never to players.
   for(const d of (N.districts||[]).filter(d=>d.placeholder))pois.push({id:'dev-'+d.id,name:d.name+' (not built)',kind:'dev',area:'street',x:d.center[0],z:d.center[1],dev:true,rect:d.rect});
+  const freight=root.VoidIndustrial||(typeof module==='object'?require('./ncz-industrial.js'):null);
+  const freightFloors=[];
+  if(freight){
+   for(const q of Object.values(freight.quarters)){streets.push({id:q.id,name:q.name,rect:q.streets[0]});freightFloors.push({rect:q.streets[0],walls:freight.layout(q.id).solids.map(rectOf)});}
+   for(const p of freight.layout(freight.yard).interactions)add(p,'street');
+   pois.push({id:'industrial-platform',name:'High-Speed Rail platform',kind:'transit',area:'street',x:freight.connections.platform[0],z:freight.connections.platform[1]});
+  }
   const xs=[],zs=[];for(const s of streets){xs.push(s.rect[0],s.rect[1]);zs.push(s.rect[2],s.rect[3]);}for(const b of buildings){xs.push(b.rect[0],b.rect[1]);zs.push(b.rect[2],b.rect[3]);}
-  return {streets,buildings,walls,pois,vestibule:{x:v[0],z:v[1]},bounds:{x0:Math.min(...xs)-8,x1:Math.max(...xs)+8,z0:Math.min(...zs)-8,z1:Math.max(...zs)+8}};
+  return {streets,buildings,walls,pois,freightFloors,vestibule:{x:v[0],z:v[1]},bounds:{x0:Math.min(...xs)-8,x1:Math.max(...xs)+8,z0:Math.min(...zs)-8,z1:Math.max(...zs)+8}};
  }
  /* Where to point a player who is at (x, z) facing yaw, in `area`, for a waypoint. Returns {name, distance, turn, via, arrived}: `turn` is how far to the right of
     straight ahead the target lies (radians, -PI..PI); `via` is true when the target is in the other environment and the pointer leads to the vestibule first. */
@@ -95,6 +102,7 @@
   // walls: of the environment the player is in (the other one is drawn faintly: it is real, but not where they are)
   for(const [area,list] of Object.entries(m.walls)){const here=(area==='interior')===!!inside;g.fillStyle=area==='interior'?(here?'rgba(97,238,233,.5)':'rgba(97,238,233,.14)'):(here?'rgba(120,200,220,.5)':'rgba(120,200,220,.2)');
    if(area==='interior'&&view.s<2.2)continue;for(const r of list){const a=S(r.x0,r.z1),b=S(r.x1,r.z0);g.fillRect(a[0],a[1],Math.max(1.5,b[0]-a[0]),Math.max(1.5,b[1]-a[1]));}}
+  for(const floor of m.freightFloors||[]){rect(floor.rect,'#182b30');for(const wall of floor.walls)rect([wall.x0,wall.x1,wall.z0,wall.z1],'#42535a');}
   g.textAlign='center';g.textBaseline='middle';
   const fog=fogNow();
   if(view.s>=1.1){g.font='600 '+Math.max(10,Math.min(15,view.s*4))+'px ui-monospace,Consolas,monospace';g.fillStyle='rgba(190,235,240,.55)';

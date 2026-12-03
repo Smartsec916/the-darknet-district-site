@@ -61,6 +61,8 @@
  // `places` (not streets: the arrow routes it room by room, guide-route.js), its checkpoints 0.3 m short of the yards above (it never meets a street rectangle); the floor is 3 m down (`y`).
  {const UG=node?require('./ncz-underground.js'):root.VoidUnderground;if(UG){let a=null;try{a=UG.arrive(UG.ENTRANCES[0].id);}catch{}
    QUARTERS[UG.ID]={id:UG.ID,name:UG.NAME,spawn:a?a.spawn:[15.02,1.7,10.5],yaw:a?a.yaw:-Math.PI/2,streets:[],places:UG.MODS.map(UG.ground),gates:[],under:true,y:UG.Y};}}
+ const freight=node?require("./ncz-industrial.js"):root.VoidIndustrial;
+ Object.assign(QUARTERS,freight.quarters);GATES.push(...freight.gates);QUARTERS.oldtown.gates.push("freight-entry");
  const IDS=Object.keys(QUARTERS),DEFAULT='port';
  const valid=q=>IDS.includes(q)?q:null;
  const inRect=([x0,x1,z0,z1],x,z,m=0)=>x>=x0-m&&x<=x1+m&&z>=z0-m&&z<=z1+m;
@@ -144,6 +146,7 @@
  // ones the game already used (map pins and saved waypoints keep working).
  const STOPS=[
   {id:'passage',name:'The Port',quarter:'port',position:[42.35,-99],heading:0,post:[43.55,-99,-Math.PI/2]},
+  {id:'freight-access',name:'Freight access road',quarter:'oldtown',position:[46,-118.5],heading:-Math.PI/2,post:[46,-120.62,0]},
   {id:'main',name:'Main Street',quarter:'oldtown',position:[61,-100],heading:0,post:[68.3,-100,-Math.PI/2]},
   {id:'milked',name:'Milked corner',quarter:'far-south',position:[61,-182],heading:0,post:[68.3,-182,-Math.PI/2]},   // moved with Milked, 100 m south (it was at z -82 in Old Town)
   {id:'alley-mouth',name:'NULL / the alley',quarter:'oldtown',position:[61,-66],heading:0,post:[68.3,-66,-Math.PI/2]},
@@ -182,7 +185,7 @@
         building (a player who was INSIDE Milked) is put outside its front door, on the side street, so nobody is placed inside a wall;
       - any other point is moved to the nearest open street of `saved` (the quarter the save remembers, else the Port), a metre in from the edge.
     Returns {quarter, spawn, moved}. No save stores a street position today (every login wakes in the Sleeping Pod), so this guards anything that ever hands one over. */
- function settle(spawn,saved){if(!spawn||spawn.length<3)return null;const [x,y,z]=spawn;let q=quarterAt(x,z);if(q)return {quarter:q,spawn:spawn.slice(),moved:false};
+ function settle(spawn,saved){if(!spawn||spawn.length<3)return null;const [x,y,z]=spawn;let q=quarterAt(x,z,saved);if(q)return {quarter:q,spawn:spawn.slice(),moved:false};
   const m=MK&&MK.fromOld?MK.fromOld(x,z):null;
   if(m){let [nx,nz]=m;if(MK.inside({x:nx,z:nz})){nx=MK.DOOR.x;nz=MK.DOOR.z+1.4;}return {quarter:'far-south',spawn:[nx,y,nz],moved:true};}
   const home=valid(saved)||DEFAULT;let best=null;

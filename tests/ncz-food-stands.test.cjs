@@ -7,7 +7,7 @@ const Night=require('../void-runner/ncz-nightlife.js');
 const Containers=require('../void-runner/ncz-containers.js');
 const Club=require('../void-runner/ncz-nightclub.js');
 const Outskirts=require('../void-runner/ncz-outskirts-life.js');
-const surface=Q.IDS.filter(q=>q!=='underground');
+const surface=Q.IDS.filter(q=>!['underground','industrial','industrial-rail'].includes(q));
 
 test('each checkpoint quarter has one vendor, four seats, and three usable player prompts',()=>{
  assert.deepEqual(Object.keys(F.STANDS).sort(),surface.slice().sort());

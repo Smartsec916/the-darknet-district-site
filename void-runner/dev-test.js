@@ -32,6 +32,7 @@
     if(l.type==='pad'&&body){
      return button(id+'/planet',name(body.name,body.provisional)+' · planet · '+status)+
       button(id+'/settlement',name(body.settlement,body.settlementProvisional)+' · settlement · '+status)+
+      (id==='earth'?Object.values(globalThis.VoidIndustrial.quarters).map(q=>button(id+'/'+q.id,q.name)).join(''):'')+
       button(id,name(body.facility,body.facilityProvisional)+' · landing pad · '+status);
     }
     // places inside a location with an id of their own (places.js: PLUG & PLAY at Low Quay): a button that lands inside
@@ -51,7 +52,16 @@
   const [id,site]=target.split('/');
   if(!Object.hasOwn(VoidUniverse.locations,id))return;
   const kit=!!panel.querySelector('#dev-test-kit')?.checked;
+  const rail=globalThis.VoidIndustrial,testRail=site===rail?.station;
+  const route=testRail&&VoidQuarters.QUARTERS[panel.querySelector('#dev-rail-destination')?.value];
+  const boardingZ=Number(panel.querySelector('#dev-rail-platform')?.value);
   const result=await session({adminTravel:!!adminEncounters,banner:adminEncounters?'PLAYING AS ADMIN · TEST SESSION · NOTHING IS SAVED':'Test location · '+C.stations[id].name,
+   apply(){
+    if(!rail)return;
+    const old=rail.connections.destinations.findIndex(r=>r.id==='dev-test-service');
+    if(old>=0)rail.connections.destinations.splice(old,1);
+    if(route&&route.id!==rail.station)rail.addDestination({id:'dev-test-service',name:route.name,walk:VoidDistrictArea.KEY.street,quarter:route.id,spawn:route.spawn,z:boardingZ});
+   },
    build(){
     const s=adminEncounters?state:C.startDistrictCampaign(C.fresh());if(!adminEncounters)C.awardStarterShip(s);s.story.flags.podWakePending=false;
     if(kit)grantTravelKit(s);
@@ -62,7 +72,7 @@
     if(entry?.walk&&entry.location===id){
      state.universe.freeTravel=true;
      const truck=globalThis.VoidQuayFreight?.parkTestRig?.(entry.walk,entry.spawn);
-     await enterWalking(entry.walk,{silent:true,spawn:entry.spawn,yaw:truck?.yaw??entry.yaw});
+     await enterWalking(entry.walk,{silent:true,quarter:entry.quarter,spawn:entry.spawn,yaw:truck?.yaw??entry.yaw});
      if(truck)announce(truck.distance<3?'Test freight rig · use Interact at the driver door.':
       'Test freight rig · '+Math.round(truck.distance)+' m ahead on the road.');
      return;
@@ -83,6 +93,7 @@
    +'<label>Story stage<select id="dev-test-stage">'+missionOptions()+'<optgroup label="Campaign presets">'+stages.map(([id,name])=>'<option value="'+id+'"'+(id===choice.stage?' selected':'')+'>'+escapeText(name)+'</option>').join('')+'</optgroup></select></label>'
    +'<label><span>Test kit</span><span><input id="dev-test-kit" type="checkbox"'+(choice.kit?' checked':'')+'> 10,000 credits, Ward pistol, missile launcher, every place discovered</span></label>'
    +'</div><div class="dev-actions"><button data-dev="test-start">START TEST SESSION</button>'+(active?'<button data-dev="test-exit">EXIT TEST</button>':'')+'</div>'
+   +'<details><summary>Rail station test connection</summary><div class="dev-test-grid"><label>Destination<select id="dev-rail-destination"><option value="">No scheduled departures</option>'+Object.values(VoidQuarters.QUARTERS).filter(q=>q.id!==VoidIndustrial.station).map(q=>'<option value="'+escapeText(q.id)+'">'+escapeText(q.name)+'</option>').join('')+'</select></label><label>Platform 01 boarding point<select id="dev-rail-platform"><option value="-135">South · Z −135 m</option><option value="-99">North · Z −99 m</option></select></label></div><button data-dev="test-place-earth/industrial-rail">Test station connection</button></details>'
    +destinationGroups()+'<h3 class="dev-group">Street life</h3><p class="dev-note">Two people argue a few steps in front of you; the people round about stop and most of them film it on their V1 (monks and V3 // Shadow carriers do not). Walking in NeoChinatown only.</p><div class="dev-actions"><button data-dev="test-argument">STAGE A STREET ARGUMENT HERE</button></div><p id="dev-status" role="status"></p>';
  }
  function read(panel){choice={location:panel.querySelector('#dev-test-location')?.value||choice.location,stage:panel.querySelector('#dev-test-stage')?.value||choice.stage,kit:!!panel.querySelector('#dev-test-kit')?.checked};}

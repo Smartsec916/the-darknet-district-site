@@ -119,6 +119,9 @@
   P({id:'milked-alley',name:'Milked service alley',parent:'far-south',scene:'neochinatown',rects:[(MK&&MK.ALLEY)||[71,98.5,-193.5,-190]],enter:S('far-south'),src:'milked.js "rear door (service alley)"',where:'The alley behind Milked, at its rear door.'}),
   // The back alleys, lanes, bays and yards behind the housing (ncz-backalleys.js, the owner 20 Nov 2026): each an exact location of its quarter, named as in the Mission Editor's place list.
   ...((BAL&&BAL.PIECES)||[]).map(b=>P({id:b.id,name:b.name,parent:b.quarter,scene:'neochinatown',rects:b.rects.map(r=>r.slice()),enter:S(b.quarter),proposed:true,src:'ncz-backalleys.js',where:'A '+(b.kind==='bay'?'loading bay off a back alley':b.kind==='yard'?'yard where back alleys meet':b.kind==='lane'?'narrow lane':'narrow back alley')+' behind the housing.'})),
+  ...Object.values((node?require('./ncz-industrial.js'):root.VoidIndustrial).quarters).map(q=>({id:q.id,name:q.name,level:'area',parent:'neochinatown',location:'earth',scene:'neochinatown',rects:q.streets,enter:{...S(q.id),location:'earth',spawn:q.spawn,yaw:q.yaw},src:'ncz-industrial.js'})),
+  P({id:'industrial-yard',name:'Freight apron',parent:'industrial',scene:'neochinatown',rects:Q('industrial').streets,enter:S('industrial'),src:'ncz-industrial.js'}),
+  P({id:'industrial-concourse',name:'Rail concourse',parent:'industrial-rail',scene:'neochinatown',rects:Q('industrial-rail').streets,enter:S('industrial-rail'),src:'ncz-industrial.js'}),
   // The tunnels under the city (ncz-underground.js, the owner 20 Nov 2026): an area of its own (a quarter of the street, 3 m down) with every part an exact location.
   ...(UGN?[{id:'underground',name:UGN.NAME,level:'area',parent:'neochinatown',scene:'neochinatown',rects:UGN.MODS.map(UGN.ground),enter:S(UGN.ID),src:'ncz-underground.js',proposed:true,where:'The tunnel network under the city, reached by the stairs down in the Avenue north yard, the Old Town yard by NULL and the Far South west yard.'},
    ...UGN.PLACES.map(p=>P({id:p.id,name:p.name,parent:'underground',scene:'neochinatown',rects:p.mods.map(id=>UGN.ground(UGN.MODS.find(m=>m.id===id))),enter:S(UGN.ID),target:p.id==='under-fight-pit'?undefined:[p.at[0],p.at[1]],proposed:true,src:'ncz-underground.js',where:{checkpoint:'A gang checkpoint just inside a stair door.',passage:'A tunnel between the trunk and a stair door or a room.',trunk:'The main tunnel, north-south under the west of the city.',alcove:'A small niche off the tunnel with a seat and a light.',room:'A room off the tunnels.'}[p.kind]}))]:[]),
@@ -202,6 +205,10 @@
  const IDS=NODES.map(n=>n.id);
  const area=r=>(r[1]-r[0])*(r[3]-r[2]);
  const has=(n,p)=>{if(!n||n.group||!p)return false;if(n.whole)return p.scene===n.scene;if(n.scene&&n.scene!==p.scene)return false;if(!n.rects||!n.rects.length)return false;
+  if(n.scene==='neochinatown'&&QT.inQuarter('industrial',p.x,p.z)){
+   const floor=p.quarter||(Number.isFinite(p.y)?(p.y<0?'underground':'industrial'):null);
+   if(floor==='industrial'&&n.enter?.quarter==='underground'||floor==='underground'&&n.enter?.quarter==='industrial')return false;
+  }
   if(n.y&&Number.isFinite(p.y)&&(p.y<n.y[0]||p.y>n.y[1]))return false;return n.rects.some(r=>inRect(r,p.x,p.z));};
  const parents=id=>{const out=[];let n=BY.get(id);while(n&&n.parent){out.push(n.parent);n=BY.get(n.parent);}return out;};
  // How tightly a node holds a point: the smallest of its rects that contains it (a whole scene counts as endless).
