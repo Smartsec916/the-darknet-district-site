@@ -98,3 +98,60 @@ test('Patch travels from door 35 apartment 102 to the alley and goes home betwee
  for(let t=530;t<=920;t+=.05){const p=at(t);if(p?.phase==='walk')travel.add(p.area+(p.returning?'-return':'-out'));}
  assert.deepEqual([...travel].sort(),['flat-out','flat-return','hall-out','hall-return','street-out','street-return']);
 });
+/* Hanging out in the hallway (the owner, 3 Dec 2026: residents "occasionally approach nearby NPCs and socialize", sit, and "should not appear synchronized"). */
+const C=require('../void-runner/npc-corner.js'),DOORWAYS={'-1':[[31.5,36.5],[46.5,52.5]],'1':[[30.5,35.5],[44.5,49.5],[60.5,64.5]]};
+const pos=(id,s)=>s.home?{x:L.HOMES[id].at[0],z:L.HOMES[id].at[1]}:s;
+const windows=(n=600)=>Array.from({length:n},(_,i)=>Math.floor(T0/L.HANG)+i);
+test('the places residents hang out are against a wall, clear of every doorway and of the middle of the hallway',()=>{
+ assert.equal(L.NOOKS.length,4);
+ for(const nook of L.NOOKS)for(const [i,slot] of nook.slots.entries()){
+  const [x,z]=slot.at;assert(Math.abs(x)>=1.1,nook.id+': the centre line stays free');
+  for(const [a,b] of DOORWAYS[String(Math.sign(x))])assert(z<a-1||z>b+1,nook.id+' slot '+i+' is in front of the doorway at '+a+'-'+b);
+  for(const other of nook.slots.slice(i+1))assert(Math.hypot(x-other.at[0],z-other.at[1])>=.8,nook.id+': two people in one place');
+ }
+});
+test('groups of one, two and three form by themselves, differently from window to window, and only from residents who are at their own spot',()=>{
+ const sizes={},nooks=new Set(),line=[];
+ for(const w of windows()){const g=L.gathering(w);sizes[g.who.length]=(sizes[g.who.length]||0)+1;if(g.who.length)nooks.add(g.nook.id);line.push(g.nook.id+':'+g.who.join(','));
+  assert.equal(new Set(g.who.map(id=>g.plan[id].slot)).size,g.who.length,'one slot each');
+  for(const id of g.who){for(const d of [0,L.HANG/2,L.HANG-.01])assert.equal(L.stepAt(id,w*L.HANG+d).s.kind,'home',id+' is pulled out of nothing');assert(L.HANG-g.plan[id].tOut-g.plan[id].tBack>=20,'time to be there');}
+ }
+ assert(sizes[0]>60,'often nobody is out: '+JSON.stringify(sizes));assert(sizes[1]>60&&sizes[2]>40&&sizes[3]>5,JSON.stringify(sizes));assert.equal(nooks.size,4);
+ let same=0;for(let i=1;i<line.length;i++)if(line[i]===line[i-1]&&!line[i].endsWith(':'))same++;assert(same<line.length*.05,'the same group in the same place twice running is rare ('+same+')');
+});
+test('together they face each other and talk in turns: one speaker at a time, the turn passes on, the listeners look at the speaker',()=>{
+ let checked=0,speakers=new Set();
+ for(const w of windows(400)){const g=L.gathering(w);if(g.who.length<2)continue;
+  const from=w*L.HANG+2+Math.max(...g.who.map(id=>g.plan[id].tOut)),until=(w+1)*L.HANG-2-Math.max(...g.who.map(id=>g.plan[id].tBack));
+  for(let t=from;t<until;t+=1.5){const there=g.who.map(id=>({id,s:L.at(id,t)}));
+   for(const o of there){assert.equal(o.s.kind,'stay');assert.equal(o.s.hang,g.nook.id);}
+   const talking=there.filter(o=>o.s.talking);assert.equal(talking.length,1,'one speaker');speakers.add(w+':'+talking[0].id);
+   assert.match(talking[0].s.clips[0],/^(talk|sit-talk)$/);
+   for(const o of there){if(o===talking[0])continue;assert.doesNotMatch(o.s.clips[0],/talk/);
+    if(!o.s.sit){const to=Math.atan2(talking[0].s.x-o.s.x,talking[0].s.z-o.s.z);assert(Math.abs(C.wrap(to-o.s.yaw))<.01,o.id+' looks at the speaker');}
+    else assert(Math.abs(Math.sin(o.s.yaw))>.99,'someone on a bench sits square on it, facing the hallway');}
+   checked++;}
+ }
+ assert(checked>500);const per={};for(const k of speakers){const w=k.split(':')[0];per[w]=(per[w]||0)+1;}assert(Object.values(per).every(n=>n>=2),'everybody in a group gets a turn');
+});
+test('going out and coming back joins up: nobody jumps, nobody walks through the hallway furniture, and the walk bends instead of turning on the spot',()=>{
+ const N=require('../void-runner/neochinatown.js'),solids=N.layout('interior').solids.filter(s=>s.position[1]-s.size[1]/2<1.6&&s.position[1]+s.size[1]/2>.1);
+ let walks=0;
+ for(const w of windows(300)){const g=L.gathering(w);
+  for(const id of g.who){let prev=null;
+   for(let t=w*L.HANG-2;t<(w+1)*L.HANG+2;t+=.25){const s=L.at(id,t),q=pos(id,s);if(prev)assert(Math.hypot(q.x-prev.x,q.z-prev.z)<=L.SPEED*.25+.02,id+' jumps in window '+w);prev=q;
+    if(s.kind!=='walk'||!s.hang)continue;walks++;const slot=g.plan[id].slot;if(slot.sit&&Math.hypot(s.x-slot.at[0],s.z-slot.at[1])<.9)continue;   // the last step onto the bench they sit on
+    const [x,z]=N.toWorld(s.x,s.z),hit=solids.find(q=>Math.abs(x-q.position[0])<q.size[0]/2+.2&&Math.abs(z-q.position[2])<q.size[2]/2+.2);
+    assert.equal(hit,undefined,id+' walks into '+hit?.id+' at '+s.x.toFixed(2)+', '+s.z.toFixed(2));}
+   assert(C.sharpest(g.plan[id].out.map(p=>Array.isArray(p)?p:[p.x,p.z]))<.75,id+' turns a hard corner on the way out');
+  }
+ }
+ assert(walks>1000);
+});
+test('two residents standing at the same place stand side by side, never inside each other',()=>{
+ let together=0;
+ for(let t=0;t<L.ROUND*30;t+=3){const all=L.WHO.map(id=>({id,s:L.at(id,T0+t)})).filter(o=>o.s.kind==='stay'||o.s.home).map(o=>({id:o.id,s:pos(o.id,o.s)}));
+  for(const [i,a] of all.entries())for(const b of all.slice(i+1)){const d=Math.hypot(a.s.x-b.s.x,a.s.z-b.s.z);assert(d>=.6,a.id+' and '+b.id+' stand '+d.toFixed(2)+' m apart');if(d<1.2)together++;}
+ }
+ assert(together>0);
+});

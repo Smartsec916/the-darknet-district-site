@@ -63,6 +63,44 @@ const channel=process.env.BROWSER_CHANNEL||'msedge',result={resources:[],vr:[],t
  // checked where the crowd is: Old Town, entered at the spot on Main Street this test has always stood on.
  await page.evaluate(async()=>{state.location='earth';state.universe.currentSystem='sol';Object.assign(state.story.flags,{metAdmin:true,metIris:true,districtDoor:true,districtBadge:true});await enterWalking('sacramento',{spawn:[61,1.7,-65],yaw:0});Object.assign(walker,{x:61,z:-65,yaw:0,pitch:0});});await settled();
  assert.equal(await page.evaluate(()=>walkingLocation.quarter),'oldtown');assert(await page.evaluate(()=>VoidBabylon.district.nightlife.stats().people)>=8,'Old Town has its street crowd');
+ // Draft #671: exercise the actual gate builder in a separate Babylon scene.
+ // Direct door commands here are a mechanical test, NOT travel authorization.
+ const destinationMount=await page.evaluate(async()=>{
+  const response=await fetch('./void-runner/ncz-npc-destination.js');
+  if(!response.ok)throw Error('Destination module unavailable: '+response.status);
+  const localModule={exports:{}};new Function('module',await response.text())(localModule);
+  const {createDestinationMount}=localModule.exports,B=BABYLON,Q=VoidQuarters;
+  const sourceScene=VoidBabylon.scene,engine=sourceScene.getEngine(),sourceGate=VoidBabylon.district.gates;
+  const sourceLocation=walkingLocation,sourceWalker=walker,sourceState=state,sourceMode=mode;
+  const sourceDoorState=JSON.stringify(sourceGate.doors.state());
+  const sourceSolidState=JSON.stringify(sourceLocation.solids.filter(s=>s.door).map(s=>[s.id,s.open]));
+  const sourceCamera=sourceScene.activeCamera,sourceScenes=engine.scenes.slice();
+  const lane=Q.lane('north:foot-w'),g=Q.gate(lane.gate),exit=lane.doors[Q.endOf(g,'avenue')];
+  const session={},sourceIdentity={},scope={account:'browser-fixture',session,actor:'fixture-actor',generation:1,leg:0,link:'north-fixture',lane:lane.key,from:'oldtown',to:'avenue',sourceScene,sourceIdentity};
+  let scene,gate,solids,mount,active=true,cleanup=0;
+  try{
+   const factory=createDestinationMount({Q,isCurrent:s=>active&&s.session===session,
+    makeScene:()=>{scene=new B.Scene(engine,{virtual:true});const parent=new B.TransformNode('npc-destination-fixture-root',scene);return {B,scene,parent,quality:'low',dispose(){cleanup++;scene.dispose();}};},
+    buildGate:opts=>{solids=opts.doorContext.solids();gate=VoidGates.build(opts);return gate;}});
+   mount=factory.open(scope);if(!mount)throw Error('Actual Babylon destination gate mount failed');
+   const actor=new B.TransformNode('npc-destination-fixture-actor',scene);actor.position.set(lane.mid[0],0,lane.mid[1]);
+   const localLocation={bounds:[1000,1000],solids};
+   const initial=gate.doors.secured===true&&gate.doors.closed()===true&&VoidExplorer.blocked(exit.x,exit.z,localLocation);
+   const attached=mount.attach(actor),observed=mount.observe()?.identity===actor&&gate.actorOwnsLane(scope.actor,actor,lane.key);
+   const rejectedSource=mount.attach(sourceIdentity)===false;
+   gate.doors.secure(false);const release=gate.doors.release(exit.id,3);
+   for(let i=0;i<4;i++)if(!mount.tick(.25,i*.25))throw Error('Destination tick failed');
+   const open=gate.doors.state()[exit.id]?.open>=.8&&solids.find(s=>s.id===exit.id)?.open===true&&!VoidExplorer.blocked(exit.x,exit.z,localLocation);
+   const independent=VoidBabylon.scene===sourceScene&&walkingLocation===sourceLocation&&walker===sourceWalker&&state===sourceState&&mode===sourceMode&&sourceScene.activeCamera===sourceCamera&&JSON.stringify(sourceGate.doors.state())===sourceDoorState&&JSON.stringify(sourceLocation.solids.filter(s=>s.door).map(s=>[s.id,s.open]))===sourceSolidState;
+   active=false;const invalidated=mount.observe()===null&&mount.tick(.25,1)===false&&gate.actorPosition(scope.actor)===null;
+   const cleaned=cleanup===1&&scene.isDisposed===true&&engine.scenes.length===sourceScenes.length&&sourceScenes.every((s,i)=>engine.scenes[i]===s)&&VoidBabylon.scene===sourceScene;
+   return {initial,attached,observed,rejectedSource,release,open,independent,invalidated,cleaned};
+  }finally{mount?.close();if(scene&&!scene.isDisposed)scene.dispose();}
+ });
+ console.log('NPC DESTINATION BABYLON',JSON.stringify(destinationMount));
+ result.npcDestination=destinationMount;
+ for(const [check,passed] of Object.entries(destinationMount))assert.equal(passed,true,'isolated destination: '+check);
+
  const normal=await page.evaluate(async()=>{const times=[];await new Promise(resolve=>{let last=performance.now(),n=0;function f(t){times.push(t-last);last=t;if(++n===90)resolve();else requestAnimationFrame(f);}requestAnimationFrame(f);});return {metrics:VoidFrameMetrics.stats,raf:times.sort((a,b)=>a-b)[45],crowd:VoidBabylon.district.nightlife.stats()};});result.timing.push({normal});
  // Controlled presentation slowdown; no second simulation/render loop and no engine-FPS stub.
  await page.evaluate(()=>{const s=VoidBabylon.scene;globalThis.testSlowObserver=s.onBeforeRenderObservable.add(()=>{const until=performance.now()+55;while(performance.now()<until){}});});

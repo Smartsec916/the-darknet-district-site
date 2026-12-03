@@ -2,7 +2,7 @@
 
 Players can fight together, or each other, on Cinderwash Crossing. The owner approved multiplayer skirmish lobbies in `NPC_ADVANCED_INTERACTIONS_HANDOFF.md` ("Multiplayer skirmish lobbies and achievements") and asked for playable matches on 3 Dec 2026, after the live-site audit showed that Skirmish was single-player only.
 
-**Status (3 Dec 2026): built and tested on a branch with a local hub. NOT live until the hub is redeployed** (see "Going live" below). Until then the live game shows "This server does not offer multiplayer skirmish yet" on the multiplayer screen, and everything else works as before.
+**Status: LIVE since 3 Dec 2026** (the owner: "Yes multiplayer live"). Game: PR #717, Alpha 1.69, build `2026-12-03-skirmish-net-1`. Hub: deploy branch `claude/character-creator` at `51c1cf1f`, Render deploy `dep-dc8n3r7lk1mc73eb3j6g`. Checked on the live site with two registered accounts: a private lobby by invite code, lobby chat both ways, a team battle with a takedown, the score and the respawn.
 
 ## What a player sees
 
@@ -71,14 +71,11 @@ The gun and the AI use the game's **Combat Balance › On foot** values, as sing
 
 A lobby is a room of its own on the hub (`sk:<id>`), like a shared VR session, so chat and voice rooms are per lobby with no further code.
 
-## Going live
+## Deploying a hub change
 
-The game side ships with the site. **The hub side needs a deploy the owner authorises**:
+The game side ships with the site. A change to `tools/district-hub/` needs a hub deploy the owner authorises: copy `tools/district-hub/` from `main` to the hub's deploy branch (`claude/character-creator`, kept as "same hub files as main"; see `HUB_DEPLOYMENT.md`), then redeploy `district-hub` on Render. The order does not matter: an older hub does not announce the feature and the game then says so.
 
-1. Copy `tools/district-hub/` from `main` to the hub's deploy branch (`claude/character-creator`, kept as "same hub files as main"; see `HUB_DEPLOYMENT.md`).
-2. Redeploy the `district-hub` service on Render.
-
-The order does not matter: an older hub does not announce the feature, and the game then says so instead of offering lobbies. A newer hub with an older game is simply unused.
+A browser that already had the game open (or cached) runs the previous version once after a site deploy; the next visit has the new one.
 
 ## Not built (deliberately left for a decision or a later pass)
 

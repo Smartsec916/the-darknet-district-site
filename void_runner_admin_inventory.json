@@ -77555,7 +77555,7 @@
       "spawn"
     ]
   },
-  "revision": "c385c406412177ed",
+  "revision": "f798f687d6ec2d68",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -91666,31 +91666,37 @@
     },
     {
       "source": "void-runner/district-life.js",
-      "line": 324,
+      "line": 106,
+      "text": "/* Window w: {nook, who:[ids in slot order], plan:{id -> {slot, out (path), back (path), tOut, tBack}}}; a resident too far away to have 20 seconds there stays home. */",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/district-life.js",
+      "line": 401,
       "text": "function greetingPose(visit){",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/district-life.js",
-      "line": 403,
+      "line": 480,
       "text": "const pose=next===metres&&visiting&&available?greetingPose(v):null;",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/district-life.js",
-      "line": 436,
+      "line": 513,
       "text": "function say(line){",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/district-life.js",
-      "line": 449,
+      "line": 526,
       "text": "if(cue&&v.elapsed-cue.start<1.5&&cue.line!==lastLine&&!status?.active&&!document.hidden)say(cue.line);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/district-life.js",
-      "line": 472,
+      "line": 549,
       "text": "if(r.line)say(r.line);",
       "kind": "source-reference"
     },
@@ -92824,19 +92830,31 @@
     },
     {
       "source": "void-runner/low-quay-court.js",
-      "line": 241,
+      "line": 136,
+      "text": "free:()=>SEATS.filter(q=>!held.has(q.id)),at:table=>SEATS.filter(q=>q.table===table&&held.has(q.id)).map(q=>({seat:q,who:held.get(q.id)})),",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/low-quay-court.js",
+      "line": 188,
+      "text": "- Who: street figures the game already has (PATRON.looks), dressed by crowd.js like the people of the streets; 4, 6 or 8 of them by graphics quality. They are",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/low-quay-court.js",
+      "line": 367,
       "text": "['flux','Flux','Android','Opal says I count the beat out loud. Occupational hazard.'],",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/low-quay-court.js",
-      "line": 250,
+      "line": 376,
       "text": "['Still the best-looking person on the platform.','And you still know exactly what to say.']",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/low-quay-court.js",
-      "line": 453,
+      "line": 590,
       "text": "talk('',[{who:item.name,text:item.line,ambient:true,dismissAfterSpeech:true}],()=>{visitorChat=null;resume();},'CLOSE');",
       "kind": "source-reference"
     },
@@ -100505,7 +100523,7 @@
     "void-runner/district-arcade.js": "d87ede7efe30433b77f2bd3db5ae0e44ce7e03714d56e37d5e9f784ca9586208",
     "void-runner/district-area.js": "79c5ecc0b211ae9659e1a27e1fdbda54324c89adaa400fa85d53d1c4e0933a38",
     "void-runner/district-chat.js": "5d2a807880f66269fb4a9ed675e83fa7f2e430d2f7ecd9d7bfe4fe2430596814",
-    "void-runner/district-life.js": "b92cbdc6385eaaab92d7e595482826f44083a157565662f11c443ece346579f1",
+    "void-runner/district-life.js": "5d52b9f46985e237bc3015a52d630b04d2ca1220cdf4a80c5cf5185e62ef3eeb",
     "void-runner/district-map.js": "3881f4ed193ced2415397791be781ddd28b7d48b2db4cc66b5ebb631e459c51d",
     "void-runner/district-people.js": "14bc80f15ded29f9dc47f4976387d7866bc6aed60322f2356e7b3865407012d7",
     "void-runner/district-rooms.js": "03178692e6f969a25be4447aa8197758da8ab527b9921d21e02a7e493fa0850c",
@@ -100550,7 +100568,7 @@
     "void-runner/game.js": "1ee78e0a5d9885197e3ce2ef1bb29b4e4449dcd272b7b5f90e5d5cdc4ed78838",
     "void-runner/glb-downsizer.js": "b306d69bdbcb49713e9f6ee4eb2f8ae640c6962a492ac8ddfad23121d33df507",
     "void-runner/graphics-prefs.js": "5b0092cbc6e4ed50c21d51bc2856a2caeb0c5957e46cb4415c3f28514d2dd6fe",
-    "void-runner/guide-route.js": "db25a16dadf6c3ee3d43f311417c6eba988fedf137c6580e6a396c1ef31bdf60",
+    "void-runner/guide-route.js": "bd3ac0345a2dbd1060fe81e31e153554b84671911dd7479f8dcd3f15275e19ff",
     "void-runner/hangar.js": "8ceb40058d57a9eca0ae79632472ec0414928a0c5a12d38ad5f506feba31349e",
     "void-runner/high-quay.js": "0ee9a9da091e022dcf88a9a4271d43f5172d4bd9f205ea9a64867bd363c1416a",
     "void-runner/homeworld-scenes.js": "5463d4ea8c97fd9db8ce8a47e10d0fd2bcceacf68c64866fd6da2aba960e9312",
@@ -100570,7 +100588,7 @@
     "void-runner/local-progress.js": "a277ca2a7f3c54df324fbbb99052281699e10eebae4a81ffd38c362d0ad753d8",
     "void-runner/low-quay-city.js": "4c1e0113ad0543214492300fe5d8583891d8d9853b641d472814bcc7b119fc99",
     "void-runner/low-quay-club.js": "af002d2f442d9bd4a7268a26bfa07ed68e497cc61eca5d7183e7b177d9656c94",
-    "void-runner/low-quay-court.js": "e208847ae6bf7cafc575586e8d40585b71cbd482369f0d1de5e0bd8502cb0b69",
+    "void-runner/low-quay-court.js": "6795e9caa8f1df7a4995a1b850d7662a4029e91408053753f0ae79e5524d2601",
     "void-runner/low-quay.js": "dee9c035ba15a3cc2c31b39d640e047c98d4a2b99069534a939dbc9b8e077cb9",
     "void-runner/lucky-cat.js": "ffd9366d9a813a05c928d66364ba72ec702d670313dd926ba5e45539b73d1b03",
     "void-runner/main-story.js": "197538ece83d426bdee596c0c4ec03eab34c89dbfcfe392fad59be2e6636143c",
@@ -100639,11 +100657,12 @@
     "void-runner/npc-awareness.js": "51fd809a9f41f2cc0e398ad45683512d46536cb273de0952f5e282afa58d0e52",
     "void-runner/npc-behaviour.js": "6775dd9da8524828963be74a3ec45ba24c0dbd324d86889438a303533f3021db",
     "void-runner/npc-companion-import.js": "0b2421c102f2534e70748579888c98cf42984a82ab540c448d32f58b83d4f131",
+    "void-runner/npc-corner.js": "67b22b4f72d1bb566253a9bce63d86ab04ee7cb9f14bd39acd60b01ca789cd8c",
     "void-runner/npc-device.js": "2881c25c2e22b0efa4423d61f1c27e2a821cb67d01757c72773d6604a668119e",
     "void-runner/npc-editor.js": "dd97214a7da31564be2bb4c7b422ebe4e2a105c28c3b24138dcb5023c6de32ee",
     "void-runner/npc-escort-across.js": "a1c21e16ceaf86318ff57077c2f31475645ff02d4bec45816fcf9e97428f5aa4",
     "void-runner/npc-escort-indoors.js": "822721e1aa6390e8746040b3c7956dde5d8228da9c7b6507564ac4ce0f279939",
-    "void-runner/npc-escort.js": "98cbd375e54499812db35c2b3f42103012a5cc4b8ff9a5624a86d147eff10bb4",
+    "void-runner/npc-escort.js": "0814e6848ba375c653695d03ceece24892fbe9ab54707344947e426d53e77709",
     "void-runner/npc-gestures.js": "6bae4ee5f32d94ace98b05e0418ef448128342ad1e58d471763328ea3b02668a",
     "void-runner/npc-library.js": "e844f74f5cc952adea5b83494d9ab29b9d4344ff29fd283a6d6560a1a9f408b2",
     "void-runner/npc-lip-sync.js": "a5e4958312bd6ca9ce2d3de59ab275d5b18eb49768737e193bf5f2b8f6757862",
