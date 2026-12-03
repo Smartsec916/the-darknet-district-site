@@ -435,7 +435,9 @@ update = function(dt) {
     walkTarget = seated?null:VoidExplorer.select(walker, walkingLocation, item => !item.when || VoidStory.matches(state, item.when));
     time += dt;
     $('walking-caption').textContent = walkingLocation.name + ' / '+(walkingLocation.kind==='station'?'CREW DECK':'LANDING ZONE');
-    $('walking-interact').textContent = posed?'':seated?'['+(globalThis.VoidControls?.label('interact')||'E')+'] STAND UP':walkTarget ? '['+(globalThis.VoidControls?.label('interact')||'E')+'] ' + walkTarget.label : 'Look toward a nearby object';
+    const interactionLabel = posed?'':seated?'['+(globalThis.VoidControls?.label('interact')||'E')+'] STAND UP':walkTarget ? '['+(globalThis.VoidControls?.label('interact')||'E')+'] ' + walkTarget.label : '';
+    const prompt=$('walking-interact');
+    if(prompt.textContent!==interactionLabel)prompt.textContent=interactionLabel;
     $('walking-interact').disabled = posed||!seated&&!walkTarget;
     lastStepSound -= dt;
     if ((moving.x || moving.z) && lastStepSound <= 0) {

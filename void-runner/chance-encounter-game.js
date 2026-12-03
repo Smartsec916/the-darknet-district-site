@@ -120,17 +120,19 @@
     const clip=animation&&(cast?playSelected(cast,animation,false,speed):run.lace?await assignedClip(run.lace,laceLook,animation,signal,false,speed):null);
     try{
      if(text){
-      caption((cast?.name||line.speaker)+' · '+text);
-      const recording=line.recording&&{...line.recording,src:run.private&&!run.adminHistory?'draft':'live'};
-      const bus=root.VoidAudio?.bus('voice');
-      if(bus&&(recording||root.VoidVoiceClips?.has(line.speaker,line.text))){
-       const silence=()=>root.VoidVoiceClips.cancel();
-       signal.addEventListener('abort',silence,{once:true});
-       const source=cast?.parent||(line.speaker==='lace'?run.lace?.parent:line.speaker==='kade'?run.actor?.parent:null);
-       const output=root.VoidAudio?.worldOutput?.(bus.node,source);
-       try{await root.VoidVoiceClips.speak({characterId:line.speaker,text:line.text,bus:output?.node||bus.node,actor:source,recording});}
-       finally{output?.dispose();signal.removeEventListener('abort',silence);}
-      }else await delay(Math.max(1500,text.length*55),signal);
+      const clearCaption=caption((cast?.name||line.speaker)+' · '+text);
+      try{
+       const recording=line.recording&&{...line.recording,src:run.private&&!run.adminHistory?'draft':'live'};
+       const bus=root.VoidAudio?.bus('voice');
+       if(bus&&(recording||root.VoidVoiceClips?.has(line.speaker,line.text))){
+        const silence=()=>root.VoidVoiceClips.cancel();
+        signal.addEventListener('abort',silence,{once:true});
+        const source=cast?.parent||(line.speaker==='lace'?run.lace?.parent:line.speaker==='kade'?run.actor?.parent:null);
+        const output=root.VoidAudio?.worldOutput?.(bus.node,source);
+        try{await root.VoidVoiceClips.speak({characterId:line.speaker,text:line.text,bus:output?.node||bus.node,actor:source,recording});}
+        finally{output?.dispose();signal.removeEventListener('abort',silence);}
+       }else await delay(Math.max(1500,text.length*55),signal);
+      }finally{if(typeof clearCaption==='function')clearCaption();}
      }
      if(clip)await until(()=>!clip.isPlaying,signal);
     }finally{if(clip&&signal.aborted)clip.stop();}
@@ -222,7 +224,7 @@
    if(waiting){
     waitController=new AbortController();
     const subtitle=document.createElement('p');subtitle.setAttribute('role','status');subtitle.hidden=true;host.append(subtitle);
-    lines(run,'wait',null,waitController.signal,text=>{subtitle.textContent=text;subtitle.hidden=false;})
+    lines(run,'wait',null,waitController.signal,text=>{subtitle.textContent=text;subtitle.hidden=false;return ()=>{subtitle.textContent='';subtitle.hidden=true;};})
      .catch(error=>{if(!waitController.signal.aborted)console.warn('Encounter waiting dialogue:',error);});
    }
    for(const label of choices){

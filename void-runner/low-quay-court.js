@@ -447,7 +447,7 @@
   if(typeof VoidInteractions!=='undefined')VoidInteractions.register('low-quay-visitor-talk',({item,resume})=>{
    if(typeof talk==='function'){
     visitorChat=item.id;
-    talk('',[{who:item.name,text:item.line,ambient:true}],()=>{visitorChat=null;resume();},'CLOSE');
+    talk('',[{who:item.name,text:item.line,ambient:true,dismissAfterSpeech:true}],()=>{visitorChat=null;resume();},'CLOSE');
    }
    else resume();
   });
