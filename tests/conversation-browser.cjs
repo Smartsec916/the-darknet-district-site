@@ -11,7 +11,7 @@ const tier=process.argv[2]==='high'?'high':'low';
   await page.addInitScript(q=>localStorage.setItem('void-runner-graphics-v1',JSON.stringify({quality:q})),tier);
   await page.goto('http://127.0.0.1:5187/void-runner.html');
   await page.waitForFunction(()=>window.VoidStartup?.started,null,{timeout:120000});
-  await page.click('[data-action=menu-campaign]');await page.click('[data-action=menu-new]');
+  await page.click('[data-action=menu-new]');
   const confirm=page.locator('[data-action=menu-new-confirm]');if(await confirm.count())await confirm.click();
   await page.waitForFunction(()=>mode==='pod-waking'&&walker,null,{timeout:120000});
   await page.evaluate(()=>{state.story.flags.appearanceOffered=true;});await page.waitForSelector('#pod-wake:not([hidden])');await page.keyboard.press('KeyE');

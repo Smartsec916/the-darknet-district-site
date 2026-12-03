@@ -27,7 +27,7 @@ function serve(){const types={'.js':'text/javascript','.css':'text/css','.html':
    return {frameMs:+t[2].toFixed(1),drawCalls:dc,characterRim:rim,characterRimOn:rimOn,companionRim:comp,companionRimOn:compOn};});
   const shot=async name=>{await page.waitForTimeout(2500);await page.evaluate(()=>{document.getElementById('pd-notify')?.remove();});await page.screenshot({path:path.join(shots,name+'-'+tier+'-'+label+'.png')});out[name]=await perf();log(name+' '+JSON.stringify(out[name]));};
   // 1. The character creator: a new campaign opens it before the pod.
-  await page.click('[data-action=menu-campaign]');await page.click('[data-action=menu-new]');const confirm=page.locator('[data-action=menu-new-confirm]');if(await confirm.count())await confirm.click();
+  await page.click('[data-action=menu-new]');const confirm=page.locator('[data-action=menu-new-confirm]');if(await confirm.count())await confirm.click();
   await page.waitForSelector('#character-creator.on',{timeout:300000});await page.waitForFunction(()=>!document.querySelector('[data-cc=confirm]')?.disabled&&VoidAssets.pending===0,null,{timeout:300000});await page.waitForTimeout(4000);
   await shot('rim-creator');
   // the creator's panel hidden, so the figure is seen whole

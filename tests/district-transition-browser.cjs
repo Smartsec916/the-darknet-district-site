@@ -31,7 +31,7 @@ const within=(a,b,pct)=>Math.abs(a-b)<=Math.max(3,Math.max(a,b)*pct);
   const toVestibuleFrom=async(lz)=>{await place(0,lz,Math.PI);await pg.waitForTimeout(700);await place(2.0,23.6,Math.PI);};
   const walkOut=()=>toVestibuleFrom(29);
   // 1. A new campaign wakes in a pod, exits to the interior, then walks out to the street.
-  await pg.goto(BASE);await ready();await pg.click('[data-action=menu-campaign]');await pg.click('[data-action=menu-new]');await pg.waitForTimeout(1500);
+  await pg.goto(BASE);await ready();await pg.click('[data-action=menu-new]');await pg.waitForTimeout(1500);
   const c=await pg.$('[data-action=menu-new-confirm]');if(c)await c.click();
   await pg.waitForSelector('#character-creator.on',{timeout:300000});await pg.waitForFunction(()=>!document.querySelector('[data-cc=confirm]')?.disabled,null,{timeout:300000});await pg.click('[data-cc=confirm]');
   await pg.waitForFunction(()=>mode==='pod-waking'&&walkingLocation?.area==='interior',null,{timeout:300000});

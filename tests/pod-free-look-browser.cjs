@@ -8,7 +8,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');cons
  // A headless browser grants mouse capture but then reports no movement, so capture is switched off here and the drag path is what gets exercised.
  await page.addInitScript(()=>{localStorage.setItem('void-runner-graphics-v1',JSON.stringify({quality:'low'}));Element.prototype.requestPointerLock=function(){return Promise.reject(new Error('not in tests'));};});
  await page.goto(base+'/void-runner.html');await page.waitForFunction(()=>window.VoidStartup?.started);
- await page.click('[data-action=menu-campaign]');await page.click('[data-action=menu-new]');const c=page.locator('[data-action=menu-new-confirm]');if(await c.count())await c.click();
+ await page.click('[data-action=menu-new]');const c=page.locator('[data-action=menu-new-confirm]');if(await c.count())await c.click();
  await page.waitForSelector('#character-creator.on');await page.waitForFunction(()=>!document.querySelector('[data-cc=confirm]').disabled);await page.locator('[data-cc=confirm]').click();
  await page.waitForFunction(()=>mode==='pod-waking'&&walker&&VoidAssets.pending===0);await page.waitForTimeout(800);
  const view=()=>page.evaluate(()=>({yaw:walker.yaw,pitch:walker.pitch||0,x:walker.x,z:walker.z,mode}));const v0=await view();

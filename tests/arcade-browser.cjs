@@ -7,7 +7,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');cons
  await page.route('https://**/*',r=>r.abort());await page.route('**/api/**',r=>r.fulfill({status:503,body:'{}'}));
  await page.addInitScript(()=>localStorage.setItem('void-runner-graphics-v1',JSON.stringify({quality:'low'})));
  await page.goto(base+'/void-runner.html');await page.waitForFunction(()=>window.VoidStartup?.started);
- await page.click('[data-action=menu-campaign]');await page.click('[data-action=menu-new]');const c=page.locator('[data-action=menu-new-confirm]');if(await c.count())await c.click();
+ await page.click('[data-action=menu-new]');const c=page.locator('[data-action=menu-new-confirm]');if(await c.count())await c.click();
  await page.waitForSelector('#character-creator.on');await page.waitForFunction(()=>!document.querySelector('[data-cc=confirm]').disabled);await page.locator('[data-cc=confirm]').click();
  await page.waitForFunction(()=>mode==='pod-waking'&&walker&&VoidAssets.pending===0);await page.waitForSelector('#pod-wake:not([hidden])');await page.keyboard.press('KeyE');await page.waitForFunction(()=>mode==='walking');
  const info=await page.evaluate(()=>({cabs:VoidNeoChinatown.arcade.length,playable:VoidNeoChinatown.arcade.filter(c=>c.playable).map(c=>c.game),screens:VoidBabylon.scene.textures.filter(t=>/ncz-arcade-screen-/.test(t.name)).length,carpet:!!VoidBabylon.scene.getMeshByName('arcade-carpet')}));

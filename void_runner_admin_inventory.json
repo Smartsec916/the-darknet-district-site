@@ -69231,7 +69231,7 @@
       "spawn"
     ]
   },
-  "revision": "c37c34f24cd3681a",
+  "revision": "2f1c115b5f68ccaa",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -85322,7 +85322,7 @@
     },
     {
       "source": "void-runner/menu.js",
-      "line": 178,
+      "line": 177,
       "text": "mode='menu';VoidMenu.returnTo=null;speech=null;VoidAudio.cancel();clearInput();walkingKeys.clear();document.exitPointerLock?.();{const pw=document.getElementById('pod-wake');if(pw)pw.hidden=true;}   /* leaving from inside a pod left the pod's strip lying over the main menu */",
       "kind": "source-reference"
     },
@@ -92061,7 +92061,7 @@
   ],
   "warnings": [],
   "sources": {
-    "void-runner/account.js": "66646eb8556dd509b1ca3a4f813861e532ef1b7e7ec7a380168b8488b2aff142",
+    "void-runner/account.js": "e3399e7fe554dff3bb2925a2b8a8e0c8feff5569f9bc96435ab89335d26c2da5",
     "void-runner/achievements.js": "5135c8857ba795e90b6151168c44eb1eb2a75b4a27a2a3536827b04aee4cb74f",
     "void-runner/ad-art.js": "95aa9edc5b00507726638fd58694cf0908e54011690a013bdeb3047f7ccd511b",
     "void-runner/ad-screens-data.js": "5b13747bea7f18ff550dbd856d84d262ecc7341ee1bef68a2db446b7f1e44e50",
@@ -92221,7 +92221,7 @@
     "void-runner/lucky-cat.js": "ffd9366d9a813a05c928d66364ba72ec702d670313dd926ba5e45539b73d1b03",
     "void-runner/main-story.js": "197538ece83d426bdee596c0c4ec03eab34c89dbfcfe392fad59be2e6636143c",
     "void-runner/menu-backdrop.js": "33b1d2c38a2c2f0efc1f2ce8d64d5135180f21ca38e19aa8cbea5b5b8f394e63",
-    "void-runner/menu.js": "f271b4654221edf053ec20e4bbcd58ca9f9d41241891dd9e7314be2e23524832",
+    "void-runner/menu.js": "f7ba3f114198f900540cfb08ca9dfcaf5ed9b13edc760a420f2118289ecbbec4",
     "void-runner/meridian-art.js": "8c37173337a1b4cfbc9164a5f7c5a62547eb9f93916abb2b9e036b5e2cbeb00b",
     "void-runner/meridian-interior-kit.js": "8ba96cf08df03ca3ae29397f5f71cbb20f4402195c6686ff120320ec81d1f846",
     "void-runner/meridian-interior.js": "a0689f98ce5713e84c4fd36d9ee5147a790837838dca04ca98b1fbc449354b1b",

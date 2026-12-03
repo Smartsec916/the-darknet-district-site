@@ -19,7 +19,7 @@ const w=makeWorld({fox:{uid:'uid-fox',model:'district-resident',handle:'Neon_Fox
    await page.addInitScript(([q,t])=>{if(!sessionStorage.getItem('seeded')){localStorage.setItem('void-runner-graphics-v1',JSON.stringify({quality:q}));localStorage.setItem('tdd-dev-mp-token',t);sessionStorage.setItem('seeded','1');}},[tier,acct.token]);
    await page.goto(`${base}/void-runner.html?hub=ws://127.0.0.1:${hub.port}`);await page.waitForFunction(()=>window.VoidStartup?.started,null,{timeout:120000});
    return {ctx,page};}
-  const toDistrict=async page=>{await page.click('[data-action=menu-campaign]');await page.click('[data-action=menu-new]');const c=page.locator('[data-action=menu-new-confirm]');if(await c.count())await c.click();
+  const toDistrict=async page=>{await page.click('[data-action=menu-new]');const c=page.locator('[data-action=menu-new-confirm]');if(await c.count())await c.click();
    await page.waitForFunction(()=>mode==='pod-waking'&&walker,null,{timeout:120000});await page.evaluate(()=>{state.story.flags.appearanceOffered=true;});await page.waitForSelector('#pod-wake:not([hidden])');await page.keyboard.press('KeyE');
    await page.waitForFunction(()=>mode==='walking'&&walker&&VoidAssets.pending===0,null,{timeout:120000});};
   const status=page=>page.evaluate(()=>document.getElementById('multiplayer-status')?.textContent);

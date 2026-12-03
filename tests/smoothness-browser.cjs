@@ -16,7 +16,7 @@ const base=process.env.SITE_TEST_URL||'http://127.0.0.1:5187',tier=process.argv[
  // a returning player: the crowd figures are in the offline cache (the service worker keeps them after a first visit)
  const crowd=fs.readdirSync(path.join(__dirname,'../void-runner/assets/models/crowd')).filter(f=>f.endsWith('.glb')).map(f=>'void-runner/assets/models/crowd/'+f);
  await page.evaluate(async fl=>{const c=await caches.open('smoothness-test');await c.addAll(fl.map(f=>new URL(f,document.baseURI).href));},crowd);
- await page.click('[data-action=menu-campaign]');await page.click('[data-action=menu-new]');const c=page.locator('[data-action=menu-new-confirm]');if(await c.count())await c.click();
+ await page.click('[data-action=menu-new]');const c=page.locator('[data-action=menu-new-confirm]');if(await c.count())await c.click();
  await page.waitForSelector('#character-creator.on');await page.waitForFunction(()=>!document.querySelector('[data-cc=confirm]').disabled);await page.locator('[data-cc=confirm]').click();
  await page.waitForFunction(()=>mode==='pod-waking'&&walker);await page.waitForTimeout(3000);await page.keyboard.press('KeyE');await page.waitForFunction(()=>mode==='walking');
  // count shader programs as they are made

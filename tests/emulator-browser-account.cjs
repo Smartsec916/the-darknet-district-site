@@ -641,7 +641,7 @@ async function main(){
         await page.waitForFunction(({uid,model})=>window.VoidAccount?.user?.uid===uid&&VoidAccount.profileReady&&VoidAccount.character?.model===model,who,{timeout:60000});
         assert(s.apiCalls.slice(accountsBefore).some(x=>x.path==='/api/void-runner/account'&&x.status===200),'game page must restore the real account through HTTP');
         assert.equal(await page.evaluate(()=>localStorage.getItem('tdd-dev-mp-token')),null,'no substitute hub token');
-        await page.click('[data-action=menu-campaign]');await page.click('[data-action=menu-new]');
+        await page.click('[data-action=menu-new]');
         const confirm=page.locator('[data-action=menu-new-confirm]');if(await confirm.count())await confirm.click();
         await page.waitForFunction(()=>mode==='pod-waking'&&walker,null,{timeout:120000});
         await page.evaluate(()=>{state.story.flags.appearanceOffered=true;}); // same fixture setup as multiplayer-browser.cjs; character is already stored by the real API

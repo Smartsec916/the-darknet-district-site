@@ -26,7 +26,7 @@ const OLD_SAVE=JSON.stringify(old);
   assert.deepEqual(errs,[]);await ctx.close();}
  // 2. A new campaign wakes in a pod, then exits to the room without a ship, missions or pistol.
  {const ctx=await b.newContext({viewport:{width:1000,height:600}}),{pg,errs}=await open(ctx);
-  await pg.click('[data-action=menu-campaign]');await pg.click('[data-action=menu-new]');await pg.waitForTimeout(1500);const c=await pg.$('[data-action=menu-new-confirm]');if(c)await c.click();
+  await pg.click('[data-action=menu-new]');await pg.waitForTimeout(1500);const c=await pg.$('[data-action=menu-new-confirm]');if(c)await c.click();
   await pg.waitForFunction(()=>mode==='pod-waking'&&walker&&walkingLocation,null,{timeout:900000});
   const r=await pg.evaluate(()=>({area:walkingLocation.area,flags:{area:state.story.flags.area,pool:state.story.flags.missionPool,ship:state.story.flags.shipAccess,pod:state.story.flags.podWakePending},hasShip:VoidShips.hasShip(state),missions:VoidMissions.all(state,C).length,weapon:state.progression.personal.weapon,local:VoidNeoChinatown.toWorld(walker.x,walker.z)}));
   console.log(tier,'new campaign',JSON.stringify(r));
@@ -51,7 +51,7 @@ const OLD_SAVE=JSON.stringify(old);
  {const ctx=await b.newContext({viewport:{width:1000,height:600}}),pg=await ctx.newPage(),errs=[];pg.on('pageerror',e=>errs.push(e.message));
   await pg.route('**/api/**',r=>r.fulfill({status:503,body:'{}'}));await pg.route(/firebase|gstatic|googleapis/,r=>r.abort());
   await pg.goto(BASE+'/void-runner.html?visit=darknet-district&v=1');await pg.waitForFunction(()=>window.VoidStartup?.started,null,{timeout:120000});await pg.waitForTimeout(1500);
-  const r=await pg.evaluate(()=>({guest:typeof VoidGuest,share:typeof VoidShare,mode,menu:!!document.querySelector('[data-action=menu-campaign]'),chip:!!document.getElementById('guest-chip')}));
+  const r=await pg.evaluate(()=>({guest:typeof VoidGuest,share:typeof VoidShare,mode,menu:!!document.querySelector('[data-action=menu-new]'),chip:!!document.getElementById('guest-chip')}));
   console.log(tier,'old share link',JSON.stringify(r));assert.equal(r.guest,'undefined');assert.equal(r.share,'undefined');assert.equal(r.menu,true,'the normal main menu is shown');assert.equal(r.chip,false);assert.notEqual(r.mode,'walking','no jump into a place');
   assert.deepEqual(errs,[]);await ctx.close();}
  // 3. The regular mobile site (the live homepage, unchanged): no redirect, no 3D scripts or models fetched, navigation present, and no entrance button yet.

@@ -32,7 +32,7 @@ function serve(){const types={'.js':'text/javascript','.css':'text/css','.html':
   const frontOf=async(name,pos,yaw,off=0,dist=2.6,pitch=.16)=>{const a=yaw+off,x=pos[0]+Math.sin(a)*dist,z=pos[1]+Math.cos(a)*dist;await at(x,z,Math.atan2(pos[0]-x,pos[1]-z),pitch);await shot(name,2200);};
   // 1. the character creator (a new campaign opens it before the pod): every base, then a colour version and a clothing colour
   if(!before&&!process.env.NO_CREATOR){
-   await page.click('[data-action=menu-campaign]');await page.click('[data-action=menu-new]');const confirm=page.locator('[data-action=menu-new-confirm]');if(await confirm.count())await confirm.click();
+   await page.click('[data-action=menu-new]');const confirm=page.locator('[data-action=menu-new-confirm]');if(await confirm.count())await confirm.click();
    await page.waitForSelector('#character-creator.on',{timeout:300000});const ready=()=>page.waitForFunction(()=>!document.querySelector('[data-cc=confirm]')?.disabled,null,{timeout:300000});await ready();
    const click=async(k,v)=>{await page.click(`[data-cc="${k}"][data-v="${v}"]`);await page.waitForTimeout(300);await ready();await page.waitForTimeout(1200);};
    for(const [base,look] of [['female','street-casual-f'],['female','street-office-f'],['female','street-merc'],['male','street-casual-m'],['male','street-office-m'],['male','street-hacker']]){

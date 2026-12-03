@@ -58,7 +58,7 @@ const gated = async page => ({ landing: await page.locator('#tdd-gate').count(),
     await page.waitForFunction(() => window.VoidStartup && window.VoidStartup.started, null, { timeout: 240000 });
     assert.equal(await page.locator('#tdd-gate').count(), 0); assert.ok(requests.some(p => /void-runner\/bootstrap\.js$/.test(p)));
     const order = requests.filter(p => /void-runner\/(cache|network|loading|game|bootstrap)\.js$/.test(p)).map(p => p.split('/').pop()); assert.deepEqual(order.filter((x, i) => order.indexOf(x) === i).slice(0, 3), ['cache.js', 'network.js', 'loading.js']);
-    assert.ok(await page.locator('[data-action=menu-campaign]').count() > 0, 'the main menu is there');
+    assert.ok(await page.locator('[data-action=menu-new]').count() > 0, 'the main menu is there');
     assert.deepEqual(errors.filter(e => !/Failed to load resource|net::ERR/.test(e)), []); await page.screenshot({ path: path.join(out, 'desktop-menu.png') }); await ctx.close();
   });
   await check('a narrow desktop window is still a desktop (the window width does not decide)', async () => {
