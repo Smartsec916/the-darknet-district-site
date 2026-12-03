@@ -15,7 +15,14 @@ function receiptContract(adapter){
   if(!valid(s)||!proof||typeof proof!=='object'||used.has(proof))return null;
   const frozen=Object.freeze({...s});let t;
   try{t=adapter.now();if(!Number.isFinite(t)||adapter.ownsProof(frozen,proof)!==true||!verified(frozen))return null;}catch{return null;}
-  const k=key(frozen);if(pending.has(k))return null;
+  const k=key(frozen),prior=pending.get(k);
+  if(prior){
+   // An unconsumed receipt must not strand an actor after expiry. Only a
+   // newly owned, currently verified proof may replace the expired record.
+   if(t<prior.issued){pending.delete(k);return null;}
+   if(t<prior.expires)return null;
+   pending.delete(k);
+  }
   const token=Object.freeze({});used.add(proof);pending.set(k,{token,state:frozen,issued:t,expires:t+1000});return token;
  }
  function consume(token,want){
@@ -32,9 +39,9 @@ function receiptContract(adapter){
 }
 function fixture(){
  const state={scope:'pilot-a',actor:'iris',generation:1,leg:0,link:'gate:north:foot-w',from:'oldtown',to:'avenue',sourceIdentity:{},sourceController:{},destinationIdentity:{},destinationController:{}};
- const proof={};let time=0,allowed=true,scanned=true,arrived=true;
- const ledger=receiptContract({now:()=>time,eligible:()=>allowed,sourceComplete:()=>scanned,destinationArrived:()=>arrived,ownsProof:(s,p)=>p===proof&&s.sourceIdentity===state.sourceIdentity&&s.sourceController===state.sourceController});
- return {state,proof,ledger,issue:()=>ledger.issue(state,proof),advance:v=>{time+=v;},allow:v=>{allowed=v;},scan:v=>{scanned=v;},arrival:v=>{arrived=v;}};
+ const proof={},owned=new WeakSet([proof]);let time=0,allowed=true,scanned=true,arrived=true;
+ const ledger=receiptContract({now:()=>time,eligible:()=>allowed,sourceComplete:()=>scanned,destinationArrived:()=>arrived,ownsProof:(s,p)=>owned.has(p)&&s.sourceIdentity===state.sourceIdentity&&s.sourceController===state.sourceController});
+ return {state,proof,ledger,freshProof:()=>{const p={};owned.add(p);return p;},issue:()=>ledger.issue(state,proof),advance:v=>{time+=v;},allow:v=>{allowed=v;},scan:v=>{scanned=v;},arrival:v=>{arrived=v;}};
 }
 test('receipt requires owned source proof and verified destination arrival; consumes once',()=>{
  const f=fixture();f.scan(false);assert.equal(f.issue(),null);f.scan(true);f.arrival(false);assert.equal(f.issue(),null);f.arrival(true);
@@ -66,3 +73,21 @@ for(const failure of ['expiry','clock rollback','mission preemption','lost sourc
   f.allow(true);f.scan(true);f.arrival(true);assert.equal(f.ledger.consume(t,f.state),false);assert.equal(f.issue(),null);
  });
 }
+
+// A new physical crossing may recover from a receipt abandoned by a disposed
+// destination scene. Old tokens must not invalidate the replacement.
+test('expired unconsumed receipt permits only fresh owned proof and cannot spend its replacement',()=>{
+ const f=fixture(),old=f.issue(),fresh=f.freshProof();assert.ok(old);
+ assert.equal(f.ledger.issue(f.state,fresh),null);
+ f.advance(1000);assert.equal(f.ledger.issue(f.state,{}),null);
+ assert.equal(f.issue(),null);f.arrival(false);assert.equal(f.ledger.issue(f.state,fresh),null);
+ f.arrival(true);const next=f.ledger.issue(f.state,fresh);assert.ok(next);
+ assert.equal(f.ledger.consume(old,f.state),false);assert.equal(f.ledger.consume(next,f.state),true);
+ assert.equal(f.ledger.issue(f.state,fresh),null);
+});
+test('clock rollback during replacement invalidates old receipt and refuses new issuance',()=>{
+ const f=fixture(),old=f.issue(),fresh=f.freshProof();assert.ok(old);
+ f.advance(-1);assert.equal(f.ledger.issue(f.state,fresh),null);
+ f.advance(1);assert.equal(f.ledger.consume(old,f.state),false);
+ const next=f.ledger.issue(f.state,fresh);assert.ok(next);assert.equal(f.ledger.consume(next,f.state),true);
+});
