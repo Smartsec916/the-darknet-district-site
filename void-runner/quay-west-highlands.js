@@ -66,7 +66,7 @@
   const arrays=[],buildings=[],crew=[];
   for(let row=0;row<3;row++)for(let col=0;col<8;col++)arrays.push({s:3880+col*14,side:20+row*13});
   for(const [s,side,w,d] of [[4168,49,14,18],[4200,34,11,20],[4216,64,10,14]])buildings.push({s,side,w,d});
-  for(const [index,model] of [[0,'vesper-mechanic'],[3,'communion-worker'],[13,'vesper-mechanic']]){
+  for(const [index,model] of [[0,'vesper-mechanic'],[3,'vesper-mechanic'],[13,'vesper-mechanic']]){
    const p=arrays[index];crew.push({s:p.s-3.6,side:p.side-3.05,model});
   }
   const box=(s,side,w,d)=>{const p=at(s,side);return {position:[p.x,1.1,p.z],size:[w,2.2,d]};};

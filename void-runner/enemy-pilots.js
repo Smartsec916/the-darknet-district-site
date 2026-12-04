@@ -3,10 +3,11 @@
  const M=typeof module!=='undefined'?require('./cockpit-math.js'):root.VoidCockpitMath;
  const missiles=typeof module!=='undefined'?require('./missiles.js'):root.VoidMissiles;
  const tiers={
-  rookie:{reaction:.8,accuracy:.55,lead:.15,turn:.65,speed:21,acceleration:8,armor:10,damage:.65,fireInterval:2.3,evasion:.3,range:65,reposition:3.2,defensive:2,missileAvoidance:.3,fireCone:.82,lockTime:3.5},
-  trained:{reaction:.4,accuracy:.78,lead:.6,turn:1.0,speed:26,acceleration:12,armor:16,damage:.9,fireInterval:1.65,evasion:.65,range:55,reposition:2.5,defensive:2.5,missileAvoidance:.7,fireCone:.88,lockTime:2.8},
-  elite:{reaction:.18,accuracy:.94,lead:.95,turn:1.38,speed:31,acceleration:17,armor:24,damage:1.15,fireInterval:1.15,evasion:1,range:48,reposition:1.8,defensive:3,missileAvoidance:1,fireCone:.92,lockTime:2.1}
+  rookie:{reaction:.8,accuracy:.55,lead:.15,turn:.65,speed:21,acceleration:8,damage:.65,fireInterval:2.3,evasion:.3,range:65,reposition:3.2,defensive:2,missileAvoidance:.3,fireCone:.82,lockTime:3.5},
+  trained:{reaction:.4,accuracy:.78,lead:.6,turn:1.0,speed:26,acceleration:12,damage:.9,fireInterval:1.65,evasion:.65,range:55,reposition:2.5,defensive:2.5,missileAvoidance:.7,fireCone:.88,lockTime:2.8},
+  elite:{reaction:.18,accuracy:.94,lead:.95,turn:1.38,speed:31,acceleration:17,damage:1.15,fireInterval:1.15,evasion:1,range:48,reposition:1.8,defensive:3,missileAvoidance:1,fireCone:.92,lockTime:2.1}
  };
+ for(const [name,tier] of Object.entries(tiers))Object.defineProperty(tier,'armor',{enumerable:true,get:()=>(typeof module!=='undefined'?require('./balance.js').values:root.VOID_BALANCE)[name+'Armor']});
  function interceptTime(relative,targetVelocity,projectileSpeed){
   const a=M.dot(targetVelocity,targetVelocity)-projectileSpeed**2;
   const b=2*M.dot(relative,targetVelocity),c=M.dot(relative,relative);

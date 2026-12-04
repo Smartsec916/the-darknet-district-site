@@ -137,6 +137,7 @@
  const interactions=()=>[
   ...(freightRoad()?[freightRoad().entrance,freightRoad().railway.cityOutbound]:[]),
   {id:'board',label:'BOARD YOUR SHIP',position:[-2,1.7,-432],action:'board',range:3.5,when:{notFlags:{shipAccess:'none'}}},
+  {id:'plugplay-nia',character:'nia',label:'TALK TO NIA',position:[club().east.NIA.x,1.7,club().east.NIA.z],action:'plugplay-nia',range:2.35},
   {id:receiver.id,character:receiver.id,label:'SPEAK TO IVO RUSK',position:[receiver.x,1.5,receiver.z],action:'quay-receive',range:2.7},
   ...TERMINAL_AT.map((t,i)=>({id:'quay-terminal-'+i,label:'ACCESS BERTH TERMINAL',position:[t.x-1.3,1.7,t.z],action:'quay-terminal',berth:i,range:2.6})),
   {id:'quay-train-pad',label:'BOARD TO LOW QUAY',position:ramps.prompt(ramps.pad),boardingWaypoint:ramps.waypoint(ramps.pad),action:'quay-train',at:'pad',range:3.2},
@@ -479,9 +480,20 @@
     console.warn('[Low Quay] Warehouse receiver:',error);
    }finally{receiverLoading=false;}
   }
+  const story=root.VoidQuayStoryFreight,nia=club().east.NIA;
+  let niaPending=false,niaRetry=0;
+  function showNia(){
+   if(niaPending||Date.now()<niaRetry||root.VoidLowQuayClub?.state?.rehearsal)return;
+   niaPending=true;story.actor(scene,parent,'plugplay-nia','assets/models/crowd/plugplay-nia.vrpak',nia.x,CITY_Y,nia.z,nia.yaw,/Waiting$/i).catch(()=>{niaPending=false;niaRetry=Date.now()+10000;});
+  }
   const rules=root.VoidVehicleRules;
   if(rules)root.VoidVehicle?.configure?.('planet-low-quay',{
-   spots:rigSpots().map(s=>({...s,model:rules.RIG_MODEL,spec:rules.RIG_SPEC})),
+   spots:[],extraSpots:()=>rigSpots().flatMap((s,i)=>{
+    const base={...s,id:String(i),model:rules.RIG_MODEL,spec:rules.RIG_SPEC};
+    if(i!==0||!story.stage(state)||story.stage(state)==='done')return [base];
+    const park=story.parked(state);if(park&&park.id!==story.city)return [];
+    return [{...base,...(park||{}),id:story.rig,decorate:(made)=>story.deck(scene,made.root,state)}];
+   }),
    inBounds:yardBounds,renderOffset:(x,z)=>CITY_Y-groundHeight(z,x)
   });
   const aptDoors=root.VoidApartments?.streetDoorsBuild?.({scene,parent,quality,quarter:ID,elevation:CITY_Y});
@@ -570,6 +582,7 @@
     const remaining=ride?(ride.dur-ride.t)+(trainStop===stop?0:35):commuting?(17-(clock-commuting.start))+(commuting.to===stop?0:35):departure-clock+(docked?0:17);
     draw(docked,remaining);
    }
+   if(Math.hypot(wx-nia.x,wz-nia.z)<30)showNia();
    if(Math.hypot(wx-receiver.x,wz-receiver.z)<55)void showReceiver();
    city?.tick?.(time,{x:wx,z:wz});
    aptDoors?.tick(apartmentTick===null?0:Math.min(.1,Math.max(0,time-apartmentTick)));apartmentTick=time;
@@ -580,6 +593,7 @@
  }
  if(typeof document!=='undefined'){const wait=setInterval(()=>{if(typeof VoidInteractions==='undefined'||!VoidInteractions.register||typeof announce==='undefined')return;clearInterval(wait);
   VoidInteractions.register('quay-terminal',({item,resume})=>{const live=api.live;const p=live?live.callShip(item.berth):plan({shipAccess:state?.story?.flags?.shipAccess,at:HOME_BERTH,target:item.berth});announce((p||{message:MESSAGES.calling}).message);resume();});
+  VoidInteractions.register('plugplay-nia',({resume})=>resume());
   VoidInteractions.register('quay-receive',({resume})=>{announce('Ivo Rusk · Warehouse 01 receiving');resume();});
   VoidInteractions.register('quay-train',({item,resume})=>{const live=api.live;live?.ride(item.at);resume();});},300);}
  if(node)module.exports=api;else root.VoidLowQuay=api;
