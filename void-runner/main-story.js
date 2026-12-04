@@ -164,10 +164,10 @@
    {id:'download',kind:'collect',evidence:'br-letters',apt:'veyra',mod:'office',object:'manager-pc',unseen:true,label:'Download internal communications (COPY TO V1).'},
    {id:'documents',kind:'collect',evidence:'br-induction',apt:'veyra',mod:'office',object:'manager-pc',unseen:true,label:'Locate the investment agreement and supporting documentation (COPY TO V1).'},
    // (the owner, 21 Nov 2026) seen on the way out: a guard shouts, a few seconds to get out of sight, then the guards open fire (mission-mechanics.js spottedStep)
-   {id:'leave',kind:'apt-leave',apt:'veyra',unseen:true,onSpotted:'alarm',label:'Leave without raising an alarm.'},
-   {id:'admin-call',kind:'call',via:'comms',label:'Take Admin\'s call.',say:[A('I had Fish look into those other companies.'),A('Almost every one of their founders has been involved in some kind of public scandal shortly after receiving funding.'),A('That\'s a hell of a coincidence.')]},
-   {id:'iris-call',kind:'call',via:'comms',delay:4,label:'Take Iris\'s call.',say:[IRIS('The induction document mentions a mandatory recording.'),IRIS('Whatever happens during this admission ceremony, Blackrock wants a permanent record of it.'),IRIS('If we can find out where they\'re recording it, we might finally understand what they\'re doing.')]},
-   {id:'admin-next',kind:'call',via:'comms',delay:4,label:'Take Admin\'s call.',say:[A('Sounds like Juno has another meeting scheduled. Let\'s see what we can learn from that.')]}],
+   {id:'leave',kind:'apt-leave',apt:'veyra',unseen:true,onSpotted:'alarm',label:'Escape to the street. Stay out of sight to avoid an alarm.'},
+   {id:'admin-call',kind:'call',via:'comms',label:'Receive Admin\'s call on the V1.',say:[A('I had Fish look into those other companies.'),A('Almost every one of their founders has been involved in some kind of public scandal shortly after receiving funding.'),A('That\'s a hell of a coincidence.')]},
+   {id:'iris-call',kind:'call',via:'comms',delay:4,label:'Receive Iris\'s call on the V1.',say:[IRIS('The induction document mentions a mandatory recording.'),IRIS('Whatever happens during this admission ceremony, Blackrock wants a permanent record of it.'),IRIS('If we can find out where they\'re recording it, we might finally understand what they\'re doing.')]},
+   {id:'admin-next',kind:'call',via:'comms',delay:4,label:'Receive Admin\'s call on the V1.',say:[A('Sounds like Juno has another meeting scheduled. Let\'s see what we can learn from that.')]}],
   ending:{npc:'',place:'',label:'',say:[]},choices:[],unlocks:[{kind:'evidence',id:'br-portfolio',when:'documents'}]};
  // The associate's walk in Far South: up the tunnel stairs in the west yard (ncz-backalleys.js under-farsouth), along the west back alley, out onto Main Street to No. 166's back entrance
  const FS_ROUTE=[[36.2,-187.5],[37.5,-186],[37.5,-172.5],[48,-172.5],[52.6,-171.4],[52.6,-166.3]];

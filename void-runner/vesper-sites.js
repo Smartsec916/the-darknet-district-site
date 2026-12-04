@@ -115,14 +115,14 @@
   // ---- the cage ride ----
   const cageState=()=>state.find(st=>st.s.cage);
   function startRide(dir){const st=cageState();if(!st||api.ride||st.phase!=='ready')return false;const from=level,to=level+dir;if(!LEVELS.some(v=>v.level===to))return false;
-   if(dir>0)loadDeep(st);api.ride={st,from,to,y:st.s.y+levelY(from),target:st.s.y+levelY(to),v:0,dir:dir>0?-1:1,waited:0};try{root.VoidAudio?.event?.('door');}catch{}return true;}
+   if(dir>0)loadDeep(st);api.ride={st,from,to,y:st.s.y+levelY(from),target:st.s.y+levelY(to),v:0,dir:dir>0?-1:1,waited:0};try{root.VoidAudio?.eventAt?.('door',{x:st.s.cage[0],y:api.ride.y+1,z:st.s.cage[1]});}catch{}return true;}
   // one frame of the ride: the walker stands in the cage (no walking), the cage moves; returns true while riding
   api.rideStep=function(p,dt){const r=api.ride;if(!r)return false;dt=Math.max(0,Math.min(.1,dt||0));const st=r.st,[cx,cz]=st.s.cage,deepReady=st.deep.phase==='ready'||r.to===0;
    rideAdvance(r,dt,deepReady);
    if(st.cage)st.cage.position.y=r.y-st.s.y;p.x=cx;p.z=cz;p.vx=p.vz=0;p.y=r.y+(p.eye||1.68);
    // the land above: hidden deep down, shown again before the cage reaches the adit
    const deepDown=r.y<st.s.y-20;if(terrain)terrain.hidden=deepDown;
-   if(Math.abs(r.target-r.y)<.005&&deepReady){setLevel(r.to);api.ride=null;try{root.VoidAudio?.event?.('door');}catch{}}
+   if(Math.abs(r.target-r.y)<.005&&deepReady){setLevel(r.to);api.ride=null;try{root.VoidAudio?.eventAt?.('door',{x:cx,y:r.y+1,z:cz});}catch{}}
    return true;};
   if(typeof document!=='undefined'){const wait=setInterval(()=>{if(typeof VoidInteractions==='undefined'||!VoidInteractions.register)return;clearInterval(wait);
    VoidInteractions.register('vesper-mine-cage',({item})=>{if(!startRide(item.dir||1)&&cageState()?.deep.phase==='failed')try{announce('The cage does not move.');}catch{}});},300);}

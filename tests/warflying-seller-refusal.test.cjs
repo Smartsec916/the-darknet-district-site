@@ -13,7 +13,7 @@ test('a city refusal survives reload and quarter changes until another main miss
   VoidFactionAsk(lines,choices){offers++;choices.find(c=>c.label==='NO THANKS').run();}
  };
  vm.runInNewContext(source,game);
- const approach=async()=>{for(let i=0;i<10;i++){game.VoidWarFlyingSellers.tick(1);await Promise.resolve();}};
+ const approach=async()=>{const start=game.walker.x;for(let i=0;i<210;i++){game.walker.x=start+i*.1;game.VoidWarFlyingSellers.tick(.25);await Promise.resolve();}};
  await approach();assert.equal(offers,1);
  game.state=JSON.parse(JSON.stringify(state));vm.runInNewContext(source,game);
  game.state.universe.missions.side={completed:true};
@@ -27,4 +27,21 @@ test('a city refusal survives reload and quarter changes until another main miss
  game.state.story.flags.br_doors=true;
  await approach();assert.equal(offers,2);
  await approach();assert.equal(offers,2);
+});
+
+test('standing still, entering a doorway or taking part in an encounter cannot bank walking time',()=>{
+ const tick=require('../void-runner/warflying-sellers.js').approachClock(),player={x:0,z:0};
+ const frames=(n,step,blocked=false)=>{
+  let ready=false;
+  for(let i=0;i<n;i++){player.x+=step;ready=tick('oldtown',3,blocked,player,.25);}
+  return ready;
+ };
+ assert.equal(frames(240,.1,true),false);
+ assert.equal(frames(240,0),false);
+ assert.equal(frames(179,.1),false);
+ assert.equal(frames(2,.1),true);
+ assert.equal(frames(1,10),false);
+ assert.equal(frames(181,.1),true);
+ assert.equal(frames(1,0,true),false);
+ assert.equal(frames(179,.1),false);
 });

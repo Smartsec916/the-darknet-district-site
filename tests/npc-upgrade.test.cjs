@@ -9,8 +9,8 @@ const glb=f=>{const b=fs.readFileSync(f),n=b.readUInt32LE(12);return {size:b.len
 const seeded=s=>()=>(s=(s*16807)%2147483647)/2147483647;
 const STREET=Object.keys(C.street);
 
-test('31 street figures: concepts 1-24 without the monk (#18), the two creator bases 26 and 27, and the six cyberpunk figures 28-33 (19 Nov 2026)',()=>{
- assert.equal(STREET.length,31);assert.deepEqual(STREET.map(l=>C.street[l].n).sort((a,b)=>a-b),[...Array.from({length:24},(_,i)=>i+1).filter(n=>n!==18),26,27,28,29,30,31,32,33]);
+test('30 street figures: concepts 1-24 without the Tourist (#16) or monk (#18), the two creator bases 26 and 27, and the six cyberpunk figures 28-33 (19 Nov 2026)',()=>{
+ assert.equal(STREET.length,30);assert.ok(!STREET.includes('npc-tourist'));assert.deepEqual(STREET.map(l=>C.street[l].n).sort((a,b)=>a-b),[...Array.from({length:24},(_,i)=>i+1).filter(n=>n!==16&&n!==18),26,27,28,29,30,31,32,33]);
  for(const l of STREET){assert.match(l,/^npc-[a-z-]+$/);assert.ok(['f','m'].includes(C.street[l].sex),l);assert.ok(C.street[l].roles.length,l);}
 });
 test('every street figure file is rigged on the 24-joint skeleton, about 30k triangles, JPEG maps, under 5 MB, and carries exactly its clips',()=>{

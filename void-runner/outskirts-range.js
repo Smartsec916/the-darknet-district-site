@@ -37,6 +37,7 @@
    if(typeof mode==='undefined'||mode!=='walking'||(typeof speech!=='undefined'&&speech)||!walker||walkingLocation?.quarter!==quarter||!state?.story?.flags||root.VoidPersonalDevice?.isOpen||document.querySelector('dialog[open]'))return;
    const flags=state.story.flags,second=quarter==='outskirts';
    const leading=second&&flags.rangeLookout==='leading';
+   if(root.VoidEncounterGame?.active||(!leading&&!root.VoidWarFlyingSellers?.canApproach()))return;
    if(second?!leading&&!['met','invited'].includes(flags.rangeLookout):!root.VoidWarFlyingSellers?.lookoutDue(state,root.VoidMainStory.NUMBERS)||!['avenue','oldtown','main','far-south'].includes(quarter))return;
    if(!actor){
     const points=[0,.45,-.45,.85,-.85].map(offset=>{const angle=walker.yaw+offset;return [4*Math.sin(angle),4*Math.cos(angle)];});
@@ -45,7 +46,7 @@
     if(second){const p=residents?.people.find(p=>p.id===who);if(!p?.node)return;actor=p.node;animation=p.anim;}
     else{if(!requested){requested=true;Promise.resolve(root.VoidCharacterAssembler?.ensureLook(look,scene)).catch(()=>{requested=false;});}
      actor=instance('crowd:'+look,parent);if(!actor)return;owned=true;root.VoidCrowd.dress(actor,look,who,'worn');animation=root.VoidCrowd.animate(actor,look,'walk');}
-    actor.position.set(walker.x+free[0],(walker.y??1.68)-(walker.eye??1.68),walker.z+free[1]);actor.setEnabled(true);
+    actor.metadata={...actor.metadata,character:who};actor.position.set(walker.x+free[0],(walker.y??1.68)-(walker.eye??1.68),walker.z+free[1]);actor.setEnabled(true);
    }
    if(leading){escort(dt);return;}
    const p=actor.position,dx=walker.x-p.x,dz=walker.z-p.z,d=Math.hypot(dx,dz);actor.rotation.y=Math.atan2(dx,dz);
@@ -56,7 +57,7 @@
    if(d>.01&&(-(dx*Math.sin(walker.yaw)+dz*Math.cos(walker.yaw))/d<.75||VoidExplorer.blocked((p.x+walker.x)/2,(p.z+walker.z)/2,walkingLocation)))return;
    characters[who]={name:'Salvage lookout',role:'THE OUTSKIRTS'};animation?.play('talk');
    const finish=()=>{animation?.play('idle');resumeWalking();};
-   if(!second){say('city',()=>{flags.rangeLookoutCityCount=root.VoidWarFlyingSellers.completedMain(state,root.VoidMainStory.NUMBERS).length;remember('met');finish();});return;}
+   if(!second){say('city',()=>{flags.rangeLookoutCityCount=root.VoidWarFlyingSellers.completedMain(state,root.VoidMainStory.NUMBERS).length;remember('met');finish();if(typeof announce==='function')announce('Shooting range · Reach the Outskirts through Far South Gate.');});return;}
    const respond=(pool,stage)=>say(pool,()=>{remember(stage);finish();});
    root.VoidFactionAsk([{who,text:pick('outskirts')}],[
     {label:'Follow the lookout',run:()=>respond('accept','leading')},

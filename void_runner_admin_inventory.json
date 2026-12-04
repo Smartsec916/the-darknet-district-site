@@ -1889,7 +1889,6 @@
       "npc-switchback",
       "npc-tacta",
       "npc-tavi",
-      "npc-tourist",
       "npc-vanta-rose",
       "npc-vendor",
       "npc-veteran",
@@ -4092,37 +4091,6 @@
           "npc-tavi/floor-cross-up-hi",
           "npc-tavi/floor-knees-down-hi",
           "npc-tavi/floor-knees-up-hi",
-          "npc-tourist/idle",
-          "npc-tourist/talk",
-          "npc-tourist/walk",
-          "npc-tourist/look",
-          "npc-tourist/watch",
-          "npc-tourist/sit",
-          "npc-tourist/smoke",
-          "npc-tourist/drink",
-          "npc-tourist/laugh",
-          "npc-tourist/shrug",
-          "npc-tourist/sit-enter",
-          "npc-tourist/sit-exit",
-          "npc-tourist/sit-talk",
-          "npc-tourist/interact",
-          "npc-tourist/drunk-walk",
-          "npc-tourist/drunk-idle",
-          "npc-tourist/drunk-sway",
-          "npc-tourist/dance",
-          "npc-tourist/floor-kneel",
-          "npc-tourist/floor-cross",
-          "npc-tourist/floor-knees",
-          "npc-tourist/floor-kneel-down",
-          "npc-tourist/floor-kneel-up",
-          "npc-tourist/floor-cross-down",
-          "npc-tourist/floor-cross-up",
-          "npc-tourist/floor-knees-down",
-          "npc-tourist/floor-knees-up",
-          "npc-tourist/floor-cross-down-hi",
-          "npc-tourist/floor-cross-up-hi",
-          "npc-tourist/floor-knees-down-hi",
-          "npc-tourist/floor-knees-up-hi",
           "npc-vendor/idle",
           "npc-vendor/talk",
           "npc-vendor/walk",
@@ -6824,37 +6792,6 @@
           "npc-tavi/floor-cross-up-hi",
           "npc-tavi/floor-knees-down-hi",
           "npc-tavi/floor-knees-up-hi",
-          "npc-tourist/idle",
-          "npc-tourist/talk",
-          "npc-tourist/walk",
-          "npc-tourist/look",
-          "npc-tourist/watch",
-          "npc-tourist/sit",
-          "npc-tourist/smoke",
-          "npc-tourist/drink",
-          "npc-tourist/laugh",
-          "npc-tourist/shrug",
-          "npc-tourist/sit-enter",
-          "npc-tourist/sit-exit",
-          "npc-tourist/sit-talk",
-          "npc-tourist/interact",
-          "npc-tourist/drunk-walk",
-          "npc-tourist/drunk-idle",
-          "npc-tourist/drunk-sway",
-          "npc-tourist/dance",
-          "npc-tourist/floor-kneel",
-          "npc-tourist/floor-cross",
-          "npc-tourist/floor-knees",
-          "npc-tourist/floor-kneel-down",
-          "npc-tourist/floor-kneel-up",
-          "npc-tourist/floor-cross-down",
-          "npc-tourist/floor-cross-up",
-          "npc-tourist/floor-knees-down",
-          "npc-tourist/floor-knees-up",
-          "npc-tourist/floor-cross-down-hi",
-          "npc-tourist/floor-cross-up-hi",
-          "npc-tourist/floor-knees-down-hi",
-          "npc-tourist/floor-knees-up-hi",
           "npc-vendor/idle",
           "npc-vendor/talk",
           "npc-vendor/walk",
@@ -21034,18 +20971,6 @@
         "hair": false,
         "hats": []
       },
-      "npc-tourist": {
-        "licensed": false,
-        "street": false,
-        "whole": true,
-        "parts": [],
-        "colours": [
-          "*"
-        ],
-        "gear": null,
-        "hair": false,
-        "hats": []
-      },
       "npc-vanta-rose": {
         "licensed": false,
         "street": false,
@@ -21646,8 +21571,7 @@
             67,
             68,
             69,
-            70,
-            71
+            70
           ],
           "pathOnly": [
             "walk-on"
@@ -21832,7 +21756,7 @@
             ],
             "animationLists": [
               0,
-              72,
+              71,
               1,
               2,
               3,
@@ -21902,8 +21826,7 @@
               67,
               68,
               69,
-              70,
-              71
+              70
             ],
             "pathOnly": [
               "walk-on"
@@ -22104,7 +22027,7 @@
             9,
             10,
             11,
-            73,
+            72,
             13,
             14,
             15,
@@ -22162,8 +22085,7 @@
             67,
             68,
             69,
-            70,
-            71
+            70
           ],
           "pathOnly": [
             "walk-on"
@@ -22348,7 +22270,7 @@
             ],
             "animationLists": [
               0,
-              72,
+              71,
               1,
               2,
               3,
@@ -22360,7 +22282,7 @@
               9,
               10,
               11,
-              73,
+              72,
               13,
               14,
               15,
@@ -22418,8 +22340,7 @@
               67,
               68,
               69,
-              70,
-              71
+              70
             ],
             "pathOnly": [
               "walk-on"
@@ -22620,7 +22541,7 @@
             9,
             10,
             11,
-            73,
+            72,
             12,
             14,
             15,
@@ -22678,8 +22599,7 @@
             67,
             68,
             69,
-            70,
-            71
+            70
           ],
           "pathOnly": [
             "walk-on"
@@ -22864,7 +22784,7 @@
             ],
             "animationLists": [
               0,
-              72,
+              71,
               1,
               2,
               3,
@@ -22876,7 +22796,7 @@
               9,
               10,
               11,
-              73,
+              72,
               12,
               14,
               15,
@@ -22934,8 +22854,7 @@
               67,
               68,
               69,
-              70,
-              71
+              70
             ],
             "pathOnly": [
               "walk-on"
@@ -23136,7 +23055,7 @@
             9,
             10,
             11,
-            73,
+            72,
             12,
             13,
             15,
@@ -23194,8 +23113,7 @@
             67,
             68,
             69,
-            70,
-            71
+            70
           ],
           "pathOnly": [
             "walk-on"
@@ -23383,7 +23301,7 @@
             ],
             "animationLists": [
               0,
-              72,
+              71,
               1,
               2,
               3,
@@ -23395,7 +23313,7 @@
               9,
               10,
               11,
-              73,
+              72,
               12,
               13,
               15,
@@ -23453,8 +23371,7 @@
               67,
               68,
               69,
-              70,
-              71
+              70
             ],
             "pathOnly": [
               "walk-on"
@@ -23658,7 +23575,7 @@
             9,
             10,
             11,
-            73,
+            72,
             12,
             13,
             14,
@@ -23716,8 +23633,7 @@
             67,
             68,
             69,
-            70,
-            71
+            70
           ],
           "pathOnly": [
             "walk-on"
@@ -23902,7 +23818,7 @@
             ],
             "animationLists": [
               0,
-              72,
+              71,
               1,
               2,
               3,
@@ -23914,7 +23830,7 @@
               9,
               10,
               11,
-              73,
+              72,
               12,
               13,
               14,
@@ -23972,8 +23888,7 @@
               67,
               68,
               69,
-              70,
-              71
+              70
             ],
             "pathOnly": [
               "walk-on"
@@ -24174,7 +24089,7 @@
             9,
             10,
             11,
-            73,
+            72,
             12,
             13,
             14,
@@ -24232,8 +24147,7 @@
             67,
             68,
             69,
-            70,
-            71
+            70
           ],
           "pathOnly": [
             "walk-on"
@@ -24418,7 +24332,7 @@
             ],
             "animationLists": [
               0,
-              72,
+              71,
               1,
               2,
               3,
@@ -24430,7 +24344,7 @@
               9,
               10,
               11,
-              73,
+              72,
               12,
               13,
               14,
@@ -24488,8 +24402,7 @@
               67,
               68,
               69,
-              70,
-              71
+              70
             ],
             "pathOnly": [
               "walk-on"
@@ -24690,7 +24603,7 @@
             9,
             10,
             11,
-            73,
+            72,
             12,
             13,
             14,
@@ -24748,8 +24661,7 @@
             67,
             68,
             69,
-            70,
-            71
+            70
           ],
           "pathOnly": [
             "walk-on"
@@ -24934,7 +24846,7 @@
             ],
             "animationLists": [
               0,
-              72,
+              71,
               1,
               2,
               3,
@@ -24946,7 +24858,7 @@
               9,
               10,
               11,
-              73,
+              72,
               12,
               13,
               14,
@@ -25004,8 +24916,7 @@
               67,
               68,
               69,
-              70,
-              71
+              70
             ],
             "pathOnly": [
               "walk-on"
@@ -25206,7 +25117,7 @@
             9,
             10,
             11,
-            73,
+            72,
             12,
             13,
             14,
@@ -25264,8 +25175,7 @@
             67,
             68,
             69,
-            70,
-            71
+            70
           ],
           "pathOnly": [
             "walk-on"
@@ -25450,7 +25360,7 @@
             ],
             "animationLists": [
               0,
-              72,
+              71,
               1,
               2,
               3,
@@ -25462,7 +25372,7 @@
               9,
               10,
               11,
-              73,
+              72,
               12,
               13,
               14,
@@ -25520,8 +25430,7 @@
               67,
               68,
               69,
-              70,
-              71
+              70
             ],
             "pathOnly": [
               "walk-on"
@@ -25722,7 +25631,7 @@
             9,
             10,
             11,
-            73,
+            72,
             12,
             13,
             14,
@@ -25780,8 +25689,7 @@
             67,
             68,
             69,
-            70,
-            71
+            70
           ],
           "pathOnly": [
             "walk-on"
@@ -25966,7 +25874,7 @@
             ],
             "animationLists": [
               0,
-              72,
+              71,
               1,
               2,
               3,
@@ -25978,7 +25886,7 @@
               9,
               10,
               11,
-              73,
+              72,
               12,
               13,
               14,
@@ -26036,8 +25944,7 @@
               67,
               68,
               69,
-              70,
-              71
+              70
             ],
             "pathOnly": [
               "walk-on"
@@ -26238,7 +26145,7 @@
             9,
             10,
             11,
-            73,
+            72,
             12,
             13,
             14,
@@ -26296,8 +26203,7 @@
             67,
             68,
             69,
-            70,
-            71
+            70
           ],
           "pathOnly": [
             "walk-on"
@@ -26482,7 +26388,7 @@
             ],
             "animationLists": [
               0,
-              72,
+              71,
               1,
               2,
               3,
@@ -26494,7 +26400,7 @@
               9,
               10,
               11,
-              73,
+              72,
               12,
               13,
               14,
@@ -26552,8 +26458,7 @@
               67,
               68,
               69,
-              70,
-              71
+              70
             ],
             "pathOnly": [
               "walk-on"
@@ -26754,7 +26659,7 @@
             9,
             10,
             11,
-            73,
+            72,
             12,
             13,
             14,
@@ -26812,8 +26717,7 @@
             67,
             68,
             69,
-            70,
-            71
+            70
           ],
           "pathOnly": [
             "walk-on"
@@ -26998,7 +26902,7 @@
             ],
             "animationLists": [
               0,
-              72,
+              71,
               1,
               2,
               3,
@@ -27010,7 +26914,7 @@
               9,
               10,
               11,
-              73,
+              72,
               12,
               13,
               14,
@@ -27068,8 +26972,7 @@
               67,
               68,
               69,
-              70,
-              71
+              70
             ],
             "pathOnly": [
               "walk-on"
@@ -27270,7 +27173,7 @@
             9,
             10,
             11,
-            73,
+            72,
             12,
             13,
             14,
@@ -27328,8 +27231,7 @@
             67,
             68,
             69,
-            70,
-            71
+            70
           ],
           "pathOnly": [
             "walk-on"
@@ -27514,7 +27416,7 @@
             ],
             "animationLists": [
               0,
-              72,
+              71,
               1,
               2,
               3,
@@ -27526,7 +27428,7 @@
               9,
               10,
               11,
-              73,
+              72,
               12,
               13,
               14,
@@ -27584,8 +27486,7 @@
               67,
               68,
               69,
-              70,
-              71
+              70
             ],
             "pathOnly": [
               "walk-on"
@@ -27786,7 +27687,7 @@
             9,
             10,
             11,
-            73,
+            72,
             12,
             13,
             14,
@@ -27844,8 +27745,7 @@
             67,
             68,
             69,
-            70,
-            71
+            70
           ],
           "pathOnly": [
             "walk-on"
@@ -28030,7 +27930,7 @@
             ],
             "animationLists": [
               0,
-              72,
+              71,
               1,
               2,
               3,
@@ -28042,7 +27942,7 @@
               9,
               10,
               11,
-              73,
+              72,
               12,
               13,
               14,
@@ -28100,8 +28000,7 @@
               67,
               68,
               69,
-              70,
-              71
+              70
             ],
             "pathOnly": [
               "walk-on"
@@ -28302,7 +28201,7 @@
             9,
             10,
             11,
-            73,
+            72,
             12,
             13,
             14,
@@ -28360,8 +28259,7 @@
             67,
             68,
             69,
-            70,
-            71
+            70
           ],
           "pathOnly": [
             "walk-on"
@@ -28546,7 +28444,7 @@
             ],
             "animationLists": [
               0,
-              72,
+              71,
               1,
               2,
               3,
@@ -28558,7 +28456,7 @@
               9,
               10,
               11,
-              73,
+              72,
               12,
               13,
               14,
@@ -28616,8 +28514,7 @@
               67,
               68,
               69,
-              70,
-              71
+              70
             ],
             "pathOnly": [
               "walk-on"
@@ -28818,7 +28715,7 @@
             9,
             10,
             11,
-            73,
+            72,
             12,
             13,
             14,
@@ -28876,8 +28773,7 @@
             67,
             68,
             69,
-            70,
-            71
+            70
           ],
           "pathOnly": [
             "walk-on"
@@ -29062,7 +28958,7 @@
             ],
             "animationLists": [
               0,
-              72,
+              71,
               1,
               2,
               3,
@@ -29074,7 +28970,7 @@
               9,
               10,
               11,
-              73,
+              72,
               12,
               13,
               14,
@@ -29132,8 +29028,7 @@
               67,
               68,
               69,
-              70,
-              71
+              70
             ],
             "pathOnly": [
               "walk-on"
@@ -29334,7 +29229,7 @@
             9,
             10,
             11,
-            73,
+            72,
             12,
             13,
             14,
@@ -29392,8 +29287,7 @@
             67,
             68,
             69,
-            70,
-            71
+            70
           ],
           "pathOnly": [
             "walk-on"
@@ -29578,7 +29472,7 @@
             ],
             "animationLists": [
               0,
-              72,
+              71,
               1,
               2,
               3,
@@ -29590,7 +29484,7 @@
               9,
               10,
               11,
-              73,
+              72,
               12,
               13,
               14,
@@ -29648,8 +29542,7 @@
               67,
               68,
               69,
-              70,
-              71
+              70
             ],
             "pathOnly": [
               "walk-on"
@@ -29850,7 +29743,7 @@
             9,
             10,
             11,
-            73,
+            72,
             12,
             13,
             14,
@@ -29908,8 +29801,7 @@
             67,
             68,
             69,
-            70,
-            71
+            70
           ],
           "pathOnly": [
             "walk-on"
@@ -30094,7 +29986,7 @@
             ],
             "animationLists": [
               0,
-              72,
+              71,
               1,
               2,
               3,
@@ -30106,7 +29998,7 @@
               9,
               10,
               11,
-              73,
+              72,
               12,
               13,
               14,
@@ -30164,8 +30056,7 @@
               67,
               68,
               69,
-              70,
-              71
+              70
             ],
             "pathOnly": [
               "walk-on"
@@ -30366,7 +30257,7 @@
             9,
             10,
             11,
-            73,
+            72,
             12,
             13,
             14,
@@ -30424,8 +30315,7 @@
             67,
             68,
             69,
-            70,
-            71
+            70
           ],
           "pathOnly": [
             "walk-on"
@@ -30610,7 +30500,7 @@
             ],
             "animationLists": [
               0,
-              72,
+              71,
               1,
               2,
               3,
@@ -30622,7 +30512,7 @@
               9,
               10,
               11,
-              73,
+              72,
               12,
               13,
               14,
@@ -30680,8 +30570,7 @@
               67,
               68,
               69,
-              70,
-              71
+              70
             ],
             "pathOnly": [
               "walk-on"
@@ -30882,7 +30771,7 @@
             9,
             10,
             11,
-            73,
+            72,
             12,
             13,
             14,
@@ -30940,8 +30829,7 @@
             67,
             68,
             69,
-            70,
-            71
+            70
           ],
           "pathOnly": [
             "walk-on"
@@ -31126,7 +31014,7 @@
             ],
             "animationLists": [
               0,
-              72,
+              71,
               1,
               2,
               3,
@@ -31138,7 +31026,7 @@
               9,
               10,
               11,
-              73,
+              72,
               12,
               13,
               14,
@@ -31196,8 +31084,7 @@
               67,
               68,
               69,
-              70,
-              71
+              70
             ],
             "pathOnly": [
               "walk-on"
@@ -31398,7 +31285,7 @@
             9,
             10,
             11,
-            73,
+            72,
             12,
             13,
             14,
@@ -31456,8 +31343,7 @@
             67,
             68,
             69,
-            70,
-            71
+            70
           ],
           "pathOnly": [
             "walk-on"
@@ -31642,7 +31528,7 @@
             ],
             "animationLists": [
               0,
-              72,
+              71,
               1,
               2,
               3,
@@ -31654,7 +31540,7 @@
               9,
               10,
               11,
-              73,
+              72,
               12,
               13,
               14,
@@ -31712,8 +31598,7 @@
               67,
               68,
               69,
-              70,
-              71
+              70
             ],
             "pathOnly": [
               "walk-on"
@@ -31914,7 +31799,7 @@
             9,
             10,
             11,
-            73,
+            72,
             12,
             13,
             14,
@@ -31972,8 +31857,7 @@
             67,
             68,
             69,
-            70,
-            71
+            70
           ],
           "pathOnly": [
             "walk-on"
@@ -32158,7 +32042,7 @@
             ],
             "animationLists": [
               0,
-              72,
+              71,
               1,
               2,
               3,
@@ -32170,7 +32054,7 @@
               9,
               10,
               11,
-              73,
+              72,
               12,
               13,
               14,
@@ -32228,8 +32112,7 @@
               67,
               68,
               69,
-              70,
-              71
+              70
             ],
             "pathOnly": [
               "walk-on"
@@ -32430,7 +32313,7 @@
             9,
             10,
             11,
-            73,
+            72,
             12,
             13,
             14,
@@ -32488,8 +32371,7 @@
             67,
             68,
             69,
-            70,
-            71
+            70
           ],
           "pathOnly": [
             "walk-on"
@@ -32674,7 +32556,7 @@
             ],
             "animationLists": [
               0,
-              72,
+              71,
               1,
               2,
               3,
@@ -32686,7 +32568,7 @@
               9,
               10,
               11,
-              73,
+              72,
               12,
               13,
               14,
@@ -32744,8 +32626,7 @@
               67,
               68,
               69,
-              70,
-              71
+              70
             ],
             "pathOnly": [
               "walk-on"
@@ -32946,7 +32827,7 @@
             9,
             10,
             11,
-            73,
+            72,
             12,
             13,
             14,
@@ -33004,8 +32885,7 @@
             67,
             68,
             69,
-            70,
-            71
+            70
           ],
           "pathOnly": [
             "walk-on"
@@ -33190,7 +33070,7 @@
             ],
             "animationLists": [
               0,
-              72,
+              71,
               1,
               2,
               3,
@@ -33202,7 +33082,7 @@
               9,
               10,
               11,
-              73,
+              72,
               12,
               13,
               14,
@@ -33260,8 +33140,7 @@
               67,
               68,
               69,
-              70,
-              71
+              70
             ],
             "pathOnly": [
               "walk-on"
@@ -33462,7 +33341,7 @@
             9,
             10,
             11,
-            73,
+            72,
             12,
             13,
             14,
@@ -33520,8 +33399,7 @@
             67,
             68,
             69,
-            70,
-            71
+            70
           ],
           "pathOnly": [
             "walk-on"
@@ -33706,7 +33584,7 @@
             ],
             "animationLists": [
               0,
-              72,
+              71,
               1,
               2,
               3,
@@ -33718,7 +33596,7 @@
               9,
               10,
               11,
-              73,
+              72,
               12,
               13,
               14,
@@ -33776,8 +33654,7 @@
               67,
               68,
               69,
-              70,
-              71
+              70
             ],
             "pathOnly": [
               "walk-on"
@@ -33978,7 +33855,7 @@
             9,
             10,
             11,
-            73,
+            72,
             12,
             13,
             14,
@@ -34036,8 +33913,7 @@
             67,
             68,
             69,
-            70,
-            71
+            70
           ],
           "pathOnly": [
             "walk-on"
@@ -34222,7 +34098,7 @@
             ],
             "animationLists": [
               0,
-              72,
+              71,
               1,
               2,
               3,
@@ -34234,7 +34110,7 @@
               9,
               10,
               11,
-              73,
+              72,
               12,
               13,
               14,
@@ -34292,8 +34168,7 @@
               67,
               68,
               69,
-              70,
-              71
+              70
             ],
             "pathOnly": [
               "walk-on"
@@ -34494,7 +34369,7 @@
             9,
             10,
             11,
-            73,
+            72,
             12,
             13,
             14,
@@ -34552,8 +34427,7 @@
             67,
             68,
             69,
-            70,
-            71
+            70
           ],
           "pathOnly": [
             "walk-on"
@@ -34738,7 +34612,7 @@
             ],
             "animationLists": [
               0,
-              72,
+              71,
               1,
               2,
               3,
@@ -34750,7 +34624,7 @@
               9,
               10,
               11,
-              73,
+              72,
               12,
               13,
               14,
@@ -34808,8 +34682,7 @@
               67,
               68,
               69,
-              70,
-              71
+              70
             ],
             "pathOnly": [
               "walk-on"
@@ -35010,7 +34883,7 @@
             9,
             10,
             11,
-            73,
+            72,
             12,
             13,
             14,
@@ -35068,8 +34941,7 @@
             67,
             68,
             69,
-            70,
-            71
+            70
           ],
           "pathOnly": [
             "walk-on"
@@ -35260,7 +35132,7 @@
             ],
             "animationLists": [
               0,
-              72,
+              71,
               1,
               2,
               3,
@@ -35272,7 +35144,7 @@
               9,
               10,
               11,
-              73,
+              72,
               12,
               13,
               14,
@@ -35330,8 +35202,7 @@
               67,
               68,
               69,
-              70,
-              71
+              70
             ],
             "pathOnly": [
               "walk-on"
@@ -35538,7 +35409,7 @@
             9,
             10,
             11,
-            73,
+            72,
             12,
             13,
             14,
@@ -35596,8 +35467,7 @@
             67,
             68,
             69,
-            70,
-            71
+            70
           ],
           "pathOnly": [
             "walk-on"
@@ -35782,7 +35652,7 @@
             ],
             "animationLists": [
               0,
-              72,
+              71,
               1,
               2,
               3,
@@ -35794,7 +35664,7 @@
               9,
               10,
               11,
-              73,
+              72,
               12,
               13,
               14,
@@ -35852,524 +35722,7 @@
               67,
               68,
               69,
-              70,
-              71
-            ],
-            "pathOnly": [
-              "walk-on"
-            ]
-          },
-          "gestures": [
-            "idle",
-            "talk",
-            "look",
-            "watch",
-            "smoke",
-            "drink",
-            "laugh",
-            "shrug",
-            "interact",
-            "drunk-idle",
-            "drunk-sway",
-            "dance",
-            "floor-kneel",
-            "floor-cross",
-            "floor-knees",
-            "ac-sit-bench-1",
-            "ac-sit-bench-4",
-            "ac-stand-curve-2",
-            "ac-stand-curve-3",
-            "ac-ground-pose-2",
-            "ac-ground-pose-3",
-            "ac-ground-pose-4",
-            "ac-sensual-dance-3",
-            "ac-sensual-movement-1",
-            "ac-3sit-chat-g1-f1",
-            "ac-3sit-chat-drink-g2-f2",
-            "ac-3sit-chat-drink-g2-f3",
-            "ac-cuddle-kiss-f",
-            "ac-sit-cuddle-hug-f"
-          ],
-          "escort": {
-            "stops": [],
-            "stopsByArea": {
-              "avenue": [],
-              "oldtown": [],
-              "far-south": [],
-              "outskirts": [],
-              "port": [],
-              "district": [],
-              "milked": [],
-              "underground": [],
-              "corporate": [],
-              "temple": [],
-              "industrial": [],
-              "industrial-rail": []
-            },
-            "cab": false,
-            "into": true,
-            "restrictedRooms": false,
-            "reach": {
-              "avenue": [
-                "avenue",
-                "district",
-                "far-south",
-                "industrial",
-                "industrial-rail",
-                "oldtown",
-                "outskirts",
-                "port",
-                "underground"
-              ],
-              "oldtown": [
-                "avenue",
-                "district",
-                "far-south",
-                "industrial",
-                "industrial-rail",
-                "oldtown",
-                "outskirts",
-                "port",
-                "underground"
-              ],
-              "far-south": [
-                "avenue",
-                "district",
-                "far-south",
-                "industrial",
-                "industrial-rail",
-                "oldtown",
-                "outskirts",
-                "port",
-                "underground"
-              ],
-              "outskirts": [
-                "avenue",
-                "district",
-                "far-south",
-                "industrial",
-                "industrial-rail",
-                "oldtown",
-                "outskirts",
-                "port",
-                "underground"
-              ],
-              "port": [
-                "avenue",
-                "district",
-                "far-south",
-                "industrial",
-                "industrial-rail",
-                "oldtown",
-                "outskirts",
-                "port",
-                "underground"
-              ],
-              "district": [
-                "avenue",
-                "district",
-                "far-south",
-                "industrial",
-                "industrial-rail",
-                "oldtown",
-                "outskirts",
-                "port",
-                "underground"
-              ],
-              "milked": [
-                "milked"
-              ],
-              "underground": [
-                "avenue",
-                "district",
-                "far-south",
-                "industrial",
-                "industrial-rail",
-                "oldtown",
-                "outskirts",
-                "port",
-                "underground"
-              ],
-              "corporate": [
-                "corporate"
-              ],
-              "temple": [
-                "temple"
-              ],
-              "industrial": [
-                "avenue",
-                "district",
-                "far-south",
-                "industrial",
-                "industrial-rail",
-                "oldtown",
-                "outskirts",
-                "port",
-                "underground"
-              ],
-              "industrial-rail": [
-                "avenue",
-                "district",
-                "far-south",
-                "industrial",
-                "industrial-rail",
-                "oldtown",
-                "outskirts",
-                "port",
-                "underground"
-              ]
-            }
-          }
-        }
-      },
-      "npc-tourist": {
-        "licensed": false,
-        "walk": true,
-        "adultOk": true,
-        "movable": {
-          "actions": [
-            "wait",
-            "idle",
-            "look",
-            "watch",
-            "talk",
-            "shrug",
-            "sit",
-            "sit-kneel",
-            "sit-cross",
-            "sit-knees",
-            "work",
-            "walk-on"
-          ],
-          "animationLists": [
-            0,
-            1,
-            2,
-            3,
-            4,
-            5,
-            6,
-            7,
-            8,
-            9,
-            10,
-            11,
-            73,
-            12,
-            13,
-            14,
-            15,
-            16,
-            17,
-            18,
-            19,
-            20,
-            21,
-            22,
-            23,
-            24,
-            25,
-            26,
-            27,
-            28,
-            29,
-            30,
-            31,
-            32,
-            33,
-            34,
-            35,
-            36,
-            37,
-            38,
-            39,
-            40,
-            41,
-            42,
-            43,
-            44,
-            45,
-            46,
-            47,
-            48,
-            49,
-            50,
-            51,
-            52,
-            53,
-            54,
-            56,
-            57,
-            58,
-            59,
-            60,
-            61,
-            62,
-            63,
-            64,
-            65,
-            66,
-            67,
-            68,
-            69,
-            70,
-            71
-          ],
-          "pathOnly": [
-            "walk-on"
-          ]
-        },
-        "gestures": [
-          "idle",
-          "talk",
-          "look",
-          "watch",
-          "smoke",
-          "drink",
-          "laugh",
-          "shrug",
-          "interact",
-          "drunk-idle",
-          "drunk-sway",
-          "dance",
-          "floor-kneel",
-          "floor-cross",
-          "floor-knees",
-          "ac-sit-bench-1",
-          "ac-sit-bench-4",
-          "ac-stand-curve-2",
-          "ac-stand-curve-3",
-          "ac-ground-pose-2",
-          "ac-ground-pose-3",
-          "ac-ground-pose-4",
-          "ac-sensual-dance-3",
-          "ac-sensual-movement-1",
-          "ac-3sit-chat-g1-f1",
-          "ac-3sit-chat-drink-g2-f2",
-          "ac-3sit-chat-drink-g2-f3",
-          "ac-cuddle-kiss-f",
-          "ac-sit-cuddle-hug-f"
-        ],
-        "escort": {
-          "stops": [],
-          "stopsByArea": {
-            "avenue": [],
-            "oldtown": [],
-            "far-south": [],
-            "outskirts": [],
-            "port": [],
-            "district": [],
-            "milked": [],
-            "underground": [],
-            "corporate": [],
-            "temple": [],
-            "industrial": [],
-            "industrial-rail": []
-          },
-          "cab": false,
-          "into": true,
-          "restrictedRooms": true,
-          "reach": {
-            "avenue": [
-              "avenue",
-              "district",
-              "far-south",
-              "industrial",
-              "industrial-rail",
-              "oldtown",
-              "outskirts",
-              "port",
-              "underground"
-            ],
-            "oldtown": [
-              "avenue",
-              "district",
-              "far-south",
-              "industrial",
-              "industrial-rail",
-              "oldtown",
-              "outskirts",
-              "port",
-              "underground"
-            ],
-            "far-south": [
-              "avenue",
-              "district",
-              "far-south",
-              "industrial",
-              "industrial-rail",
-              "oldtown",
-              "outskirts",
-              "port",
-              "underground"
-            ],
-            "outskirts": [
-              "avenue",
-              "district",
-              "far-south",
-              "industrial",
-              "industrial-rail",
-              "oldtown",
-              "outskirts",
-              "port",
-              "underground"
-            ],
-            "port": [
-              "avenue",
-              "district",
-              "far-south",
-              "industrial",
-              "industrial-rail",
-              "oldtown",
-              "outskirts",
-              "port",
-              "underground"
-            ],
-            "district": [
-              "avenue",
-              "district",
-              "far-south",
-              "industrial",
-              "industrial-rail",
-              "oldtown",
-              "outskirts",
-              "port",
-              "underground"
-            ],
-            "milked": [
-              "milked"
-            ],
-            "underground": [
-              "avenue",
-              "district",
-              "far-south",
-              "industrial",
-              "industrial-rail",
-              "oldtown",
-              "outskirts",
-              "port",
-              "underground"
-            ],
-            "corporate": [
-              "corporate"
-            ],
-            "temple": [
-              "temple"
-            ],
-            "industrial": [
-              "avenue",
-              "district",
-              "far-south",
-              "industrial",
-              "industrial-rail",
-              "oldtown",
-              "outskirts",
-              "port",
-              "underground"
-            ],
-            "industrial-rail": [
-              "avenue",
-              "district",
-              "far-south",
-              "industrial",
-              "industrial-rail",
-              "oldtown",
-              "outskirts",
-              "port",
-              "underground"
-            ]
-          }
-        },
-        "adult": {
-          "movable": {
-            "actions": [
-              "wait",
-              "idle",
-              "look",
-              "watch",
-              "talk",
-              "shrug",
-              "sit",
-              "sit-kneel",
-              "sit-cross",
-              "sit-knees",
-              "work",
-              "walk-on"
-            ],
-            "animationLists": [
-              0,
-              72,
-              1,
-              2,
-              3,
-              4,
-              5,
-              6,
-              7,
-              8,
-              9,
-              10,
-              11,
-              73,
-              12,
-              13,
-              14,
-              15,
-              16,
-              17,
-              18,
-              19,
-              20,
-              21,
-              22,
-              23,
-              24,
-              25,
-              26,
-              27,
-              28,
-              29,
-              30,
-              31,
-              32,
-              33,
-              34,
-              35,
-              36,
-              37,
-              38,
-              39,
-              40,
-              41,
-              42,
-              43,
-              44,
-              45,
-              46,
-              47,
-              48,
-              49,
-              50,
-              51,
-              52,
-              53,
-              54,
-              56,
-              57,
-              58,
-              59,
-              60,
-              61,
-              62,
-              63,
-              64,
-              65,
-              66,
-              67,
-              68,
-              69,
-              70,
-              71
+              70
             ],
             "pathOnly": [
               "walk-on"
@@ -36570,7 +35923,7 @@
             9,
             10,
             11,
-            73,
+            72,
             12,
             13,
             14,
@@ -36614,7 +35967,7 @@
             52,
             53,
             54,
-            55,
+            56,
             57,
             58,
             59,
@@ -36628,8 +35981,7 @@
             67,
             68,
             69,
-            70,
-            71
+            70
           ],
           "pathOnly": [
             "walk-on"
@@ -36814,7 +36166,7 @@
             ],
             "animationLists": [
               0,
-              72,
+              71,
               1,
               2,
               3,
@@ -36826,7 +36178,7 @@
               9,
               10,
               11,
-              73,
+              72,
               12,
               13,
               14,
@@ -36870,7 +36222,7 @@
               52,
               53,
               54,
-              55,
+              56,
               57,
               58,
               59,
@@ -36884,8 +36236,7 @@
               67,
               68,
               69,
-              70,
-              71
+              70
             ],
             "pathOnly": [
               "walk-on"
@@ -37086,7 +36437,7 @@
             9,
             10,
             11,
-            73,
+            72,
             12,
             13,
             14,
@@ -37131,7 +36482,7 @@
             53,
             54,
             55,
-            56,
+            57,
             58,
             59,
             60,
@@ -37144,8 +36495,7 @@
             67,
             68,
             69,
-            70,
-            71
+            70
           ],
           "pathOnly": [
             "walk-on"
@@ -37330,7 +36680,7 @@
             ],
             "animationLists": [
               0,
-              72,
+              71,
               1,
               2,
               3,
@@ -37342,7 +36692,7 @@
               9,
               10,
               11,
-              73,
+              72,
               12,
               13,
               14,
@@ -37387,7 +36737,7 @@
               53,
               54,
               55,
-              56,
+              57,
               58,
               59,
               60,
@@ -37400,8 +36750,7 @@
               67,
               68,
               69,
-              70,
-              71
+              70
             ],
             "pathOnly": [
               "walk-on"
@@ -37598,7 +36947,7 @@
             8,
             9,
             11,
-            73,
+            72,
             12,
             13,
             14,
@@ -37657,8 +37006,7 @@
             67,
             68,
             69,
-            70,
-            71
+            70
           ],
           "pathOnly": [
             "walk-on"
@@ -37832,7 +37180,7 @@
             ],
             "animationLists": [
               0,
-              72,
+              71,
               1,
               2,
               3,
@@ -37843,7 +37191,7 @@
               8,
               9,
               11,
-              73,
+              72,
               12,
               13,
               14,
@@ -37902,8 +37250,7 @@
               67,
               68,
               69,
-              70,
-              71
+              70
             ],
             "pathOnly": [
               "walk-on"
@@ -38093,7 +37440,7 @@
             8,
             9,
             10,
-            73,
+            72,
             12,
             13,
             14,
@@ -38152,8 +37499,7 @@
             67,
             68,
             69,
-            70,
-            71
+            70
           ],
           "pathOnly": [
             "walk-on"
@@ -38332,7 +37678,7 @@
             ],
             "animationLists": [
               0,
-              72,
+              71,
               1,
               2,
               3,
@@ -38343,7 +37689,7 @@
               8,
               9,
               10,
-              73,
+              72,
               12,
               13,
               14,
@@ -38402,8 +37748,7 @@
               67,
               68,
               69,
-              70,
-              71
+              70
             ],
             "pathOnly": [
               "walk-on"
@@ -38593,7 +37938,7 @@
             9,
             10,
             11,
-            73,
+            72,
             12,
             13,
             14,
@@ -38652,8 +37997,7 @@
             67,
             68,
             69,
-            70,
-            71
+            70
           ],
           "pathOnly": [
             "walk-on"
@@ -38819,7 +38163,7 @@
             ],
             "animationLists": [
               0,
-              72,
+              71,
               1,
               2,
               3,
@@ -38831,7 +38175,7 @@
               9,
               10,
               11,
-              73,
+              72,
               12,
               13,
               14,
@@ -38890,8 +38234,7 @@
               67,
               68,
               69,
-              70,
-              71
+              70
             ],
             "pathOnly": [
               "walk-on"
@@ -39073,7 +38416,7 @@
             9,
             10,
             11,
-            73,
+            72,
             12,
             13,
             14,
@@ -39132,8 +38475,7 @@
             67,
             68,
             69,
-            70,
-            71
+            70
           ],
           "pathOnly": [
             "walk-on"
@@ -39302,7 +38644,7 @@
             ],
             "animationLists": [
               0,
-              72,
+              71,
               1,
               2,
               3,
@@ -39314,7 +38656,7 @@
               9,
               10,
               11,
-              73,
+              72,
               12,
               13,
               14,
@@ -39373,8 +38715,7 @@
               67,
               68,
               69,
-              70,
-              71
+              70
             ],
             "pathOnly": [
               "walk-on"
@@ -39559,7 +38900,7 @@
             9,
             10,
             11,
-            73,
+            72,
             12,
             13,
             14,
@@ -39618,8 +38959,7 @@
             67,
             68,
             69,
-            70,
-            71
+            70
           ],
           "pathOnly": [
             "walk-on"
@@ -39785,7 +39125,7 @@
             ],
             "animationLists": [
               0,
-              72,
+              71,
               1,
               2,
               3,
@@ -39797,7 +39137,7 @@
               9,
               10,
               11,
-              73,
+              72,
               12,
               13,
               14,
@@ -39856,8 +39196,7 @@
               67,
               68,
               69,
-              70,
-              71
+              70
             ],
             "pathOnly": [
               "walk-on"
@@ -40044,7 +39383,7 @@
             9,
             10,
             11,
-            73,
+            72,
             12,
             13,
             14,
@@ -40102,8 +39441,7 @@
             67,
             68,
             69,
-            70,
-            71
+            70
           ],
           "pathOnly": [
             "walk-on"
@@ -40282,7 +39620,7 @@
             ],
             "animationLists": [
               0,
-              72,
+              71,
               1,
               2,
               3,
@@ -40294,7 +39632,7 @@
               9,
               10,
               11,
-              73,
+              72,
               12,
               13,
               14,
@@ -40352,8 +39690,7 @@
               67,
               68,
               69,
-              70,
-              71
+              70
             ],
             "pathOnly": [
               "walk-on"
@@ -40543,7 +39880,7 @@
             9,
             10,
             11,
-            73,
+            72,
             12,
             13,
             14,
@@ -40602,8 +39939,7 @@
             67,
             68,
             69,
-            70,
-            71
+            70
           ],
           "pathOnly": [
             "walk-on"
@@ -40769,7 +40105,7 @@
             ],
             "animationLists": [
               0,
-              72,
+              71,
               1,
               2,
               3,
@@ -40781,7 +40117,7 @@
               9,
               10,
               11,
-              73,
+              72,
               12,
               13,
               14,
@@ -40840,8 +40176,7 @@
               67,
               68,
               69,
-              70,
-              71
+              70
             ],
             "pathOnly": [
               "walk-on"
@@ -41027,7 +40362,7 @@
             9,
             10,
             11,
-            73,
+            72,
             12,
             13,
             14,
@@ -41085,8 +40420,7 @@
             67,
             68,
             69,
-            70,
-            71
+            70
           ],
           "pathOnly": [
             "walk-on"
@@ -41260,7 +40594,7 @@
             ],
             "animationLists": [
               0,
-              72,
+              71,
               1,
               2,
               3,
@@ -41272,7 +40606,7 @@
               9,
               10,
               11,
-              73,
+              72,
               12,
               13,
               14,
@@ -41330,8 +40664,7 @@
               67,
               68,
               69,
-              70,
-              71
+              70
             ],
             "pathOnly": [
               "walk-on"
@@ -41522,7 +40855,7 @@
             9,
             10,
             11,
-            73,
+            72,
             12,
             13,
             14,
@@ -41580,8 +40913,7 @@
             67,
             68,
             69,
-            70,
-            71
+            70
           ],
           "pathOnly": [
             "walk-on"
@@ -41760,7 +41092,7 @@
             ],
             "animationLists": [
               0,
-              72,
+              71,
               1,
               2,
               3,
@@ -41772,7 +41104,7 @@
               9,
               10,
               11,
-              73,
+              72,
               12,
               13,
               14,
@@ -41830,8 +41162,7 @@
               67,
               68,
               69,
-              70,
-              71
+              70
             ],
             "pathOnly": [
               "walk-on"
@@ -42023,7 +41354,7 @@
             9,
             10,
             11,
-            73,
+            72,
             12,
             13,
             14,
@@ -42081,8 +41412,7 @@
             67,
             68,
             69,
-            70,
-            71
+            70
           ],
           "pathOnly": [
             "walk-on"
@@ -42256,7 +41586,7 @@
             ],
             "animationLists": [
               0,
-              72,
+              71,
               1,
               2,
               3,
@@ -42268,7 +41598,7 @@
               9,
               10,
               11,
-              73,
+              72,
               12,
               13,
               14,
@@ -42326,8 +41656,7 @@
               67,
               68,
               69,
-              70,
-              71
+              70
             ],
             "pathOnly": [
               "walk-on"
@@ -42520,7 +41849,7 @@
             9,
             10,
             11,
-            73,
+            72,
             12,
             13,
             14,
@@ -42578,8 +41907,7 @@
             67,
             68,
             69,
-            70,
-            71
+            70
           ],
           "pathOnly": [
             "walk-on"
@@ -42758,7 +42086,7 @@
             ],
             "animationLists": [
               0,
-              72,
+              71,
               1,
               2,
               3,
@@ -42770,7 +42098,7 @@
               9,
               10,
               11,
-              73,
+              72,
               12,
               13,
               14,
@@ -42828,8 +42156,7 @@
               67,
               68,
               69,
-              70,
-              71
+              70
             ],
             "pathOnly": [
               "walk-on"
@@ -43021,7 +42348,7 @@
             9,
             10,
             11,
-            73,
+            72,
             12,
             13,
             14,
@@ -43080,8 +42407,7 @@
             67,
             68,
             69,
-            70,
-            71
+            70
           ],
           "pathOnly": [
             "walk-on"
@@ -43258,7 +42584,7 @@
             ],
             "animationLists": [
               0,
-              72,
+              71,
               1,
               2,
               3,
@@ -43270,7 +42596,7 @@
               9,
               10,
               11,
-              73,
+              72,
               12,
               13,
               14,
@@ -43329,8 +42655,7 @@
               67,
               68,
               69,
-              70,
-              71
+              70
             ],
             "pathOnly": [
               "walk-on"
@@ -43533,7 +42858,7 @@
             9,
             10,
             11,
-            73,
+            72,
             12,
             13,
             14,
@@ -43592,8 +42917,7 @@
             67,
             68,
             69,
-            70,
-            71
+            70
           ],
           "pathOnly": [
             "walk-on"
@@ -43832,7 +43156,7 @@
             ],
             "animationLists": [
               0,
-              72,
+              71,
               1,
               2,
               3,
@@ -43844,7 +43168,7 @@
               9,
               10,
               11,
-              73,
+              72,
               12,
               13,
               14,
@@ -43903,8 +43227,7 @@
               67,
               68,
               69,
-              70,
-              71
+              70
             ],
             "pathOnly": [
               "walk-on"
@@ -44149,7 +43472,7 @@
             9,
             10,
             11,
-            73,
+            72,
             12,
             13,
             14,
@@ -44207,8 +43530,7 @@
             67,
             68,
             69,
-            70,
-            71
+            70
           ],
           "pathOnly": [
             "walk-on"
@@ -44383,7 +43705,7 @@
             ],
             "animationLists": [
               0,
-              72,
+              71,
               1,
               2,
               3,
@@ -44395,7 +43717,7 @@
               9,
               10,
               11,
-              73,
+              72,
               12,
               13,
               14,
@@ -44453,8 +43775,7 @@
               67,
               68,
               69,
-              70,
-              71
+              70
             ],
             "pathOnly": [
               "walk-on"
@@ -44648,7 +43969,7 @@
             9,
             10,
             11,
-            73,
+            72,
             12,
             13,
             14,
@@ -44706,8 +44027,7 @@
             67,
             68,
             69,
-            70,
-            71
+            70
           ],
           "pathOnly": [
             "walk-on"
@@ -44886,7 +44206,7 @@
             ],
             "animationLists": [
               0,
-              72,
+              71,
               1,
               2,
               3,
@@ -44898,7 +44218,7 @@
               9,
               10,
               11,
-              73,
+              72,
               12,
               13,
               14,
@@ -44956,8 +44276,7 @@
               67,
               68,
               69,
-              70,
-              71
+              70
             ],
             "pathOnly": [
               "walk-on"
@@ -45147,7 +44466,7 @@
             9,
             10,
             11,
-            73,
+            72,
             12,
             13,
             14,
@@ -45206,8 +44525,7 @@
             67,
             68,
             69,
-            70,
-            71
+            70
           ],
           "pathOnly": [
             "walk-on"
@@ -45373,7 +44691,7 @@
             ],
             "animationLists": [
               0,
-              72,
+              71,
               1,
               2,
               3,
@@ -45385,7 +44703,7 @@
               9,
               10,
               11,
-              73,
+              72,
               12,
               13,
               14,
@@ -45444,8 +44762,7 @@
               67,
               68,
               69,
-              70,
-              71
+              70
             ],
             "pathOnly": [
               "walk-on"
@@ -45627,7 +44944,7 @@
             9,
             10,
             11,
-            73,
+            72,
             12,
             13,
             14,
@@ -45685,8 +45002,7 @@
             67,
             68,
             69,
-            70,
-            71
+            70
           ],
           "pathOnly": [
             "walk-on"
@@ -45859,7 +45175,7 @@
             ],
             "animationLists": [
               0,
-              72,
+              71,
               1,
               2,
               3,
@@ -45871,7 +45187,7 @@
               9,
               10,
               11,
-              73,
+              72,
               12,
               13,
               14,
@@ -45929,8 +45245,7 @@
               67,
               68,
               69,
-              70,
-              71
+              70
             ],
             "pathOnly": [
               "walk-on"
@@ -46119,7 +45434,7 @@
             9,
             10,
             11,
-            73,
+            72,
             12,
             13,
             14,
@@ -46178,8 +45493,7 @@
             67,
             68,
             69,
-            70,
-            71
+            70
           ],
           "pathOnly": [
             "walk-on"
@@ -46345,7 +45659,7 @@
             ],
             "animationLists": [
               0,
-              72,
+              71,
               1,
               2,
               3,
@@ -46357,7 +45671,7 @@
               9,
               10,
               11,
-              73,
+              72,
               12,
               13,
               14,
@@ -46416,8 +45730,7 @@
               67,
               68,
               69,
-              70,
-              71
+              70
             ],
             "pathOnly": [
               "walk-on"
@@ -46603,7 +45916,7 @@
             9,
             10,
             11,
-            73,
+            72,
             12,
             13,
             14,
@@ -46661,8 +45974,7 @@
             67,
             68,
             69,
-            70,
-            71
+            70
           ],
           "pathOnly": [
             "walk-on"
@@ -46836,7 +46148,7 @@
             ],
             "animationLists": [
               0,
-              72,
+              71,
               1,
               2,
               3,
@@ -46848,7 +46160,7 @@
               9,
               10,
               11,
-              73,
+              72,
               12,
               13,
               14,
@@ -46906,8 +46218,7 @@
               67,
               68,
               69,
-              70,
-              71
+              70
             ],
             "pathOnly": [
               "walk-on"
@@ -47097,7 +46408,7 @@
             9,
             10,
             11,
-            73,
+            72,
             12,
             13,
             14,
@@ -47155,8 +46466,7 @@
             67,
             68,
             69,
-            70,
-            71
+            70
           ],
           "pathOnly": [
             "walk-on"
@@ -47330,7 +46640,7 @@
             ],
             "animationLists": [
               0,
-              72,
+              71,
               1,
               2,
               3,
@@ -47342,7 +46652,7 @@
               9,
               10,
               11,
-              73,
+              72,
               12,
               13,
               14,
@@ -47400,8 +46710,7 @@
               67,
               68,
               69,
-              70,
-              71
+              70
             ],
             "pathOnly": [
               "walk-on"
@@ -47591,7 +46900,7 @@
             9,
             10,
             11,
-            73,
+            72,
             12,
             13,
             14,
@@ -47649,8 +46958,7 @@
             67,
             68,
             69,
-            70,
-            71
+            70
           ],
           "pathOnly": [
             "walk-on"
@@ -47824,7 +47132,7 @@
             ],
             "animationLists": [
               0,
-              72,
+              71,
               1,
               2,
               3,
@@ -47836,7 +47144,7 @@
               9,
               10,
               11,
-              73,
+              72,
               12,
               13,
               14,
@@ -47894,8 +47202,7 @@
               67,
               68,
               69,
-              70,
-              71
+              70
             ],
             "pathOnly": [
               "walk-on"
@@ -48083,7 +47390,7 @@
             9,
             10,
             11,
-            73,
+            72,
             12,
             13,
             14,
@@ -48142,8 +47449,7 @@
             67,
             68,
             69,
-            70,
-            71
+            70
           ],
           "pathOnly": [
             "walk-on"
@@ -48320,7 +47626,7 @@
             ],
             "animationLists": [
               0,
-              72,
+              71,
               1,
               2,
               3,
@@ -48332,7 +47638,7 @@
               9,
               10,
               11,
-              73,
+              72,
               12,
               13,
               14,
@@ -48391,8 +47697,7 @@
               67,
               68,
               69,
-              70,
-              71
+              70
             ],
             "pathOnly": [
               "walk-on"
@@ -48588,7 +47893,7 @@
             9,
             10,
             11,
-            73,
+            72,
             12,
             13,
             14,
@@ -48646,8 +47951,7 @@
             67,
             68,
             69,
-            70,
-            71
+            70
           ],
           "pathOnly": [
             "walk-on"
@@ -48825,7 +48129,7 @@
             ],
             "animationLists": [
               0,
-              72,
+              71,
               1,
               2,
               3,
@@ -48837,7 +48141,7 @@
               9,
               10,
               11,
-              73,
+              72,
               12,
               13,
               14,
@@ -48895,8 +48199,7 @@
               67,
               68,
               69,
-              70,
-              71
+              70
             ],
             "pathOnly": [
               "walk-on"
@@ -49085,7 +48388,7 @@
             9,
             10,
             11,
-            73,
+            72,
             12,
             13,
             14,
@@ -49144,8 +48447,7 @@
             67,
             68,
             69,
-            70,
-            71
+            70
           ],
           "pathOnly": [
             "walk-on"
@@ -49311,7 +48613,7 @@
             ],
             "animationLists": [
               0,
-              72,
+              71,
               1,
               2,
               3,
@@ -49323,7 +48625,7 @@
               9,
               10,
               11,
-              73,
+              72,
               12,
               13,
               14,
@@ -49382,8 +48684,7 @@
               67,
               68,
               69,
-              70,
-              71
+              70
             ],
             "pathOnly": [
               "walk-on"
@@ -49572,7 +48873,7 @@
             9,
             10,
             11,
-            73,
+            72,
             12,
             13,
             14,
@@ -49631,8 +48932,7 @@
             67,
             68,
             69,
-            70,
-            71
+            70
           ],
           "pathOnly": [
             "walk-on"
@@ -49856,7 +49156,7 @@
             ],
             "animationLists": [
               0,
-              72,
+              71,
               1,
               2,
               3,
@@ -49868,7 +49168,7 @@
               9,
               10,
               11,
-              73,
+              72,
               12,
               13,
               14,
@@ -49927,8 +49227,7 @@
               67,
               68,
               69,
-              70,
-              71
+              70
             ],
             "pathOnly": [
               "walk-on"
@@ -50166,7 +49465,7 @@
             9,
             10,
             11,
-            73,
+            72,
             12,
             13,
             14,
@@ -50224,8 +49523,7 @@
             67,
             68,
             69,
-            70,
-            71
+            70
           ],
           "pathOnly": [
             "walk-on"
@@ -50404,7 +49702,7 @@
             ],
             "animationLists": [
               0,
-              72,
+              71,
               1,
               2,
               3,
@@ -50416,7 +49714,7 @@
               9,
               10,
               11,
-              73,
+              72,
               12,
               13,
               14,
@@ -50474,8 +49772,7 @@
               67,
               68,
               69,
-              70,
-              71
+              70
             ],
             "pathOnly": [
               "walk-on"
@@ -50666,7 +49963,7 @@
             9,
             10,
             11,
-            73,
+            72,
             12,
             13,
             14,
@@ -50725,8 +50022,7 @@
             67,
             68,
             69,
-            70,
-            71
+            70
           ],
           "pathOnly": [
             "walk-on"
@@ -50898,7 +50194,7 @@
             ],
             "animationLists": [
               0,
-              72,
+              71,
               1,
               2,
               3,
@@ -50910,7 +50206,7 @@
               9,
               10,
               11,
-              73,
+              72,
               12,
               13,
               14,
@@ -50969,8 +50265,7 @@
               67,
               68,
               69,
-              70,
-              71
+              70
             ],
             "pathOnly": [
               "walk-on"
@@ -51162,7 +50457,7 @@
             9,
             10,
             11,
-            73,
+            72,
             12,
             13,
             14,
@@ -51220,8 +50515,7 @@
             67,
             68,
             69,
-            70,
-            71
+            70
           ],
           "pathOnly": [
             "walk-on"
@@ -51400,7 +50694,7 @@
             ],
             "animationLists": [
               0,
-              72,
+              71,
               1,
               2,
               3,
@@ -51412,7 +50706,7 @@
               9,
               10,
               11,
-              73,
+              72,
               12,
               13,
               14,
@@ -51470,8 +50764,7 @@
               67,
               68,
               69,
-              70,
-              71
+              70
             ],
             "pathOnly": [
               "walk-on"
@@ -51661,7 +50954,7 @@
             9,
             10,
             11,
-            73,
+            72,
             12,
             13,
             14,
@@ -51720,8 +51013,7 @@
             67,
             68,
             69,
-            70,
-            71
+            70
           ],
           "pathOnly": [
             "walk-on"
@@ -51890,7 +51182,7 @@
             ],
             "animationLists": [
               0,
-              72,
+              71,
               1,
               2,
               3,
@@ -51902,7 +51194,7 @@
               9,
               10,
               11,
-              73,
+              72,
               12,
               13,
               14,
@@ -51961,8 +51253,7 @@
               67,
               68,
               69,
-              70,
-              71
+              70
             ],
             "pathOnly": [
               "walk-on"
@@ -52149,7 +51440,7 @@
             9,
             10,
             11,
-            73,
+            72,
             12,
             13,
             14,
@@ -52208,8 +51499,7 @@
             67,
             68,
             69,
-            70,
-            71
+            70
           ],
           "pathOnly": [
             "walk-on"
@@ -52386,7 +51676,7 @@
             ],
             "animationLists": [
               0,
-              72,
+              71,
               1,
               2,
               3,
@@ -52398,7 +51688,7 @@
               9,
               10,
               11,
-              73,
+              72,
               12,
               13,
               14,
@@ -52457,8 +51747,7 @@
               67,
               68,
               69,
-              70,
-              71
+              70
             ],
             "pathOnly": [
               "walk-on"
@@ -52649,7 +51938,7 @@
             9,
             10,
             11,
-            73,
+            72,
             12,
             13,
             14,
@@ -52708,8 +51997,7 @@
             67,
             68,
             69,
-            70,
-            71
+            70
           ],
           "pathOnly": [
             "walk-on"
@@ -52875,7 +52163,7 @@
             ],
             "animationLists": [
               0,
-              72,
+              71,
               1,
               2,
               3,
@@ -52887,7 +52175,7 @@
               9,
               10,
               11,
-              73,
+              72,
               12,
               13,
               14,
@@ -52946,8 +52234,7 @@
               67,
               68,
               69,
-              70,
-              71
+              70
             ],
             "pathOnly": [
               "walk-on"
@@ -53129,7 +52416,7 @@
             9,
             10,
             11,
-            73,
+            72,
             12,
             13,
             14,
@@ -53188,8 +52475,7 @@
             67,
             68,
             69,
-            70,
-            71
+            70
           ],
           "pathOnly": [
             "walk-on"
@@ -53355,7 +52641,7 @@
             ],
             "animationLists": [
               0,
-              72,
+              71,
               1,
               2,
               3,
@@ -53367,7 +52653,7 @@
               9,
               10,
               11,
-              73,
+              72,
               12,
               13,
               14,
@@ -53426,8 +52712,7 @@
               67,
               68,
               69,
-              70,
-              71
+              70
             ],
             "pathOnly": [
               "walk-on"
@@ -53609,7 +52894,7 @@
             9,
             10,
             11,
-            73,
+            72,
             12,
             13,
             14,
@@ -53668,8 +52953,7 @@
             67,
             68,
             69,
-            70,
-            71
+            70
           ],
           "pathOnly": [
             "walk-on"
@@ -53838,7 +53122,7 @@
             ],
             "animationLists": [
               0,
-              72,
+              71,
               1,
               2,
               3,
@@ -53850,7 +53134,7 @@
               9,
               10,
               11,
-              73,
+              72,
               12,
               13,
               14,
@@ -53909,8 +53193,7 @@
               67,
               68,
               69,
-              70,
-              71
+              70
             ],
             "pathOnly": [
               "walk-on"
@@ -54095,7 +53378,7 @@
             9,
             10,
             11,
-            73,
+            72,
             12,
             13,
             14,
@@ -54154,8 +53437,7 @@
             67,
             68,
             69,
-            70,
-            71
+            70
           ],
           "pathOnly": [
             "walk-on"
@@ -54321,7 +53603,7 @@
             ],
             "animationLists": [
               0,
-              72,
+              71,
               1,
               2,
               3,
@@ -54333,7 +53615,7 @@
               9,
               10,
               11,
-              73,
+              72,
               12,
               13,
               14,
@@ -54392,8 +53674,7 @@
               67,
               68,
               69,
-              70,
-              71
+              70
             ],
             "pathOnly": [
               "walk-on"
@@ -54582,7 +53863,7 @@
             9,
             10,
             11,
-            73,
+            72,
             12,
             13,
             14,
@@ -54641,8 +53922,7 @@
             67,
             68,
             69,
-            70,
-            71
+            70
           ],
           "pathOnly": [
             "walk-on"
@@ -54866,7 +54146,7 @@
             ],
             "animationLists": [
               0,
-              72,
+              71,
               1,
               2,
               3,
@@ -54878,7 +54158,7 @@
               9,
               10,
               11,
-              73,
+              72,
               12,
               13,
               14,
@@ -54937,8 +54217,7 @@
               67,
               68,
               69,
-              70,
-              71
+              70
             ],
             "pathOnly": [
               "walk-on"
@@ -55176,7 +54455,7 @@
             9,
             10,
             11,
-            73,
+            72,
             12,
             13,
             14,
@@ -55234,8 +54513,7 @@
             67,
             68,
             69,
-            70,
-            71
+            70
           ],
           "pathOnly": [
             "walk-on"
@@ -55414,7 +54692,7 @@
             ],
             "animationLists": [
               0,
-              72,
+              71,
               1,
               2,
               3,
@@ -55426,7 +54704,7 @@
               9,
               10,
               11,
-              73,
+              72,
               12,
               13,
               14,
@@ -55484,8 +54762,7 @@
               67,
               68,
               69,
-              70,
-              71
+              70
             ],
             "pathOnly": [
               "walk-on"
@@ -55675,7 +54952,7 @@
             9,
             10,
             11,
-            73,
+            72,
             12,
             13,
             14,
@@ -55734,8 +55011,7 @@
             67,
             68,
             69,
-            70,
-            71
+            70
           ],
           "pathOnly": [
             "walk-on"
@@ -55901,7 +55177,7 @@
             ],
             "animationLists": [
               0,
-              72,
+              71,
               1,
               2,
               3,
@@ -55913,7 +55189,7 @@
               9,
               10,
               11,
-              73,
+              72,
               12,
               13,
               14,
@@ -55972,8 +55248,7 @@
               67,
               68,
               69,
-              70,
-              71
+              70
             ],
             "pathOnly": [
               "walk-on"
@@ -56157,7 +55432,7 @@
             9,
             10,
             11,
-            73,
+            72,
             12,
             13,
             14,
@@ -56203,7 +55478,7 @@
             54,
             55,
             56,
-            57,
+            58,
             59,
             60,
             61,
@@ -56215,8 +55490,7 @@
             67,
             68,
             69,
-            70,
-            71
+            70
           ],
           "pathOnly": [
             "walk-on"
@@ -56390,7 +55664,7 @@
             ],
             "animationLists": [
               0,
-              72,
+              71,
               1,
               2,
               3,
@@ -56402,7 +55676,7 @@
               9,
               10,
               11,
-              73,
+              72,
               12,
               13,
               14,
@@ -56448,7 +55722,7 @@
               54,
               55,
               56,
-              57,
+              58,
               59,
               60,
               61,
@@ -56460,8 +55734,7 @@
               67,
               68,
               69,
-              70,
-              71
+              70
             ],
             "pathOnly": [
               "walk-on"
@@ -56651,7 +55924,7 @@
             9,
             10,
             11,
-            73,
+            72,
             12,
             13,
             14,
@@ -56710,8 +55983,7 @@
             67,
             68,
             69,
-            70,
-            71
+            70
           ],
           "pathOnly": [
             "walk-on"
@@ -56884,7 +56156,7 @@
             ],
             "animationLists": [
               0,
-              72,
+              71,
               2,
               3,
               4,
@@ -56895,7 +56167,7 @@
               9,
               10,
               11,
-              73,
+              72,
               12,
               13,
               14,
@@ -56954,8 +56226,7 @@
               67,
               68,
               69,
-              70,
-              71
+              70
             ],
             "pathOnly": [
               "walk-on"
@@ -57143,7 +56414,7 @@
             9,
             10,
             11,
-            73,
+            72,
             12,
             13,
             14,
@@ -57202,8 +56473,7 @@
             67,
             68,
             69,
-            70,
-            71
+            70
           ],
           "pathOnly": [
             "walk-on"
@@ -57376,7 +56646,7 @@
             ],
             "animationLists": [
               0,
-              72,
+              71,
               1,
               3,
               4,
@@ -57387,7 +56657,7 @@
               9,
               10,
               11,
-              73,
+              72,
               12,
               13,
               14,
@@ -57446,8 +56716,7 @@
               67,
               68,
               69,
-              70,
-              71
+              70
             ],
             "pathOnly": [
               "walk-on"
@@ -57638,7 +56907,7 @@
             9,
             10,
             11,
-            73,
+            72,
             12,
             13,
             14,
@@ -57697,8 +56966,7 @@
             67,
             68,
             69,
-            70,
-            71
+            70
           ],
           "pathOnly": [
             "walk-on"
@@ -57876,7 +57144,7 @@
             ],
             "animationLists": [
               0,
-              72,
+              71,
               1,
               2,
               4,
@@ -57887,7 +57155,7 @@
               9,
               10,
               11,
-              73,
+              72,
               12,
               13,
               14,
@@ -57946,8 +57214,7 @@
               67,
               68,
               69,
-              70,
-              71
+              70
             ],
             "pathOnly": [
               "walk-on"
@@ -58136,7 +57403,7 @@
             9,
             10,
             11,
-            73,
+            72,
             12,
             13,
             14,
@@ -58195,8 +57462,7 @@
             67,
             68,
             69,
-            70,
-            71
+            70
           ],
           "pathOnly": [
             "walk-on"
@@ -58370,7 +57636,7 @@
             ],
             "animationLists": [
               0,
-              72,
+              71,
               1,
               2,
               3,
@@ -58381,7 +57647,7 @@
               9,
               10,
               11,
-              73,
+              72,
               12,
               13,
               14,
@@ -58440,8 +57706,7 @@
               67,
               68,
               69,
-              70,
-              71
+              70
             ],
             "pathOnly": [
               "walk-on"
@@ -58630,7 +57895,7 @@
             9,
             10,
             11,
-            73,
+            72,
             12,
             13,
             14,
@@ -58689,8 +57954,7 @@
             67,
             68,
             69,
-            70,
-            71
+            70
           ],
           "pathOnly": [
             "walk-on"
@@ -58861,7 +58125,7 @@
             ],
             "animationLists": [
               0,
-              72,
+              71,
               1,
               2,
               3,
@@ -58872,7 +58136,7 @@
               9,
               10,
               11,
-              73,
+              72,
               12,
               13,
               14,
@@ -58931,8 +58195,7 @@
               67,
               68,
               69,
-              70,
-              71
+              70
             ],
             "pathOnly": [
               "walk-on"
@@ -59122,7 +58385,7 @@
             9,
             10,
             11,
-            73,
+            72,
             12,
             13,
             14,
@@ -59181,8 +58444,7 @@
             67,
             68,
             69,
-            70,
-            71
+            70
           ],
           "pathOnly": [
             "walk-on"
@@ -59359,7 +58621,7 @@
             ],
             "animationLists": [
               0,
-              72,
+              71,
               1,
               2,
               3,
@@ -59370,7 +58632,7 @@
               9,
               10,
               11,
-              73,
+              72,
               12,
               13,
               14,
@@ -59429,8 +58691,7 @@
               67,
               68,
               69,
-              70,
-              71
+              70
             ],
             "pathOnly": [
               "walk-on"
@@ -59622,7 +58883,7 @@
             9,
             10,
             11,
-            73,
+            72,
             12,
             13,
             14,
@@ -59681,8 +58942,7 @@
             67,
             68,
             69,
-            70,
-            71
+            70
           ],
           "pathOnly": [
             "walk-on"
@@ -59860,7 +59120,7 @@
             ],
             "animationLists": [
               0,
-              72,
+              71,
               1,
               2,
               3,
@@ -59871,7 +59131,7 @@
               9,
               10,
               11,
-              73,
+              72,
               12,
               13,
               14,
@@ -59930,8 +59190,7 @@
               67,
               68,
               69,
-              70,
-              71
+              70
             ],
             "pathOnly": [
               "walk-on"
@@ -60121,7 +59380,7 @@
             9,
             10,
             11,
-            73,
+            72,
             12,
             13,
             14,
@@ -60180,8 +59439,7 @@
             67,
             68,
             69,
-            70,
-            71
+            70
           ],
           "pathOnly": [
             "walk-on"
@@ -60355,7 +59613,7 @@
             ],
             "animationLists": [
               0,
-              72,
+              71,
               1,
               2,
               3,
@@ -60366,7 +59624,7 @@
               9,
               10,
               11,
-              73,
+              72,
               12,
               13,
               14,
@@ -60425,8 +59683,7 @@
               67,
               68,
               69,
-              70,
-              71
+              70
             ],
             "pathOnly": [
               "walk-on"
@@ -60615,7 +59872,7 @@
             8,
             10,
             11,
-            73,
+            72,
             12,
             13,
             14,
@@ -60674,8 +59931,7 @@
             67,
             68,
             69,
-            70,
-            71
+            70
           ],
           "pathOnly": [
             "walk-on"
@@ -60851,7 +60107,7 @@
             ],
             "animationLists": [
               0,
-              72,
+              71,
               1,
               2,
               3,
@@ -60862,7 +60118,7 @@
               8,
               10,
               11,
-              73,
+              72,
               12,
               13,
               14,
@@ -60921,8 +60177,7 @@
               67,
               68,
               69,
-              70,
-              71
+              70
             ],
             "pathOnly": [
               "walk-on"
@@ -61114,7 +60369,7 @@
             9,
             10,
             11,
-            73,
+            72,
             12,
             13,
             14,
@@ -61161,7 +60416,7 @@
             55,
             56,
             57,
-            58,
+            59,
             60,
             61,
             62,
@@ -61172,8 +60427,7 @@
             67,
             68,
             69,
-            70,
-            71
+            70
           ],
           "pathOnly": [
             "walk-on"
@@ -61346,7 +60600,7 @@
             ],
             "animationLists": [
               0,
-              72,
+              71,
               1,
               2,
               3,
@@ -61358,7 +60612,7 @@
               9,
               10,
               11,
-              73,
+              72,
               12,
               13,
               14,
@@ -61405,7 +60659,7 @@
               55,
               56,
               57,
-              58,
+              59,
               60,
               61,
               62,
@@ -61416,8 +60670,7 @@
               67,
               68,
               69,
-              70,
-              71
+              70
             ],
             "pathOnly": [
               "walk-on"
@@ -61606,7 +60859,7 @@
             9,
             10,
             11,
-            73,
+            72,
             12,
             13,
             14,
@@ -61654,7 +60907,7 @@
             56,
             57,
             58,
-            59,
+            60,
             61,
             62,
             63,
@@ -61664,8 +60917,7 @@
             67,
             68,
             69,
-            70,
-            71
+            70
           ],
           "pathOnly": [
             "walk-on"
@@ -61838,7 +61090,7 @@
             ],
             "animationLists": [
               0,
-              72,
+              71,
               1,
               2,
               3,
@@ -61850,7 +61102,7 @@
               9,
               10,
               11,
-              73,
+              72,
               12,
               13,
               14,
@@ -61898,7 +61150,7 @@
               56,
               57,
               58,
-              59,
+              60,
               61,
               62,
               63,
@@ -61908,8 +61160,7 @@
               67,
               68,
               69,
-              70,
-              71
+              70
             ],
             "pathOnly": [
               "walk-on"
@@ -62098,7 +61349,7 @@
             9,
             10,
             11,
-            73,
+            72,
             12,
             13,
             14,
@@ -62147,7 +61398,7 @@
             57,
             58,
             59,
-            60,
+            61,
             62,
             63,
             64,
@@ -62156,8 +61407,7 @@
             67,
             68,
             69,
-            70,
-            71
+            70
           ],
           "pathOnly": [
             "walk-on"
@@ -62330,7 +61580,7 @@
             ],
             "animationLists": [
               0,
-              72,
+              71,
               1,
               2,
               3,
@@ -62342,7 +61592,7 @@
               9,
               10,
               11,
-              73,
+              72,
               12,
               13,
               14,
@@ -62391,7 +61641,7 @@
               57,
               58,
               59,
-              60,
+              61,
               62,
               63,
               64,
@@ -62400,8 +61650,7 @@
               67,
               68,
               69,
-              70,
-              71
+              70
             ],
             "pathOnly": [
               "walk-on"
@@ -62593,7 +61842,7 @@
             9,
             10,
             11,
-            73,
+            72,
             12,
             13,
             14,
@@ -62643,7 +61892,7 @@
             58,
             59,
             60,
-            61,
+            62,
             63,
             64,
             65,
@@ -62651,8 +61900,7 @@
             67,
             68,
             69,
-            70,
-            71
+            70
           ],
           "pathOnly": [
             "walk-on"
@@ -62832,7 +62080,7 @@
             ],
             "animationLists": [
               0,
-              72,
+              71,
               1,
               2,
               3,
@@ -62844,7 +62092,7 @@
               9,
               10,
               11,
-              73,
+              72,
               12,
               13,
               14,
@@ -62894,7 +62142,7 @@
               58,
               59,
               60,
-              61,
+              62,
               63,
               64,
               65,
@@ -62902,8 +62150,7 @@
               67,
               68,
               69,
-              70,
-              71
+              70
             ],
             "pathOnly": [
               "walk-on"
@@ -63099,7 +62346,7 @@
             9,
             10,
             11,
-            73,
+            72,
             12,
             13,
             14,
@@ -63150,15 +62397,14 @@
             59,
             60,
             61,
-            62,
+            63,
             64,
             65,
             66,
             67,
             68,
             69,
-            70,
-            71
+            70
           ],
           "pathOnly": [
             "walk-on"
@@ -63337,7 +62583,7 @@
             ],
             "animationLists": [
               0,
-              72,
+              71,
               1,
               2,
               3,
@@ -63349,7 +62595,7 @@
               9,
               10,
               11,
-              73,
+              72,
               12,
               13,
               14,
@@ -63400,15 +62646,14 @@
               59,
               60,
               61,
-              62,
+              63,
               64,
               65,
               66,
               67,
               68,
               69,
-              70,
-              71
+              70
             ],
             "pathOnly": [
               "walk-on"
@@ -63600,7 +62845,7 @@
             9,
             10,
             11,
-            73,
+            72,
             12,
             13,
             14,
@@ -63652,14 +62897,13 @@
             60,
             61,
             62,
-            63,
+            64,
             65,
             66,
             67,
             68,
             69,
-            70,
-            71
+            70
           ],
           "pathOnly": [
             "walk-on"
@@ -63834,7 +63078,7 @@
             ],
             "animationLists": [
               0,
-              72,
+              71,
               1,
               2,
               3,
@@ -63846,7 +63090,7 @@
               9,
               10,
               11,
-              73,
+              72,
               12,
               13,
               14,
@@ -63898,14 +63142,13 @@
               60,
               61,
               62,
-              63,
+              64,
               65,
               66,
               67,
               68,
               69,
-              70,
-              71
+              70
             ],
             "pathOnly": [
               "walk-on"
@@ -64096,7 +63339,7 @@
             9,
             10,
             11,
-            73,
+            72,
             12,
             13,
             14,
@@ -64149,13 +63392,12 @@
             61,
             62,
             63,
-            64,
+            65,
             66,
             67,
             68,
             69,
-            70,
-            71
+            70
           ],
           "pathOnly": [
             "walk-on"
@@ -64328,7 +63570,7 @@
             ],
             "animationLists": [
               0,
-              72,
+              71,
               1,
               2,
               3,
@@ -64340,7 +63582,7 @@
               9,
               10,
               11,
-              73,
+              72,
               12,
               13,
               14,
@@ -64393,13 +63635,12 @@
               61,
               62,
               63,
-              64,
+              65,
               66,
               67,
               68,
               69,
-              70,
-              71
+              70
             ],
             "pathOnly": [
               "walk-on"
@@ -64588,7 +63829,7 @@
             9,
             10,
             11,
-            73,
+            72,
             12,
             13,
             14,
@@ -64642,12 +63883,11 @@
             62,
             63,
             64,
-            65,
+            66,
             67,
             68,
             69,
-            70,
-            71
+            70
           ],
           "pathOnly": [
             "walk-on"
@@ -64820,7 +64060,7 @@
             ],
             "animationLists": [
               0,
-              72,
+              71,
               1,
               2,
               3,
@@ -64832,7 +64072,7 @@
               9,
               10,
               11,
-              73,
+              72,
               12,
               13,
               14,
@@ -64886,12 +64126,11 @@
               62,
               63,
               64,
-              65,
+              66,
               67,
               68,
               69,
-              70,
-              71
+              70
             ],
             "pathOnly": [
               "walk-on"
@@ -65083,7 +64322,7 @@
             9,
             10,
             11,
-            73,
+            72,
             12,
             13,
             14,
@@ -65138,11 +64377,10 @@
             63,
             64,
             65,
-            66,
+            67,
             68,
             69,
-            70,
-            71
+            70
           ],
           "pathOnly": [
             "walk-on"
@@ -65320,7 +64558,7 @@
             ],
             "animationLists": [
               0,
-              72,
+              71,
               1,
               2,
               3,
@@ -65332,7 +64570,7 @@
               9,
               10,
               11,
-              73,
+              72,
               12,
               13,
               14,
@@ -65387,11 +64625,10 @@
               63,
               64,
               65,
-              66,
+              67,
               68,
               69,
-              70,
-              71
+              70
             ],
             "pathOnly": [
               "walk-on"
@@ -65580,7 +64817,7 @@
             9,
             10,
             11,
-            73,
+            72,
             12,
             13,
             14,
@@ -65638,8 +64875,7 @@
             66,
             67,
             68,
-            69,
-            71
+            70
           ],
           "pathOnly": [
             "walk-on"
@@ -65813,7 +65049,7 @@
             ],
             "animationLists": [
               0,
-              72,
+              71,
               1,
               2,
               3,
@@ -65825,7 +65061,7 @@
               9,
               10,
               11,
-              73,
+              72,
               12,
               13,
               14,
@@ -65883,8 +65119,7 @@
               66,
               67,
               68,
-              69,
-              71
+              70
             ],
             "pathOnly": [
               "walk-on"
@@ -66076,7 +65311,7 @@
             9,
             10,
             11,
-            73,
+            72,
             12,
             13,
             14,
@@ -66134,8 +65369,7 @@
             66,
             67,
             68,
-            69,
-            70
+            69
           ],
           "pathOnly": [
             "walk-on"
@@ -66311,7 +65545,7 @@
             ],
             "animationLists": [
               0,
-              72,
+              71,
               1,
               2,
               3,
@@ -66323,7 +65557,7 @@
               9,
               10,
               11,
-              73,
+              72,
               12,
               13,
               14,
@@ -66381,8 +65615,7 @@
               66,
               67,
               68,
-              69,
-              70
+              69
             ],
             "pathOnly": [
               "walk-on"
@@ -66573,7 +65806,7 @@
             9,
             10,
             11,
-            73,
+            72,
             12,
             13,
             14,
@@ -66632,8 +65865,7 @@
             67,
             68,
             69,
-            70,
-            71
+            70
           ],
           "pathOnly": [
             "walk-on"
@@ -66804,7 +66036,7 @@
             ],
             "animationLists": [
               0,
-              72,
+              71,
               1,
               2,
               3,
@@ -66816,7 +66048,7 @@
               9,
               10,
               11,
-              73,
+              72,
               12,
               13,
               14,
@@ -66875,8 +66107,7 @@
               67,
               68,
               69,
-              70,
-              71
+              70
             ],
             "pathOnly": [
               "walk-on"
@@ -67058,7 +66289,7 @@
             9,
             10,
             11,
-            73,
+            72,
             12,
             13,
             14,
@@ -67117,8 +66348,7 @@
             67,
             68,
             69,
-            70,
-            71
+            70
           ],
           "pathOnly": [
             "walk-on"
@@ -67280,7 +66510,7 @@
             ],
             "animationLists": [
               0,
-              72,
+              71,
               1,
               2,
               3,
@@ -67292,7 +66522,7 @@
               9,
               10,
               11,
-              73,
+              72,
               12,
               13,
               14,
@@ -67351,8 +66581,7 @@
               67,
               68,
               69,
-              70,
-              71
+              70
             ],
             "pathOnly": [
               "walk-on"
@@ -67535,7 +66764,7 @@
             9,
             10,
             11,
-            73,
+            72,
             12,
             13,
             14,
@@ -67594,8 +66823,7 @@
             67,
             68,
             69,
-            70,
-            71
+            70
           ],
           "pathOnly": [
             "walk-on"
@@ -67770,7 +66998,7 @@
             ],
             "animationLists": [
               0,
-              72,
+              71,
               1,
               2,
               3,
@@ -67782,7 +67010,7 @@
               9,
               10,
               11,
-              73,
+              72,
               12,
               13,
               14,
@@ -67841,8 +67069,7 @@
               67,
               68,
               69,
-              70,
-              71
+              70
             ],
             "pathOnly": [
               "walk-on"
@@ -68033,7 +67260,7 @@
             9,
             10,
             11,
-            73,
+            72,
             12,
             13,
             14,
@@ -68092,8 +67319,7 @@
             67,
             68,
             69,
-            70,
-            71
+            70
           ],
           "pathOnly": [
             "walk-on"
@@ -68268,7 +67494,7 @@
             ],
             "animationLists": [
               0,
-              72,
+              71,
               1,
               2,
               3,
@@ -68280,7 +67506,7 @@
               9,
               10,
               11,
-              73,
+              72,
               12,
               13,
               14,
@@ -68339,8 +67565,7 @@
               67,
               68,
               69,
-              70,
-              71
+              70
             ],
             "pathOnly": [
               "walk-on"
@@ -68532,7 +67757,7 @@
             9,
             10,
             11,
-            73,
+            72,
             12,
             13,
             14,
@@ -68591,8 +67816,7 @@
             67,
             68,
             69,
-            70,
-            71
+            70
           ],
           "pathOnly": [
             "walk-on"
@@ -68770,7 +67994,7 @@
             ],
             "animationLists": [
               0,
-              72,
+              71,
               1,
               2,
               3,
@@ -68782,7 +68006,7 @@
               9,
               10,
               11,
-              73,
+              72,
               12,
               13,
               14,
@@ -68841,8 +68065,7 @@
               67,
               68,
               69,
-              70,
-              71
+              70
             ],
             "pathOnly": [
               "walk-on"
@@ -69035,7 +68258,7 @@
             9,
             10,
             11,
-            73,
+            72,
             12,
             13,
             14,
@@ -69091,10 +68314,9 @@
             64,
             65,
             66,
-            67,
+            68,
             69,
-            70,
-            71
+            70
           ],
           "pathOnly": [
             "walk-on"
@@ -69269,7 +68491,7 @@
             ],
             "animationLists": [
               0,
-              72,
+              71,
               1,
               2,
               3,
@@ -69281,7 +68503,7 @@
               9,
               10,
               11,
-              73,
+              72,
               12,
               13,
               14,
@@ -69337,10 +68559,9 @@
               64,
               65,
               66,
-              67,
+              68,
               69,
-              70,
-              71
+              70
             ],
             "pathOnly": [
               "walk-on"
@@ -69531,7 +68752,7 @@
             9,
             10,
             11,
-            73,
+            72,
             12,
             13,
             14,
@@ -69590,8 +68811,7 @@
             67,
             68,
             69,
-            70,
-            71
+            70
           ],
           "pathOnly": [
             "walk-on"
@@ -69766,7 +68986,7 @@
             ],
             "animationLists": [
               0,
-              72,
+              71,
               1,
               2,
               3,
@@ -69778,7 +68998,7 @@
               9,
               10,
               11,
-              73,
+              72,
               12,
               13,
               14,
@@ -69837,8 +69057,7 @@
               67,
               68,
               69,
-              70,
-              71
+              70
             ],
             "pathOnly": [
               "walk-on"
@@ -70029,7 +69248,7 @@
             9,
             10,
             11,
-            73,
+            72,
             12,
             13,
             14,
@@ -70086,9 +69305,8 @@
             65,
             66,
             67,
-            68,
-            70,
-            71
+            69,
+            70
           ],
           "pathOnly": [
             "walk-on"
@@ -70262,7 +69480,7 @@
             ],
             "animationLists": [
               0,
-              72,
+              71,
               1,
               2,
               3,
@@ -70274,7 +69492,7 @@
               9,
               10,
               11,
-              73,
+              72,
               12,
               13,
               14,
@@ -70331,9 +69549,8 @@
               65,
               66,
               67,
-              68,
-              70,
-              71
+              69,
+              70
             ],
             "pathOnly": [
               "walk-on"
@@ -70523,7 +69740,7 @@
             9,
             10,
             11,
-            73,
+            72,
             12,
             13,
             14,
@@ -70582,8 +69799,7 @@
             67,
             68,
             69,
-            70,
-            71
+            70
           ],
           "pathOnly": [
             "walk-on"
@@ -70758,7 +69974,7 @@
             ],
             "animationLists": [
               0,
-              72,
+              71,
               1,
               2,
               3,
@@ -70770,7 +69986,7 @@
               9,
               10,
               11,
-              73,
+              72,
               12,
               13,
               14,
@@ -70829,8 +70045,7 @@
               67,
               68,
               69,
-              70,
-              71
+              70
             ],
             "pathOnly": [
               "walk-on"
@@ -71021,7 +70236,7 @@
             9,
             10,
             11,
-            73,
+            72,
             12,
             13,
             14,
@@ -71080,8 +70295,7 @@
             67,
             68,
             69,
-            70,
-            71
+            70
           ],
           "pathOnly": [
             "walk-on"
@@ -71256,7 +70470,7 @@
             ],
             "animationLists": [
               0,
-              72,
+              71,
               1,
               2,
               3,
@@ -71268,7 +70482,7 @@
               9,
               10,
               11,
-              73,
+              72,
               12,
               13,
               14,
@@ -71327,8 +70541,7 @@
               67,
               68,
               69,
-              70,
-              71
+              70
             ],
             "pathOnly": [
               "walk-on"
@@ -73035,39 +72248,6 @@
         "npc-tavi/floor-knees-up-hi"
       ],
       [
-        "npc-tourist/idle",
-        "npc-tourist/talk",
-        "npc-tourist/walk",
-        "npc-tourist/look",
-        "npc-tourist/watch",
-        "npc-tourist/sit",
-        "npc-tourist/smoke",
-        "npc-tourist/drink",
-        "npc-tourist/laugh",
-        "npc-tourist/shrug",
-        "npc-tourist/sit-enter",
-        "npc-tourist/sit-exit",
-        "npc-tourist/sit-talk",
-        "npc-tourist/interact",
-        "npc-tourist/drunk-walk",
-        "npc-tourist/drunk-idle",
-        "npc-tourist/drunk-sway",
-        "npc-tourist/dance",
-        "npc-tourist/floor-kneel",
-        "npc-tourist/floor-cross",
-        "npc-tourist/floor-knees",
-        "npc-tourist/floor-kneel-down",
-        "npc-tourist/floor-kneel-up",
-        "npc-tourist/floor-cross-down",
-        "npc-tourist/floor-cross-up",
-        "npc-tourist/floor-knees-down",
-        "npc-tourist/floor-knees-up",
-        "npc-tourist/floor-cross-down-hi",
-        "npc-tourist/floor-cross-up-hi",
-        "npc-tourist/floor-knees-down-hi",
-        "npc-tourist/floor-knees-up-hi"
-      ],
-      [
         "npc-vendor/idle",
         "npc-vendor/talk",
         "npc-vendor/walk",
@@ -73614,6 +72794,7 @@
         "adult": true,
         "model": "npc-sable-volt",
         "role": "Old Town regular",
+        "greeting": "Hey. Grab a seat if you’re staying a while.",
         "residence": {
           "door": "apt-road-n-34",
           "slot": 8,
@@ -77555,7 +76736,7 @@
       "spawn"
     ]
   },
-  "revision": "b1a55bb08404c4f6",
+  "revision": "5cb624aa3f0dd357",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -90137,7 +89318,7 @@
     {
       "source": "void-runner/admin-warflying.js",
       "line": 122,
-      "text": "talk('',texts.map(text=>({who:'Admin',text,unvoiced:true})),()=>{",
+      "text": "talk('',texts.map(text=>({who:'Admin',text,unvoiced:!root.VoidVoiceClips?.has('admin',text)})),()=>{",
       "kind": "source-reference"
     },
     {
@@ -90178,6 +89359,12 @@
     },
     {
       "source": "void-runner/apartments.js",
+      "line": 226,
+      "text": "const sable={name:'Sable Volt',adult:true,model:'npc-sable-volt',role:'Old Town regular',greeting:'Hey. Grab a seat if you’re staying a while.',",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/apartments.js",
       "line": 415,
       "text": "const PATCH_SHIFT={open:600,breakStart:840,breakEnd:900,close:120,x:49.8,z:-79.9,yaw:Math.PI*.5,greetingCooldown:60};",
       "kind": "source-reference"
@@ -90196,19 +89383,19 @@
     },
     {
       "source": "void-runner/babylon-integration.js",
-      "line": 266,
+      "line": 274,
       "text": "speech = null;",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/babylon-integration.js",
-      "line": 307,
+      "line": 315,
       "text": "screen.querySelector('.speech-controls,.cinematic-space')?.insertAdjacentHTML('beforeend', button('RETURN TO EXPLORATION', 'walk-resume', true));",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/babylon-integration.js",
-      "line": 359,
+      "line": 367,
       "text": "if(walkKey&&policy.name==='conversation'&&policy.camera&&globalThis.VoidTeaDuo?.standPlayer?.()){",
       "kind": "source-reference"
     },
@@ -93221,19 +92408,19 @@
     {
       "source": "void-runner/main-story.js",
       "line": 168,
-      "text": "{id:'admin-call',kind:'call',via:'comms',label:'Take Admin\\'s call.',say:[A('I had Fish look into those other companies.'),A('Almost every one of their founders has been involved in some kind of public scandal shortly after receiving funding.'),A('That\\'s a hell of a coincidence.')]},",
+      "text": "{id:'admin-call',kind:'call',via:'comms',label:'Receive Admin\\'s call on the V1.',say:[A('I had Fish look into those other companies.'),A('Almost every one of their founders has been involved in some kind of public scandal shortly after receiving funding.'),A('That\\'s a hell of a coincidence.')]},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/main-story.js",
       "line": 169,
-      "text": "{id:'iris-call',kind:'call',via:'comms',delay:4,label:'Take Iris\\'s call.',say:[IRIS('The induction document mentions a mandatory recording.'),IRIS('Whatever happens during this admission ceremony, Blackrock wants a permanent record of it.'),IRIS('If we can find out where they\\'re recording it, we might finally understand what they\\'re doing.')]},",
+      "text": "{id:'iris-call',kind:'call',via:'comms',delay:4,label:'Receive Iris\\'s call on the V1.',say:[IRIS('The induction document mentions a mandatory recording.'),IRIS('Whatever happens during this admission ceremony, Blackrock wants a permanent record of it.'),IRIS('If we can find out where they\\'re recording it, we might finally understand what they\\'re doing.')]},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/main-story.js",
       "line": 170,
-      "text": "{id:'admin-next',kind:'call',via:'comms',delay:4,label:'Take Admin\\'s call.',say:[A('Sounds like Juno has another meeting scheduled. Let\\'s see what we can learn from that.')]}],",
+      "text": "{id:'admin-next',kind:'call',via:'comms',delay:4,label:'Receive Admin\\'s call on the V1.',say:[A('Sounds like Juno has another meeting scheduled. Let\\'s see what we can learn from that.')]}],",
       "kind": "source-reference"
     },
     {
@@ -93670,37 +92857,37 @@
     },
     {
       "source": "void-runner/menu.js",
-      "line": 97,
+      "line": 113,
       "text": "speech,",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/menu.js",
-      "line": 109,
+      "line": 125,
       "text": "speech = snapshot.speech;",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/menu.js",
-      "line": 114,
+      "line": 130,
       "text": "if (speech) renderLine();",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/menu.js",
-      "line": 131,
+      "line": 147,
       "text": "return '<details><summary>Character voices</summary><p class=\"fine\">Automatic selection matches known voices to each character. If this device has no matching voice, dialogue stays subtitled. Choose a voice below to override it. Naturalness depends on voices installed on your device.</p>' + Object.entries(VoidStoryContent.characters).map(([id,c]) => '<label>'+escapeText(c.name)+'<select data-character-voice=\"'+id+'\"><option value=\"\">Automatic matching</option>'+voices.map(v=>'<option value=\"'+escapeText(v.voiceURI)+'\" '+(VoidAudio.voiceChoice(id)===v.voiceURI?'selected':'')+'>'+escapeText(v.name)+'</option>').join('')+'</select></label>').join('')+'</details>';",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/menu.js",
-      "line": 155,
+      "line": 171,
       "text": "`<section class=\"settings-panel\">${button('BACK','menu-back',true)}<h1 tabindex=\"-1\">Settings</h1><label>Guidance<input id=\"mission-guidance-setting\" type=\"checkbox\" aria-describedby=\"guidance-description\" ${globalThis.VoidGuidance.enabled(typeof state === 'undefined' ? null : state) ? 'checked' : ''}></label><p id=\"guidance-description\" class=\"fine\">Show mission hints and highlight the next control to click in yellow.</p>${[['music','Music volume'],['effects','Sound effects volume'],['ambient','Ambient volume'],['voice','Voice volume']].map(([id,label])=>`<label>${label}<input type=\"range\" min=\"0\" max=\"100\" step=\"1\" data-setting=\"${id}\" value=\"${Math.round(s[id]*100)}\"><output>${Math.round(s[id]*100)}</output></label>`).join('')}${button('KEYBINDINGS','menu-bindings')}${button(s.enabled?'MUTE ALL':'UNMUTE ALL','menu-mute',true)}<p class=\"fine\">Audio starts after interaction. Voices use this device’s speech engine. Set a category to zero to mute it.</p>${voiceSettingsHTML()}</section>`",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/menu.js",
-      "line": 177,
+      "line": 193,
       "text": "mode='menu';VoidMenu.returnTo=null;speech=null;VoidAudio.cancel();clearInput();walkingKeys.clear();document.exitPointerLock?.();{const pw=document.getElementById('pod-wake');if(pw)pw.hidden=true;}   /* leaving from inside a pod left the pod's strip lying over the main menu */",
       "kind": "source-reference"
     },
@@ -93724,7 +92911,7 @@
     },
     {
       "source": "void-runner/milked-build.js",
-      "line": 750,
+      "line": 751,
       "text": "/* Where Eva and Fish face: a gesture's turn (Mission 003: Eva turns toward the staff-only door as she says where Fish is), else toward the player while she is",
       "kind": "source-reference"
     },
@@ -96058,229 +95245,229 @@
     },
     {
       "source": "void-runner/mission-trees.js",
-      "line": 87,
+      "line": 88,
       "text": "const helpers={};for(const m of text.matchAll(/(\\w+)=line\\('([^']+)'\\)/g))helpers[m[1]]=m[2];for(const m of text.matchAll(/(\\w+)=text=>\\(\\{who:'([^']+)',text\\}\\)/g))helpers[m[1]]=m[2];",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-trees.js",
-      "line": 89,
+      "line": 90,
       "text": "if(Object.keys(helpers).length)for(const m of part.matchAll(new RegExp('\\\\b('+Object.keys(helpers).join('|')+')\\\\('+S+'\\\\)','g')))found.push({at:m.index,who:helpers[m[1]],text:unq(m[2])});",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-trees.js",
-      "line": 90,
+      "line": 91,
       "text": "for(const m of part.matchAll(new RegExp(\"\\\\{who:'([^']+)',text:\"+S+'\\\\}','g')))found.push({at:m.index,who:m[1],text:unq(m[2])});",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-trees.js",
-      "line": 91,
+      "line": 92,
       "text": "if(scene.who){for(const m of part.matchAll(new RegExp('\\\\['+S+','+S+','+S+'\\\\]','g'))){found.push({at:m.index,who:'pilot',text:unq(m[2])});found.push({at:m.index+1,who:scene.who,text:unq(m[3])});}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-trees.js",
-      "line": 92,
+      "line": 93,
       "text": "for(const m of part.matchAll(new RegExp('farewell:'+S,'g')))found.push({at:m.index,who:scene.who,text:unq(m[1])});",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-trees.js",
-      "line": 93,
+      "line": 94,
       "text": "for(const m of part.matchAll(new RegExp('accept:'+S,'g')))found.push({at:m.index,who:'pilot',text:unq(m[1])});}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-trees.js",
-      "line": 97,
+      "line": 98,
       "text": "const lines=found.map(f=>{const i=row(f.at);return {who:f.who,text:f.text,placeholder:!!scene.placeholder||/UNREVIEWED/.test(src[i])||(i>0&&/^\\s*\\/\\/.*UNREVIEWED/.test(src[i-1]))};});",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-trees.js",
-      "line": 98,
+      "line": 99,
       "text": "const partial=/text:`|text:'[^'\\n]*'\\s*\\+|text:[a-zA-Z(]|\\$\\{/.test(part);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-trees.js",
-      "line": 113,
+      "line": 114,
       "text": "const line=(who,text,extra)=>{const id=canon(who);const l={id:'L-'+id+'-'+hash(id+'|'+text),ref:id+'|'+text,who:id,name:npcName(id),text,recorded:recorded.has(id+'|'+text),clip:clipOf(id,text),voice:reg[id]?{voice:reg[id].voice,status:reg[id].status}:null,engine:engineOf(id),...extra};l.adapter=l.kind==='beginner'||l.kind==='design'?'records':TALK_FILES.includes(l.source)?'talk':'code-change';return l;};",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-trees.js",
-      "line": 116,
+      "line": 117,
       "text": "const topics={'First conversation':src.adminWarFlying.primary,...src.adminWarFlying.pools};",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-trees.js",
-      "line": 123,
+      "line": 124,
       "text": "lines:(o.say||[]).map((l,k)=>line(l.who,l.text,{key:'beginner:'+m.id+'/'+o.id+'/say/'+k,kind:'beginner',editable:'studio',source:'void-runner/beginner.js'})),",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-trees.js",
-      "line": 135,
+      "line": 136,
       "text": "ending:{text:last.interaction?'Ends at '+(PLACE_INTERACTIONS[last.interaction]||last.interaction)+(last.say&&last.say.length?' ('+npcName(canon(last.say[0].who))+' speaks)':''):last.destination?'Ends on arrival at '+place(last.destination):'Ends when its last step is done',",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-trees.js",
-      "line": 136,
+      "line": 137,
       "text": "next:next.map(x=>x.id),branches:(m.choices||[]).map(c=>({text:'Choice: '+c.label+(c.next?' → '+c.next:' → not decided'),draftOnly:true}))},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-trees.js",
-      "line": 148,
+      "line": 149,
       "text": "const branches=[];if(['communion-delivery','order-delivery'].includes(id))branches.push({text:'Admin offers this and the other faction’s delivery in the same conversation; the player picks one first, and Iris offers the other afterwards.',source:'void-runner/faction-scenes.js (design docs 05, 06)'});",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-trees.js",
-      "line": 149,
+      "line": 150,
       "text": "if(['legal-run','illegal-run'].includes(id))branches.push({text:'Rook offers the legal run first and the illegal run after it, at the Meridian bar.',source:'void-runner/scenes.js'});",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-trees.js",
-      "line": 153,
+      "line": 154,
       "text": "ending:{text:ending,next:[],branches},unlocks,order:i,server:'registry:'+id};};",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-trees.js",
-      "line": 167,
+      "line": 168,
       "text": "const dlg=src.story&&src.story.dialogue&&src.story.dialogue.mara_workshop_intro,gt=all.get('ground-training');",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-trees.js",
-      "line": 174,
+      "line": 175,
       "text": "ending:{text:'Ends on arrival at '+place(c.destination)+' (a flown contract).',next:[],branches:[]},unlocks:[...(Number(c.reward)>0?[{kind:'credits',id:'credits',amount:Number(c.reward),when:'complete',name:c.reward+' credits',source}]:[]),...(c.requires===undefined?[]:[])],order:i,server:tree==='campaign'?null:null};};",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-trees.js",
-      "line": 182,
+      "line": 183,
       "text": "if(MK&&MK.MISSION){const M=MK.MISSION,npc=M.npc,dl=(MK.DIALOGUE||{})[(String((M.dialogue||[])[0]||'').split('.')[0])]||{},said=((dl.greeting)||[]).map(t=>line(npc,t,{kind:'inline',source:'void-runner/milked.js',editable:'local',scene:'Eva’s greeting at reception'}));",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-trees.js",
-      "line": 185,
+      "line": 186,
       "text": "scenes:[{title:'Eva’s greeting at reception',slot:'reception',source:'void-runner/milked.js',doc:null,lock:'',partial:false,lines:said}],ending:{text:'Ends at Milked reception with Eva.',next:[],branches:[]},unlocks:[],order:0,server:null,inactive:true};",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-trees.js",
-      "line": 188,
+      "line": 189,
       "text": "for(const [who,d] of Object.entries(MK.DIALOGUE||{})){const id=(MK.MODELS&&MK.MODELS[who]&&MK.MODELS[who].id)||who;for(const t of d.greeting||[])extraLines.push(line(id,t,{kind:'outside',source:'void-runner/milked.js',editable:'local',group:'Greetings, idle and “come back later” lines'}));}}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-trees.js",
-      "line": 196,
+      "line": 197,
       "text": "lines:[...(o.say||[]).map((l,k)=>line(l.who||(o.kind==='photo'?m.giver:o.npc||m.giver),l.text||'',{key:'tree:'+m.id+'/'+o.id+'/say/'+k,kind:'tree',editable:'tree',source:'your new tree (draft)',needsVoice:true})),",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-trees.js",
-      "line": 202,
+      "line": 203,
       "text": "ending:{text:e.npc?'Ends when the player hands in to '+gname(e.npc)+(e.place?' at '+((G_().PLACE.get(e.place)||{}).name||e.place):''):'Ends when its last step is done',next:ot.missions[i+1]?[ot.missions[i+1].id]:[],branches:(m.choices||[]).map(c=>({text:'Choice: '+(c.label||'(no text)')+(c.next?' → '+c.next:' → not decided'),draftOnly:true}))},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-trees.js",
-      "line": 206,
+      "line": 207,
       "text": "missions:src.serverDrafts.map((d,i)=>({key:'server:'+d.id,id:d.id,tree:'draft-server',engine:'server',title:d.title||d.id,type:d.kind||'draft',description:'Private server draft r'+(d.revision||0)+'.',giver:'',giverName:'',credits:0,steps:[],offer:[],scenes:[],ending:{text:'',next:[],branches:[]},unlocks:[],order:i,server:null}))});",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-trees.js",
-      "line": 218,
+      "line": 219,
       "text": "/* \"All lines for <NPC>\": every line a character speaks, in missions (by tree, mission, step and scene) and outside missions (both voice manifests: greetings, idle remarks,",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-trees.js",
-      "line": 229,
+      "line": 230,
       "text": "l.group=/companion/.test(src2)?'VR companion talk':/district-people/.test(src2)?'Rules and remarks in the District':/prologue|world-integration|scenes\\.js|hangar/.test(src2)?'Greetings, idle and “come back later” lines':'Other lines';get(who).outside.push(l);}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-trees.js",
-      "line": 238,
+      "line": 239,
       "text": "for(const [ref,e] of Object.entries(edits||{})){const l=index.get(ref);if(!l){out.push({level:'error',text:'A changed line no longer exists in the game: '+ref.slice(0,60)});continue;}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-trees.js",
-      "line": 239,
+      "line": 240,
       "text": "const to=e&&e.to;if(typeof to!=='string'||!to.trim()||to.length>500||TAG.test(to)){out.push({level:'error',text:'“'+l.text.slice(0,40)+'…”: a line must be plain text, 500 characters at most.'});continue;}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-trees.js",
-      "line": 240,
+      "line": 241,
       "text": "if(l.locked&&!e.unlocked)out.push({level:'error',text:'“'+l.text.slice(0,40)+'…” is '+l.lock+'. Unlock it first to change your own script.'});",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-trees.js",
-      "line": 241,
+      "line": 242,
       "text": "if(l.recorded&&to!==l.text)out.push({level:'warn',text:'“'+to.slice(0,40)+'…”: voice clip out of date. Text only until re-voiced.'});",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-trees.js",
-      "line": 242,
+      "line": 243,
       "text": "if(l.adapter==='code-change'&&to!==l.text)out.push({level:'warn',text:'“'+to.slice(0,40)+'…”: can be edited after the next update (needs a code change). Saved as a draft and exported for Claude or Codex.'});}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-trees.js",
-      "line": 272,
+      "line": 273,
       "text": "const out=[],e=(t)=>out.push({level:'error',text:t}),w=(t)=>out.push({level:'warn',text:t}),TAG=/<[^>]*>/;",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-trees.js",
-      "line": 289,
+      "line": 290,
       "text": "const blank=who=>({who:who||'',text:''});",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-trees.js",
-      "line": 294,
+      "line": 295,
       "text": "const m={id,title:'',type:'side',giver:giver||'',description:'',rewards:0,seq:0,offer:[blank(giver)],objectives:[],ending:{npc:'',place:'',label:'',say:[]},choices:[],unlocks:[]};addStep(m);tree.missions.push(m);return m;}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-trees.js",
-      "line": 295,
+      "line": 296,
       "text": "function addStep(m,{kind='talk'}={}){m.seq=(m.seq||0)+1;let id='step-'+m.seq;while(m.objectives.some(o=>o.id===id)){m.seq++;id='step-'+m.seq;}const o={id,label:'',kind,npc:'',place:'',item:'',say:[blank('')],early:[]};m.objectives.push(o);return o;}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-trees.js",
-      "line": 307,
+      "line": 308,
       "text": "const line=l=>({who:l.who==='player'?'You':l.who,text:String(l.text||'').slice(0,500)});",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-trees.js",
-      "line": 309,
+      "line": 310,
       "text": "m.objectives=[];m.seq=0;for(const st of bm.steps||[]){const o=addStep(m);const npc=st.interaction&&TARGETS[st.interaction];o.label=String(st.label||'').slice(0,500);o.kind='talk';o.npc=npc&&known(npc)?npc:'';o.say=(st.lines||[]).map(line);o.early=(st.early||[]).map(line);if(!o.say.length)o.say=[blank('')];}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-trees.js",
-      "line": 336,
+      "line": 337,
       "text": "const empty=[...m.offer,...m.objectives.flatMap(o=>[...(o.say||[]),...(o.early||[]),...(o.wrong||[])]),...(m.ending.say||[])].filter(l=>!String(l.text||'').trim()).length;if(empty)add('warn',w,empty+' empty line(s): placeholders, not spoken. Write the lines yourself.');",
       "kind": "source-reference"
     },
@@ -96292,19 +95479,19 @@
     },
     {
       "source": "void-runner/module-integration.js",
-      "line": 80,
+      "line": 81,
       "text": "const SAY={computer:'DESK COMPUTER: a locked workstation. Mail, a ticket queue, a half-written report. It wants a badge and a PIN.','manager-pc':'MANAGER’S COMPUTER: locked behind a biometric pad. A calendar notification glows: “Board call — 09:00”.',",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/module-integration.js",
-      "line": 94,
+      "line": 95,
       "text": "else{const tt=M.TYPES[type]||{},pf=tt.opens&&tt.opens[obj]&&root.VoidPanels&&root.VoidPanels[tt.opens[obj]];if(pf)try{pf({mod,type,object:obj});}catch(e){console.warn('[modules] panel',e);}   // a panel (pawn-shop.js), else what the type says (modules.js `say`)",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/module-integration.js",
-      "line": 95,
+      "line": 96,
       "text": "msg=pf?'':(tt.say&&tt.say[obj])||((obj==='computer'||obj==='terminal')&&COMPUTER[type]?COMPUTER[type]:SAY[obj]||'Nothing to do here yet.');}",
       "kind": "source-reference"
     },
@@ -96436,13 +95623,13 @@
     },
     {
       "source": "void-runner/music-director.js",
-      "line": 56,
+      "line": 76,
       "text": "if(c.mode!=='walking'&&c.mode!=='dialogue'||!c.walker)return null;",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/music-director.js",
-      "line": 81,
+      "line": 103,
       "text": "duck:c.place==='temple'&&(c.dialogue||c.conversation)?config.templeTalkDuck:c.dialogue||d.style==='low-quay-city'&&c.conversation?config.dialogueDuck:0,speaker:speaker(c)};",
       "kind": "source-reference"
     },
@@ -97373,7 +96560,7 @@
     {
       "source": "void-runner/npc-made.js",
       "line": 68,
-      "text": "function conversationLines(c,rnd=Math.random){const p=c?.companionProfile;if(!validProfile(p))return ['…'];const d=p.dialogue,settings=p.personality,pick=a=>a?.length?a[Math.min(a.length-1,Math.floor(rnd()*a.length))]:null;const greeting=pick(d.greet)||pick(d.welcomeBack),chat=pick(d.chat)||pick(d.aside),extra=rnd()<(settings.initiative??.5)?chat:null;return [...new Set([greeting,extra||(!greeting?chat:null)].filter(Boolean))].length?[...new Set([greeting,extra||(!greeting?chat:null)].filter(Boolean))]:['…'];}",
+      "text": "function conversationLines(c,rnd=Math.random){const p=c?.companionProfile;if(!validProfile(p))return [c?.greeting||'…'];const d=p.dialogue,settings=p.personality,pick=a=>a?.length?a[Math.min(a.length-1,Math.floor(rnd()*a.length))]:null;const greeting=pick(d.greet)||pick(d.welcomeBack),chat=pick(d.chat)||pick(d.aside),extra=rnd()<(settings.initiative??.5)?chat:null;return [...new Set([greeting,extra||(!greeting?chat:null)].filter(Boolean))].length?[...new Set([greeting,extra||(!greeting?chat:null)].filter(Boolean))]:['…'];}",
       "kind": "source-reference"
     },
     {
@@ -97636,31 +96823,31 @@
     },
     {
       "source": "void-runner/outskirts-range.js",
-      "line": 59,
-      "text": "if(!second){say('city',()=>{flags.rangeLookoutCityCount=root.VoidWarFlyingSellers.completedMain(state,root.VoidMainStory.NUMBERS).length;remember('met');finish();});return;}",
-      "kind": "source-reference"
-    },
-    {
-      "source": "void-runner/outskirts-range.js",
       "line": 60,
-      "text": "const respond=(pool,stage)=>say(pool,()=>{remember(stage);finish();});",
+      "text": "if(!second){say('city',()=>{flags.rangeLookoutCityCount=root.VoidWarFlyingSellers.completedMain(state,root.VoidMainStory.NUMBERS).length;remember('met');finish();if(typeof announce==='function')announce('Shooting range · Reach the Outskirts through Far South Gate.');});return;}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/outskirts-range.js",
       "line": 61,
+      "text": "const respond=(pool,stage)=>say(pool,()=>{remember(stage);finish();});",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/outskirts-range.js",
+      "line": 62,
       "text": "root.VoidFactionAsk([{who,text:pick('outskirts')}],[",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/outskirts-range.js",
-      "line": 70,
+      "line": 71,
       "text": "if((typeof speech!=='undefined'&&speech)||state.story.flags.rangeLookout!=='leading'||root.VoidModules.visit?.inst?.key!==checkpoint.key)return;",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/outskirts-range.js",
-      "line": 77,
+      "line": 78,
       "text": "if(root.VoidModules.moduleAt(wl,walker.x,walker.z)==='gallery'){characters[who]={name:'Salvage lookout',role:'THE OUTSKIRTS'};say('arrival',()=>{remember('arrived');resumeWalking();});}",
       "kind": "source-reference"
     },
@@ -98285,7 +97472,7 @@
     {
       "source": "void-runner/scenes.js",
       "line": 24,
-      "text": "function speakLine(){const line=speech.lines[speech.index];speech.readyAt=null;speech.voice={index:speech.index,at:performance.now(),started:false,ended:false,clip:!!globalThis.VoidVoiceClips?.has?.(line.who,line.text,!!line.ambient)};if(!globalThis.VoidAudio?.speak(line.who,line.text,false,false,!!line.ambient,undefined,speech.auto&&speech.scene!=='transmission'?globalThis.VoidLiveContent?.speakerSource?.(line.who):null))speech.voice.clip=false;}",
+      "text": "function speakLine(){const line=speech.lines[speech.index];speech.readyAt=null;speech.voice={index:speech.index,at:performance.now(),started:false,ended:false,clip:!!globalThis.VoidVoiceClips?.has?.(line.who,line.text,!!line.ambient)};if(!globalThis.VoidAudio?.speak(line.who,line.text,false,false,!!line.ambient,undefined,speech.auto&&speech.scene!=='transmission'?(globalThis.VoidLipSync?.resolve?.(line.who)||globalThis.VoidLiveContent?.speakerSource?.(line.who)):null))speech.voice.clip=false;}",
       "kind": "source-reference"
     },
     {
@@ -98506,61 +97693,61 @@
     },
     {
       "source": "void-runner/ship-audio.js",
-      "line": 444,
+      "line": 462,
       "text": "voices = (root.speechSynthesis?.getVoices() || []).filter(v => /^en(?:-|_)/i.test(v.lang)).sort((a,",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/ship-audio.js",
-      "line": 450,
+      "line": 468,
       "text": "root.speechSynthesis?.addEventListener?.('voiceschanged', refreshVoices);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/ship-audio.js",
-      "line": 542,
+      "line": 562,
       "text": "actor:placement?.getScene?placement:null,faceToFace:!!placement||(typeof speech!=='undefined'&&speech?.scene!=='transmission'&&speech?.lines?.[speech.index]?.who===id),",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/ship-audio.js",
-      "line": 560,
+      "line": 580,
       "text": "if (!root.speechSynthesis || !root.SpeechSynthesisUtterance) return false;",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/ship-audio.js",
-      "line": 566,
+      "line": 586,
       "text": "speechTimer = setTimeout(() => { if(token === current) speak(id, text, true, browserOnly, ordinary, key,placement); }, 1000);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/ship-audio.js",
-      "line": 571,
+      "line": 591,
       "text": "const u = new root.SpeechSynthesisUtterance(text);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/ship-audio.js",
-      "line": 578,
+      "line": 598,
       "text": "u.volume = Math.min(1,settings.master * studioMix.master * settings.voice * studioMix.dialogue * p.volume * distanceGain);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/ship-audio.js",
-      "line": 585,
+      "line": 605,
       "text": "clearTimeout(speechTimer);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/ship-audio.js",
-      "line": 589,
+      "line": 609,
       "text": "root.speechSynthesis.speak(u);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/ship-audio.js",
-      "line": 590,
+      "line": 610,
       "text": "speechTimer = setTimeout(() => {",
       "kind": "source-reference"
     },
@@ -99244,73 +98431,79 @@
     },
     {
       "source": "void-runner/voice-clips.js",
-      "line": 29,
+      "line": 32,
       "text": "if(!response.ok)throw Error('District dialogue '+response.status);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/voice-clips.js",
-      "line": 37,
+      "line": 40,
       "text": "}).catch(error=>{console.warn('[District dialogue]',error.message);return [];});}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/voice-clips.js",
-      "line": 38,
+      "line": 41,
       "text": "const districtExchanges=recordedExchanges('pixel-neon-dialogue.json','pixel-neon','pn-');",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/voice-clips.js",
-      "line": 39,
+      "line": 42,
       "text": "const tactaExchanges=recordedExchanges('tacta-iris-dialogue.json','tacta-iris','tacta-iris-');",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/voice-clips.js",
-      "line": 40,
+      "line": 43,
       "text": "const patchLines=recordedExchanges('patch-dialogue.json','patch','patch-');",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/voice-clips.js",
-      "line": 44,
+      "line": 47,
       "text": "const importLine=(im,who)=>({id:'import:'+im.hash,speaker:manifest?.cast?.[im.who]||extraCast[im.who]?im.who:key(who,'').slice(0,-1),imported:im});",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/voice-clips.js",
-      "line": 121,
+      "line": 124,
       "text": "async function speak(o){const job={who:o&&o.characterId,text:o&&o.text,ended:false,endedAt:0};now=job;try{return await speakOne(o);}finally{job.ended=true;job.endedAt=performance.now();}}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/voice-clips.js",
-      "line": 128,
+      "line": 131,
       "text": "const v=typeof speech!=='undefined'&&speech&&speech.lines[speech.index]?.text===text?speech.voice:null,play={};",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/voice-clips.js",
-      "line": 140,
+      "line": 138,
+      "text": "if(characterId==='sugar'||characterId==='spice')input.gain.value*=10**((characterId==='sugar'?3:5)/20); // Dialogue trim before distance and room attenuation.",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/voice-clips.js",
+      "line": 143,
       "text": "if(typeof speech!=='undefined'&&speech&&speech.lines[speech.index]?.text===text)speech.rate=Math.max(20,text.length/Math.max(.5,data.duration-.15));",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/voice-clips.js",
-      "line": 161,
+      "line": 164,
       "text": "function foreign(who,text){const l=lookup.get(key(who,text));return l&&l.shown===text&&l.text!==text?{text:l.text,translation:text}:null;}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/voice-clips.js",
-      "line": 166,
+      "line": 169,
       "text": "renderLine=function(){if(speech)speech.rate=null;voicedRender();const line=speech?.lines[speech.index];if(line&&line.who!=='pilot')screen.querySelector('.speech-controls')?.insertAdjacentHTML('afterbegin','<button data-action=\"speech-replay\" class=\"quiet\" title=\"Replay line\">REPLAY ↺</button>');};",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/voice-clips.js",
-      "line": 167,
+      "line": 170,
       "text": "screen.addEventListener('click',e=>{if(e.target.closest('button')?.dataset.action!=='speech-replay'||!speech)return;speakLine();});",
       "kind": "source-reference"
     },
@@ -100180,8 +99373,20 @@
     },
     {
       "source": "void-runner/warflying-sellers.js",
-      "line": 74,
+      "line": 65,
+      "text": "api.canApproach=()=>ready&&!root.VoidEncounterGame?.active&&!(typeof speech!=='undefined'&&speech);",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/warflying-sellers.js",
+      "line": 90,
       "text": "const line=s=>({who,text:s.replace(/^\\[[^\\]]+\\]\\s*/,'')});",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/warflying-sellers.js",
+      "line": 125,
+      "text": "root.VoidPersonalDevice?.isOpen||(typeof speech!=='undefined'&&speech)||document.querySelector('dialog[open]');",
       "kind": "source-reference"
     },
     {
@@ -100480,21 +99685,21 @@
     "void-runner/ad-art.js": "95aa9edc5b00507726638fd58694cf0908e54011690a013bdeb3047f7ccd511b",
     "void-runner/ad-screens-data.js": "5b13747bea7f18ff550dbd856d84d262ecc7341ee1bef68a2db446b7f1e44e50",
     "void-runner/ad-screens.js": "3f13029ca373136562fee696bc2a673d3ea9ac30ded95995092b664cbff25236",
-    "void-runner/admin-warflying.js": "94342329827c4fbd1b1daf39a50661a3a871f5c4332bb237ef50fa74339032a1",
+    "void-runner/admin-warflying.js": "b5f93995ff3f95e747e4957d6cd0b8a4d6037dcf847aea556f50260d55115a1b",
     "void-runner/anchorage.js": "d14cb16e54a7d807696eed2f4a1492168e66b62aff9fe46e121283caee54570c",
     "void-runner/anim-library.js": "3c8856db93b375570f00f37993ae04571ae0bdc93dfd66aa609e1b9beedbfa74",
     "void-runner/animation-library.js": "99c052d646d975d912741b99dda7972234fa03a614600cf9cdc7b5c2957281c3",
-    "void-runner/apartment-build.js": "6db42f7a6df1d68df515a96fb79e14d000d9dc18e0c6d0654edba7c04ae8957a",
+    "void-runner/apartment-build.js": "13f4e26530dadf0b9a11d3b6cb11f2f9577edb5623265b1e7b049cb6b57be337",
     "void-runner/apartment-editor.js": "f91fe6b31bf72056979202ed33f6e118cdff4d726e129c4cb11c97e01ac55bd2",
     "void-runner/apartment-integration.js": "f6c0a8d81096b5e6cafbde2875cc217cdd22bd5222c0a0154a5fd7b907e7e525",
-    "void-runner/apartments.js": "bc49a634c2782bce2b9b8e71cfda02023cd95bf7301f0db50aeb279d9cf35223",
+    "void-runner/apartments.js": "b54eb7366e125b7111da17af675c3b2f4e301683b4ed3e056d979e68382d6f55",
     "void-runner/area-ambience.js": "c16cf52f8a00d04285b5221aa0eb5f7d39909b0ab201da8891006093e566d0f0",
     "void-runner/area-map.js": "f3f3872ab9d5fdbec33fbb2c84d673bfd14ff2f3af3f7c87a1452d230c0865ec",
     "void-runner/asset-endpoint.js": "08cc7eda8021d32c4e17b3c0d36f5ec29b2c09b4e7d3b3282ea1a5959c691581",
     "void-runner/asset-pipeline.js": "a9c5f8b2af42c14117148ac9cbb7c61befeef2f2d8f3fc1e13d9b4565b233ee8",
     "void-runner/asset-url.js": "74dbc09a39944b5e5916b609c7d46548ec5ad2787205e828f0ade7a7406380d5",
     "void-runner/avatar-preview.js": "49fc0fd31a95e4d8a78968688a50a299381779839aadbc9aabe3f253a48db052",
-    "void-runner/babylon-integration.js": "d6b6c67eb6f7111a3e5cfbd18f93db5239f64f75e40c5aff29946488877335e6",
+    "void-runner/babylon-integration.js": "40c62dc03e547f409bd03fe5e722c915e9ba26dea29a5a04a0e73c970ec7ba6e",
     "void-runner/babylon-renderer.js": "04d6bd4884f7bf328ef4aa7aa629ce7cd682fd6f299779603815275630dba05b",
     "void-runner/balance-data.js": "78e49f9fdb352f7d3ede4c3992299eb1ab841af5264ae9b1d2fe596aaa4a14d7",
     "void-runner/balance.js": "5242a74a3d861c5b434054a5256c566edee636f8b12782e931c1ed661b8c5b3c",
@@ -100507,7 +99712,7 @@
     "void-runner/catalog-shop.js": "515cec09499bea9b9d9aaffb9b6f03ff8684bcea24d825d85cf70d711c118077",
     "void-runner/chance-crossing.js": "9537b3ac79687f7ae96d5a8520ac431fe0ba2c401cb25010763eadb6733bc19b",
     "void-runner/chance-encounter-editor.js": "99ef3101a17bcc9843c0f80d2a1870b6792f51b9dfbafc44c99c8b18397efa2e",
-    "void-runner/chance-encounter-game.js": "da1eef3e7da2ec39080f190e4eb043a9dfca2c3c5e4fe465efc1e0039473ecf9",
+    "void-runner/chance-encounter-game.js": "c3c6b99a99178f6edafb31da2bf58a266ca95a72e5b4c91cba85296b373c7544",
     "void-runner/chance-encounter.js": "d252f0134eb1d6fdb4c8691ba853dca2b1ad8cb06b7734c1b8fc3af6d2978740",
     "void-runner/character-appearance.js": "ca0215d4a126e1964ea6d217e2eff83af987306a73f5586e5780389d21afe8a9",
     "void-runner/character-assembler.js": "f767aeba9246cfa668243356e9a81d70c349275a438539cd541c81771c2a261f",
@@ -100546,7 +99751,7 @@
     "void-runner/corporate-security.js": "dab3f0b81984694d41bd7364a2f6ed2f3bd89eeff74b4ef9db493b037220c8e4",
     "void-runner/corporate.js": "44e87ff810126250fb5005ac91f0dd05c0c71ebba394e73b66baf8313492a319",
     "void-runner/crosswalks.js": "69acf44a540a6ba7314d68bf38fa74ad93482ca993629675eae3ca0d8a9a1d60",
-    "void-runner/crowd.js": "387d7ecfa5e8f4f8db36452174a76abc1db50eb699c01acab6b1ed88d4a0f177",
+    "void-runner/crowd.js": "2749bb6008cc5730645ab3750c14a6b2ff4d0e411cdc09e7c41a32b29bd3bfc3",
     "void-runner/cult-room-build.js": "0c214de2d365ced6fb53b49724e2f1e98cd629ab16b3a2981929399237f6efc4",
     "void-runner/cult-room-editor.js": "9b23ec2070f4f29563f029af14e960326abacd20403bf53842c86af8535be865",
     "void-runner/cult-room.js": "e4c485f0586d02c2aae26b5bfb4940f4e8abc434726aa42e9044734565431a1c",
@@ -100570,7 +99775,7 @@
     "void-runner/district-map.js": "3881f4ed193ced2415397791be781ddd28b7d48b2db4cc66b5ebb631e459c51d",
     "void-runner/district-people.js": "14bc80f15ded29f9dc47f4976387d7866bc6aed60322f2356e7b3865407012d7",
     "void-runner/district-rooms.js": "03178692e6f969a25be4447aa8197758da8ab527b9921d21e02a7e493fa0850c",
-    "void-runner/district-transition.js": "970d5cb358a8aab9d33fbdd9281702ae74bbe0be10f4e8b113bdf54caf378b18",
+    "void-runner/district-transition.js": "3c06398b2202e008ed84afcf0e15da48df4a80925e20aee5030b69b74eaa1da3",
     "void-runner/district-voice.js": "4c549a456326175ce56172049951f23549da96159a70e1e356511122431f29c1",
     "void-runner/docking-flight.js": "3c748112b74d9e8d3d1f355771da398933af8e3a377b20a172b46c82767d2ecc",
     "void-runner/docking.js": "82dec8be384ce3795da0c69ccdede9dca1dcf1296da53104c4ebbdfffdcab279",
@@ -100585,7 +99790,7 @@
     "void-runner/equipment-studio.js": "d8e835d4b4bf141a327f649f0d5818d655b3983c2f25d9a4a26bf7191fb8438b",
     "void-runner/escort.js": "0d8213a1b25b4748f954d1e1e86fecd14c22429682ec1f5f36a8b46b81bd8ec2",
     "void-runner/expansion.js": "7e1b2af1a7bf64ae417ed6a139647020b314a13d5dbab2a56b5aa1a30ca0f5c8",
-    "void-runner/exploration-controller.js": "184fe08eb451c9a5e3162f1bd0bf2404926346e665c037da5480cb0adf4f14fe",
+    "void-runner/exploration-controller.js": "d05acb8ca7ef069caa8464f96d667883715dbf20fa33f6417bbfa157e1985909",
     "void-runner/exploration-data.js": "1a7f311dd37ddf545a0d83423848a7959f66976456f8dfbdcb7c1e6c56e6c638",
     "void-runner/face-patches.js": "55910faf0c317c58a716d4d72a7bd2a6bc8075cfac5f03b91e13928a812d9587",
     "void-runner/faction-battle.js": "3566336f27e8a33636ec164fd2a31c2d3c2d1473bbdac3ca02df176432d3887a",
@@ -100605,7 +99810,7 @@
     "void-runner/flight-session.js": "1027dd1a11d5c087d2d754f96cfd8ecce8948ace49398ac78aab5efef0e52bfa",
     "void-runner/flight-sfx.js": "9a2ab93df696b792a6a68f2f3a24ef88f5378e4bb575b81ec92595609a9f3aa2",
     "void-runner/flight-skirmish.js": "43e0d06ec8f71bbf7b6150514822e0674896bf61704978a82bbe63e698008bb9",
-    "void-runner/footsteps.js": "36154cb1ce32ec09d4b711cd3696a7654b0cab7be800f6354cc80805b18c68e0",
+    "void-runner/footsteps.js": "62c480972826aff41db0f54b9783be6932632655dcf7c3f6765a91a44b0abe10",
     "void-runner/frame-timing.js": "e8073ded3fd716a217e0770e96d0612e7a36df133723052fe0c5c871fa0acb24",
     "void-runner/game-clock.js": "5c5a091fd542f6fa4a1a9744800deafbe953599ca9f76badb21f22de6eb06536",
     "void-runner/game.js": "1ee78e0a5d9885197e3ce2ef1bb29b4e4449dcd272b7b5f90e5d5cdc4ed78838",
@@ -100631,19 +99836,20 @@
     "void-runner/local-progress.js": "a277ca2a7f3c54df324fbbb99052281699e10eebae4a81ffd38c362d0ad753d8",
     "void-runner/low-quay-city.js": "4c1e0113ad0543214492300fe5d8583891d8d9853b641d472814bcc7b119fc99",
     "void-runner/low-quay-club.js": "af002d2f442d9bd4a7268a26bfa07ed68e497cc61eca5d7183e7b177d9656c94",
-    "void-runner/low-quay-court.js": "6795e9caa8f1df7a4995a1b850d7662a4029e91408053753f0ae79e5524d2601",
+    "void-runner/low-quay-court.js": "f438b7e71fb6809973d8adf3964736df2162994462020f21c1e0a3f4bf3c6820",
     "void-runner/low-quay.js": "dee9c035ba15a3cc2c31b39d640e047c98d4a2b99069534a939dbc9b8e077cb9",
     "void-runner/lucky-cat.js": "ffd9366d9a813a05c928d66364ba72ec702d670313dd926ba5e45539b73d1b03",
-    "void-runner/main-story.js": "197538ece83d426bdee596c0c4ec03eab34c89dbfcfe392fad59be2e6636143c",
+    "void-runner/main-story.js": "1d44c9dcf86234efdc3fe5f74a0f4c91dff11af9682f5309aee6ab9323e0c120",
     "void-runner/menu-backdrop.js": "33b1d2c38a2c2f0efc1f2ce8d64d5135180f21ca38e19aa8cbea5b5b8f394e63",
-    "void-runner/menu.js": "5d7517510079d735d0ec48a3c68c96036e6808b77cc5d36a411a085f867dfbc7",
+    "void-runner/menu.js": "382ad8ba21dc685086336cafaad21bf352d26470209f729e0b2a762c4807678b",
     "void-runner/meridian-art.js": "8c37173337a1b4cfbc9164a5f7c5a62547eb9f93916abb2b9e036b5e2cbeb00b",
     "void-runner/meridian-interior-kit.js": "8ba96cf08df03ca3ae29397f5f71cbb20f4402195c6686ff120320ec81d1f846",
     "void-runner/meridian-interior.js": "a0689f98ce5713e84c4fd36d9ee5147a790837838dca04ca98b1fbc449354b1b",
     "void-runner/meridian-kitbash.js": "9a56e451e8020d2eab0294e2a8f7c763e1fb1dc62d29bfa02dbf7646b715ed28",
     "void-runner/meridian-station.js": "09b2cd52cc2ccaa693af4f3f840761fba7de0042f75b70f205bda5954d4466da",
-    "void-runner/milked-build.js": "b96352d8693bff4d8ced91364486c36a74144c6ebb624c66fbd95a7416ce3dba",
+    "void-runner/milked-build.js": "0e1ab3686ca80ef3c78a9e25865aeb04bb7b97536411b488e7cd3e32f73de4b7",
     "void-runner/milked-integration.js": "650d2ddae685bfe7cb9d6f2f1032ec272feedea00837ec4290dc523360feff69",
+    "void-runner/milked-studio-audio.js": "ba9d73abf9855c0489802a473f038a91013b85c9720d277d6f115431a691de98",
     "void-runner/milked-transition.js": "286d99e55d57141a154c6adc62f004581893eafeb32b930652dfc97f1f026c4f",
     "void-runner/milked.js": "10d2a0ea69dde87c8c8edbe67c42a8eb65050cef09ad8f399efb9f4496d25a59",
     "void-runner/missiles.js": "93cf62bef160ca18ee2293b6df654447e5a0b3851f2b0ecf65bc472e7ebf2a8d",
@@ -100658,40 +99864,40 @@
     "void-runner/mission-mechanics-editor.js": "ca872c075a00aec311a79f23c56d78966bee0c9e7c3a8b9a2d0e0b45cc7eb458",
     "void-runner/mission-mechanics-game.js": "8f25dea5b61e6df56d3217f71fd712926900fe116a3dd0a653fe4993df2623f0",
     "void-runner/mission-mechanics.js": "490404ac68cb920dfe5a1fc217b16fefaa7ab007c26b4367ee60feb3ab9fff82",
-    "void-runner/mission-trees.js": "a04a4507a3ee8dc21517eb966ec9d69e591c7390c68f4211c9a6e956a08841bd",
+    "void-runner/mission-trees.js": "b8c87c7a2e386c94bf1fed1a6cf04d8674fc301a0db672688c0af2fd2cfb2adc",
     "void-runner/model-registry.js": "26f0e1beb4940d86a5b0e88aeb378b15ddf9aca58ffce37733364a22af15688e",
-    "void-runner/module-build.js": "4d988ad624ec5f547256c82e0048b1bc5427527d88602c4404a688dbe41bf942",
+    "void-runner/module-build.js": "c4ff4cc618cc50e4d1036310169d540c1915cbc164c3f4b439d1b28f87b61564",
     "void-runner/module-editor.js": "7d4fd3cc5e8c56483f203b07936590363c728803a2f32c01b0eed40776251794",
-    "void-runner/module-integration.js": "2b9ed4bc2b1bb2ffe694c5a995a3dfaa6da015156db4c4a537688f7366dcc0e7",
+    "void-runner/module-integration.js": "7dafafb2f93a8988665f0d230382fd36a9a2b6b7c6444f187d49c0144de1bf4c",
     "void-runner/modules.js": "3de8dee01437cb35f81a6f60b985fa4f6112a4810a236b37f35c97ded12bfddc",
     "void-runner/mouse-control.js": "33d7d3da26d2dde7a1f1c0cd88b05e15b6263ac8214f4fa8719e9d751fa3865b",
     "void-runner/music-catalog.js": "c8ee04d4d73ab8239c72de6d0964ffe187d39094d1d37ffdb15c463306168bdb",
-    "void-runner/music-director.js": "0df5ed3a885a6db8e44e2c696de9e456c0c0d452cdd2862e36a5b904b2779964",
-    "void-runner/music-engine.js": "3058cb35f65337dfff3bead224182fd1db113b81c6a9459a16b7f22788d4d6e5",
-    "void-runner/music-integration.js": "219d00efd4dcf29f98a5c7c853ea5ea35a2f863ca2625b4047b8f221ff881e9f",
-    "void-runner/music-score.js": "bd59bad727c88dacf9833c02256217f75d701b4125b40da3c22d138ca6b9c569",
+    "void-runner/music-director.js": "0125be8840a83521ed7c6874735cea72c75d3672005aa8e8af201a1d0b3171be",
+    "void-runner/music-engine.js": "b7ecb294c502a95b97f727d07d2a8b010bab7e22450d9bd7dd0aa0eaa3448148",
+    "void-runner/music-integration.js": "c6d814fc65316354b0ddea29be9bc616bc24048e1972062791494a20ac0dea63",
+    "void-runner/music-score.js": "ce0e43cf92f85ab846da65f6b950d916b24c27fcea7cf1a462d669b075130402",
     "void-runner/nav-coords.js": "a75d8fbf69f1267505e95dee9799cbda108c62da349b6dc0f0a9600bc092185c",
     "void-runner/navigation-reveal.js": "187b35e52b7b2b9df53dbac8b5fd0145b97611e9052334ccb932176459636734",
     "void-runner/ncz-alley.js": "258e56647ce3958db64e6e6068e3f453b86915f7518dfbb14fb0f30c88a248c1",
     "void-runner/ncz-backalleys-integration.js": "436a048f48a77c677d9e69ea5c7d3e772624c2200009b5c6d9ff83d143cb1e05",
     "void-runner/ncz-backalleys.js": "63d21c5a2d8d9b5a2acb46313ea3b28eca19d7bfa333f4d7d6a60fdf42d44a97",
-    "void-runner/ncz-club-audio.js": "249191f395b37373592f5c95e41a46d1ab69f8d3f3e6dabbf2be5edaa5c3dd2f",
+    "void-runner/ncz-club-audio.js": "6b890c6dd9eda58ec2510c0878b7ae009722fdcb3739053c2ccd19faa0b06527",
     "void-runner/ncz-containers.js": "6d98b7d22f0ad6b97aa3518d57ae2315c603d2264b00e7e073d1f2f7b9e40468",
     "void-runner/ncz-food-interactions.js": "5991011d6da0ad76f49edec181e26a0596080c3028d785c60dd65cbef1e479e5",
     "void-runner/ncz-food-stands.js": "8fc0dde859347fde1ef224da33f236fe8493efdefa4dbd76ab3b3862ed2ad6f6",
     "void-runner/ncz-gate-transit.js": "1d14588bf28e78b8983afeab2ef0359a664a6c50431f2ace9bcd1ba19dbf0b8b",
-    "void-runner/ncz-gates.js": "b18462d37472b9b02d0761d15f5efca0073c7abab8f95378bb8636338a9d1598",
+    "void-runner/ncz-gates.js": "a19d640c55cb45bc4c2d8059d7cf1dae65825ed07316c6801dfa59705b687db4",
     "void-runner/ncz-industrial.js": "467a551c3cf17a9d3eeebebae7f4d8b907d55060463d47c33ef97bc04ed2b721",
-    "void-runner/ncz-nightclub.js": "63a2505c36a83f4887757ffd3a123691bf2ad0431703288428397186bcc40537",
+    "void-runner/ncz-nightclub.js": "807e929e881cb03bd23155d43e9c511694dc17e1115d0b927361ded40ffed00d",
     "void-runner/ncz-nightlife.js": "cbdf405a66688c0f67da12e4fa3d246de3fbbd35449768875ad36af6a6874987",
     "void-runner/ncz-outskirts-life.js": "6d7976ff5655a62ac39cca452661744c1a5c408c356f6a0a938216ed64dfdec9",
     "void-runner/ncz-quarters.js": "d24496bdbf4953c350bcbf3f1642df353782a26b5c562c97aae49ab065bcb45b",
     "void-runner/ncz-rooftop-signs.js": "c9f7ed074eec8ef818999e1e359a36d2378907fab0b57c9b0623575655f619f1",
     "void-runner/ncz-street-glow.js": "08f704732726789a8373078904d8250827715b442750e1f69da992b78195354f",
     "void-runner/ncz-street-pair.js": "41608891a8f5765afe4206c5e7dfe74ef87e961121785519c7147be2bc3fed1e",
-    "void-runner/ncz-underground-integration.js": "e5c5c42ebef3627ce8fc8999b261e7f7d81f5e53e1239807d2eb76fbbee14047",
+    "void-runner/ncz-underground-integration.js": "6aaedd8a183476f21bc9cd17f2da07ed25cdccb0f6bd78b132835e2cb44b62fb",
     "void-runner/ncz-underground.js": "d60f8e42332df925e60bf43f467d96397a2ee3d5f0b6f2a168d8bbe3a54e17b3",
-    "void-runner/neochinatown.js": "cb20cdf8ab4ebb962ca8d6e88632026fd0659c81adec5b61689fa41167cf4246",
+    "void-runner/neochinatown.js": "646ee56e98c169ffe179505e163a40edda4e448473e56bd0930fb4db8b1d2e8f",
     "void-runner/network.js": "5740953eccbbd9dd90568ebb040d3847bc02b0270c7f78c397c4239993395307",
     "void-runner/news-feed.js": "b2a2c5821fbf1216e678cb1dd2bafc81218e4df89da39d242348d0380d4ecb19",
     "void-runner/npc-advanced-interactions.js": "d794457d9800046f2e5a39826017264d0275ce976cfa4208dcd8542329c3f818",
@@ -100710,20 +99916,20 @@
     "void-runner/npc-lip-sync.js": "a5e4958312bd6ca9ce2d3de59ab275d5b18eb49768737e193bf5f2b8f6757862",
     "void-runner/npc-look.js": "acd494ddabfe62ef20eb125cba7d60d67fbe2f294addb9c7b72be2177116d7cf",
     "void-runner/npc-looks.js": "733033d838fddc6a7fcc448619b1c3829fae46fa3465007796406145f494ddc6",
-    "void-runner/npc-made.js": "7c3229b4a39ff94f160b249392e8f64e828d374e430e8cebcbd2e20fe163b98d",
+    "void-runner/npc-made.js": "ab98af1caa240338c45a80b9af4c8e6ac86ee3c9a2ffcf2b176994b5ef65d510",
     "void-runner/npc-map.js": "6e5e33b47b1b088f43f414c02ac38fe5f5c61d136e1d6efc1573c46ba2c62368",
     "void-runner/npc-paths.js": "641e022f4001fa1eb70bfd362c59cb983fb01ce6a01a94174934e6dec5169519",
     "void-runner/npc-preview.js": "09e42df9a74f8f733ce539447f17f04d84fe2d9f723b4b203923e974f7516761",
     "void-runner/npc-return.js": "7f268e19526c5d41b4ff39e1b2f1b6e6803b0589d2332c1aea9c91f122cf399c",
     "void-runner/npc-services.js": "282c73a088563bb7b5edd9d66b53d92e57ca0c5fef45242df7acee4e6785d2f2",
-    "void-runner/npc-variants.js": "054bedcbc07dad892b2ac066424104a3473a96a627a901357523d34cde93433e",
+    "void-runner/npc-variants.js": "f57905ec517eeee56eae01d0b83886f2401dafe9c4226db63f945fedbb10e8e1",
     "void-runner/npc-voice-batch.js": "1f66e826803f0f29c350554daa1c6ccf7a26a8f424d7945f229835c823755064",
     "void-runner/npc-voices.js": "a4c180a85131a3e4080cc9a2b10f835fdece72a9e01443ad40a12c423c3324b3",
     "void-runner/opening-data.js": "8ef1829d16836708014d2dfe5e4c7e04e961d9f0e296d86d81e7615fba298860",
     "void-runner/opening-scene.js": "a7154626bc686cab0f619735d9eed493d12a1e3c67ae1e55f32e929c66b8c623",
     "void-runner/ordnance.js": "058611efdb6a6db1ea6a10da24c0362207cc447c29c47642c61c58eac236b8f3",
     "void-runner/outskirts-range-lines.js": "943202529a7dc0d424c8ca668cc812231e5befd3889504e3c00dcda922075fbc",
-    "void-runner/outskirts-range.js": "cd1ce6fe3cb2994a026423763f0062d9a803633921347c2d076e987941fd44d6",
+    "void-runner/outskirts-range.js": "e09d3104f75d8b2cfea160af569ad9dbcf41cf44d2e3f9b2fe8497ae6ce1dc33",
     "void-runner/pawn-shop.js": "88eef96f4d1f0506fb51ec3f54b74d7f27c7bfbd97307d2ce9d97ce070c58823",
     "void-runner/personal-device.js": "6b5ffa8b2f0f1dc000ed1b1b37f066103e936b0771d5309517ec658368281be8",
     "void-runner/personal-hud.js": "a9126fc52339462d86eb60228b6fbfe96deb02b57df991b13e57514b486d6be5",
@@ -100762,12 +99968,13 @@
     "void-runner/road-taxi.js": "4e386484bda8d6b5297320510c2fd1183f88e71a46c904c6fce8251bed38e1b6",
     "void-runner/rook-cargo-gen.js": "b6358f40ce2edc114354779615409ac917dcdd989c57231399029a1f8fdaeea6",
     "void-runner/rook-cargo-jobs.js": "b6bc48c908815af061c0d32a1c29f981f8fbe9397ff2f5d4de74e10830b4ee5e",
-    "void-runner/scenes.js": "2868199ba08f925805693ade9b48d38b418020f195ea75cac32ae4cc5a53d385",
+    "void-runner/room-acoustics.js": "473889360140f11fdb0b81f5aa7c48e8d2c50cbe36415eec185afea7eed26866",
+    "void-runner/scenes.js": "fd9df2d609a585205c44058453a2a35e6404663f3531ca043c3b2af1e634cc79",
     "void-runner/sensor-integration.js": "ab9806976bd703c8fcea47d7f414a72612c86efbb861a36ae8a0eb0666c83f24",
     "void-runner/sensors.js": "da2b6dc9c79cede5d52b7349e01b21ec11af02a2b8d614cd1a054c3873964f37",
     "void-runner/shared-activities.js": "9e55cf50935747ccb18878eb8ee429c6a00e7b0b3f4266a919ba1f847631b33b",
     "void-runner/shared-rig.js": "ed6a486e5c700a37ce9c1ade441724795c0336d9d5815c0425cb9186023285a0",
-    "void-runner/ship-audio.js": "5c90e5083896a73d04f56acb1000fa009f8cd4d6e1e61bb7f64791f006e0935d",
+    "void-runner/ship-audio.js": "9ef3c0a816f8c1c7b1acd3745215da144c035832f5933a417b43ebd3670e7b3b",
     "void-runner/ship-loadout.js": "105f0b474a6d5d286fde1b1e62a1684ab3e09231fc5b42cb3f94034f7f5a8653",
     "void-runner/ships.js": "33d74147ff088df45b50ef2b7e204f7a7cb7b68786913a159b843766d1062466",
     "void-runner/signals.js": "b285bf5cb059d0fc50916f78b9d9616a9aaefb77ecb64adfadd254220eff53de",
@@ -100776,8 +99983,8 @@
     "void-runner/skirmish-village.js": "d3c168b5775a3684441b1444c4867a3a158151f210c25ce4b261125dc296bd29",
     "void-runner/skirmish.js": "b0983c33035c8c23f050405112f65e6ea88473ab2a1fefe4dd50e15fced216fa",
     "void-runner/social-profiles.js": "fd88c0388f4dfccdb0bfc24edaabb5ce48e415b1d3cceb1bb82a235ef8bed418",
-    "void-runner/sound-studio-editor.js": "18382f9f26e4641af878e9436a2a668f8129ccca1bd32e2daf72654fbdcb4b04",
-    "void-runner/sound-studio-runtime.js": "581a0d5c1c5de8fd33795b2cdbdc372721a2d2d21d88f3fbea98a16a694f5bd3",
+    "void-runner/sound-studio-editor.js": "1c603f671f3e97f2bf0c701aef90175498d36002da0eca7e37f65223d4947f27",
+    "void-runner/sound-studio-runtime.js": "15276e51545d7bc3ce7407878c1ba8df895f96ec2afada69c7c22d638d3504a5",
     "void-runner/start-conditions.js": "3861bcaa2d0a6e95d6d226752d5e0f826ee7f50e340fe1f9ea1acebdc1951add",
     "void-runner/station-activities.js": "06fbc8ae9530c5c612be8539f1af9bc29a314e39d7918eb6b670044da512141a",
     "void-runner/station-kit.js": "eb1df0abe38814d48c6488bd45b0895c1a6a84710d386465570ce9d58b7981ac",
@@ -100804,14 +100011,14 @@
     "void-runner/update-ready.js": "7ab741c803e0f656d0fd6cf2966dfa0d0f718d28bbbdd46fa8e4734d43261ee4",
     "void-runner/vantor.js": "6034b0513aac9856a8e8ad433a78f623ba8e4692c41c0104961c360bed907c0d",
     "void-runner/vehicle-rules.js": "37c824cc8d2e48e101b4f4e5464f0ada1636d7e2b2eb3fdb6c778589397e24a9",
-    "void-runner/vehicle.js": "3325112bed205224ad6bc68fcf5462c44302b928c5536910359d46e0ebef4531",
+    "void-runner/vehicle.js": "239505794143e487ca82e626e8d3e5346ab650159db283f9517c5843978cce27",
     "void-runner/vesper-sites-data.js": "1ae0cb574c3c113058e3f680f34a83228be224be1011f66d261e287b169489ed",
-    "void-runner/vesper-sites.js": "ea03fd12840aa239d731a74d7b237db39cefa87bd6bb5bcef76beba7c8b39a25",
+    "void-runner/vesper-sites.js": "07df8a6cf72abdc169240578e9044231dc93f467f9d9784a788415a363acfe49",
     "void-runner/vesper-terrain.js": "eabe721718fb3fb66a4d658d5a09fcbfa724173f6ff28c7bd624ca03bd085c58",
     "void-runner/vesper-visuals.js": "4843fb84e033b55247464c6e255b7ef2c08b35cb4e3218149c72e36c2a6e00d1",
     "void-runner/vesper-world.js": "ec9e3939b4facd150b5235cc69d00161c9c1c698388c4782f35cefa64d074b6d",
     "void-runner/vesper.js": "7ba61da7ff678896d3ab4a162cbbcc9e51b4bb452d8d58c97382979c600123a1",
-    "void-runner/voice-clips.js": "94c0ec7bb91e23c7ba9144fb5bf22108ce2c1184dd246cf7af25e93e9676c4f2",
+    "void-runner/voice-clips.js": "0ab8c4b19fce838dce25f0d31309ee9a37bea14d05c287a38756f9ef0ada4cf4",
     "void-runner/voice-imports.js": "270cf41bdb485708de9886fa5d455a6b2e09df84e3a5d168aabc8c4c4acf7cc1",
     "void-runner/voice-provider.js": "8a1cd10de8ea7160bbeafe0853204b996fff4e1d6a8e5dbf654a60f132a319ef",
     "void-runner/vr-combat.js": "cb3efeecb5aa2e84d49c1590b4bc916e2bf9e4ddb7194c97ef07b400b80d24d0",
@@ -100826,7 +100033,7 @@
     "void-runner/warflying-board.js": "38e3f8bd2f2619a8c847785517603ca24ba1a56a2950a65782b46aeb51ea0c5b",
     "void-runner/warflying-scan.js": "fdc27d22d70c12827d9deeac5ac751edb09699c81a99dd31cf3375d175654797",
     "void-runner/warflying-scanner.js": "5f5a1b1e77bf630a4192a362eac66297d9a830d54f9fe866b90d308b48d441d1",
-    "void-runner/warflying-sellers.js": "7d795ba11d680d2ce2e09238eb7ddc01767ad51f399be93fba3258839d3c548a",
+    "void-runner/warflying-sellers.js": "5ae87885983b33f31923ee7f7187ef09889dd84699e9a0ea58cd8705b9693f4f",
     "void-runner/warflying.js": "7add42c8589a85f55ed0e9437c3feab0b69c34be7a459da0414dc678e2e68b30",
     "void-runner/warp.js": "126f7b6704b56d0fa405ae43f43898a49e1eacb38e55008f4a3cc2c382163726",
     "void-runner/world-integration.js": "a71e6c0231b961bc0ba405efc490c80cadc6587c966a76029c6727b00f307fcf",

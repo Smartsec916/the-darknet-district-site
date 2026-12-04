@@ -811,7 +811,7 @@ const sh=P('shade-green',{c:'#1e3a2a',rough:.45,metal:.3});cyl(S.black,.01,Ch-2.
   // ================================================================ the doors (world metres): frame, sliding slab, lamps, access points, the vestibule beyond an exit
   // extra dressing from the caller (def.dress: the tunnel network's alcoves and signs, ncz-underground.js), with the same materials, helpers and merging; `at(modId)` puts new pieces in a module's own frame
   if(typeof def.dress==='function')try{def.dress({B,P,S,STY,VM,box2,bx,cyl,plane,decal,graffiti,crate,stool,bulb,lantern,signTex,stainMat,puddleMat,pipeM,darkWood,lampOf,paperOf,low,hi,at:id=>{cur=modState[id]?modState[id].node:rootN;return cur;}});}catch(e){console.warn('[modules] dress',e);}
-  cur=rootN;const doors=[],sound=()=>{try{root.VoidAudio?.event?.('door');}catch{}};
+  cur=rootN;const doors=[],sound=mesh=>{try{root.VoidAudio?.eventAt?.('door',()=>mesh.getAbsolutePosition());}catch{}};
   // what each exit shows beyond its vestibule (door-views.js): the street of that quarter (the tunnels: the stair landing), or the module / apartment / hallway through a connection
   const DV=root.VoidDoorViews,viewCache=DV?DV.cache(B,scene,own):null;
   const viewKey=d=>{if(!DV)return null;try{if(d.leads==='street'){if(def.network)return 'landing';const sd=root.VoidApartments?.door?.(def.door||'');return DV.street(sd?sd.quarter:'avenue');}

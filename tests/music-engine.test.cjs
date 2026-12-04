@@ -8,7 +8,7 @@ function fakeAudio(){
     createBuffer:(c,len)=>({getChannelData:()=>new Float32Array(len)})};
   return {ctx,stats,bus:node()};
 }
-const S=require('../void-runner/music-score.js');globalThis.VoidMusicScore=S;
+const S=require('../void-runner/music-score.js');globalThis.VoidMusicScore={...S,files:{}}; // Exercise the synthesized fallback with the fake audio clock.
 const audio=fakeAudio();globalThis.VoidAudio={bus:()=>({context:audio.ctx,node:audio.bus})};
 require('../void-runner/music-engine.js');const E=globalThis.VoidMusicEngine;
 const target=(style,intensity=0,extra={})=>({style,intensity,tension:0,duck:0,speaker:null,...extra});

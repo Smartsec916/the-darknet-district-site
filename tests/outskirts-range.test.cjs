@@ -6,7 +6,7 @@ test('the Outskirts invitation follows the city meeting and respects a decline',
  let visible=false;
  const actor={rotation:{},position:{set(x,y,z){Object.assign(this,{x,y,z});}},setEnabled(){},isEnabled:()=>true,getChildMeshes:()=>[{isEnabled:()=>true,isVisible:true,getTotalVertices:()=>1}]};
  const anim={walk(){},play(){}};
- const game={VoidRangeLines:script,mode:'walking',VoidWarFlyingSellers:require('../void-runner/warflying-sellers.js'),VoidMainStory:{NUMBERS:{2:'m2',3:'m3',4:'m4'}},walker:{x:0,z:0,yaw:0},characters:{},state:{story:{flags:{br_m2:true,warflyingCityFirstOfferCount:1}}},
+ const game={VoidRangeLines:script,mode:'walking',VoidWarFlyingSellers:{...require('../void-runner/warflying-sellers.js'),canApproach:()=>true},VoidMainStory:{NUMBERS:{2:'m2',3:'m3',4:'m4'}},walker:{x:0,z:0,yaw:0},characters:{},state:{story:{flags:{br_m2:true,warflyingCityFirstOfferCount:1}}},
   walkingLocation:{quarter:'outskirts'},document:{querySelector:()=>null},setInterval(){},
   VoidExplorer:{blocked:()=>false},VoidCrowd:{animate:()=>anim,dress(){}},save(){},
   resumeWalking(){game.mode='walking';game.speech=null;},talk(scene,lines,done){assert.ok(!game.speech,'only one live invitation');game.speech={lines};game.line=lines[0].text;game.done=done;},

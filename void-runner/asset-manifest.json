@@ -313,5 +313,35 @@
     "key": "sha256/87ea4ac40c542e996ad25f28a26977430a1953bb8e55d7993e887b447e706b11/npc-nyx-violet.glb",
     "size": 10792528,
     "sha256": "87ea4ac40c542e996ad25f28a26977430a1953bb8e55d7993e887b447e706b11"
+  },
+  "void-runner/assets/audio/score/deep-space-transit.ogg": {
+    "key": "sha256/2eb9f805470c81b3a7f054b7e10ee9b18b006d32dce1e29dbd612dfd805f3154/deep-space-transit.ogg",
+    "size": 1067586,
+    "sha256": "2eb9f805470c81b3a7f054b7e10ee9b18b006d32dce1e29dbd612dfd805f3154"
+  },
+  "void-runner/assets/audio/score/high-quay-tech.ogg": {
+    "key": "sha256/dd7ebbaf0551a8a71c32c177a49a4efc9bc787cbee55c8fabef282ac17587704/high-quay-tech.ogg",
+    "size": 1065794,
+    "sha256": "dd7ebbaf0551a8a71c32c177a49a4efc9bc787cbee55c8fabef282ac17587704"
+  },
+  "void-runner/assets/audio/score/ncz-underground-2.ogg": {
+    "key": "sha256/7cf28c075ee11be2cad819ebee4659a7e9617d4a20dd1da9f6f15a582658e109/ncz-underground-2.ogg",
+    "size": 1065328,
+    "sha256": "7cf28c075ee11be2cad819ebee4659a7e9617d4a20dd1da9f6f15a582658e109"
+  },
+  "void-runner/assets/audio/score/null-1.ogg": {
+    "key": "sha256/a0ede82649747373bbf5412fdb69f8c3b0112e6dd4c42be8889069abf77164b4/null-1.ogg",
+    "size": 2963367,
+    "sha256": "a0ede82649747373bbf5412fdb69f8c3b0112e6dd4c42be8889069abf77164b4"
+  },
+  "void-runner/assets/audio/score/null-2.ogg": {
+    "key": "sha256/cbcd0622310a8925d9dcecac551e3cd22a9a863f2e02d9907b784fb2f143f079/null-2.ogg",
+    "size": 2940919,
+    "sha256": "cbcd0622310a8925d9dcecac551e3cd22a9a863f2e02d9907b784fb2f143f079"
+  },
+  "void-runner/assets/audio/score/null-3.ogg": {
+    "key": "sha256/1aac7853426576a5ff4c47b561f6579f84a535d4a4af167faafa4ccca4e26b75/null-3.ogg",
+    "size": 2959532,
+    "sha256": "1aac7853426576a5ff4c47b561f6579f84a535d4a4af167faafa4ccca4e26b75"
   }
 }

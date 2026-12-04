@@ -43,7 +43,7 @@
   async function audition(a,canvas){
    stop();const t=epoch;let url=S.mediaUrl(a.src);
    if(/^[a-f0-9]{64}$/.test(a.src)){const blob=await blobRequest('media/'+a.src);if(t!==epoch||!active())return;url=objectUrl=URL.createObjectURL(blob);}
-   root.VoidAudio.unlock();preview=S.player(a,'effects',1,{url});if(!preview)throw Error('Enable game audio to preview this recording.');
+   root.VoidAudio.unlock();preview=S.player(a,'effects',1,/^[a-f0-9]{64}$/.test(a.src)?{url}:{});if(!preview)throw Error('Enable game audio to preview this recording.');
    const media=preview.media,controller=auditionController=new AbortController(),signal=controller.signal;
    if(!media.readyState)await new Promise(resolve=>{
     for(const event of ['loadedmetadata','error'])media.addEventListener(event,resolve,{once:true,signal});

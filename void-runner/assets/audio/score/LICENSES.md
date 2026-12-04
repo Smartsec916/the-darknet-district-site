@@ -34,3 +34,16 @@ Both Low Quay recordings came from the owner's WAV exports. They were leveled an
 - The prompts named films only as a description of mood. No existing recording, artist or melody was given to the generator as a reference.
 - The full prompts and the generations are kept in the ElevenLabs flow "Darknet District - area soundtrack" on the owner's account.
 - Cost: 900 credits per track, 12,600 for the 14.
+
+## West Quay, High Quay and open space (3 December 2026)
+
+Four original instrumental recordings were generated for Void Runner in the owner's ElevenLabs workspace with Eleven Music v2. The prompts described instrumentation, mood, pacing and setting. Each stereo master was converted to a 32 kHz Vorbis loop with an overlapping two-second seam. [Generation flow](https://elevenlabs.io/app/flows/v59dMtmyD3lRlqBhh8bA)
+
+| File | Use |
+|---|---|
+| west-quay-drive.ogg | Freight yards and highways |
+| quay-lakeside.ogg | Solar forest trail, lake, fishing bank, beach and rural stops |
+| high-quay-tech.ogg | High Quay freight terminal, city, rail customs and central station |
+| deep-space-transit.ogg | Open-space flight across systems |
+
+Underground NeoChinatown uses four original Eleven Music v2 instrumentals from the same project. The 135-, 150-, and two 120-second takes were commissioned with guzheng, xiao, electronic bass and percussion in the brief. Each game recording has a two-second overlapping loop seam.

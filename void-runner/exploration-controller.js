@@ -97,8 +97,8 @@
         if (visible(player, location, item, dx, dz, distance)) { object = item; objectDistance = distance; }
       }
     }
-    if (location.legacyPart==="hall" && !object?.missionHack) {
-      const exit=location.interactions.find(it=>it.action==="mod-exit"&&it.id==="hall-exit");
+    if (!object?.missionHack && (location.legacyPart==="hall" || (location.part==="flat" && object?.action==="apt-ap"))) {
+      const exit=location.interactions.find(it=>location.part==="flat"?it.id==="apt-exit":it.action==="mod-exit"&&it.id==="hall-exit");
       if(exit&&!exit.hidden&&allowed(exit)){const dx=exit.position[0]-player.x,dz=exit.position[2]-player.z,d=Math.hypot(dx,dz);
         if(d>0&&d<=exit.range*reach&&(fx*dx+fz*dz)/d>.94&&visible(player,location,exit,dx,dz,d))return exit;
       }

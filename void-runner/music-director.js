@@ -26,7 +26,7 @@
  const streetZones=[{style:'alley',rect:[71,136,-61.6,-55.5]},{style:'milked',rect:((typeof module!=='undefined'?require('./milked.js'):root.VoidMilked)||{}).FOOTPRINT||[78,98,-190,-174]}];
  const streetStyle=p=>streetZones.find(z=>p.x>=z.rect[0]&&p.x<=z.rect[1]&&p.z>=z.rect[2]&&p.z<=z.rect[3])?.style||'neochinatown';
  // Areas that are one walk apart: a change between them waits a moment (zoneHold) so a doorway never flickers.
- const local=s=>s==='neochinatown'||s==='alley'||s==='milked'||s.startsWith('district-')||s.startsWith('low-quay-');
+ const local=s=>s==='neochinatown'||s==='alley'||s==='ncz-underground'||s==='milked'||s.startsWith('district-')||s.startsWith('low-quay-')||s==='west-quay-drive'||s==='quay-lakeside'||s==='high-quay-tech';
  // The areas next to each one, whose recordings are fetched ahead so the next room starts at once.
  const neighbours={theme:['district-hall','neochinatown'],neochinatown:['alley','milked','nightclub','corporate'],alley:['neochinatown','district-entry','nightclub'],'district-entry':['alley','district-hall'],
   'district-hall':['district-entry','district-store','district-bar','district-vr','district-arcade'],'district-store':['district-hall','district-bar'],'district-bar':['district-hall','district-store'],'district-vr':['district-hall'],
@@ -46,9 +46,29 @@
   if(c.place==='temple')return 'temple';
   if(c.place==='planet-low-quay'){
    const quay=typeof module!=='undefined'?require('./low-quay.js'):root.VoidLowQuay;
+   if(c.walker&&quay.yardBounds(c.walker.x,c.walker.z))return 'west-quay-drive';
    return c.walker?.z>=quay.STAIRS[1]?'low-quay-city':'low-quay-arrival';
   }
-  if(c.under)return 'alley';   // the tunnels under the city (ncz-underground.js, 20 Nov 2026) sound like the alley: dripping water, the city far off
+  if(c.location==='low-quay'&&c.place){
+   const freight=typeof module!=='undefined'?require('./quay-freight-road.js'):root.VoidQuayFreight;
+   if(c.place.startsWith('high-quay-'))return 'high-quay-tech';
+   if(freight){
+    const h=freight.highlands;
+    if(c.place===h.island&&c.walker){
+     const {s,side}=h.relative(c.walker.x,c.walker.z);
+     // Beyond the solar arrays, the trail, both shores and beach form one quiet area.
+     if(s>3860&&s<4050&&side>55)return 'quay-lakeside';
+    }
+    if(c.place===freight.north.sector&&c.walker){
+     const start=freight.north.at(0);
+     const side=c.walker.x-start.x;
+     if(Math.abs(side)>10&&freight.farms.onFarm(c.walker.z-start.z,side,0))return 'quay-lakeside';
+    }
+    if(freight.railway.stations.includes(c.place))return 'quay-lakeside';
+    if(c.place===freight.HUB||freight.sectorIds.includes(c.place))return 'west-quay-drive';
+   }
+  }
+  if(c.under)return 'ncz-underground';
   if(c.location==='earth'&&c.walker){const N=typeof module!=='undefined'?require('./neochinatown.js'):root.VoidNeoChinatown,p=N?N.zone(c.walker):{area:'district',...c.walker};return p.area==='street'?streetStyle(p):p.area==='terrace'?'district-terrace':districtZones.find(z=>z.test(p)).style;}
   return locations[c.location]||'meridian';
  }
@@ -64,7 +84,7 @@
  function create(){return {style:null,pending:null,pendingTime:0,combatTimer:0,intensity:0};}
  // c: {mode, location, system, phase, hazard, combat, danger, dialogue, battle, layoutKind, walker:{x,z}}
  function step(d,c,dt){
-  const wanted=zoneStyle(c);
+  const previous=d.style,wanted=zoneStyle(c);
   if(d.style===null){d.style=wanted;d.pending=null;}
   else if(wanted!==d.style){
    // Big context changes (menu, flight, warp, new location) switch at once; walking zones wait a moment.
@@ -75,7 +95,9 @@
   // Combat: full intensity while fighting, then a cooldown at mid intensity before settling.
   if(c.combat)d.combatTimer=config.combatCooldown;else d.combatTimer=Math.max(0,d.combatTimer-dt);
   d.intensity=c.combat?2:d.combatTimer>0?1:c.danger||c.battle?1:0;
-  return {style:d.style,intensity:d.intensity,
+  if(d.style==='ncz-underground'&&previous!==d.style)d.tunnelTake=(d.tunnelTake??-1)+1;
+  const take=(d.tunnelTake??0)%4;
+  return {style:d.style==='ncz-underground'&&take?d.style+'-'+(take+1):d.style,intensity:d.intensity,
    // Faction skirmishes the player only watches get a tension layer, never player-combat drums.
    tension:!c.combat&&(c.battle||c.danger)?1:0,
    duck:c.place==='temple'&&(c.dialogue||c.conversation)?config.templeTalkDuck:c.dialogue||d.style==='low-quay-city'&&c.conversation?config.dialogueDuck:0,speaker:speaker(c)};
