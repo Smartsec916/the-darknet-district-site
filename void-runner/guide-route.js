@@ -226,6 +226,35 @@
  }
  /* One player's arrow. update({graph, scene, area, quarter, player:{x,z}, goal:{x,y,z}, key, dt}) ->
     {waypoint, index, route, bearing (smoothed world yaw), raw (unsmoothed), alpha, length (route metres), final, snapped}; null when there is no goal. */
+ // A half-metre raster of the actual collision boxes. Flood backwards from the goal;
+ // each cell keeps its next step, shared by every start until the destination changes.
+ function walkingField(loc){
+  const h=.5,[bx,bz]=loc.bounds,w=Math.ceil(2*bx/h)+1,height=Math.ceil(2*bz/h)+1;
+  const cell=(x,z)=>Math.round((z+bz)/h)*w+Math.round((x+bx)/h);
+  const pos=i=>({x:(i%w)*h-bx,z:Math.floor(i/w)*h-bz});
+  const free=new Uint8Array(w*height);
+  const walls=loc.solids.filter(s=>!s.open);
+  for(let j=1;j<height-1;j++)free.fill(1,j*w+1,(j+1)*w-1);
+  for(const s of walls){const [x,,z]=s.position,[a,,b]=s.size;
+   const left=Math.max(0,Math.floor((x-a/2-.38+bx)/h)+1),right=Math.min(w-1,Math.ceil((x+a/2+.38+bx)/h)-1);
+   if(right<left)continue;
+   for(let j=Math.max(0,Math.floor((z-b/2-.38+bz)/h)+1);j<=Math.min(height-1,Math.ceil((z+b/2+.38+bz)/h)-1);j++)free.fill(0,j*w+left,j*w+right+1);
+  }
+  let last=-1,next=new Int32Array(free.length);
+  function nearest(p){const center=cell(p.x,p.z);if(free[center])return center;
+   let best=-1,d=Infinity;for(let j=-5;j<=5;j++)for(let i=-5;i<=5;i++){const k=center+j*w+i;if(!free[k])continue;const a=pos(k),v=Math.hypot(a.x-p.x,a.z-p.z);if(v<d){d=v;best=k;}}return best;
+  }
+  function build(end){last=end;next.fill(-1);const queue=new Int32Array(free.length);let tail=1;queue[0]=end;next[end]=end;
+   for(let head=0;head<tail;head++){const c=queue[head];for(const delta of [-w,1,w,-1]){const k=c+delta;if(!free[k]||next[k]>=0)continue;next[k]=c;queue[tail++]=k;}}
+  }
+  return {aim(p,goal){const end=nearest(goal),start=nearest(p);if(end<0||start<0)return null;if(last!==end)build(end);if(next[start]<0||start===end)return null;
+   let k=start;for(let n=0;n<16&&k!==end;n++){const candidate=next[k],a=pos(candidate),steps=Math.ceil(Math.hypot(a.x-p.x,a.z-p.z)/.2);
+    let clear=true;for(let j=1;j<=steps;j++){if(!free[cell(p.x+(a.x-p.x)*j/steps,p.z+(a.z-p.z)*j/steps)]){clear=false;break;}}
+    if(!clear)break;k=candidate;
+   }
+   if(k===start||k===end)return null;return {...pos(k),id:'field:'+k,kind:'corner'};
+  }};
+ }
  function follower(){let steer=localLeg(),planned=null,prev=null,key=null,cur=null,ang=NaN,fade=1,last=null,goal=null,where=null,ids=[],out=null,goalRegion=null;
   function reset(){steer=localLeg();planned=null;key=cur=prev=null;ang=NaN;last=null;goal=null;ids=[];out=null;goalRegion=null;}
   function update(o){if(!o||!o.goal||!o.player||!Number.isFinite(o.player.x)||!Number.isFinite(o.goal.x)){reset();return null;}
@@ -262,6 +291,7 @@
     const shift=Math.max(-limit,Math.min(limit,along));
     t={...t,x:t.x-t.nz*shift,z:t.z+t.nx*shift};route[i]=t;
    }
+   const via=G?.field?.aim(p,t);if(via){t=via;route.splice(i,0,t);}
    const corners=steer(p,t,o.solids);
    if(corners?.length){route=[...route.slice(0,i),...corners,...route.slice(corners[corners.length-1].approach?i+1:i)];t=route[i];}
    const d=Math.hypot(t.x-p.x,t.z-p.z),raw=d>TUNE.hold?bearing(p,t):(Number.isFinite(ang)?ang:bearing(p,t));
@@ -273,10 +303,11 @@
 
  const node=typeof module!=='undefined'&&module.exports;
  // The graph for a walking scene (cached; the gate list can grow: ncz-quarters.js define()). kind: 'station' for the older stations' corridor; null: straight to the goal.
- const cache=new Map();
+ const cache=new Map(),fields=new WeakMap();
  const corpDep=()=>{try{return node?require('./corporate.js'):root.VoidCorporate;}catch{return null;}};
  function deps(){if(node)return {N:require('./neochinatown.js'),QT:require('./ncz-quarters.js'),NC:require('./ncz-nightclub.js'),MK:require('./milked.js'),XW:require('./crosswalks.js'),UG:require('./ncz-underground.js')};return {N:root.VoidNeoChinatown,QT:root.VoidQuarters,NC:root.VoidNightclub,MK:root.VoidMilked,XW:root.VoidCrosswalks,UG:root.VoidUnderground};}
- function graphFor(scene,kind,loc){if(loc&&loc.modular&&loc.cluster){const k='mod:'+(loc.inst||'')+':'+loc.cluster.id+':'+JSON.stringify(loc.cluster.mods.map(m=>[m.id,m.cx,m.cz,m.w,m.d]))+':'+(loc.cluster.doors||[]).filter(d=>d.locked).map(d=>d.id).join('|');if(!cache.has(k))cache.set(k,modular(loc.cluster,loc.solids));return cache.get(k);}
+ function graphFor(scene,kind,loc){if((scene==='planet-low-quay'||scene==='temple')&&loc?.bounds&&loc.solids){if(!fields.has(loc))fields.set(loc,{...graph([],[]),field:walkingField(loc)});return fields.get(loc);}
+  if(loc&&loc.modular&&loc.cluster){const k='mod:'+(loc.inst||'')+':'+loc.cluster.id+':'+JSON.stringify(loc.cluster.mods.map(m=>[m.id,m.cx,m.cz,m.w,m.d]))+':'+(loc.cluster.doors||[]).filter(d=>d.locked).map(d=>d.id).join('|');if(!cache.has(k))cache.set(k,modular(loc.cluster,loc.solids));return cache.get(k);}
   if(loc&&loc.apartment)return null;   // an apartment's hallway or rooms (one room or a straight corridor): straight to the goal (their id is 'neochinatown' too)
   if(kind==='station'&&!['corporate','temple'].includes(scene)){if(!cache.has('station'))cache.set('station',station());return cache.get('station');}
   if(scene==='corporate'){if(!cache.get('corporate')){const g=corporate(corpDep());if(g)cache.set('corporate',g);return g;}return cache.get('corporate');}
