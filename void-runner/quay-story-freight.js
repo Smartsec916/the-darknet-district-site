@@ -28,7 +28,14 @@
     const metal=new B.StandardMaterial('receiver-optic-housing',scene),glass=new B.StandardMaterial('receiver-optic-glass',scene);
     metal.diffuseColor=new B.Color3(.19,.21,.23);glass.emissiveColor=new B.Color3(.16,.72,.74);
     plate.material=metal;lens.material=glass;plate.parent=a;plate.position.set(.057,1.64,.097);lens.parent=plate;lens.position.z=.033;
-    if(head){const pos=plate.getAbsolutePosition();plate.attachToBone(head,mesh);plate.setAbsolutePosition(pos);}
+    if(head){
+     const inverse=a.computeWorldMatrix(true).clone().invert(),local=new B.Vector3();
+     const obs=scene.onBeforeRenderObservable.add(()=>{
+      B.Vector3.TransformCoordinatesToRef(head.getAbsolutePosition(mesh),inverse,local);
+      if(local.y>1.35&&local.y<1.85)plate.position.set(local.x+.057,local.y+.10,local.z+.097);
+     });
+     a.onDisposeObservable.addOnce(()=>scene.onBeforeRenderObservable.remove(obs));
+    }
     a.onDisposeObservable.addOnce(()=>{metal.dispose();glass.dispose();});
    }
    return a;
