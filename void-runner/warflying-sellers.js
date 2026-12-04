@@ -88,7 +88,7 @@
  function offer(a){
   const who='warflying-seller-'+a.id;
   characters[who]={name:'WarFlying salesperson',role:'WARFLYING SCANNING UNIT'};
-  const line=s=>({who,text:s.replace(/^\[[^\]]+\]\s*/,'')});
+  const line=s=>({who,actor:a.node,text:s.replace(/^\[[^\]]+\]\s*/,'')});
   const flags=state.story.flags;
   if(a.id==='city'&&!Number.isInteger(flags.warflyingCityFirstOfferCount)){flags.warflyingCityFirstOfferCount=completedMain(state,root.VoidMainStory.NUMBERS).length;save();}
   if(!flags.adminWarFlyingKnown){flags.adminWarFlyingKnown=true;save();}
