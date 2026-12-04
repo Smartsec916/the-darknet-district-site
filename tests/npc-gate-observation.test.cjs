@@ -1301,3 +1301,70 @@ test('mounted transfer integration: physical removal alone does not settle sourc
  assert.equal(d.mount.observe()?.identity,d.actor);assert.ok(!w.calls.includes('exchange')&&!w.calls.includes('save'));
  d.mount.close();
 });
+
+
+// Atomic retirement is still test-owned orchestration; checkpoint recovery
+// settlement and production driver activation are explicitly out of scope.
+function atomicMountedTransfer(x,receipt,retireSource=x.adapter.retireSource){
+ const {e,c,d,ledger,owner,adapter,people}=x;
+ return ledger.transferAndRetire(owner,{proof:e,receipt,source:c,mount:d.mount,destinationIdentity:d.actor,
+  sourceActors:{people,retireSource,restoreSource:adapter.restoreSource}});
+}
+test('atomic mounted integration: transfer leaves exactly one active actor after release',()=>{
+ const x=mountedTransferFixture(),{f,w,c,d,arrive,adapter,people,node,ledger,owner}=x;
+ const receipt=arrive(),result=atomicMountedTransfer(x,receipt);
+ assert.equal(result?.status,'committed');
+ assert.equal(result.owner.identity,d.actor);assert.equal(result.owner.leg,owner.leg+1);
+ assert.equal(ledger.read(owner.account,owner.actor),result.owner);
+ assert.equal(node.isEnabled(),false);assert.equal(people.has('iris'),false);
+ assert.equal(adapter.sourceSuppressed('iris'),true);
+ assert.equal(c.releaseActorGateClaim(f.token),true);
+ assert.equal(d.mount.tick(.08,1),true);assert.equal(d.mount.observe()?.identity,d.actor);
+ assert.equal(atomicMountedTransfer(x,receipt),null);
+ // This assertion records the remaining checkpoint-settlement blocker.
+ assert.equal(c.actorGatePinned('iris',node),true);
+ assert.equal(w.claim({actor:'rook',lane:L.key,from,to,position:point(entry,from)}),null);
+ assert.equal(w.loc.quarter,from);assert.ok(!w.calls.includes('exchange')&&!w.calls.includes('save'));
+ d.mount.close();
+});
+test('atomic mounted integration: retirement refusal restores original owner and closes destination',()=>{
+ const x=mountedTransferFixture(),{w,d,arrive,people,node,ledger,owner,denyRetirement,adapter}=x;
+ const receipt=arrive();denyRetirement();
+ assert.equal(atomicMountedTransfer(x,receipt),null);
+ assert.equal(ledger.read(owner.account,owner.actor),owner);
+ assert.equal(people.get('iris')?.node,node);assert.equal(node.isEnabled(),true);
+ assert.equal(adapter.sourceSuppressed('iris'),false);
+ assert.equal(d.mount.observe(),null);assert.equal(d.disposals(),1);
+ assert.equal(atomicMountedTransfer(x,receipt),null);
+ assert.ok(!w.calls.includes('exchange')&&!w.calls.includes('save'));
+});
+test('atomic mounted integration: destination loss after retirement restores exact physical source',()=>{
+ const x=mountedTransferFixture(),{w,d,arrive,people,node,ledger,owner,adapter}=x;
+ const receipt=arrive();
+ const result=atomicMountedTransfer(x,receipt,(...args)=>{
+  const ticket=adapter.retireSource(...args);assert.ok(ticket);
+  assert.equal(node.isEnabled(),false);assert.equal(people.has('iris'),false);
+  d.mount.close();return ticket;
+ });
+ assert.equal(result,null);assert.equal(ledger.read(owner.account,owner.actor),owner);
+ assert.equal(people.get('iris')?.node,node);assert.equal(node.isEnabled(),true);
+ assert.equal(adapter.sourceSuppressed('iris'),false);
+ assert.equal(d.mount.observe(),null);assert.equal(d.disposals(),1);
+ assert.equal(atomicMountedTransfer(x,receipt),null);
+ assert.ok(!w.calls.includes('exchange')&&!w.calls.includes('save'));
+});
+for(const loss of ['mission','player priority','timeout']){
+ test('atomic mounted integration: preemption before transaction: '+loss,()=>{
+  const x=mountedTransferFixture(),{w,d,arrive,deny,people,node,ledger,owner,adapter}=x;
+  const receipt=arrive();
+  if(loss==='mission')deny();
+  if(loss==='player priority')Object.assign(w.me,point(entry,from));
+  if(loss==='timeout')w.advance(15000);
+  assert.equal(atomicMountedTransfer(x,receipt),null);
+  assert.equal(ledger.read(owner.account,owner.actor),owner);
+  assert.equal(people.get('iris')?.node,node);assert.equal(node.isEnabled(),true);
+  assert.equal(adapter.sourceSuppressed('iris'),false);
+  assert.ok(!w.calls.includes('exchange')&&!w.calls.includes('save'));
+  d.mount.close();
+ });
+}
