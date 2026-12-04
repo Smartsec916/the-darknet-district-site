@@ -1243,3 +1243,61 @@ for(const loss of ['mission','player priority','timeout']){
   d.mount.close();
  });
 }
+
+
+// Test-owned orchestration of the actual physical retirement adapter with the
+// actual checkpoint/ownership controllers. This is not a production driver.
+function mountedTransferFixture(){
+ const x=promotedCrossingFixture(),{f,w,c,ledger,owner}=x;
+ const source=require('node:fs').readFileSync(require.resolve('../void-runner/npc-made.js'),'utf8');
+ const a=source.indexOf('  function gatePinned(p){'),b=source.indexOf('  function step(p,dt,cam)',a);
+ assert.ok(a>=0&&b>a);
+ const node=f.node,person={id:'iris',node},people=new Map([['iris',person]]),retired=new Map(),retiring=new Set(),items=new Map([['iris',{}]]);
+ const user={},session=owner.session,where={scene:'street',quarter:from};
+ let enabled=true,allowRetirement=true;
+ node.isEnabled=()=>enabled;node.isDisposed=()=>false;node.setEnabled=v=>{enabled=v;};
+ const L={interactions:[items.get('iris')]};
+ // Mirror the renderer's active people registry into the simulated gate's
+ // physical observations, including deletion of the exact mounted actor.
+ const observe=w.g.actorPosition;
+ w.g.actorPosition=id=>id==='iris'&&(!people.has(id)||!enabled)?null:observe(id);
+ const deps={root:{VoidGateTransit:c},disposed:false,where,mountedSession:session,mountedUser:user,sessionNow:()=>session,userNow:()=>user,people,items,retired,retiring,wl:()=>L,destroyMountedActor:()=>{},sourceOwnership:{
+  canRetire:s=>allowRetirement&&s.actor===owner.actor&&s.identity===owner.identity&&s.session===owner.session&&s.quarter===owner.quarter&&ledger.read(owner.account,owner.actor)===s.destinationOwner&&s.destinationOwner.leg===owner.leg+1,
+  canRestore:s=>ledger.read(owner.account,owner.actor)===s.sourceOwner&&s.sourceOwner===owner
+ }};
+ const adapter=new Function(...Object.keys(deps),source.slice(a,b)+'\nreturn {retireSource,restoreSource,sourceSuppressed};')(...Object.values(deps));
+ return {...x,adapter,people,L,node,denyRetirement:()=>{allowRetirement=false;}};
+}
+test('mounted transfer integration: promotion and exact retirement keep a single active local actor',()=>{
+ const x=mountedTransferFixture(),{f,w,c,d,arrive,promote,adapter,people,node,L,ledger,owner}=x;
+ const receipt=arrive(),next=promote(receipt);assert.ok(next);
+ const ticket=adapter.retireSource('iris',node,next);assert.ok(ticket);
+ assert.equal(node.isEnabled(),false);assert.equal(people.has('iris'),false);assert.equal(L.interactions.length,0);
+ assert.equal(adapter.sourceSuppressed('iris'),true);
+ assert.equal(c.releaseActorGateClaim(f.token),true);
+ assert.equal(d.mount.tick(.08,1),true);assert.equal(d.mount.observe()?.identity,d.actor);
+ assert.equal(ledger.read(owner.account,owner.actor),next);
+ assert.equal(adapter.restoreSource(ticket,owner),false,'old owner no longer authoritative');
+ assert.equal(w.loc.quarter,from);assert.ok(!w.calls.includes('exchange')&&!w.calls.includes('save'));
+ d.mount.close();
+});
+test('mounted transfer integration: retirement refusal exposes need for atomic promotion rollback',()=>{
+ const {w,d,arrive,promote,adapter,people,node,ledger,owner,denyRetirement}=mountedTransferFixture(),next=promote(arrive());
+ assert.ok(next);denyRetirement();
+ assert.equal(adapter.retireSource('iris',node,next),null);
+ assert.equal(node.isEnabled(),true);assert.equal(people.get('iris')?.node,node);
+ assert.equal(ledger.read(owner.account,owner.actor),next);
+ assert.equal(d.mount.observe()?.identity,d.actor,'currently both actors remain active; do not activate');
+ assert.equal(w.loc.quarter,from);assert.ok(!w.calls.includes('exchange')&&!w.calls.includes('save'));
+ d.mount.close();
+});
+test('mounted transfer integration: physical removal alone does not settle source checkpoint recovery',()=>{
+ const {f,w,c,d,arrive,promote,adapter,node}=mountedTransferFixture(),next=promote(arrive());
+ assert.ok(next);assert.ok(adapter.retireSource('iris',node,next));assert.equal(c.releaseActorGateClaim(f.token),true);
+ // Existing player-safety policy correctly refuses to infer clearance from a
+ // missing source actor. An explicit trusted completion path is still needed.
+ assert.equal(c.actorGatePinned('iris',node),true);
+ assert.equal(w.claim({actor:'rook',lane:L.key,from,to,position:point(entry,from)}),null);
+ assert.equal(d.mount.observe()?.identity,d.actor);assert.ok(!w.calls.includes('exchange')&&!w.calls.includes('save'));
+ d.mount.close();
+});
