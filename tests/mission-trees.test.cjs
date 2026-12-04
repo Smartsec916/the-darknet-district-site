@@ -24,7 +24,7 @@ test('the editor lists Sable Volt’s entire social dialogue under her existing 
  const lines=npc.outside.filter(l=>l.source==='void-runner/sable-volt.js');
  assert.equal(lines.length,110);
  assert.deepEqual(new Set(lines.map(l=>l.text)),new Set(Object.values(sable.socialLines).flat()));
- assert.ok(lines.every(l=>l.adapter==='talk'&&l.engine.voice===src.registry.npcs['sable-volt'].voice));
+ assert.ok(lines.every(l=>l.adapter==='talk'&&l.engine.engine==='elevenlabs'&&l.engine.voiceId==='fWTJgtqoqr3AyAozLR5l'));
 });
 
 test('every mission tree in the game data is listed, with its status, and no registry, contract or chapter mission is missing',()=>{

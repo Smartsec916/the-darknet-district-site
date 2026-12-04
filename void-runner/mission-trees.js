@@ -56,6 +56,8 @@
  /* The engine a re-voiced line goes through, per character. Default: Kokoro through tools/audio/generate.py --from-queue with the character's registered approved voice.
     Admin: ElevenLabs "Bill Adams" (the voice of his ElevenLabs lines in assets/audio/voice/extra/manifest.json). Nothing is generated from the editor; ElevenLabs re-voicing waits for the owner's approval. */
  const VOICE_ENGINES={
+  "sable-volt": {"engine":"elevenlabs","voice":"Sable Volt","voiceId":"fWTJgtqoqr3AyAozLR5l","model":"eleven_v4","chosen":"Owner-selected on 2026-12-04"},
+  "tao": {"engine":"elevenlabs","voice":"Tao","voiceId":"LpzVjXgTp0ChLsQpAT6Q","model":"eleven_v4","chosen":"Owner-selected on 2026-12-04"},
   sterling:{"engine":"elevenlabs","voice":"Giles - Aristocratic British Narrator","voiceId":"Qnp3tqhQHIbPOCt45v0T","model":"eleven_v4"},
   dash:{"engine":"elevenlabs","voice":"Jay - POV, Storytime & Explainers","voiceId":"HuzL5SjSLF79ufYBmYgt","model":"eleven_v4"},
   sugar:{engine:'elevenlabs',voice:'Mina - Soothing Storyteller',voiceId:'gZL79pBTvaNfNPOCXh6n',model:'eleven_v4'},
