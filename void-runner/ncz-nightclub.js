@@ -345,9 +345,9 @@
   form.append(label,request,cancel);dialog.append(form);document.body.append(dialog);
   cancel.onclick=()=>dialog.close();
   form.onsubmit=event=>{
-   event.preventDefault();const song=songs[select.selectedIndex],source=root.VoidClubAudio?.graph?.source;
+   event.preventDefault();const song=songs[select.selectedIndex];
    dialog.close();
-   if(source?.request&&song)source.request(song).then(ok=>announce(ok?'Playing at NULL · '+song.label:'The DJ could not load that song.'));
+   if(root.VoidClubAudio&&song)root.VoidClubAudio.requestSong(song).catch(()=>false).then(ok=>announce(ok?'Playing at NULL · '+song.label:'The DJ could not load that song.'));
    else announce('Club audio is unavailable.');
   };
   dialog.onclose=()=>{dialog.remove();resume();};

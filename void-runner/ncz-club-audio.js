@@ -187,6 +187,13 @@
   return {city:m.city,zone,inside:state.inside};
  }
  function dispose(){graph?.dispose();graph=null;state=create();idle=0;root.VoidAudio?.trim?.('ambient',1);}
- const api={config,insideTarget,zoneOf,exterior,interiorLevel,linear,inverse,create,advance,mix,update,dispose,debug:()=>last,get graph(){return graph;}};
+ async function requestSong(song){
+  const ctx=root.VoidAudio?.unlockMusic?.();
+  if(!ctx)return false;
+  if(ctx.state==='suspended')await ctx.resume();
+  graph??=build();
+  return graph?.source.request?.(song)??false;
+ }
+ const api={config,insideTarget,zoneOf,exterior,interiorLevel,linear,inverse,create,advance,mix,update,dispose,requestSong,debug:()=>last,get graph(){return graph;}};
  if(typeof module!=='undefined')module.exports=api;else root.VoidClubAudio=api;
 })(globalThis);

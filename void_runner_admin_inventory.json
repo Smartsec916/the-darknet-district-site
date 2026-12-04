@@ -77556,7 +77556,7 @@
       "spawn"
     ]
   },
-  "revision": "935dea10f2a95c73",
+  "revision": "1cfb7c4feaa4e29c",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -100695,14 +100695,14 @@
     "void-runner/ncz-alley.js": "258e56647ce3958db64e6e6068e3f453b86915f7518dfbb14fb0f30c88a248c1",
     "void-runner/ncz-backalleys-integration.js": "436a048f48a77c677d9e69ea5c7d3e772624c2200009b5c6d9ff83d143cb1e05",
     "void-runner/ncz-backalleys.js": "63d21c5a2d8d9b5a2acb46313ea3b28eca19d7bfa333f4d7d6a60fdf42d44a97",
-    "void-runner/ncz-club-audio.js": "1ae4d8d9b6244285dbbac041b3e2065ae8599d8412e5ec336aa1e86fadcd3324",
+    "void-runner/ncz-club-audio.js": "6b890c6dd9eda58ec2510c0878b7ae009722fdcb3739053c2ccd19faa0b06527",
     "void-runner/ncz-containers.js": "6d98b7d22f0ad6b97aa3518d57ae2315c603d2264b00e7e073d1f2f7b9e40468",
     "void-runner/ncz-food-interactions.js": "5991011d6da0ad76f49edec181e26a0596080c3028d785c60dd65cbef1e479e5",
     "void-runner/ncz-food-stands.js": "8fc0dde859347fde1ef224da33f236fe8493efdefa4dbd76ab3b3862ed2ad6f6",
     "void-runner/ncz-gate-transit.js": "1d14588bf28e78b8983afeab2ef0359a664a6c50431f2ace9bcd1ba19dbf0b8b",
     "void-runner/ncz-gates.js": "a19d640c55cb45bc4c2d8059d7cf1dae65825ed07316c6801dfa59705b687db4",
     "void-runner/ncz-industrial.js": "467a551c3cf17a9d3eeebebae7f4d8b907d55060463d47c33ef97bc04ed2b721",
-    "void-runner/ncz-nightclub.js": "bb2765534af3b732aa3c06d3b37b1f4bc16543b3c9e0c4302a11c98ea51f51bf",
+    "void-runner/ncz-nightclub.js": "807e929e881cb03bd23155d43e9c511694dc17e1115d0b927361ded40ffed00d",
     "void-runner/ncz-nightlife.js": "cbdf405a66688c0f67da12e4fa3d246de3fbbd35449768875ad36af6a6874987",
     "void-runner/ncz-outskirts-life.js": "6d7976ff5655a62ac39cca452661744c1a5c408c356f6a0a938216ed64dfdec9",
     "void-runner/ncz-quarters.js": "d24496bdbf4953c350bcbf3f1642df353782a26b5c562c97aae49ab065bcb45b",
