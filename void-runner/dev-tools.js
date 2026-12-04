@@ -58,6 +58,13 @@ const balanceHelp={
   missileM2Price:['M2 price','Credits for one M2 at Admin’s counter.']},
  'Enemies':{
   firstRaiderDelay:['First raider arrives','Seconds after departure before the first raider appears.'],
+  rookieArmor:["rookie Armor","Hull points before the enemy toughness multiplier."],
+  trainedArmor:["trained Armor","Hull points before the enemy toughness multiplier."],
+  eliteArmor:["elite Armor","Hull points before the enemy toughness multiplier."],
+  raiderArmorBonus:["raider Armor Bonus","Hull points before the enemy toughness multiplier."],
+  interceptorArmorBonus:["interceptor Armor Bonus","Hull points before the enemy toughness multiplier."],
+  gunshipArmorBonus:["gunship Armor Bonus","Hull points before the enemy toughness multiplier."],
+  battleSpawnRange:["battle Spawn Range","Starting distance from the player in both flight modes."],
   enemyHull:['Enemy toughness','Raider hull multiplier. 2 is normal; 4 doubles how much damage they take to destroy.'],
   enemyShield:['Enemy shields','Shield points on each raider. 0 means no shields.'],
   enemyLaserDamage:['Enemy laser damage','Damage each raider bolt does to you (heavy ships do double).'],

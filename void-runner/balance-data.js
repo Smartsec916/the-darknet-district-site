@@ -151,6 +151,13 @@ globalThis.VoidBalanceSpec = {
     "min": 0,
     "max": 100000
   },
+  "rookieArmor": {"value":10,"min":0,"max":200},
+  "trainedArmor": {"value":16,"min":0,"max":200},
+  "eliteArmor": {"value":24,"min":0,"max":200},
+  "raiderArmorBonus": {"value":0,"min":0,"max":200},
+  "interceptorArmorBonus": {"value":2,"min":0,"max":200},
+  "gunshipArmorBonus": {"value":10,"min":0,"max":200},
+  "battleSpawnRange": {"value":240,"min":30,"max":600},
   "enemyHull": {
     "value": 2,
     "min": 0.1,

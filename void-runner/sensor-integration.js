@@ -6,7 +6,7 @@
  const previousUpdate=update;
  update=function(dt){if(mode==='play')VoidSensors.step(sensors,dt,{throttle:Math.min(1,FM.length(flight.velocity||{})/70),firing:bullets.length>0});previousUpdate(dt);setHudHidden(control,mode!=='play');};
  const candidates=lockCandidates;
- lockCandidates=function(){return sensors.radar?candidates().filter(e=>VoidSensors.detects(sensors,e)&&!globalThis.VoidFlightSkirmish?.lineBlocked(e)):[];};
+ lockCandidates=function(){return sensors.radar?candidates().filter(e=>VoidSensors.detects(sensors,e)&&!battleLineBlocked(e)):[];};
  const select=selectCombatTarget;
  selectCombatTarget=function(action){select(action);if(selectedTarget&&!VoidSensors.detects(sensors,selectedTarget)){selectedTarget=null;missileLock=VoidTargeting.fresh();}};
  const balance=missileBalance;
