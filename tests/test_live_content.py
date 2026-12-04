@@ -351,7 +351,7 @@ class MissionNumberTests(unittest.TestCase):
         # (002 is Mission 002 — Eyes on the Street since 17 Nov 2026: test trees use 005 and 006)
         first = self.post('live-content/publish', {'expected': 0, 'content': self.mc(awakening(), side_tree('draft-a', 55))})
         self.assertEqual(first.status_code, 200, first.json)
-        self.assertEqual(self.get('developer/live-content').json['numbers'], {'1': 'm001-awakening', '2': 'm002-eyes-on-the-street', '3': 'm003-corporate-connections', '4': 'm004-a-promising-investment', '5': 'm005-behind-closed-doors', '6': 'm006-hostile-takeover', '7': 'm007-the-house-always-wins', '8': 'm008-private-network', '9': 'm009-ghost-in-the-network', '10': 'm010-the-price-of-admission', '11': 'm011-leverage', '12': 'm012-first-cargo-delivery', '13': 'm013-west-quay-delivery', '55': 'draft-a-m1'})
+        self.assertEqual(self.get('developer/live-content').json['numbers'], {'1': 'm001-awakening', '2': 'm002-eyes-on-the-street', '3': 'm003-corporate-connections', '4': 'm004-a-promising-investment', '5': 'm005-behind-closed-doors', '6': 'm006-hostile-takeover', '7': 'm007-the-house-always-wins', '8': 'm008-private-network', '9': 'm009-ghost-in-the-network', '10': 'm010-the-price-of-admission', '11': 'm011-leverage', '12': 'm012-first-cargo-delivery', '13': 'm013-west-quay-delivery', '14': 'm014-two-deliveries', '55': 'draft-a-m1'})
         # draft-a is removed; its number 5 stays taken
         again = self.post('live-content/publish', {'expected': 1, 'content': self.mc(awakening(), side_tree('draft-b', 55))})
         self.assertEqual(again.status_code, 422, again.json)
@@ -522,7 +522,7 @@ class MissionRemovalSaveTests(unittest.TestCase):
         self.assertIn('m001-awakening', m['storyMissions'])
         self.assertIn('m002-eyes-on-the-street', m['storyMissions'])
         self.assertIn('m003-corporate-connections', m['storyMissions'])
-        self.assertEqual(m['missionNumbers'], {'1': 'm001-awakening', '2': 'm002-eyes-on-the-street', '3': 'm003-corporate-connections', '4': 'm004-a-promising-investment', '5': 'm005-behind-closed-doors', '6': 'm006-hostile-takeover', '7': 'm007-the-house-always-wins', '8': 'm008-private-network', '9': 'm009-ghost-in-the-network', '10': 'm010-the-price-of-admission', '11': 'm011-leverage', '12': 'm012-first-cargo-delivery', '13': 'm013-west-quay-delivery'})
+        self.assertEqual(m['missionNumbers'], {'1': 'm001-awakening', '2': 'm002-eyes-on-the-street', '3': 'm003-corporate-connections', '4': 'm004-a-promising-investment', '5': 'm005-behind-closed-doors', '6': 'm006-hostile-takeover', '7': 'm007-the-house-always-wins', '8': 'm008-private-network', '9': 'm009-ghost-in-the-network', '10': 'm010-the-price-of-admission', '11': 'm011-leverage', '12': 'm012-first-cargo-delivery', '13': 'm013-west-quay-delivery', '14': 'm014-two-deliveries'})
         self.assertIn('main-storyline', m['storyTrees'])
 
 

@@ -20,7 +20,7 @@
  'use strict';
  const TREE_ID='main-storyline';
  // The ledger: every number ever used. Append only. A removed mission keeps its number here forever.
- const NUMBERS={1:'m001-awakening',2:'m002-eyes-on-the-street',3:'m003-corporate-connections',4:'m004-a-promising-investment',5:'m005-behind-closed-doors',6:'m006-hostile-takeover',7:'m007-the-house-always-wins',8:'m008-private-network',9:'m009-ghost-in-the-network',10:'m010-the-price-of-admission',11:'m011-leverage',12:'m012-first-cargo-delivery',13:'m013-west-quay-delivery'};
+ const NUMBERS={1:'m001-awakening',2:'m002-eyes-on-the-street',3:'m003-corporate-connections',4:'m004-a-promising-investment',5:'m005-behind-closed-doors',6:'m006-hostile-takeover',7:'m007-the-house-always-wins',8:'m008-private-network',9:'m009-ghost-in-the-network',10:'m010-the-price-of-admission',11:'m011-leverage',12:'m012-first-cargo-delivery',13:'m013-west-quay-delivery',14:'m014-two-deliveries'};
  const PLACEHOLDER='[Write Admin\'s introduction to The Darknet District here]';
  const isPlaceholder=t=>typeof t==='string'&&/^\s*\[(?:[^\]:]{1,20}:\s*)?write\b/i.test(t);
  const pad=n=>String(n).padStart(3,'0');
@@ -354,7 +354,16 @@
    {id:'load',kind:'talk',npc:'rook',place:'',item:'',label:'Collect the pump seals from Rook at Meridian Station (1 cargo space).',early:[],say:[ROOK('Pump seals for West Quay. Take the rail up from the landing pad. Warehouse 01 has a door on the canal side. Ask for Ivo Rusk, the receiver with the cyber arm.')]},
    {id:'handoff',kind:'deliver',npc:'warehouse-receiver',place:'',item:'',label:'Deliver the crate to Ivo Rusk inside Warehouse 01, west Low Quay.',early:[],say:[{who:'warehouse-receiver',text:'Those are the seals. That gets our pumps running again.'}]}],
   ending:{npc:'',place:'',label:'',say:[]},choices:[],unlocks:[{kind:'location',id:'low-quay',when:'load'}]};
- const SHATTERED={id:'shattered-convictions',name:'Shattered Convictions',note:'Rook’s onward freight run from Meridian to the warehouses of Low Quay.',status:'active',shipped:true,seq:3,missions:[M013]};
+ const M014={id:'m014-two-deliveries',number:14,title:'Two Deliveries (proposed)',type:'cargo',category:'Warehouse freight',giver:'warehouse-receiver',location:'low-quay',
+  description:'Fill one truck at Warehouse 01. Deliver living loam to the greenhouse first, then electronics materials to the High Quay warehouse.',
+  start:{how:'person'},offer:[{who:'warehouse-receiver',text:'[Write Ivo explaining the half shipment of gallium wafer blanks, reclaimed copper spools and rare-earth ingots for High Quay. He sends you to Nia while the crew loads the empty truck.]'}],rewards:850,
+  objectives:[
+   {id:'nia',kind:'talk',npc:'nia',label:'Visit Nia at Plug & Play while Warehouse 01 loads the electronics.',say:[{who:'nia',text:'[Write Nia introducing her greenhouse friends and arranging the other half load of living loam in sealed KEEP ALIVE canisters.]'}]},
+   {id:'collect',kind:'talk',npc:'warehouse-receiver',label:'Return to Ivo at Warehouse 01 to collect the full truck.',say:[{who:'warehouse-receiver',text:'[Write Ivo confirming both halves are loaded and handing over the truck.]'}]},
+   {id:'loam',kind:'deliver',npc:'greenhouse-receiver',label:'Drive to the greenhouse loading bay. Park, get out and deliver the living loam to the Natural Order grower.',say:[{who:'greenhouse-receiver',text:'[Write the grower receiving the sealed living loam arranged by Nia.]'},{who:'greenhouse-receiver',text:'[Write the Natural Order worker introducing the greenhouse and solar farm and describing their struggle with the Communion.]'}]},
+   {id:'electronics',kind:'deliver',npc:'high-quay-receiver',label:'Drive to High Quay. Park, get out and deliver the electronics to the Communion warehouse receiver.',say:[{who:'high-quay-receiver',text:'[Write the Communion receiver checking in the electronics materials.]'},{who:'high-quay-receiver',text:'[Write the receiver describing the Communion’s side of the struggle and settling the whole freight job.]'}]}],
+  ending:{npc:'',place:'',label:'',say:[]},choices:[],unlocks:[]};
+ const SHATTERED={id:'shattered-convictions',name:'Shattered Convictions',note:'Rook’s onward freight run from Meridian to the warehouses of Low Quay.',status:'active',shipped:true,seq:3,missions:[M013,M014]};
  const trees=()=>[clone(TREE),clone(CARGO_TREE),clone(SHATTERED)];
  const STORY_TREES=[TREE_ID,CARGO_TREE_ID,SHATTERED.id];
  /* Every mission id any version of the shipped game has run (save-manifest.json storyMissions lists the same). */

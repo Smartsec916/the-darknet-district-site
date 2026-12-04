@@ -87,7 +87,8 @@
     "m010-the-price-of-admission",
     "m011-leverage",
     "m012-first-cargo-delivery",
-    "m013-west-quay-delivery"
+    "m013-west-quay-delivery",
+    "m014-two-deliveries"
   ],
   "missionNumbers": {
     "1": "m001-awakening",
@@ -102,7 +103,8 @@
     "10": "m010-the-price-of-admission",
     "11": "m011-leverage",
     "12": "m012-first-cargo-delivery",
-    "13": "m013-west-quay-delivery"
+    "13": "m013-west-quay-delivery",
+    "14": "m014-two-deliveries"
   },
   "retiredMissions": [
     "first-contact",

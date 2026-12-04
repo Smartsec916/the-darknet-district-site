@@ -19,7 +19,7 @@ test('mission numbers: the shipped ledger matches the save manifest; "Mission 00
  assert.deepEqual(man.storyMissions,MS.MISSION_IDS);assert.deepEqual(man.storyTrees,MS.STORY_TREES);
  assert.equal(MS.label(1,'Awakening'),'Mission 001 — Awakening');assert.equal(MS.label(42,'X'),'Mission 042 — X');assert.equal(MS.pad(7),'007');
  assert.equal(MS.AWAKENING.id,'m001-awakening');assert.equal(MS.AWAKENING.number,1);
- assert.equal(MS.nextNumber(MS.trees(),MS.NUMBERS),14,'001 to 013 are used');
+ assert.equal(MS.nextNumber(MS.trees(),MS.NUMBERS),15,'001 to 014 are used');
  assert.equal(MS.nextNumber([],MS.NUMBERS,{15:'retired'}),16,'a retired number is never handed out again');
  const t=(id,n)=>({id,missions:[{id:id+'-m1',number:n,title:'x'}]});
  assert.equal(MS.numberProblems([t('draft-a',50),t('draft-b',50)]).length,1,'duplicates refused');
