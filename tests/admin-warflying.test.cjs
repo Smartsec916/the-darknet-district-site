@@ -26,7 +26,7 @@ for(const choice of [0,1])test('seller introduction, notification and repeat Adm
  };
  for(const name of ['admin-warflying','warflying-sellers'])vm.runInNewContext(script(name),game);
  const topic=game.VoidAdminWarFlying;
- for(let i=0;i<210&&!choices;i++){game.walker.x=Math.min(7,i*.1);game.VoidWarFlyingSellers.tick(.25);await Promise.resolve();}
+ for(let i=0;i<210&&!choices;i++){game.walker.x=i*.1;game.VoidWarFlyingSellers.tick(.25);await Promise.resolve();}
  assert(topic.unlocked(flags));choices[choice].run();assert.equal(notices.length,0);
  finish();await new Promise(setImmediate);await topic.sync(flags);
  topic.finishSeller(flags);assert.deepEqual(notices,['Admin might know more about WarFlying.']);
