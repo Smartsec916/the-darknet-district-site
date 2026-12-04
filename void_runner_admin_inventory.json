@@ -76736,7 +76736,7 @@
       "spawn"
     ]
   },
-  "revision": "84b20112d505d941",
+  "revision": "d7357a0f9cde4b84",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -89383,19 +89383,19 @@
     },
     {
       "source": "void-runner/babylon-integration.js",
-      "line": 274,
+      "line": 275,
       "text": "speech = null;",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/babylon-integration.js",
-      "line": 315,
+      "line": 316,
       "text": "screen.querySelector('.speech-controls,.cinematic-space')?.insertAdjacentHTML('beforeend', button('RETURN TO EXPLORATION', 'walk-resume', true));",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/babylon-integration.js",
-      "line": 367,
+      "line": 368,
       "text": "if(walkKey&&policy.name==='conversation'&&policy.camera&&globalThis.VoidTeaDuo?.standPlayer?.()){",
       "kind": "source-reference"
     },
@@ -99699,7 +99699,7 @@
     "void-runner/asset-pipeline.js": "a9c5f8b2af42c14117148ac9cbb7c61befeef2f2d8f3fc1e13d9b4565b233ee8",
     "void-runner/asset-url.js": "74dbc09a39944b5e5916b609c7d46548ec5ad2787205e828f0ade7a7406380d5",
     "void-runner/avatar-preview.js": "49fc0fd31a95e4d8a78968688a50a299381779839aadbc9aabe3f253a48db052",
-    "void-runner/babylon-integration.js": "40c62dc03e547f409bd03fe5e722c915e9ba26dea29a5a04a0e73c970ec7ba6e",
+    "void-runner/babylon-integration.js": "6907bf42326f0d9429a4653faa7b9446cf49a1ae1c8699f9574a2ea94f0fbd62",
     "void-runner/babylon-renderer.js": "04d6bd4884f7bf328ef4aa7aa629ce7cd682fd6f299779603815275630dba05b",
     "void-runner/balance-data.js": "78e49f9fdb352f7d3ede4c3992299eb1ab841af5264ae9b1d2fe596aaa4a14d7",
     "void-runner/balance.js": "5242a74a3d861c5b434054a5256c566edee636f8b12782e931c1ed661b8c5b3c",
@@ -99712,7 +99712,7 @@
     "void-runner/catalog-shop.js": "515cec09499bea9b9d9aaffb9b6f03ff8684bcea24d825d85cf70d711c118077",
     "void-runner/chance-crossing.js": "9537b3ac79687f7ae96d5a8520ac431fe0ba2c401cb25010763eadb6733bc19b",
     "void-runner/chance-encounter-editor.js": "99ef3101a17bcc9843c0f80d2a1870b6792f51b9dfbafc44c99c8b18397efa2e",
-    "void-runner/chance-encounter-game.js": "c3c6b99a99178f6edafb31da2bf58a266ca95a72e5b4c91cba85296b373c7544",
+    "void-runner/chance-encounter-game.js": "3f0168bc944c36948208e61e94ba4cd4968d3fa4dc449038456e11d4e590a446",
     "void-runner/chance-encounter.js": "d252f0134eb1d6fdb4c8691ba853dca2b1ad8cb06b7734c1b8fc3af6d2978740",
     "void-runner/character-appearance.js": "ca0215d4a126e1964ea6d217e2eff83af987306a73f5586e5780389d21afe8a9",
     "void-runner/character-assembler.js": "f767aeba9246cfa668243356e9a81d70c349275a438539cd541c81771c2a261f",
