@@ -716,7 +716,7 @@
   // Every 12-30 s an ambient figure may play a one-off from its look's variety (crowd.js), then return to its loop.
   function vary(actor,c,base,dt=1/60){actor.varyIn=(actor.varyIn??6+Math.random()*14)-dt;if(actor.varyIn>0)return false;actor.varyIn=12+Math.random()*18;
    const options=VoidCrowd.varietyFor?.(c.look,base)||[];if(!options.length||Math.random()<.35)return false;return c.playOnce(options[Math.floor(Math.random()*options.length)],base)>0;}
-  function characterModel(id,parent,position,ambient=false){
+  function characterModel(id,parent,position,ambient=false,onMissing=null){
     const model=VoidAssets.instance('character:'+id,parent);if(model){if(!ambient)root.VoidLipSync?.bind(model,id);model.position.set(position[0],0,position[2]);actors.push({node:model,base:position.slice(),ambient});return model;}const look=ambient&&id.startsWith('crew-')&&root.VoidCrowd?VoidCrowd.pick(crowdLocation,id):null,figure=look&&VoidAssets.instance('crowd:'+look,parent);if(figure){figure.position.set(position[0],0,position[2]);figure.metadata={...figure.metadata,crowd:look,character:id,ambient};actors.push({node:figure,base:position.slice(),ambient,crowd:VoidCrowd.animate(figure,look,VoidCrowd.clipFor(id))});return figure;}
     const b=B(),a=VoidStationLayouts.appearances[id]||{coat:['#48565b','#665541','#566249','#4d5264'][Number(id.slice(-1))%4]||'#59676e',hair:'#30363c',skin:['#ae8a70','#75533f','#c7a184'][Number(id.slice(-1))%3]||'#ae8a70'},node=new b.TransformNode('npc-'+id,scene);
     node.parent=parent;node.position.set(...position);node.position.y=0;
@@ -736,13 +736,13 @@
     }
     node.metadata={placeholder:true,reference:'art/characters.png',character:id,ambient};actors.push({node,base:position.slice(),ambient});
     // A crowd look still downloading: the person waits hidden (no primitive stand-in) and appears when it arrives.
-    if(look){waitingCrowd.push({node,look,id,parent});node.setEnabled(false);}return node;
+    if(look){waitingCrowd.push({node,look,id,parent,onMissing});node.setEnabled(false);onMissing?.(look);}return node;
   }
   // A crowd figure that was still downloading when the scene was built replaces its stand-in when it
   // arrives (asset-pipeline.js background models): same spot, facing, activity and cup.
   // If a look fails to download, its people take another look of the same place that has loaded (and the clip).
   root.VoidAssets?.onLoaded?.((id,ok=true)=>{if(!id.startsWith('crowd:'))return;const failedLook=id.slice(6);
-   if(!ok){for(const p of waitingCrowd)if(p.look===failedLook){const cast=VoidCrowd.castFor(crowdLocation,p.id)||[],clip=VoidCrowd.clipFor(p.id),alt=cast.find(l=>l!==failedLook&&VoidAssets.container('crowd:'+l)&&VoidCrowd.clips[l]?.includes(clip))||cast.find(l=>l!==failedLook&&!VoidAssets.failed.has('crowd:'+l));if(alt){p.look=alt;console.info('[VOID//RUNNER crowd] '+p.id+': '+failedLook+' failed, using '+alt);}}
+   if(!ok){for(const p of waitingCrowd)if(p.look===failedLook){const cast=VoidCrowd.castFor(crowdLocation,p.id)||[],clip=VoidCrowd.clipFor(p.id),alt=cast.find(l=>l!==failedLook&&VoidAssets.container('crowd:'+l)&&VoidCrowd.clips[l]?.includes(clip))||cast.find(l=>l!==failedLook&&!VoidAssets.failed.has('crowd:'+l));if(alt){p.look=alt;if(!VoidAssets.container('crowd:'+alt))p.onMissing?.(alt);console.info('[VOID//RUNNER crowd] '+p.id+': '+failedLook+' failed, using '+alt);}}
     const ready=[...new Set(waitingCrowd.map(p=>p.look))].filter(l=>VoidAssets.container('crowd:'+l));for(const l of ready)swapIn('crowd:'+l);return;}
    swapIn(id);});
   function swapIn(id){const look=id.slice(6);waitingCrowd=waitingCrowd.filter(p=>{if(p.look!==look)return true;if(p.node.isDisposed()||p.parent?.isDisposed?.())return false;const figure=VoidAssets.instance(id,p.parent);if(!figure)return true;figure.position.copyFrom(p.node.position);figure.rotation.copyFrom(p.node.rotation);figure.metadata={...figure.metadata,crowd:look,character:p.id,ambient:true};const actor=actors.find(a=>a.node===p.node),crowd=VoidCrowd.animate(figure,look,VoidCrowd.clipFor(p.id));if(actor){actor.node=figure;actor.crowd=crowd;if(actor.cup)actor.cup.parent=figure;}p.node.dispose();return false;});}
@@ -1363,8 +1363,14 @@
       diagnostics.location=def.name;diagnostics.meshCount=scene.meshes.length;return;
     }
     if(def.district&&root.VoidNeoChinatown){
-      crowdLocation='neochinatown';root.VoidCrowd?.begin();await task.wait('assets',()=>VoidAssets.prepare(scene,{...(root.VoidCrowd?.models('neochinatown',quality,def.area||'all',def.quarter||null)||{}),...(root.VoidIndustrial?.quarters[def.quarter]?{}:(VoidNeoChinatown.modelsFor?VoidNeoChinatown.modelsFor(def.area||'all',def.quarter):VoidNeoChinatown.models)||{}),...((typeof state!=='undefined'?state:{})?.story?.flags?.shipAccess!=='none'&&(def.area!=='street'||!def.quarter||def.quarter==='port')?kestrel:{})},task),'district models');
-      districtHandle=VoidNeoChinatown.build({scene,parent:roomRoot,quality,characterModel,shipModel,kiosks:def.kiosks,state:typeof state!=='undefined'?state:{},area:def.area||'all',quarter:def.quarter||null,instance:(id,parent,only)=>VoidAssets.instance(id,parent,only)});landBoarding(def);
+      crowdLocation='neochinatown';root.VoidCrowd?.begin();
+      const definitions={...(root.VoidCrowd?.models('neochinatown',quality,def.area||'all',def.quarter||null)||{}),...(root.VoidIndustrial?.quarters[def.quarter]?{}:(VoidNeoChinatown.modelsFor?VoidNeoChinatown.modelsFor(def.area||'all',def.quarter):VoidNeoChinatown.models)||{}),...((typeof state!=='undefined'?state:{})?.story?.flags?.shipAccess!=='none'&&(def.area!=='street'||!def.quarter||def.quarter==='port')?kestrel:{})};
+      const podEntry=def.area==='interior'&&typeof state!=='undefined'&&state.story?.flags?.podWakePending;
+      const deferred=podEntry?Object.fromEntries(Object.entries(definitions).filter(([id])=>id.startsWith('crowd:')||id==='district:vending-neon')):{};
+      for(const id of Object.keys(deferred))delete definitions[id];
+      const request=podEntry?id=>{if(deferred[id])VoidAssets.requestModel(id,deferred[id],scene);}:null;
+      await task.wait('assets',()=>VoidAssets.prepare(scene,definitions,task),'district models');
+      districtHandle=VoidNeoChinatown.build({scene,parent:roomRoot,quality,characterModel,shipModel,request,kiosks:def.kiosks,state:typeof state!=='undefined'?state:{},area:def.area||'all',quarter:def.quarter||null,instance:(id,parent,only)=>VoidAssets.instance(id,parent,only)});landBoarding(def);
       await districtHandle.prepare?.();   // NULL and the street's light slots, behind the loading screen (neochinatown.js prepare; bounded, never throws)
       if(task.checkpointExit&&def.area==='street'&&def.quarter==='oldtown'){
         // The player arrives between the closed doors. Distant scenery and NPC textures
@@ -1590,7 +1596,7 @@
     if(roomFrame++%4===0)crowdThrottle();
     for(const actor of actors){if(actor.crowd){const a=actor.activity;if(a){actor.node.position.set(a.x,0,a.z);actor.node.rotation.y=turnToward(actor.node.rotation.y,a.yaw,roomDt*6);actor.cup?.setEnabled(false);crewClip(actor,a,time);}else if(actor.ambient&&!actor.crowd.busy&&!actor.node.metadata?.life)vary(actor,actor.crowd,actor.base?.clip||VoidCrowd.clipFor(actor.node.metadata?.character||''),roomDt);continue;}if(actor.activity){const a=actor.activity,seated=a.state==='sit'||a.state==='drink';actor.node.position.set(a.x,seated?-.35:0,a.z);actor.node.rotation.y=a.yaw;actor.cup?.setEnabled(a.state==='drink'||a.state==='get-drink');for(const mesh of actor.node.getChildMeshes()){if(mesh.name==='arm')mesh.rotation.x=a.state==='walk'?Math.sin(time*5+a.id)*.25:a.state==='talk'?Math.sin(time*2+a.id)*.15:a.state==='drink'?-.9+Math.sin(time)*.15:a.gesture==='device'?-.65:0;if(mesh.name==='leg')mesh.rotation.x=seated?-1.15:a.state==='walk'?Math.sin(time*5+(mesh.position.x<0?Math.PI:0))*.3:0;if(mesh.name==='head')mesh.rotation.y=a.gesture==='look'?Math.sin(time)*.18:0;}continue;}if(openingHandle&&actor.node===openingHandle.mara)continue;if(actor.traffic){actor.node.position.set((actor.lane%2?-1:1)*(25+actor.lane*8),5+actor.lane*2,((time*(5+actor.lane)+actor.lane*37)%140)-55);actor.node.rotation.y=0;}else{actor.node.rotation.y=Math.sin(time*.3+actor.base[0])*.13;if(actor.ambient)actor.node.position.z=actor.base[2]+Math.sin(time*.2+actor.base[0])*1.2;}}
     roomRoot.metadata?.arrays?.forEach((n,i)=>n.rotation.z=.14+Math.sin(time*.015+i*.2)*.08);
-    openingHandle?.tick(time);zoneHandle?.tick?.(time,player);districtHandle?.tick(time);planetHandle?.tick(time);vrHandle?.tick?.(time);
+    openingHandle?.tick(time);zoneHandle?.tick?.(time,player);districtHandle?.tick(time,player);planetHandle?.tick(time);vrHandle?.tick?.(time);
     scene.render();
     diagnostics.frames++;
     return surface;

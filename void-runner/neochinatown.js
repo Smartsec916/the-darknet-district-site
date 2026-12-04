@@ -196,7 +196,7 @@
 
   // ---- Presentation -------------------------------------------------------
   const ads=()=>(root.VoidAds?.brands||[]).map(b=>b.id);
-  function build({scene,parent,quality,characterModel,shipModel,state,instance:modelInstance,area='all',quarter=null,kiosks=configuredKiosks()}){
+  function build({scene,parent,quality,characterModel:makeCharacter,shipModel,state,request=null,instance:modelInstance,area='all',quarter=null,kiosks=configuredKiosks()}){
     // QK: the one quarter this street build makes (null: the whole city, as before the quarters). `free` lifts the test for pieces placed by a parent.
     const QK=area==='street'?QT.valid(quarter):null;let free=false;
     // The underground (ncz-underground.js): only the tunnel network is built in its quarter (no city above, no crowd, no weather); the handle has the street's shape.
@@ -254,6 +254,23 @@
     // Clear glass: barely tinted, no environment glare, so what is behind it stays readable.
     function glass(key,hex,alpha){if(mats[key])return mats[key];const m=new B.StandardMaterial('ncz-'+key,scene);m.diffuseColor=B.Color3.FromHexString(hex);m.emissiveColor=B.Color3.FromHexString(hex).scale(.08);m.specularColor=new B.Color3(.25,.25,.3);m.alpha=alpha;m.backFaceCulling=false;owned.push(m);mats[key]=m;return m;}
     // Imported models (models below); null when one isn't loaded, so callers keep their built version.
+    // A pod arrival only needs the fitting-room view. Start each nearby room's optional assets once,
+    // then keep them for the visit so turning around never reloads a figure or prop.
+    const nearby=[];
+    function whenNear(x,z,start){
+     if(!request){start();return;}
+     const [wx,wz]=toWorld(x,z);nearby.push({x:wx,z:wz,start});
+    }
+    function streamNear(player){
+     if(!player||state?.story?.flags?.podWakePending)return;
+     for(let i=nearby.length-1;i>=0;i--){
+      const item=nearby[i];if(Math.hypot(player.x-item.x,player.z-item.z)>32)continue;
+      nearby.splice(i,1);item.start();
+     }
+    }
+    function characterModel(id,home,pos,ambient){
+     return makeCharacter(id,home,pos,ambient,request?look=>whenNear(pos[0],pos[2],()=>request('crowd:'+look)):null);
+    }
     const instance=(key,p,yaw=0)=>{const n=modelInstance?.('district:'+key,target);if(!n)return null;n.position.set(...p);n.rotation.y=yaw;return n;};
 
     // Shared surfaces.
@@ -807,7 +824,7 @@
      for(const ry of across?[Math.PI/2,Math.PI/2+.5,Math.PI/2-.5]:[0,.5,-.5])plane('light-shaft',wide,top,[x,top/2,z],mats[key],ry);};
 
     // The rooms' own fittings (district-rooms.js): the vending machines, the oxygen bar, the store counter's cases, the VR play area. It builds with this file's kit, so its meshes merge and are released with the rest.
-    const rooms=root.VoidDistrictRooms.build({B,scene,low,box,cyl,plane,add,mat,glowMat,texture,texMat,neon,glass,kitMat,lightPool,wallGlow,lightShaft,owned,textures,get target(){return target;}});
+    const rooms=root.VoidDistrictRooms.build({B,scene,low,box,cyl,plane,add,mat,glowMat,texture,texMat,neon,glass,kitMat,lightPool,wallGlow,lightShaft,owned,textures,whenNear,get target(){return target;}});
     const NO_NEON=['__screen_0','__light_0','__screen_1','__light_1'];   // The owner, Nov 2026: no neon strips in the hallway; light it like his container-alley reference (cold white overhead, small red lamps at the doors)
     const hallLined=(()=>{if(!kitPiece('district:hall_ceiling_4m',[3,4.05-.62,30],0,NO_NEON,{merge:true}))return false;for(let z=34;z<=70;z+=4)kitPiece('district:hall_ceiling_4m',[3,4.05-.62,z],0,NO_NEON,{merge:true});
      for(let z=32,i=0;z<=68;z+=6,i++){serviceLamp(0,z,i%2?-1:1,3.41,false);if(!low){lightShaft('#a9c8ff',0,z,3.3,1.5,false,.3);lightPool('#a9c8ff',3.4,3.8,[0,.036,z],.12);}}   /* The owner, 15 Nov 2026: the white haze under each lamp stacked up and hid the view down the hallway; it is now a faint hint */
@@ -981,9 +998,10 @@
     const vrPlayers=[];
     function vrPlayer(look,x,z,routine){
      const crew=look;look=root.VoidDistrictPeople?.lookFor?.(crew)||look;   /* Cade and Lumi wear their street figures (district-people.js `figure`, NPC upgrade 18 Nov 2026); the old vr-player look if that file is missing */
-     const place=()=>{const node=root.VoidAssets?.instance?.('crowd:'+look,target)||(look!==crew&&root.VoidAssets?.instance?.('crowd:'+crew,target));if(!node)return false;const used=node.name.startsWith('crowd:'+look+'-')?look:crew;if(used!==crew)root.VoidCrowd?.dress?.(node,used,crew);node.position.set(x,0,z);node.rotation.y=Math.PI/2;node.metadata={...node.metadata,character:crew}; // faces the glass and the viewers; named for the V1 camera's tags (the crew id: district-people.js)
+     const home=target;const place=()=>{const node=root.VoidAssets?.instance?.('crowd:'+look,home)||(look!==crew&&root.VoidAssets?.instance?.('crowd:'+crew,home));if(!node)return false;const used=node.name.startsWith('crowd:'+look+'-')?look:crew;if(used!==crew)root.VoidCrowd?.dress?.(node,used,crew);node.position.set(x,0,z);node.rotation.y=Math.PI/2;node.metadata={...node.metadata,character:crew}; // faces the glass and the viewers; named for the V1 camera's tags (the crew id: district-people.js)
       const c=root.VoidCrowd?.animate(node,used,'idle');if(c)vrPlayers.push({node,c,routine,home:z<36?0:1,step:0,timer:.5+rand()*2,base:Math.PI/2,turn:0,want:0});return true;};
-     if(!place()){const off=root.VoidAssets?.onLoaded?.(id=>{if((id==='crowd:'+look||id==='crowd:'+crew)&&!disposed&&place())off?.();});}}
+     if(!place()){const off=root.VoidAssets?.onLoaded?.((id,ok)=>{if(disposed)return;if(id==='crowd:'+look&&!ok&&crew!==look)request?.('crowd:'+crew);if((id==='crowd:'+look||id==='crowd:'+crew)&&place())off?.();});
+      owned.push({dispose:()=>off?.()});if(request)whenNear(x,z,()=>request('crowd:'+look));}}
     // Shooter: lift into aim, track, fire, take a hit, duck, come back up, aim low, fire, lower and breathe.
     const shooter=[['vr-aim',1.2,0],['vr-shoot',0,.15,'vr-aim'],['vr-aim',.8,-.35],['vr-shoot',0,-.35,'vr-aim'],['vr-aim-up',1.4,.25],['vr-shoot',0,.25,'vr-aim-up'],['vr-hit',0,0,'vr-aim'],['vr-duck',1.6,0],['vr-aim-down',1.3,-.2],['vr-shoot',0,-.2,'vr-aim-down'],['vr-aim',1,.4],['vr-shoot',0,.4,'vr-aim'],['idle',2.4,0]];
     // Second player: a dance, then a virtual meal, then working menus and talking to someone only they can see.
@@ -1043,7 +1061,7 @@
       owned.push({dispose(){gone=true;try{ctrl?.dispose();}catch{}try{node?.dispose();}catch{}holder.dispose();}});
       const tryOwn=attempt=>A.ensureLook(own,scene).then(()=>{if(gone||ctrl)return;const n=root.VoidAssets.instance('crowd:'+own,holder);if(!n)throw Error('model not available');n.scaling.setAll(who.scale||1);node=n;ctrl=root.VoidCrowd.animate(n,own,'idle');old?.setEnabled(false);})
        .catch(()=>{if(gone||scene.isDisposed)return;if(!attempt){old?.setEnabled(true);console.info('[District] Nyx: assets/models/crowd/'+own+'.glb is not available, so her stand-in figure is shown');}if(attempt<8)setTimeout(()=>{if(!gone&&!scene.isDisposed&&!ctrl)tryOwn(attempt+1);},5000+attempt*3000);});
-      tryOwn(0);
+      whenNear(pos[0],pos[2],()=>tryOwn(0));
       rooms.every(dt=>{if(!ctrl||gone)return;const now=typeof speech!=='undefined'&&!!speech&&speech.lines?.[speech.index]?.who==='Bartender';if(now!==talking){talking=now;ctrl.play(now?'talk':'idle');next=8+Math.random()*8;return;}
        if(talking||ctrl.busy)return;next-=dt;if(next<=0){next=16+Math.random()*16;ctrl.playOnce(Math.random()<.5?'look':'wipe','idle');}});}}
     characterModel('crew-bar1',target,[7,0,36.6],true);characterModel('crew-bar2',target,[14.5,0,30],true);
@@ -1171,7 +1189,7 @@
       const tryOwn=attempt=>A.ensureLook(own,scene).then(()=>{if(gone||ownShown)return;const node=root.VoidAssets.instance('crowd:'+own,holder);if(!node)throw Error('model not available');node.scaling.setAll(who.scale||1);const ctrl=root.VoidCrowd.animate(node,own,'idle'),old=made;ownShown=true;
         if(id==='iris')root.VoidTeaDuo?.attachGaze(node,()=>staffActors.iris.visitLook?.()||null);
         made={play:c=>ctrl.play(c),dispose(){try{ctrl.dispose();}catch{}node.dispose();}};try{old?.dispose();}catch{}}).catch(()=>{if(gone||scene.isDisposed)return;if(!attempt)viaLook();if(attempt<8)setTimeout(()=>{if(!gone&&!scene.isDisposed&&!ownShown)tryOwn(attempt+1);},5000+attempt*3000);});
-      if(own&&root.VoidAssets&&root.VoidCrowd?.clips?.[own])tryOwn(0);else viaLook();};
+      whenNear(pos[0],pos[2],()=>{if(own&&root.VoidAssets&&root.VoidCrowd?.clips?.[own])tryOwn(0);else viaLook();});};
      if(state?.story?.flags?.adminOccupied!==true)staff('admin',[8,0,48.6],root.VoidDistrictPeople?.npc('admin')?.appearance||{v:1,base:'male',look:'district-smuggler',hair:'short03',hairColor:'silver',clothingColor:'graphite',accessories:[]});
      staff('iris',[12.5,0,48.6],root.VoidDistrictPeople?.npc('iris')?.appearance||{v:1,base:'female',look:'fixer-01',hair:'bob02',hairColor:'silver',clothingColor:'black',accessories:['gear-collar','gear-shoulders','gear-chest']})   /* one record (district-people.js) draws the figure AND the profile portrait, so they can never differ */;}
 
@@ -1180,7 +1198,18 @@
     for(let i=0;i<3;i++){const z=47.6+i*1.9,x=-6.3;
      // The dispensary machine is always the built one (the owner, 16 Nov 2026: it was a flat picture laid over a machine). The other two are the licensed Neon Urban Utility machine
      // (Astral-3D; docs/VOID_RUNNER_ASSET_LICENSES.md) where that file is present, and the same built machine with their own stock where it is not.
-     if(i===1||!instance('vending-neon',[-6.4,0,z],Math.PI/2))rooms.machine(i,x,z,POD_VENDING);
+     if(i===1||!request){
+      if(i===1||!instance('vending-neon',[-6.4,0,z],Math.PI/2))rooms.machine(i,x,z,POD_VENDING);
+     }else{
+      const home=target,key='district:vending-neon';
+      whenNear(x,z,()=>{
+       const place=()=>{const n=modelInstance(key,home);if(!n)return false;n.position.set(-6.4,0,z);n.rotation.y=Math.PI/2;return true;};
+       if(place())return;
+       const off=root.VoidAssets.onLoaded((id,ok)=>{if(id!==key)return;off();if(disposed||ok&&place())return;
+        const previous=target;try{target=home;rooms.machine(i,x,z,POD_VENDING);}finally{target=previous;}});
+       owned.push({dispose:off});request(key);
+      });
+     }
      neon('vend-label-'+i,[['DRINKS','DISPENSARY','NEUROHACKERS'][i]],[['#38e8ff','#ff5bd0','#ffb347'][i]],[1.1,1.1,1.3][i],.22,[x+.52,2.03,z],-Math.PI/2,'rgba(8,8,12,.92)');}
     rooms.alcove();box('vend-bin',[.5,.8,.5],[-3.6,.4,52],pipe);
 
@@ -1579,7 +1608,7 @@
      for(const s of screens)if(time>s.next){s.mesh.material=adMat(nextAd());s.next=time+9+Math.random()*4;}}
     let wasInside=null;
     const rangeLookout=wantStreet&&modelInstance?root.VoidRangeLookout?.start({scene,parent,quarter:QK,instance:modelInstance,residents:alleyLife}):null;
-    function tick(time){const dt=lastTick===null?0:Math.min(.1,Math.max(0,time-lastTick));lastTick=time;lightCheck?.();if(skyShells[1])skyShells[1].rotation.y+=dt*.0035;vrTick(dt);etiquette.tick(dt);doors.tick(dt);terminal.tick(dt);podScreen.tick(dt);arcade?.tick(time);nightlife?.tick(dt);alleyLife?.tick(dt);rangeLookout?.tick(dt);foodStand?.tick(dt);streetPair?.tick(dt);streetGlow?.tick(dt);adScreens?.tick(dt);rooftop?.tick(dt);atmosphere(time,dt);gates?.tick(dt,time);sight?.tick();for(const d of drones){d.n.position.set(d.x+Math.sin(time*.3+d.phase)*6,9+Math.sin(time*1.3+d.phase)*.4,d.z+Math.cos(time*.21+d.phase)*4);d.n.rotation.y=time*.3+d.phase;}}
+    function tick(time,player){if(nearby.length)streamNear(player);const dt=lastTick===null?0:Math.min(.1,Math.max(0,time-lastTick));lastTick=time;lightCheck?.();if(skyShells[1])skyShells[1].rotation.y+=dt*.0035;vrTick(dt);etiquette.tick(dt);doors.tick(dt);terminal.tick(dt);podScreen.tick(dt);arcade?.tick(time);nightlife?.tick(dt);alleyLife?.tick(dt);rangeLookout?.tick(dt);foodStand?.tick(dt);streetPair?.tick(dt);streetGlow?.tick(dt);adScreens?.tick(dt);rooftop?.tick(dt);atmosphere(time,dt);gates?.tick(dt,time);sight?.tick();for(const d of drones){d.n.position.set(d.x+Math.sin(time*.3+d.phase)*6,9+Math.sin(time*1.3+d.phase)*.4,d.z+Math.cos(time*.21+d.phase)*4);d.n.rotation.y=time*.3+d.phase;}}
     /* Called by the loader before the loading screen lifts (17 Nov 2026, docs/development/SMOOTHNESS_AUDIT.md): NULL is built now instead of when the player first walks within 70 m,
        and every material is given the light slots the glTF loader would give it at its next model (asset-pipeline.js settleLights). Both used to happen in the
        middle of the walk from the District's door: the club's build, then a few seconds later every shader in view compiled again. Nothing drawn changes. */

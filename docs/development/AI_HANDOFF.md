@@ -1,5 +1,11 @@
 # The Darknet District — current AI handoff
 
+## 4 Dec 2026 — Campaign startup and encounter animation
+
+On a cold Chromium campaign start, the character creator's enabled Save Character button was reached at 18.1 MB (2.9 MB of models), down from 63.7 MB (49.2 MB of models). These figures include the menu. The renderer keeps the pod backdrop and avatar, streams surrounding District actors and props within 32 metres after pod exit, and imports each validated self-contained GLB directly. Pixel and Neon follow their existing clock-driven routine.
+
+Street Tacos uses the approved Female Walk on Sugar and Spice at the door and on their walks. The encounter editor includes custom cast action IDs such as Riva's in its dialogue playlist and retains the real cast ID on new position lines. No Strings gives Riva a final glance before the approach and lets her return to the club floor to dance after a decline.
+
 ## 4 Dec 2026 — Catalog retries and loading performance
 
 The transition veil captures the outgoing canvas just before the first loading frame. Catalog GETs retry when a response body times out or the connection drops. The normal npm test command now fetches missing public crowd fixtures and verifies their hashes.

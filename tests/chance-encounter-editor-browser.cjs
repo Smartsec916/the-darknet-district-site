@@ -62,12 +62,26 @@ const seed = require('../void-runner/chance-encounter-seed.json');
       await picker.selectOption(id);
       const graph = require(path.join(base,'chance-encounter-'+id+'.json'));
       assert.equal(await page.getByLabel('Encounter activation chance (%)',{exact:true}).inputValue(),String(graph.conditions.chance));
+      if(id==='no-strings'){
+        const opening=page.locator('section[data-section="opening"]');
+        const first=opening.locator('[data-line-id="riva_1_1"]');
+        await first.getByRole('button',{name:'Add action before',exact:true}).click();
+        await page.locator('textarea:focus').fill('Riva notices the player.');
+        const pose=page.locator('.encounter-pose-picker section[data-actor="riva-lux"]').first();
+        await pose.getByRole('button',{name:'Add line',exact:true}).click();
+        await page.locator('textarea:focus').fill('Riva position preview.');
+        assert.equal(await pose.getByLabel('Speaker',{exact:true}).first().inputValue(),'riva-lux');
+      }
       await page.getByRole('button',{name:'Publish',exact:true}).click();
       const publication = page.getByRole('group',{name:'Currently published settings'});
       await publication.getByText('Revision 1 · Enabled').waitFor();
       if(id==='no-strings')await publication.getByText(/Blocked during active missions: m002-eyes-on-the-street/).waitFor();
       await page.getByRole('button',{name:/Play This Chance Encounter/}).click();
       assert.equal(await page.evaluate(()=>window.playedGraph.id),id);
+      if(id==='no-strings'){
+        const saved=await page.evaluate(()=>window.playedGraph),line=saved.dialogue.find(a=>a.text==='Riva notices the player.');
+        assert.ok(saved.nodes.find(n=>n.id==='approach').exchanges.some(group=>group[group.indexOf('riva_1_1')-1]===line.id));
+      }
     }
     await page.evaluate(()=>{sessionStorage.removeItem('chance-editor-return');return mountEncounter();});
     await pickSeed();

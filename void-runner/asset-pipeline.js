@@ -97,7 +97,9 @@
     return loader;
   }
   async function load(id, def, scene, task) {
+    const visit=generation;
     const container = await loadContainer(def, scene, task, id);
+    if(visit!==generation||scene.isDisposed){container.dispose();throw Error('Location changed during model loading.');}
     containers.set(id, {
       container,
       def
@@ -133,10 +135,10 @@
     }
     await loadPlugin(task);
     task?.check();
+    def.onSource?.(buffer);   // The encounter can retarget a clip against the exact rig already downloaded.
     const prepared=root.VoidFacePatches?await root.VoidFacePatches.prepare(buffer,url):buffer;
-    const container = prepared!==buffer || packed || def.localBuffer || source!==url.href
-      ? await BABYLON.SceneLoader.LoadAssetContainerAsync('', new Uint8Array(prepared), scene, null, '.glb')
-      : await BABYLON.SceneLoader.LoadAssetContainerAsync(url.href.slice(0, url.href.lastIndexOf('/') + 1), url.href.slice(url.href.lastIndexOf('/') + 1), scene);
+    // Every accepted model is self-contained. Import the bytes we validated, including on a cold HTTP cache.
+    const container = await BABYLON.SceneLoader.LoadAssetContainerAsync('',new Uint8Array(prepared),scene,null,'.glb');
     if(task?.signal.aborted){container.dispose();task.check();}
     // When a model finishes loading, the glTF loader raises every material in the scene to one light slot per
     // light in the scene. Busy scenes (NeoChinatown has 14) then need more uniform buffers than many GPUs allow
