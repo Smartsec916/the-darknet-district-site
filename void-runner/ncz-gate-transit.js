@@ -155,6 +155,12 @@
    const r=actorSourceReservation;if(!r)return false;
    sourceChecking=true;
    try{
+    // A committed retirement is no longer a live source. Keep its bounded
+    // settlement reservation across normal frame polling, without renewing it.
+    if(r.settlement){
+     if(!sourceSettlementScopeCurrent(r)&&actorSourceReservation===r)actorSourceReservation=null;
+     return false;
+    }
     const valid=reservationMatches(r)&&sourceRecordValid(r,ACTOR_SOURCE_RESERVATION_MS)&&reservationMatches(r);
     if(!valid&&actorSourceReservation===r)actorSourceReservation=null;
     return valid&&actorSourceReservation===r;
@@ -172,6 +178,31 @@
    if(!r||r.claim.token!==token||r.evidence!==evidence)return false;
    return pruneActorSourceReservation()&&actorSourceReservation===r;
   }
+  // A future trusted driver must enter this phase synchronously after the
+  // ledger commits retirement, before any ordinary frame/liveness polling.
+  // This holds recovery evidence only: no door, scanner or crossing authority.
+  function sourceSettlementScopeCurrent(r){
+   try{
+    const c=r.claim,q=c.request,g=gates(),t=now();
+    return actorSourceReservation===r&&reservationMatches(r)&&recoveryScope(g,pendingActorRecovery)&&
+     g.scanners.get(q.lane)===r.scanner&&Number.isFinite(t)&&t>=r.evidence.completedAt&&
+     t-r.evidence.completedAt<ACTOR_SOURCE_RESERVATION_MS&&sourceScopeCurrent(c)&&
+     actorSourceReservation===r&&reservationMatches(r)&&gates()===g&&
+     g.actorPosition?.(q.actor)===null&&c.identity.isEnabled?.()===false&&c.identity.isDisposed?.()===false;
+   }catch{return false;}
+  }
+  function beginActorSourceSettlement(token,evidence,receipt,result){
+   if(sourceChecking||typeof d.actorSettlementVerified!=='function')return false;
+   const r=actorSourceReservation;
+   if(!r||r.claim.token!==token||r.evidence!==evidence||!receipt||result?.status!=='committed'||!result.retirement||
+      (r.settlement&&(r.settlement.receipt!==receipt||r.settlement.result!==result)))return false;
+   sourceChecking=true;
+   try{
+    if(!sourceSettlementScopeCurrent(r)||d.actorSettlementVerified(Object.freeze({proof:evidence,receipt,result}))!==true||
+       !sourceSettlementScopeCurrent(r))return false;
+    r.settlement=Object.freeze({receipt,result});return true;
+   }catch{return false;}finally{sourceChecking=false;}
+  }
   // Opt-in trusted settlement of a retired source. A missing actor alone is
   // never clearance. The exact live reservation, proof, receipt and committed
   // ledger result must survive all callbacks and physical safety checks.
@@ -179,6 +210,7 @@
    if(sourceChecking||typeof d.actorSettlementVerified!=='function')return false;
    const r=actorSourceReservation,p=pendingActorRecovery;
    if(!r||!p||r.claim.token!==token||r.evidence!==evidence||!receipt||result?.status!=='committed'||!result.retirement)return false;
+   if(r.settlement&&(r.settlement.receipt!==receipt||r.settlement.result!==result))return false;
    const c=r.claim,q=c.request,s=c.sourceScope,o=result.owner;
    if(!s||!o||o.account!==s.account||o.session!==s.session||o.generation!==s.generation||o.leg!==s.leg+1||
       o.actor!==q.actor||o.quarter!==q.to||!o.identity||o.identity===c.identity||!o.controller||o.controller===c.g)return false;
@@ -621,7 +653,7 @@
    if(!armed||!Q.atCentre(lane,w))return false;
    return go();
   }
-  return {go,ride,arrive,tick,deferExchange,observeActorGate,claimActorGate,refreshActorGateClaim,requestActorGateEntry,actorEntryStep,actorScanPreflight,beginActorSourceSeal,beginActorSourceScan,get actorSourceSealState(){return actorSeal?.phase||'IDLE';},releaseActorGateClaim,peekActorSourceEvidence,takeActorSourceEvidence,reserveActorSourceEvidence,actorSourceReservationCurrent,settleActorSourceRecovery,actorGatePinned,actorRetreatStep,STATES,get busy(){return busy;},get state(){return phase;},get armed(){return armed;},get lane(){return lastLane;},get lastSwapMs(){return lastSwapMs;},get history(){return history.slice();}};
+  return {go,ride,arrive,tick,deferExchange,observeActorGate,claimActorGate,refreshActorGateClaim,requestActorGateEntry,actorEntryStep,actorScanPreflight,beginActorSourceSeal,beginActorSourceScan,get actorSourceSealState(){return actorSeal?.phase||'IDLE';},releaseActorGateClaim,peekActorSourceEvidence,takeActorSourceEvidence,reserveActorSourceEvidence,actorSourceReservationCurrent,beginActorSourceSettlement,settleActorSourceRecovery,actorGatePinned,actorRetreatStep,STATES,get busy(){return busy;},get state(){return phase;},get armed(){return armed;},get lane(){return lastLane;},get lastSwapMs(){return lastSwapMs;},get history(){return history.slice();}};
  }
  /* Which quarter an entry to the street lands in: the one asked for, else the one the spawn point stands in, else the one the save remembers (the Port when
     it remembers none: that is where the street has always put a player with no position). */

@@ -1474,3 +1474,51 @@ test('settlement driver ordering: trusted verifier cannot reenter settlement',()
  assert.equal(x.ledger.read(x.owner.account,x.owner.actor),result.owner);
  x.d.mount.close();
 });
+
+ // Explicit pending settlement is distinct from live source evidence.
+ for(const blocker of ['none','player','scanner']){
+  test('pending settlement: survives frame and liveness polling with '+blocker,()=>{
+   const x=settlementFixture(),{w,c,d,node,owner,ledger,receipt,result}=x;
+   const p={...w.me};
+   if(blocker==='player')Object.assign(w.me,point(entry,from));
+   if(blocker==='scanner')w.g.scanners.set('other',{on:true});
+   assert.equal(c.beginActorSourceSettlement(x.f.token,x.e,receipt,result),true);
+   assert.equal(c.beginActorSourceSettlement(x.f.token,x.e,receipt,result),true);
+   for(let i=0;i<3;i++){
+    w.advance(100);c.tick();
+    assert.equal(c.actorSourceReservationCurrent(x.f.token,x.e),false);
+    assert.equal(c.actorGatePinned('iris',node),true);
+   }
+   if(blocker!=='none')assert.equal(x.settle(),false);
+   Object.assign(w.me,p);w.g.scanners.delete('other');
+   assert.equal(x.settle(),true);
+   assert.equal(ledger.read(owner.account,owner.actor),result.owner);
+   assert.equal(d.mount.observe()?.identity,d.actor);
+   assert.ok(w.claim({actor:'rook',lane:L.key,from,to,position:point(entry,from)}));
+   assert.ok(!w.calls.includes('exchange')&&!w.calls.includes('save'));
+   d.mount.close();
+  });
+ }
+ for(const loss of ['forged result','forged receipt','foreign lease','no verifier']){
+  test('pending settlement: refuses '+loss,()=>{
+   const x=settlementFixture(loss!=='no verifier'),{c,receipt,result}=x;
+   assert.equal(c.beginActorSourceSettlement(loss==='foreign lease'?{}:x.f.token,x.e,loss==='forged receipt'?{}:receipt,loss==='forged result'?{...result}:result),false);
+   assert.equal(c.actorSourceReservationCurrent(x.f.token,x.e),false);
+   assert.equal(x.settle(),false);x.d.mount.close();
+  });
+ }
+ for(const loss of ['timeout','session','release','replacement']){
+  test('pending settlement: remains fail closed after '+loss,()=>{
+   const x=settlementFixture(),{w,c,node,receipt,result}=x;
+   assert.equal(c.beginActorSourceSettlement(x.f.token,x.e,receipt,result),true);
+   if(loss==='timeout')w.advance(15000);
+   if(loss==='session')x.f.change({session:{}});
+   if(loss==='release')assert.equal(c.releaseActorGateClaim(x.f.token),true);
+   if(loss==='replacement'){const old=w.g.actorPosition;w.g.actorPosition=id=>id==='iris'?{...point(entry,from),identity:{}}:old(id);}
+   c.tick();
+   assert.equal(x.settle(),false);
+   assert.equal(c.actorGatePinned('iris',node),true);
+   assert.equal(w.claim({actor:'rook',lane:L.key,from,to,position:point(entry,from)}),null);
+   x.d.mount.close();
+  });
+ }
