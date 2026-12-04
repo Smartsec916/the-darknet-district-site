@@ -678,7 +678,7 @@ function completedScopedEvidence(policy=()=>true,notify){
  assert.equal(f.start(),true);
  f.w.advance(T.SCAN_MS);f.w.ctl.tick();
  assert.equal(events.length,1);
- return {...f,events,change:p=>{context={...context,...p};}};
+ return {...f,events,get current(){return context;},change:p=>{context={...context,...p};}};
 }
 test('scoped source evidence requires its exact lease and cannot be cancelled by a foreign lease',()=>{
  const f=completedScopedEvidence(),ctl=f.w.ctl;
@@ -916,7 +916,7 @@ test('one-use source handoff may take the exact proof synchronously during compl
 // Exercise both actual controller modules together. The destination scene and
 // door actuators are fixtures, but source evidence is emitted and consumed by
 // the real source controller, not fabricated by the destination fixture.
-function connectedDestination(f){
+function connectedDestination(f,sourceCurrent=()=>true){
  const {w,token,node}=f,e=f.events[0],scene={},sourceScene={};
  const scope={...e.sourceScope,actor:e.actor,lane:e.lane,from:e.from,to:e.to,sourceIdentity:node,sourceController:w.g,sourceLease:token,sourceScene};
  let opts,disposals=0,releases=0,takes=0;
@@ -924,7 +924,7 @@ function connectedDestination(f){
   closed(){return this.list.every(d=>d.open===0);},secure(on){this.secured=on;},
   release(id){const sensor=this.list.find(d=>d.id===id&&d.can);if(!sensor)return false;releases++;sensor.open=1;opts.doorContext.solids().find(s=>s.id===id).open=true;return true;}};
  const factory=require('../void-runner/ncz-npc-destination.js').createDestinationMount({
-  Q,isCurrent:s=>s.session===scope.session&&s.generation===scope.generation,
+  Q,isCurrent:s=>s.session===scope.session&&s.generation===scope.generation&&sourceCurrent(s),
   consumeSourceEvidence:(s,p)=>{takes++;return w.ctl.takeActorSourceEvidence(s.sourceLease,p);},
   makeScene:()=>({scene,parent:{getScene:()=>scene},dispose(){disposals++;}}),
   buildGate:o=>{opts=o;return {quarter:o.quarter,doors,tick(){},dispose(){},
@@ -961,5 +961,68 @@ for(const invalid of ['copy','expired','mission','source replacement']){
   assert.equal(d.mount.observeArrival(),null);assert.equal(f.w.loc.quarter,from);
   assert.ok(!f.w.calls.includes('exchange')&&!f.w.calls.includes('save'));
   if(invalid==='copy')assert.equal(f.w.ctl.peekActorSourceEvidence(f.token),e,'forgery cannot consume real proof');
+ });
+}
+
+
+// Ownership is NOT transferred by consuming a local destination receipt.
+// Exercise the existing source/destination controllers with an explicit
+// test-owned liveness predicate. The eventual itinerary driver must enforce
+// these same source checks and atomically replace the authoritative owner.
+function receiptHandoffFixture(){
+ let eligible=true;
+ const f=completedScopedEvidence(()=>eligible),w=f.w;
+ const initial={...f.node.position};
+ const d=connectedDestination(f,s=>{
+  const p=w.g.actorPosition('iris'),o=p&&w.observe(p);
+  return eligible&&['account','session','generation','leg','link'].every(k=>f.current[k]===s[k])&&
+   w.loc.quarter===s.from&&p?.identity===s.sourceIdentity&&
+   Math.hypot(p.x-initial.x,p.z-initial.z)<=.00001&&o?.atCentre===true&&o.playerBusy===false&&
+   w.ctl.actorGatePinned('iris',f.node);
+ });
+ assert.equal(d.mount.authorizeExit(f.events[0]),true);
+ for(let i=0;i<150&&!d.mount.observeArrival();i++)assert.ok(d.mount.stepExit(.08,2));
+ assert.equal(d.mount.observeArrival()?.identity,d.actor);
+ const receipt=d.mount.issueArrivalReceipt();assert.ok(receipt);
+ return {f,w,d,receipt,deny:()=>eligible=false,restore:()=>eligible=true};
+}
+test('handoff boundary: actual receipt is one-use but leaves source recovery owned by source controller',()=>{
+ const {f,w,d,receipt}=receiptHandoffFixture();
+ assert.equal(d.mount.consumeArrivalReceipt({...receipt}),null);
+ const arrived=d.mount.consumeArrivalReceipt(receipt);
+ assert.equal(arrived.identity,d.actor);assert.equal(arrived.quarter,to);
+ assert.equal(d.mount.consumeArrivalReceipt(receipt),null);
+ assert.equal(w.actors.get('iris'),f.node);
+ assert.equal(w.ctl.actorGatePinned('iris',f.node),true);
+ assert.equal(w.loc.quarter,from);assert.deepEqual(w.me,{x:125,z:-75});
+ assert.ok(!w.calls.includes('exchange')&&!w.calls.includes('save'));
+ assert.equal(d.mount.close(),true);assert.equal(d.disposals(),1);
+ assert.equal(w.ctl.actorGatePinned('iris',f.node),true);
+});
+for(const loss of ['mission','generation','session','source replacement','player priority','physical source retreat']){
+ test('handoff boundary: pending destination receipt aborts after '+loss,()=>{
+  const {f,w,d,receipt,deny,restore}=receiptHandoffFixture(),prior=f.current,position={...f.node.position};
+  if(loss==='mission')deny();
+  if(loss==='generation')f.change({generation:prior.generation+1});
+  if(loss==='session')f.change({session:{}});
+  if(loss==='source replacement')w.actors.set('iris',{...f.node});
+  if(loss==='player priority')Object.assign(w.me,point(entry,from));
+  if(loss==='physical source retreat'){
+   const door=w.doors.list.find(s=>s.id===L.doors[entry].id),solid=w.loc.solids.find(s=>s.id===door.id);
+   door.open=.9;solid.open=true;
+   const step=w.ctl.actorRetreatStep('iris',f.node.position,.08,2);
+   assert.equal(step?.clip,'walk');
+   f.node.position={x:step.x,z:step.z,quarter:from};
+   assert.ok(Math.hypot(step.x-position.x,step.z-position.z)>0);
+  }
+  assert.equal(d.mount.consumeArrivalReceipt(receipt),null);
+  assert.equal(d.disposals(),1);
+  restore();f.change(prior);w.actors.set('iris',f.node);
+  f.node.position=position;Object.assign(w.me,{x:125,z:-75});
+  assert.equal(d.mount.consumeArrivalReceipt(receipt),null);
+  assert.equal(d.mount.observeArrival(),null);
+  assert.equal(w.loc.quarter,from);
+  assert.equal(w.ctl.actorGatePinned('iris',f.node),true);
+  assert.ok(!w.calls.includes('exchange')&&!w.calls.includes('save'));
  });
 }
