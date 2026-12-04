@@ -172,6 +172,33 @@
    if(!r||r.claim.token!==token||r.evidence!==evidence)return false;
    return pruneActorSourceReservation()&&actorSourceReservation===r;
   }
+  // Opt-in trusted settlement of a retired source. A missing actor alone is
+  // never clearance. The exact live reservation, proof, receipt and committed
+  // ledger result must survive all callbacks and physical safety checks.
+  function settleActorSourceRecovery(token,evidence,receipt,result){
+   if(sourceChecking||typeof d.actorSettlementVerified!=='function')return false;
+   const r=actorSourceReservation,p=pendingActorRecovery;
+   if(!r||!p||r.claim.token!==token||r.evidence!==evidence||!receipt||result?.status!=='committed'||!result.retirement)return false;
+   const c=r.claim,q=c.request,s=c.sourceScope,o=result.owner;
+   if(!s||!o||o.account!==s.account||o.session!==s.session||o.generation!==s.generation||o.leg!==s.leg+1||
+      o.actor!==q.actor||o.quarter!==q.to||!o.identity||o.identity===c.identity||!o.controller||o.controller===c.g)return false;
+   function safe(){
+    const g=gates(),t=now();
+    if(actorSourceReservation!==r||pendingActorRecovery!==p||!reservationMatches(r)||!recoveryScope(g,p)||
+       busy||actorClaim||actorSeal||activeActorRecovery||g.scanners.get(q.lane)!==r.scanner||
+       !Number.isFinite(t)||t<evidence.completedAt||t-evidence.completedAt>=ACTOR_SOURCE_RESERVATION_MS||
+       g.doors.secured!==false||!allScannersIdle(g)||!sourceScopeCurrent(c))return false;
+    const observed=observeActorGate({...q,position:{...c.entryProof.position,quarter:q.from}});
+    return observed?.atCentre===true&&!observed.playerBusy&&g.actorLaneOccupied?.()===false&&
+      g.actorPosition?.(q.actor)===null&&c.identity.isEnabled?.()===false&&c.identity.isDisposed?.()===false;
+   }
+   sourceChecking=true;
+   try{
+    if(!safe()||d.actorScanAllowed?.(Object.freeze({actor:q.actor,identity:c.identity,lane:q.lane,from:q.from,to:q.to}))!==true||
+       !safe()||d.actorSettlementVerified(Object.freeze({proof:evidence,receipt,result}))!==true||!safe())return false;
+    actorSourceReservation=null;pendingActorRecovery=null;return true;
+   }catch{return false;}finally{sourceChecking=false;}
+  }
   function recoveryScope(g,r){return !!r&&g===r.g&&here()===r.quarter&&g?.quarter===r.quarter;}
   function sourceCleared(g,r){
    if(!recoveryScope(g,r))return false;
@@ -594,7 +621,7 @@
    if(!armed||!Q.atCentre(lane,w))return false;
    return go();
   }
-  return {go,ride,arrive,tick,deferExchange,observeActorGate,claimActorGate,refreshActorGateClaim,requestActorGateEntry,actorEntryStep,actorScanPreflight,beginActorSourceSeal,beginActorSourceScan,get actorSourceSealState(){return actorSeal?.phase||'IDLE';},releaseActorGateClaim,peekActorSourceEvidence,takeActorSourceEvidence,reserveActorSourceEvidence,actorSourceReservationCurrent,actorGatePinned,actorRetreatStep,STATES,get busy(){return busy;},get state(){return phase;},get armed(){return armed;},get lane(){return lastLane;},get lastSwapMs(){return lastSwapMs;},get history(){return history.slice();}};
+  return {go,ride,arrive,tick,deferExchange,observeActorGate,claimActorGate,refreshActorGateClaim,requestActorGateEntry,actorEntryStep,actorScanPreflight,beginActorSourceSeal,beginActorSourceScan,get actorSourceSealState(){return actorSeal?.phase||'IDLE';},releaseActorGateClaim,peekActorSourceEvidence,takeActorSourceEvidence,reserveActorSourceEvidence,actorSourceReservationCurrent,settleActorSourceRecovery,actorGatePinned,actorRetreatStep,STATES,get busy(){return busy;},get state(){return phase;},get armed(){return armed;},get lane(){return lastLane;},get lastSwapMs(){return lastSwapMs;},get history(){return history.slice();}};
  }
  /* Which quarter an entry to the street lands in: the one asked for, else the one the spawn point stands in, else the one the save remembers (the Port when
     it remembers none: that is where the street has always put a player with no position). */

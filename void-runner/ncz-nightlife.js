@@ -282,6 +282,8 @@
     if(p.hidden)continue;
     if(p.cross){crossStep(p,dt);continue;}
     monkCheck(p,dt);
+    if(p.monk&&root.VoidMonkInvitations?.tick(p,me,dt)&&root.VoidMonkInvitations.settings.stop){if(!p.inviting){p.inviting=true;play(p,root.VoidMonkInvitations.settings.gesture?'talk':'idle','idle');}p.faceTo=[me.x,me.z];place(p,dt);continue;}
+    if(p.inviting){p.inviting=false;p.faceTo=null;play(p,'walk');}
     const far=me&&Math.hypot(p.node.position.x-me.x,p.node.position.z-me.z)*(root.VoidZoom?root.VoidZoom.now():1)>cfg.activeRadius;if(far)continue;
     p.timer-=dt;p.react=Math.max(0,p.react-dt);p.sway+=dt*(p.drunk?1.6:0);
     // A spectacle (VoidCrowdReact): stop and watch or film it; those who would rather not turn round and walk the other way.

@@ -6,7 +6,7 @@
  const id=v=>typeof v==='string'&&!!v.trim();
  const fields=['account','session','actor','generation','leg','quarter','identity','controller'];
  function createOwnershipLedger(){
-  const rows=new Map(),locked=new Set(),spent=new WeakSet();
+  const rows=new Map(),locked=new Set(),spent=new WeakSet(),committed=new WeakMap();
   const key=(a,n)=>JSON.stringify([a,n]);
   function valid(r){return !!r&&['account','actor','quarter'].every(k=>id(r[k]))&&['session','identity','controller'].every(k=>object(r[k]))&&Number.isSafeInteger(r.generation)&&r.generation>0&&Number.isSafeInteger(r.leg)&&r.leg>=0;}
   function read(account,actor){return rows.get(key(account,actor))||null;}
@@ -64,7 +64,11 @@
       ok=object(ticket)&&!sourceActors.people.has(expected.actor)&&expected.identity.isEnabled?.()===false&&
        observed?.identity===next.identity&&observed.quarter===next.quarter;
      }catch{}
-     if(ok)return Object.freeze({status:'committed',owner:next,retirement:ticket});
+     if(ok){
+      const result=Object.freeze({status:'committed',owner:next,retirement:ticket});
+      committed.set(result,{expected,proof,receipt,sourceActors,mount});
+      return result;
+     }
      // Revoke the provisional owner first. Do not reactivate the old actor
      // unless the destination is confirmed closed. Surface ambiguous recovery.
      rows.set(k,expected);
@@ -82,7 +86,20 @@
     return next;
    }catch{return null;}finally{locked.delete(k);}
   }
-  return Object.freeze({read,register,invalidate,transfer,transferAndPromote:(expected,args)=>transfer(expected,args,true),transferAndRetire:(expected,args)=>transfer(expected,args,true,true)});
+  // Trusted verifier for checkpoint settlement; only exact successful local
+  // transactions qualify, never a caller-supplied lookalike receipt or result.
+  function settlementCurrent({proof,receipt,result}={}){
+   try{
+    const r=committed.get(result),o=result?.owner;
+    if(!r||r.proof!==proof||r.receipt!==receipt||read(o.account,o.actor)!==o||
+       locked.has(key(o.account,o.actor))||r.sourceActors.people.has(o.actor)||
+       r.expected.identity.isEnabled?.()!==false||r.expected.identity.isDisposed?.()!==false)return false;
+    const p=r.mount.observe();
+    return p?.identity===o.identity&&p.quarter===o.quarter&&read(o.account,o.actor)===o&&
+      !r.sourceActors.people.has(o.actor)&&r.expected.identity.isEnabled?.()===false&&r.expected.identity.isDisposed?.()===false;
+   }catch{return false;}
+  }
+  return Object.freeze({read,register,invalidate,transfer,settlementCurrent,transferAndPromote:(expected,args)=>transfer(expected,args,true),transferAndRetire:(expected,args)=>transfer(expected,args,true,true)});
  }
  const api={createOwnershipLedger};
  if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.VoidNpcOwnership=api;

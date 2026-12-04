@@ -3,7 +3,7 @@ const test=require('node:test'),assert=require('node:assert/strict');
 const Q=require('../void-runner/ncz-quarters.js'),T=require('../void-runner/ncz-gate-transit.js'),E=require('../void-runner/exploration-controller.js');
 const L=Q.lane('north:foot-w'),G=Q.gate(L.gate),from='oldtown',to='avenue',entry=Q.endOf(G,from),exit=Q.other(entry);
 function point(end,quarter){const p=L.doors[end],delta=end==='lo'?-1:1;return {x:p.x+(G.axis==='x'?delta:0),z:p.z+(G.axis==='z'?delta:0),quarter};}
-function world(physical=false,scanAllowed,onActorSourceScanComplete,actorHandoffContext){
+function world(physical=false,scanAllowed,onActorSourceScanComplete,actorHandoffContext,actorSettlementVerified){
  const loc={id:'neochinatown',area:'street',quarter:from,bounds:[1000,1000],solids:[]},me={x:125,z:-75},calls=[];
  let clock=0,blocked=false;const doors={secured:false,list:[],closed:()=>doors.list.every(d=>d.open<=.02),secure:()=>calls.push('secure'),release:(id,seconds)=>{calls.push(['release',id,seconds]);return true;}};
  const actors=new Map(['iris','rook'].map(id=>[id,{position:point(entry,from)}]));
@@ -11,7 +11,7 @@ function world(physical=false,scanAllowed,onActorSourceScanComplete,actorHandoff
  let mounted=g;
  const mount=q=>{loc.quarter=g.quarter=q;doors.list=['lo','hi'].map(end=>({id:L.doors[end].id,can:Q.openable(L,end,q),open:0}));loc.solids=physical?Q.solids(q):doors.list.map(d=>({id:d.id,open:false}));};
  mount(from);
- const ctl=T.create({Q,actorScanAllowed:scanAllowed,onActorSourceScanComplete,actorHandoffContext,now:()=>clock,location:()=>loc,walker:()=>me,mode:()=>'walking',gates:()=>mounted,actorBlocked:(x,z)=>blocked||(physical&&E.blocked(x,z,loc)),enterWalking:()=>calls.push('exchange'),save:()=>calls.push('save')});
+ const ctl=T.create({Q,actorScanAllowed:scanAllowed,onActorSourceScanComplete,actorHandoffContext,actorSettlementVerified,now:()=>clock,location:()=>loc,walker:()=>me,mode:()=>'walking',gates:()=>mounted,actorBlocked:(x,z)=>blocked||(physical&&E.blocked(x,z,loc)),enterWalking:()=>calls.push('exchange'),save:()=>calls.push('save')});
  const observe=(position,patch={})=>ctl.observeActorGate({lane:L.key,from,to,position,...patch});
  // Move the simulated physical node explicitly before requesting a lease for that position.
  const claim=req=>{actors.get(req.actor).position={...req.position};return ctl.claimActorGate(req);};
@@ -304,8 +304,8 @@ test('a second NPC cannot claim a lane while the original actor is in physical r
 });
 
 require('../void-runner/ncz-gates.js');
-function atScanPreflight(policy,onComplete,context){
- const w=world(true,policy,onComplete,context),p=point(entry,from),token=w.claim({actor:'iris',lane:L.key,from,to,position:p});
+function atScanPreflight(policy,onComplete,context,verifySettlement){
+ const w=world(true,policy,onComplete,context,verifySettlement),p=point(entry,from),token=w.claim({actor:'iris',lane:L.key,from,to,position:p});
  const node=w.actors.get('iris');
  for(const n of w.actors.values())n.isEnabled=()=>true;
  w.g.actorOwnsLane=(actor,identity,lane)=>globalThis.VoidGates.mountedActorOwnsLane(new Map([...w.actors].map(([id,n])=>[id,{node:n}])),Q,from,actor,identity,lane);
@@ -423,8 +423,8 @@ test('an unapplied proposal may be retried at the original position without fabr
 
  // Independent source seal is only a door-owner transaction, never a scanner
  // receipt. These fixtures simulate the real actuator and raw door sensors.
-function sourceSealFixture(policy=()=>true,onComplete,context){
- const f=atScanPreflight(policy,onComplete,context),{w,door}=f;
+function sourceSealFixture(policy=()=>true,onComplete,context,verifySettlement){
+ const f=atScanPreflight(policy,onComplete,context,verifySettlement),{w,door}=f;
  w.doors.secure=on=>{w.doors.secured=on;w.calls.push(['secure',on]);};
  const close=()=>{door.open=0;w.loc.solids.find(s=>s.id===door.id).open=false;};
  return {...f,close};
@@ -486,8 +486,8 @@ test('NPC source seal cannot unlock a changed quarter controller or reuse its ol
  assert.equal(w.ctl.beginActorSourceSeal(token),false);
 });
 
-function sourceScanFixture(policy=()=>true,onComplete,context){
- const f=sourceSealFixture(policy,onComplete,context),{w,token,close}=f;
+function sourceScanFixture(policy=()=>true,onComplete,context,verifySettlement){
+ const f=sourceSealFixture(policy,onComplete,context,verifySettlement),{w,token,close}=f;
  Object.assign(w.g,globalThis.VoidGates.scannerAuthority(w.g.scanners,()=>w.doors.secured===true&&w.doors.closed()===true));
  assert.equal(w.ctl.beginActorSourceSeal(token),true);
  return {...f,start:()=>{close();w.ctl.tick();return w.ctl.beginActorSourceScan(token);}};
@@ -671,10 +671,10 @@ test('scope is revalidated after cleanup before evidence can be emitted',()=>{
  assert.equal(f.events.length,0);assert.equal(f.w.ctl.actorSourceSealState,'IDLE');assert.equal(f.w.doors.secured,false);
 });
 
-function completedScopedEvidence(policy=()=>true,notify){
+function completedScopedEvidence(policy=()=>true,notify,verifySettlement){
  let context={account:'pilot-a',session:{},generation:3,leg:1,link:'gate:north:foot-w'};
  const events=[];
- const f=sourceScanFixture(policy,e=>{events.push(e);notify?.(e);},()=>context);
+ const f=sourceScanFixture(policy,e=>{events.push(e);notify?.(e);},()=>context,verifySettlement);
  assert.equal(f.start(),true);
  f.w.advance(T.SCAN_MS);f.w.ctl.tick();
  assert.equal(events.length,1);
@@ -1084,9 +1084,9 @@ test('source reservation: policy cannot reenter validation or independent physic
 
 // Integration contract: use actual source reservation as destination liveness
 // authority after admission. Test-owned wiring, NOT authoritative transfer.
-function reservedDestinationFixture(isOwnerCurrent){
+function reservedDestinationFixture(isOwnerCurrent,verifySettlement){
  let eligible=true;
- const f=completedScopedEvidence(()=>eligible),w=f.w,c=w.ctl,e=f.events[0];
+ const f=completedScopedEvidence(()=>eligible,undefined,verifySettlement),w=f.w,c=w.ctl,e=f.events[0];
  const d=connectedDestination(f,()=>true,{reserve:true,isOwnerCurrent});
  assert.equal(d.mount.authorizeExit(e),true);
  assert.equal(c.actorSourceReservationCurrent(f.token,e),true);
@@ -1191,10 +1191,10 @@ for(const loss of ['timeout','mission','player priority','source replacement','d
 
 // Promotion uses both real crossing controllers, not a fake reservation.
 // Source retirement is deliberately NOT performed by this fixture.
-function promotedCrossingFixture(ownerPolicy=()=>true){
+function promotedCrossingFixture(ownerPolicy=()=>true,verifySettlement){
  const {createOwnershipLedger}=require('../void-runner/ncz-npc-ownership.js');
  const ledger=createOwnershipLedger();
- const x=reservedDestinationFixture(row=>ledger.read(row.account,row.actor)===row&&ownerPolicy(row));
+ const x=reservedDestinationFixture(row=>ledger.read(row.account,row.actor)===row&&ownerPolicy(row),verifySettlement);
  const {e,c,d}=x;
  const owner=ledger.register({...e.sourceScope,actor:e.actor,quarter:e.from,identity:e.sourceIdentity,controller:e.sourceController});
  assert.ok(owner);
@@ -1247,8 +1247,8 @@ for(const loss of ['mission','player priority','timeout']){
 
 // Test-owned orchestration of the actual physical retirement adapter with the
 // actual checkpoint/ownership controllers. This is not a production driver.
-function mountedTransferFixture(){
- const x=promotedCrossingFixture(),{f,w,c,ledger,owner}=x;
+function mountedTransferFixture(verifySettlement){
+ const x=promotedCrossingFixture(undefined,verifySettlement),{f,w,c,ledger,owner}=x;
  const source=require('node:fs').readFileSync(require.resolve('../void-runner/npc-made.js'),'utf8');
  const a=source.indexOf('  function gatePinned(p){'),b=source.indexOf('  function step(p,dt,cam)',a);
  assert.ok(a>=0&&b>a);
@@ -1261,6 +1261,7 @@ function mountedTransferFixture(){
  // physical observations, including deletion of the exact mounted actor.
  const observe=w.g.actorPosition;
  w.g.actorPosition=id=>id==='iris'&&(!people.has(id)||!enabled)?null:observe(id);
+ w.g.actorLaneOccupied=()=>[...w.actors.keys()].some(id=>{const p=w.g.actorPosition(id);return !!p&&!!Q.laneAt(p,from);});
  const deps={root:{VoidGateTransit:c},disposed:false,where,mountedSession:session,mountedUser:user,sessionNow:()=>session,userNow:()=>user,people,items,retired,retiring,wl:()=>L,destroyMountedActor:()=>{},sourceOwnership:{
   canRetire:s=>allowRetirement&&s.actor===owner.actor&&s.identity===owner.identity&&s.session===owner.session&&s.quarter===owner.quarter&&ledger.read(owner.account,owner.actor)===s.destinationOwner&&s.destinationOwner.leg===owner.leg+1,
   canRestore:s=>ledger.read(owner.account,owner.actor)===s.sourceOwner&&s.sourceOwner===owner
@@ -1365,6 +1366,53 @@ for(const loss of ['mission','player priority','timeout']){
   assert.equal(people.get('iris')?.node,node);assert.equal(node.isEnabled(),true);
   assert.equal(adapter.sourceSuppressed('iris'),false);
   assert.ok(!w.calls.includes('exchange')&&!w.calls.includes('save'));
+  d.mount.close();
+ });
+}
+
+// Trusted, opt-in checkpoint settlement: no absence-only clearance, no player
+// exchange, no door commands. The real ledger binds exact result/receipt identities.
+function settlementFixture(verify=true){
+ let x;
+ x=mountedTransferFixture(verify?(args=>x.ledger.settlementCurrent(args)):undefined);
+ const receipt=x.arrive(),result=atomicMountedTransfer(x,receipt);
+ assert.equal(result?.status,'committed');
+ return {...x,receipt,result,settle:(r=result,a=receipt,p=x.e,t=x.f.token)=>x.c.settleActorSourceRecovery(t,p,a,r)};
+}
+test('trusted settlement: exact committed retirement clears original recovery and admits next NPC',()=>{
+ const x=settlementFixture(),{c,w,node,d,receipt,result}=x;
+ assert.equal(c.actorGatePinned('iris',node),true);
+ const before=w.calls.length;
+ assert.equal(x.settle(),true);
+ assert.equal(c.actorGatePinned('iris',node),false);
+ assert.equal(c.releaseActorGateClaim(x.f.token),false);
+ assert.equal(x.settle(),false);
+ assert.equal(w.calls.length,before);
+ assert.ok(w.claim({actor:'rook',lane:L.key,from,to,position:point(entry,from)}));
+ assert.equal(d.mount.observe()?.identity,d.actor);
+ d.mount.close();
+});
+for(const loss of ['no verifier','forged result','forged receipt','forged proof','foreign lease','timeout','mission','player priority','foreign scanner','source replacement','released lease','invalidated owner','changed session','occupied lane']){
+ test('trusted settlement: preserves recovery on '+loss,()=>{
+  const x=settlementFixture(loss!=='no verifier'),{c,w,node,d,receipt,result}=x;
+  let r=result,a=receipt,p=x.e,t=x.f.token;
+  if(loss==='forged result')r={...result};
+  if(loss==='forged receipt')a={};
+  if(loss==='forged proof')p={...p};
+  if(loss==='foreign lease')t={};
+  if(loss==='timeout')w.advance(15000);
+  if(loss==='mission')x.deny();
+  if(loss==='player priority')Object.assign(w.me,point(entry,from));
+  if(loss==='foreign scanner')w.g.scanners.set('other',{on:true});
+  if(loss==='source replacement'){const original=w.g.actorPosition;w.g.actorPosition=id=>id==='iris'?{...point(entry,from),identity:{}}:original(id);}
+  if(loss==='released lease')assert.equal(c.releaseActorGateClaim(t),true);
+  if(loss==='invalidated owner')assert.equal(x.ledger.invalidate(result.owner),true);
+  if(loss==='changed session')x.f.change({session:{}});
+  if(loss==='occupied lane')w.actors.get('rook').position={x:L.mid[0],z:L.mid[1],quarter:from};
+  const before=w.calls.length;
+  assert.equal(x.settle(r,a,p,t),false);
+  assert.equal(c.actorGatePinned('iris',node),true);
+  assert.equal(w.calls.length,before);
   d.mount.close();
  });
 }
