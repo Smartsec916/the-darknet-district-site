@@ -233,7 +233,7 @@
    if(action==='admin'&&root.VoidAdminWarFlying?.unlocked(state.story.flags)&&!npcs.some(missionBusy)&&root.VoidAdminWarFlying.menu(standard))return;
    return standard();
   }
-  const r=MC.treeEvent(state,env,{type:'talk',npcs},root.VoidMissions,root.C||root.VoidCampaign);report(r);deliver(r);
+  const r=MC.treeEvent(state,env,{type:'talk',npcs,freightSite:root.VoidQuayFreight?.deliverySite?.()},root.VoidMissions,root.C||root.VoidCampaign);report(r);deliver(r);
   if(r.ask&&ask(r))return;if(r.need&&r.mission){try{resumeWalking();}catch{}return;}   // a step that costs: "YOU NEED N CR" (report) and nothing else happens
   const lines=r.lines.length?r.lines:(r.early||[]);if(lines.length&&show(lines,r))return;
   if(r.mission){try{resumeWalking();}catch{}return;}

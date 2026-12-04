@@ -495,6 +495,9 @@ if(l.anim&&l.who!=='You'){x.anim=l.anim;x.npc=l.who;if(l.animFor)x.animFor=l.ani
     for(const u of m.unlocks||[])if((u.when||'complete')==='complete'){const n=unlockNow(s,u,env,Camp);if(n)out.notes.push(n);}}};
   const step=(t,m,o,quiet)=>{const c=costOf(m),pay=c&&c.when===o.id?c:null;if(pay&&!affords(s,m,pay)){Object.assign(out,{tree:t.id,mission:m.id,need:pay.amount,needStep:o.id});return false;}   // a step that costs: not done until the player has the credits
    if(held(m,o))return false;
+   if(m.id==='m014-two-deliveries'&&((o.id==='loam'&&ev.freightSite!=='farm')||(o.id==='electronics'&&ev.freightSite!=='high'))){
+    Object.assign(out,{tree:t.id,mission:m.id});out.notes.push('Park the Warehouse 01 truck inside the marked loading bay and step out.');return false;
+   }
    const freight=m.id==='m013-west-quay-delivery'&&(o.id==='load'||o.id==='handoff');
    const crate='warehouse-pump-seals',cargo=s.progression?.cargo;
    if(freight){
@@ -784,7 +787,12 @@ if(l.anim&&l.who!=='You'){x.anim=l.anim;x.npc=l.who;if(l.animFor)x.animFor=l.ani
   return out;
  }
  /* The trees that run: the shipped story trees (an edited copy in the content replaces the one with the same id), then the content's other trees. */
- function storyTrees(list){const own=clone(list||[]),shipped=MS?MS.trees():[];return [...shipped.map(t=>own.find(x=>x.id===t.id)||t),...own.filter(x=>!shipped.some(t=>t.id===x.id))].map(t=>{const x=shownTree(t);MS?.refreshFishDelay(x);MS?.refreshTeaInstruction(x);delete x.status;delete x.shipped;delete x.seq;if(Array.isArray(x.missions))x.missions=x.missions.map(expandChoices);return x;});}   // player reply choices: inline "Ask the player" steps (CHOICE)
+ function storyTrees(list){const own=clone(list||[]),shipped=MS?MS.trees():[];return [...shipped.map(t=>own.find(x=>x.id===t.id)||t),...own.filter(x=>!shipped.some(t=>t.id===x.id))].map(t=>{const x=shownTree(t);
+   if(x.id==='shattered-convictions'&&x.missions?.some(m=>m.id==='m013-west-quay-delivery')&&!x.missions.some(m=>m.id==='m014-two-deliveries')){
+    const next=shipped.find(v=>v.id===x.id)?.missions.find(m=>m.id==='m014-two-deliveries');
+    if(next)x.missions.splice(x.missions.findIndex(m=>m.id==='m013-west-quay-delivery')+1,0,clone(next));
+   }
+   MS?.refreshFishDelay(x);MS?.refreshTeaInstruction(x);delete x.status;delete x.shipped;delete x.seq;if(Array.isArray(x.missions))x.missions=x.missions.map(expandChoices);return x;});}   // player reply choices: inline "Ask the player" steps (CHOICE)
  /* A line about to be shown ({who,text}) → the edited line, or the same object when nothing applies. */
  function mapLine(env,l){if(!l||l.ambient||!env||!env.lineMap||!env.lineMap.size||typeof l.text!=='string')return l;const to=env.lineMap.get(who(l.who)+'|'+l.text);return to==null?l:{...l,text:to,edited:true};}
  /* Builds content from the owner's drafts. studio: the Developer Studio's local draft {missions:[...]} (beginner campaign); local: Mission Editor edits {missions:{key:edit}}. */
