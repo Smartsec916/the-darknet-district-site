@@ -1,5 +1,19 @@
 # The Darknet District — current AI handoff
 
+## 4 Dec 2026 — Model arrival lighting and walking HUD
+
+The pinned Babylon glTF loader honors the scene light budget set by VoidAssets before assigning material light slots. Keep this small change when updating the vendor loader. The Babylon import regression test exercises the real loader on scenes with and without the eight-slot cap.
+
+During a Medium Chromium model-arrival probe, all 465 sampled NeoChinatown materials and all 386 sampled Low Quay materials stayed at eight slots. The same probe on the earlier build recorded thousands of slot changes during overlapping imports. A fixed 13-light scene with glow and an imported District chair produced pixel-identical frames. The walking HUD now commits the final caption after all update handlers run and skips repeated text, markup, visibility, and interaction-button writes.
+
+The Low Quay hierarchy warning came from the service counter. Mount the imported hierarchy in the scene before parenting its roots to the room anchor.
+
+## 4 Dec 2026 — Campaign startup and encounter animation
+
+On a cold Chromium campaign start, the character creator's enabled Save Character button was reached at 18.1 MB (2.9 MB of models), down from 63.7 MB (49.2 MB of models). These figures include the menu. The renderer keeps the pod backdrop and avatar, streams surrounding District actors and props within 32 metres after pod exit, and imports each validated self-contained GLB directly. Pixel and Neon follow their existing clock-driven routine.
+
+Street Tacos uses the approved Female Walk on Sugar and Spice at the door and on their walks. The encounter editor includes custom cast action IDs such as Riva's in its dialogue playlist and retains the real cast ID on new position lines. No Strings gives Riva a final glance before the approach and lets her return to the club floor to dance after a decline.
+
 ## 4 Dec 2026 — Catalog retries and loading performance
 
 The transition veil captures the outgoing canvas just before the first loading frame. Catalog GETs retry when a response body times out or the connection drops. The normal npm test command now fetches missing public crowd fixtures and verifies their hashes.

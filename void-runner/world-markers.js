@@ -56,7 +56,7 @@
  function diamond(x,y,r,fill,glyph){ctx.save();ctx.translate(x,y);ctx.shadowColor='#000';ctx.shadowBlur=8;ctx.fillStyle=fill;ctx.strokeStyle='#0b0f17';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(0,-r);ctx.lineTo(r,0);ctx.lineTo(0,r);ctx.lineTo(-r,0);ctx.closePath();ctx.stroke();ctx.fill();ctx.shadowBlur=0;if(glyph){ctx.fillStyle='#0b0f17';ctx.font='bold '+Math.round(r*1.15)+'px Consolas, monospace';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(glyph,0,1);}ctx.restore();}
  function label(x,y,text,color){ctx.save();ctx.font='bold 11px Consolas, monospace';ctx.textAlign='center';ctx.shadowColor='#000';ctx.shadowBlur=6;ctx.fillStyle=color;ctx.fillText(text,x,y);ctx.restore();}
   function drawMarkers(){
-  if(mode!=='walking'||!walker||!walkingLocation?.interactions){card.hidden=true;return;}
+  if(mode!=='walking'||!walker||!walkingLocation?.interactions){setHudHidden(card,true);return;}
   const goal=typeof trackedWalkWaypoint!=='undefined'?trackedWalkWaypoint:null,Y=goal?.encounter?VoidGuideRoute.ENCOUNTER_COLOR:globalThis.VoidGuideRoute?.COLOR||{hex:'#ffd678'},t=performance.now()/1000,guide=topic(),step=guide&&safe(()=>guide.steps());
   for(const item of walkingLocation.interactions){
    const p=item.visualPosition||item.position,d=Math.hypot(p[0]-walker.x,p[2]-walker.z),person=!!item.character;
@@ -69,7 +69,7 @@
    // The quiet name tags that used to float over shops, pods and terminals (PODS, SHOP, VENDING...) are gone (the owner, Nov 2026: floating text near objects read as asset tags). The interaction prompt still names a thing when you are close enough to use it.
   }
   // Guidance card.
-  card.hidden=!step;if(step){const html='<b>GUIDE · '+guide.title.toUpperCase()+'</b><p>'+escapeText(step.text)+'</p><button type="button" data-guide-close>CLOSE GUIDE</button>';if(card.dataset.html!==html){card.innerHTML=html;card.dataset.html=html;}card.classList.toggle('done',!!step.done);}
+  setHudHidden(card,!step);if(step){const html='<b>GUIDE · '+guide.title.toUpperCase()+'</b><p>'+escapeText(step.text)+'</p><button type="button" data-guide-close>CLOSE GUIDE</button>';if(card.dataset.html!==html){card.innerHTML=html;card.dataset.html=html;}card.classList.toggle('done',!!step.done);}
  }
  const markersDraw=globalThis.draw;globalThis.draw=function(){markersDraw();try{drawMarkers();}catch{}};
 

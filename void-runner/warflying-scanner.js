@@ -114,10 +114,10 @@
   if(inFlight&&state?.warflying)watched();
   if(state?.warflying&&['walking','dock'].includes(mode))scanOnFoot(dt);
   const flying=inFlight&&installed()&&M.allows(state.location,false,'collection');
-  hudEl.hidden=!(flying||inFlight&&scrambled());
-  if(!flying){lastRoute=null;if(inFlight&&scrambled())hudEl.textContent='SCRAMBLER · ACTIVE';return;}
+  setHudHidden(hudEl,!(flying||inFlight&&scrambled()));
+  if(!flying){lastRoute=null;if(inFlight&&scrambled())setHudText(hudEl,'SCRAMBLER · ACTIVE');return;}
   const st=link(),queued=W.queue(state.warflying).length;
-  hudEl.textContent='WARFLYING · LISTENING · '+W.points(state.warflying)+' PTS · RELAY '+M.labels[st.state]+(transfer?' · UPLOADING':queued?' · '+queued+' QUEUED':'');
+  setHudText(hudEl,'WARFLYING · LISTENING · '+W.points(state.warflying)+' PTS · RELAY '+M.labels[st.state]+(transfer?' · UPLOADING':queued?' · '+queued+' QUEUED':''));
   tick-=dt;if(tick>0)return;tick=X.config.interval;scan();
  };
 

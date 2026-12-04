@@ -42,6 +42,7 @@
  addEventListener('keydown',e=>{if(!fps()||VoidInputState.current.shortcuts!=='game'||e.repeat||e.code!=='Digit2'||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;if(select('rifle'))e.preventDefault();});
 
  const chip=document.createElement('div');chip.id='weapon-select-hud';chip.hidden=true;document.body.append(chip);
+ let weaponMarkup;
  let flashUntil=0;function flash(){flashUntil=performance.now()+1200;}
  let frames=0,lastError=null;
  function frame(){requestAnimationFrame(frame);frames++;try{draw();}catch(e){lastError=e.message;}}
@@ -49,9 +50,10 @@
   const c=context(),play=fps();
   // Dialogue, menus and panels always get the cursor back.
 
-  chip.hidden=!(play&&c)||!!globalThis.VoidVR?.active;
+  setHudHidden(chip,!(play&&c)||!!globalThis.VoidVR?.active);
   if(c){const cur=c.current(),list=available(c);chip.classList.toggle('fresh',performance.now()<flashUntil);
-   chip.innerHTML=list.map(w=>'<span class="'+(w.id===cur?'on':'')+'">'+w.name+'</span>').join('')+(list.length>1?'<i>WHEEL</i>':'');}
+   const html=list.map(w=>'<span class="'+(w.id===cur?'on':'')+'">'+w.name+'</span>').join('')+(list.length>1?'<i>WHEEL</i>':'');
+   if(html!==weaponMarkup){chip.innerHTML=html;weaponMarkup=html;}}
   // Stations and planets show the same first-person pistol as Vesper (which draws its own).
   if(mode==='walking'&&walkingLocation&&walkingLocation.kind!=='workshop'&&typeof groundState!=='undefined')VoidBabylon.handWeapon?.(groundState.drawn,groundState.aim,!!groundState.reload);
   else if(mode!=='walking')VoidBabylon.handWeapon?.(false);

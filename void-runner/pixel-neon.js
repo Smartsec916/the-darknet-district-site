@@ -456,7 +456,11 @@
  setInterval(()=>{
   if(!script.length&&root.VoidVoiceClips?.districtExchanges)root.VoidVoiceClips.districtExchanges.then(list=>{script=list;});
   if(scene&&(!inside()||scene!==root.VoidBabylon?.scene))drop();
-  if(figs.size<2&&!loading&&Date.now()>=retry&&inside()&&root.VoidBabylon?.scene&&root.VoidAssets)attach(root.VoidBabylon.scene);
+  if(figs.size<2&&!loading&&Date.now()>=retry&&inside()&&root.VoidBabylon?.scene&&root.VoidAssets){
+   if(typeof walker==='undefined'||!walker||state.story?.flags?.podWakePending)return;
+   refreshConfig();const p=route(pairTime('pixel').routineTime),solo=activityPose('neon',p,root.VoidDistrictLife,config);
+   if(root.VoidDevTest?.active||[p,solo].some(at=>{if(!at)return false;const [x,z]=root.VoidNeoChinatown.toWorld(at.x,at.z);return Math.hypot(walker.x-x,walker.z-z)<=32;}))attach(root.VoidBabylon.scene);
+  }
  },1000);
  let forcedExchange=null;
  function inspectJump(id){
