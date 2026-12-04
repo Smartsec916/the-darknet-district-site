@@ -29,7 +29,7 @@
   function live(rec){
    if(rec.closed||slot!==rec)return false;
    if(!allowed(rec.scope)){close(rec);return false;}
-   return true;
+   return !rec.closed&&slot===rec;
   }
   function open(request){
    if(slot||!route(request))return null;
@@ -57,7 +57,7 @@
     const exit=lane.doors?.[end],axis=layout.axis,sign=end==='lo'?-1:1;
     const goal=exit&&{x:exit.x+(axis==='x'?sign*1.1:0),z:exit.z+(axis==='z'?sign*1.1:0)};
     const eps=.0001,near=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z)<=eps;
-    let movement=null,invalidMotion=false,stepping=false,authorized=false,authorizationAttempted=false;
+    let movement=null,invalidMotion=false,stepping=false,authorized=false,authorizationAttempted=false,authorizing=false;
     function observe(){
      if(!live(rec)||!usable(rec.node))return null;
      try{
@@ -80,8 +80,10 @@
      return sensors.length===1&&matches.length===1&&sensors[0].can===true&&Number.isFinite(sensors[0].open)&&sensors[0].open>=.8&&matches[0].open===true;
     }
     function authorizeExit(proof){
-     if(authorizationAttempted||!live(rec)||invalidMotion||!movement||!goal||typeof consumeSourceEvidence!=='function'||!object(proof)||usedSourceProofs.has(proof))return false;
+     if(authorizationAttempted||authorizing)return false;
+     authorizing=true;
      try{
+      if(!live(rec)||invalidMotion||!movement||!goal||typeof consumeSourceEvidence!=='function'||!object(proof)||usedSourceProofs.has(proof))return false;
       if(!object(scope.sourceController)||!object(scope.sourceLease)||
        !['actor','lane','from','to','sourceIdentity','sourceController','sourceLease'].every(k=>proof[k]===scope[k])||
        !['account','session','generation','leg','link'].every(k=>proof.sourceScope?.[k]===scope[k])||
@@ -93,7 +95,7 @@
       gate.doors.secure(false);
       if(!live(rec)||gate.doors.secured!==false||gate.doors.release(exit.id,6)!==true||!checkedPosition()){close(rec);return false;}
       authorized=true;return true;
-     }catch{close(rec);return false;}
+     }catch{close(rec);return false;}finally{authorizing=false;}
     }
     function observeArrival(){
      if(!authorized||invalidMotion||!movement?.arrived)return null;
