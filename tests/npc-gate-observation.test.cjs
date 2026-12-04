@@ -1416,3 +1416,61 @@ for(const loss of ['no verifier','forged result','forged receipt','forged proof'
   d.mount.close();
  });
 }
+
+
+// Driver ordering contract: retry only the existing committed settlement,
+// never a second ownership transfer; ordinary source pruning is destructive.
+for(const blocker of ['player','scanner']){
+ test('settlement driver ordering: transient '+blocker+' denial preserves committed ownership and permits same-result retry',()=>{
+  const x=settlementFixture(),{w,c,d,node,owner,ledger,receipt,result,adapter}=x;
+  const player={...w.me};
+  if(blocker==='player')Object.assign(w.me,point(entry,from));
+  else w.g.scanners.set('other',{on:true});
+  const before=w.calls.length;
+  assert.equal(x.settle(),false);
+  assert.equal(c.actorGatePinned('iris',node),true);
+  assert.equal(ledger.read(owner.account,owner.actor),result.owner);
+  assert.equal(adapter.sourceSuppressed('iris'),true);
+  assert.equal(d.mount.observe()?.identity,d.actor);
+  assert.equal(atomicMountedTransfer(x,receipt),null,'must not repeat a committed transfer');
+  if(blocker==='player')Object.assign(w.me,player);
+  else w.g.scanners.delete('other');
+  assert.equal(x.settle(),true);
+  assert.equal(c.actorGatePinned('iris',node),false);
+  assert.equal(ledger.read(owner.account,owner.actor),result.owner);
+  assert.equal(w.calls.length,before);
+  const next=w.claim({actor:'rook',lane:L.key,from,to,position:point(entry,from)});
+  assert.ok(next);
+  assert.equal(x.settle(),false,'stale settlement must not clear a subsequent claim');
+  assert.equal(c.actorGatePinned('rook',w.actors.get('rook')),true);
+  d.mount.close();
+ });
+}
+test('settlement driver ordering: source liveness polling after retirement destroys the settlement reservation',()=>{
+ const x=settlementFixture(),{w,c,d,node,owner,ledger,result}=x;
+ // Characterization, not a fix: the future driver must not poll this API
+ // after physical retirement but before trusted checkpoint settlement.
+ assert.equal(c.actorSourceReservationCurrent(x.f.token,x.e),false);
+ assert.equal(x.settle(),false);
+ assert.equal(c.actorGatePinned('iris',node),true);
+ assert.equal(ledger.read(owner.account,owner.actor),result.owner);
+ assert.equal(d.mount.observe()?.identity,d.actor);
+ assert.equal(w.claim({actor:'rook',lane:L.key,from,to,position:point(entry,from)}),null);
+ assert.ok(!w.calls.includes('exchange')&&!w.calls.includes('save'));
+ d.mount.close();
+});
+test('settlement driver ordering: trusted verifier cannot reenter settlement',()=>{
+ let x,receipt,result,calls=0;
+ x=mountedTransferFixture(args=>{
+  calls++;
+  assert.equal(x.c.settleActorSourceRecovery(x.f.token,x.e,receipt,result),false);
+  return x.ledger.settlementCurrent(args);
+ });
+ receipt=x.arrive();result=atomicMountedTransfer(x,receipt);
+ assert.equal(result?.status,'committed');
+ assert.equal(x.c.settleActorSourceRecovery(x.f.token,x.e,receipt,result),true);
+ assert.equal(calls,1);
+ assert.equal(x.c.actorGatePinned('iris',x.node),false);
+ assert.equal(x.ledger.read(x.owner.account,x.owner.actor),result.owner);
+ x.d.mount.close();
+});
