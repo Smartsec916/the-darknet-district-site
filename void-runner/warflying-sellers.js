@@ -45,9 +45,25 @@
   if(!apps)return 'storage';
   device.apps=apps;D.write(s.story.flags,device);s.credits-=PRICE;return 'purchased';
  }
- const api={PRICE,pitch,decline,bought,milestone,purchase,cityOfferDue,lookoutDue,completedMain};
+ function approachClock(){
+  let previousLocation=null,previousCount=-1,walkingSeconds=0,origin=null,last=null;
+  return function update(location,count,blocked,player,dt){
+   const distance=player&&last?Math.hypot(player.x-last[0],player.z-last[1]):0;
+   if(blocked||!player||distance>4||previousLocation!==location||previousCount!==count){
+    walkingSeconds=0;origin=player&&[player.x,player.z];
+   }else if(distance>.001)walkingSeconds+=Math.min(.25,Math.max(0,dt));
+   last=player&&[player.x,player.z];
+   previousLocation=location;previousCount=count;
+   return walkingSeconds>=45&&origin&&Math.hypot(player.x-origin[0],player.z-origin[1])>=15;
+  };
+ }
+ const api={PRICE,pitch,decline,bought,milestone,purchase,cityOfferDue,lookoutDue,completedMain,approachClock};
  if(typeof module!=='undefined'&&module.exports){module.exports=api;return;}
  root.VoidWarFlyingSellers=api;
+ const updateClock=approachClock();
+ let ready=false;
+ api.canApproach=()=>ready&&!root.VoidEncounterGame?.active&&!(typeof speech!=='undefined'&&speech);
+ root.addEventListener?.('void-encounter-journal',()=>{ready=false;updateClock(null,-1,true,null,0);});
  let cast=null;
  function remove(){if(!cast)return;cast.disposed=true;cast.node?.dispose();cast.model?.dispose();cast=null;}
  function begin(id,scene,location,point){
@@ -101,6 +117,15 @@
   return null;
  }
  api.tick=function(dt){
+  const loc=typeof walkingLocation==='undefined'?null:walkingLocation;
+  const player=typeof walker==='undefined'?null:walker;
+  const count=typeof state!=='undefined'&&state?.story?.flags&&root.VoidMainStory?completedMain(state,root.VoidMainStory.NUMBERS).length:-1;
+  const blocked=!loc||mode!=='walking'||document.hidden||root.VoidEncounterGame?.active||
+   root.VoidDistrict?.busy||root.VoidGateTransit?.busy||root.VoidMilkedGate?.busy||root.VoidGraphics?.busy||
+   root.VoidPersonalDevice?.isOpen||(typeof speech!=='undefined'&&speech)||document.querySelector('dialog[open]');
+  const alley=root.VoidAlley?.ALLEY;
+  const districtAlley=loc?.id==='neochinatown'&&alley&&player&&player.x>=alley.x0&&player.x<=alley.x1&&player.z>=alley.south-1&&player.z<=alley.north+1;
+  ready=updateClock(loc,count,blocked||districtAlley||(loc?.id==='neochinatown'&&loc.area!=='street'),player,dt);
   if(typeof state!=='undefined'&&state?.story?.flags?.adminWarFlyingKnown)root.VoidAdminWarFlying?.sync(state.story.flags);
   if(typeof walkingLocation==='undefined'||!walkingLocation||!root.VoidBabylon?.scene){remove();return;}
   if(typeof state==='undefined'||!state?.story?.flags||installed(state)){remove();return;}
@@ -109,6 +134,7 @@
   if(mode!=='walking'||!walker||root.VoidPersonalDevice?.isOpen||document.querySelector('dialog[open]'))return;
   if(location.id!=='neochinatown'&&location.id!=='planet-low-quay'){remove();return;}
   const quay=location.id==='planet-low-quay';
+  if(!api.canApproach()){if(cast?.armed)remove();return;}
   if(!quay&&(location.area!=='street'||!cityOfferDue(state,root.VoidMainStory.NUMBERS))){remove();return;}
   if(!cast){
    const start=quay?STATION:approachPoint(location);

@@ -72,7 +72,7 @@
   const file=S.files[id],seam=S.seamless?.[id];
   // A seamless recording (music-score.js `seamless`): fetched and decoded only now, looped by a buffer source on the same bus (so the music volume, mute, the area
   // crossfade and the dialogue duck all apply), started on the shared clock and faded in from silence; released by dispose(). Until it is ready nothing else plays.
-  if(file&&seam){inst.audio={seamless:true,src:null};(async()=>{try{const r=await fetch(file);if(!r.ok)throw Error('music '+r.status);const data=await r.arrayBuffer();if(inst.disposed)return;
+  if(file&&seam){inst.audio={seamless:true,src:null};(async()=>{try{const r=await fetchScore(file);if(!r.ok)throw Error('music '+r.status);const data=await r.arrayBuffer();if(inst.disposed)return;
     const O=root.OfflineAudioContext||root.webkitOfflineAudioContext,dec=O&&seam.rate?new O(2,1,seam.rate):ctx,buf=await dec.decodeAudioData(data);if(inst.disposed||!inst.audio)return;
     const src=ctx.createBufferSource(),g=ctx.createGain();src.buffer=buf;src.loop=true;g.gain.value=0;src.connect(g);g.connect(bus);const t=ctx.currentTime+.05;src.start(t,t%buf.duration);
     g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(1,t+(seam.fadeIn||2.5));inst.audio.src=src;inst.audio.gain=g;inst.audio.duration=buf.duration;}
@@ -126,7 +126,7 @@
   const cl=target.cityLevel==null?1:Math.max(0,Math.min(1,target.cityLevel));if(cl!==cityLevel){cityLevel=cl;city.gain.setTargetAtTime(cl,now,.05);}
   for(const inst of world)if(!inst.suspended)run(inst,now);
  }
- function stop(){root.VoidSoundStudio?.stop();for(const inst of [main,speakerInst,...retiring])if(inst)retire(inst);main=speakerInst=null;}
+ function stop(){root.VoidSoundStudio?.stop();for(const inst of [main,speakerInst])if(inst)retire(inst);main=speakerInst=null;}
 
  // A persistent source for a place in the world (the club): its own song, played into `dest` instead of the city mix.
  // It keeps its place in the song: while suspended nothing is scheduled, and resume() lands where the song would be by now
@@ -144,7 +144,8 @@
    dispose(){world.delete(inst);dispose(inst);}};}
  // Fetch the recordings of the areas next door, once each, so they start without a wait (the browser keeps them).
  const warmed=new Set();
- function preload(ids){for(const id of ids||[]){const f=S.files[id];if(!f||warmed.has(f))continue;warmed.add(f);try{fetch(f).catch(()=>{});}catch{}}}
+ async function fetchScore(file){const {assetUrl}=await import(new URL('void-runner/asset-url.js',document.baseURI).href);return fetch(await assetUrl(file));}
+ function preload(ids){for(const id of ids||[]){const f=S.files[id];if(!f||warmed.has(f))continue;warmed.add(f);try{fetchScore(f).catch(()=>{});}catch{}}}
  const api={preload,worldSource,context(){return ensure()?ctx:null;},update,stop,voices,get current(){return main?.id||null;},get seamless(){const a=main?.audio;return a?.seamless?{id:main.id,ready:!!a.src,duration:a.duration||0}:null;},get duck(){return duck;},get speaker(){return speakerInst?.id||null;}};
  root.VoidMusicEngine=api;
 })(globalThis);

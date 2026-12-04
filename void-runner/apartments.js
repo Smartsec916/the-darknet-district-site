@@ -223,7 +223,7 @@
  const districtPair=Object.fromEntries([['pixel','Pixel',2],['neon','Neon',3]].map(([id,name,slot])=>[id,{
   name,model:'npc-'+id,residence:{door:'apt-road-n-34',slot,mode:'always',from:'00:00',to:'00:00',apartmentAccess:{mode:'locked'}}
  }]));
- const sable={name:'Sable Volt',adult:true,model:'npc-sable-volt',role:'Old Town regular',
+ const sable={name:'Sable Volt',adult:true,model:'npc-sable-volt',role:'Old Town regular',greeting:'Hey. Grab a seat if you’re staying a while.',
   residence:{door:'apt-road-n-34',slot:8,mode:'always',from:'00:00',to:'00:00',apartmentAccess:{mode:'locked'}},
   relationships:['admin','iris','pixel','neon'].map(target=>({target,type:['admin','iris'].includes(target)?'friend':'acquaintance',affection:1,distance:3,activity:'greet',lines:['Hi, '+({admin:'Admin',iris:'Iris',pixel:'Pixel',neon:'Neon'})[target]+'!']}))};
  const residenceKey=(door,slot)=>'residence/'+door+'/'+slot;

@@ -15,7 +15,10 @@
  const alias={Admin:'admin',Iris:'iris',Bartender:'bartender','Arcade attendant':'attendant'};
  let manifest=null,lookup=new Map(),source=null,source2=null,stopTimer=null,seq=0;const cache=new Map(),extraById=new Map(),extraCast={},translations={};
  fetch(new URL('manifest.json',base)).then(r=>r.ok?r.json():null).then(m=>{if(!m)return;manifest=m;
-  for(const [id,l] of Object.entries(m.lines))lookup.set(l.speaker+'|'+l.text,{id,...l});}).catch(()=>{});
+  for(const [id,l] of Object.entries(m.lines)){
+   const k=l.speaker+'|'+l.text;
+   if(!lookup.has(k))lookup.set(k,{id,...l});
+  }}).catch(()=>{});
  /* A few lines voiced outside the Kokoro pipeline (ElevenLabs, rendered once and stored): extra/manifest.json. Same lookup, same playback, same live effects. */
  // A line may carry `with` {id} (Mission 003: Fish's Mandarin line): the extra clip `id` (the V1's English translation, in her own voice) starts `offset` seconds after it, at full volume,
  // while this one plays at `gain`: both stay audible, like a real-time translator. offset, gain and the translation's live effect are ONE setting per speaker
@@ -132,7 +135,7 @@
   let pair=null;const w=line.with&&extraById.get(line.with.id),tset={...(translations[line.speaker]||{}),...(line.with||{})};if(w){try{const dubImport=fishPair?(baseLine.shown&&im?im:imported(characterId,w.text,ordinary)):null;const dub=dubImport?importLine(dubImport,characterId):w;pair={line:dub,data:await clip(ctx,dub)};}catch{pair=null;}if(mine!==seq)return;}
   const playing=ctx.createBufferSource();playing.buffer=data;source=playing;
   const input=ctx.createGain(),out=ctx.createGain();out.connect(bus);playing.connect(input);if(pair)input.gain.value=Number.isFinite(tset.gain)?tset.gain:.7;
-  if(characterId==='spice')input.gain.value*=10**(2/20); // +2 dB before spatial attenuation and the voice bus.
+  if(characterId==='sugar'||characterId==='spice')input.gain.value*=10**((characterId==='sugar'?3:5)/20); // Dialogue trim before distance and room attenuation.
   const extra=effectOf(ctx,cast.effect,input,out);
   let second=null,extra2=[];if(pair){second=ctx.createBufferSource();second.buffer=pair.data;source2=second;const in2=ctx.createGain();second.connect(in2);extra2=effectOf(ctx,effect2(pair),in2,out);}
   const offset=pair?Math.max(0,Number(tset.offset)||0):0,total=pair?Math.max(data.duration,offset+pair.data.duration):data.duration;

@@ -50,7 +50,7 @@
     // 3. Load. The old environment is released and the new one built inside enterWalking; the scan never ends before the load does.
     set('DESTINATION_LOADING');d.overlay.step?.(2);
     const to={key:direction==='in'?A.KEY.interior:A.KEY.street,spawn:from.spawn,yaw:from.yaw};
-    const options={silent:true,spawn:to.spawn,yaw:to.yaw,signal:transfer.signal};
+    const options={silent:true,checkpointArrival:true,transferOwnsFailure:true,spawn:to.spawn,yaw:to.yaw,signal:transfer.signal};
     if(direction==='out'){options.quarter='oldtown';options.checkpointExit=true;}
     d.overlay.offerReturn?.(direction,()=>transfer.abort());
     await Promise.all([d.enterWalking(to.key,options),wait(text.min*speed())]);
@@ -67,7 +67,7 @@
     set('RECOVERY');if(!transfer.signal.aborted)d.warn?.(error);
     d.overlay.returning?.();
     // Put the player back where they were, in the environment they left, with the door they came through open.
-    if(from){try{await d.enterWalking(direction==='in'?A.KEY.street:A.KEY.interior,{silent:true,spawn:from.spawn,yaw:from.yaw});}catch(e){d.warn?.(e);}}
+    if(from){try{await d.enterWalking(direction==='in'?A.KEY.street:A.KEY.interior,{silent:true,checkpointArrival:true,spawn:from.spawn,yaw:from.yaw});}catch(e){d.warn?.(e);}}
     try{doors()?.release(entryDoor);}catch{}
     if(shown)await d.overlay.hide();armed=false;
     d.announce?.(frozen?'The checkpoint could not complete the transfer. The door behind you is open.':'The checkpoint is not available right now.');return false;

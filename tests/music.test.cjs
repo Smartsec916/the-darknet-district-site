@@ -3,6 +3,18 @@ const D=require('../void-runner/music-director.js'),S=require('../void-runner/mu
 const walk=(location,x,z,extra={})=>({mode:'walking',location,walker:{x,z},layoutKind:location==='earth'?'city':'station',...extra});
 // NeoChinatown's District has its own plan (neochinatown.js); these helpers place a District spot in the world.
 const N=require('../void-runner/neochinatown.js'),inDistrict=(x,z,extra)=>{const [wx,wz]=N.toWorld(x,z);return walk('earth',wx,wz,extra);};
+test('Quay music follows the highway, trail and both shores in either direction',()=>{
+ const F=require('../void-runner/quay-freight-road.js'),H=F.highlands,d=D.create();
+ const at=(s,b)=>({mode:'walking',location:'low-quay',place:H.island,walker:H.at(s,b)});
+ const drive='west-quay-drive',quiet='quay-lakeside';
+ assert.equal(settle(d,at(3930,0)).style,drive);
+ assert.equal(D.step(d,at(3930,62),.2).style,drive);
+ for(const [s,b] of [[3930,62],[3960,163],[3960,210],[3960,257],[3947,400]])assert.equal(settle(d,at(s,b)).style,quiet);
+ assert.equal(settle(d,at(4112,39.5)).style,drive);
+ for(const place of [F.LOT,F.HUB,F.returning.east,F.returning.west])assert.equal(D.zoneStyle({...at(0,0),place}),drive);
+ for(const place of [H.warehouse,'high-quay-city','high-quay-station','high-quay-rail-security'])assert.equal(D.zoneStyle({...at(0,0),place}),'high-quay-tech');
+ for(const system of ['stale','communion','natural-order'])assert.match(S.files[D.zoneStyle({mode:'play',system})],/deep-space-transit\.ogg$/);
+});
 function settle(d,c,seconds=3){let r;for(let t=0;t<seconds;t+=.1)r=D.step(d,c,.1);return r;}
 
 test('every location in the game has its own musical identity',()=>{
@@ -17,6 +29,15 @@ test('every style is playable: valid key, harmony and known layer types',()=>{
     assert(S.modes[s.mode],id+' mode');assert(s.bpm>=40&&s.bpm<=140,id+' tempo');assert(s.prog.length>0&&s.mood,id+' harmony and description');
     for(const l of S.layersFor(s,2,1)){assert(types.has(l.type),id+' layer '+l.type);if(l.pattern)assert.equal(l.pattern.length,16,id+' '+l.type+' pattern');}
   }
+});
+test('the tunnel entrance changes score in both directions',()=>{
+ const d=D.create(),street=walk('earth',0,-40);
+ assert.equal(settle(d,street).style,'neochinatown');
+ for(const take of ['ncz-underground','ncz-underground-2','ncz-underground-3','ncz-underground-4','ncz-underground']){
+  assert.equal(settle(d,{...street,under:true}).style,take);
+  assert.equal(settle(d,{...street,under:true}).style,take);
+  assert.equal(settle(d,street).style,'neochinatown');
+ }
 });
 test('District zones are distinguished by where the player stands',()=>{
   assert.equal(D.zoneStyle(walk('earth',0,-40)),'neochinatown');
@@ -74,7 +95,7 @@ test('every area of the soundtrack has a recording on disk, and so does every ne
   const hall=['district-hall','district-entry','district-store','district-vr','district-bar','district-rest'];for(const id of hall){assert.equal(S.files[id],S.files['district-hall'],id+' plays the hallway recording');assert.equal(S.styles[id].gain,S.styles['district-hall'].gain,id+' at the hallway level');}
   assert.notEqual(S.files['district-arcade'],S.files['district-hall'],'the arcade keeps its own music');
   assert.equal(new Set(areas.filter(id=>!hall.includes(id)||id==='district-hall').map(id=>S.files[id])).size,areas.length-4,'every other area has its own track');
-  for(const [id,f] of Object.entries(S.files)){assert.ok(S.styles[id],id);const st=fs.statSync(path.join(root,f));assert.ok(st.size>200000&&st.size<(S.seamless[id]?3000000:1500000),f+' is a compressed loop of sensible size');}
+  for(const [id,f] of Object.entries(S.files)){assert.ok(S.styles[id],id);const st=require('../void-runner/asset-manifest.json')[f]||fs.statSync(path.join(root,f));assert.ok(st.size>200000&&st.size<(S.seamless[id]?3000000:1500000),f+' is a compressed loop of sensible size');}
   for(const [id,list] of Object.entries(D.neighbours)){assert.ok(S.styles[id],id);for(const n of list)assert.ok(S.files[n],id+' -> '+n);}
   assert.equal(S.files['district-terrace'],S.files['district-hall'],'the terrace hears the hall through the wall');
 });

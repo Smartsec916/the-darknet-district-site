@@ -111,7 +111,7 @@
    if(explicit&&(!Array.isArray(list)||!list.length))return false;
    return list.every(d=>{const s=solidOf(d);return d.open<=.02&&(explicit?s?.open===false:(!s||!s.open));});
   }
-  function doorOpened(){if(explicit)context.doorOpened?.();else root.VoidAudio?.event?.('door');}
+  function doorOpened(d){if(explicit)context.doorOpened?.();else if(d)root.VoidAudio?.eventAt?.('door',{x:d.x,y:d.y??1.5,z:d.z});}
   return {solidOf,traffic,initialSecured,closed,doorOpened};
  }
  function build({B,scene,parent,quality,quarter,instance,actorPeople=()=>null,doorContext}){
@@ -348,7 +348,7 @@
      // a walker who has strayed into a vehicle bay (its shutter was up for a cab) is let out again: the bay's own door rises for them
      const strayed=!d.foot&&d.can&&!!p&&!riding&&p.x>d.rect[0]&&p.x<d.rect[1]&&p.z>d.rect[2]&&p.z<d.rect[3];
      const want=doorWantsOpen(d,secured,{near,strayed,inDoorway},actors);
-     if(want&&d.open===0&&d.can)try{doorEnv.doorOpened();}catch{}
+     if(want&&d.open===0&&d.can)try{doorEnv.doorOpened(d);}catch{}
      d.open=Math.max(0,Math.min(1,d.open+(want?1:-1)*dt*(d.foot?1.5:.9)));const e=d.open*d.open*(3-2*d.open);
      for(const part of d.parts){if(part.shutter)part.mesh.position.y=part.home+e*(d.height-.25);else part.mesh.position.x=part.home+part.sd*e*d.half*.96;}
      const s=solidOf(d);if(s)s.open=d.open>=.8;}

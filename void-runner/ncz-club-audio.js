@@ -81,12 +81,64 @@
  let graph=null,state=create(),idle=0,last=null;
  const audioPos=(x,y,z)=>[x,y,-z]; // Web Audio is right-handed with -z ahead: the game's north (+z) becomes -z, so east stays on the right.
  function setPos(p,x,y,z){const [a,b,c]=audioPos(x,y,z);if(p.positionX){p.positionX.value=a;p.positionY.value=b;p.positionZ.value=c;}else p.setPosition?.(a,b,c);}
+ const rotation=[1,2,3].map(n=>'void-runner/assets/audio/score/null-'+n+'.ogg');
+ let nextCut=Math.floor(Math.random()*rotation.length);
+ function decks(ctx,tap){
+  let active=null,pending=null,paused=false,closed=false,serial=0,failures=0;
+  const playing=new Set();
+  function release(deck){
+   if(!deck||!playing.delete(deck))return;
+   clearTimeout(deck.timer);deck.audio.onended=deck.audio.onerror=null;deck.audio.pause();
+   deck.audio.removeAttribute('src');deck.audio.load();deck.link.dispose();
+   if(deck.local)URL.revokeObjectURL(deck.local);
+  }
+  function advance(){
+   const url=rotation[nextCut];nextCut=(nextCut+1)%rotation.length;
+   return cue({url});
+  }
+  async function cue(track){
+   const run=++serial;
+   release(pending);pending=null;
+   let deck;
+   try{
+    const url=track.file?null:await (await import(new URL('void-runner/asset-url.js',document.baseURI).href)).assetUrl(track.url);
+    if(closed||run!==serial)return false;
+    const audio=new Audio();audio.crossOrigin='anonymous';
+    const link=root.VoidAudio.connectMedia(audio);if(!link)throw Error('Club audio unavailable');
+    deck={audio,link,local:track.file?URL.createObjectURL(track.file):null};playing.add(deck);pending=deck;
+    const volume=link.gain.gain;link.gain.disconnect();link.gain.connect(tap);volume.value=0;
+    audio.src=deck.local||url;
+    await audio.play();
+    if(closed||run!==serial)return false;
+    if(paused)audio.pause();
+    const old=active;active=deck;pending=null;failures=0;
+    const now=ctx.currentTime;volume.setValueAtTime(0,now);volume.linearRampToValueAtTime(1,now+(old?2:.25));
+    if(old){
+     old.audio.onended=old.audio.onerror=null;
+     const gain=old.link.gain.gain;gain.cancelScheduledValues(now);gain.setValueAtTime(gain.value,now);gain.linearRampToValueAtTime(0,now+2);
+     old.timer=setTimeout(()=>release(old),2100);
+    }
+    audio.onended=audio.onerror=()=>{if(active===deck&&!pending&&!closed)advance();};
+    return true;
+   }catch{
+    release(deck);if(run!==serial||closed)return false;
+    pending=null;
+    if((!active||active.audio.ended)&&++failures<rotation.length)advance();
+    return false;
+   }
+  }
+  advance();
+  return {request:cue,get suspended(){return paused;},suspend(){if(paused)return;paused=true;for(const d of playing)if(d!==pending)d.audio.pause();},
+   resume(){if(!paused)return;paused=false;active?.audio.play().catch(()=>{});},
+   dispose(){closed=true;++serial;for(const d of playing)release(d);}};
+ }
  function build(){
   const E=root.VoidMusicEngine,A=root.VoidAudio,ctx=E?.context?.(),music=A?.bus?.('music'),ambient=A?.bus?.('ambient');
   if(!ctx||ctx.state!=='running'||!music||music.context!==ctx||!ambient)return null;
   const cfg=config,own=[],g=(v=1)=>{const n=ctx.createGain();n.gain.value=v;own.push(n);return n;},lp=f=>{const n=ctx.createBiquadFilter();n.type='lowpass';n.frequency.value=f;n.Q.value=.7;own.push(n);return n;};
   const panner=(x,y,z,model,ref,max,rolloff)=>{const p=ctx.createPanner();p.panningModel=cfg.panning;p.distanceModel=model;p.refDistance=ref;p.maxDistance=max;p.rolloffFactor=rolloff;p.coneInnerAngle=360;setPos(p,x,y,z);own.push(p);return p;};
-  const out=g(cfg.level),tap=g(),source=E.worldSource(cfg.style,tap);if(!source)return null;out.connect(music.node);
+  const out=g(cfg.level),tap=g(),source=A.connectMedia?decks(ctx,tap):E.worldSource(cfg.style,tap);
+  if(!source)return null;out.connect(music.node);
   // Outside: two ways out of the building.
   const extGain=g(1),paths={};extGain.connect(out);
   paths.wall=panner(0,2.5,0,'linear',cfg.refDistance,cfg.maxDistance,1);paths.door=panner(FRONT+.3,1.7,DOOR.z,'linear',cfg.refDistance,cfg.maxDistance,1);
@@ -135,6 +187,13 @@
   return {city:m.city,zone,inside:state.inside};
  }
  function dispose(){graph?.dispose();graph=null;state=create();idle=0;root.VoidAudio?.trim?.('ambient',1);}
- const api={config,insideTarget,zoneOf,exterior,interiorLevel,linear,inverse,create,advance,mix,update,dispose,debug:()=>last,get graph(){return graph;}};
+ async function requestSong(song){
+  const ctx=root.VoidAudio?.unlockMusic?.();
+  if(!ctx)return false;
+  if(ctx.state==='suspended')await ctx.resume();
+  graph??=build();
+  return graph?.source.request?.(song)??false;
+ }
+ const api={config,insideTarget,zoneOf,exterior,interiorLevel,linear,inverse,create,advance,mix,update,dispose,requestSong,debug:()=>last,get graph(){return graph;}};
  if(typeof module!=='undefined')module.exports=api;else root.VoidClubAudio=api;
 })(globalThis);

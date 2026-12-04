@@ -1638,7 +1638,7 @@
   else position=[run.graph.playtest.x,1,run.graph.playtest.z];
   return position?{position,quarter,key:'encounter:'+run.graph.id+'|'+run.node.id,label:run.node.name,encounter:true}:null;
  }
- root.VoidEncounterGame={diagnostic,refreshPublication,recordStartEvent,playtest,stop,journal,waypoint,prepareApartment,prepareVisitRoom:def=>running?.graph.id==='no-strings'?undefined:running?.prepareVisitRoom?.(def),setTracked(value){if(running?.participating)running.tracked=value;},playerStep(w){
+ root.VoidEncounterGame={get active(){return !!running;},diagnostic,refreshPublication,recordStartEvent,playtest,stop,journal,waypoint,prepareApartment,prepareVisitRoom:def=>running?.graph.id==='no-strings'?undefined:running?.prepareVisitRoom?.(def),setTracked(value){if(running?.participating)running.tracked=value;},playerStep(w){
    const view=running?.castView;
    if(view&&view.w===w&&walkingLocation===view.scene&&!view.head.isDisposed()){
     view.head.computeWorldMatrix(true);

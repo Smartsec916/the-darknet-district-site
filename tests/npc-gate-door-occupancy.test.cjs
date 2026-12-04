@@ -129,12 +129,12 @@ test('legacy player gate context retains dynamic globals; explicit context never
  const names=['walkingLocation','walker','mode','VoidGateTransit','VoidAudio'];
  const saved=names.map(k=>[k,Object.getOwnPropertyDescriptor(globalThis,k)]);
  try{
-  const d={id:'door',open:0},solid={id:d.id,open:false},p={x:3,z:4};let sounds=0;
-  Object.assign(globalThis,{walkingLocation:{solids:[solid]},walker:p,mode:'road-taxi',VoidGateTransit:{busy:true},VoidAudio:{event:()=>sounds++}});
+  const d={id:'door',open:0,x:9,z:11},solid={id:d.id,open:false},p={x:3,z:4};const sounds=[];
+  Object.assign(globalThis,{walkingLocation:{solids:[solid]},walker:p,mode:'road-taxi',VoidGateTransit:{busy:true},VoidAudio:{event:()=>assert.fail('non-positional gate audio'),eventAt:(...args)=>sounds.push(args)}});
   const A=createDoorContext(),B=createDoorContext({solids:()=>[],traffic:()=>({walker:null,riding:false}),initialSecured:()=>false});
   assert.equal(A.solidOf(d),solid);assert.equal(A.closed([d]),true);assert.deepEqual(A.traffic(),{walker:p,riding:true});assert.equal(A.initialSecured(),true);
   assert.equal(B.solidOf(d),null);assert.equal(B.closed([d]),false);assert.deepEqual(B.traffic(),{walker:null,riding:false});assert.equal(B.initialSecured(),false);
-  A.doorOpened();B.doorOpened();assert.equal(sounds,1);
+  A.doorOpened(d);B.doorOpened(d);A.doorOpened({...d,y:2});assert.deepEqual(sounds,[['door',{x:9,y:1.5,z:11}],['door',{x:9,y:2,z:11}]]);
   globalThis.mode='menu';globalThis.walkingLocation={solids:[]};globalThis.VoidGateTransit.busy=false;
   assert.deepEqual(A.traffic(),{walker:null,riding:false});assert.equal(A.closed([d]),true);assert.equal(A.initialSecured(),false);
  }finally{for(const [k,v] of saved){if(v)Object.defineProperty(globalThis,k,v);else delete globalThis[k];}}

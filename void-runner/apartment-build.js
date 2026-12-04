@@ -21,7 +21,7 @@
   function lamp(){const s=t>.02?'open':d.locked?'locked':d.mine?'mine':'idle';for(const [k,m] of Object.entries(lamps))if(m)m.isVisible=k===s||(s==='idle'&&k==='locked'&&!d.mine&&false);}
   d.near=(on)=>{if(on&&!d.locked)lastNear=clock;};
   d.force=v=>{target=v?1:0;if(v)lastNear=clock+60;};
-  d.tick=dt=>{clock+=dt;const want=!d.locked&&clock-lastNear<hold?1:0;if(want!==target){target=want;if(sound&&want)try{sound();}catch{}}
+  d.tick=dt=>{clock+=dt;const want=!d.locked&&clock-lastNear<hold?1:0;if(want!==target){target=want;if(sound&&want)try{sound(mesh);}catch{}}
    if(t===target)return;sliding=true;t=Math.max(0,Math.min(1,t+(target>t?1:-1)*dt/dur));if(t===target)sliding=false;const k=ease(t)*dist;mesh.position.set(c.x+dir[0]*k,c.y,c.z+dir[1]*k);lamp();};
   d.set=(o)=>{Object.assign(d,o);lamp();};lamp();return d;}
 
@@ -110,7 +110,7 @@
    white=P('white',{c:'#d8d8d2',rough:.25}),tile=P('tile',{c:style==='luxury'?'#4b4a4e':style==='normal'?'#c9ccc8':'#9a9a88',tex:'district-interior/kit_tile_color.jpg',nrm:'district-interior/kit_tile_normal.jpg',tile:.8,rough:.3}),
    glass=P('glass',{c:'#a8c4d0',rough:.05,metal:.1,alpha:.18}),red=P('red-led',{em:'#ff2a2a',unlit:true}),green=P('green-led',{em:'#39ff9c',unlit:true}),amber=P('amber-led',{em:'#ffb347',unlit:true}),cardboard=P('cardboard',{c:'#5a4430',rough:.95});
   const lamps={open:green,locked:red,mine:amber};
-  const doors=[];const sound=()=>{try{root.VoidAudio?.event?.('door');}catch{}};
+  const doors=[];const sound=mesh=>{try{root.VoidAudio?.eventAt?.('door',()=>mesh.getAbsolutePosition());}catch{}};
   // A door in a wall: the frame (merged), the slab (moving), the frame lights (moving visibility). axis: 'x' = the wall runs along x (door faces ±z); 'z' along z.
   function slidingDoor({x,z,axis,face,w=1,h=2.1,slide=1,locked=false,mine=false,frameMat=S.trim,slabMat=S.door,id}){
    const ax=axis==='x',t=.06,fw=.08;
