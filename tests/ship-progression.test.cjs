@@ -9,9 +9,8 @@ function build(ship,upgrade){
  const s=C.fresh(); s.credits=10000;
  if(ship==='ship2'){assert(C.buyShip(s,ship));assert(C.switchShip(s,ship));}
  if(upgrade)for(const id of refit[ship]){
-  assert.equal(P.modules[id].listed,false);
-  assert.equal(P.buy(s,id),false);
-  s.progression.equipment.owned.push(id);
+  if(ship==='starter')assert(P.buy(s,id));
+  else{assert.equal(P.buy(s,id),false);s.progression.equipment.owned.push(id);}
   assert(P.install(s,P.modules[id].slot,id));
  }
  return s;
@@ -53,4 +52,23 @@ test('Rook approach is safe and ordinary local risk grows with region',()=>{
  assert(rookie.acceleration<trained.acceleration&&trained.acceleration<elite.acceleration);
  assert(rookie.armor<trained.armor&&trained.armor<elite.armor);
  assert.equal(AI.interceptTime({x:100,y:0,z:0},{x:10,y:0,z:0},60),2);
+});
+
+test('a ship grant immediately opens the first upgrade tier at either counter',()=>{
+ const parts=['shield',...refit.starter];
+ for(const vendor of ['admin','outfitter']){
+  const s=C.startDistrictCampaign(C.fresh());s.credits=2000;
+  for(const id of parts){assert(!P.soldAt(s,id,vendor));assert(!P.buy(s,id,vendor));}
+  C.grantShip(s);
+  for(const id of parts){
+   assert(P.soldAt(s,id,vendor));const credits=s.credits;
+   assert(P.buy(s,id,vendor));assert.equal(s.credits,credits-P.modules[id].price);
+   assert(!P.buy(s,id,vendor==='admin'?'outfitter':'admin'));
+   assert(P.install(s,P.modules[id].slot,id));
+  }
+  assert.equal(C.stats(s).shield,20);const saved=C.restore(JSON.stringify(s));
+  assert.equal(C.stats(saved).shield,20);
+  for(const id of refit.ship2)assert(!P.soldAt(saved,id,vendor));
+  assert(!P.soldAt(saved,'communion-scanner',vendor));
+ }
 });

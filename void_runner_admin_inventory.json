@@ -76736,7 +76736,7 @@
       "spawn"
     ]
   },
-  "revision": "2fd88ba6fbe5d106",
+  "revision": "6cd8291c4e126bbc",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -91393,55 +91393,55 @@
     },
     {
       "source": "void-runner/faction-scenes.js",
-      "line": 160,
+      "line": 161,
       "text": "talk('',[you('Package from Admin.'),{who:'rook',text:'Seal’s intact. Good.'},{who:'rook',text:'Here’s your cut. And you never carried it.'}],",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/faction-scenes.js",
-      "line": 195,
+      "line": 196,
       "text": "if(VoidMissions.closed(state))return talk('',[{who:'Iris',text:'Cameras are clean, the mainframe is happy, and nobody has tried anything stupid today. Yet.'}],resumeWalking,'CONTINUE');",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/faction-scenes.js",
-      "line": 221,
+      "line": 222,
       "text": "communion:{who:elara,intro:[",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/faction-scenes.js",
-      "line": 226,
+      "line": 227,
       "text": "you('Think they’ll cause trouble?'),elara('Hard to say. They’ve been moving ships around near the border. Probably just trying to make a point.'),",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/faction-scenes.js",
-      "line": 230,
+      "line": 231,
       "text": "farewell:'Appreciate the delivery. Tell Admin everything arrived intact.'},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/faction-scenes.js",
-      "line": 231,
+      "line": 232,
       "text": "'natural-order':{who:marcus,intro:[",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/faction-scenes.js",
-      "line": 241,
+      "line": 242,
       "text": "farewell:'Appreciate it. Tell Admin the shipment arrived. And watch yourself on the way back.'}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/faction-scenes.js",
-      "line": 273,
+      "line": 274,
       "text": "{label:'I’LL LEAVE YOU TO IT',run:()=>leave([you('I’ll leave you to it.'),r.who(r.farewell)],'RETURN TO STATION',update)}];}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/faction-scenes.js",
-      "line": 283,
+      "line": 284,
       "text": "return leave([r.who(r.farewell)],'RETURN TO STATION');",
       "kind": "source-reference"
     },
@@ -97363,97 +97363,97 @@
     },
     {
       "source": "void-runner/prologue-integration.js",
-      "line": 70,
+      "line": 71,
       "text": "VoidInteractions.register('opening-recording',()=>{talk('',[{who:'elias',text:'The ship is yours. Go make a life of your own.'}],()=>{state.progression.opening.hologram=true;stamp('interact');save();resumeWalking();},'CLOSE RECORDING');});",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/prologue-integration.js",
-      "line": 76,
+      "line": 77,
       "text": "if(!o.pistol){talk('',[{who:'mara',text:'Elias passed away last night. He left you the Kestrel — and this pistol. He wanted you to have a chance out there.'},{who:'mara',text:'Come around the side with me. A few cans, a safe dirt bank. Let’s see if it still works.'}],()=>floatChoices('mara',VoidStoryContent.dialogue.mara_workshop_intro.nodes.work.text,VoidStoryContent.dialogue.mara_workshop_intro.nodes.work.choices.map((c,i)=>button(c.text,'opening-choice:'+i)).join('')),'TAKE ELIAS’S PISTOL');return;}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/prologue-integration.js",
-      "line": 77,
+      "line": 78,
       "text": "if(P.groundDone(state)){if(state.progression.flags.maraShipHandoff){const lines=state.story.flags.flightTrainingComplete?[{who:'mara',text:'Clean landing. That’s the basics; the rest you learn out there.'},{who:'mara',text:'Take her to Meridian Station. Rook will be waiting.'}]:[{who:'mara',text:'One circuit. Get a feel for the throttle, steering and roll, jump to the training beacon, then put her back on this pad.'}];talk('',lines,resumeWalking,'CONTINUE');return;}openingHandoff(resumeWalking);return;}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/prologue-integration.js",
-      "line": 78,
+      "line": 79,
       "text": "talk('',[{who:'mara',text:'Aim toward the dirt bank. Knock down four cans, then reload. No rush.'}],resumeWalking,'CONTINUE');",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/prologue-integration.js",
-      "line": 82,
+      "line": 83,
       "text": "talk('',[{who:'mara',text:'Still works. The Kestrel is yours now.'},{who:'mara',text:'Before you go anywhere, take her up for one practice circuit over Vesper. Jump to the training beacon, then land back on this pad.'}],()=>{",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/prologue-integration.js",
-      "line": 91,
+      "line": 92,
       "text": "/* A spoken line followed by choice buttons in the floating, non-blocking conversation window (no full-screen panel). */",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/prologue-integration.js",
-      "line": 92,
+      "line": 93,
       "text": "function floatChoices(who,text,buttons){talk('',[{who,text}],()=>{},'');if(speech){speech.shown=text.length;updateSpeech(0);speech=null;}const win=screen.querySelector('.dialogue-window'),c=screen.querySelector('.speech-controls');if(c)c.innerHTML=buttons;win?.classList.add('choice-menu');}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/prologue-integration.js",
-      "line": 96,
+      "line": 97,
       "text": "talk('',[{who:'mara',text:'Then take these. Elias’s pistol, and the Kestrel is yours.'},{who:'mara',text:'Fly her to Meridian Station and find Rook. If you ever want a refresher, I’m here.'}],()=>{tutorialOfferOpen=false;refreshOpeningObjective();resumeWalking();},'BOARD THE KESTREL');}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/prologue-integration.js",
-      "line": 98,
+      "line": 99,
       "text": "screen.addEventListener('click',async e=>{const a=e.target.closest('button')?.dataset.action;if(a?.startsWith('opening-choice:')){const choice=VoidStoryContent.dialogue.mara_workshop_intro.nodes.work.choices[Number(a.split(':')[1])];if(!choice||state.progression.opening.pistol)return;VoidStory.apply(state,choice.effects);state.progression.opening.pistol=true;state.progression.personal.weapon='ward-pistol';stamp('interact');P.sync(state);VoidMissions.sync(state,C);save();VoidBabylon.opening?.lead();resumeWalking();}if(a==='opening-start'&&openingBoarded){openingBoarded=false;state.story.pending=state.story.pending.filter(id=>id!=='mara_workshop_intro');state.story.cursor=null;if(!C.trainingPending(state))C.beginJourney(state);VoidMissions.sync(state,C);save();await prologueLeave();}if(a==='opening-exit'){openingBoarded=false;resumeWalking();}});",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/prologue-integration.js",
-      "line": 101,
+      "line": 102,
       "text": "async function safeRespawn(){VoidPreparation.cancel();walkingLocation=walker=null;speech=null;P.respawn(state);groundState.health=100;groundState.drawn=false;groundState.aim=false;save();await dock();}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/prologue-integration.js",
-      "line": 143,
+      "line": 144,
       "text": "const districtLine=(who,text,label='CONTINUE')=>talk('',[{who,text}],resumeWalking,label);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/prologue-integration.js",
-      "line": 148,
+      "line": 149,
       "text": "function districtBadgeIssued(){if(VoidMissions.closed(state)){resumeWalking();announce('Scan accepted. Visitor badge issued.');return;}talk('',[{who:'Iris',text:'Scan accepted. Rook vouched for you, so you get a visitor badge. Behave, and it stays valid.'}],resumeWalking,'ENTER');}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/prologue-integration.js",
-      "line": 150,
+      "line": 151,
       "text": "VoidInteractions.register('district-iris',()=>districtLine('Iris',state.story.flags.metIris?'Cameras are clean, the mainframe is happy, and nobody has tried anything stupid today. Yet.':'I run security here. Talk to Admin first; he likes to meet new pilots himself.'));",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/prologue-integration.js",
-      "line": 152,
+      "line": 153,
       "text": "VoidInteractions.register('district-bar',()=>districtLine('Bartender','Filtered air is free, the drinks are not. Pilots talk too much in here, so listen.'));",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/prologue-integration.js",
-      "line": 153,
+      "line": 154,
       "text": "VoidInteractions.register('district-vr',()=>districtLine('Arcade attendant','Every rig is booked tonight. Come back later.'));",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/prologue-integration.js",
-      "line": 169,
+      "line": 170,
       "text": "VoidInteractions.register('admin',()=>{state.universe.completedObjectives.push(...(state.universe.completedObjectives.includes('meet-admin')?[]:['meet-admin']));state.story.flags.metAdmin=true;state.story.flags.metIris=true;save();talk('',[{who:'Admin',text:'Rook said you might make the trip. Welcome to The Darknet District. Your ship is fine on the landing pad; The Function charges for parking, not for staying.'},{who:'Iris',text:'We keep our own records here. Get settled, meet the locals, and keep your eyes open.'}],resumeWalking,'RETURN TO DISTRICT');});",
       "kind": "source-reference"
     },
@@ -100114,7 +100114,7 @@
     "void-runner/face-patches.js": "78189eb40262c01a85c97bb63a8daec8ea2bd887b86e926a6f17b6f7abed53e7",
     "void-runner/faction-battle.js": "3566336f27e8a33636ec164fd2a31c2d3c2d1473bbdac3ca02df176432d3887a",
     "void-runner/faction-battles.js": "a5eb4863fb899e5cffa3c20a451cb342588026b45c400ade1bcacdf955aa4add",
-    "void-runner/faction-scenes.js": "fa8d5448c212ea052b8d91f0156b3621de24135d33c2c0ac0657fbfbc9bec8ce",
+    "void-runner/faction-scenes.js": "063ebe8664b5255b4d8e6756c8d1b94adfe23c53b95794fa9eafd8f68e2ba4f3",
     "void-runner/factions.js": "f7328ffb89f28c2579613d502da7c7572491f3b26d3f1511e1cd0781680c568e",
     "void-runner/fleet.js": "3ad8d092775422ff63a7e7096df2e5211f9b3ffa01e7303fc78a3b31f083fe0b",
     "void-runner/flight-battle.js": "469fb475652bbcbd0312797fb95449e06500953351b0f5d30bff605574e3eb80",
@@ -100265,8 +100265,8 @@
     "void-runner/police-patrol.js": "97e6f52dfaab4797addd3ed3184ce321b9f314b894d6cf69a8dbf51571b8839b",
     "void-runner/police-patrols.js": "57614ddd295db94f323c7dca1674392443cf43441c1c57d638b9aacc05064e1b",
     "void-runner/preparation.js": "488475633495762419719b2875b689feb9d29cf9db45239de74b34d04787c407",
-    "void-runner/progression.js": "07a3023e2607df4cbb5c3ecdc9ad97d2f88cc59bd1f6cea1419421e2d678a574",
-    "void-runner/prologue-integration.js": "ff32db4aca8785461ff1c041b966b86d64fc1d5d9fb49e9fb52ffcc0d9a2fc27",
+    "void-runner/progression.js": "327a4a30cc91f074c62286d4919b9bcfbe41e890737f3f375c4042e38e07b896",
+    "void-runner/prologue-integration.js": "dc28377fdecd5a8f7e9863d4f2f575fa4190fb6dc6bbd5b7c8a89790745afac0",
     "void-runner/quay-boarding-ramps.js": "820bd051cb61ccdebb24230754d8043b1d512180c330e4e3b54a2dd839d85f99",
     "void-runner/quay-coastal-rail.js": "2436a47ec6df5aa69a8b3ffa9354c9b2e2f70b3cc16107215a82b4479ca37077",
     "void-runner/quay-freight-art.js": "a99afa4459fee2cefa7edaafa3d001977cd6165151ff2d2ce2511a9d45075665",
