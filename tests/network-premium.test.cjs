@@ -26,3 +26,27 @@ test('departure and eight-second reveal timing remain centralized through encoun
  assert(r.progress*W.config.warpSeconds>=8&&r.progress*W.config.warpSeconds<8.11);assert.equal(r.destination,'meridian');assert.equal(r.phase,'warp');
  for(let i=0;i<100;i++)W.step(r,.1,r.vector,true);assert.equal(r.phase,'arrived');
 });
+
+test('catalog retries interrupted bodies, while malformed JSON and writes get one attempt',async()=>{
+ const original=global.fetch;
+ try{
+  for(const failure of ['timeout','disconnect','malformed','write']){
+   let calls=0;
+   global.fetch=async(_url,{signal})=>{
+    calls++;
+    if(calls>1)return new Response('{"content":{"vendors":[]}}');
+    if(failure==='malformed')return new Response('{');
+    return {ok:true,status:200,json:()=>failure==='disconnect'?Promise.reject(new TypeError('connection interrupted')):
+     new Promise((_,reject)=>signal.addEventListener('abort',()=>reject(signal.reason),{once:true}))};
+   };
+   if(failure==='malformed'||failure==='write'){
+    const options=failure==='write'?{body:{item:'example'}}:{};
+    await assert.rejects(N.request('items/catalog',options),{kind:failure==='write'?'timeout':'invalid-response'});
+    assert.equal(calls,1);
+   }else{
+    assert.deepEqual(await N.request('items/catalog'),{content:{vendors:[]}});
+    assert.equal(calls,2);assert.equal(N.states['items/catalog'].state,'ready');
+   }
+  }
+ }finally{global.fetch=original;}
+});

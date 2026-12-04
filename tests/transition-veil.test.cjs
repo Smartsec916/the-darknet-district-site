@@ -17,3 +17,33 @@ test('a slow load shows the card (status and cancel) after the grace time',()=>{
  assert.equal(V.decide(s({mode:'preparing',holding:true,since:0,revealed:true}),V.GRACE_MS+5000),null);
  for(const id of ['door-veil','under-veil','district-transition','milked-transition','gate-transit','landing-seq'])assert(V.OWN.includes(id),id);
 });
+
+test('the frame loop copies the outgoing frame once and only when a load needs it',()=>{
+ const fs=require('node:fs'),vm=require('node:vm');
+ const read=file=>fs.readFileSync(require.resolve('../void-runner/'+file+'.js'),'utf8');
+ const space={width:640,height:360,picture:''},classes=new Set();
+ let veil,own=false,lookups=0,copies=0,nextMode=null,failCopy=false;
+ const context={
+  mode:'walking',frameMetrics:{sample(){}},noticeTime:0,VoidLoading:{},requestAnimationFrame(){},
+  performance:{now:()=>100},setTimeout(){},console,
+  document:{hidden:false,head:{append(){}},body:{append(el){veil=el;},classList:{add:x=>classes.add(x),remove:x=>classes.delete(x)}},
+   createElement:()=>({setAttribute(){},style:{},getContext:()=>({drawImage(src){if(failCopy)throw Error('capture unavailable');veil.picture=src.picture;copies++;}})}),
+   getElementById(id){if(id==='space')return space;lookups++;if(own&&id==='gate-transit')return {hidden:false};}},
+  getComputedStyle:()=>({display:'block',visibility:'visible'}),
+  update(){if(nextMode){context.mode=nextMode;nextMode=null;}},
+  draw(){space.picture=context.mode+' '+context.frame;}
+ };
+ vm.createContext(context);vm.runInContext(read('transition-veil'),context);
+ vm.runInContext(read('game').slice(read('game').indexOf('let last = performance.now();')),context);
+ const frame=n=>{context.frame=n;context.loop(n*16);};
+ for(let n=0;n<60;n++)frame(n);
+ assert.equal(copies,0);assert.equal(lookups,0);
+ nextMode='preparing';frame(60);frame(61);
+ assert.equal(veil.picture,'walking 59');assert.equal(copies,1);assert(classes.has('veil-holding'));
+ context.mode='play';frame(62);assert(!classes.has('veil-holding'));
+ own=true;nextMode='preparing-flight';frame(63);assert.equal(copies,1);assert(!classes.has('veil-holding'));
+ own=false;context.mode='walking';frame(64);failCopy=true;nextMode='preparing';frame(65);
+ assert(!classes.has('veil-holding'),'a failed copy leaves the loading card available');
+ failCopy=false;context.mode='walking';frame(66);nextMode='preparing';frame(67);
+ context.VoidLoading.graphicsLost=true;frame(68);assert(!classes.has('veil-holding'),'graphics recovery is visible');
+});

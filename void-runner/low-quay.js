@@ -228,7 +228,7 @@
     cyl(mk,rad,h,x,y,z,t=10,rx=0,rz=0,top){const m=B.MeshBuilder.CreateCylinder('p',{diameterBottom:rad*2,diameterTop:(top??rad)*2,height:h,tessellation:t},scene);m.position.set(x,y,z);m.rotation.set(rx,0,rz);return add(mk,m);},
     plane(mk,w,h,x,y,z,ry=0,rx=0,uv){const m=B.MeshBuilder.CreatePlane('p',{width:w,height:h,sideOrientation:B.Mesh.DOUBLESIDE,frontUVs:uv,backUVs:uv},scene);m.position.set(x,y,z);m.rotation.set(rx,ry,0);return add(mk,m);},
     done(name){const out=[];for(const [mk,list] of parts){const m=list.length>1?B.Mesh.MergeMeshes(list,true,true,undefined,false,false):list[0];if(!m)continue;if(list.length===1)m.bakeCurrentTransformIntoVertices();m.name=name;m.material=mk;out.push(hide(m,par));m.computeWorldMatrix(true);}parts.clear();kits.push(...out);return out;}};}
-  const frozen=[];   // every placed instance: frozen, and re-frozen when the world is lifted or lowered for the stairs (tick)
+  const frozen=[];   // Fixed scenery follows the world's height on stairs and ramps (tick).
   const place=(kit,x,y,z,ry=0,sx=1,sy=1,sz=1,par=parent)=>{for(const m of kit){const i=m.createInstance(m.name+'-i');i.position.set(x,y,z);i.rotation.y=ry;i.scaling.set(sx,sy,sz);i.parent=par;i.isPickable=false;i.freezeWorldMatrix();frozen.push(i);}};
   // static (merged once) parts: the pad deck, station, towers, city
   const S=K();
@@ -486,7 +486,7 @@
   });
   const aptDoors=root.VoidApartments?.streetDoorsBuild?.({scene,parent,quality,quarter:ID,elevation:CITY_Y});
   // ---- finish: merge the static parts ----
-  S.done('static').forEach(m=>{m.isVisible=true;});
+  S.done('static').forEach(m=>{m.isVisible=true;m.freezeWorldMatrix();frozen.push(m);});
   zone=null;setZone('pad');   // again now that the quay is built (its small pieces start off: the player arrives on the pad)   // kits are hidden sources for instancing; the static merge is drawn itself
   const ripple={t:0};
   // ---- the ride ----

@@ -1,5 +1,11 @@
 # The Darknet District — current AI handoff
 
+## 4 Dec 2026 — Catalog retries and loading performance
+
+The transition veil captures the outgoing canvas just before the first loading frame. Catalog GETs retry when a response body times out or the connection drops. The normal npm test command now fetches missing public crowd fixtures and verifies their hashes.
+
+A Medium-quality Chromium visit found 111 frozen street meshes in Old Town and 22 frozen merged scenery meshes in Low Quay. Their world matrices matched an unfrozen recomputation at the tested positions, including the middle and top of the Low Quay stairs. The veil made zero copies during street play and one during travel to Low Quay. Hardware frame timing is unmeasured.
+
 ## 3 Dec 2026 — NeoChinatown freight district and high-speed rail (local)
 
 Door 35 is apt-road-n-34 at (34, −116). Its access road is 5 m wide and extended west from its former end at x=13 into the F1 foot checkpoint (x=5…13). The new 100 × 102 m freight quarter is west of F1. Its east boundary clears Old Town's southwestern yard. The existing Underground runs beneath the east edge. Quarter selection and location naming distinguish the two floors. R1 at the west edge exchanges the freight quarter for the 45 × 65 m terminal. Both gates use the existing unmanned scan, door, collision and multiplayer systems.

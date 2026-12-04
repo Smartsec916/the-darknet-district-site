@@ -24,7 +24,10 @@
       const message=response.status===401?'Your sign-in expired. Sign in again.':response.status===403?'This account is not authorized for that feature.':retry?'VOID NETWORK unavailable. Local play is ready; account services can be retried.':data?.error||'That request could not be completed.';
       throw new ServiceError(message,retry?'unavailable':'rejected',response.status);
      }
-     let data;try{data=await response.json();}catch{throw new ServiceError('The service returned an unexpected response. Local play is still available.','invalid-response',response.status);}
+     let data;try{data=await response.json();}catch(cause){
+      if(controller.signal.aborted)throw controller.signal.reason;
+      if(cause.name!=='SyntaxError')throw cause;
+      throw new ServiceError('The service returned an unexpected response. Local play is still available.','invalid-response',response.status);}
      report(path,data.degraded?'degraded':'ready',{attempt,status:response.status});return data;
     }catch(cause){
      error=cause instanceof ServiceError?cause:new ServiceError(cause.name==='AbortError'?'The VOID NETWORK connection timed out. Local play is ready.':'Unable to reach VOID NETWORK. Check your connection or try again later.',cause.name==='AbortError'?'timeout':'network');
