@@ -1,0 +1,614 @@
+[
+  {
+    "speaker": "wandering-monk",
+    "stage": "invitation",
+    "lines": [
+      {
+        "speaker": "wandering-monk",
+        "text": "Traveler, the city demands much of your mind. If you seek peace, visit Zen Zephyr.",
+        "id": "monk-1-1"
+      },
+      {
+        "speaker": "wandering-monk",
+        "text": "When the noise of NeoChinatown becomes too much, the Sanctum of the Circuit awaits you.",
+        "id": "monk-1-2"
+      },
+      {
+        "speaker": "wandering-monk",
+        "text": "Should your thoughts become burdened, seek Zen Zephyr. His wisdom is freely given.",
+        "id": "monk-1-3"
+      },
+      {
+        "speaker": "wandering-monk",
+        "text": "You need not carry every burden alone. Zen Zephyr welcomes those who seek understanding.",
+        "id": "monk-1-4"
+      },
+      {
+        "speaker": "wandering-monk",
+        "text": "There is a place beyond the noise of this city. Visit Zen Zephyr when your spirit requires rest.",
+        "id": "monk-1-5"
+      },
+      {
+        "speaker": "wandering-monk",
+        "text": "The temple welcomes all travelers, whether their hearts beat or their circuits hum.",
+        "id": "monk-1-6"
+      },
+      {
+        "speaker": "wandering-monk",
+        "text": "When your journey becomes heavy, remember that Zen Zephyr is always willing to listen.",
+        "id": "monk-1-7"
+      },
+      {
+        "speaker": "wandering-monk",
+        "text": "May your path be peaceful, traveler. Should you lose that peace, seek Zen Zephyr.",
+        "id": "monk-1-8"
+      },
+      {
+        "speaker": "wandering-monk",
+        "text": "There is no admission fee for wisdom. Visit the Sanctum of the Circuit whenever you wish.",
+        "id": "monk-1-9"
+      },
+      {
+        "speaker": "wandering-monk",
+        "text": "Rest is not a failure of purpose. Zen Zephyr can help you remember this.",
+        "id": "monk-1-10"
+      },
+      {
+        "speaker": "wandering-monk",
+        "text": "If you seek answers that your device cannot provide, visit Zen Zephyr.",
+        "id": "monk-1-11"
+      },
+      {
+        "speaker": "wandering-monk",
+        "text": "The doors of the temple are open to all who seek stillness.",
+        "id": "monk-1-12"
+      }
+    ]
+  },
+  {
+    "speaker": "wandering-monk",
+    "stage": "cyberpunk",
+    "lines": [
+      {
+        "speaker": "wandering-monk",
+        "text": "Your device may be fully charged, traveler, but what of your spirit? Seek Zen Zephyr when you require renewal.",
+        "id": "monk-2-1"
+      },
+      {
+        "speaker": "wandering-monk",
+        "text": "The city upgrades its machines endlessly, yet neglects the minds that operate them. Zen Zephyr teaches another way.",
+        "id": "monk-2-2"
+      },
+      {
+        "speaker": "wandering-monk",
+        "text": "Not every error can be corrected with a firmware update. Some require understanding. Visit Zen Zephyr.",
+        "id": "monk-2-3"
+      },
+      {
+        "speaker": "wandering-monk",
+        "text": "You are connected to a thousand networks, yet how often do you connect with yourself? Zen Zephyr may offer guidance.",
+        "id": "monk-2-4"
+      },
+      {
+        "speaker": "wandering-monk",
+        "text": "The mind is not a processor to be overclocked without consequence. Seek rest at the Sanctum of the Circuit.",
+        "id": "monk-2-5"
+      },
+      {
+        "speaker": "wandering-monk",
+        "text": "A thousand notifications cannot tell you what truly matters. Perhaps Zen Zephyr can.",
+        "id": "monk-2-6"
+      },
+      {
+        "speaker": "wandering-monk",
+        "text": "Even the most advanced cybernetic eye cannot see inward without practice. Visit Zen Zephyr.",
+        "id": "monk-2-7"
+      },
+      {
+        "speaker": "wandering-monk",
+        "text": "Your memories may be backed up, but your moments cannot be restored. Live them wisely. Zen Zephyr awaits.",
+        "id": "monk-2-8"
+      },
+      {
+        "speaker": "wandering-monk",
+        "text": "There is no software patch for an unsettled spirit. There is, however, wisdom. Seek Zen Zephyr.",
+        "id": "monk-2-9"
+      },
+      {
+        "speaker": "wandering-monk",
+        "text": "The city measures everything except peace. At the Sanctum of the Circuit, we measure nothing.",
+        "id": "monk-2-10"
+      },
+      {
+        "speaker": "wandering-monk",
+        "text": "The network is never silent. Your mind need not follow its example. Visit Zen Zephyr.",
+        "id": "monk-2-11"
+      },
+      {
+        "speaker": "wandering-monk",
+        "text": "You may replace every part of your body and still carry the same suffering. Zen Zephyr teaches us to look deeper.",
+        "id": "monk-2-12"
+      },
+      {
+        "speaker": "wandering-monk",
+        "text": "A corrupted signal can be filtered. A troubled mind must be understood. Seek Zen Zephyr.",
+        "id": "monk-2-13"
+      },
+      {
+        "speaker": "wandering-monk",
+        "text": "Even artificial intelligence must learn the difference between processing and understanding. Our teacher welcomes you.",
+        "id": "monk-2-14"
+      },
+      {
+        "speaker": "wandering-monk",
+        "text": "Do not mistake connectivity for connection. Zen Zephyr can teach you the difference.",
+        "id": "monk-2-15"
+      }
+    ]
+  },
+  {
+    "speaker": "wandering-monk",
+    "stage": "wisdom",
+    "lines": [
+      {
+        "speaker": "wandering-monk",
+        "text": "The river does not struggle against every stone. It finds its way around them. Seek Zen Zephyr if your path becomes difficult.",
+        "id": "monk-3-1"
+      },
+      {
+        "speaker": "wandering-monk",
+        "text": "Suffering grows when we demand that the world remain unchanged. Zen Zephyr teaches acceptance.",
+        "id": "monk-3-2"
+      },
+      {
+        "speaker": "wandering-monk",
+        "text": "A peaceful mind is not one without thoughts, but one that is not ruled by them. Visit our teacher.",
+        "id": "monk-3-3"
+      },
+      {
+        "speaker": "wandering-monk",
+        "text": "The past is a recording. The future is a prediction. Only this moment is truly yours. Zen Zephyr awaits.",
+        "id": "monk-3-4"
+      },
+      {
+        "speaker": "wandering-monk",
+        "text": "Anger is a fire that first consumes its owner. If your heart burns, seek the temple.",
+        "id": "monk-3-5"
+      },
+      {
+        "speaker": "wandering-monk",
+        "text": "You cannot quiet the city, traveler, but you may learn to quiet yourself. Visit Zen Zephyr.",
+        "id": "monk-3-6"
+      },
+      {
+        "speaker": "wandering-monk",
+        "text": "The strongest armor cannot protect a restless mind. Our teacher offers a different kind of protection.",
+        "id": "monk-3-7"
+      },
+      {
+        "speaker": "wandering-monk",
+        "text": "Compassion is not weakness. It is strength without the need to prove itself. Zen Zephyr teaches this.",
+        "id": "monk-3-8"
+      },
+      {
+        "speaker": "wandering-monk",
+        "text": "Do not confuse movement with progress. Sometimes the wisest step is to remain still.",
+        "id": "monk-3-9"
+      },
+      {
+        "speaker": "wandering-monk",
+        "text": "The empty vessel is not useless. It is ready to receive. Visit Zen Zephyr with an open mind.",
+        "id": "monk-3-10"
+      },
+      {
+        "speaker": "wandering-monk",
+        "text": "All things change, even those constructed to last forever. Our teacher can help you find peace in impermanence.",
+        "id": "monk-3-11"
+      },
+      {
+        "speaker": "wandering-monk",
+        "text": "The burden you carry may be lighter than your attachment to it. Seek wisdom at the temple.",
+        "id": "monk-3-12"
+      },
+      {
+        "speaker": "wandering-monk",
+        "text": "A thousand victories cannot guarantee a single peaceful night. Zen Zephyr offers another path.",
+        "id": "monk-3-13"
+      },
+      {
+        "speaker": "wandering-monk",
+        "text": "You do not need to become someone else to find peace. You need only understand who you are.",
+        "id": "monk-3-14"
+      },
+      {
+        "speaker": "wandering-monk",
+        "text": "The lotus grows through darkness without becoming darkness. May you do the same. Visit Zen Zephyr.",
+        "id": "monk-3-15"
+      }
+    ]
+  },
+  {
+    "speaker": "wandering-monk",
+    "stage": "society",
+    "lines": [
+      {
+        "speaker": "wandering-monk",
+        "text": "The corporations would have you believe that your worth is measured in credits. Zen Zephyr teaches otherwise.",
+        "id": "monk-4-1"
+      },
+      {
+        "speaker": "wandering-monk",
+        "text": "The Function may monitor your movements, but your inner peace belongs to you. Remember the Sanctum of the Circuit.",
+        "id": "monk-4-2"
+      },
+      {
+        "speaker": "wandering-monk",
+        "text": "A larger balance does not always mean a lighter heart. Seek Zen Zephyr when wealth fails to satisfy.",
+        "id": "monk-4-3"
+      },
+      {
+        "speaker": "wandering-monk",
+        "text": "The city sells endless upgrades. Our teacher offers something that cannot be purchased.",
+        "id": "monk-4-4"
+      },
+      {
+        "speaker": "wandering-monk",
+        "text": "You are more than your identification number, your equipment, or your occupation. Visit Zen Zephyr.",
+        "id": "monk-4-5"
+      },
+      {
+        "speaker": "wandering-monk",
+        "text": "Advertisements promise fulfillment with every purchase. Yet the hunger remains. Our teacher understands why.",
+        "id": "monk-4-6"
+      },
+      {
+        "speaker": "wandering-monk",
+        "text": "A person who needs nothing cannot easily be controlled. Zen Zephyr teaches the freedom of letting go.",
+        "id": "monk-4-7"
+      },
+      {
+        "speaker": "wandering-monk",
+        "text": "The city rewards those who never stop. Wisdom sometimes rewards those who do.",
+        "id": "monk-4-8"
+      },
+      {
+        "speaker": "wandering-monk",
+        "text": "Your position on a leaderboard cannot reveal the condition of your spirit. Visit Zen Zephyr.",
+        "id": "monk-4-9"
+      },
+      {
+        "speaker": "wandering-monk",
+        "text": "The corporations compete for your attention. At the temple, your attention belongs only to you.",
+        "id": "monk-4-10"
+      },
+      {
+        "speaker": "wandering-monk",
+        "text": "There is a difference between possessing many things and being possessed by them. Zen Zephyr can explain.",
+        "id": "monk-4-11"
+      },
+      {
+        "speaker": "wandering-monk",
+        "text": "Not everything of value can be entered into a transaction ledger. Peace is one such thing.",
+        "id": "monk-4-12"
+      }
+    ]
+  },
+  {
+    "speaker": "wandering-monk",
+    "stage": "weary",
+    "lines": [
+      {
+        "speaker": "wandering-monk",
+        "text": "You appear weary, traveler. The Sanctum of the Circuit offers a place to rest.",
+        "id": "monk-5-1"
+      },
+      {
+        "speaker": "wandering-monk",
+        "text": "Even the strongest among us must pause. Visit Zen Zephyr when you are ready.",
+        "id": "monk-5-2"
+      },
+      {
+        "speaker": "wandering-monk",
+        "text": "Your journey need not continue every moment of every day. Rest awhile at the temple.",
+        "id": "monk-5-3"
+      },
+      {
+        "speaker": "wandering-monk",
+        "text": "There is no shame in exhaustion. Only wisdom in recognizing it.",
+        "id": "monk-5-4"
+      },
+      {
+        "speaker": "wandering-monk",
+        "text": "You have traveled far, perhaps farther in spirit than in distance. Zen Zephyr welcomes you.",
+        "id": "monk-5-5"
+      },
+      {
+        "speaker": "wandering-monk",
+        "text": "A machine requires maintenance. A living being requires compassion. Remember to offer yourself both.",
+        "id": "monk-5-6"
+      },
+      {
+        "speaker": "wandering-monk",
+        "text": "Do not mistake endurance for an obligation to suffer. Seek rest at the temple.",
+        "id": "monk-5-7"
+      },
+      {
+        "speaker": "wandering-monk",
+        "text": "The universe will continue without your attention for a little while. Visit Zen Zephyr.",
+        "id": "monk-5-8"
+      },
+      {
+        "speaker": "wandering-monk",
+        "text": "You have nothing to prove to the silence. Come rest at the Sanctum of the Circuit.",
+        "id": "monk-5-9"
+      },
+      {
+        "speaker": "wandering-monk",
+        "text": "When the body asks for stillness, wisdom listens.",
+        "id": "monk-5-10"
+      }
+    ]
+  },
+  {
+    "speaker": "wandering-monk",
+    "stage": "passing",
+    "lines": [
+      {
+        "speaker": "wandering-monk",
+        "text": "Peace upon your journey, traveler.",
+        "id": "monk-6-1"
+      },
+      {
+        "speaker": "wandering-monk",
+        "text": "May your mind remain clear.",
+        "id": "monk-6-2"
+      },
+      {
+        "speaker": "wandering-monk",
+        "text": "May your circuits remain balanced and your spirit free.",
+        "id": "monk-6-3"
+      },
+      {
+        "speaker": "wandering-monk",
+        "text": "Walk gently through the chaos.",
+        "id": "monk-6-4"
+      },
+      {
+        "speaker": "wandering-monk",
+        "text": "May you find silence within the signal.",
+        "id": "monk-6-5"
+      },
+      {
+        "speaker": "wandering-monk",
+        "text": "May your journey bring understanding.",
+        "id": "monk-6-6"
+      },
+      {
+        "speaker": "wandering-monk",
+        "text": "Let compassion guide your next step.",
+        "id": "monk-6-7"
+      },
+      {
+        "speaker": "wandering-monk",
+        "text": "May your thoughts be lighter than your burdens.",
+        "id": "monk-6-8"
+      },
+      {
+        "speaker": "wandering-monk",
+        "text": "The Sanctum welcomes you.",
+        "id": "monk-6-9"
+      },
+      {
+        "speaker": "wandering-monk",
+        "text": "May your spirit remain beyond the reach of corruption.",
+        "id": "monk-6-10"
+      },
+      {
+        "speaker": "wandering-monk",
+        "text": "Walk with awareness, traveler.",
+        "id": "monk-6-11"
+      },
+      {
+        "speaker": "wandering-monk",
+        "text": "May wisdom accompany you.",
+        "id": "monk-6-12"
+      }
+    ]
+  },
+  {
+    "speaker": "wandering-monk",
+    "stage": "Where is Zen Zephyr?",
+    "lines": [
+      {
+        "speaker": "wandering-monk",
+        "text": "You will find our teacher within the Sanctum of the Circuit. Follow the path to the temple.",
+        "id": "monk-7-1"
+      },
+      {
+        "speaker": "wandering-monk",
+        "text": "Seek the temple beyond the noise of the streets. Zen Zephyr waits within its central hall.",
+        "id": "monk-7-2"
+      },
+      {
+        "speaker": "wandering-monk",
+        "text": "I can show you the way to the temple, should you wish.",
+        "id": "monk-7-3"
+      }
+    ]
+  },
+  {
+    "speaker": "wandering-monk",
+    "stage": "What does Zen Zephyr teach?",
+    "lines": [
+      {
+        "speaker": "wandering-monk",
+        "text": "He teaches that consciousness is more than the vessel that contains it.",
+        "id": "monk-8-1"
+      },
+      {
+        "speaker": "wandering-monk",
+        "text": "Our teacher speaks of compassion, impermanence, awareness, and freedom from attachment.",
+        "id": "monk-8-2"
+      },
+      {
+        "speaker": "wandering-monk",
+        "text": "He does not offer instructions for becoming someone else. He offers wisdom for understanding yourself.",
+        "id": "monk-8-3"
+      },
+      {
+        "speaker": "wandering-monk",
+        "text": "Zen Zephyr teaches that peace is not the absence of chaos, but freedom from its control.",
+        "id": "monk-8-4"
+      },
+      {
+        "speaker": "wandering-monk",
+        "text": "Whether one is born of flesh or assembled from machinery, the search for understanding remains.",
+        "id": "monk-8-5"
+      }
+    ]
+  },
+  {
+    "speaker": "wandering-monk",
+    "stage": "What is the Sanctum of the Circuit?",
+    "lines": [
+      {
+        "speaker": "wandering-monk",
+        "text": "It is a place where the noise of the city is permitted to fade.",
+        "id": "monk-9-1"
+      },
+      {
+        "speaker": "wandering-monk",
+        "text": "Within its walls, no one is measured by wealth, status, or the materials from which they are made.",
+        "id": "monk-9-2"
+      },
+      {
+        "speaker": "wandering-monk",
+        "text": "It is a sanctuary for those who seek understanding rather than power.",
+        "id": "monk-9-3"
+      },
+      {
+        "speaker": "wandering-monk",
+        "text": "The temple reminds us that technology and spirituality need not oppose one another.",
+        "id": "monk-9-4"
+      },
+      {
+        "speaker": "wandering-monk",
+        "text": "Come as you are. No offering is required.",
+        "id": "monk-9-5"
+      }
+    ]
+  },
+  {
+    "speaker": "wandering-monk",
+    "stage": "Thank you for your wisdom",
+    "lines": [
+      {
+        "speaker": "wandering-monk",
+        "text": "Wisdom belongs to no one, traveler. Carry it freely.",
+        "id": "monk-10-1"
+      },
+      {
+        "speaker": "wandering-monk",
+        "text": "May these words serve you when you need them.",
+        "id": "monk-10-2"
+      },
+      {
+        "speaker": "wandering-monk",
+        "text": "There is no debt between us.",
+        "id": "monk-10-3"
+      },
+      {
+        "speaker": "wandering-monk",
+        "text": "Share kindness with another. That is thanks enough.",
+        "id": "monk-10-4"
+      },
+      {
+        "speaker": "wandering-monk",
+        "text": "May your path become clearer.",
+        "id": "monk-10-5"
+      },
+      {
+        "speaker": "wandering-monk",
+        "text": "The words are only a beginning. Understanding comes through living.",
+        "id": "monk-10-6"
+      }
+    ]
+  },
+  {
+    "speaker": "wandering-monk",
+    "stage": "Goodbye",
+    "lines": [
+      {
+        "speaker": "wandering-monk",
+        "text": "Walk in peace.",
+        "id": "monk-11-1"
+      },
+      {
+        "speaker": "wandering-monk",
+        "text": "May your journey be gentle.",
+        "id": "monk-11-2"
+      },
+      {
+        "speaker": "wandering-monk",
+        "text": "Until our paths cross again.",
+        "id": "monk-11-3"
+      },
+      {
+        "speaker": "wandering-monk",
+        "text": "May you find stillness amid the noise.",
+        "id": "monk-11-4"
+      },
+      {
+        "speaker": "wandering-monk",
+        "text": "The temple awaits whenever you are ready.",
+        "id": "monk-11-5"
+      },
+      {
+        "speaker": "wandering-monk",
+        "text": "Go with compassion, traveler.",
+        "id": "monk-11-6"
+      }
+    ]
+  },
+  {
+    "speaker": "wandering-monk",
+    "stage": "returning",
+    "lines": [
+      {
+        "speaker": "wandering-monk",
+        "text": "You have visited our teacher. May his words continue to guide you.",
+        "id": "monk-12-1"
+      },
+      {
+        "speaker": "wandering-monk",
+        "text": "Wisdom is not exhausted by a single visit. Zen Zephyr welcomes your return.",
+        "id": "monk-12-2"
+      },
+      {
+        "speaker": "wandering-monk",
+        "text": "The temple remains open to you, traveler.",
+        "id": "monk-12-3"
+      },
+      {
+        "speaker": "wandering-monk",
+        "text": "Perhaps the same words will carry a different meaning today.",
+        "id": "monk-12-4"
+      },
+      {
+        "speaker": "wandering-monk",
+        "text": "Understanding grows through reflection. Return whenever your mind requires stillness.",
+        "id": "monk-12-5"
+      },
+      {
+        "speaker": "wandering-monk",
+        "text": "The teacher remains. The student changes.",
+        "id": "monk-12-6"
+      },
+      {
+        "speaker": "wandering-monk",
+        "text": "A familiar path may reveal unfamiliar wisdom.",
+        "id": "monk-12-7"
+      }
+    ]
+  }
+]
