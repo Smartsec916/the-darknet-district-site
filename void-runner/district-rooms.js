@@ -88,7 +88,7 @@
   const propModel=name=>{let p=propModels.get(name);if(!p){const spec=api.PROPS[name];p=root.VoidAssets.loadContainer({src:api.propFile(name)},scene,null,'district-prop:'+name).then(c=>{if(propsGone||scene.isDisposed){c.dispose();throw Error('gone');}propBoxes.push(c);
      for(const m of c.materials){if('usePhysicalLightFalloff' in m){m.usePhysicalLightFalloff=false;m.environmentIntensity=.5;m.directIntensity=1.4;if(m.albedoTexture){m.emissiveTexture=m.albedoTexture;m.emissiveColor=spec.glow?new B.Color3(...spec.glow):new B.Color3(spec.self,spec.self,spec.self*1.06);}}}return {c,spec,fit:null};});propModels.set(name,p);}return p;};
   const prop=(name,at,standIn)=>{const propHome=K.target;if(low||!root.VoidAssets?.loadContainer||!propHome){standIn?.();return;}
-   propModel(name).then(M=>{if(propsGone)return;const {c,spec}=M,n=new B.TransformNode('dr-prop-'+name,scene),q=new B.TransformNode('dr-prop-pose',scene),inst=c.instantiateModelsToScene(s=>'dr-prop-'+name+'-'+s,false,{doNotInstantiate:false});
+   const load=()=>propModel(name).then(M=>{if(propsGone)return;const {c,spec}=M,n=new B.TransformNode('dr-prop-'+name,scene),q=new B.TransformNode('dr-prop-pose',scene),inst=c.instantiateModelsToScene(s=>'dr-prop-'+name+'-'+s,false,{doNotInstantiate:false});
      n.parent=propHome;q.parent=n;if(spec.pose)q.rotation.set(...spec.pose);q.rotation.y+=spec.face||0;for(const r0 of inst.rootNodes)r0.parent=q;propNodes.push(n);for(const g of inst.animationGroups||[])g.dispose();
      const meshes=n.getChildMeshes(false);
      if(!M.fit){n.computeWorldMatrix(true);for(const m of meshes){m.computeWorldMatrix(true);m.refreshBoundingInfo?.();}const inv=n.getWorldMatrix().clone().invert(),lo=new B.Vector3(1e9,1e9,1e9),hi=new B.Vector3(-1e9,-1e9,-1e9);
@@ -96,7 +96,8 @@
       const size=hi.subtract(lo),[axis,want]=spec.fit;M.fit={k:want/Math.max(.001,size[axis]),off:[-(lo.x+hi.x)/2,-lo.y,-(lo.z+hi.z)/2],size:[size.x,size.y,size.z]};}
      q.position.set(...M.fit.off);n.scaling.setAll(M.fit.k*(at.k||1));n.position.set(at.x,at.y||0,at.z);n.rotation.y=at.yaw||0;n.computeWorldMatrix(true);q.computeWorldMatrix(true);
      for(const m of meshes){m.isPickable=false;m.receiveShadows=false;m.computeWorldMatrix(true);m.freezeWorldMatrix?.();if(!spec.glow)for(const l of scene.effectLayers||[])l.addExcludedMesh?.(m);}try{at.done?.({k:M.fit.k*(at.k||1),size:M.fit.size});}catch{}})
-    .catch(e=>{if(propsGone||scene.isDisposed)return;if(!propModels.get(name).said){propModels.get(name).said=true;console.info('[District] prop model not available, the built one is shown: '+name);}try{standIn?.();}catch{}});};
+    .catch(e=>{if(propsGone||scene.isDisposed)return;if(!propModels.get(name).said){propModels.get(name).said=true;console.info('[District] prop model not available, the built one is shown: '+name);}try{standIn?.();}catch{}});
+   if(K.whenNear)K.whenNear(at.x,at.z,load);else load();};
   const M=(mesh,m,p,merge=true,r)=>{add(mesh,m,p,merge);if(r)mesh.rotation.set(r[0]||0,r[1]||0,r[2]||0);return mesh;};
   // A box whose texture repeats every `tile` metres (the kit's textures are a metre or two of surface, not one picture per box).
   const tbox=(name,size,p,m,tile=1.6)=>{const mesh=B.MeshBuilder.CreateBox(name,{width:size[0],height:size[1],depth:size[2]},scene);if(!low){const uv=mesh.getVerticesData('uv'),d=[[size[0],size[1]],[size[0],size[1]],[size[2],size[1]],[size[2],size[1]],[size[0],size[2]],[size[0],size[2]]];

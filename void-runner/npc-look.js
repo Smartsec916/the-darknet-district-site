@@ -87,7 +87,7 @@
   c.debug={axis:c.axis.asArray(),yaw:c.yaw,pitch:c.pitch,weight:c.weight,body:c.body,offset:a.offset,miss:Math.acos(Math.max(-1,Math.min(1,B.Vector3.Dot(f2,to))))/DEG};
  }
  // Encounter hosts share the speaker rig solver, without turning their body off its walking path.
- api.trackEncounter=function(node,usingSelectedAnimation,{upright=false}={}){
+ api.trackEncounter=function(node,usingSelectedAnimation,{upright=false,glancing}={}){
   initialize();
   if(!B||node.isDisposed())return;
   const c=start(node);if(!c)return;
@@ -103,7 +103,7 @@
    }
    const eye=cam.globalPosition,at=node.getAbsolutePosition();
    const dx=eye.x-at.x,dz=eye.z-at.z;
-   const near=Math.hypot(dx,dz)<7&&Math.abs(wrap(Math.atan2(dx,dz)-bodyYawOf(node)))<Math.PI*.7;
+   const near=glancing?.()||Math.hypot(dx,dz)<7&&Math.abs(wrap(Math.atan2(dx,dz)-bodyYawOf(node)))<Math.PI*.7;
    if(near||c.weight>.01)pose(c,cam,near,dt,false);
   });
   node.onDisposeObservable.addOnce(()=>{

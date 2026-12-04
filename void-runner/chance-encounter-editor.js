@@ -1,8 +1,8 @@
 (function(root){
  'use strict';
  const conversations=[['arrival','Arrival'],['free','Free Lace'],['be_kade','Be Kade'],['wait','Waiting for choice']];
- const branchOf=line=>line.id.match(/^(pose_[a-z0-9_]+_\d+)_/)?.[1]||conversations.find(([key])=>line.id.startsWith('lace_'+key+'_'))?.[0];
- const branchLines=(graph,branch)=>graph.dialogue.filter(line=>branchOf(line)===branch);
+ const namedBranch=line=>line.id.match(/^(pose_[a-z0-9_]+_\d+)_/)?.[1]||conversations.find(([key])=>line.id.startsWith('lace_'+key+'_'))?.[0];
+ const branchLines=(graph,branch)=>graph.dialogue.filter(line=>namedBranch(line)===branch);
  function nextLineId(graph,branch,reserved=new Set()){
   const prefix=(branch?.startsWith('pose_')?branch:'lace_'+branch)+'_';let n=1;
   let id=prefix+String(n).padStart(2,'0');
@@ -220,6 +220,8 @@
    }
    bar.append(button('New encounter',()=>newGraph(false)));
    const g=graph();if(!g){message.textContent=status;host.append(message);return;}
+   const branchOf=line=>namedBranch(line)||(g.cast&&!line.id.startsWith('branch_')?'arrival':undefined);
+   const linkBeside=(anchor,id,after)=>{if(anchor)api.editCastExchanges(g,anchor.id,after?[anchor.id,id]:[id,anchor.id]);};
    if(g.id!=='tea-duo')bar.append(button('Duplicate',()=>newGraph(true)));
    bar.append(button('Save draft',()=>send('save')));
    if(!tools.mobile)bar.append(button('Publish',()=>send('publish')));
@@ -695,6 +697,7 @@
     }
     function unlink(row,preserve=new Set()){
      const source=sourceOf(row);
+     api.editCastExchanges(g,row.id,[]);
      if(branchOf(row)==='wait')g.waitingDialogueConfigured=true;
      if(!source)return;
      if(source.owner){
@@ -818,6 +821,7 @@
         const boundary=target.section==='opening'&&g.decisionAfter==='before'?sections.remaining[0]:null;
         const at=last?g.dialogue.indexOf(last)+1:before||boundary?g.dialogue.indexOf(before||boundary):g.dialogue.length;
         g.dialogue.splice(at,0,row);
+        linkBeside(last||before,row.id,!!last);
         if(target.section==='opening'&&(g.decisionAfter==='before'||last&&g.decisionAfter===last.id))g.decisionAfter=row.id;
         if(target.section==='wait')g.waitingDialogueConfigured=true;
        }
@@ -909,9 +913,10 @@
      }else{
       const conversation=line?branchOf(line):section==='opening'||section==='remaining'?'arrival':section;
       id=nextLineId(g,conversation);
-      const added={id,speaker:conversation?.match(/^pose_(.+)_\d+$/)?.[1]||g.cast?.[0]?.id||'lace',text:'',animation:'',delay:conversation==='wait'?12:0,tags:''};
+      const added={id,speaker:poseOptions.get(conversation)?.actor.id||line?.speaker||g.cast?.[0]?.id||'lace',text:'',animation:'',delay:conversation==='wait'?12:0,tags:''};
       if(line){
        g.dialogue.splice(g.dialogue.indexOf(line)+(after?1:0),0,added);
+       linkBeside(line,id,after);
        if(after&&g.decisionAfter===line.id)g.decisionAfter=id;
       }else{
        if(section==='remaining'&&(!g.decisionAfter||g.decisionAfter==='end'))g.decisionAfter=sections.opening.at(-1)?.id||'before';
@@ -1072,7 +1077,7 @@
        if(positionAction&&owner&&toggle.checked&&(owner.passes??1)===1)owner.passes=0;
        if(!line.repeatSpeech&&!line.repeatAnimation){delete line.playlistStart;delete line.playlistEnd;redraw();}else if(positionAction)redraw();else mark();};field(repeatFields,label,toggle);
      }
-     if(currentBranch||owner||branchOf(line)?.startsWith('pose_')){
+     if(currentBranch||owner||g.cast&&branchOf(line)){
       const settings=advanced;
       if(!line.mainPlaylist)for(const [key,label] of [['playlistStart','First repeated action'],['playlistEnd','Last repeated action']]){
        const check=element('input');check.type='checkbox';check.checked=!!line[key];
@@ -1153,6 +1158,7 @@
          for(const flag of ['repeatSpeech','repeatAnimation','playlistStart','playlistEnd'])delete action[flag];
          g.dialogue.splice(g.dialogue.indexOf(action),1);
          action.id=nextLineId(g,conversation);
+         linkBeside(last,action.id,true);
          if(parentKey)setMembers([action],parentKey,parent.passes,[],parent.chance);
          g.dialogue.splice(g.dialogue.indexOf(last)+1,0,action);
          if(g.decisionAfter===last.id)g.decisionAfter=action.id;
@@ -1176,7 +1182,7 @@
          const member=api.playlistSegments(Object.values(sections).find(rows=>rows.includes(action))||[]).find(segment=>segment.rows.includes(action));
          detach([action],member);
          for(const flag of ['playlistStart','playlistEnd'])delete action[flag];
-         action.id=branchId();branch.actions.push(action.id);
+         api.editCastExchanges(g,oldId,[]);action.id=branchId();branch.actions.push(action.id);
         }
         redraw();
        });
@@ -1324,6 +1330,7 @@
         const last=segment.rows.at(-1),id=nextLineId(g,branchOf(last));
         const line={id,speaker:last.speaker||g.cast?.[0]?.id||'lace',text:'',animation:'',delay:0,tags:''};
         g.dialogue.splice(g.dialogue.indexOf(last)+1,0,line);
+        linkBeside(last,id,true);
         if(g.decisionAfter===last.id)g.decisionAfter=id;
         setMembers([...segment.rows,line],membership(),segment.passes,segment.legacy?segment.rows:[],segment.chance);redraw();
         host.querySelector('[data-line-id="'+id+'"] textarea')?.focus();

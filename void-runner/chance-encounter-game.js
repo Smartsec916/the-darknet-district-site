@@ -5,7 +5,7 @@
  const keyModel='assets/models/keycards/kade-lace-key.glb';
  const kadeLook='npc-hacker',laceLook='npc-lib-eb1d6cc8';
  const CLIP_BLEND_MS=240;
- let running=null,soundTail=null;
+ let running=null,soundTail=null,clubDancer=null;
  function delay(ms,signal){
   return new Promise((resolve,reject)=>{
    if(signal.aborted){reject(signal.reason);return;}
@@ -705,7 +705,10 @@
    if(!file&&!root.VoidMadeNPCs?.modelOf(actor.model))throw Error('Choose a registered game model for '+actor.name+'.');
    const src=file?'assets/models/encounter-local.glb':root.VoidMadeNPCs.fileOf(actor.model);
    const localBuffer=file?await file.arrayBuffer():undefined;
-   const container=await assets.loadContainer({src,localBuffer},scene,undefined,'encounter-cast-'+actor.id);
+   const tacoHost=run.graph.id==='street-tacos'&&['sugar','spice'].includes(actor.id);
+   let rigBytes;
+   const onSource=tacoHost&&!file?bytes=>{rigBytes=bytes;}:undefined;
+   const container=await assets.loadContainer({src,localBuffer,onSource},scene,undefined,'encounter-cast-'+actor.id);
    if(run.signal.aborted||scene!==root.VoidBabylon.scene||scene.isDisposed){
     container.dispose();throw new DOMException('Encounter location changed','AbortError');
    }
@@ -734,11 +737,22 @@
     figure.idle=figure.shared('idle')||figure.idle;
    }
    if(!figure.idle&&instance.animationGroups.some(group=>/(^|-)idle$/i.test(group.name)))figure.idle='idle';
-   const tacoHost=run.graph.id==='street-tacos'&&['sugar','spice'].includes(actor.id);
+   if(tacoHost){
+    const embedded=parent.metadata.animationGroups.some(g=>g.name.toLowerCase().endsWith('-walk-f'));
+    if(embedded)figure.walkClip='walk-f';
+    else{
+     const id='vr-companion-f/walk-f';
+     try{
+      const added=await root.VoidAnimLibrary.apply(parent,figure.model,{library:'crowd:vr-companion-f',only:[id],targetFile:file||new Blob([rigBytes]),catalog:false});
+      if(added.includes(id))figure.walkClip=id;
+     }catch(error){if(!run.signal.aborted)console.warn('[Street Tacos] Female Walk unavailable',error.message);}
+     run.signal.throwIfAborted();
+    }
+   }
    if(tacoHost&&positions)figure.waitingIdle=actor.id==='sugar'?{speed:.97,phase:.13}:{speed:1.035,phase:.64};
    if(figure.idle)play(figure,figure.idle);
    figure.selectedClips=new Set();
-   root.VoidNPCLook?.trackEncounter?.(parent,()=>Array.from(figure.selectedClips).some(clip=>clip.isPlaying),{upright:tacoHost});
+   root.VoidNPCLook?.trackEncounter?.(parent,()=>Array.from(figure.selectedClips).some(clip=>clip.isPlaying),{upright:tacoHost,glancing:()=>figure.glancing});
    return [actor.id,figure];
   }
   const actors=await Promise.all(run.graph.cast.map(loadActor));
@@ -776,7 +790,7 @@
      if(step.done)continue;
      if(step.delay>0){step.delay-=dt;continue;}
      const {figure,to}=step,p=figure.parent.position;
-     if(!step.clip){figure.parent.setEnabled(true);step.clip=play(figure,'Walking',true);}
+     if(!step.clip){figure.parent.setEnabled(true);step.clip=play(figure,figure.walkClip||'Walking',true);}
      const dx=to.x-p.x,dz=to.z-p.z,distance=Math.hypot(dx,dz),move=Math.min(distance,dt*1.45);
      if(distance>0){p.x+=dx*move/distance;p.z+=dz*move/distance;const turn=Math.atan2(dx,dz)-figure.parent.rotation.y;figure.parent.rotation.y+=Math.atan2(Math.sin(turn),Math.cos(turn))*Math.min(1,dt*7);}
      ground(p);
@@ -839,7 +853,7 @@
     }
     if(plan.delay>0){plan.delay-=dt;continue;}
     if(!plan.clip){
-     plan.clip=play(figure,figure.model==='npc-riva-lux'&&!figure.sourceFile?'walk-f':'Walking',true,plan.pace);
+     plan.clip=play(figure,figure.walkClip||(figure.model==='npc-riva-lux'&&!figure.sourceFile?'walk-f':'Walking'),true,plan.pace);
      if(plan.phase)plan.clip.goToFrame(plan.clip.from+(plan.clip.to-plan.clip.from)*plan.phase);
     }
     const p=figure.parent.position,point=route[plan.index],dx=point.x-p.x,dz=point.z-p.z;
@@ -1239,7 +1253,36 @@
    for(let step=1;step<=8;step++){actor.parent.rotation.y=yaw+delta*step/8;await delay(50,run.signal);}
    await delay(500,run.signal);
   }
+  // Break eye contact before the final glance so it reads even when the player stands still.
+  const yaw=actor.parent.rotation.y;
+  for(let i=1;i<=8;i++){actor.parent.rotation.y=yaw+i*Math.PI/32;await delay(50,run.signal);}
+  await delay(450,run.signal);
+  play(actor,'idle');
+  const p=actor.parent.position,from=actor.parent.rotation.y,turn=Math.atan2(walker.x-p.x,walker.z-p.z)-from;
+  actor.glancing=true;
+  try{
+   for(let i=1;i<=8;i++){actor.parent.rotation.y=from+Math.atan2(Math.sin(turn),Math.cos(turn))*i/8;await delay(50,run.signal);}
+   await delay(700,run.signal);
+  }finally{actor.glancing=false;}
   await meetPlayer(run,actor);
+ }
+ async function returnToDance(run,riva){
+  await walkCast({...run,cast:new Map([['riva-lux',riva]])},[{x:35,z:-60}]);
+  play(riva,'dance-egocentric');
+  run.dancing=riva.parent;run.danceLocation=walkingLocation;
+ }
+ function keepClubDancer(run){
+  const node=run.dancing;
+  if(!node||node.isDisposed()||run.danceLocation!==walkingLocation||!run.owned.delete(node))return;
+  const scene=node.getScene(),location=walkingLocation;
+  clubDancer=node;
+  const observer=scene.onBeforeRenderObservable.add(()=>{
+   if(walkingLocation!==location||root.VoidBabylon.scene!==scene)node.dispose();
+  });
+  node.onDisposeObservable.addOnce(()=>{
+   scene.onBeforeRenderObservable.remove(observer);
+   if(clubDancer===node)clubDancer=null;
+  });
  }
  async function castConversation(run,node){
   const actor=(node.speaker&&run.cast.get(node.speaker))||run.cast.values().next().value;
@@ -1331,13 +1374,15 @@
        id:run.graph.id,run:run.token,outcome:declined.to,declinedAt:node.id
       });
       if(result.retryPending)nearby.delete(run.graph.id+'/inside');
-     }else if(!run.previewRetryUsed){
+     }
+     if(riva.parent.metadata.animationGroups.some(g=>g.name.endsWith('-dance-egocentric')))await returnToDance(run,riva);
+     if(run.private&&!run.adminHistory&&!run.previewRetryUsed){
       run.previewRetryUsed=true;
       const c=run.graph.conditions,p=run.graph.playtest;
-      await delay(Math.max(c.intervalSeconds,c.cooldownSeconds||0)*1000,run.signal);
+      await delay(Math.max(run.dancing?5:0,c.intervalSeconds,c.cooldownSeconds||0)*1000,run.signal);
       if(root.VoidChanceEncounter.matchesScene(p,walkingLocation)&&Math.hypot(walker.x-p.x,walker.z-p.z)<=c.radius&&
        !(c.blockedMissions||[]).some(id=>state.universe?.missions?.[id]?.acquired&&!state.universe.missions[id].completed)&&
-       Math.random()*100<c.chance){endNodeSounds?.();return runGraph(run,run.graph.start);}
+       Math.random()*100<c.chance){run.dancing=null;endNodeSounds?.();return runGraph(run,run.graph.start);}
      }
     }
     if(run.lace&&node.speaker==='lace'&&choice!==exit?.label&&!run.alreadyPlayedRemaining)await lines(run,'arrival','remaining');
@@ -1401,12 +1446,17 @@
      :nodes.find(n=>n.kind==='choice'&&n.speaker==='lace');
    }
   }
-  else if(run.graph.cast)node=nodes.find(n=>n.kind==='cast');
+  else if(run.graph.cast){
+   // An editor section can contain actions from multiple random exchanges. Preview precisely the
+   // selected playlist on the spawned cast, without rolling an unrelated opening exchange.
+   await lines(run,'cast-preview',section);
+   return;
+  }
   if(!node)throw Error('Connect this section to an encounter node before starting the playtest.');
   await runGraph(run,node.id);
  }
  async function begin(graph,start,privateTest,token,preview,adminHistory){
-  stop();soundTail?.dispose();soundTail=null;const controller=new AbortController();
+  stop();if(graph.id==='no-strings')clubDancer?.dispose();soundTail?.dispose();soundTail=null;const controller=new AbortController();
   const run={graph:root.VoidChanceEncounter.withWaitingDialogue(graph),private:privateTest,adminHistory,token,controller,signal:controller.signal,owned:new Set(),holds:false,expiresAt:Infinity};
   run.participating=!!preview||graph.id!=='dropped-cardkey'||graph.nodes.some(node=>node.id===start&&node.kind==='location');
   run.tracked=run.participating;running=run;
@@ -1425,7 +1475,7 @@
    else if(location)await Promise.race([playback,until(()=>!run.castTransition&&walkingLocation!==(run.castRoom||location),run.signal)]);
    else await playback;
    completed=true;
-  }finally{if(running===run)stop(completed);}
+  }finally{if(running===run){if(completed)keepClubDancer(run);stop(completed);}}
  }
  async function playtest(graph,start,preview){
   const api=root.VoidChanceEncounter;
