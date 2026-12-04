@@ -77556,7 +77556,7 @@
       "spawn"
     ]
   },
-  "revision": "e3b859da84c6fdf1",
+  "revision": "8498d3dab6570394",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -100795,8 +100795,8 @@
     "void-runner/skirmish-village.js": "d3c168b5775a3684441b1444c4867a3a158151f210c25ce4b261125dc296bd29",
     "void-runner/skirmish.js": "b0983c33035c8c23f050405112f65e6ea88473ab2a1fefe4dd50e15fced216fa",
     "void-runner/social-profiles.js": "fd88c0388f4dfccdb0bfc24edaabb5ce48e415b1d3cceb1bb82a235ef8bed418",
-    "void-runner/sound-studio-editor.js": "18382f9f26e4641af878e9436a2a668f8129ccca1bd32e2daf72654fbdcb4b04",
-    "void-runner/sound-studio-runtime.js": "581a0d5c1c5de8fd33795b2cdbdc372721a2d2d21d88f3fbea98a16a694f5bd3",
+    "void-runner/sound-studio-editor.js": "1c603f671f3e97f2bf0c701aef90175498d36002da0eca7e37f65223d4947f27",
+    "void-runner/sound-studio-runtime.js": "854d0687682837f0616391d3491b9257fc0e656a945039b7b2efedef064be6b5",
     "void-runner/start-conditions.js": "3861bcaa2d0a6e95d6d226752d5e0f826ee7f50e340fe1f9ea1acebdc1951add",
     "void-runner/station-activities.js": "06fbc8ae9530c5c612be8539f1af9bc29a314e39d7918eb6b670044da512141a",
     "void-runner/station-kit.js": "eb1df0abe38814d48c6488bd45b0895c1a6a84710d386465570ce9d58b7981ac",
