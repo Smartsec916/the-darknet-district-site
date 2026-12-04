@@ -1146,3 +1146,44 @@ test('reserved destination integration: source timeout mid-crossing stops motion
  assert.equal(c.actorRetreatStep('iris',f.node.position,.08,2)?.clip,'walk');
  assert.ok(!w.calls.includes('exchange')&&!w.calls.includes('save'));
 });
+
+/* Bind the actual local ownership ledger to both real crossing controllers.
+   The fixture deliberately does not retire a physical actor or promote the
+   destination scene; this boundary must stay inactive until that is implemented. */
+function ledgerCrossingFixture(){
+ const {createOwnershipLedger}=require('../void-runner/ncz-npc-ownership.js');
+ const x=reservedDestinationFixture(),{f,w,c,e,d}=x;
+ const ledger=createOwnershipLedger(),owner=ledger.register({
+  ...e.sourceScope,actor:e.actor,quarter:e.from,identity:e.sourceIdentity,controller:e.sourceController
+ });
+ assert.ok(owner);
+ return {...x,ledger,owner,transfer:receipt=>ledger.transfer(owner,{proof:e,receipt,source:c,mount:d.mount,destinationIdentity:d.actor})};
+}
+test('ownership integration: genuine source and destination controllers commit one local owner and leg',()=>{
+ const {f,w,c,e,d,arrive,ledger,owner,transfer}=ledgerCrossingFixture(),receipt=arrive();
+ const next=transfer(receipt);assert.ok(next);
+ assert.equal(next.quarter,to);assert.equal(next.identity,d.actor);assert.equal(next.leg,owner.leg+1);
+ assert.equal(ledger.read(e.sourceScope.account,e.actor),next);assert.equal(transfer(receipt),null);
+ assert.equal(w.actors.get('iris'),f.node);assert.equal(c.actorGatePinned('iris',f.node),true);
+ assert.equal(w.loc.quarter,from);assert.ok(!w.calls.includes('exchange')&&!w.calls.includes('save'));
+ // The current destination mount still depends on source liveness.
+ // Releasing the reservation alone would destroy the new logical owner.
+ assert.equal(c.releaseActorGateClaim(f.token),true);
+ assert.equal(d.mount.observeArrival(),null);assert.equal(d.disposals(),1);
+ assert.equal(ledger.read(e.sourceScope.account,e.actor),next);
+});
+for(const loss of ['timeout','mission','player priority','source replacement','destination closed']){
+ test('ownership integration: genuine crossing fails closed on '+loss,()=>{
+  const {f,w,c,e,d,arrive,deny,ledger,owner,transfer}=ledgerCrossingFixture(),receipt=arrive();
+  if(loss==='timeout')w.advance(15000);
+  if(loss==='mission')deny();
+  if(loss==='player priority')Object.assign(w.me,point(entry,from));
+  if(loss==='source replacement')w.actors.set('iris',{...f.node});
+  if(loss==='destination closed')d.mount.close();
+  assert.equal(transfer(receipt),null);
+  assert.equal(ledger.read(e.sourceScope.account,e.actor),owner);
+  assert.equal(transfer(receipt),null);
+  assert.equal(w.loc.quarter,from);assert.ok(!w.calls.includes('exchange')&&!w.calls.includes('save'));
+  d.mount.close();
+ });
+}
