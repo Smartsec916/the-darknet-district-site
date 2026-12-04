@@ -1142,3 +1142,11 @@ Totals: 10 trees, 40 missions, 382 listed lines (296 from the owner's scripts). 
 
 Second pass: draft play of Eva, Fish and Zen Zephyr was checked only up to standing on the right street (their handlers were called directly, not by walking into Milked or the Temple); Mara, Kess and Mercer draft play was not run; a "go to a place" step and a "buy" step were tested in Node, not in a browser; publishing with the real server switched on; real graphics hardware. 
 The real server with the switches on (Firestore transactions, deployed rules, the owner's UID), a real Firebase sign-in, the Kokoro render itself (dry run only; no models here), voice clips of edited lines in a real playthrough, draft play of every historical mission (only the beginner campaign was played in the browser test; historical missions start at their place and stage, and the editor says when a mission could not be started directly), and real graphics hardware.
+
+## Mission 014, Two Deliveries (proposed)
+
+Under **Shattered Convictions**, open Mission 014 after West Quay Delivery. Edit Ivo’s offer and the lines for Nia, Ivo, the greenhouse grower and the High Quay receiver. Every spoken line starts as a `[Write …]` prompt. Draft play shows these prompts. Published play skips unwritten speech and shows the objective. The title and new workers’ appearances are proposed. Both receivers use occupational labels until the owner names them.
+
+The truck outside Warehouse 01 starts empty. Ivo’s electronics take half of it. Nia arranges the living loam during the visit to Plug & Play. Return to Ivo, drive the truck through the west freight gate and park at the greenhouse bay. Leave the cab to speak with the grower. The electronics stay aboard for the High Quay warehouse receiver. Both handoffs are required. The single editable reward defaults to 850 credits, the existing Low Quay to High Quay freight rate. The deliveries grant no faction standing, allegiance or unlocks.
+
+Nia uses the supplied Meshy character and the existing Waiting pose from the Plug & Play rehearsal. Her game pack is distributed through the private model repository and sealed asset pipeline. The solar and greenhouse crews use the mechanic model. The Communion receiver uses the male Communion worker with a fitted cybernetic optic.

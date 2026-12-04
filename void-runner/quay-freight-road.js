@@ -73,6 +73,7 @@
   const i=segmentAt(x),a=stations[i],b=stations[i+1],dx=b.x-a.x,dz=b.z-a.z,s=metresAt(x,z,i);
   return s>= (id===WEST?CHECK-32:0)+r&&s<= (id===WEST?LENGTH:CHECK+32)-r&&Math.abs((x-a.x)*dz-(z-a.z)*dx)/STEP<=HALF-r-.25;
  }
+ const story=typeof module!=='undefined'&&module.exports?require('./quay-story-freight.js'):root.VoidQuayStoryFreight;
  const spot=(id,x,z,yaw)=>({id,x,z,yaw});
  const parked=[-21,-7,7].map((z,i)=>spot('carrier-'+(i+1),-9,z,-Math.PI/2));
  const highRig=HQ.carrierBay(highlands);
@@ -92,7 +93,7 @@
  const docks={
   [LOT]:{site:'low',bay:{x:5,z:20}},
   [north.sector]:{site:'farm',bay:north.at(farms.arrival+242,44)},
-  [highlands.warehouse]:{site:'high',bay:highlands.at(highlands.end-54,12),worker:highlands.at(highlands.end-74,40)}
+  [highlands.warehouse]:{site:'high',bay:highlands.at(highlands.end-54,12),worker:highlands.at(highlands.end-74,40),receiver:highlands.at(highlands.end-62,36)}
  };
  function layout(id){
   if(id===HQ.city||id===HQ.security)return HQ.layout(id,highlands,railway);
@@ -129,6 +130,7 @@
   if(dock){
    const {site:depotKey,bay,worker}=dock,y=id===north.sector?farms.landY:0;
    interactions.push({id:'manifest-'+depotKey,action:'quay-manifest',site:depotKey,label:depotKey==='farm'?'GREENHOUSE PRODUCE LOADING':'FREIGHT DISPATCH & RECEIVING',position:[bay.x+6,y+1.25,bay.z],range:3.5});
+   for(const p of story.receivers(depotKey,bay,dock.receiver))interactions.push({id:p.id,character:p.id,action:'quay-story-receiver',label:p.label,position:[p.x,y+1.6,p.z],range:3});
    if(worker){
     interactions.push({id:'vanta-rose-dispatch',action:'quay-manifest',site:'high',worker:true,label:'SPEAK TO VANTA ROSE · FREIGHT DISPATCH',position:[worker.x,1.5,worker.z-1.2],range:3});
     solids.push(block('vanta-rose',worker.x,worker.z,.6,.6));
@@ -149,6 +151,10 @@
  const api={get railDestination(){return journey?.next||'Low Quay';},railway,north,farms,highlands,docks,returning,branches,sectorIds,atInspection,LOT,WEST,HUB,LENGTH,CHECK,stations,road,markerStations,nextMarker,metresAt,starVisibility,deck,layout,entrance,depot,hubDoor,gate,end};
  if(typeof module!=='undefined'&&module.exports){module.exports=api;return;}
  api.enterWestGate=walker=>{
+  const V=root.VoidVehicle;
+  if(!transit&&V?.driving&&V.fleet.some(r=>r.key===story.rig&&r.state===V.vehicle)&&['driving','electronics'].includes(story.stage(state))&&V.vehicle.x<-133&&Math.abs(V.vehicle.z-360)<6){
+   void pass({...entrance,axis:{dx:-1,dz:0},spawn:[19,1.7,0]});return;
+  }
   if(!transit&&!root.VoidVehicle?.driving&&walker.x<=-137&&walker.x>-139.6&&Math.abs(walker.z-360)<3.6)void pass(entrance);
  };
  root.VoidQuayFreight=api;
@@ -198,7 +204,7 @@
  let pending=null,transit=false;
  function capture(id){
   const V=root.VoidVehicle;if(V?.location!==id)return;
-  stay.set(id,V.fleet.map(r=>spot(r.key,r.state.x,r.state.z,r.state.yaw)));
+  stay.set(id,V.fleet.filter(r=>r.key!==story.rig).map(r=>spot(r.key,r.state.x,r.state.z,r.state.yaw)));
  }
  async function pass(item){
   if(transit||VoidGraphics.busy)return;
@@ -211,11 +217,14 @@
    const {dx,dz}=item.axis;
    const lateral=Math.max(-6,Math.min(6,(driver.state.x-item.position[0])*dz-(driver.state.z-item.position[2])*dx));
    dest=spot(driver.key,item.spawn[0]+dz*lateral,item.spawn[2]-dx*lateral,driver.state.yaw);
-   stay.set(from,stay.get(from).filter(s=>s.id!==driver.key));stay.get(item.to).push(dest);pending=driver.key;
+   if(driver.key===story.rig)story.put(state,item.to,dest);
+   else{stay.set(from,stay.get(from).filter(s=>s.id!==driver.key));stay.get(item.to).push(dest);}
+   pending=driver.key;
   }
   try{await enterWalking(item.to,{spawn:item.spawn,yaw:item.yaw});}
   finally{
-   if(dest&&walkingLocation?.id!==item.to){stay.set(item.to,stay.get(item.to).filter(s=>s!==dest));stay.get(from).push(spot(driver.key,driver.state.x,driver.state.z,driver.state.yaw));pending=null;}
+   if(dest&&driver.key===story.rig){if(walkingLocation?.id!==item.to){story.put(state,from,driver.state);pending=null;}save();}
+   else if(dest&&walkingLocation?.id!==item.to){stay.set(item.to,stay.get(item.to).filter(s=>s!==dest));stay.get(from).push(spot(driver.key,driver.state.x,driver.state.z,driver.state.yaw));pending=null;}
    if(dest&&walkingLocation?.id===item.to&&state.story?.flags?.quayCargoRig===driver.key){
     state.story.flags.quayCargoPark=parkRecord(item.to,dest);save();
    }
@@ -237,12 +246,17 @@
    stay.get(id).push(spot(f.quayCargoRig,x,z,yaw));
   }catch{}
  }
+ api.deliverySite=()=>{
+  const V=root.VoidVehicle,id=V?.location,dock=docks[id];if(!dock||V.driving)return '';
+  const r=V.fleet.find(r=>r.key===story.rig);return r&&Math.abs(r.state.x-dock.bay.x)<=5&&Math.abs(r.state.z-dock.bay.z)<=8?dock.site:'';
+ };
+ VoidInteractions.register('quay-story-receiver',({resume})=>resume());
  VoidInteractions.register('quay-manifest',({item,state,resume,save})=>{
   const jobs=root.VoidQuayJobs,f=state.story.flags,job=jobs.routes[f.quayManifest];
   const id=walkingLocation.id,dock=docks[id],site=dock.site,V=root.VoidVehicle;
   function rigAtBay(){
    if(V.location!==id||V.driving)return null;
-   const near=V.fleet.filter(r=>Math.abs(r.state.x-dock.bay.x)<=5&&Math.abs(r.state.z-dock.bay.z)<=8);
+   const near=V.fleet.filter(r=>r.key!==story.rig&&Math.abs(r.state.x-dock.bay.x)<=5&&Math.abs(r.state.z-dock.bay.z)<=8);
    const r=f.quayCargoRig?near.find(r=>r.key===f.quayCargoRig):near[0];
    return r?{key:r.key,park:parkRecord(id,r.state)}:null;
   }
@@ -320,7 +334,8 @@
   if(id!==HUB){
    restoreCargo();
    const long=trailerSpec();
-   V.configure(id,{groundHeight:id===north.sector?farms.groundHeight:undefined,spots:stay.get(id).map(s=>({...s,model:R.RIG_MODEL,spec:long,decorate:graphics.trailer})),inBounds:(x,z,r)=>deck(id,x,z,r)});
+   const savedRig=story.parked(state),storySpot=savedRig?.id===id&&['driving','electronics'].includes(story.stage(state))?[{...savedRig,id:story.rig,model:R.RIG_MODEL,spec:long,decorate:made=>story.deck(scene,made.root,state)}]:[];
+   V.configure(id,{extraSpots:()=>storySpot,groundHeight:id===north.sector?farms.groundHeight:undefined,spots:stay.get(id).map(s=>({...s,model:R.RIG_MODEL,spec:long,decorate:graphics.trailer})),inBounds:(x,z,r)=>deck(id,x,z,r)});
   }
   return {dispose(){if(id===highlands.island&&cast)resetFishing(cast.item);graphics.dispose();},tick(){
    if(cast&&id===highlands.island){const elapsed=performance.now()-cast.bite;cast.item.label=elapsed<0?'LINE CAST · WAIT FOR A BITE':elapsed<3900?'BITE! REEL IN':'RETRIEVE YOUR LINE';}
