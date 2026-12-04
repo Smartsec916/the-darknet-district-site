@@ -227,8 +227,8 @@
   if(mode==='road-taxi'){let pad=null;try{pad=[...(navigator.getGamepads?.()||[])].find(p=>p&&p.connected!==false);}catch{}const a=!!pad?.buttons?.[0]?.pressed;if(a&&!prevA&&world?.job?.cab?.phase==='arrived')exit();prevA=a;if(pad)look.yaw=Math.max(-1.5,Math.min(1.5,look.yaw+(pad.axes?.[2]||0)*dt*1.6));}
   syncBoard();paint(dt,performance.now()/1000);
   const st=status();
-  if(st&&st.canCancel&&mode==='walking'){chip.hidden=false;chip.querySelector('span').textContent='STREET TAXI · '+st.label.toUpperCase()+' · '+VoidUnits.fmtDist(st.distance).toUpperCase();}
-  else chip.hidden=true;
+  if(st&&st.canCancel&&mode==='walking'){setHudHidden(chip,false);setHudText(chip.querySelector('span'),'STREET TAXI · '+st.label.toUpperCase()+' · '+VoidUnits.fmtDist(st.distance).toUpperCase());}
+  else setHudHidden(chip,true);
  };
  const taxiDraw=draw;draw=function(){taxiDraw();
   if(mode!=='road-taxi'||!world?.job||world.job.released)return;

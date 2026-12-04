@@ -1,5 +1,13 @@
 # The Darknet District — current AI handoff
 
+## 4 Dec 2026 — Model arrival lighting and walking HUD
+
+The pinned Babylon glTF loader honors the scene light budget set by VoidAssets before assigning material light slots. Keep this small change when updating the vendor loader. The Babylon import regression test exercises the real loader on scenes with and without the eight-slot cap.
+
+During a Medium Chromium model-arrival probe, all 465 sampled NeoChinatown materials and all 386 sampled Low Quay materials stayed at eight slots. The same probe on the earlier build recorded thousands of slot changes during overlapping imports. A fixed 13-light scene with glow and an imported District chair produced pixel-identical frames. The walking HUD now commits the final caption after all update handlers run and skips repeated text, markup, visibility, and interaction-button writes.
+
+The Low Quay hierarchy warning came from the service counter. Mount the imported hierarchy in the scene before parenting its roots to the room anchor.
+
 ## 4 Dec 2026 — Catalog retries and loading performance
 
 The transition veil captures the outgoing canvas just before the first loading frame. Catalog GETs retry when a response body times out or the connection drops. The normal npm test command now fetches missing public crowd fixtures and verifies their hashes.

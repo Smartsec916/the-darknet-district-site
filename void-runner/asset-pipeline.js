@@ -106,6 +106,8 @@
   }
   // Loads and validates a model into a container the caller owns (not tracked or released here).
   async function loadContainer(def, scene, task, id = def.src) {
+    // The bundled glTF loader applies our final light budget before it dirties scene materials.
+    scene.voidModelLightLimit = 8;
     const url = new URL(def.src, base);
     const packed = url.pathname.endsWith('.vrpak');
     if (url.origin !== location.origin || !(packed || url.pathname.endsWith('.glb'))) throw Error('Model must be a locally hosted GLB.');
@@ -138,11 +140,8 @@
       ? await BABYLON.SceneLoader.LoadAssetContainerAsync('', new Uint8Array(prepared), scene, null, '.glb')
       : await BABYLON.SceneLoader.LoadAssetContainerAsync(url.href.slice(0, url.href.lastIndexOf('/') + 1), url.href.slice(url.href.lastIndexOf('/') + 1), scene);
     if(task?.signal.aborted){container.dispose();task.check();}
-    // When a model finishes loading, the glTF loader raises every material in the scene to one light slot per
-    // light in the scene. Busy scenes (NeoChinatown has 14) then need more uniform buffers than many GPUs allow
-    // (12 on ANGLE/D3D11): shaders fail to compile and models and walls silently stop drawing. Put them back
-    // within eight lights, the most any scene here is built for (Meridian).
-    for(const m of [...container.materials,...scene.materials])if(m.maxSimultaneousLights>8)m.maxSimultaneousLights=8;
+    // Container-owned materials may sit outside scene.materials. Also cover a previously cached loader.
+    for(const m of [...container.materials,...scene.materials])if(m.maxSimultaneousLights>scene.voidModelLightLimit)m.maxSimultaneousLights=scene.voidModelLightLimit;
     // Character models get their edge light now, before any of their materials is prepared (character-finish.js): a material's plugins must be in place first.
     try{globalThis.VoidCharacterFinish?.applyContainer?.(id,container);}catch(error){console.warn('[VOID//RUNNER character finish]',error);}
     trimLeadIn(container);

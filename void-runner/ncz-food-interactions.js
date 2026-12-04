@@ -12,7 +12,7 @@
   announce('You sit at '+F.STANDS[item.quarter].name+'. E or Space to stand.');
  });
  const previousUpdate=update;
- update=function(dt){if(mode!=='food-seated')return previousUpdate(dt);time+=dt;VoidAudio.tick(dt);$('walking-caption').textContent=F.STANDS[seated.quarter].name.toUpperCase();$('walking-interact').textContent='[E] STAND UP';$('walking-interact').disabled=false;};
+ update=function(dt){if(mode!=='food-seated')return previousUpdate(dt);time+=dt;VoidAudio.tick(dt);walkingCaption=F.STANDS[seated.quarter].name.toUpperCase();const prompt=$('walking-interact');setHudText(prompt,'[E] STAND UP');if(prompt.disabled)prompt.disabled=false;};
  const previousDraw=draw;
  draw=function(){if(mode!=='food-seated')return previousDraw();mode='walking';try{previousDraw();}finally{mode='food-seated';}};
  addEventListener('keydown',e=>{if(mode!=='food-seated'||VoidInputState.current.shortcuts!=='seat'||!['KeyE','Space','Escape'].includes(e.code))return;e.preventDefault();e.stopImmediatePropagation();stand();},true);

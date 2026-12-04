@@ -7,8 +7,9 @@ export async function mountBar(B, scene, parent, venue, x, y, z) {
   anchor.parent = parent;
   anchor.position.set(x, y, z);
   anchor.rotation.y = Math.PI;
+  // Babylon validates the imported hierarchy before its roots join the room.
+  container.addAllToScene();
   for (const node of container.rootNodes) node.parent = anchor;
   for (const mesh of container.meshes) mesh.isPickable = false;
-  container.addAllToScene();
   parent.onDisposeObservable.addOnce(() => container.dispose());
 }
