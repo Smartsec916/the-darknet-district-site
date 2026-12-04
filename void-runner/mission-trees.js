@@ -52,7 +52,7 @@
   {file:'void-runner/hangar.js',title:'Rook’s missile launcher voucher',from:'const rookMissileLine',to:'\n',at:[['combat-qualification','offer']]}];
  const FILES=[...new Set(SCENES.map(s=>s.file))];
  // Scripts whose lines are shown through talk() → renderLine(), so live-content.js can put an edited line over them at play time. Lines elsewhere need a code change.
- const TALK_FILES=['void-runner/admin-warflying.js','void-runner/faction-scenes.js','void-runner/homeworld-scenes.js','void-runner/prologue-integration.js','void-runner/scenes.js','void-runner/world-integration.js','void-runner/hangar.js','void-runner/story-content.js','void-runner/milked.js'];
+ const TALK_FILES=['void-runner/sable-volt.js','void-runner/dax.js','void-runner/admin-warflying.js','void-runner/faction-scenes.js','void-runner/homeworld-scenes.js','void-runner/prologue-integration.js','void-runner/scenes.js','void-runner/world-integration.js','void-runner/hangar.js','void-runner/story-content.js','void-runner/milked.js'];
  /* The engine a re-voiced line goes through, per character. Default: Kokoro through tools/audio/generate.py --from-queue with the character's registered approved voice.
     Admin: ElevenLabs "Bill Adams" (the voice of his ElevenLabs lines in assets/audio/voice/extra/manifest.json). Nothing is generated from the editor; ElevenLabs re-voicing waits for the owner's approval. */
  const VOICE_ENGINES={
@@ -113,6 +113,13 @@
   const npcName=id=>id==='player'?'You (the player)':reg[id]?reg[id].displayName:labels[id]||id;
   const line=(who,text,extra)=>{const id=canon(who);const l={id:'L-'+id+'-'+hash(id+'|'+text),ref:id+'|'+text,who:id,name:npcName(id),text,recorded:recorded.has(id+'|'+text),clip:clipOf(id,text),voice:reg[id]?{voice:reg[id].voice,status:reg[id].status}:null,engine:engineOf(id),...extra};l.adapter=l.kind==='beginner'||l.kind==='design'?'records':TALK_FILES.includes(l.source)?'talk':'code-change';return l;};
   const trees=[],extraLines=[];
+  for(const [topic,texts] of Object.entries(src.sable?.socialLines||{}))for(const text of texts){
+   extraLines.push(line('sable-volt',text,{kind:'outside',source:'void-runner/sable-volt.js',editable:'local',group:src.sable.groups[topic]}));
+  }
+  for(const [topic,texts] of Object.entries(src.dax?.socialLines||{}))for(const text of texts){
+   const group=src.dax.socialTopics[topic]||(topic==='greeting'?'Initial greetings':'Ending the conversation');
+   extraLines.push(line('Dax',text,{kind:'outside',source:'void-runner/dax.js',editable:'local',group}));
+  }
   if(src.adminWarFlying){
    const topics={'First conversation':src.adminWarFlying.primary,...src.adminWarFlying.pools};
    for(const [topic,texts] of Object.entries(topics))for(const text of texts)extraLines.push(line('admin',text,{kind:'outside',source:'void-runner/admin-warflying.js',editable:'local',group:'WarFlying · '+topic}));

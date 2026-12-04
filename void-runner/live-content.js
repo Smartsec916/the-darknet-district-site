@@ -208,6 +208,11 @@
       {label:follow.decline,run:()=>{if(social.get(id)===offer)social.delete(id);close();}});
     }
    }
+   const companion=id==='dax'?root.VoidDax:id==='sable-volt'?root.VoidSableVolt:null;
+   if(companion?.socialize)choices.push({label:id==='dax'?'Talk with Dax':'Talk with Sable Volt',run:()=>{
+    if(offer&&social.get(id)===offer)social.delete(id);
+    companion.socialize();
+   }});
    if(choices.length&&typeof root.talkChoice==='function'){
     choices.push({label:'LEAVE',leave:true,run:()=>{if(offer&&social.get(id)===offer)social.delete(id);close();}});
     return root.talkChoice(lines,choices,'');
