@@ -825,6 +825,14 @@
    return {figure,route,index:0,clip:null,delay:spice ? .48 : 0,pace,phase:spice ? .43 : 0};
   });
   let last=performance.now(),waiting=false,nextReminder=0,lastTarget=followPlayer?{x:walker.x,z:walker.z}:null;
+  const guest=visit&&location.planet==='low-quay'&&!run.cherryChecked?root.VoidCherryByte?.live?.begin(run):null;
+  if(visit&&location.planet==='low-quay')run.cherryChecked=true;
+  async function hearGuest(line,actor){
+   run.signal.throwIfAborted();announce((line.speaker==='cherry-byte'?'Cherry Byte':run.cast.get(line.speaker)?.name||line.speaker)+' · '+line.text);
+   const bus=root.VoidAudio?.bus('voice');if(!bus||!root.VoidVoiceClips?.has(line.speaker,line.text)){await delay(Math.max(1500,line.text.length*48),run.signal);return;}
+   const out=root.VoidAudio.worldOutput?.(bus.node,actor),cancel=()=>root.VoidVoiceClips.cancel();run.signal.addEventListener('abort',cancel,{once:true});
+   try{await root.VoidVoiceClips.speak({characterId:line.speaker,text:line.text,actor,bus:out?.node||bus.node});}finally{run.signal.removeEventListener('abort',cancel);out?.dispose();}
+  }
   let reminders=[];
   while(plans.some(plan=>plan.index<plan.route.length)){
    run.signal.throwIfAborted();
@@ -841,6 +849,7 @@
     }
     lastTarget={x:walker.x,z:walker.z};
    }
+   if(guest)await guest.tick(dt,async()=>await prompt(run,'Invite Cherry Byte along?',['Invite Cherry','Maybe another time'])==='Invite Cherry',hearGuest);
    if(visit){
     const gap=Math.max(...figures.map(({parent})=>Math.hypot(parent.position.x-walker.x,parent.position.z-walker.z)));
     waiting=gap>(waiting?visit.resumeDistance:visit.waitDistance);
@@ -878,6 +887,7 @@
    }
    await delay(25,run.signal);
   }
+  guest?.stop();
   for(const {figure,clip} of plans)if(clip){if(figure.idle)play(figure,figure.idle);else clip.pause();}
  }
  async function visitCastHome(run,visit){
@@ -1588,7 +1598,7 @@
      for(const g of incoming)if(previous.get(g.id)!==JSON.stringify([g.conditions,g.playtest,g.enabled])){
       nextCheck.delete(g.id);nextCheck.delete(g.id+'/retry');results.delete(g.id);
      }
-     catalog=incoming;catalogError='';if(root.VoidTeaDuo?.nearby)applyRoom(incoming);
+     catalog=incoming;catalogError='';root.VoidCherryByte?.configure(incoming.find(g=>g.id==='cherry-byte')||null);if(root.VoidTeaDuo?.nearby)applyRoom(incoming);
     }catch(e){refreshAt=now+5000;catalogError='Catalog refresh failed: '+e.message;throw e;}
     if(catalog.some(g=>g.id==='street-tacos'&&g.nodes.some(n=>n.gathering&&!n.gathering.spectator))){
      const response=await fetch('void-runner/chance-encounter-street-tacos.json');
@@ -1596,7 +1606,7 @@
     }
    }
    for(const graph of catalog||[]){
-    if(graph.id==='tea-duo')continue; // The room controller shares its elected guest and seats with spectators.
+    if(graph.id==='tea-duo'||graph.id==='cherry-byte')continue; // Resident controllers own these actors and triggers.
     if(!current())return;
     const c=graph.conditions,p=graph.playtest;
     const trigger=c.startTrigger||{},visit=root.VoidChanceEncounter.isVisitTrigger(trigger.kind);

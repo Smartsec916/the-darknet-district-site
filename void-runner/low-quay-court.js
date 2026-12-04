@@ -823,9 +823,10 @@
   const steamTex=tex('court-steam',64,64,(g,w,h)=>{const gr=g.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(200,170,190,.32)');gr.addColorStop(1,'rgba(200,170,190,0)');g.fillStyle=gr;g.fillRect(0,0,w,h);},true),steamM=sprite('court-steam',steamTex,false);steamM.alpha=.8;
   const puffs=[];if(!low)STALLS.forEach((st,i)=>{const cx=st.x+Math.cos(st.yaw)*st.prepX+Math.sin(st.yaw)*.15,cz=st.z-Math.sin(st.yaw)*st.prepX+Math.cos(st.yaw)*.15;for(let k=0;k<3;k++){const p=B.MeshBuilder.CreatePlane('lq-court-steam',{size:.9},scene);p.material=steamM;p.billboardMode=B.Mesh.BILLBOARDMODE_ALL;p.parent=parent;p.isPickable=false;owned.push(p);puffs.push({p,x:cx,z:cz,ph:k/3+i*.13});}});
   S.done('court-static').forEach(m=>{m.isVisible=true;});   // the merged static parts are drawn (kits are hidden instancing sources)
+  const cherry=root.VoidCherryByte?.create(c,api);
   const seating=Seating(),diners=stageDiners(c,seating),cooks=stageCooks(c),dancers=stageWindowDancers(c),visitors=stageVisitors(c),patrons=stagePatrons(c,seating,()=>visitors.people);
   // api.live: the court that is running now (who sits where, where the patrons and visitors are): for checks and tests
-  return api.live={seating,get patrons(){return patrons.people;},get visitors(){return visitors.people;},tick(time,walker){diners.tick(time,walker);cooks.tick(time,walker);dancers.tick(walker);visitors.tick(time,walker);patrons.tick(time,walker);const t=time||0;for(const f of puffs){const u=(t*.25+f.ph)%1;f.p.position.set(f.x+Math.sin(u*6+f.ph*9)*.15,Y+1.3+u*2.2,f.z);f.p.scaling.setAll(.6+u*1.6);f.p.visibility=Math.sin(u*P)*.9;}},dispose(){diners.dispose();cooks.dispose();visitors.dispose();dancers.dispose();patrons.dispose();}};
+  return api.live={seating,get patrons(){return patrons.people;},get visitors(){return visitors.people;},tick(time,walker){cherry?.tick(time,walker);diners.tick(time,walker);cooks.tick(time,walker);dancers.tick(walker);visitors.tick(time,walker);patrons.tick(time,walker);const t=time||0;for(const f of puffs){const u=(t*.25+f.ph)%1;f.p.position.set(f.x+Math.sin(u*6+f.ph*9)*.15,Y+1.3+u*2.2,f.z);f.p.scaling.setAll(.6+u*1.6);f.p.visibility=Math.sin(u*P)*.9;}},dispose(){cherry?.dispose();diners.dispose();cooks.dispose();visitors.dispose();dancers.dispose();patrons.dispose();}};
  };
  root.VoidLowQuayCourt=api;
 })(globalThis);

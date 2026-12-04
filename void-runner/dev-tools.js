@@ -1,6 +1,16 @@
 /* UI visibility is not authorization: every private read/write is verified by the API. */
 // What each balance value does, in plain words, grouped as the game uses them (the owner, 2026-10-24).
 const balanceHelp={
+ 'Cherry Byte':{
+  cherryInterest:["Interest","Cherry Byte social behavior setting."],
+  cherryObserveMin:["Observe Min","Cherry Byte social behavior setting."],
+  cherryObserveMax:["Observe Max","Cherry Byte social behavior setting."],
+  cherryFollowDistance:["Follow Distance","Cherry Byte social behavior setting."],
+  cherryFollowSeconds:["Follow Seconds","Cherry Byte social behavior setting."],
+  cherryCooldown:["Cooldown","Cherry Byte social behavior setting."],
+  cherryGesture:["Gesture","Cherry Byte social behavior setting."],
+  cherryGestureCooldown:["Gesture Cooldown","Cherry Byte social behavior setting."],
+ },
  'Wandering monk invitations':{
   monkInviteReturning:['Include lines for players who have visited Zen Zephyr','0 disables this option. 1 enables it.'],
   monkInviteGesture:['Play the existing talk gesture during an invitation','0 disables this option. 1 enables it.'],

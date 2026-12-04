@@ -57,6 +57,7 @@
     Admin: ElevenLabs "Bill Adams" (the voice of his ElevenLabs lines in assets/audio/voice/extra/manifest.json). Nothing is generated from the editor; ElevenLabs re-voicing waits for the owner's approval. */
  const VOICE_ENGINES={
   "sable-volt": {"engine":"elevenlabs","voice":"Sable Volt","voiceId":"fWTJgtqoqr3AyAozLR5l","model":"eleven_v4","chosen":"Owner-selected on 2026-12-04"},
+  "cherry-byte":{"engine":"elevenlabs","voice":"Cherry Byte","voiceId":"VauuHHVJ128V83P2HpMn","model":"eleven_v4"},
   "wandering-monk": {"engine":"elevenlabs","voice":"Wandering monks","voiceId":"EoYHUKIP9BKe5HlobMOV","model":"eleven_v4"},
   "tao": {"engine":"elevenlabs","voice":"Tao","voiceId":"LpzVjXgTp0ChLsQpAT6Q","model":"eleven_v4","chosen":"Owner-selected on 2026-12-04"},
   sterling:{"engine":"elevenlabs","voice":"Giles - Aristocratic British Narrator","voiceId":"Qnp3tqhQHIbPOCt45v0T","model":"eleven_v4"},
@@ -116,6 +117,7 @@
   const npcName=id=>id==='player'?'You (the player)':reg[id]?reg[id].displayName:labels[id]||id;
   const line=(who,text,extra)=>{const id=canon(who);const l={id:'L-'+id+'-'+hash(id+'|'+text),ref:id+'|'+text,who:id,name:npcName(id),text,recorded:recorded.has(id+'|'+text),clip:clipOf(id,text),voice:reg[id]?{voice:reg[id].voice,status:reg[id].status}:null,engine:engineOf(id),...extra};l.adapter=l.kind==='beginner'||l.kind==='design'?'records':TALK_FILES.includes(l.source)?'talk':'code-change';return l;};
   const trees=[],extraLines=[];
+  for(const group of src.cherryGroups||[])for(const l of group.lines)extraLines.push(line(l.speaker,l.text,{kind:'outside',source:'void-runner/cherry-byte.js',editable:'local',group:group.stage}));
   for(const group of src.monkGroups||[])for(const l of group.lines)extraLines.push(line('wandering-monk',l.text,{kind:'outside',source:'void-runner/monk-invitations.js',editable:'local',group:group.stage}));
   for(const [topic,texts] of Object.entries(src.sable?.socialLines||{}))for(const text of texts){
    extraLines.push(line('sable-volt',text,{kind:'outside',source:'void-runner/sable-volt.js',editable:'local',group:src.sable.groups[topic]}));
