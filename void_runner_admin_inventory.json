@@ -76736,7 +76736,7 @@
       "spawn"
     ]
   },
-  "revision": "0515f5f2858eed3d",
+  "revision": "5db8191be8e09be9",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -99938,7 +99938,7 @@
     "void-runner/cockpit-3d.js": "8c9051386e68dc866dd3e2f22bc1266611f41c00b311270a8e5e175001aad711",
     "void-runner/cockpit-math.js": "a63faf598eaf23722d22658ca22b5da5b16f0044437ac5277d34d42d1cbf0461",
     "void-runner/cockpit-overlay.js": "694bce4b45adb528d561cd0006cd9dc4d49e217a134f96bb1559bd56cc8e8bf9",
-    "void-runner/cockpit.js": "3a8752329e7045ae11cfa1cbee6ef5e5d5f18c6ca0f821d0361d646cf1c97271",
+    "void-runner/cockpit.js": "97e2387ed1c78cb29562d1265a829c0ad88a55c57e72c315b0c1551d2f845eae",
     "void-runner/combat-effects.js": "23d02e9aa41175200267e38701d8c47a60c4728743706a8edbce80d55f275064",
     "void-runner/combat.js": "b420cdaa23b39988fde879cc27905b2ebf05c2f94590fd708f3beda0726e3c8f",
     "void-runner/comms.js": "cbef139730e1769ad261ab1273b20ea9fde19d619004027543ef8f2c9145ee15",
