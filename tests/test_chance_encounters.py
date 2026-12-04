@@ -68,6 +68,27 @@ class ChanceTests(unittest.TestCase):
         self.assertGreater(updated['revision'], updated['liveRevision'])
         self.assertEqual(encounters.upgrade_no_strings_linger(self.db), updated)
 
+    def test_no_strings_first_eligible_visit_per_player_then_repeat_odds(self):
+        graph = encounters.cast_seed('no-strings')
+        self.db.data[encounters.refs(self.db).document('no-strings').key] = {'live':graph}
+        pos = dict(scene='sacramento', area='street', quarter='oldtown', x=38.5, z=-58.5)
+        body = dict(id='no-strings', position=pos)
+        for uid in ('new-player', 'previously-missed'):
+            ref = self.db.collection('vr_encounter_runs').document(items._tag(uid+'/no-strings'))
+            if uid == 'previously-missed':
+                self.db.data[ref.key] = {'next':500}
+            with patch.object(encounters.time, 'time', return_value=1000), patch.object(encounters.secrets, 'randbelow', return_value=999999):
+                self.assertFalse(encounters.opportunity(self.db, uid, dict(body, position=dict(pos, x=500))).get('rolled'))
+                self.assertEqual(encounters.opportunity(self.db, uid, body, inspect_only=True)['chance'], 100)
+                first = encounters.opportunity(self.db, uid, body)
+                self.assertTrue(first['active'])
+                self.assertEqual(encounters.opportunity(self.db, uid, body)['run'], first['run'])
+                encounters.outcome(self.db, uid, dict(id='no-strings', run=first['run'], outcome='end'))
+            for now, roll, expected in [(1010, 500000, False), (1020, 499999, True)]:
+                with patch.object(encounters.time, 'time', return_value=now), patch.object(encounters.secrets, 'randbelow', return_value=roll):
+                    self.assertEqual(encounters.opportunity(self.db, uid, body, inspect_only=True)['chance'], 50)
+                    self.assertEqual(encounters.opportunity(self.db, uid, body)['active'], expected)
+
     def test_no_strings_decline_allows_exactly_one_eligible_roll(self):
         pos = dict(scene='sacramento', area='street', quarter='oldtown', x=38.5, z=-58.5)
         body = dict(id='no-strings', position=pos)
