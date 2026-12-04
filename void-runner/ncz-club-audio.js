@@ -94,9 +94,9 @@
   }
   function advance(){
    const url=rotation[nextCut];nextCut=(nextCut+1)%rotation.length;
-   return cue({url},true);
+   return cue({url});
   }
-  async function cue(track,regular=false){
+  async function cue(track){
    const run=++serial;
    release(pending);pending=null;
    let deck;
@@ -112,7 +112,7 @@
     if(closed||run!==serial)return false;
     if(paused)audio.pause();
     const old=active;active=deck;pending=null;failures=0;
-    const now=ctx.currentTime;volume.linearRampToValueAtTime(1,now+(old?2:.25));
+    const now=ctx.currentTime;volume.setValueAtTime(0,now);volume.linearRampToValueAtTime(1,now+(old?2:.25));
     if(old){
      old.audio.onended=old.audio.onerror=null;
      const gain=old.link.gain.gain;gain.cancelScheduledValues(now);gain.setValueAtTime(gain.value,now);gain.linearRampToValueAtTime(0,now+2);
@@ -128,7 +128,7 @@
    }
   }
   advance();
-  return {request:cue,get suspended(){return paused;},suspend(){if(paused)return;paused=true;for(const d of playing)d.audio.pause();},
+  return {request:cue,get suspended(){return paused;},suspend(){if(paused)return;paused=true;for(const d of playing)if(d!==pending)d.audio.pause();},
    resume(){if(!paused)return;paused=false;active?.audio.play().catch(()=>{});},
    dispose(){closed=true;++serial;for(const d of playing)release(d);}};
  }

@@ -219,7 +219,7 @@
     // The District interior, including the Sleeping Pod room and its music screens, keeps the previous grade.
     const outsideLook={exposure:1.18,contrast:1.12},insideLook={exposure:1.3,contrast:1.18};
     function applyLook(insideDistrict){const L=insideDistrict?insideLook:outsideLook;if(ip.exposure!==L.exposure)ip.exposure=L.exposure;if(ip.contrast!==L.contrast)ip.contrast=L.contrast;}
-    applyLook(true);scene.environmentIntensity=Math.min(previous.env??1,.3);
+    applyLook(area!=='street');scene.environmentIntensity=Math.min(previous.env??1,.3);
     const sun=scene.getLightByName('sun'),ambient=scene.getLightByName('ambient');const lightState={sun:sun?.intensity,ambient:ambient?.intensity,diffuse:ambient?.diffuse?.clone(),ground:ambient?.groundColor?.clone()};
     // Outdoors: a dim teal sky light. Inside the District the original warm level returns (see tick).
     const outdoor={intensity:low?.6:.5,diffuse:new B.Color3(.42,.62,.72),ground:new B.Color3(.12,.07,.16)},indoor={intensity:.8,diffuse:lightState.diffuse,ground:lightState.ground},clubSky={intensity:1.7,diffuse:new B.Color3(.72,.5,.95),ground:new B.Color3(.3,.12,.42)};
