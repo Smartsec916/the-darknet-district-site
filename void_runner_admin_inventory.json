@@ -76736,7 +76736,7 @@
       "spawn"
     ]
   },
-  "revision": "d512422fce6e3e3b",
+  "revision": "6d3d663aee7dd73f",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -99891,7 +99891,7 @@
     "void-runner/ncz-nightclub.js": "807e929e881cb03bd23155d43e9c511694dc17e1115d0b927361ded40ffed00d",
     "void-runner/ncz-nightlife.js": "cbdf405a66688c0f67da12e4fa3d246de3fbbd35449768875ad36af6a6874987",
     "void-runner/ncz-npc-destination.js": "15eefc2cb496fc287ccc45869aec785dc3b8668568f86bbce49a67f340ee5f47",
-    "void-runner/ncz-npc-ownership.js": "ea4c1150e1e56498c74020a494d8dc3b98d96ae14c8617cbfe301a79638bd1df",
+    "void-runner/ncz-npc-ownership.js": "a050dd24341616c0f9a23fbfb4a7223cde35b67e3cbef8f1b4724555317ac381",
     "void-runner/ncz-outskirts-life.js": "6d7976ff5655a62ac39cca452661744c1a5c408c356f6a0a938216ed64dfdec9",
     "void-runner/ncz-quarters.js": "d24496bdbf4953c350bcbf3f1642df353782a26b5c562c97aae49ab065bcb45b",
     "void-runner/ncz-rooftop-signs.js": "c9f7ed074eec8ef818999e1e359a36d2378907fab0b57c9b0623575655f619f1",

@@ -797,15 +797,17 @@ def opportunity(db, uid, body, *, inspect_only=False, admin_session=False):
                 return {'active':False, 'reason':'The every-other-game-day limit applies.'}
         elif daily_limit and count >= daily_limit:
             return {'active':False, 'reason':'The daily encounter limit has been reached.'}
+        # A missed roll from an older release has no run ID. That player still gets Riva's introduction.
+        chance = 100 if identity == 'no-strings' and not record.get('run') else cond['chance']
         if inspect_only:
-            return {'active':False, 'eligible':True, 'reason':'Eligible for a percentage roll.', 'chance':cond['chance']}
+            return {'active':False, 'eligible':True, 'reason':'Eligible for a percentage roll.', 'chance':chance}
         record['next'] = now + cond['intervalSeconds']
         event_trigger = event is not None and trigger.get('kind') in ('near', 'place', 'leave', 'pod-exit')
         if event_trigger:
             record['recentStartEvents'] = [*record.get('recentStartEvents', [])[-31:], event['token']]
         if retry:
             record['retryPending'] = False
-        active = roll < cond['chance']
+        active = roll < chance
         if active:
             record.pop('drop',None)
             if identity == 'no-strings' and cond.get('repeatable') and not retry:

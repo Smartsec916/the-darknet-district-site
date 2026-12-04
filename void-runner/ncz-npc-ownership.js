@@ -1,5 +1,5 @@
 /* Local ownership/itinerary transaction foundation; not loaded by gameplay.
-   A trusted scene driver must integrate physical source retirement separately. */
+   The opt-in retirement transaction does not settle checkpoint recovery or activate gameplay. */
 (function(root){
  'use strict';
  const object=v=>!!v&&typeof v==='object';
@@ -22,14 +22,16 @@
    const k=key(expected.account,expected.actor);
    return !locked.has(k)&&rows.get(k)===expected&&rows.delete(k);
   }
-  function transfer(expected,{proof,receipt,source,mount,destinationIdentity}={},promote=false){
+  function transfer(expected,{proof,receipt,source,mount,destinationIdentity,sourceActors}={},promote=false,retire=false){
    if(!valid(expected))return null;
    const k=key(expected.account,expected.actor);
    if(locked.has(k)||rows.get(k)!==expected||!object(proof)||!object(receipt)||spent.has(receipt)||!object(destinationIdentity)||destinationIdentity===expected.identity||!object(mount)||mount===expected.controller)return null;
+   if(retire&&(!sourceActors||typeof sourceActors.retireSource!=='function'||typeof sourceActors.restoreSource!=='function'||typeof mount.observe!=='function'||typeof mount.close!=='function'))return null;
    locked.add(k);
    try{
     const p=proof,s=p.sourceScope;
     if(!s||!['account','session','generation','leg'].every(f=>s[f]===expected[f])||!id(s.link)||p.actor!==expected.actor||p.from!==expected.quarter||!id(p.to)||p.to===p.from||p.sourceIdentity!==expected.identity||p.sourceController!==expected.controller||!object(p.sourceLease)||expected.leg===Number.MAX_SAFE_INTEGER)return null;
+    if(retire&&(sourceActors.people?.get(expected.actor)?.node!==expected.identity||expected.identity.isEnabled?.()!==true))return null;
     if(source?.actorSourceReservationCurrent(p.sourceLease,p)!==true)return null;
     // Consume only through the trusted mount; an arbitrary position is not proof.
     // An attempted genuine receipt never becomes reusable on a later failure.
@@ -52,10 +54,35 @@
       return null;
      }
     }
+    if(retire){
+     // The promoted mount now has owner-scoped liveness. Keep the same
+     // actor lock while retiring the exact physical source and checking both registries.
+     let ticket=null,ok=false;
+     try{
+      ticket=sourceActors.retireSource(expected.actor,expected.identity,next);
+      const observed=mount.observe();
+      ok=object(ticket)&&!sourceActors.people.has(expected.actor)&&expected.identity.isEnabled?.()===false&&
+       observed?.identity===next.identity&&observed.quarter===next.quarter;
+     }catch{}
+     if(ok)return Object.freeze({status:'committed',owner:next,retirement:ticket});
+     // Revoke the provisional owner first. Do not reactivate the old actor
+     // unless the destination is confirmed closed. Surface ambiguous recovery.
+     rows.set(k,expected);
+     let closed=false,restored=false;
+     try{mount.close();closed=mount.observe()===null;}catch{}
+     if(closed){
+      try{
+       if(ticket)sourceActors.restoreSource(ticket,expected);
+       restored=sourceActors.people.get(expected.actor)?.node===expected.identity&&expected.identity.isEnabled?.()===true;
+      }catch{}
+     }
+     if(!closed||!restored)return Object.freeze({status:'recovery-required',owner:expected,retirement:ticket});
+     return null;
+    }
     return next;
    }catch{return null;}finally{locked.delete(k);}
   }
-  return Object.freeze({read,register,invalidate,transfer,transferAndPromote:(expected,args)=>transfer(expected,args,true)});
+  return Object.freeze({read,register,invalidate,transfer,transferAndPromote:(expected,args)=>transfer(expected,args,true),transferAndRetire:(expected,args)=>transfer(expected,args,true,true)});
  }
  const api={createOwnershipLedger};
  if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.VoidNpcOwnership=api;

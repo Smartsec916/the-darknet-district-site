@@ -29,3 +29,48 @@ test('throwing receipt adapter fails closed and leaves unrelated accounts untouc
 test('destination invalidation after consumption prevents publication',()=>{
  const f=fixture();f.args.mount.observeArrival=()=>null;assert.equal(f.commit(),null);assert.equal(f.ledger.read('pilot','iris'),f.owner);assert.equal(f.commit(),null);
 });
+
+function retiringFixture(){
+ const f=fixture(),node=f.owner.identity,people=new Map([['iris',{node}]]);
+ let enabled=true,closed=false,ticket={},refuse=false,loseDestination=false,restoreDenied=false,closeDenied=false;
+ node.isEnabled=()=>enabled;
+ const mount=f.args.mount;
+ mount.promoteOwner=owner=>f.ledger.read(owner.account,owner.actor)===owner;
+ mount.observe=()=>closed||loseDestination?null:{identity:f.args.destinationIdentity,quarter:'avenue',x:1,z:2};
+ mount.close=()=>{if(closeDenied)throw Error('close failure');closed=true;return true;};
+ f.args.sourceActors={people,retireSource:(id,identity,next)=>{
+  assert.equal(f.ledger.read('pilot','iris'),next);assert.equal(identity,node);
+  assert.equal(f.ledger.invalidate(next),false);
+  if(refuse)return null;
+  enabled=false;people.delete(id);return ticket;
+ },restoreSource:(t,owner)=>{
+  assert.equal(t,ticket);assert.equal(f.ledger.read('pilot','iris'),owner);
+  assert.equal(closed,true);if(restoreDenied)return false;
+  enabled=true;people.set('iris',{node});return true;
+ }};
+ return {...f,node,people,run:()=>f.ledger.transferAndRetire(f.owner,f.args),closed:()=>closed,
+  refuse:()=>refuse=true,lose:()=>loseDestination=true,denyRestore:()=>restoreDenied=true,denyClose:()=>closeDenied=true};
+}
+test('retirement transaction publishes only after the exact source becomes inactive',()=>{
+ const f=retiringFixture(),r=f.run();assert.equal(r.status,'committed');assert.equal(r.owner.leg,1);
+ assert.equal(f.ledger.read('pilot','iris'),r.owner);assert.equal(f.people.has('iris'),false);assert.equal(f.node.isEnabled(),false);
+ assert.equal(f.closed(),false);assert.equal(f.run(),null);
+});
+test('retirement refusal revokes the promoted destination and preserves the original source',()=>{
+ const f=retiringFixture();f.refuse();assert.equal(f.run(),null);assert.equal(f.closed(),true);
+ assert.equal(f.ledger.read('pilot','iris'),f.owner);assert.equal(f.people.get('iris').node,f.node);assert.equal(f.node.isEnabled(),true);
+ assert.equal(f.run(),null);
+});
+test('destination loss after retirement restores the exact original source and itinerary',()=>{
+ const f=retiringFixture();f.lose();assert.equal(f.run(),null);assert.equal(f.closed(),true);
+ assert.equal(f.ledger.read('pilot','iris'),f.owner);assert.equal(f.people.get('iris').node,f.node);assert.equal(f.node.isEnabled(),true);
+});
+test('unrestorable physical source is reported as recovery-required, never committed',()=>{
+ const f=retiringFixture();f.lose();f.denyRestore();const r=f.run();
+ assert.equal(r.status,'recovery-required');assert.equal(r.owner,f.owner);assert.ok(r.retirement);assert.equal(f.closed(),true);
+ assert.equal(f.node.isEnabled(),false);assert.equal(f.ledger.read('pilot','iris'),f.owner);
+});
+test('unconfirmed destination closure reports recovery-required without restoring an inactive source',()=>{
+ const f=retiringFixture();f.lose();f.denyClose();const r=f.run();
+ assert.equal(r.status,'recovery-required');assert.equal(f.node.isEnabled(),false);assert.equal(f.ledger.read('pilot','iris'),f.owner);
+});
