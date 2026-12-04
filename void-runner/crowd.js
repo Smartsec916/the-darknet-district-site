@@ -66,7 +66,7 @@
   'npc-executive':{n:4,sex:'f',roles:['corporate']},'npc-cook-old':{n:5,sex:'m',roles:['cook']},'npc-courier':{n:6,sex:'f',roles:['mixed','district','outskirts']},'npc-cook-f':{n:7,sex:'f',roles:['cook']},
   'npc-club-f':{n:8,sex:'f',roles:['club','drunk'],extra:['pickup','menu','menu-tap']},'npc-club-m':{n:9,sex:'m',roles:['club','drunk','district']},'npc-hacker':{n:10,sex:'m',roles:['mixed','club','district','drunk']},
   'npc-merc':{n:11,sex:'f',roles:['mixed','district']},'npc-veteran':{n:12,sex:'m',roles:['mixed','outskirts','drunk']},'npc-fixer':{n:13,sex:'m',roles:['mixed','district']},'npc-vendor':{n:14,sex:'f',roles:['vendor']},
-  'npc-student':{n:15,sex:'f',roles:['mixed','club','district']},'npc-tourist':{n:16,sex:'m',roles:['mixed']},'npc-medic':{n:17,sex:'f',roles:['mixed']},'npc-enforcer':{n:19,sex:'m',roles:['mixed','club','district','drunk']},
+  'npc-student':{n:15,sex:'f',roles:['mixed','club','district']},'npc-medic':{n:17,sex:'f',roles:['mixed']},'npc-enforcer':{n:19,sex:'m',roles:['mixed','club','district','drunk']},
   'npc-lookout':{n:20,sex:'f',roles:['mixed','club','district']},'npc-outskirts-f':{n:21,sex:'f',roles:['outskirts']},'npc-outskirts-m':{n:22,sex:'m',roles:['outskirts']},'npc-elder-f':{n:23,sex:'f',roles:['mixed','outskirts']},
   'npc-busker':{n:24,sex:'m',roles:['busker','drunk']},'npc-casual-f':{n:26,sex:'f',roles:['mixed','club','outskirts','creator']},'npc-casual-m':{n:27,sex:'m',roles:['mixed','outskirts','creator']},
   // The cyberpunk figures (19 Nov 2026, docs/development/NPC_UPGRADE.md "The cyberpunk figures"): six more Meshy figures with visible cybernetics and layered techwear, also the creator's CYBERPUNK PRESETS.

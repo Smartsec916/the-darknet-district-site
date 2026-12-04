@@ -87,7 +87,7 @@
  const modelOf=a=>models().find(m=>m.asset===a)||null;
  /* The file the game loads for a model: a licensed one ships scrambled (.vrpak) where its licence asks for it (vr-companions.js says which). */
  function teaResident(asset){const duo=node?req('./tea-duo.js'):root.VoidTeaDuo;return Object.values(duo?.PEOPLE||{}).find(p=>p.model===asset);}
- function fileOf(asset){if(['npc-pixel','npc-neon','npc-riva-lux'].includes(asset))return 'assets/models/crowd/'+asset+'.vrpak';if(/^npc-upload-[a-f0-9]{32}$/.test(asset)||CROWD()?.prepared?.some(p=>p.asset===asset))return 'assets/models/crowd/'+asset+'.vrpak';const tea=teaResident(asset);if(tea)return tea.file;const C=COMP();const e=C&&C.list?C.list().find(x=>x&&x.model===asset&&x.file):null;if(e)return 'assets/models/crowd/'+e.file;if(/^(studio-warrior|npc-dax)$/.test(asset))return 'assets/models/crowd/'+asset+'.vrpak';return 'assets/models/crowd/'+asset+'.glb';}
+ function fileOf(asset){if(asset==='npc-tourist')asset='npc-casual-m';if(['npc-pixel','npc-neon','npc-riva-lux'].includes(asset))return 'assets/models/crowd/'+asset+'.vrpak';if(/^npc-upload-[a-f0-9]{32}$/.test(asset)||CROWD()?.prepared?.some(p=>p.asset===asset))return 'assets/models/crowd/'+asset+'.vrpak';const tea=teaResident(asset);if(tea)return tea.file;const C=COMP();const e=C&&C.list?C.list().find(x=>x&&x.model===asset&&x.file):null;if(e)return 'assets/models/crowd/'+e.file;if(/^(studio-warrior|npc-dax)$/.test(asset))return 'assets/models/crowd/'+asset+'.vrpak';return 'assets/models/crowd/'+asset+'.glb';}
  /* Every item a giver can carry: personal gear, a hacking device when the game has one, ship modules and ship gear. show: how it is seen on them, or null (data only). */
  function items(){const out=new Map(),add=(id,name,kind)=>{if(typeof id==='string'&&/^[a-z][a-z0-9-]{0,40}$/.test(id)&&!out.has(id))out.set(id,{id,name:String(name||id),kind,show:SHOW[id]||null});};
   add('ward-pistol','Ward pistol (gun)','weapon');add('red-dot','Red-dot sight (pistol optic)','weapon part');
@@ -98,7 +98,7 @@
   return [...out.values()];}
  const ships=()=>Object.values((SHIPS()&&SHIPS().ships)||{}).map(s=>({id:s.id,name:s.name,premium:!!s.premium}));
  /* A character as it is stored and sent: known fields only, trimmed. */
- function clean(c){if(!c||typeof c!=='object')return null;const x={name:String(c.name||'').trim().slice(0,LIMIT.name),model:String(c.model||'')};if(typeof c.role==='string'&&c.role.trim())x.role=c.role.trim().slice(0,LIMIT.role);
+ function clean(c){if(!c||typeof c!=='object')return null;const x={name:String(c.name||'').trim().slice(0,LIMIT.name),model:c.model==='npc-tourist'?'npc-casual-m':String(c.model||'')};if(typeof c.role==='string'&&c.role.trim())x.role=c.role.trim().slice(0,LIMIT.role);
   if(c.look&&typeof c.look==='object'){const l={};if(Array.isArray(c.look.hide)&&c.look.hide.length)l.hide=c.look.hide.slice();if(c.look.colour&&Object.keys(c.look.colour).length)l.colour=JSON.parse(JSON.stringify(c.look.colour));if(Array.isArray(c.look.gear)&&c.look.gear.length)l.gear=c.look.gear.slice();if(c.look.hair)l.hair=c.look.hair;if(Object.keys(l).length)x.look=l;}
   if(c.adult===true&&!NON_HUMANOID.includes(x.model))x.adult=true;if(DEVICES[c.device])x.device=c.device;if(typeof c.ship==='string'&&c.ship)x.ship=c.ship;
   if(Array.isArray(c.items)&&c.items.length)x.items=c.items.filter(i=>i&&typeof i.id==='string').slice(0,LIMIT.items).map(i=>i.show===true&&SHOW[i.id]?{id:i.id,show:true}:{id:i.id});

@@ -17,7 +17,7 @@
   'npc-office-f':L('orig','navy','warm','slate'),'npc-office-m':L('orig','slate','warm','olive'),'npc-security':L('orig','olive','navy'),'npc-executive':L('orig','wine','navy'),
   'npc-cook-old':L('orig','faded','warm'),'npc-courier':L('orig',{id:'teal',h:.45},{id:'yellow',h:.09},{id:'blue',h:.55}),'npc-cook-f':L('orig','wine','olive','navy'),'npc-club-f':L('orig','navy','wine','warm'),
   'npc-club-m':L('orig','wine','navy','warm'),'npc-hacker':L('orig','olive','navy','wine'),'npc-merc':L('orig','slate','warm','dusk'),'npc-veteran':L('orig','faded','dusk','warm'),
-  'npc-fixer':L('orig','wine','navy','olive'),'npc-vendor':L('orig',{id:'teal',h:.25},{id:'amber',h:-.4}),'npc-student':L('orig','wine','olive','slate'),'npc-tourist':L('orig',{id:'red',h:.45},{id:'green',h:-.22},{id:'amber',h:.55}),
+  'npc-fixer':L('orig','wine','navy','olive'),'npc-vendor':L('orig',{id:'teal',h:.25},{id:'amber',h:-.4}),'npc-student':L('orig','wine','olive','slate'),
   'npc-medic':L('orig',{id:'blue',h:.1},{id:'wine',h:.45},{id:'violet',h:.25}),'npc-enforcer':L('orig','warm','wine','navy'),'npc-lookout':L('orig','olive','navy','wine'),'npc-outskirts-f':L('orig','faded','olive','dusk'),
   'npc-outskirts-m':L('orig','faded','warm','dusk'),'npc-elder-f':L('orig','navy','wine','olive'),'npc-busker':L('orig','olive','wine','navy'),
   'npc-casual-f':L('orig',{id:'classic',albedo:'npc-casual-f-classic.jpg'},'wine','olive'),'npc-casual-m':L('orig','olive',{id:'classic',albedo:'npc-casual-m-classic.jpg'},'warm'),
