@@ -62,9 +62,9 @@
   media.ontimeupdate=()=>{const left=(a.end||media.duration)-media.currentTime;if(left<=.02)finish();
    else if(!tail&&a.fadeOut>0&&left<a.fadeOut)g.setTargetAtTime(level*left/a.fadeOut,ctx.currentTime,.05);};
   return {media,get remaining(){return ((a.end||media.duration)-media.currentTime)/media.playbackRate;},get ended(){return ended||closed;},fade,dispose,
-   spatial(x,y,z,yaw,near,far,attenuation){const p=ctx.createPanner();p.panningModel='HRTF';p.distanceModel='inverse';p.refDistance=near;p.maxDistance=far;p.rolloffFactor=attenuation;
+   spatial(x,y,z,yaw,near,far,attenuation){const bus=root.VoidAudio.bus(channel).node;world=root.VoidAudio.worldOutput?.(bus,{x,y,z});const p=world?.node||ctx.createPanner();p.panningModel='HRTF';p.distanceModel='inverse';p.refDistance=near;p.maxDistance=far;p.rolloffFactor=attenuation;
     p.setPosition(x,y,-z);p.setOrientation(Math.sin(yaw),0,-Math.cos(yaw));p.coneInnerAngle=180;p.coneOuterAngle=340;p.coneOuterGain=.35;
-    output.disconnect();output.connect(p);p.connect(root.VoidAudio.bus(channel).node);additional=p;},
+    output.disconnect();output.connect(p);if(!world)p.connect(bus);additional=p;},
    level(multiplier){if(!closed&&!tail)g.setTargetAtTime(level*multiplier,ctx.currentTime,.12);}};
  }
  function stopPlaylist(){if(active?.resume)resume.set(active.id,{order:[...order],index,time:track?.media.currentTime});
@@ -103,10 +103,10 @@
    emitters.get(s.id)?.level(blocked?.28:1);
   }
  }
- function event(id){const e=project.events.find(e=>e.id===id),a=e&&project.assets.find(a=>a.id===e.asset);if(!a)return false;
+ function event(id,source){const e=project.events.find(e=>e.id===id),a=e&&project.assets.find(a=>a.id===e.asset);if(!a)return false;
   for(const old of effects)if(old.ended)effects.delete(old);
   if(effects.size>=16)return false;
-  const p=player(a,'effects',1,{loop:false,done:()=>effects.delete(p)});if(!p)return false;effects.add(p);return true;}
+  const p=player(a,'effects',1,{source,loop:false,done:()=>effects.delete(p)});if(!p)return false;effects.add(p);return true;}
  const api={categories,channels,empty,asset,base,mediaUrl,playlist,hourMatches,transpose,player,apply,update,event,stop,get project(){return project;}};
  if(typeof module!=='undefined')module.exports=api;else root.VoidSoundStudio=api;
 })(globalThis);

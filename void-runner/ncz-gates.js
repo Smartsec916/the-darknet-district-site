@@ -245,7 +245,7 @@
      // a walker who has strayed into a vehicle bay (its shutter was up for a cab) is let out again: the bay's own door rises for them
      const strayed=!d.foot&&d.can&&!!p&&!riding&&p.x>d.rect[0]&&p.x<d.rect[1]&&p.z>d.rect[2]&&p.z<d.rect[3];
      const want=secured?(d.foot&&d.open>.05&&inDoorway):(d.can&&(near||strayed||d.kick>0||d.hold))||(d.foot&&d.open>.05&&inDoorway);
-     if(want&&d.open===0&&d.can)try{root.VoidAudio?.event?.('door');}catch{}
+     if(want&&d.open===0&&d.can)try{root.VoidAudio?.eventAt?.('door',{x:d.x,y:d.y??1.5,z:d.z});}catch{}
      d.open=Math.max(0,Math.min(1,d.open+(want?1:-1)*dt*(d.foot?1.5:.9)));const e=d.open*d.open*(3-2*d.open);
      for(const part of d.parts){if(part.shutter)part.mesh.position.y=part.home+e*(d.height-.25);else part.mesh.position.x=part.home+part.sd*e*d.half*.96;}
      const s=solidOf(d);if(s)s.open=d.open>=.8;}

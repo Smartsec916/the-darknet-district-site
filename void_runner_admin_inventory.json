@@ -77556,7 +77556,7 @@
       "spawn"
     ]
   },
-  "revision": "8498d3dab6570394",
+  "revision": "f2ba114d0b75b138",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -93731,7 +93731,7 @@
     },
     {
       "source": "void-runner/milked-build.js",
-      "line": 750,
+      "line": 751,
       "text": "/* Where Eva and Fish face: a gesture's turn (Mission 003: Eva turns toward the staff-only door as she says where Fish is), else toward the player while she is",
       "kind": "source-reference"
     },
@@ -96299,19 +96299,19 @@
     },
     {
       "source": "void-runner/module-integration.js",
-      "line": 80,
+      "line": 81,
       "text": "const SAY={computer:'DESK COMPUTER: a locked workstation. Mail, a ticket queue, a half-written report. It wants a badge and a PIN.','manager-pc':'MANAGER’S COMPUTER: locked behind a biometric pad. A calendar notification glows: “Board call — 09:00”.',",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/module-integration.js",
-      "line": 94,
+      "line": 95,
       "text": "else{const tt=M.TYPES[type]||{},pf=tt.opens&&tt.opens[obj]&&root.VoidPanels&&root.VoidPanels[tt.opens[obj]];if(pf)try{pf({mod,type,object:obj});}catch(e){console.warn('[modules] panel',e);}   // a panel (pawn-shop.js), else what the type says (modules.js `say`)",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/module-integration.js",
-      "line": 95,
+      "line": 96,
       "text": "msg=pf?'':(tt.say&&tt.say[obj])||((obj==='computer'||obj==='terminal')&&COMPUTER[type]?COMPUTER[type]:SAY[obj]||'Nothing to do here yet.');}",
       "kind": "source-reference"
     },
@@ -98292,7 +98292,7 @@
     {
       "source": "void-runner/scenes.js",
       "line": 24,
-      "text": "function speakLine(){const line=speech.lines[speech.index];speech.readyAt=null;speech.voice={index:speech.index,at:performance.now(),started:false,ended:false,clip:!!globalThis.VoidVoiceClips?.has?.(line.who,line.text,!!line.ambient)};if(!globalThis.VoidAudio?.speak(line.who,line.text,false,false,!!line.ambient,undefined,speech.auto&&speech.scene!=='transmission'?globalThis.VoidLiveContent?.speakerSource?.(line.who):null))speech.voice.clip=false;}",
+      "text": "function speakLine(){const line=speech.lines[speech.index];speech.readyAt=null;speech.voice={index:speech.index,at:performance.now(),started:false,ended:false,clip:!!globalThis.VoidVoiceClips?.has?.(line.who,line.text,!!line.ambient)};if(!globalThis.VoidAudio?.speak(line.who,line.text,false,false,!!line.ambient,undefined,speech.auto&&speech.scene!=='transmission'?(globalThis.VoidLipSync?.resolve?.(line.who)||globalThis.VoidLiveContent?.speakerSource?.(line.who)):null))speech.voice.clip=false;}",
       "kind": "source-reference"
     },
     {
@@ -98513,61 +98513,61 @@
     },
     {
       "source": "void-runner/ship-audio.js",
-      "line": 449,
+      "line": 462,
       "text": "voices = (root.speechSynthesis?.getVoices() || []).filter(v => /^en(?:-|_)/i.test(v.lang)).sort((a,",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/ship-audio.js",
-      "line": 455,
+      "line": 468,
       "text": "root.speechSynthesis?.addEventListener?.('voiceschanged', refreshVoices);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/ship-audio.js",
-      "line": 547,
+      "line": 562,
       "text": "actor:placement?.getScene?placement:null,faceToFace:!!placement||(typeof speech!=='undefined'&&speech?.scene!=='transmission'&&speech?.lines?.[speech.index]?.who===id),",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/ship-audio.js",
-      "line": 565,
+      "line": 580,
       "text": "if (!root.speechSynthesis || !root.SpeechSynthesisUtterance) return false;",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/ship-audio.js",
-      "line": 571,
+      "line": 586,
       "text": "speechTimer = setTimeout(() => { if(token === current) speak(id, text, true, browserOnly, ordinary, key,placement); }, 1000);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/ship-audio.js",
-      "line": 576,
+      "line": 591,
       "text": "const u = new root.SpeechSynthesisUtterance(text);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/ship-audio.js",
-      "line": 583,
+      "line": 598,
       "text": "u.volume = Math.min(1,settings.master * studioMix.master * settings.voice * studioMix.dialogue * p.volume * distanceGain);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/ship-audio.js",
-      "line": 590,
+      "line": 605,
       "text": "clearTimeout(speechTimer);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/ship-audio.js",
-      "line": 594,
+      "line": 609,
       "text": "root.speechSynthesis.speak(u);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/ship-audio.js",
-      "line": 595,
+      "line": 610,
       "text": "speechTimer = setTimeout(() => {",
       "kind": "source-reference"
     },
@@ -100503,7 +100503,7 @@
     "void-runner/anchorage.js": "d14cb16e54a7d807696eed2f4a1492168e66b62aff9fe46e121283caee54570c",
     "void-runner/anim-library.js": "3c8856db93b375570f00f37993ae04571ae0bdc93dfd66aa609e1b9beedbfa74",
     "void-runner/animation-library.js": "99c052d646d975d912741b99dda7972234fa03a614600cf9cdc7b5c2957281c3",
-    "void-runner/apartment-build.js": "6db42f7a6df1d68df515a96fb79e14d000d9dc18e0c6d0654edba7c04ae8957a",
+    "void-runner/apartment-build.js": "13f4e26530dadf0b9a11d3b6cb11f2f9577edb5623265b1e7b049cb6b57be337",
     "void-runner/apartment-editor.js": "f91fe6b31bf72056979202ed33f6e118cdff4d726e129c4cb11c97e01ac55bd2",
     "void-runner/apartment-integration.js": "f6c0a8d81096b5e6cafbde2875cc217cdd22bd5222c0a0154a5fd7b907e7e525",
     "void-runner/apartments.js": "b54eb7366e125b7111da17af675c3b2f4e301683b4ed3e056d979e68382d6f55",
@@ -100513,7 +100513,7 @@
     "void-runner/asset-pipeline.js": "a9c5f8b2af42c14117148ac9cbb7c61befeef2f2d8f3fc1e13d9b4565b233ee8",
     "void-runner/asset-url.js": "74dbc09a39944b5e5916b609c7d46548ec5ad2787205e828f0ade7a7406380d5",
     "void-runner/avatar-preview.js": "49fc0fd31a95e4d8a78968688a50a299381779839aadbc9aabe3f253a48db052",
-    "void-runner/babylon-integration.js": "6f503326f38c145ee98737e6eb4969cd75c778ed4eea6e8a611fe3ac87a20df1",
+    "void-runner/babylon-integration.js": "40c62dc03e547f409bd03fe5e722c915e9ba26dea29a5a04a0e73c970ec7ba6e",
     "void-runner/babylon-renderer.js": "04d6bd4884f7bf328ef4aa7aa629ce7cd682fd6f299779603815275630dba05b",
     "void-runner/balance-data.js": "78e49f9fdb352f7d3ede4c3992299eb1ab841af5264ae9b1d2fe596aaa4a14d7",
     "void-runner/balance.js": "5242a74a3d861c5b434054a5256c566edee636f8b12782e931c1ed661b8c5b3c",
@@ -100624,7 +100624,7 @@
     "void-runner/flight-session.js": "1027dd1a11d5c087d2d754f96cfd8ecce8948ace49398ac78aab5efef0e52bfa",
     "void-runner/flight-sfx.js": "9a2ab93df696b792a6a68f2f3a24ef88f5378e4bb575b81ec92595609a9f3aa2",
     "void-runner/flight-skirmish.js": "43e0d06ec8f71bbf7b6150514822e0674896bf61704978a82bbe63e698008bb9",
-    "void-runner/footsteps.js": "36154cb1ce32ec09d4b711cd3696a7654b0cab7be800f6354cc80805b18c68e0",
+    "void-runner/footsteps.js": "62c480972826aff41db0f54b9783be6932632655dcf7c3f6765a91a44b0abe10",
     "void-runner/frame-timing.js": "e8073ded3fd716a217e0770e96d0612e7a36df133723052fe0c5c871fa0acb24",
     "void-runner/game-clock.js": "5c5a091fd542f6fa4a1a9744800deafbe953599ca9f76badb21f22de6eb06536",
     "void-runner/game.js": "1ee78e0a5d9885197e3ce2ef1bb29b4e4449dcd272b7b5f90e5d5cdc4ed78838",
@@ -100661,8 +100661,9 @@
     "void-runner/meridian-interior.js": "a0689f98ce5713e84c4fd36d9ee5147a790837838dca04ca98b1fbc449354b1b",
     "void-runner/meridian-kitbash.js": "9a56e451e8020d2eab0294e2a8f7c763e1fb1dc62d29bfa02dbf7646b715ed28",
     "void-runner/meridian-station.js": "09b2cd52cc2ccaa693af4f3f840761fba7de0042f75b70f205bda5954d4466da",
-    "void-runner/milked-build.js": "b96352d8693bff4d8ced91364486c36a74144c6ebb624c66fbd95a7416ce3dba",
+    "void-runner/milked-build.js": "0e1ab3686ca80ef3c78a9e25865aeb04bb7b97536411b488e7cd3e32f73de4b7",
     "void-runner/milked-integration.js": "650d2ddae685bfe7cb9d6f2f1032ec272feedea00837ec4290dc523360feff69",
+    "void-runner/milked-studio-audio.js": "ba9d73abf9855c0489802a473f038a91013b85c9720d277d6f115431a691de98",
     "void-runner/milked-transition.js": "286d99e55d57141a154c6adc62f004581893eafeb32b930652dfc97f1f026c4f",
     "void-runner/milked.js": "10d2a0ea69dde87c8c8edbe67c42a8eb65050cef09ad8f399efb9f4496d25a59",
     "void-runner/missiles.js": "93cf62bef160ca18ee2293b6df654447e5a0b3851f2b0ecf65bc472e7ebf2a8d",
@@ -100679,9 +100680,9 @@
     "void-runner/mission-mechanics.js": "490404ac68cb920dfe5a1fc217b16fefaa7ab007c26b4367ee60feb3ab9fff82",
     "void-runner/mission-trees.js": "b8c87c7a2e386c94bf1fed1a6cf04d8674fc301a0db672688c0af2fd2cfb2adc",
     "void-runner/model-registry.js": "26f0e1beb4940d86a5b0e88aeb378b15ddf9aca58ffce37733364a22af15688e",
-    "void-runner/module-build.js": "4d988ad624ec5f547256c82e0048b1bc5427527d88602c4404a688dbe41bf942",
+    "void-runner/module-build.js": "c4ff4cc618cc50e4d1036310169d540c1915cbc164c3f4b439d1b28f87b61564",
     "void-runner/module-editor.js": "7d4fd3cc5e8c56483f203b07936590363c728803a2f32c01b0eed40776251794",
-    "void-runner/module-integration.js": "2b9ed4bc2b1bb2ffe694c5a995a3dfaa6da015156db4c4a537688f7366dcc0e7",
+    "void-runner/module-integration.js": "7dafafb2f93a8988665f0d230382fd36a9a2b6b7c6444f187d49c0144de1bf4c",
     "void-runner/modules.js": "3de8dee01437cb35f81a6f60b985fa4f6112a4810a236b37f35c97ded12bfddc",
     "void-runner/mouse-control.js": "33d7d3da26d2dde7a1f1c0cd88b05e15b6263ac8214f4fa8719e9d751fa3865b",
     "void-runner/music-catalog.js": "c8ee04d4d73ab8239c72de6d0964ffe187d39094d1d37ffdb15c463306168bdb",
@@ -100699,7 +100700,7 @@
     "void-runner/ncz-food-interactions.js": "5991011d6da0ad76f49edec181e26a0596080c3028d785c60dd65cbef1e479e5",
     "void-runner/ncz-food-stands.js": "8fc0dde859347fde1ef224da33f236fe8493efdefa4dbd76ab3b3862ed2ad6f6",
     "void-runner/ncz-gate-transit.js": "1d14588bf28e78b8983afeab2ef0359a664a6c50431f2ace9bcd1ba19dbf0b8b",
-    "void-runner/ncz-gates.js": "b18462d37472b9b02d0761d15f5efca0073c7abab8f95378bb8636338a9d1598",
+    "void-runner/ncz-gates.js": "a19d640c55cb45bc4c2d8059d7cf1dae65825ed07316c6801dfa59705b687db4",
     "void-runner/ncz-industrial.js": "467a551c3cf17a9d3eeebebae7f4d8b907d55060463d47c33ef97bc04ed2b721",
     "void-runner/ncz-nightclub.js": "63a2505c36a83f4887757ffd3a123691bf2ad0431703288428397186bcc40537",
     "void-runner/ncz-nightlife.js": "cbdf405a66688c0f67da12e4fa3d246de3fbbd35449768875ad36af6a6874987",
@@ -100708,7 +100709,7 @@
     "void-runner/ncz-rooftop-signs.js": "c9f7ed074eec8ef818999e1e359a36d2378907fab0b57c9b0623575655f619f1",
     "void-runner/ncz-street-glow.js": "08f704732726789a8373078904d8250827715b442750e1f69da992b78195354f",
     "void-runner/ncz-street-pair.js": "41608891a8f5765afe4206c5e7dfe74ef87e961121785519c7147be2bc3fed1e",
-    "void-runner/ncz-underground-integration.js": "e5c5c42ebef3627ce8fc8999b261e7f7d81f5e53e1239807d2eb76fbbee14047",
+    "void-runner/ncz-underground-integration.js": "6aaedd8a183476f21bc9cd17f2da07ed25cdccb0f6bd78b132835e2cb44b62fb",
     "void-runner/ncz-underground.js": "d60f8e42332df925e60bf43f467d96397a2ee3d5f0b6f2a168d8bbe3a54e17b3",
     "void-runner/neochinatown.js": "cb20cdf8ab4ebb962ca8d6e88632026fd0659c81adec5b61689fa41167cf4246",
     "void-runner/network.js": "5740953eccbbd9dd90568ebb040d3847bc02b0270c7f78c397c4239993395307",
@@ -100742,7 +100743,7 @@
     "void-runner/opening-scene.js": "a7154626bc686cab0f619735d9eed493d12a1e3c67ae1e55f32e929c66b8c623",
     "void-runner/ordnance.js": "058611efdb6a6db1ea6a10da24c0362207cc447c29c47642c61c58eac236b8f3",
     "void-runner/outskirts-range-lines.js": "943202529a7dc0d424c8ca668cc812231e5befd3889504e3c00dcda922075fbc",
-    "void-runner/outskirts-range.js": "6e7f95447beb5334fbca130d011aef5dd4c98897fe604d2e289f9a2dd4807c3b",
+    "void-runner/outskirts-range.js": "e09d3104f75d8b2cfea160af569ad9dbcf41cf44d2e3f9b2fe8497ae6ce1dc33",
     "void-runner/pawn-shop.js": "88eef96f4d1f0506fb51ec3f54b74d7f27c7bfbd97307d2ce9d97ce070c58823",
     "void-runner/personal-device.js": "6b5ffa8b2f0f1dc000ed1b1b37f066103e936b0771d5309517ec658368281be8",
     "void-runner/personal-hud.js": "a9126fc52339462d86eb60228b6fbfe96deb02b57df991b13e57514b486d6be5",
@@ -100781,12 +100782,13 @@
     "void-runner/road-taxi.js": "4e386484bda8d6b5297320510c2fd1183f88e71a46c904c6fce8251bed38e1b6",
     "void-runner/rook-cargo-gen.js": "b6358f40ce2edc114354779615409ac917dcdd989c57231399029a1f8fdaeea6",
     "void-runner/rook-cargo-jobs.js": "b6bc48c908815af061c0d32a1c29f981f8fbe9397ff2f5d4de74e10830b4ee5e",
-    "void-runner/scenes.js": "2868199ba08f925805693ade9b48d38b418020f195ea75cac32ae4cc5a53d385",
+    "void-runner/room-acoustics.js": "473889360140f11fdb0b81f5aa7c48e8d2c50cbe36415eec185afea7eed26866",
+    "void-runner/scenes.js": "fd9df2d609a585205c44058453a2a35e6404663f3531ca043c3b2af1e634cc79",
     "void-runner/sensor-integration.js": "ab9806976bd703c8fcea47d7f414a72612c86efbb861a36ae8a0eb0666c83f24",
     "void-runner/sensors.js": "da2b6dc9c79cede5d52b7349e01b21ec11af02a2b8d614cd1a054c3873964f37",
     "void-runner/shared-activities.js": "9e55cf50935747ccb18878eb8ee429c6a00e7b0b3f4266a919ba1f847631b33b",
     "void-runner/shared-rig.js": "ed6a486e5c700a37ce9c1ade441724795c0336d9d5815c0425cb9186023285a0",
-    "void-runner/ship-audio.js": "ef4ebdf1bbf74b8a660d3e5655c0fbfe60406c70a880aab50b3d0ef479365459",
+    "void-runner/ship-audio.js": "9ef3c0a816f8c1c7b1acd3745215da144c035832f5933a417b43ebd3670e7b3b",
     "void-runner/ship-loadout.js": "105f0b474a6d5d286fde1b1e62a1684ab3e09231fc5b42cb3f94034f7f5a8653",
     "void-runner/ships.js": "33d74147ff088df45b50ef2b7e204f7a7cb7b68786913a159b843766d1062466",
     "void-runner/signals.js": "b285bf5cb059d0fc50916f78b9d9616a9aaefb77ecb64adfadd254220eff53de",
@@ -100796,7 +100798,7 @@
     "void-runner/skirmish.js": "b0983c33035c8c23f050405112f65e6ea88473ab2a1fefe4dd50e15fced216fa",
     "void-runner/social-profiles.js": "fd88c0388f4dfccdb0bfc24edaabb5ce48e415b1d3cceb1bb82a235ef8bed418",
     "void-runner/sound-studio-editor.js": "1c603f671f3e97f2bf0c701aef90175498d36002da0eca7e37f65223d4947f27",
-    "void-runner/sound-studio-runtime.js": "854d0687682837f0616391d3491b9257fc0e656a945039b7b2efedef064be6b5",
+    "void-runner/sound-studio-runtime.js": "15276e51545d7bc3ce7407878c1ba8df895f96ec2afada69c7c22d638d3504a5",
     "void-runner/start-conditions.js": "3861bcaa2d0a6e95d6d226752d5e0f826ee7f50e340fe1f9ea1acebdc1951add",
     "void-runner/station-activities.js": "06fbc8ae9530c5c612be8539f1af9bc29a314e39d7918eb6b670044da512141a",
     "void-runner/station-kit.js": "eb1df0abe38814d48c6488bd45b0895c1a6a84710d386465570ce9d58b7981ac",
@@ -100823,9 +100825,9 @@
     "void-runner/update-ready.js": "7ab741c803e0f656d0fd6cf2966dfa0d0f718d28bbbdd46fa8e4734d43261ee4",
     "void-runner/vantor.js": "6034b0513aac9856a8e8ad433a78f623ba8e4692c41c0104961c360bed907c0d",
     "void-runner/vehicle-rules.js": "37c824cc8d2e48e101b4f4e5464f0ada1636d7e2b2eb3fdb6c778589397e24a9",
-    "void-runner/vehicle.js": "3325112bed205224ad6bc68fcf5462c44302b928c5536910359d46e0ebef4531",
+    "void-runner/vehicle.js": "239505794143e487ca82e626e8d3e5346ab650159db283f9517c5843978cce27",
     "void-runner/vesper-sites-data.js": "1ae0cb574c3c113058e3f680f34a83228be224be1011f66d261e287b169489ed",
-    "void-runner/vesper-sites.js": "ea03fd12840aa239d731a74d7b237db39cefa87bd6bb5bcef76beba7c8b39a25",
+    "void-runner/vesper-sites.js": "07df8a6cf72abdc169240578e9044231dc93f467f9d9784a788415a363acfe49",
     "void-runner/vesper-terrain.js": "eabe721718fb3fb66a4d658d5a09fcbfa724173f6ff28c7bd624ca03bd085c58",
     "void-runner/vesper-visuals.js": "4843fb84e033b55247464c6e255b7ef2c08b35cb4e3218149c72e36c2a6e00d1",
     "void-runner/vesper-world.js": "ec9e3939b4facd150b5235cc69d00161c9c1c698388c4782f35cefa64d074b6d",

@@ -229,7 +229,7 @@
   }
 
   function tone(freq, duration, type = 'sine', volume = .025, position = null, basis = null, category =
-    'effects') {
+    'effects', emitter=null) {
     ensureContext();
     if (!settings.enabled || !context || context.state !== 'running') return;
     try {
@@ -246,12 +246,15 @@
       g.gain.exponentialRampToValueAtTime(Math.max(.00001, volume * attenuation.volume), now + .012);
       g.gain.exponentialRampToValueAtTime(.00001, now + duration);
       o.connect(g);
-      if (pan) {
+      const output=emitter&&worldOutput(buses[category],emitter);
+      if(output)g.connect(output.node);
+      else if (pan) {
         pan.pan.value = attenuation.pan;
         g.connect(pan);
         pan.connect(buses[category]);
       } else g.connect(buses[category]);
       o.onended = () => {
+        output?.dispose();
         o.disconnect();
         g.disconnect();
         pan?.disconnect();
@@ -262,7 +265,7 @@
   }
   let noiseBuffer;
 
-  function noise(duration, volume, position, basis) {
+  function noise(duration, volume, position, basis, emitter=null) {
     if (!context || context.state !== 'running' || !settings.enabled) return;
     try {
       if (!noiseBuffer) {
@@ -289,12 +292,15 @@
       gain.gain.exponentialRampToValueAtTime(.00001, now + duration);
       source.connect(filter);
       filter.connect(gain);
-      if (pan) {
+      const output=emitter&&worldOutput(buses.effects,emitter);
+      if(output)gain.connect(output.node);
+      else if (pan) {
         pan.pan.value = s.pan;
         gain.connect(pan);
         pan.connect(buses.effects);
       } else gain.connect(buses.effects);
       source.onended = () => {
+        output?.dispose();
         source.disconnect();
         filter.disconnect();
         gain.disconnect();
@@ -323,7 +329,7 @@
     }
   }
 
-  function combatSample(name,ear){
+  function combatSample(name,ear,emitter=null){
     const cue=combatCues[name],sample=cue&&combatBuffers.get(cue[0]);
     if(!sample||!settings.enabled||context?.state!=='running')return false;
     const [,level,rate,cutoff]=cue;
@@ -335,11 +341,13 @@
     filter.frequency.value=cutoff;
     gain.gain.value=level*ear.volume;
     source.connect(filter).connect(gain);
-    if(pan){
+    const output=emitter&&worldOutput(buses.effects,emitter);
+    if(output)gain.connect(output.node);
+    else if(pan){
       pan.pan.value=ear.pan;
       gain.connect(pan).connect(buses.effects);
     }else gain.connect(buses.effects);
-    source.onended=()=>{source.disconnect();filter.disconnect();gain.disconnect();pan?.disconnect();};
+    source.onended=()=>{output?.dispose();source.disconnect();filter.disconnect();gain.disconnect();pan?.disconnect();};
     source.start(0,sample.offset);
     return true;
   }
@@ -349,15 +357,20 @@
     const basis={r:{x:Math.cos(listener.yaw),y:0,z:-Math.sin(listener.yaw)}};
     const ear=spatial(offset,basis);
     ear.volume=1/(1+(Math.hypot(offset.x,offset.z)/13)**2);
-    event('pistolDistant',null,offset,basis,ear);
+    if(currentPlace())eventAt('pistolDistant',{x:actor.x,y:actor.y??1.5,z:actor.z});
+    else event('pistolDistant',null,offset,basis,ear);
   }
 
-  function event(name, ship, position, basis, ear=spatial(position,basis)) {
-    if (root.VoidSoundStudio?.event(name)) return;
-    if (combatSample(name,ear)) return;
-    if (effects[name]) tone(...effects[name], position, basis);
+  function eventAt(name,source){
+    if(Array.isArray(source))source={x:source[0],y:source[1],z:source[2]};
+    return event(name,null,null,null,{volume:1,pan:0},source);
+  }
+  function event(name, ship, position, basis, ear=spatial(position,basis), emitter=null) {
+    if (root.VoidSoundStudio?.event(name,emitter)) return;
+    if (combatSample(name,ear,emitter)) return;
+    if (effects[name]) tone(...effects[name], position, basis,'effects',emitter);
     if (['explosion', 'missile', 'hull', 'dock', 'boost', 'door', 'pistol', 'pistolDistant', 'asteroidImpact', 'laser'].includes(name)) noise(name ===
-      'explosion' ? 1 : .35, name === 'explosion' ? .22 : .06, position, basis);
+      'explosion' ? 1 : .35, name === 'explosion' ? .22 : .06, position, basis,emitter);
   }
 
   function oscillator(wave, freq, bus, level = 0) {
@@ -515,16 +528,18 @@
     const ctx=bus?.context,scene=root.VoidBabylon?.scene,place=currentPlace();
     if(!ctx?.createPanner||!scene?.onBeforeRenderObservable||!source)return null;
     const node=ctx.createPanner();node.panningModel='HRTF';node.distanceModel='inverse';node.refDistance=2;node.maxDistance=40;
+    const acoustics=root.VoidRoomAcoustics?.attach(node,bus);
     let closed=false,observer,ending;
-    function dispose(){if(closed)return;closed=true;scene.onBeforeRenderObservable.remove(observer);scene.onDisposeObservable?.remove(ending);node.disconnect();}
+    function dispose(){if(closed)return;closed=true;scene.onBeforeRenderObservable.remove(observer);scene.onDisposeObservable?.remove(ending);acoustics?.dispose();node.disconnect();}
     function update(){
       if(root.VoidBabylon.scene!==scene||currentPlace()!==place){dispose();return;}
       syncListener(ctx);
       const p=worldPoint(source);if(!p){dispose();return;}
       if(node.positionX){node.positionX.value=p.x;node.positionY.value=p.y??1.5;node.positionZ.value=-p.z;}
       else node.setPosition(p.x,p.y??1.5,-p.z);
+      const ear=scene.activeCamera?.globalPosition;if(ear)acoustics?.update(place,ear,{x:p.x,y:p.y??1.5,z:p.z});
     }
-    node.connect(bus);observer=scene.onBeforeRenderObservable.add(update);ending=scene.onDisposeObservable?.addOnce(dispose);
+    if(!acoustics)node.connect(bus);observer=scene.onBeforeRenderObservable.add(update);ending=scene.onDisposeObservable?.addOnce(dispose);
     update();return {node,dispose};
   }
   function speak(id, text, waitedForVoices = false, browserOnly = false, ordinary = false, key = token + 1, placement = null) {
@@ -641,7 +656,7 @@
     unlock, unlockMusic,
     tone,
     event,
-    groundShot,
+    eventAt,groundShot,
     playCombatCue(name,position,basis){return combatSample(name,spatial(position,basis));},
     scene,
     tick,

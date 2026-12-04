@@ -46,7 +46,8 @@
   await goCluster(inst,c.id,{ref:to},{veiled:true});}
  async function ride(floor){const inst=visit&&now(visit.inst.key);const cid=inst&&M.clusterAtFloor(inst,floor);if(!cid){note('That floor does not answer.');return;}
   const z=zone();for(const d of z?.doors||[])if(d.rec?.kind==='snap'&&/elevator|lift/.test(d.id))d.force?.(0);
-  try{root.VoidAudio?.event?.('door');}catch{}await fade(1);await new Promise(r=>setTimeout(r,500));await goCluster(inst,cid,{cab:true},{veiled:false});setTimeout(()=>fade(0),200);
+  const lift=z?.doors?.find(d=>/elevator|lift/.test(d.id));
+  try{if(lift?.mesh)root.VoidAudio?.eventAt?.('door',()=>lift.mesh.getAbsolutePosition());}catch{}await fade(1);await new Promise(r=>setTimeout(r,500));await goCluster(inst,cid,{cab:true},{veiled:false});setTimeout(()=>fade(0),200);
   setTimeout(()=>{try{announce('FLOOR '+M.floorName(floor)+'.');}catch{}},700);}
  // ---- the module the player is in (for "Go into <module>") ----
  function moduleAt(wl,x,z){if(wl.legacyPart)return wl.modId;for(const m of wl.cluster?.mods||[]){const hw=m.w*M.GRID/2,hd=m.d*M.GRID/2;if(Math.abs(x-m.cx)<=hw&&Math.abs(z-m.cz)<=hd)return m.id;}return null;}
