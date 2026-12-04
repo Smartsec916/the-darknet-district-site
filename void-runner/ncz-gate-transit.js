@@ -16,7 +16,7 @@
  'use strict';
  const STATES=['IDLE','ENTRY_DOOR_OPEN','ENTRY_DOOR_CLOSING','SECURED','SCAN','EXCHANGE','READY','EXIT_DOOR_OPEN','COMPLETE','RECOVERY'],SEAL_MS=9000,SCAN_MS=1500,CLEAR_MS=650;
  function create(d){
-  const Q=d.Q;let busy=false,coolUntil=0,phase='IDLE',armed=true,walkingIn=null,lastLane=null,lastSwapMs=null,entered=null;const history=[],deferred=[];let actorClaim=null,actorSeal=null,pendingActorRecovery=null,activeActorRecovery=null,actorSourceEvidence=null;
+  const Q=d.Q;let busy=false,coolUntil=0,phase='IDLE',armed=true,walkingIn=null,lastLane=null,lastSwapMs=null,entered=null;const history=[],deferred=[];let actorClaim=null,actorSeal=null,pendingActorRecovery=null,activeActorRecovery=null,actorSourceEvidence=null,actorSourceReservation=null,sourceChecking=false;
   const sleep=d.sleep||(ms=>new Promise(r=>setTimeout(r,ms))),now=d.now||(()=>Date.now()),speed=()=>d.reducedMotion?.()?0.4:1;
   const set=p=>{if(phase!==p){phase=p;history.push(p);if(history.length>40)history.shift();d.onState?.(p);}};
   // Social arrivals are provisional until the scanner has cleared and the exit door has opened.
@@ -101,22 +101,37 @@
   // A scoped source scan is short-lived evidence, not permission to cross.
   // Keep at most one record and invalidate it if the physical source is lost.
   const ACTOR_SOURCE_EVIDENCE_MS=1000;
-  function pruneActorSourceEvidence(){
-   const r=actorSourceEvidence;if(!r)return;
+  function sourceRecordValid(r,maxAge){
    let valid=false;
    try{
     const c=r.claim,q=c.request,g=gates(),t=now();
     if(g===c.g&&g.scanners.get(q.lane)===r.scanner&&here()===q.from&&Number.isFinite(t)&&t>=r.evidence.completedAt&&
-     t-r.evidence.completedAt<ACTOR_SOURCE_EVIDENCE_MS&&!busy&&g.doors.secured===false&&sourceScopeCurrent(c)){
+     t-r.evidence.completedAt<maxAge&&!busy&&g.doors.secured===false&&sourceScopeCurrent(c)){
      const p=sameActor(g,{actor:q.actor,identity:c.identity,quarter:q.from}),o=p&&observeActorGate({...q,position:p});
      valid=!!(o?.atCentre&&!o.playerBusy&&Math.hypot(p.x-c.entryProof.position.x,p.z-c.entryProof.position.z)<=ENTRY_ACK_EPS&&
       allScannersIdle(g)&&g.actorOwnsLane?.(q.actor,c.identity,q.lane)===true&&
       d.actorScanAllowed?.(Object.freeze({actor:q.actor,identity:c.identity,lane:q.lane,from:q.from,to:q.to}))===true);
     }
    }catch{}
-   if(!valid&&actorSourceEvidence===r)actorSourceEvidence=null;
+   if(!valid)return false;
+   // The policy callback may synchronously invalidate the scope or mounted actor.
+   try{
+    const c=r.claim,q=c.request,g=gates(),p=sameActor(g,{actor:q.actor,identity:c.identity,quarter:q.from}),o=p&&observeActorGate({...q,position:p}),t=now();
+    return !!(g===c.g&&here()===q.from&&g.scanners.get(q.lane)===r.scanner&&g.doors.secured===false&&
+     o?.atCentre&&!o.playerBusy&&Math.hypot(p.x-c.entryProof.position.x,p.z-c.entryProof.position.z)<=ENTRY_ACK_EPS&&
+     allScannersIdle(g)&&g.actorOwnsLane?.(q.actor,c.identity,q.lane)===true&&sourceScopeCurrent(c)&&
+     Number.isFinite(t)&&t>=r.evidence.completedAt&&t-r.evidence.completedAt<maxAge);
+   }catch{return false;}
+  }
+  function pruneActorSourceEvidence(){
+   if(sourceChecking)return;
+   const r=actorSourceEvidence;if(!r)return;
+   sourceChecking=true;
+   try{if(!sourceRecordValid(r,ACTOR_SOURCE_EVIDENCE_MS)&&actorSourceEvidence===r)actorSourceEvidence=null;}
+   finally{sourceChecking=false;}
   }
   function peekActorSourceEvidence(token){
+   if(sourceChecking)return null;
    pruneActorSourceEvidence();
    return token&&actorSourceEvidence?.claim.token===token?actorSourceEvidence.evidence:null;
   }
@@ -127,6 +142,35 @@
    if(!current||current!==evidence)return null;
    actorSourceEvidence=null;
    return current;
+  }
+  // Opt-in bounded reservation for a future trusted itinerary driver.
+  // Hold the original physical recovery, not the shared door or scanner.
+  const ACTOR_SOURCE_RESERVATION_MS=15000;
+  function reservationMatches(r){
+   const p=pendingActorRecovery,c=r.claim,q=c.request;
+   return !!(p&&p.g===c.g&&p.actor===q.actor&&p.identity===c.identity&&p.quarter===q.from&&p.lane===q.lane);
+  }
+  function pruneActorSourceReservation(){
+   if(sourceChecking)return false;
+   const r=actorSourceReservation;if(!r)return false;
+   sourceChecking=true;
+   try{
+    const valid=reservationMatches(r)&&sourceRecordValid(r,ACTOR_SOURCE_RESERVATION_MS)&&reservationMatches(r);
+    if(!valid&&actorSourceReservation===r)actorSourceReservation=null;
+    return valid&&actorSourceReservation===r;
+   }finally{sourceChecking=false;}
+  }
+  function reserveActorSourceEvidence(token,evidence){
+   if(sourceChecking||actorSourceReservation)return null;
+   const current=peekActorSourceEvidence(token),r=actorSourceEvidence;
+   if(!current||current!==evidence||!r||!reservationMatches(r))return null;
+   actorSourceEvidence=null;actorSourceReservation=r;
+   return current;
+  }
+  function actorSourceReservationCurrent(token,evidence){
+   const r=actorSourceReservation;
+   if(!r||r.claim.token!==token||r.evidence!==evidence)return false;
+   return pruneActorSourceReservation()&&actorSourceReservation===r;
   }
   function recoveryScope(g,r){return !!r&&g===r.g&&here()===r.quarter&&g?.quarter===r.quarter;}
   function sourceCleared(g,r){
@@ -356,7 +400,7 @@
    try{s.phase=s.claim.g.doors.closed()===true?'SEALED':'SEALING';}catch{endActorSourceSeal(s);}
   }
   function releaseActorGateClaim(token){
-   if(!token)return false;if(actorSourceEvidence?.claim.token===token){actorSourceEvidence=null;return true;}
+   if(!token)return false;if(actorSourceReservation?.claim.token===token){actorSourceReservation=null;return true;}if(actorSourceEvidence?.claim.token===token){actorSourceEvidence=null;return true;}
    if(actorSeal?.claim.token===token)return endActorSourceSeal(actorSeal);
    pruneActorGateClaim();
    if(!actorClaim||actorClaim.token!==token)return false;
@@ -365,6 +409,7 @@
   // Lease expiry/release is independent of physical clearance. Keep unresolved evidence
   // until the same mounted node exits the original source side or its controller unloads.
   function takePreemptedActor(g){
+   actorSourceReservation=null;
    pruneActorGateClaim();rememberRecovery(actorClaim,g);
    const r=pendingActorRecovery;
    return recoveryScope(g,r)&&!sourceCleared(g,r)?{...r,until:now()+6000}:null;
@@ -384,6 +429,13 @@
    if(playerRecovery&&now()>=r.until)return null;
    const p=sameActor(g,r),lane=Q.lane(r.lane),gate=lane&&Q.gate(lane.gate),end=gate&&Q.endOf(gate,r.quarter),door=end&&lane.doors[end];
    if(!p||p.quarter!==r.quarter||!door||door.id!==r.door||!Q.openable(lane,end,r.quarter)||!Number.isFinite(position?.x)||!Number.isFinite(position?.z)||Math.hypot(p.x-position.x,p.z-position.z)>.03)return null;
+   const held=actorSourceReservation;
+   if(!playerRecovery&&sourceChecking)return {x:p.x,z:p.z,clip:'idle'};
+   if(!playerRecovery&&held&&reservationMatches(held)){
+    pruneActorSourceReservation();
+    // If validation revoked the hold, retry on the next frame with fresh position.
+    return {x:p.x,z:p.z,clip:'idle'};
+   }
    const idle={x:p.x,z:p.z,clip:'idle'},sign=end==='lo'?-1:1,u=gate.axis==='z'?'z':'x',v=u==='z'?'x':'z';
    const outward=(p[u]-door[u])*sign,across=p[v]-door[v];
    if(Q.laneAt(p,r.quarter)?.key!==r.lane&&(Math.abs(across)>door.half-.1||outward<-.6||outward>1.15))return null;
@@ -518,7 +570,7 @@
    if(busy)return false;const G=Q.gate(o.gate);if(!G)return false;const q=['lo','hi'].map(e=>G.ends[e]?.quarter).find(Boolean),side=Q.endOf(G,q);
    const lane=Q.lanesOf(G.id).find(l=>l.kind===(o.by==='cab'?'bay':'foot'));if(!lane)return false;
    if(actorSeal&&!endActorSourceSeal(actorSeal))return false;
-   busy=true;actorClaim=null;pendingActorRecovery=null;lastLane=lane.key;let shown=false;const back=d.walker()?{spawn:[d.walker().x,1.7,d.walker().z],yaw:d.walker().yaw,key:d.location()?.id}:null;
+   busy=true;actorClaim=null;actorSourceReservation=null;pendingActorRecovery=null;lastLane=lane.key;let shown=false;const back=d.walker()?{spawn:[d.walker().x,1.7,d.walker().z],yaw:d.walker().yaw,key:d.location()?.id}:null;
    try{set('EXCHANGE');shown=true;
     const yaw=Q.yawInto(G.id,q);
     await exchange({lane:lane.key,to:{quarter:q},spawn:o.spawn||[lane.mid[0],1.7,lane.mid[1]],yaw:o.yaw??yaw,exitDoor:lane.doors[side].id,hold:o.by==='cab',after:o.after});shown=false;
@@ -530,7 +582,7 @@
   }
   // Every frame: standing in the middle of a foot lane starts the checkpoint by itself. After a pass (or a failure) the player must leave the lane first.
   function tick(){
-   tickActorSourceSeal();pruneActorGateClaim();pruneActorSourceEvidence();
+   tickActorSourceSeal();pruneActorGateClaim();pruneActorSourceEvidence();pruneActorSourceReservation();
    if(busy)return false;if(d.mode()!=='walking'||!d.walker()){walkingIn=null;return false;}const q=here(),w=d.walker();
    if(!q){walkingIn=null;return false;}
    const lane=Q.laneAt(w,q);
@@ -542,7 +594,7 @@
    if(!armed||!Q.atCentre(lane,w))return false;
    return go();
   }
-  return {go,ride,arrive,tick,deferExchange,observeActorGate,claimActorGate,refreshActorGateClaim,requestActorGateEntry,actorEntryStep,actorScanPreflight,beginActorSourceSeal,beginActorSourceScan,get actorSourceSealState(){return actorSeal?.phase||'IDLE';},releaseActorGateClaim,peekActorSourceEvidence,takeActorSourceEvidence,actorGatePinned,actorRetreatStep,STATES,get busy(){return busy;},get state(){return phase;},get armed(){return armed;},get lane(){return lastLane;},get lastSwapMs(){return lastSwapMs;},get history(){return history.slice();}};
+  return {go,ride,arrive,tick,deferExchange,observeActorGate,claimActorGate,refreshActorGateClaim,requestActorGateEntry,actorEntryStep,actorScanPreflight,beginActorSourceSeal,beginActorSourceScan,get actorSourceSealState(){return actorSeal?.phase||'IDLE';},releaseActorGateClaim,peekActorSourceEvidence,takeActorSourceEvidence,reserveActorSourceEvidence,actorSourceReservationCurrent,actorGatePinned,actorRetreatStep,STATES,get busy(){return busy;},get state(){return phase;},get armed(){return armed;},get lane(){return lastLane;},get lastSwapMs(){return lastSwapMs;},get history(){return history.slice();}};
  }
  /* Which quarter an entry to the street lands in: the one asked for, else the one the spawn point stands in, else the one the save remembers (the Port when
     it remembers none: that is where the street has always put a player with no position). */
