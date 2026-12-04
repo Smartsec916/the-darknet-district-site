@@ -61,6 +61,7 @@
   sugar:{engine:'elevenlabs',voice:'Mina - Soothing Storyteller',voiceId:'gZL79pBTvaNfNPOCXh6n',model:'eleven_v4'},
   spice:{engine:'elevenlabs',voice:'Claire - Clear, goofy and fun',voiceId:'B4wUDSZmHFnxqY60nxXm',model:'eleven_v4'},
   "lace": {"engine":"elevenlabs","voice":"Lace","voiceId":"KR1TkIhkSykEjI4B0DtH","model":"eleven_v4"},
+  "riva-lux": {"engine":"elevenlabs","voice":"Riva Lux","voiceId":"fzKWRa7z9kMRP3jrXY3t","model":"eleven_v4"},
   "kade-mercer": {"engine":"elevenlabs","voice":"Kade Mercer","voiceId":"Mtmp3KhFIjYpWYRycDe3","model":"eleven_v4"},
   tacta:{"engine": "elevenlabs", "voice": "Owner-selected Tacta voice", "voiceId": "9wuWjGIR6FYAWDzxx9um", "model": "eleven_v4"},
   pixel:{"engine": "elevenlabs", "voice": "Owner-selected pixel voice", "voiceId": "LEnmbrrxYsUYS7vsRRwD", "model": "eleven_v4"},

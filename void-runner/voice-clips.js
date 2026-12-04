@@ -15,7 +15,10 @@
  const alias={Admin:'admin',Iris:'iris',Bartender:'bartender','Arcade attendant':'attendant'};
  let manifest=null,lookup=new Map(),source=null,source2=null,stopTimer=null,seq=0;const cache=new Map(),extraById=new Map(),extraCast={},translations={};
  fetch(new URL('manifest.json',base)).then(r=>r.ok?r.json():null).then(m=>{if(!m)return;manifest=m;
-  for(const [id,l] of Object.entries(m.lines))lookup.set(l.speaker+'|'+l.text,{id,...l});}).catch(()=>{});
+  for(const [id,l] of Object.entries(m.lines)){
+   const k=l.speaker+'|'+l.text;
+   if(!lookup.has(k))lookup.set(k,{id,...l});
+  }}).catch(()=>{});
  /* A few lines voiced outside the Kokoro pipeline (ElevenLabs, rendered once and stored): extra/manifest.json. Same lookup, same playback, same live effects. */
  // A line may carry `with` {id} (Mission 003: Fish's Mandarin line): the extra clip `id` (the V1's English translation, in her own voice) starts `offset` seconds after it, at full volume,
  // while this one plays at `gain`: both stay audible, like a real-time translator. offset, gain and the translation's live effect are ONE setting per speaker

@@ -45,9 +45,23 @@
   if(!apps)return 'storage';
   device.apps=apps;D.write(s.story.flags,device);s.credits-=PRICE;return 'purchased';
  }
- const api={PRICE,pitch,decline,bought,milestone,purchase,cityOfferDue,lookoutDue,completedMain};
+ function approachClock(){
+  let previousLocation=null,previousCount=-1,quiet=0,origin=null;
+  return function update(location,count,blocked,player,dt){
+   if(blocked||!player||previousLocation!==location||previousCount!==count){
+    quiet=0;origin=player&&[player.x,player.z];
+   }else quiet+=Math.min(.25,Math.max(0,dt));
+   previousLocation=location;previousCount=count;
+   return quiet>=45&&origin&&Math.hypot(player.x-origin[0],player.z-origin[1])>=6;
+  };
+ }
+ const api={PRICE,pitch,decline,bought,milestone,purchase,cityOfferDue,lookoutDue,completedMain,approachClock};
  if(typeof module!=='undefined'&&module.exports){module.exports=api;return;}
  root.VoidWarFlyingSellers=api;
+ const updateClock=approachClock();
+ let ready=false;
+ api.canApproach=()=>ready&&!root.VoidEncounterGame?.active&&!(typeof speech!=='undefined'&&speech);
+ root.addEventListener?.('void-encounter-journal',()=>{ready=false;updateClock(null,-1,true,null,0);});
  let cast=null;
  function remove(){if(!cast)return;cast.disposed=true;cast.node?.dispose();cast.model?.dispose();cast=null;}
  function begin(id,scene,location,point){
@@ -101,6 +115,13 @@
   return null;
  }
  api.tick=function(dt){
+  const loc=typeof walkingLocation==='undefined'?null:walkingLocation;
+  const player=typeof walker==='undefined'?null:walker;
+  const count=typeof state!=='undefined'&&state?.story?.flags&&root.VoidMainStory?completedMain(state,root.VoidMainStory.NUMBERS).length:-1;
+  const blocked=!loc||mode!=='walking'||document.hidden||root.VoidEncounterGame?.active||
+   root.VoidDistrict?.busy||root.VoidGateTransit?.busy||root.VoidMilkedGate?.busy||root.VoidGraphics?.busy||
+   root.VoidPersonalDevice?.isOpen||(typeof speech!=='undefined'&&speech)||document.querySelector('dialog[open]');
+  ready=updateClock(loc,count,blocked,player,dt);
   if(typeof state!=='undefined'&&state?.story?.flags?.adminWarFlyingKnown)root.VoidAdminWarFlying?.sync(state.story.flags);
   if(typeof walkingLocation==='undefined'||!walkingLocation||!root.VoidBabylon?.scene){remove();return;}
   if(typeof state==='undefined'||!state?.story?.flags||installed(state)){remove();return;}
@@ -109,6 +130,7 @@
   if(mode!=='walking'||!walker||root.VoidPersonalDevice?.isOpen||document.querySelector('dialog[open]'))return;
   if(location.id!=='neochinatown'&&location.id!=='planet-low-quay'){remove();return;}
   const quay=location.id==='planet-low-quay';
+  if(!api.canApproach()){if(cast?.armed)remove();return;}
   if(!quay&&(location.area!=='street'||!cityOfferDue(state,root.VoidMainStory.NUMBERS))){remove();return;}
   if(!cast){
    const start=quay?STATION:approachPoint(location);

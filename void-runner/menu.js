@@ -42,6 +42,22 @@ function renderMainMenu() {
   menuShell('main',
     `<section class="main-menu"><p class="menu-kicker">SYSTEMS ONLINE${version ? ' · '+escapeText(version) : ''}</p><h1 class="game-logo" tabindex="-1">VOID<br>RUNNER</h1>${legacyRetired?'<p class="menu-subtitle">Your earlier campaign was retired in the District reset. A new campaign begins at The Darknet District.</p>':''}<nav class="menu-options" aria-label="Main menu">${VoidMenu.returnTo?button('RESUME GAME','menu-resume'):hasSave?button('CONTINUE CAMPAIGN','menu-continue'):''}${button(hasSave?'NEW CAMPAIGN':'START CAMPAIGN','menu-new')}${button('SKIRMISH','menu-skirmish')}${(typeof VoidDevTools!=='undefined'&&VoidDevTools.authorized)?button('DEVELOPER TOOLS','menu-devtools')+button('PLAY AS ADMIN','menu-admin'):''}${VoidMenu.returnTo?button('GUIDANCE','menu-guidance'):''}${button('SETTINGS / KEYBINDINGS','menu-settings')}${VoidMenu.returnTo?button('MAIN MENU','menu-main',true):''}${u?button('SIGN OUT','menu-logout',true,a.busy):''}${button('BACK TO WEBSITE','menu-website',true)}</nav><div class="menu-account">${u?(u.isAnonymous?'GUEST · SOLO PLAY ONLY. Create an account to meet other players.':'SIGNED IN'+(a.handle?' · '+escapeText(a.handle):' · choose a District handle under ACCOUNT / CLOUD SAVES to go online')):'NOT SIGNED IN · SOLO PLAY ONLY. Sign in to meet other players.'}${button(u?'ACCOUNT / CLOUD SAVES':'SIGN IN','menu-account',true)}</div><p class="menu-save">${hasSave?saveDescription(state):'Your journey begins in a Sleeping Pod.'}</p></section>`
     );
+  if(VoidAudio.settings.enabled && VoidAudio.settings.music && VoidAudio.settings.master){
+    const ctx=VoidAudio.unlockMusic();
+    if(ctx && ctx.state!=='running'){
+      const nav=screen.querySelector('.main-menu nav');
+      nav.insertAdjacentHTML('beforeend',button('PLAY MENU MUSIC','menu-music',true));
+      const control=nav.lastElementChild;
+      const sync=()=>{
+        if(ctx.state==='running'||!control.isConnected){
+          control.remove();
+          ctx.removeEventListener('statechange',sync);
+        }
+      };
+      ctx.addEventListener('statechange',sync);
+      sync();
+    }
+  }
 }
 
 function saveTimeMs(value) {
@@ -196,6 +212,7 @@ async function mainAction(a) {
   if (a === 'game-menu') openGameMenu();
   else if (a === 'menu-resume') resumeMenu();
   else if (a === 'menu-main') renderMainMenu();
+  else if (a === 'menu-music') VoidAudio.unlockMusic();
 
   else if (a === 'menu-skirmish') VoidSkirmish.setup();
   else if (a === 'menu-settings') settingsPage();

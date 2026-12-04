@@ -119,7 +119,7 @@
   const first=!flags.adminWarFlyingHeard&&!(root.VoidAccount?.user&&root.VoidAccount.adminWarFlyingStage>=3);
   const texts=first?primary:[followUp(flags)];
   if(!first)save();
-  talk('',texts.map(text=>({who:'Admin',text,unvoiced:true})),()=>{
+  talk('',texts.map(text=>({who:'Admin',text,unvoiced:!root.VoidVoiceClips?.has('admin',text)})),()=>{
    if(first){flags.adminWarFlyingHeard=true;save();sync(flags);}
    resumeWalking();
   },'RETURN TO DISTRICT','The Darknet District');

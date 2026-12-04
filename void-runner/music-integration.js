@@ -13,7 +13,7 @@
    if(globalThis.VoidPodMusic){globalThis.VoidPodMusic.update();if(globalThis.VoidPodMusic.playing){E.stop?.();globalThis.VoidClubAudio?.update({active:false,dt});globalThis.VoidMusicArea=null;director.style=null;return;}}
    VoidAudio.composerActive(true);
    // In a sleeping pod (waking, or making a character) no area music plays: the pod is quiet unless the player starts their own playlist.
-   if(mode==='pod-waking'||mode==='character-creator'||state?.story?.flags?.podWakePending===true&&walkingLocation?.area==='interior'){   /* also with the pod's music panel open (the owner, 15 Nov 2026: the District's music is never heard in the pod) */E.stop?.();globalThis.VoidClubAudio?.update({active:false,dt});globalThis.VoidMusicArea=null;director.style=null;return;}
+   if(mode!=='menu'&&(mode==='pod-waking'||mode==='character-creator'||state?.story?.flags?.podWakePending===true&&walkingLocation?.area==='interior')){   /* also with the pod's music panel open (the owner, 15 Nov 2026: the District's music is never heard in the pod) */E.stop?.();globalThis.VoidClubAudio?.update({active:false,dt});globalThis.VoidMusicArea=null;director.style=null;return;}
    const walking=!!walkingLocation&&!!walker&&['walking','dialogue','mission-log','road-taxi'].includes(mode);
    const flying=['play','pause','preparing-flight'].includes(mode)&&!!flight.route||mode==='play';
    const route=flight.route,far=route&&route.progress>=.5&&current?.destination;
@@ -21,7 +21,7 @@
    // On foot but not in plain walking (a panel open, a short hand-over between rooms): the music stays with where the player stands.
    const onFoot=walking||(!!walkingLocation&&!!walker&&!flying&&mode!=='menu');
    const exterior=onFoot&&walkingLocation.apartment&&globalThis.VoidApartments?.visit?.door;
-   const quayInterior=exterior?.scene==='planet-low-quay';
+   const quayInterior=exterior?.scene==='planet-low-quay'||exterior?.scene==='high-quay-city';
    const c={
     mode:mode==='menu'?'menu':flying?'play':walking?'walking':'dock',
     location:state?.location,
@@ -44,7 +44,7 @@
    if(target.style==='low-quay-city'&&VoidAudio.voiceStatus?.active)target.duck=Math.max(target.duck||0,D.config.dialogueDuck);
    E.preload?.(D.neighbours[target.style]);
    // Where the player is, for the environmental sound (area-ambience.js).
-   globalThis.VoidMusicArea=onFoot?{area:target.style,x:walker.x,z:walker.z,yaw:walker.yaw||0,city:target.cityLevel,at:performance.now()}:null;
+   globalThis.VoidMusicArea=onFoot?{area:c.under?'alley':target.style,x:walker.x,z:walker.z,yaw:walker.yaw||0,city:target.cityLevel,at:performance.now()}:null;
    const studio=globalThis.VoidSoundStudio,apartmentMusic=!!globalThis.VoidApartmentEditor?.playing;
    if(studio){
     const areas=[target.style];

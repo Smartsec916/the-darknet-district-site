@@ -196,13 +196,18 @@
     }
   }
 
-  function unlock() {
+  function unlockMusic() {
     activated = true;
     ensureContext();
-    loadCombatCues();
     try {
       if (context?.state === 'suspended') context.resume()?.catch(() => {});
     } catch {}
+    return context;
+  }
+
+  function unlock() {
+    unlockMusic();
+    loadCombatCues();
   }
 
   function spatial(position, basis) {
@@ -633,7 +638,7 @@
       return settings;
     },
     set,
-    unlock,
+    unlock, unlockMusic,
     tone,
     event,
     groundShot,

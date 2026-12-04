@@ -26,13 +26,15 @@ for(const choice of [0,1])test('seller introduction, notification and repeat Adm
  };
  for(const name of ['admin-warflying','warflying-sellers'])vm.runInNewContext(script(name),game);
  const topic=game.VoidAdminWarFlying;
- for(let i=0;i<10&&!choices;i++){game.VoidWarFlyingSellers.tick(1);await Promise.resolve();}
+ for(let i=0;i<210&&!choices;i++){game.walker.x=Math.min(7,i*.1);game.VoidWarFlyingSellers.tick(.25);await Promise.resolve();}
  assert(topic.unlocked(flags));choices[choice].run();assert.equal(notices.length,0);
  finish();await new Promise(setImmediate);await topic.sync(flags);
  topic.finishSeller(flags);assert.deepEqual(notices,['Admin might know more about WarFlying.']);
  let normal=0;topic.menu(()=>normal++);choices[0].run();assert.equal(normal,1);
+ game.VoidVoiceClips={has:(who,text)=>who==='admin'&&text===topic.primary[0]};
  topic.menu(()=>{});choices[1].run();assert.deepEqual(Array.from(shown,l=>l.text),Array.from(topic.primary));
- assert.equal(shown.length,10);assert(shown.every(l=>l.who==='Admin'&&l.unvoiced===true));finish();await new Promise(setImmediate);
+ assert.equal(shown.length,10);assert(shown.every(l=>l.who==='Admin'));
+ assert.equal(shown[0].unvoiced,false);assert(shown.slice(1).every(l=>l.unvoiced===true));finish();await new Promise(setImmediate);
  game.state={story:{flags:{}}};assert(topic.unlocked(game.state.story.flags));
  topic.menu(()=>{});choices[1].run();assert.equal(shown.length,1);assert.equal(shown[0].unvoiced,true);assert(Object.values(A.pools).flat().includes(shown[0].text));
  topic.finishSeller(game.state.story.flags);await new Promise(setImmediate);assert.equal(notices.length,1);

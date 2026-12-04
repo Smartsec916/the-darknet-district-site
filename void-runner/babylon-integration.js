@@ -218,12 +218,19 @@ async function enterWalking(id, options = {}) {
   VoidGraphics.busy = true;
   const token = ++preparationGeneration;
   if (options.silent) { mode = 'preparing'; clearInput(); flightUI(false); } else preparationPanel('Preparing <em>' + escapeText(def.name) + '.</em>', false);
+  const progress=options.silent?null:setInterval(()=>{
+    const task=VoidPreparation.current,el=$('preparation-time');
+    if(el&&task&&token===preparationGeneration){
+      const phases={module:'Starting the 3D engine',assets:'Loading models',scene:'Preparing the scene',area:'Preparing the area'};
+      el.textContent=(phases[task.phase]||'Preparing the environment')+' · '+Math.floor((performance.now()-task.started)/1000)+' s';
+    }
+  },1000);
   try {
     await boundedPrepare(async task => {
       const signal=options.signal;
       task.checkpointExit=options.checkpointExit===true;
       task.gateLane=options.gateLane;
-      if(options.gateLane||options.checkpointArrival)task.gateSpawn=options.spawn;
+      if(options.gateLane||options.checkpointArrival||def.corporate)task.gateSpawn=options.spawn||def.spawn;
       if(signal?.aborted)throw signal.reason;
       const cancel=()=>task.cancel();
       signal?.addEventListener('abort',cancel,{once:true});
@@ -249,13 +256,14 @@ async function enterWalking(id, options = {}) {
     VoidAudio.event('door');
   } catch (error) {
     if(token!==preparationGeneration)return;
-    if(options.signal?.aborted)throw error;
+    if(options.signal?.aborted||options.transferOwnsFailure)throw error;
     walkingLocation = null;
     mode = 'dock';
     // A player with no ship has no ship page to go back to (the District-first game starts on foot): offer another try and the main menu. RETURN TO SHIP only for a player who has one.
     walkRetry={id,options};
     panel('LOCATION UNAVAILABLE', 'Loading <em>did not finish.</em>', '<p>' + escapeText(error.message) + '</p><p>This can happen on a slower computer or connection. Trying again usually works, because what was already downloaded is kept.</p>', button('TRY AGAIN', 'walk-retry')+(VoidShips.hasShip(state)?button('RETURN TO SHIP', 'dock', true):'')+button('MAIN MENU', 'menu-main', true));
   } finally {
+    clearInterval(progress);
     if(token===preparationGeneration)VoidGraphics.busy = false;
   }
 }

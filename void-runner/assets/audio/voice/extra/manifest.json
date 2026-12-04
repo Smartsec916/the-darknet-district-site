@@ -731,10 +731,11 @@
   "iris-scanning-rude": {
    "speaker": "iris",
    "text": "You are scanning inside the District. That is rude. Deactivate WarFlying in the app.",
-   "file": "extra/iris-scanning-rude.ogg",
-   "voice": "Clarice - Natural & Calm British Voice",
-   "voiceId": "MWUpoNpAY0rOQGP294mF",
-   "source": "district-people.js"
+   "file": "extra/iris-52c1cb66ae38.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026 (android effect still applied)",
+   "voiceId": "CvD6hF1BJzAFN428j1cO",
+   "source": "district-people.js",
+   "delivery": "[measured]"
   },
   "admin-m001-call": {
    "speaker": "admin",
@@ -3436,6 +3437,3348 @@
    "source": "zen-chat.js (Zen Zephyr, the Temple)",
    "note": "The owner's words (approved 18 Nov 2026); recorded with ElevenLabs eleven_v4 in the voice the owner chose for Zen Zephyr on 18 Nov 2026, one take. His live effect (monk) is applied in voice-clips.js.",
    "delivery": "[meditative] (eleven_v4 audio tag)"
+  },
+  "admin-e087a9c6dbd7": {
+   "speaker": "admin",
+   "text": "Oh, someone finally tried selling you WarFlying? Let me guess. Credits, fame, your name at the top of the leaderboard?",
+   "file": "extra/admin-e087a9c6dbd7.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "DMyrgzQFny3JI1Y1paM5",
+   "source": "admin-warflying.js",
+   "delivery": "[wryly]"
+  },
+  "admin-1d5f1ed0267d": {
+   "speaker": "admin",
+   "text": "Started out with pilots scanning signals while traveling between systems. Now it's practically a professional sport.",
+   "file": "extra/admin-1d5f1ed0267d.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "DMyrgzQFny3JI1Y1paM5",
+   "source": "admin-warflying.js",
+   "delivery": "[reminiscing]"
+  },
+  "admin-fc204fcedfa4": {
+   "speaker": "admin",
+   "text": "Everyone loves WarFlying. Pilots broadcast their runs, people follow their favorite competitors, and half the damn universe seems obsessed with that leaderboard.",
+   "file": "extra/admin-fc204fcedfa4.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "DMyrgzQFny3JI1Y1paM5",
+   "source": "admin-warflying.js",
+   "delivery": "[amused]"
+  },
+  "admin-fc5faa38c139": {
+   "speaker": "admin",
+   "text": "But think about what they're actually asking you to do. Fly around, collect signals, and voluntarily hand over everything you find.",
+   "file": "extra/admin-fc5faa38c139.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "DMyrgzQFny3JI1Y1paM5",
+   "source": "admin-warflying.js",
+   "delivery": "[skeptical]"
+  },
+  "admin-ebff9720e126": {
+   "speaker": "admin",
+   "text": "Every new signal you discover counts toward your ranking once you submit it. Finding the same signal over and over won't get you anywhere. They want you out there finding new ones.",
+   "file": "extra/admin-ebff9720e126.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "DMyrgzQFny3JI1Y1paM5",
+   "source": "admin-warflying.js",
+   "delivery": "[explaining]"
+  },
+  "admin-e193d5dd7244": {
+   "speaker": "admin",
+   "text": "Who do you think uses all that information? Bounty hunters, for one. Those scans help them locate people who might not want to be found.",
+   "file": "extra/admin-e193d5dd7244.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "DMyrgzQFny3JI1Y1paM5",
+   "source": "admin-warflying.js",
+   "delivery": "[serious]"
+  },
+  "admin-1dd737669bc8": {
+   "speaker": "admin",
+   "text": "And the beautiful part? They don't even have to pay most of you. Just put your name on a leaderboard and suddenly you're doing their work for free.",
+   "file": "extra/admin-1dd737669bc8.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "DMyrgzQFny3JI1Y1paM5",
+   "source": "admin-warflying.js",
+   "delivery": "[dryly]"
+  },
+  "admin-76075de0de7f": {
+   "speaker": "admin",
+   "text": "Reach number one and they'll give you some credits. Meanwhile, somebody else might lose their freedom because of a signal you picked up on your way to deliver cargo.",
+   "file": "extra/admin-76075de0de7f.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "DMyrgzQFny3JI1Y1paM5",
+   "source": "admin-warflying.js",
+   "delivery": "[somber]"
+  },
+  "admin-7f04cd99ab93": {
+   "speaker": "admin",
+   "text": "I'm not telling you what to do. Just understand what you're participating in.",
+   "file": "extra/admin-7f04cd99ab93.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "DMyrgzQFny3JI1Y1paM5",
+   "source": "admin-warflying.js",
+   "delivery": "[gently]"
+  },
+  "admin-e87394f5bae8": {
+   "speaker": "admin",
+   "text": "There's a difference between discovering something and deciding everyone else deserves to know about it.",
+   "file": "extra/admin-e87394f5bae8.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "DMyrgzQFny3JI1Y1paM5",
+   "source": "admin-warflying.js",
+   "delivery": "[thoughtful]"
+  },
+  "admin-3f7dcc271232": {
+   "speaker": "admin",
+   "text": "Privacy used to be something people fought for. Now they trade it for leaderboard positions.",
+   "file": "extra/admin-3f7dcc271232.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "DMyrgzQFny3JI1Y1paM5",
+   "source": "admin-warflying.js",
+   "delivery": "[reflective]"
+  },
+  "admin-16868e3c4fd6": {
+   "speaker": "admin",
+   "text": "They turned surveillance into entertainment. You've got to admire the marketing, if nothing else.",
+   "file": "extra/admin-16868e3c4fd6.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "DMyrgzQFny3JI1Y1paM5",
+   "source": "admin-warflying.js",
+   "delivery": "[reflective]"
+  },
+  "admin-dae12ff8dfd4": {
+   "speaker": "admin",
+   "text": "Just because someone broadcasts a signal doesn't mean they want their whereabouts published across five systems.",
+   "file": "extra/admin-dae12ff8dfd4.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "DMyrgzQFny3JI1Y1paM5",
+   "source": "admin-warflying.js",
+   "delivery": "[reflective]"
+  },
+  "admin-db62b6ab7c00": {
+   "speaker": "admin",
+   "text": "Information is a currency. WarFlying participants just haven't figured out who's getting rich.",
+   "file": "extra/admin-db62b6ab7c00.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "DMyrgzQFny3JI1Y1paM5",
+   "source": "admin-warflying.js",
+   "delivery": "[reflective]"
+  },
+  "admin-d8846e7aee87": {
+   "speaker": "admin",
+   "text": "Not everyone hiding from someone is a criminal.",
+   "file": "extra/admin-d8846e7aee87.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "DMyrgzQFny3JI1Y1paM5",
+   "source": "admin-warflying.js",
+   "delivery": "[reflective]"
+  },
+  "admin-ce74c61646b2": {
+   "speaker": "admin",
+   "text": "Funny how everyone wants privacy until there's a reward for invading someone else's.",
+   "file": "extra/admin-ce74c61646b2.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "DMyrgzQFny3JI1Y1paM5",
+   "source": "admin-warflying.js",
+   "delivery": "[reflective]"
+  },
+  "admin-2eda85b93ecf": {
+   "speaker": "admin",
+   "text": "Collecting information and distributing information are two very different things. Apparently, nobody bothers explaining that when they sell you the app.",
+   "file": "extra/admin-2eda85b93ecf.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "DMyrgzQFny3JI1Y1paM5",
+   "source": "admin-warflying.js",
+   "delivery": "[reflective]"
+  },
+  "admin-d8d8cf1c75ea": {
+   "speaker": "admin",
+   "text": "Imagine spending six months hiding from a bounty hunter, only to have some idiot chasing a high score give away your location.",
+   "file": "extra/admin-d8d8cf1c75ea.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "DMyrgzQFny3JI1Y1paM5",
+   "source": "admin-warflying.js",
+   "delivery": "[concerned]"
+  },
+  "admin-98e2b047a266": {
+   "speaker": "admin",
+   "text": "Bounty hunters must love WarFlying. Thousands of unpaid scouts doing the difficult part of their job.",
+   "file": "extra/admin-98e2b047a266.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "DMyrgzQFny3JI1Y1paM5",
+   "source": "admin-warflying.js",
+   "delivery": "[concerned]"
+  },
+  "admin-05f52c58c062": {
+   "speaker": "admin",
+   "text": "You see a point on your leaderboard. A bounty hunter sees a potential payday.",
+   "file": "extra/admin-05f52c58c062.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "DMyrgzQFny3JI1Y1paM5",
+   "source": "admin-warflying.js",
+   "delivery": "[concerned]"
+  },
+  "admin-e222dab61eb9": {
+   "speaker": "admin",
+   "text": "That signal you picked up might belong to someone running from a corporation, an abusive partner, or someone they owe money to. You don't know.",
+   "file": "extra/admin-e222dab61eb9.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "DMyrgzQFny3JI1Y1paM5",
+   "source": "admin-warflying.js",
+   "delivery": "[concerned]"
+  },
+  "admin-8c7dade5da57": {
+   "speaker": "admin",
+   "text": "A bounty hunter doesn't need to follow someone across five systems anymore. They can let enthusiastic amateurs do half the work.",
+   "file": "extra/admin-8c7dade5da57.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "DMyrgzQFny3JI1Y1paM5",
+   "source": "admin-warflying.js",
+   "delivery": "[concerned]"
+  },
+  "admin-ea0a9ec4fc0e": {
+   "speaker": "admin",
+   "text": "Somewhere out there, someone's wondering how a bounty hunter found them. Meanwhile, the person responsible is celebrating their new leaderboard ranking.",
+   "file": "extra/admin-ea0a9ec4fc0e.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "DMyrgzQFny3JI1Y1paM5",
+   "source": "admin-warflying.js",
+   "delivery": "[concerned]"
+  },
+  "admin-5b6a0b642b0d": {
+   "speaker": "admin",
+   "text": "Congratulations. You've been recruited into a surveillance network, and they didn't even have to give you a uniform.",
+   "file": "extra/admin-5b6a0b642b0d.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "DMyrgzQFny3JI1Y1paM5",
+   "source": "admin-warflying.js",
+   "delivery": "[dryly]"
+  },
+  "admin-08dccfb60107": {
+   "speaker": "admin",
+   "text": "Nothing gets people to abandon their principles faster than a shiny leaderboard.",
+   "file": "extra/admin-08dccfb60107.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "DMyrgzQFny3JI1Y1paM5",
+   "source": "admin-warflying.js",
+   "delivery": "[dryly]"
+  },
+  "admin-d34de6ba727b": {
+   "speaker": "admin",
+   "text": "Put a scoreboard on something and people will compete to do almost anything.",
+   "file": "extra/admin-d34de6ba727b.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "DMyrgzQFny3JI1Y1paM5",
+   "source": "admin-warflying.js",
+   "delivery": "[dryly]"
+  },
+  "admin-f877afd9472d": {
+   "speaker": "admin",
+   "text": "They made spying socially acceptable. Hell, they made it fashionable.",
+   "file": "extra/admin-f877afd9472d.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "DMyrgzQFny3JI1Y1paM5",
+   "source": "admin-warflying.js",
+   "delivery": "[dryly]"
+  },
+  "admin-83e2556ef41a": {
+   "speaker": "admin",
+   "text": "Surveillance with celebrity endorsements. What a wonderful universe we live in.",
+   "file": "extra/admin-83e2556ef41a.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "DMyrgzQFny3JI1Y1paM5",
+   "source": "admin-warflying.js",
+   "delivery": "[dryly]"
+  },
+  "admin-a94007eb1382": {
+   "speaker": "admin",
+   "text": "Apparently flying a spaceship wasn't exciting enough. Now everyone needs a high score.",
+   "file": "extra/admin-a94007eb1382.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "DMyrgzQFny3JI1Y1paM5",
+   "source": "admin-warflying.js",
+   "delivery": "[dryly]"
+  },
+  "admin-5a5deb668d51": {
+   "speaker": "admin",
+   "text": "Some pilots spend more time checking their ranking than checking their fuel.",
+   "file": "extra/admin-5a5deb668d51.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "DMyrgzQFny3JI1Y1paM5",
+   "source": "admin-warflying.js",
+   "delivery": "[dryly]"
+  },
+  "iris-8956aa94fce0": {
+   "speaker": "iris",
+   "text": "Fish sent me the address. Reyes is away from home at the moment, so now's our opportunity.",
+   "file": "extra/iris-8956aa94fce0.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026 (android effect still applied)",
+   "voiceId": "CvD6hF1BJzAFN428j1cO",
+   "source": "main-story.js",
+   "delivery": "[measured]"
+  },
+  "iris-2dd4009c49f2": {
+   "speaker": "iris",
+   "text": "You're going to need to get inside his apartment.",
+   "file": "extra/iris-2dd4009c49f2.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026 (android effect still applied)",
+   "voiceId": "CvD6hF1BJzAFN428j1cO",
+   "source": "main-story.js",
+   "delivery": "[measured]"
+  },
+  "iris-066a20495654": {
+   "speaker": "iris",
+   "text": "Approach the door's access panel. Your device can interface with it.",
+   "file": "extra/iris-066a20495654.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026 (android effect still applied)",
+   "voiceId": "CvD6hF1BJzAFN428j1cO",
+   "source": "main-story.js",
+   "delivery": "[measured]"
+  },
+  "iris-a474624ade77": {
+   "speaker": "iris",
+   "text": "I'll walk you through the process.",
+   "file": "extra/iris-a474624ade77.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026 (android effect still applied)",
+   "voiceId": "CvD6hF1BJzAFN428j1cO",
+   "source": "main-story.js",
+   "delivery": "[measured]"
+  },
+  "iris-9d7207c8c0d5": {
+   "speaker": "iris",
+   "text": "Juno's already inside. Find her and keep your distance.",
+   "file": "extra/iris-9d7207c8c0d5.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026 (android effect still applied)",
+   "voiceId": "CvD6hF1BJzAFN428j1cO",
+   "source": "main-story.js",
+   "delivery": "[measured]"
+  },
+  "iris-bc412ac54e51": {
+   "speaker": "iris",
+   "text": "There are enough people down there that you should be able to blend in.",
+   "file": "extra/iris-bc412ac54e51.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026 (android effect still applied)",
+   "voiceId": "CvD6hF1BJzAFN428j1cO",
+   "source": "main-story.js",
+   "delivery": "[measured]"
+  },
+  "iris-a32a4bb7e6d9": {
+   "speaker": "iris",
+   "text": "The camera's online. Open the feed. Make sure you're recording.",
+   "file": "extra/iris-a32a4bb7e6d9.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026 (android effect still applied)",
+   "voiceId": "CvD6hF1BJzAFN428j1cO",
+   "source": "main-story.js",
+   "delivery": "[measured]"
+  },
+  "rook-97ff469c2325": {
+   "speaker": "rook",
+   "text": "Pump seals for West Quay. Take the rail up from the landing pad. Warehouse 01 has a door on the canal side. Ask for Ivo Rusk, the receiver with the cyber arm.",
+   "file": "extra/rook-97ff469c2325.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "wzVFxVZCBIi6KBxNhQDI",
+   "source": "Published mission m013-west-quay-delivery",
+   "delivery": "[matter-of-fact]"
+  },
+  "milked-fish-bb67115b8948": {
+   "speaker": "milked-fish",
+   "text": "Office. Mind the cables.",
+   "file": "extra/milked-fish-bb67115b8948.ogg",
+   "voice": "ElevenLabs voice named by the owner for Fish on 17 Nov 2026 (Mandarin, and English for her V1 translations)",
+   "voiceId": "ggacvEjbmpoSuEinfFWs",
+   "source": "void-runner/milked.js",
+   "delivery": "[casually]"
+  },
+  "milked-fish-9ac20b5d459a": {
+   "speaker": "milked-fish",
+   "text": "Four studios, fixed cameras, nobody behind them. I run every camera from this desk.",
+   "file": "extra/milked-fish-9ac20b5d459a.ogg",
+   "voice": "ElevenLabs voice named by the owner for Fish on 17 Nov 2026 (Mandarin, and English for her V1 translations)",
+   "voiceId": "ggacvEjbmpoSuEinfFWs",
+   "source": "void-runner/milked.js",
+   "delivery": "[casually]"
+  },
+  "milked-fish-cf3587d91577": {
+   "speaker": "milked-fish",
+   "text": "Eva runs the front and the technical side. I keep the lights on and the paperwork honest.",
+   "file": "extra/milked-fish-cf3587d91577.ogg",
+   "voice": "ElevenLabs voice named by the owner for Fish on 17 Nov 2026 (Mandarin, and English for her V1 translations)",
+   "voiceId": "ggacvEjbmpoSuEinfFWs",
+   "source": "void-runner/milked.js",
+   "delivery": "[casually]"
+  },
+  "milked-eva-1493f866605d": {
+   "speaker": "milked-eva",
+   "text": "Welcome to Milked. We are a small broadcast studio. Everything made here goes out live to members who watch from home.",
+   "file": "extra/milked-eva-1493f866605d.ogg",
+   "voice": "ElevenLabs voice named by the owner for Eva on 17 Nov 2026",
+   "voiceId": "gJx1vCzNCD1EQHT212Ls",
+   "source": "milked.js",
+   "delivery": "[welcoming]"
+  },
+  "milked-eva-f8498e382276": {
+   "speaker": "milked-eva",
+   "text": "Nothing but broadcasting happens in this building. The rest of the service is private, at the member's own address.",
+   "file": "extra/milked-eva-f8498e382276.ogg",
+   "voice": "ElevenLabs voice named by the owner for Eva on 17 Nov 2026",
+   "voiceId": "gJx1vCzNCD1EQHT212Ls",
+   "source": "milked.js",
+   "delivery": "[matter-of-fact]"
+  },
+  "milked-eva-3341b5debf6e": {
+   "speaker": "milked-eva",
+   "text": "Yes, I perform on camera. Some nights I still do. The channel pays for the part of my life I actually care about.",
+   "file": "extra/milked-eva-3341b5debf6e.ogg",
+   "voice": "ElevenLabs voice named by the owner for Eva on 17 Nov 2026",
+   "voiceId": "gJx1vCzNCD1EQHT212Ls",
+   "source": "milked.js",
+   "delivery": "[thoughtful]"
+  },
+  "milked-eva-fdacbc9a3f4b": {
+   "speaker": "milked-eva",
+   "text": "I build neural networks. This place has good bandwidth, thick walls and very few questions.",
+   "file": "extra/milked-eva-fdacbc9a3f4b.ogg",
+   "voice": "ElevenLabs voice named by the owner for Eva on 17 Nov 2026",
+   "voiceId": "gJx1vCzNCD1EQHT212Ls",
+   "source": "milked.js",
+   "delivery": "[confidently]"
+  },
+  "milked-eva-93240a4228f7": {
+   "speaker": "milked-eva",
+   "text": "The studios are through the door beside my desk. You can watch from the hallway windows. Please do not knock on the glass. Fish is in the office at the back.",
+   "file": "extra/milked-eva-93240a4228f7.ogg",
+   "voice": "ElevenLabs voice named by the owner for Eva on 17 Nov 2026",
+   "voiceId": "gJx1vCzNCD1EQHT212Ls",
+   "source": "milked.js",
+   "delivery": "[helpfully]"
+  },
+  "milked-fish-1463538d806b": {
+   "speaker": "milked-fish",
+   "text": "办公室到了。小心脚下的线。",
+   "file": "extra/milked-fish-1463538d806b.ogg",
+   "voice": "ElevenLabs voice named by the owner for Fish on 17 Nov 2026 (Mandarin, and English for her V1 translations)",
+   "voiceId": "ggacvEjbmpoSuEinfFWs",
+   "source": "milked.js",
+   "delivery": "[gently]",
+   "language": "zh",
+   "with": {
+    "id": "milked-fish-bb67115b8948"
+   }
+  },
+  "milked-fish-0466ad4a285c": {
+   "speaker": "milked-fish",
+   "text": "四个演播室，都是固定机位，摄像机后面没有人。所有摄像机都是我在这张桌子上控制的。",
+   "file": "extra/milked-fish-0466ad4a285c.ogg",
+   "voice": "ElevenLabs voice named by the owner for Fish on 17 Nov 2026 (Mandarin, and English for her V1 translations)",
+   "voiceId": "ggacvEjbmpoSuEinfFWs",
+   "source": "milked.js",
+   "delivery": "[explaining]",
+   "language": "zh",
+   "with": {
+    "id": "milked-fish-9ac20b5d459a"
+   }
+  },
+  "milked-fish-0bc338b8f732": {
+   "speaker": "milked-fish",
+   "text": "伊娃负责前台和技术。我负责让这里正常运转，账目清楚。",
+   "file": "extra/milked-fish-0bc338b8f732.ogg",
+   "voice": "ElevenLabs voice named by the owner for Fish on 17 Nov 2026 (Mandarin, and English for her V1 translations)",
+   "voiceId": "ggacvEjbmpoSuEinfFWs",
+   "source": "milked.js",
+   "delivery": "[matter-of-fact]",
+   "language": "zh",
+   "with": {
+    "id": "milked-fish-cf3587d91577"
+   }
+  },
+  "admin-4e530d551681": {
+   "speaker": "admin",
+   "text": "Nothing says financial responsibility like burning fuel chasing a mysterious radio signal.",
+   "file": "extra/admin-4e530d551681.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "DMyrgzQFny3JI1Y1paM5",
+   "source": "admin-warflying.js",
+   "delivery": "[dryly]"
+  },
+  "admin-1ed1cb38f035": {
+   "speaker": "admin",
+   "text": "You haven't experienced true disappointment until someone overtakes your ranking while you're asleep. Or so I'm told.",
+   "file": "extra/admin-1ed1cb38f035.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "DMyrgzQFny3JI1Y1paM5",
+   "source": "admin-warflying.js",
+   "delivery": "[dryly]"
+  },
+  "admin-da667058ba31": {
+   "speaker": "admin",
+   "text": "Imagine explaining to someone that their privacy was worth exactly one leaderboard point.",
+   "file": "extra/admin-da667058ba31.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "DMyrgzQFny3JI1Y1paM5",
+   "source": "admin-warflying.js",
+   "delivery": "[dryly]"
+  },
+  "admin-98741923ba7c": {
+   "speaker": "admin",
+   "text": "You'd be surprised how many people watch WarFlying broadcasts. Some of the top pilots are practically celebrities.",
+   "file": "extra/admin-98741923ba7c.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "DMyrgzQFny3JI1Y1paM5",
+   "source": "admin-warflying.js",
+   "delivery": "[amused]"
+  },
+  "admin-e2e84fb3d9ce": {
+   "speaker": "admin",
+   "text": "Corporates, smugglers, freight haulers, mercenaries. Doesn't matter who you are. Everyone wants their name on that board.",
+   "file": "extra/admin-e2e84fb3d9ce.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "DMyrgzQFny3JI1Y1paM5",
+   "source": "admin-warflying.js",
+   "delivery": "[amused]"
+  },
+  "admin-928fbe155f1a": {
+   "speaker": "admin",
+   "text": "Some people couldn't care less about who controls the systems. They just want to be number one.",
+   "file": "extra/admin-928fbe155f1a.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "DMyrgzQFny3JI1Y1paM5",
+   "source": "admin-warflying.js",
+   "delivery": "[amused]"
+  },
+  "admin-723e910919a0": {
+   "speaker": "admin",
+   "text": "People who wouldn't normally share a drink will sit together watching a WarFlying broadcast.",
+   "file": "extra/admin-723e910919a0.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "DMyrgzQFny3JI1Y1paM5",
+   "source": "admin-warflying.js",
+   "delivery": "[amused]"
+  },
+  "admin-79332f81d887": {
+   "speaker": "admin",
+   "text": "Politics, territory, corporate profits. Some people are tired of hearing about all of it. They'd rather watch someone break a WarFlying record.",
+   "file": "extra/admin-79332f81d887.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "DMyrgzQFny3JI1Y1paM5",
+   "source": "admin-warflying.js",
+   "delivery": "[amused]"
+  },
+  "admin-d72ee28ff7e1": {
+   "speaker": "admin",
+   "text": "I understand the appeal. You're flying between systems anyway, so why not compete? That's exactly what makes the whole thing so effective.",
+   "file": "extra/admin-d72ee28ff7e1.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "DMyrgzQFny3JI1Y1paM5",
+   "source": "admin-warflying.js",
+   "delivery": "[amused]"
+  },
+  "admin-ea5f1a3f2dfb": {
+   "speaker": "admin",
+   "text": "Reach number one and suddenly everyone knows your name. Apparently, that's worth more to some people than their principles.",
+   "file": "extra/admin-ea5f1a3f2dfb.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "DMyrgzQFny3JI1Y1paM5",
+   "source": "admin-warflying.js",
+   "delivery": "[amused]"
+  },
+  "admin-485cd158a7fb": {
+   "speaker": "admin",
+   "text": "The Function doesn't need eyes everywhere when everyone is volunteering to be their eyes.",
+   "file": "extra/admin-485cd158a7fb.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "DMyrgzQFny3JI1Y1paM5",
+   "source": "admin-warflying.js",
+   "delivery": "[skeptical]"
+  },
+  "admin-7f593ba9cfd9": {
+   "speaker": "admin",
+   "text": "People complain about corporate surveillance, then spend their weekends collecting information for strangers.",
+   "file": "extra/admin-7f593ba9cfd9.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "DMyrgzQFny3JI1Y1paM5",
+   "source": "admin-warflying.js",
+   "delivery": "[skeptical]"
+  },
+  "admin-5bf0bedd2e83": {
+   "speaker": "admin",
+   "text": "Plenty of people hate the Function. Plenty of others are too busy checking their WarFlying rankings to care.",
+   "file": "extra/admin-5bf0bedd2e83.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "DMyrgzQFny3JI1Y1paM5",
+   "source": "admin-warflying.js",
+   "delivery": "[skeptical]"
+  },
+  "admin-d9caa1e205a2": {
+   "speaker": "admin",
+   "text": "Why build another surveillance station when you can convince every freight pilot to become one?",
+   "file": "extra/admin-d9caa1e205a2.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "DMyrgzQFny3JI1Y1paM5",
+   "source": "admin-warflying.js",
+   "delivery": "[skeptical]"
+  },
+  "admin-ecfb18a3f05e": {
+   "speaker": "admin",
+   "text": "People spend all day working for the corporates. WarFlying makes them feel like they're doing something for themselves. That's what makes it such an effective distraction.",
+   "file": "extra/admin-ecfb18a3f05e.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "DMyrgzQFny3JI1Y1paM5",
+   "source": "admin-warflying.js",
+   "delivery": "[skeptical]"
+  },
+  "admin-c67fd9d70993": {
+   "speaker": "admin",
+   "text": "The Function controls the shipping lanes, but the leaderboard is where ordinary pilots get to feel important. Makes you wonder who's really benefiting.",
+   "file": "extra/admin-c67fd9d70993.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "DMyrgzQFny3JI1Y1paM5",
+   "source": "admin-warflying.js",
+   "delivery": "[skeptical]"
+  },
+  "admin-0c66a8b114a9": {
+   "speaker": "admin",
+   "text": "Give people something to compete over and they'll stop asking uncomfortable questions.",
+   "file": "extra/admin-0c66a8b114a9.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "DMyrgzQFny3JI1Y1paM5",
+   "source": "admin-warflying.js",
+   "delivery": "[skeptical]"
+  },
+  "admin-ef76e734ecb1": {
+   "speaker": "admin",
+   "text": "Collect information if you want. Information can keep you alive. Just be careful who you give it to.",
+   "file": "extra/admin-ef76e734ecb1.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "DMyrgzQFny3JI1Y1paM5",
+   "source": "admin-warflying.js",
+   "delivery": "[gently]"
+  },
+  "admin-373efc502a2d": {
+   "speaker": "admin",
+   "text": "Your device belongs to you. The information on it should belong to you too.",
+   "file": "extra/admin-373efc502a2d.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "DMyrgzQFny3JI1Y1paM5",
+   "source": "admin-warflying.js",
+   "delivery": "[gently]"
+  },
+  "admin-0fcec7650dc4": {
+   "speaker": "admin",
+   "text": "I'm not going to think less of you for participating. But don't pretend it's just a harmless game.",
+   "file": "extra/admin-0fcec7650dc4.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "DMyrgzQFny3JI1Y1paM5",
+   "source": "admin-warflying.js",
+   "delivery": "[gently]"
+  },
+  "admin-7841f4ea224c": {
+   "speaker": "admin",
+   "text": "Next time you're scanning, ask yourself whether you'd want someone doing the same thing to you.",
+   "file": "extra/admin-7841f4ea224c.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "DMyrgzQFny3JI1Y1paM5",
+   "source": "admin-warflying.js",
+   "delivery": "[gently]"
+  },
+  "admin-84cb97545424": {
+   "speaker": "admin",
+   "text": "The universe is full of signals. Most people fly right past them. Sometimes that's probably for the best.",
+   "file": "extra/admin-84cb97545424.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "DMyrgzQFny3JI1Y1paM5",
+   "source": "admin-warflying.js",
+   "delivery": "[gently]"
+  },
+  "admin-ec4d4a998a2b": {
+   "speaker": "admin",
+   "text": "You're going to be flying between systems anyway. What you choose to do with the information you collect is your business.",
+   "file": "extra/admin-ec4d4a998a2b.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "DMyrgzQFny3JI1Y1paM5",
+   "source": "admin-warflying.js",
+   "delivery": "[gently]"
+  },
+  "admin-419d23a68572": {
+   "speaker": "admin",
+   "text": "Just don't get so distracted chasing signals that you forget who's flying the ship.",
+   "file": "extra/admin-419d23a68572.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "DMyrgzQFny3JI1Y1paM5",
+   "source": "admin-warflying.js",
+   "delivery": "[gently]"
+  },
+  "admin-0d9a72df3019": {
+   "speaker": "admin",
+   "text": "Get yourself to number one and come back here. I'll even pretend I'm impressed.",
+   "file": "extra/admin-0d9a72df3019.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "DMyrgzQFny3JI1Y1paM5",
+   "source": "admin-warflying.js",
+   "delivery": "[gently]"
+  },
+  "admin-ede70372f1e4": {
+   "speaker": "admin",
+   "text": "Just remember, you don't owe anyone your information because they sold you an app.",
+   "file": "extra/admin-ede70372f1e4.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "DMyrgzQFny3JI1Y1paM5",
+   "source": "admin-warflying.js",
+   "delivery": "[gently]"
+  },
+  "riva-lux-b376e4aaceb8": {
+   "speaker": "riva-lux",
+   "text": "Hey, stranger. You look like an interesting way to waste an evening.",
+   "file": "extra/riva-lux-b376e4aaceb8.ogg",
+   "voice": "Riva Lux",
+   "voiceId": "fzKWRa7z9kMRP3jrXY3t",
+   "source": "chance-encounter-no-strings.json",
+   "delivery": "[flirty]"
+  },
+  "riva-lux-ab242517e6e4": {
+   "speaker": "riva-lux",
+   "text": "You're either lost, lonely, or looking for trouble. I can help with all three.",
+   "file": "extra/riva-lux-ab242517e6e4.ogg",
+   "voice": "Riva Lux",
+   "voiceId": "fzKWRa7z9kMRP3jrXY3t",
+   "source": "chance-encounter-no-strings.json",
+   "delivery": "[playfully]"
+  },
+  "riva-lux-65424533bcab": {
+   "speaker": "riva-lux",
+   "text": "Well, aren't you a pleasant change from the usual street trash?",
+   "file": "extra/riva-lux-65424533bcab.ogg",
+   "voice": "Riva Lux",
+   "voiceId": "fzKWRa7z9kMRP3jrXY3t",
+   "source": "chance-encounter-no-strings.json",
+   "delivery": "[confidently]"
+  },
+  "riva-lux-6ef5ac27468c": {
+   "speaker": "riva-lux",
+   "text": "You always walk around looking that good, or is today special?",
+   "file": "extra/riva-lux-6ef5ac27468c.ogg",
+   "voice": "Riva Lux",
+   "voiceId": "fzKWRa7z9kMRP3jrXY3t",
+   "source": "chance-encounter-no-strings.json",
+   "delivery": "[teasing]"
+  },
+  "riva-lux-7d3832fecd41": {
+   "speaker": "riva-lux",
+   "text": "Relax. I'm not selling anything.",
+   "file": "extra/riva-lux-7d3832fecd41.ogg",
+   "voice": "Riva Lux",
+   "voiceId": "fzKWRa7z9kMRP3jrXY3t",
+   "source": "chance-encounter-no-strings.json",
+   "delivery": "[giggles]"
+  },
+  "riva-lux-f3ea42439f04": {
+   "speaker": "riva-lux",
+   "text": "Don't worry, I'm not another fucking corpo recruiter.",
+   "file": "extra/riva-lux-f3ea42439f04.ogg",
+   "voice": "Riva Lux",
+   "voiceId": "fzKWRa7z9kMRP3jrXY3t",
+   "source": "chance-encounter-no-strings.json",
+   "delivery": "[sarcastically]"
+  },
+  "riva-lux-173914ecbd9b": {
+   "speaker": "riva-lux",
+   "text": "I was having a boring evening. Then you walked past.",
+   "file": "extra/riva-lux-173914ecbd9b.ogg",
+   "voice": "Riva Lux",
+   "voiceId": "fzKWRa7z9kMRP3jrXY3t",
+   "source": "chance-encounter-no-strings.json",
+   "delivery": "[flirty]"
+  },
+  "riva-lux-1fa380d1ac64": {
+   "speaker": "riva-lux",
+   "text": "Hey, handsome. Or should I call you trouble?",
+   "file": "extra/riva-lux-1fa380d1ac64.ogg",
+   "voice": "Riva Lux",
+   "voiceId": "fzKWRa7z9kMRP3jrXY3t",
+   "source": "chance-encounter-no-strings.json",
+   "delivery": "[playfully]"
+  },
+  "riva-lux-b97c0ab74721": {
+   "speaker": "riva-lux",
+   "text": "You look considerably more entertaining than my plans tonight.",
+   "file": "extra/riva-lux-b97c0ab74721.ogg",
+   "voice": "Riva Lux",
+   "voiceId": "fzKWRa7z9kMRP3jrXY3t",
+   "source": "chance-encounter-no-strings.json",
+   "delivery": "[amused]"
+  },
+  "riva-lux-91d780c095a8": {
+   "speaker": "riva-lux",
+   "text": "Quick question. How good are you at making questionable decisions?",
+   "file": "extra/riva-lux-91d780c095a8.ogg",
+   "voice": "Riva Lux",
+   "voiceId": "fzKWRa7z9kMRP3jrXY3t",
+   "source": "chance-encounter-no-strings.json",
+   "delivery": "[mischievously]"
+  },
+  "riva-lux-a16f7af3a2a0": {
+   "speaker": "riva-lux",
+   "text": "Normally, I have terrible taste in strangers. Let's see if that changes.",
+   "file": "extra/riva-lux-a16f7af3a2a0.ogg",
+   "voice": "Riva Lux",
+   "voiceId": "fzKWRa7z9kMRP3jrXY3t",
+   "source": "chance-encounter-no-strings.json",
+   "delivery": "[laughs]"
+  },
+  "riva-lux-91bb1595e9a3": {
+   "speaker": "riva-lux",
+   "text": "You're not one of those people who spends all night staring at the Warflying leaderboard, are you?",
+   "file": "extra/riva-lux-91bb1595e9a3.ogg",
+   "voice": "Riva Lux",
+   "voiceId": "fzKWRa7z9kMRP3jrXY3t",
+   "source": "chance-encounter-no-strings.json",
+   "delivery": "[teasing]"
+  },
+  "riva-lux-c9c26e56bd94": {
+   "speaker": "riva-lux",
+   "text": "My apartment's nearby. Want to come over and have a little fun?",
+   "file": "extra/riva-lux-c9c26e56bd94.ogg",
+   "voice": "Riva Lux",
+   "voiceId": "fzKWRa7z9kMRP3jrXY3t",
+   "source": "chance-encounter-no-strings.json",
+   "delivery": "[flirty]"
+  },
+  "riva-lux-d0446b797f80": {
+   "speaker": "riva-lux",
+   "text": "I've got an empty apartment and absolutely no intention of behaving myself.",
+   "file": "extra/riva-lux-d0446b797f80.ogg",
+   "voice": "Riva Lux",
+   "voiceId": "fzKWRa7z9kMRP3jrXY3t",
+   "source": "chance-encounter-no-strings.json",
+   "delivery": "[mischievously]"
+  },
+  "riva-lux-1652c0db1a54": {
+   "speaker": "riva-lux",
+   "text": "How about we make tonight a little less forgettable?",
+   "file": "extra/riva-lux-1652c0db1a54.ogg",
+   "voice": "Riva Lux",
+   "voiceId": "fzKWRa7z9kMRP3jrXY3t",
+   "source": "chance-encounter-no-strings.json",
+   "delivery": "[playfully]"
+  },
+  "riva-lux-870c81ba145a": {
+   "speaker": "riva-lux",
+   "text": "You're cute. I'm bored. My place is close. Do the math.",
+   "file": "extra/riva-lux-870c81ba145a.ogg",
+   "voice": "Riva Lux",
+   "voiceId": "fzKWRa7z9kMRP3jrXY3t",
+   "source": "chance-encounter-no-strings.json",
+   "delivery": "[confidently]"
+  },
+  "riva-lux-6ff6f2d427f2": {
+   "speaker": "riva-lux",
+   "text": "I'd invite you for coffee, but we both know that's a terrible excuse.",
+   "file": "extra/riva-lux-6ff6f2d427f2.ogg",
+   "voice": "Riva Lux",
+   "voiceId": "fzKWRa7z9kMRP3jrXY3t",
+   "source": "chance-encounter-no-strings.json",
+   "delivery": "[giggles]"
+  },
+  "riva-lux-00d4703e1014": {
+   "speaker": "riva-lux",
+   "text": "Want to come over? I promise I'm more entertaining than your device.",
+   "file": "extra/riva-lux-00d4703e1014.ogg",
+   "voice": "Riva Lux",
+   "voiceId": "fzKWRa7z9kMRP3jrXY3t",
+   "source": "chance-encounter-no-strings.json",
+   "delivery": "[teasing]"
+  },
+  "riva-lux-7894a5358bed": {
+   "speaker": "riva-lux",
+   "text": "I've got some free time and a few bad ideas. Interested?",
+   "file": "extra/riva-lux-7894a5358bed.ogg",
+   "voice": "Riva Lux",
+   "voiceId": "fzKWRa7z9kMRP3jrXY3t",
+   "source": "chance-encounter-no-strings.json",
+   "delivery": "[flirty]"
+  },
+  "riva-lux-5cd4fafe398f": {
+   "speaker": "riva-lux",
+   "text": "My apartment has terrible Wi-Fi but excellent company.",
+   "file": "extra/riva-lux-5cd4fafe398f.ogg",
+   "voice": "Riva Lux",
+   "voiceId": "fzKWRa7z9kMRP3jrXY3t",
+   "source": "chance-encounter-no-strings.json",
+   "delivery": "[laughs]"
+  },
+  "riva-lux-858c1ecfee01": {
+   "speaker": "riva-lux",
+   "text": "Come back to my place. Worst-case scenario, you get a free drink.",
+   "file": "extra/riva-lux-858c1ecfee01.ogg",
+   "voice": "Riva Lux",
+   "voiceId": "fzKWRa7z9kMRP3jrXY3t",
+   "source": "chance-encounter-no-strings.json",
+   "delivery": "[playfully]"
+  },
+  "riva-lux-c2b8846835b2": {
+   "speaker": "riva-lux",
+   "text": "No subscription fees, no corporate advertisements, just me. Interested?",
+   "file": "extra/riva-lux-c2b8846835b2.ogg",
+   "voice": "Riva Lux",
+   "voiceId": "fzKWRa7z9kMRP3jrXY3t",
+   "source": "chance-encounter-no-strings.json",
+   "delivery": "[sarcastically]"
+  },
+  "riva-lux-63c18f90d274": {
+   "speaker": "riva-lux",
+   "text": "Come on. It's not far.",
+   "file": "extra/riva-lux-63c18f90d274.ogg",
+   "voice": "Riva Lux",
+   "voiceId": "fzKWRa7z9kMRP3jrXY3t",
+   "source": "chance-encounter-no-strings.json",
+   "delivery": "[cheerfully]"
+  },
+  "riva-lux-420e47885b45": {
+   "speaker": "riva-lux",
+   "text": "Try to keep up. I don't usually chase people twice.",
+   "file": "extra/riva-lux-420e47885b45.ogg",
+   "voice": "Riva Lux",
+   "voiceId": "fzKWRa7z9kMRP3jrXY3t",
+   "source": "chance-encounter-no-strings.json",
+   "delivery": "[teasing]"
+  },
+  "riva-lux-91de51d4b7ee": {
+   "speaker": "riva-lux",
+   "text": "You're surprisingly trusting. I like that.",
+   "file": "extra/riva-lux-91de51d4b7ee.ogg",
+   "voice": "Riva Lux",
+   "voiceId": "fzKWRa7z9kMRP3jrXY3t",
+   "source": "chance-encounter-no-strings.json",
+   "delivery": "[giggles]"
+  },
+  "riva-lux-7d95a99828f8": {
+   "speaker": "riva-lux",
+   "text": "This is probably the best decision you've made all day.",
+   "file": "extra/riva-lux-7d95a99828f8.ogg",
+   "voice": "Riva Lux",
+   "voiceId": "fzKWRa7z9kMRP3jrXY3t",
+   "source": "chance-encounter-no-strings.json",
+   "delivery": "[playfully]"
+  },
+  "riva-lux-91471100bc94": {
+   "speaker": "riva-lux",
+   "text": "Ignore the neighborhood. The rent's cheap for a reason.",
+   "file": "extra/riva-lux-91471100bc94.ogg",
+   "voice": "Riva Lux",
+   "voiceId": "fzKWRa7z9kMRP3jrXY3t",
+   "source": "chance-encounter-no-strings.json",
+   "delivery": "[sarcastically]"
+  },
+  "riva-lux-321e917d7ee4": {
+   "speaker": "riva-lux",
+   "text": "If we pass my neighbor, pretend you're here to fix something.",
+   "file": "extra/riva-lux-321e917d7ee4.ogg",
+   "voice": "Riva Lux",
+   "voiceId": "fzKWRa7z9kMRP3jrXY3t",
+   "source": "chance-encounter-no-strings.json",
+   "delivery": "[laughs]"
+  },
+  "riva-lux-aa34f2324279": {
+   "speaker": "riva-lux",
+   "text": "You'd think with all this technology they'd finally fix these damn sidewalks.",
+   "file": "extra/riva-lux-aa34f2324279.ogg",
+   "voice": "Riva Lux",
+   "voiceId": "fzKWRa7z9kMRP3jrXY3t",
+   "source": "chance-encounter-no-strings.json",
+   "delivery": "[amused]"
+  },
+  "riva-lux-4194bba94cea": {
+   "speaker": "riva-lux",
+   "text": "I hope you're as charming in private.",
+   "file": "extra/riva-lux-4194bba94cea.ogg",
+   "voice": "Riva Lux",
+   "voiceId": "fzKWRa7z9kMRP3jrXY3t",
+   "source": "chance-encounter-no-strings.json",
+   "delivery": "[flirty]"
+  },
+  "riva-lux-6c6ee4f24228": {
+   "speaker": "riva-lux",
+   "text": "You can tell your friends you were doing important undercover work.",
+   "file": "extra/riva-lux-6c6ee4f24228.ogg",
+   "voice": "Riva Lux",
+   "voiceId": "fzKWRa7z9kMRP3jrXY3t",
+   "source": "chance-encounter-no-strings.json",
+   "delivery": "[playfully]"
+  },
+  "riva-lux-a80a9a89e5c3": {
+   "speaker": "riva-lux",
+   "text": "Congratulations. You've unlocked the unofficial NeoChinatown hospitality package.",
+   "file": "extra/riva-lux-a80a9a89e5c3.ogg",
+   "voice": "Riva Lux",
+   "voiceId": "fzKWRa7z9kMRP3jrXY3t",
+   "source": "chance-encounter-no-strings.json",
+   "delivery": "[sarcastically]"
+  },
+  "riva-lux-0c71d75b2b90": {
+   "speaker": "riva-lux",
+   "text": "I probably should've asked your name first.",
+   "file": "extra/riva-lux-0c71d75b2b90.ogg",
+   "voice": "Riva Lux",
+   "voiceId": "fzKWRa7z9kMRP3jrXY3t",
+   "source": "chance-encounter-no-strings.json",
+   "delivery": "[giggles]"
+  },
+  "riva-lux-cdf08d87a106": {
+   "speaker": "riva-lux",
+   "text": "No, this isn't a mission. Not everything comes with a credit reward.",
+   "file": "extra/riva-lux-cdf08d87a106.ogg",
+   "voice": "Riva Lux",
+   "voiceId": "fzKWRa7z9kMRP3jrXY3t",
+   "source": "chance-encounter-no-strings.json",
+   "delivery": "[teasing]"
+  },
+  "riva-lux-2d5b33cc04dd": {
+   "speaker": "riva-lux",
+   "text": "Hey! Over here, sweetheart!",
+   "file": "extra/riva-lux-2d5b33cc04dd.ogg",
+   "voice": "Riva Lux",
+   "voiceId": "fzKWRa7z9kMRP3jrXY3t",
+   "source": "chance-encounter-no-strings.json",
+   "delivery": "[calling out]"
+  },
+  "riva-lux-e3c62a8e74d3": {
+   "speaker": "riva-lux",
+   "text": "Come on! I'm not getting any younger.",
+   "file": "extra/riva-lux-e3c62a8e74d3.ogg",
+   "voice": "Riva Lux",
+   "voiceId": "fzKWRa7z9kMRP3jrXY3t",
+   "source": "chance-encounter-no-strings.json",
+   "delivery": "[playfully impatient]"
+  },
+  "riva-lux-d5d2e50ba679": {
+   "speaker": "riva-lux",
+   "text": "Did you stop to buy something?",
+   "file": "extra/riva-lux-d5d2e50ba679.ogg",
+   "voice": "Riva Lux",
+   "voiceId": "fzKWRa7z9kMRP3jrXY3t",
+   "source": "chance-encounter-no-strings.json",
+   "delivery": "[laughs]"
+  },
+  "riva-lux-e2b1e6363b6a": {
+   "speaker": "riva-lux",
+   "text": "Should I send you a fucking waypoint?",
+   "file": "extra/riva-lux-e2b1e6363b6a.ogg",
+   "voice": "Riva Lux",
+   "voiceId": "fzKWRa7z9kMRP3jrXY3t",
+   "source": "chance-encounter-no-strings.json",
+   "delivery": "[sarcastically]"
+  },
+  "riva-lux-c30a9e9e304b": {
+   "speaker": "riva-lux",
+   "text": "You're making me question your enthusiasm.",
+   "file": "extra/riva-lux-c30a9e9e304b.ogg",
+   "voice": "Riva Lux",
+   "voiceId": "fzKWRa7z9kMRP3jrXY3t",
+   "source": "chance-encounter-no-strings.json",
+   "delivery": "[teasing]"
+  },
+  "riva-lux-5debab2c5293": {
+   "speaker": "riva-lux",
+   "text": "Don't tell me you're getting nervous.",
+   "file": "extra/riva-lux-5debab2c5293.ogg",
+   "voice": "Riva Lux",
+   "voiceId": "fzKWRa7z9kMRP3jrXY3t",
+   "source": "chance-encounter-no-strings.json",
+   "delivery": "[giggles]"
+  },
+  "riva-lux-1c11f95b9530": {
+   "speaker": "riva-lux",
+   "text": "What happened? Distracted by a shiny advertisement?",
+   "file": "extra/riva-lux-1c11f95b9530.ogg",
+   "voice": "Riva Lux",
+   "voiceId": "fzKWRa7z9kMRP3jrXY3t",
+   "source": "chance-encounter-no-strings.json",
+   "delivery": "[amused]"
+  },
+  "riva-lux-3208f8278700": {
+   "speaker": "riva-lux",
+   "text": "Come on, trouble. We're almost there.",
+   "file": "extra/riva-lux-3208f8278700.ogg",
+   "voice": "Riva Lux",
+   "voiceId": "fzKWRa7z9kMRP3jrXY3t",
+   "source": "chance-encounter-no-strings.json",
+   "delivery": "[playfully]"
+  },
+  "riva-lux-5b165a40318f": {
+   "speaker": "riva-lux",
+   "text": "Welcome to my little corner of the universe.",
+   "file": "extra/riva-lux-5b165a40318f.ogg",
+   "voice": "Riva Lux",
+   "voiceId": "fzKWRa7z9kMRP3jrXY3t",
+   "source": "chance-encounter-no-strings.json",
+   "delivery": "[cheerfully]"
+  },
+  "riva-lux-3b8e914f84e6": {
+   "speaker": "riva-lux",
+   "text": "It's not much, but at least nobody shoots at me in here.",
+   "file": "extra/riva-lux-3b8e914f84e6.ogg",
+   "voice": "Riva Lux",
+   "voiceId": "fzKWRa7z9kMRP3jrXY3t",
+   "source": "chance-encounter-no-strings.json",
+   "delivery": "[laughs]"
+  },
+  "riva-lux-9973e36b6516": {
+   "speaker": "riva-lux",
+   "text": "Much better. A little privacy.",
+   "file": "extra/riva-lux-9973e36b6516.ogg",
+   "voice": "Riva Lux",
+   "voiceId": "fzKWRa7z9kMRP3jrXY3t",
+   "source": "chance-encounter-no-strings.json",
+   "delivery": "[flirty]"
+  },
+  "riva-lux-b69cd5dd0603": {
+   "speaker": "riva-lux",
+   "text": "I'd give you the grand tour, but you've already seen half of it.",
+   "file": "extra/riva-lux-b69cd5dd0603.ogg",
+   "voice": "Riva Lux",
+   "voiceId": "fzKWRa7z9kMRP3jrXY3t",
+   "source": "chance-encounter-no-strings.json",
+   "delivery": "[sarcastically]"
+  },
+  "riva-lux-b0158bcfad73": {
+   "speaker": "riva-lux",
+   "text": "Make yourself comfortable. Ignore the questionable decorating choices.",
+   "file": "extra/riva-lux-b0158bcfad73.ogg",
+   "voice": "Riva Lux",
+   "voiceId": "fzKWRa7z9kMRP3jrXY3t",
+   "source": "chance-encounter-no-strings.json",
+   "delivery": "[playfully]"
+  },
+  "riva-lux-9d757122143e": {
+   "speaker": "riva-lux",
+   "text": "Well, here we are. No awkward loading-screen conversation required.",
+   "file": "extra/riva-lux-9d757122143e.ogg",
+   "voice": "Riva Lux",
+   "voiceId": "fzKWRa7z9kMRP3jrXY3t",
+   "source": "chance-encounter-no-strings.json",
+   "delivery": "[giggles]"
+  },
+  "riva-lux-ee7aff3b3b2f": {
+   "speaker": "riva-lux",
+   "text": "Home sweet overpriced rental.",
+   "file": "extra/riva-lux-ee7aff3b3b2f.ogg",
+   "voice": "Riva Lux",
+   "voiceId": "fzKWRa7z9kMRP3jrXY3t",
+   "source": "chance-encounter-no-strings.json",
+   "delivery": "[amused]"
+  },
+  "riva-lux-0fed2d13f513": {
+   "speaker": "riva-lux",
+   "text": "Still think following a stranger home was a good idea?",
+   "file": "extra/riva-lux-0fed2d13f513.ogg",
+   "voice": "Riva Lux",
+   "voiceId": "fzKWRa7z9kMRP3jrXY3t",
+   "source": "chance-encounter-no-strings.json",
+   "delivery": "[teasing]"
+  },
+  "riva-lux-98e3e2ab56a6": {
+   "speaker": "riva-lux",
+   "text": "So, sweetheart, how adventurous are you feeling?",
+   "file": "extra/riva-lux-98e3e2ab56a6.ogg",
+   "voice": "Riva Lux",
+   "voiceId": "fzKWRa7z9kMRP3jrXY3t",
+   "source": "chance-encounter-no-strings.json",
+   "delivery": "[flirty]"
+  },
+  "riva-lux-452eb0a5912d": {
+   "speaker": "riva-lux",
+   "text": "Do you like taking charge, or should I?",
+   "file": "extra/riva-lux-452eb0a5912d.ogg",
+   "voice": "Riva Lux",
+   "voiceId": "fzKWRa7z9kMRP3jrXY3t",
+   "source": "chance-encounter-no-strings.json",
+   "delivery": "[playfully]"
+  },
+  "riva-lux-c8fd8e8ed766": {
+   "speaker": "riva-lux",
+   "text": "Are you the bossy type? You look like the bossy type.",
+   "file": "extra/riva-lux-c8fd8e8ed766.ogg",
+   "voice": "Riva Lux",
+   "voiceId": "fzKWRa7z9kMRP3jrXY3t",
+   "source": "chance-encounter-no-strings.json",
+   "delivery": "[teasing]"
+  },
+  "riva-lux-5ff786ebfcbc": {
+   "speaker": "riva-lux",
+   "text": "Your choice. I'm flexible about plans.",
+   "file": "extra/riva-lux-5ff786ebfcbc.ogg",
+   "voice": "Riva Lux",
+   "voiceId": "fzKWRa7z9kMRP3jrXY3t",
+   "source": "chance-encounter-no-strings.json",
+   "delivery": "[confidently]"
+  },
+  "riva-lux-916082240dbf": {
+   "speaker": "riva-lux",
+   "text": "Decisions, decisions. Don't hurt yourself thinking.",
+   "file": "extra/riva-lux-916082240dbf.ogg",
+   "voice": "Riva Lux",
+   "voiceId": "fzKWRa7z9kMRP3jrXY3t",
+   "source": "chance-encounter-no-strings.json",
+   "delivery": "[giggles]"
+  },
+  "riva-lux-93b0d8a18ceb": {
+   "speaker": "riva-lux",
+   "text": "Finally, a decision that doesn't involve faction politics.",
+   "file": "extra/riva-lux-93b0d8a18ceb.ogg",
+   "voice": "Riva Lux",
+   "voiceId": "fzKWRa7z9kMRP3jrXY3t",
+   "source": "chance-encounter-no-strings.json",
+   "delivery": "[sarcastically]"
+  },
+  "riva-lux-2ab079685f7c": {
+   "speaker": "riva-lux",
+   "text": "Go on. Surprise me.",
+   "file": "extra/riva-lux-2ab079685f7c.ogg",
+   "voice": "Riva Lux",
+   "voiceId": "fzKWRa7z9kMRP3jrXY3t",
+   "source": "chance-encounter-no-strings.json",
+   "delivery": "[playfully]"
+  },
+  "riva-lux-e958192b5dfe": {
+   "speaker": "riva-lux",
+   "text": "There's no wrong answer. Although I'll probably make fun of you anyway.",
+   "file": "extra/riva-lux-e958192b5dfe.ogg",
+   "voice": "Riva Lux",
+   "voiceId": "fzKWRa7z9kMRP3jrXY3t",
+   "source": "chance-encounter-no-strings.json",
+   "delivery": "[laughs]"
+  },
+  "riva-lux-94dfca10c8c1": {
+   "speaker": "riva-lux",
+   "text": "You're definitely more fun than my usual company.",
+   "file": "extra/riva-lux-94dfca10c8c1.ogg",
+   "voice": "Riva Lux",
+   "voiceId": "fzKWRa7z9kMRP3jrXY3t",
+   "source": "chance-encounter-no-strings.json",
+   "delivery": "[giggles]"
+  },
+  "riva-lux-a7fb469bdd2c": {
+   "speaker": "riva-lux",
+   "text": "I'm glad I stopped you.",
+   "file": "extra/riva-lux-a7fb469bdd2c.ogg",
+   "voice": "Riva Lux",
+   "voiceId": "fzKWRa7z9kMRP3jrXY3t",
+   "source": "chance-encounter-no-strings.json",
+   "delivery": "[flirty]"
+  },
+  "riva-lux-2fb01aed86e0": {
+   "speaker": "riva-lux",
+   "text": "Look at you, all confident now.",
+   "file": "extra/riva-lux-2fb01aed86e0.ogg",
+   "voice": "Riva Lux",
+   "voiceId": "fzKWRa7z9kMRP3jrXY3t",
+   "source": "chance-encounter-no-strings.json",
+   "delivery": "[teasing]"
+  },
+  "riva-lux-72d4ad3f5ae6": {
+   "speaker": "riva-lux",
+   "text": "And to think I almost stayed home tonight.",
+   "file": "extra/riva-lux-72d4ad3f5ae6.ogg",
+   "voice": "Riva Lux",
+   "voiceId": "fzKWRa7z9kMRP3jrXY3t",
+   "source": "chance-encounter-no-strings.json",
+   "delivery": "[laughs]"
+  },
+  "riva-lux-8f6008602a5e": {
+   "speaker": "riva-lux",
+   "text": "You're going to be a terrible influence on me.",
+   "file": "extra/riva-lux-8f6008602a5e.ogg",
+   "voice": "Riva Lux",
+   "voiceId": "fzKWRa7z9kMRP3jrXY3t",
+   "source": "chance-encounter-no-strings.json",
+   "delivery": "[playfully]"
+  },
+  "riva-lux-9854e359e5a8": {
+   "speaker": "riva-lux",
+   "text": "This beats another evening playing Hotel Headshots.",
+   "file": "extra/riva-lux-9854e359e5a8.ogg",
+   "voice": "Riva Lux",
+   "voiceId": "fzKWRa7z9kMRP3jrXY3t",
+   "source": "chance-encounter-no-strings.json",
+   "delivery": "[amused]"
+  },
+  "riva-lux-adea5597a791": {
+   "speaker": "riva-lux",
+   "text": "Five stars. Would make questionable decisions again.",
+   "file": "extra/riva-lux-adea5597a791.ogg",
+   "voice": "Riva Lux",
+   "voiceId": "fzKWRa7z9kMRP3jrXY3t",
+   "source": "chance-encounter-no-strings.json",
+   "delivery": "[sarcastically]"
+  },
+  "riva-lux-4b8eeeceeeab": {
+   "speaker": "riva-lux",
+   "text": "I hope nobody's waiting for you somewhere.",
+   "file": "extra/riva-lux-4b8eeeceeeab.ogg",
+   "voice": "Riva Lux",
+   "voiceId": "fzKWRa7z9kMRP3jrXY3t",
+   "source": "chance-encounter-no-strings.json",
+   "delivery": "[giggles]"
+  },
+  "riva-lux-7f556386618d": {
+   "speaker": "riva-lux",
+   "text": "You're dangerously easy to like.",
+   "file": "extra/riva-lux-7f556386618d.ogg",
+   "voice": "Riva Lux",
+   "voiceId": "fzKWRa7z9kMRP3jrXY3t",
+   "source": "chance-encounter-no-strings.json",
+   "delivery": "[flirty]"
+  },
+  "riva-lux-5c9f2056dcd6": {
+   "speaker": "riva-lux",
+   "text": "Best random encounter ever.",
+   "file": "extra/riva-lux-5c9f2056dcd6.ogg",
+   "voice": "Riva Lux",
+   "voiceId": "fzKWRa7z9kMRP3jrXY3t",
+   "source": "chance-encounter-no-strings.json",
+   "delivery": "[laughs]"
+  },
+  "riva-lux-bacf2a9dce78": {
+   "speaker": "riva-lux",
+   "text": "Don't let this go to your head.",
+   "file": "extra/riva-lux-bacf2a9dce78.ogg",
+   "voice": "Riva Lux",
+   "voiceId": "fzKWRa7z9kMRP3jrXY3t",
+   "source": "chance-encounter-no-strings.json",
+   "delivery": "[playfully]"
+  },
+  "riva-lux-2b03a7e06360": {
+   "speaker": "riva-lux",
+   "text": "Maybe I should start being more spontaneous.",
+   "file": "extra/riva-lux-2b03a7e06360.ogg",
+   "voice": "Riva Lux",
+   "voiceId": "fzKWRa7z9kMRP3jrXY3t",
+   "source": "chance-encounter-no-strings.json",
+   "delivery": "[teasing]"
+  },
+  "riva-lux-c458b01f0f38": {
+   "speaker": "riva-lux",
+   "text": "The Function would probably find a way to tax this evening.",
+   "file": "extra/riva-lux-c458b01f0f38.ogg",
+   "voice": "Riva Lux",
+   "voiceId": "fzKWRa7z9kMRP3jrXY3t",
+   "source": "chance-encounter-no-strings.json",
+   "delivery": "[sarcastically]"
+  },
+  "riva-lux-4da2219ebd76": {
+   "speaker": "riva-lux",
+   "text": "Imagine trying to explain tonight in your mission log.",
+   "file": "extra/riva-lux-4da2219ebd76.ogg",
+   "voice": "Riva Lux",
+   "voiceId": "fzKWRa7z9kMRP3jrXY3t",
+   "source": "chance-encounter-no-strings.json",
+   "delivery": "[amused]"
+  },
+  "riva-lux-2c93a87627f0": {
+   "speaker": "riva-lux",
+   "text": "Well, that was a pleasant distraction.",
+   "file": "extra/riva-lux-2c93a87627f0.ogg",
+   "voice": "Riva Lux",
+   "voiceId": "fzKWRa7z9kMRP3jrXY3t",
+   "source": "chance-encounter-no-strings.json",
+   "delivery": "[flirty]"
+  },
+  "riva-lux-1442fcc9eb5a": {
+   "speaker": "riva-lux",
+   "text": "Try not to get yourself killed out there.",
+   "file": "extra/riva-lux-1442fcc9eb5a.ogg",
+   "voice": "Riva Lux",
+   "voiceId": "fzKWRa7z9kMRP3jrXY3t",
+   "source": "chance-encounter-no-strings.json",
+   "delivery": "[playfully]"
+  },
+  "riva-lux-d71fa7be2bb6": {
+   "speaker": "riva-lux",
+   "text": "See? Not every stranger in NeoChinatown is trying to rob you.",
+   "file": "extra/riva-lux-d71fa7be2bb6.ogg",
+   "voice": "Riva Lux",
+   "voiceId": "fzKWRa7z9kMRP3jrXY3t",
+   "source": "chance-encounter-no-strings.json",
+   "delivery": "[giggles]"
+  },
+  "riva-lux-20b38b30fa0a": {
+   "speaker": "riva-lux",
+   "text": "Go on, superstar. The universe needs saving or something.",
+   "file": "extra/riva-lux-20b38b30fa0a.ogg",
+   "voice": "Riva Lux",
+   "voiceId": "fzKWRa7z9kMRP3jrXY3t",
+   "source": "chance-encounter-no-strings.json",
+   "delivery": "[teasing]"
+  },
+  "riva-lux-328bc5710b69": {
+   "speaker": "riva-lux",
+   "text": "Don't forget to leave a five-star review.",
+   "file": "extra/riva-lux-328bc5710b69.ogg",
+   "voice": "Riva Lux",
+   "voiceId": "fzKWRa7z9kMRP3jrXY3t",
+   "source": "chance-encounter-no-strings.json",
+   "delivery": "[laughs]"
+  },
+  "riva-lux-bdbfc7153f36": {
+   "speaker": "riva-lux",
+   "text": "Take care of yourself, trouble.",
+   "file": "extra/riva-lux-bdbfc7153f36.ogg",
+   "voice": "Riva Lux",
+   "voiceId": "fzKWRa7z9kMRP3jrXY3t",
+   "source": "chance-encounter-no-strings.json",
+   "delivery": "[softly]"
+  },
+  "riva-lux-8f1d975823e7": {
+   "speaker": "riva-lux",
+   "text": "Back to corporate oppression and overpriced noodles.",
+   "file": "extra/riva-lux-8f1d975823e7.ogg",
+   "voice": "Riva Lux",
+   "voiceId": "fzKWRa7z9kMRP3jrXY3t",
+   "source": "chance-encounter-no-strings.json",
+   "delivery": "[sarcastically]"
+  },
+  "riva-lux-258a39f94b4a": {
+   "speaker": "riva-lux",
+   "text": "Thanks for making my evening interesting.",
+   "file": "extra/riva-lux-258a39f94b4a.ogg",
+   "voice": "Riva Lux",
+   "voiceId": "fzKWRa7z9kMRP3jrXY3t",
+   "source": "chance-encounter-no-strings.json",
+   "delivery": "[playfully]"
+  },
+  "riva-lux-001d8e66b482": {
+   "speaker": "riva-lux",
+   "text": "So, top or bottom? I'll let you decide.",
+   "file": "extra/riva-lux-001d8e66b482.ogg",
+   "voice": "Riva Lux",
+   "voiceId": "fzKWRa7z9kMRP3jrXY3t",
+   "source": "chance-encounter-no-strings.json",
+   "delivery": "[flirty]"
+  },
+  "riva-lux-f2cf96e88f29": {
+   "speaker": "riva-lux",
+   "text": "Time to find out how adventurous you are.",
+   "file": "extra/riva-lux-f2cf96e88f29.ogg",
+   "voice": "Riva Lux",
+   "voiceId": "fzKWRa7z9kMRP3jrXY3t",
+   "source": "chance-encounter-no-strings.json",
+   "delivery": "[giggles]"
+  },
+  "riva-lux-3411396d7176": {
+   "speaker": "riva-lux",
+   "text": "You look like someone who enjoys being in control. Am I wrong?",
+   "file": "extra/riva-lux-3411396d7176.ogg",
+   "voice": "Riva Lux",
+   "voiceId": "fzKWRa7z9kMRP3jrXY3t",
+   "source": "chance-encounter-no-strings.json",
+   "delivery": "[teasing]"
+  },
+  "riva-lux-04b528c38991": {
+   "speaker": "riva-lux",
+   "text": "Don't worry. Neither option requires a fucking subscription.",
+   "file": "extra/riva-lux-04b528c38991.ogg",
+   "voice": "Riva Lux",
+   "voiceId": "fzKWRa7z9kMRP3jrXY3t",
+   "source": "chance-encounter-no-strings.json",
+   "delivery": "[sarcastically]"
+  },
+  "riva-lux-f6b86c789181": {
+   "speaker": "riva-lux",
+   "text": "Feeling bossy tonight, sweetheart?",
+   "file": "extra/riva-lux-f6b86c789181.ogg",
+   "voice": "Riva Lux",
+   "voiceId": "fzKWRa7z9kMRP3jrXY3t",
+   "source": "chance-encounter-no-strings.json",
+   "delivery": "[mischievously]"
+  },
+  "riva-lux-8616487e091a": {
+   "speaker": "riva-lux",
+   "text": "Probably the easiest decision you'll make in NeoChinatown.",
+   "file": "extra/riva-lux-8616487e091a.ogg",
+   "voice": "Riva Lux",
+   "voiceId": "fzKWRa7z9kMRP3jrXY3t",
+   "source": "chance-encounter-no-strings.json",
+   "delivery": "[laughs]"
+  },
+  "riva-lux-2d594be30d21": {
+   "speaker": "riva-lux",
+   "text": "Your choice, trouble.",
+   "file": "extra/riva-lux-2d594be30d21.ogg",
+   "voice": "Riva Lux",
+   "voiceId": "fzKWRa7z9kMRP3jrXY3t",
+   "source": "chance-encounter-no-strings.json",
+   "delivery": "[flirty]"
+  },
+  "riva-lux-6f0c978d5878": {
+   "speaker": "riva-lux",
+   "text": "I could flip a credit chip if you're having difficulty deciding.",
+   "file": "extra/riva-lux-6f0c978d5878.ogg",
+   "voice": "Riva Lux",
+   "voiceId": "fzKWRa7z9kMRP3jrXY3t",
+   "source": "chance-encounter-no-strings.json",
+   "delivery": "[playfully]"
+  },
+  "riva-lux-156842d922b7": {
+   "speaker": "riva-lux",
+   "text": "Come on. This isn't a character creation screen.",
+   "file": "extra/riva-lux-156842d922b7.ogg",
+   "voice": "Riva Lux",
+   "voiceId": "fzKWRa7z9kMRP3jrXY3t",
+   "source": "chance-encounter-no-strings.json",
+   "delivery": "[teasing]"
+  },
+  "riva-lux-1a9bdc4620d6": {
+   "speaker": "riva-lux",
+   "text": "Oh, you're the confident type. I like that.",
+   "file": "extra/riva-lux-1a9bdc4620d6.ogg",
+   "voice": "Riva Lux",
+   "voiceId": "fzKWRa7z9kMRP3jrXY3t",
+   "source": "chance-encounter-no-strings.json",
+   "delivery": "[flirty]"
+  },
+  "riva-lux-90bdfb1c076b": {
+   "speaker": "riva-lux",
+   "text": "Someone likes being in charge.",
+   "file": "extra/riva-lux-90bdfb1c076b.ogg",
+   "voice": "Riva Lux",
+   "voiceId": "fzKWRa7z9kMRP3jrXY3t",
+   "source": "chance-encounter-no-strings.json",
+   "delivery": "[giggles]"
+  },
+  "riva-lux-bdfec72023b3": {
+   "speaker": "riva-lux",
+   "text": "Well, look who's feeling adventurous.",
+   "file": "extra/riva-lux-bdfec72023b3.ogg",
+   "voice": "Riva Lux",
+   "voiceId": "fzKWRa7z9kMRP3jrXY3t",
+   "source": "chance-encounter-no-strings.json",
+   "delivery": "[playfully]"
+  },
+  "riva-lux-dfbe858600de": {
+   "speaker": "riva-lux",
+   "text": "Bossy, aren't we?",
+   "file": "extra/riva-lux-dfbe858600de.ogg",
+   "voice": "Riva Lux",
+   "voiceId": "fzKWRa7z9kMRP3jrXY3t",
+   "source": "chance-encounter-no-strings.json",
+   "delivery": "[teasing]"
+  },
+  "riva-lux-1c5495437071": {
+   "speaker": "riva-lux",
+   "text": "I had a feeling you'd pick that.",
+   "file": "extra/riva-lux-1c5495437071.ogg",
+   "voice": "Riva Lux",
+   "voiceId": "fzKWRa7z9kMRP3jrXY3t",
+   "source": "chance-encounter-no-strings.json",
+   "delivery": "[laughs]"
+  },
+  "riva-lux-d430a6370dc1": {
+   "speaker": "riva-lux",
+   "text": "Alright, superstar. Impress me.",
+   "file": "extra/riva-lux-d430a6370dc1.ogg",
+   "voice": "Riva Lux",
+   "voiceId": "fzKWRa7z9kMRP3jrXY3t",
+   "source": "chance-encounter-no-strings.json",
+   "delivery": "[mischievously]"
+  },
+  "riva-lux-7cf97e0a9d09": {
+   "speaker": "riva-lux",
+   "text": "Oh, you want me to take charge? Interesting.",
+   "file": "extra/riva-lux-7cf97e0a9d09.ogg",
+   "voice": "Riva Lux",
+   "voiceId": "fzKWRa7z9kMRP3jrXY3t",
+   "source": "chance-encounter-no-strings.json",
+   "delivery": "[confidently]"
+  },
+  "riva-lux-261e83d6a86d": {
+   "speaker": "riva-lux",
+   "text": "Excellent choice, sweetheart.",
+   "file": "extra/riva-lux-261e83d6a86d.ogg",
+   "voice": "Riva Lux",
+   "voiceId": "fzKWRa7z9kMRP3jrXY3t",
+   "source": "chance-encounter-no-strings.json",
+   "delivery": "[giggles]"
+  },
+  "riva-lux-d45be1a3cfcd": {
+   "speaker": "riva-lux",
+   "text": "Finally, someone who appreciates my initiative.",
+   "file": "extra/riva-lux-d45be1a3cfcd.ogg",
+   "voice": "Riva Lux",
+   "voiceId": "fzKWRa7z9kMRP3jrXY3t",
+   "source": "chance-encounter-no-strings.json",
+   "delivery": "[playfully]"
+  },
+  "riva-lux-b0f09a22f298": {
+   "speaker": "riva-lux",
+   "text": "Well, aren't you trusting?",
+   "file": "extra/riva-lux-b0f09a22f298.ogg",
+   "voice": "Riva Lux",
+   "voiceId": "fzKWRa7z9kMRP3jrXY3t",
+   "source": "chance-encounter-no-strings.json",
+   "delivery": "[teasing]"
+  },
+  "riva-lux-0e2a9e16551a": {
+   "speaker": "riva-lux",
+   "text": "I knew you'd be trouble.",
+   "file": "extra/riva-lux-0e2a9e16551a.ogg",
+   "voice": "Riva Lux",
+   "voiceId": "fzKWRa7z9kMRP3jrXY3t",
+   "source": "chance-encounter-no-strings.json",
+   "delivery": "[laughs]"
+  },
+  "riva-lux-ca93146cc6b7": {
+   "speaker": "riva-lux",
+   "text": "Careful. I might let this go to my head.",
+   "file": "extra/riva-lux-ca93146cc6b7.ogg",
+   "voice": "Riva Lux",
+   "voiceId": "fzKWRa7z9kMRP3jrXY3t",
+   "source": "chance-encounter-no-strings.json",
+   "delivery": "[mischievously]"
+  },
+  "riva-lux-0a19326731e8": {
+   "speaker": "riva-lux",
+   "text": "I'm definitely glad I stopped you.",
+   "file": "extra/riva-lux-0a19326731e8.ogg",
+   "voice": "Riva Lux",
+   "voiceId": "fzKWRa7z9kMRP3jrXY3t",
+   "source": "chance-encounter-no-strings.json",
+   "delivery": "[giggles]"
+  },
+  "riva-lux-dcd30daca6d1": {
+   "speaker": "riva-lux",
+   "text": "You're a very attractive distraction.",
+   "file": "extra/riva-lux-dcd30daca6d1.ogg",
+   "voice": "Riva Lux",
+   "voiceId": "fzKWRa7z9kMRP3jrXY3t",
+   "source": "chance-encounter-no-strings.json",
+   "delivery": "[flirty]"
+  },
+  "riva-lux-5b5f21e64375": {
+   "speaker": "riva-lux",
+   "text": "Imagine putting this in your mission log.",
+   "file": "extra/riva-lux-5b5f21e64375.ogg",
+   "voice": "Riva Lux",
+   "voiceId": "fzKWRa7z9kMRP3jrXY3t",
+   "source": "chance-encounter-no-strings.json",
+   "delivery": "[laughs]"
+  },
+  "riva-lux-9121b92ad028": {
+   "speaker": "riva-lux",
+   "text": "Best questionable decision I've made this week.",
+   "file": "extra/riva-lux-9121b92ad028.ogg",
+   "voice": "Riva Lux",
+   "voiceId": "fzKWRa7z9kMRP3jrXY3t",
+   "source": "chance-encounter-no-strings.json",
+   "delivery": "[playfully]"
+  },
+  "riva-lux-84b4edab57e6": {
+   "speaker": "riva-lux",
+   "text": "And people say there's nothing to do in NeoChinatown.",
+   "file": "extra/riva-lux-84b4edab57e6.ogg",
+   "voice": "Riva Lux",
+   "voiceId": "fzKWRa7z9kMRP3jrXY3t",
+   "source": "chance-encounter-no-strings.json",
+   "delivery": "[sarcastically]"
+  },
+  "riva-lux-7a0e85d9c356": {
+   "speaker": "riva-lux",
+   "text": "This beats spending another evening playing Hotel Headshots.",
+   "file": "extra/riva-lux-7a0e85d9c356.ogg",
+   "voice": "Riva Lux",
+   "voiceId": "fzKWRa7z9kMRP3jrXY3t",
+   "source": "chance-encounter-no-strings.json",
+   "delivery": "[amused]"
+  },
+  "riva-lux-69abf12607ea": {
+   "speaker": "riva-lux",
+   "text": "You're going to make me late for absolutely nothing.",
+   "file": "extra/riva-lux-69abf12607ea.ogg",
+   "voice": "Riva Lux",
+   "voiceId": "fzKWRa7z9kMRP3jrXY3t",
+   "source": "chance-encounter-no-strings.json",
+   "delivery": "[teasing]"
+  },
+  "riva-lux-157be54050ad": {
+   "speaker": "riva-lux",
+   "text": "Don't get too attached. I'm terrible at remembering birthdays.",
+   "file": "extra/riva-lux-157be54050ad.ogg",
+   "voice": "Riva Lux",
+   "voiceId": "fzKWRa7z9kMRP3jrXY3t",
+   "source": "chance-encounter-no-strings.json",
+   "delivery": "[giggles]"
+  },
+  "riva-lux-b30c417745ba": {
+   "speaker": "riva-lux",
+   "text": "Achievement unlocked: Questionable Judgment.",
+   "file": "extra/riva-lux-b30c417745ba.ogg",
+   "voice": "Riva Lux",
+   "voiceId": "fzKWRa7z9kMRP3jrXY3t",
+   "source": "chance-encounter-no-strings.json",
+   "delivery": "[laughs]"
+  },
+  "riva-lux-b4f9fcc728cb": {
+   "speaker": "riva-lux",
+   "text": "You're making it very difficult to behave myself.",
+   "file": "extra/riva-lux-b4f9fcc728cb.ogg",
+   "voice": "Riva Lux",
+   "voiceId": "fzKWRa7z9kMRP3jrXY3t",
+   "source": "chance-encounter-no-strings.json",
+   "delivery": "[flirty]"
+  },
+  "riva-lux-635c8a3c8544": {
+   "speaker": "riva-lux",
+   "text": "I wonder if the Function considers flirting an unauthorized transaction.",
+   "file": "extra/riva-lux-635c8a3c8544.ogg",
+   "voice": "Riva Lux",
+   "voiceId": "fzKWRa7z9kMRP3jrXY3t",
+   "source": "chance-encounter-no-strings.json",
+   "delivery": "[sarcastically]"
+  },
+  "riva-lux-ad00ad731344": {
+   "speaker": "riva-lux",
+   "text": "You're considerably more charming than the last person who knocked on my door.",
+   "file": "extra/riva-lux-ad00ad731344.ogg",
+   "voice": "Riva Lux",
+   "voiceId": "fzKWRa7z9kMRP3jrXY3t",
+   "source": "chance-encounter-no-strings.json",
+   "delivery": "[playfully]"
+  },
+  "riva-lux-c10ea708b7eb": {
+   "speaker": "riva-lux",
+   "text": "Maybe I should go outside more often.",
+   "file": "extra/riva-lux-c10ea708b7eb.ogg",
+   "voice": "Riva Lux",
+   "voiceId": "fzKWRa7z9kMRP3jrXY3t",
+   "source": "chance-encounter-no-strings.json",
+   "delivery": "[giggles]"
+  },
+  "riva-lux-a4275576bdd6": {
+   "speaker": "riva-lux",
+   "text": "Five stars. Would abandon my evening plans again.",
+   "file": "extra/riva-lux-a4275576bdd6.ogg",
+   "voice": "Riva Lux",
+   "voiceId": "fzKWRa7z9kMRP3jrXY3t",
+   "source": "chance-encounter-no-strings.json",
+   "delivery": "[amused]"
+  },
+  "riva-lux-1257261f6bc3": {
+   "speaker": "riva-lux",
+   "text": "Well, that was certainly worth leaving the apartment for.",
+   "file": "extra/riva-lux-1257261f6bc3.ogg",
+   "voice": "Riva Lux",
+   "voiceId": "fzKWRa7z9kMRP3jrXY3t",
+   "source": "chance-encounter-no-strings.json",
+   "delivery": "[satisfied]"
+  },
+  "riva-lux-62314cb6c864": {
+   "speaker": "riva-lux",
+   "text": "See? Sometimes talking to strangers pays off.",
+   "file": "extra/riva-lux-62314cb6c864.ogg",
+   "voice": "Riva Lux",
+   "voiceId": "fzKWRa7z9kMRP3jrXY3t",
+   "source": "chance-encounter-no-strings.json",
+   "delivery": "[giggles]"
+  },
+  "riva-lux-20728fc726cb": {
+   "speaker": "riva-lux",
+   "text": "No strings, no contracts, no recurring payments.",
+   "file": "extra/riva-lux-20728fc726cb.ogg",
+   "voice": "Riva Lux",
+   "voiceId": "fzKWRa7z9kMRP3jrXY3t",
+   "source": "chance-encounter-no-strings.json",
+   "delivery": "[playfully]"
+  },
+  "riva-lux-9a3df02fc91c": {
+   "speaker": "riva-lux",
+   "text": "Don't worry. I'm not going to send you a customer satisfaction survey.",
+   "file": "extra/riva-lux-9a3df02fc91c.ogg",
+   "voice": "Riva Lux",
+   "voiceId": "fzKWRa7z9kMRP3jrXY3t",
+   "source": "chance-encounter-no-strings.json",
+   "delivery": "[laughs]"
+  },
+  "riva-lux-07e777a676c1": {
+   "speaker": "riva-lux",
+   "text": "You're a pleasant little memory, sweetheart.",
+   "file": "extra/riva-lux-07e777a676c1.ogg",
+   "voice": "Riva Lux",
+   "voiceId": "fzKWRa7z9kMRP3jrXY3t",
+   "source": "chance-encounter-no-strings.json",
+   "delivery": "[flirty]"
+  },
+  "riva-lux-0630a960db3c": {
+   "speaker": "riva-lux",
+   "text": "Now back to our regularly scheduled corporate dystopia.",
+   "file": "extra/riva-lux-0630a960db3c.ogg",
+   "voice": "Riva Lux",
+   "voiceId": "fzKWRa7z9kMRP3jrXY3t",
+   "source": "chance-encounter-no-strings.json",
+   "delivery": "[sarcastically]"
+  },
+  "riva-lux-5c033b80cc53": {
+   "speaker": "riva-lux",
+   "text": "Try not to look too pleased with yourself when you leave.",
+   "file": "extra/riva-lux-5c033b80cc53.ogg",
+   "voice": "Riva Lux",
+   "voiceId": "fzKWRa7z9kMRP3jrXY3t",
+   "source": "chance-encounter-no-strings.json",
+   "delivery": "[teasing]"
+  },
+  "riva-lux-54f8c03995fa": {
+   "speaker": "riva-lux",
+   "text": "If anyone asks, we were discussing faction politics.",
+   "file": "extra/riva-lux-54f8c03995fa.ogg",
+   "voice": "Riva Lux",
+   "voiceId": "fzKWRa7z9kMRP3jrXY3t",
+   "source": "chance-encounter-no-strings.json",
+   "delivery": "[giggles]"
+  },
+  "riva-lux-21f88f508b6a": {
+   "speaker": "riva-lux",
+   "text": "Well, that's one way to spend an evening without spending credits.",
+   "file": "extra/riva-lux-21f88f508b6a.ogg",
+   "voice": "Riva Lux",
+   "voiceId": "fzKWRa7z9kMRP3jrXY3t",
+   "source": "chance-encounter-no-strings.json",
+   "delivery": "[laughs]"
+  },
+  "riva-lux-bd0a40dae542": {
+   "speaker": "riva-lux",
+   "text": "Don't go telling everybody I'm NeoChinatown's unofficial welcome committee.",
+   "file": "extra/riva-lux-bd0a40dae542.ogg",
+   "voice": "Riva Lux",
+   "voiceId": "fzKWRa7z9kMRP3jrXY3t",
+   "source": "chance-encounter-no-strings.json",
+   "delivery": "[playfully]"
+  },
+  "riva-lux-ca57bc1ccc53": {
+   "speaker": "riva-lux",
+   "text": "Congratulations. You've completed a mission that doesn't pay shit.",
+   "file": "extra/riva-lux-ca57bc1ccc53.ogg",
+   "voice": "Riva Lux",
+   "voiceId": "fzKWRa7z9kMRP3jrXY3t",
+   "source": "chance-encounter-no-strings.json",
+   "delivery": "[sarcastically]"
+  },
+  "riva-lux-518abd0edcb8": {
+   "speaker": "riva-lux",
+   "text": "Take care of yourself out there, trouble.",
+   "file": "extra/riva-lux-518abd0edcb8.ogg",
+   "voice": "Riva Lux",
+   "voiceId": "fzKWRa7z9kMRP3jrXY3t",
+   "source": "chance-encounter-no-strings.json",
+   "delivery": "[warmly]"
+  },
+  "riva-lux-912b6422cdfa": {
+   "speaker": "riva-lux",
+   "text": "Now get out before I start charging rent.",
+   "file": "extra/riva-lux-912b6422cdfa.ogg",
+   "voice": "Riva Lux",
+   "voiceId": "fzKWRa7z9kMRP3jrXY3t",
+   "source": "chance-encounter-no-strings.json",
+   "delivery": "[mischievously]"
+  },
+  "riva-lux-23e4a102bfd1": {
+   "speaker": "riva-lux",
+   "text": "No refunds. No complaints. No fucking paperwork.",
+   "file": "extra/riva-lux-23e4a102bfd1.ogg",
+   "voice": "Riva Lux",
+   "voiceId": "fzKWRa7z9kMRP3jrXY3t",
+   "source": "chance-encounter-no-strings.json",
+   "delivery": "[laughs]"
+  },
+  "riva-lux-f5175fbf2c08": {
+   "speaker": "riva-lux",
+   "text": "Thanks for making tonight a little less ordinary.",
+   "file": "extra/riva-lux-f5175fbf2c08.ogg",
+   "voice": "Riva Lux",
+   "voiceId": "fzKWRa7z9kMRP3jrXY3t",
+   "source": "chance-encounter-no-strings.json",
+   "delivery": "[softly]"
+  },
+  "admin-a10f8e114e05": {
+   "speaker": "admin",
+   "text": "Ah, you must be the pilot Rook sent. He mentioned you might stop by. Says you’re reliable enough. That’s usually all I need to hear.",
+   "file": "extra/admin-a10f8e114e05.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "DMyrgzQFny3JI1Y1paM5",
+   "source": "faction-scenes.js",
+   "delivery": "[conversational]"
+  },
+  "admin-33a9945edbb4": {
+   "speaker": "admin",
+   "text": "Not exactly. They’re sightings, not a live tracking beacon. But give someone enough sightings and they can start making educated guesses.",
+   "file": "extra/admin-33a9945edbb4.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "DMyrgzQFny3JI1Y1paM5",
+   "source": "faction-scenes.js",
+   "delivery": "[conversational]"
+  },
+  "admin-66e7b5cdb851": {
+   "speaker": "admin",
+   "text": "It’s a hobby. People fly around scanning electronic signals. Ships, stations, satellites, navigation beacons. Anything broadcasting something interesting.",
+   "file": "extra/admin-66e7b5cdb851.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "DMyrgzQFny3JI1Y1paM5",
+   "source": "faction-scenes.js",
+   "delivery": "[conversational]"
+  },
+  "admin-e2af32701712": {
+   "speaker": "admin",
+   "text": "Things have been getting a little interesting out there lately. The Communion and the Natural Order are at each other’s throats again.",
+   "file": "extra/admin-e2af32701712.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "DMyrgzQFny3JI1Y1paM5",
+   "source": "faction-scenes.js",
+   "delivery": "[conversational]"
+  },
+  "admin-8f13a86247b5": {
+   "speaker": "admin",
+   "text": "Naturally.",
+   "file": "extra/admin-8f13a86247b5.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "DMyrgzQFny3JI1Y1paM5",
+   "source": "faction-scenes.js",
+   "delivery": "[conversational]"
+  },
+  "admin-3feee2470e3f": {
+   "speaker": "admin",
+   "text": "Every time someone scans your ship, they might record your electronic signature, where you were, and when you were there.",
+   "file": "extra/admin-3feee2470e3f.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "DMyrgzQFny3JI1Y1paM5",
+   "source": "faction-scenes.js",
+   "delivery": "[conversational]"
+  },
+  "admin-b6ff18a14a16": {
+   "speaker": "admin",
+   "text": "Got a minute? I’ve got something for Rook. Small crate. Sealed.",
+   "file": "extra/admin-b6ff18a14a16.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "DMyrgzQFny3JI1Y1paM5",
+   "source": "faction-scenes.js",
+   "delivery": "[conversational]"
+  },
+  "admin-13addaf5f45d": {
+   "speaker": "admin",
+   "text": "Rook said you might make the trip. Welcome to The Darknet District. Your ship is fine on the landing pad; The Function charges for parking, not for staying.",
+   "file": "extra/admin-13addaf5f45d.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "DMyrgzQFny3JI1Y1paM5",
+   "source": "prologue-integration.js",
+   "delivery": "[conversational]"
+  },
+  "admin-df694acb8d6c": {
+   "speaker": "admin",
+   "text": "Iris has the contracts. I just make the introductions.",
+   "file": "extra/admin-df694acb8d6c.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "DMyrgzQFny3JI1Y1paM5",
+   "source": "faction-scenes.js",
+   "delivery": "[conversational]"
+  },
+  "admin-52aaa3f0622d": {
+   "speaker": "admin",
+   "text": "Suit yourself. It’ll keep.",
+   "file": "extra/admin-52aaa3f0622d.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "DMyrgzQFny3JI1Y1paM5",
+   "source": "faction-scenes.js",
+   "delivery": "[conversational]"
+  },
+  "admin-a2af3eea0d67": {
+   "speaker": "admin",
+   "text": "You’ve got a delivery to make. Come back when it’s done.",
+   "file": "extra/admin-a2af3eea0d67.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "DMyrgzQFny3JI1Y1paM5",
+   "source": "faction-scenes.js",
+   "delivery": "[conversational]"
+  },
+  "admin-aec81a10ad2e": {
+   "speaker": "admin",
+   "text": "Won’t make you invisible. Won’t stop a police officer from looking through your cockpit window. But it can make life considerably more frustrating for anyone trying to piece together your travel history.",
+   "file": "extra/admin-aec81a10ad2e.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "DMyrgzQFny3JI1Y1paM5",
+   "source": "faction-scenes.js",
+   "delivery": "[conversational]"
+  },
+  "admin-6599a7e24db5": {
+   "speaker": "admin",
+   "text": "Something Rook paid for, and something you don’t need to know about. It stays sealed.",
+   "file": "extra/admin-6599a7e24db5.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "DMyrgzQFny3JI1Y1paM5",
+   "source": "faction-scenes.js",
+   "delivery": "[conversational]"
+  },
+  "admin-d3b1596f74e9": {
+   "speaker": "admin",
+   "text": "Been arguing about it for generations. Occasionally they shoot at each other. Usually somewhere inconvenient for the rest of us.",
+   "file": "extra/admin-d3b1596f74e9.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "DMyrgzQFny3JI1Y1paM5",
+   "source": "faction-scenes.js",
+   "delivery": "[conversational]"
+  },
+  "admin-be105a0354d9": {
+   "speaker": "admin",
+   "text": "Rook’s expecting it. Don’t open it.",
+   "file": "extra/admin-be105a0354d9.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "DMyrgzQFny3JI1Y1paM5",
+   "source": "faction-scenes.js",
+   "delivery": "[conversational]"
+  },
+  "admin-632cdb9b716f": {
+   "speaker": "admin",
+   "text": "After that last delivery? I’d say you got lucky.",
+   "file": "extra/admin-632cdb9b716f.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "DMyrgzQFny3JI1Y1paM5",
+   "source": "faction-scenes.js",
+   "delivery": "[conversational]"
+  },
+  "admin-dda42c160b2a": {
+   "speaker": "admin",
+   "text": "So, you made it back. Good. Rook said everything arrived.",
+   "file": "extra/admin-dda42c160b2a.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "DMyrgzQFny3JI1Y1paM5",
+   "source": "faction-scenes.js",
+   "delivery": "[conversational]"
+  },
+  "admin-af729281deed": {
+   "speaker": "admin",
+   "text": "So, what do you think? Which direction you feel like heading?",
+   "file": "extra/admin-af729281deed.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "DMyrgzQFny3JI1Y1paM5",
+   "source": "faction-scenes.js",
+   "delivery": "[curious]"
+  },
+  "admin-c7160aecf96c": {
+   "speaker": "admin",
+   "text": "Always got work. Just depends on where you’re willing to go.",
+   "file": "extra/admin-c7160aecf96c.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "DMyrgzQFny3JI1Y1paM5",
+   "source": "faction-scenes.js",
+   "delivery": "[conversational]"
+  },
+  "admin-4d674f3da6a1": {
+   "speaker": "admin",
+   "text": "WarFlying scramblers. They interfere with the electronic signatures those scanners use to identify ships.",
+   "file": "extra/admin-4d674f3da6a1.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "DMyrgzQFny3JI1Y1paM5",
+   "source": "faction-scenes.js",
+   "delivery": "[conversational]"
+  },
+  "admin-014d55927329": {
+   "speaker": "admin",
+   "text": "Well, nothing that’s supposed to be exciting.",
+   "file": "extra/admin-014d55927329.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "DMyrgzQFny3JI1Y1paM5",
+   "source": "faction-scenes.js",
+   "delivery": "[conversational]"
+  },
+  "admin-dbc2f284cc88": {
+   "speaker": "admin",
+   "text": "That’s because you’re thinking about the people collecting points.",
+   "file": "extra/admin-dbc2f284cc88.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "DMyrgzQFny3JI1Y1paM5",
+   "source": "faction-scenes.js",
+   "delivery": "[conversational]"
+  },
+  "admin-ffc05895770a": {
+   "speaker": "admin",
+   "text": "Communion’s big on artificial intelligence. Practically worship the stuff. Natural Order? They’d rather smash a computer than let one make a decision for them.",
+   "file": "extra/admin-ffc05895770a.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "DMyrgzQFny3JI1Y1paM5",
+   "source": "faction-scenes.js",
+   "delivery": "[conversational]"
+  },
+  "admin-7e882c3a22c0": {
+   "speaker": "admin",
+   "text": "One utility slot, though. You’ll have to decide which matters more.",
+   "file": "extra/admin-7e882c3a22c0.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "DMyrgzQFny3JI1Y1paM5",
+   "source": "faction-scenes.js",
+   "delivery": "[conversational]"
+  },
+  "admin-8e768f48011b": {
+   "speaker": "admin",
+   "text": "Finish the job you’re carrying first. Then we’ll talk.",
+   "file": "extra/admin-8e768f48011b.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "DMyrgzQFny3JI1Y1paM5",
+   "source": "faction-scenes.js",
+   "delivery": "[conversational]"
+  },
+  "admin-38a516306d71": {
+   "speaker": "admin",
+   "text": "Anyway, I’ve got two deliveries that need moving. One’s headed into Communion territory, the other’s going to a Natural Order outpost. Both pay decent.",
+   "file": "extra/admin-38a516306d71.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "DMyrgzQFny3JI1Y1paM5",
+   "source": "faction-scenes.js",
+   "delivery": "[conversational]"
+  },
+  "admin-140dc1171eaa": {
+   "speaker": "admin",
+   "text": "Of course, there are ways to make your ship harder to identify.",
+   "file": "extra/admin-140dc1171eaa.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "DMyrgzQFny3JI1Y1paM5",
+   "source": "faction-scenes.js",
+   "delivery": "[conversational]"
+  },
+  "admin-af3eb453acd9": {
+   "speaker": "admin",
+   "text": "One sighting doesn’t tell much of a story. A hundred sightings? Suddenly someone knows where you travel, which stations you visit, and how often you make a particular run.",
+   "file": "extra/admin-af3eb453acd9.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "DMyrgzQFny3JI1Y1paM5",
+   "source": "faction-scenes.js",
+   "delivery": "[conversational]"
+  },
+  "admin-2855d51af0c9": {
+   "speaker": "admin",
+   "text": "Eh. Trouble’s good for business. Long as it stays somewhere else.",
+   "file": "extra/admin-2855d51af0c9.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "DMyrgzQFny3JI1Y1paM5",
+   "source": "faction-scenes.js",
+   "delivery": "[conversational]"
+  },
+  "admin-d99422f6d288": {
+   "speaker": "admin",
+   "text": "Every new signal they discover earns them a point. There’s even a leaderboard. People get surprisingly competitive about it.",
+   "file": "extra/admin-d99422f6d288.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "DMyrgzQFny3JI1Y1paM5",
+   "source": "faction-scenes.js",
+   "delivery": "[conversational]"
+  },
+  "admin-0b8529b9631f": {
+   "speaker": "admin",
+   "text": "Advanced electronics. Research equipment, mostly. They’re always building something over there. Pays well enough.",
+   "file": "extra/admin-0b8529b9631f.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "DMyrgzQFny3JI1Y1paM5",
+   "source": "faction-scenes.js",
+   "delivery": "[conversational]"
+  },
+  "admin-7e2db25667f4": {
+   "speaker": "admin",
+   "text": "Now think about the people looking at the information.",
+   "file": "extra/admin-7e2db25667f4.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "DMyrgzQFny3JI1Y1paM5",
+   "source": "faction-scenes.js",
+   "delivery": "[conversational]"
+  },
+  "admin-5b46114ff38a": {
+   "speaker": "admin",
+   "text": "Lucky you.",
+   "file": "extra/admin-5b46114ff38a.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "DMyrgzQFny3JI1Y1paM5",
+   "source": "faction-scenes.js",
+   "delivery": "[conversational]"
+  },
+  "admin-779a9b53755d": {
+   "speaker": "admin",
+   "text": "That crate for Rook is still here, if you want it.",
+   "file": "extra/admin-779a9b53755d.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "DMyrgzQFny3JI1Y1paM5",
+   "source": "faction-scenes.js",
+   "delivery": "[conversational]"
+  },
+  "admin-75e1e65e37d0": {
+   "speaker": "admin",
+   "text": "Mechanical components. Industrial supplies. They prefer things that don’t think for themselves. Can’t say I blame them sometimes.",
+   "file": "extra/admin-75e1e65e37d0.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "DMyrgzQFny3JI1Y1paM5",
+   "source": "faction-scenes.js",
+   "delivery": "[conversational]"
+  },
+  "admin-a9e447b9a78f": {
+   "speaker": "admin",
+   "text": "You ever hear of WarFlying?",
+   "file": "extra/admin-a9e447b9a78f.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "DMyrgzQFny3JI1Y1paM5",
+   "source": "faction-scenes.js",
+   "delivery": "[curious]"
+  },
+  "admin-122e4cd0cfbd": {
+   "speaker": "admin",
+   "text": "Police. Bounty hunters. Pirates. Competitors. Anyone with enough curiosity and questionable intentions.",
+   "file": "extra/admin-122e4cd0cfbd.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "DMyrgzQFny3JI1Y1paM5",
+   "source": "faction-scenes.js",
+   "delivery": "[conversational]"
+  },
+  "admin-6471d1720a3e": {
+   "speaker": "admin",
+   "text": "Scanner if you want to join the game. Scrambler if you’d rather not be part of someone else’s.",
+   "file": "extra/admin-6471d1720a3e.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "DMyrgzQFny3JI1Y1paM5",
+   "source": "faction-scenes.js",
+   "delivery": "[conversational]"
+  },
+  "admin-86fe0f70fc83": {
+   "speaker": "admin",
+   "text": "Some of those hobbyists upload their discoveries to The Relay. Wonderful little network. News, advertisements, leaderboards, and a convenient record of who’s been seen where.",
+   "file": "extra/admin-86fe0f70fc83.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "DMyrgzQFny3JI1Y1paM5",
+   "source": "faction-scenes.js",
+   "delivery": "[conversational]"
+  },
+  "admin-d2177bfae8d2": {
+   "speaker": "admin",
+   "text": "Equipment. Supplies. Nothing particularly exciting.",
+   "file": "extra/admin-d2177bfae8d2.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "DMyrgzQFny3JI1Y1paM5",
+   "source": "faction-scenes.js",
+   "delivery": "[conversational]"
+  },
+  "iris-98744f88154d": {
+   "speaker": "iris",
+   "text": "I run security here. Talk to Admin first; he likes to meet new pilots himself.",
+   "file": "extra/iris-98744f88154d.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026 (android effect still applied)",
+   "voiceId": "CvD6hF1BJzAFN428j1cO",
+   "source": "prologue-integration.js",
+   "delivery": "[measured]"
+  },
+  "iris-d20ee69d0f8e": {
+   "speaker": "iris",
+   "text": "Some of it is actually rather interesting.",
+   "file": "extra/iris-d20ee69d0f8e.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026 (android effect still applied)",
+   "voiceId": "CvD6hF1BJzAFN428j1cO",
+   "source": "faction-scenes.js",
+   "delivery": "[measured]"
+  },
+  "iris-26581f95e704": {
+   "speaker": "iris",
+   "text": "Occupied. I’m handling things for now. Don’t worry, he left instructions to pay you.",
+   "file": "extra/iris-26581f95e704.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026 (android effect still applied)",
+   "voiceId": "CvD6hF1BJzAFN428j1cO",
+   "source": "faction-scenes.js",
+   "delivery": "[measured]"
+  },
+  "iris-a4d1f300637b": {
+   "speaker": "iris",
+   "text": "You’re already carrying someone else’s cargo. Come back when your hold is free.",
+   "file": "extra/iris-a4d1f300637b.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026 (android effect still applied)",
+   "voiceId": "CvD6hF1BJzAFN428j1cO",
+   "source": "faction-scenes.js",
+   "delivery": "[measured]"
+  },
+  "iris-1138fb1063c2": {
+   "speaker": "iris",
+   "text": "So I see. Both shipments delivered, both clients satisfied. Remarkable, considering they can barely tolerate each other’s existence.",
+   "file": "extra/iris-1138fb1063c2.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026 (android effect still applied)",
+   "voiceId": "CvD6hF1BJzAFN428j1cO",
+   "source": "faction-scenes.js",
+   "delivery": "[measured]"
+  },
+  "iris-3145ebe3fea5": {
+   "speaker": "iris",
+   "text": "Essentially. Although these shipments are a little more specialized.",
+   "file": "extra/iris-3145ebe3fea5.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026 (android effect still applied)",
+   "voiceId": "CvD6hF1BJzAFN428j1cO",
+   "source": "faction-scenes.js",
+   "delivery": "[measured]"
+  },
+  "iris-eeb6c5218941": {
+   "speaker": "iris",
+   "text": "Of course. I’ll keep the contract available. For now.",
+   "file": "extra/iris-eeb6c5218941.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026 (android effect still applied)",
+   "voiceId": "CvD6hF1BJzAFN428j1cO",
+   "source": "faction-scenes.js",
+   "delivery": "[measured]"
+  },
+  "iris-b82edf6e23c3": {
+   "speaker": "iris",
+   "text": "Let’s see... cargo received, delivery confirmed, and no complaints from the recipient. How refreshingly uneventful.",
+   "file": "extra/iris-b82edf6e23c3.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026 (android effect still applied)",
+   "voiceId": "CvD6hF1BJzAFN428j1cO",
+   "source": "faction-scenes.js",
+   "delivery": "[measured]"
+  },
+  "iris-ca13618205c5": {
+   "speaker": "iris",
+   "text": "At least, not by my standards.",
+   "file": "extra/iris-ca13618205c5.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026 (android effect still applied)",
+   "voiceId": "CvD6hF1BJzAFN428j1cO",
+   "source": "faction-scenes.js",
+   "delivery": "[measured]"
+  },
+  "iris-ccd4ec264872": {
+   "speaker": "iris",
+   "text": "Oh, before you go. Admin had another shipment lined up. The one you didn’t take.",
+   "file": "extra/iris-ccd4ec264872.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026 (android effect still applied)",
+   "voiceId": "CvD6hF1BJzAFN428j1cO",
+   "source": "faction-scenes.js",
+   "delivery": "[measured]"
+  },
+  "iris-8d9a1ad2ef66": {
+   "speaker": "iris",
+   "text": "They haven’t said. And I find it’s generally best not to ask too many questions when someone is paying for delivery.",
+   "file": "extra/iris-8d9a1ad2ef66.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026 (android effect still applied)",
+   "voiceId": "CvD6hF1BJzAFN428j1cO",
+   "source": "faction-scenes.js",
+   "delivery": "[measured]"
+  },
+  "iris-28f4d5d4a604": {
+   "speaker": "iris",
+   "text": "We keep our own records here. Get settled, meet the locals, and keep your eyes open.",
+   "file": "extra/iris-28f4d5d4a604.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026 (android effect still applied)",
+   "voiceId": "CvD6hF1BJzAFN428j1cO",
+   "source": "prologue-integration.js",
+   "delivery": "[measured]"
+  },
+  "iris-f8a25fe5641c": {
+   "speaker": "iris",
+   "text": "This one’s headed to the Natural Order. Mechanical components, industrial supplies. Nothing terribly sophisticated.",
+   "file": "extra/iris-f8a25fe5641c.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026 (android effect still applied)",
+   "voiceId": "CvD6hF1BJzAFN428j1cO",
+   "source": "faction-scenes.js",
+   "delivery": "[measured]"
+  },
+  "iris-9842886d54ea": {
+   "speaker": "iris",
+   "text": "Industrial control assemblies, replacement machinery, and heavy-duty mechanical components.",
+   "file": "extra/iris-9842886d54ea.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026 (android effect still applied)",
+   "voiceId": "CvD6hF1BJzAFN428j1cO",
+   "source": "faction-scenes.js",
+   "delivery": "[measured]"
+  },
+  "iris-61c9f9b9a157": {
+   "speaker": "iris",
+   "text": "Actually, I have a little more work available. Both factions have requested additional supplies.",
+   "file": "extra/iris-61c9f9b9a157.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026 (android effect still applied)",
+   "voiceId": "CvD6hF1BJzAFN428j1cO",
+   "source": "faction-scenes.js",
+   "delivery": "[measured]"
+  },
+  "iris-0f1851d7c5d3": {
+   "speaker": "iris",
+   "text": "Back again. You’re becoming something of a regular.",
+   "file": "extra/iris-0f1851d7c5d3.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026 (android effect still applied)",
+   "voiceId": "CvD6hF1BJzAFN428j1cO",
+   "source": "faction-scenes.js",
+   "delivery": "[measured]"
+  },
+  "iris-f78b3ae678f4": {
+   "speaker": "iris",
+   "text": "Cameras are clean, the mainframe is happy, and nobody has tried anything stupid today. Yet.",
+   "file": "extra/iris-f78b3ae678f4.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026 (android effect still applied)",
+   "voiceId": "CvD6hF1BJzAFN428j1cO",
+   "source": "prologue-integration.js",
+   "delivery": "[measured]"
+  },
+  "iris-ed467a90f951": {
+   "speaker": "iris",
+   "text": "Oh, they use computers. They simply prefer theirs to remain obedient.",
+   "file": "extra/iris-ed467a90f951.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026 (android effect still applied)",
+   "voiceId": "CvD6hF1BJzAFN428j1cO",
+   "source": "faction-scenes.js",
+   "delivery": "[measured]"
+  },
+  "iris-2466471c4e9d": {
+   "speaker": "iris",
+   "text": "Scan accepted. Rook vouched for you, so you get a visitor badge. Behave, and it stays valid.",
+   "file": "extra/iris-2466471c4e9d.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026 (android effect still applied)",
+   "voiceId": "CvD6hF1BJzAFN428j1cO",
+   "source": "prologue-integration.js",
+   "delivery": "[measured]"
+  },
+  "iris-4b839ce71069": {
+   "speaker": "iris",
+   "text": "There you are. All settled.",
+   "file": "extra/iris-4b839ce71069.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026 (android effect still applied)",
+   "voiceId": "CvD6hF1BJzAFN428j1cO",
+   "source": "faction-scenes.js",
+   "delivery": "[measured]"
+  },
+  "iris-c9ea0956774e": {
+   "speaker": "iris",
+   "text": "There you are. Payment received. Pleasure doing business with you.",
+   "file": "extra/iris-c9ea0956774e.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026 (android effect still applied)",
+   "voiceId": "CvD6hF1BJzAFN428j1cO",
+   "source": "faction-scenes.js",
+   "delivery": "[measured]"
+  },
+  "iris-7996d349a815": {
+   "speaker": "iris",
+   "text": "This shipment’s for the Communion. Electronics and research equipment. They do seem to have an endless appetite for technology.",
+   "file": "extra/iris-7996d349a815.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026 (android effect still applied)",
+   "voiceId": "CvD6hF1BJzAFN428j1cO",
+   "source": "faction-scenes.js",
+   "delivery": "[measured]"
+  },
+  "iris-1f5740cdf6f5": {
+   "speaker": "iris",
+   "text": "Each faction has rather particular requirements. The Communion wants technology. The Natural Order prefers equipment they can maintain without asking a machine for permission.",
+   "file": "extra/iris-1f5740cdf6f5.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026 (android effect still applied)",
+   "voiceId": "CvD6hF1BJzAFN428j1cO",
+   "source": "faction-scenes.js",
+   "delivery": "[measured]"
+  },
+  "iris-f2cb6f6073a7": {
+   "speaker": "iris",
+   "text": "Apparently. Nobody’s been particularly eager to collect it.",
+   "file": "extra/iris-f2cb6f6073a7.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026 (android effect still applied)",
+   "voiceId": "CvD6hF1BJzAFN428j1cO",
+   "source": "faction-scenes.js",
+   "delivery": "[measured]"
+  },
+  "iris-cc795aa49ca8": {
+   "speaker": "iris",
+   "text": "Specialized processing modules, sensor components, and research hardware. Apparently they’re expanding one of their projects.",
+   "file": "extra/iris-cc795aa49ca8.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026 (android effect still applied)",
+   "voiceId": "CvD6hF1BJzAFN428j1cO",
+   "source": "faction-scenes.js",
+   "delivery": "[measured]"
+  },
+  "iris-442ba1365148": {
+   "speaker": "iris",
+   "text": "Both destinations should be familiar to you by now. Interested?",
+   "file": "extra/iris-442ba1365148.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026 (android effect still applied)",
+   "voiceId": "CvD6hF1BJzAFN428j1cO",
+   "source": "faction-scenes.js",
+   "delivery": "[curious]"
+  },
+  "iris-141a6a48421d": {
+   "speaker": "iris",
+   "text": "Excellent. I’ve transferred the shipping details to your mission log. Try not to lose anything expensive.",
+   "file": "extra/iris-141a6a48421d.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026 (android effect still applied)",
+   "voiceId": "CvD6hF1BJzAFN428j1cO",
+   "source": "faction-scenes.js",
+   "delivery": "[measured]"
+  },
+  "iris-924b52d6febf": {
+   "speaker": "iris",
+   "text": "Ah, Rook’s pilot. Back in one piece, I see. That’s encouraging.",
+   "file": "extra/iris-924b52d6febf.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026 (android effect still applied)",
+   "voiceId": "CvD6hF1BJzAFN428j1cO",
+   "source": "faction-scenes.js",
+   "delivery": "[measured]"
+  },
+  "iris-febd3a71affd": {
+   "speaker": "iris",
+   "text": "Of course. The contracts will remain available.",
+   "file": "extra/iris-febd3a71affd.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026 (android effect still applied)",
+   "voiceId": "CvD6hF1BJzAFN428j1cO",
+   "source": "faction-scenes.js",
+   "delivery": "[measured]"
+  },
+  "rook-808b20173c97": {
+   "speaker": "rook",
+   "text": "Two hot runs and you’re still breathing. I’ve got something for the next one. Head to the station shop. Tell them Rook sent you. They’ll fit a missile launcher — installation’s on me. I know a guy in Tessaly with more work. Admin. Runs The Darknet District in NeoChinatown with his partner Iris. I’ve marked the Tessaly Belt Anchorage. Press L for your Mission Log; pick what you want to track.",
+   "file": "extra/rook-808b20173c97.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "wzVFxVZCBIi6KBxNhQDI",
+   "source": "hangar.js",
+   "delivery": "[matter-of-fact]"
+  },
+  "rook-fc1bd4902277": {
+   "speaker": "rook",
+   "text": "Seal’s intact. Good.",
+   "file": "extra/rook-fc1bd4902277.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "wzVFxVZCBIi6KBxNhQDI",
+   "source": "faction-scenes.js",
+   "delivery": "[matter-of-fact]"
+  },
+  "rook-e5d697a12b55": {
+   "speaker": "rook",
+   "text": "Here’s your cut. And you never carried it.",
+   "file": "extra/rook-e5d697a12b55.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "wzVFxVZCBIi6KBxNhQDI",
+   "source": "faction-scenes.js",
+   "delivery": "[matter-of-fact]"
+  },
+  "rook-590527b77fcf": {
+   "speaker": "rook",
+   "text": "Client confirmed the drop. Here’s your pay.",
+   "file": "extra/rook-590527b77fcf.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "wzVFxVZCBIi6KBxNhQDI",
+   "source": "world-integration.js",
+   "delivery": "[matter-of-fact]"
+  },
+  "rook-47022eb005c1": {
+   "speaker": "rook",
+   "text": "Finish the job you are carrying. Then come see me.",
+   "file": "extra/rook-47022eb005c1.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "wzVFxVZCBIi6KBxNhQDI",
+   "source": "world-integration.js",
+   "delivery": "[matter-of-fact]"
+  },
+  "rook-88099821965f": {
+   "speaker": "rook",
+   "text": "Deliver the cargo. Then come back for more work.",
+   "file": "extra/rook-88099821965f.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "wzVFxVZCBIi6KBxNhQDI",
+   "source": "scenes.js",
+   "delivery": "[matter-of-fact]"
+  },
+  "iris-dffa6701ebee": {
+   "speaker": "iris",
+   "text": "Fish brought me up to speed. Find somewhere nearby where you can hear them.",
+   "file": "extra/iris-dffa6701ebee.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026 (android effect still applied)",
+   "voiceId": "CvD6hF1BJzAFN428j1cO",
+   "source": "main-story.js",
+   "delivery": "[measured]"
+  },
+  "iris-c7afbb59036f": {
+   "speaker": "iris",
+   "text": "Don't get too close. You're just another customer having tea.",
+   "file": "extra/iris-c7afbb59036f.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026 (android effect still applied)",
+   "voiceId": "CvD6hF1BJzAFN428j1cO",
+   "source": "main-story.js",
+   "delivery": "[measured]"
+  },
+  "admin-e9c5de97f01f": {
+   "speaker": "admin",
+   "text": "Blackrock Holdings. I've heard that name before.",
+   "file": "extra/admin-e9c5de97f01f.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "DMyrgzQFny3JI1Y1paM5",
+   "source": "main-story.js",
+   "delivery": "[conversational]"
+  },
+  "admin-f61900d44bbb": {
+   "speaker": "admin",
+   "text": "They're offering him enough money to save his company, but taking control of it in return.",
+   "file": "extra/admin-f61900d44bbb.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "DMyrgzQFny3JI1Y1paM5",
+   "source": "main-story.js",
+   "delivery": "[conversational]"
+  },
+  "admin-07c89adfdd08": {
+   "speaker": "admin",
+   "text": "That's not unusual around here. What interests me is this admission requirement.",
+   "file": "extra/admin-07c89adfdd08.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "DMyrgzQFny3JI1Y1paM5",
+   "source": "main-story.js",
+   "delivery": "[conversational]"
+  },
+  "admin-f996b45ad4e5": {
+   "speaker": "admin",
+   "text": "According to his correspondence, there's more information on the company's internal network.",
+   "file": "extra/admin-f996b45ad4e5.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "DMyrgzQFny3JI1Y1paM5",
+   "source": "main-story.js",
+   "delivery": "[conversational]"
+  },
+  "admin-ac37bde72849": {
+   "speaker": "admin",
+   "text": "Let's take a look at his office.",
+   "file": "extra/admin-ac37bde72849.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "DMyrgzQFny3JI1Y1paM5",
+   "source": "main-story.js",
+   "delivery": "[conversational]"
+  },
+  "iris-221bd94b7950": {
+   "speaker": "iris",
+   "text": "There's security inside. Watch how they move before you go anywhere.",
+   "file": "extra/iris-221bd94b7950.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026 (android effect still applied)",
+   "voiceId": "CvD6hF1BJzAFN428j1cO",
+   "source": "main-story.js",
+   "delivery": "[measured]"
+  },
+  "iris-4d963018b000": {
+   "speaker": "iris",
+   "text": "Use the furniture and corners to stay out of sight.",
+   "file": "extra/iris-4d963018b000.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026 (android effect still applied)",
+   "voiceId": "CvD6hF1BJzAFN428j1cO",
+   "source": "main-story.js",
+   "delivery": "[measured]"
+  },
+  "iris-11993b4dedeb": {
+   "speaker": "iris",
+   "text": "You're looking for the manager's computer. We want information, not a confrontation.",
+   "file": "extra/iris-11993b4dedeb.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026 (android effect still applied)",
+   "voiceId": "CvD6hF1BJzAFN428j1cO",
+   "source": "main-story.js",
+   "delivery": "[measured]"
+  },
+  "admin-88d36c91a631": {
+   "speaker": "admin",
+   "text": "I had Fish look into those other companies.",
+   "file": "extra/admin-88d36c91a631.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "DMyrgzQFny3JI1Y1paM5",
+   "source": "main-story.js",
+   "delivery": "[conversational]"
+  },
+  "admin-4a70b0360f37": {
+   "speaker": "admin",
+   "text": "Almost every one of their founders has been involved in some kind of public scandal shortly after receiving funding.",
+   "file": "extra/admin-4a70b0360f37.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "DMyrgzQFny3JI1Y1paM5",
+   "source": "main-story.js",
+   "delivery": "[conversational]"
+  },
+  "admin-fdaf46e6dcb9": {
+   "speaker": "admin",
+   "text": "That's a hell of a coincidence.",
+   "file": "extra/admin-fdaf46e6dcb9.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "DMyrgzQFny3JI1Y1paM5",
+   "source": "main-story.js",
+   "delivery": "[conversational]"
+  },
+  "iris-3c3c1a961f9c": {
+   "speaker": "iris",
+   "text": "The induction document mentions a mandatory recording.",
+   "file": "extra/iris-3c3c1a961f9c.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026 (android effect still applied)",
+   "voiceId": "CvD6hF1BJzAFN428j1cO",
+   "source": "main-story.js",
+   "delivery": "[measured]"
+  },
+  "iris-4b379b69fe7f": {
+   "speaker": "iris",
+   "text": "Whatever happens during this admission ceremony, Blackrock wants a permanent record of it.",
+   "file": "extra/iris-4b379b69fe7f.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026 (android effect still applied)",
+   "voiceId": "CvD6hF1BJzAFN428j1cO",
+   "source": "main-story.js",
+   "delivery": "[measured]"
+  },
+  "iris-04fc34e2e03d": {
+   "speaker": "iris",
+   "text": "If we can find out where they're recording it, we might finally understand what they're doing.",
+   "file": "extra/iris-04fc34e2e03d.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026 (android effect still applied)",
+   "voiceId": "CvD6hF1BJzAFN428j1cO",
+   "source": "main-story.js",
+   "delivery": "[measured]"
+  },
+  "admin-8f6328d2f7f8": {
+   "speaker": "admin",
+   "text": "Sounds like Juno has another meeting scheduled. Let's see what we can learn from that.",
+   "file": "extra/admin-8f6328d2f7f8.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "DMyrgzQFny3JI1Y1paM5",
+   "source": "main-story.js",
+   "delivery": "[conversational]"
+  },
+  "iris-e688fde4c55a": {
+   "speaker": "iris",
+   "text": "Fish identified the person you photographed.",
+   "file": "extra/iris-e688fde4c55a.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026 (android effect still applied)",
+   "voiceId": "CvD6hF1BJzAFN428j1cO",
+   "source": "main-story.js",
+   "delivery": "[measured]"
+  },
+  "iris-da8e0f4664bc": {
+   "speaker": "iris",
+   "text": "He works for a surveillance contractor that maintains private security equipment for several corporations.",
+   "file": "extra/iris-da8e0f4664bc.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026 (android effect still applied)",
+   "voiceId": "CvD6hF1BJzAFN428j1cO",
+   "source": "main-story.js",
+   "delivery": "[measured]"
+  },
+  "iris-cb7f1d9dc15f": {
+   "speaker": "iris",
+   "text": "That building appears to be one of their maintenance offices.",
+   "file": "extra/iris-cb7f1d9dc15f.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026 (android effect still applied)",
+   "voiceId": "CvD6hF1BJzAFN428j1cO",
+   "source": "main-story.js",
+   "delivery": "[measured]"
+  },
+  "iris-89d964423655": {
+   "speaker": "iris",
+   "text": "Get me a look inside. We need to find out where that camera system connects.",
+   "file": "extra/iris-89d964423655.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026 (android effect still applied)",
+   "voiceId": "CvD6hF1BJzAFN428j1cO",
+   "source": "main-story.js",
+   "delivery": "[measured]"
+  },
+  "iris-547943d83da2": {
+   "speaker": "iris",
+   "text": "BR-04. That's our camera.",
+   "file": "extra/iris-547943d83da2.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026 (android effect still applied)",
+   "voiceId": "CvD6hF1BJzAFN428j1cO",
+   "source": "main-story.js",
+   "delivery": "[measured]"
+  },
+  "iris-3a26d5b59d3e": {
+   "speaker": "iris",
+   "text": "The feed is routed through a private server facility in the Corporate District. We won't be able to access it from here.",
+   "file": "extra/iris-3a26d5b59d3e.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026 (android effect still applied)",
+   "voiceId": "CvD6hF1BJzAFN428j1cO",
+   "source": "main-story.js",
+   "delivery": "[measured]"
+  },
+  "iris-d991b693202f": {
+   "speaker": "iris",
+   "text": "But now we know exactly where to look.",
+   "file": "extra/iris-d991b693202f.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026 (android effect still applied)",
+   "voiceId": "CvD6hF1BJzAFN428j1cO",
+   "source": "main-story.js",
+   "delivery": "[measured]"
+  },
+  "iris-d579259c276e": {
+   "speaker": "iris",
+   "text": "I've marked the facility on your map. We're going to have to get inside.",
+   "file": "extra/iris-d579259c276e.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026 (android effect still applied)",
+   "voiceId": "CvD6hF1BJzAFN428j1cO",
+   "source": "main-story.js",
+   "delivery": "[measured]"
+  },
+  "iris-eba122bc33ab": {
+   "speaker": "iris",
+   "text": "The camera feed is on a private network. Once you're at the core server, I should be able to establish a connection.",
+   "file": "extra/iris-eba122bc33ab.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026 (android effect still applied)",
+   "voiceId": "CvD6hF1BJzAFN428j1cO",
+   "source": "main-story.js",
+   "delivery": "[measured]"
+  },
+  "iris-96d84366ea35": {
+   "speaker": "iris",
+   "text": "Don't touch anything unnecessary. We're not here to shut them down.",
+   "file": "extra/iris-96d84366ea35.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026 (android effect still applied)",
+   "voiceId": "CvD6hF1BJzAFN428j1cO",
+   "source": "main-story.js",
+   "delivery": "[measured]"
+  },
+  "iris-b37ed0438fee": {
+   "speaker": "iris",
+   "text": "That's it. I've established a connection to the camera.",
+   "file": "extra/iris-b37ed0438fee.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026 (android effect still applied)",
+   "voiceId": "CvD6hF1BJzAFN428j1cO",
+   "source": "main-story.js",
+   "delivery": "[measured]"
+  },
+  "iris-76d2ef60bdc9": {
+   "speaker": "iris",
+   "text": "The camera isn't transmitting yet, but I've configured your device to notify you the moment it becomes active.",
+   "file": "extra/iris-76d2ef60bdc9.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026 (android effect still applied)",
+   "voiceId": "CvD6hF1BJzAFN428j1cO",
+   "source": "main-story.js",
+   "delivery": "[measured]"
+  },
+  "iris-d4db68c4e873": {
+   "speaker": "iris",
+   "text": "Get somewhere safe. When that camera comes online, I want you to record everything.",
+   "file": "extra/iris-d4db68c4e873.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026 (android effect still applied)",
+   "voiceId": "CvD6hF1BJzAFN428j1cO",
+   "source": "main-story.js",
+   "delivery": "[measured]"
+  },
+  "admin-4c3dc081ca67": {
+   "speaker": "admin",
+   "text": "Tell me you recorded that.",
+   "file": "extra/admin-4c3dc081ca67.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "DMyrgzQFny3JI1Y1paM5",
+   "source": "main-story.js",
+   "delivery": "[conversational]"
+  },
+  "admin-083b9a12b8a3": {
+   "speaker": "admin",
+   "text": "Good. Don't send it over an open channel. Bring it back here.",
+   "file": "extra/admin-083b9a12b8a3.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "DMyrgzQFny3JI1Y1paM5",
+   "source": "main-story.js",
+   "delivery": "[conversational]"
+  },
+  "admin-00d3e4310f79": {
+   "speaker": "admin",
+   "text": "I think we've just stumbled onto something worth a considerable amount of money.",
+   "file": "extra/admin-00d3e4310f79.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "DMyrgzQFny3JI1Y1paM5",
+   "source": "main-story.js",
+   "delivery": "[conversational]"
+  },
+  "admin-69586d2b5e46": {
+   "speaker": "admin",
+   "text": "Fifty-one percent of the company, and a public scandal to make sure he never walks away.",
+   "file": "extra/admin-69586d2b5e46.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "DMyrgzQFny3JI1Y1paM5",
+   "source": "main-story.js",
+   "delivery": "[conversational]"
+  },
+  "admin-06df133e8186": {
+   "speaker": "admin",
+   "text": "Now I understand why so many of these executives seem to destroy their own reputations after receiving funding.",
+   "file": "extra/admin-06df133e8186.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "DMyrgzQFny3JI1Y1paM5",
+   "source": "main-story.js",
+   "delivery": "[conversational]"
+  },
+  "admin-0741aabce4b0": {
+   "speaker": "admin",
+   "text": "It isn't stupidity. It's the price of membership.",
+   "file": "extra/admin-0741aabce4b0.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "DMyrgzQFny3JI1Y1paM5",
+   "source": "main-story.js",
+   "delivery": "[conversational]"
+  },
+  "iris-3b84d2fd754b": {
+   "speaker": "iris",
+   "text": "The investment documents establish the financial arrangement. The recording establishes the additional conditions of membership.",
+   "file": "extra/iris-3b84d2fd754b.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026 (android effect still applied)",
+   "voiceId": "CvD6hF1BJzAFN428j1cO",
+   "source": "main-story.js",
+   "delivery": "[measured]"
+  },
+  "iris-09fdbe06452b": {
+   "speaker": "iris",
+   "text": "Together, they're considerably more valuable than either piece of evidence on its own.",
+   "file": "extra/iris-09fdbe06452b.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026 (android effect still applied)",
+   "voiceId": "CvD6hF1BJzAFN428j1cO",
+   "source": "main-story.js",
+   "delivery": "[measured]"
+  },
+  "admin-b7fd9ca51155": {
+   "speaker": "admin",
+   "text": "And someone out there is going to pay very good money for both.",
+   "file": "extra/admin-b7fd9ca51155.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "DMyrgzQFny3JI1Y1paM5",
+   "source": "main-story.js",
+   "delivery": "[conversational]"
+  },
+  "admin-c4e7a40984d5": {
+   "speaker": "admin",
+   "text": "There's a shareholder who's been trying to figure out exactly what Blackrock is offering Reyes.",
+   "file": "extra/admin-c4e7a40984d5.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "DMyrgzQFny3JI1Y1paM5",
+   "source": "main-story.js",
+   "delivery": "[conversational]"
+  },
+  "admin-4a8b2586300a": {
+   "speaker": "admin",
+   "text": "Fish thinks they'll pay handsomely for what we've collected.",
+   "file": "extra/admin-4a8b2586300a.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "DMyrgzQFny3JI1Y1paM5",
+   "source": "main-story.js",
+   "delivery": "[conversational]"
+  },
+  "admin-93bb29c376cd": {
+   "speaker": "admin",
+   "text": "Give us a little time to arrange the transaction.",
+   "file": "extra/admin-93bb29c376cd.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "DMyrgzQFny3JI1Y1paM5",
+   "source": "main-story.js",
+   "delivery": "[conversational]"
+  },
+  "admin-6e9494dfe40a": {
+   "speaker": "admin",
+   "text": "Come see me when you've got a minute. I've got some good news.",
+   "file": "extra/admin-6e9494dfe40a.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "DMyrgzQFny3JI1Y1paM5",
+   "source": "main-story.js",
+   "delivery": "[conversational]"
+  },
+  "admin-5f48f73e9967": {
+   "speaker": "admin",
+   "text": "Fish found us a buyer. Someone with a rather substantial investment in Veyra Dynamics.",
+   "file": "extra/admin-5f48f73e9967.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "DMyrgzQFny3JI1Y1paM5",
+   "source": "main-story.js",
+   "delivery": "[conversational]"
+  },
+  "admin-4a83c901b39b": {
+   "speaker": "admin",
+   "text": "Turns out they weren't particularly excited about handing control of their investment to a religious society of corporate psychopaths.",
+   "file": "extra/admin-4a83c901b39b.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "DMyrgzQFny3JI1Y1paM5",
+   "source": "main-story.js",
+   "delivery": "[conversational]"
+  },
+  "admin-0595c04e6ced": {
+   "speaker": "admin",
+   "text": "The money's cleared. You've earned your share.",
+   "file": "extra/admin-0595c04e6ced.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "DMyrgzQFny3JI1Y1paM5",
+   "source": "main-story.js",
+   "delivery": "[conversational]"
+  },
+  "admin-ad6a2b04746c": {
+   "speaker": "admin",
+   "text": "You've proven you can handle yourself.",
+   "file": "extra/admin-ad6a2b04746c.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "DMyrgzQFny3JI1Y1paM5",
+   "source": "main-story.js",
+   "delivery": "[conversational]"
+  },
+  "admin-7fc07ae53714": {
+   "speaker": "admin",
+   "text": "You know how to gather information, get into places you shouldn't be, and get out without causing too much trouble.",
+   "file": "extra/admin-7fc07ae53714.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "DMyrgzQFny3JI1Y1paM5",
+   "source": "main-story.js",
+   "delivery": "[conversational]"
+  },
+  "admin-279cbfd2891c": {
+   "speaker": "admin",
+   "text": "Frankly, I could use someone like you beyond NeoChinatown.",
+   "file": "extra/admin-279cbfd2891c.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "DMyrgzQFny3JI1Y1paM5",
+   "source": "main-story.js",
+   "delivery": "[conversational]"
+  },
+  "admin-c9886e2fcb57": {
+   "speaker": "admin",
+   "text": "I've got a ship sitting at the Port. She's an older light transport, but she's reliable.",
+   "file": "extra/admin-c9886e2fcb57.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "DMyrgzQFny3JI1Y1paM5",
+   "source": "main-story.js",
+   "delivery": "[conversational]"
+  },
+  "admin-4e8d42e68bb8": {
+   "speaker": "admin",
+   "text": "Her name's the Kestrel.",
+   "file": "extra/admin-4e8d42e68bb8.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "DMyrgzQFny3JI1Y1paM5",
+   "source": "main-story.js",
+   "delivery": "[conversational]"
+  },
+  "admin-a74be3125a73": {
+   "speaker": "admin",
+   "text": "I've transferred ownership to you. Consider it an investment in our future business relationship.",
+   "file": "extra/admin-a74be3125a73.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "DMyrgzQFny3JI1Y1paM5",
+   "source": "main-story.js",
+   "delivery": "[conversational]"
+  },
+  "admin-70f8d62748df": {
+   "speaker": "admin",
+   "text": "There's a shipment I need delivered to an associate of mine at Meridian Station. His name is Rook.",
+   "file": "extra/admin-70f8d62748df.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "DMyrgzQFny3JI1Y1paM5",
+   "source": "main-story.js",
+   "delivery": "[conversational]"
+  },
+  "admin-4d829b473a02": {
+   "speaker": "admin",
+   "text": "The cargo's already been loaded aboard.",
+   "file": "extra/admin-4d829b473a02.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "DMyrgzQFny3JI1Y1paM5",
+   "source": "main-story.js",
+   "delivery": "[conversational]"
+  },
+  "admin-b20c4e0baa8c": {
+   "speaker": "admin",
+   "text": "Get it there safely and he'll pay you for the delivery.",
+   "file": "extra/admin-b20c4e0baa8c.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "DMyrgzQFny3JI1Y1paM5",
+   "source": "main-story.js",
+   "delivery": "[conversational]"
+  },
+  "admin-52b485650d8d": {
+   "speaker": "admin",
+   "text": "Congratulations. You're a runner now.",
+   "file": "extra/admin-52b485650d8d.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "DMyrgzQFny3JI1Y1paM5",
+   "source": "main-story.js",
+   "delivery": "[conversational]"
+  },
+  "admin-c94ded66b323": {
+   "speaker": "admin",
+   "text": "A runner without a ship is just a pedestrian. Pad 01 has a courier hull the District keeps for people who finish what they start.",
+   "file": "extra/admin-c94ded66b323.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "DMyrgzQFny3JI1Y1paM5",
+   "source": "Archived beginner / ship-opportunity / beginner:ship-opportunity/ask/say/0",
+   "delivery": "[conversational]"
+  },
+  "admin-b570a85f1a82": {
+   "speaker": "admin",
+   "text": "Iris keeps the contracts. Do a few honest errands for her and we’ll talk about getting you off the ground.",
+   "file": "extra/admin-b570a85f1a82.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "DMyrgzQFny3JI1Y1paM5",
+   "source": "Archived beginner / first-contact / beginner:first-contact/speak/say/1",
+   "delivery": "[conversational]"
+  },
+  "admin-c803d35868c3": {
+   "speaker": "admin",
+   "text": "You’re the new face. Good. The District doesn’t hand out favors, but it does hand out work.",
+   "file": "extra/admin-c803d35868c3.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "DMyrgzQFny3JI1Y1paM5",
+   "source": "Archived beginner / first-contact / beginner:first-contact/speak/say/0",
+   "delivery": "[conversational]"
+  },
+  "admin-a1f7873d93dd": {
+   "speaker": "admin",
+   "text": "You’ve finished things. No fee, no strings. Iris clears the paperwork. Don’t scratch it.",
+   "file": "extra/admin-a1f7873d93dd.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "DMyrgzQFny3JI1Y1paM5",
+   "source": "Archived beginner / ship-opportunity / beginner:ship-opportunity/ask/say/1",
+   "delivery": "[conversational]"
+  },
+  "iris-df5237d80194": {
+   "speaker": "iris",
+   "text": "Admin first. He likes to hand these over himself.",
+   "file": "extra/iris-df5237d80194.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026 (android effect still applied)",
+   "voiceId": "CvD6hF1BJzAFN428j1cO",
+   "source": "Archived beginner / ship-opportunity / beginner:ship-opportunity/clearance/early/0",
+   "delivery": "[measured]"
+  },
+  "iris-bf9cdd39078a": {
+   "speaker": "iris",
+   "text": "Bar and shop first. Then come back and tell me what you saw.",
+   "file": "extra/iris-bf9cdd39078a.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026 (android effect still applied)",
+   "voiceId": "CvD6hF1BJzAFN428j1cO",
+   "source": "Archived beginner / district-errand / beginner:district-errand/report/early/0",
+   "delivery": "[measured]"
+  },
+  "iris-1a9bdcf0c5e1": {
+   "speaker": "iris",
+   "text": "Clearance filed. Pad 01 answers to you now. The Landing Terminal on the street will register the hull.",
+   "file": "extra/iris-1a9bdcf0c5e1.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026 (android effect still applied)",
+   "voiceId": "CvD6hF1BJzAFN428j1cO",
+   "source": "Archived beginner / ship-opportunity / beginner:ship-opportunity/clearance/say/0",
+   "delivery": "[measured]"
+  },
+  "iris-e84ae26b72c2": {
+   "speaker": "iris",
+   "text": "Here. A hundred credits. Don’t spend it all in one place.",
+   "file": "extra/iris-e84ae26b72c2.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026 (android effect still applied)",
+   "voiceId": "CvD6hF1BJzAFN428j1cO",
+   "source": "Archived beginner / district-errand / beginner:district-errand/report/say/1",
+   "delivery": "[measured]"
+  },
+  "iris-d006b965105b": {
+   "speaker": "iris",
+   "text": "Quiet bar, open shop, nobody losing their temper. Good eyes.",
+   "file": "extra/iris-d006b965105b.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026 (android effect still applied)",
+   "voiceId": "CvD6hF1BJzAFN428j1cO",
+   "source": "Archived beginner / district-errand / beginner:district-errand/report/say/0",
+   "delivery": "[measured]"
+  },
+  "iris-cca926d9458f": {
+   "speaker": "iris",
+   "text": "Receipt checks out. Two hundred and fifty, as promised. You’re reliable. That’s rarer than you’d think.",
+   "file": "extra/iris-cca926d9458f.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026 (android effect still applied)",
+   "voiceId": "CvD6hF1BJzAFN428j1cO",
+   "source": "Archived beginner / job-worth-taking / beginner:job-worth-taking/return/say/0",
+   "delivery": "[measured]"
+  },
+  "iris-e540d6f41a88": {
+   "speaker": "iris",
+   "text": "Sealed, tamper-proof, and none of your business. Landing Terminal, out on the street. I want the receipt.",
+   "file": "extra/iris-e540d6f41a88.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026 (android effect still applied)",
+   "voiceId": "CvD6hF1BJzAFN428j1cO",
+   "source": "Archived beginner / job-worth-taking / beginner:job-worth-taking/collect/say/0",
+   "delivery": "[measured]"
+  },
+  "rook-f68a3d84d726": {
+   "speaker": "rook",
+   "text": "Back for more? Good.",
+   "file": "extra/rook-f68a3d84d726.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "wzVFxVZCBIi6KBxNhQDI",
+   "source": "world-integration.js / cargo board lead",
+   "delivery": "[businesslike]"
+  },
+  "rook-e73f77794343": {
+   "speaker": "rook",
+   "text": "Break the alien shield anchor, then clear the gate approach.",
+   "file": "extra/rook-e73f77794343.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "wzVFxVZCBIi6KBxNhQDI",
+   "source": "Archived chapter-gate / gate-3 / chapter-gate:gate-3/offer/briefing",
+   "delivery": "[warning]"
+  },
+  "rook-130fdc257a5e": {
+   "speaker": "rook",
+   "text": "Cross the debris field. Amber rocks damage your hull; steer around them.",
+   "file": "extra/rook-130fdc257a5e.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "wzVFxVZCBIi6KBxNhQDI",
+   "source": "Archived chapter-belt / belt-2 / chapter-belt:belt-2/offer/briefing",
+   "delivery": "[warning]"
+  },
+  "rook-7ee0b898da03": {
+   "speaker": "rook",
+   "text": "Defeat the sentinel. Its final phase fires faster as its hull collapses.",
+   "file": "extra/rook-7ee0b898da03.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "wzVFxVZCBIi6KBxNhQDI",
+   "source": "Archived chapter-gate / gate-4 / chapter-gate:gate-4/offer/briefing",
+   "delivery": "[businesslike]"
+  },
+  "rook-6026abfc9576": {
+   "speaker": "rook",
+   "text": "Destroy the mining dreadnought. Its broadside opens gaps between volleys.",
+   "file": "extra/rook-6026abfc9576.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "wzVFxVZCBIi6KBxNhQDI",
+   "source": "Archived chapter-belt / belt-4 / chapter-belt:belt-4/offer/briefing",
+   "delivery": "[businesslike]"
+  },
+  "rook-348bdebe1210": {
+   "speaker": "rook",
+   "text": "Destroy the shield relay first. It protects every other enemy.",
+   "file": "extra/rook-348bdebe1210.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "wzVFxVZCBIi6KBxNhQDI",
+   "source": "Archived chapter-lockdown / lockdown-2 / chapter-lockdown:lockdown-2/offer/briefing",
+   "delivery": "[warning]"
+  },
+  "rook-79e3b8997e5f": {
+   "speaker": "rook",
+   "text": "Disable the corporate carrier and its fan of suppressing fire.",
+   "file": "extra/rook-79e3b8997e5f.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "wzVFxVZCBIi6KBxNhQDI",
+   "source": "Archived chapter-lockdown / lockdown-4 / chapter-lockdown:lockdown-4/offer/briefing",
+   "delivery": "[businesslike]"
+  },
+  "rook-e21dd83a1f8d": {
+   "speaker": "rook",
+   "text": "Elias sent you? Take legal filters to Kepler. Look out for raiders. 350 credits. Then come back.",
+   "file": "extra/rook-e21dd83a1f8d.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "wzVFxVZCBIi6KBxNhQDI",
+   "source": "scenes.js / legacy cargo offer | void-runner/scenes.js:63",
+   "delivery": "[warning]"
+  },
+  "rook-65a9d51072dd": {
+   "speaker": "rook",
+   "text": "Escort the evacuation shuttle through corporate patrols.",
+   "file": "extra/rook-65a9d51072dd.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "wzVFxVZCBIi6KBxNhQDI",
+   "source": "Archived chapter-lockdown / lockdown-1 / chapter-lockdown:lockdown-1/offer/briefing",
+   "delivery": "[businesslike]"
+  },
+  "rook-bf362900ee50": {
+   "speaker": "rook",
+   "text": "Good run. Next job: memory wafers to Rusthaven. Illegal. This run might be more dangerous. 800 credits.",
+   "file": "extra/rook-bf362900ee50.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "wzVFxVZCBIi6KBxNhQDI",
+   "source": "scenes.js / legacy cargo offer | void-runner/scenes.js:63",
+   "delivery": "[warning]"
+  },
+  "rook-c9e5fcf3ab7f": {
+   "speaker": "rook",
+   "text": "Keep the rescue shuttle alive. Intercept incoming fire before it reaches the shuttle.",
+   "file": "extra/rook-c9e5fcf3ab7f.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "wzVFxVZCBIi6KBxNhQDI",
+   "source": "Archived chapter-belt / belt-3 / chapter-belt:belt-3/offer/briefing",
+   "delivery": "[warning]"
+  },
+  "rook-67f02e223a5d": {
+   "speaker": "rook",
+   "text": "Navigate the unstable gate. Avoid the fragments spilling into the flight lane.",
+   "file": "extra/rook-67f02e223a5d.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "wzVFxVZCBIi6KBxNhQDI",
+   "source": "Archived chapter-gate / gate-1 / chapter-gate:gate-1/offer/briefing",
+   "delivery": "[businesslike]"
+  },
+  "rook-f45a28c5eb9c": {
+   "speaker": "rook",
+   "text": "Opening jobs are done. I keep freight moving, and you look like you could use steady work.",
+   "file": "extra/rook-f45a28c5eb9c.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "wzVFxVZCBIi6KBxNhQDI",
+   "source": "world-integration.js / cargo board lead",
+   "delivery": "[businesslike]"
+  },
+  "rook-4c55e8105750": {
+   "speaker": "rook",
+   "text": "Recover 3 drifting flight recorders. Fly through the cyan diamonds.",
+   "file": "extra/rook-4c55e8105750.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "wzVFxVZCBIi6KBxNhQDI",
+   "source": "Archived chapter-belt / belt-1 / chapter-belt:belt-1/offer/briefing",
+   "delivery": "[businesslike]"
+  },
+  "rook-03670f75c9bb": {
+   "speaker": "rook",
+   "text": "Recover 3 encrypted evidence cores while holding off interceptors.",
+   "file": "extra/rook-03670f75c9bb.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "wzVFxVZCBIi6KBxNhQDI",
+   "source": "Archived chapter-lockdown / lockdown-3 / chapter-lockdown:lockdown-3/offer/briefing",
+   "delivery": "[warning]"
+  },
+  "rook-a01d2a057283": {
+   "speaker": "rook",
+   "text": "Restricted fabrication cores. Illegal. To Meridian Station. 1500 credits.",
+   "file": "extra/rook-a01d2a057283.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "wzVFxVZCBIi6KBxNhQDI",
+   "source": "scenes.js / brief / foundry",
+   "delivery": "[businesslike]"
+  },
+  "rook-89f7031c083e": {
+   "speaker": "rook",
+   "text": "Restricted fabrication cores. Illegal. To The Foundry. 1500 credits.",
+   "file": "extra/rook-89f7031c083e.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "wzVFxVZCBIi6KBxNhQDI",
+   "source": "scenes.js / brief / foundry",
+   "delivery": "[businesslike]"
+  },
+  "rook-bad4e256ff3d": {
+   "speaker": "rook",
+   "text": "Retrieve 3 alien signal fragments. Stay moving; the guardians track you.",
+   "file": "extra/rook-bad4e256ff3d.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "wzVFxVZCBIi6KBxNhQDI",
+   "source": "Archived chapter-gate / gate-2 / chapter-gate:gate-2/offer/briefing",
+   "delivery": "[businesslike]"
+  },
+  "rook-9574916907ca": {
+   "speaker": "rook",
+   "text": "The filters are still waiting. Take them to Kepler. Watch for raiders. 350 credits. Then come back.",
+   "file": "extra/rook-9574916907ca.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "wzVFxVZCBIi6KBxNhQDI",
+   "source": "scenes.js / legacy cargo offer | void-runner/scenes.js:63",
+   "delivery": "[warning]"
+  },
+  "rook-2dbe5767951f": {
+   "speaker": "rook",
+   "text": "The Foundry is building something the corporations would rather stay broken. A gunship guards the approach. Bring armor and a better reactor.",
+   "file": "extra/rook-2dbe5767951f.ogg",
+   "voice": "ElevenLabs voice chosen by the owner on 17 Nov 2026",
+   "voiceId": "wzVFxVZCBIi6KBxNhQDI",
+   "source": "Archived rook-contracts / foundry / rook-contracts:foundry/offer/briefing",
+   "delivery": "[businesslike]"
+  },
+  "spice-a5dfe42fe08d": {
+   "speaker": "spice",
+   "text": "[goggle][excited][flirt] Yay! I love being on bottom",
+   "file": "extra/spice-a5dfe42fe08d.ogg",
+   "voice": "Claire - Clear, goofy and fun",
+   "voiceId": "B4wUDSZmHFnxqY60nxXm",
+   "source": "Street Tacos / street-tacos / published / dialogue / pose_spice_1_01 | Street Tacos / street-tacos / snapshot auto-dialogue-chance-encounters.json / dialogue / pose_spice_1_01 | Street Tacos / street-tacos / snapshot npc-census-chance-encounters.json / dialogue / pose_spice_1_01",
+   "delivery": "[giggles]"
+  },
+  "sugar-e584d1299251": {
+   "speaker": "sugar",
+   "text": "[heavy breathing][flirt] Fuck me harder  Mm",
+   "file": "extra/sugar-e584d1299251.ogg",
+   "voice": "Mina - Soothing Storyteller",
+   "voiceId": "gZL79pBTvaNfNPOCXh6n",
+   "source": "Street Tacos / street-tacos / published / dialogue / branch_fb3aa20af4e0 | Street Tacos / street-tacos / snapshot auto-dialogue-chance-encounters.json / dialogue / branch_fb3aa20af4e0 | Street Tacos / street-tacos / snapshot npc-census-chance-encounters.json / dialogue / branch_fb3aa20af4e0",
+   "delivery": "[heavy breathing]"
+  },
+  "sugar-2aea04a8ddbf": {
+   "speaker": "sugar",
+   "text": "[heavy breathing][softly][pleasurable][flirt] Yeah daddy Mm",
+   "file": "extra/sugar-2aea04a8ddbf.ogg",
+   "voice": "Mina - Soothing Storyteller",
+   "voiceId": "gZL79pBTvaNfNPOCXh6n",
+   "source": "Street Tacos / street-tacos / published / dialogue / branch_86f3c8da528a | Street Tacos / street-tacos / snapshot auto-dialogue-chance-encounters.json / dialogue / branch_86f3c8da528a | Street Tacos / street-tacos / snapshot npc-census-chance-encounters.json / dialogue / branch_86f3c8da528a",
+   "delivery": "[heavy breathing]"
   }
  },
  "translations": {

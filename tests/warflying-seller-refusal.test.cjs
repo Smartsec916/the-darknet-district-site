@@ -13,7 +13,7 @@ test('a city refusal survives reload and quarter changes until another main miss
   VoidFactionAsk(lines,choices){offers++;choices.find(c=>c.label==='NO THANKS').run();}
  };
  vm.runInNewContext(source,game);
- const approach=async()=>{for(let i=0;i<10;i++){game.VoidWarFlyingSellers.tick(1);await Promise.resolve();}};
+ const approach=async()=>{const start=game.walker.x;for(let i=0;i<210;i++){game.walker.x=start+Math.min(7,i*.1);game.VoidWarFlyingSellers.tick(.25);await Promise.resolve();}};
  await approach();assert.equal(offers,1);
  game.state=JSON.parse(JSON.stringify(state));vm.runInNewContext(source,game);
  game.state.universe.missions.side={completed:true};
