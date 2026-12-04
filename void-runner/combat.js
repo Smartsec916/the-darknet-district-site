@@ -11,7 +11,7 @@ function selectCombatTarget(action){
  selectedTarget=action==='nearest'?choices[0]:choices[(index+delta+choices.length)%choices.length];
  targetSelection=true;lockEnabled=true;missileLock=VoidTargeting.fresh();VoidAudio.event('cycle');
 }
-function lockCandidates(){if(selectedTarget?.dead)selectedTarget=null;return !lockEnabled?[]:targetSelection?(selectedTarget?[selectedTarget]:[]):enemies.filter(e=>!globalThis.VoidFlightSkirmish?.lineBlocked(e));}
+function lockCandidates(){if(selectedTarget?.dead)selectedTarget=null;return !lockEnabled?[]:(targetSelection?(selectedTarget?[selectedTarget]:[]):enemies).filter(e=>!battleLineBlocked(e));}
 function missileStatus(){
  if(!missileState.ownsMissileLauncher)return 'NO LAUNCHER';if(!missileState.equipped)return 'NOT EQUIPPED';if(!missileState.missilesLoaded)return 'EMPTY · REARM AT DOCK';if(missileCooldown>0)return 'RELOADING';
  if(!lockEnabled)return 'LOCK OFF';const e=selectedTarget||missileLock.target;
@@ -71,10 +71,10 @@ function stepMissileCombat(dt,velocity){
  if(!wasLocked&&missileLock.progress>=1){VoidAudio.event('lock',(globalThis.VoidFlightCraft?.ship()||VoidShips.get(state)));combatLog('lock',{target:missileLock.target?.className||null});}
  globalThis.VoidFlightSfx?.lockTone(!VoidMissiles.ready(missileState)||missileCooldown>0?'off':missileLock.progress>=1?'locked':missileLock.target?'seeking':'off',missileLock.progress);
  stepEnemyMissiles(dt,velocity);
- for(const m of missiles){const from={x:m.x,y:m.y,z:m.z},wasLost=m.lost;
-  VoidMissiles.step(m,dt,velocity,missileBalance(),enemies,(e,damage,direct)=>{if(direct)combatLog('hit',{type:m.type||'m1',target:e.className,damage:Math.round(damage*10)/10,age:Math.round(m.age*100)/100});hitEnemy(e,damage,undefined,VoidBalance.profiles[m.type]);});
+ for(const m of missiles){const wasLost=m.lost;
+  VoidMissiles.step(m,dt,velocity,missileBalance(),enemies,(e,damage,direct)=>{if(direct)combatLog('hit',{type:m.type||'m1',target:e.className,damage:Math.round(damage*10)/10,age:Math.round(m.age*100)/100});hitEnemy(e,damage,undefined,VoidBalance.profiles[m.type]);},battleBlocksSegment);
   if(!wasLost&&m.lost)combatLog('lost',{type:m.type||'m1',target:m.target?.className||null,age:Math.round(m.age*100)/100});
-  if(!m.dead&&globalThis.VoidFlightSkirmish?.blocksSegment(from,m,1)){m.dead=true;m.detonated={x:m.x,y:m.y,z:m.z,hit:false};}
+
   if(m.dead&&m.detonated){const big=m.type==='m2';VoidCombatEffects.explode(m.detonated,m.impactStyle||(big?'large':'missile'));VoidAudio.event(m.impactSound||'explosion',(globalThis.VoidFlightCraft?.ship()||VoidShips.get(state)),m.detonated,flightBasis());if(!m.detonated.hit)combatLog('miss',{type:m.type||'m1',lost:!!m.lost,age:Math.round(m.age*100)/100});}
   // exhaust trail: a puff every 25 ms where the motor was (moves with the world like everything else in flight)
   if(!m.dead){m.puff=(m.puff||0)-dt;if(m.puff<=0){m.puff=.025;missileTrail.push({x:m.x-m.direction.x*.6,y:m.y-m.direction.y*.6,z:m.z-m.direction.z*.6,age:0,life:m.type==='m2'?2.4:1.8,size:m.type==='m2'?1.3:.95,heavy:m.type==='m2'});}}}
@@ -109,12 +109,11 @@ function drawMissileReticle(){
  ctx.fillText(label,x,y-radius-12);ctx.restore();   // above the circle: the objective line sits below it
 }
 
-const missileDifficulty={easy:{time:.75,radius:1.25},normal:{time:1,radius:1},hard:{time:1.2,radius:.85}};
-function missileBalance(){const m=(globalThis.VoidFlightCraft?.ship()||VoidShips.get(state)).missile,base=globalThis.VoidFlightCraft?.missileBalance()||{...VOID_BALANCE,missileDamage:VOID_BALANCE.missileDamage*m.damage,missileLockTime:VOID_BALANCE.missileLockTime*m.lock,missileCooldown:VOID_BALANCE.missileCooldown*m.cooldown};const difficulty=missileDifficulty[globalThis.VoidFlightSkirmish?.active?.selected?.difficulty]||missileDifficulty.normal;return {...base,missileLockTime:base.missileLockTime*difficulty.time,missileLockRadius:base.missileLockRadius*difficulty.radius};}
+function missileBalance(){const m=(globalThis.VoidFlightCraft?.ship()||VoidShips.get(state)).missile;return globalThis.VoidFlightCraft?.missileBalance()||{...VOID_BALANCE,missileDamage:VOID_BALANCE.missileDamage*m.damage,missileLockTime:VOID_BALANCE.missileLockTime*m.lock,missileCooldown:VOID_BALANCE.missileCooldown*m.cooldown};}
 function launchEnemyMissile(e){enemyMissiles.push({x:e.x,y:e.y,z:e.z,direction:{...e.pilot.heading},life:6,distance:0,damage:VOID_BALANCE.missileDamage,target:{x:0,y:0,z:0,size:.85}});}
 function stepEnemyMissiles(dt,velocity){
  const balance={...VOID_BALANCE,missileSpeed:55,missileTurnRate:.6};
- for(const m of enemyMissiles){const from={x:m.x,y:m.y,z:m.z};VoidMissiles.step(m,dt,velocity,balance,[m.target],(_,damage)=>hurt(damage));if(!m.dead&&globalThis.VoidFlightSkirmish?.blocksSegment(from,m,1)){m.dead=true;VoidCombatEffects.explode(m,'impact');}}enemyMissiles=enemyMissiles.filter(m=>!m.dead);
+ for(const m of enemyMissiles){VoidMissiles.step(m,dt,velocity,balance,[m.target],(_,damage)=>hurt(damage),battleBlocksSegment);if(m.dead&&m.detonated&&!m.detonated.hit)VoidCombatEffects.explode(m,'impact');}enemyMissiles=enemyMissiles.filter(m=>!m.dead);
  const stage=enemyMissiles.length?'incoming':enemies.some(e=>e.pilot?.lock>.05)?'acquiring':'none';
  warningClock=Math.max(0,warningClock-dt);
  if(stage!==warningStage){warningStage=stage;warningClock=0;}
