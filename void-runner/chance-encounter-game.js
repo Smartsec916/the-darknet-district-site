@@ -696,10 +696,13 @@
    if(!run.signal.aborted&&walkingLocation?.inst===run.entered)await root.VoidApartments.backToHall();
   }
  }
- async function spawnCast(run,positions){
+ async function spawnCast(run,positions,resident){
   const assets=root.VoidAssets,scene=root.VoidBabylon.scene;
   run.cast=new Map();
   async function loadActor(actor,index){
+   if(resident&&actor.id==='cherry-byte'&&actor.model==='npc-cherry-byte'&&!actor.localAsset){
+    return [actor.id,{parent:resident,made:resident,name:actor.name,model:actor.model,idle:actor.idle,selectedClips:new Set()}];
+   }
    const file=actor.localAsset&&await root.VoidChanceEncounter.castAsset(actor.localAsset);
    if(actor.localAsset&&(!run.private||!file))throw Error('Import the GLB for '+actor.name+' on this browser before playing.');
    if(!file&&!root.VoidMadeNPCs?.modelOf(actor.model))throw Error('Choose a registered game model for '+actor.name+'.');
@@ -812,6 +815,39 @@
    for(const figure of figures)if(figure.idle)try{play(figure,figure.idle);}catch{}
   }
  }
+ async function cherryGuest(run){
+  const preview=run.cherryPreview,graph=preview?.graph||catalog?.find(g=>g.id==='cherry-byte');
+  if(!graph||!['street-tacos','street-meat'].includes(run.graph.id))return;
+  if(preview)await until(()=>root.VoidCherryByte?.live?.ready(),run.signal,90000);
+  const resident=root.VoidCherryByte?.live;
+  if(!resident||!preview&&!resident.canJoin(run,graph))return;
+  let token,adminHistory;
+  if(!run.private||run.adminHistory){
+   const session=encounterSession(),body={id:graph.id,parent:run.graph.id,parentRun:run.token,position:position()};
+   const trigger=graph.conditions.startTrigger||{};
+   body.startEvent=trigger.kind==='near'?nearEvents.get(graph.id+'/near/'+trigger.target+'/'+trigger.distance):startEvents.get(trigger.kind+'/'+(trigger.target||''));
+   let event;
+   try{event=session?await VoidDevTools.request('developer/chance-encounters/opportunity',{...body,adminSession:adminSnapshot(graph,session)}):
+    await root.VoidConsumableGame.request('chance-encounters/opportunity',body);}
+   catch(error){results.set(graph.id,error.message);return;}
+   run.signal.throwIfAborted();
+   if(event.history&&session){session.set(graph.id,event.history);adminHistory=event.history;}
+   results.set(graph.id,event.reason||(event.active?'Joined '+run.graph.name:'Percentage roll missed.'));
+   if(!event.active)return;
+   token=event.run;
+  }else if(!preview&&Math.random()*100>=graph.conditions.chance)return;
+  return resident.begin(run,graph,!!preview,async actor=>{
+   const child={graph:root.VoidChanceEncounter.cherryWalkGraph(graph,run.graph.id),token,adminHistory,private:run.private,signal:run.signal,owned:new Set(),participating:true};
+   child.sounds=root.VoidChanceEncounter.soundTimeline((cue,done,source)=>root.VoidChanceEncounter.playSound(cue,done,run.private&&!adminHistory,source||actor));
+   try{
+    await spawnCast(child,undefined,actor);
+    const close=child.sounds.open(graph.soundCues);
+    if(preview?.point)await runTimeline(child,preview.point);
+    else await runGraph(child,preview?.start||graph.start);
+    close();child.sounds.finish();
+   }finally{child.panel?.remove();for(const model of child.owned)model.dispose?.();child.sounds.dispose();}
+  });
+ }
  async function walkCast(run,destinations,visit,followPlayer=false){
   const figures=[...run.cast.values()],location=walkingLocation;
   const plans=figures.map((figure,index)=>{
@@ -825,7 +861,7 @@
    return {figure,route,index:0,clip:null,delay:spice ? .48 : 0,pace,phase:spice ? .43 : 0};
   });
   let last=performance.now(),waiting=false,nextReminder=0,lastTarget=followPlayer?{x:walker.x,z:walker.z}:null;
-  const guest=visit&&location.planet==='low-quay'&&!run.cherryChecked?root.VoidCherryByte?.live?.begin(run):null;
+  const guest=visit&&location.planet==='low-quay'&&!run.cherryChecked?await cherryGuest(run):null;
   if(visit&&location.planet==='low-quay')run.cherryChecked=true;
   async function hearGuest(line,actor){
    run.signal.throwIfAborted();announce((line.speaker==='cherry-byte'?'Cherry Byte':run.cast.get(line.speaker)?.name||line.speaker)+' · '+line.text);
@@ -834,7 +870,7 @@
    try{await root.VoidVoiceClips.speak({characterId:line.speaker,text:line.text,actor,bus:out?.node||bus.node});}finally{run.signal.removeEventListener('abort',cancel);out?.dispose();}
   }
   let reminders=[];
-  while(plans.some(plan=>plan.index<plan.route.length)){
+  while(plans.some(plan=>plan.index<plan.route.length)||run.cherryPreview&&guest?.approaching){
    run.signal.throwIfAborted();
    if(walkingLocation!==location)throw new DOMException('Left the walking route','AbortError');
    if(location.part==='hall'&&run.castTransition&&mode==='preparing'){await delay(25,run.signal);continue;}
@@ -1465,9 +1501,9 @@
   if(!node)throw Error('Connect this section to an encounter node before starting the playtest.');
   await runGraph(run,node.id);
  }
- async function begin(graph,start,privateTest,token,preview,adminHistory){
+ async function begin(graph,start,privateTest,token,preview,adminHistory,cherryPreview){
   stop();if(graph.id==='no-strings')clubDancer?.dispose();soundTail?.dispose();soundTail=null;const controller=new AbortController();
-  const run={graph:root.VoidChanceEncounter.withWaitingDialogue(graph),private:privateTest,adminHistory,token,controller,signal:controller.signal,owned:new Set(),holds:false,expiresAt:Infinity};
+  const run={graph:root.VoidChanceEncounter.withWaitingDialogue(graph),private:privateTest,adminHistory,cherryPreview,token,controller,signal:controller.signal,owned:new Set(),holds:false,expiresAt:Infinity};
   run.participating=!!preview||graph.id!=='dropped-cardkey'||graph.nodes.some(node=>node.id===start&&node.kind==='location');
   run.tracked=run.participating;running=run;
   const encounters=root.VoidChanceEncounter;
@@ -1478,7 +1514,7 @@
   try{
    const location=graph.cast&&typeof walkingLocation!=='undefined'?walkingLocation:null;
    if(graph.cast?.length)await spawnCast(run);
-   const home=graph.cast?.length&&!preview?castHomeDoor(graph):null;
+   const home=graph.cast?.length&&!preview&&!cherryPreview?castHomeDoor(graph):null;
    if(home)await leaveHome(run,home);
    const playback=preview?runTimeline(run,preview):runGraph(run,start);
    if(graph.id==='dropped-cardkey')await Promise.race([playback,watchApartment(run)]);
@@ -1487,7 +1523,7 @@
    completed=true;
   }finally{if(running===run){if(completed)keepClubDancer(run);stop(completed);}}
  }
- async function playtest(graph,start,preview){
+ async function playtest(graph,start,preview,parent){
   const api=root.VoidChanceEncounter;
   const errors=api.validate(graph,{sounds:!preview});
   if(!errors.length&&preview){
@@ -1497,7 +1533,13 @@
   }
   if(errors.length)throw Error(errors.join(' '));
   if(!graph.nodes.some(n=>n.id===start))throw Error('Choose a starting node.');
-  const at=graph.playtest,scene=at.scene||root.VoidDistrictArea.KEY.street;
+  let visit;
+  if(parent){
+   visit=parent.nodes?.find(n=>n.kind==='cast'&&n.visit);
+   if(graph.id!=='cherry-byte'||!['street-tacos','street-meat'].includes(parent.id)||parent.playtest.scene!=='planet-low-quay'||!visit)throw Error('The selected host needs a Low Quay group walk.');
+   const issues=api.validate(parent);if(issues.length)throw Error(issues.join(' '));
+  }
+  const at=(parent||graph).playtest,scene=at.scene||root.VoidDistrictArea.KEY.street;
   const location=(scene==='planet-low-quay'||root.VoidQuayLocationMaps?.names[scene])?'low-quay':'earth';
   sessionStorage.setItem('chance-editor-return',graph.id);
   const result=await root.VoidDevTest.session({kind:'encounter',banner:graph.name,leave:'Return to Editor',
@@ -1505,13 +1547,13 @@
    async enter(){
     await enterWalking(scene,{quarter:at.quarter,spawn:[at.x,1.7,at.z],yaw:at.yaw,onEntered(){
      walker.pitch=at.pitch||0;
-     begin(graph,start,true,undefined,preview).catch(e=>{if(e.name!=='AbortError')announce(e.message);});
+     (parent?begin(parent,visit.id,true,undefined,undefined,undefined,{graph,start,point:preview}):begin(graph,start,true,undefined,preview)).catch(e=>{if(e.name!=='AbortError')announce(e.message);});
     }});
    }});
   if(result.error||result.problem)throw Error(result.error||result.problem);
   const bar=document.getElementById('dev-test-banner');
   for(const old of bar.querySelectorAll('[data-chance-control]'))old.remove();
-  const controls=[['Restart Encounter',()=>playtest(graph,start,preview)],['Stop Playtest',()=>{stop(true);root.VoidDevTest.exit();}]];
+  const controls=[['Restart Encounter',()=>playtest(graph,start,preview,parent)],['Stop Playtest',()=>{stop(true);root.VoidDevTest.exit();}]];
   if(graph.item)controls.push(['Expire test keycard',()=>{
    if(!running?.private||!running.holds){announce('Collect the test keycard first.');return;}
    running.expiresAt=0;announce('Test keycard expired.');
@@ -1606,7 +1648,7 @@
     }
    }
    for(const graph of catalog||[]){
-    if(graph.id==='tea-duo'||graph.id==='cherry-byte')continue; // Resident controllers own these actors and triggers.
+    if(graph.id==='tea-duo'||graph.id==='cherry-byte'&&!graph.independent)continue; // Resident controllers own these actors and triggers.
     if(!current())return;
     const c=graph.conditions,p=graph.playtest;
     const trigger=c.startTrigger||{},visit=root.VoidChanceEncounter.isVisitTrigger(trigger.kind);

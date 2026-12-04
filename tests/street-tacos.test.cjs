@@ -59,7 +59,7 @@ test('Sugar and Spice leave their own apartment, walk to Taco Socket, then go to
  const visit=draft.nodes.find(node=>node.visit).visit,door=A.door(visit.door);
  assert.ok(door,'the visit door exists');assert.equal(door.scene,draft.playtest.scene,'in the scene the encounter plays in');
  assert.match(game,/const visit=graph\.nodes\.find\(node=>node\.visit\)\?\.visit,door=visit&&root\.VoidApartments\?\.door\?\.\(visit\.door\)/);
- assert.match(game,/const home=graph\.cast\?\.length&&!preview\?castHomeDoor\(graph\):null;\n   if\(home\)await leaveHome\(run,home\);/);
+ assert.match(game,/const home=graph\.cast\?\.length&&!preview&&!cherryPreview\?castHomeDoor\(graph\):null;\n   if\(home\)await leaveHome\(run,home\);/);
  assert.match(game,/visitorPassage\?\.\(door\.id\)/,'the street door slides open for them');
  // if anything about leaving home fails they are placed where the editor put them: the encounter never fails because of it
  assert.match(game,/the cast could not leave home; placed as the editor has them:[^\n]*restore\(\)/);

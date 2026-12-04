@@ -42,7 +42,8 @@ const seed = require('../void-runner/chance-encounter-seed.json');
         return saved;
       } };
       window.mountEncounter = () => VoidEncounterEditor.mount(document.querySelector('main'), tools);
-      window.VoidEncounterGame = { diagnostic:()=>({reason:'Inside the published activation area.',position:{scene:'sacramento',x:52,z:-84},distance:0,ready:true,next:Date.now()+26000}),playtest: (graph, start, point) => {
+      window.VoidEncounterGame = { diagnostic:()=>({reason:'Inside the published activation area.',position:{scene:'sacramento',x:52,z:-84},distance:0,ready:true,next:Date.now()+26000}),playtest: (graph, start, point, parent) => {
+        window.playedParent=parent?.id;
         window.waitingRepeat = graph.dialogue.find(line => line.id === 'lace_wait_01')?.repeatSpeech;
         window.testStart = start;window.testPoint=point;window.playedGraph=structuredClone(graph);
         window.decisionAfter = graph.decisionAfter;
@@ -60,9 +61,15 @@ const seed = require('../void-runner/chance-encounter-seed.json');
     };
     page.on('dialog',dialog=>dialog.accept());
     await picker.selectOption('cherry-byte');
-    assert.equal(await page.getByLabel('Chance per group walk (%)').inputValue(),'37.5');
+    assert.equal(await page.getByLabel('Encounter activation chance (%)').inputValue(),'37.5');
     assert(await page.getByLabel('Street Tacos',{exact:true}).isChecked());
     assert(await page.getByLabel('Between the Buns',{exact:true}).isChecked());
+    for(const parent of ['street-tacos','street-meat']){
+      await page.getByLabel('Play this encounter from').selectOption(parent);
+      await page.getByRole('button',{name:'▶ Play This Chance Encounter',exact:true}).click();
+      assert.deepEqual(await page.evaluate(()=>[playedGraph.id,playedParent,testStart]),['cherry-byte',parent,'opening']);
+    }
+    for(const name of ['Add cast member','Duplicate','Play From Selected Node'])assert(await page.getByRole('button',{name,exact:true}).isVisible());
     await page.getByLabel('Dialogue group').selectOption('1');
     await page.locator('audio').first().waitFor({state:'attached'});
     assert.match(await page.locator('audio').first().getAttribute('src'),/extra\/cherry\/cherry-/);

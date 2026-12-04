@@ -23,7 +23,7 @@
  root.VoidCherryByte=api;
  const id='cherry-byte',asset='crowd:npc-cherry-byte';
  let groups=null;
- const choose=stage=>{const rows=(groups?.find(g=>g.stage===stage)?.lines||[]).filter(l=>!published?.mutedLines.includes(l.id)),line=rows[Math.floor(Math.random()*rows.length)];return line&&{...line,text:root.VoidMissionContent?.mapLine(root.VoidLiveContent?.env,{who:line.speaker,text:line.text})?.text||line.text};};
+ const choose=(stage,settings=published)=>{const rows=(groups?.find(g=>g.stage===stage)?.lines||[]).filter(l=>!settings?.mutedLines?.includes(l.id)),line=rows[Math.floor(Math.random()*rows.length)];return line&&{...line,text:root.VoidMissionContent?.mapLine(root.VoidLiveContent?.env,{who:line.speaker,text:line.text})?.text||line.text};};
  function create(c,court){
   const stopsList=stops(court),start=stopsList[0],pos={x:start.x+2,z:start.z},apiState={node:null,orders:[],windows:new Set()};
   let route=[],index=0,ready=0,previous=null,pause=0,walking=null,animation=null,subject=null,interestUntil=0,nextInterest=0,lookAt=null,nextGesture=0,interaction=null;
@@ -66,16 +66,27 @@
     index=(index+1)%stopsList.length;return;}
    lookAt=null;if(time>=ready){ready=time+2;if(!go(goal))index=(index+1)%stopsList.length;}
   };
-  apiState.begin=function(run){const ids=pairs[run.graph.id],first=ids&&run.cast.get(ids[0]);if(!groups||!first||!apiState.node||!roll(run.graph.id,distance(pos,first.parent.position)))return;
+  apiState.canJoin=function(run,settings){
+   const first=run.cast.get(pairs[run.graph.id]?.[0]);
+   return !!(groups&&first&&apiState.node&&settings?.enabled&&settings.parents.includes(run.graph.id)&&distance(pos,first.parent.position)<=settings.conditions.radius);
+  };
+  apiState.begin=function(run,settings,preview,opening){
+   const ids=pairs[run.graph.id],first=ids&&run.cast.get(ids[0]);
+   if(!groups||!first||!apiState.node||!settings)return;
+   if(preview){
+    const at=root.VoidNPCEscort.freeSpot({x:first.parent.position.x+1.2,z:first.parent.position.z},walkingLocation.solids,.38);
+    pos.x=at.x;pos.z=at.z;apiState.node.position.set(pos.x,c.Y+court.heightAt(pos.x,pos.z),pos.z);
+   }
    if(!go(first.parent.position))return;let age=0,next=0,arrived=false,joined=false;
    const group=run.graph.id==='street-tacos'?'tacos':'buns';
-   const session={async tick(dt,ask,say){if(subject!==session)return;
+   const session={get approaching(){return !arrived&&subject===session;},async tick(dt,ask,say){if(subject!==session)return;
     age+=dt;const target=first.parent.position,d=distance(pos,target);
-    if(!joined&&age>(published?.approachSeconds??defaults.timeout)||d>(published?.conditions.radius??defaults.distance)){session.stop();return;}
+    if(!preview&&(!joined&&age>settings.approachSeconds||d>settings.conditions.radius)){session.stop();return;}
     if(d>2.1){if(age>=next){next=age+.8;if(!go(target)){session.stop();return;}}step(dt,joined?1.9:2.3);return;}
     motion(false);lookAt=target;turn(target,dt);if(arrived)return;arrived=true;
-    const speak=async(stage,actor)=>{const l=choose(stage);if(l)await say(l,actor);};
-    await speak(group+'-cherry-byte-approaches',apiState.node);
+    const speak=async(stage,actor)=>{const l=choose(stage,settings);if(l)await say(l,actor);};
+    await opening(apiState.node);
+    run.signal.throwIfAborted();
     for(const [i,who] of ids.entries()){const label=group==='tacos'?who:(i?'second':'first')+'-male-npc',accept=Math.random()<.75;
      await speak(group+'-cherry-byte-speaking-to-'+(group==='tacos'?label:'the-'+label),apiState.node);
      await speak(group+'-'+label+'-responds-'+(accept?'positively':'negatively'),run.cast.get(who).parent);if(!accept){await speak('social-player-or-another-npc-declines',apiState.node);session.stop();return;}}
@@ -84,6 +95,7 @@
     if(!joined){session.stop();return;}await speak('social-group-walk',apiState.node);
    },stop(){if(subject===session){subject=null;route=[];lookAt=null;motion(false);}run.signal.removeEventListener('abort',session.stop);}};
    subject=session;run.signal.addEventListener('abort',session.stop,{once:true});return session;};
+  apiState.ready=()=>!!groups&&!!apiState.node;
   apiState.talk=talk;apiState.dispose=()=>{subject?.stop();apiState.node?.dispose();if(api.live===apiState)api.live=null;};return api.live=apiState;
  }
  api.create=create;

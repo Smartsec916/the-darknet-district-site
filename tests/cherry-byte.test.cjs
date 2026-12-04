@@ -5,6 +5,16 @@ test('each eligible pair uses the 37.5 percent interception roll within twenty m
   assert(cherry.roll(id,20,()=>.374999));assert(!cherry.roll(id,20,()=>.375));assert(!cherry.roll(id,20.01,()=>0));
  }assert(!cherry.roll('no-strings',0,()=>0));
 });
+test('each hosted preview uses its own opening recordings and preserves the editor draft',()=>{
+ const api=require('../void-runner/chance-encounter.js'),graph=require('../void-runner/chance-encounter-cherry-byte.json');
+ for(const host of graph.parents){
+  const lines=graph.dialogue.filter(l=>l.walkParent===host),draft={...graph,mutedLines:[lines[0].sourceLine]};
+  const view=api.cherryWalkGraph(draft,host);
+  assert.deepEqual(view.nodes[0].exchanges.flat(),lines.slice(1).map(l=>l.id));
+  assert.deepEqual(api.validate(draft),[]);
+  assert.equal(draft.nodes[0].exchanges.length,graph.dialogue.length);
+ }
+});
 test('the Low Quay itinerary visits every occupied window and both actual counter fronts',()=>{
  const stops=cherry.stops(court);
  assert.deepEqual(new Set(stops.filter(s=>!s.dish).map(s=>s.id)),new Set(court.WINDOW_DANCERS.map(w=>w.slot)));
