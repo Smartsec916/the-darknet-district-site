@@ -332,8 +332,30 @@
  const HALDEN={x:33,y:0,z:-52,yaw:.8,look:.7,cloth:[.4,.4,.48],sheen:.42,appearance:{v:1,base:'male',look:'vesper-trader',hair:'short04',hairColor:'jet',clothingColor:'navy',accessories:[]}};
  // The conversation, one beat at a time: [Juno, Halden, seconds]. Juno: talk / listen / device / look; Halden: talk (his hands move) / idle (listening) / look (round the room).
  const BEATS=[['talk','idle',6],['listen','talk',7],['device','look',6],['listen','talk',6],['talk','idle',5],['look','look',5]];
- const api={NAME,BUILT,ENTRY,CAST_COUNTS,castCounts,JUNO,HALDEN,BEATS,enabled,force:v=>{forced=v;},RECT,HALL,DOOR,FIT,ID,SRC,toWorld,inside,distance,solids,emitters,create};
+ const desk=emitters().find(e=>e.kind==='dj-desk');
+ const djRequest={id:'club-dj',action:'club-dj',label:'REQUEST A SONG',position:[desk.x+1.3,1.7,desk.z],range:2.6};
+ function chooseSong({resume}){
+  if(document.querySelector('dialog[open]'))return;
+  const songs=[...(root.VoidPodMusic?.lists.website.tracks||[]),...(root.VoidPodMusic?.lists.mine.tracks||[])];
+  const dialog=document.createElement('dialog'),form=document.createElement('form'),label=document.createElement('label'),select=document.createElement('select');
+  label.textContent='Request a song at NULL ';label.append(select);
+  songs.forEach((song,i)=>select.add(new Option(song.label,String(i))));
+  const request=document.createElement('button'),cancel=document.createElement('button');
+  request.textContent='Play next';request.disabled=!songs.length;cancel.type='button';cancel.textContent='Cancel';
+  form.append(label,request,cancel);dialog.append(form);document.body.append(dialog);
+  cancel.onclick=()=>dialog.close();
+  form.onsubmit=event=>{
+   event.preventDefault();const song=songs[select.selectedIndex],source=root.VoidClubAudio?.graph?.source;
+   dialog.close();
+   if(source?.request&&song)source.request(song).then(ok=>announce(ok?'Playing at NULL · '+song.label:'The DJ could not load that song.'));
+   else announce('Club audio is unavailable.');
+  };
+  dialog.onclose=()=>{dialog.remove();resume();};
+  if(document.pointerLockElement)document.exitPointerLock();
+  dialog.showModal();
+ }
+ const api={NAME,BUILT,djRequest,ENTRY,CAST_COUNTS,castCounts,JUNO,HALDEN,BEATS,enabled,force:v=>{forced=v;},RECT,HALL,DOOR,FIT,ID,SRC,toWorld,inside,distance,solids,emitters,create};
  if(typeof module!=='undefined')module.exports=api;else root.VoidNightclub=api;
  // The bar: a drink, nothing more for now (no credits, no effect). Registered once the game's interaction table exists.
- if(typeof document!=='undefined'){const t=setInterval(()=>{if(!root.VoidInteractions?.register)return;clearInterval(t);root.VoidInteractions.register('club-bar',()=>{try{resumeWalking();}catch{}try{announce('The bartender slides a glass across the bar. It glows faintly. You drink it anyway.');}catch{}});},500);}
+ if(typeof document!=='undefined'){const t=setInterval(()=>{if(!root.VoidInteractions?.register)return;clearInterval(t);root.VoidInteractions.register('club-dj',chooseSong);root.VoidInteractions.register('club-bar',()=>{try{resumeWalking();}catch{}try{announce('The bartender slides a glass across the bar. It glows faintly. You drink it anyway.');}catch{}});},500);}
 })(globalThis);

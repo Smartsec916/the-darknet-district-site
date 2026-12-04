@@ -77556,7 +77556,7 @@
       "spawn"
     ]
   },
-  "revision": "f2ba114d0b75b138",
+  "revision": "d1a1e9c20c580362",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -100187,19 +100187,19 @@
     },
     {
       "source": "void-runner/warflying-sellers.js",
-      "line": 63,
+      "line": 65,
       "text": "api.canApproach=()=>ready&&!root.VoidEncounterGame?.active&&!(typeof speech!=='undefined'&&speech);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/warflying-sellers.js",
-      "line": 88,
+      "line": 90,
       "text": "const line=s=>({who,text:s.replace(/^\\[[^\\]]+\\]\\s*/,'')});",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/warflying-sellers.js",
-      "line": 123,
+      "line": 125,
       "text": "root.VoidPersonalDevice?.isOpen||(typeof speech!=='undefined'&&speech)||document.querySelector('dialog[open]');",
       "kind": "source-reference"
     },
@@ -100695,14 +100695,14 @@
     "void-runner/ncz-alley.js": "258e56647ce3958db64e6e6068e3f453b86915f7518dfbb14fb0f30c88a248c1",
     "void-runner/ncz-backalleys-integration.js": "436a048f48a77c677d9e69ea5c7d3e772624c2200009b5c6d9ff83d143cb1e05",
     "void-runner/ncz-backalleys.js": "63d21c5a2d8d9b5a2acb46313ea3b28eca19d7bfa333f4d7d6a60fdf42d44a97",
-    "void-runner/ncz-club-audio.js": "249191f395b37373592f5c95e41a46d1ab69f8d3f3e6dabbf2be5edaa5c3dd2f",
+    "void-runner/ncz-club-audio.js": "55c1ee1aaf4822cfb57413dcba051b96fb89ce259f4b71aab90b21e55f571129",
     "void-runner/ncz-containers.js": "6d98b7d22f0ad6b97aa3518d57ae2315c603d2264b00e7e073d1f2f7b9e40468",
     "void-runner/ncz-food-interactions.js": "5991011d6da0ad76f49edec181e26a0596080c3028d785c60dd65cbef1e479e5",
     "void-runner/ncz-food-stands.js": "8fc0dde859347fde1ef224da33f236fe8493efdefa4dbd76ab3b3862ed2ad6f6",
     "void-runner/ncz-gate-transit.js": "1d14588bf28e78b8983afeab2ef0359a664a6c50431f2ace9bcd1ba19dbf0b8b",
     "void-runner/ncz-gates.js": "a19d640c55cb45bc4c2d8059d7cf1dae65825ed07316c6801dfa59705b687db4",
     "void-runner/ncz-industrial.js": "467a551c3cf17a9d3eeebebae7f4d8b907d55060463d47c33ef97bc04ed2b721",
-    "void-runner/ncz-nightclub.js": "63a2505c36a83f4887757ffd3a123691bf2ad0431703288428397186bcc40537",
+    "void-runner/ncz-nightclub.js": "bb2765534af3b732aa3c06d3b37b1f4bc16543b3c9e0c4302a11c98ea51f51bf",
     "void-runner/ncz-nightlife.js": "cbdf405a66688c0f67da12e4fa3d246de3fbbd35449768875ad36af6a6874987",
     "void-runner/ncz-outskirts-life.js": "6d7976ff5655a62ac39cca452661744c1a5c408c356f6a0a938216ed64dfdec9",
     "void-runner/ncz-quarters.js": "d24496bdbf4953c350bcbf3f1642df353782a26b5c562c97aae49ab065bcb45b",
@@ -100711,7 +100711,7 @@
     "void-runner/ncz-street-pair.js": "41608891a8f5765afe4206c5e7dfe74ef87e961121785519c7147be2bc3fed1e",
     "void-runner/ncz-underground-integration.js": "6aaedd8a183476f21bc9cd17f2da07ed25cdccb0f6bd78b132835e2cb44b62fb",
     "void-runner/ncz-underground.js": "d60f8e42332df925e60bf43f467d96397a2ee3d5f0b6f2a168d8bbe3a54e17b3",
-    "void-runner/neochinatown.js": "cb20cdf8ab4ebb962ca8d6e88632026fd0659c81adec5b61689fa41167cf4246",
+    "void-runner/neochinatown.js": "fd81e7f19af648f79540345d8af0d96b773b5f8d42786f8b736fbdc41055de16",
     "void-runner/network.js": "5740953eccbbd9dd90568ebb040d3847bc02b0270c7f78c397c4239993395307",
     "void-runner/news-feed.js": "b2a2c5821fbf1216e678cb1dd2bafc81218e4df89da39d242348d0380d4ecb19",
     "void-runner/npc-advanced-interactions.js": "d794457d9800046f2e5a39826017264d0275ce976cfa4208dcd8542329c3f818",
@@ -100847,7 +100847,7 @@
     "void-runner/warflying-board.js": "38e3f8bd2f2619a8c847785517603ca24ba1a56a2950a65782b46aeb51ea0c5b",
     "void-runner/warflying-scan.js": "fdc27d22d70c12827d9deeac5ac751edb09699c81a99dd31cf3375d175654797",
     "void-runner/warflying-scanner.js": "5f5a1b1e77bf630a4192a362eac66297d9a830d54f9fe866b90d308b48d441d1",
-    "void-runner/warflying-sellers.js": "1ef34b139b92ac832749e6beba16011b839d733bd5725c78d086c88baa0c818c",
+    "void-runner/warflying-sellers.js": "5ae87885983b33f31923ee7f7187ef09889dd84699e9a0ea58cd8705b9693f4f",
     "void-runner/warflying.js": "7add42c8589a85f55ed0e9437c3feab0b69c34be7a459da0414dc678e2e68b30",
     "void-runner/warp.js": "126f7b6704b56d0fa405ae43f43898a49e1eacb38e55008f4a3cc2c382163726",
     "void-runner/world-integration.js": "a71e6c0231b961bc0ba405efc490c80cadc6587c966a76029c6727b00f307fcf",

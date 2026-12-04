@@ -328,5 +328,20 @@
     "key": "sha256/7cf28c075ee11be2cad819ebee4659a7e9617d4a20dd1da9f6f15a582658e109/ncz-underground-2.ogg",
     "size": 1065328,
     "sha256": "7cf28c075ee11be2cad819ebee4659a7e9617d4a20dd1da9f6f15a582658e109"
+  },
+  "void-runner/assets/audio/score/null-1.ogg": {
+    "key": "sha256/a0ede82649747373bbf5412fdb69f8c3b0112e6dd4c42be8889069abf77164b4/null-1.ogg",
+    "size": 2963367,
+    "sha256": "a0ede82649747373bbf5412fdb69f8c3b0112e6dd4c42be8889069abf77164b4"
+  },
+  "void-runner/assets/audio/score/null-2.ogg": {
+    "key": "sha256/cbcd0622310a8925d9dcecac551e3cd22a9a863f2e02d9907b784fb2f143f079/null-2.ogg",
+    "size": 2940919,
+    "sha256": "cbcd0622310a8925d9dcecac551e3cd22a9a863f2e02d9907b784fb2f143f079"
+  },
+  "void-runner/assets/audio/score/null-3.ogg": {
+    "key": "sha256/1aac7853426576a5ff4c47b561f6579f84a535d4a4af167faafa4ccca4e26b75/null-3.ogg",
+    "size": 2959532,
+    "sha256": "1aac7853426576a5ff4c47b561f6579f84a535d4a4af167faafa4ccca4e26b75"
   }
 }

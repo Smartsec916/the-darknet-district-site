@@ -175,7 +175,7 @@
     solids:[...placed,...(club?club.solids():[]),...MK.solids(),...(BA?BA.solids():[]),...cityBlocks.map(s=>({...s,position:s.position.slice(),size:s.size.slice()})),{id:'ship',shipHull:true,position:[22,2,-96],size:[3.6,4,10.5]}],
     interactions:[{id:'board',label:'BOARD YOUR SHIP',position:[27,1.7,-98],action:'board',range:3.5,when:{notFlags:{shipAccess:'none'}}},{id:'terminal',label:'LANDING TERMINAL',position:[34.5,1.7,-103],action:'terminal',range:3},
      // The club's bar (ncz-nightclub.js), when the club is there.
-     ...(club?[{id:'club-bar',label:'ORDER A DRINK',position:[club.BUILT.bar.x,1.7,club.BUILT.bar.z],action:'club-bar',range:2.4}]:[]),...MK.interactions('street'),...items],signs:[]};}
+     ...(club?[club.djRequest,{id:'club-bar',label:'ORDER A DRINK',position:[club.BUILT.bar.x,1.7,club.BUILT.bar.z],action:'club-bar',range:2.4}]:[]),...MK.interactions('street'),...items],signs:[]};}
   // The layout of one environment. 'all' is the original combined layout. The entrance (outer door, front wall, vestibule, inner door and
   // scanner) belongs to both 'street' and 'interior', so the player stands in the same vestibule when one replaces the other.
   const ENTRANCE=new Set(['district-door','district-inner-door','district-front-west','district-front-east','vestibule-west','vestibule-east']);
@@ -217,7 +217,7 @@
     scene.clearColor=new B.Color4(.02,.05,.06,1);scene.fogMode=B.Scene.FOGMODE_EXP2;scene.fogDensity=.0028;scene.fogColor=new B.Color3(.075,.155,.17);
     // Street grade is darker than the old 1.3 so the tonemapper holds the blacks and the neon stays the bright part.
     // The District interior, including the Sleeping Pod room and its music screens, keeps the previous grade.
-    const outsideLook={exposure:1.3,contrast:1.18},insideLook={exposure:1.3,contrast:1.18};
+    const outsideLook={exposure:1.18,contrast:1.12},insideLook={exposure:1.3,contrast:1.18};
     function applyLook(insideDistrict){const L=insideDistrict?insideLook:outsideLook;if(ip.exposure!==L.exposure)ip.exposure=L.exposure;if(ip.contrast!==L.contrast)ip.contrast=L.contrast;}
     applyLook(true);scene.environmentIntensity=Math.min(previous.env??1,.3);
     const sun=scene.getLightByName('sun'),ambient=scene.getLightByName('ambient');const lightState={sun:sun?.intensity,ambient:ambient?.intensity,diffuse:ambient?.diffuse?.clone(),ground:ambient?.groundColor?.clone()};
@@ -558,7 +558,7 @@
     // Old, dirty red brick (ambientCG Bricks097, CC0), darkened toward charcoal by its material.
     const brickTex=acg('brick-color'),brickNormal=acg('brick-normal');
     for(const tex of [brickTex,brickNormal])tex.wrapU=tex.wrapV=B.Texture.WRAP_ADDRESSMODE; // repeat along and up the walls
-    const brick=new B.StandardMaterial('ncz-alley-brick',scene);brick.diffuseTexture=brickTex;brick.bumpTexture=brickNormal;brick.diffuseColor=new B.Color3(.34,.29,.29);brick.specularColor=new B.Color3(.12,.1,.1);brick.specularPower=24;brick.emissiveColor=new B.Color3(.17,.12,.12);owned.push(brick);
+    const brick=new B.StandardMaterial('ncz-alley-brick',scene);brick.diffuseTexture=brickTex;brick.bumpTexture=brickNormal;brick.diffuseColor=new B.Color3(.34,.29,.29);brick.specularColor=new B.Color3(.12,.1,.1);brick.specularPower=24;brick.emissiveTexture=brickTex;brick.emissiveColor=new B.Color3(.11,.085,.08);owned.push(brick);
     // A brick wall box whose texture repeats every 2 m along and 1.6 m up (one copy of the photo).
     function brickWall(name,x0,z0,x1,z1,h,y0=0,t=.4){const len=Math.hypot(x1-x0,z1-z0),u=len/2,vv=h/1.6,ut=t/2,uv=[new B.Vector4(0,0,u,vv),new B.Vector4(0,0,u,vv),new B.Vector4(0,0,ut,vv),new B.Vector4(0,0,ut,vv),new B.Vector4(0,0,u,ut),new B.Vector4(0,0,u,ut)];
      const m=B.MeshBuilder.CreateBox(name,{width:x0===x1?t:len,height:h,depth:x0===x1?len:t,faceUV:x0===x1?[uv[2],uv[3],uv[0],uv[1],uv[4],uv[5]]:uv,wrap:true},scene);return add(m,brick,[(x0+x1)/2,y0+h/2,(z0+z1)/2]);}
@@ -1619,7 +1619,19 @@
    // The Outskirts' purchased packs (CGTrader, Royalty Free, NO AI use, no redistribution; docs/VOID_RUNNER_ASSET_LICENSES.md): 20 ft containers and dirty solar panels. Private repository only; without them ncz-containers.js builds its own.
    'ncz:outskirts-containers':{src:'assets/models/ncz/outskirts-containers.vrpak'},'ncz:outskirts-solar':{src:'assets/models/ncz/outskirts-solar.vrpak'},'ncz:outskirts-dish':{src:'assets/models/ncz/outskirts-dish.vrpak'}};
   // The models one environment needs: the street's city pack, or the District's furniture and VR players.
+  let warmedStreet=false;
+  function warmStreetSurfaces(){
+    if(warmedStreet||!base||!root.Image)return;
+    warmedStreet=true;
+    for(const surface of ['brick','road','road-cracked','sidewalk']){
+      for(const map of ['color','normal']){
+        const image=new Image();
+        image.src=new URL('assets/textures/ncz/'+surface+'-'+map+'.jpg',base).href;
+      }
+    }
+  }
   function modelsFor(area='all',quarter=null){
+    if(area==='street')warmStreetSurfaces();
     if(area==='all')return models;
     const containerYard=!quarter||quarter==='outskirts'||quarter==='far-south';
     return Object.fromEntries(Object.entries(models).filter(([key])=>{

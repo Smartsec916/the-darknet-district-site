@@ -46,13 +46,15 @@
   device.apps=apps;D.write(s.story.flags,device);s.credits-=PRICE;return 'purchased';
  }
  function approachClock(){
-  let previousLocation=null,previousCount=-1,quiet=0,origin=null;
+  let previousLocation=null,previousCount=-1,walkingSeconds=0,origin=null,last=null;
   return function update(location,count,blocked,player,dt){
-   if(blocked||!player||previousLocation!==location||previousCount!==count){
-    quiet=0;origin=player&&[player.x,player.z];
-   }else quiet+=Math.min(.25,Math.max(0,dt));
+   const distance=player&&last?Math.hypot(player.x-last[0],player.z-last[1]):0;
+   if(blocked||!player||distance>4||previousLocation!==location||previousCount!==count){
+    walkingSeconds=0;origin=player&&[player.x,player.z];
+   }else if(distance>.001)walkingSeconds+=Math.min(.25,Math.max(0,dt));
+   last=player&&[player.x,player.z];
    previousLocation=location;previousCount=count;
-   return quiet>=45&&origin&&Math.hypot(player.x-origin[0],player.z-origin[1])>=6;
+   return walkingSeconds>=45&&origin&&Math.hypot(player.x-origin[0],player.z-origin[1])>=15;
   };
  }
  const api={PRICE,pitch,decline,bought,milestone,purchase,cityOfferDue,lookoutDue,completedMain,approachClock};
@@ -121,7 +123,9 @@
   const blocked=!loc||mode!=='walking'||document.hidden||root.VoidEncounterGame?.active||
    root.VoidDistrict?.busy||root.VoidGateTransit?.busy||root.VoidMilkedGate?.busy||root.VoidGraphics?.busy||
    root.VoidPersonalDevice?.isOpen||(typeof speech!=='undefined'&&speech)||document.querySelector('dialog[open]');
-  ready=updateClock(loc,count,blocked,player,dt);
+  const alley=root.VoidAlley?.ALLEY;
+  const districtAlley=loc?.id==='neochinatown'&&alley&&player&&player.x>=alley.x0&&player.x<=alley.x1&&player.z>=alley.south-1&&player.z<=alley.north+1;
+  ready=updateClock(loc,count,blocked||districtAlley||(loc?.id==='neochinatown'&&loc.area!=='street'),player,dt);
   if(typeof state!=='undefined'&&state?.story?.flags?.adminWarFlyingKnown)root.VoidAdminWarFlying?.sync(state.story.flags);
   if(typeof walkingLocation==='undefined'||!walkingLocation||!root.VoidBabylon?.scene){remove();return;}
   if(typeof state==='undefined'||!state?.story?.flags||installed(state)){remove();return;}
