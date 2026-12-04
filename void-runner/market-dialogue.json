@@ -1,0 +1,66 @@
+[
+  {
+    "speaker": "sable-volt",
+    "stage": "social",
+    "lines": [
+      {
+        "id": "market-sable-volt-social-1",
+        "speaker": "sable-volt",
+        "text": "You're in a particularly good mood today."
+      },
+      {
+        "id": "market-sable-volt-social-2",
+        "speaker": "sable-volt",
+        "text": "Did you try something from Patch's shop?"
+      },
+      {
+        "id": "market-sable-volt-social-3",
+        "speaker": "sable-volt",
+        "text": "You seem a little more energetic than usual."
+      },
+      {
+        "id": "market-sable-volt-social-4",
+        "speaker": "sable-volt",
+        "text": "Whatever you're experiencing, you look happy."
+      },
+      {
+        "id": "market-sable-volt-social-5",
+        "speaker": "sable-volt",
+        "text": "You're really enjoying the music tonight, aren't you?"
+      },
+      {
+        "id": "market-sable-volt-social-6",
+        "speaker": "sable-volt",
+        "text": "I think I prefer you when you're relaxed like this."
+      }
+    ],
+    "recorded": true
+  },
+  {
+    "speaker": "tao",
+    "stage": "social",
+    "lines": [
+      {
+        "id": "market-tao-social-1",
+        "speaker": "tao",
+        "text": "Energy borrowed from tomorrow must eventually be repaid."
+      },
+      {
+        "id": "market-tao-social-2",
+        "speaker": "tao",
+        "text": "Even an enhanced mind benefits from a moment of stillness."
+      },
+      {
+        "id": "market-tao-social-3",
+        "speaker": "tao",
+        "text": "There are many ways to experience the world. Remember to experience yourself."
+      },
+      {
+        "id": "market-tao-social-4",
+        "speaker": "tao",
+        "text": "A quiet mind requires no expensive ingredients."
+      }
+    ],
+    "recorded": true
+  }
+]
