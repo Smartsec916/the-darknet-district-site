@@ -12,7 +12,7 @@
   monk:{strength:ZEN_STRENGTH,highpassHz:90,crushBits:10,crushMix:.25,flangerMs:2,flangerDepthMs:1.5,flangerFeedback:.2,flangerHz:.25,flangerMix:.5,echoMs:18,echoDecay:.18,level:1.9}};   // level: his overall loudness (the owner, 18 Nov 2026: "make his voice louder"; about +5.6 dB, a limiter stops it clipping)
  if(typeof module==='object'&&module.exports&&typeof document==='undefined'){module.exports={PRESETS,ZEN_STRENGTH};return;}
  const base=new URL('assets/audio/voice/',document.currentScript?.src||location.href);
- const alias={Admin:'admin',Iris:'iris',Bartender:'bartender','Arcade attendant':'attendant'};
+ const alias={Admin:'admin',Iris:'iris',Dax:'dax','Sable Volt':'sable-volt',Tao:'tao',Bartender:'bartender','Arcade attendant':'attendant'};
  let manifest=null,lookup=new Map(),source=null,source2=null,stopTimer=null,seq=0;const cache=new Map(),extraById=new Map(),extraCast={},translations={};
  fetch(new URL('manifest.json',base)).then(r=>r.ok?r.json():null).then(m=>{if(!m)return;manifest=m;
   for(const [id,l] of Object.entries(m.lines)){
@@ -34,12 +34,14 @@
  }).then(exchanges=>{
   for(const exchange of exchanges)for(const line of exchange.lines){
    if(!line.id.startsWith(prefix)||!/^[a-z0-9-]+$/.test(line.id))throw Error('Invalid District recording id');
+   if(exchange.recorded===false)continue;
    lookup.set(line.speaker+'|'+line.text,{...line,file:'extra/'+folder+'/'+line.id+'.mp3'});
   }
   return exchanges;
  }).catch(error=>{console.warn('[District dialogue]',error.message);return [];});}
  const districtExchanges=recordedExchanges('pixel-neon-dialogue.json','pixel-neon','pn-');
  const tactaExchanges=recordedExchanges('tacta-iris-dialogue.json','tacta-iris','tacta-iris-');
+ const marketLines=recordedExchanges('market-dialogue.json','market','market-');
  const patchLines=recordedExchanges('patch-dialogue.json','patch','patch-');
  const key=(who,text)=>(alias[who]||root.VoidVRCompanions?.voiceOf?.(who)?.characterId||who)+'|'+text;
  // Imported voice files (voice-imports.js, Developer Tools, 19 Nov 2026) override any recorded clip for that exact line text; same playback, same live effects.
@@ -162,7 +164,7 @@
  // ({text, translation}) when the line asked for is its translation, else null: a Comms call shows them as the original and V1 TRANSLATION (personal-device.js).
  function duration(who,text){const l=lookup.get(key(who,text)),d=l&&cache.get(l.id);if(!d)return 0;const w=l.with&&extraById.get(l.with.id),pd=w&&cache.get(w.id),t={...(translations[l.speaker]||{}),...(l.with||{})};return pd?Math.max(d.duration,Math.max(0,Number(t.offset)||0)+pd.duration):d.duration;}
  function foreign(who,text){const l=lookup.get(key(who,text));return l&&l.shown===text&&l.text!==text?{text:l.text,translation:text}:null;}
- root.VoidVoiceClips={translationFile(src){return [...extraById.values()].some(l=>l.with&&('assets/audio/voice/'+extraById.get(l.with.id)?.file)===src);},districtExchanges,tactaExchanges,patchLines,has,speak,cancel,broadcast,PRESETS,duration,foreign,linesFor(who){const id=key(who,'').slice(0,-1);return [...new Set([...lookup.values()].filter(l=>l.speaker===id&&(!l.shown)&&!(id==='milked-fish'&&!l.with)).map(l=>l.text))];},get now(){return now;},get count(){return lookup.size;},get played(){return played.slice();},pairOf:(who,text)=>{const l=lookup.get(key(who,text));return l&&l.with?{...(translations[l.speaker]||{}),...l.with}:null;},get translations(){return JSON.parse(JSON.stringify(translations));}};
+ root.VoidVoiceClips={translationFile(src){return [...extraById.values()].some(l=>l.with&&('assets/audio/voice/'+extraById.get(l.with.id)?.file)===src);},districtExchanges,tactaExchanges,patchLines,marketLines,has,speak,cancel,broadcast,PRESETS,duration,foreign,linesFor(who){const id=key(who,'').slice(0,-1);return [...new Set([...lookup.values()].filter(l=>l.speaker===id&&(!l.shown)&&!(id==='milked-fish'&&!l.with)).map(l=>l.text))];},get now(){return now;},get count(){return lookup.size;},get played(){return played.slice();},pairOf:(who,text)=>{const l=lookup.get(key(who,text));return l&&l.with?{...(translations[l.speaker]||{}),...l.with}:null;},get translations(){return JSON.parse(JSON.stringify(translations));}};
  root.VoidAudio?.setVoiceProvider?.(root.VoidVoiceClips);
  // Replay the current line on demand.
  const voicedRender=renderLine;

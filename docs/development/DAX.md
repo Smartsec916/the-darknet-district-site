@@ -18,12 +18,19 @@ The owner's brief (15 Nov 2026): Dax is a Tier 3 advanced autonomous NPC, a boun
 
 Both Blender steps were run as separate background Blender processes through the Blender bridge, so the owner's open scene was never touched.
 
-## Not done (each needs the owner)
+## Talking to Dax
+
+In the District, TALK opens with one of ten greetings. The player can ask about the District, bounty hunting, equipment, WarFlying or The Function, make small talk, or say goodbye. All 72 lines use the owner's wording. Each topic cycles independently and remembers its place in the campaign save. The third distinct encounter opens more respectful small talk and farewells. From the sixth encounter Dax admits she likes the player's company. Reopening TALK during the same visit counts once. Social replies are ambient dialogue and carry no mission, bounty or reward.
+
+The Mission Editor lists these lines under Dax, outside missions. Her November 19 ElevenLabs selection is recorded in `tools/audio/revoice-engines.json` (`3WOiQKby7odOR8Z57fNQ`, `eleven_v4`). Play her as a mature woman with a slightly lower register, measured pacing and quiet confidence. She takes Admin and Iris seriously. Give the backhanded compliments a little warmth as the player earns her respect. Let “Usually” land after a short pause in her first District line. On “Don't become a contract. I rather like you,” allow the second sentence to sound sincere.
+
+Suggested delivery tags for recording are `[dryly]`, `[amused]`, `[sarcastically]`, `[slight chuckle]`, `[matter-of-fact]`, `[thoughtfully]` and `[sighs]`. Keep them out of subtitles and clip lookup text. New lines display as text until a matching recording is available. The owner can import recordings or approve a paid batch.
+
+## Further development
 
 | Part of the brief | What it needs |
 |---|---|
-| Talking to her; humour, declining, ending conversations | Her words and her **voice** (a new voice identity needs the owner's approval). Then lines, or the Iris API used sparingly with replies checked against an allowed list. |
-| Memory of players, trust and suspicion, recruiting or hunting | A design for what she remembers and where it is stored (a save flag per player is enough for one-to-one memory; anything shared between players needs the server). Story weight: the owner decides. |
+| Reputation and story consequences | Dax remembers encounters in each campaign. Further effects on trust, suspicion, recruitment or bounties require an owner-authored design. |
 | Life outside the interior (streets, noodle stands, NULL) | Routes in the street scene, which loads separately from the interior; the same clock can drive it. |
 | Social posts, selfies, tagging | The Social app has no posts yet; needs that feature first. |
 | Other outfits | The purchase includes a white outfit (texture set only). |

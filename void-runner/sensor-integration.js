@@ -4,7 +4,7 @@
  const reset=resetMissileFlight;
  resetMissileFlight=function(){sensors=VoidSensors.create();control.textContent='GO DARK';return reset();};
  const previousUpdate=update;
- update=function(dt){if(mode==='play')VoidSensors.step(sensors,dt,{throttle:Math.min(1,FM.length(flight.velocity||{})/70),firing:bullets.length>0});previousUpdate(dt);control.hidden=mode!=='play';};
+ update=function(dt){if(mode==='play')VoidSensors.step(sensors,dt,{throttle:Math.min(1,FM.length(flight.velocity||{})/70),firing:bullets.length>0});previousUpdate(dt);setHudHidden(control,mode!=='play');};
  const candidates=lockCandidates;
  lockCandidates=function(){return sensors.radar?candidates().filter(e=>VoidSensors.detects(sensors,e)&&!globalThis.VoidFlightSkirmish?.lineBlocked(e)):[];};
  const select=selectCombatTarget;

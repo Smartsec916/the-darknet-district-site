@@ -1,6 +1,13 @@
 /* UI visibility is not authorization: every private read/write is verified by the API. */
 // What each balance value does, in plain words, grouped as the game uses them (the owner, 2026-10-24).
 const balanceHelp={
+ 'Sable Volt conversations':{
+  sableFlirt1:['First conversation · %','Chance that Sable flirts the first time you speak.'],
+  sableFlirt2:['Conversations 2–3 · %','Chance of flirting on the second and third conversations.'],
+  sableFlirt4:['Conversations 4–6 · %','Chance of flirting as Sable gets to know you.'],
+  sableFlirt7:['Conversations 7–10 · %','Chance of flirting with a familiar player.'],
+  sableFlirt11:['Conversation 11 onward · %','Chance of flirting once you know one another well.'],
+  sableBoldAfter:['Bolder flirting · conversation number','First conversation where a successful roll opens the bolder reply.']},
  'Dax encounters':{
   daxRecruitPlayMinutes:['Recruitment · active minutes','Set a minimum accumulated playtime. A negative value disables recruitment.'],
   daxBountyPlayMinutes:['Bounty · active minutes','Set a minimum accumulated playtime. A negative value disables bounty contact.'],

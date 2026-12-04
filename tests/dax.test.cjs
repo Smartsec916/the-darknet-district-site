@@ -73,3 +73,35 @@ test('Dax uses saved active play, conduct and civilian reputation at inclusive t
  assert.equal(D.interest(s,cfg,active()),'bounty');
  s.story.flags.daxBountyContact=true;assert.equal(D.interest(s,cfg,active()),null);
 });
+
+test('Dax cycles each social topic independently across save and restore',()=>{
+ const story=require('../void-runner/story.js');
+ let flags=story.fresh().flags;
+ const sizes={greeting:10,district:10,bounty:10,equipment:8,warflying:8,theFunction:6,smallTalk:10,goodbye:10};
+ assert.deepEqual(Object.keys(D.socialTopics),['district','bounty','equipment','warflying','theFunction','smallTalk']);
+ assert.equal(new Set(Object.values(D.socialLines).flat()).size,72);
+ for(const [topic,size] of Object.entries(sizes)){
+  assert.equal(D.socialLines[topic].length,size);
+  if(topic==='smallTalk'||topic==='goodbye')continue;
+  for(const expected of D.socialLines[topic]){
+   assert.equal(D.socialLine(flags,topic),expected);
+   flags=story.restore({flags}).flags;
+  }
+  assert.equal(D.socialLine(flags,topic),D.socialLines[topic][0]);
+ }
+});
+
+test('Dax reserves warmer small talk and farewells for returning players',()=>{
+ for(const topic of ['smallTalk','goodbye']){
+  const heard=visits=>{
+   const flags={daxEncounters:visits};
+   return new Set(Array.from({length:10},()=>D.socialLine(flags,topic)));
+  };
+  const first=heard(1),familiar=heard(3),trusted=heard(6);
+  assert.deepEqual(heard(2),first);
+  assert.deepEqual(heard(5),familiar);
+  const warm=topic==='goodbye'?"Don't become a contract. I rather like you.":"You're growing on me. In a reasonably non-concerning way.";
+  assert.ok(!first.has(warm)&&!familiar.has(warm)&&trusted.has(warm));
+  assert.deepEqual(new Set([...first,...familiar,...trusted]),new Set(D.socialLines[topic]));
+ }
+});

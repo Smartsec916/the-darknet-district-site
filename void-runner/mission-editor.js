@@ -158,7 +158,7 @@
  async function load(){
   const files={};await Promise.all(T().FILES.concat(['void-runner/story-content.js']).map(async f=>{const t=await getText(f);if(t!=null)files[f]=t;}));
   const [registry,manifest,extraManifest,enginesFile]=await Promise.all([getJSON('tools/audio/npc-voice-registry.json'),getJSON('void-runner/assets/audio/voice/manifest.json'),getJSON('void-runner/assets/audio/voice/extra/manifest.json'),getJSON('tools/audio/revoice-engines.json')]);
-  const sh=shipped();src={missions:sh.registry,beginner:sh.beginner,content:root.VoidContent,campaign:root.VoidCampaign||root.C,story:root.VoidStoryContent,registry,manifest,extraManifest,enginesFile,engines:enginesFile&&enginesFile.characters||null,files,adminWarFlying:root.VoidAdminWarFlying,milked:root.VoidMilked,
+  const sh=shipped();src={missions:sh.registry,beginner:sh.beginner,content:root.VoidContent,campaign:root.VoidCampaign||root.C,story:root.VoidStoryContent,registry,manifest,extraManifest,enginesFile,engines:enginesFile&&enginesFile.characters||null,files,sable:root.VoidSableVolt,dax:root.VoidDax,adminWarFlying:root.VoidAdminWarFlying,milked:root.VoidMilked,
    modules:root.VoidProgression?.modules,ships:root.VoidShips?.ships,locations:root.VoidUniverse?.locations,stores:SM().STORES,people:root.VoidDistrictPeople?.npcs?.()||[],temple:root.VoidTemple?.MODEL||{id:'zen-zephyr',name:'Zen Zephyr'}};
   syncMade();items=new Set(Object.keys(G().buyable(src.modules)));
   clipKeys=new Set([...Object.values(manifest?.lines||{}),...Object.values(extraManifest?.lines||{})].map(l=>l.speaker+'|'+l.text));

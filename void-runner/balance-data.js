@@ -1,5 +1,11 @@
 /* Shared by the browser and Python API. Edit this JSON object to tune defaults and limits. */
 globalThis.VoidBalanceSpec = {
+  "sableFlirt1": {"value":10,"min":0,"max":100},
+  "sableFlirt2": {"value":20,"min":0,"max":100},
+  "sableFlirt4": {"value":35,"min":0,"max":100},
+  "sableFlirt7": {"value":50,"min":0,"max":100},
+  "sableFlirt11": {"value":65,"min":0,"max":100},
+  "sableBoldAfter": {"value":7,"min":1,"max":100},
   "daxRecruitPlayMinutes": {"value":-1,"min":-1,"max":100000},
   "daxBountyPlayMinutes": {"value":-1,"min":-1,"max":100000},
   "daxRecruitCivilianReputation": {"value":0,"min":-100,"max":100},

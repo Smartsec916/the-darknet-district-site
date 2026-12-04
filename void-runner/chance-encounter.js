@@ -20,7 +20,11 @@
    else if(row.id.startsWith('lace_arrival_')){
     result[after?'remaining':'opening'].push(row);
     if(row.id===graph.decisionAfter)after=true;
-   }else for(const key of ['wait','free','be_kade'])if(row.id.startsWith('lace_'+key+'_'))result[key].push(row);
+   }else{
+    const key=['wait','free','be_kade'].find(k=>row.id.startsWith('lace_'+k+'_'));
+    if(key)result[key].push(row);
+    else if(graph.cast&&!row.id.startsWith('branch_')&&!pose)result.opening.push(row);
+   }
   }
   return result;
  }
@@ -403,6 +407,23 @@
   return Object.hasOwn(castLocations,at.scene)&&location?.id===at.scene;
  }
  const npcId=value=>typeof value==='string'&&/^[a-z][a-z0-9-]{0,63}$/.test(value);
+ // Graph nodes store the exact action IDs that play together in each alternate exchange.
+ function editCastExchanges(graph,id,replacement){
+  if(!graph.cast||!id)return;
+  for(const node of graph.nodes){
+   const g=node.gathering;
+   const lists=[node.exchanges,node.visit?.waitExchanges,g?.introExchanges,g?.positionExchanges,
+    ...Object.values(g?.hosts||{}),...(g?.positions||[]).map(p=>p.reactions)];
+   for(const options of lists){
+    if(!options)continue;
+    for(let i=options.length-1;i>=0;i--){
+     const group=options[i];
+     for(let j=group.length-1;j>=0;j--)if(group[j]===id)group.splice(j,1,...replacement);
+     if(!group.length&&options.length>1)options.splice(i,1);
+    }
+   }
+  }
+ }
  function castExchange(graph,node,random=Math.random){
   const options=node.exchanges;
   const ids=options[Math.min(options.length-1,Math.floor(random()*options.length))];
@@ -573,7 +594,7 @@
   }
   return copy;
  }
- const api={upgradeStreetTacos,kinds,startTriggers,isVisitTrigger,validate,spokenText,lineSeconds,timing,soundLists,soundProblems,previewSoundProblems,importedSoundHash,playSound,soundTimeline,withSounds,soundsFor,castLocations,matchesScene,castProblems,castAsset,castExchange,validAnimationSpeed,animationSpeedProblems,createRun,withWaitingDialogue,dialogueSections,playlist,playlistSegments,runPlaylist,completionOptions,branchPlaylist,isRepeat,chooseBranch};
+ const api={editCastExchanges,upgradeStreetTacos,kinds,startTriggers,isVisitTrigger,validate,spokenText,lineSeconds,timing,soundLists,soundProblems,previewSoundProblems,importedSoundHash,playSound,soundTimeline,withSounds,soundsFor,castLocations,matchesScene,castProblems,castAsset,castExchange,validAnimationSpeed,animationSpeedProblems,createRun,withWaitingDialogue,dialogueSections,playlist,playlistSegments,runPlaylist,completionOptions,branchPlaylist,isRepeat,chooseBranch};
  if(typeof module!=='undefined'&&module.exports)module.exports=api;
  root.VoidChanceEncounter=api;
 })(globalThis);

@@ -130,6 +130,15 @@ function draw() {
   $('flash').style.opacity = reducedMotion ? 0 : damageTime * .8;
 }
 let last = performance.now();
+function setHudText(element,value) {
+  const text = String(value ?? '');
+  if (element.textContent !== text) element.textContent = text;
+}
+function setHudHidden(element,hidden) {
+  if (element.hidden !== hidden) element.hidden = hidden;
+}
+// Location, tutorial and mission updates can each supply a caption during the same frame.
+let walkingCaption;
 function loop(now) {
   frameMetrics.sample(now,['walking','play','skirmish-fps','vr-seated','road-taxi'].includes(mode)&&!document.hidden);
   const elapsedSeconds = (now - last) / 1000;
@@ -142,6 +151,10 @@ function loop(now) {
   if(VoidLoading.graphicsLost){globalThis.VoidTransitionVeil?.beforeDraw('');requestAnimationFrame(loop);return;}
   try{
     update(dt);
+    if (walkingCaption !== undefined) {
+      setHudText($('walking-caption'),walkingCaption);
+      walkingCaption = undefined;
+    }
     globalThis.VoidTransitionVeil?.beforeDraw(mode);
     draw();
   }catch(error){console.error('[VOID frame]',{mode,location:state.location,phase:typeof flight!=='undefined'?flight.route?.phase:null,error});mode='recovery';if(typeof walkingLocation!=='undefined'){walkingLocation=walker=null;}if(globalThis.VoidFlightSession){if(VoidFlightSession.active)VoidFlightSession.end();else VoidFlightSession.exclusive(()=>VoidBabylon.release());}else globalThis.VoidBabylon?.release();clearInput();flightUI(false);panel('FLIGHT RECOVERY','Flight <em>held.</em>','<p>Your last checkpoint is safe. Retry the route or return to the station.</p>',button('RETRY ROUTE','launch')+button('RETURN TO STATION','dock',true));}finally{requestAnimationFrame(loop);} }

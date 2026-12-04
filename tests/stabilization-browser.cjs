@@ -62,6 +62,17 @@ const channel=process.env.BROWSER_CHANNEL||'msedge',result={resources:[],vr:[],t
  // Since the quarters (2026-11-16) the street is three quarters and an entry with no position lands in the Port, which has no street crowd. The governor is
  // checked where the crowd is: Old Town, entered at the spot on Main Street this test has always stood on.
  await page.evaluate(async()=>{state.location='earth';state.universe.currentSystem='sol';Object.assign(state.story.flags,{metAdmin:true,metIris:true,districtDoor:true,districtBadge:true});await enterWalking('sacramento',{spawn:[61,1.7,-65],yaw:0});Object.assign(walker,{x:61,z:-65,yaw:0,pitch:0});});await settled();
+ // The walking HUD updates immediately on a changed count and preserves the same text node on idle frames.
+ const ammoChangedOnce=await page.evaluate(async()=>{
+  const magazine=document.getElementById('ammo-magazine'),personal=state.progression.personal,old=personal.ammo;
+  const next=old>0?old-1:1,frame=()=>new Promise(requestAnimationFrame);
+  try{
+   personal.ammo=next;await frame();await frame();
+   const node=magazine.firstChild;await frame();await frame();
+   return magazine.textContent===String(next)&&node===magazine.firstChild;
+  }finally{personal.ammo=old;}
+ });
+ assert.ok(ammoChangedOnce,'ammo changes are shown without replacing identical HUD text on subsequent frames');
  assert.equal(await page.evaluate(()=>walkingLocation.quarter),'oldtown');assert(await page.evaluate(()=>VoidBabylon.district.nightlife.stats().people)>=8,'Old Town has its street crowd');
  // Draft #671: exercise the actual gate builder in a separate Babylon scene.
  // The test-owned source-proof consumer below is synthetic, NOT a real source scan.

@@ -51,7 +51,8 @@ const sceneRigs=new WeakMap();
 export async function bindSharedMotions(node,look,names,asset=null,targetFile=null){
  const B=globalThis.BABYLON;
  let source;
- if(asset){
+ if(asset==='vr-companion-f')source=await approved();
+ else if(asset){
   if(!/^[a-z0-9-]+$/.test(asset))throw Error('Invalid motion source');
   const response=await fetch(new URL('assets/models/crowd/'+asset+'.glb',import.meta.url));
   if(!response.ok)throw Error('Motion source unavailable');

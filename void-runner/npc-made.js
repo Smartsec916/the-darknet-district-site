@@ -603,5 +603,11 @@
  root.VoidMadeNPCs.watchScene=watchScene;watchScene('corporate',root.VoidCorporate);watchScene('temple',root.VoidTemple);
  // TALK TO <NAME> with no mission waiting: a silent beat (no words are invented for them; live-content.js offers their missions first)
  const wait=setInterval(()=>{if(typeof VoidInteractions==='undefined'||!VoidInteractions.register||typeof talk!=='function')return;clearInterval(wait);nameCards();
-  VoidInteractions.register(ACTION,({item}={})=>{const id=item&&item.character;nameCards();const contextual=root.VoidNPCServices?.conversation?.(id);talk('',(contextual?[contextual]:conversationLines(chars()[id])).map(text=>({who:id,text})),()=>{try{resumeWalking();}catch{}},'CLOSE');});},300);
+  VoidInteractions.register(ACTION,({item}={})=>{
+   const id=item&&item.character;
+   nameCards();
+   if(id==='sable-volt'&&root.VoidSableVolt)return root.VoidSableVolt.socialize();
+   const contextual=root.VoidNPCServices?.conversation?.(id);
+   talk('',(contextual?[contextual]:conversationLines(chars()[id])).map(text=>({who:id,text})),()=>{try{resumeWalking();}catch{}},'CLOSE');
+  });},300);
 })(typeof globalThis!=='undefined'?globalThis:this);
