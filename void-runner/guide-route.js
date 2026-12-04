@@ -58,6 +58,7 @@
   for(const p of portals)for(const id of [p.a,p.b]){if(!neighbours.has(id))neighbours.set(id,[]);neighbours.get(id).push(p);}
   return {regions,portals,neighbours,quarterAt:quarterAt||null,near:near||null,cross:cross||null};}
  function regionAt(G,x,z,hint){if(!G||!Number.isFinite(x)||!Number.isFinite(z))return null;for(const r of G.regions){if(hint==='underground'&&r.quarter!=='underground'||hint&&hint!=='underground'&&r.quarter==='underground')continue;if(r.test?r.test(x,z):r.rects&&r.rects.some(q=>inRect(q,x,z)))return r.id;}
+  if(hint==='underground'){for(const p of G.portals)if(p.transition&&p.inside&&Math.abs(x-p.inside.x)<=p.half+.38&&Math.abs(z-p.inside.z)<=p.half+.38)return p.b;}
   if(G.near){const n=G.near(x,z,hint);if(n)return n;}   // a doorstep or a kerb just off a street's rect
   if(G.quarterAt){const q=G.quarterAt(x,z,hint);if(q)return 'q:'+q;}return null;}
 
@@ -71,7 +72,7 @@
    lp('district-door','q:oldtown','district-vestibule',0,20,0,1,3);lp('district-inner-door','district-vestibule','district-hall',0,26,0,1,3);
    // the hallway's openings (the gaps between the hall-west / hall-east wall pieces), and the pod room at the end
    lp('district-vr-door','district-hall','district-vr',-3,34,-1,0,2.5);lp('district-vend-door','district-hall','district-vend',-3,49.5,-1,0,3);lp('district-arcade-door','district-hall','district-arcade',-3,62,-1,0,2.5);
-   lp('district-bar-door','district-hall','district-bar',3,33,1,0,2.5);lp('district-shop-door','district-hall','district-shop',3,46,1,0,1.5);lp('district-meeting-door','district-hall','district-meeting',3,62.5,1,0,2);
+   lp('district-bar-door','district-hall','district-bar',3,33,1,0,2.5);lp('district-shop-door','district-hall','district-shop',3,47,1,0,2.5);lp('district-meeting-door','district-hall','district-meeting',3,62.5,1,0,2);
    lp('district-pods-door','district-hall','district-pods',0,70.5,0,1,3);}
   if(NC&&NC.ENTRY&&NC.HALL){const E=NC.ENTRY;regions.push({id:'null-entry',rects:[E.rect]},{id:'null-hall',rects:[NC.HALL]});
    portals.push({id:'null-door',a:'q:oldtown',b:'null-entry',x:E.doors.outer.x,z:E.doors.outer.z,nx:-1,nz:0,half:E.doors.outer.half},{id:'null-inner-door',a:'null-entry',b:'null-hall',x:E.doors.inner.x,z:E.doors.inner.z,nx:-1,nz:0,half:E.doors.inner.half});}
@@ -97,6 +98,7 @@
   // street corners instead of cutting across buildings or back through a gate. A door onto a street joins the street just outside it.
   const streets=[];if(QT&&QT.QUARTERS){const same=(r,q)=>!!q&&r.every((v,i)=>Math.abs(v-q[i])<.01);
    for(const q of QT.IDS||Object.keys(QT.QUARTERS))(QT.QUARTERS[q].streets||[]).forEach((r,i)=>{if(!(NC&&(same(r,NC.RECT)||same(r,NC.HALL))))streets.push({id:'s:'+q+':'+i,rects:[r],quarter:q});});
+   streets.push({id:'yard:oldtown-33',quarter:'oldtown',rects:[[78,96,-116.5,-97]]});
    for(let i=0;i<streets.length;i++)for(let j=i+1;j<streets.length;j++){const A=streets[i],B=streets[j];if(A.quarter!==B.quarter)continue;const a=A.rects[0],c=B.rects[0],x0=Math.max(a[0],c[0]),x1=Math.min(a[1],c[1]),z0=Math.max(a[2],c[2]),z1=Math.min(a[3],c[3]);
     if(x1<x0-.05||z1<z0-.05)continue;const w=Math.max(0,x1-x0),h=Math.max(0,z1-z0),alongX=w<h,ca=[(a[0]+a[1])/2,(a[2]+a[3])/2],cb=[(c[0]+c[1])/2,(c[2]+c[3])/2],sx=Math.sign(cb[0]-ca[0])||1,sz=Math.sign(cb[1]-ca[1])||1;
     portals.push({id:'junction:'+A.id+':'+B.id,a:A.id,b:B.id,x:(x0+x1)/2,z:(z0+z1)/2,nx:alongX?sx:0,nz:alongX?0:sz,half:(alongX?h:w)/2,area:w>.05&&h>.05?[x0,x1,z0,z1]:null});}
@@ -174,7 +176,7 @@
   // first points out through the door, never along the wall beside it.
   doors.forEach((d,i)=>{out.push(d);const n=doors[i+1]||end,dx=n.x-d.x,dz=n.z-d.z,l=Math.hypot(dx,dz)||1;
    const apron=d.id.startsWith('ug-door:')?.70:TUNE.apron;
-   if(!d.transition&&!d.area&&(dx*d.nx+dz*d.nz)/l<Math.cos(TUNE.apronTurn))out.push({id:d.id+'+',kind:'apron',x:d.x+d.nx*apron,y:1.7,z:d.z+d.nz*apron,nx:d.nx,nz:d.nz,half:d.half,r:Math.min(TUNE.apronRadius,apron*.55),door:d});});
+   if(!d.transition&&!d.area&&!d.id.startsWith('district-shop-door')&&(!opt.steer||d.id.startsWith('district-door<')||d.id.startsWith('milked'))&&(dx*d.nx+dz*d.nz)/l<Math.cos(TUNE.apronTurn))out.push({id:d.id+'+',kind:'apron',x:d.x+d.nx*apron,y:1.7,z:d.z+d.nz*apron,nx:d.nx,nz:d.nz,half:d.half,r:Math.min(TUNE.apronRadius,apron*.55),door:d});});
   out.push(end);return out;}
  // Signed distance through a waypoint's plane (travel direction positive) and the distance along it.
  // An apron is reached at its own point; going back is measured from its door (the route returns only when the player is back through the DOOR).
@@ -195,6 +197,7 @@
   let cached=null;
   return function(from,to,solids){
    if(!solids?.length)return [];
+   if(cached?.points===null&&cached.solids===solids&&cached.id===to.id&&Math.hypot(from.x-cached.start.x,from.z-cached.start.z)<4&&Math.hypot(to.x-cached.end.x,to.z-cached.end.z)<2)return null;
    if(cached&&cached.solids===solids&&cached.id===to.id&&Math.hypot(cached.end.x-to.x,cached.end.z-to.z)<.22){
     const points=cached.points;
     while(points?.length&&!points[0].approach&&Math.hypot(points[0].x-from.x,points[0].z-from.z)<.16)cached.start=points.shift();
@@ -213,7 +216,7 @@
     if(!blocked(from.x+(to.x-from.x)*i/steps,from.z+(to.z-from.z)*i/steps))continue;
     const escort=node?require('./npc-escort.js'):root.VoidNPCEscort;
     const aim=(to.kind==='goal'||to.transition)&&blocked(to.x,to.z)?escort?.freeSpot(to,nearby,.40):to;
-    const path=aim&&escort?.gridRoute(from,aim,nearby,{grid:.125,radius:.39,pad:margin,round:false});
+    const path=aim&&escort?.gridRoute(from,aim,nearby,{grid:steps>100?.5:.125,radius:.39,pad:margin,round:false});
     points=path?path.filter(q=>Math.hypot(q.x-to.x,q.z-to.z)>.08).map(q=>({...q,id:'clear:'+q.x+','+q.z,kind:'corner'})):null;
     if(points?.length&&aim!==to){const end=points[points.length-1];end.approach=true;end.transition=to.transition;end.id=to.id;}
     break;
@@ -241,19 +244,26 @@
     Math.hypot(p.x-planned.x,p.z-planned.z)<.6&&Math.hypot(goal.x-planned.gx,goal.z-planned.gz)<.5;
    let route;
    if(reuse){route=planned.route.slice();if(route.length)route[route.length-1]={...route[route.length-1],...goal};}
-   else{route=plan(G,from,goal,{prefer:new Set(ids)});planned={graph:G,start,dest,x:p.x,z:p.z,gx:goal.x,gz:goal.z,route};}
+   else{route=plan(G,from,goal,{prefer:new Set(ids),steer:!!o.solids?.length});planned={graph:G,start,dest,x:p.x,z:p.z,gx:goal.x,gz:goal.z,route};}
    // Stepping over a region's edge can drop the waypoint in use from a fresh plan (just out of a door, the street plan no longer has that door's apron): keep
    // the rest of the route in use (advance() moves along it) while that waypoint is within `keep` metres, so the arrow never skips ahead and swings.
-   if(!route.length){cur=prev=out=null;ids=[];return null;}
-   if(cur&&prev&&(!snap||!prev.some(w=>w.transition))&&!route.some(x=>x.id===cur)){const j=prev.findIndex(x=>x.id===cur),w=prev[j];if(w&&w.kind!=='goal'&&Math.hypot(w.x-p.x,w.z-p.z)<TUNE.keep)route=[...prev.slice(j,-1),route[route.length-1]];}
+   if(!route.length)route=[{...goal,id:'goal',kind:'goal'}];
+   if(cur&&prev&&(!snap||!prev.some(w=>w.transition))&&!route.some(x=>x.id===cur)){const j=prev.findIndex(x=>x.id===cur),w=prev[j];if(w&&w.kind!=='goal'&&(!o.solids?.length||w.id.startsWith('milked')||w.kind==='apron')&&Math.hypot(w.x-p.x,w.z-p.z)<TUNE.keep)route=[...prev.slice(j,-1),route[route.length-1]];}
    // The goal in use while a fresh plan has doors before it because the goal moved into another street (a person walking round a corner) or the player jumped (a
    // teleport): the plan is from where the player stands, so start from its first waypoint (night QA 20 Nov 2026: the arrow pointed at Reverie through the buildings).
    const moved=dest!==goalRegion;goalRegion=dest;
    let i=advance(route,cur==='goal'&&route.length>1&&(moved||snap)?null:cur,p),t=route[i];cur=t.id;ids=route.map(x=>x.id);prev=route;
    if(snap)steer=localLeg();
+   if(o.solids?.length&&t.kind==='door'&&!t.id.startsWith('milked')&&!t.transition&&!t.crosswalk&&route[i+1]){
+    const next=route[i+1],side=(p.x-t.x)*t.nx+(p.z-t.z)*t.nz;
+    const beyond=(next.x-t.x)*t.nx+(next.z-t.z)*t.nz;
+    const f=side<0&&beyond>0?-side/(beyond-side):0;
+    const limit=Math.max(0,t.half-.4),along=(p.x+(next.x-p.x)*f-t.x)*(-t.nz)+(p.z+(next.z-p.z)*f-t.z)*t.nx;
+    const shift=Math.max(-limit,Math.min(limit,along));
+    t={...t,x:t.x-t.nz*shift,z:t.z+t.nx*shift};route[i]=t;
+   }
    const corners=steer(p,t,o.solids);
-   if(!corners){out=null;return null;}
-   if(corners.length){route=[...route.slice(0,i),...corners,...route.slice(corners[corners.length-1].approach?i+1:i)];t=route[i];}
+   if(corners?.length){route=[...route.slice(0,i),...corners,...route.slice(corners[corners.length-1].approach?i+1:i)];t=route[i];}
    const d=Math.hypot(t.x-p.x,t.z-p.z),raw=d>TUNE.hold?bearing(p,t):(Number.isFinite(ang)?ang:bearing(p,t));
    if(snap||!Number.isFinite(ang)){ang=wrap(raw);fade=0;}else ang=smoothAngle(ang,raw,dt);fade=snap?0:Math.min(1,fade+(TUNE.snapFade>0?dt/TUNE.snapFade:1));
    let length=d;for(let j=i+1;j<route.length;j++)length+=Math.hypot(route[j].x-route[j-1].x,route[j].z-route[j-1].z);
