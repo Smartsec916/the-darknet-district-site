@@ -76736,7 +76736,7 @@
       "spawn"
     ]
   },
-  "revision": "46d5ca8558bd1d38",
+  "revision": "788772cebf4bb27a",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -96673,49 +96673,49 @@
     },
     {
       "source": "void-runner/npc-lip-sync.js",
-      "line": 143,
+      "line": 145,
       "text": "let speechMesh=null,eyeMesh=null;",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/npc-lip-sync.js",
-      "line": 150,
+      "line": 152,
       "text": "if(ids.length&&!seen.has(t)){targets.push({t,ids});seen.add(t);speechMesh??=m;}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/npc-lip-sync.js",
-      "line": 155,
+      "line": 157,
       "text": "return {targets,blinks,jaw,bones,face:speechMesh||eyeMesh||meshes.find(m=>m.skeleton&&m.getTotalVertices?.()),kind:targets.length?'visemes':jaw?'jaw':'unrigged'};",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/npc-lip-sync.js",
-      "line": 177,
+      "line": 179,
       "text": "const speech=root.VoidImportedSpeech;",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/npc-lip-sync.js",
-      "line": 178,
+      "line": 180,
       "text": "acousticTracks.set(buffer,speech.track(speech.bake(buffer),buffer.duration));",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/npc-lip-sync.js",
-      "line": 292,
+      "line": 294,
       "text": "const s=clip.speech?.actor===model&&clip.speech.src===clip.src?clip.speech:await root.VoidVoiceImports.cinemaSpeech(clip,model);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/npc-lip-sync.js",
-      "line": 334,
+      "line": 336,
       "text": "const container=await root.VoidAssets.loadContainer({src:file},scene,null,'speech-check:'+model);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/npc-lip-sync.js",
-      "line": 336,
+      "line": 338,
       "text": "if(rig.kind==='unrigged')throw Error('Facial Rig Incompatible · '+id+' ('+model+') needs facial controls before publication. Open the NPC Importer to prepare or replace its speech rig.');",
       "kind": "source-reference"
     },
@@ -100233,7 +100233,7 @@
     "void-runner/npc-escort.js": "0814e6848ba375c653695d03ceece24892fbe9ab54707344947e426d53e77709",
     "void-runner/npc-gestures.js": "6bae4ee5f32d94ace98b05e0418ef448128342ad1e58d471763328ea3b02668a",
     "void-runner/npc-library.js": "e844f74f5cc952adea5b83494d9ab29b9d4344ff29fd283a6d6560a1a9f408b2",
-    "void-runner/npc-lip-sync.js": "e176a77986540308188bee0f384249135b38702f4c3d43b1c7bcc20bfc7ca947",
+    "void-runner/npc-lip-sync.js": "165136048b268c376d905fd591a0070c79fb2c859cdea7bbb60e7699e4fc4c95",
     "void-runner/npc-look.js": "6f36b57965fb11d7065afc140730389fe87b8592ccdf237e898153f801ca8aca",
     "void-runner/npc-looks.js": "733033d838fddc6a7fcc448619b1c3829fae46fa3465007796406145f494ddc6",
     "void-runner/npc-made.js": "728571b898c2da07ee4ded63f50b0afe4aa622e165031a313cfa67eac7216530",

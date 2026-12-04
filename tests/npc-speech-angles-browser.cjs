@@ -43,7 +43,12 @@ const dir=path.resolve(process.env.FACE_QA_DIR),assets=path.resolve(__dirname,'.
       VoidLipSync.stationMouth(head,lip);
      }else{
       const asset=await B.SceneLoader.LoadAssetContainerAsync('/',r.id+(rigged?'-rig':'')+'.glb',s);
-      asset.addAllToScene();asset.animationGroups.forEach(g=>g.stop());actor=asset.meshes[0];
+      // The game uses an asset-key prefix on the rendered instance. Imported asset
+      // names alone do not exercise the path that a speaking NPC actually uses.
+      const copy=asset.instantiateModelsToScene(name=>'crowd:'+r.id+'-'+name,false);
+      copy.animationGroups.forEach(g=>g.stop());
+      actor=new B.TransformNode('speaker',s);
+      copy.rootNodes.forEach(n=>n.parent=actor);
      }
      await s.whenReadyAsync();if(rigged&&r.runtime)VoidLipSync.prepareFace(actor);
      const rig=VoidLipSync.inspect(actor);

@@ -104,7 +104,9 @@ function prepareFace(node){
  const B=root.BABYLON;
  for(const mesh of node.getChildMeshes()){
   const material=mesh.material?.name?.replace(/^clone of /i,'');
-  const fit=mesh.name==='station-mouth'?[0,-.04,.173]:fittedGeometry.get(mesh.geometry)||fittedPrimitives.get(mesh.getTotalVertices?.()+'|'+material)||fittedMouths[/(npc-[a-z0-9-]+)_char1(?:$|_primitive0$)/.exec(mesh.name)?.[1]];
+  // Instantiated crowd models prefix the source mesh name with their asset key.
+  const sourceName=mesh.name.slice(mesh.name.lastIndexOf('npc-'));
+  const fit=mesh.name==='station-mouth'?[0,-.04,.173]:fittedGeometry.get(mesh.geometry)||fittedPrimitives.get(mesh.getTotalVertices?.()+'|'+material)||fittedMouths[/(npc-[a-z0-9-]+)_char1(?:$|_primitive0$)/.exec(sourceName)?.[1]];
   if(!fit||mesh.morphTargetManager)continue;
   const rest=mesh.getVerticesData(B.VertexBuffer.PositionKind);
   if(!rest)continue;
