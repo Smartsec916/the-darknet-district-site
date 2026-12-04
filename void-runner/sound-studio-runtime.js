@@ -57,7 +57,8 @@
   function failed(){if(closed)return;ended=true;dispose();options.done?.();}
   media.addEventListener('loadedmetadata',start,{once:true});media.onended=finish;media.onerror=failed;
   if(options.blob)Promise.resolve().then(()=>options.blob()).then(blob=>{if(!closed)media.src=objectUrl=URL.createObjectURL(blob);}).catch(failed);
-  else media.src=options.url||mediaUrl(a.src);
+  else if(options.url||!a.src.startsWith('assets/'))media.src=options.url||mediaUrl(a.src);
+  else import(new URL('void-runner/asset-url.js',document.baseURI).href).then(m=>m.assetUrl(mediaUrl(a.src))).then(url=>{if(!closed)media.src=url;}).catch(failed);
   media.ontimeupdate=()=>{const left=(a.end||media.duration)-media.currentTime;if(left<=.02)finish();
    else if(!tail&&a.fadeOut>0&&left<a.fadeOut)g.setTargetAtTime(level*left/a.fadeOut,ctx.currentTime,.05);};
   return {media,get remaining(){return ((a.end||media.duration)-media.currentTime)/media.playbackRate;},get ended(){return ended||closed;},fade,dispose,
