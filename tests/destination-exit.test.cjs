@@ -73,3 +73,9 @@ test('arrival receipt cannot be consumed when session invalidates during physica
  f.observationHook(f.invalidate);assert.equal(f.handle.consumeArrivalReceipt(token),null);
  assert.equal(f.disposed(),1);assert.equal(f.handle.consumeArrivalReceipt(token),null);
 });
+
+test('position observation cannot reenter a movement step',()=>{
+ const f=fixture(),m=f.handle;assert.equal(f.open(),true);let nested;
+ f.observationHook(()=>{f.observationHook(null);nested=m.stepExit(.08,1);});
+ assert.ok(m.stepExit(.08,1));assert.equal(nested,null);assert.ok(Math.abs(f.actor.position.z-.08)<.0001);
+});

@@ -118,9 +118,9 @@
     }
     function stepExit(dt,speed){
      if(!authorized||stepping||invalidMotion||!goal||!['x','z'].includes(axis)||!['lo','hi'].includes(end)||typeof blocked!=='function'||!Number.isFinite(dt)||dt<=0||!Number.isFinite(speed)||speed<=0)return null;
-     const p=checkedPosition();if(!p||movement.arrived)return null;
      stepping=true;
      try{
+      const p=checkedPosition();if(!p||movement.arrived)return null;
       if(!exitOpen())return null;
       const dx=goal.x-p.x,dz=goal.z-p.z,dist=Math.hypot(dx,dz),step=Math.min(dist,Math.min(speed,2)*Math.min(dt,.08),.12);
       if(!(step>0))return null;
