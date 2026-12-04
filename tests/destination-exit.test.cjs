@@ -1,20 +1,21 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict');
 const {createDestinationMount}=require('../void-runner/ncz-npc-destination.js');
-function fixture({axis='z',end='hi',start=null,collision=true,consume=true}={}){
+const {createOwnershipLedger}=require('../void-runner/ncz-npc-ownership.js');
+function fixture({axis='z',end='hi',start=null,collision=true,consume=true,ownerLedger=null}={}){
  const sourceScene={},sourceIdentity={},sourceController={},sourceLease={},scene={},parent={getScene:()=>scene},session={};
  const sign=end==='hi'?1:-1,exit={id:'exit',x:axis==='x'?sign*2:0,z:axis==='z'?sign*2:0};
  const lane={kind:'foot',gate:'north',mid:[0,0],doors:{[end]:exit}};
  const scope={account:'pilot',session,actor:'iris',generation:1,leg:0,link:'north-link',lane:'north:foot-w',from:'oldtown',to:'avenue',sourceScene,sourceIdentity,sourceController,sourceLease};
  const proof={actor:scope.actor,lane:scope.lane,from:scope.from,to:scope.to,sourceIdentity,sourceController,sourceLease,scanStartedAt:0,completedAt:1500,sourceScope:{account:scope.account,session,generation:scope.generation,leg:scope.leg,link:scope.link}};
  const Q={valid:q=>['oldtown','avenue'].includes(q),lane:()=>lane,gate:()=>({axis}),endOf:(g,q)=>q==='avenue'?end:end==='hi'?'lo':'hi',beyond:()=>({quarter:'avenue'}),solids:()=>[{id:'exit',position:[exit.x,1,exit.z],size:[1,2,1],open:false}]};
- let active=true,opts,obstructed=false,disposed=0,hook=null,takes=0,consumeHook=null,releaseCalls=0,observationHook=null,currentHook=null,ticks=0;
+ let active=true,opts,obstructed=false,disposed=0,hook=null,takes=0,consumeHook=null,releaseCalls=0,observationHook=null,currentHook=null,ticks=0,ownerActive=true,ownerHook=null;
  const doors={secured:true,list:[{id:'exit',can:true,open:0}],closed(){return this.list.every(d=>d.open===0);},secure(v){this.secured=v;},release(id){releaseCalls++;return id==='exit';}};
- const mount=createDestinationMount({Q,isCurrent:()=>{currentHook?.();return active;},consumeSourceEvidence:(s,p)=>{takes++;consumeHook?.();return consume&&p===proof&&s.session===session?proof:null;},makeScene:()=>({scene,parent,dispose(){disposed++;}}),buildGate:o=>{opts=o;return {quarter:o.quarter,doors,tick(){ticks++;},dispose(){},actorOwnsLane(id,node){return o.actorPeople().get(id)?.node===node;},actorPosition(id){const node=o.actorPeople().get(id)?.node;const observed=node?{...node.position,quarter:o.quarter,identity:node}:null;observationHook?.();return observed;}};},blocked:collision?(x,z,loc)=>{assert.equal(loc.quarter,'avenue');assert.equal(loc.solids,opts.doorContext.solids());hook?.();return obstructed;}:undefined});
+ const mount=createDestinationMount({Q,isOwnerCurrent:ownerLedger?(owner)=>{ownerHook?.(owner);return ownerActive&&ownerLedger.read(owner.account,owner.actor)===owner;}:undefined,isCurrent:()=>{currentHook?.();return active;},consumeSourceEvidence:(s,p)=>{takes++;consumeHook?.();return consume&&p===proof&&s.session===session?proof:null;},makeScene:()=>({scene,parent,dispose(){disposed++;}}),buildGate:o=>{opts=o;return {quarter:o.quarter,doors,tick(){ticks++;},dispose(){},actorOwnsLane(id,node){return o.actorPeople().get(id)?.node===node;},actorPosition(id){const node=o.actorPeople().get(id)?.node;const observed=node?{...node.position,quarter:o.quarter,identity:node}:null;observationHook?.();return observed;}};},blocked:collision?(x,z,loc)=>{assert.equal(loc.quarter,'avenue');assert.equal(loc.solids,opts.doorContext.solids());hook?.();return obstructed;}:undefined});
  const handle=mount.open(scope),actor={getScene:()=>scene,isEnabled:()=>true,isDisposed:()=>false,position:start||{x:0,z:0}};
  assert.ok(handle.attach(actor));
  const rawOpen=()=>{doors.secured=false;doors.list[0].open=1;opts.doorContext.solids()[0].open=true;};
- return {handle,actor,doors,exit,sign,axis,proof,scope,mount,rawOpen,solids:()=>opts.doorContext.solids(),open(){const ok=handle.authorizeExit(proof);rawOpen();return ok;},block:v=>obstructed=v,invalidate:()=>active=false,hook:v=>hook=v,consumeHook:v=>consumeHook=v,observationHook:v=>observationHook=v,takes:()=>takes,releases:()=>releaseCalls,disposed:()=>disposed,currentHook:v=>currentHook=v,ticks:()=>ticks};
+ return {handle,actor,doors,exit,sign,axis,proof,scope,mount,rawOpen,solids:()=>opts.doorContext.solids(),open(){const ok=handle.authorizeExit(proof);rawOpen();return ok;},block:v=>obstructed=v,invalidate:()=>active=false,hook:v=>hook=v,consumeHook:v=>consumeHook=v,observationHook:v=>observationHook=v,takes:()=>takes,releases:()=>releaseCalls,disposed:()=>disposed,currentHook:v=>currentHook=v,ticks:()=>ticks,ownerHook:v=>ownerHook=v,denyOwner:()=>ownerActive=false,sourceCurrent:()=>active};
 }
 for(const axis of ['x','z'])for(const end of ['lo','hi'])test('continuous bounded motion to exact destination '+axis+' '+end,()=>{
  const f=fixture({axis,end}),m=f.handle;assert.equal(m.observeArrival(),null);assert.equal(m.stepExit(1,99),null);f.open();let n=0;
@@ -90,4 +91,47 @@ test('a liveness callback that closes the mount cannot tick a disposed gate',()=
  const f=fixture(),m=f.handle;
  f.currentHook(()=>{f.currentHook(null);m.close();});
  assert.equal(m.tick(.08,1),false);assert.equal(f.ticks(),0);assert.equal(f.disposed(),1);
+});
+
+function promotionFixture(){
+ const ledger=createOwnershipLedger(),f=fixture({ownerLedger:ledger}),s=f.scope;
+ const original=ledger.register({account:s.account,session:s.session,actor:s.actor,generation:s.generation,leg:s.leg,quarter:s.from,identity:s.sourceIdentity,controller:s.sourceController});
+ reachArrival(f);
+ const receipt=f.handle.issueArrivalReceipt(),args={proof:f.proof,receipt,source:{actorSourceReservationCurrent:(lease,p)=>f.sourceCurrent()&&lease===s.sourceLease&&p===f.proof},mount:f.handle,destinationIdentity:f.actor};
+ return {f,ledger,original,args,commit:()=>ledger.transferAndPromote(original,args)};
+}
+test('promoted destination survives source release, observes movement, then closes on owner loss',()=>{
+ const {f,ledger,original,commit}=promotionFixture(),next=commit();assert.ok(next);
+ assert.equal(ledger.read(original.account,original.actor),next);
+ f.invalidate();assert.equal(f.handle.tick(.08,2),true);assert.equal(f.handle.observe().identity,f.actor);
+ f.actor.position.z+=1;assert.equal(f.handle.observe().z,f.actor.position.z);
+ assert.equal(f.handle.observeArrival(),null);assert.equal(f.handle.issueArrivalReceipt(),null);
+ assert.equal(f.handle.promoteOwner(next),false);assert.equal(f.disposed(),0);
+ assert.equal(ledger.invalidate(next),true);assert.equal(f.handle.tick(.08,3),false);assert.equal(f.disposed(),1);
+});
+test('promotion refuses foreign, uncommitted or pre-consumption owner records',()=>{
+ const {f,original,commit}=promotionFixture();
+ const fake=Object.freeze({...original,quarter:f.scope.to,leg:1,identity:f.actor,controller:f.handle,x:f.actor.position.x,z:f.actor.position.z});
+ assert.equal(f.handle.promoteOwner(fake),false);
+ assert.equal(f.handle.promoteOwner(fake),false);
+ assert.ok(commit());
+});
+test('owner refusal rolls back exact ledger row and disposes the rejected destination',()=>{
+ const {f,ledger,original,commit}=promotionFixture();f.denyOwner();
+ assert.equal(commit(),null);assert.equal(ledger.read(original.account,original.actor),original);
+ assert.equal(f.disposed(),1);assert.equal(commit(),null);assert.equal(f.sourceCurrent(),true);
+});
+test('owner callback closing mount cannot publish a dead destination',()=>{
+ const {f,ledger,original,commit}=promotionFixture();f.ownerHook(()=>f.handle.close());
+ assert.equal(commit(),null);assert.equal(ledger.read(original.account,original.actor),original);
+ assert.equal(f.disposed(),1);assert.equal(f.sourceCurrent(),true);
+});
+test('promotion callbacks cannot reenter transfer or retire the locked owner',()=>{
+ const {f,ledger,original,commit}=promotionFixture();
+ f.ownerHook(next=>{assert.equal(commit(),null);assert.equal(ledger.invalidate(next),false);assert.equal(f.handle.promoteOwner(next),false);});
+ const next=commit();assert.ok(next);f.ownerHook(null);f.invalidate();assert.ok(f.handle.observe());
+});
+test('promoted mount closes if actor is disposed despite current logical owner',()=>{
+ const {f,commit}=promotionFixture();assert.ok(commit());f.invalidate();f.actor.isDisposed=()=>true;
+ assert.equal(f.handle.tick(.08,1),false);assert.equal(f.disposed(),1);
 });

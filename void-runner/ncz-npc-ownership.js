@@ -22,7 +22,7 @@
    const k=key(expected.account,expected.actor);
    return !locked.has(k)&&rows.get(k)===expected&&rows.delete(k);
   }
-  function transfer(expected,{proof,receipt,source,mount,destinationIdentity}={}){
+  function transfer(expected,{proof,receipt,source,mount,destinationIdentity}={},promote=false){
    if(!valid(expected))return null;
    const k=key(expected.account,expected.actor);
    if(locked.has(k)||rows.get(k)!==expected||!object(proof)||!object(receipt)||spent.has(receipt)||!object(destinationIdentity)||destinationIdentity===expected.identity||!object(mount)||mount===expected.controller)return null;
@@ -40,10 +40,22 @@
     const confirmed=mount.observeArrival();
     if(!confirmed||confirmed.identity!==arrival.identity||confirmed.quarter!==arrival.quarter||confirmed.x!==arrival.x||confirmed.z!==arrival.z)return null;
     const next=Object.freeze({...expected,quarter:p.to,identity:destinationIdentity,controller:mount,leg:expected.leg+1,x:arrival.x,z:arrival.z});
-    rows.set(k,next);return next;
+    if(promote&&typeof mount.promoteOwner!=='function')return null;
+    if(source.actorSourceReservationCurrent(p.sourceLease,p)!==true)return null;
+    rows.set(k,next);
+    if(promote){
+     let ok=false;
+     try{ok=mount.promoteOwner(next)===true;}catch{}
+     if(!ok){
+      rows.set(k,expected);
+      try{mount.close?.();}catch{}
+      return null;
+     }
+    }
+    return next;
    }catch{return null;}finally{locked.delete(k);}
   }
-  return Object.freeze({read,register,invalidate,transfer});
+  return Object.freeze({read,register,invalidate,transfer,transferAndPromote:(expected,args)=>transfer(expected,args,true)});
  }
  const api={createOwnershipLedger};
  if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.VoidNpcOwnership=api;

@@ -2,7 +2,7 @@
    Owns local gate solids, one actor registry and scoped source-proof admission. */
 (function(root){
  'use strict';
- function createDestinationMount({Q,buildGate,makeScene,isCurrent,blocked,consumeSourceEvidence}){
+ function createDestinationMount({Q,buildGate,makeScene,isCurrent,isOwnerCurrent,blocked,consumeSourceEvidence}){
   if(!Q||typeof buildGate!=='function'||typeof makeScene!=='function'||typeof isCurrent!=='function')throw new TypeError('Missing destination mount dependencies');
   let slot=null;const usedSourceProofs=new WeakSet();
   const object=v=>!!v&&typeof v==='object';
@@ -26,15 +26,23 @@
    if(slot===rec)slot=null;
    return rec.cleanupOK;
   }
+  function ownerAllowed(rec,owner){
+   if(rec.checkingOwner||typeof isOwnerCurrent!=='function')return false;
+   rec.checkingOwner=true;
+   try{return isOwnerCurrent(owner)===true&&rec.node===owner.identity&&
+    rec.node.getScene?.()===rec.resources.scene&&rec.node.isDisposed?.()!==true&&rec.node.isEnabled?.()===true;}
+   catch{return false;}finally{rec.checkingOwner=false;}
+  }
   function live(rec){
-   if(rec.closed||slot!==rec)return false;
-   if(!allowed(rec.scope)){close(rec);return false;}
+   if(rec.closed||slot!==rec||rec.checkingOwner)return false;
+   const ok=rec.owner?ownerAllowed(rec,rec.owner):allowed(rec.scope);
+   if(!ok){close(rec);return false;}
    return !rec.closed&&slot===rec;
   }
   function open(request){
    if(slot||!route(request))return null;
    const scope=Object.freeze(Object.fromEntries(['account','session','actor','generation','leg','link','lane','from','to','sourceScene','sourceIdentity','sourceController','sourceLease'].map(k=>[k,request[k]])));
-   const rec={scope,people:new Map(),closed:false,cleanupOK:true,gate:null,resources:null,node:null};
+   const rec={scope,people:new Map(),closed:false,cleanupOK:true,gate:null,resources:null,node:null,owner:null,checkingOwner:false};
    slot=rec;
    try{
     if(!allowed(scope))throw new Error('Stale destination scope');
@@ -98,13 +106,13 @@
      }catch{close(rec);return false;}finally{authorizing=false;}
     }
     function observeArrival(){
-     if(!authorized||invalidMotion||!movement?.arrived)return null;
+     if(rec.owner||!authorized||invalidMotion||!movement?.arrived)return null;
      const p=checkedPosition();return p&&near(p,goal)?p:null;
     }
     // A local arrival receipt is an opaque, single-use handle. It does not
     // change actor ownership or advance the itinerary; a trusted driver must
     // commit that separately. Revalidate the exact mounted actor on consume.
-    let receipt=null,receiptIssued=false,receipting=false;
+    let receipt=null,receiptIssued=false,receipting=false,consumedArrival=null,promoting=false;
     function issueArrivalReceipt(){
      if(receiptIssued||receipting||stepping)return null;
      receipting=true;
@@ -116,10 +124,28 @@
     function consumeArrivalReceipt(token){
      if(receipting||stepping||!receipt||token!==receipt)return null;
      receipt=null;receipting=true;
-     try{return observeArrival();}finally{receipting=false;}
+     try{consumedArrival=observeArrival();return consumedArrival;}finally{receipting=false;}
+    }
+    // Only an exact ledger row accepted by the trusted owner predicate
+    // can replace source-reservation liveness. Physical source retirement
+    // remains the trusted driver's responsibility.
+    function promoteOwner(owner){
+     if(promoting||rec.owner||receipting||stepping||!consumedArrival||!object(owner)||
+      !['account','session','actor','generation'].every(k=>owner[k]===scope[k])||
+      owner.leg!==scope.leg+1||owner.quarter!==scope.to||owner.identity!==rec.node||
+      owner.controller!==handle||owner.x!==consumedArrival.x||owner.z!==consumedArrival.z)return false;
+     promoting=true;
+     try{
+      if(!ownerAllowed(rec,owner))return false;
+      const p=observeArrival();
+      if(!p||p.identity!==owner.identity||p.x!==owner.x||p.z!==owner.z)return false;
+      rec.owner=owner;
+      if(!live(rec)){rec.owner=null;return false;}
+      return true;
+     }catch{close(rec);return false;}finally{promoting=false;}
     }
     function stepExit(dt,speed){
-     if(!authorized||stepping||invalidMotion||!goal||!['x','z'].includes(axis)||!['lo','hi'].includes(end)||typeof blocked!=='function'||!Number.isFinite(dt)||dt<=0||!Number.isFinite(speed)||speed<=0)return null;
+     if(rec.owner||!authorized||stepping||invalidMotion||!goal||!['x','z'].includes(axis)||!['lo','hi'].includes(end)||typeof blocked!=='function'||!Number.isFinite(dt)||dt<=0||!Number.isFinite(speed)||speed<=0)return null;
      stepping=true;
      try{
       const p=checkedPosition();if(!p||movement.arrived)return null;
@@ -137,7 +163,7 @@
       return after;
      }catch{invalidMotion=true;close(rec);return null;}finally{stepping=false;}
     }
-    return Object.freeze({
+    const handle=Object.freeze({
      attach(node){
       if(!live(rec)||rec.node||!usable(node))return false;
       rec.node=node;rec.people.set(scope.actor,{node});
@@ -145,13 +171,14 @@
       if(p&&goal&&Array.isArray(lane.mid)&&lane.mid.length===2&&near(p,{x:lane.mid[0],z:lane.mid[1]}))movement={last:{x:p.x,z:p.z},arrived:false};
       return true;
      },
-     observe,authorizeExit,stepExit,observeArrival,issueArrivalReceipt,consumeArrivalReceipt,
+     observe,authorizeExit,stepExit,observeArrival,issueArrivalReceipt,consumeArrivalReceipt,promoteOwner,
      tick(dt,time){
       if(!live(rec)||!Number.isFinite(dt)||dt<0||!Number.isFinite(time))return false;
       try{gate.tick(dt,time);return true;}catch{close(rec);return false;}
      },
      close:()=>close(rec)
     });
+    return handle;
    }catch{close(rec);return null;}
   }
   return Object.freeze({open});
