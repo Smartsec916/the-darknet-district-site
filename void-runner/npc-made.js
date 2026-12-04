@@ -274,12 +274,12 @@
   return out;}
  // ---- one scene's figures (every street quarter and the District interior)
  let returnSuspensions=null;
- function start({B=root.BABYLON,scene,parent,quality='medium',where={scene:'street',quarter:'avenue'}}={}){
+ function start({B=root.BABYLON,scene,parent,quality='medium',where={scene:'street',quarter:'avenue'},sourceOwnership=null}={}){
   const A=root.VoidAssets,SP=root.VoidStreetPair,Ar=AR(),HERE=new Set(Ar?Ar.here(where.scene||'street',where.quarter||null):[]),cfg=SP&&SP.config;if(!A||!SP||!cfg||!scene)return null;
   const shift=Ar?.SCENE_SHIFT?.[where.scene]||null,scenePlan=P=>{if(!shift||!P)return P;const u=q=>q&&Number.isFinite(q.x)?{...q,x:q.x-shift.x,z:q.z-shift.z}:q;if(P.mode==='stay')return u(P);if(P.mode==='path')return {...P,points:(P.points||[]).map(u)};if(P.mode==='escort')return {...P,to:u(P.to),from:u(P.from),resume:u(P.resume),final:u(P.final)};return P;};
   const people=new Map(),asked=new Map(),items=new Map(),away=new Set(),rnd=Math.random;let clock=0,scan=0,disposed=false;
   const sessionNow=()=>typeof state!=='undefined'?state:null,userNow=()=>root.VoidAccount?.user||null;
-  const mountedSession=sessionNow(),mountedUser=userNow();
+  const mountedSession=sessionNow(),mountedUser=userNow(),retiring=new Set(),retired=new Map();
   const cache=()=>returnSuspensions||(returnSuspensions=root.VoidNPCReturn?.createReturnSuspensions?.());
   const routineForReturn=P=>P&&['stay','path','home','schedule'].includes(P.why)&&!P.crossings&&!P.outing&&!P.indoors&&(P.mode==='stay'||P.mode==='path')&&HERE.has(P.area);
   const returnCanonical=q=>({x:q.x+(shift?.x||0),z:q.z+(shift?.z||0)}),returnLocal=q=>({x:q.x-(shift?.x||0),z:q.z-(shift?.z||0)});
@@ -297,7 +297,8 @@
   const has=m=>!!A.container?.('crowd:'+m);
   function ask(m){const t=asked.get(m);if(t!=null&&clock<t)return;asked.set(m,clock+20);Promise.resolve(A.load('crowd:'+m,{src:fileOf(m),background:true},scene)).catch(e=>{try{console.info('[VOID//RUNNER made givers] '+m+' is not on this machine ('+(e&&e.message||e)+').');}catch{}});}
   function itemFor(id,c){let it=items.get(id);if(!it){it={id:'made-'+id,action:ACTION,character:id,label:'TALK TO '+String(c.name||id).toUpperCase(),position:[0,1.6,0],range:2.2,talk:true};items.set(id,it);}it.label='TALK TO '+String(c.name||id).toUpperCase();return it;}
-  function leave(id){const p=people.get(id);if(!p)return;suspendReturn(p);people.delete(id);const L=wl(),it=items.get(id);if(L&&Array.isArray(L.interactions)&&it){const k=L.interactions.indexOf(it);if(k>=0)L.interactions.splice(k,1);}try{p.anim?.dispose?.();}catch{}for(const x of p.props)try{x.dispose();}catch{}try{p.node.dispose();}catch{}}
+  function destroyMountedActor(p){try{p.anim?.dispose?.();}catch{}for(const x of p.props)try{x.dispose();}catch{}try{p.node.dispose();}catch{}}
+  function leave(id){const p=people.get(id);if(!p)return;suspendReturn(p);people.delete(id);const L=wl(),it=items.get(id);if(L&&Array.isArray(L.interactions)&&it){const k=L.interactions.indexOf(it);if(k>=0)L.interactions.splice(k,1);}destroyMountedActor(p);}
   function arrive(id,c,P){P=scenePlan(P);const n=A.instance?.('crowd:'+c.model,parent);if(!n)return;n.metadata={...n.metadata,character:id,made:id,displayName:c.name};
    for(const m of n.getChildMeshes(false)){m.isPickable=false;if(m.material&&m.material.maxSimultaneousLights<8)m.material.maxSimultaneousLights=8;}
    // a follow / lead step: where it had got to (a reload), else where she stood when it started (P.from, live-content.js; fix 19 Nov 2026: she appeared at 0, 0)
@@ -363,6 +364,61 @@
   }
   function gatePinned(p){
    return !disposed&&where.scene==='street'&&mountedSession===sessionNow()&&mountedUser===userNow()&&root.VoidGateTransit?.actorGatePinned?.(p.id,p.node)===true;
+  }
+  // Opt-in local source retirement. Only a trusted itinerary driver may
+  // supply the ownership predicates. No production caller activates this.
+  function retirementScopeCurrent(){
+   return !disposed&&where.scene==='street'&&mountedSession===sessionNow()&&mountedUser===userNow();
+  }
+  function sourceSuppressed(id){return retiring.has(id)||retired.has(id);}
+  function clearRetiredSources(){for(const r of retired.values())destroyMountedActor(r.person);retired.clear();}
+  function retireSource(id,identity,destinationOwner){
+   if(!sourceOwnership||!retirementScopeCurrent()||sourceSuppressed(id)||!identity||!destinationOwner)return null;
+   const p=people.get(id);
+   if(!p||p.node!==identity)return null;
+   retiring.add(id);
+   let attempted=false,completed=false;
+   const scope=Object.freeze({actor:id,identity,quarter:where.quarter,session:mountedSession,user:mountedUser,destinationOwner});
+   try{
+    if(identity.isDisposed?.()||identity.isEnabled()!==true||!gatePinned(p)||sourceOwnership.canRetire(scope)!==true||
+       !retirementScopeCurrent()||people.get(id)!==p||p.node!==identity||!gatePinned(p)||identity.isEnabled()!==true||identity.isDisposed?.())return null;
+    attempted=true;identity.setEnabled(false);
+    if(identity.isEnabled()!==false||identity.isDisposed?.()||!retirementScopeCurrent()||people.get(id)!==p||p.node!==identity||
+       sourceOwnership.canRetire(scope)!==true||!retirementScopeCurrent()||people.get(id)!==p||p.node!==identity||identity.isEnabled()!==false||identity.isDisposed?.())return null;
+    const L=wl(),it=items.get(id),ticket=Object.freeze({});
+    if(L&&Array.isArray(L.interactions)&&it){const k=L.interactions.indexOf(it);if(k>=0)L.interactions.splice(k,1);}
+    retired.set(id,{ticket,scope,person:p});people.delete(id);completed=true;
+    return ticket;
+   }catch{return null;}finally{
+    // Restore only the exact still-mounted source; never touch a replacement.
+    if(attempted&&!completed&&retirementScopeCurrent()&&people.get(id)===p&&p.node===identity&&!identity.isDisposed?.()){
+     try{identity.setEnabled(true);}catch{}
+    }
+    retiring.delete(id);
+   }
+  }
+  function restoreSource(ticket,sourceOwner){
+   if(!sourceOwnership||!retirementScopeCurrent()||!ticket||!sourceOwner)return false;
+   const r=[...retired.values()].find(v=>v.ticket===ticket);
+   if(!r)return false;
+   const {actor:id,identity}=r.scope,p=r.person;
+   if(retiring.has(id)||people.has(id))return false;
+   retiring.add(id);let attempted=false,completed=false;
+   try{
+    if(p.node!==identity||identity.isDisposed?.()||identity.isEnabled()!==false||
+       sourceOwnership.canRestore(Object.freeze({...r.scope,sourceOwner}))!==true||
+       !retirementScopeCurrent()||people.has(id)||retired.get(id)!==r||p.node!==identity||identity.isDisposed?.())return false;
+    attempted=true;identity.setEnabled(true);
+    if(identity.isEnabled()!==true||identity.isDisposed?.()||!retirementScopeCurrent()||people.has(id)||retired.get(id)!==r||p.node!==identity||
+       sourceOwnership.canRestore(Object.freeze({...r.scope,sourceOwner}))!==true||
+       !retirementScopeCurrent()||people.has(id)||retired.get(id)!==r||p.node!==identity||identity.isEnabled()!==true||identity.isDisposed?.())return false;
+    people.set(id,p);retired.delete(id);completed=true;return true;
+   }catch{return false;}finally{
+    if(attempted&&!completed&&retired.get(id)===r&&p.node===identity&&!identity.isDisposed?.()){
+     try{identity.setEnabled(false);}catch{}
+    }
+    retiring.delete(id);
+   }
   }
   function step(p,dt,cam){const n=p.node;
    // Emergency retreat takes precedence over routine projection and distance culling.
@@ -455,10 +511,10 @@
    {const sp=root.VoidLiveContent?.socialPose?.(p.id);if(sp&&p.s.mode!=='esc'){const clips=NPX()?.crowdClips?.(p.c.model)||[];clip=sp==='talk'&&clips.includes('talk')?'talk':clips.includes('idle')?'idle':clip;if(sp==='talk'&&w)p.s.yaw=Math.atan2(w.x-p.s.x,w.z-p.s.z);}}
    if(p.anim&&clip!==p.clip){p.clip=clip;if(p.s.once&&p.s.after&&p.anim.playOnce)p.anim.playOnce(clip,p.s.after);else p.anim.play(clip);}   // a floor seat's sit-down / stand-up clip plays once, then its pose (ncz-street-pair.js FLOOR_MOVE)
    const it=items.get(p.id);if(it){it.position[0]=n.position.x;it.position[2]=n.position.z;}}
-  function sync(){cache()?.select(sessionNow(),userNow());const L=wl(),cs=chars();
-   const cam=camNow();for(const [id,p] of [...people])if(gatePinned(p))continue;else if(!cs[id]||!present(id)||atHome(cs[id])){if(cs[id]&&inView(p.node,cam)&&!atHome(cs[id]))p.going=true;else leave(id);}else p.going=false;
+  function sync(){cache()?.select(sessionNow(),userNow());if(retired.size&&!retirementScopeCurrent())clearRetiredSources();const L=wl(),cs=chars();
+   const cam=camNow();for(const [id,p] of [...people])if(sourceSuppressed(id)||gatePinned(p))continue;else if(!cs[id]||!present(id)||atHome(cs[id])){if(cs[id]&&inView(p.node,cam)&&!atHome(cs[id]))p.going=true;else leave(id);}else p.going=false;
    for(const [id,c] of Object.entries(cs)){
-   if(people.has(id)&&gatePinned(people.get(id)))continue;
+   if(sourceSuppressed(id)||people.has(id)&&gatePinned(people.get(id)))continue;
    if(root.VoidApartments?.districtPair?.[id]){
     const outing=residentOuting(id,c);
     if(!outing||outing.area==='flat'||outing.area==='hall'){if(people.has(id))leave(id);continue;}
@@ -468,11 +524,11 @@
     if(people.has(id)&&people.get(id).c!==c){leave(id);}   // changed in a new version of the content: made again
     if(!people.has(id)){const t=P&&(P.entry||(P.mode==='stay'?P:P.mode==='path'?P.points[0]:null));if(away.has(id)&&t&&seenAt(t.x,0,t.z,cam))continue;   // back from inside a place: never in front of the player
      if(has(c.model)){away.delete(id);arrive(id,c,P);}else ask(c.model);}}
-   if(L&&Array.isArray(L.interactions))for(const [id,p] of people){const it=itemFor(id,p.c),k=L.interactions.indexOf(it),want=p.node.isEnabled()&&!p.going&&!gatePinned(p);if(want&&k<0)L.interactions.push(it);else if(!want&&k>=0)L.interactions.splice(k,1);}
+   if(L&&Array.isArray(L.interactions))for(const [id,p] of people){const it=itemFor(id,p.c),k=L.interactions.indexOf(it),want=p.node.isEnabled()&&!p.going&&!sourceSuppressed(id)&&!gatePinned(p);if(want&&k<0)L.interactions.push(it);else if(!want&&k>=0)L.interactions.splice(k,1);}
    nameCards();}
-  function tick(dt){if(disposed)return;clock+=dt;if((scan-=dt)<=0){scan=.25;try{sync();}catch(e){try{console.warn('[VOID//RUNNER made givers]',e);}catch{}}}const cam=scene.activeCamera?.globalPosition||null;for(const p of people.values())try{step(p,dt,cam);}catch{}}
+  function tick(dt){if(disposed)return;clock+=dt;if((scan-=dt)<=0){scan=.25;try{sync();}catch(e){try{console.warn('[VOID//RUNNER made givers]',e);}catch{}}}const cam=scene.activeCamera?.globalPosition||null;for(const p of people.values())if(!sourceSuppressed(p.id))try{step(p,dt,cam);}catch{}}
   const self={tick,stats:()=>({here:[...HERE],people:[...people.values()].map(p=>({id:p.id,name:p.c.name,model:p.c.model,x:+p.node.position.x.toFixed(2),z:+p.node.position.z.toFixed(2),yaw:+(p.node.rotation.y||0).toFixed(2),mode:p.s.mode,clip:p.clip,device:p.c.device||null,props:p.props.map(m=>m.name),talk:!!wl()?.interactions?.includes(items.get(p.id)),look:p.node.metadata?.npcLook||null,enabled:p.node.isEnabled(),esc:p.esc?{key:p.esc.key,phase:p.esc.st.phase,ride:p.esc.st.ride||null,x:+p.esc.st.x.toFixed(2),z:+p.esc.st.z.toFixed(2),yaw:+(p.esc.st.yaw||0).toFixed(2)}:null}))}),
-   get people(){return people;},dispose(){disposed=true;for(const id of [...people.keys()])leave(id);if(root.VoidMadeNPCs&&root.VoidMadeNPCs.live===liveFn)root.VoidMadeNPCs.live=null;}};
+   get people(){return people;},retireSource,restoreSource,dispose(){disposed=true;clearRetiredSources();for(const id of [...people.keys()])leave(id);if(root.VoidMadeNPCs&&root.VoidMadeNPCs.live===liveFn)root.VoidMadeNPCs.live=null;}};
   const liveFn=()=>self.stats();liveFn.visible=id=>people.get(id)?.node.isEnabled()===true;root.VoidMadeNPCs.live=liveFn;return self;}
  /* Name cards for the dialogue window (as mission-givers do for their speakers). */
  function nameCards(){const ch=root.VoidStoryContent?.characters;if(!ch)return;for(const [id,c] of Object.entries(chars()))if(!ch[id]||ch[id].made)ch[id]={id,name:c.name,role:'',portrait:'art/characters.png',cell:'0% 0%',faction:'independent',tags:['made'],biography:'',relationshipDefault:0,made:true};}
