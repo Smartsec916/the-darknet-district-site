@@ -916,7 +916,7 @@ test('one-use source handoff may take the exact proof synchronously during compl
 // Exercise both actual controller modules together. The destination scene and
 // door actuators are fixtures, but source evidence is emitted and consumed by
 // the real source controller, not fabricated by the destination fixture.
-function connectedDestination(f,sourceCurrent=()=>true,{reserve=false}={}){
+function connectedDestination(f,sourceCurrent=()=>true,{reserve=false,isOwnerCurrent}={}){
  const {w,token,node}=f,e=f.events[0],scene={},sourceScene={};
  const scope={...e.sourceScope,actor:e.actor,lane:e.lane,from:e.from,to:e.to,sourceIdentity:node,sourceController:w.g,sourceLease:token,sourceScene};
  let opts,disposals=0,releases=0,takes=0,reserved=false;
@@ -924,7 +924,7 @@ function connectedDestination(f,sourceCurrent=()=>true,{reserve=false}={}){
   closed(){return this.list.every(d=>d.open===0);},secure(on){this.secured=on;},
   release(id){const sensor=this.list.find(d=>d.id===id&&d.can);if(!sensor)return false;releases++;sensor.open=1;opts.doorContext.solids().find(s=>s.id===id).open=true;return true;}};
  const factory=require('../void-runner/ncz-npc-destination.js').createDestinationMount({
-  Q,isCurrent:s=>s.session===scope.session&&s.generation===scope.generation&&sourceCurrent(s)&&(!reserved||w.ctl.actorSourceReservationCurrent(token,e)),
+  Q,isOwnerCurrent,isCurrent:s=>s.session===scope.session&&s.generation===scope.generation&&sourceCurrent(s)&&(!reserved||w.ctl.actorSourceReservationCurrent(token,e)),
   consumeSourceEvidence:(s,p)=>{
    takes++;
    if(!reserve)return w.ctl.takeActorSourceEvidence(s.sourceLease,p);
@@ -1084,10 +1084,10 @@ test('source reservation: policy cannot reenter validation or independent physic
 
 // Integration contract: use actual source reservation as destination liveness
 // authority after admission. Test-owned wiring, NOT authoritative transfer.
-function reservedDestinationFixture(){
+function reservedDestinationFixture(isOwnerCurrent){
  let eligible=true;
  const f=completedScopedEvidence(()=>eligible),w=f.w,c=w.ctl,e=f.events[0];
- const d=connectedDestination(f,()=>true,{reserve:true});
+ const d=connectedDestination(f,()=>true,{reserve:true,isOwnerCurrent});
  assert.equal(d.mount.authorizeExit(e),true);
  assert.equal(c.actorSourceReservationCurrent(f.token,e),true);
  const door=w.doors.list.find(s=>s.id===L.doors[entry].id),solid=w.loc.solids.find(s=>s.id===door.id);
@@ -1184,6 +1184,62 @@ for(const loss of ['timeout','mission','player priority','source replacement','d
   assert.equal(ledger.read(e.sourceScope.account,e.actor),owner);
   assert.equal(transfer(receipt),null);
   assert.equal(w.loc.quarter,from);assert.ok(!w.calls.includes('exchange')&&!w.calls.includes('save'));
+  d.mount.close();
+ });
+}
+
+
+// Promotion uses both real crossing controllers, not a fake reservation.
+// Source retirement is deliberately NOT performed by this fixture.
+function promotedCrossingFixture(ownerPolicy=()=>true){
+ const {createOwnershipLedger}=require('../void-runner/ncz-npc-ownership.js');
+ const ledger=createOwnershipLedger();
+ const x=reservedDestinationFixture(row=>ledger.read(row.account,row.actor)===row&&ownerPolicy(row));
+ const {e,c,d}=x;
+ const owner=ledger.register({...e.sourceScope,actor:e.actor,quarter:e.from,identity:e.sourceIdentity,controller:e.sourceController});
+ assert.ok(owner);
+ return {...x,ledger,owner,promote:receipt=>ledger.transferAndPromote(owner,{proof:e,receipt,source:c,mount:d.mount,destinationIdentity:d.actor})};
+}
+test('promotion integration: genuine reservation release preserves the promoted destination',()=>{
+ const {f,w,c,e,d,arrive,ledger,owner,promote}=promotedCrossingFixture(),receipt=arrive();
+ const next=promote(receipt);assert.ok(next);
+ assert.equal(next.leg,owner.leg+1);assert.equal(next.identity,d.actor);
+ assert.equal(c.releaseActorGateClaim(f.token),true);
+ assert.equal(c.actorSourceReservationCurrent(f.token,e),false);
+ assert.equal(d.mount.tick(.08,1),true);
+ assert.equal(d.mount.observe()?.identity,d.actor);
+ assert.equal(d.disposals(),0);assert.equal(promote(receipt),null);
+ assert.equal(ledger.read(owner.account,owner.actor),next);
+ assert.equal(w.actors.get('iris'),f.node,'physical source retirement is still required');
+ assert.equal(w.loc.quarter,from);assert.ok(!w.calls.includes('exchange')&&!w.calls.includes('save'));
+ assert.equal(d.mount.close(),true);
+});
+test('promotion integration: rejected owner policy rolls back the exact source record',()=>{
+ const {f,w,c,e,d,arrive,ledger,owner,promote}=promotedCrossingFixture(()=>false),receipt=arrive();
+ assert.equal(promote(receipt),null);assert.equal(ledger.read(owner.account,owner.actor),owner);
+ assert.equal(d.disposals(),1);assert.equal(promote(receipt),null);
+ assert.equal(c.actorSourceReservationCurrent(f.token,e),true);
+ assert.equal(w.actors.get('iris'),f.node);assert.ok(!w.calls.includes('exchange')&&!w.calls.includes('save'));
+});
+test('promotion integration: losing the committed owner closes only the destination',()=>{
+ const {f,w,c,d,arrive,ledger,promote}=promotedCrossingFixture(),receipt=arrive();
+ const next=promote(receipt);assert.ok(next);
+ assert.equal(c.releaseActorGateClaim(f.token),true);
+ assert.equal(ledger.invalidate(next),true);
+ assert.equal(d.mount.tick(.08,1),false);assert.equal(d.disposals(),1);
+ assert.equal(w.actors.get('iris'),f.node);assert.equal(w.loc.quarter,from);
+ assert.ok(!w.calls.includes('exchange')&&!w.calls.includes('save'));
+});
+for(const loss of ['mission','player priority','timeout']){
+ test('promotion integration: no ownership promotion after '+loss,()=>{
+  const {f,w,d,arrive,deny,ledger,owner,promote}=promotedCrossingFixture(),receipt=arrive();
+  if(loss==='mission')deny();
+  if(loss==='player priority')Object.assign(w.me,point(entry,from));
+  if(loss==='timeout')w.advance(15000);
+  assert.equal(promote(receipt),null);
+  assert.equal(ledger.read(owner.account,owner.actor),owner);
+  assert.equal(w.actors.get('iris'),f.node);assert.equal(promote(receipt),null);
+  assert.ok(!w.calls.includes('exchange')&&!w.calls.includes('save'));
   d.mount.close();
  });
 }
