@@ -1,0 +1,11 @@
+{
+  "id": "cherry-byte",
+  "name": "Cherry Byte",
+  "enabled": true,
+  "conditions": {"chance": 37.5, "radius": 20},
+  "parents": ["street-tacos", "street-meat"],
+  "approachSeconds": 18,
+  "mutedLines": [],
+  "playtest": {"scene": "planet-low-quay", "quarter": "oldtown", "x": -23, "z": 440},
+  "nodes": []
+}

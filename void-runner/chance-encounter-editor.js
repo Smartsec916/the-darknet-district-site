@@ -42,16 +42,16 @@
   for(const [id,scene] of Object.entries(tools.coastalMaps||{}))api.castLocations[id]=scene.name;
   const current=()=>host.isConnected&&tools.authorized&&uid===tools.uid;
   const seedUrl=tools.seedUrl||'void-runner/chance-encounter-seed.json';
-  const [catalog,seed,soundLibrary,streetTacos,streetMeat,noStrings,roomTemplate]=await Promise.all([tools.request('developer/chance-encounters'),fetch(seedUrl).then(r=>{if(!r.ok)throw Error('Could not load Pleasure Breach.');return r.json();}),
+  const [catalog,seed,soundLibrary,streetTacos,streetMeat,noStrings,roomTemplate,cherryTemplate]=await Promise.all([tools.request('developer/chance-encounters'),fetch(seedUrl).then(r=>{if(!r.ok)throw Error('Could not load Pleasure Breach.');return r.json();}),
    fetch(tools.soundLibraryUrl||'void-runner/sound-library.json').then(r=>r.ok?r.json():[]).then(list=>Array.isArray(list)?list:[]).catch(()=>[]),
-   ...['street-tacos','street-meat','no-strings','tea-duo'].map(id=>fetch(new URL('chance-encounter-'+id+'.json',new URL(seedUrl,document.baseURI))).then(r=>r.ok?r.json():null).catch(()=>null))]);
+   ...['street-tacos','street-meat','no-strings','tea-duo','cherry-byte'].map(id=>fetch(new URL('chance-encounter-'+id+'.json',new URL(seedUrl,document.baseURI))).then(r=>r.ok?r.json():null).catch(()=>null))]);
   if(!current())return;
   const records=new Map(catalog.encounters.map(r=>[r.id,r]));
   const previous=records.get('street-tacos');
   if(previous?.draft)previous.draft=api.upgradeStreetTacos(previous.draft,streetTacos);
   if(!records.has(seed.id))records.set(seed.id,{id:seed.id,revision:0,draft:seed});
   if(streetTacos&&!records.has(streetTacos.id))records.set(streetTacos.id,{id:streetTacos.id,revision:0,draft:streetTacos});
-  for(const graph of [streetMeat,noStrings])if(graph&&!records.has(graph.id))records.set(graph.id,{id:graph.id,revision:0,draft:graph});
+  for(const graph of [streetMeat,noStrings,cherryTemplate])if(graph&&!records.has(graph.id))records.set(graph.id,{id:graph.id,revision:0,draft:graph});
   let activePose='',id,selected,dirty=false,busy=false,status='';
   let working,addBranch='arrival',dialogueOpen=!tools.mobile,preview,previewSounds,audition;
   function stopEditorAudio(){preview?.abort();previewSounds?.dispose();audition?.dispose();preview=previewSounds=audition=null;}
@@ -89,7 +89,7 @@
    }
    if(action==='publish'){
     const invalidSound=api.soundLists(g).some(cues=>Array.isArray(cues)&&cues.some(cue=>!soundLibrary.includes(cue?.src)&&!api.importedSoundHash(cue?.src)));
-    const errors=g.id==='tea-duo'?[]:[...api.validate(g),...api.castProblems(g,true),...(invalidSound?['Choose a packaged sound or import an audio file.']:[])];
+    const errors=g.id==='tea-duo'?[]:g.id==='cherry-byte'?cherryErrors(g):[...api.validate(g),...api.castProblems(g,true),...(invalidSound?['Choose a packaged sound or import an audio file.']:[])];
     if(errors.length){message.textContent=[...new Set(errors)].join(' ');return;}
     if(!confirm('Publish '+g.name+' for all players?'))return;
    }
@@ -207,6 +207,37 @@
    }
    show();
   }
+  function cherryErrors(g){
+   const within=(n,lo,hi)=>Number.isFinite(n)&&n>=lo&&n<=hi;
+   return g.name.trim()&&g.parents.length&&within(g.conditions.chance,0,100)&&within(g.conditions.radius,1,60)&&within(g.approachSeconds,1,90)?[]:['Enter a name, select a host encounter and check the chance, distance and approach time.'];
+  }
+  async function drawCherry(g){
+   const pane=element('fieldset');pane.append(element('legend','Join a Low Quay encounter'));host.append(pane);
+   const check=(label,on,change)=>{const i=element('input');i.type='checkbox';i.checked=on;i.onchange=()=>change(i.checked);field(pane,label,i);};
+   field(pane,'Name',input(g.name,v=>{g.name=v;mark();}));
+   check('Enabled',g.enabled,v=>{g.enabled=v;mark();});
+   for(const [key,label] of [['street-tacos','Street Tacos'],['street-meat','Between the Buns']]){
+    check(label,g.parents.includes(key),on=>{g.parents=g.parents.filter(v=>v!==key);if(on)g.parents.push(key);mark();});
+   }
+   for(const [label,obj,key,min,max] of [['Chance per group walk (%)',g.conditions,'chance',0,100],['Maximum distance (m)',g.conditions,'radius',1,60],['Time to reach the group (s)',g,'approachSeconds',1,90]]){
+    const i=input(obj[key],v=>{obj[key]=v;mark();},'number');i.min=min;i.max=max;i.step='any';field(pane,label,i);
+   }
+   try{
+    const base=new URL(seedUrl,document.baseURI),response=await fetch(new URL('cherry-dialogue.json',base));if(!response.ok)throw Error();
+    const pools=await response.json();if(!pane.isConnected)return;
+    const rows=element('div');function show(k){
+     rows.replaceChildren();
+     for(const line of pools[k].lines){
+      const use=element('input');use.type='checkbox';use.checked=!g.mutedLines.includes(line.id);
+      use.onchange=()=>{if(!use.checked&&pools[k].lines.every(l=>l===line||g.mutedLines.includes(l.id))){use.checked=true;message.textContent='Keep one recording available in this group.';return;}
+       g.mutedLines=g.mutedLines.filter(id=>id!==line.id);if(!use.checked)g.mutedLines.push(line.id);mark();};
+      field(rows,line.speaker+' · '+line.text,use);
+      const audio=element('audio');audio.controls=true;audio.preload='none';audio.src=new URL('assets/audio/voice/extra/cherry/'+line.id+'.mp3',base);rows.append(audio);
+     }
+    }
+    field(pane,'Dialogue group',select(pools.map((p,i)=>[String(i),p.stage.replace(/-/g,' ')]),'0',show));pane.append(rows);show(0);
+   }catch{if(pane.isConnected)message.textContent='Could not load Cherry’s dialogue recordings.';}
+  }
   function draw(){
    stopEditorAudio();durationLabels.length=0;
    host.replaceChildren();
@@ -222,7 +253,7 @@
    const g=graph();if(!g){message.textContent=status;host.append(message);return;}
    const branchOf=line=>namedBranch(line)||(g.cast&&!line.id.startsWith('branch_')?'arrival':undefined);
    const linkBeside=(anchor,id,after)=>{if(anchor)api.editCastExchanges(g,anchor.id,after?[anchor.id,id]:[id,anchor.id]);};
-   if(g.id!=='tea-duo')bar.append(button('Duplicate',()=>newGraph(true)));
+   if(g.id!=='tea-duo'&&g.id!=='cherry-byte')bar.append(button('Duplicate',()=>newGraph(true)));
    bar.append(button('Save draft',()=>send('save')));
    if(!tools.mobile)bar.append(button('Publish',()=>send('publish')));
    const unpublish=button('Unpublish',()=>send('unpublish'));
@@ -230,6 +261,9 @@
    unpublish.title=unpublish.disabled?'This encounter is already a draft.':'Remove from live play and keep the saved draft.';
    bar.append(unpublish);
    if(!tools.mobile)bar.append(button('Delete',()=>send('delete')));
+   if(g.id==='cherry-byte'){
+    message.textContent=status||(dirty?'Unsaved draft':record().live?'Published':'Draft');host.append(message);drawCherry(g);return;
+   }
    if(g.id==='tea-duo'){
     message.textContent=status||(dirty?'Unsaved draft':record().live?'Published':'Draft');host.append(message);
     drawRoom(g);return;

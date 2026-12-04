@@ -41,6 +41,7 @@
  }).catch(error=>{console.warn('[District dialogue]',error.message);return [];});}
  const districtExchanges=recordedExchanges('pixel-neon-dialogue.json','pixel-neon','pn-');
  const tactaExchanges=recordedExchanges('tacta-iris-dialogue.json','tacta-iris','tacta-iris-');
+ const cherryLines=recordedExchanges('cherry-dialogue.json','cherry','cherry-');
  const monkLines=recordedExchanges('monk-invitations.json','monks','monk-');
  const marketLines=recordedExchanges('market-dialogue.json','market','market-');
  const patchLines=recordedExchanges('patch-dialogue.json','patch','patch-');
@@ -165,7 +166,7 @@
  // ({text, translation}) when the line asked for is its translation, else null: a Comms call shows them as the original and V1 TRANSLATION (personal-device.js).
  function duration(who,text){const l=lookup.get(key(who,text)),d=l&&cache.get(l.id);if(!d)return 0;const w=l.with&&extraById.get(l.with.id),pd=w&&cache.get(w.id),t={...(translations[l.speaker]||{}),...(l.with||{})};return pd?Math.max(d.duration,Math.max(0,Number(t.offset)||0)+pd.duration):d.duration;}
  function foreign(who,text){const l=lookup.get(key(who,text));return l&&l.shown===text&&l.text!==text?{text:l.text,translation:text}:null;}
- root.VoidVoiceClips={translationFile(src){return [...extraById.values()].some(l=>l.with&&('assets/audio/voice/'+extraById.get(l.with.id)?.file)===src);},districtExchanges,tactaExchanges,patchLines,marketLines,monkLines,has,speak,cancel,broadcast,PRESETS,duration,foreign,linesFor(who){const id=key(who,'').slice(0,-1);return [...new Set([...lookup.values()].filter(l=>l.speaker===id&&(!l.shown)&&!(id==='milked-fish'&&!l.with)).map(l=>l.text))];},get now(){return now;},get count(){return lookup.size;},get played(){return played.slice();},pairOf:(who,text)=>{const l=lookup.get(key(who,text));return l&&l.with?{...(translations[l.speaker]||{}),...l.with}:null;},get translations(){return JSON.parse(JSON.stringify(translations));}};
+ root.VoidVoiceClips={translationFile(src){return [...extraById.values()].some(l=>l.with&&('assets/audio/voice/'+extraById.get(l.with.id)?.file)===src);},districtExchanges,tactaExchanges,patchLines,marketLines,monkLines,cherryLines,has,speak,cancel,broadcast,PRESETS,duration,foreign,linesFor(who){const id=key(who,'').slice(0,-1);return [...new Set([...lookup.values()].filter(l=>l.speaker===id&&(!l.shown)&&!(id==='milked-fish'&&!l.with)).map(l=>l.text))];},get now(){return now;},get count(){return lookup.size;},get played(){return played.slice();},pairOf:(who,text)=>{const l=lookup.get(key(who,text));return l&&l.with?{...(translations[l.speaker]||{}),...l.with}:null;},get translations(){return JSON.parse(JSON.stringify(translations));}};
  root.VoidAudio?.setVoiceProvider?.(root.VoidVoiceClips);
  // Replay the current line on demand.
  const voicedRender=renderLine;
