@@ -1,0 +1,980 @@
+[
+  {
+    "stage": "tacos-cherry-byte-approaches",
+    "speaker": "cherry-byte",
+    "lines": [
+      {
+        "id": "cherry-1-1",
+        "speaker": "cherry-byte",
+        "text": "Sugar! Spice! Going somewhere interesting without me?"
+      },
+      {
+        "id": "cherry-1-2",
+        "speaker": "cherry-byte",
+        "text": "Well, well. Look who's making new friends."
+      },
+      {
+        "id": "cherry-1-3",
+        "speaker": "cherry-byte",
+        "text": "You two always find the interesting company."
+      },
+      {
+        "id": "cherry-1-4",
+        "speaker": "cherry-byte",
+        "text": "Hey, gorgeous people. What's the occasion?"
+      },
+      {
+        "id": "cherry-1-5",
+        "speaker": "cherry-byte",
+        "text": "Nobody told me we were having a little get-together."
+      },
+      {
+        "id": "cherry-1-6",
+        "speaker": "cherry-byte",
+        "text": "I recognize that walk. You two are up to something."
+      },
+      {
+        "id": "cherry-1-7",
+        "speaker": "cherry-byte",
+        "text": "Going somewhere fun? Because my schedule just became remarkably flexible."
+      },
+      {
+        "id": "cherry-1-8",
+        "speaker": "cherry-byte",
+        "text": "Wait up! I'm suffering from a serious lack of interesting company."
+      }
+    ]
+  },
+  {
+    "stage": "tacos-cherry-byte-speaking-to-sugar",
+    "speaker": "cherry-byte",
+    "lines": [
+      {
+        "id": "cherry-2-1",
+        "speaker": "cherry-byte",
+        "text": "Sugar, sweetheart, you've got room for one more, haven't you?"
+      },
+      {
+        "id": "cherry-2-2",
+        "speaker": "cherry-byte",
+        "text": "Come on, Sugar. You know I'm excellent company."
+      },
+      {
+        "id": "cherry-2-3",
+        "speaker": "cherry-byte",
+        "text": "You weren't planning on keeping all the fun to yourself, were you?"
+      },
+      {
+        "id": "cherry-2-4",
+        "speaker": "cherry-byte",
+        "text": "Sugar, be generous. I've been behaving myself all day."
+      },
+      {
+        "id": "cherry-2-5",
+        "speaker": "cherry-byte",
+        "text": "Look at you, making friends without inviting me."
+      },
+      {
+        "id": "cherry-2-6",
+        "speaker": "cherry-byte",
+        "text": "I'll bring the good music. That's a valuable contribution."
+      }
+    ]
+  },
+  {
+    "stage": "tacos-sugar-responds-positively",
+    "speaker": "sugar",
+    "lines": [
+      {
+        "id": "cherry-3-1",
+        "speaker": "sugar",
+        "text": "Cherry! I was wondering where you'd disappeared to."
+      },
+      {
+        "id": "cherry-3-2",
+        "speaker": "sugar",
+        "text": "Aww, look who wants to join the party."
+      },
+      {
+        "id": "cherry-3-3",
+        "speaker": "sugar",
+        "text": "I suppose a little more sweetness couldn't hurt."
+      },
+      {
+        "id": "cherry-3-4",
+        "speaker": "sugar",
+        "text": "You're impossible, Cherry. But you're adorable."
+      },
+      {
+        "id": "cherry-3-5",
+        "speaker": "sugar",
+        "text": "Well, the evening just got more interesting."
+      },
+      {
+        "id": "cherry-3-6",
+        "speaker": "sugar",
+        "text": "I don't mind. Let's see what everyone else thinks."
+      },
+      {
+        "id": "cherry-3-7",
+        "speaker": "sugar",
+        "text": "You always have the most suspiciously convenient timing."
+      }
+    ]
+  },
+  {
+    "stage": "tacos-sugar-responds-negatively",
+    "speaker": "sugar",
+    "lines": [
+      {
+        "id": "cherry-4-1",
+        "speaker": "sugar",
+        "text": "Sorry, sweetheart. We've already made plans."
+      },
+      {
+        "id": "cherry-4-2",
+        "speaker": "sugar",
+        "text": "Next time, Cherry. I promise."
+      },
+      {
+        "id": "cherry-4-3",
+        "speaker": "sugar",
+        "text": "You're adorable, but tonight's already spoken for."
+      },
+      {
+        "id": "cherry-4-4",
+        "speaker": "sugar",
+        "text": "Not this time. Come find us tomorrow."
+      },
+      {
+        "id": "cherry-4-5",
+        "speaker": "sugar",
+        "text": "Aww, don't give me that face. We'll catch up later."
+      }
+    ]
+  },
+  {
+    "stage": "tacos-cherry-byte-speaking-to-spice",
+    "speaker": "cherry-byte",
+    "lines": [
+      {
+        "id": "cherry-5-1",
+        "speaker": "cherry-byte",
+        "text": "Spice, tell Sugar that inviting me is an excellent idea."
+      },
+      {
+        "id": "cherry-5-2",
+        "speaker": "cherry-byte",
+        "text": "You wouldn't leave your favorite little troublemaker behind, would you?"
+      },
+      {
+        "id": "cherry-5-3",
+        "speaker": "cherry-byte",
+        "text": "I promise to be on my best behavior. Relatively speaking."
+      },
+      {
+        "id": "cherry-5-4",
+        "speaker": "cherry-byte",
+        "text": "Spice, you know every good evening needs a wildcard."
+      },
+      {
+        "id": "cherry-5-5",
+        "speaker": "cherry-byte",
+        "text": "Come on. You and I make an excellent bad influence."
+      },
+      {
+        "id": "cherry-5-6",
+        "speaker": "cherry-byte",
+        "text": "I'll even let you pretend this was your idea."
+      }
+    ]
+  },
+  {
+    "stage": "tacos-spice-responds-positively",
+    "speaker": "spice",
+    "lines": [
+      {
+        "id": "cherry-6-1",
+        "speaker": "spice",
+        "text": "Cherry Byte. Of course you managed to find us."
+      },
+      {
+        "id": "cherry-6-2",
+        "speaker": "spice",
+        "text": "You're like a notification I can't permanently dismiss."
+      },
+      {
+        "id": "cherry-6-3",
+        "speaker": "spice",
+        "text": "Fine. But I'm not responsible for whatever nonsense you get up to."
+      },
+      {
+        "id": "cherry-6-4",
+        "speaker": "spice",
+        "text": "I suppose the evening wasn't chaotic enough."
+      },
+      {
+        "id": "cherry-6-5",
+        "speaker": "spice",
+        "text": "Look at you, inviting yourself again."
+      },
+      {
+        "id": "cherry-6-6",
+        "speaker": "spice",
+        "text": "You're lucky you're entertaining."
+      },
+      {
+        "id": "cherry-6-7",
+        "speaker": "spice",
+        "text": "Sure, if everyone's comfortable with it."
+      }
+    ]
+  },
+  {
+    "stage": "tacos-spice-responds-negatively",
+    "speaker": "spice",
+    "lines": [
+      {
+        "id": "cherry-7-1",
+        "speaker": "spice",
+        "text": "Nice try, Cherry. Not tonight."
+      },
+      {
+        "id": "cherry-7-2",
+        "speaker": "spice",
+        "text": "Go find your own adventure for once."
+      },
+      {
+        "id": "cherry-7-3",
+        "speaker": "spice",
+        "text": "We're fully booked, sweetheart."
+      },
+      {
+        "id": "cherry-7-4",
+        "speaker": "spice",
+        "text": "Your timing is impressive. Your invitation is nonexistent."
+      },
+      {
+        "id": "cherry-7-5",
+        "speaker": "spice",
+        "text": "Another night, troublemaker."
+      },
+      {
+        "id": "cherry-7-6",
+        "speaker": "spice",
+        "text": "Don't pout. It won't work this time."
+      }
+    ]
+  },
+  {
+    "stage": "buns-cherry-byte-approaches",
+    "speaker": "cherry-byte",
+    "lines": [
+      {
+        "id": "cherry-8-1",
+        "speaker": "cherry-byte",
+        "text": "Well, hello, gentlemen. Where are we going?"
+      },
+      {
+        "id": "cherry-8-2",
+        "speaker": "cherry-byte",
+        "text": "Look at you two, collecting interesting company."
+      },
+      {
+        "id": "cherry-8-3",
+        "speaker": "cherry-byte",
+        "text": "Is this a private gathering, or can a girl make a compelling argument?"
+      },
+      {
+        "id": "cherry-8-4",
+        "speaker": "cherry-byte",
+        "text": "I see the boys are having an adventure without me."
+      },
+      {
+        "id": "cherry-8-5",
+        "speaker": "cherry-byte",
+        "text": "Between the Buns again? You two are remarkably predictable."
+      },
+      {
+        "id": "cherry-8-6",
+        "speaker": "cherry-byte",
+        "text": "Hey, handsome. Hey, other handsome."
+      },
+      {
+        "id": "cherry-8-7",
+        "speaker": "cherry-byte",
+        "text": "I was looking for something interesting to do. Convenient timing."
+      },
+      {
+        "id": "cherry-8-8",
+        "speaker": "cherry-byte",
+        "text": "Three charming people walking away without inviting me? That's practically a crime."
+      }
+    ]
+  },
+  {
+    "stage": "buns-cherry-byte-speaking-to-the-first-male-npc",
+    "speaker": "cherry-byte",
+    "lines": [
+      {
+        "id": "cherry-9-1",
+        "speaker": "cherry-byte",
+        "text": "Come on, handsome. Put in a good word for me."
+      },
+      {
+        "id": "cherry-9-2",
+        "speaker": "cherry-byte",
+        "text": "You know I'm fun to have around."
+      },
+      {
+        "id": "cherry-9-3",
+        "speaker": "cherry-byte",
+        "text": "Don't pretend you weren't hoping I'd show up."
+      },
+      {
+        "id": "cherry-9-4",
+        "speaker": "cherry-byte",
+        "text": "You've got room for another friend, right?"
+      },
+      {
+        "id": "cherry-9-5",
+        "speaker": "cherry-byte",
+        "text": "I'll make the evening more entertaining. That's practically guaranteed."
+      },
+      {
+        "id": "cherry-9-6",
+        "speaker": "cherry-byte",
+        "text": "What do you say? Can I borrow a little of your company?"
+      }
+    ]
+  },
+  {
+    "stage": "buns-first-male-npc-responds-positively",
+    "speaker": "sterling",
+    "lines": [
+      {
+        "id": "cherry-10-1",
+        "speaker": "sterling",
+        "text": "Cherry! Well, this is a pleasant surprise."
+      },
+      {
+        "id": "cherry-10-2",
+        "speaker": "sterling",
+        "text": "I should've known you'd find us."
+      },
+      {
+        "id": "cherry-10-3",
+        "speaker": "sterling",
+        "text": "You're certainly difficult to say no to."
+      },
+      {
+        "id": "cherry-10-4",
+        "speaker": "sterling",
+        "text": "I don't see a problem, provided everyone's happy with it."
+      },
+      {
+        "id": "cherry-10-5",
+        "speaker": "sterling",
+        "text": "You do have a talent for making things interesting."
+      },
+      {
+        "id": "cherry-10-6",
+        "speaker": "sterling",
+        "text": "Well, there goes our quiet evening."
+      }
+    ]
+  },
+  {
+    "stage": "buns-first-male-npc-responds-negatively",
+    "speaker": "sterling",
+    "lines": [
+      {
+        "id": "cherry-11-1",
+        "speaker": "sterling",
+        "text": "Sorry, Cherry. We've already got plans."
+      },
+      {
+        "id": "cherry-11-2",
+        "speaker": "sterling",
+        "text": "Another time, beautiful."
+      },
+      {
+        "id": "cherry-11-3",
+        "speaker": "sterling",
+        "text": "I'd love to catch up later, though."
+      },
+      {
+        "id": "cherry-11-4",
+        "speaker": "sterling",
+        "text": "Not tonight, troublemaker."
+      },
+      {
+        "id": "cherry-11-5",
+        "speaker": "sterling",
+        "text": "Don't worry. We'll be around tomorrow."
+      }
+    ]
+  },
+  {
+    "stage": "buns-cherry-byte-speaking-to-the-second-male-npc",
+    "speaker": "cherry-byte",
+    "lines": [
+      {
+        "id": "cherry-12-1",
+        "speaker": "cherry-byte",
+        "text": "What about you? Surely you're the reasonable one."
+      },
+      {
+        "id": "cherry-12-2",
+        "speaker": "cherry-byte",
+        "text": "Tell him every good evening needs a little Cherry."
+      },
+      {
+        "id": "cherry-12-3",
+        "speaker": "cherry-byte",
+        "text": "You look like someone who appreciates unexpected company."
+      },
+      {
+        "id": "cherry-12-4",
+        "speaker": "cherry-byte",
+        "text": "I promise not to steal all the attention."
+      },
+      {
+        "id": "cherry-12-5",
+        "speaker": "cherry-byte",
+        "text": "Come on. You know you missed me."
+      },
+      {
+        "id": "cherry-12-6",
+        "speaker": "cherry-byte",
+        "text": "Don't make me deploy the charming smile. It's terribly effective."
+      }
+    ]
+  },
+  {
+    "stage": "buns-second-male-npc-responds-positively",
+    "speaker": "dash",
+    "lines": [
+      {
+        "id": "cherry-13-1",
+        "speaker": "dash",
+        "text": "You really do invite yourself everywhere, don't you?"
+      },
+      {
+        "id": "cherry-13-2",
+        "speaker": "dash",
+        "text": "Cherry Byte, the city's least subtle social opportunist."
+      },
+      {
+        "id": "cherry-13-3",
+        "speaker": "dash",
+        "text": "Fine. You're entertaining enough to justify the interruption."
+      },
+      {
+        "id": "cherry-13-4",
+        "speaker": "dash",
+        "text": "Apparently, our evening just received an unexpected software update."
+      },
+      {
+        "id": "cherry-13-5",
+        "speaker": "dash",
+        "text": "I knew we wouldn't make it across Low Quay without running into you."
+      },
+      {
+        "id": "cherry-13-6",
+        "speaker": "dash",
+        "text": "As long as everyone's comfortable, I don't mind."
+      }
+    ]
+  },
+  {
+    "stage": "buns-second-male-npc-responds-negatively",
+    "speaker": "dash",
+    "lines": [
+      {
+        "id": "cherry-14-1",
+        "speaker": "dash",
+        "text": "Denied. Your charm offensive has failed."
+      },
+      {
+        "id": "cherry-14-2",
+        "speaker": "dash",
+        "text": "Not tonight, Cherry."
+      },
+      {
+        "id": "cherry-14-3",
+        "speaker": "dash",
+        "text": "Go terrorize somebody else's social calendar."
+      },
+      {
+        "id": "cherry-14-4",
+        "speaker": "dash",
+        "text": "You'll survive one evening without us."
+      },
+      {
+        "id": "cherry-14-5",
+        "speaker": "dash",
+        "text": "Your persistence is admirable. The answer is still no."
+      },
+      {
+        "id": "cherry-14-6",
+        "speaker": "dash",
+        "text": "Catch us another time."
+      }
+    ]
+  },
+  {
+    "stage": "social-cherry-byte-asks-the-player",
+    "speaker": "cherry-byte",
+    "lines": [
+      {
+        "id": "cherry-15-1",
+        "speaker": "cherry-byte",
+        "text": "Well, what do you think? Room for a little Cherry?"
+      },
+      {
+        "id": "cherry-15-2",
+        "speaker": "cherry-byte",
+        "text": "You're the deciding vote, gorgeous."
+      },
+      {
+        "id": "cherry-15-3",
+        "speaker": "cherry-byte",
+        "text": "Would you mind if I tagged along?"
+      },
+      {
+        "id": "cherry-15-4",
+        "speaker": "cherry-byte",
+        "text": "I promise I'm excellent company."
+      },
+      {
+        "id": "cherry-15-5",
+        "speaker": "cherry-byte",
+        "text": "What do you say? Shall we make the evening a little less predictable?"
+      },
+      {
+        "id": "cherry-15-6",
+        "speaker": "cherry-byte",
+        "text": "No pressure, sweetheart. I'm just looking for some good company."
+      }
+    ]
+  },
+  {
+    "stage": "social-player-accepts",
+    "speaker": "cherry-byte",
+    "lines": [
+      {
+        "id": "cherry-16-1",
+        "speaker": "cherry-byte",
+        "text": "Excellent. I knew I liked you."
+      },
+      {
+        "id": "cherry-16-2",
+        "speaker": "cherry-byte",
+        "text": "Aww, you're sweet."
+      },
+      {
+        "id": "cherry-16-3",
+        "speaker": "cherry-byte",
+        "text": "Well, tonight just got considerably better."
+      },
+      {
+        "id": "cherry-16-4",
+        "speaker": "cherry-byte",
+        "text": "See? Asking nicely works."
+      },
+      {
+        "id": "cherry-16-5",
+        "speaker": "cherry-byte",
+        "text": "You've officially improved my evening."
+      },
+      {
+        "id": "cherry-16-6",
+        "speaker": "cherry-byte",
+        "text": "Lead the way, gorgeous."
+      },
+      {
+        "id": "cherry-16-7",
+        "speaker": "cherry-byte",
+        "text": "Good choice. I'm delightful company."
+      },
+      {
+        "id": "cherry-16-8",
+        "speaker": "cherry-byte",
+        "text": "Perfect. Let's go before somebody changes their mind."
+      }
+    ]
+  },
+  {
+    "stage": "social-player-or-another-npc-declines",
+    "speaker": "cherry-byte",
+    "lines": [
+      {
+        "id": "cherry-17-1",
+        "speaker": "cherry-byte",
+        "text": "Fair enough. Can't blame a girl for asking."
+      },
+      {
+        "id": "cherry-17-2",
+        "speaker": "cherry-byte",
+        "text": "No worries, sweetheart. Have fun."
+      },
+      {
+        "id": "cherry-17-3",
+        "speaker": "cherry-byte",
+        "text": "I'll find my own adventure."
+      },
+      {
+        "id": "cherry-17-4",
+        "speaker": "cherry-byte",
+        "text": "Another time, then."
+      },
+      {
+        "id": "cherry-17-5",
+        "speaker": "cherry-byte",
+        "text": "Alright, alright. I'll leave you to it."
+      },
+      {
+        "id": "cherry-17-6",
+        "speaker": "cherry-byte",
+        "text": "Rejection builds character. Apparently."
+      },
+      {
+        "id": "cherry-17-7",
+        "speaker": "cherry-byte",
+        "text": "Enjoy yourselves. I'll catch you around."
+      },
+      {
+        "id": "cherry-17-8",
+        "speaker": "cherry-byte",
+        "text": "Guess I'll go be somebody else's favorite distraction."
+      }
+    ]
+  },
+  {
+    "stage": "social-group-walk",
+    "speaker": "cherry-byte",
+    "lines": [
+      {
+        "id": "cherry-18-1",
+        "speaker": "cherry-byte",
+        "text": "I love spontaneous plans. They're usually the interesting ones."
+      },
+      {
+        "id": "cherry-18-2",
+        "speaker": "cherry-byte",
+        "text": "You know, I was having a perfectly ordinary evening before this."
+      },
+      {
+        "id": "cherry-18-3",
+        "speaker": "cherry-byte",
+        "text": "Low Quay really is a wonderful place to meet people."
+      },
+      {
+        "id": "cherry-18-4",
+        "speaker": "cherry-byte",
+        "text": "Don't mind me. I'm just enjoying the company."
+      },
+      {
+        "id": "cherry-18-5",
+        "speaker": "cherry-byte",
+        "text": "I should probably start charging for my delightful presence."
+      },
+      {
+        "id": "cherry-18-6",
+        "speaker": "cherry-byte",
+        "text": "Good music, good company, questionable planning. My favorite combination."
+      },
+      {
+        "id": "cherry-18-7",
+        "speaker": "cherry-byte",
+        "text": "I'm glad I ran into you."
+      },
+      {
+        "id": "cherry-18-8",
+        "speaker": "cherry-byte",
+        "text": "You all walk surprisingly fast for people who aren't being chased."
+      },
+      {
+        "id": "cherry-18-9",
+        "speaker": "cherry-byte",
+        "text": "Someone remind me to stop by Patch's later."
+      },
+      {
+        "id": "cherry-18-10",
+        "speaker": "cherry-byte",
+        "text": "This is already more entertaining than whatever I was doing before."
+      }
+    ]
+  },
+  {
+    "stage": "social-flirt",
+    "speaker": "cherry-byte",
+    "lines": [
+      {
+        "id": "cherry-19-1",
+        "speaker": "cherry-byte",
+        "text": "Hey, gorgeous."
+      },
+      {
+        "id": "cherry-19-2",
+        "speaker": "cherry-byte",
+        "text": "Looking good, sweetheart."
+      },
+      {
+        "id": "cherry-19-3",
+        "speaker": "cherry-byte",
+        "text": "Don't mind me."
+      },
+      {
+        "id": "cherry-19-4",
+        "speaker": "cherry-byte",
+        "text": "Enjoying the view?"
+      },
+      {
+        "id": "cherry-19-5",
+        "speaker": "cherry-byte",
+        "text": "Well, hello there."
+      },
+      {
+        "id": "cherry-19-6",
+        "speaker": "cherry-byte",
+        "text": "Cute."
+      },
+      {
+        "id": "cherry-19-7",
+        "speaker": "cherry-byte",
+        "text": "Fancy seeing you here."
+      },
+      {
+        "id": "cherry-19-8",
+        "speaker": "cherry-byte",
+        "text": "You've got my attention."
+      },
+      {
+        "id": "cherry-19-9",
+        "speaker": "cherry-byte",
+        "text": "Hey, troublemaker."
+      },
+      {
+        "id": "cherry-19-10",
+        "speaker": "cherry-byte",
+        "text": "Don't be a stranger."
+      },
+      {
+        "id": "cherry-19-11",
+        "speaker": "cherry-byte",
+        "text": "You're rather distracting."
+      },
+      {
+        "id": "cherry-19-12",
+        "speaker": "cherry-byte",
+        "text": "See something you like?"
+      }
+    ]
+  },
+  {
+    "stage": "social-greeting",
+    "speaker": "cherry-byte",
+    "lines": [
+      {
+        "id": "cherry-20-1",
+        "speaker": "cherry-byte",
+        "text": "Oh! You noticed me. Excellent."
+      },
+      {
+        "id": "cherry-20-2",
+        "speaker": "cherry-byte",
+        "text": "I was wondering when you'd come over."
+      },
+      {
+        "id": "cherry-20-3",
+        "speaker": "cherry-byte",
+        "text": "Hey, gorgeous. Enjoying Low Quay?"
+      },
+      {
+        "id": "cherry-20-4",
+        "speaker": "cherry-byte",
+        "text": "Well, hello. I'm Cherry Byte."
+      },
+      {
+        "id": "cherry-20-5",
+        "speaker": "cherry-byte",
+        "text": "You caught my attention. Happens occasionally."
+      },
+      {
+        "id": "cherry-20-6",
+        "speaker": "cherry-byte",
+        "text": "I was going to say hello eventually. You saved me the trouble."
+      },
+      {
+        "id": "cherry-20-7",
+        "speaker": "cherry-byte",
+        "text": "Don't worry. I'm much friendlier than I look."
+      },
+      {
+        "id": "cherry-20-8",
+        "speaker": "cherry-byte",
+        "text": "I thought you seemed interesting. Was I right?"
+      },
+      {
+        "id": "cherry-20-9",
+        "speaker": "cherry-byte",
+        "text": "I like meeting new people. Especially the cute ones."
+      },
+      {
+        "id": "cherry-20-10",
+        "speaker": "cherry-byte",
+        "text": "So, what's your story, sweetheart?"
+      },
+      {
+        "id": "cherry-20-11",
+        "speaker": "cherry-byte",
+        "text": "I hope I wasn't being too obvious. Actually, never mind."
+      },
+      {
+        "id": "cherry-20-12",
+        "speaker": "cherry-byte",
+        "text": "I see my subtle approach worked beautifully."
+      }
+    ]
+  },
+  {
+    "stage": "social-looking",
+    "speaker": "cherry-byte",
+    "lines": [
+      {
+        "id": "cherry-21-1",
+        "speaker": "cherry-byte",
+        "text": "Because you're cute. Was that supposed to be a difficult question?"
+      },
+      {
+        "id": "cherry-21-2",
+        "speaker": "cherry-byte",
+        "text": "I appreciate interesting scenery."
+      },
+      {
+        "id": "cherry-21-3",
+        "speaker": "cherry-byte",
+        "text": "Curiosity. With a little flirting mixed in."
+      },
+      {
+        "id": "cherry-21-4",
+        "speaker": "cherry-byte",
+        "text": "I was deciding whether you looked approachable."
+      },
+      {
+        "id": "cherry-21-5",
+        "speaker": "cherry-byte",
+        "text": "You caught my eye. I'm not particularly good at pretending otherwise."
+      },
+      {
+        "id": "cherry-21-6",
+        "speaker": "cherry-byte",
+        "text": "I was hoping you'd notice."
+      },
+      {
+        "id": "cherry-21-7",
+        "speaker": "cherry-byte",
+        "text": "Oh, was I staring? How terribly embarrassing. Anyway, hello."
+      },
+      {
+        "id": "cherry-21-8",
+        "speaker": "cherry-byte",
+        "text": "I'm a friendly girl with questionable subtlety."
+      },
+      {
+        "id": "cherry-21-9",
+        "speaker": "cherry-byte",
+        "text": "I thought you might be fun to talk to."
+      },
+      {
+        "id": "cherry-21-10",
+        "speaker": "cherry-byte",
+        "text": "Would you prefer a more formal invitation?"
+      }
+    ]
+  },
+  {
+    "stage": "social-chat",
+    "speaker": "cherry-byte",
+    "lines": [
+      {
+        "id": "cherry-22-1",
+        "speaker": "cherry-byte",
+        "text": "Life's too short to spend every evening alone."
+      },
+      {
+        "id": "cherry-22-2",
+        "speaker": "cherry-byte",
+        "text": "Low Quay has two things I love: interesting people and questionable decisions."
+      },
+      {
+        "id": "cherry-22-3",
+        "speaker": "cherry-byte",
+        "text": "Sugar and Spice are adorable. Absolutely terrible influences, though."
+      },
+      {
+        "id": "cherry-22-4",
+        "speaker": "cherry-byte",
+        "text": "The boys at Between the Buns are always entertaining."
+      },
+      {
+        "id": "cherry-22-5",
+        "speaker": "cherry-byte",
+        "text": "I don't make plans. I collect opportunities."
+      },
+      {
+        "id": "cherry-22-6",
+        "speaker": "cherry-byte",
+        "text": "My social calendar is mostly spontaneous disasters."
+      },
+      {
+        "id": "cherry-22-7",
+        "speaker": "cherry-byte",
+        "text": "I like people who don't take themselves too seriously."
+      },
+      {
+        "id": "cherry-22-8",
+        "speaker": "cherry-byte",
+        "text": "There's always something happening around here. You just have to know who to follow."
+      },
+      {
+        "id": "cherry-22-9",
+        "speaker": "cherry-byte",
+        "text": "Some people collect credits. I collect interesting evenings."
+      },
+      {
+        "id": "cherry-22-10",
+        "speaker": "cherry-byte",
+        "text": "Being bored is a personal failure of imagination."
+      },
+      {
+        "id": "cherry-22-11",
+        "speaker": "cherry-byte",
+        "text": "I'm not nosy. I'm enthusiastically curious."
+      },
+      {
+        "id": "cherry-22-12",
+        "speaker": "cherry-byte",
+        "text": "I consider flirting a perfectly respectable recreational activity."
+      }
+    ]
+  },
+  {
+    "stage": "food-orders",
+    "speaker": "cherry-byte",
+    "lines": [
+      {
+        "id": "cherry-order-1",
+        "speaker": "cherry-byte",
+        "text": "One Grilled Footlong, please."
+      },
+      {
+        "id": "cherry-order-2",
+        "speaker": "cherry-byte",
+        "text": "One Fully Loaded Taco, please."
+      }
+    ]
+  }
+]

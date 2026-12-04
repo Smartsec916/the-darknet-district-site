@@ -222,6 +222,21 @@ def validate_room_duo(graph):
 
 
 def validate(graph):
+    if isinstance(graph, dict) and graph.get('id') == 'cherry-byte':
+        seed = cast_seed('cherry-byte')
+        parents, muted = graph.get('parents'), graph.get('mutedLines')
+        conditions = graph.get('conditions')
+        pools = json.loads((Path(__file__).parent / 'void-runner/cherry-dialogue.json').read_text(encoding='utf-8'))
+        ids = {line['id'] for pool in pools for line in pool['lines']}
+        if (type(graph.get('enabled')) is not bool or not _plain(graph.get('name'), 100) or not graph['name'].strip()
+                or graph.get('nodes') != [] or graph.get('playtest') != seed['playtest']
+                or not isinstance(conditions, dict) or not _num(conditions.get('chance'), 0, 100)
+                or not _num(conditions.get('radius'), 1, 60) or not _num(graph.get('approachSeconds'), 1, 90)
+                or not isinstance(parents, list) or not parents or any(p not in seed['parents'] for p in parents)
+                or not isinstance(muted, list) or any(not isinstance(i, str) or i not in ids for i in muted)
+                or any(all(line['id'] in muted for line in pool['lines']) for pool in pools)):
+            raise DraftError('Check the Cherry Byte trigger settings and keep a recorded line in each group.')
+        return set()
     if isinstance(graph, dict) and graph.get('id') == 'tea-duo' and len(json.dumps(graph).encode()) <= 245760:
         return validate_room_duo(graph)
     if not isinstance(graph, dict) or len(json.dumps(graph).encode()) > 65536:
@@ -424,7 +439,7 @@ def validate(graph):
 def refs(db):
     return db.collection('vr_chance_encounters')
 
-BUILTIN_CAST = ('street-tacos', 'street-meat', 'no-strings', 'tea-duo')
+BUILTIN_CAST = ('street-tacos', 'street-meat', 'no-strings', 'tea-duo', 'cherry-byte')
 
 
 def cast_seed(identity):
@@ -584,7 +599,7 @@ def edit(db, user, body):
             raise DraftError('Another editor changed this encounter. Reload before saving.', 409)
         # Built-in encounters are live in the catalog before their first stored revision.
         if not record and ((action == 'unpublish' and body['id'] in BUILTIN_CAST) or
-                           (action == 'save' and body['id'] == 'tea-duo')):
+                           (action == 'save' and body['id'] in ('tea-duo', 'cherry-byte'))):
             record = dict(id=body['id'], live=cast_seed(body['id']))
         revision = body['revision'] + 1
         next_live = graph if action == 'publish' else {}
@@ -704,6 +719,8 @@ def opportunity(db, uid, body, *, inspect_only=False, admin_session=False):
     if not isinstance(body, dict) or not identifier(body.get('id')):
         raise DraftError('Choose an encounter.')
     identity = body['id']
+    if identity == 'cherry-byte':
+        return {'rolled': False, 'reason': 'Cherry rolls once during an eligible Low Quay group walk.'}
     if identity == 'tea-duo':
         return {'rolled': False, 'reason': 'The two residents coordinate this encounter inside the sleeping room.'}
     position = body.get('position') or {}

@@ -8,7 +8,7 @@ function engine(band){
   state:{location:'earth',creditGear:[],loadout:{},shipLoadouts:{}},VoidShips:{ships:{starter:{}}},C:{flight:()=>band,switchShip:noop},localStorage:{getItem:()=>null},SAVE_KEY:'test',trialGear:null,devMissileTrial:false,
   save:noop,update:noop,hurt:noop,fireMissile:noop,arrive:noop,openGameMenu:noop,drawWarpMarker:noop,announce:noop,performance:{now:()=>0},$:()=>({}),screen:{classList:{add:noop}},button:noop,menuShell:noop,document:{addEventListener:(event,fn)=>{if(event==='click')c.click=fn;}}});
  c.launch=()=>{c.current=c.C.flight();};c.flightBasis=()=>c.FM.basis(0,0,0);c.VoidStory={hostile:e=>e.relationship==='hostile'};
- const s=read('cockpit');vm.runInContext(read('game').match(/function spawnEnemy\(\) \{[\s\S]*?\n\}/)[0]+'\n'+s.slice(s.indexOf('const cockpitSpawn='),s.indexOf('function moveRelative')),c);
+ const s=read('cockpit'),expansion=read('expansion');vm.runInContext(read('game').match(/function spawnEnemy\(\) \{[\s\S]*?\n\}/)[0]+'\n'+expansion.slice(expansion.indexOf('const expansionSpawn='),expansion.indexOf('function activateDrive'))+'\n'+s.slice(s.indexOf('const cockpitSpawn='),s.indexOf('function moveRelative')),c);
  return c;
 }
 function snapshot(c){return {site:c.flight.battle,ships:c.enemies.map(e=>[e.className,e.armor,e.shield,e.pilot.tier,e.x,e.y,e.z,e.velocity])};}
@@ -27,4 +27,13 @@ test('option A, editable armour and shield, asteroid cover, collisions and engag
  const s=B.site(),r=s.rocks[0],a={...r,x:r.x-25},b={...r,x:r.x+25};
  assert(B.blocked(s.rocks,a,b));assert(!B.blocked(s.rocks,{...a,y:900},{...b,y:900}));
  assert.equal(B.impact({...r,x:0,y:0,z:0}).depth,r.size+3);s.position.x=701;assert(B.edge(s,1).warning);s.position.x=0;assert(!B.edge(s,1).forfeit);assert.equal(s.boundaryTime,0);
+});
+
+test('scripted mission ships keep their role and use the shared class armour',()=>{
+ for(const [kind,armor,role] of [['boss',26,'boss'],['generator',16,'generator']]){
+  const c=engine({name:'Mission test',kind,tier:1,enemies:1});
+  vm.runInContext('spawnEnemy()',c);
+  assert.equal(c.enemies[0][role],true);assert.equal(c.enemies[0].armor,armor);
+  assert.equal(c.enemies[0].maxArmor,armor);assert.equal(c.flight.rocks.filter(r=>r.major).length,10);
+ }
 });

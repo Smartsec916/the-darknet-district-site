@@ -1,6 +1,16 @@
 /* UI visibility is not authorization: every private read/write is verified by the API. */
 // What each balance value does, in plain words, grouped as the game uses them (the owner, 2026-10-24).
 const balanceHelp={
+ 'Cherry Byte':{
+  cherryInterest:["Interest","Cherry Byte social behavior setting."],
+  cherryObserveMin:["Observe Min","Cherry Byte social behavior setting."],
+  cherryObserveMax:["Observe Max","Cherry Byte social behavior setting."],
+  cherryFollowDistance:["Follow Distance","Cherry Byte social behavior setting."],
+  cherryFollowSeconds:["Follow Seconds","Cherry Byte social behavior setting."],
+  cherryCooldown:["Cooldown","Cherry Byte social behavior setting."],
+  cherryGesture:["Gesture","Cherry Byte social behavior setting."],
+  cherryGestureCooldown:["Gesture Cooldown","Cherry Byte social behavior setting."],
+ },
  'Wandering monk invitations':{
   monkInviteReturning:['Include lines for players who have visited Zen Zephyr','0 disables this option. 1 enables it.'],
   monkInviteGesture:['Play the existing talk gesture during an invitation','0 disables this option. 1 enables it.'],
@@ -58,15 +68,15 @@ const balanceHelp={
   missileM2Price:['M2 price','Credits for one M2 at Admin’s counter.']},
  'Enemies':{
   firstRaiderDelay:['First raider arrives','Seconds after departure before the first raider appears.'],
-  rookieArmor:["rookie Armor","Hull points before the enemy toughness multiplier."],
-  trainedArmor:["trained Armor","Hull points before the enemy toughness multiplier."],
-  eliteArmor:["elite Armor","Hull points before the enemy toughness multiplier."],
-  raiderArmorBonus:["raider Armor Bonus","Hull points before the enemy toughness multiplier."],
-  interceptorArmorBonus:["interceptor Armor Bonus","Hull points before the enemy toughness multiplier."],
-  gunshipArmorBonus:["gunship Armor Bonus","Hull points before the enemy toughness multiplier."],
-  battleSpawnRange:["battle Spawn Range","Starting distance from the player in both flight modes."],
-  enemyHull:['Enemy toughness','Raider hull multiplier. 2 is normal; 4 doubles how much damage they take to destroy.'],
-  enemyShield:['Enemy shields','Shield points on each raider. 0 means no shields.'],
+  rookieArmor:["Rookie base armour","Hull points before the enemy toughness multiplier."],
+  trainedArmor:["Trained base armour","Hull points before the enemy toughness multiplier."],
+  eliteArmor:["Elite base armour","Hull points before the enemy toughness multiplier."],
+  raiderArmorBonus:["Raider armour bonus","Hull points before the enemy toughness multiplier."],
+  interceptorArmorBonus:["Interceptor armour bonus","Hull points before the enemy toughness multiplier."],
+  gunshipArmorBonus:["Gunship armour bonus","Hull points before the enemy toughness multiplier."],
+  battleSpawnRange:["Encounter starting range","Starting distance from the player in both flight modes."],
+  enemyHull:['Enemy toughness','Overall enemy armour multiplier. 2 uses the base values. 4 doubles them.'],
+  enemyShield:['Enemy shields','Shield points on each enemy ship. 0 means no shields.'],
   enemyLaserDamage:['Enemy laser damage','Damage each raider bolt does to you (heavy ships do double).'],
   enemyFireRate:['Enemy fire rate','How often raiders shoot. Higher means more shots.'],
   enemyAccuracy:['Enemy accuracy','How well raiders aim. 1 is their best; lower spreads their shots.'],

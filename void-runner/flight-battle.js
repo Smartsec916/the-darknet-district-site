@@ -4,9 +4,9 @@
  function terrain(){return Array.from({length:34},(_,i)=>{const major=i<10,a=i*2.39996+(i%3)*.16,r=major?105+(i%4)*38:90+(i%7)*35;return {x:Math.cos(a)*r,y:Math.sin(i*1.72)*(major?35:75),z:Math.sin(a)*r,size:major?10+(i%4)*2.5:2+(i*7%9)*.7,phase:i*1.37,major};});}
  function segmentBlocked(a,b,r,pad=0){const d={x:b.x-a.x,y:b.y-a.y,z:b.z-a.z},n=d.x*d.x+d.y*d.y+d.z*d.z||1,t=Math.max(0,Math.min(1,((r.x-a.x)*d.x+(r.y-a.y)*d.y+(r.z-a.z)*d.z)/n));return Math.hypot(a.x+d.x*t-r.x,a.y+d.y*t-r.y,a.z+d.z*t-r.z)<r.size+pad;}
 
- function enemy(tier,count,index,balance){
+ function enemy(tier,count,index,balance,kind){
   const skill=tier>=2?'elite':tier>=1?'trained':'rookie';
-  const heavy=tier>=2&&(index===count-1||index%5===4),interceptor=!heavy&&tier>=1&&index%3!==0;
+  const heavy=(kind==='boss'&&index===count-1)||(tier>=2&&(index===count-1||index%5===4)),interceptor=!heavy&&tier>=1&&index%3!==0;
   const className=heavy?'gunship':interceptor?'interceptor':'raider';
   const armor=(balance[skill+'Armor']+balance[className+'ArmorBonus'])*balance.enemyHull/2;
   return {heavy,interceptor,className,size:heavy?1.8:1,armor,maxArmor:armor,shield:balance.enemyShield,maxShield:balance.enemyShield};

@@ -11,7 +11,7 @@ function selectCombatTarget(action){
  selectedTarget=action==='nearest'?choices[0]:choices[(index+delta+choices.length)%choices.length];
  targetSelection=true;lockEnabled=true;missileLock=VoidTargeting.fresh();VoidAudio.event('cycle');
 }
-function lockCandidates(){if(selectedTarget?.dead)selectedTarget=null;return !lockEnabled?[]:targetSelection?(selectedTarget?[selectedTarget]:[]):enemies.filter(e=>!battleLineBlocked(e));}
+function lockCandidates(){if(selectedTarget?.dead)selectedTarget=null;return !lockEnabled?[]:(targetSelection?(selectedTarget?[selectedTarget]:[]):enemies).filter(e=>!battleLineBlocked(e));}
 function missileStatus(){
  if(!missileState.ownsMissileLauncher)return 'NO LAUNCHER';if(!missileState.equipped)return 'NOT EQUIPPED';if(!missileState.missilesLoaded)return 'EMPTY · REARM AT DOCK';if(missileCooldown>0)return 'RELOADING';
  if(!lockEnabled)return 'LOCK OFF';const e=selectedTarget||missileLock.target;
@@ -109,8 +109,7 @@ function drawMissileReticle(){
  ctx.fillText(label,x,y-radius-12);ctx.restore();   // above the circle: the objective line sits below it
 }
 
-const missileDifficulty={easy:{time:.75,radius:1.25},normal:{time:1,radius:1},hard:{time:1.2,radius:.85}};
-function missileBalance(){const m=(globalThis.VoidFlightCraft?.ship()||VoidShips.get(state)).missile,base=globalThis.VoidFlightCraft?.missileBalance()||{...VOID_BALANCE,missileDamage:VOID_BALANCE.missileDamage*m.damage,missileLockTime:VOID_BALANCE.missileLockTime*m.lock,missileCooldown:VOID_BALANCE.missileCooldown*m.cooldown};const difficulty=missileDifficulty[globalThis.VoidFlightSkirmish?.active?.selected?.difficulty]||missileDifficulty.normal;return {...base,missileLockTime:base.missileLockTime*difficulty.time,missileLockRadius:base.missileLockRadius*difficulty.radius};}
+function missileBalance(){const m=(globalThis.VoidFlightCraft?.ship()||VoidShips.get(state)).missile;return globalThis.VoidFlightCraft?.missileBalance()||{...VOID_BALANCE,missileDamage:VOID_BALANCE.missileDamage*m.damage,missileLockTime:VOID_BALANCE.missileLockTime*m.lock,missileCooldown:VOID_BALANCE.missileCooldown*m.cooldown};}
 function launchEnemyMissile(e){enemyMissiles.push({x:e.x,y:e.y,z:e.z,direction:{...e.pilot.heading},life:6,distance:0,damage:VOID_BALANCE.missileDamage,target:{x:0,y:0,z:0,size:.85}});}
 function stepEnemyMissiles(dt,velocity){
  const balance={...VOID_BALANCE,missileSpeed:55,missileTurnRate:.6};

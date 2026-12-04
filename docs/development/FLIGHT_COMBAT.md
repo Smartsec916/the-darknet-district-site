@@ -4,6 +4,14 @@ Branch `claude/flight-combat`, build `2026-11-19-flight-combat-1`. The owner (19
 
 The lock-on is our own design in the spirit of that kind of arcade dogfighting (a seeker circle, a closing box, tones). It copies no interface, art, sound or names.
 
+## Stage 1 flight parity for review, 4 December 2026
+
+The 19 November implementation used the light hulls described below and gave Flight Skirmish its own missile lock time and seeker radius by difficulty. On 28 November, commit `7e5499de` applied skill-based armour to campaign enemies and kept the lighter skirmish hulls. The source of that exception is unknown. It is the latest armour rule on main at the time of review.
+
+The owner selected campaign armour on 4 December. This branch applies the campaign values in both modes. Base armour is 10 for rookies, 16 for trained pilots and 24 for elites. Raiders add zero, interceptors add two and gunships add ten. Combat Balance controls these six values, the overall hull multiplier, shields and the 240-unit starting range. Skirmish difficulty selects the pilots. Both modes use the ship's normal missile lock settings with the same sensor modifiers.
+
+Campaign encounters and asteroid skirmishes share the starting fan, ten solid asteroids and a warning beyond 700 units. A skirmish can end in a forfeit after the warning. Campaign pilots can escape by warp. Capture the Flag keeps its scenario and travel between campaign fights keeps its decorative rocks.
+
 ## Why missiles could never be fired
 
 The missile code (lock, launch, homing) existed, but nothing in the current game ever gave the player a launcher:

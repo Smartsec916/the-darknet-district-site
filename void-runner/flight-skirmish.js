@@ -28,7 +28,7 @@
   menuShell('flight-skirmish','<section class="settings-panel skirmish-menu flight-skirmish-menu"><p class="menu-kicker">THE DARKNET DISTRICT / SINGLE-PLAYER SIMULATION</p><h1>FLIGHT SKIRMISH</h1><p>STEP '+(step+1)+' / '+steps.length+' · '+name.toUpperCase()+'</p>'+body+'<div class="skirmish-choices">'+button('BACK','flight-back',true)+(step<steps.length-1?button('NEXT','flight-next'):'')+'</div></section>');
  }
  async function start(){if(match)return;if(!valid()){setup(3);return;}const token=++generation,original=state,stored=localStorage.getItem(SAVE_KEY),selected={...choice},arena=arenas[choice.arena];
-  match={status:'loading',original,stored,selected,priorCurrent:current,priorTrial:trialGear,priorMissileTrial:devMissileTrial,started:0,damage:0,missiles:0,position:{x:0,y:0,z:0},clearDelay:0,boundaryTime:0};
+  match={status:'loading',original,stored,selected,priorCurrent:current,priorTrial:trialGear,priorMissileTrial:devMissileTrial,started:0,damage:0,missiles:0,position:{x:0,y:0,z:0},clearDelay:0};
   trialGear=null;devMissileTrial=false;state=clone(original);if(state.story?.flags?.shipAccess==='none')delete state.story.flags.shipAccess;   // the throwaway copy flies the match's ship: a campaign without a ship yet showed SHIP NONE in the header while flying the Kestrel (live-site audit, 3 Dec 2026)
   state.quest='open';state.travel=null;state.destination=null;state.location=arena.origin;C.switchShip(state,selected.ship);for(const slot of ['weapon','shield','utility','missile'])state.loadout[slot]=selected[slot];state.shipLoadouts[selected.ship]={...state.loadout};skirmishAmmo(state,selected);
   const definition={name:'Flight Skirmish',destination:arena.destination,enemies:selected.enemies,tier:levels[selected.difficulty].tier,duration:1000000000,reward:0,legal:true,kind:'skirmish',cargo:'None',id:'skirmish'};
@@ -44,8 +44,8 @@
  arrive=function(){if(!match)return campaignArrive();};
  update=function(dt){const m=match;if(!m||m.status!=='active'){campaignUpdate(dt);return;}campaignUpdate(dt);if(!match||m.status!=='active'||mode!=='play')return;
   if(m.ctf?.respawning){m.ctf.respawning=false;VoidFlightCTF.respawn(m);return;}
-  const prev=m.ctf?{...m.position}:null;const v=flight.velocity||{x:0,y:0,z:0};for(const axis of ['x','y','z'])m.position[axis]+=(v[axis]||0)*dt;
-  if(m.ctf){VoidFlightCTF.step(m,dt,prev);if(Math.max(...m.ctf.score)>=VoidFlightCTF.scoreLimit)void result(m.ctf.score[0]>m.ctf.score[1],'Capture limit reached.');return;}
+  if(m.ctf){const prev={...m.position},v=flight.velocity||{x:0,y:0,z:0};for(const axis of ['x','y','z'])m.position[axis]+=(v[axis]||0)*dt;
+   VoidFlightCTF.step(m,dt,prev);if(Math.max(...m.ctf.score)>=VoidFlightCTF.scoreLimit)void result(m.ctf.score[0]>m.ctf.score[1],'Capture limit reached.');return;}
   if(flight.battle?.forfeit){void result(false,'You left the engagement zone after a return warning.');return;}
   if(resolved>=m.selected.enemies&&!enemies.some(VoidStory.hostile)){m.clearDelay+=dt;if(m.clearDelay>2)void result(true);}else m.clearDelay=0;
   $('flight-objective').textContent='Destroy all hostile ships · '+Math.min(resolved,m.selected.enemies)+' / '+m.selected.enemies;

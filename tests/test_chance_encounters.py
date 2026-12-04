@@ -10,6 +10,17 @@ import void_runner_live_content as world
 
 
 class ChanceTests(unittest.TestCase):
+    def test_cherry_seed_and_publication_settings(self):
+        graph = encounters.cast_seed('cherry-byte')
+        self.assertEqual(graph['conditions']['chance'], 37.5)
+        self.assertEqual(encounters.validate(graph), set())
+        graph['parents'] = ['street-meat']
+        graph['mutedLines'] = ['cherry-1-1']
+        self.assertEqual(encounters.validate(graph), set())
+        graph['conditions']['chance'] = 101
+        with self.assertRaises(encounters.DraftError):
+            encounters.validate(graph)
+
     def test_no_strings_blocks_active_eyes_mission_and_reserves_102(self):
         import void_runner_properties as housing
         graph = encounters.cast_seed('no-strings')
