@@ -1,5 +1,13 @@
 # The Darknet District — current AI handoff
 
+## 4 Dec 2026 — Sable Volt and Dax's optional conversations
+
+Sable Volt uses the existing Old Town resident, home and outings. Her 110 owner-authored lines appear under Sable Volt in the Mission Editor. She rolls once per conversation, at 10/20/35/50/65 percent across the five familiarity bands. Dev Tools exposes these chances and the bolder dialogue threshold (default seven). A new roll requires exchanging a reply and then spending one minute back in active play since the last exchange. A campaign remembers her roll and the player's request to keep things friendly across reloads.
+
+Sable's recording direction is soft, naturally feminine, slightly breathy and relaxed, with understated warmth and occasional playful confidence. She is comfortable with silence. Suggested recording tags are `[softly]`, `[warmly]`, `[amused]`, `[slight chuckle]`, `[playfully]`, `[thoughtfully]` and `[flirtatiously]`. Keep spoken text and subtitles free of tags. Her existing voice registry entry covers her older ambient recordings. The new lines have no assigned ElevenLabs voice or new recordings.
+
+Dax now has 72 owner-authored social lines in eight groups. The third and sixth distinct encounters unlock warmer small talk and farewells. Topic rotation survives a save and reload. The Mission Editor lists the lines under Dax outside missions. Voice identity and recording direction are in `docs/development/DAX.md`.
+
 ## 4 Dec 2026 — Model arrival lighting and walking HUD
 
 The pinned Babylon glTF loader honors the scene light budget set by VoidAssets before assigning material light slots. Keep this small change when updating the vendor loader. The Babylon import regression test exercises the real loader on scenes with and without the eight-slot cap.

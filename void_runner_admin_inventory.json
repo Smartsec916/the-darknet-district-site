@@ -76736,7 +76736,7 @@
       "spawn"
     ]
   },
-  "revision": "d739a99f8b8ef0dd",
+  "revision": "0a4f302f5014956e",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -90775,8 +90775,50 @@
     },
     {
       "source": "void-runner/dax.js",
-      "line": 31,
+      "line": 20,
+      "text": "\"greeting\": [",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/dax.js",
+      "line": 86,
+      "text": "\"You've got potential. Don't make me regret saying that.\",",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/dax.js",
+      "line": 97,
+      "text": "\"Try to stay alive. I'd hate for this conversation to become sentimental.\",",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/dax.js",
+      "line": 115,
+      "text": "smallTalk:'Just making conversation.'",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/dax.js",
+      "line": 142,
       "text": "const interior=()=>{try{return typeof walkingLocation!=='undefined'&&walkingLocation?.id==='neochinatown'&&walkingLocation.area==='interior'&&typeof mode!=='undefined'&&['walking','dialogue','mission-log','pod-waking'].includes(mode);}catch{return false;}};",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/dax.js",
+      "line": 194,
+      "text": "const original={who:'Dax',text:socialLine(flags,topic)};",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/dax.js",
+      "line": 200,
+      "text": "choices.push({label:'Say goodbye.',leave:true,run:()=>talk('',[line('goodbye')],resumeWalking,'LEAVE','Dax')});",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/dax.js",
+      "line": 202,
+      "text": "return menu('greeting');",
       "kind": "source-reference"
     },
     {
@@ -90793,7 +90835,49 @@
     },
     {
       "source": "void-runner/dev-tools.js",
-      "line": 112,
+      "line": 4,
+      "text": "'Sable Volt conversations':{",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/dev-tools.js",
+      "line": 5,
+      "text": "sableFlirt1:['First conversation · %','Chance that Sable flirts the first time you speak.'],",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/dev-tools.js",
+      "line": 6,
+      "text": "sableFlirt2:['Conversations 2–3 · %','Chance of flirting on the second and third conversations.'],",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/dev-tools.js",
+      "line": 7,
+      "text": "sableFlirt4:['Conversations 4–6 · %','Chance of flirting as Sable gets to know you.'],",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/dev-tools.js",
+      "line": 8,
+      "text": "sableFlirt7:['Conversations 7–10 · %','Chance of flirting with a familiar player.'],",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/dev-tools.js",
+      "line": 9,
+      "text": "sableFlirt11:['Conversation 11 onward · %','Chance of flirting once you know one another well.'],",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/dev-tools.js",
+      "line": 10,
+      "text": "sableBoldAfter:['Bolder flirting · conversation number','First conversation where a successful roll opens the bolder reply.']},",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/dev-tools.js",
+      "line": 119,
       "text": "bar(){const ES=globalThis.VoidEditorSession,t=ES?ES.TEXT:{};const parts=[];if(this.expiredBar)parts.push('<span data-dev-bar=\"signin\">'+escapeText(t.signin||'Sign-in expired.')+'</span><button type=\"button\" data-dev-bar-act=\"signin\">SIGN IN</button>');",
       "kind": "source-reference"
     },
@@ -91939,91 +92023,91 @@
     },
     {
       "source": "void-runner/live-content.js",
-      "line": 278,
+      "line": 283,
       "text": "/* THE IN-GAME CLOCK (game-clock.js): once a second, while the tab is visible and the player is walking or flying (not a menu, pause, a conversation, the pod card or a",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/live-content.js",
-      "line": 307,
+      "line": 312,
       "text": "if(!hit)return null;const r=MC.treeEvent(state,env,{type:'near',near:nearD},root.VoidMissions,root.C||root.VoidCampaign);if(r.prompt)offerPrompt(r.prompt);if(!(r.offered||r.objective))return r;nearLast={mission:r.mission,at:Date.now()};report(r);deliver(r);if(r.lines&&r.lines.length)show(r.lines,r);else{const a=inlineAsk(r);if(a)openAsk(a);}return r;}catch{return null;}}   // walked near: the giver says her offer lines (and a choice in them shows its buttons)",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/live-content.js",
-      "line": 312,
+      "line": 317,
       "text": "function saySocial(id,pool){const g=env.givers.find(x=>x.id===id),line=pool?MC.interactionLine(pool,0):'';if(!line)return;try{announce((g?.name||id)+' · '+line);root.VoidAudio?.speak?.(g?.say||id,line,false,false,true,undefined,speakerSource(id));poseUntil(id,'talk');}catch{}}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/live-content.js",
-      "line": 313,
+      "line": 318,
       "text": "function endSocial(id,why){const s=social.get(id),f=env.interactions?.[id]?.advanced?.follow;if(!s)return;social.delete(id);if(String(carry[id]?.key||'').startsWith('social:'))delete carry[id];planAt=0;if(s.phase==='active'&&s.record===f){if(why==='cancel')saySocial(id,f?.cancel);if(why==='arrive')saySocial(id,f?.arrive);}}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/live-content.js",
-      "line": 320,
+      "line": 325,
       "text": "if(f.role==='lead'&&!socialDestination(id,f)){social.delete(id);saySocial(id,f.cancel);return false;}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/live-content.js",
-      "line": 378,
+      "line": 383,
       "text": "announce(g.name+' · '+next.line);root.VoidAudio?.speak?.(g.say||id,next.line,false,false,true,undefined,speakerSource(id));spoken=true;if(r.near)ordinaryNear.set(id,{...ordinaryNear.get(id),inside:true,last:now,index:ordinaryNear.get(id)?.index||0});",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/live-content.js",
-      "line": 430,
+      "line": 435,
       "text": "if(!A||nearBlocked()||(typeof speech!=='undefined'&&speech)||root.VoidAudio?.voiceStatus?.active||callBusy())return false;",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/live-content.js",
-      "line": 459,
+      "line": 464,
       "text": "const giver=env.givers.find(g=>g.id===step.speaker),who=giver?.say||step.speaker,now=Date.now();",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/live-content.js",
-      "line": 470,
+      "line": 475,
       "text": "function ordinaryTick(){try{syncOrdinaryInteractions();if((typeof document!=='undefined'&&document.hidden)||nearBlocked()||(typeof speech!=='undefined'&&speech)||!env.interactions)return;const now=Date.now();for(const [id,r] of Object.entries(env.interactions)){if(!r.near)continue;const d=giverDistance(id,walkingLocation,walker.x,walker.z),p=ordinaryNear.get(id)||{inside:false,last:-Infinity,index:0};ordinaryNear.set(id,p);if(d>r.distance+.75){p.inside=false;continue;}if(d>r.distance||p.inside)continue;const g=env.givers.find(x=>x.id===id);if(!g||g.targets.some(t=>beginnerWants(t.action))||(treesOn()&&MC.treeWants(state,env,[id])))continue;",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/live-content.js",
-      "line": 471,
+      "line": 476,
       "text": "if(walkingLocation.quarter==='underground'){const at=giverPoint(id),U=root.VoidUnderground;if(!at||!U||U.placeAt(...at)!==U.placeAt(walker.x,walker.z)){p.inside=false;continue;}}if(!MC.interactionDue(r,p,d,now))continue;const line=MC.interactionPick(r.near,p);announce(g.name+' · '+line);root.VoidAudio?.speak?.(g.say||id,line,false,false,true,undefined,speakerSource(id));p.last=now;break;}}catch{}}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/live-content.js",
-      "line": 475,
+      "line": 480,
       "text": "const blocked=!!(result?.offered||result?.objective||result?.prompt||nearBlocked()||(typeof speech!=='undefined'&&speech)||(typeof document!=='undefined'&&document.hidden));",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/live-content.js",
-      "line": 487,
+      "line": 492,
       "text": "const giver=env.givers.find(g=>g.id===id||g.say===id||g.name===id);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/live-content.js",
-      "line": 508,
+      "line": 513,
       "text": "world (nearBlocked: not in a conversation, menu, the pod's wake-up, the creator or the KeyMap) and the tab is shown. Whole seconds are kept in story.flags.md_<mission>",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/live-content.js",
-      "line": 576,
+      "line": 581,
       "text": "const say={enter:null,in:null,wait:who+' waits for you to catch up.',paused:who+' has stopped: you are too far away. Go back to them.','caught-up':who+' catches up with you.','wrong-stop':who+' is going to '+(((root.VoidQuarters?.STOPS||[]).find(q=>q.id===planCache[x.npc]?.stop)||{}).name||'another stop')+', not there: they stay out of this cab.','hail-failed':who+' could not get a cab: '+(x.reason||'try again in a moment.'),'in-cab':who+' gets in the cab.','ride-out':who+' gets out with you.','no-cab':x.npc===root.VoidStreetPair?.CAT_ID?'The cat does not ride in cabs: it waits here for you.':who+' stays in the city: she does not ride there. She waits here for you.',across:x.text||null}[x.event];",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/live-content.js",
-      "line": 577,
+      "line": 582,
       "text": "if(say)try{announce(say);}catch{}}catch{}}",
       "kind": "source-reference"
     },
@@ -95299,175 +95383,181 @@
     },
     {
       "source": "void-runner/mission-trees.js",
-      "line": 117,
-      "text": "const topics={'First conversation':src.adminWarFlying.primary,...src.adminWarFlying.pools};",
+      "line": 120,
+      "text": "const group=src.dax.socialTopics[topic]||(topic==='greeting'?'Initial greetings':'Ending the conversation');",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-trees.js",
       "line": 124,
+      "text": "const topics={'First conversation':src.adminWarFlying.primary,...src.adminWarFlying.pools};",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/mission-trees.js",
+      "line": 131,
       "text": "lines:(o.say||[]).map((l,k)=>line(l.who,l.text,{key:'beginner:'+m.id+'/'+o.id+'/say/'+k,kind:'beginner',editable:'studio',source:'void-runner/beginner.js'})),",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-trees.js",
-      "line": 136,
+      "line": 143,
       "text": "ending:{text:last.interaction?'Ends at '+(PLACE_INTERACTIONS[last.interaction]||last.interaction)+(last.say&&last.say.length?' ('+npcName(canon(last.say[0].who))+' speaks)':''):last.destination?'Ends on arrival at '+place(last.destination):'Ends when its last step is done',",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-trees.js",
-      "line": 137,
+      "line": 144,
       "text": "next:next.map(x=>x.id),branches:(m.choices||[]).map(c=>({text:'Choice: '+c.label+(c.next?' → '+c.next:' → not decided'),draftOnly:true}))},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-trees.js",
-      "line": 149,
+      "line": 156,
       "text": "const branches=[];if(['communion-delivery','order-delivery'].includes(id))branches.push({text:'Admin offers this and the other faction’s delivery in the same conversation; the player picks one first, and Iris offers the other afterwards.',source:'void-runner/faction-scenes.js (design docs 05, 06)'});",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-trees.js",
-      "line": 150,
+      "line": 157,
       "text": "if(['legal-run','illegal-run'].includes(id))branches.push({text:'Rook offers the legal run first and the illegal run after it, at the Meridian bar.',source:'void-runner/scenes.js'});",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-trees.js",
-      "line": 154,
+      "line": 161,
       "text": "ending:{text:ending,next:[],branches},unlocks,order:i,server:'registry:'+id};};",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-trees.js",
-      "line": 168,
+      "line": 175,
       "text": "const dlg=src.story&&src.story.dialogue&&src.story.dialogue.mara_workshop_intro,gt=all.get('ground-training');",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-trees.js",
-      "line": 175,
+      "line": 182,
       "text": "ending:{text:'Ends on arrival at '+place(c.destination)+' (a flown contract).',next:[],branches:[]},unlocks:[...(Number(c.reward)>0?[{kind:'credits',id:'credits',amount:Number(c.reward),when:'complete',name:c.reward+' credits',source}]:[]),...(c.requires===undefined?[]:[])],order:i,server:tree==='campaign'?null:null};};",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-trees.js",
-      "line": 183,
+      "line": 190,
       "text": "if(MK&&MK.MISSION){const M=MK.MISSION,npc=M.npc,dl=(MK.DIALOGUE||{})[(String((M.dialogue||[])[0]||'').split('.')[0])]||{},said=((dl.greeting)||[]).map(t=>line(npc,t,{kind:'inline',source:'void-runner/milked.js',editable:'local',scene:'Eva’s greeting at reception'}));",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-trees.js",
-      "line": 186,
+      "line": 193,
       "text": "scenes:[{title:'Eva’s greeting at reception',slot:'reception',source:'void-runner/milked.js',doc:null,lock:'',partial:false,lines:said}],ending:{text:'Ends at Milked reception with Eva.',next:[],branches:[]},unlocks:[],order:0,server:null,inactive:true};",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-trees.js",
-      "line": 189,
+      "line": 196,
       "text": "for(const [who,d] of Object.entries(MK.DIALOGUE||{})){const id=(MK.MODELS&&MK.MODELS[who]&&MK.MODELS[who].id)||who;for(const t of d.greeting||[])extraLines.push(line(id,t,{kind:'outside',source:'void-runner/milked.js',editable:'local',group:'Greetings, idle and “come back later” lines'}));}}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-trees.js",
-      "line": 197,
+      "line": 204,
       "text": "lines:[...(o.say||[]).map((l,k)=>line(l.who||(o.kind==='photo'?m.giver:o.npc||m.giver),l.text||'',{key:'tree:'+m.id+'/'+o.id+'/say/'+k,kind:'tree',editable:'tree',source:'your new tree (draft)',needsVoice:true})),",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-trees.js",
-      "line": 203,
+      "line": 210,
       "text": "ending:{text:e.npc?'Ends when the player hands in to '+gname(e.npc)+(e.place?' at '+((G_().PLACE.get(e.place)||{}).name||e.place):''):'Ends when its last step is done',next:ot.missions[i+1]?[ot.missions[i+1].id]:[],branches:(m.choices||[]).map(c=>({text:'Choice: '+(c.label||'(no text)')+(c.next?' → '+c.next:' → not decided'),draftOnly:true}))},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-trees.js",
-      "line": 207,
+      "line": 214,
       "text": "missions:src.serverDrafts.map((d,i)=>({key:'server:'+d.id,id:d.id,tree:'draft-server',engine:'server',title:d.title||d.id,type:d.kind||'draft',description:'Private server draft r'+(d.revision||0)+'.',giver:'',giverName:'',credits:0,steps:[],offer:[],scenes:[],ending:{text:'',next:[],branches:[]},unlocks:[],order:i,server:null}))});",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-trees.js",
-      "line": 219,
+      "line": 226,
       "text": "/* \"All lines for <NPC>\": every line a character speaks, in missions (by tree, mission, step and scene) and outside missions (both voice manifests: greetings, idle remarks,",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-trees.js",
-      "line": 230,
+      "line": 237,
       "text": "l.group=/companion/.test(src2)?'VR companion talk':/district-people/.test(src2)?'Rules and remarks in the District':/prologue|world-integration|scenes\\.js|hangar/.test(src2)?'Greetings, idle and “come back later” lines':'Other lines';get(who).outside.push(l);}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-trees.js",
-      "line": 239,
+      "line": 246,
       "text": "for(const [ref,e] of Object.entries(edits||{})){const l=index.get(ref);if(!l){out.push({level:'error',text:'A changed line no longer exists in the game: '+ref.slice(0,60)});continue;}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-trees.js",
-      "line": 240,
+      "line": 247,
       "text": "const to=e&&e.to;if(typeof to!=='string'||!to.trim()||to.length>500||TAG.test(to)){out.push({level:'error',text:'“'+l.text.slice(0,40)+'…”: a line must be plain text, 500 characters at most.'});continue;}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-trees.js",
-      "line": 241,
+      "line": 248,
       "text": "if(l.locked&&!e.unlocked)out.push({level:'error',text:'“'+l.text.slice(0,40)+'…” is '+l.lock+'. Unlock it first to change your own script.'});",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-trees.js",
-      "line": 242,
+      "line": 249,
       "text": "if(l.recorded&&to!==l.text)out.push({level:'warn',text:'“'+to.slice(0,40)+'…”: voice clip out of date. Text only until re-voiced.'});",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-trees.js",
-      "line": 243,
+      "line": 250,
       "text": "if(l.adapter==='code-change'&&to!==l.text)out.push({level:'warn',text:'“'+to.slice(0,40)+'…”: can be edited after the next update (needs a code change). Saved as a draft and exported for Claude or Codex.'});}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-trees.js",
-      "line": 273,
+      "line": 280,
       "text": "const out=[],e=(t)=>out.push({level:'error',text:t}),w=(t)=>out.push({level:'warn',text:t}),TAG=/<[^>]*>/;",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-trees.js",
-      "line": 290,
+      "line": 297,
       "text": "const blank=who=>({who:who||'',text:''});",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-trees.js",
-      "line": 295,
+      "line": 302,
       "text": "const m={id,title:'',type:'side',giver:giver||'',description:'',rewards:0,seq:0,offer:[blank(giver)],objectives:[],ending:{npc:'',place:'',label:'',say:[]},choices:[],unlocks:[]};addStep(m);tree.missions.push(m);return m;}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-trees.js",
-      "line": 296,
+      "line": 303,
       "text": "function addStep(m,{kind='talk'}={}){m.seq=(m.seq||0)+1;let id='step-'+m.seq;while(m.objectives.some(o=>o.id===id)){m.seq++;id='step-'+m.seq;}const o={id,label:'',kind,npc:'',place:'',item:'',say:[blank('')],early:[]};m.objectives.push(o);return o;}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-trees.js",
-      "line": 308,
+      "line": 315,
       "text": "const line=l=>({who:l.who==='player'?'You':l.who,text:String(l.text||'').slice(0,500)});",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-trees.js",
-      "line": 310,
+      "line": 317,
       "text": "m.objectives=[];m.seq=0;for(const st of bm.steps||[]){const o=addStep(m);const npc=st.interaction&&TARGETS[st.interaction];o.label=String(st.label||'').slice(0,500);o.kind='talk';o.npc=npc&&known(npc)?npc:'';o.say=(st.lines||[]).map(line);o.early=(st.early||[]).map(line);if(!o.say.length)o.say=[blank('')];}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-trees.js",
-      "line": 337,
+      "line": 344,
       "text": "const empty=[...m.offer,...m.objectives.flatMap(o=>[...(o.say||[]),...(o.early||[]),...(o.wrong||[])]),...(m.ending.say||[])].filter(l=>!String(l.text||'').trim()).length;if(empty)add('warn',w,empty+' empty line(s): placeholders, not spoken. Write the lines yourself.');",
       "kind": "source-reference"
     },
@@ -96631,8 +96721,14 @@
     },
     {
       "source": "void-runner/npc-made.js",
-      "line": 528,
-      "text": "VoidInteractions.register(ACTION,({item}={})=>{const id=item&&item.character;nameCards();const contextual=root.VoidNPCServices?.conversation?.(id);talk('',(contextual?[contextual]:conversationLines(chars()[id])).map(text=>({who:id,text})),()=>{try{resumeWalking();}catch{}},'CLOSE');});},300);",
+      "line": 532,
+      "text": "const contextual=root.VoidNPCServices?.conversation?.(id);",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/npc-made.js",
+      "line": 533,
+      "text": "talk('',(contextual?[contextual]:conversationLines(chars()[id])).map(text=>({who:id,text})),()=>{try{resumeWalking();}catch{}},'CLOSE');",
       "kind": "source-reference"
     },
     {
@@ -97401,6 +97497,96 @@
       "source": "void-runner/rook-cargo-jobs.js",
       "line": 58,
       "text": "(Checked against the code before approval: the coordinates line no longer says \"landing pads\" or \"anywhere\": the coordinates are stations and planets",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/sable-volt.js",
+      "line": 1,
+      "text": "/* Optional social dialogue for Sable Volt, the Old Town resident. */",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/sable-volt.js",
+      "line": 5,
+      "text": "\"greeting\": [",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/sable-volt.js",
+      "line": 55,
+      "text": "\"I trust Admin. That's not something I say about many people around here.\",",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/sable-volt.js",
+      "line": 56,
+      "text": "\"He's always got something interesting to say, even when you didn't ask.\",",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/sable-volt.js",
+      "line": 66,
+      "text": "\"It's nice having a conversation that doesn't involve buying something.\",",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/sable-volt.js",
+      "line": 71,
+      "text": "\"Sometimes a decent conversation is all you need.\",",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/sable-volt.js",
+      "line": 73,
+      "text": "\"Come say hello whenever you see me. I don't mind.\"",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/sable-volt.js",
+      "line": 81,
+      "text": "\"Careful. I might start looking forward to these little conversations.\",",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/sable-volt.js",
+      "line": 100,
+      "text": "\"If you asked me out, I probably wouldn't say no.\",",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/sable-volt.js",
+      "line": 142,
+      "text": "const groups={greeting:'Initial greetings',...topics,flirt:'Subtle flirting',bold:'Bolder flirting',",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/sable-volt.js",
+      "line": 143,
+      "text": "compliment:'Receiving a compliment',goodbye:'Farewells',flirtyGoodbye:'Farewells after flirting'};",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/sable-volt.js",
+      "line": 158,
+      "text": "flags.sableHello=count?nextLine(flags,'greeting'):socialLines.greeting[2];",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/sable-volt.js",
+      "line": 167,
+      "text": "if(topic==='greeting'&&flags.sableConversations>1)lines=lines.filter(text=>!text.includes(\"properly met\"));",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/sable-volt.js",
+      "line": 179,
+      "text": "const original={who:'sable-volt',text};",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/sable-volt.js",
+      "line": 206,
+      "text": "choices.push({label:'Say goodbye.',leave:true,run:goodbye});",
       "kind": "source-reference"
     },
     {
@@ -99701,7 +99887,7 @@
     "void-runner/avatar-preview.js": "49fc0fd31a95e4d8a78968688a50a299381779839aadbc9aabe3f253a48db052",
     "void-runner/babylon-integration.js": "9a8c49f9aaadfc54b3345da7a287e83a137f3b4c1d1aba640cb28cbf3830972b",
     "void-runner/babylon-renderer.js": "37f8948c437715f096ae930b54449055ab853f83a58b9de2ce8a9ccb040aa76d",
-    "void-runner/balance-data.js": "78e49f9fdb352f7d3ede4c3992299eb1ab841af5264ae9b1d2fe596aaa4a14d7",
+    "void-runner/balance-data.js": "2f92cafe6bdf62cf65a60f85956a8085c14ae1c8ec68c70effeb0faf74285e0b",
     "void-runner/balance.js": "5242a74a3d861c5b434054a5256c566edee636f8b12782e931c1ed661b8c5b3c",
     "void-runner/beginner-integration.js": "dc9e0807b340fb5e91e14ed5f84a0ff36469e318447ef67a0d700f0c42c18a19",
     "void-runner/beginner.js": "b7a0e7b500706d75256d9703a46ea22b701094cf585ae0bc45222cf39dacf3e1",
@@ -99756,12 +99942,12 @@
     "void-runner/cult-room-editor.js": "9b23ec2070f4f29563f029af14e960326abacd20403bf53842c86af8535be865",
     "void-runner/cult-room.js": "e4c485f0586d02c2aae26b5bfb4940f4e8abc434726aa42e9044734565431a1c",
     "void-runner/dax-editor-routine.js": "ce31c0bf0e171782e5c1e6cfb3e550f8109899eb347c995222e5666ff2fdf2a7",
-    "void-runner/dax.js": "37de2e4c8bcfc0f1b2ef43e1528f1db91b48aab2affbb8dffdd8d23dae254c1a",
+    "void-runner/dax.js": "e1b61467f282c1f492fc97ed12e418c45e3af9bfaca26b634362820917447bbf",
     "void-runner/departure-art.js": "3e461d2b650ad6fdc202ec9166b87ec99d272ddf9110dd1f51c313c90fba831a",
     "void-runner/derelict-station.js": "fef89722c796bc18545313d6b37ba76c69ee0abac739fcee15c6da11756b9539",
     "void-runner/dev-studios.js": "d20cb566e6c14a03770e889c2dd908016d263491d75831cf34204c5f3bfc10b0",
     "void-runner/dev-test.js": "f3a55dd79ee95dc45990cc52c2041cc7c1659f4fa3318261ed92c4719e92e273",
-    "void-runner/dev-tools.js": "28dd28cbf7145f381250dbef3a11caf9ca55d4c01be5d429c10519b0498b8b6d",
+    "void-runner/dev-tools.js": "4bbbf1ccca85329c16bd26dc0d8c18b06d4978092388aae165648bc8d31782cf",
     "void-runner/device-camera.js": "5e2680987c125b06983fe037095b3c63c773d4d28acc754b26d743779e264019",
     "void-runner/device-gallery.js": "221abd30684d44a0f30ec913c48f3b87a90bfeef9674536bd95f6107a8649764",
     "void-runner/device-gate.js": "69755eb313451dfdc5b9079e21610d4d6283c3142336aa345edd2733e8f07598",
@@ -99831,7 +100017,7 @@
     "void-runner/item-catalog-editor.js": "e205a69c12971d130d7cfec31e2cb8b413c0f9f3967522b4044431714d830180",
     "void-runner/kestrel-model.js": "99b735c7ee25b73896fc227936e9842495bed3373e4425d4c07d6a3774d0936d",
     "void-runner/keymap.js": "1b238b52482147a86ef7cc85c09166d4502c07c576699552268d831ee9115d22",
-    "void-runner/live-content.js": "b86c998de60b15c2a75b1437c9e5759ff1d788767bdddef1d477992df4f9f170",
+    "void-runner/live-content.js": "4a0d08aacecfd9c57155c9e27b8d81f2316c3b8b6e9ce75953eda1ec3c8671b4",
     "void-runner/loading.js": "3b1ce003609f717d0bb8bc7f75ed29408007bea0fdeb582fee24247e50440d94",
     "void-runner/local-progress.js": "a277ca2a7f3c54df324fbbb99052281699e10eebae4a81ffd38c362d0ad753d8",
     "void-runner/low-quay-city.js": "4c1e0113ad0543214492300fe5d8583891d8d9853b641d472814bcc7b119fc99",
@@ -99857,14 +100043,14 @@
     "void-runner/mission-blocks.js": "1af9c0a679b9b1503b92760f1110decd16cf68f5719cabfa320bbab98d94364a",
     "void-runner/mission-content.js": "a5562f3d528ea869db8ac879189b924c060ade16ba61adc5174e2ae5ffe27272",
     "void-runner/mission-editor-guide.js": "9e04141f7f9c444414cbdc9846be4940344aca0d7ca2e236ba81a67cbe19d1cf",
-    "void-runner/mission-editor.js": "5d846468771f65099fca0e8ab901ddf74230539e8f0341cb1bdb7147359c7676",
+    "void-runner/mission-editor.js": "535b095dffd6d59cb08d4f4a3e116edd7f303452d23c238a25b2aecb91d0a085",
     "void-runner/mission-givers.js": "15189e0fb0dd2e318dd798c1b7ccf066966f5907c36c4a87e6e8d0270bb50ada",
     "void-runner/mission-guide.js": "90714380827669857d12fa751183a939ce10430ae67c13f452bb02bd300a9be3",
     "void-runner/mission-log.js": "4d6fb498b6ebb3777c5cd5807c6ee293b82a61403ff51206cb261e0658dbc936",
     "void-runner/mission-mechanics-editor.js": "ca872c075a00aec311a79f23c56d78966bee0c9e7c3a8b9a2d0e0b45cc7eb458",
     "void-runner/mission-mechanics-game.js": "8f25dea5b61e6df56d3217f71fd712926900fe116a3dd0a653fe4993df2623f0",
     "void-runner/mission-mechanics.js": "490404ac68cb920dfe5a1fc217b16fefaa7ab007c26b4367ee60feb3ab9fff82",
-    "void-runner/mission-trees.js": "b8c87c7a2e386c94bf1fed1a6cf04d8674fc301a0db672688c0af2fd2cfb2adc",
+    "void-runner/mission-trees.js": "c0a14e7ace420835e494c87b4e8bdb9fc59b74e9253698d6e28332f3efb92816",
     "void-runner/model-registry.js": "26f0e1beb4940d86a5b0e88aeb378b15ddf9aca58ffce37733364a22af15688e",
     "void-runner/module-build.js": "c4ff4cc618cc50e4d1036310169d540c1915cbc164c3f4b439d1b28f87b61564",
     "void-runner/module-editor.js": "7d4fd3cc5e8c56483f203b07936590363c728803a2f32c01b0eed40776251794",
@@ -99916,7 +100102,7 @@
     "void-runner/npc-lip-sync.js": "a5e4958312bd6ca9ce2d3de59ab275d5b18eb49768737e193bf5f2b8f6757862",
     "void-runner/npc-look.js": "6f36b57965fb11d7065afc140730389fe87b8592ccdf237e898153f801ca8aca",
     "void-runner/npc-looks.js": "733033d838fddc6a7fcc448619b1c3829fae46fa3465007796406145f494ddc6",
-    "void-runner/npc-made.js": "ab98af1caa240338c45a80b9af4c8e6ac86ee3c9a2ffcf2b176994b5ef65d510",
+    "void-runner/npc-made.js": "728571b898c2da07ee4ded63f50b0afe4aa622e165031a313cfa67eac7216530",
     "void-runner/npc-map.js": "6e5e33b47b1b088f43f414c02ac38fe5f5c61d136e1d6efc1573c46ba2c62368",
     "void-runner/npc-paths.js": "641e022f4001fa1eb70bfd362c59cb983fb01ce6a01a94174934e6dec5169519",
     "void-runner/npc-preview.js": "09e42df9a74f8f733ce539447f17f04d84fe2d9f723b4b203923e974f7516761",
@@ -99969,6 +100155,7 @@
     "void-runner/rook-cargo-gen.js": "b6358f40ce2edc114354779615409ac917dcdd989c57231399029a1f8fdaeea6",
     "void-runner/rook-cargo-jobs.js": "b6bc48c908815af061c0d32a1c29f981f8fbe9397ff2f5d4de74e10830b4ee5e",
     "void-runner/room-acoustics.js": "473889360140f11fdb0b81f5aa7c48e8d2c50cbe36415eec185afea7eed26866",
+    "void-runner/sable-volt.js": "ed0187e351d8b83dad3d1e4f1180f36a7da7f8d3a68df2dc64aaedc8cfb0a121",
     "void-runner/scenes.js": "fd9df2d609a585205c44058453a2a35e6404663f3531ca043c3b2af1e634cc79",
     "void-runner/sensor-integration.js": "79970caad36a38e5fc552d4be43d7a4916d3dc273e8ba4f5f3a5214c22c673cb",
     "void-runner/sensors.js": "da2b6dc9c79cede5d52b7349e01b21ec11af02a2b8d614cd1a054c3873964f37",
@@ -100018,7 +100205,7 @@
     "void-runner/vesper-visuals.js": "4843fb84e033b55247464c6e255b7ef2c08b35cb4e3218149c72e36c2a6e00d1",
     "void-runner/vesper-world.js": "ec9e3939b4facd150b5235cc69d00161c9c1c698388c4782f35cefa64d074b6d",
     "void-runner/vesper.js": "7ba61da7ff678896d3ab4a162cbbcc9e51b4bb452d8d58c97382979c600123a1",
-    "void-runner/voice-clips.js": "0ab8c4b19fce838dce25f0d31309ee9a37bea14d05c287a38756f9ef0ada4cf4",
+    "void-runner/voice-clips.js": "d43384436ee59005a76815ecf2479f093f64ed23d58ec4ecc122ed0cd0e65ed7",
     "void-runner/voice-imports.js": "270cf41bdb485708de9886fa5d455a6b2e09df84e3a5d168aabc8c4c4acf7cc1",
     "void-runner/voice-provider.js": "8a1cd10de8ea7160bbeafe0853204b996fff4e1d6a8e5dbf654a60f132a319ef",
     "void-runner/vr-combat.js": "cb3efeecb5aa2e84d49c1590b4bc916e2bf9e4ddb7194c97ef07b400b80d24d0",

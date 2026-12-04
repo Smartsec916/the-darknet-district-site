@@ -6,6 +6,27 @@ function sources(extra={}){fresh();return {missions:require(R('void-runner/missi
  registry:JSON.parse(fs.readFileSync(R('tools/audio/npc-voice-registry.json'),'utf8')),manifest:JSON.parse(fs.readFileSync(R('void-runner/assets/audio/voice/manifest.json'),'utf8')),files:Object.fromEntries(T.FILES.map(f=>[f,fs.readFileSync(R(f),'utf8')])),
  extraManifest:JSON.parse(fs.readFileSync(R('void-runner/assets/audio/voice/extra/manifest.json'),'utf8')),milked:require(R('void-runner/milked.js')),modules:require(R('void-runner/progression.js')).modules,ships:require(R('void-runner/ships.js')).ships,locations:require(R('void-runner/universe.js')).locations,stores:S.STORES,...extra};}
 
+test('Dax social lines are editable outside missions under her chosen ElevenLabs voice',()=>{
+ const dax=require(R('void-runner/dax.js'));
+ const engines=require(R('tools/audio/revoice-engines.json')).characters;
+ const {npcs}=T.build(sources({dax,engines}));
+ const npc=npcs.find(n=>n.id==='dax');
+ const lines=npc.outside.filter(l=>l.source==='void-runner/dax.js');
+ assert.equal(lines.length,72);
+ assert.deepEqual(new Set(lines.map(l=>l.text)),new Set(Object.values(dax.socialLines).flat()));
+ assert.equal(new Set(lines.map(l=>l.group)).size,8);
+ assert.ok(lines.every(l=>l.adapter==='talk'&&l.engine.voiceId===engines.dax.voiceId));
+});
+
+test('the editor lists Sable Volt’s entire social dialogue under her existing resident identity',()=>{
+ const sable=require(R('void-runner/sable-volt.js')),src=sources({sable});
+ const npc=T.build(src).npcs.find(n=>n.id==='sable-volt');
+ const lines=npc.outside.filter(l=>l.source==='void-runner/sable-volt.js');
+ assert.equal(lines.length,110);
+ assert.deepEqual(new Set(lines.map(l=>l.text)),new Set(Object.values(sable.socialLines).flat()));
+ assert.ok(lines.every(l=>l.adapter==='talk'&&l.engine.voice===src.registry.npcs['sable-volt'].voice));
+});
+
 test('every mission tree in the game data is listed, with its status, and no registry, contract or chapter mission is missing',()=>{
  const src=sources(),out=T.build(src),ids=out.trees.map(t=>t.id);
  assert.deepEqual(ids,['beginner','vesper-opening','sealed-cargo','communion','natural-order','rook-contracts','chapter-belt','chapter-lockdown','chapter-gate','district-drafts']);
