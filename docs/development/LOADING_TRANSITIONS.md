@@ -5,7 +5,7 @@ The owner asked for loading screens to be hidden "so they aren't noticeable by t
 ## The shared change: the transition veil (`void-runner/transition-veil.js`)
 
 - **Before**: when the game moved from a place the player was in to another one that had to load, it showed the "PREPARING ENVIRONMENT" card (non-silent loads, boarding a ship) over the city backdrop, or a frozen or cut frame (silent loads), then cut to the new place.
-- **Now**: the last picture the player saw stays on screen, unchanged and with no card, and when the new place is ready it **crossfades** (0.55 s) into it. The picture is a copy of the game's own canvas, refreshed every three frames while the player is in a place. It is the frame from just before the load.
+- **Now**: the last picture the player saw stays on screen, unchanged and with no card, and when the new place is ready it **crossfades** (0.55 s) into it. The game copies its canvas once, immediately before drawing the first loading frame. Ordinary play performs no veil copies.
 - **Slow loads**: after 6 s the card (its status line and **CANCEL PREPARATION**) appears over the held picture, which is dimmed. Nobody is left on a frozen frame without knowing why, and cancel stays available.
 - **Failures**: a failed load ends 'preparing', so its "LOCATION UNAVAILABLE" card shows as before.
 - **Never over a transition that already presents itself**: door views, the tunnels' and modules' door fades, the District vestibule, the Milked entrance, the gate walks, the planet landing sequence, the road taxi. The veil checks for their elements and stays out of their way (`OWN`).
