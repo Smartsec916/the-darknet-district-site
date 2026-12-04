@@ -1443,9 +1443,10 @@
   const result=await root.VoidDevTest.session({kind:'encounter',banner:graph.name,leave:'Return to Editor',
    build(){const s=C.startDistrictCampaign(C.fresh());s.story.flags.podWakePending=false;s.story.flags.districtBadge=true;s.location=location;if(location==='low-quay'){s.universe.freeTravel=true;s.universe.currentSystem='stale';}return s;},
    async enter(){
-    await enterWalking(scene,{silent:true,quarter:at.quarter,spawn:[at.x,1.7,at.z],yaw:at.yaw});
-    if(typeof walker!=='undefined'&&walker)walker.pitch=at.pitch||0;
-    begin(graph,start,true,undefined,preview).catch(e=>{if(e.name!=='AbortError')announce(e.message);});
+    await enterWalking(scene,{quarter:at.quarter,spawn:[at.x,1.7,at.z],yaw:at.yaw,onEntered(){
+     walker.pitch=at.pitch||0;
+     begin(graph,start,true,undefined,preview).catch(e=>{if(e.name!=='AbortError')announce(e.message);});
+    }});
    }});
   if(result.error||result.problem)throw Error(result.error||result.problem);
   const bar=document.getElementById('dev-test-banner');

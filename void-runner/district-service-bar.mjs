@@ -1,8 +1,7 @@
 // The parent owns the installation, including a load that finishes after the player leaves.
 export async function mountBar(B, scene, parent, venue, x, y, z) {
   if (parent.isDisposed() || scene.isDisposed) return;
-  const base = new URL('./assets/models/bars/', import.meta.url).href;
-  const container = await B.SceneLoader.LoadAssetContainerAsync(base, venue + '.glb', scene);
+  const container = await globalThis.VoidAssets.loadContainer({src: 'assets/models/bars/' + venue + '.glb'}, scene);
   if (parent.isDisposed() || scene.isDisposed) { container.dispose(); return; }
   const anchor = new B.TransformNode(venue + '-service-counter', scene);
   anchor.parent = parent;

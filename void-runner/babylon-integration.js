@@ -254,6 +254,7 @@ async function enterWalking(id, options = {}) {
     try { const f = (def.apartment || def.underground) && !state.story?.flags?.podWakePending ? VoidExplorer.free(walker.x, walker.z, def) : {moved: false}; if (f.moved) { console.warn('[walk] arrival point inside a solid, moved ' + f.distance.toFixed(1) + ' m', id, options.spawn || def.spawn); walker.x = f.x; walker.z = f.z; } } catch {}
     resumeWalking();
     VoidAudio.event('door');
+    options.onEntered?.();
   } catch (error) {
     if(token!==preparationGeneration)return;
     if(options.signal?.aborted||options.transferOwnsFailure)throw error;
