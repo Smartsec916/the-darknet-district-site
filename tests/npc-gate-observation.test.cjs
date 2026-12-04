@@ -1026,3 +1026,52 @@ for(const loss of ['mission','generation','session','source replacement','player
   assert.ok(!w.calls.includes('exchange')&&!w.calls.includes('save'));
  });
 }
+
+test('source reservation: exact one-use proof pauses only the original physical retreat',()=>{
+ const f=completedScopedEvidence(),w=f.w,c=w.ctl,e=f.events[0];
+ assert.equal(c.reserveActorSourceEvidence({},e),null);
+ assert.equal(c.reserveActorSourceEvidence(f.token,{...e}),null);
+ assert.equal(c.reserveActorSourceEvidence(f.token,e),e);
+ assert.equal(c.takeActorSourceEvidence(f.token,e),null);
+ assert.equal(c.reserveActorSourceEvidence(f.token,e),null);
+ assert.equal(c.actorSourceReservationCurrent(f.token,e),true);
+ assert.equal(c.actorSourceReservationCurrent({},e),false);
+ const door=w.doors.list.find(s=>s.id===L.doors[entry].id),solid=w.loc.solids.find(s=>s.id===door.id);
+ door.open=.9;solid.open=true;
+ assert.equal(c.actorRetreatStep('iris',f.node.position,.08,2)?.clip,'idle');
+ assert.equal(c.actorGatePinned('iris',f.node),true);
+ assert.equal(c.releaseActorGateClaim({}),false);
+ assert.equal(c.releaseActorGateClaim(f.token),true);
+ assert.equal(c.actorSourceReservationCurrent(f.token,e),false);
+ assert.equal(c.actorRetreatStep('iris',f.node.position,.08,2)?.clip,'walk');
+ assert.equal(c.actorGatePinned('iris',f.node),true);
+ assert.ok(!w.calls.includes('exchange')&&!w.calls.includes('save'));
+});
+for(const loss of ['timeout','mission','generation','player priority','actor replacement','controller replacement']){
+ test('source reservation: releases hold permanently on '+loss,()=>{
+  let allowed=true;const f=completedScopedEvidence(()=>allowed),w=f.w,c=w.ctl,e=f.events[0];
+  assert.equal(c.reserveActorSourceEvidence(f.token,e),e);
+  if(loss==='timeout')w.advance(15000);
+  if(loss==='mission')allowed=false;
+  if(loss==='generation')f.change({generation:4});
+  if(loss==='player priority')Object.assign(w.me,point(entry,from));
+  if(loss==='actor replacement')w.actors.set('iris',{...f.node});
+  if(loss==='controller replacement')w.replaceController({...w.g});
+  assert.equal(c.actorSourceReservationCurrent(f.token,e),false);
+  allowed=true;f.change({generation:3});Object.assign(w.me,{x:125,z:-75});w.actors.set('iris',f.node);w.replaceController(w.g);
+  assert.equal(c.actorSourceReservationCurrent(f.token,e),false);
+  assert.equal(c.reserveActorSourceEvidence(f.token,e),null);
+  assert.ok(!w.calls.includes('exchange')&&!w.calls.includes('save'));
+ });
+}
+test('source reservation: policy cannot reenter validation or independent physical retreat',()=>{
+ let hook=null;const f=completedScopedEvidence(()=>{hook?.();return true;}),w=f.w,c=w.ctl,e=f.events[0];
+ assert.equal(c.reserveActorSourceEvidence(f.token,e),e);
+ const door=w.doors.list.find(s=>s.id===L.doors[entry].id),solid=w.loc.solids.find(s=>s.id===door.id);
+ door.open=.9;solid.open=true;
+ hook=()=>{assert.equal(c.actorSourceReservationCurrent(f.token,e),false);assert.equal(c.actorRetreatStep('iris',f.node.position,.08,2)?.clip,'idle');};
+ assert.equal(c.actorSourceReservationCurrent(f.token,e),true);
+ hook=()=>f.change({generation:4});
+ assert.equal(c.actorSourceReservationCurrent(f.token,e),false);
+ hook=null;f.change({generation:3});assert.equal(c.actorSourceReservationCurrent(f.token,e),false);
+});
