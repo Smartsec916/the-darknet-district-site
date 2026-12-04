@@ -28,7 +28,7 @@
   function leave(){stage=null;done();}
   function menu(r){stage='menu';root.talkChoice(r.lines,r.choices.map(c=>({label:c.label,leave:!!c.leave,run:c.leave?leave:()=>menu(chat.pick(c.id))})),'',{menu:true,cancel:leave});}
   function open(){autoOpened=true;menu(chat.open());}
-  function greet(){stage='greeting';talk('',chat.greet(),()=>{if(stage==='greeting')open();},'CONTINUE →','');}
+  function greet(){if(!state.story.flags.monkVisitedTeacher){state.story.flags.monkVisitedTeacher=true;save();}stage='greeting';talk('',chat.greet(),()=>{if(stage==='greeting')open();},'CONTINUE →','');}
   // The greeting window closes by itself if the player turns away from him; it never takes the keys or the mouse back while they walk.
   function quietClose(){stage=null;try{speech=null;root.VoidAudio?.cancel();screen.classList.add('hidden');screen.classList.remove('conversation-live');document.getElementById('conversation-restore')?.setAttribute('hidden','');}catch{}}
   setInterval(()=>{

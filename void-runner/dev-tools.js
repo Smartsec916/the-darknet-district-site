@@ -1,6 +1,18 @@
 /* UI visibility is not authorization: every private read/write is verified by the API. */
 // What each balance value does, in plain words, grouped as the game uses them (the owner, 2026-10-24).
 const balanceHelp={
+ 'Wandering monk invitations':{
+  monkInviteReturning:['Include lines for players who have visited Zen Zephyr','0 disables this option. 1 enables it.'],
+  monkInviteGesture:['Play the existing talk gesture during an invitation','0 disables this option. 1 enables it.'],
+  monkInviteStop:['Pause and face the player','0 disables this option. 1 enables it.'],
+  monkInviteWeary:['Include lines for injured players','0 disables this option. 1 enables it.'],
+  monkInviteMarker:['Offer to mark the East Gate taxi stop','0 disables this option. 1 enables it.'],
+  monkInviteRange:['Monk invitation range · m','Distance at which a passing monk may acknowledge the player.'],
+  monkInviteFirst:['First monk invitation · %','Chance on the first approach.'],
+  monkInviteRepeat:['Repeat monk invitation · %','Chance on later approaches.'],
+  monkInviteIndividual:['Individual monk cooldown · s','Wait before the same monk may invite this player again.'],
+  monkInviteShared:['Shared monk cooldown · s','Wait before another monk may invite this player.'],
+ },
  'Sable Volt conversations':{
   sableFlirt1:['First conversation · %','Chance that Sable flirts the first time you speak.'],
   sableFlirt2:['Conversations 2–3 · %','Chance of flirting on the second and third conversations.'],

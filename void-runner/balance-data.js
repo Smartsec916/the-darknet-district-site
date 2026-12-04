@@ -1,5 +1,15 @@
 /* Shared by the browser and Python API. Edit this JSON object to tune defaults and limits. */
 globalThis.VoidBalanceSpec = {
+  "monkInviteReturning":{"value":1,"min":0,"max":1},
+  "monkInviteGesture":{"value":0,"min":0,"max":1},
+  "monkInviteStop":{"value":1,"min":0,"max":1},
+  "monkInviteWeary":{"value":1,"min":0,"max":1},
+  "monkInviteMarker":{"value":1,"min":0,"max":1},
+  "monkInviteRange":{"value":2.5,"min":0.5,"max":6},
+  "monkInviteFirst":{"value":60,"min":0,"max":100},
+  "monkInviteRepeat":{"value":25,"min":0,"max":100},
+  "monkInviteIndividual":{"value":300,"min":0,"max":3600},
+  "monkInviteShared":{"value":120,"min":0,"max":3600},
   "sableFlirt1": {"value":10,"min":0,"max":100},
   "sableFlirt2": {"value":20,"min":0,"max":100},
   "sableFlirt4": {"value":35,"min":0,"max":100},

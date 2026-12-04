@@ -12,6 +12,42 @@ function channels(t){
  const name=fold(t.name);
  return Object.entries(presets).filter(([,aliases])=>aliases.some(s=>name===fold(s))).map(([id])=>id);
 }
+// Rest-pose lip centres on the three street meshes, in mesh-local metres.
+// Each speaker owns its targets. Silent clones continue sharing their base geometry.
+const monkMouths={grey:[0,1.556,.114],tech:[.006,1.581,.125],elder:[-.010,1.515,.140]};
+function prepareMonkFace(node){
+ const B=root.BABYLON;
+ for(const mesh of node.getChildMeshes()){
+  const fit=monkMouths[/npc-monk-(grey|tech|elder)_char1/.exec(mesh.name)?.[1]];
+  if(!fit||mesh.morphTargetManager)continue;
+  const rest=mesh.getVerticesData(B.VertexBuffer.PositionKind);
+  if(!rest)continue;
+  const [cx,cy,cz]=fit,vertices=[];
+  for(let i=0;i<rest.length;i+=3){
+   const x=rest[i]-cx,y=rest[i+1]-cy,z=rest[i+2]-cz;
+   const radial=1-(x/.044)**2-((y+.008)/.040)**2;
+   if(radial<=0||z<-.029)continue;
+   const weight=radial*radial*Math.min(1,(z+.029)/.012);
+   vertices.push({i,x,y,weight,lower:Math.max(0,Math.min(1,(.004-y)/.011))});
+  }
+  if(!vertices.length)continue;
+  const scene=mesh.getScene(),manager=new B.MorphTargetManager(scene);
+  const shapes={visemePP:[0,-.002,0],visemeSS:[.10,.003,0],visemeE:[.18,.007,0],
+   visemeaa:[.04,.018,-.002],visemeO:[-.24,.012,.005],visemeU:[-.35,.006,.009],
+   visemeFF:[.05,.002,.003],visemeL:[.07,.009,.001]};
+  for(const [name,[spread,gap,depth]] of Object.entries(shapes)){
+   const points=new Float32Array(rest);
+   for(const {i,x,weight,lower} of vertices){
+    points[i]+=weight*x*spread;
+    points[i+1]+=weight*gap*(.15-1.15*lower);
+    points[i+2]+=weight*depth;
+   }
+   const target=new B.MorphTarget(name,0,scene);target.setPositions(points);manager.addTarget(target);
+  }
+  mesh.morphTargetManager=manager;
+  mesh.onDisposeObservable.addOnce(()=>manager.dispose());
+ }
+}
 function inspect(node){
  const meshes=node?.getChildMeshes?.()||[],targets=[],blinks=[],bones=new Map(),seen=new Set();
  for(const m of meshes){
@@ -118,7 +154,10 @@ function start({node,speaker,hash,source,at,original=true,imported=false}){
    const sequence=root.VoidImportedSpeech?.sequence(key)||await root.VoidVoiceImports?.publishedTiming?.(key);
    if(sequence)prepared=root.VoidImportedSpeech?.track(sequence,source.buffer.duration);
   }
-  if(!stopped&&prepared&&!node.isDisposed())release=animate(node,prepared,()=>source.context.currentTime-at,preferences(speaker));
+  if(!stopped&&prepared&&!node.isDisposed()){
+   if(speaker==='wandering-monk')prepareMonkFace(node);
+   release=animate(node,prepared,()=>source.context.currentTime-at,preferences(speaker));
+  }
  }).catch(()=>{stop();});
  return stop;
 }
