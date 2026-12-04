@@ -318,7 +318,7 @@ class MissionNumberTests(unittest.TestCase):
         return {'format': live.FORMAT, 'version': 1, 'trees': list(trees)}
 
     def test_shipped_ledger_and_main_storyline(self):
-        self.assertEqual(live.shipped_numbers(), {1: 'm001-awakening', 2: 'm002-eyes-on-the-street', 3: 'm003-corporate-connections', 4: 'm004-a-promising-investment', 5: 'm005-behind-closed-doors', 6: 'm006-hostile-takeover', 7: 'm007-the-house-always-wins', 8: 'm008-private-network', 9: 'm009-ghost-in-the-network', 10: 'm010-the-price-of-admission', 11: 'm011-leverage', 12: 'm012-first-cargo-delivery', 13: 'm013-west-quay-delivery'})  # 004-012: the owner's Awakening continuation and the First Cargo Delivery (20 Nov 2026)
+        self.assertEqual(live.shipped_numbers(), {1: 'm001-awakening', 2: 'm002-eyes-on-the-street', 3: 'm003-corporate-connections', 4: 'm004-a-promising-investment', 5: 'm005-behind-closed-doors', 6: 'm006-hostile-takeover', 7: 'm007-the-house-always-wins', 8: 'm008-private-network', 9: 'm009-ghost-in-the-network', 10: 'm010-the-price-of-admission', 11: 'm011-leverage', 12: 'm012-first-cargo-delivery', 13: 'm013-west-quay-delivery', 14: 'm014-two-deliveries'})  # 004-012: the owner's Awakening continuation and the First Cargo Delivery (20 Nov 2026)
         self.assertEqual(live.check(self.mc(awakening())), [], 'Mission 001 as shipped is valid')
         self.assertTrue(live.check(self.mc(awakening(number=None))), 'a main storyline mission needs a number')
         self.assertTrue(live.check(self.mc(awakening(number=1000))))
@@ -358,7 +358,7 @@ class MissionNumberTests(unittest.TestCase):
         self.assertIn('never reused', ' '.join(again.json.get('problems', [again.json.get('error', '')])))
         ok = self.post('live-content/publish', {'expected': 1, 'content': self.mc(awakening(), side_tree('draft-b', 56))})
         self.assertEqual(ok.status_code, 200, ok.json)
-        self.assertEqual(self.get('developer/live-content').json['numbers'], {'1': 'm001-awakening', '2': 'm002-eyes-on-the-street', '3': 'm003-corporate-connections', '4': 'm004-a-promising-investment', '5': 'm005-behind-closed-doors', '6': 'm006-hostile-takeover', '7': 'm007-the-house-always-wins', '8': 'm008-private-network', '9': 'm009-ghost-in-the-network', '10': 'm010-the-price-of-admission', '11': 'm011-leverage', '12': 'm012-first-cargo-delivery', '13': 'm013-west-quay-delivery', '55': 'draft-a-m1', '56': 'draft-b-m1'})
+        self.assertEqual(self.get('developer/live-content').json['numbers'], {'1': 'm001-awakening', '2': 'm002-eyes-on-the-street', '3': 'm003-corporate-connections', '4': 'm004-a-promising-investment', '5': 'm005-behind-closed-doors', '6': 'm006-hostile-takeover', '7': 'm007-the-house-always-wins', '8': 'm008-private-network', '9': 'm009-ghost-in-the-network', '10': 'm010-the-price-of-admission', '11': 'm011-leverage', '12': 'm012-first-cargo-delivery', '13': 'm013-west-quay-delivery', '14': 'm014-two-deliveries', '55': 'draft-a-m1', '56': 'draft-b-m1'})
 
     def test_npc_only_publish_preserves_historical_conflicting_missions_and_ledger(self):
         original = self.mc(awakening(), side_tree('draft-a', 4), side_tree('draft-b', 8))
