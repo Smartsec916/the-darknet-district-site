@@ -5,6 +5,18 @@ const draft=require('../void-runner/chance-encounter-street-tacos.json');
 const manifest=require('../void-runner/assets/audio/voice/extra/manifest.json');
 const castVoices=require('../tools/audio/revoice-engines.json').characters;
 
+test('the four apartment position playlists resolve to their saved host and paired clips',()=>{
+ for(const host of ['sugar','spice'])for(const [i,label,hostClip,playerClip] of [[0,'Top','PgF','PgM'],[1,'Bottom','CowgirlF','CowgirlM']]){
+  const key=engine.positionSection(host,i),entry=engine.positionForSection(draft,key);
+  assert.equal(key,'pose_'+host+'_'+i);
+  assert.equal(entry.host,host);
+  const pose=entry.node.gathering.positions[entry.index];
+  assert.deepEqual([pose.name,pose.hostMotion,pose.playerMotion],[label,hostClip,playerClip]);
+  const line={id:key+'_01',speaker:host,text:'Timing check',delay:1.25};
+  assert.deepEqual(engine.dialogueSections({...draft,dialogue:[line]})[key],[line]);
+ }
+ assert.equal(engine.positionForSection(draft,'opening'),undefined);
+});
 test('Street Tacos ships the approved take for every caption and keeps delivery tags off screen',()=>{
  const files=require('node:fs');
  const path=require('node:path');

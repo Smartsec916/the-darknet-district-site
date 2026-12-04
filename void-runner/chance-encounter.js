@@ -6,11 +6,19 @@
   animation:'Animation',location:'Location and access',end:'Cleanup'
  });
 
+ function positionSection(host,index){return 'pose_'+host.replaceAll('-','_')+'_'+index;}
+ function positionForSection(graph,section){
+  if(!section?.startsWith('pose_'))return;
+  for(const node of graph.nodes||[])if(node.gathering)for(const host of Object.keys(node.gathering.hosts||{})){
+   const index=node.gathering.positions.findIndex((_,i)=>positionSection(host,i)===section);
+   if(index>=0)return {node,host,index};
+  }
+ }
  function dialogueSections(graph){
   const result={opening:[],remaining:[],wait:[],free:[],be_kade:[]};
   for(const node of Array.isArray(graph.nodes)?graph.nodes:[])if(Array.isArray(node?.gathering?.positions)){
    for(const actor of Object.keys(node.gathering.hosts||{})){
-    node.gathering.positions.forEach((_,i)=>{result['pose_'+actor.replaceAll('-','_')+'_'+i]=[];});
+    node.gathering.positions.forEach((_,i)=>{result[positionSection(actor,i)]=[];});
    }
   }
   let after=graph.decisionAfter==='before';
@@ -600,7 +608,7 @@
   }
   return copy;
  }
- const api={cherryWalkGraph,editCastExchanges,upgradeStreetTacos,kinds,startTriggers,isVisitTrigger,validate,spokenText,lineSeconds,timing,soundLists,soundProblems,previewSoundProblems,importedSoundHash,playSound,soundTimeline,withSounds,soundsFor,castLocations,matchesScene,castProblems,castAsset,castExchange,validAnimationSpeed,animationSpeedProblems,createRun,withWaitingDialogue,dialogueSections,playlist,playlistSegments,runPlaylist,completionOptions,branchPlaylist,isRepeat,chooseBranch};
+ const api={positionSection,positionForSection,cherryWalkGraph,editCastExchanges,upgradeStreetTacos,kinds,startTriggers,isVisitTrigger,validate,spokenText,lineSeconds,timing,soundLists,soundProblems,previewSoundProblems,importedSoundHash,playSound,soundTimeline,withSounds,soundsFor,castLocations,matchesScene,castProblems,castAsset,castExchange,validAnimationSpeed,animationSpeedProblems,createRun,withWaitingDialogue,dialogueSections,playlist,playlistSegments,runPlaylist,completionOptions,branchPlaylist,isRepeat,chooseBranch};
  if(typeof module!=='undefined'&&module.exports)module.exports=api;
  root.VoidChanceEncounter=api;
 })(globalThis);

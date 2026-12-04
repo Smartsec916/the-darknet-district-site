@@ -623,7 +623,7 @@
    }
    for(const node of g.nodes)if(node.gathering){
     for(const actor of g.cast.filter(actor=>Object.hasOwn(node.gathering.hosts,actor.id))){
-     node.gathering.positions.forEach((pos,i)=>poseOptions.set('pose_'+actor.id.replaceAll('-','_')+'_'+i,{actor,i,title:pos.name+' – '+actor.name}));
+     node.gathering.positions.forEach((pos,i)=>poseOptions.set(api.positionSection(actor.id,i),{actor,i,title:pos.name+' – '+actor.name}));
     }
     for(const [speaker,pools] of Object.entries(node.gathering.spectator?.playlists||{})){
      const actor=g.cast.find(a=>a.id===speaker)||{id:speaker,name:speaker};
@@ -647,6 +647,11 @@
      pick.dataset.actor=actor.id;pick.dataset.position=i;pick.setAttribute('aria-pressed',String(key===activePose));picker.append(pick);
     }
     const choice=poseOptions.get(activePose);
+    if(!choice.pools){
+     const pose=api.positionForSection(g,activePose),other=g.cast.filter(a=>a.id!==pose.host&&Object.hasOwn(pose.node.gathering.hosts,a.id));
+     poseEditor.append(element('p','Selected partner: '+choice.actor.name+(other.length?' · Watching: '+other.map(a=>a.name).join(', '):'')));
+     if(!tools.mobile)poseEditor.append(button('Play this position',()=>launch(g.start,{section:activePose})));
+    }
     if(choice.pools){
      const group=element('section');group.className='encounter-conversation encounter-pose';
      group.dataset.actor=choice.actor.id;group.setAttribute('aria-label',choice.title);
@@ -1491,7 +1496,7 @@
     exchangeField(n.gathering.introExchanges?'Shared private banter':'Switch position',n.gathering.positionExchanges,value=>{n.gathering.positionExchanges=value;});
     for(const actor of g.cast.filter(a=>Object.hasOwn(n.gathering.hosts,a.id))){
      n.gathering.positions.forEach((position,i)=>{
-      const key='pose_'+actor.id.replaceAll('-','_')+'_'+i;
+      const key=api.positionSection(actor.id,i);
       detail.append(button('Edit '+position.name+' – '+actor.name,()=>showPose(key,true)));
      });
     }

@@ -75,6 +75,13 @@ const seed = require('../void-runner/chance-encounter-seed.json');
     assert.match(await page.locator('audio').first().getAttribute('src'),/extra\/cherry\/cherry-/);
     for (const id of ['street-tacos','street-meat','no-strings']) {
       await picker.selectOption(id);
+      if(id==='street-tacos'){
+        for(const [actor,index] of [['sugar',0],['spice',1]]){
+          await page.locator('button.encounter-pose[data-actor="'+actor+'"][data-position="'+index+'"]').click();
+          await page.getByRole('button',{name:'Play this position',exact:true}).click();
+          assert.equal(await page.evaluate(()=>testPoint.section),'pose_'+actor+'_'+index);
+        }
+      }
       const graph = require(path.join(base,'chance-encounter-'+id+'.json'));
       assert.equal(await page.getByLabel('Encounter activation chance (%)',{exact:true}).inputValue(),String(graph.conditions.chance));
       if(id==='no-strings'){

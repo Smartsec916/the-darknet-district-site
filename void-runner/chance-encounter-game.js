@@ -1010,17 +1010,20 @@
    figure.bedMotions=true;
   }finally{bundle.dispose();}
  }
- async function bedGathering(run,settings){
+ async function bedGathering(run,settings,entry){
   const hostName=id=>run.cast.get(id).name;
   const choices=settings.positions.map(p=>p.name);
   const say=async exchanges=>{
    if(exchanges?.length)await lines(run,'apartment-exchange','apartment-exchange',run.signal,announce,root.VoidChanceEncounter.castExchange(run.graph,{exchanges}));
   };
-  await say(settings.introExchanges);
-  let answer=await prompt(run,'Top or Bottom?',choices.concat('Leave'));
-  if(answer==='Leave')return settings.introExchanges?false:undefined;
-  let position=choices.indexOf(answer);
-  await say(settings.positions[position].reactions);
+  let answer,position=entry?.index;
+  if(position===undefined){
+   await say(settings.introExchanges);
+   answer=await prompt(run,'Top or Bottom?',choices.concat('Leave'));
+   if(answer==='Leave')return settings.introExchanges?false:undefined;
+   position=choices.indexOf(answer);
+   await say(settings.positions[position].reactions);
+  }
   const player=await model(run,'crowd:npc-hacker','assets/models/crowd/npc-hacker.glb',1.78);
   for(const mesh of player.made.getChildMeshes())mesh.visibility=0;
   const view={w:walker,scene:walkingLocation,anchor:{x:walker.x,y:walker.y,z:walker.z},head:joint(player,'head'),followBed:true};
@@ -1080,10 +1083,23 @@
   for(;;){
    const host=run.cast.get(run.host),routine=settings.positions[position];
    await attachBedMotions(run,host,run.host);
-   if(!onBed){await approach();if(settings.introExchanges)await say(settings.positionExchanges);}
+   if(!onBed){await approach();if(!entry&&settings.introExchanges)await say(settings.positionExchanges);}
    const blend=onBed?950:1250;
+   const other=Object.keys(settings.hosts).find(id=>id!==run.host);
+   const listening=new AbortController(),cancel=()=>listening.abort();
+   run.signal.addEventListener('abort',cancel,{once:true});
+   const section=root.VoidChanceEncounter.positionSection(run.host,position);
+   const sectionSounds=run.sounds.open(run.graph.sectionSounds?.[section]);
+   let chatter;
+   try{
    playSelected(host,'bed-'+run.host+'-'+routine.hostMotion,true,1,blend);
    play(player,'bed-player-'+routine.playerMotion,true,1,blend);
+   // Start the authored clock with the paired clips. The observer moves on her own clock.
+   const selected=root.VoidChanceEncounter.dialogueSections(run.graph)[section];
+   chatter=(async()=>{
+    if(selected?.length)await lines(run,'pose-lines',section,listening.signal,announce,selected);
+    await spectator(other,listening.signal);
+   })().catch(error=>{if(!listening.signal.aborted)console.warn('Apartment dialogue:',error);});
    const origin=routine.hostMotion==='PgF'?{x:edge[0],y:edge[1],z:edge[2],yaw}:{x,y,z,yaw};
    const observer=[...run.cast.values()].find(f=>f!==host);
    // Each authored pair shares its origin. Its hip tracks supply the relative placement.
@@ -1109,24 +1125,14 @@
     }
    }
    onBed=true;
-   const other=Object.keys(settings.hosts).find(id=>id!==run.host);
    const change=other?'Switch to '+hostName(other):null;
    if(settings.spectator?.playlists?.[other]&&observer&&!observer.kneeling){
     const down=observer?.shared?.('floor-knees-down'),knees=observer?.shared?.('floor-knees');
     if(down){const clip=play(observer,down,false);await until(()=>!clip.isPlaying,run.signal);}
     if(knees){play(observer,knees);observer.kneeling=true;}
    }
-   const listening=new AbortController(),cancel=()=>listening.abort();
-   run.signal.addEventListener('abort',cancel,{once:true});
-   const section='pose_'+run.host.replaceAll('-','_')+'_'+position;
-   const sectionSounds=run.sounds.open(run.graph.sectionSounds?.[section]);
-   const chatter=(async()=>{
-    const selected=run.graph.dialogue.filter(row=>row.id.startsWith(section+'_'));
-    if(selected.length)await lines(run,'pose-lines',section,listening.signal,announce,selected);
-    await spectator(other,listening.signal);
-   })().catch(e=>{if(!listening.signal.aborted)console.warn('Apartment dialogue:',e);});
-   try{answer=await prompt(run,hostName(run.host)+' · '+routine.name,[change,'Switch position','Leave'].filter(Boolean),'Leave');}
-   finally{cancel();run.signal.removeEventListener('abort',cancel);await chatter;sectionSounds(!run.signal.aborted);}
+   answer=await prompt(run,hostName(run.host)+' · '+routine.name,[change,'Switch position','Leave'].filter(Boolean),'Leave');
+   }finally{cancel();run.signal.removeEventListener('abort',cancel);await chatter;sectionSounds(!run.signal.aborted);}
    if(answer==='Switch position'){
     position=1-position;
     if(routine.reactions){
@@ -1155,7 +1161,7 @@
    await lines(run,'visit-switch','visit-switch',run.signal,announce,root.VoidChanceEncounter.castExchange(run.graph,{exchanges:settings.hosts[other]}));
   }
  }
- async function castGathering(run,settings){
+ async function castGathering(run,settings,entry){
   const hosts=Object.keys(settings.hosts);
   if(!hosts.includes(run.host)||!run.cast.has(run.host))throw Error('Choose a host before starting the apartment activity.');
   if(hosts.length===2&&hosts.includes('sugar')&&hosts.includes('spice')){
@@ -1169,9 +1175,9 @@
   }
   if(settings.positions.every(p=>(p.hostMotion==='PgF'&&['PgF','PgM'].includes(p.playerMotion))||
      (p.hostMotion==='CowgirlF'&&p.playerMotion==='CowgirlM'))){
-   return bedGathering(run,{...settings,positions:settings.positions.map(p=>p.hostMotion==='PgF'?{...p,playerMotion:'PgM'}:p)});
+   return bedGathering(run,{...settings,positions:settings.positions.map(p=>p.hostMotion==='PgF'?{...p,playerMotion:'PgM'}:p)},entry);
   }
-  let position=0;
+  let position=entry?.index??0;
   const positions=settings.positions.map(p=>p.name);
   const first=await prompt(run,'Choose a position',positions.concat('Leave'));
   if(first==='Leave')return;
@@ -1481,6 +1487,8 @@
  async function runTimeline(run,preview){
   const {section}=preview,nodes=run.graph.nodes;
   run.startPoint=preview;
+  const pose=root.VoidChanceEncounter.positionForSection(run.graph,section);
+  if(pose){run.host=pose.host;await castGathering(run,pose.node.gathering,pose);return;}
   let node;
   if(run.graph.residence&&!run.graph.cast){
    if(section==='opening')node=nodes.find(n=>n.kind==='location');
@@ -1513,7 +1521,13 @@
   let completed=false;
   try{
    const location=graph.cast&&typeof walkingLocation!=='undefined'?walkingLocation:null;
-   if(graph.cast?.length)await spawnCast(run);
+   if(graph.cast?.length){
+    const spots=location?.part==='flat'&&preview?graph.cast.map((_,i)=>{
+     const s=location.spawn,p=root.VoidNPCEscort.freeSpot({x:s[0]+(i-(graph.cast.length-1)/2)*1.1,z:s[2]+2.8},location.solids,.4);
+     return {...p,yaw:Math.atan2(s[0]-p.x,s[2]-p.z)};
+    }):undefined;
+    await spawnCast(run,spots);
+   }
    const home=graph.cast?.length&&!preview&&!cherryPreview?castHomeDoor(graph):null;
    if(home)await leaveHome(run,home);
    const playback=preview?runTimeline(run,preview):runGraph(run,start);
@@ -1528,7 +1542,7 @@
   const errors=api.validate(graph,{sounds:!preview});
   if(!errors.length&&preview){
    const rows=api.dialogueSections(graph)[preview.section];
-   if(!rows?.length)throw Error('Choose a section with at least one action.');
+   if(!rows?.length&&!api.positionForSection(graph,preview.section))throw Error('Choose a section with at least one action.');
    errors.push(...api.previewSoundProblems(graph,preview.section,rows,new Map(graph.dialogue.map(row=>[row.id,row])),preview.target));
   }
   if(errors.length)throw Error(errors.join(' '));
@@ -1545,6 +1559,15 @@
   const result=await root.VoidDevTest.session({kind:'encounter',banner:graph.name,leave:'Return to Editor',
    build(){const s=C.startDistrictCampaign(C.fresh());s.story.flags.podWakePending=false;s.story.flags.districtBadge=true;s.location=location;if(location==='low-quay'){s.universe.freeTravel=true;s.universe.currentSystem='stale';}return s;},
    async enter(){
+    const pose=api.positionForSection(graph,preview?.section);
+    if(pose&&!parent){
+     const visit=graph.nodes.find(n=>n.visit)?.visit,door=visit&&root.VoidApartments.door(visit.door);
+     if(!door)throw Error('Choose the apartment entrance for this position preview.');
+     await root.VoidApartments.enterFlat({id:graph.id,key:'preview/'+graph.id+'/positions',door:door.id,style:door.style,
+      number:root.VoidApartments.slotNumber(visit.slot,door.style),residenceSlot:visit.slot,locked:false,items:[],residents:[]});
+     begin(graph,start,true,undefined,preview).catch(e=>{if(e.name!=='AbortError')announce(e.message);});
+     return;
+    }
     await enterWalking(scene,{quarter:at.quarter,spawn:[at.x,1.7,at.z],yaw:at.yaw,onEntered(){
      walker.pitch=at.pitch||0;
      (parent?begin(parent,visit.id,true,undefined,undefined,undefined,{graph,start,point:preview}):begin(graph,start,true,undefined,preview)).catch(e=>{if(e.name!=='AbortError')announce(e.message);});
