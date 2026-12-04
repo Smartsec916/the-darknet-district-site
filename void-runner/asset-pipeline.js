@@ -142,6 +142,7 @@
     // Every accepted model is self-contained. Import the bytes we validated, including on a cold HTTP cache.
     const container = await BABYLON.SceneLoader.LoadAssetContainerAsync('',new Uint8Array(prepared),scene,null,'.glb');
     if(task?.signal.aborted){container.dispose();task.check();}
+    root.VoidLipSync?.labelFaceParts?.(container,url);
     // Container-owned materials may sit outside scene.materials. Also cover a previously cached loader.
     for(const m of [...container.materials,...scene.materials])if(m.maxSimultaneousLights>scene.voidModelLightLimit)m.maxSimultaneousLights=scene.voidModelLightLimit;
     // Character models get their edge light now, before any of their materials is prepared (character-finish.js): a material's plugins must be in place first.

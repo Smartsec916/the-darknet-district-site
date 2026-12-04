@@ -2,7 +2,7 @@
  * matching revision in memory before Babylon imports the actor. */
 (function(root){
  const base=typeof document==='undefined'?null:new URL('face-patches/',document.currentScript.src);
- const recipes=new Map();const privateModels=new Set(["npc-se7en.vrpak","npc-nomi.vrpak","npc-sterling.vrpak","npc-dash.vrpak","npc-upload-362b715d3dd4e0a4bfc454fe9bee3b64.vrpak","npc-upload-de5b081bd1b27ba3a6b88bd99d44d0aa.vrpak","npc-upload-e8cb7dd3557be035cc730336fedb22c4.vrpak","npc-lib-eb1d6cc8.vrpak","npc-patch.vrpak","npc-tacta.vrpak"]);
+ const recipes=new Map();const privateModels=new Set(["npc-riva-lux.vrpak","npc-se7en.vrpak","npc-nomi.vrpak","npc-sterling.vrpak","npc-dash.vrpak","npc-upload-362b715d3dd4e0a4bfc454fe9bee3b64.vrpak","npc-upload-de5b081bd1b27ba3a6b88bd99d44d0aa.vrpak","npc-upload-e8cb7dd3557be035cc730336fedb22c4.vrpak","npc-lib-eb1d6cc8.vrpak","npc-patch.vrpak","npc-tacta.vrpak"]);
  function apply(buffer,p){
   const header=new DataView(buffer),size=header.getUint32(12,true),offset=20+size+8;
   const doc=JSON.parse(new TextDecoder().decode(new Uint8Array(buffer,20,size)));
@@ -51,6 +51,7 @@
  "10b4c0533346ecc09b3dd4213fdc04ceb9ab6243afa25f56c086ac0b384d8aee": "npc-office-m.glb",
  "4bfc0aee76eca669b47e5833c0cd2c0e8bfe58a134770391c44ee4c2010bef00": "npc-riva-lux.glb",
  "20154f1833d2a78a8d4838b33578b6c2fbf63ced50d918fd188a83e1396b71c0": "npc-zane.glb",
+ "4b1aca3d670da4fd8f25885da670106f4fdaa401cfc9987378779c873b2753d1": "npc-riva-lux.vrpak",
  "3ac14ab729b26c7976d1cdf09c501b5b56bd5eaf0170eb3c979669060ee25394": "npc-sterling.vrpak",
  "ee22d8a6409f2f1761e1435d61d40ad6b94db9376e99243d0af8778921c4ce2e": "npc-dash.vrpak",
  "362b715d3dd4e0a4bfc454fe9bee3b646f6ab82eb50e62ef9c8d5a5b54938a38": "npc-upload-362b715d3dd4e0a4bfc454fe9bee3b64.vrpak",
