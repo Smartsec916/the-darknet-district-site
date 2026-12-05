@@ -99,7 +99,30 @@
       !r.sourceActors.people.has(o.actor)&&r.expected.identity.isEnabled?.()===false&&r.expected.identity.isDisposed?.()===false;
    }catch{return false;}
   }
-  return Object.freeze({read,register,invalidate,transfer,settlementCurrent,transferAndPromote:(expected,args)=>transfer(expected,args,true),transferAndRetire:(expected,args)=>transfer(expected,args,true,true)});
+  // One local retirement transaction and its bounded source settlement. The
+  // caller must use the trusted checkpoint verifier and retain this handle;
+  // pending or recovery-required never authorizes itinerary advancement.
+  function beginRetirementSettlement(expected,args={}){
+   const {source,proof,receipt}=args;
+   if(!proof||!receipt||typeof source?.beginActorSourceSettlement!=='function'||typeof source?.settleActorSourceRecovery!=='function')return null;
+   const result=transfer(expected,args,true,true);
+   if(!result)return null;
+   let status=result.status==='committed'?'pending':'recovery-required',stepping=false;
+   function step(){
+    if(status!=='pending'||stepping)return status;
+    stepping=true;
+    try{
+     if(source.beginActorSourceSettlement(proof.sourceLease,proof,receipt,result)!==true)status='recovery-required';
+     else if(source.settleActorSourceRecovery(proof.sourceLease,proof,receipt,result)===true)status='settled';
+    }catch{status='recovery-required';}finally{stepping=false;}
+    return status;
+   }
+   // No frame polling, release or itinerary update between retirement and
+   // entering the evidence-only settlement phase.
+   step();
+   return Object.freeze({result,get status(){return status;},step});
+  }
+  return Object.freeze({read,register,invalidate,transfer,settlementCurrent,beginRetirementSettlement,transferAndPromote:(expected,args)=>transfer(expected,args,true),transferAndRetire:(expected,args)=>transfer(expected,args,true,true)});
  }
  const api={createOwnershipLedger};
  if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.VoidNpcOwnership=api;

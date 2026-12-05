@@ -1522,3 +1522,62 @@ test('settlement driver ordering: trusted verifier cannot reenter settlement',()
    x.d.mount.close();
   });
  }
+
+ // The local coordinator owns retirement and settlement ordering, but is
+ // deliberately not yet invoked by the gameplay scheduler.
+ function coordinatedRetirement(x,receipt,retireSource=x.adapter.retireSource){
+  return x.ledger.beginRetirementSettlement(x.owner,{proof:x.e,receipt,source:x.c,mount:x.d.mount,destinationIdentity:x.d.actor,
+   sourceActors:{people:x.people,retireSource,restoreSource:x.adapter.restoreSource}});
+ }
+ function coordinatedFixture(verify=true){
+  let x;x=mountedTransferFixture(verify?args=>x.ledger.settlementCurrent(args):undefined);return x;
+ }
+ test('retirement coordinator: immediate settlement admits next actor and cannot transfer twice',()=>{
+  const x=coordinatedFixture(),receipt=x.arrive(),h=coordinatedRetirement(x,receipt);
+  assert.equal(h?.status,'settled');assert.equal(h.result.status,'committed');
+  assert.equal(x.ledger.read(x.owner.account,x.owner.actor),h.result.owner);
+  assert.equal(h.step(),'settled');assert.equal(coordinatedRetirement(x,receipt),null);
+  assert.equal(x.node.isEnabled(),false);assert.equal(x.adapter.sourceSuppressed('iris'),true);
+  assert.ok(x.w.claim({actor:'rook',lane:L.key,from,to,position:point(entry,from)}));
+  assert.equal(x.d.mount.observe()?.identity,x.d.actor);
+  assert.ok(!x.w.calls.includes('exchange')&&!x.w.calls.includes('save'));x.d.mount.close();
+ });
+ for(const loss of ['player','scanner','timeout','session','owner invalidated']){
+  test('retirement coordinator: pending settlement handles '+loss,()=>{
+   const x=coordinatedFixture(),receipt=x.arrive(),p={...x.w.me};
+   const h=coordinatedRetirement(x,receipt,(...args)=>{
+    const ticket=x.adapter.retireSource(...args);
+    x.w.g.scanners.set('other',{on:true});return ticket;
+   });
+   assert.equal(h?.status,'pending');assert.equal(x.node.isEnabled(),false);
+   x.w.advance(100);x.c.tick();assert.equal(x.c.actorSourceReservationCurrent(x.f.token,x.e),false);
+   if(loss==='player')Object.assign(x.w.me,point(entry,from));
+   if(loss==='timeout')x.w.advance(15000);
+   if(loss==='session')x.f.change({session:{}});
+   if(loss==='owner invalidated')assert.equal(x.ledger.invalidate(h.result.owner),true);
+   if(loss!=='scanner')x.w.g.scanners.delete('other');
+   if(loss==='player'||loss==='scanner'){
+    assert.equal(h.step(),'pending');Object.assign(x.w.me,p);x.w.g.scanners.delete('other');
+    assert.equal(h.step(),'settled');assert.equal(x.d.mount.observe()?.identity,x.d.actor);
+   }else{
+    assert.equal(h.step(),'recovery-required');assert.equal(h.step(),'recovery-required');
+    assert.equal(x.c.actorGatePinned('iris',x.node),true);
+   }
+   assert.equal(coordinatedRetirement(x,receipt),null);assert.equal(x.node.isEnabled(),false);
+   assert.ok(!x.w.calls.includes('exchange')&&!x.w.calls.includes('save'));x.d.mount.close();
+  });
+ }
+ test('retirement coordinator: retirement refusal leaves the original actor active',()=>{
+  const x=coordinatedFixture(),receipt=x.arrive();x.denyRetirement();
+  assert.equal(coordinatedRetirement(x,receipt),null);
+  assert.equal(x.ledger.read(x.owner.account,x.owner.actor),x.owner);
+  assert.equal(x.node.isEnabled(),true);assert.equal(x.people.get('iris')?.node,x.node);
+  assert.equal(x.d.mount.observe(),null);
+ });
+ test('retirement coordinator: unavailable verifier reports recovery instead of repeating retirement',()=>{
+  const x=coordinatedFixture(false),receipt=x.arrive(),h=coordinatedRetirement(x,receipt);
+  assert.equal(h?.status,'recovery-required');assert.equal(h.result.status,'committed');
+  assert.equal(h.step(),'recovery-required');assert.equal(coordinatedRetirement(x,receipt),null);
+  assert.equal(x.node.isEnabled(),false);assert.equal(x.ledger.read(x.owner.account,x.owner.actor),h.result.owner);
+  assert.equal(x.c.actorGatePinned('iris',x.node),true);x.d.mount.close();
+ });
