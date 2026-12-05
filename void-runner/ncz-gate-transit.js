@@ -458,6 +458,54 @@
    }
    try{s.phase=s.claim.g.doors.closed()===true?'SEALED':'SEALING';}catch{endActorSourceSeal(s);}
   }
+  // Bounded source-side frame driver for an explicitly scoped itinerary lease.
+  // Apply only the returned proposal to the exact mounted node. Source evidence
+  // is not destination clearance. No browser caller until the full lifecycle exists.
+  let sourceDriving=false;
+  function advanceActorSource(token,dt,walkSpeed){
+   if(sourceDriving||!token||!Number.isFinite(dt)||dt<=0||!Number.isFinite(walkSpeed)||walkSpeed<=0||
+    !['actorHandoffContext','actorEntryAllowed','actorScanAllowed','onActorSourceScanComplete','actorSettlementVerified'].every(k=>typeof d[k]==='function'))return null;
+   sourceDriving=true;
+   const cancel=()=>{if(actorClaim?.token===token||actorSeal?.claim.token===token)releaseActorGateClaim(token);return null;};
+   const status=(phase,identity,movement=null)=>Object.freeze({phase,identity,movement:movement&&Object.freeze({...movement})});
+   try{
+    if(actorSeal?.claim.token===token){
+     const s=actorSeal;
+     if(!actorSealValid(s)||actorSeal!==s)return cancel();
+     if(s.phase==='SEALED')return beginActorSourceScan(token)?status('scanning',s.claim.identity):cancel();
+     if(s.phase==='SEALING'||s.phase==='SCANNING')return status(s.phase.toLowerCase(),s.claim.identity);
+     return cancel();
+    }
+    if(actorSourceReservation?.claim.token===token){
+     const r=actorSourceReservation;
+     if(r.settlement){pruneActorSourceReservation();return actorSourceReservation===r?status('settlement-pending',r.claim.identity):null;}
+     return actorSourceReservationCurrent(token,r.evidence)?status('handoff-pending',r.claim.identity):null;
+    }
+    if(actorSourceEvidence?.claim.token===token){
+     const r=actorSourceEvidence;
+     return peekActorSourceEvidence(token)===r.evidence?status('handoff-pending',r.claim.identity):null;
+    }
+    pruneActorGateClaim();
+    const c=actorClaim;
+    if(!c||c.token!==token||!c.sourceScope)return null;
+    const q=c.request,p=sameActor(c.g,{actor:q.actor,identity:c.identity,quarter:q.from});
+    const current=()=>{
+     if(!p||actorClaim!==c||gates()!==c.g||!sourceScopeCurrent(c))return false;
+     const last=sameActor(c.g,{actor:q.actor,identity:c.identity,quarter:q.from});
+     return !!(last&&last.x===p.x&&last.z===p.z&&actorClaim===c&&gates()===c.g&&claimObservation({...q,position:last},c.g));
+    };
+    const permitted=()=>current()&&d.actorEntryAllowed(Object.freeze({actor:q.actor,identity:c.identity,sourceLease:token,
+     sourceController:c.g,sourceScope:c.sourceScope,lane:q.lane,from:q.from,to:q.to,position:Object.freeze({x:p.x,z:p.z,quarter:p.quarter})}))===true&&current();
+    if(!permitted())return cancel();
+    const o=refreshActorGateClaim(token,p);
+    if(!o||actorClaim!==c)return cancel();
+    if(o.atCentre)return beginActorSourceSeal(token)?status('sealing',c.identity):cancel();
+    if(!requestActorGateEntry(token,p)||actorClaim!==c)return cancel();
+    const movement=actorEntryStep(token,p,dt,walkSpeed);
+    if(!movement||!permitted())return cancel();
+    return status('entry',c.identity,movement);
+   }catch{return cancel();}finally{sourceDriving=false;}
+  }
   function releaseActorGateClaim(token){
    if(!token)return false;if(actorSourceReservation?.claim.token===token){actorSourceReservation=null;return true;}if(actorSourceEvidence?.claim.token===token){actorSourceEvidence=null;return true;}
    if(actorSeal?.claim.token===token)return endActorSourceSeal(actorSeal);
@@ -653,7 +701,7 @@
    if(!armed||!Q.atCentre(lane,w))return false;
    return go();
   }
-  return {go,ride,arrive,tick,deferExchange,observeActorGate,claimActorGate,refreshActorGateClaim,requestActorGateEntry,actorEntryStep,actorScanPreflight,beginActorSourceSeal,beginActorSourceScan,get actorSourceSealState(){return actorSeal?.phase||'IDLE';},releaseActorGateClaim,peekActorSourceEvidence,takeActorSourceEvidence,reserveActorSourceEvidence,actorSourceReservationCurrent,beginActorSourceSettlement,settleActorSourceRecovery,actorGatePinned,actorRetreatStep,STATES,get busy(){return busy;},get state(){return phase;},get armed(){return armed;},get lane(){return lastLane;},get lastSwapMs(){return lastSwapMs;},get history(){return history.slice();}};
+  return {go,ride,arrive,tick,deferExchange,observeActorGate,claimActorGate,refreshActorGateClaim,requestActorGateEntry,actorEntryStep,advanceActorSource,actorScanPreflight,beginActorSourceSeal,beginActorSourceScan,get actorSourceSealState(){return actorSeal?.phase||'IDLE';},releaseActorGateClaim,peekActorSourceEvidence,takeActorSourceEvidence,reserveActorSourceEvidence,actorSourceReservationCurrent,beginActorSourceSettlement,settleActorSourceRecovery,actorGatePinned,actorRetreatStep,STATES,get busy(){return busy;},get state(){return phase;},get armed(){return armed;},get lane(){return lastLane;},get lastSwapMs(){return lastSwapMs;},get history(){return history.slice();}};
  }
  /* Which quarter an entry to the street lands in: the one asked for, else the one the spawn point stands in, else the one the save remembers (the Port when
     it remembers none: that is where the street has always put a player with no position). */
