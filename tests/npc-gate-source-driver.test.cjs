@@ -2,10 +2,10 @@
 const test=require('node:test'),assert=require('node:assert/strict');
 const Q=require('../void-runner/ncz-quarters.js'),T=require('../void-runner/ncz-gate-transit.js');
 const L=Q.lane('north:foot-w'),G=Q.gate(L.gate),from='oldtown',to='avenue',end=Q.endOf(G,from),door=L.doors[end];
-function fixture({missing=false,mounted=false,retirement=false}={}){
+function fixture({missing=false,mounted=false,retirement=false,coordinated=false}={}){
  const sign=end==='lo'?-1:1,position={x:door.x+(G.axis==='x'?sign:0),z:door.z+(G.axis==='z'?sign:0),quarter:from};
  const node={position},me={x:125,z:-75},session={},scope={account:'pilot',session,generation:1,leg:0,link:'gate:north'},log=[],seen=[];
- let time=0,allow=true,scanAllowed=true,hook=()=>{},scanToken=null,identity=node,mission=false,mountedCandidate=null,enabled=true;
+ let time=0,allow=true,scanAllowed=true,hook=()=>{},scanToken=null,identity=node,mission=false,mountedCandidate=null,enabled=true,coordinator=null;
  const ledger=retirement?require('../void-runner/ncz-npc-ownership.js').createOwnershipLedger():null;
  const list=['lo','hi'].map(e=>({id:L.doors[e].id,can:Q.openable(L,e,from),open:0}));
  const solids=list.map(x=>({id:x.id,open:false})),scanner={on:false},sensor=list.find(x=>x.id===door.id),solid=solids.find(x=>x.id===door.id);
@@ -18,8 +18,8 @@ function fixture({missing=false,mounted=false,retirement=false}={}){
   ownsActorScan:(l,t)=>l===L.key&&t===scanToken&&scanner.on,
   endActorScan(l,t){if(l!==L.key||t!==scanToken)return false;scanner.on=false;scanToken=null;log.push(['scan',false]);return true;}};
  const ctl=T.create({Q,now:()=>time,location:()=>({id:'neochinatown',area:'street',quarter:from,solids}),walker:()=>me,mode:()=>'walking',gates:()=>g,
-  actorBlocked:()=>false,actorHandoffContext:()=>scope,actorEntryAllowed:missing?undefined:q=>{assert.equal(q.identity,node);assert.equal(q.sourceController,g);assert.equal(q.sourceScope.session,session);hook();return allow&&(!mounted||mountedCandidate?.entryPolicyCurrent(q)===true);},
-  actorScanAllowed:()=>scanAllowed&&(enabled?(!mounted||mountedCandidate?.scanPolicyCurrent()===true):retirement&&!mission&&ledger.read(scope.account,'iris')?.quarter===to),onActorSourceScanComplete:e=>seen.push(e),actorSettlementVerified:a=>ledger?.settlementCurrent(a)===true,
+  actorBlocked:()=>false,actorHandoffContext:q=>coordinated?coordinator.actorHandoffContext(q):scope,actorEntryAllowed:missing?undefined:q=>{assert.equal(q.identity,node);assert.equal(q.sourceController,g);assert.equal(q.sourceScope.session,session);hook();return allow&&(!coordinated||coordinator.actorEntryAllowed(q))&&(!mounted||mountedCandidate?.entryPolicyCurrent(q)===true);},
+  actorScanAllowed:q=>(!coordinated||coordinator.actorScanAllowed(q))&&scanAllowed&&(enabled?(!mounted||mountedCandidate?.scanPolicyCurrent()===true):retirement&&!mission&&ledger.read(scope.account,'iris')?.quarter===to),onActorSourceScanComplete:e=>{seen.push(e);if(coordinated)assert.equal(coordinator.onActorSourceScanComplete(e),true);},actorSettlementVerified:a=>ledger?.settlementCurrent(a)===true,
   enterWalking:()=>log.push(['exchange']),save:()=>log.push(['save'])});
  if(mounted){
   const fs=require('node:fs'),path=require('node:path');
@@ -46,11 +46,17 @@ function fixture({missing=false,mounted=false,retirement=false}={}){
   mountedCandidate=new Function(...Object.keys(deps),mountedSource+'return gateDepartureCandidate;')(...Object.values(deps))(id);
   assert.ok(mountedCandidate);assert.equal(mountedCandidate.identity,node);
  }
- const claim=()=>ctl.claimActorGate({actor:'iris',lane:L.key,from,to,position:node.position}),token=claim();assert.ok(token);
+ const owner=Object.freeze({...scope,actor:'iris',quarter:from,identity:node,controller:g});
+ const candidate=Object.freeze({actor:'iris',identity:node,from,to,lane:L.key,via:scope.link,
+  position:Object.freeze({...position,identity:node}),entryPolicyCurrent:()=>allow&&!mission,scanPolicyCurrent:()=>scanAllowed&&!mission});
+ if(coordinated)coordinator=require('../void-runner/ncz-npc-ownership.js').createSourceLeaseCoordinator({
+  getTransit:()=>ctl,isCurrent:(o,c)=>o===owner&&c===candidate&&identity===node&&enabled&&scope.generation===owner.generation});
+ const frame={actor:'iris',identity:node,controller:g,quarter:from,session,user:scope.account};
+ const claim=()=>coordinated?coordinator.claim(owner,candidate):ctl.claimActorGate({actor:'iris',lane:L.key,from,to,position:node.position}),token=claim();assert.ok(token);
  const step=()=>ctl.advanceActorSource(token,.08,2);
  const move=r=>{if(r.movement?.clip==='walk'){assert.ok(Math.hypot(r.movement.x-node.position.x,r.movement.z-node.position.z)<=.120001);node.position={x:r.movement.x,z:r.movement.z,quarter:from};}time+=80;};
  const walk=()=>{for(let i=0;i<90;i++){const r=step();assert.ok(r);assert.equal(r.identity,node);if(r.phase==='sealing')return r;assert.equal(r.phase,'entry');move(r);}throw Error('No bounded entry');};
- return {ctl,token,node,me,scope,log,seen,scanner,setOpen,step,move,walk,claim,mission:v=>mission=v,allow:v=>allow=v,scanAllowed:v=>scanAllowed=v,hook:f=>hook=f,replace:()=>identity={},advance:ms=>time+=ms,ledger,g,retire:()=>enabled=false,restore:()=>enabled=true};
+ return {ctl,token,node,me,scope,log,seen,scanner,setOpen,step,move,walk,claim,coordinator,frame,mission:v=>mission=v,allow:v=>allow=v,scanAllowed:v=>scanAllowed=v,hook:f=>hook=f,replace:()=>identity={},advance:ms=>time+=ms,ledger,g,retire:()=>enabled=false,restore:()=>enabled=true};
 }
 test('scoped driver waits for a physical door, walks, seals, scans and yields source evidence only',()=>{
  const f=fixture(),start=f.step();assert.equal(start.phase,'entry');assert.equal(start.movement.clip,'idle');assert.ok(Object.isFrozen(start.movement));
@@ -153,4 +159,30 @@ test('live mission preemption interrupts the mounted source driver during entry 
 test('mounted expected identity rejects a foreign lease before any entry or scan side effect',()=>{
  const f=fixture();assert.equal(f.ctl.advanceActorSource(f.token,.08,2,{}),null);assert.deepEqual(f.log,[]);
  const r=f.ctl.advanceActorSource(f.token,.08,2,f.node);assert.equal(r.identity,f.node);assert.equal(r.phase,'entry');
+});
+
+test('real checkpoint coordinator reserves source scan evidence synchronously and rejects replay',()=>{
+ const f=fixture({coordinated:true}),c=f.coordinator;
+ assert.equal(c.sourceLeaseFor(f.frame),f.token);
+ assert.equal(c.sourceLeaseFor({...f.frame,identity:{}}),null);
+ f.step();f.setOpen(.9);f.walk();f.setOpen(0);f.ctl.tick();assert.equal(f.step().phase,'scanning');
+ f.advance(T.SCAN_MS);f.ctl.tick();
+ assert.equal(f.seen.length,1);const proof=f.seen[0];
+ assert.equal(c.reservedEvidence(),proof);
+ assert.equal(f.ctl.actorSourceReservationCurrent(f.token,proof),true);
+ assert.equal(f.ctl.peekActorSourceEvidence(f.token),null);
+ assert.equal(c.onActorSourceScanComplete(proof),false);
+ assert.equal(f.step().phase,'handoff-pending');
+ assert.equal(c.cancel(f.token),true);assert.equal(c.reservedEvidence(),null);
+ assert.equal(f.ctl.actorSourceReservationCurrent(f.token,proof),false);
+ assert.equal(f.ctl.actorGatePinned('iris',f.node),true);
+ assert.equal(f.log.some(x=>['exchange','save'].includes(x[0])),false);
+});
+test('real checkpoint coordinator rejects mission preemption and stale ownership',()=>{
+ const f=fixture({coordinated:true}),c=f.coordinator;
+ f.step();f.setOpen(.9);f.walk();f.setOpen(0);f.ctl.tick();assert.equal(f.step().phase,'scanning');
+ f.mission(true);f.advance(T.SCAN_MS);f.ctl.tick();assert.equal(f.seen.length,0);
+ assert.equal(c.reservedEvidence(),null);assert.equal(f.scanner.on,false);
+ f.scope.generation++;assert.equal(c.sourceLeaseFor(f.frame),null);
+ assert.equal(c.cancel(f.token),true);assert.equal(f.ctl.actorGatePinned('iris',f.node),true);
 });
