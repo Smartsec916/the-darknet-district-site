@@ -35,7 +35,7 @@
  const choose=(stage,settings=published)=>{const rows=(groups?.find(g=>g.stage===stage)?.lines||[]).filter(l=>!settings?.mutedLines?.includes(l.id)),line=rows[Math.floor(Math.random()*rows.length)];return line&&{...line,text:root.VoidMissionContent?.mapLine(root.VoidLiveContent?.env,{who:line.speaker,text:line.text})?.text||line.text};};
  function create(c,court){
   const stopsList=stops(court),start=stopsList[0],pos={x:start.x+2,z:start.z},apiState={node:null,orders:[],windows:new Set()};
-  let route=[],index=0,ready=0,previous=null,pause=0,walking=null,animation=null,subject=null,interestUntil=0,nextInterest=0,lookAt=null,nextGesture=0,interaction=null;
+  let frameSeconds=0,route=[],index=0,ready=0,previous=null,pause=0,walking=null,animation=null,subject=null,interestUntil=0,nextInterest=0,lookAt=null,nextGesture=0,interaction=null;
   function go(target){const path=root.VoidNPCEscort.gridRoute(pos,target,walkingLocation.solids,{radius:.38,grid:.5,pad:14});
    if(!path?.length||distance(path.at(-1),target)>.8)return false;route=path.slice();return true;}
   function turn(target,dt){const n=apiState.node;if(!n||!target)return;const diff=Math.atan2(target.x-pos.x,target.z-pos.z)-n.rotation.y;n.rotation.y+=Math.atan2(Math.sin(diff),Math.cos(diff))*Math.min(1,dt*6);}
@@ -43,16 +43,16 @@
   function motion(on){if(walking===on)return;walking=on;const prev=animation;animation=clip(on?'Walking':'Idle');prev?.stop();animation?.start(true);}
   function gesture(){const names=['Wave','Beckon','Blow Kiss'],g=clip(names[Math.floor(Math.random()*names.length)]);if(!g)return;
    animation?.stop();animation=g;walking=false;g.start(false);g.onAnimationGroupEndObservable.addOnce(()=>{if(animation===g&&apiState.node&&!apiState.node.isDisposed()){walking=null;motion(false);}});}
-  function step(dt,speed){while(route.length&&distance(pos,route[0])<.09)route.shift();if(!route.length){motion(false);return false;}
+  function step(dt,speed,elapsed=frameSeconds){while(route.length&&distance(pos,route[0])<.09)route.shift();if(!route.length){motion(false);return false;}
    const to=route[0],d=distance(pos,to),m=Math.min(d,speed*dt);turn(to,dt);pos.x+=(to.x-pos.x)*m/d;pos.z+=(to.z-pos.z)*m/d;
-   apiState.node.position.set(pos.x,c.Y+court.heightAt(pos.x,pos.z),pos.z);motion(true);return true;}
+   apiState.node.position.set(pos.x,c.Y+court.heightAt(pos.x,pos.z),pos.z);motion(true);if(animation&&elapsed>0)animation.speedRatio=m/(elapsed*1.55);return true;}
   function tell(line){if(!line)return;announce('Cherry Byte · '+line.text);root.VoidAudio?.speakNearby(id,line.text,apiState.node,walker);}
   function near(){return mode==='walking'&&!speech&&!root.VoidEncounterGame?.active&&!root.VoidPersonalDevice?.isOpen&&!root.VoidAudio?.voiceStatus?.active;}
   function talk(){if(!near())return;if(!state.story.flags.cherryMetPlayer){state.story.flags.cherryMetPlayer=true;save();}interestUntil=0;nextInterest=(previous||0)+cfg('cooldown');motion(false);const menu=stage=>{const line=choose(stage);if(!line)return;
    talkChoice([{who:id,text:line.text,actor:apiState.node}],[{label:'Why were you looking at me?',run:()=>menu('social-looking')},{label:'Tell me about Low Quay',run:()=>menu('social-chat')},{label:'Goodbye',leave:true,run:resumeWalking}],'Cherry Byte',{menu:true,cancel:resumeWalking});};menu('social-greeting');}
   apiState.tick=function(time,me){
    if(!me||typeof walkingLocation==='undefined'||!walkingLocation)return;
-   const dt=previous===null?0:Math.max(0,Math.min(.12,time-previous));previous=time;
+   frameSeconds=previous===null?0:Math.max(0,time-previous);const dt=Math.min(.12,frameSeconds);previous=time;
    if(!apiState.node){if(distance(pos,me)>70||time<ready)return;ready=time+2;const n=root.VoidAssets.instance(asset,c.parent);
     if(!n){root.VoidAssets.requestModel(asset,{src:'assets/models/crowd/npc-cherry-byte.vrpak'},c.scene);return;}
     apiState.node=n;motion(false);n.position.set(pos.x,c.Y,pos.z);n.metadata.character=id;n.metadata.displayName='Cherry Byte';root.VoidLipSync?.bind(n,id);
@@ -89,11 +89,11 @@
    // Hosted previews use the same walk-up as regular encounters.
    if(!go(first.parent.position))return;let age=0,next=0,arrived=false,joined=false;
    const group=run.graph.id==='street-tacos'?'tacos':'buns';
-   const session={get approaching(){return !arrived&&subject===session;},async tick(dt,ask,say){if(subject!==session)return;
+   const session={get invited(){return joined;},get approaching(){return !arrived&&subject===session;},async tick(dt,ask,say,pauseSteps,elapsed=dt){if(subject!==session)return;
     age+=dt;const target=first.parent.position,d=distance(pos,target);
     if(!preview&&(!arrived&&(age>settings.approachSeconds||d>settings.conditions.radius))){session.stop();return;}
-    if(d>2.1){if(age>=next){next=age+.8;if(!go(target)){session.stop();return;}}step(dt,joined?1.9:2.3);return;}
-    motion(false);lookAt=target;turn(target,dt);if(arrived)return;arrived=true;
+    if(d>2.1){if(age>=next){next=age+.8;if(!go(target)){session.stop();return;}}step(dt,joined?1.9:2.3,elapsed);return;}
+    motion(false);lookAt=target;turn(target,dt);if(arrived)return;arrived=true;pauseSteps?.();
     const speak=async(stage,actor)=>{const l=choose(stage,settings);if(l)await say(l,actor);};
     const returning=!!state.story.flags.cherryMetPlayer;
     await opening(apiState.node);

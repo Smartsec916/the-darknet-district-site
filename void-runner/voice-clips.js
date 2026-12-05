@@ -59,8 +59,16 @@
   if(cache.has(line.id))return cache.get(line.id);
   if(line.imported){const data=await decoded(context,await root.VoidVoiceImports.load(line.imported));cache.set(line.id,data);if(cache.size>40)cache.delete(cache.keys().next().value);return data;}
   const url=new URL(line.file,base);
-  const source=line.file.startsWith('extra/cherry/')?await (await import(new URL('../../../asset-url.js',base).href)).assetUrl(url.href):url;
-  const response=await fetch(source);if(!response.ok)throw Error('Voice clip '+response.status);
+  let response;
+  if(line.file.startsWith('extra/cherry/')){
+   const {assetUrl}=await import(new URL('../../../asset-url.js',base).href);
+   const src=await assetUrl(url.href);response=await fetch(src);
+   if(response.status===404){
+    const retry=await assetUrl(url.href,document.baseURI,true);if(retry!==src)response=await fetch(retry);
+    else if(src!==url.href)response=await fetch(url);
+   }
+  }else response=await fetch(url);
+  if(!response.ok)throw Error('Voice clip '+response.status+' ('+line.file+')');
   const data=await decoded(context,await response.arrayBuffer());
   cache.set(line.id,data);if(cache.size>40)cache.delete(cache.keys().next().value);return data;
  }
