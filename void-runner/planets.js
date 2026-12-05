@@ -1,5 +1,5 @@
 /* Faction homeworlds (design doc 10): The Nexus (Communion, Cantor System) and the Natural Order
-   homeworld (Garrow System; name pending). layout() is gameplay data (walls, interaction points);
+   homeworld (Garro System; name pending). layout() is gameplay data (walls, interaction points);
    build() is presentation only. Both are focused, walkable landing areas around the ship's pad. */
 (function(root){
  const W=(id,x1,z1,x2,z2,h=6)=>({id,position:[(x1+x2)/2,h/2,(z1+z2)/2],size:[Math.abs(x2-x1)||.4,h,Math.abs(z2-z1)||.4]});
@@ -14,7 +14,7 @@
     T('nexus-aid','DELIVER SUPPLIES TO THE AID STATION',[13,1.7,-4],{when:{flags:{nexusSupplies:'carrying'}}}),
     T('nexus-relay','REPAIR THE RELAY JUNCTION',[-13,1.7,16],{when:{flags:{nexusRepair:'todo'}}}),
     T('nexus-power','RESTORE THE POWER TERMINAL',[13,1.7,18],{when:{flags:{nexusPower:'todo'}}})]},
-  'order-homeworld':{location:'order-homeworld',name:'NATURAL ORDER HOMEWORLD / GARROW',color:'#c9a24a',
+  'order-homeworld':{location:'order-homeworld',name:'NATURAL ORDER HOMEWORLD / GARRO',color:'#c9a24a',
    solids:[W('barn',-30,-14,-20,-2,7),W('silos',-26,8,-18,16,9),W('workshop',-10,24,-2,30,4),W('farmhouse',22,-14,30,-6,5),W('stalls',16,12,24,18,3)],
    interactions:[
     {id:'mercer',label:'TALK / DANIEL MERCER',position:[5,1.7,-8],action:'homeworld-talk',character:'mercer',range:3},

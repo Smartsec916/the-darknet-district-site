@@ -37,7 +37,7 @@
   nexus:{id:'nexus',planet:'The Nexus',place:'Cantor System · Communion homeworld',pad:'LANDING PAD',at:[-4,-29,0],eye:2.8,face:[Math.sin(.3),Math.cos(.3)],arrive:[Math.sin(.3),Math.cos(.3)],leave:[-Math.sin(.3),-Math.cos(.3)],light:'day',weather:'haze',
    sky:['#5d6a75','#8c99a3','#b2bcc3'],fog:['#8c9ba6',.0019],clouds:'#a7b1b9',cloudGlow:'#c9d2d8',ground:'dust',
    orbit:{ocean:'#2b3a46',land:'#76848e',lights:'#7fe6ff',cloud:'#c9d2d8',rim:'#9fd8ff',night:false,density:.35}},
-  'order-homeworld':{id:'order',planet:'Natural Order homeworld',place:'Garrow System',pad:'LANDING PAD',at:[-4,-29,0],eye:2.8,face:[Math.sin(.3),Math.cos(.3)],arrive:[Math.sin(.3),Math.cos(.3)],leave:[-Math.sin(.3),-Math.cos(.3)],light:'day',weather:'none',
+  'order-homeworld':{id:'order',planet:'Natural Order homeworld',place:'Garro System',pad:'LANDING PAD',at:[-4,-29,0],eye:2.8,face:[Math.sin(.3),Math.cos(.3)],arrive:[Math.sin(.3),Math.cos(.3)],leave:[-Math.sin(.3),-Math.cos(.3)],light:'day',weather:'none',
    sky:['#3f6da0','#80a8cc','#b8cde0'],fog:['#a3b8c8',.0016],clouds:'#eef2f5',cloudGlow:'#ffffff',ground:'dust',
    orbit:{ocean:'#1d4a78',land:'#5f7a3a',lights:'#ffd28a',cloud:'#f3f5f7',rim:'#8fc4ff',night:false,density:.08}},
   'low-quay':{id:'lowquay',planet:'Stale System',place:'Low Quay',pad:'LANDING PAD',at:[-4,-437,0],eye:3.2,face:[0,1],arrive:[0,1],leave:[0,1],light:'night',weather:'none',

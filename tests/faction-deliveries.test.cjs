@@ -8,7 +8,7 @@ function deliverAndPay(s,faction){const d=C.factionDeliveries[faction];completeJ
 const completeJourney=require('./helpers/complete-journey.cjs');
 test('the two faction systems and outposts exist with their approved names',()=>{
   assert.equal(U.systems.communion.name,'Cantor System');assert.equal(U.systems.communion.hub,'vigil');assert.equal(U.locations.vigil.name,'The Vigil');
-  assert.equal(U.systems['natural-order'].name,'Garrow System');assert.equal(U.systems['natural-order'].hub,'holdfast');assert.equal(U.locations.holdfast.name,'Holdfast');
+  assert.equal(U.systems['natural-order'].name,'Garro System');assert.equal(U.systems['natural-order'].hub,'holdfast');assert.equal(U.locations.holdfast.name,'Holdfast');
   assert.equal(C.stations.vigil.name,'The Vigil');assert.equal(C.stations.holdfast.name,'Holdfast');
 });
 test('Admin offers both deliveries only after the player has met him',()=>{

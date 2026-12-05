@@ -1,7 +1,7 @@
 /* Rules shared by the Flight CTF simulation and its cockpit overlay. */
 (function(root){
  const systems=['communion','stale','natural-order'];
- const names=['Cantor','Stale','Garrow'];
+ const names=['Cantor','Stale','Garro'];
  const bases=[{system:0,x:0,y:0,z:-70},{system:2,x:0,y:0,z:70}];
  const scoreLimit=3,radius=12;
  function create(){return {carriers:[null,null],score:[0,0]};}
@@ -106,7 +106,7 @@
   syncShips(m);
   const carrier=g.bots.find(b=>b.id===g.carriers[0]);
   $('route-status').textContent='BLUE '+g.score[0]+' — '+g.score[1]+' RED';
-  const order=g.carriers[1]===hero?'YOU CARRY RED FLAG · Return to Cantor':'Take the red flag in Garrow';
+  const order=g.carriers[1]===hero?'YOU CARRY RED FLAG · Return to Cantor':'Take the red flag in Garro';
   $('flight-objective').textContent=order+(carrier?' · BLUE FLAG CARRIER: '+rules.names[carrier.system]:'')+' · Align and hold '+VoidInput.label(VoidInput.bindings.warp)+' to jump'+(g.route.aligned?' · '+Math.floor(100*g.route.aligned/warpSpoolSeconds())+'%':'');
  }
  function marker(v,label,color,flag){

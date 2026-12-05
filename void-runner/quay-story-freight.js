@@ -11,33 +11,17 @@
  }
  function parked(s){try{const [id,x,z,yaw]=JSON.parse(s.story.flags.m014TruckPark);if(typeof id==='string'&&[x,z,yaw].every(Number.isFinite))return {id,x,z,yaw};}catch{}return null;}
  function put(s,id,p){s.story.flags.m014TruckPark=JSON.stringify([id,Math.round(p.x*10)/10,Math.round(p.z*10)/10,Math.round(p.yaw*100)/100]);}
- function receivers(site,bay,receiver){return site==='farm'?[{id:'greenhouse-receiver',label:'TALK TO THE NATURAL ORDER GROWER',x:bay.x-6,z:bay.z,model:'vesper-mechanic'}]:
-  site==='high'?[{id:'high-quay-receiver',label:'CHECK IN WITH THE COMMUNION RECEIVER',x:receiver.x,z:receiver.z,model:'communion-worker'}]:[];}
- function actor(scene,parent,id,src,x,y,z,yaw,clip,optic=false){
+ function receivers(site,bay,receiver){return site==='farm'?[{id:'greenhouse-receiver',label:'SPEAK WITH VENN',x:bay.x-6,z:bay.z,model:'npc-venn'}]:
+  site==='high'?[{id:'high-quay-receiver',label:'CHECK IN WITH SYN-7',x:receiver.x,z:receiver.z,model:'npc-syn-7'}]:[];}
+ function actor(scene,parent,id,src,x,y,z,yaw,clip){
   const B=root.BABYLON;
   return root.VoidAssets.loadContainer({src},scene,undefined,'quay-story:'+id).then(c=>{
    if(parent.isDisposed()||scene.isDisposed)return;
    const a=new B.TransformNode(id,scene);a.parent=parent;a.position.set(x,y,z);a.rotation.y=yaw;
    const inst=c.instantiateModelsToScene(n=>id+'-'+n,false);for(const n of inst.rootNodes)n.parent=a;
    root.VoidAssets.ownInstance(inst,a);
+   root.VoidLipSync?.bind(a,id==='plugplay-nia'?'nia':id);
    inst.animationGroups.find(g=>clip.test(g.name))?.start(true);
-   if(optic){
-    const mesh=a.getChildMeshes().find(m=>m.skeleton),head=mesh?.skeleton?.bones.find(b=>/head$/i.test(b.name));
-    const plate=B.MeshBuilder.CreateBox('receiver-optic',{width:.115,height:.054,depth:.055},scene);
-    const lens=B.MeshBuilder.CreateSphere('receiver-lens',{diameter:.033,segments:8},scene);
-    const metal=new B.StandardMaterial('receiver-optic-housing',scene),glass=new B.StandardMaterial('receiver-optic-glass',scene);
-    metal.diffuseColor=new B.Color3(.19,.21,.23);glass.emissiveColor=new B.Color3(.16,.72,.74);
-    plate.material=metal;lens.material=glass;plate.parent=a;plate.position.set(.057,1.64,.097);lens.parent=plate;lens.position.z=.033;
-    if(head){
-     const inverse=a.computeWorldMatrix(true).clone().invert(),local=new B.Vector3();
-     const obs=scene.onBeforeRenderObservable.add(()=>{
-      B.Vector3.TransformCoordinatesToRef(head.getAbsolutePosition(mesh),inverse,local);
-      if(local.y>1.35&&local.y<1.85)plate.position.set(local.x+.057,local.y+.10,local.z+.097);
-     });
-     a.onDisposeObservable.addOnce(()=>scene.onBeforeRenderObservable.remove(obs));
-    }
-    a.onDisposeObservable.addOnce(()=>{metal.dispose();glass.dispose();});
-   }
    return a;
   });
  }
@@ -58,14 +42,19 @@
     box('keep-alive',loam,side+Math.sign(side)*.475,2.17,z,.025,.19,.55,label);
    }
   }
+  const repeatLoad=new B.TransformNode('quay-manifest-pallets',scene);repeatLoad.parent=parent;
+  for(const z of [-5.6,-8.7,-11.8]){
+   box('freight-case',repeatLoad,0,1.95,z,2.04,1.38,2.55,crate);
+   for(const offset of [-.82,.82])box('case-band',repeatLoad,0,1.95,z+offset,2.06,1.4,.095,metal);
+  }
   parent.onDisposeObservable.addOnce(()=>{for(const m of mats)m.dispose();tex.dispose();});
-  return phase=>{goods.setEnabled(['loading','full','driving','electronics'].includes(phase));loam.setEnabled(['full','driving'].includes(phase));};
+  return phase=>{repeatLoad.setEnabled(phase==='manifest');goods.setEnabled(['loading','full','driving','electronics'].includes(phase));loam.setEnabled(['full','driving'].includes(phase));};
  }
  function deck(scene,parent,s){
   const B=root.BABYLON,m=new B.StandardMaterial('flatbed-steel',scene);m.diffuseColor=new B.Color3(.19,.22,.23);
   const bed=B.MeshBuilder.CreateBox('freight-flatbed',{width:2.5,height:.34,depth:11.8},scene);bed.parent=parent;bed.position.set(0,1.09,-9.3);bed.material=m;
   for(const z of [-12.3,-13.6])for(const n of [-1,1]){const wheel=B.MeshBuilder.CreateCylinder('rear-wheel',{diameter:1,height:.32,tessellation:16},scene);wheel.rotation.z=Math.PI/2;wheel.parent=parent;wheel.position.set(n*1.02,.5,z);wheel.material=m;}
-  const paint=cargo(scene,parent);let last;const tick=()=>{const now=stage(s);if(now!==last){paint(now);last=now;}};tick();
+  const paint=cargo(scene,parent);let last;const tick=()=>{const now=s.story?.flags?.quayCargoRig===rig?'manifest':stage(s);if(now!==last){paint(now);last=now;}};tick();
   const obs=scene.onBeforeRenderObservable.add(tick);parent.onDisposeObservable.addOnce(()=>{scene.onBeforeRenderObservable.remove(obs);m.dispose();});
  }
  const api={deck,mission,rig,city,stage,parked,put,receivers,actor,cargo};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.VoidQuayStoryFreight=api;

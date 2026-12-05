@@ -336,6 +336,8 @@ Read [NPC_CAPABILITY_AUDIT.md](NPC_CAPABILITY_AUDIT.md) before changing NPC/Miss
 
 ## CURRENT DEVELOPMENT STATE — RESUME HERE
 
+Consult the [faction continuity reference](../void-runner/design-source/10-faction-homeworlds.md) before changing story, characters, worlds, commerce or progression. It records the owner’s decisions on Mission 014, the Nexus and future surface access.
+
 ### 3 Dec 2026 (newest): STREET TACOS STARTS AT HOME (branch `claude/friendly-bardeen-in9syv`, build `2026-12-03-tacos-home-2`; NOT merged until the owner says so)
 
 The owner: "make them start their Chance Encounter from inside their apartment, not just appear near the food court", then "like No Strings I want them to walk to Taco Socket, then look at the player who triggered it, then make their way to that player regardless of where that player walked to". He confirmed No Strings itself is only the example and is not to change.

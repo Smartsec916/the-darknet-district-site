@@ -26,6 +26,7 @@ ROOT = Path(__file__).parent
 MAX_BYTES = 200_000
 MAX_HISTORY = 200
 MAX_QUEUE = 500
+MAX_SPOKEN_LINE = 600  # Keep in sync with VoidMissionContent.LIMIT.spoken.
 CACHE_SECONDS = 60
 STATE = ('vr_live_content_state', 'current')
 VERSIONS = 'vr_live_content_versions'
@@ -2655,7 +2656,7 @@ def check_trees(trees, inv, err, npcs=None):
                     if isinstance(line['choice'], dict):
                         for k in ('yesSay', 'noSay'):
                             lines(line['choice'].get(k), w + ' / the player\'s choice')
-            if not _keys(line, ['who', 'text', 'anim', 'wait', 'show', 'animFor', 'choice']) or not (_plain(line.get('text'), 500) or (is_choice and line.get('text') == '')):
+            if not _keys(line, ['who', 'text', 'anim', 'wait', 'show', 'animFor', 'choice']) or not (_plain(line.get('text'), MAX_SPOKEN_LINE) or (is_choice and line.get('text') == '')):
                 err(w + ': a line must be plain text.')
             elif line.get('who') != 'You' and line.get('who') not in givers:
                 err(w + ': unknown speaker.')
@@ -3280,8 +3281,8 @@ def queue_add(db, uid, payload):
         who, text = it.get('who'), it.get('text')
         if voice_refusal(who, reg):
             raise DraftError('This character cannot be re-voiced: ' + voice_refusal(who, reg), 422)
-        if not _plain(text, 500):
-            raise DraftError('A line must be plain text, 500 characters at most.')
+        if not _plain(text, MAX_SPOKEN_LINE):
+            raise DraftError(f'A line must be plain text, {MAX_SPOKEN_LINE} characters at most.')
         tp = voice_tag_problems(text)
         if tp:
             raise DraftError(tp[0])
@@ -3360,8 +3361,8 @@ def _clip_shape(c):
         out.append('An imported voice file has unknown fields.')
     if not (isinstance(c.get('who'), str) and WHO.match(c['who']) and c['who'] != 'player'):
         out.append('An imported voice file must belong to a character (not the player).')
-    if not _plain(c.get('text'), 500):
-        out.append('An imported voice file must belong to a line of plain text (500 characters at most).')
+    if not _plain(c.get('text'), MAX_SPOKEN_LINE):
+        out.append(f'An imported voice file must belong to a line of plain text ({MAX_SPOKEN_LINE} characters at most).')
     if not (isinstance(c.get('hash'), str) and HASH.match(c['hash'])):
         out.append('An imported voice file has a bad file address.')
     if c.get('type') not in CLIP_TYPES:

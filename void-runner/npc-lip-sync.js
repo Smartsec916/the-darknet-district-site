@@ -50,6 +50,9 @@ const fittedMouths={
 // Distinct face primitives on the private character packages. Material and vertex
 // count identify the reviewed bind surface even when the loader prefixes its name.
 const fittedParts={
+ 'npc-venn':['40688|Material_0',[0,1.547,0.10811,.60]],
+ 'npc-syn-7':['42912|Material_0',[-0.0015,1.5545,0.11488,.70]],
+ 'plugplay-nia':['147160|BPY_PBRSource',[-0.0005,1.4445,0.06872]],
  'npc-dax':['1713|Head',[0,1.52085,0.09863]],
  'vr-companion-pg':['6086|head5',[0,1.612,0.095]],
  'npc-pixel':['20565|BakedMaterial',[-0.0015,1.508,0.07704]],
@@ -110,12 +113,12 @@ function prepareFace(node){
   if(!fit||mesh.morphTargetManager)continue;
   const rest=mesh.getVerticesData(B.VertexBuffer.PositionKind);
   if(!rest)continue;
-  const [cx,cy,cz]=fit,vertices=[];
+  const [cx,cy,cz,scale=1]=fit,vertices=[];
   for(let i=0;i<rest.length;i+=3){
    const x=rest[i]-cx,y=rest[i+1]-cy,z=rest[i+2]-cz;
-   const radial=1-(x/.044)**2-((y+.008)/.040)**2;
+   const radial=1-(x/(.044*scale))**2-((y+.008*scale)/(.040*scale))**2;
    if(radial<=0||z<-.029)continue;
-   const weight=radial*radial*Math.min(1,(z+.029)/.012);
+   const weight=scale*radial*radial*Math.min(1,(z+.029)/.012);
    vertices.push({i,x,y,weight,lower:Math.max(0,Math.min(1,(.004-y)/.011))});
   }
   if(!vertices.length)continue;

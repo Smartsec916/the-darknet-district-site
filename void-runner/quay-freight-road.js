@@ -250,27 +250,30 @@
   const V=root.VoidVehicle,id=V?.location,dock=docks[id];if(!dock||V.driving)return '';
   const r=V.fleet.find(r=>r.key===story.rig);return r&&Math.abs(r.state.x-dock.bay.x)<=5&&Math.abs(r.state.z-dock.bay.z)<=8?dock.site:'';
  };
- VoidInteractions.register('quay-story-receiver',({resume})=>resume());
- VoidInteractions.register('quay-manifest',({item,state,resume,save})=>{
+ function freightDesk({item,state,resume,save}){
   const jobs=root.VoidQuayJobs,f=state.story.flags,job=jobs.routes[f.quayManifest];
   const id=walkingLocation.id,dock=docks[id],site=dock.site,V=root.VoidVehicle;
+  const contact=item.action==='quay-story-receiver'?item.character:null;
+  const available=jobs.offers(site,f.quayLoadsPaid||0,contact,state);
+  if(contact&&!available.length)return resume();
   function rigAtBay(){
    if(V.location!==id||V.driving)return null;
-   const near=V.fleet.filter(r=>r.key!==story.rig&&Math.abs(r.state.x-dock.bay.x)<=5&&Math.abs(r.state.z-dock.bay.z)<=8);
+   const near=V.fleet.filter(r=>(r.key!==story.rig||story.stage(state)==='done')&&Math.abs(r.state.x-dock.bay.x)<=5&&Math.abs(r.state.z-dock.bay.z)<=8);
    const r=f.quayCargoRig?near.find(r=>r.key===f.quayCargoRig):near[0];
    return r?{key:r.key,park:parkRecord(id,r.state)}:null;
   }
   const choices=[];let message;
   function choice(label,action,value){
    choices.push({label,run:()=>{
-    const ok=jobs.change(state,site,action,value,rigAtBay(),save);
+    // A developer test keeps its manifest and payouts in its throwaway campaign.
+    const ok=jobs.change(state,site,action,value,rigAtBay(),()=>root.VoidDevTest?.active||save(),contact);
     resume();if(ok)hud();
     announce(!ok?'Manifest unchanged. Check the parked rig and save storage.':action==='accept'?'Manifest accepted. Load at '+jobs.names[jobs.routes[value].from]+'.':action==='load'?'Cargo sealed. Deliver to '+jobs.names[job.to]+'.':'Delivery signed. '+job.pay+' credits paid.');
    }});
   }
   if(!job){
-   message=site==='farm'?'Produce is released against a dispatch manifest from either Quay.':'Pick a manifest. Park your cab inside the marked bay at pickup, step out, and use the terminal. Bring the same rig to receiving.';
-   for(const key of jobs.offers(site,f.quayLoadsPaid||0)){const j=jobs.routes[key];choice(j.cargo+' · '+jobs.names[j.from]+' → '+jobs.names[j.to]+' · '+j.pay+' CR','accept',key);}
+   message=contact?'Choose a load. Park a freight rig in the marked pickup bay and step out to load it.':site==='farm'?'Produce is released against a dispatch manifest from either Quay.':'Pick a manifest. Park your cab inside the marked bay at pickup, step out, and use the terminal. Bring the same rig to receiving.';
+   for(const key of available){const j=jobs.routes[key];choice(j.cargo+' · '+jobs.names[j.from]+' → '+jobs.names[j.to]+' · '+j.pay+' CR','accept',key);}
   }else{
    const loaded=!!f.quayCargoRig;
    message=job.cargo+' · '+job.pay+' CR. '+(loaded?'Deliver rig '+f.quayCargoRig+' to '+jobs.names[job.to]:'Collect from '+jobs.names[job.from])+'. Park the cab inside the marked bay and use the bay terminal.';
@@ -281,8 +284,11 @@
   }
   choices.push({label:'BACK',run:resume,leave:true});
   if(document.pointerLockElement)document.exitPointerLock();
-  root.talkChoice([{who:item.worker?'Vanta Rose':'Freight terminal',text:message,silent:true}],choices,'QUAY FREIGHT',{menu:true,cancel:resume});
- });
+  root.talkChoice([{who:contact?jobs.contacts[contact].name:item.worker?'Vanta Rose':'Freight terminal',text:message,silent:true}],choices,'QUAY FREIGHT',{menu:true,cancel:resume});
+  const menu=document.querySelector('#screen .talk-menu');if(menu){menu.dataset.quayManifest='';root.VoidInputState?.scan();}
+ }
+ VoidInteractions.register('quay-story-receiver',freightDesk);
+ VoidInteractions.register('quay-manifest',freightDesk);
  VoidInteractions.register('hq-resident',({item,resume})=>{
   const p=HQ.residents.find(person=>person.id===item.character);
   if(p)talk('',[{who:p.name,text:p.line,unvoiced:true}],resume,'BACK',p.role);
@@ -334,7 +340,7 @@
   if(id!==HUB){
    restoreCargo();
    const long=trailerSpec();
-   const savedRig=story.parked(state),storySpot=savedRig?.id===id&&['driving','electronics'].includes(story.stage(state))?[{...savedRig,id:story.rig,model:R.RIG_MODEL,spec:long,decorate:made=>story.deck(scene,made.root,state)}]:[];
+   const savedRig=story.parked(state),storySpot=savedRig?.id===id&&['driving','electronics','done'].includes(story.stage(state))?[{...savedRig,id:story.rig,model:R.RIG_MODEL,spec:long,decorate:made=>story.deck(scene,made.root,state)}]:[];
    V.configure(id,{extraSpots:()=>storySpot,groundHeight:id===north.sector?farms.groundHeight:undefined,spots:stay.get(id).map(s=>({...s,model:R.RIG_MODEL,spec:long,decorate:graphics.trailer})),inBounds:(x,z,r)=>deck(id,x,z,r)});
   }
   return {dispose(){if(id===highlands.island&&cast)resetFishing(cast.item);graphics.dispose();},tick(){
