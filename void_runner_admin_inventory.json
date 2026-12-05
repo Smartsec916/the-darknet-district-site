@@ -78253,7 +78253,7 @@
       "spawn"
     ]
   },
-  "revision": "4ea133f0af59f082",
+  "revision": "2c73b05e647bf77e",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -101645,7 +101645,7 @@
     "void-runner/character-creator.js": "a942efa8e6797848f2c5ea4957d6010d842b6680bc65a73e10de58e53e91af15",
     "void-runner/character-finish.js": "4fc7c0c8dd611061b6664284fe9dbee2708169cf01147e4db9afc0cb6a40908d",
     "void-runner/character-fit.js": "ee63772c43aa17513e8325b03ee8fee759e3fbf2407fa9adc3912921a6efcbc9",
-    "void-runner/cherry-byte.js": "03fb1add7fe66db21d83b819098c4ea2496ecb5445f9d28534cef5c8060ec728",
+    "void-runner/cherry-byte.js": "08cfd6cb3f5b9e2b052896b8266654f9be647fabd5fc51414f88b39da70e5e82",
     "void-runner/cinematic-editor.js": "8146a792526d5f8108dbdb4df496f8f35e9a1aaa9bbfea9ce885e524ee3d32bb",
     "void-runner/cinematic-locations.js": "c6ddd2b2b9f3f68cba4ad3c9a1552090c2c247a83394dab9645302ef46896a47",
     "void-runner/cinematic-presentation.js": "2dbeba72a9edb91ec379f3e4d5dd8fba8d7cf0170e939d35345cfbed55a7a76d",
@@ -101838,7 +101838,7 @@
     "void-runner/npc-editor.js": "dd97214a7da31564be2bb4c7b422ebe4e2a105c28c3b24138dcb5023c6de32ee",
     "void-runner/npc-escort-across.js": "a1c21e16ceaf86318ff57077c2f31475645ff02d4bec45816fcf9e97428f5aa4",
     "void-runner/npc-escort-indoors.js": "822721e1aa6390e8746040b3c7956dde5d8228da9c7b6507564ac4ce0f279939",
-    "void-runner/npc-escort.js": "0814e6848ba375c653695d03ceece24892fbe9ab54707344947e426d53e77709",
+    "void-runner/npc-escort.js": "6068fef6619642184dee87d757380940f4d8a3fc2129203eb7234268e572e5e9",
     "void-runner/npc-gestures.js": "6bae4ee5f32d94ace98b05e0418ef448128342ad1e58d471763328ea3b02668a",
     "void-runner/npc-library.js": "e844f74f5cc952adea5b83494d9ab29b9d4344ff29fd283a6d6560a1a9f408b2",
     "void-runner/npc-lip-sync.js": "71fe2198c989be989a8876edf557ff978b67d75f9fcf009ec0cf2f2442fe47c8",
