@@ -43,17 +43,19 @@ function measure(area){
  if(window.guideAuditBaseline)versions.before=window.guideAuditBaseline;
  const report={};
  for(const [version,guide] of Object.entries(versions)){
- const stats={walks:pairs.length,samples:0,wrong:0,missing:0,arrived:0,blind:0,worstDetour:0,worstMs:0,cells:points.length};
+ const stats={walks:pairs.length,failures:[],samples:0,wrong:0,missing:0,arrived:0,blind:0,worstDetour:0,worstMs:0,cells:points.length};
  for(const [start,end] of pairs){const {dist,next}=distances(end),goal=world(end);
   const args={graph:guide.graphFor(loc.id,['neochinatown','milked','corporate','temple'].includes(loc.id)?null:'station',location),scene:loc.id,area:loc.area,quarter:q,solids,goal:{...goal,quarter:q},dt:1/60,key:'audit'};
-  for(const blind of [false,true]){const f=guide.follower();let p=world(start),n=start,length=0;
-   for(let tick=0;tick<Math.ceil(dist[start]*2/step)+120;tick++){if(Math.hypot(goal.x-p.x,goal.z-p.z)<=2.6){if(blind){stats.blind++;stats.worstDetour=Math.max(stats.worstDetour,(length+Math.hypot(goal.x-p.x,goal.z-p.z))/dist[start]-1);}else stats.arrived++;break;}
+  for(const blind of [false,true]){const f=guide.follower();let p=world(start),n=start,length=0,reason='step limit',waypoint=null;
+   for(let tick=0;tick<Math.ceil(dist[start]*2/step)+120;tick++){if(Math.hypot(goal.x-p.x,goal.z-p.z)<=2.6){if(blind){stats.blind++;stats.worstDetour=Math.max(stats.worstDetour,(length+Math.hypot(goal.x-p.x,goal.z-p.z))/dist[start]-1);}else stats.arrived++;reason=null;break;}
     const t=performance.now(),r=f.update({...args,player:p});stats.worstMs=Math.max(stats.worstMs,performance.now()-t);
-    if(blind){if(!r)break;const x=p.x+step*Math.sin(r.bearing),z=p.z+step*Math.cos(r.bearing);if(blocked(x,z))break;p={x,z};length+=step;continue;}
+    if(blind){if(!r){reason='missing';break;}waypoint=r.waypoint;const x=p.x+step*Math.sin(r.bearing),z=p.z+step*Math.cos(r.bearing);if(blocked(x,z)){reason='blocked';break;}p={x,z};length+=step;continue;}
     stats.samples++;let ahead=n;while(next[ahead]>=0&&dist[n]-dist[ahead]<1.2)ahead=next[ahead];const ref=world(ahead);
     if(!r)stats.missing++;else{const dx=Math.sin(r.bearing),dz=Math.cos(r.bearing),angle=Math.atan2(ref.x-p.x,ref.z-p.z);
      if(Math.cos(angle-r.bearing)<.5){let moved=p;for(let j=1;j<=12;j++){const x=p.x+j*.1*dx,z=p.z+j*.1*dz;if(blocked(x,z))break;moved={x,z};}if((dist[index(p)]-dist[index(moved)]||0)<.35)stats.wrong++;}}
-    let remain=step;while(remain>1e-8&&next[n]>=0){const dest=world(next[n]),d=Math.hypot(dest.x-p.x,dest.z-p.z);if(d<=remain){remain-=d;n=next[n];p=dest;}else{p={x:p.x+(dest.x-p.x)*remain/d,z:p.z+(dest.z-p.z)*remain/d};remain=0;}}}}}
+    let remain=step;while(remain>1e-8&&next[n]>=0){const dest=world(next[n]),d=Math.hypot(dest.x-p.x,dest.z-p.z);if(d<=remain){remain-=d;n=next[n];p=dest;}else{p={x:p.x+(dest.x-p.x)*remain/d,z:p.z+(dest.z-p.z)*remain/d};remain=0;}}}
+   if(reason)stats.failures.push({blind,reason,start:world(start),goal,player:p,waypoint:waypoint&&{x:waypoint.x,z:waypoint.z,id:waypoint.id}});
+  }}
  report[version]=stats;
  }return report;
 }

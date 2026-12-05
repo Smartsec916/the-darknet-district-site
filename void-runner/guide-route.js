@@ -233,6 +233,9 @@
   const radius=.38,clearance=.045,dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
   const bounds=loc.bounds,inside=p=>Math.abs(p.x)<=bounds[0]-radius&&Math.abs(p.z)<=bounds[1]-radius;
   const ground=p=>inside(p)||!!loc.walkable?.(p.x,p.z,radius);
+  const sites=loc.id==='vesper'?(node?require('./vesper-sites.js'):root.VoidVesperSites):null;
+  const siteOf=p=>sites?.level===0?sites.siteAt(p.x,p.z):null;
+  const onPad=(p,site)=>site&&sites.inRect(site.area,p.x,p.z,radius);
   const boxes=loc.solids.filter(s=>s.position&&s.size).map(s=>({s,x0:s.position[0]-s.size[0]/2-radius,x1:s.position[0]+s.size[0]/2+radius,
    z0:s.position[2]-s.size[2]/2-radius,z1:s.position[2]+s.size[2]/2+radius}));
   const within=(p,b)=>p.x>b.x0&&p.x<b.x1&&p.z>b.z0&&p.z<b.z1;
@@ -246,6 +249,7 @@
   }
   function floorClear(p,q){
    if(inside(p)&&inside(q))return true;
+   const site=siteOf(p);if(onPad(p,site)&&onPad(q,site))return true;
    if(!loc.walkable||!ground(q))return false;
    const steps=Math.ceil(dist(p,q)/.22);
    for(let i=1;i<steps;i++)if(!ground({x:p.x+(q.x-p.x)*i/steps,z:p.z+(q.z-p.z)*i/steps}))return false;
@@ -286,15 +290,21 @@
   let cache=null,roadLeg=null;
   function roadTarget(p,q){
    if(loc.id!=='vesper'||inside(p)&&inside(q))return null;
-   if(roadLeg&&dist(roadLeg.goal,q)<.25&&dist(roadLeg.start,p)<14&&dist(p,roadLeg.to)>1)return roadLeg;
+   const site=siteOf(p);
+   if(site&&onPad(q,site))return null;
+   if(roadLeg&&dist(roadLeg.goal,q)<.25&&(site&&site===roadLeg.site||dist(roadLeg.start,p)<14)&&dist(p,roadLeg.to)>1)return roadLeg;
    const road=node?require('./vesper-world.js'):root.VoidVesperWorld;
    if(!road)return null;
    const line=road.centreline(),u=road.nearest(p.x,p.z,true),v=road.nearest(q.x,q.z,true);
    if(!u||!v)return null;
    const yard=line.findIndex(a=>a.s>=road.usableYard()-12),start=inside(p)?yard:u.i,end=inside(q)?yard:v.i;
-   const i=start+Math.sign(end-start)*Math.min(18,Math.abs(end-start));
+   const direction=Math.sign(end-start);
+   let i=start+direction*Math.min(18,Math.abs(end-start));
+   // Commit to the exit of a roadside site. Re-selecting a centreline point
+   // inside it can undo a necessary detour around its warehouse walls.
+   if(site)while(i!==end&&sites.inRect(site.area,line[i].x,line[i].z))i+=direction;
    const to=inside(p)&&dist(p,line[yard])>22?line[yard]:i===end&&(!inside(q)||dist(p,line[yard])<18)?q:line[i];
-   roadLeg={start:p,goal:{x:q.x,z:q.z},to,extra:[line[u.i],line[i],line[v.i]].filter(a=>dist(a,p)<60)};return roadLeg;
+   roadLeg={site,start:p,goal:{x:q.x,z:q.z},to,extra:[line[u.i],line[i],line[v.i]].filter(a=>dist(a,p)<60)};return roadLeg;
   }
   function aim(p,goal){
    const road=roadTarget(p,goal),q=road?.to||goal;

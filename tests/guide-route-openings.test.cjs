@@ -45,3 +45,17 @@ test('a failed local search keeps the arrow visible and retries after meaningful
  assert.equal(probe.mock.callCount(),1);
  assert.ok(f.update({...args,player:{x:-3.5,z:0}}));assert.equal(probe.mock.callCount(),2);
 });
+test('the guide finishes the Vesper delivery past the end of the road and leads back out',()=>{
+ const loc=require('../void-runner/opening-data.js').layout(),road=require('../void-runner/vesper-world.js');
+ const yard=require('../void-runner/vesper-sites.js').sites().find(s=>s.id==='facility').area;
+ const ends=[road.centreline().at(-20),{x:yard[1]-.5,z:(yard[2]+yard[3])/2}],graph=guide.graphFor(loc.id,'station',loc);
+ const explorer=require('../void-runner/exploration-controller.js');
+ for(let i=0;i<2;i++){
+  const p={...ends[i]},goal=ends[1-i],f=guide.follower(),remaining=()=>Math.hypot(p.x-goal.x,p.z-goal.z);
+  for(let tick=0;tick<4000&&remaining()>2.6;tick++){
+   const r=f.update({graph,scene:loc.id,solids:loc.solids,player:p,goal,key:'freight',dt:1/60});
+   assert.ok(r);p.x+=.065*Math.sin(r.bearing);p.z+=.065*Math.cos(r.bearing);assert.ok(!explorer.blocked(p.x,p.z,loc));
+  }
+  assert.ok(remaining()<=2.6,'arrives without doubling back to the road');
+ }
+});
