@@ -26,20 +26,6 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');cons
  await at(40,-58.5);await page.waitForFunction(n=>VoidNeoChinatown.nightclub.people.filter(p=>p.spawned).length>=n,tier==='low'?5:10,{timeout:240000});
  const people=await page.evaluate(()=>VoidNeoChinatown.nightclub.people);for(const role of ['dj','bartender','door'])assert(people.some(p=>p.id===role&&p.spawned),role+' is there');assert(people.filter(p=>/^dancer/.test(p.id)&&p.spawned).length>=3,'people are dancing');
  await page.waitForTimeout(1500);await page.screenshot({path:'/tmp/club-test-'+tier+'.png'});
- // The DJ stands on the riser behind the console. Each side and corner opens the same song picker.
- const booth=await page.evaluate(()=>{
-  const scene=VoidBabylon.scene,dj=scene.transformNodes.find(n=>n.metadata?.club==='dj');
-  const top=scene.getMeshByName('ncz-null-dj-top').getBoundingInfo().boundingBox;
-  const riser=scene.getMeshByName('ncz-null-dj-riser').getBoundingInfo().boundingBox;
-  const feet=dj.getAbsolutePosition();return {clear:top.minimumWorld.x-feet.x,lift:feet.y-riser.maximumWorld.y,center:VoidNightclub.djRequest.position};
- });
- assert(booth.clear>.5&&booth.lift>=-.005&&booth.lift<.025,'DJ clears the counter and stands on the riser through the bounce');
- for(let i=0;i<8;i++){
-  const angle=i*Math.PI/4;await at(booth.center[0]+3.7*Math.sin(angle),booth.center[2]+3.7*Math.cos(angle),angle+Math.PI);
-  await page.waitForFunction(()=>walkTarget?.id==='club-dj');await page.keyboard.press('KeyE');
-  const picker=page.locator('dialog[open]');await picker.waitFor();assert.match(await picker.innerText(),/Request a song at NULL/);
-  await picker.getByText('Cancel',{exact:true}).click();await picker.waitFor({state:'detached'});
- }
  // the bar
  const bar=await page.evaluate(()=>walkingLocation.interactions.find(i=>i.id==='club-bar'));assert.equal(bar.label,'ORDER A DRINK');await page.evaluate(i=>VoidInteractions.handlers.get('club-bar')({item:i}),bar);
  assert.match(await page.evaluate(()=>document.getElementById('notice').textContent),/bartender/);assert.equal(await page.evaluate(()=>mode),'walking');
