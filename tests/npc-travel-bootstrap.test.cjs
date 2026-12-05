@@ -4,7 +4,9 @@ const root=path.resolve(__dirname,'..');
 const read=f=>fs.readFileSync(path.join(root,f),'utf8');
 const modules=['ncz-npc-ownership.js','ncz-npc-destination.js'];
 test('game bootstrap loads each NPC travel foundation once before gate transit',()=>{
- const scripts=[...read('void-runner.html').matchAll(/<script type="text\/tdd-game" src="([^"]+)"><\/script>/g)].map(m=>m[1]);
+ const html=read('void-runner.html');
+ assert.equal(read('static/void-runner.html'),html,'both checked-in game entrypoints must match');
+ const scripts=[...html.matchAll(/<script type="text\/tdd-game" src="([^"]+)"><\/script>/g)].map(m=>m[1]);
  const transit=scripts.indexOf('void-runner/ncz-gate-transit.js');
  assert.ok(transit>=2);
  assert.deepEqual(scripts.slice(transit-2,transit),modules.map(n=>'void-runner/'+n));
