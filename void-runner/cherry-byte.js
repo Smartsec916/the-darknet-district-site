@@ -38,7 +38,7 @@
  function create(c,court){
   const stopsList=stops(court),start=stopsList[0],pos={x:start.x+2,z:start.z},apiState={node:null,orders:[],windows:new Set()};
   let route=[],index=0,ready=0,previous=null,pause=0,walking=null,animation=null,subject=null,interestUntil=0,nextInterest=0,lookAt=null,nextGesture=0,interaction=null;
-  function go(target){const path=root.VoidNPCEscort.gridRoute(pos,target,walkingLocation.solids,{radius:.38,grid:.5,pad:14});
+  function go(target){const path=root.VoidNPCEscort.gridRoute(pos,target,walkingLocation.solids,{radius:.38,grid:.5,pad:14,indexObstacles:true});
    if(!path?.length||distance(path.at(-1),target)>.8)return false;route=path.slice();return true;}
   function turn(target,dt){const n=apiState.node;if(!n||!target)return;const diff=Math.atan2(target.x-pos.x,target.z-pos.z)-n.rotation.y;n.rotation.y+=Math.atan2(Math.sin(diff),Math.cos(diff))*Math.min(1,dt*6);}
   function clip(name){return apiState.node.metadata.animationGroups.find(g=>g.name===name||g.name.endsWith('-'+name));}

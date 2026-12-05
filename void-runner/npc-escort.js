@@ -287,9 +287,28 @@
  function resumeInto(saved,door){if(!saved||!door)return null;if(saved.w==='in'||saved.phase==='enter'||saved.phase==='in')return {x:door.front.x,z:door.front.z,phase:'there',unarmed:false};return null;}
  /* Inside: a walk from a to b around the furniture and walls (solids: the walking area's boxes, door slabs left out: they open for her), on a grid of `grid` metres,
     shortened to straight legs. Returns the points after a, ending at b (or the free point nearest b), or null. */
+ // Bucket only the obstacles near this search. Rebuild from current solids on every call
+ // so opening a wall or moving an editor prop immediately affects the next route.
+ function routeObstacles(solids,a,b,margin,radius){
+  const size=4,bx=x=>Math.floor(x/size);
+  const x0=bx(Math.min(a.x,b.x)-margin),x1=bx(Math.max(a.x,b.x)+margin);
+  const z0=bx(Math.min(a.z,b.z)-margin),z1=bx(Math.max(a.z,b.z)+margin);
+  const width=x1-x0+1,bins=new Map(),empty=[];
+  for(const s of solids){
+   const [x,,z]=s.position,rx=s.size[0]/2+radius,rz=s.size[2]/2+radius;
+   const left=Math.max(x0,bx(x-rx)),right=Math.min(x1,bx(x+rx));
+   const south=Math.max(z0,bx(z-rz)),north=Math.min(z1,bx(z+rz));
+   for(let j=south;j<=north;j++)for(let i=left;i<=right;i++){
+    const key=(j-z0)*width+i-x0;let bin=bins.get(key);
+    if(!bin){bin=[];bins.set(key,bin);}bin.push(s);
+   }
+  }
+  return (x,z)=>{const i=bx(x),j=bx(z);return i<x0||i>x1||j<z0||j>z1?solids:bins.get((j-z0)*width+i-x0)||empty;};
+ }
  function gridRoute(a,b,solids,opt={}){if(!a||!b)return null;const G=opt.grid||.25,R=opt.radius||.3,pad=opt.pad||8,S=(solids||[]).filter(s=>s&&!s.door&&!s.open&&Array.isArray(s.position)&&Array.isArray(s.size));
   const memo=new Map(),c2=v=>Math.floor(v/G);
-  const hit=(x,z)=>S.some(s=>Math.abs(x-s.position[0])<s.size[0]/2+R&&Math.abs(z-s.position[2])<s.size[2]/2+R);
+  const nearby=opt.indexObstacles?routeObstacles(S,a,b,pad+8*G,R):()=>S;
+  const hit=(x,z)=>nearby(x,z).some(s=>Math.abs(x-s.position[0])<s.size[0]/2+R&&Math.abs(z-s.position[2])<s.size[2]/2+R);
   const free=(i,j)=>{const k=i*100003+j;let v=memo.get(k);if(v===undefined){v=!hit((i+.5)*G,(j+.5)*G);memo.set(k,v);}return v;};
   const p0=Math.ceil(pad/G),i0=Math.min(c2(a.x),c2(b.x))-p0,i1=Math.max(c2(a.x),c2(b.x))+p0,j0=Math.min(c2(a.z),c2(b.z))-p0,j1=Math.max(c2(a.z),c2(b.z))+p0;
   const near=p=>{const ci=c2(p.x),cj=c2(p.z);let best=null,bd=Infinity;for(let di=-6;di<=6;di++)for(let dj=-6;dj<=6;dj++){const i=ci+di,j=cj+dj;if(!free(i,j))continue;const d=Math.hypot((i+.5)*G-p.x,(j+.5)*G-p.z);if(d<bd){bd=d;best=[i,j];}}return best;};
@@ -311,7 +330,7 @@
      dropped where even that is not clear; the first and last points never move. opt.round false: the legs as they are (the mission arrow, which draws them). */
   const CN=opt.round===false?null:(node?require('./npc-corner.js'):root.VoidNPCCorner);
   if(!CN||out.length<2)return out;
-  const R2=Math.max(R*.6,R-.15),near2=(x,z)=>S.some(s=>Math.abs(x-s.position[0])<s.size[0]/2+R2&&Math.abs(z-s.position[2])<s.size[2]/2+R2);
+  const R2=Math.max(R*.6,R-.15),near2=(x,z)=>nearby(x,z).some(s=>Math.abs(x-s.position[0])<s.size[0]/2+R2&&Math.abs(z-s.position[2])<s.size[2]/2+R2);
   return CN.round([{x:a.x,z:a.z},...out],{radius:opt.corner||.8,hit:near2}).slice(1).map(p=>({x:+p.x.toFixed(2),z:+p.z.toFixed(2)}));}
  /* A free standing spot near p (the walking area's solids), searched in rings: for where she waits and where she stays. */
  function freeSpot(p,solids,R=.35){const S=(solids||[]).filter(s=>s&&!s.door&&Array.isArray(s.position)&&Array.isArray(s.size)),hit=(x,z)=>S.some(s=>Math.abs(x-s.position[0])<s.size[0]/2+R&&Math.abs(z-s.position[2])<s.size[2]/2+R);
