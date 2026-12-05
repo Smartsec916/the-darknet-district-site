@@ -433,12 +433,12 @@
     if(!p||!n||!current())return null;
     const position=g.actorPosition(id);
     if(position?.identity!==n||position.quarter!==where.quarter||!Number.isFinite(position.x)||!Number.isFinite(position.z))return null;
-    function candidate(){
+    function candidate(at=position){
      const P=C.scheduledTravelPlan(id),area=p.plan?.area;
      if(!P||!HERE.has(area)||!P.crossings?.[area]?.depart)return null;
      const projected=X.scheduledScenePlan(id,P,HERE);
      if(projected.area!==area||projected.key!==p.plan.key||projected.key!==p.key)return null;
-     return X.scheduledGateCandidate(id,P,{...position,area},{
+     return X.scheduledGateCandidate(id,P,{...at,area},{
       enabled:true,missionPreempted:false,allowGate:(actor,via,from,to)=>actor===id&&from===area&&P.crossings[area].via===via&&P.crossings[area].next===to
      });
     }
@@ -449,7 +449,34 @@
     const again=candidate(),physical=g.actorPosition(id);
     if(!again||!['actor','key','via','lane','from','to','area','next'].every(k=>again[k]===q[k])||!current()||
      physical?.identity!==n||physical.quarter!==position.quarter||physical.x!==position.x||physical.z!==position.z)return null;
-    return Object.freeze({...q,wait:Object.freeze({...q.wait}),position:Object.freeze({...position}),identity:n});
+    // The issued candidate retains its original mount and authored wait point.
+    // At the scanner centre revalidate the route against that registered wait,
+    // not the actor's new position: scheduledGateCandidate is departure-only.
+    // Actual centre and lane ownership are verified separately.
+    // This predicate supplies policy only, never scan or crossing authority.
+    function scanPolicyCurrent(){
+     try{
+      if(!current())return false;
+      const exact=p=>p?.identity===n&&p.quarter===q.from&&Number.isFinite(p.x)&&Number.isFinite(p.z);
+      const sense=p=>{
+       const o=T.observeActorGate({...q,position:p});
+       return o?.atCentre===true&&o.playerBusy===false&&typeof o.scannerActive==='boolean'&&
+        o.lane===q.lane&&o.quarter===q.from&&g.actorOwnsLane?.(id,n,q.lane)===true;
+      };
+      const routeCurrent=()=>{
+       const fresh=candidate({...q.wait,identity:n,quarter:q.from});
+       return !!fresh&&['actor','key','via','lane','from','to','area','next'].every(k=>fresh[k]===q[k])&&
+        fresh.wait.x===q.wait.x&&fresh.wait.z===q.wait.z&&current()===true;
+      };
+      const centre=g.actorPosition(id);
+      if(!exact(centre)||!sense(centre)||!routeCurrent())return false;
+      const same=p=>exact(p)&&p.x===centre.x&&p.z===centre.z;
+      const last=g.actorPosition(id);
+      if(!same(last)||!sense(last)||!routeCurrent())return false;
+      return same(g.actorPosition(id))&&current()===true;
+     }catch{return false;}
+    }
+    return Object.freeze({...q,wait:Object.freeze({...q.wait}),position:Object.freeze({...position}),identity:n,scanPolicyCurrent});
    }catch{return null;}
   }
   function step(p,dt,cam){const n=p.node;

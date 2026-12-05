@@ -9,12 +9,12 @@ function fixture(){
  const authored={tier:2,schedule:[{}]},P={why:'schedule',tier:2,key:'schedule',crossings:{avenue:{depart:{x:4,z:5},via:'gate:north',next:'port'},port:{entry:{x:7,z:5}}}};
  const projected={...P,area:'avenue',key:'schedule:avenue'};
  const env={npcPlans:{[id]:authored},givers:[{id,targets:[{action:'offer'}]}]};
- const state={session,user,mission:false,waiting:false,escort:false,inside:false,beginner:false,service:false,conversation:false,suppressed:false,disposed:false,shown:true,stale:false,player:false,scan:false,foreign:false,fail:false};
+ const state={session,user,mission:false,waiting:false,escort:false,inside:false,beginner:false,service:false,conversation:false,suppressed:false,disposed:false,shown:true,stale:false,player:false,scan:false,foreign:false,fail:false,centre:false,owns:true,x:4,z:5};
  const social=new Map(),socialPoses=new Map(),node={getScene:()=>scene,isDisposed:()=>state.disposed,isEnabled:()=>state.shown},p={id,c,node,s:{mode:'plan-go'},plan:projected,key:projected.key},people=new Map([[id,p]]);
  const L={id:'neochinatown',area:'street',quarter:'avenue'},where={scene:'street',quarter:'avenue'},HERE=new Set(['avenue']);
  const root={VoidNPCServices:{get active(){return state.service?{npc:id}:null;}}};
  const X={MOVABLE:{[id]:{made:true}},planNow:()=>{if(state.fail)throw Error('plan failed');return P;},scheduledScenePlan:()=>projected,scheduledGateCandidate:(actor,plan,pos,policy)=>{
-  assert.equal(actor,id);assert.equal(plan,P);assert.equal(pos.identity,node);assert.equal(pos.area,'avenue');
+  assert.equal(actor,id);assert.equal(plan,P);assert.equal(pos.identity,node);assert.equal(pos.area,'avenue');if(Math.hypot(pos.x-4,pos.z-5)>.25)return null;
   if(!policy.allowGate(actor,'gate:north','avenue','port'))return null;
   return {actor:id,key:P.key,via:'gate:north',lane:'north',from:'avenue',to:'port',area:'avenue',next:'port',wait:{x:4,z:5}};
  }};
@@ -23,9 +23,9 @@ function fixture(){
  const getPolicy=new Function('root','env','state','social','socialPoses','beginnerWants','treesOn','MC','GC',policySource+'return scheduledTravelPlan;');
  root.VoidLiveContent={scheduledTravelPlan:getPolicy(root,env,session,social,socialPoses,()=>state.beginner,()=>true,MC,{now:()=>({minuteOfDay:120})})};
  let observationHook=()=>{},gateReads=0;
- const gate={quarter:'avenue',actorPosition(){gateReads++;return {identity:state.foreign?{}:node,quarter:'avenue',x:4,z:5};}};
+ const gate={quarter:'avenue',actorPosition(){gateReads++;return {identity:state.foreign?{}:node,quarter:'avenue',x:state.x,z:state.z};},actorOwnsLane:(actor,identity,lane)=>state.owns&&actor===id&&identity===node&&lane==='north'};
  root.VoidBabylon={district:{gates:gate,streetPair:{made:self}}};
- root.VoidGateTransit={observeActorGate(q){assert.equal(q.position.identity,node);observationHook();return {atSource:true,playerBusy:state.player,scannerActive:state.scan,lane:'north',quarter:'avenue'};}};
+ root.VoidGateTransit={observeActorGate(q){assert.equal(q.position.identity,node);observationHook();return {atSource:!state.centre,atCentre:state.centre,playerBusy:state.player,scannerActive:state.scan,lane:'north',quarter:'avenue'};}};
  const deps={people,wl:()=>L,root,NPX:()=>X,retirementScopeCurrent:()=>state.session===session&&state.user===user,mountedSession:session,mountedUser:user,sourceSuppressed:()=>state.suppressed,convo:()=>state.conversation,chars:()=>({[id]:c}),present:()=>true,atHome:()=>false,where,self,scene,HERE};
  const candidate=new Function(...Object.keys(deps),mountedSource+'return gateDepartureCandidate;')(...Object.values(deps));
  return {id,state,env,authored,P,projected,p,node,people,root,X,social,socialPoses,policy:()=>root.VoidLiveContent.scheduledTravelPlan(id),candidate:()=>candidate(id),hook:f=>{observationHook=f;},reads:()=>gateReads};
@@ -48,4 +48,25 @@ test('stale projection, actor, scene and gate sensors fail closed',()=>{
 });
 test('mission or account or actor invalidation during physical observation invalidates the candidate',()=>{
  for(const change of [f=>f.state.mission=true,f=>f.state.session={},f=>f.state.user={},f=>f.people.set(f.id,{...f.p,node:{}}),f=>f.state.foreign=true]){const f=fixture();f.hook(()=>change(f));assert.equal(f.candidate(),null);}
+});
+
+test('issued departure revalidates authored wait while the exact actor is physically at scan centre',()=>{
+ const f=fixture(),q=f.candidate();assert.ok(q);assert.equal(q.scanPolicyCurrent(),false);
+ f.state.centre=true;f.state.x=8;assert.equal(f.candidate(),null);
+ assert.equal(q.scanPolicyCurrent(),true);f.state.scan=true;assert.equal(q.scanPolicyCurrent(),true);
+});
+test('scan policy denies lost lane ownership, player traffic, stale actor and mission priority',()=>{
+ for(const change of [f=>f.state.owns=false,f=>f.state.player=true,f=>f.state.foreign=true,f=>f.state.mission=true,f=>f.state.conversation=true,f=>f.state.user={},f=>f.state.session={},f=>f.p.key='old',f=>f.root.VoidBabylon.district.streetPair.made={}]){
+  const f=fixture(),q=f.candidate();f.state.centre=true;f.state.x=8;change(f);assert.equal(q.scanPolicyCurrent(),false);
+ }
+});
+test('scan policy rechecks route and physical identity after each sensor observation',()=>{
+ for(const observation of [1,2])for(const change of [f=>f.state.mission=true,f=>f.state.x=9,f=>f.state.foreign=true]){
+  const f=fixture(),q=f.candidate();f.state.centre=true;f.state.x=8;let reads=0;
+  f.hook(()=>{if(++reads===observation)change(f);});assert.equal(q.scanPolicyCurrent(),false);
+ }
+});
+test('scan policy rejects a new authored route despite a still-mounted character',()=>{
+ const f=fixture(),q=f.candidate();f.state.centre=true;f.state.x=8;
+ f.P.crossings.avenue.via='gate:other';assert.equal(q.scanPolicyCurrent(),false);
 });
