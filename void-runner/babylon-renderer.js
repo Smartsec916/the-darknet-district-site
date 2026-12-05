@@ -338,8 +338,8 @@
   // Prepare real submeshes, including the sources of later clones. The engine polls
   // KHR_parallel_shader_compile where available. Completion can still trigger driver
   // reflection, so finish binding each program while the loading cover is present.
-  async function prepareQuayMaterials(task) {
-    const meshes = new Set([...scene.meshes, ...VoidAssets.preparedMeshes()]);
+  async function prepareQuayMaterials(task, models) {
+    const meshes = new Set([...scene.meshes, ...models.flatMap(model=>model?.meshes||[])]);
     const pending = [];
     for (const entry of meshes) {
       const mesh = entry.sourceMesh || entry;
@@ -1415,14 +1415,18 @@
       else await task.wait('scene',()=>scene.whenReadyAsync(),'neochinatown');
       diagnostics.location=def.name;diagnostics.meshCount=scene.meshes.length;return;
     }
-    if(def.planet&&root.VoidPlanets){crowdLocation=def.planet;root.VoidCrowd?.begin();await task.wait('assets',()=>VoidAssets.prepare(scene,{...(root.VoidCrowd?.models(def.planet,quality)||{}),...(root.VoidLowQuay?.models(def.planet,quality)||{}),...kestrel},task),'crowd models');
+    if(def.planet&&root.VoidPlanets){crowdLocation=def.planet;root.VoidCrowd?.begin();
+      const definitions={...(root.VoidCrowd?.models(def.planet,quality)||{}),...(root.VoidLowQuay?.models(def.planet,quality)||{}),...kestrel};
+      const arrivalModels=[];
+      await task.wait('assets',()=>VoidAssets.prepare(scene,definitions,task),'crowd models');
       if(def.planet==='low-quay'){
-        await root.VoidCherryByte?.prepareArrival(scene,task);
-        await root.VoidLowQuayClub?.prepareArrival(scene,task);
+        arrivalModels.push(await root.VoidCherryByte?.prepareArrival(scene,task));
+        arrivalModels.push(await root.VoidLowQuayClub?.prepareArrival(scene,task));
+        for(const key of Object.keys(definitions))arrivalModels.push(VoidAssets.container(key));
       }
       planetHandle=VoidPlanets.build(def.planet,{scene,parent:roomRoot,quality,characterModel,shipModel,state:typeof state!=='undefined'?state:{}});landBoarding(def);
       await task.wait('scene',()=>scene.whenReadyAsync(),'homeworld');
-      if(def.planet==='low-quay')await task.wait('area',()=>prepareQuayMaterials(task),'Low Quay materials');
+      if(def.planet==='low-quay')await task.wait('area',()=>prepareQuayMaterials(task,arrivalModels),'Low Quay materials');
       diagnostics.location=def.name;diagnostics.meshCount=scene.meshes.length;return;
     }
     // VR arcade simulations (vr-core.js): each experience builds its own world here.
