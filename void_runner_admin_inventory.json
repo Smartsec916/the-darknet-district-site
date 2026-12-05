@@ -78253,7 +78253,7 @@
       "spawn"
     ]
   },
-  "revision": "d30c9fbe79bb587f",
+  "revision": "28e71085c9c8292f",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -93774,25 +93774,25 @@
     },
     {
       "source": "void-runner/low-quay-court.js",
-      "line": 211,
+      "line": 212,
       "text": "- Who: street figures the game already has (PATRON.looks), dressed by crowd.js like the people of the streets; 4, 6 or 8 of them by graphics quality. They are",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/low-quay-court.js",
-      "line": 392,
+      "line": 393,
       "text": "['flux','Flux','Android','Opal says I count the beat out loud. Occupational hazard.'],",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/low-quay-court.js",
-      "line": 401,
+      "line": 402,
       "text": "['Still the best-looking person on the platform.','And you still know exactly what to say.']",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/low-quay-court.js",
-      "line": 615,
+      "line": 616,
       "text": "talk('',[{who:item.name,text:item.line,ambient:true,dismissAfterSpeech:true}],()=>{visitorChat=null;resume();},'CLOSE');",
       "kind": "source-reference"
     },
@@ -101621,11 +101621,11 @@
     "void-runner/area-ambience.js": "c16cf52f8a00d04285b5221aa0eb5f7d39909b0ab201da8891006093e566d0f0",
     "void-runner/area-map.js": "f3f3872ab9d5fdbec33fbb2c84d673bfd14ff2f3af3f7c87a1452d230c0865ec",
     "void-runner/asset-endpoint.js": "08cc7eda8021d32c4e17b3c0d36f5ec29b2c09b4e7d3b3282ea1a5959c691581",
-    "void-runner/asset-pipeline.js": "9a3399b124c123a7622f326f8f4785e3e3458a6363cb6f1f7a725181ff5e71bf",
+    "void-runner/asset-pipeline.js": "3f5e9abf562cb97433ee172784688d6e85f101debb39411c67a2a068849c503d",
     "void-runner/asset-url.js": "74dbc09a39944b5e5916b609c7d46548ec5ad2787205e828f0ade7a7406380d5",
     "void-runner/avatar-preview.js": "49fc0fd31a95e4d8a78968688a50a299381779839aadbc9aabe3f253a48db052",
     "void-runner/babylon-integration.js": "9a8c49f9aaadfc54b3345da7a287e83a137f3b4c1d1aba640cb28cbf3830972b",
-    "void-runner/babylon-renderer.js": "54234e94cdad843f19d36bc07c868709320a89f532821fe4df24dd67a6fe9ca3",
+    "void-runner/babylon-renderer.js": "5fbc656b617e4e21e545c23f0d4d6c3c8bd59b878063272cd58ab9d8115410e4",
     "void-runner/balance-data.js": "0fdbe43a4096a91f50f0ea86647aaaaf1f290ca7dbfb828cd2d7294d6afb2841",
     "void-runner/balance.js": "5242a74a3d861c5b434054a5256c566edee636f8b12782e931c1ed661b8c5b3c",
     "void-runner/beginner-integration.js": "dc9e0807b340fb5e91e14ed5f84a0ff36469e318447ef67a0d700f0c42c18a19",
@@ -101763,8 +101763,8 @@
     "void-runner/local-progress.js": "a277ca2a7f3c54df324fbbb99052281699e10eebae4a81ffd38c362d0ad753d8",
     "void-runner/low-quay-city.js": "cdef71cc28722ec056206a4acc42e53c11e7224aaea899e162456c1385674246",
     "void-runner/low-quay-club.js": "be319c5f756bcd748e56fd7f8c8a18841d5f28be7af21474e154319b1caf4ca7",
-    "void-runner/low-quay-court.js": "819498556e8e498100228e8c1b4e2f3b8410d4e64f64a39726cc16f9a7c0c4ba",
-    "void-runner/low-quay.js": "dda9a7fdf6d119884ab4373383f9c586ef1f2942d4148e4d26febfc0cc331794",
+    "void-runner/low-quay-court.js": "5548f828b549bcc3f915366c9d98c7f3b4f3c0c5929acc704c80b4d877756113",
+    "void-runner/low-quay.js": "e4e9b0a9eafedb08ae02ef4b36935c185adabdcc785cf24c6f67c1d638b32d0f",
     "void-runner/lucky-cat.js": "ffd9366d9a813a05c928d66364ba72ec702d670313dd926ba5e45539b73d1b03",
     "void-runner/main-story.js": "edca65f433d1c7de6fe72f0e09fadb974ee46cf22cae5f5eb583db0756f921b0",
     "void-runner/menu-backdrop.js": "33b1d2c38a2c2f0efc1f2ce8d64d5135180f21ca38e19aa8cbea5b5b8f394e63",

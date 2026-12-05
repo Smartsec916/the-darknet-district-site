@@ -350,16 +350,22 @@
         try{
           if(glowPass)engine.currentRenderPassId=glow._thinEffectLayer.objectRenderer.renderPassId;
           pending=pending.filter(({mesh,sub,material,instances})=>{
-          if(mesh.isDisposed())return false;
-          if(glowPass)return !glow.isReady(sub,instances);
-          const ready=material._storeEffectOnSubMeshes?material.isReadyForSubMesh(mesh,sub,instances):material.isReady(mesh,instances);
-          return !ready;
+            if(mesh.isDisposed())return false;
+            if(glowPass)return !glow.isReady(sub,instances);
+            const ready=material._storeEffectOnSubMeshes?material.isReadyForSubMesh(mesh,sub,instances):material.isReady(mesh,instances);
+            return !ready;
           });
         }finally{engine.currentRenderPassId=previousPass;}
         if(pending.length)await new Promise(resolve=>setTimeout(resolve,16));
       }
     }
-    const entries=[],figures=[],probes=[],preparedGeometry=new Map();
+    const entries=[],figures=[],probes=[],streamed=[],preparedGeometry=new Map();
+    function probeFor(entry,material,rendering=entry.mesh){
+      const {sub,mesh}=entry;
+      const probe=new (B().SubMesh)(sub.materialIndex,sub.verticesStart,sub.verticesCount,sub.indexStart,sub.indexCount,mesh,mesh,false,false);
+      probe.getMaterial=()=>material;probe.getRenderingMesh=()=>rendering;probes.push(probe);
+      return {...entry,sub:probe,material};
+    }
     roomRoot.onDisposeObservable.addOnce(()=>{for(const probe of probes)probe.resetDrawCache();});
     for(const mesh of meshes){
       if(mesh.sourceMesh||!mesh.subMeshes?.length)continue;
@@ -370,15 +376,22 @@
         const material=sub.getMaterial();if(!material)continue;
         const entry={mesh,sub,material,instances:!!(mesh.hasInstances||mesh.hasThinInstances)};
         entries.push(entry);
+        // glTF also checks readiness before a streamed primitive owns its index
+        // buffer. Babylon keys that program separately, even on WebGL2. Describe
+        // that import stage to a private probe without changing the actual geometry.
+        if(sources.has(mesh)&&mesh.skeleton&&mesh.geometry?.getIndexBuffer()){
+          const rendering=Object.create(mesh),geometry=Object.create(mesh.geometry);
+          geometry.getIndexBuffer=()=>null;Object.defineProperty(rendering,'geometry',{value:geometry});
+          const unindexed=probeFor(entry,material,rendering);
+          entries.push(unindexed);figures.push(unindexed);streamed.push(entry,unindexed);
+        }
         // A later crowd visit can select another already-built outfit. Use a detached
         // submesh with the same indexed geometry so this never dresses the visible actor.
         for(const variant of root.VoidNPCVariants?.preparedFor(material.metadata?.npcVariantOf||material)||[]){
           if(variant===material||!mesh.geometry)continue;
           let seen=preparedGeometry.get(variant);if(!seen){seen=new Set();preparedGeometry.set(variant,seen);}
           if(seen.has(mesh.geometry))continue;seen.add(mesh.geometry);
-          const probe=new (B().SubMesh)(sub.materialIndex,sub.verticesStart,sub.verticesCount,sub.indexStart,sub.indexCount,mesh,mesh,false,false);
-          probe.getMaterial=()=>variant;probes.push(probe);
-          const extra={...entry,sub:probe,material:variant};entries.push(extra);figures.push(extra);
+          const extra=probeFor(entry,variant);entries.push(extra);figures.push(extra);
           if(!swapping.has(variant))swapping.set(variant,variant.allowShaderHotSwapping);
           if(!originalLimits.has(variant))originalLimits.set(variant,variant.maxSimultaneousLights);
         }
@@ -396,8 +409,18 @@
       // Compile both genuine configurations and restore each original material value.
       for(const slots of [4,scene.voidModelLightLimit||8]){
         for(const material of originalLimits.keys())material.maxSimultaneousLights=slots;
+        // A material dirties only registered scene meshes. Streaming containers and
+        // unattached outfit probes also need their light and geometry defines refreshed.
+        for(const {sub} of figures){
+          const draw=sub._drawWrapper;
+          draw?.defines?.markAllAsDirty?.();
+          if(draw)draw._wasPreviouslyReady=false;
+        }
         scene.incrementRenderId();await compile(figures);
       }
+      // A fresh import can also start directly at the area's eight-slot budget.
+      const fresh=streamed.map(entry=>probeFor(entry,entry.material,entry.sub.getRenderingMesh()));
+      scene.incrementRenderId();await compile(fresh);
     }finally{
       for(const [material,slots] of originalLimits)material.maxSimultaneousLights=slots;
       for(const [material,original] of swapping)material.allowShaderHotSwapping=original;
@@ -1473,6 +1496,12 @@
       if(def.planet==='low-quay'){
         arrivalModels.push(await root.VoidCherryByte?.prepareArrival(scene,task));
         arrivalModels.push(await root.VoidLowQuayClub?.prepareArrival(scene,task));
+        // The streamed court cast uses four skinned PBR layouts. Prepare a real source
+        // of each. A later proximity load takes ownership of the ready source.
+        const samples=root.VoidLowQuayCourt.materialSamples,receiver=root.VoidLowQuay.receiver;
+        arrivalModels.push(...await Promise.all(samples.map(src=>root.VoidPreparation.prepareModel(src,{src},scene,task))));
+        const receiverFile=root.VoidMadeNPCs?.fileOf(receiver.model);
+        if(receiverFile)arrivalModels.push(await root.VoidPreparation.prepareModel(receiver.id,{src:receiverFile},scene,task));
         for(const key of Object.keys(definitions))arrivalModels.push(VoidAssets.container(key));
       }
       planetHandle=VoidPlanets.build(def.planet,{scene,parent:roomRoot,quality,characterModel,shipModel,state:typeof state!=='undefined'?state:{}});landBoarding(def);

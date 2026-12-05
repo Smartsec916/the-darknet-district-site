@@ -466,7 +466,7 @@
    receiverLoading=true;
    let container=null,anchor=null;
    try{
-    container=await root.VoidAssets.loadContainer({src:root.VoidMadeNPCs.fileOf(receiver.model)},scene,undefined,receiver.id);
+    container=await (root.VoidAssets.takeContainer?.(receiver.id)||root.VoidAssets.loadContainer({src:root.VoidMadeNPCs.fileOf(receiver.model)},scene,undefined,receiver.id));
     if(parent.isDisposed()||scene.isDisposed){container.dispose();return;}
     anchor=new B.TransformNode(receiver.id,scene);anchor.parent=parent;
     anchor.position.set(receiver.x,CITY_Y,receiver.z);anchor.rotation.y=Math.PI/2;
