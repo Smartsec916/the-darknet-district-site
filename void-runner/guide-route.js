@@ -198,7 +198,7 @@
   return function(from,to,solids){
    if(!solids?.length)return [];
    if(cached?.points===null&&cached.solids===solids&&cached.id===to.id&&Math.hypot(from.x-cached.start.x,from.z-cached.start.z)<4&&Math.hypot(to.x-cached.end.x,to.z-cached.end.z)<2)return null;
-   if(cached&&cached.solids===solids&&cached.id===to.id&&Math.hypot(cached.end.x-to.x,cached.end.z-to.z)<.22){
+   if(cached?.points&&cached.solids===solids&&cached.id===to.id&&Math.hypot(cached.end.x-to.x,cached.end.z-to.z)<.22){
     const points=cached.points;
     while(points?.length&&!points[0].approach&&Math.hypot(points[0].x-from.x,points[0].z-from.z)<.16)cached.start=points.shift();
     const next=points?.[0]||to,dx=next.x-cached.start.x,dz=next.z-cached.start.z;
@@ -226,37 +226,118 @@
  }
  /* One player's arrow. update({graph, scene, area, quarter, player:{x,z}, goal:{x,y,z}, key, dt}) ->
     {waypoint, index, route, bearing (smoothed world yaw), raw (unsmoothed), alpha, length (route metres), final, snapped}; null when there is no goal. */
- // A half-metre raster of the actual collision boxes. Flood backwards from the goal;
- // each cell keeps its next step, shared by every start until the destination changes.
+ // A shortest path among rectangular walls bends at their exposed corners. Start
+ // with the walls on the direct leg; add other walls only if they block a candidate
+ // path. Cache the resulting corridor until the player leaves it or a door changes.
  function walkingField(loc){
-  const h=.5,[bx,bz]=loc.bounds,w=Math.ceil(2*bx/h)+1,height=Math.ceil(2*bz/h)+1;
-  const cell=(x,z)=>Math.round((z+bz)/h)*w+Math.round((x+bx)/h);
-  const pos=i=>({x:(i%w)*h-bx,z:Math.floor(i/w)*h-bz});
-  const free=new Uint8Array(w*height);
-  const walls=loc.solids.filter(s=>!s.open);
-  for(let j=1;j<height-1;j++)free.fill(1,j*w+1,(j+1)*w-1);
-  for(const s of walls){const [x,,z]=s.position,[a,,b]=s.size;
-   const left=Math.max(0,Math.floor((x-a/2-.38+bx)/h)+1),right=Math.min(w-1,Math.ceil((x+a/2+.38+bx)/h)-1);
-   if(right<left)continue;
-   for(let j=Math.max(0,Math.floor((z-b/2-.38+bz)/h)+1);j<=Math.min(height-1,Math.ceil((z+b/2+.38+bz)/h)-1);j++)free.fill(0,j*w+left,j*w+right+1);
+  const radius=.38,clearance=.045,dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
+  const bounds=loc.bounds,inside=p=>Math.abs(p.x)<=bounds[0]-radius&&Math.abs(p.z)<=bounds[1]-radius;
+  const ground=p=>inside(p)||!!loc.walkable?.(p.x,p.z,radius);
+  const boxes=loc.solids.filter(s=>s.position&&s.size).map(s=>({s,x0:s.position[0]-s.size[0]/2-radius,x1:s.position[0]+s.size[0]/2+radius,
+   z0:s.position[2]-s.size[2]/2-radius,z1:s.position[2]+s.size[2]/2+radius}));
+  const within=(p,b)=>p.x>b.x0&&p.x<b.x1&&p.z>b.z0&&p.z<b.z1;
+  function hits(p,q,b){
+   if(b.s.open||Math.max(p.x,q.x)<=b.x0||Math.min(p.x,q.x)>=b.x1||Math.max(p.z,q.z)<=b.z0||Math.min(p.z,q.z)>=b.z1)return false;
+   const dx=q.x-p.x,dz=q.z-p.z;
+   let a=0,c=1;
+   if(dx){const u=(b.x0-p.x)/dx,v=(b.x1-p.x)/dx;a=Math.max(a,Math.min(u,v));c=Math.min(c,Math.max(u,v));}
+   if(dz){const u=(b.z0-p.z)/dz,v=(b.z1-p.z)/dz;a=Math.max(a,Math.min(u,v));c=Math.min(c,Math.max(u,v));}
+   return a<c;
   }
-  let last=-1,next=new Int32Array(free.length);
-  function nearest(p){const center=cell(p.x,p.z);if(free[center])return center;
-   let best=-1,d=Infinity;for(let j=-5;j<=5;j++)for(let i=-5;i<=5;i++){const k=center+j*w+i;if(!free[k])continue;const a=pos(k),v=Math.hypot(a.x-p.x,a.z-p.z);if(v<d){d=v;best=k;}}return best;
+  function floorClear(p,q){
+   if(inside(p)&&inside(q))return true;
+   if(!loc.walkable||!ground(q))return false;
+   const steps=Math.ceil(dist(p,q)/.22);
+   for(let i=1;i<steps;i++)if(!ground({x:p.x+(q.x-p.x)*i/steps,z:p.z+(q.z-p.z)*i/steps}))return false;
+   return true;
   }
-  function build(end){last=end;next.fill(-1);const queue=new Int32Array(free.length);let tail=1;queue[0]=end;next[end]=end;
-   for(let head=0;head<tail;head++){const c=queue[head];for(const delta of [-w,1,w,-1]){const k=c+delta;if(!free[k]||next[k]>=0)continue;next[k]=c;queue[tail++]=k;}}
-  }
-  return {aim(p,goal){const end=nearest(goal),start=nearest(p);if(end<0||start<0)return null;if(last!==end)build(end);if(next[start]<0||start===end)return null;
-   let k=start;for(let n=0;n<16&&k!==end;n++){const candidate=next[k],a=pos(candidate),steps=Math.ceil(Math.hypot(a.x-p.x,a.z-p.z)/.2);
-    let clear=true;for(let j=1;j<=steps;j++){if(!free[cell(p.x+(a.x-p.x)*j/steps,p.z+(a.z-p.z)*j/steps)]){clear=false;break;}}
-    if(!clear)break;k=candidate;
+  const clear=(p,q)=>floorClear(p,q)&&!boxes.some(b=>hits(p,q,b));
+  function shortest(p,q,walls,extra){
+   const nodes=[p,q,...extra];
+   for(const b of walls)for(const x of [b.x0-clearance,b.x1+clearance])for(const z of [b.z0-clearance,b.z1+clearance]){
+    const v={x,z};if(ground(v)&&!walls.some(w=>within(v,w)))nodes.push(v);
    }
-   if(k===start||k===end)return null;return {...pos(k),id:'field:'+k,kind:'corner'};
-  }};
+   const n=nodes.length,cost=new Float64Array(n).fill(Infinity),rank=new Float64Array(n).fill(Infinity),parent=new Int32Array(n),closed=new Uint8Array(n);
+   cost[0]=0;rank[0]=dist(p,q);
+   for(;;){let u=-1,best=Infinity;
+    for(let i=0;i<n;i++)if(!closed[i]&&rank[i]<best){u=i;best=rank[i];}
+    if(u===-1)return null;
+    if(u===1){const path=[];for(let i=u;i!==0;i=parent[i])path.push(nodes[i]);return path.reverse();}
+    closed[u]=1;const a=nodes[u];
+    for(let i=1;i<n;i++){if(closed[i])continue;const v=nodes[i],d=cost[u]+dist(a,v);
+     if(d>=cost[i]||walls.some(b=>hits(a,v,b))||!floorClear(a,v))continue;
+     cost[i]=d;rank[i]=d+dist(v,q);parent[i]=u;
+    }
+   }
+  }
+  function search(p,q,extra){
+   if(!ground(q)||boxes.some(b=>!b.s.open&&within(q,b)))return null;
+   const obstacles=new Set();let path=[q];
+   for(;;){let a=p;const before=obstacles.size;
+    for(const v of path){for(const b of boxes)if(hits(a,v,b))obstacles.add(b);a=v;}
+    if(obstacles.size===before&&path.every((v,i)=>floorClear(i?path[i-1]:p,v)))return path;
+    path=shortest(p,q,[...obstacles],extra);if(!path)return null;
+   }
+  }
+  const doors=boxes.filter(b=>'open' in b.s),states=doors.map(b=>b.s.open);
+  let revision=0;
+  function geometryChanged(){for(let i=0;i<doors.length;i++){const open=doors[i].s.open;if(open!==states[i]){states[i]=open;revision++;}}return revision;}
+  function tracker(){
+  let cache=null,roadLeg=null;
+  function roadTarget(p,q){
+   if(loc.id!=='vesper'||inside(p)&&inside(q))return null;
+   if(roadLeg&&dist(roadLeg.goal,q)<.25&&dist(roadLeg.start,p)<14&&dist(p,roadLeg.to)>1)return roadLeg;
+   const road=node?require('./vesper-world.js'):root.VoidVesperWorld;
+   if(!road)return null;
+   const line=road.centreline(),u=road.nearest(p.x,p.z,true),v=road.nearest(q.x,q.z,true);
+   if(!u||!v)return null;
+   const yard=line.findIndex(a=>a.s>=road.usableYard()-12),start=inside(p)?yard:u.i,end=inside(q)?yard:v.i;
+   const i=start+Math.sign(end-start)*Math.min(18,Math.abs(end-start));
+   const to=inside(p)&&dist(p,line[yard])>22?line[yard]:i===end&&(!inside(q)||dist(p,line[yard])<18)?q:line[i];
+   roadLeg={start:p,goal:{x:q.x,z:q.z},to,extra:[line[u.i],line[i],line[v.i]].filter(a=>dist(a,p)<60)};return roadLeg;
+  }
+  function aim(p,goal){
+   const road=roadTarget(p,goal),q=road?.to||goal;
+   const version=geometryChanged();
+   if(!cache||cache.version!==version||dist(cache.q,q)>.18||!cache.path&&dist(cache.from,p)>=4)
+    cache={version,q:{x:q.x,z:q.z},from:p,verified:p,path:search(p,q,road?.extra||[])};
+   let path=cache.path;if(!path)return null;
+   // On deviation, retest from the actual player position. Only discard a corner
+   // when the following leg is visible with the player's full collision radius.
+   let i=0;while(i+1<path.length&&clear(p,path[i+1]))i++;
+   if(i){path.splice(0,i);cache.verified=p;}
+   const v0=path[0],a=cache.verified,dx=v0.x-a.x,dz=v0.z-a.z;
+   const fraction=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.z-a.z)*dz)/(dx*dx+dz*dz||1)));
+   const off=Math.hypot(p.x-a.x-fraction*dx,p.z-a.z-fraction*dz);
+   // A player moving along an already verified segment can reuse the proof.
+   // For small lateral movements verify the upcoming stride; larger deviations
+   // validate the entire remainder, including Vesper's curved walkable ground.
+   if(off>1e-7){const d=dist(p,v0),lead=off>.25?1:Math.min(1,.65/(d||1));
+    if(!clear(p,{x:p.x+(v0.x-p.x)*lead,z:p.z+(v0.z-p.z)*lead})){
+     cache.path=path=search(p,q,road?.extra||[]);cache.from=cache.verified=p;if(!path)return null;
+    }else if(lead===1)cache.verified=p;
+   }
+   let v=path[0];
+   // Anticipate a corner over a walking stride. Limit the turn by the swept
+   // movement immediately ahead, especially alongside a fence or a bench.
+   const near=dist(p,v);
+   if(path.length>1&&near<1.2){
+    const after=path[1],len=dist(v,after),span=Math.min(1,(1.2-near)/Math.max(.001,len));
+    let lo=0,hi=span;
+    for(let j=0;j<8;j++){const part=(lo+hi)/2,x=v.x+(after.x-v.x)*part,z=v.z+(after.z-v.z)*part;
+     const lead=Math.min(1,.12/(Math.hypot(x-p.x,z-p.z)||1));
+     if(clear(p,{x:p.x+(x-p.x)*lead,z:p.z+(z-p.z)*lead}))lo=part;else hi=part;
+    }
+    v={x:v.x+(after.x-v.x)*lo,z:v.z+(after.z-v.z)*lo};
+   }
+   return {x:v.x,z:v.z,corner:path.length>1||q!==goal};
+  }
+  return {aim,clear};
+  }
+  return {tracker};
  }
- function follower(){let steer=localLeg(),planned=null,prev=null,key=null,cur=null,ang=NaN,fade=1,last=null,goal=null,where=null,ids=[],out=null,goalRegion=null;
-  function reset(){steer=localLeg();planned=null;key=cur=prev=null;ang=NaN;last=null;goal=null;ids=[];out=null;goalRegion=null;}
+ function follower(){let walk=null,geometry=null,steer=localLeg(),planned=null,prev=null,key=null,cur=null,ang=NaN,fade=1,last=null,goal=null,where=null,ids=[],out=null,goalRegion=null;
+  function reset(){walk=geometry=null;steer=localLeg();planned=null;key=cur=prev=null;ang=NaN;last=null;goal=null;ids=[];out=null;goalRegion=null;}
   function update(o){if(!o||!o.goal||!o.player||!Number.isFinite(o.player.x)||!Number.isFinite(o.goal.x)){reset();return null;}
    const dt=Math.max(0,Math.min(.25,Number(o.dt)||0)),p={x:o.player.x,z:o.player.z},k=String(o.key??'goal'),w=String(o.scene||'')+'|'+String(o.area||'')+'|'+String(o.quarter||'');let snap=false;
    if(k!==key){key=k;cur=prev=null;ids=[];goal=null;snap=true;}
@@ -291,11 +372,18 @@
     const shift=Math.max(-limit,Math.min(limit,along));
     t={...t,x:t.x-t.nz*shift,z:t.z+t.nx*shift};route[i]=t;
    }
-   const via=G?.field?.aim(p,t);if(via){t=via;route.splice(i,0,t);}
-   const corners=steer(p,t,o.solids);
+   const nextGate=route.slice(i).find(v=>v.transition||v.crosswalk);
+   const leg=goal.quarter&&o.quarter&&goal.quarter!==o.quarter?t:(nextGate||route[route.length-1]);
+   if(geometry!==G?.field){geometry=G?.field;walk=geometry?.tracker();}
+   const nav=walk?.aim(p,leg);
+   if(nav){const j=route.indexOf(leg);route=route.slice(j);i=0;t=leg;
+    if(nav.corner){t={x:nav.x,z:nav.z,id:'clear:'+nav.x+','+nav.z,kind:'corner'};route=[t,...route];}}
+   const corners=nav?[]:steer(p,t,o.solids);
    if(corners?.length){route=[...route.slice(0,i),...corners,...route.slice(corners[corners.length-1].approach?i+1:i)];t=route[i];}
-   const d=Math.hypot(t.x-p.x,t.z-p.z),raw=d>TUNE.hold?bearing(p,t):(Number.isFinite(ang)?ang:bearing(p,t));
+   const d=Math.hypot(t.x-p.x,t.z-p.z),raw=nav||d>TUNE.hold?bearing(p,t):(Number.isFinite(ang)?ang:bearing(p,t));
    if(snap||!Number.isFinite(ang)){ang=wrap(raw);fade=0;}else ang=smoothAngle(ang,raw,dt);fade=snap?0:Math.min(1,fade+(TUNE.snapFade>0?dt/TUNE.snapFade:1));
+   if(nav&&Math.abs(wrap(ang-raw))>1e-8){const lead=Math.min(d,.55);
+    if(!walk.clear(p,{x:p.x+lead*Math.sin(ang),z:p.z+lead*Math.cos(ang)}))ang=raw;}
    let length=d;for(let j=i+1;j<route.length;j++)length+=Math.hypot(route[j].x-route[j-1].x,route[j].z-route[j-1].z);
    const gd=Math.hypot(goal.x-p.x,goal.z-p.z);
    out={waypoint:t,index:i,route,bearing:ang,raw,alpha:Math.min(fade,nearAlpha(length)),length,goalDistance:gd,final:i===route.length-1,snapped:snap,key};return out;}
@@ -306,7 +394,13 @@
  const cache=new Map(),fields=new WeakMap();
  const corpDep=()=>{try{return node?require('./corporate.js'):root.VoidCorporate;}catch{return null;}};
  function deps(){if(node)return {N:require('./neochinatown.js'),QT:require('./ncz-quarters.js'),NC:require('./ncz-nightclub.js'),MK:require('./milked.js'),XW:require('./crosswalks.js'),UG:require('./ncz-underground.js')};return {N:root.VoidNeoChinatown,QT:root.VoidQuarters,NC:root.VoidNightclub,MK:root.VoidMilked,XW:root.VoidCrosswalks,UG:root.VoidUnderground};}
- function graphFor(scene,kind,loc){if((scene==='planet-low-quay'||scene==='temple')&&loc?.bounds&&loc.solids){if(!fields.has(loc))fields.set(loc,{...graph([],[]),field:walkingField(loc)});return fields.get(loc);}
+ function graphFor(scene,kind,loc){
+  const base=sceneGraph(scene,kind,loc);
+  if(!loc?.bounds||!loc.solids||loc.modular||loc.apartment)return base;
+  let cached=fields.get(loc);if(!cached||cached.base!==base||cached.solids!==loc.solids||cached.count!==loc.solids.length){cached={base,solids:loc.solids,count:loc.solids.length,g:{...(base||graph([],[])),field:walkingField(loc)}};fields.set(loc,cached);}
+  return cached.g;
+ }
+ function sceneGraph(scene,kind,loc){
   if(loc&&loc.modular&&loc.cluster){const k='mod:'+(loc.inst||'')+':'+loc.cluster.id+':'+JSON.stringify(loc.cluster.mods.map(m=>[m.id,m.cx,m.cz,m.w,m.d]))+':'+(loc.cluster.doors||[]).filter(d=>d.locked).map(d=>d.id).join('|');if(!cache.has(k))cache.set(k,modular(loc.cluster,loc.solids));return cache.get(k);}
   if(loc&&loc.apartment)return null;   // an apartment's hallway or rooms (one room or a straight corridor): straight to the goal (their id is 'neochinatown' too)
   if(kind==='station'&&!['corporate','temple'].includes(scene)){if(!cache.has('station'))cache.set('station',station());return cache.get('station');}

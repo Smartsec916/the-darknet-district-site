@@ -78253,7 +78253,7 @@
       "spawn"
     ]
   },
-  "revision": "07e7bdfa9ce15828",
+  "revision": "f935a2c6417c0382",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -93030,13 +93030,13 @@
     },
     {
       "source": "void-runner/guide-route.js",
-      "line": 319,
+      "line": 413,
       "text": "const COLOR={rgb:'255,214,120',hex:'#ffd678',text:'#ffe7a8',ink:'#1a1206'};",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/guide-route.js",
-      "line": 320,
+      "line": 414,
       "text": "const ENCOUNTER_COLOR={rgb:'46,230,207',hex:'#2ee6cf',text:'#8effee',ink:'#082e31'};",
       "kind": "source-reference"
     },
@@ -101743,7 +101743,7 @@
     "void-runner/game.js": "a888bad43af3514863bf342ea6130153c69cf707254348c557730ea44fb252ff",
     "void-runner/glb-downsizer.js": "b306d69bdbcb49713e9f6ee4eb2f8ae640c6962a492ac8ddfad23121d33df507",
     "void-runner/graphics-prefs.js": "5b0092cbc6e4ed50c21d51bc2856a2caeb0c5957e46cb4415c3f28514d2dd6fe",
-    "void-runner/guide-route.js": "2787ed8e8fb729c88859bc9beb24a1d9367989f37a80885e663ce11198840970",
+    "void-runner/guide-route.js": "fba2c8865715c44df62c34838534e196314296c6b19ebffcdb4c42cd72423a43",
     "void-runner/hangar.js": "8ceb40058d57a9eca0ae79632472ec0414928a0c5a12d38ad5f506feba31349e",
     "void-runner/high-quay.js": "0ee9a9da091e022dcf88a9a4271d43f5172d4bd9f205ea9a64867bd363c1416a",
     "void-runner/homeworld-scenes.js": "5463d4ea8c97fd9db8ce8a47e10d0fd2bcceacf68c64866fd6da2aba960e9312",
