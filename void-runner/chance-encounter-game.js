@@ -851,13 +851,19 @@
   return resident.begin(run,graph,!!preview,async actor=>{
    const child={graph:root.VoidChanceEncounter.cherryWalkGraph(graph,run.graph.id),token,adminHistory,private:run.private,signal:run.signal,owned:new Set(),participating:true};
    child.sounds=root.VoidChanceEncounter.soundTimeline((cue,done,source)=>root.VoidChanceEncounter.playSound(cue,done,run.private&&!adminHistory,source||actor));
+   const releaseSounds=()=>child.sounds.dispose();
+   run.signal.addEventListener('abort',releaseSounds,{once:true});
+   let complete=false;
    try{
     await spawnCast(child,undefined,actor);
     const close=child.sounds.open(graph.soundCues);
     if(preview?.point)await runTimeline(child,preview.point);
     else await runGraph(child,preview?.start||graph.start);
-    close();child.sounds.finish();
-   }finally{child.panel?.remove();for(const model of child.owned)model.dispose?.();child.sounds.dispose();}
+    close();child.sounds.finish();complete=true;
+   }finally{
+    child.panel?.remove();for(const model of child.owned)model.dispose?.();
+    if(!complete){run.signal.removeEventListener('abort',releaseSounds);releaseSounds();}
+   }
   });
  }
  async function walkCast(run,destinations,visit,followPlayer=false){
