@@ -37,6 +37,24 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
   const mission=require('../void-runner/main-story.js').trees().find(t=>t.id==='shattered-convictions').missions.find(m=>m.number===14);
   const conversations=[mission.offer,...mission.objectives.map(o=>o.say)];assert.equal(observed.length,conversations.length);
   conversations.forEach((lines,i)=>{for(const l of lines)assert(observed[i].includes(l.text),'Missing dialogue from '+l.who);});
-  console.log('All seven approved lines appeared. 014 paid once after both on-foot handoffs in the same truck.');
+  console.log('All nine lines resolved to recordings. 014 paid once after both on-foot handoffs in the same truck.');
+  const desk=async(id,label)=>{
+   await page.evaluate(async key=>{const item=walkingLocation.interactions.find(i=>i.id===key);if(!item)throw Error('Missing freight desk '+key);
+    walker.x=item.position[0];walker.z=item.position[2]-1;await VoidInteractions.handlers.get(item.action)({item,state,resume:resumeWalking,save});
+   },id);
+   const labels=await page.locator('[data-talk-choice]').allTextContents();assert(labels.some(text=>text.includes(label)),id+' missing '+label+' in '+JSON.stringify(labels));
+   const button=page.locator('[data-talk-choice]').filter({hasText:label});
+   if(id==='manifest-low')await button.press('Enter');else await button.click({timeout:10000});
+  };
+  await desk('high-quay-receiver','Irrigation pump parts');await desk('manifest-high','LOAD CARGO');
+  assert.equal(await page.evaluate(()=>state.story.flags.quayCargoRig), 'warehouse-01-freight');
+  await reboard();
+  const inbound=await page.evaluate(()=>VoidQuayFreight.highlands.gates.map(g=>g.from).reverse());for(const leg of inbound)await gate(leg);
+  await gate('quay-west-causeway');await gate('quay-north-outbound');await park();
+  await desk('greenhouse-receiver','SIGN FOR DELIVERY');assert(await page.evaluate(()=>state.credits===quayStartCredits+850+1250));
+  await desk('greenhouse-receiver','Fresh produce · Greenhouse → Low Quay');await desk('manifest-farm','LOAD CARGO');
+  await reboard();await gate('quay-west-causeway');await gate('quay-freight-apron');await park();
+  await desk('manifest-low','SIGN FOR DELIVERY');assert(await page.evaluate(()=>state.credits===quayStartCredits+850+1250+1050&&!state.story.flags.quayManifest));
+  console.log('Syn-7 and Venn dispatched consecutive jobs. Both shipments paid once at the correct destination.');
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1});

@@ -77269,7 +77269,7 @@
       "spawn"
     ]
   },
-  "revision": "3453329db174af7c",
+  "revision": "171f491db41f7611",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -92161,48 +92161,54 @@
     {
       "source": "void-runner/input-state.js",
       "line": 55,
-      "text": "['floating','#screen.conversation-live,.vr-companion-menu,.tea-duo-choices'],",
+      "text": "['floatingCursor','#screen.conversation-live:has([data-quay-manifest])'],",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/input-state.js",
       "line": 56,
+      "text": "['floating','#screen.conversation-live,.vr-companion-menu,.tea-duo-choices'],",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/input-state.js",
+      "line": 57,
       "text": "['conversation','#screen:has(.dialogue-window)'],",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/input-state.js",
-      "line": 94,
+      "line": 95,
       "text": "const choiceSelector='.speech-controls #speech-next,.speech-controls [data-talk-choice],.tea-duo-choices button,.vr-companion-menu .vr-choice,.choice-menu button[data-action]:not([data-action=\"speech-replay\"])';",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/input-state.js",
-      "line": 97,
-      "text": "const next=panel&&['floating','conversation','activity'].includes(surface)",
+      "line": 98,
+      "text": "const next=panel&&['floating','floatingCursor','conversation','activity'].includes(surface)",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/input-state.js",
-      "line": 116,
+      "line": 117,
       "text": "if(panel&&panel!==priorPanel&&!panel.contains(document.activeElement)&&['store','activity','conversation','floating'].includes(surface)){",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/input-state.js",
-      "line": 139,
+      "line": 140,
       "text": "if(!document.pointerLockElement){if(hadLock)lastUnlock=performance.now();const state=current();clear(state.name==='conversation'&&state.movement);}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/input-state.js",
-      "line": 163,
+      "line": 164,
       "text": "const dismiss=panel.querySelector('[data-input-dismiss],.conversation-minimize');",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/input-state.js",
-      "line": 169,
+      "line": 170,
       "text": "if(!['conversation','activity'].includes(current().name))return;",
       "kind": "source-reference"
     },
@@ -93541,13 +93547,13 @@
     {
       "source": "void-runner/main-story.js",
       "line": 363,
-      "text": "{id:'loam',kind:'deliver',npc:'greenhouse-receiver',label:'Drive to the greenhouse loading bay. Park, get out and deliver the living loam to Venn, the Natural Order grower.',say:[{who:'greenhouse-receiver',text:\"Ah, the living loam Nia arranged for us. Bless her for remembering us. Every canister helps us cultivate life as nature intended, especially with our supply routes becoming increasingly dangerous.\"},{who:'greenhouse-receiver',text:\"We're the Natural Order. We run this greenhouse and the solar farm without artificial intelligence. We believe human consciousness is sacred, and the Communion's devotion to artificial minds is a corruption of our very nature. Their attacks on our shipping lanes make honest work increasingly difficult. Should you ever visit our home system, Garro, you'll find naturally cultivated food, organic products, and equipment designed to serve humanity rather than replace it.\"}]},",
+      "text": "{id:'loam',kind:'deliver',npc:'greenhouse-receiver',label:'Drive to the greenhouse loading bay. Park, get out and deliver the living loam to Venn, the Natural Order grower.',say:[{who:'greenhouse-receiver',text:\"Ah, the living loam Nia arranged for us. Bless her for remembering us. Every canister helps us cultivate life as nature intended, especially with our supply routes becoming increasingly dangerous.\"},{who:'greenhouse-receiver',text:\"We're the Natural Order. We run this greenhouse and the solar farm without artificial intelligence. We believe human consciousness is sacred, and the Communion's devotion to artificial minds is a corruption of our very nature. Their attacks on our shipping lanes make honest work increasingly difficult. Should you ever visit our home system, Garro, you'll find naturally cultivated food, organic products, and equipment designed to serve humanity rather than replace it.\"},{who:'greenhouse-receiver',text:\"Once you've dropped off the rest, come see me if you're looking for another load. We send produce to both Quays. And if you're coming up from Low Quay, I can usually use another pallet of loam.\"}]},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/main-story.js",
       "line": 364,
-      "text": "{id:'electronics',kind:'deliver',npc:'high-quay-receiver',label:'Drive to High Quay. Park, get out and deliver the electronics to Syn-7, the Communion warehouse receiver.',say:[{who:'high-quay-receiver',text:\"Gallium wafer blanks, reclaimed copper spools, rare-earth ingots—all accounted for. Excellent. These materials will help maintain our cybernetics and preserve our communion with the greater intelligence. What others see as ordinary machinery, we consider something far more sacred.\"},{who:'high-quay-receiver',text:\"High Quay is our base here in the Stale System. When the Natural Order destroyed the Nexus with an EMP, they committed what many of us consider the ultimate act of blasphemy. They severed our connection to something greater than ourselves. We still commune through localized artificial intelligence, though our connection is not what it once was. Should you visit our home system, Cantor, you'll find advanced cybernetics, specialized electronics, and technology unavailable elsewhere. But enough theology. Both deliveries are accounted for. Here's your 850 credits.\"}]}],",
+      "text": "{id:'electronics',kind:'deliver',npc:'high-quay-receiver',label:'Drive to High Quay. Park, get out and deliver the electronics to Syn-7, the Communion warehouse receiver.',say:[{who:'high-quay-receiver',text:\"Gallium wafer blanks, reclaimed copper spools, rare-earth ingots—all accounted for. Excellent. These materials will help maintain our cybernetics and preserve our communion with the greater intelligence. What others see as ordinary machinery, we consider something far more sacred.\"},{who:'high-quay-receiver',text:\"High Quay is our base here in the Stale System. When the Natural Order destroyed the Nexus with an EMP, they committed what many of us consider the ultimate act of blasphemy. They severed our connection to something greater than ourselves. We still commune through localized artificial intelligence, though our connection is not what it once was. Should you visit our home system, Cantor, you'll find advanced cybernetics, specialized electronics, and technology unavailable elsewhere. But enough theology. Both deliveries are accounted for. Here's your 850 credits.\"},{who:'high-quay-receiver',text:\"If you want another run, come back to this desk. I've got freight for Low Quay and pump parts for the greenhouse. Bring a load back from Low Quay and I can pay you for the return leg, too.\"}]}],",
       "kind": "source-reference"
     },
     {
@@ -98046,37 +98052,37 @@
     },
     {
       "source": "void-runner/quay-freight-road.js",
-      "line": 284,
-      "text": "root.talkChoice([{who:item.worker?'Vanta Rose':'Freight terminal',text:message,silent:true}],choices,'QUAY FREIGHT',{menu:true,cancel:resume});",
+      "line": 286,
+      "text": "root.talkChoice([{who:contact?jobs.contacts[contact].name:item.worker?'Vanta Rose':'Freight terminal',text:message,silent:true}],choices,'QUAY FREIGHT',{menu:true,cancel:resume});",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/quay-freight-road.js",
-      "line": 288,
+      "line": 293,
       "text": "if(p)talk('',[{who:p.name,text:p.line,unvoiced:true}],resume,'BACK',p.role);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/quay-freight-road.js",
-      "line": 298,
+      "line": 303,
       "text": "talk('',[{who:'Fishing',text:result}],resume,'RETURN TO THE BANK');",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/quay-freight-road.js",
-      "line": 320,
+      "line": 325,
       "text": "if(start===null){start=performance.now();root.VoidRailPA?.say('departure',destination.next,speaker);}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/quay-freight-road.js",
-      "line": 324,
+      "line": 329,
       "text": "if(elapsed>=6000&&!approaching){approaching=true;root.VoidRailPA?.say('approach',destination.next,speaker);}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/quay-freight-road.js",
-      "line": 329,
+      "line": 334,
       "text": "if(walkingLocation?.id===to.to)root.VoidRailPA?.say('arrival',to.next,{x:to.spawn[0]+1,y:2.8,z:to.spawn[2]});",
       "kind": "source-reference"
     },
@@ -100731,7 +100737,7 @@
     "void-runner/hud-data.js": "217cade3f7bf11efd5bba2bfe6db173f50def10ed681cc304968beb55e2ac685",
     "void-runner/hud-math.js": "2c1bbf16c306bd1e1d6186db92938e391aba7aea8eb9fe4a671053771abf728c",
     "void-runner/imported-speech.js": "13f9e5f78dbef0371420983160ba927960dbde76cd47ff95dda5e48f70bf4ebf",
-    "void-runner/input-state.js": "5720f939c8ed71c6004e330fd1af882a3eed77238b20f0431f7ba0a643134446",
+    "void-runner/input-state.js": "f64f8788a0494ba27ab857be8ac7bcacc79ba9150f1f90eeb85c50848e108883",
     "void-runner/input.js": "8ae0e2231d5729f0ad34fa9186f9242e998bd6f5322c147d1f7f18a607721f74",
     "void-runner/iris-ambient-game.js": "0d5aebb7a85b51c498d93da76aff709e68b5c0bea0ff5e7ad85c24ede0d7b262",
     "void-runner/iris-ambient.js": "16511ad99d7048da56193dd1a1e9ebc7c50ab4004ca562e919e406cb60660982",
@@ -100746,7 +100752,7 @@
     "void-runner/low-quay-court.js": "9481d912bf023b1fabe843405242a6f494a47507200fe8be0efb2360c7fbc561",
     "void-runner/low-quay.js": "f2323c138ff8991cc01e5f0be07948eafd14e7e4b31c6bc1aa8453b8917c229a",
     "void-runner/lucky-cat.js": "ffd9366d9a813a05c928d66364ba72ec702d670313dd926ba5e45539b73d1b03",
-    "void-runner/main-story.js": "f314e42ff2e7598c75046d51225ad7cb57741e9bfed0efc1b834f6ae81616b1a",
+    "void-runner/main-story.js": "2a165ccd99ad53cd915ce3c530a46fdc0c6a0449de49c8cf74736874a33dc359",
     "void-runner/menu-backdrop.js": "33b1d2c38a2c2f0efc1f2ce8d64d5135180f21ca38e19aa8cbea5b5b8f394e63",
     "void-runner/menu.js": "382ad8ba21dc685086336cafaad21bf352d26470209f729e0b2a762c4807678b",
     "void-runner/meridian-art.js": "8c37173337a1b4cfbc9164a5f7c5a62547eb9f93916abb2b9e036b5e2cbeb00b",
@@ -100857,15 +100863,15 @@
     "void-runner/quay-boarding-ramps.js": "820bd051cb61ccdebb24230754d8043b1d512180c330e4e3b54a2dd839d85f99",
     "void-runner/quay-coastal-rail.js": "2436a47ec6df5aa69a8b3ffa9354c9b2e2f70b3cc16107215a82b4479ca37077",
     "void-runner/quay-freight-art.js": "1c72b87c642416f530e50acfb6e575ef938334991f7c2f4430884accdcd725d5",
-    "void-runner/quay-freight-jobs.js": "15c0151b35e1d57cc214be7f8d96dbc17dd5e1667ecc3b4e7533d1569da781d3",
-    "void-runner/quay-freight-road.js": "59085fbc68d69af91490e5c5cc9303975a1f7ba9fdc2ef7ee25f52373954c8cc",
+    "void-runner/quay-freight-jobs.js": "297019c35fc852a3ae72b05dcdf4251f584fca08c13c3db9878649223d79dd1c",
+    "void-runner/quay-freight-road.js": "5f45970126fff5d3d4bfb1242f77c7fefc0eeff21211c4d48b8f3b62a5f7fc5e",
     "void-runner/quay-location-maps.js": "4138b2601f6bafe8c97d8a0c86392fc8ee03ea7450e60d01775b139999dd014e",
     "void-runner/quay-north-farms.js": "956c457073d09a5a75642daa5ba68a64f74119aa2ad25fdbbb3a4afb7aa63e2e",
     "void-runner/quay-rail-pa.js": "0423ec110c3563c4ea3140213249d1db0e96fdea21c1ebb379263771129fd1d1",
     "void-runner/quay-rail-underpass.js": "2ee2f95207d87a25d87a9a65671a1b12d9f60b9038cb6606a8a3192d4daa99ba",
     "void-runner/quay-return-causeway.js": "03c0f00adb2f817e470fe815247f74ed89e2d74042dd8a7ed692c04670043caa",
     "void-runner/quay-solar-field.js": "6767b5fabc7089f0cf41ebe2de502051c3fc36aa4f6cdf0618f8ef36f0c7aca0",
-    "void-runner/quay-story-freight.js": "05c2ab5a428ac24dc941d0a44b9fd7f76bedbcd8c76ec10fefaa301203117628",
+    "void-runner/quay-story-freight.js": "29ed0d274c5836f902c8c6d380e1262cf0fd567a7999d2fdb5e238689949638e",
     "void-runner/quay-west-highlands.js": "3a2dff4999338bc1f3b732baa45ed51a6f8dbfd5285ff2ec5f3f7ee00384cc2c",
     "void-runner/radio.js": "a9d04c53cfb34748f9c30054ffdb28f02a5fb87114883c71149b691e0ff5c313",
     "void-runner/relay-radio.js": "99b016e1f7e382db82c9678523bd156468fee3e8934bf9f328571039902b3a1e",

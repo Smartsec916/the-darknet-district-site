@@ -175,9 +175,9 @@ test('014 follows 013, requires the two physical cargo stops in order and pays o
  assert.equal(m.id,id);assert.deepEqual(m.unlocks,[]);
  const lines=[...m.offer,...m.objectives.flatMap(o=>o.say)];
  assert.equal(m.name||m.title,'Two Sides of Faith');
- assert.deepEqual(lines.map(l=>l.who),['warehouse-receiver','nia','warehouse-receiver','greenhouse-receiver','greenhouse-receiver','high-quay-receiver','high-quay-receiver']);
+ assert.deepEqual(lines.map(l=>l.who),['warehouse-receiver','nia','warehouse-receiver','greenhouse-receiver','greenhouse-receiver','greenhouse-receiver','high-quay-receiver','high-quay-receiver','high-quay-receiver']);
  assert(lines.every(l=>l.text.trim()&&!l.text.includes('[Write')));
- assert.match(lines[6].text,/destroyed the Nexus with an EMP/);
+ assert.match(lines[7].text,/destroyed the Nexus with an EMP/);
  const say=(a,npc,freightSite)=>ev(x,a,{type:'talk',npcs:[npc],freightSite});
  say(s,'warehouse-receiver');assert(!s.universe.missions[id]);
  s.universe.missions[pre]={acquired:true,completed:true,objectives:{load:true,handoff:true}};
