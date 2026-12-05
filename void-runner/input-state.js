@@ -52,6 +52,7 @@
     ['store','#trade-window,#trade-toast:has(button),.pod-vend,#shop-here:has(button)'],
     ['activity','#milked-studio-request-panel,#arcade-play'],
     ['feed','#cam-feed'],
+    ['floatingCursor','#screen.conversation-live:has([data-quay-manifest])'],
     ['floating','#screen.conversation-live,.vr-companion-menu,.tea-duo-choices'],
     ['conversation','#screen:has(.dialogue-window)'],
     ['menu','#screen:has(button),[role="dialog"]:not(#personal-device)']
@@ -94,7 +95,7 @@
   const choiceSelector='.speech-controls #speech-next,.speech-controls [data-talk-choice],.tea-duo-choices button,.vr-companion-menu .vr-choice,.choice-menu button[data-action]:not([data-action="speech-replay"])';
   let numbered=[];
   function numberChoices(){
-    const next=panel&&['floating','conversation','activity'].includes(surface)
+    const next=panel&&['floating','floatingCursor','conversation','activity'].includes(surface)
       ? [...panel.querySelectorAll(choiceSelector)].filter(visible) : [];
     const shortcuts=next.slice(0,10);
     for(const b of numbered)if(!shortcuts.includes(b)){delete b.dataset.choiceKey;b.removeAttribute('aria-keyshortcuts');}
