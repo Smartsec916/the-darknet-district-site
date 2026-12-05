@@ -1,6 +1,7 @@
 const fs=require('node:fs'),path=require('node:path'),{chromium}=require('playwright');
 // Usage: node tests/outdoor-visibility-browser.cjs <output-directory>
-// SITE_TEST_URL selects a staged build. EDGE_CHANNEL can select another installed Chromium channel.
+// SITE_TEST_URL selects a staged build. OUTDOOR_LOCAL_SCRIPTS previews comma-separated game scripts against that site's assets.
+// OUTDOOR_VIEW selects one named view. EDGE_CHANNEL selects an installed Chromium channel.
 if(!process.argv[2])throw Error('Provide an output directory for the screenshots and data.');
 const dir=path.resolve(process.argv[2]),base=process.env.SITE_TEST_URL||'https://thedarknetdistrict.com',file=path.join(dir,'measurements.json');
 fs.mkdirSync(dir,{recursive:true});
@@ -14,7 +15,7 @@ function store(r){fs.writeFileSync(file,JSON.stringify(r,null,2));}
 (async()=>{
 const browser=await chromium.launch({channel:process.env.EDGE_CHANNEL||(process.platform==='win32'?'msedge':undefined),headless:true,args:['--no-proxy-server','--enable-webgl','--enable-unsafe-swiftshader','--autoplay-policy=no-user-gesture-required']});
 try{
- const out=fs.existsSync(file)?JSON.parse(fs.readFileSync(file)):{branch:'codex/outdoor-visibility-baseline',rows:[],errors:[]};out.browser=browser.version();
+ const out=fs.existsSync(file)?JSON.parse(fs.readFileSync(file)):{rows:[],errors:[]};out.browser=browser.version();
  out.sampleColumns=['intervalMs','requestedDraws','requestedTriangles','activeMeshes','renderSubmissionMs','activeMeshEvaluationMs','gpuQueryMs','sceneMainThreadMs'];
  for(const quality of ['medium','high']){
   const ctx=await browser.newContext({viewport:{width:1280,height:720},deviceScaleFactor:1,serviceWorkers:'block'});
@@ -22,8 +23,16 @@ try{
    await ctx.addInitScript(q=>localStorage.setItem('void-runner-graphics-v1',JSON.stringify({renderer:'babylon',quality:q,v:2,chosen:true})),quality);
    const p=await ctx.newPage();p.setDefaultTimeout(120000);
    p.on('pageerror',e=>{out.errors.push(String(e));console.log('page error',String(e))});
+   const scripts=(process.env.OUTDOOR_LOCAL_SCRIPTS||'').split(',').filter(Boolean),served=new Set();
+   for(const script of scripts){
+    if(!/^[\w-]+\.js$/.test(script))throw Error('Expected a game script filename');
+    await p.route(url=>url.pathname.endsWith('/'+script),route=>{
+     served.add(script);return route.fulfill({path:path.join(__dirname,'../void-runner',script),contentType:'text/javascript',headers:{'access-control-allow-origin':'*'}});
+    });
+   }
    await p.goto(base+'/void-runner.html',{waitUntil:'domcontentloaded',timeout:120000});
    await p.waitForFunction(()=>window.VoidStartup?.started);console.log('boot',quality);
+   for(const script of scripts)if(!served.has(script))throw Error('Local script was not loaded: '+script);
    const version=await p.locator('.build-version').first().textContent();
    if(out.version&&out.version!==version)throw Error('Build changed during audit. Use a separate output directory.');
    out.version=version;
@@ -34,6 +43,8 @@ try{
    },quality);
    let previous;
    for(const [id,name,x,z,yaw,quarter='oldtown'] of views){
+    if(process.env.OUTDOOR_VIEW&&process.env.OUTDOOR_VIEW!==name)continue;
+    if(process.env.OUTDOOR_CITY&&process.env.OUTDOOR_CITY!==id)continue;
     if(out.rows.some(r=>r.quality===quality&&r.name===name))continue;
     console.log('enter',quality,name);
     if(previous!==id+quarter){
@@ -53,7 +64,7 @@ try{
     await p.waitForTimeout(4200);
     const settled=await p.evaluate(async()=>{const until=performance.now()+65000;let quiet=performance.now();while(performance.now()<until){
      if(VoidAssets.pending)quiet=performance.now();if(performance.now()-quiet>2000)return true;await new Promise(r=>setTimeout(r,250));}return false;});
-    console.log('sampling',name,quality,settled);const data=await p.evaluate(async diagnose=>{
+    console.log('sampling',name,quality,settled);const data=await p.evaluate(async ({diagnose,compare})=>{
      const s=VoidBabylon.scene,e=s.getEngine(),gl=e._gl,dbg=gl.getExtension('WEBGL_debug_renderer_info'),w=e.getRenderWidth(),h=e.getRenderHeight();
      const si=new BABYLON.SceneInstrumentation(s),ext=gl.getExtension('EXT_disjoint_timer_query_webgl2');
      si.captureActiveMeshesEvaluationTime=true;si.captureRenderTime=true;
@@ -80,15 +91,27 @@ try{
       });});
       result.passes.push({label,applied,samples});
      }
-     try{await sample('normal-1');e.setSize(Math.round(w/2),Math.round(h/2));await sample('quarter-pixels');if(diagnose){control='tiny';await sample('one-triangle-per-triangle-draw');control='skip';await sample('no-draw-submission');control='normal';}e.setSize(w,h);await sample('normal-2');}
-     finally{e.setSize(w,h);s.onBeforeAnimationsObservable.remove(begin);s.onAfterRenderObservable.remove(end);for(const v of queries)gl.deleteQuery(v);e.drawElementsType=origI;e.drawArraysType=origA;si.dispose();}
+     // In a staged Low Quay scene compare the full meshes in place, with the same lights, NPCs and camera.
+     const facade=s.meshes.filter(m=>m.name.startsWith('lq-distant-')),frames=s.transformNodes.filter(n=>n.name.startsWith('lq-stall-far-'));
+     const keepFacade=facade.map(m=>m.isVisible),keepStalls=frames.map(n=>n.isEnabled(false));
+     function fullDetail(on){
+      facade.forEach((m,i)=>{m.isVisible=!on&&keepFacade[i];m.parent.isVisible=!m.isVisible;});
+      frames.forEach((n,i)=>{n.setEnabled(!on&&keepStalls[i]);s.getTransformNodeByName(n.name.replace('stall-far-','stall-near-')).setEnabled(on||!keepStalls[i]);});
+     }
+     if(compare){
+      if(facade.length!==3||frames.length!==2)throw Error('Missing staged facade or stalls');
+      result.distant={facade:keepFacade,stalls:keepStalls};
+     }
+     try{if(compare){fullDetail(true);await sample('full-detail-1');fullDetail(false);}await sample('normal-1');e.setSize(Math.round(w/2),Math.round(h/2));await sample('quarter-pixels');if(diagnose){control='tiny';await sample('one-triangle-per-triangle-draw');control='skip';await sample('no-draw-submission');control='normal';}e.setSize(w,h);await sample('normal-2');if(compare){fullDetail(true);await sample('full-detail-2');}}
+     finally{if(compare)fullDetail(false);e.setSize(w,h);s.onBeforeAnimationsObservable.remove(begin);s.onAfterRenderObservable.remove(end);for(const v of queries)gl.deleteQuery(v);e.drawElementsType=origI;e.drawArraysType=origA;si.dispose();}
      result.pending=VoidAssets.pending;return result;
-    },quality==='high'&&['Old Town alley','Low Quay main walk','High Quay Central Avenue'].includes(name));
+    },{diagnose:quality==='high'&&['Old Town alley','Low Quay main walk','High Quay Central Avenue'].includes(name),compare:id==='low'&&!!process.env.OUTDOOR_COMPARE});
     const shot=id+'-'+(views.findIndex(v=>v[1]===name)+1)+'-'+quality+'.png';
     await p.screenshot({path:path.join(dir,shot),timeout:90000});
     if(data.quality!==quality)throw Error('Requested quality was not active');
     out.rows.push({...data,name,id,quality,settled,shot});store(out);
     console.log('recorded',name,quality,data.renderer,data.passes.map(b=>b.samples.length));
+    if(process.env.OUTDOOR_COMPARE&&quality==='high'&&name==='Low Quay upper walkway')await require('./low-quay-distant-models-visual.cjs')(p,dir);
    }
   }finally{await ctx.close();}
  }

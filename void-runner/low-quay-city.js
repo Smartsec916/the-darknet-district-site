@@ -7,6 +7,48 @@
 (function(root){
  'use strict';
  const api={};
+ // Use distance to the footprint, including when the camera app magnifies the view.
+ // Enter the proxy band a little later than we return to full detail.
+ api.distanceSwitch=function(rect,quality,select){
+  const near={low:32,medium:40,high:48,ultra:64}[quality]??64;
+  let previous=null;
+  return (walker,zoom,height=900)=>{
+   const dx=Math.max(rect[0]-walker.x,0,walker.x-rect[1]),dz=Math.max(rect[2]-walker.z,0,walker.z-rect[3]);
+   const threshold=(previous?near:near+6)*Math.max(1,height/900),far=(dx*dx+dz*dz)*zoom*zoom>threshold*threshold;
+   if(far!==previous){previous=far;select(far);}
+  };
+ };
+ // The Blender facade builder joins two-segment beveled boxes by material. Recover
+ // each box from its own triangles. Reject changed topology or non-box pieces.
+ function facadeBoxes(B,mesh){
+  const pos=mesh.getVerticesData(B.VertexBuffer.PositionKind),indices=mesh.getIndices();
+  const perBox=108*3;
+  if(!pos||!indices?.length||indices.length%perBox)return null;
+  const cube=B.VertexData.CreateBox({size:1}),data=new B.VertexData(),points=[],normals=[],faces=[];
+  for(let i=0;i<indices.length;i+=perBox){
+   const lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity];
+   for(let k=i;k<i+perBox;k++){
+    const v=indices[k]*3;
+    for(let a=0;a<3;a++){const n=pos[v+a];if(n<lo[a])lo[a]=n;if(n>hi[a])hi[a]=n;}
+   }
+   // Every vertex lies in a beveled corner of this axis-aligned box.
+   let corners=0;
+   for(let k=i;k<i+perBox;k++){
+    let corner=0;
+    for(let a=0;a<3;a++){
+     const v=pos[indices[k]*3+a],dl=v-lo[a],dh=hi[a]-v;
+     if(Math.min(dl,dh)>.036)return null;
+     if(dh<dl)corner|=1<<a;
+    }
+    corners|=1<<corner;
+   }
+   if(corners!==255)return null;
+   const offset=points.length/3;
+   for(let j=0;j<cube.positions.length;j++){const a=j%3;points.push(cube.positions[j]<0?lo[a]:hi[a]);}
+   normals.push(...cube.normals);for(const v of cube.indices)faces.push(offset+v);
+  }
+  data.positions=points;data.normals=normals;data.indices=faces;return data;
+ }
  api.build=function(c){
   const {B,scene,parent,K,place,mat,glow,tex,sprite,hide,C,S,owned,textures,concD,conc,dark,steel,amber,blue,red,green,hazard,glass,Z,CX,SEG,WY,BLOCKS,quality,waterMat,STAIRS}=c,Y=c.CITY_Y;   // the quay city stands on ground Y above the viaduct; the tunnel and the subway station are under it
   const low=quality==='low',orange=glow('orange','#ff7a22',1.1),teal=glow('teal','#25c9c2',1),magenta=glow('magenta','#ff3fa6',1),violet=glow('violet','#8f5cff',1),dimTeal=glow('dimTeal','#12706e',.9);
@@ -119,6 +161,7 @@
   const CLUB=root.VoidLowQuayClub,isClub=b=>!!CLUB?.isClubBlock(b),CRT=root.VoidLowQuayCourt,FIRST=CRT?CRT.BOOTH.height+.4:4;   // FIRST: the top of the first storey (the booth row with its lintel)
   // a window block: its ground floor is set back on its side passage for the booths (the face's `into`); a store block: its alcove is cut out of the ground floor
   const eastBlock=CLUB?.east?.block;
+  const distant=[];
   let facade=null;
   if(!low&&eastBlock){
    try{facade=root.VoidAssets?.instance?.(c.FACADE_ID,parent);}catch{}
@@ -126,7 +169,19 @@
     const [x0,x1,z0,z1]=eastBlock;
     facade.position.set((x0+x1)/2,Y,(z0+z1)/2);
     if(!scene.useRightHandedSystem)facade.scaling.x=-1;
-    for(const mesh of facade.getChildMeshes())mesh.isPickable=false;
+    const pairs=[];
+    for(const mesh of facade.getChildMeshes()){
+     mesh.isPickable=false;
+     if(!['Weathered structural steel','Salt-stained quay concrete','Smoked glazing'].includes(mesh.material?.name))continue;
+     const data=facadeBoxes(B,mesh);
+     if(!data)continue;
+     const proxy=new B.Mesh('lq-distant-'+mesh.material.name,scene);
+     data.applyToMesh(proxy);proxy.parent=mesh;proxy.material=mesh.material;proxy.isPickable=false;proxy.isVisible=false;
+     pairs.push([mesh,proxy]);
+    }
+    if(pairs.length)distant.push(api.distanceSwitch(eastBlock,quality,far=>{
+     for(const [mesh,proxy] of pairs){mesh.isVisible=!far;proxy.isVisible=far;}
+    }));
    }
   }
   const isFacadeBlock=b=>!!facade&&eastBlock.every((n,i)=>n===b[i]);
@@ -273,8 +328,8 @@
   const clubH=(CLUB?.VENUES||[]).map(v=>{const frame=new B.TransformNode('lq-club-frame-'+v.key,scene);frame.parent=parent;
    if(v.mirror){frame.scaling.x=-1;frame.position.x=2*CLUB.AXIS-CLUB.SHIFT.dx;}else frame.position.x=CLUB.SHIFT.dx;frame.position.z=CLUB.SHIFT.dz;frame.computeWorldMatrix(true);c.frames?.push(frame);
    return CLUB.build({...c,Y,venue:v,facade:v.key==='east'&&!!facade,parent:frame,K:()=>K(frame),place:(kit,x,y,z,ry=0,sx=1,sy=1,sz=1)=>place(kit,x,y,z,ry,sx,sy,sz,frame)});});
-  const courtH=CRT?.build?CRT.build({...c,Y}):null;
-  return {tick(time,walker){escTex.vOffset=(time*.35)%1;for(const h of clubH)h?.tick?.(time,walker);courtH?.tick?.(time,walker);},dispose(){courtH?.dispose();}};
+  const courtH=CRT?.build?CRT.build({...c,Y,distant}):null;
+  return {tick(time,walker){const zoom=root.VoidZoom?.now()??1,height=scene.getEngine().getRenderHeight();for(const update of distant)update(walker,zoom,height);escTex.vOffset=(time*.35)%1;for(const h of clubH)h?.tick?.(time,walker);courtH?.tick?.(time,walker);},dispose(){courtH?.dispose();}};
  };
  if(typeof module!=='undefined')module.exports=api;else root.VoidLowQuayCity=api;
 })(globalThis);
