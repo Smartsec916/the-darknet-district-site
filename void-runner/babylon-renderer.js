@@ -335,6 +335,97 @@
     }
   };
   root.VoidLook = look;
+  // This experiment only changes the glow render target. Leave silhouettes, glass,
+  // animated figures and custom material passes with Babylon whenever uncertain.
+  function previewQuayGlow(targetScene,layer){
+    const start=new URLSearchParams(location.search).get('quayGlow');
+    if(!['mask','batch'].includes(start)||!layer)return;
+    const thin=layer._thinEffectLayer,renderer=thin.objectRenderer,original=renderer.customRenderFunction;
+    const control={mode:start,skipped:0,batched:0},proxies=new Map();
+    root.VoidLowQuayCity.glowPreview=control;
+    const reset=layer._mainTexture.onBeforeBindObservable.add(()=>{control.skipped=control.batched=0;});
+    const shapes=new WeakMap(),buckets=new Map();
+    function shapeId(mesh){
+      const geo=mesh.geometry;if(shapes.has(geo))return shapes.get(geo);
+      const xyz=geo.getVerticesData('position'),indices=geo.getIndices();
+      if(!xyz||!indices||xyz.length>2048)return 'id'+geo.uniqueId;
+      const key=xyz.length+':'+indices.length;let bucket=buckets.get(key);
+      if(!bucket){bucket=[];buckets.set(key,bucket);}
+      let same=bucket.find(s=>s.xyz.every((v,i)=>xyz[i]===v)&&s.indices.every((v,i)=>indices[i]===v));
+      if(!same){same={xyz,indices,id:'shape'+geo.uniqueId};bucket.push(same);}
+      shapes.set(geo,same.id);return same.id;
+    }
+    const B=root.BABYLON,all={x0:-Infinity,x1:Infinity,y0:-Infinity,y1:Infinity,z1:Infinity,z0:-Infinity};
+    function projected(mesh,m,individual=false){
+      if((!individual&&mesh.hasInstances)||mesh.hasThinInstances||mesh.skeleton||mesh.morphTargetManager)return all;
+      let x0=Infinity,x1=-Infinity,y0=Infinity,y1=-Infinity,z0=Infinity,z1=-Infinity;
+      for(const v of mesh.getBoundingInfo().boundingBox.vectorsWorld){
+        const w=v.x*m[3]+v.y*m[7]+v.z*m[11]+m[15];
+        if(w<=.01)return all;
+        const x=(v.x*m[0]+v.y*m[4]+v.z*m[8]+m[12])/w,y=(v.x*m[1]+v.y*m[5]+v.z*m[9]+m[13])/w;
+        x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);z0=Math.min(z0,w);z1=Math.max(z1,w);
+      }
+      return {x0,x1,y0,y1,z0,z1};
+    }
+    function mayEmit(sub){
+      const material=sub.getMaterial(),mesh=sub.getRenderingMesh(),c=material?.emissiveColor;
+      return !c||!!(c.r||c.g||c.b)||!!material.emissiveTexture||thin._useMeshMaterial(mesh);
+    }
+    function black(sub){
+      const m=sub.getMaterial(),mesh=sub.getRenderingMesh(),c=m?.emissiveColor;
+      return !!(c&&!c.r&&!c.g&&!c.b&&!m.emissiveTexture&&m.alpha===1&&!thin._useMeshMaterial(mesh)&&!m.needAlphaTesting()&&!m.needAlphaBlendingForMesh(mesh));
+    }
+    function groupable(sub){
+      const mesh=sub.getRenderingMesh(),m=sub.getMaterial();
+      return mesh===sub.getEffectiveMesh()&&mesh.geometry&&mesh.subMeshes.length===1&&mesh.subMeshes[0]===sub&&
+        !mesh.hasInstances&&!mesh.hasThinInstances&&!mesh.isAnInstance&&!mesh.skeleton&&!mesh.morphTargetManager&&
+        mesh.getWorldMatrix().determinant()>0&&m.backFaceCulling&&m.cullBackFaces&&!m.disableDepthWrite&&
+        !m.zOffset&&!m.zOffsetUnits&&!m.depthFunction&&!m.wireframe&&!m.pointsCloud&&!m.clipPlane&&m.fillMode===0;
+    }
+    function batch(opaque){
+      const groups=new Map(),omit=new Set(),replace=new Map();
+      for(const sub of opaque){if(!black(sub)||!groupable(sub))continue;
+        const mesh=sub.getRenderingMesh(),orientation=sub.getMaterial()._getEffectiveOrientation(mesh),key=shapeId(mesh)+':'+orientation;
+        if(!groups.has(key))groups.set(key,[]);groups.get(key).push(sub);
+      }
+      for(const [key,subs] of groups){if(subs.length<3)continue;
+        const base=subs[0].getRenderingMesh();let proxy=proxies.get(key);
+        if(!proxy){proxy=new B.Mesh('quay-glow-depth-instances',targetScene);proxy.layerMask=0;proxy.isPickable=false;
+          base.geometry.applyToMesh(proxy);proxies.set(key,proxy);}
+        proxy.material=subs[0].getMaterial();proxy.sideOrientation=base.sideOrientation;
+        let data=proxy.metadata?.buffer;
+        if(!data||data.length<subs.length*16){data=new Float32Array(subs.length*16);proxy.metadata={buffer:data};proxy.thinInstanceSetBuffer('matrix',data,16,false);}
+        subs.forEach((sub,i)=>sub.getRenderingMesh().getWorldMatrix().copyToArray(data,i*16));
+        proxy.thinInstanceCount=subs.length;proxy.thinInstanceBufferUpdated('matrix');
+        if(!proxy.subMeshes[0]||!layer.isReady(proxy.subMeshes[0],true))continue;
+        replace.set(subs[0],proxy.subMeshes[0]);for(const sub of subs.slice(1))omit.add(sub);
+        control.batched+=subs.length-1;
+      }
+      return opaque.filter(s=>!omit.has(s)).map(s=>replace.get(s)||s);
+    }
+    renderer.customRenderFunction=function(opaque,alpha,transparent,depth){
+      const cam=targetScene.activeCamera;
+      if(control.mode==='off'||!cam||cam.mode!==0||cam.cameraRigMode||thin.customEmissiveColorSelector||thin.customEmissiveTextureSelector)
+        return original.call(this,opaque,alpha,transparent,depth);
+      const m=targetScene.getTransformMatrix().m,lit=[],cache=new Map();
+      const box=sub=>{const mesh=sub.getEffectiveMesh();if(!cache.has(mesh))cache.set(mesh,projected(mesh,m));return cache.get(mesh);};
+      for(const list of [opaque,alpha,transparent])for(let i=0;i<list.length;i++){const sub=list.data[i];if(!mayEmit(sub))continue;
+        const mesh=sub.getRenderingMesh();
+        if(mesh.hasInstances&&!mesh.hasThinInstances&&!mesh.skeleton&&!mesh.morphTargetManager){
+          lit.push(projected(mesh,m,true));
+          for(const inst of mesh.instances)if(inst.isEnabled()&&inst.isVisible)lit.push(projected(inst,m,true));
+        }else lit.push(box(sub));}
+      let kept=[];for(let i=0;i<opaque.length;i++){const sub=opaque.data[i];if(!black(sub)){kept.push(sub);continue;}
+        const b=box(sub);if(lit.some(l=>l.z1>=b.z0&&l.x1+.01>=b.x0&&b.x1+.01>=l.x0&&l.y1+.01>=b.y0&&b.y1+.01>=l.y0))kept.push(sub);else control.skipped++;
+      }
+      if(control.mode==='batch')kept=batch(kept);
+      return original.call(this,{data:kept,length:kept.length},alpha,transparent,depth);
+    };
+    return ()=>{renderer.customRenderFunction=original;layer._mainTexture.onBeforeBindObservable.remove(reset);buckets.clear();for(const proxy of proxies.values())proxy.dispose(false,false);delete root.VoidLowQuayCity.glowPreview;};
+  }
+
+
+  let stopQuayGlow;
   async function initialize(task) {
     if (!task) return VoidPreparation.run(t=>initialize(t));
     if (engine && diagnostics.ready) return;
@@ -1395,6 +1486,7 @@
       }
       planetHandle=VoidPlanets.build(def.planet,{scene,parent:roomRoot,quality,characterModel,shipModel,state:typeof state!=='undefined'?state:{}});landBoarding(def);
       await task.wait('scene',()=>scene.whenReadyAsync(),'homeworld');
+      if(def.planet==='low-quay')stopQuayGlow=previewQuayGlow(scene,scene.effectLayers?.find(l=>l.name==='void-glow'));
       diagnostics.location=def.name;diagnostics.meshCount=scene.meshes.length;return;
     }
     // VR arcade simulations (vr-core.js): each experience builds its own world here.
@@ -1548,6 +1640,7 @@
     handGun.setEnabled(drawn);handGun.position.set(aim?0:.21,reloading?-.40:aim?-.07:-.23,aim?.5:.55);handGun.rotation.set(reloading?.65:0,0,reloading?.4:0);
   }
   function clearRoom() {
+    stopQuayGlow?.();stopQuayGlow=null;
     root.VoidRelayScreens?.release();
     handGun?.dispose();handGun=null;
     roomRoot?.metadata?.art?.dispose?.();
