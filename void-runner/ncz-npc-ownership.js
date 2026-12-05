@@ -120,7 +120,24 @@
    // No frame polling, release or itinerary update between retirement and
    // entering the evidence-only settlement phase.
    step();
-   return Object.freeze({result,get status(){return status;},step});
+   // Historical settlement is not current itinerary authority. The scheduler
+   // must supply a read-only current-scope predicate and use this check just
+   // before synchronous continuation; this does not advance or claim a leg.
+   let checkingContinuation=false;
+   function continuationCurrent(scopeCurrent){
+    if(status!=='settled'||checkingContinuation||typeof scopeCurrent!=='function')return false;
+    const o=result.owner,k=key(o.account,o.actor),r=committed.get(result);
+    const current=()=>rows.get(k)===o&&!locked.has(k);
+    if(!r||!current())return false;
+    checkingContinuation=true;
+    try{
+     if(scopeCurrent(o)!==true||!current())return false;
+     const p=r.mount.observe();
+     return p?.identity===o.identity&&p.quarter===o.quarter&&Number.isFinite(p.x)&&Number.isFinite(p.z)&&
+      current()&&scopeCurrent(o)===true&&current();
+    }catch{return false;}finally{checkingContinuation=false;}
+   }
+   return Object.freeze({result,get status(){return status;},step,continuationCurrent});
   }
   return Object.freeze({read,register,invalidate,transfer,settlementCurrent,beginRetirementSettlement,transferAndPromote:(expected,args)=>transfer(expected,args,true),transferAndRetire:(expected,args)=>transfer(expected,args,true,true)});
  }
