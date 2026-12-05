@@ -78253,7 +78253,7 @@
       "spawn"
     ]
   },
-  "revision": "64fea9f73b59dda5",
+  "revision": "99a258e56da67460",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -101816,7 +101816,7 @@
     "void-runner/ncz-gate-transit.js": "1d14588bf28e78b8983afeab2ef0359a664a6c50431f2ace9bcd1ba19dbf0b8b",
     "void-runner/ncz-gates.js": "a19d640c55cb45bc4c2d8059d7cf1dae65825ed07316c6801dfa59705b687db4",
     "void-runner/ncz-industrial.js": "467a551c3cf17a9d3eeebebae7f4d8b907d55060463d47c33ef97bc04ed2b721",
-    "void-runner/ncz-nightclub.js": "5dd14873766eb225e24f7ecd013fe9b09dfef2f63daa3dc161ac3b51a35fe5c9",
+    "void-runner/ncz-nightclub.js": "e9a12e911b40497ba358db8fae2469bb2631af5c11bcdc7a29337dc19043a3da",
     "void-runner/ncz-nightlife.js": "b15862fb91833fbf3ce74a03fd9fe32eba40f805ba1fdd33739b5e345727d390",
     "void-runner/ncz-outskirts-life.js": "6d7976ff5655a62ac39cca452661744c1a5c408c356f6a0a938216ed64dfdec9",
     "void-runner/ncz-quarters.js": "d24496bdbf4953c350bcbf3f1642df353782a26b5c562c97aae49ab065bcb45b",
@@ -101876,7 +101876,7 @@
     "void-runner/prologue-integration.js": "dc28377fdecd5a8f7e9863d4f2f575fa4190fb6dc6bbd5b7c8a89790745afac0",
     "void-runner/quay-boarding-ramps.js": "820bd051cb61ccdebb24230754d8043b1d512180c330e4e3b54a2dd839d85f99",
     "void-runner/quay-coastal-rail.js": "2436a47ec6df5aa69a8b3ffa9354c9b2e2f70b3cc16107215a82b4479ca37077",
-    "void-runner/quay-freight-art.js": "90c6c20451404c78065e08ade00e76acd2b1e5cd60ce5955eba7b13552084d2a",
+    "void-runner/quay-freight-art.js": "0e07e06fc9282c479aae8e616c8c24695029b4754dc51fe3d7da7a630cc95ed2",
     "void-runner/quay-freight-jobs.js": "297019c35fc852a3ae72b05dcdf4251f584fca08c13c3db9878649223d79dd1c",
     "void-runner/quay-freight-road.js": "531d317c77e8a378dedd390f6dbd0229500320c1a615d6dc8c825f1464186d8d",
     "void-runner/quay-location-maps.js": "4138b2601f6bafe8c97d8a0c86392fc8ee03ea7450e60d01775b139999dd014e",
@@ -101943,7 +101943,7 @@
     "void-runner/vehicle-rules.js": "37c824cc8d2e48e101b4f4e5464f0ada1636d7e2b2eb3fdb6c778589397e24a9",
     "void-runner/vehicle.js": "4288570cd9b7ccba7688e38c6a01153f1f6f190c7b25b88a0c739c42f87d334d",
     "void-runner/vesper-sites-data.js": "1ae0cb574c3c113058e3f680f34a83228be224be1011f66d261e287b169489ed",
-    "void-runner/vesper-sites.js": "07df8a6cf72abdc169240578e9044231dc93f467f9d9784a788415a363acfe49",
+    "void-runner/vesper-sites.js": "5e2da0c0a137b2da6a8c730fe330bc0ed798096e6e91f84597d0ef44f64fb0e6",
     "void-runner/vesper-terrain.js": "eabe721718fb3fb66a4d658d5a09fcbfa724173f6ff28c7bd624ca03bd085c58",
     "void-runner/vesper-visuals.js": "4843fb84e033b55247464c6e255b7ef2c08b35cb4e3218149c72e36c2a6e00d1",
     "void-runner/vesper-world.js": "ec9e3939b4facd150b5235cc69d00161c9c1c698388c4782f35cefa64d074b6d",
