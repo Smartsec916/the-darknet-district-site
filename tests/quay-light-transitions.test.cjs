@@ -11,7 +11,7 @@ test('underpass lights preserve the distance fade and resync only at crossings',
   setEnabled(value){this.calls++;this.enabled=value;}
  }
  const B={Vector3,PointLight:Light,SpotLight:Light,Color3:{Black:()=>0,FromHexString:x=>x}};
- const handle=rail.lighting(B,{}, {},[rail.pad,rail.city]);
+ const handle=rail.lighting(B,{}, {},[rail.pad,rail.city],{transitionsOnly:true});
  assert.equal(lights.length,25);
  const {x,z}=lights[0].position;
  for(const distance of [100,16,15,13,11,0,0,11,13,16,17,100,15,null]){

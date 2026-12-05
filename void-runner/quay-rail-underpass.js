@@ -106,7 +106,7 @@
   });
   return {lenses,wall:matte('charcoal','#2a2b2d'),concrete:matte('basalt','#37383a'),steel:matte('blackened-steel','#323336'),lamp};
  }
- function lighting(B,scene,parent,stations){
+ function lighting(B,scene,parent,stations,{transitionsOnly=false}={}){
   const lights=stations.map(p=>p.fixtures.map(({x,z},i)=>{
    const side=Math.sign(z-p.mid);
    const light=new B.SpotLight('underpass-flood',new B.Vector3(x,-2.92,z-side*.24),
@@ -124,7 +124,7 @@
      const distance=player?Math.hypot(player.x-light.position.x,player.z-light.position.z):Infinity;
      const fade=Math.min(1,Math.max(0,(16-distance)/5));
      light.intensity=12*fade;
-     if(light.isEnabled(false)!==(fade>0))light.setEnabled(fade>0);
+     if(!transitionsOnly||light.isEnabled(false)!==(fade>0))light.setEnabled(fade>0);
     }
    }
   },dispose(){for(const group of lights)for(const light of group)light.dispose();}};

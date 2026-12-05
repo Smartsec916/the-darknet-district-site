@@ -533,7 +533,7 @@
     if(board)board.position=[tx+2,1.7,tz+5];return p;}};   // the board prompt waits at the new berth (set exactly when the ship lands)
   api.live.berth=()=>at;api.live.aptDoors=aptDoors;
   let apartmentTick=null;
-  const underpassLights=tunnels.lighting(B,scene,parent,[tunnels.pad,tunnels.city]);
+  const underpassLights=tunnels.lighting(B,scene,parent,[tunnels.pad,tunnels.city],{transitionsOnly:true});
   function tick(time){
    underpassLights.tick(!ride&&typeof walker!=='undefined'?walker:null);
    const now=performance.now();
