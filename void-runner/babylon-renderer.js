@@ -343,28 +343,19 @@
     const thin=layer._thinEffectLayer,renderer=thin.objectRenderer,original=renderer.customRenderFunction;
     const control={mode:start,skipped:0,batched:0},proxies=new Map();
     root.VoidLowQuayCity.glowPreview=control;
-    const reset=layer._mainTexture.onBeforeBindObservable.add(()=>{control.skipped=control.batched=0;});
-    const shapes=new WeakMap(),buckets=new Map();
-    function shapeId(mesh){
-      const geo=mesh.geometry;if(shapes.has(geo))return shapes.get(geo);
-      const xyz=geo.getVerticesData('position'),indices=geo.getIndices();
-      if(!xyz||!indices||xyz.length>2048)return 'id'+geo.uniqueId;
-      const key=xyz.length+':'+indices.length;let bucket=buckets.get(key);
-      if(!bucket){bucket=[];buckets.set(key,bucket);}
-      let same=bucket.find(s=>s.xyz.every((v,i)=>xyz[i]===v)&&s.indices.every((v,i)=>indices[i]===v));
-      if(!same){same={xyz,indices,id:'shape'+geo.uniqueId};bucket.push(same);}
-      shapes.set(geo,same.id);return same.id;
-    }
+    let frame=-1;
     const B=root.BABYLON,all={x0:-Infinity,x1:Infinity,y0:-Infinity,y1:Infinity,z1:Infinity,z0:-Infinity};
     function projected(mesh,m,individual=false){
       if((!individual&&mesh.hasInstances)||mesh.hasThinInstances||mesh.skeleton||mesh.morphTargetManager)return all;
       let x0=Infinity,x1=-Infinity,y0=Infinity,y1=-Infinity,z0=Infinity,z1=-Infinity;
       for(const v of mesh.getBoundingInfo().boundingBox.vectorsWorld){
         const w=v.x*m[3]+v.y*m[7]+v.z*m[11]+m[15];
-        if(w<=.01)return all;
+        if(w<=.01){z0=Math.min(z0,w);continue;}
         const x=(v.x*m[0]+v.y*m[4]+v.z*m[8]+m[12])/w,y=(v.x*m[1]+v.y*m[5]+v.z*m[9]+m[13])/w;
         x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);z0=Math.min(z0,w);z1=Math.max(z1,w);
       }
+      // Crossing the near plane can expand the projection. Depth still bounds the mask.
+      if(z0<=.01&&z1>.01)return {...all,z0,z1};
       return {x0,x1,y0,y1,z0,z1};
     }
     function mayEmit(sub){
@@ -382,28 +373,57 @@
         mesh.getWorldMatrix().determinant()>0&&m.backFaceCulling&&m.cullBackFaces&&!m.disableDepthWrite&&
         !m.zOffset&&!m.zOffsetUnits&&!m.depthFunction&&!m.wireframe&&!m.pointsCloud&&!m.clipPlane&&m.fillMode===0;
     }
+    // These position-only buffers belong to the glow pass. Authored geometry, materials,
+    // collisions and main-camera draws keep their original objects. Bound each index
+    // buffer and replace its contents only when the members or their transforms change.
     function batch(opaque){
       const groups=new Map(),omit=new Set(),replace=new Map();
-      for(const sub of opaque){if(!black(sub)||!groupable(sub))continue;
-        const mesh=sub.getRenderingMesh(),orientation=sub.getMaterial()._getEffectiveOrientation(mesh),key=shapeId(mesh)+':'+orientation;
-        if(!groups.has(key))groups.set(key,[]);groups.get(key).push(sub);
+      for(const sub of opaque){
+        if(!black(sub)||!groupable(sub))continue;
+        const mesh=sub.getRenderingMesh(),geo=mesh.geometry,mat=sub.getMaterial();
+        if(geo.getVertexBuffer('position')?.isUpdatable()||!geo.getIndices()||!geo.getVerticesData('position')||mat.opacityTexture||mat.clipPlane2||mat.clipPlane3||mat.clipPlane4||mat.clipPlane5||mat.clipPlane6)continue;
+        const count=geo.getTotalVertices();if(!count||count>65535)continue;control.groupable++;
+        const key=mesh.renderingGroupId+':'+mat._getEffectiveOrientation(mesh);
+        let chunks=groups.get(key);if(!chunks){chunks=[];groups.set(key,chunks);}
+        let chunk=chunks[chunks.length-1];
+        if(!chunk||chunk.count+count>65535){chunk={key:key+':'+chunks.length,subs:[],count:0};chunks.push(chunk);}
+        chunk.subs.push(sub);chunk.count+=count;
       }
-      for(const [key,subs] of groups){if(subs.length<3)continue;
-        const base=subs[0].getRenderingMesh();let proxy=proxies.get(key);
-        if(!proxy){proxy=new B.Mesh('quay-glow-depth-instances',targetScene);proxy.layerMask=0;proxy.isPickable=false;
-          base.geometry.applyToMesh(proxy);proxies.set(key,proxy);}
+      for(const chunks of groups.values())for(const {key,subs,count} of chunks){
+        if(subs.length<2)continue;
+        const signature=subs.map(sub=>{const mesh=sub.getRenderingMesh();return mesh.uniqueId+'/'+mesh.geometry.uniqueId+'/'+mesh.getWorldMatrix().updateFlag+'/'+sub.indexStart+'/'+sub.indexCount;}).join('|');
+        let record=proxies.get(key);
+        if(!record){
+          const proxy=new B.Mesh('quay-glow-mask-buffer',targetScene);
+          proxy.layerMask=0;proxy.isPickable=false;proxy.freezeWorldMatrix();
+          record={proxy,signature:null};proxies.set(key,record);
+        }
+        const proxy=record.proxy,base=subs[0].getRenderingMesh();
         proxy.material=subs[0].getMaterial();proxy.sideOrientation=base.sideOrientation;
-        let data=proxy.metadata?.buffer;
-        if(!data||data.length<subs.length*16){data=new Float32Array(subs.length*16);proxy.metadata={buffer:data};proxy.thinInstanceSetBuffer('matrix',data,16,false);}
-        subs.forEach((sub,i)=>sub.getRenderingMesh().getWorldMatrix().copyToArray(data,i*16));
-        proxy.thinInstanceCount=subs.length;proxy.thinInstanceBufferUpdated('matrix');
-        if(!proxy.subMeshes[0]||!layer.isReady(proxy.subMeshes[0],true))continue;
-        replace.set(subs[0],proxy.subMeshes[0]);for(const sub of subs.slice(1))omit.add(sub);
+        if(record.signature!==signature){
+          const xyz=new Float32Array(count*3),idx=new Uint16Array(subs.reduce((n,sub)=>n+sub.indexCount,0));
+          let vertices=0,indices=0;
+          for(const sub of subs){
+            const mesh=sub.getRenderingMesh(),geo=mesh.geometry,source=geo.getVerticesData('position'),w=mesh.getWorldMatrix().m,tri=geo.getIndices();
+            for(let i=0;i<source.length;i+=3){
+              const x=source[i],y=source[i+1],z=source[i+2],j=3*vertices+i;
+              xyz[j]=x*w[0]+y*w[4]+z*w[8]+w[12];xyz[j+1]=x*w[1]+y*w[5]+z*w[9]+w[13];xyz[j+2]=x*w[2]+y*w[6]+z*w[10]+w[14];
+            }
+            for(let i=sub.indexStart;i<sub.indexStart+sub.indexCount;i++)idx[indices++]=vertices+tri[i];
+            vertices+=source.length/3;
+          }
+          proxy.setVerticesData('position',xyz,true);proxy.setIndices(idx,count,true);
+          record.signature=signature;
+        }
+        const replacement=proxy.subMeshes[0];if(!replacement||!layer.isReady(replacement,false))continue;
+        replace.set(subs[0],replacement);for(const sub of subs.slice(1))omit.add(sub);
         control.batched+=subs.length-1;
       }
-      return opaque.filter(s=>!omit.has(s)).map(s=>replace.get(s)||s);
+      return opaque.filter(sub=>!omit.has(sub)).map(sub=>replace.get(sub)||sub);
     }
     renderer.customRenderFunction=function(opaque,alpha,transparent,depth){
+      if(targetScene.getFrameId()!==frame){frame=targetScene.getFrameId();control.skipped=control.batched=control.black=control.groupable=control.visited=0;}
+      control.visited+=opaque.length;
       const cam=targetScene.activeCamera;
       if(control.mode==='off'||!cam||cam.mode!==0||cam.cameraRigMode||thin.customEmissiveColorSelector||thin.customEmissiveTextureSelector)
         return original.call(this,opaque,alpha,transparent,depth);
@@ -416,12 +436,12 @@
           for(const inst of mesh.instances)if(inst.isEnabled()&&inst.isVisible)lit.push(projected(inst,m,true));
         }else lit.push(box(sub));}
       let kept=[];for(let i=0;i<opaque.length;i++){const sub=opaque.data[i];if(!black(sub)){kept.push(sub);continue;}
-        const b=box(sub);if(lit.some(l=>l.z1>=b.z0&&l.x1+.01>=b.x0&&b.x1+.01>=l.x0&&l.y1+.01>=b.y0&&b.y1+.01>=l.y0))kept.push(sub);else control.skipped++;
+        control.black++;const b=box(sub);if(lit.some(l=>l.z1>=b.z0&&l.x1+.01>=b.x0&&b.x1+.01>=l.x0&&l.y1+.01>=b.y0&&b.y1+.01>=l.y0))kept.push(sub);else control.skipped++;
       }
       if(control.mode==='batch')kept=batch(kept);
       return original.call(this,{data:kept,length:kept.length},alpha,transparent,depth);
     };
-    return ()=>{renderer.customRenderFunction=original;layer._mainTexture.onBeforeBindObservable.remove(reset);buckets.clear();for(const proxy of proxies.values())proxy.dispose(false,false);delete root.VoidLowQuayCity.glowPreview;};
+    return ()=>{renderer.customRenderFunction=original;for(const {proxy} of proxies.values())proxy.dispose(false,false);delete root.VoidLowQuayCity.glowPreview;};
   }
 
 
