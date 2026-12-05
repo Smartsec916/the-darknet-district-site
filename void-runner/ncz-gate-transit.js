@@ -181,12 +181,20 @@
   // A future trusted driver must enter this phase synchronously after the
   // ledger commits retirement, before any ordinary frame/liveness polling.
   // This holds recovery evidence only: no door, scanner or crossing authority.
-  function sourceSettlementScopeCurrent(r){
+  function retiredSettlementPolicyCurrent(r,authorization){
+   if(d.actorRetiredSettlementAllowed===undefined)return sourceScopeCurrent(r.claim);
+   try{return !!authorization&&typeof d.actorRetiredSettlementAllowed==='function'&&
+    d.actorRetiredSettlementAllowed(Object.freeze({proof:r.evidence,receipt:authorization.receipt,result:authorization.result}))===true;}
+   catch{return false;}
+  }
+  function sourceSettlementScopeCurrent(r,authorization=r.settlement){
    try{
     const c=r.claim,q=c.request,g=gates(),t=now();
     return actorSourceReservation===r&&reservationMatches(r)&&recoveryScope(g,pendingActorRecovery)&&
      g.scanners.get(q.lane)===r.scanner&&Number.isFinite(t)&&t>=r.evidence.completedAt&&
-     t-r.evidence.completedAt<ACTOR_SOURCE_RESERVATION_MS&&sourceScopeCurrent(c)&&
+     t-r.evidence.completedAt<ACTOR_SOURCE_RESERVATION_MS&&
+     g.actorPosition?.(q.actor)===null&&c.identity.isEnabled?.()===false&&c.identity.isDisposed?.()===false&&
+     retiredSettlementPolicyCurrent(r,authorization)&&
      actorSourceReservation===r&&reservationMatches(r)&&gates()===g&&
      g.actorPosition?.(q.actor)===null&&c.identity.isEnabled?.()===false&&c.identity.isDisposed?.()===false;
    }catch{return false;}
@@ -198,9 +206,10 @@
       (r.settlement&&(r.settlement.receipt!==receipt||r.settlement.result!==result)))return false;
    sourceChecking=true;
    try{
-    if(!sourceSettlementScopeCurrent(r)||d.actorSettlementVerified(Object.freeze({proof:evidence,receipt,result}))!==true||
-       !sourceSettlementScopeCurrent(r))return false;
-    r.settlement=Object.freeze({receipt,result});return true;
+    const authorization=Object.freeze({receipt,result});
+    if(!sourceSettlementScopeCurrent(r,authorization)||d.actorSettlementVerified(Object.freeze({proof:evidence,receipt,result}))!==true||
+       !sourceSettlementScopeCurrent(r,authorization))return false;
+    r.settlement=authorization;return true;
    }catch{return false;}finally{sourceChecking=false;}
   }
   // Opt-in trusted settlement of a retired source. A missing actor alone is
@@ -214,19 +223,20 @@
    const c=r.claim,q=c.request,s=c.sourceScope,o=result.owner;
    if(!s||!o||o.account!==s.account||o.session!==s.session||o.generation!==s.generation||o.leg!==s.leg+1||
       o.actor!==q.actor||o.quarter!==q.to||!o.identity||o.identity===c.identity||!o.controller||o.controller===c.g)return false;
+   const authorization=Object.freeze({receipt,result});
    function safe(){
     const g=gates(),t=now();
     if(actorSourceReservation!==r||pendingActorRecovery!==p||!reservationMatches(r)||!recoveryScope(g,p)||
        busy||actorClaim||actorSeal||activeActorRecovery||g.scanners.get(q.lane)!==r.scanner||
        !Number.isFinite(t)||t<evidence.completedAt||t-evidence.completedAt>=ACTOR_SOURCE_RESERVATION_MS||
-       g.doors.secured!==false||!allScannersIdle(g)||!sourceScopeCurrent(c))return false;
+       g.doors.secured!==false||!allScannersIdle(g)||!sourceSettlementScopeCurrent(r,authorization))return false;
     const observed=observeActorGate({...q,position:{...c.entryProof.position,quarter:q.from}});
     return observed?.atCentre===true&&!observed.playerBusy&&g.actorLaneOccupied?.()===false&&
       g.actorPosition?.(q.actor)===null&&c.identity.isEnabled?.()===false&&c.identity.isDisposed?.()===false;
    }
    sourceChecking=true;
    try{
-    if(!safe()||d.actorScanAllowed?.(Object.freeze({actor:q.actor,identity:c.identity,lane:q.lane,from:q.from,to:q.to}))!==true||
+    if(!safe()||(d.actorRetiredSettlementAllowed===undefined&&d.actorScanAllowed?.(Object.freeze({actor:q.actor,identity:c.identity,lane:q.lane,from:q.from,to:q.to}))!==true)||
        !safe()||d.actorSettlementVerified(Object.freeze({proof:evidence,receipt,result}))!==true||!safe())return false;
     actorSourceReservation=null;pendingActorRecovery=null;return true;
    }catch{return false;}finally{sourceChecking=false;}
