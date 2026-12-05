@@ -32,7 +32,11 @@
  root.VoidCherryByte=api;
  const id='cherry-byte',asset='crowd:npc-cherry-byte',model={src:'assets/models/crowd/npc-cherry-byte.vrpak'};
  // Cache the container under the same key used by the proximity-triggered actor.
- api.prepareArrival=(scene,task)=>root.VoidAssets.container(asset)||root.VoidAssets.load(asset,model,scene,task);
+ api.prepareArrival=async(scene,task)=>{
+  if(root.VoidAssets.container(asset))return;
+  try{await root.VoidAssets.load(asset,model,scene,task);}
+  catch(error){task.check();console.warn('[VOID optional model] Cherry Byte unavailable on arrival',error.message);}
+ };
  let groups=null;
  const choose=(stage,settings=published)=>{const rows=(groups?.find(g=>g.stage===stage)?.lines||[]).filter(l=>!settings?.mutedLines?.includes(l.id)),line=rows[Math.floor(Math.random()*rows.length)];return line&&{...line,text:root.VoidMissionContent?.mapLine(root.VoidLiveContent?.env,{who:line.speaker,text:line.text})?.text||line.text};};
  function create(c,court){
