@@ -78253,7 +78253,7 @@
       "spawn"
     ]
   },
-  "revision": "1d44b3a496ae7458",
+  "revision": "097aede95ee8b316",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -97482,13 +97482,13 @@
     },
     {
       "source": "void-runner/ncz-nightclub.js",
-      "line": 226,
+      "line": 227,
       "text": "Mission 002's photo needs both. No dialogue for him (what Admin learns about him is the owner's to write). Nobody talks to either of them.",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/ncz-nightclub.js",
-      "line": 227,
+      "line": 228,
       "text": "The conversation (BEATS): she talks, he listens; he talks with his hands, she listens; she glances at her device (the screen brightens) while he looks round the",
       "kind": "source-reference"
     },
@@ -101716,7 +101716,7 @@
     "void-runner/equipment-studio.js": "d8e835d4b4bf141a327f649f0d5818d655b3983c2f25d9a4a26bf7191fb8438b",
     "void-runner/escort.js": "0d8213a1b25b4748f954d1e1e86fecd14c22429682ec1f5f36a8b46b81bd8ec2",
     "void-runner/expansion.js": "edb1612b5e4827242edb349e40c600fbd37c8cee15bb23f8f7c259812cce9cf8",
-    "void-runner/exploration-controller.js": "d05acb8ca7ef069caa8464f96d667883715dbf20fa33f6417bbfa157e1985909",
+    "void-runner/exploration-controller.js": "7a928f1e8777e72e507ac3cbdb7afc59838824bc085ef2cc787a7133aabbdcc0",
     "void-runner/exploration-data.js": "1a7f311dd37ddf545a0d83423848a7959f66976456f8dfbdcb7c1e6c56e6c638",
     "void-runner/face-patches.js": "eb81cb6b36a4fc48bc9d81eda40d0d207fb3618bb0309cc9d219db29087ce38b",
     "void-runner/faction-battle.js": "3566336f27e8a33636ec164fd2a31c2d3c2d1473bbdac3ca02df176432d3887a",
@@ -101816,7 +101816,7 @@
     "void-runner/ncz-gate-transit.js": "1d14588bf28e78b8983afeab2ef0359a664a6c50431f2ace9bcd1ba19dbf0b8b",
     "void-runner/ncz-gates.js": "a19d640c55cb45bc4c2d8059d7cf1dae65825ed07316c6801dfa59705b687db4",
     "void-runner/ncz-industrial.js": "467a551c3cf17a9d3eeebebae7f4d8b907d55060463d47c33ef97bc04ed2b721",
-    "void-runner/ncz-nightclub.js": "807e929e881cb03bd23155d43e9c511694dc17e1115d0b927361ded40ffed00d",
+    "void-runner/ncz-nightclub.js": "5dd14873766eb225e24f7ecd013fe9b09dfef2f63daa3dc161ac3b51a35fe5c9",
     "void-runner/ncz-nightlife.js": "b15862fb91833fbf3ce74a03fd9fe32eba40f805ba1fdd33739b5e345727d390",
     "void-runner/ncz-outskirts-life.js": "6d7976ff5655a62ac39cca452661744c1a5c408c356f6a0a938216ed64dfdec9",
     "void-runner/ncz-quarters.js": "d24496bdbf4953c350bcbf3f1642df353782a26b5c562c97aae49ab065bcb45b",
