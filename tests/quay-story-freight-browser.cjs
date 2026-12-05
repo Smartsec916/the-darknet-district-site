@@ -1,16 +1,29 @@
-/* Local game host. Optional QUAY_NIA_PACK supplies the private model before the sealed Pages build. */
+/* Set QUAY_EDITOR_JUMP=1 to play the same run from Test & Jump To. Optional QUAY_NIA_PACK supplies the private model before the sealed Pages build. */
 const {chromium}=require('playwright'),assert=require('node:assert/strict');
 (async()=>{const browser=await chromium.launch({channel:'msedge',headless:true,args:['--enable-unsafe-swiftshader']});
  try{
-  const page=await browser.newPage({viewport:{width:960,height:640},serviceWorkers:'block'});page.setDefaultTimeout(120000);
+  const editorJump=process.env.QUAY_EDITOR_JUMP==='1';
+  const page=await browser.newPage({viewport:editorJump?{width:1366,height:768}:{width:960,height:640},serviceWorkers:'block'});page.setDefaultTimeout(120000);
   page.on('pageerror',e=>console.error('Game error',e.message));
+  if(editorJump){
+   await page.route('**/firebase-auth.js',r=>r.fulfill({status:503,body:'offline editor test'}));
+   await page.route('**/api/**',r=>r.fulfill({status:404,contentType:'application/json',body:'{}'}));
+  }
   if(process.env.QUAY_NIA_PACK)await page.route('**/plugplay-nia.vrpak*',r=>r.fulfill({path:process.env.QUAY_NIA_PACK}));
   await page.goto((process.env.SITE_TEST_URL||'http://127.0.0.1:5187')+'/void-runner.html');await page.waitForFunction(()=>window.VoidStartup?.started);
-  await page.evaluate(async()=>{
+  let originalSave;
+  if(editorJump){
+   await page.evaluate(()=>VoidDevTools.identity(async()=>({values:VoidBalance.defaults,revision:1,preset:'NORMAL'})));
+   await page.evaluate(()=>VoidDevTools.open('test'));
+   await page.locator('#dev-test-stage').selectOption('mission:m014-two-deliveries');
+   originalSave=await page.evaluate(()=>localStorage.getItem(SAVE_KEY));
+   await page.locator('[data-dev="test-start"]').click();
+   await page.waitForFunction(()=>VoidDevTest.active&&walkingLocation?.id==='planet-low-quay'&&mode==='walking');
+  }else await page.evaluate(async()=>{
    C.startDistrictCampaign(state);C.grantShip(state);state.location='low-quay';state.story.flags.podWakePending=false;
    state.universe.missions['m013-west-quay-delivery']={acquired:true,completed:true,objectives:{load:true,handoff:true}};
-   await enterWalking('planet-low-quay',{silent:true});window.quayStartCredits=state.credits;
-  });console.log('Entered Low Quay');
+   await enterWalking('planet-low-quay',{silent:true});
+  });await page.evaluate(()=>{window.quayStartCredits=state.credits;});console.log('Entered Low Quay');
   const observed=[];
   const talk=async id=>{const text=await page.evaluate(async who=>{const item=walkingLocation.interactions.find(i=>i.character===who);if(!item)throw Error('Missing '+who);walker.x=item.position[0];walker.z=item.position[2]-1;await VoidInteractions.handlers.get(item.action)({item,state,resume:resumeWalking,save});
    if(!speech||!VoidConversationUI.isOpen)throw Error('No conversation with '+who);
@@ -55,6 +68,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
   await desk('greenhouse-receiver','Fresh produce · Greenhouse → Low Quay');await desk('manifest-farm','LOAD CARGO');
   await reboard();await gate('quay-west-causeway');await gate('quay-freight-apron');await park();
   await desk('manifest-low','SIGN FOR DELIVERY');assert(await page.evaluate(()=>state.credits===quayStartCredits+850+1250+1050&&!state.story.flags.quayManifest));
+  if(editorJump)assert.equal(await page.evaluate(()=>localStorage.getItem(SAVE_KEY)),originalSave);
   console.log('Syn-7 and Venn dispatched consecutive jobs. Both shipments paid once at the correct destination.');
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1});

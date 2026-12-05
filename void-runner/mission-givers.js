@@ -11,6 +11,7 @@
  const D='district',E='earlier';
  const AREA={district:{walk:'darknet-district'},street:q=>({walk:'sacramento',quarter:q}),milked:{walk:'sacramento',quarter:'far-south'},temple:{walk:'sacramento',quarter:'avenue'},station:id=>({location:id})};
  /* id: the voice registry id (tools/audio/npc-voice-registry.json) or, for people only listed elsewhere, that list's id. say: the speaker name the dialogue window shows. */
+ const lowQuay=typeof module!=='undefined'&&module.exports?require('./low-quay.js'):root.VoidLowQuay;
  const highQuay=typeof module!=='undefined'&&module.exports?require('./high-quay.js'):root.VoidHighQuay;
  const freight=typeof module!=='undefined'&&module.exports?require('./quay-freight-road.js'):root.VoidQuayFreight;
  function freightEntry(site){const entry=Object.entries(freight?.docks||{}).find(([,dock])=>dock.site===site);if(!entry)return AREA.station('low-quay');const [walk,dock]=entry,p=dock.receiver||{x:dock.bay.x-6,z:dock.bay.z};return {location:'low-quay',walk,spawn:[p.x,1.68,p.z-2]};}
@@ -68,7 +69,7 @@
   // ---- earlier characters (not in the District today) ----
   'greenhouse-receiver':{name:'Venn',group:E,say:'greenhouse-receiver',where:'Natural Order greenhouse, at the produce loading bay.',targets:[{action:'quay-story-receiver',character:'greenhouse-receiver'}],enter:freightEntry('farm'),players:true,draft:true},
   'high-quay-receiver':{name:'Syn-7',group:E,say:'high-quay-receiver',where:'Communion warehouse, High Quay freight terminal.',targets:[{action:'quay-story-receiver',character:'high-quay-receiver'}],enter:freightEntry('high'),players:true,draft:true},
-  'warehouse-receiver':{name:'Ivo Rusk',group:E,say:'warehouse-receiver',where:'Warehouse 01, west Low Quay. Enter from the canal.',targets:[{action:'quay-receive'}],players:true,draft:true},
+  'warehouse-receiver':{name:'Ivo Rusk',group:E,say:'warehouse-receiver',where:'Warehouse 01, west Low Quay. Enter from the canal.',targets:[{action:'quay-receive'}],enter:lowQuay&&{location:lowQuay.ID,walk:'planet-'+lowQuay.ID,spawn:[lowQuay.receiver.x,1.68,lowQuay.receiver.z-1.6],yaw:0},players:true,draft:true},
   rook:{name:'Rook',group:E,say:'rook',where:'Meridian Station, the Dead Channel bar (meridian-interior.js: TALK / ROOK).',targets:[{action:'talk',character:'rook'}],layout:'rook',enter:AREA.station('meridian'),players:false,draft:true,
    reach:'Not in the District. Since the missions were removed (17 Nov 2026) nothing gives a District player a ship, so nobody reaches Meridian until a mission grants a ship (GRANT SHIP). Talking to him otherwise runs his older freight conversation.'},
   nyx:{name:'Nyx',group:E,say:'nyx',where:'Meridian Station, the Dead Channel bar (meridian-interior.js: TALK / NYX).',targets:[{action:'talk',character:'nyx'}],layout:'nyx',enter:AREA.station('meridian'),players:false,draft:true,

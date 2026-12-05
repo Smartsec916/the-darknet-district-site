@@ -265,7 +265,8 @@
   const choices=[];let message;
   function choice(label,action,value){
    choices.push({label,run:()=>{
-    const ok=jobs.change(state,site,action,value,rigAtBay(),save,contact);
+    // A developer test keeps its manifest and payouts in its throwaway campaign.
+    const ok=jobs.change(state,site,action,value,rigAtBay(),()=>root.VoidDevTest?.active||save(),contact);
     resume();if(ok)hud();
     announce(!ok?'Manifest unchanged. Check the parked rig and save storage.':action==='accept'?'Manifest accepted. Load at '+jobs.names[jobs.routes[value].from]+'.':action==='load'?'Cargo sealed. Deliver to '+jobs.names[job.to]+'.':'Delivery signed. '+job.pay+' credits paid.');
    }});
