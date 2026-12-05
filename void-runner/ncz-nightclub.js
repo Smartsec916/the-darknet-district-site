@@ -303,12 +303,12 @@
    else if(state.phase==='ready'&&d>130)unload();
    if(state.phase==='ready'&&!shown&&d<70)reveal();
    if(state.phase!=='ready')return;
-   if(!shown){for(const l of lights)l.setEnabled(false);for(const b of beams)b.pivot.setEnabled(false);if(built)staff(dt,false);return;}
+   if(!shown){for(const l of lights)if(l.isEnabled(false))l.setEnabled(false);for(const b of beams)b.pivot.setEnabled(false);if(built)staff(dt,false);return;}
    if(built){const nearby=d<45;if(nearby&&Math.floor(clock*6)!==Math.floor((clock-dt)*6))pulse(time??clock);staff(dt,nearby);for(const m of builtMeshes)if(m.isEnabled()!==(d<130))m.setEnabled(d<130);}else staff(dt,d<45);
    // Interior detail and lights only while the club could be seen into; the shell stays for the skyline.
    const near=d<45;for(const m of interior)if(m.isEnabled()!==near)m.setEnabled(near);
    const live=d<28;
-   lights.forEach((l,i)=>{l.setEnabled(live);if(live)l.intensity=(here?4.4:1.2)*(.55+.45*Math.sin(clock*(1.1+i*.37)+i*1.9));});
+   lights.forEach((l,i)=>{if(l.isEnabled(false)!==live)l.setEnabled(live);if(live)l.intensity=(here?4.4:1.2)*(.55+.45*Math.sin(clock*(1.1+i*.37)+i*1.9));});
    for(const b of beams){b.pivot.setEnabled(near);if(!near)continue;
     b.pivot.rotation.x=.25+.55*Math.abs(Math.sin(clock*(.35+b.i*.05)+b.i));b.pivot.rotation.y=clock*(.22+b.i*.04)*(b.i%2?-1:1)+b.i*1.3;}
    if(near&&ball)ball.rotate(B.Axis.Y,dt*.5,B.Space.LOCAL);

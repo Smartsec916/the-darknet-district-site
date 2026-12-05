@@ -57,3 +57,16 @@ test('all Cherry exchanges reference the approved cast and have distinct recordi
   assert(cues?.duration>0&&cues.cues.some(([,pose])=>pose!=='X'),line.id);
  }
 });
+
+test('a slow optional Cherry download cannot cancel the Low Quay arrival task',async()=>{
+ const fs=require('node:fs'),vm=require('node:vm'),warnings=[];
+ const env=vm.createContext({AbortController,performance,setTimeout,clearTimeout,setInterval(){},console:{warn(...args){warnings.push(args);}}});
+ for(const file of ['preparation','cherry-byte'])vm.runInContext(fs.readFileSync(require.resolve('../void-runner/'+file+'.js'),'utf8'),env);
+ env.VoidPreparation.limits.assets=10;
+ let request;
+ env.VoidAssets={container:()=>null,load(id,model,scene,task){request={id,model,scene,task};return new Promise((_,reject)=>task.signal.addEventListener('abort',()=>reject(task.signal.reason),{once:true}));}};
+ const scene={};
+ await env.VoidPreparation.run(async task=>{await env.VoidCherryByte.prepareArrival(scene,task);task.check();});
+ assert.equal(request.id,'crowd:npc-cherry-byte');assert.equal(request.scene,scene);assert(request.task.signal.aborted);assert.equal(warnings.length,1);
+ await env.VoidPreparation.run(async task=>{const prepared=env.VoidCherryByte.prepareArrival(scene,task);task.cancel();await assert.rejects(prepared,/cancelled/);});
+});
