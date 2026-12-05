@@ -25,6 +25,30 @@
    insideFaceRange(lo.y,hi.y,eye.y,t0,t1,wall.min.y,wall.max.y);
  }
  function previewOcclusion(scene,parent,blocks){
+  // Prototype: only bypass Babylon selection for certified scenery. Keep other
+  // candidates in engine order, including sources that dispatch hardware instances.
+  const oldCandidates=scene.getActiveMeshCandidates,culled=new Map(),candidates={data:[],length:0};
+  let lastCell=null,lastMatrix=-1,lastCount=-1,dirty=true;
+  const filterCandidates=function(){
+   const all=oldCandidates.call(scene);
+   if(!api.activeListPreview?.enabled||!eye||scene.skipFrustumClipping||scene.activeCamera?.isLeftCamera||scene.activeCamera?.isRightCamera||all.data!==scene.meshes)return all;
+   const matrix=scene.getTransformMatrix().updateFlag;
+   if(dirty||cell!==lastCell||lastMatrix!==matrix||all.length!==lastCount){
+    culled.clear();
+    for(const mesh of wrapped.keys()){
+     if(mesh.alwaysSelectAsActiveMesh||mesh.hasInstances||mesh.hasThinInstances||mesh.skeleton||mesh.morphTargetManager||mesh.lodLevels?.length||!mesh.isWorldMatrixFrozen)continue;
+     if(!mesh.isInFrustum(scene.frustumPlanes))culled.set(mesh,mesh.getWorldMatrix().updateFlag);
+    }
+    candidates.length=0;
+    for(let i=0;i<all.length;i++)if(!culled.has(all.data[i]))candidates.data[candidates.length++]=all.data[i];
+    candidates.data.length=candidates.length;lastCell=cell;lastMatrix=matrix;lastCount=all.length;dirty=false;
+   }else for(const [mesh,stamp] of culled){
+    // Door visibility, editor transforms and source/instance changes can occur while stationary.
+    if(!mesh.isWorldMatrixFrozen||mesh.getWorldMatrix().updateFlag!==stamp||mesh.alwaysSelectAsActiveMesh||mesh.hasInstances||mesh.hasThinInstances||mesh.skeleton||mesh.morphTargetManager||mesh.isInFrustum(scene.frustumPlanes)){dirty=true;return all;}
+   }
+   return candidates;
+  };
+  if(api.activeListPreview)scene.getActiveMeshCandidates=filterCandidates;
   const wrapped=new Map(),faces=[],target=/^(court-stall-|court-divider-|court-booth-|club-booth|utility-vehicle-|lowquay:robot-)/;
   let eye=null,cell=null;
   const corners=[],opaque=new Map();
@@ -61,6 +85,7 @@
    }
   }
   function attach(mesh){
+   dirty=true;
    if(!target.test(mesh.name)||wrapped.has(mesh))return;
    const original=mesh.isInFrustum,own=Object.hasOwn(mesh,'isInFrustum');
    let tested=null,occluder=null,lx,ly,lz,hx,hy,hz;
@@ -81,11 +106,12 @@
   }
   scene.meshes.forEach(attach);
   const add=scene.onNewMeshAddedObservable.add(attach);
-  const remove=scene.onMeshRemovedObservable.add(mesh=>{wrapped.get(mesh)?.();wrapped.delete(mesh);});
+  const remove=scene.onMeshRemovedObservable.add(mesh=>{dirty=true;wrapped.get(mesh)?.();wrapped.delete(mesh);});
   const before=scene.onBeforeActiveMeshesEvaluationObservable.add(prepare);
   const after=scene.onAfterActiveMeshesEvaluationObservable.add(()=>{eye=null;});
 
-  return ()=>{scene.onNewMeshAddedObservable.remove(add);scene.onMeshRemovedObservable.remove(remove);
+  return ()=>{if(scene.getActiveMeshCandidates===filterCandidates)scene.getActiveMeshCandidates=oldCandidates;culled.clear();candidates.data.length=0;
+   scene.onNewMeshAddedObservable.remove(add);scene.onMeshRemovedObservable.remove(remove);
    scene.onBeforeActiveMeshesEvaluationObservable.remove(before);scene.onAfterActiveMeshesEvaluationObservable.remove(after);
    for(const restore of wrapped.values())restore();wrapped.clear();};
  }
@@ -361,13 +387,14 @@
   const courtH=CRT?.build?CRT.build({...c,Y}):null;
   let stopPreview=null;
   if(previewBlocks){
+   if(new URLSearchParams(root.location.search).get('quayActiveMeshes')==='1')api.activeListPreview={enabled:true};
    api.occlusionPreview={get enabled(){return !!stopPreview;},set enabled(value){
     if(value&&!stopPreview)stopPreview=previewOcclusion(scene,parent,previewBlocks);
     else if(!value&&stopPreview){stopPreview();stopPreview=null;}
    }};
    api.occlusionPreview.enabled=root.VoidGraphicsPrefs.lowQuayOcclusion();
   }
-  return {tick(time,walker){escTex.vOffset=(time*.35)%1;for(const h of clubH)h?.tick?.(time,walker);courtH?.tick?.(time,walker);},dispose(){stopPreview?.();if(previewBlocks)delete api.occlusionPreview;courtH?.dispose();}};
+  return {tick(time,walker){escTex.vOffset=(time*.35)%1;for(const h of clubH)h?.tick?.(time,walker);courtH?.tick?.(time,walker);},dispose(){stopPreview?.();if(previewBlocks){delete api.occlusionPreview;delete api.activeListPreview;}courtH?.dispose();}};
  };
  if(typeof module!=='undefined')module.exports={...api,behindFace};else root.VoidLowQuayCity=api;
 })(globalThis);
