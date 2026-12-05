@@ -26,37 +26,56 @@
  }
  function previewOcclusion(scene,parent,blocks){
   const wrapped=new Map(),faces=[],target=/^(court-stall-|court-divider-|court-booth-|club-booth|utility-vehicle-|lowquay:robot-)/;
-  let eye=null;
+  let eye=null,cell=null;
+  const corners=[],opaque=new Map();
+  function solid(mesh){
+   if(opaque.has(mesh))return opaque.get(mesh);
+   const mat=mesh?.material,ok=!!(mesh?.isEnabled()&&mesh.isVisible&&mesh.visibility===1&&mat&&mat.alpha===1&&!mat.disableDepthWrite&&!mat.needAlphaBlending()&&!mat.needAlphaTesting());
+   opaque.set(mesh,ok);return ok;
+  }
   function prepare(){
-   eye=null;faces.length=0;
+   eye=null;opaque.clear();
    const cam=scene.activeCamera;
    if(cam?.name!=='presentation-camera'||cam.cameraRigMode||scene.activeCameras?.length||root.VoidDeviceCamera?.active||root.VoidZoom?.now()<1)return;
    const m=parent.getWorldMatrix().m;
    // Only the city's usual translation is supported. Other transforms fall back to normal drawing.
    if(m[0]!==1||m[5]!==1||m[10]!==1||m[1]||m[2]||m[4]||m[6]||m[8]||m[9])return;
    eye=cam.globalPosition;
+   const x=Math.floor(eye.x),y=Math.floor(eye.y),z=Math.floor(eye.z);
+   if(cell&&x===cell.x&&y===cell.y&&z===cell.z&&m[12]===cell.tx&&m[13]===cell.ty&&m[14]===cell.tz&&cam.minZ===cell.near)return;
+   cell={x,y,z,tx:m[12],ty:m[13],tz:m[14],near:cam.minZ};
+   faces.length=0;corners.length=0;
+   for(let i=0;i<8;i++)corners.push({x:x+(i&1),y:y+((i>>1)&1),z:z+((i>>2)&1)});
+   // A face hides a box throughout this cell only if the same face covers it from every corner.
+   // Each edge of the face defines a half-space of valid eyes for each vertex of the box.
    for(const block of blocks){
-    const mesh=block.mesh,mat=mesh?.material;
-    if(!mesh?.isEnabled()||!mesh.isVisible||mesh.visibility!==1||!mat||mat.alpha!==1||mat.disableDepthWrite||mat.needAlphaBlending()||mat.needAlphaTesting())continue;
+    const mesh=block.mesh;if(!solid(mesh))continue;
     const [x0,x1,y0,y1,z0,z1]=block.bounds;
     const wall=block.world;
     wall.clearance=Math.max(2,cam.minZ*4);
     wall.min.x=x0+m[12];wall.max.x=x1+m[12];wall.min.y=y0+m[13];wall.max.y=y1+m[13];wall.min.z=z0+m[14];wall.max.z=z1+m[14];
     for(const axis of ['x','z']){
      const side=eye[axis]<wall.min[axis]?1:eye[axis]>wall.max[axis]?-1:0;
-     if(side){const face=block.faces[axis];face.side=side;faces.push(face);}
+     if(side){const face=block.faces[axis];face.side=side;face.mesh=mesh;faces.push(face);}
     }
    }
   }
   function attach(mesh){
    if(!target.test(mesh.name)||wrapped.has(mesh))return;
    const original=mesh.isInFrustum,own=Object.hasOwn(mesh,'isInFrustum');
+   let tested=null,occluder=null,lx,ly,lz,hx,hy,hz;
    mesh.isInFrustum=function(planes){
     if(!original.call(this,planes))return false;
     if(!eye||planes!==scene.frustumPlanes||this.hasThinInstances||this.hasInstances||this.skeleton||this.morphTargetManager)return true;
-    const box=this.getBoundingInfo().boundingBox;
-    for(const face of faces)if(behindFace(box,eye,face.axis,face.side,face.wall))return false;
-    return true;
+    const box=this.getBoundingInfo().boundingBox,lo=box.minimumWorld,hi=box.maximumWorld;
+    if(tested!==cell){
+     tested=cell;occluder=null;lx=lo.x;ly=lo.y;lz=lo.z;hx=hi.x;hy=hi.y;hz=hi.z;
+     for(const face of faces){
+      if(corners.every(c=>behindFace(box,c,face.axis,face.side,face.wall))){occluder=face.mesh;break;}
+     }
+    }
+    // Moving targets immediately resume ordinary drawing outside their certified bounds.
+    return !occluder||lo.x<lx||lo.y<ly||lo.z<lz||hi.x>hx||hi.y>hy||hi.z>hz||!solid(occluder);
    };
    wrapped.set(mesh,()=>{if(own)mesh.isInFrustum=original;else delete mesh.isInFrustum;});
   }
