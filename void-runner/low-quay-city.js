@@ -27,7 +27,7 @@
  function previewOcclusion(scene,parent,blocks){
   // Prototype: only bypass Babylon selection for certified scenery. Keep other
   // candidates in engine order, including sources that dispatch hardware instances.
-  const oldCandidates=scene.getActiveMeshCandidates,culled=new Map(),candidates={data:[],length:0};
+  const oldCandidates=scene.getActiveMeshCandidates,scenery=new Set(),culled=new Map(),candidates={data:[],length:0};
   let lastCell=null,lastMatrix=-1,lastCount=-1,dirty=true;
   const filterCandidates=function(){
    const all=oldCandidates.call(scene);
@@ -35,8 +35,9 @@
    const matrix=scene.getTransformMatrix().updateFlag;
    if(dirty||cell!==lastCell||lastMatrix!==matrix||all.length!==lastCount){
     culled.clear();
-    for(const mesh of wrapped.keys()){
-     if(mesh.alwaysSelectAsActiveMesh||mesh.hasInstances||mesh.hasThinInstances||mesh.skeleton||mesh.morphTargetManager||mesh.lodLevels?.length||!mesh.isWorldMatrixFrozen)continue;
+    for(const mesh of scenery){
+     if(mesh.isAnInstance||mesh.alwaysSelectAsActiveMesh||mesh.hasInstances||mesh.hasThinInstances||mesh.skeleton||mesh.morphTargetManager||mesh.hasLODLevels||mesh.occlusionType||mesh.animations?.length||(!mesh.isWorldMatrixFrozen&&!wrapped.has(mesh)))continue;
+     mesh.computeWorldMatrix();
      if(!mesh.isInFrustum(scene.frustumPlanes))culled.set(mesh,mesh.getWorldMatrix().updateFlag);
     }
     candidates.length=0;
@@ -44,9 +45,9 @@
     candidates.data.length=candidates.length;lastCell=cell;lastMatrix=matrix;lastCount=all.length;dirty=false;
    }else for(const [mesh,stamp] of culled){
     // Door visibility, editor transforms and source/instance changes can occur while stationary.
-    if(!mesh.isWorldMatrixFrozen||mesh.getWorldMatrix().updateFlag!==stamp||mesh.alwaysSelectAsActiveMesh||mesh.hasInstances||mesh.hasThinInstances||mesh.skeleton||mesh.morphTargetManager||mesh.isInFrustum(scene.frustumPlanes)){dirty=true;return all;}
+    if((!mesh.isWorldMatrixFrozen&&!wrapped.has(mesh))||mesh.computeWorldMatrix().updateFlag!==stamp||mesh.alwaysSelectAsActiveMesh||mesh.hasInstances||mesh.hasThinInstances||mesh.skeleton||mesh.morphTargetManager||mesh.isInFrustum(scene.frustumPlanes)){dirty=true;return all;}
    }
-   return candidates;
+   api.activeListPreview.removed=culled.size;api.activeListPreview.input=all.length;return candidates;
   };
   if(api.activeListPreview)scene.getActiveMeshCandidates=filterCandidates;
   const wrapped=new Map(),faces=[],target=/^(court-stall-|court-divider-|court-booth-|club-booth|utility-vehicle-|lowquay:robot-)/;
@@ -85,7 +86,7 @@
    }
   }
   function attach(mesh){
-   dirty=true;
+   dirty=true;if(api.activeListPreview&&mesh.isDescendantOf(parent))scenery.add(mesh);
    if(!target.test(mesh.name)||wrapped.has(mesh))return;
    const original=mesh.isInFrustum,own=Object.hasOwn(mesh,'isInFrustum');
    let tested=null,occluder=null,lx,ly,lz,hx,hy,hz;
@@ -106,11 +107,11 @@
   }
   scene.meshes.forEach(attach);
   const add=scene.onNewMeshAddedObservable.add(attach);
-  const remove=scene.onMeshRemovedObservable.add(mesh=>{dirty=true;wrapped.get(mesh)?.();wrapped.delete(mesh);});
+  const remove=scene.onMeshRemovedObservable.add(mesh=>{dirty=true;scenery.delete(mesh);wrapped.get(mesh)?.();wrapped.delete(mesh);});
   const before=scene.onBeforeActiveMeshesEvaluationObservable.add(prepare);
   const after=scene.onAfterActiveMeshesEvaluationObservable.add(()=>{eye=null;});
 
-  return ()=>{if(scene.getActiveMeshCandidates===filterCandidates)scene.getActiveMeshCandidates=oldCandidates;culled.clear();candidates.data.length=0;
+  return ()=>{if(scene.getActiveMeshCandidates===filterCandidates)scene.getActiveMeshCandidates=oldCandidates;culled.clear();scenery.clear();candidates.data.length=0;
    scene.onNewMeshAddedObservable.remove(add);scene.onMeshRemovedObservable.remove(remove);
    scene.onBeforeActiveMeshesEvaluationObservable.remove(before);scene.onAfterActiveMeshesEvaluationObservable.remove(after);
    for(const restore of wrapped.values())restore();wrapped.clear();};
