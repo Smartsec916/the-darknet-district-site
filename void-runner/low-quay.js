@@ -472,6 +472,7 @@
     const actor=container.instantiateModelsToScene(n=>'quay-receiver-'+n,false);
     for(const mesh of actor.rootNodes)mesh.parent=anchor;
     root.VoidAssets.ownInstance(actor,anchor);
+    root.VoidLipSync?.bind(anchor,receiver.id);
     anchor.onDisposeObservable.addOnce(()=>container.dispose());
     actor.animationGroups.find(g=>g.name.endsWith('-idle'))?.start(true);
     receiverAnchor=anchor;

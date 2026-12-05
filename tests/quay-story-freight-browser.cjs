@@ -14,6 +14,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
   const observed=[];
   const talk=async id=>{const text=await page.evaluate(async who=>{const item=walkingLocation.interactions.find(i=>i.character===who);if(!item)throw Error('Missing '+who);walker.x=item.position[0];walker.z=item.position[2]-1;await VoidInteractions.handlers.get(item.action)({item,state,resume:resumeWalking,save});
    if(!speech||!VoidConversationUI.isOpen)throw Error('No conversation with '+who);
+   if(speech.lines.some(l=>!VoidVoiceClips.has(l.who,l.text)))throw Error('Missing recording for '+who);
    const lines=speech.lines.map(l=>l.text);for(let i=0;i<2*lines.length+1&&speech;i++)document.getElementById('speech-next')?.click();return lines.join(' ');
   },id);observed.push(text);await page.waitForFunction(()=>mode==='walking');};
   const phase=()=>page.evaluate(()=>VoidQuayStoryFreight.stage(state));
