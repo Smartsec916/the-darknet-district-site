@@ -83,7 +83,17 @@
  ];
  const approach=s=>[s.x+Math.sin(s.yaw)*1.6,1.7,s.z];
  const interactions=()=>STANDS.map(s=>({id:s.id,vendor:s.id,action:'catalog-vendor',label:'ORDER • '+s.name.toUpperCase(),position:approach(s),range:1.4}));
- const models=()=>({});
+ const DINING_PAIRS=[
+   [0,['hacker-01','Venn','You always steal the last fry.'],['fixer-01','Sola','You always leave it for me.']],
+   [7,['regular-01','Kit','Is this seat taken tomorrow too?'],['cyborg-01','Lio','Depends. Are you asking me back?']],
+   [9,['outlaw-01','Rell','Did you see the lights down by the docks?'],['vesper-trader','Paz','From the night ferry. Best view in the Quay.']]
+  ];
+ const patronLook=i=>PATRON.looks[(i*5+3)%PATRON.looks.length];
+ const models=quality=>{
+  const looks=new Set([...DINING_PAIRS.flatMap(([, ...guests])=>guests.map(g=>g[0])),...STANDS.map(s=>s.cook)]);
+  for(let i=0;i<(PATRON.count[quality]||PATRON.count.medium);i++)looks.add(patronLook(i));
+  return Object.fromEntries([...looks].map(look=>['crowd:'+look,{src:'assets/models/crowd/'+look+'.glb'}]));
+ };
  const STALLS=STANDS;
  // Shared tables in two mirrored pairs of columns, leaving the walk's own width clear down the middle of the court.
  const TABLES=[];for(const z of [426,434,442])for(const d of [8,14])TABLES.push({x:AXIS-d,z},{x:AXIS+d,z});
@@ -148,13 +158,26 @@
  const api={SEATS,seatById,seatPath,HANGOUTS,GATES,Seating,PATRON,patronChoice,span,BAR,barInteraction,WALK,ALLEY,BOOTH,WINDOW_FACES,BOOTH_LIGHT,boothColor,WINDOWS,WINDOW_YAW,windowAnchors,WINDOW_ANCHORS,WINDOW_DANCERS,POLE_ROUTINE,PLAZA,U,BAND,STAIR,W_BAND,E_BAND,N_BAND,STANDS,STALLS,TABLES,boothOpening,boothArc,inBand,heightAt,inCourt,solids,interactions,models};
  if(node){module.exports=api;return;}
 
+ // Allocate the clone under its normal parent during scene construction. Its original
+ // proximity check still determines the first visible frame and starts its animation.
+ function reserveFigure(person,look,parent,outfits=false){
+  const node=root.VoidAssets?.instance?.('crowd:'+look,parent);
+  if(!node)return;
+  node.setEnabled(false);person.reserved=node;
+  if(outfits){
+   const variants=root.VoidNPCVariants,materials=new Set(node.getChildMeshes().map(m=>m.material));
+   for(const material of materials)if(material instanceof root.BABYLON.PBRMaterial)
+    for(const v of variants?.variantsOf(look)||[])if(v.id!=='orig')variants.variantMaterial(material,v);
+  }
+ }
+ function takeFigure(person,key,parent){
+  if(!person.reserved)return root.VoidAssets.instance(key,parent);
+  const node=person.reserved;person.reserved=null;node.setEnabled(true);return node;
+ }
  function stageDiners({scene,parent,Y},seating){
-  const pairs=[
-   [0,['hacker-01','Venn','You always steal the last fry.'],['fixer-01','Sola','You always leave it for me.']],
-   [7,['regular-01','Kit','Is this seat taken tomorrow too?'],['cyborg-01','Lio','Depends. Are you asking me back?']],
-   [9,['outlaw-01','Rell','Did you see the lights down by the docks?'],['vesper-trader','Paz','From the night ferry. Best view in the Quay.']]
-  ].map(([index,...guests])=>({index,table:TABLES[index],turn:0,next:0,guests:guests.map(([look,name,line])=>({look,name,line,retry:0}))}));
+  const pairs=DINING_PAIRS.map(([index,...guests])=>({index,table:TABLES[index],turn:0,next:0,guests:guests.map(([look,name,line])=>({look,name,line,retry:0}))}));
   for(const pair of pairs)pair.guests.forEach((g,i)=>seating?.claim('lq-seat-'+pair.index+(i?'e':'w')+'1','diner:'+g.name));   // the middle stool each side: nobody else is ever given it
+  for(const pair of pairs)for(const guest of pair.guests)reserveFigure(guest,guest.look,parent);
   let quietUntil=0;
   return {tick(time,walker){
    if(!walker)return;
@@ -162,7 +185,7 @@
     const t=pair.table,distance=Math.hypot(t.x-walker.x,t.z-walker.z);
     pair.guests.forEach((guest,i)=>{
      if(!guest.node&&distance<40&&time>=guest.retry){
-      const key='crowd:'+guest.look,n=root.VoidAssets.instance(key,parent);
+      const key='crowd:'+guest.look,n=takeFigure(guest,key,parent);
       if(!n){root.VoidAssets.requestModel(key,{src:'assets/models/crowd/'+guest.look+'.glb'},scene);guest.retry=time+2;return;}
       n.position.set(t.x+(i?.85:-.85),Y,t.z);n.rotation.y=i?-P/2:P/2;
       n.metadata={...n.metadata,courtDiner:guest.name};
@@ -179,7 +202,7 @@
     root.VoidAudio?.speak(speaker.name,speaker.line,false,false,true,undefined,speaker.node);
     pair.turn=1-pair.turn;quietUntil=time+5;pair.next=time+(pair.turn?5:95);
    }
-  },dispose(){for(const pair of pairs)for(const g of pair.guests){g.anim?.dispose();g.node?.dispose(false,false);}}};
+  },dispose(){for(const pair of pairs)for(const g of pair.guests){g.reserved?.dispose(false,false);g.anim?.dispose();g.node?.dispose(false,false);}}};
  }
 
  /* PATRONS: ordinary people who come to the food court, order, and (most of them) stay: they take a free stool, eat, talk with whoever shares the table, and leave
@@ -194,7 +217,8 @@
  function stagePatrons({scene,parent,Y},seating,others){
   const Q=root.VoidLowQuay,CN=root.VoidNPCCorner,solids=Q.solids(),R=Math.random,centre={x:AXIS,z:(PLAZA.z0+PLAZA.z1)/2};
   const count=PATRON.count[root.VoidGraphics?.quality]||PATRON.count.medium,spots=new Map();   // hangout slot -> patron
-  const patrons=Array.from({length:count},(_,i)=>({i,key:'patron:'+i,look:PATRON.looks[(i*5+3)%PATRON.looks.length],state:'away',timer:1+i*4+R()*6,visit:0,at:{x:GATES[i%2].x,z:GATES[i%2].z},yaw:0,route:null,seat:null,spot:null,retry:0,clip:''}));
+  const patrons=Array.from({length:count},(_,i)=>({i,key:'patron:'+i,look:patronLook(i),state:'away',timer:1+i*4+R()*6,visit:0,at:{x:GATES[i%2].x,z:GATES[i%2].z},yaw:0,route:null,seat:null,spot:null,retry:0,clip:''}));
+  for(const p of patrons)reserveFigure(p,p.look,parent,true);
   let last=null,disposed=false;
   const set=(p,clip)=>{if(p.clip===clip||!p.anim)return;p.clip=clip;try{p.anim.play(p.anim.has(clip)?clip:'idle');}catch{}};
   const once=(p,clip,after)=>{if(!p.anim)return;p.clip=after;try{if(p.anim.has(clip))p.anim.playOnce(clip,after);else p.anim.play(after);}catch{}};
@@ -252,7 +276,7 @@
     if(Math.hypot(centre.x-player.x,centre.z-player.z)>150)return;
     const around=[...patrons,...(others?.()||[])];
     for(const p of patrons){
-     if(!p.node){if(time<p.retry)continue;const key='crowd:'+p.look,n=root.VoidAssets.instance(key,parent);
+     if(!p.node){if(time<p.retry)continue;const key='crowd:'+p.look,n=takeFigure(p,key,parent);
       if(!n){root.VoidAssets.requestModel(key,{src:'assets/models/crowd/'+p.look+'.glb'},scene);p.retry=time+2;continue;}
       n.metadata={...n.metadata,courtPatron:p.i};n.getChildMeshes().forEach(m=>{m.isPickable=false;});n.setEnabled(false);p.node=n;p.anim=root.VoidCrowd.animate(n,p.look,'idle');p.clip='idle';}
      if(p.route){
@@ -271,18 +295,19 @@
      p.anim?.setActive(Math.hypot(p.at.x-player.x,p.at.z-player.z)<45);
     }
    },
-   dispose(){disposed=true;for(const p of patrons){try{p.anim?.dispose();p.node?.dispose(false,false);}catch{}}}
+   dispose(){disposed=true;for(const p of patrons){try{p.reserved?.dispose(false,false);p.anim?.dispose();p.node?.dispose(false,false);}catch{}}}
   };
  }
  function stageCooks({scene,parent,Y}){
   const crew=STANDS.map(stand=>({stand,nextLoad:0,nextReach:0}));
+  for(const cook of crew)reserveFigure(cook,cook.stand.cook,parent);
   return {
    tick(time,walker){
     if(!walker)return;
     for(const cook of crew){
      const s=cook.stand,near=Math.hypot(walker.x-s.x,walker.z-s.z)<55;
      if(!cook.node&&near&&time>=cook.nextLoad){
-      const key='crowd:'+s.cook,node=root.VoidAssets.instance(key,parent);
+      const key='crowd:'+s.cook,node=takeFigure(cook,key,parent);
       if(!node){root.VoidAssets.requestModel(key,{src:'assets/models/crowd/'+s.cook+'.glb'},scene);cook.nextLoad=time+1;continue;}
       const sin=Math.sin(s.yaw),cos=Math.cos(s.yaw),back=-.32;
       node.position.set(s.x+s.prepX*cos+back*sin,Y+.06,s.z-s.prepX*sin+back*cos);
@@ -300,7 +325,7 @@
      }
     }
    },
-   dispose(){for(const cook of crew){cook.anim?.dispose();cook.node?.dispose(false,false);}}
+   dispose(){for(const cook of crew){cook.reserved?.dispose(false,false);cook.anim?.dispose();cook.node?.dispose(false,false);}}
   };
  }
  function stageWindowDancers({B,scene,parent,Y}){
