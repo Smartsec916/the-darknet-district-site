@@ -7,6 +7,88 @@
 (function(root){
  'use strict';
  const api={};
+ // A whole world-space bounding box must project inside a single solid face.
+ // Insetting its edges leaves space around doorways, silhouette edges and glowing trim.
+ function insideFaceRange(lo,hi,eye,t0,t1,min,max){
+  const a=lo-eye,b=hi-eye;
+  return eye+Math.min(a*t0,a*t1)>min+.4&&eye+Math.max(b*t0,b*t1)<max-.4;
+ }
+ function behindFace(box,eye,axis,side,wall){
+  const cross=axis==='x'?'z':'x',plane=side>0?wall.min[axis]:wall.max[axis];
+  const depth=(plane-eye[axis])*side;
+  if(depth<=wall.clearance)return false;
+  const lo=box.minimumWorld,hi=box.maximumWorld;
+  const near=((side>0?lo:hi)[axis]-eye[axis])*side,far=((side>0?hi:lo)[axis]-eye[axis])*side;
+  if(near<=depth+.1)return false;
+  const t0=depth/far,t1=depth/near;
+  return insideFaceRange(lo[cross],hi[cross],eye[cross],t0,t1,wall.min[cross],wall.max[cross])&&
+   insideFaceRange(lo.y,hi.y,eye.y,t0,t1,wall.min.y,wall.max.y);
+ }
+ function previewOcclusion(scene,parent,blocks){
+  const wrapped=new Map(),faces=[],target=/^(court-stall-|court-divider-|court-booth-|club-booth|utility-vehicle-|lowquay:robot-)/;
+  let eye=null,cell=null;
+  const corners=[],opaque=new Map();
+  function solid(mesh){
+   if(opaque.has(mesh))return opaque.get(mesh);
+   const mat=mesh?.material,ok=!!(mesh?.isEnabled()&&mesh.isVisible&&mesh.visibility===1&&mat&&mat.alpha===1&&!mat.disableDepthWrite&&!mat.needAlphaBlending()&&!mat.needAlphaTesting());
+   opaque.set(mesh,ok);return ok;
+  }
+  function prepare(){
+   eye=null;opaque.clear();
+   const cam=scene.activeCamera;
+   if(cam?.name!=='presentation-camera'||cam.cameraRigMode||scene.activeCameras?.length||root.VoidDeviceCamera?.active||root.VoidZoom?.now()<1)return;
+   const m=parent.getWorldMatrix().m;
+   // Only the city's usual translation is supported. Other transforms fall back to normal drawing.
+   if(m[0]!==1||m[5]!==1||m[10]!==1||m[1]||m[2]||m[4]||m[6]||m[8]||m[9])return;
+   eye=cam.globalPosition;
+   const x=Math.floor(eye.x),y=Math.floor(eye.y),z=Math.floor(eye.z);
+   if(cell&&x===cell.x&&y===cell.y&&z===cell.z&&m[12]===cell.tx&&m[13]===cell.ty&&m[14]===cell.tz&&cam.minZ===cell.near)return;
+   cell={x,y,z,tx:m[12],ty:m[13],tz:m[14],near:cam.minZ};
+   faces.length=0;corners.length=0;
+   for(let i=0;i<8;i++)corners.push({x:x+(i&1),y:y+((i>>1)&1),z:z+((i>>2)&1)});
+   // A face hides a box throughout this cell only if the same face covers it from every corner.
+   // Each edge of the face defines a half-space of valid eyes for each vertex of the box.
+   for(const block of blocks){
+    const mesh=block.mesh;if(!solid(mesh))continue;
+    const [x0,x1,y0,y1,z0,z1]=block.bounds;
+    const wall=block.world;
+    wall.clearance=Math.max(2,cam.minZ*4);
+    wall.min.x=x0+m[12];wall.max.x=x1+m[12];wall.min.y=y0+m[13];wall.max.y=y1+m[13];wall.min.z=z0+m[14];wall.max.z=z1+m[14];
+    for(const axis of ['x','z']){
+     const side=eye[axis]<wall.min[axis]?1:eye[axis]>wall.max[axis]?-1:0;
+     if(side){const face=block.faces[axis];face.side=side;face.mesh=mesh;faces.push(face);}
+    }
+   }
+  }
+  function attach(mesh){
+   if(!target.test(mesh.name)||wrapped.has(mesh))return;
+   const original=mesh.isInFrustum,own=Object.hasOwn(mesh,'isInFrustum');
+   let tested=null,occluder=null,lx,ly,lz,hx,hy,hz;
+   mesh.isInFrustum=function(planes){
+    if(!original.call(this,planes))return false;
+    if(!eye||planes!==scene.frustumPlanes||this.hasThinInstances||this.hasInstances||this.skeleton||this.morphTargetManager)return true;
+    const box=this.getBoundingInfo().boundingBox,lo=box.minimumWorld,hi=box.maximumWorld;
+    if(tested!==cell){
+     tested=cell;occluder=null;lx=lo.x;ly=lo.y;lz=lo.z;hx=hi.x;hy=hi.y;hz=hi.z;
+     for(const face of faces){
+      if(corners.every(c=>behindFace(box,c,face.axis,face.side,face.wall))){occluder=face.mesh;break;}
+     }
+    }
+    // Moving targets immediately resume ordinary drawing outside their certified bounds.
+    return !occluder||lo.x<lx||lo.y<ly||lo.z<lz||hi.x>hx||hi.y>hy||hi.z>hz||!solid(occluder);
+   };
+   wrapped.set(mesh,()=>{if(own)mesh.isInFrustum=original;else delete mesh.isInFrustum;});
+  }
+  scene.meshes.forEach(attach);
+  const add=scene.onNewMeshAddedObservable.add(attach);
+  const remove=scene.onMeshRemovedObservable.add(mesh=>{wrapped.get(mesh)?.();wrapped.delete(mesh);});
+  const before=scene.onBeforeActiveMeshesEvaluationObservable.add(prepare);
+  const after=scene.onAfterActiveMeshesEvaluationObservable.add(()=>{eye=null;});
+
+  return ()=>{scene.onNewMeshAddedObservable.remove(add);scene.onMeshRemovedObservable.remove(remove);
+   scene.onBeforeActiveMeshesEvaluationObservable.remove(before);scene.onAfterActiveMeshesEvaluationObservable.remove(after);
+   for(const restore of wrapped.values())restore();wrapped.clear();};
+ }
  api.build=function(c){
   const {B,scene,parent,K,place,mat,glow,tex,sprite,hide,C,S,owned,textures,concD,conc,dark,steel,amber,blue,red,green,hazard,glass,Z,CX,SEG,WY,BLOCKS,quality,waterMat,STAIRS}=c,Y=c.CITY_Y;   // the quay city stands on ground Y above the viaduct; the tunnel and the subway station are under it
   const low=quality==='low',orange=glow('orange','#ff7a22',1.1),teal=glow('teal','#25c9c2',1),magenta=glow('magenta','#ff3fa6',1),violet=glow('violet','#8f5cff',1),dimTeal=glow('dimTeal','#12706e',.9);
@@ -114,6 +196,7 @@
   const faceMats=[['facA',['#ffb04a','#ff8a2a','#25c9c2']],['facB',['#25c9c2','#4aa8ff','#ffab3d']],['facC',['#ff3fa6','#ffab3d','#8f5cff']]].map(([k,t])=>{const m=new B.StandardMaterial('lq-'+k,scene);m.diffuseColor=new B.Color3(.05,.05,.06);m.emissiveTexture=winTex(k,t);m.specularColor=B.Color3.Black();m.maxSimultaneousLights=8;owned.push(m);m.emissiveTexture.wrapU=m.emissiveTexture.wrapV=1;return m;});
   const streetWall=faceMats.length;faceMats.push(mat('residential-masonry','#343434',{spec:.08}));
   const bparts=faceMats.map(()=>[]);
+  const previewBlocks=[];
   // the quay's south end over the tunnel and the station: buildings seen from the viaduct and across the canal, not walkable (no solids; the city's walkable ground starts at the stairwell)
   const FAR=[[22,40,175,200,30],[44,62,175,205,46],[22,40,210,240,38],[44,62,212,245,26],[22,40,250,290,52],[44,62,255,292,34],[-62,-44,175,210,30],[-62,-44,220,260,44],[-40,-22,180,215,24],[-38,-22,225,262,36],[-62,-40,268,292,28],[-36,-20,270,292,20],[-52,38,478,492,24]];   // the last: across the north canal, behind the food court
   const CLUB=root.VoidLowQuayClub,isClub=b=>!!CLUB?.isClubBlock(b),CRT=root.VoidLowQuayCourt,FIRST=CRT?CRT.BOOTH.height+.4:4;   // FIRST: the top of the first storey (the booth row with its lintel)
@@ -132,7 +215,8 @@
   const isFacadeBlock=b=>!!facade&&eastBlock.every((n,i)=>n===b[i]);
   const warehouseOf=b=>WAREHOUSES.find(w=>w.x0===b[0]&&w.z0===b[2]);
   const winFace=b=>CRT?.WINDOW_FACES.find(f=>f.z0===b[2]&&f.z1===b[3]&&(f.into<0?b[1]===f.x:b[0]===f.x)),storeOf=b=>STORES.find(s=>s.rect[0]>=b[0]&&s.rect[1]<=b[1]&&s.rect[2]===b[2]&&s.rect[3]<b[3]);
-  const boxAt=(k,x0,x1,z0,z1,y0,h)=>{const w=x1-x0,d=z1-z0,uv=a=>new B.Vector4(0,0,a/12,h/25.6),m=B.MeshBuilder.CreateBox('lq-block',{width:w,height:h,depth:d,faceUV:[uv(w),uv(w),uv(d),uv(d),new B.Vector4(.01,.01,.02,.02),new B.Vector4(.01,.01,.02,.02)]},scene);m.position.set((x0+x1)/2,y0+h/2,(z0+z1)/2);m.material=faceMats[k];bparts[k].push(m);};
+  const boxAt=(k,x0,x1,z0,z1,y0,h)=>{const w=x1-x0,d=z1-z0,uv=a=>new B.Vector4(0,0,a/12,h/25.6),m=B.MeshBuilder.CreateBox('lq-block',{width:w,height:h,depth:d,faceUV:[uv(w),uv(w),uv(d),uv(d),new B.Vector4(.01,.01,.02,.02),new B.Vector4(.01,.01,.02,.02)]},scene);m.position.set((x0+x1)/2,y0+h/2,(z0+z1)/2);m.material=faceMats[k];bparts[k].push(m);
+   if(previewBlocks){const world={min:{},max:{}};previewBlocks.push({k,bounds:[x0,x1,y0,y0+h,z0,z1],world,faces:{x:{axis:'x',wall:world},z:{axis:'z',wall:world}}});}};
   [...BLOCKS,...FAR].forEach((b,i)=>{if(warehouseOf(b)||isFacadeBlock(b))return;let [x0,x1,z0,z1,h0]=b;const k=i%3,f=winFace(b),st=storeOf(b);if(f){if(f.into<0)x1-=CRT.BOOTH.depth;else x0+=CRT.BOOTH.depth;}
    if(isClub(b))return boxAt(k,x0,x1,z0,z1,Y+CLUB.H,h0-CLUB.H);   // the club's block starts above its ground floor
    if(!st){
@@ -140,7 +224,8 @@
     boxAt(streetWall,x0,x1,z0,z1,Y,FIRST);return boxAt(k,x0,x1,z0,z1,Y+FIRST,h0-FIRST);
    }
    const [a0,a1,,c1]=st.rect;boxAt(k,x0,x1,z0,z1,Y+st.h,h0-st.h);boxAt(streetWall,x0,a0,z0,z1,Y,st.h);boxAt(streetWall,a1,x1,z0,z1,Y,st.h);boxAt(streetWall,a0,a1,c1,z1,Y,st.h);});
-  bparts.forEach((list,k)=>{if(!list.length)return;const m=B.Mesh.MergeMeshes(list,true,true,undefined,false,false);m.material=faceMats[k];m.parent=parent;m.isPickable=false;});
+  bparts.forEach((list,k)=>{if(!list.length)return;const m=B.Mesh.MergeMeshes(list,true,true,undefined,false,false);m.material=faceMats[k];m.parent=parent;m.isPickable=false;
+   if(previewBlocks)for(const block of previewBlocks)if(block.k===k)block.mesh=m;});
   // The west-bank warehouse doors and docks are real gaps in the same wall plan used for collision.
   const skin=mat('warehouse-skin','#263240',{spec:.32,pow:55,em:'#080e17'}),
    dockSteel=mat('warehouse-dock','#192431',{spec:.66,pow:82,em:'#080e18'}),
@@ -274,7 +359,15 @@
    if(v.mirror){frame.scaling.x=-1;frame.position.x=2*CLUB.AXIS-CLUB.SHIFT.dx;}else frame.position.x=CLUB.SHIFT.dx;frame.position.z=CLUB.SHIFT.dz;frame.computeWorldMatrix(true);c.frames?.push(frame);
    return CLUB.build({...c,Y,venue:v,facade:v.key==='east'&&!!facade,parent:frame,K:()=>K(frame),place:(kit,x,y,z,ry=0,sx=1,sy=1,sz=1)=>place(kit,x,y,z,ry,sx,sy,sz,frame)});});
   const courtH=CRT?.build?CRT.build({...c,Y}):null;
-  return {tick(time,walker){escTex.vOffset=(time*.35)%1;for(const h of clubH)h?.tick?.(time,walker);courtH?.tick?.(time,walker);},dispose(){courtH?.dispose();}};
+  let stopPreview=null;
+  if(previewBlocks){
+   api.occlusionPreview={get enabled(){return !!stopPreview;},set enabled(value){
+    if(value&&!stopPreview)stopPreview=previewOcclusion(scene,parent,previewBlocks);
+    else if(!value&&stopPreview){stopPreview();stopPreview=null;}
+   }};
+   api.occlusionPreview.enabled=root.VoidGraphicsPrefs.lowQuayOcclusion();
+  }
+  return {tick(time,walker){escTex.vOffset=(time*.35)%1;for(const h of clubH)h?.tick?.(time,walker);courtH?.tick?.(time,walker);},dispose(){stopPreview?.();if(previewBlocks)delete api.occlusionPreview;courtH?.dispose();}};
  };
- if(typeof module!=='undefined')module.exports=api;else root.VoidLowQuayCity=api;
+ if(typeof module!=='undefined')module.exports={...api,behindFace};else root.VoidLowQuayCity=api;
 })(globalThis);
