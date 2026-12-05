@@ -21,6 +21,18 @@
   const previous=current;current=task;tasks.add(task);
   try{return await action(task);}catch(error){controller.abort(error);throw error;}finally{tasks.delete(task);if(current===task)current=tasks.has(previous)?previous:null;}
  }
- const api={limits,run,cancel(){for(const task of tasks)task.cancel();},get current(){return current;}};
+ async function prepareModel(asset,model,scene,task){
+  if(root.VoidAssets.container(asset))return;
+  try{await run(async load=>{
+   let pending;const cancel=()=>load.cancel();task.signal.addEventListener('abort',cancel,{once:true});
+   try{task.check();await load.wait('assets',()=>pending=root.VoidAssets.load(asset,model,scene,load),model.src);}
+   finally{task.signal.removeEventListener('abort',cancel);
+    // An engine import already decoding images must finish before this active visit is revealed.
+    if(pending&&!task.signal.aborted)await pending.catch(()=>{});
+   }
+  });}
+  catch(error){task.check();console.warn('[VOID optional model] '+asset+' unavailable on arrival',error.message);}
+ }
+ const api={limits,run,prepareModel,cancel(){for(const task of tasks)task.cancel();},get current(){return current;}};
  if(typeof module!=='undefined')module.exports=api;else root.VoidPreparation=api;
 })(globalThis);

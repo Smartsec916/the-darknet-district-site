@@ -32,18 +32,7 @@
  root.VoidCherryByte=api;
  const id='cherry-byte',asset='crowd:npc-cherry-byte',model={src:'assets/models/crowd/npc-cherry-byte.vrpak'};
  // Cache the container under the same key used by the proximity-triggered actor.
- api.prepareArrival=async(scene,task)=>{
-  if(root.VoidAssets.container(asset))return;
-  try{await root.VoidPreparation.run(async load=>{
-   let pending;const cancel=()=>load.cancel();task.signal.addEventListener('abort',cancel,{once:true});
-   try{task.check();await load.wait('assets',()=>pending=root.VoidAssets.load(asset,model,scene,load),model.src);}
-   finally{task.signal.removeEventListener('abort',cancel);
-    // An engine import already decoding images must finish before this active visit is revealed.
-    if(pending&&!task.signal.aborted)await pending.catch(()=>{});
-   }
-  });}
-  catch(error){task.check();console.warn('[VOID optional model] Cherry Byte unavailable on arrival',error.message);}
- };
+ api.prepareArrival=(scene,task)=>root.VoidPreparation.prepareModel(asset,model,scene,task);
  let groups=null;
  const choose=(stage,settings=published)=>{const rows=(groups?.find(g=>g.stage===stage)?.lines||[]).filter(l=>!settings?.mutedLines?.includes(l.id)),line=rows[Math.floor(Math.random()*rows.length)];return line&&{...line,text:root.VoidMissionContent?.mapLine(root.VoidLiveContent?.env,{who:line.speaker,text:line.text})?.text||line.text};};
  function create(c,court){
