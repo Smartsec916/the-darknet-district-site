@@ -74,3 +74,25 @@ test('unconfirmed destination closure reports recovery-required without restorin
  const f=retiringFixture();f.lose();f.denyClose();const r=f.run();
  assert.equal(r.status,'recovery-required');assert.equal(f.node.isEnabled(),false);assert.equal(f.ledger.read('pilot','iris'),f.owner);
 });
+
+for(const closeResult of [false,undefined]){
+ test('rollback does not reactivate a retired source when cleanup returns '+String(closeResult),()=>{
+  const f=retiringFixture();f.lose();let restoreCalls=0;
+  f.args.mount.close=()=>closeResult;
+  const restore=f.args.sourceActors.restoreSource;
+  f.args.sourceActors.restoreSource=(...args)=>{restoreCalls++;return restore(...args);};
+  const result=f.run();
+  assert.equal(result.status,'recovery-required');assert.equal(result.owner,f.owner);
+  assert.equal(restoreCalls,0);assert.equal(f.node.isEnabled(),false);
+  assert.equal(f.people.has('iris'),false);assert.equal(f.ledger.read('pilot','iris'),f.owner);
+  assert.equal(f.run(),null);
+ });
+}
+test('rollback requires absent physical destination even after successful cleanup acknowledgment',()=>{
+ const f=retiringFixture(),mount=f.args.mount;f.lose();let closed=false;
+ const observe=mount.observe;
+ mount.close=()=>{closed=true;return true;};
+ mount.observe=()=>closed?{identity:f.args.destinationIdentity,quarter:'avenue',x:1,z:2}:observe();
+ const result=f.run();assert.equal(result.status,'recovery-required');
+ assert.equal(f.node.isEnabled(),false);assert.equal(f.people.has('iris'),false);
+});

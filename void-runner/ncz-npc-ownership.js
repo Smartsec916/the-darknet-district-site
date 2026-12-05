@@ -73,7 +73,7 @@
      // unless the destination is confirmed closed. Surface ambiguous recovery.
      rows.set(k,expected);
      let closed=false,restored=false;
-     try{mount.close();closed=mount.observe()===null;}catch{}
+     try{closed=mount.close()===true&&mount.observe()===null;}catch{}
      if(closed){
       try{
        if(ticket)sourceActors.restoreSource(ticket,expected);
