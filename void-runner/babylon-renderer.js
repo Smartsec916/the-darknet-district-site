@@ -1496,7 +1496,7 @@
       if(def.planet==='low-quay'){
         arrivalModels.push(await root.VoidCherryByte?.prepareArrival(scene,task));
         arrivalModels.push(await root.VoidLowQuayClub?.prepareArrival(scene,task));
-        // The streamed court cast uses four skinned PBR layouts. Prepare a real source
+        // The streamed court cast uses six PBR layouts, including transformed UVs. Prepare a real source
         // of each. A later proximity load takes ownership of the ready source.
         const samples=root.VoidLowQuayCourt.materialSamples,receiver=root.VoidLowQuay.receiver;
         arrivalModels.push(...await Promise.all(samples.map(src=>root.VoidPreparation.prepareModel(src,{src},scene,task))));

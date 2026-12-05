@@ -155,7 +155,7 @@
   looks:['npc-casual-f','npc-office-m','npc-student','npc-club-f','npc-courier','npc-casual-m','npc-office-f','npc-elder-f','npc-club-m','npc-veteran','npc-hacker']};
  const patronChoice=r=>r<.42?'dine':r<.62?'takeaway':'hang';
  const span=([a,b],r)=>a+(b-a)*r;
- const materialSamples=['visitors/lq-visitor-vale','dancers/fuchsia','visitors/lq-visitor-indie'].map(id=>'assets/models/low-quay/'+id+'.vrpak');
+ const materialSamples=['visitors/lq-visitor-vale','dancers/fuchsia','visitors/lq-visitor-indie','dancers/east-chrome','dancers/velvet'].map(id=>'assets/models/low-quay/'+id+'.vrpak');
  const api={materialSamples,SEATS,seatById,seatPath,HANGOUTS,GATES,Seating,PATRON,patronChoice,span,BAR,barInteraction,WALK,ALLEY,BOOTH,WINDOW_FACES,BOOTH_LIGHT,boothColor,WINDOWS,WINDOW_YAW,windowAnchors,WINDOW_ANCHORS,WINDOW_DANCERS,POLE_ROUTINE,PLAZA,U,BAND,STAIR,W_BAND,E_BAND,N_BAND,STANDS,STALLS,TABLES,boothOpening,boothArc,inBand,heightAt,inCourt,solids,interactions,models};
  if(node){module.exports=api;return;}
 
