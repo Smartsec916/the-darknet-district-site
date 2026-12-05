@@ -1,8 +1,9 @@
 name: Mirror deployed browser assets to R2
 on:
-  push:
+  workflow_run:
+    workflows: [Deploy site]
     branches: [main]
-    paths: ['.github/workflows/r2-browser-mirror.yml', 'tools/assets/mirror-pages-r2.cjs']
+    types: [completed]
   workflow_dispatch:
     inputs:
       pages_run:
@@ -13,10 +14,16 @@ permissions:
   actions: read
   contents: read
 concurrency:
-  group: r2-release-mirror
+  group: r2-release-mirror-${{ github.event.workflow_run.id || inputs.pages_run }}
   cancel-in-progress: false
 jobs:
   mirror:
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'workflow_dispatch' ||
+       (github.event.workflow_run.conclusion == 'success' &&
+        github.event.workflow_run.head_repository.full_name == github.repository &&
+        (github.event.workflow_run.event == 'push' || github.event.workflow_run.event == 'workflow_dispatch')))
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
@@ -27,19 +34,10 @@ jobs:
         id: source
         env:
           GH_TOKEN: ${{ github.token }}
-          RUN: ${{ inputs.pages_run }}
+          RUN: ${{ github.event.workflow_run.id || inputs.pages_run }}
         run: |
           set -euo pipefail
           [[ "$GITHUB_REF" == refs/heads/main ]]
-          if [[ "$GITHUB_EVENT_NAME" == push ]]; then
-            for i in {1..60}; do
-              RUN=$(gh run list --workflow pages.yml --commit "$GITHUB_SHA" --event push --branch main --json databaseId --jq '.[0].databaseId // empty')
-              [[ -z "$RUN" ]] || break
-              sleep 10
-            done
-            [[ "$RUN" =~ ^[0-9]+$ ]]
-            gh run watch "$RUN" --exit-status
-          fi
           [[ "$RUN" =~ ^[0-9]+$ ]]
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN" > "$RUNNER_TEMP/deployment.json"
           jq -e --arg repo "$GITHUB_REPOSITORY" '.head_repository.full_name == $repo and .path == ".github/workflows/pages.yml" and .head_branch == "main" and (.event == "push" or .event == "workflow_dispatch") and .conclusion == "success"' "$RUNNER_TEMP/deployment.json" > /dev/null

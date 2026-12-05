@@ -19,6 +19,20 @@ test('policy keeps old licensed packs on their present route and offloads new la
   assert(!isGameAsset('docs/preview.webp'));
   assert.throws(()=>publicType('void-runner/../secrets.glb'));
 });
+test('the release mirror recognizes every supported public game media format',()=>{
+  const {assetType}=require('../tools/assets/mirror-pages-r2.cjs');
+  for(const ext of 'glb gltf bin ktx2 png jpeg jpg webp gif avif svg mp3 ogg wav m4a flac mp4 webm woff woff2 ttf wasm'.split(' ')){
+    const file='void-runner/assets/sample.'+ext;
+    assert(isGameAsset(file));assert.ok(assetType(file));assert.equal(publicType(file),assetType(file));
+  }
+});
+test('unchanged sealed models reuse their R2 object across releases',()=>{
+  const {sealForR2}=require('../tools/assets/build-pages.cjs'),key=crypto.randomBytes(32),data=Buffer.from('fixture');
+  const sealed=sealForR2(data,key);
+  assert.equal(sealed.toString('ascii',0,4),'VRPE');assert.deepEqual(sealForR2(data,key),sealed);
+  assert.notDeepEqual(sealForR2(Buffer.from('updated'),key).subarray(4,16),sealed.subarray(4,16));
+  assert.notDeepEqual(sealForR2(data,crypto.randomBytes(32)),sealed);
+});
 test('Cherry recordings use the R2 audio route and her released model uses the sealed route',()=>{
   const clips=require('../void-runner/cherry-dialogue.json').filter(group=>group.recorded!==false).flatMap(group=>group.lines);
   assert(clips.length>0);
