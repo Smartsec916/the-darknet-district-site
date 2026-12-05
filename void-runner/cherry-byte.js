@@ -34,7 +34,11 @@
  // Cache the container under the same key used by the proximity-triggered actor.
  api.prepareArrival=async(scene,task)=>{
   if(root.VoidAssets.container(asset))return;
-  try{await root.VoidAssets.load(asset,model,scene,task);}
+  try{await root.VoidPreparation.run(async load=>{
+   const cancel=()=>load.cancel();task.signal.addEventListener('abort',cancel,{once:true});
+   try{task.check();await load.wait('assets',()=>root.VoidAssets.load(asset,model,scene,load),model.src);}
+   finally{task.signal.removeEventListener('abort',cancel);}
+  });}
   catch(error){task.check();console.warn('[VOID optional model] Cherry Byte unavailable on arrival',error.message);}
  };
  let groups=null;
