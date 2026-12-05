@@ -111,7 +111,7 @@
     if(!st.pool.length)for(let k=0;k<POOL;k++){const p=new B.PointLight('vesper-mine-lamp',B.Vector3.Zero(),scene);p.parent=parent;p.diffuse=B.Color3.FromHexString('#ffc98a');p.setEnabled(false);st.pool.push(p);}
     if((frame%6)===0){const shaft=[];const n=Math.max(1,Math.round(-levelY(1)/st.s.section));for(const l of st.s.shaftLamps)for(let k=0;k<n;k++)shaft.push({...l,pos:[l.pos[0],l.pos[1]-k*st.s.section,l.pos[2]]});
      const list=[...st.s.lamps.filter(l=>l.inside),...shaft].map(l=>({l,d:(l.pos[0]-cam.x)**2+((l.pos[1]-cam.y)*1.5)**2+(l.pos[2]-cam.z)**2})).sort((a,b)=>a.d-b.d);
-     st.pool.forEach((p,k)=>{const e=list[k];if(!e||e.d>60*60){p.setEnabled(false);return;}p.position.set(...e.l.pos);p.intensity=e.l.intensity*2.4;p.range=e.l.range*1.4;p.includedOnlyMeshes=st.interior.filter(m=>/m_int_/.test(m.name)||m.name.includes('m_int_shaft'));p.setEnabled(true);});}}}
+     st.pool.forEach((p,k)=>{const e=list[k];if(!e||e.d>60*60){if(p.isEnabled(false))p.setEnabled(false);return;}p.position.set(...e.l.pos);p.intensity=e.l.intensity*2.4;p.range=e.l.range*1.4;p.includedOnlyMeshes=st.interior.filter(m=>/m_int_/.test(m.name)||m.name.includes('m_int_shaft'));if(!p.isEnabled(false))p.setEnabled(true);});}}}
   // ---- the cage ride ----
   const cageState=()=>state.find(st=>st.s.cage);
   function startRide(dir){const st=cageState();if(!st||api.ride||st.phase!=='ready')return false;const from=level,to=level+dir;if(!LEVELS.some(v=>v.level===to))return false;
