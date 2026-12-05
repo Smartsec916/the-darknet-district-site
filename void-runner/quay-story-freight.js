@@ -11,8 +11,8 @@
  }
  function parked(s){try{const [id,x,z,yaw]=JSON.parse(s.story.flags.m014TruckPark);if(typeof id==='string'&&[x,z,yaw].every(Number.isFinite))return {id,x,z,yaw};}catch{}return null;}
  function put(s,id,p){s.story.flags.m014TruckPark=JSON.stringify([id,Math.round(p.x*10)/10,Math.round(p.z*10)/10,Math.round(p.yaw*100)/100]);}
- function receivers(site,bay,receiver){return site==='farm'?[{id:'greenhouse-receiver',label:'TALK TO THE NATURAL ORDER GROWER',x:bay.x-6,z:bay.z,model:'vesper-mechanic'}]:
-  site==='high'?[{id:'high-quay-receiver',label:'CHECK IN WITH THE COMMUNION RECEIVER',x:receiver.x,z:receiver.z,model:'communion-worker'}]:[];}
+ function receivers(site,bay,receiver){return site==='farm'?[{id:'greenhouse-receiver',label:'SPEAK WITH VENN',x:bay.x-6,z:bay.z,model:'vesper-mechanic'}]:
+  site==='high'?[{id:'high-quay-receiver',label:'CHECK IN WITH SYN-7',x:receiver.x,z:receiver.z,model:'communion-worker'}]:[];}
  function actor(scene,parent,id,src,x,y,z,yaw,clip,optic=false){
   const B=root.BABYLON;
   return root.VoidAssets.loadContainer({src},scene,undefined,'quay-story:'+id).then(c=>{
@@ -20,6 +20,7 @@
    const a=new B.TransformNode(id,scene);a.parent=parent;a.position.set(x,y,z);a.rotation.y=yaw;
    const inst=c.instantiateModelsToScene(n=>id+'-'+n,false);for(const n of inst.rootNodes)n.parent=a;
    root.VoidAssets.ownInstance(inst,a);
+   root.VoidLipSync?.bind(a,id==='plugplay-nia'?'nia':id);
    inst.animationGroups.find(g=>clip.test(g.name))?.start(true);
    if(optic){
     const mesh=a.getChildMeshes().find(m=>m.skeleton),head=mesh?.skeleton?.bones.find(b=>/head$/i.test(b.name));

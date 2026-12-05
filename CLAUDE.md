@@ -1,5 +1,7 @@
 # CLAUDE.md: The Darknet District site / VOID//RUNNER
 
+Consult the [faction continuity reference](docs/void-runner/design-source/10-faction-homeworlds.md) before changing story, characters, worlds, commerce or progression. It records the owner’s decisions on Mission 014, the Nexus and future surface access.
+
 For every future mission, follow the yellow click guidance and Settings requirements in [the Mission Editor guide](docs/development/MISSION_EDITOR.md#guidance-for-every-new-mission).
 
 ## Resume point and in-flight work

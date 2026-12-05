@@ -4,6 +4,10 @@ The owner bought ActorCore (Reallusion) motion capture and sent two downloads on
 
 ## STATUS: PUBLISHED on 16 Nov 2026. The owner decided: "Publish with the existing protection" (the same packing and encryption as the other licensed models). The library file is in the private asset repository (`void-runner/assets/models/anim/anim-actorcore.vrpak`) and is sealed into the site at the Pages build.
 
+## Additional motion source
+
+On 4 December 2026 the owner identified an existing RigModels membership for animation needs throughout the game. The catalog includes farming, pickup, walking, speaker and social motions. Individual clip selections and their game distribution terms belong in the asset ledger when used. [RigModels animation library](https://rigmodels.com/animations)
+
 ## Inventory (14 motions)
 
 | Library clip id | Source file | Length | Use |

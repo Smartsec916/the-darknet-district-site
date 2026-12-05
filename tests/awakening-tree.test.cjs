@@ -173,7 +173,11 @@ test('014 follows 013, requires the two physical cargo stops in order and pays o
  const x=env(),s=newChar(x),id='m014-two-deliveries',pre='m013-west-quay-delivery';
  const q=require(R('void-runner/quay-story-freight.js')),m=x.e.trees.find(t=>t.id==='shattered-convictions').missions[1];
  assert.equal(m.id,id);assert.deepEqual(m.unlocks,[]);
- assert([...(m.offer||[]),...m.objectives.flatMap(o=>o.say)].every(l=>/^\[Write .+\]$/.test(l.text)));
+ const lines=[...m.offer,...m.objectives.flatMap(o=>o.say)];
+ assert.equal(m.name||m.title,'Two Sides of Faith');
+ assert.deepEqual(lines.map(l=>l.who),['warehouse-receiver','nia','warehouse-receiver','greenhouse-receiver','greenhouse-receiver','high-quay-receiver','high-quay-receiver']);
+ assert(lines.every(l=>l.text.trim()&&!l.text.includes('[Write')));
+ assert.match(lines[6].text,/destroyed the Nexus with an EMP/);
  const say=(a,npc,freightSite)=>ev(x,a,{type:'talk',npcs:[npc],freightSite});
  say(s,'warehouse-receiver');assert(!s.universe.missions[id]);
  s.universe.missions[pre]={acquired:true,completed:true,objectives:{load:true,handoff:true}};
@@ -185,4 +189,9 @@ test('014 follows 013, requires the two physical cargo stops in order and pays o
  next=reload(x,next);say(next,'greenhouse-receiver','farm');say(next,'high-quay-receiver','');assert.equal(next.credits,before);
  say(next,'high-quay-receiver','high');assert.equal(q.stage(next),'done');assert.equal(next.credits,before+m.rewards);
  next=reload(x,next);say(next,'high-quay-receiver','high');assert.equal(next.credits,before+m.rewards);
+ assert(!next.universe.discoveredLocations.includes('nexus'));
+ assert(!x.C.chooseDestination(next,'nexus'));
+ next.story.flags[x.C.originMissions.communion.flag]='offered';
+ assert(!x.C.acceptOrigin(next,'communion'));
+ assert(!x.M.live(next,'communion-restoration-01'));
 });
