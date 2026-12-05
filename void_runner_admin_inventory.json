@@ -78253,7 +78253,7 @@
       "spawn"
     ]
   },
-  "revision": "8d3fb9322e71d71d",
+  "revision": "4ea133f0af59f082",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -101686,8 +101686,8 @@
     "void-runner/departure-art.js": "3e461d2b650ad6fdc202ec9166b87ec99d272ddf9110dd1f51c313c90fba831a",
     "void-runner/derelict-station.js": "fef89722c796bc18545313d6b37ba76c69ee0abac739fcee15c6da11756b9539",
     "void-runner/dev-studios.js": "d20cb566e6c14a03770e889c2dd908016d263491d75831cf34204c5f3bfc10b0",
-    "void-runner/dev-test.js": "097ca6cad2e8ec7d3d9a258a58cd79fbc4d307c6168b5b41b5aabcc854586b05",
-    "void-runner/dev-tools.js": "abadc03508819e3a2d57362e5684af62270cac7f2ae0ec7b3c790bc3c6e738a3",
+    "void-runner/dev-test.js": "c872f07258f2f33f252eac64a5d5bfeb3191ea6a87bf34cd660d5cc664a16749",
+    "void-runner/dev-tools.js": "937d37e2915c7429ac05cf51ded15f073c548ce9b0bc5756a34156eb5e6de0ee",
     "void-runner/device-camera.js": "5e2680987c125b06983fe037095b3c63c773d4d28acc754b26d743779e264019",
     "void-runner/device-gallery.js": "221abd30684d44a0f30ec913c48f3b87a90bfeef9674536bd95f6107a8649764",
     "void-runner/device-gate.js": "69755eb313451dfdc5b9079e21610d4d6283c3142336aa345edd2733e8f07598",
@@ -101742,7 +101742,7 @@
     "void-runner/game-clock.js": "5c5a091fd542f6fa4a1a9744800deafbe953599ca9f76badb21f22de6eb06536",
     "void-runner/game.js": "a888bad43af3514863bf342ea6130153c69cf707254348c557730ea44fb252ff",
     "void-runner/glb-downsizer.js": "b306d69bdbcb49713e9f6ee4eb2f8ae640c6962a492ac8ddfad23121d33df507",
-    "void-runner/graphics-prefs.js": "5b0092cbc6e4ed50c21d51bc2856a2caeb0c5957e46cb4415c3f28514d2dd6fe",
+    "void-runner/graphics-prefs.js": "f8344c830439a5712da0c133bfadf76eaa0ee6c727dca18bc3d0770211ce648f",
     "void-runner/guide-route.js": "62d7c2c16edf6dc98f91a2ce3b1c09867a38e130b7791abc9dd66c4e32477506",
     "void-runner/hangar.js": "8ceb40058d57a9eca0ae79632472ec0414928a0c5a12d38ad5f506feba31349e",
     "void-runner/high-quay.js": "0ee9a9da091e022dcf88a9a4271d43f5172d4bd9f205ea9a64867bd363c1416a",
@@ -101761,7 +101761,7 @@
     "void-runner/live-content.js": "281cd9fdcfd726c883ca853a5b9e1c03d7250a74556970e0e3bb3f2f252aade0",
     "void-runner/loading.js": "3b1ce003609f717d0bb8bc7f75ed29408007bea0fdeb582fee24247e50440d94",
     "void-runner/local-progress.js": "a277ca2a7f3c54df324fbbb99052281699e10eebae4a81ffd38c362d0ad753d8",
-    "void-runner/low-quay-city.js": "4c1e0113ad0543214492300fe5d8583891d8d9853b641d472814bcc7b119fc99",
+    "void-runner/low-quay-city.js": "cdef71cc28722ec056206a4acc42e53c11e7224aaea899e162456c1385674246",
     "void-runner/low-quay-club.js": "478d4229bbff091e863fef8ef7aa8b14c72c2134578abb6bfc49220754f79984",
     "void-runner/low-quay-court.js": "9481d912bf023b1fabe843405242a6f494a47507200fe8be0efb2360c7fbc561",
     "void-runner/low-quay.js": "d0fa6ef8d53c8e62bc1f94af8640ea93ffdd8ac680fb4e98a5c8d3217a6f6973",

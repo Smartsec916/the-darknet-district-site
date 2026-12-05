@@ -19,6 +19,19 @@
   return {quality:stored.quality,chosen:true,migrated:false,reason:'legacy choice kept'};
  }
  const serialize=g=>({renderer:g.renderer,quality:g.quality,lookSensitivity:g.lookSensitivity,v:VERSION,chosen:!!g.chosen});
- const api={DEFAULT,VERSION,resolve,serialize};
+ const key='void-low-quay-occlusion';
+ let override;
+ function lowQuayOcclusion(){
+  if(override!==undefined)return override;
+  const flag=new URLSearchParams(root.location?.search).get('quayOcclusion');
+  if(flag==='1'||flag==='0')return flag==='1';
+  try{return root.localStorage?.getItem(key)!=='0';}catch{return true;}
+ }
+ function setLowQuayOcclusion(on){
+  override=!!on;
+  try{root.localStorage?.setItem(key,on?'1':'0');}catch{}
+  const control=root.VoidLowQuayCity?.occlusionPreview;if(control)control.enabled=override;
+ }
+ const api={DEFAULT,VERSION,resolve,serialize,lowQuayOcclusion,setLowQuayOcclusion};
  if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.VoidGraphicsPrefs=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
