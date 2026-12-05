@@ -193,7 +193,8 @@
  // PLUG & PLAY the stage deck and the steps down from its rear doorway (low-quay-club.js heightAt)
  const groundHeight=(z,x)=>z<=STAIRS[0]?(tunnels.pad.height(x,z)||tunnels.city.height(x,z)||ramps.main.reduce((h,l)=>Math.max(h,ramps.height(l,x,z)||0),0)):z<STAIRS[1]?CITY_Y*(z-STAIRS[0])/(STAIRS[1]-STAIRS[0]):CITY_Y+(x!=null&&court()?court().heightAt(x,z):0)+(x!=null&&club()?club().heightAt(x,z):0);
  const api={ramps,groundHeight,CITY_Y,STAIRS,AXIS,SIDE_LIGHT,WALK,PASSAGE,CORE_HALF,ROWS,CANAL,BRIDGES,CORE_BLOCKS,STORES,WAREHOUSES,receiver,FREIGHT_STORE,storeParts,YARD,EAST_EDGE,warehouseParts,rigSpots,yardBounds,APARTMENT_DOORS,mirrorX,ID,WY,SEG,CX,TRACKS,Z,BOUNDS,SPAWN,BERTHS,HOME_BERTH,PARKED,TERMINAL_AT,BLOCKS,MESSAGES,TERMINAL_ID,TERMINAL_SRC,solids,interactions,layout,plan,mapSpace,live:null};
- api.models=(location,quality)=>location===ID?{[TERMINAL_ID]:{src:TERMINAL_SRC,scale:1},...(club()?.models()||{}),...(court()?.models(quality)||{}),...(quality==='low'?{}:{[RAIL_CAB_ID]:{src:RAIL_CAB_SRC},[FACADE_ID]:{src:FACADE_SRC}})}:{};
+ const niaSource='assets/models/crowd/plugplay-nia.vrpak';
+ api.models=(location,quality)=>location===ID?{'quay-story:plugplay-nia':{src:niaSource},[TERMINAL_ID]:{src:TERMINAL_SRC,scale:1},...(club()?.models()||{}),...(court()?.models(quality)||{}),...(quality==='low'?{}:{[RAIL_CAB_ID]:{src:RAIL_CAB_SRC},[FACADE_ID]:{src:FACADE_SRC}})}:{};
   // ---- wiring (also in Node, so the tests see the layout) ----
  api.build=build;
  const P=node?require('./planets.js'):root.VoidPlanets;
@@ -465,7 +466,7 @@
    receiverLoading=true;
    let container=null,anchor=null;
    try{
-    container=await root.VoidAssets.loadContainer({src:root.VoidMadeNPCs.fileOf(receiver.model)},scene,undefined,receiver.id);
+    container=await (root.VoidAssets.takeContainer?.(receiver.id)||root.VoidAssets.loadContainer({src:root.VoidMadeNPCs.fileOf(receiver.model)},scene,undefined,receiver.id));
     if(parent.isDisposed()||scene.isDisposed){container.dispose();return;}
     anchor=new B.TransformNode(receiver.id,scene);anchor.parent=parent;
     anchor.position.set(receiver.x,CITY_Y,receiver.z);anchor.rotation.y=Math.PI/2;
@@ -485,7 +486,7 @@
   let niaPending=false,niaRetry=0;
   function showNia(){
    if(niaPending||Date.now()<niaRetry||root.VoidLowQuayClub?.state?.rehearsal)return;
-   niaPending=true;story.actor(scene,parent,'plugplay-nia','assets/models/crowd/plugplay-nia.vrpak',nia.x,CITY_Y,nia.z,nia.yaw,/Waiting$/i).catch(()=>{niaPending=false;niaRetry=Date.now()+10000;});
+   niaPending=true;story.actor(scene,parent,'plugplay-nia',niaSource,nia.x,CITY_Y,nia.z,nia.yaw,/Waiting$/i).catch(()=>{niaPending=false;niaRetry=Date.now()+10000;});
   }
   const rules=root.VoidVehicleRules;
   if(rules)root.VoidVehicle?.configure?.('planet-low-quay',{

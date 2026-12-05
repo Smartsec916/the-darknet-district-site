@@ -274,6 +274,8 @@
   function onLoaded(listener){listeners.add(listener);return ()=>listeners.delete(listener);}
   const pending=()=>jobs.size+queue.length+[...scheduled].reduce((n,b)=>n+b.items.length,0);
 
+  // Transfer a prepared single-owner source to the proximity streamer, which will dispose it.
+  function takeContainer(id){const item=containers.get(id);if(!item)return null;containers.delete(id);return item.container;}
   function unload(id){const item=containers.get(id);if(item){item.container.dispose();containers.delete(id);}}
   function release() {
     generation++;queue.length=0;for(const b of scheduled)b.scene.onAfterRenderObservable.remove(b.observer);scheduled.clear();for(const job of jobs)job.controller.abort(Error('Scene released.'));
@@ -286,7 +288,7 @@
   // The loaded container for an id (for builders that place many copies themselves), or null.
   function container(id){return containers.get(id)?.container||null;}
   const api = {
-    models,unload,container,requestModel,loadContainer,loadPlugin,ownInstance,onLoaded,get pending(){return pending();},get failed(){return new Map(failed);},
+    models,unload,container,takeContainer,requestModel,loadContainer,loadPlugin,ownInstance,onLoaded,get pending(){return pending();},get failed(){return new Map(failed);},
     validate,
     leadInEnd,leadOutStart,trimLeadIn,keepTrim,
     unpack,

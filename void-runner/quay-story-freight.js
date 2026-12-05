@@ -15,7 +15,8 @@
   site==='high'?[{id:'high-quay-receiver',label:'CHECK IN WITH SYN-7',x:receiver.x,z:receiver.z,model:'npc-syn-7'}]:[];}
  function actor(scene,parent,id,src,x,y,z,yaw,clip){
   const B=root.BABYLON;
-  return root.VoidAssets.loadContainer({src},scene,undefined,'quay-story:'+id).then(c=>{
+  const key='quay-story:'+id,prepared=root.VoidAssets.container?.(key);
+  return Promise.resolve(prepared||root.VoidAssets.loadContainer({src},scene,undefined,key)).then(c=>{
    if(parent.isDisposed()||scene.isDisposed)return;
    const a=new B.TransformNode(id,scene);a.parent=parent;a.position.set(x,y,z);a.rotation.y=yaw;
    const inst=c.instantiateModelsToScene(n=>id+'-'+n,false);for(const n of inst.rootNodes)n.parent=a;
