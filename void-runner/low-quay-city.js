@@ -196,7 +196,7 @@
   const faceMats=[['facA',['#ffb04a','#ff8a2a','#25c9c2']],['facB',['#25c9c2','#4aa8ff','#ffab3d']],['facC',['#ff3fa6','#ffab3d','#8f5cff']]].map(([k,t])=>{const m=new B.StandardMaterial('lq-'+k,scene);m.diffuseColor=new B.Color3(.05,.05,.06);m.emissiveTexture=winTex(k,t);m.specularColor=B.Color3.Black();m.maxSimultaneousLights=8;owned.push(m);m.emissiveTexture.wrapU=m.emissiveTexture.wrapV=1;return m;});
   const streetWall=faceMats.length;faceMats.push(mat('residential-masonry','#343434',{spec:.08}));
   const bparts=faceMats.map(()=>[]);
-  const previewBlocks=new URLSearchParams(root.location?.search).get('quayOcclusion')==='1'?[]:null;
+  const previewBlocks=[];
   // the quay's south end over the tunnel and the station: buildings seen from the viaduct and across the canal, not walkable (no solids; the city's walkable ground starts at the stairwell)
   const FAR=[[22,40,175,200,30],[44,62,175,205,46],[22,40,210,240,38],[44,62,212,245,26],[22,40,250,290,52],[44,62,255,292,34],[-62,-44,175,210,30],[-62,-44,220,260,44],[-40,-22,180,215,24],[-38,-22,225,262,36],[-62,-40,268,292,28],[-36,-20,270,292,20],[-52,38,478,492,24]];   // the last: across the north canal, behind the food court
   const CLUB=root.VoidLowQuayClub,isClub=b=>!!CLUB?.isClubBlock(b),CRT=root.VoidLowQuayCourt,FIRST=CRT?CRT.BOOTH.height+.4:4;   // FIRST: the top of the first storey (the booth row with its lintel)
@@ -365,7 +365,7 @@
     if(value&&!stopPreview)stopPreview=previewOcclusion(scene,parent,previewBlocks);
     else if(!value&&stopPreview){stopPreview();stopPreview=null;}
    }};
-   api.occlusionPreview.enabled=true;
+   api.occlusionPreview.enabled=root.VoidGraphicsPrefs.lowQuayOcclusion();
   }
   return {tick(time,walker){escTex.vOffset=(time*.35)%1;for(const h of clubH)h?.tick?.(time,walker);courtH?.tick?.(time,walker);},dispose(){stopPreview?.();if(previewBlocks)delete api.occlusionPreview;courtH?.dispose();}};
  };

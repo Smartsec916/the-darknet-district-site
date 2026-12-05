@@ -241,6 +241,7 @@ addEventListener('pagehide',()=>{try{const a=document.activeElement;if(a&&devPan
 devPanel.addEventListener('change',event=>{
  if(!VoidDevTools.authorized)return;
  if(event.target.matches('[data-dev-advanced]')){VoidDevTools.setMode(event.target.checked?'advanced':'basic');return;}
+ if(event.target.id==='dev-quay-occlusion'){VoidGraphicsPrefs.setLowQuayOcclusion(event.target.checked);return;}
  if(event.target.id==='dev-debug')VoidDevTools.overlay=event.target.checked;
  else if(event.target.id==='dev-preset'){VoidDevTools.preset=event.target.value;if(event.target.value!=='CUSTOM'){VoidDevTools.values=VoidBalance.preset(event.target.value);VoidDevTools.render();}}
  else if(event.target.dataset.balance){VoidDevTools.preset='CUSTOM';devPanel.querySelector('#dev-preset').value='CUSTOM';}

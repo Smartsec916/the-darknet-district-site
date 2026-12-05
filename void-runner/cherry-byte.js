@@ -30,7 +30,9 @@
  const api={defaults,stops,roll,configure,apartmentOptions,apartmentLine};
  if(typeof module==='object'&&module.exports){module.exports=api;return;}
  root.VoidCherryByte=api;
- const id='cherry-byte',asset='crowd:npc-cherry-byte';
+ const id='cherry-byte',asset='crowd:npc-cherry-byte',model={src:'assets/models/crowd/npc-cherry-byte.vrpak'};
+ // Cache the container under the same key used by the proximity-triggered actor.
+ api.prepareArrival=(scene,task)=>root.VoidPreparation.prepareModel(asset,model,scene,task);
  let groups=null;
  const choose=(stage,settings=published)=>{const rows=(groups?.find(g=>g.stage===stage)?.lines||[]).filter(l=>!settings?.mutedLines?.includes(l.id)),line=rows[Math.floor(Math.random()*rows.length)];return line&&{...line,text:root.VoidMissionContent?.mapLine(root.VoidLiveContent?.env,{who:line.speaker,text:line.text})?.text||line.text};};
  function create(c,court){
@@ -54,7 +56,7 @@
    if(!me||typeof walkingLocation==='undefined'||!walkingLocation)return;
    const dt=previous===null?0:Math.max(0,Math.min(.12,time-previous));previous=time;
    if(!apiState.node){if(distance(pos,me)>70||time<ready)return;ready=time+2;const n=root.VoidAssets.instance(asset,c.parent);
-    if(!n){root.VoidAssets.requestModel(asset,{src:'assets/models/crowd/npc-cherry-byte.vrpak'},c.scene);return;}
+    if(!n)return;   // An unavailable model is retried on the next loading screen.
     apiState.node=n;motion(false);n.position.set(pos.x,c.Y,pos.z);n.metadata.character=id;n.metadata.displayName='Cherry Byte';root.VoidLipSync?.bind(n,id);
     root.VoidTeaDuo?.attachGaze(n,()=>lookAt?new root.BABYLON.Vector3(lookAt.x,n.getAbsolutePosition().y+1.6,lookAt.z):null);
     interaction={id,action:id,label:'SPEAK WITH CHERRY BYTE',range:2.7,position:[pos.x,1.65,pos.z]};walkingLocation.interactions.push(interaction);
