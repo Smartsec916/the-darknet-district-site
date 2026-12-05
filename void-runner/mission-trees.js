@@ -57,6 +57,7 @@
     Admin: ElevenLabs "Bill Adams" (the voice of his ElevenLabs lines in assets/audio/voice/extra/manifest.json). Nothing is generated from the editor; ElevenLabs re-voicing waits for the owner's approval. */
  const VOICE_ENGINES={
   "sable-volt": {"engine":"elevenlabs","voice":"Sable Volt","voiceId":"fWTJgtqoqr3AyAozLR5l","model":"eleven_v4","chosen":"Owner-selected on 2026-12-04"},
+  "nia":{"engine":"elevenlabs","voice":"Nia","voiceId":"aDyjt5I99hCVWQ3FLidy","model":"eleven_v4"},
   "cherry-byte":{"engine":"elevenlabs","voice":"Cherry Byte","voiceId":"VauuHHVJ128V83P2HpMn","model":"eleven_v4"},
   "wandering-monk": {"engine":"elevenlabs","voice":"Wandering monks","voiceId":"EoYHUKIP9BKe5HlobMOV","model":"eleven_v4"},
   "tao": {"engine":"elevenlabs","voice":"Tao","voiceId":"LpzVjXgTp0ChLsQpAT6Q","model":"eleven_v4","chosen":"Owner-selected on 2026-12-04"},
