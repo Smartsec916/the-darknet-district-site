@@ -21,3 +21,5 @@ Keep the original model or texture and private pipeline inputs in the licensed r
 ## Release checks
 
 The Pages build rejects new or changed large game binaries in the public Git tree and verifies new or changed public manifest entries. Production builds also verify each generated sealed R2 entry. Publishing an asset creates an immutable object. Deploying the game’s manifest and consumer puts it into use. Rolling back the manifest and consumer restores the previous URL.
+
+After every successful production Pages deployment, the R2 mirror reads that deployment’s artifact and copies its browser assets to R2. This includes small media and the sealed copies of licensed models. It verifies the public bytes and writes the list at `releases/<Pages run ID>-<attempt>/browser-assets.json`. The manual workflow can replay a successful main release by run ID. The game continues to use its release manifest for direct R2 delivery.
