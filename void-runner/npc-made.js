@@ -420,6 +420,38 @@
     retiring.delete(id);
    }
   }
+  // Read-only bridge from the actual mounted NPC scheduler to checkpoint sensors.
+  // A candidate is not a lease or a crossing receipt. No gate or actor is moved.
+  function gateDepartureCandidate(id){
+   try{
+    const p=people.get(id),n=p?.node,L=wl(),district=root.VoidBabylon?.district,g=district?.gates,T=root.VoidGateTransit,C=root.VoidLiveContent,X=NPX();
+    const current=()=>retirementScopeCurrent()&&!!mountedSession&&!!mountedUser&&!sourceSuppressed(id)&&!convo()&&
+     people.get(id)===p&&p?.node===n&&p.c===chars()[id]&&present(id)&&!atHome(p.c)&&!p.going&&!p.hold&&!p.returnJourney&&p.s?.mode!=='esc'&&
+     wl()===L&&L?.id==='neochinatown'&&L.area==='street'&&L.quarter===where.quarter&&root.VoidBabylon?.district===district&&
+     district?.streetPair?.made===self&&district.gates===g&&g?.quarter===where.quarter&&root.VoidGateTransit===T&&root.VoidLiveContent===C&&
+     n?.getScene?.()===scene&&n.isDisposed?.()===false&&n.isEnabled?.()===true;
+    if(!p||!n||!current())return null;
+    const position=g.actorPosition(id);
+    if(position?.identity!==n||position.quarter!==where.quarter||!Number.isFinite(position.x)||!Number.isFinite(position.z))return null;
+    function candidate(){
+     const P=C.scheduledTravelPlan(id),area=p.plan?.area;
+     if(!P||!HERE.has(area)||!P.crossings?.[area]?.depart)return null;
+     const projected=X.scheduledScenePlan(id,P,HERE);
+     if(projected.area!==area||projected.key!==p.plan.key||projected.key!==p.key)return null;
+     return X.scheduledGateCandidate(id,P,{...position,area},{
+      enabled:true,missionPreempted:false,allowGate:(actor,via,from,to)=>actor===id&&from===area&&P.crossings[area].via===via&&P.crossings[area].next===to
+     });
+    }
+    const q=candidate();if(!q||!current())return null;
+    const observed=T.observeActorGate({...q,position});
+    if(!observed?.atSource||observed.playerBusy!==false||observed.scannerActive!==false||observed.lane!==q.lane||observed.quarter!==q.from)return null;
+    // Mission and model changes can invalidate a candidate during an adapter read.
+    const again=candidate(),physical=g.actorPosition(id);
+    if(!again||!['actor','key','via','lane','from','to','area','next'].every(k=>again[k]===q[k])||!current()||
+     physical?.identity!==n||physical.quarter!==position.quarter||physical.x!==position.x||physical.z!==position.z)return null;
+    return Object.freeze({...q,wait:Object.freeze({...q.wait}),position:Object.freeze({...position}),identity:n});
+   }catch{return null;}
+  }
   function step(p,dt,cam){const n=p.node;
    // Emergency retreat takes precedence over routine projection and distance culling.
    const pinned=gatePinned(p);
@@ -528,7 +560,7 @@
    nameCards();}
   function tick(dt){if(disposed)return;clock+=dt;if((scan-=dt)<=0){scan=.25;try{sync();}catch(e){try{console.warn('[VOID//RUNNER made givers]',e);}catch{}}}const cam=scene.activeCamera?.globalPosition||null;for(const p of people.values())if(!sourceSuppressed(p.id))try{step(p,dt,cam);}catch{}}
   const self={tick,stats:()=>({here:[...HERE],people:[...people.values()].map(p=>({id:p.id,name:p.c.name,model:p.c.model,x:+p.node.position.x.toFixed(2),z:+p.node.position.z.toFixed(2),yaw:+(p.node.rotation.y||0).toFixed(2),mode:p.s.mode,clip:p.clip,device:p.c.device||null,props:p.props.map(m=>m.name),talk:!!wl()?.interactions?.includes(items.get(p.id)),look:p.node.metadata?.npcLook||null,enabled:p.node.isEnabled(),esc:p.esc?{key:p.esc.key,phase:p.esc.st.phase,ride:p.esc.st.ride||null,x:+p.esc.st.x.toFixed(2),z:+p.esc.st.z.toFixed(2),yaw:+(p.esc.st.yaw||0).toFixed(2)}:null}))}),
-   get people(){return people;},retireSource,restoreSource,dispose(){disposed=true;clearRetiredSources();for(const id of [...people.keys()])leave(id);if(root.VoidMadeNPCs&&root.VoidMadeNPCs.live===liveFn)root.VoidMadeNPCs.live=null;}};
+   get people(){return people;},gateDepartureCandidate,retireSource,restoreSource,dispose(){disposed=true;clearRetiredSources();for(const id of [...people.keys()])leave(id);if(root.VoidMadeNPCs&&root.VoidMadeNPCs.live===liveFn)root.VoidMadeNPCs.live=null;}};
   const liveFn=()=>self.stats();liveFn.visible=id=>people.get(id)?.node.isEnabled()===true;root.VoidMadeNPCs.live=liveFn;return self;}
  /* Name cards for the dialogue window (as mission-givers do for their speakers). */
  function nameCards(){const ch=root.VoidStoryContent?.characters;if(!ch)return;for(const [id,c] of Object.entries(chars()))if(!ch[id]||ch[id].made)ch[id]={id,name:c.name,role:'',portrait:'art/characters.png',cell:'0% 0%',faction:'independent',tags:['made'],biography:'',relationshipDefault:0,made:true};}
