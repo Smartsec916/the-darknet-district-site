@@ -227,9 +227,19 @@
    for(const [label,obj,key,min,max] of [['Time to reach the group (s)',g,'approachSeconds',1,90]]){
     const i=input(obj[key],v=>{obj[key]=v;mark();},'number');i.min=min;i.max=max;i.step='any';field(pane,label,i);
    }
+   const opts=api.cherryApartmentOptions(g);
+   const update=(k,v)=>{g.apartment={...g.apartment,[k]:v};mark();};
+   check('Allow Cherry to join Street Tacos at home',opts.enabled,v=>update('enabled',v));
+   field(pane,'Cherry’s seat on the bed',select([['0','By the headboard · left'],['1','By the headboard · right']],String(opts.seat),v=>update('seat',Number(v))));
+   field(pane,'Apartment invitation eligibility',select([['everyone','All players'],['new','First meeting'],['returning','Already met Cherry']],opts.familiarity,v=>update('familiarity',v)));
+   for(const [key,label,max] of [['jealousy','Playful jealousy chance (%)',100],['curiosity','Curious conversation chance (%)',100],['cooldown','Time between optional reactions (s)',3600]]){
+    const i=input(opts[key],v=>update(key,Number(v)),'number');i.min=0;i.max=max;field(pane,label,i);
+   }
+   check('Playful facial expressions',opts.expressions,v=>update('expressions',v));
+   check('Seated gestures',opts.gestures,v=>update('gestures',v));
    try{
     const base=new URL(seedUrl,document.baseURI),response=await fetch(new URL('cherry-dialogue.json',base));if(!response.ok)throw Error();
-    const pools=await response.json();if(!pane.isConnected)return;
+    const pools=await response.json(),{assetUrl}=await import(new URL('asset-url.js',base).href);if(!pane.isConnected)return;
     const rows=element('div');function show(k){
      rows.replaceChildren();
      for(const line of pools[k].lines){
@@ -237,7 +247,8 @@
       use.onchange=()=>{if(!use.checked&&pools[k].lines.every(l=>l===line||g.mutedLines.includes(l.id))){use.checked=true;message.textContent='Keep one recording available in this group.';return;}
        g.mutedLines=g.mutedLines.filter(id=>id!==line.id);if(!use.checked)g.mutedLines.push(line.id);mark();};
       field(rows,line.speaker+' · '+line.text,use);
-      const audio=element('audio');audio.controls=true;audio.preload='none';audio.src=new URL('assets/audio/voice/extra/cherry/'+line.id+'.mp3',base);rows.append(audio);
+      const audio=element('audio');audio.controls=true;audio.preload='none';rows.append(audio);
+      assetUrl(new URL('assets/audio/voice/extra/cherry/'+line.id+'.mp3',base).href).then(url=>{audio.src=url;});
      }
     }
     field(pane,'Dialogue group',select(pools.map((p,i)=>[String(i),p.stage.replace(/-/g,' ')]),'0',show));pane.append(rows);show(0);

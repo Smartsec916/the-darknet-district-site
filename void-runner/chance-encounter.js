@@ -589,6 +589,9 @@
   if(graph?.id!=='dropped-cardkey'||graph.waitingDialogueConfigured===true||!Array.isArray(graph.dialogue)||graph.dialogue.some(l=>l.id.startsWith('lace_wait_'))||graph.dialogue.length>=100)return graph;
   return {...graph,dialogue:[...graph.dialogue,{id:'lace_wait_01',speaker:'lace',text:'Still with me? Tell me what you want to do.',tags:'',delay:12,animation:''}]};
  }
+ function cherryApartmentOptions(graph){
+  return {enabled:true,seat:0,jealousy:75,curiosity:55,cooldown:18,expressions:true,gestures:true,familiarity:'everyone',...graph?.apartment};
+ }
  function cherryWalkGraph(graph,parent){
   const omitted=new Set((graph.dialogue||[]).filter(l=>l.walkParent&&parent&&l.walkParent!==parent||l.sourceLine&&graph.mutedLines?.includes(l.sourceLine)).map(l=>l.id));
   if(!omitted.size)return graph;
@@ -608,7 +611,7 @@
   }
   return copy;
  }
- const api={positionSection,positionForSection,cherryWalkGraph,editCastExchanges,upgradeStreetTacos,kinds,startTriggers,isVisitTrigger,validate,spokenText,lineSeconds,timing,soundLists,soundProblems,previewSoundProblems,importedSoundHash,playSound,soundTimeline,withSounds,soundsFor,castLocations,matchesScene,castProblems,castAsset,castExchange,validAnimationSpeed,animationSpeedProblems,createRun,withWaitingDialogue,dialogueSections,playlist,playlistSegments,runPlaylist,completionOptions,branchPlaylist,isRepeat,chooseBranch};
+ const api={positionSection,positionForSection,cherryApartmentOptions,cherryWalkGraph,editCastExchanges,upgradeStreetTacos,kinds,startTriggers,isVisitTrigger,validate,spokenText,lineSeconds,timing,soundLists,soundProblems,previewSoundProblems,importedSoundHash,playSound,soundTimeline,withSounds,soundsFor,castLocations,matchesScene,castProblems,castAsset,castExchange,validAnimationSpeed,animationSpeedProblems,createRun,withWaitingDialogue,dialogueSections,playlist,playlistSegments,runPlaylist,completionOptions,branchPlaylist,isRepeat,chooseBranch};
  if(typeof module!=='undefined'&&module.exports)module.exports=api;
  root.VoidChanceEncounter=api;
 })(globalThis);

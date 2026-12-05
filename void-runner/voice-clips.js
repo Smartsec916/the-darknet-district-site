@@ -58,7 +58,9 @@
  async function clip(context,line){
   if(cache.has(line.id))return cache.get(line.id);
   if(line.imported){const data=await decoded(context,await root.VoidVoiceImports.load(line.imported));cache.set(line.id,data);if(cache.size>40)cache.delete(cache.keys().next().value);return data;}
-  const response=await fetch(new URL(line.file,base));if(!response.ok)throw Error('Voice clip '+response.status);
+  const url=new URL(line.file,base);
+  const source=line.file.startsWith('extra/cherry/')?await (await import(new URL('../../../asset-url.js',base).href)).assetUrl(url.href):url;
+  const response=await fetch(source);if(!response.ok)throw Error('Voice clip '+response.status);
   const data=await decoded(context,await response.arrayBuffer());
   cache.set(line.id,data);if(cache.size>40)cache.delete(cache.keys().next().value);return data;
  }

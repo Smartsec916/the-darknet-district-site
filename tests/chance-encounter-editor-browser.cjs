@@ -2,6 +2,10 @@ const assert = require('node:assert/strict');
 const path = require('node:path');
 const { chromium } = require('playwright');
 const base = path.resolve(__dirname, '../void-runner');
+const sampleId=require('../void-runner/cherry-dialogue.json')[1].lines[0].id;
+const sampleName=sampleId+'.mp3', sampleFile='void-runner/assets/audio/voice/extra/cherry/'+sampleName;
+const sampleHash=require('node:crypto').createHash('sha256').update(require('node:fs').readFileSync(path.join(base,'assets/audio/voice/extra/cherry',sampleName))).digest('hex');
+const sampleKey='sha256/'+sampleHash+'/'+sampleName;
 const seed = require('../void-runner/chance-encounter-seed.json');
 
 (async () => {
@@ -12,6 +16,8 @@ const seed = require('../void-runner/chance-encounter-seed.json');
       const speechPath=new URL(route.request().url()).pathname.replace(/^\/(?:void-runner\/)?/, '');
       if(['dialogue-speech.mjs','dialogue-phonemes-worker.js','vendor/phonemes/engine.js','vendor/phonemes/engine.wasm.gz','vendor/phonemes/acoustic.gz'].includes(speechPath))
         return route.fulfill({path:path.join(base,speechPath),contentType:/\.m?js$/.test(speechPath)?'application/javascript':'application/octet-stream'});
+      if(['asset-url.js','asset-endpoint.js'].includes(speechPath))return route.fulfill({path:path.join(base,speechPath),contentType:'text/javascript'});
+      if(speechPath==='asset-manifest.json')return route.fulfill({json:{[sampleFile]:{key:sampleKey}}});
       if (route.request().url().endsWith('/asset-pipeline.js')) return route.fulfill({path:path.join(base,'asset-pipeline.js'),contentType:'text/javascript'});
       if (route.request().url().endsWith('/sound-library.json')) return route.fulfill({json:['assets/audio/ambience/door-lock.ogg']});
       if(speechPath==='cherry-dialogue.json')return route.fulfill({json:require(path.join(base,speechPath))});
@@ -71,8 +77,8 @@ const seed = require('../void-runner/chance-encounter-seed.json');
     }
     for(const name of ['Add cast member','Duplicate','Play From Selected Node'])assert(await page.getByRole('button',{name,exact:true}).isVisible());
     await page.getByLabel('Dialogue group').selectOption('1');
-    await page.locator('audio').first().waitFor({state:'attached'});
-    assert.match(await page.locator('audio').first().getAttribute('src'),/extra\/cherry\/cherry-/);
+    await page.waitForFunction(url=>document.querySelector('audio')?.src===url,'https://assets.thedarknetdistrict.com/'+sampleKey);
+    assert.match(await page.locator('audio').nth(1).getAttribute('src'),/extra\/cherry\/cherry-/);
     for (const id of ['street-tacos','street-meat','no-strings']) {
       await picker.selectOption(id);
       if(id==='street-tacos'){
