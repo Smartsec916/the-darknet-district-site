@@ -36,7 +36,7 @@
   // The Avenue's street pair (ncz-street-pair.js; the owner's own Meshy generations, remade standing in an A-pose and rigged 18 Nov 2026): the same casual street
   // library for both (VoidStreetPair.CLIP_LIST; never sensual, flirt or club clips). The street cat (npc-street-cat) is moved by code and has no clips.
   // VR arcade companions (vr-suite.js).
-  'npc-cherry-byte':['idle','Walking','Wave','Beckon','Blow Kiss','Seated'],
+  'npc-cherry-byte':['idle','Walking','Wave','Beckon','Blow Kiss','Seated','floor-knees'],
   'npc-riva-lux':['idle','talk','Walking','Running','walk-f','dance-egocentric'],
   'npc-nyx-violet':['dance-denim','dance-shake','dance-egocentric','dance-knees','dance-stage','dance-girlmasturbate','dance-femalemasturbation'],
   'studio-warrior':['slow-dance','dance','idle'],'npc-milked-auburn':['idle','dance','dance-allnight','dance-shake','dance-lovepop','dance-denim','dance-omg'],   /* her five Meshy library club dances (18 Nov 2026, the owner: "she just swaying a little") */   // Milked studio 4's dancer Auburn (the owner's Meshy model, 18 Nov 2026): vr-player-b's dance and idle, retargeted   // Milked studio 2's dancer (licensed Female Warrior, private .vrpak; 18 Nov 2026)

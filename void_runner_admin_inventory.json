@@ -38558,9 +38558,9 @@
           "Wave",
           "Beckon",
           "Seated",
+          "floor-knees",
           "floor-kneel",
           "floor-cross",
-          "floor-knees",
           "ac-sit-bench-1",
           "ac-sit-bench-4",
           "ac-stand-curve-2",
@@ -38800,9 +38800,9 @@
             "Wave",
             "Beckon",
             "Seated",
+            "floor-knees",
             "floor-kneel",
             "floor-cross",
-            "floor-knees",
             "ac-sit-bench-1",
             "ac-sit-bench-4",
             "ac-stand-curve-2",
@@ -78253,7 +78253,7 @@
       "spawn"
     ]
   },
-  "revision": "66adfaa1f74c527c",
+  "revision": "63790912b7173372",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -91734,127 +91734,127 @@
     },
     {
       "source": "void-runner/chance-encounter-game.js",
-      "line": 109,
+      "line": 110,
       "text": "const api=root.VoidChanceEncounter,sections=api.dialogueSections(run.graph);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-game.js",
-      "line": 110,
+      "line": 111,
       "text": "const byId=new Map(run.graph.dialogue.map(row=>[row.id,row])),controls=[];",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-game.js",
-      "line": 134,
+      "line": 135,
       "text": "try{await root.VoidVoiceClips.speak({characterId:line.speaker,text:line.text,bus:output?.node||bus.node,actor:source,recording});}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-game.js",
-      "line": 230,
+      "line": 231,
       "text": ".catch(error=>{if(!waitController.signal.aborted)console.warn('Encounter waiting dialogue:',error);});",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-game.js",
-      "line": 263,
+      "line": 264,
       "text": "[3,'Somewhere a little checkbox says pedestrian detected.'],",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-game.js",
-      "line": 875,
+      "line": 877,
       "text": "try{await root.VoidVoiceClips.speak({characterId:line.speaker,text:line.text,actor,bus:out?.node||bus.node});}finally{run.signal.removeEventListener('abort',cancel);out?.dispose();}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-game.js",
-      "line": 900,
+      "line": 906,
       "text": "async function say(key){const line=root.VoidCherryByte.roomLine(guest,key);if(!line)return;",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-game.js",
-      "line": 905,
+      "line": 911,
       "text": "await say(stage);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-game.js",
-      "line": 918,
+      "line": 924,
       "text": "try{await say(pick?friend+'-reply':'gadgets-'+friend);}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-game.js",
-      "line": 1096,
+      "line": 1102,
       "text": "const say=async exchanges=>{",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-game.js",
-      "line": 1101,
+      "line": 1107,
       "text": "await say(settings.introExchanges);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-game.js",
-      "line": 1105,
+      "line": 1111,
       "text": "await say(settings.positions[position].reactions);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-game.js",
-      "line": 1166,
+      "line": 1172,
       "text": "if(!onBed){await approach();if(!entry&&settings.introExchanges)await say(settings.positionExchanges);}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-game.js",
-      "line": 1178,
+      "line": 1184,
       "text": "const selected=root.VoidChanceEncounter.dialogueSections(run.graph)[section];",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-game.js",
-      "line": 1182,
+      "line": 1188,
       "text": "})().catch(error=>{if(!listening.signal.aborted)console.warn('Apartment dialogue:',error);});",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-game.js",
-      "line": 1221,
+      "line": 1227,
       "text": "await say(settings.positionExchanges);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-game.js",
-      "line": 1222,
+      "line": 1228,
       "text": "await say(settings.positions[position].reactions);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-game.js",
-      "line": 1223,
+      "line": 1229,
       "text": "}else await say(settings.positionExchanges);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-game.js",
-      "line": 1537,
+      "line": 1543,
       "text": "if(run.cherryInvite?.seated)await roomExchange(run,'farewell');",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-game.js",
-      "line": 1629,
+      "line": 1635,
       "text": "const rows=api.dialogueSections(graph)[preview.section];",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-game.js",
-      "line": 1631,
+      "line": 1637,
       "text": "errors.push(...api.previewSoundProblems(graph,preview.section,rows,new Map(graph.dialogue.map(row=>[row.id,row])),preview.target));",
       "kind": "source-reference"
     },
@@ -101636,8 +101636,8 @@
     "void-runner/campaign.js": "a389d55feec4222c73c4caad1d84bc6805cc3e9807a35d1c60feb4c8fac90b5a",
     "void-runner/catalog-shop.js": "515cec09499bea9b9d9aaffb9b6f03ff8684bcea24d825d85cf70d711c118077",
     "void-runner/chance-crossing.js": "9537b3ac79687f7ae96d5a8520ac431fe0ba2c401cb25010763eadb6733bc19b",
-    "void-runner/chance-encounter-editor.js": "6ef44ef40159a35948ceb4b5d3c665f9baeaa9df9fcc160e06e77a11f3993ee4",
-    "void-runner/chance-encounter-game.js": "c925abd5e587cb99235ffd32a1f222662b0a72d61cb7a1b76d5777ca03db3db5",
+    "void-runner/chance-encounter-editor.js": "b098afa24166ba12fec32a4fb51e471ba109009064236b4d73dfc166ea031c94",
+    "void-runner/chance-encounter-game.js": "d930f59fcfa43677e3892ef1b466483b88c99f76b47df3c542356e1b84bbabfd",
     "void-runner/chance-encounter.js": "d70f11fb783d94b6a12401fa6fd7116feba8368be9c9f46310db0719135e5dae",
     "void-runner/character-appearance.js": "ca0215d4a126e1964ea6d217e2eff83af987306a73f5586e5780389d21afe8a9",
     "void-runner/character-assembler.js": "f767aeba9246cfa668243356e9a81d70c349275a438539cd541c81771c2a261f",
@@ -101677,7 +101677,7 @@
     "void-runner/corporate-security.js": "dab3f0b81984694d41bd7364a2f6ed2f3bd89eeff74b4ef9db493b037220c8e4",
     "void-runner/corporate.js": "44e87ff810126250fb5005ac91f0dd05c0c71ebba394e73b66baf8313492a319",
     "void-runner/crosswalks.js": "69acf44a540a6ba7314d68bf38fa74ad93482ca993629675eae3ca0d8a9a1d60",
-    "void-runner/crowd.js": "c961823301dd5224f9d7488192ad48b7da419326e93d0d09ca783a20e9dbd2ec",
+    "void-runner/crowd.js": "6bc0bd45caaef8a46e2fb2af8df3e513061a394dadeac65ef34c35766a544c2e",
     "void-runner/cult-room-build.js": "0c214de2d365ced6fb53b49724e2f1e98cd629ab16b3a2981929399237f6efc4",
     "void-runner/cult-room-editor.js": "9b23ec2070f4f29563f029af14e960326abacd20403bf53842c86af8535be865",
     "void-runner/cult-room.js": "e4c485f0586d02c2aae26b5bfb4940f4e8abc434726aa42e9044734565431a1c",

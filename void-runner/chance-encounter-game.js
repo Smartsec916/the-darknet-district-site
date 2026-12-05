@@ -54,13 +54,14 @@
    group.onAnimationGroupEndObservable.remove(observer);figure.returnToPose=null;
   }
   figure.cancelBlend?.();
+  if(blendMs===0)for(const group of all)if(group!==clip&&group.isPlaying)group.stop();
   const outgoing=all.filter(group=>group!==clip&&group.isPlaying);
   const alreadyPlaying=clip.isPlaying&&clip.loopAnimation&&loop;
   if(!alreadyPlaying){
    if(clip.isStarted)clip.stop();
    // If the previous one-shot already ended, blend from the pose it left behind.
-   clip.enableBlending=!outgoing.length;
-   clip.blendingSpeed=1/Math.ceil(blendMs/(1000/60));
+   clip.enableBlending=blendMs>0&&!outgoing.length;
+   if(clip.enableBlending)clip.blendingSpeed=1/Math.ceil(blendMs/(1000/60));
    const idle=loop&&name===figure.idle&&figure.waitingIdle;
    clip.start(loop,idle?speed*idle.speed:speed);
    if(idle)clip.goToFrame(clip.from+(clip.to-clip.from)*idle.phase);
@@ -767,9 +768,10 @@
     }
    }
    if(tacoHost&&positions)figure.waitingIdle=actor.id==='sugar'?{speed:.97,phase:.13}:{speed:1.035,phase:.64};
-   if(figure.idle)play(figure,figure.idle);
+   const seatedGuest=actor.id==='cherry-byte'&&actor.idle==='floor-knees';
+   if(figure.idle)play(figure,figure.idle,true,1,seatedGuest?0:CLIP_BLEND_MS);
    figure.selectedClips=new Set();
-   if(actor.id!=='cherry-byte'||actor.idle!=='Seated')root.VoidNPCLook?.trackEncounter?.(parent,()=>Array.from(figure.selectedClips).some(clip=>clip.isPlaying),{upright:tacoHost,glancing:()=>figure.glancing});
+   if(!seatedGuest)root.VoidNPCLook?.trackEncounter?.(parent,()=>Array.from(figure.selectedClips).some(clip=>clip.isPlaying),{upright:tacoHost,glancing:()=>figure.glancing});
    return [actor.id,figure];
   }
   const actors=await Promise.all(run.graph.cast.map(loadActor));
@@ -876,19 +878,23 @@
  }
  async function prepareCherryGuest(run,def){
   const guest=run.cherryInvite,opts=root.VoidCherryByte.apartmentOptions(guest.settings),hall=def.part==='hall';
-  const A=root.VoidApartments,geo=A.geo(def.style),seat=geo.SEATS[opts.seat]||geo.SEATS[0];
-  const [x,y,z]=hall?def.spawn:A.world([seat[0],0,seat[1]]);
+  const A=root.VoidApartments,bed=A.geo(def.style).FURN.bed;
+  // Face into the room from the head of the bed, just forward of the pillows. Both feet rest on the mattress.
+  const surface=def.style==='rundown'?.37:def.style==='container-rundown'?.40:bed[4]+.06;
+  const [x,y,z]=hall?def.spawn:A.world([bed[1]-.56,surface-.01,opts.seat===1?bed[2]+.32:bed[3]-.32]);
   const at=hall?root.VoidNPCEscort.freeSpot({x:x+1.15,z:z+.47},def.solids,.38):{x,z};
-  const actor={id:'cherry-byte',name:'Cherry Byte',model:'npc-cherry-byte',idle:hall?'Idle':'Seated',scale:1,x:at.x,z:at.z,yaw:hall?Math.PI/2:seat[2]};
+  const actor={id:'cherry-byte',name:'Cherry Byte',model:'npc-cherry-byte',idle:hall?'Idle':'floor-knees',scale:1,x:at.x,z:at.z,yaw:hall?Math.PI/2:-Math.PI/2};
   const child={...run,graph:{...run.graph,id:'cherry-byte',cast:[actor]}};
   await spawnCast(child,[{...at,y:hall?0:y,yaw:actor.yaw}]);
   const f=guest.figure=child.cast.get(actor.id);guest.seated=!hall;root.VoidLipSync?.bind(f.parent,actor.id);
   if(hall)return;
-  // The seated clip is grounded at the feet and centred on the hips. Start in that pose before the room is revealed.
-  const seated=f.parent.metadata.animationGroups.find(g=>g.isPlaying&&g.name.toLowerCase().endsWith('seated'));
-  if(seated){seated.enableBlending=false;seated.goToFrame(seated.from);}
-  root.VoidTeaDuo?.attachGaze(f.parent,()=>{const target=guest.focus&&run.cast.get(guest.focus);
-   const head=target&&joint(target,'head');return head?head.computeWorldMatrix(true).getTranslation():new (B().Vector3)(walker.x,walker.y,walker.z);});
+  const seated=f.parent.metadata.animationGroups.find(g=>g.isPlaying&&g.name.toLowerCase().endsWith('floor-knees'));
+  seated?.goToFrame(seated.from);
+  const faces=new Map([...run.cast].map(([id,figure])=>[id,joint(figure,'head')]));
+  root.VoidTeaDuo?.attachGaze(f.parent,()=>{
+   const face=faces.get(guest.focus)||run.castView?.head;
+   return face&&!face.isDisposed()?face.computeWorldMatrix(true).getTranslation():new (B().Vector3)(walker.x,walker.y,walker.z);
+  });
  }
  async function roomExchange(run,stage){
   const guest=run.cherryInvite;if(!guest?.seated||guest.figure.parent.isDisposed())return;

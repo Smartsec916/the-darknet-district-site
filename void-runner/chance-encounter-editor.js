@@ -230,7 +230,7 @@
    const opts=api.cherryApartmentOptions(g);
    const update=(k,v)=>{g.apartment={...g.apartment,[k]:v};mark();};
    check('Allow Cherry to join Street Tacos at home',opts.enabled,v=>update('enabled',v));
-   field(pane,'Apartment couch seat',select([['0','First cushion'],['1','Second cushion']],String(opts.seat),v=>update('seat',Number(v))));
+   field(pane,'Cherry’s seat on the bed',select([['0','By the headboard · left'],['1','By the headboard · right']],String(opts.seat),v=>update('seat',Number(v))));
    field(pane,'Apartment invitation eligibility',select([['everyone','All players'],['new','First meeting'],['returning','Already met Cherry']],opts.familiarity,v=>update('familiarity',v)));
    for(const [key,label,max] of [['jealousy','Playful jealousy chance (%)',100],['curiosity','Curious conversation chance (%)',100],['cooldown','Time between optional reactions (s)',3600]]){
     const i=input(opts[key],v=>update(key,Number(v)),'number');i.min=0;i.max=max;field(pane,label,i);
