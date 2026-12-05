@@ -462,9 +462,13 @@
   // Apply only the returned proposal to the exact mounted node. Source evidence
   // is not destination clearance. No browser caller until the full lifecycle exists.
   let sourceDriving=false;
-  function advanceActorSource(token,dt,walkSpeed){
+  function advanceActorSource(token,dt,walkSpeed,expectedIdentity){
    if(sourceDriving||!token||!Number.isFinite(dt)||dt<=0||!Number.isFinite(walkSpeed)||walkSpeed<=0||
     !['actorHandoffContext','actorEntryAllowed','actorScanAllowed','onActorSourceScanComplete','actorSettlementVerified'].every(k=>typeof d[k]==='function'))return null;
+   if(expectedIdentity!==undefined){
+    const c=[actorClaim,actorSeal?.claim,actorSourceReservation?.claim,actorSourceEvidence?.claim].find(c=>c?.token===token);
+    if(!c||c.identity!==expectedIdentity)return null;
+   }
    sourceDriving=true;
    const cancel=()=>{if(actorClaim?.token===token||actorSeal?.claim.token===token)releaseActorGateClaim(token);return null;};
    const status=(phase,identity,movement=null)=>Object.freeze({phase,identity,movement:movement&&Object.freeze({...movement})});

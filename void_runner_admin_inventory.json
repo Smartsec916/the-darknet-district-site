@@ -78253,7 +78253,7 @@
       "spawn"
     ]
   },
-  "revision": "91b9a9cea88c360d",
+  "revision": "516cb51ff3880890",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -98430,31 +98430,31 @@
     },
     {
       "source": "void-runner/npc-made.js",
-      "line": 555,
+      "line": 596,
       "text": "if(near&&!p.wasNear&&!talk)root.VoidNPCServices?.greet?.(p.c.residence?.vendorShift?.greetingCooldown??root.VoidDistrictLife.PATCH_SHIFT.greetingCooldown);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/npc-made.js",
-      "line": 583,
+      "line": 624,
       "text": "else{if(P&&P.mode==='escort'){/* talked to during the step: she stops for the conversation */}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/npc-made.js",
-      "line": 613,
+      "line": 654,
       "text": "/* Name cards for the dialogue window (as mission-givers do for their speakers). */",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/npc-made.js",
-      "line": 690,
+      "line": 731,
       "text": "const contextual=root.VoidNPCServices?.conversation?.(id);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/npc-made.js",
-      "line": 691,
+      "line": 732,
       "text": "talk('',(contextual?[contextual]:conversationLines(chars()[id])).map(text=>({who:id,text})),()=>{try{resumeWalking();}catch{}},'CLOSE');",
       "kind": "source-reference"
     },
@@ -101813,7 +101813,7 @@
     "void-runner/ncz-containers.js": "6d98b7d22f0ad6b97aa3518d57ae2315c603d2264b00e7e073d1f2f7b9e40468",
     "void-runner/ncz-food-interactions.js": "e345a296de348a9bddfc6f32732504e62711b6286795ca789f415e49fd598b93",
     "void-runner/ncz-food-stands.js": "8fc0dde859347fde1ef224da33f236fe8493efdefa4dbd76ab3b3862ed2ad6f6",
-    "void-runner/ncz-gate-transit.js": "123202502b75a7201ac9b6ae93617200454a3f88e0426d369930d2927a15df5a",
+    "void-runner/ncz-gate-transit.js": "91be4b7ef310244344db34afd97e2caec69c0bf24c0a73347d2f275ea2847611",
     "void-runner/ncz-gates.js": "004d8b3a7b10b78edac6ed4018a4bb4ebbbd393dabe768796f6ef5f6dd7fe426",
     "void-runner/ncz-industrial.js": "467a551c3cf17a9d3eeebebae7f4d8b907d55060463d47c33ef97bc04ed2b721",
     "void-runner/ncz-nightclub.js": "5dd14873766eb225e24f7ecd013fe9b09dfef2f63daa3dc161ac3b51a35fe5c9",
@@ -101846,7 +101846,7 @@
     "void-runner/npc-lip-sync.js": "71fe2198c989be989a8876edf557ff978b67d75f9fcf009ec0cf2f2442fe47c8",
     "void-runner/npc-look.js": "9654ee1c704e5f2d23b16c6b1c14ed2eb3f72bb165b4dead42bd31c91fabd2a4",
     "void-runner/npc-looks.js": "733033d838fddc6a7fcc448619b1c3829fae46fa3465007796406145f494ddc6",
-    "void-runner/npc-made.js": "2e646a130f9e36bfc4ba2baf707c309f372398d88fdcc9a08386bc6270c87a9b",
+    "void-runner/npc-made.js": "2c95885d1595926cd81542eaa9a1758544becc244402923151171fb43bec8ec1",
     "void-runner/npc-map.js": "6e5e33b47b1b088f43f414c02ac38fe5f5c61d136e1d6efc1573c46ba2c62368",
     "void-runner/npc-paths.js": "07dbc9dd1340ba7e6a0e39ee6b65f0edf8ff3c0faa7f9bced005188da2f56f95",
     "void-runner/npc-preview.js": "09e42df9a74f8f733ce539447f17f04d84fe2d9f723b4b203923e974f7516761",

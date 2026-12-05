@@ -149,3 +149,8 @@ test('live mission preemption interrupts the mounted source driver during entry 
   assert.equal(f.mount.observe(),null);assert.equal(f.disposed(),1);
   assert.equal(f.log.some(x=>['exchange','save'].includes(x[0])),false);
  });
+
+test('mounted expected identity rejects a foreign lease before any entry or scan side effect',()=>{
+ const f=fixture();assert.equal(f.ctl.advanceActorSource(f.token,.08,2,{}),null);assert.deepEqual(f.log,[]);
+ const r=f.ctl.advanceActorSource(f.token,.08,2,f.node);assert.equal(r.identity,f.node);assert.equal(r.phase,'entry');
+});

@@ -500,6 +500,46 @@
     return Object.freeze({...q,wait:Object.freeze({...q.wait}),position:Object.freeze({...position}),identity:n,entryPolicyCurrent,scanPolicyCurrent});
    }catch{return null;}
   }
+  // Opt-in frame binding for a lease already issued by the trusted travel coordinator.
+  // Routine movement and emergency retreat retain their existing priority.
+  let mountedGateStepping=false;
+  function advanceMountedGateSource(p,dt){
+   if(!sourceOwnership||typeof sourceOwnership.sourceLeaseFor!=='function'||mountedGateStepping||!Number.isFinite(dt)||dt<=0)return false;
+   const n=p.node,T=root.VoidGateTransit,district=root.VoidBabylon?.district,g=district?.gates;
+   if(typeof T?.advanceActorSource!=='function'||!g)return false;
+   const same=()=>retirementScopeCurrent()&&!sourceSuppressed(p.id)&&people.get(p.id)===p&&p.node===n&&
+    root.VoidGateTransit===T&&root.VoidBabylon?.district===district&&district.streetPair?.made===self&&district.gates===g&&
+    g.quarter===where.quarter&&n.getScene?.()===scene&&n.isEnabled?.()===true&&n.isDisposed?.()===false;
+   const current=()=>same()&&gatePinned(p)&&same();
+   let token=null,result=null;
+   const cancel=()=>{if(token&&result?.identity===n)try{T.releaseActorGateClaim(token);}catch{}return false;};
+   mountedGateStepping=true;
+   try{
+    if(!current())return false;
+    const at={x:n.position.x,z:n.position.z},unchanged=()=>n.position.x===at.x&&n.position.z===at.z;
+    if(!Number.isFinite(at.x)||!Number.isFinite(at.z))return false;
+    token=sourceOwnership.sourceLeaseFor(Object.freeze({actor:p.id,identity:n,controller:g,quarter:where.quarter,session:mountedSession,user:mountedUser}));
+    if(!token||!current()||!unchanged())return false;
+    const speed=p.c.companionProfile?.personality?.walkSpeed||cfg.speed;
+    // The controller verifies expected identity BEFORE issuing any door or movement command.
+    result=T.advanceActorSource(token,dt,speed,n);
+    if(!result||result.identity!==n)return false;
+    if(!current()||!unchanged())return cancel();
+    const m=result.movement;
+    if(result.phase!=='entry'||!m)return false;
+    if(m.clip==='idle')return m.x===at.x&&m.z===at.z?false:cancel();
+    const bound=Math.min(Math.min(speed,2)*Math.min(dt,.08),.12);
+    if(m.clip!=='walk'||!Number.isFinite(m.x)||!Number.isFinite(m.z)||!Number.isFinite(m.yaw)||
+     !Number.isFinite(bound)||bound<=0||Math.hypot(m.x-at.x,m.z-at.z)>bound+1e-6)return cancel();
+    const y=yAt(m.x,m.z,p.y);
+    if(!Number.isFinite(y)||!current()||!unchanged())return cancel();
+    n.position.set(m.x,y,m.z);n.rotation.y=m.yaw;p.y=y;
+    Object.assign(p.s,{x:m.x,z:m.z,yaw:m.yaw,mode:'plan-go',clip:'walk',once:false,device:null,face:null,lift:0,zo:0,step:null,sub:null});
+    try{p.anim?.setActive?.(true);if(p.anim&&p.clip!=='walk'){p.clip='walk';p.anim.play('walk');}}catch{}
+    const it=items.get(p.id);if(it){it.position[0]=n.position.x;it.position[2]=n.position.z;}
+    return true;
+   }catch{return cancel();}finally{mountedGateStepping=false;}
+  }
   function step(p,dt,cam){const n=p.node;
    // Emergency retreat takes precedence over routine projection and distance culling.
    const pinned=gatePinned(p);
@@ -515,6 +555,7 @@
    // A live checkpoint lease/recovery owns this node. Do not project a new
    // routine, hide it for distance, or let an escort relocate it during the scan.
    if(pinned){
+    if(advanceMountedGateSource(p,dt))return;
     p.s.x=n.position.x;p.s.z=n.position.z;p.s.clip='idle';p.s.once=false;p.s.device=null;p.s.face=null;
     p.anim?.setActive?.(true);if(p.anim&&p.clip!=='idle'){p.clip='idle';p.anim.play('idle');}return;
    }
