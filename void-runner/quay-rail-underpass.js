@@ -123,7 +123,8 @@
     for(const light of lights[n]){
      const distance=player?Math.hypot(player.x-light.position.x,player.z-light.position.z):Infinity;
      const fade=Math.min(1,Math.max(0,(16-distance)/5));
-     light.intensity=12*fade;light.setEnabled(fade>0);
+     light.intensity=12*fade;
+     if(light.isEnabled(false)!==(fade>0))light.setEnabled(fade>0);
     }
    }
   },dispose(){for(const group of lights)for(const light of group)light.dispose();}};
