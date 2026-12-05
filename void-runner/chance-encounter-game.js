@@ -879,10 +879,10 @@
  async function prepareCherryGuest(run,def){
   const guest=run.cherryInvite,opts=root.VoidCherryByte.apartmentOptions(guest.settings),hall=def.part==='hall';
   const A=root.VoidApartments,geo=A.geo(def.style),bed=geo.FURN.bed,left=opts.seat!==1;
-  // From the seated hips, the boot tips reach 0.62–0.65 m towards the side. Allow for each mattress border.
-  const inset=.65+(def.style==='rundown'?.10:.05),angle=Math.PI/12;
-  const seatX=geo.container?(left?bed[0]+inset:bed[1]-inset):bed[1]-.56;
-  const seatZ=geo.container?bed[3]-.56:(left?bed[3]-inset:bed[2]+inset);
+  // Aim diagonally from the headboard to the side edge beside the throw. The outer toe reaches 0.37 m sideways.
+  const inset=.37+(def.style==='rundown'?.10:.04),angle=62*Math.PI/180;
+  const seatX=geo.container?(left?bed[0]+inset:bed[1]-inset):bed[1]-.62;
+  const seatZ=geo.container?bed[3]-.62:(left?bed[3]-inset:bed[2]+inset);
   const yaw=geo.container?(left?-1:1)*(Math.PI/2+angle):(left?-angle:angle-Math.PI);
   const surface=def.style==='rundown'?.37:def.style==='container-rundown'?.40:bed[4]+.06;
   const [x,y,z]=hall?def.spawn:A.world([seatX,surface-.01,seatZ]);
