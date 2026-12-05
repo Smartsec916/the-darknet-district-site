@@ -221,22 +221,30 @@ def validate_room_duo(graph):
     return set()
 
 
+def upgrade_cherry(graph):
+    if graph.get('id') != 'cherry-byte' or graph.get('nodes') != [] or 'cast' in graph:
+        return graph
+    seed = cast_seed('cherry-byte')
+    return {**seed, **graph, 'conditions': {**seed['conditions'], **graph.get('conditions', {})},
+            'playtest': {**seed['playtest'], **graph.get('playtest', {})}, 'nodes': seed['nodes']}
+
+
 def validate(graph):
     if isinstance(graph, dict) and graph.get('id') == 'cherry-byte':
+        graph = upgrade_cherry(graph)
         seed = cast_seed('cherry-byte')
         parents, muted = graph.get('parents'), graph.get('mutedLines')
         conditions = graph.get('conditions')
         pools = json.loads((Path(__file__).parent / 'void-runner/cherry-dialogue.json').read_text(encoding='utf-8'))
         ids = {line['id'] for pool in pools for line in pool['lines']}
         if (type(graph.get('enabled')) is not bool or not _plain(graph.get('name'), 100) or not graph['name'].strip()
-                or graph.get('nodes') != [] or graph.get('playtest') != seed['playtest']
+                or type(graph.get('independent', False)) is not bool
                 or not isinstance(conditions, dict) or not _num(conditions.get('chance'), 0, 100)
-                or not _num(conditions.get('radius'), 1, 60) or not _num(graph.get('approachSeconds'), 1, 90)
+                or not _num(conditions.get('radius'), 1, 200) or not _num(graph.get('approachSeconds'), 1, 90)
                 or not isinstance(parents, list) or not parents or any(p not in seed['parents'] for p in parents)
                 or not isinstance(muted, list) or any(not isinstance(i, str) or i not in ids for i in muted)
                 or any(all(line['id'] in muted for line in pool['lines']) for pool in pools)):
             raise DraftError('Check the Cherry Byte trigger settings and keep a recorded line in each group.')
-        return set()
     if isinstance(graph, dict) and graph.get('id') == 'tea-duo' and len(json.dumps(graph).encode()) <= 245760:
         return validate_room_duo(graph)
     if not isinstance(graph, dict) or len(json.dumps(graph).encode()) > 65536:
@@ -549,6 +557,8 @@ def catalog(db, developer=False):
         known.add(record.get('id'))
         for version in ('live', 'draft'):
             graph = record.get(version) or {}
+            if graph.get('id') == 'cherry-byte':
+                record[version] = upgrade_cherry(graph)
             if graph.get('id') == 'dropped-cardkey' and graph.get('name') == 'The Dropped Cardkey':
                 record[version] = dict(graph, name='Pleasure Breach')
         if developer:
@@ -719,8 +729,6 @@ def opportunity(db, uid, body, *, inspect_only=False, admin_session=False):
     if not isinstance(body, dict) or not identifier(body.get('id')):
         raise DraftError('Choose an encounter.')
     identity = body['id']
-    if identity == 'cherry-byte':
-        return {'rolled': False, 'reason': 'Cherry rolls once during an eligible Low Quay group walk.'}
     if identity == 'tea-duo':
         return {'rolled': False, 'reason': 'The two residents coordinate this encounter inside the sleeping room.'}
     position = body.get('position') or {}
@@ -751,6 +759,20 @@ def opportunity(db, uid, body, *, inspect_only=False, admin_session=False):
             definition = cast_seed(identity)
         if not definition.get('enabled'):
             return {'active': False, 'reason': 'Encounter is unpublished or disabled.'}
+        hosted = False
+        if identity == 'cherry-byte':
+            definition = upgrade_cherry(definition)
+            parent = body.get('parent')
+            if parent is not None:
+                if parent not in definition['parents'] or not isinstance(body.get('parentRun'), str):
+                    return {'active': False, 'reason': 'Choose an eligible group walk.'}
+                if not admin_session:
+                    host = db.collection('vr_encounter_runs').document(items._tag(uid+'/'+parent)).get(transaction=tx).to_dict() or {}
+                    if host.get('run') != body['parentRun'] or host.get('stage') != 'activated':
+                        return {'active': False, 'reason': 'The host encounter is no longer active.'}
+                hosted = True
+            elif not definition.get('independent'):
+                return {'active': False, 'reason': 'Cherry rolls once during an eligible Low Quay group walk.'}
         cond = definition['conditions']
         origin = definition['playtest']
         expected_scene = origin.get('scene', 'sacramento') if 'cast' in definition else 'sacramento'
@@ -760,7 +782,7 @@ def opportunity(db, uid, body, *, inspect_only=False, admin_session=False):
             return {'active': False, 'reason': 'Outside the published street quarter.'}
         if expected_scene == 'darknet-district' and position.get('area') != 'interior':
             return {'active': False, 'reason': 'Outside the District interior.'}
-        if sum((position[k]-origin[k])**2 for k in ('x','z')) > cond.get('radius', 20)**2:
+        if not hosted and sum((position[k]-origin[k])**2 for k in ('x','z')) > cond.get('radius', 20)**2:
             return {'active': False, 'reason': 'Outside the activation radius.'}
         record = dict(history) if admin_session else ref.get(transaction=tx).to_dict() or {}
         if not admin_session and retire_expired(db, tx, uid, ref, record, inspect_only=inspect_only):
