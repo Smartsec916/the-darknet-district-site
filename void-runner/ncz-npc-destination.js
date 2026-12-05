@@ -19,11 +19,15 @@
   function allowed(s){try{return isCurrent(s)===true;}catch{return false;}}
   function close(rec){
    if(rec.closed)return rec.cleanupOK;
-   rec.closed=true;rec.people.clear();rec.cleanupOK=true;
-   // Keep the reservation until both cleanup attempts finish.
-   try{rec.gate?.dispose();}catch{rec.cleanupOK=false;}
-   try{rec.resources?.dispose();}catch{rec.cleanupOK=false;}
-   if(slot===rec)slot=null;
+   rec.closed=true;rec.people.clear();rec.cleanupOK=false;
+   // A reentrant close must not acknowledge cleanup that is still in progress.
+   // If the isolated scene cannot be confirmed disposed, quarantine this slot.
+   // A fresh factory requires explicit external recovery; do not spawn a duplicate.
+   let gateOK=true,sceneOK=true;
+   try{if(rec.gate?.dispose()===false)gateOK=false;}catch{gateOK=false;}
+   try{if(rec.resources?.dispose()===false)sceneOK=false;}catch{sceneOK=false;}
+   rec.cleanupOK=gateOK&&sceneOK;
+   if(slot===rec&&sceneOK)slot=null;
    return rec.cleanupOK;
   }
   function ownerAllowed(rec,owner){
