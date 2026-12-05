@@ -55,21 +55,6 @@
   // The figure turns a little toward you when you are well round to one side.
   if(turnBody&&!c.node.rotationQuaternion&&Math.abs(c.body)>1e-4){const from=c.node.rotation.y,to=from+c.body*c.weight;c.node.rotation.y=to;c.bodySet={from,to};c.node.computeWorldMatrix(true);}
   const yawNow=bodyYawOf(c.node);
-  // For these imported encounter rigs, turn around world up relative to the animated pose.
-  // Their head bone's local +Z is not a reliable face direction.
-  if(c.upright){
-   for(const [name,share] of CHAIN){
-    const bone=c.bones[name];if(!bone?.parent||!bone.rotationQuaternion)continue;
-    refresh(bone);bone.parent.getWorldMatrix().invertToRef(M);
-    const forward=new B.Vector3(Math.sin(yawNow),0,Math.cos(yawNow));
-    const angle=yawNow+Math.max(-.55,Math.min(.55,c.yaw))*c.weight*share;
-    const from=B.Vector3.TransformNormal(forward,M).normalize();
-    const to=B.Vector3.TransformNormal(new B.Vector3(Math.sin(angle),0,Math.cos(angle)),M).normalize();
-    const delta=new B.Quaternion();B.Quaternion.FromUnitVectorsToRef(from,to,delta);
-    delta.multiplyToRef(bone.rotationQuaternion,qT);bone.rotationQuaternion.copyFrom(qT);c.applied.set(bone,delta);
-   }
-   return;
-  }
   // The head's own forward axis: of its six local axes, the one that points most nearly where the body faces (found once, in the clip's pose).
   // A Mixamo rig (Admin, the crowd and assembler figures) faces along the head bone's own +Z. Measuring it from the pose picked an ear when the idle clip had the head turned.
   if(!c.axis&&/mixamorig/i.test(head.name))c.axis=new B.Vector3(0,0,1);
@@ -87,22 +72,42 @@
   c.debug={axis:c.axis.asArray(),yaw:c.yaw,pitch:c.pitch,weight:c.weight,body:c.body,offset:a.offset,miss:Math.acos(Math.max(-1,Math.min(1,B.Vector3.Dot(f2,to))))/DEG};
  }
  // Encounter hosts share the speaker rig solver, without turning their body off its walking path.
- api.trackEncounter=function(node,usingSelectedAnimation,{upright=false,glancing}={}){
+ api.trackEncounter=function(node,usingSelectedAnimation,{focus,glancing}={}){
   initialize();
   if(!B||node.isDisposed())return;
   const c=start(node);if(!c)return;
-  c.upright=upright;const sc=node.getScene();encounterFigures.add(node);
+  // Sugar and Spice have a forward marker on the head. Imported replacements can use their standing pose.
+  if(focus){
+   const head=c.bones.Head,front=head.getChildren().find(child=>/(^|[-:_])headfront$/i.test(child.name));
+   if(front?.position.lengthSquared()>1e-8)c.axis=front.position.normalizeToNew();
+   else{
+    refresh(head);head.getWorldMatrix().invertToRef(M);
+    const forward=B.Vector3.TransformNormal(B.Axis.Z,node.getWorldMatrix());
+    c.axis=B.Vector3.TransformNormal(forward,M).normalize();
+   }
+  }
+  const sc=node.getScene();encounterFigures.add(node);
   const before=sc.onBeforeAnimationsObservable.add(()=>undo(c));
   let previous=performance.now();
   const after=sc.onAfterAnimationsObservable.add(()=>{
    const now=performance.now(),dt=Math.min(.1,(now-previous)/1000);previous=now;
    const cam=sc.activeCamera;
-   if(!cam||!node.isEnabled()||usingSelectedAnimation()){
+   const attention=focus?.();
+   if(!cam||!node.isEnabled()||(focus?!attention:usingSelectedAnimation())){
     c.weight=c.yaw=c.pitch=c.body=0;
     return;
    }
    const eye=cam.globalPosition,at=node.getAbsolutePosition();
    const dx=eye.x-at.x,dz=eye.z-at.z;
+   if(attention){
+    // When the player circles a standing host, let her follow with her body before her neck reaches its limit.
+    if(attention==='standing'&&Math.hypot(dx,dz)>.1){
+     const offset=wrap(Math.atan2(dx,dz)-bodyYawOf(node));
+     node.rotation.y+=Math.sign(offset)*Math.min(dt*2.4,Math.max(0,Math.abs(offset)-Math.PI/4));
+     node.computeWorldMatrix(true);
+    }
+    pose(c,cam,true,dt,false);return;
+   }
    const near=glancing?.()||Math.hypot(dx,dz)<7&&Math.abs(wrap(Math.atan2(dx,dz)-bodyYawOf(node)))<Math.PI*.7;
    if(near||c.weight>.01)pose(c,cam,near,dt,false);
   });
