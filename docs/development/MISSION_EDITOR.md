@@ -1145,7 +1145,7 @@ The real server with the switches on (Firestore transactions, deployed rules, th
 
 ## Mission 014, Two Sides of Faith
 
-In **Dev Tools → Test & Jump To**, select **Mission 014 — Two Sides of Faith** under **Shattered Convictions** and choose **Start Test Session**. You start beside Ivo in Warehouse 01 with Mission 013 complete and the truck empty.
+In **Dev Tools → Test & Jump To**, select **Mission 014 — Two Sides of Faith** under **Shattered Convictions** and choose **Start Test Session**. You start beside Ivo in Warehouse 01 with Mission 013 complete and the truck empty. Each delivery step has a cargo manifest field and a receiving bay selector. The cargo text appears in the V1 Mission Log. The assigned truck must be parked in the selected bay.
 
 Under **Shattered Convictions**, open Mission 014 after West Quay Delivery. Edit Ivo’s offer and the lines for Nia, Ivo, the greenhouse grower and the High Quay receiver. The seven original dialogue entries are split between Ivo (two), Nia (one), Venn (two) and Syn-7 (two). Their references to Garro and Cantor introduce the home systems. Venn and Syn-7 each add a voiced freight invitation at the end of their handoff. After 014 is complete, talk to either worker to choose another manifest. Venn dispatches produce to both Quays and loam from Low Quay. Syn-7 dispatches return freight to Low Quay, pump parts to the greenhouse and bonded freight from Low Quay. The existing bay terminals load and sign for these jobs. Low Quay’s bay is on the west receiving apron. The Nexus surface visit and survivor work are reserved for later. See the [faction continuity reference](../void-runner/design-source/10-faction-homeworlds.md).
 

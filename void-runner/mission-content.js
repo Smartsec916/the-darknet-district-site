@@ -419,7 +419,8 @@
  function treeDefinition(t,m,i,givers){const g=id=>(givers||[]).find(x=>x.id===id)||null,name=id=>(g(id)||{}).name||id;
   // An NPC who stands in NeoChinatown (the District, the street) is at 'earth', so the Mission Log's guidance and waypoint lead to them (as the beginner campaign's did).
   const at=who=>who&&who.enter?(who.enter.location||(who.enter.walk?'earth':null)):null;
-  const objectives=m.objectives.map(o=>{const x={id:o.id,label:o.label},who=o.npc&&o.kind!=='photo'&&o.kind!=='send-photo'&&g(o.npc);if(o.kind==='arrive')x.destination=o.place;if(who&&who.layout)x.interaction=who.layout;else if(who&&who.made)x.made=o.npc;const loc=at(who);if(loc)x.destination=loc;   // made: a giver made in the editor (no fixed TALK spot; mission-guide.js madePerson)
+  const objectives=m.objectives.map(o=>{const x={id:o.id,label:o.label},who=o.npc&&o.kind!=='photo'&&o.kind!=='send-photo'&&g(o.npc);if(o.kind==='arrive')x.destination=o.place;if(who&&who.layout)x.interaction=who.layout;else if(who&&who.made)x.made=o.npc;const loc=at(who);if(loc)x.destination=loc;
+   if(m.id==='m014-two-deliveries'&&o.kind==='deliver'){if(o.item)x.label+=' · '+o.item;if(o.place)x.place=o.place;}   // made: a giver made in the editor (no fixed TALK spot; mission-guide.js madePerson)
    // a place step (and a photo step: the arrow and the marker lead to the person in the photo) is guided in NeoChinatown (places.js target; mission-log.js guidance)
    if(o.kind==='enter'||o.kind==='leave'||o.kind==='go'&&PL&&PL.BY.has(o.place)){x.place=o.place;if(PL&&PL.within(o.place,'neochinatown'))x.destination='earth';}
    if(o.kind==='photo'){const sub=g(o.npc);x.target=o.npc;if(sub&&sub.place)x.place=sub.place;x.destination='earth';}
@@ -495,7 +496,9 @@ if(l.anim&&l.who!=='You'){x.anim=l.anim;x.npc=l.who;if(l.animFor)x.animFor=l.ani
     for(const u of m.unlocks||[])if((u.when||'complete')==='complete'){const n=unlockNow(s,u,env,Camp);if(n)out.notes.push(n);}}};
   const step=(t,m,o,quiet)=>{const c=costOf(m),pay=c&&c.when===o.id?c:null;if(pay&&!affords(s,m,pay)){Object.assign(out,{tree:t.id,mission:m.id,need:pay.amount,needStep:o.id});return false;}   // a step that costs: not done until the player has the credits
    if(held(m,o))return false;
-   if(m.id==='m014-two-deliveries'&&((o.id==='loam'&&ev.freightSite!=='farm')||(o.id==='electronics'&&ev.freightSite!=='high'))){
+   const bay=m.id==='m014-two-deliveries'&&({loam:'farm',electronics:'high'})[o.id];
+   const docks=bay&&(typeof module!=='undefined'&&module.exports?require('./quay-freight-road.js'):root.VoidQuayFreight)?.docks;
+   if(bay&&ev.freightSite!==(docks?.[o.place]?.site||bay)){
     Object.assign(out,{tree:t.id,mission:m.id});out.notes.push('Park the Warehouse 01 truck inside the marked loading bay and step out.');return false;
    }
    const freight=m.id==='m013-west-quay-delivery'&&(o.id==='load'||o.id==='handoff');

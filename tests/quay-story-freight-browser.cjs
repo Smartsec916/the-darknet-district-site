@@ -1,6 +1,6 @@
 /* Set QUAY_EDITOR_JUMP=1 to play the same run from Test & Jump To. Optional QUAY_NIA_PACK supplies the private model before the sealed Pages build. */
 const {chromium}=require('playwright'),assert=require('node:assert/strict');
-(async()=>{const browser=await chromium.launch({channel:'msedge',headless:true,args:['--enable-unsafe-swiftshader']});
+(async()=>{const browser=await chromium.launch({channel:'msedge',headless:true,args:['--enable-unsafe-swiftshader','--autoplay-policy=no-user-gesture-required']});
  try{
   const editorJump=process.env.QUAY_EDITOR_JUMP==='1';
   const page=await browser.newPage({viewport:editorJump?{width:1366,height:768}:{width:960,height:640},serviceWorkers:'block'});page.setDefaultTimeout(120000);
@@ -8,6 +8,13 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
   if(editorJump){
    await page.route('**/firebase-auth.js',r=>r.fulfill({status:503,body:'offline editor test'}));
    await page.route('**/api/**',r=>r.fulfill({status:404,contentType:'application/json',body:'{}'}));
+  }
+  if(process.env.QUAY_CAST_DIR){
+   const path=require('node:path'),base=path.resolve(process.env.QUAY_CAST_DIR);
+   for(const id of ['npc-venn','npc-syn-7','plugplay-nia','npc-upload-362b715d3dd4e0a4bfc454fe9bee3b64']){
+    await page.route('**/assets/models/crowd/'+id+'.vrpak*',r=>r.fulfill({path:path.join(base,'assets/models/crowd',id+'.vrpak')}));
+   }
+   await page.route('**/face-patches-private/npc-upload-362b715d3dd4e0a4bfc454fe9bee3b64.vrpak*',r=>r.fulfill({path:path.join(base,'face-patches-private','npc-upload-362b715d3dd4e0a4bfc454fe9bee3b64.vrpak')}));
   }
   if(process.env.QUAY_NIA_PACK)await page.route('**/plugplay-nia.vrpak*',r=>r.fulfill({path:process.env.QUAY_NIA_PACK}));
   await page.goto((process.env.SITE_TEST_URL||'http://127.0.0.1:5187')+'/void-runner.html');await page.waitForFunction(()=>window.VoidStartup?.started);
@@ -25,10 +32,24 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
    await enterWalking('planet-low-quay',{silent:true});
   });await page.evaluate(()=>{window.quayStartCredits=state.credits;});console.log('Entered Low Quay');
   const observed=[];
-  const talk=async id=>{const text=await page.evaluate(async who=>{const item=walkingLocation.interactions.find(i=>i.character===who);if(!item)throw Error('Missing '+who);walker.x=item.position[0];walker.z=item.position[2]-1;await VoidInteractions.handlers.get(item.action)({item,state,resume:resumeWalking,save});
+  const talk=async id=>{
+   await page.evaluate(who=>{const p=walkingLocation.interactions.find(i=>i.character===who).position;walker.x=p[0];walker.z=p[2]-1;VoidAudio.unlock();},id);
+   await page.waitForFunction(who=>!!VoidLipSync.resolve(who),id);
+   const text=await page.evaluate(async who=>{const item=walkingLocation.interactions.find(i=>i.character===who);if(!item)throw Error('Missing '+who);walker.x=item.position[0];walker.z=item.position[2]-1;await VoidInteractions.handlers.get(item.action)({item,state,resume:resumeWalking,save});
    if(!speech||!VoidConversationUI.isOpen)throw Error('No conversation with '+who);
    if(speech.lines.some(l=>!VoidVoiceClips.has(l.who,l.text)))throw Error('Missing recording for '+who);
-   const lines=speech.lines.map(l=>l.text);for(let i=0;i<2*lines.length+1&&speech;i++)document.getElementById('speech-next')?.click();return lines.join(' ');
+   const lines=speech.lines.map(l=>l.text),actor=VoidLipSync.resolve(who);
+   for(let i=0;i<lines.length;i++){
+    const line=lines[i],deadline=performance.now()+12000;
+    while(performance.now()<deadline){
+     if(speech?.index===i&&speech.voice?.started&&VoidLipSync.inspect(actor).targets.some(t=>t.t.influence>.04))break;
+     await new Promise(r=>setTimeout(r,25));
+    }
+    if(speech?.index!==i||!speech.voice?.started||!VoidLipSync.inspect(actor).targets.some(t=>t.t.influence>.04))throw Error('No recorded mouth movement for '+who+' on '+line.slice(0,25));
+    for(let j=0;j<2&&speech?.index===i;j++)document.getElementById('speech-next')?.click();
+   }
+   if(VoidLipSync.inspect(actor).targets.some(t=>t.t.influence>.001))throw Error('Mouth did not reset for '+who);
+   return lines.join(' ');
   },id);observed.push(text);await page.waitForFunction(()=>mode==='walking');};
   const phase=()=>page.evaluate(()=>VoidQuayStoryFreight.stage(state));
   assert.equal(await phase(),'empty');await talk('warehouse-receiver');assert.equal(await phase(),'loading');
@@ -45,8 +66,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
   const reboard=()=>page.evaluate(()=>{const r=VoidVehicle.fleet.find(r=>r.key===VoidQuayStoryFreight.rig);walker.x=r.item.position[0];walker.z=r.item.position[2];if(!VoidVehicle.enter(r.item))throw Error('Cannot reboard truck');});
   await page.waitForFunction(()=>VoidBabylon.scene.getTransformNodeByName('greenhouse-receiver')?.getChildMeshes().length);await park();await talk('greenhouse-receiver');assert.equal(await phase(),'electronics');assert(await page.evaluate(()=>state.credits===quayStartCredits));
   await reboard();await gate('quay-west-causeway');await gate('quay-west-outbound');const legs=await page.evaluate(()=>VoidQuayFreight.highlands.gates.map(g=>g.to));for(const leg of legs)await gate(leg);
-  await page.waitForFunction(()=>{const scene=VoidBabylon.scene,optic=scene.getMeshByName('receiver-optic'),actor=scene.getTransformNodeByName('high-quay-receiver');if(!optic||!actor)return false;
-   const d=optic.getAbsolutePosition().subtract(actor.getAbsolutePosition());return Math.hypot(d.x,d.z)<.35&&d.y>1.4&&d.y<1.9;});await park();await talk('high-quay-receiver');assert.equal(await phase(),'done');assert(await page.evaluate(()=>state.credits===quayStartCredits+850));
+  await page.waitForFunction(()=>VoidBabylon.scene.getTransformNodeByName('high-quay-receiver')?.getChildMeshes().some(m=>m.name.includes('npc-syn-7')));await park();await talk('high-quay-receiver');assert.equal(await phase(),'done');assert(await page.evaluate(()=>state.credits===quayStartCredits+850));
   const mission=require('../void-runner/main-story.js').trees().find(t=>t.id==='shattered-convictions').missions.find(m=>m.number===14);
   const conversations=[mission.offer,...mission.objectives.map(o=>o.say)];assert.equal(observed.length,conversations.length);
   conversations.forEach((lines,i)=>{for(const l of lines)assert(observed[i].includes(l.text),'Missing dialogue from '+l.who);});

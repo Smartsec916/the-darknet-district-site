@@ -757,6 +757,15 @@
   else if(o.kind==='pod-exit')head.append(el('span','Done when the player leaves the Sleeping Pod (EXIT POD).','me-small'));
   else if(o.kind==='message')head.append(el('span',m.start&&m.start.how==='notification'?'Done as the notification reaches the device (text: “How this mission starts” above).':'Needs the mission to start by notification.',m.start&&m.start.how==='notification'?'me-small':'me-warn'));
   else head.append(el('span','Needs a code change: the game cannot run this kind of step yet. It stays in your draft.','me-warn'));
+  if(m.id==='m014-two-deliveries'&&o.kind==='deliver'&&['loam','electronics'].includes(o.id)){
+   const defaults=root.VoidMainStory.trees().flatMap(t=>t.missions).find(x=>x.id===m.id).objectives.find(x=>x.id===o.id);
+   const cargo=el('input','','',{'data-me-cargo':o.id,'aria-label':'Cargo on the manifest',maxlength:'200'});cargo.value=o.item??defaults.item;
+   cargo.oninput=()=>eo(x=>{x.item=cargo.value;});
+   const bay=el('select','','',{'data-me-bay':o.id,'aria-label':'Receiving bay'});for(const [id,dock] of Object.entries(root.VoidQuayFreight.docks))bay.append(new Option(root.VoidQuayJobs.names[dock.site],id));bay.value=o.place||defaults.place;
+   bay.onchange=()=>eo(x=>{x.place=bay.value;});
+   const cargoLabel=el('label','Cargo on the manifest','me-field'),bayLabel=el('label','Receiving bay','me-field');
+   cargoLabel.append(cargo);bayLabel.append(bay);sb.append(cargoLabel,bayLabel);
+  }
   const blocked=MC().treeBlockers(m,givers,items).length>0;
   head.append(btn('▲',()=>ed(x=>T().moveStep(x,o.id,-1),true),'',{'aria-label':'Move step up',...(k?{}:{disabled:''})}),btn('▼',()=>ed(x=>T().moveStep(x,o.id,1),true),'',{'aria-label':'Move step down',...(k<m.objectives.length-1?{}:{disabled:''})}),
    btn('×',()=>ed(x=>T().removeStep(x,o.id),true),'me-x',{'aria-label':'Remove step',...(m.objectives.length>1?{}:{disabled:''})}),btn('PLAY THIS DRAFT FROM HERE',()=>play('tree:'+m.id,o.id),'me-play',{'data-me-play':'tree:'+m.id+'#'+o.id,...(blocked?{disabled:''}:{})}));

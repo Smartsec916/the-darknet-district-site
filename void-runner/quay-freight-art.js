@@ -421,7 +421,7 @@
   if(dock){
    const {bay,worker}=dock,story=root.VoidQuayStoryFreight,groundY=dock.site==='farm'?A.farms.landY:0;
    for(const p of story.receivers(dock.site,bay,dock.receiver)){
-    story.actor(scene,world,p.id,'assets/models/crowd/'+p.model+'.glb',p.x,groundY,p.z,Math.PI/2,/idle$/i,dock.site==='high').catch(e=>console.warn('[freight] receiver',e.message));
+    story.actor(scene,world,p.id,'assets/models/crowd/'+p.model+'.vrpak',p.x,groundY,p.z,Math.PI/2,/idle$/i).catch(e=>console.warn('[freight] receiver',e.message));
     if(dock.site==='farm'){
      sign('NATURAL ORDER / GREENHOUSE',bay.x+6,2.4,bay.z+1,4,.52);
      for(const [i,h] of A.farms.halls.slice(0,2).entries()){const a=A.north.at(h.s-10,h.side);
