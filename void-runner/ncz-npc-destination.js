@@ -178,7 +178,7 @@
      observe,authorizeExit,stepExit,observeArrival,issueArrivalReceipt,consumeArrivalReceipt,promoteOwner,
      tick(dt,time){
       if(!live(rec)||!Number.isFinite(dt)||dt<0||!Number.isFinite(time))return false;
-      try{gate.tick(dt,time);return true;}catch{close(rec);return false;}
+      try{gate.tick(dt,time);return live(rec);}catch{close(rec);return false;}
      },
      close:()=>close(rec)
     });

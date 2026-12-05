@@ -5,13 +5,13 @@ function fixture(){
  const sourceScene={},sourceIdentity={},scene={},parent={getScene:()=>scene},session={};
  const scope={account:'pilot',session,actor:'iris',generation:1,leg:0,link:'north-link',lane:'north:foot-w',from:'oldtown',to:'avenue',sourceScene,sourceIdentity};
  const baseline=[{id:'door',position:[1,2,3],size:[1,2,3],open:false}];
- let active=true,resourcesDisposed=0,gatesDisposed=0,opts,ticks=0,override=null,failBuild=false,failTick=false,failDispose=false,failObserve=false,resourceFailure=null,onResourceDispose=()=>{};
+ let active=true,resourcesDisposed=0,gatesDisposed=0,opts,ticks=0,override=null,failBuild=false,failTick=false,failDispose=false,failObserve=false,resourceFailure=null,onResourceDispose=()=>{},onTick=()=>{};
  const Q={valid:q=>['oldtown','avenue','port'].includes(q)?q:null,lane:k=>k===scope.lane?{kind:'foot',gate:'north'}:null,gate:()=>({id:'north'}),endOf:(g,q)=>q==='oldtown'?'lo':q==='avenue'?'hi':null,beyond:(g,q)=>({quarter:q==='oldtown'?'avenue':'oldtown'}),solids:()=>baseline};
  const makeScene=()=>override||{scene,parent,dispose(){resourcesDisposed++;onResourceDispose();if(resourceFailure==='throw')throw Error('scene disposal');if(resourceFailure==='false')return false;}};
- const buildGate=o=>{opts=o;if(failBuild)throw Error('build');return {quarter:o.quarter,dispose(){gatesDisposed++;if(failDispose)throw Error('dispose');},tick(){if(failTick)throw Error('tick');ticks++;},actorPosition(id){if(failObserve)throw Error('observe');const node=o.actorPeople().get(id)?.node;return node?{...node.position,quarter:o.quarter,identity:node}:null;}};};
+ const buildGate=o=>{opts=o;if(failBuild)throw Error('build');return {quarter:o.quarter,dispose(){gatesDisposed++;if(failDispose)throw Error('dispose');},tick(){if(failTick)throw Error('tick');ticks++;onTick();},actorPosition(id){if(failObserve)throw Error('observe');const node=o.actorPeople().get(id)?.node;return node?{...node.position,quarter:o.quarter,identity:node}:null;}};};
  const mount=createDestinationMount({Q,makeScene,buildGate,isCurrent:s=>active&&s.session===session&&s.generation===1});
  const actor=()=>({getScene:()=>scene,isEnabled:()=>true,isDisposed:()=>false,position:{x:2,z:3}});
- return {scope,mount,scene,sourceScene,sourceIdentity,baseline,actor,opts:()=>opts,counts:()=>[gatesDisposed,resourcesDisposed,ticks],invalidate:()=>{active=false;},override:r=>{override=r;},failBuild:()=>{failBuild=true;},failTick:()=>{failTick=true;},failDispose:()=>{failDispose=true;},failObserve:()=>{failObserve=true;},failResources:v=>{resourceFailure=v;},onResourceDispose:f=>{onResourceDispose=f;},reactivate:()=>{active=true;}};
+ return {scope,mount,scene,sourceScene,sourceIdentity,baseline,actor,opts:()=>opts,counts:()=>[gatesDisposed,resourcesDisposed,ticks],invalidate:()=>{active=false;},override:r=>{override=r;},failBuild:()=>{failBuild=true;},failTick:()=>{failTick=true;},failDispose:()=>{failDispose=true;},failObserve:()=>{failObserve=true;},failResources:v=>{resourceFailure=v;},onResourceDispose:f=>{onResourceDispose=f;},onTick:f=>{onTick=f;},reactivate:()=>{active=true;}};
 }
 test('destination owns cloned collision solids and sealed local gate context',()=>{
  const f=fixture(),m=f.mount.open(f.scope);assert.ok(m);
@@ -71,4 +71,15 @@ test('failed scene disposal after scope invalidation does not admit a replacemen
  const f=fixture(),m=f.mount.open(f.scope);assert.ok(m.attach(f.actor()));f.failResources('throw');f.invalidate();
  assert.equal(m.observe(),null);assert.equal(m.close(),false);assert.deepEqual(f.counts(),[1,1,0]);
  f.reactivate();assert.equal(f.mount.open({...f.scope,account:'other',actor:'another'}),null);
+});
+
+test('scope invalidated inside a destination tick cannot acknowledge a successful frame',()=>{
+ const f=fixture(),m=f.mount.open(f.scope);assert.ok(m);assert.ok(m.attach(f.actor()));
+ f.onTick(()=>f.invalidate());assert.equal(m.tick(.08,1),false);
+ assert.deepEqual(f.counts(),[1,1,1]);assert.equal(m.observe(),null);
+});
+test('destination tick cannot acknowledge an already closed mount after a reentrant teardown',()=>{
+ const f=fixture(),m=f.mount.open(f.scope);assert.ok(m);
+ f.onTick(()=>assert.equal(m.close(),true));assert.equal(m.tick(.08,1),false);
+ assert.deepEqual(f.counts(),[1,1,1]);assert.equal(m.tick(.08,2),false);
 });
