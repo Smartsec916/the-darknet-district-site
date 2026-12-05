@@ -15,6 +15,7 @@ function store(r){fs.writeFileSync(file,JSON.stringify(r,null,2));}
 const browser=await chromium.launch({channel:process.env.EDGE_CHANNEL||(process.platform==='win32'?'msedge':undefined),headless:true,args:['--no-proxy-server','--enable-webgl','--enable-unsafe-swiftshader','--autoplay-policy=no-user-gesture-required']});
 try{
  const out=fs.existsSync(file)?JSON.parse(fs.readFileSync(file)):{branch:'codex/outdoor-visibility-baseline',rows:[],errors:[]};out.browser=browser.version();
+ out.sampleColumns=['intervalMs','requestedDraws','requestedTriangles','activeMeshes','renderSubmissionMs','activeMeshEvaluationMs','gpuQueryMs','sceneMainThreadMs'];
  for(const quality of ['medium','high']){
   const ctx=await browser.newContext({viewport:{width:1280,height:720},deviceScaleFactor:1,serviceWorkers:'block'});
   try{
@@ -59,6 +60,7 @@ try{
      const timer=!!(ext&&gl.createQuery),queries=[];let q=null,gpu=null,start=0;
      const origI=e.drawElementsType,origA=e.drawArraysType;
      let calls=0,tris=0,control='normal';
+     // Count the workload requested by the scene, before any temporary diagnostic override.
      function count(mode,n,instances){calls++;const c=instances??1;if(mode===0)tris+=Math.floor(n/3)*c;else if(mode===7||mode===8)tris+=Math.max(0,n-2)*c;}
      e.drawElementsType=function(mode,start,n,instances){count(mode,n,instances);if(control==='skip')return;if(control==='tiny'&&mode===0)arguments[2]=Math.min(3,n);return origI.apply(this,arguments);};
      e.drawArraysType=function(mode,start,n,instances){count(mode,n,instances);if(control==='skip')return;if(control==='tiny'&&mode===0)arguments[2]=Math.min(3,n);return origA.apply(this,arguments);};
