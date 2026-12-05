@@ -1,0 +1,36 @@
+{
+  "id": "cherry-byte",
+  "name": "Cherry Byte",
+  "enabled": true,
+  "conditions": {"chance":37.5,"radius":20,"intervalSeconds":1,"quarter":"oldtown","repeatable":true},
+  "parents": ["street-tacos","street-meat"],
+  "approachSeconds": 18,
+  "mutedLines": [],
+  "playtest": {"scene":"planet-low-quay","quarter":"oldtown","x":-23,"z":440,"yaw":0,"pitch":0,"delaySeconds":0},
+  "start": "opening",
+  "cast": [
+    {"id":"cherry-byte","name":"Cherry Byte","model":"npc-cherry-byte","x":-23,"y":0,"z":440,"yaw":0,"scale":1,"idle":"Idle"}
+  ],
+  "dialogue": [
+    {"id":"lace_arrival_cherry_1_1","speaker":"cherry-byte","text":"Sugar! Spice! Going somewhere interesting without me?","sourceLine":"cherry-1-1","walkParent":"street-tacos"},
+    {"id":"lace_arrival_cherry_1_2","speaker":"cherry-byte","text":"Well, well. Look who's making new friends.","sourceLine":"cherry-1-2","walkParent":"street-tacos"},
+    {"id":"lace_arrival_cherry_1_3","speaker":"cherry-byte","text":"You two always find the interesting company.","sourceLine":"cherry-1-3","walkParent":"street-tacos"},
+    {"id":"lace_arrival_cherry_1_4","speaker":"cherry-byte","text":"Hey, gorgeous people. What's the occasion?","sourceLine":"cherry-1-4","walkParent":"street-tacos"},
+    {"id":"lace_arrival_cherry_1_5","speaker":"cherry-byte","text":"Nobody told me we were having a little get-together.","sourceLine":"cherry-1-5","walkParent":"street-tacos"},
+    {"id":"lace_arrival_cherry_1_6","speaker":"cherry-byte","text":"I recognize that walk. You two are up to something.","sourceLine":"cherry-1-6","walkParent":"street-tacos"},
+    {"id":"lace_arrival_cherry_1_7","speaker":"cherry-byte","text":"Going somewhere fun? Because my schedule just became remarkably flexible.","sourceLine":"cherry-1-7","walkParent":"street-tacos"},
+    {"id":"lace_arrival_cherry_1_8","speaker":"cherry-byte","text":"Wait up! I'm suffering from a serious lack of interesting company.","sourceLine":"cherry-1-8","walkParent":"street-tacos"},
+    {"id":"lace_arrival_cherry_8_1","speaker":"cherry-byte","text":"Well, hello, gentlemen. Where are we going?","sourceLine":"cherry-8-1","walkParent":"street-meat"},
+    {"id":"lace_arrival_cherry_8_2","speaker":"cherry-byte","text":"Look at you two, collecting interesting company.","sourceLine":"cherry-8-2","walkParent":"street-meat"},
+    {"id":"lace_arrival_cherry_8_3","speaker":"cherry-byte","text":"Is this a private gathering, or can a girl make a compelling argument?","sourceLine":"cherry-8-3","walkParent":"street-meat"},
+    {"id":"lace_arrival_cherry_8_4","speaker":"cherry-byte","text":"I see the boys are having an adventure without me.","sourceLine":"cherry-8-4","walkParent":"street-meat"},
+    {"id":"lace_arrival_cherry_8_5","speaker":"cherry-byte","text":"Between the Buns again? You two are remarkably predictable.","sourceLine":"cherry-8-5","walkParent":"street-meat"},
+    {"id":"lace_arrival_cherry_8_6","speaker":"cherry-byte","text":"Hey, handsome. Hey, other handsome.","sourceLine":"cherry-8-6","walkParent":"street-meat"},
+    {"id":"lace_arrival_cherry_8_7","speaker":"cherry-byte","text":"I was looking for something interesting to do. Convenient timing.","sourceLine":"cherry-8-7","walkParent":"street-meat"},
+    {"id":"lace_arrival_cherry_8_8","speaker":"cherry-byte","text":"Three charming people walking away without inviting me? That's practically a crime.","sourceLine":"cherry-8-8","walkParent":"street-meat"}
+  ],
+  "nodes": [
+    {"id":"opening","name":"Cherry approaches the group","kind":"cast","edges":[{"to":"end"}],"speaker":"cherry-byte","waitForPlayer":false,"exchanges":[["lace_arrival_cherry_1_1"],["lace_arrival_cherry_1_2"],["lace_arrival_cherry_1_3"],["lace_arrival_cherry_1_4"],["lace_arrival_cherry_1_5"],["lace_arrival_cherry_1_6"],["lace_arrival_cherry_1_7"],["lace_arrival_cherry_1_8"],["lace_arrival_cherry_8_1"],["lace_arrival_cherry_8_2"],["lace_arrival_cherry_8_3"],["lace_arrival_cherry_8_4"],["lace_arrival_cherry_8_5"],["lace_arrival_cherry_8_6"],["lace_arrival_cherry_8_7"],["lace_arrival_cherry_8_8"]]},
+    {"id":"end","name":"Continue the group walk","kind":"end","edges":[]}
+  ]
+}

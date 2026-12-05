@@ -19,7 +19,7 @@
  function missionOptions(){
   return liveTrees().map(tree=>'<optgroup label="'+escapeText(tree.name||tree.id)+'">'+tree.missions.map(m=>{
    const value='mission:'+m.id;
-   return '<option value="'+escapeText(value)+'"'+(choice.stage===value?' selected':'')+'>'+escapeText(m.title||m.id)+'</option>';
+   return '<option value="'+escapeText(value)+'"'+(choice.stage===value?' selected':'')+'>'+escapeText(VoidMainStory.label(m.number,m.title||m.id))+'</option>';
   }).join('')+'</optgroup>').join('');
  }
  function destinationGroups(){

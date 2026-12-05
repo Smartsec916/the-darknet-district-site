@@ -1,5 +1,7 @@
 # AGENTS.md
 
+Consult the [faction continuity reference](docs/void-runner/design-source/10-faction-homeworlds.md) before changing story, characters, worlds, commerce or progression. It records the owner’s decisions on Mission 014, the Nexus and future surface access.
+
 New browser-ready game assets of 1 MiB or larger go to Cloudflare R2. Run `npm run asset:publish -- <local-public-export> <logical-game-path>`, then commit the verified manifest entry and its consumer. Keep licensed originals in the private asset repository. See [the game asset publishing guide](docs/development/GAME_ASSET_PUBLISHING.md).
 
 Instructions for coding agents live in `CLAUDE.md`. **For the current work, read the Start here section of `docs/development/AI_HANDOFF.md`, then `docs/development/AI_ROADMAP.md`**, then `CLAUDE.md` and the historical `VOID_RUNNER_HANDOFF.md`. November 2026 District-first decisions supersede the October Vesper/tutorial-first plan. Older handoffs (`CODEX_HANDOFF.md`, `CODEX_TO_CLAUDE_HANDOFF_2026-11-06.md`) are snapshots. Do not start work from them.

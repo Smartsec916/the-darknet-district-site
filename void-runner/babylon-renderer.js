@@ -724,6 +724,10 @@
     box('torso',[.55,.68,.3],[0,1.15,0],coat,node);box('coat-tail',[.6,.35,.32],[0,.77,0],coat,node);
     for(const side of [-1,1]){box('leg',[.19,.65,.23],[side*.15,.36,0],dark,node);box('boot',[.22,.16,.36],[side*.15,.08,.05],dark,node);const arm=box('arm',[.16,.59,.19],[side*.37,1.14,0],coat,node);arm.rotation.z=side*.1;box('hand',[.14,.16,.16],[side*.4,.8,0],skin,node);}
     const head=b.MeshBuilder.CreateSphere('head',{diameter:.36,segments:12},scene);head.parent=node;head.position.y=1.7;head.scaling.y=1.2;head.material=skin;
+    if(!ambient&&VoidStationLayouts.appearances[id]&&root.VoidLipSync){
+      const lip=material('station-lips',a.skin);lip.diffuseColor=skin.diffuseColor.multiply(new b.Color3(.95,.64,.67));lip.backFaceCulling=false;
+      root.VoidLipSync.stationMouth(head,lip);root.VoidLipSync.bind(node,id);
+    }
     box('hair',[.36,.12,.34],[0,1.88,-.02],material('hair',a.hair),node);
     if(a.style==='beard')box('beard',[.28,.14,.08],[0,1.57,.15],material('hair',a.hair),node);
     if(a.style==='braids')for(let i=-2;i<=2;i++)box('braid',[.055,.4,.06],[i*.08,1.61,-.17],material('hair',a.hair),node);

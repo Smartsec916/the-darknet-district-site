@@ -1,6 +1,6 @@
 const test=require('node:test'),assert=require('node:assert/strict');
 const jobs=require('../void-runner/quay-freight-jobs.js'),road=require('../void-runner/quay-freight-road.js');
-for(const [key,job] of Object.entries(jobs.routes))test(key+' requires pickup, the same rig and one signed receipt',()=>{
+for(const [key,job] of Object.entries(jobs.routes).filter(([key])=>['lowHigh','highLow','farmLow','farmHigh'].includes(key)))test(key+' requires pickup, the same rig and one signed receipt',()=>{
  const site=key==='highLow'?'high':'low',count=key==='farmLow'?4:1;
  let state={credits:60,story:{flags:{quayLoadsPaid:count}}};
  const rig={key:'carrier-1',park:'test'},save=()=>true;
@@ -19,6 +19,34 @@ for(const [key,job] of Object.entries(jobs.routes))test(key+' requires pickup, t
  assert.equal(state.credits,60+job.pay);
  assert.deepEqual(state.story.flags,{quayLoadsPaid:count+1});
 });
+test('receiver dispatch unlocks after 014 and covers all six freight legs repeatedly',()=>{
+ const directions=new Set(),rig={key:'warehouse-01-freight',park:'parked'},save=()=>true;
+ for(const [who,contact] of Object.entries(jobs.contacts)){
+  let state={credits:0,universe:{missions:{'m014-two-deliveries':{acquired:true,completed:false}}},story:{flags:{}}};
+  const offers=()=>jobs.offers(contact.site,0,who,state);
+  assert.deepEqual(offers(),[]);
+  assert.equal(jobs.change(state,contact.site,'accept',contact.loads[0],null,save,who),false);
+  state.universe.missions['m014-two-deliveries'].completed=true;
+  assert.deepEqual(jobs.offers('low',0,who,state),[]);
+  for(const key of offers()){
+   const route=jobs.routes[key];directions.add(route.from+'/'+route.to);
+   for(let trip=0;trip<2;trip++){
+    const before=state.credits;
+    assert(jobs.change(state,contact.site,'accept',key,null,save,who));
+    assert(!jobs.change(state,contact.site,'accept',key,null,save,who));
+    assert(!jobs.change(state,route.to,'load',key,rig,save));
+    assert(jobs.change(state,route.from,'load',key,rig,save));
+    state=JSON.parse(JSON.stringify(state));
+    assert(!jobs.change(state,route.to,'deliver',key,{...rig,key:'other'},save));
+    assert(!jobs.change(state,route.to,'deliver',key,rig,()=>false));assert.equal(state.credits,before);
+    assert(jobs.change(state,route.to,'deliver',key,rig,save));
+    assert(!jobs.change(state,route.to,'deliver',key,rig,save));assert.equal(state.credits,before+route.pay);
+   }
+  }
+ }
+ assert.deepEqual([...directions].sort(),['farm/high','farm/low','high/farm','high/low','low/farm','low/high']);
+});
+
 test('all dispatch points are walkable and all marked bays are drivable',()=>{
  for(const [scene,d] of Object.entries(road.docks)){
   const layout=road.layout(scene);

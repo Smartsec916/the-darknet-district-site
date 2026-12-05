@@ -72,8 +72,10 @@
   const TALK = {reach: 1.5, cos: .35, objectCos: .55};
   const isTalk = item => item.talk === true || (item.talk !== false && /^(SPEAK WITH |TALK TO |TALK \/ |TALK — )/.test(String(item.label || '')));
   function visible(player, location, item, dx, dz, distance) {
+    // An interaction on a solid (such as the DJ desk) can be seen from any exposed face.
+    const targetSolid = item.targetSolid || (item.action==='station-door' ? item.door : null);
     for (let t = .15; t < distance - .45; t += .15)
-      if (blocked(player.x + dx * t / distance, player.z + dz * t / distance, location, item.action==='station-door'?item.door:null)) return false;
+      if (blocked(player.x + dx * t / distance, player.z + dz * t / distance, location, targetSolid)) return false;
     return true;
   }
   function select(player, location, allowed = () => true) {

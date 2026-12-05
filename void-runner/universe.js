@@ -3,7 +3,7 @@
  const progression=typeof module!=='undefined'?require('./progression.js'):root.VoidProgression;
  const systems={erebus:{name:'Erebus System',hub:'meridian',ownerFaction:null,securityFaction:'erebus-local',populationPool:[],shopPool:[],missionPool:[]},sol:{name:'Tessaly System',hub:'sol-belt',ownerFaction:null,securityFaction:'sol-local',populationPool:[],shopPool:[],missionPool:[]},
   // Faction territory. Each system opens when the player accepts its District delivery.
-  communion:{name:'Cantor System',hub:'vigil',ownerFaction:'communion',securityFaction:'communion',populationPool:[],shopPool:[],missionPool:[]},'natural-order':{name:'Garrow System',hub:'holdfast',ownerFaction:'natural-order',securityFaction:'natural-order',populationPool:[],shopPool:[],missionPool:[]},
+  communion:{name:'Cantor System',hub:'vigil',ownerFaction:'communion',securityFaction:'communion',populationPool:[],shopPool:[],missionPool:[]},'natural-order':{name:'Garro System',hub:'holdfast',ownerFaction:'natural-order',securityFaction:'natural-order',populationPool:[],shopPool:[],missionPool:[]},
   // Stale System (owner's request 27 Nov 2026): Low Quay is the landing for the Tessaly–faction travel hub.
   stale:{name:'Stale System',hub:'low-quay',ownerFaction:null,securityFaction:'neutral',populationPool:[],shopPool:[],missionPool:[]}};
  const locations={
@@ -13,12 +13,12 @@
   earth:{system:'sol',surface:true,name:'NeoChinatown',district:'TESSALY / CITY LANDING',color:'#9b7bff',bar:'The Darknet District'},
   mars:{system:'sol',surface:true,name:'Vantor / Underground City',district:'TESSALY / SUBSURFACE ACCESS',color:'#ba6847',bar:'Transit Canteen'},
   vigil:{system:'communion',name:'The Vigil',district:'CANTOR / COMMUNION STATION',color:'#9fd2ec',bar:'Refectory',ownerFaction:'communion',securityFaction:'communion'},
-  holdfast:{system:'natural-order',name:'Holdfast',district:'GARROW / NATURAL ORDER OUTPOST',color:'#d08a3c',bar:'Mess Hall',ownerFaction:'natural-order',securityFaction:'natural-order'},
+  holdfast:{system:'natural-order',name:'Holdfast',district:'GARRO / NATURAL ORDER OUTPOST',color:'#d08a3c',bar:'Mess Hall',ownerFaction:'natural-order',securityFaction:'natural-order'},
   // Faction homeworlds (doc 10): open when the homeworld offer is accepted. The Natural Order world has no name yet.
   nexus:{system:'communion',name:'The Nexus',district:'CANTOR / COMMUNION HOMEWORLD',color:'#8fd4ee',bar:'Aid Station',ownerFaction:'communion',securityFaction:'communion',planet:true},
   // Low Quay: a landing pad raised on viaducts over dark water at the edge of a quay city (void-runner/low-quay.js). Always night. District text PROPOSED.
   'low-quay':{system:'stale',surface:true,name:'Low Quay',district:'STALE / QUAY LANDING',color:'#5fb4c8',bar:'Quay Canteen',ownerFaction:null,securityFaction:'neutral'},
-  'order-homeworld':{system:'natural-order',name:'Natural Order Homeworld',district:'GARROW / NATURAL ORDER HOMEWORLD (NAME PENDING)',color:'#c9a24a',bar:'Cooperative Hall',ownerFaction:'natural-order',securityFaction:'natural-order',planet:true}
+  'order-homeworld':{system:'natural-order',name:'Natural Order Homeworld',district:'GARRO / NATURAL ORDER HOMEWORLD (NAME PENDING)',color:'#c9a24a',bar:'Cooperative Hall',ownerFaction:'natural-order',securityFaction:'natural-order',planet:true}
  };
  // Flight destinations retain their save IDs. Planet and settlement IDs identify geography
  // independently of the pad that the pilot targets or the name an editor displays.

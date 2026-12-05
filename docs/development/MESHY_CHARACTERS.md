@@ -20,6 +20,10 @@ The CLI on the owner's PC is 0.8.6: `--async` on create, then `meshy <resource> 
 - `district-people.js`: a resident with `model:'npc-<name>'` is drawn from that file in the scene (`neochinatown.js` staff) and in the profile picture; the old creator look in `appearance` is the fallback if the file fails to load.
 - `npc-*.glb` files are not part of the 22 MakeHuman characters: the tests that pin those skip them, and they get no street gear (they come dressed).
 
+## Mission 014 receivers, 4 Dec 2026
+
+Venn and Syn-7 were generated privately from the approved character briefs. Two single-image concepts cost 9 Meshy credits each. The textured T-pose generations showed 45 credits each, including the additional reduced meshes. The release uses the textured originals reduced in Blender to about 42,000 triangles each, with the established 24-joint rig, idle, watch, talk and walk clips. The private packages are `npc-venn.vrpak` and `npc-syn-7.vrpak`. The fitted mouth controls use the existing textured face surface. The NPC Editor lists both models by name.
+
 ## Ledger
 
 | Date | What | Task | Credits |

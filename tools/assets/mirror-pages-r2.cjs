@@ -8,6 +8,7 @@ const origin = 'https://assets.thedarknetdistrict.com';
 const mime = {
   html:'text/html', css:'text/css', js:'text/javascript', mjs:'text/javascript', json:'application/json',
   webmanifest:'application/manifest+json', wasm:'application/wasm', png:'image/png', webp:'image/webp',
+  gif:'image/gif', avif:'image/avif', m4a:'audio/mp4', flac:'audio/flac',
   jpg:'image/jpeg', jpeg:'image/jpeg', svg:'image/svg+xml', ico:'image/x-icon', ogg:'audio/ogg',
   mp3:'audio/mpeg', wav:'audio/wav', mp4:'video/mp4', webm:'video/webm', glb:'model/gltf-binary',
   gltf:'model/gltf+json', vrpak:'application/octet-stream', vrtex:'application/octet-stream',

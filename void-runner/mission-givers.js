@@ -11,7 +11,10 @@
  const D='district',E='earlier';
  const AREA={district:{walk:'darknet-district'},street:q=>({walk:'sacramento',quarter:q}),milked:{walk:'sacramento',quarter:'far-south'},temple:{walk:'sacramento',quarter:'avenue'},station:id=>({location:id})};
  /* id: the voice registry id (tools/audio/npc-voice-registry.json) or, for people only listed elsewhere, that list's id. say: the speaker name the dialogue window shows. */
+ const lowQuay=typeof module!=='undefined'&&module.exports?require('./low-quay.js'):root.VoidLowQuay;
  const highQuay=typeof module!=='undefined'&&module.exports?require('./high-quay.js'):root.VoidHighQuay;
+ const freight=typeof module!=='undefined'&&module.exports?require('./quay-freight-road.js'):root.VoidQuayFreight;
+ function freightEntry(site){const entry=Object.entries(freight?.docks||{}).find(([,dock])=>dock.site===site);if(!entry)return AREA.station('low-quay');const [walk,dock]=entry,p=dock.receiver||{x:dock.bay.x-6,z:dock.bay.z};return {location:'low-quay',walk,spawn:[p.x,1.68,p.z-2]};}
  const FACTS={
   ...Object.fromEntries((highQuay?.residents||[]).map(p=>[p.id,{name:p.name,group:D,say:p.name,where:p.role+' in High Quay.',model:p.model,targets:[{action:'hq-resident',character:p.id}],enter:{location:'low-quay',walk:highQuay.city,spawn:[p.x,1.68,p.z-2]},players:true,draft:true}])),
   admin:{name:'Admin',group:D,say:'Admin',where:'The Darknet District, at the store counter (neochinatown.js: SPEAK WITH ADMIN).',targets:[{action:'admin'}],layout:'admin',enter:AREA.district,players:true,draft:true,
@@ -21,7 +24,7 @@
    note:'The in-game Iris only; the website chatbot is separate.'},
   bartender:{name:'District bartender',group:D,say:'Bartender',where:'The Darknet District bar and oxygen lounge (neochinatown.js: TALK TO THE BARTENDER). The figure behind the bar is Nyx (district-people.js).',targets:[{action:'district-bar'}],layout:'district-bar',enter:AREA.district,players:true,draft:true},
   'nyx-district':{name:'Nyx',group:D,say:'Bartender',where:'Behind the District bar (district-people.js). The same TALK TO THE BARTENDER prompt as the District bartender in the voice list.',targets:[{action:'district-bar'}],layout:'district-bar',enter:AREA.district,players:true,draft:true},
-  nia:{name:'Nia',group:E,say:'nia',where:'At the entrance to Plug & Play on Low Quay.',targets:[{action:'plugplay-nia',character:'nia'}],layout:'plugplay-nia',enter:AREA.station('low-quay'),players:true,draft:true},
+  nia:{name:'Nia',group:E,say:'nia',where:'Server and host at Plug & Play in Low Quay. Find Nia at the entrance.',targets:[{action:'plugplay-nia',character:'nia'}],layout:'plugplay-nia',enter:{location:'low-quay',walk:'planet-low-quay',spawn:[19.85,1.68,371.5]},players:true,draft:true},
   attendant:{name:'Arcade attendant',group:D,say:'Arcade attendant',where:'The Darknet District VR booths. Today the ACCESS VR EXPERIENCES prompt opens the VR menu (vr-core.js); the attendant only speaks if that menu is missing (prologue-integration.js).',targets:[],players:false,draft:false,
    why:'The VR prompt opens the VR menu, not a conversation (needs a code change to talk to the attendant).'},
   'landing-terminal':{name:'Landing terminal',group:D,kind:'machine',say:'Landing terminal',where:'The Landing Terminal on the street by Pad 01, The Port (neochinatown.js: terminal).',targets:[{action:'terminal'}],layout:'terminal',enter:AREA.street('port'),players:true,draft:true,
@@ -64,7 +67,9 @@
   'tea-host':{name:'Tea Room Host',group:D,say:'tea-host',where:'The Underground: the tea room, behind the tea station (or wherever Developer Tools > NPCs places him) (npc-made.js: TALK TO TEA ROOM HOST).',targets:[{action:'made-npc',character:'tea-host'}],layout:null,enter:AREA.street('underground'),players:true,draft:true,
    note:'Placeholder name. Always at his post (no schedule). No lines of his own yet: with no mission, talking to him shows only “…”. Draft play starts at the Avenue tunnel checkpoint; walk south to the tea room.'},
   // ---- earlier characters (not in the District today) ----
-  'warehouse-receiver':{name:'Ivo Rusk',group:E,say:'warehouse-receiver',where:'Warehouse 01, west Low Quay. Enter from the canal.',targets:[{action:'quay-receive'}],players:true,draft:true},
+  'greenhouse-receiver':{name:'Venn',group:E,say:'greenhouse-receiver',layout:'greenhouse-receiver',where:'Natural Order greenhouse, at the produce loading bay.',targets:[{action:'quay-story-receiver',character:'greenhouse-receiver'}],enter:freightEntry('farm'),players:true,draft:true},
+  'high-quay-receiver':{name:'Syn-7',group:E,say:'high-quay-receiver',layout:'high-quay-receiver',where:'Communion warehouse, High Quay freight terminal.',targets:[{action:'quay-story-receiver',character:'high-quay-receiver'}],enter:freightEntry('high'),players:true,draft:true},
+  'warehouse-receiver':{name:'Ivo Rusk',group:E,say:'warehouse-receiver',layout:'warehouse-receiver',where:'Warehouse 01, west Low Quay. Enter from the canal.',targets:[{action:'quay-receive'}],enter:lowQuay&&{location:lowQuay.ID,walk:'planet-'+lowQuay.ID,spawn:[lowQuay.receiver.x,1.68,lowQuay.receiver.z-1.6],yaw:0},players:true,draft:true},
   rook:{name:'Rook',group:E,say:'rook',where:'Meridian Station, the Dead Channel bar (meridian-interior.js: TALK / ROOK).',targets:[{action:'talk',character:'rook'}],layout:'rook',enter:AREA.station('meridian'),players:false,draft:true,
    reach:'Not in the District. Since the missions were removed (17 Nov 2026) nothing gives a District player a ship, so nobody reaches Meridian until a mission grants a ship (GRANT SHIP). Talking to him otherwise runs his older freight conversation.'},
   nyx:{name:'Nyx',group:E,say:'nyx',where:'Meridian Station, the Dead Channel bar (meridian-interior.js: TALK / NYX).',targets:[{action:'talk',character:'nyx'}],layout:'nyx',enter:AREA.station('meridian'),players:false,draft:true,
@@ -74,11 +79,11 @@
   elias:{name:'Elias Ward',group:E,kind:'recording',say:'elias',where:'Vesper: an archived recording (PLAY ARCHIVE), not a person.',targets:[],players:false,draft:false,why:'A recording cannot hand over a mission (needs a code change).'},
   elara:{name:'Dr. Elara Voss',group:E,say:'Dr. Elara Voss',where:'The Vigil, Cantor System (station-layouts.js: TALK / DR. ELARA VOSS).',targets:[{action:'talk',character:'elara'}],layout:'elara',enter:AREA.station('vigil'),players:false,draft:true,
    reach:'The Vigil is only discovered by the old Communion delivery. A mission unlock "open route / place: The Vigil" would let players fly there.'},
-  marcus:{name:'Marcus Vale',group:E,say:'Marcus Vale',where:'Holdfast, Garrow System (station-layouts.js: TALK / MARCUS VALE).',targets:[{action:'talk',character:'marcus'}],layout:'marcus',enter:AREA.station('holdfast'),players:false,draft:true,
+  marcus:{name:'Marcus Vale',group:E,say:'Marcus Vale',where:'Holdfast, Garro System (station-layouts.js: TALK / MARCUS VALE).',targets:[{action:'talk',character:'marcus'}],layout:'marcus',enter:AREA.station('holdfast'),players:false,draft:true,
    reach:'Holdfast is only discovered by the old Natural Order delivery. An "open route / place: Holdfast" unlock would open it.'},
   kess:{name:'Dr. Adrian Kess',group:E,say:'Dr. Adrian Kess',where:'The Nexus, the Communion homeworld (planets.js: TALK / DR. ADRIAN KESS).',targets:[{action:'homeworld-talk',character:'kess'}],layout:'kess',enter:AREA.station('nexus'),players:false,draft:true,
    reach:'Only the old homeworld run opens it. Draft play docks there as Test & Jump To does; not checked with a draft mission.'},
-  mercer:{name:'Daniel Mercer',group:E,say:'Daniel Mercer',where:'The Natural Order homeworld, Garrow (planets.js: TALK / DANIEL MERCER).',targets:[{action:'homeworld-talk',character:'mercer'}],layout:'mercer',enter:AREA.station('order-homeworld'),players:false,draft:true,
+  mercer:{name:'Daniel Mercer',group:E,say:'Daniel Mercer',where:'The Natural Order homeworld, Garro (planets.js: TALK / DANIEL MERCER).',targets:[{action:'homeworld-talk',character:'mercer'}],layout:'mercer',enter:AREA.station('order-homeworld'),players:false,draft:true,
    reach:'Only the old homeworld run opens it. Not checked with a draft mission.'},
   iona:{name:'Iona Vale',group:E,say:'iona',where:'Rusthaven Port (station-layouts.js: TALK / IONA).',targets:[{action:'talk',character:'iona'}],layout:'iona',enter:AREA.station('rusthaven'),players:false,draft:true,
    reach:'Rusthaven is not on a District campaign’s list of known places. An "open route / place: Rusthaven Port" unlock would open it.'},

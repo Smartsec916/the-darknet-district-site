@@ -119,7 +119,7 @@
  /* MISSION TIMERS (the owner, 19 Nov 2026: "mission timers. set the amount of time between actions, lines, etc"): a line's wait before it shows (0-60 s) and how long it
     stays before the conversation goes on by itself (1-60 s), an animation's length on a line (1-30 s), a step's delay before it starts (0-600 s), a wait step (1-600 s). */
  const TIME={lineWait:60,lineShow:60,animFor:30,delay:600,wait:600,near:50};
- const LIMIT={call:1500,lineEdits:600,missions:40,objectives:20,lines:12,text:500,title:60,description:600,registry:60,credits:100000,subjects:6};
+ const LIMIT={call:1500,lineEdits:600,missions:40,objectives:20,lines:12,spoken:600,text:500,title:60,description:600,registry:60,credits:100000,subjects:6};
  const clone=v=>v==null?v:JSON.parse(JSON.stringify(v));
  const plain=(v,max)=>typeof v==='string'&&v.trim().length>0&&v.length<=max&&!TAGS.test(v);
  /* ELEVENLABS VOICE TAGS (the owner, 19 Nov 2026) in what is said: checked here (npc-voices.js tagProblems) and removed for players in ONE place, where content is adapted
@@ -331,7 +331,7 @@
   const animP=(who,clip)=>{const A=NGS();return A?A.problem(who,clip,{plan:(ctx.npcs||{})[who]||null}):'';};
   const sec=(v,lo,hi)=>v==null||(Number.isInteger(v)&&v>=lo&&v<=hi);
   const lines=(ls,w,ch)=>{if(ls==null)return;if(!Array.isArray(ls)||ls.length>LIMIT.lines){err(w+': too many lines.');return;}for(const l of ls){if(l&&typeof l==='object'){if(!sec(l.wait,0,TIME.lineWait))err(w+': the wait before a line is a whole number of seconds from 0 to 60.');if(!sec(l.show,1,TIME.lineShow))err(w+': “show for” is a whole number of seconds from 1 to 60.');if(!sec(l.animFor,1,TIME.animFor))err(w+': an animation on a line lasts a whole number of seconds from 1 to 30.');else if(l.animFor!=null&&l.anim==null)err(w+': only a line with an animation has an animation time.');}
-   if(!keysOk(l,['who','text','anim','wait','show','animFor','choice'])||!(plain(l.text,LIMIT.text)||(l.choice!=null&&l.text==='')))err(w+': a line must be plain text (500 characters at most).');else if(!speakerOk(l.who))err(w+': speaker "'+l.who+'" is not a known NPC.');else{for(const p of tagP(l.text))err(w+': '+p);
+   if(!keysOk(l,['who','text','anim','wait','show','animFor','choice'])||!(plain(l.text,LIMIT.spoken)||(l.choice!=null&&l.text==='')))err(w+': a line must be plain text ('+LIMIT.spoken+' characters at most).');else if(!speakerOk(l.who))err(w+': speaker "'+l.who+'" is not a known NPC.');else{for(const p of tagP(l.text))err(w+': '+p);
    if(l.anim!=null){if(l.who==='You')err(w+': the player’s own line has no animation.');else{const p=animP(l.who,l.anim);if(p)err(w+': '+p+'.');}}}
    if(l&&typeof l==='object'&&l.choice!=null){if(!ch)err(w+': a player reply can be a choice only in what is said when a step is done, or in the offer of a mission that does not ask ACCEPT / DENY itself.');else if(l.who!=='You')err(w+': only the player’s reply can be a choice.');else checkChoice(l.choice,w,err,lines,ch,trees);}}};
   for(const t of trees){const tw=(t&&t.id)||'(tree)';
@@ -419,7 +419,8 @@
  function treeDefinition(t,m,i,givers){const g=id=>(givers||[]).find(x=>x.id===id)||null,name=id=>(g(id)||{}).name||id;
   // An NPC who stands in NeoChinatown (the District, the street) is at 'earth', so the Mission Log's guidance and waypoint lead to them (as the beginner campaign's did).
   const at=who=>who&&who.enter?(who.enter.location||(who.enter.walk?'earth':null)):null;
-  const objectives=m.objectives.map(o=>{const x={id:o.id,label:o.label},who=o.npc&&o.kind!=='photo'&&o.kind!=='send-photo'&&g(o.npc);if(o.kind==='arrive')x.destination=o.place;if(who&&who.layout)x.interaction=who.layout;else if(who&&who.made)x.made=o.npc;const loc=at(who);if(loc)x.destination=loc;   // made: a giver made in the editor (no fixed TALK spot; mission-guide.js madePerson)
+  const objectives=m.objectives.map(o=>{const x={id:o.id,label:o.label},who=o.npc&&o.kind!=='photo'&&o.kind!=='send-photo'&&g(o.npc);if(o.kind==='arrive')x.destination=o.place;if(who&&who.layout)x.interaction=who.layout;else if(who&&who.made)x.made=o.npc;const loc=at(who);if(loc)x.destination=loc;
+   if(m.id==='m014-two-deliveries'&&o.kind==='deliver'){if(o.item)x.label+=' · '+o.item;if(o.place)x.place=o.place;}   // made: a giver made in the editor (no fixed TALK spot; mission-guide.js madePerson)
    // a place step (and a photo step: the arrow and the marker lead to the person in the photo) is guided in NeoChinatown (places.js target; mission-log.js guidance)
    if(o.kind==='enter'||o.kind==='leave'||o.kind==='go'&&PL&&PL.BY.has(o.place)){x.place=o.place;if(PL&&PL.within(o.place,'neochinatown'))x.destination='earth';}
    if(o.kind==='photo'){const sub=g(o.npc);x.target=o.npc;if(sub&&sub.place)x.place=sub.place;x.destination='earth';}
@@ -495,6 +496,11 @@ if(l.anim&&l.who!=='You'){x.anim=l.anim;x.npc=l.who;if(l.animFor)x.animFor=l.ani
     for(const u of m.unlocks||[])if((u.when||'complete')==='complete'){const n=unlockNow(s,u,env,Camp);if(n)out.notes.push(n);}}};
   const step=(t,m,o,quiet)=>{const c=costOf(m),pay=c&&c.when===o.id?c:null;if(pay&&!affords(s,m,pay)){Object.assign(out,{tree:t.id,mission:m.id,need:pay.amount,needStep:o.id});return false;}   // a step that costs: not done until the player has the credits
    if(held(m,o))return false;
+   const bay=m.id==='m014-two-deliveries'&&({loam:'farm',electronics:'high'})[o.id];
+   const docks=bay&&(typeof module!=='undefined'&&module.exports?require('./quay-freight-road.js'):root.VoidQuayFreight)?.docks;
+   if(bay&&ev.freightSite!==(docks?.[o.place]?.site||bay)){
+    Object.assign(out,{tree:t.id,mission:m.id});out.notes.push('Park the Warehouse 01 truck inside the marked loading bay and step out.');return false;
+   }
    const freight=m.id==='m013-west-quay-delivery'&&(o.id==='load'||o.id==='handoff');
    const crate='warehouse-pump-seals',cargo=s.progression?.cargo;
    if(freight){
@@ -784,7 +790,12 @@ if(l.anim&&l.who!=='You'){x.anim=l.anim;x.npc=l.who;if(l.animFor)x.animFor=l.ani
   return out;
  }
  /* The trees that run: the shipped story trees (an edited copy in the content replaces the one with the same id), then the content's other trees. */
- function storyTrees(list){const own=clone(list||[]),shipped=MS?MS.trees():[];return [...shipped.map(t=>own.find(x=>x.id===t.id)||t),...own.filter(x=>!shipped.some(t=>t.id===x.id))].map(t=>{const x=shownTree(t);MS?.refreshFishDelay(x);MS?.refreshTeaInstruction(x);delete x.status;delete x.shipped;delete x.seq;if(Array.isArray(x.missions))x.missions=x.missions.map(expandChoices);return x;});}   // player reply choices: inline "Ask the player" steps (CHOICE)
+ function storyTrees(list){const own=clone(list||[]),shipped=MS?MS.trees():[];return [...shipped.map(t=>own.find(x=>x.id===t.id)||t),...own.filter(x=>!shipped.some(t=>t.id===x.id))].map(t=>{const x=shownTree(t);
+   if(x.id==='shattered-convictions'&&x.missions?.some(m=>m.id==='m013-west-quay-delivery')&&!x.missions.some(m=>m.id==='m014-two-deliveries')){
+    const next=shipped.find(v=>v.id===x.id)?.missions.find(m=>m.id==='m014-two-deliveries');
+    if(next)x.missions.splice(x.missions.findIndex(m=>m.id==='m013-west-quay-delivery')+1,0,clone(next));
+   }
+   MS?.refreshFishDelay(x);MS?.refreshTeaInstruction(x);delete x.status;delete x.shipped;delete x.seq;if(Array.isArray(x.missions))x.missions=x.missions.map(expandChoices);return x;});}   // player reply choices: inline "Ask the player" steps (CHOICE)
  /* A line about to be shown ({who,text}) → the edited line, or the same object when nothing applies. */
  function mapLine(env,l){if(!l||l.ambient||!env||!env.lineMap||!env.lineMap.size||typeof l.text!=='string')return l;const to=env.lineMap.get(who(l.who)+'|'+l.text);return to==null?l:{...l,text:to,edited:true};}
  /* Builds content from the owner's drafts. studio: the Developer Studio's local draft {missions:[...]} (beginner campaign); local: Mission Editor edits {missions:{key:edit}}. */

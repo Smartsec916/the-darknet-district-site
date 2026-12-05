@@ -607,6 +607,6 @@
   const st={venue:V.key,seated,robots,gantry:()=>gantry,parent,Y,rehearsal:localStaff?.state};(api.states||(api.states={}))[V.key]=st;if(V.key==='east')api.state=st;   // for the browser checks (tests/*-browser, screenshots; parent and Y let a check stand a test figure on the route)
   return {tick(time,walker){tickPerformer?.(time,walker);if(seated.filter(Boolean).length<DINERS.length&&(tries++%30)===0)seatAll();robotTick(time);localStaff?.tick(time);}};
  };
- root.VoidInteractions?.register?.(NIA.action,({resume}={})=>resume?.());
+ // Low Quay registers Nia’s interaction after the walking interaction registry is ready.
  root.VoidLowQuayClub=api;
 })(globalThis);

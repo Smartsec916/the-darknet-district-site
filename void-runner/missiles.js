@@ -18,7 +18,7 @@
  }
  /* Guidance with a turn-rate limit (m.turn rad/s) and a seeker cone (m.seeker): a target that turns outside the cone is lost and the round flies on (a miss).
     m.fuse: proximity fuse distance; m.blast: blast radius, ships inside it take falloff damage. m.detonated is set where it went off (for the explosion). */
- function step(m,dt,velocity,balance,enemies,hit){
+ function step(m,dt,velocity,balance,enemies,hit,blocked){
   const from={x:m.x,y:m.y,z:m.z};m.life-=dt;m.age=(m.age||0)+dt;
   if(m.target&&!m.target.dead&&!m.lost){const to={x:m.target.x-m.x,y:m.target.y-m.y,z:m.target.z-m.z};
    if(m.seeker&&Math.acos(M.clamp(M.dot(M.unit(m.direction),M.unit(to)),-1,1))>m.seeker)m.lost=true;
@@ -27,6 +27,7 @@
    if(m.lead)m.seen={x:m.target.x,y:m.target.y,z:m.target.z};}
   const distance=(m.speed??balance.missileSpeed)*dt;m.distance+=distance;
   for(const axis of ['x','y','z'])m[axis]+=m.direction[axis]*distance-velocity[axis]*dt;
+  if(blocked?.(from,m,1)){m.dead=true;m.detonated={x:m.x,y:m.y,z:m.z,hit:false};return;}
   const hostile=e=>!e.dead&&(!(e.relationship||e.allegiance)||(e.relationship||e.allegiance)==='hostile');
   for(const e of enemies)if(hostile(e)&&M.segmentHit(from,m,e,Math.max(e.size*2.1,e===m.target&&!m.lost?m.fuse||0:0))){
    m.dead=true;m.detonated={x:m.x,y:m.y,z:m.z,hit:true};hit(e,m.damage,true);

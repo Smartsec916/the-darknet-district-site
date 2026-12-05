@@ -4,7 +4,8 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
  page.on('pageerror',e=>errors.push(e.message));
  try{
   await page.route('**/api/void-runner/**',r=>r.fulfill({status:503,body:'offline'}));
-  await page.goto('http://127.0.0.1:5189/void-runner.html');
+  await page.goto((process.env.SITE_TEST_URL||'http://127.0.0.1:5187')+'/void-runner.html');
+  await page.waitForFunction(()=>window.VoidStartup?.started);
   await page.evaluate(()=>{state.creditGear.push('launcher');state.progression.missiles=8;});
   await page.locator('[data-action="menu-skirmish"]').click();
   await page.locator('[data-action="skirmish-type:flight"]').click();
@@ -27,12 +28,12 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
   const active=await page.evaluate(()=>({count:enemies.length,ship:state.activeShip,rocks:flight.rocks.length,major:flight.rocks.filter(r=>r.major).length,session:VoidFlightSession.running(),renderer:VoidBabylon.diagnostics.exteriorReady}));
   assert.equal(active.count,3);assert.equal(active.ship,'starter');assert.equal(active.rocks,34);assert.equal(active.major,10);assert(active.session&&active.renderer);
   const lockDifficulty=await page.evaluate(()=>{const selected=VoidFlightSkirmish.active.selected,hard=missileBalance();selected.difficulty='easy';const easy=missileBalance();selected.difficulty='hard';return {hard,easy};});
-  assert(lockDifficulty.easy.missileLockTime<lockDifficulty.hard.missileLockTime&&lockDifficulty.easy.missileLockRadius>lockDifficulty.hard.missileLockRadius);
+  assert.deepEqual(lockDifficulty.easy,lockDifficulty.hard);
   const spacing=await page.evaluate(()=>enemies.map((e,i)=>enemies.slice(i+1).map(other=>Math.hypot(e.x-other.x,e.y-other.y,e.z-other.z))).flat());
   assert(spacing.every(distance=>distance>40),'enemy spawns are distributed');
-  const avoidance=await page.evaluate(()=>{const e=enemies[0],r=flight.rocks.find(rock=>rock.major),old={x:e.x,y:e.y,z:e.z,velocity:{...e.velocity}};Object.assign(e,{x:r.x+r.size+1,y:r.y,z:r.z,velocity:{x:0,y:0,z:0}});VoidFlightSkirmish.avoid(e);const pushed=e.velocity.x>0;Object.assign(e,old);return pushed;});
+  const avoidance=await page.evaluate(()=>{const e=enemies[0],r=flight.rocks.find(rock=>rock.major),old={x:e.x,y:e.y,z:e.z,velocity:{...e.velocity}};Object.assign(e,{x:r.x+r.size+1,y:r.y,z:r.z,velocity:{x:0,y:0,z:0}});VoidFlightBattle.avoid(flight.rocks,e);const pushed=e.velocity.x>0;Object.assign(e,old);return pushed;});
   assert(avoidance,'enemy steers away from a major asteroid');
-  const boundary=await page.evaluate(()=>{const m=VoidFlightSkirmish.active,old={...m.position};m.position.x=1100;update(.016);const grace=m.status==='active'&&m.boundaryTime>0;Object.assign(m.position,old);update(.016);return {grace,reset:m.boundaryTime===0};});
+  const boundary=await page.evaluate(()=>{const m=flight.battle,old={...m.position};m.position.x=1100;noticeTime=0;update(.016);const grace=VoidFlightSkirmish.active.status==='active'&&m.boundaryTime>0&&$('notice').textContent.includes('LEAVING COMBAT AREA');Object.assign(m.position,old);update(.016);return {grace,reset:m.boundaryTime===0};});
   assert(boundary.grace&&boundary.reset,'crossing the warning radius gives time to return');
   const missile=await page.evaluate(()=>{const e=enemies[0];Object.assign(e,{x:0,y:0,z:55});selectedTarget=e;targetSelection=true;lockEnabled=true;missileLock.target=e;missileLock.progress=1;const before=missileState.missilesLoaded;fireMissile();return {before,after:missileState.missilesLoaded,recorded:VoidFlightSkirmish.active.missiles,campaign:VoidFlightSkirmish.active.original.progression.missiles};});
   assert.deepEqual(missile,{before:6,after:5,recorded:1,campaign:8});
@@ -78,10 +79,29 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
   for(let i=0;i<3;i++)await page.locator('[data-action="flight-next"]').click();await page.locator('[data-action="flight-start"]').click();
   await page.waitForFunction(()=>mode==='play'&&VoidFlightSkirmish.active?.status==='active',null,{timeout:60000});
   assert.deepEqual(await page.evaluate(()=>({count:enemies.length,difficulty:VoidFlightSkirmish.active.selected.difficulty})),{count:1,difficulty:'easy'});
-  await page.locator('#pause').click();await page.locator('[data-action="flight-main"]').click();
+  await page.evaluate(()=>{flight.battle.position.x=1100;flight.battle.boundaryTime=10;update(.016);});
+  await page.waitForFunction(()=>mode==='flight-skirmish-result');
+  assert.match(await page.locator('#screen').innerText(),/left the engagement zone/i);
+  await page.locator('[data-action="flight-main"]').click();
   await page.waitForFunction(()=>mode==='menu'&&!VoidFlightSkirmish.active);
   assert.deepEqual(await page.evaluate(()=>({state:JSON.stringify(state),save:localStorage.getItem(SAVE_KEY)})),before);
+  // Start a campaign flight with a deterministic three-pilot interdiction on the local save.
+  const campaign=await page.evaluate(async()=>{
+   C.grantShip(state);state.location='kepler';state.travel=null;
+   const definition={...VoidUniverse.threatBands.communion,id:'practice',name:'Flight test',kind:'freight',destination:'meridian',duration:60,legal:true,reward:0};
+   const original=C.flight;C.flight=()=>definition;
+   try{await launch();}finally{C.flight=original;}
+   const travel=flight.rocks;
+   flight.route.phase='encounter';flight.route.encounter.state='active';update(.016);
+   const site=flight.battle,ships=enemies.map(e=>[e.className,e.armor,e.shield]);
+   site.position.x=1100;site.boundaryTime=10;noticeTime=0;update(.016);
+   const stayed=mode==='play'&&flight.battle===site&&site.forfeit&&$('notice').textContent.includes('LEAVING COMBAT AREA');
+   for(const ship of enemies)hitEnemy(ship,10000);
+   update(.016);update(.016);
+   return {ships,cover:site.rocks.filter(r=>r.major).length,stayed,restored:!flight.battle&&flight.rocks===travel};
+  });
+  assert.deepEqual(campaign,{ships:[['raider',24,0],['interceptor',26,0],['gunship',34,0]],cover:10,stayed:true,restored:true});
   assert.deepEqual(errors,[]);
-  console.log('Flight Skirmish browser: setup, Babylon matches, 1/3/5 enemies, easy/hard, guns/missiles, asteroid cover, boundary grace, victory, defeat and Campaign isolation passed.');
+  console.log('Flight Skirmish browser: setup, Babylon matches, 1/3/5 enemies, easy/hard, guns/missiles, asteroid cover, boundary warning and forfeit, victory, defeat, save isolation, and return to campaign travel passed.');
  }finally{await browser.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;});

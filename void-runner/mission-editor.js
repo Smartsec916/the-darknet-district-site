@@ -158,7 +158,7 @@
  async function load(){
   const files={};await Promise.all(T().FILES.concat(['void-runner/story-content.js']).map(async f=>{const t=await getText(f);if(t!=null)files[f]=t;}));
   const [registry,manifest,extraManifest,enginesFile]=await Promise.all([getJSON('tools/audio/npc-voice-registry.json'),getJSON('void-runner/assets/audio/voice/manifest.json'),getJSON('void-runner/assets/audio/voice/extra/manifest.json'),getJSON('tools/audio/revoice-engines.json')]);
-  const sh=shipped();src={missions:sh.registry,beginner:sh.beginner,content:root.VoidContent,campaign:root.VoidCampaign||root.C,story:root.VoidStoryContent,registry,manifest,extraManifest,enginesFile,engines:enginesFile&&enginesFile.characters||null,files,sable:root.VoidSableVolt,dax:root.VoidDax,adminWarFlying:root.VoidAdminWarFlying,milked:root.VoidMilked,
+  const sh=shipped();src={missions:sh.registry,beginner:sh.beginner,content:root.VoidContent,campaign:root.VoidCampaign||root.C,story:root.VoidStoryContent,registry,manifest,extraManifest,enginesFile,engines:enginesFile&&enginesFile.characters||null,files,cherryGroups:await root.VoidVoiceClips?.cherryLines,monkGroups:await root.VoidVoiceClips?.monkLines,sable:root.VoidSableVolt,dax:root.VoidDax,adminWarFlying:root.VoidAdminWarFlying,milked:root.VoidMilked,
    modules:root.VoidProgression?.modules,ships:root.VoidShips?.ships,locations:root.VoidUniverse?.locations,stores:SM().STORES,people:root.VoidDistrictPeople?.npcs?.()||[],temple:root.VoidTemple?.MODEL||{id:'zen-zephyr',name:'Zen Zephyr'}};
   syncMade();items=new Set(Object.keys(G().buyable(src.modules)));
   clipKeys=new Set([...Object.values(manifest?.lines||{}),...Object.values(extraManifest?.lines||{})].map(l=>l.speaker+'|'+l.text));
@@ -437,8 +437,9 @@
    const body=el('div','','me-say'),ta=el('textarea','','',{'aria-label':ch?'The player’s reply when they press '+(ch.yes||'ACCEPT'):you?'The player’s line':'Line',rows:'2',placeholder:ch?'(optional: what the player says when they press '+(ch.yes||'ACCEPT')+')':you?'(what the player says back)':'(empty: a placeholder; write the line yourself)'});ta.value=l.text||'';const tn=tagNoteEl(l.text,g&&g.id||(you?'You':''),g&&g.name);
    const tags=el('div','','me-tags');const ph=!!MS()?.isPlaceholder(l.text);if(MS()?.isProposed?.(l.text))tags.append(el('span','PROPOSED: Claude’s draft, waiting for your approval (text only, not recorded). Edit it or keep it.','me-vs me-warn',{'data-me-proposed':'1'}));
    const chipOf=tx=>MS()?.isPlaceholder(tx)?['PLACEHOLDER for you: shown only here and in draft play; live players never see it','bad']:!String(tx||'').trim()?['empty: a placeholder, not spoken','muted']:you?['the player’s line (text only)','muted']:['needs voice (text only until recorded)','warn'];
+   ta.maxLength=root.VoidMissionContent.LIMIT.spoken;
    const [c0,k0]=chipOf(l.text),chip=el('span',c0,'me-vs me-'+k0,{...(ph?{'data-me-placeholder':'1'}:{}),'data-me-line-state':'1'});tags.append(chip);
-   ta.oninput=()=>{editTree(t.id,x=>{const L=pick(x);if(L&&L[k])L[k].text=ta.value.slice(0,500);});tagNoteSet(tn,ta.value,g&&g.id||(you?'You':''),g&&g.name);const [c1,k1]=chipOf(ta.value);chip.textContent=c1;chip.className='me-vs me-'+k1;};body.append(ta,tn);
+   ta.oninput=()=>{editTree(t.id,x=>{const L=pick(x);if(L&&L[k])L[k].text=ta.value.slice(0,root.VoidMissionContent.LIMIT.spoken);});tagNoteSet(tn,ta.value,g&&g.id||(you?'You':''),g&&g.name);const [c1,k1]=chipOf(ta.value);chip.textContent=c1;chip.className='me-vs me-'+k1;};body.append(ta,tn);
    if(g&&(g.voice||vn.kind==='elevenlabs')&&(l.text||'').trim()&&!you)tags.append(btn('RE-VOICE',()=>revoice([{who:g.id,ref:'tree:'+m.id+'/'+keyBase+'/'+k,key:'tree:'+m.id+'/'+keyBase+'/'+k,kind:'tree',text:l.text,voice:g.voice,source:'mission editor new tree',mission:'tree:'+m.id}],{key:'tree:'+m.id}),'',server.queue?{}:{disabled:'',title:'The re-voice queue is switched off on the server.'}));
    tags.append(btn('▲',()=>editTree(t.id,x=>{const L=pick(x);if(L&&k>0)[L[k-1],L[k]]=[L[k],L[k-1]];},true),'',{'aria-label':'Move line up',...(k?{}:{disabled:''})}),btn('▼',()=>editTree(t.id,x=>{const L=pick(x);if(L&&k<L.length-1)[L[k+1],L[k]]=[L[k],L[k+1]];},true),'',{'aria-label':'Move line down',...(k<lines.length-1?{}:{disabled:''})}));
    tags.append(btn('×',()=>editTree(t.id,x=>{const L=pick(x);if(L)L.splice(k,1);},true),'me-x',{'aria-label':'Remove line'}));body.append(tags);
@@ -756,6 +757,15 @@
   else if(o.kind==='pod-exit')head.append(el('span','Done when the player leaves the Sleeping Pod (EXIT POD).','me-small'));
   else if(o.kind==='message')head.append(el('span',m.start&&m.start.how==='notification'?'Done as the notification reaches the device (text: “How this mission starts” above).':'Needs the mission to start by notification.',m.start&&m.start.how==='notification'?'me-small':'me-warn'));
   else head.append(el('span','Needs a code change: the game cannot run this kind of step yet. It stays in your draft.','me-warn'));
+  if(m.id==='m014-two-deliveries'&&o.kind==='deliver'&&['loam','electronics'].includes(o.id)){
+   const defaults=root.VoidMainStory.trees().flatMap(t=>t.missions).find(x=>x.id===m.id).objectives.find(x=>x.id===o.id);
+   const cargo=el('input','','',{'data-me-cargo':o.id,'aria-label':'Cargo on the manifest',maxlength:'200'});cargo.value=o.item??defaults.item;
+   cargo.oninput=()=>eo(x=>{x.item=cargo.value;});
+   const bay=el('select','','',{'data-me-bay':o.id,'aria-label':'Receiving bay'});for(const [id,dock] of Object.entries(root.VoidQuayFreight.docks))bay.append(new Option(root.VoidQuayJobs.names[dock.site],id));bay.value=o.place||defaults.place;
+   bay.onchange=()=>eo(x=>{x.place=bay.value;});
+   const cargoLabel=el('label','Cargo on the manifest','me-field'),bayLabel=el('label','Receiving bay','me-field');
+   cargoLabel.append(cargo);bayLabel.append(bay);sb.append(cargoLabel,bayLabel);
+  }
   const blocked=MC().treeBlockers(m,givers,items).length>0;
   head.append(btn('▲',()=>ed(x=>T().moveStep(x,o.id,-1),true),'',{'aria-label':'Move step up',...(k?{}:{disabled:''})}),btn('▼',()=>ed(x=>T().moveStep(x,o.id,1),true),'',{'aria-label':'Move step down',...(k<m.objectives.length-1?{}:{disabled:''})}),
    btn('×',()=>ed(x=>T().removeStep(x,o.id),true),'me-x',{'aria-label':'Remove step',...(m.objectives.length>1?{}:{disabled:''})}),btn('PLAY THIS DRAFT FROM HERE',()=>play('tree:'+m.id,o.id),'me-play',{'data-me-play':'tree:'+m.id+'#'+o.id,...(blocked?{disabled:''}:{})}));

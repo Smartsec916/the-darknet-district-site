@@ -97,10 +97,8 @@ $('fire').onpointerup = $('fire').onpointercancel = () => touchFiring = false;
 function burst(e,color='#ffbd69',kind='ship') { VoidCombatEffects.explode(e,kind);VoidAudio.event('explosion',VoidFlightCraft.ship(),e,flightBasis()); }
 function spawnEnemy() {
  const i=spawned++,tier=current.tier;
- const heavy=tier>=2&&(i===current.enemies-1||i%5===4);
- const interceptor=!heavy&&tier>=1&&i%3!==0;
- const armor=heavy?12+tier*2:interceptor?3+tier*1.6:2+tier*1.2;
- enemies.push({relationship:'hostile',x:(Math.random()-.5)*12,y:(Math.random()-.5)*6,z:115,phase:Math.random()*Math.PI*2,fire:1.1+Math.random()*.7,armor,maxArmor:armor,size:heavy?1.8:1,heavy,interceptor,className:heavy?'gunship':interceptor?'interceptor':'raider',age:0});
+ const spec=VoidFlightBattle.enemy(tier,current.enemies,i,VOID_BALANCE,current.kind),heavy=spec.heavy;
+ enemies.push({...spec,relationship:'hostile',x:0,y:0,z:115,phase:Math.random()*Math.PI*2,fire:1.1+Math.random()*.7,age:0});
  if(heavy)announce('Heavy gunship incoming.');else if(i===0)announce('Hostile activity detected.');
 }
 function update(dt) {
