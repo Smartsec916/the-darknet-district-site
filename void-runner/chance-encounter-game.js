@@ -54,13 +54,14 @@
    group.onAnimationGroupEndObservable.remove(observer);figure.returnToPose=null;
   }
   figure.cancelBlend?.();
+  if(blendMs===0)for(const group of all)if(group!==clip&&group.isPlaying)group.stop();
   const outgoing=all.filter(group=>group!==clip&&group.isPlaying);
   const alreadyPlaying=clip.isPlaying&&clip.loopAnimation&&loop;
   if(!alreadyPlaying){
    if(clip.isStarted)clip.stop();
    // If the previous one-shot already ended, blend from the pose it left behind.
-   clip.enableBlending=!outgoing.length;
-   clip.blendingSpeed=1/Math.ceil(blendMs/(1000/60));
+   clip.enableBlending=blendMs>0&&!outgoing.length;
+   if(clip.enableBlending)clip.blendingSpeed=1/Math.ceil(blendMs/(1000/60));
    const idle=loop&&name===figure.idle&&figure.waitingIdle;
    clip.start(loop,idle?speed*idle.speed:speed);
    if(idle)clip.goToFrame(clip.from+(clip.to-clip.from)*idle.phase);
@@ -120,6 +121,8 @@
     const clip=animation&&(cast?playSelected(cast,animation,false,speed):run.lace?await assignedClip(run.lace,laceLook,animation,signal,false,speed):null);
     try{
      if(text){
+      const guest=run.cherryInvite?.seated&&run.cherryInvite;
+      if(guest)guest.focus=cast?line.speaker:null;
       const clearCaption=caption((cast?.name||line.speaker)+' · '+text);
       try{
        const recording=line.recording&&{...line.recording,src:run.private&&!run.adminHistory?'draft':'live'};
@@ -132,7 +135,7 @@
         try{await root.VoidVoiceClips.speak({characterId:line.speaker,text:line.text,bus:output?.node||bus.node,actor:source,recording});}
         finally{output?.dispose();signal.removeEventListener('abort',silence);}
        }else await delay(Math.max(1500,text.length*55),signal);
-      }finally{if(typeof clearCaption==='function')clearCaption();}
+      }finally{if(guest)guest.focus=null;if(typeof clearCaption==='function')clearCaption();}
      }
      if(clip)await until(()=>!clip.isPlaying,signal);
     }finally{if(clip&&signal.aborted)clip.stop();}
@@ -765,9 +768,10 @@
     }
    }
    if(tacoHost&&positions)figure.waitingIdle=actor.id==='sugar'?{speed:.97,phase:.13}:{speed:1.035,phase:.64};
-   if(figure.idle)play(figure,figure.idle);
+   const seatedGuest=actor.id==='cherry-byte'&&actor.idle==='floor-knees';
+   if(figure.idle)play(figure,figure.idle,true,1,seatedGuest?0:CLIP_BLEND_MS);
    figure.selectedClips=new Set();
-   root.VoidNPCLook?.trackEncounter?.(parent,()=>Array.from(figure.selectedClips).some(clip=>clip.isPlaying),{upright:tacoHost,glancing:()=>figure.glancing});
+   if(!seatedGuest)root.VoidNPCLook?.trackEncounter?.(parent,()=>Array.from(figure.selectedClips).some(clip=>clip.isPlaying),{upright:tacoHost,glancing:()=>figure.glancing});
    return [actor.id,figure];
   }
   const actors=await Promise.all(run.graph.cast.map(loadActor));
@@ -866,8 +870,72 @@
    }
   });
  }
+ async function hearGuest(run,line,actor){
+  run.signal.throwIfAborted();announce((line.speaker==='cherry-byte'?'Cherry Byte':run.cast.get(line.speaker)?.name||line.speaker)+' · '+line.text);
+  const bus=root.VoidAudio?.bus('voice');if(!bus||!root.VoidVoiceClips?.has(line.speaker,line.text)){await delay(Math.max(1500,line.text.length*48),run.signal);return;}
+  const out=root.VoidAudio.worldOutput?.(bus.node,actor),cancel=()=>root.VoidVoiceClips.cancel();run.signal.addEventListener('abort',cancel,{once:true});
+  try{await root.VoidVoiceClips.speak({characterId:line.speaker,text:line.text,actor,bus:out?.node||bus.node});}finally{run.signal.removeEventListener('abort',cancel);out?.dispose();}
+ }
+ async function prepareCherryGuest(run,def){
+  const guest=run.cherryInvite,opts=root.VoidCherryByte.apartmentOptions(guest.settings),hall=def.part==='hall';
+  const A=root.VoidApartments,geo=A.geo(def.style),bed=geo.FURN.bed,left=opts.seat!==1;
+  // Aim diagonally from the headboard to the side edge beside the throw. The outer toe reaches 0.37 m sideways.
+  const inset=.37+(def.style==='rundown'?.10:.04),angle=62*Math.PI/180;
+  const seatX=geo.container?(left?bed[0]+inset:bed[1]-inset):bed[1]-.62;
+  const seatZ=geo.container?bed[3]-.62:(left?bed[3]-inset:bed[2]+inset);
+  const yaw=geo.container?(left?-1:1)*(Math.PI/2+angle):(left?-angle:angle-Math.PI);
+  const surface=def.style==='rundown'?.37:def.style==='container-rundown'?.40:bed[4]+.06;
+  const [x,y,z]=hall?def.spawn:A.world([seatX,surface-.01,seatZ]);
+  const at=hall?root.VoidNPCEscort.freeSpot({x:x+1.15,z:z+.47},def.solids,.38):{x,z};
+  const actor={id:'cherry-byte',name:'Cherry Byte',model:'npc-cherry-byte',idle:hall?'Idle':'floor-knees',scale:1,x:at.x,z:at.z,yaw:hall?Math.PI/2:yaw};
+  const child={...run,graph:{...run.graph,id:'cherry-byte',cast:[actor]}};
+  await spawnCast(child,[{...at,y:hall?0:y,yaw:actor.yaw}]);
+  const f=guest.figure=child.cast.get(actor.id);guest.seated=!hall;root.VoidLipSync?.bind(f.parent,actor.id);
+  if(hall)return;
+  const seated=f.parent.metadata.animationGroups.find(g=>g.isPlaying&&g.name.toLowerCase().endsWith('floor-knees'));
+  seated?.goToFrame(seated.from);
+  const faces=new Map([...run.cast].map(([id,figure])=>[id,joint(figure,'head')]));
+  root.VoidTeaDuo?.attachGaze(f.parent,()=>{
+   const face=faces.get(guest.focus)||run.castView?.head;
+   return face&&!face.isDisposed()?face.computeWorldMatrix(true).getTranslation():new (B().Vector3)(walker.x,walker.y,walker.z);
+  });
+ }
+ async function roomExchange(run,stage){
+  const guest=run.cherryInvite;if(!guest?.seated||guest.figure.parent.isDisposed())return;
+  const opts=root.VoidCherryByte.apartmentOptions(guest.settings),now=performance.now(),pick=stage.endsWith('-pick'),ambient=stage==='social';
+  const timer=pick?'nextPick':'nextSocial';
+  if((pick||ambient)&&(now<(guest[timer]||0)||Math.random()*100>=(pick?opts.jealousy:opts.curiosity)))return;
+  if(pick||ambient)guest[timer]=now+opts.cooldown*1000;
+  const host=pick?stage.split('-')[0]:run.host;
+  async function say(key){const line=root.VoidCherryByte.roomLine(guest,key);if(!line)return;
+   guest.focus=line.speaker==='cherry-byte'?host:line.speaker;
+   const node=line.speaker==='cherry-byte'?guest.figure.parent:run.cast.get(line.speaker)?.parent;
+   if(node)await hearGuest(run,line,node);
+  }
+  await say(stage);
+  if(stage==='gadgets'||pick){
+   const friend=pick?(host==='sugar'?'spice':'sugar'):(Math.random()<.5?'sugar':'spice');
+   const head=joint(guest.figure,'head'),scene=guest.figure.parent.getScene(),began=performance.now();
+   const mouth=pick&&opts.expressions&&guest.figure.parent.getChildMeshes().map(m=>m.morphTargetManager?.getTargetByName('visemeU')).find(Boolean);
+   // A small seated nod or head tilt and a brief pout while listening to the reply.
+   let delta=null;
+   const clear=()=>{if(delta&&head?.rotationQuaternion)head.rotationQuaternion.multiplyInPlace(delta.conjugate());delta=null;};
+   const before=scene.onBeforeAnimationsObservable.add(clear,-1,true);
+   const after=scene.onAfterAnimationsObservable.add(()=>{const t=(performance.now()-began)/1000;
+    if(mouth)mouth.influence=.14*Math.max(0,Math.sin(Math.PI*Math.min(1,t/1.25)));
+    if(opts.gestures&&head?.rotationQuaternion){delta=B().Quaternion.RotationYawPitchRoll(0,.055*Math.sin(t*4),pick?.075*Math.sin(Math.min(1,t)*Math.PI):0);head.rotationQuaternion.multiplyInPlace(delta);}
+   });
+   try{await say(pick?friend+'-reply':'gadgets-'+friend);}
+   finally{scene.onBeforeAnimationsObservable.remove(before);scene.onAfterAnimationsObservable.remove(after);clear();if(mouth)mouth.influence=0;}
+  }
+  guest.focus=null;
+ }
  async function walkCast(run,destinations,visit,followPlayer=false){
   const figures=[...run.cast.values()],location=walkingLocation;
+  if(visit&&location.part==='hall'&&run.cherryInvite?.figure){
+   figures.push(run.cherryInvite.figure);const last=destinations.at(-1);
+   destinations=[...destinations,root.VoidNPCEscort.freeSpot({x:last.x+.95,z:last.z},location.solids,.38)];
+  }
   const plans=figures.map((figure,index)=>{
    const start=figure.parent.position,target=destinations[index];
    const route=root.VoidNPCEscort.gridRoute(start,target,location.solids,{radius:.32,grid:.5,pad:visit&&location.area==='street'?32:14});
@@ -879,16 +947,11 @@
    return {figure,route,index:0,clip:null,delay:spice ? .48 : 0,pace,phase:spice ? .43 : 0};
   });
   let last=performance.now(),waiting=false,nextReminder=0,lastTarget=followPlayer?{x:walker.x,z:walker.z}:null;
-  const guest=visit&&location.planet==='low-quay'&&!run.cherryChecked?await cherryGuest(run):null;
-  if(visit&&location.planet==='low-quay')run.cherryChecked=true;
-  async function hearGuest(line,actor){
-   run.signal.throwIfAborted();announce((line.speaker==='cherry-byte'?'Cherry Byte':run.cast.get(line.speaker)?.name||line.speaker)+' · '+line.text);
-   const bus=root.VoidAudio?.bus('voice');if(!bus||!root.VoidVoiceClips?.has(line.speaker,line.text)){await delay(Math.max(1500,line.text.length*48),run.signal);return;}
-   const out=root.VoidAudio.worldOutput?.(bus.node,actor),cancel=()=>root.VoidVoiceClips.cancel();run.signal.addEventListener('abort',cancel,{once:true});
-   try{await root.VoidVoiceClips.speak({characterId:line.speaker,text:line.text,actor,bus:out?.node||bus.node});}finally{run.signal.removeEventListener('abort',cancel);out?.dispose();}
-  }
+  let guest=null;
+  const street=visit&&location.planet==='low-quay'&&!run.cherryChecked;
+  const starts=street&&figures.map(f=>f.parent.position.clone());
   let reminders=[];
-  while(plans.some(plan=>plan.index<plan.route.length)||run.cherryPreview&&guest?.approaching){
+  while(plans.some(plan=>plan.index<plan.route.length)||guest?.approaching){
    run.signal.throwIfAborted();
    if(walkingLocation!==location)throw new DOMException('Left the walking route','AbortError');
    if(location.part==='hall'&&run.castTransition&&mode==='preparing'){await delay(25,run.signal);continue;}
@@ -903,7 +966,10 @@
     }
     lastTarget={x:walker.x,z:walker.z};
    }
-   if(guest)await guest.tick(dt,async()=>await prompt(run,'Invite Cherry Byte along?',['Invite Cherry','Maybe another time'])==='Invite Cherry',hearGuest);
+   if(street&&!run.cherryChecked&&(run.graph.id!=='street-tacos'||figures.every((f,i)=>Math.hypot(f.parent.position.x-starts[i].x,f.parent.position.z-starts[i].z)>=.6))){
+    run.cherryChecked=true;guest=await cherryGuest(run);
+   }
+   if(guest)await guest.tick(dt,async()=>await prompt(run,'Invite Cherry Byte along?',['Invite Cherry','Maybe another time'])==='Invite Cherry',(line,actor)=>hearGuest(run,line,actor));
    if(visit){
     const gap=Math.max(...figures.map(({parent})=>Math.hypot(parent.position.x-walker.x,parent.position.z-walker.z)));
     waiting=gap>(waiting?visit.resumeDistance:visit.waitDistance);
@@ -967,11 +1033,11 @@
    stop(true);run.signal.throwIfAborted();
   }
   run.castTransition=true;
-  function clearCast(){for(const {parent} of run.cast.values()){run.owned.delete(parent);parent.dispose();}}
-  let prepared=null;
-  run.prepareVisitRoom=async def=>{
-   if(prepared===def)return;
-   if(def.part==='hall'?def.street!==door.id:def.part!=='flat'||def.inst!==inst.key)return;
+  function clearCast(){for(const {parent} of run.cast.values()){run.owned.delete(parent);parent.dispose();}
+   const guest=run.cherryInvite;if(guest?.figure){run.owned.delete(guest.figure.parent);guest.figure.parent.dispose();guest.figure=null;}
+  }
+  let preparing,preparation;
+  async function prepareRoom(def){
    clearCast();
    const spawn=def.spawn;
    const positions=def.part==='hall'?offsets.map((_,i)=>({x:spawn[0]+1.3+i*.95,z:spawn[2]-.35,yaw:Math.PI/2})):
@@ -980,7 +1046,12 @@
      return {...p,yaw:Math.atan2(spawn[0]-p.x,spawn[2]-p.z)};
     });
    await spawnCast(run,positions);
-   prepared=def;
+   if(run.cherryInvite)await prepareCherryGuest(run,def);
+  }
+  run.prepareVisitRoom=def=>{
+   if(def.part==='hall'?def.street!==door.id:def.part!=='flat'||def.inst!==inst.key)return;
+   if(preparing!==def){preparing=def;preparation=prepareRoom(def);}
+   return preparation;
   };
   await A.enterHall(door,[...occupied,inst]);
   run.signal.throwIfAborted();
@@ -1003,6 +1074,7 @@
   run.castRoom=walkingLocation;run.castTransition=false;
   await run.prepareVisitRoom(walkingLocation);
   run.prepareVisitRoom=null;
+  if(run.cherryInvite){await roomExchange(run,'arrival');await roomExchange(run,'gadgets');}
  }
  async function attachBedMotions(run,figure,role){
   if(figure.bedMotions)return;
@@ -1175,7 +1247,7 @@
    }
    const away=root.VoidNPCEscort.freeSpot({x:edge[0]-1,z:edge[2]-1},walkingLocation.solids,.35);
    await walkCast(run,[...run.cast.values()].map(f=>f===host?away:f.parent.position.clone()));
-   run.host=other;onBed=false;
+   run.host=other;onBed=false;await roomExchange(run,other+'-pick');
    await lines(run,'visit-switch','visit-switch',run.signal,announce,root.VoidChanceEncounter.castExchange(run.graph,{exchanges:settings.hosts[other]}));
   }
  }
@@ -1390,6 +1462,10 @@
    if(node.gathering&&await castGathering(run,node.gathering)===false)return;
    const rows=root.VoidChanceEncounter.castExchange(run.graph,node);
    await lines(run,node.id,node.id,run.signal,announce,rows);
+   if(run.cherryInvite?.seated){
+    if(node.host)await roomExchange(run,node.host+'-pick');
+    else if(!node.visit&&!node.gathering)await roomExchange(run,'social');
+   }
    return;
   }
   const nearby=()=>typeof walker!=='undefined'&&walker&&Math.hypot(actor.parent.position.x-walker.x,actor.parent.position.z-walker.z)<=2.75;
@@ -1468,6 +1544,7 @@
     }else throw Error('Choose a supported animation action for '+node.name+'.');
    }
    if(node.kind==='end'){
+    if(run.cherryInvite?.seated)await roomExchange(run,'farewell');
     if(run.graph.id==='dropped-cardkey'&&run.entered){
      run.ending=node.id;run.node={...node,name:'Leave the apartment'};
      root.dispatchEvent(new Event('void-encounter-journal'));

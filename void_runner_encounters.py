@@ -234,6 +234,11 @@ def validate(graph):
         graph = upgrade_cherry(graph)
         seed = cast_seed('cherry-byte')
         parents, muted = graph.get('parents'), graph.get('mutedLines')
+        room = graph.get('apartment', {})
+        if (not isinstance(room, dict) or any(type(room.get(k, True)) is not bool for k in ('enabled', 'expressions', 'gestures'))
+                or not _int(room.get('seat', 0), 0, 1) or room.get('familiarity', 'everyone') not in ('everyone', 'new', 'returning')
+                or any(not _num(room.get(k, 0), 0, maximum) for k, maximum in [('jealousy', 100), ('curiosity', 100), ('cooldown', 3600)])):
+            raise DraftError('Check the apartment seat, familiarity and reaction settings.')
         conditions = graph.get('conditions')
         pools = json.loads((Path(__file__).parent / 'void-runner/cherry-dialogue.json').read_text(encoding='utf-8'))
         ids = {line['id'] for pool in pools for line in pool['lines']}

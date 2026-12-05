@@ -18,7 +18,16 @@
   return published!==null&&published?.enabled!==false&&!!pairs[id]&&(!published||published.parents.includes(id))&&
    range<=(published?.conditions.radius??defaults.distance)&&random()*100<(published?.conditions.chance??defaults.chance);
  }
- const api={defaults,stops,roll,configure};
+ function apartmentOptions(graph){return root.VoidChanceEncounter.cherryApartmentOptions(graph);}
+ function apartmentLine(groups,stage,graph,history,returning,random=Math.random){
+  const pool=groups?.find(g=>g.stage==='apartment-'+stage)?.lines||[];
+  const allowed=pool.filter(l=>!graph?.mutedLines?.includes(l.id)&&(!l.firstMeeting||!returning));
+  if(!allowed.length)return;
+  const oldest=Math.min(...allowed.map(l=>history.lastIndexOf(l.id)));
+  const choices=allowed.filter(l=>history.lastIndexOf(l.id)===oldest);
+  const l=choices[Math.floor(random()*choices.length)];history.push(l.id);if(history.length>8)history.shift();return l;
+ }
+ const api={defaults,stops,roll,configure,apartmentOptions,apartmentLine};
  if(typeof module==='object'&&module.exports){module.exports=api;return;}
  root.VoidCherryByte=api;
  const id='cherry-byte',asset='crowd:npc-cherry-byte';
@@ -39,7 +48,7 @@
    apiState.node.position.set(pos.x,c.Y+court.heightAt(pos.x,pos.z),pos.z);motion(true);return true;}
   function tell(line){if(!line)return;announce('Cherry Byte · '+line.text);root.VoidAudio?.speakNearby(id,line.text,apiState.node,walker);}
   function near(){return mode==='walking'&&!speech&&!root.VoidEncounterGame?.active&&!root.VoidPersonalDevice?.isOpen&&!root.VoidAudio?.voiceStatus?.active;}
-  function talk(){if(!near())return;interestUntil=0;nextInterest=(previous||0)+cfg('cooldown');motion(false);const menu=stage=>{const line=choose(stage);if(!line)return;
+  function talk(){if(!near())return;if(!state.story.flags.cherryMetPlayer){state.story.flags.cherryMetPlayer=true;save();}interestUntil=0;nextInterest=(previous||0)+cfg('cooldown');motion(false);const menu=stage=>{const line=choose(stage);if(!line)return;
    talkChoice([{who:id,text:line.text,actor:apiState.node}],[{label:'Why were you looking at me?',run:()=>menu('social-looking')},{label:'Tell me about Low Quay',run:()=>menu('social-chat')},{label:'Goodbye',leave:true,run:resumeWalking}],'Cherry Byte',{menu:true,cancel:resumeWalking});};menu('social-greeting');}
   apiState.tick=function(time,me){
    if(!me||typeof walkingLocation==='undefined'||!walkingLocation)return;
@@ -67,37 +76,43 @@
    lookAt=null;if(time>=ready){ready=time+2;if(!go(goal))index=(index+1)%stopsList.length;}
   };
   apiState.canJoin=function(run,settings){
+   if(run.graph.id==='street-tacos'){
+    const opts=apartmentOptions(settings),met=!!state.story.flags.cherryMetPlayer;
+    if(!opts.enabled||opts.familiarity==='new'&&met||opts.familiarity==='returning'&&!met)return false;
+   }
    const first=run.cast.get(pairs[run.graph.id]?.[0]);
    return !!(groups&&first&&apiState.node&&settings?.enabled&&settings.parents.includes(run.graph.id)&&distance(pos,first.parent.position)<=settings.conditions.radius);
   };
   apiState.begin=function(run,settings,preview,opening){
    const ids=pairs[run.graph.id],first=ids&&run.cast.get(ids[0]);
    if(!groups||!first||!apiState.node||!settings)return;
-   if(preview){
-    const at=root.VoidNPCEscort.freeSpot({x:first.parent.position.x+1.2,z:first.parent.position.z},walkingLocation.solids,.38);
-    pos.x=at.x;pos.z=at.z;apiState.node.position.set(pos.x,c.Y+court.heightAt(pos.x,pos.z),pos.z);
-   }
+   // Hosted previews use the same walk-up as regular encounters.
    if(!go(first.parent.position))return;let age=0,next=0,arrived=false,joined=false;
    const group=run.graph.id==='street-tacos'?'tacos':'buns';
    const session={get approaching(){return !arrived&&subject===session;},async tick(dt,ask,say){if(subject!==session)return;
     age+=dt;const target=first.parent.position,d=distance(pos,target);
-    if(!preview&&(!joined&&age>settings.approachSeconds||d>settings.conditions.radius)){session.stop();return;}
+    if(!preview&&(!arrived&&(age>settings.approachSeconds||d>settings.conditions.radius))){session.stop();return;}
     if(d>2.1){if(age>=next){next=age+.8;if(!go(target)){session.stop();return;}}step(dt,joined?1.9:2.3);return;}
     motion(false);lookAt=target;turn(target,dt);if(arrived)return;arrived=true;
     const speak=async(stage,actor)=>{const l=choose(stage,settings);if(l)await say(l,actor);};
+    const returning=!!state.story.flags.cherryMetPlayer;
     await opening(apiState.node);
+    if(!run.private){state.story.flags.cherryMetPlayer=true;save();}
     run.signal.throwIfAborted();
     for(const [i,who] of ids.entries()){const label=group==='tacos'?who:(i?'second':'first')+'-male-npc',accept=Math.random()<.75;
      await speak(group+'-cherry-byte-speaking-to-'+(group==='tacos'?label:'the-'+label),apiState.node);
      await speak(group+'-'+label+'-responds-'+(accept?'positively':'negatively'),run.cast.get(who).parent);if(!accept){await speak('social-player-or-another-npc-declines',apiState.node);session.stop();return;}}
     await speak('social-cherry-byte-asks-the-player',apiState.node);
     joined=await ask();await speak(joined?'social-player-accepts':'social-player-or-another-npc-declines',apiState.node);
-    if(!joined){session.stop();return;}await speak('social-group-walk',apiState.node);
+    if(!joined){session.stop();return;}
+    if(group==='tacos'&&apartmentOptions(settings).enabled)run.cherryInvite={settings,returning,history:[]};
+    await speak('social-group-walk',apiState.node);
    },stop(){if(subject===session){subject=null;route=[];lookAt=null;motion(false);}run.signal.removeEventListener('abort',session.stop);}};
    subject=session;run.signal.addEventListener('abort',session.stop,{once:true});return session;};
   apiState.ready=()=>!!groups&&!!apiState.node;
   apiState.talk=talk;apiState.dispose=()=>{subject?.stop();apiState.node?.dispose();if(api.live===apiState)api.live=null;};return api.live=apiState;
  }
  api.create=create;
+ api.roomLine=(visit,stage)=>apartmentLine(groups,stage,visit.settings,visit.history,visit.returning);
  const init=setInterval(()=>{if(!root.VoidInteractions||!root.VoidVoiceClips?.cherryLines)return;clearInterval(init);root.VoidInteractions.register(id,()=>api.live?.talk());root.VoidVoiceClips.cherryLines.then(v=>{groups=v;});},150);
 })(globalThis);

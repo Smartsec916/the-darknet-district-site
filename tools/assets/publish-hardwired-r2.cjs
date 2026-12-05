@@ -1,10 +1,10 @@
-const { execFileSync } = require('node:child_process');
+const execFile = require('node:util').promisify(require('node:child_process').execFile);
 const crypto = require('node:crypto');
 const fs = require('node:fs/promises');
 const path = require('node:path');
 
 
-const origin = 'https://thedarknetdistrict.com';
+const {cherryVoice,publicType,verify} = require('./game-asset-policy.cjs');
 const hash = data => crypto.createHash('sha256').update(data).digest('hex');
 
 async function publish() {
@@ -14,16 +14,19 @@ async function publish() {
   }
   const manifest = JSON.parse(await fs.readFile('_site/void-runner/asset-manifest.json', 'utf8'));
   const mapped=require('../../void-runner/asset-manifest.json');
-  for(const [file,entry] of Object.entries(manifest)){
-    if(Object.hasOwn(mapped,file))continue;
-    if(!/^void-runner\/(?:[a-z0-9_-]+\/)*[a-z0-9_.-]+\.(?:vrpak|vrtex)$/i.test(file))throw Error('Unexpected staged pack path: '+file);
+  const pending=Object.entries(manifest).filter(([file])=>!Object.hasOwn(mapped,file));
+  async function worker(){for(const [file,entry] of queue){
+    if(!cherryVoice.test(file) && !/^void-runner\/(?:[a-z0-9_-]+\/)*[a-z0-9_.-]+\.(?:vrpak|vrtex)$/i.test(file))throw Error('Unexpected staged pack path: '+file);
     await publishFile(file,entry);
-  }
+  }}
+  const queue=pending.values();
+  await Promise.all(Array.from({length:4},worker));
   async function publishFile(file,entry){
   const name=path.posix.basename(file),staged = path.join(HARDWIRED_R2_STAGE, file);
   const data = await fs.readFile(staged);
   const digest = hash(data);
-  if (data.toString('ascii', 0, 4) !== 'VRPE' || entry?.size !== data.length ||
+  const voice=cherryVoice.test(file);
+  if ((!voice && data.toString('ascii', 0, 4) !== 'VRPE') || entry?.size !== data.length ||
       entry.sha256 !== digest || entry.key !== 'sha256/' + digest + '/' + name) {
     throw Error('Invalid sealed model or manifest entry');
   }
@@ -33,21 +36,15 @@ async function publish() {
   const object = ['--bucket', 'darknet-district-assets', '--key', entry.key];
   const options = { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] };
   try {
-    execFileSync('aws', [...args, 'head-object', ...object], options);
+    await execFile('aws', [...args, 'head-object', ...object], options);
   } catch (error) {
     if (!/\(404\)|\(NoSuchKey\)|\(NotFound\)/.test(error.stderr || '')) throw error;
-    execFileSync('aws', [...args, 'put-object', ...object, '--body', staged,
-      '--content-type', 'application/octet-stream', '--cache-control', 'public, max-age=31536000, immutable'], options);
+    await execFile('aws', [...args, 'put-object', ...object, '--body', staged,
+      '--content-type', voice ? publicType(file) : 'application/octet-stream', '--cache-control', 'public, max-age=31536000, immutable'], options);
   }
 
-  const response = await fetch('https://assets.thedarknetdistrict.com/' + entry.key, {
-    headers: { Origin: origin }, redirect: 'error', signal: AbortSignal.timeout(120000)
-  });
-  const cors = response.headers.get('access-control-allow-origin');
-  if (!response.ok || !['*', origin].includes(cors) || hash(Buffer.from(await response.arrayBuffer())) !== digest) {
-    throw Error('Public R2 asset or CORS check failed');
-  }
-  console.log('Verified ' + data.length + ' sealed bytes on Cloudflare R2');
+  await verify(file,entry);
+  console.log('Verified '+file+' on Cloudflare R2');
   }
 }
 

@@ -976,5 +976,551 @@
         "text": "One Fully Loaded Taco, please."
       }
     ]
+  },
+  {
+    "stage": "apartment-arrival",
+    "speaker": "cherry-byte",
+    "lines": [
+      {
+        "id": "cherry-apartment-arrival-1",
+        "speaker": "cherry-byte",
+        "text": "Okay, I'm already excited! You two always meet the cutest people."
+      },
+      {
+        "id": "cherry-apartment-arrival-2",
+        "speaker": "cherry-byte",
+        "text": "I'm so glad you let me tag along!"
+      },
+      {
+        "id": "cherry-apartment-arrival-3",
+        "speaker": "cherry-byte",
+        "text": "Sugar, Spice, where have you been hiding this cutie?"
+      },
+      {
+        "id": "cherry-apartment-arrival-4",
+        "speaker": "cherry-byte",
+        "text": "I knew following you two was a good decision!"
+      },
+      {
+        "id": "cherry-apartment-arrival-5",
+        "speaker": "cherry-byte",
+        "text": "I was having such a boring evening. This is so much better!"
+      },
+      {
+        "id": "cherry-apartment-arrival-6",
+        "speaker": "cherry-byte",
+        "text": "We only just met, and you're already making my evening more interesting.",
+        "firstMeeting": true
+      },
+      {
+        "id": "cherry-apartment-arrival-7",
+        "speaker": "cherry-byte",
+        "text": "Oh, I'm so glad I ran into you three!"
+      },
+      {
+        "id": "cherry-apartment-arrival-8",
+        "speaker": "cherry-byte",
+        "text": "New company, familiar friends, and absolutely no plans for tomorrow. Perfect!"
+      },
+      {
+        "id": "cherry-apartment-arrival-9",
+        "speaker": "cherry-byte",
+        "text": "Okay, where am I sitting? I want to be part of the conversation."
+      },
+      {
+        "id": "cherry-apartment-arrival-10",
+        "speaker": "cherry-byte",
+        "text": "Sugar, Spice, you seriously need to invite me over more often."
+      },
+      {
+        "id": "cherry-apartment-arrival-11",
+        "speaker": "cherry-byte",
+        "text": "I've officially abandoned all my other plans."
+      },
+      {
+        "id": "cherry-apartment-arrival-12",
+        "speaker": "cherry-byte",
+        "text": "I'm probably a little too excited about this. Whatever!"
+      }
+    ]
+  },
+  {
+    "stage": "apartment-gadgets",
+    "speaker": "cherry-byte",
+    "lines": [
+      {
+        "id": "cherry-apartment-gadgets-1",
+        "speaker": "cherry-byte",
+        "text": "Oh, and I brought my toys. Like always!"
+      },
+      {
+        "id": "cherry-apartment-gadgets-2",
+        "speaker": "cherry-byte",
+        "text": "You know me. I never leave home without my little collection."
+      },
+      {
+        "id": "cherry-apartment-gadgets-3",
+        "speaker": "cherry-byte",
+        "text": "I've got my usual bag of goodies!"
+      },
+      {
+        "id": "cherry-apartment-gadgets-4",
+        "speaker": "cherry-byte",
+        "text": "Sugar, you'll never guess what new gadget I picked up."
+      },
+      {
+        "id": "cherry-apartment-gadgets-5",
+        "speaker": "cherry-byte",
+        "text": "Of course I brought my toys. When have I ever been unprepared?"
+      },
+      {
+        "id": "cherry-apartment-gadgets-6",
+        "speaker": "cherry-byte",
+        "text": "I might have gone shopping again. Don't judge me."
+      },
+      {
+        "id": "cherry-apartment-gadgets-7",
+        "speaker": "cherry-byte",
+        "text": "I've got a few new things to show you two."
+      },
+      {
+        "id": "cherry-apartment-gadgets-8",
+        "speaker": "cherry-byte",
+        "text": "My inventory is considerably more interesting than most people's."
+      }
+    ]
+  },
+  {
+    "stage": "apartment-gadgets-sugar",
+    "speaker": "sugar",
+    "lines": [
+      {
+        "id": "cherry-apartment-gadgets-sugar-1",
+        "speaker": "sugar",
+        "text": "Of course you did, Cherry."
+      },
+      {
+        "id": "cherry-apartment-gadgets-sugar-2",
+        "speaker": "sugar",
+        "text": "She takes that bag everywhere. You'll get used to it."
+      },
+      {
+        "id": "cherry-apartment-gadgets-sugar-3",
+        "speaker": "sugar",
+        "text": "Aww, did you buy something new again?"
+      },
+      {
+        "id": "cherry-apartment-gadgets-sugar-4",
+        "speaker": "sugar",
+        "text": "Cherry, your shopping habits are getting ridiculous."
+      },
+      {
+        "id": "cherry-apartment-gadgets-sugar-5",
+        "speaker": "sugar",
+        "text": "I'm almost afraid to ask what you've bought this time."
+      }
+    ]
+  },
+  {
+    "stage": "apartment-gadgets-spice",
+    "speaker": "spice",
+    "lines": [
+      {
+        "id": "cherry-apartment-gadgets-spice-1",
+        "speaker": "spice",
+        "text": "Naturally. It wouldn't be Cherry without the accessories."
+      },
+      {
+        "id": "cherry-apartment-gadgets-spice-2",
+        "speaker": "spice",
+        "text": "How much did you spend this time?"
+      },
+      {
+        "id": "cherry-apartment-gadgets-spice-3",
+        "speaker": "spice",
+        "text": "Your inventory needs its own apartment."
+      },
+      {
+        "id": "cherry-apartment-gadgets-spice-4",
+        "speaker": "spice",
+        "text": "Please tell me you didn't buy another questionable gadget from Patch."
+      },
+      {
+        "id": "cherry-apartment-gadgets-spice-5",
+        "speaker": "spice",
+        "text": "And people wonder why we call you a walking entertainment system."
+      }
+    ]
+  },
+  {
+    "stage": "apartment-sugar-pick",
+    "speaker": "cherry-byte",
+    "lines": [
+      {
+        "id": "cherry-apartment-sugar-pick-1",
+        "speaker": "cherry-byte",
+        "text": "Sugar gets all the attention. Honestly, it's a conspiracy."
+      },
+      {
+        "id": "cherry-apartment-sugar-pick-2",
+        "speaker": "cherry-byte",
+        "text": "Of course you picked Sugar. She's ridiculously charming."
+      },
+      {
+        "id": "cherry-apartment-sugar-pick-3",
+        "speaker": "cherry-byte",
+        "text": "Oh, come on! I wore my favorite outfit and everything."
+      },
+      {
+        "id": "cherry-apartment-sugar-pick-4",
+        "speaker": "cherry-byte",
+        "text": "Sugar, you better appreciate how lucky you are."
+      },
+      {
+        "id": "cherry-apartment-sugar-pick-5",
+        "speaker": "cherry-byte",
+        "text": "I'm not jealous. I'm experiencing a temporary shortage of attention."
+      },
+      {
+        "id": "cherry-apartment-sugar-pick-6",
+        "speaker": "cherry-byte",
+        "text": "Fine, Sugar wins this round."
+      },
+      {
+        "id": "cherry-apartment-sugar-pick-7",
+        "speaker": "cherry-byte",
+        "text": "You two are adorable. It's extremely inconvenient for my ego."
+      },
+      {
+        "id": "cherry-apartment-sugar-pick-8",
+        "speaker": "cherry-byte",
+        "text": "I knew Sugar was going to be my competition."
+      },
+      {
+        "id": "cherry-apartment-sugar-pick-9",
+        "speaker": "cherry-byte",
+        "text": "How am I supposed to compete with that adorable smile?"
+      },
+      {
+        "id": "cherry-apartment-sugar-pick-10",
+        "speaker": "cherry-byte",
+        "text": "Sugar, stop being so charming. Some of us are struggling here."
+      },
+      {
+        "id": "cherry-apartment-sugar-pick-11",
+        "speaker": "cherry-byte",
+        "text": "I'm happy for you. Incredibly, dramatically jealous, but happy."
+      },
+      {
+        "id": "cherry-apartment-sugar-pick-12",
+        "speaker": "cherry-byte",
+        "text": "Apparently, I need to upgrade my flirting firmware."
+      }
+    ]
+  },
+  {
+    "stage": "apartment-spice-pick",
+    "speaker": "cherry-byte",
+    "lines": [
+      {
+        "id": "cherry-apartment-spice-pick-1",
+        "speaker": "cherry-byte",
+        "text": "Spice? Oh, this should be entertaining."
+      },
+      {
+        "id": "cherry-apartment-spice-pick-2",
+        "speaker": "cherry-byte",
+        "text": "Well, someone's got adventurous taste."
+      },
+      {
+        "id": "cherry-apartment-spice-pick-3",
+        "speaker": "cherry-byte",
+        "text": "Spice, try not to look too pleased with yourself."
+      },
+      {
+        "id": "cherry-apartment-spice-pick-4",
+        "speaker": "cherry-byte",
+        "text": "Ugh, that smug little smile. I know exactly what you're thinking."
+      },
+      {
+        "id": "cherry-apartment-spice-pick-5",
+        "speaker": "cherry-byte",
+        "text": "I'm beginning to understand why Sugar complains about you."
+      },
+      {
+        "id": "cherry-apartment-spice-pick-6",
+        "speaker": "cherry-byte",
+        "text": "Fine. I'll just sit here being tragically underappreciated."
+      },
+      {
+        "id": "cherry-apartment-spice-pick-7",
+        "speaker": "cherry-byte",
+        "text": "Spice wins again. Somebody needs to investigate these results."
+      },
+      {
+        "id": "cherry-apartment-spice-pick-8",
+        "speaker": "cherry-byte",
+        "text": "Oh, you're going to be absolutely unbearable about this later."
+      },
+      {
+        "id": "cherry-apartment-spice-pick-9",
+        "speaker": "cherry-byte",
+        "text": "Spice, your ego really didn't need another upgrade."
+      },
+      {
+        "id": "cherry-apartment-spice-pick-10",
+        "speaker": "cherry-byte",
+        "text": "I should've known you'd steal the spotlight."
+      },
+      {
+        "id": "cherry-apartment-spice-pick-11",
+        "speaker": "cherry-byte",
+        "text": "I'm beginning to think I need a better marketing strategy."
+      },
+      {
+        "id": "cherry-apartment-spice-pick-12",
+        "speaker": "cherry-byte",
+        "text": "Okay, I'll admit it. You two look pretty cute together."
+      }
+    ]
+  },
+  {
+    "stage": "apartment-social",
+    "speaker": "cherry-byte",
+    "lines": [
+      {
+        "id": "cherry-apartment-social-1",
+        "speaker": "cherry-byte",
+        "text": "I'm having entirely too much fun with you people."
+      },
+      {
+        "id": "cherry-apartment-social-2",
+        "speaker": "cherry-byte",
+        "text": "Can we make these little get-togethers a regular thing?"
+      },
+      {
+        "id": "cherry-apartment-social-3",
+        "speaker": "cherry-byte",
+        "text": "You three are terrible influences. I absolutely adore it."
+      },
+      {
+        "id": "cherry-apartment-social-4",
+        "speaker": "cherry-byte",
+        "text": "I refuse to be the least entertaining person in this apartment."
+      },
+      {
+        "id": "cherry-apartment-social-5",
+        "speaker": "cherry-byte",
+        "text": "Someone pay attention to me before I start telling embarrassing stories."
+      },
+      {
+        "id": "cherry-apartment-social-6",
+        "speaker": "cherry-byte",
+        "text": "I love how unpredictable this evening has become."
+      },
+      {
+        "id": "cherry-apartment-social-7",
+        "speaker": "cherry-byte",
+        "text": "I'm so glad I decided to tag along."
+      },
+      {
+        "id": "cherry-apartment-social-8",
+        "speaker": "cherry-byte",
+        "text": "This is infinitely better than wandering around Low Quay alone."
+      },
+      {
+        "id": "cherry-apartment-social-9",
+        "speaker": "cherry-byte",
+        "text": "I'm trying very hard to contain my enthusiasm. It's not working."
+      },
+      {
+        "id": "cherry-apartment-social-10",
+        "speaker": "cherry-byte",
+        "text": "Don't mind me. I'm enjoying the company."
+      },
+      {
+        "id": "cherry-apartment-social-11",
+        "speaker": "cherry-byte",
+        "text": "I have approximately a thousand questions."
+      },
+      {
+        "id": "cherry-apartment-social-12",
+        "speaker": "cherry-byte",
+        "text": "You people are dangerously entertaining."
+      },
+      {
+        "id": "cherry-apartment-social-13",
+        "speaker": "cherry-byte",
+        "text": "Can you tell I'm excited? I'm being incredibly subtle about it."
+      },
+      {
+        "id": "cherry-apartment-social-14",
+        "speaker": "cherry-byte",
+        "text": "I think I've found my new favorite company."
+      }
+    ]
+  },
+  {
+    "stage": "apartment-sugar-reply",
+    "speaker": "sugar",
+    "lines": [
+      {
+        "id": "cherry-apartment-sugar-reply-1",
+        "speaker": "sugar",
+        "text": "Aww, Cherry. You're adorable when you're jealous."
+      },
+      {
+        "id": "cherry-apartment-sugar-reply-2",
+        "speaker": "sugar",
+        "text": "Sweetheart, not everything is a competition."
+      },
+      {
+        "id": "cherry-apartment-sugar-reply-3",
+        "speaker": "sugar",
+        "text": "You really can't stand being ignored, can you?"
+      },
+      {
+        "id": "cherry-apartment-sugar-reply-4",
+        "speaker": "sugar",
+        "text": "We haven't forgotten about you, silly."
+      },
+      {
+        "id": "cherry-apartment-sugar-reply-5",
+        "speaker": "sugar",
+        "text": "Cherry, behave yourself. Or at least pretend to."
+      },
+      {
+        "id": "cherry-apartment-sugar-reply-6",
+        "speaker": "sugar",
+        "text": "You're going to survive a little less attention."
+      },
+      {
+        "id": "cherry-apartment-sugar-reply-7",
+        "speaker": "sugar",
+        "text": "Oh, look at that face. She's pouting again."
+      },
+      {
+        "id": "cherry-apartment-sugar-reply-8",
+        "speaker": "sugar",
+        "text": "This is why we love you, Cherry."
+      },
+      {
+        "id": "cherry-apartment-sugar-reply-9",
+        "speaker": "sugar",
+        "text": "You're such a little drama queen."
+      },
+      {
+        "id": "cherry-apartment-sugar-reply-10",
+        "speaker": "sugar",
+        "text": "Relax, sweetheart. We're all friends here."
+      }
+    ]
+  },
+  {
+    "stage": "apartment-spice-reply",
+    "speaker": "spice",
+    "lines": [
+      {
+        "id": "cherry-apartment-spice-reply-1",
+        "speaker": "spice",
+        "text": "Your dramatic suffering has been officially noted."
+      },
+      {
+        "id": "cherry-apartment-spice-reply-2",
+        "speaker": "spice",
+        "text": "Would somebody give Cherry a trophy for being the center of attention?"
+      },
+      {
+        "id": "cherry-apartment-spice-reply-3",
+        "speaker": "spice",
+        "text": "You're practically vibrating with jealousy."
+      },
+      {
+        "id": "cherry-apartment-spice-reply-4",
+        "speaker": "spice",
+        "text": "And this is why we can't take you anywhere."
+      },
+      {
+        "id": "cherry-apartment-spice-reply-5",
+        "speaker": "spice",
+        "text": "Relax, Cherry. You're still our favorite little disaster."
+      },
+      {
+        "id": "cherry-apartment-spice-reply-6",
+        "speaker": "spice",
+        "text": "Oh no. Cherry isn't the center of the universe. Somebody alert The Function."
+      },
+      {
+        "id": "cherry-apartment-spice-reply-7",
+        "speaker": "spice",
+        "text": "Your jealousy levels are approaching critical."
+      },
+      {
+        "id": "cherry-apartment-spice-reply-8",
+        "speaker": "spice",
+        "text": "Should we install an attention meter on your device?"
+      },
+      {
+        "id": "cherry-apartment-spice-reply-9",
+        "speaker": "spice",
+        "text": "Congratulations, Cherry. You've made absolutely everything about yourself again."
+      },
+      {
+        "id": "cherry-apartment-spice-reply-10",
+        "speaker": "spice",
+        "text": "You're ridiculous. Entertaining, but ridiculous."
+      }
+    ]
+  },
+  {
+    "stage": "apartment-farewell",
+    "speaker": "cherry-byte",
+    "lines": [
+      {
+        "id": "cherry-apartment-farewell-1",
+        "speaker": "cherry-byte",
+        "text": "Aww, is the evening over already?"
+      },
+      {
+        "id": "cherry-apartment-farewell-2",
+        "speaker": "cherry-byte",
+        "text": "That was fun! Invite me again sometime."
+      },
+      {
+        "id": "cherry-apartment-farewell-3",
+        "speaker": "cherry-byte",
+        "text": "I'm definitely glad I ran into you."
+      },
+      {
+        "id": "cherry-apartment-farewell-4",
+        "speaker": "cherry-byte",
+        "text": "Sugar, Spice, don't forget about me next time!"
+      },
+      {
+        "id": "cherry-apartment-farewell-5",
+        "speaker": "cherry-byte",
+        "text": "Come find me around Low Quay sometime, gorgeous."
+      },
+      {
+        "id": "cherry-apartment-farewell-6",
+        "speaker": "cherry-byte",
+        "text": "Well, my evening turned out considerably better than expected."
+      },
+      {
+        "id": "cherry-apartment-farewell-7",
+        "speaker": "cherry-byte",
+        "text": "Next time, I'll bring something new from my collection."
+      },
+      {
+        "id": "cherry-apartment-farewell-8",
+        "speaker": "cherry-byte",
+        "text": "Don't be a stranger. I like interesting company."
+      },
+      {
+        "id": "cherry-apartment-farewell-9",
+        "speaker": "cherry-byte",
+        "text": "I'm already looking forward to another spontaneous adventure."
+      }
+    ]
   }
 ]

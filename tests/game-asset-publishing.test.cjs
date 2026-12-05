@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs'),os=require('node:os'),path=require('node:path'),crypto=require('node:crypto');
 const {describe,publish,register,unwrap} = require('../tools/assets/publish-game-asset.cjs');
 const {wrap,endpoint} = require('../tools/assets/authorize-game-upload.cjs');
-const {publicType,threshold,isGameAsset} = require('../tools/assets/game-asset-policy.cjs');
+const {publicType,threshold,isGameAsset,cherryVoice} = require('../tools/assets/game-asset-policy.cjs');
 const {offloadPack} = require('../tools/assets/build-pages.cjs');
 const {check,adoption} = require('../tools/assets/check-game-assets.cjs');
 
@@ -18,6 +18,16 @@ test('policy keeps old licensed packs on their present route and offloads new la
   assert(isGameAsset('hotel-headshots/assets/test.webp'));
   assert(!isGameAsset('docs/preview.webp'));
   assert.throws(()=>publicType('void-runner/../secrets.glb'));
+});
+test('Cherry recordings use the R2 audio route and her released model uses the sealed route',()=>{
+  const clips=require('../void-runner/cherry-dialogue.json').filter(group=>group.recorded!==false).flatMap(group=>group.lines);
+  assert(clips.length>0);
+  for(const line of clips){
+    const file='void-runner/assets/audio/voice/extra/cherry/'+line.id+'.mp3';
+    assert(cherryVoice.test(file));assert.equal(publicType(file),'audio/mpeg');
+  }
+  assert(!cherryVoice.test('void-runner/assets/audio/voice/extra/cherry/../secret.mp3'));
+  assert(offloadPack('void-runner/assets/models/crowd/npc-cherry-byte.vrpak',threshold));
 });
 test('only the requesting client can decrypt an upload ticket',()=>{
   const keys=crypto.generateKeyPairSync('rsa',{modulusLength:2048});
