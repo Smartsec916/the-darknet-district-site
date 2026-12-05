@@ -38,6 +38,7 @@
  function create(c,court){
   const stopsList=stops(court),start=stopsList[0],pos={x:start.x+2,z:start.z},apiState={node:null,orders:[],windows:new Set()};
   let route=[],index=0,ready=0,previous=null,pause=0,walking=null,animation=null,subject=null,interestUntil=0,nextInterest=0,lookAt=null,nextGesture=0,interaction=null;
+  let reserved=root.VoidAssets.instance(asset,c.parent);reserved?.setEnabled(false);
   function go(target){const path=root.VoidNPCEscort.gridRoute(pos,target,walkingLocation.solids,{radius:.38,grid:.5,pad:14});
    if(!path?.length||distance(path.at(-1),target)>.8)return false;route=path.slice();return true;}
   function turn(target,dt){const n=apiState.node;if(!n||!target)return;const diff=Math.atan2(target.x-pos.x,target.z-pos.z)-n.rotation.y;n.rotation.y+=Math.atan2(Math.sin(diff),Math.cos(diff))*Math.min(1,dt*6);}
@@ -55,7 +56,7 @@
   apiState.tick=function(time,me){
    if(!me||typeof walkingLocation==='undefined'||!walkingLocation)return;
    const dt=previous===null?0:Math.max(0,Math.min(.12,time-previous));previous=time;
-   if(!apiState.node){if(distance(pos,me)>70||time<ready)return;ready=time+2;const n=root.VoidAssets.instance(asset,c.parent);
+   if(!apiState.node){if(distance(pos,me)>70||time<ready)return;ready=time+2;const n=reserved||root.VoidAssets.instance(asset,c.parent);reserved=null;n?.setEnabled(true);
     if(!n)return;   // An unavailable model is retried on the next loading screen.
     apiState.node=n;motion(false);n.position.set(pos.x,c.Y,pos.z);n.metadata.character=id;n.metadata.displayName='Cherry Byte';root.VoidLipSync?.bind(n,id);
     root.VoidTeaDuo?.attachGaze(n,()=>lookAt?new root.BABYLON.Vector3(lookAt.x,n.getAbsolutePosition().y+1.6,lookAt.z):null);
@@ -112,7 +113,7 @@
    },stop(){if(subject===session){subject=null;route=[];lookAt=null;motion(false);}run.signal.removeEventListener('abort',session.stop);}};
    subject=session;run.signal.addEventListener('abort',session.stop,{once:true});return session;};
   apiState.ready=()=>!!groups&&!!apiState.node;
-  apiState.talk=talk;apiState.dispose=()=>{subject?.stop();apiState.node?.dispose();if(api.live===apiState)api.live=null;};return api.live=apiState;
+  apiState.talk=talk;apiState.dispose=()=>{reserved?.dispose();reserved=null;subject?.stop();apiState.node?.dispose();if(api.live===apiState)api.live=null;};return api.live=apiState;
  }
  api.create=create;
  api.roomLine=(visit,stage)=>apartmentLine(groups,stage,visit.settings,visit.history,visit.returning);
