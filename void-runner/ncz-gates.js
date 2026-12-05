@@ -12,7 +12,110 @@
  const base=typeof document!=='undefined'&&document.currentScript?new URL('.',document.currentScript.src):null;
  // A taxi post: where each stands is in ncz-quarters.js (STOPS[].post, CALL_POINTS).
  const TALL={function:15.5,east:15.5};   // (a gate's own `height` wins: the Far South Gate, shut, is 13.5 m)
- function build({B,scene,parent,quality,quarter,instance}){
+ // The mounted scene supplies actual enabled NPC nodes, not authored or off-scene positions.
+ // Occupancy can only keep an already open pedestrian door open; it never grants entry.
+ function mountedActorPosition(p){
+  const n=p?.node;if(!n||n.isDisposed?.()||n.isEnabled?.()!==true||p.esc?.st?.ride==='in-cab')return null;
+  const q=n.position;return Number.isFinite(q?.x)&&Number.isFinite(q?.z)?{x:q.x,z:q.z}:null;
+ }
+ function mountedActorPositions(people){
+  const positions=[];for(const p of people?.values?.()||[]){const q=mountedActorPosition(p);if(q)positions.push(q);}return positions;
+ }
+ // A sealed door alone does not prove that a mounted pedestrian has cleared the lane.
+ function mountedActorInLane(people,Q,quarter){return mountedActorPositions(people).some(p=>!!Q.laneAt(p,quarter));}
+ // Read-only exclusive mounted lane occupancy for a future NPC scanner transaction.
+ // The player and scanner controller still have to check doors, traffic and authority separately.
+ function mountedActorOwnsLane(people,Q,quarter,actor,identity,laneKey){
+  try{
+   if(!identity||typeof actor!=='string'||!actor||typeof laneKey!=='string'||!laneKey||!Q.valid(quarter)||typeof people?.get!=='function'||typeof people?.entries!=='function')return false;
+   const selected=people.get(actor),p=mountedActorPosition(selected);
+   if(selected?.node!==identity||!p||Q.laneAt(p,quarter)?.key!==laneKey)return false;
+   let found=false;
+   for(const [id,record] of people.entries()){
+    const pos=mountedActorPosition(record);
+    if(!pos||!Q.laneAt(pos,quarter))continue;
+    if(id!==actor||record.node!==identity||found)return false;
+    found=true;
+   }
+   return found;
+  }catch{return false;}
+ }
+ function doorWantsOpen(d,secured,{near=false,strayed=false,inDoorway=false}={},actors=[]){
+  const occupied=d.foot&&d.open>.05&&(inDoorway||actors.some(p=>{
+   const dx=Math.abs(p.x-d.x),dz=Math.abs(p.z-d.z),along=d.axis==='x'?dz:dx,across=d.axis==='x'?dx:dz;
+   return along<.55&&across<d.half+.15;
+  }));
+  return !!(occupied||(secured&&d.foot&&d.can&&d.retreat>0)||(!secured&&d.can&&(near||strayed||d.kick>0||d.hold)));
+ }
+ // An actuator-local opaque owner prevents a legacy player scan or another NPC
+ // from switching off an in-flight actor's scanner. This does not authorize a
+ // crossing: the transit controller must separately validate the actor and seal.
+ function scannerAuthority(scanners,canStart){
+  let owner=null;
+  function scan(key,on){
+   if(owner)return false;
+   const sc=scanners.get(key);if(!sc)return false;sc.on=!!on;return true;
+  }
+  function beginActorScan(key){
+   try{
+    const sc=scanners.get(key);
+    if(owner||!sc||canStart(key)!==true||![...scanners.values()].every(s=>s?.on===false))return null;
+    const token=Object.freeze({});
+    sc.on=true;owner={key,sc,token};return token;
+   }catch{return null;}
+  }
+  function ownsActorScan(key,token){
+   try{return !!(owner&&owner.key===key&&owner.token===token&&scanners.get(key)===owner.sc&&
+    owner.sc.on===true&&canStart(key)===true&&[...scanners.entries()].every(([k,s])=>k===key?s===owner.sc:s?.on===false));}
+   catch{return false;}
+  }
+  function endActorScan(key,token){
+   if(!owner||owner.key!==key||owner.token!==token)return false;
+   // A stale scanner object must never switch off a replacement or another lane.
+   const sc=owner.sc;owner=null;
+   if(scanners.get(key)!==sc)return false;
+   sc.on=false;return true;
+  }
+  return {scan,beginActorScan,ownsActorScan,endActorScan};
+ }
+ // Gate actuators may be mounted with an explicit local scene context. The legacy
+ // player mount still reads its existing globals; an explicit mount must never
+ // borrow player collision solids, traffic, seal state or sound from that mount.
+ function createDoorContext(context){
+  const explicit=context!==undefined;
+  if(explicit&&(!context||['solids','traffic','initialSecured'].some(k=>typeof context[k]!=='function')||
+   (context.doorOpened!==undefined&&typeof context.doorOpened!=='function')))throw new TypeError('Incomplete gate door context');
+  const localSolids=explicit?()=>context.solids():()=>typeof walkingLocation!=='undefined'?walkingLocation?.solids:null;
+  const solidOf=d=>{
+   const solids=localSolids();
+   if(!explicit)return solids?.find?.(s=>s.id===d.id)||null;
+   if(!Array.isArray(solids))return null;
+   const matches=solids.filter(s=>s?.id===d.id);
+   return matches.length===1?matches[0]:null;
+  };
+  function traffic(){
+   if(explicit){
+    const t=context.traffic();
+    if(!t||typeof t.riding!=='boolean'||!(t.walker===null||Number.isFinite(t.walker?.x)&&Number.isFinite(t.walker?.z)))throw new TypeError('Invalid gate traffic context');
+    return {walker:t.walker,riding:t.riding};
+   }
+   let p=null;try{p=typeof walker!=='undefined'&&walker&&typeof mode!=='undefined'&&['walking','road-taxi','preparing'].includes(mode)?walker:null;}catch{}
+   return {walker:p,riding:typeof mode!=='undefined'&&mode==='road-taxi'};
+  }
+  function initialSecured(){
+   const value=explicit?context.initialSecured():!!root.VoidGateTransit?.busy;
+   if(typeof value!=='boolean')throw new TypeError('Invalid gate seal context');
+   return value;
+  }
+  function closed(list){
+   if(explicit&&(!Array.isArray(list)||!list.length))return false;
+   return list.every(d=>{const s=solidOf(d);return d.open<=.02&&(explicit?s?.open===false:(!s||!s.open));});
+  }
+  function doorOpened(d){if(explicit)context.doorOpened?.();else if(d)root.VoidAudio?.eventAt?.('door',{x:d.x,y:d.y??1.5,z:d.z});}
+  return {solidOf,traffic,initialSecured,closed,doorOpened};
+ }
+ function build({B,scene,parent,quality,quarter,instance,actorPeople=()=>null,doorContext}){
+  const doorEnv=createDoorContext(doorContext),initialSecured=doorEnv.initialSecured();
   const Q=root.VoidQuarters,low=quality==='low',high=quality==='high'||quality==='ultra',own=[],nodes=[],merge=new Map(),lights=[],guards=[];let disposed=false;
   const tex=(name,w,h,draw)=>{const t=new B.DynamicTexture('gate-'+name,{width:w,height:h},scene,true);draw(t.getContext(),w,h);t.update();own.push(t);return t;};
   const file=name=>{const rel='assets/textures/ncz/'+name+'.jpg',t=new B.Texture(base?new URL(rel,base).href:rel,scene,false,true);t.wrapU=t.wrapV=B.Texture.WRAP_ADDRESSMODE;own.push(t);return t;};
@@ -235,28 +338,31 @@
   merge.clear();
 
   // ---- the doors' controller ----
-  const solidOf=d=>(typeof walkingLocation!=='undefined'?walkingLocation?.solids:null)?.find?.(s=>s.id===d.id)||null;
-  const me=()=>{try{return typeof walker!=='undefined'&&walker&&typeof mode!=='undefined'&&['walking','road-taxi','preparing'].includes(mode)?walker:null;}catch{return null;}};
-  let secured=!!root.VoidGateTransit?.busy;
-  const doors={list:doorList,
-   tick(dt){const p=me(),riding=typeof mode!=='undefined'&&mode==='road-taxi';
-    for(const d of doorList){d.kick=Math.max(0,d.kick-dt);const dx=p?p.x-d.x:99,dz=p?p.z-d.z:99,alongD=d.axis==='x'?Math.abs(dz):Math.abs(dx),acrossD=d.axis==='x'?Math.abs(dx):Math.abs(dz);
+  const solidOf=doorEnv.solidOf;
+  let secured=initialSecured;
+  const doors={get list(){return disposed?[]:doorList;},
+   tick(dt){if(disposed)return;const {walker:p,riding}=doorEnv.traffic(),actors=mountedActorPositions(actorPeople());
+    const scanning=[...scanners.values()].some(s=>s.on);
+    for(const d of doorList){d.kick=Math.max(0,d.kick-dt);d.retreat=scanning?0:Math.max(0,(d.retreat||0)-dt);const dx=p?p.x-d.x:99,dz=p?p.z-d.z:99,alongD=d.axis==='x'?Math.abs(dz):Math.abs(dx),acrossD=d.axis==='x'?Math.abs(dx):Math.abs(dz);
      const inDoorway=!!p&&alongD<.55&&acrossD<d.half+.15,near=!!p&&!riding&&d.foot&&alongD<2.5&&acrossD<d.half+1.1;
      // a walker who has strayed into a vehicle bay (its shutter was up for a cab) is let out again: the bay's own door rises for them
      const strayed=!d.foot&&d.can&&!!p&&!riding&&p.x>d.rect[0]&&p.x<d.rect[1]&&p.z>d.rect[2]&&p.z<d.rect[3];
-     const want=secured?(d.foot&&d.open>.05&&inDoorway):(d.can&&(near||strayed||d.kick>0||d.hold))||(d.foot&&d.open>.05&&inDoorway);
-     if(want&&d.open===0&&d.can)try{root.VoidAudio?.eventAt?.('door',{x:d.x,y:d.y??1.5,z:d.z});}catch{}
+     const want=doorWantsOpen(d,secured,{near,strayed,inDoorway},actors);
+     if(want&&d.open===0&&d.can)try{doorEnv.doorOpened(d);}catch{}
      d.open=Math.max(0,Math.min(1,d.open+(want?1:-1)*dt*(d.foot?1.5:.9)));const e=d.open*d.open*(3-2*d.open);
      for(const part of d.parts){if(part.shutter)part.mesh.position.y=part.home+e*(d.height-.25);else part.mesh.position.x=part.home+part.sd*e*d.half*.96;}
      const s=solidOf(d);if(s)s.open=d.open>=.8;}
     for(const st of statusLights){const d=doorList.find(x=>x.id===st.door),m=!d||!d.can?red:d.open>.5?green:secured?amber:d.foot?green:amber;if(st.mesh.material!==m)st.mesh.material=m;}},
-   secure(on){secured=!!on;if(on)for(const d of doorList){d.kick=0;d.hold=false;}},
-   closed(){return doorList.every(d=>{const s=solidOf(d);return d.open<=.02&&(!s||!s.open);});},
-   openness(){return doorList.reduce((t,d)=>t+d.open,0);},
-   release(id,seconds=6){const d=doorList.find(x=>x.id===id);if(d&&d.can){d.kick=seconds;return true;}return false;},
-   hold(id,on){const d=doorList.find(x=>x.id===id);if(d&&d.can){d.hold=!!on;return true;}return false;},
-   state(){return Object.fromEntries(doorList.map(d=>[d.id,{open:+d.open.toFixed(3),can:d.can}]));},get secured(){return secured;}};
-  function scan(key,on){const sc=scanners.get(key);if(!sc)return false;sc.on=!!on;return true;}
+   secure(on){if(disposed)return false;secured=!!on;for(const d of doorList){d.retreat=0;if(on){d.kick=0;d.hold=false;}}},
+   // A short source-door recovery grant is separate from ordinary entry kicks and cannot run during a scan.
+   retreat(id){if(disposed)return false;const d=doorList.find(x=>x.id===id);if(!secured||!d?.foot||!d.can||[...scanners.values()].some(s=>s.on))return false;d.retreat=.35;return true;},
+   closed(){return !disposed&&doorEnv.closed(doorList);},
+   openness(){if(disposed)return null;return doorList.reduce((t,d)=>t+d.open,0);},
+   release(id,seconds=6){if(disposed)return false;const d=doorList.find(x=>x.id===id);if(d&&d.can){d.kick=seconds;return true;}return false;},
+   hold(id,on){if(disposed)return false;const d=doorList.find(x=>x.id===id);if(d&&d.can){d.hold=!!on;return true;}return false;},
+   state(){if(disposed)return {};return Object.fromEntries(doorList.map(d=>[d.id,{open:+d.open.toFixed(3),can:d.can}]));},get secured(){return disposed?null:secured;}};
+  const authority=scannerAuthority(scanners,()=>!disposed&&doors.secured===true&&doors.closed()===true);
+  const scan=(key,on)=>!disposed&&authority.scan(key,on),beginActorScan=key=>disposed?null:authority.beginActorScan(key),ownsActorScan=(key,token)=>!disposed&&authority.ownsActorScan(key,token),endActorScan=(key,token)=>!disposed&&authority.endActorScan(key,token);
   let clock=0,guardCheck=0;
   function tick(dt,time){if(disposed)return;clock+=dt;doors.tick(dt);
    guardCheck-=dt;if(guardCheck<=0){guardCheck=.7;for(const p of guards)if(!p.node&&p.tried<40){p.tried++;try{spawnGuard(p);}catch(e){p.tried=99;console.warn('[gates] guard',e);}}}
@@ -265,8 +371,8 @@
     for(const b of sc.beams){if(b.ring){if(b.ring.isEnabled()!==vis){b.ring.setEnabled(vis);b.floorLine.setEnabled(vis);}if(vis){const o=Math.sin(sc.t*1.9+b.phase)*b.reach;b.ring.position.z=b.mid+o;b.floorLine.position.z=b.fmid+o;b.ring.visibility=sc.level;b.floorLine.visibility=sc.level*.6;}}
      else if(b.side){if(b.side.isEnabled()!==vis)b.side.setEnabled(vis);if(vis){b.side.position.z=b.mid+Math.sin(sc.t*2.6+b.phase)*b.reach;b.side.position.y=.75+.55*Math.sin(sc.t*1.7+b.phase);}}}
     if(sc.bar){if(sc.bar.isEnabled()!==vis)sc.bar.setEnabled(vis);if(vis)sc.bar.position.y=sc.h/2+Math.sin(sc.t*2.3)*(sc.h/2-.35);}}}
-  return {tick,doors,scan,quarter,guards,scanners,stats:()=>({gates:Q.gatesOf(quarter).map(g=>g.id),doors:doorList.length,guards:guards.filter(p=>p.node).length,lights:lights.length}),
+  return {tick,doors,scan,beginActorScan,ownsActorScan,endActorScan,quarter,guards,scanners,actorLaneOccupied:()=>!disposed&&mountedActorInLane(actorPeople(),Q,quarter),actorOwnsLane:(actor,identity,lane)=>!disposed&&mountedActorOwnsLane(actorPeople(),Q,quarter,actor,identity,lane),actorPosition:actor=>{if(disposed)return null;const actorRecord=actorPeople()?.get?.(actor),p=mountedActorPosition(actorRecord);return p?{...p,quarter,identity:actorRecord.node}:null;},stats:()=>({gates:Q.gatesOf(quarter).map(g=>g.id),doors:doorList.length,guards:guards.filter(p=>p.node).length,lights:lights.length}),
    dispose(){if(disposed)return;disposed=true;for(const p of guards){try{p.anim?.dispose?.();}catch{}try{p.robot?.dispose?p.robot.dispose():p.node?.dispose?.();}catch{}}for(const l of lights)l.dispose();for(const n of nodes)try{n.dispose(false,false);}catch{}for(const o of own)try{o.dispose();}catch{}own.length=0;}};
  }
- root.VoidGates={build,get STOP_POST(){return Object.fromEntries(root.VoidQuarters.STOPS.map(s=>[s.id,s.post]));}};
+ root.VoidGates={build,createDoorContext,mountedActorPositions,mountedActorInLane,mountedActorOwnsLane,doorWantsOpen,scannerAuthority,get STOP_POST(){return Object.fromEntries(root.VoidQuarters.STOPS.map(s=>[s.id,s.post]));}};
 })(typeof globalThis!=='undefined'?globalThis:this);

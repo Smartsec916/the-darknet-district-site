@@ -1,0 +1,229 @@
+/* Local ownership/itinerary transaction foundation; not loaded by gameplay.
+   The opt-in retirement transaction does not settle checkpoint recovery or activate gameplay. */
+(function(root){
+ 'use strict';
+ const object=v=>!!v&&typeof v==='object';
+ const id=v=>typeof v==='string'&&!!v.trim();
+ const fields=['account','session','actor','generation','leg','quarter','identity','controller'];
+ function createOwnershipLedger(){
+  const rows=new Map(),locked=new Set(),spent=new WeakSet(),committed=new WeakMap();
+  const key=(a,n)=>JSON.stringify([a,n]);
+  function valid(r){return !!r&&['account','actor','quarter'].every(k=>id(r[k]))&&['session','identity','controller'].every(k=>object(r[k]))&&Number.isSafeInteger(r.generation)&&r.generation>0&&Number.isSafeInteger(r.leg)&&r.leg>=0;}
+  function read(account,actor){return rows.get(key(account,actor))||null;}
+  function register(r){
+   if(!valid(r))return null;
+   const k=key(r.account,r.actor);if(locked.has(k)||rows.has(k))return null;
+   const row=Object.freeze(Object.fromEntries(fields.map(f=>[f,r[f]])));rows.set(k,row);return row;
+  }
+  // Exact record identity is the compare-and-swap guard. No callback can
+  // register, invalidate or transfer this actor while verification is running.
+  function invalidate(expected){
+   if(!valid(expected))return false;
+   const k=key(expected.account,expected.actor);
+   return !locked.has(k)&&rows.get(k)===expected&&rows.delete(k);
+  }
+  function transfer(expected,{proof,receipt,source,mount,destinationIdentity,sourceActors}={},promote=false,retire=false){
+   if(!valid(expected))return null;
+   const k=key(expected.account,expected.actor);
+   if(locked.has(k)||rows.get(k)!==expected||!object(proof)||!object(receipt)||spent.has(receipt)||!object(destinationIdentity)||destinationIdentity===expected.identity||!object(mount)||mount===expected.controller)return null;
+   if(retire&&(!sourceActors||typeof sourceActors.retireSource!=='function'||typeof sourceActors.restoreSource!=='function'||typeof mount.observe!=='function'||typeof mount.close!=='function'))return null;
+   locked.add(k);
+   try{
+    const p=proof,s=p.sourceScope;
+    if(!s||!['account','session','generation','leg'].every(f=>s[f]===expected[f])||!id(s.link)||p.actor!==expected.actor||p.from!==expected.quarter||!id(p.to)||p.to===p.from||p.sourceIdentity!==expected.identity||p.sourceController!==expected.controller||!object(p.sourceLease)||expected.leg===Number.MAX_SAFE_INTEGER)return null;
+    if(retire&&(sourceActors.people?.get(expected.actor)?.node!==expected.identity||expected.identity.isEnabled?.()!==true))return null;
+    if(source?.actorSourceReservationCurrent(p.sourceLease,p)!==true)return null;
+    // Consume only through the trusted mount; an arbitrary position is not proof.
+    // An attempted genuine receipt never becomes reusable on a later failure.
+    spent.add(receipt);
+    const arrival=mount?.consumeArrivalReceipt(receipt);
+    if(!arrival||arrival.identity!==destinationIdentity||arrival.quarter!==p.to||!Number.isFinite(arrival.x)||!Number.isFinite(arrival.z))return null;
+    if(source.actorSourceReservationCurrent(p.sourceLease,p)!==true||rows.get(k)!==expected)return null;
+    const confirmed=mount.observeArrival();
+    if(!confirmed||confirmed.identity!==arrival.identity||confirmed.quarter!==arrival.quarter||confirmed.x!==arrival.x||confirmed.z!==arrival.z)return null;
+    const next=Object.freeze({...expected,quarter:p.to,identity:destinationIdentity,controller:mount,leg:expected.leg+1,x:arrival.x,z:arrival.z});
+    if(promote&&typeof mount.promoteOwner!=='function')return null;
+    if(source.actorSourceReservationCurrent(p.sourceLease,p)!==true)return null;
+    rows.set(k,next);
+    if(promote){
+     let ok=false;
+     try{ok=mount.promoteOwner(next)===true;}catch{}
+     if(!ok){
+      rows.set(k,expected);
+      try{mount.close?.();}catch{}
+      return null;
+     }
+    }
+    if(retire){
+     // The promoted mount now has owner-scoped liveness. Keep the same
+     // actor lock while retiring the exact physical source and checking both registries.
+     let ticket=null,ok=false;
+     try{
+      ticket=sourceActors.retireSource(expected.actor,expected.identity,next);
+      const observed=mount.observe();
+      ok=object(ticket)&&!sourceActors.people.has(expected.actor)&&expected.identity.isEnabled?.()===false&&
+       observed?.identity===next.identity&&observed.quarter===next.quarter;
+     }catch{}
+     if(ok){
+      const result=Object.freeze({status:'committed',owner:next,retirement:ticket});
+      committed.set(result,{expected,proof,receipt,sourceActors,mount});
+      return result;
+     }
+     // Revoke the provisional owner first. Do not reactivate the old actor
+     // unless the destination is confirmed closed. Surface ambiguous recovery.
+     rows.set(k,expected);
+     let closed=false,restored=false;
+     try{closed=mount.close()===true&&mount.observe()===null;}catch{}
+     if(closed){
+      try{
+       if(ticket)sourceActors.restoreSource(ticket,expected);
+       restored=sourceActors.people.get(expected.actor)?.node===expected.identity&&expected.identity.isEnabled?.()===true;
+      }catch{}
+     }
+     if(!closed||!restored)return Object.freeze({status:'recovery-required',owner:expected,retirement:ticket});
+     return null;
+    }
+    return next;
+   }catch{return null;}finally{locked.delete(k);}
+  }
+  // Trusted verifier for checkpoint settlement; only exact successful local
+  // transactions qualify, never a caller-supplied lookalike receipt or result.
+  function settlementCurrent({proof,receipt,result}={}){
+   try{
+    const r=committed.get(result),o=result?.owner;
+    if(!r||r.proof!==proof||r.receipt!==receipt||read(o.account,o.actor)!==o||
+       locked.has(key(o.account,o.actor))||r.sourceActors.people.has(o.actor)||
+       r.expected.identity.isEnabled?.()!==false||r.expected.identity.isDisposed?.()!==false)return false;
+    const p=r.mount.observe();
+    return p?.identity===o.identity&&p.quarter===o.quarter&&read(o.account,o.actor)===o&&
+      !r.sourceActors.people.has(o.actor)&&r.expected.identity.isEnabled?.()===false&&r.expected.identity.isDisposed?.()===false;
+   }catch{return false;}
+  }
+  // One local retirement transaction and its bounded source settlement. The
+  // caller must use the trusted checkpoint verifier and retain this handle;
+  // pending or recovery-required never authorizes itinerary advancement.
+  function beginRetirementSettlement(expected,args={}){
+   const {source,proof,receipt}=args;
+   if(!proof||!receipt||typeof source?.beginActorSourceSettlement!=='function'||typeof source?.settleActorSourceRecovery!=='function')return null;
+   const result=transfer(expected,args,true,true);
+   if(!result)return null;
+   let status=result.status==='committed'?'pending':'recovery-required',stepping=false;
+   function step(){
+    if(status!=='pending'||stepping)return status;
+    stepping=true;
+    try{
+     if(source.beginActorSourceSettlement(proof.sourceLease,proof,receipt,result)!==true)status='recovery-required';
+     else if(source.settleActorSourceRecovery(proof.sourceLease,proof,receipt,result)===true)status='settled';
+    }catch{status='recovery-required';}finally{stepping=false;}
+    return status;
+   }
+   // No frame polling, release or itinerary update between retirement and
+   // entering the evidence-only settlement phase.
+   step();
+   // Historical settlement is not current itinerary authority. The scheduler
+   // must supply a read-only current-scope predicate and use this check just
+   // before synchronous continuation; this does not advance or claim a leg.
+   let checkingContinuation=false;
+   function continuationCurrent(scopeCurrent){
+    if(status!=='settled'||checkingContinuation||typeof scopeCurrent!=='function')return false;
+    const o=result.owner,k=key(o.account,o.actor),r=committed.get(result);
+    const current=()=>rows.get(k)===o&&!locked.has(k);
+    if(!r||!current())return false;
+    checkingContinuation=true;
+    try{
+     if(scopeCurrent(o)!==true||!current())return false;
+     const p=r.mount.observe();
+     return p?.identity===o.identity&&p.quarter===o.quarter&&Number.isFinite(p.x)&&Number.isFinite(p.z)&&
+      current()&&scopeCurrent(o)===true&&current();
+    }catch{return false;}finally{checkingContinuation=false;}
+   }
+   return Object.freeze({result,get status(){return status;},step,continuationCurrent});
+  }
+  return Object.freeze({read,register,invalidate,transfer,settlementCurrent,beginRetirementSettlement,transferAndPromote:(expected,args)=>transfer(expected,args,true),transferAndRetire:(expected,args)=>transfer(expected,args,true,true)});
+ }
+ // Opt-in source-only coordinator; trusted scheduler wiring and destination
+ // settlement are separate prerequisites. No actor movement is started here.
+ function createSourceLeaseCoordinator({getTransit,isCurrent}={}){
+  let active=null,claiming=false,checking=false;
+  const live=r=>{
+   if(!r||active!==r||checking)return false;
+   checking=true;
+   try{return getTransit()===r.transit&&isCurrent(r.owner,r.candidate)===true&&active===r&&getTransit()===r.transit;}
+   catch{return false;}finally{checking=false;}
+  };
+  const matches=(r,q)=>!!r&&!!q&&q.actor===r.owner.actor&&q.identity===r.owner.identity&&
+   q.lane===r.candidate.lane&&q.from===r.candidate.from&&q.to===r.candidate.to;
+  function release(r){
+   if(active!==r)return false;
+   active=null;
+   try{if(r.token)r.transit.releaseActorGateClaim(r.token);}catch{}
+   return true;
+  }
+  function claim(owner,candidate){
+   if(active||claiming||checking||!owner||!candidate||!Object.isFrozen(owner)||!Object.isFrozen(candidate)||
+    !id(owner.account)||!object(owner.session)||!id(owner.actor)||!object(owner.identity)||!object(owner.controller)||
+    !Number.isSafeInteger(owner.generation)||owner.generation<1||!Number.isSafeInteger(owner.leg)||owner.leg<0||
+    owner.leg===Number.MAX_SAFE_INTEGER||candidate.actor!==owner.actor||candidate.identity!==owner.identity||
+    candidate.from!==owner.quarter||!id(candidate.to)||candidate.to===candidate.from||!id(candidate.lane)||!id(candidate.via)||
+    candidate.position?.identity!==owner.identity||candidate.position.quarter!==owner.quarter||!Object.isFrozen(candidate.position)||
+    !Number.isFinite(candidate.position.x)||!Number.isFinite(candidate.position.z)||
+    typeof candidate.entryPolicyCurrent!=='function'||typeof candidate.scanPolicyCurrent!=='function')return null;
+   claiming=true;
+   let r=null;
+   try{
+    const transit=getTransit();if(!transit||typeof transit.claimActorGate!=='function')return null;
+    const scope=Object.freeze({account:owner.account,session:owner.session,generation:owner.generation,leg:owner.leg,link:candidate.via});
+    r={owner,candidate,transit,scope,token:null,evidence:null};active=r;
+    if(!live(r)){release(r);return null;}
+    const token=transit.claimActorGate({actor:candidate.actor,lane:candidate.lane,from:candidate.from,to:candidate.to,position:candidate.position});
+    if(!token||token!==r.token||!live(r)){release(r);return null;}
+    return token;
+   }catch{if(r)release(r);return null;}finally{claiming=false;}
+  }
+  function actorHandoffContext(q){
+   const r=active;
+   if(!matches(r,q)||q.sourceController!==r.owner.controller||!object(q.sourceLease)||
+    (r.token!==q.sourceLease&&(!claiming||r.token!==null))||!live(r))return null;
+   if(!r.token)r.token=q.sourceLease;
+   return r.scope;
+  }
+  function actorEntryAllowed(q){
+   const r=active;
+   try{return matches(r,q)&&q.sourceController===r.owner.controller&&q.sourceLease===r.token&&
+    r.token!==null&&live(r)&&r.candidate.entryPolicyCurrent(q)===true&&live(r);}
+   catch{return false;}
+  }
+  function actorScanAllowed(q){
+   const r=active;
+   try{return matches(r,q)&&r.token!==null&&live(r)&&r.candidate.scanPolicyCurrent()===true&&live(r);}
+   catch{return false;}
+  }
+  function sourceLeaseFor(q){
+   const r=active;
+   if(!r||!q||q.actor!==r.owner.actor||q.identity!==r.owner.identity||q.controller!==r.owner.controller||
+    q.quarter!==r.owner.quarter||q.session!==r.owner.session||q.user!==r.owner.account||!live(r))return null;
+   return r.token;
+  }
+  function onActorSourceScanComplete(proof){
+   const r=active;
+   if(claiming||!r||!proof||r.evidence||!r.token||proof.actor!==r.owner.actor||proof.sourceIdentity!==r.owner.identity||
+    proof.sourceController!==r.owner.controller||proof.sourceLease!==r.token||proof.lane!==r.candidate.lane||
+    proof.from!==r.candidate.from||proof.to!==r.candidate.to||!proof.sourceScope||
+    !Object.keys(r.scope).every(k=>proof.sourceScope[k]===r.scope[k])||!live(r))return false;
+   try{
+    if(r.transit.reserveActorSourceEvidence(r.token,proof)!==proof)return false;
+    if(!live(r)){release(r);return false;}
+    r.evidence=proof;return true;
+   }catch{release(r);return false;}
+  }
+  function reservedEvidence(){
+   const r=active;
+   try{return r?.evidence&&live(r)&&r.transit.actorSourceReservationCurrent(r.token,r.evidence)===true&&live(r)?r.evidence:null;}
+   catch{return null;}
+  }
+  return Object.freeze({claim,actorHandoffContext,actorEntryAllowed,actorScanAllowed,sourceLeaseFor,onActorSourceScanComplete,reservedEvidence,
+   cancel(token){return !claiming&&!checking&&!!active&&!!token&&active.token===token&&release(active);}});
+ }
+ const api={createOwnershipLedger,createSourceLeaseCoordinator};
+ if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.VoidNpcOwnership=api;
+})(typeof globalThis!=='undefined'?globalThis:this);
