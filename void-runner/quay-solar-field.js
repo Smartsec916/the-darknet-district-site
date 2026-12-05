@@ -235,7 +235,7 @@
   for(const [s,side] of [[3878,12],[3923,12],[3973,14],[4073,66],[4159,66]]){
    const p=at(s,side);lamp(p.x,p.z,0);
   }
-  const signAt=at(4064,12);sign('SERVICE PARKING',signAt.x,3,signAt.z,5,.88,-Math.PI/2);
+  const signAt=at(4064,12);sign('NATURAL ORDER / SOLAR FARM',signAt.x,3,signAt.z,5,.88,-Math.PI/2);
   box(steel,signAt.x,1.28,signAt.z,.15,2.56,.15);
   // Use the shipped skinned maintenance figures and their authored looping work clips.
   const containers=new Map();

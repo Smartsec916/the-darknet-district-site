@@ -42,18 +42,23 @@
   for(const [id,scene] of Object.entries(tools.coastalMaps||{}))api.castLocations[id]=scene.name;
   const current=()=>host.isConnected&&tools.authorized&&uid===tools.uid;
   const seedUrl=tools.seedUrl||'void-runner/chance-encounter-seed.json';
-  const [catalog,seed,soundLibrary,streetTacos,streetMeat,noStrings,roomTemplate]=await Promise.all([tools.request('developer/chance-encounters'),fetch(seedUrl).then(r=>{if(!r.ok)throw Error('Could not load Pleasure Breach.');return r.json();}),
+  const [catalog,seed,soundLibrary,streetTacos,streetMeat,noStrings,roomTemplate,cherryTemplate]=await Promise.all([tools.request('developer/chance-encounters'),fetch(seedUrl).then(r=>{if(!r.ok)throw Error('Could not load Pleasure Breach.');return r.json();}),
    fetch(tools.soundLibraryUrl||'void-runner/sound-library.json').then(r=>r.ok?r.json():[]).then(list=>Array.isArray(list)?list:[]).catch(()=>[]),
-   ...['street-tacos','street-meat','no-strings','tea-duo'].map(id=>fetch(new URL('chance-encounter-'+id+'.json',new URL(seedUrl,document.baseURI))).then(r=>r.ok?r.json():null).catch(()=>null))]);
+   ...['street-tacos','street-meat','no-strings','tea-duo','cherry-byte'].map(id=>fetch(new URL('chance-encounter-'+id+'.json',new URL(seedUrl,document.baseURI))).then(r=>r.ok?r.json():null).catch(()=>null))]);
   if(!current())return;
   const records=new Map(catalog.encounters.map(r=>[r.id,r]));
+  const cherry=records.get('cherry-byte');
+  if(cherryTemplate&&cherry)for(const version of ['draft','live']){
+   const old=cherry[version];
+   if(old&&!old.cast&&!old.nodes?.length)cherry[version]={...structuredClone(cherryTemplate),...old,conditions:{...cherryTemplate.conditions,...old.conditions},playtest:{...cherryTemplate.playtest,...old.playtest},nodes:structuredClone(cherryTemplate.nodes)};
+  }
   const previous=records.get('street-tacos');
   if(previous?.draft)previous.draft=api.upgradeStreetTacos(previous.draft,streetTacos);
   if(!records.has(seed.id))records.set(seed.id,{id:seed.id,revision:0,draft:seed});
   if(streetTacos&&!records.has(streetTacos.id))records.set(streetTacos.id,{id:streetTacos.id,revision:0,draft:streetTacos});
-  for(const graph of [streetMeat,noStrings])if(graph&&!records.has(graph.id))records.set(graph.id,{id:graph.id,revision:0,draft:graph});
+  for(const graph of [streetMeat,noStrings,cherryTemplate])if(graph&&!records.has(graph.id))records.set(graph.id,{id:graph.id,revision:0,draft:graph});
   let activePose='',id,selected,dirty=false,busy=false,status='';
-  let working,addBranch='arrival',dialogueOpen=!tools.mobile,preview,previewSounds,audition;
+  let cherryHost='street-tacos',working,addBranch='arrival',dialogueOpen=!tools.mobile,preview,previewSounds,audition;
   function stopEditorAudio(){preview?.abort();previewSounds?.dispose();audition?.dispose();preview=previewSounds=audition=null;}
   const durationLabels=[];
   const checked=new Set(),closed=new Set();
@@ -73,6 +78,7 @@
     draft.playtest={scene:'sacramento',quarter:seed.playtest.quarter,x:seed.playtest.x,z:seed.playtest.z,yaw:seed.playtest.yaw,pitch:0,delaySeconds:0};
     for(const key of ['item','residence','placement','roleplayClip','dropPosition','decisionAfter'])delete draft[key];
    }
+   if(duplicate&&draft.id==='cherry-byte')for(const k of ['parents','mutedLines','approachSeconds','independent'])delete draft[k];
    draft.id=key;draft.name=duplicate?draft.name+' (copy)':'New encounter';draft.enabled=false;
    records.set(key,{id:key,revision:0,draft});choose(key);mark();
   }
@@ -89,7 +95,7 @@
    }
    if(action==='publish'){
     const invalidSound=api.soundLists(g).some(cues=>Array.isArray(cues)&&cues.some(cue=>!soundLibrary.includes(cue?.src)&&!api.importedSoundHash(cue?.src)));
-    const errors=g.id==='tea-duo'?[]:[...api.validate(g),...api.castProblems(g,true),...(invalidSound?['Choose a packaged sound or import an audio file.']:[])];
+    const errors=g.id==='tea-duo'?[]:[...(g.id==='cherry-byte'?cherryErrors(g):[]),...api.validate(g),...api.castProblems(g,true),...(invalidSound?['Choose a packaged sound or import an audio file.']:[])];
     if(errors.length){message.textContent=[...new Set(errors)].join(' ');return;}
     if(!confirm('Publish '+g.name+' for all players?'))return;
    }
@@ -207,6 +213,47 @@
    }
    show();
   }
+  function cherryErrors(g){
+   const within=(n,lo,hi)=>Number.isFinite(n)&&n>=lo&&n<=hi;
+   return g.name.trim()&&g.parents.length&&within(g.conditions.chance,0,100)&&within(g.conditions.radius,1,200)&&within(g.approachSeconds,1,90)?[]:['Enter a name, select a host encounter and check the chance, distance and approach time.'];
+  }
+  async function drawCherry(g){
+   const pane=element('fieldset');pane.append(element('legend','Join a Low Quay encounter'));host.append(pane);
+   const check=(label,on,change)=>{const i=element('input');i.type='checkbox';i.checked=on;i.onchange=()=>change(i.checked);field(pane,label,i);};
+   check('Also allow independent activation',g.independent===true,v=>{g.independent=v;mark();});
+   for(const [key,label] of [['street-tacos','Street Tacos'],['street-meat','Between the Buns']]){
+    check(label,g.parents.includes(key),on=>{g.parents=g.parents.filter(v=>v!==key);if(on)g.parents.push(key);mark();});
+   }
+   for(const [label,obj,key,min,max] of [['Time to reach the group (s)',g,'approachSeconds',1,90]]){
+    const i=input(obj[key],v=>{obj[key]=v;mark();},'number');i.min=min;i.max=max;i.step='any';field(pane,label,i);
+   }
+   const opts=api.cherryApartmentOptions(g);
+   const update=(k,v)=>{g.apartment={...g.apartment,[k]:v};mark();};
+   check('Allow Cherry to join Street Tacos at home',opts.enabled,v=>update('enabled',v));
+   field(pane,'Cherry’s seat on the bed',select([['0','By the headboard · left'],['1','By the headboard · right']],String(opts.seat),v=>update('seat',Number(v))));
+   field(pane,'Apartment invitation eligibility',select([['everyone','All players'],['new','First meeting'],['returning','Already met Cherry']],opts.familiarity,v=>update('familiarity',v)));
+   for(const [key,label,max] of [['jealousy','Playful jealousy chance (%)',100],['curiosity','Curious conversation chance (%)',100],['cooldown','Time between optional reactions (s)',3600]]){
+    const i=input(opts[key],v=>update(key,Number(v)),'number');i.min=0;i.max=max;field(pane,label,i);
+   }
+   check('Playful facial expressions',opts.expressions,v=>update('expressions',v));
+   check('Seated gestures',opts.gestures,v=>update('gestures',v));
+   try{
+    const base=new URL(seedUrl,document.baseURI),response=await fetch(new URL('cherry-dialogue.json',base));if(!response.ok)throw Error();
+    const pools=await response.json(),{assetUrl}=await import(new URL('asset-url.js',base).href);if(!pane.isConnected)return;
+    const rows=element('div');function show(k){
+     rows.replaceChildren();
+     for(const line of pools[k].lines){
+      const use=element('input');use.type='checkbox';use.checked=!g.mutedLines.includes(line.id);
+      use.onchange=()=>{if(!use.checked&&pools[k].lines.every(l=>l===line||g.mutedLines.includes(l.id))){use.checked=true;message.textContent='Keep one recording available in this group.';return;}
+       g.mutedLines=g.mutedLines.filter(id=>id!==line.id);if(!use.checked)g.mutedLines.push(line.id);mark();};
+      field(rows,line.speaker+' · '+line.text,use);
+      const audio=element('audio');audio.controls=true;audio.preload='none';rows.append(audio);
+      assetUrl(new URL('assets/audio/voice/extra/cherry/'+line.id+'.mp3',base).href).then(url=>{audio.src=url;});
+     }
+    }
+    field(pane,'Dialogue group',select(pools.map((p,i)=>[String(i),p.stage.replace(/-/g,' ')]),'0',show));pane.append(rows);show(0);
+   }catch{if(pane.isConnected)message.textContent='Could not load Cherry’s dialogue recordings.';}
+  }
   function draw(){
    stopEditorAudio();durationLabels.length=0;
    host.replaceChildren();
@@ -234,14 +281,21 @@
     message.textContent=status||(dirty?'Unsaved draft':record().live?'Published':'Draft');host.append(message);
     drawRoom(g);return;
    }
-   const launch=async(start,previewPoint)=>{
+   const hosted=g.id==='cherry-byte';
+   if(hosted){
+    drawCherry(g);
+    if(!tools.mobile)field(bar,'Play this encounter from',select([['street-tacos','Street Tacos'],['street-meat','Between the Buns'],['','Cherry Byte alone']],cherryHost,value=>{cherryHost=value;}));
+   }
+   const launch=async(start,previewPoint,version=g,published=false)=>{
     const errors=api.animationSpeedProblems(g);
     if(errors.length){message.textContent=errors.join(' ');return;}
     try{
      stopEditorAudio();
-     sessionStorage.setItem('chance-playtest-draft',JSON.stringify({uid,graph:g,revision:record().revision,dirty,selected}));
-     const snapshot=structuredClone({graph:g,previewPoint});
-     await root.VoidEncounterGame.playtest(snapshot.graph,start,snapshot.previewPoint);
+     sessionStorage.setItem('chance-playtest-draft',JSON.stringify({uid,graph:g,revision:record().revision,dirty,selected,cherryHost}));
+     const parent=hosted&&cherryHost?(published?records.get(cherryHost)?.live:records.get(cherryHost)?.draft):null;
+     if(hosted&&cherryHost&&!parent)throw Error('The selected host has no '+(published?'published version.':'draft.'));
+     const snapshot=structuredClone({graph:version,previewPoint,parent});
+     await root.VoidEncounterGame.playtest(snapshot.graph,start,snapshot.previewPoint,snapshot.parent);
     }
     catch(e){message.textContent=e.message;}
    };
@@ -256,7 +310,7 @@
      try{
       stopEditorAudio();
       sessionStorage.setItem('chance-playtest-draft',JSON.stringify({uid,graph:g,revision:record().revision,dirty,selected}));
-      await root.VoidEncounterGame.playtest(structuredClone(live),live.start);
+      await launch(live.start,undefined,live,true);
      }catch(e){message.textContent=e.message;}
     }));
    }
@@ -580,7 +634,7 @@
    }
    for(const node of g.nodes)if(node.gathering){
     for(const actor of g.cast.filter(actor=>Object.hasOwn(node.gathering.hosts,actor.id))){
-     node.gathering.positions.forEach((pos,i)=>poseOptions.set('pose_'+actor.id.replaceAll('-','_')+'_'+i,{actor,i,title:pos.name+' – '+actor.name}));
+     node.gathering.positions.forEach((pos,i)=>poseOptions.set(api.positionSection(actor.id,i),{actor,i,title:pos.name+' – '+actor.name}));
     }
     for(const [speaker,pools] of Object.entries(node.gathering.spectator?.playlists||{})){
      const actor=g.cast.find(a=>a.id===speaker)||{id:speaker,name:speaker};
@@ -604,6 +658,11 @@
      pick.dataset.actor=actor.id;pick.dataset.position=i;pick.setAttribute('aria-pressed',String(key===activePose));picker.append(pick);
     }
     const choice=poseOptions.get(activePose);
+    if(!choice.pools){
+     const pose=api.positionForSection(g,activePose),other=g.cast.filter(a=>a.id!==pose.host&&Object.hasOwn(pose.node.gathering.hosts,a.id));
+     poseEditor.append(element('p','Selected partner: '+choice.actor.name+(other.length?' · Watching: '+other.map(a=>a.name).join(', '):'')));
+     if(!tools.mobile)poseEditor.append(button('Play this position',()=>launch(g.start,{section:activePose})));
+    }
     if(choice.pools){
      const group=element('section');group.className='encounter-conversation encounter-pose';
      group.dataset.actor=choice.actor.id;group.setAttribute('aria-label',choice.title);
@@ -1448,7 +1507,7 @@
     exchangeField(n.gathering.introExchanges?'Shared private banter':'Switch position',n.gathering.positionExchanges,value=>{n.gathering.positionExchanges=value;});
     for(const actor of g.cast.filter(a=>Object.hasOwn(n.gathering.hosts,a.id))){
      n.gathering.positions.forEach((position,i)=>{
-      const key='pose_'+actor.id.replaceAll('-','_')+'_'+i;
+      const key=api.positionSection(actor.id,i);
       detail.append(button('Edit '+position.name+' – '+actor.name,()=>showPose(key,true)));
      });
     }
@@ -1495,6 +1554,7 @@
   let restore;
   try{restore=JSON.parse(sessionStorage.getItem('chance-playtest-draft'));}catch{}
   sessionStorage.removeItem('chance-playtest-draft');
+  if(restore?.uid===uid&&returned==='cherry-byte'&&['','street-tacos','street-meat'].includes(restore.cherryHost))cherryHost=restore.cherryHost;
   if(restore?.uid===uid&&returned&&restore.graph?.id===returned&&restore.dirty){
    if(!records.has(returned)&&restore.revision===0)records.set(returned,{id:returned,draft:restore.graph,revision:0});
    const saved=records.get(returned);

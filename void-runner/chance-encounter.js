@@ -6,11 +6,19 @@
   animation:'Animation',location:'Location and access',end:'Cleanup'
  });
 
+ function positionSection(host,index){return 'pose_'+host.replaceAll('-','_')+'_'+index;}
+ function positionForSection(graph,section){
+  if(!section?.startsWith('pose_'))return;
+  for(const node of graph.nodes||[])if(node.gathering)for(const host of Object.keys(node.gathering.hosts||{})){
+   const index=node.gathering.positions.findIndex((_,i)=>positionSection(host,i)===section);
+   if(index>=0)return {node,host,index};
+  }
+ }
  function dialogueSections(graph){
   const result={opening:[],remaining:[],wait:[],free:[],be_kade:[]};
   for(const node of Array.isArray(graph.nodes)?graph.nodes:[])if(Array.isArray(node?.gathering?.positions)){
    for(const actor of Object.keys(node.gathering.hosts||{})){
-    node.gathering.positions.forEach((_,i)=>{result['pose_'+actor.replaceAll('-','_')+'_'+i]=[];});
+    node.gathering.positions.forEach((_,i)=>{result[positionSection(actor,i)]=[];});
    }
   }
   let after=graph.decisionAfter==='before';
@@ -426,6 +434,7 @@
  }
  function castExchange(graph,node,random=Math.random){
   const options=node.exchanges;
+  if(!options.length)return [];
   const ids=options[Math.min(options.length-1,Math.floor(random()*options.length))];
   const rows=new Map(graph.dialogue.map(row=>[row.id,row]));
   return ids.map(id=>rows.get(id));
@@ -580,6 +589,14 @@
   if(graph?.id!=='dropped-cardkey'||graph.waitingDialogueConfigured===true||!Array.isArray(graph.dialogue)||graph.dialogue.some(l=>l.id.startsWith('lace_wait_'))||graph.dialogue.length>=100)return graph;
   return {...graph,dialogue:[...graph.dialogue,{id:'lace_wait_01',speaker:'lace',text:'Still with me? Tell me what you want to do.',tags:'',delay:12,animation:''}]};
  }
+ function cherryApartmentOptions(graph){
+  return {enabled:true,seat:0,jealousy:75,curiosity:55,cooldown:18,expressions:true,gestures:true,familiarity:'everyone',...graph?.apartment};
+ }
+ function cherryWalkGraph(graph,parent){
+  const omitted=new Set((graph.dialogue||[]).filter(l=>l.walkParent&&parent&&l.walkParent!==parent||l.sourceLine&&graph.mutedLines?.includes(l.sourceLine)).map(l=>l.id));
+  if(!omitted.size)return graph;
+  return {...graph,nodes:graph.nodes.map(node=>node.exchanges?{...node,exchanges:node.exchanges.map(group=>group.filter(id=>!omitted.has(id))).filter(group=>group.length)}:node)};
+ }
  function upgradeStreetTacos(graph,seed){
   if(graph?.id!=='street-tacos'||!seed)return graph;
   const node=graph.nodes.find(n=>n.gathering?.hosts?.sugar&&n.gathering.hosts.spice);
@@ -594,7 +611,7 @@
   }
   return copy;
  }
- const api={editCastExchanges,upgradeStreetTacos,kinds,startTriggers,isVisitTrigger,validate,spokenText,lineSeconds,timing,soundLists,soundProblems,previewSoundProblems,importedSoundHash,playSound,soundTimeline,withSounds,soundsFor,castLocations,matchesScene,castProblems,castAsset,castExchange,validAnimationSpeed,animationSpeedProblems,createRun,withWaitingDialogue,dialogueSections,playlist,playlistSegments,runPlaylist,completionOptions,branchPlaylist,isRepeat,chooseBranch};
+ const api={positionSection,positionForSection,cherryApartmentOptions,cherryWalkGraph,editCastExchanges,upgradeStreetTacos,kinds,startTriggers,isVisitTrigger,validate,spokenText,lineSeconds,timing,soundLists,soundProblems,previewSoundProblems,importedSoundHash,playSound,soundTimeline,withSounds,soundsFor,castLocations,matchesScene,castProblems,castAsset,castExchange,validAnimationSpeed,animationSpeedProblems,createRun,withWaitingDialogue,dialogueSections,playlist,playlistSegments,runPlaylist,completionOptions,branchPlaylist,isRepeat,chooseBranch};
  if(typeof module!=='undefined'&&module.exports)module.exports=api;
  root.VoidChanceEncounter=api;
 })(globalThis);

@@ -19,7 +19,7 @@
   Admin:{name:'Admin',where:'earth',place:'The Darknet District, NeoChinatown'},
   Iris:{name:'Iris',where:'earth',place:'The Darknet District, NeoChinatown'},
   elara:{name:'Dr. Elara Voss',where:'vigil',place:'The Vigil, Cantor System'},
-  marcus:{name:'Marcus Vale',where:'holdfast',place:'Holdfast, Garrow System'},
+  marcus:{name:'Marcus Vale',where:'holdfast',place:'Holdfast, Garro System'},
   kess:{name:'Dr. Adrian Kess',where:'nexus',place:'The Nexus'},
   mercer:{name:'Daniel Mercer',where:'order-homeworld',place:'The Natural Order homeworld'},
   // Added to the V1 by a mission (Mission 003: Fish), not by meeting: listed only when story.flags.v1Contacts names them (mission-content.js unlock 'contact').

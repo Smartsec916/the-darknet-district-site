@@ -419,7 +419,19 @@
   }
   const dock=A.docks[id];
   if(dock){
-   const {bay,worker}=dock;
+   const {bay,worker}=dock,story=root.VoidQuayStoryFreight,groundY=dock.site==='farm'?A.farms.landY:0;
+   for(const p of story.receivers(dock.site,bay,dock.receiver)){
+    // A task light over the receiving desk shares the road's existing light pool.
+    const lx=p.x+1.8,lz=p.z-1.5;
+    box(steel,lx,1.85,lz,.10,3.7,.10);box(dark,lx,3.7,lz,.54,.18,.45);box(amber,lx,3.59,lz,.46,.04,.36);
+    practical(lx,ground(lx,lz)+3.53,lz);
+    story.actor(scene,world,p.id,'assets/models/crowd/'+p.model+'.vrpak',p.x,groundY,p.z,Math.PI/2,/idle$/i).catch(e=>console.warn('[freight] receiver',e.message));
+    if(dock.site==='farm'){
+     sign('NATURAL ORDER / GREENHOUSE',bay.x+6,2.4,bay.z+1,4,.52);
+     for(const [i,h] of A.farms.halls.slice(0,2).entries()){const a=A.north.at(h.s-10,h.side);
+      story.actor(scene,world,'greenhouse-crew-'+i,'assets/models/crowd/vesper-mechanic.glb',a.x,groundY,a.z,i*Math.PI,/work$/i).catch(e=>console.warn('[greenhouse] crew',e.message));}
+    }else sign('COMMUNION / RECEIVING',p.x,2.5,p.z+.8,3,.5);
+   }
    for(const side of [-1,1]){
     box(amber,bay.x+side*5,.03,bay.z,.10,.04,16);
     box(line,bay.x,.03,bay.z+side*8,10,.04,.09);

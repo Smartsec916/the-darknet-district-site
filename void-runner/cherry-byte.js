@@ -1,0 +1,118 @@
+/* Cherry's route uses the court's actual dancer slots and food counters. */
+(function(root){
+ 'use strict';
+ const defaults={chance:37.5,distance:20,timeout:18,interest:20,observeMin:6,observeMax:12,followDistance:6,followSeconds:45,cooldown:600,gesture:35,gestureCooldown:12};
+ const cfg=name=>root.VoidBalance?.values?.['cherry'+name[0].toUpperCase()+name.slice(1)]??defaults[name];
+ const pairs={'street-tacos':['sugar','spice'],'street-meat':['sterling','dash']};
+ const distance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
+ function stops(court){
+  const slots=new Set(court.WINDOW_DANCERS.map(d=>d.slot));
+  const windows=court.WINDOWS.filter(w=>slots.has(w.slot)).map(w=>({x:w.x-w.into*1.8,z:w.z,face:w,id:w.slot}));
+  const counters=court.STANDS.map(s=>({x:s.x+Math.sin(s.yaw)*1.85,z:s.z+Math.cos(s.yaw)*1.85,face:s,id:s.id,dish:s.dish}));
+  const mid=Math.ceil(windows.length/2);
+  return [counters[0],...windows.slice(0,mid),counters[1],...windows.slice(mid)];
+ }
+ let published;
+ function configure(graph){published=graph;}
+ function roll(id,range,random=Math.random){
+  return published!==null&&published?.enabled!==false&&!!pairs[id]&&(!published||published.parents.includes(id))&&
+   range<=(published?.conditions.radius??defaults.distance)&&random()*100<(published?.conditions.chance??defaults.chance);
+ }
+ function apartmentOptions(graph){return root.VoidChanceEncounter.cherryApartmentOptions(graph);}
+ function apartmentLine(groups,stage,graph,history,returning,random=Math.random){
+  const pool=groups?.find(g=>g.stage==='apartment-'+stage)?.lines||[];
+  const allowed=pool.filter(l=>!graph?.mutedLines?.includes(l.id)&&(!l.firstMeeting||!returning));
+  if(!allowed.length)return;
+  const oldest=Math.min(...allowed.map(l=>history.lastIndexOf(l.id)));
+  const choices=allowed.filter(l=>history.lastIndexOf(l.id)===oldest);
+  const l=choices[Math.floor(random()*choices.length)];history.push(l.id);if(history.length>8)history.shift();return l;
+ }
+ const api={defaults,stops,roll,configure,apartmentOptions,apartmentLine};
+ if(typeof module==='object'&&module.exports){module.exports=api;return;}
+ root.VoidCherryByte=api;
+ const id='cherry-byte',asset='crowd:npc-cherry-byte';
+ let groups=null;
+ const choose=(stage,settings=published)=>{const rows=(groups?.find(g=>g.stage===stage)?.lines||[]).filter(l=>!settings?.mutedLines?.includes(l.id)),line=rows[Math.floor(Math.random()*rows.length)];return line&&{...line,text:root.VoidMissionContent?.mapLine(root.VoidLiveContent?.env,{who:line.speaker,text:line.text})?.text||line.text};};
+ function create(c,court){
+  const stopsList=stops(court),start=stopsList[0],pos={x:start.x+2,z:start.z},apiState={node:null,orders:[],windows:new Set()};
+  let route=[],index=0,ready=0,previous=null,pause=0,walking=null,animation=null,subject=null,interestUntil=0,nextInterest=0,lookAt=null,nextGesture=0,interaction=null;
+  function go(target){const path=root.VoidNPCEscort.gridRoute(pos,target,walkingLocation.solids,{radius:.38,grid:.5,pad:14});
+   if(!path?.length||distance(path.at(-1),target)>.8)return false;route=path.slice();return true;}
+  function turn(target,dt){const n=apiState.node;if(!n||!target)return;const diff=Math.atan2(target.x-pos.x,target.z-pos.z)-n.rotation.y;n.rotation.y+=Math.atan2(Math.sin(diff),Math.cos(diff))*Math.min(1,dt*6);}
+  function clip(name){return apiState.node.metadata.animationGroups.find(g=>g.name===name||g.name.endsWith('-'+name));}
+  function motion(on){if(walking===on)return;walking=on;const prev=animation;animation=clip(on?'Walking':'Idle');prev?.stop();animation?.start(true);}
+  function gesture(){const names=['Wave','Beckon','Blow Kiss'],g=clip(names[Math.floor(Math.random()*names.length)]);if(!g)return;
+   animation?.stop();animation=g;walking=false;g.start(false);g.onAnimationGroupEndObservable.addOnce(()=>{if(animation===g&&apiState.node&&!apiState.node.isDisposed()){walking=null;motion(false);}});}
+  function step(dt,speed){while(route.length&&distance(pos,route[0])<.09)route.shift();if(!route.length){motion(false);return false;}
+   const to=route[0],d=distance(pos,to),m=Math.min(d,speed*dt);turn(to,dt);pos.x+=(to.x-pos.x)*m/d;pos.z+=(to.z-pos.z)*m/d;
+   apiState.node.position.set(pos.x,c.Y+court.heightAt(pos.x,pos.z),pos.z);motion(true);return true;}
+  function tell(line){if(!line)return;announce('Cherry Byte · '+line.text);root.VoidAudio?.speakNearby(id,line.text,apiState.node,walker);}
+  function near(){return mode==='walking'&&!speech&&!root.VoidEncounterGame?.active&&!root.VoidPersonalDevice?.isOpen&&!root.VoidAudio?.voiceStatus?.active;}
+  function talk(){if(!near())return;if(!state.story.flags.cherryMetPlayer){state.story.flags.cherryMetPlayer=true;save();}interestUntil=0;nextInterest=(previous||0)+cfg('cooldown');motion(false);const menu=stage=>{const line=choose(stage);if(!line)return;
+   talkChoice([{who:id,text:line.text,actor:apiState.node}],[{label:'Why were you looking at me?',run:()=>menu('social-looking')},{label:'Tell me about Low Quay',run:()=>menu('social-chat')},{label:'Goodbye',leave:true,run:resumeWalking}],'Cherry Byte',{menu:true,cancel:resumeWalking});};menu('social-greeting');}
+  apiState.tick=function(time,me){
+   if(!me||typeof walkingLocation==='undefined'||!walkingLocation)return;
+   const dt=previous===null?0:Math.max(0,Math.min(.12,time-previous));previous=time;
+   if(!apiState.node){if(distance(pos,me)>70||time<ready)return;ready=time+2;const n=root.VoidAssets.instance(asset,c.parent);
+    if(!n){root.VoidAssets.requestModel(asset,{src:'assets/models/crowd/npc-cherry-byte.vrpak'},c.scene);return;}
+    apiState.node=n;motion(false);n.position.set(pos.x,c.Y,pos.z);n.metadata.character=id;n.metadata.displayName='Cherry Byte';root.VoidLipSync?.bind(n,id);
+    root.VoidTeaDuo?.attachGaze(n,()=>lookAt?new root.BABYLON.Vector3(lookAt.x,n.getAbsolutePosition().y+1.6,lookAt.z):null);
+    interaction={id,action:id,label:'SPEAK WITH CHERRY BYTE',range:2.7,position:[pos.x,1.65,pos.z]};walkingLocation.interactions.push(interaction);
+   }
+   interaction.position[0]=pos.x;interaction.position[2]=pos.z;
+   if(subject)return;if(mode!=='walking'||speech){motion(false);return;}
+   const d=distance(pos,me);
+   if(time>=nextInterest&&Date.now()/1000>=(state.story.flags.cherryInterestAfter||0)&&near()&&d>=cfg('observeMin')&&d<=cfg('observeMax')){
+    nextInterest=time+cfg('cooldown');if(Math.random()*100<cfg('interest')){state.story.flags.cherryInterestAfter=Math.ceil(Date.now()/1000+cfg('cooldown'));save();interestUntil=time+cfg('followSeconds');route=[];}}
+   if(time<interestUntil&&near()&&d<cfg('observeMax')+4){lookAt=me;
+    if(d>cfg('followDistance')+1&&time>=ready){ready=time+2;go({x:me.x+(pos.x-me.x)*cfg('followDistance')/d,z:me.z+(pos.z-me.z)*cfg('followDistance')/d});}
+    if(d<=cfg('followDistance'))route=[];if(!step(dt,1.35))turn(me,dt);
+    if(time>=nextGesture&&d<8){nextGesture=time+cfg('gestureCooldown');if(Math.random()*100<cfg('gesture')){gesture();tell(choose('social-flirt'));}}return;}
+   if(interestUntil){interestUntil=0;route=[];lookAt=null;}
+   if(time<pause){turn(lookAt,dt);return;}if(route.length&&step(dt,1.35))return;
+   const goal=stopsList[index];if(distance(pos,goal)<.85){lookAt=goal.face;pause=time+(goal.dish?7:3.5);
+    if(goal.dish){apiState.orders.push(goal.id);if(d<7&&near())tell({text:'One '+goal.dish+', please.'});}else apiState.windows.add(goal.id);
+    index=(index+1)%stopsList.length;return;}
+   lookAt=null;if(time>=ready){ready=time+2;if(!go(goal))index=(index+1)%stopsList.length;}
+  };
+  apiState.canJoin=function(run,settings){
+   if(run.graph.id==='street-tacos'){
+    const opts=apartmentOptions(settings),met=!!state.story.flags.cherryMetPlayer;
+    if(!opts.enabled||opts.familiarity==='new'&&met||opts.familiarity==='returning'&&!met)return false;
+   }
+   const first=run.cast.get(pairs[run.graph.id]?.[0]);
+   return !!(groups&&first&&apiState.node&&settings?.enabled&&settings.parents.includes(run.graph.id)&&distance(pos,first.parent.position)<=settings.conditions.radius);
+  };
+  apiState.begin=function(run,settings,preview,opening){
+   const ids=pairs[run.graph.id],first=ids&&run.cast.get(ids[0]);
+   if(!groups||!first||!apiState.node||!settings)return;
+   // Hosted previews use the same walk-up as regular encounters.
+   if(!go(first.parent.position))return;let age=0,next=0,arrived=false,joined=false;
+   const group=run.graph.id==='street-tacos'?'tacos':'buns';
+   const session={get approaching(){return !arrived&&subject===session;},async tick(dt,ask,say){if(subject!==session)return;
+    age+=dt;const target=first.parent.position,d=distance(pos,target);
+    if(!preview&&(!arrived&&(age>settings.approachSeconds||d>settings.conditions.radius))){session.stop();return;}
+    if(d>2.1){if(age>=next){next=age+.8;if(!go(target)){session.stop();return;}}step(dt,joined?1.9:2.3);return;}
+    motion(false);lookAt=target;turn(target,dt);if(arrived)return;arrived=true;
+    const speak=async(stage,actor)=>{const l=choose(stage,settings);if(l)await say(l,actor);};
+    const returning=!!state.story.flags.cherryMetPlayer;
+    await opening(apiState.node);
+    if(!run.private){state.story.flags.cherryMetPlayer=true;save();}
+    run.signal.throwIfAborted();
+    for(const [i,who] of ids.entries()){const label=group==='tacos'?who:(i?'second':'first')+'-male-npc',accept=Math.random()<.75;
+     await speak(group+'-cherry-byte-speaking-to-'+(group==='tacos'?label:'the-'+label),apiState.node);
+     await speak(group+'-'+label+'-responds-'+(accept?'positively':'negatively'),run.cast.get(who).parent);if(!accept){await speak('social-player-or-another-npc-declines',apiState.node);session.stop();return;}}
+    await speak('social-cherry-byte-asks-the-player',apiState.node);
+    joined=await ask();await speak(joined?'social-player-accepts':'social-player-or-another-npc-declines',apiState.node);
+    if(!joined){session.stop();return;}
+    if(group==='tacos'&&apartmentOptions(settings).enabled)run.cherryInvite={settings,returning,history:[]};
+    await speak('social-group-walk',apiState.node);
+   },stop(){if(subject===session){subject=null;route=[];lookAt=null;motion(false);}run.signal.removeEventListener('abort',session.stop);}};
+   subject=session;run.signal.addEventListener('abort',session.stop,{once:true});return session;};
+  apiState.ready=()=>!!groups&&!!apiState.node;
+  apiState.talk=talk;apiState.dispose=()=>{subject?.stop();apiState.node?.dispose();if(api.live===apiState)api.live=null;};return api.live=apiState;
+ }
+ api.create=create;
+ api.roomLine=(visit,stage)=>apartmentLine(groups,stage,visit.settings,visit.history,visit.returning);
+ const init=setInterval(()=>{if(!root.VoidInteractions||!root.VoidVoiceClips?.cherryLines)return;clearInterval(init);root.VoidInteractions.register(id,()=>api.live?.talk());root.VoidVoiceClips.cherryLines.then(v=>{groups=v;});},150);
+})(globalThis);

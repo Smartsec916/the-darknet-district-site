@@ -145,6 +145,7 @@
  }
  function leave(silent){
   if(!driving)return;driving=false;v.vx=v.vz=0;v.speed=0;keys.clear();syncSolids();   // the vehicle parks where it is
+  if(!silent&&active&&globalThis.VoidQuayStoryFreight&&active.key===VoidQuayStoryFreight.rig){VoidQuayStoryFreight.put(state,loc.id,v);save();}
   if(!silent&&loc&&walker){
    const p=R.exitPoint(v,blockedOnFoot)||(()=>{const s=R.seat(v),f=globalThis.VoidExplorer?.free?.(s.x,s.z,loc,8);return f&&!f.failed?{x:f.x,z:f.z,yaw:v.yaw}:{x:s.x,z:s.z,yaw:v.yaw};})();
    walker.x=p.x;walker.z=p.z;walker.yaw=p.yaw;walker.pitch=0;walker.vx=walker.vz=0;walker.height=0;walker.jumpRequested=false;walker.y=(walker.eye||1.68)+(loc.walkFloor?.(walker.x,walker.z)||0);

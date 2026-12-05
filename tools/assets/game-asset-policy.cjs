@@ -4,14 +4,14 @@ const { assetType } = require('./mirror-pages-r2.cjs');
 const threshold = 1024 * 1024;
 const game = /^(?:void-runner|blackout-protocol|corporate-zombies|hotel-headshots|metashift|underground-overdrive)\//;
 const media = /\.(?:glb|gltf|bin|vrpak|vrtex|ktx2|png|jpe?g|webp|gif|avif|svg|mp3|ogg|wav|m4a|flac|mp4|webm|woff2?|ttf|wasm)$/i;
-const extraTypes = {'.gif':'image/gif','.avif':'image/avif','.m4a':'audio/mp4','.flac':'audio/flac'};
+const cherryVoice = /^void-runner\/assets\/audio\/voice\/extra\/cherry\/cherry-[a-z0-9-]+\.mp3$/;
 function isGameAsset(file) {
   return game.test(file) && media.test(file);
 }
 function publicType(file) {
   if (!isGameAsset(file) || !file.split('/').every(part => /^[a-z0-9][a-z0-9._-]*$/i.test(part)) ||
       /\.(?:vrpak|vrtex)$/i.test(file)) throw Error('Expected a public game asset path. Licensed packs use the private Pages build.');
-  return assetType(file) || extraTypes[path.extname(file).toLowerCase()];
+  return assetType(file);
 }
 const site = 'https://thedarknetdistrict.com';
 require('../../void-runner/asset-endpoint.js');
@@ -37,4 +37,4 @@ async function verify(file, entry, request = fetch) {
   if(/\.(vrpak|vrtex)$/i.test(file) && prefix.toString('ascii')!=='VRPE')throw Error('Expected sealed release bytes for '+file);
   if (bytes !== entry.size || hash.digest('hex') !== entry.sha256) throw Error('Public R2 bytes differ for '+file);
 }
-module.exports = {threshold,isGameAsset,publicType,validateEntry,verify,assetOrigin};
+module.exports = {threshold,isGameAsset,publicType,validateEntry,verify,assetOrigin,cherryVoice};

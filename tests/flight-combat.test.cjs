@@ -79,8 +79,12 @@ test('Flight Skirmish and Campaign flight share one flight model and one weapons
  assert.ok(!/VOID_BALANCE\s*[.\[]\w*\s*=|missileTurnRate|missileDamage|laserDamage/.test(sk));
  // ordnance.js has no skirmish branch: the same M1 / M2 numbers everywhere
  assert.ok(!/skirmish/i.test(src('ordnance.js').replace(/\/\*[\s\S]*?\*\//g,'')));
- // the skirmish's difficulty touches only how hard a lock is (time and circle size), not the weapons
- const diff=combat.match(/const missileDifficulty=(\{[^;]*\});/)[1];assert.deepEqual(Object.keys(Object.values(eval('('+diff+')'))[0]).sort(),['radius','time']);
+ const seeker=combat.match(/function missileBalance\(\)\{[^\n]+/)[0];
+ const tuning={missileLockTime:1.13,missileLockRadius:.19};
+ for(const difficulty of [null,'easy','normal','hard']){
+  const context={VoidFlightCraft:{ship:()=>({missile:{}}),missileBalance:()=>tuning},VoidFlightSkirmish:{active:difficulty&&{selected:{difficulty}}}};
+  assert.deepEqual(require('node:vm').runInNewContext(seeker+';missileBalance()',context),tuning);
+ }
  // skirmish ammunition rule: full racks of the same types (ordnance capacities), on the throwaway copy
  assert.match(sk,/s\.progression\.missiles=O\.capacity\(s,'m1'\);s\.progression\.m2=O\.capacity\(s,'m2'\)/);
  // the same visuals and sounds: drawn and played by the shared flight code, whatever the mode

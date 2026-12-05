@@ -2,6 +2,10 @@ const assert = require('node:assert/strict');
 const path = require('node:path');
 const { chromium } = require('playwright');
 const base = path.resolve(__dirname, '../void-runner');
+const sampleId=require('../void-runner/cherry-dialogue.json')[1].lines[0].id;
+const sampleName=sampleId+'.mp3', sampleFile='void-runner/assets/audio/voice/extra/cherry/'+sampleName;
+const sampleHash=require('node:crypto').createHash('sha256').update(require('node:fs').readFileSync(path.join(base,'assets/audio/voice/extra/cherry',sampleName))).digest('hex');
+const sampleKey='sha256/'+sampleHash+'/'+sampleName;
 const seed = require('../void-runner/chance-encounter-seed.json');
 
 (async () => {
@@ -12,9 +16,12 @@ const seed = require('../void-runner/chance-encounter-seed.json');
       const speechPath=new URL(route.request().url()).pathname.replace(/^\/(?:void-runner\/)?/, '');
       if(['dialogue-speech.mjs','dialogue-phonemes-worker.js','vendor/phonemes/engine.js','vendor/phonemes/engine.wasm.gz','vendor/phonemes/acoustic.gz'].includes(speechPath))
         return route.fulfill({path:path.join(base,speechPath),contentType:/\.m?js$/.test(speechPath)?'application/javascript':'application/octet-stream'});
+      if(['asset-url.js','asset-endpoint.js'].includes(speechPath))return route.fulfill({path:path.join(base,speechPath),contentType:'text/javascript'});
+      if(speechPath==='asset-manifest.json')return route.fulfill({json:{[sampleFile]:{key:sampleKey}}});
       if (route.request().url().endsWith('/asset-pipeline.js')) return route.fulfill({path:path.join(base,'asset-pipeline.js'),contentType:'text/javascript'});
       if (route.request().url().endsWith('/sound-library.json')) return route.fulfill({json:['assets/audio/ambience/door-lock.ogg']});
-      const castFile = new URL(route.request().url()).pathname.match(/chance-encounter-(street-tacos|street-meat|no-strings)\.json$/);
+      if(speechPath==='cherry-dialogue.json')return route.fulfill({json:require(path.join(base,speechPath))});
+      const castFile = new URL(route.request().url()).pathname.match(/chance-encounter-(street-tacos|street-meat|no-strings|cherry-byte)\.json$/);
       if (castFile) return route.fulfill({json:require(path.join(base, castFile[0]))});
       if (route.request().url().endsWith('.json')) return route.fulfill({ json: seed });
       return route.fulfill({ contentType: 'text/html', body: '<main></main>' });
@@ -41,7 +48,8 @@ const seed = require('../void-runner/chance-encounter-seed.json');
         return saved;
       } };
       window.mountEncounter = () => VoidEncounterEditor.mount(document.querySelector('main'), tools);
-      window.VoidEncounterGame = { diagnostic:()=>({reason:'Inside the published activation area.',position:{scene:'sacramento',x:52,z:-84},distance:0,ready:true,next:Date.now()+26000}),playtest: (graph, start, point) => {
+      window.VoidEncounterGame = { diagnostic:()=>({reason:'Inside the published activation area.',position:{scene:'sacramento',x:52,z:-84},distance:0,ready:true,next:Date.now()+26000}),playtest: (graph, start, point, parent) => {
+        window.playedParent=parent?.id;
         window.waitingRepeat = graph.dialogue.find(line => line.id === 'lace_wait_01')?.repeatSpeech;
         window.testStart = start;window.testPoint=point;window.playedGraph=structuredClone(graph);
         window.decisionAfter = graph.decisionAfter;
@@ -58,8 +66,28 @@ const seed = require('../void-runner/chance-encounter-seed.json');
       await picker.selectOption(seed.id);
     };
     page.on('dialog',dialog=>dialog.accept());
+    await picker.selectOption('cherry-byte');
+    assert.equal(await page.getByLabel('Encounter activation chance (%)').inputValue(),'37.5');
+    assert(await page.getByLabel('Street Tacos',{exact:true}).isChecked());
+    assert(await page.getByLabel('Between the Buns',{exact:true}).isChecked());
+    for(const parent of ['street-tacos','street-meat']){
+      await page.getByLabel('Play this encounter from').selectOption(parent);
+      await page.getByRole('button',{name:'▶ Play This Chance Encounter',exact:true}).click();
+      assert.deepEqual(await page.evaluate(()=>[playedGraph.id,playedParent,testStart]),['cherry-byte',parent,'opening']);
+    }
+    for(const name of ['Add cast member','Duplicate','Play From Selected Node'])assert(await page.getByRole('button',{name,exact:true}).isVisible());
+    await page.getByLabel('Dialogue group').selectOption('1');
+    await page.waitForFunction(url=>document.querySelector('audio')?.src===url,'https://assets.thedarknetdistrict.com/'+sampleKey);
+    assert.match(await page.locator('audio').nth(1).getAttribute('src'),/extra\/cherry\/cherry-/);
     for (const id of ['street-tacos','street-meat','no-strings']) {
       await picker.selectOption(id);
+      if(id==='street-tacos'){
+        for(const [actor,index] of [['sugar',0],['spice',1]]){
+          await page.locator('button.encounter-pose[data-actor="'+actor+'"][data-position="'+index+'"]').click();
+          await page.getByRole('button',{name:'Play this position',exact:true}).click();
+          assert.equal(await page.evaluate(()=>testPoint.section),'pose_'+actor+'_'+index);
+        }
+      }
       const graph = require(path.join(base,'chance-encounter-'+id+'.json'));
       assert.equal(await page.getByLabel('Encounter activation chance (%)',{exact:true}).inputValue(),String(graph.conditions.chance));
       if(id==='no-strings'){
