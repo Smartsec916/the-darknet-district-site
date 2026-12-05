@@ -339,27 +339,69 @@
   // KHR_parallel_shader_compile where available. Completion can still trigger driver
   // reflection, so finish binding each program while the loading cover is present.
   async function prepareQuayMaterials(task, models) {
-    const meshes = new Set([...scene.meshes, ...models.flatMap(model=>model?.meshes||[])]);
-    const pending = [];
-    for (const entry of meshes) {
-      const mesh = entry.sourceMesh || entry;
-      if (mesh !== entry && meshes.has(mesh)) continue;
-      for (const sub of mesh.subMeshes || []) {
-        const material = sub.getMaterial();
-        if (!material) continue;
-        const instances = !!(mesh.hasInstances || mesh.hasThinInstances);
-        pending.push({mesh, sub, material, instances});
+    const sources=new Set(models.flatMap(model=>model?.meshes||[]));
+    const meshes=new Set([...scene.meshes,...sources]),originalLimits=new Map(),swapping=new Map();
+    const glow=scene.effectLayers?.find(layer=>layer.name==='void-glow');
+    async function compile(entries,glowPass=false){
+      let pending=entries;
+      while(pending.length){
+        task.check();
+        const engine=scene.getEngine(),previousPass=engine.currentRenderPassId;
+        try{
+          if(glowPass)engine.currentRenderPassId=glow._thinEffectLayer.objectRenderer.renderPassId;
+          pending=pending.filter(({mesh,sub,material,instances})=>{
+          if(mesh.isDisposed())return false;
+          if(glowPass)return !glow.isReady(sub,instances);
+          const ready=material._storeEffectOnSubMeshes?material.isReadyForSubMesh(mesh,sub,instances):material.isReady(mesh,instances);
+          return !ready;
+          });
+        }finally{engine.currentRenderPassId=previousPass;}
+        if(pending.length)await new Promise(resolve=>setTimeout(resolve,16));
       }
     }
-    while (pending.length) {
-      task.check();
-      for (let i = pending.length - 1; i >= 0; --i) {
-        const {mesh, sub, material, instances} = pending[i];
-        if (mesh.isDisposed() || (material._storeEffectOnSubMeshes
-          ? material.isReadyForSubMesh(mesh, sub, instances)
-          : material.isReady(mesh, instances))) pending.splice(i, 1);
+    const entries=[],figures=[],probes=[],preparedGeometry=new Map();
+    roomRoot.onDisposeObservable.addOnce(()=>{for(const probe of probes)probe.resetDrawCache();});
+    for(const mesh of meshes){
+      if(mesh.sourceMesh||!mesh.subMeshes?.length)continue;
+      // Detached glTF sources have no scene lights. Match the real clone's lighting
+      // before compiling so its skinned material doesn't require a new program.
+      if(sources.has(mesh))mesh._resyncLightSources?.();
+      for(const sub of mesh.subMeshes){
+        const material=sub.getMaterial();if(!material)continue;
+        const entry={mesh,sub,material,instances:!!(mesh.hasInstances||mesh.hasThinInstances)};
+        entries.push(entry);
+        // A later crowd visit can select another already-built outfit. Use a detached
+        // submesh with the same indexed geometry so this never dresses the visible actor.
+        for(const variant of root.VoidNPCVariants?.preparedFor(material.metadata?.npcVariantOf||material)||[]){
+          if(variant===material||!mesh.geometry)continue;
+          let seen=preparedGeometry.get(variant);if(!seen){seen=new Set();preparedGeometry.set(variant,seen);}
+          if(seen.has(mesh.geometry))continue;seen.add(mesh.geometry);
+          const probe=new (B().SubMesh)(sub.materialIndex,sub.verticesStart,sub.verticesCount,sub.indexStart,sub.indexCount,mesh,mesh,false,false);
+          probe.getMaterial=()=>variant;probes.push(probe);
+          const extra={...entry,sub:probe,material:variant};entries.push(extra);figures.push(extra);
+          if(!swapping.has(variant))swapping.set(variant,variant.allowShaderHotSwapping);
+          if(!originalLimits.has(variant))originalLimits.set(variant,variant.maxSimultaneousLights);
+        }
+        if(!swapping.has(material))swapping.set(material,material.allowShaderHotSwapping);
+        if(material.maxSimultaneousLights!==undefined){
+          figures.push(entry);originalLimits.set(material,material.maxSimultaneousLights);
+        }
       }
-      if (pending.length) await new Promise(resolve => setTimeout(resolve, 16));
+    }
+    try{
+      for(const material of swapping.keys())material.allowShaderHotSwapping=false;
+      await compile(entries);
+      if(glow?._thinEffectLayer?.objectRenderer?.renderPassId!=null)await compile(entries,true);
+      // The loader can increase an imported material's light slots on the next import.
+      // Compile both genuine configurations and restore each original material value.
+      for(const slots of [4,scene.voidModelLightLimit||8]){
+        for(const material of originalLimits.keys())material.maxSimultaneousLights=slots;
+        scene.incrementRenderId();await compile(figures);
+      }
+    }finally{
+      for(const [material,slots] of originalLimits)material.maxSimultaneousLights=slots;
+      for(const [material,original] of swapping)material.allowShaderHotSwapping=original;
+      scene.incrementRenderId();
     }
   }
   async function initialize(task) {
@@ -1416,9 +1458,18 @@
       diagnostics.location=def.name;diagnostics.meshCount=scene.meshes.length;return;
     }
     if(def.planet&&root.VoidPlanets){crowdLocation=def.planet;root.VoidCrowd?.begin();
-      const definitions={...(root.VoidCrowd?.models(def.planet,quality)||{}),...(root.VoidLowQuay?.models(def.planet,quality)||{}),...kestrel};
+      const quayModels=root.VoidLowQuay?.models(def.planet,quality)||{};
+      const definitions={...(root.VoidCrowd?.models(def.planet,quality)||{}),...quayModels,...kestrel};
+      // The food court and both clubs use these actors on every visit. Leave other
+      // optional scenery on its existing stream. Avoid two imports of a cast member.
       const arrivalModels=[];
+      const cast=Object.entries(quayModels).filter(([key])=>key.startsWith('crowd:')||key==='quay-story:plugplay-nia');
+      for(const [key] of cast)delete definitions[key];
       await task.wait('assets',()=>VoidAssets.prepare(scene,definitions,task),'crowd models');
+      for(let i=0;i<cast.length;i+=4){
+        task.check();
+        arrivalModels.push(...await Promise.all(cast.slice(i,i+4).map(([key,model])=>root.VoidPreparation.prepareModel(key,model,scene,task))));
+      }
       if(def.planet==='low-quay'){
         arrivalModels.push(await root.VoidCherryByte?.prepareArrival(scene,task));
         arrivalModels.push(await root.VoidLowQuayClub?.prepareArrival(scene,task));
