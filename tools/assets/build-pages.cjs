@@ -44,6 +44,12 @@ function seal(plain,key,iv=crypto.randomBytes(12)){
  const body=Buffer.concat([c.update(plain),c.final(),c.getAuthTag()]),head=Buffer.alloc(16);
  head.writeUInt32LE(SEALED,0);iv.copy(head,4);return Buffer.concat([head,body]);}
 
+// The release mirror keys objects by the bytes players receive. Use the existing R2 sealing format for both delivery paths.
+function sealForR2(plain,key){
+ const iv=crypto.createHmac('sha256',key).update('hardwired-r2-iv-v1\0').update(plain).digest().subarray(0,12);
+ return seal(plain,key,iv);
+}
+
 function keyFrom(b64){const k=Buffer.from(b64||'','base64');if(k.length!==32)throw Error('VOID_ASSET_KEY must be 32 bytes, base64');return k;}
 
 function walk(dir,out=[]){for(const e of fs.readdirSync(dir,{withFileTypes:true})){const p=path.join(dir,e.name);if(e.isDirectory())walk(p,out);else out.push(p);}return out;}
@@ -121,12 +127,12 @@ function build(licensed,out,key){
   const remote=process.env.HARDWIRED_R2_STAGE && offloadPack(rel,buf.length);
   if(buf.readUInt32LE(0)!==PACKED){if(remote)throw Error('Expected private release pack: '+rel);continue;}
   const plain=unscramble(buf);
+  const next=process.env.HARDWIRED_R2_STAGE?sealForR2(plain,key):seal(plain,key);
   if(remote){
-   const iv=crypto.createHmac('sha256',key).update('hardwired-r2-iv-v1\0').update(plain).digest().subarray(0,12);
-   stage(rel,seal(plain,key,iv));bytes-=buf.length;
+   stage(rel,next);bytes-=buf.length;
    fs.unlinkSync(f);files--;sealed++;continue;
   }
-  const next=seal(plain,key);bytes+=next.length-buf.length;fs.writeFileSync(f,next);sealed++;}
+  bytes+=next.length-buf.length;fs.writeFileSync(f,next);sealed++;}
  if(process.env.HARDWIRED_R2_STAGE){
   const manifestPath=path.join(out,'void-runner/asset-manifest.json');
   const json=JSON.stringify(manifest,null,2)+'\n';bytes+=Buffer.byteLength(json)-fs.statSync(manifestPath).size;
@@ -156,7 +162,7 @@ function build(licensed,out,key){
  if(bytes>PAGES_LIMIT)throw Error(`Site is ${(bytes/1048576).toFixed(0)} MB, over GitHub Pages' 1 GB limit`);
  return {files,added,sealed,mb:+(bytes/1048576).toFixed(1)};}
 
-module.exports={UNSHIPPED,BLACKOUT_WEBP,publishable,unscramble,seal,keyFrom,build,offloadPack};
+module.exports={UNSHIPPED,BLACKOUT_WEBP,publishable,unscramble,seal,sealForR2,keyFrom,build,offloadPack};
 if(require.main===module){
  const args=process.argv.slice(2);
  if(args[0]==='--new-key'){console.log(crypto.randomBytes(32).toString('base64'));process.exit(0);}
