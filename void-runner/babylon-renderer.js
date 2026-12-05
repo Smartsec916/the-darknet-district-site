@@ -1360,7 +1360,7 @@
     if((def.corporate&&root.VoidCorporate?.build)||(def.temple&&root.VoidTemple?.build)||(def.milked&&root.VoidMilked?.build)||(def.apartment&&root.VoidApartments?.build)){
       crowdLocation=def.id;root.VoidCrowd?.begin();
       zoneHandle=(def.corporate?root.VoidCorporate:def.temple?root.VoidTemple:def.apartment?root.VoidApartments:root.VoidMilked).build({scene,parent:roomRoot,quality,def,camera,characterModel,state:typeof state!=='undefined'?state:{}});
-      await zoneHandle?.prepare?.();   // Milked: its people and their shaders, behind the check-in card (milked-build.js prepare; bounded, never throws)
+      await zoneHandle?.prepare?.(task);   // Milked: its people and their shaders, behind the check-in card (milked-build.js prepare; bounded, never throws)
       if(task.gateSpawn)await waitForGate(task,arrivalMeshes(task.gateSpawn),false);
       else if(def.apartment)await waitForGate(task,arrivalMeshes(def.spawn),false,def.name+' entrance');
       else await task.wait(def.corporate||def.temple?'area':'scene',()=>scene.whenReadyAsync(),def.id);
@@ -1389,7 +1389,10 @@
       diagnostics.location=def.name;diagnostics.meshCount=scene.meshes.length;return;
     }
     if(def.planet&&root.VoidPlanets){crowdLocation=def.planet;root.VoidCrowd?.begin();await task.wait('assets',()=>VoidAssets.prepare(scene,{...(root.VoidCrowd?.models(def.planet,quality)||{}),...(root.VoidLowQuay?.models(def.planet,quality)||{}),...kestrel},task),'crowd models');
-      if(def.planet==='low-quay'&&root.VoidCherryByte)await VoidCherryByte.prepareArrival(scene,task);
+      if(def.planet==='low-quay'){
+        await root.VoidCherryByte?.prepareArrival(scene,task);
+        await root.VoidLowQuayClub?.prepareArrival(scene,task);
+      }
       planetHandle=VoidPlanets.build(def.planet,{scene,parent:roomRoot,quality,characterModel,shipModel,state:typeof state!=='undefined'?state:{}});landBoarding(def);
       await task.wait('scene',()=>scene.whenReadyAsync(),'homeworld');
       diagnostics.location=def.name;diagnostics.meshCount=scene.meshes.length;return;
