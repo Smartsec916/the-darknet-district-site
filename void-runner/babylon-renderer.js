@@ -1388,7 +1388,18 @@
       else await task.wait('scene',()=>scene.whenReadyAsync(),'neochinatown');
       diagnostics.location=def.name;diagnostics.meshCount=scene.meshes.length;return;
     }
-    if(def.planet&&root.VoidPlanets){crowdLocation=def.planet;root.VoidCrowd?.begin();await task.wait('assets',()=>VoidAssets.prepare(scene,{...(root.VoidCrowd?.models(def.planet,quality)||{}),...(root.VoidLowQuay?.models(def.planet,quality)||{}),...kestrel},task),'crowd models');
+    if(def.planet&&root.VoidPlanets){crowdLocation=def.planet;root.VoidCrowd?.begin();
+      const quayModels=root.VoidLowQuay?.models(def.planet,quality)||{};
+      const definitions={...(root.VoidCrowd?.models(def.planet,quality)||{}),...quayModels,...kestrel};
+      // The food court and both clubs use these actors on every visit. Leave other
+      // optional scenery on its existing stream. Avoid two imports of a cast member.
+      const cast=Object.entries(quayModels).filter(([key])=>key.startsWith('crowd:'));
+      for(const [key] of cast)delete definitions[key];
+      await task.wait('assets',()=>VoidAssets.prepare(scene,definitions,task),'crowd models');
+      for(let i=0;i<cast.length;i+=4){
+        task.check();
+        await Promise.all(cast.slice(i,i+4).map(([key,model])=>root.VoidPreparation.prepareModel(key,model,scene,task)));
+      }
       if(def.planet==='low-quay'){
         await root.VoidCherryByte?.prepareArrival(scene,task);
         await root.VoidLowQuayClub?.prepareArrival(scene,task);
