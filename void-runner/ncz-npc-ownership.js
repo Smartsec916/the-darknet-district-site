@@ -141,6 +141,89 @@
   }
   return Object.freeze({read,register,invalidate,transfer,settlementCurrent,beginRetirementSettlement,transferAndPromote:(expected,args)=>transfer(expected,args,true),transferAndRetire:(expected,args)=>transfer(expected,args,true,true)});
  }
- const api={createOwnershipLedger};
+ // Opt-in source-only coordinator; trusted scheduler wiring and destination
+ // settlement are separate prerequisites. No actor movement is started here.
+ function createSourceLeaseCoordinator({getTransit,isCurrent}={}){
+  let active=null,claiming=false,checking=false;
+  const live=r=>{
+   if(!r||active!==r||checking)return false;
+   checking=true;
+   try{return getTransit()===r.transit&&isCurrent(r.owner,r.candidate)===true&&active===r&&getTransit()===r.transit;}
+   catch{return false;}finally{checking=false;}
+  };
+  const matches=(r,q)=>!!r&&!!q&&q.actor===r.owner.actor&&q.identity===r.owner.identity&&
+   q.lane===r.candidate.lane&&q.from===r.candidate.from&&q.to===r.candidate.to;
+  function release(r){
+   if(active!==r)return false;
+   active=null;
+   try{if(r.token)r.transit.releaseActorGateClaim(r.token);}catch{}
+   return true;
+  }
+  function claim(owner,candidate){
+   if(active||claiming||checking||!owner||!candidate||!Object.isFrozen(owner)||!Object.isFrozen(candidate)||
+    !id(owner.account)||!object(owner.session)||!id(owner.actor)||!object(owner.identity)||!object(owner.controller)||
+    !Number.isSafeInteger(owner.generation)||owner.generation<1||!Number.isSafeInteger(owner.leg)||owner.leg<0||
+    owner.leg===Number.MAX_SAFE_INTEGER||candidate.actor!==owner.actor||candidate.identity!==owner.identity||
+    candidate.from!==owner.quarter||!id(candidate.to)||candidate.to===candidate.from||!id(candidate.lane)||!id(candidate.via)||
+    candidate.position?.identity!==owner.identity||candidate.position.quarter!==owner.quarter||!Object.isFrozen(candidate.position)||
+    !Number.isFinite(candidate.position.x)||!Number.isFinite(candidate.position.z)||
+    typeof candidate.entryPolicyCurrent!=='function'||typeof candidate.scanPolicyCurrent!=='function')return null;
+   claiming=true;
+   let r=null;
+   try{
+    const transit=getTransit();if(!transit||typeof transit.claimActorGate!=='function')return null;
+    const scope=Object.freeze({account:owner.account,session:owner.session,generation:owner.generation,leg:owner.leg,link:candidate.via});
+    r={owner,candidate,transit,scope,token:null,evidence:null};active=r;
+    if(!live(r)){release(r);return null;}
+    const token=transit.claimActorGate({actor:candidate.actor,lane:candidate.lane,from:candidate.from,to:candidate.to,position:candidate.position});
+    if(!token||token!==r.token||!live(r)){release(r);return null;}
+    return token;
+   }catch{if(r)release(r);return null;}finally{claiming=false;}
+  }
+  function actorHandoffContext(q){
+   const r=active;
+   if(!matches(r,q)||q.sourceController!==r.owner.controller||!object(q.sourceLease)||
+    (r.token!==q.sourceLease&&(!claiming||r.token!==null))||!live(r))return null;
+   if(!r.token)r.token=q.sourceLease;
+   return r.scope;
+  }
+  function actorEntryAllowed(q){
+   const r=active;
+   try{return matches(r,q)&&q.sourceController===r.owner.controller&&q.sourceLease===r.token&&
+    r.token!==null&&live(r)&&r.candidate.entryPolicyCurrent(q)===true&&live(r);}
+   catch{return false;}
+  }
+  function actorScanAllowed(q){
+   const r=active;
+   try{return matches(r,q)&&r.token!==null&&live(r)&&r.candidate.scanPolicyCurrent()===true&&live(r);}
+   catch{return false;}
+  }
+  function sourceLeaseFor(q){
+   const r=active;
+   if(!r||!q||q.actor!==r.owner.actor||q.identity!==r.owner.identity||q.controller!==r.owner.controller||
+    q.quarter!==r.owner.quarter||q.session!==r.owner.session||q.user!==r.owner.account||!live(r))return null;
+   return r.token;
+  }
+  function onActorSourceScanComplete(proof){
+   const r=active;
+   if(claiming||!r||!proof||r.evidence||!r.token||proof.actor!==r.owner.actor||proof.sourceIdentity!==r.owner.identity||
+    proof.sourceController!==r.owner.controller||proof.sourceLease!==r.token||proof.lane!==r.candidate.lane||
+    proof.from!==r.candidate.from||proof.to!==r.candidate.to||!proof.sourceScope||
+    !Object.keys(r.scope).every(k=>proof.sourceScope[k]===r.scope[k])||!live(r))return false;
+   try{
+    if(r.transit.reserveActorSourceEvidence(r.token,proof)!==proof)return false;
+    if(!live(r)){release(r);return false;}
+    r.evidence=proof;return true;
+   }catch{release(r);return false;}
+  }
+  function reservedEvidence(){
+   const r=active;
+   try{return r?.evidence&&live(r)&&r.transit.actorSourceReservationCurrent(r.token,r.evidence)===true&&live(r)?r.evidence:null;}
+   catch{return null;}
+  }
+  return Object.freeze({claim,actorHandoffContext,actorEntryAllowed,actorScanAllowed,sourceLeaseFor,onActorSourceScanComplete,reservedEvidence,
+   cancel(token){return !claiming&&!checking&&!!active&&!!token&&active.token===token&&release(active);}});
+ }
+ const api={createOwnershipLedger,createSourceLeaseCoordinator};
  if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.VoidNpcOwnership=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
