@@ -119,7 +119,7 @@
  /* MISSION TIMERS (the owner, 19 Nov 2026: "mission timers. set the amount of time between actions, lines, etc"): a line's wait before it shows (0-60 s) and how long it
     stays before the conversation goes on by itself (1-60 s), an animation's length on a line (1-30 s), a step's delay before it starts (0-600 s), a wait step (1-600 s). */
  const TIME={lineWait:60,lineShow:60,animFor:30,delay:600,wait:600,near:50};
- const LIMIT={call:1500,lineEdits:600,missions:40,objectives:20,lines:12,text:500,title:60,description:600,registry:60,credits:100000,subjects:6};
+ const LIMIT={call:1500,lineEdits:600,missions:40,objectives:20,lines:12,spoken:600,text:500,title:60,description:600,registry:60,credits:100000,subjects:6};
  const clone=v=>v==null?v:JSON.parse(JSON.stringify(v));
  const plain=(v,max)=>typeof v==='string'&&v.trim().length>0&&v.length<=max&&!TAGS.test(v);
  /* ELEVENLABS VOICE TAGS (the owner, 19 Nov 2026) in what is said: checked here (npc-voices.js tagProblems) and removed for players in ONE place, where content is adapted
@@ -331,7 +331,7 @@
   const animP=(who,clip)=>{const A=NGS();return A?A.problem(who,clip,{plan:(ctx.npcs||{})[who]||null}):'';};
   const sec=(v,lo,hi)=>v==null||(Number.isInteger(v)&&v>=lo&&v<=hi);
   const lines=(ls,w,ch)=>{if(ls==null)return;if(!Array.isArray(ls)||ls.length>LIMIT.lines){err(w+': too many lines.');return;}for(const l of ls){if(l&&typeof l==='object'){if(!sec(l.wait,0,TIME.lineWait))err(w+': the wait before a line is a whole number of seconds from 0 to 60.');if(!sec(l.show,1,TIME.lineShow))err(w+': “show for” is a whole number of seconds from 1 to 60.');if(!sec(l.animFor,1,TIME.animFor))err(w+': an animation on a line lasts a whole number of seconds from 1 to 30.');else if(l.animFor!=null&&l.anim==null)err(w+': only a line with an animation has an animation time.');}
-   if(!keysOk(l,['who','text','anim','wait','show','animFor','choice'])||!(plain(l.text,LIMIT.text)||(l.choice!=null&&l.text==='')))err(w+': a line must be plain text (500 characters at most).');else if(!speakerOk(l.who))err(w+': speaker "'+l.who+'" is not a known NPC.');else{for(const p of tagP(l.text))err(w+': '+p);
+   if(!keysOk(l,['who','text','anim','wait','show','animFor','choice'])||!(plain(l.text,LIMIT.spoken)||(l.choice!=null&&l.text==='')))err(w+': a line must be plain text ('+LIMIT.spoken+' characters at most).');else if(!speakerOk(l.who))err(w+': speaker "'+l.who+'" is not a known NPC.');else{for(const p of tagP(l.text))err(w+': '+p);
    if(l.anim!=null){if(l.who==='You')err(w+': the player’s own line has no animation.');else{const p=animP(l.who,l.anim);if(p)err(w+': '+p+'.');}}}
    if(l&&typeof l==='object'&&l.choice!=null){if(!ch)err(w+': a player reply can be a choice only in what is said when a step is done, or in the offer of a mission that does not ask ACCEPT / DENY itself.');else if(l.who!=='You')err(w+': only the player’s reply can be a choice.');else checkChoice(l.choice,w,err,lines,ch,trees);}}};
   for(const t of trees){const tw=(t&&t.id)||'(tree)';
