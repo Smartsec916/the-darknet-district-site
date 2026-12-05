@@ -48,6 +48,7 @@
   const key=name.toLowerCase();
   const clip=all.find(g=>g.name.toLowerCase()===key||g.name.toLowerCase().endsWith('-'+key));
   if(!clip)throw Error('The assigned animation is unavailable: '+name);
+  figure.motion=key;
   figure.selectedClips?.delete(clip);
   if(figure.returnToPose){
    const {group,observer}=figure.returnToPose;
@@ -107,6 +108,7 @@
   signal?.throwIfAborted();return play(figure,name,loop,speed);
  }
  async function lines(run,prefix,section,signal=run.signal,caption=announce,selection){
+  if(run.graph.id==='street-tacos')run.tacoConversation=true;
   const api=root.VoidChanceEncounter,sections=api.dialogueSections(run.graph);
   const byId=new Map(run.graph.dialogue.map(row=>[row.id,row])),controls=[];
 
@@ -769,9 +771,16 @@
    }
    if(tacoHost&&positions)figure.waitingIdle=actor.id==='sugar'?{speed:.97,phase:.13}:{speed:1.035,phase:.64};
    const seatedGuest=actor.id==='cherry-byte'&&actor.idle==='floor-knees';
-   if(figure.idle)play(figure,figure.idle,true,1,seatedGuest?0:CLIP_BLEND_MS);
    figure.selectedClips=new Set();
-   if(!seatedGuest)root.VoidNPCLook?.trackEncounter?.(parent,()=>Array.from(figure.selectedClips).some(clip=>clip.isPlaying),{upright:tacoHost,glancing:()=>figure.glancing});
+   if(!seatedGuest){
+    const focus=tacoHost?()=>{
+     const motion=figure.motion||'';
+     if(!run.tacoConversation||motion===figure.walkClip||/(?:^|[-/])walk(?:ing|-f)?$/.test(motion)||motion.startsWith('bed-'))return null;
+     return run.castView||/floor-knees|sit/.test(motion)?'seated':'standing';
+    }:null;
+    root.VoidNPCLook?.trackEncounter?.(parent,()=>Array.from(figure.selectedClips).some(clip=>clip.isPlaying),{focus,glancing:()=>figure.glancing});
+   }
+   if(figure.idle)play(figure,figure.idle,true,1,seatedGuest?0:CLIP_BLEND_MS);
    return [actor.id,figure];
   }
   const actors=await Promise.all(run.graph.cast.map(loadActor));
