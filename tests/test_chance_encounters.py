@@ -32,6 +32,14 @@ class ChanceTests(unittest.TestCase):
         with self.assertRaises(encounters.DraftError):
             encounters.validate(graph)
 
+    def test_cherry_apartment_settings_validate_before_publication(self):
+        graph = encounters.cast_seed('cherry-byte')
+        graph['apartment'] = dict(enabled=False, seat=1, jealousy=0, curiosity=100, cooldown=9, familiarity='new')
+        encounters.validate(graph)
+        for key, value in [('enabled', 1), ('seat', 2), ('jealousy', 101), ('curiosity', -1), ('familiarity', 'other')]:
+            with self.subTest(key=key), self.assertRaises(encounters.DraftError):
+                encounters.validate({**graph, 'apartment': {**graph['apartment'], key: value}})
+
     def test_hosted_cherry_uses_the_active_parent_and_published_repeat_rules(self):
         graph = encounters.cast_seed('cherry-byte')
         graph['conditions'].update(chance=100, repeatable=False)

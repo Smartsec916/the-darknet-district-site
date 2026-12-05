@@ -31,6 +31,19 @@ test('published Cherry settings control both host eligibility and the live roll'
   cherry.configure(null);assert(!cherry.roll('street-meat',0,()=>0));
  }finally{cherry.configure(undefined);}
 });
+test('apartment lines respect first meetings, muted recordings and recent history',()=>{
+ const sample=[{stage:'apartment-arrival',lines:[{id:'new',firstMeeting:true},{id:'a'},{id:'b'},{id:'c'}]}];
+ const choose=(history,returning)=>cherry.apartmentLine(sample,'arrival',{mutedLines:['c']},history,returning,()=>0).id;
+ assert.equal(choose([],false),'new');
+ const seen=[];assert.deepEqual(Array.from({length:5},()=>choose(seen,true)),['a','b','a','b','a']);
+ assert.equal(cherry.apartmentLine(sample,'farewell',{},[],false),undefined);
+});
+test('older Cherry editor drafts receive apartment defaults and keep explicit zero settings',()=>{
+ const {cherryApartmentOptions}=require('../void-runner/chance-encounter.js');
+ assert.equal(cherryApartmentOptions({}).enabled,true);
+ assert.deepEqual(cherryApartmentOptions({apartment:{enabled:false,jealousy:0,seat:1}}),
+  {...cherryApartmentOptions({}),enabled:false,jealousy:0,seat:1});
+});
 test('all Cherry exchanges reference the approved cast and have distinct recording IDs',()=>{
  const rows=lines.flatMap(g=>g.lines);
  assert.equal(new Set(rows.map(l=>l.id)).size,rows.length);
