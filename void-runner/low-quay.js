@@ -222,11 +222,11 @@
   // ---- kit machinery: parts per material are merged once, then instanced ----
   const kits=[],frames=[],hide=(m,par=parent)=>{m.isVisible=false;m.isPickable=false;m.parent=par;return m;};   // frames: the nightclubs' own transform nodes (low-quay-city.js), kept in step when the world moves
   // done(): a lone part is baked so it keeps its offset in the kit (an instance's position replaces the mesh's own)
-  function K(par=parent){const parts=new Map();   // par: the node the kit's merged parts hang from (a nightclub's frame: its instances share the frame's mirror)
+  function K(par=parent,curveLimit=Infinity){const parts=new Map();   // par: the node the kit's merged parts hang from (a nightclub's frame: its instances share the frame's mirror)
   const add=(mk,m)=>{m.material=mk;(parts.get(mk)||parts.set(mk,[]).get(mk)).push(m);return m;};
    return {box(mk,w,h,d,x,y,z,ry=0,rx=0,rz=0){const m=B.MeshBuilder.CreateBox('p',{width:w,height:h,depth:d},scene);m.position.set(x,y,z);m.rotation.set(rx,ry,rz);return add(mk,m);},
-    oval(mk,w,h,d,x,y,z,rx=0){const m=B.MeshBuilder.CreateSphere('p',{diameterX:w,diameterY:h,diameterZ:d,segments:12},scene);m.position.set(x,y,z);m.rotation.x=rx;return add(mk,m);},
-    cyl(mk,rad,h,x,y,z,t=10,rx=0,rz=0,top){const m=B.MeshBuilder.CreateCylinder('p',{diameterBottom:rad*2,diameterTop:(top??rad)*2,height:h,tessellation:t},scene);m.position.set(x,y,z);m.rotation.set(rx,0,rz);return add(mk,m);},
+    oval(mk,w,h,d,x,y,z,rx=0){const m=B.MeshBuilder.CreateSphere('p',{diameterX:w,diameterY:h,diameterZ:d,segments:Math.min(12,curveLimit)},scene);m.position.set(x,y,z);m.rotation.x=rx;return add(mk,m);},
+    cyl(mk,rad,h,x,y,z,t=10,rx=0,rz=0,top){const m=B.MeshBuilder.CreateCylinder('p',{diameterBottom:rad*2,diameterTop:(top??rad)*2,height:h,tessellation:Math.min(t,curveLimit*2)},scene);m.position.set(x,y,z);m.rotation.set(rx,0,rz);return add(mk,m);},
     plane(mk,w,h,x,y,z,ry=0,rx=0,uv){const m=B.MeshBuilder.CreatePlane('p',{width:w,height:h,sideOrientation:B.Mesh.DOUBLESIDE,frontUVs:uv,backUVs:uv},scene);m.position.set(x,y,z);m.rotation.set(rx,ry,0);return add(mk,m);},
     done(name){const out=[];for(const [mk,list] of parts){const m=list.length>1?B.Mesh.MergeMeshes(list,true,true,undefined,false,false):list[0];if(!m)continue;if(list.length===1)m.bakeCurrentTransformIntoVertices();m.name=name;m.material=mk;out.push(hide(m,par));m.computeWorldMatrix(true);}parts.clear();kits.push(...out);return out;}};}
   const frozen=[];   // Fixed scenery follows the world's height on stairs and ramps (tick).

@@ -717,7 +717,12 @@
    g.moveTo(-87,2);for(let i=0;i<6;i++){const x=-87+i*29;g.bezierCurveTo(x+9,-16,x+19,17,x+29,2);}g.stroke();
   }
   for(const st of STANDS){
-   const west=st.side==='west',s=K();
+   const west=st.side==='west',s={},fullKit=K(),parts=[],curved=new Set();
+   // Record the authored shapes once. Only materials with curved pieces need a second mesh.
+   for(const shape of ['box','oval','cyl','plane'])s[shape]=(...args)=>{
+    fullKit[shape](...args);parts.push([shape,args]);
+    if(shape==='oval'||shape==='cyl')curved.add(args[0]);
+   };
    const skin=west?mat('grill-indigo','#121d2b',{spec:.6,em:'#102034'}):mat('taqueria-clay','#25151f',{spec:.32,em:'#1d0b15'});
    const trim=west?ssM:brass,light=glow(st.id+'-worklamp',west?'#bceaff':'#ffdeaf',1.08);
    const badge=enamelSign(st.id+'-emblem',512,512,(g)=>{
@@ -792,7 +797,23 @@
      s.oval(west?paprika:leaf,.62,.15,.32,x+offset,1.15,.12);
     }
    }
-   place(s.done('court-stall-'+st.side),st.x,Y,st.z,st.yaw);
+   const farKit=K(parent,4),name='court-stall-'+st.side;
+   for(const [shape,args] of parts)if(curved.has(args[0]))farKit[shape](...args);
+   const full=fullKit.done(name),lightweight=new Map(farKit.done(name+'-far').map(m=>[m.material,m]));
+   const fullFrame=new B.TransformNode('lq-stall-near-'+st.side,scene),farFrame=new B.TransformNode('lq-stall-far-'+st.side,scene);
+   fullFrame.parent=farFrame.parent=parent;farFrame.setEnabled(false);
+   for(const near of full){
+    const far=lightweight.get(near.material);
+    if(!far){
+     // Flat signs, lettering and neon stay a single shared representation at every distance.
+     place([near],st.x,Y,st.z,st.yaw);continue;
+    }
+    place([near],st.x,Y,st.z,st.yaw,1,1,1,fullFrame);
+    place([far],st.x,Y,st.z,st.yaw,1,1,1,farFrame);
+   }
+   c.distant.push(root.VoidLowQuayCity.distanceSwitch([st.x-1,st.x+1,st.z-5,st.z+5],quality,far=>{
+    fullFrame.setEnabled(!far);farFrame.setEnabled(far);
+   }));
   }
   // shared tables: a long table with six stools
   const tk=K();tk.box(mat('court-table','#2a1e1a',{spec:.3}),1,.06,3.2,0,.76,0);for(const sz of [-1.3,1.3])tk.box(steel,.8,.72,.06,0,.37,sz);for(const sx of [-.85,.85])for(const sz of [-1.1,0,1.1]){tk.cyl(mat('court-seat','#382733',{spec:.25}),.29,.11,sx,.48,sz,12);tk.cyl(steel,.03,.46,sx,.23,sz,6);}const tableKit=tk.done('court-table');
