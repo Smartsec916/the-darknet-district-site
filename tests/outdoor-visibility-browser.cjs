@@ -1,7 +1,8 @@
 const fs=require('node:fs'),path=require('node:path'),{chromium}=require('playwright');
 // Usage: node tests/outdoor-visibility-browser.cjs <output-directory>
 // SITE_TEST_URL selects a staged build. OUTDOOR_LOCAL_SCRIPTS previews comma-separated game scripts against that site's assets.
-// OUTDOOR_VIEW selects one named view. EDGE_CHANNEL selects an installed Chromium channel.
+// OUTDOOR_PRESET, OUTDOOR_CITY or OUTDOOR_VIEW limits the run. OUTDOOR_COMPARE=1 adds paired Low Quay trials and V1 captures.
+// OUTDOOR_VISUAL_ONLY=1 runs just those visual checks. EDGE_CHANNEL selects an installed Chromium channel.
 if(!process.argv[2])throw Error('Provide an output directory for the screenshots and data.');
 const dir=path.resolve(process.argv[2]),base=process.env.SITE_TEST_URL||'https://thedarknetdistrict.com',file=path.join(dir,'measurements.json');
 fs.mkdirSync(dir,{recursive:true});
@@ -17,7 +18,9 @@ const browser=await chromium.launch({channel:process.env.EDGE_CHANNEL||(process.
 try{
  const out=fs.existsSync(file)?JSON.parse(fs.readFileSync(file)):{rows:[],errors:[]};out.browser=browser.version();
  out.sampleColumns=['intervalMs','requestedDraws','requestedTriangles','activeMeshes','renderSubmissionMs','activeMeshEvaluationMs','gpuQueryMs','sceneMainThreadMs'];
- for(const quality of ['medium','high']){
+ const visualOnly=!!process.env.OUTDOOR_VISUAL_ONLY;
+ for(const quality of visualOnly?['high']:['medium','high']){
+  if(process.env.OUTDOOR_PRESET&&process.env.OUTDOOR_PRESET!==quality)continue;
   const ctx=await browser.newContext({viewport:{width:1280,height:720},deviceScaleFactor:1,serviceWorkers:'block'});
   try{
    await ctx.addInitScript(q=>localStorage.setItem('void-runner-graphics-v1',JSON.stringify({renderer:'babylon',quality:q,v:2,chosen:true})),quality);
@@ -45,7 +48,9 @@ try{
    for(const [id,name,x,z,yaw,quarter='oldtown'] of views){
     if(process.env.OUTDOOR_VIEW&&process.env.OUTDOOR_VIEW!==name)continue;
     if(process.env.OUTDOOR_CITY&&process.env.OUTDOOR_CITY!==id)continue;
-    if(out.rows.some(r=>r.quality===quality&&r.name===name))continue;
+    const visual=quality==='high'&&name==='Low Quay upper walkway';
+    if(visualOnly&&!visual)continue;
+    if(!visualOnly&&out.rows.some(r=>r.quality===quality&&r.name===name))continue;
     console.log('enter',quality,name);
     if(previous!==id+quarter){
      await p.evaluate(async({id,x,z,yaw,quarter})=>{
@@ -62,8 +67,9 @@ try{
     await p.evaluate(({x,z,yaw})=>{if(VoidExplorer.blocked(x,z,walkingLocation))throw Error('Blocked viewpoint '+x+','+z);
      Object.assign(walker,{x,z,yaw,pitch:0});}, {x,z,yaw});
     await p.waitForTimeout(4200);
-    const settled=await p.evaluate(async()=>{const until=performance.now()+65000;let quiet=performance.now();while(performance.now()<until){
+    const settled=await p.evaluate(async()=>{const until=performance.now()+180000;let quiet=performance.now();while(performance.now()<until){
      if(VoidAssets.pending)quiet=performance.now();if(performance.now()-quiet>2000)return true;await new Promise(r=>setTimeout(r,250));}return false;});
+    if(visualOnly){await require('./low-quay-distant-models-visual.cjs')(p,dir);continue;}
     console.log('sampling',name,quality,settled);const data=await p.evaluate(async ({diagnose,compare})=>{
      const s=VoidBabylon.scene,e=s.getEngine(),gl=e._gl,dbg=gl.getExtension('WEBGL_debug_renderer_info'),w=e.getRenderWidth(),h=e.getRenderHeight();
      const si=new BABYLON.SceneInstrumentation(s),ext=gl.getExtension('EXT_disjoint_timer_query_webgl2');
@@ -109,9 +115,9 @@ try{
     const shot=id+'-'+(views.findIndex(v=>v[1]===name)+1)+'-'+quality+'.png';
     await p.screenshot({path:path.join(dir,shot),timeout:90000});
     if(data.quality!==quality)throw Error('Requested quality was not active');
+    if(process.env.OUTDOOR_COMPARE&&visual)await require('./low-quay-distant-models-visual.cjs')(p,dir);
     out.rows.push({...data,name,id,quality,settled,shot});store(out);
     console.log('recorded',name,quality,data.renderer,data.passes.map(b=>b.samples.length));
-    if(process.env.OUTDOOR_COMPARE&&quality==='high'&&name==='Low Quay upper walkway')await require('./low-quay-distant-models-visual.cjs')(p,dir);
    }
   }finally{await ctx.close();}
  }
