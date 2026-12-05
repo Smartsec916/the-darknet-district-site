@@ -454,6 +454,27 @@
     // not the actor's new position: scheduledGateCandidate is departure-only.
     // Actual centre and lane ownership are verified separately.
     // This predicate supplies policy only, never scan or crossing authority.
+    function entryPolicyCurrent(request){
+     try{
+      if(!current()||request?.actor!==id||request.identity!==n||request.sourceController!==g||!request.sourceLease||
+       request.lane!==q.lane||request.from!==q.from||request.to!==q.to)return false;
+      const at=request.position,exact=p=>p?.identity===n&&p.quarter===q.from&&at?.quarter===q.from&&
+       Number.isFinite(p.x)&&Number.isFinite(p.z)&&p.x===at.x&&p.z===at.z;
+      const routeCurrent=()=>{
+       const fresh=candidate({...q.wait,identity:n,quarter:q.from});
+       return !!fresh&&['actor','key','via','lane','from','to','area','next'].every(k=>fresh[k]===q[k])&&
+        fresh.wait.x===q.wait.x&&fresh.wait.z===q.wait.z&&current()===true;
+      };
+      // The gate controller separately validates the lease, collision opening and bounded movement.
+      // This callback only revalidates the live authored policy against the exact mounted actor.
+      for(let i=0;i<2;i++){
+       const p=g.actorPosition(id);if(!exact(p))return false;
+       const o=T.observeActorGate({...q,position:p});
+       if(o?.playerBusy!==false||o.scannerActive!==false||o.lane!==q.lane||o.quarter!==q.from||!routeCurrent())return false;
+      }
+      return exact(g.actorPosition(id))&&current()===true;
+     }catch{return false;}
+    }
     function scanPolicyCurrent(){
      try{
       if(!current())return false;
@@ -476,7 +497,7 @@
       return same(g.actorPosition(id))&&current()===true;
      }catch{return false;}
     }
-    return Object.freeze({...q,wait:Object.freeze({...q.wait}),position:Object.freeze({...position}),identity:n,scanPolicyCurrent});
+    return Object.freeze({...q,wait:Object.freeze({...q.wait}),position:Object.freeze({...position}),identity:n,entryPolicyCurrent,scanPolicyCurrent});
    }catch{return null;}
   }
   function step(p,dt,cam){const n=p.node;

@@ -70,3 +70,18 @@ test('scan policy rejects a new authored route despite a still-mounted character
  const f=fixture(),q=f.candidate();f.state.centre=true;f.state.x=8;
  f.P.crossings.avenue.via='gate:other';assert.equal(q.scanPolicyCurrent(),false);
 });
+
+function entryRequest(f,q){return {actor:f.id,identity:f.node,sourceController:f.root.VoidBabylon.district.gates,sourceLease:{},lane:q.lane,from:q.from,to:q.to,position:{x:f.state.x,z:f.state.z,quarter:q.from}};}
+test('entry policy allows the original actor after moving away from the registered wait point',()=>{
+ const f=fixture(),q=f.candidate();assert.ok(q);assert.equal(q.entryPolicyCurrent(entryRequest(f,q)),true);
+ f.state.x=6;assert.equal(f.candidate(),null);assert.equal(q.entryPolicyCurrent(entryRequest(f,q)),true);
+ f.state.centre=true;f.state.x=8;assert.equal(q.entryPolicyCurrent(entryRequest(f,q)),true);
+});
+test('entry policy rejects foreign identity/controller, stale physical position and wrong route',()=>{
+ for(const change of [r=>r.identity={},r=>r.sourceController={},r=>r.sourceLease=null,r=>r.position.x++,r=>r.lane='other',r=>r.to='other']){const f=fixture(),q=f.candidate(),r=entryRequest(f,q);change(r);assert.equal(q.entryPolicyCurrent(r),false);}
+});
+test('entry policy rechecks mission, route and physical state during observations',()=>{
+ for(const change of [f=>f.state.mission=true,f=>f.state.player=true,f=>f.state.scan=true,f=>f.state.foreign=true,f=>f.state.x++,f=>f.P.crossings.avenue.via='gate:other']){
+  const f=fixture(),q=f.candidate(),r=entryRequest(f,q);f.hook(()=>change(f));assert.equal(q.entryPolicyCurrent(r),false);
+ }
+});
