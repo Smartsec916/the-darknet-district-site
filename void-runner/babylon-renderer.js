@@ -343,9 +343,21 @@
     const thin=layer._thinEffectLayer,renderer=thin.objectRenderer,original=renderer.customRenderFunction;
     const control={mode:start,skipped:0,batched:0},proxies=new Map();
     root.VoidLowQuayCity.glowPreview=control;
+    const reset=layer._mainTexture.onBeforeBindObservable.add(()=>{control.skipped=control.batched=0;});
+    const shapes=new WeakMap(),buckets=new Map();
+    function shapeId(mesh){
+      const geo=mesh.geometry;if(shapes.has(geo))return shapes.get(geo);
+      const xyz=geo.getVerticesData('position'),indices=geo.getIndices();
+      if(!xyz||!indices||xyz.length>2048)return 'id'+geo.uniqueId;
+      const key=xyz.length+':'+indices.length;let bucket=buckets.get(key);
+      if(!bucket){bucket=[];buckets.set(key,bucket);}
+      let same=bucket.find(s=>s.xyz.every((v,i)=>xyz[i]===v)&&s.indices.every((v,i)=>indices[i]===v));
+      if(!same){same={xyz,indices,id:'shape'+geo.uniqueId};bucket.push(same);}
+      shapes.set(geo,same.id);return same.id;
+    }
     const B=root.BABYLON,all={x0:-Infinity,x1:Infinity,y0:-Infinity,y1:Infinity,z1:Infinity,z0:-Infinity};
-    function projected(mesh,m){
-      if(mesh.hasInstances||mesh.hasThinInstances||mesh.skeleton||mesh.morphTargetManager)return all;
+    function projected(mesh,m,individual=false){
+      if((!individual&&mesh.hasInstances)||mesh.hasThinInstances||mesh.skeleton||mesh.morphTargetManager)return all;
       let x0=Infinity,x1=-Infinity,y0=Infinity,y1=-Infinity,z0=Infinity,z1=-Infinity;
       for(const v of mesh.getBoundingInfo().boundingBox.vectorsWorld){
         const w=v.x*m[3]+v.y*m[7]+v.z*m[11]+m[15];
@@ -354,6 +366,10 @@
         x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);z0=Math.min(z0,w);z1=Math.max(z1,w);
       }
       return {x0,x1,y0,y1,z0,z1};
+    }
+    function mayEmit(sub){
+      const material=sub.getMaterial(),mesh=sub.getRenderingMesh(),c=material?.emissiveColor;
+      return !c||!!(c.r||c.g||c.b)||!!material.emissiveTexture||thin._useMeshMaterial(mesh);
     }
     function black(sub){
       const m=sub.getMaterial(),mesh=sub.getRenderingMesh(),c=m?.emissiveColor;
@@ -369,7 +385,7 @@
     function batch(opaque){
       const groups=new Map(),omit=new Set(),replace=new Map();
       for(const sub of opaque){if(!black(sub)||!groupable(sub))continue;
-        const mesh=sub.getRenderingMesh(),orientation=sub.getMaterial()._getEffectiveOrientation(mesh),key=mesh.geometry.uniqueId+':'+orientation;
+        const mesh=sub.getRenderingMesh(),orientation=sub.getMaterial()._getEffectiveOrientation(mesh),key=shapeId(mesh)+':'+orientation;
         if(!groups.has(key))groups.set(key,[]);groups.get(key).push(sub);
       }
       for(const [key,subs] of groups){if(subs.length<3)continue;
@@ -388,19 +404,24 @@
       return opaque.filter(s=>!omit.has(s)).map(s=>replace.get(s)||s);
     }
     renderer.customRenderFunction=function(opaque,alpha,transparent,depth){
-      const cam=targetScene.activeCamera;control.skipped=control.batched=0;
+      const cam=targetScene.activeCamera;
       if(control.mode==='off'||!cam||cam.mode!==0||cam.cameraRigMode||thin.customEmissiveColorSelector||thin.customEmissiveTextureSelector)
         return original.call(this,opaque,alpha,transparent,depth);
       const m=targetScene.getTransformMatrix().m,lit=[],cache=new Map();
       const box=sub=>{const mesh=sub.getEffectiveMesh();if(!cache.has(mesh))cache.set(mesh,projected(mesh,m));return cache.get(mesh);};
-      for(const list of [opaque,alpha,transparent])for(let i=0;i<list.length;i++){const sub=list.data[i];if(!black(sub))lit.push(box(sub));}
+      for(const list of [opaque,alpha,transparent])for(let i=0;i<list.length;i++){const sub=list.data[i];if(!mayEmit(sub))continue;
+        const mesh=sub.getRenderingMesh();
+        if(mesh.hasInstances&&!mesh.hasThinInstances&&!mesh.skeleton&&!mesh.morphTargetManager){
+          lit.push(projected(mesh,m,true));
+          for(const inst of mesh.instances)if(inst.isEnabled()&&inst.isVisible)lit.push(projected(inst,m,true));
+        }else lit.push(box(sub));}
       let kept=[];for(let i=0;i<opaque.length;i++){const sub=opaque.data[i];if(!black(sub)){kept.push(sub);continue;}
         const b=box(sub);if(lit.some(l=>l.z1>=b.z0&&l.x1+.01>=b.x0&&b.x1+.01>=l.x0&&l.y1+.01>=b.y0&&b.y1+.01>=l.y0))kept.push(sub);else control.skipped++;
       }
       if(control.mode==='batch')kept=batch(kept);
       return original.call(this,{data:kept,length:kept.length},alpha,transparent,depth);
     };
-    return ()=>{renderer.customRenderFunction=original;for(const proxy of proxies.values())proxy.dispose(false,false);delete root.VoidLowQuayCity.glowPreview;};
+    return ()=>{renderer.customRenderFunction=original;layer._mainTexture.onBeforeBindObservable.remove(reset);buckets.clear();for(const proxy of proxies.values())proxy.dispose(false,false);delete root.VoidLowQuayCity.glowPreview;};
   }
 
 
