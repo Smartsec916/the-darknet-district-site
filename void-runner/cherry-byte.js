@@ -35,9 +35,12 @@
  api.prepareArrival=async(scene,task)=>{
   if(root.VoidAssets.container(asset))return;
   try{await root.VoidPreparation.run(async load=>{
-   const cancel=()=>load.cancel();task.signal.addEventListener('abort',cancel,{once:true});
-   try{task.check();await load.wait('assets',()=>root.VoidAssets.load(asset,model,scene,load),model.src);}
-   finally{task.signal.removeEventListener('abort',cancel);}
+   let pending;const cancel=()=>load.cancel();task.signal.addEventListener('abort',cancel,{once:true});
+   try{task.check();await load.wait('assets',()=>pending=root.VoidAssets.load(asset,model,scene,load),model.src);}
+   finally{task.signal.removeEventListener('abort',cancel);
+    // An engine import already decoding images must finish before this active visit is revealed.
+    if(pending&&!task.signal.aborted)await pending.catch(()=>{});
+   }
   });}
   catch(error){task.check();console.warn('[VOID optional model] Cherry Byte unavailable on arrival',error.message);}
  };
@@ -64,7 +67,7 @@
    if(!me||typeof walkingLocation==='undefined'||!walkingLocation)return;
    const dt=previous===null?0:Math.max(0,Math.min(.12,time-previous));previous=time;
    if(!apiState.node){if(distance(pos,me)>70||time<ready)return;ready=time+2;const n=root.VoidAssets.instance(asset,c.parent);
-    if(!n){root.VoidAssets.requestModel(asset,model,c.scene);return;}
+    if(!n)return;   // An unavailable model is retried on the next loading screen.
     apiState.node=n;motion(false);n.position.set(pos.x,c.Y,pos.z);n.metadata.character=id;n.metadata.displayName='Cherry Byte';root.VoidLipSync?.bind(n,id);
     root.VoidTeaDuo?.attachGaze(n,()=>lookAt?new root.BABYLON.Vector3(lookAt.x,n.getAbsolutePosition().y+1.6,lookAt.z):null);
     interaction={id,action:id,label:'SPEAK WITH CHERRY BYTE',range:2.7,position:[pos.x,1.65,pos.z]};walkingLocation.interactions.push(interaction);
