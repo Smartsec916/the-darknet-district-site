@@ -878,12 +878,16 @@
  }
  async function prepareCherryGuest(run,def){
   const guest=run.cherryInvite,opts=root.VoidCherryByte.apartmentOptions(guest.settings),hall=def.part==='hall';
-  const A=root.VoidApartments,bed=A.geo(def.style).FURN.bed;
-  // Face into the room from the head of the bed, just forward of the pillows. Both feet rest on the mattress.
+  const A=root.VoidApartments,geo=A.geo(def.style),bed=geo.FURN.bed,left=opts.seat!==1;
+  // From the seated hips, the boot tips reach 0.62–0.65 m towards the side. Allow for each mattress border.
+  const inset=.65+(def.style==='rundown'?.10:.05),angle=Math.PI/12;
+  const seatX=geo.container?(left?bed[0]+inset:bed[1]-inset):bed[1]-.56;
+  const seatZ=geo.container?bed[3]-.56:(left?bed[3]-inset:bed[2]+inset);
+  const yaw=geo.container?(left?-1:1)*(Math.PI/2+angle):(left?-angle:angle-Math.PI);
   const surface=def.style==='rundown'?.37:def.style==='container-rundown'?.40:bed[4]+.06;
-  const [x,y,z]=hall?def.spawn:A.world([bed[1]-.56,surface-.01,opts.seat===1?bed[2]+.32:bed[3]-.32]);
+  const [x,y,z]=hall?def.spawn:A.world([seatX,surface-.01,seatZ]);
   const at=hall?root.VoidNPCEscort.freeSpot({x:x+1.15,z:z+.47},def.solids,.38):{x,z};
-  const actor={id:'cherry-byte',name:'Cherry Byte',model:'npc-cherry-byte',idle:hall?'Idle':'floor-knees',scale:1,x:at.x,z:at.z,yaw:hall?Math.PI/2:-Math.PI/2};
+  const actor={id:'cherry-byte',name:'Cherry Byte',model:'npc-cherry-byte',idle:hall?'Idle':'floor-knees',scale:1,x:at.x,z:at.z,yaw:hall?Math.PI/2:yaw};
   const child={...run,graph:{...run.graph,id:'cherry-byte',cast:[actor]}};
   await spawnCast(child,[{...at,y:hall?0:y,yaw:actor.yaw}]);
   const f=guest.figure=child.cast.get(actor.id);guest.seated=!hall;root.VoidLipSync?.bind(f.parent,actor.id);
