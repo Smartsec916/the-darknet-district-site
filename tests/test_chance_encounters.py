@@ -10,6 +10,17 @@ import void_runner_live_content as world
 
 
 class ChanceTests(unittest.TestCase):
+    def test_legacy_cherry_keeps_author_settings_when_loading_the_full_editor(self):
+        old = dict(id='cherry-byte', enabled=False, name='Edited Cherry', conditions=dict(chance=0, radius=13),
+                   parents=['street-tacos'], mutedLines=['cherry-1-1'], approachSeconds=21,
+                   playtest=encounters.cast_seed('cherry-byte')['playtest'], nodes=[])
+        upgraded = encounters.upgrade_cherry(old)
+        encounters.validate(upgraded)
+        self.assertEqual(old['nodes'], [])
+        self.assertEqual(upgraded['conditions']['chance'], 0)
+        self.assertEqual(upgraded['parents'], old['parents'])
+        self.assertIs(encounters.upgrade_cherry(upgraded), upgraded)
+
     def test_cherry_seed_and_publication_settings(self):
         graph = encounters.cast_seed('cherry-byte')
         self.assertEqual(graph['conditions']['chance'], 37.5)
@@ -20,6 +31,22 @@ class ChanceTests(unittest.TestCase):
         graph['conditions']['chance'] = 101
         with self.assertRaises(encounters.DraftError):
             encounters.validate(graph)
+
+    def test_hosted_cherry_uses_the_active_parent_and_published_repeat_rules(self):
+        graph = encounters.cast_seed('cherry-byte')
+        graph['conditions'].update(chance=100, repeatable=False)
+        ref = encounters.refs(self.db).document(graph['id'])
+        self.db.data[ref.key] = dict(id=graph['id'], draft=graph, live=graph, revision=1)
+        body = dict(id=graph['id'], position=dict(scene='planet-low-quay', x=14, z=440))
+        self.assertFalse(encounters.opportunity(self.db, self.uid, body)['active'])
+        body.update(parent='street-tacos', parentRun='first-walk')
+        self.assertFalse(encounters.opportunity(self.db, self.uid, body)['active'])
+        parent = self.db.collection('vr_encounter_runs').document(items._tag(self.uid+'/street-tacos'))
+        self.db.data[parent.key] = dict(run='first-walk', stage='activated')
+        result = encounters.opportunity(self.db, self.uid, body)
+        self.assertTrue(result['active'])
+        encounters.outcome(self.db, self.uid, dict(id=graph['id'], run=result['run'], outcome='end'))
+        self.assertIn('Already completed', encounters.opportunity(self.db, self.uid, body)['reason'])
 
     def test_no_strings_blocks_active_eyes_mission_and_reserves_102(self):
         import void_runner_properties as housing
