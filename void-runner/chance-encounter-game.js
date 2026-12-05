@@ -727,6 +727,18 @@
    for(const node of instance.rootNodes)node.parent=parent;
    // Register clones before the container so scene changes release them in order.
    assets.ownInstance(instance,parent);
+   // These split face surfaces replace skin triangles. Keep their shader ready
+   // while speech changes between rest, a single vowel and a blended syllable.
+   if(tacoHost&&!file)for(const mesh of parent.getChildMeshes()){
+    const manager=mesh.morphTargetManager;
+    if(!manager?.getTargetByName('visemeaa'))continue;
+    if(manager.isUsingTextureForTargets)manager.numMaxInfluencers=2;
+    else{
+     manager.areUpdatesFrozen=true;
+     manager.optimizeInfluencers=false;
+     manager.areUpdatesFrozen=false;
+    }
+   }
    parent.onDisposeObservable.addOnce(()=>container.dispose());
    parent.metadata.animationGroups=instance.animationGroups;
    const figure={parent,name:actor.name,made:parent,idle:actor.idle,model:actor.model||actor.id,sourceFile:file};
@@ -1092,46 +1104,46 @@
    const sectionSounds=run.sounds.open(run.graph.sectionSounds?.[section]);
    let chatter;
    try{
-   playSelected(host,'bed-'+run.host+'-'+routine.hostMotion,true,1,blend);
-   play(player,'bed-player-'+routine.playerMotion,true,1,blend);
-   // Start the authored clock with the paired clips. The observer moves on her own clock.
-   const selected=root.VoidChanceEncounter.dialogueSections(run.graph)[section];
-   chatter=(async()=>{
-    if(selected?.length)await lines(run,'pose-lines',section,listening.signal,announce,selected);
-    await spectator(other,listening.signal);
-   })().catch(error=>{if(!listening.signal.aborted)console.warn('Apartment dialogue:',error);});
-   const origin=routine.hostMotion==='PgF'?{x:edge[0],y:edge[1],z:edge[2],yaw}:{x,y,z,yaw};
-   const observer=[...run.cast.values()].find(f=>f!==host);
-   // Each authored pair shares its origin. Its hip tracks supply the relative placement.
-   const figures=[host,player],targets=[origin,origin];
-   if(observer){
-    const p=observer.parent.position;figures.push(observer);
-    targets.push({x:p.x,y:p.y,z:p.z,yaw:Math.atan2(origin.x-p.x,origin.z-p.z)});
-   }
-   await move(figures,targets,blend);
-   if(routine.hostMotion==='PgF'){
-    // Align the posed rigs in world space. Their scaled skeletons can put the heads
-    // off the centreline even when their root transforms coincide.
-    const head=joint(host,'head'),foot=joint(host,'leftfoot'),toe=joint(host,'lefttoebase');
-    if(head&&view.head){
-     for(const node of [head,view.head,foot,toe])node?.computeWorldMatrix(true);
-     const target=head.getAbsolutePosition(),eye=view.head.getAbsolutePosition();
-     const forward=toe&&foot?toe.getAbsolutePosition().subtract(foot.getAbsolutePosition()):null;
-     const facing=forward&&Math.hypot(forward.x,forward.z)>.02?Math.atan2(forward.x,forward.z):yaw;
-     const at=player.parent.position;
-     await move([player],[{x:at.x+target.x-eye.x-.52*Math.sin(facing),y:at.y,
-      z:at.z+target.z-eye.z-.52*Math.cos(facing),yaw}],360);
-     walker.yaw=facing;
+    playSelected(host,'bed-'+run.host+'-'+routine.hostMotion,true,1,blend);
+    play(player,'bed-player-'+routine.playerMotion,true,1,blend);
+    // Start the authored clock with the paired clips. The observer moves on her own clock.
+    const selected=root.VoidChanceEncounter.dialogueSections(run.graph)[section];
+    chatter=(async()=>{
+     if(selected?.length)await lines(run,'pose-lines',section,listening.signal,announce,selected);
+     await spectator(other,listening.signal);
+    })().catch(error=>{if(!listening.signal.aborted)console.warn('Apartment dialogue:',error);});
+    const origin=routine.hostMotion==='PgF'?{x:edge[0],y:edge[1],z:edge[2],yaw}:{x,y,z,yaw};
+    const observer=[...run.cast.values()].find(f=>f!==host);
+    // Each authored pair shares its origin. Its hip tracks supply the relative placement.
+    const figures=[host,player],targets=[origin,origin];
+    if(observer){
+     const p=observer.parent.position;figures.push(observer);
+     targets.push({x:p.x,y:p.y,z:p.z,yaw:Math.atan2(origin.x-p.x,origin.z-p.z)});
     }
-   }
-   onBed=true;
-   const change=other?'Switch to '+hostName(other):null;
-   if(settings.spectator?.playlists?.[other]&&observer&&!observer.kneeling){
-    const down=observer?.shared?.('floor-knees-down'),knees=observer?.shared?.('floor-knees');
-    if(down){const clip=play(observer,down,false);await until(()=>!clip.isPlaying,run.signal);}
-    if(knees){play(observer,knees);observer.kneeling=true;}
-   }
-   answer=await prompt(run,hostName(run.host)+' · '+routine.name,[change,'Switch position','Leave'].filter(Boolean),'Leave');
+    await move(figures,targets,blend);
+    if(routine.hostMotion==='PgF'){
+     // Align the posed rigs in world space. Their scaled skeletons can put the heads
+     // off the centreline even when their root transforms coincide.
+     const head=joint(host,'head'),foot=joint(host,'leftfoot'),toe=joint(host,'lefttoebase');
+     if(head&&view.head){
+      for(const node of [head,view.head,foot,toe])node?.computeWorldMatrix(true);
+      const target=head.getAbsolutePosition(),eye=view.head.getAbsolutePosition();
+      const forward=toe&&foot?toe.getAbsolutePosition().subtract(foot.getAbsolutePosition()):null;
+      const facing=forward&&Math.hypot(forward.x,forward.z)>.02?Math.atan2(forward.x,forward.z):yaw;
+      const at=player.parent.position;
+      await move([player],[{x:at.x+target.x-eye.x-.52*Math.sin(facing),y:at.y,
+       z:at.z+target.z-eye.z-.52*Math.cos(facing),yaw}],360);
+      walker.yaw=facing;
+     }
+    }
+    onBed=true;
+    const change=other?'Switch to '+hostName(other):null;
+    if(settings.spectator?.playlists?.[other]&&observer&&!observer.kneeling){
+     const down=observer?.shared?.('floor-knees-down'),knees=observer?.shared?.('floor-knees');
+     if(down){const clip=play(observer,down,false);await until(()=>!clip.isPlaying,run.signal);}
+     if(knees){play(observer,knees);observer.kneeling=true;}
+    }
+    answer=await prompt(run,hostName(run.host)+' · '+routine.name,[change,'Switch position','Leave'].filter(Boolean),'Leave');
    }finally{cancel();run.signal.removeEventListener('abort',cancel);await chatter;sectionSounds(!run.signal.aborted);}
    if(answer==='Switch position'){
     position=1-position;
