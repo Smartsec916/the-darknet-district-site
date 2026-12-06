@@ -118,11 +118,18 @@ test('thinning keeps two thirds, takes the bunched-up ones first and is the same
 test('boards have different voices and every street line has a recording (6 Dec 2026)',()=>{
  const relay=require('../void-runner/relay-content.json'),manifest=require('../void-runner/assets/audio/voice/manifest.json'),reg=require('../tools/audio/npc-voice-registry.json');
  const D=require('../void-runner/ad-screens-data.js'),voiced={...reg.npcs,...reg.broadcast},have=new Set(Object.values(manifest.lines).map(l=>l.speaker+'|'+l.text));
- for(const cat of ['tech']){const who=new Set(D.ADS.filter(a=>a.cat===cat).map(a=>D.reader(a)));assert.ok(who.size>=2,cat+' has more than one reader');}
- for(const l of D.spokenLines(relay)){if(l.speaker==='warflying-ad'||l.speaker==='food-ad'||l.speaker==='cyber-ad'||l.speaker==='corporate-ad'||l.speaker==='health-ad'||l.speaker==='government-ad'||l.speaker==='dating-ad')continue; // ElevenLabs David: clips come from tools/audio/warflying-ads-import.cjs (extra/manifest.json)
+ for(const l of D.spokenLines(relay)){if(l.speaker==='warflying-ad'||l.speaker==='food-ad'||l.speaker==='cyber-ad'||l.speaker==='corporate-ad'||l.speaker==='health-ad'||l.speaker==='government-ad'||l.speaker==='dating-ad'||l.speaker==='tech-ad')continue; // ElevenLabs David: clips come from tools/audio/warflying-ads-import.cjs (extra/manifest.json)
   assert.ok(voiced[l.speaker]&&voiced[l.speaker].voice,'cast: '+l.speaker);assert.ok(have.has(l.speaker+'|'+l.text),'recorded: '+l.text);if(!l.relay)assert.ok(l.speak&&!/™/.test(l.speak),'read text: '+l.text);}
  const ad=D.ADS[0];assert.equal(D.reader(ad),D.reader(ad),'the same ad always has the same reader');
  const tiers=require('fs').readFileSync(__dirname+'/../void-runner/ad-screens.js','utf8');assert.match(tiers,/low:\{feeds:6/,'every board in a quarter runs its own programme');
 });
 
 test('WarFlying ads play everywhere there is a screen, in one voice',()=>{for(const z of Object.values(D.ZONES))assert.ok(z.cats.includes('warflying'));assert.equal(D.reader(D.ADS.find(a=>a.cat==='warflying')),'warflying-ad');});
+
+test('every street ad line has an ElevenLabs recording in its category voice (6 Dec 2026)',()=>{
+ const D=require('../void-runner/ad-screens-data.js'),relay=require('../void-runner/relay-content.json'),extra=require('../void-runner/assets/audio/voice/extra/manifest.json'),fs=require('fs'),path=require('path');
+ const have=new Set(Object.values(extra.lines).map(l=>l.speaker+'|'+l.text));
+ const done=['warflying','food','cyber','corporate','health','government','dating','tech']; // housing and transport are still on the stand-in voices (not yet chosen by the owner)
+ for(const l of D.spokenLines(relay).filter(l=>done.includes(l.cat))){assert.ok(/-ad$/.test(l.speaker),'category voice: '+l.speaker);assert.ok(have.has(l.speaker+'|'+l.text),'recorded: '+l.text);}
+ for(const l of Object.values(extra.lines).filter(l=>/-ad$/.test(l.speaker)||/^news-(cargo|coffee|door)/.test(l.speaker)))assert.ok(fs.existsSync(path.join(__dirname,'..','void-runner','assets','audio','voice',l.file)),'file: '+l.file);
+});

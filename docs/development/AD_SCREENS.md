@@ -156,3 +156,5 @@ The owner: all ads "play in rotation, something randomized. But no two screens n
 - Healthcare: all 6 ads read by Viktoria - Business Excellence (`tiq5i5xgbt0ucBmI9CTU`), speaker `health-ad`; clips via `tools/audio/health-ads-import.cjs`.
 - Government announcements: all 7 read by Spector - Awesome bass voice for everything (`fhEKxEVaYaowRzjwfh6b`), speaker `government-ad`; clips via `tools/audio/government-ads-import.cjs`.
 - Dating & entertainment: all 7 ads read by Jenna - Warm, Soft, and Sultry (`qFjcP4hHD9WIdODvuJOJ`), speaker `dating-ad`; clips via `tools/audio/dating-ads-import.cjs`.
+- Technology & black-market: all 7 ads read by Henry - Deep, Professional, and Soothing (`pVnrL6sighQX7hVz89cp`), speaker `tech-ad`; clips via `tools/audio/tech-ads-import.cjs`.
+- Still on stand-in voices: housing (4 ads) and transport (1 ad).

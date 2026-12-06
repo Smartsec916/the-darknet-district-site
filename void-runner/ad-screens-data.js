@@ -21,7 +21,7 @@
   health:{title:'Healthcare',look:'health',speaker:'health-ad'},
   housing:{title:'Housing & transportation',look:'housing',speaker:'commercial-announcer',speakers:['commercial-announcer','ad-reader-polished']},
   transport:{title:'Housing & transportation',look:'transport',speaker:'ad-reader-hype',speakers:['ad-reader-hype']},
-  tech:{title:'Technology & black-market services',look:'tech',speaker:'ad-reader-deep',speakers:['ad-reader-deep','ad-reader-hype']},
+  tech:{title:'Technology & black-market services',look:'tech',speaker:'tech-ad'},
   government:{title:'Government announcements',label:'GOVERNMENT ANNOUNCEMENT',look:'government',speaker:'government-ad'},
   warflying:{title:'Pro-WarFlying advertisements',look:'warflying',speaker:'warflying-ad'},
   // The owner's space-station ads (relay-content.json): the speaker is the segment's own.

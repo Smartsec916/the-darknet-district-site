@@ -6702,6 +6702,69 @@
    "source": "ad-screens-data.js (dating ads, dating-vr-paradise)",
    "note": "The owner's words; recorded with ElevenLabs eleven_v4 in the voice the owner chose on 6 Dec 2026."
   },
+  "tech-01": {
+   "speaker": "tech-ad",
+   "text": "HackMart — Probably legal since 2187.",
+   "file": "extra/tech-01.ogg",
+   "voice": "Henry - Deep, Professional, and Soothing (ElevenLabs)",
+   "voiceId": "pVnrL6sighQX7hVz89cp",
+   "source": "ad-screens-data.js (tech ads, tech-hackmart)",
+   "note": "The owner's words; recorded with ElevenLabs eleven_v4 in the voice the owner chose on 6 Dec 2026."
+  },
+  "tech-02": {
+   "speaker": "tech-ad",
+   "text": "Privacy Pro™ — We know how much privacy means to you.",
+   "file": "extra/tech-02.ogg",
+   "voice": "Henry - Deep, Professional, and Soothing (ElevenLabs)",
+   "voiceId": "pVnrL6sighQX7hVz89cp",
+   "source": "ad-screens-data.js (tech ads, tech-privacy-pro)",
+   "note": "The owner's words; recorded with ElevenLabs eleven_v4 in the voice the owner chose on 6 Dec 2026."
+  },
+  "tech-03": {
+   "speaker": "tech-ad",
+   "text": "AdBlock Basic — Watch this advertisement to block advertisements.",
+   "file": "extra/tech-03.ogg",
+   "voice": "Henry - Deep, Professional, and Soothing (ElevenLabs)",
+   "voiceId": "pVnrL6sighQX7hVz89cp",
+   "source": "ad-screens-data.js (tech ads, tech-adblock-basic)",
+   "note": "The owner's words; recorded with ElevenLabs eleven_v4 in the voice the owner chose on 6 Dec 2026."
+  },
+  "tech-04": {
+   "speaker": "tech-ad",
+   "text": "Identity Outlet — New you. No questions.",
+   "file": "extra/tech-04.ogg",
+   "voice": "Henry - Deep, Professional, and Soothing (ElevenLabs)",
+   "voiceId": "pVnrL6sighQX7hVz89cp",
+   "source": "ad-screens-data.js (tech ads, tech-identity-outlet)",
+   "note": "The owner's words; recorded with ElevenLabs eleven_v4 in the voice the owner chose on 6 Dec 2026."
+  },
+  "tech-05": {
+   "speaker": "tech-ad",
+   "text": "Totally Legit Cybernetics — Ignore the screaming downstairs.",
+   "file": "extra/tech-05.ogg",
+   "voice": "Henry - Deep, Professional, and Soothing (ElevenLabs)",
+   "voiceId": "pVnrL6sighQX7hVz89cp",
+   "source": "ad-screens-data.js (tech ads, tech-totally-legit-cybernetics)",
+   "note": "The owner's words; recorded with ElevenLabs eleven_v4 in the voice the owner chose on 6 Dec 2026."
+  },
+  "tech-06": {
+   "speaker": "tech-ad",
+   "text": "DataBrokers Inc. — We know what you did last Tuesday.",
+   "file": "extra/tech-06.ogg",
+   "voice": "Henry - Deep, Professional, and Soothing (ElevenLabs)",
+   "voiceId": "pVnrL6sighQX7hVz89cp",
+   "source": "ad-screens-data.js (tech ads, tech-databrokers-inc)",
+   "note": "The owner's words; recorded with ElevenLabs eleven_v4 in the voice the owner chose on 6 Dec 2026."
+  },
+  "tech-07": {
+   "speaker": "tech-ad",
+   "text": "Free Public Wi-Fi — Your passwords are our passwords.",
+   "file": "extra/tech-07.ogg",
+   "voice": "Henry - Deep, Professional, and Soothing (ElevenLabs)",
+   "voiceId": "pVnrL6sighQX7hVz89cp",
+   "source": "ad-screens-data.js (tech ads, tech-free-public-wi-fi)",
+   "note": "The owner's words; recorded with ElevenLabs eleven_v4 in the voice the owner chose on 6 Dec 2026."
+  },
   "zen-greeting": {
    "speaker": "zen-zephyr",
    "text": "Welcome, wanderer. The city offers endless answers, yet few know which questions to ask. Tell me, what wisdom do you seek?",
