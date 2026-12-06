@@ -745,7 +745,20 @@
   // A crowd figure that was still downloading when the scene was built replaces its stand-in when it
   // arrives (asset-pipeline.js background models): same spot, facing, activity and cup.
   // If a look fails to download, its people take another look of the same place that has loaded (and the clip).
-  root.VoidAssets?.onLoaded?.((id,ok=true)=>{if(!id.startsWith('crowd:'))return;const failedLook=id.slice(6);
+  root.VoidAssets?.onLoaded?.((id,ok=true)=>{
+   if(id.startsWith('character:')){
+    if(!ok)return;
+    const who=id.slice('character:'.length);
+    for(const actor of actors){
+     const old=actor.node;
+     if(!old.metadata?.placeholder||old.metadata.character!==who||old.isDisposed())continue;
+     const model=VoidAssets.instance(id,old.parent);if(!model)continue;
+     model.position.copyFrom(old.position);model.rotation.copyFrom(old.rotation);
+     actor.node=model;old.dispose();root.VoidLipSync?.bind(model,who);
+    }
+    return;
+   }
+   if(!id.startsWith('crowd:'))return;const failedLook=id.slice(6);
    if(!ok){for(const p of waitingCrowd)if(p.look===failedLook){const cast=VoidCrowd.castFor(crowdLocation,p.id)||[],clip=VoidCrowd.clipFor(p.id),alt=cast.find(l=>l!==failedLook&&VoidAssets.container('crowd:'+l)&&VoidCrowd.clips[l]?.includes(clip))||cast.find(l=>l!==failedLook&&!VoidAssets.failed.has('crowd:'+l));if(alt){p.look=alt;if(!VoidAssets.container('crowd:'+alt))p.onMissing?.(alt);console.info('[VOID//RUNNER crowd] '+p.id+': '+failedLook+' failed, using '+alt);}}
     const ready=[...new Set(waitingCrowd.map(p=>p.look))].filter(l=>VoidAssets.container('crowd:'+l));for(const l of ready)swapIn('crowd:'+l);return;}
    swapIn(id);});
