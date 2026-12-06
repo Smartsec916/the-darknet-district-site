@@ -53,7 +53,11 @@ function parse(raw){
   if(typeof m.t==='string'&&m.t.startsWith('sk-'))return raw.length<=LIMITS.maxBytes?Skirmish.parse(m):null;   // multiplayer skirmish lobbies and matches (skirmish.cjs)   // trades carry an item list, so a little more room
   if(m.t!=='hello'&&m.t!=='refresh'&&raw.length>LIMITS.maxBytes)return null;
   if(m.t==='hello')return keys==='room,t,token'&&typeof m.token==='string'&&m.token.length<4096&&typeof m.room==='string'?m:null;
-  if(m.t==='state')return (keys==='t,x,yaw,z'||(keys==='t,x,y,yaw,z'&&num(m.y)&&Math.abs(m.y)<1e5))&&num(m.x)&&num(m.z)&&num(m.yaw)&&Math.abs(m.x)<1e5&&Math.abs(m.z)<1e5&&Math.abs(m.yaw)<1e4?m:null;
+  if(m.t==='state'){
+    if('crouched' in m&&typeof m.crouched!=='boolean')return null;
+    const shape=keys.replace(/^crouched,/,'');
+    return (shape==='t,x,yaw,z'||(shape==='t,x,y,yaw,z'&&num(m.y)&&Math.abs(m.y)<1e5))&&num(m.x)&&num(m.z)&&num(m.yaw)&&Math.abs(m.x)<1e5&&Math.abs(m.z)<1e5&&Math.abs(m.yaw)<1e4?m:null;
+  }
   if(m.t==='tea-pose')return Tea.valid(m)?m:null;
   if(m.t==='npc-ready'||m.t==='npc-end'){
     if(typeof m.group!=='string'||!/^[a-z0-9:._-]{1,140}$/.test(m.group))return null;
@@ -88,7 +92,7 @@ class Hub{
   trade(conn,m){const p=this.byConn.get(conn);if(!p)return Promise.resolve();if(!this.trades)return Promise.resolve(this.send(conn,{t:'trade',ev:'refused',reason:'Trading is not enabled.'}));
    return this.trades.handle(p.uid,m).catch(()=>this.send(conn,{t:'trade',ev:'refused',reason:'The trade could not be processed.'}));}
   roomPeers(room){return [...this.peers.values()].filter(p=>p.room===room);}
-  view(p){return {id:p.id,name:p.name,model:p.model,appearance:p.appearance,x:p.x,...(p.y==null?{}:{y:p.y}),z:p.z,yaw:p.yaw,clip:p.clip,eye:!!p.eye,dev:p.dev||null,...(p.dev?{pose:p.devPose}:{})};}
+  view(p){return {id:p.id,name:p.name,model:p.model,appearance:p.appearance,x:p.x,...(p.crouched?{crouched:true}:{}),...(p.y==null?{}:{y:p.y}),z:p.z,yaw:p.yaw,clip:p.clip,eye:!!p.eye,dev:p.dev||null,...(p.dev?{pose:p.devPose}:{})};}
   /* The look a verified account is shown with: its saved appearance when valid (ids checked again here), else the look matching its old {gender, model} character, else the default. */
   look(who){
    if(who.anonymous&&!who.model&&!who.appearance)return {model:DEFAULT_MODEL,appearance:null};   /* a guest with no saved character; a handle account with one is shown as saved */
@@ -121,7 +125,7 @@ class Hub{
     // Pilots are present immediately; flight does not send walking coordinates.
     peer.placed=message.room.endsWith('-arrival');
     this.peers.set(who.uid,peer);this.byConn.set(conn,peer);
-    this.send(conn,{t:'welcome',you:id,serverTime:this.now(),features:{footHeight:true,teaRoom:true,npcDialogue:true,dev:true,trade:!!this.trades?.enabled,tradeSimulated:!!this.trades?.simulated,chat:!who.anonymous,vr:true,skirmish:!who.anonymous,voice:!!this.voice&&!who.anonymous},peers:this.roomPeers(message.room).filter(p=>p.id!==id&&p.placed).map(p=>this.view(p))});
+    this.send(conn,{t:'welcome',you:id,serverTime:this.now(),features:{crouch:true,footHeight:true,teaRoom:true,npcDialogue:true,dev:true,trade:!!this.trades?.enabled,tradeSimulated:!!this.trades?.simulated,chat:!who.anonymous,vr:true,skirmish:!who.anonymous,voice:!!this.voice&&!who.anonymous},peers:this.roomPeers(message.room).filter(p=>p.id!==id&&p.placed).map(p=>this.view(p))});
     if(peer.placed)this.broadcast(peer.room,{t:'join',peer:this.view(peer)},id);
     return true;
   }
@@ -185,7 +189,7 @@ class Hub{
         p.lastSnap=t;moved=0;
       }
     }
-    p.x=m.x;p.y=m.y;p.z=m.z;p.yaw=wrap(m.yaw);p.lastMove=t;p.lastRelay=t;
+    p.x=m.x;p.crouched=m.crouched===true;p.y=m.y;p.z=m.z;p.yaw=wrap(m.yaw);p.lastMove=t;p.lastRelay=t;
     // Walking is chosen from how far the player moved since the last update (not metres per real second: a slow machine moves in
     // small steps) and holds for a moment, so an uneven frame rate never makes the animation flicker. Legality uses real time above.
     if(moved>.02)p.walkUntil=t+LIMITS.walkHoldMs;
@@ -193,7 +197,7 @@ class Hub{
     queueMicrotask(()=>this.trades?.onMove(p.uid));   // a step away from a trade partner ends the trade
     const first=!p.placed;p.placed=true;this.tea.update(p);
     if(first)this.broadcast(p.room,{t:'join',peer:this.view(p)},p.id);
-    else this.broadcast(p.room,{t:'state',id:p.id,x:p.x,...(p.y==null?{}:{y:p.y}),z:p.z,yaw:p.yaw,clip:p.clip},p.id);
+    else this.broadcast(p.room,{t:'state',id:p.id,x:p.x,...(p.crouched?{crouched:true}:{}),...(p.y==null?{}:{y:p.y}),z:p.z,yaw:p.yaw,clip:p.clip},p.id);
     if(p.devPending&&!first)this.devFlush(p);   // a device change that came too soon after the last one
     if(first){p.devPending=false;p.devShown=(p.dev||'')+'/'+(p.devPose||'');}   // the join already carried it
     return {ok:true};
@@ -218,7 +222,7 @@ class Hub{
    if(s.owner===p.uid)s.owner=[...s.members][0];
    for(const uid of s.members){const q=this.peers.get(uid);if(q)this.send(q.conn,{t:'vr-update',session:this.vrInfo(s,true)});}}
   /* Move a player between the District and a session: gone from the old room's screens, and shown in the new one with its next position. */
-  vrMove(p,room){this.skirmish.depart(p,false);this.tea.leave(p);this.dialogue.depart(p);this.trades?.onLeave(p.uid);if(p.placed)this.broadcast(p.room,{t:'leave',id:p.id});this.vrDepart(p);p.room=room;p.y=undefined;p.placed=false;p.lastSnap=-Infinity;p.clip='idle';
+  vrMove(p,room){this.skirmish.depart(p,false);this.tea.leave(p);this.dialogue.depart(p);this.trades?.onLeave(p.uid);if(p.placed)this.broadcast(p.room,{t:'leave',id:p.id});this.vrDepart(p);p.room=room;p.crouched=false;p.y=undefined;p.placed=false;p.lastSnap=-Infinity;p.clip='idle';
    const s=this.vrOf(p);if(s)s.members.add(p.uid);
    this.send(p.conn,{t:'vr-room',session:s?this.vrInfo(s,true):null,peers:this.roomPeers(room).filter(q=>q.id!==p.id&&q.placed).map(q=>this.view(q))});
    if(s)for(const uid of s.members){const q=this.peers.get(uid);if(q&&q!==p)this.send(q.conn,{t:'vr-update',session:this.vrInfo(s,true)});}}

@@ -127,7 +127,7 @@ class Skirmish{
     const h=this.hub;h.tea.leave(p);h.dialogue.depart(p);h.trades?.onLeave(p.uid);
     if(p.placed)h.broadcast(p.room,{t:'leave',id:p.id});
     h.vrDepart(p);
-    p.room=room;p.y=undefined;p.lastSnap=-Infinity;p.clip='idle';p.placed=room.startsWith('sk:');
+    p.room=room;p.crouched=false;p.y=undefined;p.lastSnap=-Infinity;p.clip='idle';p.placed=room.startsWith('sk:');
     if(p.placed){p.x=0;p.z=0;p.yaw=0;h.broadcast(room,{t:'join',peer:h.view(p)},p.id);}
     const s=this.of(p);
     h.send(p.conn,{t:'sk-room',lobby:s?this.info(s,true):null,peers:h.roomPeers(room).filter(q=>q.id!==p.id&&q.placed).map(q=>h.view(q))});
