@@ -113,6 +113,11 @@
   pbr('st_hull',{set:'st_hull',color:space?L.hull:L.wall,k:(space?2.3:1.05)*dirt,bump:1.1});
   pbr('st_hull_dark',{set:'st_hull',color:L.hull,k:1.15*dirt,bump:1.1});pbr('st_hull_in',{set:'st_hull',color:L.wall,k:1.1*dirt,bump:1.1});pbr('st_hull_paint',{set:'st_hull',color:L.accent,k:2.6*dirt,bump:1.1}); // replacement plates and painted plates on the outer hull // inside (the hangar's big plates) it takes the dark wall tone
   pbr('st_wall',{set:'st_wall',color:L.wall,k:.85*dirt});
+  // Charcoal cladding in the Meridian landing bay shares the original plate textures and surface detail.
+  if(!space&&id==='meridian'){
+   pbr('hangar:st_hull',{set:'st_hull',color:L.wall,k:.27});
+   pbr('hangar:st_wall',{set:'st_wall',color:L.wall,k:.23});
+  }
   pbr('st_deck',{set:'st_deck',color:L.deck,k:1.25*dirt,bump:1.2});
   pbr('st_tank',{set:'st_wall',color:space?'#dcdccf':'#8f9088',k:space?1.15:1});
   pbr('st_gunmetal',{sharedSet:'kit_gunmetal',color:'#ffffff',k:1.5,rough:.5,metal:.55});
@@ -159,7 +164,7 @@
      if(tile)g.uvs.push(wx/tile,wz/tile);else g.uvs.push(uv[i*2],uv[i*2+1]);}
     const idx=part.indices;for(let i=0;i<idx.length;i++)g.indices.push(idx[i]+offset);g.count+=n;triangles+=idx.length/3;}}
   const meshes=[];
-  for(const g of groups.values()){const material=mats[g.material];if(!material||!g.count)continue;
+  for(const g of groups.values()){const material=mats[g.zone+':'+g.material]||mats[g.material];if(!material||!g.count)continue;
    const mesh=new B.Mesh(name+'-'+g.zone+'-'+g.material,scene),data=new B.VertexData();data.positions=new Float32Array(g.positions);data.normals=new Float32Array(g.normals);data.uvs=new Float32Array(g.uvs);data.indices=g.count>65535?new Uint32Array(g.indices):new Uint16Array(g.indices);
    data.applyToMesh(mesh,false);if(lamps)mesh.setVerticesData('bakedLight',light(g,lamps),false,3);mesh.material=material;mesh.parent=node;mesh.isPickable=false;mesh.checkCollisions=false;mesh.metadata={stationKit:true,zone:g.zone};
    if(fixed&&material.alpha>=1)mesh.freezeWorldMatrix?.();meshes.push(mesh);}
@@ -263,7 +268,8 @@
   for(let z=C.z0+1;z<C.z1;z+=2)lamp('corridor',[0,C.h-.5,z],warm,.5,7);
   for(const id of ['living','store','hall']){const r=R[id],w=r.x1-r.x0,d=r.z1-r.z0,nx=Math.max(1,Math.round(w/4)),nz=Math.max(1,Math.round(d/4)),sx=w/nx,sz=d/nz;
    for(let i=0;i<nx;i++)for(let j=0;j<nz;j++){const x=r.x0+sx*(i+.5),z=r.z0+sz*(j+.5);if((i+j)%2)lamp(id,[x-sx/4,r.h-.5,z+sz/8],warm,r.h>4?.85:.5,r.h>4?11:8);else for(const k of [-1,1])lamp(id,[x,r.h-.55,z+k*sz/4],warm,r.h>4?.9:.55,r.h>4?11:8);}}
-  for(let z=G.z0+3;z<G.z1-1;z+=6)for(const x of [-13.5,-4.5,4.5,13.5])lamp('hangar',[x,G.h-2.5,z],cool,1.5,21,.25);
+  const floodRange=def.id==='meridian'?11:21;
+  for(let z=G.z0+3;z<G.z1-1;z+=6)for(const x of [-13.5,-4.5,4.5,13.5])lamp('hangar',[x,G.h-2.5,z],cool,1.5,floodRange,.25);
   for(const w of def.walls||[]){const len=w.to-w.from,sign=w.normal[0]==='+'?1:-1,at=(t,y,off)=>w.axis==='z'?[w.fixed+sign*off,y,t]:[t,y,w.fixed+sign*off];
    if(w.window){const n=Math.max(1,Math.round(len/4));for(let i=0;i<n;i++)lamp(w.room,at(w.from+len/n*(i+.5),2.4,.5),space,1.5,7,.6);continue;}
    if(w.id==='hangar-side'){const n=Math.max(1,Math.round(len/4));for(let i=0;i<=n;i++){lamp('hangar',at(w.from+len/n*i,5.6,1.2),warm,1.1,9);if(def.id==='meridian')lamp('hangar',at(w.from+len/n*i,1.2,.9),[1,.16,.1],.5,6,.8);}continue;}
