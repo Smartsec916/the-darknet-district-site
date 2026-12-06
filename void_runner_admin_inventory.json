@@ -78253,7 +78253,7 @@
       "spawn"
     ]
   },
-  "revision": "6f84dcce636beb2d",
+  "revision": "8163cb99f2498d11",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -102201,7 +102201,7 @@
     "void-runner/account.js": "e1e4f69a5c91bf4baedf4d7febfee1794da635eced604aa710db1a3a547162a3",
     "void-runner/achievements.js": "5135c8857ba795e90b6151168c44eb1eb2a75b4a27a2a3536827b04aee4cb74f",
     "void-runner/ad-art.js": "95aa9edc5b00507726638fd58694cf0908e54011690a013bdeb3047f7ccd511b",
-    "void-runner/ad-screens-data.js": "eff1dffdcf7873777dace0106dbe043d9b7e092f88e5cf0bf09fb70a1fd63373",
+    "void-runner/ad-screens-data.js": "336f01e3d1a6504c6236c956f78b7251bc21abbca75da966e2cf626dec9b82cc",
     "void-runner/ad-screens.js": "1af3c95e60d6331e3b9c03297505aab9ba6975bc0f1f1284082a2d3bab009ca8",
     "void-runner/admin-warflying.js": "b5f93995ff3f95e747e4957d6cd0b8a4d6037dcf847aea556f50260d55115a1b",
     "void-runner/anchorage.js": "d14cb16e54a7d807696eed2f4a1492168e66b62aff9fe46e121283caee54570c",

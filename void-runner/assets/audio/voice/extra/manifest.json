@@ -6324,6 +6324,78 @@
    "source": "relay-content.json (news-station-door-repaired)",
    "note": "The owner's words, recorded with ElevenLabs eleven_v4 in Mandarin; the board shows the English."
   },
+  "food-01": {
+   "speaker": "food-ad",
+   "text": "Real-ish Chicken™ — Genetically convinced it's chicken.",
+   "file": "extra/food-01.ogg",
+   "voice": "Jon - Social Media & Ads (ElevenLabs)",
+   "voiceId": "sd63ZkbzEI8aQTTWX7VK",
+   "source": "ad-screens-data.js (food ads, food-real-ish-chicken)",
+   "note": "The owner's words; recorded with ElevenLabs eleven_v4 in the voice the owner chose on 6 Dec 2026."
+  },
+  "food-02": {
+   "speaker": "food-ad",
+   "text": "NULL Energy — Sleep is a subscription you can't afford.",
+   "file": "extra/food-02.ogg",
+   "voice": "Jon - Social Media & Ads (ElevenLabs)",
+   "voiceId": "sd63ZkbzEI8aQTTWX7VK",
+   "source": "ad-screens-data.js (food ads, food-null-energy)",
+   "note": "The owner's words; recorded with ElevenLabs eleven_v4 in the voice the owner chose on 6 Dec 2026."
+  },
+  "food-03": {
+   "speaker": "food-ad",
+   "text": "Mama's Synthetic Noodles — Just like your mother used to download.",
+   "file": "extra/food-03.ogg",
+   "voice": "Jon - Social Media & Ads (ElevenLabs)",
+   "voiceId": "sd63ZkbzEI8aQTTWX7VK",
+   "source": "ad-screens-data.js (food ads, food-mamas-synthetic-noodles)",
+   "note": "The owner's words; recorded with ElevenLabs eleven_v4 in the voice the owner chose on 6 Dec 2026."
+  },
+  "food-04": {
+   "speaker": "food-ad",
+   "text": "Corporate Cola — Taste the exploitation.",
+   "file": "extra/food-04.ogg",
+   "voice": "Jon - Social Media & Ads (ElevenLabs)",
+   "voiceId": "sd63ZkbzEI8aQTTWX7VK",
+   "source": "ad-screens-data.js (food ads, food-corporate-cola)",
+   "note": "The owner's words; recorded with ElevenLabs eleven_v4 in the voice the owner chose on 6 Dec 2026."
+  },
+  "food-05": {
+   "speaker": "food-ad",
+   "text": "TOFU.EXE — Now with downloadable flavors.",
+   "file": "extra/food-05.ogg",
+   "voice": "Jon - Social Media & Ads (ElevenLabs)",
+   "voiceId": "sd63ZkbzEI8aQTTWX7VK",
+   "source": "ad-screens-data.js (food ads, food-tofu-exe)",
+   "note": "The owner's words; recorded with ElevenLabs eleven_v4 in the voice the owner chose on 6 Dec 2026."
+  },
+  "food-06": {
+   "speaker": "food-ad",
+   "text": "Yesterday's Sushi — Tomorrow's medical emergency.",
+   "file": "extra/food-06.ogg",
+   "voice": "Jon - Social Media & Ads (ElevenLabs)",
+   "voiceId": "sd63ZkbzEI8aQTTWX7VK",
+   "source": "ad-screens-data.js (food ads, food-yesterdays-sushi)",
+   "note": "The owner's words; recorded with ElevenLabs eleven_v4 in the voice the owner chose on 6 Dec 2026."
+  },
+  "food-07": {
+   "speaker": "food-ad",
+   "text": "Barely Beef™ — 12% cow. 100% attitude.",
+   "file": "extra/food-07.ogg",
+   "voice": "Jon - Social Media & Ads (ElevenLabs)",
+   "voiceId": "sd63ZkbzEI8aQTTWX7VK",
+   "source": "ad-screens-data.js (food ads, food-barely-beef)",
+   "note": "The owner's words; recorded with ElevenLabs eleven_v4 in the voice the owner chose on 6 Dec 2026."
+  },
+  "food-08": {
+   "speaker": "food-ad",
+   "text": "Emergency Ramen — Just add contaminated water.",
+   "file": "extra/food-08.ogg",
+   "voice": "Jon - Social Media & Ads (ElevenLabs)",
+   "voiceId": "sd63ZkbzEI8aQTTWX7VK",
+   "source": "ad-screens-data.js (food ads, food-emergency-ramen)",
+   "note": "The owner's words; recorded with ElevenLabs eleven_v4 in the voice the owner chose on 6 Dec 2026."
+  },
   "zen-greeting": {
    "speaker": "zen-zephyr",
    "text": "Welcome, wanderer. The city offers endless answers, yet few know which questions to ask. Tell me, what wisdom do you seek?",

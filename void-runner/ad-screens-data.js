@@ -15,7 +15,7 @@
     The broadcast voices are PROVISIONAL until the owner picks by ear (docs/development/AD_SCREENS_VOICE_AUDITION.md); a line with no clip is shown silently. */
  const CATEGORIES={
   cyber:{title:'Cybernetic enhancements',look:'cyber',speaker:'ad-reader-deep',speakers:['ad-reader-deep','ad-reader-bright']},
-  food:{title:'Food & beverages',look:'food',speaker:'ad-reader-bright',speakers:['ad-reader-bright','ad-reader-hype','commercial-announcer']},
+  food:{title:'Food & beverages',look:'food',speaker:'food-ad'},
   dating:{title:'Dating & entertainment',look:'dating',speaker:'ad-reader-warm',speakers:['ad-reader-warm','ad-reader-hype']},
   corporate:{title:'Corporate propaganda',look:'corporate',speaker:'ad-reader-polished',speakers:['ad-reader-polished','ad-reader-poised']},
   health:{title:'Healthcare',look:'health',speaker:'ad-reader-warm',speakers:['ad-reader-warm','ad-reader-poised']},

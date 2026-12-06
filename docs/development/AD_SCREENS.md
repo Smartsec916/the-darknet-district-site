@@ -147,3 +147,7 @@ The owner: all ads "play in rotation, something randomized. But no two screens n
 - **Voices:** two channels (`audio.voices`). The nearest board talks; a second board joins about 40% of the time (re-rolled every 8 to 20 s, `SECOND_CHANCE`) when its level is above `SECOND_MIN`. A channel's loudness follows the board's distance; beyond range it stays at `VOICE_FLOOR` (.06), so one board is always faintly heard out on the street. Each ad has its reader's own voice, so the two voices differ.
 - **Still quiet (unchanged, owner's earlier rule):** checkpoint lanes, indoors, conversations, menus, the radio's Relay speaking. `loudness()` only allows NeoChinatown streets and alleys today; the Quays and other Tessaly System places need this one function widened when their screens exist.
 - Tuning: `VOICE_FLOOR`, `SECOND_CHANCE`, `SECOND_MIN` at the top of the sound section of `ad-screens.js`.
+
+## 6 Dec 2026: food ads and news stories voiced (owner-chosen ElevenLabs voices)
+- Food: all 8 ads read by one voice, Jon - Social Media & Ads (`sd63ZkbzEI8aQTTWX7VK`), speaker `food-ad`; clips via `tools/audio/food-ads-import.cjs`.
+- News: the three stories use `NEWS_VOICE` in `ad-screens-data.js` (Russian, English, Mandarin); clips via `tools/audio/news-voices-import.cjs`. Boards show the English text.
