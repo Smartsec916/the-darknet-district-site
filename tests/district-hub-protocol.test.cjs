@@ -10,6 +10,18 @@ test('only well-formed hello, state and bye messages parse; identity fields are 
  assert(parse(JSON.stringify(hello)));assert(parse(JSON.stringify(st(1,2,3))));assert(parse('{"t":"bye"}'));
  for(const bad of ['{"t":"state","x":1,"z":2,"yaw":0,"uid":"other"}','{"t":"state","x":1,"z":2,"yaw":0,"model":"admin"}','{"t":"hello","token":"x","room":"r","name":"Admin"}','{"t":"state","x":"1","z":2,"yaw":0}','{"t":"state","x":null,"z":2,"yaw":0}','{"t":"state","x":1e9,"z":2,"yaw":0}','[]','7','{','x'.repeat(600)])assert.equal(parse(bad),null,bad);
 });
+test('each walker reports their own foot height; older clients and private pod positions omit it',()=>{
+ const r=rig(),a={},b={},late={};
+ r.hub.join(a,hello,who('A'));r.hub.join(b,hello,who('B'));assert.equal(r.last(a).features.footHeight,true);
+ const state=(conn,msg)=>r.hub.state(conn,parse(JSON.stringify(msg)));
+ state(a,{...st(0,0),y:3});state(b,st(4,0));
+ assert.equal(r.last(b).peer.y,3);assert.equal('y' in r.last(a).peer,false);
+ r.adv(100);state(a,{...st(0,0),y:3.54});assert.equal(r.last(b).y,3.54);
+ r.hub.join(late,hello,who('C'));assert.deepEqual(r.last(late).peers.map(p=>p.y),[3.54,undefined]);
+ r.adv(100);state(a,{...st(0,0),y:3});assert.equal(r.last(b).y,3);
+ r.adv(100);state(a,st(0,0));assert.equal('y' in r.last(b),false);
+ for(const y of [null,'0',1e6])assert.equal(parse(JSON.stringify({...st(0,0),y})),null);
+});
 test('public ids are stable, short and do not reveal the account id',()=>{assert.equal(publicId('uid-1'),publicId('uid-1'));assert.notEqual(publicId('uid-1'),publicId('uid-2'));assert.equal(publicId('uid-1').length,12);assert(!publicId('uid-1').includes('uid'));});
 test('two players see each other once placed, with the server-chosen model; a guest with no saved character gets the default look',()=>{
  const r=rig(),a={},b={};

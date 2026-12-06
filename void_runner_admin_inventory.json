@@ -78253,7 +78253,7 @@
       "spawn"
     ]
   },
-  "revision": "a3562d717df85233",
+  "revision": "0f6848e8e3d089a9",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -99198,31 +99198,31 @@
     },
     {
       "source": "void-runner/remote-players.js",
-      "line": 79,
+      "line": 80,
       "text": "there is no walker yet), and during a match it says where the player stands in the arena and whether the other players are to be drawn there. ---- */",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/remote-players.js",
-      "line": 200,
+      "line": 201,
       "text": "sock.onclose=e=>{if(ws===sock){features={trade:false,tradeSimulated:false,chat:false};emitChat({t:'chat-status',on:false});for(const fn of listeners)try{fn({t:'trade',ev:'offline'});}catch{}}trace('close '+e.code+(ws===sock?'':' (stale)'));clearTimeout(giveUp);clearTimeout(wakeTimer);if(ws!==sock)return;   // a socket this client already gave up on says nothing about the current one",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/remote-players.js",
-      "line": 231,
+      "line": 232,
       "text": "if(skSession){   // a skirmish match: the arena is flat, everyone in the room is in the match; the bridge says who is shown (a player who is down is not)",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/remote-players.js",
-      "line": 266,
+      "line": 268,
       "text": "/* The device itself (any model, see myDevice): sent only to a hub that says it knows it (features.dev; an older hub would count the message as a fault), and only",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/remote-players.js",
-      "line": 307,
+      "line": 309,
       "text": "sendChat(text){if(ws?.readyState===1&&status==='in'&&features.chat&&typeof text==='string'){ws.send(JSON.stringify({t:'chat',text:text.slice(0,800)}));return true;}return false;},",
       "kind": "source-reference"
     },
@@ -101922,7 +101922,7 @@
     "void-runner/relay-radio.js": "99b016e1f7e382db82c9678523bd156468fee3e8934bf9f328571039902b3a1e",
     "void-runner/relay-screens.js": "64da1a6937cd486085d4d3297d3fbb9c32bb68bba1dc7ce34c3e6c079f3e6aff",
     "void-runner/relay.js": "9d6ddf78aba19d66545431c4eb87d23e974991792851191548039b80f2097b3f",
-    "void-runner/remote-players.js": "7b17d2b70409b7a8ff9ccb0088e2d2df67bb9c855b8895ef4f44103170d8197b",
+    "void-runner/remote-players.js": "fff7e3e136d0bd7b49e9594269b6f9e0dd534a358dd50d105282ddebfb143c1e",
     "void-runner/road-taxi-rules.js": "98532d396bd554ee823666087a394473eb62b5f60aebc793336de1db6b6cd6fd",
     "void-runner/road-taxi-van.js": "136e313eadf1ec3112b310e1685f09cf5a7b55e2716b75c0ca20511b518a8f02",
     "void-runner/road-taxi.js": "5e7b80fbf781337cb26e82ed5251f7315ac2dfd99a8b486451a555f871a34f12",
