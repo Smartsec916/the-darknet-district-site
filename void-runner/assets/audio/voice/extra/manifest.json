@@ -6576,6 +6576,69 @@
    "source": "ad-screens-data.js (health ads, health-immortalife)",
    "note": "The owner's words; recorded with ElevenLabs eleven_v4 in the voice the owner chose on 6 Dec 2026."
   },
+  "government-01": {
+   "speaker": "government-ad",
+   "text": "Missing a kidney? Report unauthorized harvesting to your local authorities.",
+   "file": "extra/government-01.ogg",
+   "voice": "Spector - Awesome bass voice for everything (ElevenLabs)",
+   "voiceId": "fhEKxEVaYaowRzjwfh6b",
+   "source": "ad-screens-data.js (government ads, government-1)",
+   "note": "The owner's words; recorded with ElevenLabs eleven_v4 in the voice the owner chose on 6 Dec 2026."
+  },
+  "government-02": {
+   "speaker": "government-ad",
+   "text": "Remember: Surveillance is just another word for caring.",
+   "file": "extra/government-02.ogg",
+   "voice": "Spector - Awesome bass voice for everything (ElevenLabs)",
+   "voiceId": "fhEKxEVaYaowRzjwfh6b",
+   "source": "ad-screens-data.js (government ads, government-2)",
+   "note": "The owner's words; recorded with ElevenLabs eleven_v4 in the voice the owner chose on 6 Dec 2026."
+  },
+  "government-03": {
+   "speaker": "government-ad",
+   "text": "Unemployment is a choice. Forced employment is not.",
+   "file": "extra/government-03.ogg",
+   "voice": "Spector - Awesome bass voice for everything (ElevenLabs)",
+   "voiceId": "fhEKxEVaYaowRzjwfh6b",
+   "source": "ad-screens-data.js (government ads, government-3)",
+   "note": "The owner's words; recorded with ElevenLabs eleven_v4 in the voice the owner chose on 6 Dec 2026."
+  },
+  "government-04": {
+   "speaker": "government-ad",
+   "text": "See something? Say something. Earn 5 credits per reported neighbor.",
+   "file": "extra/government-04.ogg",
+   "voice": "Spector - Awesome bass voice for everything (ElevenLabs)",
+   "voiceId": "fhEKxEVaYaowRzjwfh6b",
+   "source": "ad-screens-data.js (government ads, government-4)",
+   "note": "The owner's words; recorded with ElevenLabs eleven_v4 in the voice the owner chose on 6 Dec 2026."
+  },
+  "government-05": {
+   "speaker": "government-ad",
+   "text": "Public executions have been postponed due to technical difficulties.",
+   "file": "extra/government-05.ogg",
+   "voice": "Spector - Awesome bass voice for everything (ElevenLabs)",
+   "voiceId": "fhEKxEVaYaowRzjwfh6b",
+   "source": "ad-screens-data.js (government ads, government-5)",
+   "note": "The owner's words; recorded with ElevenLabs eleven_v4 in the voice the owner chose on 6 Dec 2026."
+  },
+  "government-06": {
+   "speaker": "government-ad",
+   "text": "Your dissatisfaction has been recorded for quality assurance.",
+   "file": "extra/government-06.ogg",
+   "voice": "Spector - Awesome bass voice for everything (ElevenLabs)",
+   "voiceId": "fhEKxEVaYaowRzjwfh6b",
+   "source": "ad-screens-data.js (government ads, government-6)",
+   "note": "The owner's words; recorded with ElevenLabs eleven_v4 in the voice the owner chose on 6 Dec 2026."
+  },
+  "government-07": {
+   "speaker": "government-ad",
+   "text": "Attention citizens: Unauthorized happiness may indicate illegal substance use.",
+   "file": "extra/government-07.ogg",
+   "voice": "Spector - Awesome bass voice for everything (ElevenLabs)",
+   "voiceId": "fhEKxEVaYaowRzjwfh6b",
+   "source": "ad-screens-data.js (government ads, government-7)",
+   "note": "The owner's words; recorded with ElevenLabs eleven_v4 in the voice the owner chose on 6 Dec 2026."
+  },
   "zen-greeting": {
    "speaker": "zen-zephyr",
    "text": "Welcome, wanderer. The city offers endless answers, yet few know which questions to ask. Tell me, what wisdom do you seek?",

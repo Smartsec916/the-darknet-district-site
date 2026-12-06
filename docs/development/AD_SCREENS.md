@@ -154,3 +154,4 @@ The owner: all ads "play in rotation, something randomized. But no two screens n
 - Cybernetic enhancements: all 7 ads read by Russell - Dramatic British TV (`NYC9WEgkq1u4jiqBseQ9`), speaker `cyber-ad`; clips via `tools/audio/cyber-ads-import.cjs`.
 - Corporate propaganda: all 7 ads read by Jerry B. - Professional AI Assistant (`rSCy45jxNeuvjsxuOKbl`), speaker `corporate-ad`; clips via `tools/audio/corporate-ads-import.cjs`.
 - Healthcare: all 6 ads read by Viktoria - Business Excellence (`tiq5i5xgbt0ucBmI9CTU`), speaker `health-ad`; clips via `tools/audio/health-ads-import.cjs`.
+- Government announcements: all 7 read by Spector - Awesome bass voice for everything (`fhEKxEVaYaowRzjwfh6b`), speaker `government-ad`; clips via `tools/audio/government-ads-import.cjs`.
