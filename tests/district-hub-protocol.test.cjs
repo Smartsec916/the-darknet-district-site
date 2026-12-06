@@ -22,6 +22,16 @@ test('each walker reports their own foot height; older clients and private pod p
  r.adv(100);state(a,st(0,0));assert.equal('y' in r.last(b),false);
  for(const y of [null,'0',1e6])assert.equal(parse(JSON.stringify({...st(0,0),y})),null);
 });
+test('crouching belongs to the sending player, including first sight, a late join, and standing back up',()=>{
+ const r=rig(),a={},b={},c={};
+ r.hub.join(a,hello,who('A'));r.hub.join(b,hello,who('B'));assert.equal(r.last(b).features.crouch,true);
+ const send=(conn,fields)=>r.hub.state(conn,parse(JSON.stringify({...st(0,0),...fields})));
+ send(a,{crouched:true,y:0});send(b,{});assert.equal(r.last(b).peer.crouched,true);assert.equal(r.last(a).peer.crouched,undefined);
+ r.hub.join(c,hello,who('C'));assert.deepEqual(r.last(c).peers.map(v=>!!v.crouched),[true,false]);
+ r.adv(100);send(b,{crouched:true});r.adv(100);send(a,{});assert.equal(r.last(c).id,publicId('A'));assert.equal(r.last(c).crouched,undefined);
+ assert.equal(r.hub.view(r.hub.byConn.get(b)).crouched,true);
+ for(const value of [1,'yes',null])assert.equal(parse(JSON.stringify({...st(0,0),crouched:value})),null);
+});
 test('public ids are stable, short and do not reveal the account id',()=>{assert.equal(publicId('uid-1'),publicId('uid-1'));assert.notEqual(publicId('uid-1'),publicId('uid-2'));assert.equal(publicId('uid-1').length,12);assert(!publicId('uid-1').includes('uid'));});
 test('two players see each other once placed, with the server-chosen model; a guest with no saved character gets the default look',()=>{
  const r=rig(),a={},b={};

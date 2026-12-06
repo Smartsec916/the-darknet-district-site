@@ -55,6 +55,7 @@
     speed*=1-(effects?.modifier('movementRestriction')||0);
     const tx=(Math.cos(player.yaw)*input.x+Math.sin(player.yaw)*input.z)/length*speed,tz=(-Math.sin(player.yaw)*input.x+Math.cos(player.yaw)*input.z)/length*speed;
     const approach=(a,b,d)=>a+Math.sign(b-a)*Math.min(Math.abs(b-a),d),steps=Math.max(1,Math.ceil(dt/.008));
+    player.crouched=!!input.crouch;
     if(player.jumpRequested){if(!(player.height>0)){player.vy=config.jump*Math.sqrt(1+(effects?.modifier('jumpHeight')||0));player.height=.001;}player.jumpRequested=false;}
     for(let i=0;i<steps;i++){const t=dt/steps,acc=(length>1||input.x||input.z?config.acceleration:config.braking)*(1+(root.VoidConsumableGame?.modifier('movementControl')||0))*t;
       const ax=tx-(player.vx||0),az=tz-(player.vz||0),delta=Math.hypot(ax,az),gain=delta?Math.min(1,acc/delta):0;
