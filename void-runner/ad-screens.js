@@ -293,11 +293,11 @@
   if((relayContent().segments||[]).length!==f.relayCount)f.rebuild();
   if(!f.programme.length){f.slide=null;return;}
   // no two boards show the same ad (or the same news report) at the same moment: step past one a neighbour is showing
-  const shown=new Set();for(const g of f.peers())if(g!==f&&g.slide&&g.slide.kind!=='board')shown.add(g.slide.id);
+  const shown=new Set();let boardUp=false;for(const g of f.peers())if(g!==f&&g.slide){if(g.slide.kind==='board')boardUp=true;else shown.add(g.slide.id);}
   for(let tries=0;tries<f.programme.length;tries++){
    f.pos=(f.pos+1)%f.programme.length;if(f.pos===0&&f.shown>0){f.salt=Math.floor(Math.random()*1e6);f.rebuild();}
    let slot=f.programme[f.pos];if(slot.type==='break')slot=D.breakSlot(slot.n+f.seed,newsNow());
-   f.slide=D.slide(slot,{standings:slot.type==='board'?standings():null});if(f.slide.kind==='board'||!shown.has(f.slide.id))break;}f.i=-1;f.slideT=0;f.fresh=true;f.shown++;f.log.push(f.slide.kind==='board'?'board':f.slide.kind==='news'?'news:'+f.slide.id:f.slide.id);if(f.log.length>40)f.log.shift();
+   f.slide=D.slide(slot,{standings:slot.type==='board'?standings():null});if(f.slide.kind==='board'?!boardUp:!shown.has(f.slide.id))break;}f.i=-1;f.slideT=0;f.fresh=true;f.shown++;f.log.push(f.slide.kind==='board'?'board':f.slide.kind==='news'?'news:'+f.slide.id:f.slide.id);if(f.log.length>40)f.log.shift();
  }
  // Cutting a voice off: the line stays up for the rest of its reading time.
  function stopClip(f){if(f.clip){const c=f.clip;f.clip=null;try{c.stop();}catch{}if(f.chan){if(f.chan.feed===f)f.chan.feed=null;f.chan=null;}f.dur=Math.max(f.lineT+D.TIMING.gap,f.slide?.lines[f.i]?.hold||0);}}
@@ -353,9 +353,9 @@
     const yaw=root.VoidAudio?.cameraYaw?.(me?.yaw)??me?.yaw??0;
     // walking: how long the listener has been moving (a jump of more than 30 m/s is a teleport, not a step)
     // (the position may only update now and then, so speed is measured between the moments it changed)
-    if(!me){prevX=null;walkT=0;stillT=0;}else if(prevX===null){prevX=me.x;prevZ=me.z;prevT=clock;}else{const d=Math.hypot(me.x-prevX,me.z-prevZ),el=Math.max(.05,clock-prevT);
-     if(d>=.15){const sp=d/el;prevX=me.x;prevZ=me.z;prevT=clock;if(sp>WALK_MPS&&sp<30){walkT+=el;stillT=0;}else if(sp>=30){walkT=0;stillT=0;}}
-     else if(el>=.5){stillT+=el;walkT=0;prevT=clock;}}
+    const wall=performance.now()/1000;if(!me){prevX=null;walkT=0;stillT=0;}else if(prevX===null){prevX=me.x;prevZ=me.z;prevT=wall;}else{const d=Math.hypot(me.x-prevX,me.z-prevZ),el=Math.max(.05,wall-prevT);
+     if(d>=.15){const sp=d/el;prevX=me.x;prevZ=me.z;prevT=wall;if(sp>WALK_MPS&&sp<30){walkT+=el;stillT=0;}else if(sp>=30){walkT=0;stillT=0;}}
+     else if(el>=.5){stillT+=el;walkT=0;prevT=wall;}}
     // only a board with something recorded to say can lead (a leaderboard slide or an unrecorded line is silent), so a voice is always heard when any board can speak
     const canSay=new Map();for(const f of feeds.values())canSay.set(f,!!f.slide&&f.slide.kind!=='board'&&f.slide.lines.some(l=>l.say&&root.VoidVoiceClips?.has?.(f.slide.speaker,l.say)));
     if(me)for(const s of spots){const dx=s.x-me.x,dz=s.z-me.z,front=-(dx*s.nx+dz*s.nz)>-.5?1:.45,v=heard(dx,dz,yaw,VOICE_RANGE[s.kind]);s.level=v.level*front;s.dist=Math.hypot(dx,dz);s.heard=Math.max(s.level,VOICE_FLOOR*front);s.pan=v.level>0?v.pan:heard(dx,dz,yaw,1e6).pan;
