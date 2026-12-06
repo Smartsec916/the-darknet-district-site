@@ -132,10 +132,12 @@ test('shared ledger rejects competing factories before any destination scene con
  const next=ledger.register({account:b.scope.account,session:b.scope.session,actor:b.scope.actor,generation:b.scope.generation,leg:b.scope.leg,quarter:b.scope.from,identity:b.scope.sourceIdentity,controller:b.scope.sourceController});
  assert.ok(next);const second=b.mount.open(b.scope);assert.ok(second);assert.equal(b.factories(),1);assert.equal(second.close(),true);
 });
-test('a failed destination disposal keeps admission reserved even after account owner changes',()=>{
+test('a failed destination disposal prevents replacement ownership and construction after invalidation',()=>{
  const ledger=createOwnershipLedger(),a=fixture({ledger}),b=fixture({ledger});
  const first=a.mount.open(a.scope);assert.ok(first);a.failResources('false');assert.equal(first.close(),false);
- assert.equal(ledger.invalidate(a.owner),true);assert.ok(ledger.register({account:b.scope.account,session:b.scope.session,actor:b.scope.actor,generation:b.scope.generation,leg:b.scope.leg,quarter:b.scope.from,identity:b.scope.sourceIdentity,controller:b.scope.sourceController}));
+ assert.equal(ledger.invalidate(a.owner),true);
+ assert.equal(ledger.register({account:b.scope.account,session:b.scope.session,actor:b.scope.actor,generation:b.scope.generation,leg:b.scope.leg,quarter:b.scope.from,identity:b.scope.sourceIdentity,controller:b.scope.sourceController}),null);
+ assert.equal(ledger.read(b.scope.account,b.scope.actor),null);
  assert.equal(b.mount.open(b.scope),null);assert.equal(b.factories(),0);
 });
 test('shared admission permits separate accounts and releases only after cleanup',()=>{
