@@ -1614,23 +1614,25 @@
    "source": "main-story.js (012 First Cargo Delivery)",
    "note": "owner-approved 21 Nov 2026; recorded with ElevenLabs eleven_v4, one take, dry (her android effect is applied live). IRIS_NEW.weapons"
   },
-  "iris-m012-nav": {
+  "iris-m012-nav-manual": {
    "speaker": "iris",
-   "text": "Navigation is on your V1. Open the Map app, select Meridian Station, then fly into its marker.",
-   "file": "extra/iris-m012-nav.ogg",
+   "text": "Open the Map app on your V1 and select the Erebus arrival point. Once you're there, select Meridian Station.",
+   "file": "extra/iris-m012-nav-manual.ogg",
+   "r2": true,
    "voice": "Kristen (ElevenLabs)",
    "voiceId": "CvD6hF1BJzAFN428j1cO",
    "source": "main-story.js (012 First Cargo Delivery)",
-   "note": "owner-approved 21 Nov 2026; recorded with ElevenLabs eleven_v4, one take, dry (her android effect is applied live). IRIS_NEW.nav"
+   "note": "Replaces the owner-approved 21 Nov 2026 line. Manual warp correction, 6 Dec 2026. Recorded dry with the same ElevenLabs voice and eleven_v4. IRIS_NEW.nav"
   },
-  "iris-m012-course": {
+  "iris-m012-course-manual": {
    "speaker": "iris",
-   "text": "Line her up on the marker and hold her steady. The jump starts by itself.",
-   "file": "extra/iris-m012-course.ogg",
+   "text": "Line her up with the marker. Hold the warp control shown on your HUD and keep her steady until the jump begins.",
+   "file": "extra/iris-m012-course-manual.ogg",
+   "r2": true,
    "voice": "Kristen (ElevenLabs)",
    "voiceId": "CvD6hF1BJzAFN428j1cO",
    "source": "main-story.js (012 First Cargo Delivery)",
-   "note": "owner-approved 21 Nov 2026; recorded with ElevenLabs eleven_v4, one take, dry (her android effect is applied live). IRIS_NEW.course"
+   "note": "Replaces the owner-approved 21 Nov 2026 line. Manual warp correction, 6 Dec 2026. Recorded dry with the same ElevenLabs voice and eleven_v4. IRIS_NEW.course"
   },
   "iris-m012-jump": {
    "speaker": "iris",

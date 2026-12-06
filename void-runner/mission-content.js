@@ -795,7 +795,7 @@ if(l.anim&&l.who!=='You'){x.anim=l.anim;x.npc=l.who;if(l.animFor)x.animFor=l.ani
     const next=shipped.find(v=>v.id===x.id)?.missions.find(m=>m.id==='m014-two-deliveries');
     if(next)x.missions.splice(x.missions.findIndex(m=>m.id==='m013-west-quay-delivery')+1,0,clone(next));
    }
-   MS?.refreshFishDelay(x);MS?.refreshTeaInstruction(x);delete x.status;delete x.shipped;delete x.seq;if(Array.isArray(x.missions))x.missions=x.missions.map(expandChoices);return x;});}   // player reply choices: inline "Ask the player" steps (CHOICE)
+   MS?.refreshFishDelay(x);MS?.refreshTeaInstruction(x);MS?.refreshCargoWarpGuide(x);delete x.status;delete x.shipped;delete x.seq;if(Array.isArray(x.missions))x.missions=x.missions.map(expandChoices);return x;});}   // player reply choices: inline "Ask the player" steps (CHOICE)
  /* A line about to be shown ({who,text}) → the edited line, or the same object when nothing applies. */
  function mapLine(env,l){if(!l||l.ambient||!env||!env.lineMap||!env.lineMap.size||typeof l.text!=='string')return l;const to=env.lineMap.get(who(l.who)+'|'+l.text);return to==null?l:{...l,text:to,edited:true};}
  /* Builds content from the owner's drafts. studio: the Developer Studio's local draft {missions:[...]} (beginner campaign); local: Mission Editor edits {missions:{key:edit}}. */
