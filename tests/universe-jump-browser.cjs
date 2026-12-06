@@ -12,27 +12,28 @@ const base = process.argv[2] || 'http://127.0.0.1:5201';
     args:['--use-angle=swiftshader', '--enable-unsafe-swiftshader']});
   try {
     const page = await browser.newPage({serviceWorkers:'block', viewport:{width:1000,height:680}});
+    await page.route('**/firebase-auth.js',r=>r.fulfill({status:503,body:'offline editor test'}));
     await page.route('**/api/**', route => route.request().method() === 'GET' ? route.continue() : route.abort());
     await page.goto(base + '/void-runner.html');
     for (const target of entries) {
       await page.waitForFunction(() => globalThis.VoidStartup?.started, null, {timeout:120000});
-      const before = await page.evaluate(() => {
-        leaveMenu();VoidGraphics.quality='low';VoidBabylon.setQuality('low');
-        VoidDevTools.authorized=true;VoidDevTools.request=async()=>({});
-        VoidDevTools.tab='guide';VoidDevTools.render();document.getElementById('dev-balance').hidden=false;
+      const before = await page.evaluate(async () => {
+        VoidGraphics.quality='low';VoidBabylon.setQuality('low');
+        await VoidDevTools.identity(async()=>({values:VoidBalance.defaults,revision:1,preset:'NORMAL'}));
+        await VoidDevTools.open('test');
         return localStorage.getItem(SAVE_KEY);
       });
-      await page.locator('[data-dev-tab="test"]').click();
       const button = page.locator('[data-dev="test-place-' + target + '"]');
-      await button.locator('xpath=ancestor::details[1]/summary').click();
+      const summary=button.locator('xpath=ancestor::details[1]/summary');
+      await summary.click();
       await button.click();
       const [id, site] = target.split('/');
       await page.waitForFunction(id => VoidDevTest.active && state.location === id &&
         (VoidUniverse.locations[id].type === 'arrival' ? mode === 'play' && flight?.route?.phase === 'align' :
           mode === 'walking' && !!walkingLocation && !!walker), id, {timeout:150000});
       const result = await page.evaluate(() => ({save:localStorage.getItem(SAVE_KEY), scene:walkingLocation?.id || walkingLocation?.kind,
-        quarter:walkingLocation?.quarter,credits:state.credits,weapon:state.progression.personal.weapon,launcher:state.creditGear.includes('launcher')}));
-      assert.equal(result.save, before);assert.equal(result.credits,10000);assert.equal(result.weapon,'ward-pistol');assert.ok(result.launcher);
+        quarter:walkingLocation?.quarter,credits:state.credits,ship:VoidShips.owns(state,'starter'),weapon:state.progression.personal.weapon,launcher:state.creditGear.includes('launcher')}));
+      assert.ok(result.ship,target);assert.equal(result.save, before);assert.equal(result.credits,10000);assert.equal(result.weapon,'ward-pistol');assert.ok(result.launcher);
       if (id === 'earth') assert.equal(result.quarter, site === 'settlement' ? 'oldtown' : 'port');
       console.log(target, result.scene || 'open space', result.quarter || '');
       await Promise.all([page.waitForNavigation(), page.locator('#dev-test-banner button').click()]);
