@@ -48,7 +48,7 @@ function fixture({missing=false,mounted=false,retirement=false,coordinated=false
   assert.ok(mountedCandidate);assert.equal(mountedCandidate.identity,node);
  }
  const owner=Object.freeze({...scope,actor:'iris',quarter:from,identity:node,controller:g});
- const candidate=Object.freeze({actor:'iris',identity:node,from,to,lane:L.key,via:scope.link,
+ const candidate=mounted&&coordinated?mountedCandidate:Object.freeze({actor:'iris',identity:node,from,to,lane:L.key,via:scope.link,
   position:Object.freeze({...position,identity:node}),entryPolicyCurrent:()=>allow&&!mission,scanPolicyCurrent:()=>scanAllowed&&!mission});
  if(coordinated)coordinator=require('../void-runner/ncz-npc-ownership.js').createSourceLeaseCoordinator({
   getTransit:()=>ctl,isCurrent:(o,c)=>o===owner&&c===candidate&&identity===node&&enabled&&scope.generation===owner.generation});
@@ -111,7 +111,7 @@ test('live mission preemption interrupts the mounted source driver during entry 
 
  // Compose the production source, isolated destination and ownership modules
  // using controlled physical scene adapters. The scheduler is not activated.
- function handoffFixture({coordinated=false,retiredPolicy=false}={}){
+ function handoffFixture({coordinated=false,retiredPolicy=false,guarded=false}={}){
   const f=fixture({mounted:true,retirement:true,coordinated,retiredPolicy}),{ctl,token,node,scope,ledger,g}=f;
   const owner=ledger.register({...scope,actor:'iris',quarter:from,identity:node,controller:g});
   assert.ok(owner);
@@ -121,17 +121,21 @@ test('live mission preemption interrupts the mounted source driver during entry 
   const destination={getScene:()=>scene,isEnabled:()=>true,isDisposed:()=>false,position:{x:L.mid[0],z:L.mid[1]}};
   const doorSensor={id:exit.id,can:true,open:0};
   const doors={secured:true,list:[doorSensor],closed:()=>doorSensor.open===0,secure(v){this.secured=v;},release:id=>id===exit.id};
-  let reserved=coordinated,disposed=0,opts;
-  const factory=require('../void-runner/ncz-npc-destination.js').createDestinationMount({
-   Q,makeScene:()=>({scene,parent,dispose(){disposed++;}}),
+  let reserved=coordinated,disposed=0,opts,created=0;
+  const createMount=require('../void-runner/ncz-npc-destination.js').createDestinationMount;
+  const factoryOptions={
+   Q,makeScene:()=>{created++;return {scene,parent,dispose(){disposed++;}};},
+   reserveDestination:guarded?ledger.reserveDestination:undefined,
    isCurrent:s=>s.session===scope.session&&(reserved?ctl.actorSourceReservationCurrent(token,proof):ctl.peekActorSourceEvidence(token)===proof),
    isOwnerCurrent:o=>ledger.read(o.account,o.actor)===o,
    consumeSourceEvidence:(s,p)=>{const accepted=coordinated?f.coordinator.reservedEvidence():ctl.reserveActorSourceEvidence(token,p);reserved=accepted===proof;return accepted;},
    blocked:()=>false,buildGate:o=>{opts=o;return {quarter:to,doors,tick(){},dispose(){},
     actorOwnsLane:(id,n,l)=>o.actorPeople().get(id)?.node===n&&l===L.key&&Q.atCentre(L,n.position),
     actorPosition:id=>{const n=o.actorPeople().get(id)?.node;return n?{...n.position,quarter:to,identity:n}:null;}};}
-  });
-  const mount=factory.open({...scope,actor:'iris',lane:L.key,from,to,sourceScene:node.getScene(),sourceIdentity:node,sourceController:g,sourceLease:token});
+  };
+  const factory=createMount(factoryOptions),request={...scope,actor:'iris',lane:L.key,from,to,sourceScene:node.getScene(),sourceIdentity:node,sourceController:g,sourceLease:token};
+  const mount=factory.open(request);
+  if(guarded){assert.equal(createMount(factoryOptions).open(request),null);assert.equal(created,1);}
   assert.ok(mount);assert.ok(mount.attach(destination));assert.equal(mount.authorizeExit(proof),true);
   doorSensor.open=1;const solid=opts.doorContext.solids().find(s=>s.id===exit.id);assert.ok(solid);solid.open=true;
   for(let i=0;i<100&&!mount.observeArrival();i++){assert.ok(mount.stepExit(.08,2));f.advance(80);}
@@ -140,7 +144,7 @@ test('live mission preemption interrupts the mounted source driver during entry 
   const sourceActors={people,retireSource(id,n,next){assert.equal(id,'iris');assert.equal(n,node);assert.equal(ledger.read(scope.account,id),next);f.retire();people.delete(id);return {};},
    restoreSource(){f.restore();people.set('iris',{node});return true;}};
   const commit=()=>ledger.beginRetirementSettlement(owner,{source:ctl,proof,receipt,mount,destinationIdentity:destination,sourceActors});
-  return {...f,owner,proof,receipt,mount,destination,people,commit,disposed:()=>disposed};
+  return {...f,owner,proof,receipt,mount,destination,people,commit,disposed:()=>disposed,created:()=>created};
  }
  test('actual source reservation, destination receipt and ledger settle one physical crossing',()=>{
   const f=handoffFixture();assert.equal(f.ledger.read('pilot','iris'),f.owner);assert.equal(f.node.isEnabled(),true);
@@ -202,3 +206,22 @@ test('retired settlement policy denial never authorizes continuation or source r
  assert.equal(h.continuationCurrent(()=>true),false);assert.equal(f.ctl.actorGatePinned('iris',f.node),true);
  assert.equal(f.log.some(x=>['exchange','save'].includes(x[0])),false);
 });
+
+ test('guarded coordinated mounted source settles once and releases admission only on destination cleanup',()=>{
+  const f=handoffFixture({coordinated:true,retiredPolicy:true,guarded:true});
+  assert.equal(f.created(),1);assert.equal(f.coordinator.reservedEvidence(),f.proof);
+  const h=f.commit();assert.ok(h);assert.equal(h.status,'settled');assert.equal(f.node.isEnabled(),false);
+  assert.equal(f.mount.observe().identity,f.destination);assert.equal(h.continuationCurrent(()=>true),true);
+  assert.equal(f.ledger.invalidate(h.result.owner),true);
+  assert.equal(f.ledger.register({...h.result.owner,identity:{},controller:{}}),null);
+  assert.equal(f.mount.close(),true);assert.equal(f.disposed(),1);
+  assert.ok(f.ledger.register({...h.result.owner,identity:{},controller:{}}));
+  assert.equal(h.continuationCurrent(()=>true),false);assert.equal(f.log.some(x=>['exchange','save'].includes(x[0])),false);
+ });
+ test('guarded mounted handoff releases destination reservation on preemption before retirement',()=>{
+  const f=handoffFixture({coordinated:true,retiredPolicy:true,guarded:true});
+  f.mission(true);assert.equal(f.commit(),null);assert.equal(f.node.isEnabled(),true);
+  assert.equal(f.ledger.read('pilot','iris'),f.owner);assert.equal(f.mount.observe(),null);assert.equal(f.disposed(),1);
+  assert.equal(f.ledger.invalidate(f.owner),true);assert.ok(f.ledger.register({...f.owner,identity:{},controller:{}}));
+  assert.equal(f.log.some(x=>['exchange','save'].includes(x[0])),false);
+ });
