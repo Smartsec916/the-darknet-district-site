@@ -6459,6 +6459,69 @@
    "source": "ad-screens-data.js (cyber ads, cyber-egoboost-implants)",
    "note": "The owner's words; recorded with ElevenLabs eleven_v4 in the voice the owner chose on 6 Dec 2026."
   },
+  "corporate-01": {
+   "speaker": "corporate-ad",
+   "text": "WorkLife Industries — Your life. Our property.",
+   "file": "extra/corporate-01.ogg",
+   "voice": "Jerry B. - Professional AI Assistant (ElevenLabs)",
+   "voiceId": "rSCy45jxNeuvjsxuOKbl",
+   "source": "ad-screens-data.js (corporate ads, corporate-worklife-industries)",
+   "note": "The owner's words; recorded with ElevenLabs eleven_v4 in the voice the owner chose on 6 Dec 2026."
+  },
+  "corporate-02": {
+   "speaker": "corporate-ad",
+   "text": "Obey™ — Independent thinking was never good for productivity.",
+   "file": "extra/corporate-02.ogg",
+   "voice": "Jerry B. - Professional AI Assistant (ElevenLabs)",
+   "voiceId": "rSCy45jxNeuvjsxuOKbl",
+   "source": "ad-screens-data.js (corporate ads, corporate-obey)",
+   "note": "The owner's words; recorded with ElevenLabs eleven_v4 in the voice the owner chose on 6 Dec 2026."
+  },
+  "corporate-03": {
+   "speaker": "corporate-ad",
+   "text": "Corporate Security — Protecting shareholders from people like you.",
+   "file": "extra/corporate-03.ogg",
+   "voice": "Jerry B. - Professional AI Assistant (ElevenLabs)",
+   "voiceId": "rSCy45jxNeuvjsxuOKbl",
+   "source": "ad-screens-data.js (corporate ads, corporate-corporate-security)",
+   "note": "The owner's words; recorded with ElevenLabs eleven_v4 in the voice the owner chose on 6 Dec 2026."
+  },
+  "corporate-04": {
+   "speaker": "corporate-ad",
+   "text": "Freedom Plus — Upgrade to premium citizenship today.",
+   "file": "extra/corporate-04.ogg",
+   "voice": "Jerry B. - Professional AI Assistant (ElevenLabs)",
+   "voiceId": "rSCy45jxNeuvjsxuOKbl",
+   "source": "ad-screens-data.js (corporate ads, corporate-freedom-plus)",
+   "note": "The owner's words; recorded with ElevenLabs eleven_v4 in the voice the owner chose on 6 Dec 2026."
+  },
+  "corporate-05": {
+   "speaker": "corporate-ad",
+   "text": "TrustCorp — If we were evil, would we have such a friendly logo?",
+   "file": "extra/corporate-05.ogg",
+   "voice": "Jerry B. - Professional AI Assistant (ElevenLabs)",
+   "voiceId": "rSCy45jxNeuvjsxuOKbl",
+   "source": "ad-screens-data.js (corporate ads, corporate-trustcorp)",
+   "note": "The owner's words; recorded with ElevenLabs eleven_v4 in the voice the owner chose on 6 Dec 2026."
+  },
+  "corporate-06": {
+   "speaker": "corporate-ad",
+   "text": "Employee Wellness Program — Crying breaks are now billable.",
+   "file": "extra/corporate-06.ogg",
+   "voice": "Jerry B. - Professional AI Assistant (ElevenLabs)",
+   "voiceId": "rSCy45jxNeuvjsxuOKbl",
+   "source": "ad-screens-data.js (corporate ads, corporate-employee-wellness-program)",
+   "note": "The owner's words; recorded with ElevenLabs eleven_v4 in the voice the owner chose on 6 Dec 2026."
+  },
+  "corporate-07": {
+   "speaker": "corporate-ad",
+   "text": "Rent Your Future™ — Ownership is an outdated concept.",
+   "file": "extra/corporate-07.ogg",
+   "voice": "Jerry B. - Professional AI Assistant (ElevenLabs)",
+   "voiceId": "rSCy45jxNeuvjsxuOKbl",
+   "source": "ad-screens-data.js (corporate ads, corporate-rent-your-future)",
+   "note": "The owner's words; recorded with ElevenLabs eleven_v4 in the voice the owner chose on 6 Dec 2026."
+  },
   "zen-greeting": {
    "speaker": "zen-zephyr",
    "text": "Welcome, wanderer. The city offers endless answers, yet few know which questions to ask. Tell me, what wisdom do you seek?",

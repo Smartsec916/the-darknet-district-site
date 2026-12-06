@@ -17,7 +17,7 @@
   cyber:{title:'Cybernetic enhancements',look:'cyber',speaker:'cyber-ad'},
   food:{title:'Food & beverages',look:'food',speaker:'food-ad'},
   dating:{title:'Dating & entertainment',look:'dating',speaker:'ad-reader-warm',speakers:['ad-reader-warm','ad-reader-hype']},
-  corporate:{title:'Corporate propaganda',look:'corporate',speaker:'ad-reader-polished',speakers:['ad-reader-polished','ad-reader-poised']},
+  corporate:{title:'Corporate propaganda',look:'corporate',speaker:'corporate-ad'},
   health:{title:'Healthcare',look:'health',speaker:'ad-reader-warm',speakers:['ad-reader-warm','ad-reader-poised']},
   housing:{title:'Housing & transportation',look:'housing',speaker:'commercial-announcer',speakers:['commercial-announcer','ad-reader-polished']},
   transport:{title:'Housing & transportation',look:'transport',speaker:'ad-reader-hype',speakers:['ad-reader-hype']},

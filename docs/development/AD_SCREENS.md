@@ -152,3 +152,4 @@ The owner: all ads "play in rotation, something randomized. But no two screens n
 - Food: all 8 ads read by one voice, Jon - Social Media & Ads (`sd63ZkbzEI8aQTTWX7VK`), speaker `food-ad`; clips via `tools/audio/food-ads-import.cjs`.
 - News: the three stories use `NEWS_VOICE` in `ad-screens-data.js` (Russian, English, Mandarin); clips via `tools/audio/news-voices-import.cjs`. Boards show the English text.
 - Cybernetic enhancements: all 7 ads read by Russell - Dramatic British TV (`NYC9WEgkq1u4jiqBseQ9`), speaker `cyber-ad`; clips via `tools/audio/cyber-ads-import.cjs`.
+- Corporate propaganda: all 7 ads read by Jerry B. - Professional AI Assistant (`rSCy45jxNeuvjsxuOKbl`), speaker `corporate-ad`; clips via `tools/audio/corporate-ads-import.cjs`.
