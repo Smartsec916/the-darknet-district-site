@@ -163,3 +163,45 @@ test('onward admission rejects reentrant competition and cleanup during current-
  assert.equal(nested,null);assert.equal(typeof second,'function');assert.equal(second(),true);
  const g=onwardFixture();assert.equal(g.admit(g.request,()=>{g.release();return true;}),null);
 });
+
+function secondLegFixture(){
+ const f=onwardFixture(), release=f.admit();
+ assert.equal(typeof release,'function');
+ const sourceNode=f.o.identity, people=new Map([['iris',{node:sourceNode}]]);
+ let enabled=true, closed=false, lost=false, restores=0;
+ sourceNode.isEnabled=()=>enabled;sourceNode.isDisposed=()=>false;
+ const r=f.request, proof=Object.freeze({sourceScope:Object.freeze({account:r.account,session:r.session,generation:r.generation,leg:r.leg,link:r.link}),actor:r.actor,from:r.from,to:r.to,sourceIdentity:r.sourceIdentity,sourceController:r.sourceController,sourceLease:r.sourceLease});
+ const receipt={},destinationIdentity={},arrival={identity:destinationIdentity,quarter:r.to,x:3,z:4};
+ const source={actorSourceReservationCurrent:(lease,p)=>lease===r.sourceLease&&p===proof,beginActorSourceSettlement:()=>true,settleActorSourceRecovery:()=>true};
+ const mount={consumeArrivalReceipt:t=>t===receipt?arrival:null,observeArrival:()=>arrival,
+  promoteOwner:o=>f.ledger.read('pilot','iris')===o,observe:()=>closed||lost?null:arrival,
+  close:()=>{closed=true;return release();}};
+ const ticket={};
+ const sourceActors={people,retireSource(id,node,next){assert.equal(node,sourceNode);assert.equal(f.ledger.read('pilot',id),next);enabled=false;people.delete(id);return ticket;},
+  restoreSource(t,owner){assert.equal(t,ticket);assert.equal(owner,f.o);assert.equal(closed,true);restores++;enabled=true;people.set('iris',{node:sourceNode});return true;}};
+ const args={proof,receipt,destinationIdentity,source,mount,sourceActors};
+ return {...f,sourceNode,people,args,releaseNext:release,lose:()=>lost=true,restores:()=>restores,commitNext:()=>f.ledger.beginRetirementSettlement(f.o,args)};
+}
+test('two successive settlements preserve both cleanup obligations until the first mount is removed',()=>{
+ const f=secondLegFixture(),h=f.commitNext();assert.ok(h);assert.equal(h.status,'settled');
+ const o=h.result.owner;assert.equal(o.leg,2);assert.equal(o.quarter,'oldtown');
+ assert.equal(f.ledger.read('pilot','iris'),o);assert.equal(f.people.has('iris'),false);
+ assert.equal(f.sourceNode.isEnabled(),false);assert.equal(f.h.continuationCurrent(()=>true),false);
+ const request={...f.request,leg:o.leg,from:o.quarter,to:'avenue',sourceIdentity:o.identity,sourceController:o.controller,sourceLease:{}};
+ assert.equal(h.reserveOnwardDestination(request,()=>true),null);
+ assert.equal(f.release(),true);
+ const third=h.reserveOnwardDestination(request,()=>true);assert.equal(typeof third,'function');
+ assert.equal(f.release(),false);assert.equal(h.reserveOnwardDestination(request,()=>true),null);
+ assert.equal(f.ledger.invalidate(o),true);assert.equal(f.ledger.register(o),null);
+ assert.equal(f.releaseNext(),true);assert.equal(f.ledger.register(o),null);
+ assert.equal(third(),true);assert.ok(f.ledger.register(o));
+});
+test('failed second-leg retirement restores the exact settled source and retains its cleanup obligation',()=>{
+ const f=secondLegFixture();f.lose();assert.equal(f.commitNext(),null);
+ assert.equal(f.ledger.read('pilot','iris'),f.o);assert.equal(f.sourceNode.isEnabled(),true);
+ assert.equal(f.people.get('iris').node,f.sourceNode);assert.equal(f.restores(),1);
+ assert.equal(f.releaseNext(),false);assert.equal(f.h.continuationCurrent(()=>true),true);
+ const retry=f.admit();assert.equal(typeof retry,'function');assert.equal(retry(),true);
+ assert.equal(f.ledger.invalidate(f.o),true);assert.equal(f.ledger.register(f.o),null);
+ assert.equal(f.release(),true);assert.ok(f.ledger.register(f.o));
+});
