@@ -153,3 +153,4 @@ The owner: all ads "play in rotation, something randomized. But no two screens n
 - News: the three stories use `NEWS_VOICE` in `ad-screens-data.js` (Russian, English, Mandarin); clips via `tools/audio/news-voices-import.cjs`. Boards show the English text.
 - Cybernetic enhancements: all 7 ads read by Russell - Dramatic British TV (`NYC9WEgkq1u4jiqBseQ9`), speaker `cyber-ad`; clips via `tools/audio/cyber-ads-import.cjs`.
 - Corporate propaganda: all 7 ads read by Jerry B. - Professional AI Assistant (`rSCy45jxNeuvjsxuOKbl`), speaker `corporate-ad`; clips via `tools/audio/corporate-ads-import.cjs`.
+- Healthcare: all 6 ads read by Viktoria - Business Excellence (`tiq5i5xgbt0ucBmI9CTU`), speaker `health-ad`; clips via `tools/audio/health-ads-import.cjs`.

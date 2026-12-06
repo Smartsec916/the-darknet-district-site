@@ -18,7 +18,7 @@
   food:{title:'Food & beverages',look:'food',speaker:'food-ad'},
   dating:{title:'Dating & entertainment',look:'dating',speaker:'ad-reader-warm',speakers:['ad-reader-warm','ad-reader-hype']},
   corporate:{title:'Corporate propaganda',look:'corporate',speaker:'corporate-ad'},
-  health:{title:'Healthcare',look:'health',speaker:'ad-reader-warm',speakers:['ad-reader-warm','ad-reader-poised']},
+  health:{title:'Healthcare',look:'health',speaker:'health-ad'},
   housing:{title:'Housing & transportation',look:'housing',speaker:'commercial-announcer',speakers:['commercial-announcer','ad-reader-polished']},
   transport:{title:'Housing & transportation',look:'transport',speaker:'ad-reader-hype',speakers:['ad-reader-hype']},
   tech:{title:'Technology & black-market services',look:'tech',speaker:'ad-reader-deep',speakers:['ad-reader-deep','ad-reader-hype']},
