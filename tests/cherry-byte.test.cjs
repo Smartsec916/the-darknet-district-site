@@ -70,3 +70,12 @@ test('a slow optional Cherry download cannot cancel the Low Quay arrival task',a
  assert.equal(request.id,'crowd:npc-cherry-byte');assert.equal(request.scene,scene);assert(request.task.signal.aborted);assert.equal(warnings.length,1);
  await env.VoidPreparation.run(async task=>{const prepared=env.VoidCherryByte.prepareArrival(scene,task);task.cancel();await assert.rejects(prepared,/cancelled/);});
 });
+
+test('indexed obstacle checks preserve every waypoint on Cherry’s Low Quay itinerary',()=>{
+ const route=require('../void-runner/npc-escort.js').gridRoute,solids=require('../void-runner/low-quay.js').solids();
+ const stops=cherry.stops(court),options={radius:.38,grid:.5,pad:14};
+ for(let i=0;i<stops.length;i++){
+  const start=stops[(i+stops.length-1)%stops.length],end=stops[i];
+  assert.deepEqual(route(start,end,solids,{...options,indexObstacles:true}),route(start,end,solids,options),'leg '+i);
+ }
+});

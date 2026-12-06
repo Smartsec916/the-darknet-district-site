@@ -78253,7 +78253,7 @@
       "spawn"
     ]
   },
-  "revision": "1ee321693ce37ff0",
+  "revision": "856d3624e6f9be9a",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -99198,31 +99198,31 @@
     },
     {
       "source": "void-runner/remote-players.js",
-      "line": 79,
+      "line": 80,
       "text": "there is no walker yet), and during a match it says where the player stands in the arena and whether the other players are to be drawn there. ---- */",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/remote-players.js",
-      "line": 200,
+      "line": 201,
       "text": "sock.onclose=e=>{if(ws===sock){features={trade:false,tradeSimulated:false,chat:false};emitChat({t:'chat-status',on:false});for(const fn of listeners)try{fn({t:'trade',ev:'offline'});}catch{}}trace('close '+e.code+(ws===sock?'':' (stale)'));clearTimeout(giveUp);clearTimeout(wakeTimer);if(ws!==sock)return;   // a socket this client already gave up on says nothing about the current one",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/remote-players.js",
-      "line": 231,
+      "line": 232,
       "text": "if(skSession){   // a skirmish match: the arena is flat, everyone in the room is in the match; the bridge says who is shown (a player who is down is not)",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/remote-players.js",
-      "line": 266,
+      "line": 268,
       "text": "/* The device itself (any model, see myDevice): sent only to a hub that says it knows it (features.dev; an older hub would count the message as a fault), and only",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/remote-players.js",
-      "line": 307,
+      "line": 309,
       "text": "sendChat(text){if(ws?.readyState===1&&status==='in'&&features.chat&&typeof text==='string'){ws.send(JSON.stringify({t:'chat',text:text.slice(0,800)}));return true;}return false;},",
       "kind": "source-reference"
     },
@@ -101675,7 +101675,7 @@
     "void-runner/character-creator.js": "a942efa8e6797848f2c5ea4957d6010d842b6680bc65a73e10de58e53e91af15",
     "void-runner/character-finish.js": "4fc7c0c8dd611061b6664284fe9dbee2708169cf01147e4db9afc0cb6a40908d",
     "void-runner/character-fit.js": "ee63772c43aa17513e8325b03ee8fee759e3fbf2407fa9adc3912921a6efcbc9",
-    "void-runner/cherry-byte.js": "0dc21aac7ec30ac4c1b2a8c88f9b6dfbaebd348fa20216ed1fea15c043e80f08",
+    "void-runner/cherry-byte.js": "9be03077c9eeace43891bdceff5e2760b716af8ab719b2303c2d1d10ed80f3e7",
     "void-runner/cinematic-editor.js": "8146a792526d5f8108dbdb4df496f8f35e9a1aaa9bbfea9ce885e524ee3d32bb",
     "void-runner/cinematic-locations.js": "c6ddd2b2b9f3f68cba4ad3c9a1552090c2c247a83394dab9645302ef46896a47",
     "void-runner/cinematic-presentation.js": "2dbeba72a9edb91ec379f3e4d5dd8fba8d7cf0170e939d35345cfbed55a7a76d",
@@ -101871,7 +101871,7 @@
     "void-runner/npc-editor.js": "dd97214a7da31564be2bb4c7b422ebe4e2a105c28c3b24138dcb5023c6de32ee",
     "void-runner/npc-escort-across.js": "a1c21e16ceaf86318ff57077c2f31475645ff02d4bec45816fcf9e97428f5aa4",
     "void-runner/npc-escort-indoors.js": "822721e1aa6390e8746040b3c7956dde5d8228da9c7b6507564ac4ce0f279939",
-    "void-runner/npc-escort.js": "0814e6848ba375c653695d03ceece24892fbe9ab54707344947e426d53e77709",
+    "void-runner/npc-escort.js": "6068fef6619642184dee87d757380940f4d8a3fc2129203eb7234268e572e5e9",
     "void-runner/npc-gestures.js": "6bae4ee5f32d94ace98b05e0418ef448128342ad1e58d471763328ea3b02668a",
     "void-runner/npc-library.js": "e844f74f5cc952adea5b83494d9ab29b9d4344ff29fd283a6d6560a1a9f408b2",
     "void-runner/npc-lip-sync.js": "71fe2198c989be989a8876edf557ff978b67d75f9fcf009ec0cf2f2442fe47c8",
@@ -101924,7 +101924,7 @@
     "void-runner/relay-radio.js": "99b016e1f7e382db82c9678523bd156468fee3e8934bf9f328571039902b3a1e",
     "void-runner/relay-screens.js": "64da1a6937cd486085d4d3297d3fbb9c32bb68bba1dc7ce34c3e6c079f3e6aff",
     "void-runner/relay.js": "9d6ddf78aba19d66545431c4eb87d23e974991792851191548039b80f2097b3f",
-    "void-runner/remote-players.js": "7b17d2b70409b7a8ff9ccb0088e2d2df67bb9c855b8895ef4f44103170d8197b",
+    "void-runner/remote-players.js": "fff7e3e136d0bd7b49e9594269b6f9e0dd534a358dd50d105282ddebfb143c1e",
     "void-runner/road-taxi-rules.js": "98532d396bd554ee823666087a394473eb62b5f60aebc793336de1db6b6cd6fd",
     "void-runner/road-taxi-van.js": "136e313eadf1ec3112b310e1685f09cf5a7b55e2716b75c0ca20511b518a8f02",
     "void-runner/road-taxi.js": "5e7b80fbf781337cb26e82ed5251f7315ac2dfd99a8b486451a555f871a34f12",
