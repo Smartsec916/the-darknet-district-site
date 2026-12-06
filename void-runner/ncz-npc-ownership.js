@@ -189,7 +189,7 @@
  }
  // Opt-in source-only coordinator; trusted scheduler wiring and destination
  // settlement are separate prerequisites. No actor movement is started here.
- function createSourceLeaseCoordinator({getTransit,isCurrent}={}){
+ function createSourceLeaseCoordinator({getTransit,isCurrent,isRetiredCurrent,settlementCurrent}={}){
   let active=null,claiming=false,checking=false;
   const live=r=>{
    if(!r||active!==r||checking)return false;
@@ -267,7 +267,25 @@
    try{return r?.evidence&&live(r)&&r.transit.actorSourceReservationCurrent(r.token,r.evidence)===true&&live(r)?r.evidence:null;}
    catch{return null;}
   }
-  return Object.freeze({claim,actorHandoffContext,actorEntryAllowed,actorScanAllowed,sourceLeaseFor,onActorSourceScanComplete,reservedEvidence,
+  // Post-retirement scope must not reuse mounted-source liveness. Bind the
+  // exact coordinator evidence to the trusted ledger and separate live policy.
+  // This is evidence-only, never a fresh movement lease.
+  function actorRetiredSettlementAllowed(authorization){
+   const r=active,p=authorization?.proof,result=authorization?.result,o=result?.owner;
+   if(claiming||checking||!r||!r.evidence||p!==r.evidence||!object(authorization.receipt)||
+      result?.status!=='committed'||!object(result.retirement)||!o||
+      !['account','session','actor','generation'].every(k=>o[k]===r.owner[k])||
+      o.leg!==r.owner.leg+1||o.quarter!==r.candidate.to||!object(o.identity)||o.identity===r.owner.identity||
+      !object(o.controller)||o.controller===r.owner.controller||
+      typeof isRetiredCurrent!=='function'||typeof settlementCurrent!=='function')return false;
+   checking=true;
+   try{
+    const current=()=>active===r&&getTransit()===r.transit&&isRetiredCurrent(r.owner,r.candidate,o)===true&&active===r&&getTransit()===r.transit;
+    const exact=Object.freeze({proof:p,receipt:authorization.receipt,result});
+    return current()&&settlementCurrent(exact)===true&&current()&&settlementCurrent(exact)===true&&current();
+   }catch{return false;}finally{checking=false;}
+  }
+  return Object.freeze({claim,actorHandoffContext,actorEntryAllowed,actorScanAllowed,sourceLeaseFor,onActorSourceScanComplete,reservedEvidence,actorRetiredSettlementAllowed,
    cancel(token){return !claiming&&!checking&&!!active&&!!token&&active.token===token&&release(active);}});
  }
  const api={createOwnershipLedger,createSourceLeaseCoordinator};

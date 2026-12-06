@@ -1,9 +1,9 @@
 const test=require('node:test'),assert=require('node:assert/strict');
 const {createSourceLeaseCoordinator}=require('../void-runner/ncz-npc-ownership.js');
-function fixture(){
+function fixture({retiredPolicy=false}={}){
  const identity={},controller={},session={},token={},other={};
  const owner=Object.freeze({account:'account',session,actor:'iris',generation:1,leg:0,quarter:'source',identity,controller});
- let current=true,entry=true,scan=true,reserve=true,held=null,releaseCount=0,hook=()=>{};
+ let current=true,entry=true,scan=true,reserve=true,held=null,releaseCount=0,hook=()=>{},retired=true,verifyHook=()=>{},expected=null;
  const candidate=Object.freeze({actor:'iris',identity,from:'source',to:'destination',lane:'lane',via:'gate',
   position:Object.freeze({identity,quarter:'source',x:1,z:2}),entryPolicyCurrent:()=>entry,scanPolicyCurrent:()=>scan});
  const context={actor:'iris',identity,sourceController:controller,sourceLease:token,lane:'lane',from:'source',to:'destination'};
@@ -11,11 +11,13 @@ function fixture(){
   releaseActorGateClaim(t){assert.equal(t,token);releaseCount++;held=null;return true;},
   reserveActorSourceEvidence(t,p){assert.equal(t,token);if(!reserve||held)return null;held=p;return p;},
   actorSourceReservationCurrent(t,p){return t===token&&held===p;}};
- const coordinator=createSourceLeaseCoordinator({getTransit:()=>transit,isCurrent:(o,c)=>current&&o===owner&&c===candidate});
+ const coordinator=createSourceLeaseCoordinator({getTransit:()=>transit,isCurrent:(o,c)=>current&&o===owner&&c===candidate,
+  isRetiredCurrent:retiredPolicy?(o,c,n)=>retired&&o===owner&&c===candidate&&n===expected?.result.owner:undefined,
+  settlementCurrent:retiredPolicy?a=>{verifyHook();return a.proof===expected?.proof&&a.receipt===expected?.receipt&&a.result===expected?.result;}:undefined});
  const frame={actor:'iris',identity,controller,quarter:'source',session,user:'account'};
  const proof=()=>Object.freeze({actor:'iris',sourceIdentity:identity,sourceController:controller,sourceLease:token,lane:'lane',from:'source',to:'destination',
   sourceScope:coordinator.actorHandoffContext(context)});
- return {owner,candidate,coordinator,token,other,context,frame,proof,setCurrent:v=>current=v,setEntry:v=>entry=v,setScan:v=>scan=v,setReserve:v=>reserve=v,setHook:v=>hook=v,get releases(){return releaseCount;}};
+ return {owner,candidate,coordinator,token,other,context,frame,proof,setCurrent:v=>current=v,setEntry:v=>entry=v,setScan:v=>scan=v,setReserve:v=>reserve=v,setHook:v=>hook=v,setRetired:v=>retired=v,setVerifyHook:v=>verifyHook=v,authorize:p=>expected=Object.freeze({proof:p,receipt:{},result:Object.freeze({status:'committed',retirement:{},owner:Object.freeze({...owner,leg:1,quarter:'destination',identity:{},controller:{}})})}),get releases(){return releaseCount;}};
 }
 test('trusted lease is issued only for the exact current actor and mount',()=>{const f=fixture(),c=f.coordinator;
  assert.equal(c.claim(f.owner,Object.freeze({...f.candidate,identity:{}})),null);
@@ -49,4 +51,30 @@ test('reservation failure and stale scope cannot authorize handoff',()=>{const f
 test('reentrant cancellation during initial claim is denied until controller completes',()=>{const f=fixture(),c=f.coordinator;
  f.setHook(()=>assert.equal(c.cancel(f.token),false));assert.equal(c.claim(f.owner,f.candidate),f.token);
  assert.equal(c.cancel(f.token),true);assert.equal(f.releases,1);
+});
+
+test('retired settlement binds exact reserved evidence without reopening source liveness',()=>{
+ const f=fixture({retiredPolicy:true}),c=f.coordinator;c.claim(f.owner,f.candidate);
+ const p=f.proof();assert.equal(c.onActorSourceScanComplete(p),true);const a=f.authorize(p);f.setCurrent(false);
+ assert.equal(c.sourceLeaseFor(f.frame),null);assert.equal(c.reservedEvidence(),null);
+ assert.equal(c.actorRetiredSettlementAllowed(a),true);
+ assert.equal(c.actorRetiredSettlementAllowed({...a,proof:{...p}}),false);
+ assert.equal(c.actorRetiredSettlementAllowed({...a,receipt:{}}),false);
+ assert.equal(c.actorRetiredSettlementAllowed({...a,result:{...a.result}}),false);
+ assert.equal(c.cancel(f.token),true);assert.equal(c.actorRetiredSettlementAllowed(a),false);
+});
+test('retired settlement is opt-in and denies scope changes during verification',()=>{
+ const f=fixture(),c=f.coordinator;c.claim(f.owner,f.candidate);const p=f.proof();c.onActorSourceScanComplete(p);
+ assert.equal(c.actorRetiredSettlementAllowed(f.authorize(p)),false);
+ const g=fixture({retiredPolicy:true}),d=g.coordinator;d.claim(g.owner,g.candidate);const q=g.proof();d.onActorSourceScanComplete(q);
+ const a=g.authorize(q);g.setCurrent(false);g.setVerifyHook(()=>g.setRetired(false));
+ assert.equal(d.actorRetiredSettlementAllowed(a),false);assert.equal(g.releases,0);
+});
+test('retired verification denies reentrant release and fails closed on exceptions',()=>{
+ const f=fixture({retiredPolicy:true}),c=f.coordinator;c.claim(f.owner,f.candidate);
+ const p=f.proof();c.onActorSourceScanComplete(p);const a=f.authorize(p);f.setCurrent(false);
+ f.setVerifyHook(()=>{assert.equal(c.cancel(f.token),false);assert.equal(c.actorRetiredSettlementAllowed(a),false);});
+ assert.equal(c.actorRetiredSettlementAllowed(a),true);assert.equal(f.releases,0);
+ f.setVerifyHook(()=>{throw Error('scope lost');});assert.equal(c.actorRetiredSettlementAllowed(a),false);
+ assert.equal(c.cancel(f.token),true);
 });
