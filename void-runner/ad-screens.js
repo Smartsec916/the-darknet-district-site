@@ -316,7 +316,7 @@
     dropped(name,pos), mat(key,hex,opts), glowMat(key,hex,level), textures, owned}. Returns {wall(w,p,ry), kiosk(p,ry), mount(p,ry) (a street-level screen flat on a wall), extras(), tick(dt), dispose(), ...}.
     wall() and kiosk() return false where no screen may stand (the location table), so the caller leaves the wall bare. */
  function street(env){
-  const {B,scene,quality,quarter}=env,tier=TIER[quality]||TIER.medium,feeds=new Map(),counts={},spots=[];let drawTimer=0,audioTimer=0,turn=0,clock=0,disposed=false,lead=null,secondOn=false,walkT=0,stillT=0,prevX=null,prevZ=null;
+  const {B,scene,quality,quarter}=env,tier=TIER[quality]||TIER.medium,feeds=new Map(),counts={},spots=[];let drawTimer=0,audioTimer=0,turn=0,clock=0,disposed=false,lead=null,secondOn=false,walkT=0,stillT=0,prevX=null,prevZ=null,prevT=0;
   const caseM=env.mat('adscreen-case','#0c0d11',{rough:.42,metal:.85}),trimM=env.mat('adscreen-trim','#2a2d33',{rough:.35,metal:.9}),lampM=env.glowMat('adscreen-lamp','#dfe9ff',.9),ledM=env.glowMat('adscreen-led','#ff2b2b',1.2);
   const glows={oldtown:env.glowMat('adscreen-glow-oldtown','#ff3fb4',1),port:env.glowMat('adscreen-glow-port','#ffb347',1),avenue:env.glowMat('adscreen-glow-avenue','#38e8ff',1),corporate:env.glowMat('adscreen-glow-corporate','#e8f0ff',.8)};
   const surface=(s,zone)=>s==='case'?caseM:s==='trim'?trimM:s==='lamp'?lampM:s==='led'?ledM:glows[zone]||glows.avenue;
@@ -352,7 +352,10 @@
    if(audioTimer<=0){audioTimer=.1;const near=[],bests=new Map();
     const yaw=root.VoidAudio?.cameraYaw?.(me?.yaw)??me?.yaw??0;
     // walking: how long the listener has been moving (a jump of more than 30 m/s is a teleport, not a step)
-    {const sp=me&&prevX!==null?Math.hypot(me.x-prevX,me.z-prevZ)/.1:0;prevX=me?me.x:null;prevZ=me?me.z:null;if(sp>WALK_MPS&&sp<30){walkT+=.1;stillT=0;}else{stillT+=.1;walkT=0;}}
+    // (the position may only update now and then, so speed is measured between the moments it changed)
+    if(!me){prevX=null;walkT=0;stillT=0;}else if(prevX===null){prevX=me.x;prevZ=me.z;prevT=clock;}else{const d=Math.hypot(me.x-prevX,me.z-prevZ),el=Math.max(.05,clock-prevT);
+     if(d>=.15){const sp=d/el;prevX=me.x;prevZ=me.z;prevT=clock;if(sp>WALK_MPS&&sp<30){walkT+=el;stillT=0;}else if(sp>=30){walkT=0;stillT=0;}}
+     else if(el>=.5){stillT+=el;walkT=0;prevT=clock;}}
     // only a board with something recorded to say can lead (a leaderboard slide or an unrecorded line is silent), so a voice is always heard when any board can speak
     const canSay=new Map();for(const f of feeds.values())canSay.set(f,!!f.slide&&f.slide.kind!=='board'&&f.slide.lines.some(l=>l.say&&root.VoidVoiceClips?.has?.(f.slide.speaker,l.say)));
     if(me)for(const s of spots){const dx=s.x-me.x,dz=s.z-me.z,front=-(dx*s.nx+dz*s.nz)>-.5?1:.45,v=heard(dx,dz,yaw,VOICE_RANGE[s.kind]);s.level=v.level*front;s.dist=Math.hypot(dx,dz);s.heard=Math.max(s.level,VOICE_FLOOR*front);s.pan=v.level>0?v.pan:heard(dx,dz,yaw,1e6).pan;
