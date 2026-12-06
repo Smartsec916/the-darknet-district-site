@@ -118,3 +118,48 @@ test('an old destination release cannot unblock a later owner reservation',()=>{
  assert.equal(f.ledger.register({...f.owner,identity:{}}),null);
  assert.equal(second(),true);assert.ok(f.ledger.register({...f.owner,identity:{}}));
 });
+
+
+function onwardFixture({reserved=true,settled=true}={}){
+ const f=retiringFixture(),p=f.args.proof;
+ f.node.isDisposed=()=>false;
+ f.args.source.beginActorSourceSettlement=()=>true;
+ f.args.source.settleActorSourceRecovery=()=>settled;
+ const incoming={...p.sourceScope,actor:p.actor,from:p.from,to:p.to,sourceIdentity:p.sourceIdentity,sourceController:p.sourceController,sourceLease:p.sourceLease};
+ const release=reserved?f.ledger.reserveDestination(incoming):null;
+ if(reserved)assert.equal(typeof release,'function');
+ const h=f.ledger.beginRetirementSettlement(f.owner,f.args);assert.ok(h);
+ const o=h.result.owner;
+ const request={account:o.account,session:o.session,actor:o.actor,generation:o.generation,leg:o.leg,from:o.quarter,to:'oldtown',link:'return-gate',sourceIdentity:o.identity,sourceController:o.controller,sourceLease:{}};
+ return {...f,h,o,release,request,admit:(s=request,check=()=>true)=>h.reserveOnwardDestination(s,check)};
+}
+test('settled mounted owner admits one onward leg without dropping its prior cleanup obligation',()=>{
+ const f=onwardFixture(),second=f.admit();assert.equal(typeof second,'function');
+ assert.equal(f.admit(),null);assert.equal(f.ledger.reserveDestination(f.request),null);
+ assert.equal(f.ledger.invalidate(f.o),true);assert.equal(f.ledger.register(f.o),null);
+ assert.equal(f.release(),true);assert.equal(f.release(),false);assert.equal(f.ledger.register(f.o),null);
+ assert.equal(second(),true);assert.equal(second(),false);assert.ok(f.ledger.register(f.o));
+});
+test('onward cancellation leaves existing mount admission intact and permits one safe retry',()=>{
+ const f=onwardFixture(),second=f.admit();assert.equal(typeof second,'function');assert.equal(second(),true);
+ const retry=f.admit();assert.equal(typeof retry,'function');assert.equal(second(),false);
+ assert.equal(f.admit(),null);assert.equal(retry(),true);
+ assert.equal(f.ledger.invalidate(f.o),true);assert.equal(f.ledger.register(f.o),null);
+ assert.equal(f.release(),true);assert.ok(f.ledger.register(f.o));
+});
+test('onward admission requires settled exact ownership, original guarded mount and a new lease',()=>{
+ for(const options of [{reserved:false},{settled:false}]){const f=onwardFixture(options);assert.equal(f.admit(),null);}
+ const f=onwardFixture();
+ for(const change of [{session:{}},{generation:2},{leg:0},{sourceIdentity:{}},{sourceController:{}},{sourceLease:f.args.proof.sourceLease},{to:f.o.quarter},{link:''}]){
+  assert.equal(f.admit({...f.request,...change}),null);
+ }
+ assert.equal(f.admit(f.request,()=>false),null);
+ assert.equal(f.admit(f.request,()=>{throw Error('stale scope');}),null);
+ assert.equal(f.ledger.invalidate(f.o),true);assert.equal(f.admit(),null);
+});
+test('onward admission rejects reentrant competition and cleanup during current-scope checks',()=>{
+ const f=onwardFixture();let nested;
+ const second=f.admit(f.request,()=>{nested=f.admit();return true;});
+ assert.equal(nested,null);assert.equal(typeof second,'function');assert.equal(second(),true);
+ const g=onwardFixture();assert.equal(g.admit(g.request,()=>{g.release();return true;}),null);
+});

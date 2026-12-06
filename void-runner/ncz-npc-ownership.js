@@ -25,8 +25,27 @@
     !['account','actor','session','generation','leg'].every(f=>row[f]===scope[f])||
     row.quarter!==scope.from||row.identity!==scope.sourceIdentity||row.controller!==scope.sourceController||
     !id(scope.to)||scope.to===scope.from)return null;
-   const token={};destinationReservations.set(k,token);
-   return ()=>destinationReservations.get(k)===token&&destinationReservations.delete(k);
+   return addReservation(k,scope);
+  }
+  function addReservation(k,scope){
+   const token=Object.freeze({...scope});
+   let set=destinationReservations.get(k);
+   if(!set)destinationReservations.set(k,set=new Set());
+   set.add(token);
+   return ()=>{
+    if(destinationReservations.get(k)!==set||!set.delete(token))return false;
+    if(!set.size)destinationReservations.delete(k);
+    return true;
+   };
+  }
+  function matchesProof(scope,p){
+   return !!scope&&!!p?.sourceScope&&['account','session','generation','leg','link'].every(f=>scope[f]===p.sourceScope[f])&&
+    ['actor','from','to','sourceIdentity','sourceController','sourceLease'].every(f=>scope[f]===p[f]);
+  }
+  function matchesOwner(scope,o){
+   return !!scope&&['account','session','actor','generation','leg'].every(f=>scope[f]===o[f])&&
+    scope.from===o.quarter&&scope.sourceIdentity===o.identity&&scope.sourceController===o.controller&&
+    object(scope.sourceLease)&&id(scope.link)&&id(scope.to)&&scope.to!==scope.from;
   }
   // Exact record identity is the compare-and-swap guard. No callback can
   // register, invalidate or transfer this actor while verification is running.
@@ -118,6 +137,8 @@
   function beginRetirementSettlement(expected,args={}){
    const {source,proof,receipt}=args;
    if(!proof||!receipt||typeof source?.beginActorSourceSettlement!=='function'||typeof source?.settleActorSourceRecovery!=='function')return null;
+   const admissionKey=valid(expected)?key(expected.account,expected.actor):null;
+   const incoming=[...(destinationReservations.get(admissionKey)||[])].find(s=>matchesProof(s,proof));
    const result=transfer(expected,args,true,true);
    if(!result)return null;
    let status=result.status==='committed'?'pending':'recovery-required',stepping=false;
@@ -150,7 +171,19 @@
       current()&&scopeCurrent(o)===true&&current();
     }catch{return false;}finally{checkingContinuation=false;}
    }
-   return Object.freeze({result,get status(){return status;},step,continuationCurrent});
+   // The settled handle may admit exactly one successor while its own
+   // destination is still mounted. Both cleanup obligations stay independent.
+   // A third leg must wait until the oldest physical mount is disposed.
+   // The actual scheduler must additionally verify the fresh source lease.
+   function reserveOnwardDestination(request,scopeCurrent){
+    if(status!=='settled'||!incoming||!object(request))return null;
+    const scope=Object.freeze({...request}),o=result.owner,k=key(o.account,o.actor);
+    const available=()=>{const set=destinationReservations.get(k);return set?.size===1&&set.has(incoming)&&rows.get(k)===o&&!locked.has(k);};
+    if(!matchesOwner(scope,o)||scope.sourceLease===proof.sourceLease||!available()||
+       !continuationCurrent(scopeCurrent)||!available())return null;
+    return addReservation(k,scope);
+   }
+   return Object.freeze({result,get status(){return status;},step,continuationCurrent,reserveOnwardDestination});
   }
   return Object.freeze({read,register,invalidate,reserveDestination,transfer,settlementCurrent,beginRetirementSettlement,transferAndPromote:(expected,args)=>transfer(expected,args,true),transferAndRetire:(expected,args)=>transfer(expected,args,true,true)});
  }
