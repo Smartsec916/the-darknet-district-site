@@ -16,7 +16,7 @@
  const CATEGORIES={
   cyber:{title:'Cybernetic enhancements',look:'cyber',speaker:'cyber-ad'},
   food:{title:'Food & beverages',look:'food',speaker:'food-ad'},
-  dating:{title:'Dating & entertainment',look:'dating',speaker:'ad-reader-warm',speakers:['ad-reader-warm','ad-reader-hype']},
+  dating:{title:'Dating & entertainment',look:'dating',speaker:'dating-ad'},
   corporate:{title:'Corporate propaganda',look:'corporate',speaker:'corporate-ad'},
   health:{title:'Healthcare',look:'health',speaker:'health-ad'},
   housing:{title:'Housing & transportation',look:'housing',speaker:'commercial-announcer',speakers:['commercial-announcer','ad-reader-polished']},
