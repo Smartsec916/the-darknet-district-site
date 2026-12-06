@@ -353,5 +353,10 @@
     "key": "sha256/6287db02b9d42310882adb2802396b7283c88bff0ef7705d3dc06a435fe19599/iris-m012-nav-manual.ogg",
     "size": 63819,
     "sha256": "6287db02b9d42310882adb2802396b7283c88bff0ef7705d3dc06a435fe19599"
+  },
+  "void-runner/assets/models/characters/rook-dead-channel.glb": {
+    "key": "sha256/feaade5e91cbc7af02e92964d56b695038171f715d2871c6e3647138bcebd879/rook-dead-channel.glb",
+    "size": 7971916,
+    "sha256": "feaade5e91cbc7af02e92964d56b695038171f715d2871c6e3647138bcebd879"
   }
 }

@@ -313,4 +313,6 @@ Placement rule: only the sleeping room (`under-sleeping-room`) behind the underg
 | PLUG & PLAY club interior and signs (`void-runner/low-quay-club.js`) | Code-built; textures drawn at run time. The name, sign text and the wall-sign design are the owner's. Diners use the existing generic street figures (`assets/models/crowd/npc-*.glb`, see the NPC upgrade entries above); no licensed companion models. | Project-owned; the sign design is the owner's. |
 | `docs/development/universe-graphics/plugplay-reference.jpg` (club concept image) | Supplied by the owner as the visual target. | The owner's; reference only, not shipped in the game. |
 
+6 Dec 2026. The owner supplied `Rook Rigged.glb` for Rook at Meridian’s Dead Channel and approved distribution of the game model on R2. The browser export adds speech shapes to the original textured face.
+
 30 Nov 2026. The owner reported email permission from the RigModels download provider to use the dance animations as he wishes. Ike performs at Hardwired in Low Quay. His pack follows the private licensed-asset build.
