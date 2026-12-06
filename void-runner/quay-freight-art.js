@@ -256,7 +256,7 @@
     for(const x of [-38,-4,z<0?35:25])lamp(x,z,z<0?0:Math.PI);
    }
    for(const z of [-20,20])box(concrete,38,.65,z,.7,1.3,27);
-   portal(34,0,8,'WEST WAREHOUSES',true);box(steel,36,3,0,.8,6,8);
+   portal(34,0,8,'WEST WAREHOUSES',true);
    sign('WEST CAUSEWAY',-40,4,-12,8,1.2,-Math.PI/2);box(steel,-40,2,-12,.22,4,.22);
    const {x,z}=A.depot,h=A.hubDoor;
    box(concrete,x,-1,z+25,84,2,41);box(asphalt,x,-.06,z+25,84,.12,41);

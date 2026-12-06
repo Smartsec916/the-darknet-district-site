@@ -246,7 +246,7 @@
       const use=element('input');use.type='checkbox';use.checked=!g.mutedLines.includes(line.id);
       use.onchange=()=>{if(!use.checked&&pools[k].lines.every(l=>l===line||g.mutedLines.includes(l.id))){use.checked=true;message.textContent='Keep one recording available in this group.';return;}
        g.mutedLines=g.mutedLines.filter(id=>id!==line.id);if(!use.checked)g.mutedLines.push(line.id);mark();};
-      field(rows,line.speaker+' · '+line.text,use);
+      field(rows,line.speaker+' · '+(pools[k].delivery?pools[k].delivery+' ':'')+line.text,use);
       const audio=element('audio');audio.controls=true;audio.preload='none';rows.append(audio);
       assetUrl(new URL('assets/audio/voice/extra/cherry/'+line.id+'.mp3',base).href).then(url=>{audio.src=url;});
      }
