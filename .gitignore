@@ -86,3 +86,6 @@ void-runner/assets/models/crowd/npc-lib-*.vrpak
 
 # Generated from the pinned browser phoneme distribution by the Pages build.
 /void-runner/vendor/phonemes/
+
+# Hardwired / Plug & Play poster art: renders of the licensed dancers, kept in the private licensed-assets repository (published at the Pages build)
+/void-runner/assets/ads/clubs/
