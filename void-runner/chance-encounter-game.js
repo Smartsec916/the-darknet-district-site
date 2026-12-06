@@ -131,8 +131,6 @@
     const clip=animation&&(cast?playSelected(cast,animation,false,speed):run.lace?await assignedClip(run.lace,laceLook,animation,signal,false,speed):null);
     try{
      if(text){
-      const guest=run.cherryInvite?.seated&&run.cherryInvite;
-      if(guest)guest.focus=cast?line.speaker:null;
       const clearCaption=caption((cast?.name||line.speaker)+' · '+text);
       try{
        const recording=line.recording&&{...line.recording,src:run.private&&!run.adminHistory?'draft':'live'};
@@ -141,11 +139,11 @@
         const silence=()=>root.VoidVoiceClips.cancel();
         signal.addEventListener('abort',silence,{once:true});
         const source=cast?.parent||(line.speaker==='lace'?run.lace?.parent:line.speaker==='kade'?run.actor?.parent:null);
-        const output=root.VoidAudio?.worldOutput?.(bus.node,source);
+        const output=root.VoidAudio?.worldOutput?.(bus.node,voicePosition(source));
         try{await encounterVoice({characterId:line.speaker,text:line.text,bus:output?.node||bus.node,actor:source,recording},signal);}
         finally{output?.dispose();signal.removeEventListener('abort',silence);}
        }else await delay(Math.max(1500,text.length*55),signal);
-      }finally{if(guest)guest.focus=null;if(typeof clearCaption==='function')clearCaption();}
+      }finally{if(typeof clearCaption==='function')clearCaption();}
      }
      if(clip)await until(()=>!clip.isPlaying,signal);
     }finally{if(clip&&signal.aborted)clip.stop();}
@@ -741,7 +739,7 @@
    for(const node of instance.rootNodes)node.parent=parent;
    // Register clones before the container so scene changes release them in order.
    assets.ownInstance(instance,parent);
-   // These split face surfaces replace skin triangles. Keep their shader ready
+   // Keep the speech shader ready
    // while speech changes between rest, a single vowel and a blended syllable.
    if(tacoHost&&!file)for(const mesh of parent.getChildMeshes()){
     const manager=mesh.morphTargetManager;
@@ -889,10 +887,15 @@
    }
   });
  }
+ function voicePosition(node){
+  if(!node||typeof walkingLocation==='undefined'||!walkingLocation?.apartment)return node;
+  const head=joint({made:node},'head');
+  return head?()=>head.isDisposed()?null:head.getAbsolutePosition():node;
+ }
  async function hearGuest(run,line,actor){
   run.signal.throwIfAborted();announce((line.speaker==='cherry-byte'?'Cherry Byte':run.cast.get(line.speaker)?.name||line.speaker)+' · '+line.text);
   const bus=root.VoidAudio?.bus('voice');if(!bus||!root.VoidVoiceClips?.has(line.speaker,line.text)){await delay(Math.max(1500,line.text.length*48),run.signal);return;}
-  const out=root.VoidAudio.worldOutput?.(bus.node,actor),cancel=()=>root.VoidVoiceClips.cancel();run.signal.addEventListener('abort',cancel,{once:true});
+  const out=root.VoidAudio.worldOutput?.(bus.node,voicePosition(actor)),cancel=()=>root.VoidVoiceClips.cancel();run.signal.addEventListener('abort',cancel,{once:true});
   try{await encounterVoice({characterId:line.speaker,text:line.text,actor,bus:out?.node||bus.node},run.signal);}finally{run.signal.removeEventListener('abort',cancel);out?.dispose();}
  }
  async function prepareCherryGuest(run,def){
@@ -914,14 +917,7 @@
   const seated=f.parent.metadata.animationGroups.find(g=>g.isPlaying&&g.name.toLowerCase().endsWith('floor-knees'));
   seated?.goToFrame(seated.from);
   guest.seat={x:f.parent.position.x,y:f.parent.position.y,z:f.parent.position.z,yaw:f.parent.rotation.y};
-  const faces=new Map([...run.cast].map(([id,figure])=>[id,joint(figure,'head')]));
-  root.VoidNPCLook?.trackEncounter(f.parent,()=>false,{
-   focus:()=>guest.bedHost?null:'seated',
-   target:()=>{
-    const face=!run.castView&&faces.get(guest.focus);
-    return face&&!face.isDisposed()?face.computeWorldMatrix(true).getTranslation():null;
-   }
-  });
+  root.VoidNPCLook?.trackEncounter(f.parent,()=>false,{focus:()=>guest.bedHost?null:'seated'});
  }
  async function roomExchange(run,stage){
   const guest=run.cherryInvite;if(!guest?.seated||guest.figure.parent.isDisposed())return;
@@ -931,7 +927,6 @@
   if(pick||ambient)guest[timer]=now+opts.cooldown*1000;
   const host=pick?stage.split('-')[0]:run.host;
   async function say(key){const line=root.VoidCherryByte.roomLine(guest,key);if(!line)return;
-   guest.focus=line.speaker==='cherry-byte'?host:line.speaker;
    const node=line.speaker==='cherry-byte'?guest.figure.parent:run.cast.get(line.speaker)?.parent;
    if(node)await hearGuest(run,line,node);
   }
@@ -951,7 +946,6 @@
    try{await say(pick?friend+'-reply':'gadgets-'+friend);}
    finally{scene.onBeforeAnimationsObservable.remove(before);scene.onAfterAnimationsObservable.remove(after);clear();if(mouth)mouth.influence=0;}
   }
-  guest.focus=null;
  }
  async function walkCast(run,destinations,visit,followPlayer=false,figures=[...run.cast.values()]){
   const location=walkingLocation;

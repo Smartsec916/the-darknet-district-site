@@ -78253,7 +78253,7 @@
       "spawn"
     ]
   },
-  "revision": "3e36123f8a14852e",
+  "revision": "30c23f0afe430e2b",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -91746,115 +91746,115 @@
     },
     {
       "source": "void-runner/chance-encounter-game.js",
-      "line": 145,
+      "line": 143,
       "text": "try{await encounterVoice({characterId:line.speaker,text:line.text,bus:output?.node||bus.node,actor:source,recording},signal);}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-game.js",
-      "line": 241,
+      "line": 239,
       "text": ".catch(error=>{if(!waitController.signal.aborted)console.warn('Encounter waiting dialogue:',error);});",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-game.js",
-      "line": 274,
+      "line": 272,
       "text": "[3,'Somewhere a little checkbox says pedestrian detected.'],",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-game.js",
-      "line": 896,
+      "line": 899,
       "text": "try{await encounterVoice({characterId:line.speaker,text:line.text,actor,bus:out?.node||bus.node},run.signal);}finally{run.signal.removeEventListener('abort',cancel);out?.dispose();}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-game.js",
-      "line": 933,
+      "line": 929,
       "text": "async function say(key){const line=root.VoidCherryByte.roomLine(guest,key);if(!line)return;",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-game.js",
-      "line": 938,
+      "line": 933,
       "text": "await say(stage);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-game.js",
-      "line": 951,
+      "line": 946,
       "text": "try{await say(pick?friend+'-reply':'gadgets-'+friend);}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-game.js",
-      "line": 1143,
+      "line": 1137,
       "text": "const say=async exchanges=>{",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-game.js",
-      "line": 1148,
+      "line": 1142,
       "text": "await say(settings.introExchanges);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-game.js",
-      "line": 1152,
+      "line": 1146,
       "text": "await say(settings.positions[position].reactions);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-game.js",
-      "line": 1229,
+      "line": 1223,
       "text": "if(!onBed){await approach();if(!entry&&settings.introExchanges)await say(settings.positionExchanges);}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-game.js",
-      "line": 1241,
+      "line": 1235,
       "text": "const selected=root.VoidChanceEncounter.dialogueSections(run.graph)[section];",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-game.js",
-      "line": 1245,
+      "line": 1239,
       "text": "})().catch(error=>{if(!listening.signal.aborted)console.warn('Apartment dialogue:',error);});",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-game.js",
-      "line": 1284,
+      "line": 1278,
       "text": "await say(settings.positionExchanges);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-game.js",
-      "line": 1285,
+      "line": 1279,
       "text": "await say(settings.positions[position].reactions);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-game.js",
-      "line": 1286,
+      "line": 1280,
       "text": "}else await say(settings.positionExchanges);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-game.js",
-      "line": 1609,
+      "line": 1603,
       "text": "if(run.cherryInvite?.seated)await roomExchange(run,'farewell');",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-game.js",
-      "line": 1701,
+      "line": 1695,
       "text": "const rows=api.dialogueSections(graph)[preview.section];",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-game.js",
-      "line": 1703,
+      "line": 1697,
       "text": "errors.push(...api.previewSoundProblems(graph,preview.section,rows,new Map(graph.dialogue.map(row=>[row.id,row])),preview.target));",
       "kind": "source-reference"
     },
@@ -92034,49 +92034,49 @@
     },
     {
       "source": "void-runner/cherry-byte.js",
-      "line": 35,
+      "line": 37,
       "text": "const choose=(stage,settings=published)=>{const rows=(groups?.find(g=>g.stage===stage)?.lines||[]).filter(l=>!settings?.mutedLines?.includes(l.id)),line=rows[Math.floor(Math.random()*rows.length)];return line&&{...line,text:root.VoidMissionContent?.mapLine(root.VoidLiveContent?.env,{who:line.speaker,text:line.text})?.text||line.text};};",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/cherry-byte.js",
-      "line": 50,
+      "line": 52,
       "text": "function near(){return mode==='walking'&&!speech&&!root.VoidEncounterGame?.active&&!root.VoidPersonalDevice?.isOpen&&!root.VoidAudio?.voiceStatus?.active;}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/cherry-byte.js",
-      "line": 52,
+      "line": 54,
       "text": "talkChoice([{who:id,text:line.text,actor:apiState.node}],[{label:'Why were you looking at me?',run:()=>menu('social-looking')},{label:'Tell me about Low Quay',run:()=>menu('social-chat')},{label:'Goodbye',leave:true,run:resumeWalking}],'Cherry Byte',{menu:true,cancel:resumeWalking});};menu('social-greeting');}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/cherry-byte.js",
-      "line": 63,
+      "line": 65,
       "text": "if(subject)return;if(mode!=='walking'||speech){motion(false);return;}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/cherry-byte.js",
-      "line": 74,
+      "line": 76,
       "text": "if(goal.dish){apiState.orders.push(goal.id);if(d<7&&near())tell({text:'One '+goal.dish+', please.'});}else apiState.windows.add(goal.id);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/cherry-byte.js",
-      "line": 92,
+      "line": 94,
       "text": "const session={get invited(){return joined;},get approaching(){return !arrived&&subject===session;},async tick(dt,ask,say,pauseSteps,elapsed=dt){if(subject!==session)return;",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/cherry-byte.js",
-      "line": 97,
+      "line": 99,
       "text": "const speak=async(stage,actor)=>{const l=choose(stage,settings);if(l)await say(l,actor);};",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/cherry-byte.js",
-      "line": 102,
+      "line": 104,
       "text": "for(const [i,who] of ids.entries()){const label=group==='tacos'?who:(i?'second':'first')+'-male-npc',accept=Math.random()<.75;",
       "kind": "source-reference"
     },
@@ -92874,13 +92874,13 @@
     },
     {
       "source": "void-runner/face-patches.js",
-      "line": 33,
+      "line": 57,
       "text": "doc.meshes.push({name:'Speech',primitives:p.added,extras:{targetNames:p.names},weights:p.names.map(()=>0)});",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/face-patches.js",
-      "line": 34,
+      "line": 58,
       "text": "const node=doc.nodes.length;doc.nodes.push({...doc.nodes[src],children:undefined,mesh,name:'Speech surface'});",
       "kind": "source-reference"
     },
@@ -93750,19 +93750,19 @@
     },
     {
       "source": "void-runner/low-quay-club.js",
-      "line": 147,
+      "line": 148,
       "text": "[[36.15,377.1,'Serving',0],[35.0,375.0],[30.52,374.95],[30.52,366.2,'Greeting',-Math.PI/2],[30.16,362.2,'Serving',-Math.PI/2,0],",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/low-quay-club.js",
-      "line": 149,
+      "line": 150,
       "text": "[[37.15,377.1,'Serving',0],[34.1,377.15],[30.53,377.15],[30.53,379.8,'Greeting',-Math.PI/2],[30.16,375.8,'Serving',-Math.PI/2,2],",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/low-quay-club.js",
-      "line": 232,
+      "line": 233,
       "text": "loadPair(['lyra','raze'],hosts,['Walking','CarryWalk','Waiting','Greeting','Serving'],(actor,i)=>{",
       "kind": "source-reference"
     },
@@ -94656,13 +94656,13 @@
     },
     {
       "source": "void-runner/milked-build.js",
-      "line": 709,
+      "line": 710,
       "text": "function speakerNow(){try{const line=typeof speech!=='undefined'&&speech?.lines?.[speech.index];if(line){lastSpeaker=line.who;return lastSpeaker;}return root.VoidConversationUI?.isOpen?lastSpeaker:(lastSpeaker=null);}catch{return null;}}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/milked-build.js",
-      "line": 751,
+      "line": 752,
       "text": "/* Where Eva and Fish face: a gesture's turn (Mission 003: Eva turns toward the staff-only door as she says where Fish is), else toward the player while she is",
       "kind": "source-reference"
     },
@@ -99618,49 +99618,49 @@
     },
     {
       "source": "void-runner/ship-audio.js",
-      "line": 554,
+      "line": 555,
       "text": "const faceToFace=!!placement||(typeof speech!=='undefined'&&speech?.scene!=='transmission'&&speech?.lines?.[speech.index]?.who===id);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/ship-audio.js",
-      "line": 584,
+      "line": 585,
       "text": "if (!root.speechSynthesis || !root.SpeechSynthesisUtterance) return false;",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/ship-audio.js",
-      "line": 590,
+      "line": 591,
       "text": "speechTimer = setTimeout(() => { if(token === current) speak(id, text, true, browserOnly, ordinary, key,placement); }, 1000);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/ship-audio.js",
-      "line": 595,
+      "line": 596,
       "text": "const u = new root.SpeechSynthesisUtterance(text);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/ship-audio.js",
-      "line": 602,
+      "line": 603,
       "text": "u.volume = Math.min(1,settings.master * studioMix.master * settings.voice * studioMix.dialogue * p.volume * distanceGain);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/ship-audio.js",
-      "line": 611,
+      "line": 612,
       "text": "clearTimeout(speechTimer);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/ship-audio.js",
-      "line": 615,
+      "line": 616,
       "text": "root.speechSynthesis.speak(u);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/ship-audio.js",
-      "line": 616,
+      "line": 617,
       "text": "speechTimer = setTimeout(() => {",
       "kind": "source-reference"
     },
@@ -100405,7 +100405,7 @@
     {
       "source": "void-runner/voice-clips.js",
       "line": 152,
-      "text": "if(characterId==='sugar'||characterId==='spice')input.gain.value*=10**((characterId==='sugar'?3:5)/20); // Dialogue trim before distance and room attenuation.",
+      "text": "if(characterId==='sugar'||characterId==='spice')input.gain.value*=10**((characterId==='sugar'?3:(typeof walkingLocation!=='undefined'&&walkingLocation?.apartment?9:5))/20); // Dialogue trim before distance and room attenuation.",
       "kind": "source-reference"
     },
     {
@@ -101625,7 +101625,7 @@
     "void-runner/asset-url.js": "d7bee2484227ec701ff950a8acf2bead1477af9108061a629993e5fc6ececdf6",
     "void-runner/avatar-preview.js": "49fc0fd31a95e4d8a78968688a50a299381779839aadbc9aabe3f253a48db052",
     "void-runner/babylon-integration.js": "9a8c49f9aaadfc54b3345da7a287e83a137f3b4c1d1aba640cb28cbf3830972b",
-    "void-runner/babylon-renderer.js": "30b7bb5f2fefec353ed89711d290ec4a3ba95ab7fa47ba1aa416e24a6766db64",
+    "void-runner/babylon-renderer.js": "194e193320d46a420ccdfdcc4ef32eba8e3b299778d863bfcbefda41b0926bbe",
     "void-runner/balance-data.js": "0fdbe43a4096a91f50f0ea86647aaaaf1f290ca7dbfb828cd2d7294d6afb2841",
     "void-runner/balance.js": "5242a74a3d861c5b434054a5256c566edee636f8b12782e931c1ed661b8c5b3c",
     "void-runner/beginner-integration.js": "dc9e0807b340fb5e91e14ed5f84a0ff36469e318447ef67a0d700f0c42c18a19",
@@ -101637,7 +101637,7 @@
     "void-runner/catalog-shop.js": "515cec09499bea9b9d9aaffb9b6f03ff8684bcea24d825d85cf70d711c118077",
     "void-runner/chance-crossing.js": "9537b3ac79687f7ae96d5a8520ac431fe0ba2c401cb25010763eadb6733bc19b",
     "void-runner/chance-encounter-editor.js": "a2845039547cf144e1a48ceb617c319167d0b2471396e55f38fd72a9bfaf0214",
-    "void-runner/chance-encounter-game.js": "6f523ce9660a52d3d8c06698221f75948815e231eb94c0b64b7a2fefa8963061",
+    "void-runner/chance-encounter-game.js": "cc467cb54b84fc02709e81d11c067a107fbef44d9f71ab66a448e5938f7f5ae7",
     "void-runner/chance-encounter.js": "d70f11fb783d94b6a12401fa6fd7116feba8368be9c9f46310db0719135e5dae",
     "void-runner/character-appearance.js": "ca0215d4a126e1964ea6d217e2eff83af987306a73f5586e5780389d21afe8a9",
     "void-runner/character-assembler.js": "f767aeba9246cfa668243356e9a81d70c349275a438539cd541c81771c2a261f",
@@ -101645,7 +101645,7 @@
     "void-runner/character-creator.js": "a942efa8e6797848f2c5ea4957d6010d842b6680bc65a73e10de58e53e91af15",
     "void-runner/character-finish.js": "4fc7c0c8dd611061b6664284fe9dbee2708169cf01147e4db9afc0cb6a40908d",
     "void-runner/character-fit.js": "ee63772c43aa17513e8325b03ee8fee759e3fbf2407fa9adc3912921a6efcbc9",
-    "void-runner/cherry-byte.js": "14b1d59aa41e646faf4ffebd4d125eac9e265991ea0d7d1fc6e7ae0abe857531",
+    "void-runner/cherry-byte.js": "f3e6111b56aea29381045c880d49fc12dfd636166f6c0c3637a3855602dce173",
     "void-runner/cinematic-editor.js": "8146a792526d5f8108dbdb4df496f8f35e9a1aaa9bbfea9ce885e524ee3d32bb",
     "void-runner/cinematic-locations.js": "c6ddd2b2b9f3f68cba4ad3c9a1552090c2c247a83394dab9645302ef46896a47",
     "void-runner/cinematic-presentation.js": "2dbeba72a9edb91ec379f3e4d5dd8fba8d7cf0170e939d35345cfbed55a7a76d",
@@ -101686,8 +101686,8 @@
     "void-runner/departure-art.js": "3e461d2b650ad6fdc202ec9166b87ec99d272ddf9110dd1f51c313c90fba831a",
     "void-runner/derelict-station.js": "fef89722c796bc18545313d6b37ba76c69ee0abac739fcee15c6da11756b9539",
     "void-runner/dev-studios.js": "d20cb566e6c14a03770e889c2dd908016d263491d75831cf34204c5f3bfc10b0",
-    "void-runner/dev-test.js": "097ca6cad2e8ec7d3d9a258a58cd79fbc4d307c6168b5b41b5aabcc854586b05",
-    "void-runner/dev-tools.js": "abadc03508819e3a2d57362e5684af62270cac7f2ae0ec7b3c790bc3c6e738a3",
+    "void-runner/dev-test.js": "c872f07258f2f33f252eac64a5d5bfeb3191ea6a87bf34cd660d5cc664a16749",
+    "void-runner/dev-tools.js": "937d37e2915c7429ac05cf51ded15f073c548ce9b0bc5756a34156eb5e6de0ee",
     "void-runner/device-camera.js": "5e2680987c125b06983fe037095b3c63c773d4d28acc754b26d743779e264019",
     "void-runner/device-gallery.js": "221abd30684d44a0f30ec913c48f3b87a90bfeef9674536bd95f6107a8649764",
     "void-runner/device-gate.js": "69755eb313451dfdc5b9079e21610d4d6283c3142336aa345edd2733e8f07598",
@@ -101718,7 +101718,7 @@
     "void-runner/expansion.js": "edb1612b5e4827242edb349e40c600fbd37c8cee15bb23f8f7c259812cce9cf8",
     "void-runner/exploration-controller.js": "7a928f1e8777e72e507ac3cbdb7afc59838824bc085ef2cc787a7133aabbdcc0",
     "void-runner/exploration-data.js": "1a7f311dd37ddf545a0d83423848a7959f66976456f8dfbdcb7c1e6c56e6c638",
-    "void-runner/face-patches.js": "eb81cb6b36a4fc48bc9d81eda40d0d207fb3618bb0309cc9d219db29087ce38b",
+    "void-runner/face-patches.js": "c4bdb67130fb2a8c8503614cf17c29e8a2c72d41d77c2f99cc7551f18443908a",
     "void-runner/faction-battle.js": "3566336f27e8a33636ec164fd2a31c2d3c2d1473bbdac3ca02df176432d3887a",
     "void-runner/faction-battles.js": "a5eb4863fb899e5cffa3c20a451cb342588026b45c400ade1bcacdf955aa4add",
     "void-runner/faction-scenes.js": "063ebe8664b5255b4d8e6756c8d1b94adfe23c53b95794fa9eafd8f68e2ba4f3",
@@ -101742,7 +101742,7 @@
     "void-runner/game-clock.js": "5c5a091fd542f6fa4a1a9744800deafbe953599ca9f76badb21f22de6eb06536",
     "void-runner/game.js": "a888bad43af3514863bf342ea6130153c69cf707254348c557730ea44fb252ff",
     "void-runner/glb-downsizer.js": "b306d69bdbcb49713e9f6ee4eb2f8ae640c6962a492ac8ddfad23121d33df507",
-    "void-runner/graphics-prefs.js": "5b0092cbc6e4ed50c21d51bc2856a2caeb0c5957e46cb4415c3f28514d2dd6fe",
+    "void-runner/graphics-prefs.js": "f8344c830439a5712da0c133bfadf76eaa0ee6c727dca18bc3d0770211ce648f",
     "void-runner/guide-route.js": "62d7c2c16edf6dc98f91a2ce3b1c09867a38e130b7791abc9dd66c4e32477506",
     "void-runner/hangar.js": "8ceb40058d57a9eca0ae79632472ec0414928a0c5a12d38ad5f506feba31349e",
     "void-runner/high-quay.js": "0ee9a9da091e022dcf88a9a4271d43f5172d4bd9f205ea9a64867bd363c1416a",
@@ -101761,10 +101761,10 @@
     "void-runner/live-content.js": "40134594f58ed0ae8233de4491864c939b44234656742102c6269a422dee78af",
     "void-runner/loading.js": "3b1ce003609f717d0bb8bc7f75ed29408007bea0fdeb582fee24247e50440d94",
     "void-runner/local-progress.js": "a277ca2a7f3c54df324fbbb99052281699e10eebae4a81ffd38c362d0ad753d8",
-    "void-runner/low-quay-city.js": "4c1e0113ad0543214492300fe5d8583891d8d9853b641d472814bcc7b119fc99",
-    "void-runner/low-quay-club.js": "73c1f776c21b2f9adf81cf68e908a3a1066a0b128399239fb8052107129dd048",
+    "void-runner/low-quay-city.js": "cdef71cc28722ec056206a4acc42e53c11e7224aaea899e162456c1385674246",
+    "void-runner/low-quay-club.js": "478d4229bbff091e863fef8ef7aa8b14c72c2134578abb6bfc49220754f79984",
     "void-runner/low-quay-court.js": "68357a67df1c6fea36c0e5eaa028d4ba5bf1d223e30becf7e18e9a648c788e51",
-    "void-runner/low-quay.js": "ac6497049100a7610e431cb3be66b91a3af2579bb54ea9b053b2979287002d28",
+    "void-runner/low-quay.js": "d0fa6ef8d53c8e62bc1f94af8640ea93ffdd8ac680fb4e98a5c8d3217a6f6973",
     "void-runner/lucky-cat.js": "ffd9366d9a813a05c928d66364ba72ec702d670313dd926ba5e45539b73d1b03",
     "void-runner/main-story.js": "edca65f433d1c7de6fe72f0e09fadb974ee46cf22cae5f5eb583db0756f921b0",
     "void-runner/menu-backdrop.js": "33b1d2c38a2c2f0efc1f2ce8d64d5135180f21ca38e19aa8cbea5b5b8f394e63",
@@ -101774,7 +101774,7 @@
     "void-runner/meridian-interior.js": "a0689f98ce5713e84c4fd36d9ee5147a790837838dca04ca98b1fbc449354b1b",
     "void-runner/meridian-kitbash.js": "9a56e451e8020d2eab0294e2a8f7c763e1fb1dc62d29bfa02dbf7646b715ed28",
     "void-runner/meridian-station.js": "09b2cd52cc2ccaa693af4f3f840761fba7de0042f75b70f205bda5954d4466da",
-    "void-runner/milked-build.js": "0e1ab3686ca80ef3c78a9e25865aeb04bb7b97536411b488e7cd3e32f73de4b7",
+    "void-runner/milked-build.js": "8ff349a4da363af7cdbb1b7e9991232d549c8063e4b270daef4691d6830da658",
     "void-runner/milked-integration.js": "650d2ddae685bfe7cb9d6f2f1032ec272feedea00837ec4290dc523360feff69",
     "void-runner/milked-studio-audio.js": "ba9d73abf9855c0489802a473f038a91013b85c9720d277d6f115431a691de98",
     "void-runner/milked-transition.js": "286d99e55d57141a154c6adc62f004581893eafeb32b930652dfc97f1f026c4f",
@@ -101816,7 +101816,7 @@
     "void-runner/ncz-gate-transit.js": "1d14588bf28e78b8983afeab2ef0359a664a6c50431f2ace9bcd1ba19dbf0b8b",
     "void-runner/ncz-gates.js": "a19d640c55cb45bc4c2d8059d7cf1dae65825ed07316c6801dfa59705b687db4",
     "void-runner/ncz-industrial.js": "467a551c3cf17a9d3eeebebae7f4d8b907d55060463d47c33ef97bc04ed2b721",
-    "void-runner/ncz-nightclub.js": "5dd14873766eb225e24f7ecd013fe9b09dfef2f63daa3dc161ac3b51a35fe5c9",
+    "void-runner/ncz-nightclub.js": "e9a12e911b40497ba358db8fae2469bb2631af5c11bcdc7a29337dc19043a3da",
     "void-runner/ncz-nightlife.js": "b15862fb91833fbf3ce74a03fd9fe32eba40f805ba1fdd33739b5e345727d390",
     "void-runner/ncz-outskirts-life.js": "6d7976ff5655a62ac39cca452661744c1a5c408c356f6a0a938216ed64dfdec9",
     "void-runner/ncz-quarters.js": "d24496bdbf4953c350bcbf3f1642df353782a26b5c562c97aae49ab065bcb45b",
@@ -101871,18 +101871,18 @@
     "void-runner/pod-playlist.js": "551f33d389b5090865394f22b1607761e72e711cdc5625e822a60b96f0fb77c1",
     "void-runner/police-patrol.js": "97e6f52dfaab4797addd3ed3184ce321b9f314b894d6cf69a8dbf51571b8839b",
     "void-runner/police-patrols.js": "57614ddd295db94f323c7dca1674392443cf43441c1c57d638b9aacc05064e1b",
-    "void-runner/preparation.js": "488475633495762419719b2875b689feb9d29cf9db45239de74b34d04787c407",
+    "void-runner/preparation.js": "0ff6ed15f2e3d6a980f867b0fd3eabe2dc84b25bc07d8dadf2012e2c5063836b",
     "void-runner/progression.js": "327a4a30cc91f074c62286d4919b9bcfbe41e890737f3f375c4042e38e07b896",
     "void-runner/prologue-integration.js": "dc28377fdecd5a8f7e9863d4f2f575fa4190fb6dc6bbd5b7c8a89790745afac0",
     "void-runner/quay-boarding-ramps.js": "820bd051cb61ccdebb24230754d8043b1d512180c330e4e3b54a2dd839d85f99",
     "void-runner/quay-coastal-rail.js": "2436a47ec6df5aa69a8b3ffa9354c9b2e2f70b3cc16107215a82b4479ca37077",
-    "void-runner/quay-freight-art.js": "90c6c20451404c78065e08ade00e76acd2b1e5cd60ce5955eba7b13552084d2a",
+    "void-runner/quay-freight-art.js": "0e07e06fc9282c479aae8e616c8c24695029b4754dc51fe3d7da7a630cc95ed2",
     "void-runner/quay-freight-jobs.js": "297019c35fc852a3ae72b05dcdf4251f584fca08c13c3db9878649223d79dd1c",
     "void-runner/quay-freight-road.js": "531d317c77e8a378dedd390f6dbd0229500320c1a615d6dc8c825f1464186d8d",
     "void-runner/quay-location-maps.js": "4138b2601f6bafe8c97d8a0c86392fc8ee03ea7450e60d01775b139999dd014e",
     "void-runner/quay-north-farms.js": "956c457073d09a5a75642daa5ba68a64f74119aa2ad25fdbbb3a4afb7aa63e2e",
     "void-runner/quay-rail-pa.js": "0423ec110c3563c4ea3140213249d1db0e96fdea21c1ebb379263771129fd1d1",
-    "void-runner/quay-rail-underpass.js": "2ee2f95207d87a25d87a9a65671a1b12d9f60b9038cb6606a8a3192d4daa99ba",
+    "void-runner/quay-rail-underpass.js": "536f217e06a44701aea30a8d3770b64927690ae0877d7a86c907d865caf13b8a",
     "void-runner/quay-return-causeway.js": "03c0f00adb2f817e470fe815247f74ed89e2d74042dd8a7ed692c04670043caa",
     "void-runner/quay-solar-field.js": "6767b5fabc7089f0cf41ebe2de502051c3fc36aa4f6cdf0618f8ef36f0c7aca0",
     "void-runner/quay-story-freight.js": "5f2e61c5a12d513dcc745e89900247ab4760fd3d8af9d3636fb8956aba4dff8d",
@@ -101897,14 +101897,14 @@
     "void-runner/road-taxi.js": "5e7b80fbf781337cb26e82ed5251f7315ac2dfd99a8b486451a555f871a34f12",
     "void-runner/rook-cargo-gen.js": "b6358f40ce2edc114354779615409ac917dcdd989c57231399029a1f8fdaeea6",
     "void-runner/rook-cargo-jobs.js": "b6bc48c908815af061c0d32a1c29f981f8fbe9397ff2f5d4de74e10830b4ee5e",
-    "void-runner/room-acoustics.js": "473889360140f11fdb0b81f5aa7c48e8d2c50cbe36415eec185afea7eed26866",
+    "void-runner/room-acoustics.js": "c792aeac5153a782f2c5f3106fe311ae08b4d99629c7a31405e1d65fd7cd5a72",
     "void-runner/sable-volt.js": "ed0187e351d8b83dad3d1e4f1180f36a7da7f8d3a68df2dc64aaedc8cfb0a121",
     "void-runner/scenes.js": "66c858e7bd4d7ee02b43a44565c269466b0b2538d013b0886727850a251e8a5c",
     "void-runner/sensor-integration.js": "dbc0c3f26ee4ba90c3999e407baa045396bda2859d58db48e62a011b17f0ba60",
     "void-runner/sensors.js": "da2b6dc9c79cede5d52b7349e01b21ec11af02a2b8d614cd1a054c3873964f37",
     "void-runner/shared-activities.js": "9e55cf50935747ccb18878eb8ee429c6a00e7b0b3f4266a919ba1f847631b33b",
     "void-runner/shared-rig.js": "ed6a486e5c700a37ce9c1ade441724795c0336d9d5815c0425cb9186023285a0",
-    "void-runner/ship-audio.js": "94ef96b2920576d6f3e81a3c1c3e29eff07c694b9d20729c2c2e71583f510731",
+    "void-runner/ship-audio.js": "4fefbb229bef2f0f94f53eea8dcec86a52da768962fd3e2288f25eb118489e98",
     "void-runner/ship-loadout.js": "105f0b474a6d5d286fde1b1e62a1684ab3e09231fc5b42cb3f94034f7f5a8653",
     "void-runner/ships.js": "33d74147ff088df45b50ef2b7e204f7a7cb7b68786913a159b843766d1062466",
     "void-runner/signals.js": "b285bf5cb059d0fc50916f78b9d9616a9aaefb77ecb64adfadd254220eff53de",
@@ -101943,12 +101943,12 @@
     "void-runner/vehicle-rules.js": "37c824cc8d2e48e101b4f4e5464f0ada1636d7e2b2eb3fdb6c778589397e24a9",
     "void-runner/vehicle.js": "4288570cd9b7ccba7688e38c6a01153f1f6f190c7b25b88a0c739c42f87d334d",
     "void-runner/vesper-sites-data.js": "1ae0cb574c3c113058e3f680f34a83228be224be1011f66d261e287b169489ed",
-    "void-runner/vesper-sites.js": "07df8a6cf72abdc169240578e9044231dc93f467f9d9784a788415a363acfe49",
+    "void-runner/vesper-sites.js": "5e2da0c0a137b2da6a8c730fe330bc0ed798096e6e91f84597d0ef44f64fb0e6",
     "void-runner/vesper-terrain.js": "eabe721718fb3fb66a4d658d5a09fcbfa724173f6ff28c7bd624ca03bd085c58",
     "void-runner/vesper-visuals.js": "4843fb84e033b55247464c6e255b7ef2c08b35cb4e3218149c72e36c2a6e00d1",
     "void-runner/vesper-world.js": "ec9e3939b4facd150b5235cc69d00161c9c1c698388c4782f35cefa64d074b6d",
     "void-runner/vesper.js": "7ba61da7ff678896d3ab4a162cbbcc9e51b4bb452d8d58c97382979c600123a1",
-    "void-runner/voice-clips.js": "74eba48a31efdc79075ccf1a281a14e799971f0bddc77e6cc17ca71eeb1aef68",
+    "void-runner/voice-clips.js": "77106b6edb061e959b651b9fa5fbde72d9b7044bfab01187a5c7c8b7adbc7710",
     "void-runner/voice-imports.js": "270cf41bdb485708de9886fa5d455a6b2e09df84e3a5d168aabc8c4c4acf7cc1",
     "void-runner/voice-provider.js": "8a1cd10de8ea7160bbeafe0853204b996fff4e1d6a8e5dbf654a60f132a319ef",
     "void-runner/vr-combat.js": "cb3efeecb5aa2e84d49c1590b4bc916e2bf9e4ddb7194c97ef07b400b80d24d0",

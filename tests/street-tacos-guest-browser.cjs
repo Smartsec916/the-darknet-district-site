@@ -10,7 +10,7 @@ assert(['cherry','sugar','decline','opening'].includes(pick));
   const page=await browser.newPage({serviceWorkers:'block',viewport:{width:640,height:420}}),errors=[];
   page.on('pageerror',e=>errors.push(e.message));
   page.on('console',m=>{if(/^(QA |\[encounter voice\])/.test(m.text()))console.log(m.text());});
-  for(const name of ['chance-encounter-game','cherry-byte','voice-clips','live-content','asset-url','crowd','low-quay-court','npc-look','personal-device']){
+  for(const name of ['chance-encounter-game','cherry-byte','voice-clips','live-content','asset-url','crowd','low-quay-court','npc-look','personal-device','face-patches','ship-audio','room-acoustics']){
    await page.route(new RegExp('/void-runner/'+name+'\\.js(?:\\?|$)'),async route=>{
     let body=require('node:fs').readFileSync(path.join(__dirname,'../void-runner',name+'.js'),'utf8');
     if(name==='crowd'){
@@ -68,6 +68,10 @@ assert(['cherry','sugar','decline','opening'].includes(pick));
     if(labels.includes('Sugar')&&labels.includes('Spice'))qa.favorite=labels;
     const wanted=labels.find(t=>t===(pick==='decline'?'Maybe another time':'Invite Cherry')||t.startsWith('Enter ')||
       t===(pick==='cherry'?'Cherry Byte':'Sugar')||t==='Top');
+    if(wanted?.startsWith('Enter ')&&!walkingLocation.part&&pick==='cherry'){
+     const v=VoidCherryByte.live.node.position;qa.heldAtDoor??={at:Date.now(),x:v.x,z:v.z};
+     if(Date.now()-qa.heldAtDoor.at<2000)return;qa.doorDrift=Math.hypot(v.x-qa.heldAtDoor.x,v.z-qa.heldAtDoor.z);
+    }
     if(wanted){qa.prompts.push(wanted);buttons[labels.indexOf(wanted)].click();return;}
     if(labels.includes('Switch position')){
      if(!settle){
@@ -81,6 +85,8 @@ assert(['cherry','sugar','decline','opening'].includes(pick));
      }
      const playing=f=>f?.metadata.animationGroups.filter(g=>g.isPlaying).map(g=>g.name)||[];
      qa.result={cherry:playing(c),sugar:playing(s),spice:playing(sp),sugarAt:s.position.asArray(),switches:labels};
+     if(pick==='cherry'&&!qa.top){qa.top=qa.result;settle=0;buttons[labels.indexOf('Switch position')].click();return;}
+     if(pick==='cherry'&&!panel.textContent.includes('Bottom'))return;
      qa.finished=true;clearInterval(driver);buttons[labels.indexOf('Leave')].click();
     }
    },100);
@@ -93,7 +99,7 @@ assert(['cherry','sugar','decline','opening'].includes(pick));
   await page.waitForFunction(()=>qa.callPlayed==='after',null,{timeout:60000});
   assert.equal(q.favorite.includes('Cherry Byte'),pick!=='decline');
   assert(q.heard.includes('cherry-byte'),'other recordings played after the missing clip');
-  if(pick==='cherry'){assert(q.result.cherry.some(s=>s.includes('bed-sugar-')));assert(q.result.sugar.some(s=>s.endsWith('floor-knees')));
+  if(pick==='cherry'){assert(q.top.cherry.some(s=>s.endsWith('-PgF')));assert(q.result.cherry.some(s=>s.endsWith('-CowgirlF')));assert(q.doorDrift<.15,'Cherry waits for the player at the street door');assert(q.result.sugar.some(s=>s.endsWith('floor-knees')));
    assert(Math.hypot(...q.result.sugarAt.map((n,i)=>n-q.seat[i]))<.02);assert(q.result.spice.some(s=>s.endsWith('floor-knees')));}
   assert(q.inviteDistance>3,'Cherry met the hosts before they reached the door');
   if(pick==='sugar'){console.log('Cherry gaze error in degrees',q.gaze);assert(q.gaze<40,'seated Cherry turns toward the player');}

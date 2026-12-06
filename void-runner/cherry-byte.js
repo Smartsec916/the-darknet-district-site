@@ -30,7 +30,9 @@
  const api={defaults,stops,roll,configure,apartmentOptions,apartmentLine};
  if(typeof module==='object'&&module.exports){module.exports=api;return;}
  root.VoidCherryByte=api;
- const id='cherry-byte',asset='crowd:npc-cherry-byte';
+ const id='cherry-byte',asset='crowd:npc-cherry-byte',model={src:'assets/models/crowd/npc-cherry-byte.vrpak'};
+ // Cache the container under the same key used by the proximity-triggered actor.
+ api.prepareArrival=(scene,task)=>root.VoidPreparation.prepareModel(asset,model,scene,task);
  let groups=null;
  const choose=(stage,settings=published)=>{const rows=(groups?.find(g=>g.stage===stage)?.lines||[]).filter(l=>!settings?.mutedLines?.includes(l.id)),line=rows[Math.floor(Math.random()*rows.length)];return line&&{...line,text:root.VoidMissionContent?.mapLine(root.VoidLiveContent?.env,{who:line.speaker,text:line.text})?.text||line.text};};
  function create(c,court){
@@ -54,7 +56,7 @@
    if(!me||typeof walkingLocation==='undefined'||!walkingLocation)return;
    frameSeconds=previous===null?0:Math.max(0,time-previous);const dt=Math.min(.12,frameSeconds);previous=time;
    if(!apiState.node){if(distance(pos,me)>70||time<ready)return;ready=time+2;const n=root.VoidAssets.instance(asset,c.parent);
-    if(!n){root.VoidAssets.requestModel(asset,{src:'assets/models/crowd/npc-cherry-byte.vrpak'},c.scene);return;}
+    if(!n)return;   // An unavailable model is retried on the next loading screen.
     apiState.node=n;motion(false);n.position.set(pos.x,c.Y,pos.z);n.metadata.character=id;n.metadata.displayName='Cherry Byte';root.VoidLipSync?.bind(n,id);
     root.VoidTeaDuo?.attachGaze(n,()=>lookAt?new root.BABYLON.Vector3(lookAt.x,n.getAbsolutePosition().y+1.6,lookAt.z):null);
     interaction={id,action:id,label:'SPEAK WITH CHERRY BYTE',range:2.7,position:[pos.x,1.65,pos.z]};walkingLocation.interactions.push(interaction);
@@ -92,7 +94,7 @@
    const session={get invited(){return joined;},get approaching(){return !arrived&&subject===session;},async tick(dt,ask,say,pauseSteps,elapsed=dt){if(subject!==session)return;
     age+=dt;const target=first.parent.position,d=distance(pos,target);
     if(!preview&&(!arrived&&(age>settings.approachSeconds||d>settings.conditions.radius))){session.stop();return;}
-    if(d>2.1){if(age>=next){next=age+.8;if(!go(target)){session.stop();return;}}step(dt,joined?1.9:2.3,elapsed);return;}
+    if(d>2.1){if(age>=next){next=age+.8;if(!go(target)){if(!joined)session.stop();else{route=[];motion(false);turn(target,dt);}return;}}step(dt,joined?1.9:2.3,elapsed);return;}
     motion(false);lookAt=target;turn(target,dt);if(arrived)return;arrived=true;pauseSteps?.();
     const speak=async(stage,actor)=>{const l=choose(stage,settings);if(l)await say(l,actor);};
     const returning=!!state.story.flags.cherryMetPlayer;
