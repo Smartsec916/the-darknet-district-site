@@ -12,7 +12,7 @@
   monk:{strength:ZEN_STRENGTH,highpassHz:90,crushBits:10,crushMix:.25,flangerMs:2,flangerDepthMs:1.5,flangerFeedback:.2,flangerHz:.25,flangerMix:.5,echoMs:18,echoDecay:.18,level:1.9}};   // level: his overall loudness (the owner, 18 Nov 2026: "make his voice louder"; about +5.6 dB, a limiter stops it clipping)
  if(typeof module==='object'&&module.exports&&typeof document==='undefined'){module.exports={PRESETS,ZEN_STRENGTH};return;}
  const base=new URL('assets/audio/voice/',document.currentScript?.src||location.href);
- const alias={Admin:'admin',Iris:'iris',Dax:'dax','Sable Volt':'sable-volt',Tao:'tao',Bartender:'bartender','Arcade attendant':'attendant'};
+ const alias={Admin:'admin',Iris:'iris',Dax:'dax','Riva Lux':'riva-lux','Sable Volt':'sable-volt',Tao:'tao',Sugar:'sugar',Spice:'spice',Sterling:'sterling',Dash:'dash',Pixel:'pixel',Neon:'neon',Bartender:'bartender','Arcade attendant':'attendant'};
  let manifest=null,lookup=new Map(),source=null,source2=null,stopTimer=null,seq=0;const cache=new Map(),extraById=new Map(),extraCast={},translations={};
  fetch(new URL('manifest.json',base)).then(r=>r.ok?r.json():null).then(m=>{if(!m)return;manifest=m;
   for(const [id,l] of Object.entries(m.lines)){

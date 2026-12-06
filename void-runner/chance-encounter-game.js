@@ -220,7 +220,7 @@
    const cleanup=()=>{waitController?.abort();clearInterval(locationTimer);document.removeEventListener('keydown',keys,true);run.signal.removeEventListener('abort',cancel);};
    const select=label=>{cleanup();host.hidden=true;resolve(label);};
    const keys=e=>{
-    if(e.repeat||e.target?.matches?.('input,textarea,select'))return;
+    if(e.repeat||e.target?.matches?.('input,textarea,select')||document.querySelector('dialog[open]')||root.VoidPersonalDevice?.isOpen)return;
     let label=choices[Number(e.key)-1];
     if(e.key==='Escape')label=choices.find(c=>c.startsWith('Cancel'));
     if(label){e.preventDefault();e.stopImmediatePropagation();select(label);}
@@ -1207,6 +1207,7 @@
    while(!signal.aborted){
     await delay((config.minSeconds+Math.random()*(config.maxSeconds-config.minSeconds))*1000,signal);
     if(root.VoidAudio?.voiceStatus?.active)continue;
+    if(root.VoidMarketSocial?.reaction(id,true))continue;
     const eligible=key=>(pools[key]||[]).filter(r=>r.speaker===id&&!seen.has(r.id));
     let flirt=eligible('flirt'),comedy=eligible('comedy');
     if(!flirt.length&&!comedy.length){seen.clear();flirt=eligible('flirt');comedy=eligible('comedy');}
@@ -1236,6 +1237,7 @@
     const selected=root.VoidChanceEncounter.dialogueSections(run.graph)[section];
     chatter=(async()=>{
      if(selected?.length)await lines(run,'pose-lines',section,listening.signal,announce,selected);
+     if(!listening.signal.aborted)root.VoidMarketSocial?.reaction(run.host,true);
      await spectator(other,listening.signal);
     })().catch(error=>{if(!listening.signal.aborted)console.warn('Apartment dialogue:',error);});
     const origin=routine.hostMotion==='PgF'?{x:edge[0],y:edge[1],z:edge[2],yaw}:{x,y,z,yaw};
@@ -1374,6 +1376,7 @@
    }
    const other=hosts.find(id=>id!==run.host);
    const change=other?'Switch to '+run.cast.get(other).name:null;
+   root.VoidMarketSocial?.reaction(run.host,true);
    const answer=await prompt(run,run.cast.get(run.host).name+' · '+positions[position],[change,'Switch position','Leave'].filter(Boolean));
    if(answer==='Leave'){
     play(player,'idle');
@@ -1514,6 +1517,7 @@
    if(node.gathering&&await castGathering(run,node.gathering)===false)return;
    const rows=root.VoidChanceEncounter.castExchange(run.graph,node);
    await lines(run,node.id,node.id,run.signal,announce,rows);
+   if(run.graph.id==='no-strings'&&['arrival','banter','linger'].includes(node.id))root.VoidMarketSocial?.reaction('riva-lux',true);
    if(run.cherryInvite?.seated){
     if(node.host)await roomExchange(run,node.host+'-pick');
     else if(!node.visit&&!node.gathering)await roomExchange(run,'social');
@@ -1915,7 +1919,7 @@
   else position=[run.graph.playtest.x,1,run.graph.playtest.z];
   return position?{position,quarter,key:'encounter:'+run.graph.id+'|'+run.node.id,label:run.node.name,encounter:true}:null;
  }
- root.VoidEncounterGame={get active(){return !!running;},get tacoDialogue(){return running?.graph?.id==='street-tacos'&&!!(running.tacoConversation||running.castTransition||running.castRoom);},diagnostic,refreshPublication,recordStartEvent,playtest,stop,journal,waypoint,prepareApartment,prepareVisitRoom:def=>running?.graph.id==='no-strings'?undefined:running?.prepareVisitRoom?.(def),setTracked(value){if(running?.participating)running.tracked=value;},playerStep(w){
+  root.VoidEncounterGame={marketHosts:()=>running?.participating&&typeof walker!=='undefined'&&walker?[...running.cast].filter(([,f])=>f.parent&&Math.hypot(f.parent.position.x-walker.x,f.parent.position.z-walker.z)<4).map(([id])=>id):[],get active(){return !!running;},get tacoDialogue(){return running?.graph?.id==='street-tacos'&&!!(running.tacoConversation||running.castTransition||running.castRoom);},diagnostic,refreshPublication,recordStartEvent,playtest,stop,journal,waypoint,prepareApartment,prepareVisitRoom:def=>running?.graph.id==='no-strings'?undefined:running?.prepareVisitRoom?.(def),setTracked(value){if(running?.participating)running.tracked=value;},playerStep(w){
    const view=running?.castView;
    if(view&&view.w===w&&walkingLocation===view.scene&&!view.head.isDisposed()){
     view.head.computeWorldMatrix(true);

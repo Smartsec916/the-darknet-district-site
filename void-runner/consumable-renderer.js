@@ -25,7 +25,7 @@
  function recoveryRate(maximum,regen,damage,rest){
   return maximum*(regen-damage)+rest;
  }
- function sample(active,now){
+ function sample(active,now,intensity={visual:1,audio:1}){
   const effects=new Map(),modifiers={};
   for(const a of active){
    if(a.until!=null&&now>=a.until)continue;
@@ -36,7 +36,7 @@
    }
    for(const e of a.definition.effects||[]){
     const limit=spec.intensityLimits[spec.effects[e.type]?.group]??1;
-    const k=Math.min(limit,envelope({...e,duration:e.duration+extension},t)*gain);if(k<=0)continue;
+    const k=Math.min(limit,envelope({...e,duration:e.duration+extension},t)*gain)*(spec.effects[e.type]?.group==='audio'?intensity.audio:intensity.visual);if(k<=0)continue;
     const values=effects.get(e.type)||[],instance={weight:k,params:e.params,time:(t-e.delay)*e.speed};
     if(e.stacking==='replace')effects.set(e.type,[instance]);
     else if(e.stacking==='max'){if(!values.length||k>=values[0].weight)effects.set(e.type,[instance]);}

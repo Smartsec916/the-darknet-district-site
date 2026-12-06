@@ -30,10 +30,12 @@
  function remember(field,value){try{root.localStorage?.setItem(playerKey(field),String(value));}catch{}}
  function vendorNearby(){
   if(typeof walker==='undefined'||!walker||typeof walkingLocation==='undefined'||walkingLocation?.area!=='street')return false;
-  const post=root.VoidMadeNPCs?.patchOuting?.();
-  return post?.phase==='sell'&&Math.hypot(walker.x-post.x,walker.z-post.z)<=1.22;
+  const post=root.VoidMarketSocial?.position||root.VoidMadeNPCs?.patchOuting?.();
+  return (post?.phase==='sell'||post?.phase==='shop'||post?.phase==='pitch')&&Math.hypot(walker.x-post.x,walker.z-post.z)<=1.22;
  }
  function line(category){
+  const stage={'browsing-merchandise':'explain','successful-purchases':'purchased','player-leaves-without-buying':'decline','repeat-customers':'returning'}[category];
+  const market=stage&&root.VoidMarketSocial?.choose('patch',stage);if(market)return market.text;
   const lines=pools.get(category);
   if(!lines?.length)return null;
   return lines[Math.floor(Math.random()*lines.length)].text;
@@ -77,11 +79,11 @@
   return {key:'service:'+active.id+':'+now.i,area:root.VoidNPCAreas?.areaOf(point)||authored.area,why:'service',mode:'stay',x:point.x,z:point.z,yaw:point.yaw||0,
    actions:[now.step.clip||point.action||'idle'],npc:id};
  }
- const api={index,stage,get kiosks(){return kiosks;},has:ids=>ids.some(available),greet,shopEvent,conversation,offer,plan,pose,get active(){return active;}};if(typeof module!=='undefined')module.exports=api;else root.VoidNPCServices=api;
+ const api={index,stage,isCustomer:()=>!!recall('customer'),stocked:id=>sales.has(id),get kiosks(){return kiosks;},has:ids=>ids.some(available),greet,shopEvent,conversation,offer,plan,pose,get active(){return active;}};if(typeof module!=='undefined')module.exports=api;else root.VoidNPCServices=api;
  if(root.document){
   const getLines=()=>{if(!root.VoidVoiceClips?.patchLines){setTimeout(getLines,350);return;}root.VoidVoiceClips.patchLines.then(groups=>{
    for(const group of groups||[])pools.set(group.stage,group.lines);
-  });};getLines();
+  });root.VoidVoiceClips.marketLines?.then(rows=>root.VoidMarketSocial?.install(rows));};getLines();
   setInterval(sync,350);
  }
 })(globalThis);

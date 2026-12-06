@@ -3,6 +3,8 @@
    they are off: the game has no such mechanic yet (for example melee and night vision), and this feature does not invent one. */
 globalThis.VoidConsumableSpec = {
  "format": "vr-items",
+ "reactions": ["","energy","endurance","focus","relaxed","sensory","premium","unusual"],
+ "gradeNames": {"common":"I · Street Grade","uncommon":"II · Enhanced","rare":"III · Black Label","epic":"IV · Restricted","legendary":"V · Ghost Grade"},
  "version": 1,
  "intensityLimits": {"visual": 3, "camera": 3, "audio": 1},
  "limits": {"items": 300, "vendors": 60, "entries": 80, "effects": 8, "modifiers": 6, "categories": 24, "presets": 40, "name": 60, "description": 400, "bytes": 600000, "delay": 600, "duration": 900, "fadeIn": 60, "fadeOut": 120, "price": 1000000, "stock": 9999, "stack": 99, "weight": 500, "cooldown": 3600, "restockEvery": 604800},

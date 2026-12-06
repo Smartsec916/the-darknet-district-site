@@ -1,6 +1,13 @@
 /* UI visibility is not authorization: every private read/write is verified by the API. */
 // What each balance value does, in plain words, grouped as the game uses them (the owner, 2026-10-24).
 const balanceHelp={
+ 'Patch and consumables':{
+  marketPatchCooldown:["Patch sales pitch cooldown (seconds)","Patch sales pitch cooldown (seconds)"],
+  marketReactionChance:["General NPC reaction chance (%)","General NPC reaction chance (%)"],
+  marketFamiliarChance:["Familiar NPC reaction chance (%)","Familiar NPC reaction chance (%)"],
+  marketEncounterChance:["Chance Encounter reaction chance (%)","Chance Encounter reaction chance (%)"],
+  marketReactionCooldown:["General reaction cooldown (seconds)","General reaction cooldown (seconds)"],
+  marketEncounterCooldown:["Chance Encounter reaction cooldown (seconds)","Chance Encounter reaction cooldown (seconds)"]},
  'Cherry Byte':{
   cherryInterest:["Interest","Cherry Byte social behavior setting."],
   cherryObserveMin:["Observe Min","Cherry Byte social behavior setting."],
@@ -99,6 +106,7 @@ const balanceHelp={
   pistolCooldown:['Time between shots','Seconds before the pistol can fire again.'],
   pistolSpread:['Spread','Degrees a hip shot can stray from the crosshair (a third of it when aiming).'],
   pistolRecoil:['Recoil','Degrees the view kicks up with each shot.'],
+  footSprintFatigue:['Sprint fatigue on foot','1 slows an ordinary sprint at low stamina. 0 keeps ordinary sprint speed. Harmful stamina effects can still cause fatigue.'],
   footPlayerHealth:['Player health on foot','Health the player starts with and comes back to (campaign and Skirmish FPS).']},
  'On foot: zones, guards and enemies (Skirmish FPS uses the same enemy values; its difficulty scales them)':{
   neutralSafety:['Neutral safety catch','1 = ON: in a Neutral area the first trigger press only warns (“firing will make people attack you”); a second press within the safety window fires. 0 = OFF: the first press fires. Drawing or holstering never provokes anyone.'],

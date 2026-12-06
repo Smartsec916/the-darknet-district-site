@@ -136,6 +136,7 @@
    if(!low)t.level=1.5;   // Medium and above dim the finished picture; the goods stand in their cabinet's light and must still read
    stockSheet={mat:litMat('vending-stock',t),cols,rows};return stockSheet;}
   function machine(i,x,z,all){
+   all=root.VoidConsumables?.shelfGoods?.()||all;
    const MC=api.MACHINES[i],stock=api.machineStock(all,i),sheet=stockArt(all),P=(dx,y,dz)=>[x+dx,y,z+dz],tag='vendm-',body=S.paint,trim=low?dark:S.steel,acc=MC.accent;
    const liner=pm('vend-liner','#171b21',.7,.2,.45),ledW=glowC('vend-led','#eaf2ff',1.25),ledA=glowC('vend-led-'+i,acc,1.1),pane=pg('vend-pane','#bfe2ff',.07,.12),flapM=pg('vend-flap','#10151c',.6,.1);
    // body
