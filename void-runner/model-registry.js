@@ -15,6 +15,9 @@
    shuttle:{src:'assets/models/ships/imperial.glb',scale:.32,yaw:0,model:'Imperial',pack:'Ultimate Spaceships',license:quaternius},
    security:{src:'assets/models/ships/omen.glb',scale:.38,yaw:0,model:'Omen',pack:'Ultimate Spaceships',license:quaternius}
   },
+  characters:{
+   rook:{src:'assets/models/characters/rook-dead-channel.glb',scale:1,yaw:Math.PI,background:true,model:'Cyberpunk Arms Dealer',license:'Owner-supplied Meshy model for VOID//RUNNER'}
+  },
   // Meridian exterior cladding (approved 2026-10-16), applied by meridian-kitbash.js wherever the
   // station is built: main menu, campaign and skirmish. Textures 512 px (seen at a distance).
   kit:Object.fromEntries(Object.entries({wall:'Walls/ShortWall_Metal2_Straight',wallDark:'Walls/ShortWall_DarkMetal2_Straight',wallBand:'Walls/ShortWall_Band2_Straight',wallCables:'Walls/TopCables_Straight',deck:'Platforms/Platform_Metal2',rib:'Columns/Column_Large_Straight',pipes:'Props/Prop_PipeHolder',vent:'Props/Prop_Vent_Big',light:'Props/Prop_Light_Wide'})
@@ -37,6 +40,6 @@
   }
  };
  const assets=root.VoidAssets;
- if(assets){Object.assign(assets.models.ships,registry.ships);assets.models.props=Object.assign(assets.models.props||{},registry.props);assets.models.kit=Object.assign(assets.models.kit||{},registry.kit);}
+ if(assets){Object.assign(assets.models.characters,registry.characters);Object.assign(assets.models.ships,registry.ships);assets.models.props=Object.assign(assets.models.props||{},registry.props);assets.models.kit=Object.assign(assets.models.kit||{},registry.kit);}
  if(typeof module!=='undefined')module.exports=registry;else root.VoidModelRegistry=registry;
 })(globalThis);
