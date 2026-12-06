@@ -179,7 +179,7 @@
     (Admin's Mission 001 call) keeps playing as it arrives (live-content.js deliver). A line without a clip, or with the voice off, shows for 2.2 s. */
  const VC=()=>root.VoidVoiceClips;
  function callVoicePlan(c,text){try{const V=VC();if(!V||!c.who||c.lines.length<2||V.has(c.who,String(text)))return null;return c.lines.some(l=>V.has(c.who,l))?{i:-1,next:Date.now()+D.CALL_LINE.first,job:null,at:0,until:0,doneAt:0}:null;}catch{return null;}}
- function callVoiceTick(){const c=call;if(!c||c.ended||!c.voice)return;const v=c.voice,t=Date.now();if(v.doneAt)return;
+ function callVoiceTick(){const c=call;if(!c||c.ended||!c.voice||root.VoidEncounterGame?.tacoDialogue)return;const v=c.voice,t=Date.now();if(v.doneAt)return;
   if(v.i>=0){const j=v.job;if(j?(!j.ended&&t-v.at<45000)||(j.ended&&performance.now()-j.endedAt<450):t<v.until)return;}else if(t<v.next)return;
   v.i++;if(v.i>=c.lines.length){v.i=c.lines.length-1;v.doneAt=t;v.job=null;return;}
   const l=c.lines[v.i];let spoke=false;try{spoke=!!VC()?.has?.(c.who,l)&&root.VoidAudio?.speak?.(c.who,l)===true;}catch{}v.at=t;v.job=spoke?VC()?.now||null:null;v.until=t+D.CALL_LINE.every;
@@ -237,6 +237,7 @@
    const where=id=>{const p=root.VoidMissionGivers?.PLACE?.get(id)||root.VoidPlaces?.BY?.get?.(id);return p&&p.name?String(p.name).replace(/^Inside /,''):id;};   // VoidPlaces: the tunnels' rooms, the meeting room, the pad (Awakening QA: 'UNDER-TEA-ROOM')
    const card=m=>{const p=steps(m),rew=Number(m.rewards)>0?m.rewards+' credits':null;return '<article class="pd-card '+(m.completed?'done':'')+'"'+(m.number?' data-mission-number="'+m.number+'"':'')+'><h3>'+esc(m.title)+' <small>'+(m.completed?'COMPLETE':m.tracked?'TRACKED':'ACTIVE')+'</small></h3>'+(m.description?'<p>'+esc(m.description)+'</p>':'')+'<div class="pd-note">'+esc(String(m.category||m.type||'').toUpperCase())
     +(m.location?' · '+esc(where(m.location).toUpperCase()):m.destination?' · '+esc(C.stations?.[m.destination]?.name||m.destination):'')+(p.total?' · '+p.n+' OF '+p.total+' STEPS':'')+(rew?' · REWARD '+esc(rew):'')+'</div>'
+    +(m.id===root.VoidMainStory?.AWAKENING?.id&&root.VoidMissionContent?.canRevisitAwakening(s)?'<p>Speak with Admin at the District counter for your next mission.</p><button type="button" data-revisit-awakening>REPLAY THE INTRODUCTION WITH ADMIN</button>':'')
     +(m.completed?'':(m.objective?'<div class="pd-obj"><b>OBJECTIVE</b> '+esc(m.objective)+'</div>':'')+'<ul class="pd-steps">'+(m.objectives||[]).map(o=>'<li class="'+(o.complete?'on':'')+'">'+(o.complete?'✓ ':'○ ')+esc(o.label)+'</li>').join('')+'</ul>')
     +(()=>{try{return root.VoidMissionExtras?root.VoidMissionExtras(m.id,!!m.completed):'';}catch{return '';}})()   // the mission's evidence, REPORT, OPEN REMOTE FEED (mission-mechanics-game.js)
     +(m.completed?'':'<button type="button" data-'+(m.tracked?'untrack':'track')+'="'+esc(m.id)+'">'+(m.tracked?'STOP TRACKING':'TRACK')+'</button>')+'</article>';};
@@ -427,7 +428,7 @@
   if(!el||!open||busy)return;   // while a transition card is showing nothing else redraws the screen
   const app=stack[0],def=D.DEVICES[dev.model];chrome();syncViewing();
   const top=body.scrollTop;
-  if(!app){const st=D.storage(dev),goal=missionApp();body.innerHTML='<div class="pd-home">'+(goal?'<div class="pd-goalhint" data-help="1" data-goal-app="'+esc(goal.app)+'" role="status">'+esc(goal.text)+'</div>':'')+'<button data-item-bag>Consumable inventory</button><div class="pd-grid">'+dev.apps.filter(id=>D.APPS[id]).map((id,i)=>{const a=D.APPS[id],off=a.state==='placeholder';return '<button type="button" class="pd-app'+(off?' off':'')+(goal&&goal.app===id?' pd-goal':'')+'" data-app="'+id+'" style="--i:'+i+'" aria-label="'+esc(D.appTitle(id,dev))+(off?' (not available yet)':'')+'">'+FRAME+'<span class="pd-index" aria-hidden="true">'+String(i+1).padStart(2,'0')+'</span>'+(id==='messages'||id==='comms'?'<span class="pd-badge" hidden></span>':'')+icon(id)+'<span class="pd-name">'+esc(D.appTitle(id,dev))+'</span><span class="pd-sub">'+(off?'COMING LATER':'')+'</span></button>';}).join('')+'</div><div class="pd-home-foot"><div class="pd-storage pd-mini" aria-label="Device storage"><div class="pd-stat"><span>STORAGE USED: '+st.usedPct+'%</span><span>AVAILABLE: '+st.availablePct+'%</span></div><div class="pd-bar"><i style="width:'+st.usedPct+'%"></i></div></div><div class="pd-foot">'+esc(def.tagline)+'</div></div></div>';}
+  if(!app){const st=D.storage(dev),goal=missionApp();body.innerHTML='<div class="pd-home">'+(goal?'<div class="pd-goalhint" data-help="1" data-goal-app="'+esc(goal.app)+'" role="status">'+esc(goal.text)+'</div>':'')+'<div class="pd-grid"><button type="button" class="pd-app" data-item-bag aria-label="Inventory"><span aria-hidden="true" class="pd-icon">▤</span><span class="pd-name">Inventory</span></button>'+dev.apps.filter(id=>D.APPS[id]).map((id,i)=>{const a=D.APPS[id],off=a.state==='placeholder';return '<button type="button" class="pd-app'+(off?' off':'')+(goal&&goal.app===id?' pd-goal':'')+'" data-app="'+id+'" style="--i:'+i+'" aria-label="'+esc(D.appTitle(id,dev))+(off?' (not available yet)':'')+'">'+FRAME+'<span class="pd-index" aria-hidden="true">'+String(i+1).padStart(2,'0')+'</span>'+(id==='messages'||id==='comms'?'<span class="pd-badge" hidden></span>':'')+icon(id)+'<span class="pd-name">'+esc(D.appTitle(id,dev))+'</span><span class="pd-sub">'+(off?'COMING LATER':'')+'</span></button>';}).join('')+'</div><div class="pd-home-foot"><div class="pd-storage pd-mini" aria-label="Device storage"><div class="pd-stat"><span>STORAGE USED: '+st.usedPct+'%</span><span>AVAILABLE: '+st.availablePct+'%</span></div><div class="pd-bar"><i style="width:'+st.usedPct+'%"></i></div></div><div class="pd-foot">'+esc(def.tagline)+'</div></div></div>';}
   else{try{body.innerHTML=APP_VIEW[app]();}catch(e){body.innerHTML='<div class="pd-empty">This app could not be shown.</div>';}}
   body.scrollTop=opts.keepScroll?top:0;
   hydratePortraits();if(app==='map')drawMap();if(app==='comms')fillVoiceDevices();
@@ -457,7 +458,7 @@
   if(t.dataset.attachCancel){attach={picking:false,photo:null,text:'',sending:false};render({keepScroll:true});return;}
   if(t.dataset.photoDel){if(t.dataset.sure!=='1'){t.dataset.sure='1';t.textContent='DELETE THIS PHOTO? PRESS AGAIN';return;}root.VoidGallery?.remove(t.dataset.photoDel).then(()=>{if(open&&stack[0]==='gallery'){stack=['gallery'];render();}});return;}
   if(t.dataset.photoPost){root.VoidGallery?.post(t.dataset.photoPost,t.dataset.on==='1').then(()=>{if(open&&stack[0]==='gallery')render({keepScroll:true});});return;}
-  if(t.hasAttribute('data-item-bag')){setOpen(false);root.VoidCatalogShop.open(null);return;}
+  if(t.closest?.('[data-item-bag]')){setOpen(false);root.VoidCatalogShop.open(null);return;}
   if(t.dataset.app){if(busy)return;if(!reduced()){t.classList.add('launching');t.style.setProperty('--pd-ms',D.delayMs(dev,'open',false)+'ms');}go([t.dataset.app],'open');return;}
   if(t.dataset.do==='close')return setOpen(false);
   if(t.dataset.do==='back')return back();
@@ -479,6 +480,7 @@
   if(t.dataset.follow){const P=DP(),f=flags_();if(P&&f){const [kind,id]=t.dataset.follow.split(':');P.toggleFollow(f,kind==='n'?{kind:'npc',id}:{kind:'player',id,name:t.dataset.name});try{if(typeof save==='function')save();}catch{}render({keepScroll:true});}return;}
   if(t.dataset.hangup){endCall();return;}
   if(t.dataset.callOpen){if(stack[0]!=='comms')go(['comms'],'open');return;}   // the call bar: back to the full call in Comms
+  if(t.hasAttribute('data-revisit-awakening')){if(root.VoidMissionContent?.revisitAwakening(state_())){save();render({keepScroll:true});}return;}
   if(t.dataset.track||t.dataset.untrack){const s=state_(),V=root.VoidMissions;try{if(t.dataset.track)V.track(s,t.dataset.track,C);else V.untrack(s);if(typeof save==='function')save();}catch{}render({keepScroll:true});return;}
   if(t.dataset.set){dev.settings[t.dataset.set]=t.dataset.value;if(t.dataset.set==='size')expanded=t.dataset.value==='expanded';commit();render({keepScroll:true});return;}
   if(t.dataset.act==='block'||t.dataset.act==='report'){

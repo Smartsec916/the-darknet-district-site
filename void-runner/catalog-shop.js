@@ -11,12 +11,52 @@
   document.body.append(dialog);dialog.showModal();
   const title=document.createElement('h3'),summary=document.createElement('p'),content=document.createElement('section'),note=document.createElement('p'),footer=document.createElement('footer');
   note.setAttribute('role','status');dialog.append(title,summary,content,note,footer);
-  let listing=null,bag=null,tab=vendor?'shop':'bag',busy=false,category='';
+  let listing=null,bag=null,tab=vendor?'shop':'bag',busy=false,category='',sort='rarity',bagCategory='';
   const campaign=()=>typeof state==='undefined'?null:state;
   const same=()=>uid&&account?.user?.uid===uid&&dialog.open;
   function action(host,label,fn){const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=fn;host.append(b);return b;}
+  const spec=root.VoidConsumableSpec;
+  const colors={common:'#b7c1c7',uncommon:'#81c989',rare:'#83bdf4',epic:'#cd9dec',legendary:'#ecc575'};
+  function grade(host,it){
+   const badge=document.createElement('small');
+   badge.textContent=spec.gradeNames[it.rarity]||it.rarity||'';
+   badge.style.color=colors[it.rarity]||'inherit';host.append(badge);
+  }
+  function effectText(d){
+   if(!d)return '';
+   return [d.onUseHealth?'Restore '+Math.round(d.onUseHealth*100)+'% health':null,d.onUseStamina?'Restore '+Math.round(d.onUseStamina*100)+'% stamina':null,
+    ...(d.effects||[]).map(e=>(spec.effects[e.type]?.label||e.type)+' · '+e.duration+' s'),
+    ...(d.modifiers||[]).map(m=>(spec.modifiers[m.stat]?.label||m.stat)+' '+(m.amount>0?'+':'')+Math.round(m.amount*100)+'% · '+m.duration+' s')].filter(Boolean).join(' / ');
+  }
+  function select(host,label,entries,value,onchange){
+   const wrap=document.createElement('label'),el=document.createElement('select');wrap.append(label+' ',el);
+   for(const [key,name] of entries){const option=new Option(name,key);el.add(option);}
+   el.value=value;el.onchange=()=>onchange(el.value);host.append(wrap);
+  }
+  function inventory(){
+   const owned=Object.entries(bag?.owned||{}).map(([id,qty])=>({id,qty,item:bag.items[id]})).filter(v=>v.item&&v.item.kind!=='keycard'&&v.qty>0);
+   select(content,'Sort',[['rarity','Rarity'],['name','Name'],['category','Category']],sort,v=>{sort=v;draw();});
+   const categories=[...new Set(owned.map(v=>v.item.category))];
+   select(content,'Category',[['','All categories'],['consumables','Consumables'],...categories.map(c=>[c,c])],bagCategory,v=>{bagCategory=v;draw();});
+   const active=bag?.active||[];
+   for(const a of active){const p=document.createElement('p');p.dataset.expires=a.until;p.dataset.product=a.definition.name;content.append(p);}
+   updateTimers();
+   const sorted=owned.filter(v=>!bagCategory||(bagCategory==='consumables'?v.item.consumable:v.item.category===bagCategory));
+   sorted.sort((a,b)=>(sort==='rarity'?spec.rarities.indexOf(b.item.rarity)-spec.rarities.indexOf(a.item.rarity):sort==='category'?a.item.category.localeCompare(b.item.category):0)||a.item.name.localeCompare(b.item.name));
+   if(!sorted.length){const p=document.createElement('p');p.textContent='No items in this category.';content.append(p);}
+   for(const {id,qty,item} of sorted){
+    const row=document.createElement('fieldset'),title=document.createElement('legend'),desc=document.createElement('p'),fx=document.createElement('p');
+    title.textContent=(item.icon||'')+' '+item.name+' × '+qty;desc.textContent=[item.manufacturer,item.description].filter(Boolean).join(' · ');fx.textContent=effectText(item.consumable);
+    row.append(title);grade(row,item);
+    if(item.image){const img=document.createElement('img');img.src='void-runner/'+item.image;img.alt='';img.width=64;img.loading='lazy';row.append(img);}
+    row.append(desc,fx);if(item.consumable)action(row,'Use',()=>use(id));content.append(row);
+   }
+   for(const channel of ['visual','audio'])select(content,channel==='visual'?'Visual effects':'Audio effects',[['0','Off'],['0.35','Low'],['0.65','Medium'],['1','Full']],String(game.preferences[channel]),v=>game.setPreference(channel,Number(v)));
+  }
+  function updateTimers(){for(const el of content.querySelectorAll('[data-expires]')){const left=Math.max(0,Math.ceil(Number(el.dataset.expires)-game.now()));el.textContent=el.dataset.product+' · '+(left?Math.floor(left/60)+'m '+left%60+'s remaining':'expired');}}
+  const timer=setInterval(updateTimers,1000);dialog.addEventListener('close',()=>clearInterval(timer),{once:true});
   let purchased=false;
-  function close(){if(!purchased)root.VoidNPCServices?.shopEvent?.(vendor,'player-leaves-without-buying');dialog.close();dialog.remove();if(panel===dialog)panel=null;}
+  function close(){if(vendor==='npc-patch')root.VoidMarketSocial?.returnHome();if(!purchased)root.VoidNPCServices?.shopEvent?.(vendor,'player-leaves-without-buying');dialog.close();dialog.remove();if(panel===dialog)panel=null;}
   dialog.addEventListener('cancel',e=>{e.preventDefault();close();});
   const fmt=n=>Number.isFinite(n)?n.toLocaleString():'—';
   function receipt(key){
@@ -54,7 +94,7 @@
      current.credits=Math.max(0,current.credits+result.credits-credits);if(typeof save==='function')save();
     }
     account.cloud={...account.cloud,credits:result.credits};account.revision=result.revision;r.clear();
-    const sound=entry.purchaseSound||listing?.vendor.rules?.sound;if(sound&&/^assets\/audio\/[a-z0-9_/-]+\.(mp3|ogg|wav|m4a)$/i.test(sound)){const a=new Audio('void-runner/'+sound);a.volume=.45;a.play().catch(()=>{});}note.textContent=result.service?entry.name+' started.':entry.name+' added to inventory.';await refresh();if(result.service&&same())close();
+    const sound=entry.purchaseSound||listing?.vendor.rules?.sound;if(sound&&/^assets\/audio\/[a-z0-9_/-]+\.(mp3|ogg|wav|m4a)$/i.test(sound)){const a=new Audio('void-runner/'+sound);a.volume=.45;a.play().catch(()=>{});}note.textContent=result.service?entry.name+' started.':'Added to inventory: '+entry.name+' × '+qty;await refresh();if(result.service&&same())close();
    });
   }
   function nearbyEntrance(){
@@ -107,9 +147,9 @@
   }
   function use(id){operation(async()=>{const r=receipt('use/'+id+'/'+bag.owned[id]);let data;
     try{data=await game.request('shop/use',{item:id,nonce:r.nonce});}catch(e){if(e.status>=400&&e.status<500)r.clear();throw e;}
-    r.clear();if(!same())return;if(!data.duplicate)root.VoidZoneRun?.consumeNow(data.definition);const sound=bag.items[id]?.useSound;if(sound&&/^assets\/audio\/[a-z0-9_/-]+\.(mp3|ogg|wav|m4a)$/i.test(sound)){const a=new Audio('void-runner/'+sound);a.volume=.45;a.play().catch(()=>{});}note.textContent=(data.definition?.name||id)+' used.';await refresh();});}
+    r.clear();if(!same())return;if(!data.duplicate){root.VoidMarketSocial?.consumed(id);root.VoidZoneRun?.consumeNow(data.definition);if(typeof announce==='function')announce((data.definition?.name||id).toUpperCase()+' ACTIVE · '+effectText(data.definition));}const sound=bag.items[id]?.useSound;if(!data.duplicate&&game.preferences.audio>0&&sound&&/^assets\/audio\/[a-z0-9_/-]+\.(mp3|ogg|wav|m4a)$/i.test(sound)){const a=new Audio('void-runner/'+sound);a.volume=.45*game.preferences.audio;a.play().catch(()=>{});}note.textContent=(data.definition?.name||id)+' used.';await refresh();});}
   function draw(){
-   title.textContent=tab==='bag'?'Consumable inventory':listing?.vendor.name||'Vendor catalog';
+   title.textContent=tab==='bag'?'Inventory':listing?.vendor.name||'Vendor catalog';
    summary.textContent=uid?'Available credits · '+fmt(campaign()?.credits):'Sign in with a District account to use this catalog.';
    content.replaceChildren();footer.replaceChildren();action(footer,'Close',close).dataset.inputDismiss='1';
    if(!same())return;
@@ -126,7 +166,7 @@
      await game.request('keycards/reward',{item:reward.id});await refresh();note.textContent='Mission keycard added to inventory.';
     }));
     for(const card of bag?.keycards||[])cardRow(card);
-    for(const [id,n] of Object.entries(bag?.owned||{})){const it=bag.items[id];if(it?.kind==='keycard')continue;const row=document.createElement('p');row.append((it?.icon||'')+' '+(it?.name||id)+' × '+n+' ');action(row,'Use',()=>use(id));content.append(row);}
+    inventory();
     if(!content.childNodes.length)content.textContent='Inventory is empty.';return;}
    if(!listing)return;
    const options=listing.vendor.rules||{};if(options.color)dialog.style.borderColor=options.color;
@@ -136,8 +176,8 @@
    for(const value of ['',...cats]){const opt=document.createElement('option');opt.value=value;opt.textContent=value||'All categories';sel.append(opt);}sel.value=category;sel.onchange=()=>{category=sel.value;draw();};content.append(sel);
    for(const entry of listing.entries.filter(e=>!category||e.category===category)){
     const row=document.createElement('fieldset'),name=document.createElement('legend'),desc=document.createElement('p'),fx=document.createElement('small'),qty=document.createElement('input');
-    name.textContent=(entry.icon||'')+' '+entry.name+' · '+fmt(entry.price)+' CR';desc.textContent=entry.description+' · '+entry.stock+' in stock';
-    const def=entry.definition;fx.textContent=[...(def?.effects||[]).map(e=>e.type+' · '+e.duration+' s'),...(def?.modifiers||[]).map(m=>m.stat+' '+(m.amount>0?'+':'')+Math.round(m.amount*100)+'% · '+m.duration+' s')].join(' / ');
+    name.textContent=(entry.icon||'')+' '+entry.name+' · '+fmt(entry.price)+' CR';desc.textContent=[entry.manufacturer,entry.description,entry.stock+' in stock'].filter(Boolean).join(' · ');grade(row,entry);
+    fx.textContent=effectText(entry.definition);
     if(entry.service)desc.append(' · '+entry.service.participation+' · '+entry.service.steps.reduce((n,s)=>n+s.seconds,0)+' seconds');
     if(entry.condition)desc.append(' · '+entry.condition);
     if(entry.image&&/^assets\/[a-z0-9_/-]+\.(png|jpe?g|webp)$/i.test(entry.image)){const img=document.createElement('img');img.src='void-runner/'+entry.image;img.alt=entry.name;img.width=72;img.loading='lazy';row.append(img);}

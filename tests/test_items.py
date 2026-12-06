@@ -327,6 +327,26 @@ class ItemTests(unittest.TestCase):
         self.assertFalse(self.post('keycards/access', {'door': unit}).json['allowed'])
         self.assertEqual(self.get('shop/state').json['keycards'], [])
 
+    def test_market_inventory_and_tutorial_are_account_authoritative(self):
+        self.fund('owner', 1000)
+        first = self.buy('npc-patch', 'overclock', 2, 1000)
+        self.assertEqual(first.status_code, 200, first.json)
+        self.assertEqual(first.json['credits'], 780)
+        bag = self.get('shop/state').json
+        self.assertEqual(bag['owned']['overclock'], 2)
+        self.assertEqual(bag['active'], [])
+        self.assertTrue(bag['needsInventoryTutorial'])
+        self.assertTrue(self.post('shop/inventory-tutorial', {}).json['show'])
+        self.assertFalse(self.post('shop/inventory-tutorial', {}).json['show'])
+        nonce = self.nonce()
+        body = {'item': 'overclock', 'nonce': nonce}
+        self.assertEqual(self.post('shop/use', body).json['definition']['reaction'], 'energy')
+        self.assertTrue(self.post('shop/use', body).json['duplicate'])
+        self.assertEqual(self.get('shop/state').json['owned']['overclock'], 1)
+        self.assertFalse(self.get('shop/state').json['needsInventoryTutorial'])
+        self.assertEqual(items.sale_condition({'rotationDay': 1}, {}, 345600), '')
+        self.assertTrue(items.sale_condition({'rotationDay': 2}, {}, 345600))
+
     def test_high_quay_upgrades_old_catalogs_without_replacing_editor_stock(self):
         original = catalog()
         custom = copy.deepcopy(next(v for v in items.SEED['vendors'] if v['id'] == 'hq-night-optics'))

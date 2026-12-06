@@ -35,6 +35,16 @@
  const AXIS=-7,WALK={x0:-14,x1:0},PASSAGE=4,CORE_HALF=43,mirrorX=x=>2*AXIS-x;
  const ROWS=[{id:'south',z0:336,z1:358,inner:8,innerH:26,outerH:34},{id:'middle',z0:362,z1:388,inner:14,innerH:48,outerH:44},{id:'north',z0:392,z1:414,inner:10,innerH:52,outerH:42}];   // inner: the inner block's width from the walk (m)
  const CANAL={outer:[-64,50,322,474.5],inner:[-54,40,332,464.5]},BRIDGES={south:[WALK.x0,WALK.x1,322,332],west:[-64,-54,356,364],east:[40,50,356,364]};
+ // Split at deck edges and bridge mouths, including the last partial rail.
+ function canalRailSpans(start,end,openings=[]){
+  const spans=[];let cursor=start;
+  function fill(to){while(cursor<to){const next=Math.min(cursor+4,to);spans.push([cursor,next]);cursor=next;}}
+  for(const [lo,hi] of openings.slice().sort((a,b)=>a[0]-b[0])){
+   if(hi<=cursor||lo>=end)continue;
+   fill(Math.max(cursor,lo));cursor=Math.min(end,Math.max(cursor,hi));
+  }
+  fill(end);return spans;
+ }
  const edgeE=AXIS+CORE_HALF;   // the core's east edge (x 36); the west edge is its mirror (x -50)
  const EAST_CORE=[...ROWS.flatMap(r=>{const xi=WALK.x1+r.inner;return [[WALK.x1,xi,r.z0,r.z1,r.innerH],[xi+PASSAGE,edgeE,r.z0,r.z1,r.outerH]];}),[21,edgeE,416,460.5,56]];   // the last: beside the food court
  const mirrorBlock=([x0,x1,z0,z1,h])=>[mirrorX(x1),mirrorX(x0),z0,z1,h];
@@ -192,7 +202,7 @@
  // walk height: the stairs from the station to the quay (by z); on the quay, x too: the food court's walkway and its two flights (low-quay-court.js heightAt), and in
  // PLUG & PLAY the stage deck and the steps down from its rear doorway (low-quay-club.js heightAt)
  const groundHeight=(z,x)=>z<=STAIRS[0]?(tunnels.pad.height(x,z)||tunnels.city.height(x,z)||ramps.main.reduce((h,l)=>Math.max(h,ramps.height(l,x,z)||0),0)):z<STAIRS[1]?CITY_Y*(z-STAIRS[0])/(STAIRS[1]-STAIRS[0]):CITY_Y+(x!=null&&court()?court().heightAt(x,z):0)+(x!=null&&club()?club().heightAt(x,z):0);
- const api={ramps,groundHeight,CITY_Y,STAIRS,AXIS,SIDE_LIGHT,WALK,PASSAGE,CORE_HALF,ROWS,CANAL,BRIDGES,CORE_BLOCKS,STORES,WAREHOUSES,receiver,FREIGHT_STORE,storeParts,YARD,EAST_EDGE,warehouseParts,rigSpots,yardBounds,APARTMENT_DOORS,mirrorX,ID,WY,SEG,CX,TRACKS,Z,BOUNDS,SPAWN,BERTHS,HOME_BERTH,PARKED,TERMINAL_AT,BLOCKS,MESSAGES,TERMINAL_ID,TERMINAL_SRC,solids,interactions,layout,plan,mapSpace,live:null};
+ const api={ramps,groundHeight,CITY_Y,STAIRS,AXIS,SIDE_LIGHT,WALK,PASSAGE,CORE_HALF,ROWS,CANAL,BRIDGES,canalRailSpans,CORE_BLOCKS,STORES,WAREHOUSES,receiver,FREIGHT_STORE,storeParts,YARD,EAST_EDGE,warehouseParts,rigSpots,yardBounds,APARTMENT_DOORS,mirrorX,ID,WY,SEG,CX,TRACKS,Z,BOUNDS,SPAWN,BERTHS,HOME_BERTH,PARKED,TERMINAL_AT,BLOCKS,MESSAGES,TERMINAL_ID,TERMINAL_SRC,solids,interactions,layout,plan,mapSpace,live:null};
  api.models=(location,quality)=>location===ID?{[TERMINAL_ID]:{src:TERMINAL_SRC,scale:1},...(club()?.models()||{}),...(court()?.models(quality)||{}),...(quality==='low'?{}:{[RAIL_CAB_ID]:{src:RAIL_CAB_SRC},[FACADE_ID]:{src:FACADE_SRC}})}:{};
   // ---- wiring (also in Node, so the tests see the layout) ----
  api.build=build;
@@ -491,7 +501,9 @@
   if(rules)root.VoidVehicle?.configure?.('planet-low-quay',{
    spots:[],extraSpots:()=>rigSpots().flatMap((s,i)=>{
     const base={...s,id:String(i),model:rules.RIG_MODEL,spec:rules.RIG_SPEC};
-    if(i!==0||!story.stage(state)||story.stage(state)==='done')return [base];
+    if(i!==0||!story.stage(state)||story.stage(state)==='done'){
+     const road=freightRoad(),parked=road?road.cityTractor(String(i),s):s;return parked?[{...base,...parked}]:[];
+    }
     const park=story.parked(state);if(park&&park.id!==story.city)return [];
     return [{...base,...(park||{}),id:story.rig,decorate:(made)=>story.deck(scene,made.root,state)}];
    }),

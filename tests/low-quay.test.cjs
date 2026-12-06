@@ -60,3 +60,15 @@ test('the Low Quay Map App uses the rail prompts and both clubs\' actual doorway
  assert.ok(map.pois.some(p=>p.id==='low-quay-freight-store'));
  assert.deepEqual(map.rail.map(([a,b])=>[a[1],b[1]]),quay.TRACKS.map(()=>[at('quay-train-pad')[1],at('quay-train-city')[1]]));
 });
+
+test('canal rails finish at both ends of every deck and leave the entire bridge mouth clear',()=>{
+ const {BRIDGES,canalRailSpans}=require('../void-runner/low-quay.js');
+ for(const [id,[x0,x1,z0,z1]] of Object.entries(BRIDGES)){
+  const [a,b]=id==='south'?[z0,z1]:[x0,x1],spans=canalRailSpans(a,b);
+  assert.equal(spans[0][0],a);assert.equal(spans.at(-1)[1],b);
+  const gap=id==='south'?[x0,x1]:[z0,z1];
+  const bank=canalRailSpans(gap[0]-9.5,gap[1]+9.5,[gap]);
+  assert.ok(bank.every(([s,t])=>t-s<=4&&(t<=gap[0]||s>=gap[1])));
+  assert.ok(bank.some(([,t])=>t===gap[0])&&bank.some(([s])=>s===gap[1]));
+ }
+});

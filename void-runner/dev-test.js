@@ -48,6 +48,28 @@
   if(!s.creditGear.includes('launcher'))s.creditGear.push('launcher');
   for(const id of Object.keys(VoidUniverse.locations))VoidUniverse.discover(s,id);
  }
+ // All editor entry points prepare the vehicle before the walking scene builds its fleet.
+ async function enterPlace(w){
+  if(!active)throw new Error('Start a test session before jumping.');
+  state.location=w.location||'earth';VoidUniverse.visit(state);
+  if(!w.walk&&state.location==='earth')w={...w,walk:VoidDistrictArea.KEY.street,quarter:'port'};
+  if(!w.walk)return VoidUniverse.locations[state.location]?.type==='arrival'?launch():dock();
+  const inside=w.walk===VoidDistrictArea.KEY.interior;
+  if(inside)state.story.flags.area='district';else delete state.story.flags.area;
+  const spawn=w.spawn||VoidExplorationData.locations[w.walk]?.spawn;
+  const assigned=globalThis.VoidQuayStoryFreight?.parked(state);
+  const truck=assigned?.id===w.walk?null:globalThis.VoidQuayFreight?.parkTestRig?.(w.walk,spawn);
+  const options={silent:true,...(inside?VoidDistrictArea.resume(state,VoidNeoChinatown):{})};
+  if(w.quarter)options.quarter=w.quarter;
+  if(w.spawn)options.spawn=w.spawn;
+  if(truck||w.yaw!=null)options.yaw=truck?.yaw??w.yaw;
+  await enterWalking(w.walk,options);
+  if(w.spawn&&walker&&walkingLocation){
+   const p=VoidExplorer.free(walker.x,walker.z,walkingLocation);
+   if(p.moved){walker.x=p.x;walker.z=p.z;}
+  }
+  if(truck)announce(truck.distance<3?'Test freight rig · use Interact at the driver door.':'Test freight rig · '+Math.round(truck.distance)+' m away.');
+ }
  async function jump(target,panel){
   const [id,site]=target.split('/');
   if(!Object.hasOwn(VoidUniverse.locations,id))return;
@@ -65,22 +87,11 @@
    build(){
     const s=adminEncounters?state:C.startDistrictCampaign(C.fresh());if(!adminEncounters)C.awardStarterShip(s);s.story.flags.podWakePending=false;
     if(kit)grantTravelKit(s);
-    VoidUniverse.discover(s,id);s.location=id;VoidUniverse.visit(s);return s;
+    return s;
    },
    async enter(){
-    const entry=site&&globalThis.VoidPlaces?.node(site)?.enter;
-    if(entry?.walk&&entry.location===id){
-     state.universe.freeTravel=true;
-     const truck=globalThis.VoidQuayFreight?.parkTestRig?.(entry.walk,entry.spawn);
-     await enterWalking(entry.walk,{silent:true,quarter:entry.quarter,spawn:entry.spawn,yaw:truck?.yaw??entry.yaw});
-     if(truck)announce(truck.distance<3?'Test freight rig · use Interact at the driver door.':
-      'Test freight rig · '+Math.round(truck.distance)+' m ahead on the road.');
-     return;
-    }
-    if(VoidUniverse.locations[id].type==='arrival')await launch();
-    else if(id==='earth')await enterWalking(VoidDistrictArea.KEY.street,{silent:true,quarter:site==='settlement'?'oldtown':'port'});
-    else await dock();
-    const venue=site&&globalThis.VoidPlaces?.node(site);if(venue?.enter?.spawn&&typeof walker!=='undefined'&&walker){walker.x=venue.enter.spawn[0];walker.z=venue.enter.spawn[2];walker.yaw=venue.enter.yaw||0;walker.pitch=0;}
+    const place=site&&globalThis.VoidPlaces?.jumpEntry(site);
+    await enterPlace(place?.location===id?place:id==='earth'?{location:id,walk:VoidDistrictArea.KEY.street,quarter:site==='settlement'?'oldtown':'port'}:{location:id});
    }});
   if(result.error||result.problem)panel.querySelector('#dev-status').textContent=result.error||result.problem;
  }
@@ -137,10 +148,10 @@
   try{document.activeElement?.blur?.();}catch{}active=true;adminEncounters=null;stepNote('');banner.hidden=false;panel.hidden=true;
   state=build(choice);walkingLocation=walker=null;mode='menu';
   document.getElementById('screen')?.classList.add('hidden');
-  if(choice.stage==='district-ship'){state.location='earth';delete state.story.flags.area;await enterWalking(VoidDistrictArea.KEY.street,{silent:true,quarter:'port'});}   // stand on the street beside the pad (the Port quarter)
+  if(choice.stage==='district-ship'){await enterPlace({location:choice.location,...(choice.location==='earth'?{walk:VoidDistrictArea.KEY.street,quarter:'port'}:{})});}   // stand on the street beside the pad (the Port quarter)
   else if(VoidUniverse.locations[choice.location]?.type==='arrival'){
    C.awardStarterShip(state);state.universe.freeTravel=true;state.location=choice.location;VoidUniverse.visit(state);await launch();
-  }else if(choice.location==='vesper')await worldEnterWalking('vesper');else await dock();
+  }else await enterPlace({location:choice.location});
   if(typeof hud==='function')hud();
   announce('TEST MODE · '+(C.stations[choice.location]?.name||choice.location)+' · nothing is saved');
  }
@@ -189,5 +200,5 @@
  document.addEventListener('click',e=>{const a=e.target.closest?.('button')?.dataset.action;if(active&&a&&/^cloud-(save|load)/.test(a)){e.preventDefault();e.stopImmediatePropagation();announce('Test mode: cloud saves are off. Exit the test first.');}},{capture:true});
  const banner=document.createElement('div');banner.id='dev-test-banner';banner.hidden=true;banner.innerHTML='<span>TEST MODE · NOTHING IS SAVED</span><small data-dev-clock hidden></small><small data-dev-step-note hidden></small><button type="button">EXIT TEST</button>';let clockT=0;document.body.append(banner);
  banner.querySelector('button').onclick=exit;
- globalThis.VoidDevTest={render,action,build,adminBuild,playAsAdmin,session,exit,stepNote,get active(){return active;},get adminEncounters(){return adminEncounters;}};
+ globalThis.VoidDevTest={render,action,build,enterPlace,adminBuild,playAsAdmin,session,exit,stepNote,get active(){return active;},get adminEncounters(){return adminEncounters;}};
 })();

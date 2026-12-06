@@ -9,8 +9,14 @@ test('the mission engine still works for anything without the flag',()=>{const s
 test('mission NPCs, voices and dialogue are preserved',()=>{const voices=JSON.parse(fs.readFileSync('tools/audio/npc-voice-registry.json','utf8')).npcs;const names=Object.keys(voices).join(' ').toLowerCase();for(const who of ['mara','rook','admin','iris','elara','marcus'])assert(names.includes(who),who);const scenes=fs.readFileSync('void-runner/faction-scenes.js','utf8');for(const needle of ['adminIntro','factionOffers','district-iris'])assert(scenes.includes(needle),needle);assert(fs.readFileSync('void-runner/prologue-integration.js','utf8').includes('Rook vouched for you'));});
 test('the door spawn stands outside the closed door, clear of walls',()=>{const place=N.layout(),E=require('../void-runner/exploration-controller.js');const [x,z]=N.toWorld(0,17);assert(!E.blocked(x,z,place));const door=place.solids.find(s=>s.id==='district-door');assert.equal(Math.abs(door.position[2]-z),3);});
 test('the Kestrel and its boarding prompt are hidden for new campaigns but kept for existing saves',()=>{
- const src=fs.readFileSync('void-runner/neochinatown.js','utf8'),V=require('../void-runner/story.js'),board=N.layout().interactions.find(i=>i.id==='board');
- assert(src.includes("shipAccess!=='none'&&(!QK||QK==='port')){const ship=shipModel('starter'"),'the pad ship is only built when the pool is not closed');
+ const V=require('../void-runner/story.js'),board=N.layout().interactions.find(i=>i.id==='board');
+ const pilot=started(),models=[],makeShip=(id,team,parent,opts)=>{models.push({id,team,opts});return {position:{set(){}},scaling:{setAll(){}},rotation:{}};};
+ const request=N.padShipRequest(pilot,'port',makeShip,null);
+ assert.equal(request(),false);assert.equal(models.length,0,'shipless pilots have an empty pad');
+ C.awardStarterShip(pilot);assert.equal(request(),true);assert.equal(request(),true);
+ assert.deepEqual(models,[{id:'starter',team:'friendly',opts:{landed:true}}],'requests reuse the landed hull');
+ assert.equal(N.padShipRequest(pilot,'oldtown',makeShip,null)(),false);assert.equal(models.length,1);
+ const oldPilot=C.fresh();oldPilot.activeShip='ship2';assert.equal(N.padShipRequest(oldPilot,null,makeShip,null)(),true);assert.equal(models[1].id,'ship2');
  assert(board&&board.when,'the boarding prompt is conditional');
  assert.equal(V.matches(started(),board.when),false,'new campaign: no prompt');
  const old=C.restore(JSON.stringify(Object.assign(C.fresh(),{location:'earth',quest:'open'})));

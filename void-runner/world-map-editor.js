@@ -104,7 +104,7 @@
   const filters={system:element('select'),location:element('select'),region:element('select')};
   const allowed=(spot,keys=Object.keys(filters))=>keys.every(k=>!filters[k].value||filters[k].value===spot[k]);
   for(const n of catalogPlaces?.NODES||[]){
-   const pt=catalogPlaces.target(n.id),entry=n.enter;
+   const pt=catalogPlaces.target(n.id),entry=catalogPlaces.jumpEntry(n.id);
    landmarks.push({...hierarchy(n.id),name:n.name,district:catalogPlaces.label(n.id),canonical:true,entry,
     x:pt?.[0],z:pt?.[2],area:entry?.quarter||n.scene});
   }
@@ -141,7 +141,7 @@
   function previewPlace(){
    const spot=landmarks[Number(places.value)];
    const data=places.selectedIndex>=0&&spot?.entry&&coastal?.editorData(spot.area);
-   jumpPlace.disabled=places.selectedIndex<0||(!spot?.entry&&!Number.isFinite(spot?.x));
+   jumpPlace.disabled=places.selectedIndex<0||(spot.canonical?!spot.entry:!Number.isFinite(spot.x));
    preview.replaceChildren();
    if(data&&root.VoidNPCMap){
     const view=root.VoidNPCMap.create({area:spot.area,mapData:data,markers:[{x:spot.x,z:spot.z,label:spot.name}]});
@@ -200,10 +200,12 @@
      }catch(e){feedback.textContent=e.message;button.disabled=false;}
     };
    }
-   if(d.front&&root.VoidNPCAreas?.get(d.quarter)){
+   const quay=['low-quay','high-quay'].includes(d.quarter);
+   if(d.front&&(root.VoidNPCAreas?.get(d.quarter)||quay)){
     const point=A.editorDoorPoint(d,d.front);
     const jump=element('button','Jump to entrance');jump.type='button';
-    jump.onclick=async()=>{await M.shared.ensure();M.shared.jumpTo(point.x,point.z,null,d.name,null,{area:d.quarter});};detail.append(jump);
+    const entry=quay?{location:'low-quay',walk:d.scene,spawn:[d.front[0],1.7,d.front[1]]}:null;
+    jump.onclick=async()=>{await M.shared.ensure();M.shared.jumpTo(point.x,point.z,null,d.name,null,{area:d.quarter,entry});};detail.append(jump);
    }
   }
   const paths=new Map(missions().map(m=>[m,missionPaths(m)]));

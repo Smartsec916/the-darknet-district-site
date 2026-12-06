@@ -1,5 +1,670 @@
 [
   {
+    "speaker": "patch",
+    "stage": "approach",
+    "lines": [
+      {
+        "id": "market-patch-approach-1",
+        "speaker": "patch",
+        "text": "Hey, you. Got a minute? I've got something a little better than whatever they're selling in those vending machines."
+      },
+      {
+        "id": "market-patch-approach-2",
+        "speaker": "patch",
+        "text": "You look like someone who appreciates quality. Or at least someone who's tired of paying for mediocrity."
+      },
+      {
+        "id": "market-patch-approach-3",
+        "speaker": "patch",
+        "text": "Don't waste your credits on that corporate-approved garbage. Come see what I've got."
+      },
+      {
+        "id": "market-patch-approach-4",
+        "speaker": "patch",
+        "text": "Looking for a little enhancement? Energy? Focus? A better evening? I can work with all of those."
+      },
+      {
+        "id": "market-patch-approach-5",
+        "speaker": "patch",
+        "text": "The vending machines sell what they're allowed to sell. I sell what actually works."
+      },
+      {
+        "id": "market-patch-approach-6",
+        "speaker": "patch",
+        "text": "Fresh inventory. Premium stuff. No corporate logo, no stupid advertisements."
+      },
+      {
+        "id": "market-patch-approach-7",
+        "speaker": "patch",
+        "text": "Relax. I'm selling consumables, not recruiting you into a cult."
+      },
+      {
+        "id": "market-patch-approach-8",
+        "speaker": "patch",
+        "text": "I've got a few things Admin probably wouldn't put on his shelves."
+      },
+      {
+        "id": "market-patch-approach-9",
+        "speaker": "patch",
+        "text": "You got plans tonight? I've got something that might make them a little more interesting."
+      },
+      {
+        "id": "market-patch-approach-10",
+        "speaker": "patch",
+        "text": "Come here. Let me introduce you to the better side of consumer choice."
+      }
+    ],
+    "recorded": true
+  },
+  {
+    "speaker": "patch",
+    "stage": "explain",
+    "lines": [
+      {
+        "id": "market-patch-explain-1",
+        "speaker": "patch",
+        "text": "Some of this stuff keeps you moving. Some makes the city look incredible. Depends what kind of night you're having."
+      },
+      {
+        "id": "market-patch-explain-2",
+        "speaker": "patch",
+        "text": "Corporate products are designed to be predictable. Mine are designed to be memorable."
+      },
+      {
+        "id": "market-patch-explain-3",
+        "speaker": "patch",
+        "text": "You want stamina, focus, or something that makes the music sound like it was written specifically for you?"
+      },
+      {
+        "id": "market-patch-explain-4",
+        "speaker": "patch",
+        "text": "Everything's labeled. Read the descriptions. I'm a businessman, not your babysitter."
+      },
+      {
+        "id": "market-patch-explain-5",
+        "speaker": "patch",
+        "text": "The expensive stuff isn't expensive because of the packaging."
+      },
+      {
+        "id": "market-patch-explain-6",
+        "speaker": "patch",
+        "text": "I don't sell miracles. Just some very convincing alternatives."
+      },
+      {
+        "id": "market-patch-explain-7",
+        "speaker": "patch",
+        "text": "Some of my customers are bounty hunters. Others just really enjoy the nightlife."
+      },
+      {
+        "id": "market-patch-explain-8",
+        "speaker": "patch",
+        "text": "You can thank me later. Preferably with repeat business."
+      },
+      {
+        "id": "market-patch-explain-9",
+        "speaker": "patch",
+        "text": "Admin sells good equipment. I sell good experiences."
+      },
+      {
+        "id": "market-patch-explain-10",
+        "speaker": "patch",
+        "text": "If the vending machines carried this stuff, I'd be out of a job."
+      }
+    ],
+    "recorded": true
+  },
+  {
+    "speaker": "patch",
+    "stage": "purchased",
+    "lines": [
+      {
+        "id": "market-patch-purchased-1",
+        "speaker": "patch",
+        "text": "Excellent choice. You've got taste."
+      },
+      {
+        "id": "market-patch-purchased-2",
+        "speaker": "patch",
+        "text": "There you go. Enjoy the upgrade."
+      },
+      {
+        "id": "market-patch-purchased-3",
+        "speaker": "patch",
+        "text": "Now that's someone who appreciates quality."
+      },
+      {
+        "id": "market-patch-purchased-4",
+        "speaker": "patch",
+        "text": "Good doing business with you."
+      },
+      {
+        "id": "market-patch-purchased-5",
+        "speaker": "patch",
+        "text": "You'll understand why it costs more."
+      },
+      {
+        "id": "market-patch-purchased-6",
+        "speaker": "patch",
+        "text": "Straight into your inventory. Enjoy."
+      },
+      {
+        "id": "market-patch-purchased-7",
+        "speaker": "patch",
+        "text": "Come back when you run out."
+      },
+      {
+        "id": "market-patch-purchased-8",
+        "speaker": "patch",
+        "text": "Something tells me I'll be seeing you again."
+      }
+    ],
+    "recorded": true
+  },
+  {
+    "speaker": "patch",
+    "stage": "decline",
+    "lines": [
+      {
+        "id": "market-patch-decline-1",
+        "speaker": "patch",
+        "text": "Fair enough. The vending machines aren't going anywhere."
+      },
+      {
+        "id": "market-patch-decline-2",
+        "speaker": "patch",
+        "text": "No pressure. Quality speaks for itself."
+      },
+      {
+        "id": "market-patch-decline-3",
+        "speaker": "patch",
+        "text": "Suit yourself. I'll be around."
+      },
+      {
+        "id": "market-patch-decline-4",
+        "speaker": "patch",
+        "text": "Another time, then."
+      },
+      {
+        "id": "market-patch-decline-5",
+        "speaker": "patch",
+        "text": "Keep me in mind when the cheap stuff disappoints you."
+      },
+      {
+        "id": "market-patch-decline-6",
+        "speaker": "patch",
+        "text": "Your credits, your decisions."
+      }
+    ],
+    "recorded": true
+  },
+  {
+    "speaker": "patch",
+    "stage": "returning",
+    "lines": [
+      {
+        "id": "market-patch-returning-1",
+        "speaker": "patch",
+        "text": "Back already? That's what I like to see."
+      },
+      {
+        "id": "market-patch-returning-2",
+        "speaker": "patch",
+        "text": "Let me guess. The vending machines just aren't doing it for you anymore."
+      },
+      {
+        "id": "market-patch-returning-3",
+        "speaker": "patch",
+        "text": "My favorite kind of customer. A returning one."
+      },
+      {
+        "id": "market-patch-returning-4",
+        "speaker": "patch",
+        "text": "I've got some interesting inventory today."
+      },
+      {
+        "id": "market-patch-returning-5",
+        "speaker": "patch",
+        "text": "Welcome back to the unofficial side of retail."
+      },
+      {
+        "id": "market-patch-returning-6",
+        "speaker": "patch",
+        "text": "Looking for the usual, or feeling adventurous?"
+      }
+    ],
+    "recorded": true
+  },
+  {
+    "speaker": "riva-lux",
+    "stage": "energy",
+    "lines": [
+      {
+        "id": "market-riva-lux-energy-1",
+        "speaker": "riva-lux",
+        "text": "Someone's got a little extra energy tonight."
+      },
+      {
+        "id": "market-riva-lux-energy-2",
+        "speaker": "riva-lux",
+        "text": "You're certainly in a good mood."
+      },
+      {
+        "id": "market-riva-lux-energy-3",
+        "speaker": "riva-lux",
+        "text": "Did you stop by Patch's place before coming here?"
+      },
+      {
+        "id": "market-riva-lux-energy-4",
+        "speaker": "riva-lux",
+        "text": "You seem unusually determined to make the most of your evening."
+      },
+      {
+        "id": "market-riva-lux-energy-5",
+        "speaker": "riva-lux",
+        "text": "Well, someone's come prepared."
+      },
+      {
+        "id": "market-riva-lux-energy-6",
+        "speaker": "riva-lux",
+        "text": "I see somebody invested in premium merchandise."
+      }
+    ],
+    "recorded": true
+  },
+  {
+    "speaker": "riva-lux",
+    "stage": "sensory",
+    "lines": [
+      {
+        "id": "market-riva-lux-sensory-1",
+        "speaker": "riva-lux",
+        "text": "You look like you're enjoying the atmosphere."
+      },
+      {
+        "id": "market-riva-lux-sensory-2",
+        "speaker": "riva-lux",
+        "text": "Is the room really that interesting, or did you take something?"
+      },
+      {
+        "id": "market-riva-lux-sensory-3",
+        "speaker": "riva-lux",
+        "text": "Whatever you're experiencing, you seem pretty happy about it."
+      },
+      {
+        "id": "market-riva-lux-sensory-4",
+        "speaker": "riva-lux",
+        "text": "You have that look people get after visiting Patch."
+      },
+      {
+        "id": "market-riva-lux-sensory-5",
+        "speaker": "riva-lux",
+        "text": "The music sounds pretty good tonight, doesn't it?"
+      },
+      {
+        "id": "market-riva-lux-sensory-6",
+        "speaker": "riva-lux",
+        "text": "You seem wonderfully distracted."
+      }
+    ],
+    "recorded": true
+  },
+  {
+    "speaker": "riva-lux",
+    "stage": "premium",
+    "lines": [
+      {
+        "id": "market-riva-lux-premium-1",
+        "speaker": "riva-lux",
+        "text": "Ghost Grade? Someone's got expensive taste."
+      },
+      {
+        "id": "market-riva-lux-premium-2",
+        "speaker": "riva-lux",
+        "text": "You didn't get that from a vending machine."
+      },
+      {
+        "id": "market-riva-lux-premium-3",
+        "speaker": "riva-lux",
+        "text": "Patch must really like you."
+      },
+      {
+        "id": "market-riva-lux-premium-4",
+        "speaker": "riva-lux",
+        "text": "Going for the premium experience tonight, I see."
+      }
+    ],
+    "recorded": true
+  },
+  {
+    "speaker": "sugar",
+    "stage": "encounter",
+    "lines": [
+      {
+        "id": "market-sugar-encounter-1",
+        "speaker": "sugar",
+        "text": "Ooh, somebody's got the good stuff."
+      },
+      {
+        "id": "market-sugar-encounter-2",
+        "speaker": "sugar",
+        "text": "You went shopping at Patch's, didn't you?"
+      },
+      {
+        "id": "market-sugar-encounter-3",
+        "speaker": "sugar",
+        "text": "Someone came prepared for a long evening."
+      },
+      {
+        "id": "market-sugar-encounter-4",
+        "speaker": "sugar",
+        "text": "Spice, I think we've got an overachiever."
+      },
+      {
+        "id": "market-sugar-encounter-5",
+        "speaker": "sugar",
+        "text": "Look at you, investing in quality entertainment."
+      },
+      {
+        "id": "market-sugar-encounter-6",
+        "speaker": "sugar",
+        "text": "Whatever you took, you certainly seem enthusiastic."
+      },
+      {
+        "id": "market-sugar-encounter-7",
+        "speaker": "sugar",
+        "text": "You didn't buy that out of a vending machine."
+      },
+      {
+        "id": "market-sugar-encounter-8",
+        "speaker": "sugar",
+        "text": "Premium taste. I approve."
+      },
+      {
+        "id": "market-sugar-encounter-9",
+        "speaker": "sugar",
+        "text": "Spice, remind me to ask Patch what he's selling these days."
+      },
+      {
+        "id": "market-sugar-encounter-10",
+        "speaker": "sugar",
+        "text": "You're making tonight look like a special occasion."
+      }
+    ],
+    "recorded": true
+  },
+  {
+    "speaker": "spice",
+    "stage": "encounter",
+    "lines": [
+      {
+        "id": "market-spice-encounter-1",
+        "speaker": "spice",
+        "text": "Well, somebody's running on upgraded hardware."
+      },
+      {
+        "id": "market-spice-encounter-2",
+        "speaker": "spice",
+        "text": "Sugar, I think someone discovered the black market."
+      },
+      {
+        "id": "market-spice-encounter-3",
+        "speaker": "spice",
+        "text": "That's definitely not standard-issue energy."
+      },
+      {
+        "id": "market-spice-encounter-4",
+        "speaker": "spice",
+        "text": "Someone's feeling ambitious tonight."
+      },
+      {
+        "id": "market-spice-encounter-5",
+        "speaker": "spice",
+        "text": "Patch has been making some interesting sales lately."
+      },
+      {
+        "id": "market-spice-encounter-6",
+        "speaker": "spice",
+        "text": "Look at you, all overclocked and optimistic."
+      },
+      {
+        "id": "market-spice-encounter-7",
+        "speaker": "spice",
+        "text": "Ghost Grade? Trying to impress somebody?"
+      },
+      {
+        "id": "market-spice-encounter-8",
+        "speaker": "spice",
+        "text": "Corporate-approved products weren't good enough, huh?"
+      },
+      {
+        "id": "market-spice-encounter-9",
+        "speaker": "spice",
+        "text": "You've certainly committed to the evening."
+      },
+      {
+        "id": "market-spice-encounter-10",
+        "speaker": "spice",
+        "text": "Next time, bring enough to share."
+      }
+    ],
+    "recorded": true
+  },
+  {
+    "speaker": "sterling",
+    "stage": "encounter",
+    "lines": [
+      {
+        "id": "market-sterling-encounter-1",
+        "speaker": "sterling",
+        "text": "Someone's having a particularly good evening."
+      },
+      {
+        "id": "market-sterling-encounter-2",
+        "speaker": "sterling",
+        "text": "You look like you've discovered Patch's premium menu."
+      },
+      {
+        "id": "market-sterling-encounter-3",
+        "speaker": "sterling",
+        "text": "Well, somebody came prepared."
+      },
+      {
+        "id": "market-sterling-encounter-4",
+        "speaker": "sterling",
+        "text": "That's some impressive enthusiasm."
+      },
+      {
+        "id": "market-sterling-encounter-5",
+        "speaker": "sterling",
+        "text": "You've got expensive taste. I respect that."
+      },
+      {
+        "id": "market-sterling-encounter-6",
+        "speaker": "sterling",
+        "text": "The city's a lot more interesting when you're in a good mood."
+      },
+      {
+        "id": "market-sterling-encounter-7",
+        "speaker": "sterling",
+        "text": "You certainly know how to make an evening memorable."
+      },
+      {
+        "id": "market-sterling-encounter-8",
+        "speaker": "sterling",
+        "text": "I take it the vending machines weren't doing enough for you?"
+      }
+    ],
+    "recorded": true
+  },
+  {
+    "speaker": "dash",
+    "stage": "encounter",
+    "lines": [
+      {
+        "id": "market-dash-encounter-1",
+        "speaker": "dash",
+        "text": "Someone upgraded their operating system."
+      },
+      {
+        "id": "market-dash-encounter-2",
+        "speaker": "dash",
+        "text": "Black Label? Nice choice."
+      },
+      {
+        "id": "market-dash-encounter-3",
+        "speaker": "dash",
+        "text": "Look at you, running on premium fuel."
+      },
+      {
+        "id": "market-dash-encounter-4",
+        "speaker": "dash",
+        "text": "Patch should start paying us a referral commission."
+      },
+      {
+        "id": "market-dash-encounter-5",
+        "speaker": "dash",
+        "text": "I see we're not settling for the budget experience tonight."
+      },
+      {
+        "id": "market-dash-encounter-6",
+        "speaker": "dash",
+        "text": "That's definitely not Grid Fuel."
+      },
+      {
+        "id": "market-dash-encounter-7",
+        "speaker": "dash",
+        "text": "Somebody's taking their evening plans very seriously."
+      },
+      {
+        "id": "market-dash-encounter-8",
+        "speaker": "dash",
+        "text": "You seem rather pleased with yourself."
+      }
+    ],
+    "recorded": true
+  },
+  {
+    "speaker": "admin",
+    "stage": "social",
+    "lines": [
+      {
+        "id": "market-admin-social-1",
+        "speaker": "admin",
+        "text": "You've been shopping with Patch, haven't you?"
+      },
+      {
+        "id": "market-admin-social-2",
+        "speaker": "admin",
+        "text": "I sell equipment. Patch sells questionable decisions."
+      },
+      {
+        "id": "market-admin-social-3",
+        "speaker": "admin",
+        "text": "There's a reason some of that stuff isn't in my vending machines."
+      },
+      {
+        "id": "market-admin-social-4",
+        "speaker": "admin",
+        "text": "Just remember that more expensive doesn't always mean more sensible."
+      },
+      {
+        "id": "market-admin-social-5",
+        "speaker": "admin",
+        "text": "Whatever you've taken, don't make it my problem."
+      },
+      {
+        "id": "market-admin-social-6",
+        "speaker": "admin",
+        "text": "Patch knows his merchandise. I'll give him that."
+      }
+    ],
+    "recorded": true
+  },
+  {
+    "speaker": "iris",
+    "stage": "social",
+    "lines": [
+      {
+        "id": "market-iris-social-1",
+        "speaker": "iris",
+        "text": "Your behavior suggests an elevated energy level."
+      },
+      {
+        "id": "market-iris-social-2",
+        "speaker": "iris",
+        "text": "I detect a noticeable change in your demeanor."
+      },
+      {
+        "id": "market-iris-social-3",
+        "speaker": "iris",
+        "text": "Have you recently consumed one of Patch's products?"
+      },
+      {
+        "id": "market-iris-social-4",
+        "speaker": "iris",
+        "text": "You appear unusually interested in the ambient lighting."
+      },
+      {
+        "id": "market-iris-social-5",
+        "speaker": "iris",
+        "text": "Your enthusiasm exceeds your usual baseline."
+      },
+      {
+        "id": "market-iris-social-6",
+        "speaker": "iris",
+        "text": "I suspect your current mood is commercially assisted."
+      },
+      {
+        "id": "market-iris-social-7",
+        "speaker": "iris",
+        "text": "An interesting change in behavior. I shall refrain from further commentary."
+      }
+    ],
+    "recorded": true
+  },
+  {
+    "speaker": "dax",
+    "stage": "social",
+    "lines": [
+      {
+        "id": "market-dax-social-1",
+        "speaker": "dax",
+        "text": "Black-market enhancements? At least you're not buying the cheap stuff."
+      },
+      {
+        "id": "market-dax-social-2",
+        "speaker": "dax",
+        "text": "Patch sells some decent products. Some."
+      },
+      {
+        "id": "market-dax-social-3",
+        "speaker": "dax",
+        "text": "Extra stamina doesn't replace good judgment."
+      },
+      {
+        "id": "market-dax-social-4",
+        "speaker": "dax",
+        "text": "Looking unusually energetic. I hope there's a practical reason."
+      },
+      {
+        "id": "market-dax-social-5",
+        "speaker": "dax",
+        "text": "Ghost Grade? Apparently business is going well."
+      },
+      {
+        "id": "market-dax-social-6",
+        "speaker": "dax",
+        "text": "Performance enhancement is useful. Dependence on it isn't."
+      },
+      {
+        "id": "market-dax-social-7",
+        "speaker": "dax",
+        "text": "Try not to confuse confidence with competence."
+      }
+    ],
+    "recorded": true
+  },
+  {
     "speaker": "sable-volt",
     "stage": "social",
     "lines": [
@@ -32,6 +697,70 @@
         "id": "market-sable-volt-social-6",
         "speaker": "sable-volt",
         "text": "I think I prefer you when you're relaxed like this."
+      }
+    ],
+    "recorded": true
+  },
+  {
+    "speaker": "pixel",
+    "stage": "social",
+    "lines": [
+      {
+        "id": "market-pixel-social-1",
+        "speaker": "pixel",
+        "text": "Ooh, what did you take?"
+      },
+      {
+        "id": "market-pixel-social-2",
+        "speaker": "pixel",
+        "text": "You're definitely enjoying yourself."
+      },
+      {
+        "id": "market-pixel-social-3",
+        "speaker": "pixel",
+        "text": "Is that the premium stuff Patch sells?"
+      },
+      {
+        "id": "market-pixel-social-4",
+        "speaker": "pixel",
+        "text": "Neon, I think somebody's having a very good night."
+      },
+      {
+        "id": "market-pixel-social-5",
+        "speaker": "pixel",
+        "text": "I bet the arcade looks amazing right now."
+      }
+    ],
+    "recorded": true
+  },
+  {
+    "speaker": "neon",
+    "stage": "social",
+    "lines": [
+      {
+        "id": "market-neon-social-1",
+        "speaker": "neon",
+        "text": "Someone's running on premium fuel."
+      },
+      {
+        "id": "market-neon-social-2",
+        "speaker": "neon",
+        "text": "Patch strikes again."
+      },
+      {
+        "id": "market-neon-social-3",
+        "speaker": "neon",
+        "text": "You look ready for another round of Hotel Headshots."
+      },
+      {
+        "id": "market-neon-social-4",
+        "speaker": "neon",
+        "text": "Whatever that is, it certainly improved your mood."
+      },
+      {
+        "id": "market-neon-social-5",
+        "speaker": "neon",
+        "text": "Let me guess. Not from a vending machine."
       }
     ],
     "recorded": true

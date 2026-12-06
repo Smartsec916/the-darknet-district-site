@@ -43,7 +43,7 @@
   function availabilityFields(scope,r={},kiosk=false){
    const wrap=(k,title,val)=>field(k,title,val);
    return '<fieldset data-rule-owner="'+scope+'"><legend>'+ (scope==='vendor'?'Vendor settings':'Product availability')+'</legend>'+
-    wrap('opens','Opening hour',r.opens??0)+wrap('closes','Closing hour (same hour = all day)',r.closes??0)+
+    wrap('rotationDay','Weekly rotation day (0 = every day, 1 = Monday UTC)',r.rotationDay??0)+wrap('opens','Opening hour',r.opens??0)+wrap('closes','Closing hour (same hour = all day)',r.closes??0)+
     wrap('minRep','Minimum civilian reputation',r.minRep??-100).replace('min="0"','min="-100"')+wrap('mission','Required completed mission ID',r.mission||'')+
     (scope==='vendor'?'<label>Interface color <input type="color" data-field="color" value="'+esc(r.color||'#548c98')+'"></label>'+
     (kiosk?field('slot','Physical kiosk bay',r.slot||'',[['','Original bay'],...Object.entries(spec.kioskSlots).map(([id,s])=>[id,s.name])])+field('model','Kiosk cabinet',r.model||'',[['','Original scanner'],...Object.entries(spec.kioskModels).map(([id,m])=>[id,m.name])])+'<label>Screen light <input type="color" data-field="screen" value="'+esc(r.screen||'#68e0db')+'"></label>':'')+
@@ -116,7 +116,7 @@
     field('newId','New item ID','')+((s.section||'food')==='food'?'<label>Template <select data-example>'+options([['','Blank item'],...Object.entries(root.VoidConsumableStudio?.examples||{}).map(([id,v])=>[id,v[0]])],'')+'</select></label>':'')+button('new','Create item')+(it?button('duplicate','Duplicate selected'):'')+
     (it?(sectionOf(it.kind)==='food'||it.consumable?'<p><button data-effects type="button">Open Consumables Studio</button></p>':'')+'<details class="cs-card cs-properties" data-pane="properties"><summary><strong>▤  Item properties</strong><small>'+esc(it.name)+' · '+esc(it.status)+'</small></summary><fieldset><legend>'+esc(it.name)+' · '+esc(it.id)+'</legend>'+field('name','Name',it.name)+field('description','Description',it.description)+field('category','Category',it.category,cats)+field('subcategory','Subcategory',it.subcategory||'')+
      field('kind','Item type',it.kind,spec.kinds)+(it.kind==='keycard'?keycardFields(it):'')+(it.kind==='service'?serviceFields(it):'')+field('status','Availability',it.status,spec.statuses)+field('icon','Inventory icon',it.icon)+field('model','Game model path',it.model||'')+
-     field('image','Product image path',it.image||'')+field('purchaseSound','Purchase sound',it.purchaseSound||'')+field('useSound','Activation sound',it.useSound||'')+(sectionOf(it.kind)==='food'?field('loopSound','Active sound loop',it.loopSound||'')+field('expireSound','Expiration sound',it.expireSound||''):'')+field('price','Base price',it.price)+field('stack','Stack limit',it.stack)+field('weight','Weight',it.weight)+field('rarity','Rarity',it.rarity,spec.rarities)+field('registryId','Linked game item',it.registryId||'',[['','None'],...Object.entries(spec.registryItems)])+
+     field('image','Product image path',it.image||'')+field('purchaseSound','Purchase sound',it.purchaseSound||'')+field('useSound','Activation sound',it.useSound||'')+(sectionOf(it.kind)==='food'?field('loopSound','Active sound loop',it.loopSound||'')+field('expireSound','Expiration sound',it.expireSound||''):'')+field('price','Base price',it.price)+field('stack','Stack limit',it.stack)+field('weight','Weight',it.weight)+field('rarity','Rarity',it.rarity,spec.rarities.map(r=>[r,spec.gradeNames[r]]))+field('manufacturer','Manufacturer',it.manufacturer||'')+field('reaction','Noticeable status',it.reaction||'',spec.reactions.map(r=>[r,r||'Undetectable']))+field('encounterAware','Chance Encounter awareness',it.encounterAware?'yes':'no',[['no','Off'],['yes','On']])+field('registryId','Linked game item',it.registryId||'',[['','None'],...Object.entries(spec.registryItems)])+
      field('cooldown','Use cooldown (seconds)',it.cooldown||0)+field('animation','Use animation',it.animation||'none',spec.animations)+'</fieldset></details>'+
      '<details class="cs-card cs-vendors" data-pane="vendors"><summary><strong>⌖  Vendors and distribution</strong><small>'+where.length+' assigned</small></summary><p>'+esc(where.map(v=>v.name+' · '+v.location).join(', ')||'No vendors assigned')+'</p>'+assignments(it)+'</details>':'')+
     '<p>'+button('category','Add category')+button('save','Save draft')+button('publish','Publish draft')+button('reload','Reload saved draft')+'</p>'+
@@ -202,7 +202,7 @@
      else if(k==='every'||k==='amount')entry.restock[k]=el.valueAsNumber;
      else if(k)entry[k]=el.valueAsNumber;else return;
     }
-   }else if(k==='registryId'&&!el.value){delete it.registryId;}else if(k){it[k]=el.type==='number'?el.valueAsNumber:k==='model'?(el.value||null):el.value;}else return;
+   }else if(k==='registryId'&&!el.value){delete it.registryId;}else if(k==='encounterAware'){it[k]=el.value==='yes';}else if(k){it[k]=el.type==='number'?el.valueAsNumber:k==='model'?(el.value||null):el.value;}else return;
    mark();
    // Keep unrelated controls mounted while focus moves from a field to Save.
    if(el.matches('[data-assigned]')||k==='mode')draw();else host.querySelector('[role=status]').textContent=s.message;
