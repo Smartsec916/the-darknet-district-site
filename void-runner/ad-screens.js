@@ -239,8 +239,10 @@
  const VOICE_RANGE={wall:38,kiosk:20,mount:20,panel:12},HUM_RANGE={wall:16,kiosk:8,mount:8,panel:5};
  /* THE VOICES (the owner, 6 Dec 2026): out on the street one board is always heard, sometimes two, quieter the further away. voices[0] and voices[1] are two
  channels; a channel's .feed is the feed talking on it. VOICE_FLOOR is the level of the nearest board however far (nothing is silent while you are out in the city,
- only checkpoints, menus, conversations and the radio's Relay keep the street quiet, as the owner set before). SECOND_CHANCE: how often a second board joins in. */
- const VOICE_FLOOR=.06,SECOND_CHANCE=.4,SECOND_MIN=.03;
+ only checkpoints, menus, conversations, the radio's Relay and the NULL nightclub keep the street quiet, as the owner set before). */
+ const VOICE_FLOOR=.06,NEAR_M=6,WALK_MPS=.6,WALK_ON=.35,WALK_OFF=1.4;
+ /* (the owner, 7 Dec 2026) one board is ALWAYS heard on the street; right next to a board (NEAR_M metres, in front of it) only that one is heard; once you walk (WALK_MPS) a
+    second board joins it, the next nearest, and it leaves again a moment after you stop or reach a board. Each is panned to where its board is and louder the closer it is. */
  const audio={ctx:null,voice:null,voices:[],hums:[],level:0};
  function ensureAudio(){
   const A=root.VoidAudio,vb=A?.bus?.('voice'),ab=A?.bus?.('ambient');if(!vb||!ab||!A.settings?.enabled)return null;
@@ -314,7 +316,7 @@
     dropped(name,pos), mat(key,hex,opts), glowMat(key,hex,level), textures, owned}. Returns {wall(w,p,ry), kiosk(p,ry), mount(p,ry) (a street-level screen flat on a wall), extras(), tick(dt), dispose(), ...}.
     wall() and kiosk() return false where no screen may stand (the location table), so the caller leaves the wall bare. */
  function street(env){
-  const {B,scene,quality,quarter}=env,tier=TIER[quality]||TIER.medium,feeds=new Map(),counts={},spots=[];let drawTimer=0,audioTimer=0,turn=0,clock=0,disposed=false,lead=null,secondOn=false,secondT=0;
+  const {B,scene,quality,quarter}=env,tier=TIER[quality]||TIER.medium,feeds=new Map(),counts={},spots=[];let drawTimer=0,audioTimer=0,turn=0,clock=0,disposed=false,lead=null,secondOn=false,walkT=0,stillT=0,prevX=null,prevZ=null;
   const caseM=env.mat('adscreen-case','#0c0d11',{rough:.42,metal:.85}),trimM=env.mat('adscreen-trim','#2a2d33',{rough:.35,metal:.9}),lampM=env.glowMat('adscreen-lamp','#dfe9ff',.9),ledM=env.glowMat('adscreen-led','#ff2b2b',1.2);
   const glows={oldtown:env.glowMat('adscreen-glow-oldtown','#ff3fb4',1),port:env.glowMat('adscreen-glow-port','#ffb347',1),avenue:env.glowMat('adscreen-glow-avenue','#38e8ff',1),corporate:env.glowMat('adscreen-glow-corporate','#e8f0ff',.8)};
   const surface=(s,zone)=>s==='case'?caseM:s==='trim'?trimM:s==='lamp'?lampM:s==='led'?ledM:glows[zone]||glows.avenue;
@@ -349,18 +351,22 @@
    audioTimer-=dt;
    if(audioTimer<=0){audioTimer=.1;const near=[],bests=new Map();
     const yaw=root.VoidAudio?.cameraYaw?.(me?.yaw)??me?.yaw??0;
-    secondT-=.1;if(secondT<=0){secondOn=Math.random()<SECOND_CHANCE;secondT=8+Math.random()*12;}
+    // walking: how long the listener has been moving (a jump of more than 30 m/s is a teleport, not a step)
+    {const sp=me&&prevX!==null?Math.hypot(me.x-prevX,me.z-prevZ)/.1:0;prevX=me?me.x:null;prevZ=me?me.z:null;if(sp>WALK_MPS&&sp<30){walkT+=.1;stillT=0;}else{stillT+=.1;walkT=0;}}
     // only a board with something recorded to say can lead (a leaderboard slide or an unrecorded line is silent), so a voice is always heard when any board can speak
     const canSay=new Map();for(const f of feeds.values())canSay.set(f,!!f.slide&&f.slide.kind!=='board'&&f.slide.lines.some(l=>l.say&&root.VoidVoiceClips?.has?.(f.slide.speaker,l.say)));
     if(me)for(const s of spots){const dx=s.x-me.x,dz=s.z-me.z,front=-(dx*s.nx+dz*s.nz)>-.5?1:.45,v=heard(dx,dz,yaw,VOICE_RANGE[s.kind]);s.level=v.level*front;s.dist=Math.hypot(dx,dz);s.heard=Math.max(s.level,VOICE_FLOOR*front);s.pan=v.level>0?v.pan:heard(dx,dz,yaw,1e6).pan;
      if(D.ZONES[s.zone].speaks&&canSay.get(s.feed)){const b=bests.get(s.feed);if(!b||s.heard>b.heard||(s.heard===b.heard&&s.dist<b.dist))bests.set(s.feed,s);}const h=heard(dx,dz,yaw,HUM_RANGE[s.kind]);if(h.level>0)near.push({s,level:h.level,pan:h.pan});}
     const rank=[...bests.values()].sort((a,b)=>b.heard-a.heard||a.dist-b.dist),V=audio.voices;
-    lead=loud>0&&rank[0]?rank[0]:null;const second=loud>0&&secondOn&&rank[1]&&rank[1].level>SECOND_MIN?rank[1]:null;
+    lead=loud>0&&rank[0]?rank[0]:null;const nearOne=!!lead&&lead.dist<NEAR_M&&lead.level>0;
+    if(walkT>=WALK_ON)secondOn=true;else if(stillT>=WALK_OFF)secondOn=false;
+    const second=loud>0&&secondOn&&!nearOne&&rank[1]?rank[1]:null;
     for(const f of feeds.values())f.allow=lead&&lead.feed===f?[V[0],V[1]]:second&&second.feed===f?[V[1],V[0]]:null;
     if(au){
      // a channel's level follows the board talking on it (or the leader while it is between lines): nearer is louder
-     V.forEach((v,i)=>{const sp=v.feed?bests.get(v.feed):i===0?lead:null,target=sp&&loud>0?Math.min(1,sp.heard*1.5)*loud:0;v.level=target;v.gain.gain.setTargetAtTime(target,au.ctx.currentTime,.12);if(sp){v.x=sp.x;v.z=sp.z;v.panTo=sp.pan;if(v.pan)v.pan.pan.setTargetAtTime(sp.pan,au.ctx.currentTime,.1);}});
+     V.forEach((v,i)=>{const sp=v.feed?bests.get(v.feed):i===0?lead:null,off=i===1&&!(second&&(!v.feed||second.feed===v.feed)),target=sp&&loud>0&&!off?Math.min(1,sp.heard*1.5)*loud:0;v.level=target;v.gain.gain.setTargetAtTime(target,au.ctx.currentTime,.12);if(sp){v.x=sp.x;v.z=sp.z;v.panTo=sp.pan;if(v.pan)v.pan.pan.setTargetAtTime(sp.pan,au.ctx.currentTime,.1);}});
      if(loud<=0)for(const v of V)if(v.feed)stopClip(v.feed);
+     {const v=V[1];if(v&&v.feed&&(!second||second.feed!==v.feed)&&v.gain.gain.value<.015)stopClip(v.feed);}
      // the nearest two screens hum
      near.sort((a,b)=>b.level-a.level);const want=loud>0?near.slice(0,2):[];
      for(let i=0;i<2;i++){const n=want[i];let h=audio.hums[i];if(!n){if(h&&h.level){h.level=0;h.gain.gain.setTargetAtTime(0,au.ctx.currentTime,.3);h.spot=null;}continue;}
