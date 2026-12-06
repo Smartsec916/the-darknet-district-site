@@ -5003,5 +5003,449 @@
   "textHash": "12d085eac808",
   "generatedAt": "2026-12-01",
   "runtime": "kokoro-onnx 0.6.1 / onnxruntime 1.31.0"
+ },
+ "ad-reader-bright-18a052e4f6": {
+  "configHash": "3f1fc8b2732d",
+  "textHash": "a64d326a6190",
+  "generatedAt": "2026-12-06",
+  "runtime": "kokoro-onnx 0.6.1 / onnxruntime 1.31.0"
+ },
+ "ad-reader-bright-9f2a4bbcbe": {
+  "configHash": "3f1fc8b2732d",
+  "textHash": "793572ddb9b5",
+  "generatedAt": "2026-12-06",
+  "runtime": "kokoro-onnx 0.6.1 / onnxruntime 1.31.0"
+ },
+ "ad-reader-bright-d4b182a634": {
+  "configHash": "3f1fc8b2732d",
+  "textHash": "f156cdd3097a",
+  "generatedAt": "2026-12-06",
+  "runtime": "kokoro-onnx 0.6.1 / onnxruntime 1.31.0"
+ },
+ "ad-reader-bright-ddeaa36f54": {
+  "configHash": "3f1fc8b2732d",
+  "textHash": "d38b73f1b50d",
+  "generatedAt": "2026-12-06",
+  "runtime": "kokoro-onnx 0.6.1 / onnxruntime 1.31.0"
+ },
+ "ad-reader-bright-e3dca26397": {
+  "configHash": "3f1fc8b2732d",
+  "textHash": "f2e92b60c3c6",
+  "generatedAt": "2026-12-06",
+  "runtime": "kokoro-onnx 0.6.1 / onnxruntime 1.31.0"
+ },
+ "ad-reader-bright-e7276e1eb5": {
+  "configHash": "3f1fc8b2732d",
+  "textHash": "6f02c6dd7adf",
+  "generatedAt": "2026-12-06",
+  "runtime": "kokoro-onnx 0.6.1 / onnxruntime 1.31.0"
+ },
+ "ad-reader-deep-42e9255175": {
+  "configHash": "096a787ba14e",
+  "textHash": "8e79eabb3b6c",
+  "generatedAt": "2026-12-06",
+  "runtime": "kokoro-onnx 0.6.1 / onnxruntime 1.31.0"
+ },
+ "ad-reader-deep-69589d2552": {
+  "configHash": "096a787ba14e",
+  "textHash": "1627e32dfb48",
+  "generatedAt": "2026-12-06",
+  "runtime": "kokoro-onnx 0.6.1 / onnxruntime 1.31.0"
+ },
+ "ad-reader-deep-6bbf5a6012": {
+  "configHash": "096a787ba14e",
+  "textHash": "047a747ea61c",
+  "generatedAt": "2026-12-06",
+  "runtime": "kokoro-onnx 0.6.1 / onnxruntime 1.31.0"
+ },
+ "ad-reader-deep-6c30404ec8": {
+  "configHash": "096a787ba14e",
+  "textHash": "2eae0c693b21",
+  "generatedAt": "2026-12-06",
+  "runtime": "kokoro-onnx 0.6.1 / onnxruntime 1.31.0"
+ },
+ "ad-reader-deep-7754da1470": {
+  "configHash": "096a787ba14e",
+  "textHash": "e71e2f446709",
+  "generatedAt": "2026-12-06",
+  "runtime": "kokoro-onnx 0.6.1 / onnxruntime 1.31.0"
+ },
+ "ad-reader-deep-adb314fce9": {
+  "configHash": "096a787ba14e",
+  "textHash": "070de72855d2",
+  "generatedAt": "2026-12-06",
+  "runtime": "kokoro-onnx 0.6.1 / onnxruntime 1.31.0"
+ },
+ "ad-reader-deep-d77a0710dd": {
+  "configHash": "096a787ba14e",
+  "textHash": "3596daf4dad9",
+  "generatedAt": "2026-12-06",
+  "runtime": "kokoro-onnx 0.6.1 / onnxruntime 1.31.0"
+ },
+ "ad-reader-deep-e9da51e61a": {
+  "configHash": "096a787ba14e",
+  "textHash": "8faa554df0fa",
+  "generatedAt": "2026-12-06",
+  "runtime": "kokoro-onnx 0.6.1 / onnxruntime 1.31.0"
+ },
+ "ad-reader-hype-0ef929883b": {
+  "configHash": "7241cad3e78e",
+  "textHash": "b36e0fb58fb3",
+  "generatedAt": "2026-12-06",
+  "runtime": "kokoro-onnx 0.6.1 / onnxruntime 1.31.0"
+ },
+ "ad-reader-hype-192fe0d2dc": {
+  "configHash": "7241cad3e78e",
+  "textHash": "6f4a7d45a34b",
+  "generatedAt": "2026-12-06",
+  "runtime": "kokoro-onnx 0.6.1 / onnxruntime 1.31.0"
+ },
+ "ad-reader-hype-27c8d0aea5": {
+  "configHash": "7241cad3e78e",
+  "textHash": "e51ead113091",
+  "generatedAt": "2026-12-06",
+  "runtime": "kokoro-onnx 0.6.1 / onnxruntime 1.31.0"
+ },
+ "ad-reader-hype-36b405e097": {
+  "configHash": "7241cad3e78e",
+  "textHash": "2fbd831ebfdc",
+  "generatedAt": "2026-12-06",
+  "runtime": "kokoro-onnx 0.6.1 / onnxruntime 1.31.0"
+ },
+ "ad-reader-hype-391af14414": {
+  "configHash": "7241cad3e78e",
+  "textHash": "0be14541ef94",
+  "generatedAt": "2026-12-06",
+  "runtime": "kokoro-onnx 0.6.1 / onnxruntime 1.31.0"
+ },
+ "ad-reader-hype-5fef9315ee": {
+  "configHash": "7241cad3e78e",
+  "textHash": "b56ffc430dc3",
+  "generatedAt": "2026-12-06",
+  "runtime": "kokoro-onnx 0.6.1 / onnxruntime 1.31.0"
+ },
+ "ad-reader-hype-61754fe99a": {
+  "configHash": "7241cad3e78e",
+  "textHash": "0c0e426068e4",
+  "generatedAt": "2026-12-06",
+  "runtime": "kokoro-onnx 0.6.1 / onnxruntime 1.31.0"
+ },
+ "ad-reader-hype-76564971ba": {
+  "configHash": "7241cad3e78e",
+  "textHash": "13d150a8a5c5",
+  "generatedAt": "2026-12-06",
+  "runtime": "kokoro-onnx 0.6.1 / onnxruntime 1.31.0"
+ },
+ "ad-reader-hype-79d08b957c": {
+  "configHash": "7241cad3e78e",
+  "textHash": "4257be42af34",
+  "generatedAt": "2026-12-06",
+  "runtime": "kokoro-onnx 0.6.1 / onnxruntime 1.31.0"
+ },
+ "ad-reader-hype-83adfb6d3a": {
+  "configHash": "7241cad3e78e",
+  "textHash": "b0e73925f323",
+  "generatedAt": "2026-12-06",
+  "runtime": "kokoro-onnx 0.6.1 / onnxruntime 1.31.0"
+ },
+ "ad-reader-hype-9c1954d563": {
+  "configHash": "7241cad3e78e",
+  "textHash": "82b4779b18f7",
+  "generatedAt": "2026-12-06",
+  "runtime": "kokoro-onnx 0.6.1 / onnxruntime 1.31.0"
+ },
+ "ad-reader-hype-b24b37c896": {
+  "configHash": "7241cad3e78e",
+  "textHash": "9f30121d4b73",
+  "generatedAt": "2026-12-06",
+  "runtime": "kokoro-onnx 0.6.1 / onnxruntime 1.31.0"
+ },
+ "ad-reader-hype-c644ab2c4d": {
+  "configHash": "7241cad3e78e",
+  "textHash": "7233d4e2eaac",
+  "generatedAt": "2026-12-06",
+  "runtime": "kokoro-onnx 0.6.1 / onnxruntime 1.31.0"
+ },
+ "ad-reader-hype-c8cb75019e": {
+  "configHash": "7241cad3e78e",
+  "textHash": "33ab56a85ea2",
+  "generatedAt": "2026-12-06",
+  "runtime": "kokoro-onnx 0.6.1 / onnxruntime 1.31.0"
+ },
+ "ad-reader-hype-ef4ce3a3d2": {
+  "configHash": "7241cad3e78e",
+  "textHash": "d87e31dd855b",
+  "generatedAt": "2026-12-06",
+  "runtime": "kokoro-onnx 0.6.1 / onnxruntime 1.31.0"
+ },
+ "ad-reader-poised-3015757b45": {
+  "configHash": "a2370a585dd3",
+  "textHash": "f092b2ad8056",
+  "generatedAt": "2026-12-06",
+  "runtime": "kokoro-onnx 0.6.1 / onnxruntime 1.31.0"
+ },
+ "ad-reader-poised-3ec35a0fd3": {
+  "configHash": "a2370a585dd3",
+  "textHash": "016976d81393",
+  "generatedAt": "2026-12-06",
+  "runtime": "kokoro-onnx 0.6.1 / onnxruntime 1.31.0"
+ },
+ "ad-reader-poised-4e639cf3e1": {
+  "configHash": "a2370a585dd3",
+  "textHash": "b05f55e79c78",
+  "generatedAt": "2026-12-06",
+  "runtime": "kokoro-onnx 0.6.1 / onnxruntime 1.31.0"
+ },
+ "ad-reader-poised-75fefec45c": {
+  "configHash": "a2370a585dd3",
+  "textHash": "f4679d6f011e",
+  "generatedAt": "2026-12-06",
+  "runtime": "kokoro-onnx 0.6.1 / onnxruntime 1.31.0"
+ },
+ "ad-reader-poised-95a5024468": {
+  "configHash": "a2370a585dd3",
+  "textHash": "0ce8c60bac19",
+  "generatedAt": "2026-12-06",
+  "runtime": "kokoro-onnx 0.6.1 / onnxruntime 1.31.0"
+ },
+ "ad-reader-poised-b2945213ec": {
+  "configHash": "a2370a585dd3",
+  "textHash": "ff524d03475b",
+  "generatedAt": "2026-12-06",
+  "runtime": "kokoro-onnx 0.6.1 / onnxruntime 1.31.0"
+ },
+ "ad-reader-polished-2a10fe228d": {
+  "configHash": "7d1173427df0",
+  "textHash": "51d6abe367c6",
+  "generatedAt": "2026-12-06",
+  "runtime": "kokoro-onnx 0.6.1 / onnxruntime 1.31.0"
+ },
+ "ad-reader-polished-8f99c9138b": {
+  "configHash": "7d1173427df0",
+  "textHash": "eef143c729a1",
+  "generatedAt": "2026-12-06",
+  "runtime": "kokoro-onnx 0.6.1 / onnxruntime 1.31.0"
+ },
+ "ad-reader-polished-9153460232": {
+  "configHash": "7d1173427df0",
+  "textHash": "9a31cd1fd13c",
+  "generatedAt": "2026-12-06",
+  "runtime": "kokoro-onnx 0.6.1 / onnxruntime 1.31.0"
+ },
+ "ad-reader-polished-a74b57561f": {
+  "configHash": "7d1173427df0",
+  "textHash": "1bd1f53722e2",
+  "generatedAt": "2026-12-06",
+  "runtime": "kokoro-onnx 0.6.1 / onnxruntime 1.31.0"
+ },
+ "ad-reader-polished-b827ef384e": {
+  "configHash": "7d1173427df0",
+  "textHash": "98173a6c4c8d",
+  "generatedAt": "2026-12-06",
+  "runtime": "kokoro-onnx 0.6.1 / onnxruntime 1.31.0"
+ },
+ "ad-reader-polished-cc360fe1f5": {
+  "configHash": "7d1173427df0",
+  "textHash": "cb8ab8a67bce",
+  "generatedAt": "2026-12-06",
+  "runtime": "kokoro-onnx 0.6.1 / onnxruntime 1.31.0"
+ },
+ "ad-reader-warm-03118ef424": {
+  "configHash": "ea10b20945e6",
+  "textHash": "c13d17092aec",
+  "generatedAt": "2026-12-06",
+  "runtime": "kokoro-onnx 0.6.1 / onnxruntime 1.31.0"
+ },
+ "ad-reader-warm-1c2e44c4c6": {
+  "configHash": "ea10b20945e6",
+  "textHash": "e1be3b454820",
+  "generatedAt": "2026-12-06",
+  "runtime": "kokoro-onnx 0.6.1 / onnxruntime 1.31.0"
+ },
+ "ad-reader-warm-25b0496a7d": {
+  "configHash": "ea10b20945e6",
+  "textHash": "4ce1be52ebde",
+  "generatedAt": "2026-12-06",
+  "runtime": "kokoro-onnx 0.6.1 / onnxruntime 1.31.0"
+ },
+ "ad-reader-warm-4b8a44481d": {
+  "configHash": "ea10b20945e6",
+  "textHash": "a740dbd07769",
+  "generatedAt": "2026-12-06",
+  "runtime": "kokoro-onnx 0.6.1 / onnxruntime 1.31.0"
+ },
+ "ad-reader-warm-6236655c3d": {
+  "configHash": "ea10b20945e6",
+  "textHash": "1efebf731381",
+  "generatedAt": "2026-12-06",
+  "runtime": "kokoro-onnx 0.6.1 / onnxruntime 1.31.0"
+ },
+ "ad-reader-warm-963ff055af": {
+  "configHash": "ea10b20945e6",
+  "textHash": "5b9183e1c5a9",
+  "generatedAt": "2026-12-06",
+  "runtime": "kokoro-onnx 0.6.1 / onnxruntime 1.31.0"
+ },
+ "ad-reader-warm-97b2a780f8": {
+  "configHash": "ea10b20945e6",
+  "textHash": "85a3435dcc42",
+  "generatedAt": "2026-12-06",
+  "runtime": "kokoro-onnx 0.6.1 / onnxruntime 1.31.0"
+ },
+ "commercial-announcer-29c5b88e33": {
+  "configHash": "609df98b25bc",
+  "textHash": "5faa3d806328",
+  "generatedAt": "2026-12-06",
+  "runtime": "kokoro-onnx 0.6.1 / onnxruntime 1.31.0"
+ },
+ "commercial-announcer-55e9dad532": {
+  "configHash": "609df98b25bc",
+  "textHash": "7f12d7d30594",
+  "generatedAt": "2026-12-06",
+  "runtime": "kokoro-onnx 0.6.1 / onnxruntime 1.31.0"
+ },
+ "commercial-announcer-ae946c6712": {
+  "configHash": "609df98b25bc",
+  "textHash": "70b9b40067a7",
+  "generatedAt": "2026-12-06",
+  "runtime": "kokoro-onnx 0.6.1 / onnxruntime 1.31.0"
+ },
+ "commercial-announcer-d078c26ef9": {
+  "configHash": "609df98b25bc",
+  "textHash": "b8782976a310",
+  "generatedAt": "2026-12-06",
+  "runtime": "kokoro-onnx 0.6.1 / onnxruntime 1.31.0"
+ },
+ "government-announcer-570935749a": {
+  "configHash": "59e45f8d27f9",
+  "textHash": "11456b2496d1",
+  "generatedAt": "2026-12-06",
+  "runtime": "kokoro-onnx 0.6.1 / onnxruntime 1.31.0"
+ },
+ "government-announcer-779828dbc0": {
+  "configHash": "59e45f8d27f9",
+  "textHash": "3644b83c7fc8",
+  "generatedAt": "2026-12-06",
+  "runtime": "kokoro-onnx 0.6.1 / onnxruntime 1.31.0"
+ },
+ "government-announcer-e781fca25e": {
+  "configHash": "59e45f8d27f9",
+  "textHash": "2b7efde6fdc6",
+  "generatedAt": "2026-12-06",
+  "runtime": "kokoro-onnx 0.6.1 / onnxruntime 1.31.0"
+ },
+ "news-anchor-1ca1ae22a9": {
+  "configHash": "0e8d4d8591ad",
+  "textHash": "044dd76c2f8d",
+  "generatedAt": "2026-12-06",
+  "runtime": "kokoro-onnx 0.6.1 / onnxruntime 1.31.0"
+ },
+ "news-anchor-6ec38ee89f": {
+  "configHash": "0e8d4d8591ad",
+  "textHash": "d4f7d20eeea2",
+  "generatedAt": "2026-12-06",
+  "runtime": "kokoro-onnx 0.6.1 / onnxruntime 1.31.0"
+ },
+ "news-anchor-89d44b7dc3": {
+  "configHash": "0e8d4d8591ad",
+  "textHash": "8e89b317bc2b",
+  "generatedAt": "2026-12-06",
+  "runtime": "kokoro-onnx 0.6.1 / onnxruntime 1.31.0"
+ },
+ "news-anchor-af03f987c4": {
+  "configHash": "0e8d4d8591ad",
+  "textHash": "25a225bf4cb4",
+  "generatedAt": "2026-12-06",
+  "runtime": "kokoro-onnx 0.6.1 / onnxruntime 1.31.0"
+ },
+ "warflying-host-092be256c0": {
+  "configHash": "dba1b040ba69",
+  "textHash": "00fa0174eda4",
+  "generatedAt": "2026-12-06",
+  "runtime": "kokoro-onnx 0.6.1 / onnxruntime 1.31.0"
+ },
+ "warflying-host-2a5f6c001b": {
+  "configHash": "dba1b040ba69",
+  "textHash": "bcca7629b735",
+  "generatedAt": "2026-12-06",
+  "runtime": "kokoro-onnx 0.6.1 / onnxruntime 1.31.0"
+ },
+ "warflying-host-48436b89f2": {
+  "configHash": "dba1b040ba69",
+  "textHash": "f13deaf150ec",
+  "generatedAt": "2026-12-06",
+  "runtime": "kokoro-onnx 0.6.1 / onnxruntime 1.31.0"
+ },
+ "warflying-host-73a1644561": {
+  "configHash": "dba1b040ba69",
+  "textHash": "4229b429ff0c",
+  "generatedAt": "2026-12-06",
+  "runtime": "kokoro-onnx 0.6.1 / onnxruntime 1.31.0"
+ },
+ "warflying-host-8561c4cdc9": {
+  "configHash": "dba1b040ba69",
+  "textHash": "d80db38b926d",
+  "generatedAt": "2026-12-06",
+  "runtime": "kokoro-onnx 0.6.1 / onnxruntime 1.31.0"
+ },
+ "warflying-host-8ccf6be987": {
+  "configHash": "dba1b040ba69",
+  "textHash": "6ca06f9a7e3f",
+  "generatedAt": "2026-12-06",
+  "runtime": "kokoro-onnx 0.6.1 / onnxruntime 1.31.0"
+ },
+ "warflying-host-9123728e1c": {
+  "configHash": "dba1b040ba69",
+  "textHash": "bad96517a7c5",
+  "generatedAt": "2026-12-06",
+  "runtime": "kokoro-onnx 0.6.1 / onnxruntime 1.31.0"
+ },
+ "warflying-host-ab7e13c0ae": {
+  "configHash": "dba1b040ba69",
+  "textHash": "19b77f5a5fa9",
+  "generatedAt": "2026-12-06",
+  "runtime": "kokoro-onnx 0.6.1 / onnxruntime 1.31.0"
+ },
+ "warflying-host-b510b151b1": {
+  "configHash": "dba1b040ba69",
+  "textHash": "0c374960aee3",
+  "generatedAt": "2026-12-06",
+  "runtime": "kokoro-onnx 0.6.1 / onnxruntime 1.31.0"
+ },
+ "warflying-host-bf60535fa8": {
+  "configHash": "dba1b040ba69",
+  "textHash": "b49cf18fe047",
+  "generatedAt": "2026-12-06",
+  "runtime": "kokoro-onnx 0.6.1 / onnxruntime 1.31.0"
+ },
+ "warflying-host-c553976c77": {
+  "configHash": "dba1b040ba69",
+  "textHash": "35c150d6563a",
+  "generatedAt": "2026-12-06",
+  "runtime": "kokoro-onnx 0.6.1 / onnxruntime 1.31.0"
+ },
+ "warflying-host-d034b20ac6": {
+  "configHash": "dba1b040ba69",
+  "textHash": "36fb174fc8e6",
+  "generatedAt": "2026-12-06",
+  "runtime": "kokoro-onnx 0.6.1 / onnxruntime 1.31.0"
+ },
+ "warflying-host-d0737d6e1d": {
+  "configHash": "dba1b040ba69",
+  "textHash": "3bdbfc6383ed",
+  "generatedAt": "2026-12-06",
+  "runtime": "kokoro-onnx 0.6.1 / onnxruntime 1.31.0"
+ },
+ "warflying-host-dc2fd86cd9": {
+  "configHash": "dba1b040ba69",
+  "textHash": "c794bcb9dd71",
+  "generatedAt": "2026-12-06",
+  "runtime": "kokoro-onnx 0.6.1 / onnxruntime 1.31.0"
+ },
+ "warflying-host-e82aed0dff": {
+  "configHash": "dba1b040ba69",
+  "textHash": "108aaa9bd101",
+  "generatedAt": "2026-12-06",
+  "runtime": "kokoro-onnx 0.6.1 / onnxruntime 1.31.0"
  }
 }

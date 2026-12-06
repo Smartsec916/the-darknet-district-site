@@ -124,3 +124,12 @@ Plainly: the screens cost nothing extra to draw on Main Street and the Avenue (s
 - **A player's name on the board** is their account handle (or YOU). It is not filtered beyond what the account system already allows.
 - **Corporate District and Temple** got nothing new. If the Corporate District should have its own propaganda screens later, the `corporate` zone's programme can be reused there.
 
+
+## 6 Dec 2026: different words and voices on every board (build `2026-12-06-ad-boards-1`)
+
+The owner: the advertisement boards "should have different scrolling text and voices".
+- **Text:** each board now runs its own programme (`TIER.feeds` in `ad-screens.js`: Low 6, Medium 12, High 16 per area; before, every board in an area shared one of two). Boards start at different points. Repaints are capped by `TIER.paints` a second over the boards in view, so the cost stays flat.
+- **Voices:** a category lists its `speakers` in `ad-screens-data.js`; `reader(ad)` gives each ad one of them in turn. Seven new provisional Kokoro readers (`ad-reader-*`, `government-announcer`) are in `npc-voice-registry.json`; the owner picks or changes them by ear in the audition tool.
+- **Recorded:** `RECORD.ads` is now on. All 74 brand, announcement and WarFlying lines were rendered offline with Kokoro (free, under 1 MB). `speak` (see `speakText`) only changes how the engine reads a line (no trademark sign, "dot E X E"); the words shown are the owner's, unchanged. The board handles are still not recorded (`RECORD.board` false).
+- `node tools/audio/extract-lines.cjs --only ad-screens-data.js` adds just these lines; a full run still drops older entries (see the audition doc).
+- Restrictions added/removed: none. Not heard by ear here (software machine).

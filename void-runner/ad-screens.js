@@ -268,7 +268,11 @@
  }
 
  // ---------------------------------------------------------------- feeds
- const TIER={low:{feeds:1,fps:6,res:[384,576]},medium:{feeds:2,fps:10,res:[512,768]},high:{feeds:2,fps:12,res:[512,768]},ultra:{feeds:2,fps:12,res:[512,768]}};
+ /* feeds: the most programmes one area runs. Every board has its own (the owner, 6 Dec 2026: the boards "should have different scrolling text"), so no two
+    boards of a street show the same words at once; only past this many do boards share one, and then they are that many boards apart.
+    fps: how often one board's picture is redrawn. paints: the most pictures redrawn a second over all the boards in view (they take turns), so a street
+    full of boards costs no more to repaint than this. */
+ const TIER={low:{feeds:6,fps:6,paints:12,res:[384,576]},medium:{feeds:12,fps:10,paints:30,res:[512,768]},high:{feeds:16,fps:12,paints:40,res:[512,768]},ultra:{feeds:16,fps:12,paints:40,res:[512,768]}};
  const DRAW_RANGE={wall:110,kiosk:48,mount:60,panel:26};
  const relayContent=()=>root.VoidRelayRadio?.content||{segments:[]};
  const standings=()=>{try{return root.VoidWarFlyingScanner?.standings?.()||root.VoidWarFlyingBoard.standings(0,'YOU');}catch{return root.VoidWarFlyingBoard.standings(0,'YOU');}};
@@ -306,10 +310,10 @@
   const glows={oldtown:env.glowMat('adscreen-glow-oldtown','#ff3fb4',1),port:env.glowMat('adscreen-glow-port','#ffb347',1),avenue:env.glowMat('adscreen-glow-avenue','#38e8ff',1),corporate:env.glowMat('adscreen-glow-corporate','#e8f0ff',.8)};
   const surface=(s,zone)=>s==='case'?caseM:s==='trim'?trimM:s==='lamp'?lampM:s==='led'?ledM:glows[zone]||glows.avenue;
   function feedFor(zone){
-   const n=counts[zone]=(counts[zone]||0)+1,k=(n-1)%(zone==='corporate'?1:tier.feeds),id=zone+'-'+'ab'[k];if(feeds.has(id))return feeds.get(id);
+   const n=counts[zone]=(counts[zone]||0)+1,k=(n-1)%tier.feeds,id=zone+'-'+'abcdefghijklmnopqrstuvwxyz'[k];if(feeds.has(id))return feeds.get(id);
    const f=createFeed(id,zone,k+1),[W,H]=tier.res;f.res=[W,H];f.texture=new B.DynamicTexture('adscreen-'+id,{width:W,height:H},scene,true);env.textures.push(f.texture);
    const m=new B.StandardMaterial('adscreen-'+id,scene);m.diffuseColor=B.Color3.Black();m.specularColor=B.Color3.Black();m.emissiveTexture=f.texture;m.disableLighting=true;env.owned.push(m);f.material=m;
-   f.offset=k*3.1;nextLine(f,false);paintFeed(f);feeds.set(id,f);return f;
+   f.offset=k*3.1;nextLine(f,false);f.lineT=k*1.3%Math.max(1,f.dur-1);paintFeed(f);feeds.set(id,f);return f;
   }
   function paintFeed(f){if(!f.slide||f.i<0)return;const line=f.slide.lines[f.i],p=f.clip?f.clip.progress||0:f.said?1:f.lineT/Math.max(.5,line.hold*.82);
    paint(f.texture.getContext(),f.res[0],f.res[1],f.slide,{t:clock+f.offset,slideT:f.slideT,i:f.i,p:clamp(p),lineT:f.lineT});f.texture.update();f.frames=(f.frames||0)+1;}
@@ -355,9 +359,10 @@
      if(f.fresh){f.fresh=false;if(au&&loud>0){const s=f.spots.reduce((a,x)=>(x.level||0)>(a?.level||0)?x:a,null);if(s&&s.level>.01&&(lead?.feed===f||!lead))chime(f.slide.look,s.level*loud,s.pan||0);}}
      f.dirty=true;}}
    // the pictures: one feed per frame slot, only where somebody can see it
-   drawTimer-=dt;if(drawTimer>0)return;drawTimer=1/tier.fps/Math.max(1,feeds.size);
-   const cam=scene.activeCamera;if(!cam)return;const cp=cam.globalPosition||cam.position,fw=cam.getForwardRay?cam.getForwardRay(1).direction:{x:0,z:1},list=[...feeds.values()],f=list[turn++%list.length];
-   if(f.spots.some(s=>seen(s,cp,fw.x,fw.z)))paintFeed(f);
+   drawTimer-=dt;if(drawTimer>0)return;
+   const cam=scene.activeCamera;if(!cam){drawTimer=.2;return;}const cp=cam.globalPosition||cam.position,fw=cam.getForwardRay?cam.getForwardRay(1).direction:{x:0,z:1},list=[];
+   for(const f of feeds.values())if(f.spots.some(s=>seen(s,cp,fw.x,fw.z)))list.push(f);
+   if(!list.length){drawTimer=.2;return;}drawTimer=Math.max(1/tier.paints,1/tier.fps/list.length);paintFeed(list[turn++%list.length]);
   }
   function dispose(){disposed=true;for(const f of feeds.values())stopClip(f);for(const h of audio.hums){if(!h)continue;try{h.gain.gain.value=0;for(const o of h.nodes)o.stop();h.gain.disconnect();h.pan?.disconnect();}catch{}}audio.hums=[];if(audio.voice)try{audio.voice.gain.gain.value=0;}catch{}feeds.clear();spots.length=0;lead=null;if(api.current===handle)api.current=null;}
   const handle={wall,kiosk,mount,extras,tick,dispose,quarter,get feeds(){return [...feeds.values()];},get spots(){return spots;},get lead(){return lead;},

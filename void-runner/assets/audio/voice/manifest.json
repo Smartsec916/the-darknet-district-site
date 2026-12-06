@@ -124,6 +124,34 @@
   "sable-volt": {
    "voice": "af_jessica",
    "status": "provisional"
+  },
+  "ad-reader-bright": {
+   "voice": "af_jessica:0.5+af_kore:0.5",
+   "status": "provisional"
+  },
+  "ad-reader-deep": {
+   "voice": "am_onyx:0.5+am_fenrir:0.5",
+   "status": "provisional"
+  },
+  "ad-reader-hype": {
+   "voice": "am_puck:0.5+am_liam:0.5",
+   "status": "provisional"
+  },
+  "ad-reader-poised": {
+   "voice": "bf_alice:0.5+bf_lily:0.5",
+   "status": "provisional"
+  },
+  "ad-reader-polished": {
+   "voice": "bm_lewis:0.5+bm_george:0.5",
+   "status": "provisional"
+  },
+  "ad-reader-warm": {
+   "voice": "af_bella:0.5+af_nicole:0.5",
+   "status": "provisional"
+  },
+  "government-announcer": {
+   "voice": "bm_daniel:0.6+am_michael:0.4",
+   "status": "provisional"
   }
  },
  "lines": {
@@ -5684,6 +5712,584 @@
    "file": "sable-volt-d4a2685616.ogg",
    "source": "npc-made.js",
    "configHash": "0a89565d474f"
+  },
+  "ad-reader-bright-18a052e4f6": {
+   "speaker": "ad-reader-bright",
+   "text": "CyberEyes 4K — See red flags in unprecedented detail.",
+   "file": "ad-reader-bright-18a052e4f6.ogg",
+   "source": "ad-screens-data.js",
+   "speak": "Cyber Eyes four K. See red flags in unprecedented detail.",
+   "configHash": "3f1fc8b2732d"
+  },
+  "ad-reader-bright-9f2a4bbcbe": {
+   "speaker": "ad-reader-bright",
+   "text": "ChromeDaddy — Be the man your warranty says you are.",
+   "file": "ad-reader-bright-9f2a4bbcbe.ogg",
+   "source": "ad-screens-data.js",
+   "speak": "Chrome Daddy. Be the man your warranty says you are.",
+   "configHash": "3f1fc8b2732d"
+  },
+  "ad-reader-bright-d4b182a634": {
+   "speaker": "ad-reader-bright",
+   "text": "Budget Bionics — An arm and a leg for less than an arm and a leg.",
+   "file": "ad-reader-bright-d4b182a634.ogg",
+   "source": "ad-screens-data.js",
+   "speak": "Budget Bionics. An arm and a leg for less than an arm and a leg.",
+   "configHash": "3f1fc8b2732d"
+  },
+  "ad-reader-bright-ddeaa36f54": {
+   "speaker": "ad-reader-bright",
+   "text": "Barely Beef™ — 12% cow. 100% attitude.",
+   "file": "ad-reader-bright-ddeaa36f54.ogg",
+   "source": "ad-screens-data.js",
+   "speak": "Barely Beef. 12% cow. 100% attitude.",
+   "configHash": "3f1fc8b2732d"
+  },
+  "ad-reader-bright-e3dca26397": {
+   "speaker": "ad-reader-bright",
+   "text": "Real-ish Chicken™ — Genetically convinced it's chicken.",
+   "file": "ad-reader-bright-e3dca26397.ogg",
+   "source": "ad-screens-data.js",
+   "speak": "Real ish Chicken. Genetically convinced it's chicken.",
+   "configHash": "3f1fc8b2732d"
+  },
+  "ad-reader-bright-e7276e1eb5": {
+   "speaker": "ad-reader-bright",
+   "text": "Corporate Cola — Taste the exploitation.",
+   "file": "ad-reader-bright-e7276e1eb5.ogg",
+   "source": "ad-screens-data.js",
+   "speak": "Corporate Cola. Taste the exploitation.",
+   "configHash": "3f1fc8b2732d"
+  },
+  "ad-reader-deep-42e9255175": {
+   "speaker": "ad-reader-deep",
+   "text": "EgoBoost Implants — Confidence sold separately.",
+   "file": "ad-reader-deep-42e9255175.ogg",
+   "source": "ad-screens-data.js",
+   "speak": "Ego Boost Implants. Confidence sold separately.",
+   "configHash": "096a787ba14e"
+  },
+  "ad-reader-deep-69589d2552": {
+   "speaker": "ad-reader-deep",
+   "text": "HackMart — Probably legal since 2187.",
+   "file": "ad-reader-deep-69589d2552.ogg",
+   "source": "ad-screens-data.js",
+   "speak": "Hack Mart. Probably legal since twenty-one eighty-seven.",
+   "configHash": "096a787ba14e"
+  },
+  "ad-reader-deep-6bbf5a6012": {
+   "speaker": "ad-reader-deep",
+   "text": "Totally Legit Cybernetics — Ignore the screaming downstairs.",
+   "file": "ad-reader-deep-6bbf5a6012.ogg",
+   "source": "ad-screens-data.js",
+   "speak": "Totally Legit Cybernetics. Ignore the screaming downstairs.",
+   "configHash": "096a787ba14e"
+  },
+  "ad-reader-deep-6c30404ec8": {
+   "speaker": "ad-reader-deep",
+   "text": "AdBlock Basic — Watch this advertisement to block advertisements.",
+   "file": "ad-reader-deep-6c30404ec8.ogg",
+   "source": "ad-screens-data.js",
+   "speak": "Ad Block Basic. Watch this advertisement to block advertisements.",
+   "configHash": "096a787ba14e"
+  },
+  "ad-reader-deep-7754da1470": {
+   "speaker": "ad-reader-deep",
+   "text": "QuietBrain™ — Now with 80% fewer intrusive advertisements.",
+   "file": "ad-reader-deep-7754da1470.ogg",
+   "source": "ad-screens-data.js",
+   "speak": "Quiet Brain. Now with 80% fewer intrusive advertisements.",
+   "configHash": "096a787ba14e"
+  },
+  "ad-reader-deep-adb314fce9": {
+   "speaker": "ad-reader-deep",
+   "text": "Free Public Wi-Fi — Your passwords are our passwords.",
+   "file": "ad-reader-deep-adb314fce9.ogg",
+   "source": "ad-screens-data.js",
+   "speak": "Free Public Wi-Fi. Your passwords are our passwords.",
+   "configHash": "096a787ba14e"
+  },
+  "ad-reader-deep-d77a0710dd": {
+   "speaker": "ad-reader-deep",
+   "text": "MemoryWipe™ — Forget your ex. Financing available.",
+   "file": "ad-reader-deep-d77a0710dd.ogg",
+   "source": "ad-screens-data.js",
+   "speak": "Memory Wipe. Forget your ex. Financing available.",
+   "configHash": "096a787ba14e"
+  },
+  "ad-reader-deep-e9da51e61a": {
+   "speaker": "ad-reader-deep",
+   "text": "Second Chances™ — Lost an arm? Upgrade your poor decisions.",
+   "file": "ad-reader-deep-e9da51e61a.ogg",
+   "source": "ad-screens-data.js",
+   "speak": "Second Chances. Lost an arm? Upgrade your poor decisions.",
+   "configHash": "096a787ba14e"
+  },
+  "ad-reader-hype-0ef929883b": {
+   "speaker": "ad-reader-hype",
+   "text": "NULL Energy — Sleep is a subscription you can't afford.",
+   "file": "ad-reader-hype-0ef929883b.ogg",
+   "source": "ad-screens-data.js",
+   "speak": "Null Energy. Sleep is a subscription you can't afford.",
+   "configHash": "7241cad3e78e"
+  },
+  "ad-reader-hype-192fe0d2dc": {
+   "speaker": "ad-reader-hype",
+   "text": "Who's watching the watchers?",
+   "file": "ad-reader-hype-192fe0d2dc.ogg",
+   "source": "ad-screens-data.js",
+   "configHash": "7241cad3e78e"
+  },
+  "ad-reader-hype-27c8d0aea5": {
+   "speaker": "ad-reader-hype",
+   "text": "Identity Outlet — New you. No questions.",
+   "file": "ad-reader-hype-27c8d0aea5.ogg",
+   "source": "ad-screens-data.js",
+   "speak": "Identity Outlet. New you. No questions.",
+   "configHash": "7241cad3e78e"
+  },
+  "ad-reader-hype-36b405e097": {
+   "speaker": "ad-reader-hype",
+   "text": "Divorce.exe — End your marriage without restarting.",
+   "file": "ad-reader-hype-36b405e097.ogg",
+   "source": "ad-screens-data.js",
+   "speak": "Divorce dot E X E. End your marriage without restarting.",
+   "configHash": "7241cad3e78e"
+  },
+  "ad-reader-hype-391af14414": {
+   "speaker": "ad-reader-hype",
+   "text": "Install the WarFlying App from the App Store, explore uncharted frequencies, and submit your scans to climb the global leaderboard.",
+   "file": "ad-reader-hype-391af14414.ogg",
+   "source": "ad-screens-data.js",
+   "speak": "Install the War Flying App from the App Store, explore uncharted frequencies, and submit your scans to climb the global leaderboard.",
+   "configHash": "7241cad3e78e"
+  },
+  "ad-reader-hype-5fef9315ee": {
+   "speaker": "ad-reader-hype",
+   "text": "SCAN. SUBMIT. DOMINATE.",
+   "file": "ad-reader-hype-5fef9315ee.ogg",
+   "source": "ad-screens-data.js",
+   "speak": "Scan. Submit. Dominate.",
+   "configHash": "7241cad3e78e"
+  },
+  "ad-reader-hype-61754fe99a": {
+   "speaker": "ad-reader-hype",
+   "text": "Join the Tessaly System's fastest-growing WarFlying community!",
+   "file": "ad-reader-hype-61754fe99a.ogg",
+   "source": "ad-screens-data.js",
+   "speak": "Join the Tessaly System's fastest-growing War Flying community!",
+   "configHash": "7241cad3e78e"
+  },
+  "ad-reader-hype-76564971ba": {
+   "speaker": "ad-reader-hype",
+   "text": "DataBrokers Inc. — We know what you did last Tuesday.",
+   "file": "ad-reader-hype-76564971ba.ogg",
+   "source": "ad-screens-data.js",
+   "speak": "Data Brokers Inc. We know what you did last Tuesday.",
+   "configHash": "7241cad3e78e"
+  },
+  "ad-reader-hype-79d08b957c": {
+   "speaker": "ad-reader-hype",
+   "text": "TOFU.EXE — Now with downloadable flavors.",
+   "file": "ad-reader-hype-79d08b957c.ogg",
+   "source": "ad-screens-data.js",
+   "speak": "Tofu dot E X E. Now with downloadable flavors.",
+   "configHash": "7241cad3e78e"
+  },
+  "ad-reader-hype-83adfb6d3a": {
+   "speaker": "ad-reader-hype",
+   "text": "DeathCab — We guarantee arrival. Not necessarily yours.",
+   "file": "ad-reader-hype-83adfb6d3a.ogg",
+   "source": "ad-screens-data.js",
+   "speak": "Death Cab. We guarantee arrival. Not necessarily yours.",
+   "configHash": "7241cad3e78e"
+  },
+  "ad-reader-hype-9c1954d563": {
+   "speaker": "ad-reader-hype",
+   "text": "Milked — Come for the atmosphere. Stay because your tab is enormous.",
+   "file": "ad-reader-hype-9c1954d563.ogg",
+   "source": "ad-screens-data.js",
+   "speak": "Milked. Come for the atmosphere. Stay because your tab is enormous.",
+   "configHash": "7241cad3e78e"
+  },
+  "ad-reader-hype-b24b37c896": {
+   "speaker": "ad-reader-hype",
+   "text": "YOU ARE.",
+   "file": "ad-reader-hype-b24b37c896.ogg",
+   "source": "ad-screens-data.js",
+   "speak": "You Are.",
+   "configHash": "7241cad3e78e"
+  },
+  "ad-reader-hype-c644ab2c4d": {
+   "speaker": "ad-reader-hype",
+   "text": "Emergency Ramen — Just add contaminated water.",
+   "file": "ad-reader-hype-c644ab2c4d.ogg",
+   "source": "ad-screens-data.js",
+   "speak": "Emergency Ramen. Just add contaminated water.",
+   "configHash": "7241cad3e78e"
+  },
+  "ad-reader-hype-c8cb75019e": {
+   "speaker": "ad-reader-hype",
+   "text": "Ex-B-Gone™ — Emotional uninstall services.",
+   "file": "ad-reader-hype-c8cb75019e.ogg",
+   "source": "ad-screens-data.js",
+   "speak": "Ex Be Gone. Emotional uninstall services.",
+   "configHash": "7241cad3e78e"
+  },
+  "ad-reader-hype-ef4ce3a3d2": {
+   "speaker": "ad-reader-hype",
+   "text": "Privacy Pro™ — We know how much privacy means to you.",
+   "file": "ad-reader-hype-ef4ce3a3d2.ogg",
+   "source": "ad-screens-data.js",
+   "speak": "Privacy Pro. We know how much privacy means to you.",
+   "configHash": "7241cad3e78e"
+  },
+  "ad-reader-poised-3015757b45": {
+   "speaker": "ad-reader-poised",
+   "text": "Freedom Plus — Upgrade to premium citizenship today.",
+   "file": "ad-reader-poised-3015757b45.ogg",
+   "source": "ad-screens-data.js",
+   "speak": "Freedom Plus. Upgrade to premium citizenship today.",
+   "configHash": "a2370a585dd3"
+  },
+  "ad-reader-poised-3ec35a0fd3": {
+   "speaker": "ad-reader-poised",
+   "text": "TraumaLite — Affordable coverage for non-fatal emergencies.",
+   "file": "ad-reader-poised-3ec35a0fd3.ogg",
+   "source": "ad-screens-data.js",
+   "speak": "Trauma Lite. Affordable coverage for non-fatal emergencies.",
+   "configHash": "a2370a585dd3"
+  },
+  "ad-reader-poised-4e639cf3e1": {
+   "speaker": "ad-reader-poised",
+   "text": "Employee Wellness Program — Crying breaks are now billable.",
+   "file": "ad-reader-poised-4e639cf3e1.ogg",
+   "source": "ad-screens-data.js",
+   "speak": "Employee Wellness Program. Crying breaks are now billable.",
+   "configHash": "a2370a585dd3"
+  },
+  "ad-reader-poised-75fefec45c": {
+   "speaker": "ad-reader-poised",
+   "text": "Obey™ — Independent thinking was never good for productivity.",
+   "file": "ad-reader-poised-75fefec45c.ogg",
+   "source": "ad-screens-data.js",
+   "speak": "Obey. Independent thinking was never good for productivity.",
+   "configHash": "a2370a585dd3"
+  },
+  "ad-reader-poised-95a5024468": {
+   "speaker": "ad-reader-poised",
+   "text": "Respira™ — Breathing is free for the first 30 days.",
+   "file": "ad-reader-poised-95a5024468.ogg",
+   "source": "ad-screens-data.js",
+   "speak": "Respira. Breathing is free for the first 30 days.",
+   "configHash": "a2370a585dd3"
+  },
+  "ad-reader-poised-b2945213ec": {
+   "speaker": "ad-reader-poised",
+   "text": "ImmortaLife — Live forever. Pay monthly.",
+   "file": "ad-reader-poised-b2945213ec.ogg",
+   "source": "ad-screens-data.js",
+   "speak": "Immortal Life. Live forever. Pay monthly.",
+   "configHash": "a2370a585dd3"
+  },
+  "ad-reader-polished-2a10fe228d": {
+   "speaker": "ad-reader-polished",
+   "text": "Rent Your Future™ — Ownership is an outdated concept.",
+   "file": "ad-reader-polished-2a10fe228d.ogg",
+   "source": "ad-screens-data.js",
+   "speak": "Rent Your Future. Ownership is an outdated concept.",
+   "configHash": "7d1173427df0"
+  },
+  "ad-reader-polished-8f99c9138b": {
+   "speaker": "ad-reader-polished",
+   "text": "MicroLiving™ — Now with enough space to have one regret.",
+   "file": "ad-reader-polished-8f99c9138b.ogg",
+   "source": "ad-screens-data.js",
+   "speak": "Micro Living. Now with enough space to have one regret.",
+   "configHash": "7d1173427df0"
+  },
+  "ad-reader-polished-9153460232": {
+   "speaker": "ad-reader-polished",
+   "text": "TrustCorp — If we were evil, would we have such a friendly logo?",
+   "file": "ad-reader-polished-9153460232.ogg",
+   "source": "ad-screens-data.js",
+   "speak": "Trust Corp. If we were evil, would we have such a friendly logo?",
+   "configHash": "7d1173427df0"
+  },
+  "ad-reader-polished-a74b57561f": {
+   "speaker": "ad-reader-polished",
+   "text": "Corporate Security — Protecting shareholders from people like you.",
+   "file": "ad-reader-polished-a74b57561f.ogg",
+   "source": "ad-screens-data.js",
+   "speak": "Corporate Security. Protecting shareholders from people like you.",
+   "configHash": "7d1173427df0"
+  },
+  "ad-reader-polished-b827ef384e": {
+   "speaker": "ad-reader-polished",
+   "text": "SleepBox — Because homelessness looks bad on your profile.",
+   "file": "ad-reader-polished-b827ef384e.ogg",
+   "source": "ad-screens-data.js",
+   "speak": "Sleep Box. Because homelessness looks bad on your profile.",
+   "configHash": "7d1173427df0"
+  },
+  "ad-reader-polished-cc360fe1f5": {
+   "speaker": "ad-reader-polished",
+   "text": "WorkLife Industries — Your life. Our property.",
+   "file": "ad-reader-polished-cc360fe1f5.ogg",
+   "source": "ad-screens-data.js",
+   "speak": "Work Life Industries. Your life. Our property.",
+   "configHash": "7d1173427df0"
+  },
+  "ad-reader-warm-03118ef424": {
+   "speaker": "ad-reader-warm",
+   "text": "NULL Nightclub — Lose your inhibitions. Possibly your wallet.",
+   "file": "ad-reader-warm-03118ef424.ogg",
+   "source": "ad-screens-data.js",
+   "speak": "Null Nightclub. Lose your inhibitions. Possibly your wallet.",
+   "configHash": "ea10b20945e6"
+  },
+  "ad-reader-warm-1c2e44c4c6": {
+   "speaker": "ad-reader-warm",
+   "text": "Medix Express — Your survival is our secondary priority.",
+   "file": "ad-reader-warm-1c2e44c4c6.ogg",
+   "source": "ad-screens-data.js",
+   "speak": "Medix Express. Your survival is our secondary priority.",
+   "configHash": "ea10b20945e6"
+  },
+  "ad-reader-warm-25b0496a7d": {
+   "speaker": "ad-reader-warm",
+   "text": "Rent-A-Soulmate — True love starts at 49 credits per hour.",
+   "file": "ad-reader-warm-25b0496a7d.ogg",
+   "source": "ad-screens-data.js",
+   "speak": "Rent-A-Soulmate. True love starts at 49 credits per hour.",
+   "configHash": "ea10b20945e6"
+  },
+  "ad-reader-warm-4b8a44481d": {
+   "speaker": "ad-reader-warm",
+   "text": "VR Paradise — Reality is a known software defect.",
+   "file": "ad-reader-warm-4b8a44481d.ogg",
+   "source": "ad-screens-data.js",
+   "speak": "V R Paradise. Reality is a known software defect.",
+   "configHash": "ea10b20945e6"
+  },
+  "ad-reader-warm-6236655c3d": {
+   "speaker": "ad-reader-warm",
+   "text": "Organ Overstock — Everything must go!",
+   "file": "ad-reader-warm-6236655c3d.ogg",
+   "source": "ad-screens-data.js",
+   "speak": "Organ Overstock. Everything must go!",
+   "configHash": "ea10b20945e6"
+  },
+  "ad-reader-warm-963ff055af": {
+   "speaker": "ad-reader-warm",
+   "text": "Dr. Patch — Have you tried turning yourself off and on again?",
+   "file": "ad-reader-warm-963ff055af.ogg",
+   "source": "ad-screens-data.js",
+   "speak": "Dr. Patch. Have you tried turning yourself off and on again?",
+   "configHash": "ea10b20945e6"
+  },
+  "ad-reader-warm-97b2a780f8": {
+   "speaker": "ad-reader-warm",
+   "text": "CyberBride™ — Compatible with most major operating systems.",
+   "file": "ad-reader-warm-97b2a780f8.ogg",
+   "source": "ad-screens-data.js",
+   "speak": "Cyber Bride. Compatible with most major operating systems.",
+   "configHash": "ea10b20945e6"
+  },
+  "commercial-announcer-29c5b88e33": {
+   "speaker": "commercial-announcer",
+   "text": "NeoChinatown Apartments — Stunning views of other apartments.",
+   "file": "commercial-announcer-29c5b88e33.ogg",
+   "source": "ad-screens-data.js",
+   "speak": "Neo Chinatown Apartments. Stunning views of other apartments.",
+   "configHash": "609df98b25bc"
+  },
+  "commercial-announcer-55e9dad532": {
+   "speaker": "commercial-announcer",
+   "text": "Coffin Suites — Technically a bedroom.",
+   "file": "commercial-announcer-55e9dad532.ogg",
+   "source": "ad-screens-data.js",
+   "speak": "Coffin Suites. Technically a bedroom.",
+   "configHash": "609df98b25bc"
+  },
+  "commercial-announcer-ae946c6712": {
+   "speaker": "commercial-announcer",
+   "text": "Mama's Synthetic Noodles — Just like your mother used to download.",
+   "file": "commercial-announcer-ae946c6712.ogg",
+   "source": "ad-screens-data.js",
+   "speak": "Mama's Synthetic Noodles. Just like your mother used to download.",
+   "configHash": "609df98b25bc"
+  },
+  "commercial-announcer-d078c26ef9": {
+   "speaker": "commercial-announcer",
+   "text": "Yesterday's Sushi — Tomorrow's medical emergency.",
+   "file": "commercial-announcer-d078c26ef9.ogg",
+   "source": "ad-screens-data.js",
+   "speak": "Yesterday's Sushi. Tomorrow's medical emergency.",
+   "configHash": "609df98b25bc"
+  },
+  "government-announcer-570935749a": {
+   "speaker": "government-announcer",
+   "text": "See something? Say something. Earn 5 credits per reported neighbor.",
+   "file": "government-announcer-570935749a.ogg",
+   "source": "ad-screens-data.js",
+   "configHash": "59e45f8d27f9"
+  },
+  "government-announcer-779828dbc0": {
+   "speaker": "government-announcer",
+   "text": "Your dissatisfaction has been recorded for quality assurance.",
+   "file": "government-announcer-779828dbc0.ogg",
+   "source": "ad-screens-data.js",
+   "configHash": "59e45f8d27f9"
+  },
+  "government-announcer-e781fca25e": {
+   "speaker": "government-announcer",
+   "text": "Remember: Surveillance is just another word for caring.",
+   "file": "government-announcer-e781fca25e.ogg",
+   "source": "ad-screens-data.js",
+   "configHash": "59e45f8d27f9"
+  },
+  "news-anchor-1ca1ae22a9": {
+   "speaker": "news-anchor",
+   "text": "Attention citizens: Unauthorized happiness may indicate illegal substance use.",
+   "file": "news-anchor-1ca1ae22a9.ogg",
+   "source": "ad-screens-data.js",
+   "configHash": "0e8d4d8591ad"
+  },
+  "news-anchor-6ec38ee89f": {
+   "speaker": "news-anchor",
+   "text": "Unemployment is a choice. Forced employment is not.",
+   "file": "news-anchor-6ec38ee89f.ogg",
+   "source": "ad-screens-data.js",
+   "configHash": "0e8d4d8591ad"
+  },
+  "news-anchor-89d44b7dc3": {
+   "speaker": "news-anchor",
+   "text": "Public executions have been postponed due to technical difficulties.",
+   "file": "news-anchor-89d44b7dc3.ogg",
+   "source": "ad-screens-data.js",
+   "configHash": "0e8d4d8591ad"
+  },
+  "news-anchor-af03f987c4": {
+   "speaker": "news-anchor",
+   "text": "Missing a kidney? Report unauthorized harvesting to your local authorities.",
+   "file": "news-anchor-af03f987c4.ogg",
+   "source": "ad-screens-data.js",
+   "configHash": "0e8d4d8591ad"
+  },
+  "warflying-host-092be256c0": {
+   "speaker": "warflying-host",
+   "text": "WARFLYING — THE GALAXY IS YOUR PLAYGROUND!",
+   "file": "warflying-host-092be256c0.ogg",
+   "source": "ad-screens-data.js",
+   "speak": "War Flying. The Galaxy Is Your Playground!",
+   "configHash": "dba1b040ba69"
+  },
+  "warflying-host-2a5f6c001b": {
+   "speaker": "warflying-host",
+   "text": "Think you're the best scanner in the Tessaly System?",
+   "file": "warflying-host-2a5f6c001b.ogg",
+   "source": "ad-screens-data.js",
+   "configHash": "dba1b040ba69"
+  },
+  "warflying-host-48436b89f2": {
+   "speaker": "warflying-host",
+   "text": "PRIVATE FREQUENCIES. PUBLIC GLORY.",
+   "file": "warflying-host-48436b89f2.ogg",
+   "source": "ad-screens-data.js",
+   "speak": "Private Frequencies. Public Glory.",
+   "configHash": "dba1b040ba69"
+  },
+  "warflying-host-73a1644561": {
+   "speaker": "warflying-host",
+   "text": "Install WarFlying from your App Store today!",
+   "file": "warflying-host-73a1644561.ogg",
+   "source": "ad-screens-data.js",
+   "speak": "Install War Flying from your App Store today!",
+   "configHash": "dba1b040ba69"
+  },
+  "warflying-host-8561c4cdc9": {
+   "speaker": "warflying-host",
+   "text": "Launch your ship and start scanning.",
+   "file": "warflying-host-8561c4cdc9.ogg",
+   "source": "ad-screens-data.js",
+   "configHash": "dba1b040ba69"
+  },
+  "warflying-host-8ccf6be987": {
+   "speaker": "warflying-host",
+   "text": "Prove it!",
+   "file": "warflying-host-8ccf6be987.ogg",
+   "source": "ad-screens-data.js",
+   "configHash": "dba1b040ba69"
+  },
+  "warflying-host-9123728e1c": {
+   "speaker": "warflying-host",
+   "text": "One top spot.",
+   "file": "warflying-host-9123728e1c.ogg",
+   "source": "ad-screens-data.js",
+   "configHash": "dba1b040ba69"
+  },
+  "warflying-host-ab7e13c0ae": {
+   "speaker": "warflying-host",
+   "text": "DOWNLOAD. FLY. SCAN. SUBMIT.",
+   "file": "warflying-host-ab7e13c0ae.ogg",
+   "source": "ad-screens-data.js",
+   "speak": "Download. Fly. Scan. Submit.",
+   "configHash": "dba1b040ba69"
+  },
+  "warflying-host-b510b151b1": {
+   "speaker": "warflying-host",
+   "text": "Hit SUBMIT SCANS to upload your discoveries.",
+   "file": "warflying-host-b510b151b1.ogg",
+   "source": "ad-screens-data.js",
+   "speak": "Hit Submit Scans to upload your discoveries.",
+   "configHash": "dba1b040ba69"
+  },
+  "warflying-host-bf60535fa8": {
+   "speaker": "warflying-host",
+   "text": "Climb the WarFlying Leaderboard!",
+   "file": "warflying-host-bf60535fa8.ogg",
+   "source": "ad-screens-data.js",
+   "speak": "Climb the War Flying Leaderboard!",
+   "configHash": "dba1b040ba69"
+  },
+  "warflying-host-c553976c77": {
+   "speaker": "warflying-host",
+   "text": "Hundreds of competitors.",
+   "file": "warflying-host-c553976c77.ogg",
+   "source": "ad-screens-data.js",
+   "configHash": "dba1b040ba69"
+  },
+  "warflying-host-d034b20ac6": {
+   "speaker": "warflying-host",
+   "text": "Think you've got what it takes to become the Tessaly System's #1 WarFlyer?",
+   "file": "warflying-host-d034b20ac6.ogg",
+   "source": "ad-screens-data.js",
+   "speak": "Think you've got what it takes to become the Tessaly System's number one War Flyer?",
+   "configHash": "dba1b040ba69"
+  },
+  "warflying-host-d0737d6e1d": {
+   "speaker": "warflying-host",
+   "text": "Thousands of signals.",
+   "file": "warflying-host-d0737d6e1d.ogg",
+   "source": "ad-screens-data.js",
+   "configHash": "dba1b040ba69"
+  },
+  "warflying-host-dc2fd86cd9": {
+   "speaker": "warflying-host",
+   "text": "Download WarFlying from the App Store.",
+   "file": "warflying-host-dc2fd86cd9.ogg",
+   "source": "ad-screens-data.js",
+   "speak": "Download War Flying from the App Store.",
+   "configHash": "dba1b040ba69"
+  },
+  "warflying-host-e82aed0dff": {
+   "speaker": "warflying-host",
+   "text": "GET SCANNING. GET RANKED. GET LEGENDARY.",
+   "file": "warflying-host-e82aed0dff.ogg",
+   "source": "ad-screens-data.js",
+   "speak": "Get Scanning. Get Ranked. Get Legendary.",
+   "configHash": "dba1b040ba69"
   }
  }
 }

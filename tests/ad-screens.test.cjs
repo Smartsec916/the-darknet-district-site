@@ -114,3 +114,12 @@ test('thinning keeps two thirds, takes the bunched-up ones first and is the same
   assert.ok(D.allowed('oldtown',61,-80,Q.GATES));assert.ok(!D.allowed('outskirts',30,-240,Q.GATES));assert.ok(!D.allowed('avenue',130,-12,Q.GATES),'the Temple end');
   for(const g of Q.GATES){const c=[(g.rect[0]+g.rect[1])/2,(g.rect[2]+g.rect[3])/2];for(const q of Q.IDS)assert.ok(!D.allowed(q,c[0],c[1],Q.GATES),g.name);}
 });
+
+test('boards have different voices and every street line has a recording (6 Dec 2026)',()=>{
+ const relay=require('../void-runner/relay-content.json'),manifest=require('../void-runner/assets/audio/voice/manifest.json'),reg=require('../tools/audio/npc-voice-registry.json');
+ const D=require('../void-runner/ad-screens-data.js'),voiced={...reg.npcs,...reg.broadcast},have=new Set(Object.values(manifest.lines).map(l=>l.speaker+'|'+l.text));
+ for(const cat of ['food','dating','cyber','tech','corporate','health','government']){const who=new Set(D.ADS.filter(a=>a.cat===cat).map(a=>D.reader(a)));assert.ok(who.size>=2,cat+' has more than one reader');}
+ for(const l of D.spokenLines(relay)){assert.ok(voiced[l.speaker]&&voiced[l.speaker].voice,'cast: '+l.speaker);assert.ok(have.has(l.speaker+'|'+l.text),'recorded: '+l.text);if(!l.relay)assert.ok(l.speak&&!/™/.test(l.speak),'read text: '+l.text);}
+ const ad=D.ADS[0];assert.equal(D.reader(ad),D.reader(ad),'the same ad always has the same reader');
+ const tiers=require('fs').readFileSync(__dirname+'/../void-runner/ad-screens.js','utf8');assert.match(tiers,/low:\{feeds:6/,'every board in a quarter runs its own programme');
+});

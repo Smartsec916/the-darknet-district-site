@@ -78253,7 +78253,7 @@
       "spawn"
     ]
   },
-  "revision": "bf9e52d0da4142be",
+  "revision": "3c7b3d166a6cce57",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -79591,6 +79591,41 @@
     {
       "id": "warflying-host",
       "name": "warflying-host",
+      "sources": []
+    },
+    {
+      "id": "ad-reader-bright",
+      "name": "ad-reader-bright",
+      "sources": []
+    },
+    {
+      "id": "ad-reader-deep",
+      "name": "ad-reader-deep",
+      "sources": []
+    },
+    {
+      "id": "ad-reader-hype",
+      "name": "ad-reader-hype",
+      "sources": []
+    },
+    {
+      "id": "ad-reader-poised",
+      "name": "ad-reader-poised",
+      "sources": []
+    },
+    {
+      "id": "ad-reader-polished",
+      "name": "ad-reader-polished",
+      "sources": []
+    },
+    {
+      "id": "ad-reader-warm",
+      "name": "ad-reader-warm",
+      "sources": []
+    },
+    {
+      "id": "government-announcer",
+      "name": "government-announcer",
       "sources": []
     },
     {
@@ -86899,6 +86934,672 @@
       "voiceProfile": "sable-volt"
     },
     {
+      "id": "ad-reader-bright-18a052e4f6",
+      "character": "ad-reader-bright",
+      "text": "CyberEyes 4K — See red flags in unprecedented detail.",
+      "source": "void-runner/ad-screens-data.js",
+      "kind": "recorded-literal",
+      "provenance": "Voice manifest literal; may be conditional or retained for archived playback. Source references show current code.",
+      "voiceProfile": "ad-reader-bright"
+    },
+    {
+      "id": "ad-reader-bright-9f2a4bbcbe",
+      "character": "ad-reader-bright",
+      "text": "ChromeDaddy — Be the man your warranty says you are.",
+      "source": "void-runner/ad-screens-data.js",
+      "kind": "recorded-literal",
+      "provenance": "Voice manifest literal; may be conditional or retained for archived playback. Source references show current code.",
+      "voiceProfile": "ad-reader-bright"
+    },
+    {
+      "id": "ad-reader-bright-d4b182a634",
+      "character": "ad-reader-bright",
+      "text": "Budget Bionics — An arm and a leg for less than an arm and a leg.",
+      "source": "void-runner/ad-screens-data.js",
+      "kind": "recorded-literal",
+      "provenance": "Voice manifest literal; may be conditional or retained for archived playback. Source references show current code.",
+      "voiceProfile": "ad-reader-bright"
+    },
+    {
+      "id": "ad-reader-bright-ddeaa36f54",
+      "character": "ad-reader-bright",
+      "text": "Barely Beef™ — 12% cow. 100% attitude.",
+      "source": "void-runner/ad-screens-data.js",
+      "kind": "recorded-literal",
+      "provenance": "Voice manifest literal; may be conditional or retained for archived playback. Source references show current code.",
+      "voiceProfile": "ad-reader-bright"
+    },
+    {
+      "id": "ad-reader-bright-e3dca26397",
+      "character": "ad-reader-bright",
+      "text": "Real-ish Chicken™ — Genetically convinced it's chicken.",
+      "source": "void-runner/ad-screens-data.js",
+      "kind": "recorded-literal",
+      "provenance": "Voice manifest literal; may be conditional or retained for archived playback. Source references show current code.",
+      "voiceProfile": "ad-reader-bright"
+    },
+    {
+      "id": "ad-reader-bright-e7276e1eb5",
+      "character": "ad-reader-bright",
+      "text": "Corporate Cola — Taste the exploitation.",
+      "source": "void-runner/ad-screens-data.js",
+      "kind": "recorded-literal",
+      "provenance": "Voice manifest literal; may be conditional or retained for archived playback. Source references show current code.",
+      "voiceProfile": "ad-reader-bright"
+    },
+    {
+      "id": "ad-reader-deep-42e9255175",
+      "character": "ad-reader-deep",
+      "text": "EgoBoost Implants — Confidence sold separately.",
+      "source": "void-runner/ad-screens-data.js",
+      "kind": "recorded-literal",
+      "provenance": "Voice manifest literal; may be conditional or retained for archived playback. Source references show current code.",
+      "voiceProfile": "ad-reader-deep"
+    },
+    {
+      "id": "ad-reader-deep-69589d2552",
+      "character": "ad-reader-deep",
+      "text": "HackMart — Probably legal since 2187.",
+      "source": "void-runner/ad-screens-data.js",
+      "kind": "recorded-literal",
+      "provenance": "Voice manifest literal; may be conditional or retained for archived playback. Source references show current code.",
+      "voiceProfile": "ad-reader-deep"
+    },
+    {
+      "id": "ad-reader-deep-6bbf5a6012",
+      "character": "ad-reader-deep",
+      "text": "Totally Legit Cybernetics — Ignore the screaming downstairs.",
+      "source": "void-runner/ad-screens-data.js",
+      "kind": "recorded-literal",
+      "provenance": "Voice manifest literal; may be conditional or retained for archived playback. Source references show current code.",
+      "voiceProfile": "ad-reader-deep"
+    },
+    {
+      "id": "ad-reader-deep-6c30404ec8",
+      "character": "ad-reader-deep",
+      "text": "AdBlock Basic — Watch this advertisement to block advertisements.",
+      "source": "void-runner/ad-screens-data.js",
+      "kind": "recorded-literal",
+      "provenance": "Voice manifest literal; may be conditional or retained for archived playback. Source references show current code.",
+      "voiceProfile": "ad-reader-deep"
+    },
+    {
+      "id": "ad-reader-deep-7754da1470",
+      "character": "ad-reader-deep",
+      "text": "QuietBrain™ — Now with 80% fewer intrusive advertisements.",
+      "source": "void-runner/ad-screens-data.js",
+      "kind": "recorded-literal",
+      "provenance": "Voice manifest literal; may be conditional or retained for archived playback. Source references show current code.",
+      "voiceProfile": "ad-reader-deep"
+    },
+    {
+      "id": "ad-reader-deep-adb314fce9",
+      "character": "ad-reader-deep",
+      "text": "Free Public Wi-Fi — Your passwords are our passwords.",
+      "source": "void-runner/ad-screens-data.js",
+      "kind": "recorded-literal",
+      "provenance": "Voice manifest literal; may be conditional or retained for archived playback. Source references show current code.",
+      "voiceProfile": "ad-reader-deep"
+    },
+    {
+      "id": "ad-reader-deep-d77a0710dd",
+      "character": "ad-reader-deep",
+      "text": "MemoryWipe™ — Forget your ex. Financing available.",
+      "source": "void-runner/ad-screens-data.js",
+      "kind": "recorded-literal",
+      "provenance": "Voice manifest literal; may be conditional or retained for archived playback. Source references show current code.",
+      "voiceProfile": "ad-reader-deep"
+    },
+    {
+      "id": "ad-reader-deep-e9da51e61a",
+      "character": "ad-reader-deep",
+      "text": "Second Chances™ — Lost an arm? Upgrade your poor decisions.",
+      "source": "void-runner/ad-screens-data.js",
+      "kind": "recorded-literal",
+      "provenance": "Voice manifest literal; may be conditional or retained for archived playback. Source references show current code.",
+      "voiceProfile": "ad-reader-deep"
+    },
+    {
+      "id": "ad-reader-hype-0ef929883b",
+      "character": "ad-reader-hype",
+      "text": "NULL Energy — Sleep is a subscription you can't afford.",
+      "source": "void-runner/ad-screens-data.js",
+      "kind": "recorded-literal",
+      "provenance": "Voice manifest literal; may be conditional or retained for archived playback. Source references show current code.",
+      "voiceProfile": "ad-reader-hype"
+    },
+    {
+      "id": "ad-reader-hype-192fe0d2dc",
+      "character": "ad-reader-hype",
+      "text": "Who's watching the watchers?",
+      "source": "void-runner/ad-screens-data.js",
+      "kind": "recorded-literal",
+      "provenance": "Voice manifest literal; may be conditional or retained for archived playback. Source references show current code.",
+      "voiceProfile": "ad-reader-hype"
+    },
+    {
+      "id": "ad-reader-hype-27c8d0aea5",
+      "character": "ad-reader-hype",
+      "text": "Identity Outlet — New you. No questions.",
+      "source": "void-runner/ad-screens-data.js",
+      "kind": "recorded-literal",
+      "provenance": "Voice manifest literal; may be conditional or retained for archived playback. Source references show current code.",
+      "voiceProfile": "ad-reader-hype"
+    },
+    {
+      "id": "ad-reader-hype-36b405e097",
+      "character": "ad-reader-hype",
+      "text": "Divorce.exe — End your marriage without restarting.",
+      "source": "void-runner/ad-screens-data.js",
+      "kind": "recorded-literal",
+      "provenance": "Voice manifest literal; may be conditional or retained for archived playback. Source references show current code.",
+      "voiceProfile": "ad-reader-hype"
+    },
+    {
+      "id": "ad-reader-hype-391af14414",
+      "character": "ad-reader-hype",
+      "text": "Install the WarFlying App from the App Store, explore uncharted frequencies, and submit your scans to climb the global leaderboard.",
+      "source": "void-runner/ad-screens-data.js",
+      "kind": "recorded-literal",
+      "provenance": "Voice manifest literal; may be conditional or retained for archived playback. Source references show current code.",
+      "voiceProfile": "ad-reader-hype"
+    },
+    {
+      "id": "ad-reader-hype-5fef9315ee",
+      "character": "ad-reader-hype",
+      "text": "SCAN. SUBMIT. DOMINATE.",
+      "source": "void-runner/ad-screens-data.js",
+      "kind": "recorded-literal",
+      "provenance": "Voice manifest literal; may be conditional or retained for archived playback. Source references show current code.",
+      "voiceProfile": "ad-reader-hype"
+    },
+    {
+      "id": "ad-reader-hype-61754fe99a",
+      "character": "ad-reader-hype",
+      "text": "Join the Tessaly System's fastest-growing WarFlying community!",
+      "source": "void-runner/ad-screens-data.js",
+      "kind": "recorded-literal",
+      "provenance": "Voice manifest literal; may be conditional or retained for archived playback. Source references show current code.",
+      "voiceProfile": "ad-reader-hype"
+    },
+    {
+      "id": "ad-reader-hype-76564971ba",
+      "character": "ad-reader-hype",
+      "text": "DataBrokers Inc. — We know what you did last Tuesday.",
+      "source": "void-runner/ad-screens-data.js",
+      "kind": "recorded-literal",
+      "provenance": "Voice manifest literal; may be conditional or retained for archived playback. Source references show current code.",
+      "voiceProfile": "ad-reader-hype"
+    },
+    {
+      "id": "ad-reader-hype-79d08b957c",
+      "character": "ad-reader-hype",
+      "text": "TOFU.EXE — Now with downloadable flavors.",
+      "source": "void-runner/ad-screens-data.js",
+      "kind": "recorded-literal",
+      "provenance": "Voice manifest literal; may be conditional or retained for archived playback. Source references show current code.",
+      "voiceProfile": "ad-reader-hype"
+    },
+    {
+      "id": "ad-reader-hype-83adfb6d3a",
+      "character": "ad-reader-hype",
+      "text": "DeathCab — We guarantee arrival. Not necessarily yours.",
+      "source": "void-runner/ad-screens-data.js",
+      "kind": "recorded-literal",
+      "provenance": "Voice manifest literal; may be conditional or retained for archived playback. Source references show current code.",
+      "voiceProfile": "ad-reader-hype"
+    },
+    {
+      "id": "ad-reader-hype-9c1954d563",
+      "character": "ad-reader-hype",
+      "text": "Milked — Come for the atmosphere. Stay because your tab is enormous.",
+      "source": "void-runner/ad-screens-data.js",
+      "kind": "recorded-literal",
+      "provenance": "Voice manifest literal; may be conditional or retained for archived playback. Source references show current code.",
+      "voiceProfile": "ad-reader-hype"
+    },
+    {
+      "id": "ad-reader-hype-b24b37c896",
+      "character": "ad-reader-hype",
+      "text": "YOU ARE.",
+      "source": "void-runner/ad-screens-data.js",
+      "kind": "recorded-literal",
+      "provenance": "Voice manifest literal; may be conditional or retained for archived playback. Source references show current code.",
+      "voiceProfile": "ad-reader-hype"
+    },
+    {
+      "id": "ad-reader-hype-c644ab2c4d",
+      "character": "ad-reader-hype",
+      "text": "Emergency Ramen — Just add contaminated water.",
+      "source": "void-runner/ad-screens-data.js",
+      "kind": "recorded-literal",
+      "provenance": "Voice manifest literal; may be conditional or retained for archived playback. Source references show current code.",
+      "voiceProfile": "ad-reader-hype"
+    },
+    {
+      "id": "ad-reader-hype-c8cb75019e",
+      "character": "ad-reader-hype",
+      "text": "Ex-B-Gone™ — Emotional uninstall services.",
+      "source": "void-runner/ad-screens-data.js",
+      "kind": "recorded-literal",
+      "provenance": "Voice manifest literal; may be conditional or retained for archived playback. Source references show current code.",
+      "voiceProfile": "ad-reader-hype"
+    },
+    {
+      "id": "ad-reader-hype-ef4ce3a3d2",
+      "character": "ad-reader-hype",
+      "text": "Privacy Pro™ — We know how much privacy means to you.",
+      "source": "void-runner/ad-screens-data.js",
+      "kind": "recorded-literal",
+      "provenance": "Voice manifest literal; may be conditional or retained for archived playback. Source references show current code.",
+      "voiceProfile": "ad-reader-hype"
+    },
+    {
+      "id": "ad-reader-poised-3015757b45",
+      "character": "ad-reader-poised",
+      "text": "Freedom Plus — Upgrade to premium citizenship today.",
+      "source": "void-runner/ad-screens-data.js",
+      "kind": "recorded-literal",
+      "provenance": "Voice manifest literal; may be conditional or retained for archived playback. Source references show current code.",
+      "voiceProfile": "ad-reader-poised"
+    },
+    {
+      "id": "ad-reader-poised-3ec35a0fd3",
+      "character": "ad-reader-poised",
+      "text": "TraumaLite — Affordable coverage for non-fatal emergencies.",
+      "source": "void-runner/ad-screens-data.js",
+      "kind": "recorded-literal",
+      "provenance": "Voice manifest literal; may be conditional or retained for archived playback. Source references show current code.",
+      "voiceProfile": "ad-reader-poised"
+    },
+    {
+      "id": "ad-reader-poised-4e639cf3e1",
+      "character": "ad-reader-poised",
+      "text": "Employee Wellness Program — Crying breaks are now billable.",
+      "source": "void-runner/ad-screens-data.js",
+      "kind": "recorded-literal",
+      "provenance": "Voice manifest literal; may be conditional or retained for archived playback. Source references show current code.",
+      "voiceProfile": "ad-reader-poised"
+    },
+    {
+      "id": "ad-reader-poised-75fefec45c",
+      "character": "ad-reader-poised",
+      "text": "Obey™ — Independent thinking was never good for productivity.",
+      "source": "void-runner/ad-screens-data.js",
+      "kind": "recorded-literal",
+      "provenance": "Voice manifest literal; may be conditional or retained for archived playback. Source references show current code.",
+      "voiceProfile": "ad-reader-poised"
+    },
+    {
+      "id": "ad-reader-poised-95a5024468",
+      "character": "ad-reader-poised",
+      "text": "Respira™ — Breathing is free for the first 30 days.",
+      "source": "void-runner/ad-screens-data.js",
+      "kind": "recorded-literal",
+      "provenance": "Voice manifest literal; may be conditional or retained for archived playback. Source references show current code.",
+      "voiceProfile": "ad-reader-poised"
+    },
+    {
+      "id": "ad-reader-poised-b2945213ec",
+      "character": "ad-reader-poised",
+      "text": "ImmortaLife — Live forever. Pay monthly.",
+      "source": "void-runner/ad-screens-data.js",
+      "kind": "recorded-literal",
+      "provenance": "Voice manifest literal; may be conditional or retained for archived playback. Source references show current code.",
+      "voiceProfile": "ad-reader-poised"
+    },
+    {
+      "id": "ad-reader-polished-2a10fe228d",
+      "character": "ad-reader-polished",
+      "text": "Rent Your Future™ — Ownership is an outdated concept.",
+      "source": "void-runner/ad-screens-data.js",
+      "kind": "recorded-literal",
+      "provenance": "Voice manifest literal; may be conditional or retained for archived playback. Source references show current code.",
+      "voiceProfile": "ad-reader-polished"
+    },
+    {
+      "id": "ad-reader-polished-8f99c9138b",
+      "character": "ad-reader-polished",
+      "text": "MicroLiving™ — Now with enough space to have one regret.",
+      "source": "void-runner/ad-screens-data.js",
+      "kind": "recorded-literal",
+      "provenance": "Voice manifest literal; may be conditional or retained for archived playback. Source references show current code.",
+      "voiceProfile": "ad-reader-polished"
+    },
+    {
+      "id": "ad-reader-polished-9153460232",
+      "character": "ad-reader-polished",
+      "text": "TrustCorp — If we were evil, would we have such a friendly logo?",
+      "source": "void-runner/ad-screens-data.js",
+      "kind": "recorded-literal",
+      "provenance": "Voice manifest literal; may be conditional or retained for archived playback. Source references show current code.",
+      "voiceProfile": "ad-reader-polished"
+    },
+    {
+      "id": "ad-reader-polished-a74b57561f",
+      "character": "ad-reader-polished",
+      "text": "Corporate Security — Protecting shareholders from people like you.",
+      "source": "void-runner/ad-screens-data.js",
+      "kind": "recorded-literal",
+      "provenance": "Voice manifest literal; may be conditional or retained for archived playback. Source references show current code.",
+      "voiceProfile": "ad-reader-polished"
+    },
+    {
+      "id": "ad-reader-polished-b827ef384e",
+      "character": "ad-reader-polished",
+      "text": "SleepBox — Because homelessness looks bad on your profile.",
+      "source": "void-runner/ad-screens-data.js",
+      "kind": "recorded-literal",
+      "provenance": "Voice manifest literal; may be conditional or retained for archived playback. Source references show current code.",
+      "voiceProfile": "ad-reader-polished"
+    },
+    {
+      "id": "ad-reader-polished-cc360fe1f5",
+      "character": "ad-reader-polished",
+      "text": "WorkLife Industries — Your life. Our property.",
+      "source": "void-runner/ad-screens-data.js",
+      "kind": "recorded-literal",
+      "provenance": "Voice manifest literal; may be conditional or retained for archived playback. Source references show current code.",
+      "voiceProfile": "ad-reader-polished"
+    },
+    {
+      "id": "ad-reader-warm-03118ef424",
+      "character": "ad-reader-warm",
+      "text": "NULL Nightclub — Lose your inhibitions. Possibly your wallet.",
+      "source": "void-runner/ad-screens-data.js",
+      "kind": "recorded-literal",
+      "provenance": "Voice manifest literal; may be conditional or retained for archived playback. Source references show current code.",
+      "voiceProfile": "ad-reader-warm"
+    },
+    {
+      "id": "ad-reader-warm-1c2e44c4c6",
+      "character": "ad-reader-warm",
+      "text": "Medix Express — Your survival is our secondary priority.",
+      "source": "void-runner/ad-screens-data.js",
+      "kind": "recorded-literal",
+      "provenance": "Voice manifest literal; may be conditional or retained for archived playback. Source references show current code.",
+      "voiceProfile": "ad-reader-warm"
+    },
+    {
+      "id": "ad-reader-warm-25b0496a7d",
+      "character": "ad-reader-warm",
+      "text": "Rent-A-Soulmate — True love starts at 49 credits per hour.",
+      "source": "void-runner/ad-screens-data.js",
+      "kind": "recorded-literal",
+      "provenance": "Voice manifest literal; may be conditional or retained for archived playback. Source references show current code.",
+      "voiceProfile": "ad-reader-warm"
+    },
+    {
+      "id": "ad-reader-warm-4b8a44481d",
+      "character": "ad-reader-warm",
+      "text": "VR Paradise — Reality is a known software defect.",
+      "source": "void-runner/ad-screens-data.js",
+      "kind": "recorded-literal",
+      "provenance": "Voice manifest literal; may be conditional or retained for archived playback. Source references show current code.",
+      "voiceProfile": "ad-reader-warm"
+    },
+    {
+      "id": "ad-reader-warm-6236655c3d",
+      "character": "ad-reader-warm",
+      "text": "Organ Overstock — Everything must go!",
+      "source": "void-runner/ad-screens-data.js",
+      "kind": "recorded-literal",
+      "provenance": "Voice manifest literal; may be conditional or retained for archived playback. Source references show current code.",
+      "voiceProfile": "ad-reader-warm"
+    },
+    {
+      "id": "ad-reader-warm-963ff055af",
+      "character": "ad-reader-warm",
+      "text": "Dr. Patch — Have you tried turning yourself off and on again?",
+      "source": "void-runner/ad-screens-data.js",
+      "kind": "recorded-literal",
+      "provenance": "Voice manifest literal; may be conditional or retained for archived playback. Source references show current code.",
+      "voiceProfile": "ad-reader-warm"
+    },
+    {
+      "id": "ad-reader-warm-97b2a780f8",
+      "character": "ad-reader-warm",
+      "text": "CyberBride™ — Compatible with most major operating systems.",
+      "source": "void-runner/ad-screens-data.js",
+      "kind": "recorded-literal",
+      "provenance": "Voice manifest literal; may be conditional or retained for archived playback. Source references show current code.",
+      "voiceProfile": "ad-reader-warm"
+    },
+    {
+      "id": "commercial-announcer-29c5b88e33",
+      "character": "commercial-announcer",
+      "text": "NeoChinatown Apartments — Stunning views of other apartments.",
+      "source": "void-runner/ad-screens-data.js",
+      "kind": "recorded-literal",
+      "provenance": "Voice manifest literal; may be conditional or retained for archived playback. Source references show current code.",
+      "voiceProfile": "commercial-announcer"
+    },
+    {
+      "id": "commercial-announcer-55e9dad532",
+      "character": "commercial-announcer",
+      "text": "Coffin Suites — Technically a bedroom.",
+      "source": "void-runner/ad-screens-data.js",
+      "kind": "recorded-literal",
+      "provenance": "Voice manifest literal; may be conditional or retained for archived playback. Source references show current code.",
+      "voiceProfile": "commercial-announcer"
+    },
+    {
+      "id": "commercial-announcer-ae946c6712",
+      "character": "commercial-announcer",
+      "text": "Mama's Synthetic Noodles — Just like your mother used to download.",
+      "source": "void-runner/ad-screens-data.js",
+      "kind": "recorded-literal",
+      "provenance": "Voice manifest literal; may be conditional or retained for archived playback. Source references show current code.",
+      "voiceProfile": "commercial-announcer"
+    },
+    {
+      "id": "commercial-announcer-d078c26ef9",
+      "character": "commercial-announcer",
+      "text": "Yesterday's Sushi — Tomorrow's medical emergency.",
+      "source": "void-runner/ad-screens-data.js",
+      "kind": "recorded-literal",
+      "provenance": "Voice manifest literal; may be conditional or retained for archived playback. Source references show current code.",
+      "voiceProfile": "commercial-announcer"
+    },
+    {
+      "id": "government-announcer-570935749a",
+      "character": "government-announcer",
+      "text": "See something? Say something. Earn 5 credits per reported neighbor.",
+      "source": "void-runner/ad-screens-data.js",
+      "kind": "recorded-literal",
+      "provenance": "Voice manifest literal; may be conditional or retained for archived playback. Source references show current code.",
+      "voiceProfile": "government-announcer"
+    },
+    {
+      "id": "government-announcer-779828dbc0",
+      "character": "government-announcer",
+      "text": "Your dissatisfaction has been recorded for quality assurance.",
+      "source": "void-runner/ad-screens-data.js",
+      "kind": "recorded-literal",
+      "provenance": "Voice manifest literal; may be conditional or retained for archived playback. Source references show current code.",
+      "voiceProfile": "government-announcer"
+    },
+    {
+      "id": "government-announcer-e781fca25e",
+      "character": "government-announcer",
+      "text": "Remember: Surveillance is just another word for caring.",
+      "source": "void-runner/ad-screens-data.js",
+      "kind": "recorded-literal",
+      "provenance": "Voice manifest literal; may be conditional or retained for archived playback. Source references show current code.",
+      "voiceProfile": "government-announcer"
+    },
+    {
+      "id": "news-anchor-1ca1ae22a9",
+      "character": "news-anchor",
+      "text": "Attention citizens: Unauthorized happiness may indicate illegal substance use.",
+      "source": "void-runner/ad-screens-data.js",
+      "kind": "recorded-literal",
+      "provenance": "Voice manifest literal; may be conditional or retained for archived playback. Source references show current code.",
+      "voiceProfile": "news-anchor"
+    },
+    {
+      "id": "news-anchor-6ec38ee89f",
+      "character": "news-anchor",
+      "text": "Unemployment is a choice. Forced employment is not.",
+      "source": "void-runner/ad-screens-data.js",
+      "kind": "recorded-literal",
+      "provenance": "Voice manifest literal; may be conditional or retained for archived playback. Source references show current code.",
+      "voiceProfile": "news-anchor"
+    },
+    {
+      "id": "news-anchor-89d44b7dc3",
+      "character": "news-anchor",
+      "text": "Public executions have been postponed due to technical difficulties.",
+      "source": "void-runner/ad-screens-data.js",
+      "kind": "recorded-literal",
+      "provenance": "Voice manifest literal; may be conditional or retained for archived playback. Source references show current code.",
+      "voiceProfile": "news-anchor"
+    },
+    {
+      "id": "news-anchor-af03f987c4",
+      "character": "news-anchor",
+      "text": "Missing a kidney? Report unauthorized harvesting to your local authorities.",
+      "source": "void-runner/ad-screens-data.js",
+      "kind": "recorded-literal",
+      "provenance": "Voice manifest literal; may be conditional or retained for archived playback. Source references show current code.",
+      "voiceProfile": "news-anchor"
+    },
+    {
+      "id": "warflying-host-092be256c0",
+      "character": "warflying-host",
+      "text": "WARFLYING — THE GALAXY IS YOUR PLAYGROUND!",
+      "source": "void-runner/ad-screens-data.js",
+      "kind": "recorded-literal",
+      "provenance": "Voice manifest literal; may be conditional or retained for archived playback. Source references show current code.",
+      "voiceProfile": "warflying-host"
+    },
+    {
+      "id": "warflying-host-2a5f6c001b",
+      "character": "warflying-host",
+      "text": "Think you're the best scanner in the Tessaly System?",
+      "source": "void-runner/ad-screens-data.js",
+      "kind": "recorded-literal",
+      "provenance": "Voice manifest literal; may be conditional or retained for archived playback. Source references show current code.",
+      "voiceProfile": "warflying-host"
+    },
+    {
+      "id": "warflying-host-48436b89f2",
+      "character": "warflying-host",
+      "text": "PRIVATE FREQUENCIES. PUBLIC GLORY.",
+      "source": "void-runner/ad-screens-data.js",
+      "kind": "recorded-literal",
+      "provenance": "Voice manifest literal; may be conditional or retained for archived playback. Source references show current code.",
+      "voiceProfile": "warflying-host"
+    },
+    {
+      "id": "warflying-host-73a1644561",
+      "character": "warflying-host",
+      "text": "Install WarFlying from your App Store today!",
+      "source": "void-runner/ad-screens-data.js",
+      "kind": "recorded-literal",
+      "provenance": "Voice manifest literal; may be conditional or retained for archived playback. Source references show current code.",
+      "voiceProfile": "warflying-host"
+    },
+    {
+      "id": "warflying-host-8561c4cdc9",
+      "character": "warflying-host",
+      "text": "Launch your ship and start scanning.",
+      "source": "void-runner/ad-screens-data.js",
+      "kind": "recorded-literal",
+      "provenance": "Voice manifest literal; may be conditional or retained for archived playback. Source references show current code.",
+      "voiceProfile": "warflying-host"
+    },
+    {
+      "id": "warflying-host-8ccf6be987",
+      "character": "warflying-host",
+      "text": "Prove it!",
+      "source": "void-runner/ad-screens-data.js",
+      "kind": "recorded-literal",
+      "provenance": "Voice manifest literal; may be conditional or retained for archived playback. Source references show current code.",
+      "voiceProfile": "warflying-host"
+    },
+    {
+      "id": "warflying-host-9123728e1c",
+      "character": "warflying-host",
+      "text": "One top spot.",
+      "source": "void-runner/ad-screens-data.js",
+      "kind": "recorded-literal",
+      "provenance": "Voice manifest literal; may be conditional or retained for archived playback. Source references show current code.",
+      "voiceProfile": "warflying-host"
+    },
+    {
+      "id": "warflying-host-ab7e13c0ae",
+      "character": "warflying-host",
+      "text": "DOWNLOAD. FLY. SCAN. SUBMIT.",
+      "source": "void-runner/ad-screens-data.js",
+      "kind": "recorded-literal",
+      "provenance": "Voice manifest literal; may be conditional or retained for archived playback. Source references show current code.",
+      "voiceProfile": "warflying-host"
+    },
+    {
+      "id": "warflying-host-b510b151b1",
+      "character": "warflying-host",
+      "text": "Hit SUBMIT SCANS to upload your discoveries.",
+      "source": "void-runner/ad-screens-data.js",
+      "kind": "recorded-literal",
+      "provenance": "Voice manifest literal; may be conditional or retained for archived playback. Source references show current code.",
+      "voiceProfile": "warflying-host"
+    },
+    {
+      "id": "warflying-host-bf60535fa8",
+      "character": "warflying-host",
+      "text": "Climb the WarFlying Leaderboard!",
+      "source": "void-runner/ad-screens-data.js",
+      "kind": "recorded-literal",
+      "provenance": "Voice manifest literal; may be conditional or retained for archived playback. Source references show current code.",
+      "voiceProfile": "warflying-host"
+    },
+    {
+      "id": "warflying-host-c553976c77",
+      "character": "warflying-host",
+      "text": "Hundreds of competitors.",
+      "source": "void-runner/ad-screens-data.js",
+      "kind": "recorded-literal",
+      "provenance": "Voice manifest literal; may be conditional or retained for archived playback. Source references show current code.",
+      "voiceProfile": "warflying-host"
+    },
+    {
+      "id": "warflying-host-d034b20ac6",
+      "character": "warflying-host",
+      "text": "Think you've got what it takes to become the Tessaly System's #1 WarFlyer?",
+      "source": "void-runner/ad-screens-data.js",
+      "kind": "recorded-literal",
+      "provenance": "Voice manifest literal; may be conditional or retained for archived playback. Source references show current code.",
+      "voiceProfile": "warflying-host"
+    },
+    {
+      "id": "warflying-host-d0737d6e1d",
+      "character": "warflying-host",
+      "text": "Thousands of signals.",
+      "source": "void-runner/ad-screens-data.js",
+      "kind": "recorded-literal",
+      "provenance": "Voice manifest literal; may be conditional or retained for archived playback. Source references show current code.",
+      "voiceProfile": "warflying-host"
+    },
+    {
+      "id": "warflying-host-dc2fd86cd9",
+      "character": "warflying-host",
+      "text": "Download WarFlying from the App Store.",
+      "source": "void-runner/ad-screens-data.js",
+      "kind": "recorded-literal",
+      "provenance": "Voice manifest literal; may be conditional or retained for archived playback. Source references show current code.",
+      "voiceProfile": "warflying-host"
+    },
+    {
+      "id": "warflying-host-e82aed0dff",
+      "character": "warflying-host",
+      "text": "GET SCANNING. GET RANKED. GET LEGENDARY.",
+      "source": "void-runner/ad-screens-data.js",
+      "kind": "recorded-literal",
+      "provenance": "Voice manifest literal; may be conditional or retained for archived playback. Source references show current code.",
+      "voiceProfile": "warflying-host"
+    },
+    {
       "id": "kai:dialogue.greet.0",
       "character": "kai",
       "text": "Hey. Glad you came up. The city can wait an hour.",
@@ -90720,62 +91421,74 @@
     },
     {
       "source": "void-runner/ad-screens-data.js",
-      "line": 40,
+      "line": 42,
       "text": "{id:'cyber-chromedaddy',cat:'cyber',brand:\"ChromeDaddy\",line:\"Be the man your warranty says you are.\"},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/ad-screens-data.js",
-      "line": 89,
+      "line": 91,
       "text": "{id:'government-4',cat:'government',line:\"See something? Say something. Earn 5 credits per reported neighbor.\"},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/ad-screens-data.js",
-      "line": 211,
-      "text": "/* One slot as something a screen can show and say. Each slide: {kind, cat, look, speaker, label, title, lines:[{text, say, hold}]}",
+      "line": 213,
+      "text": "const SAY=[[/™/g,''],[/\\s+—\\s+/g,'. '],[/TOFU\\.EXE/g,'Tofu dot E X E'],[/Divorce\\.exe/g,'Divorce dot E X E'],[/CyberEyes 4K/g,'Cyber Eyes four K'],[/#1/g,'number one'],[/ImmortaLife/g,'Immortal Life'],",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/ad-screens-data.js",
-      "line": 217,
-      "text": "say: the exact text a recording is looked up by (null: nothing is ever said for it). hold: seconds on screen without a recording. */",
-      "kind": "source-reference"
-    },
-    {
-      "source": "void-runner/ad-screens-data.js",
-      "line": 219,
-      "text": "if(slot.type==='board'){const c=CATEGORIES.board;return {kind:'board',cat:'board',look:c.look,speaker:c.speaker,label:standings?.header||'WARFLYING LEADERSHIP BOARD',title:'',standings,lines:[{text:standings?.spoken||'',say:standings?.spoken||null,hold:TIMING.board}]};}",
-      "kind": "source-reference"
-    },
-    {
-      "source": "void-runner/ad-screens-data.js",
-      "line": 220,
-      "text": "if(slot.type==='news'){const s=slot.segment,c=CATEGORIES.news;return {kind:'news',cat:'news',look:c.look,speaker:s.speaker||'news-anchor',label:c.label,title:s.headline||'',id:s.id,lines:[{text:s.headline||'',say:null,hold:TIMING.headline,headline:true},...s.lines.map(t=>({text:t,say:t,hold:TIMING.line}))]};}",
+      "line": 215,
+      "text": "function speakText(text){let s=String(text);for(const [a,b] of SAY)s=s.replace(a,b);return s.trim();}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/ad-screens-data.js",
       "line": 222,
+      "text": "/* One slot as something a screen can show and say. Each slide: {kind, cat, look, speaker, label, title, lines:[{text, say, hold}]}",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/ad-screens-data.js",
+      "line": 228,
+      "text": "say: the exact text a recording is looked up by (null: nothing is ever said for it). hold: seconds on screen without a recording. */",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/ad-screens-data.js",
+      "line": 230,
+      "text": "if(slot.type==='board'){const c=CATEGORIES.board;return {kind:'board',cat:'board',look:c.look,speaker:c.speaker,label:standings?.header||'WARFLYING LEADERSHIP BOARD',title:'',standings,lines:[{text:standings?.spoken||'',say:standings?.spoken||null,hold:TIMING.board}]};}",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/ad-screens-data.js",
+      "line": 231,
+      "text": "if(slot.type==='news'){const s=slot.segment,c=CATEGORIES.news;return {kind:'news',cat:'news',look:c.look,speaker:s.speaker||'news-anchor',label:c.label,title:s.headline||'',id:s.id,lines:[{text:s.headline||'',say:null,hold:TIMING.headline,headline:true},...s.lines.map(t=>({text:t,say:t,hold:TIMING.line}))]};}",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/ad-screens-data.js",
+      "line": 233,
       "text": "if(ad.brand){const full=ad.brand+' — '+ad.line;return {...base,kind:'brand',title:ad.brand,lines:[{text:ad.line,say:full,hold:TIMING.brand}]};}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/ad-screens-data.js",
-      "line": 223,
+      "line": 234,
       "text": "if(ad.lines)return {...base,kind:'script',title:ad.title,lines:[...(ad.relay||!ad.title?[]:[{text:ad.title,say:ad.title,hold:TIMING.title,title:true}]),...ad.lines.map(t=>({text:t,say:t,hold:TIMING.line}))]};",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/ad-screens-data.js",
-      "line": 224,
+      "line": 235,
       "text": "return {...base,kind:'notice',title:'',lines:[{text:ad.line,say:ad.line,hold:TIMING.notice}]};",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/ad-screens-data.js",
-      "line": 227,
-      "text": "function spokenLines(relay){const out=[];for(const z of Object.keys(ZONES))for(const list of Object.values(adsFor(z,{relay})))for(const ad of list)for(const l of slide({type:'ad',ad}).lines)if(l.say&&!out.some(o=>o.text===l.say&&o.speaker===(ad.speaker||CATEGORIES[ad.cat].speaker)))out.push({speaker:ad.speaker||CATEGORIES[ad.cat].speaker,text:l.say,cat:ad.cat,id:ad.id,relay:!!ad.relay});return out;}",
+      "line": 238,
+      "text": "function spokenLines(relay){const out=[];for(const z of Object.keys(ZONES))for(const list of Object.values(adsFor(z,{relay})))for(const ad of list)for(const l of slide({type:'ad',ad}).lines)if(l.say&&!out.some(o=>o.text===l.say&&o.speaker===reader(ad)))out.push({speaker:reader(ad),text:l.say,cat:ad.cat,id:ad.id,relay:!!ad.relay,...(ad.relay?{}:{speak:speakText(l.say)})});return out;}",
       "kind": "source-reference"
     },
     {
@@ -90798,19 +91511,19 @@
     },
     {
       "source": "void-runner/ad-screens.js",
-      "line": 292,
+      "line": 296,
       "text": "if(speak&&line.say&&!audio.busy&&audio.voice){",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/ad-screens.js",
-      "line": 293,
+      "line": 297,
       "text": "const clip=root.VoidVoiceClips?.broadcast?.(f.slide.speaker,line.say,audio.voice.gain);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/ad-screens.js",
-      "line": 294,
+      "line": 298,
       "text": "if(clip){f.clip=clip;audio.busy=f;f.dur=40;f.spoken++;f.lastSpoken={speaker:f.slide.speaker,text:line.say};",
       "kind": "source-reference"
     },
@@ -101656,8 +102369,8 @@
     "void-runner/account.js": "e1e4f69a5c91bf4baedf4d7febfee1794da635eced604aa710db1a3a547162a3",
     "void-runner/achievements.js": "5135c8857ba795e90b6151168c44eb1eb2a75b4a27a2a3536827b04aee4cb74f",
     "void-runner/ad-art.js": "95aa9edc5b00507726638fd58694cf0908e54011690a013bdeb3047f7ccd511b",
-    "void-runner/ad-screens-data.js": "5b13747bea7f18ff550dbd856d84d262ecc7341ee1bef68a2db446b7f1e44e50",
-    "void-runner/ad-screens.js": "3f13029ca373136562fee696bc2a673d3ea9ac30ded95995092b664cbff25236",
+    "void-runner/ad-screens-data.js": "a681865e26ecb71716596861a6c93e64363d1408cf71c4151daee44e91c4e63f",
+    "void-runner/ad-screens.js": "79ad3b709854e64b09b24ba25146226b91bc8663f38f6992e12c5f2ee0b3fbc5",
     "void-runner/admin-warflying.js": "b5f93995ff3f95e747e4957d6cd0b8a4d6037dcf847aea556f50260d55115a1b",
     "void-runner/anchorage.js": "d14cb16e54a7d807696eed2f4a1492168e66b62aff9fe46e121283caee54570c",
     "void-runner/anim-library.js": "3c8856db93b375570f00f37993ae04571ae0bdc93dfd66aa609e1b9beedbfa74",
@@ -102025,8 +102738,8 @@
     "void-runner/zones.js": "d5b1201f90f4a4edbcab30e2408061df4ff8b331e7c40ead1e3c79c9bae3ccc5",
     "void-runner/zoom-detail.js": "6510598c4633a95bb673d68d16707784fe394fdff50a5842561ffb5e4675b0b3",
     "tools/admin-inventory.cjs": "6ac2791d1520daa80c0932c7be6bad00687d76e38ef8b8015a95ed0d0a219a9e",
-    "tools/audio/npc-voice-registry.json": "036b02424be239a05f5c9174650189f49fb48fae45bb9560aeff84a8336e7b0a",
-    "void-runner/assets/audio/voice/manifest.json": "3f61d9cb6f9b17fc9eef808039ff44b2423bf73909755bf42333888df1af9452",
+    "tools/audio/npc-voice-registry.json": "744d41508bddea4a9c5e1ef38cf16b6a148ad00653b6787fb50f985153694363",
+    "void-runner/assets/audio/voice/manifest.json": "99c33b88a2d9cf63914a0517501220b36463b8a29b80aac0f84701f076913c56",
     "void-runner/save-manifest.json": "f454f041f1a981f071fdc1bf1bcbb29149a3e57e4e038456fc0899b94f0a4ae0"
   },
   "coverage": {

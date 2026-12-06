@@ -10,18 +10,20 @@
  'use strict';
  /* CATEGORIES. title: the owner's own heading (used as the small label only where `label` is set). look: the visual template in ad-screens.js (one per category,
     so a food ad never looks like a government notice). speaker: whose recorded clips are looked up for these lines (tools/audio/npc-voice-registry.json).
+    speakers: the readers of a category, turn about through its ads (reader() below), so the boards are not all read by one voice (the owner, 6 Dec 2026:
+    "They should have different scrolling text and voices"). The same ad is always read by the same reader, because a recording is found by reader and words.
     The broadcast voices are PROVISIONAL until the owner picks by ear (docs/development/AD_SCREENS_VOICE_AUDITION.md); a line with no clip is shown silently. */
  const CATEGORIES={
-  cyber:{title:'Cybernetic enhancements',look:'cyber',speaker:'commercial-announcer'},
-  food:{title:'Food & beverages',look:'food',speaker:'commercial-announcer'},
-  dating:{title:'Dating & entertainment',look:'dating',speaker:'commercial-announcer'},
-  corporate:{title:'Corporate propaganda',look:'corporate',speaker:'commercial-announcer'},
-  health:{title:'Healthcare',look:'health',speaker:'commercial-announcer'},
-  housing:{title:'Housing & transportation',look:'housing',speaker:'commercial-announcer'},
-  transport:{title:'Housing & transportation',look:'transport',speaker:'commercial-announcer'},
-  tech:{title:'Technology & black-market services',look:'tech',speaker:'commercial-announcer'},
-  government:{title:'Government announcements',label:'GOVERNMENT ANNOUNCEMENT',look:'government',speaker:'news-anchor'},
-  warflying:{title:'Pro-WarFlying advertisements',look:'warflying',speaker:'warflying-host'},
+  cyber:{title:'Cybernetic enhancements',look:'cyber',speaker:'ad-reader-deep',speakers:['ad-reader-deep','ad-reader-bright']},
+  food:{title:'Food & beverages',look:'food',speaker:'ad-reader-bright',speakers:['ad-reader-bright','ad-reader-hype','commercial-announcer']},
+  dating:{title:'Dating & entertainment',look:'dating',speaker:'ad-reader-warm',speakers:['ad-reader-warm','ad-reader-hype']},
+  corporate:{title:'Corporate propaganda',look:'corporate',speaker:'ad-reader-polished',speakers:['ad-reader-polished','ad-reader-poised']},
+  health:{title:'Healthcare',look:'health',speaker:'ad-reader-warm',speakers:['ad-reader-warm','ad-reader-poised']},
+  housing:{title:'Housing & transportation',look:'housing',speaker:'commercial-announcer',speakers:['commercial-announcer','ad-reader-polished']},
+  transport:{title:'Housing & transportation',look:'transport',speaker:'ad-reader-hype',speakers:['ad-reader-hype']},
+  tech:{title:'Technology & black-market services',look:'tech',speaker:'ad-reader-deep',speakers:['ad-reader-deep','ad-reader-hype']},
+  government:{title:'Government announcements',label:'GOVERNMENT ANNOUNCEMENT',look:'government',speaker:'news-anchor',speakers:['news-anchor','government-announcer']},
+  warflying:{title:'Pro-WarFlying advertisements',look:'warflying',speaker:'warflying-host',speakers:['warflying-host','ad-reader-hype']},
   // The owner's space-station ads (relay-content.json): the speaker is the segment's own.
   shipgear:{title:'Ship equipment (the owner’s space-station ads)',look:'shipgear'},
   police:{title:'Police recruitment (the owner’s space-station ads)',look:'police'},
@@ -130,8 +132,9 @@
   {id:'port-passage',quarter:'port',kind:'kiosk',at:[38.2,1.55,-96],faces:'e'}
  ];
  /* RECORDING SWITCHES, read by tools/audio/extract-lines.cjs. Both are OFF: the owner picks the voices by ear first, and nothing new is recorded before that.
-    ads: the street's ad and announcement lines. board: each of the owner's handles and "a new number one". */
- const RECORD={ads:false,board:false};
+    ads: the street's ad and announcement lines (ON since 6 Dec 2026: recorded in the provisional readers above). board: each of the owner's handles and
+    "a new number one" (still OFF: his handles need a pronunciation check by ear first). */
+ const RECORD={ads:true,board:false};
  // No screen stands inside a checkpoint or within this many metres of one.
  const GATE_MARGIN=3;
  // The lore era now. null: no eras exist yet, so every ad without an `era` runs and an ad with one does not.
@@ -202,6 +205,14 @@
   for(const ad of ads){out.push({type:'ad',ad});if(out.length%EVERY===EVERY-1)out.push({type:'break',n:n++});}
   return out;
  }
+ /* Who reads an ad: its own speaker (the owner's space-station ads carry one), else its category's readers turn about in the order the ads are listed above. */
+ function reader(ad){if(ad.speaker)return ad.speaker;const c=CATEGORIES[ad.cat],list=c.speakers;if(!list||!list.length)return c.speaker;const i=ADS.filter(a=>a.cat===ad.cat).findIndex(a=>a.id===ad.id);return list[(i<0?0:i)%list.length];}
+ /* How a line is READ to the recorder (tools/audio/extract-lines.cjs writes it beside the line as `speak`). The words on the screen stay exactly the owner's;
+    this only stops the voice engine tripping: the trademark sign is not said, the long dash is a pause, run-together brand names are said as their words,
+    capitals are not spelt out. Nothing is added or reworded. */
+ const SAY=[[/™/g,''],[/\s+—\s+/g,'. '],[/TOFU\.EXE/g,'Tofu dot E X E'],[/Divorce\.exe/g,'Divorce dot E X E'],[/CyberEyes 4K/g,'Cyber Eyes four K'],[/#1/g,'number one'],[/ImmortaLife/g,'Immortal Life'],
+  [/Ex-B-Gone/g,'Ex Be Gone'],[/Real-ish/g,'Real ish'],[/2187/g,'twenty-one eighty-seven'],[/WARFLYING/g,'WarFlying'],[/\bVR\b/g,'V R'],[/([a-z])([A-Z])/g,'$1 $2'],[/\b[A-Z]{2,}\b/g,w=>w[0]+w.slice(1).toLowerCase()],[/\.\.(?!\.)/g,'.'],[/\s+/g,' ']];
+ function speakText(text){let s=String(text);for(const [a,b] of SAY)s=s.replace(a,b);return s.trim();}
  /* What a break shows: the WarFlying Leadership Board and the owner's news, turn about. news: the reports that may be shown now (see newsFor). With no news
     that fits, it is always the board. Returns {type:'board'} or {type:'news', segment}. */
  function breakSlot(n,news){const list=news||[];if(!list.length||n%2===0)return {type:'board'};return {type:'news',segment:list[((n-1)/2)%list.length]};}
@@ -218,13 +229,13 @@
  function slide(slot,{standings=null}={}){
   if(slot.type==='board'){const c=CATEGORIES.board;return {kind:'board',cat:'board',look:c.look,speaker:c.speaker,label:standings?.header||'WARFLYING LEADERSHIP BOARD',title:'',standings,lines:[{text:standings?.spoken||'',say:standings?.spoken||null,hold:TIMING.board}]};}
   if(slot.type==='news'){const s=slot.segment,c=CATEGORIES.news;return {kind:'news',cat:'news',look:c.look,speaker:s.speaker||'news-anchor',label:c.label,title:s.headline||'',id:s.id,lines:[{text:s.headline||'',say:null,hold:TIMING.headline,headline:true},...s.lines.map(t=>({text:t,say:t,hold:TIMING.line}))]};}
-  const ad=slot.ad,c=CATEGORIES[ad.cat],base={cat:ad.cat,look:c.look,speaker:ad.speaker||c.speaker,label:c.label||'',id:ad.id};
+  const ad=slot.ad,c=CATEGORIES[ad.cat],base={cat:ad.cat,look:c.look,speaker:reader(ad),label:c.label||'',id:ad.id};
   if(ad.brand){const full=ad.brand+' — '+ad.line;return {...base,kind:'brand',title:ad.brand,lines:[{text:ad.line,say:full,hold:TIMING.brand}]};}
   if(ad.lines)return {...base,kind:'script',title:ad.title,lines:[...(ad.relay||!ad.title?[]:[{text:ad.title,say:ad.title,hold:TIMING.title,title:true}]),...ad.lines.map(t=>({text:t,say:t,hold:TIMING.line}))]};
   return {...base,kind:'notice',title:'',lines:[{text:ad.line,say:ad.line,hold:TIMING.notice}]};
  }
  // Every line a voice could ever say on a street screen, as {speaker, text, cat, id}: the recording list (see the audition plan). Board handles are separate.
- function spokenLines(relay){const out=[];for(const z of Object.keys(ZONES))for(const list of Object.values(adsFor(z,{relay})))for(const ad of list)for(const l of slide({type:'ad',ad}).lines)if(l.say&&!out.some(o=>o.text===l.say&&o.speaker===(ad.speaker||CATEGORIES[ad.cat].speaker)))out.push({speaker:ad.speaker||CATEGORIES[ad.cat].speaker,text:l.say,cat:ad.cat,id:ad.id,relay:!!ad.relay});return out;}
- const api={CATEGORIES,ADS,RELAY,ZONES,AREAS,SCENES,PLACES,ERA,EVERY,TIMING,GATE_MARGIN,RECORD,MOUNT,KEEP_SHARE,zoneAt,allowed,mountOffset,thin,inEra,adsFor,programme,breakSlot,newsFor,slide,spokenLines,hash,mulberry};
+ function spokenLines(relay){const out=[];for(const z of Object.keys(ZONES))for(const list of Object.values(adsFor(z,{relay})))for(const ad of list)for(const l of slide({type:'ad',ad}).lines)if(l.say&&!out.some(o=>o.text===l.say&&o.speaker===reader(ad)))out.push({speaker:reader(ad),text:l.say,cat:ad.cat,id:ad.id,relay:!!ad.relay,...(ad.relay?{}:{speak:speakText(l.say)})});return out;}
+ const api={CATEGORIES,ADS,RELAY,ZONES,AREAS,SCENES,PLACES,ERA,EVERY,TIMING,GATE_MARGIN,RECORD,MOUNT,KEEP_SHARE,zoneAt,allowed,mountOffset,thin,inEra,adsFor,programme,breakSlot,newsFor,slide,spokenLines,reader,speakText,hash,mulberry};
  if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.VoidAdData=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
