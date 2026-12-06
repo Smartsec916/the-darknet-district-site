@@ -6034,6 +6034,878 @@
    "source": "Street Tacos / street-tacos / published / dialogue / branch_86f3c8da528a | Street Tacos / street-tacos / snapshot auto-dialogue-chance-encounters.json / dialogue / branch_86f3c8da528a | Street Tacos / street-tacos / snapshot npc-census-chance-encounters.json / dialogue / branch_86f3c8da528a",
    "delivery": "[heavy breathing]"
   },
+  "sable-social-admin-1": {
+   "speaker": "sable-volt",
+   "text": "Admin's a good guy. A little opinionated, but aren't we all?",
+   "file": "extra/sable-social-admin-1.ogg",
+   "r2": true,
+   "voiceId": "fWTJgtqoqr3AyAozLR5l",
+   "source": "sable-volt.js"
+  },
+  "sable-social-admin-2": {
+   "speaker": "sable-volt",
+   "text": "I trust Admin. That's not something I say about many people around here.",
+   "file": "extra/sable-social-admin-2.ogg",
+   "r2": true,
+   "voiceId": "fWTJgtqoqr3AyAozLR5l",
+   "source": "sable-volt.js"
+  },
+  "sable-social-admin-3": {
+   "speaker": "sable-volt",
+   "text": "He's always got something interesting to say, even when you didn't ask.",
+   "file": "extra/sable-social-admin-3.ogg",
+   "r2": true,
+   "voiceId": "fWTJgtqoqr3AyAozLR5l",
+   "source": "sable-volt.js"
+  },
+  "sable-social-admin-4": {
+   "speaker": "sable-volt",
+   "text": "Admin and I get along. He doesn't make silence awkward.",
+   "file": "extra/sable-social-admin-4.ogg",
+   "r2": true,
+   "voiceId": "fWTJgtqoqr3AyAozLR5l",
+   "source": "sable-volt.js"
+  },
+  "sable-social-admin-5": {
+   "speaker": "sable-volt",
+   "text": "I stop by the District occasionally. It's nice seeing familiar faces.",
+   "file": "extra/sable-social-admin-5.ogg",
+   "r2": true,
+   "voiceId": "fWTJgtqoqr3AyAozLR5l",
+   "source": "sable-volt.js"
+  },
+  "sable-social-admin-6": {
+   "speaker": "sable-volt",
+   "text": "Admin cares more about people than he probably lets on.",
+   "file": "extra/sable-social-admin-6.ogg",
+   "r2": true,
+   "voiceId": "fWTJgtqoqr3AyAozLR5l",
+   "source": "sable-volt.js"
+  },
+  "sable-social-admin-7": {
+   "speaker": "sable-volt",
+   "text": "Ask Admin about something he's passionate about and suddenly you've lost an hour.",
+   "file": "extra/sable-social-admin-7.ogg",
+   "r2": true,
+   "voiceId": "fWTJgtqoqr3AyAozLR5l",
+   "source": "sable-volt.js"
+  },
+  "sable-social-admin-8": {
+   "speaker": "sable-volt",
+   "text": "Between Admin and Iris, the District feels a little more welcoming than most places.",
+   "file": "extra/sable-social-admin-8.ogg",
+   "r2": true,
+   "voiceId": "fWTJgtqoqr3AyAozLR5l",
+   "source": "sable-volt.js"
+  },
+  "sable-social-bold-1": {
+   "speaker": "sable-volt",
+   "text": "I was hoping I'd run into you today. Don't make a big deal out of it.",
+   "file": "extra/sable-social-bold-1.ogg",
+   "r2": true,
+   "voiceId": "fWTJgtqoqr3AyAozLR5l",
+   "source": "sable-volt.js"
+  },
+  "sable-social-bold-10": {
+   "speaker": "sable-volt",
+   "text": "Stay a little longer. I'm enjoying this.",
+   "file": "extra/sable-social-bold-10.ogg",
+   "r2": true,
+   "voiceId": "fWTJgtqoqr3AyAozLR5l",
+   "source": "sable-volt.js"
+  },
+  "sable-social-bold-2": {
+   "speaker": "sable-volt",
+   "text": "I'd invite you somewhere private, but then you'd probably realize how boring I actually am.",
+   "file": "extra/sable-social-bold-2.ogg",
+   "r2": true,
+   "voiceId": "fWTJgtqoqr3AyAozLR5l",
+   "source": "sable-volt.js"
+  },
+  "sable-social-bold-3": {
+   "speaker": "sable-volt",
+   "text": "You're dangerously easy to get comfortable with.",
+   "file": "extra/sable-social-bold-3.ogg",
+   "r2": true,
+   "voiceId": "fWTJgtqoqr3AyAozLR5l",
+   "source": "sable-volt.js"
+  },
+  "sable-social-bold-4": {
+   "speaker": "sable-volt",
+   "text": "You know, we could spend some time together without pretending this is a coincidence.",
+   "file": "extra/sable-social-bold-4.ogg",
+   "r2": true,
+   "voiceId": "fWTJgtqoqr3AyAozLR5l",
+   "source": "sable-volt.js"
+  },
+  "sable-social-bold-5": {
+   "speaker": "sable-volt",
+   "text": "I think I'd enjoy having you all to myself for an evening.",
+   "file": "extra/sable-social-bold-5.ogg",
+   "r2": true,
+   "voiceId": "fWTJgtqoqr3AyAozLR5l",
+   "source": "sable-volt.js"
+  },
+  "sable-social-bold-6": {
+   "speaker": "sable-volt",
+   "text": "You're making me feel a little less introverted. That's suspicious.",
+   "file": "extra/sable-social-bold-6.ogg",
+   "r2": true,
+   "voiceId": "fWTJgtqoqr3AyAozLR5l",
+   "source": "sable-volt.js"
+  },
+  "sable-social-bold-7": {
+   "speaker": "sable-volt",
+   "text": "I wonder what you'd be like somewhere without an audience.",
+   "file": "extra/sable-social-bold-7.ogg",
+   "r2": true,
+   "voiceId": "fWTJgtqoqr3AyAozLR5l",
+   "source": "sable-volt.js"
+  },
+  "sable-social-bold-8": {
+   "speaker": "sable-volt",
+   "text": "If you asked me out, I probably wouldn't say no.",
+   "file": "extra/sable-social-bold-8.ogg",
+   "r2": true,
+   "voiceId": "fWTJgtqoqr3AyAozLR5l",
+   "source": "sable-volt.js"
+  },
+  "sable-social-bold-9": {
+   "speaker": "sable-volt",
+   "text": "I'm starting to think you're my favorite distraction.",
+   "file": "extra/sable-social-bold-9.ogg",
+   "r2": true,
+   "voiceId": "fWTJgtqoqr3AyAozLR5l",
+   "source": "sable-volt.js"
+  },
+  "sable-social-city-1": {
+   "speaker": "sable-volt",
+   "text": "There's something beautiful about this city when you're not in a hurry.",
+   "file": "extra/sable-social-city-1.ogg",
+   "r2": true,
+   "voiceId": "fWTJgtqoqr3AyAozLR5l",
+   "source": "sable-volt.js"
+  },
+  "sable-social-city-10": {
+   "speaker": "sable-volt",
+   "text": "There are some surprisingly peaceful corners of NeoChinatown. You just have to find them.",
+   "file": "extra/sable-social-city-10.ogg",
+   "r2": true,
+   "voiceId": "fWTJgtqoqr3AyAozLR5l",
+   "source": "sable-volt.js"
+  },
+  "sable-social-city-2": {
+   "speaker": "sable-volt",
+   "text": "I like walking around when the streets aren't too crowded.",
+   "file": "extra/sable-social-city-2.ogg",
+   "r2": true,
+   "voiceId": "fWTJgtqoqr3AyAozLR5l",
+   "source": "sable-volt.js"
+  },
+  "sable-social-city-3": {
+   "speaker": "sable-volt",
+   "text": "You can live here for years and still find places you've never noticed.",
+   "file": "extra/sable-social-city-3.ogg",
+   "r2": true,
+   "voiceId": "fWTJgtqoqr3AyAozLR5l",
+   "source": "sable-volt.js"
+  },
+  "sable-social-city-4": {
+   "speaker": "sable-volt",
+   "text": "The city looks better when you're not staring at your device.",
+   "file": "extra/sable-social-city-4.ogg",
+   "r2": true,
+   "voiceId": "fWTJgtqoqr3AyAozLR5l",
+   "source": "sable-volt.js"
+  },
+  "sable-social-city-5": {
+   "speaker": "sable-volt",
+   "text": "Everyone here seems to be chasing something. Credits, status, someone who owes them money.",
+   "file": "extra/sable-social-city-5.ogg",
+   "r2": true,
+   "voiceId": "fWTJgtqoqr3AyAozLR5l",
+   "source": "sable-volt.js"
+  },
+  "sable-social-city-6": {
+   "speaker": "sable-volt",
+   "text": "The food stalls are probably my favorite part of the city.",
+   "file": "extra/sable-social-city-6.ogg",
+   "r2": true,
+   "voiceId": "fWTJgtqoqr3AyAozLR5l",
+   "source": "sable-volt.js"
+  },
+  "sable-social-city-7": {
+   "speaker": "sable-volt",
+   "text": "Sometimes I think the city makes enough noise for all of us.",
+   "file": "extra/sable-social-city-7.ogg",
+   "r2": true,
+   "voiceId": "fWTJgtqoqr3AyAozLR5l",
+   "source": "sable-volt.js"
+  },
+  "sable-social-city-8": {
+   "speaker": "sable-volt",
+   "text": "It's not perfect, but it feels like home.",
+   "file": "extra/sable-social-city-8.ogg",
+   "r2": true,
+   "voiceId": "fWTJgtqoqr3AyAozLR5l",
+   "source": "sable-volt.js"
+  },
+  "sable-social-city-9": {
+   "speaker": "sable-volt",
+   "text": "I don't mind the security checkpoints. I just wish they'd stop making everything feel so clinical.",
+   "file": "extra/sable-social-city-9.ogg",
+   "r2": true,
+   "voiceId": "fWTJgtqoqr3AyAozLR5l",
+   "source": "sable-volt.js"
+  },
+  "sable-social-compliment-1": {
+   "speaker": "sable-volt",
+   "text": "Oh. That's really sweet of you.",
+   "file": "extra/sable-social-compliment-1.ogg",
+   "r2": true,
+   "voiceId": "fWTJgtqoqr3AyAozLR5l",
+   "source": "sable-volt.js"
+  },
+  "sable-social-compliment-2": {
+   "speaker": "sable-volt",
+   "text": "You think so? Thank you.",
+   "file": "extra/sable-social-compliment-2.ogg",
+   "r2": true,
+   "voiceId": "fWTJgtqoqr3AyAozLR5l",
+   "source": "sable-volt.js"
+  },
+  "sable-social-compliment-3": {
+   "speaker": "sable-volt",
+   "text": "Well, that's going to make me smile for the next hour.",
+   "file": "extra/sable-social-compliment-3.ogg",
+   "r2": true,
+   "voiceId": "fWTJgtqoqr3AyAozLR5l",
+   "source": "sable-volt.js"
+  },
+  "sable-social-compliment-4": {
+   "speaker": "sable-volt",
+   "text": "You're rather charming when you want to be.",
+   "file": "extra/sable-social-compliment-4.ogg",
+   "r2": true,
+   "voiceId": "fWTJgtqoqr3AyAozLR5l",
+   "source": "sable-volt.js"
+  },
+  "sable-social-compliment-5": {
+   "speaker": "sable-volt",
+   "text": "I wasn't expecting that. In a good way.",
+   "file": "extra/sable-social-compliment-5.ogg",
+   "r2": true,
+   "voiceId": "fWTJgtqoqr3AyAozLR5l",
+   "source": "sable-volt.js"
+  },
+  "sable-social-compliment-6": {
+   "speaker": "sable-volt",
+   "text": "Careful, compliments like that might encourage me.",
+   "file": "extra/sable-social-compliment-6.ogg",
+   "r2": true,
+   "voiceId": "fWTJgtqoqr3AyAozLR5l",
+   "source": "sable-volt.js"
+  },
+  "sable-social-compliment-7": {
+   "speaker": "sable-volt",
+   "text": "You're making me blush. Let's pretend you didn't notice.",
+   "file": "extra/sable-social-compliment-7.ogg",
+   "r2": true,
+   "voiceId": "fWTJgtqoqr3AyAozLR5l",
+   "source": "sable-volt.js"
+  },
+  "sable-social-compliment-8": {
+   "speaker": "sable-volt",
+   "text": "Thank you. It's nice hearing that from you.",
+   "file": "extra/sable-social-compliment-8.ogg",
+   "r2": true,
+   "voiceId": "fWTJgtqoqr3AyAozLR5l",
+   "source": "sable-volt.js"
+  },
+  "sable-social-flirt-1": {
+   "speaker": "sable-volt",
+   "text": "I was wondering when you'd come talk to me.",
+   "file": "extra/sable-social-flirt-1.ogg",
+   "r2": true,
+   "voiceId": "fWTJgtqoqr3AyAozLR5l",
+   "source": "sable-volt.js"
+  },
+  "sable-social-flirt-10": {
+   "speaker": "sable-volt",
+   "text": "I like the way you look at me.",
+   "file": "extra/sable-social-flirt-10.ogg",
+   "r2": true,
+   "voiceId": "fWTJgtqoqr3AyAozLR5l",
+   "source": "sable-volt.js"
+  },
+  "sable-social-flirt-11": {
+   "speaker": "sable-volt",
+   "text": "You know, you're considerably more interesting up close.",
+   "file": "extra/sable-social-flirt-11.ogg",
+   "r2": true,
+   "voiceId": "fWTJgtqoqr3AyAozLR5l",
+   "source": "sable-volt.js"
+  },
+  "sable-social-flirt-12": {
+   "speaker": "sable-volt",
+   "text": "Maybe next time we could find somewhere a little quieter.",
+   "file": "extra/sable-social-flirt-12.ogg",
+   "r2": true,
+   "voiceId": "fWTJgtqoqr3AyAozLR5l",
+   "source": "sable-volt.js"
+  },
+  "sable-social-flirt-13": {
+   "speaker": "sable-volt",
+   "text": "I don't flirt very often. Apparently, I'm making exceptions today.",
+   "file": "extra/sable-social-flirt-13.ogg",
+   "r2": true,
+   "voiceId": "fWTJgtqoqr3AyAozLR5l",
+   "source": "sable-volt.js"
+  },
+  "sable-social-flirt-14": {
+   "speaker": "sable-volt",
+   "text": "You make me smile more than I'd like to admit.",
+   "file": "extra/sable-social-flirt-14.ogg",
+   "r2": true,
+   "voiceId": "fWTJgtqoqr3AyAozLR5l",
+   "source": "sable-volt.js"
+  },
+  "sable-social-flirt-15": {
+   "speaker": "sable-volt",
+   "text": "If you're trying to get my attention, you've been doing a pretty good job.",
+   "file": "extra/sable-social-flirt-15.ogg",
+   "r2": true,
+   "voiceId": "fWTJgtqoqr3AyAozLR5l",
+   "source": "sable-volt.js"
+  },
+  "sable-social-flirt-2": {
+   "speaker": "sable-volt",
+   "text": "You're a little distracting, you know that?",
+   "file": "extra/sable-social-flirt-2.ogg",
+   "r2": true,
+   "voiceId": "fWTJgtqoqr3AyAozLR5l",
+   "source": "sable-volt.js"
+  },
+  "sable-social-flirt-3": {
+   "speaker": "sable-volt",
+   "text": "I wouldn't mind seeing more of you.",
+   "file": "extra/sable-social-flirt-3.ogg",
+   "r2": true,
+   "voiceId": "fWTJgtqoqr3AyAozLR5l",
+   "source": "sable-volt.js"
+  },
+  "sable-social-flirt-4": {
+   "speaker": "sable-volt",
+   "text": "I don't usually enjoy being interrupted. You're becoming an exception.",
+   "file": "extra/sable-social-flirt-4.ogg",
+   "r2": true,
+   "voiceId": "fWTJgtqoqr3AyAozLR5l",
+   "source": "sable-volt.js"
+  },
+  "sable-social-flirt-5": {
+   "speaker": "sable-volt",
+   "text": "You have a nice smile. You should use it more often.",
+   "file": "extra/sable-social-flirt-5.ogg",
+   "r2": true,
+   "voiceId": "fWTJgtqoqr3AyAozLR5l",
+   "source": "sable-volt.js"
+  },
+  "sable-social-flirt-6": {
+   "speaker": "sable-volt",
+   "text": "Careful. I might start looking forward to these little conversations.",
+   "file": "extra/sable-social-flirt-6.ogg",
+   "r2": true,
+   "voiceId": "fWTJgtqoqr3AyAozLR5l",
+   "source": "sable-volt.js"
+  },
+  "sable-social-flirt-7": {
+   "speaker": "sable-volt",
+   "text": "I was going to leave, but suddenly I'm not in much of a hurry.",
+   "file": "extra/sable-social-flirt-7.ogg",
+   "r2": true,
+   "voiceId": "fWTJgtqoqr3AyAozLR5l",
+   "source": "sable-volt.js"
+  },
+  "sable-social-flirt-8": {
+   "speaker": "sable-volt",
+   "text": "You're making it unusually difficult to enjoy my own company.",
+   "file": "extra/sable-social-flirt-8.ogg",
+   "r2": true,
+   "voiceId": "fWTJgtqoqr3AyAozLR5l",
+   "source": "sable-volt.js"
+  },
+  "sable-social-flirt-9": {
+   "speaker": "sable-volt",
+   "text": "Is it just me, or do we keep finding excuses to talk?",
+   "file": "extra/sable-social-flirt-9.ogg",
+   "r2": true,
+   "voiceId": "fWTJgtqoqr3AyAozLR5l",
+   "source": "sable-volt.js"
+  },
+  "sable-social-flirtygoodbye-1": {
+   "speaker": "sable-volt",
+   "text": "Leaving already? That's unfortunate.",
+   "file": "extra/sable-social-flirtygoodbye-1.ogg",
+   "r2": true,
+   "voiceId": "fWTJgtqoqr3AyAozLR5l",
+   "source": "sable-volt.js"
+  },
+  "sable-social-flirtygoodbye-2": {
+   "speaker": "sable-volt",
+   "text": "I'll try not to miss you too much.",
+   "file": "extra/sable-social-flirtygoodbye-2.ogg",
+   "r2": true,
+   "voiceId": "fWTJgtqoqr3AyAozLR5l",
+   "source": "sable-volt.js"
+  },
+  "sable-social-flirtygoodbye-3": {
+   "speaker": "sable-volt",
+   "text": "Come back before I forget how charming you are.",
+   "file": "extra/sable-social-flirtygoodbye-3.ogg",
+   "r2": true,
+   "voiceId": "fWTJgtqoqr3AyAozLR5l",
+   "source": "sable-volt.js"
+  },
+  "sable-social-flirtygoodbye-4": {
+   "speaker": "sable-volt",
+   "text": "I'll be here. Well, not specifically waiting for you. Probably.",
+   "file": "extra/sable-social-flirtygoodbye-4.ogg",
+   "r2": true,
+   "voiceId": "fWTJgtqoqr3AyAozLR5l",
+   "source": "sable-volt.js"
+  },
+  "sable-social-flirtygoodbye-5": {
+   "speaker": "sable-volt",
+   "text": "Next time, stay a little longer.",
+   "file": "extra/sable-social-flirtygoodbye-5.ogg",
+   "r2": true,
+   "voiceId": "fWTJgtqoqr3AyAozLR5l",
+   "source": "sable-volt.js"
+  },
+  "sable-social-flirtygoodbye-6": {
+   "speaker": "sable-volt",
+   "text": "You've given me something pleasant to think about.",
+   "file": "extra/sable-social-flirtygoodbye-6.ogg",
+   "r2": true,
+   "voiceId": "fWTJgtqoqr3AyAozLR5l",
+   "source": "sable-volt.js"
+  },
+  "sable-social-flirtygoodbye-7": {
+   "speaker": "sable-volt",
+   "text": "See you later, handsome.",
+   "file": "extra/sable-social-flirtygoodbye-7.ogg",
+   "r2": true,
+   "voiceId": "fWTJgtqoqr3AyAozLR5l",
+   "source": "sable-volt.js"
+  },
+  "sable-social-flirtygoodbye-8": {
+   "speaker": "sable-volt",
+   "text": "See you later, beautiful.",
+   "file": "extra/sable-social-flirtygoodbye-8.ogg",
+   "r2": true,
+   "voiceId": "fWTJgtqoqr3AyAozLR5l",
+   "source": "sable-volt.js"
+  },
+  "sable-social-flirtygoodbye-9": {
+   "speaker": "sable-volt",
+   "text": "I'm looking forward to next time.",
+   "file": "extra/sable-social-flirtygoodbye-9.ogg",
+   "r2": true,
+   "voiceId": "fWTJgtqoqr3AyAozLR5l",
+   "source": "sable-volt.js"
+  },
+  "sable-social-friendly-1": {
+   "speaker": "sable-volt",
+   "text": "You know, you're pretty easy to talk to.",
+   "file": "extra/sable-social-friendly-1.ogg",
+   "r2": true,
+   "voiceId": "fWTJgtqoqr3AyAozLR5l",
+   "source": "sable-volt.js"
+  },
+  "sable-social-friendly-10": {
+   "speaker": "sable-volt",
+   "text": "Come say hello whenever you see me. I don't mind.",
+   "file": "extra/sable-social-friendly-10.ogg",
+   "r2": true,
+   "voiceId": "fWTJgtqoqr3AyAozLR5l",
+   "source": "sable-volt.js"
+  },
+  "sable-social-friendly-2": {
+   "speaker": "sable-volt",
+   "text": "I'm glad you came over.",
+   "file": "extra/sable-social-friendly-2.ogg",
+   "r2": true,
+   "voiceId": "fWTJgtqoqr3AyAozLR5l",
+   "source": "sable-volt.js"
+  },
+  "sable-social-friendly-3": {
+   "speaker": "sable-volt",
+   "text": "It's nice having a conversation that doesn't involve buying something.",
+   "file": "extra/sable-social-friendly-3.ogg",
+   "r2": true,
+   "voiceId": "fWTJgtqoqr3AyAozLR5l",
+   "source": "sable-volt.js"
+  },
+  "sable-social-friendly-4": {
+   "speaker": "sable-volt",
+   "text": "You seem like you've got some interesting stories.",
+   "file": "extra/sable-social-friendly-4.ogg",
+   "r2": true,
+   "voiceId": "fWTJgtqoqr3AyAozLR5l",
+   "source": "sable-volt.js"
+  },
+  "sable-social-friendly-5": {
+   "speaker": "sable-volt",
+   "text": "You don't have to fill every silence, you know. I'm comfortable with it.",
+   "file": "extra/sable-social-friendly-5.ogg",
+   "r2": true,
+   "voiceId": "fWTJgtqoqr3AyAozLR5l",
+   "source": "sable-volt.js"
+  },
+  "sable-social-friendly-6": {
+   "speaker": "sable-volt",
+   "text": "I think I could get used to seeing you around.",
+   "file": "extra/sable-social-friendly-6.ogg",
+   "r2": true,
+   "voiceId": "fWTJgtqoqr3AyAozLR5l",
+   "source": "sable-volt.js"
+  },
+  "sable-social-friendly-7": {
+   "speaker": "sable-volt",
+   "text": "You're good company. I mean that.",
+   "file": "extra/sable-social-friendly-7.ogg",
+   "r2": true,
+   "voiceId": "fWTJgtqoqr3AyAozLR5l",
+   "source": "sable-volt.js"
+  },
+  "sable-social-friendly-8": {
+   "speaker": "sable-volt",
+   "text": "Sometimes a decent conversation is all you need.",
+   "file": "extra/sable-social-friendly-8.ogg",
+   "r2": true,
+   "voiceId": "fWTJgtqoqr3AyAozLR5l",
+   "source": "sable-volt.js"
+  },
+  "sable-social-friendly-9": {
+   "speaker": "sable-volt",
+   "text": "You have a surprisingly calming presence.",
+   "file": "extra/sable-social-friendly-9.ogg",
+   "r2": true,
+   "voiceId": "fWTJgtqoqr3AyAozLR5l",
+   "source": "sable-volt.js"
+  },
+  "sable-social-goodbye-1": {
+   "speaker": "sable-volt",
+   "text": "Take care of yourself, okay?",
+   "file": "extra/sable-social-goodbye-1.ogg",
+   "r2": true,
+   "voiceId": "fWTJgtqoqr3AyAozLR5l",
+   "source": "sable-volt.js"
+  },
+  "sable-social-goodbye-10": {
+   "speaker": "sable-volt",
+   "text": "Until next time.",
+   "file": "extra/sable-social-goodbye-10.ogg",
+   "r2": true,
+   "voiceId": "fWTJgtqoqr3AyAozLR5l",
+   "source": "sable-volt.js"
+  },
+  "sable-social-goodbye-2": {
+   "speaker": "sable-volt",
+   "text": "It was nice talking to you.",
+   "file": "extra/sable-social-goodbye-2.ogg",
+   "r2": true,
+   "voiceId": "fWTJgtqoqr3AyAozLR5l",
+   "source": "sable-volt.js"
+  },
+  "sable-social-goodbye-3": {
+   "speaker": "sable-volt",
+   "text": "I'll probably be around.",
+   "file": "extra/sable-social-goodbye-3.ogg",
+   "r2": true,
+   "voiceId": "fWTJgtqoqr3AyAozLR5l",
+   "source": "sable-volt.js"
+  },
+  "sable-social-goodbye-4": {
+   "speaker": "sable-volt",
+   "text": "Don't be a stranger.",
+   "file": "extra/sable-social-goodbye-4.ogg",
+   "r2": true,
+   "voiceId": "fWTJgtqoqr3AyAozLR5l",
+   "source": "sable-volt.js"
+  },
+  "sable-social-goodbye-5": {
+   "speaker": "sable-volt",
+   "text": "Enjoy the rest of your evening.",
+   "file": "extra/sable-social-goodbye-5.ogg",
+   "r2": true,
+   "voiceId": "fWTJgtqoqr3AyAozLR5l",
+   "source": "sable-volt.js"
+  },
+  "sable-social-goodbye-6": {
+   "speaker": "sable-volt",
+   "text": "Come find me again sometime.",
+   "file": "extra/sable-social-goodbye-6.ogg",
+   "r2": true,
+   "voiceId": "fWTJgtqoqr3AyAozLR5l",
+   "source": "sable-volt.js"
+  },
+  "sable-social-goodbye-7": {
+   "speaker": "sable-volt",
+   "text": "Stay safe out there. This city can be unpredictable.",
+   "file": "extra/sable-social-goodbye-7.ogg",
+   "r2": true,
+   "voiceId": "fWTJgtqoqr3AyAozLR5l",
+   "source": "sable-volt.js"
+  },
+  "sable-social-goodbye-8": {
+   "speaker": "sable-volt",
+   "text": "See you around, hopefully.",
+   "file": "extra/sable-social-goodbye-8.ogg",
+   "r2": true,
+   "voiceId": "fWTJgtqoqr3AyAozLR5l",
+   "source": "sable-volt.js"
+  },
+  "sable-social-goodbye-9": {
+   "speaker": "sable-volt",
+   "text": "I'm glad you stopped.",
+   "file": "extra/sable-social-goodbye-9.ogg",
+   "r2": true,
+   "voiceId": "fWTJgtqoqr3AyAozLR5l",
+   "source": "sable-volt.js"
+  },
+  "sable-social-greeting-1": {
+   "speaker": "sable-volt",
+   "text": "Oh, hey. Didn't realize you were coming over.",
+   "file": "extra/sable-social-greeting-1.ogg",
+   "r2": true,
+   "voiceId": "fWTJgtqoqr3AyAozLR5l",
+   "source": "sable-volt.js"
+  },
+  "sable-social-greeting-10": {
+   "speaker": "sable-volt",
+   "text": "Hey. What's on your mind?",
+   "file": "extra/sable-social-greeting-10.ogg",
+   "r2": true,
+   "voiceId": "fWTJgtqoqr3AyAozLR5l",
+   "source": "sable-volt.js"
+  },
+  "sable-social-greeting-11": {
+   "speaker": "sable-volt",
+   "text": "I usually keep to myself, but I don't mind company.",
+   "file": "extra/sable-social-greeting-11.ogg",
+   "r2": true,
+   "voiceId": "fWTJgtqoqr3AyAozLR5l",
+   "source": "sable-volt.js"
+  },
+  "sable-social-greeting-12": {
+   "speaker": "sable-volt",
+   "text": "You seem familiar. Maybe I've seen you around the District.",
+   "file": "extra/sable-social-greeting-12.ogg",
+   "r2": true,
+   "voiceId": "fWTJgtqoqr3AyAozLR5l",
+   "source": "sable-volt.js"
+  },
+  "sable-social-greeting-2": {
+   "speaker": "sable-volt",
+   "text": "Hey there. How's the city treating you?",
+   "file": "extra/sable-social-greeting-2.ogg",
+   "r2": true,
+   "voiceId": "fWTJgtqoqr3AyAozLR5l",
+   "source": "sable-volt.js"
+  },
+  "sable-social-greeting-3": {
+   "speaker": "sable-volt",
+   "text": "Don't think we've properly met. I'm Sable Volt.",
+   "file": "extra/sable-social-greeting-3.ogg",
+   "r2": true,
+   "voiceId": "fWTJgtqoqr3AyAozLR5l",
+   "source": "sable-volt.js"
+  },
+  "sable-social-greeting-4": {
+   "speaker": "sable-volt",
+   "text": "Hey. Nice to have someone to talk to for a change.",
+   "file": "extra/sable-social-greeting-4.ogg",
+   "r2": true,
+   "voiceId": "fWTJgtqoqr3AyAozLR5l",
+   "source": "sable-volt.js"
+  },
+  "sable-social-greeting-5": {
+   "speaker": "sable-volt",
+   "text": "You caught me doing absolutely nothing productive.",
+   "file": "extra/sable-social-greeting-5.ogg",
+   "r2": true,
+   "voiceId": "fWTJgtqoqr3AyAozLR5l",
+   "source": "sable-volt.js"
+  },
+  "sable-social-greeting-6": {
+   "speaker": "sable-volt",
+   "text": "Hello. Everything good?",
+   "file": "extra/sable-social-greeting-6.ogg",
+   "r2": true,
+   "voiceId": "fWTJgtqoqr3AyAozLR5l",
+   "source": "sable-volt.js"
+  },
+  "sable-social-greeting-7": {
+   "speaker": "sable-volt",
+   "text": "I was just enjoying a little quiet. You're welcome to join me.",
+   "file": "extra/sable-social-greeting-7.ogg",
+   "r2": true,
+   "voiceId": "fWTJgtqoqr3AyAozLR5l",
+   "source": "sable-volt.js"
+  },
+  "sable-social-greeting-8": {
+   "speaker": "sable-volt",
+   "text": "Oh, it's you. Good to see you.",
+   "file": "extra/sable-social-greeting-8.ogg",
+   "r2": true,
+   "voiceId": "fWTJgtqoqr3AyAozLR5l",
+   "source": "sable-volt.js"
+  },
+  "sable-social-greeting-9": {
+   "speaker": "sable-volt",
+   "text": "Taking a break from whatever trouble you've gotten yourself into?",
+   "file": "extra/sable-social-greeting-9.ogg",
+   "r2": true,
+   "voiceId": "fWTJgtqoqr3AyAozLR5l",
+   "source": "sable-volt.js"
+  },
+  "sable-social-herself-1": {
+   "speaker": "sable-volt",
+   "text": "Sable Volt. Yeah, there's a story behind the name. Maybe another time.",
+   "file": "extra/sable-social-herself-1.ogg",
+   "r2": true,
+   "voiceId": "fWTJgtqoqr3AyAozLR5l",
+   "source": "sable-volt.js"
+  },
+  "sable-social-herself-10": {
+   "speaker": "sable-volt",
+   "text": "I probably think too much. Occupational hazard of being quiet.",
+   "file": "extra/sable-social-herself-10.ogg",
+   "r2": true,
+   "voiceId": "fWTJgtqoqr3AyAozLR5l",
+   "source": "sable-volt.js"
+  },
+  "sable-social-herself-2": {
+   "speaker": "sable-volt",
+   "text": "I'm pretty simple, actually. Good music, good food, and a little peace and quiet.",
+   "file": "extra/sable-social-herself-2.ogg",
+   "r2": true,
+   "voiceId": "fWTJgtqoqr3AyAozLR5l",
+   "source": "sable-volt.js"
+  },
+  "sable-social-herself-3": {
+   "speaker": "sable-volt",
+   "text": "I'm not particularly mysterious. People just assume that when you're quiet.",
+   "file": "extra/sable-social-herself-3.ogg",
+   "r2": true,
+   "voiceId": "fWTJgtqoqr3AyAozLR5l",
+   "source": "sable-volt.js"
+  },
+  "sable-social-herself-4": {
+   "speaker": "sable-volt",
+   "text": "I like watching the city. You notice interesting things when you're not trying to be noticed.",
+   "file": "extra/sable-social-herself-4.ogg",
+   "r2": true,
+   "voiceId": "fWTJgtqoqr3AyAozLR5l",
+   "source": "sable-volt.js"
+  },
+  "sable-social-herself-5": {
+   "speaker": "sable-volt",
+   "text": "I'm usually better at listening than talking.",
+   "file": "extra/sable-social-herself-5.ogg",
+   "r2": true,
+   "voiceId": "fWTJgtqoqr3AyAozLR5l",
+   "source": "sable-volt.js"
+  },
+  "sable-social-herself-6": {
+   "speaker": "sable-volt",
+   "text": "I don't need much to be happy. Which is convenient, considering what everything costs.",
+   "file": "extra/sable-social-herself-6.ogg",
+   "r2": true,
+   "voiceId": "fWTJgtqoqr3AyAozLR5l",
+   "source": "sable-volt.js"
+  },
+  "sable-social-herself-7": {
+   "speaker": "sable-volt",
+   "text": "Some people need to be surrounded by others. I'm perfectly happy with my own company.",
+   "file": "extra/sable-social-herself-7.ogg",
+   "r2": true,
+   "voiceId": "fWTJgtqoqr3AyAozLR5l",
+   "source": "sable-volt.js"
+  },
+  "sable-social-herself-8": {
+   "speaker": "sable-volt",
+   "text": "I have my moments. They're just usually not public.",
+   "file": "extra/sable-social-herself-8.ogg",
+   "r2": true,
+   "voiceId": "fWTJgtqoqr3AyAozLR5l",
+   "source": "sable-volt.js"
+  },
+  "sable-social-herself-9": {
+   "speaker": "sable-volt",
+   "text": "I'm a little selective about who I spend my time with. Nothing personal.",
+   "file": "extra/sable-social-herself-9.ogg",
+   "r2": true,
+   "voiceId": "fWTJgtqoqr3AyAozLR5l",
+   "source": "sable-volt.js"
+  },
+  "sable-social-iris-1": {
+   "speaker": "sable-volt",
+   "text": "Iris? Yeah, I know her. She's good company.",
+   "file": "extra/sable-social-iris-1.ogg",
+   "r2": true,
+   "voiceId": "fWTJgtqoqr3AyAozLR5l",
+   "source": "sable-volt.js"
+  },
+  "sable-social-iris-2": {
+   "speaker": "sable-volt",
+   "text": "I like Iris. She's refreshingly straightforward.",
+   "file": "extra/sable-social-iris-2.ogg",
+   "r2": true,
+   "voiceId": "fWTJgtqoqr3AyAozLR5l",
+   "source": "sable-volt.js"
+  },
+  "sable-social-iris-4": {
+   "speaker": "sable-volt",
+   "text": "She's surprisingly easy to talk to.",
+   "file": "extra/sable-social-iris-4.ogg",
+   "r2": true,
+   "voiceId": "fWTJgtqoqr3AyAozLR5l",
+   "source": "sable-volt.js"
+  },
+  "sable-social-iris-5": {
+   "speaker": "sable-volt",
+   "text": "Iris notices things most people miss. I appreciate that about her.",
+   "file": "extra/sable-social-iris-5.ogg",
+   "r2": true,
+   "voiceId": "fWTJgtqoqr3AyAozLR5l",
+   "source": "sable-volt.js"
+  },
+  "sable-social-iris-6": {
+   "speaker": "sable-volt",
+   "text": "I've spent a few evenings talking with Iris. She's got an interesting perspective on people.",
+   "file": "extra/sable-social-iris-6.ogg",
+   "r2": true,
+   "voiceId": "fWTJgtqoqr3AyAozLR5l",
+   "source": "sable-volt.js"
+  },
+  "sable-social-iris-7": {
+   "speaker": "sable-volt",
+   "text": "Iris has a better sense of humor than some people give her credit for.",
+   "file": "extra/sable-social-iris-7.ogg",
+   "r2": true,
+   "voiceId": "fWTJgtqoqr3AyAozLR5l",
+   "source": "sable-volt.js"
+  },
+  "sable-social-iris-8": {
+   "speaker": "sable-volt",
+   "text": "If you ever need something at the District, Iris will take care of you.",
+   "file": "extra/sable-social-iris-8.ogg",
+   "r2": true,
+   "voiceId": "fWTJgtqoqr3AyAozLR5l",
+   "source": "sable-volt.js"
+  },
   "zen-greeting": {
    "speaker": "zen-zephyr",
    "text": "Welcome, wanderer. The city offers endless answers, yet few know which questions to ask. Tell me, what wisdom do you seek?",

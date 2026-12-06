@@ -5,6 +5,8 @@ const threshold = 1024 * 1024;
 const game = /^(?:void-runner|blackout-protocol|corporate-zombies|hotel-headshots|metashift|underground-overdrive)\//;
 const media = /\.(?:glb|gltf|bin|vrpak|vrtex|ktx2|png|jpe?g|webp|gif|avif|svg|mp3|ogg|wav|m4a|flac|mp4|webm|woff2?|ttf|wasm)$/i;
 const cherryVoice = /^void-runner\/assets\/audio\/voice\/extra\/cherry\/cherry-[a-z0-9-]+\.mp3$/;
+const sableSocialVoice = /^void-runner\/assets\/audio\/voice\/extra\/sable-social-[a-z]+-\d+\.ogg$/;
+const stageVoice = file => cherryVoice.test(file) || sableSocialVoice.test(file);
 function isGameAsset(file) {
   return game.test(file) && media.test(file);
 }
@@ -37,4 +39,4 @@ async function verify(file, entry, request = fetch) {
   if(/\.(vrpak|vrtex)$/i.test(file) && prefix.toString('ascii')!=='VRPE')throw Error('Expected sealed release bytes for '+file);
   if (bytes !== entry.size || hash.digest('hex') !== entry.sha256) throw Error('Public R2 bytes differ for '+file);
 }
-module.exports = {threshold,isGameAsset,publicType,validateEntry,verify,assetOrigin,cherryVoice};
+module.exports = {threshold,isGameAsset,publicType,validateEntry,verify,assetOrigin,cherryVoice,stageVoice};
