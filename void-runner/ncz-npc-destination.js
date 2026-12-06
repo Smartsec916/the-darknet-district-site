@@ -69,7 +69,7 @@
     const exit=lane.doors?.[end],axis=layout.axis,sign=end==='lo'?-1:1;
     const goal=exit&&{x:exit.x+(axis==='x'?sign*1.1:0),z:exit.z+(axis==='z'?sign*1.1:0)};
     const eps=.0001,near=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z)<=eps;
-    let movement=null,invalidMotion=false,stepping=false,authorized=false,authorizationAttempted=false,authorizing=false;
+    let attaching=false,movement=null,invalidMotion=false,stepping=false,authorized=false,authorizationAttempted=false,authorizing=false;
     function observe(){
      if(!live(rec)||!usable(rec.node))return null;
      try{
@@ -169,11 +169,18 @@
     }
     const handle=Object.freeze({
      attach(node){
-      if(!live(rec)||rec.node||!usable(node))return false;
-      rec.node=node;rec.people.set(scope.actor,{node});
-      const p=node.position;
-      if(p&&goal&&Array.isArray(lane.mid)&&lane.mid.length===2&&near(p,{x:lane.mid[0],z:lane.mid[1]}))movement={last:{x:p.x,z:p.z},arrived:false};
-      return true;
+      if(attaching||rec.node)return false;
+      attaching=true;
+      try{
+       if(!live(rec)||!usable(node))return false;
+       const p=node.position;
+       const initial=p&&goal&&Array.isArray(lane.mid)&&lane.mid.length===2&&near(p,{x:lane.mid[0],z:lane.mid[1]})?{last:{x:p.x,z:p.z},arrived:false}:null;
+       // Node accessors may synchronously close or invalidate the isolated scene.
+       // Recheck before publishing the actor; no nested attachment may replace it.
+       if(!usable(node)||!live(rec)||rec.node)return false;
+       rec.node=node;rec.people.set(scope.actor,{node});movement=initial;
+       return true;
+      }catch{close(rec);return false;}finally{attaching=false;}
      },
      observe,authorizeExit,stepExit,observeArrival,issueArrivalReceipt,consumeArrivalReceipt,promoteOwner,
      tick(dt,time){

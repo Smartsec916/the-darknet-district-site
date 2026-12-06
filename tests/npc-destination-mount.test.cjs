@@ -83,3 +83,23 @@ test('destination tick cannot acknowledge an already closed mount after a reentr
  f.onTick(()=>assert.equal(m.close(),true));assert.equal(m.tick(.08,1),false);
  assert.deepEqual(f.counts(),[1,1,1]);assert.equal(m.tick(.08,2),false);
 });
+
+test('destination attachment cannot publish an actor after a node callback closes its scene',()=>{
+ const f=fixture(),m=f.mount.open(f.scope),a=f.actor();
+ a.isEnabled=()=>{m.close();return true;};
+ assert.equal(m.attach(a),false);assert.equal(f.opts().actorPeople().size,0);
+ assert.deepEqual(f.counts(),[1,1,0]);assert.equal(m.observe(),null);
+});
+test('nested destination attachment cannot replace the actor being attached',()=>{
+ const f=fixture(),m=f.mount.open(f.scope),a=f.actor(),b=f.actor();let attempted=false,nested;
+ a.isEnabled=()=>{if(!attempted){attempted=true;nested=m.attach(b);}return true;};
+ assert.equal(m.attach(a),true);assert.equal(nested,false);
+ assert.equal(m.observe().identity,a);assert.equal(f.opts().actorPeople().size,1);
+ m.close();
+});
+test('destination attachment rejects scope invalidation while reading actor position',()=>{
+ const f=fixture(),m=f.mount.open(f.scope),a=f.actor();
+ Object.defineProperty(a,'position',{get(){f.invalidate();return {x:2,z:3};}});
+ assert.equal(m.attach(a),false);assert.equal(f.opts().actorPeople().size,0);
+ assert.deepEqual(f.counts(),[1,1,0]);
+});
