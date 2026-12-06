@@ -5,7 +5,7 @@ const section=(from,to)=>{const a=doc.indexOf(from);return doc.slice(a,to?doc.in
 
 test('every brand, tagline and announcement is the owner’s, word for word, and none is missing or added',()=>{
   const want=section('## The lines').split('\n').filter(l=>l.startsWith('- ')).map(l=>l.slice(2));
-  const have=D.ADS.filter(a=>a.cat!=='warflying').map(a=>a.brand?a.brand+' — '+a.line:a.line);
+  const have=D.ADS.filter(a=>a.cat!=='warflying'&&!D.CLUB_NAMES[a.cat]).map(a=>a.brand?a.brand+' — '+a.line:a.line);
   assert.deepEqual(have,want);assert.equal(want.length,54);
   assert.ok(have.includes('Second Chances™ — Lost an arm? Upgrade your poor decisions.'),'the trademark sign and the dash are kept');
   // what a voice would say for a brand ad is the whole of his line
@@ -38,7 +38,7 @@ test('location table: what plays where',()=>{
   assert.deepEqual(cats('oldtown'),['cyber','dating','district','food','housing','tech','warflying']);
   assert.deepEqual(cats('port'),['health','housing','police','shipgear','transport','warflying']);
   assert.ok(!cats('avenue').includes('tech'),'no black-market ads on the Avenue');assert.ok(cats('avenue').includes('government'));
-  assert.deepEqual(cats('corporate'),['corporate','government','health']);
+  assert.deepEqual(cats('corporate'),['corporate','government','health','warflying']); // WarFlying ads everywhere (the owner, 6 Dec 2026)
   // no Darknet District advertisement near the Corporate District
   const corp=Object.values(D.adsFor('corporate',{relay})).flat();assert.ok(!corp.some(a=>D.CATEGORIES[a.cat].district||/darknet district/i.test(JSON.stringify(a))));
   for(const z of Object.values(D.ZONES))for(const c of z.cats)assert.ok(D.CATEGORIES[c],c);
@@ -49,10 +49,10 @@ test('where a screen may stand: none toward the Temple, the corporate zone by th
   assert.equal(D.zoneAt('avenue',70,-12),'avenue');assert.equal(D.zoneAt('avenue',e[0]-5,-12),null);assert.equal(D.zoneAt('avenue',134,-12.5),null,'the East Gate taxi stop');
   assert.equal(D.zoneAt('oldtown',61,-80),'oldtown');assert.equal(D.zoneAt('port',25,-96),'port');assert.equal(D.zoneAt('nowhere',0,0),null);
   assert.equal(D.SCENES.temple,null);assert.equal(D.SCENES.corporate,null);assert.equal(D.SCENES.district,'silent');
-  for(const p of D.PLACES){assert.ok(Q.valid(p.quarter));assert.ok(D.zoneAt(p.quarter,p.at[0],p.at[2]),p.id);assert.ok(['wall','kiosk'].includes(p.kind));assert.ok('nsew'.includes(p.faces));}
+  for(const p of D.PLACES.filter(p=>!D.QUAYS.includes(p.quarter))){assert.ok(Q.valid(p.quarter));assert.ok(D.zoneAt(p.quarter,p.at[0],p.at[2]),p.id);assert.ok(['wall','kiosk'].includes(p.kind));assert.ok('nsew'.includes(p.faces));}
 });
 test('rotation: every fifth slot is news or the board, and never two in a row',()=>{
-  for(const z of Object.keys(D.ZONES))for(const seed of [1,2,3]){
+  for(const z of Object.keys(D.ZONES).filter(z=>!D.weightsOf(z)))for(const seed of [1,2,3]){   // the quays' weighted programme: tests/quay-club-ads.test.cjs
    const p=D.programme(z,{relay,seed});assert.ok(p.length>=10);
    p.forEach((s,i)=>assert.equal(s.type,i%5===4?'break':'ad',z+' slot '+i));
    const ads=p.filter(s=>s.type==='ad').map(s=>s.ad.id),all=Object.values(D.adsFor(z,{relay})).flat().map(a=>a.id);
@@ -113,4 +113,23 @@ test('thinning keeps two thirds, takes the bunched-up ones first and is the same
   const two=[{x:0,y:3,z:0,side:0,kind:'kiosk'},{x:0,y:3,z:15,side:1,kind:'kiosk'},{x:2,y:3,z:0,side:0,kind:'kiosk'}];assert.deepEqual(D.thin(two),[true,true,false]);
   assert.ok(D.allowed('oldtown',61,-80,Q.GATES));assert.ok(!D.allowed('outskirts',30,-240,Q.GATES));assert.ok(!D.allowed('avenue',130,-12,Q.GATES),'the Temple end');
   for(const g of Q.GATES){const c=[(g.rect[0]+g.rect[1])/2,(g.rect[2]+g.rect[3])/2];for(const q of Q.IDS)assert.ok(!D.allowed(q,c[0],c[1],Q.GATES),g.name);}
+});
+
+test('boards have different voices and every street line has a recording (6 Dec 2026)',()=>{
+ const relay=require('../void-runner/relay-content.json'),manifest=require('../void-runner/assets/audio/voice/manifest.json'),reg=require('../tools/audio/npc-voice-registry.json');
+ const D=require('../void-runner/ad-screens-data.js'),voiced={...reg.npcs,...reg.broadcast},have=new Set(Object.values(manifest.lines).map(l=>l.speaker+'|'+l.text));
+ for(const l of D.spokenLines(relay)){if(l.speaker==='warflying-ad'||l.speaker==='food-ad'||l.speaker==='cyber-ad'||l.speaker==='corporate-ad'||l.speaker==='health-ad'||l.speaker==='government-ad'||l.speaker==='dating-ad'||l.speaker==='tech-ad'||D.CLUB_VOICES[l.speaker])continue; // ElevenLabs David: clips come from tools/audio/warflying-ads-import.cjs (extra/manifest.json)
+  assert.ok(voiced[l.speaker]&&voiced[l.speaker].voice,'cast: '+l.speaker);assert.ok(have.has(l.speaker+'|'+l.text),'recorded: '+l.text);if(!l.relay)assert.ok(l.speak&&!/™/.test(l.speak),'read text: '+l.text);}
+ const ad=D.ADS[0];assert.equal(D.reader(ad),D.reader(ad),'the same ad always has the same reader');
+ const tiers=require('fs').readFileSync(__dirname+'/../void-runner/ad-screens.js','utf8');assert.match(tiers,/low:\{feeds:6/,'every board in a quarter runs its own programme');
+});
+
+test('WarFlying ads play everywhere there is a screen, in one voice',()=>{for(const z of Object.values(D.ZONES))assert.ok(z.cats.includes('warflying'));assert.equal(D.reader(D.ADS.find(a=>a.cat==='warflying')),'warflying-ad');});
+
+test('every street ad line has an ElevenLabs recording in its category voice (6 Dec 2026)',()=>{
+ const D=require('../void-runner/ad-screens-data.js'),relay=require('../void-runner/relay-content.json'),extra=require('../void-runner/assets/audio/voice/extra/manifest.json'),fs=require('fs'),path=require('path');
+ const have=new Set(Object.values(extra.lines).map(l=>l.speaker+'|'+l.text));
+ const done=['warflying','food','cyber','corporate','health','government','dating','tech']; // housing and transport are still on the stand-in voices (not yet chosen by the owner)
+ for(const l of D.spokenLines(relay).filter(l=>done.includes(l.cat))){assert.ok(/-ad$/.test(l.speaker),'category voice: '+l.speaker);assert.ok(have.has(l.speaker+'|'+l.text),'recorded: '+l.text);}
+ for(const l of Object.values(extra.lines).filter(l=>/-ad$/.test(l.speaker)||/^news-(cargo|coffee|door)/.test(l.speaker)))assert.ok(fs.existsSync(path.join(__dirname,'..','void-runner','assets','audio','voice',l.file)),'file: '+l.file);
 });

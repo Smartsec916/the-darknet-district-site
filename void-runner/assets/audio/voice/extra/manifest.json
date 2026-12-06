@@ -6034,6 +6034,1097 @@
    "source": "Street Tacos / street-tacos / published / dialogue / branch_86f3c8da528a | Street Tacos / street-tacos / snapshot auto-dialogue-chance-encounters.json / dialogue / branch_86f3c8da528a | Street Tacos / street-tacos / snapshot npc-census-chance-encounters.json / dialogue / branch_86f3c8da528a",
    "delivery": "[heavy breathing]"
   },
+  "wfad-01": {
+   "speaker": "warflying-ad",
+   "text": "WARFLYING — THE GALAXY IS YOUR PLAYGROUND!",
+   "file": "extra/wfad-01.ogg",
+   "voice": "David - Sports Arena Announcer (ElevenLabs)",
+   "voiceId": "DduhIyyKkOosbP8VefhP",
+   "source": "ad-screens-data.js (pro-WarFlying ads, warflying-playground)",
+   "note": "The owner's words; recorded with ElevenLabs eleven_v4 in the voice the owner chose on 6 Dec 2026."
+  },
+  "wfad-02": {
+   "speaker": "warflying-ad",
+   "text": "Think you're the best scanner in the Tessaly System?",
+   "file": "extra/wfad-02.ogg",
+   "voice": "David - Sports Arena Announcer (ElevenLabs)",
+   "voiceId": "DduhIyyKkOosbP8VefhP",
+   "source": "ad-screens-data.js (pro-WarFlying ads, warflying-playground)",
+   "note": "The owner's words; recorded with ElevenLabs eleven_v4 in the voice the owner chose on 6 Dec 2026."
+  },
+  "wfad-03": {
+   "speaker": "warflying-ad",
+   "text": "Prove it!",
+   "file": "extra/wfad-03.ogg",
+   "voice": "David - Sports Arena Announcer (ElevenLabs)",
+   "voiceId": "DduhIyyKkOosbP8VefhP",
+   "source": "ad-screens-data.js (pro-WarFlying ads, warflying-playground)",
+   "note": "The owner's words; recorded with ElevenLabs eleven_v4 in the voice the owner chose on 6 Dec 2026."
+  },
+  "wfad-04": {
+   "speaker": "warflying-ad",
+   "text": "Download WarFlying from the App Store.",
+   "file": "extra/wfad-04.ogg",
+   "voice": "David - Sports Arena Announcer (ElevenLabs)",
+   "voiceId": "DduhIyyKkOosbP8VefhP",
+   "source": "ad-screens-data.js (pro-WarFlying ads, warflying-playground)",
+   "note": "The owner's words; recorded with ElevenLabs eleven_v4 in the voice the owner chose on 6 Dec 2026."
+  },
+  "wfad-05": {
+   "speaker": "warflying-ad",
+   "text": "Launch your ship and start scanning.",
+   "file": "extra/wfad-05.ogg",
+   "voice": "David - Sports Arena Announcer (ElevenLabs)",
+   "voiceId": "DduhIyyKkOosbP8VefhP",
+   "source": "ad-screens-data.js (pro-WarFlying ads, warflying-playground)",
+   "note": "The owner's words; recorded with ElevenLabs eleven_v4 in the voice the owner chose on 6 Dec 2026."
+  },
+  "wfad-06": {
+   "speaker": "warflying-ad",
+   "text": "Hit SUBMIT SCANS to upload your discoveries.",
+   "file": "extra/wfad-06.ogg",
+   "voice": "David - Sports Arena Announcer (ElevenLabs)",
+   "voiceId": "DduhIyyKkOosbP8VefhP",
+   "source": "ad-screens-data.js (pro-WarFlying ads, warflying-playground)",
+   "note": "The owner's words; recorded with ElevenLabs eleven_v4 in the voice the owner chose on 6 Dec 2026."
+  },
+  "wfad-07": {
+   "speaker": "warflying-ad",
+   "text": "Climb the WarFlying Leaderboard!",
+   "file": "extra/wfad-07.ogg",
+   "voice": "David - Sports Arena Announcer (ElevenLabs)",
+   "voiceId": "DduhIyyKkOosbP8VefhP",
+   "source": "ad-screens-data.js (pro-WarFlying ads, warflying-playground)",
+   "note": "The owner's words; recorded with ElevenLabs eleven_v4 in the voice the owner chose on 6 Dec 2026."
+  },
+  "wfad-08": {
+   "speaker": "warflying-ad",
+   "text": "GET SCANNING. GET RANKED. GET LEGENDARY.",
+   "file": "extra/wfad-08.ogg",
+   "voice": "David - Sports Arena Announcer (ElevenLabs)",
+   "voiceId": "DduhIyyKkOosbP8VefhP",
+   "source": "ad-screens-data.js (pro-WarFlying ads, warflying-playground)",
+   "note": "The owner's words; recorded with ElevenLabs eleven_v4 in the voice the owner chose on 6 Dec 2026."
+  },
+  "wfad-09": {
+   "speaker": "warflying-ad",
+   "text": "SCAN. SUBMIT. DOMINATE.",
+   "file": "extra/wfad-09.ogg",
+   "voice": "David - Sports Arena Announcer (ElevenLabs)",
+   "voiceId": "DduhIyyKkOosbP8VefhP",
+   "source": "ad-screens-data.js (pro-WarFlying ads, warflying-dominate)",
+   "note": "The owner's words; recorded with ElevenLabs eleven_v4 in the voice the owner chose on 6 Dec 2026."
+  },
+  "wfad-10": {
+   "speaker": "warflying-ad",
+   "text": "Join the Tessaly System's fastest-growing WarFlying community!",
+   "file": "extra/wfad-10.ogg",
+   "voice": "David - Sports Arena Announcer (ElevenLabs)",
+   "voiceId": "DduhIyyKkOosbP8VefhP",
+   "source": "ad-screens-data.js (pro-WarFlying ads, warflying-dominate)",
+   "note": "The owner's words; recorded with ElevenLabs eleven_v4 in the voice the owner chose on 6 Dec 2026."
+  },
+  "wfad-11": {
+   "speaker": "warflying-ad",
+   "text": "Install the WarFlying App from the App Store, explore uncharted frequencies, and submit your scans to climb the global leaderboard.",
+   "file": "extra/wfad-11.ogg",
+   "voice": "David - Sports Arena Announcer (ElevenLabs)",
+   "voiceId": "DduhIyyKkOosbP8VefhP",
+   "source": "ad-screens-data.js (pro-WarFlying ads, warflying-dominate)",
+   "note": "The owner's words; recorded with ElevenLabs eleven_v4 in the voice the owner chose on 6 Dec 2026."
+  },
+  "wfad-12": {
+   "speaker": "warflying-ad",
+   "text": "Who's watching the watchers?",
+   "file": "extra/wfad-12.ogg",
+   "voice": "David - Sports Arena Announcer (ElevenLabs)",
+   "voiceId": "DduhIyyKkOosbP8VefhP",
+   "source": "ad-screens-data.js (pro-WarFlying ads, warflying-dominate)",
+   "note": "The owner's words; recorded with ElevenLabs eleven_v4 in the voice the owner chose on 6 Dec 2026."
+  },
+  "wfad-13": {
+   "speaker": "warflying-ad",
+   "text": "YOU ARE.",
+   "file": "extra/wfad-13.ogg",
+   "voice": "David - Sports Arena Announcer (ElevenLabs)",
+   "voiceId": "DduhIyyKkOosbP8VefhP",
+   "source": "ad-screens-data.js (pro-WarFlying ads, warflying-dominate)",
+   "note": "The owner's words; recorded with ElevenLabs eleven_v4 in the voice the owner chose on 6 Dec 2026."
+  },
+  "wfad-14": {
+   "speaker": "warflying-ad",
+   "text": "PRIVATE FREQUENCIES. PUBLIC GLORY.",
+   "file": "extra/wfad-14.ogg",
+   "voice": "David - Sports Arena Announcer (ElevenLabs)",
+   "voiceId": "DduhIyyKkOosbP8VefhP",
+   "source": "ad-screens-data.js (pro-WarFlying ads, warflying-glory)",
+   "note": "The owner's words; recorded with ElevenLabs eleven_v4 in the voice the owner chose on 6 Dec 2026."
+  },
+  "wfad-15": {
+   "speaker": "warflying-ad",
+   "text": "Think you've got what it takes to become the Tessaly System's #1 WarFlyer?",
+   "file": "extra/wfad-15.ogg",
+   "voice": "David - Sports Arena Announcer (ElevenLabs)",
+   "voiceId": "DduhIyyKkOosbP8VefhP",
+   "source": "ad-screens-data.js (pro-WarFlying ads, warflying-glory)",
+   "note": "The owner's words; recorded with ElevenLabs eleven_v4 in the voice the owner chose on 6 Dec 2026."
+  },
+  "wfad-16": {
+   "speaker": "warflying-ad",
+   "text": "DOWNLOAD. FLY. SCAN. SUBMIT.",
+   "file": "extra/wfad-16.ogg",
+   "voice": "David - Sports Arena Announcer (ElevenLabs)",
+   "voiceId": "DduhIyyKkOosbP8VefhP",
+   "source": "ad-screens-data.js (pro-WarFlying ads, warflying-glory)",
+   "note": "The owner's words; recorded with ElevenLabs eleven_v4 in the voice the owner chose on 6 Dec 2026."
+  },
+  "wfad-17": {
+   "speaker": "warflying-ad",
+   "text": "Thousands of signals.",
+   "file": "extra/wfad-17.ogg",
+   "voice": "David - Sports Arena Announcer (ElevenLabs)",
+   "voiceId": "DduhIyyKkOosbP8VefhP",
+   "source": "ad-screens-data.js (pro-WarFlying ads, warflying-glory)",
+   "note": "The owner's words; recorded with ElevenLabs eleven_v4 in the voice the owner chose on 6 Dec 2026."
+  },
+  "wfad-18": {
+   "speaker": "warflying-ad",
+   "text": "Hundreds of competitors.",
+   "file": "extra/wfad-18.ogg",
+   "voice": "David - Sports Arena Announcer (ElevenLabs)",
+   "voiceId": "DduhIyyKkOosbP8VefhP",
+   "source": "ad-screens-data.js (pro-WarFlying ads, warflying-glory)",
+   "note": "The owner's words; recorded with ElevenLabs eleven_v4 in the voice the owner chose on 6 Dec 2026."
+  },
+  "wfad-19": {
+   "speaker": "warflying-ad",
+   "text": "One top spot.",
+   "file": "extra/wfad-19.ogg",
+   "voice": "David - Sports Arena Announcer (ElevenLabs)",
+   "voiceId": "DduhIyyKkOosbP8VefhP",
+   "source": "ad-screens-data.js (pro-WarFlying ads, warflying-glory)",
+   "note": "The owner's words; recorded with ElevenLabs eleven_v4 in the voice the owner chose on 6 Dec 2026."
+  },
+  "wfad-20": {
+   "speaker": "warflying-ad",
+   "text": "Install WarFlying from your App Store today!",
+   "file": "extra/wfad-20.ogg",
+   "voice": "David - Sports Arena Announcer (ElevenLabs)",
+   "voiceId": "DduhIyyKkOosbP8VefhP",
+   "source": "ad-screens-data.js (pro-WarFlying ads, warflying-glory)",
+   "note": "The owner's words; recorded with ElevenLabs eleven_v4 in the voice the owner chose on 6 Dec 2026."
+  },
+  "news-1-01": {
+   "speaker": "news-cargo-ru",
+   "text": "Authorities have concluded their search for a cargo vessel reported missing yesterday.",
+   "file": "extra/news-1-01.ogg",
+   "voice": "Victoria - Warm Female Narrator (ElevenLabs)",
+   "voiceId": "Phc1KhVrCoW3CD0K7bUS",
+   "language": "ru",
+   "source": "relay-content.json (news-missing-cargo-vessel)",
+   "note": "The owner's words, recorded with ElevenLabs eleven_v4 in Russian; the board shows the English."
+  },
+  "news-1-02": {
+   "speaker": "news-cargo-ru",
+   "text": "The ship was located earlier today.",
+   "file": "extra/news-1-02.ogg",
+   "voice": "Victoria - Warm Female Narrator (ElevenLabs)",
+   "voiceId": "Phc1KhVrCoW3CD0K7bUS",
+   "language": "ru",
+   "source": "relay-content.json (news-missing-cargo-vessel)",
+   "note": "The owner's words, recorded with ElevenLabs eleven_v4 in Russian; the board shows the English."
+  },
+  "news-1-03": {
+   "speaker": "news-cargo-ru",
+   "text": "In its assigned hangar.",
+   "file": "extra/news-1-03.ogg",
+   "voice": "Victoria - Warm Female Narrator (ElevenLabs)",
+   "voiceId": "Phc1KhVrCoW3CD0K7bUS",
+   "language": "ru",
+   "source": "relay-content.json (news-missing-cargo-vessel)",
+   "note": "The owner's words, recorded with ElevenLabs eleven_v4 in Russian; the board shows the English."
+  },
+  "news-1-04": {
+   "speaker": "news-cargo-ru",
+   "text": "The captain has declined to comment.",
+   "file": "extra/news-1-04.ogg",
+   "voice": "Victoria - Warm Female Narrator (ElevenLabs)",
+   "voiceId": "Phc1KhVrCoW3CD0K7bUS",
+   "language": "ru",
+   "source": "relay-content.json (news-missing-cargo-vessel)",
+   "note": "The owner's words, recorded with ElevenLabs eleven_v4 in Russian; the board shows the English."
+  },
+  "news-2-01": {
+   "speaker": "news-coffee-en",
+   "text": "A WarFlying enthusiast has reportedly spent six hours investigating an unidentified electronic signal.",
+   "file": "extra/news-2-01.ogg",
+   "voice": "Jerry B. - New York Italian Mobster (ElevenLabs)",
+   "voiceId": "QzTKubutNn9TjrB7Xb2Q",
+   "language": "en",
+   "source": "relay-content.json (news-warflying-coffee-maker)",
+   "note": "The owner's words, recorded with ElevenLabs eleven_v4 in English; the board shows the English."
+  },
+  "news-2-02": {
+   "speaker": "news-coffee-en",
+   "text": "The signal was eventually traced to a malfunctioning coffee maker.",
+   "file": "extra/news-2-02.ogg",
+   "voice": "Jerry B. - New York Italian Mobster (ElevenLabs)",
+   "voiceId": "QzTKubutNn9TjrB7Xb2Q",
+   "language": "en",
+   "source": "relay-content.json (news-warflying-coffee-maker)",
+   "note": "The owner's words, recorded with ElevenLabs eleven_v4 in English; the board shows the English."
+  },
+  "news-2-03": {
+   "speaker": "news-coffee-en",
+   "text": "The discovery was awarded one point after officials confirmed it represented a unique electronic source.",
+   "file": "extra/news-2-03.ogg",
+   "voice": "Jerry B. - New York Italian Mobster (ElevenLabs)",
+   "voiceId": "QzTKubutNn9TjrB7Xb2Q",
+   "language": "en",
+   "source": "relay-content.json (news-warflying-coffee-maker)",
+   "note": "The owner's words, recorded with ElevenLabs eleven_v4 in English; the board shows the English."
+  },
+  "news-2-04": {
+   "speaker": "news-coffee-en",
+   "text": "Organizers have declined to comment on the competitive implications.",
+   "file": "extra/news-2-04.ogg",
+   "voice": "Jerry B. - New York Italian Mobster (ElevenLabs)",
+   "voiceId": "QzTKubutNn9TjrB7Xb2Q",
+   "language": "en",
+   "source": "relay-content.json (news-warflying-coffee-maker)",
+   "note": "The owner's words, recorded with ElevenLabs eleven_v4 in English; the board shows the English."
+  },
+  "news-3-01": {
+   "speaker": "news-door-zh",
+   "text": "Maintenance crews at a commercial station have announced the successful repair of a malfunctioning automatic door.",
+   "file": "extra/news-3-01.ogg",
+   "voice": "Shasha - Clear, Friendly, Posh & Poised (ElevenLabs)",
+   "voiceId": "8uceOSflAGVvQuMt4HPh",
+   "language": "zh",
+   "source": "relay-content.json (news-station-door-repaired)",
+   "note": "The owner's words, recorded with ElevenLabs eleven_v4 in Mandarin; the board shows the English."
+  },
+  "news-3-02": {
+   "speaker": "news-door-zh",
+   "text": "The door reportedly opened without incident.",
+   "file": "extra/news-3-02.ogg",
+   "voice": "Shasha - Clear, Friendly, Posh & Poised (ElevenLabs)",
+   "voiceId": "8uceOSflAGVvQuMt4HPh",
+   "language": "zh",
+   "source": "relay-content.json (news-station-door-repaired)",
+   "note": "The owner's words, recorded with ElevenLabs eleven_v4 in Mandarin; the board shows the English."
+  },
+  "news-3-03": {
+   "speaker": "news-door-zh",
+   "text": "Officials described the event as a major operational milestone.",
+   "file": "extra/news-3-03.ogg",
+   "voice": "Shasha - Clear, Friendly, Posh & Poised (ElevenLabs)",
+   "voiceId": "8uceOSflAGVvQuMt4HPh",
+   "language": "zh",
+   "source": "relay-content.json (news-station-door-repaired)",
+   "note": "The owner's words, recorded with ElevenLabs eleven_v4 in Mandarin; the board shows the English."
+  },
+  "food-01": {
+   "speaker": "food-ad",
+   "text": "Real-ish Chicken™ — Genetically convinced it's chicken.",
+   "file": "extra/food-01.ogg",
+   "voice": "Jon - Social Media & Ads (ElevenLabs)",
+   "voiceId": "sd63ZkbzEI8aQTTWX7VK",
+   "source": "ad-screens-data.js (food ads, food-real-ish-chicken)",
+   "note": "The owner's words; recorded with ElevenLabs eleven_v4 in the voice the owner chose on 6 Dec 2026."
+  },
+  "food-02": {
+   "speaker": "food-ad",
+   "text": "NULL Energy — Sleep is a subscription you can't afford.",
+   "file": "extra/food-02.ogg",
+   "voice": "Jon - Social Media & Ads (ElevenLabs)",
+   "voiceId": "sd63ZkbzEI8aQTTWX7VK",
+   "source": "ad-screens-data.js (food ads, food-null-energy)",
+   "note": "The owner's words; recorded with ElevenLabs eleven_v4 in the voice the owner chose on 6 Dec 2026."
+  },
+  "food-03": {
+   "speaker": "food-ad",
+   "text": "Mama's Synthetic Noodles — Just like your mother used to download.",
+   "file": "extra/food-03.ogg",
+   "voice": "Jon - Social Media & Ads (ElevenLabs)",
+   "voiceId": "sd63ZkbzEI8aQTTWX7VK",
+   "source": "ad-screens-data.js (food ads, food-mamas-synthetic-noodles)",
+   "note": "The owner's words; recorded with ElevenLabs eleven_v4 in the voice the owner chose on 6 Dec 2026."
+  },
+  "food-04": {
+   "speaker": "food-ad",
+   "text": "Corporate Cola — Taste the exploitation.",
+   "file": "extra/food-04.ogg",
+   "voice": "Jon - Social Media & Ads (ElevenLabs)",
+   "voiceId": "sd63ZkbzEI8aQTTWX7VK",
+   "source": "ad-screens-data.js (food ads, food-corporate-cola)",
+   "note": "The owner's words; recorded with ElevenLabs eleven_v4 in the voice the owner chose on 6 Dec 2026."
+  },
+  "food-05": {
+   "speaker": "food-ad",
+   "text": "TOFU.EXE — Now with downloadable flavors.",
+   "file": "extra/food-05.ogg",
+   "voice": "Jon - Social Media & Ads (ElevenLabs)",
+   "voiceId": "sd63ZkbzEI8aQTTWX7VK",
+   "source": "ad-screens-data.js (food ads, food-tofu-exe)",
+   "note": "The owner's words; recorded with ElevenLabs eleven_v4 in the voice the owner chose on 6 Dec 2026."
+  },
+  "food-06": {
+   "speaker": "food-ad",
+   "text": "Yesterday's Sushi — Tomorrow's medical emergency.",
+   "file": "extra/food-06.ogg",
+   "voice": "Jon - Social Media & Ads (ElevenLabs)",
+   "voiceId": "sd63ZkbzEI8aQTTWX7VK",
+   "source": "ad-screens-data.js (food ads, food-yesterdays-sushi)",
+   "note": "The owner's words; recorded with ElevenLabs eleven_v4 in the voice the owner chose on 6 Dec 2026."
+  },
+  "food-07": {
+   "speaker": "food-ad",
+   "text": "Barely Beef™ — 12% cow. 100% attitude.",
+   "file": "extra/food-07.ogg",
+   "voice": "Jon - Social Media & Ads (ElevenLabs)",
+   "voiceId": "sd63ZkbzEI8aQTTWX7VK",
+   "source": "ad-screens-data.js (food ads, food-barely-beef)",
+   "note": "The owner's words; recorded with ElevenLabs eleven_v4 in the voice the owner chose on 6 Dec 2026."
+  },
+  "food-08": {
+   "speaker": "food-ad",
+   "text": "Emergency Ramen — Just add contaminated water.",
+   "file": "extra/food-08.ogg",
+   "voice": "Jon - Social Media & Ads (ElevenLabs)",
+   "voiceId": "sd63ZkbzEI8aQTTWX7VK",
+   "source": "ad-screens-data.js (food ads, food-emergency-ramen)",
+   "note": "The owner's words; recorded with ElevenLabs eleven_v4 in the voice the owner chose on 6 Dec 2026."
+  },
+  "cyber-01": {
+   "speaker": "cyber-ad",
+   "text": "Second Chances™ — Lost an arm? Upgrade your poor decisions.",
+   "file": "extra/cyber-01.ogg",
+   "voice": "Russell - Dramatic British TV (ElevenLabs)",
+   "voiceId": "NYC9WEgkq1u4jiqBseQ9",
+   "source": "ad-screens-data.js (cyber ads, cyber-second-chances)",
+   "note": "The owner's words; recorded with ElevenLabs eleven_v4 in the voice the owner chose on 6 Dec 2026."
+  },
+  "cyber-02": {
+   "speaker": "cyber-ad",
+   "text": "ChromeDaddy — Be the man your warranty says you are.",
+   "file": "extra/cyber-02.ogg",
+   "voice": "Russell - Dramatic British TV (ElevenLabs)",
+   "voiceId": "NYC9WEgkq1u4jiqBseQ9",
+   "source": "ad-screens-data.js (cyber ads, cyber-chromedaddy)",
+   "note": "The owner's words; recorded with ElevenLabs eleven_v4 in the voice the owner chose on 6 Dec 2026."
+  },
+  "cyber-03": {
+   "speaker": "cyber-ad",
+   "text": "MemoryWipe™ — Forget your ex. Financing available.",
+   "file": "extra/cyber-03.ogg",
+   "voice": "Russell - Dramatic British TV (ElevenLabs)",
+   "voiceId": "NYC9WEgkq1u4jiqBseQ9",
+   "source": "ad-screens-data.js (cyber ads, cyber-memorywipe)",
+   "note": "The owner's words; recorded with ElevenLabs eleven_v4 in the voice the owner chose on 6 Dec 2026."
+  },
+  "cyber-04": {
+   "speaker": "cyber-ad",
+   "text": "CyberEyes 4K — See red flags in unprecedented detail.",
+   "file": "extra/cyber-04.ogg",
+   "voice": "Russell - Dramatic British TV (ElevenLabs)",
+   "voiceId": "NYC9WEgkq1u4jiqBseQ9",
+   "source": "ad-screens-data.js (cyber ads, cyber-cybereyes-4k)",
+   "note": "The owner's words; recorded with ElevenLabs eleven_v4 in the voice the owner chose on 6 Dec 2026."
+  },
+  "cyber-05": {
+   "speaker": "cyber-ad",
+   "text": "QuietBrain™ — Now with 80% fewer intrusive advertisements.",
+   "file": "extra/cyber-05.ogg",
+   "voice": "Russell - Dramatic British TV (ElevenLabs)",
+   "voiceId": "NYC9WEgkq1u4jiqBseQ9",
+   "source": "ad-screens-data.js (cyber ads, cyber-quietbrain)",
+   "note": "The owner's words; recorded with ElevenLabs eleven_v4 in the voice the owner chose on 6 Dec 2026."
+  },
+  "cyber-06": {
+   "speaker": "cyber-ad",
+   "text": "Budget Bionics — An arm and a leg for less than an arm and a leg.",
+   "file": "extra/cyber-06.ogg",
+   "voice": "Russell - Dramatic British TV (ElevenLabs)",
+   "voiceId": "NYC9WEgkq1u4jiqBseQ9",
+   "source": "ad-screens-data.js (cyber ads, cyber-budget-bionics)",
+   "note": "The owner's words; recorded with ElevenLabs eleven_v4 in the voice the owner chose on 6 Dec 2026."
+  },
+  "cyber-07": {
+   "speaker": "cyber-ad",
+   "text": "EgoBoost Implants — Confidence sold separately.",
+   "file": "extra/cyber-07.ogg",
+   "voice": "Russell - Dramatic British TV (ElevenLabs)",
+   "voiceId": "NYC9WEgkq1u4jiqBseQ9",
+   "source": "ad-screens-data.js (cyber ads, cyber-egoboost-implants)",
+   "note": "The owner's words; recorded with ElevenLabs eleven_v4 in the voice the owner chose on 6 Dec 2026."
+  },
+  "corporate-01": {
+   "speaker": "corporate-ad",
+   "text": "WorkLife Industries — Your life. Our property.",
+   "file": "extra/corporate-01.ogg",
+   "voice": "Jerry B. - Professional AI Assistant (ElevenLabs)",
+   "voiceId": "rSCy45jxNeuvjsxuOKbl",
+   "source": "ad-screens-data.js (corporate ads, corporate-worklife-industries)",
+   "note": "The owner's words; recorded with ElevenLabs eleven_v4 in the voice the owner chose on 6 Dec 2026."
+  },
+  "corporate-02": {
+   "speaker": "corporate-ad",
+   "text": "Obey™ — Independent thinking was never good for productivity.",
+   "file": "extra/corporate-02.ogg",
+   "voice": "Jerry B. - Professional AI Assistant (ElevenLabs)",
+   "voiceId": "rSCy45jxNeuvjsxuOKbl",
+   "source": "ad-screens-data.js (corporate ads, corporate-obey)",
+   "note": "The owner's words; recorded with ElevenLabs eleven_v4 in the voice the owner chose on 6 Dec 2026."
+  },
+  "corporate-03": {
+   "speaker": "corporate-ad",
+   "text": "Corporate Security — Protecting shareholders from people like you.",
+   "file": "extra/corporate-03.ogg",
+   "voice": "Jerry B. - Professional AI Assistant (ElevenLabs)",
+   "voiceId": "rSCy45jxNeuvjsxuOKbl",
+   "source": "ad-screens-data.js (corporate ads, corporate-corporate-security)",
+   "note": "The owner's words; recorded with ElevenLabs eleven_v4 in the voice the owner chose on 6 Dec 2026."
+  },
+  "corporate-04": {
+   "speaker": "corporate-ad",
+   "text": "Freedom Plus — Upgrade to premium citizenship today.",
+   "file": "extra/corporate-04.ogg",
+   "voice": "Jerry B. - Professional AI Assistant (ElevenLabs)",
+   "voiceId": "rSCy45jxNeuvjsxuOKbl",
+   "source": "ad-screens-data.js (corporate ads, corporate-freedom-plus)",
+   "note": "The owner's words; recorded with ElevenLabs eleven_v4 in the voice the owner chose on 6 Dec 2026."
+  },
+  "corporate-05": {
+   "speaker": "corporate-ad",
+   "text": "TrustCorp — If we were evil, would we have such a friendly logo?",
+   "file": "extra/corporate-05.ogg",
+   "voice": "Jerry B. - Professional AI Assistant (ElevenLabs)",
+   "voiceId": "rSCy45jxNeuvjsxuOKbl",
+   "source": "ad-screens-data.js (corporate ads, corporate-trustcorp)",
+   "note": "The owner's words; recorded with ElevenLabs eleven_v4 in the voice the owner chose on 6 Dec 2026."
+  },
+  "corporate-06": {
+   "speaker": "corporate-ad",
+   "text": "Employee Wellness Program — Crying breaks are now billable.",
+   "file": "extra/corporate-06.ogg",
+   "voice": "Jerry B. - Professional AI Assistant (ElevenLabs)",
+   "voiceId": "rSCy45jxNeuvjsxuOKbl",
+   "source": "ad-screens-data.js (corporate ads, corporate-employee-wellness-program)",
+   "note": "The owner's words; recorded with ElevenLabs eleven_v4 in the voice the owner chose on 6 Dec 2026."
+  },
+  "corporate-07": {
+   "speaker": "corporate-ad",
+   "text": "Rent Your Future™ — Ownership is an outdated concept.",
+   "file": "extra/corporate-07.ogg",
+   "voice": "Jerry B. - Professional AI Assistant (ElevenLabs)",
+   "voiceId": "rSCy45jxNeuvjsxuOKbl",
+   "source": "ad-screens-data.js (corporate ads, corporate-rent-your-future)",
+   "note": "The owner's words; recorded with ElevenLabs eleven_v4 in the voice the owner chose on 6 Dec 2026."
+  },
+  "health-01": {
+   "speaker": "health-ad",
+   "text": "Medix Express — Your survival is our secondary priority.",
+   "file": "extra/health-01.ogg",
+   "voice": "Viktoria - Business Excellence (ElevenLabs)",
+   "voiceId": "tiq5i5xgbt0ucBmI9CTU",
+   "source": "ad-screens-data.js (health ads, health-medix-express)",
+   "note": "The owner's words; recorded with ElevenLabs eleven_v4 in the voice the owner chose on 6 Dec 2026."
+  },
+  "health-02": {
+   "speaker": "health-ad",
+   "text": "TraumaLite — Affordable coverage for non-fatal emergencies.",
+   "file": "extra/health-02.ogg",
+   "voice": "Viktoria - Business Excellence (ElevenLabs)",
+   "voiceId": "tiq5i5xgbt0ucBmI9CTU",
+   "source": "ad-screens-data.js (health ads, health-traumalite)",
+   "note": "The owner's words; recorded with ElevenLabs eleven_v4 in the voice the owner chose on 6 Dec 2026."
+  },
+  "health-03": {
+   "speaker": "health-ad",
+   "text": "Organ Overstock — Everything must go!",
+   "file": "extra/health-03.ogg",
+   "voice": "Viktoria - Business Excellence (ElevenLabs)",
+   "voiceId": "tiq5i5xgbt0ucBmI9CTU",
+   "source": "ad-screens-data.js (health ads, health-organ-overstock)",
+   "note": "The owner's words; recorded with ElevenLabs eleven_v4 in the voice the owner chose on 6 Dec 2026."
+  },
+  "health-04": {
+   "speaker": "health-ad",
+   "text": "Respira™ — Breathing is free for the first 30 days.",
+   "file": "extra/health-04.ogg",
+   "voice": "Viktoria - Business Excellence (ElevenLabs)",
+   "voiceId": "tiq5i5xgbt0ucBmI9CTU",
+   "source": "ad-screens-data.js (health ads, health-respira)",
+   "note": "The owner's words; recorded with ElevenLabs eleven_v4 in the voice the owner chose on 6 Dec 2026."
+  },
+  "health-05": {
+   "speaker": "health-ad",
+   "text": "Dr. Patch — Have you tried turning yourself off and on again?",
+   "file": "extra/health-05.ogg",
+   "voice": "Viktoria - Business Excellence (ElevenLabs)",
+   "voiceId": "tiq5i5xgbt0ucBmI9CTU",
+   "source": "ad-screens-data.js (health ads, health-dr-patch)",
+   "note": "The owner's words; recorded with ElevenLabs eleven_v4 in the voice the owner chose on 6 Dec 2026."
+  },
+  "health-06": {
+   "speaker": "health-ad",
+   "text": "ImmortaLife — Live forever. Pay monthly.",
+   "file": "extra/health-06.ogg",
+   "voice": "Viktoria - Business Excellence (ElevenLabs)",
+   "voiceId": "tiq5i5xgbt0ucBmI9CTU",
+   "source": "ad-screens-data.js (health ads, health-immortalife)",
+   "note": "The owner's words; recorded with ElevenLabs eleven_v4 in the voice the owner chose on 6 Dec 2026."
+  },
+  "government-01": {
+   "speaker": "government-ad",
+   "text": "Missing a kidney? Report unauthorized harvesting to your local authorities.",
+   "file": "extra/government-01.ogg",
+   "voice": "Spector - Awesome bass voice for everything (ElevenLabs)",
+   "voiceId": "fhEKxEVaYaowRzjwfh6b",
+   "source": "ad-screens-data.js (government ads, government-1)",
+   "note": "The owner's words; recorded with ElevenLabs eleven_v4 in the voice the owner chose on 6 Dec 2026."
+  },
+  "government-02": {
+   "speaker": "government-ad",
+   "text": "Remember: Surveillance is just another word for caring.",
+   "file": "extra/government-02.ogg",
+   "voice": "Spector - Awesome bass voice for everything (ElevenLabs)",
+   "voiceId": "fhEKxEVaYaowRzjwfh6b",
+   "source": "ad-screens-data.js (government ads, government-2)",
+   "note": "The owner's words; recorded with ElevenLabs eleven_v4 in the voice the owner chose on 6 Dec 2026."
+  },
+  "government-03": {
+   "speaker": "government-ad",
+   "text": "Unemployment is a choice. Forced employment is not.",
+   "file": "extra/government-03.ogg",
+   "voice": "Spector - Awesome bass voice for everything (ElevenLabs)",
+   "voiceId": "fhEKxEVaYaowRzjwfh6b",
+   "source": "ad-screens-data.js (government ads, government-3)",
+   "note": "The owner's words; recorded with ElevenLabs eleven_v4 in the voice the owner chose on 6 Dec 2026."
+  },
+  "government-04": {
+   "speaker": "government-ad",
+   "text": "See something? Say something. Earn 5 credits per reported neighbor.",
+   "file": "extra/government-04.ogg",
+   "voice": "Spector - Awesome bass voice for everything (ElevenLabs)",
+   "voiceId": "fhEKxEVaYaowRzjwfh6b",
+   "source": "ad-screens-data.js (government ads, government-4)",
+   "note": "The owner's words; recorded with ElevenLabs eleven_v4 in the voice the owner chose on 6 Dec 2026."
+  },
+  "government-05": {
+   "speaker": "government-ad",
+   "text": "Public executions have been postponed due to technical difficulties.",
+   "file": "extra/government-05.ogg",
+   "voice": "Spector - Awesome bass voice for everything (ElevenLabs)",
+   "voiceId": "fhEKxEVaYaowRzjwfh6b",
+   "source": "ad-screens-data.js (government ads, government-5)",
+   "note": "The owner's words; recorded with ElevenLabs eleven_v4 in the voice the owner chose on 6 Dec 2026."
+  },
+  "government-06": {
+   "speaker": "government-ad",
+   "text": "Your dissatisfaction has been recorded for quality assurance.",
+   "file": "extra/government-06.ogg",
+   "voice": "Spector - Awesome bass voice for everything (ElevenLabs)",
+   "voiceId": "fhEKxEVaYaowRzjwfh6b",
+   "source": "ad-screens-data.js (government ads, government-6)",
+   "note": "The owner's words; recorded with ElevenLabs eleven_v4 in the voice the owner chose on 6 Dec 2026."
+  },
+  "government-07": {
+   "speaker": "government-ad",
+   "text": "Attention citizens: Unauthorized happiness may indicate illegal substance use.",
+   "file": "extra/government-07.ogg",
+   "voice": "Spector - Awesome bass voice for everything (ElevenLabs)",
+   "voiceId": "fhEKxEVaYaowRzjwfh6b",
+   "source": "ad-screens-data.js (government ads, government-7)",
+   "note": "The owner's words; recorded with ElevenLabs eleven_v4 in the voice the owner chose on 6 Dec 2026."
+  },
+  "dating-01": {
+   "speaker": "dating-ad",
+   "text": "Rent-A-Soulmate — True love starts at 49 credits per hour.",
+   "file": "extra/dating-01.ogg",
+   "voice": "Jenna - Warm, Soft, and Sultry (ElevenLabs)",
+   "voiceId": "qFjcP4hHD9WIdODvuJOJ",
+   "source": "ad-screens-data.js (dating ads, dating-rent-a-soulmate)",
+   "note": "The owner's words; recorded with ElevenLabs eleven_v4 in the voice the owner chose on 6 Dec 2026."
+  },
+  "dating-02": {
+   "speaker": "dating-ad",
+   "text": "Milked — Come for the atmosphere. Stay because your tab is enormous.",
+   "file": "extra/dating-02.ogg",
+   "voice": "Jenna - Warm, Soft, and Sultry (ElevenLabs)",
+   "voiceId": "qFjcP4hHD9WIdODvuJOJ",
+   "source": "ad-screens-data.js (dating ads, dating-milked)",
+   "note": "The owner's words; recorded with ElevenLabs eleven_v4 in the voice the owner chose on 6 Dec 2026."
+  },
+  "dating-03": {
+   "speaker": "dating-ad",
+   "text": "CyberBride™ — Compatible with most major operating systems.",
+   "file": "extra/dating-03.ogg",
+   "voice": "Jenna - Warm, Soft, and Sultry (ElevenLabs)",
+   "voiceId": "qFjcP4hHD9WIdODvuJOJ",
+   "source": "ad-screens-data.js (dating ads, dating-cyberbride)",
+   "note": "The owner's words; recorded with ElevenLabs eleven_v4 in the voice the owner chose on 6 Dec 2026."
+  },
+  "dating-04": {
+   "speaker": "dating-ad",
+   "text": "Divorce.exe — End your marriage without restarting.",
+   "file": "extra/dating-04.ogg",
+   "voice": "Jenna - Warm, Soft, and Sultry (ElevenLabs)",
+   "voiceId": "qFjcP4hHD9WIdODvuJOJ",
+   "source": "ad-screens-data.js (dating ads, dating-divorce-exe)",
+   "note": "The owner's words; recorded with ElevenLabs eleven_v4 in the voice the owner chose on 6 Dec 2026."
+  },
+  "dating-05": {
+   "speaker": "dating-ad",
+   "text": "NULL Nightclub — Lose your inhibitions. Possibly your wallet.",
+   "file": "extra/dating-05.ogg",
+   "voice": "Jenna - Warm, Soft, and Sultry (ElevenLabs)",
+   "voiceId": "qFjcP4hHD9WIdODvuJOJ",
+   "source": "ad-screens-data.js (dating ads, dating-null-nightclub)",
+   "note": "The owner's words; recorded with ElevenLabs eleven_v4 in the voice the owner chose on 6 Dec 2026."
+  },
+  "dating-06": {
+   "speaker": "dating-ad",
+   "text": "Ex-B-Gone™ — Emotional uninstall services.",
+   "file": "extra/dating-06.ogg",
+   "voice": "Jenna - Warm, Soft, and Sultry (ElevenLabs)",
+   "voiceId": "qFjcP4hHD9WIdODvuJOJ",
+   "source": "ad-screens-data.js (dating ads, dating-ex-b-gone)",
+   "note": "The owner's words; recorded with ElevenLabs eleven_v4 in the voice the owner chose on 6 Dec 2026."
+  },
+  "dating-07": {
+   "speaker": "dating-ad",
+   "text": "VR Paradise — Reality is a known software defect.",
+   "file": "extra/dating-07.ogg",
+   "voice": "Jenna - Warm, Soft, and Sultry (ElevenLabs)",
+   "voiceId": "qFjcP4hHD9WIdODvuJOJ",
+   "source": "ad-screens-data.js (dating ads, dating-vr-paradise)",
+   "note": "The owner's words; recorded with ElevenLabs eleven_v4 in the voice the owner chose on 6 Dec 2026."
+  },
+  "tech-01": {
+   "speaker": "tech-ad",
+   "text": "HackMart — Probably legal since 2187.",
+   "file": "extra/tech-01.ogg",
+   "voice": "Henry - Deep, Professional, and Soothing (ElevenLabs)",
+   "voiceId": "pVnrL6sighQX7hVz89cp",
+   "source": "ad-screens-data.js (tech ads, tech-hackmart)",
+   "note": "The owner's words; recorded with ElevenLabs eleven_v4 in the voice the owner chose on 6 Dec 2026."
+  },
+  "tech-02": {
+   "speaker": "tech-ad",
+   "text": "Privacy Pro™ — We know how much privacy means to you.",
+   "file": "extra/tech-02.ogg",
+   "voice": "Henry - Deep, Professional, and Soothing (ElevenLabs)",
+   "voiceId": "pVnrL6sighQX7hVz89cp",
+   "source": "ad-screens-data.js (tech ads, tech-privacy-pro)",
+   "note": "The owner's words; recorded with ElevenLabs eleven_v4 in the voice the owner chose on 6 Dec 2026."
+  },
+  "tech-03": {
+   "speaker": "tech-ad",
+   "text": "AdBlock Basic — Watch this advertisement to block advertisements.",
+   "file": "extra/tech-03.ogg",
+   "voice": "Henry - Deep, Professional, and Soothing (ElevenLabs)",
+   "voiceId": "pVnrL6sighQX7hVz89cp",
+   "source": "ad-screens-data.js (tech ads, tech-adblock-basic)",
+   "note": "The owner's words; recorded with ElevenLabs eleven_v4 in the voice the owner chose on 6 Dec 2026."
+  },
+  "tech-04": {
+   "speaker": "tech-ad",
+   "text": "Identity Outlet — New you. No questions.",
+   "file": "extra/tech-04.ogg",
+   "voice": "Henry - Deep, Professional, and Soothing (ElevenLabs)",
+   "voiceId": "pVnrL6sighQX7hVz89cp",
+   "source": "ad-screens-data.js (tech ads, tech-identity-outlet)",
+   "note": "The owner's words; recorded with ElevenLabs eleven_v4 in the voice the owner chose on 6 Dec 2026."
+  },
+  "tech-05": {
+   "speaker": "tech-ad",
+   "text": "Totally Legit Cybernetics — Ignore the screaming downstairs.",
+   "file": "extra/tech-05.ogg",
+   "voice": "Henry - Deep, Professional, and Soothing (ElevenLabs)",
+   "voiceId": "pVnrL6sighQX7hVz89cp",
+   "source": "ad-screens-data.js (tech ads, tech-totally-legit-cybernetics)",
+   "note": "The owner's words; recorded with ElevenLabs eleven_v4 in the voice the owner chose on 6 Dec 2026."
+  },
+  "tech-06": {
+   "speaker": "tech-ad",
+   "text": "DataBrokers Inc. — We know what you did last Tuesday.",
+   "file": "extra/tech-06.ogg",
+   "voice": "Henry - Deep, Professional, and Soothing (ElevenLabs)",
+   "voiceId": "pVnrL6sighQX7hVz89cp",
+   "source": "ad-screens-data.js (tech ads, tech-databrokers-inc)",
+   "note": "The owner's words; recorded with ElevenLabs eleven_v4 in the voice the owner chose on 6 Dec 2026."
+  },
+  "tech-07": {
+   "speaker": "tech-ad",
+   "text": "Free Public Wi-Fi — Your passwords are our passwords.",
+   "file": "extra/tech-07.ogg",
+   "voice": "Henry - Deep, Professional, and Soothing (ElevenLabs)",
+   "voiceId": "pVnrL6sighQX7hVz89cp",
+   "source": "ad-screens-data.js (tech ads, tech-free-public-wi-fi)",
+   "note": "The owner's words; recorded with ElevenLabs eleven_v4 in the voice the owner chose on 6 Dec 2026."
+  },
+  "club-hw-01": {
+   "speaker": "hw-m1",
+   "text": "Hardwired. Big hardware. Small uniforms.",
+   "file": "extra/club-hw-01.ogg",
+   "voice": "Desmond - Trailer & Ad Voice (ElevenLabs)",
+   "voiceId": "2cW6cjkWenOhW7QrnJbJ",
+   "source": "ad-screens-data.js (CLUB_LINES, hw-01)",
+   "prompt": "[confident] Hardwired. [short pause] Big hardware. Small uniforms.",
+   "note": "The owner's script (7 Dec 2026); recorded once with ElevenLabs eleven_v4, the tags as performance directions only."
+  },
+  "club-hw-02": {
+   "speaker": "hw-f1",
+   "text": "Come for the drinks. Stay for the bulging specifications.",
+   "file": "extra/club-hw-02.ogg",
+   "voice": "Jackie - Sultry, sassy, & Soulful (ElevenLabs)",
+   "voiceId": "PhMfR7GeFidQPO3z2YAq",
+   "source": "ad-screens-data.js (CLUB_LINES, hw-02)",
+   "prompt": "[teasing] Come for the drinks. Stay for the bulging specifications.",
+   "note": "The owner's script (7 Dec 2026); recorded once with ElevenLabs eleven_v4, the tags as performance directions only."
+  },
+  "club-hw-03": {
+   "speaker": "hw-m1",
+   "text": "Our boys put the hard in Hardwired.",
+   "file": "extra/club-hw-03.ogg",
+   "voice": "Desmond - Trailer & Ad Voice (ElevenLabs)",
+   "voiceId": "2cW6cjkWenOhW7QrnJbJ",
+   "source": "ad-screens-data.js (CLUB_LINES, hw-03)",
+   "prompt": "[playfully] Our boys put the hard in Hardwired.",
+   "note": "The owner's script (7 Dec 2026); recorded once with ElevenLabs eleven_v4, the tags as performance directions only."
+  },
+  "club-hw-04": {
+   "speaker": "hw-m2",
+   "text": "Premium male hardware. Factory-installed and fully operational.",
+   "file": "extra/club-hw-04.ogg",
+   "voice": "Maxim - Premium Commercial (ElevenLabs)",
+   "voiceId": "hkUnTG0YYap6OZmibro1",
+   "source": "ad-screens-data.js (CLUB_LINES, hw-04)",
+   "prompt": "[enthusiastic] Premium male hardware. Factory-installed and fully operational.",
+   "note": "The owner's script (7 Dec 2026); recorded once with ElevenLabs eleven_v4, the tags as performance directions only."
+  },
+  "club-hw-05": {
+   "speaker": "hw-f1",
+   "text": "Your boyfriend has some serious competition.",
+   "file": "extra/club-hw-05.ogg",
+   "voice": "Jackie - Sultry, sassy, & Soulful (ElevenLabs)",
+   "voiceId": "PhMfR7GeFidQPO3z2YAq",
+   "source": "ad-screens-data.js (CLUB_LINES, hw-05)",
+   "prompt": "[sarcastic] Your boyfriend has some serious competition.",
+   "note": "The owner's script (7 Dec 2026); recorded once with ElevenLabs eleven_v4, the tags as performance directions only."
+  },
+  "club-hw-06": {
+   "speaker": "hw-m1",
+   "text": "Heavy machinery. Light clothing.",
+   "file": "extra/club-hw-06.ogg",
+   "voice": "Desmond - Trailer & Ad Voice (ElevenLabs)",
+   "voiceId": "2cW6cjkWenOhW7QrnJbJ",
+   "source": "ad-screens-data.js (CLUB_LINES, hw-06)",
+   "prompt": "[dramatically] Heavy machinery. Light clothing.",
+   "note": "The owner's script (7 Dec 2026); recorded once with ElevenLabs eleven_v4, the tags as performance directions only."
+  },
+  "club-hw-07": {
+   "speaker": "hw-f1",
+   "text": "Come compare our equipment. We encourage thorough inspections.",
+   "file": "extra/club-hw-07.ogg",
+   "voice": "Jackie - Sultry, sassy, & Soulful (ElevenLabs)",
+   "voiceId": "PhMfR7GeFidQPO3z2YAq",
+   "source": "ad-screens-data.js (CLUB_LINES, hw-07)",
+   "prompt": "[teasing] Come compare our equipment. We encourage thorough inspections.",
+   "note": "The owner's script (7 Dec 2026); recorded once with ElevenLabs eleven_v4, the tags as performance directions only."
+  },
+  "club-hw-08": {
+   "speaker": "hw-f1",
+   "text": "Who needs a man with money when you can throw money at a man?",
+   "file": "extra/club-hw-08.ogg",
+   "voice": "Jackie - Sultry, sassy, & Soulful (ElevenLabs)",
+   "voiceId": "PhMfR7GeFidQPO3z2YAq",
+   "source": "ad-screens-data.js (CLUB_LINES, hw-08)",
+   "prompt": "[playfully] Who needs a man with money when you can throw money at a man? [laughs]",
+   "note": "The owner's script (7 Dec 2026); recorded once with ElevenLabs eleven_v4, the tags as performance directions only."
+  },
+  "club-hw-09": {
+   "speaker": "hw-m2",
+   "text": "Built for performance. Dressed for absolutely nothing productive.",
+   "file": "extra/club-hw-09.ogg",
+   "voice": "Maxim - Premium Commercial (ElevenLabs)",
+   "voiceId": "hkUnTG0YYap6OZmibro1",
+   "source": "ad-screens-data.js (CLUB_LINES, hw-09)",
+   "prompt": "[confident] Built for performance. Dressed for absolutely nothing productive.",
+   "note": "The owner's script (7 Dec 2026); recorded once with ElevenLabs eleven_v4, the tags as performance directions only."
+  },
+  "club-hw-10": {
+   "speaker": "hw-f1",
+   "text": "Rock-hard abs. Financially irresponsible evenings.",
+   "file": "extra/club-hw-10.ogg",
+   "voice": "Jackie - Sultry, sassy, & Soulful (ElevenLabs)",
+   "voiceId": "PhMfR7GeFidQPO3z2YAq",
+   "source": "ad-screens-data.js (CLUB_LINES, hw-10)",
+   "prompt": "[playfully] Rock-hard abs. Financially irresponsible evenings.",
+   "note": "The owner's script (7 Dec 2026); recorded once with ElevenLabs eleven_v4, the tags as performance directions only."
+  },
+  "club-hw-11": {
+   "speaker": "hw-m2",
+   "text": "Our poles undergo rigorous stress testing.",
+   "file": "extra/club-hw-11.ogg",
+   "voice": "Maxim - Premium Commercial (ElevenLabs)",
+   "voiceId": "hkUnTG0YYap6OZmibro1",
+   "source": "ad-screens-data.js (CLUB_LINES, hw-11)",
+   "prompt": "[deadpan] Our poles undergo rigorous stress testing.",
+   "note": "The owner's script (7 Dec 2026); recorded once with ElevenLabs eleven_v4, the tags as performance directions only."
+  },
+  "club-hw-12": {
+   "speaker": "hw-m1",
+   "text": "More muscles than morals.",
+   "file": "extra/club-hw-12.ogg",
+   "voice": "Desmond - Trailer & Ad Voice (ElevenLabs)",
+   "voiceId": "2cW6cjkWenOhW7QrnJbJ",
+   "source": "ad-screens-data.js (CLUB_LINES, hw-12)",
+   "prompt": "[confident] More muscles than morals.",
+   "note": "The owner's script (7 Dec 2026); recorded once with ElevenLabs eleven_v4, the tags as performance directions only."
+  },
+  "club-hw-13": {
+   "speaker": "hw-f1",
+   "text": "Bring your friends. Leave your standards at the door.",
+   "file": "extra/club-hw-13.ogg",
+   "voice": "Jackie - Sultry, sassy, & Soulful (ElevenLabs)",
+   "voiceId": "PhMfR7GeFidQPO3z2YAq",
+   "source": "ad-screens-data.js (CLUB_LINES, hw-13)",
+   "prompt": "[excited] Bring your friends. Leave your standards at the door.",
+   "note": "The owner's script (7 Dec 2026); recorded once with ElevenLabs eleven_v4, the tags as performance directions only."
+  },
+  "club-hw-14": {
+   "speaker": "hw-m1",
+   "text": "Hardwired. Making husbands nervous since opening night.",
+   "file": "extra/club-hw-14.ogg",
+   "voice": "Desmond - Trailer & Ad Voice (ElevenLabs)",
+   "voiceId": "2cW6cjkWenOhW7QrnJbJ",
+   "source": "ad-screens-data.js (CLUB_LINES, hw-14)",
+   "prompt": "[playfully] Hardwired. Making husbands nervous since opening night.",
+   "note": "The owner's script (7 Dec 2026); recorded once with ElevenLabs eleven_v4, the tags as performance directions only."
+  },
+  "club-hw-15": {
+   "speaker": "hw-m2",
+   "text": "Warning! Our equipment may exceed your recommended specifications.",
+   "file": "extra/club-hw-15.ogg",
+   "voice": "Maxim - Premium Commercial (ElevenLabs)",
+   "voiceId": "hkUnTG0YYap6OZmibro1",
+   "source": "ad-screens-data.js (CLUB_LINES, hw-15)",
+   "prompt": "[dramatically] Warning! Our equipment may exceed your recommended specifications.",
+   "note": "The owner's script (7 Dec 2026); recorded once with ElevenLabs eleven_v4, the tags as performance directions only."
+  },
+  "club-hw-long-1": {
+   "speaker": "hw-m1",
+   "text": "Big muscles. Tight pants. Loose morals. Come to Hardwired, where the drinks are cold, the boys are hot, and the dress code is more of a suggestion.",
+   "file": "extra/club-hw-long-1.ogg",
+   "voice": "Desmond - Trailer & Ad Voice (ElevenLabs)",
+   "voiceId": "2cW6cjkWenOhW7QrnJbJ",
+   "source": "ad-screens-data.js (CLUB_LINES, hw-long-1)",
+   "prompt": "[confident] Big muscles. Tight pants. Loose morals. Come to Hardwired, where the drinks are cold, the boys are hot, and the dress code is more of a suggestion.",
+   "note": "The owner's script (7 Dec 2026); recorded once with ElevenLabs eleven_v4, the tags as performance directions only."
+  },
+  "club-hw-long-2": {
+   "speaker": "hw-f1",
+   "text": "Ladies, tired of disappointing hardware at home? Come inspect our premium male models at Hardwired. Bring your friends, bring your credits, and for God's sake, leave your husband at home.",
+   "file": "extra/club-hw-long-2.ogg",
+   "voice": "Jackie - Sultry, sassy, & Soulful (ElevenLabs)",
+   "voiceId": "PhMfR7GeFidQPO3z2YAq",
+   "source": "ad-screens-data.js (CLUB_LINES, hw-long-2)",
+   "prompt": "[playfully] Ladies, tired of disappointing hardware at home? Come inspect our premium male models at Hardwired. Bring your friends, bring your credits, and for God's sake, leave your husband at home. [laughs]",
+   "note": "The owner's script (7 Dec 2026); recorded once with ElevenLabs eleven_v4, the tags as performance directions only."
+  },
+  "club-hw-long-3": {
+   "speaker": "hw-m2",
+   "text": "Hardwired is not responsible for relationship problems, unrealistic expectations, sudden changes in personal preferences, or spontaneous hardware comparisons. Enjoy the show!",
+   "file": "extra/club-hw-long-3.ogg",
+   "voice": "Maxim - Premium Commercial (ElevenLabs)",
+   "voiceId": "hkUnTG0YYap6OZmibro1",
+   "source": "ad-screens-data.js (CLUB_LINES, hw-long-3)",
+   "prompt": "[deadpan] Hardwired is not responsible for relationship problems, unrealistic expectations, sudden changes in personal preferences, or spontaneous hardware comparisons. [enthusiastic] Enjoy the show!",
+   "note": "The owner's script (7 Dec 2026); recorded once with ElevenLabs eleven_v4, the tags as performance directions only."
+  },
+  "club-pp-01": {
+   "speaker": "pp-f1",
+   "text": "Plug and Play. Come get your circuits crossed.",
+   "file": "extra/club-pp-01.ogg",
+   "voice": "Valerie - Sultry, Seductive, Romantic (ElevenLabs)",
+   "voiceId": "7kTHQRfmpeNlB1V4xfvV",
+   "source": "ad-screens-data.js (CLUB_LINES, pp-01)",
+   "prompt": "[teasing] Plug and Play. Come get your circuits crossed.",
+   "note": "The owner's script (7 Dec 2026); recorded once with ElevenLabs eleven_v4, the tags as performance directions only."
+  },
+  "club-pp-02": {
+   "speaker": "pp-m1",
+   "text": "Beautiful interfaces. Terrible financial decisions.",
+   "file": "extra/club-pp-02.ogg",
+   "voice": "Noah - Engaging American Ads & News Pro (ElevenLabs)",
+   "voiceId": "eY7L7u95SA4iCJN5wCSV",
+   "source": "ad-screens-data.js (CLUB_LINES, pp-02)",
+   "prompt": "[deadpan] Beautiful interfaces. Terrible financial decisions.",
+   "note": "The owner's script (7 Dec 2026); recorded once with ElevenLabs eleven_v4, the tags as performance directions only."
+  },
+  "club-pp-03": {
+   "speaker": "pp-f1",
+   "text": "Our girls are compatible with all kinds of bad intentions.",
+   "file": "extra/club-pp-03.ogg",
+   "voice": "Valerie - Sultry, Seductive, Romantic (ElevenLabs)",
+   "voiceId": "7kTHQRfmpeNlB1V4xfvV",
+   "source": "ad-screens-data.js (CLUB_LINES, pp-03)",
+   "prompt": "[playfully] Our girls are compatible with all kinds of bad intentions.",
+   "note": "The owner's script (7 Dec 2026); recorded once with ElevenLabs eleven_v4, the tags as performance directions only."
+  },
+  "club-pp-04": {
+   "speaker": "pp-f2",
+   "text": "Less clothing. More connectivity.",
+   "file": "extra/club-pp-04.ogg",
+   "voice": "Elaris - bright, high, clear (ElevenLabs)",
+   "voiceId": "J0KADMibqki6Kui5EyUc",
+   "source": "ad-screens-data.js (CLUB_LINES, pp-04)",
+   "prompt": "[excited] Less clothing. More connectivity.",
+   "note": "The owner's script (7 Dec 2026); recorded once with ElevenLabs eleven_v4, the tags as performance directions only."
+  },
+  "club-pp-05": {
+   "speaker": "pp-f1",
+   "text": "Come for the curves. Stay for the connection.",
+   "file": "extra/club-pp-05.ogg",
+   "voice": "Valerie - Sultry, Seductive, Romantic (ElevenLabs)",
+   "voiceId": "7kTHQRfmpeNlB1V4xfvV",
+   "source": "ad-screens-data.js (CLUB_LINES, pp-05)",
+   "prompt": "[softly] Come for the curves. Stay for the connection.",
+   "note": "The owner's script (7 Dec 2026); recorded once with ElevenLabs eleven_v4, the tags as performance directions only."
+  },
+  "club-pp-06": {
+   "speaker": "pp-f1",
+   "text": "Your girlfriend doesn't need to know. Unless she's coming too.",
+   "file": "extra/club-pp-06.ogg",
+   "voice": "Valerie - Sultry, Seductive, Romantic (ElevenLabs)",
+   "voiceId": "7kTHQRfmpeNlB1V4xfvV",
+   "source": "ad-screens-data.js (CLUB_LINES, pp-06)",
+   "prompt": "[whispers] Your girlfriend doesn't need to know. [playfully] Unless she's coming too.",
+   "note": "The owner's script (7 Dec 2026); recorded once with ElevenLabs eleven_v4, the tags as performance directions only."
+  },
+  "club-pp-07": {
+   "speaker": "pp-m1",
+   "text": "Premium curves. Minimal protective casing.",
+   "file": "extra/club-pp-07.ogg",
+   "voice": "Noah - Engaging American Ads & News Pro (ElevenLabs)",
+   "voiceId": "eY7L7u95SA4iCJN5wCSV",
+   "source": "ad-screens-data.js (CLUB_LINES, pp-07)",
+   "prompt": "[enthusiastic] Premium curves. Minimal protective casing.",
+   "note": "The owner's script (7 Dec 2026); recorded once with ElevenLabs eleven_v4, the tags as performance directions only."
+  },
+  "club-pp-08": {
+   "speaker": "pp-f1",
+   "text": "Our girls know exactly which buttons to push.",
+   "file": "extra/club-pp-08.ogg",
+   "voice": "Valerie - Sultry, Seductive, Romantic (ElevenLabs)",
+   "voiceId": "7kTHQRfmpeNlB1V4xfvV",
+   "source": "ad-screens-data.js (CLUB_LINES, pp-08)",
+   "prompt": "[teasing] Our girls know exactly which buttons to push.",
+   "note": "The owner's script (7 Dec 2026); recorded once with ElevenLabs eleven_v4, the tags as performance directions only."
+  },
+  "club-pp-09": {
+   "speaker": "pp-f2",
+   "text": "Come recharge somewhere your wife wouldn't approve of.",
+   "file": "extra/club-pp-09.ogg",
+   "voice": "Elaris - bright, high, clear (ElevenLabs)",
+   "voiceId": "J0KADMibqki6Kui5EyUc",
+   "source": "ad-screens-data.js (CLUB_LINES, pp-09)",
+   "prompt": "[playfully] Come recharge somewhere your wife wouldn't approve of.",
+   "note": "The owner's script (7 Dec 2026); recorded once with ElevenLabs eleven_v4, the tags as performance directions only."
+  },
+  "club-pp-10": {
+   "speaker": "pp-f2",
+   "text": "Forget virtual reality. We've got much better graphics.",
+   "file": "extra/club-pp-10.ogg",
+   "voice": "Elaris - bright, high, clear (ElevenLabs)",
+   "voiceId": "J0KADMibqki6Kui5EyUc",
+   "source": "ad-screens-data.js (CLUB_LINES, pp-10)",
+   "prompt": "[excited] Forget virtual reality. We've got much better graphics.",
+   "note": "The owner's script (7 Dec 2026); recorded once with ElevenLabs eleven_v4, the tags as performance directions only."
+  },
+  "club-pp-11": {
+   "speaker": "pp-f1",
+   "text": "Good girls follow the rules. Our girls charge admission.",
+   "file": "extra/club-pp-11.ogg",
+   "voice": "Valerie - Sultry, Seductive, Romantic (ElevenLabs)",
+   "voiceId": "7kTHQRfmpeNlB1V4xfvV",
+   "source": "ad-screens-data.js (CLUB_LINES, pp-11)",
+   "prompt": "[playfully] Good girls follow the rules. Our girls charge admission.",
+   "note": "The owner's script (7 Dec 2026); recorded once with ElevenLabs eleven_v4, the tags as performance directions only."
+  },
+  "club-pp-12": {
+   "speaker": "pp-m1",
+   "text": "The only place where losing your credits feels like winning.",
+   "file": "extra/club-pp-12.ogg",
+   "voice": "Noah - Engaging American Ads & News Pro (ElevenLabs)",
+   "voiceId": "eY7L7u95SA4iCJN5wCSV",
+   "source": "ad-screens-data.js (CLUB_LINES, pp-12)",
+   "prompt": "[enthusiastic] The only place where losing your credits feels like winning.",
+   "note": "The owner's script (7 Dec 2026); recorded once with ElevenLabs eleven_v4, the tags as performance directions only."
+  },
+  "club-pp-13": {
+   "speaker": "pp-f2",
+   "text": "Our girls are hot enough to void your cooling system's warranty.",
+   "file": "extra/club-pp-13.ogg",
+   "voice": "Elaris - bright, high, clear (ElevenLabs)",
+   "voiceId": "J0KADMibqki6Kui5EyUc",
+   "source": "ad-screens-data.js (CLUB_LINES, pp-13)",
+   "prompt": "[excited] Our girls are hot enough to void your cooling system's warranty.",
+   "note": "The owner's script (7 Dec 2026); recorded once with ElevenLabs eleven_v4, the tags as performance directions only."
+  },
+  "club-pp-14": {
+   "speaker": "pp-f1",
+   "text": "Come for a drink. Leave with an empty wallet and a stupid grin.",
+   "file": "extra/club-pp-14.ogg",
+   "voice": "Valerie - Sultry, Seductive, Romantic (ElevenLabs)",
+   "voiceId": "7kTHQRfmpeNlB1V4xfvV",
+   "source": "ad-screens-data.js (CLUB_LINES, pp-14)",
+   "prompt": "[chuckles] Come for a drink. Leave with an empty wallet and a stupid grin.",
+   "note": "The owner's script (7 Dec 2026); recorded once with ElevenLabs eleven_v4, the tags as performance directions only."
+  },
+  "club-pp-15": {
+   "speaker": "pp-f2",
+   "text": "Plug and Play. No tutorials. No boring introductions. Just a damn good time.",
+   "file": "extra/club-pp-15.ogg",
+   "voice": "Elaris - bright, high, clear (ElevenLabs)",
+   "voiceId": "J0KADMibqki6Kui5EyUc",
+   "source": "ad-screens-data.js (CLUB_LINES, pp-15)",
+   "prompt": "[enthusiastic] Plug and Play. No tutorials. No boring introductions. Just a damn good time.",
+   "note": "The owner's script (7 Dec 2026); recorded once with ElevenLabs eleven_v4, the tags as performance directions only."
+  },
+  "club-pp-long-1": {
+   "speaker": "pp-f1",
+   "text": "Hey, handsome. Still spending your nights staring at a screen? Come to Plug and Play. We've got better curves, fewer pixels, and plenty of reasons to stay past your bedtime.",
+   "file": "extra/club-pp-long-1.ogg",
+   "voice": "Valerie - Sultry, Seductive, Romantic (ElevenLabs)",
+   "voiceId": "7kTHQRfmpeNlB1V4xfvV",
+   "source": "ad-screens-data.js (CLUB_LINES, pp-long-1)",
+   "prompt": "[teasing] Hey, handsome. Still spending your nights staring at a screen? Come to Plug and Play. We've got better curves, fewer pixels, and plenty of reasons to stay past your bedtime.",
+   "note": "The owner's script (7 Dec 2026); recorded once with ElevenLabs eleven_v4, the tags as performance directions only."
+  },
+  "club-pp-long-2": {
+   "speaker": "pp-m1",
+   "text": "Plug and Play proudly offers beautiful women, overpriced drinks, and absolutely no refunds for falling in love with the entertainment. Please spend irresponsibly!",
+   "file": "extra/club-pp-long-2.ogg",
+   "voice": "Noah - Engaging American Ads & News Pro (ElevenLabs)",
+   "voiceId": "eY7L7u95SA4iCJN5wCSV",
+   "source": "ad-screens-data.js (CLUB_LINES, pp-long-2)",
+   "prompt": "[enthusiastic] Plug and Play proudly offers beautiful women, overpriced drinks, and absolutely no refunds for falling in love with the entertainment. [excited] Please spend irresponsibly!",
+   "note": "The owner's script (7 Dec 2026); recorded once with ElevenLabs eleven_v4, the tags as performance directions only."
+  },
+  "club-pp-long-3": {
+   "speaker": "pp-f1",
+   "text": "Come on, sweetheart. You've been working hard all day for those credits. Wouldn't you rather spend them on something pretty? Plug and Play. We'll make your bad decisions feel good.",
+   "file": "extra/club-pp-long-3.ogg",
+   "voice": "Valerie - Sultry, Seductive, Romantic (ElevenLabs)",
+   "voiceId": "7kTHQRfmpeNlB1V4xfvV",
+   "source": "ad-screens-data.js (CLUB_LINES, pp-long-3)",
+   "prompt": "[softly] Come on, sweetheart. You've been working hard all day for those credits. Wouldn't you rather spend them on something pretty? [teasing] Plug and Play. We'll make your bad decisions feel good.",
+   "note": "The owner's script (7 Dec 2026); recorded once with ElevenLabs eleven_v4, the tags as performance directions only."
+  },
   "zen-greeting": {
    "speaker": "zen-zephyr",
    "text": "Welcome, wanderer. The city offers endless answers, yet few know which questions to ask. Tell me, what wisdom do you seek?",

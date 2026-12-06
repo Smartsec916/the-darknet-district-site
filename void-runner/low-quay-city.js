@@ -374,7 +374,9 @@
    }};
    api.occlusionPreview.enabled=root.VoidGraphicsPrefs.lowQuayOcclusion();
   }
-  return {tick(time,walker){escTex.vOffset=(time*.35)%1;for(const h of clubH)h?.tick?.(time,walker);courtH?.tick?.(time,walker);},dispose(){stopPreview?.();if(previewBlocks)delete api.occlusionPreview;courtH?.dispose();}};
+  // the street screens on the building sides (ad-screens-data.js PLACES, quarter 'lowquay'): Hardwired, Plug & Play and the other street ads
+  const ads=root.VoidAdScreens?.quay&&root.VoidAdData?root.VoidAdScreens.quay({B,scene,parent,quality,quarter:'lowquay'}):null;let adT=null;
+  return {tick(time,walker){escTex.vOffset=(time*.35)%1;for(const h of clubH)h?.tick?.(time,walker);courtH?.tick?.(time,walker);if(ads){ads.tick(adT===null?0:Math.min(.1,Math.max(0,time-adT)));adT=time;}},dispose(){stopPreview?.();if(previewBlocks)delete api.occlusionPreview;courtH?.dispose();ads?.dispose();}};
  };
  if(typeof module!=='undefined')module.exports={...api,behindFace};else root.VoidLowQuayCity=api;
 })(globalThis);

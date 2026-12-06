@@ -133,8 +133,8 @@ test('All lines for an NPC: every one of Admin’s voiced lines is found (in mis
  for(const l of Object.values(src.manifest.lines))if(l.speaker==='admin')assert(refs.has('admin|'+l.text),'Admin line listed: '+l.text.slice(0,50));
  for(const l of Object.values(src.extraManifest.lines))if(l.speaker==='admin')assert([...admin.inMissions,...admin.outside].some(x=>x.text===l.text&&x.clip?.engine==='elevenlabs'),'extra Admin line listed: '+l.text.slice(0,50));
  assert(admin.inMissions.every(l=>['talk','records'].includes(l.adapter)),'every Admin mission line can be overridden live');
- const speakers=new Set(out.npcs.map(n=>n.id));for(const l of Object.values(src.manifest.lines))if(!/relay-content/.test(l.source))assert(speakers.has(l.speaker),l.speaker);
- assert(!out.npcs.some(n=>['news-anchor','commercial-announcer'].includes(n.id)),'Relay broadcasts are not listed');
+ const speakers=new Set(out.npcs.map(n=>n.id));for(const l of Object.values(src.manifest.lines))if(!/relay-content|ad-screens-data/.test(l.source))assert(speakers.has(l.speaker),l.speaker);
+ assert(!out.npcs.some(n=>/^(news-anchor|commercial-announcer|ad-reader-.*|government-announcer)$/.test(n.id)),'Relay and street-ad broadcasts are not listed');
  const fish=out.npcs.find(n=>n.id==='milked-fish');
  for(const l of Object.values(src.extraManifest.lines).filter(l=>l.speaker===fish.id))assert([...fish.outside,...fish.inMissions].some(x=>x.text===l.text&&x.clip?.engine==='elevenlabs'),l.text);
  const idx=T.lineIndex(out),locked=admin.inMissions.find(l=>l.locked),free=admin.inMissions.find(l=>!l.locked&&l.adapter==='talk');
