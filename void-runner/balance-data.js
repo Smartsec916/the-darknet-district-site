@@ -1,5 +1,11 @@
 /* Shared by the browser and Python API. Edit this JSON object to tune defaults and limits. */
 globalThis.VoidBalanceSpec = {
+  "marketPatchCooldown": {"value":300,"min":15,"max":86400},
+  "marketReactionChance": {"value":15,"min":0,"max":100},
+  "marketFamiliarChance": {"value":30,"min":0,"max":100},
+  "marketEncounterChance": {"value":45,"min":0,"max":100},
+  "marketReactionCooldown": {"value":120,"min":1,"max":3600},
+  "marketEncounterCooldown": {"value":60,"min":1,"max":3600},
   "sableFlirt1": {"value":10,"min":0,"max":100},
   "sableFlirt2": {"value":20,"min":0,"max":100},
   "sableFlirt4": {"value":35,"min":0,"max":100},

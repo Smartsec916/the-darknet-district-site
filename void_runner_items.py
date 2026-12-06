@@ -32,6 +32,9 @@ BAD = re.compile(r'[<>\x00-\x08\x0b\x0c\x0e-\x1f]')
 _cache = {'at': 0.0, 'value': None}
 
 
+MARKET_IDS = frozenset(i['id'] for i in SEED['items'] if (i.get('image') or '').startswith('assets/textures/market/'))
+
+
 def _num(v, lo, hi):
     return type(v) in (int, float) and v == v and abs(v) != float('inf') and lo <= v <= hi
 
@@ -581,7 +584,7 @@ def _receive_card(player, card, npc=False):
 
 def item_problems(it, cats):
     n = (it.get('id') if isinstance(it, dict) else 'item') + ': '
-    keys = ['id', 'name', 'description', 'category', 'subcategory', 'kind', 'icon', 'model', 'animation', 'price', 'stack', 'weight', 'rarity', 'status', 'cooldown', 'registryId', 'consumable', 'image', 'purchaseSound', 'useSound', 'loopSound', 'expireSound', 'service', 'keycard']
+    keys = ['id', 'name', 'description', 'category', 'subcategory', 'kind', 'icon', 'model', 'animation', 'price', 'stack', 'weight', 'rarity', 'status', 'cooldown', 'registryId', 'consumable', 'image', 'purchaseSound', 'useSound', 'loopSound', 'expireSound', 'service', 'keycard', 'manufacturer', 'reaction', 'encounterAware']
     if not _only(it, keys):
         return [n + 'unknown fields']
     out = []
@@ -624,6 +627,8 @@ def item_problems(it, cats):
         out.append(n + 'bad stack size')
     if not _num(it.get('weight'), 0, LIM['weight']):
         out.append(n + 'bad weight')
+    if not _plain(it.get('manufacturer', ''), 60) or it.get('reaction', '') not in SPEC['reactions'] or type(it.get('encounterAware', False)) is not bool:
+        out.append(n + 'invalid manufacturer or NPC awareness')
     if it.get('rarity') not in SPEC['rarities']:
         out.append(n + 'bad rarity')
     if it.get('status') not in SPEC['statuses']:
@@ -660,13 +665,15 @@ def item_problems(it, cats):
 def seller_rules(value):
     if value is None:
         return []
-    if not _only(value, ['opens', 'closes', 'minRep', 'mission', 'color', 'message', 'sound', 'model', 'slot', 'screen']):
+    if not _only(value, ['opens', 'closes', 'rotationDay', 'minRep', 'mission', 'color', 'message', 'sound', 'model', 'slot', 'screen']):
         return ['Unknown vendor setting']
     errors = []
     if value.get('slot') and (not isinstance(value['slot'],str) or value['slot'] not in SPEC['kioskSlots']):
         errors.append('Choose a District kiosk bay')
     if value.get('screen') and not re.fullmatch(r'#[a-fA-F0-9]{6}',str(value['screen'])):
         errors.append('Choose a valid kiosk screen color')
+    if 'rotationDay' in value and not _int(value['rotationDay'], 0, 7):
+        errors.append('Choose a rotation day from 0 (daily) to 7')
     for key in ('opens', 'closes'):
         if key in value and not _int(value[key], 0, 23):
             errors.append('Hours are whole numbers from 0 to 23')
@@ -684,9 +691,11 @@ def seller_rules(value):
     return errors
 
 
-def sale_condition(rules, save):
+def sale_condition(rules, save, now=None):
     if not rules:
         return ''
+    if rules.get('rotationDay') and time.gmtime(now).tm_wday + 1 != rules['rotationDay']:
+        return 'Outside this product’s weekly rotation.'
     start, end = rules.get('opens', 0), rules.get('closes', 0)
     hour = (21 + (save.get('story', {}).get('flags', {}).get('gameMin', 0) // 60)) % 24
     if start != end and not (start <= hour < end if start < end else hour >= start or hour < end):
@@ -780,6 +789,10 @@ def problems(c):
             seen = set()
             for i, en in enumerate(v['entries']):
                 out += entry_problems(en, n + 'entry %d' % (i + 1), ids)
+                if isinstance(en, dict) and v.get('kind') == 'vending' and any(
+                    item.get('id') == en.get('item') and item.get('id') in MARKET_IDS and item.get('rarity') in ('rare', 'epic', 'legendary')
+                    for item in c['items'] if isinstance(item, dict)):
+                    out.append(n + 'premium consumables cannot be sold in vending machines')
                 if isinstance(en, dict) and v.get('kind') != 'npc' and any(it.get('id') == en.get('item') and it.get('kind') == 'service' for it in c['items'] if isinstance(it, dict)):
                     out.append(n + 'services require an NPC vendor')
                 if isinstance(en, dict):
@@ -871,6 +884,28 @@ def _high_quay_defaults(content):
     return content if problems(updated) else updated
 
 
+def _market_defaults(content):
+    """Introduce the market once. Existing item IDs and the owner's offers take precedence."""
+    products = {i['id']: i for i in SEED['items'] if (i.get('image') or '').startswith('assets/textures/market/')}
+    existing = {i['id'] for i in content['items']}
+    additions = {k: item for k, item in products.items() if k not in existing}
+    vendors = list(content['vendors'])
+    for default in SEED['vendors']:
+        entries = [entry for entry in default['entries'] if entry['item'] in additions]
+        if not entries:
+            continue
+        seller = next((i for i, v in enumerate(vendors) if v['entity'] == default['entity']), None)
+        if seller is not None:
+            vendor = vendors[seller]
+            vendors[seller] = {**vendor, 'entries': vendor['entries'] + entries}
+        elif not any(v['id'] == default['id'] for v in vendors):
+            vendors.append({**default, 'entries': entries})
+    categories = {i['category'] for i in additions.values()} - {c['id'] for c in content['categories']}
+    updated = {**content, 'items': content['items'] + list(additions.values()), 'vendors': vendors,
+               'categories': content['categories'] + [c for c in SEED['categories'] if c['id'] in categories]}
+    return content if problems(updated) else updated
+
+
 def live(db, now=None):
     """The catalog players see: {version, content}. The shipped seed while nothing is published."""
     now = now or time.time()
@@ -885,6 +920,8 @@ def live(db, now=None):
             content = _low_quay_catalog_defaults(rec['content']) if n == 1 else rec['content']
             if not rec.get('highQuayCatalog'):
                 content = _high_quay_defaults(content)
+            if not rec.get('marketCatalog'):
+                content = _market_defaults(content)
             value = {'version': n, 'content': content, 'publishedAt': rec.get('at')}
     _cache.update(at=now, value=value)
     return value
@@ -991,7 +1028,7 @@ def _commit(db, uid, expected, action, content_for, note=''):
             raise DraftError('The catalog has problems: ' + '; '.join(bad[:5]), 422, {'problems': bad})
         nxt = (history[-1]['version'] if history else 0) + 1
         at = int(time.time())
-        tx.create(_version_ref(db, nxt), {'highQuayCatalog': True, 'version': nxt, 'action': action, 'content': content, 'at': at, 'by': owner_tag, 'note': note})
+        tx.create(_version_ref(db, nxt), {'highQuayCatalog': True, 'marketCatalog': True, 'version': nxt, 'action': action, 'content': content, 'at': at, 'by': owner_tag, 'note': note})
         history.append({'version': nxt, 'at': at, 'action': action, 'note': note})
         ids = sorted(set(state.get('ids', [])) | {i['id'] for i in content['items'] if i['status'] != 'draft'})
         tx.set(_state_ref(db), {'live': nxt, 'at': at, 'history': history, 'ids': ids})
@@ -1071,8 +1108,8 @@ def vendor_listing(db, key, now=None, uid=None):
         if not e['available'] or not it or it['status'] != 'published':
             continue
         r = restocked(e, _stock_ref(db, v['id'], e['item']).get().to_dict(), now)
-        out.append({'item': it['id'], 'name': it['name'], 'description': it['description'], 'icon': it.get('icon'), 'image': it.get('image'), 'purchaseSound': it.get('purchaseSound'), 'category': it['category'], 'rarity': it['rarity'],
-                    'price': e['price'], 'stock': r['remaining'], 'maxStock': e['maxStock'], 'stack': it['stack'], 'definition': use_definition(cat, it['id']), 'service': it.get('service'), 'condition': sale_condition(v.get('rules'), save) or sale_condition(e.get('rules'), save)})
+        out.append({'item': it['id'], 'name': it['name'], 'description': it['description'], 'icon': it.get('icon'), 'image': it.get('image'), 'manufacturer': it.get('manufacturer'), 'purchaseSound': it.get('purchaseSound'), 'category': it['category'], 'rarity': it['rarity'],
+                    'price': e['price'], 'stock': r['remaining'], 'maxStock': e['maxStock'], 'stack': it['stack'], 'definition': use_definition(cat, it['id']), 'service': it.get('service'), 'condition': sale_condition(v.get('rules'), save, now) or sale_condition(e.get('rules'), save, now)})
     return {'vendor': {**{k: v[k] for k in ['id', 'name', 'kind', 'location', 'entity']}, 'rules': v.get('rules', {})}, 'entries': out, 'version': live(db)['version']}
 
 
@@ -1083,7 +1120,7 @@ def _player_ref(db, uid):
 def _clean_player(rec):
     rec = rec or {}
     owned = {k: v for k, v in (rec.get('owned') or {}).items() if isinstance(k, str) and type(v) is int and v > 0}
-    return {**{k: rec[k] for k in ('cardMinute', 'connectedClock') if k in rec}, 'claimedCards': dict(rec.get('claimedCards') or {}), 'cards': dict(rec.get('cards') or {}), 'owned': owned, 'active': list(rec.get('active') or []), 'nonces': list(rec.get('nonces') or []), 'last': dict(rec.get('last') or {}), 'service': rec.get('service')}
+    return {**{k: rec[k] for k in ('cardMinute', 'connectedClock', 'inventoryTutorial') if k in rec}, 'claimedCards': dict(rec.get('claimedCards') or {}), 'cards': dict(rec.get('cards') or {}), 'owned': owned, 'active': list(rec.get('active') or []), 'nonces': list(rec.get('nonces') or []), 'last': dict(rec.get('last') or {}), 'service': rec.get('service')}
 
 
 def _span(defn):
@@ -1096,7 +1133,7 @@ def use_definition(content, item_id):
     if not it or not it.get('consumable') or it['status'] == 'draft':
         return None
     c = it['consumable']
-    return {'id': it['id'], 'name': it['name'], 'cooldown': it.get('cooldown') or 0, 'animation': it.get('animation') or 'none', **{k: it[k] for k in ('loopSound', 'expireSound') if it.get(k)}, **{k: c[k] for k in ('onUseHealth', 'onUseStamina') if c.get(k)}, 'effects': c.get('effects') or [], 'modifiers': c.get('modifiers') or []}
+    return {'id': it['id'], 'name': it['name'], 'cooldown': it.get('cooldown') or 0, 'animation': it.get('animation') or 'none', **{k: it[k] for k in ('loopSound', 'expireSound', 'reaction', 'encounterAware', 'rarity', 'icon') if it.get(k)}, **{k: c[k] for k in ('onUseHealth', 'onUseStamina') if c.get(k)}, 'effects': c.get('effects') or [], 'modifiers': c.get('modifiers') or []}
 
 
 def _active_view(player, content, now):
@@ -1134,11 +1171,25 @@ def player_state(db, uid, now=None, minute=None, session=None):
         if 'connectedUntil' in card:
             card['connectedRemaining'] = max(0, card['connectedUntil'] - clock['total'])
     active = _active_view(p, content, now)
-    items = {i['id']: {k: i.get(k) for k in ['id', 'name', 'description', 'icon', 'category', 'kind', 'rarity', 'stack', 'animation', 'registryId', 'useSound']} for i in content['items']}
+    items = {i['id']: {k: i.get(k) for k in ['id', 'name', 'description', 'icon', 'category', 'kind', 'rarity', 'stack', 'animation', 'registryId', 'useSound', 'manufacturer', 'image', 'consumable']} for i in content['items']}
     rewards = [i for i in content['items'] if reward_mission(i) and reward_mission(i)+'/'+i['id'] not in p['claimedCards']]
     campaign = db.collection('vr_players').document(_tag(uid)).get().to_dict() or {} if rewards else {}
     available = [{'id': i['id'], 'name': i['name']} for i in rewards if completed_mission(campaign, reward_mission(i))]
-    return {'connectedClockActive': clock.get('lastExpiry', 0) > clock.get('total', 0), 'cardRewards': available, 'keycards': [{k:v for k,v in c.items() if k != 'issuedTo' and (k != 'doors' or c.get('discoverable', True))} for c in p['cards'].values()], 'service': p['service'] if p['service'] and p['service'].get('expires', 0) > now else None, 'owned': p['owned'], 'items': {k: v for k, v in items.items() if k in p['owned']}, 'active': active, 'modifiers': modifiers_now(active, now), 'now': now, 'version': live(db)['version']}
+    return {'needsInventoryTutorial': not p.get('inventoryTutorial') and bool(p['owned'] or p['cards']), 'connectedClockActive': clock.get('lastExpiry', 0) > clock.get('total', 0), 'cardRewards': available, 'keycards': [{k:v for k,v in c.items() if k != 'issuedTo' and (k != 'doors' or c.get('discoverable', True))} for c in p['cards'].values()], 'service': p['service'] if p['service'] and p['service'].get('expires', 0) > now else None, 'owned': p['owned'], 'items': {k: v for k, v in items.items() if k in p['owned']}, 'active': active, 'modifiers': modifiers_now(active, now), 'now': now, 'version': live(db)['version']}
+
+
+def claim_inventory_tutorial(db, uid):
+    from firebase_admin import firestore
+    ref = _player_ref(db, uid)
+
+    @firestore.transactional
+    def claim(tx):
+        player = ref.get(transaction=tx).to_dict() or {}
+        if player.get('inventoryTutorial') or not (player.get('owned') or player.get('cards')):
+            return False
+        tx.set(ref, {**player, 'inventoryTutorial': True})
+        return True
+    return claim(db.transaction())
 
 
 def _nonce(payload):
@@ -1187,7 +1238,7 @@ def purchase(db, uid, payload, now=None, minute=None):
                     'credits': balance, 'revision': campaign.get('revision', 0), 'service': (receipt or {}).get('service')}
         if ((_state_ref(db).get(transaction=tx).to_dict() or {}).get('live', 0)) != published['version']:
             raise DraftError('The catalog changed. Refresh before buying.', 409)
-        condition = sale_condition(v.get('rules'), save) or sale_condition(entry.get('rules'), save)
+        condition = sale_condition(v.get('rules'), save, now) or sale_condition(entry.get('rules'), save, now)
         if condition:
             raise DraftError(condition, 409)
         r = restocked(entry, sref.get(transaction=tx).to_dict(), now)

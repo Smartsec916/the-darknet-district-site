@@ -1,6 +1,13 @@
 /* UI visibility is not authorization: every private read/write is verified by the API. */
 // What each balance value does, in plain words, grouped as the game uses them (the owner, 2026-10-24).
 const balanceHelp={
+ 'Patch and consumables':{
+  marketPatchCooldown:["Patch sales pitch cooldown (seconds)","Patch sales pitch cooldown (seconds)"],
+  marketReactionChance:["General NPC reaction chance (%)","General NPC reaction chance (%)"],
+  marketFamiliarChance:["Familiar NPC reaction chance (%)","Familiar NPC reaction chance (%)"],
+  marketEncounterChance:["Chance Encounter reaction chance (%)","Chance Encounter reaction chance (%)"],
+  marketReactionCooldown:["General reaction cooldown (seconds)","General reaction cooldown (seconds)"],
+  marketEncounterCooldown:["Chance Encounter reaction cooldown (seconds)","Chance Encounter reaction cooldown (seconds)"]},
  'Sable Volt conversations':{
   sableFlirt1:['First conversation · %','Chance that Sable flirts the first time you speak.'],
   sableFlirt2:['Conversations 2–3 · %','Chance of flirting on the second and third conversations.'],

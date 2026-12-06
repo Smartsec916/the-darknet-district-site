@@ -1261,6 +1261,12 @@ def shop_state(db, uid):
     return jsonify(items_service.player_state(db, uid, minute=keycard_minute(), session=session))
 
 
+@api.post('/shop/inventory-tutorial')
+@signed_in
+def inventory_tutorial(db, uid):
+    return jsonify(show=items_service.claim_inventory_tutorial(db, uid))
+
+
 @api.get('/chance-encounters')
 def chance_encounters():
     import void_runner_encounters as encounters

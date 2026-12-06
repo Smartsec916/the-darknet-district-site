@@ -158,7 +158,7 @@
  function consumeNow(definition){
   if(!definition||down||typeof groundState==='undefined'||typeof walker==='undefined'||!walker)return;
   const max=groundState.healthMax||cfg().footPlayerHealth;
-  if(definition.onUseHealth){groundState.health=Math.max(0,Math.min(max,groundState.health+max*definition.onUseHealth));if(groundState.health<=0)takenDown();}
+  if(definition.onUseHealth&&groundState.health>0){groundState.health=Math.max(0,Math.min(max,groundState.health+max*definition.onUseHealth));if(groundState.health<=0)takenDown();}
   if(definition.onUseStamina)walker.stamina=Math.min(1,(walker.stamina??1)+definition.onUseStamina);
  }
  root.VoidZoneRun={consumeNow,alarm,alarmed,current,paint,get chip(){return chip;},get enemies(){return enemies.map(x=>({...x.e,key:x.key,mod:x.mod}));},get escalation(){return {...esc};},get safety(){return {...safety};},stats,

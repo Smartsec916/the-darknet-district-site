@@ -391,7 +391,7 @@
     if(result.status==='arrived'){p.returnJourney=null;p.s.mode='plan-go';p.s.planKey=null;}
    }
    else if(P?.outing){
-    const target=P.outing,walking=target.phase==='walk'&&!p.hold&&!p.going&&
+    const target=p.id==='patch'&&root.VoidMarketSocial?root.VoidMarketSocial.step(P.outing,w,dt):P.outing,walking=target.phase==='walk'&&!p.hold&&!p.going&&
      Math.hypot(target.x-n.position.x,target.z-n.position.z)>.00001;
     p.s.x=target.x;p.s.z=target.z;p.s.mode=walking?'walk':'stay';
     const near=p.id==='patch'&&target.phase==='sell'&&w&&Math.hypot(w.x-target.x,w.z-target.z)<=1.22;
