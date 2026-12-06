@@ -12,6 +12,37 @@ test('every Iris line of Mission 012 (the owner\'s and the approved ones) and Ro
  for(const t of Object.values(M.IRIS_OK))check('iris',t);
  for(const [k,t] of Object.entries(M.CARGO_LINES))check(k.startsWith('rook')?'rook':'iris',t);
  for(const o of M.M012.objectives)for(const l of o.say||[])check(l.who,l.text);});
+test('Iris teaches the manual warp input on both legs of the delivery',()=>{
+ const warp=require(R('void-runner/warp.js'));
+ for(const [step,origin,destination] of [['set-course','earth','erebus-arrival'],['jump','erebus-arrival','meridian']]){
+  const objective=M.M012.objectives.find(o=>o.id===step);
+  assert.match(objective.label,/align.*hold the warp control/i);
+  const route=warp.create(origin,destination);
+  for(let i=0;i<warp.config.departureSeconds*4;i++)warp.step(route,.25,route.vector);
+  for(let i=0;i<20;i++)warp.step(route,.25,route.vector);
+  assert.equal(route.phase,'align');
+  warp.step(route,.25,route.vector,false,{held:true});
+  assert.ok(warp.interrupt(route,true));
+  for(let i=0;i<20;i++)warp.step(route,.25,route.vector,false,{held:true});
+  assert.equal(route.phase,'align');assert.equal(route.aligned,0);
+  warp.step(route,.25,route.vector);
+  for(let i=0;i<warp.config.hold*4;i++)warp.step(route,.25,route.vector,false,{held:true});
+  assert.equal(route.phase,'warp');
+ }
+ assert.match(M.CARGO_LINES.course,/hold J.*damage cancels the charge.*release.*hold it again/i);
+ assert.equal(clip('iris',M.CARGO_LINES.course)[1].r2,true);
+});
+test('old published and draft freight instructions refresh without overwriting player-authored edits',()=>{
+ const tree=structuredClone(M.CARGO_TREE),steps=tree.missions[0].objectives;
+ const course=steps.find(o=>o.id==='set-course'),nav=steps.find(o=>o.id==='cockpit-nav');
+ course.say[0].text='Line her up on the marker and hold her steady. The jump starts by itself.';
+ nav.say[0].text='Custom navigation call';course.label='Custom course objective';
+ const runtime=require(R('void-runner/mission-content.js')).storyTrees([tree]).find(t=>t.id===tree.id);
+ const copy=runtime.missions[0].objectives.find(o=>o.id==='set-course');
+ assert.equal(copy.say[0].text,M.CARGO_LINES.course);assert.equal(copy.label,'Custom course objective');
+ assert.equal(M.refreshShipped(tree,M.CARGO_TREE),1);assert.equal(course.say[0].text,M.CARGO_LINES.course);
+ assert.equal(nav.say[0].text,'Custom navigation call');assert.equal(M.refreshShipped(tree,M.CARGO_TREE),0);
+});
 test('Rook\'s side-mission lines (coordinates, board) have clips',()=>{check('rook',RC.lines.coordinates);check('rook',RC.lines.board);});
 test('the start call (congrats + walk) splits into two recorded lines, played one by one (no single clip for the joined text)',()=>{
  const text=M.M012.start.text,parts=text.split('\n').map(x=>x.trim()).filter(Boolean);assert.equal(M.M012.start.from,'iris');

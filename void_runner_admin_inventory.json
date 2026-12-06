@@ -78253,7 +78253,7 @@
       "spawn"
     ]
   },
-  "revision": "36a1cac3d797e1da",
+  "revision": "97fb9d0568940038",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -94483,13 +94483,13 @@
     {
       "source": "void-runner/main-story.js",
       "line": 335,
-      "text": "{id:'set-course',kind:'flight',stage:'launch',app:'map',via:'comms',label:'Take off from NeoChinatown. On the V1 Map, select the Erebus arrival point and fly into its marker.',say:[IRIS(IRIS_NEW.course)]},",
+      "text": "{id:'set-course',kind:'flight',stage:'launch',app:'map',via:'comms',label:'Take off from NeoChinatown. On the V1 Map, select the Erebus arrival point. Align with its marker and hold the warp control.',say:[IRIS(IRIS_NEW.course)]},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/main-story.js",
       "line": 336,
-      "text": "{id:'jump',kind:'flight',stage:'jump',place:'meridian',via:'comms',label:'From the Erebus arrival point, select Meridian Station and fly into its local warp marker.',say:[IRIS(IRIS_NEW.jump)]},",
+      "text": "{id:'jump',kind:'flight',stage:'jump',place:'meridian',via:'comms',label:'From the Erebus arrival point, select Meridian Station. Align with its local marker and hold the warp control.',say:[IRIS(IRIS_NEW.jump)]},",
       "kind": "source-reference"
     },
     {
@@ -94602,13 +94602,31 @@
     },
     {
       "source": "void-runner/main-story.js",
-      "line": 411,
+      "line": 407,
+      "text": "'cockpit-nav':{text:'Navigation is on your V1. Open the Map app, select Meridian Station, then fly into its marker.',line:IRIS_NEW.nav},",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/main-story.js",
+      "line": 408,
+      "text": "'set-course':{text:'Line her up on the marker and hold her steady. The jump starts by itself.',line:IRIS_NEW.course,label:'Take off from NeoChinatown. On the V1 Map, select the Erebus arrival point and fly into its marker.'},",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/main-story.js",
+      "line": 418,
+      "text": "for(const l of step.say||[])if(old.text&&l.who==='iris'&&l.text===old.text){l.text=old.line;changes++;}",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/main-story.js",
+      "line": 427,
       "text": "const now=textsOf(o.say);if(!old.some(v=>v.length===now.length&&v.every((t,i)=>t===now[i])))continue;",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/main-story.js",
-      "line": 413,
+      "line": 429,
       "text": "if(!so)continue;o.say=JSON.parse(JSON.stringify(so.say));changed++;",
       "kind": "source-reference"
     },
@@ -101654,16 +101672,16 @@
     "void-runner/asset-pipeline.js": "9a3399b124c123a7622f326f8f4785e3e3458a6363cb6f1f7a725181ff5e71bf",
     "void-runner/asset-url.js": "d7bee2484227ec701ff950a8acf2bead1477af9108061a629993e5fc6ececdf6",
     "void-runner/avatar-preview.js": "49fc0fd31a95e4d8a78968688a50a299381779839aadbc9aabe3f253a48db052",
-    "void-runner/babylon-integration.js": "9a8c49f9aaadfc54b3345da7a287e83a137f3b4c1d1aba640cb28cbf3830972b",
-    "void-runner/babylon-renderer.js": "5f0b31e39f9f483d96c615fcb9e90f40dc4e60db696d34871e5b2870be65df03",
+    "void-runner/babylon-integration.js": "8cc65693833857893223a9160a96684a1c89a99815b0ba0b8149a4ea27512a78",
+    "void-runner/babylon-renderer.js": "fb1374821cb9c631cdfb17ad10aa2ef06bf4cda103c5bfb499ed35d16a5b404e",
     "void-runner/balance-data.js": "5ed58ffd5b55659268fbff3235df196a2483a899014764b64a9752270b8363b2",
     "void-runner/balance.js": "5242a74a3d861c5b434054a5256c566edee636f8b12782e931c1ed661b8c5b3c",
-    "void-runner/beginner-integration.js": "dc9e0807b340fb5e91e14ed5f84a0ff36469e318447ef67a0d700f0c42c18a19",
+    "void-runner/beginner-integration.js": "9e9ce55b2e058aa8700cfacb7ad9b6063a3db19c098b5bd05e06a56e8d69e58f",
     "void-runner/beginner.js": "b7a0e7b500706d75256d9703a46ea22b701094cf585ae0bc45222cf39dacf3e1",
     "void-runner/bootstrap.js": "07dc069a69623d8a082c2937ddcb75b7384905cec274bb00d18302be79af1c23",
     "void-runner/cache.js": "57b745387df92716ba37cb30cd2d04160e4c14a2054088372db7667ba37f2331",
     "void-runner/camera-feed.js": "8a4ea5acdf6d64790befdcb242b9397f88b04911b68bd5832b2638aba6b5f17e",
-    "void-runner/campaign.js": "a389d55feec4222c73c4caad1d84bc6805cc3e9807a35d1c60feb4c8fac90b5a",
+    "void-runner/campaign.js": "20f4a5841596496e7d5b9a3dc5a2c58573a006650e734ce5e690d68e3eaf7beb",
     "void-runner/catalog-shop.js": "e5bd1ba41b0a1c55576864d5358ad5b63bd387aedda09442a41b17d69d29da05",
     "void-runner/chance-crossing.js": "9537b3ac79687f7ae96d5a8520ac431fe0ba2c401cb25010763eadb6733bc19b",
     "void-runner/chance-encounter-editor.js": "287e13cca46c54e29a3eea7c2c5f4d92a7e36fda6cbedefdf74b7808bacead72",
@@ -101760,7 +101778,7 @@
     "void-runner/flight-hud.js": "cdfa9b93144510993829ea0c5844832efb420a5c4e53a90191cda8277ee4a045",
     "void-runner/flight-nav.js": "68f258de0d49135815f943497c73dd7dfa4c2f2e6f9ce80f86d6fe1c5c4893d0",
     "void-runner/flight-physics.js": "b996699897bb5197930c37c4e397b701b0b1ee028f9b00d474137b7e4a40a40c",
-    "void-runner/flight-presentation.js": "3a2cca4e6820a3d7a10292b861b468bdaa201a68a913fc376e6963b1afc444f3",
+    "void-runner/flight-presentation.js": "246c2860732f089a119e3bf7b7a3c8ed6be2528cdf272a7aa767203ed1b28204",
     "void-runner/flight-runtime-integration.js": "f2afb02e6cd1c98868de7276202ffe4f7ece0e54ba34e98ad5864abc442d44de",
     "void-runner/flight-runtime.js": "8fa697c7a0be1e670c21009fd995974f4c790802f1328372a44a08589cf39784",
     "void-runner/flight-session-integration.js": "6444e64af9336c2c640abb5d9bb004bc0a3366f3b640b17a46b15885887ab8f1",
@@ -101796,7 +101814,7 @@
     "void-runner/low-quay-court.js": "68357a67df1c6fea36c0e5eaa028d4ba5bf1d223e30becf7e18e9a648c788e51",
     "void-runner/low-quay.js": "96a247bb4cf91e4fd6fa79f4c62ce47fbd338bc76d65e93a477d4d376ee6ad07",
     "void-runner/lucky-cat.js": "ffd9366d9a813a05c928d66364ba72ec702d670313dd926ba5e45539b73d1b03",
-    "void-runner/main-story.js": "edca65f433d1c7de6fe72f0e09fadb974ee46cf22cae5f5eb583db0756f921b0",
+    "void-runner/main-story.js": "1c7e05436c2c445436feb1082f6ae76750c853bfecd8aefba1e70f0916e17de9",
     "void-runner/market-social.js": "7a6ff8ccecb3cf1cdc524ff2144ca311fe71642e913d310ef937fda5045d9d6d",
     "void-runner/menu-backdrop.js": "33b1d2c38a2c2f0efc1f2ce8d64d5135180f21ca38e19aa8cbea5b5b8f394e63",
     "void-runner/menu.js": "382ad8ba21dc685086336cafaad21bf352d26470209f729e0b2a762c4807678b",
@@ -101813,7 +101831,7 @@
     "void-runner/missiles.js": "6ece1990e6bbd330edc4ec10a90af82ef5ba4ff18c47f096ff933c8e07a46f9b",
     "void-runner/mission-blocks-view.js": "8b506f0eb062f07591d8d5b26b264fa56ceba8aff0fdde6b1802a4099e35054c",
     "void-runner/mission-blocks.js": "1af9c0a679b9b1503b92760f1110decd16cf68f5719cabfa320bbab98d94364a",
-    "void-runner/mission-content.js": "3fadafe7971d8724ed5cf684c6110dcda2f77e6c3c5b51f1d060efabc4ecea69",
+    "void-runner/mission-content.js": "e80cf438966618f2abe2b3a6a074e5f406459c15ad9a065054636de584d91d09",
     "void-runner/mission-editor-guide.js": "9e04141f7f9c444414cbdc9846be4940344aca0d7ca2e236ba81a67cbe19d1cf",
     "void-runner/mission-editor.js": "6351ea652b734df7cad73ef4c8b07f908b8b7cac120b3b8d12b3b157b4994999",
     "void-runner/mission-givers.js": "6a643b6b3a19b5c900e577449a21deceb94590d6b1e0b07cd7cd014a65e8f2f7",
@@ -101981,7 +101999,7 @@
     "void-runner/vesper-visuals.js": "4843fb84e033b55247464c6e255b7ef2c08b35cb4e3218149c72e36c2a6e00d1",
     "void-runner/vesper-world.js": "ec9e3939b4facd150b5235cc69d00161c9c1c698388c4782f35cefa64d074b6d",
     "void-runner/vesper.js": "7ba61da7ff678896d3ab4a162cbbcc9e51b4bb452d8d58c97382979c600123a1",
-    "void-runner/voice-clips.js": "0c6106be664de2ecccfd25a1ea3aabd04c8811b3684af0f4bff7b587b7a4ca2a",
+    "void-runner/voice-clips.js": "baabccf60d5f3ce2e05da8aba044c823ab418168ee0e8e1322662b2b02caf335",
     "void-runner/voice-imports.js": "270cf41bdb485708de9886fa5d455a6b2e09df84e3a5d168aabc8c4c4acf7cc1",
     "void-runner/voice-provider.js": "8a1cd10de8ea7160bbeafe0853204b996fff4e1d6a8e5dbf654a60f132a319ef",
     "void-runner/vr-combat.js": "cb3efeecb5aa2e84d49c1590b4bc916e2bf9e4ddb7194c97ef07b400b80d24d0",

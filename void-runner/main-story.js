@@ -310,8 +310,8 @@
   display:'You\'re in. Your speed, hull and shields are on the display. Keep an eye on them.',
   controls:'Mouse to aim. W and S pitch, A and D turn, Q and R roll. Left Shift for thrust, X to brake.',
   weapons:'Space fires the lasers, F a missile. You won\'t need either today. This run should be quiet.',
-  nav:'Navigation is on your V1. Open the Map app, select Meridian Station, then fly into its marker.',
-  course:'Line her up on the marker and hold her steady. The jump starts by itself.',
+  nav:'Open the Map app on your V1 and select the Erebus arrival point. Once you\'re there, select Meridian Station.',
+  course:'Line up with the marker and hold J, the default warp key. Taking damage cancels the charge. Release the warp control, then hold it again to retry.',
   jump:'Smooth. Meridian\'s ahead. Docking is automatic once you arrive.'};
  const ROOK_CARGO={rookMeet:'You\'re Admin\'s new runner. Cargo intact?',rookPay:'Good. Here\'s your fee. Come back when you want more work.'};
  const CARGO_LINES={...IRIS_NEW,...ROOK_CARGO};   // every approved Mission 012 line that is not the owner's own words (IRIS_OK)
@@ -332,8 +332,8 @@
    {id:'cockpit-controls',kind:'call',via:'comms',delay:2,label:'Listen to Iris: the flight controls.',say:[IRIS(IRIS_NEW.controls)]},
    {id:'cockpit-weapons',kind:'call',via:'comms',delay:2,label:'Listen to Iris: the weapons.',say:[IRIS(IRIS_NEW.weapons)]},
    {id:'cockpit-nav',kind:'call',via:'comms',delay:2,label:'Listen to Iris: navigation.',say:[IRIS(IRIS_NEW.nav)]},
-   {id:'set-course',kind:'flight',stage:'launch',app:'map',via:'comms',label:'Take off from NeoChinatown. On the V1 Map, select the Erebus arrival point and fly into its marker.',say:[IRIS(IRIS_NEW.course)]},
-   {id:'jump',kind:'flight',stage:'jump',place:'meridian',via:'comms',label:'From the Erebus arrival point, select Meridian Station and fly into its local warp marker.',say:[IRIS(IRIS_NEW.jump)]},
+   {id:'set-course',kind:'flight',stage:'launch',app:'map',via:'comms',label:'Take off from NeoChinatown. On the V1 Map, select the Erebus arrival point. Align with its marker and hold the warp control.',say:[IRIS(IRIS_NEW.course)]},
+   {id:'jump',kind:'flight',stage:'jump',place:'meridian',via:'comms',label:'From the Erebus arrival point, select Meridian Station. Align with its local marker and hold the warp control.',say:[IRIS(IRIS_NEW.jump)]},
    {id:'dock',kind:'arrive',place:'meridian',via:'comms',label:'Approach and dock at Meridian Station.',npc:'',item:'',early:[],say:[IRIS(IRIS_OK.nicely),IRIS(IRIS_OK.rook)]},
    {id:'meet-rook',kind:'talk',npc:'rook',label:'Meet Rook at the Dead Channel bar.',place:'',item:'',early:[],say:[ROOK(ROOK_CARGO.rookMeet)]},
    {id:'deliver',kind:'hear',npc:'rook',label:'Deliver the cargo and collect your payment.',place:'',item:'',early:[],say:[ROOK(ROOK_CARGO.rookPay)]}],
@@ -403,8 +403,24 @@
   when.value=FISH_DELAY;
   return 1;
  }
+ const previousWarpGuide={
+  'cockpit-nav':{text:'Navigation is on your V1. Open the Map app, select Meridian Station, then fly into its marker.',line:IRIS_NEW.nav},
+  'set-course':{text:'Line her up on the marker and hold her steady. The jump starts by itself.',line:IRIS_NEW.course,label:'Take off from NeoChinatown. On the V1 Map, select the Erebus arrival point and fly into its marker.'},
+  jump:{label:'From the Erebus arrival point, select Meridian Station and fly into its local warp marker.'}
+ };
+ // Refresh only the old shipped fields in a published tree or editor draft. Keep custom dialogue and objective labels.
+ function refreshCargoWarpGuide(tree){
+  if(tree?.id!==CARGO_TREE_ID)return 0;
+  const mission=tree.missions?.find(m=>m.id===M012.id);let changes=0;
+  for(const step of mission?.objectives||[]){
+   const old=previousWarpGuide[step.id];if(!old)continue;
+   if(old.label&&step.label===old.label){step.label=M012.objectives.find(o=>o.id===step.id).label;changes++;}
+   for(const l of step.say||[])if(old.text&&l.who==='iris'&&l.text===old.text){l.text=old.line;changes++;}
+  }
+  return changes;
+ }
  function refreshShipped(tree,shipped=TREE){
-  let changed=refreshFishDelay(tree)+refreshTeaInstruction(tree);
+  let changed=refreshFishDelay(tree)+refreshTeaInstruction(tree)+refreshCargoWarpGuide(tree);
   for(const m of (tree&&tree.missions)||[]){
    for(const o of (m&&m.objectives)||[]){
     const old=SUPERSEDED[m.id+'/'+o.id];if(!old)continue;
@@ -415,6 +431,6 @@
   }
   return changed;
  }
- const api={M004,M005,M006,M007,M008,M009,M010,M011,M012,CARGO_TREE,CARGO_TREE_ID,CARGO_LINES,ROOK_CARGO,IRIS_OK,IRIS_NEW,isApprovedCargo,REWARD,ALL_EVIDENCE,RITUAL,FISH_CALL,CORPORATE,APPROVED,DRAFT,PROPOSED,isProposed,FOLLOWUPS,GESTURES,TRANSLATION:{zh:ZH,en:EN},TREE_ID,SUPERSEDED,refreshTeaInstruction,refreshFishDelay,refreshShipped,STORY_TREES,NUMBERS,MISSION_IDS,PLACEHOLDER,TREE,AWAKENING,EYES,OLD_NAME:'Main storyline',isPlaceholder,pad,label,trees,numbersIn,numberProblems,nextNumber};
+ const api={M004,M005,M006,M007,M008,M009,M010,M011,M012,CARGO_TREE,CARGO_TREE_ID,CARGO_LINES,ROOK_CARGO,IRIS_OK,IRIS_NEW,isApprovedCargo,REWARD,ALL_EVIDENCE,RITUAL,FISH_CALL,CORPORATE,APPROVED,DRAFT,PROPOSED,isProposed,FOLLOWUPS,GESTURES,TRANSLATION:{zh:ZH,en:EN},TREE_ID,SUPERSEDED,refreshTeaInstruction,refreshFishDelay,refreshCargoWarpGuide,refreshShipped,STORY_TREES,NUMBERS,MISSION_IDS,PLACEHOLDER,TREE,AWAKENING,EYES,OLD_NAME:'Main storyline',isPlaceholder,pad,label,trees,numbersIn,numberProblems,nextNumber};
  if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.VoidMainStory=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

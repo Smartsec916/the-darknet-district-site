@@ -498,6 +498,7 @@ function migrationSnapshot() {
   return {
     basis: flightBasis(),
     route: flight.route,
+    reducedMotion,
     shipId: VoidFlightCraft.ship().id,
     rocks: flight.rocks,
     ships: [...enemies,...VoidTraffic.visible(ambientTraffic),...(escortShip?[escortShip]:[])],
@@ -555,7 +556,7 @@ draw = function() {
     }
     ctx.clearRect(0, 0, W, H);
     ctx.drawImage(image, 0, 0, W, H);
-    drawWarpEffect();
+    drawWarpEffect(flight.route,true);
     // Physical Babylon hangar is the departure environment.
     ctx.save();
     if (!reducedMotion) {

@@ -84,7 +84,7 @@
   ctx.restore();
  };
  const drawLaneWarp=drawWarpEffect;
- drawWarpEffect=function(route=flight.route){return drawLaneWarp(lane?.hop?.phase==='warp'?lane.hop:route);};
+ drawWarpEffect=function(route=flight.route,rendered=false){return lane?.hop?.phase==='warp'?drawLaneWarp(lane.hop):drawLaneWarp(route,rendered);};
  const laneUpdate=update;
  update=function(dt){
   const route=flight.route;
