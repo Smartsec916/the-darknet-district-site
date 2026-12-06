@@ -16,7 +16,7 @@
    security:{src:'assets/models/ships/omen.glb',scale:.38,yaw:0,model:'Omen',pack:'Ultimate Spaceships',license:quaternius}
   },
   characters:{
-   rook:{src:'assets/models/characters/rook-dead-channel.glb',scale:1,yaw:Math.PI,background:true,model:'Rook Rigged',license:'Owner-supplied for VOID//RUNNER'}
+   rook:{src:'assets/models/characters/rook-dead-channel.glb',scale:1,yaw:Math.PI,background:true,model:'Cyberpunk Arms Dealer',license:'Owner-supplied Meshy model for VOID//RUNNER'}
   },
   // Meridian exterior cladding (approved 2026-10-16), applied by meridian-kitbash.js wherever the
   // station is built: main menu, campaign and skirmish. Textures 512 px (seen at a distance).
