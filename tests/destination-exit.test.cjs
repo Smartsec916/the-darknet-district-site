@@ -2,11 +2,11 @@
 const test=require('node:test'),assert=require('node:assert/strict');
 const {createDestinationMount}=require('../void-runner/ncz-npc-destination.js');
 const {createOwnershipLedger}=require('../void-runner/ncz-npc-ownership.js');
-function fixture({axis='z',end='hi',start=null,collision=true,consume=true,ownerLedger=null}={}){
+function fixture({axis='z',end='hi',start=null,collision=true,consume=true,ownerLedger=null,account='pilot'}={}){
  const sourceScene={},sourceIdentity={},sourceController={},sourceLease={},scene={},parent={getScene:()=>scene},session={};
  const sign=end==='hi'?1:-1,exit={id:'exit',x:axis==='x'?sign*2:0,z:axis==='z'?sign*2:0};
  const lane={kind:'foot',gate:'north',mid:[0,0],doors:{[end]:exit}};
- const scope={account:'pilot',session,actor:'iris',generation:1,leg:0,link:'north-link',lane:'north:foot-w',from:'oldtown',to:'avenue',sourceScene,sourceIdentity,sourceController,sourceLease};
+ const scope={account,session,actor:'iris',generation:1,leg:0,link:'north-link',lane:'north:foot-w',from:'oldtown',to:'avenue',sourceScene,sourceIdentity,sourceController,sourceLease};
  const proof={actor:scope.actor,lane:scope.lane,from:scope.from,to:scope.to,sourceIdentity,sourceController,sourceLease,scanStartedAt:0,completedAt:1500,sourceScope:{account:scope.account,session,generation:scope.generation,leg:scope.leg,link:scope.link}};
  const Q={valid:q=>['oldtown','avenue'].includes(q),lane:()=>lane,gate:()=>({axis}),endOf:(g,q)=>q==='avenue'?end:end==='hi'?'lo':'hi',beyond:()=>({quarter:'avenue'}),solids:()=>[{id:'exit',position:[exit.x,1,exit.z],size:[1,2,1],open:false}]};
  let active=true,opts,obstructed=false,disposed=0,hook=null,takes=0,consumeHook=null,releaseCalls=0,observationHook=null,currentHook=null,ticks=0,ownerActive=true,ownerHook=null;
@@ -93,8 +93,8 @@ test('a liveness callback that closes the mount cannot tick a disposed gate',()=
  assert.equal(m.tick(.08,1),false);assert.equal(f.ticks(),0);assert.equal(f.disposed(),1);
 });
 
-function promotionFixture(){
- const ledger=createOwnershipLedger(),f=fixture({ownerLedger:ledger}),s=f.scope;
+function promotionFixture(ledger=createOwnershipLedger(),account='pilot'){
+ const f=fixture({ownerLedger:ledger,account}),s=f.scope;
  const original=ledger.register({account:s.account,session:s.session,actor:s.actor,generation:s.generation,leg:s.leg,quarter:s.from,identity:s.sourceIdentity,controller:s.sourceController});
  reachArrival(f);
  const receipt=f.handle.issueArrivalReceipt(),args={proof:f.proof,receipt,source:{actorSourceReservationCurrent:(lease,p)=>f.sourceCurrent()&&lease===s.sourceLease&&p===f.proof},mount:f.handle,destinationIdentity:f.actor};
@@ -134,4 +134,35 @@ test('promotion callbacks cannot reenter transfer or retire the locked owner',()
 test('promoted mount closes if actor is disposed despite current logical owner',()=>{
  const {f,commit}=promotionFixture();assert.ok(commit());f.invalidate();f.actor.isDisposed=()=>true;
  assert.equal(f.handle.tick(.08,1),false);assert.equal(f.disposed(),1);
+});
+
+test('two independently mounted sessions for one account and NPC cannot both acquire logical ownership',()=>{
+ const ledger=createOwnershipLedger(),a=promotionFixture(ledger),b=promotionFixture(ledger);
+ assert.ok(a.original);assert.equal(b.original,null);
+ assert.notEqual(a.f.scope.session,b.f.scope.session);
+ assert.notEqual(a.f.actor,b.f.actor);
+ assert.equal(ledger.transferAndPromote(a.original,b.args),null);
+ assert.equal(ledger.read('pilot','iris'),a.original);
+ assert.equal(b.f.handle.close(),true);
+ const next=a.commit();assert.ok(next);
+ assert.equal(ledger.read('pilot','iris'),next);
+ assert.equal(ledger.transferAndPromote(a.original,b.args),null);
+ assert.equal(a.f.handle.observe().identity,a.f.actor);
+ assert.equal(b.f.handle.observe(),null);
+ assert.equal(a.f.handle.close(),true);
+ assert.equal(ledger.invalidate(next),true);
+});
+test('independent accounts can own the same authored NPC without revoking each other',()=>{
+ const ledger=createOwnershipLedger(),a=promotionFixture(ledger,'pilot-a'),b=promotionFixture(ledger,'pilot-b');
+ assert.ok(a.original);assert.ok(b.original);
+ const first=a.commit(),second=b.commit();assert.ok(first);assert.ok(second);
+ a.f.invalidate();b.f.invalidate();
+ assert.equal(a.f.handle.observe().identity,a.f.actor);
+ assert.equal(b.f.handle.observe().identity,b.f.actor);
+ assert.equal(ledger.invalidate(first),true);
+ assert.equal(a.f.handle.tick(.08,2),false);assert.equal(a.f.disposed(),1);
+ assert.equal(ledger.read('pilot-b','iris'),second);
+ assert.equal(b.f.handle.tick(.08,2),true);
+ assert.equal(b.f.handle.observe().identity,b.f.actor);
+ assert.equal(b.f.handle.close(),true);assert.equal(ledger.invalidate(second),true);
 });
