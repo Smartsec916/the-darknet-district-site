@@ -1222,7 +1222,7 @@
    await attachBedMotions(run,host,role);
    if(!onBed){await approach();if(!entry&&settings.introExchanges)await say(settings.positionExchanges);}
    const blend=onBed?950:1250;
-   const other=hosts.find(id=>id!==run.host&&id!==seatOccupant);
+   const other=hosts.find(id=>id!==run.host&&id!==seatOccupant),observer=figureFor(other);
    const listening=new AbortController(),cancel=()=>listening.abort();
    run.signal.addEventListener('abort',cancel,{once:true});
    const section=root.VoidChanceEncounter.positionSection(run.host,position);
@@ -1238,7 +1238,6 @@
      await spectator(other,listening.signal);
     })().catch(error=>{if(!listening.signal.aborted)console.warn('Apartment dialogue:',error);});
     const origin=routine.hostMotion==='PgF'?{x:edge[0],y:edge[1],z:edge[2],yaw}:{x,y,z,yaw};
-    const observer=figureFor(other);
     // Each authored pair shares its origin. Its hip tracks supply the relative placement.
     const figures=[host,player],targets=[origin,origin];
     if(observer){

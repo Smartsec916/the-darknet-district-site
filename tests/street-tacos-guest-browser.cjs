@@ -87,7 +87,7 @@ assert(['cherry','sugar','decline','opening'].includes(pick));
      qa.result={cherry:playing(c),sugar:playing(s),spice:playing(sp),sugarAt:s.position.asArray(),switches:labels};
      if(pick==='cherry'&&!qa.top){qa.top=qa.result;settle=0;buttons[labels.indexOf('Switch position')].click();return;}
      if(pick==='cherry'&&!panel.textContent.includes('Bottom'))return;
-     qa.finished=true;clearInterval(driver);buttons[labels.indexOf('Leave')].click();
+     qa.finished=true;clearInterval(driver);if(pick!=='sugar')buttons[labels.indexOf('Leave')].click();
     }
    },100);
    console.log('QA starting the walk');if(pick==='opening')await VoidEncounterGame.playtest(parent,parent.start);else await VoidEncounterGame.playtest(guest,guest.start,undefined,parent);
@@ -96,6 +96,13 @@ assert(['cherry','sugar','decline','opening'].includes(pick));
   const q=await page.evaluate(()=>qa);assert.deepEqual(errors,[]);
   if(pick==='opening'){for(const id of ['sugar','spice']){const [x,,z]=q.firstVisible[id];assert(Math.hypot(x-q.entrance[0],z-q.entrance[1])<4,id+' first appears at home');}console.log('Cold published opening passed');return;}
   assert.deepEqual(q.rooms,['hall','flat']);assert(fault);assert.equal(q.callPlayed,undefined,'incoming cargo audio waits during Top');
+  if(pick==='sugar'){
+   await page.getByRole('button',{name:/Switch to Cherry Byte$/}).dispatchEvent('click');
+   await page.waitForFunction(()=>document.querySelector('#chance-interaction:not([hidden]) p')?.textContent==='Cherry Byte · Top',null,{timeout:90000});
+   const seated=await page.evaluate(()=>VoidBabylon.scene.getTransformNodeByName('encounter-cast-sugar').position.asArray());
+   assert(Math.hypot(...seated.map((n,i)=>n-q.seat[i]))<.02,'the previous partner takes Cherry’s seat');
+   await page.getByRole('button',{name:/Leave$/}).dispatchEvent('click');
+  }
   await page.waitForFunction(()=>qa.callPlayed==='after',null,{timeout:60000});
   assert.equal(q.favorite.includes('Cherry Byte'),pick!=='decline');
   assert(q.heard.includes('cherry-byte'),'other recordings played after the missing clip');
