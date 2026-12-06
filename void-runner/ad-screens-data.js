@@ -14,7 +14,7 @@
     "They should have different scrolling text and voices"). The same ad is always read by the same reader, because a recording is found by reader and words.
     The broadcast voices are PROVISIONAL until the owner picks by ear (docs/development/AD_SCREENS_VOICE_AUDITION.md); a line with no clip is shown silently. */
  const CATEGORIES={
-  cyber:{title:'Cybernetic enhancements',look:'cyber',speaker:'ad-reader-deep',speakers:['ad-reader-deep','ad-reader-bright']},
+  cyber:{title:'Cybernetic enhancements',look:'cyber',speaker:'cyber-ad'},
   food:{title:'Food & beverages',look:'food',speaker:'food-ad'},
   dating:{title:'Dating & entertainment',look:'dating',speaker:'ad-reader-warm',speakers:['ad-reader-warm','ad-reader-hype']},
   corporate:{title:'Corporate propaganda',look:'corporate',speaker:'ad-reader-polished',speakers:['ad-reader-polished','ad-reader-poised']},

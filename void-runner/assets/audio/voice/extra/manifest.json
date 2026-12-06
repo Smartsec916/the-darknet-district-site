@@ -6396,6 +6396,69 @@
    "source": "ad-screens-data.js (food ads, food-emergency-ramen)",
    "note": "The owner's words; recorded with ElevenLabs eleven_v4 in the voice the owner chose on 6 Dec 2026."
   },
+  "cyber-01": {
+   "speaker": "cyber-ad",
+   "text": "Second Chances™ — Lost an arm? Upgrade your poor decisions.",
+   "file": "extra/cyber-01.ogg",
+   "voice": "Russell - Dramatic British TV (ElevenLabs)",
+   "voiceId": "NYC9WEgkq1u4jiqBseQ9",
+   "source": "ad-screens-data.js (cyber ads, cyber-second-chances)",
+   "note": "The owner's words; recorded with ElevenLabs eleven_v4 in the voice the owner chose on 6 Dec 2026."
+  },
+  "cyber-02": {
+   "speaker": "cyber-ad",
+   "text": "ChromeDaddy — Be the man your warranty says you are.",
+   "file": "extra/cyber-02.ogg",
+   "voice": "Russell - Dramatic British TV (ElevenLabs)",
+   "voiceId": "NYC9WEgkq1u4jiqBseQ9",
+   "source": "ad-screens-data.js (cyber ads, cyber-chromedaddy)",
+   "note": "The owner's words; recorded with ElevenLabs eleven_v4 in the voice the owner chose on 6 Dec 2026."
+  },
+  "cyber-03": {
+   "speaker": "cyber-ad",
+   "text": "MemoryWipe™ — Forget your ex. Financing available.",
+   "file": "extra/cyber-03.ogg",
+   "voice": "Russell - Dramatic British TV (ElevenLabs)",
+   "voiceId": "NYC9WEgkq1u4jiqBseQ9",
+   "source": "ad-screens-data.js (cyber ads, cyber-memorywipe)",
+   "note": "The owner's words; recorded with ElevenLabs eleven_v4 in the voice the owner chose on 6 Dec 2026."
+  },
+  "cyber-04": {
+   "speaker": "cyber-ad",
+   "text": "CyberEyes 4K — See red flags in unprecedented detail.",
+   "file": "extra/cyber-04.ogg",
+   "voice": "Russell - Dramatic British TV (ElevenLabs)",
+   "voiceId": "NYC9WEgkq1u4jiqBseQ9",
+   "source": "ad-screens-data.js (cyber ads, cyber-cybereyes-4k)",
+   "note": "The owner's words; recorded with ElevenLabs eleven_v4 in the voice the owner chose on 6 Dec 2026."
+  },
+  "cyber-05": {
+   "speaker": "cyber-ad",
+   "text": "QuietBrain™ — Now with 80% fewer intrusive advertisements.",
+   "file": "extra/cyber-05.ogg",
+   "voice": "Russell - Dramatic British TV (ElevenLabs)",
+   "voiceId": "NYC9WEgkq1u4jiqBseQ9",
+   "source": "ad-screens-data.js (cyber ads, cyber-quietbrain)",
+   "note": "The owner's words; recorded with ElevenLabs eleven_v4 in the voice the owner chose on 6 Dec 2026."
+  },
+  "cyber-06": {
+   "speaker": "cyber-ad",
+   "text": "Budget Bionics — An arm and a leg for less than an arm and a leg.",
+   "file": "extra/cyber-06.ogg",
+   "voice": "Russell - Dramatic British TV (ElevenLabs)",
+   "voiceId": "NYC9WEgkq1u4jiqBseQ9",
+   "source": "ad-screens-data.js (cyber ads, cyber-budget-bionics)",
+   "note": "The owner's words; recorded with ElevenLabs eleven_v4 in the voice the owner chose on 6 Dec 2026."
+  },
+  "cyber-07": {
+   "speaker": "cyber-ad",
+   "text": "EgoBoost Implants — Confidence sold separately.",
+   "file": "extra/cyber-07.ogg",
+   "voice": "Russell - Dramatic British TV (ElevenLabs)",
+   "voiceId": "NYC9WEgkq1u4jiqBseQ9",
+   "source": "ad-screens-data.js (cyber ads, cyber-egoboost-implants)",
+   "note": "The owner's words; recorded with ElevenLabs eleven_v4 in the voice the owner chose on 6 Dec 2026."
+  },
   "zen-greeting": {
    "speaker": "zen-zephyr",
    "text": "Welcome, wanderer. The city offers endless answers, yet few know which questions to ask. Tell me, what wisdom do you seek?",
