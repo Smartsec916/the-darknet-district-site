@@ -137,7 +137,8 @@ The owner: the advertisement boards "should have different scrolling text and vo
 ## 6 Dec 2026 (later): pro-WarFlying ads, one voice, every board
 - The owner: WarFlying ads "will be shown everywhere currently in the game", voice https://elevenlabs.io/voices/DduhIyyKkOosbP8VefhP ("David - Sports Arena Announcer"). They now play in every zone including the Function Gate end (that restriction is removed; its test is updated). Quays have no screens yet.
 - Speaker `warflying-ad` (not in the Kokoro registry). Clips live in `extra/manifest.json`, registered by `node tools/audio/warflying-ads-import.cjs --clips <folder>` (files `wfad-01`..`wfad-20`; `--list` prints the numbered lines). The Kokoro stand-in clips of these ads were removed. Until the 20 clips are imported these ads show timed captions only.
-- Recorded so far: line 01 only (in ElevenLabs flow mmZmuLK4MXuji3Flhw1m, 42 credits). The rest is about 800 credits (about 15 cents).
+- All 20 lines are recorded (ElevenLabs eleven_v4, flow mmZmuLK4MXuji3Flhw1m, about 800 credits) and imported (`extra/wfad-01..20.ogg`, 324 KB). They play everywhere there is a screen.
+- Sound between boards (levels, how often a second voice joins, how a leader is chosen) is parked for the owner to work through later.
 
 ## 6 Dec 2026 (sound rules): rotation, no repeats, always one voice, sometimes two
 The owner: all ads "play in rotation, something randomized. But no two screens near the other will play the same one at the same time. In NeoChinatown and [Tessaly] System I always want one to be heard, sometimes two. The sound level will be lower based on how close the player is."

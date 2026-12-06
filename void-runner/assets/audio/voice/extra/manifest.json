@@ -6034,6 +6034,186 @@
    "source": "Street Tacos / street-tacos / published / dialogue / branch_86f3c8da528a | Street Tacos / street-tacos / snapshot auto-dialogue-chance-encounters.json / dialogue / branch_86f3c8da528a | Street Tacos / street-tacos / snapshot npc-census-chance-encounters.json / dialogue / branch_86f3c8da528a",
    "delivery": "[heavy breathing]"
   },
+  "wfad-01": {
+   "speaker": "warflying-ad",
+   "text": "WARFLYING — THE GALAXY IS YOUR PLAYGROUND!",
+   "file": "extra/wfad-01.ogg",
+   "voice": "David - Sports Arena Announcer (ElevenLabs)",
+   "voiceId": "DduhIyyKkOosbP8VefhP",
+   "source": "ad-screens-data.js (pro-WarFlying ads, warflying-playground)",
+   "note": "The owner's words; recorded with ElevenLabs eleven_v4 in the voice the owner chose on 6 Dec 2026."
+  },
+  "wfad-02": {
+   "speaker": "warflying-ad",
+   "text": "Think you're the best scanner in the Tessaly System?",
+   "file": "extra/wfad-02.ogg",
+   "voice": "David - Sports Arena Announcer (ElevenLabs)",
+   "voiceId": "DduhIyyKkOosbP8VefhP",
+   "source": "ad-screens-data.js (pro-WarFlying ads, warflying-playground)",
+   "note": "The owner's words; recorded with ElevenLabs eleven_v4 in the voice the owner chose on 6 Dec 2026."
+  },
+  "wfad-03": {
+   "speaker": "warflying-ad",
+   "text": "Prove it!",
+   "file": "extra/wfad-03.ogg",
+   "voice": "David - Sports Arena Announcer (ElevenLabs)",
+   "voiceId": "DduhIyyKkOosbP8VefhP",
+   "source": "ad-screens-data.js (pro-WarFlying ads, warflying-playground)",
+   "note": "The owner's words; recorded with ElevenLabs eleven_v4 in the voice the owner chose on 6 Dec 2026."
+  },
+  "wfad-04": {
+   "speaker": "warflying-ad",
+   "text": "Download WarFlying from the App Store.",
+   "file": "extra/wfad-04.ogg",
+   "voice": "David - Sports Arena Announcer (ElevenLabs)",
+   "voiceId": "DduhIyyKkOosbP8VefhP",
+   "source": "ad-screens-data.js (pro-WarFlying ads, warflying-playground)",
+   "note": "The owner's words; recorded with ElevenLabs eleven_v4 in the voice the owner chose on 6 Dec 2026."
+  },
+  "wfad-05": {
+   "speaker": "warflying-ad",
+   "text": "Launch your ship and start scanning.",
+   "file": "extra/wfad-05.ogg",
+   "voice": "David - Sports Arena Announcer (ElevenLabs)",
+   "voiceId": "DduhIyyKkOosbP8VefhP",
+   "source": "ad-screens-data.js (pro-WarFlying ads, warflying-playground)",
+   "note": "The owner's words; recorded with ElevenLabs eleven_v4 in the voice the owner chose on 6 Dec 2026."
+  },
+  "wfad-06": {
+   "speaker": "warflying-ad",
+   "text": "Hit SUBMIT SCANS to upload your discoveries.",
+   "file": "extra/wfad-06.ogg",
+   "voice": "David - Sports Arena Announcer (ElevenLabs)",
+   "voiceId": "DduhIyyKkOosbP8VefhP",
+   "source": "ad-screens-data.js (pro-WarFlying ads, warflying-playground)",
+   "note": "The owner's words; recorded with ElevenLabs eleven_v4 in the voice the owner chose on 6 Dec 2026."
+  },
+  "wfad-07": {
+   "speaker": "warflying-ad",
+   "text": "Climb the WarFlying Leaderboard!",
+   "file": "extra/wfad-07.ogg",
+   "voice": "David - Sports Arena Announcer (ElevenLabs)",
+   "voiceId": "DduhIyyKkOosbP8VefhP",
+   "source": "ad-screens-data.js (pro-WarFlying ads, warflying-playground)",
+   "note": "The owner's words; recorded with ElevenLabs eleven_v4 in the voice the owner chose on 6 Dec 2026."
+  },
+  "wfad-08": {
+   "speaker": "warflying-ad",
+   "text": "GET SCANNING. GET RANKED. GET LEGENDARY.",
+   "file": "extra/wfad-08.ogg",
+   "voice": "David - Sports Arena Announcer (ElevenLabs)",
+   "voiceId": "DduhIyyKkOosbP8VefhP",
+   "source": "ad-screens-data.js (pro-WarFlying ads, warflying-playground)",
+   "note": "The owner's words; recorded with ElevenLabs eleven_v4 in the voice the owner chose on 6 Dec 2026."
+  },
+  "wfad-09": {
+   "speaker": "warflying-ad",
+   "text": "SCAN. SUBMIT. DOMINATE.",
+   "file": "extra/wfad-09.ogg",
+   "voice": "David - Sports Arena Announcer (ElevenLabs)",
+   "voiceId": "DduhIyyKkOosbP8VefhP",
+   "source": "ad-screens-data.js (pro-WarFlying ads, warflying-dominate)",
+   "note": "The owner's words; recorded with ElevenLabs eleven_v4 in the voice the owner chose on 6 Dec 2026."
+  },
+  "wfad-10": {
+   "speaker": "warflying-ad",
+   "text": "Join the Tessaly System's fastest-growing WarFlying community!",
+   "file": "extra/wfad-10.ogg",
+   "voice": "David - Sports Arena Announcer (ElevenLabs)",
+   "voiceId": "DduhIyyKkOosbP8VefhP",
+   "source": "ad-screens-data.js (pro-WarFlying ads, warflying-dominate)",
+   "note": "The owner's words; recorded with ElevenLabs eleven_v4 in the voice the owner chose on 6 Dec 2026."
+  },
+  "wfad-11": {
+   "speaker": "warflying-ad",
+   "text": "Install the WarFlying App from the App Store, explore uncharted frequencies, and submit your scans to climb the global leaderboard.",
+   "file": "extra/wfad-11.ogg",
+   "voice": "David - Sports Arena Announcer (ElevenLabs)",
+   "voiceId": "DduhIyyKkOosbP8VefhP",
+   "source": "ad-screens-data.js (pro-WarFlying ads, warflying-dominate)",
+   "note": "The owner's words; recorded with ElevenLabs eleven_v4 in the voice the owner chose on 6 Dec 2026."
+  },
+  "wfad-12": {
+   "speaker": "warflying-ad",
+   "text": "Who's watching the watchers?",
+   "file": "extra/wfad-12.ogg",
+   "voice": "David - Sports Arena Announcer (ElevenLabs)",
+   "voiceId": "DduhIyyKkOosbP8VefhP",
+   "source": "ad-screens-data.js (pro-WarFlying ads, warflying-dominate)",
+   "note": "The owner's words; recorded with ElevenLabs eleven_v4 in the voice the owner chose on 6 Dec 2026."
+  },
+  "wfad-13": {
+   "speaker": "warflying-ad",
+   "text": "YOU ARE.",
+   "file": "extra/wfad-13.ogg",
+   "voice": "David - Sports Arena Announcer (ElevenLabs)",
+   "voiceId": "DduhIyyKkOosbP8VefhP",
+   "source": "ad-screens-data.js (pro-WarFlying ads, warflying-dominate)",
+   "note": "The owner's words; recorded with ElevenLabs eleven_v4 in the voice the owner chose on 6 Dec 2026."
+  },
+  "wfad-14": {
+   "speaker": "warflying-ad",
+   "text": "PRIVATE FREQUENCIES. PUBLIC GLORY.",
+   "file": "extra/wfad-14.ogg",
+   "voice": "David - Sports Arena Announcer (ElevenLabs)",
+   "voiceId": "DduhIyyKkOosbP8VefhP",
+   "source": "ad-screens-data.js (pro-WarFlying ads, warflying-glory)",
+   "note": "The owner's words; recorded with ElevenLabs eleven_v4 in the voice the owner chose on 6 Dec 2026."
+  },
+  "wfad-15": {
+   "speaker": "warflying-ad",
+   "text": "Think you've got what it takes to become the Tessaly System's #1 WarFlyer?",
+   "file": "extra/wfad-15.ogg",
+   "voice": "David - Sports Arena Announcer (ElevenLabs)",
+   "voiceId": "DduhIyyKkOosbP8VefhP",
+   "source": "ad-screens-data.js (pro-WarFlying ads, warflying-glory)",
+   "note": "The owner's words; recorded with ElevenLabs eleven_v4 in the voice the owner chose on 6 Dec 2026."
+  },
+  "wfad-16": {
+   "speaker": "warflying-ad",
+   "text": "DOWNLOAD. FLY. SCAN. SUBMIT.",
+   "file": "extra/wfad-16.ogg",
+   "voice": "David - Sports Arena Announcer (ElevenLabs)",
+   "voiceId": "DduhIyyKkOosbP8VefhP",
+   "source": "ad-screens-data.js (pro-WarFlying ads, warflying-glory)",
+   "note": "The owner's words; recorded with ElevenLabs eleven_v4 in the voice the owner chose on 6 Dec 2026."
+  },
+  "wfad-17": {
+   "speaker": "warflying-ad",
+   "text": "Thousands of signals.",
+   "file": "extra/wfad-17.ogg",
+   "voice": "David - Sports Arena Announcer (ElevenLabs)",
+   "voiceId": "DduhIyyKkOosbP8VefhP",
+   "source": "ad-screens-data.js (pro-WarFlying ads, warflying-glory)",
+   "note": "The owner's words; recorded with ElevenLabs eleven_v4 in the voice the owner chose on 6 Dec 2026."
+  },
+  "wfad-18": {
+   "speaker": "warflying-ad",
+   "text": "Hundreds of competitors.",
+   "file": "extra/wfad-18.ogg",
+   "voice": "David - Sports Arena Announcer (ElevenLabs)",
+   "voiceId": "DduhIyyKkOosbP8VefhP",
+   "source": "ad-screens-data.js (pro-WarFlying ads, warflying-glory)",
+   "note": "The owner's words; recorded with ElevenLabs eleven_v4 in the voice the owner chose on 6 Dec 2026."
+  },
+  "wfad-19": {
+   "speaker": "warflying-ad",
+   "text": "One top spot.",
+   "file": "extra/wfad-19.ogg",
+   "voice": "David - Sports Arena Announcer (ElevenLabs)",
+   "voiceId": "DduhIyyKkOosbP8VefhP",
+   "source": "ad-screens-data.js (pro-WarFlying ads, warflying-glory)",
+   "note": "The owner's words; recorded with ElevenLabs eleven_v4 in the voice the owner chose on 6 Dec 2026."
+  },
+  "wfad-20": {
+   "speaker": "warflying-ad",
+   "text": "Install WarFlying from your App Store today!",
+   "file": "extra/wfad-20.ogg",
+   "voice": "David - Sports Arena Announcer (ElevenLabs)",
+   "voiceId": "DduhIyyKkOosbP8VefhP",
+   "source": "ad-screens-data.js (pro-WarFlying ads, warflying-glory)",
+   "note": "The owner's words; recorded with ElevenLabs eleven_v4 in the voice the owner chose on 6 Dec 2026."
+  },
   "zen-greeting": {
    "speaker": "zen-zephyr",
    "text": "Welcome, wanderer. The city offers endless answers, yet few know which questions to ask. Tell me, what wisdom do you seek?",

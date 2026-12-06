@@ -78253,7 +78253,7 @@
       "spawn"
     ]
   },
-  "revision": "d01731b9575eba9b",
+  "revision": "07f0f0bc8ed9bf3b",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -91319,32 +91319,44 @@
     },
     {
       "source": "void-runner/ad-screens.js",
-      "line": 259,
+      "line": 242,
+      "text": "only checkpoints, menus, conversations and the radio's Relay keep the street quiet, as the owner set before). SECOND_CHANCE: how often a second board joins in. */",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/ad-screens.js",
+      "line": 263,
       "text": "/* Is this a moment to keep quiet? No player position (sound off, a pod, VR), not out on the street, standing in a checkpoint lane, a conversation, a menu,",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/ad-screens.js",
-      "line": 264,
+      "line": 268,
       "text": "if(typeof speech!=='undefined'&&speech)return 0;",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/ad-screens.js",
-      "line": 296,
-      "text": "if(speak&&line.say&&!audio.busy&&audio.voice){",
+      "line": 305,
+      "text": "if(speak&&line.say&&!speak.feed){",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/ad-screens.js",
-      "line": 297,
-      "text": "const clip=root.VoidVoiceClips?.broadcast?.(f.slide.speaker,line.say,audio.voice.gain);",
+      "line": 306,
+      "text": "const clip=root.VoidVoiceClips?.broadcast?.(f.slide.speaker,line.say,speak.gain);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/ad-screens.js",
-      "line": 298,
-      "text": "if(clip){f.clip=clip;audio.busy=f;f.dur=40;f.spoken++;f.lastSpoken={speaker:f.slide.speaker,text:line.say};",
+      "line": 307,
+      "text": "if(clip){f.clip=clip;f.chan=speak;speak.feed=f;f.dur=40;f.spoken++;f.lastSpoken={speaker:f.slide.speaker,text:line.say};",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/ad-screens.js",
+      "line": 354,
+      "text": "const canSay=new Map();for(const f of feeds.values())canSay.set(f,!!f.slide&&f.slide.kind!=='board'&&f.slide.lines.some(l=>l.say&&root.VoidVoiceClips?.has?.(f.slide.speaker,l.say)));",
       "kind": "source-reference"
     },
     {
@@ -102190,7 +102202,7 @@
     "void-runner/achievements.js": "5135c8857ba795e90b6151168c44eb1eb2a75b4a27a2a3536827b04aee4cb74f",
     "void-runner/ad-art.js": "95aa9edc5b00507726638fd58694cf0908e54011690a013bdeb3047f7ccd511b",
     "void-runner/ad-screens-data.js": "3d57c4232187e01dccdea8ecb2bc524971affb4d50f11289fd0b6b628d1a1603",
-    "void-runner/ad-screens.js": "79ad3b709854e64b09b24ba25146226b91bc8663f38f6992e12c5f2ee0b3fbc5",
+    "void-runner/ad-screens.js": "1af3c95e60d6331e3b9c03297505aab9ba6975bc0f1f1284082a2d3bab009ca8",
     "void-runner/admin-warflying.js": "b5f93995ff3f95e747e4957d6cd0b8a4d6037dcf847aea556f50260d55115a1b",
     "void-runner/anchorage.js": "d14cb16e54a7d807696eed2f4a1492168e66b62aff9fe46e121283caee54570c",
     "void-runner/anim-library.js": "3c8856db93b375570f00f37993ae04571ae0bdc93dfd66aa609e1b9beedbfa74",

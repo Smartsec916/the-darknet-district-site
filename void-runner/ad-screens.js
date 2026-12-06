@@ -350,8 +350,10 @@
    if(audioTimer<=0){audioTimer=.1;const near=[],bests=new Map();
     const yaw=root.VoidAudio?.cameraYaw?.(me?.yaw)??me?.yaw??0;
     secondT-=.1;if(secondT<=0){secondOn=Math.random()<SECOND_CHANCE;secondT=8+Math.random()*12;}
+    // only a board with something recorded to say can lead (a leaderboard slide or an unrecorded line is silent), so a voice is always heard when any board can speak
+    const canSay=new Map();for(const f of feeds.values())canSay.set(f,!!f.slide&&f.slide.kind!=='board'&&f.slide.lines.some(l=>l.say&&root.VoidVoiceClips?.has?.(f.slide.speaker,l.say)));
     if(me)for(const s of spots){const dx=s.x-me.x,dz=s.z-me.z,front=-(dx*s.nx+dz*s.nz)>-.5?1:.45,v=heard(dx,dz,yaw,VOICE_RANGE[s.kind]);s.level=v.level*front;s.dist=Math.hypot(dx,dz);s.heard=Math.max(s.level,VOICE_FLOOR*front);s.pan=v.level>0?v.pan:heard(dx,dz,yaw,1e6).pan;
-     if(D.ZONES[s.zone].speaks){const b=bests.get(s.feed);if(!b||s.heard>b.heard||(s.heard===b.heard&&s.dist<b.dist))bests.set(s.feed,s);}const h=heard(dx,dz,yaw,HUM_RANGE[s.kind]);if(h.level>0)near.push({s,level:h.level,pan:h.pan});}
+     if(D.ZONES[s.zone].speaks&&canSay.get(s.feed)){const b=bests.get(s.feed);if(!b||s.heard>b.heard||(s.heard===b.heard&&s.dist<b.dist))bests.set(s.feed,s);}const h=heard(dx,dz,yaw,HUM_RANGE[s.kind]);if(h.level>0)near.push({s,level:h.level,pan:h.pan});}
     const rank=[...bests.values()].sort((a,b)=>b.heard-a.heard||a.dist-b.dist),V=audio.voices;
     lead=loud>0&&rank[0]?rank[0]:null;const second=loud>0&&secondOn&&rank[1]&&rank[1].level>SECOND_MIN?rank[1]:null;
     for(const f of feeds.values())f.allow=lead&&lead.feed===f?[V[0],V[1]]:second&&second.feed===f?[V[1],V[0]]:null;

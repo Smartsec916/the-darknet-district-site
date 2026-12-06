@@ -14,5 +14,7 @@ const m=JSON.parse(fs.readFileSync(MANIFEST,'utf8'));let n=0;
 for(const l of all){const src=['mp3','wav','ogg','m4a'].map(e=>path.join(from,'wfad-'+l.n+'.'+e)).find(f=>fs.existsSync(f));if(!src)continue;
  const dest=path.join(EXTRA,'wfad-'+l.n+'.ogg');cp.execFileSync('ffmpeg',['-y','-v','error','-i',src,'-ac','1','-ar','24000','-c:a','libopus','-b:a','48k',dest]);
  m.lines['wfad-'+l.n]={speaker:SPEAKER,text:l.text,file:'extra/wfad-'+l.n+'.ogg',voice:VOICE,voiceId:VOICE_ID,source:'ad-screens-data.js (pro-WarFlying ads, '+l.ad+')',note:'The owner\'s words; recorded with ElevenLabs eleven_v4 in the voice the owner chose on 6 Dec 2026.'};n++;}
+// keep Zen Zephyr's lines last (tools/audio/zen-import.cjs --check compares the whole file)
+const zen=Object.entries(m.lines).filter(([,l])=>l.speaker==='zen-zephyr'),rest=Object.entries(m.lines).filter(([,l])=>l.speaker!=='zen-zephyr');m.lines=Object.fromEntries([...rest,...zen]);
 fs.writeFileSync(MANIFEST,JSON.stringify(m,null,1)+'\n');
 const have=all.filter(l=>m.lines['wfad-'+l.n]).length;console.log('WarFlying ads: '+n+' clip(s) imported; '+have+' of '+all.length+' lines now have a recording.');
