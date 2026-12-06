@@ -1102,6 +1102,11 @@
     }
   }
 
+  function canopyPosition(out,basis,x,y,z) {
+    const {r,u,f}=basis;
+    out.set(r.x*x+u.x*y+f.x*z,-(r.y*x+u.y*y+f.y*z),r.z*x+u.z*y+f.z*z);
+  }
+
   function renderFlight(snapshot, width, height) {
     if (!engine || !diagnostics.ready || !spaceRoot) return null;
     resize(width, height);
@@ -1127,7 +1132,17 @@
       arrival = phase === 'arrived',
       warp = phase === 'warp',
       progress = snapshot.route?.progress || 0;
+    const flyby=warp&&!snapshot.reducedMotion;
+    const distance=progress*progress*(3-2*progress)*(snapshot.route?.policy?.seconds||VoidWarp.config.warpSeconds)*145;
     rocks.forEach((mesh, i) => {
+      if(flyby){
+        const angle=i*2.399963,offset=18+(i%7)*9,depth=650-(distance+i*401.72)%690;
+        mesh.setEnabled(true);
+        canopyPosition(mesh.position,basis,Math.cos(angle)*offset,Math.sin(angle)*offset*.65,depth);
+        mesh.scaling.setAll((1.8+i%5*.95)*Math.min(1,(650-depth)/85));
+        mesh.rotation.set(i+snapshot.time*.13,i*.3+snapshot.time*.08,i*.49);
+        return;
+      }
       const r = snapshot.rocks[i % snapshot.rocks.length];
       mesh.setEnabled(!!r);
       if (r) {
@@ -1137,6 +1152,13 @@
         mesh.rotation.set(r.phase+snapshot.time*.013,snapshot.time*(.026+i%5*.006)+r.phase,r.phase*.35);
       }
     });
+    const orbit=planet.metadata??={};
+    if(flyby&&planet.isEnabled()){
+      orbit.rest??=planet.position.clone();
+      const blend=Math.min(1,progress*8,(1-progress)*5);
+      canopyPosition(planet.position,basis,310+progress*180,-180,1450-progress*2100);
+      b.Vector3.LerpToRef(orbit.rest,planet.position,blend*blend*(3-2*blend),planet.position);
+    }else if(orbit.rest){planet.position.copyFrom(orbit.rest);delete orbit.rest;}
     planet.rotation.y = snapshot.time * .008;
     const destinationVisible = (warp && progress*VoidWarp.config.warpSeconds>=VoidWarp.config.destinationRevealSeconds || arrival) && activeLocation===snapshot.route?.destination;
     const atOrigin = (phase==='departure'||phase==='align') && progress===0 && activeLocation===snapshot.route?.origin;
@@ -1169,7 +1191,7 @@
     if(surfaceHandle){
       const lift=atOrigin?3+Math.pow(Math.min(4,snapshot.route.departure||0),2)*4:Math.max(3,45-(snapshot.approach||0)*40);
       station.rotation.y=0;station.position.set(-12,-lift,atOrigin?(snapshot.departureStation?.z||-15)-10:-25);
-      rocks.forEach(mesh=>mesh.setEnabled(false));
+      if(!flyby)rocks.forEach(mesh=>mesh.setEnabled(false));
     }
     diagnostics.surfaceDeparture=!!surfaceHandle&&atOrigin;
     diagnostics.stationVisible=!surfaceHandle&&station.isEnabled();

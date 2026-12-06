@@ -75,12 +75,22 @@ function drawWarpSpool(){
  }
  ctx.restore();
 }
-function drawWarpEffect(r=flight.route){if(!r||r.phase!=='warp')return;
- const slow=warpSpeed(r);drawWarpObjects(r,slow);
+function drawWarpEffect(r=flight.route,rendered=false){if(!r||r.phase!=='warp')return;
+ const slow=warpSpeed(r);if(!rendered)drawWarpObjects(r,slow);
  ctx.save();ctx.globalAlpha=(reducedMotion?.12:.65)*slow;ctx.lineWidth=1.5;
  const cx=W*.5,cy=H*.44;
  for(let i=0;i<(reducedMotion?12:70);i++){const a=i*2.39996,n=((time*(.8+i%3*.1)+i*.137)%1),radius=20+n*Math.max(W,H),length=(30+n*140)*slow;ctx.strokeStyle=i%2?'#78fff0':'#ba7bff';ctx.beginPath();ctx.moveTo(cx+Math.cos(a)*radius,cy+Math.sin(a)*radius);ctx.lineTo(cx+Math.cos(a)*(radius+length),cy+Math.sin(a)*(radius+length));ctx.stroke();}
- ctx.fillStyle='#6abfff';ctx.globalAlpha=.05;ctx.fillRect(0,0,W,H);ctx.restore();
+ if(!reducedMotion){
+  // Soft broken wavefronts pass the canopy as the drive accelerates and brakes.
+  const pulse=r.progress*(r.policy?.seconds||VoidWarp.config.warpSeconds)*.68;
+  ctx.lineCap='round';
+  for(let j=0;j<3;j++){const depth=(pulse+j/3)%1,radius=H*(.09+.99*depth*depth);
+   ctx.globalAlpha=.17*Math.sin(depth*Math.PI)*slow;ctx.lineWidth=1+depth*3;
+   ctx.strokeStyle=j===1?'#a08dda':'#73c7d6';ctx.beginPath();
+   for(let arc=0;arc<3;arc++){const angle=arc*2.094+j*.83;ctx.ellipse(cx,cy,radius*1.22,radius,0,angle,angle+.98);ctx.stroke();ctx.beginPath();}
+  }
+ }
+ ctx.restore();
 }
 addEventListener('pointerdown',()=>VoidAudio.unlock(),{passive:true});addEventListener('keydown',()=>VoidAudio.unlock());
 addEventListener('pagehide',()=>VoidAudio.suspend());

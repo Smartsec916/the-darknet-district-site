@@ -21,10 +21,15 @@ test('Iris teaches the manual warp input on both legs of the delivery',()=>{
   for(let i=0;i<warp.config.departureSeconds*4;i++)warp.step(route,.25,route.vector);
   for(let i=0;i<20;i++)warp.step(route,.25,route.vector);
   assert.equal(route.phase,'align');
+  warp.step(route,.25,route.vector,false,{held:true});
+  assert.ok(warp.interrupt(route,true));
+  for(let i=0;i<20;i++)warp.step(route,.25,route.vector,false,{held:true});
+  assert.equal(route.phase,'align');assert.equal(route.aligned,0);
+  warp.step(route,.25,route.vector);
   for(let i=0;i<warp.config.hold*4;i++)warp.step(route,.25,route.vector,false,{held:true});
   assert.equal(route.phase,'warp');
  }
- assert.match(M.CARGO_LINES.course,/hold the warp control shown on your HUD/i);
+ assert.match(M.CARGO_LINES.course,/hold J.*damage cancels the charge.*release.*hold it again/i);
  assert.equal(clip('iris',M.CARGO_LINES.course)[1].r2,true);
 });
 test('old published and draft freight instructions refresh without overwriting player-authored edits',()=>{

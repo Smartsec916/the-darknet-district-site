@@ -345,9 +345,9 @@
     "sha256": "1aac7853426576a5ff4c47b561f6579f84a535d4a4af167faafa4ccca4e26b75"
   },
   "void-runner/assets/audio/voice/extra/iris-m012-course-manual.ogg": {
-    "key": "sha256/169f1afc01b76707579db4cb75ed6a3f5c60090926c3dedfe3df86d44ad6180a/iris-m012-course-manual.ogg",
-    "size": 56314,
-    "sha256": "169f1afc01b76707579db4cb75ed6a3f5c60090926c3dedfe3df86d44ad6180a"
+    "key": "sha256/85696d62f95ee4d4fc0c5006d177bebd1f0739e1da05927e2619781bea35359a/iris-m012-course-manual.ogg",
+    "size": 81584,
+    "sha256": "85696d62f95ee4d4fc0c5006d177bebd1f0739e1da05927e2619781bea35359a"
   },
   "void-runner/assets/audio/voice/extra/iris-m012-nav-manual.ogg": {
     "key": "sha256/6287db02b9d42310882adb2802396b7283c88bff0ef7705d3dc06a435fe19599/iris-m012-nav-manual.ogg",

@@ -311,7 +311,7 @@
   controls:'Mouse to aim. W and S pitch, A and D turn, Q and R roll. Left Shift for thrust, X to brake.',
   weapons:'Space fires the lasers, F a missile. You won\'t need either today. This run should be quiet.',
   nav:'Open the Map app on your V1 and select the Erebus arrival point. Once you\'re there, select Meridian Station.',
-  course:'Line her up with the marker. Hold the warp control shown on your HUD and keep her steady until the jump begins.',
+  course:'Line up with the marker and hold J, the default warp key. Taking damage cancels the charge. Release the warp control, then hold it again to retry.',
   jump:'Smooth. Meridian\'s ahead. Docking is automatic once you arrive.'};
  const ROOK_CARGO={rookMeet:'You\'re Admin\'s new runner. Cargo intact?',rookPay:'Good. Here\'s your fee. Come back when you want more work.'};
  const CARGO_LINES={...IRIS_NEW,...ROOK_CARGO};   // every approved Mission 012 line that is not the owner's own words (IRIS_OK)

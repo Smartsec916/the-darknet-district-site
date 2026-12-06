@@ -10,6 +10,19 @@ function legacy(){const s=C.fresh();s.quest='open';s.location='meridian';s.progr
 // A District campaign after the first delivery to Rook (his coordinates granted): the procedural board.
 function district(seed){const s=C.startDistrictCampaign(C.fresh());s.story.flags.podWakePending=false;C.awardStarterShip(s);s.location='meridian';U.visit(s);s.story.flags['rook-first-delivery-done']=true;s.story.flags.rookSeed=seed;N.grant(s,'rook');return s;}
 
+test('first Low Quay trip has one enemy across both legs, then resumes normal Stale traffic',()=>{
+ const s=district(4242);s.destination='low-quay';
+ assert.equal(C.flight(s).destination,'stale-arrival');assert.equal(C.flight(s).enemies,0);
+ C.complete(s);s.destination='low-quay';
+ assert.ok(s.universe.discoveredLocations.includes('low-quay'));
+ const resumed=reload(s);assert.ok(C.chooseDestination(resumed,'low-quay'));assert.equal(C.flight(resumed).enemies,1);assert.equal(C.complete(s).enemies,1);
+ const back=reload(s),counts=new Set();assert.ok(back.universe.visitedLocations.includes('low-quay'));
+ back.location='stale-arrival';U.visit(back);assert.ok(C.chooseDestination(back,'low-quay'));
+ for(let n=0;n<30;n++){back.story.flags.localTransitCount=n;const f=C.flight(back);
+  assert.equal(f.enemies,U.routeThreat(back.location,f.destination,back.completed+n).enemies);counts.add(f.enemies);}
+ assert.deepEqual(counts,new Set([0,4]));
+});
+
 test('Low Quay is not on the never list and is in the freight registry like any other place',()=>{
  assert.ok(!RC.never.includes('low-quay'));
  assert.deepEqual(registry.stations['low-quay'],{system:'stale',hub:'low-quay',surface:true,gate:null});
@@ -47,6 +60,7 @@ test('the older routine board: an accepted Low Quay run survives a reload and st
  const s=legacy();U.discover(s,'low-quay');
  assert.ok(C.accept(s,'rook-run'));assert.equal(C.rookRun(s).destination,'low-quay');
  const r=reload(s);assert.equal(r.contract,'rook-run');assert.equal(C.rookRun(r).destination,'low-quay');
- const first=C.complete(r);assert.equal(first.destination,'stale-arrival');
+ const first=C.complete(r);assert.equal(first.destination,'stale-arrival');assert.equal(first.enemies,0);
+ assert.equal(C.flight(r).enemies,1);
  fly(r);assert.equal(r.location,'low-quay');assert.equal(r.contract,null);assert.equal(r.story.flags.rookRuns,1);assert.match(r.story.flags.rookSystems,/stale/);
 });

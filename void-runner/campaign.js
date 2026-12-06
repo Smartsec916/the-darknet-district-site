@@ -384,6 +384,11 @@
     });
   }
   function flight(s){
+    const leg=flightLeg(s);
+    if(leg?.destination==='low-quay'&&!s.universe?.visitedLocations?.includes('low-quay'))return {...leg,enemies:1};
+    return leg;
+  }
+  function flightLeg(s){
     const freight=freightJob(s);
     if(freight&&s.location==='earth')return {...freight,id:'district-freight',name:'District freight',destination:'sol-belt',duration:U.route('earth','sol-belt').seconds,enemies:0,tier:0,reward:0,kind:'transit',districtFreight:true};
     let mission=missionFlight({...s,destination:null});

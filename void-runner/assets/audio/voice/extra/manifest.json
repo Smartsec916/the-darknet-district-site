@@ -1626,7 +1626,7 @@
   },
   "iris-m012-course-manual": {
    "speaker": "iris",
-   "text": "Line her up with the marker. Hold the warp control shown on your HUD and keep her steady until the jump begins.",
+   "text": "Line up with the marker and hold J, the default warp key. Taking damage cancels the charge. Release the warp control, then hold it again to retry.",
    "file": "extra/iris-m012-course-manual.ogg",
    "r2": true,
    "voice": "Kristen (ElevenLabs)",
