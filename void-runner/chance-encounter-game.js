@@ -1032,7 +1032,7 @@
    }
    await delay(25,run.signal);
   }
-  if(guest?.invited)run.streetGuest=guest;else guest?.stop();
+  if(guest?.invited){guest.waitHere();run.streetGuest=guest;}else guest?.stop();
   for(const {figure,clip} of plans)if(clip){if(figure.idle)play(figure,figure.idle);else clip.pause();}
  }
  async function visitCastHome(run,visit){
@@ -1078,8 +1078,8 @@
    if(preparing!==def){preparing=def;preparation=prepareRoom(def);}
    return preparation;
   };
-  run.streetGuest?.stop();run.streetGuest=null;
   await A.enterHall(door,[...occupied,inst]);
+  run.streetGuest?.stop();run.streetGuest=null;
   run.signal.throwIfAborted();
   const hall=walkingLocation;
   if(hall.part!=='hall'||hall.street!==door.id)throw Error('The apartment hallway could not be entered.');

@@ -109,7 +109,7 @@
     if(!joined){session.stop();return;}
     if(group==='tacos'&&apartmentOptions(settings).enabled)run.cherryInvite={settings,returning,history:[]};
     await speak('social-group-walk',apiState.node);
-   },stop(){if(subject===session){subject=null;route=[];lookAt=null;motion(false);}run.signal.removeEventListener('abort',session.stop);}};
+   },waitHere(){if(subject===session){route=[];motion(false);}},stop(){if(subject===session){subject=null;route=[];lookAt=null;motion(false);}run.signal.removeEventListener('abort',session.stop);}};
    subject=session;run.signal.addEventListener('abort',session.stop,{once:true});return session;};
   apiState.ready=()=>!!groups&&!!apiState.node;
   apiState.talk=talk;apiState.dispose=()=>{subject?.stop();apiState.node?.dispose();if(api.live===apiState)api.live=null;};return api.live=apiState;
