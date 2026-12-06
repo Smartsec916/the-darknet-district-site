@@ -178,15 +178,23 @@
   wallRun(ix0,iz0,ix1,iz0,0);wallRun(ix0,iz1,ix1,iz1,Math.PI);wallRun(ix0,iz0,ix0,iz1,-Math.PI/2);wallRun(ix1,iz0,ix1,iz1,Math.PI/2);   // the core's banks
   for(const [x0,x1,z0,z1] of [[ox0,ox1,oz0,iz0],[ox0,ox1,iz1,oz1],[ox0,ix0,iz0,iz1],[ix1,ox1,iz0,iz1]]){const cw=B.MeshBuilder.CreateGround('lq-canal',{width:x1-x0,height:z1-z0},scene);cw.position.set((x0+x1)/2,Y-1.6,(z0+z1)/2);cw.material=waterMat;cw.parent=parent;cw.isPickable=false;}
   // the bridges: the wide footbridge carrying the main walk at the south, one on the west and one on the east (the deck, its edge lights and side rails)
-  const rl=K();rl.box(steel,.1,1,.1,0,.5,0);rl.box(steel,4,.07,.07,2,1,0);const rails=rl.done('railing');
+  const railKits=new Map();
+  function railLine(start,end,fixed,alongZ,openings){
+   for(const [a,b] of LQ.canalRailSpans(start,end,openings)){
+    const length=b-a;
+    if(!railKits.has(length)){const kit=K();kit.box(steel,.1,1,.1,.05,.5,0);kit.box(steel,length,.07,.07,length/2,1,0);railKits.set(length,kit.done('railing'));}
+    place(railKits.get(length),alongZ?fixed:a,Y,alongZ?a:fixed,alongZ?-Math.PI/2:0);
+   }
+  }
   for(const [k,[x0,x1,z0,z1]] of Object.entries(BRIDGES)){const along=k==='south',w=x1-x0,d=z1-z0;S.box(concD,w,1.1,d,(x0+x1)/2,Y-.55,(z0+z1)/2);
-   if(along){S.box(amber,.12,.05,d,x0+.1,Y+.03,(z0+z1)/2);S.box(amber,.12,.05,d,x1-.1,Y+.03,(z0+z1)/2);for(let z=z0;z<z1-.5;z+=4){place(rails,x0+.1,Y,z,-Math.PI/2);place(rails,x1-.1,Y,z,-Math.PI/2);}}
-   else{S.box(amber,w,.05,.12,(x0+x1)/2,Y+.03,z0+.1);S.box(amber,w,.05,.12,(x0+x1)/2,Y+.03,z1-.1);for(let x=x0;x<x1-.5;x+=4){place(rails,x,Y,z0+.1);place(rails,x,Y,z1-.1);}}}
+   if(along){S.box(amber,.12,.05,d,x0+.1,Y+.03,(z0+z1)/2);S.box(amber,.12,.05,d,x1-.1,Y+.03,(z0+z1)/2);railLine(z0,z1,x0+.1,true);railLine(z0,z1,x1-.1,true);}
+   else{S.box(amber,w,.05,.12,(x0+x1)/2,Y+.03,z0+.1);S.box(amber,w,.05,.12,(x0+x1)/2,Y+.03,z1-.1);railLine(x0,x1,z0+.1,false);railLine(x0,x1,z1-.1,false);}}
   // railings along both banks of the canal, broken at the bridges, and a quay lamp every 12 m on the paths
   const lp=K();lp.box(steel,.12,3.4,.12,0,1.7,0);lp.box(steel,.5,.1,.1,.2,3.35,0);lp.box(amber,.34,.26,.34,.42,3.22,0);lp.plane(poolOf('lamp-pool','255,160,70',.38),8,8,.42,.04,0,0,Math.PI/2);const lampPost=lp.done('quay-lamp');
   const onBridge=(x,z)=>Object.values(BRIDGES).some(([a,b,c,d])=>x>=a-.5&&x<=b+.5&&z>=c-.5&&z<=d+.5);
-  const bank=(x0,z0,x1,z1,lamps,lampOff)=>{const len=Math.hypot(x1-x0,z1-z0),ux=(x1-x0)/len,uz=(z1-z0)/len,ry=Math.atan2(uz,ux)*-1;
-   for(let s=0;s<len-1;s+=4){const x=x0+ux*s,z=z0+uz*s;if(onBridge(x+ux*2,z+uz*2))continue;place(rails,x,Y,z,ry);}
+  const bank=(x0,z0,x1,z1,lamps,lampOff)=>{const len=Math.hypot(x1-x0,z1-z0),ux=(x1-x0)/len,uz=(z1-z0)/len,alongZ=x0===x1;
+   const openings=Object.values(BRIDGES).filter(([a,b,c,d])=>alongZ?x0>=a-.5&&x0<=b+.5:z0>=c-.5&&z0<=d+.5).map(([a,b,c,d])=>alongZ?[c,d]:[a,b]);
+   railLine(alongZ?z0:x0,alongZ?z1:x1,alongZ?x0:z0,alongZ,openings);
    if(lamps)for(let s=6;s<len-2;s+=12){const x=x0+ux*s+lampOff[0],z=z0+uz*s+lampOff[1];if(onBridge(x0+ux*s,z0+uz*s))continue;place(lampPost,x,Y,z,Math.atan2(-lampOff[0],-lampOff[1])+Math.PI/2);}};
   bank(ox0,oz0+.2,ox1,oz0+.2,false);bank(ox0,oz1-.2,ox1,oz1-.2,false);bank(ox0+.2,oz0,ox0+.2,oz1,true,[-2.4,0]);bank(ox1-.2,oz0,ox1-.2,oz1,true,[2.4,0]);   // the outer banks (lamps on the West Quay and east bank paths)
   bank(ix0,iz0-.2,ix1,iz0-.2,true,[0,2.4]);bank(ix0,iz1+.2,ix1,iz1+.2,true,[0,-2.4]);bank(ix0-.2,iz0,ix0-.2,iz1,true,[2.4,0]);bank(ix1+.2,iz0,ix1+.2,iz1,true,[-2.4,0]);   // the core's banks
@@ -231,12 +239,11 @@
    dockSteel=mat('warehouse-dock','#192431',{spec:.66,pow:82,em:'#080e18'}),
    bayLight=glow('freight-blue','#418cff',1.35),mark=mat('freight-mark','#776238',{em:'#21190c'});
   // Security exit aligned with the cross alley through the west warehouse apron.
-  S.box(skin,.8,5.4,8,-140,Y+2.7,360);
   for(const z of [355.8,364.2]){S.box(dockSteel,7,5.6,.48,-137,Y+2.8,z);S.box(amber,5,.09,.14,-137,Y+4.65,z+(z<360?.27:-.27));}
   S.box(dockSteel,7.5,.42,9,-137,Y+5.6,360);
   sg('west-freight-gate',6,.9,(g,w,h)=>{g.fillStyle='#17202a';g.fillRect(0,0,w,h);g.fillStyle='#f0ac69';g.font='bold 48px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('WEST HIGHWAY  /  FREIGHT SECURITY',w/2,h/2,w-24);},-133.18,Y+5.62,360,-Math.PI/2,1);
   for(const x of [-138,-136,-134])S.box(amber,.14,.04,6.3,x,Y+.03,360);
-  sg('west-gate-access',5,.8,(g,w,h)=>{g.fillStyle='#112421';g.fillRect(0,0,w,h);g.fillStyle='#9beec9';g.font='bold 44px sans-serif';g.textAlign='center';g.fillText('ENTER  /  WEST CAUSEWAY',w/2,h*.72,w-20);},-139.55,Y+2.5,360,-Math.PI/2,1);
+  sg('west-gate-access',5,.8,(g,w,h)=>{g.fillStyle='#112421';g.fillRect(0,0,w,h);g.fillStyle='#9beec9';g.font='bold 44px sans-serif';g.textAlign='center';g.fillText('ENTER  /  WEST CAUSEWAY',w/2,h*.72,w-20);},-139.55,Y+5.63,360,-Math.PI/2,1);
   const freightPool=K();freightPool.plane(poolOf('freight-dock-wash','59,133,255',.38),11.6,8,0,.028,0,0,Math.PI/2);
   const freightWash=freightPool.done('freight-dock-wash');
   for(const w of WAREHOUSES){

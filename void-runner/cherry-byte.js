@@ -32,7 +32,13 @@
  root.VoidCherryByte=api;
  const id='cherry-byte',asset='crowd:npc-cherry-byte',model={src:'assets/models/crowd/npc-cherry-byte.vrpak'};
  // Cache the container under the same key used by the proximity-triggered actor.
- api.prepareArrival=(scene,task)=>root.VoidPreparation.prepareModel(asset,model,scene,task);
+ const walkId='vr-companion-f/walk-f',sources=new WeakMap();
+ api.prepareArrival=(scene,task)=>root.VoidPreparation.prepareModel(asset,{...model,onSource:bytes=>sources.set(scene,new Blob([bytes]))},scene,task);
+ async function bindWalk(node){
+  const scene=node.getScene(),file=sources.get(scene);
+  try{return await root.VoidAnimLibrary.apply(node,'npc-cherry-byte',{library:'crowd:vr-companion-f',only:[walkId],targetFile:file,catalog:false});}
+  finally{if(sources.get(scene)===file)sources.delete(scene);}
+ }
  let groups=null;
  const choose=(stage,settings=published)=>{const rows=(groups?.find(g=>g.stage===stage)?.lines||[]).filter(l=>!settings?.mutedLines?.includes(l.id)),line=rows[Math.floor(Math.random()*rows.length)];return line&&{...line,text:root.VoidMissionContent?.mapLine(root.VoidLiveContent?.env,{who:line.speaker,text:line.text})?.text||line.text};};
  function create(c,court){
@@ -42,7 +48,7 @@
    if(!path?.length||distance(path.at(-1),target)>.8)return false;route=path.slice();return true;}
   function turn(target,dt){const n=apiState.node;if(!n||!target)return;const diff=Math.atan2(target.x-pos.x,target.z-pos.z)-n.rotation.y;n.rotation.y+=Math.atan2(Math.sin(diff),Math.cos(diff))*Math.min(1,dt*6);}
   function clip(name){return apiState.node.metadata.animationGroups.find(g=>g.name===name||g.name.endsWith('-'+name));}
-  function motion(on){if(walking===on)return;walking=on;const prev=animation;animation=clip(on?'Walking':'Idle');prev?.stop();animation?.start(true);}
+  function motion(on){if(walking===on)return;walking=on;const prev=animation;animation=on?(clip(walkId)||clip('Walking')):clip('Idle');prev?.stop();animation?.start(true);}
   function gesture(){const names=['Wave','Beckon','Blow Kiss'],g=clip(names[Math.floor(Math.random()*names.length)]);if(!g)return;
    animation?.stop();animation=g;walking=false;g.start(false);g.onAnimationGroupEndObservable.addOnce(()=>{if(animation===g&&apiState.node&&!apiState.node.isDisposed()){walking=null;motion(false);}});}
   function step(dt,speed){while(route.length&&distance(pos,route[0])<.09)route.shift();if(!route.length){motion(false);return false;}
@@ -57,7 +63,9 @@
    const dt=previous===null?0:Math.max(0,Math.min(.12,time-previous));previous=time;
    if(!apiState.node){if(distance(pos,me)>70||time<ready)return;ready=time+2;const n=root.VoidAssets.instance(asset,c.parent);
     if(!n)return;   // An unavailable model is retried on the next loading screen.
-    apiState.node=n;motion(false);n.position.set(pos.x,c.Y,pos.z);n.metadata.character=id;n.metadata.displayName='Cherry Byte';root.VoidLipSync?.bind(n,id);
+    apiState.node=n;motion(false);
+    bindWalk(n).then(()=>{if(!n.isDisposed()&&walking===true){walking=null;motion(true);}}).catch(e=>console.warn('[Cherry Byte] Female Walk unavailable',e.message));
+    n.position.set(pos.x,c.Y,pos.z);n.metadata.character=id;n.metadata.displayName='Cherry Byte';root.VoidLipSync?.bind(n,id);
     root.VoidTeaDuo?.attachGaze(n,()=>lookAt?new root.BABYLON.Vector3(lookAt.x,n.getAbsolutePosition().y+1.6,lookAt.z):null);
     interaction={id,action:id,label:'SPEAK WITH CHERRY BYTE',range:2.7,position:[pos.x,1.65,pos.z]};walkingLocation.interactions.push(interaction);
    }

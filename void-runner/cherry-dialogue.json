@@ -775,6 +775,7 @@
   },
   {
     "stage": "social-greeting",
+    "delivery": "[flirting]",
     "speaker": "cherry-byte",
     "lines": [
       {
@@ -841,6 +842,7 @@
   },
   {
     "stage": "social-looking",
+    "delivery": "[flirting]",
     "speaker": "cherry-byte",
     "lines": [
       {
@@ -897,6 +899,7 @@
   },
   {
     "stage": "social-chat",
+    "delivery": "[flirting]",
     "speaker": "cherry-byte",
     "lines": [
       {

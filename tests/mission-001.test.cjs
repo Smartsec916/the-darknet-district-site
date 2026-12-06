@@ -167,3 +167,16 @@ test('the game page loads main-story.js before the mission adapter; the service 
  // the build stamp exists and has moved on from the build Mission 001 shipped in (later work bumps it again; it is not hard-coded here)
  const build=(fs.readFileSync(R('void-runner-sw.js'),'utf8').match(/const BUILD='([^']+)'/)||[])[1];assert.ok(build&&/^\d{4}-\d{2}-\d{2}-[a-z0-9-]+$/.test(build),'BUILD exists');assert.doesNotMatch(build,/mission-001/,'BUILD was bumped after Mission 001 shipped');
 });
+
+test('an early save can revisit just the missed Admin meeting and keep all rewards and later progress safe',()=>{
+ const x=env(),s=district(x.C);exitPod(x,s);
+ assert.equal(x.MC.canRevisitAwakening(s),false);
+ talk(x,s,'admin');const credits=s.credits;
+ assert.equal(x.MC.revisitAwakening(s),true);
+ const r=s.universe.missions[x.MS.AWAKENING.id];
+ assert.deepEqual(r.objectives,{'exit-pod':true,message:true});
+ assert.equal(r.completed,false);assert.equal(s.universe.trackedMission,x.MS.AWAKENING.id);
+ assert.equal(s.credits,credits);talk(x,s,'admin');
+ talk(x,s,'admin');x.MC.treeEvent(s,x.e,{type:'accept',mission:x.MS.EYES.id},x.M,x.C);
+ assert.equal(x.MC.revisitAwakening(s),false);assert.equal(s.credits,credits);
+});

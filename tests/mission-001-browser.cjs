@@ -1,7 +1,7 @@
 /* MISSION 001 — AWAKENING in the real game (Chromium, software GL, offline: every API call refused, so the shipped missions are in force).
    A. A fresh character: customise → EXIT POD (E) → the V1 notification banner ("V1 · Incoming call from ADMIN · Press L to answer") and the device sound request →
       L opens the V1 on Comms with Admin's call (caller, timer, waveform, his two lines as a transcript; no reply; HANG UP) → the Mission Log shows "Awakening" (players
-      never see the number), objective "Locate Admin", tracked → stand next to Admin and press E → the mission completes (live players: no dialogue, the MISSION COMPLETE
+      never see the number), objective "Locate Admin", tracked → stand next to Admin, press E and accept his introduction → the mission completes (live players: no dialogue, the MISSION COMPLETE
       notice; the placeholder line is never shown).
       Run at 1366x768 and 1920x1080, with screenshots of the banner, the V1 message and the Mission Log.
    B. An old save with beginner-campaign progress (exited the pod before Mission 001 existed): it loads clean (nothing old shown or tracked, credits and ship kept) and
@@ -84,7 +84,7 @@ function serve(){const root=path.resolve(__dirname,'..'),types={'.js':'text/java
    const g=await page.evaluate(()=>{const m=VoidMissions.tracked(state,C);return VoidMissions.guidance(state,m,true);});assert.deepEqual(g,{kind:'local',label:'Locate Admin',interaction:'admin'});
    // talk to Admin
    await page.evaluate(()=>{window.__said=[];const a=announce;announce=function(t){window.__said.push(String(t));return a.apply(this,arguments);};});
-   await useE(page,'admin');await page.waitForTimeout(1000);
+   await useE(page,'admin');await page.getByRole('button',{name:'Receive Admin’s introduction'}).click();await page.waitForTimeout(1000);
    s=await S(page);log(JSON.stringify(s));
    assert.equal(s.m['m001-awakening'],'DONE exit-pod,message,speak,introduction','Mission 001 complete');assert.equal(s.tracked,null);assert.equal(s.log[0].completed,true);
    const seen=await page.evaluate(()=>({speech:typeof speech!=='undefined'&&speech?speech.lines.map(l=>l.text):[],notice:(window.__said||[]).join(' | '),screen:document.querySelector('#screen:not(.hidden)')?.innerText||''}));
@@ -121,7 +121,7 @@ function serve(){const root=path.resolve(__dirname,'..'),types={'.js':'text/java
    await p.evaluate(()=>{VoidV1.callTail=120000;});
    await p.keyboard.press('KeyL');await p.waitForFunction(()=>VoidPersonalDevice.app==='comms'&&!VoidPersonalDevice.busy);await p.locator('[data-hangup]').waitFor();await p.locator('[data-hangup]').dispatchEvent('click');await p.waitForSelector('#personal-device [data-call-live].ended');
    assert.ok((await S(p)).log.some(m=>m.title==='Awakening'&&m.tracked));await p.keyboard.press('KeyL');await p.waitForFunction(()=>!VoidPersonalDevice.isOpen);
-   await p.evaluate(()=>VoidInteractions.handlers.get('admin')());await p.waitForFunction(()=>state.universe.missions['m001-awakening']?.completed===true);
+   await p.evaluate(()=>VoidInteractions.handlers.get('admin')());await p.getByRole('button',{name:'Receive Admin’s introduction'}).click();await p.waitForFunction(()=>state.universe.missions['m001-awakening']?.completed===true);
    await useE(p,'district-iris');const shown=await p.evaluate(()=>typeof speech!=='undefined'&&speech?speech.lines.map(l=>l.text):[]);assert.ok(shown.includes('TEST: a job, in person.'),'Iris offers it in person: '+shown.join(' | '));
    const s=await S(p);assert.equal(s.tracked,'draft-browser-person-m1');assert.ok(s.log.some(m=>m.title==='TEST IN PERSON'&&m.tracked&&!m.completed));
    // the tracked tree mission feeds the yellow arrow: it points at Admin (step 1: talk to Admin); STOP TRACKING hides it

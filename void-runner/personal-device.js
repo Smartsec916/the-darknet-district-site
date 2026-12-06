@@ -237,6 +237,7 @@
    const where=id=>{const p=root.VoidMissionGivers?.PLACE?.get(id)||root.VoidPlaces?.BY?.get?.(id);return p&&p.name?String(p.name).replace(/^Inside /,''):id;};   // VoidPlaces: the tunnels' rooms, the meeting room, the pad (Awakening QA: 'UNDER-TEA-ROOM')
    const card=m=>{const p=steps(m),rew=Number(m.rewards)>0?m.rewards+' credits':null;return '<article class="pd-card '+(m.completed?'done':'')+'"'+(m.number?' data-mission-number="'+m.number+'"':'')+'><h3>'+esc(m.title)+' <small>'+(m.completed?'COMPLETE':m.tracked?'TRACKED':'ACTIVE')+'</small></h3>'+(m.description?'<p>'+esc(m.description)+'</p>':'')+'<div class="pd-note">'+esc(String(m.category||m.type||'').toUpperCase())
     +(m.location?' · '+esc(where(m.location).toUpperCase()):m.destination?' · '+esc(C.stations?.[m.destination]?.name||m.destination):'')+(p.total?' · '+p.n+' OF '+p.total+' STEPS':'')+(rew?' · REWARD '+esc(rew):'')+'</div>'
+    +(m.id===root.VoidMainStory?.AWAKENING?.id&&root.VoidMissionContent?.canRevisitAwakening(s)?'<p>Speak with Admin at the District counter for your next mission.</p><button type="button" data-revisit-awakening>REPLAY THE INTRODUCTION WITH ADMIN</button>':'')
     +(m.completed?'':(m.objective?'<div class="pd-obj"><b>OBJECTIVE</b> '+esc(m.objective)+'</div>':'')+'<ul class="pd-steps">'+(m.objectives||[]).map(o=>'<li class="'+(o.complete?'on':'')+'">'+(o.complete?'✓ ':'○ ')+esc(o.label)+'</li>').join('')+'</ul>')
     +(()=>{try{return root.VoidMissionExtras?root.VoidMissionExtras(m.id,!!m.completed):'';}catch{return '';}})()   // the mission's evidence, REPORT, OPEN REMOTE FEED (mission-mechanics-game.js)
     +(m.completed?'':'<button type="button" data-'+(m.tracked?'untrack':'track')+'="'+esc(m.id)+'">'+(m.tracked?'STOP TRACKING':'TRACK')+'</button>')+'</article>';};
@@ -479,6 +480,7 @@
   if(t.dataset.follow){const P=DP(),f=flags_();if(P&&f){const [kind,id]=t.dataset.follow.split(':');P.toggleFollow(f,kind==='n'?{kind:'npc',id}:{kind:'player',id,name:t.dataset.name});try{if(typeof save==='function')save();}catch{}render({keepScroll:true});}return;}
   if(t.dataset.hangup){endCall();return;}
   if(t.dataset.callOpen){if(stack[0]!=='comms')go(['comms'],'open');return;}   // the call bar: back to the full call in Comms
+  if(t.hasAttribute('data-revisit-awakening')){if(root.VoidMissionContent?.revisitAwakening(state_())){save();render({keepScroll:true});}return;}
   if(t.dataset.track||t.dataset.untrack){const s=state_(),V=root.VoidMissions;try{if(t.dataset.track)V.track(s,t.dataset.track,C);else V.untrack(s);if(typeof save==='function')save();}catch{}render({keepScroll:true});return;}
   if(t.dataset.set){dev.settings[t.dataset.set]=t.dataset.value;if(t.dataset.set==='size')expanded=t.dataset.value==='expanded';commit();render({keepScroll:true});return;}
   if(t.dataset.act==='block'||t.dataset.act==='report'){

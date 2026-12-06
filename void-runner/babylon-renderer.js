@@ -1647,6 +1647,11 @@
     get quality() {
       return quality;
     },
+    requestPortShip(def){
+      if(!districtHandle?.requestShip?.())return false;
+      for(const solid of def.solids)if(solid.shipHull)solid.open=false;
+      landBoarding(def);return true;
+    },
     get opening(){return openingHandle;},get district(){return districtHandle;},get zone(){return zoneHandle;},
     get scene() {
       return scene;
