@@ -103,3 +103,19 @@ test('destination attachment rejects scope invalidation while reading actor posi
  assert.equal(m.attach(a),false);assert.equal(f.opts().actorPeople().size,0);
  assert.deepEqual(f.counts(),[1,1,0]);
 });
+
+test('destination observation cannot return evidence after the final node usability check closes the scene',()=>{
+ const f=fixture(),m=f.mount.open(f.scope),a=f.actor();assert.ok(m.attach(a));let reads=0;
+ a.isEnabled=()=>{if(++reads===2)m.close();return true;};
+ assert.equal(m.observe(),null);assert.deepEqual(f.counts(),[1,1,0]);
+});
+test('destination observation rejects scope invalidated by the final node usability check',()=>{
+ const f=fixture(),m=f.mount.open(f.scope),a=f.actor();assert.ok(m.attach(a));let reads=0;
+ a.isEnabled=()=>{if(++reads===2)f.invalidate();return true;};
+ assert.equal(m.observe(),null);assert.deepEqual(f.counts(),[1,1,0]);
+});
+test('nested destination observation cannot emit competing evidence',()=>{
+ const f=fixture(),m=f.mount.open(f.scope),a=f.actor();assert.ok(m.attach(a));let entered=false,nested;
+ a.isEnabled=()=>{if(!entered){entered=true;nested=m.observe();}return true;};
+ assert.equal(m.observe().identity,a);assert.equal(nested,null);assert.equal(m.close(),true);
+});

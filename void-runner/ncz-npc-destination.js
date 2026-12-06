@@ -70,16 +70,23 @@
     const goal=exit&&{x:exit.x+(axis==='x'?sign*1.1:0),z:exit.z+(axis==='z'?sign*1.1:0)};
     const eps=.0001,near=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z)<=eps;
     let attaching=false,movement=null,invalidMotion=false,stepping=false,authorized=false,authorizationAttempted=false,authorizing=false;
+    let observing=false;
     function observe(){
-     if(!live(rec)||!usable(rec.node))return null;
+     if(observing)return null;
+     observing=true;
      try{
+      const node=rec.node;
+      if(!live(rec)||!usable(node))return null;
       const p=gate.actorPosition(scope.actor);
-      // Observing the mounted actor may synchronously invalidate this scene.
-      // Never return physical evidence from a mount that closed during the read.
-      if(!live(rec)||!usable(rec.node))return null;
-      return p?.identity===rec.node&&p.quarter===scope.to&&Number.isFinite(p.x)&&Number.isFinite(p.z)?
-       Object.freeze({x:p.x,z:p.z,quarter:p.quarter,identity:p.identity}):null;
-     }catch{close(rec);return null;}
+      if(!p)return null;
+      const snapshot={x:p.x,z:p.z,quarter:p.quarter,identity:p.identity};
+      // Node accessors can close or invalidate the scene, even during the final
+      // usability check. Validate the captured identity and scope afterwards.
+      if(snapshot.identity!==node||snapshot.quarter!==scope.to||
+       !Number.isFinite(snapshot.x)||!Number.isFinite(snapshot.z)||
+       !usable(node)||!live(rec)||rec.node!==node)return null;
+      return Object.freeze(snapshot);
+     }catch{close(rec);return null;}finally{observing=false;}
     }
     function checkedPosition(){
      const p=observe();
