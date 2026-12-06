@@ -81,7 +81,7 @@
  };
  // While the skirmish screens are open: keeps the District connection (also from the main menu), and in a match says where I stand and who is drawn.
  const bridge={
-  pos(){const s=N()?.match;if(!s||s.down||s.status!=='active')return null;const p=s.player;return [p.x,p.z,p.yaw];},
+  pos(){const s=N()?.match;if(!s||s.down||s.status!=='active')return null;const p=s.player;return [p.x,p.z,p.yaw,undefined,p.crouched];},
   draws:()=>!!N()?.active,
   shown:id=>!!seat(id)?.alive
  };

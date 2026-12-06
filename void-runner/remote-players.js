@@ -70,7 +70,7 @@
     x / z: a player down there reports x + UNDER_SHIFT (the hub's rooms accept +-3000 m), so everyone can tell the two levels apart and draws only the people on their own level. */
  const UNDER_SHIFT=2000,underNow=()=>{try{return typeof walkingLocation!=='undefined'&&walkingLocation?.area==='street'&&walkingLocation.quarter==='underground';}catch{return false;}};
  const reported=()=>{if(skSession)return skBridge?.pos?.()||null;if(typeof walker==='undefined'||!walker)return null;   // in a lobby or a match the bridge answers (nothing while the lobby screen is up); on the main menu there is no position
-  if(mode==='pod-waking'){try{const e=root.VoidDistrictArea.podExit(root.VoidNeoChinatown,state.story.flags.activePod||1);return [e.spawn[0],e.spawn[2],e.yaw];}catch{}}return [walker.x+(underNow()?UNDER_SHIFT:0),walker.z,walker.yaw,walker.y-(walker.eye||1.68)];};
+  if(mode==='pod-waking'){try{const e=root.VoidDistrictArea.podExit(root.VoidNeoChinatown,state.story.flags.activePod||1);return [e.spawn[0],e.spawn[2],e.yaw];}catch{}}return [walker.x+(underNow()?UNDER_SHIFT:0),walker.z,walker.yaw,walker.y-(walker.eye||1.68),walker.crouched];};
  // Older peers and private pod occupants have no public height. Sample the ground under their avatar.
  const peerY=p=>skSession?0:p.footY??(walkingLocation?.walkFloor?.(p.x,p.z)||0);
  // ---- Shared VR sessions (the hub's rules are in tools/district-hub/protocol.cjs; the menu is in vr-core.js) ----
@@ -101,13 +101,15 @@
  let teaState=null,serverClock=null;
  const npcTurns=new Map();
  function clearPeers(){teaState=null;npcTurns.clear();for(const id of [...peers.keys()])removePeer(id);}
+ const CROUCH='vr-player-a/vr-duck';   // the existing bent-knee loop, retargeted to the other player's own skeleton
+ const motion=p=>p.crouched?CROUCH:p.clip||'idle';
  function place(p){
   const scene=root.VoidBabylon?.scene;if(skSession?(!scene||!skBridge?.draws?.()):(spaceRoom()||!scene||typeof walker==='undefined'||!walker||!consistent()))return false;if(p.node&&!p.node.isDisposed())return true;
   // A player with a saved creator look (ids already checked by the hub, checked again here) is built by the assembler; anyone else uses the plain crowd model.
   if(p.appearance&&root.VoidCharacterAssembler&&root.VoidCharacterAppearance?.validate(p.appearance)){
-   const parent=new root.BABYLON.TransformNode('remote-player:'+p.id,scene);mark(parent,p);p.node=parent;p.tag=makeTag(scene,parent,p.name);parent.position.set(p.x,peerY(p),p.z);parent.rotation.y=p.yaw;p.shownClip=p.clip||'idle';
+   const parent=new root.BABYLON.TransformNode('remote-player:'+p.id,scene);mark(parent,p);p.node=parent;p.tag=makeTag(scene,parent,p.name);parent.position.set(p.x,peerY(p),p.z);parent.rotation.y=p.yaw;p.shownClip=motion(p);
    const VA=root.VoidCharacterAppearance,shownLook=VA.migrate?VA.migrate(p.appearance):p.appearance;   /* a look saved before the street figures (18 Nov 2026), from an older hub: shown as the figure that replaced it */
-   root.VoidCharacterAssembler.build(shownLook,parent,{scene,clip:p.shownClip}).then(ch=>{if(peers.get(p.id)!==p||parent.isDisposed()){ch.dispose();return;}p.ctrl=ch;p.char=ch;})
+   root.VoidCharacterAssembler.build(shownLook,parent,{scene,clip:p.shownClip}).then(ch=>{if(peers.get(p.id)!==p||parent.isDisposed()){ch.dispose();return;}p.ctrl=ch;p.char=ch;ch.play(p.shownClip);})
     .catch(()=>{if(peers.get(p.id)===p){p.appearance=null;parent.dispose();p.node=null;}});   // could not build it: fall back to the plain crowd model
    return true;
   }
@@ -117,15 +119,16 @@
    if(!p.asked){p.asked=performance.now();Promise.resolve(root.VoidCharacterAssembler?.ensureLook?.(p.model,scene)).catch(()=>{p.failed=true;diag.modelFailures++;});}
    if(p.failed||performance.now()-p.asked>20000){const B=root.BABYLON,stand=new B.TransformNode('remote-player:'+p.id,scene),body=B.MeshBuilder.CreateCapsule('remote-fallback',{height:1.75,radius:.26},scene),mat=new B.StandardMaterial('remote-fallback-mat',scene);
     mat.diffuseColor=new B.Color3(.05,.09,.12);mat.emissiveColor=new B.Color3(.1,.5,.56);body.material=mat;body.parent=stand;body.position.y=.875;body.isPickable=false;body.onDisposeObservable.add(()=>mat.dispose());
-    p.node=stand;p.ctrl=null;p.fallback=true;p.shownClip=p.clip||'idle';p.tag=makeTag(scene,stand,p.name);stand.position.set(p.x,peerY(p),p.z);stand.rotation.y=p.yaw;diag.fallbacks++;return true;}
+    p.node=stand;p.ctrl={play(clip){stand.scaling.y=clip===CROUCH?1.08/1.68:1;}};p.fallback=true;p.shownClip=motion(p);p.ctrl.play(p.shownClip);p.tag=makeTag(scene,stand,p.name);stand.position.set(p.x,peerY(p),p.z);stand.rotation.y=p.yaw;diag.fallbacks++;return true;}
    return false;}
-  p.node=parent;p.ctrl=root.VoidCrowd.animate(made,p.model,p.clip||'idle');p.shownClip=p.clip||'idle';p.tag=makeTag(scene,parent,p.name);
+  p.node=parent;p.ctrl=root.VoidCrowd.animate(made,p.model,motion(p));p.shownClip=motion(p);p.tag=makeTag(scene,parent,p.name);
   parent.position.set(p.x,peerY(p),p.z);parent.rotation.y=p.yaw;return true;
  }
  function upsert(v){
   let p=peers.get(v.id);const under=Number.isFinite(v.x)&&v.x>UNDER_SHIFT/2,vx=under?v.x-UNDER_SHIFT:v.x;
   if(!p){p={id:v.id,name:clean(v.name),model:v.model,appearance:v.appearance||null,x:vx,z:v.z,yaw:v.yaw,tx:vx,tz:v.z,tyaw:v.yaw,clip:v.clip,under,footY:v.y,targetY:v.y};peers.set(v.id,p);}
   else{if(p.under!==under){p.x=vx;p.z=v.z;p.footY=v.y;}p.targetY=v.y;if(p.footY==null||v.y==null)p.footY=v.y;p.under=under;p.tx=vx;p.tz=v.z;p.tyaw=v.yaw;p.clip=v.clip;}
+  p.crouched=v.crouched===true;
   if(typeof v.eye==='boolean')p.eye=v.eye;
   if('dev' in v){const d=theirDevice(v);p.dev=d.dev;p.devPose=d.pose;}
   (p.seen||(p.seen=new Set())).add(v.clip);   // every animation the hub has sent for this player (lets a test see short clips on a slow machine)
@@ -145,7 +148,7 @@
   }
   if(m.t==='error'&&m.reason==='unknown room'){refusedRoom=joinedRoom;return;}   // this hub does not carry this place: it is played alone, and other places still connect
   if(m.t==='voice-token'||m.t==='voice-refused'){const w=voiceWaiting;voiceWaiting=null;if(w){clearTimeout(w.timer);m.t==='voice-token'&&/^wss:\/\//.test(String(m.url))?w.resolve({url:m.url,token:m.token,room:m.room,identity:m.identity,expires:m.expires}):w.reject(new Error(m.reason||'Voice is not available.'));}return;}
-  if(m.t==='welcome'){serverClock={local:performance.now(),server:Number.isFinite(m.serverTime)?m.serverTime:Date.now()};renewFor=null;diag.joins++;emitChat({t:'chat-status',on:true});if(diag.joins>1)diag.reconnects++;selfId=String(m.you||'');clearPeers();retry=0;status='in';clearTimeout(wakeTimer);features={footHeight:!!m.features?.footHeight,teaRoom:!!m.features?.teaRoom,npcDialogue:!!m.features?.npcDialogue,trade:!!m.features?.trade,tradeSimulated:!!m.features?.tradeSimulated,chat:!!m.features?.chat,voice:!!m.features?.voice,dev:!!m.features?.dev,skirmish:!!m.features?.skirmish};devSent='';hubVr=!!m.features?.vr;loadIgnored();for(const [id,mode] of ignored)if(ws?.readyState===1)ws.send(JSON.stringify({t:'ignore',id,on:true}));for(const v of m.peers)upsert(v);emitChat({t:'chat-status',on:features.chat});vrSession=null;skSession=null;skEmit({t:'sk-online'});
+  if(m.t==='welcome'){serverClock={local:performance.now(),server:Number.isFinite(m.serverTime)?m.serverTime:Date.now()};renewFor=null;diag.joins++;emitChat({t:'chat-status',on:true});if(diag.joins>1)diag.reconnects++;selfId=String(m.you||'');clearPeers();retry=0;status='in';clearTimeout(wakeTimer);features={crouch:!!m.features?.crouch,footHeight:!!m.features?.footHeight,teaRoom:!!m.features?.teaRoom,npcDialogue:!!m.features?.npcDialogue,trade:!!m.features?.trade,tradeSimulated:!!m.features?.tradeSimulated,chat:!!m.features?.chat,voice:!!m.features?.voice,dev:!!m.features?.dev,skirmish:!!m.features?.skirmish};devSent='';hubVr=!!m.features?.vr;loadIgnored();for(const [id,mode] of ignored)if(ws?.readyState===1)ws.send(JSON.stringify({t:'ignore',id,on:true}));for(const v of m.peers)upsert(v);emitChat({t:'chat-status',on:features.chat});vrSession=null;skSession=null;skEmit({t:'sk-online'});
    if(vrWant&&vrActive()&&ws?.readyState===1)ws.send(JSON.stringify({t:'vr-join',id:vrWant.id}));}   // reconnected during a simulation (or while it loads): go back into the same session
   else if(m.t==='vr-room'){clearPeers();vrSession=m.session||null;vrWant=vrSession?{id:vrSession.id,exp:vrSession.exp,opts:vrSession.opts,private:vrSession.private}:null;for(const v of m.peers||[])upsert(v);vrSettle(true,vrSession);}
   else if(m.t==='vr-update'){if(vrSession&&m.session?.id===vrSession.id)vrSession=m.session;}
@@ -155,7 +158,7 @@
   else if(m.t==='chat'||m.t==='chat-refused'||m.t==='reported'||m.t==='report-refused'){if(m.t==='chat'&&ignored.has(m.id))return;emitChat(m);return;}
   else if(m.t==='trade'){for(const fn of listeners)try{fn(m);}catch{}return;}
   else if(m.t==='join')upsert(m.peer);
-  else if(m.t==='state'){if(peers.has(m.id)){const {dev,devPose,...was}=peers.get(m.id);upsert({...was,...m});}}   // a position never carries the device: it keeps what the last dev message said
+  else if(m.t==='state'){if(peers.has(m.id)){const {dev,devPose,...was}=peers.get(m.id);upsert({...was,crouched:false,...m});}}   // a position never carries the device: it keeps what the last dev message said
   else if(m.t==='look'){const p=peers.get(m.id),VA=root.VoidCharacterAppearance;if(p){const ok=!!VA&&VA.validate(m.appearance);p.appearance=ok?VA.normalize(m.appearance):null;p.model=ok?VA.CATALOG.looks[p.appearance.look].model:(['district-smuggler','district-resident'].includes(m.model)?m.model:p.model);
    if(p.char&&p.appearance&&root.VoidCharacterAppearance?.validate(p.appearance))p.char.set(root.VoidCharacterAppearance.migrate?root.VoidCharacterAppearance.migrate(p.appearance):p.appearance).catch(()=>{});
    else{p.ctrl?.dispose?.();p.ctrl=p.char=null;p.node?.dispose?.();p.node=null;place(p);}}}
@@ -222,7 +225,7 @@
   if(!ws&&wantOn&&!retryTimer)connect();
   // While a simulation loads (my screen and the hub briefly disagree about where I am) no position is sent; a small question keeps the connection alive instead.
   if(ws?.readyState===1&&status==='in'&&!consistent()){if(hubVr&&now-lastSend>=4000){lastSend=now;ws.send('{"t":"vr-list"}');}}
-  else if(!spaceRoom()&&ws?.readyState===1&&status==='in'&&now-lastSend>=SEND_MS){const at=reported();if(at){lastSend=now;ws.send(JSON.stringify({t:'state',x:+at[0].toFixed(3),z:+at[1].toFixed(3),yaw:+at[2].toFixed(4),...(features.footHeight&&Number.isFinite(at[3])?{y:+at[3].toFixed(3)}:{})}));}}   // no position to give (a lobby screen, the main menu): the keep-alive question below holds the connection
+  else if(!spaceRoom()&&ws?.readyState===1&&status==='in'&&now-lastSend>=SEND_MS){const at=reported();if(at){lastSend=now;ws.send(JSON.stringify({t:'state',x:+at[0].toFixed(3),z:+at[1].toFixed(3),yaw:+at[2].toFixed(4),...(features.crouch&&at[4]?{crouched:true}:{}),...(features.footHeight&&Number.isFinite(at[3])?{y:+at[3].toFixed(3)}:{})}));}}   // no position to give (a lobby screen, the main menu): the keep-alive question below holds the connection
   return true;
  }
  function frame(now){
@@ -236,7 +239,7 @@
     p.x+=(p.tx-p.x)*k;p.z+=(p.tz-p.z)*k;let d=p.tyaw-p.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));p.yaw+=d*k;
     p.node.position.set(p.x,0,p.z);p.node.rotation.y=p.yaw;
     const show=skBridge.shown?!!skBridge.shown(p.id):true;if(p.node.isEnabled()!==show)p.node.setEnabled(show);p.elsewhere=!show;
-    if(show&&p.shownClip!==p.clip){p.shownClip=p.clip;p.ctrl?.play(p.clip);}
+    const clip=motion(p);if(show&&p.shownClip!==clip){p.shownClip=clip;p.ctrl?.play(clip);}
    }
    return;
   }
@@ -251,7 +254,7 @@
    const zf=root.VoidZoom?root.VoidZoom.now():1;   // zoomed with the camera app: tags and faces as the picture shows them (zoom-detail.js)
    if(p.tag)p.tag.isVisible=Math.hypot(p.x-walker.x,p.z-walker.z)*zf<TAG_RANGE;
    if(p.char){const d=Math.hypot(p.x-walker.x,p.z-walker.z)*zf,far=root.VoidGraphics?.quality==='low'?8:14;p.char.setDetail(p.char.detailNear?d<far:d<far*.8);}   // face details only when close (distance-based rendering; hysteresis avoids flicker)   // no name tags across the whole hall
-   const visibleClip=teaState?.owner===p.id&&teaState.state?.seated?'sit':p.clip;
+   const visibleClip=teaState?.owner===p.id&&teaState.state?.seated?'sit':motion(p);
    if(p.shownClip!==visibleClip){p.shownClip=visibleClip;p.ctrl?.play(visibleClip);}
   }
  }

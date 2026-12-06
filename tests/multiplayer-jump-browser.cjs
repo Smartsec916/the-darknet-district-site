@@ -6,7 +6,7 @@ const {start}=require('../tools/district-hub/hub-server.cjs');
 const base=process.env.SITE_TEST_URL||'http://127.0.0.1:5187';
 
 async function main(){
- const hub=await start({identify:async token=>['pilot-a','pilot-b'].includes(token)?{uid:token,anonymous:false,model:'district-resident'}:null});
+ const hub=await start({identify:async token=>['pilot-a','pilot-b'].includes(token)?{uid:token,anonymous:false,model:token==='pilot-a'?'district-resident':'district-smuggler'}:null});
  let browser;
  try{
   browser=await chromium.launch({channel:process.env.PLAYWRIGHT_CHANNEL,args:['--enable-unsafe-swiftshader','--no-sandbox','--no-proxy-server']});
@@ -30,6 +30,39 @@ async function main(){
   }
   const a=await player('pilot-a'),b=await player('pilot-b');
   for(const p of [a,b])await p.waitForFunction(()=>VoidRemotePlayers.peers.length===1&&VoidRemotePlayers.peers[0].drawn);
+  // Read the displayed skeleton, independently of the pose name sent over the wire.
+  for(const page of [a,b])await page.evaluate(()=>{
+   window.remotePosture=()=>{
+    const peer=VoidRemotePlayers.peers[0],node=VoidBabylon.scene.getTransformNodeByName('remote-player:'+peer.id);
+    const bones=node.getDescendants(),head=bones.find(n=>n.name.endsWith(':Head'));
+    if(!head)return null;
+    head.computeWorldMatrix(true);
+    return {height:head.absolutePosition.y-node.position.y,eye:walker.eye,
+     ducking:bones.some(n=>n.metadata?.animationGroups?.some(g=>g.isPlaying&&g.name.endsWith('vr-duck')))};
+   };
+  });
+  for(const [actor,observer,key] of [[a,b,'KeyC'],[b,a,'ControlLeft']]){
+   await actor.bringToFront();if(await actor.locator('#keymap').isVisible())await actor.keyboard.press('KeyK');
+   await actor.waitForFunction(()=>VoidInputState.current.name==='exploration');
+   for(const page of [actor,observer])await page.waitForFunction(()=>remotePosture()?.height>1);
+   const otherStanding=await actor.evaluate(()=>remotePosture().height),actorStanding=await observer.evaluate(()=>remotePosture().height);
+   await actor.keyboard.down(key);
+   try{
+    await actor.waitForFunction(()=>walker.eye<1.1);
+    await observer.waitForFunction(h=>{const p=remotePosture();return p.ducking&&p.height<h-.15;},actorStanding);
+    const held=await observer.evaluate(()=>new Promise(resolve=>{
+     const end=performance.now()+3200,samples=[];
+     function sample(){samples.push(remotePosture());if(performance.now()<end)requestAnimationFrame(sample);else resolve(samples);}sample();
+    }));
+    assert(held.every(p=>p.ducking&&p.height<actorStanding-.10),'the displayed avatar stays crouched throughout the held key');
+    const seen=held.at(-1),idle=await actor.evaluate(()=>remotePosture());
+    assert(seen.eye>1.66,'observer stays standing locally');
+    assert(!idle.ducking&&Math.abs(idle.height-otherStanding)<.09,'the crouching player sees the other avatar stay standing');
+    console.log(key+' crouch seen by peer: head dropped '+(actorStanding-seen.height).toFixed(3)+' m; observer eye '+seen.eye.toFixed(2)+' m');
+   }finally{await actor.keyboard.up(key);}
+   await actor.waitForFunction(()=>walker.eye>1.66);
+   await observer.waitForFunction(h=>{const p=remotePosture();return !p.ducking&&Math.abs(p.height-h)<.09;},actorStanding);
+  }
   for(const [jumper,observer] of [[a,b],[b,a]]){
    for(const page of [jumper,observer])await page.evaluate(()=>{
     const peer=VoidRemotePlayers.peers[0],node=VoidBabylon.scene.getTransformNodeByName('remote-player:'+peer.id);
