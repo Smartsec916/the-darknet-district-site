@@ -12,7 +12,7 @@
   function read(account,actor){return rows.get(key(account,actor))||null;}
   function register(r){
    if(!valid(r))return null;
-   const k=key(r.account,r.actor);if(locked.has(k)||rows.has(k))return null;
+   const k=key(r.account,r.actor);if(locked.has(k)||rows.has(k)||destinationReservations.has(k))return null;
    const row=Object.freeze(Object.fromEntries(fields.map(f=>[f,r[f]])));rows.set(k,row);return row;
   }
   // Reserve before creating any isolated destination resources. The trusted

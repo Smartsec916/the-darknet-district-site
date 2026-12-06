@@ -96,3 +96,25 @@ test('rollback requires absent physical destination even after successful cleanu
  const result=f.run();assert.equal(result.status,'recovery-required');
  assert.equal(f.node.isEnabled(),false);assert.equal(f.people.has('iris'),false);
 });
+
+test('logical invalidation cannot reopen registration while destination resources are reserved',()=>{
+ const f=fixture(),p=f.args.proof;
+ const scope={...p.sourceScope,actor:p.actor,from:p.from,to:p.to,sourceIdentity:p.sourceIdentity,sourceController:p.sourceController,sourceLease:p.sourceLease};
+ const release=f.ledger.reserveDestination(scope);assert.equal(typeof release,'function');
+ assert.equal(f.ledger.invalidate(f.owner),true);
+ const replacement={...f.owner,session:{},identity:{},controller:{}};
+ assert.equal(f.ledger.register(replacement),null);
+ assert.equal(f.ledger.read(f.owner.account,f.owner.actor),null);
+ assert.ok(f.ledger.register({...replacement,account:'other'}));
+ assert.equal(release(),true);
+ assert.ok(f.ledger.register(replacement));
+});
+test('an old destination release cannot unblock a later owner reservation',()=>{
+ const f=fixture(),p=f.args.proof;
+ const scope={...p.sourceScope,actor:p.actor,from:p.from,to:p.to,sourceIdentity:p.sourceIdentity,sourceController:p.sourceController,sourceLease:p.sourceLease};
+ const release=f.ledger.reserveDestination(scope);assert.equal(typeof release,'function');assert.equal(release(),true);
+ const second=f.ledger.reserveDestination(scope);assert.equal(typeof second,'function');
+ assert.equal(f.ledger.invalidate(f.owner),true);assert.equal(release(),false);
+ assert.equal(f.ledger.register({...f.owner,identity:{}}),null);
+ assert.equal(second(),true);assert.ok(f.ledger.register({...f.owner,identity:{}}));
+});
