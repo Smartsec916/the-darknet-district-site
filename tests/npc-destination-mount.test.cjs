@@ -2,7 +2,7 @@
 const test=require('node:test'),assert=require('node:assert/strict');
 const {createDestinationMount}=require('../void-runner/ncz-npc-destination.js');
 const {createOwnershipLedger}=require('../void-runner/ncz-npc-ownership.js');
-function fixture({ledger,account='pilot'}={}){
+function fixture({ledger,account='pilot',confirmDisposed}={}){
  const sourceScene={},sourceIdentity={},scene={},parent={getScene:()=>scene},session={};
  const sourceController={},sourceLease={};
  const scope={account,session,sourceController,sourceLease,actor:'iris',generation:1,leg:0,link:'north-link',lane:'north:foot-w',from:'oldtown',to:'avenue',sourceScene,sourceIdentity};
@@ -12,7 +12,7 @@ function fixture({ledger,account='pilot'}={}){
  const makeScene=()=>{factories++;return override||{scene,parent,dispose(){resourcesDisposed++;onResourceDispose();if(resourceFailure==='throw')throw Error('scene disposal');if(resourceFailure==='false')return false;}};};
  const buildGate=o=>{opts=o;if(failBuild)throw Error('build');return {quarter:o.quarter,dispose(){gatesDisposed++;if(failDispose)throw Error('dispose');},tick(){if(failTick)throw Error('tick');ticks++;onTick();},actorPosition(id){if(failObserve)throw Error('observe');const node=o.actorPeople().get(id)?.node;return node?{...node.position,quarter:o.quarter,identity:node}:null;}};};
  const owner=ledger?.register({account,session,actor:scope.actor,generation:scope.generation,leg:scope.leg,quarter:scope.from,identity:sourceIdentity,controller:sourceController});
- const mount=createDestinationMount({Q,makeScene,buildGate,reserveDestination:ledger?.reserveDestination,isCurrent:s=>active&&s.session===session&&s.generation===1});
+ const mount=createDestinationMount({Q,makeScene,buildGate,reserveDestination:ledger?.reserveDestination,confirmDisposed,isCurrent:s=>active&&s.session===session&&s.generation===1});
  const actor=()=>({getScene:()=>scene,isEnabled:()=>true,isDisposed:()=>false,position:{x:2,z:3}});
  return {scope,mount,owner,factories:()=>factories,scene,sourceScene,sourceIdentity,baseline,actor,opts:()=>opts,counts:()=>[gatesDisposed,resourcesDisposed,ticks],invalidate:()=>{active=false;},override:r=>{override=r;},failBuild:()=>{failBuild=true;},failTick:()=>{failTick=true;},failDispose:()=>{failDispose=true;},failObserve:()=>{failObserve=true;},failResources:v=>{resourceFailure=v;},onResourceDispose:f=>{onResourceDispose=f;},onTick:f=>{onTick=f;},reactivate:()=>{active=true;}};
 }
@@ -176,4 +176,53 @@ test('mismatched source identity, lease or itinerary generation never constructs
   assert.equal(a.mount.open({...a.scope,...change}),null);assert.equal(a.factories(),0);
  }
  const m=a.mount.open(a.scope);assert.ok(m);assert.equal(m.close(),true);
+});
+
+test('quarantine cannot recover without a trusted verifier',()=>{
+ const ledger=createOwnershipLedger(),f=fixture({ledger}),m=f.mount.open(f.scope);
+ assert.ok(m);f.failResources('false');assert.equal(m.close(),false);
+ assert.equal(f.mount.recoverQuarantine(),false);assert.equal(f.mount.open(f.scope),null);
+ assert.equal(ledger.reserveDestination(f.scope),null);
+});
+test('trusted recovery rejects denial, exceptions and reentrant cleanup',()=>{
+ const ledger=createOwnershipLedger();let mode='deny',calls=0,context;
+ const f=fixture({ledger,confirmDisposed:c=>{
+  calls++;context=c;assert.equal(f.mount.recoverQuarantine(),false);
+  assert.equal(f.mount.open(f.scope),null);
+  if(mode==='throw')throw Error('verification failed');
+  return mode==='confirm';
+ }});
+ const m=f.mount.open(f.scope);assert.ok(m);
+ f.onResourceDispose(()=>assert.equal(f.mount.recoverQuarantine(),false));
+ assert.equal(f.mount.recoverQuarantine(),false);assert.equal(calls,0);
+ f.failResources('false');assert.equal(m.close(),false);assert.equal(calls,0);
+ assert.equal(f.mount.recoverQuarantine(),false);mode='throw';
+ assert.equal(f.mount.recoverQuarantine(),false);assert.equal(ledger.reserveDestination(f.scope),null);
+ mode='confirm';assert.equal(f.mount.recoverQuarantine(),true);
+ assert.ok(Object.isFrozen(context));assert.equal(context.scope.sourceIdentity,f.sourceIdentity);
+ assert.equal(context.resources.scene,f.scene);assert.equal(context.factoryStarted,true);
+ assert.equal(m.close(),true);assert.equal(m.tick(.08,1),false);
+ assert.equal(f.mount.recoverQuarantine(),false);assert.equal(calls,3);
+ const next=f.mount.open(f.scope);assert.ok(next);f.failResources(null);f.onResourceDispose(()=>{});
+ assert.equal(next.close(),true);assert.equal(m.close(),true);
+});
+test('confirmed quarantine recovery permits replacement ownership only after release',()=>{
+ const ledger=createOwnershipLedger(),a=fixture({ledger,confirmDisposed:()=>true}),b=fixture({ledger});
+ const m=a.mount.open(a.scope);assert.ok(m);a.failResources('throw');assert.equal(m.close(),false);
+ assert.equal(ledger.invalidate(a.owner),true);
+ const owner={account:b.scope.account,session:b.scope.session,actor:b.scope.actor,generation:b.scope.generation,leg:b.scope.leg,quarter:b.scope.from,identity:b.scope.sourceIdentity,controller:b.scope.sourceController};
+ assert.equal(ledger.register(owner),null);assert.equal(b.mount.open(b.scope),null);
+ assert.equal(a.mount.recoverQuarantine(),true);assert.ok(ledger.register(owner));
+ const next=b.mount.open(b.scope);assert.ok(next);assert.equal(m.close(),true);assert.equal(ledger.reserveDestination(b.scope),null);
+ assert.equal(next.close(),true);
+});
+test('invalid factory return recovers only after trusted factory verifies cleanup',()=>{
+ const ledger=createOwnershipLedger();let verified=false,seen;
+ const f=fixture({ledger,confirmDisposed:c=>{seen=c;return verified;}});
+ f.override({scene:f.sourceScene,parent:{getScene:()=>f.sourceScene},dispose(){throw Error('source must not be disposed');}});
+ assert.equal(f.mount.open(f.scope),null);assert.equal(f.mount.recoverQuarantine(),false);
+ assert.equal(seen.resources,null);assert.equal(seen.factoryStarted,true);
+ verified=true;assert.equal(f.mount.recoverQuarantine(),true);
+ assert.equal(f.mount.recoverQuarantine(),false);const release=ledger.reserveDestination(f.scope);
+ assert.equal(typeof release,'function');assert.equal(release(),true);
 });

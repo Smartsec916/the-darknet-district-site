@@ -2,7 +2,7 @@
    Owns local gate solids, one actor registry and scoped source-proof admission. */
 (function(root){
  'use strict';
- function createDestinationMount({Q,buildGate,makeScene,isCurrent,isOwnerCurrent,blocked,consumeSourceEvidence,reserveDestination}){
+ function createDestinationMount({Q,buildGate,makeScene,isCurrent,isOwnerCurrent,blocked,consumeSourceEvidence,reserveDestination,confirmDisposed}){
   if(!Q||typeof buildGate!=='function'||typeof makeScene!=='function'||typeof isCurrent!=='function')throw new TypeError('Missing destination mount dependencies');
   let slot=null;const usedSourceProofs=new WeakSet();
   const object=v=>!!v&&typeof v==='object';
@@ -19,7 +19,7 @@
   function allowed(s){try{return isCurrent(s)===true;}catch{return false;}}
   function close(rec){
    if(rec.closed)return rec.cleanupOK;
-   rec.closed=true;rec.people.clear();rec.cleanupOK=false;
+   rec.closed=true;rec.cleaning=true;rec.people.clear();rec.cleanupOK=false;
    // A reentrant close must not acknowledge cleanup that is still in progress.
    // If the isolated scene cannot be confirmed disposed, quarantine this slot.
    // A fresh factory requires explicit external recovery; do not spawn a duplicate.
@@ -33,7 +33,7 @@
     if(sceneOK&&gateOK){try{if(rec.releaseReservation()!==true)sceneOK=false;}catch{sceneOK=false;}}
     else sceneOK=false;
    }
-   rec.cleanupOK=gateOK&&sceneOK;
+   rec.cleanupOK=gateOK&&sceneOK;rec.cleaning=false;
    if(slot===rec&&sceneOK)slot=null;
    return rec.cleanupOK;
   }
@@ -214,7 +214,21 @@
     return handle;
    }catch{close(rec);return null;}
   }
-  return Object.freeze({open});
+  // Only the trusted factory verifier may clear uncertain cleanup.
+  // No caller-supplied proof or replacement scene is accepted.
+  function recoverQuarantine(){
+   const rec=slot;
+   if(!rec||!rec.closed||rec.cleanupOK||rec.cleaning||rec.recovering||typeof confirmDisposed!=='function')return false;
+   rec.recovering=true;
+   try{
+    const context=Object.freeze({scope:rec.scope,resources:rec.resources,gate:rec.gate,factoryStarted:rec.factoryStarted});
+    if(confirmDisposed(context)!==true||slot!==rec||!rec.closed)return false;
+    if(rec.releaseReservation&&rec.releaseReservation()!==true)return false;
+    rec.releaseReservation=null;rec.cleanupOK=true;slot=null;
+    return true;
+   }catch{return false;}finally{rec.recovering=false;}
+  }
+  return Object.freeze({open,recoverQuarantine});
  }
  const api={createDestinationMount};
  if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.VoidNpcDestination=api;
