@@ -44,12 +44,13 @@
     try{const m=root.VoidDevStudios?.moveMul?.(typeof state!=='undefined'?state?.story?.flags?.shopEffect:null,Date.now()/1000);if(m>1)speed*=m;}catch{}
     const effects=root.VoidConsumableGame;
     const regen=effects?.modifier('staminaRegen')||0,drain=effects?.modifier('staminaDrain')||0;
-    if(regen||drain){
-      const running=input.run&&!input.crouch&&(input.x||input.z);
-      const sampler=typeof module!=='undefined'&&module.exports?require('./consumable-renderer.js'):root.VoidConsumableRenderer;
+    const running=input.run&&!input.crouch&&(input.x||input.z);
+    const sampler=typeof module!=='undefined'&&module.exports?require('./consumable-renderer.js'):root.VoidConsumableRenderer;
+    if(sampler){
       player.stamina=sampler.staminaAfter(player.stamina??1,running,regen,drain,dt);
-      if(running)speed=config.walk+(speed-config.walk)*Math.min(1,player.stamina*4);
-    }else if(player.stamina!=null)delete player.stamina;
+      const fatigue=root.VoidBalance?.values?.footSprintFatigue>=1||regen<0||drain>0;
+      if(running&&fatigue)speed=config.walk+(speed-config.walk)*Math.min(1,player.stamina*4);
+    }
     speed*=1+(root.VoidConsumableGame?.modifier(input.run?'runSpeed':'walkSpeed')||0);
     speed*=1-(effects?.modifier('movementRestriction')||0);
     const tx=(Math.cos(player.yaw)*input.x+Math.sin(player.yaw)*input.z)/length*speed,tz=(-Math.sin(player.yaw)*input.x+Math.cos(player.yaw)*input.z)/length*speed;

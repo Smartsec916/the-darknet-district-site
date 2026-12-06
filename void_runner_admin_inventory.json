@@ -78253,7 +78253,7 @@
       "spawn"
     ]
   },
-  "revision": "20ee7bca729be7d4",
+  "revision": "f5d44001027cad29",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -92502,7 +92502,7 @@
     },
     {
       "source": "void-runner/dev-tools.js",
-      "line": 155,
+      "line": 156,
       "text": "bar(){const ES=globalThis.VoidEditorSession,t=ES?ES.TEXT:{};const parts=[];if(this.expiredBar)parts.push('<span data-dev-bar=\"signin\">'+escapeText(t.signin||'Sign-in expired.')+'</span><button type=\"button\" data-dev-bar-act=\"signin\">SIGN IN</button>');",
       "kind": "source-reference"
     },
@@ -101656,7 +101656,7 @@
     "void-runner/avatar-preview.js": "49fc0fd31a95e4d8a78968688a50a299381779839aadbc9aabe3f253a48db052",
     "void-runner/babylon-integration.js": "9a8c49f9aaadfc54b3345da7a287e83a137f3b4c1d1aba640cb28cbf3830972b",
     "void-runner/babylon-renderer.js": "5f0b31e39f9f483d96c615fcb9e90f40dc4e60db696d34871e5b2870be65df03",
-    "void-runner/balance-data.js": "87bb9de1a7533d29c5161a93fb6da99259c2cd7ed28a76b1ea5cb32e5921dfd4",
+    "void-runner/balance-data.js": "5ed58ffd5b55659268fbff3235df196a2483a899014764b64a9752270b8363b2",
     "void-runner/balance.js": "5242a74a3d861c5b434054a5256c566edee636f8b12782e931c1ed661b8c5b3c",
     "void-runner/beginner-integration.js": "dc9e0807b340fb5e91e14ed5f84a0ff36469e318447ef67a0d700f0c42c18a19",
     "void-runner/beginner.js": "b7a0e7b500706d75256d9703a46ea22b701094cf585ae0bc45222cf39dacf3e1",
@@ -101717,7 +101717,7 @@
     "void-runner/derelict-station.js": "fef89722c796bc18545313d6b37ba76c69ee0abac739fcee15c6da11756b9539",
     "void-runner/dev-studios.js": "d20cb566e6c14a03770e889c2dd908016d263491d75831cf34204c5f3bfc10b0",
     "void-runner/dev-test.js": "c872f07258f2f33f252eac64a5d5bfeb3191ea6a87bf34cd660d5cc664a16749",
-    "void-runner/dev-tools.js": "7ba63271334c8d6e1e014ffff23c04fe8e2865803db8dc75e3aa1fc89212be75",
+    "void-runner/dev-tools.js": "6aa061ebf336c790f1a868316325dee0a9b4c611f80d77dcfdaab9d47acec5a1",
     "void-runner/device-camera.js": "5e2680987c125b06983fe037095b3c63c773d4d28acc754b26d743779e264019",
     "void-runner/device-gallery.js": "221abd30684d44a0f30ec913c48f3b87a90bfeef9674536bd95f6107a8649764",
     "void-runner/device-gate.js": "69755eb313451dfdc5b9079e21610d4d6283c3142336aa345edd2733e8f07598",
@@ -101746,7 +101746,7 @@
     "void-runner/equipment-studio.js": "d8e835d4b4bf141a327f649f0d5818d655b3983c2f25d9a4a26bf7191fb8438b",
     "void-runner/escort.js": "0d8213a1b25b4748f954d1e1e86fecd14c22429682ec1f5f36a8b46b81bd8ec2",
     "void-runner/expansion.js": "edb1612b5e4827242edb349e40c600fbd37c8cee15bb23f8f7c259812cce9cf8",
-    "void-runner/exploration-controller.js": "7a928f1e8777e72e507ac3cbdb7afc59838824bc085ef2cc787a7133aabbdcc0",
+    "void-runner/exploration-controller.js": "0a75a4e72808adbe9e08635dbb7b1fd3b37247fd6517631b7401fa61a7a7f6dc",
     "void-runner/exploration-data.js": "1a7f311dd37ddf545a0d83423848a7959f66976456f8dfbdcb7c1e6c56e6c638",
     "void-runner/face-patches.js": "c4bdb67130fb2a8c8503614cf17c29e8a2c72d41d77c2f99cc7551f18443908a",
     "void-runner/faction-battle.js": "3566336f27e8a33636ec164fd2a31c2d3c2d1473bbdac3ca02df176432d3887a",

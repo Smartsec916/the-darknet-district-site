@@ -106,6 +106,7 @@ const balanceHelp={
   pistolCooldown:['Time between shots','Seconds before the pistol can fire again.'],
   pistolSpread:['Spread','Degrees a hip shot can stray from the crosshair (a third of it when aiming).'],
   pistolRecoil:['Recoil','Degrees the view kicks up with each shot.'],
+  footSprintFatigue:['Sprint fatigue on foot','1 slows an ordinary sprint at low stamina. 0 keeps ordinary sprint speed. Harmful stamina effects can still cause fatigue.'],
   footPlayerHealth:['Player health on foot','Health the player starts with and comes back to (campaign and Skirmish FPS).']},
  'On foot: zones, guards and enemies (Skirmish FPS uses the same enemy values; its difficulty scales them)':{
   neutralSafety:['Neutral safety catch','1 = ON: in a Neutral area the first trigger press only warns (“firing will make people attack you”); a second press within the safety window fires. 0 = OFF: the first press fires. Drawing or holstering never provokes anyone.'],

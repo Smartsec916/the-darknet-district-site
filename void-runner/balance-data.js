@@ -1,5 +1,6 @@
 /* Shared by the browser and Python API. Edit this JSON object to tune defaults and limits. */
 globalThis.VoidBalanceSpec = {
+  "footSprintFatigue": {"value":0,"min":0,"max":1},
   "marketPatchCooldown": {"value":300,"min":15,"max":86400},
   "marketReactionChance": {"value":15,"min":0,"max":100},
   "marketFamiliarChance": {"value":30,"min":0,"max":100},

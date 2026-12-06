@@ -18,6 +18,28 @@ test('all thirty market products have packaging and sounds, and premium stock st
  assert.equal(E.sample(active,731).effects.size,0);
 });
 
+test('market stamina survives movement and beneficial doses never shorten a sprint',()=>{
+ const explorer=require('../void-runner/exploration-controller.js');
+ const world={bounds:[500,500],solids:[],interactions:[]},input={x:0,z:1,run:true};
+ const player=()=>({x:0,y:1.68,z:0,yaw:0,stamina:.1}),oldGame=global.VoidConsumableGame,oldBalance=global.VoidBalance;
+ function sprint(item,seconds){
+  const p=player(),d=item?C.use(C.seed(),item):null;
+  p.stamina+=d?.onUseStamina||0;
+  global.VoidConsumableGame={modifier:k=>d?.modifiers.find(m=>m.stat===k)?.amount||0};
+  for(let i=0;i<seconds*60;i++)explorer.step(p,input,1/60,world);
+  return p;
+ }
+ try{
+  for(const fatigue of [0,1]){
+   global.VoidBalance={values:{footSprintFatigue:fatigue}};
+   const before=sprint(null,1),restored=sprint('grid-fuel',1);
+   assert.ok(Math.abs(restored.stamina-before.stamina-.20)<.00001);
+   const normal=sprint(null,30).z,protectedSprint=sprint('redline',30).z;
+   if(fatigue)assert.ok(protectedSprint>normal);else assert.equal(protectedSprint,normal);
+  }
+ }finally{global.VoidConsumableGame=oldGame;global.VoidBalance=oldBalance;}
+});
+
 test('Patch walks along the real Old Town route, pitches once and walks back after a decline',()=>{
  const escort=require('../void-runner/npc-escort.js'),post={x:49.8,z:-79.9,yaw:1.57,phase:'sell'},w={x:52.4,z:-79.2};
  let menu,spoken;
