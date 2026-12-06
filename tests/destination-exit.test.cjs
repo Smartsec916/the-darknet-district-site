@@ -2,7 +2,7 @@
 const test=require('node:test'),assert=require('node:assert/strict');
 const {createDestinationMount}=require('../void-runner/ncz-npc-destination.js');
 const {createOwnershipLedger}=require('../void-runner/ncz-npc-ownership.js');
-function fixture({axis='z',end='hi',start=null,collision=true,consume=true,ownerLedger=null,account='pilot'}={}){
+function fixture({axis='z',end='hi',start=null,collision=true,consume=true,ownerLedger=null,account='pilot',confirmRetirement}={}){
  const sourceScene={},sourceIdentity={},sourceController={},sourceLease={},scene={},parent={getScene:()=>scene},session={};
  const sign=end==='hi'?1:-1,exit={id:'exit',x:axis==='x'?sign*2:0,z:axis==='z'?sign*2:0};
  const lane={kind:'foot',gate:'north',mid:[0,0],doors:{[end]:exit}};
@@ -11,7 +11,7 @@ function fixture({axis='z',end='hi',start=null,collision=true,consume=true,owner
  const Q={valid:q=>['oldtown','avenue'].includes(q),lane:()=>lane,gate:()=>({axis}),endOf:(g,q)=>q==='avenue'?end:end==='hi'?'lo':'hi',beyond:()=>({quarter:'avenue'}),solids:()=>[{id:'exit',position:[exit.x,1,exit.z],size:[1,2,1],open:false}]};
  let active=true,opts,obstructed=false,disposed=0,hook=null,takes=0,consumeHook=null,releaseCalls=0,observationHook=null,currentHook=null,ticks=0,ownerActive=true,ownerHook=null;
  const doors={secured:true,list:[{id:'exit',can:true,open:0}],closed(){return this.list.every(d=>d.open===0);},secure(v){this.secured=v;},release(id){releaseCalls++;return id==='exit';}};
- const mount=createDestinationMount({Q,isOwnerCurrent:ownerLedger?(owner)=>{ownerHook?.(owner);return ownerActive&&ownerLedger.read(owner.account,owner.actor)===owner;}:undefined,isCurrent:()=>{currentHook?.();return active;},consumeSourceEvidence:(s,p)=>{takes++;consumeHook?.();return consume&&p===proof&&s.session===session?proof:null;},makeScene:()=>({scene,parent,dispose(){disposed++;}}),buildGate:o=>{opts=o;return {quarter:o.quarter,doors,tick(){ticks++;},dispose(){},actorOwnsLane(id,node){return o.actorPeople().get(id)?.node===node;},actorPosition(id){const node=o.actorPeople().get(id)?.node;const observed=node?{...node.position,quarter:o.quarter,identity:node}:null;observationHook?.();return observed;}};},blocked:collision?(x,z,loc)=>{assert.equal(loc.quarter,'avenue');assert.equal(loc.solids,opts.doorContext.solids());hook?.();return obstructed;}:undefined});
+ const mount=createDestinationMount({Q,confirmRetirement,isOwnerCurrent:ownerLedger?(owner)=>{ownerHook?.(owner);return ownerActive&&ownerLedger.read(owner.account,owner.actor)===owner;}:undefined,isCurrent:()=>{currentHook?.();return active;},consumeSourceEvidence:(s,p)=>{takes++;consumeHook?.();return consume&&p===proof&&s.session===session?proof:null;},makeScene:()=>({scene,parent,dispose(){disposed++;}}),buildGate:o=>{opts=o;return {quarter:o.quarter,doors,tick(){ticks++;},dispose(){},actorOwnsLane(id,node){return o.actorPeople().get(id)?.node===node;},actorPosition(id){const node=o.actorPeople().get(id)?.node;const observed=node?{...node.position,quarter:o.quarter,identity:node}:null;observationHook?.();return observed;}};},blocked:collision?(x,z,loc)=>{assert.equal(loc.quarter,'avenue');assert.equal(loc.solids,opts.doorContext.solids());hook?.();return obstructed;}:undefined});
  const handle=mount.open(scope),actor={getScene:()=>scene,isEnabled:()=>true,isDisposed:()=>false,position:start||{x:0,z:0}};
  assert.ok(handle.attach(actor));
  const rawOpen=()=>{doors.secured=false;doors.list[0].open=1;opts.doorContext.solids()[0].open=true;};
@@ -93,8 +93,8 @@ test('a liveness callback that closes the mount cannot tick a disposed gate',()=
  assert.equal(m.tick(.08,1),false);assert.equal(f.ticks(),0);assert.equal(f.disposed(),1);
 });
 
-function promotionFixture(ledger=createOwnershipLedger(),account='pilot'){
- const f=fixture({ownerLedger:ledger,account}),s=f.scope;
+function promotionFixture(ledger=createOwnershipLedger(),account='pilot',confirmRetirement){
+ const f=fixture({ownerLedger:ledger,account,confirmRetirement}),s=f.scope;
  const original=ledger.register({account:s.account,session:s.session,actor:s.actor,generation:s.generation,leg:s.leg,quarter:s.from,identity:s.sourceIdentity,controller:s.sourceController});
  reachArrival(f);
  const receipt=f.handle.issueArrivalReceipt(),args={proof:f.proof,receipt,source:{actorSourceReservationCurrent:(lease,p)=>f.sourceCurrent()&&lease===s.sourceLease&&p===f.proof},mount:f.handle,destinationIdentity:f.actor};
@@ -165,4 +165,49 @@ test('independent accounts can own the same authored NPC without revoking each o
  assert.equal(b.f.handle.tick(.08,2),true);
  assert.equal(b.f.handle.observe().identity,b.f.actor);
  assert.equal(b.f.handle.close(),true);assert.equal(ledger.invalidate(second),true);
+});
+
+function actualRetirementFixture({lose=false,confirm=()=>true}={}){
+ let settlement,allow=false;
+ const p=promotionFixture(createOwnershipLedger(),'pilot',ctx=>allow&&confirm(ctx)&&settlement?.status==='settled'&&settlement.result.owner===ctx.next&&settlement.result.retirement===ctx.ticket);
+ const {f,ledger}=p;const owner=p.commit();assert.ok(owner);
+ let enabled=true;
+ f.actor.setEnabled=v=>{enabled=v;};f.actor.isEnabled=()=>enabled;
+ const adapter=f.handle.prepareRetirement(owner);assert.ok(adapter);
+ const destinationIdentity={},receipt={},arrival={identity:destinationIdentity,quarter:'oldtown',x:4,z:5};
+ const proof={sourceScope:{account:owner.account,session:owner.session,generation:owner.generation,leg:owner.leg,link:'return'},actor:owner.actor,from:owner.quarter,to:'oldtown',sourceIdentity:owner.identity,sourceController:owner.controller,sourceLease:{}};
+ let closed=false,ready=false;
+ const mount={consumeArrivalReceipt:r=>r===receipt?arrival:null,observeArrival:()=>arrival,promoteOwner:o=>ledger.read(owner.account,owner.actor)===o,
+  observe:()=>closed||lose?null:arrival,close:()=>{closed=true;return true;}};
+ const source={actorSourceReservationCurrent:()=>true,beginActorSourceSettlement:()=>true,settleActorSourceRecovery:()=>ready};
+ const args={proof,receipt,destinationIdentity,mount,source,sourceActors:adapter};
+ return {f,ledger,owner,adapter,commit(){settlement=ledger.beginRetirementSettlement(owner,args);return settlement;},ready(){ready=true;allow=true;},closed:()=>closed};
+}
+test('promoted physical mount is retained until trusted onward settlement',()=>{
+ const p=actualRetirementFixture(),{f,adapter}=p;
+ assert.equal(f.handle.observe(),null);assert.equal(f.handle.tick(.08,2),false);assert.equal(f.handle.close(),false);
+ assert.equal(f.disposed(),0);
+ const h=p.commit();assert.ok(h);assert.equal(h.status,'pending');assert.equal(f.actor.isEnabled(),false);
+ assert.equal(adapter.people.has('iris'),false);assert.equal(f.handle.close(),false);
+ assert.equal(adapter.finalize(h.result.retirement),false);assert.equal(f.disposed(),0);
+ p.ready();assert.equal(h.step(),'settled');assert.equal(adapter.finalize({}),false);
+ assert.equal(adapter.finalize(h.result.retirement),true);assert.equal(f.disposed(),1);assert.equal(adapter.finalize(h.result.retirement),false);
+});
+test('onward loss rolls back the actual promoted mount without disposing it',()=>{
+ const p=actualRetirementFixture({lose:true}),{f,adapter,owner,ledger}=p;
+ assert.equal(p.commit(),null);assert.equal(p.closed(),true);
+ assert.equal(ledger.read(owner.account,owner.actor),owner);assert.equal(adapter.people.get('iris').node,f.actor);
+ assert.equal(f.actor.isEnabled(),true);assert.equal(f.handle.observe().identity,f.actor);assert.equal(f.disposed(),0);
+ assert.equal(adapter.cancel(),false);assert.equal(f.handle.close(),true);
+});
+test('unstarted source retirement can cancel but cannot dispose the mount',()=>{
+ const p=actualRetirementFixture(),{f,adapter,owner}=p;
+ assert.equal(f.handle.prepareRetirement(owner),null);assert.equal(adapter.finalize({}),false);
+ assert.equal(f.handle.close(),false);assert.equal(adapter.cancel(),true);assert.equal(adapter.cancel(),false);
+ assert.equal(f.handle.observe().identity,f.actor);assert.equal(f.handle.close(),true);
+});
+test('retired mount remains pinned when trusted cleanup verification refuses',()=>{
+ const p=actualRetirementFixture({confirm:()=>false}),{f,adapter}=p;
+ const h=p.commit();p.ready();assert.equal(h.step(),'settled');assert.equal(adapter.finalize(h.result.retirement),false);
+ assert.equal(f.handle.close(),false);assert.equal(f.disposed(),0);assert.equal(f.actor.isEnabled(),false);
 });

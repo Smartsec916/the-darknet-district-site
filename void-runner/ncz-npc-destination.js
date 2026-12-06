@@ -2,7 +2,7 @@
    Owns local gate solids, one actor registry and scoped source-proof admission. */
 (function(root){
  'use strict';
- function createDestinationMount({Q,buildGate,makeScene,isCurrent,isOwnerCurrent,blocked,consumeSourceEvidence,reserveDestination,confirmDisposed}){
+ function createDestinationMount({Q,buildGate,makeScene,isCurrent,isOwnerCurrent,blocked,consumeSourceEvidence,reserveDestination,confirmDisposed,confirmRetirement}){
   if(!Q||typeof buildGate!=='function'||typeof makeScene!=='function'||typeof isCurrent!=='function')throw new TypeError('Missing destination mount dependencies');
   let slot=null;const usedSourceProofs=new WeakSet();
   const object=v=>!!v&&typeof v==='object';
@@ -19,6 +19,7 @@
   function allowed(s){try{return isCurrent(s)===true;}catch{return false;}}
   function close(rec){
    if(rec.closed)return rec.cleanupOK;
+   if(rec.retirement)return false;
    rec.closed=true;rec.cleaning=true;rec.people.clear();rec.cleanupOK=false;
    // A reentrant close must not acknowledge cleanup that is still in progress.
    // If the isolated scene cannot be confirmed disposed, quarantine this slot.
@@ -45,7 +46,7 @@
    catch{return false;}finally{rec.checkingOwner=false;}
   }
   function live(rec){
-   if(rec.closed||slot!==rec||rec.checkingOwner)return false;
+   if(rec.closed||slot!==rec||rec.checkingOwner||rec.retirement)return false;
    const ok=rec.owner?ownerAllowed(rec,rec.owner):allowed(rec.scope);
    if(!ok){close(rec);return false;}
    return !rec.closed&&slot===rec;
@@ -189,6 +190,78 @@
       return after;
      }catch{invalidMotion=true;close(rec);return null;}finally{stepping=false;}
     }
+    // The trusted scheduler must arm this only immediately before a synchronous
+    // ownership transfer. Hold the exact old scene until rollback or verified
+    // checkpoint settlement; a tick or ordinary close cannot dispose it early.
+    let preparingRetirement=false;
+    function prepareRetirement(expected){
+     if(preparingRetirement||rec.retirement||!rec.owner||expected!==rec.owner||
+      typeof confirmRetirement!=='function'||typeof rec.node?.setEnabled!=='function')return null;
+     preparingRetirement=true;
+     try{
+      const entry=rec.people.get(scope.actor),node=rec.node;
+      if(!entry||entry.node!==node||!live(rec)||rec.people.get(scope.actor)!==entry)return null;
+      const state={phase:'prepared',busy:false,ticket:null,next:null};
+      rec.retirement=state;
+      const held=()=>slot===rec&&!rec.closed&&rec.retirement===state;
+      const current=o=>{try{return isOwnerCurrent(o)===true&&held();}catch{return false;}};
+      const intact=()=>node.getScene?.()===resources.scene&&node.isDisposed?.()===false;
+      const people=Object.freeze({get:id=>rec.people.get(id),has:id=>rec.people.has(id)});
+      function retireSource(id,identity,next){
+       if(!held()||state.busy||state.phase!=='prepared'||id!==scope.actor||identity!==node||
+        !object(next)||!['account','session','actor','generation'].every(k=>next[k]===expected[k])||
+        next.leg!==expected.leg+1||next.quarter===expected.quarter||next.identity===node||
+        !object(next.identity)||!object(next.controller)||next.controller===handle)return null;
+       state.busy=true;
+       try{
+        if(!current(next)||!intact()||rec.people.get(id)!==entry||node.isEnabled?.()!==true)return null;
+        // Record the ticket before touching the mesh, so even a throwing
+        // setEnabled can be rolled back by the ledger after destination cleanup.
+        state.ticket=Object.freeze({});state.next=next;state.phase='retired';
+        try{node.setEnabled(false);}catch{}
+        if(node.isEnabled?.()===false&&rec.people.get(id)===entry)rec.people.delete(id);
+        return state.ticket;
+       }catch{return state.ticket;}finally{state.busy=false;}
+      }
+      function restoreSource(ticket,owner){
+       if(!held()||state.busy||state.phase!=='retired'||!ticket||ticket!==state.ticket||owner!==expected)return false;
+       state.busy=true;
+       try{
+        if(!current(expected)||!intact()||(rec.people.has(scope.actor)&&rec.people.get(scope.actor)!==entry))return false;
+        node.setEnabled(true);
+        if(node.isEnabled?.()!==true||!intact()||!current(expected))throw new Error('Unconfirmed source restoration');
+        rec.people.set(scope.actor,entry);
+        rec.retirement=null;
+        return true;
+       }catch{
+        // Ambiguous restoration never frees the old physical reservation.
+        try{node.setEnabled(false);}catch{}
+        if(rec.people.get(scope.actor)===entry)rec.people.delete(scope.actor);
+        return false;
+       }finally{state.busy=false;}
+      }
+      function cancel(){
+       if(!held()||state.busy||state.phase!=='prepared')return false;
+       state.busy=true;
+       try{
+        if(!current(expected)||!intact()||node.isEnabled?.()!==true||rec.people.get(scope.actor)!==entry)return false;
+        rec.retirement=null;return true;
+       }catch{return false;}finally{state.busy=false;}
+      }
+      function finalize(ticket){
+       if(!held()||state.busy||state.phase!=='retired'||!ticket||ticket!==state.ticket)return false;
+       state.busy=true;
+       try{
+        const inactive=()=>intact()&&node.isEnabled?.()===false&&!rec.people.has(scope.actor);
+        if(!current(state.next)||!inactive()||
+         confirmRetirement(Object.freeze({expected,next:state.next,ticket,scope}))!==true||
+         !current(state.next)||!inactive())return false;
+        rec.retirement=null;return close(rec);
+       }catch{return false;}finally{state.busy=false;}
+      }
+      return Object.freeze({people,retireSource,restoreSource,cancel,finalize});
+     }catch{return null;}finally{preparingRetirement=false;}
+    }
     const handle=Object.freeze({
      attach(node){
       if(attaching||rec.node)return false;
@@ -204,7 +277,7 @@
        return true;
       }catch{close(rec);return false;}finally{attaching=false;}
      },
-     observe,authorizeExit,stepExit,observeArrival,issueArrivalReceipt,consumeArrivalReceipt,promoteOwner,
+     observe,authorizeExit,stepExit,observeArrival,issueArrivalReceipt,consumeArrivalReceipt,promoteOwner,prepareRetirement,
      tick(dt,time){
       if(!live(rec)||!Number.isFinite(dt)||dt<0||!Number.isFinite(time))return false;
       try{gate.tick(dt,time);return live(rec);}catch{close(rec);return false;}
