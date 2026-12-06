@@ -60,7 +60,7 @@
   if(line.imported){const data=await decoded(context,await root.VoidVoiceImports.load(line.imported));cache.set(line.id,data);if(cache.size>40)cache.delete(cache.keys().next().value);return data;}
   const url=new URL(line.file,base);
   let response;
-  if(line.file.startsWith('extra/cherry/')){
+  if(line.r2===true||line.file.startsWith('extra/cherry/')){
    const {assetUrl}=await import(new URL('../../../asset-url.js',base).href);
    const src=await assetUrl(url.href);response=await fetch(src);
    if(response.status===404){
