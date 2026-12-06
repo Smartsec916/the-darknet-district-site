@@ -78253,7 +78253,7 @@
       "spawn"
     ]
   },
-  "revision": "b6b38173caf7e649",
+  "revision": "1dfc44d43a9bb76b",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -98382,13 +98382,13 @@
     },
     {
       "source": "void-runner/npc-look.js",
-      "line": 121,
+      "line": 145,
       "text": "if(typeof speech!=='undefined'&&speech?.lines?.[speech.index]){lastWho=speech.lines[speech.index].who;return lastWho;}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/npc-look.js",
-      "line": 131,
+      "line": 155,
       "text": "Object.defineProperty(api,'current',{get(){return current?{who:current.who,character:current.node.metadata?.character,...current.debug}:null;}});",
       "kind": "source-reference"
     },
@@ -101883,7 +101883,7 @@
     "void-runner/npc-behaviour.js": "6775dd9da8524828963be74a3ec45ba24c0dbd324d86889438a303533f3021db",
     "void-runner/npc-companion-import.js": "0b2421c102f2534e70748579888c98cf42984a82ab540c448d32f58b83d4f131",
     "void-runner/npc-corner.js": "67b22b4f72d1bb566253a9bce63d86ab04ee7cb9f14bd39acd60b01ca789cd8c",
-    "void-runner/npc-device.js": "2881c25c2e22b0efa4423d61f1c27e2a821cb67d01757c72773d6604a668119e",
+    "void-runner/npc-device.js": "e8c6acf428f8dad3683a4733150d5a12bf9cad19b537bdf0f7626b3393c987ab",
     "void-runner/npc-editor.js": "dd97214a7da31564be2bb4c7b422ebe4e2a105c28c3b24138dcb5023c6de32ee",
     "void-runner/npc-escort-across.js": "a1c21e16ceaf86318ff57077c2f31475645ff02d4bec45816fcf9e97428f5aa4",
     "void-runner/npc-escort-indoors.js": "822721e1aa6390e8746040b3c7956dde5d8228da9c7b6507564ac4ce0f279939",
@@ -101891,7 +101891,7 @@
     "void-runner/npc-gestures.js": "6bae4ee5f32d94ace98b05e0418ef448128342ad1e58d471763328ea3b02668a",
     "void-runner/npc-library.js": "e844f74f5cc952adea5b83494d9ab29b9d4344ff29fd283a6d6560a1a9f408b2",
     "void-runner/npc-lip-sync.js": "71fe2198c989be989a8876edf557ff978b67d75f9fcf009ec0cf2f2442fe47c8",
-    "void-runner/npc-look.js": "18048e12af086e6e5f711b805bd1dac13a6f1374306acc249bd28576799a8dc4",
+    "void-runner/npc-look.js": "fdadd993bee5b1b19fc953073f66896acf3aba3d37d9b463ba026b2c82efc9eb",
     "void-runner/npc-looks.js": "733033d838fddc6a7fcc448619b1c3829fae46fa3465007796406145f494ddc6",
     "void-runner/npc-made.js": "8281f20f1a6e9110d24d12dbaf0446198b7bc0c46dcd91756c072f8768b39034",
     "void-runner/npc-map.js": "6e5e33b47b1b088f43f414c02ac38fe5f5c61d136e1d6efc1573c46ba2c62368",
