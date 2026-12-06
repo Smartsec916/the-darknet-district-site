@@ -97,6 +97,46 @@
     for(let i=0;i<30;i++){const tw=.5+.5*Math.sin(t*3+i*1.7);g.fillStyle='rgba(251,255,233,'+(.1+.5*tw*hash(i,51))+')';g.fillRect(hash(i,52)*W,hash(i,53)*H,2,2);}},
    motif(g,x,y,r,t,p){for(let k=0;k<4;k++){const u=((t*.6+k/4)%1);g.strokeStyle=k%2?p.lo:p.hi;g.globalAlpha=(1-u)*.9;g.lineWidth=r*.07*(1-u*.5);g.beginPath();g.arc(x,y,r*(.2+u*.95),-Math.PI*.82,-Math.PI*.18);g.stroke();g.beginPath();g.arc(x,y,r*(.2+u*.95),Math.PI*.18,Math.PI*.82);g.stroke();}g.globalAlpha=1;
     g.save();g.translate(x,y);g.rotate(Math.sin(t*1.1)*.5);g.fillStyle=p.ink;g.beginPath();g.moveTo(r*.42,0);g.lineTo(-r*.3,-r*.26);g.lineTo(-r*.16,0);g.lineTo(-r*.3,r*.26);g.closePath();g.fill();g.restore();}},
+  // The two nightclubs (7 Dec 2026). p.v (0..5) is the ad's own composition, so neighbouring screens never look alike. HARDWIRED: dark metal, amber and red, industrial type, a hex-nut-and-cable mark.
+  hardwired:{pal:{a:'#080504',b:'#2b0e05',ink:'#ffe8cc',hi:'#ff9a1f',lo:'#ff2b1d'},type:{brand:F('400',COND),body:F('700',COND)},enter:'slide',caps:true,track:.06,
+   back(g,W,H,t,p){const v=p.v|0;lin(g,W,H,p.a,p.b,.15+.08*v);
+    // brushed metal and rivets on every composition
+    g.fillStyle='rgba(255,170,90,.035)';for(let y=0;y<H;y+=Math.max(3,H/90))g.fillRect(0,y,W,1);g.fillStyle='rgba(0,0,0,.5)';for(const [x,y] of [[.04,.03],[.96,.03],[.04,.97],[.96,.97]]){g.beginPath();g.arc(W*x,H*y,W*.012,0,TAU);g.fill();}
+    if(v===0){const s=H*.05;g.save();g.globalAlpha=.9;for(const y of [H*.012,H*.94]){g.fillStyle=p.hi;g.fillRect(0,y,W,s);g.fillStyle='#0a0605';for(let x=-s*2+((t*30)%(s*2));x<W+s;x+=s*2){g.beginPath();g.moveTo(x,y+s);g.lineTo(x+s,y);g.lineTo(x+s*2,y);g.lineTo(x+s,y+s);g.fill();}}g.restore();}
+    else if(v===1){g.save();g.translate(W*.5,H*.62);g.rotate(t*.18);g.strokeStyle='rgba(255,154,31,.12)';g.lineWidth=W*.05;const R=W*.62;g.beginPath();g.arc(0,0,R,0,TAU);g.stroke();for(let i=0;i<14;i++){g.rotate(TAU/14);g.fillStyle='rgba(255,154,31,.12)';g.fillRect(R-W*.02,-W*.04,W*.12,W*.08);}g.restore();}
+    else if(v===2){const n=11,bw=W/n;for(let i=0;i<n;i++){const h=H*(.1+.55*Math.abs(Math.sin(t*1.6+i*.9)))*(.5+.5*hash(i,61));const q=g.createLinearGradient(0,H,0,H-h);q.addColorStop(0,'rgba(255,43,29,.34)');q.addColorStop(1,'rgba(255,154,31,.04)');g.fillStyle=q;g.fillRect(i*bw+bw*.12,H-h,bw*.76,h);}}
+    else if(v===3){const a=Math.sin(t*.8)*.5;g.save();g.translate(W*.5,-H*.05);g.rotate(a);const q=g.createLinearGradient(0,0,0,H*1.2);q.addColorStop(0,'rgba(255,60,30,.5)');q.addColorStop(1,'rgba(255,60,30,0)');g.fillStyle=q;g.beginPath();g.moveTo(-W*.04,0);g.lineTo(W*.04,0);g.lineTo(W*.42,H*1.2);g.lineTo(-W*.42,H*1.2);g.fill();g.restore();}
+    else if(v===4){for(let i=0;i<46;i++){const sp=.25+hash(i,62)*.8,u=((t*sp+hash(i,63))%1),x=W*(.1+.8*hash(i,64))+Math.sin(t*2+i)*W*.02,y=H*(.1+u*.9);g.fillStyle='rgba(255,'+Math.round(120+hash(i,65)*110)+',40,'+(1-u)*.9+')';g.fillRect(x,y,W*.006,W*.016+u*W*.02);}rad(g,W,H*.4,W*.5,H*.1,'rgba(255,60,20,.18)','rgba(0,0,0,0)');}
+    else{g.strokeStyle='rgba(255,154,31,.14)';g.lineWidth=1;const s=W/12;for(let x=0;x<=W;x+=s){g.beginPath();g.moveTo(x,0);g.lineTo(x,H);g.stroke();}for(let y=0;y<=H;y+=s){g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke();}g.fillStyle='rgba(255,154,31,.5)';g.font='700 '+Math.round(W*.032)+'px '+MONO;for(let i=0;i<5;i++){const y=((t*.12+i/5)%1)*H;g.fillText((12+i*7)+'.'+(i*3)+' CM',W*.03,y);g.fillRect(W*.2,y-W*.008,W*(.1+.12*hash(i,66)),2);}}
+    const sweep=((t*.28)%1.5-.25)*W;const q=g.createLinearGradient(sweep-W*.1,0,sweep+W*.1,0);q.addColorStop(0,'rgba(255,154,31,0)');q.addColorStop(.5,'rgba(255,154,31,.07)');q.addColorStop(1,'rgba(255,154,31,0)');g.fillStyle=q;g.fillRect(0,0,W,H);},
+   motif(g,x,y,r,t,p){const v=p.v|0,pulse=.6+.4*Math.sin(t*3+v);
+    // the HARDWIRED mark: a hex nut with a live cable plugged through it
+    g.save();g.translate(x,y);g.lineJoin='miter';for(let k=2;k>=0;k--){g.strokeStyle=k?p.lo:p.hi;g.globalAlpha=k?.18*pulse:1;g.lineWidth=r*(k?.2+k*.06:.1);g.beginPath();for(let i=0;i<6;i++){const a=i/6*TAU+Math.PI/6+(v%2?t*.25:0),rr2=r*.92;g.lineTo(Math.cos(a)*rr2,Math.sin(a)*rr2);}g.closePath();g.stroke();}
+    g.globalAlpha=1;g.fillStyle='rgba(8,5,4,.9)';g.beginPath();g.arc(0,0,r*.5,0,TAU);g.fill();g.strokeStyle=p.ink;g.lineWidth=r*.05;g.beginPath();g.arc(0,0,r*.5,0,TAU);g.stroke();
+    g.strokeStyle=p.hi;g.lineWidth=r*.09;g.lineCap='round';g.lineJoin='round';g.beginPath();g.moveTo(-r*.18,-r*.38);g.lineTo(r*.1,-r*.04);g.lineTo(-r*.1,r*.06);g.lineTo(r*.18,r*.38);g.stroke();
+    g.strokeStyle=p.lo;g.lineWidth=r*.035;const a=(t*.9)%1;g.beginPath();g.moveTo(-r*.18,-r*.38);g.lineTo(r*.1,-r*.04);g.lineTo(-r*.1,r*.06);g.lineTo(r*.18,r*.38);g.setLineDash([r*.12,r*.5]);g.lineDashOffset=-a*r*.62;g.stroke();g.setLineDash([]);
+    // two bolts at the corners of the mark turn slowly
+    for(const s of [-1,1]){g.save();g.translate(s*r*1.15,r*.7);g.rotate(t*.7*s);g.strokeStyle=p.ink;g.lineWidth=r*.04;g.beginPath();for(let i=0;i<6;i++){const q=i/6*TAU;g.lineTo(Math.cos(q)*r*.14,Math.sin(q)*r*.14);}g.closePath();g.stroke();g.restore();}
+    g.restore();}},
+  // PLUG & PLAY: pink, purple and electric blue, neon italic type, a heart-shaped socket with a plug.
+  plugplay:{pal:{a:'#0d0319',b:'#3b0b63',ink:'#fff0fb',hi:'#ff4fcf',lo:'#35c8ff'},type:{brand:F('italic 700',ROUND),body:F('italic 700',ROUND)},enter:'pop',caps:true,
+   back(g,W,H,t,p){const v=p.v|0;lin(g,W,H,p.b,p.a,v%2?.5:-.35);
+    if(v===0){for(let k=0;k<3;k++){g.strokeStyle=k===1?'rgba(53,200,255,.32)':'rgba(255,79,207,.30)';g.lineWidth=W*.012;g.beginPath();for(let x=0;x<=W;x+=W/40){const y=H*(.72+k*.07)+Math.sin(x/W*6+t*(1+k*.5)+k)*H*.04;x?g.lineTo(x,y):g.moveTo(x,y);}g.stroke();}}
+    else if(v===1){for(let i=0;i<22;i++){const s=W*(.03+hash(i,71)*.07),x=hash(i,72)*W+Math.sin(t*.7+i)*W*.04,y=H-((t*(14+hash(i,73)*22)+hash(i,74)*H*1.3)%(H*1.3))+s;const c=i%2?'255,79,207':'53,200,255',q=g.createRadialGradient(x,y,0,x,y,s);q.addColorStop(0,'rgba('+c+',.4)');q.addColorStop(1,'rgba('+c+',0)');g.fillStyle=q;g.beginPath();g.arc(x,y,s,0,TAU);g.fill();}}
+    else if(v===2){const hy=H*.58;g.strokeStyle='rgba(255,79,207,.45)';g.lineWidth=1.5;for(let i=-10;i<=10;i++){g.beginPath();g.moveTo(W*.5,hy);g.lineTo(W*.5+i*W*.2,H);g.stroke();}for(let k=0;k<8;k++){const u=((k/8+t*.2)%1),y=hy+(H-hy)*u*u;g.globalAlpha=.2+u*.5;g.strokeStyle=k%2?'rgba(53,200,255,.8)':'rgba(255,79,207,.8)';g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke();}g.globalAlpha=1;const sun=g.createLinearGradient(0,hy-H*.2,0,hy);sun.addColorStop(0,'rgba(255,79,207,.0)');sun.addColorStop(1,'rgba(255,79,207,.35)');g.fillStyle=sun;g.fillRect(0,hy-H*.2,W,H*.2);}
+    else if(v===3){const n=14,bw=W/n;for(let i=0;i<n;i++){const h=H*(.08+.4*Math.abs(Math.sin(t*2.2+i*.7))*(.5+.5*hash(i,75)));g.fillStyle=i%2?'rgba(53,200,255,.30)':'rgba(255,79,207,.30)';g.fillRect(i*bw+bw*.15,H-h,bw*.7,h);g.fillStyle=i%2?'rgba(53,200,255,.8)':'rgba(255,79,207,.8)';g.fillRect(i*bw+bw*.15,H-h-H*.012,bw*.7,H*.01);}}
+    else if(v===4){g.save();g.translate(W*.5,H*1.02);for(let i=-5;i<=5;i++){const a=-Math.PI/2+i*.17+Math.sin(t*.9+i)*.07;g.strokeStyle=i%2?'rgba(53,200,255,.38)':'rgba(255,79,207,.38)';g.lineWidth=W*.012;g.beginPath();g.moveTo(0,0);g.lineTo(Math.cos(a)*H*1.5,Math.sin(a)*H*1.5);g.stroke();}g.restore();}
+    else{const pts=[];for(let i=0;i<13;i++)pts.push([hash(i,76)*W+Math.sin(t*.5+i)*W*.03,hash(i,77)*H+Math.cos(t*.4+i*1.3)*H*.02]);g.lineWidth=1.3;for(let i=0;i<pts.length;i++)for(let j=i+1;j<pts.length;j++){const d=Math.hypot(pts[i][0]-pts[j][0],pts[i][1]-pts[j][1]);if(d<W*.42){g.strokeStyle='rgba(255,79,207,'+(.4*(1-d/(W*.42)))+')';g.beginPath();g.moveTo(...pts[i]);g.lineTo(...pts[j]);g.stroke();}}for(const [x,y] of pts){g.fillStyle='rgba(53,200,255,.8)';g.beginPath();g.arc(x,y,W*.008,0,TAU);g.fill();}}
+    const f=hash(Math.floor(t*9),78)>.93?.5:1;g.globalAlpha=f;g.strokeStyle=p.hi;g.lineWidth=Math.max(2,W*.006);const m=W*.03;g.strokeRect(m,m,W-m*2,H-m*2);g.strokeStyle=p.lo;g.globalAlpha=.6*f;g.strokeRect(m*1.6,m*1.6,W-m*3.2,H-m*3.2);g.globalAlpha=1;},
+   motif(g,x,y,r,t,p){const v=p.v|0,beat=1+.07*Math.pow(Math.max(0,Math.sin(t*3.6)),4);
+    // the PLUG & PLAY mark: a heart-shaped socket with a plug about to connect
+    g.save();g.translate(x,y);const heart=(s)=>{g.beginPath();g.moveTo(0,s*.7);g.bezierCurveTo(-s*1.25,-s*.1,-s*.7,-s*.95,0,-s*.38);g.bezierCurveTo(s*.7,-s*.95,s*1.25,-s*.1,0,s*.7);g.closePath();};
+    for(let k=2;k>=0;k--){g.strokeStyle=k?p.lo:p.hi;g.globalAlpha=k?.16:1;g.lineWidth=r*(k?.22+k*.05:.1);heart(r*.78*beat);g.stroke();}g.globalAlpha=1;
+    const gap=r*.28*(1-ease(((t*.5+v*.17)%1)*1.6)),py=-r*.98+gap;g.fillStyle='rgba(13,3,25,.9)';g.fillRect(-r*.26,py,r*.52,r*.4);g.strokeStyle=p.ink;g.lineWidth=r*.05;g.strokeRect(-r*.26,py,r*.52,r*.4);
+    g.fillStyle=p.ink;g.fillRect(-r*.16,py+r*.4,r*.08,r*.2);g.fillRect(r*.08,py+r*.4,r*.08,r*.2);
+    g.strokeStyle=p.lo;g.lineWidth=r*.05;g.lineCap='round';g.beginPath();g.moveTo(0,py);g.bezierCurveTo(0,py-r*.4,r*.5,py-r*.2,r*.55,py-r*.6);g.stroke();
+    if(gap<r*.04){g.fillStyle='rgba(255,79,207,.45)';g.beginPath();g.arc(0,-r*.55,r*.45*(1+.2*Math.sin(t*14)),0,TAU);g.fill();}
+    g.restore();}},
   news:{pal:{a:'#050c18',b:'#123a63',ink:'#f2f6fb',hi:'#ffcf4a',lo:'#7fc6ff'},type:{brand:F('700','"Helvetica Neue",Arial,sans-serif'),body:F('400','"Helvetica Neue",Arial,sans-serif')},enter:'slide',
    back(g,W,H,t,p){lin(g,W,H,p.a,p.b,.2+.1*Math.sin(t*.3));g.save();g.globalAlpha=.08;g.strokeStyle=p.lo;g.lineWidth=W*.04;for(let i=-2;i<10;i++){const x=((t*30+i*W*.26)%(W*1.6))-W*.3;g.beginPath();g.moveTo(x,H);g.lineTo(x+H*.5,0);g.stroke();}g.restore();const x=((t*.2)%1.6-.3)*W;const q=g.createLinearGradient(x-W*.2,0,x+W*.2,0);q.addColorStop(0,'rgba(127,198,255,0)');q.addColorStop(.5,'rgba(127,198,255,.12)');q.addColorStop(1,'rgba(127,198,255,0)');g.fillStyle=q;g.fillRect(0,0,W,H);},
    motif(g,x,y,r,t,p){g.strokeStyle='rgba(127,198,255,.5)';g.lineWidth=r*.03;g.beginPath();g.arc(x,y,r*.8,0,TAU);g.stroke();for(const k of [.3,.62]){g.beginPath();g.ellipse(x,y,r*.8*k,r*.8,0,0,TAU);g.stroke();g.beginPath();g.ellipse(x,y,r*.8,r*.8*k,0,0,TAU);g.stroke();}g.save();g.translate(x,y);g.rotate(t*.6);g.strokeStyle=p.hi;g.lineWidth=r*.045;g.beginPath();g.ellipse(0,0,r,r*.36,0,0,TAU);g.stroke();g.fillStyle=p.hi;g.beginPath();g.arc(r,0,r*.09,0,TAU);g.fill();g.restore();}},
@@ -114,20 +154,55 @@
     i: the line showing, p: 0..1 how far through that line the voice (or the reading clock) is}. Tall canvases put the motif on top and the words below;
     wide ones put the words on the left and the motif on the right. */
  function paint(g,W,H,slide,st){
-  const L=LOOKS[slide.look]||LOOKS.news,P=L.pal,tall=H>W*1.05,u=Math.min(W,H*(tall?.7:1.3))/100,t=st.t,T=st.slideT;
+  const L=LOOKS[slide.look]||LOOKS.news,P=slide.variant!=null?{...L.pal,v:slide.variant}:L.pal,tall=H>W*1.05,u=Math.min(W,H*(tall?.7:1.3))/100,t=st.t,T=st.slideT;
   const lay=tall?{x:W*.08,w:W*.84,mx:W*.5,my:H*.215,mr:Math.min(W*.27,H*.15),top:H*.42,bottom:H*.93,align:'center'}:{x:W*(slide.look==='district'?.075:.05),w:W*.56,mx:W*.81,my:H*.5,mr:Math.min(W*.15,H*.3),top:H*.16,bottom:H*.9,align:'left'};
   g.save();g.textBaseline='alphabetic';g.textAlign='left';g.globalAlpha=1;g.lineCap='butt';g.lineJoin='miter';
-  L.back(g,W,H,t,P);
+  const art=slide.art&&artFrame(slide,st);
+  if(art)posterSlide(g,W,H,L,P,slide,st,art,u);
+  else{L.back(g,W,H,t,P);
   if(slide.kind==='board')boardSlide(g,W,H,L,slide,st,u,tall);
   else{
    g.save();const mIn=slide.kind==='notice'?ease(T/.8):back(T/.6);g.translate(lay.mx,lay.my);g.scale(mIn,mIn);g.translate(-lay.mx,-lay.my);g.globalAlpha=clamp(T/.3);L.motif(g,lay.mx,lay.my,lay.mr,t,P);g.restore();g.globalAlpha=1;
    if(slide.kind==='brand')brandSlide(g,L,slide,st,u,lay,tall);else scriptSlide(g,W,H,L,slide,st,u,lay,tall);
-  }
+  }}
   // the screen itself: fine scan lines, a soft dark edge, and the cut between slides (a bright bar wipes the new picture in)
   g.globalAlpha=1;g.fillStyle=L===LOOKS.health?'rgba(12,58,58,.05)':'rgba(255,255,255,.035)';for(let y=(t*18)%4;y<H;y+=4)g.fillRect(0,y,W,1);
   const v=g.createRadialGradient(W/2,H/2,Math.min(W,H)*.45,W/2,H/2,Math.max(W,H)*.75);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,.42)');g.fillStyle=v;g.fillRect(0,0,W,H);
   if(T<.42){const k=ease(T/.42);g.fillStyle='#04060a';if(tall){g.fillRect(0,k*H,W,H);g.fillStyle=P.hi;g.fillRect(0,k*H-u*.8,W,u*1.6);}else{g.fillRect(k*W,0,W,H);g.fillStyle=P.hi;g.fillRect(k*W-u*.8,0,u*1.6,H);}}
   g.restore();
+ }
+ // ---------------------------------------------------------------- the clubs' poster art (flat 2D images; no 3D dancers on any screen)
+ /* A slide with art (Hardwired and Plug & Play) shows its picture for where the voice is: a long ad's three pictures take over at their cues and crossfade.
+    Pictures load only when a screen first needs them and at most ART_KEEP stay decoded (the least recently shown are let go). Until a picture has loaded,
+    or if it cannot (local development without the private assets), the screen draws the venue's own animated look instead. */
+ const ART_KEEP=10,artCache=new Map();
+ function artImage(src){let e=artCache.get(src);
+  if(e){artCache.delete(src);artCache.set(src,e);return e.ok?e.img:null;}
+  if(typeof Image==='undefined')return null;
+  const img=new Image();e={img,ok:false};img.decoding='async';img.onload=()=>{e.ok=true;};img.onerror=()=>{e.failed=true;};img.src=src;artCache.set(src,e);
+  while(artCache.size>ART_KEEP){const [k,v]=artCache.entries().next().value;if(v.img){v.img.onload=v.img.onerror=null;v.img.src='';}artCache.delete(k);}
+  return null;}
+ // which picture, and the one before it while the cut is still fading in
+ function artFrame(slide,st){const list=slide.art,p=clamp(st.p||0);let k=0;for(let i=0;i<list.length;i++)if(p>=list[i].from)k=i;
+  const img=artImage(list[k].src);if(list[k+1])artImage(list[k+1].src);   // the next picture of a long ad loads before its cue
+  if(!img){for(let j=k-1;j>=0;j--){const prev=artImage(list[j].src);if(prev)return {img:prev,k:j,fade:1,prev:null};}return null;}
+  const fade=k?clamp((p-list[k].from)/.045):1,prev=k&&fade<1?artImage(list[k-1].src):null;return {img,k,fade,prev};}
+ function posterSlide(g,W,H,L,P,slide,st,art,u){
+  const t=st.t,T=st.slideT,hw=slide.look==='hardwired';
+  // a slow push-in over the slide, a little different for each composition
+  const z=1+.04*ease(T/14),dy=((P.v|0)%2?-1:1)*H*.008*ease(T/14);
+  const draw=(img,a)=>{if(!img||a<=0)return;g.globalAlpha=a;const s=Math.max(W/img.width,H/img.height)*z,w=img.width*s,h=img.height*s;g.drawImage(img,(W-w)/2,(H-h)/2+dy,w,h);};
+  g.fillStyle='#000';g.fillRect(0,0,W,H);draw(art.prev,1);draw(art.img,art.prev?ease(art.fade):1);g.globalAlpha=1;
+  // the venue's light: Hardwired a warm sweep and the odd power dip; Plug & Play a holographic sheen and the odd glitch line
+  const sw=((t*.22+(P.v|0)*.17)%1.6-.3)*W,q=g.createLinearGradient(sw-W*.18,0,sw+W*.18,H*.4);q.addColorStop(0,'rgba(255,255,255,0)');q.addColorStop(.5,hw?'rgba(255,170,80,.09)':'rgba(190,140,255,.11)');q.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=q;g.fillRect(0,0,W,H);
+  const blip=hash(Math.floor(t*7),hw?91:92);
+  if(hw&&blip>.965){g.fillStyle='rgba(0,0,0,.22)';g.fillRect(0,0,W,H);}
+  if(!hw&&blip>.94){const y=hash(Math.floor(t*7),93)*H*.75,h=H*(.01+.03*hash(Math.floor(t*7),94));g.drawImage(g.canvas,0,y,W,h,(hash(Math.floor(t*7),95)-.5)*W*.05,y,W,h);g.fillStyle='rgba(53,200,255,.12)';g.fillRect(0,y,W,h);}
+  // the spoken words, lit as they are said, in a band above the poster's footer
+  const line=slide.lines[st.i]||slide.lines[0];if(!line?.text)return;
+  const top=H*.765,bottom=H*.885,f=fit(g,line.text,L.type.body,W*.86,u*5.2,u*2.6,3,bottom-top-u*2),lh=f.px*1.18,h=lh*f.lines.length;
+  const bq=g.createLinearGradient(0,top-u*3,0,bottom);bq.addColorStop(0,'rgba(0,0,0,0)');bq.addColorStop(.3,'rgba(0,0,0,.62)');bq.addColorStop(1,'rgba(0,0,0,.7)');g.fillStyle=bq;g.fillRect(0,top-u*3,W,bottom-top+u*3);
+  g.globalAlpha=clamp(T/.4);g.font=L.type.body(f.px);words(g,f.lines,W*.07,top+(bottom-top-h)/2+f.px*.92,lh,count(line.text)*clamp((st.p||0)*1.1)+.6,P.ink,'rgba(255,255,255,.38)','center',W*.86);g.globalAlpha=1;
  }
  function label(g,L,text,x,y,u,align,width){if(!text)return 0;g.font='700 '+Math.round(u*3.5)+'px '+MONO;const w=g.measureText(text).width+u*3,bx=align==='center'?x+(width-w)/2:x;g.fillStyle=L.pal.hi;g.fillRect(bx,y-u*3.6,w,u*5);g.fillStyle=L===LOOKS.government||L===LOOKS.police?'#ffffff':L.pal.a;g.fillText(text,bx+u*1.5,y);return u*8;}
  // A brand and its tagline. The brand arrives in the look's own way; the tagline's words light up as the line is spoken.
@@ -231,11 +306,12 @@
  const FACES={n:Math.PI,s:0,e:-Math.PI/2,w:Math.PI/2};
 
  // ---------------------------------------------------------------- sound
- const ZONE_SOUND={oldtown:{hum:[100,'sawtooth',420],gain:1},port:{hum:[60,'sawtooth',300],gain:1.1},avenue:{hum:[120,'triangle',700],gain:.8},corporate:{hum:[180,'sine',900],gain:.55}};
+ const ZONE_SOUND={oldtown:{hum:[100,'sawtooth',420],gain:1},port:{hum:[60,'sawtooth',300],gain:1.1},avenue:{hum:[120,'triangle',700],gain:.8},corporate:{hum:[180,'sine',900],gain:.55},lowquay:{hum:[90,'triangle',520],gain:.8},highquay:{hum:[150,'sine',800],gain:.6}};
  // A short chime as a slide begins: [wave, [frequency, start, length]...] per look.
  const CHIMES={food:['triangle',[523,0,.12],[659,.09,.12],[784,.18,.22]],dating:['sine',[440,0,.35,880]],corporate:['sine',[392,0,.3],[587,.02,.4]],health:['sine',[880,0,.5]],housing:['triangle',[659,0,.28],[523,.26,.42]],
   transport:['square',[311,0,.14],[311,.2,.26]],tech:['square',[1200,0,.04],[700,.06,.04],[1500,.12,.05]],government:['sine',[330,0,.42],[247,.4,.6]],shipgear:['sine',[1320,0,.6]],police:['square',[660,0,.16],[495,.16,.16],[660,.32,.16]],
-  district:['sawtooth',[82,0,.4]],warflying:['sawtooth',[392,0,.1],[523,.1,.1],[659,.2,.1],[784,.3,.3]],cyber:['triangle',[990,0,.07],[1480,.07,.2]],news:['triangle',[740,0,.07],[740,.11,.07],[740,.22,.07],[988,.33,.3]],board:['sawtooth',[523,0,.09],[523,.11,.09],[784,.22,.35]]};
+  district:['sawtooth',[82,0,.4]],warflying:['sawtooth',[392,0,.1],[523,.1,.1],[659,.2,.1],[784,.3,.3]],cyber:['triangle',[990,0,.07],[1480,.07,.2]],news:['triangle',[740,0,.07],[740,.11,.07],[740,.22,.07],[988,.33,.3]],board:['sawtooth',[523,0,.09],[523,.11,.09],[784,.22,.35]],
+  hardwired:['sawtooth',[55,0,.28,41],[110,.06,.18],[165,.24,.3]],plugplay:['sine',[659,0,.12],[880,.1,.12],[1175,.2,.12],[1568,.3,.34]]};
  const VOICE_RANGE={wall:38,kiosk:20,mount:20,panel:12},HUM_RANGE={wall:16,kiosk:8,mount:8,panel:5};
  /* THE VOICES (the owner, 6 Dec 2026): out on the street one board is always heard, sometimes two, quieter the further away. voices[0] and voices[1] are two
  channels; a channel's .feed is the feed talking on it. VOICE_FLOOR is the level of the nearest board however far (nothing is silent while you are out in the city,
@@ -265,12 +341,17 @@
  /* Is this a moment to keep quiet? No player position (sound off, a pod, VR), not out on the street, standing in a checkpoint lane, a conversation, a menu,
     or the radio's Relay talking. Returns 0 (silent) .. 1. */
  function loudness(me,quarter){
-  if(!me||!(me.area==='neochinatown'||me.area==='alley'))return 0;
+  // NeoChinatown's streets (and its alleys), Low Quay's city and High Quay: nowhere else (the NULL nightclub, the Corporate District, the Temple and every station stay quiet)
+  const quay=quarter==='lowquay'?'low-quay-city':quarter==='highquay'?'high-quay-tech':null;
+  if(!me||!(quay?me.area===quay:(me.area==='neochinatown'||me.area==='alley')))return 0;
   if(typeof mode!=='undefined'&&mode!=='walking'&&mode!=='road-taxi')return 0;
   if(typeof speech!=='undefined'&&speech)return 0;
   if(root.VoidRelayRadio?.speaking)return 0;
-  if(quarter&&root.VoidQuarters?.laneAt({x:me.x,z:me.z},quarter))return 0;
-  return clamp(me.city==null?1:me.city);
+  // a conversation (an NPC's talk window) silences the screens; players' voice chat turns them well down so friends stay clear
+  if(root.VoidConversationUI?.isOpen)return 0;
+  const voip=root.VoidAudio?.voiceStatus?.active||root.VoidVoice?.speaking?.length||root.VoidVoice?.talking?.35:1;
+  if(quarter&&!quay&&root.VoidQuarters?.laneAt({x:me.x,z:me.z},quarter))return 0;
+  return clamp(me.city==null?1:me.city)*voip;
  }
 
  // ---------------------------------------------------------------- feeds
@@ -316,7 +397,7 @@
     dropped(name,pos), mat(key,hex,opts), glowMat(key,hex,level), textures, owned}. Returns {wall(w,p,ry), kiosk(p,ry), mount(p,ry) (a street-level screen flat on a wall), extras(), tick(dt), dispose(), ...}.
     wall() and kiosk() return false where no screen may stand (the location table), so the caller leaves the wall bare. */
  function street(env){
-  const {B,scene,quality,quarter}=env,tier=TIER[quality]||TIER.medium,feeds=new Map(),counts={},spots=[];let drawTimer=0,audioTimer=0,turn=0,clock=0,disposed=false,lead=null,secondOn=false,walkT=0,stillT=0,prevX=null,prevZ=null,prevT=0;
+  const {B,scene,quality,quarter}=env,tier=TIER[quality]||TIER.medium,feeds=new Map(),counts={},spots=[];let lastLoud=0,lastRank=0,lastSecond=null,drawTimer=0,audioTimer=0,turn=0,clock=0,disposed=false,lead=null,secondOn=false,walkT=0,stillT=0,prevX=null,prevZ=null,prevT=0;
   const caseM=env.mat('adscreen-case','#0c0d11',{rough:.42,metal:.85}),trimM=env.mat('adscreen-trim','#2a2d33',{rough:.35,metal:.9}),lampM=env.glowMat('adscreen-lamp','#dfe9ff',.9),ledM=env.glowMat('adscreen-led','#ff2b2b',1.2);
   const glows={oldtown:env.glowMat('adscreen-glow-oldtown','#ff3fb4',1),port:env.glowMat('adscreen-glow-port','#ffb347',1),avenue:env.glowMat('adscreen-glow-avenue','#38e8ff',1),corporate:env.glowMat('adscreen-glow-corporate','#e8f0ff',.8)};
   const surface=(s,zone)=>s==='case'?caseM:s==='trim'?trimM:s==='lamp'?lampM:s==='led'?ledM:glows[zone]||glows.avenue;
@@ -330,7 +411,7 @@
    paint(f.texture.getContext(),f.res[0],f.res[1],f.slide,{t:clock+f.offset,slideT:f.slideT,i:f.i,p:clamp(p),lineT:f.lineT});f.texture.update();f.frames=(f.frames||0)+1;}
   function make(kind,w,h,p,ry){
    // no screen where the location table allows none, nor in or against a checkpoint (the gatehouses stand where some old posters were; a checkpoint is a quiet place)
-   const zone=D.zoneAt(quarter,p[0],p[2]);if(!D.allowed(quarter,p[0],p[2],root.VoidQuarters?.GATES||[])||env.dropped('adscreen',p))return false;
+   const zone=D.zoneAt(quarter,p[0],p[2]);if(!D.allowed(quarter,p[0],p[2],D.QUAYS.includes(quarter)?[]:root.VoidQuarters?.GATES||[])||env.dropped('adscreen',p))return false;
    const f=feedFor(zone);
    for(const [name,size,off,s] of housing(kind,w,h)){const m=env.box('adscreen-'+name,size,place(p,ry,off),surface(s,zone));m.rotation.y=ry;}
    const pic=B.MeshBuilder.CreatePlane('adscreen',{width:w,height:h,sideOrientation:B.Mesh.FRONTSIDE},scene);env.add(pic,f.material,p,true);pic.rotation.y=ry;
@@ -338,7 +419,7 @@
   }
   const wall=(w,p,ry)=>make('wall',w,w*1.5,p,ry),kiosk=(p,ry)=>make('kiosk',1.6,2.4,p,ry),mount=(p,ry)=>make('mount',D.MOUNT.w,D.MOUNT.h,p,ry);
   // the hand-placed screens of this quarter (ad-screens-data.js PLACES)
-  function extras(){for(const e of D.PLACES){if(e.quarter!==quarter)continue;const ry=FACES[e.faces]??0;if(e.kind==='kiosk'){kiosk(e.at,ry);continue;}const w=e.w||6,h=w*1.5;if(!wall(w,e.at,ry))continue;
+  function extras(){for(const e of D.PLACES){if(e.quarter!==quarter)continue;const ry=FACES[e.faces]??0;if(e.kind==='kiosk'){kiosk(e.at,ry);continue;}if(e.kind==='mount'){mount(e.at,ry);continue;}const w=e.w||6,h=w*1.5;if(!wall(w,e.at,ry))continue;
    // posts: true stands the screen on two steel legs with a brace and a footing each (where there is no wall behind it to carry it)
    if(e.posts){const bottom=e.at[1]-h/2,t=Math.max(.3,w*.07);for(const s of [-1,1]){const leg=env.box('adscreen-leg',[t,bottom+h*.5,t],place([e.at[0],(bottom+h*.5)/2,e.at[2]],ry,[s*w*.3,0,t*1.6]),trimM);leg.rotation.y=ry;const foot=env.box('adscreen-footing',[t*2.6,.3,t*2.6],place([e.at[0],.15,e.at[2]],ry,[s*w*.3,0,t*1.6]),caseM);foot.rotation.y=ry;}
     for(const y of [bottom*.45,bottom*.9]){const brace=env.box('adscreen-brace',[w*.6,t*.5,t*.5],place([e.at[0],y,e.at[2]],ry,[0,0,t*1.6]),trimM);brace.rotation.y=ry;}}}}
@@ -346,7 +427,7 @@
   function seen(s,cam,fx,fz){const dx=s.x-cam.x,dz=s.z-cam.z,d=Math.hypot(dx,dz);if(d>DRAW_RANGE[s.kind])return false;if(-(dx*s.nx+dz*s.nz)<-.5)return false;return d<6||(dx*fx+dz*fz)/d>-.25;}
   function tick(dt){
    if(disposed||!feeds.size)return;clock+=dt;
-   const me=root.VoidMusicArea&&performance.now()-root.VoidMusicArea.at<2000?root.VoidMusicArea:null,loud=loudness(me,quarter),au=ensureAudio();
+   const me=root.VoidMusicArea&&performance.now()-root.VoidMusicArea.at<2000?root.VoidMusicArea:null,loud=loudness(me,quarter),au=ensureAudio();lastLoud=loud;
    // who is heard: the board nearest you leads and its feed speaks; now and then the next nearest joins it. Nearer is louder; far away is quiet but never silent.
    audioTimer-=dt;
    if(audioTimer<=0){audioTimer=.1;const near=[],bests=new Map();
@@ -363,11 +444,11 @@
     const rank=[...bests.values()].sort((a,b)=>b.heard-a.heard||a.dist-b.dist),V=audio.voices;
     lead=loud>0&&rank[0]?rank[0]:null;const nearOne=!!lead&&lead.dist<NEAR_M&&lead.level>0;
     if(walkT>=WALK_ON)secondOn=true;else if(stillT>=WALK_OFF)secondOn=false;
-    const second=loud>0&&secondOn&&!nearOne&&rank[1]?rank[1]:null;
+    const second=loud>0&&secondOn&&!nearOne&&rank[1]?rank[1]:null;lastRank=rank.length;lastSecond=second;
     for(const f of feeds.values())f.allow=lead&&lead.feed===f?[V[0],V[1]]:second&&second.feed===f?[V[1],V[0]]:null;
     if(au){
      // a channel's level follows the board talking on it (or the leader while it is between lines): nearer is louder
-     V.forEach((v,i)=>{const sp=v.feed?bests.get(v.feed):i===0?lead:null,off=i===1&&!(second&&(!v.feed||second.feed===v.feed)),target=sp&&loud>0&&!off?Math.min(1,sp.heard*1.5)*loud:0;v.level=target;v.gain.gain.setTargetAtTime(target,au.ctx.currentTime,.12);if(sp){v.x=sp.x;v.z=sp.z;v.panTo=sp.pan;if(v.pan)v.pan.pan.setTargetAtTime(sp.pan,au.ctx.currentTime,.1);}});
+     V.forEach((v,i)=>{const sp=v.feed?bests.get(v.feed):i===0?lead:null,off=i===1&&!(second&&(!v.feed||second.feed===v.feed)),target=sp&&loud>0&&!off?Math.min(1,sp.heard*1.5)*loud*(v.feed?.slide?.gain??1):0;v.level=target;v.gain.gain.setTargetAtTime(target,au.ctx.currentTime,.12);if(sp){v.x=sp.x;v.z=sp.z;v.panTo=sp.pan;if(v.pan)v.pan.pan.setTargetAtTime(sp.pan,au.ctx.currentTime,.1);}});
      if(loud<=0)for(const v of V)if(v.feed)stopClip(v.feed);
      {const v=V[1];if(v&&v.feed&&(!second||second.feed!==v.feed)&&v.gain.gain.value<.015)stopClip(v.feed);}
      // the nearest two screens hum
@@ -389,12 +470,29 @@
    if(!list.length){drawTimer=.2;return;}drawTimer=Math.max(1/tier.paints,1/tier.fps/list.length);paintFeed(list[turn++%list.length]);
   }
   function dispose(){disposed=true;for(const f of feeds.values())stopClip(f);for(const h of audio.hums){if(!h)continue;try{h.gain.gain.value=0;for(const o of h.nodes)o.stop();h.gain.disconnect();h.pan?.disconnect();}catch{}}audio.hums=[];for(const v of audio.voices)try{v.gain.gain.value=0;v.feed=null;}catch{}feeds.clear();spots.length=0;lead=null;if(api.current===handle)api.current=null;}
-  const handle={wall,kiosk,mount,extras,tick,dispose,quarter,get feeds(){return [...feeds.values()];},get spots(){return spots;},get lead(){return lead;},
+  const handle={wall,kiosk,mount,extras,tick,dispose,quarter,get feeds(){return [...feeds.values()];},get spots(){return spots;},get lead(){return lead;},get walk(){return {walkT,stillT,secondOn,loud:lastLoud,ranked:lastRank,second:lastSecond?.feed?.id||null,lead:lead?.feed?.id||null,channels:audio.voices.map(v=>v.feed?.id||null)};},
    // for tests: move a feed on by one slide, or to the first slide of a kind / id
    skip(id,want){const f=feeds.get(id);if(!f)return null;for(let n=0;n<400;n++){stopClip(f);nextSlide(f);if(!f.slide)return null;if(!want||f.slide.kind===want||f.slide.cat===want||f.slide.id===want)break;}f.i=-1;f.lineT=0;f.dur=0;return f.slide;},
    paintAll(){for(const f of feeds.values())paintFeed(f);}};
   api.current=handle;return handle;
  }
- const api={LOOKS,CHIMES,ZONE_SOUND,TIER,VOICE_RANGE,HUM_RANGE,paint,housing,place,axes,FACES,street,loudness,audio,current:null,fit,wrap};
+ /* quay(c): the hand-placed screens of a scene that is not a NeoChinatown quarter (Low Quay, High Quay). c: {B, scene, parent, quality, quarter}.
+    Builds an env for street() whose parts hang under the scene's parent (PLACES are in its coordinates), merges the housing per material once the
+    screens are up (each picture keeps its own feed material), and returns the street handle; the scene calls tick(dt) and dispose(). */
+ function quay({B,scene,parent,quality,quarter}){
+  const mats={},parts=new Map(),textures=[],owned=[];
+  const mat=(key,hex,o={})=>mats[key]||(mats[key]=(()=>{const m=new B.StandardMaterial('adq-'+key,scene);m.diffuseColor=B.Color3.FromHexString(hex);m.specularColor=B.Color3.White().scale((o.metal??0)*.35);m.specularPower=Math.round(16+(1-(o.rough??.5))*90);owned.push(m);return m;})());
+  const glowMat=(key,hex,k=1)=>mats[key]||(mats[key]=(()=>{const m=new B.StandardMaterial('adq-'+key,scene);m.diffuseColor=B.Color3.Black();m.specularColor=B.Color3.Black();m.emissiveColor=B.Color3.FromHexString(hex).scale(k);m.disableLighting=true;owned.push(m);return m;})());
+  const add=(mesh,m,p,merge=true)=>{mesh.material=m;mesh.position.set(...p);mesh.parent=parent;mesh.isPickable=false;if(merge){if(!parts.has(m))parts.set(m,[]);parts.get(m).push(mesh);}return mesh;};
+  const box=(name,size,p,m,merge=true)=>add(B.MeshBuilder.CreateBox(name,{width:size[0],height:size[1],depth:size[2]},scene),m,p,merge);
+  const h=street({B,scene,quality,quarter,box,add,dropped:()=>false,mat,glowMat,textures,owned});
+  h.extras();
+  // the quays' streets are darker than NeoChinatown's: their posters are lit a little brighter so they still read from across the walk
+  for(const f of h.feeds)if(f.texture)f.texture.level=1.25;
+  const merged=[];for(const [m,list] of parts){if(list.length<2){merged.push(...list);continue;}const one=B.Mesh.MergeMeshes(list,true,true);if(one){one.name='adscreen-'+m.name;one.isPickable=false;one.parent=parent;one.freezeWorldMatrix();merged.push(one);}}
+  const dispose=h.dispose;
+  return Object.assign(h,{meshes:merged,dispose(){dispose.call(h);for(const m of merged)m.dispose();for(const t of textures)t.dispose();for(const m of owned)m.dispose();}});
+ }
+ const api={LOOKS,CHIMES,ZONE_SOUND,TIER,VOICE_RANGE,HUM_RANGE,paint,housing,place,axes,FACES,street,quay,loudness,audio,current:null,fit,wrap,artCache};
  root.VoidAdScreens=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

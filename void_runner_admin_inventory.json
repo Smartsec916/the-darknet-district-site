@@ -78253,7 +78253,7 @@
       "spawn"
     ]
   },
-  "revision": "b41e417a5c114fb9",
+  "revision": "3074f85f503b8b89",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -91241,73 +91241,73 @@
     },
     {
       "source": "void-runner/ad-screens-data.js",
-      "line": 42,
+      "line": 46,
       "text": "{id:'cyber-chromedaddy',cat:'cyber',brand:\"ChromeDaddy\",line:\"Be the man your warranty says you are.\"},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/ad-screens-data.js",
-      "line": 91,
+      "line": 95,
       "text": "{id:'government-4',cat:'government',line:\"See something? Say something. Earn 5 credits per reported neighbor.\"},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/ad-screens-data.js",
-      "line": 213,
+      "line": 374,
       "text": "const SAY=[[/™/g,''],[/\\s+—\\s+/g,'. '],[/TOFU\\.EXE/g,'Tofu dot E X E'],[/Divorce\\.exe/g,'Divorce dot E X E'],[/CyberEyes 4K/g,'Cyber Eyes four K'],[/#1/g,'number one'],[/ImmortaLife/g,'Immortal Life'],",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/ad-screens-data.js",
-      "line": 215,
+      "line": 376,
       "text": "function speakText(text){let s=String(text);for(const [a,b] of SAY)s=s.replace(a,b);return s.trim();}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/ad-screens-data.js",
-      "line": 224,
+      "line": 385,
       "text": "/* One slot as something a screen can show and say. Each slide: {kind, cat, look, speaker, label, title, lines:[{text, say, hold}]}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/ad-screens-data.js",
-      "line": 230,
+      "line": 391,
       "text": "say: the exact text a recording is looked up by (null: nothing is ever said for it). hold: seconds on screen without a recording. */",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/ad-screens-data.js",
-      "line": 232,
+      "line": 393,
       "text": "if(slot.type==='board'){const c=CATEGORIES.board;return {kind:'board',cat:'board',look:c.look,speaker:c.speaker,label:standings?.header||'WARFLYING LEADERSHIP BOARD',title:'',standings,lines:[{text:standings?.spoken||'',say:standings?.spoken||null,hold:TIMING.board}]};}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/ad-screens-data.js",
-      "line": 233,
+      "line": 394,
       "text": "if(slot.type==='news'){const s=slot.segment,c=CATEGORIES.news;return {kind:'news',cat:'news',look:c.look,speaker:s.speaker||NEWS_VOICE[s.id]||'news-anchor',label:c.label,title:s.headline||'',id:s.id,lines:[{text:s.headline||'',say:null,hold:TIMING.headline,headline:true},...s.lines.map(t=>({text:t,say:t,hold:TIMING.line}))]};}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/ad-screens-data.js",
-      "line": 235,
+      "line": 396,
       "text": "if(ad.brand){const full=ad.brand+' — '+ad.line;return {...base,kind:'brand',title:ad.brand,lines:[{text:ad.line,say:full,hold:TIMING.brand}]};}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/ad-screens-data.js",
-      "line": 236,
-      "text": "if(ad.lines)return {...base,kind:'script',title:ad.title,lines:[...(ad.relay||!ad.title?[]:[{text:ad.title,say:ad.title,hold:TIMING.title,title:true}]),...ad.lines.map(t=>({text:t,say:t,hold:TIMING.line}))]};",
+      "line": 397,
+      "text": "if(ad.lines)return {...base,kind:'script',title:ad.title,...(ad.venue?{venue:ad.venue,variant:ad.comp||0,art:ad.art||null}:{}),gain:ad.gain??1,lines:[...(ad.relay||!ad.title||ad.titleSilent?[]:[{text:ad.title,say:ad.title,hold:TIMING.title,title:true}]),...ad.lines.map(t=>({text:t,say:t,hold:ad.hold||TIMING.line}))]};",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/ad-screens-data.js",
-      "line": 237,
+      "line": 398,
       "text": "return {...base,kind:'notice',title:'',lines:[{text:ad.line,say:ad.line,hold:TIMING.notice}]};",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/ad-screens-data.js",
-      "line": 240,
+      "line": 401,
       "text": "function spokenLines(relay){const out=[];for(const z of Object.keys(ZONES))for(const list of Object.values(adsFor(z,{relay})))for(const ad of list)for(const l of slide({type:'ad',ad}).lines)if(l.say&&!out.some(o=>o.text===l.say&&o.speaker===reader(ad)))out.push({speaker:reader(ad),text:l.say,cat:ad.cat,id:ad.id,relay:!!ad.relay,...(ad.relay?{}:{speak:speakText(l.say)})});return out;}",
       "kind": "source-reference"
     },
@@ -91319,43 +91319,43 @@
     },
     {
       "source": "void-runner/ad-screens.js",
-      "line": 242,
-      "text": "only checkpoints, menus, conversations and the radio's Relay keep the street quiet, as the owner set before). SECOND_CHANCE: how often a second board joins in. */",
+      "line": 318,
+      "text": "only checkpoints, menus, conversations, the radio's Relay and the NULL nightclub keep the street quiet, as the owner set before). */",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/ad-screens.js",
-      "line": 263,
+      "line": 341,
       "text": "/* Is this a moment to keep quiet? No player position (sound off, a pod, VR), not out on the street, standing in a checkpoint lane, a conversation, a menu,",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/ad-screens.js",
-      "line": 268,
+      "line": 348,
       "text": "if(typeof speech!=='undefined'&&speech)return 0;",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/ad-screens.js",
-      "line": 305,
+      "line": 388,
       "text": "if(speak&&line.say&&!speak.feed){",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/ad-screens.js",
-      "line": 306,
+      "line": 389,
       "text": "const clip=root.VoidVoiceClips?.broadcast?.(f.slide.speaker,line.say,speak.gain);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/ad-screens.js",
-      "line": 307,
+      "line": 390,
       "text": "if(clip){f.clip=clip;f.chan=speak;speak.feed=f;f.dur=40;f.spoken++;f.lastSpoken={speaker:f.slide.speaker,text:line.say};",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/ad-screens.js",
-      "line": 354,
+      "line": 441,
       "text": "const canSay=new Map();for(const f of feeds.values())canSay.set(f,!!f.slide&&f.slide.kind!=='board'&&f.slide.lines.some(l=>l.say&&root.VoidVoiceClips?.has?.(f.slide.speaker,l.say)));",
       "kind": "source-reference"
     },
@@ -102201,8 +102201,8 @@
     "void-runner/account.js": "e1e4f69a5c91bf4baedf4d7febfee1794da635eced604aa710db1a3a547162a3",
     "void-runner/achievements.js": "5135c8857ba795e90b6151168c44eb1eb2a75b4a27a2a3536827b04aee4cb74f",
     "void-runner/ad-art.js": "95aa9edc5b00507726638fd58694cf0908e54011690a013bdeb3047f7ccd511b",
-    "void-runner/ad-screens-data.js": "991a007c9484a56ebf4449ca79cdac4ba3e475d1468c0d0701491c5c74d24e02",
-    "void-runner/ad-screens.js": "1af3c95e60d6331e3b9c03297505aab9ba6975bc0f1f1284082a2d3bab009ca8",
+    "void-runner/ad-screens-data.js": "58d2817be0a4e33ed12e50d62ac767821afab70735ff524f63894095e18e4cc2",
+    "void-runner/ad-screens.js": "06d5e274baf4d5b582d35a7d5a7cb73f354b7d8e107371a6141afb112b3e0367",
     "void-runner/admin-warflying.js": "b5f93995ff3f95e747e4957d6cd0b8a4d6037dcf847aea556f50260d55115a1b",
     "void-runner/anchorage.js": "d14cb16e54a7d807696eed2f4a1492168e66b62aff9fe46e121283caee54570c",
     "void-runner/anim-library.js": "3c8856db93b375570f00f37993ae04571ae0bdc93dfd66aa609e1b9beedbfa74",
@@ -102338,7 +102338,7 @@
     "void-runner/graphics-prefs.js": "f8344c830439a5712da0c133bfadf76eaa0ee6c727dca18bc3d0770211ce648f",
     "void-runner/guide-route.js": "62d7c2c16edf6dc98f91a2ce3b1c09867a38e130b7791abc9dd66c4e32477506",
     "void-runner/hangar.js": "8ceb40058d57a9eca0ae79632472ec0414928a0c5a12d38ad5f506feba31349e",
-    "void-runner/high-quay.js": "0ee9a9da091e022dcf88a9a4271d43f5172d4bd9f205ea9a64867bd363c1416a",
+    "void-runner/high-quay.js": "364d44723015655693f278364fa2943bef2d7dd17b32457db7122dd62c8c6692",
     "void-runner/homeworld-scenes.js": "5463d4ea8c97fd9db8ce8a47e10d0fd2bcceacf68c64866fd6da2aba960e9312",
     "void-runner/hotel-scores.js": "3ef8f9b4ebf0eb58093a52caf931d4f419943eb76c41d93aa5e0303301390dbc",
     "void-runner/hud-data.js": "217cade3f7bf11efd5bba2bfe6db173f50def10ed681cc304968beb55e2ac685",
@@ -102354,7 +102354,7 @@
     "void-runner/live-content.js": "48fb3e3c1a2a12bc5dfb1a166b2f6b95f9a90f9725af0c2df1f961698885cdc0",
     "void-runner/loading.js": "3b1ce003609f717d0bb8bc7f75ed29408007bea0fdeb582fee24247e50440d94",
     "void-runner/local-progress.js": "a277ca2a7f3c54df324fbbb99052281699e10eebae4a81ffd38c362d0ad753d8",
-    "void-runner/low-quay-city.js": "784c52f88ae397f77ad4cb04972c06f1289e457012d4c3119002261ff643e16b",
+    "void-runner/low-quay-city.js": "b177181de02530e76a063b56ea73ec880652eb8c636c0da016af79bfebe2cf9c",
     "void-runner/low-quay-club.js": "478d4229bbff091e863fef8ef7aa8b14c72c2134578abb6bfc49220754f79984",
     "void-runner/low-quay-court.js": "68357a67df1c6fea36c0e5eaa028d4ba5bf1d223e30becf7e18e9a648c788e51",
     "void-runner/low-quay.js": "96a247bb4cf91e4fd6fa79f4c62ce47fbd338bc76d65e93a477d4d376ee6ad07",

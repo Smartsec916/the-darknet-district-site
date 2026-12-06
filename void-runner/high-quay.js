@@ -231,7 +231,10 @@
    const end=h.at(h.end);
    for(let i=0;i<32;i++)tower(end.x-75-(i%5)*42,end.z+(Math.floor(i/5)-3)*68+(i%2)*18,19+i*3%22,24+i%13,38+i*31%93,i,false);
   }
-  return ()=>{const time=performance.now()*.00065;guards.forEach((g,i)=>g.look(g.yaw+.45*Math.sin(time+i*2.1)));};
+  // the street screens on the towers (ad-screens-data.js PLACES, quarter 'highquay'): Hardwired, Plug & Play and the other street ads
+  const ads=id===city&&root.VoidAdScreens?.quay&&root.VoidAdData?root.VoidAdScreens.quay({B,scene,parent:world,quality:root.VoidGraphics?.quality||'medium',quarter:'highquay'}):null;let adT=null;
+  if(ads)world.onDisposeObservable.addOnce(()=>ads.dispose());
+  return ()=>{const now=performance.now(),time=now*.00065;guards.forEach((g,i)=>g.look(g.yaw+.45*Math.sin(time+i*2.1)));if(ads){ads.tick(adT===null?0:Math.min(.1,Math.max(0,(now-adT)/1000)));adT=now;}};
  }
  const api={businesses,addresses,residents,homes,cargo,carrierBay,guardSolids,posts,city,security,station,blocks,warehouseDoor,warehouseFloor,layout,art};
  if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.VoidHighQuay=api;

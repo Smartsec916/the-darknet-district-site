@@ -24,6 +24,10 @@
   tech:{title:'Technology & black-market services',look:'tech',speaker:'tech-ad'},
   government:{title:'Government announcements',label:'GOVERNMENT ANNOUNCEMENT',look:'government',speaker:'government-ad'},
   warflying:{title:'Pro-WarFlying advertisements',look:'warflying',speaker:'warflying-ad'},
+  // The two adult nightclubs of Low Quay and High Quay (the owner, 7 Dec 2026). HARDWIRED = the MALE dancer nightclub. PLUG & PLAY = the FEMALE dancer nightclub. Never swap them.
+  // Each ad names its own reader (CLUB_VOICES below), so `speaker` here is only the fallback.
+  hardwired:{title:'Hardwired (male dancer nightclub)',look:'hardwired',speaker:'hw-m1'},
+  plugplay:{title:'Plug & Play (female dancer nightclub)',look:'plugplay',speaker:'pp-f1'},
   // The owner's space-station ads (relay-content.json): the speaker is the segment's own.
   shipgear:{title:'Ship equipment (the owner’s space-station ads)',look:'shipgear'},
   police:{title:'Police recruitment (the owner’s space-station ads)',look:'police'},
@@ -97,6 +101,88 @@
   {id:'warflying-dominate',cat:'warflying',title:'SCAN. SUBMIT. DOMINATE.',lines:['Join the Tessaly System\'s fastest-growing WarFlying community!','Install the WarFlying App from the App Store, explore uncharted frequencies, and submit your scans to climb the global leaderboard.','Who\'s watching the watchers?','YOU ARE.']},
   {id:'warflying-glory',cat:'warflying',title:'PRIVATE FREQUENCIES. PUBLIC GLORY.',lines:['Think you\'ve got what it takes to become the Tessaly System\'s #1 WarFlyer?','DOWNLOAD. FLY. SCAN. SUBMIT.','Thousands of signals.','Hundreds of competitors.','One top spot.','Install WarFlying from your App Store today!']}
  ];
+
+ /* ---------------------------------------------------------------- THE NIGHTCLUB CAMPAIGNS (the owner, 7 Dec 2026: docs/void-runner/design-source/13-nightclub-advertisements-owner.md)
+    HARDWIRED is the MALE dancer nightclub: masculine, industrial, provocative, cocky; dark metal, amber and red light. PLUG & PLAY is the FEMALE dancer nightclub: playful,
+    seductive, mischievous; pink, purple and electric blue. Do not reverse them. 36 ads, shown ONLY in Low Quay and High Quay (`places`), and weighted there (ZONES.*.weights).
+    Every ad is editable per ad (name, venue, voice, script, audio file, composition, duration, weight, places, volume, enabled): see OVERRIDES / setOverride() below.
+    `prompt` is what was sent to ElevenLabs (eleven_v4: the [tags] are performance directions and are not spoken); the words on the screen and the recording's lookup key are the prompt without its tags. */
+ const CLUB_VOICES={
+  'hw-m1':{code:'HW-M1',role:'Masculine announcer',venue:'hardwired',voiceId:'2cW6cjkWenOhW7QrnJbJ',voice:'Desmond - Trailer & Ad Voice'},
+  'hw-f1':{code:'HW-F1',role:'Mischievous female announcer',venue:'hardwired',voiceId:'PhMfR7GeFidQPO3z2YAq',voice:'Jackie - Sultry, sassy, & Soulful'},
+  'hw-m2':{code:'HW-M2',role:'Corporate parody announcer',venue:'hardwired',voiceId:'hkUnTG0YYap6OZmibro1',voice:'Maxim - Premium Commercial'},
+  'pp-f1':{code:'PP-F1',role:'Seductive female announcer',venue:'plugplay',voiceId:'7kTHQRfmpeNlB1V4xfvV',voice:'Valerie - Sultry, Seductive, Romantic'},
+  'pp-f2':{code:'PP-F2',role:'Energetic female announcer',venue:'plugplay',voiceId:'J0KADMibqki6Kui5EyUc',voice:'Elaris - bright, high, clear'},
+  'pp-m1':{code:'PP-M1',role:'Corporate parody announcer',venue:'plugplay',voiceId:'eY7L7u95SA4iCJN5wCSV',voice:'Noah - Engaging American Ads & News Pro'}
+ };
+ const CLUB_NAMES={hardwired:'HARDWIRED',plugplay:'PLUG & PLAY'};
+ const CLUB_PLACES=['lowquay','highquay'];
+ // [id, voice slot, ElevenLabs prompt with its performance tags]
+ const CLUB_LINES={
+  hardwired:[
+   ['hw-01','hw-m1','[confident] Hardwired. [short pause] Big hardware. Small uniforms.'],
+   ['hw-02','hw-f1','[teasing] Come for the drinks. Stay for the bulging specifications.'],
+   ['hw-03','hw-m1','[playfully] Our boys put the hard in Hardwired.'],
+   ['hw-04','hw-m2','[enthusiastic] Premium male hardware. Factory-installed and fully operational.'],
+   ['hw-05','hw-f1','[sarcastic] Your boyfriend has some serious competition.'],
+   ['hw-06','hw-m1','[dramatically] Heavy machinery. Light clothing.'],
+   ['hw-07','hw-f1','[teasing] Come compare our equipment. We encourage thorough inspections.'],
+   ['hw-08','hw-f1','[playfully] Who needs a man with money when you can throw money at a man? [laughs]'],
+   ['hw-09','hw-m2','[confident] Built for performance. Dressed for absolutely nothing productive.'],
+   ['hw-10','hw-f1','[playfully] Rock-hard abs. Financially irresponsible evenings.'],
+   ['hw-11','hw-m2','[deadpan] Our poles undergo rigorous stress testing.'],
+   ['hw-12','hw-m1','[confident] More muscles than morals.'],
+   ['hw-13','hw-f1','[excited] Bring your friends. Leave your standards at the door.'],
+   ['hw-14','hw-m1','[playfully] Hardwired. Making husbands nervous since opening night.'],
+   ['hw-15','hw-m2','[dramatically] Warning! Our equipment may exceed your recommended specifications.'],
+   ['hw-long-1','hw-m1','[confident] Big muscles. Tight pants. Loose morals. Come to Hardwired, where the drinks are cold, the boys are hot, and the dress code is more of a suggestion.'],
+   ['hw-long-2','hw-f1',"[playfully] Ladies, tired of disappointing hardware at home? Come inspect our premium male models at Hardwired. Bring your friends, bring your credits, and for God's sake, leave your husband at home. [laughs]"],
+   ['hw-long-3','hw-m2','[deadpan] Hardwired is not responsible for relationship problems, unrealistic expectations, sudden changes in personal preferences, or spontaneous hardware comparisons. [enthusiastic] Enjoy the show!']],
+  plugplay:[
+   ['pp-01','pp-f1','[teasing] Plug and Play. Come get your circuits crossed.'],
+   ['pp-02','pp-m1','[deadpan] Beautiful interfaces. Terrible financial decisions.'],
+   ['pp-03','pp-f1','[playfully] Our girls are compatible with all kinds of bad intentions.'],
+   ['pp-04','pp-f2','[excited] Less clothing. More connectivity.'],
+   ['pp-05','pp-f1','[softly] Come for the curves. Stay for the connection.'],
+   ['pp-06','pp-f1',"[whispers] Your girlfriend doesn't need to know. [playfully] Unless she's coming too."],
+   ['pp-07','pp-m1','[enthusiastic] Premium curves. Minimal protective casing.'],
+   ['pp-08','pp-f1','[teasing] Our girls know exactly which buttons to push.'],
+   ['pp-09','pp-f2',"[playfully] Come recharge somewhere your wife wouldn't approve of."],
+   ['pp-10','pp-f2',"[excited] Forget virtual reality. We've got much better graphics."],
+   ['pp-11','pp-f1','[playfully] Good girls follow the rules. Our girls charge admission.'],
+   ['pp-12','pp-m1','[enthusiastic] The only place where losing your credits feels like winning.'],
+   ['pp-13','pp-f2',"[excited] Our girls are hot enough to void your cooling system's warranty."],
+   ['pp-14','pp-f1','[chuckles] Come for a drink. Leave with an empty wallet and a stupid grin.'],
+   ['pp-15','pp-f2','[enthusiastic] Plug and Play. No tutorials. No boring introductions. Just a damn good time.'],
+   ['pp-long-1','pp-f1',"[teasing] Hey, handsome. Still spending your nights staring at a screen? Come to Plug and Play. We've got better curves, fewer pixels, and plenty of reasons to stay past your bedtime."],
+   ['pp-long-2','pp-m1','[enthusiastic] Plug and Play proudly offers beautiful women, overpriced drinks, and absolutely no refunds for falling in love with the entertainment. [excited] Please spend irresponsibly!'],
+   ['pp-long-3','pp-f1',"[softly] Come on, sweetheart. You've been working hard all day for those credits. Wouldn't you rather spend them on something pretty? [teasing] Plug and Play. We'll make your bad decisions feel good."]]
+ };
+ const stripTags=t=>String(t).replace(/\s*\[[^\]]+\]\s*/g,' ').replace(/\s+/g,' ').trim();
+ // How many seconds a club line stays up when it has no recording: a little over its reading time.
+ const readSecs=t=>Math.max(4,Math.round(stripTags(t).split(/\s+/).length*.42*10)/10+1);
+ const COMPOSITIONS=6;   // visual compositions per venue (ad-screens.js LOOKS.hardwired / plugplay): each ad takes one, so neighbours never look alike
+ /* The 2D poster art (7 Dec 2026): flat WebP images made offline from the clubs' own dancer models (Hardwired's male dancers only, Plug & Play's female
+    dancers only), stored with the licensed assets and published with the site. Every ad has its own picture; a long ad has three, and each takes over
+    where its phrase of the script begins (CLUB_CUES: the phrase opening the 2nd and 3rd picture). CLUB_CAST: who is in each picture (contact sheet and tests). */
+ const CLUB_ART='void-runner/assets/ads/clubs/';
+ const CLUB_CUES={'hw-long-1':['Come to Hardwired','and the dress code'],'hw-long-2':['Come inspect','and for God'],'hw-long-3':['unrealistic expectations','Enjoy the show'],
+  'pp-long-1':['Come to Plug and Play','and plenty of reasons'],'pp-long-2':['overpriced drinks','and absolutely no refunds'],'pp-long-3':["Wouldn't you rather",'Plug and Play. We']};
+ const CLUB_CAST={'hw-01':['rook'],'hw-02':['voltage'],'hw-03':['cobalt'],'hw-04':['ike'],'hw-05':['drift','slate','six','shine'],'hw-06':['rivet'],'hw-07':['copper','flint'],'hw-08':['jet'],
+  'hw-09':['alloy'],'hw-10':['onyx'],'hw-11':['slate'],'hw-12':['six'],'hw-13':['ike','shine'],'hw-14':['onyx','voltage','rook'],'hw-15':['flint'],
+  'hw-long-1a':['drift'],'hw-long-1b':['jet','indigo'],'hw-long-1c':['rivet'],'hw-long-2a':['alloy'],'hw-long-2b':['cobalt','copper','slate','voltage','onyx'],'hw-long-2c':['ike','six'],
+  'hw-long-3a':['rook'],'hw-long-3b':['shine','flint'],'hw-long-3c':['indigo','rook','ike'],
+  'pp-01':['lil-pinky'],'pp-02':['prism'],'pp-03':['velvet'],'pp-04':['east-glow'],'pp-05':['lumen'],'pp-06':['mia','cherry'],'pp-07':['satin'],'pp-08':['fuchsia'],'pp-09':['dahlia'],
+  'pp-10':['peony'],'pp-11':['orchid','rouge'],'pp-12':['zinnia'],'pp-13':['east-chrome'],'pp-14':['cherry'],'pp-15':['lil-pinky','velvet','mia','east-glow'],
+  'pp-long-1a':['mia'],'pp-long-1b':['lumen','prism'],'pp-long-1c':['lil-pinky'],'pp-long-2a':['peony','satin','zinnia'],'pp-long-2b':['rouge'],'pp-long-2c':['orchid'],
+  'pp-long-3a':['dahlia'],'pp-long-3b':['fuchsia','velvet'],'pp-long-3c':['east-chrome','east-glow']};
+ // art: [{src, from}] with from = the share of the spoken line (0..1) where that picture takes over
+ const clubArt=(id,text)=>{const cues=CLUB_CUES[id];if(!cues)return [{src:CLUB_ART+id+'.webp',from:0}];
+  return ['a','b','c'].map((k,i)=>({src:CLUB_ART+id+k+'.webp',from:i?Math.max(0,text.indexOf(cues[i-1]))/text.length:0}));};
+ for(const [cat,list] of Object.entries(CLUB_LINES))list.forEach(([id,speaker,prompt],i)=>{
+  const text=stripTags(prompt);
+  ADS.push({id,cat,venue:cat,title:CLUB_NAMES[cat],titleSilent:true,lines:[text],speaker,voice:CLUB_VOICES[speaker].code,prompt,comp:i%COMPOSITIONS,hold:readSecs(prompt),weight:1,gain:1,enabled:true,places:CLUB_PLACES,art:clubArt(id,text)});
+ });
  // The owner's space-station ads the street may show, by their id in relay-content.json, and the category each plays under.
  const RELAY={'ad-maneuvering-thrusters':'shipgear','ad-shield-systems':'shipgear','ad-missile-lock':'shipgear','ad-personal-defense':'shipgear',
   'ad-darknet-district-apparel':'district','police-join-the-force':'police','police-enjoy-authority':'police'};
@@ -108,8 +194,14 @@
   port:{name:'The Port',cats:['transport','housing','health','shipgear','police','warflying'],speaks:true},
   avenue:{name:'The Avenue',cats:['food','dating','cyber','housing','transport','health','corporate','shipgear','police','warflying','district','government'],speaks:true},
   // The Function Gate end of the Avenue. The owner: no Darknet District advertisements near the Corporate District. WarFlying ads play here too (the owner, 6 Dec 2026: they "will be shown everywhere currently in the game").
-  corporate:{name:'Function Gate end of the Avenue',cats:['corporate','government','health','warflying'],speaks:true}
+  corporate:{name:'Function Gate end of the Avenue',cats:['corporate','government','health','warflying'],speaks:true},
+  /* LOW QUAY and HIGH QUAY (the owner, 7 Dec 2026). Their pool is every general category (the same ads as the other cities) plus the two nightclub campaigns, which are shown
+     nowhere else. weights: the share of playback each venue gets; everything else shares the rest (so 32.5% + 32.5% + 35%). Configurable: setWeights(). */
+  lowquay:{name:'Low Quay',cats:['hardwired','plugplay','food','dating','cyber','health','housing','transport','tech','corporate','warflying'],speaks:true,weights:{hardwired:.325,plugplay:.325}},
+  highquay:{name:'High Quay',cats:['hardwired','plugplay','food','dating','cyber','health','housing','transport','tech','corporate','warflying'],speaks:true,weights:{hardwired:.325,plugplay:.325}}
  };
+ // Quarters that are not NeoChinatown streets: their screens are placed by the scene itself (low-quay-city.js, high-quay.js), and NeoChinatown's checkpoints do not apply there.
+ const QUAYS=['lowquay','highquay'];
  /* WHICH ZONE A SPOT IS IN. Checked top to bottom; the first match wins. rect is [x0,x1,z0,z1] in street metres (the same numbers as ncz-quarters.js).
     zone:null means NO SCREEN stands there at all (the owner: none near the Temple; its road is the East Gate's). */
  const AREAS=[
@@ -119,7 +211,9 @@
   {quarter:'oldtown',zone:'oldtown'},
   {quarter:'far-south',zone:'oldtown'},
   {quarter:'outskirts',zone:null,why:'The Outskirts: no advertisement screens (the owner, 16 Nov 2026)'},
-  {quarter:'port',zone:'port'}
+  {quarter:'port',zone:'port'},
+  {quarter:'lowquay',zone:'lowquay'},
+  {quarter:'highquay',zone:'highquay'}
  ];
  /* Places with their own scene. null = no advertisement screens at all. 'silent' = whatever screens the place already has stay as they are, and nothing speaks.
     (The Darknet District's own anti-WarFlying screens are district-screens.js and are not touched from here.) */
@@ -129,7 +223,33 @@
     posts: true stands a wall screen on its own two legs (where no wall is behind it). */
  const PLACES=[
   {id:'port-pad',quarter:'port',kind:'wall',at:[25,9.5,-86.6],faces:'s',w:6,posts:true},
-  {id:'port-passage',quarter:'port',kind:'kiosk',at:[38.2,1.55,-96],faces:'e'}
+  {id:'port-passage',quarter:'port',kind:'kiosk',at:[38.2,1.55,-96],faces:'e'},
+  /* LOW QUAY (7 Dec 2026, the owner: "on the sides of buildings"): wall screens hung on the building faces over pedestrian traffic, in the city's own
+     coordinates (ground 8.6; low-quay.js CORE_BLOCKS). The main walk's faces of the inner blocks (x 0 east, x -14 west; staggered so no two face each
+     other), the canal path's faces of the south row, and the food court's side walls above its raised walkway. None on the side passages between the
+     inner and outer blocks, where the dancer windows are, nor on those blocks' passage faces; every bottom edge is over 7 m up, above every door. */
+  {id:'lq-walk-e1',quarter:'lowquay',kind:'wall',at:[-.35,19.6,347],faces:'w',w:5},
+  {id:'lq-walk-w1',quarter:'lowquay',kind:'wall',at:[-13.65,19.6,351],faces:'e',w:5},
+  {id:'lq-walk-e2',quarter:'lowquay',kind:'wall',at:[-.35,21.6,379],faces:'w',w:5},
+  {id:'lq-walk-w2',quarter:'lowquay',kind:'wall',at:[-13.65,21.6,370],faces:'e',w:5},
+  {id:'lq-walk-e3',quarter:'lowquay',kind:'wall',at:[-.35,21.6,408],faces:'w',w:5},
+  {id:'lq-walk-w3',quarter:'lowquay',kind:'wall',at:[-13.65,21.6,398],faces:'e',w:5},
+  {id:'lq-canal-e',quarter:'lowquay',kind:'wall',at:[22,19.6,335.65],faces:'s',w:5},
+  {id:'lq-canal-w',quarter:'lowquay',kind:'wall',at:[-36,19.6,335.65],faces:'s',w:5},
+  {id:'lq-court-e',quarter:'lowquay',kind:'wall',at:[20.65,21.6,438],faces:'w',w:5},
+  {id:'lq-court-w',quarter:'lowquay',kind:'wall',at:[-34.65,21.6,432],faces:'e',w:5},
+  /* HIGH QUAY (city scene, high-quay.js blocks): on the towers' faces along the central avenue (x 0, from the rail gate north) and the cross street
+     (z 0, from the freight gate west), 11.5-20.5 m up: above every shop front, door sign and resident; High Quay has no dancers. */
+  {id:'hq-avenue-1',quarter:'highquay',kind:'wall',at:[-7.95,16,-134],faces:'e',w:6},
+  {id:'hq-avenue-2',quarter:'highquay',kind:'wall',at:[10.45,16,-90],faces:'w',w:6},
+  {id:'hq-avenue-3',quarter:'highquay',kind:'wall',at:[-6.45,16,-23],faces:'e',w:6},
+  {id:'hq-avenue-4',quarter:'highquay',kind:'wall',at:[8.95,16,23],faces:'w',w:6},
+  {id:'hq-avenue-5',quarter:'highquay',kind:'wall',at:[-9.45,16,88],faces:'e',w:6},
+  {id:'hq-cross-1',quarter:'highquay',kind:'wall',at:[34,16,-8.95],faces:'n',w:6},
+  {id:'hq-cross-2',quarter:'highquay',kind:'wall',at:[-34,16,8.45],faces:'s',w:6},
+  {id:'hq-cross-3',quarter:'highquay',kind:'wall',at:[140,16,-7.95],faces:'n',w:6},
+  {id:'hq-cross-4',quarter:'highquay',kind:'wall',at:[94,16,7.45],faces:'s',w:6},
+  {id:'hq-cross-5',quarter:'highquay',kind:'wall',at:[-140,16,9.45],faces:'s',w:6}
  ];
  /* RECORDING SWITCHES, read by tools/audio/extract-lines.cjs. Both are OFF: the owner picks the voices by ear first, and nothing new is recorded before that.
     ads: the street's ad and announcement lines (ON since 6 Dec 2026: recorded in the provisional readers above). board: each of the owner's handles and
@@ -180,11 +300,26 @@
  const mulberry=seed=>{let a=seed>>>0;return()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296;};};
  const hash=text=>{let h=2166136261;for(let i=0;i<text.length;i++){h^=text.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;};
  const shuffle=(list,r)=>{const a=list.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+
+ /* PER-AD SETTINGS (the owner, 7 Dec 2026: "individual editing"). OVERRIDES is plain data keyed by ad id; each entry may set any of: title (the name on the screen), venue,
+    speaker (the voice slot), lines (the script, one string per line), comp (visual composition 0..5), hold (seconds up when there is no recording), weight (playback weight
+    against its venue's other ads), places (zone ids it may play in), gain (volume, 1 = normal), enabled (false hides it). The audio FILE of an ad is its entry in
+    assets/audio/voice/extra/manifest.json (the `file` field of the line `speaker|words`). From the console: VoidAdData.setOverride('hw-03',{enabled:false}), clearOverride(id),
+    setWeights('lowquay',{hardwired:.4,plugplay:.3}); a change is kept in this browser (localStorage) and applies when the scene next loads. */
+ const OVERRIDES={},WEIGHT_OVERRIDES={},STORE='void-runner-ad-config-v1';
+ const withOverride=ad=>OVERRIDES[ad.id]?{...ad,...OVERRIDES[ad.id]}:ad;
+ const save=()=>{try{root.localStorage?.setItem(STORE,JSON.stringify({overrides:OVERRIDES,weights:WEIGHT_OVERRIDES}));}catch{}};
+ function setOverride(id,patch){OVERRIDES[id]={...(OVERRIDES[id]||{}),...patch};save();return withOverride(ADS.find(a=>a.id===id)||{id});}
+ function clearOverride(id){delete OVERRIDES[id];save();}
+ function setWeights(zoneId,w){WEIGHT_OVERRIDES[zoneId]={...(ZONES[zoneId]?.weights||{}),...(WEIGHT_OVERRIDES[zoneId]||{}),...w};save();return weightsOf(zoneId);}
+ // A zone's venue weights as fractions (the rest of the zone's ads share what is left).
+ function weightsOf(zoneId){const base=WEIGHT_OVERRIDES[zoneId]||ZONES[zoneId]?.weights;if(!base)return null;const v={};let sum=0;for(const [k,x] of Object.entries(base)){v[k]=Math.max(0,+x||0);sum+=v[k];}if(sum>1)for(const k of Object.keys(v))v[k]/=sum;sum=Math.min(1,sum);return {...v,other:Math.max(0,1-sum)};}
+ try{const saved=JSON.parse(root.localStorage?.getItem(STORE)||'null');if(saved){Object.assign(OVERRIDES,saved.overrides||{});Object.assign(WEIGHT_OVERRIDES,saved.weights||{});}}catch{}
  /* The ads of a zone, by category: {cat: [ad, ...]}. relay: the loaded relay-content.json (its ads are the owner's; drafts are never shown). */
  function adsFor(zoneId,{relay=null,era=ERA}={}){
   const zone=ZONES[zoneId],out={};if(!zone)return out;
   for(const cat of zone.cats){
-   const own=ADS.filter(a=>a.cat===cat&&inEra(a,era));
+   const own=ADS.filter(a=>a.cat===cat&&inEra(a,era)).map(withOverride).filter(a=>a.enabled!==false&&(!a.places||a.places.includes(zoneId)));
    const theirs=Object.entries(RELAY).filter(([,c])=>c===cat).map(([id])=>(relay?.segments||[]).find(s=>s.id===id&&!s.draft&&(s.kind==='ad'||s.kind==='police')))
     .filter(Boolean).map(s=>({id:s.id,cat,title:s.headline||'',lines:s.lines.slice(),speaker:s.speaker||(s.kind==='police'?'police-recruiter':'commercial-announcer'),relay:true}));
    if(own.length||theirs.length)out[cat]=[...own,...theirs];
@@ -196,6 +331,7 @@
     comes round once a cycle). seed: screens with different seeds run different orders. */
  function programme(zoneId,{relay=null,era=ERA,seed=1}={}){
   const by=adsFor(zoneId,{relay,era}),cats=Object.keys(by);if(!cats.length)return [];
+  const w=weightsOf(zoneId);if(w)return weightedProgramme(zoneId,by,w,seed);
   const r=mulberry(hash(zoneId+'|'+seed)),keyed=[];
   for(const c of cats){const list=shuffle(by[c],r),off=r();list.forEach((ad,i)=>keyed.push({ad,k:(i+off)/list.length}));}
   const ads=keyed.sort((a,b)=>a.k-b.k).map(x=>x.ad);
@@ -203,6 +339,31 @@
   for(let i=1;i<ads.length;i++)if(ads[i].cat===ads[i-1].cat){const j=ads.findIndex((a,k)=>k>i&&a.cat!==ads[i].cat&&a.cat!==ads[i-1].cat);if(j>0)[ads[i],ads[j]]=[ads[j],ads[i]];}
   const out=[];let n=0;
   for(const ad of ads){out.push({type:'ad',ad});if(out.length%EVERY===EVERY-1)out.push({type:'break',n:n++});}
+  return out;
+ }
+
+ /* A weighted programme (Low Quay and High Quay): each slot picks a group at random by weight (a venue with a weight, or "other" for everything else), never the same group
+    twice running where another has any weight, and then an ad of that group out of a shuffled bag (so every ad of a group comes round before any repeats, and the same
+    voice or category is not played twice running where it can be helped). In "other", one slot in EVERY is the news or the board, as everywhere else. */
+ function weightedProgramme(zoneId,by,w,seed,slots=60){
+  const r=mulberry(hash(zoneId+'|w|'+seed)),groups={other:[]};
+  for(const [cat,list] of Object.entries(by)){const key=w[cat]!==undefined?cat:'other';(groups[key]=groups[key]||[]).push(...list.map(ad=>({ad,weight:ad.weight===undefined?1:Math.max(0,+ad.weight||0)})));}
+  for(const k of Object.keys(groups))if(k!=='other'&&!groups[k].length)delete groups[k];
+  const names=Object.keys(groups).filter(k=>(w[k]||0)>0&&(k==='other'?true:groups[k].length)||k==='other'&&groups.other.length);
+  // never the same group twice running skews the shares towards the lighter groups, so the draw weights are corrected until the shares that come out are the ones asked for
+  const q={};let qs=0;for(const k of names){q[k]=w[k];}for(let it=0;it<40;it++){qs=0;for(const k of names){q[k]=w[k]/Math.max(.05,1-q[k]);qs+=q[k];}for(const k of names)q[k]/=qs;}
+  const bags={},out=[];let last=null,lastAd=null,n=0,ads=0;
+  const draw=k=>{const list=groups[k].filter(x=>x.weight>0);if(!list.length)return null;
+   if(!bags[k]||!bags[k].length)bags[k]=shuffle(list,r);
+   let i=bags[k].findIndex(x=>x.ad.id!==lastAd?.id&&(!lastAd||x.ad.speaker!==lastAd.speaker||x.ad.cat!==lastAd.cat)&&(x.ad.cat!==lastAd?.cat||k!=='other'));
+   if(i<0)i=bags[k].findIndex(x=>x.ad.id!==lastAd?.id);if(i<0)i=0;return bags[k].splice(i,1)[0].ad;};
+  for(let s=0;s<slots;s++){
+   const pool=names.filter(k=>k!==last&&(w[k]||0)>0);const usable=pool.length?pool:names.filter(k=>(w[k]||0)>0);if(!usable.length)break;
+   let x=r()*usable.reduce((a,k)=>a+q[k],0),k=usable[usable.length-1];for(const c of usable){x-=q[c];if(x<0){k=c;break;}}
+   last=k;
+   if(k==='other'&&ads>0&&r()<1/EVERY){out.push({type:'break',n:n++});continue;}
+   const ad=draw(k);if(!ad){continue;}out.push({type:'ad',ad});lastAd=ad;ads++;
+  }
   return out;
  }
  /* Who reads an ad: its own speaker (the owner's space-station ads carry one), else its category's readers turn about in the order the ads are listed above. */
@@ -233,11 +394,11 @@
   if(slot.type==='news'){const s=slot.segment,c=CATEGORIES.news;return {kind:'news',cat:'news',look:c.look,speaker:s.speaker||NEWS_VOICE[s.id]||'news-anchor',label:c.label,title:s.headline||'',id:s.id,lines:[{text:s.headline||'',say:null,hold:TIMING.headline,headline:true},...s.lines.map(t=>({text:t,say:t,hold:TIMING.line}))]};}
   const ad=slot.ad,c=CATEGORIES[ad.cat],base={cat:ad.cat,look:c.look,speaker:reader(ad),label:c.label||'',id:ad.id};
   if(ad.brand){const full=ad.brand+' — '+ad.line;return {...base,kind:'brand',title:ad.brand,lines:[{text:ad.line,say:full,hold:TIMING.brand}]};}
-  if(ad.lines)return {...base,kind:'script',title:ad.title,lines:[...(ad.relay||!ad.title?[]:[{text:ad.title,say:ad.title,hold:TIMING.title,title:true}]),...ad.lines.map(t=>({text:t,say:t,hold:TIMING.line}))]};
+  if(ad.lines)return {...base,kind:'script',title:ad.title,...(ad.venue?{venue:ad.venue,variant:ad.comp||0,art:ad.art||null}:{}),gain:ad.gain??1,lines:[...(ad.relay||!ad.title||ad.titleSilent?[]:[{text:ad.title,say:ad.title,hold:TIMING.title,title:true}]),...ad.lines.map(t=>({text:t,say:t,hold:ad.hold||TIMING.line}))]};
   return {...base,kind:'notice',title:'',lines:[{text:ad.line,say:ad.line,hold:TIMING.notice}]};
  }
  // Every line a voice could ever say on a street screen, as {speaker, text, cat, id}: the recording list (see the audition plan). Board handles are separate.
  function spokenLines(relay){const out=[];for(const z of Object.keys(ZONES))for(const list of Object.values(adsFor(z,{relay})))for(const ad of list)for(const l of slide({type:'ad',ad}).lines)if(l.say&&!out.some(o=>o.text===l.say&&o.speaker===reader(ad)))out.push({speaker:reader(ad),text:l.say,cat:ad.cat,id:ad.id,relay:!!ad.relay,...(ad.relay?{}:{speak:speakText(l.say)})});return out;}
- const api={NEWS_VOICE,CATEGORIES,ADS,RELAY,ZONES,AREAS,SCENES,PLACES,ERA,EVERY,TIMING,GATE_MARGIN,RECORD,MOUNT,KEEP_SHARE,zoneAt,allowed,mountOffset,thin,inEra,adsFor,programme,breakSlot,newsFor,slide,spokenLines,reader,speakText,hash,mulberry};
+ const api={CLUB_ART,CLUB_CUES,CLUB_CAST,CLUB_VOICES,CLUB_LINES,CLUB_NAMES,CLUB_PLACES,COMPOSITIONS,QUAYS,OVERRIDES,setOverride,clearOverride,setWeights,weightsOf,weightedProgramme,stripTags,withOverride,NEWS_VOICE,CATEGORIES,ADS,RELAY,ZONES,AREAS,SCENES,PLACES,ERA,EVERY,TIMING,GATE_MARGIN,RECORD,MOUNT,KEEP_SHARE,zoneAt,allowed,mountOffset,thin,inEra,adsFor,programme,breakSlot,newsFor,slide,spokenLines,reader,speakText,hash,mulberry};
  if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.VoidAdData=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

@@ -158,3 +158,38 @@ The owner: all ads "play in rotation, something randomized. But no two screens n
 - Dating & entertainment: all 7 ads read by Jenna - Warm, Soft, and Sultry (`qFjcP4hHD9WIdODvuJOJ`), speaker `dating-ad`; clips via `tools/audio/dating-ads-import.cjs`.
 - Technology & black-market: all 7 ads read by Henry - Deep, Professional, and Soothing (`pVnrL6sighQX7hVz89cp`), speaker `tech-ad`; clips via `tools/audio/tech-ads-import.cjs`.
 - Still on stand-in voices: housing (4 ads) and transport (1 ad).
+
+## 7 Dec 2026: the nightclub campaigns, Hardwired and Plug & Play (Low Quay and High Quay)
+The owner's briefs, word for word: `docs/void-runner/design-source/13-nightclub-advertisements-owner.md`. **Permanent: Hardwired is the MALE dancer club, Plug & Play the FEMALE dancer club. Do not reverse them.**
+
+**What plays.** 36 ads (`CLUB_LINES` in `ad-screens-data.js`): Hardwired `hw-01`..`hw-15` and `hw-long-1`..`3`, Plug & Play `pp-01`..`pp-15` and `pp-long-1`..`3`. They show **only** in Low Quay and High Quay (zones `lowquay` and `highquay`). Every other place keeps its old even rotation and its old ads.
+
+**Weighting.** The quays use `weightedProgramme()`: Hardwired 32.5 %, Plug & Play 32.5 %, everything else 35 % (news and the board included). The draw is weighted random, never the same ad twice running, never the same group twice running where another can play, and each board runs its own seed so boards are staggered. Change the shares with `VoidAdData.setWeights('lowquay',{hardwired:.4,plugplay:.3})`; they are saved in the browser.
+
+**Per-ad editing.** `VoidAdData.setOverride(id,{...})` (saved locally; `clearOverride(id)` undoes it) can change `title`, `venue`, `speaker` (voice slot), `lines` (script), `prompt`, `comp` (procedural fallback layout), `hold` (duration), `weight`, `places`, `gain` (volume) and `enabled`. The audio file is the `file` of the line in `assets/audio/voice/extra/manifest.json`.
+
+**Voices (ElevenLabs, model eleven_v4; the `[tags]` were sent as performance directions and are not spoken or shown):**
+
+| Slot | Role | ElevenLabs voice | Voice ID |
+|---|---|---|---|
+| `hw-m1` | Masculine announcer | Desmond - Trailer & Ad Voice | `2cW6cjkWenOhW7QrnJbJ` |
+| `hw-f1` | Mischievous female announcer | Jackie - Sultry, sassy, & Soulful | `PhMfR7GeFidQPO3z2YAq` |
+| `hw-m2` | Corporate parody announcer | Maxim - Premium Commercial | `hkUnTG0YYap6OZmibro1` |
+| `pp-f1` | Seductive female announcer | Valerie - Sultry, Seductive, Romantic | `7kTHQRfmpeNlB1V4xfvV` |
+| `pp-f2` | Energetic female announcer | Elaris - bright, high, clear | `J0KADMibqki6Kui5EyUc` |
+| `pp-m1` | Corporate parody announcer | Noah - Engaging American Ads & News Pro | `eY7L7u95SA4iCJN5wCSV` |
+
+Clips: `void-runner/assets/audio/voice/extra/club-<ad id>.ogg` (36 files, 1.2 MB, Opus 48 kb/s, loudness-normalised to -18 LUFS), registered in `extra/manifest.json` by `tools/audio/quay-clubs-ads-import.cjs --clips <folder>` (`--list` prints each ad's slot, prompt and spoken line). Generation used about 3,083 ElevenLabs credits for the clips and 91 for a transcription check. Reuse the clips; nothing needs generating again.
+
+**Pictures (2D only).** Each short ad has one poster; each long ad has three that change as the voice reaches the cue words in `CLUB_CUES`. The posters show each club's **own** dancers (`CLUB_CAST`; Hardwired's are the west windows' dancers plus Ike and Rook, Plug & Play's the east windows' plus Lil Pinky and Peony). They were made offline: the licensed dancer models were rendered once in Babylon (headless Chromium) in poses from their own pole routines, then laid out with ordinary 2D graphic design (type, panels, warning labels, spec sheets). No AI image generation was used and no new models were made.
+- Runtime images: 48 WebP files at 512×768, 1.55 MB in total (largest 49 KB), in the **private** repo `Smartsec916/void-runner-licensed-assets` at `void-runner/assets/ads/clubs/`. The Pages build copies them into the site, and the site is mirrored to R2 (`assets.thedarknetdistrict.com`) like every other asset. They are not in this public repo (`.gitignore`), because they show licensed models.
+- Masters (1366×2048 WebP, 22 MB), the contact sheet, and the render/compose tools are in the private repo under `ad-masters/clubs/` (not published).
+- In the game (`ad-screens.js` `posterSlide`): the poster is drawn into the board's existing canvas with a slow push-in, a venue-coloured sheen, a rare power dip (Hardwired) or glitch line (Plug & Play), and the spoken words as captions in step with the voice. Images load only when a board shows the ad; at most 10 are kept decoded (`ART_KEEP`). If an image is missing, the board falls back to the procedural Hardwired / Plug & Play look. No character model, skeleton, animation, render camera or video is loaded for a screen.
+
+**Where the screens are** (`PLACES`, quarter `lowquay` / `highquay`; built by `VoidAdScreens.quay()` from `low-quay-city.js` and `high-quay.js`, with parts merged per material: 14 meshes for 10 screens):
+- Low Quay (10, 5 m wide, bottom edge 7 m+ up): six on the inner blocks' main-walk faces (`lq-walk-*`), two on the canal faces (`lq-canal-*`), two on the food-court walls (`lq-court-*`). **None on the side passages where the dancers' windows are**, nor beside or above them (checked by `tests/quay-club-ads.test.cjs`).
+- High Quay (10, 6 m wide, 16 m up): five on tower faces along the central avenue (`hq-avenue-*`) and five along the cross street (`hq-cross-*`), above every shop front, door and sign.
+
+**Sound.** Same two-channel rules as NeoChinatown; `loudness()` now also allows Low Quay's city (`low-quay-city`) and High Quay (`high-quay-tech`). Screens fall silent in conversations (`VoidConversationUI.isOpen`), mission speech and Relay broadcasts, and drop to 35 % while voice chat is active. The quays' posters are lit 25 % brighter than NeoChinatown's because the streets are darker.
+
+**Restrictions added (source):** club ads only in Low Quay and High Quay; no screens on dancer passages; posters only show their own club's dancers (all three are the owner's 7 Dec 2026 briefs). **Kept:** no ads near the Zen Zephyr Temple; WarFlying ads on every screen; no two nearby screens show the same ad.
