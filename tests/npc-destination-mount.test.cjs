@@ -1,17 +1,20 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict');
 const {createDestinationMount}=require('../void-runner/ncz-npc-destination.js');
-function fixture(){
+const {createOwnershipLedger}=require('../void-runner/ncz-npc-ownership.js');
+function fixture({ledger,account='pilot'}={}){
  const sourceScene={},sourceIdentity={},scene={},parent={getScene:()=>scene},session={};
- const scope={account:'pilot',session,actor:'iris',generation:1,leg:0,link:'north-link',lane:'north:foot-w',from:'oldtown',to:'avenue',sourceScene,sourceIdentity};
+ const sourceController={},sourceLease={};
+ const scope={account,session,sourceController,sourceLease,actor:'iris',generation:1,leg:0,link:'north-link',lane:'north:foot-w',from:'oldtown',to:'avenue',sourceScene,sourceIdentity};
  const baseline=[{id:'door',position:[1,2,3],size:[1,2,3],open:false}];
- let active=true,resourcesDisposed=0,gatesDisposed=0,opts,ticks=0,override=null,failBuild=false,failTick=false,failDispose=false,failObserve=false,resourceFailure=null,onResourceDispose=()=>{},onTick=()=>{};
+ let active=true,resourcesDisposed=0,gatesDisposed=0,opts,ticks=0,override=null,failBuild=false,failTick=false,failDispose=false,failObserve=false,resourceFailure=null,factories=0,onResourceDispose=()=>{},onTick=()=>{};
  const Q={valid:q=>['oldtown','avenue','port'].includes(q)?q:null,lane:k=>k===scope.lane?{kind:'foot',gate:'north'}:null,gate:()=>({id:'north'}),endOf:(g,q)=>q==='oldtown'?'lo':q==='avenue'?'hi':null,beyond:(g,q)=>({quarter:q==='oldtown'?'avenue':'oldtown'}),solids:()=>baseline};
- const makeScene=()=>override||{scene,parent,dispose(){resourcesDisposed++;onResourceDispose();if(resourceFailure==='throw')throw Error('scene disposal');if(resourceFailure==='false')return false;}};
+ const makeScene=()=>{factories++;return override||{scene,parent,dispose(){resourcesDisposed++;onResourceDispose();if(resourceFailure==='throw')throw Error('scene disposal');if(resourceFailure==='false')return false;}};};
  const buildGate=o=>{opts=o;if(failBuild)throw Error('build');return {quarter:o.quarter,dispose(){gatesDisposed++;if(failDispose)throw Error('dispose');},tick(){if(failTick)throw Error('tick');ticks++;onTick();},actorPosition(id){if(failObserve)throw Error('observe');const node=o.actorPeople().get(id)?.node;return node?{...node.position,quarter:o.quarter,identity:node}:null;}};};
- const mount=createDestinationMount({Q,makeScene,buildGate,isCurrent:s=>active&&s.session===session&&s.generation===1});
+ const owner=ledger?.register({account,session,actor:scope.actor,generation:scope.generation,leg:scope.leg,quarter:scope.from,identity:sourceIdentity,controller:sourceController});
+ const mount=createDestinationMount({Q,makeScene,buildGate,reserveDestination:ledger?.reserveDestination,isCurrent:s=>active&&s.session===session&&s.generation===1});
  const actor=()=>({getScene:()=>scene,isEnabled:()=>true,isDisposed:()=>false,position:{x:2,z:3}});
- return {scope,mount,scene,sourceScene,sourceIdentity,baseline,actor,opts:()=>opts,counts:()=>[gatesDisposed,resourcesDisposed,ticks],invalidate:()=>{active=false;},override:r=>{override=r;},failBuild:()=>{failBuild=true;},failTick:()=>{failTick=true;},failDispose:()=>{failDispose=true;},failObserve:()=>{failObserve=true;},failResources:v=>{resourceFailure=v;},onResourceDispose:f=>{onResourceDispose=f;},onTick:f=>{onTick=f;},reactivate:()=>{active=true;}};
+ return {scope,mount,owner,factories:()=>factories,scene,sourceScene,sourceIdentity,baseline,actor,opts:()=>opts,counts:()=>[gatesDisposed,resourcesDisposed,ticks],invalidate:()=>{active=false;},override:r=>{override=r;},failBuild:()=>{failBuild=true;},failTick:()=>{failTick=true;},failDispose:()=>{failDispose=true;},failObserve:()=>{failObserve=true;},failResources:v=>{resourceFailure=v;},onResourceDispose:f=>{onResourceDispose=f;},onTick:f=>{onTick=f;},reactivate:()=>{active=true;}};
 }
 test('destination owns cloned collision solids and sealed local gate context',()=>{
  const f=fixture(),m=f.mount.open(f.scope);assert.ok(m);
@@ -118,4 +121,30 @@ test('nested destination observation cannot emit competing evidence',()=>{
  const f=fixture(),m=f.mount.open(f.scope),a=f.actor();assert.ok(m.attach(a));let entered=false,nested;
  a.isEnabled=()=>{if(!entered){entered=true;nested=m.observe();}return true;};
  assert.equal(m.observe().identity,a);assert.equal(nested,null);assert.equal(m.close(),true);
+});
+
+test('shared ledger rejects competing factories before any destination scene construction',()=>{
+ const ledger=createOwnershipLedger(),a=fixture({ledger}),b=fixture({ledger});
+ assert.ok(a.owner);assert.equal(b.owner,null);const first=a.mount.open(a.scope);assert.ok(first);
+ assert.equal(b.mount.open(b.scope),null);assert.equal(b.factories(),0);
+ assert.equal(first.close(),true);assert.equal(b.mount.open(b.scope),null);assert.equal(b.factories(),0);
+ assert.equal(ledger.invalidate(a.owner),true);
+ const next=ledger.register({account:b.scope.account,session:b.scope.session,actor:b.scope.actor,generation:b.scope.generation,leg:b.scope.leg,quarter:b.scope.from,identity:b.scope.sourceIdentity,controller:b.scope.sourceController});
+ assert.ok(next);const second=b.mount.open(b.scope);assert.ok(second);assert.equal(b.factories(),1);assert.equal(second.close(),true);
+});
+test('a failed destination disposal keeps admission reserved even after account owner changes',()=>{
+ const ledger=createOwnershipLedger(),a=fixture({ledger}),b=fixture({ledger});
+ const first=a.mount.open(a.scope);assert.ok(first);a.failResources('false');assert.equal(first.close(),false);
+ assert.equal(ledger.invalidate(a.owner),true);assert.ok(ledger.register({account:b.scope.account,session:b.scope.session,actor:b.scope.actor,generation:b.scope.generation,leg:b.scope.leg,quarter:b.scope.from,identity:b.scope.sourceIdentity,controller:b.scope.sourceController}));
+ assert.equal(b.mount.open(b.scope),null);assert.equal(b.factories(),0);
+});
+test('shared admission permits separate accounts and releases only after cleanup',()=>{
+ const ledger=createOwnershipLedger(),a=fixture({ledger,account:'a'}),b=fixture({ledger,account:'b'});
+ const first=a.mount.open(a.scope),second=b.mount.open(b.scope);assert.ok(first);assert.ok(second);
+ a.onResourceDispose(()=>{assert.equal(a.mount.open(a.scope),null);assert.equal(second.tick(.08,1),true);});
+ assert.equal(first.close(),true);const again=a.mount.open(a.scope);assert.ok(again);assert.equal(again.close(),true);assert.equal(second.close(),true);
+});
+test('invalid factory return quarantines guarded admission instead of trusting unconfirmed cleanup',()=>{
+ const ledger=createOwnershipLedger(),a=fixture({ledger});a.override({scene:a.sourceScene,parent:{getScene:()=>a.sourceScene},dispose(){throw Error('source scene must not be disposed');}});
+ assert.equal(a.mount.open(a.scope),null);assert.equal(a.factories(),1);assert.equal(a.mount.open(a.scope),null);assert.equal(a.factories(),1);
 });

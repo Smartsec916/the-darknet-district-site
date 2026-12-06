@@ -6,7 +6,7 @@
  const id=v=>typeof v==='string'&&!!v.trim();
  const fields=['account','session','actor','generation','leg','quarter','identity','controller'];
  function createOwnershipLedger(){
-  const rows=new Map(),locked=new Set(),spent=new WeakSet(),committed=new WeakMap();
+  const rows=new Map(),locked=new Set(),spent=new WeakSet(),committed=new WeakMap(),destinationReservations=new Map();
   const key=(a,n)=>JSON.stringify([a,n]);
   function valid(r){return !!r&&['account','actor','quarter'].every(k=>id(r[k]))&&['session','identity','controller'].every(k=>object(r[k]))&&Number.isSafeInteger(r.generation)&&r.generation>0&&Number.isSafeInteger(r.leg)&&r.leg>=0;}
   function read(account,actor){return rows.get(key(account,actor))||null;}
@@ -14,6 +14,19 @@
    if(!valid(r))return null;
    const k=key(r.account,r.actor);if(locked.has(k)||rows.has(k))return null;
    const row=Object.freeze(Object.fromEntries(fields.map(f=>[f,r[f]])));rows.set(k,row);return row;
+  }
+  // Reserve before creating any isolated destination resources. The trusted
+  // mount owns the release closure until cleanup is confirmed; logical owner
+  // invalidation alone must not free a potentially still-mounted actor.
+  function reserveDestination(scope){
+   if(!scope||!id(scope.account)||!id(scope.actor)||!object(scope.sourceLease))return null;
+   const k=key(scope.account,scope.actor),row=rows.get(k);
+   if(!row||locked.has(k)||destinationReservations.has(k)||
+    !['account','actor','session','generation','leg'].every(f=>row[f]===scope[f])||
+    row.quarter!==scope.from||row.identity!==scope.sourceIdentity||row.controller!==scope.sourceController||
+    !id(scope.to)||scope.to===scope.from)return null;
+   const token={};destinationReservations.set(k,token);
+   return ()=>destinationReservations.get(k)===token&&destinationReservations.delete(k);
   }
   // Exact record identity is the compare-and-swap guard. No callback can
   // register, invalidate or transfer this actor while verification is running.
@@ -139,7 +152,7 @@
    }
    return Object.freeze({result,get status(){return status;},step,continuationCurrent});
   }
-  return Object.freeze({read,register,invalidate,transfer,settlementCurrent,beginRetirementSettlement,transferAndPromote:(expected,args)=>transfer(expected,args,true),transferAndRetire:(expected,args)=>transfer(expected,args,true,true)});
+  return Object.freeze({read,register,invalidate,reserveDestination,transfer,settlementCurrent,beginRetirementSettlement,transferAndPromote:(expected,args)=>transfer(expected,args,true),transferAndRetire:(expected,args)=>transfer(expected,args,true,true)});
  }
  // Opt-in source-only coordinator; trusted scheduler wiring and destination
  // settlement are separate prerequisites. No actor movement is started here.

@@ -2,7 +2,7 @@
    Owns local gate solids, one actor registry and scoped source-proof admission. */
 (function(root){
  'use strict';
- function createDestinationMount({Q,buildGate,makeScene,isCurrent,isOwnerCurrent,blocked,consumeSourceEvidence}){
+ function createDestinationMount({Q,buildGate,makeScene,isCurrent,isOwnerCurrent,blocked,consumeSourceEvidence,reserveDestination}){
   if(!Q||typeof buildGate!=='function'||typeof makeScene!=='function'||typeof isCurrent!=='function')throw new TypeError('Missing destination mount dependencies');
   let slot=null;const usedSourceProofs=new WeakSet();
   const object=v=>!!v&&typeof v==='object';
@@ -26,6 +26,13 @@
    let gateOK=true,sceneOK=true;
    try{if(rec.gate?.dispose()===false)gateOK=false;}catch{gateOK=false;}
    try{if(rec.resources?.dispose()===false)sceneOK=false;}catch{sceneOK=false;}
+   // If the trusted scene factory threw or returned invalid resources, there
+   // is no disposal confirmation. Hold admission until explicit recovery.
+   if(rec.releaseReservation){
+    if(rec.factoryStarted&&!rec.resources)sceneOK=false;
+    if(sceneOK&&gateOK){try{if(rec.releaseReservation()!==true)sceneOK=false;}catch{sceneOK=false;}}
+    else sceneOK=false;
+   }
    rec.cleanupOK=gateOK&&sceneOK;
    if(slot===rec&&sceneOK)slot=null;
    return rec.cleanupOK;
@@ -46,10 +53,18 @@
   function open(request){
    if(slot||!route(request))return null;
    const scope=Object.freeze(Object.fromEntries(['account','session','actor','generation','leg','link','lane','from','to','sourceScene','sourceIdentity','sourceController','sourceLease'].map(k=>[k,request[k]])));
-   const rec={scope,people:new Map(),closed:false,cleanupOK:true,gate:null,resources:null,node:null,owner:null,checkingOwner:false};
+   const rec={scope,people:new Map(),closed:false,cleanupOK:true,gate:null,resources:null,node:null,owner:null,checkingOwner:false,releaseReservation:null,factoryStarted:false};
    slot=rec;
    try{
     if(!allowed(scope))throw new Error('Stale destination scope');
+    if(reserveDestination!==undefined){
+     if(typeof reserveDestination!=='function')throw new Error('Invalid destination admission');
+     const release=reserveDestination(scope);
+     if(typeof release!=='function')throw new Error('Destination reservation refused');
+     rec.releaseReservation=release;
+     if(!allowed(scope))throw new Error('Stale destination scope after reservation');
+    }
+    rec.factoryStarted=true;
     const resources=makeScene(scope);
     // A trusted factory must clean up its own invalid return; never dispose a source scene.
     if(!resources||!object(resources.scene)||resources.scene===scope.sourceScene||
