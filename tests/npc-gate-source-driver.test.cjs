@@ -2,7 +2,7 @@
 const test=require('node:test'),assert=require('node:assert/strict');
 const Q=require('../void-runner/ncz-quarters.js'),T=require('../void-runner/ncz-gate-transit.js');
 const L=Q.lane('north:foot-w'),G=Q.gate(L.gate),from='oldtown',to='avenue',end=Q.endOf(G,from),door=L.doors[end];
-function fixture({missing=false,mounted=false,retirement=false,coordinated=false,retiredPolicy=false}={}){
+function fixture({missing=false,mounted=false,retirement=false,coordinated=false,retiredPolicy=false,trustedRetired=false}={}){
  const sign=end==='lo'?-1:1,position={x:door.x+(G.axis==='x'?sign:0),z:door.z+(G.axis==='z'?sign:0),quarter:from};
  const node={position},me={x:125,z:-75},session={},scope={account:'pilot',session,generation:1,leg:0,link:'gate:north'},log=[],seen=[];
  let time=0,allow=true,scanAllowed=true,hook=()=>{},scanToken=null,identity=node,mission=false,mountedCandidate=null,enabled=true,coordinator=null,retiredAllowed=true,retiredCalls=0;
@@ -20,7 +20,7 @@ function fixture({missing=false,mounted=false,retirement=false,coordinated=false
  const ctl=T.create({Q,now:()=>time,location:()=>({id:'neochinatown',area:'street',quarter:from,solids}),walker:()=>me,mode:()=>'walking',gates:()=>g,
   actorBlocked:()=>false,actorHandoffContext:q=>coordinated?coordinator.actorHandoffContext(q):scope,actorEntryAllowed:missing?undefined:q=>{assert.equal(q.identity,node);assert.equal(q.sourceController,g);assert.equal(q.sourceScope.session,session);hook();return allow&&(!coordinated||coordinator.actorEntryAllowed(q))&&(!mounted||mountedCandidate?.entryPolicyCurrent(q)===true);},
   actorScanAllowed:q=>(!coordinated||coordinator.actorScanAllowed(q))&&scanAllowed&&(enabled?(!mounted||mountedCandidate?.scanPolicyCurrent()===true):retirement&&!mission&&ledger.read(scope.account,'iris')?.quarter===to),onActorSourceScanComplete:e=>{seen.push(e);if(coordinated)assert.equal(coordinator.onActorSourceScanComplete(e),true);},actorSettlementVerified:a=>ledger?.settlementCurrent(a)===true,
-  actorRetiredSettlementAllowed:retiredPolicy?a=>{retiredCalls++;return retiredAllowed&&!enabled&&!mission&&a.proof===seen[0]&&a.result.owner.session===scope.session&&a.result.owner.generation===scope.generation&&ledger.settlementCurrent(a)===true;}:undefined,
+  actorRetiredSettlementAllowed:trustedRetired?a=>{retiredCalls++;return coordinator.actorRetiredSettlementAllowed(a);}:retiredPolicy?a=>{retiredCalls++;return retiredAllowed&&!enabled&&!mission&&a.proof===seen[0]&&a.result.owner.session===scope.session&&a.result.owner.generation===scope.generation&&ledger.settlementCurrent(a)===true;}:undefined,
   enterWalking:()=>log.push(['exchange']),save:()=>log.push(['save'])});
  if(mounted){
   const fs=require('node:fs'),path=require('node:path');
@@ -51,7 +51,9 @@ function fixture({missing=false,mounted=false,retirement=false,coordinated=false
  const candidate=mounted&&coordinated?mountedCandidate:Object.freeze({actor:'iris',identity:node,from,to,lane:L.key,via:scope.link,
   position:Object.freeze({...position,identity:node}),entryPolicyCurrent:()=>allow&&!mission,scanPolicyCurrent:()=>scanAllowed&&!mission});
  if(coordinated)coordinator=require('../void-runner/ncz-npc-ownership.js').createSourceLeaseCoordinator({
-  getTransit:()=>ctl,isCurrent:(o,c)=>o===owner&&c===candidate&&identity===node&&enabled&&scope.generation===owner.generation});
+  getTransit:()=>ctl,isCurrent:(o,c)=>o===owner&&c===candidate&&identity===node&&enabled&&scope.generation===owner.generation,
+  isRetiredCurrent:trustedRetired?(o,c,n)=>retiredAllowed&&!enabled&&!mission&&o===owner&&c===candidate&&scope.generation===owner.generation&&ledger.read(scope.account,'iris')===n:undefined,
+  settlementCurrent:trustedRetired?a=>ledger.settlementCurrent(a):undefined});
  const frame={actor:'iris',identity:node,controller:g,quarter:from,session,user:scope.account};
  const claim=()=>coordinated?coordinator.claim(owner,candidate):ctl.claimActorGate({actor:'iris',lane:L.key,from,to,position:node.position}),token=claim();assert.ok(token);
  const step=()=>ctl.advanceActorSource(token,.08,2);
@@ -111,8 +113,8 @@ test('live mission preemption interrupts the mounted source driver during entry 
 
  // Compose the production source, isolated destination and ownership modules
  // using controlled physical scene adapters. The scheduler is not activated.
- function handoffFixture({coordinated=false,retiredPolicy=false,guarded=false}={}){
-  const f=fixture({mounted:true,retirement:true,coordinated,retiredPolicy}),{ctl,token,node,scope,ledger,g}=f;
+ function handoffFixture({coordinated=false,retiredPolicy=false,guarded=false,trustedRetired=false}={}){
+  const f=fixture({mounted:true,retirement:true,coordinated,retiredPolicy,trustedRetired}),{ctl,token,node,scope,ledger,g}=f;
   const owner=ledger.register({...scope,actor:'iris',quarter:from,identity:node,controller:g});
   assert.ok(owner);
   f.step();f.setOpen(.9);f.walk();f.setOpen(0);ctl.tick();assert.equal(f.step().phase,'scanning');
@@ -225,3 +227,22 @@ test('retired settlement policy denial never authorizes continuation or source r
   assert.equal(f.ledger.invalidate(f.owner),true);assert.ok(f.ledger.register({...f.owner,identity:{},controller:{}}));
   assert.equal(f.log.some(x=>['exchange','save'].includes(x[0])),false);
  });
+
+test('actual retired coordinator and ledger settle a guarded physical checkpoint handoff',()=>{
+ const f=handoffFixture({coordinated:true,trustedRetired:true,guarded:true});
+ assert.equal(f.coordinator.reservedEvidence(),f.proof);
+ const h=f.commit();assert.ok(h);assert.equal(h.status,'settled');assert.ok(f.retiredCalls()>0);
+ assert.equal(f.ledger.read('pilot','iris'),h.result.owner);
+ assert.equal(f.node.isEnabled(),false);assert.equal(f.ctl.actorGatePinned('iris',f.node),false);
+ assert.equal(f.coordinator.sourceLeaseFor(f.frame),null);
+ assert.equal(f.mount.observe().identity,f.destination);
+ assert.equal(h.continuationCurrent(o=>f.ledger.read('pilot','iris')===o),true);
+ assert.equal(f.log.some(x=>['exchange','save'].includes(x[0])),false);
+});
+test('actual retired coordinator rejects revoked policy and blocks itinerary continuation',()=>{
+ const f=handoffFixture({coordinated:true,trustedRetired:true,guarded:true});
+ f.setRetiredAllowed(false);const h=f.commit();assert.ok(h);assert.equal(h.status,'recovery-required');
+ assert.ok(f.retiredCalls()>0);assert.equal(h.continuationCurrent(()=>true),false);
+ assert.equal(f.ctl.actorGatePinned('iris',f.node),true);
+ assert.equal(f.log.some(x=>['exchange','save'].includes(x[0])),false);
+});
