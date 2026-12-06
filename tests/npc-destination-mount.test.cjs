@@ -148,3 +148,30 @@ test('invalid factory return quarantines guarded admission instead of trusting u
  const ledger=createOwnershipLedger(),a=fixture({ledger});a.override({scene:a.sourceScene,parent:{getScene:()=>a.sourceScene},dispose(){throw Error('source scene must not be disposed');}});
  assert.equal(a.mount.open(a.scope),null);assert.equal(a.factories(),1);assert.equal(a.mount.open(a.scope),null);assert.equal(a.factories(),1);
 });
+
+test('guarded failed gate construction releases admission after isolated scene cleanup',()=>{
+ const ledger=createOwnershipLedger(),a=fixture({ledger});
+ a.failBuild();assert.equal(a.mount.open(a.scope),null);assert.equal(a.factories(),1);
+ assert.deepEqual(a.counts(),[0,1,0]);
+ const release=ledger.reserveDestination(a.scope);assert.equal(typeof release,'function');assert.equal(release(),true);
+});
+test('guarded failed gate construction retains admission when scene cleanup fails',()=>{
+ const ledger=createOwnershipLedger(),a=fixture({ledger});
+ a.failBuild();a.failResources('false');assert.equal(a.mount.open(a.scope),null);
+ assert.deepEqual(a.counts(),[0,1,0]);assert.equal(ledger.reserveDestination(a.scope),null);
+ assert.equal(a.mount.open(a.scope),null);assert.equal(a.factories(),1);
+});
+test('a stale release closure cannot free a newer destination reservation',()=>{
+ const ledger=createOwnershipLedger(),a=fixture({ledger});
+ const first=ledger.reserveDestination(a.scope);assert.equal(typeof first,'function');assert.equal(first(),true);
+ const second=ledger.reserveDestination(a.scope);assert.equal(typeof second,'function');assert.equal(first(),false);
+ assert.equal(ledger.reserveDestination(a.scope),null);assert.equal(second(),true);
+ const m=a.mount.open(a.scope);assert.ok(m);assert.equal(m.close(),true);
+});
+test('mismatched source identity, lease or itinerary generation never constructs a guarded scene',()=>{
+ const ledger=createOwnershipLedger(),a=fixture({ledger});
+ for(const change of [{sourceIdentity:{}},{sourceController:{}},{sourceLease:null},{generation:2},{leg:1}]){
+  assert.equal(a.mount.open({...a.scope,...change}),null);assert.equal(a.factories(),0);
+ }
+ const m=a.mount.open(a.scope);assert.ok(m);assert.equal(m.close(),true);
+});
