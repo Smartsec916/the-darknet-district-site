@@ -78253,7 +78253,7 @@
       "spawn"
     ]
   },
-  "revision": "f5d44001027cad29",
+  "revision": "473edf10d8b3fa6e",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -96318,67 +96318,67 @@
     },
     {
       "source": "void-runner/mission-editor.js",
-      "line": 1120,
+      "line": 1119,
       "text": "'step-subject':(m,o)=>'[data-me-step-subject=\"'+CSS.escape(o)+'\"]',label:(m,o)=>'[data-me-label=\"'+CSS.escape(o)+'\"]',say:(m,o)=>'[data-me-tstep=\"'+CSS.escape(o)+'\"] textarea',ending:m=>'[data-me-ending=\"'+CSS.escape(m.id)+'\"]','wait-at':m=>'[data-me-wait-at=\"'+CSS.escape(m.id)+'\"] canvas','step-spot':(m,o)=>'[data-me-esc-map=\"'+CSS.escape(o)+'\"] canvas','step-stop':(m,o)=>'[data-me-esc-stop=\"'+CSS.escape(o)+'\"]','step-into':(m,o)=>'[data-me-esc-into=\"'+CSS.escape(o)+'\"]',",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-editor.js",
-      "line": 1131,
+      "line": 1130,
       "text": "if(ui.newTree){const nm=sc.querySelector('[data-me-new-name]');return Gd.show(sc,nm&&!nm.value.trim()?[{sel:'[data-me-new-name]',text:'the tree’s name'}]:[],{done:{sel:'[data-me-create-tree]',text:'CREATE TREE'}});}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-editor.js",
-      "line": 1133,
+      "line": 1132,
       "text": "const needs=[];if(!String(raw.name||'').trim())needs.push({sel:'[data-me-rename=\"'+CSS.escape(raw.id)+'\"]',text:'the tree’s name'});",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-editor.js",
-      "line": 1134,
+      "line": 1133,
       "text": "if(!raw.missions.length)needs.push({sel:'[data-me-add-mission]',text:'add its first mission (+ NEW MISSION)'});",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-editor.js",
-      "line": 1136,
+      "line": 1135,
       "text": "for(const n of list){const f=NEED_SEL[n.field];if(f)needs.push({sel:'[data-me-tree-mission=\"'+CSS.escape(m.id)+'\"] '+f(m,n.step),text:n.text});}}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-editor.js",
-      "line": 1137,
+      "line": 1136,
       "text": "return Gd.show(sc,needs,{done:doneM?{sel:'[data-me-play=\"tree:'+CSS.escape(doneM.id)+'\"]',text:'PLAY THIS DRAFT'}:null,box:sc.querySelector('[data-me-owner-tree]')});}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-editor.js",
-      "line": 1140,
+      "line": 1139,
       "text": "const items=lines.filter(l=>l.who!=='player'&&(l.voice||canVoice(l))).map(l=>{const v=(local().voices||{})[l.who],x={ref:l.ref||l.key,who:l.who,text:shownText(l),from:l.text,mission:m?.key||l.mission||'',source:l.source||''};if(v&&V()&&V().clean(v)){x.voiceId=v.voiceId;x.voiceName=v.name;x.model=V().modelOf(v);}return x;});   // a voice chosen in the editor goes with the line (the server checks it)",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-editor.js",
-      "line": 1228,
+      "line": 1249,
       "text": "used to vanish as an unhandled promise rejection; now the editor says what stopped it, in the status line, and the browser console keeps the details. */",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-editor.js",
-      "line": 1258,
+      "line": 1279,
       "text": "chk.append(el('h5','What changes for players'));if(content.rookFreight)chk.append(el('p','Rook freight contracts: '+content.rookFreight.destinations.length+' configured destinations, '+content.rookFreight.minReward+' to '+content.rookFreight.maxReward+' credits.'));if(content.pixelVR)chk.append(el('p','Pixel VR: '+content.pixelVR.sequences.length+' configured sequences.'));if(content.pairDialogue)chk.append(el('p','Shared dialogue: '+Object.keys(content.pairDialogue).length+' customized conversations.'));if(!content.pairDialogue&&!content.pixelVR&&!content.rookFreight&&!ch.length&&!regN&&!linesN&&!(content.trees||[]).length&&!Object.keys(content.names||{}).length)chk.append(el('p','Nothing: your draft matches the shipped missions.','me-small'));",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-editor.js",
-      "line": 1279,
+      "line": 1300,
       "text": "row.append(btn('PUBLISH TO ALL PLAYERS',async()=>{if(changedSince())return;if(!confirm('Publish your draft to every player now? You can undo it afterwards.'))return;try{await root.VoidLipSync?.checkAssignments(content,server.live?.content);const speechFiles=VI().recordings(content);if(speechFiles.length){const u=await VI().upload(call,speechFiles,t=>{status=t;const n=host&&host.querySelector('#me-status');if(n)n.textContent=t;});if(u.uploaded)status=u.uploaded+' voice file(s) uploaded.';}const rec=await call('developer/live-content/publish',{expected:live.version||0,content:{...content,note:(ui.note||'').slice(0,200)||undefined}});status='Published version '+rec.version+'. Players get it the next time the game loads.';await refreshServer();}catch(e){status='Not published: '+VoidUnits.text(e.message);}draw();},'me-publish',{'data-me-publish':'1',...(blocked?{disabled:''}:{})}));",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-editor.js",
-      "line": 1322,
+      "line": 1343,
       "text": "addGiverMission(npc,treeId,opt={}){const d=local();let t=d.trees.find(x=>x.id===treeId);if(!t){t=T().newTree(d.trees,{name:'Missions from '+((giver(npc)||{}).name||npc),note:''});d.trees.push(t);}const m=T().addMission(t,{giver:npc});m.number=nextFree(d);if(opt.notification===true)m.start={how:'notification',channel:'notify',from:npc,text:'',when:{kind:'pod-exit'}};saveLocal(d);stale=true;",
       "kind": "source-reference"
     },
@@ -101716,7 +101716,7 @@
     "void-runner/departure-art.js": "3e461d2b650ad6fdc202ec9166b87ec99d272ddf9110dd1f51c313c90fba831a",
     "void-runner/derelict-station.js": "fef89722c796bc18545313d6b37ba76c69ee0abac739fcee15c6da11756b9539",
     "void-runner/dev-studios.js": "d20cb566e6c14a03770e889c2dd908016d263491d75831cf34204c5f3bfc10b0",
-    "void-runner/dev-test.js": "c872f07258f2f33f252eac64a5d5bfeb3191ea6a87bf34cd660d5cc664a16749",
+    "void-runner/dev-test.js": "46460c3f26a72458c7af71d64a836a0b72f0613d382036a39e1000604a13f09a",
     "void-runner/dev-tools.js": "6aa061ebf336c790f1a868316325dee0a9b4c611f80d77dcfdaab9d47acec5a1",
     "void-runner/device-camera.js": "5e2680987c125b06983fe037095b3c63c773d4d28acc754b26d743779e264019",
     "void-runner/device-gallery.js": "221abd30684d44a0f30ec913c48f3b87a90bfeef9674536bd95f6107a8649764",
@@ -101815,8 +101815,8 @@
     "void-runner/mission-blocks.js": "1af9c0a679b9b1503b92760f1110decd16cf68f5719cabfa320bbab98d94364a",
     "void-runner/mission-content.js": "3fadafe7971d8724ed5cf684c6110dcda2f77e6c3c5b51f1d060efabc4ecea69",
     "void-runner/mission-editor-guide.js": "9e04141f7f9c444414cbdc9846be4940344aca0d7ca2e236ba81a67cbe19d1cf",
-    "void-runner/mission-editor.js": "cc5ed7b9d0f32fc1e65bf19a728ac8b77f130966d8e358f2b740faceec6ab598",
-    "void-runner/mission-givers.js": "a6420f92db110acf80310aa2e4292c2edaae28c8ace9c327b7ec41162ab3549e",
+    "void-runner/mission-editor.js": "6351ea652b734df7cad73ef4c8b07f908b8b7cac120b3b8d12b3b157b4994999",
+    "void-runner/mission-givers.js": "6a643b6b3a19b5c900e577449a21deceb94590d6b1e0b07cd7cd014a65e8f2f7",
     "void-runner/mission-guide.js": "90714380827669857d12fa751183a939ce10430ae67c13f452bb02bd300a9be3",
     "void-runner/mission-log.js": "2abacaca0c726554b54734a1a99ef2e0bc2c3a986d905a3b43dc340fce573c30",
     "void-runner/mission-mechanics-editor.js": "ca872c075a00aec311a79f23c56d78966bee0c9e7c3a8b9a2d0e0b45cc7eb458",
@@ -101894,7 +101894,7 @@
     "void-runner/personal-hud.js": "a9126fc52339462d86eb60228b6fbfe96deb02b57df991b13e57514b486d6be5",
     "void-runner/pilot-flight.js": "81d1478343c5cb3b0d4db602b75e8103811c811fa692e0ec0be3ac3d185a30cb",
     "void-runner/pixel-neon.js": "6ee67f953375dfe1d461c5b3ba682ce3422d0c61aeedacd16e989f7a049532e9",
-    "void-runner/places.js": "ebc49f0146b3388a27bb6284dd2279676fe5912a0ae0ff78f32bfa41eca3543e",
+    "void-runner/places.js": "ad9958e5e8fe97995e4dc1c25599558ce9306b5b10f4b000ddeb16e34faa6d17",
     "void-runner/planet-landing.js": "df426f89bf3cdb65fe9141bc3897cb16ed374e231fac8286fa9c4b6c88bf5456",
     "void-runner/planets.js": "98465ff2ac156094fbfe251e5f01b5fd757aa1769b77679e20d0be28373ebe1b",
     "void-runner/pod-music.js": "133d8bbe8e94332eb6a51bbb73ea3c3a170ca7cd4aa18474e1607635c5e03a89",
@@ -101998,7 +101998,7 @@
     "void-runner/warflying.js": "7add42c8589a85f55ed0e9437c3feab0b69c34be7a459da0414dc678e2e68b30",
     "void-runner/warp.js": "126f7b6704b56d0fa405ae43f43898a49e1eacb38e55008f4a3cc2c382163726",
     "void-runner/world-integration.js": "492bd4ff75888d1d41bc3d5fbc99638e0083a8ef535146daba8b8cfc677fc9fa",
-    "void-runner/world-map-editor.js": "db3162aec8237e6389f4db8d5b2708f44be80eff22734e2ed7564fc93ee59d5c",
+    "void-runner/world-map-editor.js": "b4d61870b545d0e6bb2f678142338e244a57a08539fb552943021c52e9f8e99f",
     "void-runner/world-markers.js": "be754bd9ac170d9be26a189f9084b468c6f8766e7e1b7f31606a51bea236df6b",
     "void-runner/world.js": "e6fd1e1265e19218edc36c4a5ebae8bd649e378f16f2a118518139bdafc03525",
     "void-runner/zen-chat.js": "1e748415af78a2a016abd238ac07b1b94c3521d3881653fa0724352f4e4419ae",
