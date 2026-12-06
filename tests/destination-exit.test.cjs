@@ -211,3 +211,49 @@ test('retired mount remains pinned when trusted cleanup verification refuses',()
  const h=p.commit();p.ready();assert.equal(h.step(),'settled');assert.equal(adapter.finalize(h.result.retirement),false);
  assert.equal(f.handle.close(),false);assert.equal(f.disposed(),0);assert.equal(f.actor.isEnabled(),false);
 });
+
+test('throwing retirement verifier leaves resources pinned and a later verified retry cleans once',()=>{
+ let calls=0,p,h;
+ p=actualRetirementFixture({confirm:ctx=>{
+  calls++;
+  if(calls===1)throw new Error('temporary verification failure');
+  assert.equal(p.adapter.finalize(ctx.ticket),false);
+  assert.equal(p.adapter.cancel(),false);
+  assert.equal(p.f.handle.close(),false);
+  return true;
+ }});
+ h=p.commit();p.ready();assert.equal(h.step(),'settled');
+ assert.equal(p.adapter.finalize(h.result.retirement),false);
+ assert.equal(p.f.disposed(),0);assert.equal(p.f.actor.isEnabled(),false);
+ assert.equal(p.adapter.finalize(h.result.retirement),true);
+ assert.equal(p.f.disposed(),1);assert.equal(calls,2);
+ assert.equal(p.adapter.finalize(h.result.retirement),false);
+});
+test('failed physical disable rolls back the exact promoted actor after destination closes',()=>{
+ const p=actualRetirementFixture(),{f,adapter,owner,ledger}=p;
+ f.actor.setEnabled=v=>{if(!v)throw new Error('disable failed');};
+ assert.equal(p.commit(),null);
+ assert.equal(p.closed(),true);assert.equal(ledger.read(owner.account,owner.actor),owner);
+ assert.equal(adapter.people.get('iris').node,f.actor);assert.equal(f.actor.isEnabled(),true);
+ assert.equal(f.handle.observe().identity,f.actor);assert.equal(f.disposed(),0);
+ assert.equal(f.handle.close(),true);
+});
+test('owner invalidation during retirement verification cannot dispose the pinned source',()=>{
+ let p;
+ p=actualRetirementFixture({confirm:ctx=>p.ledger.invalidate(ctx.next)});
+ const h=p.commit();p.ready();assert.equal(h.step(),'settled');
+ assert.equal(p.adapter.finalize(h.result.retirement),false);
+ assert.equal(p.ledger.read(p.owner.account,p.owner.actor),null);
+ assert.equal(p.f.actor.isEnabled(),false);assert.equal(p.f.disposed(),0);
+ assert.equal(p.f.handle.close(),false);
+});
+test('failed source restoration after destination loss reports recovery instead of successful rollback',()=>{
+ const p=actualRetirementFixture({lose:true}),{f,adapter,owner,ledger}=p;
+ let enabled=true;f.actor.isEnabled=()=>enabled;
+ f.actor.setEnabled=v=>{if(v)throw new Error('restore failed');enabled=false;};
+ const h=p.commit();assert.ok(h);assert.equal(h.status,'recovery-required');
+ assert.equal(h.step(),'recovery-required');assert.equal(h.continuationCurrent(()=>true),false);
+ assert.equal(p.closed(),true);assert.equal(ledger.read(owner.account,owner.actor),owner);
+ assert.equal(adapter.people.has('iris'),false);assert.equal(f.actor.isEnabled(),false);
+ assert.equal(f.handle.close(),false);assert.equal(f.disposed(),0);
+});
