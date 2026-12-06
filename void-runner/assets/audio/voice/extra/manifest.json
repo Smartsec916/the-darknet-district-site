@@ -6214,6 +6214,116 @@
    "source": "ad-screens-data.js (pro-WarFlying ads, warflying-glory)",
    "note": "The owner's words; recorded with ElevenLabs eleven_v4 in the voice the owner chose on 6 Dec 2026."
   },
+  "news-1-01": {
+   "speaker": "news-cargo-ru",
+   "text": "Authorities have concluded their search for a cargo vessel reported missing yesterday.",
+   "file": "extra/news-1-01.ogg",
+   "voice": "Victoria - Warm Female Narrator (ElevenLabs)",
+   "voiceId": "Phc1KhVrCoW3CD0K7bUS",
+   "language": "ru",
+   "source": "relay-content.json (news-missing-cargo-vessel)",
+   "note": "The owner's words, recorded with ElevenLabs eleven_v4 in Russian; the board shows the English."
+  },
+  "news-1-02": {
+   "speaker": "news-cargo-ru",
+   "text": "The ship was located earlier today.",
+   "file": "extra/news-1-02.ogg",
+   "voice": "Victoria - Warm Female Narrator (ElevenLabs)",
+   "voiceId": "Phc1KhVrCoW3CD0K7bUS",
+   "language": "ru",
+   "source": "relay-content.json (news-missing-cargo-vessel)",
+   "note": "The owner's words, recorded with ElevenLabs eleven_v4 in Russian; the board shows the English."
+  },
+  "news-1-03": {
+   "speaker": "news-cargo-ru",
+   "text": "In its assigned hangar.",
+   "file": "extra/news-1-03.ogg",
+   "voice": "Victoria - Warm Female Narrator (ElevenLabs)",
+   "voiceId": "Phc1KhVrCoW3CD0K7bUS",
+   "language": "ru",
+   "source": "relay-content.json (news-missing-cargo-vessel)",
+   "note": "The owner's words, recorded with ElevenLabs eleven_v4 in Russian; the board shows the English."
+  },
+  "news-1-04": {
+   "speaker": "news-cargo-ru",
+   "text": "The captain has declined to comment.",
+   "file": "extra/news-1-04.ogg",
+   "voice": "Victoria - Warm Female Narrator (ElevenLabs)",
+   "voiceId": "Phc1KhVrCoW3CD0K7bUS",
+   "language": "ru",
+   "source": "relay-content.json (news-missing-cargo-vessel)",
+   "note": "The owner's words, recorded with ElevenLabs eleven_v4 in Russian; the board shows the English."
+  },
+  "news-2-01": {
+   "speaker": "news-coffee-en",
+   "text": "A WarFlying enthusiast has reportedly spent six hours investigating an unidentified electronic signal.",
+   "file": "extra/news-2-01.ogg",
+   "voice": "Jerry B. - New York Italian Mobster (ElevenLabs)",
+   "voiceId": "QzTKubutNn9TjrB7Xb2Q",
+   "language": "en",
+   "source": "relay-content.json (news-warflying-coffee-maker)",
+   "note": "The owner's words, recorded with ElevenLabs eleven_v4 in English; the board shows the English."
+  },
+  "news-2-02": {
+   "speaker": "news-coffee-en",
+   "text": "The signal was eventually traced to a malfunctioning coffee maker.",
+   "file": "extra/news-2-02.ogg",
+   "voice": "Jerry B. - New York Italian Mobster (ElevenLabs)",
+   "voiceId": "QzTKubutNn9TjrB7Xb2Q",
+   "language": "en",
+   "source": "relay-content.json (news-warflying-coffee-maker)",
+   "note": "The owner's words, recorded with ElevenLabs eleven_v4 in English; the board shows the English."
+  },
+  "news-2-03": {
+   "speaker": "news-coffee-en",
+   "text": "The discovery was awarded one point after officials confirmed it represented a unique electronic source.",
+   "file": "extra/news-2-03.ogg",
+   "voice": "Jerry B. - New York Italian Mobster (ElevenLabs)",
+   "voiceId": "QzTKubutNn9TjrB7Xb2Q",
+   "language": "en",
+   "source": "relay-content.json (news-warflying-coffee-maker)",
+   "note": "The owner's words, recorded with ElevenLabs eleven_v4 in English; the board shows the English."
+  },
+  "news-2-04": {
+   "speaker": "news-coffee-en",
+   "text": "Organizers have declined to comment on the competitive implications.",
+   "file": "extra/news-2-04.ogg",
+   "voice": "Jerry B. - New York Italian Mobster (ElevenLabs)",
+   "voiceId": "QzTKubutNn9TjrB7Xb2Q",
+   "language": "en",
+   "source": "relay-content.json (news-warflying-coffee-maker)",
+   "note": "The owner's words, recorded with ElevenLabs eleven_v4 in English; the board shows the English."
+  },
+  "news-3-01": {
+   "speaker": "news-door-zh",
+   "text": "Maintenance crews at a commercial station have announced the successful repair of a malfunctioning automatic door.",
+   "file": "extra/news-3-01.ogg",
+   "voice": "Shasha - Clear, Friendly, Posh & Poised (ElevenLabs)",
+   "voiceId": "8uceOSflAGVvQuMt4HPh",
+   "language": "zh",
+   "source": "relay-content.json (news-station-door-repaired)",
+   "note": "The owner's words, recorded with ElevenLabs eleven_v4 in Mandarin; the board shows the English."
+  },
+  "news-3-02": {
+   "speaker": "news-door-zh",
+   "text": "The door reportedly opened without incident.",
+   "file": "extra/news-3-02.ogg",
+   "voice": "Shasha - Clear, Friendly, Posh & Poised (ElevenLabs)",
+   "voiceId": "8uceOSflAGVvQuMt4HPh",
+   "language": "zh",
+   "source": "relay-content.json (news-station-door-repaired)",
+   "note": "The owner's words, recorded with ElevenLabs eleven_v4 in Mandarin; the board shows the English."
+  },
+  "news-3-03": {
+   "speaker": "news-door-zh",
+   "text": "Officials described the event as a major operational milestone.",
+   "file": "extra/news-3-03.ogg",
+   "voice": "Shasha - Clear, Friendly, Posh & Poised (ElevenLabs)",
+   "voiceId": "8uceOSflAGVvQuMt4HPh",
+   "language": "zh",
+   "source": "relay-content.json (news-station-door-repaired)",
+   "note": "The owner's words, recorded with ElevenLabs eleven_v4 in Mandarin; the board shows the English."
+  },
   "zen-greeting": {
    "speaker": "zen-zephyr",
    "text": "Welcome, wanderer. The city offers endless answers, yet few know which questions to ask. Tell me, what wisdom do you seek?",

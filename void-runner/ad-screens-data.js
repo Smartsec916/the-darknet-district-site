@@ -215,6 +215,8 @@
  function speakText(text){let s=String(text);for(const [a,b] of SAY)s=s.replace(a,b);return s.trim();}
  /* What a break shows: the WarFlying Leadership Board and the owner's news, turn about. news: the reports that may be shown now (see newsFor). With no news
     that fits, it is always the board. Returns {type:'board'} or {type:'news', segment}. */
+ /* (6 Dec 2026, owner) the voice each of the owner's news stories is read in; the lines stay English on the board, the recording is in the language named. Clips: tools/audio/news-voices-import.cjs. */
+ const NEWS_VOICE={'news-missing-cargo-vessel':'news-cargo-ru','news-warflying-coffee-maker':'news-coffee-en','news-station-door-repaired':'news-door-zh'};
  function breakSlot(n,news){const list=news||[];if(!list.length||n%2===0)return {type:'board'};return {type:'news',segment:list[((n-1)/2)%list.length]};}
  /* The owner's news the street may show: his own reports only (kind 'news', never a draft, never a faction's or The Function's), and only those whose story
     has happened for this player (occurred: the Relay's record of public events). */
@@ -228,7 +230,7 @@
     say: the exact text a recording is looked up by (null: nothing is ever said for it). hold: seconds on screen without a recording. */
  function slide(slot,{standings=null}={}){
   if(slot.type==='board'){const c=CATEGORIES.board;return {kind:'board',cat:'board',look:c.look,speaker:c.speaker,label:standings?.header||'WARFLYING LEADERSHIP BOARD',title:'',standings,lines:[{text:standings?.spoken||'',say:standings?.spoken||null,hold:TIMING.board}]};}
-  if(slot.type==='news'){const s=slot.segment,c=CATEGORIES.news;return {kind:'news',cat:'news',look:c.look,speaker:s.speaker||'news-anchor',label:c.label,title:s.headline||'',id:s.id,lines:[{text:s.headline||'',say:null,hold:TIMING.headline,headline:true},...s.lines.map(t=>({text:t,say:t,hold:TIMING.line}))]};}
+  if(slot.type==='news'){const s=slot.segment,c=CATEGORIES.news;return {kind:'news',cat:'news',look:c.look,speaker:s.speaker||NEWS_VOICE[s.id]||'news-anchor',label:c.label,title:s.headline||'',id:s.id,lines:[{text:s.headline||'',say:null,hold:TIMING.headline,headline:true},...s.lines.map(t=>({text:t,say:t,hold:TIMING.line}))]};}
   const ad=slot.ad,c=CATEGORIES[ad.cat],base={cat:ad.cat,look:c.look,speaker:reader(ad),label:c.label||'',id:ad.id};
   if(ad.brand){const full=ad.brand+' — '+ad.line;return {...base,kind:'brand',title:ad.brand,lines:[{text:ad.line,say:full,hold:TIMING.brand}]};}
   if(ad.lines)return {...base,kind:'script',title:ad.title,lines:[...(ad.relay||!ad.title?[]:[{text:ad.title,say:ad.title,hold:TIMING.title,title:true}]),...ad.lines.map(t=>({text:t,say:t,hold:TIMING.line}))]};
@@ -236,6 +238,6 @@
  }
  // Every line a voice could ever say on a street screen, as {speaker, text, cat, id}: the recording list (see the audition plan). Board handles are separate.
  function spokenLines(relay){const out=[];for(const z of Object.keys(ZONES))for(const list of Object.values(adsFor(z,{relay})))for(const ad of list)for(const l of slide({type:'ad',ad}).lines)if(l.say&&!out.some(o=>o.text===l.say&&o.speaker===reader(ad)))out.push({speaker:reader(ad),text:l.say,cat:ad.cat,id:ad.id,relay:!!ad.relay,...(ad.relay?{}:{speak:speakText(l.say)})});return out;}
- const api={CATEGORIES,ADS,RELAY,ZONES,AREAS,SCENES,PLACES,ERA,EVERY,TIMING,GATE_MARGIN,RECORD,MOUNT,KEEP_SHARE,zoneAt,allowed,mountOffset,thin,inEra,adsFor,programme,breakSlot,newsFor,slide,spokenLines,reader,speakText,hash,mulberry};
+ const api={NEWS_VOICE,CATEGORIES,ADS,RELAY,ZONES,AREAS,SCENES,PLACES,ERA,EVERY,TIMING,GATE_MARGIN,RECORD,MOUNT,KEEP_SHARE,zoneAt,allowed,mountOffset,thin,inEra,adsFor,programme,breakSlot,newsFor,slide,spokenLines,reader,speakText,hash,mulberry};
  if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.VoidAdData=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
