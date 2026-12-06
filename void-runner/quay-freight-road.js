@@ -78,6 +78,9 @@
  const parked=[-21,-7,7].map((z,i)=>spot('carrier-'+(i+1),-9,z,-Math.PI/2));
  const highRig=HQ.carrierBay(highlands);
  const stay=new Map(sectorIds.map(id=>[id,id===LOT?parked:id===highlands.warehouse?[spot('high-quay-carrier',highRig.x,highRig.z,highRig.yaw)]:[]]));
+ // Warehouse tractors travel as tractors. Keep their parking positions across scene changes.
+ const warehouseTractors=new Map();
+ const isTractor=key=>/^\d+$/.test(key);
  const point=(id,label,x,z,to,spawn,yaw)=>({id,action:'quay-freight-door',label,position:[x,1.6,z],range:3.6,to,spawn:[spawn.x,1.7,spawn.z],yaw});
  const entrance=point('west-apron-gate','ENTER WEST FREIGHT PARKING',-137,360,LOT,{x:29,z:0},-Math.PI/2);
  const hubDoor={x:depot.x,z:depot.z+30};
@@ -150,9 +153,16 @@
  let journey=null;
  const api={get railDestination(){return journey?.next||'Low Quay';},railway,north,farms,highlands,docks,returning,branches,sectorIds,atInspection,LOT,WEST,HUB,LENGTH,CHECK,stations,road,markerStations,nextMarker,metresAt,starVisibility,deck,layout,entrance,depot,hubDoor,gate,end};
  if(typeof module!=='undefined'&&module.exports){module.exports=api;return;}
+ api.cityTractor=(key,base)=>{restoreCargo();return warehouseTractors.has(key)?warehouseTractors.get(key):base;};
+ function resumeDriver(V,id){
+  if(!pending||pending.to!==id||V?.location!==id)return;
+  const r=V.fleet.find(f=>f.key===pending.key);if(r?.built&&V.enter(r.item))pending=null;
+ }
  api.enterWestGate=walker=>{
   const V=root.VoidVehicle;
-  if(!transit&&V?.driving&&V.fleet.some(r=>r.key===story.rig&&r.state===V.vehicle)&&['driving','electronics'].includes(story.stage(state))&&V.vehicle.x<-133&&Math.abs(V.vehicle.z-360)<6){
+  resumeDriver(V,CITY);
+  const driver=V?.driving&&V.fleet.find(r=>r.state===V.vehicle);
+  if(!transit&&driver&&(isTractor(driver.key)||driver.key===story.rig&&['driving','electronics'].includes(story.stage(state)))&&V.vehicle.x<-133&&Math.abs(V.vehicle.z-360)<3.6){
    void pass({...entrance,axis:{dx:-1,dz:0},spawn:[19,1.7,0]});return;
   }
   if(!transit&&!root.VoidVehicle?.driving&&walker.x<=-137&&walker.x>-139.6&&Math.abs(walker.z-360)<3.6)void pass(entrance);
@@ -218,13 +228,18 @@
    const lateral=Math.max(-6,Math.min(6,(driver.state.x-item.position[0])*dz-(driver.state.z-item.position[2])*dx));
    dest=spot(driver.key,item.spawn[0]+dz*lateral,item.spawn[2]-dx*lateral,driver.state.yaw);
    if(driver.key===story.rig)story.put(state,item.to,dest);
-   else{stay.set(from,stay.get(from).filter(s=>s.id!==driver.key));stay.get(item.to).push(dest);}
-   pending=driver.key;
+   else{
+    if(from===CITY)warehouseTractors.set(driver.key,null);else stay.set(from,stay.get(from).filter(s=>s.id!==driver.key));
+    if(item.to===CITY)warehouseTractors.set(driver.key,dest);else stay.get(item.to).push(dest);
+   }
+   pending={key:driver.key,to:item.to};
   }
   try{await enterWalking(item.to,{spawn:item.spawn,yaw:item.yaw});}
   finally{
    if(dest&&driver.key===story.rig){if(walkingLocation?.id!==item.to){story.put(state,from,driver.state);pending=null;}save();}
-   else if(dest&&walkingLocation?.id!==item.to){stay.set(item.to,stay.get(item.to).filter(s=>s!==dest));stay.get(from).push(spot(driver.key,driver.state.x,driver.state.z,driver.state.yaw));pending=null;}
+   else if(dest&&walkingLocation?.id!==item.to){if(item.to===CITY)warehouseTractors.set(driver.key,null);else stay.set(item.to,stay.get(item.to).filter(s=>s!==dest));
+    const back=spot(driver.key,driver.state.x,driver.state.z,driver.state.yaw);
+    if(from===CITY)warehouseTractors.set(driver.key,back);else stay.get(from).push(back);pending=null;}
    if(dest&&walkingLocation?.id===item.to&&state.story?.flags?.quayCargoRig===driver.key){
     state.story.flags.quayCargoPark=parkRecord(item.to,dest);save();
    }
@@ -240,10 +255,14 @@
   if(!f?.quayCargoRig||!f.quayCargoPark)return;
   try{
    const [id,x,z,yaw]=JSON.parse(f.quayCargoPark);
-   if(!stay.has(id)||![x,z,yaw].every(Number.isFinite)||!deck(id,x,z,0))return;
-   if(![...stay.values()].some(list=>list.some(s=>s.id===f.quayCargoRig)))return;
+   const key=f.quayCargoRig,city=root.VoidLowQuay,tractor=isTractor(key)&&!!city?.rigSpots()[Number(key)];
+   if(![x,z,yaw].every(Number.isFinite))return;
+   if(id===CITY){if(!tractor||!city.yardBounds(x,z))return;}
+   else if(!stay.has(id)||!deck(id,x,z,0))return;
+   if(!tractor&&![...stay.values()].some(list=>list.some(s=>s.id===key)))return;
+   if(tractor)warehouseTractors.set(key,id===CITY?spot(key,x,z,yaw):null);
    for(const [sector,list] of stay)stay.set(sector,list.filter(s=>s.id!==f.quayCargoRig));
-   stay.get(id).push(spot(f.quayCargoRig,x,z,yaw));
+   if(id!==CITY)stay.get(id).push(spot(key,x,z,yaw));
   }catch{}
  }
  api.deliverySite=()=>{
@@ -341,14 +360,18 @@
    restoreCargo();
    const long=trailerSpec();
    const savedRig=story.parked(state),storySpot=savedRig?.id===id&&['driving','electronics','done'].includes(story.stage(state))?[{...savedRig,id:story.rig,model:R.RIG_MODEL,spec:long,decorate:made=>story.deck(scene,made.root,state)}]:[];
-   V.configure(id,{extraSpots:()=>storySpot,groundHeight:id===north.sector?farms.groundHeight:undefined,spots:stay.get(id).map(s=>({...s,model:R.RIG_MODEL,spec:long,decorate:graphics.trailer})),inBounds:(x,z,r)=>deck(id,x,z,r)});
+   V.configure(id,{extraSpots:()=>storySpot,groundHeight:id===north.sector?farms.groundHeight:undefined,spots:stay.get(id).map(s=>({...s,model:R.RIG_MODEL,spec:isTractor(s.id)?R.RIG_SPEC:long,decorate:isTractor(s.id)?undefined:graphics.trailer})),inBounds:(x,z,r)=>deck(id,x,z,r)});
   }
   return {dispose(){if(id===highlands.island&&cast)resetFishing(cast.item);graphics.dispose();},tick(){
    if(cast&&id===highlands.island){const elapsed=performance.now()-cast.bite;cast.item.label=elapsed<0?'LINE CAST · WAIT FOR A BITE':elapsed<3900?'BITE! REEL IN':'RETRIEVE YOUR LINE';}
    graphics.fishing?.(cast?.bite);
    graphics.tick(typeof walker==='undefined'?null:walker);
    if(id===HUB||typeof walker==='undefined'||walkingLocation?.id!==id||mode!=='walking'||transit)return;
-   if(pending&&V.location===id){const r=V.fleet.find(f=>f.key===pending);if(r?.built&&V.enter(r.item))pending=null;}
+   resumeDriver(V,id);
+   if(id===LOT&&!pending&&V.driving&&V.vehicle.x>28&&Math.abs(V.vehicle.z)<3.6){
+    const driver=V.fleet.find(f=>f.state===V.vehicle);
+    if(driver&&isTractor(driver.key)){const exit=walkingLocation.interactions.find(i=>i.id==='yard-exit');void pass({...exit,axis:{dx:1,dz:0},spawn:[-125,1.7,360]});return;}
+   }
    if(!pending){const item=walkingLocation.interactions.find(i=>atInspection(i,V.driving?V.vehicle:walker));if(item)pass(item);}
   }};
  }

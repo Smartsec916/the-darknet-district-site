@@ -349,6 +349,1537 @@
           }
         ]
       }
+    },
+    {
+      "id": "grid-fuel",
+      "name": "Grid Fuel",
+      "description": "Corporate-approved energy for another corporate-approved day.",
+      "category": "stimulants",
+      "subcategory": "energy",
+      "kind": "consumable",
+      "icon": "⚡",
+      "model": null,
+      "animation": "drink",
+      "price": 15,
+      "stack": 12,
+      "weight": 0.1,
+      "rarity": "common",
+      "status": "published",
+      "cooldown": 3,
+      "consumable": {
+        "effects": [],
+        "modifiers": [],
+        "repeat": "refresh",
+        "onUseStamina": 0.2
+      },
+      "manufacturer": "Kinetic Grid",
+      "reaction": "",
+      "encounterAware": false,
+      "image": "assets/textures/market/grid-fuel.webp",
+      "useSound": "assets/audio/market/energy.wav",
+      "expireSound": "assets/audio/market/expire.wav"
+    },
+    {
+      "id": "volt-rush",
+      "name": "Volt Rush",
+      "description": "Two shifts of ambition in a single chilled can.",
+      "category": "stimulants",
+      "subcategory": "energy",
+      "kind": "consumable",
+      "icon": "⚡",
+      "model": null,
+      "animation": "drink",
+      "price": 40,
+      "stack": 12,
+      "weight": 0.1,
+      "rarity": "uncommon",
+      "status": "published",
+      "cooldown": 3,
+      "consumable": {
+        "effects": [],
+        "modifiers": [],
+        "repeat": "refresh",
+        "onUseStamina": 0.4
+      },
+      "manufacturer": "Kinetic Grid",
+      "reaction": "",
+      "encounterAware": false,
+      "image": "assets/textures/market/volt-rush.webp",
+      "useSound": "assets/audio/market/energy.wav",
+      "expireSound": "assets/audio/market/expire.wav"
+    },
+    {
+      "id": "overclock",
+      "name": "Overclock",
+      "description": "Black-market performance enhancement. For when your schedule exceeds your biological specifications.",
+      "category": "stimulants",
+      "subcategory": "energy",
+      "kind": "consumable",
+      "icon": "⚡",
+      "model": null,
+      "animation": "drink",
+      "price": 110,
+      "stack": 12,
+      "weight": 0.1,
+      "rarity": "rare",
+      "status": "published",
+      "cooldown": 10,
+      "consumable": {
+        "effects": [],
+        "modifiers": [
+          {
+            "stat": "staminaRegen",
+            "amount": 0.25,
+            "duration": 300,
+            "delay": 0
+          }
+        ],
+        "repeat": "refresh"
+      },
+      "manufacturer": "Kinetic Grid",
+      "reaction": "energy",
+      "encounterAware": true,
+      "image": "assets/textures/market/overclock.webp",
+      "useSound": "assets/audio/market/energy.wav",
+      "expireSound": "assets/audio/market/expire.wav"
+    },
+    {
+      "id": "redline",
+      "name": "Redline",
+      "description": "Premium endurance technology. Manufactured somewhere that doesn't answer regulatory inquiries.",
+      "category": "stimulants",
+      "subcategory": "energy",
+      "kind": "consumable",
+      "icon": "⚡",
+      "model": null,
+      "animation": "drink",
+      "price": 240,
+      "stack": 5,
+      "weight": 0.1,
+      "rarity": "epic",
+      "status": "published",
+      "cooldown": 10,
+      "consumable": {
+        "effects": [],
+        "modifiers": [
+          {
+            "stat": "staminaDrain",
+            "amount": -0.35,
+            "duration": 480,
+            "delay": 0
+          }
+        ],
+        "repeat": "refresh"
+      },
+      "manufacturer": "Kinetic Grid",
+      "reaction": "endurance",
+      "encounterAware": true,
+      "image": "assets/textures/market/redline.webp",
+      "useSound": "assets/audio/market/energy.wav",
+      "expireSound": "assets/audio/market/expire.wav"
+    },
+    {
+      "id": "infinite-circuit",
+      "name": "Infinite Circuit",
+      "description": "A gold-foil reserve cell for a city that never clocks out.",
+      "category": "stimulants",
+      "subcategory": "energy",
+      "kind": "consumable",
+      "icon": "⚡",
+      "model": null,
+      "animation": "drink",
+      "price": 500,
+      "stack": 5,
+      "weight": 0.1,
+      "rarity": "legendary",
+      "status": "published",
+      "cooldown": 10,
+      "consumable": {
+        "effects": [],
+        "modifiers": [
+          {
+            "stat": "staminaDrain",
+            "amount": -0.5,
+            "duration": 600,
+            "delay": 0
+          },
+          {
+            "stat": "staminaRegen",
+            "amount": 0.35,
+            "duration": 600,
+            "delay": 0
+          }
+        ],
+        "repeat": "refresh"
+      },
+      "manufacturer": "Kinetic Grid",
+      "reaction": "endurance",
+      "encounterAware": true,
+      "image": "assets/textures/market/infinite-circuit.webp",
+      "useSound": "assets/audio/market/ghost.wav",
+      "expireSound": "assets/audio/market/expire.wav"
+    },
+    {
+      "id": "clear-signal",
+      "name": "Clear Signal",
+      "description": "Wipes the neon haze off the evening. The billboards stay.",
+      "category": "stimulants",
+      "subcategory": "focus",
+      "kind": "consumable",
+      "icon": "◉",
+      "model": null,
+      "animation": "swallow",
+      "price": 20,
+      "stack": 12,
+      "weight": 0.1,
+      "rarity": "common",
+      "status": "published",
+      "cooldown": 10,
+      "consumable": {
+        "effects": [
+          {
+            "id": "clarity",
+            "type": "colorShift",
+            "intensity": 0.55,
+            "delay": 0,
+            "duration": 180,
+            "fadeIn": 3,
+            "fadeOut": 5,
+            "speed": 1,
+            "stacking": "max",
+            "params": {
+              "hue": 0,
+              "hueSpeed": 0,
+              "saturation": 1.02,
+              "contrast": 1.1,
+              "exposure": 0,
+              "invert": 0,
+              "channelSplit": 0,
+              "tintHue": 280,
+              "tintAmount": 0
+            }
+          }
+        ],
+        "modifiers": [],
+        "repeat": "refresh"
+      },
+      "manufacturer": "Signal Optics",
+      "reaction": "focus",
+      "encounterAware": true,
+      "image": "assets/textures/market/clear-signal.webp",
+      "useSound": "assets/audio/market/focus.wav",
+      "expireSound": "assets/audio/market/expire.wav"
+    },
+    {
+      "id": "synapse",
+      "name": "Synapse",
+      "description": "Focus dispensed in a foil sleeve. Peel at the dotted line.",
+      "category": "stimulants",
+      "subcategory": "focus",
+      "kind": "consumable",
+      "icon": "◉",
+      "model": null,
+      "animation": "swallow",
+      "price": 55,
+      "stack": 12,
+      "weight": 0.1,
+      "rarity": "uncommon",
+      "status": "published",
+      "cooldown": 10,
+      "consumable": {
+        "effects": [
+          {
+            "id": "sharp",
+            "type": "colorShift",
+            "intensity": 0.55,
+            "delay": 0,
+            "duration": 300,
+            "fadeIn": 3,
+            "fadeOut": 5,
+            "speed": 1,
+            "stacking": "max",
+            "params": {
+              "hue": 0,
+              "hueSpeed": 0,
+              "saturation": 1.05,
+              "contrast": 1.18,
+              "exposure": 0,
+              "invert": 0,
+              "channelSplit": 0,
+              "tintHue": 280,
+              "tintAmount": 0
+            }
+          }
+        ],
+        "modifiers": [],
+        "repeat": "refresh"
+      },
+      "manufacturer": "Signal Optics",
+      "reaction": "focus",
+      "encounterAware": true,
+      "image": "assets/textures/market/synapse.webp",
+      "useSound": "assets/audio/market/focus.wav",
+      "expireSound": "assets/audio/market/expire.wav"
+    },
+    {
+      "id": "ghost-focus",
+      "name": "Ghost Focus",
+      "description": "Courier-grade optic film for steady eyes under bad lights.",
+      "category": "stimulants",
+      "subcategory": "focus",
+      "kind": "consumable",
+      "icon": "◉",
+      "model": null,
+      "animation": "swallow",
+      "price": 140,
+      "stack": 12,
+      "weight": 0.1,
+      "rarity": "rare",
+      "status": "published",
+      "cooldown": 10,
+      "consumable": {
+        "effects": [
+          {
+            "id": "sharp",
+            "type": "colorShift",
+            "intensity": 0.55,
+            "delay": 0,
+            "duration": 360,
+            "fadeIn": 3,
+            "fadeOut": 5,
+            "speed": 1,
+            "stacking": "max",
+            "params": {
+              "hue": 0,
+              "hueSpeed": 0,
+              "saturation": 1.05,
+              "contrast": 1.18,
+              "exposure": 0,
+              "invert": 0,
+              "channelSplit": 0,
+              "tintHue": 280,
+              "tintAmount": 0
+            }
+          }
+        ],
+        "modifiers": [],
+        "repeat": "refresh"
+      },
+      "manufacturer": "Signal Optics",
+      "reaction": "focus",
+      "encounterAware": true,
+      "image": "assets/textures/market/ghost-focus.webp",
+      "useSound": "assets/audio/market/focus.wav",
+      "expireSound": "assets/audio/market/expire.wav"
+    },
+    {
+      "id": "zero-noise",
+      "name": "Zero Noise",
+      "description": "Turns a crowded avenue down to a private murmur.",
+      "category": "stimulants",
+      "subcategory": "focus",
+      "kind": "consumable",
+      "icon": "◉",
+      "model": null,
+      "animation": "swallow",
+      "price": 280,
+      "stack": 5,
+      "weight": 0.1,
+      "rarity": "epic",
+      "status": "published",
+      "cooldown": 10,
+      "consumable": {
+        "effects": [
+          {
+            "id": "sharp",
+            "type": "colorShift",
+            "intensity": 0.55,
+            "delay": 0,
+            "duration": 480,
+            "fadeIn": 3,
+            "fadeOut": 5,
+            "speed": 1,
+            "stacking": "max",
+            "params": {
+              "hue": 0,
+              "hueSpeed": 0,
+              "saturation": 1.05,
+              "contrast": 1.18,
+              "exposure": 0,
+              "invert": 0,
+              "channelSplit": 0,
+              "tintHue": 280,
+              "tintAmount": 0
+            }
+          },
+          {
+            "id": "quiet",
+            "type": "audioFilter",
+            "intensity": 0.55,
+            "delay": 0,
+            "duration": 480,
+            "fadeIn": 3,
+            "fadeOut": 5,
+            "speed": 1,
+            "stacking": "max",
+            "params": {
+              "lowpass": 6500,
+              "highpass": 20
+            }
+          }
+        ],
+        "modifiers": [],
+        "repeat": "refresh"
+      },
+      "manufacturer": "Signal Optics",
+      "reaction": "focus",
+      "encounterAware": true,
+      "image": "assets/textures/market/zero-noise.webp",
+      "useSound": "assets/audio/market/focus.wav",
+      "expireSound": "assets/audio/market/expire.wav"
+    },
+    {
+      "id": "oracle",
+      "name": "Oracle",
+      "description": "Prototype optics for spotting the things everyone walks past.",
+      "category": "stimulants",
+      "subcategory": "focus",
+      "kind": "consumable",
+      "icon": "◉",
+      "model": null,
+      "animation": "swallow",
+      "price": 600,
+      "stack": 5,
+      "weight": 0.1,
+      "rarity": "legendary",
+      "status": "published",
+      "cooldown": 10,
+      "consumable": {
+        "effects": [
+          {
+            "id": "sharp",
+            "type": "colorShift",
+            "intensity": 0.55,
+            "delay": 0,
+            "duration": 600,
+            "fadeIn": 3,
+            "fadeOut": 5,
+            "speed": 1,
+            "stacking": "max",
+            "params": {
+              "hue": 0,
+              "hueSpeed": 0,
+              "saturation": 1.05,
+              "contrast": 1.18,
+              "exposure": 0,
+              "invert": 0,
+              "channelSplit": 0,
+              "tintHue": 280,
+              "tintAmount": 0
+            }
+          },
+          {
+            "id": "quiet",
+            "type": "audioFilter",
+            "intensity": 0.55,
+            "delay": 0,
+            "duration": 600,
+            "fadeIn": 3,
+            "fadeOut": 5,
+            "speed": 1,
+            "stacking": "max",
+            "params": {
+              "lowpass": 6500,
+              "highpass": 20
+            }
+          }
+        ],
+        "modifiers": [
+          {
+            "stat": "perception",
+            "amount": 0.25,
+            "duration": 600,
+            "delay": 0
+          }
+        ],
+        "repeat": "refresh"
+      },
+      "manufacturer": "Signal Optics",
+      "reaction": "focus",
+      "encounterAware": true,
+      "image": "assets/textures/market/oracle.webp",
+      "useSound": "assets/audio/market/ghost.wav",
+      "expireSound": "assets/audio/market/expire.wav"
+    },
+    {
+      "id": "neon-fizz",
+      "name": "Neon Fizz",
+      "description": "A bright little can with more color than its quarterly report.",
+      "category": "beverages",
+      "subcategory": "sensory",
+      "kind": "consumable",
+      "icon": "◈",
+      "model": null,
+      "animation": "drink",
+      "price": 15,
+      "stack": 12,
+      "weight": 0.1,
+      "rarity": "common",
+      "status": "published",
+      "cooldown": 10,
+      "consumable": {
+        "effects": [
+          {
+            "id": "fizz",
+            "type": "colorShift",
+            "intensity": 0.55,
+            "delay": 0,
+            "duration": 180,
+            "fadeIn": 3,
+            "fadeOut": 5,
+            "speed": 1,
+            "stacking": "max",
+            "params": {
+              "hue": 0,
+              "hueSpeed": 0,
+              "saturation": 1.4,
+              "contrast": 1,
+              "exposure": 0,
+              "invert": 0,
+              "channelSplit": 0,
+              "tintHue": 280,
+              "tintAmount": 0
+            }
+          }
+        ],
+        "modifiers": [],
+        "repeat": "refresh"
+      },
+      "manufacturer": "Midnight Bottling",
+      "reaction": "sensory",
+      "encounterAware": true,
+      "image": "assets/textures/market/neon-fizz.webp",
+      "useSound": "assets/audio/market/sensory.wav",
+      "expireSound": "assets/audio/market/expire.wav"
+    },
+    {
+      "id": "dream-soda",
+      "name": "Dream Soda",
+      "description": "Soft purple foam and the last warm note from a basement club.",
+      "category": "beverages",
+      "subcategory": "sensory",
+      "kind": "consumable",
+      "icon": "◈",
+      "model": null,
+      "animation": "drink",
+      "price": 35,
+      "stack": 12,
+      "weight": 0.1,
+      "rarity": "uncommon",
+      "status": "published",
+      "cooldown": 10,
+      "consumable": {
+        "effects": [
+          {
+            "id": "bloom",
+            "type": "lensGrade",
+            "intensity": 0.55,
+            "delay": 0,
+            "duration": 240,
+            "fadeIn": 3,
+            "fadeOut": 5,
+            "speed": 1,
+            "stacking": "max",
+            "params": {
+              "blur": 0,
+              "glow": 0.25,
+              "grain": 0,
+              "brightness": 0.1
+            }
+          },
+          {
+            "id": "warm",
+            "type": "audioFilter",
+            "intensity": 0.55,
+            "delay": 0,
+            "duration": 240,
+            "fadeIn": 3,
+            "fadeOut": 5,
+            "speed": 1,
+            "stacking": "max",
+            "params": {
+              "lowpass": 11000,
+              "highpass": 20
+            }
+          }
+        ],
+        "modifiers": [],
+        "repeat": "refresh"
+      },
+      "manufacturer": "Midnight Bottling",
+      "reaction": "relaxed",
+      "encounterAware": true,
+      "image": "assets/textures/market/dream-soda.webp",
+      "useSound": "assets/audio/market/sensory.wav",
+      "expireSound": "assets/audio/market/expire.wav"
+    },
+    {
+      "id": "chromaflux",
+      "name": "Chromaflux",
+      "description": "Experience the city's colors the way its advertising departments wish you could.",
+      "category": "beverages",
+      "subcategory": "sensory",
+      "kind": "consumable",
+      "icon": "◈",
+      "model": null,
+      "animation": "drink",
+      "price": 90,
+      "stack": 12,
+      "weight": 0.1,
+      "rarity": "rare",
+      "status": "published",
+      "cooldown": 10,
+      "consumable": {
+        "effects": [
+          {
+            "id": "iridescent",
+            "type": "colorShift",
+            "intensity": 0.55,
+            "delay": 0,
+            "duration": 300,
+            "fadeIn": 3,
+            "fadeOut": 5,
+            "speed": 1,
+            "stacking": "max",
+            "params": {
+              "hue": 0,
+              "hueSpeed": 5,
+              "saturation": 1.45,
+              "contrast": 1,
+              "exposure": 0,
+              "invert": 0,
+              "channelSplit": 0,
+              "tintHue": 280,
+              "tintAmount": 0
+            }
+          }
+        ],
+        "modifiers": [],
+        "repeat": "refresh"
+      },
+      "manufacturer": "Midnight Bottling",
+      "reaction": "sensory",
+      "encounterAware": true,
+      "image": "assets/textures/market/chromaflux.webp",
+      "useSound": "assets/audio/market/sensory.wav",
+      "expireSound": "assets/audio/market/expire.wav"
+    },
+    {
+      "id": "velvet-static",
+      "name": "Velvet Static",
+      "description": "Softens the edges of reality without interrupting the evening.",
+      "category": "beverages",
+      "subcategory": "sensory",
+      "kind": "consumable",
+      "icon": "◈",
+      "model": null,
+      "animation": "drink",
+      "price": 120,
+      "stack": 12,
+      "weight": 0.1,
+      "rarity": "rare",
+      "status": "published",
+      "cooldown": 10,
+      "consumable": {
+        "effects": [
+          {
+            "id": "bloom",
+            "type": "lensGrade",
+            "intensity": 0.55,
+            "delay": 0,
+            "duration": 360,
+            "fadeIn": 3,
+            "fadeOut": 5,
+            "speed": 1,
+            "stacking": "max",
+            "params": {
+              "blur": 0,
+              "glow": 0.25,
+              "grain": 0,
+              "brightness": 0.1
+            }
+          },
+          {
+            "id": "space",
+            "type": "audioEcho",
+            "intensity": 0.55,
+            "delay": 0,
+            "duration": 360,
+            "fadeIn": 3,
+            "fadeOut": 5,
+            "speed": 1,
+            "stacking": "max",
+            "params": {
+              "delay": 0.28,
+              "feedback": 0.12,
+              "reverb": 0.3,
+              "mix": 0.14
+            }
+          }
+        ],
+        "modifiers": [],
+        "repeat": "refresh"
+      },
+      "manufacturer": "Midnight Bottling",
+      "reaction": "relaxed",
+      "encounterAware": true,
+      "image": "assets/textures/market/velvet-static.webp",
+      "useSound": "assets/audio/market/sensory.wav",
+      "expireSound": "assets/audio/market/expire.wav"
+    },
+    {
+      "id": "afterglow",
+      "name": "Afterglow",
+      "description": "The club lights linger long after the last note.",
+      "category": "beverages",
+      "subcategory": "sensory",
+      "kind": "consumable",
+      "icon": "◈",
+      "model": null,
+      "animation": "drink",
+      "price": 210,
+      "stack": 5,
+      "weight": 0.1,
+      "rarity": "epic",
+      "status": "published",
+      "cooldown": 10,
+      "consumable": {
+        "effects": [
+          {
+            "id": "bloom",
+            "type": "lensGrade",
+            "intensity": 0.55,
+            "delay": 0,
+            "duration": 480,
+            "fadeIn": 3,
+            "fadeOut": 5,
+            "speed": 1,
+            "stacking": "max",
+            "params": {
+              "blur": 0,
+              "glow": 0.25,
+              "grain": 0,
+              "brightness": 0.1
+            }
+          },
+          {
+            "id": "trails",
+            "type": "motionTrails",
+            "intensity": 0.55,
+            "delay": 0,
+            "duration": 480,
+            "fadeIn": 3,
+            "fadeOut": 5,
+            "speed": 1,
+            "stacking": "max",
+            "params": {
+              "afterimages": 1,
+              "length": 0.6,
+              "opacity": 0.12,
+              "decay": 3,
+              "tintHue": 190,
+              "tintAmount": 0.35
+            }
+          }
+        ],
+        "modifiers": [],
+        "repeat": "refresh"
+      },
+      "manufacturer": "Midnight Bottling",
+      "reaction": "sensory",
+      "encounterAware": true,
+      "image": "assets/textures/market/afterglow.webp",
+      "useSound": "assets/audio/market/sensory.wav",
+      "expireSound": "assets/audio/market/expire.wav"
+    },
+    {
+      "id": "liquid-midnight",
+      "name": "Liquid Midnight",
+      "description": "Designed for neon streets, dark rooms, and music that deserves your full attention.",
+      "category": "beverages",
+      "subcategory": "sensory",
+      "kind": "consumable",
+      "icon": "◈",
+      "model": null,
+      "animation": "drink",
+      "price": 260,
+      "stack": 5,
+      "weight": 0.1,
+      "rarity": "epic",
+      "status": "published",
+      "cooldown": 10,
+      "consumable": {
+        "effects": [
+          {
+            "id": "midnight",
+            "type": "colorShift",
+            "intensity": 0.55,
+            "delay": 0,
+            "duration": 480,
+            "fadeIn": 3,
+            "fadeOut": 5,
+            "speed": 1,
+            "stacking": "max",
+            "params": {
+              "hue": 0,
+              "hueSpeed": 0,
+              "saturation": 1,
+              "contrast": 1.2,
+              "exposure": 0,
+              "invert": 0,
+              "channelSplit": 0,
+              "tintHue": 245,
+              "tintAmount": 0.3
+            }
+          },
+          {
+            "id": "music",
+            "type": "audioEcho",
+            "intensity": 0.55,
+            "delay": 0,
+            "duration": 480,
+            "fadeIn": 3,
+            "fadeOut": 5,
+            "speed": 1,
+            "stacking": "max",
+            "params": {
+              "delay": 0.28,
+              "feedback": 0.06,
+              "reverb": 0.3,
+              "mix": 0.08
+            }
+          }
+        ],
+        "modifiers": [],
+        "repeat": "refresh"
+      },
+      "manufacturer": "Midnight Bottling",
+      "reaction": "sensory",
+      "encounterAware": true,
+      "image": "assets/textures/market/liquid-midnight.webp",
+      "useSound": "assets/audio/market/sensory.wav",
+      "expireSound": "assets/audio/market/expire.wav"
+    },
+    {
+      "id": "heaven-exe",
+      "name": "Heaven.exe",
+      "description": "Reality, remastered. Unauthorized distribution only.",
+      "category": "beverages",
+      "subcategory": "sensory",
+      "kind": "consumable",
+      "icon": "◈",
+      "model": null,
+      "animation": "drink",
+      "price": 550,
+      "stack": 5,
+      "weight": 0.1,
+      "rarity": "legendary",
+      "status": "published",
+      "cooldown": 10,
+      "consumable": {
+        "effects": [
+          {
+            "id": "iridescent",
+            "type": "colorShift",
+            "intensity": 0.55,
+            "delay": 0,
+            "duration": 600,
+            "fadeIn": 3,
+            "fadeOut": 5,
+            "speed": 1,
+            "stacking": "max",
+            "params": {
+              "hue": 0,
+              "hueSpeed": 5,
+              "saturation": 1.45,
+              "contrast": 1,
+              "exposure": 0,
+              "invert": 0,
+              "channelSplit": 0,
+              "tintHue": 280,
+              "tintAmount": 0
+            }
+          },
+          {
+            "id": "bloom",
+            "type": "lensGrade",
+            "intensity": 0.55,
+            "delay": 0,
+            "duration": 600,
+            "fadeIn": 3,
+            "fadeOut": 5,
+            "speed": 1,
+            "stacking": "max",
+            "params": {
+              "blur": 0,
+              "glow": 0.25,
+              "grain": 0,
+              "brightness": 0.1
+            }
+          },
+          {
+            "id": "space",
+            "type": "audioEcho",
+            "intensity": 0.55,
+            "delay": 0,
+            "duration": 600,
+            "fadeIn": 3,
+            "fadeOut": 5,
+            "speed": 1,
+            "stacking": "max",
+            "params": {
+              "delay": 0.28,
+              "feedback": 0.12,
+              "reverb": 0.3,
+              "mix": 0.14
+            }
+          }
+        ],
+        "modifiers": [],
+        "repeat": "refresh"
+      },
+      "manufacturer": "Midnight Bottling",
+      "reaction": "sensory",
+      "encounterAware": true,
+      "image": "assets/textures/market/heaven-exe.webp",
+      "useSound": "assets/audio/market/ghost.wav",
+      "expireSound": "assets/audio/market/expire.wav"
+    },
+    {
+      "id": "ghost-frequency",
+      "name": "Ghost Frequency",
+      "description": "Experience the city between the signals.",
+      "category": "beverages",
+      "subcategory": "sensory",
+      "kind": "consumable",
+      "icon": "◈",
+      "model": null,
+      "animation": "drink",
+      "price": 650,
+      "stack": 5,
+      "weight": 0.1,
+      "rarity": "legendary",
+      "status": "published",
+      "cooldown": 10,
+      "consumable": {
+        "effects": [
+          {
+            "id": "split",
+            "type": "chromaticAberration",
+            "intensity": 0.55,
+            "delay": 0,
+            "duration": 600,
+            "fadeIn": 3,
+            "fadeOut": 5,
+            "speed": 1,
+            "stacking": "max",
+            "params": {
+              "separation": 0.004,
+              "radial": 0.6,
+              "centerX": 0.5,
+              "centerY": 0.5,
+              "pulse": 0.4,
+              "falloff": 0.5
+            }
+          },
+          {
+            "id": "space",
+            "type": "audioEcho",
+            "intensity": 0.55,
+            "delay": 0,
+            "duration": 600,
+            "fadeIn": 3,
+            "fadeOut": 5,
+            "speed": 1,
+            "stacking": "max",
+            "params": {
+              "delay": 0.28,
+              "feedback": 0.12,
+              "reverb": 0.3,
+              "mix": 0.14
+            }
+          }
+        ],
+        "modifiers": [],
+        "repeat": "refresh"
+      },
+      "manufacturer": "Midnight Bottling",
+      "reaction": "sensory",
+      "encounterAware": true,
+      "image": "assets/textures/market/ghost-frequency.webp",
+      "useSound": "assets/audio/market/ghost.wav",
+      "expireSound": "assets/audio/market/expire.wav"
+    },
+    {
+      "id": "second-wind",
+      "name": "Second Wind",
+      "description": "A corner-store encore for a pair of tired legs.",
+      "category": "beverages",
+      "subcategory": "social",
+      "kind": "consumable",
+      "icon": "♥",
+      "model": null,
+      "animation": "drink",
+      "price": 25,
+      "stack": 12,
+      "weight": 0.1,
+      "rarity": "common",
+      "status": "published",
+      "cooldown": 3,
+      "consumable": {
+        "effects": [],
+        "modifiers": [],
+        "repeat": "refresh",
+        "onUseStamina": 0.15
+      },
+      "manufacturer": "After Hours Works",
+      "reaction": "",
+      "encounterAware": false,
+      "image": "assets/textures/market/second-wind.webp",
+      "useSound": "assets/audio/market/social.wav",
+      "expireSound": "assets/audio/market/expire.wav"
+    },
+    {
+      "id": "heartbeat",
+      "name": "Heartbeat",
+      "description": "The green pulse on the seal keeps time with the morning shift.",
+      "category": "beverages",
+      "subcategory": "social",
+      "kind": "consumable",
+      "icon": "♥",
+      "model": null,
+      "animation": "drink",
+      "price": 60,
+      "stack": 12,
+      "weight": 0.1,
+      "rarity": "uncommon",
+      "status": "published",
+      "cooldown": 10,
+      "consumable": {
+        "effects": [],
+        "modifiers": [
+          {
+            "stat": "staminaRegen",
+            "amount": 0.1,
+            "duration": 240,
+            "delay": 0
+          }
+        ],
+        "repeat": "refresh"
+      },
+      "manufacturer": "After Hours Works",
+      "reaction": "endurance",
+      "encounterAware": true,
+      "image": "assets/textures/market/heartbeat.webp",
+      "useSound": "assets/audio/market/social.wav",
+      "expireSound": "assets/audio/market/expire.wav"
+    },
+    {
+      "id": "night-pulse",
+      "name": "Night Pulse",
+      "description": "For nights that aren't supposed to end early.",
+      "category": "beverages",
+      "subcategory": "social",
+      "kind": "consumable",
+      "icon": "♥",
+      "model": null,
+      "animation": "drink",
+      "price": 150,
+      "stack": 12,
+      "weight": 0.1,
+      "rarity": "rare",
+      "status": "published",
+      "cooldown": 10,
+      "consumable": {
+        "effects": [
+          {
+            "id": "fizz",
+            "type": "colorShift",
+            "intensity": 0.55,
+            "delay": 0,
+            "duration": 360,
+            "fadeIn": 3,
+            "fadeOut": 5,
+            "speed": 1,
+            "stacking": "max",
+            "params": {
+              "hue": 0,
+              "hueSpeed": 0,
+              "saturation": 1.4,
+              "contrast": 1,
+              "exposure": 0,
+              "invert": 0,
+              "channelSplit": 0,
+              "tintHue": 280,
+              "tintAmount": 0
+            }
+          }
+        ],
+        "modifiers": [
+          {
+            "stat": "staminaRegen",
+            "amount": 0.2,
+            "duration": 360,
+            "delay": 0
+          }
+        ],
+        "repeat": "refresh"
+      },
+      "manufacturer": "After Hours Works",
+      "reaction": "endurance",
+      "encounterAware": true,
+      "image": "assets/textures/market/night-pulse.webp",
+      "useSound": "assets/audio/market/social.wav",
+      "expireSound": "assets/audio/market/expire.wav"
+    },
+    {
+      "id": "velvet-rush",
+      "name": "Velvet Rush",
+      "description": "A smooth violet finish for the walk between clubs.",
+      "category": "beverages",
+      "subcategory": "social",
+      "kind": "consumable",
+      "icon": "♥",
+      "model": null,
+      "animation": "drink",
+      "price": 175,
+      "stack": 12,
+      "weight": 0.1,
+      "rarity": "rare",
+      "status": "published",
+      "cooldown": 10,
+      "consumable": {
+        "effects": [
+          {
+            "id": "bloom",
+            "type": "lensGrade",
+            "intensity": 0.55,
+            "delay": 0,
+            "duration": 360,
+            "fadeIn": 3,
+            "fadeOut": 5,
+            "speed": 1,
+            "stacking": "max",
+            "params": {
+              "blur": 0,
+              "glow": 0.25,
+              "grain": 0,
+              "brightness": 0.1
+            }
+          },
+          {
+            "id": "space",
+            "type": "audioEcho",
+            "intensity": 0.55,
+            "delay": 0,
+            "duration": 360,
+            "fadeIn": 3,
+            "fadeOut": 5,
+            "speed": 1,
+            "stacking": "max",
+            "params": {
+              "delay": 0.28,
+              "feedback": 0.12,
+              "reverb": 0.3,
+              "mix": 0.14
+            }
+          }
+        ],
+        "modifiers": [
+          {
+            "stat": "staminaDrain",
+            "amount": -0.2,
+            "duration": 360,
+            "delay": 0
+          }
+        ],
+        "repeat": "refresh"
+      },
+      "manufacturer": "After Hours Works",
+      "reaction": "endurance",
+      "encounterAware": true,
+      "image": "assets/textures/market/velvet-rush.webp",
+      "useSound": "assets/audio/market/social.wav",
+      "expireSound": "assets/audio/market/expire.wav"
+    },
+    {
+      "id": "heatwave",
+      "name": "Heatwave",
+      "description": "A pocketful of summer from an address that no longer exists.",
+      "category": "beverages",
+      "subcategory": "social",
+      "kind": "consumable",
+      "icon": "♥",
+      "model": null,
+      "animation": "drink",
+      "price": 300,
+      "stack": 5,
+      "weight": 0.1,
+      "rarity": "epic",
+      "status": "published",
+      "cooldown": 10,
+      "consumable": {
+        "effects": [
+          {
+            "id": "amber",
+            "type": "colorShift",
+            "intensity": 0.55,
+            "delay": 0,
+            "duration": 480,
+            "fadeIn": 3,
+            "fadeOut": 5,
+            "speed": 1,
+            "stacking": "max",
+            "params": {
+              "hue": 0,
+              "hueSpeed": 0,
+              "saturation": 1,
+              "contrast": 1,
+              "exposure": 0,
+              "invert": 0,
+              "channelSplit": 0,
+              "tintHue": 36,
+              "tintAmount": 0.2
+            }
+          },
+          {
+            "id": "warm",
+            "type": "audioFilter",
+            "intensity": 0.55,
+            "delay": 0,
+            "duration": 480,
+            "fadeIn": 3,
+            "fadeOut": 5,
+            "speed": 1,
+            "stacking": "max",
+            "params": {
+              "lowpass": 11000,
+              "highpass": 20
+            }
+          }
+        ],
+        "modifiers": [
+          {
+            "stat": "staminaRegen",
+            "amount": 0.35,
+            "duration": 480,
+            "delay": 0
+          }
+        ],
+        "repeat": "refresh"
+      },
+      "manufacturer": "After Hours Works",
+      "reaction": "endurance",
+      "encounterAware": true,
+      "image": "assets/textures/market/heatwave.webp",
+      "useSound": "assets/audio/market/social.wav",
+      "expireSound": "assets/audio/market/expire.wav"
+    },
+    {
+      "id": "after-hours",
+      "name": "After Hours",
+      "description": "Because tomorrow is technically somebody else's problem.",
+      "category": "beverages",
+      "subcategory": "social",
+      "kind": "consumable",
+      "icon": "♥",
+      "model": null,
+      "animation": "drink",
+      "price": 350,
+      "stack": 5,
+      "weight": 0.1,
+      "rarity": "epic",
+      "status": "published",
+      "cooldown": 10,
+      "consumable": {
+        "effects": [
+          {
+            "id": "music",
+            "type": "audioEcho",
+            "intensity": 0.55,
+            "delay": 0,
+            "duration": 600,
+            "fadeIn": 3,
+            "fadeOut": 5,
+            "speed": 1,
+            "stacking": "max",
+            "params": {
+              "delay": 0.28,
+              "feedback": 0.06,
+              "reverb": 0.3,
+              "mix": 0.08
+            }
+          },
+          {
+            "id": "space",
+            "type": "audioEcho",
+            "intensity": 0.55,
+            "delay": 0,
+            "duration": 600,
+            "fadeIn": 3,
+            "fadeOut": 5,
+            "speed": 1,
+            "stacking": "max",
+            "params": {
+              "delay": 0.28,
+              "feedback": 0.12,
+              "reverb": 0.3,
+              "mix": 0.14
+            }
+          }
+        ],
+        "modifiers": [
+          {
+            "stat": "staminaDrain",
+            "amount": -0.3,
+            "duration": 600,
+            "delay": 0
+          }
+        ],
+        "repeat": "refresh"
+      },
+      "manufacturer": "After Hours Works",
+      "reaction": "endurance",
+      "encounterAware": true,
+      "image": "assets/textures/market/after-hours.webp",
+      "useSound": "assets/audio/market/social.wav",
+      "expireSound": "assets/audio/market/expire.wav"
+    },
+    {
+      "id": "endless-night",
+      "name": "Endless Night",
+      "description": "Ghost Grade endurance enhancement. Patch recommends clearing your schedule.",
+      "category": "beverages",
+      "subcategory": "social",
+      "kind": "consumable",
+      "icon": "♥",
+      "model": null,
+      "animation": "drink",
+      "price": 750,
+      "stack": 5,
+      "weight": 0.1,
+      "rarity": "legendary",
+      "status": "published",
+      "cooldown": 10,
+      "consumable": {
+        "effects": [
+          {
+            "id": "midnight",
+            "type": "colorShift",
+            "intensity": 0.55,
+            "delay": 0,
+            "duration": 720,
+            "fadeIn": 3,
+            "fadeOut": 5,
+            "speed": 1,
+            "stacking": "max",
+            "params": {
+              "hue": 0,
+              "hueSpeed": 0,
+              "saturation": 1,
+              "contrast": 1.2,
+              "exposure": 0,
+              "invert": 0,
+              "channelSplit": 0,
+              "tintHue": 245,
+              "tintAmount": 0.3
+            }
+          },
+          {
+            "id": "space",
+            "type": "audioEcho",
+            "intensity": 0.55,
+            "delay": 0,
+            "duration": 720,
+            "fadeIn": 3,
+            "fadeOut": 5,
+            "speed": 1,
+            "stacking": "max",
+            "params": {
+              "delay": 0.28,
+              "feedback": 0.12,
+              "reverb": 0.3,
+              "mix": 0.14
+            }
+          }
+        ],
+        "modifiers": [
+          {
+            "stat": "staminaRegen",
+            "amount": 0.4,
+            "duration": 720,
+            "delay": 0
+          },
+          {
+            "stat": "staminaDrain",
+            "amount": -0.4,
+            "duration": 720,
+            "delay": 0
+          }
+        ],
+        "repeat": "refresh"
+      },
+      "manufacturer": "After Hours Works",
+      "reaction": "endurance",
+      "encounterAware": true,
+      "image": "assets/textures/market/endless-night.webp",
+      "useSound": "assets/audio/market/ghost.wav",
+      "expireSound": "assets/audio/market/expire.wav"
+    },
+    {
+      "id": "repair-shot",
+      "name": "Repair Shot",
+      "description": "Single-use street medgel. Break the seal and get moving.",
+      "category": "medical",
+      "subcategory": "recovery",
+      "kind": "consumable",
+      "icon": "✚",
+      "model": null,
+      "animation": "apply",
+      "price": 30,
+      "stack": 12,
+      "weight": 0.1,
+      "rarity": "common",
+      "status": "published",
+      "cooldown": 3,
+      "consumable": {
+        "effects": [],
+        "modifiers": [],
+        "repeat": "refresh",
+        "onUseHealth": 0.15
+      },
+      "manufacturer": "Ward Medical",
+      "reaction": "",
+      "encounterAware": false,
+      "image": "assets/textures/market/repair-shot.webp",
+      "useSound": "assets/audio/market/recovery.wav",
+      "expireSound": "assets/audio/market/expire.wav"
+    },
+    {
+      "id": "biopatch",
+      "name": "BioPatch",
+      "description": "Clinic-grade repair foam under an easy-peel green tab.",
+      "category": "medical",
+      "subcategory": "recovery",
+      "kind": "consumable",
+      "icon": "✚",
+      "model": null,
+      "animation": "apply",
+      "price": 70,
+      "stack": 12,
+      "weight": 0.1,
+      "rarity": "uncommon",
+      "status": "published",
+      "cooldown": 3,
+      "consumable": {
+        "effects": [],
+        "modifiers": [],
+        "repeat": "refresh",
+        "onUseHealth": 0.3
+      },
+      "manufacturer": "Ward Medical",
+      "reaction": "",
+      "encounterAware": false,
+      "image": "assets/textures/market/biopatch.webp",
+      "useSound": "assets/audio/market/recovery.wav",
+      "expireSound": "assets/audio/market/expire.wav"
+    },
+    {
+      "id": "regen-x",
+      "name": "Regen-X",
+      "description": "Blue-label field repair from the back shelf of a shuttered clinic.",
+      "category": "medical",
+      "subcategory": "recovery",
+      "kind": "consumable",
+      "icon": "✚",
+      "model": null,
+      "animation": "apply",
+      "price": 160,
+      "stack": 12,
+      "weight": 0.1,
+      "rarity": "rare",
+      "status": "published",
+      "cooldown": 3,
+      "consumable": {
+        "effects": [],
+        "modifiers": [],
+        "repeat": "refresh",
+        "onUseHealth": 0.5
+      },
+      "manufacturer": "Ward Medical",
+      "reaction": "",
+      "encounterAware": false,
+      "image": "assets/textures/market/regen-x.webp",
+      "useSound": "assets/audio/market/recovery.wav",
+      "expireSound": "assets/audio/market/expire.wav"
+    },
+    {
+      "id": "phoenix",
+      "name": "Phoenix",
+      "description": "The amber reserve that night crews keep for a difficult shift.",
+      "category": "medical",
+      "subcategory": "recovery",
+      "kind": "consumable",
+      "icon": "✚",
+      "model": null,
+      "animation": "apply",
+      "price": 350,
+      "stack": 5,
+      "weight": 0.1,
+      "rarity": "epic",
+      "status": "published",
+      "cooldown": 3,
+      "consumable": {
+        "effects": [],
+        "modifiers": [],
+        "repeat": "refresh",
+        "onUseHealth": 0.75
+      },
+      "manufacturer": "Ward Medical",
+      "reaction": "",
+      "encounterAware": false,
+      "image": "assets/textures/market/phoenix.webp",
+      "useSound": "assets/audio/market/recovery.wav",
+      "expireSound": "assets/audio/market/expire.wav"
+    },
+    {
+      "id": "lazarus",
+      "name": "Lazarus",
+      "description": "Experimental recovery technology. The name was not chosen for subtlety.",
+      "category": "medical",
+      "subcategory": "recovery",
+      "kind": "consumable",
+      "icon": "✚",
+      "model": null,
+      "animation": "apply",
+      "price": 800,
+      "stack": 5,
+      "weight": 0.1,
+      "rarity": "legendary",
+      "status": "published",
+      "cooldown": 3,
+      "consumable": {
+        "effects": [],
+        "modifiers": [],
+        "repeat": "refresh",
+        "onUseHealth": 1
+      },
+      "manufacturer": "Ward Medical",
+      "reaction": "",
+      "encounterAware": false,
+      "image": "assets/textures/market/lazarus.webp",
+      "useSound": "assets/audio/market/ghost.wav",
+      "expireSound": "assets/audio/market/expire.wav"
     }
   ],
   "vendors": [
@@ -478,6 +2009,78 @@
             "amount": 2
           },
           "available": true
+        },
+        {
+          "item": "grid-fuel",
+          "price": 15,
+          "stock": 12,
+          "maxStock": 12,
+          "restock": {
+            "mode": "interval",
+            "every": 180,
+            "amount": 1
+          },
+          "available": true
+        },
+        {
+          "item": "volt-rush",
+          "price": 40,
+          "stock": 12,
+          "maxStock": 12,
+          "restock": {
+            "mode": "interval",
+            "every": 360,
+            "amount": 1
+          },
+          "available": true
+        },
+        {
+          "item": "neon-fizz",
+          "price": 15,
+          "stock": 12,
+          "maxStock": 12,
+          "restock": {
+            "mode": "interval",
+            "every": 180,
+            "amount": 1
+          },
+          "available": true
+        },
+        {
+          "item": "dream-soda",
+          "price": 35,
+          "stock": 12,
+          "maxStock": 12,
+          "restock": {
+            "mode": "interval",
+            "every": 360,
+            "amount": 1
+          },
+          "available": true
+        },
+        {
+          "item": "second-wind",
+          "price": 25,
+          "stock": 12,
+          "maxStock": 12,
+          "restock": {
+            "mode": "interval",
+            "every": 180,
+            "amount": 1
+          },
+          "available": true
+        },
+        {
+          "item": "heartbeat",
+          "price": 60,
+          "stock": 12,
+          "maxStock": 12,
+          "restock": {
+            "mode": "interval",
+            "every": 360,
+            "amount": 1
+          },
+          "available": true
         }
       ]
     },
@@ -511,6 +2114,30 @@
             "amount": 2
           },
           "available": true
+        },
+        {
+          "item": "repair-shot",
+          "price": 30,
+          "stock": 12,
+          "maxStock": 12,
+          "restock": {
+            "mode": "interval",
+            "every": 180,
+            "amount": 1
+          },
+          "available": true
+        },
+        {
+          "item": "biopatch",
+          "price": 70,
+          "stock": 12,
+          "maxStock": 12,
+          "restock": {
+            "mode": "interval",
+            "every": 360,
+            "amount": 1
+          },
+          "available": true
         }
       ]
     },
@@ -530,6 +2157,30 @@
             "mode": "interval",
             "every": 600,
             "amount": 2
+          },
+          "available": true
+        },
+        {
+          "item": "clear-signal",
+          "price": 20,
+          "stock": 12,
+          "maxStock": 12,
+          "restock": {
+            "mode": "interval",
+            "every": 180,
+            "amount": 1
+          },
+          "available": true
+        },
+        {
+          "item": "synapse",
+          "price": 55,
+          "stock": 12,
+          "maxStock": 12,
+          "restock": {
+            "mode": "interval",
+            "every": 360,
+            "amount": 1
           },
           "available": true
         }
@@ -913,6 +2564,246 @@
           "restock": {
             "mode": "interval",
             "every": 300,
+            "amount": 1
+          },
+          "available": true
+        },
+        {
+          "item": "overclock",
+          "price": 110,
+          "stock": 12,
+          "maxStock": 12,
+          "restock": {
+            "mode": "interval",
+            "every": 540,
+            "amount": 1
+          },
+          "available": true
+        },
+        {
+          "item": "redline",
+          "price": 240,
+          "stock": 4,
+          "maxStock": 4,
+          "restock": {
+            "mode": "interval",
+            "every": 720,
+            "amount": 1
+          },
+          "available": true
+        },
+        {
+          "item": "infinite-circuit",
+          "price": 500,
+          "stock": 2,
+          "maxStock": 2,
+          "restock": {
+            "mode": "interval",
+            "every": 900,
+            "amount": 1
+          },
+          "available": true
+        },
+        {
+          "item": "ghost-focus",
+          "price": 140,
+          "stock": 12,
+          "maxStock": 12,
+          "restock": {
+            "mode": "interval",
+            "every": 540,
+            "amount": 1
+          },
+          "available": true
+        },
+        {
+          "item": "zero-noise",
+          "price": 280,
+          "stock": 4,
+          "maxStock": 4,
+          "restock": {
+            "mode": "interval",
+            "every": 720,
+            "amount": 1
+          },
+          "available": true
+        },
+        {
+          "item": "oracle",
+          "price": 600,
+          "stock": 2,
+          "maxStock": 2,
+          "restock": {
+            "mode": "interval",
+            "every": 900,
+            "amount": 1
+          },
+          "available": true
+        },
+        {
+          "item": "chromaflux",
+          "price": 90,
+          "stock": 12,
+          "maxStock": 12,
+          "restock": {
+            "mode": "interval",
+            "every": 540,
+            "amount": 1
+          },
+          "available": true
+        },
+        {
+          "item": "velvet-static",
+          "price": 120,
+          "stock": 12,
+          "maxStock": 12,
+          "restock": {
+            "mode": "interval",
+            "every": 540,
+            "amount": 1
+          },
+          "available": true
+        },
+        {
+          "item": "afterglow",
+          "price": 210,
+          "stock": 4,
+          "maxStock": 4,
+          "restock": {
+            "mode": "interval",
+            "every": 720,
+            "amount": 1
+          },
+          "available": true
+        },
+        {
+          "item": "liquid-midnight",
+          "price": 260,
+          "stock": 4,
+          "maxStock": 4,
+          "restock": {
+            "mode": "interval",
+            "every": 720,
+            "amount": 1
+          },
+          "available": true
+        },
+        {
+          "item": "heaven-exe",
+          "price": 550,
+          "stock": 2,
+          "maxStock": 2,
+          "restock": {
+            "mode": "interval",
+            "every": 900,
+            "amount": 1
+          },
+          "available": true
+        },
+        {
+          "item": "ghost-frequency",
+          "price": 650,
+          "stock": 2,
+          "maxStock": 2,
+          "restock": {
+            "mode": "interval",
+            "every": 900,
+            "amount": 1
+          },
+          "available": true
+        },
+        {
+          "item": "night-pulse",
+          "price": 150,
+          "stock": 12,
+          "maxStock": 12,
+          "restock": {
+            "mode": "interval",
+            "every": 540,
+            "amount": 1
+          },
+          "available": true
+        },
+        {
+          "item": "velvet-rush",
+          "price": 175,
+          "stock": 12,
+          "maxStock": 12,
+          "restock": {
+            "mode": "interval",
+            "every": 540,
+            "amount": 1
+          },
+          "available": true
+        },
+        {
+          "item": "heatwave",
+          "price": 300,
+          "stock": 4,
+          "maxStock": 4,
+          "restock": {
+            "mode": "interval",
+            "every": 720,
+            "amount": 1
+          },
+          "available": true
+        },
+        {
+          "item": "after-hours",
+          "price": 350,
+          "stock": 4,
+          "maxStock": 4,
+          "restock": {
+            "mode": "interval",
+            "every": 720,
+            "amount": 1
+          },
+          "available": true
+        },
+        {
+          "item": "endless-night",
+          "price": 750,
+          "stock": 2,
+          "maxStock": 2,
+          "restock": {
+            "mode": "interval",
+            "every": 900,
+            "amount": 1
+          },
+          "available": true
+        },
+        {
+          "item": "regen-x",
+          "price": 160,
+          "stock": 12,
+          "maxStock": 12,
+          "restock": {
+            "mode": "interval",
+            "every": 540,
+            "amount": 1
+          },
+          "available": true
+        },
+        {
+          "item": "phoenix",
+          "price": 350,
+          "stock": 4,
+          "maxStock": 4,
+          "restock": {
+            "mode": "interval",
+            "every": 720,
+            "amount": 1
+          },
+          "available": true
+        },
+        {
+          "item": "lazarus",
+          "price": 800,
+          "stock": 2,
+          "maxStock": 2,
+          "restock": {
+            "mode": "interval",
+            "every": 900,
             "amount": 1
           },
           "available": true

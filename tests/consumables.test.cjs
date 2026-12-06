@@ -36,7 +36,7 @@ test('a sprint reserve only limits speed while a stamina modifier is active; per
  const char=()=>({x:0,y:1.68,z:0,yaw:0,stamina:.02}),player=char(),input={x:0,z:1,run:true},world={bounds:[100,100],solids:[],interactions:[]};
  const old=global.VoidConsumableGame;
  try{global.VoidConsumableGame={modifier:k=>k==='staminaDrain'?.2:k==='perception'?.5:0};
-  for(let i=0;i<8;i++)explorer.step(player,input,.1,world);const a=char();global.VoidConsumableGame={modifier:()=>0};for(let i=0;i<8;i++)explorer.step(a,input,.1,world);assert.ok(a.z>player.z);assert.equal(a.stamina,undefined);
+  for(let i=0;i<8;i++)explorer.step(player,input,.1,world);const a=char();global.VoidConsumableGame={modifier:()=>0};for(let i=0;i<8;i++)explorer.step(a,input,.1,world);assert.ok(a.z>player.z);assert.equal(a.stamina,0);
   const it={label:'Open',position:[0,1,2.5],range:2};world.interactions=[it];assert.equal(explorer.select(char(),world),null);
   global.VoidConsumableGame={modifier:k=>k==='perception'?.5:0};assert.equal(explorer.select(char(),world),it);
  }finally{global.VoidConsumableGame=old;}

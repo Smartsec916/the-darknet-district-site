@@ -36,9 +36,10 @@
   const out=[];if('curve' in m&&!validCurve(m.curve))out.push(n+'invalid modifier curve');if(!num(m.amount,d.min,d.max))out.push(n+d.label+' is from '+d.min+' to '+d.max);
   if(!num(m.fadeIn??0,0,60)||!num(m.fadeOut??0,0,120)||(m.fadeIn||0)+(m.fadeOut||0)>m.duration)out.push(n+'modifier fades must fit within the duration');
   if(!num(m.delay,0,L.delay))out.push(n+'delay is 0 to '+L.delay);if(!num(m.duration,1,L.duration))out.push(n+'duration is 1 to '+L.duration);return out;}
- const ITEM_KEYS=['id','name','description','category','subcategory','kind','icon','model','animation','price','stack','weight','rarity','status','cooldown','registryId','consumable','image','purchaseSound','useSound','loopSound','expireSound','service','keycard'];
+ const ITEM_KEYS=['id','name','description','category','subcategory','kind','icon','model','animation','price','stack','weight','rarity','status','cooldown','registryId','consumable','image','purchaseSound','useSound','loopSound','expireSound','service','keycard','manufacturer','reaction','encounterAware'];
  function itemProblems(it,cats){const out=[],n=(it&&it.id||'item')+': ';
   if(!hasOnly(it,ITEM_KEYS))return [n+'unknown fields'];
+  if(!plain(it.manufacturer||'',60)||!S.reactions.includes(it.reaction||'')||('encounterAware' in it&&typeof it.encounterAware!=='boolean'))out.push(n+'invalid manufacturer or NPC awareness');
   if(it.kind==='keycard'){
    const c=it.keycard,flags=['transferable','droppable','pickup','bearer'];
    if(it.stack!==1||it.category!=='keycards'||it.consumable||!c||!hasOnly(c,['doors','notes','privateNotes','discoverable','rewardMission','duration','expiryClock','gameMinutes',...flags])||
@@ -79,11 +80,12 @@
  const ENTRY_KEYS=['item','price','stock','maxStock','restock','available','rules'];
  function sellerRules(r){
   if(r==null)return [];
-  if(!hasOnly(r,['opens','closes','minRep','mission','color','message','sound','model','slot','screen']))return ['Unknown vendor setting'];
+  if(!hasOnly(r,['opens','closes','rotationDay','minRep','mission','color','message','sound','model','slot','screen']))return ['Unknown vendor setting'];
   const bad=[];if(r.slot&&!Object.hasOwn(S.kioskSlots,r.slot))bad.push('Choose a District kiosk bay');
   if(r.screen&&!/^#[a-f0-9]{6}$/i.test(r.screen))bad.push('Choose a valid kiosk screen color');
   for(const key of ['opens','closes'])if(key in r&&!int(r[key],0,23))bad.push('Hours must be 0–23');
   if('minRep' in r&&!int(r.minRep,-100,100))bad.push('Reputation must be -100 to 100');
+  if(r.rotationDay!=null&&!int(r.rotationDay,0,7))bad.push('Rotation day must be 0 (daily) or 1–7');
   if(r.mission&&!ID.test(r.mission))bad.push('Choose a valid mission ID');
   if('message' in r&&!plain(r.message,160))bad.push('Promotional message is too long');
   if(r.color&&!/^#[a-f0-9]{6}$/i.test(r.color))bad.push('Choose a six-digit color');
@@ -114,7 +116,7 @@
    if(v.enabled!=null&&typeof v.enabled!=='boolean')out.push(n+'enabled must be true or false');const reg=known.get(v.entity)||(v.kind==='npc'&&/^npc-[a-z][a-z0-9-]{0,35}$/.test(v.entity)?{kind:'npc'}:null);if(!reg)out.push(n+'"'+v.entity+'" is not a seller the game has');else if(reg.kind!==v.kind)out.push(n+'kind does not match the game seller');
    if(!plain(v.name,L.name)||!v.name)out.push(n+'name is required');if(!plain(v.location,60))out.push(n+'location is too long');
    if(!Array.isArray(v.entries)||v.entries.length>L.entries)out.push(n+'at most '+L.entries+' entries');
-   else{const seen=new Set();v.entries.forEach((en,i)=>{out.push(...entryProblems(en,n+'entry '+(i+1),ids));if(v.kind!=='npc'&&c.items.some(it=>it?.id===en?.item&&it.kind==='service'))out.push(n+'services require an NPC vendor');if(en&&seen.has(en.item))out.push(n+'sells "'+en.item+'" twice');seen.add(en&&en.item);});}}
+   else{const seen=new Set();v.entries.forEach((en,i)=>{out.push(...entryProblems(en,n+'entry '+(i+1),ids));if(v.kind==='vending'&&c.items.some(it=>it?.id===en?.item&&marketIds.has(it.id)&&['rare','epic','legendary'].includes(it.rarity)))out.push(n+'premium consumables cannot be sold in vending machines');if(v.kind!=='npc'&&c.items.some(it=>it?.id===en?.item&&it.kind==='service'))out.push(n+'services require an NPC vendor');if(en&&seen.has(en.item))out.push(n+'sells "'+en.item+'" twice');seen.add(en&&en.item);});}}
   const occupied=new Set();for(const reg of S.vendorRegistry.filter(r=>r.kind==='kiosk')){
    const v=c.vendors.find(x=>x?.entity===reg.entity),slot=v?.rules?.slot||reg.entity;
    if(occupied.has(slot))out.push('Two kiosks occupy the same bay');occupied.add(slot);
@@ -133,6 +135,75 @@
  function newItem(id,name){return {id,name,description:'',category:'other',subcategory:'',kind:'consumable',icon:'◈',model:null,animation:'drink',price:20,stack:10,weight:0.1,rarity:'common',status:'draft',cooldown:0,consumable:{effects:[],modifiers:[]}};}
  function newVendorEntry(item,price){return {item,price,stock:10,maxStock:10,restock:{mode:'none',every:0,amount:0},available:true};}
  /* The catalog the game starts with (and shows while nothing is published): the two tonics SHOP HERE has always sold, and the vendor that sells them. */
+ const marketProducts=[
+  {"name":"Grid Fuel","category":"energy","tier":1,"price":15,"seconds":0,"description":"Corporate-approved energy for another corporate-approved day.","stats":{"stamina":0.2},"reaction":"energy"},
+  {"name":"Volt Rush","category":"energy","tier":2,"price":40,"seconds":0,"description":"Two shifts of ambition in a single chilled can.","stats":{"stamina":0.4},"reaction":"energy"},
+  {"name":"Overclock","category":"energy","tier":3,"price":110,"seconds":300,"description":"Black-market performance enhancement. For when your schedule exceeds your biological specifications.","stats":{"staminaRegen":0.25},"reaction":"energy"},
+  {"name":"Redline","category":"energy","tier":4,"price":240,"seconds":480,"description":"Premium endurance technology. Manufactured somewhere that doesn't answer regulatory inquiries.","stats":{"staminaDrain":-0.35},"reaction":"endurance"},
+  {"name":"Infinite Circuit","category":"energy","tier":5,"price":500,"seconds":600,"description":"A gold-foil reserve cell for a city that never clocks out.","stats":{"staminaDrain":-0.5,"staminaRegen":0.35},"reaction":"endurance"},
+  {"name":"Clear Signal","category":"focus","tier":1,"price":20,"seconds":180,"description":"Wipes the neon haze off the evening. The billboards stay.","stats":{},"fx":["clarity"],"reaction":"focus"},
+  {"name":"Synapse","category":"focus","tier":2,"price":55,"seconds":300,"description":"Focus dispensed in a foil sleeve. Peel at the dotted line.","stats":{},"fx":["sharp"],"reaction":"focus"},
+  {"name":"Ghost Focus","category":"focus","tier":3,"price":140,"seconds":360,"description":"Courier-grade optic film for steady eyes under bad lights.","stats":{},"fx":["sharp"],"reaction":"focus"},
+  {"name":"Zero Noise","category":"focus","tier":4,"price":280,"seconds":480,"description":"Turns a crowded avenue down to a private murmur.","stats":{},"fx":["sharp","quiet"],"reaction":"focus"},
+  {"name":"Oracle","category":"focus","tier":5,"price":600,"seconds":600,"description":"Prototype optics for spotting the things everyone walks past.","stats":{"perception":0.25},"fx":["sharp","quiet"],"reaction":"focus"},
+  {"name":"Neon Fizz","category":"sensory","tier":1,"price":15,"seconds":180,"description":"A bright little can with more color than its quarterly report.","stats":{},"fx":["fizz"],"reaction":"sensory"},
+  {"name":"Dream Soda","category":"sensory","tier":2,"price":35,"seconds":240,"description":"Soft purple foam and the last warm note from a basement club.","stats":{},"fx":["bloom","warm"],"reaction":"relaxed"},
+  {"name":"Chromaflux","category":"sensory","tier":3,"price":90,"seconds":300,"description":"Experience the city's colors the way its advertising departments wish you could.","stats":{},"fx":["iridescent"],"reaction":"sensory"},
+  {"name":"Velvet Static","category":"sensory","tier":3,"price":120,"seconds":360,"description":"Softens the edges of reality without interrupting the evening.","stats":{},"fx":["bloom","space"],"reaction":"relaxed"},
+  {"name":"Afterglow","category":"sensory","tier":4,"price":210,"seconds":480,"description":"The club lights linger long after the last note.","stats":{},"fx":["bloom","trails"],"reaction":"sensory"},
+  {"name":"Liquid Midnight","category":"sensory","tier":4,"price":260,"seconds":480,"description":"Designed for neon streets, dark rooms, and music that deserves your full attention.","stats":{},"fx":["midnight","music"],"reaction":"sensory"},
+  {"name":"Heaven.exe","category":"sensory","tier":5,"price":550,"seconds":600,"description":"Reality, remastered. Unauthorized distribution only.","stats":{},"fx":["iridescent","bloom","space"],"reaction":"sensory"},
+  {"name":"Ghost Frequency","category":"sensory","tier":5,"price":650,"seconds":600,"description":"Experience the city between the signals.","stats":{},"fx":["split","space"],"reaction":"sensory"},
+  {"name":"Second Wind","category":"social","tier":1,"price":25,"seconds":0,"description":"A corner-store encore for a pair of tired legs.","stats":{"stamina":0.15},"reaction":"endurance"},
+  {"name":"Heartbeat","category":"social","tier":2,"price":60,"seconds":240,"description":"The green pulse on the seal keeps time with the morning shift.","stats":{"staminaRegen":0.1},"reaction":"endurance"},
+  {"name":"Night Pulse","category":"social","tier":3,"price":150,"seconds":360,"description":"For nights that aren't supposed to end early.","stats":{"staminaRegen":0.2},"fx":["fizz"],"reaction":"endurance"},
+  {"name":"Velvet Rush","category":"social","tier":3,"price":175,"seconds":360,"description":"A smooth violet finish for the walk between clubs.","stats":{"staminaDrain":-0.2},"fx":["bloom","space"],"reaction":"endurance"},
+  {"name":"Heatwave","category":"social","tier":4,"price":300,"seconds":480,"description":"A pocketful of summer from an address that no longer exists.","stats":{"staminaRegen":0.35},"fx":["amber","warm"],"reaction":"endurance"},
+  {"name":"After Hours","category":"social","tier":4,"price":350,"seconds":600,"description":"Because tomorrow is technically somebody else's problem.","stats":{"staminaDrain":-0.3},"fx":["music","space"],"reaction":"endurance"},
+  {"name":"Endless Night","category":"social","tier":5,"price":750,"seconds":720,"description":"Ghost Grade endurance enhancement. Patch recommends clearing your schedule.","stats":{"staminaRegen":0.4,"staminaDrain":-0.4},"fx":["midnight","space"],"reaction":"endurance"},
+  {"name":"Repair Shot","category":"recovery","tier":1,"price":30,"seconds":0,"description":"Single-use street medgel. Break the seal and get moving.","stats":{"health":0.15},"reaction":""},
+  {"name":"BioPatch","category":"recovery","tier":2,"price":70,"seconds":0,"description":"Clinic-grade repair foam under an easy-peel green tab.","stats":{"health":0.3},"reaction":""},
+  {"name":"Regen-X","category":"recovery","tier":3,"price":160,"seconds":0,"description":"Blue-label field repair from the back shelf of a shuttered clinic.","stats":{"health":0.5},"reaction":""},
+  {"name":"Phoenix","category":"recovery","tier":4,"price":350,"seconds":0,"description":"The amber reserve that night crews keep for a difficult shift.","stats":{"health":0.75},"reaction":""},
+  {"name":"Lazarus","category":"recovery","tier":5,"price":800,"seconds":0,"description":"Experimental recovery technology. The name was not chosen for subtlety.","stats":{"health":1},"reaction":""}
+ ];
+ const marketIds=new Set(marketProducts.map(p=>p.name.toLowerCase().replace(/[^a-z0-9]+/g,'-')));
+ const marketEffects={
+  clarity:['colorShift',{contrast:1.10,saturation:1.02}],sharp:['colorShift',{contrast:1.18,saturation:1.05}],
+  fizz:['colorShift',{saturation:1.40}],iridescent:['colorShift',{saturation:1.45,hueSpeed:5}],
+  midnight:['colorShift',{tintHue:245,tintAmount:.30,contrast:1.2}],
+  amber:['colorShift',{tintHue:36,tintAmount:.20}],bloom:['lensGrade',{glow:.25}],
+  trails:['motionTrails',{opacity:.12}],split:['chromaticAberration',{separation:.004}],
+  warm:['audioFilter',{lowpass:11000}],quiet:['audioFilter',{lowpass:6500}],
+  space:['audioEcho',{feedback:.12,mix:.14}],music:['audioEcho',{mix:.08,feedback:.06}]
+ };
+ function addMarketProducts(items,vendors){
+  const types={energy:['stimulants','⚡','drink','Kinetic Grid'],focus:['stimulants','◉','swallow','Signal Optics'],
+   sensory:['beverages','◈','drink','Midnight Bottling'],social:['beverages','♥','drink','After Hours Works'],recovery:['medical','✚','apply','Ward Medical']};
+  for(const product of marketProducts){
+   const {name,tier,price,seconds,stats,description}=product,id=name.toLowerCase().replace(/[^a-z0-9]+/g,'-');
+   const [category,icon,animation,maker]=types[product.category];
+   const item={...newItem(id,name),category,icon,animation,description,price,status:'published',rarity:S.rarities[tier-1],
+    manufacturer:maker,subcategory:product.category,reaction:seconds?product.reaction:'',encounterAware:!!seconds,
+    image:'assets/textures/market/'+id+'.webp',useSound:'assets/audio/market/'+(tier===5?'ghost':product.category)+'.wav',
+    expireSound:'assets/audio/market/expire.wav',cooldown:seconds?10:3,stack:tier>3?5:12};
+   const c=item.consumable;
+   c.repeat='refresh';
+   if(stats.health)c.onUseHealth=stats.health;
+   if(stats.stamina)c.onUseStamina=stats.stamina;
+   for(const [stat,amount] of Object.entries(stats))if(stat!=='health'&&stat!=='stamina')c.modifiers.push({stat,amount,duration:seconds,delay:0});
+   for(const style of product.fx||[]){
+    const [type,params]=marketEffects[style],effect=newEffect(type,style);
+    Object.assign(effect,{duration:seconds,intensity:.55,fadeIn:3,fadeOut:5});
+    if(type==='colorShift')Object.assign(effect.params,{hueSpeed:0,tintAmount:0,channelSplit:0,saturation:1,contrast:1});
+    Object.assign(effect.params,params);c.effects.push(effect);
+   }
+   items.push(item);
+   const seller=tier>=3?'npc-patch':product.category==='focus'?'vend-neurohackers':product.category==='recovery'?'vend-dispensary':'vend-drinks';
+   const stock=tier===5?2:tier===4?4:12;
+   vendors.find(v=>v.entity===seller).entries.push({...newVendorEntry(id,price),stock,maxStock:stock,restock:{mode:'interval',every:tier*180,amount:1}});
+  }
+ }
  function seed(){const sprint=newItem('sprint-tonic','Sprint tonic');Object.assign(sprint,{description:'You move faster for 90 seconds.',category:'stimulants',icon:'⚡',price:40,status:'published',stack:5});
   sprint.consumable={effects:[],modifiers:[{stat:'runSpeed',amount:.2,delay:0,duration:90},{stat:'walkSpeed',amount:.2,delay:0,duration:90}]};
   const tint=newItem('street-tint','Street tint');Object.assign(tint,{description:'A light colour wash for 60 seconds.',category:'substances',icon:'◐',price:15,status:'published',stack:5});
@@ -176,7 +247,9 @@
   }
   const patch=S.vendorRegistry.find(v=>v.entity==='npc-patch');
   vendors.push({...patch,id:patch.entity,entries:[...patchItems,tint,sprint].map(it=>({...newVendorEntry(it.id,it.price),stock:10,maxStock:10,restock:{mode:'interval',every:300,amount:1}}))});
-  return {format:S.format,version:S.version,categories:clone(S.categories),items:[sprint,tint,nightLens,meal,...courtMeals,...patchItems],vendors,presets:[]};}
+  const items=[sprint,tint,nightLens,meal,...courtMeals,...patchItems];
+  addMarketProducts(items,vendors);
+  return {format:S.format,version:S.version,categories:clone(S.categories),items,vendors,presets:[]};}
  /* ---------- vendor listing math (the server runs the same rules on its own stock record) ---------- */
  function restocked(entry,rec,now){const base={remaining:entry.stock,at:now,base:entry.stock};let r=rec&&rec.base===entry.stock?{...rec}:base;
   if(entry.restock.mode==='interval'&&entry.restock.every>0&&r.remaining<entry.maxStock){const k=Math.floor(Math.max(0,now-r.at)/entry.restock.every);if(k>0){r.remaining=Math.min(entry.maxStock,r.remaining+k*entry.restock.amount);r.at+=k*entry.restock.every;}}
@@ -186,6 +259,12 @@
   return {vendor:{id:v.id,name:v.name,kind:v.kind,location:v.location,entity:v.entity},entries:v.entries.filter(e=>e.available&&items.get(e.item)&&items.get(e.item).status==='published').map(e=>{const it=items.get(e.item),r=restocked(e,stock&&stock[e.item],now);return {item:it.id,name:it.name,description:it.description,icon:it.icon,category:it.category,rarity:it.rarity,price:e.price,stock:r.remaining,maxStock:e.maxStock};})};}
  /* the effect/modifier definition a player's use of an item runs (published items only; unknown ids give null) */
  function use(catalog,itemId){const it=catalog.items.find(i=>i.id===itemId);if(!it||!it.consumable||it.status==='draft')return null;return {id:it.id,name:it.name,cooldown:it.cooldown||0,animation:it.animation||'none',...(it.consumable.onUseHealth?{onUseHealth:it.consumable.onUseHealth}:{}),...(it.consumable.onUseStamina?{onUseStamina:it.consumable.onUseStamina}:{}),...(it.loopSound?{loopSound:it.loopSound}:{}),...(it.expireSound?{expireSound:it.expireSound}:{}),effects:clone(it.consumable.effects||[]),modifiers:clone(it.consumable.modifiers||[])};}
- const api={validCurve,problems,itemProblems,effectProblems,modifierProblems,entryProblems,newEffect,newItem,newVendorEntry,defaultParams,seed,restocked,listing,use,clone,ID};
+ function shelfGoods(){
+  const categories={recovery:'DISPENSARY',focus:'ELECTRONICS'};
+  const colors={energy:'#207a78',focus:'#315c8a',sensory:'#a04d81',social:'#bd6330',recovery:'#328064'};
+  return marketProducts.filter(p=>p.tier<=2).map(p=>({name:p.name,price:p.price,category:categories[p.category]||'DRINKS',
+   kind:p.category==='focus'||p.category==='recovery'?'box':'can',art:['#263137',colors[p.category],'#eee5cf',p.tier===1?'#afbac1':'#aad689']}));
+ }
+ const api={shelfGoods,validCurve,problems,itemProblems,effectProblems,modifierProblems,entryProblems,newEffect,newItem,newVendorEntry,defaultParams,seed,restocked,listing,use,clone,ID};
  if(node)module.exports=api;else root.VoidConsumables=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

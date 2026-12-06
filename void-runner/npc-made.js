@@ -87,7 +87,7 @@
  const modelOf=a=>models().find(m=>m.asset===a)||null;
  /* The file the game loads for a model: a licensed one ships scrambled (.vrpak) where its licence asks for it (vr-companions.js says which). */
  function teaResident(asset){const duo=node?req('./tea-duo.js'):root.VoidTeaDuo;return Object.values(duo?.PEOPLE||{}).find(p=>p.model===asset);}
- function fileOf(asset){if(asset==='npc-tourist')asset='npc-casual-m';if(['npc-pixel','npc-neon','npc-riva-lux','npc-cherry-byte'].includes(asset))return 'assets/models/crowd/'+asset+'.vrpak';if(/^npc-upload-[a-f0-9]{32}$/.test(asset)||CROWD()?.prepared?.some(p=>p.asset===asset))return 'assets/models/crowd/'+asset+'.vrpak';const tea=teaResident(asset);if(tea)return tea.file;const C=COMP();const e=C&&C.list?C.list().find(x=>x&&x.model===asset&&x.file):null;if(e)return 'assets/models/crowd/'+e.file;if(/^(studio-warrior|npc-dax)$/.test(asset))return 'assets/models/crowd/'+asset+'.vrpak';return 'assets/models/crowd/'+asset+'.glb';}
+ function fileOf(asset){if(asset==='npc-tourist')asset='npc-casual-m';if(['npc-pixel','npc-neon','npc-riva-lux','npc-cherry-byte','npc-patch'].includes(asset))return 'assets/models/crowd/'+asset+'.vrpak';if(/^npc-upload-[a-f0-9]{32}$/.test(asset)||CROWD()?.prepared?.some(p=>p.asset===asset))return 'assets/models/crowd/'+asset+'.vrpak';const tea=teaResident(asset);if(tea)return tea.file;const C=COMP();const e=C&&C.list?C.list().find(x=>x&&x.model===asset&&x.file):null;if(e)return 'assets/models/crowd/'+e.file;if(/^(studio-warrior|npc-dax)$/.test(asset))return 'assets/models/crowd/'+asset+'.vrpak';return 'assets/models/crowd/'+asset+'.glb';}
  /* Every item a giver can carry: personal gear, a hacking device when the game has one, ship modules and ship gear. show: how it is seen on them, or null (data only). */
  function items(){const out=new Map(),add=(id,name,kind)=>{if(typeof id==='string'&&/^[a-z][a-z0-9-]{0,40}$/.test(id)&&!out.has(id))out.set(id,{id,name:String(name||id),kind,show:SHOW[id]||null});};
   add('ward-pistol','Ward pistol (gun)','weapon');add('red-dot','Red-dot sight (pistol optic)','weapon part');
@@ -589,7 +589,7 @@
     if(result.status==='arrived'){p.returnJourney=null;p.s.mode='plan-go';p.s.planKey=null;}
    }
    else if(P?.outing){
-    const target=P.outing,walking=target.phase==='walk'&&!p.hold&&!p.going&&
+    const target=p.id==='patch'&&root.VoidMarketSocial?root.VoidMarketSocial.step(P.outing,w,dt):P.outing,walking=target.phase==='walk'&&!p.hold&&!p.going&&
      Math.hypot(target.x-n.position.x,target.z-n.position.z)>.00001;
     p.s.x=target.x;p.s.z=target.z;p.s.mode=walking?'walk':'stay';
     const near=p.id==='patch'&&target.phase==='sell'&&w&&Math.hypot(w.x-target.x,w.z-target.z)<=1.22;

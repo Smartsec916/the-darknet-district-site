@@ -530,7 +530,8 @@
     const ctx=bus?.context,scene=root.VoidBabylon?.scene,place=currentPlace();
     if(!ctx?.createPanner||!scene?.onBeforeRenderObservable||!source)return null;
     const node=ctx.createPanner();node.panningModel='HRTF';node.distanceModel='inverse';node.refDistance=2;node.maxDistance=40;
-    const acoustics=root.VoidRoomAcoustics?.attach(node,bus);
+    const apartmentVoice=place?.apartment&&bus===buses.voice;
+    const acoustics=root.VoidRoomAcoustics?.attach(node,bus,apartmentVoice?{reflectionGain:.035}:undefined);
     let closed=false,observer,ending;
     function dispose(){if(closed)return;closed=true;scene.onBeforeRenderObservable.remove(observer);scene.onDisposeObservable?.remove(ending);acoustics?.dispose();node.disconnect();}
     function update(){

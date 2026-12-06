@@ -990,6 +990,18 @@ if(l.anim&&l.who!=='You'){x.anim=l.anim;x.npc=l.who;if(l.animFor)x.animFor=l.ani
  /* Safe progress mapping after content changes (never deletes anything from a save). s: a campaign state; missions: the beginner missions now in force; B: VoidBeginner-like {flagOf}.
     Returns the list of actions taken. Rules: records of removed missions/steps are kept; an in-progress mission whose remaining steps are all done is completed and paid once,
     exactly as the runner would have done; a tracked mission that no longer exists is untracked (the runner offers and tracks the next one). */
+ // An early save can replay just the missed in-person meeting from the V1.
+ function canRevisitAwakening(s){
+  const records=s?.universe?.missions||{},first=MS?.AWAKENING?.id;
+  return !!first&&treeLive(s)&&records[first]?.completed===true&&
+   !MS.MISSION_IDS.some(id=>id!==first&&records[id]?.acquired);
+ }
+ function revisitAwakening(s){
+  if(!canRevisitAwakening(s))return false;
+  const id=MS.AWAKENING.id,r=s.universe.missions[id];
+  delete r.objectives.speak;delete r.objectives.introduction;r.completed=false;
+  s.universe.trackedMission=id;return true;
+ }
  function migrate(s,missions,flagOf=id=>'br_'+id,trees=null){
   const acts=[];if(!s||!s.universe||!s.universe.missions||!Array.isArray(missions))return acts;
   const rec=s.universe.missions,by=new Map(missions.map(m=>[m.id,m]));
@@ -1014,7 +1026,7 @@ if(l.anim&&l.who!=='You'){x.anim=l.anim;x.npc=l.who;if(l.animFor)x.animFor=l.ani
    const w=st.when||{},who=st.how==='notification'&&w.kind==='near'?w.npc||m.giver:m.giver,G=GVS(),c=SC.check(l,s,{who,street:G&&G.streetTime?G.streetTime(at):at,world:SC.needsWorld(l)?W():null});
    out.push({tree:t.id,mission:m.id,armed:s.story.flags[armFlag(m.id)]===true,ok:c.ok,each:c.each});}
   return out;}
- const api={interactionRows,interactionProblems,interactionDue,interactionLine,interactionPick,quietStart,onlyNow,armFlag,CONTRACT_FLAGS,STEP_APPS,mechanicsNow,castNow,evidenceNow,askNow,ASK_STEP,askPriceFlag,askGainFlag,askGain,CHOICE,choiceOk,choiceStrip,expandChoices,apartmentsNow,hackedNow,hacksNow,doorsInUseNow,APT_KINDS,madeReady,madeNeeds,madeCtx,ESCORT,escortNow,insideNow,animNow,timersNow,timerSet,timerRuns,CALL_TIMER_MODES,stepWants,delayFlag,waitFlag,TIME,MONEY,DENY,DENY_MIN,denyMinutes,denyWaits,denyTick,denyRearm,ASK_KEYS,YES,NO,costOf,signed,setSigned,affords,charge,charged,offerOf,costFlag,denyFlag,abandon,NEAR,nearMetres,nearList,nearHit,VIA,FACTIONS,photoOk,photoNeed,during,HOW,CHANNELS,WHEN,inbox,markRead,storyTrees,FORMAT,VERSION,EVENTS,TYPES,SPEAKERS,LIMIT,DRAFT,STEP_KINDS,UNLOCKS,check,apply,mapLine,who,snapshot,fromDrafts,notApplied,changes,warnings,migrate,empty,strip,clone,
+ const api={canRevisitAwakening,revisitAwakening,interactionRows,interactionProblems,interactionDue,interactionLine,interactionPick,quietStart,onlyNow,armFlag,CONTRACT_FLAGS,STEP_APPS,mechanicsNow,castNow,evidenceNow,askNow,ASK_STEP,askPriceFlag,askGainFlag,askGain,CHOICE,choiceOk,choiceStrip,expandChoices,apartmentsNow,hackedNow,hacksNow,doorsInUseNow,APT_KINDS,madeReady,madeNeeds,madeCtx,ESCORT,escortNow,insideNow,animNow,timersNow,timerSet,timerRuns,CALL_TIMER_MODES,stepWants,delayFlag,waitFlag,TIME,MONEY,DENY,DENY_MIN,denyMinutes,denyWaits,denyTick,denyRearm,ASK_KEYS,YES,NO,costOf,signed,setSigned,affords,charge,charged,offerOf,costFlag,denyFlag,abandon,NEAR,nearMetres,nearList,nearHit,VIA,FACTIONS,photoOk,photoNeed,during,HOW,CHANNELS,WHEN,inbox,markRead,storyTrees,FORMAT,VERSION,EVENTS,TYPES,SPEAKERS,LIMIT,DRAFT,STEP_KINDS,UNLOCKS,check,apply,mapLine,who,snapshot,fromDrafts,notApplied,changes,warnings,migrate,empty,strip,clone,
   waitingAt,treeNeeds,treeStrip,treeBlockers,treesContent,treeDefinition,treeEvent,treeWants,treeTouches,treeFlag,linkFlag,linked,unlockNow};
  if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.VoidMissionContent=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

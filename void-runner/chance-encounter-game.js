@@ -107,6 +107,14 @@
   await loadAssignedClip(figure,look,name);
   signal?.throwIfAborted();return play(figure,name,loop,speed);
  }
+ async function encounterVoice(options,signal){
+  try{await root.VoidVoiceClips.speak(options);}
+  catch(error){
+   signal.throwIfAborted();if(error.name==='AbortError')throw error;
+   console.warn('[encounter voice]',options.characterId,error.message);
+   await delay(Math.max(1500,options.text.length*55),signal);
+  }
+ }
  async function lines(run,prefix,section,signal=run.signal,caption=announce,selection){
   if(run.graph.id==='street-tacos')run.tacoConversation=true;
   const api=root.VoidChanceEncounter,sections=api.dialogueSections(run.graph);
@@ -123,8 +131,6 @@
     const clip=animation&&(cast?playSelected(cast,animation,false,speed):run.lace?await assignedClip(run.lace,laceLook,animation,signal,false,speed):null);
     try{
      if(text){
-      const guest=run.cherryInvite?.seated&&run.cherryInvite;
-      if(guest)guest.focus=cast?line.speaker:null;
       const clearCaption=caption((cast?.name||line.speaker)+' · '+text);
       try{
        const recording=line.recording&&{...line.recording,src:run.private&&!run.adminHistory?'draft':'live'};
@@ -133,11 +139,11 @@
         const silence=()=>root.VoidVoiceClips.cancel();
         signal.addEventListener('abort',silence,{once:true});
         const source=cast?.parent||(line.speaker==='lace'?run.lace?.parent:line.speaker==='kade'?run.actor?.parent:null);
-        const output=root.VoidAudio?.worldOutput?.(bus.node,source);
-        try{await root.VoidVoiceClips.speak({characterId:line.speaker,text:line.text,bus:output?.node||bus.node,actor:source,recording});}
+        const output=root.VoidAudio?.worldOutput?.(bus.node,voicePosition(source));
+        try{await encounterVoice({characterId:line.speaker,text:line.text,bus:output?.node||bus.node,actor:source,recording},signal);}
         finally{output?.dispose();signal.removeEventListener('abort',silence);}
        }else await delay(Math.max(1500,text.length*55),signal);
-      }finally{if(guest)guest.focus=null;if(typeof clearCaption==='function')clearCaption();}
+      }finally{if(typeof clearCaption==='function')clearCaption();}
      }
      if(clip)await until(()=>!clip.isPlaying,signal);
     }finally{if(clip&&signal.aborted)clip.stop();}
@@ -214,7 +220,7 @@
    const cleanup=()=>{waitController?.abort();clearInterval(locationTimer);document.removeEventListener('keydown',keys,true);run.signal.removeEventListener('abort',cancel);};
    const select=label=>{cleanup();host.hidden=true;resolve(label);};
    const keys=e=>{
-    if(e.repeat||e.target?.matches?.('input,textarea,select'))return;
+    if(e.repeat||e.target?.matches?.('input,textarea,select')||document.querySelector('dialog[open]')||root.VoidPersonalDevice?.isOpen)return;
     let label=choices[Number(e.key)-1];
     if(e.key==='Escape')label=choices.find(c=>c.startsWith('Cancel'));
     if(label){e.preventDefault();e.stopImmediatePropagation();select(label);}
@@ -706,7 +712,7 @@
   run.cast=new Map();
   async function loadActor(actor,index){
    if(resident&&actor.id==='cherry-byte'&&actor.model==='npc-cherry-byte'&&!actor.localAsset){
-    return [actor.id,{parent:resident,made:resident,name:actor.name,model:actor.model,idle:actor.idle,selectedClips:new Set()}];
+    return [actor.id,{parent:resident,made:resident,name:actor.name,model:actor.model,idle:actor.idle,walkClip:resident.metadata.animationGroups.find(g=>g.name.endsWith("-vr-companion-f/walk-f"))?"vr-companion-f/walk-f":undefined,selectedClips:new Set()}];
    }
    const file=actor.localAsset&&await root.VoidChanceEncounter.castAsset(actor.localAsset);
    if(actor.localAsset&&(!run.private||!file))throw Error('Import the GLB for '+actor.name+' on this browser before playing.');
@@ -715,13 +721,15 @@
    const localBuffer=file?await file.arrayBuffer():undefined;
    const tacoHost=run.graph.id==='street-tacos'&&['sugar','spice'].includes(actor.id);
    let rigBytes;
-   const onSource=tacoHost&&!file?bytes=>{rigBytes=bytes;}:undefined;
+   const femaleWalk=tacoHost||(actor.id==='cherry-byte'&&actor.model==='npc-cherry-byte'&&!actor.localAsset&&actor.idle!=='floor-knees');
+   const onSource=femaleWalk&&!file?bytes=>{rigBytes=bytes;}:undefined;
    const container=await assets.loadContainer({src,localBuffer,onSource},scene,undefined,'encounter-cast-'+actor.id);
    if(run.signal.aborted||scene!==root.VoidBabylon.scene||scene.isDisposed){
     container.dispose();throw new DOMException('Encounter location changed','AbortError');
    }
    const parent=new (B().TransformNode)('encounter-cast-'+actor.id,scene);
    run.owned.add(parent);
+   if(run.departureDoor&&!positions)parent.setEnabled(false);
    const at=positions?.[index]||actor;
    parent.position.set(at.x,at.y||0,at.z);
    parent.rotation.y=at.yaw??actor.yaw;parent.scaling.setAll(actor.scale);
@@ -732,7 +740,7 @@
    for(const node of instance.rootNodes)node.parent=parent;
    // Register clones before the container so scene changes release them in order.
    assets.ownInstance(instance,parent);
-   // These split face surfaces replace skin triangles. Keep their shader ready
+   // Keep the speech shader ready
    // while speech changes between rest, a single vowel and a blended syllable.
    if(tacoHost&&!file)for(const mesh of parent.getChildMeshes()){
     const manager=mesh.morphTargetManager;
@@ -757,7 +765,7 @@
     figure.idle=figure.shared('idle')||figure.idle;
    }
    if(!figure.idle&&instance.animationGroups.some(group=>/(^|-)idle$/i.test(group.name)))figure.idle='idle';
-   if(tacoHost){
+   if(femaleWalk){
     const embedded=parent.metadata.animationGroups.some(g=>g.name.toLowerCase().endsWith('-walk-f'));
     if(embedded)figure.walkClip='walk-f';
     else{
@@ -765,7 +773,7 @@
      try{
       const added=await root.VoidAnimLibrary.apply(parent,figure.model,{library:'crowd:vr-companion-f',only:[id],targetFile:file||new Blob([rigBytes]),catalog:false});
       if(added.includes(id))figure.walkClip=id;
-     }catch(error){if(!run.signal.aborted)console.warn('[Street Tacos] Female Walk unavailable',error.message);}
+     }catch(error){if(!run.signal.aborted)console.warn('[Chance Encounter] Female Walk unavailable',error.message);}
      run.signal.throwIfAborted();
     }
    }
@@ -862,6 +870,7 @@
    token=event.run;
   }else if(!preview&&Math.random()*100>=graph.conditions.chance)return;
   return resident.begin(run,graph,!!preview,async actor=>{
+   if(run.graph.id==='street-tacos')run.tacoConversation=true;
    const child={graph:root.VoidChanceEncounter.cherryWalkGraph(graph,run.graph.id),token,adminHistory,private:run.private,signal:run.signal,owned:new Set(),participating:true};
    child.sounds=root.VoidChanceEncounter.soundTimeline((cue,done,source)=>root.VoidChanceEncounter.playSound(cue,done,run.private&&!adminHistory,source||actor));
    const releaseSounds=()=>child.sounds.dispose();
@@ -879,11 +888,16 @@
    }
   });
  }
+ function voicePosition(node){
+  if(!node||typeof walkingLocation==='undefined'||!walkingLocation?.apartment)return node;
+  const head=joint({made:node},'head');
+  return head?()=>head.isDisposed()?null:head.getAbsolutePosition():node;
+ }
  async function hearGuest(run,line,actor){
   run.signal.throwIfAborted();announce((line.speaker==='cherry-byte'?'Cherry Byte':run.cast.get(line.speaker)?.name||line.speaker)+' · '+line.text);
   const bus=root.VoidAudio?.bus('voice');if(!bus||!root.VoidVoiceClips?.has(line.speaker,line.text)){await delay(Math.max(1500,line.text.length*48),run.signal);return;}
-  const out=root.VoidAudio.worldOutput?.(bus.node,actor),cancel=()=>root.VoidVoiceClips.cancel();run.signal.addEventListener('abort',cancel,{once:true});
-  try{await root.VoidVoiceClips.speak({characterId:line.speaker,text:line.text,actor,bus:out?.node||bus.node});}finally{run.signal.removeEventListener('abort',cancel);out?.dispose();}
+  const out=root.VoidAudio.worldOutput?.(bus.node,voicePosition(actor)),cancel=()=>root.VoidVoiceClips.cancel();run.signal.addEventListener('abort',cancel,{once:true});
+  try{await encounterVoice({characterId:line.speaker,text:line.text,actor,bus:out?.node||bus.node},run.signal);}finally{run.signal.removeEventListener('abort',cancel);out?.dispose();}
  }
  async function prepareCherryGuest(run,def){
   const guest=run.cherryInvite,opts=root.VoidCherryByte.apartmentOptions(guest.settings),hall=def.part==='hall';
@@ -893,8 +907,8 @@
   const seatX=geo.container?(left?bed[0]+inset:bed[1]-inset):bed[1]-.62;
   const seatZ=geo.container?bed[3]-.62:(left?bed[3]-inset:bed[2]+inset);
   const yaw=geo.container?(left?-1:1)*(Math.PI/2+angle):(left?-angle:angle-Math.PI);
-  const surface=def.style==='rundown'?.37:def.style==='container-rundown'?.40:bed[4]+.06;
-  const [x,y,z]=hall?def.spawn:A.world([seatX,surface-.01,seatZ]);
+  const surface=def.style==='rundown'?.37:def.style==='container-rundown'?.40:bed[4];
+  const [x,y,z]=hall?def.spawn:A.world([seatX,surface-.025,seatZ]);
   const at=hall?root.VoidNPCEscort.freeSpot({x:x+1.15,z:z+.47},def.solids,.38):{x,z};
   const actor={id:'cherry-byte',name:'Cherry Byte',model:'npc-cherry-byte',idle:hall?'Idle':'floor-knees',scale:1,x:at.x,z:at.z,yaw:hall?Math.PI/2:yaw};
   const child={...run,graph:{...run.graph,id:'cherry-byte',cast:[actor]}};
@@ -903,11 +917,8 @@
   if(hall)return;
   const seated=f.parent.metadata.animationGroups.find(g=>g.isPlaying&&g.name.toLowerCase().endsWith('floor-knees'));
   seated?.goToFrame(seated.from);
-  const faces=new Map([...run.cast].map(([id,figure])=>[id,joint(figure,'head')]));
-  root.VoidTeaDuo?.attachGaze(f.parent,()=>{
-   const face=faces.get(guest.focus)||run.castView?.head;
-   return face&&!face.isDisposed()?face.computeWorldMatrix(true).getTranslation():new (B().Vector3)(walker.x,walker.y,walker.z);
-  });
+  guest.seat={x:f.parent.position.x,y:f.parent.position.y,z:f.parent.position.z,yaw:f.parent.rotation.y};
+  root.VoidNPCLook?.trackEncounter(f.parent,()=>false,{focus:()=>guest.bedHost?null:'seated'});
  }
  async function roomExchange(run,stage){
   const guest=run.cherryInvite;if(!guest?.seated||guest.figure.parent.isDisposed())return;
@@ -917,7 +928,6 @@
   if(pick||ambient)guest[timer]=now+opts.cooldown*1000;
   const host=pick?stage.split('-')[0]:run.host;
   async function say(key){const line=root.VoidCherryByte.roomLine(guest,key);if(!line)return;
-   guest.focus=line.speaker==='cherry-byte'?host:line.speaker;
    const node=line.speaker==='cherry-byte'?guest.figure.parent:run.cast.get(line.speaker)?.parent;
    if(node)await hearGuest(run,line,node);
   }
@@ -937,10 +947,9 @@
    try{await say(pick?friend+'-reply':'gadgets-'+friend);}
    finally{scene.onBeforeAnimationsObservable.remove(before);scene.onAfterAnimationsObservable.remove(after);clear();if(mouth)mouth.influence=0;}
   }
-  guest.focus=null;
  }
- async function walkCast(run,destinations,visit,followPlayer=false){
-  const figures=[...run.cast.values()],location=walkingLocation;
+ async function walkCast(run,destinations,visit,followPlayer=false,figures=[...run.cast.values()]){
+  const location=walkingLocation;
   if(visit&&location.part==='hall'&&run.cherryInvite?.figure){
    figures.push(run.cherryInvite.figure);const last=destinations.at(-1);
    destinations=[...destinations,root.VoidNPCEscort.freeSpot({x:last.x+.95,z:last.z},location.solids,.38)];
@@ -959,12 +968,13 @@
   let guest=null;
   const street=visit&&location.planet==='low-quay'&&!run.cherryChecked;
   const starts=street&&figures.map(f=>f.parent.position.clone());
+  function pauseSteps(){for(const plan of plans)if(plan.clip){if(plan.figure.idle)play(plan.figure,plan.figure.idle);else plan.clip.pause();plan.clip=null;}}
   let reminders=[];
   while(plans.some(plan=>plan.index<plan.route.length)||guest?.approaching){
    run.signal.throwIfAborted();
    if(walkingLocation!==location)throw new DOMException('Left the walking route','AbortError');
    if(location.part==='hall'&&run.castTransition&&mode==='preparing'){await delay(25,run.signal);continue;}
-   const now=performance.now(),dt=Math.min(.1,(now-last)/1000);last=now;
+   const now=performance.now(),elapsed=(now-last)/1000,dt=Math.min(.1,elapsed);last=now;
    if(followPlayer&&Math.hypot(walker.x-lastTarget.x,walker.z-lastTarget.z)>.65){
     // true: the first figure keeps heading for the player (No Strings). A function (index, from) -> spot: every figure does, each to its own spot.
     const each=typeof followPlayer==='function';
@@ -975,17 +985,23 @@
     }
     lastTarget={x:walker.x,z:walker.z};
    }
-   if(street&&!run.cherryChecked&&(run.graph.id!=='street-tacos'||figures.every((f,i)=>Math.hypot(f.parent.position.x-starts[i].x,f.parent.position.z-starts[i].z)>=.6))){
-    run.cherryChecked=true;guest=await cherryGuest(run);
+   try{
+    if(street&&!run.cherryChecked&&(run.cherryPreview||root.VoidCherryByte?.live?.ready())&&(run.graph.id!=='street-tacos'||figures.every((f,i)=>Math.hypot(f.parent.position.x-starts[i].x,f.parent.position.z-starts[i].z)>=.6))){
+     run.cherryChecked=true;guest=await cherryGuest(run);
+    }
+    if(guest)await guest.tick(dt,async()=>await prompt(run,'Invite Cherry Byte along?',['Invite Cherry','Maybe another time'])==='Invite Cherry',(line,actor)=>hearGuest(run,line,actor),pauseSteps,elapsed);
+   }catch(error){
+    run.signal.throwIfAborted();if(error.name==='AbortError')throw error;
+    guest?.stop();guest=null;results.set('cherry-byte',error.message);
+    console.warn('[Cherry Byte invitation]',error.message);
    }
-   if(guest)await guest.tick(dt,async()=>await prompt(run,'Invite Cherry Byte along?',['Invite Cherry','Maybe another time'])==='Invite Cherry',(line,actor)=>hearGuest(run,line,actor));
    if(visit){
     const gap=Math.max(...figures.map(({parent})=>Math.hypot(parent.position.x-walker.x,parent.position.z-walker.z)));
     waiting=gap>(waiting?visit.resumeDistance:visit.waitDistance);
    }
    for(const plan of plans){
     const {figure,route}=plan;
-    if(waiting||plan.index===route.length){
+    if(waiting||guest?.approaching||plan.index===route.length){
      if(plan.clip){if(figure.idle)play(figure,figure.idle);else plan.clip.pause();plan.clip=null;}
      continue;
     }
@@ -997,6 +1013,7 @@
     const p=figure.parent.position,point=route[plan.index],dx=point.x-p.x,dz=point.z-p.z;
     const distance=Math.hypot(dx,dz),step=Math.min(distance,dt*1.55*plan.pace);
     if(distance>0){
+     plan.clip.speedRatio=elapsed>0?step/(elapsed*1.55):0;
      p.x+=dx*step/distance;p.z+=dz*step/distance;
      const turn=Math.atan2(dx,dz)-figure.parent.rotation.y;
      figure.parent.rotation.y+=Math.atan2(Math.sin(turn),Math.cos(turn))*Math.min(1,dt*7);
@@ -1007,16 +1024,16 @@
     }
     if(distance<=step)plan.index++;
    }
-   if(waiting&&now>=nextReminder&&visit.waitExchanges?.length){
+   if(waiting&&!guest?.approaching&&now>=nextReminder&&visit.waitExchanges?.length){
     if(!reminders.length)reminders=visit.waitExchanges.slice();
     const pick=reminders.splice(Math.floor(Math.random()*reminders.length),1);
-    await lines(run,'escort-wait','escort-wait',run.signal,announce,
+    pauseSteps();await lines(run,'escort-wait','escort-wait',run.signal,announce,
      root.VoidChanceEncounter.castExchange(run.graph,{exchanges:pick}));
     nextReminder=performance.now()+visit.reminderSeconds*1000;
    }
    await delay(25,run.signal);
   }
-  guest?.stop();
+  if(guest?.invited){guest.waitHere();run.streetGuest=guest;}else guest?.stop();
   for(const {figure,clip} of plans)if(clip){if(figure.idle)play(figure,figure.idle);else clip.pause();}
  }
  async function visitCastHome(run,visit){
@@ -1063,6 +1080,7 @@
    return preparation;
   };
   await A.enterHall(door,[...occupied,inst]);
+  run.streetGuest?.stop();run.streetGuest=null;
   run.signal.throwIfAborted();
   const hall=walkingLocation;
   if(hall.part!=='hall'||hall.street!==door.id)throw Error('The apartment hallway could not be entered.');
@@ -1110,7 +1128,12 @@
   }finally{bundle.dispose();}
  }
  async function bedGathering(run,settings,entry){
-  const hostName=id=>run.cast.get(id).name;
+  const guest=run.cherryInvite,withCherry=!!guest?.seated;
+  const figureFor=id=>id==='cherry-byte'?guest.figure:run.cast.get(id);
+  const hostName=id=>figureFor(id).name;
+  const hosts=Object.keys(settings.hosts);
+  if(withCherry)hosts.push('cherry-byte');
+  let seatOccupant='cherry-byte';
   const choices=settings.positions.map(p=>p.name);
   const say=async exchanges=>{
    if(exchanges?.length)await lines(run,'apartment-exchange','apartment-exchange',run.signal,announce,root.VoidChanceEncounter.castExchange(run.graph,{exchanges}));
@@ -1148,8 +1171,23 @@
   }
   async function approach(){
    const side=root.VoidNPCEscort.freeSpot({x:edge[0],z:edge[2]-1.7},walkingLocation.solids,.35);
-   const marks=[...run.cast.keys()].map(id=>id===run.host?{x:edge[0],z:edge[2]-.4}:side);
-   await walkCast(run,marks);
+   if(withCherry){
+    const next=run.host==='cherry-byte'?(guest.displaced||'sugar'):'cherry-byte';
+    if(next!==seatOccupant){
+     const away=figureFor(seatOccupant),replacement=figureFor(next),p=replacement.parent.position.clone();
+     away.parent.position.copyFrom(p);away.parent.rotation.y=replacement.parent.rotation.y;
+     if(away===guest.figure)away.idle='Idle';
+     play(away,away.idle,true,1,0);
+     const seat=guest.seat;
+     replacement.parent.position.set(seat.x,seat.y,seat.z);replacement.parent.rotation.y=seat.yaw;
+     play(replacement,replacement.shared?.('floor-knees')||'floor-knees',true,1,0);
+     replacement.kneeling=false;seatOccupant=next;
+    }
+    guest.bedHost=run.host==='cherry-byte';
+   }
+   const walking=hosts.filter(id=>!withCherry||id!==seatOccupant);
+   const marks=walking.map(id=>id===run.host?{x:edge[0],z:edge[2]-.4}:side);
+   await walkCast(run,marks,undefined,false,walking.map(figureFor));
    const dest={x:edge[0],z:edge[2]+.42};
    const route=root.VoidNPCEscort.gridRoute(player.parent.position,dest,walkingLocation.solids,{radius:.30,grid:.5,pad:14});
    if(!route?.length)throw Error('No clear route to the bed.');
@@ -1169,6 +1207,7 @@
    while(!signal.aborted){
     await delay((config.minSeconds+Math.random()*(config.maxSeconds-config.minSeconds))*1000,signal);
     if(root.VoidAudio?.voiceStatus?.active)continue;
+    if(root.VoidMarketSocial?.reaction(id,true))continue;
     const eligible=key=>(pools[key]||[]).filter(r=>r.speaker===id&&!seen.has(r.id));
     let flirt=eligible('flirt'),comedy=eligible('comedy');
     if(!flirt.length&&!comedy.length){seen.clear();flirt=eligible('flirt');comedy=eligible('comedy');}
@@ -1180,27 +1219,28 @@
   }
   let onBed=false;
   for(;;){
-   const host=run.cast.get(run.host),routine=settings.positions[position];
-   await attachBedMotions(run,host,run.host);
+   const host=figureFor(run.host),routine=settings.positions[position];
+   const role=run.host==='cherry-byte'?'sugar':run.host;
+   await attachBedMotions(run,host,role);
    if(!onBed){await approach();if(!entry&&settings.introExchanges)await say(settings.positionExchanges);}
    const blend=onBed?950:1250;
-   const other=Object.keys(settings.hosts).find(id=>id!==run.host);
+   const other=hosts.find(id=>id!==run.host&&id!==seatOccupant),observer=figureFor(other);
    const listening=new AbortController(),cancel=()=>listening.abort();
    run.signal.addEventListener('abort',cancel,{once:true});
    const section=root.VoidChanceEncounter.positionSection(run.host,position);
    const sectionSounds=run.sounds.open(run.graph.sectionSounds?.[section]);
    let chatter;
    try{
-    playSelected(host,'bed-'+run.host+'-'+routine.hostMotion,true,1,blend);
+    playSelected(host,'bed-'+role+'-'+routine.hostMotion,true,1,blend);
     play(player,'bed-player-'+routine.playerMotion,true,1,blend);
     // Start the authored clock with the paired clips. The observer moves on her own clock.
     const selected=root.VoidChanceEncounter.dialogueSections(run.graph)[section];
     chatter=(async()=>{
      if(selected?.length)await lines(run,'pose-lines',section,listening.signal,announce,selected);
+     if(!listening.signal.aborted)root.VoidMarketSocial?.reaction(run.host,true);
      await spectator(other,listening.signal);
     })().catch(error=>{if(!listening.signal.aborted)console.warn('Apartment dialogue:',error);});
     const origin=routine.hostMotion==='PgF'?{x:edge[0],y:edge[1],z:edge[2],yaw}:{x,y,z,yaw};
-    const observer=[...run.cast.values()].find(f=>f!==host);
     // Each authored pair shares its origin. Its hip tracks supply the relative placement.
     const figures=[host,player],targets=[origin,origin];
     if(observer){
@@ -1224,13 +1264,13 @@
      }
     }
     onBed=true;
-    const change=other?'Switch to '+hostName(other):null;
+    const switches=hosts.filter(id=>id!==run.host).map(id=>'Switch to '+hostName(id));
     if(settings.spectator?.playlists?.[other]&&observer&&!observer.kneeling){
      const down=observer?.shared?.('floor-knees-down'),knees=observer?.shared?.('floor-knees');
      if(down){const clip=play(observer,down,false);await until(()=>!clip.isPlaying,run.signal);}
      if(knees){play(observer,knees);observer.kneeling=true;}
     }
-    answer=await prompt(run,hostName(run.host)+' · '+routine.name,[change,'Switch position','Leave'].filter(Boolean),'Leave');
+    answer=await prompt(run,hostName(run.host)+' · '+routine.name,[...switches,'Switch position','Leave'],'Leave');
    }finally{cancel();run.signal.removeEventListener('abort',cancel);await chatter;sectionSounds(!run.signal.aborted);}
    if(answer==='Switch position'){
     position=1-position;
@@ -1255,14 +1295,19 @@
     observer.kneeling=false;
    }
    const away=root.VoidNPCEscort.freeSpot({x:edge[0]-1,z:edge[2]-1},walkingLocation.solids,.35);
-   await walkCast(run,[...run.cast.values()].map(f=>f===host?away:f.parent.position.clone()));
-   run.host=other;onBed=false;await roomExchange(run,other+'-pick');
-   await lines(run,'visit-switch','visit-switch',run.signal,announce,root.VoidChanceEncounter.castExchange(run.graph,{exchanges:settings.hosts[other]}));
+   await walkCast(run,[away],undefined,false,[host]);
+   const next=hosts.find(id=>answer==='Switch to '+hostName(id));
+   if(next==='cherry-byte')guest.displaced=run.host;
+   run.host=next;onBed=false;
+   if(next!=='cherry-byte'){
+    await roomExchange(run,next+'-pick');
+    await lines(run,'visit-switch','visit-switch',run.signal,announce,root.VoidChanceEncounter.castExchange(run.graph,{exchanges:settings.hosts[next]}));
+   }
   }
  }
  async function castGathering(run,settings,entry){
   const hosts=Object.keys(settings.hosts);
-  if(!hosts.includes(run.host)||!run.cast.has(run.host))throw Error('Choose a host before starting the apartment activity.');
+  if(!(run.host==='cherry-byte'&&run.cherryInvite?.seated)&&(!hosts.includes(run.host)||!run.cast.has(run.host)))throw Error('Choose a host before starting the apartment activity.');
   if(hosts.length===2&&hosts.includes('sugar')&&hosts.includes('spice')){
    // Saved copies of the original shipped encounter still carry its placeholder motions.
    const [a,b]=settings.positions;
@@ -1331,6 +1376,7 @@
    }
    const other=hosts.find(id=>id!==run.host);
    const change=other?'Switch to '+run.cast.get(other).name:null;
+   root.VoidMarketSocial?.reaction(run.host,true);
    const answer=await prompt(run,run.cast.get(run.host).name+' · '+positions[position],[change,'Switch position','Leave'].filter(Boolean));
    if(answer==='Leave'){
     play(player,'idle');
@@ -1471,6 +1517,7 @@
    if(node.gathering&&await castGathering(run,node.gathering)===false)return;
    const rows=root.VoidChanceEncounter.castExchange(run.graph,node);
    await lines(run,node.id,node.id,run.signal,announce,rows);
+   if(run.graph.id==='no-strings'&&['arrival','banter','linger'].includes(node.id))root.VoidMarketSocial?.reaction('riva-lux',true);
    if(run.cherryInvite?.seated){
     if(node.host)await roomExchange(run,node.host+'-pick');
     else if(!node.visit&&!node.gathering)await roomExchange(run,'social');
@@ -1514,8 +1561,12 @@
     if(riva)await meetPlayer(run,riva);
     const follow=new AbortController();
     try{
-     const answer=prompt(run,node.name,node.edges.map(e=>e.label),exit?.label,!!run.lace&&node.speaker==='lace');
+     const choices=node.edges.map(e=>e.label);
+     const gather=node.id==='pick'&&run.graph.id==='street-tacos'&&run.cherryInvite?.seated&&run.graph.nodes.find(n=>n.gathering);
+     if(gather)choices.push('Cherry Byte');
+     const answer=prompt(run,node.name,choices,exit?.label,!!run.lace&&node.speaker==='lace');
      choice=riva?await Promise.race([answer,keepConversationNear(run,riva,AbortSignal.any([follow.signal,run.signal]))]):await answer;
+     if(gather&&choice==='Cherry Byte'){run.host='cherry-byte';endNodeSounds?.();return runGraph(run,gather.id);}
     }finally{follow.abort();}
     const declined=riva&&node.edges.find(e=>e.label===choice);
     if(declined&&run.graph.nodes.some(n=>n.id===declined.to&&n.kind==='end')){
@@ -1625,6 +1676,7 @@
   let completed=false;
   try{
    const location=graph.cast&&typeof walkingLocation!=='undefined'?walkingLocation:null;
+   run.departureDoor=graph.cast?.length&&!preview&&!cherryPreview?castHomeDoor(graph):null;
    if(graph.cast?.length){
     const spots=location?.part==='flat'&&preview?graph.cast.map((_,i)=>{
      const s=location.spawn,p=root.VoidNPCEscort.freeSpot({x:s[0]+(i-(graph.cast.length-1)/2)*1.1,z:s[2]+2.8},location.solids,.4);
@@ -1632,8 +1684,7 @@
     }):undefined;
     await spawnCast(run,spots);
    }
-   const home=graph.cast?.length&&!preview&&!cherryPreview?castHomeDoor(graph):null;
-   if(home)await leaveHome(run,home);
+   if(run.departureDoor)await leaveHome(run,run.departureDoor);
    const playback=preview?runTimeline(run,preview):runGraph(run,start);
    if(graph.id==='dropped-cardkey')await Promise.race([playback,watchApartment(run)]);
    else if(location)await Promise.race([playback,until(()=>!run.castTransition&&walkingLocation!==(run.castRoom||location),run.signal)]);
@@ -1868,7 +1919,7 @@
   else position=[run.graph.playtest.x,1,run.graph.playtest.z];
   return position?{position,quarter,key:'encounter:'+run.graph.id+'|'+run.node.id,label:run.node.name,encounter:true}:null;
  }
- root.VoidEncounterGame={get active(){return !!running;},diagnostic,refreshPublication,recordStartEvent,playtest,stop,journal,waypoint,prepareApartment,prepareVisitRoom:def=>running?.graph.id==='no-strings'?undefined:running?.prepareVisitRoom?.(def),setTracked(value){if(running?.participating)running.tracked=value;},playerStep(w){
+  root.VoidEncounterGame={marketHosts:()=>running?.participating&&typeof walker!=='undefined'&&walker?[...running.cast].filter(([,f])=>f.parent&&Math.hypot(f.parent.position.x-walker.x,f.parent.position.z-walker.z)<4).map(([id])=>id):[],get active(){return !!running;},get tacoDialogue(){return running?.graph?.id==='street-tacos'&&!!(running.tacoConversation||running.castTransition||running.castRoom);},diagnostic,refreshPublication,recordStartEvent,playtest,stop,journal,waypoint,prepareApartment,prepareVisitRoom:def=>running?.graph.id==='no-strings'?undefined:running?.prepareVisitRoom?.(def),setTracked(value){if(running?.participating)running.tracked=value;},playerStep(w){
    const view=running?.castView;
    if(view&&view.w===w&&walkingLocation===view.scene&&!view.head.isDisposed()){
     view.head.computeWorldMatrix(true);

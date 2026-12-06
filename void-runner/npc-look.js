@@ -49,8 +49,8 @@
   if(!active&&c.weight<.01){current=null;return;}
   pose(c,cam,active,dt,true);
  }
- function pose(c,cam,active,dt,turnBody){
-  const head=c.bones.Head;refresh(head);const hp=head.getAbsolutePosition(),bodyYaw=bodyYawOf(c.node),eye=cam.globalPosition;
+ function pose(c,cam,active,dt,turnBody,eye=cam.globalPosition){
+  const head=c.bones.Head;refresh(head);const hp=head.getAbsolutePosition(),bodyYaw=bodyYawOf(c.node);
   const a=aim(bodyYaw,hp,eye);c.weight=ease(c.weight,active?1:0,active?3.5:2.5,dt);c.yaw=ease(c.yaw,active?a.yaw:0,6,dt);c.pitch=ease(c.pitch,active?a.pitch:0,6,dt);c.body=ease(c.body,active?a.body:0,2.5,dt);
   // The figure turns a little toward you when you are well round to one side.
   if(turnBody&&!c.node.rotationQuaternion&&Math.abs(c.body)>1e-4){const from=c.node.rotation.y,to=from+c.body*c.weight;c.node.rotation.y=to;c.bodySet={from,to};c.node.computeWorldMatrix(true);}
@@ -72,7 +72,7 @@
   c.debug={axis:c.axis.asArray(),yaw:c.yaw,pitch:c.pitch,weight:c.weight,body:c.body,offset:a.offset,miss:Math.acos(Math.max(-1,Math.min(1,B.Vector3.Dot(f2,to))))/DEG};
  }
  // Encounter hosts share the speaker rig solver, without turning their body off its walking path.
- api.trackEncounter=function(node,usingSelectedAnimation,{focus,glancing}={}){
+ api.trackEncounter=function(node,usingSelectedAnimation,{focus,glancing,target}={}){
   initialize();
   if(!B||node.isDisposed())return;
   const c=start(node);if(!c)return;
@@ -106,7 +106,7 @@
      node.rotation.y+=Math.sign(offset)*Math.min(dt*2.4,Math.max(0,Math.abs(offset)-Math.PI/4));
      node.computeWorldMatrix(true);
     }
-    pose(c,cam,true,dt,false);return;
+    pose(c,cam,true,dt,false,target?.()||eye);return;
    }
    const near=glancing?.()||Math.hypot(dx,dz)<7&&Math.abs(wrap(Math.atan2(dx,dz)-bodyYawOf(node)))<Math.PI*.7;
    if(near||c.weight>.01)pose(c,cam,near,dt,false);

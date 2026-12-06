@@ -74,5 +74,13 @@
   if(!/^assets\/audio\/[a-z0-9_/-]+\.(mp3|ogg|wav|m4a)$/i.test(src))return null;
   const voice=new Audio('void-runner/'+src);voice.loop=loop;voice.volume=.45;voice.play().catch(()=>{});return voice;
  }
- root.VoidConsumableAudio={attach,cues,playAsset};
+ function attachWorld(audio){
+  const master=audio.bus('master');if(!master)return null;
+  const buses=['music','effects','ambient'].map(name=>audio.bus(name)?.node).filter(Boolean);
+  const input=master.context.createGain();input.connect(master.node);
+  const chain=attach(master.context,input,master.node);
+  for(const bus of buses){bus.disconnect(master.node);bus.connect(input);}
+  return {apply:chain.apply,dispose(){for(const bus of buses){bus.disconnect(input);bus.connect(master.node);}chain.dispose();input.disconnect();}};
+ }
+ root.VoidConsumableAudio={attach,attachWorld,cues,playAsset};
 })(globalThis);
