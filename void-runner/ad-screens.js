@@ -237,10 +237,14 @@
   transport:['square',[311,0,.14],[311,.2,.26]],tech:['square',[1200,0,.04],[700,.06,.04],[1500,.12,.05]],government:['sine',[330,0,.42],[247,.4,.6]],shipgear:['sine',[1320,0,.6]],police:['square',[660,0,.16],[495,.16,.16],[660,.32,.16]],
   district:['sawtooth',[82,0,.4]],warflying:['sawtooth',[392,0,.1],[523,.1,.1],[659,.2,.1],[784,.3,.3]],cyber:['triangle',[990,0,.07],[1480,.07,.2]],news:['triangle',[740,0,.07],[740,.11,.07],[740,.22,.07],[988,.33,.3]],board:['sawtooth',[523,0,.09],[523,.11,.09],[784,.22,.35]]};
  const VOICE_RANGE={wall:38,kiosk:20,mount:20,panel:12},HUM_RANGE={wall:16,kiosk:8,mount:8,panel:5};
- const audio={ctx:null,voice:null,hums:[],busy:null,level:0};
+ /* THE VOICES (the owner, 6 Dec 2026): out on the street one board is always heard, sometimes two, quieter the further away. voices[0] and voices[1] are two
+ channels; a channel's .feed is the feed talking on it. VOICE_FLOOR is the level of the nearest board however far (nothing is silent while you are out in the city,
+ only checkpoints, menus, conversations and the radio's Relay keep the street quiet, as the owner set before). SECOND_CHANCE: how often a second board joins in. */
+ const VOICE_FLOOR=.06,SECOND_CHANCE=.4,SECOND_MIN=.03;
+ const audio={ctx:null,voice:null,voices:[],hums:[],level:0};
  function ensureAudio(){
   const A=root.VoidAudio,vb=A?.bus?.('voice'),ab=A?.bus?.('ambient');if(!vb||!ab||!A.settings?.enabled)return null;
-  if(audio.ctx!==vb.context){audio.ctx=vb.context;const c=audio.ctx,gain=c.createGain(),pan=c.createStereoPanner?c.createStereoPanner():null;gain.gain.value=0;if(pan){gain.connect(pan);pan.connect(vb.node);}else gain.connect(vb.node);audio.voice={gain,pan,level:0,panTo:0,x:0,z:0};audio.hums=[];audio.busy=null;audio.amb=ab.node;}
+  if(audio.ctx!==vb.context){audio.ctx=vb.context;const c=audio.ctx;audio.voices=[0,1].map(()=>{const gain=c.createGain(),pan=c.createStereoPanner?c.createStereoPanner():null;gain.gain.value=0;if(pan){gain.connect(pan);pan.connect(vb.node);}else gain.connect(vb.node);return {gain,pan,level:0,panTo:0,x:0,z:0,feed:null};});audio.voice=audio.voices[0];audio.hums=[];audio.amb=ab.node;}
   return audio.ctx.state==='running'?audio:null;
  }
  function humVoice(zone){
@@ -279,24 +283,29 @@
  const newsNow=()=>{try{return D.newsFor(relayContent(),typeof state!=='undefined'?state?.relay?.occurred:null);}catch{return [];}};
  function createFeed(id,zone,seed){
   const f={id,zone,seed,programme:[],relayCount:-1,pos:-1,slide:null,i:0,lineT:0,dur:1,slideT:0,clip:null,said:false,spots:[],texture:null,material:null,dirty:true,spoken:0,shown:0,log:[]};
-  f.rebuild=()=>{const rc=relayContent();f.relayCount=(rc.segments||[]).length;f.programme=D.programme(zone,{relay:rc,seed});try{const pl=root.VoidDevStudios?.activePlaylist?.();if(pl)f.programme=root.VoidDevStudios.filterProgramme(f.programme,pl);}catch{}if(f.pos<0)f.pos=seed*7%Math.max(1,f.programme.length)-1;};
+  f.salt=Math.floor(Math.random()*1e6);f.peers=()=>[];// every board's order is shuffled afresh each round (f.salt changes), and starts at a random place
+  f.rebuild=()=>{const rc=relayContent();f.relayCount=(rc.segments||[]).length;f.programme=D.programme(zone,{relay:rc,seed:seed+f.salt/1e6});try{const pl=root.VoidDevStudios?.activePlaylist?.();if(pl)f.programme=root.VoidDevStudios.filterProgramme(f.programme,pl);}catch{}if(f.pos<0)f.pos=Math.floor(Math.random()*Math.max(1,f.programme.length))-1;};
   f.rebuild();return f;
  }
  function nextSlide(f){
   if((relayContent().segments||[]).length!==f.relayCount)f.rebuild();
   if(!f.programme.length){f.slide=null;return;}
-  f.pos=(f.pos+1)%f.programme.length;let slot=f.programme[f.pos];if(slot.type==='break')slot=D.breakSlot(slot.n+f.seed,newsNow());
-  f.slide=D.slide(slot,{standings:slot.type==='board'?standings():null});f.i=-1;f.slideT=0;f.fresh=true;f.shown++;f.log.push(f.slide.kind==='board'?'board':f.slide.kind==='news'?'news:'+f.slide.id:f.slide.id);if(f.log.length>40)f.log.shift();
+  // no two boards show the same ad (or the same news report) at the same moment: step past one a neighbour is showing
+  const shown=new Set();for(const g of f.peers())if(g!==f&&g.slide&&g.slide.kind!=='board')shown.add(g.slide.id);
+  for(let tries=0;tries<f.programme.length;tries++){
+   f.pos=(f.pos+1)%f.programme.length;if(f.pos===0&&f.shown>0){f.salt=Math.floor(Math.random()*1e6);f.rebuild();}
+   let slot=f.programme[f.pos];if(slot.type==='break')slot=D.breakSlot(slot.n+f.seed,newsNow());
+   f.slide=D.slide(slot,{standings:slot.type==='board'?standings():null});if(f.slide.kind==='board'||!shown.has(f.slide.id))break;}f.i=-1;f.slideT=0;f.fresh=true;f.shown++;f.log.push(f.slide.kind==='board'?'board':f.slide.kind==='news'?'news:'+f.slide.id:f.slide.id);if(f.log.length>40)f.log.shift();
  }
  // Cutting a voice off: the line stays up for the rest of its reading time.
- function stopClip(f){if(f.clip){const c=f.clip;f.clip=null;try{c.stop();}catch{}if(audio.busy===f)audio.busy=null;f.dur=Math.max(f.lineT+D.TIMING.gap,f.slide?.lines[f.i]?.hold||0);}}
+ function stopClip(f){if(f.clip){const c=f.clip;f.clip=null;try{c.stop();}catch{}if(f.chan){if(f.chan.feed===f)f.chan.feed=null;f.chan=null;}f.dur=Math.max(f.lineT+D.TIMING.gap,f.slide?.lines[f.i]?.hold||0);}}
  function nextLine(f,speak){
   stopClip(f);f.i++;if(!f.slide||f.i>=f.slide.lines.length){nextSlide(f);if(!f.slide){f.dur=5;f.lineT=0;return;}f.i=0;}
   const line=f.slide.lines[f.i];f.lineT=0;f.dur=line.hold;f.said=false;
-  if(speak&&line.say&&!audio.busy&&audio.voice){
-   const clip=root.VoidVoiceClips?.broadcast?.(f.slide.speaker,line.say,audio.voice.gain);
-   if(clip){f.clip=clip;audio.busy=f;f.dur=40;f.spoken++;f.lastSpoken={speaker:f.slide.speaker,text:line.say};
-    const done=ok=>{if(f.clip!==clip)return;f.clip=null;f.said=ok;if(audio.busy===f)audio.busy=null;f.dur=ok?f.lineT+D.TIMING.gap:Math.max(f.lineT+D.TIMING.gap,line.hold);};clip.done.then(()=>done(true),()=>done(false));}
+  if(speak&&line.say&&!speak.feed){
+   const clip=root.VoidVoiceClips?.broadcast?.(f.slide.speaker,line.say,speak.gain);
+   if(clip){f.clip=clip;f.chan=speak;speak.feed=f;f.dur=40;f.spoken++;f.lastSpoken={speaker:f.slide.speaker,text:line.say};
+    const done=ok=>{if(f.clip!==clip)return;f.clip=null;f.said=ok;if(f.chan){if(f.chan.feed===f)f.chan.feed=null;f.chan=null;}f.dur=ok?f.lineT+D.TIMING.gap:Math.max(f.lineT+D.TIMING.gap,line.hold);};clip.done.then(()=>done(true),()=>done(false));}
   }
  }
 
@@ -305,7 +314,7 @@
     dropped(name,pos), mat(key,hex,opts), glowMat(key,hex,level), textures, owned}. Returns {wall(w,p,ry), kiosk(p,ry), mount(p,ry) (a street-level screen flat on a wall), extras(), tick(dt), dispose(), ...}.
     wall() and kiosk() return false where no screen may stand (the location table), so the caller leaves the wall bare. */
  function street(env){
-  const {B,scene,quality,quarter}=env,tier=TIER[quality]||TIER.medium,feeds=new Map(),counts={},spots=[];let drawTimer=0,audioTimer=0,turn=0,clock=0,disposed=false,lead=null;
+  const {B,scene,quality,quarter}=env,tier=TIER[quality]||TIER.medium,feeds=new Map(),counts={},spots=[];let drawTimer=0,audioTimer=0,turn=0,clock=0,disposed=false,lead=null,secondOn=false,secondT=0;
   const caseM=env.mat('adscreen-case','#0c0d11',{rough:.42,metal:.85}),trimM=env.mat('adscreen-trim','#2a2d33',{rough:.35,metal:.9}),lampM=env.glowMat('adscreen-lamp','#dfe9ff',.9),ledM=env.glowMat('adscreen-led','#ff2b2b',1.2);
   const glows={oldtown:env.glowMat('adscreen-glow-oldtown','#ff3fb4',1),port:env.glowMat('adscreen-glow-port','#ffb347',1),avenue:env.glowMat('adscreen-glow-avenue','#38e8ff',1),corporate:env.glowMat('adscreen-glow-corporate','#e8f0ff',.8)};
   const surface=(s,zone)=>s==='case'?caseM:s==='trim'?trimM:s==='lamp'?lampM:s==='led'?ledM:glows[zone]||glows.avenue;
@@ -313,7 +322,7 @@
    const n=counts[zone]=(counts[zone]||0)+1,k=(n-1)%tier.feeds,id=zone+'-'+'abcdefghijklmnopqrstuvwxyz'[k];if(feeds.has(id))return feeds.get(id);
    const f=createFeed(id,zone,k+1),[W,H]=tier.res;f.res=[W,H];f.texture=new B.DynamicTexture('adscreen-'+id,{width:W,height:H},scene,true);env.textures.push(f.texture);
    const m=new B.StandardMaterial('adscreen-'+id,scene);m.diffuseColor=B.Color3.Black();m.specularColor=B.Color3.Black();m.emissiveTexture=f.texture;m.disableLighting=true;env.owned.push(m);f.material=m;
-   f.offset=k*3.1;nextLine(f,false);f.lineT=k*1.3%Math.max(1,f.dur-1);paintFeed(f);feeds.set(id,f);return f;
+   f.peers=()=>feeds.values();f.offset=k*3.1;nextLine(f,false);f.lineT=k*1.3%Math.max(1,f.dur-1);paintFeed(f);feeds.set(id,f);return f;
   }
   function paintFeed(f){if(!f.slide||f.i<0)return;const line=f.slide.lines[f.i],p=f.clip?f.clip.progress||0:f.said?1:f.lineT/Math.max(.5,line.hold*.82);
    paint(f.texture.getContext(),f.res[0],f.res[1],f.slide,{t:clock+f.offset,slideT:f.slideT,i:f.i,p:clamp(p),lineT:f.lineT});f.texture.update();f.frames=(f.frames||0)+1;}
@@ -336,27 +345,31 @@
   function tick(dt){
    if(disposed||!feeds.size)return;clock+=dt;
    const me=root.VoidMusicArea&&performance.now()-root.VoidMusicArea.at<2000?root.VoidMusicArea:null,loud=loudness(me,quarter),au=ensureAudio();
-   // who is heard: the screen heard best leads; its feed alone may speak
+   // who is heard: the board nearest you leads and its feed speaks; now and then the next nearest joins it. Nearer is louder; far away is quiet but never silent.
    audioTimer-=dt;
-   if(audioTimer<=0){audioTimer=.1;let best=null,bestLevel=0;const near=[];
+   if(audioTimer<=0){audioTimer=.1;const near=[],bests=new Map();
     const yaw=root.VoidAudio?.cameraYaw?.(me?.yaw)??me?.yaw??0;
-    if(me)for(const s of spots){const dx=s.x-me.x,dz=s.z-me.z,front=-(dx*s.nx+dz*s.nz)>-.5?1:.45,v=heard(dx,dz,yaw,VOICE_RANGE[s.kind]);s.level=v.level*front;s.pan=v.pan;
-     if(D.ZONES[s.zone].speaks&&s.level>bestLevel){bestLevel=s.level;best=s;}const h=heard(dx,dz,yaw,HUM_RANGE[s.kind]);if(h.level>0)near.push({s,level:h.level,pan:h.pan});}
-    lead=loud>0&&best&&bestLevel>.004?best:null;
-    // a feed that is talking keeps the voice while one of its screens is still heard; otherwise it is cut off and the best-heard screen takes over at its next line
-    if(audio.busy){const own=feeds.get(audio.busy.id)===audio.busy?audio.busy.spots.reduce((a,s)=>(s.level||0)>(a?.level||0)?s:a,null):null;if(own&&own.level>.015&&loud>0)lead=own;else stopClip(audio.busy);}
-    if(au){const v=audio.voice,target=lead&&loud>0?Math.min(1,lead.level*1.5)*loud:0;v.level=target;v.gain.gain.setTargetAtTime(target,au.ctx.currentTime,.12);if(lead){v.x=lead.x;v.z=lead.z;v.panTo=lead.pan;if(v.pan)v.pan.pan.setTargetAtTime(lead.pan,au.ctx.currentTime,.1);}
+    secondT-=.1;if(secondT<=0){secondOn=Math.random()<SECOND_CHANCE;secondT=8+Math.random()*12;}
+    if(me)for(const s of spots){const dx=s.x-me.x,dz=s.z-me.z,front=-(dx*s.nx+dz*s.nz)>-.5?1:.45,v=heard(dx,dz,yaw,VOICE_RANGE[s.kind]);s.level=v.level*front;s.dist=Math.hypot(dx,dz);s.heard=Math.max(s.level,VOICE_FLOOR*front);s.pan=v.level>0?v.pan:heard(dx,dz,yaw,1e6).pan;
+     if(D.ZONES[s.zone].speaks){const b=bests.get(s.feed);if(!b||s.heard>b.heard||(s.heard===b.heard&&s.dist<b.dist))bests.set(s.feed,s);}const h=heard(dx,dz,yaw,HUM_RANGE[s.kind]);if(h.level>0)near.push({s,level:h.level,pan:h.pan});}
+    const rank=[...bests.values()].sort((a,b)=>b.heard-a.heard||a.dist-b.dist),V=audio.voices;
+    lead=loud>0&&rank[0]?rank[0]:null;const second=loud>0&&secondOn&&rank[1]&&rank[1].level>SECOND_MIN?rank[1]:null;
+    for(const f of feeds.values())f.allow=lead&&lead.feed===f?[V[0],V[1]]:second&&second.feed===f?[V[1],V[0]]:null;
+    if(au){
+     // a channel's level follows the board talking on it (or the leader while it is between lines): nearer is louder
+     V.forEach((v,i)=>{const sp=v.feed?bests.get(v.feed):i===0?lead:null,target=sp&&loud>0?Math.min(1,sp.heard*1.5)*loud:0;v.level=target;v.gain.gain.setTargetAtTime(target,au.ctx.currentTime,.12);if(sp){v.x=sp.x;v.z=sp.z;v.panTo=sp.pan;if(v.pan)v.pan.pan.setTargetAtTime(sp.pan,au.ctx.currentTime,.1);}});
+     if(loud<=0)for(const v of V)if(v.feed)stopClip(v.feed);
      // the nearest two screens hum
      near.sort((a,b)=>b.level-a.level);const want=loud>0?near.slice(0,2):[];
      for(let i=0;i<2;i++){const n=want[i];let h=audio.hums[i];if(!n){if(h&&h.level){h.level=0;h.gain.gain.setTargetAtTime(0,au.ctx.currentTime,.3);h.spot=null;}continue;}
       if(!h||h.zone!==n.s.zone){if(h){const old=h;old.gain.gain.setTargetAtTime(0,au.ctx.currentTime,.1);setTimeout(()=>{for(const o of old.nodes)try{o.stop();}catch{}try{old.gain.disconnect();old.pan?.disconnect();}catch{}},600);}h=audio.hums[i]=humVoice(n.s.zone);}
       const lv=n.level*.045*(ZONE_SOUND[n.s.zone]?.gain||1)*loud;h.level=lv;h.spot=n.s;h.panTo=n.pan;h.gain.gain.setTargetAtTime(lv,au.ctx.currentTime,.25);if(h.pan)h.pan.pan.setTargetAtTime(n.pan,au.ctx.currentTime,.1);}}
-    else if(audio.busy)stopClip(audio.busy);
+    else for(const v of V)if(v.feed)stopClip(v.feed);
    }
    // the programme
    for(const f of feeds.values()){f.lineT+=dt;f.slideT+=dt;
-    if(f.lineT>=f.dur){const speak=!!au&&loud>0&&!!lead&&lead.feed===f&&D.ZONES[f.zone].speaks&&root.VoidAudio.settings.voiceEnabled!==false;nextLine(f,speak);
-     if(f.fresh){f.fresh=false;if(au&&loud>0){const s=f.spots.reduce((a,x)=>(x.level||0)>(a?.level||0)?x:a,null);if(s&&s.level>.01&&(lead?.feed===f||!lead))chime(f.slide.look,s.level*loud,s.pan||0);}}
+    if(f.lineT>=f.dur){const speak=au&&loud>0&&D.ZONES[f.zone].speaks&&root.VoidAudio.settings.voiceEnabled!==false&&f.allow?f.allow.find(v=>!v.feed):null;nextLine(f,speak||null);
+     if(f.fresh){f.fresh=false;if(au&&loud>0){const s=f.spots.reduce((a,x)=>(x.level||0)>(a?.level||0)?x:a,null);if(s&&s.level>.01&&(lead?.feed===f||!lead||f.allow))chime(f.slide.look,s.level*loud,s.pan||0);}}
      f.dirty=true;}}
    // the pictures: one feed per frame slot, only where somebody can see it
    drawTimer-=dt;if(drawTimer>0)return;
@@ -364,7 +377,7 @@
    for(const f of feeds.values())if(f.spots.some(s=>seen(s,cp,fw.x,fw.z)))list.push(f);
    if(!list.length){drawTimer=.2;return;}drawTimer=Math.max(1/tier.paints,1/tier.fps/list.length);paintFeed(list[turn++%list.length]);
   }
-  function dispose(){disposed=true;for(const f of feeds.values())stopClip(f);for(const h of audio.hums){if(!h)continue;try{h.gain.gain.value=0;for(const o of h.nodes)o.stop();h.gain.disconnect();h.pan?.disconnect();}catch{}}audio.hums=[];if(audio.voice)try{audio.voice.gain.gain.value=0;}catch{}feeds.clear();spots.length=0;lead=null;if(api.current===handle)api.current=null;}
+  function dispose(){disposed=true;for(const f of feeds.values())stopClip(f);for(const h of audio.hums){if(!h)continue;try{h.gain.gain.value=0;for(const o of h.nodes)o.stop();h.gain.disconnect();h.pan?.disconnect();}catch{}}audio.hums=[];for(const v of audio.voices)try{v.gain.gain.value=0;v.feed=null;}catch{}feeds.clear();spots.length=0;lead=null;if(api.current===handle)api.current=null;}
   const handle={wall,kiosk,mount,extras,tick,dispose,quarter,get feeds(){return [...feeds.values()];},get spots(){return spots;},get lead(){return lead;},
    // for tests: move a feed on by one slide, or to the first slide of a kind / id
    skip(id,want){const f=feeds.get(id);if(!f)return null;for(let n=0;n<400;n++){stopClip(f);nextSlide(f);if(!f.slide)return null;if(!want||f.slide.kind===want||f.slide.cat===want||f.slide.id===want)break;}f.i=-1;f.lineT=0;f.dur=0;return f.slide;},
