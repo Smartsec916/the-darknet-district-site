@@ -345,7 +345,7 @@
  const treeOf=mid=>(local().trees||[]).find(t=>t.missions.some(m=>m.id===mid))?.id;
  function editTree(id,fn,redraw){const d=local(),t=(d.trees||[]).find(x=>x.id===id);if(!t)return;fn(t,d);saveLocal(d);stale=true;if(redraw)draw();else setStatus('Draft saved.');}
  const giver=id=>givers.find(g=>g.id===id)||null;
- const PLACE_ENTER=id=>{const p=G().PLACE.get(id);if(!p){const n=root.VoidPlaces?.node(id);return n&&n.enter?{...n.enter}:null;}if(p.location)return {location:p.location};if(p.area==='interior')return {walk:'darknet-district'};if(p.quarter)return {walk:'sacramento',quarter:p.quarter};return {walk:'sacramento',quarter:id==='milked'?'far-south':'avenue'};};
+ const PLACE_ENTER=id=>{const entry=root.VoidPlaces?.jumpEntry(id);if(entry)return entry;const p=G().PLACE.get(id);if(!p){const n=root.VoidPlaces?.node(id);return n&&n.enter?{...n.enter}:null;}if(p.location)return {location:p.location};if(p.area==='interior')return {walk:'darknet-district'};if(p.quarter)return {walk:'sacramento',quarter:p.quarter};return {walk:'sacramento',quarter:id==='milked'?'far-south':'avenue'};};
  /* The NPC picker: every registered NPC, grouped "in the current District game" and "earlier characters (not in the District today)". */
  function npcSelect(value,on,{label,empty,attrs}={}){const sel=el('select','','',{'aria-label':label||'NPC',...(attrs||{})});sel.append(new Option(empty||'— choose —',''));
   for(const [grp,name] of [['district','In the current District game'],['earlier','Earlier characters (not in the District today)']]){const og=el('optgroup','',null,{label:name});
@@ -716,12 +716,12 @@
   const modular=Array.isArray(a.modules)&&!!root.VoidModules;
   const inst=modular?{key:m.id+'/'+a.id,mission:m.id,id:a.id,door:d.id,modular:true,loc:root.VoidModules.strip(a),hacked:[],title:m.title||m.id}:{key:m.id+'/'+a.id,mission:m.id,id:a.id,style:a.style||d.style,door:d.id,number:Number.isInteger(a.number)?a.number:null,items:a.items||[],locked:false,screenOff:a.screenOff===true,lightsOff:a.lightsOff===true,title:m.title||m.id};
   const r=await root.VoidDevTest.session({banner:'VIEWING: '+(inside?'apartment '+a.id:d.name)+' — not your real save',leave:'LEAVE',kind:'draft',apply:()=>{if(c.ok)root.VoidLiveContent?.useDraft(content);},
-   build:()=>{const C=root.C||root.VoidCampaign,st=C.startDistrictCampaign(C.fresh());st.story.flags.podWakePending=false;st.story.flags.appearanceOffered=true;st.universe.trackedMission=null;return st;},
+   build:()=>{const C=root.C||root.VoidCampaign,st=C.startDistrictCampaign(C.fresh());C.awardStarterShip(st);st.story.flags.podWakePending=false;st.story.flags.appearanceOffered=true;st.universe.trackedMission=null;return st;},
    enter:async()=>{
-    const quay=d.quarter==='low-quay';
+    const quay=['low-quay','high-quay'].includes(d.quarter);
     const local=quay;
     state.location=quay?'low-quay':'earth';
-    if(quay){state.universe.currentSystem='stale';state.universe.freeTravel=true;VoidExplorationData.locations[d.scene]=root.VoidLowQuay.layout();}
+    if(quay){state.universe.currentSystem='stale';state.universe.freeTravel=true;if(d.quarter==='low-quay')VoidExplorationData.locations[d.scene]=root.VoidLowQuay.layout();}
     X.setPreview(inst);const yaw=Math.atan2(d.n[0],d.n[1]);
     await enterWalking(local?d.scene:VoidDistrictArea.KEY.street,{silent:true,...(local?{}:{quarter:d.quarter}),
      spawn:[d.front[0]-d.n[0]*(local?.15:1.2),1.7,d.front[1]-d.n[1]*(local?.15:1.2)],yaw});
@@ -1075,7 +1075,7 @@
   write(back||RETURN,{tree:ui.tree,mission:ui.mission,step:null,npc:npc||null,at:Date.now()},root.sessionStorage);
   const r=await root.VoidDevTest.session({banner:'VIEWING: '+(label||'a spot')+' — not your real save',leave:'LEAVE',kind:'draft',
    apply:()=>{if(c.ok){root.VoidLiveContent?.useDraft(content);if(npc==='dax')root.VoidDax?.previewAt(opts.minute);}},
-   build:()=>{jumpTo.notes=[];const C=root.C||root.VoidCampaign,st=C.startDistrictCampaign(C.fresh());st.story.flags.podWakePending=false;st.story.flags.appearanceOffered=true;st.universe.trackedMission=null;
+   build:()=>{jumpTo.notes=[];const C=root.C||root.VoidCampaign,st=C.startDistrictCampaign(C.fresh());C.awardStarterShip(st);st.story.flags.podWakePending=false;st.story.flags.appearanceOffered=true;st.universe.trackedMission=null;
     if(Number.isFinite(opts.minute)){const GC=root.VoidClock;if(GC){const m=((Math.floor(opts.minute)%1440)+1440)%1440,t=(m-GC.START_MIN%1440+1440)%1440;if(t>0)st.story.flags[GC.FLAG]=t;}}return st;},
    clock:clockText,enter:async()=>{
     if(opts.door){
@@ -1090,8 +1090,7 @@
      if(!homes.includes(inst))homes.push(inst);
      await A.enterHall(d,homes);await A.enterFlat(inst);return;
     }
-    if(opts.canonical&&opts.entry){await enterTree(opts.entry);if(!opts.entry.spawn&&Number.isFinite(x)&&Number.isFinite(z)&&typeof walker!=='undefined'&&walker){walker.x=x;walker.z=z;}return;}
-    if(opts.entry?.location==='low-quay'){state.location=opts.entry.location;await enterWalking(opts.entry.walk,{silent:true,spawn:opts.entry.spawn,yaw:opts.entry.yaw});return;}state.location='earth';
+    if(opts.entry){await enterTree(opts.entry);return;}state.location='earth';
     // the area of the spot (npc-areas.js): a street quarter or the District interior; the player stands a few steps away on ground they can walk, facing it
     const AR=root.VoidNPCAreas,a=AR?.list().some(p=>p.id===opts.area)?opts.area:AR&&AR.areaOf({x,z})||'avenue',w=AR?AR.enter(a):{walk:'sacramento',quarter:'avenue'};
     if(w.walk==='darknet-district'){state.story.flags.area='district';state.story.flags.districtBadge=true;await enterWalking(VoidDistrictArea.KEY.interior,{silent:true});}
@@ -1169,7 +1168,23 @@
   // a tree that another tree starts: the links to it have fired
   for(const x of env.trees)for(const p of x.missions)for(const u of p.unlocks||[])if(u.kind==='tree'&&u.id===t.id)s.story.flags[MC().linkFlag(t.id)]=true;
   const done=(p,ids)=>{for(const u of p.unlocks||[])if(ids.includes(u.when||'complete'))MC().unlockNow(s,u,env,C);};
-  for(const p of t.missions.slice(0,i)){M.acquire(s,p.id);for(const o of M.definitions[p.id].objectives)M.complete(s,p.id,o.id,C);s.story.flags[MC().treeFlag(p.id)]=true;done(p,[...M.definitions[p.id].objectives.map(o=>o.id),'complete']);}
+  // Replay actual prerequisites, including the ship handoff in the preceding tree.
+  const missions=new Map(env.trees.flatMap(tree=>tree.missions.map((p,j)=>[p.id,{mission:p,previous:tree.missions[j-1]}])));
+  const visited=new Set([mid]);
+  function prerequisites(p){
+   const when=p.start?.when;
+   finish(missions.get(p.id)?.previous);
+   if(when?.kind==='after-mission')finish(missions.get(when.mission)?.mission);
+  }
+  function finish(p){
+   if(!p||visited.has(p.id))return;
+   visited.add(p.id);prerequisites(p);
+   M.acquire(s,p.id);
+   const ids=M.definitions[p.id].objectives.map(o=>o.id);
+   for(const id of ids)M.complete(s,p.id,id,C);
+   s.story.flags[MC().treeFlag(p.id)]=true;done(p,[...ids,'complete']);
+  }
+  prerequisites(m);
   let where=(lookup(m.giver)||{}).enter;const notes=[];
   // A mission that starts when the player leaves the Sleeping Pod: draft play starts in the pod (EXIT POD starts it).
   const w=m.start&&m.start.how==='notification'&&!stepId?m.start.when||{}:null;
@@ -1179,13 +1194,21 @@
   else if(w&&w.kind==='flag'&&w.flag){s.story.flags[w.flag]=w.value===undefined?true:w.value;notes.push('Draft play sets the story flag '+w.flag+' so it starts.');}
   else if(w&&w.kind==='after-mission'&&w.mission){M.acquire(s,w.mission);for(const o of ((M.definitions[w.mission]||{}).objectives||[]))M.complete(s,w.mission,o.id,C);if(s.universe.missions[w.mission])s.universe.missions[w.mission].completed=true;notes.push('Draft play marks the mission it follows as done.');}
   if(stepId){M.acquire(s,m.id);M.track(s,m.id,C);const k=Math.max(0,m.objectives.findIndex(o=>o.id===stepId));for(const o of m.objectives.slice(0,k))M.complete(s,m.id,o.id,C);done(m,m.objectives.slice(0,k).map(o=>o.id));const o=m.objectives[k];
-   where=o.kind==='arrive'?{walk:'sacramento',quarter:'port'}:o.kind==='photo'?PLACE_ENTER((lookup(o.npc)||{}).place)||where:o.kind==='send-photo'?where:o.npc?(lookup(o.npc)||{}).enter:o.place?PLACE_ENTER(o.place):where;
+   const actor=lookup(o.npc),cast=m.cast?.find(c=>c.id===o.npc);
+   if(o.kind==='flight'&&o.stage==='jump'&&U.locations[o.place])where={location:U.systems[U.system(o.place)].arrival};
+   else if(o.kind==='flight'&&['board','launch'].includes(o.stage)&&m.location==='port')where=PLACE_ENTER('landing-pad');
+   else if(o.kind==='photo')where=PLACE_ENTER(actor?.place||cast?.place)||where;
+   else if(o.kind!=='send-photo')where=actor?.enter||PLACE_ENTER(o.place||cast?.place)||where;
    if(o.kind==='send-photo')notes.push('Sending needs a photo taken during this mission: play from the photo step to take one.');}
   // Reverie, Lace and the cat may be placed in any area (npc-areas.js): draft play of a mission she gives starts where she waits for it, else where her placement puts her
   {const AR=root.VoidNPCAreas,X=root.VoidNPCPaths,id=m.giver;if(AR&&X&&X.MOVABLE[id]&&where&&where.walk==='sacramento'&&where.quarter==='avenue'){const np=((live?env.npcPlans:draftContent().npcs)||{})[id],t=m.waitAt||(np&&np.mode==='stay'?np:np&&np.mode==='path'?np.points[0]:null),a=t&&AR.areaOf(t);
    if(a&&a!=='avenue'){where=AR.enter(a);notes.push('Draft play starts in '+AR.get(a).name+', where '+((lookup(id)||{}).name||id)+' is placed.');}}}
   // Reverie and Lace take turns on one UTC street clock: the test runs at a time the first one it uses is really out (a simulated street clock; throwaway session only)
-  if(where&&where.location){C.awardStarterShip(s);U.discover(s,where.location);s.location=where.location;notes.push('Draft play starts at '+((G().PLACE.get(where.location)||{}).name||where.location)+' with a test ship.');}
+  if(where?.location&&where.location!=='earth'){C.awardStarterShip(s);U.discover(s,where.location);s.location=where.location;notes.push('Draft play starts at '+((G().PLACE.get(where.location)||{}).name||where.location)+' with a test ship.');}
+  const freight=root.VoidQuayStoryFreight,dock=root.VoidQuayFreight?.docks[where?.walk];
+  if(stepId&&m.id===freight?.mission&&dock&&['driving','electronics'].includes(freight.stage(s))){
+   freight.put(s,where.walk,{...dock.bay,yaw:Math.atan2(-dock.bay.nz,dock.bay.nx)});
+  }
   M.sync(s,C);return {state:s,where:where||{walk:'darknet-district'},notes};}
  /* The street clock of a test (the owner, 19 Nov 2026: "If I test with REVERIE or LACE make it the time they are actually there"): a test that involves Reverie or Lace
     runs on a simulated street clock inside her shift (ncz-street-pair.js testClock: the first one used; never in the 90 s handover), so the pair, the cat, Milked's
@@ -1194,11 +1217,9 @@
  function clockText(){const S=root.VoidStreetPair,GC=root.VoidClock;let t='';if(S&&S.streetTime)t='Street '+S.utcLabel(S.streetTime())+' UTC'+(S.simulated()?' (test)':'');
   try{if(GC&&state)t+=(t?' · ':'')+'In-game '+GC.now(state).label;}catch{}return t;}
  async function enterTree(w){
-  if(w.walk==='darknet-district'){state.location='earth';await enterWalking(VoidDistrictArea.KEY.interior,{silent:true,...VoidDistrictArea.resume(state,VoidNeoChinatown)});}
-  else if(w.location==='low-quay'&&w.walk){state.location='low-quay';state.universe.freeTravel=true;state.universe.currentSystem='stale';await enterWalking(w.walk,{silent:true,spawn:w.spawn,yaw:w.yaw});}
-  else if(['milked','corporate','temple'].includes(w.walk)){state.location='earth';delete state.story.flags.area;await enterWalking(w.walk,{silent:true});}
-  else if(w.walk==='sacramento'){state.location='earth';delete state.story.flags.area;await enterWalking(VoidDistrictArea.KEY.street,{silent:true,quarter:w.quarter});}
-  else if(w.location==='vesper')await worldEnterWalking('vesper');else{state.location=w.location;await dock();if(w.spawn&&typeof walker!=='undefined'&&walker){walker.x=w.spawn[0];walker.z=w.spawn[2];walker.yaw=w.yaw||0;}}}   // a venue inside a location (places.js enter.spawn: PLUG & PLAY)
+  if(w.location==='low-quay'&&!w.walk&&w.spawn)w={...w,walk:'planet-low-quay'};
+  return root.VoidDevTest.enterPlace(w);
+ }
  function beginnerState(mid,stepId){
   const B=root.VoidBeginner,M=root.VoidMissions,C=root.C||root.VoidCampaign,s=C.startDistrictCampaign(C.fresh());s.story.flags.podWakePending=false;
   const doAll=(m,upto)=>{for(const o of m.objectives.slice(0,upto)){M.complete(s,m.id,o.id,C);if(o.award==='ship')C.awardStarterShip(s);}};
@@ -1321,5 +1342,5 @@
   async publishInteraction(id,value){if(!server.live?.enabled)throw Error('Publishing is unavailable.');const expected=server.live.version||0;if(value?.clips?.length){await root.VoidLipSync?.checkAssignments({characters:local().characters,interactions:{[id]:value}},server.live.content);await VI().upload(call,value.clips);}const rec=await call('developer/live-content/publish',{expected,interaction:{npc:id,value}});await refreshServer();return rec;},
   addGiverMission(npc,treeId,opt={}){const d=local();let t=d.trees.find(x=>x.id===treeId);if(!t){t=T().newTree(d.trees,{name:'Missions from '+((giver(npc)||{}).name||npc),note:''});d.trees.push(t);}const m=T().addMission(t,{giver:npc});m.number=nextFree(d);if(opt.notification===true)m.start={how:'notification',channel:'notify',from:npc,text:'',when:{kind:'pod-exit'}};saveLocal(d);stale=true;
    Object.assign(ui,{mode:'trees',tree:t.id,mission:'tree:'+m.id,step:null,scrollTo:true,newTree:false});root.VoidEditorGuide?.focusNext();return {tree:t.id,mission:m.id};}};
- root.VoidMissionEditor={liveTreeState:id=>treeState(id,null,true),enterTree,shared,guideNow,fresh,get serverCopy(){return {...ws,timer:undefined};},saveServer,loadServer,render,get built(){return built;},reload:async()=>{built=null;loading=null;},draftContent,local,studio,play,playStart,refreshServer,get status(){return status;},get server(){return server;}};
+ root.VoidMissionEditor={liveTreeState:(id,step)=>treeState(id,step,true),enterTree,shared,guideNow,fresh,get serverCopy(){return {...ws,timer:undefined};},saveServer,loadServer,render,get built(){return built;},reload:async()=>{built=null;loading=null;},draftContent,local,studio,play,playStart,refreshServer,get status(){return status;},get server(){return server;}};
 })(globalThis);
