@@ -2,7 +2,7 @@
 
 ## Proposed rollout by route
 
-The eight refit parts already have stable catalog IDs, prices, icons and fitted effects. Their general store listings are on hold. Existing purchases remain usable. The first Tessaly freight prototype and Mission 012’s safe Rook delivery work with the factory Kestrel.
+On 4 December the owner opened the first upgrade tier as soon as a player receives a ship. Station ship outfitters and Admin’s District counter sell the compact shield generator and the four compatible Kestrel refits for their catalog prices. The older proposed Meridian rollout below describes the earlier plan. Cipher refit store listings remain on hold. Fitting takes place at Hangar / Maintenance. The first Tessaly freight prototype and Mission 012’s safe Rook delivery work with the factory Kestrel.
 
 | Stop | When parts might be useful | Proposed store |
 | --- | --- | --- |

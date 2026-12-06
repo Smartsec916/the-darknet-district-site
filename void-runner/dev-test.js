@@ -19,7 +19,7 @@
  function missionOptions(){
   return liveTrees().map(tree=>'<optgroup label="'+escapeText(tree.name||tree.id)+'">'+tree.missions.map(m=>{
    const value='mission:'+m.id;
-   return '<option value="'+escapeText(value)+'"'+(choice.stage===value?' selected':'')+'>'+escapeText(m.title||m.id)+'</option>';
+   return '<option value="'+escapeText(value)+'"'+(choice.stage===value?' selected':'')+'>'+escapeText(VoidMainStory.label(m.number,m.title||m.id))+'</option>';
   }).join('')+'</optgroup>').join('');
  }
  function destinationGroups(){
@@ -91,6 +91,7 @@
    +'<div class="dev-test-grid">'
    +'<label>Place for story presets<select id="dev-test-location">'+Object.values(VoidUniverse.systems).map(sys=>'<optgroup label="'+escapeText(sys.name)+'">'+byName.filter(p=>p[2]===sys.name).map(([id,name])=>{const l=VoidUniverse.locations[id];return '<option value="'+id+'"'+(id===choice.location?' selected':'')+'>'+escapeText(name+' · '+l.type+(l.placeholder?' · functional placeholder':' · existing'))+'</option>';}).join('')+'</optgroup>').join('')+'</select></label>'
    +'<label>Story stage<select id="dev-test-stage">'+missionOptions()+'<optgroup label="Campaign presets">'+stages.map(([id,name])=>'<option value="'+id+'"'+(id===choice.stage?' selected':'')+'>'+escapeText(name)+'</option>').join('')+'</optgroup></select></label>'
+   +'<label><span>Low Quay graphics</span><span><input id="dev-quay-occlusion" type="checkbox"'+(VoidGraphicsPrefs.lowQuayOcclusion()?' checked':'')+'> Skip objects behind opaque buildings</span></label>'
    +'<label><span>Test kit</span><span><input id="dev-test-kit" type="checkbox"'+(choice.kit?' checked':'')+'> 10,000 credits, Ward pistol, missile launcher, every place discovered</span></label>'
    +'</div><div class="dev-actions"><button data-dev="test-start">START TEST SESSION</button>'+(active?'<button data-dev="test-exit">EXIT TEST</button>':'')+'</div>'
    +'<details><summary>Rail station test connection</summary><div class="dev-test-grid"><label>Destination<select id="dev-rail-destination"><option value="">No scheduled departures</option>'+Object.values(VoidQuarters.QUARTERS).filter(q=>q.id!==VoidIndustrial.station).map(q=>'<option value="'+escapeText(q.id)+'">'+escapeText(q.name)+'</option>').join('')+'</select></label><label>Platform 01 boarding point<select id="dev-rail-platform"><option value="-135">South · Z −135 m</option><option value="-99">North · Z −99 m</option></select></label></div><button data-dev="test-place-earth/industrial-rail">Test station connection</button></details>'

@@ -39,6 +39,21 @@ test('from the landing pad you can walk to the door, in, round the floor and bac
  assert.ok(has(seen,52,door.z)&&has(seen,61,-60),'back on Main Street');
 });
 
+test('players can request a song around the whole NULL booth while the desk and other obstacles stay solid',()=>{
+ const L=town().layout(),item=L.interactions.find(i=>i.action==='club-dj'),desk=L.solids.find(s=>s.id===item.targetSolid);
+ const [x,,z]=desk.position,player=(dx,dz)=>({x:x+dx,z:z+dz,yaw:Math.atan2(-dx,-dz)});
+ assert(E.blocked(x,z,L));
+ for(let i=0;i<16;i++){
+  const a=i*Math.PI/8,p=player(3.7*Math.cos(a),3.7*Math.sin(a));
+  assert(!E.blocked(p.x,p.z,L));assert.equal(E.select(p,L)?.id,item.id,'approach '+i);
+ }
+ const front=player(4.4,0);assert.equal(E.select(front,L)?.id,item.id);
+ assert.notEqual(E.select({...front,yaw:Math.PI/2},L)?.id,item.id);
+ assert.notEqual(E.select(player(5,0),L)?.id,item.id);
+ const wall={id:'screen',position:[x+2.5,1,z],size:[.2,2,2]};
+ assert.notEqual(E.select(front,{...L,solids:[...L.solids,wall]})?.id,item.id);
+});
+
 test('the door is wide enough for the player and the front is solid either side of it',()=>{
  const N=town(),L=N.layout();L.solids.find(s=>s.id==='club-shutter').open=true;const d=club.DOOR;
  for(const dz of [-.7,0,.7])assert.ok(!E.blocked(50.5,d.z+dz,L),'doorway free at '+dz);

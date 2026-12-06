@@ -123,9 +123,10 @@
  // world-space helpers over both venues (low-quay.js): inside either club, its walk height (0 outside), every solid, and whether a city block is a club's
  const inside=(x,z,mg=0)=>!!venueAt(x,z,mg),heightAt=(x,z)=>{const v=venueAt(x,z);return v?v.heightAt(x,z):0;},solids=()=>VENUES.flatMap(v=>v.solids());
  const isClubBlock=b=>VENUES.some(v=>v.block.every((n,i)=>n===b[i]));
+ const ikeModel={src:'assets/models/crowd/hardwired-ike.vrpak'},ikeKey='hardwired-ike';
  const ROBOT_PIECES=['base','upper','fore','spatula','ladle','gripper','carriage','rail'];
  const models=()=>({...Object.fromEntries(LOOKS.map(l=>['crowd:'+l,{src:'assets/models/crowd/'+l+'.glb',background:true}])),...Object.fromEntries(ROBOT_PIECES.map(p=>['lowquay:robot-'+p,{src:'assets/models/low-quay/robot-'+p+'.glb',scale:1}]))});
- const api={AXIS,SHIFT,LIGHTS,VENUES,east,west,venueAt,tintBlue,local:{inside:insideLocal,heightAt:heightLocal,solids:solidsLocal},SPAWN,APPROACH,STAGE_WAYPOINTS,DANCER_ROUTE,heightAt,CLUB,WALL,H,DOOR,STAGE,SIDE,BACK,BACK_PROPS,KITCHEN,ARMS,GANTRY,ALCOVE,BOOTHS,BOOTH_R,BOOTH_ARC,SOFAS,LOUNGE_TABLES,PLANTERS,DINERS,LOOKS,NIA,seatAt,inside,isClubBlock,solids,models};
+ const api={prepareArrival:(scene,task)=>root.VoidPreparation.prepareModel(ikeKey,ikeModel,scene,task),AXIS,SHIFT,LIGHTS,VENUES,east,west,venueAt,tintBlue,local:{inside:insideLocal,heightAt:heightLocal,solids:solidsLocal},SPAWN,APPROACH,STAGE_WAYPOINTS,DANCER_ROUTE,heightAt,CLUB,WALL,H,DOOR,STAGE,SIDE,BACK,BACK_PROPS,KITCHEN,ARMS,GANTRY,ALCOVE,BOOTHS,BOOTH_R,BOOTH_ARC,SOFAS,LOUNGE_TABLES,PLANTERS,DINERS,LOOKS,NIA,seatAt,inside,isClubBlock,solids,models};
  if(typeof module!=='undefined'&&module.exports){module.exports=api;return;}
 
  // ================= browser: the build (called from low-quay-city.js with its helpers; the floor is at Y) =================
@@ -331,7 +332,7 @@
   const cast=venue===east?[['lil-pinky','Lil Pinky'],['peony','Peony']]:[['ike','Ike'],['rook','Rook']];
   const performers=cast.map(([id,name],index)=>{
   const nodeName=(venue===east?'plugplay-':'hardwired-')+id;
-  const src=id==='ike'?'assets/models/crowd/hardwired-ike.vrpak':'assets/models/low-quay/dancers/'+id+'.vrpak';
+  const src=id==='ike'?ikeModel.src:'assets/models/low-quay/dancers/'+id+'.vrpak';
   const routine=id==='ike'?'PoleDance':'low-quay-pole-routine';
   const assets=root.VoidAssets;
   let loading=false,retryAt=0,disposed=false,holder=null,container=null,clip=null,walk=null,motion=null;
@@ -341,9 +342,9 @@
   async function load(){
    loading=true;
    try{
-    const model=await assets.loadContainer({src},scene,undefined,nodeName);
-    if(disposed){model.dispose();return;}
-    container=model;
+    const model=id==='ike'?assets.container(ikeKey):await assets.loadContainer({src},scene,undefined,nodeName);
+    if(disposed){if(id!=='ike')model.dispose();return;}
+    if(id!=='ike')container=model;   // The arrival cache owns Ike's container.
     holder=new B.TransformNode(nodeName,scene);
     holder.metadata={npc:true,character:id,name,venue:venue.id};
     holder.parent=parent;
@@ -365,7 +366,7 @@
   return {get ready(){return !!walk&&!!clip;},tick(walker,dt){
    if(disposed||!walker)return;
    const near=venue.inside(walker.x,walker.z,12);
-   if(near&&!holder&&!loading&&assets&&performance.now()>=retryAt)load();
+   if(near&&!holder&&!loading&&assets&&performance.now()>=retryAt&&(id!=='ike'||assets.container(ikeKey)))load();
    if(!holder||!clip)return;
    const visible=near&&active===index;
    holder.setEnabled(visible);
@@ -607,6 +608,6 @@
   const st={venue:V.key,seated,robots,gantry:()=>gantry,parent,Y,rehearsal:localStaff?.state};(api.states||(api.states={}))[V.key]=st;if(V.key==='east')api.state=st;   // for the browser checks (tests/*-browser, screenshots; parent and Y let a check stand a test figure on the route)
   return {tick(time,walker){tickPerformer?.(time,walker);if(seated.filter(Boolean).length<DINERS.length&&(tries++%30)===0)seatAll();robotTick(time);localStaff?.tick(time);}};
  };
- root.VoidInteractions?.register?.(NIA.action,({resume}={})=>resume?.());
+ // Low Quay registers Nia’s interaction after the walking interaction registry is ready.
  root.VoidLowQuayClub=api;
 })(globalThis);

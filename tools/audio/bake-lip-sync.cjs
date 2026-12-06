@@ -11,7 +11,7 @@ function list(){
   const overlay=new Set(entries.map(([,l])=>l.with?.id).filter(Boolean));
   for(const [id,l] of entries)if(!overlay.has(id)&&l.speaker!=='pilot')lines.push(l);
  }
- for(const [file,folder] of [['pixel-neon-dialogue','pixel-neon'],['tacta-iris-dialogue','tacta-iris'],['patch-dialogue','patch'],['market-dialogue','market']])
+ for(const [file,folder] of [['pixel-neon-dialogue','pixel-neon'],['tacta-iris-dialogue','tacta-iris'],['patch-dialogue','patch'],['market-dialogue','market'],['monk-invitations','monks'],['cherry-dialogue','cherry']])
   for(const exchange of read(path.join(game,file+'.json')).filter(group=>group.recorded!==false))for(const l of exchange.lines)
    lines.push({...l,file:'extra/'+folder+'/'+l.id+'.mp3'});
  return lines;

@@ -251,6 +251,27 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(self.client.post('/api/void-runner/checkout',json={'item':'wraith'},headers=self.header).status_code,409)
         self.session['payment_intent']['latest_charge']['amount_refunded']=100
         self.assertEqual(vr.fulfill(self.db,self.stripe,'cs_test_example'),'revoked')
+    def test_two_sessions_finishing_quay_freight_keep_one_payout(self):
+        mid = 'm014-two-deliveries'
+        record = {'acquired': True, 'completed': False, 'objectives': {'nia': True, 'collect': True, 'loam': True}}
+        state = {'version': 2, 'location': 'low-quay', 'quest': 'open', 'credits': 300,
+                 'story': {'flags': {'campaignEpoch': 1}}, 'universe': {'missions': {mid: record}},
+                 'upgrades': {'guns': 0, 'armor': 0, 'engines': 0}, 'completed': 0, 'cleared': [], 'loadout': {}, 'contract': None}
+        def post(client, revision, save):
+            return client.post('/api/void-runner/save', json={'revision': revision, 'save': save}, headers=self.header)
+        self.assertEqual(post(self.client, 0, state).status_code, 200)
+        second = self.app.test_client()
+        a, b = (client.get('/api/void-runner/account', headers=self.header).json['save'] for client in (self.client, second))
+        for copy_of_save in (a, b):
+            mission = copy_of_save['universe']['missions'][mid]
+            mission['objectives']['electronics'] = mission['completed'] = True
+            copy_of_save['credits'] += 850
+        self.assertEqual(post(self.client, 1, a).status_code, 200)
+        self.assertEqual(post(second, 1, b).status_code, 409)
+        restored = second.get('/api/void-runner/account', headers=self.header).json['save']
+        self.assertTrue(restored['universe']['missions'][mid]['completed'])
+        self.assertEqual(restored['credits'], 1150)
+
     def test_save_conflict_and_ownership_fields(self):
         state={'story':{'flags':{'campaignEpoch':1}},'version':2,'quest':'open','location':'meridian','credits':100,'reputation':5,'completed':2,'upgrades':{'guns':1,'armor':0,'engines':0},'cleared':[],'contract':None,'loadout':{'weapon':'wraith','shield':None,'utility':None},'owned':['wraith']}
         response=self.client.post('/api/void-runner/save',json={'save':state,'revision':0},headers=self.header)

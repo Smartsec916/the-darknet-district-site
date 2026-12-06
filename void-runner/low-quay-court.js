@@ -248,7 +248,7 @@
    get people(){return patrons.map(p=>({i:p.i,look:p.look,state:p.state,x:p.at.x,z:p.at.z,seat:p.seat?.id||null,spot:p.spot?p.spot.h.id:null,loaded:!!p.node,clip:p.clip}));},
    tick(time,player){
     if(disposed||!player||!root.VoidAssets||!root.VoidNPCEscort||!CN)return;
-    const dt=last===null?0:Math.min(.1,Math.max(0,time-last));last=time;
+    const elapsed=last===null?0:Math.max(0,time-last),dt=Math.min(.1,elapsed);last=time;
     if(Math.hypot(centre.x-player.x,centre.z-player.z)>150)return;
     const around=[...patrons,...(others?.()||[])];
     for(const p of patrons){
@@ -264,7 +264,7 @@
       while(p.route&&step>0){const t=p.route[0],dx=t.x-p.at.x,dz=t.z-p.at.z,d=Math.hypot(dx,dz);
        if(d<=step){p.at.x=t.x;p.at.z=t.z;step-=d;p.route.shift();if(!p.route.length){p.route=null;arrive(p,time);}}
        else{p.at.x+=dx*step/d;p.at.z+=dz*step/d;p.yaw=Math.atan2(dx,dz);step=0;}}
-      if(p.route)set(p,'walk');
+      if(p.route){set(p,'walk');p.anim?.setWalkRate?.(elapsed?(PATRON.speed*pace*dt-step)/(elapsed*1.55):0);}
      }else think(p,dt,time);
      if(!p.node.isEnabled())continue;
      p.node.position.set(p.at.x,Q.groundHeight(p.at.z,p.at.x),p.at.z);p.node.rotation.y=CN.ease(p.node.rotation.y,p.yaw,dt,p.state==='sit'?12:7);
@@ -447,13 +447,14 @@
    get people(){return visitors.filter(v=>v.node&&!v.insideHome&&!v.riding).map(v=>({x:v.at.x,z:v.at.z,state:v.route?'walking':'standing',activity:v.node.metadata?.activity||'',name:v.name,route:v.route}));},
    tick(time,player){
     if(disposed||!player||!root.VoidAssets||!root.VoidNPCEscort)return;
-    const dt=last===null?0:Math.min(.1,Math.max(0,time-last));last=time;
+    const elapsed=last===null?0:Math.max(0,time-last),dt=Math.min(.1,elapsed);last=time;
     for(const actor of visitors){
      if(!actor.node){
       if(Math.hypot(actor.at.x-player.x,actor.at.z-player.z)<145&&!actor.loading&&
        visitors.filter(v=>v.loading).length<2&&performance.now()>=(actor.retryAt||0))load(actor);
       continue;
      }
+     const startX=actor.at.x,startZ=actor.at.z;
      let moving=false;
      const stopped=visitorChat===actor.id;
      const here=actor.stops[actor.index],train=Q.live?.passengerTrain?.();
@@ -560,6 +561,7 @@
      }else actor.waitedForMate=false;
      const pose=moving?'Walking':stopped||(chatting&&!listening)||actor.wait>3&&stop.order?'talk':stop.activity==='watching'?'watch':'idle';
      actor.node.metadata.activity=moving?'walking':chatting?(stop.activity==='meeting'?'flirting':'chatting'):stop.activity||'standing';
+     if(moving&&elapsed)actor.clips.Walking.speedRatio=Math.hypot(actor.at.x-startX,actor.at.z-startZ)/(elapsed*1.55);
      if(pose!==actor.pose){
       actor.pose=pose;
       actor.fade={elapsed:0,from:Object.fromEntries(Object.entries(actor.clips).map(([name,clip])=>[name,clip.weight]))};
@@ -823,9 +825,10 @@
   const steamTex=tex('court-steam',64,64,(g,w,h)=>{const gr=g.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(200,170,190,.32)');gr.addColorStop(1,'rgba(200,170,190,0)');g.fillStyle=gr;g.fillRect(0,0,w,h);},true),steamM=sprite('court-steam',steamTex,false);steamM.alpha=.8;
   const puffs=[];if(!low)STALLS.forEach((st,i)=>{const cx=st.x+Math.cos(st.yaw)*st.prepX+Math.sin(st.yaw)*.15,cz=st.z-Math.sin(st.yaw)*st.prepX+Math.cos(st.yaw)*.15;for(let k=0;k<3;k++){const p=B.MeshBuilder.CreatePlane('lq-court-steam',{size:.9},scene);p.material=steamM;p.billboardMode=B.Mesh.BILLBOARDMODE_ALL;p.parent=parent;p.isPickable=false;owned.push(p);puffs.push({p,x:cx,z:cz,ph:k/3+i*.13});}});
   S.done('court-static').forEach(m=>{m.isVisible=true;});   // the merged static parts are drawn (kits are hidden instancing sources)
+  const cherry=root.VoidCherryByte?.create(c,api);
   const seating=Seating(),diners=stageDiners(c,seating),cooks=stageCooks(c),dancers=stageWindowDancers(c),visitors=stageVisitors(c),patrons=stagePatrons(c,seating,()=>visitors.people);
   // api.live: the court that is running now (who sits where, where the patrons and visitors are): for checks and tests
-  return api.live={seating,get patrons(){return patrons.people;},get visitors(){return visitors.people;},tick(time,walker){diners.tick(time,walker);cooks.tick(time,walker);dancers.tick(walker);visitors.tick(time,walker);patrons.tick(time,walker);const t=time||0;for(const f of puffs){const u=(t*.25+f.ph)%1;f.p.position.set(f.x+Math.sin(u*6+f.ph*9)*.15,Y+1.3+u*2.2,f.z);f.p.scaling.setAll(.6+u*1.6);f.p.visibility=Math.sin(u*P)*.9;}},dispose(){diners.dispose();cooks.dispose();visitors.dispose();dancers.dispose();patrons.dispose();}};
+  return api.live={seating,get patrons(){return patrons.people;},get visitors(){return visitors.people;},tick(time,walker){cherry?.tick(time,walker);diners.tick(time,walker);cooks.tick(time,walker);dancers.tick(walker);visitors.tick(time,walker);patrons.tick(time,walker);const t=time||0;for(const f of puffs){const u=(t*.25+f.ph)%1;f.p.position.set(f.x+Math.sin(u*6+f.ph*9)*.15,Y+1.3+u*2.2,f.z);f.p.scaling.setAll(.6+u*1.6);f.p.visibility=Math.sin(u*P)*.9;}},dispose(){cherry?.dispose();diners.dispose();cooks.dispose();visitors.dispose();dancers.dispose();patrons.dispose();}};
  };
  root.VoidLowQuayCourt=api;
 })(globalThis);

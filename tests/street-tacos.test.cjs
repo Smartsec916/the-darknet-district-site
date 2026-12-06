@@ -5,6 +5,18 @@ const draft=require('../void-runner/chance-encounter-street-tacos.json');
 const manifest=require('../void-runner/assets/audio/voice/extra/manifest.json');
 const castVoices=require('../tools/audio/revoice-engines.json').characters;
 
+test('the four apartment position playlists resolve to their saved host and paired clips',()=>{
+ for(const host of ['sugar','spice'])for(const [i,label,hostClip,playerClip] of [[0,'Top','PgF','PgM'],[1,'Bottom','CowgirlF','CowgirlM']]){
+  const key=engine.positionSection(host,i),entry=engine.positionForSection(draft,key);
+  assert.equal(key,'pose_'+host+'_'+i);
+  assert.equal(entry.host,host);
+  const pose=entry.node.gathering.positions[entry.index];
+  assert.deepEqual([pose.name,pose.hostMotion,pose.playerMotion],[label,hostClip,playerClip]);
+  const line={id:key+'_01',speaker:host,text:'Timing check',delay:1.25};
+  assert.deepEqual(engine.dialogueSections({...draft,dialogue:[line]})[key],[line]);
+ }
+ assert.equal(engine.positionForSection(draft,'opening'),undefined);
+});
 test('Street Tacos ships the approved take for every caption and keeps delivery tags off screen',()=>{
  const files=require('node:fs');
  const path=require('node:path');
@@ -59,7 +71,8 @@ test('Sugar and Spice leave their own apartment, walk to Taco Socket, then go to
  const visit=draft.nodes.find(node=>node.visit).visit,door=A.door(visit.door);
  assert.ok(door,'the visit door exists');assert.equal(door.scene,draft.playtest.scene,'in the scene the encounter plays in');
  assert.match(game,/const visit=graph\.nodes\.find\(node=>node\.visit\)\?\.visit,door=visit&&root\.VoidApartments\?\.door\?\.\(visit\.door\)/);
- assert.match(game,/const home=graph\.cast\?\.length&&!preview\?castHomeDoor\(graph\):null;\n   if\(home\)await leaveHome\(run,home\);/);
+ assert.match(game,/run\.departureDoor=graph\.cast\?\.length&&!preview&&!cherryPreview\?castHomeDoor\(graph\):null;[\s\S]*?await spawnCast\(run,spots\);[\s\S]*?if\(run\.departureDoor\)await leaveHome\(run,run\.departureDoor\);/);
+ assert.match(game,/if\(run\.departureDoor&&!positions\)parent\.setEnabled\(false\);[\s\S]*?instantiateModelsToScene/,'the cast stays out of sight while the home departure loads');
  assert.match(game,/visitorPassage\?\.\(door\.id\)/,'the street door slides open for them');
  // if anything about leaving home fails they are placed where the editor put them: the encounter never fails because of it
  assert.match(game,/the cast could not leave home; placed as the editor has them:[^\n]*restore\(\)/);

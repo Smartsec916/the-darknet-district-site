@@ -88,8 +88,8 @@ hurt=function(amount,cue){
 const expansionSpawn=spawnEnemy;
 spawnEnemy=function(){
   expansionSpawn();const e=enemies[enemies.length-1];
-  if(current.kind==='generator'&&spawned===1){Object.assign(e,{generator:true,x:0,y:0,size:2,armor:22+current.tier*4,maxArmor:22+current.tier*4});announce('Shield relay online. Destroy the central relay first.');}
-  if(current.kind==='boss'&&spawned===current.enemies){Object.assign(e,{boss:true,heavy:true,interceptor:false,className:'gunship',size:3,x:0,y:-1,armor:90+current.tier*15,maxArmor:90+current.tier*15});announce(current.name.toUpperCase()+' / CAPITAL SHIP INBOUND');}
+  if(current.kind==='generator'&&spawned===1){Object.assign(e,{generator:true,x:0,y:0,size:2});announce('Shield relay online. Destroy the central relay first.');}
+  if(current.kind==='boss'&&spawned===current.enemies){Object.assign(e,{boss:true,size:3,x:0,y:-1});announce(current.name.toUpperCase()+' / CAPITAL SHIP INBOUND');}
 };
 function activateDrive(){const s=VoidFlightCraft.stats();if(mode==='play'&&s.drive&&driveCooldown<=0){driveTime=s.driveDuration;driveCooldown=s.driveCooldown;VoidAudio.event('boost');}}
 function updateEquipmentHud(){

@@ -221,7 +221,35 @@ def validate_room_duo(graph):
     return set()
 
 
+def upgrade_cherry(graph):
+    if graph.get('id') != 'cherry-byte' or graph.get('nodes') != [] or 'cast' in graph:
+        return graph
+    seed = cast_seed('cherry-byte')
+    return {**seed, **graph, 'conditions': {**seed['conditions'], **graph.get('conditions', {})},
+            'playtest': {**seed['playtest'], **graph.get('playtest', {})}, 'nodes': seed['nodes']}
+
+
 def validate(graph):
+    if isinstance(graph, dict) and graph.get('id') == 'cherry-byte':
+        graph = upgrade_cherry(graph)
+        seed = cast_seed('cherry-byte')
+        parents, muted = graph.get('parents'), graph.get('mutedLines')
+        room = graph.get('apartment', {})
+        if (not isinstance(room, dict) or any(type(room.get(k, True)) is not bool for k in ('enabled', 'expressions', 'gestures'))
+                or not _int(room.get('seat', 0), 0, 1) or room.get('familiarity', 'everyone') not in ('everyone', 'new', 'returning')
+                or any(not _num(room.get(k, 0), 0, maximum) for k, maximum in [('jealousy', 100), ('curiosity', 100), ('cooldown', 3600)])):
+            raise DraftError('Check the apartment seat, familiarity and reaction settings.')
+        conditions = graph.get('conditions')
+        pools = json.loads((Path(__file__).parent / 'void-runner/cherry-dialogue.json').read_text(encoding='utf-8'))
+        ids = {line['id'] for pool in pools for line in pool['lines']}
+        if (type(graph.get('enabled')) is not bool or not _plain(graph.get('name'), 100) or not graph['name'].strip()
+                or type(graph.get('independent', False)) is not bool
+                or not isinstance(conditions, dict) or not _num(conditions.get('chance'), 0, 100)
+                or not _num(conditions.get('radius'), 1, 200) or not _num(graph.get('approachSeconds'), 1, 90)
+                or not isinstance(parents, list) or not parents or any(p not in seed['parents'] for p in parents)
+                or not isinstance(muted, list) or any(not isinstance(i, str) or i not in ids for i in muted)
+                or any(all(line['id'] in muted for line in pool['lines']) for pool in pools)):
+            raise DraftError('Check the Cherry Byte trigger settings and keep a recorded line in each group.')
     if isinstance(graph, dict) and graph.get('id') == 'tea-duo' and len(json.dumps(graph).encode()) <= 245760:
         return validate_room_duo(graph)
     if not isinstance(graph, dict) or len(json.dumps(graph).encode()) > 65536:
@@ -424,7 +452,7 @@ def validate(graph):
 def refs(db):
     return db.collection('vr_chance_encounters')
 
-BUILTIN_CAST = ('street-tacos', 'street-meat', 'no-strings', 'tea-duo')
+BUILTIN_CAST = ('street-tacos', 'street-meat', 'no-strings', 'tea-duo', 'cherry-byte')
 
 
 def cast_seed(identity):
@@ -534,6 +562,8 @@ def catalog(db, developer=False):
         known.add(record.get('id'))
         for version in ('live', 'draft'):
             graph = record.get(version) or {}
+            if graph.get('id') == 'cherry-byte':
+                record[version] = upgrade_cherry(graph)
             if graph.get('id') == 'dropped-cardkey' and graph.get('name') == 'The Dropped Cardkey':
                 record[version] = dict(graph, name='Pleasure Breach')
         if developer:
@@ -584,7 +614,7 @@ def edit(db, user, body):
             raise DraftError('Another editor changed this encounter. Reload before saving.', 409)
         # Built-in encounters are live in the catalog before their first stored revision.
         if not record and ((action == 'unpublish' and body['id'] in BUILTIN_CAST) or
-                           (action == 'save' and body['id'] == 'tea-duo')):
+                           (action == 'save' and body['id'] in ('tea-duo', 'cherry-byte'))):
             record = dict(id=body['id'], live=cast_seed(body['id']))
         revision = body['revision'] + 1
         next_live = graph if action == 'publish' else {}
@@ -734,6 +764,20 @@ def opportunity(db, uid, body, *, inspect_only=False, admin_session=False):
             definition = cast_seed(identity)
         if not definition.get('enabled'):
             return {'active': False, 'reason': 'Encounter is unpublished or disabled.'}
+        hosted = False
+        if identity == 'cherry-byte':
+            definition = upgrade_cherry(definition)
+            parent = body.get('parent')
+            if parent is not None:
+                if parent not in definition['parents'] or not isinstance(body.get('parentRun'), str):
+                    return {'active': False, 'reason': 'Choose an eligible group walk.'}
+                if not admin_session:
+                    host = db.collection('vr_encounter_runs').document(items._tag(uid+'/'+parent)).get(transaction=tx).to_dict() or {}
+                    if host.get('run') != body['parentRun'] or host.get('stage') != 'activated':
+                        return {'active': False, 'reason': 'The host encounter is no longer active.'}
+                hosted = True
+            elif not definition.get('independent'):
+                return {'active': False, 'reason': 'Cherry rolls once during an eligible Low Quay group walk.'}
         cond = definition['conditions']
         origin = definition['playtest']
         expected_scene = origin.get('scene', 'sacramento') if 'cast' in definition else 'sacramento'
@@ -743,7 +787,7 @@ def opportunity(db, uid, body, *, inspect_only=False, admin_session=False):
             return {'active': False, 'reason': 'Outside the published street quarter.'}
         if expected_scene == 'darknet-district' and position.get('area') != 'interior':
             return {'active': False, 'reason': 'Outside the District interior.'}
-        if sum((position[k]-origin[k])**2 for k in ('x','z')) > cond.get('radius', 20)**2:
+        if not hosted and sum((position[k]-origin[k])**2 for k in ('x','z')) > cond.get('radius', 20)**2:
             return {'active': False, 'reason': 'Outside the activation radius.'}
         record = dict(history) if admin_session else ref.get(transaction=tx).to_dict() or {}
         if not admin_session and retire_expired(db, tx, uid, ref, record, inspect_only=inspect_only):

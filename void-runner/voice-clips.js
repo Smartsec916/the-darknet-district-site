@@ -41,6 +41,8 @@
  }).catch(error=>{console.warn('[District dialogue]',error.message);return [];});}
  const districtExchanges=recordedExchanges('pixel-neon-dialogue.json','pixel-neon','pn-');
  const tactaExchanges=recordedExchanges('tacta-iris-dialogue.json','tacta-iris','tacta-iris-');
+ const cherryLines=recordedExchanges('cherry-dialogue.json','cherry','cherry-');
+ const monkLines=recordedExchanges('monk-invitations.json','monks','monk-');
  const marketLines=recordedExchanges('market-dialogue.json','market','market-');
  const patchLines=recordedExchanges('patch-dialogue.json','patch','patch-');
  const key=(who,text)=>(alias[who]||root.VoidVRCompanions?.voiceOf?.(who)?.characterId||who)+'|'+text;
@@ -56,7 +58,17 @@
  async function clip(context,line){
   if(cache.has(line.id))return cache.get(line.id);
   if(line.imported){const data=await decoded(context,await root.VoidVoiceImports.load(line.imported));cache.set(line.id,data);if(cache.size>40)cache.delete(cache.keys().next().value);return data;}
-  const response=await fetch(new URL(line.file,base));if(!response.ok)throw Error('Voice clip '+response.status);
+  const url=new URL(line.file,base);
+  let response;
+  if(line.file.startsWith('extra/cherry/')){
+   const {assetUrl}=await import(new URL('../../../asset-url.js',base).href);
+   const src=await assetUrl(url.href);response=await fetch(src);
+   if(response.status===404){
+    const retry=await assetUrl(url.href,document.baseURI,true);if(retry!==src)response=await fetch(retry);
+    else if(src!==url.href)response=await fetch(url);
+   }
+  }else response=await fetch(url);
+  if(!response.ok)throw Error('Voice clip '+response.status+' ('+line.file+')');
   const data=await decoded(context,await response.arrayBuffer());
   cache.set(line.id,data);if(cache.size>40)cache.delete(cache.keys().next().value);return data;
  }
@@ -137,7 +149,7 @@
   let pair=null;const w=line.with&&extraById.get(line.with.id),tset={...(translations[line.speaker]||{}),...(line.with||{})};if(w){try{const dubImport=fishPair?(baseLine.shown&&im?im:imported(characterId,w.text,ordinary)):null;const dub=dubImport?importLine(dubImport,characterId):w;pair={line:dub,data:await clip(ctx,dub)};}catch{pair=null;}if(mine!==seq)return;}
   const playing=ctx.createBufferSource();playing.buffer=data;source=playing;
   const input=ctx.createGain(),out=ctx.createGain();out.connect(bus);playing.connect(input);if(pair)input.gain.value=Number.isFinite(tset.gain)?tset.gain:.7;
-  if(characterId==='sugar'||characterId==='spice')input.gain.value*=10**((characterId==='sugar'?3:5)/20); // Dialogue trim before distance and room attenuation.
+  if(characterId==='sugar'||characterId==='spice')input.gain.value*=10**((characterId==='sugar'?3:(typeof walkingLocation!=='undefined'&&walkingLocation?.apartment?9:5))/20); // Dialogue trim before distance and room attenuation.
   const extra=effectOf(ctx,cast.effect,input,out);
   let second=null,extra2=[];if(pair){second=ctx.createBufferSource();second.buffer=pair.data;source2=second;const in2=ctx.createGain();second.connect(in2);extra2=effectOf(ctx,effect2(pair),in2,out);}
   const offset=pair?Math.max(0,Number(tset.offset)||0):0,total=pair?Math.max(data.duration,offset+pair.data.duration):data.duration;
@@ -164,7 +176,7 @@
  // ({text, translation}) when the line asked for is its translation, else null: a Comms call shows them as the original and V1 TRANSLATION (personal-device.js).
  function duration(who,text){const l=lookup.get(key(who,text)),d=l&&cache.get(l.id);if(!d)return 0;const w=l.with&&extraById.get(l.with.id),pd=w&&cache.get(w.id),t={...(translations[l.speaker]||{}),...(l.with||{})};return pd?Math.max(d.duration,Math.max(0,Number(t.offset)||0)+pd.duration):d.duration;}
  function foreign(who,text){const l=lookup.get(key(who,text));return l&&l.shown===text&&l.text!==text?{text:l.text,translation:text}:null;}
- root.VoidVoiceClips={translationFile(src){return [...extraById.values()].some(l=>l.with&&('assets/audio/voice/'+extraById.get(l.with.id)?.file)===src);},districtExchanges,tactaExchanges,patchLines,marketLines,has,speak,cancel,broadcast,PRESETS,duration,foreign,linesFor(who){const id=key(who,'').slice(0,-1);return [...new Set([...lookup.values()].filter(l=>l.speaker===id&&(!l.shown)&&!(id==='milked-fish'&&!l.with)).map(l=>l.text))];},get now(){return now;},get count(){return lookup.size;},get played(){return played.slice();},pairOf:(who,text)=>{const l=lookup.get(key(who,text));return l&&l.with?{...(translations[l.speaker]||{}),...l.with}:null;},get translations(){return JSON.parse(JSON.stringify(translations));}};
+ root.VoidVoiceClips={translationFile(src){return [...extraById.values()].some(l=>l.with&&('assets/audio/voice/'+extraById.get(l.with.id)?.file)===src);},districtExchanges,tactaExchanges,patchLines,marketLines,monkLines,cherryLines,has,speak,cancel,broadcast,PRESETS,duration,foreign,linesFor(who){const id=key(who,'').slice(0,-1);return [...new Set([...lookup.values()].filter(l=>l.speaker===id&&(!l.shown)&&!(id==='milked-fish'&&!l.with)).map(l=>l.text))];},get now(){return now;},get count(){return lookup.size;},get played(){return played.slice();},pairOf:(who,text)=>{const l=lookup.get(key(who,text));return l&&l.with?{...(translations[l.speaker]||{}),...l.with}:null;},get translations(){return JSON.parse(JSON.stringify(translations));}};
  root.VoidAudio?.setVoiceProvider?.(root.VoidVoiceClips);
  // Replay the current line on demand.
  const voicedRender=renderLine;

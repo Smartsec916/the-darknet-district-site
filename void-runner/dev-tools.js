@@ -8,6 +8,28 @@ const balanceHelp={
   marketEncounterChance:["Chance Encounter reaction chance (%)","Chance Encounter reaction chance (%)"],
   marketReactionCooldown:["General reaction cooldown (seconds)","General reaction cooldown (seconds)"],
   marketEncounterCooldown:["Chance Encounter reaction cooldown (seconds)","Chance Encounter reaction cooldown (seconds)"]},
+ 'Cherry Byte':{
+  cherryInterest:["Interest","Cherry Byte social behavior setting."],
+  cherryObserveMin:["Observe Min","Cherry Byte social behavior setting."],
+  cherryObserveMax:["Observe Max","Cherry Byte social behavior setting."],
+  cherryFollowDistance:["Follow Distance","Cherry Byte social behavior setting."],
+  cherryFollowSeconds:["Follow Seconds","Cherry Byte social behavior setting."],
+  cherryCooldown:["Cooldown","Cherry Byte social behavior setting."],
+  cherryGesture:["Gesture","Cherry Byte social behavior setting."],
+  cherryGestureCooldown:["Gesture Cooldown","Cherry Byte social behavior setting."],
+ },
+ 'Wandering monk invitations':{
+  monkInviteReturning:['Include lines for players who have visited Zen Zephyr','0 disables this option. 1 enables it.'],
+  monkInviteGesture:['Play the existing talk gesture during an invitation','0 disables this option. 1 enables it.'],
+  monkInviteStop:['Pause and face the player','0 disables this option. 1 enables it.'],
+  monkInviteWeary:['Include lines for injured players','0 disables this option. 1 enables it.'],
+  monkInviteMarker:['Offer to mark the East Gate taxi stop','0 disables this option. 1 enables it.'],
+  monkInviteRange:['Monk invitation range · m','Distance at which a passing monk may acknowledge the player.'],
+  monkInviteFirst:['First monk invitation · %','Chance on the first approach.'],
+  monkInviteRepeat:['Repeat monk invitation · %','Chance on later approaches.'],
+  monkInviteIndividual:['Individual monk cooldown · s','Wait before the same monk may invite this player again.'],
+  monkInviteShared:['Shared monk cooldown · s','Wait before another monk may invite this player.'],
+ },
  'Sable Volt conversations':{
   sableFlirt1:['First conversation · %','Chance that Sable flirts the first time you speak.'],
   sableFlirt2:['Conversations 2–3 · %','Chance of flirting on the second and third conversations.'],
@@ -53,8 +75,15 @@ const balanceHelp={
   missileM2Price:['M2 price','Credits for one M2 at Admin’s counter.']},
  'Enemies':{
   firstRaiderDelay:['First raider arrives','Seconds after departure before the first raider appears.'],
-  enemyHull:['Enemy toughness','Raider hull multiplier. 2 is normal; 4 doubles how much damage they take to destroy.'],
-  enemyShield:['Enemy shields','Shield points on each raider. 0 means no shields.'],
+  rookieArmor:["Rookie base armour","Hull points before the enemy toughness multiplier."],
+  trainedArmor:["Trained base armour","Hull points before the enemy toughness multiplier."],
+  eliteArmor:["Elite base armour","Hull points before the enemy toughness multiplier."],
+  raiderArmorBonus:["Raider armour bonus","Hull points before the enemy toughness multiplier."],
+  interceptorArmorBonus:["Interceptor armour bonus","Hull points before the enemy toughness multiplier."],
+  gunshipArmorBonus:["Gunship armour bonus","Hull points before the enemy toughness multiplier."],
+  battleSpawnRange:["Encounter starting range","Starting distance from the player in both flight modes."],
+  enemyHull:['Enemy toughness','Overall enemy armour multiplier. 2 uses the base values. 4 doubles them.'],
+  enemyShield:['Enemy shields','Shield points on each enemy ship. 0 means no shields.'],
   enemyLaserDamage:['Enemy laser damage','Damage each raider bolt does to you (heavy ships do double).'],
   enemyFireRate:['Enemy fire rate','How often raiders shoot. Higher means more shots.'],
   enemyAccuracy:['Enemy accuracy','How well raiders aim. 1 is their best; lower spreads their shots.'],
@@ -219,6 +248,7 @@ addEventListener('pagehide',()=>{try{const a=document.activeElement;if(a&&devPan
 devPanel.addEventListener('change',event=>{
  if(!VoidDevTools.authorized)return;
  if(event.target.matches('[data-dev-advanced]')){VoidDevTools.setMode(event.target.checked?'advanced':'basic');return;}
+ if(event.target.id==='dev-quay-occlusion'){VoidGraphicsPrefs.setLowQuayOcclusion(event.target.checked);return;}
  if(event.target.id==='dev-debug')VoidDevTools.overlay=event.target.checked;
  else if(event.target.id==='dev-preset'){VoidDevTools.preset=event.target.value;if(event.target.value!=='CUSTOM'){VoidDevTools.values=VoidBalance.preset(event.target.value);VoidDevTools.render();}}
  else if(event.target.dataset.balance){VoidDevTools.preset='CUSTOM';devPanel.querySelector('#dev-preset').value='CUSTOM';}

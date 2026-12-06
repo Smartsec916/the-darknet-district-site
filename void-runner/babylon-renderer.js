@@ -724,6 +724,10 @@
     box('torso',[.55,.68,.3],[0,1.15,0],coat,node);box('coat-tail',[.6,.35,.32],[0,.77,0],coat,node);
     for(const side of [-1,1]){box('leg',[.19,.65,.23],[side*.15,.36,0],dark,node);box('boot',[.22,.16,.36],[side*.15,.08,.05],dark,node);const arm=box('arm',[.16,.59,.19],[side*.37,1.14,0],coat,node);arm.rotation.z=side*.1;box('hand',[.14,.16,.16],[side*.4,.8,0],skin,node);}
     const head=b.MeshBuilder.CreateSphere('head',{diameter:.36,segments:12},scene);head.parent=node;head.position.y=1.7;head.scaling.y=1.2;head.material=skin;
+    if(!ambient&&VoidStationLayouts.appearances[id]&&root.VoidLipSync){
+      const lip=material('station-lips',a.skin);lip.diffuseColor=skin.diffuseColor.multiply(new b.Color3(.95,.64,.67));lip.backFaceCulling=false;
+      root.VoidLipSync.stationMouth(head,lip);root.VoidLipSync.bind(node,id);
+    }
     box('hair',[.36,.12,.34],[0,1.88,-.02],material('hair',a.hair),node);
     if(a.style==='beard')box('beard',[.28,.14,.08],[0,1.57,.15],material('hair',a.hair),node);
     if(a.style==='braids')for(let i=-2;i<=2;i++)box('braid',[.055,.4,.06],[i*.08,1.61,-.17],material('hair',a.hair),node);
@@ -1356,7 +1360,7 @@
     if((def.corporate&&root.VoidCorporate?.build)||(def.temple&&root.VoidTemple?.build)||(def.milked&&root.VoidMilked?.build)||(def.apartment&&root.VoidApartments?.build)){
       crowdLocation=def.id;root.VoidCrowd?.begin();
       zoneHandle=(def.corporate?root.VoidCorporate:def.temple?root.VoidTemple:def.apartment?root.VoidApartments:root.VoidMilked).build({scene,parent:roomRoot,quality,def,camera,characterModel,state:typeof state!=='undefined'?state:{}});
-      await zoneHandle?.prepare?.();   // Milked: its people and their shaders, behind the check-in card (milked-build.js prepare; bounded, never throws)
+      await zoneHandle?.prepare?.(task);   // Milked: its people and their shaders, behind the check-in card (milked-build.js prepare; bounded, never throws)
       if(task.gateSpawn)await waitForGate(task,arrivalMeshes(task.gateSpawn),false);
       else if(def.apartment)await waitForGate(task,arrivalMeshes(def.spawn),false,def.name+' entrance');
       else await task.wait(def.corporate||def.temple?'area':'scene',()=>scene.whenReadyAsync(),def.id);
@@ -1385,6 +1389,10 @@
       diagnostics.location=def.name;diagnostics.meshCount=scene.meshes.length;return;
     }
     if(def.planet&&root.VoidPlanets){crowdLocation=def.planet;root.VoidCrowd?.begin();await task.wait('assets',()=>VoidAssets.prepare(scene,{...(root.VoidCrowd?.models(def.planet,quality)||{}),...(root.VoidLowQuay?.models(def.planet,quality)||{}),...kestrel},task),'crowd models');
+      if(def.planet==='low-quay'){
+        await root.VoidCherryByte?.prepareArrival(scene,task);
+        await root.VoidLowQuayClub?.prepareArrival(scene,task);
+      }
       planetHandle=VoidPlanets.build(def.planet,{scene,parent:roomRoot,quality,characterModel,shipModel,state:typeof state!=='undefined'?state:{}});landBoarding(def);
       await task.wait('scene',()=>scene.whenReadyAsync(),'homeworld');
       diagnostics.location=def.name;diagnostics.meshCount=scene.meshes.length;return;

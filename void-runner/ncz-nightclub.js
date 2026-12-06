@@ -40,6 +40,7 @@
   'dj-desk':[[18.37,20.66,38.37,40.98]]};
 
  // The parts added for NULL that the purchased model does not have: a bar on the north wall and a VIP corner on the south wall, in the gaps between its tables.
+ const DJ_RISER_HEIGHT=.18;
  const BUILT={solid:[{id:'bar',x0:27.6,x1:34.4,z0:-50.5,z1:-49.8,h:1.1},{id:'vip-sofa',x0:35.2,x1:40.8,z0:-68.2,z1:-67.5,h:.8},{id:'vip-table',x0:37.4,x1:38.6,z0:-66.6,z1:-65.8,h:.5}],bar:{x:31,z:-51.4},dance:[28,42,-63.2,-53.8]};
  function solids(){
   const out=[],wall=(id,x0,x1,z0,z1,h=8)=>out.push({id,position:[(x0+x1)/2,h/2,(z0+z1)/2],size:[x1-x0,h,z1-z0]});
@@ -186,7 +187,7 @@
    for(const r of FURNITURE.chair){const c=span(r);box('seat',c.w*.7,.42,c.d*.7,c.x,.21,c.z,M('seat','#2a1430','#12071a'),true);}
    for(const r of FURNITURE.speaker){const p=span(r);box('speaker',p.w,2.2,p.d,p.x,1.1,p.z,darkM);for(const y of [.55,1.3,1.85])put(B.MeshBuilder.CreateTorus('ncz-null-cone',{diameter:Math.min(p.w,p.d)*.62,thickness:.05,tessellation:20},scene),y>1.5?hot:ice,p.x+p.w/2+.02,y,p.z).rotation.z=Math.PI/2;}
    const dj=span(FURNITURE['dj-desk'][0]);box('dj-desk',dj.w,1.05,dj.d,dj.x,.52,dj.z,trimM);box('dj-top',dj.w+.1,.05,dj.d+.1,dj.x,1.08,dj.z,vio);for(const dz of [-.6,.6])put(B.MeshBuilder.CreateCylinder('ncz-null-deck',{diameter:.55,height:.04,tessellation:24},scene),darkM,dj.x+.2,1.13,dj.z+dz,true);
-   box('dj-riser',dj.w+2.4,.18,dj.d+3,dj.x-.6,.09,dj.z,darkM);
+   box('dj-riser',dj.w+2.4,DJ_RISER_HEIGHT,dj.d+3,dj.x-.6,DJ_RISER_HEIGHT/2,dj.z,darkM);
    // the wall of light behind the DJ: a low-resolution screen that pulses
    screenTex=new B.DynamicTexture('ncz-null-screen',{width:64,height:24},scene,false,B.Texture.NEAREST_SAMPLINGMODE);own.push(screenTex);screenTex.update();const sm=new B.StandardMaterial('ncz-null-screen',scene);sm.diffuseColor=B.Color3.Black();sm.specularColor=B.Color3.Black();sm.emissiveTexture=screenTex;sm.disableLighting=true;own.push(sm);
    const scr=put(B.MeshBuilder.CreatePlane('ncz-null-screen',{width:12,height:4.2,sideOrientation:B.Mesh.DOUBLESIDE},scene),sm,x0+.2,3.6,cz);scr.rotation.y=-Math.PI/2;
@@ -211,7 +212,7 @@
    // dancers, the three staff, 2 bar guests + the pair = 10; High / Ultra 4 dancers, the staff, 2 bar guests + the pair = 11. The VIP pair and the queue outside are gone. Counts: CAST_COUNTS.
    const spot=(id,x,z,face,clips,opts={})=>people.push({id,x,z,yaw:Math.atan2(face[0]-x,face[1]-z),clips,node:null,anim:null,...opts});
    const cast=castCounts(quality);for(let i=0;i<cast.dancers;i++){const a=i*2.4,r=1.6+(i%3)*1.5;spot('dancer-'+i,35+Math.cos(a)*r*1.5,-58.5+Math.sin(a)*r,[35,-58.5],['dance','laugh','idle'],{dance:true,phase:i*1.3});}
-   spot('dj',dj.x-1,dj.z,[dj.x+6,dj.z],['interact','idle'],{dance:true,phase:.4,small:true});spot('bartender',BUILT.bar.x,-49.45,[BUILT.bar.x,-53],['idle'],{plain:true});
+   spot('dj',dj.x-dj.w/2-.65,dj.z,[dj.x,dj.z],['interact','idle'],{y:DJ_RISER_HEIGHT,dance:true,phase:.4,small:true});spot('bartender',BUILT.bar.x,-49.45,[BUILT.bar.x,-53],['idle'],{plain:true});
    spot('door',52.3,DOOR.z-2.1,[58,DOOR.z-2.6],['watch','idle']);
    // the two bar guests stand at the bar's west end, away from Juno and Halden at the east end
    if(cast.guests){spot('bar-guest-a',28.1,-51.3,[28.6,-49],['drink','idle'],{plain:true});spot('bar-guest-b',29.5,-51.35,[29,-49],['talk','idle'],{plain:true});}
@@ -280,10 +281,10 @@
     if(!p.node){const want=p.clips[0],order=[...CAST.slice(i%CAST.length),...CAST.slice(0,i%CAST.length)].filter(c=>!(p.plain&&SUITED.includes(c)));let node=null,look=null,clip=null;
      for(const c of order){if(clipsOf(c).includes(want)&&(node=assets.instance('crowd:'+c,built||barRoom))){look=c;clip=want;break;}}
      if(!node&&clock>14)for(const c of order){if((node=assets.instance('crowd:'+c,built||barRoom))){look=c;clip=p.clips.find(k=>clipsOf(c).includes(k))||'idle';break;}}
-     if(!node)return;root.VoidCrowd?.dress?.(node,look,p.id);p.node=node;p.look=look;p.clip=clip;p.anim=root.VoidCrowd?.animate?.(node,look,clip);node.position.set(p.x,0,p.z);node.rotation.y=p.yaw;node.metadata={...node.metadata,crowd:look,club:p.id};return;}
+     if(!node)return;root.VoidCrowd?.dress?.(node,look,p.id);p.node=node;p.look=look;p.clip=clip;p.anim=root.VoidCrowd?.animate?.(node,look,clip);node.position.set(p.x,p.y||0,p.z);node.rotation.y=p.yaw;node.metadata={...node.metadata,crowd:look,club:p.id};return;}
     if(p.node.isEnabled()!==near)p.node.setEnabled(near);if(!near)return;
     // Dancers without a dance of their own still move with the beat: a small bounce and sway.
-    if(p.dance&&p.clip!=='dance'){const t=clock*3.9+p.phase;p.node.position.y=Math.abs(Math.sin(t))*(p.small?.02:.05);p.node.rotation.y=p.yaw+Math.sin(t*.5)*(p.small?.12:.45);}});
+    if(p.dance&&p.clip!=='dance'){const t=clock*3.9+p.phase;p.node.position.y=(p.y||0)+Math.abs(Math.sin(t))*(p.small?.02:.05);p.node.rotation.y=p.yaw+Math.sin(t*.5)*(p.small?.12:.45);}});
   }
   function pulse(time){
    if(floorTex){const g=floorTex.getContext(),cols=['#ff3fb4','#38e8ff','#9b5cff','#3d6bff','#101018','#101018'],step=Math.floor(time*2.2);for(let y=0;y<10;y++)for(let x=0;x<14;x++){g.fillStyle=cols[((x*7+y*13+step*(1+(x+y)%3))%cols.length+cols.length)%cols.length];g.fillRect(x*8,y*8,7,7);}floorTex.update();}
@@ -302,12 +303,12 @@
    else if(state.phase==='ready'&&d>130)unload();
    if(state.phase==='ready'&&!shown&&d<70)reveal();
    if(state.phase!=='ready')return;
-   if(!shown){for(const l of lights)l.setEnabled(false);for(const b of beams)b.pivot.setEnabled(false);if(built)staff(dt,false);return;}
+   if(!shown){for(const l of lights)if(l.isEnabled(false))l.setEnabled(false);for(const b of beams)b.pivot.setEnabled(false);if(built)staff(dt,false);return;}
    if(built){const nearby=d<45;if(nearby&&Math.floor(clock*6)!==Math.floor((clock-dt)*6))pulse(time??clock);staff(dt,nearby);for(const m of builtMeshes)if(m.isEnabled()!==(d<130))m.setEnabled(d<130);}else staff(dt,d<45);
    // Interior detail and lights only while the club could be seen into; the shell stays for the skyline.
    const near=d<45;for(const m of interior)if(m.isEnabled()!==near)m.setEnabled(near);
    const live=d<28;
-   lights.forEach((l,i)=>{l.setEnabled(live);if(live)l.intensity=(here?4.4:1.2)*(.55+.45*Math.sin(clock*(1.1+i*.37)+i*1.9));});
+   lights.forEach((l,i)=>{if(l.isEnabled(false)!==live)l.setEnabled(live);if(live)l.intensity=(here?4.4:1.2)*(.55+.45*Math.sin(clock*(1.1+i*.37)+i*1.9));});
    for(const b of beams){b.pivot.setEnabled(near);if(!near)continue;
     b.pivot.rotation.x=.25+.55*Math.abs(Math.sin(clock*(.35+b.i*.05)+b.i));b.pivot.rotation.y=clock*(.22+b.i*.04)*(b.i%2?-1:1)+b.i*1.3;}
    if(near&&ball)ball.rotate(B.Axis.Y,dt*.5,B.Space.LOCAL);
@@ -333,7 +334,7 @@
  // The conversation, one beat at a time: [Juno, Halden, seconds]. Juno: talk / listen / device / look; Halden: talk (his hands move) / idle (listening) / look (round the room).
  const BEATS=[['talk','idle',6],['listen','talk',7],['device','look',6],['listen','talk',6],['talk','idle',5],['look','look',5]];
  const desk=emitters().find(e=>e.kind==='dj-desk');
- const djRequest={id:'club-dj',action:'club-dj',label:'REQUEST A SONG',position:[desk.x+1.3,1.7,desk.z],range:2.6};
+ const djRequest={id:'club-dj',action:'club-dj',label:'REQUEST A SONG',position:[desk.x,1.7,desk.z],range:4.6,targetSolid:'club-'+desk.id};
  function chooseSong({resume}){
   if(document.querySelector('dialog[open]'))return;
   const songs=[...(root.VoidPodMusic?.lists.website.tracks||[]),...(root.VoidPodMusic?.lists.mine.tracks||[])];

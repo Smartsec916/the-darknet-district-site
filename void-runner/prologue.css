@@ -25,3 +25,5 @@
 #tutorial-prompt{height:fit-content}
 @media(max-width:600px){body:has(#ground-controls:not([hidden])) #tutorial-prompt{top:90px;bottom:auto!important;left:18px;right:18px;transform:none;width:auto;max-width:none}#systems-hud{max-width:80vw}}
 @media(pointer:coarse) and (max-width:600px){#ground-controls{width:94vw;max-width:94vw;justify-content:center;bottom:10px}#walking-ui{bottom:138px}body:has(#ground-controls:not([hidden])) #systems-hud{top:148px;bottom:auto;left:18px}#ground-controls button{padding:8px;font-size:9px;min-height:40px}}
+
+.module-grid .ship-part-image{display:block;width:100%;height:128px;object-fit:contain;background:#080b11;border-radius:3px}

@@ -65,6 +65,7 @@
  api.canApproach=()=>ready&&!root.VoidEncounterGame?.active&&!(typeof speech!=='undefined'&&speech);
  root.addEventListener?.('void-encounter-journal',()=>{ready=false;updateClock(null,-1,true,null,0);});
  let cast=null;
+ api.approaching=()=>!!cast?.armed&&(cast.id==='city'||cast.approaching)||api.canApproach()&&typeof walkingLocation!=='undefined'&&walkingLocation?.area==='street'&&!installed(state)&&cityOfferDue(state,root.VoidMainStory.NUMBERS);
  function remove(){if(!cast)return;cast.disposed=true;cast.node?.dispose();cast.model?.dispose();cast=null;}
  function begin(id,scene,location,point){
   const a={id,scene,location,x:point[0],z:point[1],armed:true,disposed:false,retry:0};cast=a;return a;
@@ -87,7 +88,7 @@
  function offer(a){
   const who='warflying-seller-'+a.id;
   characters[who]={name:'WarFlying salesperson',role:'WARFLYING SCANNING UNIT'};
-  const line=s=>({who,text:s.replace(/^\[[^\]]+\]\s*/,'')});
+  const line=s=>({who,actor:a.node,text:s.replace(/^\[[^\]]+\]\s*/,'')});
   const flags=state.story.flags;
   if(a.id==='city'&&!Number.isInteger(flags.warflyingCityFirstOfferCount)){flags.warflyingCityFirstOfferCount=completedMain(state,root.VoidMainStory.NUMBERS).length;save();}
   if(!flags.adminWarFlyingKnown){flags.adminWarFlyingKnown=true;save();}
@@ -146,6 +147,8 @@
   if(d>7)a.armed=true;
   const inStation=walker.x>=-15&&walker.x<=3&&walker.z>249&&walker.z<299;
   const approach=a.armed&&(!quay||inStation&&d<6);
+  a.approaching=approach;
+  if(approach&&root.VoidMonkInvitations?.firstApproach(state,root.VoidMainStory.NUMBERS))save();
   const home=quay?STATION:[a.x,a.z];
   const tx=approach?walker.x:home[0],tz=approach?walker.z:home[1];
   const dx=tx-a.x,dz=tz-a.z,dist=Math.hypot(dx,dz);

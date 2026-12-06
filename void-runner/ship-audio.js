@@ -150,7 +150,9 @@
     target(buses.ambient.gain, settings.ambient * trims.ambient * studioMix.ambient * (speaking ? studioMix.duck : 1));
   }
 
+  let stopSystemFace=null;
   function cancel() {
+    stopSystemFace?.();stopSystemFace=null;
     token++;
     voiceLocation=null;
     speaking = false;
@@ -528,7 +530,8 @@
     const ctx=bus?.context,scene=root.VoidBabylon?.scene,place=currentPlace();
     if(!ctx?.createPanner||!scene?.onBeforeRenderObservable||!source)return null;
     const node=ctx.createPanner();node.panningModel='HRTF';node.distanceModel='inverse';node.refDistance=2;node.maxDistance=40;
-    const acoustics=root.VoidRoomAcoustics?.attach(node,bus);
+    const apartmentVoice=place?.apartment&&bus===buses.voice;
+    const acoustics=root.VoidRoomAcoustics?.attach(node,bus,apartmentVoice?{reflectionGain:.035}:undefined);
     let closed=false,observer,ending;
     function dispose(){if(closed)return;closed=true;scene.onBeforeRenderObservable.remove(observer);scene.onDisposeObservable?.remove(ending);acoustics?.dispose();node.disconnect();}
     function update(){
@@ -548,6 +551,8 @@
     voiceLine = {id,text,ordinary,key};
     voiceLocation=placement?currentPlace():null;
     const p = profileOf(id);
+    const actor=placement?.getScene?placement:null;
+    const faceToFace=!!placement||(typeof speech!=='undefined'&&speech?.scene!=='transmission'&&speech?.lines?.[speech.index]?.who===id);
     // Recorded clips when the line has one; otherwise (or if a clip fails) the browser voice.
     if (voiceProvider && !browserOnly && (!voiceProvider.has || voiceProvider.has(id, text, ordinary))) {
       try {
@@ -559,7 +564,7 @@
         if(output)voiceBus=output.node;
         Promise.resolve(voiceProvider.speak({
           characterId: id,
-          actor:placement?.getScene?placement:null,faceToFace:!!placement||(typeof speech!=='undefined'&&speech?.scene!=='transmission'&&speech?.lines?.[speech.index]?.who===id),
+          actor,faceToFace,
           text, ordinary,
           profile: p,
           volume: settings.master * settings.voice,
@@ -599,8 +604,10 @@
       speaking = true;
       mix();
       const current = token;
+      if(faceToFace)u.onstart=()=>{if(current===token)stopSystemFace=root.VoidLipSync?.systemVoice?.(actor,id,u);};
       u.onend = u.onerror = () => {
         if (current === token) {
+          stopSystemFace?.();stopSystemFace=null;
           speaking = false;
           clearTimeout(speechTimer);
           mix();

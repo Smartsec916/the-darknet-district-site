@@ -137,6 +137,7 @@
  const interactions=()=>[
   ...(freightRoad()?[freightRoad().entrance,freightRoad().railway.cityOutbound]:[]),
   {id:'board',label:'BOARD YOUR SHIP',position:[-2,1.7,-432],action:'board',range:3.5,when:{notFlags:{shipAccess:'none'}}},
+  {id:'plugplay-nia',character:'nia',label:'TALK TO NIA',position:[club().east.NIA.x,1.7,club().east.NIA.z],action:'plugplay-nia',range:2.35},
   {id:receiver.id,character:receiver.id,label:'SPEAK TO IVO RUSK',position:[receiver.x,1.5,receiver.z],action:'quay-receive',range:2.7},
   ...TERMINAL_AT.map((t,i)=>({id:'quay-terminal-'+i,label:'ACCESS BERTH TERMINAL',position:[t.x-1.3,1.7,t.z],action:'quay-terminal',berth:i,range:2.6})),
   {id:'quay-train-pad',label:'BOARD TO LOW QUAY',position:ramps.prompt(ramps.pad),boardingWaypoint:ramps.waypoint(ramps.pad),action:'quay-train',at:'pad',range:3.2},
@@ -191,7 +192,7 @@
  // walk height: the stairs from the station to the quay (by z); on the quay, x too: the food court's walkway and its two flights (low-quay-court.js heightAt), and in
  // PLUG & PLAY the stage deck and the steps down from its rear doorway (low-quay-club.js heightAt)
  const groundHeight=(z,x)=>z<=STAIRS[0]?(tunnels.pad.height(x,z)||tunnels.city.height(x,z)||ramps.main.reduce((h,l)=>Math.max(h,ramps.height(l,x,z)||0),0)):z<STAIRS[1]?CITY_Y*(z-STAIRS[0])/(STAIRS[1]-STAIRS[0]):CITY_Y+(x!=null&&court()?court().heightAt(x,z):0)+(x!=null&&club()?club().heightAt(x,z):0);
- const api={ramps,groundHeight,CITY_Y,STAIRS,AXIS,SIDE_LIGHT,WALK,PASSAGE,CORE_HALF,ROWS,CANAL,BRIDGES,CORE_BLOCKS,STORES,WAREHOUSES,FREIGHT_STORE,storeParts,YARD,EAST_EDGE,warehouseParts,rigSpots,yardBounds,APARTMENT_DOORS,mirrorX,ID,WY,SEG,CX,TRACKS,Z,BOUNDS,SPAWN,BERTHS,HOME_BERTH,PARKED,TERMINAL_AT,BLOCKS,MESSAGES,TERMINAL_ID,TERMINAL_SRC,solids,interactions,layout,plan,mapSpace,live:null};
+ const api={ramps,groundHeight,CITY_Y,STAIRS,AXIS,SIDE_LIGHT,WALK,PASSAGE,CORE_HALF,ROWS,CANAL,BRIDGES,CORE_BLOCKS,STORES,WAREHOUSES,receiver,FREIGHT_STORE,storeParts,YARD,EAST_EDGE,warehouseParts,rigSpots,yardBounds,APARTMENT_DOORS,mirrorX,ID,WY,SEG,CX,TRACKS,Z,BOUNDS,SPAWN,BERTHS,HOME_BERTH,PARKED,TERMINAL_AT,BLOCKS,MESSAGES,TERMINAL_ID,TERMINAL_SRC,solids,interactions,layout,plan,mapSpace,live:null};
  api.models=(location,quality)=>location===ID?{[TERMINAL_ID]:{src:TERMINAL_SRC,scale:1},...(club()?.models()||{}),...(court()?.models(quality)||{}),...(quality==='low'?{}:{[RAIL_CAB_ID]:{src:RAIL_CAB_SRC},[FACADE_ID]:{src:FACADE_SRC}})}:{};
   // ---- wiring (also in Node, so the tests see the layout) ----
  api.build=build;
@@ -471,6 +472,7 @@
     const actor=container.instantiateModelsToScene(n=>'quay-receiver-'+n,false);
     for(const mesh of actor.rootNodes)mesh.parent=anchor;
     root.VoidAssets.ownInstance(actor,anchor);
+    root.VoidLipSync?.bind(anchor,receiver.id);
     anchor.onDisposeObservable.addOnce(()=>container.dispose());
     actor.animationGroups.find(g=>g.name.endsWith('-idle'))?.start(true);
     receiverAnchor=anchor;
@@ -479,9 +481,20 @@
     console.warn('[Low Quay] Warehouse receiver:',error);
    }finally{receiverLoading=false;}
   }
+  const story=root.VoidQuayStoryFreight,nia=club().east.NIA;
+  let niaPending=false,niaRetry=0;
+  function showNia(){
+   if(niaPending||Date.now()<niaRetry||root.VoidLowQuayClub?.state?.rehearsal)return;
+   niaPending=true;story.actor(scene,parent,'plugplay-nia','assets/models/crowd/plugplay-nia.vrpak',nia.x,CITY_Y,nia.z,nia.yaw,/Waiting$/i).catch(()=>{niaPending=false;niaRetry=Date.now()+10000;});
+  }
   const rules=root.VoidVehicleRules;
   if(rules)root.VoidVehicle?.configure?.('planet-low-quay',{
-   spots:rigSpots().map(s=>({...s,model:rules.RIG_MODEL,spec:rules.RIG_SPEC})),
+   spots:[],extraSpots:()=>rigSpots().flatMap((s,i)=>{
+    const base={...s,id:String(i),model:rules.RIG_MODEL,spec:rules.RIG_SPEC};
+    if(i!==0||!story.stage(state)||story.stage(state)==='done')return [base];
+    const park=story.parked(state);if(park&&park.id!==story.city)return [];
+    return [{...base,...(park||{}),id:story.rig,decorate:(made)=>story.deck(scene,made.root,state)}];
+   }),
    inBounds:yardBounds,renderOffset:(x,z)=>CITY_Y-groundHeight(z,x)
   });
   const aptDoors=root.VoidApartments?.streetDoorsBuild?.({scene,parent,quality,quarter:ID,elevation:CITY_Y});
@@ -520,7 +533,7 @@
     if(board)board.position=[tx+2,1.7,tz+5];return p;}};   // the board prompt waits at the new berth (set exactly when the ship lands)
   api.live.berth=()=>at;api.live.aptDoors=aptDoors;
   let apartmentTick=null;
-  const underpassLights=tunnels.lighting(B,scene,parent,[tunnels.pad,tunnels.city]);
+  const underpassLights=tunnels.lighting(B,scene,parent,[tunnels.pad,tunnels.city],{transitionsOnly:true});
   function tick(time){
    underpassLights.tick(!ride&&typeof walker!=='undefined'?walker:null);
    const now=performance.now();
@@ -570,6 +583,7 @@
     const remaining=ride?(ride.dur-ride.t)+(trainStop===stop?0:35):commuting?(17-(clock-commuting.start))+(commuting.to===stop?0:35):departure-clock+(docked?0:17);
     draw(docked,remaining);
    }
+   if(Math.hypot(wx-nia.x,wz-nia.z)<30)showNia();
    if(Math.hypot(wx-receiver.x,wz-receiver.z)<55)void showReceiver();
    city?.tick?.(time,{x:wx,z:wz});
    aptDoors?.tick(apartmentTick===null?0:Math.min(.1,Math.max(0,time-apartmentTick)));apartmentTick=time;
@@ -580,6 +594,7 @@
  }
  if(typeof document!=='undefined'){const wait=setInterval(()=>{if(typeof VoidInteractions==='undefined'||!VoidInteractions.register||typeof announce==='undefined')return;clearInterval(wait);
   VoidInteractions.register('quay-terminal',({item,resume})=>{const live=api.live;const p=live?live.callShip(item.berth):plan({shipAccess:state?.story?.flags?.shipAccess,at:HOME_BERTH,target:item.berth});announce((p||{message:MESSAGES.calling}).message);resume();});
+  VoidInteractions.register('plugplay-nia',({resume})=>resume());
   VoidInteractions.register('quay-receive',({resume})=>{announce('Ivo Rusk · Warehouse 01 receiving');resume();});
   VoidInteractions.register('quay-train',({item,resume})=>{const live=api.live;live?.ride(item.at);resume();});},300);}
  if(node)module.exports=api;else root.VoidLowQuay=api;
