@@ -712,7 +712,7 @@
   run.cast=new Map();
   async function loadActor(actor,index){
    if(resident&&actor.id==='cherry-byte'&&actor.model==='npc-cherry-byte'&&!actor.localAsset){
-    return [actor.id,{parent:resident,made:resident,name:actor.name,model:actor.model,idle:actor.idle,selectedClips:new Set()}];
+    return [actor.id,{parent:resident,made:resident,name:actor.name,model:actor.model,idle:actor.idle,walkClip:resident.metadata.animationGroups.find(g=>g.name.endsWith("-vr-companion-f/walk-f"))?"vr-companion-f/walk-f":undefined,selectedClips:new Set()}];
    }
    const file=actor.localAsset&&await root.VoidChanceEncounter.castAsset(actor.localAsset);
    if(actor.localAsset&&(!run.private||!file))throw Error('Import the GLB for '+actor.name+' on this browser before playing.');
@@ -721,7 +721,8 @@
    const localBuffer=file?await file.arrayBuffer():undefined;
    const tacoHost=run.graph.id==='street-tacos'&&['sugar','spice'].includes(actor.id);
    let rigBytes;
-   const onSource=tacoHost&&!file?bytes=>{rigBytes=bytes;}:undefined;
+   const femaleWalk=tacoHost||(actor.id==='cherry-byte'&&actor.model==='npc-cherry-byte'&&!actor.localAsset&&actor.idle!=='floor-knees');
+   const onSource=femaleWalk&&!file?bytes=>{rigBytes=bytes;}:undefined;
    const container=await assets.loadContainer({src,localBuffer,onSource},scene,undefined,'encounter-cast-'+actor.id);
    if(run.signal.aborted||scene!==root.VoidBabylon.scene||scene.isDisposed){
     container.dispose();throw new DOMException('Encounter location changed','AbortError');
@@ -764,7 +765,7 @@
     figure.idle=figure.shared('idle')||figure.idle;
    }
    if(!figure.idle&&instance.animationGroups.some(group=>/(^|-)idle$/i.test(group.name)))figure.idle='idle';
-   if(tacoHost){
+   if(femaleWalk){
     const embedded=parent.metadata.animationGroups.some(g=>g.name.toLowerCase().endsWith('-walk-f'));
     if(embedded)figure.walkClip='walk-f';
     else{
@@ -772,7 +773,7 @@
      try{
       const added=await root.VoidAnimLibrary.apply(parent,figure.model,{library:'crowd:vr-companion-f',only:[id],targetFile:file||new Blob([rigBytes]),catalog:false});
       if(added.includes(id))figure.walkClip=id;
-     }catch(error){if(!run.signal.aborted)console.warn('[Street Tacos] Female Walk unavailable',error.message);}
+     }catch(error){if(!run.signal.aborted)console.warn('[Chance Encounter] Female Walk unavailable',error.message);}
      run.signal.throwIfAborted();
     }
    }

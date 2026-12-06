@@ -242,11 +242,25 @@
    if(action==='admin'&&root.VoidAdminWarFlying?.unlocked(state.story.flags)&&!npcs.some(missionBusy)&&root.VoidAdminWarFlying.menu(standard))return;
    return standard();
   }
+  const first=MSx()?.AWAKENING,rec=first&&state.universe.missions[first.id];
+  if(action==='admin'&&rec?.acquired&&!rec.completed&&rec.objectives.message&&!rec.objectives.speak&&!env.draft){
+   const m=env.trees.flatMap(t=>t.missions).find(m=>m.id===first.id);
+   const spoken=m?.objectives.filter(o=>o.id==='speak'||o.id==='introduction').flatMap(o=>o.say||[]).some(l=>!MSx().isPlaceholder(l.text));
+   if(m&&!spoken){
+    if(arg?.automatic)return;
+    return root.talkChoice([{who:'V1',silent:true,text:m.title}],[
+     {label:'Receive Admin’s introduction',run:()=>finishTalk(npcs)},
+     {label:'Leave',leave:true,run:resumeWalking}],'Admin',{menu:true,cancel:resumeWalking});
+   }
+  }
+  return finishTalk(npcs);
+  function finishTalk(npcs){
   const r=MC.treeEvent(state,env,{type:'talk',npcs,freightSite:root.VoidQuayFreight?.deliverySite?.()},root.VoidMissions,root.C||root.VoidCampaign);report(r);deliver(r);
   if(r.ask&&ask(r))return;if(r.need&&r.mission){try{resumeWalking();}catch{}return;}   // a step that costs: "YOU NEED N CR" (report) and nothing else happens
   const lines=r.lines.length?r.lines:(r.early||[]);if(lines.length&&show(lines,r))return;
   if(r.mission){try{resumeWalking();}catch{}return;}
   return handler.apply(self,args);
+  }
  }
  if(root.VoidInteractions?.handlers&&G){const map=root.VoidInteractions.handlers,get=map.get.bind(map);let busy=false;
   map.get=function(action){const h=get(action);if(typeof h!=='function')return h;return function(arg){if(busy||(action!=='admin'&&!treesOn()&&!Object.keys(env.interactions||{}).length))return h.apply(this,arguments);busy=true;try{return talkTo(action,arg,h,this,arguments);}finally{busy=false;}};};}

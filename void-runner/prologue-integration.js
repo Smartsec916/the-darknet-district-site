@@ -51,6 +51,10 @@ screen.addEventListener('click',e=>{const a=e.target.closest('button')?.dataset.
  else if(a==='personal-slot')personalInventory('slot');else if(a==='personal-optic')personalInventory('optic');
  else if(a==='personal-equip'){const p=state.progression.personal;if(p.attachments.includes('red-dot'))p.optic=p.optic?null:'red-dot';P.sync(state);save();personalInventory('optic');}
  else if(a==='personal-buy'){const p=state.progression.personal;if(!p.attachments.includes('red-dot')&&state.credits>=25){state.credits-=25;p.attachments.push('red-dot');P.sync(state);save();}personalVendor();}
+ else if(a==='port-request-ship'&&walkingLocation?.interactions?.some(i=>i.action==='terminal')){
+  const ready=VoidShips.hasShip(state)&&VoidBabylon.requestPortShip(walkingLocation);
+  resumeWalking();announce(ready?'Your ship is ready to board on Pad 01.':'Landing services could not prepare your ship.');
+ }
  else if(a==='progress-inventory')shipInventory();else if(a==='progress-hangar')maintenance();
  else if(a.startsWith('module-buy:')){if(P.buy(state,a.slice(11))){lastBought=P.modules[a.slice(11)]?.name||null;save();}equipmentShop();}
  else if(a.startsWith('module-slot:'))maintenance(a.slice(12));
@@ -168,7 +172,7 @@ VoidInteractions.register('district-stairs',()=>{if(walker){[walker.x,walker.z]=
 VoidInteractions.register('district-stairs-down',()=>{if(walker){[walker.x,walker.z]=VoidNeoChinatown.toWorld(12.6,74.4);walker.yaw=Math.PI/2;}resumeWalking();});   // the foot of the stairs, at the east end of the Sleeping Pods room, facing into the room
 VoidInteractions.register('tdd',()=>{openDistrictDoor('district-door','districtDoor');announce('The reinforced door unlocks. Step into the vestibule and present your badge.');resumeWalking();});
 VoidInteractions.register('admin',()=>{state.universe.completedObjectives.push(...(state.universe.completedObjectives.includes('meet-admin')?[]:['meet-admin']));state.story.flags.metAdmin=true;state.story.flags.metIris=true;save();talk('',[{who:'Admin',text:'Rook said you might make the trip. Welcome to The Darknet District. Your ship is fine on the landing pad; The Function charges for parking, not for staying.'},{who:'Iris',text:'We keep our own records here. Get settled, meet the locals, and keep your eyes open.'}],resumeWalking,'RETURN TO DISTRICT');});
-VoidInteractions.register('terminal',()=>{const r=VoidFactions.relay(state,VoidUniverse.system(state.location));localPanel('Landing <em>services.</em>','<p>Relay: '+r.state+'. '+(r.remoteCurrent?'Local information current.':'Remote updates delayed. Local navigation and services remain available.')+'</p>'+button('SHIP INVENTORY','progress-inventory'));});
+VoidInteractions.register('terminal',()=>{const r=VoidFactions.relay(state,VoidUniverse.system(state.location));localPanel('Landing <em>services.</em>','<p>Relay: '+r.state+'. '+(r.remoteCurrent?'Local information current.':'Remote updates delayed. Local navigation and services remain available.')+'</p>'+(VoidShips.hasShip(state)?button('REQUEST SHIP · PAD 01','port-request-ship'):'<p>No ship is registered to this pilot.</p>')+button('SHIP INVENTORY','progress-inventory'));});
 
 const prologueUpdate=update;
 update=function(dt){const old=walker?{x:walker.x,z:walker.z,yaw:walker.yaw,pitch:walker.pitch}:null,phase=flight.route?.phase;if(!globalThis.VoidFlightSession?.active||VoidFlightSession.active.status!=='PAUSED')P.powerStep(weaponBank,state,dt,VoidFlightCraft.systems(),1+(globalThis.VoidConsumableGame?.modifier('energyRecovery')||0));prologueUpdate(dt);
