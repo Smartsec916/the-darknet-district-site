@@ -2,16 +2,18 @@
 const test=require('node:test'),assert=require('node:assert/strict');
 const {createDestinationMount}=require('../void-runner/ncz-npc-destination.js');
 const {createOwnershipLedger}=require('../void-runner/ncz-npc-ownership.js');
-function fixture({axis='z',end='hi',start=null,collision=true,consume=true,ownerLedger=null,account='pilot',confirmRetirement}={}){
- const sourceScene={},sourceIdentity={},sourceController={},sourceLease={},scene={},parent={getScene:()=>scene},session={};
+function fixture({axis='z',end='hi',start=null,collision=true,consume=true,ownerLedger=null,account='pilot',confirmRetirement,fromOwner=null,reserveDestination,beforeOpen}={}){
+ const sourceScene=fromOwner?.identity?.getScene?.()||{},sourceIdentity=fromOwner?.identity||{},sourceController=fromOwner?.controller||{},sourceLease={},scene={},parent={getScene:()=>scene},session=fromOwner?.session||{};
  const sign=end==='hi'?1:-1,exit={id:'exit',x:axis==='x'?sign*2:0,z:axis==='z'?sign*2:0};
  const lane={kind:'foot',gate:'north',mid:[0,0],doors:{[end]:exit}};
- const scope={account,session,actor:'iris',generation:1,leg:0,link:'north-link',lane:'north:foot-w',from:'oldtown',to:'avenue',sourceScene,sourceIdentity,sourceController,sourceLease};
+ const from=fromOwner?.quarter||'oldtown',to=from==='oldtown'?'avenue':'oldtown';
+ const scope={account,session,actor:'iris',generation:fromOwner?.generation||1,leg:fromOwner?.leg||0,link:'north-link',lane:'north:foot-w',from,to,sourceScene,sourceIdentity,sourceController,sourceLease};
  const proof={actor:scope.actor,lane:scope.lane,from:scope.from,to:scope.to,sourceIdentity,sourceController,sourceLease,scanStartedAt:0,completedAt:1500,sourceScope:{account:scope.account,session,generation:scope.generation,leg:scope.leg,link:scope.link}};
- const Q={valid:q=>['oldtown','avenue'].includes(q),lane:()=>lane,gate:()=>({axis}),endOf:(g,q)=>q==='avenue'?end:end==='hi'?'lo':'hi',beyond:()=>({quarter:'avenue'}),solids:()=>[{id:'exit',position:[exit.x,1,exit.z],size:[1,2,1],open:false}]};
+ const Q={valid:q=>['oldtown','avenue'].includes(q),lane:()=>lane,gate:()=>({axis}),endOf:(g,q)=>q===to?end:end==='hi'?'lo':'hi',beyond:()=>({quarter:to}),solids:()=>[{id:'exit',position:[exit.x,1,exit.z],size:[1,2,1],open:false}]};
  let active=true,opts,obstructed=false,disposed=0,hook=null,takes=0,consumeHook=null,releaseCalls=0,observationHook=null,currentHook=null,ticks=0,ownerActive=true,ownerHook=null;
  const doors={secured:true,list:[{id:'exit',can:true,open:0}],closed(){return this.list.every(d=>d.open===0);},secure(v){this.secured=v;},release(id){releaseCalls++;return id==='exit';}};
- const mount=createDestinationMount({Q,confirmRetirement,isOwnerCurrent:ownerLedger?(owner)=>{ownerHook?.(owner);return ownerActive&&ownerLedger.read(owner.account,owner.actor)===owner;}:undefined,isCurrent:()=>{currentHook?.();return active;},consumeSourceEvidence:(s,p)=>{takes++;consumeHook?.();return consume&&p===proof&&s.session===session?proof:null;},makeScene:()=>({scene,parent,dispose(){disposed++;}}),buildGate:o=>{opts=o;return {quarter:o.quarter,doors,tick(){ticks++;},dispose(){},actorOwnsLane(id,node){return o.actorPeople().get(id)?.node===node;},actorPosition(id){const node=o.actorPeople().get(id)?.node;const observed=node?{...node.position,quarter:o.quarter,identity:node}:null;observationHook?.();return observed;}};},blocked:collision?(x,z,loc)=>{assert.equal(loc.quarter,'avenue');assert.equal(loc.solids,opts.doorContext.solids());hook?.();return obstructed;}:undefined});
+ const mount=createDestinationMount({Q,confirmRetirement,reserveDestination,isOwnerCurrent:ownerLedger?(owner)=>{ownerHook?.(owner);return ownerActive&&ownerLedger.read(owner.account,owner.actor)===owner;}:undefined,isCurrent:()=>{currentHook?.();return active;},consumeSourceEvidence:(s,p)=>{takes++;consumeHook?.();return consume&&p===proof&&s.session===session?proof:null;},makeScene:()=>({scene,parent,dispose(){disposed++;}}),buildGate:o=>{opts=o;return {quarter:o.quarter,doors,tick(){ticks++;},dispose(){},actorOwnsLane(id,node){return o.actorPeople().get(id)?.node===node;},actorPosition(id){const node=o.actorPeople().get(id)?.node;const observed=node?{...node.position,quarter:o.quarter,identity:node}:null;observationHook?.();return observed;}};},blocked:collision?(x,z,loc)=>{assert.equal(loc.quarter,to);assert.equal(loc.solids,opts.doorContext.solids());hook?.();return obstructed;}:undefined});
+ beforeOpen?.(scope);
  const handle=mount.open(scope),actor={getScene:()=>scene,isEnabled:()=>true,isDisposed:()=>false,position:start||{x:0,z:0}};
  assert.ok(handle.attach(actor));
  const rawOpen=()=>{doors.secured=false;doors.list[0].open=1;opts.doorContext.solids()[0].open=true;};
@@ -256,4 +258,55 @@ test('failed source restoration after destination loss reports recovery instead 
  assert.equal(p.closed(),true);assert.equal(ledger.read(owner.account,owner.actor),owner);
  assert.equal(adapter.people.has('iris'),false);assert.equal(f.actor.isEnabled(),false);
  assert.equal(f.handle.close(),false);assert.equal(f.disposed(),0);
+});
+
+function physicalRoundTrip({finishSecond=true}={}){
+ const ledger=createOwnershipLedger();
+ let initial,firstSettlement,secondSettlement,firstEnabled=true;
+ const a=fixture({ownerLedger:ledger,reserveDestination:s=>ledger.reserveDestination(s),beforeOpen:s=>{
+  s.sourceIdentity.isEnabled=()=>firstEnabled;s.sourceIdentity.isDisposed=()=>false;
+  initial=ledger.register({account:s.account,session:s.session,actor:s.actor,generation:s.generation,leg:s.leg,quarter:s.from,identity:s.sourceIdentity,controller:s.sourceController});
+  assert.ok(initial);
+ },confirmRetirement:ctx=>secondSettlement?.status==='settled'&&secondSettlement.result.owner===ctx.next&&secondSettlement.result.retirement===ctx.ticket});
+ const initialPeople=new Map([['iris',{node:initial.identity}]]);
+ const sourceActors={people:initialPeople,retireSource:()=>{firstEnabled=false;initialPeople.delete('iris');return {};},restoreSource:()=>{firstEnabled=true;initialPeople.set('iris',{node:initial.identity});return true;}};
+ function settle(f,owner,actors,ready){
+  reachArrival(f);const receipt=f.handle.issueArrivalReceipt();
+  const args={proof:f.proof,receipt,source:{actorSourceReservationCurrent:(l,p)=>f.sourceCurrent()&&l===f.scope.sourceLease&&p===f.proof,
+   beginActorSourceSettlement:(l,p,r,result)=>l===f.scope.sourceLease&&ledger.settlementCurrent({proof:p,receipt:r,result}),
+   settleActorSourceRecovery:(l,p,r,result)=>ready()&&ledger.settlementCurrent({proof:p,receipt:r,result})},mount:f.handle,destinationIdentity:f.actor,sourceActors:actors};
+  return ledger.beginRetirementSettlement(owner,args);
+ }
+ firstSettlement=settle(a,initial,sourceActors,()=>true);
+ assert.ok(firstSettlement);assert.equal(firstSettlement.status,'settled');
+ const first=firstSettlement.result.owner;let enabled=true;
+ a.actor.isEnabled=()=>enabled;a.actor.setEnabled=v=>{enabled=v;};
+ const b=fixture({ownerLedger:ledger,fromOwner:first,end:'lo',reserveDestination:s=>firstSettlement.reserveOnwardDestination(s,()=>true)});
+ assert.equal(firstSettlement.continuationCurrent(()=>true),true);
+ const adapter=a.handle.prepareRetirement(first);assert.ok(adapter);
+ let ready=finishSecond;
+ secondSettlement=settle(b,first,adapter,()=>ready);
+ assert.ok(secondSettlement);
+ return {ledger,a,b,adapter,first,firstSettlement,secondSettlement,ready(){ready=true;}};
+}
+test('two actual destination mounts retain separate reservations through verified onward settlement',()=>{
+ const p=physicalRoundTrip({finishSecond:false}),{a,b,adapter,secondSettlement:h,ledger}=p;
+ assert.equal(h.status,'pending');assert.equal(a.actor.isEnabled(),false);assert.equal(a.disposed(),0);
+ assert.equal(adapter.finalize(h.result.retirement),false);assert.equal(b.handle.observe().identity,b.actor);
+ assert.equal(ledger.read('pilot','iris'),h.result.owner);
+ p.ready();assert.equal(h.step(),'settled');
+ const next={...b.scope,leg:2,from:b.scope.to,to:b.scope.from,sourceIdentity:b.actor,sourceController:b.handle,sourceLease:{}};
+ assert.equal(h.reserveOnwardDestination(next,()=>true),null);
+ assert.equal(adapter.finalize(h.result.retirement),true);assert.equal(a.disposed(),1);assert.equal(b.disposed(),0);
+ const release=h.reserveOnwardDestination(next,()=>true);assert.equal(typeof release,'function');assert.equal(release(),true);
+ assert.equal(b.handle.close(),true);assert.equal(ledger.invalidate(h.result.owner),true);
+ assert.ok(ledger.register({...h.result.owner}));
+});
+test('an obsolete promoted mount cannot release the live successor reservation',()=>{
+ const {a,b,adapter,secondSettlement:h,ledger}=physicalRoundTrip();
+ assert.equal(h.status,'settled');assert.equal(adapter.finalize(h.result.retirement),true);
+ assert.equal(adapter.finalize(h.result.retirement),false);
+ assert.equal(a.handle.close(),true);assert.equal(ledger.invalidate(h.result.owner),true);
+ assert.equal(ledger.register({...h.result.owner}),null);
+ assert.equal(b.handle.close(),true);assert.ok(ledger.register({...h.result.owner}));
 });
