@@ -196,6 +196,14 @@
 
   // ---- Presentation -------------------------------------------------------
   const ads=()=>(root.VoidAds?.brands||[]).map(b=>b.id);
+  function padShipRequest(state,quarter,shipModel,parent){
+    let ship;
+    return ()=>{
+      if(state?.story?.flags?.shipAccess==='none'||quarter&&quarter!=='port')return false;
+      if(!ship){ship=shipModel(state?.activeShip||'starter','friendly',parent,{landed:true});ship.position.set(22,1.9,-96);ship.scaling.setAll(2.2);ship.rotation.y=Math.PI;}
+      return true;
+    };
+  }
   function build({scene,parent,quality,characterModel:makeCharacter,shipModel,state,request=null,instance:modelInstance,area='all',quarter=null,kiosks=configuredKiosks()}){
     // QK: the one quarter this street build makes (null: the whole city, as before the quarters). `free` lifts the test for pieces placed by a parent.
     const QK=area==='street'?QT.valid(quarter):null;let free=false;
@@ -426,12 +434,7 @@
     for(const [x,z] of [[15.4,-103.6],[32.6,-103.6],[15.4,-88.4],[32.6,-88.4]])cyl('pad-light',.2,.14,[x,.14,z],amber,true,8);
     for(let i=0;i<4;i++)box('pad-stripe',[18,.02,.25],[24,.13,-104+i*5.3],glowMat('pad-stripe','#f2b33d',.35));
     // New campaigns have no ship yet (shipAccess 'none'), so the pad stays empty until a mission grants one.
-    let parkedShip;
-    function requestShip(){
-     if(state?.story?.flags?.shipAccess==='none'||QK&&QK!=='port')return false;
-     if(!parkedShip){parkedShip=shipModel(state?.activeShip||'starter','friendly',parent,{landed:true});parkedShip.position.set(22,1.9,-96);parkedShip.scaling.setAll(2.2);parkedShip.rotation.y=Math.PI;}
-     return true;
-    }
+    const requestShip=padShipRequest(state,QK,shipModel,parent);
     requestShip();
     box('terminal-base',[.9,1.3,.6],[35.6,.65,-103],frame);plane('terminal-screen',.8,.55,[35.28,1.45,-103],texMat('landing-terminal',texture('landing-terminal',256,176,(g,W,H)=>{g.fillStyle='#04080e';g.fillRect(0,0,W,H);g.fillStyle='#7ff0ff';g.font='bold 22px monospace';g.fillText('LANDING',20,40);g.fillText('TERMINAL',20,66);g.fillStyle='#ffb347';g.font='15px monospace';g.fillText('PAD 01 · LANDING',20,104);g.fillText('PARKING: THE FUNCTION',20,128);g.fillText('[E] CONNECT',20,156);}),{glow:true}),-Math.PI/2);
     // Puddles: glossy dark water that catches the haze and the lights, not black holes.
@@ -1675,5 +1678,5 @@
       return key.startsWith('ncz:')&&(containerYard||!key.startsWith('ncz:outskirts-'));
     }));
   }
-  const api={configuredKiosks,withKiosks,layout,layoutByArea,build,models,modelsFor,toWorld,zone,streets,footprints,milked:MK,door:DOOR,districts,taxiZones,cityBox,arcade:ARCADE,quarters:QT};if(typeof module!=='undefined')module.exports=api;else root.VoidNeoChinatown=api;
+  const api={padShipRequest,configuredKiosks,withKiosks,layout,layoutByArea,build,models,modelsFor,toWorld,zone,streets,footprints,milked:MK,door:DOOR,districts,taxiZones,cityBox,arcade:ARCADE,quarters:QT};if(typeof module!=='undefined')module.exports=api;else root.VoidNeoChinatown=api;
 })(globalThis);
