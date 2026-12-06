@@ -82,10 +82,19 @@
  /* A mission that starts by notification reaches the device (personal-device.js VoidV1.notify: banner, the device's notification sound, unread count):
     messages: kept in Messages > INBOX; comms: a call in the Comms app (its words as a transcript; the voice plays only when a recorded clip exists for that exact line:
     nothing is generated); notify: the banner only. Every one also puts the mission in the Mission Log and tracks it (mission-content.js). */
+ const heldCalls=new Map();
+ function playCall(m){if(root.VoidVoiceClips?.has?.(m.from,m.text))root.VoidAudio?.speak?.(m.from,m.text);}
+ function resumeCalls(){
+  if(root.VoidEncounterGame?.tacoDialogue||root.VoidAudio?.voiceStatus?.active||typeof mode==='undefined'||mode!=='walking')return;
+  for(const [id,entry] of heldCalls){
+   heldCalls.delete(id);if(entry.state!==state)continue;
+   playCall(entry.message);break;
+  }
+ }
  function deliver(r){for(const m of (r&&r.messages)||[]){try{const who=String(m.fromName||'').toUpperCase(),hint={text:'open',help:true};
   if(m.channel==='comms'){root.VoidV1?.notify?.({app:'comms',sub:'call',key:'call:'+m.id,from:m.fromName,text:'Incoming call from '+who,hint:{text:'answer',help:true}});
    // The call's voice: only a clip that already exists (voice-clips.js). Admin's ElevenLabs voice is not approved for new lines yet, so his calls are text for now.
-   try{if(root.VoidVoiceClips?.has?.(m.from,m.text))root.VoidAudio?.speak?.(m.from,m.text);}catch{}}
+   try{if(root.VoidEncounterGame?.tacoDialogue)heldCalls.set(m.id,{message:m,state});else playCall(m);}catch{}}
   else if(m.channel==='notify')root.VoidV1?.notify?.({app:'missions',key:'note:'+m.id,from:m.fromName,text:[m.header||who,String(m.text||'').replace(/\s+/g,' ').trim().slice(0,90)].filter(Boolean).join(' · '),hint});   // a walk-near start with a header and no body: the header alone
   else root.VoidV1?.notify?.({app:'messages',sub:'inbox',key:'msg:'+m.id,from:m.fromName,header:m.header,text:'New message from '+who,hint});}catch{}}}
  // The NPC's lines; when the mission waits on a 'hear' step, closing the conversation completes it.
@@ -318,7 +327,7 @@
  const nearD={};let nearFor=null,nearWatch=[],nearLast=null;
  function giverDistance(id,L,px,pz){const g=env.givers.find(x=>x.id===id);if(!g||!g.targets?.length||!L||!Array.isArray(L.interactions))return Infinity;let best=Infinity;
   for(const it of L.interactions){if(!it||!Array.isArray(it.position))continue;for(const t of g.targets)if(it.action===t.action&&(!t.character||it.character===t.character)){const d=Math.hypot(it.position[0]-px,it.position[2]-pz);if(d<best)best=d;}}return best;}
- function nearBlocked(allowMinimized=false){try{return typeof mode==='undefined'||mode!=='walking'||(root.VoidConversationUI?.isOpen&&!(allowMinimized&&root.VoidConversationUI.isMinimized))||typeof walker==='undefined'||!walker||typeof walkingLocation==='undefined'||!walkingLocation||state?.story?.flags?.podWakePending===true||!!root.VoidCharacterCreator?.isOpen||!!root.VoidKeyMapUI?.open;}catch{return true;}}
+ function nearBlocked(allowMinimized=false){try{return !!root.VoidEncounterGame?.tacoDialogue||typeof mode==='undefined'||mode!=='walking'||(root.VoidConversationUI?.isOpen&&!(allowMinimized&&root.VoidConversationUI.isMinimized))||typeof walker==='undefined'||!walker||typeof walkingLocation==='undefined'||!walkingLocation||state?.story?.flags?.podWakePending===true||!!root.VoidCharacterCreator?.isOpen||!!root.VoidKeyMapUI?.open;}catch{return true;}}
  function nearTick(){try{if(!treesOn()||nearBlocked())return null;if(nearFor!==env.trees){nearFor=env.trees;nearWatch=MC.nearList(env.trees);}if(!nearWatch.length)return null;
   const recs=state.universe.missions||{};let hit=false;for(const k in nearD)nearD[k]=Infinity;
   for(const n of nearWatch){const r=recs[n.mission];if(r&&(r.acquired||r.completed))continue;if(!(n.npc in nearD)||nearD[n.npc]===Infinity)nearD[n.npc]=giverDistance(n.npc,walkingLocation,walker.x,walker.z);if(MC.nearHit(nearD[n.npc],n.metres))hit=true;}
@@ -490,6 +499,7 @@
   if(walkingLocation.quarter==='underground'){const at=giverPoint(id),U=root.VoidUnderground;if(!at||!U||U.placeAt(...at)!==U.placeAt(walker.x,walker.z)){p.inside=false;continue;}}if(!MC.interactionDue(r,p,d,now))continue;const line=MC.interactionPick(r.near,p);announce(g.name+' · '+line);root.VoidAudio?.speak?.(g.say||id,line,false,false,true,undefined,speakerSource(id));p.last=now;break;}}catch{}}
  const missionNearTick=nearTick;
  nearTick=function(){
+  if(heldCalls.size)resumeCalls();
   const result=missionNearTick();
   const blocked=!!(result?.offered||result?.objective||result?.prompt||nearBlocked()||(typeof speech!=='undefined'&&speech)||(typeof document!=='undefined'&&document.hidden));
   const groupPlaying=groupPlaybackTick(blocked);

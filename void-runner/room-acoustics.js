@@ -67,7 +67,7 @@
   return d.every(Number.isFinite)?{width:Math.round(d[0]+d[1]),depth:Math.round(d[2]+d[3]),height:Math.round(height),wall}:null;
  }
  const rooms=new WeakMap();
- function attach(panner,bus){
+ function attach(panner,bus,{reflectionGain=.16}={}){
   const ctx=bus.context,filter=ctx.createBiquadFilter(),level=ctx.createGain(),send=ctx.createGain();
   filter.type='lowpass';filter.frequency.value=20000;send.gain.value=0;
   panner.connect(filter);filter.connect(level);level.connect(bus);level.connect(send);
@@ -83,7 +83,7 @@
     const materials={left:r.wall,right:r.wall,front:r.wall,back:r.wall,down:r.wall,up:r.wall};
     if(!shared){const model=new R.Room(ctx,{dimensions,materials});model.late.output.connect(bus);shared={model,key};rooms.set(bus,shared);}
     else if(shared.key!==key){shared.model.setProperties(dimensions,materials);shared.key=key;}
-    wet=shared.model.late.input;send.connect(wet);send.gain.setTargetAtTime(.16,ctx.currentTime,.1);
+    wet=shared.model.late.input;send.connect(wet);send.gain.setTargetAtTime(reflectionGain,ctx.currentTime,.1);
    }).catch(()=>{});
   }
   return {update(place,ear,source){

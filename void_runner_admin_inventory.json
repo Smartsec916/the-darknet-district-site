@@ -78253,7 +78253,7 @@
       "spawn"
     ]
   },
-  "revision": "eccd679119e60155",
+  "revision": "32a1608a8ab8093e",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -91734,127 +91734,127 @@
     },
     {
       "source": "void-runner/chance-encounter-game.js",
-      "line": 112,
+      "line": 120,
       "text": "const api=root.VoidChanceEncounter,sections=api.dialogueSections(run.graph);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-game.js",
-      "line": 113,
+      "line": 121,
       "text": "const byId=new Map(run.graph.dialogue.map(row=>[row.id,row])),controls=[];",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-game.js",
-      "line": 137,
-      "text": "try{await root.VoidVoiceClips.speak({characterId:line.speaker,text:line.text,bus:output?.node||bus.node,actor:source,recording});}",
+      "line": 143,
+      "text": "try{await encounterVoice({characterId:line.speaker,text:line.text,bus:output?.node||bus.node,actor:source,recording},signal);}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-game.js",
-      "line": 233,
+      "line": 239,
       "text": ".catch(error=>{if(!waitController.signal.aborted)console.warn('Encounter waiting dialogue:',error);});",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-game.js",
-      "line": 266,
+      "line": 272,
       "text": "[3,'Somewhere a little checkbox says pedestrian detected.'],",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-game.js",
-      "line": 887,
-      "text": "try{await root.VoidVoiceClips.speak({characterId:line.speaker,text:line.text,actor,bus:out?.node||bus.node});}finally{run.signal.removeEventListener('abort',cancel);out?.dispose();}",
+      "line": 900,
+      "text": "try{await encounterVoice({characterId:line.speaker,text:line.text,actor,bus:out?.node||bus.node},run.signal);}finally{run.signal.removeEventListener('abort',cancel);out?.dispose();}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-game.js",
-      "line": 920,
+      "line": 930,
       "text": "async function say(key){const line=root.VoidCherryByte.roomLine(guest,key);if(!line)return;",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-game.js",
-      "line": 925,
+      "line": 934,
       "text": "await say(stage);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-game.js",
-      "line": 938,
+      "line": 947,
       "text": "try{await say(pick?friend+'-reply':'gadgets-'+friend);}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-game.js",
-      "line": 1116,
+      "line": 1138,
       "text": "const say=async exchanges=>{",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-game.js",
-      "line": 1121,
+      "line": 1143,
       "text": "await say(settings.introExchanges);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-game.js",
-      "line": 1125,
+      "line": 1147,
       "text": "await say(settings.positions[position].reactions);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-game.js",
-      "line": 1186,
+      "line": 1224,
       "text": "if(!onBed){await approach();if(!entry&&settings.introExchanges)await say(settings.positionExchanges);}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-game.js",
-      "line": 1198,
+      "line": 1236,
       "text": "const selected=root.VoidChanceEncounter.dialogueSections(run.graph)[section];",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-game.js",
-      "line": 1202,
+      "line": 1240,
       "text": "})().catch(error=>{if(!listening.signal.aborted)console.warn('Apartment dialogue:',error);});",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-game.js",
-      "line": 1241,
+      "line": 1278,
       "text": "await say(settings.positionExchanges);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-game.js",
-      "line": 1242,
+      "line": 1279,
       "text": "await say(settings.positions[position].reactions);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-game.js",
-      "line": 1243,
+      "line": 1280,
       "text": "}else await say(settings.positionExchanges);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-game.js",
-      "line": 1557,
+      "line": 1603,
       "text": "if(run.cherryInvite?.seated)await roomExchange(run,'farewell');",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-game.js",
-      "line": 1649,
+      "line": 1695,
       "text": "const rows=api.dialogueSections(graph)[preview.section];",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-game.js",
-      "line": 1651,
+      "line": 1697,
       "text": "errors.push(...api.previewSoundProblems(graph,preview.section,rows,new Map(graph.dialogue.map(row=>[row.id,row])),preview.target));",
       "kind": "source-reference"
     },
@@ -92065,7 +92065,7 @@
     {
       "source": "void-runner/cherry-byte.js",
       "line": 102,
-      "text": "const session={get approaching(){return !arrived&&subject===session;},async tick(dt,ask,say){if(subject!==session)return;",
+      "text": "const session={get invited(){return joined;},get approaching(){return !arrived&&subject===session;},async tick(dt,ask,say,pauseSteps,elapsed=dt){if(subject!==session)return;",
       "kind": "source-reference"
     },
     {
@@ -92874,13 +92874,13 @@
     },
     {
       "source": "void-runner/face-patches.js",
-      "line": 33,
+      "line": 57,
       "text": "doc.meshes.push({name:'Speech',primitives:p.added,extras:{targetNames:p.names},weights:p.names.map(()=>0)});",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/face-patches.js",
-      "line": 34,
+      "line": 58,
       "text": "const node=doc.nodes.length;doc.nodes.push({...doc.nodes[src],children:undefined,mesh,name:'Speech surface'});",
       "kind": "source-reference"
     },
@@ -93444,313 +93444,313 @@
     },
     {
       "source": "void-runner/live-content.js",
-      "line": 85,
+      "line": 94,
       "text": "function deliver(r){for(const m of (r&&r.messages)||[]){try{const who=String(m.fromName||'').toUpperCase(),hint={text:'open',help:true};",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/live-content.js",
-      "line": 86,
+      "line": 95,
       "text": "if(m.channel==='comms'){root.VoidV1?.notify?.({app:'comms',sub:'call',key:'call:'+m.id,from:m.fromName,text:'Incoming call from '+who,hint:{text:'answer',help:true}});",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/live-content.js",
-      "line": 89,
+      "line": 98,
       "text": "else if(m.channel==='notify')root.VoidV1?.notify?.({app:'missions',key:'note:'+m.id,from:m.fromName,text:[m.header||who,String(m.text||'').replace(/\\s+/g,' ').trim().slice(0,90)].filter(Boolean).join(' · '),hint});   // a walk-near start with a header and no body: the header alone",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/live-content.js",
-      "line": 90,
+      "line": 99,
       "text": "else root.VoidV1?.notify?.({app:'messages',sub:'inbox',key:'msg:'+m.id,from:m.fromName,header:m.header,text:'New message from '+who,hint});}catch{}}}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/live-content.js",
-      "line": 95,
+      "line": 104,
       "text": "function merge(lines){const out=[];for(const l of lines||[]){const prev=out[out.length-1];if(l&&l.who===TRANSLATOR&&prev&&prev.who!=='You'&&prev.who!==TRANSLATOR&&!prev.translation){out[out.length-1]={...prev,translation:{who:TRANSLATOR,text:l.text}};continue;}out.push(l);}return out;}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/live-content.js",
-      "line": 98,
+      "line": 107,
       "text": "function gestureNow(){try{const g=typeof speech!=='undefined'&&speech?speech.gesture:null;if(!g||speech.gestured||speech.index!==speech.lines.length-1)return;speech.gestured=true;root.VoidBabylon?.zone?.gesture?.(g.who,g.toward,g.seconds);}catch{}}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/live-content.js",
-      "line": 99,
+      "line": 108,
       "text": "/* A line's animation (npc-gestures.js; \"While saying this, <NPC> does: ...\"): played on the speaker as the line shows, once per line, then she goes back to her own behaviour. */",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/live-content.js",
-      "line": 101,
+      "line": 110,
       "text": "function lineAnim(){try{const l=typeof speech!=='undefined'&&speech?speech.lines[speech.index]:null;if(!l||!l.anim||!l.npc||speech.animAt===speech.index)return;speech.animAt=speech.index;",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/live-content.js",
-      "line": 103,
+      "line": 112,
       "text": "/* LINE TIMERS (mission-content.js TIME): `wait` seconds before a line shows (the conversation shows \"…\" meanwhile and cannot be skipped past it) and `show` seconds after a",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/live-content.js",
-      "line": 104,
+      "line": 113,
       "text": "line has appeared before the conversation goes on by itself (never past a choice). Both count only while the game runs (not in the pause menu or a hidden tab). */",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/live-content.js",
-      "line": 105,
+      "line": 114,
       "text": "const lineHeld=()=>typeof speech!=='undefined'&&!!speech&&!!speech.waiting;",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/live-content.js",
-      "line": 106,
+      "line": 115,
       "text": "function lineWaitStart(){try{if(typeof speech==='undefined'||!speech||speech.waiting)return false;const i=speech.index,l=speech.lines[i];if(!l||!(l.wait>0)||speech.waitedAt===i)return false;",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/live-content.js",
-      "line": 107,
+      "line": 116,
       "text": "speech.waiting={index:i,left:l.wait*1000,line:l,last:performance.now()};speech.lines[i]={who:l.who,text:'…',silent:true,player:true};return true;}catch{return false;}}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/live-content.js",
-      "line": 110,
+      "line": 119,
       "text": "if(typeof speakLine==='function'){const sp=speakLine;speakLine=function(){try{const l=speech&&speech.lines[speech.index];if(l&&(l.player||l.silent)){root.VoidAudio?.cancel?.();speech.readyAt=null;speech.voice={index:speech.index,at:performance.now(),started:false,ended:false,clip:false};return;}}catch{}return sp.apply(this,arguments);};}   // the player has no voice",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/live-content.js",
-      "line": 112,
+      "line": 121,
       "text": "setInterval(()=>{const now=performance.now(),dt=Math.min(10000,now-lineT);lineT=now;try{if(typeof speech==='undefined'||!speech)return;const w=speech.waiting;if(w){const d=Math.min(dt,now-w.last);w.last=now;if((typeof mode!=='undefined'&&mode==='pause')||document.hidden)return;",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/live-content.js",
-      "line": 113,
+      "line": 122,
       "text": "if(w.index!==speech.index){speech.waiting=null;return;}w.left-=d;if(w.left>0)return;speech.lines[w.index]=w.line;speech.waitedAt=w.index;speech.waiting=null;renderLine();return;}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/live-content.js",
-      "line": 114,
+      "line": 123,
       "text": "if((typeof mode!=='undefined'&&mode==='pause')||document.hidden)return;const l=speech.lines[speech.index];if(!l||!(l.show>0)||speech.shown<l.text.length||document.querySelector('#screen .choice-menu,[data-talk-choice]')||document.getElementById('speech-next')?.style.display==='none')return;",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/live-content.js",
-      "line": 115,
+      "line": 124,
       "text": "if(speech.showFor!==speech.index){speech.showFor=speech.index;speech.showLeft=l.show*1000;speech.showLast=now;}speech.showLeft-=Math.min(dt,now-speech.showLast);speech.showLast=now;if(speech.showLeft<=0){speech.showFor=-1;advanceSpeech();}}catch{}},100);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/live-content.js",
-      "line": 116,
+      "line": 125,
       "text": "/* ANIMATION STEPS (mission-content.js animNow): when one is the step in progress and no conversation is open, the NPC plays the clip; `hold` seconds later the step is done. */",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/live-content.js",
-      "line": 118,
+      "line": 127,
       "text": "function animTick(){try{if(!treesOn()||typeof mode==='undefined'||!['walking','dock','arrival'].includes(mode)||(typeof speech!=='undefined'&&speech)||root.VoidConversationUI?.isOpen)return;",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/live-content.js",
-      "line": 124,
+      "line": 133,
       "text": "a conversation, a menu, the Sleeping Pod's wake-up, the character creator or the KeyMap (nearBlocked), nor in a hidden tab. A wait step \"only while the player stays",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/live-content.js",
-      "line": 141,
+      "line": 150,
       "text": "conversation, menu, pod wake-up, creator or KeyMap is open, the question shows in the choice window with the owner's buttons (a price on ACCEPT shows as a cost card; too few",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/live-content.js",
-      "line": 144,
+      "line": 153,
       "text": "function askTick(){try{if(askOpen&&!(typeof speech!=='undefined'&&speech))askOpen=null;if(!treesOn()||nearBlocked()||askOpen||(typeof speech!=='undefined'&&speech)||typeof root.talkChoice!=='function'||[...document.querySelectorAll('#screen .choice-menu,[data-talk-choice]')].some(n=>n.getClientRects().length))return;   // only a choice on screen (a window closed without an answer leaves its hidden buttons)",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/live-content.js",
-      "line": 154,
+      "line": 163,
       "text": "const ls=lead&&lead.length?lead:a.lines;if(!root.talkChoice(merge(ls.map(l=>MC.mapLine(env,l))),choices,'',{offer:o,guideMission:a.mission})){askOpen=null;return false;}if(typeof speech!=='undefined'&&speech)speech.askStep=a.key;return true;}catch{askOpen=null;return false;}}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/live-content.js",
-      "line": 158,
+      "line": 167,
       "text": "/* After the conversation: the V1 banner for a contact added / a profile followed (the Mission Log notice already said it). */",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/live-content.js",
-      "line": 160,
+      "line": 169,
       "text": "const name=who.charAt(0)+who.slice(1).toLowerCase();root.VoidV1?.notify?.({app:'social',key:'contact:'+r.mission+':'+who,from:name,text:name+' added to contacts · following on Social',hint:{text:'open',help:true}});lastContact={text:name+' added to contacts · following on Social',at:Date.now()};}catch{}}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/live-content.js",
-      "line": 162,
+      "line": 171,
       "text": "const heard=r=>()=>{try{const x=MC.treeEvent(state,env,{type:'heard',mission:r.hear.mission},root.VoidMissions,root.C||root.VoidCampaign);report(x);deliver(x);if(x.lines&&x.lines.length&&show(x.lines,x))return;}catch{}try{resumeWalking();}catch{}};   // (20 Nov 2026) the next 'hear' step's lines follow in the same conversation",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/live-content.js",
-      "line": 165,
+      "line": 174,
       "text": "if(r?.mission&&typeof speech!=='undefined'&&speech)speech.guideMission=r.mission;",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/live-content.js",
-      "line": 166,
+      "line": 175,
       "text": "const g=r&&r.mission&&MSx()?.GESTURES?.[r.mission+'/'+r.objective];if(g&&typeof speech!=='undefined'&&speech){speech.gesture=g;gestureNow();}return true;}catch{return false;}};",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/live-content.js",
-      "line": 181,
+      "line": 190,
       "text": "Never over a conversation or a menu; an offer closed without a choice comes back after a minute while its trigger still holds. */",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/live-content.js",
-      "line": 184,
+      "line": 193,
       "text": "if(!force&&(now-(promptAt[id]||0)<60000||nearBlocked()||(typeof speech!=='undefined'&&speech)))return false;promptAt[id]=now;",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/live-content.js",
-      "line": 185,
+      "line": 194,
       "text": "try{root.VoidV1?.notify?.({app:'missions',key:'offer:'+id+':'+now,from:p.fromName,text:'Mission offer · '+p.ask.title,hint:{text:'open',help:true}});}catch{}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/live-content.js",
-      "line": 197,
+      "line": 206,
       "text": "const speaker=env.givers.find(g=>g.id===id)?.say||id,text=r.talk?MC.interactionLine(r.talk,i):MC.interactionLine(follow.invite,0);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/live-content.js",
-      "line": 198,
+      "line": 207,
       "text": "const lines=[{who:speaker,text,ambient:true}],close=()=>{try{resumeWalking();}catch{}},choices=[];",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/live-content.js",
-      "line": 200,
+      "line": 209,
       "text": "if(r.choice&&r.reply&&r.talk)choices.push({label:r.choice,run:()=>{if(offer&&social.get(id)===offer)social.delete(id);return show([{who:speaker,text:MC.interactionLine(r.reply,i),ambient:true}],null);}});",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/live-content.js",
-      "line": 239,
+      "line": 248,
       "text": "const spoken=m?.objectives.filter(o=>o.id==='speak'||o.id==='introduction').flatMap(o=>o.say||[]).some(l=>!MSx().isPlaceholder(l.text));",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/live-content.js",
-      "line": 242,
+      "line": 251,
       "text": "return root.talkChoice([{who:'V1',silent:true,text:m.title}],[",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/live-content.js",
-      "line": 297,
+      "line": 306,
       "text": "/* THE IN-GAME CLOCK (game-clock.js): once a second, while the tab is visible and the player is walking or flying (not a menu, pause, a conversation, the pod card or a",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/live-content.js",
-      "line": 326,
+      "line": 335,
       "text": "if(!hit)return null;const r=MC.treeEvent(state,env,{type:'near',near:nearD},root.VoidMissions,root.C||root.VoidCampaign);if(r.prompt)offerPrompt(r.prompt);if(!(r.offered||r.objective))return r;nearLast={mission:r.mission,at:Date.now()};report(r);deliver(r);if(r.lines&&r.lines.length)show(r.lines,r);else{const a=inlineAsk(r);if(a)openAsk(a);}return r;}catch{return null;}}   // walked near: the giver says her offer lines (and a choice in them shows its buttons)",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/live-content.js",
-      "line": 331,
+      "line": 340,
       "text": "function saySocial(id,pool){const g=env.givers.find(x=>x.id===id),line=pool?MC.interactionLine(pool,0):'';if(!line)return;try{announce((g?.name||id)+' · '+line);root.VoidAudio?.speak?.(g?.say||id,line,false,false,true,undefined,speakerSource(id));poseUntil(id,'talk');}catch{}}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/live-content.js",
-      "line": 332,
+      "line": 341,
       "text": "function endSocial(id,why){const s=social.get(id),f=env.interactions?.[id]?.advanced?.follow;if(!s)return;social.delete(id);if(String(carry[id]?.key||'').startsWith('social:'))delete carry[id];planAt=0;if(s.phase==='active'&&s.record===f){if(why==='cancel')saySocial(id,f?.cancel);if(why==='arrive')saySocial(id,f?.arrive);}}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/live-content.js",
-      "line": 339,
+      "line": 348,
       "text": "if(f.role==='lead'&&!socialDestination(id,f)){social.delete(id);saySocial(id,f.cancel);return false;}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/live-content.js",
-      "line": 397,
+      "line": 406,
       "text": "announce(g.name+' · '+next.line);root.VoidAudio?.speak?.(g.say||id,next.line,false,false,true,undefined,speakerSource(id));spoken=true;if(r.near)ordinaryNear.set(id,{...ordinaryNear.get(id),inside:true,last:now,index:ordinaryNear.get(id)?.index||0});",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/live-content.js",
-      "line": 449,
+      "line": 458,
       "text": "if(!A||nearBlocked()||(typeof speech!=='undefined'&&speech)||root.VoidAudio?.voiceStatus?.active||callBusy())return false;",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/live-content.js",
-      "line": 478,
+      "line": 487,
       "text": "const giver=env.givers.find(g=>g.id===step.speaker),who=giver?.say||step.speaker,now=Date.now();",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/live-content.js",
-      "line": 489,
+      "line": 498,
       "text": "function ordinaryTick(){try{syncOrdinaryInteractions();if((typeof document!=='undefined'&&document.hidden)||nearBlocked()||(typeof speech!=='undefined'&&speech)||!env.interactions)return;const now=Date.now();for(const [id,r] of Object.entries(env.interactions)){if(!r.near)continue;const d=giverDistance(id,walkingLocation,walker.x,walker.z),p=ordinaryNear.get(id)||{inside:false,last:-Infinity,index:0};ordinaryNear.set(id,p);if(d>r.distance+.75){p.inside=false;continue;}if(d>r.distance||p.inside)continue;const g=env.givers.find(x=>x.id===id);if(!g||g.targets.some(t=>beginnerWants(t.action))||(treesOn()&&MC.treeWants(state,env,[id])))continue;",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/live-content.js",
-      "line": 490,
+      "line": 499,
       "text": "if(walkingLocation.quarter==='underground'){const at=giverPoint(id),U=root.VoidUnderground;if(!at||!U||U.placeAt(...at)!==U.placeAt(walker.x,walker.z)){p.inside=false;continue;}}if(!MC.interactionDue(r,p,d,now))continue;const line=MC.interactionPick(r.near,p);announce(g.name+' · '+line);root.VoidAudio?.speak?.(g.say||id,line,false,false,true,undefined,speakerSource(id));p.last=now;break;}}catch{}}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/live-content.js",
-      "line": 494,
+      "line": 504,
       "text": "const blocked=!!(result?.offered||result?.objective||result?.prompt||nearBlocked()||(typeof speech!=='undefined'&&speech)||(typeof document!=='undefined'&&document.hidden));",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/live-content.js",
-      "line": 506,
+      "line": 516,
       "text": "const giver=env.givers.find(g=>g.id===id||g.say===id||g.name===id);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/live-content.js",
-      "line": 527,
+      "line": 537,
       "text": "world (nearBlocked: not in a conversation, menu, the pod's wake-up, the creator or the KeyMap) and the tab is shown. Whole seconds are kept in story.flags.md_<mission>",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/live-content.js",
-      "line": 595,
+      "line": 605,
       "text": "const say={enter:null,in:null,wait:who+' waits for you to catch up.',paused:who+' has stopped: you are too far away. Go back to them.','caught-up':who+' catches up with you.','wrong-stop':who+' is going to '+(((root.VoidQuarters?.STOPS||[]).find(q=>q.id===planCache[x.npc]?.stop)||{}).name||'another stop')+', not there: they stay out of this cab.','hail-failed':who+' could not get a cab: '+(x.reason||'try again in a moment.'),'in-cab':who+' gets in the cab.','ride-out':who+' gets out with you.','no-cab':x.npc===root.VoidStreetPair?.CAT_ID?'The cat does not ride in cabs: it waits here for you.':who+' stays in the city: she does not ride there. She waits here for you.',across:x.text||null}[x.event];",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/live-content.js",
-      "line": 596,
+      "line": 606,
       "text": "if(say)try{announce(say);}catch{}}catch{}}",
       "kind": "source-reference"
     },
@@ -93804,7 +93804,7 @@
     },
     {
       "source": "void-runner/low-quay-court.js",
-      "line": 590,
+      "line": 592,
       "text": "talk('',[{who:item.name,text:item.line,ambient:true,dismissAfterSpeech:true}],()=>{visitorChat=null;resume();},'CLOSE');",
       "kind": "source-reference"
     },
@@ -99630,49 +99630,49 @@
     },
     {
       "source": "void-runner/ship-audio.js",
-      "line": 554,
+      "line": 555,
       "text": "const faceToFace=!!placement||(typeof speech!=='undefined'&&speech?.scene!=='transmission'&&speech?.lines?.[speech.index]?.who===id);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/ship-audio.js",
-      "line": 584,
+      "line": 585,
       "text": "if (!root.speechSynthesis || !root.SpeechSynthesisUtterance) return false;",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/ship-audio.js",
-      "line": 590,
+      "line": 591,
       "text": "speechTimer = setTimeout(() => { if(token === current) speak(id, text, true, browserOnly, ordinary, key,placement); }, 1000);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/ship-audio.js",
-      "line": 595,
+      "line": 596,
       "text": "const u = new root.SpeechSynthesisUtterance(text);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/ship-audio.js",
-      "line": 602,
+      "line": 603,
       "text": "u.volume = Math.min(1,settings.master * studioMix.master * settings.voice * studioMix.dialogue * p.volume * distanceGain);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/ship-audio.js",
-      "line": 611,
+      "line": 612,
       "text": "clearTimeout(speechTimer);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/ship-audio.js",
-      "line": 615,
+      "line": 616,
       "text": "root.speechSynthesis.speak(u);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/ship-audio.js",
-      "line": 616,
+      "line": 617,
       "text": "speechTimer = setTimeout(() => {",
       "kind": "source-reference"
     },
@@ -100404,43 +100404,43 @@
     },
     {
       "source": "void-runner/voice-clips.js",
-      "line": 130,
+      "line": 138,
       "text": "async function speak(o){const job={who:o&&o.characterId,text:o&&o.text,ended:false,endedAt:0};now=job;try{return await speakOne(o);}finally{job.ended=true;job.endedAt=performance.now();}}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/voice-clips.js",
-      "line": 137,
+      "line": 145,
       "text": "const v=typeof speech!=='undefined'&&speech&&speech.lines[speech.index]?.text===text?speech.voice:null,play={};",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/voice-clips.js",
-      "line": 144,
-      "text": "if(characterId==='sugar'||characterId==='spice')input.gain.value*=10**((characterId==='sugar'?3:5)/20); // Dialogue trim before distance and room attenuation.",
+      "line": 152,
+      "text": "if(characterId==='sugar'||characterId==='spice')input.gain.value*=10**((characterId==='sugar'?3:(typeof walkingLocation!=='undefined'&&walkingLocation?.apartment?9:5))/20); // Dialogue trim before distance and room attenuation.",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/voice-clips.js",
-      "line": 149,
+      "line": 157,
       "text": "if(typeof speech!=='undefined'&&speech&&speech.lines[speech.index]?.text===text)speech.rate=Math.max(20,text.length/Math.max(.5,data.duration-.15));",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/voice-clips.js",
-      "line": 170,
+      "line": 178,
       "text": "function foreign(who,text){const l=lookup.get(key(who,text));return l&&l.shown===text&&l.text!==text?{text:l.text,translation:text}:null;}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/voice-clips.js",
-      "line": 175,
+      "line": 183,
       "text": "renderLine=function(){if(speech)speech.rate=null;voicedRender();const line=speech?.lines[speech.index];if(line&&line.who!=='pilot')screen.querySelector('.speech-controls')?.insertAdjacentHTML('afterbegin','<button data-action=\"speech-replay\" class=\"quiet\" title=\"Replay line\">REPLAY ↺</button>');};",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/voice-clips.js",
-      "line": 176,
+      "line": 184,
       "text": "screen.addEventListener('click',e=>{if(e.target.closest('button')?.dataset.action!=='speech-replay'||!speech)return;speakLine();});",
       "kind": "source-reference"
     },
@@ -101634,7 +101634,7 @@
     "void-runner/area-map.js": "f3f3872ab9d5fdbec33fbb2c84d673bfd14ff2f3af3f7c87a1452d230c0865ec",
     "void-runner/asset-endpoint.js": "08cc7eda8021d32c4e17b3c0d36f5ec29b2c09b4e7d3b3282ea1a5959c691581",
     "void-runner/asset-pipeline.js": "9a3399b124c123a7622f326f8f4785e3e3458a6363cb6f1f7a725181ff5e71bf",
-    "void-runner/asset-url.js": "74dbc09a39944b5e5916b609c7d46548ec5ad2787205e828f0ade7a7406380d5",
+    "void-runner/asset-url.js": "d7bee2484227ec701ff950a8acf2bead1477af9108061a629993e5fc6ececdf6",
     "void-runner/avatar-preview.js": "49fc0fd31a95e4d8a78968688a50a299381779839aadbc9aabe3f253a48db052",
     "void-runner/babylon-integration.js": "9a8c49f9aaadfc54b3345da7a287e83a137f3b4c1d1aba640cb28cbf3830972b",
     "void-runner/babylon-renderer.js": "5f0b31e39f9f483d96c615fcb9e90f40dc4e60db696d34871e5b2870be65df03",
@@ -101649,7 +101649,7 @@
     "void-runner/catalog-shop.js": "515cec09499bea9b9d9aaffb9b6f03ff8684bcea24d825d85cf70d711c118077",
     "void-runner/chance-crossing.js": "9537b3ac79687f7ae96d5a8520ac431fe0ba2c401cb25010763eadb6733bc19b",
     "void-runner/chance-encounter-editor.js": "287e13cca46c54e29a3eea7c2c5f4d92a7e36fda6cbedefdf74b7808bacead72",
-    "void-runner/chance-encounter-game.js": "8504524dcc27923135f3b0babd6bbafae269d9f07f1091162fcf4290098424ac",
+    "void-runner/chance-encounter-game.js": "683965f36e97af8464805989893f9d39d686b8902f8082dff611ac7cdbc6115e",
     "void-runner/chance-encounter.js": "d70f11fb783d94b6a12401fa6fd7116feba8368be9c9f46310db0719135e5dae",
     "void-runner/character-appearance.js": "ca0215d4a126e1964ea6d217e2eff83af987306a73f5586e5780389d21afe8a9",
     "void-runner/character-assembler.js": "f767aeba9246cfa668243356e9a81d70c349275a438539cd541c81771c2a261f",
@@ -101657,7 +101657,7 @@
     "void-runner/character-creator.js": "a942efa8e6797848f2c5ea4957d6010d842b6680bc65a73e10de58e53e91af15",
     "void-runner/character-finish.js": "4fc7c0c8dd611061b6664284fe9dbee2708169cf01147e4db9afc0cb6a40908d",
     "void-runner/character-fit.js": "ee63772c43aa17513e8325b03ee8fee759e3fbf2407fa9adc3912921a6efcbc9",
-    "void-runner/cherry-byte.js": "68034b1ce7bfe44956c56da25adb3090e35d480dbec288cb329049c72d979bdd",
+    "void-runner/cherry-byte.js": "0dc21aac7ec30ac4c1b2a8c88f9b6dfbaebd348fa20216ed1fea15c043e80f08",
     "void-runner/cinematic-editor.js": "8146a792526d5f8108dbdb4df496f8f35e9a1aaa9bbfea9ce885e524ee3d32bb",
     "void-runner/cinematic-locations.js": "c6ddd2b2b9f3f68cba4ad3c9a1552090c2c247a83394dab9645302ef46896a47",
     "void-runner/cinematic-presentation.js": "2dbeba72a9edb91ec379f3e4d5dd8fba8d7cf0170e939d35345cfbed55a7a76d",
@@ -101689,7 +101689,7 @@
     "void-runner/corporate-security.js": "dab3f0b81984694d41bd7364a2f6ed2f3bd89eeff74b4ef9db493b037220c8e4",
     "void-runner/corporate.js": "44e87ff810126250fb5005ac91f0dd05c0c71ebba394e73b66baf8313492a319",
     "void-runner/crosswalks.js": "69acf44a540a6ba7314d68bf38fa74ad93482ca993629675eae3ca0d8a9a1d60",
-    "void-runner/crowd.js": "6bc0bd45caaef8a46e2fb2af8df3e513061a394dadeac65ef34c35766a544c2e",
+    "void-runner/crowd.js": "3387241a067b70e804643a0739be96b5bda0a351d8050467228507b7513a8927",
     "void-runner/cult-room-build.js": "0c214de2d365ced6fb53b49724e2f1e98cd629ab16b3a2981929399237f6efc4",
     "void-runner/cult-room-editor.js": "9b23ec2070f4f29563f029af14e960326abacd20403bf53842c86af8535be865",
     "void-runner/cult-room.js": "e4c485f0586d02c2aae26b5bfb4940f4e8abc434726aa42e9044734565431a1c",
@@ -101730,7 +101730,7 @@
     "void-runner/expansion.js": "edb1612b5e4827242edb349e40c600fbd37c8cee15bb23f8f7c259812cce9cf8",
     "void-runner/exploration-controller.js": "7a928f1e8777e72e507ac3cbdb7afc59838824bc085ef2cc787a7133aabbdcc0",
     "void-runner/exploration-data.js": "1a7f311dd37ddf545a0d83423848a7959f66976456f8dfbdcb7c1e6c56e6c638",
-    "void-runner/face-patches.js": "eb81cb6b36a4fc48bc9d81eda40d0d207fb3618bb0309cc9d219db29087ce38b",
+    "void-runner/face-patches.js": "c4bdb67130fb2a8c8503614cf17c29e8a2c72d41d77c2f99cc7551f18443908a",
     "void-runner/faction-battle.js": "3566336f27e8a33636ec164fd2a31c2d3c2d1473bbdac3ca02df176432d3887a",
     "void-runner/faction-battles.js": "a5eb4863fb899e5cffa3c20a451cb342588026b45c400ade1bcacdf955aa4add",
     "void-runner/faction-scenes.js": "063ebe8664b5255b4d8e6756c8d1b94adfe23c53b95794fa9eafd8f68e2ba4f3",
@@ -101770,12 +101770,12 @@
     "void-runner/item-catalog-editor.js": "e205a69c12971d130d7cfec31e2cb8b413c0f9f3967522b4044431714d830180",
     "void-runner/kestrel-model.js": "99b735c7ee25b73896fc227936e9842495bed3373e4425d4c07d6a3774d0936d",
     "void-runner/keymap.js": "1b238b52482147a86ef7cc85c09166d4502c07c576699552268d831ee9115d22",
-    "void-runner/live-content.js": "e7ba85bc528d9bc809cc7fc26badda6a8a2768cef5c5e25423cbf1265a805e48",
+    "void-runner/live-content.js": "48fb3e3c1a2a12bc5dfb1a166b2f6b95f9a90f9725af0c2df1f961698885cdc0",
     "void-runner/loading.js": "3b1ce003609f717d0bb8bc7f75ed29408007bea0fdeb582fee24247e50440d94",
     "void-runner/local-progress.js": "a277ca2a7f3c54df324fbbb99052281699e10eebae4a81ffd38c362d0ad753d8",
     "void-runner/low-quay-city.js": "784c52f88ae397f77ad4cb04972c06f1289e457012d4c3119002261ff643e16b",
     "void-runner/low-quay-club.js": "478d4229bbff091e863fef8ef7aa8b14c72c2134578abb6bfc49220754f79984",
-    "void-runner/low-quay-court.js": "9481d912bf023b1fabe843405242a6f494a47507200fe8be0efb2360c7fbc561",
+    "void-runner/low-quay-court.js": "68357a67df1c6fea36c0e5eaa028d4ba5bf1d223e30becf7e18e9a648c788e51",
     "void-runner/low-quay.js": "96a247bb4cf91e4fd6fa79f4c62ce47fbd338bc76d65e93a477d4d376ee6ad07",
     "void-runner/lucky-cat.js": "ffd9366d9a813a05c928d66364ba72ec702d670313dd926ba5e45539b73d1b03",
     "void-runner/main-story.js": "edca65f433d1c7de6fe72f0e09fadb974ee46cf22cae5f5eb583db0756f921b0",
@@ -101854,7 +101854,7 @@
     "void-runner/npc-gestures.js": "6bae4ee5f32d94ace98b05e0418ef448128342ad1e58d471763328ea3b02668a",
     "void-runner/npc-library.js": "e844f74f5cc952adea5b83494d9ab29b9d4344ff29fd283a6d6560a1a9f408b2",
     "void-runner/npc-lip-sync.js": "71fe2198c989be989a8876edf557ff978b67d75f9fcf009ec0cf2f2442fe47c8",
-    "void-runner/npc-look.js": "9654ee1c704e5f2d23b16c6b1c14ed2eb3f72bb165b4dead42bd31c91fabd2a4",
+    "void-runner/npc-look.js": "18048e12af086e6e5f711b805bd1dac13a6f1374306acc249bd28576799a8dc4",
     "void-runner/npc-looks.js": "733033d838fddc6a7fcc448619b1c3829fae46fa3465007796406145f494ddc6",
     "void-runner/npc-made.js": "dcfb94b6a61762bd7eb0dc5bc8c7f65e747b85a2723e87e85197f89f45825dda",
     "void-runner/npc-map.js": "6e5e33b47b1b088f43f414c02ac38fe5f5c61d136e1d6efc1573c46ba2c62368",
@@ -101871,7 +101871,7 @@
     "void-runner/outskirts-range-lines.js": "943202529a7dc0d424c8ca668cc812231e5befd3889504e3c00dcda922075fbc",
     "void-runner/outskirts-range.js": "e09d3104f75d8b2cfea160af569ad9dbcf41cf44d2e3f9b2fe8497ae6ce1dc33",
     "void-runner/pawn-shop.js": "88eef96f4d1f0506fb51ec3f54b74d7f27c7bfbd97307d2ce9d97ce070c58823",
-    "void-runner/personal-device.js": "621efe4178a4495eb781a873b130b01b56251de1868ec87b7df2c75764f9b0ca",
+    "void-runner/personal-device.js": "98994baddedc98348624a37e28f7c66fce83fb457524f43b3ab619e8d6db76d2",
     "void-runner/personal-hud.js": "a9126fc52339462d86eb60228b6fbfe96deb02b57df991b13e57514b486d6be5",
     "void-runner/pilot-flight.js": "81d1478343c5cb3b0d4db602b75e8103811c811fa692e0ec0be3ac3d185a30cb",
     "void-runner/pixel-neon.js": "6ee67f953375dfe1d461c5b3ba682ce3422d0c61aeedacd16e989f7a049532e9",
@@ -101909,14 +101909,14 @@
     "void-runner/road-taxi.js": "5e7b80fbf781337cb26e82ed5251f7315ac2dfd99a8b486451a555f871a34f12",
     "void-runner/rook-cargo-gen.js": "b6358f40ce2edc114354779615409ac917dcdd989c57231399029a1f8fdaeea6",
     "void-runner/rook-cargo-jobs.js": "b6bc48c908815af061c0d32a1c29f981f8fbe9397ff2f5d4de74e10830b4ee5e",
-    "void-runner/room-acoustics.js": "473889360140f11fdb0b81f5aa7c48e8d2c50cbe36415eec185afea7eed26866",
+    "void-runner/room-acoustics.js": "c792aeac5153a782f2c5f3106fe311ae08b4d99629c7a31405e1d65fd7cd5a72",
     "void-runner/sable-volt.js": "ed0187e351d8b83dad3d1e4f1180f36a7da7f8d3a68df2dc64aaedc8cfb0a121",
     "void-runner/scenes.js": "66c858e7bd4d7ee02b43a44565c269466b0b2538d013b0886727850a251e8a5c",
     "void-runner/sensor-integration.js": "dbc0c3f26ee4ba90c3999e407baa045396bda2859d58db48e62a011b17f0ba60",
     "void-runner/sensors.js": "da2b6dc9c79cede5d52b7349e01b21ec11af02a2b8d614cd1a054c3873964f37",
     "void-runner/shared-activities.js": "9e55cf50935747ccb18878eb8ee429c6a00e7b0b3f4266a919ba1f847631b33b",
     "void-runner/shared-rig.js": "ed6a486e5c700a37ce9c1ade441724795c0336d9d5815c0425cb9186023285a0",
-    "void-runner/ship-audio.js": "94ef96b2920576d6f3e81a3c1c3e29eff07c694b9d20729c2c2e71583f510731",
+    "void-runner/ship-audio.js": "4fefbb229bef2f0f94f53eea8dcec86a52da768962fd3e2288f25eb118489e98",
     "void-runner/ship-loadout.js": "105f0b474a6d5d286fde1b1e62a1684ab3e09231fc5b42cb3f94034f7f5a8653",
     "void-runner/ships.js": "33d74147ff088df45b50ef2b7e204f7a7cb7b68786913a159b843766d1062466",
     "void-runner/signals.js": "b285bf5cb059d0fc50916f78b9d9616a9aaefb77ecb64adfadd254220eff53de",
@@ -101960,7 +101960,7 @@
     "void-runner/vesper-visuals.js": "4843fb84e033b55247464c6e255b7ef2c08b35cb4e3218149c72e36c2a6e00d1",
     "void-runner/vesper-world.js": "ec9e3939b4facd150b5235cc69d00161c9c1c698388c4782f35cefa64d074b6d",
     "void-runner/vesper.js": "7ba61da7ff678896d3ab4a162cbbcc9e51b4bb452d8d58c97382979c600123a1",
-    "void-runner/voice-clips.js": "d63eec8e255a594ed248ccd434519ad2129b89a43c705428bab38a4641718637",
+    "void-runner/voice-clips.js": "77106b6edb061e959b651b9fa5fbde72d9b7044bfab01187a5c7c8b7adbc7710",
     "void-runner/voice-imports.js": "270cf41bdb485708de9886fa5d455a6b2e09df84e3a5d168aabc8c4c4acf7cc1",
     "void-runner/voice-provider.js": "8a1cd10de8ea7160bbeafe0853204b996fff4e1d6a8e5dbf654a60f132a319ef",
     "void-runner/vr-combat.js": "cb3efeecb5aa2e84d49c1590b4bc916e2bf9e4ddb7194c97ef07b400b80d24d0",

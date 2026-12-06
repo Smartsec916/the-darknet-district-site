@@ -179,7 +179,7 @@
     (Admin's Mission 001 call) keeps playing as it arrives (live-content.js deliver). A line without a clip, or with the voice off, shows for 2.2 s. */
  const VC=()=>root.VoidVoiceClips;
  function callVoicePlan(c,text){try{const V=VC();if(!V||!c.who||c.lines.length<2||V.has(c.who,String(text)))return null;return c.lines.some(l=>V.has(c.who,l))?{i:-1,next:Date.now()+D.CALL_LINE.first,job:null,at:0,until:0,doneAt:0}:null;}catch{return null;}}
- function callVoiceTick(){const c=call;if(!c||c.ended||!c.voice)return;const v=c.voice,t=Date.now();if(v.doneAt)return;
+ function callVoiceTick(){const c=call;if(!c||c.ended||!c.voice||root.VoidEncounterGame?.tacoDialogue)return;const v=c.voice,t=Date.now();if(v.doneAt)return;
   if(v.i>=0){const j=v.job;if(j?(!j.ended&&t-v.at<45000)||(j.ended&&performance.now()-j.endedAt<450):t<v.until)return;}else if(t<v.next)return;
   v.i++;if(v.i>=c.lines.length){v.i=c.lines.length-1;v.doneAt=t;v.job=null;return;}
   const l=c.lines[v.i];let spoke=false;try{spoke=!!VC()?.has?.(c.who,l)&&root.VoidAudio?.speak?.(c.who,l)===true;}catch{}v.at=t;v.job=spoke?VC()?.now||null:null;v.until=t+D.CALL_LINE.every;

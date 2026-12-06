@@ -248,7 +248,7 @@
    get people(){return patrons.map(p=>({i:p.i,look:p.look,state:p.state,x:p.at.x,z:p.at.z,seat:p.seat?.id||null,spot:p.spot?p.spot.h.id:null,loaded:!!p.node,clip:p.clip}));},
    tick(time,player){
     if(disposed||!player||!root.VoidAssets||!root.VoidNPCEscort||!CN)return;
-    const dt=last===null?0:Math.min(.1,Math.max(0,time-last));last=time;
+    const elapsed=last===null?0:Math.max(0,time-last),dt=Math.min(.1,elapsed);last=time;
     if(Math.hypot(centre.x-player.x,centre.z-player.z)>150)return;
     const around=[...patrons,...(others?.()||[])];
     for(const p of patrons){
@@ -264,7 +264,7 @@
       while(p.route&&step>0){const t=p.route[0],dx=t.x-p.at.x,dz=t.z-p.at.z,d=Math.hypot(dx,dz);
        if(d<=step){p.at.x=t.x;p.at.z=t.z;step-=d;p.route.shift();if(!p.route.length){p.route=null;arrive(p,time);}}
        else{p.at.x+=dx*step/d;p.at.z+=dz*step/d;p.yaw=Math.atan2(dx,dz);step=0;}}
-      if(p.route)set(p,'walk');
+      if(p.route){set(p,'walk');p.anim?.setWalkRate?.(elapsed?(PATRON.speed*pace*dt-step)/(elapsed*1.55):0);}
      }else think(p,dt,time);
      if(!p.node.isEnabled())continue;
      p.node.position.set(p.at.x,Q.groundHeight(p.at.z,p.at.x),p.at.z);p.node.rotation.y=CN.ease(p.node.rotation.y,p.yaw,dt,p.state==='sit'?12:7);
@@ -447,13 +447,14 @@
    get people(){return visitors.filter(v=>v.node&&!v.insideHome&&!v.riding).map(v=>({x:v.at.x,z:v.at.z,state:v.route?'walking':'standing',activity:v.node.metadata?.activity||'',name:v.name,route:v.route}));},
    tick(time,player){
     if(disposed||!player||!root.VoidAssets||!root.VoidNPCEscort)return;
-    const dt=last===null?0:Math.min(.1,Math.max(0,time-last));last=time;
+    const elapsed=last===null?0:Math.max(0,time-last),dt=Math.min(.1,elapsed);last=time;
     for(const actor of visitors){
      if(!actor.node){
       if(Math.hypot(actor.at.x-player.x,actor.at.z-player.z)<145&&!actor.loading&&
        visitors.filter(v=>v.loading).length<2&&performance.now()>=(actor.retryAt||0))load(actor);
       continue;
      }
+     const startX=actor.at.x,startZ=actor.at.z;
      let moving=false;
      const stopped=visitorChat===actor.id;
      const here=actor.stops[actor.index],train=Q.live?.passengerTrain?.();
@@ -560,6 +561,7 @@
      }else actor.waitedForMate=false;
      const pose=moving?'Walking':stopped||(chatting&&!listening)||actor.wait>3&&stop.order?'talk':stop.activity==='watching'?'watch':'idle';
      actor.node.metadata.activity=moving?'walking':chatting?(stop.activity==='meeting'?'flirting':'chatting'):stop.activity||'standing';
+     if(moving&&elapsed)actor.clips.Walking.speedRatio=Math.hypot(actor.at.x-startX,actor.at.z-startZ)/(elapsed*1.55);
      if(pose!==actor.pose){
       actor.pose=pose;
       actor.fade={elapsed:0,from:Object.fromEntries(Object.entries(actor.clips).map(([name,clip])=>[name,clip.weight]))};
