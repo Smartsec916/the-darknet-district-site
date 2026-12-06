@@ -23,7 +23,7 @@
   transport:{title:'Housing & transportation',look:'transport',speaker:'ad-reader-hype',speakers:['ad-reader-hype']},
   tech:{title:'Technology & black-market services',look:'tech',speaker:'ad-reader-deep',speakers:['ad-reader-deep','ad-reader-hype']},
   government:{title:'Government announcements',label:'GOVERNMENT ANNOUNCEMENT',look:'government',speaker:'news-anchor',speakers:['news-anchor','government-announcer']},
-  warflying:{title:'Pro-WarFlying advertisements',look:'warflying',speaker:'warflying-host',speakers:['warflying-host','ad-reader-hype']},
+  warflying:{title:'Pro-WarFlying advertisements',look:'warflying',speaker:'warflying-ad'},
   // The owner's space-station ads (relay-content.json): the speaker is the segment's own.
   shipgear:{title:'Ship equipment (the owner’s space-station ads)',look:'shipgear'},
   police:{title:'Police recruitment (the owner’s space-station ads)',look:'police'},
@@ -107,8 +107,8 @@
   oldtown:{name:'Old Town',cats:['food','dating','tech','cyber','housing','warflying','district'],speaks:true},
   port:{name:'The Port',cats:['transport','housing','health','shipgear','police','warflying'],speaks:true},
   avenue:{name:'The Avenue',cats:['food','dating','cyber','housing','transport','health','corporate','shipgear','police','warflying','district','government'],speaks:true},
-  // The Function Gate end of the Avenue. The owner: no Darknet District advertisements near the Corporate District.
-  corporate:{name:'Function Gate end of the Avenue',cats:['corporate','government','health'],speaks:true}
+  // The Function Gate end of the Avenue. The owner: no Darknet District advertisements near the Corporate District. WarFlying ads play here too (the owner, 6 Dec 2026: they "will be shown everywhere currently in the game").
+  corporate:{name:'Function Gate end of the Avenue',cats:['corporate','government','health','warflying'],speaks:true}
  };
  /* WHICH ZONE A SPOT IS IN. Checked top to bottom; the first match wins. rect is [x0,x1,z0,z1] in street metres (the same numbers as ncz-quarters.js).
     zone:null means NO SCREEN stands there at all (the owner: none near the Temple; its road is the East Gate's). */

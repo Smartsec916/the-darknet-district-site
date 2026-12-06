@@ -5833,13 +5833,6 @@
    "speak": "Null Energy. Sleep is a subscription you can't afford.",
    "configHash": "7241cad3e78e"
   },
-  "ad-reader-hype-192fe0d2dc": {
-   "speaker": "ad-reader-hype",
-   "text": "Who's watching the watchers?",
-   "file": "ad-reader-hype-192fe0d2dc.ogg",
-   "source": "ad-screens-data.js",
-   "configHash": "7241cad3e78e"
-  },
   "ad-reader-hype-27c8d0aea5": {
    "speaker": "ad-reader-hype",
    "text": "Identity Outlet — New you. No questions.",
@@ -5854,30 +5847,6 @@
    "file": "ad-reader-hype-36b405e097.ogg",
    "source": "ad-screens-data.js",
    "speak": "Divorce dot E X E. End your marriage without restarting.",
-   "configHash": "7241cad3e78e"
-  },
-  "ad-reader-hype-391af14414": {
-   "speaker": "ad-reader-hype",
-   "text": "Install the WarFlying App from the App Store, explore uncharted frequencies, and submit your scans to climb the global leaderboard.",
-   "file": "ad-reader-hype-391af14414.ogg",
-   "source": "ad-screens-data.js",
-   "speak": "Install the War Flying App from the App Store, explore uncharted frequencies, and submit your scans to climb the global leaderboard.",
-   "configHash": "7241cad3e78e"
-  },
-  "ad-reader-hype-5fef9315ee": {
-   "speaker": "ad-reader-hype",
-   "text": "SCAN. SUBMIT. DOMINATE.",
-   "file": "ad-reader-hype-5fef9315ee.ogg",
-   "source": "ad-screens-data.js",
-   "speak": "Scan. Submit. Dominate.",
-   "configHash": "7241cad3e78e"
-  },
-  "ad-reader-hype-61754fe99a": {
-   "speaker": "ad-reader-hype",
-   "text": "Join the Tessaly System's fastest-growing WarFlying community!",
-   "file": "ad-reader-hype-61754fe99a.ogg",
-   "source": "ad-screens-data.js",
-   "speak": "Join the Tessaly System's fastest-growing War Flying community!",
    "configHash": "7241cad3e78e"
   },
   "ad-reader-hype-76564971ba": {
@@ -5910,14 +5879,6 @@
    "file": "ad-reader-hype-9c1954d563.ogg",
    "source": "ad-screens-data.js",
    "speak": "Milked. Come for the atmosphere. Stay because your tab is enormous.",
-   "configHash": "7241cad3e78e"
-  },
-  "ad-reader-hype-b24b37c896": {
-   "speaker": "ad-reader-hype",
-   "text": "YOU ARE.",
-   "file": "ad-reader-hype-b24b37c896.ogg",
-   "source": "ad-screens-data.js",
-   "speak": "You Are.",
    "configHash": "7241cad3e78e"
   },
   "ad-reader-hype-c644ab2c4d": {
@@ -6176,120 +6137,6 @@
    "file": "news-anchor-af03f987c4.ogg",
    "source": "ad-screens-data.js",
    "configHash": "0e8d4d8591ad"
-  },
-  "warflying-host-092be256c0": {
-   "speaker": "warflying-host",
-   "text": "WARFLYING — THE GALAXY IS YOUR PLAYGROUND!",
-   "file": "warflying-host-092be256c0.ogg",
-   "source": "ad-screens-data.js",
-   "speak": "War Flying. The Galaxy Is Your Playground!",
-   "configHash": "dba1b040ba69"
-  },
-  "warflying-host-2a5f6c001b": {
-   "speaker": "warflying-host",
-   "text": "Think you're the best scanner in the Tessaly System?",
-   "file": "warflying-host-2a5f6c001b.ogg",
-   "source": "ad-screens-data.js",
-   "configHash": "dba1b040ba69"
-  },
-  "warflying-host-48436b89f2": {
-   "speaker": "warflying-host",
-   "text": "PRIVATE FREQUENCIES. PUBLIC GLORY.",
-   "file": "warflying-host-48436b89f2.ogg",
-   "source": "ad-screens-data.js",
-   "speak": "Private Frequencies. Public Glory.",
-   "configHash": "dba1b040ba69"
-  },
-  "warflying-host-73a1644561": {
-   "speaker": "warflying-host",
-   "text": "Install WarFlying from your App Store today!",
-   "file": "warflying-host-73a1644561.ogg",
-   "source": "ad-screens-data.js",
-   "speak": "Install War Flying from your App Store today!",
-   "configHash": "dba1b040ba69"
-  },
-  "warflying-host-8561c4cdc9": {
-   "speaker": "warflying-host",
-   "text": "Launch your ship and start scanning.",
-   "file": "warflying-host-8561c4cdc9.ogg",
-   "source": "ad-screens-data.js",
-   "configHash": "dba1b040ba69"
-  },
-  "warflying-host-8ccf6be987": {
-   "speaker": "warflying-host",
-   "text": "Prove it!",
-   "file": "warflying-host-8ccf6be987.ogg",
-   "source": "ad-screens-data.js",
-   "configHash": "dba1b040ba69"
-  },
-  "warflying-host-9123728e1c": {
-   "speaker": "warflying-host",
-   "text": "One top spot.",
-   "file": "warflying-host-9123728e1c.ogg",
-   "source": "ad-screens-data.js",
-   "configHash": "dba1b040ba69"
-  },
-  "warflying-host-ab7e13c0ae": {
-   "speaker": "warflying-host",
-   "text": "DOWNLOAD. FLY. SCAN. SUBMIT.",
-   "file": "warflying-host-ab7e13c0ae.ogg",
-   "source": "ad-screens-data.js",
-   "speak": "Download. Fly. Scan. Submit.",
-   "configHash": "dba1b040ba69"
-  },
-  "warflying-host-b510b151b1": {
-   "speaker": "warflying-host",
-   "text": "Hit SUBMIT SCANS to upload your discoveries.",
-   "file": "warflying-host-b510b151b1.ogg",
-   "source": "ad-screens-data.js",
-   "speak": "Hit Submit Scans to upload your discoveries.",
-   "configHash": "dba1b040ba69"
-  },
-  "warflying-host-bf60535fa8": {
-   "speaker": "warflying-host",
-   "text": "Climb the WarFlying Leaderboard!",
-   "file": "warflying-host-bf60535fa8.ogg",
-   "source": "ad-screens-data.js",
-   "speak": "Climb the War Flying Leaderboard!",
-   "configHash": "dba1b040ba69"
-  },
-  "warflying-host-c553976c77": {
-   "speaker": "warflying-host",
-   "text": "Hundreds of competitors.",
-   "file": "warflying-host-c553976c77.ogg",
-   "source": "ad-screens-data.js",
-   "configHash": "dba1b040ba69"
-  },
-  "warflying-host-d034b20ac6": {
-   "speaker": "warflying-host",
-   "text": "Think you've got what it takes to become the Tessaly System's #1 WarFlyer?",
-   "file": "warflying-host-d034b20ac6.ogg",
-   "source": "ad-screens-data.js",
-   "speak": "Think you've got what it takes to become the Tessaly System's number one War Flyer?",
-   "configHash": "dba1b040ba69"
-  },
-  "warflying-host-d0737d6e1d": {
-   "speaker": "warflying-host",
-   "text": "Thousands of signals.",
-   "file": "warflying-host-d0737d6e1d.ogg",
-   "source": "ad-screens-data.js",
-   "configHash": "dba1b040ba69"
-  },
-  "warflying-host-dc2fd86cd9": {
-   "speaker": "warflying-host",
-   "text": "Download WarFlying from the App Store.",
-   "file": "warflying-host-dc2fd86cd9.ogg",
-   "source": "ad-screens-data.js",
-   "speak": "Download War Flying from the App Store.",
-   "configHash": "dba1b040ba69"
-  },
-  "warflying-host-e82aed0dff": {
-   "speaker": "warflying-host",
-   "text": "GET SCANNING. GET RANKED. GET LEGENDARY.",
-   "file": "warflying-host-e82aed0dff.ogg",
-   "source": "ad-screens-data.js",
-   "speak": "Get Scanning. Get Ranked. Get Legendary.",
-   "configHash": "dba1b040ba69"
   }
  }
 }

@@ -133,3 +133,8 @@ The owner: the advertisement boards "should have different scrolling text and vo
 - **Recorded:** `RECORD.ads` is now on. All 74 brand, announcement and WarFlying lines were rendered offline with Kokoro (free, under 1 MB). `speak` (see `speakText`) only changes how the engine reads a line (no trademark sign, "dot E X E"); the words shown are the owner's, unchanged. The board handles are still not recorded (`RECORD.board` false).
 - `node tools/audio/extract-lines.cjs --only ad-screens-data.js` adds just these lines; a full run still drops older entries (see the audition doc).
 - Restrictions added/removed: none. Not heard by ear here (software machine).
+
+## 6 Dec 2026 (later): pro-WarFlying ads, one voice, every board
+- The owner: WarFlying ads "will be shown everywhere currently in the game", voice https://elevenlabs.io/voices/DduhIyyKkOosbP8VefhP ("David - Sports Arena Announcer"). They now play in every zone including the Function Gate end (that restriction is removed; its test is updated). Quays have no screens yet.
+- Speaker `warflying-ad` (not in the Kokoro registry). Clips live in `extra/manifest.json`, registered by `node tools/audio/warflying-ads-import.cjs --clips <folder>` (files `wfad-01`..`wfad-20`; `--list` prints the numbered lines). The Kokoro stand-in clips of these ads were removed. Until the 20 clips are imported these ads show timed captions only.
+- Recorded so far: line 01 only (in ElevenLabs flow mmZmuLK4MXuji3Flhw1m, 42 credits). The rest is about 800 credits (about 15 cents).

@@ -78253,7 +78253,7 @@
       "spawn"
     ]
   },
-  "revision": "3c7b3d166a6cce57",
+  "revision": "d01731b9575eba9b",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -87069,15 +87069,6 @@
       "voiceProfile": "ad-reader-hype"
     },
     {
-      "id": "ad-reader-hype-192fe0d2dc",
-      "character": "ad-reader-hype",
-      "text": "Who's watching the watchers?",
-      "source": "void-runner/ad-screens-data.js",
-      "kind": "recorded-literal",
-      "provenance": "Voice manifest literal; may be conditional or retained for archived playback. Source references show current code.",
-      "voiceProfile": "ad-reader-hype"
-    },
-    {
       "id": "ad-reader-hype-27c8d0aea5",
       "character": "ad-reader-hype",
       "text": "Identity Outlet — New you. No questions.",
@@ -87090,33 +87081,6 @@
       "id": "ad-reader-hype-36b405e097",
       "character": "ad-reader-hype",
       "text": "Divorce.exe — End your marriage without restarting.",
-      "source": "void-runner/ad-screens-data.js",
-      "kind": "recorded-literal",
-      "provenance": "Voice manifest literal; may be conditional or retained for archived playback. Source references show current code.",
-      "voiceProfile": "ad-reader-hype"
-    },
-    {
-      "id": "ad-reader-hype-391af14414",
-      "character": "ad-reader-hype",
-      "text": "Install the WarFlying App from the App Store, explore uncharted frequencies, and submit your scans to climb the global leaderboard.",
-      "source": "void-runner/ad-screens-data.js",
-      "kind": "recorded-literal",
-      "provenance": "Voice manifest literal; may be conditional or retained for archived playback. Source references show current code.",
-      "voiceProfile": "ad-reader-hype"
-    },
-    {
-      "id": "ad-reader-hype-5fef9315ee",
-      "character": "ad-reader-hype",
-      "text": "SCAN. SUBMIT. DOMINATE.",
-      "source": "void-runner/ad-screens-data.js",
-      "kind": "recorded-literal",
-      "provenance": "Voice manifest literal; may be conditional or retained for archived playback. Source references show current code.",
-      "voiceProfile": "ad-reader-hype"
-    },
-    {
-      "id": "ad-reader-hype-61754fe99a",
-      "character": "ad-reader-hype",
-      "text": "Join the Tessaly System's fastest-growing WarFlying community!",
       "source": "void-runner/ad-screens-data.js",
       "kind": "recorded-literal",
       "provenance": "Voice manifest literal; may be conditional or retained for archived playback. Source references show current code.",
@@ -87153,15 +87117,6 @@
       "id": "ad-reader-hype-9c1954d563",
       "character": "ad-reader-hype",
       "text": "Milked — Come for the atmosphere. Stay because your tab is enormous.",
-      "source": "void-runner/ad-screens-data.js",
-      "kind": "recorded-literal",
-      "provenance": "Voice manifest literal; may be conditional or retained for archived playback. Source references show current code.",
-      "voiceProfile": "ad-reader-hype"
-    },
-    {
-      "id": "ad-reader-hype-b24b37c896",
-      "character": "ad-reader-hype",
-      "text": "YOU ARE.",
       "source": "void-runner/ad-screens-data.js",
       "kind": "recorded-literal",
       "provenance": "Voice manifest literal; may be conditional or retained for archived playback. Source references show current code.",
@@ -87463,141 +87418,6 @@
       "kind": "recorded-literal",
       "provenance": "Voice manifest literal; may be conditional or retained for archived playback. Source references show current code.",
       "voiceProfile": "news-anchor"
-    },
-    {
-      "id": "warflying-host-092be256c0",
-      "character": "warflying-host",
-      "text": "WARFLYING — THE GALAXY IS YOUR PLAYGROUND!",
-      "source": "void-runner/ad-screens-data.js",
-      "kind": "recorded-literal",
-      "provenance": "Voice manifest literal; may be conditional or retained for archived playback. Source references show current code.",
-      "voiceProfile": "warflying-host"
-    },
-    {
-      "id": "warflying-host-2a5f6c001b",
-      "character": "warflying-host",
-      "text": "Think you're the best scanner in the Tessaly System?",
-      "source": "void-runner/ad-screens-data.js",
-      "kind": "recorded-literal",
-      "provenance": "Voice manifest literal; may be conditional or retained for archived playback. Source references show current code.",
-      "voiceProfile": "warflying-host"
-    },
-    {
-      "id": "warflying-host-48436b89f2",
-      "character": "warflying-host",
-      "text": "PRIVATE FREQUENCIES. PUBLIC GLORY.",
-      "source": "void-runner/ad-screens-data.js",
-      "kind": "recorded-literal",
-      "provenance": "Voice manifest literal; may be conditional or retained for archived playback. Source references show current code.",
-      "voiceProfile": "warflying-host"
-    },
-    {
-      "id": "warflying-host-73a1644561",
-      "character": "warflying-host",
-      "text": "Install WarFlying from your App Store today!",
-      "source": "void-runner/ad-screens-data.js",
-      "kind": "recorded-literal",
-      "provenance": "Voice manifest literal; may be conditional or retained for archived playback. Source references show current code.",
-      "voiceProfile": "warflying-host"
-    },
-    {
-      "id": "warflying-host-8561c4cdc9",
-      "character": "warflying-host",
-      "text": "Launch your ship and start scanning.",
-      "source": "void-runner/ad-screens-data.js",
-      "kind": "recorded-literal",
-      "provenance": "Voice manifest literal; may be conditional or retained for archived playback. Source references show current code.",
-      "voiceProfile": "warflying-host"
-    },
-    {
-      "id": "warflying-host-8ccf6be987",
-      "character": "warflying-host",
-      "text": "Prove it!",
-      "source": "void-runner/ad-screens-data.js",
-      "kind": "recorded-literal",
-      "provenance": "Voice manifest literal; may be conditional or retained for archived playback. Source references show current code.",
-      "voiceProfile": "warflying-host"
-    },
-    {
-      "id": "warflying-host-9123728e1c",
-      "character": "warflying-host",
-      "text": "One top spot.",
-      "source": "void-runner/ad-screens-data.js",
-      "kind": "recorded-literal",
-      "provenance": "Voice manifest literal; may be conditional or retained for archived playback. Source references show current code.",
-      "voiceProfile": "warflying-host"
-    },
-    {
-      "id": "warflying-host-ab7e13c0ae",
-      "character": "warflying-host",
-      "text": "DOWNLOAD. FLY. SCAN. SUBMIT.",
-      "source": "void-runner/ad-screens-data.js",
-      "kind": "recorded-literal",
-      "provenance": "Voice manifest literal; may be conditional or retained for archived playback. Source references show current code.",
-      "voiceProfile": "warflying-host"
-    },
-    {
-      "id": "warflying-host-b510b151b1",
-      "character": "warflying-host",
-      "text": "Hit SUBMIT SCANS to upload your discoveries.",
-      "source": "void-runner/ad-screens-data.js",
-      "kind": "recorded-literal",
-      "provenance": "Voice manifest literal; may be conditional or retained for archived playback. Source references show current code.",
-      "voiceProfile": "warflying-host"
-    },
-    {
-      "id": "warflying-host-bf60535fa8",
-      "character": "warflying-host",
-      "text": "Climb the WarFlying Leaderboard!",
-      "source": "void-runner/ad-screens-data.js",
-      "kind": "recorded-literal",
-      "provenance": "Voice manifest literal; may be conditional or retained for archived playback. Source references show current code.",
-      "voiceProfile": "warflying-host"
-    },
-    {
-      "id": "warflying-host-c553976c77",
-      "character": "warflying-host",
-      "text": "Hundreds of competitors.",
-      "source": "void-runner/ad-screens-data.js",
-      "kind": "recorded-literal",
-      "provenance": "Voice manifest literal; may be conditional or retained for archived playback. Source references show current code.",
-      "voiceProfile": "warflying-host"
-    },
-    {
-      "id": "warflying-host-d034b20ac6",
-      "character": "warflying-host",
-      "text": "Think you've got what it takes to become the Tessaly System's #1 WarFlyer?",
-      "source": "void-runner/ad-screens-data.js",
-      "kind": "recorded-literal",
-      "provenance": "Voice manifest literal; may be conditional or retained for archived playback. Source references show current code.",
-      "voiceProfile": "warflying-host"
-    },
-    {
-      "id": "warflying-host-d0737d6e1d",
-      "character": "warflying-host",
-      "text": "Thousands of signals.",
-      "source": "void-runner/ad-screens-data.js",
-      "kind": "recorded-literal",
-      "provenance": "Voice manifest literal; may be conditional or retained for archived playback. Source references show current code.",
-      "voiceProfile": "warflying-host"
-    },
-    {
-      "id": "warflying-host-dc2fd86cd9",
-      "character": "warflying-host",
-      "text": "Download WarFlying from the App Store.",
-      "source": "void-runner/ad-screens-data.js",
-      "kind": "recorded-literal",
-      "provenance": "Voice manifest literal; may be conditional or retained for archived playback. Source references show current code.",
-      "voiceProfile": "warflying-host"
-    },
-    {
-      "id": "warflying-host-e82aed0dff",
-      "character": "warflying-host",
-      "text": "GET SCANNING. GET RANKED. GET LEGENDARY.",
-      "source": "void-runner/ad-screens-data.js",
-      "kind": "recorded-literal",
-      "provenance": "Voice manifest literal; may be conditional or retained for archived playback. Source references show current code.",
-      "voiceProfile": "warflying-host"
     },
     {
       "id": "kai:dialogue.greet.0",
@@ -102369,7 +102189,7 @@
     "void-runner/account.js": "e1e4f69a5c91bf4baedf4d7febfee1794da635eced604aa710db1a3a547162a3",
     "void-runner/achievements.js": "5135c8857ba795e90b6151168c44eb1eb2a75b4a27a2a3536827b04aee4cb74f",
     "void-runner/ad-art.js": "95aa9edc5b00507726638fd58694cf0908e54011690a013bdeb3047f7ccd511b",
-    "void-runner/ad-screens-data.js": "a681865e26ecb71716596861a6c93e64363d1408cf71c4151daee44e91c4e63f",
+    "void-runner/ad-screens-data.js": "3d57c4232187e01dccdea8ecb2bc524971affb4d50f11289fd0b6b628d1a1603",
     "void-runner/ad-screens.js": "79ad3b709854e64b09b24ba25146226b91bc8663f38f6992e12c5f2ee0b3fbc5",
     "void-runner/admin-warflying.js": "b5f93995ff3f95e747e4957d6cd0b8a4d6037dcf847aea556f50260d55115a1b",
     "void-runner/anchorage.js": "d14cb16e54a7d807696eed2f4a1492168e66b62aff9fe46e121283caee54570c",
@@ -102739,7 +102559,7 @@
     "void-runner/zoom-detail.js": "6510598c4633a95bb673d68d16707784fe394fdff50a5842561ffb5e4675b0b3",
     "tools/admin-inventory.cjs": "6ac2791d1520daa80c0932c7be6bad00687d76e38ef8b8015a95ed0d0a219a9e",
     "tools/audio/npc-voice-registry.json": "744d41508bddea4a9c5e1ef38cf16b6a148ad00653b6787fb50f985153694363",
-    "void-runner/assets/audio/voice/manifest.json": "99c33b88a2d9cf63914a0517501220b36463b8a29b80aac0f84701f076913c56",
+    "void-runner/assets/audio/voice/manifest.json": "e1c8ffb4ce30e26115ba034152d54a22cf37ef389363afa8157e17876b3b4c32",
     "void-runner/save-manifest.json": "f454f041f1a981f071fdc1bf1bcbb29149a3e57e4e038456fc0899b94f0a4ae0"
   },
   "coverage": {

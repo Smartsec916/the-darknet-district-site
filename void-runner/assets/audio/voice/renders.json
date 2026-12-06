@@ -5094,12 +5094,6 @@
   "generatedAt": "2026-12-06",
   "runtime": "kokoro-onnx 0.6.1 / onnxruntime 1.31.0"
  },
- "ad-reader-hype-192fe0d2dc": {
-  "configHash": "7241cad3e78e",
-  "textHash": "6f4a7d45a34b",
-  "generatedAt": "2026-12-06",
-  "runtime": "kokoro-onnx 0.6.1 / onnxruntime 1.31.0"
- },
  "ad-reader-hype-27c8d0aea5": {
   "configHash": "7241cad3e78e",
   "textHash": "e51ead113091",
@@ -5109,24 +5103,6 @@
  "ad-reader-hype-36b405e097": {
   "configHash": "7241cad3e78e",
   "textHash": "2fbd831ebfdc",
-  "generatedAt": "2026-12-06",
-  "runtime": "kokoro-onnx 0.6.1 / onnxruntime 1.31.0"
- },
- "ad-reader-hype-391af14414": {
-  "configHash": "7241cad3e78e",
-  "textHash": "0be14541ef94",
-  "generatedAt": "2026-12-06",
-  "runtime": "kokoro-onnx 0.6.1 / onnxruntime 1.31.0"
- },
- "ad-reader-hype-5fef9315ee": {
-  "configHash": "7241cad3e78e",
-  "textHash": "b56ffc430dc3",
-  "generatedAt": "2026-12-06",
-  "runtime": "kokoro-onnx 0.6.1 / onnxruntime 1.31.0"
- },
- "ad-reader-hype-61754fe99a": {
-  "configHash": "7241cad3e78e",
-  "textHash": "0c0e426068e4",
   "generatedAt": "2026-12-06",
   "runtime": "kokoro-onnx 0.6.1 / onnxruntime 1.31.0"
  },
@@ -5151,12 +5127,6 @@
  "ad-reader-hype-9c1954d563": {
   "configHash": "7241cad3e78e",
   "textHash": "82b4779b18f7",
-  "generatedAt": "2026-12-06",
-  "runtime": "kokoro-onnx 0.6.1 / onnxruntime 1.31.0"
- },
- "ad-reader-hype-b24b37c896": {
-  "configHash": "7241cad3e78e",
-  "textHash": "9f30121d4b73",
   "generatedAt": "2026-12-06",
   "runtime": "kokoro-onnx 0.6.1 / onnxruntime 1.31.0"
  },
@@ -5355,96 +5325,6 @@
  "news-anchor-af03f987c4": {
   "configHash": "0e8d4d8591ad",
   "textHash": "25a225bf4cb4",
-  "generatedAt": "2026-12-06",
-  "runtime": "kokoro-onnx 0.6.1 / onnxruntime 1.31.0"
- },
- "warflying-host-092be256c0": {
-  "configHash": "dba1b040ba69",
-  "textHash": "00fa0174eda4",
-  "generatedAt": "2026-12-06",
-  "runtime": "kokoro-onnx 0.6.1 / onnxruntime 1.31.0"
- },
- "warflying-host-2a5f6c001b": {
-  "configHash": "dba1b040ba69",
-  "textHash": "bcca7629b735",
-  "generatedAt": "2026-12-06",
-  "runtime": "kokoro-onnx 0.6.1 / onnxruntime 1.31.0"
- },
- "warflying-host-48436b89f2": {
-  "configHash": "dba1b040ba69",
-  "textHash": "f13deaf150ec",
-  "generatedAt": "2026-12-06",
-  "runtime": "kokoro-onnx 0.6.1 / onnxruntime 1.31.0"
- },
- "warflying-host-73a1644561": {
-  "configHash": "dba1b040ba69",
-  "textHash": "4229b429ff0c",
-  "generatedAt": "2026-12-06",
-  "runtime": "kokoro-onnx 0.6.1 / onnxruntime 1.31.0"
- },
- "warflying-host-8561c4cdc9": {
-  "configHash": "dba1b040ba69",
-  "textHash": "d80db38b926d",
-  "generatedAt": "2026-12-06",
-  "runtime": "kokoro-onnx 0.6.1 / onnxruntime 1.31.0"
- },
- "warflying-host-8ccf6be987": {
-  "configHash": "dba1b040ba69",
-  "textHash": "6ca06f9a7e3f",
-  "generatedAt": "2026-12-06",
-  "runtime": "kokoro-onnx 0.6.1 / onnxruntime 1.31.0"
- },
- "warflying-host-9123728e1c": {
-  "configHash": "dba1b040ba69",
-  "textHash": "bad96517a7c5",
-  "generatedAt": "2026-12-06",
-  "runtime": "kokoro-onnx 0.6.1 / onnxruntime 1.31.0"
- },
- "warflying-host-ab7e13c0ae": {
-  "configHash": "dba1b040ba69",
-  "textHash": "19b77f5a5fa9",
-  "generatedAt": "2026-12-06",
-  "runtime": "kokoro-onnx 0.6.1 / onnxruntime 1.31.0"
- },
- "warflying-host-b510b151b1": {
-  "configHash": "dba1b040ba69",
-  "textHash": "0c374960aee3",
-  "generatedAt": "2026-12-06",
-  "runtime": "kokoro-onnx 0.6.1 / onnxruntime 1.31.0"
- },
- "warflying-host-bf60535fa8": {
-  "configHash": "dba1b040ba69",
-  "textHash": "b49cf18fe047",
-  "generatedAt": "2026-12-06",
-  "runtime": "kokoro-onnx 0.6.1 / onnxruntime 1.31.0"
- },
- "warflying-host-c553976c77": {
-  "configHash": "dba1b040ba69",
-  "textHash": "35c150d6563a",
-  "generatedAt": "2026-12-06",
-  "runtime": "kokoro-onnx 0.6.1 / onnxruntime 1.31.0"
- },
- "warflying-host-d034b20ac6": {
-  "configHash": "dba1b040ba69",
-  "textHash": "36fb174fc8e6",
-  "generatedAt": "2026-12-06",
-  "runtime": "kokoro-onnx 0.6.1 / onnxruntime 1.31.0"
- },
- "warflying-host-d0737d6e1d": {
-  "configHash": "dba1b040ba69",
-  "textHash": "3bdbfc6383ed",
-  "generatedAt": "2026-12-06",
-  "runtime": "kokoro-onnx 0.6.1 / onnxruntime 1.31.0"
- },
- "warflying-host-dc2fd86cd9": {
-  "configHash": "dba1b040ba69",
-  "textHash": "c794bcb9dd71",
-  "generatedAt": "2026-12-06",
-  "runtime": "kokoro-onnx 0.6.1 / onnxruntime 1.31.0"
- },
- "warflying-host-e82aed0dff": {
-  "configHash": "dba1b040ba69",
-  "textHash": "108aaa9bd101",
   "generatedAt": "2026-12-06",
   "runtime": "kokoro-onnx 0.6.1 / onnxruntime 1.31.0"
  }
