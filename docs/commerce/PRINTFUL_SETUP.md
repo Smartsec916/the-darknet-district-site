@@ -1,0 +1,28 @@
+# Printful setup checkpoint
+
+## 7 December 2026
+
+Created the manual/API store **The Darknet District API**, store ID `19200536`, through the merchant's authenticated Printful dashboard. The Shopify store ID is `15849122`. The Quick Store ID is `15789542`.
+
+Duplicated the six Shopify-connected designs into saved templates using Printful's Duplicate to templates action. Published those templates to the new API store. The shirts retain Black and sizes S–3XL, including front, back and both sleeve placements. Each sticker retains its three sizes. The towel retains its single 28 × 16 inch variant. Printful generated destination mockups from these designs. Existing storefront images are still preserved in the repository.
+
+| Product | Destination sync product ID | Variants | Saved retail prices |
+| --- | --- | ---: | --- |
+| Rebellion Edition T-Shirt | 505509821 | 6 | S–XL $28.50, 2XL $30.50, 3XL $32.50 |
+| Zen Zephyr T-shirt | 505509525 | 6 | S–XL $28.50, 2XL $30.50, 3XL $32.50 |
+| Admin Surveillance Countermeasure T-Shirt | 505509254 | 6 | S–XL $28.50, 2XL $31.00, 3XL $32.50 |
+| Holographic Fuck the System Sticker | 505508930 | 3 | 3 inch $5.50, 4 inch $6.00, 5.5 inch $6.00 |
+| Holographic QR Code Corpo-Scum Sticker | 505508582 | 3 | 3 inch $5.50, 4 inch $6.00, 5.5 inch $6.00 |
+| Milked Authorized Collection Rag | 505507934 | 1 | $13.00 |
+
+Verified destination product pages after saving. The publishing wizard initially retained suggested pricing on Zen and Rebellion despite entered values. Corrected both through the saved-product price editor and read back all six original prices. Destination variants display generated external identifiers and no original SKU. Import must explicitly match the approved destination sync product and size against the existing District product. The automatic exact-SKU match alone will not map these new products. Obtain numerical destination sync variant IDs from the official API before updating catalog mappings.
+
+Current Printful shirt production prices show $27.32 for S–XL, $29.32 for 2XL and $31.32 for 3XL. Sticker costs show $4.16, $4.43 and $4.68. The rag is $9.85. These exceed some recorded Shopify unit costs. At $28.50 and $27.32 production, a single domestic-card purchase leaves about $0.05 before shipping and tax-service fees. Review actual order estimates before launch. The price editor also displays a seasonal $0.40 surcharge for US orders from October 15 through January 17. No Growth plan was enabled.
+
+The original Shopify-connected store already showed **Inactive** and an authorization-reconnect warning on arrival. Its six products were still marked synced. Reconcile that connection while Shopify remains the active public checkout.
+
+## Pending credential step
+
+Prepared a private token form named **District direct commerce**, scoped to **The Darknet District API**, with expiry **7 December 2027**. Selected View and manage orders, View store products, View store files, and View and manage store webhooks. The token has not been created. The merchant must complete credential creation in the developer portal and place its secret directly into `PRINTFUL_TOKEN` in the existing Render service's Environment settings. Use Save only. Set `PRINTFUL_STORE_ID=19200536` alongside it. Keep `COMMERCE_PRODUCTION` disabled during tests.
+
+After secure configuration, verify the token's store, read product/variant and print-file mappings, preserve the District handles and variant IDs, obtain shipping/cost estimates, and configure signed v2 webhooks. No manufacturing order was submitted.
