@@ -298,7 +298,7 @@
   function ask(m){const t=asked.get(m);if(t!=null&&clock<t)return;asked.set(m,clock+20);Promise.resolve(A.load('crowd:'+m,{src:fileOf(m),background:true},scene)).catch(e=>{try{console.info('[VOID//RUNNER made givers] '+m+' is not on this machine ('+(e&&e.message||e)+').');}catch{}});}
   function itemFor(id,c){let it=items.get(id);if(!it){it={id:'made-'+id,action:ACTION,character:id,label:'TALK TO '+String(c.name||id).toUpperCase(),position:[0,1.6,0],range:2.2,talk:true};items.set(id,it);}it.label='TALK TO '+String(c.name||id).toUpperCase();return it;}
   function destroyMountedActor(p){try{p.anim?.dispose?.();}catch{}for(const x of p.props)try{x.dispose();}catch{}try{p.node.dispose();}catch{}}
-  function leave(id){const p=people.get(id);if(!p)return;suspendReturn(p);people.delete(id);const L=wl(),it=items.get(id);if(L&&Array.isArray(L.interactions)&&it){const k=L.interactions.indexOf(it);if(k>=0)L.interactions.splice(k,1);}destroyMountedActor(p);}
+  function leave(id){const p=people.get(id);if(!p)return;suspendReturn(p);people.delete(id);const L=wl(),it=items.get(id);if(L&&Array.isArray(L.interactions)&&it){const k=L.interactions.indexOf(it);if(k>=0)L.interactions.splice(k,1);}destroyMountedActor(p);cleanupGateSources();}
   function arrive(id,c,P){P=scenePlan(P);const n=A.instance?.('crowd:'+c.model,parent);if(!n)return;n.metadata={...n.metadata,character:id,made:id,displayName:c.name};
    for(const m of n.getChildMeshes(false)){m.isPickable=false;if(m.material&&m.material.maxSimultaneousLights<8)m.material.maxSimultaneousLights=8;}
    // a follow / lead step: where it had got to (a reload), else where she stood when it started (P.from, live-content.js; fix 19 Nov 2026: she appeared at 0, 0)
@@ -693,13 +693,27 @@
      if(has(c.model)){away.delete(id);arrive(id,c,P);}else ask(c.model);}}
    if(L&&Array.isArray(L.interactions))for(const [id,p] of people){const it=itemFor(id,p.c),k=L.interactions.indexOf(it),want=p.node.isEnabled()&&!p.going&&!sourceSuppressed(id)&&!gatePinned(p);if(want&&k<0)L.interactions.push(it);else if(!want&&k>=0)L.interactions.splice(k,1);}
    nameCards();}
-  function tick(dt){if(disposed)return;clock+=dt;if((scan-=dt)<=0){scan=.25;try{sync();}catch(e){try{console.warn('[VOID//RUNNER made givers]',e);}catch{}}}const cam=scene.activeCamera?.globalPosition||null;for(const p of people.values())if(!sourceSuppressed(p.id))try{step(p,dt,cam);}catch{}}
+  function tick(dt){if(disposed)return;clock+=dt;if((scan-=dt)<=0){scan=.25;try{sync();cleanupGateSources();}catch(e){try{console.warn('[VOID//RUNNER made givers]',e);}catch{}}}const cam=scene.activeCamera?.globalPosition||null;for(const p of people.values())if(!sourceSuppressed(p.id))try{step(p,dt,cam);}catch{}}
   // Explicitly injected ledger enables construction, never automatic travel.
   // A future scheduler must register ownership and call claimGateDeparture.
   const ownedDriver=sourceOwnership===null&&sourceLedger&&where.scene==='street'
    ?root.VoidNpcOwnership?.createMountedSourceOwnership?.({ledger:sourceLedger,getTransit:()=>root.VoidGateTransit,
      scopeCurrent:()=>gateSourcePolicy()===ownedDriver})||null:null;
   if(ownedDriver)sourceOwnership=ownedDriver;
+  const initialGateSources=new Map();
+  // Only this mount's admitted initial rows are candidates for cleanup.
+  // Never remove a successor, an active claim or an unconfirmed disposal.
+  function cleanupGateSources(){
+   let released=0;
+   if(!ownedDriver||!initialGateSources.size)return released;
+   for(const [id,owner] of initialGateSources){
+    try{
+     if(sourceLedger.read(mountedAccount,id)!==owner){initialGateSources.delete(id);continue;}
+     if(ownedDriver.releaseDisposedInitial?.(owner)===true){initialGateSources.delete(id);released++;}
+    }catch{}
+   }
+   return released;
+  }
   // Explicit initial ownership admission only; never replace a ledger row or
   // infer a generation. The trusted caller still owns mount lifecycle.
   function registerGateSource(id,generation){
@@ -716,9 +730,11 @@
     const existing=sourceLedger.read(mountedAccount,id);
     if(candidate.sourcePolicyCurrent()!==true||gateSourcePolicy()!==ownedDriver||
        root.VoidBabylon?.district?.gates!==g)return null;
-    if(existing)return matches(existing)&&sourceLedger.read(mountedAccount,id)===existing?existing:null;
-    return sourceLedger.register({account:mountedAccount,actor:id,session:mountedSession,
-     generation,leg:0,quarter:where.quarter,identity:candidate.identity,controller:g});
+    const admitted=existing?(matches(existing)&&sourceLedger.read(mountedAccount,id)===existing?existing:null):
+     sourceLedger.register({account:mountedAccount,actor:id,session:mountedSession,
+      generation,leg:0,quarter:where.quarter,identity:candidate.identity,controller:g});
+    if(admitted)initialGateSources.set(id,admitted);
+    return admitted;
    }catch{return null;}
   }
   function claimGateDeparture(id){
@@ -730,8 +746,8 @@
     return ownedDriver.claim(owner,candidate);
    }catch{return null;}
   }
-  const self={tick,claimGateDeparture,registerGateSource,stats:()=>({here:[...HERE],people:[...people.values()].map(p=>({id:p.id,name:p.c.name,model:p.c.model,x:+p.node.position.x.toFixed(2),z:+p.node.position.z.toFixed(2),yaw:+(p.node.rotation.y||0).toFixed(2),mode:p.s.mode,clip:p.clip,device:p.c.device||null,props:p.props.map(m=>m.name),talk:!!wl()?.interactions?.includes(items.get(p.id)),look:p.node.metadata?.npcLook||null,enabled:p.node.isEnabled(),esc:p.esc?{key:p.esc.key,phase:p.esc.st.phase,ride:p.esc.st.ride||null,x:+p.esc.st.x.toFixed(2),z:+p.esc.st.z.toFixed(2),yaw:+(p.esc.st.yaw||0).toFixed(2)}:null}))}),
-   get people(){return people;},gateDepartureCandidate,retireSource,restoreSource,gateSourcePolicy,dispose(){disposed=true;clearRetiredSources();for(const id of [...people.keys()])leave(id);if(root.VoidMadeNPCs&&root.VoidMadeNPCs.live===liveFn)root.VoidMadeNPCs.live=null;}};
+  const self={tick,claimGateDeparture,registerGateSource,cleanupGateSources,stats:()=>({here:[...HERE],people:[...people.values()].map(p=>({id:p.id,name:p.c.name,model:p.c.model,x:+p.node.position.x.toFixed(2),z:+p.node.position.z.toFixed(2),yaw:+(p.node.rotation.y||0).toFixed(2),mode:p.s.mode,clip:p.clip,device:p.c.device||null,props:p.props.map(m=>m.name),talk:!!wl()?.interactions?.includes(items.get(p.id)),look:p.node.metadata?.npcLook||null,enabled:p.node.isEnabled(),esc:p.esc?{key:p.esc.key,phase:p.esc.st.phase,ride:p.esc.st.ride||null,x:+p.esc.st.x.toFixed(2),z:+p.esc.st.z.toFixed(2),yaw:+(p.esc.st.yaw||0).toFixed(2)}:null}))}),
+   get people(){return people;},gateDepartureCandidate,retireSource,restoreSource,gateSourcePolicy,dispose(){disposed=true;clearRetiredSources();for(const id of [...people.keys()])leave(id);cleanupGateSources();if(root.VoidMadeNPCs&&root.VoidMadeNPCs.live===liveFn)root.VoidMadeNPCs.live=null;}};
   const liveFn=()=>self.stats();liveFn.visible=id=>people.get(id)?.node.isEnabled()===true;root.VoidMadeNPCs.live=liveFn;return self;}
  /* Name cards for the dialogue window (as mission-givers do for their speakers). */
  function nameCards(){const ch=root.VoidStoryContent?.characters;if(!ch)return;for(const [id,c] of Object.entries(chars()))if(!ch[id]||ch[id].made)ch[id]={id,name:c.name,role:'',portrait:'art/characters.png',cell:'0% 0%',faction:'independent',tags:['made'],biography:'',relationshipDefault:0,made:true};}

@@ -259,12 +259,12 @@ function admissionFixture(){
  const f=fixture(),{createOwnershipLedger}=require('../void-runner/ncz-npc-ownership.js'),ledger=createOwnershipLedger();
  const s=read('npc-made.js'),a=s.indexOf('  const ownedDriver=sourceOwnership===null'),b=s.indexOf('  const self={tick,claimGateDeparture',a);
  assert.ok(a>=0&&b>a);
- const driver={claim:()=>{throw Error('registration must not claim');}};
+ const driver={claim:()=>{throw Error('registration must not claim');},releaseDisposedInitial:o=>ledger.releaseDisposedInitial(o)};
  f.root.VoidNpcOwnership={createMountedSourceOwnership:()=>driver};
  let active=true;
- const build=new Function('sourceOwnership','sourceLedger','where','root','gateSourcePolicy','gateDepartureCandidate','mountedAccount','mountedSession',s.slice(a,b)+'return {registerGateSource};');
+ const build=new Function('sourceOwnership','sourceLedger','where','root','gateSourcePolicy','gateDepartureCandidate','mountedAccount','mountedSession',s.slice(a,b)+'return {registerGateSource,cleanupGateSources:typeof cleanupGateSources===\"function\"?cleanupGateSources:null};');
  const mounted=build(null,ledger,{scene:'street',quarter:'avenue'},f.root,()=>active?driver:null,()=>f.candidate(),'pilot',f.session);
- return {f,ledger,register:g=>mounted.registerGateSource(f.id,g),disable:()=>{active=false;}};
+ return {f,ledger,register:g=>mounted.registerGateSource(f.id,g),cleanup:()=>mounted.cleanupGateSources(),disable:()=>{active=false;}};
 }
 test('explicit mounted source admission registers only the exact initial owner, and is idempotent',()=>{
  const x=admissionFixture();
@@ -282,4 +282,41 @@ test('initial admission rejects preemption, invalidated mount and foreign physic
  for(const change of [x=>x.f.state.mission=true,x=>x.f.state.foreign=true,x=>x.f.state.session={},x=>x.disable(),x=>x.f.hook(()=>x.disable())]){
   const x=admissionFixture();change(x);assert.equal(x.register(4),null);assert.equal(x.ledger.read('pilot',x.f.id),null);
  }
+});
+
+test('mounted cleanup releases only an admitted initial owner after confirmed physical disposal, even after scope loss',()=>{
+ const x=admissionFixture(),r=x.register(4);assert.ok(r);
+ assert.equal(x.cleanup(),0);assert.equal(x.ledger.read('pilot',x.f.id),r);
+ x.disable();x.f.state.disposed=true;
+ assert.equal(x.cleanup(),1);assert.equal(x.ledger.read('pilot',x.f.id),null);assert.equal(x.cleanup(),0);
+});
+test('mounted cleanup does not invalidate a successor or release an initial owner with outstanding destination resources',()=>{
+ const x=admissionFixture(),r=x.register(4);
+ const release=x.ledger.reserveDestination({account:r.account,actor:r.actor,session:r.session,generation:r.generation,leg:0,from:r.quarter,to:'port',sourceIdentity:r.identity,sourceController:r.controller,sourceLease:{}});
+ assert.ok(release);x.f.state.disposed=true;assert.equal(x.cleanup(),0);assert.equal(x.ledger.read(r.account,r.actor),r);
+ assert.equal(release(),true);assert.equal(x.cleanup(),1);
+ const y=admissionFixture(),old=y.register(4);assert.equal(y.ledger.invalidate(old),true);
+ const next=y.ledger.register({...old,leg:1,quarter:'port',identity:{},controller:{}});
+ y.f.state.disposed=true;assert.equal(y.cleanup(),0);assert.equal(y.ledger.read(old.account,old.actor),next);
+});
+test('mounted driver retains an initial owner while a claim is active and releases it only after explicit cancellation',()=>{
+ const x=ownedSourceFixture();assert.equal(x.driver.claim(x.owner,x.q),x.token);
+ x.f.state.disposed=true;assert.equal(x.driver.releaseDisposedInitial(x.owner),false);assert.equal(x.ledger.read('pilot',x.f.id),x.owner);
+ assert.equal(x.driver.cancel(x.token),true);assert.equal(x.driver.releaseDisposedInitial(x.owner),true);
+ assert.equal(x.ledger.read('pilot',x.f.id),null);
+});
+test('actual mounted leave triggers cleanup after disposing the exact physical node',()=>{
+ const x=admissionFixture(),r=x.register(4),s=read('npc-made.js');
+ x.f.node.dispose=()=>{x.f.state.disposed=true;};x.f.p.props=[];
+ const items=new Map(),leave=new Function('people','suspendReturn','wl','items','cleanupGateSources',part(s,'  function destroyMountedActor(p){','  function arrive(id,c,P)')+'return leave;')(x.f.people,()=>{},()=>({interactions:[]}),items,x.cleanup);
+ leave(x.f.id);assert.equal(x.f.state.disposed,true);assert.equal(x.f.people.has(x.f.id),false);assert.equal(x.ledger.read(r.account,r.actor),null);
+});
+test('disposed initial release fails closed on lookalike, noninitial, or reentrant ledger mutation',()=>{
+ const {createOwnershipLedger}=require('../void-runner/ncz-npc-ownership.js'),ledger=createOwnershipLedger();
+ let row,checked=false;
+ const data={account:'pilot',actor:'walker',session:{},generation:1,leg:0,quarter:'avenue',controller:{},identity:{isDisposed(){checked=true;assert.equal(ledger.invalidate(row),false);assert.equal(ledger.register(data),null);return true;}}};
+ row=ledger.register(data);assert.equal(ledger.releaseDisposedInitial({...row}),false);assert.equal(checked,false);
+ assert.equal(ledger.releaseDisposedInitial(row),true);assert.equal(checked,true);
+ const next=ledger.register({...data,leg:1,identity:{isDisposed:()=>true}});
+ assert.equal(ledger.releaseDisposedInitial(next),false);assert.equal(ledger.read('pilot','walker'),next);
 });

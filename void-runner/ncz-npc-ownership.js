@@ -54,6 +54,18 @@
    const k=key(expected.account,expected.actor);
    return !locked.has(k)&&rows.get(k)===expected&&rows.delete(k);
   }
+  // Release only an exact, disposed initial source. An existing destination
+  // reservation or in-flight transaction must remain a cleanup obligation.
+  function releaseDisposedInitial(expected){
+   if(!valid(expected)||expected.leg!==0)return false;
+   const k=key(expected.account,expected.actor);
+   if(locked.has(k)||rows.get(k)!==expected||destinationReservations.has(k))return false;
+   locked.add(k);
+   try{
+    return expected.identity.isDisposed?.()===true&&rows.get(k)===expected&&
+     !destinationReservations.has(k)&&rows.delete(k);
+   }catch{return false;}finally{locked.delete(k);}
+  }
   function transfer(expected,{proof,receipt,source,mount,destinationIdentity,sourceActors}={},promote=false,retire=false){
    if(!valid(expected))return null;
    const k=key(expected.account,expected.actor);
@@ -185,7 +197,7 @@
    }
    return Object.freeze({result,get status(){return status;},step,continuationCurrent,reserveOnwardDestination});
   }
-  return Object.freeze({read,register,invalidate,reserveDestination,transfer,settlementCurrent,beginRetirementSettlement,transferAndPromote:(expected,args)=>transfer(expected,args,true),transferAndRetire:(expected,args)=>transfer(expected,args,true,true)});
+  return Object.freeze({read,register,invalidate,releaseDisposedInitial,reserveDestination,transfer,settlementCurrent,beginRetirementSettlement,transferAndPromote:(expected,args)=>transfer(expected,args,true),transferAndRetire:(expected,args)=>transfer(expected,args,true,true)});
  }
  // Opt-in source-only coordinator; trusted scheduler wiring and destination
  // settlement are separate prerequisites. No actor movement is started here.
@@ -350,6 +362,14 @@
   }
   return Object.freeze({...coordinator,claim,onActorSourceScanComplete:scanned,
    actorSettlementVerified:verified,canRetire:q=>retirementGuard(q,false),canRestore:q=>retirementGuard(q,true),
+   // Disposal can invalidate the original live scope; cleanup must not
+   // require renewed movement authorization or discard an active lease.
+   releaseDisposedInitial(owner){
+    if(active||checking||claiming)return false;
+    checking=true;
+    try{return ledger.releaseDisposedInitial?.(owner)===true;}
+    catch{return false;}finally{checking=false;}
+   },
    cancel(token){if(checking||claiming||!active||active.token!==token)return false;
     if(coordinator.cancel(token)!==true)return false;active=null;return true;}});
  }
