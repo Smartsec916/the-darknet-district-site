@@ -182,7 +182,7 @@ function ownedSourceFixture(){
  const f=fixture(),q=f.candidate(),{createOwnershipLedger,createMountedSourceOwnership}=require('../void-runner/ncz-npc-ownership.js');
  const ledger=createOwnershipLedger(),transit=f.root.VoidGateTransit,token={},ticket={},receipt={};
  const owner=ledger.register({account:'pilot',session:f.session,actor:f.id,generation:1,leg:0,quarter:q.from,identity:f.node,controller:f.root.VoidBabylon.district.gates});
- let scope=true,held=null,pending=false,closed=false,promoted=null,breakArrival=false,tracked=true;
+ let scope=true,held=null,pending=false,closed=false,promoted=null,breakArrival=false,tracked=true,settlementBlocked=true,settlementDenied=false,settlementCalls=0,settlementHook=()=>{};
  const driver=createMountedSourceOwnership({ledger,getTransit:()=>transit,scopeCurrent:()=>scope&&f.user.uid==='pilot'&&f.state.session===f.session});
  const request={actor:f.id,identity:f.node,sourceController:owner.controller,sourceLease:token,lane:q.lane,from:q.from,to:q.to};
  transit.claimActorGate=()=>driver.actorHandoffContext(request)?token:null;
@@ -191,6 +191,15 @@ function ownedSourceFixture(){
  transit.actorSourceSettlementPending=t=>t===token&&pending;
  transit.actorSourceClaimTracked=t=>t===token?tracked:false;
  transit.releaseActorGateClaim=t=>{if(t!==token)return false;held=null;return true;};
+ transit.beginActorSourceSettlement=(t,p,rc,result)=>{
+  settlementCalls++;settlementHook();
+  if(settlementDenied||t!==token||p!==held||rc!==receipt||!driver.actorRetiredSettlementAllowed({proof:p,receipt:rc,result}))return false;
+  pending=true;return true;
+ };
+ transit.settleActorSourceRecovery=(t,p,rc,result)=>{
+  if(settlementBlocked||t!==token||p!==held||!driver.actorRetiredSettlementAllowed({proof:p,receipt:rc,result}))return false;
+  pending=false;held=null;tracked=false;return true;
+ };
  const proof=()=>Object.freeze({actor:f.id,sourceIdentity:f.node,sourceController:owner.controller,sourceLease:token,lane:q.lane,from:q.from,to:q.to,sourceScope:driver.actorHandoffContext(request)});
  const frame={actor:f.id,identity:f.node,controller:owner.controller,quarter:q.from,session:f.session,user:'pilot'};
  const identity={},arrival={identity,quarter:q.to,x:7,z:5};
@@ -205,6 +214,7 @@ function ownedSourceFixture(){
   f.state.shown=true;f.people.set(f.id,f.p);f.retired.delete(f.id);return true;
  }};
  return {f,q,driver,ledger,owner,token,receipt,proof,frame,request,mount,identity,actors,retireScope,setScope:v=>scope=v,setPending:v=>pending=v,setTracked:v=>tracked=v,breakArrival:()=>breakArrival=true,
+  settlementArgs:{receipt,mount,destinationIdentity:identity,sourceActors:actors},settlementCalls:()=>settlementCalls,setSettlementBlocked:v=>settlementBlocked=v,setSettlementDenied:v=>settlementDenied=v,setSettlementHook:v=>settlementHook=v,
   transfer:p=>ledger.transferAndRetire(owner,{proof:p,receipt,source:transit,mount,destinationIdentity:identity,sourceActors:actors})};
 }
 test('mounted ownership driver requires exact ledger ownership and keeps a complete dynamic gate policy',()=>{
@@ -335,4 +345,64 @@ test('mounted reconciliation retains reserved evidence even when transit loses i
  const p=x.proof();assert.equal(d.onActorSourceScanComplete(p),true);
  x.setTracked(false);assert.equal(d.reconcileAbandonedClaim(),false);
  assert.equal(d.reservedEvidence(),p);assert.equal(d.claim(x.owner,x.q),null);
+});
+
+test('mounted driver retains exact pending settlement, polls once per call and releases only verified completion',()=>{
+ const x=ownedSourceFixture(),d=x.driver;
+ assert.equal(d.beginSettlement(x.f.id,x.settlementArgs),null);
+ assert.equal(d.claim(x.owner,x.q),x.token);
+ assert.equal(d.beginSettlement(x.f.id,x.settlementArgs),null);
+ const p=x.proof();assert.equal(d.onActorSourceScanComplete(p),true);
+ assert.equal(d.beginSettlement('other',x.settlementArgs),null);
+ const h=d.beginSettlement(x.f.id,x.settlementArgs);assert.ok(h);assert.equal(h.status,'pending');
+ assert.equal(d.settlement(),h);assert.equal(x.ledger.read('pilot',x.f.id),h.result.owner);
+ assert.equal(d.beginSettlement(x.f.id,x.settlementArgs),null);
+ assert.equal(d.cancel(x.token),false);assert.equal(d.finishSettlement(h),false);
+ assert.equal(d.stepSettlement({}),null);assert.equal(d.stepSettlement(), 'pending');
+ assert.equal(x.settlementCalls(),2);
+ x.setSettlementBlocked(false);assert.equal(d.stepSettlement(h),'settled');
+ assert.equal(d.stepSettlement(),'settled');assert.equal(x.settlementCalls(),3);
+ assert.equal(d.cancel(x.token),false);assert.equal(d.finishSettlement({...h}),false);
+ assert.equal(d.finishSettlement(h),true);assert.equal(d.settlement(),null);
+ assert.equal(d.finishSettlement(h),false);assert.equal(x.ledger.read('pilot',x.f.id),h.result.owner);
+});
+test('pending mounted settlement pauses on lost scope and blocks reentrant cancellation',()=>{
+ const x=ownedSourceFixture(),d=x.driver;d.claim(x.owner,x.q);
+ assert.equal(d.onActorSourceScanComplete(x.proof()),true);
+ x.setSettlementHook(()=>{assert.equal(d.cancel(x.token),false);assert.equal(d.beginSettlement(x.f.id,x.settlementArgs),null);assert.equal(d.stepSettlement(),null);});
+ const h=d.beginSettlement(x.f.id,x.settlementArgs);assert.ok(h);assert.equal(h.status,'pending');
+ x.setScope(false);assert.equal(d.stepSettlement(h),'pending');assert.equal(x.settlementCalls(),1);
+ assert.equal(d.finishSettlement(h),false);assert.equal(d.cancel(x.token),false);
+ x.setScope(true);x.setSettlementBlocked(false);assert.equal(d.stepSettlement(h),'settled');
+ x.setScope(false);assert.equal(d.finishSettlement(h),false);assert.equal(d.settlement(),h);
+ x.setScope(true);assert.equal(d.finishSettlement(h),true);
+});
+test('mounted settlement requiring recovery cannot be cancelled or advanced',()=>{
+ const x=ownedSourceFixture(),d=x.driver;d.claim(x.owner,x.q);
+ assert.equal(d.onActorSourceScanComplete(x.proof()),true);x.setSettlementDenied(true);
+ const h=d.beginSettlement(x.f.id,x.settlementArgs);assert.ok(h);assert.equal(h.status,'recovery-required');
+ assert.equal(d.stepSettlement(h),'recovery-required');assert.equal(d.finishSettlement(h),false);
+ assert.equal(d.cancel(x.token),false);assert.equal(d.settlement(),h);
+ assert.equal(d.claim(x.owner,x.q),null);assert.equal(x.ledger.read('pilot',x.f.id),h.result.owner);
+});
+test('mounted failed physical handoff retains original owner and does not invent a settlement handle',()=>{
+ const x=ownedSourceFixture(),d=x.driver;d.claim(x.owner,x.q);
+ assert.equal(d.onActorSourceScanComplete(x.proof()),true);x.breakArrival();
+ assert.equal(d.beginSettlement(x.f.id,x.settlementArgs),null);assert.equal(d.settlement(),null);
+ assert.equal(x.ledger.read('pilot',x.f.id),x.owner);assert.equal(x.f.people.get(x.f.id),x.f.p);
+ assert.equal(d.cancel(x.token),true);
+});
+test('mounted scheduler binds the trusted settlement to its own actual actor adapter',()=>{
+ const s=read('npc-made.js'),a=s.indexOf('  function beginGateSettlement('),b=s.indexOf('  const self={tick,claimGateDeparture',a);
+ assert.ok(a>=0&&b>a);
+ const self={people:new Map()},handle={},mount={},receipt={},identity={},foreign={};
+ let calls=0,policy;
+ const driver={beginSettlement(id,args){calls++;assert.equal(id,'walker');assert.equal(args.sourceActors,self);assert.equal(args.mount,mount);assert.equal(args.receipt,receipt);assert.equal(args.destinationIdentity,identity);return handle;},finishSettlement:h=>h===handle};
+ policy=driver;
+ const api=new Function('ownedDriver','gateSourcePolicy','self',s.slice(a,b)+'return {beginGateSettlement,finishGateSettlement};')(driver,()=>policy,self);
+ assert.equal(api.beginGateSettlement('walker',{mount,receipt,destinationIdentity:identity,sourceActors:foreign}),handle);
+ assert.equal(api.finishGateSettlement(handle),true);policy=null;
+ assert.equal(api.beginGateSettlement('walker',{mount,receipt,destinationIdentity:identity}),null);
+ assert.equal(api.finishGateSettlement(handle),false);assert.equal(calls,1);
+ assert.ok(s.includes('ownedDriver?.stepSettlement?.();sync();'));
 });

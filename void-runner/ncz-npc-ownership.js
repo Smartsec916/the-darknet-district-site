@@ -324,7 +324,7 @@
  // every checkpoint callback and the source retirement/rollback guards.
  function createMountedSourceOwnership({ledger,getTransit,scopeCurrent}={}){
   if(typeof ledger?.read!=='function'||typeof ledger.settlementCurrent!=='function'||typeof getTransit!=='function'||typeof scopeCurrent!=='function')return null;
-  let active=null,checking=false,claiming=false;
+  let active=null,checking=false,claiming=false,settling=false;
   const scope=()=>scopeCurrent()===true;
   const row=o=>!!o&&ledger.read(o.account,o.actor)===o;
   const owns=(o,c)=>active?.owner===o&&active?.candidate===c;
@@ -338,7 +338,7 @@
   }
   const coordinator=createSourceLeaseCoordinator({getTransit,isCurrent:current,isRetiredCurrent:retiredCurrent,settlementCurrent:verified});
   function claim(owner,candidate){
-   if(active||checking||claiming||!owner||typeof candidate?.sourcePolicyCurrent!=='function'||typeof candidate.retiredPolicyCurrent!=='function')return null;
+   if(active||checking||claiming||settling||!owner||typeof candidate?.sourcePolicyCurrent!=='function'||typeof candidate.retiredPolicyCurrent!=='function')return null;
    claiming=true;
    try{
     if(!scope()||!row(owner))return null;
@@ -374,26 +374,67 @@
     return true;
    }catch{return false;}finally{checking=false;}
   }
-  return Object.freeze({...coordinator,claim,onActorSourceScanComplete:scanned,
+  // Retain the exact ledger handoff before polling; pending or ambiguous
+  // recovery never frees the source driver or authorizes an onward leg.
+  function beginSettlement(actor,{receipt,mount,destinationIdentity,sourceActors}={}){
+   const r=active;
+   if(settling||checking||claiming||!r?.evidence||r.owner.actor!==actor||
+      r.settlement||r.settlementUncertain||!object(receipt)||!object(mount)||!object(destinationIdentity)||
+      typeof ledger.beginRetirementSettlement!=='function')return null;
+   settling=true;
+   try{
+    const transit=getTransit();
+    if(!scope()||!row(r.owner)||coordinator.reservedEvidence()!==r.evidence||
+       active!==r||getTransit()!==transit||!scope()||!row(r.owner))return null;
+    r.settlementTransit=transit;
+    const handle=ledger.beginRetirementSettlement(r.owner,{source:transit,proof:r.evidence,receipt,mount,destinationIdentity,sourceActors});
+    if(!handle){if(!row(r.owner))r.settlementUncertain=true;return null;}
+    r.settlement=handle;
+    return handle;
+   }catch{r.settlementUncertain=true;return null;}finally{settling=false;}
+  }
+  function stepSettlement(handle=active?.settlement){
+   const r=active;
+   if(settling||checking||claiming||!handle||r?.settlement!==handle)return null;
+   if(handle.status!=='pending')return handle.status;
+   settling=true;
+   try{
+    if(!scope()||getTransit()!==r.settlementTransit||active!==r)return handle.status;
+    return handle.step();
+   }catch{return handle.status;}finally{settling=false;}
+  }
+  function finishSettlement(handle){
+   const r=active;
+   if(settling||checking||claiming||!handle||r?.settlement!==handle||handle.status!=='settled')return false;
+   settling=true;
+   try{
+    if(getTransit()!==r.settlementTransit||!handle.continuationCurrent(o=>scope()&&row(o))||
+       active!==r||getTransit()!==r.settlementTransit||!scope())return false;
+    if(coordinator.cancel(r.token)!==true)return false;
+    active=null;return true;
+   }catch{return false;}finally{settling=false;}
+  }
+  return Object.freeze({...coordinator,claim,onActorSourceScanComplete:scanned,beginSettlement,stepSettlement,finishSettlement,
+   settlement:()=>active?.settlement||null,
    actorSettlementVerified:verified,canRetire:q=>retirementGuard(q,false),canRestore:q=>retirementGuard(q,true),
    // Disposal can invalidate the original live scope; cleanup must not
    // require renewed movement authorization or discard an active lease.
    releaseDisposedInitial(owner){
-    if(active||checking||claiming)return false;
+    if(active||checking||claiming||settling)return false;
     checking=true;
     try{return ledger.releaseDisposedInitial?.(owner)===true;}
     catch{return false;}finally{checking=false;}
    },
    reconcileAbandonedClaim(){
     const r=active;
-    if(checking||claiming||!r?.token||r.evidence)return false;
+    if(checking||claiming||settling||!r?.token||r.evidence)return false;
     checking=true;
     try{
      if(coordinator.reconcileAbandonedClaim()!==true||active!==r)return false;
      active=null;return true;
     }finally{checking=false;}
    },
-   cancel(token){if(checking||claiming||!active||active.token!==token)return false;
+   cancel(token){if(checking||claiming||settling||!active||active.token!==token||active.settlement||active.settlementUncertain)return false;
     if(coordinator.cancel(token)!==true)return false;active=null;return true;}});
  }
  const api={createOwnershipLedger,createSourceLeaseCoordinator,createMountedSourceOwnership};
