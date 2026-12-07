@@ -61,3 +61,15 @@ The owner: "The high-speed rail in Stale. Can you make it so the player can walk
 - **High Quay brighter** ("High Quay is too dark"): the dark kit concrete and asphalt textures held the streets near black under any light. The city now has its own untextured facade (`#5f6870`) and street (`#30373e`) finishes and less mirror-like steel. The night fill is 1.0 (was .68) and keeps its lighting slot ahead of the lamp pools, and exposure is ×1.15 while in the streets (restored on leaving).
 
 Restrictions: one kept under review. The rail-station robots are switched off by the owner's instruction; this is reversible with `ROBOTS.rail`. None added or widened.
+
+## Landing-pad line carriage interior (7 Dec 2026)
+
+The owner asked for this ("The high speed rail interior needs graphic upgrades ... the one going from the landing pad to Low Quay"). The changes are all in `makeTrain` in `low-quay.js`:
+
+- **Seats:** the cube seats are replaced with facing pairs of upholstered seats either side of the aisle. Each has a shell, a cushion with a rolled front, a reclined back, a headrest with a pale cover and an aisle armrest.
+- **Ceiling:** a lit panel in a diffuser frame, coves, and luggage racks over the windows.
+- **Fittings:** grab rails with hanging handles, a pole at each side of the doors, and door leaves with windows and a lit seam.
+- **Lighting and floor:** an information screen over each door (LOW QUAY ⇄ LOW QUAY LANDING), a rubber aisle with blue edge lights, and a warm strip along the window sills.
+- **Gangway and ends:** a gangway frame between the cars. Each end bulkhead has the cab door, a route map (HIGH-SPEED RAIL, LOW QUAY LANDING to LOW QUAY) and an emergency handle.
+
+Everything is merged per material, so the car still draws in a handful of calls. The interior was built in code, not Blender. Blender was connected, but a model made there stays on the owner's PC and can't be brought into the build from this session.
