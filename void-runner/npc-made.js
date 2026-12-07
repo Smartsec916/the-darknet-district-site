@@ -279,7 +279,7 @@
   const shift=Ar?.SCENE_SHIFT?.[where.scene]||null,scenePlan=P=>{if(!shift||!P)return P;const u=q=>q&&Number.isFinite(q.x)?{...q,x:q.x-shift.x,z:q.z-shift.z}:q;if(P.mode==='stay')return u(P);if(P.mode==='path')return {...P,points:(P.points||[]).map(u)};if(P.mode==='escort')return {...P,to:u(P.to),from:u(P.from),resume:u(P.resume),final:u(P.final)};return P;};
   const people=new Map(),asked=new Map(),items=new Map(),away=new Set(),rnd=Math.random;let clock=0,scan=0,disposed=false;
   const sessionNow=()=>typeof state!=='undefined'?state:null,userNow=()=>root.VoidAccount?.user||null;
-  const mountedSession=sessionNow(),mountedUser=userNow(),retiring=new Set(),retired=new Map();
+  const mountedSession=sessionNow(),mountedUser=userNow(),mountedAccount=mountedUser?.uid,retiring=new Set(),retired=new Map();
   const cache=()=>returnSuspensions||(returnSuspensions=root.VoidNPCReturn?.createReturnSuspensions?.());
   const routineForReturn=P=>P&&['stay','path','home','schedule'].includes(P.why)&&!P.crossings&&!P.outing&&!P.indoors&&(P.mode==='stay'||P.mode==='path')&&HERE.has(P.area);
   const returnCanonical=q=>({x:q.x+(shift?.x||0),z:q.z+(shift?.z||0)}),returnLocal=q=>({x:q.x-(shift?.x||0),z:q.z-(shift?.z||0)});
@@ -369,6 +369,17 @@
   // supply the ownership predicates. No production caller activates this.
   function retirementScopeCurrent(){
    return !disposed&&where.scene==='street'&&mountedSession===sessionNow()&&mountedUser===userNow();
+  }
+  // Only the exact current street mount may expose its injected trusted driver.
+  // No default driver, lease claim, destination construction or activation here.
+  function gateSourcePolicy(){
+   try{
+    const l=wl(),district=root.VoidBabylon?.district;
+    return sourceOwnership&&retirementScopeCurrent()&&typeof mountedAccount==='string'&&mountedAccount.trim()&&
+     mountedUser.uid===mountedAccount&&l?.id==='neochinatown'&&l.area==='street'&&l.quarter===where.quarter&&
+     district?.quarter===where.quarter&&district.gates?.quarter===where.quarter&&district.streetPair?.made===self
+     ?sourceOwnership:null;
+   }catch{return null;}
   }
   function sourceSuppressed(id){return retiring.has(id)||retired.has(id);}
   function clearRetiredSources(){for(const r of retired.values())destroyMountedActor(r.person);retired.clear();}
@@ -674,7 +685,7 @@
    nameCards();}
   function tick(dt){if(disposed)return;clock+=dt;if((scan-=dt)<=0){scan=.25;try{sync();}catch(e){try{console.warn('[VOID//RUNNER made givers]',e);}catch{}}}const cam=scene.activeCamera?.globalPosition||null;for(const p of people.values())if(!sourceSuppressed(p.id))try{step(p,dt,cam);}catch{}}
   const self={tick,stats:()=>({here:[...HERE],people:[...people.values()].map(p=>({id:p.id,name:p.c.name,model:p.c.model,x:+p.node.position.x.toFixed(2),z:+p.node.position.z.toFixed(2),yaw:+(p.node.rotation.y||0).toFixed(2),mode:p.s.mode,clip:p.clip,device:p.c.device||null,props:p.props.map(m=>m.name),talk:!!wl()?.interactions?.includes(items.get(p.id)),look:p.node.metadata?.npcLook||null,enabled:p.node.isEnabled(),esc:p.esc?{key:p.esc.key,phase:p.esc.st.phase,ride:p.esc.st.ride||null,x:+p.esc.st.x.toFixed(2),z:+p.esc.st.z.toFixed(2),yaw:+(p.esc.st.yaw||0).toFixed(2)}:null}))}),
-   get people(){return people;},gateDepartureCandidate,retireSource,restoreSource,dispose(){disposed=true;clearRetiredSources();for(const id of [...people.keys()])leave(id);if(root.VoidMadeNPCs&&root.VoidMadeNPCs.live===liveFn)root.VoidMadeNPCs.live=null;}};
+   get people(){return people;},gateDepartureCandidate,retireSource,restoreSource,gateSourcePolicy,dispose(){disposed=true;clearRetiredSources();for(const id of [...people.keys()])leave(id);if(root.VoidMadeNPCs&&root.VoidMadeNPCs.live===liveFn)root.VoidMadeNPCs.live=null;}};
   const liveFn=()=>self.stats();liveFn.visible=id=>people.get(id)?.node.isEnabled()===true;root.VoidMadeNPCs.live=liveFn;return self;}
  /* Name cards for the dialogue window (as mission-givers do for their speakers). */
  function nameCards(){const ch=root.VoidStoryContent?.characters;if(!ch)return;for(const [id,c] of Object.entries(chars()))if(!ch[id]||ch[id].made)ch[id]={id,name:c.name,role:'',portrait:'art/characters.png',cell:'0% 0%',faction:'independent',tags:['made'],biography:'',relationshipDefault:0,made:true};}

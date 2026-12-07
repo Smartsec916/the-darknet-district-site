@@ -15,6 +15,29 @@
 (function(root){
  'use strict';
  const STATES=['IDLE','ENTRY_DOOR_OPEN','ENTRY_DOOR_CLOSING','SECURED','SCAN','EXCHANGE','READY','EXIT_DOOR_OPEN','COMPLETE','RECOVERY'],SEAL_MS=9000,SCAN_MS=1500,CLEAR_MS=650;
+ // The mounted scheduler may supply a complete trusted policy bundle. Keep
+ // unscoped legacy observations unchanged until such a bundle actually exists.
+ // A captured callback must never authorize a replacement mount or session.
+ function createMountedGatePolicyBridge(getMounted){
+  const keys=['actorHandoffContext','actorEntryAllowed','actorScanAllowed','onActorSourceScanComplete','actorSettlementVerified','actorRetiredSettlementAllowed'];
+  const bridge={};
+  const policyOf=mount=>{const p=mount?.gateSourcePolicy?.();return p&&keys.every(k=>typeof p[k]==='function')?p:null;};
+  for(const key of keys)Object.defineProperty(bridge,key,{enumerable:true,get(){
+   try{
+    const mount=getMounted(),policy=policyOf(mount),fn=policy?.[key];
+    if(!policy||getMounted()!==mount||policyOf(mount)!==policy)return undefined;
+    return (...args)=>{
+     try{
+      const current=()=>getMounted()===mount&&policyOf(mount)===policy&&policy[key]===fn;
+      if(!current())return false;
+      const result=fn.apply(policy,args);
+      return current()?result:false;
+     }catch{return false;}
+    };
+   }catch{return undefined;}
+  }});
+  return Object.freeze(bridge);
+ }
  function create(d){
   const Q=d.Q;let busy=false,coolUntil=0,phase='IDLE',armed=true,walkingIn=null,lastLane=null,lastSwapMs=null,entered=null;const history=[],deferred=[];let actorClaim=null,actorSeal=null,pendingActorRecovery=null,activeActorRecovery=null,actorSourceEvidence=null,actorSourceReservation=null,sourceChecking=false;
   const sleep=d.sleep||(ms=>new Promise(r=>setTimeout(r,ms))),now=d.now||(()=>Date.now()),speed=()=>d.reducedMotion?.()?0.4:1;
@@ -722,7 +745,7 @@
  /* Which quarter an entry to the street lands in: the one asked for, else the one the spawn point stands in, else the one the save remembers (the Port when
     it remembers none: that is where the street has always put a player with no position). */
  function resolve(Q,options,s){const o=options||{};if(Q.valid(o.quarter))return o.quarter;if(o.spawn){const t=Q.settle(o.spawn,Q.resumeQuarter(s));if(t)return t.quarter;}return Q.resumeQuarter(s);}
- const api={create,resolve,STATES,SCAN_MS};
+ const api={create,resolve,STATES,SCAN_MS,createMountedGatePolicyBridge};
  if(typeof module==='object'&&module.exports){module.exports=api;return;}
  root.VoidGateTransitRules=api;
  if(typeof document==='undefined'||!root.VoidQuarters||!root.VoidNeoChinatown||!root.VoidDistrictArea||typeof enterWalking==='undefined')return;
@@ -766,7 +789,12 @@
    el.hidden=false;void el.offsetWidth;el.classList.add('on');},
   hide(){el.classList.remove('on');return new Promise(r=>setTimeout(()=>{el.hidden=true;el.replaceChildren();r();},300));}};
  const sceneOf={corporate:()=>root.VoidCorporate,temple:()=>root.VoidTemple};
- const ctl=create({Q,
+ const mountedPolicies=createMountedGatePolicyBridge(()=>{
+  const l=walkingLocation,district=root.VoidBabylon?.district;
+  return l?.id==='neochinatown'&&l.area==='street'&&district?.quarter===l.quarter&&
+   district.gates?.quarter===l.quarter?district.streetPair?.made:null;
+ });
+ const ctl=create(Object.defineProperties({Q,
   walker:()=>walker,mode:()=>mode,location:()=>walkingLocation,graphicsBusy:()=>VoidGraphics.busy,
   actorBlocked:(x,z)=>root.VoidExplorer?.blocked?.(x,z,walkingLocation),
   gates:()=>walkingLocation?.id==='neochinatown'&&walkingLocation.area==='street'&&VoidBabylon.district?.quarter===walkingLocation.quarter?VoidBabylon.district.gates:null,
@@ -775,7 +803,7 @@
   freeze:()=>{mode='preparing';clearInput();walkingKeys.clear();document.exitPointerLock?.();},
   save:()=>{try{save();}catch{}},announce:m=>announce(m),warn:e=>console.warn('[Checkpoint]',e),
   reducedMotion:()=>root.matchMedia?.('(prefers-reduced-motion: reduce)').matches,
-  overlay});
+  overlay},Object.getOwnPropertyDescriptors(mountedPolicies)));
  root.VoidGateTransit=ctl;
  (function frame(){try{ctl.tick();}catch(e){console.warn('[Checkpoint]',e);}requestAnimationFrame(frame);})();
 
