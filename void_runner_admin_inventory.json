@@ -78253,7 +78253,7 @@
       "spawn"
     ]
   },
-  "revision": "8a875b23e8c22ad4",
+  "revision": "c84676edf5cbc077",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -102500,7 +102500,7 @@
     "void-runner/quay-freight-art.js": "755df6121d468718bf4bcc00c89c992cdc1b1f446e7fd3bde357f137f0c7aadb",
     "void-runner/quay-freight-jobs.js": "297019c35fc852a3ae72b05dcdf4251f584fca08c13c3db9878649223d79dd1c",
     "void-runner/quay-freight-road.js": "9f4d14d98e82b8490b5dc865610bc0c782bb483e44e20dc42395649e4b8a6636",
-    "void-runner/quay-highway-life.js": "ea2f5c68c54be31f049884b7524948e1122c2165aac9988545e527475903f857",
+    "void-runner/quay-highway-life.js": "cc27a6792ac84818903f85a5bd68884543e89f72f7dc7ef2bedc03d110f59a53",
     "void-runner/quay-location-maps.js": "4138b2601f6bafe8c97d8a0c86392fc8ee03ea7450e60d01775b139999dd014e",
     "void-runner/quay-north-farms.js": "962d72e1d5cffbb26c6aa804dad184f0f1421698970f12a74f63a4fdc68cbbe9",
     "void-runner/quay-rail-pa.js": "0423ec110c3563c4ea3140213249d1db0e96fdea21c1ebb379263771129fd1d1",

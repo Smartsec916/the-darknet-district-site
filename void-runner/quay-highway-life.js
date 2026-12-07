@@ -5,11 +5,32 @@
    Traffic: freight rigs (the same model the player drives, with its headlights) run both ways along the road drawn in this scene, each in its own lane.
    They are scenery: no collision, no route, nothing saved. A rig slows and stops behind the player's truck or the player on foot, and pulls away again.
    At the end of the drawn road a rig turns round out of sight and comes back the other way.
+   Drivers (the owner, 7 Dec 2026: "Have the NPC drivers have different driving styles"): every rig is driven in one of the STYLES below, and changing a
+   number there changes how those drivers behave: cruising speed, how hard they pull away and brake, how far back they follow, how early they start to
+   slow for something ahead, where they sit in the lane, and (drifters) how their speed and lane wander over time.
    Ships: simple dark hulls with engine glow and blinking lights, far off (700-1500 m) and high (150-420 m), crossing the sky one at a time every 14-40 s.
    They only appear once the sky is showing (skyAlpha, the art's star dome), and fade with it. */
 (function(root){
  'use strict';
- const TRAFFIC={count:{low:2,medium:3,high:4,ultra:5},lane:4.6,speed:[13,16.5],gap:22,stopAt:9,spawnClear:140};
+ const TRAFFIC={count:{low:2,medium:3,high:4,ultra:5},lane:4.6,spawnClear:140};   // speeds, gaps and braking are per driver: STYLES
+ /* speed: cruising range (m/s); accel/brake: how quickly speed closes on what they want; gap: following distance to the rig ahead; stopAt: where they
+    stop behind something; slowZone: how far before that they start easing off; lane: offset from the lane centre (+ toward the shoulder);
+    wander: {speed: +- m/s, lane: +- m, period: seconds}; weight: how common the style is. */
+ const STYLES={
+  steady:{name:'Steady hauler',speed:[13.5,15],accel:.8,brake:2.6,gap:22,stopAt:9,slowZone:25,lane:0,weight:4},
+  cautious:{name:'Cautious driver',speed:[10.5,12.5],accel:.5,brake:2,gap:32,stopAt:13,slowZone:42,lane:.35,weight:2},
+  hurried:{name:'In a hurry',speed:[17,19.5],accel:1.35,brake:4.2,gap:13,stopAt:6.5,slowZone:13,lane:-.3,weight:2},
+  drifter:{name:'Drifter',speed:[12,15.5],accel:.7,brake:2.4,gap:20,stopAt:9,slowZone:22,lane:0,wander:{speed:2.2,lane:.45,period:[18,34]},weight:2}};
+ // A driver for each rig: styles drawn by weight, every style used once before any repeats, so even the smallest highway mixes them.
+ function drivers(n,random=Math.random){const ids=Object.keys(STYLES),out=[];let pool=[];
+  for(let i=0;i<n;i++){if(!pool.length)pool=ids.slice();let total=pool.reduce((a,k)=>a+STYLES[k].weight,0),r=random()*total,k=pool[0];
+   for(const id of pool){r-=STYLES[id].weight;if(r<=0){k=id;break;}}pool.splice(pool.indexOf(k),1);const st=STYLES[k],w=st.wander;
+   out.push({style:k,speed:st.speed[0]+random()*(st.speed[1]-st.speed[0]),phase:random()*Math.PI*2,period:w?w.period[0]+random()*(w.period[1]-w.period[0]):0});}
+  return out;}
+ // What a driver wants: their cruising speed (drifting, for a drifter), eased off over their slow zone before whatever is `room` metres ahead.
+ function wanted(t,room,time){const st=STYLES[t.style]||STYLES.steady,w=st.wander,cruise=t.speed+(w?w.speed*Math.sin(time*2*Math.PI/t.period+t.phase):0);
+  return room<st.stopAt?0:room<st.stopAt+st.slowZone?cruise*(room-st.stopAt)/st.slowZone:cruise;}
+ function laneOffset(t,time){const st=STYLES[t.style]||STYLES.steady,w=st.wander;return st.lane+(w?w.lane*Math.sin(time*2*Math.PI/(t.period*.61)+t.phase*1.7):0);}
  const SHIPS={every:[14,40],distance:[700,1500],height:[150,420],speed:[55,140],length:[26,70],fade:.35};
  // a path from a list of stations ({x, z}): position and heading at a distance along it
  function track(pts){const P=pts.map(p=>({x:p.x,z:p.z})),cum=[0];for(let i=1;i<P.length;i++)cum.push(cum[i-1]+Math.hypot(P[i].x-P[i-1].x,P[i].z-P[i-1].z));
@@ -26,7 +47,7 @@
   const R=root.VoidVehicleRules,model=R?.RIG_MODEL,A=root.VoidAssets;
   if(best&&best.length>200&&model&&A){A.requestModel?.(model.id,{src:model.src},scene);
    const n=TRAFFIC.count[quality]??3;
-   for(let i=0;i<n;i++){const dir=i%2?-1:1;trucks.push({dir,d:best.length*((i+.5)/n),speed:TRAFFIC.speed[0]+Math.random()*(TRAFFIC.speed[1]-TRAFFIC.speed[0]),v:0,node:null,tried:0});}}
+   drivers(n).forEach((driver,i)=>trucks.push({...driver,dir:i%2?-1:1,d:best.length*((i+.5)/n),v:0,node:null,tried:0}));}
   // ---- ships: a few shared materials, one hull mesh made per ship from boxes ----
   const C=h=>B.Color3.FromHexString(h);
   const hullM=new B.StandardMaterial('sky-ship-hull',scene);hullM.diffuseColor=C('#14171d');hullM.specularColor=C('#2a2f3a');hullM.emissiveColor=C('#0b0d12');hullM.fogEnabled=false;own.push(hullM);
@@ -53,7 +74,7 @@
    ships.push({...s,dx,dz,speed,left:half*2/speed,t:0,climb:rnd(-.04,.06)*speed});}
   function dropShip(s){try{s.n.dispose(false,false);}catch{}ships.splice(ships.indexOf(s),1);}
   function blocker(){const V=root.VoidVehicle,v=V?.driving?V.vehicle:null;if(v&&Number.isFinite(v.x))return {x:v.x,z:v.z};const w=typeof walker!=='undefined'?walker:null;return w?{x:w.x,z:w.z}:null;}
-  function tick(player,skyAlpha=0){if(disposed)return;const now=performance.now(),dt=Math.min(.1,Math.max(0,(now-last)/1000));last=now;
+  function tick(player,skyAlpha=0){if(disposed)return;const now=performance.now(),dt=Math.min(.1,Math.max(0,(now-last)/1000)),time=now/1000;last=now;
    // ---- traffic ----
    if(best&&trucks.length){const who=blocker();
     for(const t of trucks){
@@ -63,12 +84,13 @@
      let room=Infinity;const pose=lanePose(best,t.d,t.dir,TRAFFIC.lane),fx=Math.sin(pose.yaw),fz=Math.cos(pose.yaw);
      const ahead=q=>{const ax=q.x-pose.x,az=q.z-pose.z,along=ax*fx+az*fz,across=Math.abs(ax*fz-az*fx);return along>0&&across<3.4?along:Infinity;};
      if(who)room=Math.min(room,ahead(who));
-     for(const o of trucks)if(o!==t&&o.dir===t.dir){const op=lanePose(best,o.d,o.dir,TRAFFIC.lane);room=Math.min(room,ahead(op)-(TRAFFIC.gap-TRAFFIC.stopAt));}
-     const want=room<TRAFFIC.stopAt?0:room<TRAFFIC.stopAt+25?t.speed*(room-TRAFFIC.stopAt)/25:t.speed;
-     t.v+=(want-t.v)*Math.min(1,dt*(want<t.v?2.6:.8));t.d+=t.v*dt*t.dir;
+     const st=STYLES[t.style]||STYLES.steady;
+     for(const o of trucks)if(o!==t&&o.dir===t.dir){const op=lanePose(best,o.d,o.dir,TRAFFIC.lane);room=Math.min(room,ahead(op)-(st.gap-st.stopAt));}
+     const want=wanted(t,room,time);
+     t.v+=(want-t.v)*Math.min(1,dt*(want<t.v?st.brake:st.accel));t.d+=t.v*dt*t.dir;
      // the end of the drawn road: turn round out of sight
      if(t.d>best.length-4||t.d<4){const far=!who||Math.hypot(who.x-best.at(t.d).x,who.z-best.at(t.d).z)>TRAFFIC.spawnClear;if(far){t.dir=-t.dir;t.d=Math.max(4,Math.min(best.length-4,t.d));}else{t.v=0;t.d=Math.max(4,Math.min(best.length-4,t.d));}}
-     if(t.node){const q=lanePose(best,t.d,t.dir,TRAFFIC.lane);t.node.position.set(q.x,0,q.z);t.node.rotation.y=q.yaw;}}}
+     if(t.node){const q=lanePose(best,t.d,t.dir,TRAFFIC.lane+laneOffset(t,time));t.node.position.set(q.x,0,q.z);t.node.rotation.y=q.yaw;}}}
    // ---- ships ----
    const p=player||blocker();
    for(const s of ships.slice()){s.t+=dt;s.n.position.x+=s.dx*s.speed*dt;s.n.position.z+=s.dz*s.speed*dt;s.n.position.y+=s.climb*dt;
@@ -77,7 +99,7 @@
     if(s.t>=s.left)dropShip(s);}
    if(p&&skyAlpha>=SHIPS.fade){nextShip-=dt;if(nextShip<=0&&ships.length<2){launch(p);nextShip=rnd(...SHIPS.every);}}}
   const me={trucks,ships,tick,launchShip(){const p=blocker();if(p)launch(p);return ships.length;},dispose(){if(disposed)return;disposed=true;for(const s of ships.slice())dropShip(s);for(const n of nodes)try{n.dispose(false,false);}catch{}for(const o of own)try{o.dispose();}catch{}if(api.active===me)api.active=null;}};api.active=me;return me;}
- const api={TRAFFIC,SHIPS,track,lanePose,build};
+ const api={TRAFFIC,STYLES,SHIPS,track,lanePose,drivers,wanted,laneOffset,build};
  if(typeof module!=='undefined'&&module.exports)module.exports=api;
  root.VoidQuayHighwayLife=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
