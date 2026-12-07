@@ -416,6 +416,11 @@
   }
   return Object.freeze({...coordinator,claim,onActorSourceScanComplete:scanned,beginSettlement,stepSettlement,finishSettlement,
    settlement:()=>active?.settlement||null,
+   canAcquire(){
+    if(active||checking||claiming||settling)return false;
+    checking=true;
+    try{return scope()&&!active;}catch{return false;}finally{checking=false;}
+   },
    actorSettlementVerified:verified,canRetire:q=>retirementGuard(q,false),canRestore:q=>retirementGuard(q,true),
    // Disposal can invalidate the original live scope; cleanup must not
    // require renewed movement authorization or discard an active lease.

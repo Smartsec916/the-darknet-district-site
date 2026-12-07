@@ -406,3 +406,40 @@ test('mounted scheduler binds the trusted settlement to its own actual actor ada
  assert.equal(api.finishGateSettlement(handle),false);assert.equal(calls,1);
  assert.ok(s.includes('ownedDriver?.stepSettlement?.();sync();'));
 });
+
+function automaticAdmissionFixture(generation){
+ const f=fixture(),{createOwnershipLedger}=require('../void-runner/ncz-npc-ownership.js'),ledger=createOwnershipLedger();
+ const s=read('npc-made.js'),a=s.indexOf('  const ownedDriver=sourceOwnership===null'),b=s.indexOf('  const self={tick,claimGateDeparture',a);
+ assert.ok(a>=0&&b>a);
+ const token={};let busy=false,active=true,calls=0,hook=()=>{};
+ const driver={canAcquire:()=>active&&!busy,claim(owner,candidate){
+  calls++;assert.equal(ledger.read('pilot',f.id),owner);assert.equal(owner.generation,generation);assert.equal(owner.identity,candidate.identity);
+  hook();busy=true;return token;
+ }};
+ f.root.VoidNpcOwnership={createMountedSourceOwnership:()=>driver};
+ const body=s.slice(a,b)+'return {tryAcquireGateDeparture:typeof tryAcquireGateDeparture==="function"?tryAcquireGateDeparture:null};';
+ const api=new Function('sourceOwnership','sourceLedger','sourceGeneration','where','root','gateSourcePolicy','gateDepartureCandidate','mountedAccount','mountedSession','people',body)(null,ledger,generation,{scene:'street',quarter:'avenue'},f.root,()=>active?driver:null,()=>f.candidate(),'pilot',f.session,f.people);
+ return {f,ledger,token,poll:()=>api.tryAcquireGateDeparture?.(),calls:()=>calls,disable:()=>active=false,setHook:v=>hook=v};
+}
+test('automatic gate admission remains inactive without explicit positive generation',()=>{
+ for(const g of [null,undefined,0,-1,1.2,'1',Infinity]){const x=automaticAdmissionFixture(g);assert.equal(x.poll(),null);assert.equal(x.calls(),0);assert.equal(x.ledger.read('pilot',x.f.id),null);}
+});
+test('opted-in scheduler acquires one exact initial departure and does not reacquire while busy',()=>{
+ const x=automaticAdmissionFixture(7);assert.equal(x.poll(),x.token);assert.equal(x.calls(),1);
+ assert.equal(x.ledger.read('pilot',x.f.id).generation,7);assert.equal(x.poll(),null);assert.equal(x.calls(),1);
+ assert.ok(read('npc-made.js').includes('sync();cleanupGateSources();tryAcquireGateDeparture();'));
+});
+test('automatic acquisition respects fresh mission priority, foreign ownership, lost scope and reentry',()=>{
+ for(const change of [x=>x.f.state.mission=true,x=>x.f.state.foreign=true,x=>x.disable()]){
+  const x=automaticAdmissionFixture(7);change(x);assert.equal(x.poll(),null);assert.equal(x.calls(),0);assert.equal(x.ledger.read('pilot',x.f.id),null);
+ }
+ const x=automaticAdmissionFixture(7);x.setHook(()=>assert.equal(x.poll(),null));assert.equal(x.poll(),x.token);assert.equal(x.calls(),1);
+});
+test('mounted driver admits automatic acquisition only while idle in the original scope',()=>{
+ const x=ownedSourceFixture(),d=x.driver;
+ assert.equal(typeof d.canAcquire,'function');assert.equal(d.canAcquire(),true);x.setScope(false);assert.equal(d.canAcquire(),false);x.setScope(true);
+ assert.equal(d.claim(x.owner,x.q),x.token);assert.equal(d.canAcquire(),false);
+ assert.equal(d.cancel(x.token),true);assert.equal(d.canAcquire(),true);
+ const y=ownedSourceFixture();y.driver.claim(y.owner,y.q);y.driver.onActorSourceScanComplete(y.proof());
+ assert.ok(y.driver.beginSettlement(y.f.id,y.settlementArgs));assert.equal(y.driver.canAcquire(),false);
+});

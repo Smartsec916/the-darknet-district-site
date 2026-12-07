@@ -274,7 +274,7 @@
   return out;}
  // ---- one scene's figures (every street quarter and the District interior)
  let returnSuspensions=null;
- function start({B=root.BABYLON,scene,parent,quality='medium',where={scene:'street',quarter:'avenue'},sourceOwnership=null,sourceLedger=null}={}){
+ function start({B=root.BABYLON,scene,parent,quality='medium',where={scene:'street',quarter:'avenue'},sourceOwnership=null,sourceLedger=null,sourceGeneration=null}={}){
   const A=root.VoidAssets,SP=root.VoidStreetPair,Ar=AR(),HERE=new Set(Ar?Ar.here(where.scene||'street',where.quarter||null):[]),cfg=SP&&SP.config;if(!A||!SP||!cfg||!scene)return null;
   const shift=Ar?.SCENE_SHIFT?.[where.scene]||null,scenePlan=P=>{if(!shift||!P)return P;const u=q=>q&&Number.isFinite(q.x)?{...q,x:q.x-shift.x,z:q.z-shift.z}:q;if(P.mode==='stay')return u(P);if(P.mode==='path')return {...P,points:(P.points||[]).map(u)};if(P.mode==='escort')return {...P,to:u(P.to),from:u(P.from),resume:u(P.resume),final:u(P.final)};return P;};
   const people=new Map(),asked=new Map(),items=new Map(),away=new Set(),rnd=Math.random;let clock=0,scan=0,disposed=false;
@@ -698,9 +698,9 @@
      if(has(c.model)){away.delete(id);arrive(id,c,P);}else ask(c.model);}}
    if(L&&Array.isArray(L.interactions))for(const [id,p] of people){const it=itemFor(id,p.c),k=L.interactions.indexOf(it),want=p.node.isEnabled()&&!p.going&&!sourceSuppressed(id)&&!gatePinned(p);if(want&&k<0)L.interactions.push(it);else if(!want&&k>=0)L.interactions.splice(k,1);}
    nameCards();}
-  function tick(dt){if(disposed)return;clock+=dt;if((scan-=dt)<=0){scan=.25;try{ownedDriver?.reconcileAbandonedClaim?.();ownedDriver?.stepSettlement?.();sync();cleanupGateSources();}catch(e){try{console.warn('[VOID//RUNNER made givers]',e);}catch{}}}const cam=scene.activeCamera?.globalPosition||null;for(const p of people.values())if(!sourceSuppressed(p.id))try{step(p,dt,cam);}catch{}}
-  // Explicitly injected ledger enables construction, never automatic travel.
-  // A future scheduler must register ownership and call claimGateDeparture.
+  function tick(dt){if(disposed)return;clock+=dt;if((scan-=dt)<=0){scan=.25;try{ownedDriver?.reconcileAbandonedClaim?.();ownedDriver?.stepSettlement?.();sync();cleanupGateSources();tryAcquireGateDeparture();}catch(e){try{console.warn('[VOID//RUNNER made givers]',e);}catch{}}}const cam=scene.activeCamera?.globalPosition||null;for(const p of people.values())if(!sourceSuppressed(p.id))try{step(p,dt,cam);}catch{}}
+  // Explicitly injected ledger enables construction. Automatic acquisition also
+  // requires a trusted caller's explicit positive mount generation.
   const ownedDriver=sourceOwnership===null&&sourceLedger&&where.scene==='street'
    ?root.VoidNpcOwnership?.createMountedSourceOwnership?.({ledger:sourceLedger,getTransit:()=>root.VoidGateTransit,
      scopeCurrent:()=>gateSourcePolicy()===ownedDriver})||null:null;
@@ -750,6 +750,25 @@
        owner.account!==mountedAccount||owner.quarter!==where.quarter||gateSourcePolicy()!==ownedDriver)return null;
     return ownedDriver.claim(owner,candidate);
    }catch{return null;}
+  }
+  // Opt-in acquisition is bounded to one successful claim per scheduler poll.
+  // Never infer a generation, replace an owner, or bypass live departure policy.
+  let acquiringGateDeparture=false;
+  function tryAcquireGateDeparture(){
+   if(acquiringGateDeparture||!Number.isSafeInteger(sourceGeneration)||sourceGeneration<1||!ownedDriver)return null;
+   acquiringGateDeparture=true;
+   try{
+    const available=()=>gateSourcePolicy()===ownedDriver&&ownedDriver.canAcquire()===true;
+    if(!available())return null;
+    for(const id of people.keys()){
+     if(!available())return null;
+     const owner=registerGateSource(id,sourceGeneration);
+     if(!owner||!available())continue;
+     const token=claimGateDeparture(id);
+     if(token)return token;
+    }
+    return null;
+   }catch{return null;}finally{acquiringGateDeparture=false;}
   }
   // Only the explicitly installed driver can settle a mounted source; bind
   // retirement to this scheduler's actual people and lifecycle, not caller actors.
