@@ -342,6 +342,7 @@
  /* Is this a moment to keep quiet? No player position (sound off, a pod, VR), not out on the street, standing in a checkpoint lane, a conversation, a menu,
     or the radio's Relay talking. Returns 0 (silent) .. 1. */
  function loudness(me,quarter){
+  if(quarter==='highway')return 0;   // the highway billboards are always silent (the owner, 7 Dec 2026: "without their sound")
   // NeoChinatown's streets (and its alleys), Low Quay's city and High Quay: nowhere else (the NULL nightclub, the Corporate District, the Temple and every station stay quiet)
   const quay=quarter==='lowquay'?'low-quay-city':quarter==='highquay'?'high-quay-tech':null;
   if(!me||!(quay?me.area===quay:(me.area==='neochinatown'||me.area==='alley')))return 0;
@@ -423,7 +424,7 @@
   }
   const wall=(w,p,ry)=>make('wall',w,w*1.5,p,ry),kiosk=(p,ry)=>make('kiosk',1.6,2.4,p,ry),mount=(p,ry)=>make('mount',D.MOUNT.w,D.MOUNT.h,p,ry);
   // the hand-placed screens of this quarter (ad-screens-data.js PLACES)
-  function extras(){for(const e of D.PLACES){if(e.quarter!==quarter)continue;const ry=FACES[e.faces]??0;if(e.kind==='kiosk'){kiosk(e.at,ry);continue;}if(e.kind==='mount'){mount(e.at,ry);continue;}const w=e.w||6,h=w*1.5;if(!wall(w,e.at,ry))continue;
+  function extras(list=null){for(const e of list||D.PLACES){if(!list&&e.quarter!==quarter)continue;const ry=e.ry??FACES[e.faces]??0;if(e.kind==='kiosk'){kiosk(e.at,ry);continue;}if(e.kind==='mount'){mount(e.at,ry);continue;}const w=e.w||6,h=w*1.5;if(!wall(w,e.at,ry))continue;
    // posts: true stands the screen on two steel legs with a brace and a footing each (where there is no wall behind it to carry it)
    if(e.posts){const bottom=e.at[1]-h/2,t=Math.max(.3,w*.07);for(const s of [-1,1]){const leg=env.box('adscreen-leg',[t,bottom+h*.5,t],place([e.at[0],(bottom+h*.5)/2,e.at[2]],ry,[s*w*.3,0,t*1.6]),trimM);leg.rotation.y=ry;const foot=env.box('adscreen-footing',[t*2.6,.3,t*2.6],place([e.at[0],.15,e.at[2]],ry,[s*w*.3,0,t*1.6]),caseM);foot.rotation.y=ry;}
     for(const y of [bottom*.45,bottom*.9]){const brace=env.box('adscreen-brace',[w*.6,t*.5,t*.5],place([e.at[0],y,e.at[2]],ry,[0,0,t*1.6]),trimM);brace.rotation.y=ry;}}}}
@@ -485,14 +486,15 @@
  /* quay(c): the hand-placed screens of a scene that is not a NeoChinatown quarter (Low Quay, High Quay). c: {B, scene, parent, quality, quarter}.
     Builds an env for street() whose parts hang under the scene's parent (PLACES are in its coordinates), merges the housing per material once the
     screens are up (each picture keeps its own feed material), and returns the street handle; the scene calls tick(dt) and dispose(). */
- function quay({B,scene,parent,quality,quarter}){
+ // places: screens the scene lays out itself ({at, ry or faces, w, kind}) instead of this quarter's PLACES (the highway billboards)
+ function quay({B,scene,parent,quality,quarter,places=null}){
   const mats={},parts=new Map(),textures=[],owned=[];
   const mat=(key,hex,o={})=>mats[key]||(mats[key]=(()=>{const m=new B.StandardMaterial('adq-'+key,scene);m.diffuseColor=B.Color3.FromHexString(hex);m.specularColor=B.Color3.White().scale((o.metal??0)*.35);m.specularPower=Math.round(16+(1-(o.rough??.5))*90);owned.push(m);return m;})());
   const glowMat=(key,hex,k=1)=>mats[key]||(mats[key]=(()=>{const m=new B.StandardMaterial('adq-'+key,scene);m.diffuseColor=B.Color3.Black();m.specularColor=B.Color3.Black();m.emissiveColor=B.Color3.FromHexString(hex).scale(k);m.disableLighting=true;owned.push(m);return m;})());
   const add=(mesh,m,p,merge=true)=>{mesh.material=m;mesh.position.set(...p);mesh.parent=parent;mesh.isPickable=false;if(merge){if(!parts.has(m))parts.set(m,[]);parts.get(m).push(mesh);}return mesh;};
   const box=(name,size,p,m,merge=true)=>add(B.MeshBuilder.CreateBox(name,{width:size[0],height:size[1],depth:size[2]},scene),m,p,merge);
   const h=street({B,scene,quality,quarter,box,add,dropped:()=>false,mat,glowMat,textures,owned});
-  h.extras();
+  h.extras(places);
   // the quays' streets are darker than NeoChinatown's: their posters are lit a little brighter so they still read from across the walk
   for(const f of h.feeds)if(f.texture)f.texture.level=1.25;
   const merged=[];for(const [m,list] of parts){if(list.length<2){merged.push(...list);continue;}const one=B.Mesh.MergeMeshes(list,true,true);if(one){one.name='adscreen-'+m.name;one.isPickable=false;one.parent=parent;one.freezeWorldMatrix();merged.push(one);}}
