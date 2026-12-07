@@ -26,7 +26,9 @@
   const pool={s:3960,side:210,rx:53,rz:35,water:1.65};
   const loop=Array.from({length:65},(_,i)=>{const a=i*Math.PI/32-Math.PI/2;return [pool.s+65*Math.cos(a),pool.side+47*Math.sin(a)];});
   const trails=[[[3930,62],[3934,85],[3949,99],[3965,112],[3974,130],[3968,147],loop[0]],loop,
-   [loop[32],[3945,271],[3928,282],[3921,302],[3930,326],[3954,342],[3961,364],[3953,384],[3947,400]]];
+   [loop[32],[3945,271],[3928,282],[3921,302],[3930,326],[3954,342],[3961,364],[3953,384],[3947,400]],
+   // from the lake trail's head along the solar arrays to the front of the rail entrance (s 4020, side 29) and on to the truck parking (the owner, 7 Dec 2026)
+   [[3930,62],[3952,58],[3978,55],[3996,50],[4008,38],[4014,25.5],[4020,24],[4032,26],[4048,34],[4064,40]]];
   function pathDistance(s,side){
    let nearest=Infinity;
    for(const path of trails)for(let i=1;i<path.length;i++){

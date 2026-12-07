@@ -158,6 +158,15 @@
   if(!pending||pending.to!==id||V?.location!==id)return;
   const r=V.fleet.find(f=>f.key===pending.key);if(r?.built&&V.enter(r.item))pending=null;
  }
+ // the rail stairs at the Greenhouse and the Solar Panel Area: walk onto them and you go down (the owner, 7 Dec 2026). Armed only once the player has been
+ // clear of the mouth, so coming back up out of the station never sends anyone straight down again.
+ const stairsArmed=new Set();
+ api.walkIntoRail=(site,walker)=>{
+  const R=root.VoidCoastalRail?.stairs;if(!R||!walker||walkingLocation?.id!==site.sector)return;
+  if(R.away(site,walker.x,walker.z)){stairsArmed.add(site.id);return;}
+  if(transit||root.VoidVehicle?.driving||!stairsArmed.has(site.id)||!R.inMouth(site,walker.x,walker.z))return;
+  stairsArmed.delete(site.id);void pass(railway.surface(site));
+ };
  api.enterWestGate=walker=>{
   const V=root.VoidVehicle;
   resumeDriver(V,CITY);

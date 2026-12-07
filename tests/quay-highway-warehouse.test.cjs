@@ -23,3 +23,23 @@ test('traffic keeps to its lane and ships stay far and high',()=>{
  const a=H.lanePose(t,100,1,H.TRAFFIC.lane),b=H.lanePose(t,100,-1,H.TRAFFIC.lane);assert.ok(Math.abs(a.z-b.z)>2*H.TRAFFIC.lane-1e-9,'the two directions use opposite lanes');
  assert.ok(H.SHIPS.distance[0]>=500&&H.SHIPS.height[0]>=100,'far and high');assert.ok(H.SHIPS.every[0]>=10,'every so often');
  const art=read('quay-freight-art.js');assert.match(art,/highway\?\.tick\(p,sky\?sky\.m\.alpha:0\)/);assert.match(art,/if\(!indoor&&roadPaths\.length\)/);assert.match(art,/highway\?\.dispose\(\)/);});
+
+test('Greenhouse: stairs into the rail station (walk in, no E), parking and a turnaround; Solar trail reaches the rail mouth',()=>{
+ const A=require('../void-runner/quay-freight-road.js'),R=require('../void-runner/quay-coastal-rail.js');
+ const green=A.railway.sites.find(s=>s.sector===A.north.sector);
+ const hole=R.stairs.hole(green);assert.ok(hole.s1-hole.s0>3&&hole.side1-hole.side0>4);
+ // the trigger sits on the top steps, inside the headhouse, and the exit spawn (5 m out) is clear of it and far enough to re-arm
+ assert.ok(R.stairs.inMouth(green,green.p.x,green.p.z-1));
+ assert.equal(R.stairs.inMouth(green,green.p.x,green.p.z-5),false);
+ const src=fs.readFileSync(path.join(__dirname,'../void-runner/quay-freight-road.js'),'utf8');
+ assert.match(src,/api\.walkIntoRail=/);assert.match(src,/stairsArmed/);
+ const art=fs.readFileSync(path.join(__dirname,'../void-runner/quay-freight-art.js'),'utf8');
+ assert.match(art,/A\.walkIntoRail\?\.\(stairSite,p\)/);assert.match(art,/holes:A\.railway\.sites/);
+ const P=A.farms.parking,T=A.farms.turnaround;
+ assert.ok(P&&P.s1>P.s0&&P.side1<0,'the lot is across the road from the rail entrance');
+ for(let s=P.s0+1;s<P.s1;s+=3)for(let side=P.side0+1;side<P.side1;side+=3){const p=A.north.at(s,side);assert.ok(A.deck(A.north.sector,p.x,p.z,.5),'the lot is drivable');}
+ assert.ok(T.s+T.r<=A.north.length&&T.r<=22);
+ const trail=A.highlands.trails.at(-1),solar=A.railway.sites.find(s=>s.sector===A.highlands.island);
+ assert.ok(trail.some(([s,b])=>Math.hypot(s-solar.p.s,b-(solar.side-5))<3),'the trail passes the rail mouth');
+ assert.ok(trail.at(-1)[0]>=A.highlands.lots.s0,'and runs on to the truck parking');
+});
