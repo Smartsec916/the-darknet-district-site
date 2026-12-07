@@ -113,7 +113,7 @@ test('live mission preemption interrupts the mounted source driver during entry 
 
  // Compose the production source, isolated destination and ownership modules
  // using controlled physical scene adapters. The scheduler is not activated.
- function handoffFixture({coordinated=false,retiredPolicy=false,guarded=false,trustedRetired=false}={}){
+ function handoffFixture({coordinated=false,retiredPolicy=false,guarded=false,trustedRetired=false,playerDuringRetirement=false}={}){
   const f=fixture({mounted:true,retirement:true,coordinated,retiredPolicy,trustedRetired}),{ctl,token,node,scope,ledger,g}=f;
   const owner=ledger.register({...scope,actor:'iris',quarter:from,identity:node,controller:g});
   assert.ok(owner);
@@ -143,7 +143,7 @@ test('live mission preemption interrupts the mounted source driver during entry 
   for(let i=0;i<100&&!mount.observeArrival();i++){assert.ok(mount.stepExit(.08,2));f.advance(80);}
   assert.ok(mount.observeArrival());const receipt=mount.issueArrivalReceipt();assert.ok(receipt);
   const people=new Map([['iris',{node}]]);
-  const sourceActors={people,retireSource(id,n,next){assert.equal(id,'iris');assert.equal(n,node);assert.equal(ledger.read(scope.account,id),next);f.retire();people.delete(id);return {};},
+  const sourceActors={people,retireSource(id,n,next){assert.equal(id,'iris');assert.equal(n,node);assert.equal(ledger.read(scope.account,id),next);f.retire();people.delete(id);if(playerDuringRetirement){const sign=end==='lo'?-1:1;f.me.x=door.x+(G.axis==='x'?sign*1.8:0);f.me.z=door.z+(G.axis==='z'?sign*1.8:0);assert.equal(Q.laneAt(f.me,from)?.key,undefined);}return {};},
    restoreSource(){f.restore();people.set('iris',{node});return true;}};
   const commit=()=>ledger.beginRetirementSettlement(owner,{source:ctl,proof,receipt,mount,destinationIdentity:destination,sourceActors});
   return {...f,owner,proof,receipt,mount,destination,people,commit,disposed:()=>disposed,created:()=>created};
@@ -244,5 +244,31 @@ test('actual retired coordinator rejects revoked policy and blocks itinerary con
  f.setRetiredAllowed(false);const h=f.commit();assert.ok(h);assert.equal(h.status,'recovery-required');
  assert.ok(f.retiredCalls()>0);assert.equal(h.continuationCurrent(()=>true),false);
  assert.equal(f.ctl.actorGatePinned('iris',f.node),true);
+ assert.equal(f.log.some(x=>['exchange','save'].includes(x[0])),false);
+});
+
+test('trusted retired settlement waits for nearby player traffic before allowing continuation',()=>{
+ const f=handoffFixture({coordinated:true,trustedRetired:true,guarded:true,playerDuringRetirement:true});
+ const h=f.commit();assert.ok(h);assert.equal(h.status,'pending');
+ assert.equal(h.continuationCurrent(()=>true),false);
+ assert.equal(f.ctl.actorGatePinned('iris',f.node),true);
+ assert.equal(f.ledger.read('pilot','iris'),h.result.owner);
+ assert.equal(f.node.isEnabled(),false);assert.equal(f.mount.observe().identity,f.destination);
+ f.ctl.tick();assert.equal(h.step(),'pending');
+ f.me.x=125;f.me.z=-75;f.ctl.tick();
+ assert.equal(h.step(),'settled');assert.equal(f.ctl.actorGatePinned('iris',f.node),false);
+ assert.equal(h.continuationCurrent(o=>f.ledger.read('pilot','iris')===o),true);
+ assert.equal(f.coordinator.cancel(f.token),true);
+ assert.equal(f.log.some(x=>['exchange','save'].includes(x[0])),false);
+});
+test('trusted pending settlement expires without granting a new itinerary leg',()=>{
+ const f=handoffFixture({coordinated:true,trustedRetired:true,guarded:true,playerDuringRetirement:true});
+ const h=f.commit();assert.ok(h);assert.equal(h.status,'pending');
+ f.advance(15000);f.me.x=125;f.me.z=-75;f.ctl.tick();
+ assert.equal(h.step(),'recovery-required');assert.equal(h.continuationCurrent(()=>true),false);
+ assert.equal(f.ctl.actorGatePinned('iris',f.node),true);
+ assert.equal(f.ledger.read('pilot','iris'),h.result.owner);
+ assert.equal(f.mount.observe().identity,f.destination);
+ assert.equal(f.node.isEnabled(),false);
  assert.equal(f.log.some(x=>['exchange','save'].includes(x[0])),false);
 });
