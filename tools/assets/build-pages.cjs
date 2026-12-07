@@ -57,9 +57,10 @@ function walk(dir,out=[]){for(const e of fs.readdirSync(dir,{withFileTypes:true}
 const remoteAssets=require('../../void-runner/asset-manifest.json');
 const {threshold,validateEntry,cherryVoice}=require('./game-asset-policy.cjs');
 const legacyPacks=new Set(require('./pages-legacy-packs.json'));
+// Named crowd NPCs sent to R2 to keep the Pages site under GitHub's 1 GB limit (neon..nomi: 7 Dec 2026, when two deploys failed at 1024 MB).
 function offloadPack(rel,size){
  return rel==='void-runner/assets/models/crowd/hardwired-ike.vrpak' || rel.startsWith('void-runner/assets/models/low-quay/dancers/') ||
-   /^void-runner\/assets\/models\/crowd\/npc-(sterling|dash)\.vrpak$/.test(rel) || (size>=threshold && !legacyPacks.has(rel));
+   /^void-runner\/assets\/models\/crowd\/npc-(sterling|dash|neon|pixel|tacta|patch|nomi)\.vrpak$/.test(rel) || (size>=threshold && !legacyPacks.has(rel));
 }
 
 function build(licensed,out,key){
