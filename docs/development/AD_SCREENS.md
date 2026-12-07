@@ -200,3 +200,14 @@ The owner: "It seems you can only hear one at a time and can you make each scree
 - **Two at once while walking:** two things kept the second voice silent.
   - Passing within `NEAR_M` (6 m) of any board shut it off, and on a street lined with boards that is nearly all the time. Now the "only the board you are right next to" rule applies only when you stand still.
   - A board that became the second voice had to finish showing its current line silently before it could speak, often 5 to 20 seconds, by which time you had walked on. Now it starts that line again, spoken (`wake()` in `ad-screens.js`).
+
+## 7 Dec 2026: Lil Pinky's building-sized hologram over the North Gate
+
+The owner: "turn [Lil Pinky] into a building sized hologram, maybe using code for the graphic. Put her over the security vestibule between Old Town and the next area to the north. Seen from both areas." Later the same day: "make her slightly more transparent".
+
+- **Where:** on the roof of the building bridged over the North Gate (A2, Old Town ↔ The Avenue), standing on a projector drum at 25.3 m. She is 28 m tall, head at about 54 m. The gate is built whole in both quarters, so she is too. The figure turns on its upright axis to face whoever looks, so she reads from Main Street in Old Town and from The Avenue. From directly under the bridge on The Avenue the building hides her.
+- **The picture:** made the same way as the club posters. Her licensed model was rendered once, offline, in headless Chromium: a 9.4-second stretch of her own pole routine (from 54.6 s; chosen because it loops with the least jump and she is standing). That's 113 frames at 12 a second, with the last 10 crossfaded into the loop's start, packed into one 3920×4032 WebP (0.9 MB). No AI generation, no new model, and nothing in the game loads a model, skeleton or animation for her.
+- **The hologram look is code** (`gate-hologram.js`, one shader): crossfades between frames, pink tint with cyan towards the top and on her edges, scanlines, a rising sweep, flicker with a rare dip, colour fringing, the odd glitch band (halved on Low), and additive light.
+- **Settings** (`HOLOGRAMS` in `gate-hologram.js`): position, roof height, height, `opacity` (.56; was .8 before the owner asked for more transparency), tint, power, glitch, `enabled`.
+- **Private art:** the sheet is a render of a licensed model, so it lives in the private asset repository (`void-runner/assets/ads/holo/lil-pinky.webp`) and is published by the Pages build, like the posters. It is ignored in this repository. The renderer and loop finder are under `ad-masters/holo/` there. If the sheet is missing, the projector still stands and nothing is drawn above it.
+- **Restrictions:** none added.
