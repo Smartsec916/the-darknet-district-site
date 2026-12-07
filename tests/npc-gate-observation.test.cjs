@@ -1507,13 +1507,12 @@ test('settlement driver ordering: trusted verifier cannot reenter settlement',()
    assert.equal(x.settle(),false);x.d.mount.close();
   });
  }
- for(const loss of ['timeout','session','release','replacement']){
+ for(const loss of ['timeout','session','replacement']){
   test('pending settlement: remains fail closed after '+loss,()=>{
    const x=settlementFixture(),{w,c,node,receipt,result}=x;
    assert.equal(c.beginActorSourceSettlement(x.f.token,x.e,receipt,result),true);
    if(loss==='timeout')w.advance(15000);
    if(loss==='session')x.f.change({session:{}});
-   if(loss==='release')assert.equal(c.releaseActorGateClaim(x.f.token),true);
    if(loss==='replacement'){const old=w.g.actorPosition;w.g.actorPosition=id=>id==='iris'?{...point(entry,from),identity:{}}:old(id);}
    c.tick();
    assert.equal(x.settle(),false);
@@ -1522,6 +1521,27 @@ test('settlement driver ordering: trusted verifier cannot reenter settlement',()
    x.d.mount.close();
   });
  }
+
+ test('pending settlement: ordinary release cannot discard committed evidence',()=>{
+  const x=settlementFixture(),{w,c,node,receipt,result,d,ledger,owner}=x;
+  assert.equal(c.beginActorSourceSettlement(x.f.token,x.e,receipt,result),true);
+  w.g.scanners.set('other',{on:true});
+  assert.equal(c.releaseActorGateClaim(x.f.token),false);
+  assert.equal(c.actorSourceSettlementPending(x.f.token),true);
+  c.tick();
+  assert.equal(x.settle(),false);
+  assert.equal(c.actorGatePinned('iris',node),true);
+  assert.equal(ledger.read(owner.account,owner.actor),result.owner);
+  assert.equal(d.mount.observe()?.identity,d.actor);
+  assert.equal(w.claim({actor:'rook',lane:L.key,from,to,position:point(entry,from)}),null);
+  w.g.scanners.delete('other');
+  assert.equal(x.settle(),true);
+  assert.equal(c.actorSourceSettlementPending(x.f.token),false);
+  assert.equal(c.actorGatePinned('iris',node),false);
+  assert.equal(c.releaseActorGateClaim(x.f.token),false);
+  assert.ok(w.claim({actor:'rook',lane:L.key,from,to,position:point(entry,from)}));
+  d.mount.close();
+ });
 
  // The local coordinator owns retirement and settlement ordering, but is
  // deliberately not yet invoked by the gameplay scheduler.
