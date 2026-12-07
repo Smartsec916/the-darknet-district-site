@@ -36,7 +36,7 @@
  api.prepareArrival=(scene,task)=>root.VoidPreparation.prepareModel(asset,{...model,onSource:bytes=>sources.set(scene,new Blob([bytes]))},scene,task);
  async function bindWalk(node){
   const scene=node.getScene(),file=sources.get(scene);
-  try{return await root.VoidAnimLibrary.apply(node,'npc-cherry-byte',{library:'crowd:vr-companion-f',only:[walkId],targetFile:file,catalog:false});}
+  try{return await root.VoidAnimLibrary.apply(node,'npc-cherry-byte',{library:'crowd:vr-companion-f',only:[walkId,...(root.VoidIdleLife?.VARIANTS||[])],targetFile:file,catalog:false});}
   finally{if(sources.get(scene)===file)sources.delete(scene);}
  }
  let groups=null;
@@ -44,13 +44,18 @@
  function create(c,court){
   const stopsList=stops(court),start=stopsList[0],pos={x:start.x+2,z:start.z},apiState={node:null,orders:[],windows:new Set()};
   let frameSeconds=0,route=[],index=0,ready=0,previous=null,pause=0,walking=null,animation=null,subject=null,interestUntil=0,nextInterest=0,lookAt=null,nextGesture=0,interaction=null;
+  // Blending (idle-life.js): walking, standing and gestures crossfade instead of cutting, and while she stands she drifts through the shared idle set.
+  // handedOff: an encounter is driving her clips itself; the fader steps aside and picks up from whatever she is doing when she is handed back.
+  let fade=null,life=null,gesturing=0,handedOff=false,now=0;
+  const length=g=>{const a=g?.targetedAnimations?.[0]?.animation;return a?(g.to-g.from)/(a.framePerSecond||30):0;};
   function go(target){const path=root.VoidNPCEscort.gridRoute(pos,target,walkingLocation.solids,{radius:.38,grid:.5,pad:14,indexObstacles:true});
    if(!path?.length||distance(path.at(-1),target)>.8)return false;route=path.slice();return true;}
   function turn(target,dt){const n=apiState.node;if(!n||!target)return;const diff=Math.atan2(target.x-pos.x,target.z-pos.z)-n.rotation.y;n.rotation.y+=Math.atan2(Math.sin(diff),Math.cos(diff))*Math.min(1,dt*6);}
   function clip(name){return apiState.node.metadata.animationGroups.find(g=>g.name===name||g.name.endsWith('-'+name));}
-  function motion(on){if(walking===on)return;walking=on;const prev=animation;animation=on?(clip(walkId)||clip('Walking')):clip('Idle');prev?.stop();animation?.start(true);}
-  function gesture(){const names=['Wave','Beckon','Blow Kiss'],g=clip(names[Math.floor(Math.random()*names.length)]);if(!g)return;
-   animation?.stop();animation=g;walking=false;g.start(false);g.onAnimationGroupEndObservable.addOnce(()=>{if(animation===g&&apiState.node&&!apiState.node.isDisposed()){walking=null;motion(false);}});}
+  function motion(on){if(walking===on)return;walking=on;gesturing=0;animation=on?(clip(walkId)||clip('Walking')):clip('Idle');if(!animation)return;if(fade)fade.to(animation,{fade:on?.4:.55});else{for(const g of apiState.node.metadata.animationGroups)if(g!==animation)g.stop();animation.start(true);}}
+  // A gesture fades in, plays once through and fades back to her idle just before it ends (it never holds or snaps on its last frame).
+  function gesture(){const names=['Wave','Beckon','Blow Kiss'],g=clip(names[Math.floor(Math.random()*names.length)]);if(!g||!fade)return;
+   animation=g;walking=false;fade.to(g,{fade:.35});g.goToFrame(g.from);gesturing=now+Math.max(.8,length(g)-.5);}
   function step(dt,speed,elapsed=frameSeconds){while(route.length&&distance(pos,route[0])<.09)route.shift();if(!route.length){motion(false);return false;}
    const to=route[0],d=distance(pos,to),m=Math.min(d,speed*dt);turn(to,dt);pos.x+=(to.x-pos.x)*m/d;pos.z+=(to.z-pos.z)*m/d;
    apiState.node.position.set(pos.x,c.Y+court.heightAt(pos.x,pos.z),pos.z);motion(true);if(animation&&elapsed>0)animation.speedRatio=m/(elapsed*1.55);return true;}
@@ -63,13 +68,17 @@
    frameSeconds=previous===null?0:Math.max(0,time-previous);const dt=Math.min(.12,frameSeconds);previous=time;
    if(!apiState.node){if(distance(pos,me)>70||time<ready)return;ready=time+2;const n=root.VoidAssets.instance(asset,c.parent);
     if(!n)return;   // An unavailable model is retried on the next loading screen.
-    apiState.node=n;motion(false);
+    apiState.node=n;fade=root.VoidIdleLife?.fader(n.getScene(),n,{paused:()=>handedOff});motion(false);
+    life=root.VoidIdleLife?.life({variants:()=>root.VoidIdleLife.VARIANTS.filter(v=>clip(v)),resting:()=>walking===false&&!gesturing&&!subject&&!interestUntil&&mode==='walking'&&!speech,
+     seconds:v=>length(clip(v)),show:v=>{const g=v?clip(v):clip('Idle');if(!g||!fade)return false;animation=g;fade.to(g,{fade:v?1.1:1.3});}});
     bindWalk(n).then(()=>{if(!n.isDisposed()&&walking===true){walking=null;motion(true);}}).catch(e=>console.warn('[Cherry Byte] Female Walk unavailable',e.message));
     n.position.set(pos.x,c.Y,pos.z);n.metadata.character=id;n.metadata.displayName='Cherry Byte';root.VoidLipSync?.bind(n,id);
     root.VoidTeaDuo?.attachGaze(n,()=>lookAt?new root.BABYLON.Vector3(lookAt.x,n.getAbsolutePosition().y+1.6,lookAt.z):null);
     interaction={id,action:id,label:'SPEAK WITH CHERRY BYTE',range:2.7,position:[pos.x,1.65,pos.z]};walkingLocation.interactions.push(interaction);
    }
-   interaction.position[0]=pos.x;interaction.position[2]=pos.z;
+   interaction.position[0]=pos.x;interaction.position[2]=pos.z;now=time;
+   if(gesturing&&time>=gesturing){gesturing=0;walking=null;motion(false);}
+   life?.tick(dt);
    if(subject)return;if(mode!=='walking'||speech){motion(false);return;}
    const d=distance(pos,me);
    if(time>=nextInterest&&Date.now()/1000>=(state.story.flags.cherryInterestAfter||0)&&near()&&d>=cfg('observeMin')&&d<=cfg('observeMax')){
@@ -106,7 +115,7 @@
     motion(false);lookAt=target;turn(target,dt);if(arrived)return;arrived=true;pauseSteps?.();
     const speak=async(stage,actor)=>{const l=choose(stage,settings);if(l)await say(l,actor);};
     const returning=!!state.story.flags.cherryMetPlayer;
-    await opening(apiState.node);
+    handedOff=true;await opening(apiState.node);
     if(!run.private){state.story.flags.cherryMetPlayer=true;save();}
     run.signal.throwIfAborted();
     for(const [i,who] of ids.entries()){const label=group==='tacos'?who:(i?'second':'first')+'-male-npc',accept=Math.random()<.75;
@@ -117,7 +126,7 @@
     if(!joined){session.stop();return;}
     if(group==='tacos'&&apartmentOptions(settings).enabled)run.cherryInvite={settings,returning,history:[]};
     await speak('social-group-walk',apiState.node);
-   },waitHere(){if(subject===session){route=[];motion(false);}},stop(){if(subject===session){subject=null;route=[];lookAt=null;motion(false);}run.signal.removeEventListener('abort',session.stop);}};
+   },waitHere(){if(subject===session){route=[];motion(false);}},stop(){if(subject===session){subject=null;handedOff=false;route=[];lookAt=null;walking=null;motion(false);}run.signal.removeEventListener('abort',session.stop);}};
    subject=session;run.signal.addEventListener('abort',session.stop,{once:true});return session;};
   apiState.ready=()=>!!groups&&!!apiState.node;
   apiState.talk=talk;apiState.dispose=()=>{subject?.stop();apiState.node?.dispose();if(api.live===apiState)api.live=null;};return api.live=apiState;

@@ -778,6 +778,22 @@
     }
    }
    if(tacoHost&&positions)figure.waitingIdle=actor.id==='sugar'?{speed:.97,phase:.13}:{speed:1.035,phase:.64};
+   /* Idle life (idle-life.js; the owner, 7 Dec 2026: "Sugar and Spice do the same idle animation over and over"). While either stands in her idle she now
+      drifts into the shared female idle set now and then and back, crossfading through play(); each keeps her own timing, so they never change together.
+      Anything the encounter tells her to do (walk, talk, a reaction) takes over at once. */
+   if(tacoHost&&root.VoidIdleLife){
+    const L=root.VoidIdleLife,find=v=>parent.metadata.animationGroups.find(g=>g.name.toLowerCase().endsWith('-'+v));
+    try{await root.VoidAnimLibrary.apply(parent,figure.model,{library:'crowd:vr-companion-f',only:L.VARIANTS.filter(v=>!find(v)),targetFile:file||(rigBytes&&new Blob([rigBytes])),catalog:false});}
+    catch(error){if(!run.signal.aborted)console.warn('[Chance Encounter] Idle variations unavailable',error.message);}
+    run.signal.throwIfAborted();
+    let life=null;
+    life=L.life({variants:()=>L.VARIANTS.filter(find),
+     resting:()=>!!figure.idle&&(figure.motion===figure.idle.toLowerCase()||!!life?.current&&figure.motion===life.current),
+     seconds:v=>{const g=find(v),a=g?.targetedAnimations?.[0]?.animation;return a?(g.to-g.from)/(a.framePerSecond||30):0;},
+     show:v=>{try{play(figure,v||figure.idle,true,1,v?1100:1300);}catch{return false;}}});
+    let last=null;const scene=parent.getScene(),tick=scene.onBeforeAnimationsObservable.add(()=>{const t=performance.now()/1000;life.tick(Math.min(.1,Math.max(0,t-(last??t))));last=t;});
+    parent.onDisposeObservable.addOnce(()=>scene.onBeforeAnimationsObservable.remove(tick));
+   }
    const seatedGuest=actor.id==='cherry-byte'&&actor.idle==='floor-knees';
    figure.selectedClips=new Set();
    if(!seatedGuest){
