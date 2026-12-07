@@ -476,8 +476,10 @@
    const trailerMaterial=combined?.material;
    world.onDisposeObservable.addOnce(()=>{if(!group.isDisposed())group.dispose();if(trailerMaterial instanceof B.MultiMaterial)trailerMaterial.dispose();});
   }
-  const pools=Array.from({length:indoor?1:3},(_,i)=>{const l=new B.PointLight("freight-practical-"+i,B.Vector3.Zero(),scene);l.diffuse=B.Color3.FromHexString("#ff8b39");l.renderPriority=4;l.range=23;l.intensity=indoor?40:110;return l;});
+  const pools=Array.from({length:car?2:indoor?1:3},(_,i)=>{const l=new B.PointLight("freight-practical-"+i,B.Vector3.Zero(),scene);l.diffuse=B.Color3.FromHexString("#ff8b39");l.renderPriority=4;l.range=23;l.intensity=indoor?40:110;return l;});
   if(indoor){pools[0].position.set(0,car?2.95:4.1,0);pools[0].diffuse=B.Color3.FromHexString(car?'#a5c9cc':'#d6b699');pools[0].intensity=car?55:70;}
+  // the carriage is 25 m long: two lamps, one over each half
+  if(car)pools.forEach((l,i)=>{l.position.set(0,2.95,(i?1:-1)*6.2);l.diffuse=B.Color3.FromHexString('#a5c9cc');l.intensity=48;l.range=15;});
   const tunnelLamps=[];
   if(car)for(const side of [-1,1])for(let i=0;i<4;i++){const light=B.MeshBuilder.CreateBox('passing-tunnel-lamp',{width:.08,height:.22,depth:1.3},scene);light.material=amber;light.parent=world;light.position.set(side*2.9,1.9,0);tunnelLamps.push(light);}
   let lastX=Infinity,lastZ=Infinity;
@@ -492,7 +494,7 @@
    }
    scan?.();
    underpassLights?.tick(typeof walker!=='undefined'?walker:null);
-   if(car){const phase=performance.now()*.023;for(let i=0;i<tunnelLamps.length;i++)tunnelLamps[i].position.z=12-((phase+i*6)%24);return;}
+   if(car){const phase=performance.now()*.023;for(let i=0;i<tunnelLamps.length;i++)tunnelLamps[i].position.z=16-((phase+i*8)%32);return;}
    if(sky&&p){sky.sky.scaling.setAll((scene.activeCamera?.maxZ||2000)*.85);if(id===A.returning.west||id===A.returning.east)sky.m.alpha=A.returning.sky(A.returning.project(id,p.x,p.z)?.s??0);
     else if(id===A.highlands.sea)sky.m.alpha=A.highlands.approachSky(A.highlands.relative(p.x,p.z).s);
     else sky.m.alpha=A.starVisibility(A.metresAt(p.x,p.z));}
