@@ -225,7 +225,7 @@
    const dt=previous===null?0:Math.max(0,Math.min(.12,time-previous));previous=time;elapsed+=dt;retry-=dt;gates.tick(dt,time);
    const model=root.VoidVehicleRules?.RIG_MODEL;
    if(quarter===yard&&!rigs.length&&retry<=0&&model&&root.VoidAssets?.container(model.id)){
-    for(const x of [-68,-47,-26]){const rig=instance(model.id,group);if(rig){rig.position.set(x,0,-81.6);rigs.push(rig);}}
+    for(const x of [-68,-47,-26]){const rig=instance(model.id,group);if(rig){rig.position.set(x,0,-81.6);if(model.headlights)root.VoidVehicleLights?.headlights(B,scene,rig,model.headlights);rigs.push(rig);}}
     if(rigs.length===3)for(const m of rigFallback)m.setEnabled(false);
    }
    for(const w of data.workers){

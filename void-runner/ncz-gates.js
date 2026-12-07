@@ -318,6 +318,8 @@
      if(c.albedoColor)c.albedoColor=UNIFORM.clone();else if(c.diffuseColor)c.diffuseColor=UNIFORM.clone();if(c.emissiveTexture)c.emissiveTexture=null;if(c.emissiveColor)c.emissiveColor=B.Color3.Black();m.material=c;}}
 
   for(const g of Q.gatesOf(quarter))buildGate(g);
+  // the building-sized hologram over the North Gate's bridge, seen from Old Town and The Avenue (gate-hologram.js, the owner 7 Dec 2026)
+  let holo=null;try{holo=root.VoidGateHologram?.build({B,scene,parent,quality,quarter})||null;}catch(e){console.warn('[gates] hologram',e);}
   // ---- kerbside taxi stops in this quarter: a painted bay on the road and a post with a lit TAXI plate ----
   {const paint=picture('stop-paint',tex('stop-paint',256,512,(g,W,H)=>{g.clearRect(0,0,W,H);g.strokeStyle='rgba(226,170,60,.8)';g.lineWidth=10;g.setLineDash([34,20]);g.strokeRect(12,12,W-24,H-24);g.setLineDash([]);g.save();g.translate(W/2,H/2);g.rotate(-Math.PI/2);g.fillStyle='rgba(226,170,60,.82)';g.font='bold 110px Consolas,monospace';g.textAlign='center';g.textBaseline='middle';g.fillText('TAXI',0,6);g.restore();}),{alpha:true,level:.5}),plateM=signMat('taxi',['TAXI'],{w:192,h:96,color:'#ffcf7a',edge:'#6a4a14'});
    for(const st of Q.STOPS.filter(x=>x.quarter===quarter)){const g=B.MeshBuilder.CreateGround('gate-taxi-stop',{width:2.6,height:5.6},scene);g.material=paint;g.parent=parent;g.position.set(st.position[0],.045,st.position[1]);g.rotation.y=st.heading||0;g.isPickable=false;nodes.push(g);}
@@ -364,15 +366,15 @@
   const authority=scannerAuthority(scanners,()=>!disposed&&doors.secured===true&&doors.closed()===true);
   const scan=(key,on)=>!disposed&&authority.scan(key,on),beginActorScan=key=>disposed?null:authority.beginActorScan(key),ownsActorScan=(key,token)=>!disposed&&authority.ownsActorScan(key,token),endActorScan=(key,token)=>!disposed&&authority.endActorScan(key,token);
   let clock=0,guardCheck=0;
-  function tick(dt,time){if(disposed)return;clock+=dt;doors.tick(dt);
+  function tick(dt,time){if(disposed)return;clock+=dt;doors.tick(dt);holo?.tick(dt);
    guardCheck-=dt;if(guardCheck<=0){guardCheck=.7;for(const p of guards)if(!p.node&&p.tried<40){p.tried++;try{spawnGuard(p);}catch(e){p.tried=99;console.warn('[gates] guard',e);}}}
    for(const p of guards)p.robot?.tick?.(dt);
    for(const sc of scanners.values()){const to=sc.on?1:0;if(sc.level===to&&!to)continue;sc.level=Math.max(0,Math.min(1,sc.level+(to?1:-1)*dt*3));sc.t+=dt;const vis=sc.level>.01;
     for(const b of sc.beams){if(b.ring){if(b.ring.isEnabled()!==vis){b.ring.setEnabled(vis);b.floorLine.setEnabled(vis);}if(vis){const o=Math.sin(sc.t*1.9+b.phase)*b.reach;b.ring.position.z=b.mid+o;b.floorLine.position.z=b.fmid+o;b.ring.visibility=sc.level;b.floorLine.visibility=sc.level*.6;}}
      else if(b.side){if(b.side.isEnabled()!==vis)b.side.setEnabled(vis);if(vis){b.side.position.z=b.mid+Math.sin(sc.t*2.6+b.phase)*b.reach;b.side.position.y=.75+.55*Math.sin(sc.t*1.7+b.phase);}}}
     if(sc.bar){if(sc.bar.isEnabled()!==vis)sc.bar.setEnabled(vis);if(vis)sc.bar.position.y=sc.h/2+Math.sin(sc.t*2.3)*(sc.h/2-.35);}}}
-  return {tick,doors,scan,beginActorScan,ownsActorScan,endActorScan,quarter,guards,scanners,actorLaneOccupied:()=>!disposed&&mountedActorInLane(actorPeople(),Q,quarter),actorOwnsLane:(actor,identity,lane)=>!disposed&&mountedActorOwnsLane(actorPeople(),Q,quarter,actor,identity,lane),actorPosition:actor=>{if(disposed)return null;const actorRecord=actorPeople()?.get?.(actor),p=mountedActorPosition(actorRecord);return p?{...p,quarter,identity:actorRecord.node}:null;},stats:()=>({gates:Q.gatesOf(quarter).map(g=>g.id),doors:doorList.length,guards:guards.filter(p=>p.node).length,lights:lights.length}),
-   dispose(){if(disposed)return;disposed=true;for(const p of guards){try{p.anim?.dispose?.();}catch{}try{p.robot?.dispose?p.robot.dispose():p.node?.dispose?.();}catch{}}for(const l of lights)l.dispose();for(const n of nodes)try{n.dispose(false,false);}catch{}for(const o of own)try{o.dispose();}catch{}own.length=0;}};
+  return {tick,doors,scan,beginActorScan,ownsActorScan,endActorScan,quarter,guards,scanners,get hologram(){return holo;},actorLaneOccupied:()=>!disposed&&mountedActorInLane(actorPeople(),Q,quarter),actorOwnsLane:(actor,identity,lane)=>!disposed&&mountedActorOwnsLane(actorPeople(),Q,quarter,actor,identity,lane),actorPosition:actor=>{if(disposed)return null;const actorRecord=actorPeople()?.get?.(actor),p=mountedActorPosition(actorRecord);return p?{...p,quarter,identity:actorRecord.node}:null;},stats:()=>({gates:Q.gatesOf(quarter).map(g=>g.id),doors:doorList.length,guards:guards.filter(p=>p.node).length,lights:lights.length}),
+   dispose(){if(disposed)return;disposed=true;holo?.dispose();for(const p of guards){try{p.anim?.dispose?.();}catch{}try{p.robot?.dispose?p.robot.dispose():p.node?.dispose?.();}catch{}}for(const l of lights)l.dispose();for(const n of nodes)try{n.dispose(false,false);}catch{}for(const o of own)try{o.dispose();}catch{}own.length=0;}};
  }
  root.VoidGates={build,createDoorContext,mountedActorPositions,mountedActorInLane,mountedActorOwnsLane,doorWantsOpen,scannerAuthority,get STOP_POST(){return Object.fromEntries(root.VoidQuarters.STOPS.map(s=>[s.id,s.post]));}};
 })(typeof globalThis!=='undefined'?globalThis:this);

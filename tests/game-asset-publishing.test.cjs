@@ -42,6 +42,7 @@ test('Cherry recordings use the R2 audio route and her released model uses the s
   }
   assert(!cherryVoice.test('void-runner/assets/audio/voice/extra/cherry/../secret.mp3'));
   assert(offloadPack('void-runner/assets/models/crowd/npc-cherry-byte.vrpak',threshold));
+  for(const npc of ['sterling','dash','neon','pixel','tacta','patch','nomi'])assert(offloadPack('void-runner/assets/models/crowd/npc-'+npc+'.vrpak',threshold),npc+' goes to R2, keeping Pages under 1 GB');
 });
 test('only the requesting client can decrypt an upload ticket',()=>{
   const keys=crypto.generateKeyPairSync('rsa',{modulusLength:2048});

@@ -57,7 +57,10 @@
    for(const part of [...Object.values(made.parts.steer),...Object.values(made.parts.wheel)]){
     if(part)record.rest.set(part,part.rotationQuaternion?.clone()||b.Quaternion.FromEulerVector(part.rotation));
    }
-   shadows(sc,made.root);sync(record);record.item.hidden=false;
+   shadows(sc,made.root);
+   // headlights (vehicle-lights.js): after the shadows, so the glow is not a shadow caster
+   if(made.inst&&model.headlights){const hl=globalThis.VoidVehicleLights?.headlights(b,sc,made.root,model.headlights);if(hl)made.own.push(hl);}
+   sync(record);record.item.hidden=false;
   };
   if(!A?.loadContainer){done(placeholder(sc,b,record.v.spec));return;}
   record.loading=true;

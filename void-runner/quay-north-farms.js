@@ -26,21 +26,34 @@
    return -48+12.86*smooth((s-arrival+185)/185)*extent;
   }
   const onFarm=(s,side,r)=>s>=arrival+r&&s<=arrival+272-r&&Math.abs(side)<=78-r;
-  return {arrival,landY,elevation,groundHeight,halls,buildings,solids,land,onFarm,at};
+  /* Parking and a turnaround (the owner, 7 Dec 2026: "At the Greenhouse area have a parking area and a turn around area with lines").
+     parking: a paved lot across the road from the rail entrance, bays square to the road (bay: width, depth: length); turnaround: a painted circle on the
+     road-end apron (north.length - 64 .. north.length, 23 m each side). Both are paint and paving only: nothing here blocks a vehicle or a walker. */
+  const parking={s0:arrival+192,s1:arrival+255,side0:-40,side1:-13,bay:4.5,depth:19};
+  const turnaround={s:north.length-26,side:0,r:15,island:6};
+  return {arrival,landY,elevation,groundHeight,halls,buildings,solids,land,onFarm,at,parking,turnaround};
  }
- function build(f,{groundCover,shaped,B,scene,world,box,material,steel,dark,concrete,amber,glass,lamp,sign,grain}){
+ function build(f,{groundCover,shaped,B,scene,world,box,material,steel,dark,concrete,amber,glass,lamp,sign,grain,holes=[]}){
   const at=f.at,soil=material('cultivation-soil','#716553',.96),bed=material('hydro-beds','#68757a',.53,.27),
    film=material('greenhouse-glazing','#69a4ab',.19,.16),leaf=material('vegetable-foliage','#68a84b',.73),
    fruit=material('ripening-produce','#db5032',.48),gold=material('ripe-peppers','#e5a636',.49),
    grow=material('horticultural-lamps','#fff0cf',.4,0,'#ffe6b7');
   soil.albedoTexture=groundCover('alluvial-soil');film.alpha=.19;film.backFaceCulling=false;film.transparencyMode=B.PBRMaterial.PBRMATERIAL_ALPHABLEND;
   let seed=574;const random=()=>((seed=seed*16807%2147483647)/2147483647);
-  const p=[],uv=[],idx=[],colors=[];
+  const p=[],uv=[],idx=[],colors=[],cells=[];
   for(let row=0;row<=44;row++)for(let col=0;col<=40;col++){
    const s=f.arrival-300+row*24,side=(col-20)*16,a=at(s,side);
    const y=f.land(s,side),wet=Math.max(0,Math.min(1,(-36-y)/8)),v=.82+.08*Math.sin(s/42+side/35);
    colors.push(v+.12*wet,v-.045*wet,v-.12*wet,1);p.push(a.x,y,a.z);uv.push(s/8,side/8);
-   if(row&&col){const k=row*41+col;idx.push(k-42,k-41,k,k-42,k,k-1);}
+   if(row&&col){const k=row*41+col,s0=s-24,side0=side-16,cut=holes.filter(h=>h.s1>s0&&h.s0<s&&h.side1>side0&&h.side0<side);
+    if(!cut.length)idx.push(k-42,k-41,k,k-42,k,k-1);else cells.push({s0,s1:s,side0,side1:side,cut});}
+  }
+  // A cell with a hole in it (the rail stairwell, quay-coastal-rail.js) is laid again as strips around the hole, heights from the same land curve.
+  for(const c of cells){
+   const ss=[c.s0,...c.cut.flatMap(h=>[h.s0,h.s1]),c.s1].filter(v=>v>=c.s0&&v<=c.s1).sort((a,b)=>a-b),ds=[c.side0,...c.cut.flatMap(h=>[h.side0,h.side1]),c.side1].filter(v=>v>=c.side0&&v<=c.side1).sort((a,b)=>a-b);
+   for(let i=1;i<ss.length;i++)for(let j=1;j<ds.length;j++){const ms=(ss[i-1]+ss[i])/2,md=(ds[j-1]+ds[j])/2;if(ss[i]-ss[i-1]<1e-6||ds[j]-ds[j-1]<1e-6||c.cut.some(h=>ms>h.s0&&ms<h.s1&&md>h.side0&&md<h.side1))continue;
+    const base=p.length/3;for(const [qs,qd] of [[ss[i-1],ds[j-1]],[ss[i-1],ds[j]],[ss[i],ds[j]],[ss[i],ds[j-1]]]){const a=at(qs,qd),y=f.land(qs,qd),v=.82+.08*Math.sin(qs/42+qd/35);p.push(a.x,y,a.z);uv.push(qs/8,qd/8);colors.push(v,v,v,1);}
+    idx.push(base,base+1,base+2,base,base+2,base+3);}
   }
   const terrain=new B.Mesh('north-tidal-plain',scene),vd=new B.VertexData();vd.positions=p;vd.indices=idx;vd.uvs=uv;vd.colors=colors;vd.normals=[];
   B.VertexData.ComputeNormals(p,idx,vd.normals);if(vd.normals[1]<0)for(let i=0;i<vd.normals.length;i++)vd.normals[i]*=-1;
@@ -124,6 +137,23 @@
    part(dark,b.s-b.d/2-.12,b.side,1.65,3.6,3.3,.24);part(amber,b.s-b.d/2-.28,b.side,3.5,3.6,.09,.1);part(steel,b.s+2,b.side,6.25,3,1.2,3.5);
   }
   for(const s of [f.arrival+16,f.arrival+92,f.arrival+160,f.arrival+232]){const a=at(s,13);lamp(a.x,a.z,Math.PI/2);}
+  // the parking lot: a paved slab, bay lines square to the road, a back line, wheel stops and two lamps
+  const paint=material('greenhouse-bay-paint','#e3cf98',.81),P=f.parking,T=f.turnaround;
+  if(P){const ms=(P.s0+P.s1)/2,mid=(P.side0+P.side1)/2,back=P.side1-2-P.depth;
+   part(concrete,ms,mid,-.1,P.side1-P.side0,.26,P.s1-P.s0);
+   for(let s=P.s0+1.5;s<=P.s1-1.5+1e-6;s+=P.bay){part(paint,s,P.side1-2-P.depth/2,.045,P.depth,.02,.13);}
+   part(paint,ms,back,.045,.14,.02,P.s1-P.s0-3+.13);
+   for(let s=P.s0+1.5+P.bay/2;s<P.s1-1.5;s+=P.bay)part(dark,s,back+1,.09,.25,.14,1.8);
+   for(let s=P.s0+2;s<P.s1-2;s+=4)part(paint,s,P.side1-1,.045,.13,.02,2);   // the aisle edge, dashed
+   for(const s of [P.s0+4,P.s1-4]){const a=at(s,P.side0+1);lamp(a.x,a.z,-Math.PI/2);}
+   const g=at(P.s0+2,back-1.2);sign('PARKING',g.x,2.3,g.z,2.6,.5,0);box(steel,g.x,1,g.z+.05,.12,2,.12);}
+  // the turnaround: a dashed outer circle, a hatched centre island and arrows showing the way round (driving on the right: anticlockwise from above)
+  if(T){const c=at(T.s,T.side);
+   const ring=(r,n,dash,w,m)=>{for(let i=0;i<n;i++){const a=(i+.5)/n*Math.PI*2;box(m,c.x+Math.cos(a)*r,.0,c.z+Math.sin(a)*r,w,.03,dash,-a);}};
+   ring(T.r,56,1.1,.16,paint);ring(T.island,40,T.island*2*Math.PI/40+.02,.16,paint);ring(T.r+.45,90,1.1,.1,amber);
+   for(let d=-T.island+.9;d<T.island;d+=1.1){const l=2*Math.sqrt(T.island*T.island-d*d)-.5;if(l>.4)box(amber,c.x+d*Math.SQRT1_2,.0,c.z-d*Math.SQRT1_2,.16,.03,l,Math.PI/4);}
+   for(let k=0;k<4;k++){const a=k*Math.PI/2+Math.PI/4,r=(T.r+T.island)/2,x=c.x+Math.cos(a)*r,z=c.z+Math.sin(a)*r,head=Math.atan2(-Math.sin(a),Math.cos(a))+Math.PI;   // the tangent, anticlockwise
+    box(paint,x,.0,z,.16,.03,3,head);for(const n of [-1,1])box(paint,x+Math.sin(head)*1.08+Math.cos(head)*n*.42,.0,z+Math.cos(head)*1.08-Math.sin(head)*n*.42,.16,.03,1.2,head-n*Math.PI/4);}}
  }
  const api={plan,build};
  if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.VoidNorthFarms=api;

@@ -320,3 +320,11 @@ Placement rule: only the sleeping room (`under-sleeping-room`) behind the underg
 ## Nightclub advertisement posters (7 Dec 2026)
 
 The 48 Hardwired and Plug & Play street-ad posters (`docs/development/AD_SCREENS.md`) are 2D images made from offline renders of the clubs' existing licensed dancer models (the window dancers, Ike, Rook, Lil Pinky and Peony), posed from their own pole routines, then composed with ordinary graphic design. This was conventional rendering and layout, not AI processing: no AI image generation, no new models, and the model files were not sent to any outside service. The posters and their masters live only in the private repo `Smartsec916/void-runner-licensed-assets` (`void-runner/assets/ads/clubs/`, `ad-masters/clubs/`) and are published by the Pages build like the other licensed assets. Owner decision (7 Dec 2026): the Low Quay dancers are his own models, made with Meshy, so publishing these posters needs no further licence check ("I made them on meshy. I don't care").
+
+## Kiko Bloom, Low Quay rail-station NPC (7 Dec 2026)
+
+The owner supplied a Meshy character ("Pink Purple Cyberpunk Girl", `Meshy_AI_Pink_Purple_Cyberpunk_Girl_20261206_animate.glb`, generated and rigged on his paid Meshy plan) and four ActorCore motion downloads (`walk_wander_f`, `stand_curve03`, `side-lean-against-wall-rest-f`, `sit_bench01`, Reallusion CC3+ FBX). Treated like the other Meshy models and ActorCore clips the owner supplied: licensed for his game; not for redistribution as raw files.
+
+- The model was cut to 36,000 triangles and smaller textures, and the motions were retargeted onto her own skeleton (`tools/animation-pipeline/prepare_station_npc.py`, `retarget_library.py` with `"with_mesh": true`). The clips ship only inside her model.
+- The game file is `void-runner/assets/models/crowd/npc-kiko-bloom.vrpak` in the private repository `Smartsec916/void-runner-licensed-assets`, sealed at the Pages build like the other crowd figures. It is never committed to this public repository (`.gitignore`).
+- The downloads themselves stay on the owner's PC and in session scratch space only.
