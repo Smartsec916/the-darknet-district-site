@@ -78253,7 +78253,7 @@
       "spawn"
     ]
   },
-  "revision": "31a73749ec838118",
+  "revision": "b2ee8e17709d36ca",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -102283,11 +102283,11 @@
     "void-runner/comms.js": "cbef139730e1769ad261ab1273b20ea9fde19d619004027543ef8f2c9145ee15",
     "void-runner/companion-mobile.js": "ad56e714d984c859b791e9e5431f7c42934037d0b706b46a4804e3357efddd82",
     "void-runner/companion-theme.js": "3237d0f36355066ffc90cfe6a3fedb563dab1d275519320d012a062e815e415e",
-    "void-runner/consumable-audio.js": "66358e00c45b65311408bb04711abdf9890e3176168f787fb1fb57d07b9fa30a",
+    "void-runner/consumable-audio.js": "7193006d663f02c67e702959837ffb4f6f92a798a94a545d8e5652739aa0890b",
     "void-runner/consumable-curves.js": "653a4335bc326941f891047817c6c5f30b3f4579c0feee60cfe26c37a96878dc",
     "void-runner/consumable-dashboard.js": "60dfc3121ee67516863c8fce653259b7ab56f6b82dcd36285f861abba6cbfb72",
     "void-runner/consumable-gameplay.js": "5774d999aca64438763677d2956a1aa8943fde8e62bb4feebf7f64ea3548105b",
-    "void-runner/consumable-renderer.js": "460a50cae298c45a0a751bd0912e4b359f6585077b72bd7cae36988a138ad2fe",
+    "void-runner/consumable-renderer.js": "1d1917f120c3159226670dfc22704d83c74d3b3bca28f650a08c1d59afb8ef57",
     "void-runner/consumable-spec.js": "133d228eddd0a2fe3f873e22c245f6b958dba477d3c33bb59c0449235ab5c306",
     "void-runner/consumable-studio.js": "6a2e0b66eb6c2e50b656574b10a4c7e72233d0108ba27812d5e2f4cfe834d1a0",
     "void-runner/consumables.js": "9c52b297e398119cbd489e545c5a76ff868bb2c92fb64358f1605891f6b13463",

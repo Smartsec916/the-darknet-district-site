@@ -137,10 +137,10 @@
    scene.customRenderTargets.push(depth.getDepthMap());
   }
   let historyFrames=[],written=0,nextHistory=0,lastSample=-Infinity;
-  let particles=null,previousDirection=null,previousPosition=null,velocity=[0,0];
+  let particles=null,previousDirection=null,previousPosition=null,velocity=[0,0],dustClock=null;
   function dust(camera,input){
    const entry=input?.frame.effects.get('particles')?.at(-1);
-   if(!entry||!input.limits.motion){if(particles){particles.dispose(true);particles=null;}return;}
+   if(!entry||!input.limits.motion){if(particles){particles.dispose(true);particles=null;}dustClock=null;return;}
    if(!particles){
     const tex=new B.DynamicTexture('Consumable mote',32,scene,false),ctx=tex.getContext(),g=ctx.createRadialGradient(16,16,0,16,16,15);g.addColorStop(0,'white');g.addColorStop(1,'transparent');ctx.fillStyle=g;ctx.fillRect(0,0,32,32);tex.hasAlpha=true;tex.update();
     particles=new B.ParticleSystem('Consumable particles',root.VoidBabylon?.quality==='low'?40:150,scene);
@@ -149,6 +149,7 @@
    }
    const p=entry.params,c=B.Color3.FromHSV(p.hue,.55,.9);particles.color1=new B.Color4(c.r,c.g,c.b,.6);particles.color2=particles.color1;particles.colorDead=new B.Color4(c.r,c.g,c.b,0);
    particles.emitter=camera.globalPosition.add(camera.getForwardRay().direction.scale(1.5));particles.emitRate=p.count*entry.weight;
+   const tNow=performance.now()/1000,dt=Math.min(.1,Math.max(0,tNow-(dustClock??tNow)));dustClock=tNow;particles.updateSpeed=.6*dt/Math.max(1e-3,scene.getAnimationRatio());   // the game draws its own frames, so the engine's frame clock reads zero: move the motes by real time (0.01 a 60 Hz frame)
    particles.minSize=p.size*.4;particles.maxSize=p.size;particles.direction1=new B.Vector3(-.1,p.drift*.25,-.1);particles.direction2=new B.Vector3(.1,p.drift*.5,.1);
   }
   function freeHistory(){if(output)output.dispose(owner);output=null;for(const target of historyFrames)target.dispose();historyFrames=[];history=null;written=0;nextHistory=0;lastSample=-Infinity;copier?.dispose();copier=null;valid=false;}
