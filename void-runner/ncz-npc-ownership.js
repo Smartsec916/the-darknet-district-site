@@ -294,6 +294,65 @@
     return active===r&&release(r);
    }});
  }
- const api={createOwnershipLedger,createSourceLeaseCoordinator};
+ // Opt-in mounted scheduler driver: the same ledger and coordinator own
+ // every checkpoint callback and the source retirement/rollback guards.
+ function createMountedSourceOwnership({ledger,getTransit,scopeCurrent}={}){
+  if(typeof ledger?.read!=='function'||typeof ledger.settlementCurrent!=='function'||typeof getTransit!=='function'||typeof scopeCurrent!=='function')return null;
+  let active=null,checking=false,claiming=false;
+  const scope=()=>scopeCurrent()===true;
+  const row=o=>!!o&&ledger.read(o.account,o.actor)===o;
+  const owns=(o,c)=>active?.owner===o&&active?.candidate===c;
+  const current=(o,c)=>owns(o,c)&&scope()&&row(o)&&c.sourcePolicyCurrent()===true&&owns(o,c)&&scope()&&row(o);
+  const retiredCurrent=(o,c,n)=>owns(o,c)&&scope()&&row(n)&&c.retiredPolicyCurrent(o,n)===true&&owns(o,c)&&scope()&&row(n);
+  function verified(a){
+   if(checking)return false;
+   checking=true;
+   try{return !!active?.evidence&&a?.proof===active.evidence&&scope()&&ledger.settlementCurrent(a)===true&&scope()&&a.proof===active?.evidence;}
+   catch{return false;}finally{checking=false;}
+  }
+  const coordinator=createSourceLeaseCoordinator({getTransit,isCurrent:current,isRetiredCurrent:retiredCurrent,settlementCurrent:verified});
+  function claim(owner,candidate){
+   if(active||checking||claiming||!owner||typeof candidate?.sourcePolicyCurrent!=='function'||typeof candidate.retiredPolicyCurrent!=='function')return null;
+   claiming=true;
+   try{
+    if(!scope()||!row(owner))return null;
+    const r={owner,candidate,token:null,evidence:null,destinationOwner:null};active=r;
+    const token=coordinator.claim(owner,candidate);
+    if(!token){active=null;return null;}
+    r.token=token;return token;
+   }catch{active=null;return null;}finally{claiming=false;}
+  }
+  function scanned(proof){
+   const r=active;
+   if(checking||claiming||!r?.token||r.evidence)return false;
+   if(coordinator.onActorSourceScanComplete(proof)!==true||active!==r)return false;
+   r.evidence=proof;return true;
+  }
+  // The ledger has already installed the exact successor before retirement.
+  // Source visibility is checked by the mounted actor itself; this predicate
+  // must also work immediately after the original mesh is disabled.
+  function retirementGuard(q,restore){
+   if(checking||claiming)return false;
+   const r=active,o=r?.owner,n=q?.destinationOwner;
+   if(!r?.evidence||!q||!n||q.actor!==o.actor||q.identity!==o.identity||
+      q.quarter!==o.quarter||q.session!==o.session||q.user?.uid!==o.account||
+      !['account','session','actor','generation'].every(k=>n[k]===o[k])||
+      n.leg!==o.leg+1||n.quarter!==r.candidate.to||n.identity===o.identity||n.controller===o.controller||
+      (r.destinationOwner&&r.destinationOwner!==n))return false;
+   checking=true;
+   try{
+    const expected=restore?o:n;
+    if(restore&&(r.destinationOwner!==n||q.sourceOwner!==o))return false;
+    if(!scope()||active!==r||!row(expected)||q.user.uid!==o.account)return false;
+    if(!restore)r.destinationOwner=n;
+    return true;
+   }catch{return false;}finally{checking=false;}
+  }
+  return Object.freeze({...coordinator,claim,onActorSourceScanComplete:scanned,
+   actorSettlementVerified:verified,canRetire:q=>retirementGuard(q,false),canRestore:q=>retirementGuard(q,true),
+   cancel(token){if(checking||claiming||!active||active.token!==token)return false;
+    if(coordinator.cancel(token)!==true)return false;active=null;return true;}});
+ }
+ const api={createOwnershipLedger,createSourceLeaseCoordinator,createMountedSourceOwnership};
  if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.VoidNpcOwnership=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

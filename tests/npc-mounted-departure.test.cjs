@@ -170,3 +170,87 @@ test('coordinator rechecks the actual mounted policy after ledger verification c
   assert.equal(c.sourceLeaseFor(frame),null);
  }
 });
+
+test('source policy survives bounded movement but rejects changed identity or mission before a scan',()=>{
+ const f=fixture(),q=f.candidate();assert.ok(q);assert.equal(q.sourcePolicyCurrent(),true);
+ f.state.x=6;assert.equal(f.candidate(),null);assert.equal(q.sourcePolicyCurrent(),true);
+ f.state.centre=true;f.state.x=8;assert.equal(q.sourcePolicyCurrent(),true);
+ f.state.foreign=true;assert.equal(q.sourcePolicyCurrent(),false);f.state.foreign=false;
+ f.state.mission=true;assert.equal(q.sourcePolicyCurrent(),false);
+});
+function ownedSourceFixture(){
+ const f=fixture(),q=f.candidate(),{createOwnershipLedger,createMountedSourceOwnership}=require('../void-runner/ncz-npc-ownership.js');
+ const ledger=createOwnershipLedger(),transit=f.root.VoidGateTransit,token={},ticket={},receipt={};
+ const owner=ledger.register({account:'pilot',session:f.session,actor:f.id,generation:1,leg:0,quarter:q.from,identity:f.node,controller:f.root.VoidBabylon.district.gates});
+ let scope=true,held=null,pending=false,closed=false,promoted=null,breakArrival=false;
+ const driver=createMountedSourceOwnership({ledger,getTransit:()=>transit,scopeCurrent:()=>scope&&f.user.uid==='pilot'&&f.state.session===f.session});
+ const request={actor:f.id,identity:f.node,sourceController:owner.controller,sourceLease:token,lane:q.lane,from:q.from,to:q.to};
+ transit.claimActorGate=()=>driver.actorHandoffContext(request)?token:null;
+ transit.reserveActorSourceEvidence=(t,p)=>t===token&&!held?(held=p):null;
+ transit.actorSourceReservationCurrent=(t,p)=>t===token&&held===p;
+ transit.actorSourceSettlementPending=t=>t===token&&pending;
+ transit.releaseActorGateClaim=t=>{if(t!==token)return false;held=null;return true;};
+ const proof=()=>Object.freeze({actor:f.id,sourceIdentity:f.node,sourceController:owner.controller,sourceLease:token,lane:q.lane,from:q.from,to:q.to,sourceScope:driver.actorHandoffContext(request)});
+ const frame={actor:f.id,identity:f.node,controller:owner.controller,quarter:q.from,session:f.session,user:'pilot'};
+ const identity={},arrival={identity,quarter:q.to,x:7,z:5};
+ const mount={consumeArrivalReceipt:t=>t===receipt?arrival:null,observeArrival:()=>arrival,promoteOwner:o=>{promoted=o;return true;},observe:()=>closed||breakArrival?null:arrival,close:()=>{closed=true;return true;}};
+ const retireScope=next=>({actor:f.id,identity:f.node,quarter:q.from,session:f.session,user:f.user,destinationOwner:next});
+ const actors={people:f.people,retireSource(id,n,next){
+  const s=retireScope(next);assert.equal(id,f.id);assert.equal(n,f.node);assert.equal(driver.canRetire(s),true);
+  f.state.shown=false;assert.equal(driver.canRetire(s),true);f.people.delete(id);
+  f.retired.set(id,{person:f.p,scope:Object.freeze(s)});return ticket;
+ },restoreSource(t,o){
+  assert.equal(t,ticket);assert.equal(closed,true);assert.equal(driver.canRestore({...retireScope(promoted),sourceOwner:o}),true);
+  f.state.shown=true;f.people.set(f.id,f.p);f.retired.delete(f.id);return true;
+ }};
+ return {f,q,driver,ledger,owner,token,receipt,proof,frame,request,mount,identity,actors,retireScope,setScope:v=>scope=v,setPending:v=>pending=v,breakArrival:()=>breakArrival=true,
+  transfer:p=>ledger.transferAndRetire(owner,{proof:p,receipt,source:transit,mount,destinationIdentity:identity,sourceActors:actors})};
+}
+test('mounted ownership driver requires exact ledger ownership and keeps a complete dynamic gate policy',()=>{
+ const x=ownedSourceFixture(),d=x.driver;
+ for(const key of ['actorHandoffContext','actorEntryAllowed','actorScanAllowed','onActorSourceScanComplete','actorSettlementVerified','actorRetiredSettlementAllowed','canRetire','canRestore'])assert.equal(typeof d[key],'function');
+ assert.equal(d.claim(Object.freeze({...x.owner}),x.q),null);
+ x.setScope(false);assert.equal(d.claim(x.owner,x.q),null);x.setScope(true);
+ x.f.state.mission=true;assert.equal(d.claim(x.owner,x.q),null);x.f.state.mission=false;
+ assert.equal(d.claim(x.owner,x.q),x.token);assert.equal(d.sourceLeaseFor(x.frame),x.token);
+ x.f.state.x=6;assert.equal(d.sourceLeaseFor(x.frame),x.token);
+ x.f.state.mission=true;assert.equal(d.sourceLeaseFor(x.frame),null);
+ x.f.state.mission=false;assert.equal(d.cancel(x.token),true);
+});
+test('mounted driver composes the real ledger and coordinator for exact retirement and evidence-only settlement',()=>{
+ const x=ownedSourceFixture(),d=x.driver;assert.equal(d.claim(x.owner,x.q),x.token);
+ const p=x.proof();assert.equal(d.onActorSourceScanComplete(p),true);
+ assert.equal(d.canRetire(x.retireScope(Object.freeze({...x.owner,leg:1,quarter:x.q.to,identity:x.identity,controller:x.mount}))),false);
+ const result=x.transfer(p);assert.equal(result?.status,'committed');
+ const a={proof:p,receipt:x.receipt,result};
+ assert.equal(d.sourceLeaseFor(x.frame),null);assert.equal(d.actorSettlementVerified(a),true);
+ assert.equal(d.actorRetiredSettlementAllowed(a),true);
+ assert.equal(d.actorSettlementVerified({...a,receipt:{}}),false);
+ assert.equal(d.actorRetiredSettlementAllowed({...a,result:{...result}}),false);
+ x.f.state.mission=true;assert.equal(d.actorRetiredSettlementAllowed(a),false);x.f.state.mission=false;
+ x.setScope(false);assert.equal(d.actorSettlementVerified(a),false);x.setScope(true);
+ x.setPending(true);assert.equal(d.cancel(x.token),false);assert.equal(d.actorRetiredSettlementAllowed(a),true);
+ x.setPending(false);assert.equal(d.cancel(x.token),true);assert.equal(d.actorSettlementVerified(a),false);
+});
+test('failed physical transfer restores the exact original ledger owner only after destination close',()=>{
+ const x=ownedSourceFixture(),d=x.driver;assert.equal(d.claim(x.owner,x.q),x.token);
+ const p=x.proof();assert.equal(d.onActorSourceScanComplete(p),true);x.breakArrival();
+ assert.equal(x.transfer(p),null);assert.equal(x.ledger.read('pilot',x.f.id),x.owner);assert.equal(x.f.people.get(x.f.id),x.f.p);assert.equal(x.f.state.shown,true);
+ assert.equal(d.canRestore({...x.retireScope({}),sourceOwner:x.owner}),false);
+ assert.equal(d.cancel(x.token),true);
+});
+test('actual mounted start constructs the owned driver only with an explicitly supplied ledger',()=>{
+ const s=read('npc-made.js'),a=s.indexOf('  const ownedDriver=sourceOwnership===null'),b=s.indexOf('  const self={tick,claimGateDeparture',a);
+ assert.ok(a>=0&&b>a);
+ const body=s.slice(a,b)+'return {ownedDriver,claimGateDeparture};';
+ const f=fixture(),q=f.candidate(),owner={account:'pilot',session:f.session,quarter:q.from,identity:q.identity,controller:f.root.VoidBabylon.district.gates};
+ const token={},driver={claim:(o,c)=>o===owner&&c===q?token:null},ledger={read:()=>owner};
+ let created=0,policy=driver;
+ f.root.VoidNpcOwnership={createMountedSourceOwnership:opts=>{created++;assert.equal(opts.ledger,ledger);return driver;}};
+ const build=new Function('sourceOwnership','sourceLedger','where','root','gateSourcePolicy','gateDepartureCandidate','mountedAccount','mountedSession',body);
+ const absent=build(null,null,{scene:'street',quarter:q.from},f.root,()=>policy,()=>q,'pilot',f.session);
+ assert.equal(absent.ownedDriver,null);assert.equal(absent.claimGateDeparture(f.id),null);assert.equal(created,0);
+ const mounted=build(null,ledger,{scene:'street',quarter:q.from},f.root,()=>policy,()=>q,'pilot',f.session);
+ assert.equal(created,1);assert.equal(mounted.ownedDriver,driver);assert.equal(mounted.claimGateDeparture(f.id),token);
+ policy=null;assert.equal(mounted.claimGateDeparture(f.id),null);policy=driver;owner.session={};assert.equal(mounted.claimGateDeparture(f.id),null);
+});

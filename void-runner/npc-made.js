@@ -274,7 +274,7 @@
   return out;}
  // ---- one scene's figures (every street quarter and the District interior)
  let returnSuspensions=null;
- function start({B=root.BABYLON,scene,parent,quality='medium',where={scene:'street',quarter:'avenue'},sourceOwnership=null}={}){
+ function start({B=root.BABYLON,scene,parent,quality='medium',where={scene:'street',quarter:'avenue'},sourceOwnership=null,sourceLedger=null}={}){
   const A=root.VoidAssets,SP=root.VoidStreetPair,Ar=AR(),HERE=new Set(Ar?Ar.here(where.scene||'street',where.quarter||null):[]),cfg=SP&&SP.config;if(!A||!SP||!cfg||!scene)return null;
   const shift=Ar?.SCENE_SHIFT?.[where.scene]||null,scenePlan=P=>{if(!shift||!P)return P;const u=q=>q&&Number.isFinite(q.x)?{...q,x:q.x-shift.x,z:q.z-shift.z}:q;if(P.mode==='stay')return u(P);if(P.mode==='path')return {...P,points:(P.points||[]).map(u)};if(P.mode==='escort')return {...P,to:u(P.to),from:u(P.from),resume:u(P.resume),final:u(P.final)};return P;};
   const people=new Map(),asked=new Map(),items=new Map(),away=new Set(),rnd=Math.random;let clock=0,scan=0,disposed=false;
@@ -465,6 +465,16 @@
     // not the actor's new position: scheduledGateCandidate is departure-only.
     // Actual centre and lane ownership are verified separately.
     // This predicate supplies policy only, never scan or crossing authority.
+    function sourcePolicyCurrent(){
+     try{
+      if(!current())return false;
+      const before=g.actorPosition(id),fresh=candidate({...q.wait,identity:n,quarter:q.from}),after=g.actorPosition(id);
+      return !!fresh&&['actor','key','via','lane','from','to','area','next'].every(k=>fresh[k]===q[k])&&
+       fresh.wait.x===q.wait.x&&fresh.wait.z===q.wait.z&&before?.identity===n&&after?.identity===n&&
+       before.quarter===q.from&&after.quarter===q.from&&Number.isFinite(before.x)&&Number.isFinite(before.z)&&
+       before.x===after.x&&before.z===after.z&&current()===true;
+     }catch{return false;}
+    }
     function entryPolicyCurrent(request){
      try{
       if(!current()||request?.actor!==id||request.identity!==n||request.sourceController!==g||!request.sourceLease||
@@ -533,7 +543,7 @@
        fresh.wait.x===q.wait.x&&fresh.wait.z===q.wait.z&&same();
      }catch{return false;}
     }
-    return Object.freeze({...q,wait:Object.freeze({...q.wait}),position:Object.freeze({...position}),identity:n,entryPolicyCurrent,scanPolicyCurrent,retiredPolicyCurrent});
+    return Object.freeze({...q,wait:Object.freeze({...q.wait}),position:Object.freeze({...position}),identity:n,sourcePolicyCurrent,entryPolicyCurrent,scanPolicyCurrent,retiredPolicyCurrent});
    }catch{return null;}
   }
   // Opt-in frame binding for a lease already issued by the trusted travel coordinator.
@@ -684,7 +694,22 @@
    if(L&&Array.isArray(L.interactions))for(const [id,p] of people){const it=itemFor(id,p.c),k=L.interactions.indexOf(it),want=p.node.isEnabled()&&!p.going&&!sourceSuppressed(id)&&!gatePinned(p);if(want&&k<0)L.interactions.push(it);else if(!want&&k>=0)L.interactions.splice(k,1);}
    nameCards();}
   function tick(dt){if(disposed)return;clock+=dt;if((scan-=dt)<=0){scan=.25;try{sync();}catch(e){try{console.warn('[VOID//RUNNER made givers]',e);}catch{}}}const cam=scene.activeCamera?.globalPosition||null;for(const p of people.values())if(!sourceSuppressed(p.id))try{step(p,dt,cam);}catch{}}
-  const self={tick,stats:()=>({here:[...HERE],people:[...people.values()].map(p=>({id:p.id,name:p.c.name,model:p.c.model,x:+p.node.position.x.toFixed(2),z:+p.node.position.z.toFixed(2),yaw:+(p.node.rotation.y||0).toFixed(2),mode:p.s.mode,clip:p.clip,device:p.c.device||null,props:p.props.map(m=>m.name),talk:!!wl()?.interactions?.includes(items.get(p.id)),look:p.node.metadata?.npcLook||null,enabled:p.node.isEnabled(),esc:p.esc?{key:p.esc.key,phase:p.esc.st.phase,ride:p.esc.st.ride||null,x:+p.esc.st.x.toFixed(2),z:+p.esc.st.z.toFixed(2),yaw:+(p.esc.st.yaw||0).toFixed(2)}:null}))}),
+  // Explicitly injected ledger enables construction, never automatic travel.
+  // A future scheduler must register ownership and call claimGateDeparture.
+  const ownedDriver=sourceOwnership===null&&sourceLedger&&where.scene==='street'
+   ?root.VoidNpcOwnership?.createMountedSourceOwnership?.({ledger:sourceLedger,getTransit:()=>root.VoidGateTransit,
+     scopeCurrent:()=>gateSourcePolicy()===ownedDriver})||null:null;
+  if(ownedDriver)sourceOwnership=ownedDriver;
+  function claimGateDeparture(id){
+   try{
+    if(!ownedDriver||gateSourcePolicy()!==ownedDriver)return null;
+    const candidate=gateDepartureCandidate(id),owner=sourceLedger.read(mountedAccount,id),g=root.VoidBabylon?.district?.gates;
+    if(!candidate||!owner||owner.identity!==candidate.identity||owner.controller!==g||owner.session!==mountedSession||
+       owner.account!==mountedAccount||owner.quarter!==where.quarter||gateSourcePolicy()!==ownedDriver)return null;
+    return ownedDriver.claim(owner,candidate);
+   }catch{return null;}
+  }
+  const self={tick,claimGateDeparture,stats:()=>({here:[...HERE],people:[...people.values()].map(p=>({id:p.id,name:p.c.name,model:p.c.model,x:+p.node.position.x.toFixed(2),z:+p.node.position.z.toFixed(2),yaw:+(p.node.rotation.y||0).toFixed(2),mode:p.s.mode,clip:p.clip,device:p.c.device||null,props:p.props.map(m=>m.name),talk:!!wl()?.interactions?.includes(items.get(p.id)),look:p.node.metadata?.npcLook||null,enabled:p.node.isEnabled(),esc:p.esc?{key:p.esc.key,phase:p.esc.st.phase,ride:p.esc.st.ride||null,x:+p.esc.st.x.toFixed(2),z:+p.esc.st.z.toFixed(2),yaw:+(p.esc.st.yaw||0).toFixed(2)}:null}))}),
    get people(){return people;},gateDepartureCandidate,retireSource,restoreSource,gateSourcePolicy,dispose(){disposed=true;clearRetiredSources();for(const id of [...people.keys()])leave(id);if(root.VoidMadeNPCs&&root.VoidMadeNPCs.live===liveFn)root.VoidMadeNPCs.live=null;}};
   const liveFn=()=>self.stats();liveFn.visible=id=>people.get(id)?.node.isEnabled()===true;root.VoidMadeNPCs.live=liveFn;return self;}
  /* Name cards for the dialogue window (as mission-givers do for their speakers). */
