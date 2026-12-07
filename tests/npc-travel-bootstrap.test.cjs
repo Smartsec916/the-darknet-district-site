@@ -69,3 +69,35 @@ test('game browser wiring keeps dynamic policy getters and does not create an au
  assert.ok(made.includes('restoreSource,gateSourcePolicy,dispose()'));
  assert.ok(made.includes('sourceOwnership=null'));
 });
+
+function streetPairMountFixture({missing=false,failMade=false,failDispose=false}={}){
+ const source=read('void-runner/npc-made.js'),a=source.indexOf('(function wrap(){'),b=source.indexOf(' // the inside of Milked',a);
+ assert.ok(a>=0&&b>a);
+ const calls=[],options={where:{scene:'street',quarter:'avenue'},sourceLedger:{},sourceGeneration:3};
+ const pair={tick(dt){calls.push(['pair tick',dt]);},dispose(){calls.push(['pair dispose']);}};
+ const made={tick(dt){calls.push(['made tick',dt]);},dispose(){calls.push(['made dispose']);if(failDispose)throw Error('made disposal');}};
+ const root={VoidStreetPair:{start(o){calls.push(['pair start',o]);return missing?null:pair;}}};
+ const start=o=>{calls.push(['made start',o]);if(failMade)throw Error('made mount');return made;};
+ const install=new Function('root','start',source.slice(a,b));
+ install(root,start);install(root,start);
+ return {calls,options,pair,made,root};
+}
+test('failed street pair construction must not start an orphaned made-NPC scheduler',()=>{
+ const f=streetPairMountFixture({missing:true});
+ assert.equal(f.root.VoidStreetPair.start(f.options),null);
+ assert.deepEqual(f.calls,[['pair start',f.options]]);
+});
+test('trusted mount options reach the exact scheduler once and disposal precedes the base pair',()=>{
+ const f=streetPairMountFixture(),p=f.root.VoidStreetPair.start(f.options);
+ assert.equal(p,f.pair);assert.equal(p.made,f.made);
+ assert.equal(f.calls[0][1],f.options);assert.equal(f.calls[1][1],f.options);
+ p.tick(.08);p.dispose();
+ assert.deepEqual(f.calls,[['pair start',f.options],['made start',f.options],['pair tick',.08],['made tick',.08],['made dispose'],['pair dispose']]);
+});
+test('failed made mount leaves original pair usable and failed made disposal still cleans base pair',()=>{
+ const f=streetPairMountFixture({failMade:true}),p=f.root.VoidStreetPair.start(f.options);
+ assert.equal(p,f.pair);assert.equal(p.made,undefined);p.tick(.08);p.dispose();
+ assert.deepEqual(f.calls.map(x=>x[0]),['pair start','made start','pair tick','pair dispose']);
+ const g=streetPairMountFixture({failDispose:true}),q=g.root.VoidStreetPair.start(g.options);
+ q.dispose();assert.deepEqual(g.calls.map(x=>x[0]),['pair start','made start','made dispose','pair dispose']);
+});
