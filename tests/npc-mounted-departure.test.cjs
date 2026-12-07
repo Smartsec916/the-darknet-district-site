@@ -254,3 +254,32 @@ test('actual mounted start constructs the owned driver only with an explicitly s
  assert.equal(created,1);assert.equal(mounted.ownedDriver,driver);assert.equal(mounted.claimGateDeparture(f.id),token);
  policy=null;assert.equal(mounted.claimGateDeparture(f.id),null);policy=driver;owner.session={};assert.equal(mounted.claimGateDeparture(f.id),null);
 });
+
+function admissionFixture(){
+ const f=fixture(),{createOwnershipLedger}=require('../void-runner/ncz-npc-ownership.js'),ledger=createOwnershipLedger();
+ const s=read('npc-made.js'),a=s.indexOf('  const ownedDriver=sourceOwnership===null'),b=s.indexOf('  const self={tick,claimGateDeparture',a);
+ assert.ok(a>=0&&b>a);
+ const driver={claim:()=>{throw Error('registration must not claim');}};
+ f.root.VoidNpcOwnership={createMountedSourceOwnership:()=>driver};
+ let active=true;
+ const build=new Function('sourceOwnership','sourceLedger','where','root','gateSourcePolicy','gateDepartureCandidate','mountedAccount','mountedSession',s.slice(a,b)+'return {registerGateSource};');
+ const mounted=build(null,ledger,{scene:'street',quarter:'avenue'},f.root,()=>active?driver:null,()=>f.candidate(),'pilot',f.session);
+ return {f,ledger,register:g=>mounted.registerGateSource(f.id,g),disable:()=>{active=false;}};
+}
+test('explicit mounted source admission registers only the exact initial owner, and is idempotent',()=>{
+ const x=admissionFixture();
+ assert.equal(x.ledger.read('pilot',x.f.id),null);
+ for(const invalid of [0,-1,1.5,'1',Infinity])assert.equal(x.register(invalid),null);
+ const r=x.register(4);assert.ok(r);assert.equal(r.identity,x.f.node);assert.equal(r.session,x.f.session);
+ assert.equal(r.controller,x.f.root.VoidBabylon.district.gates);assert.equal(r.generation,4);assert.equal(r.leg,0);
+ assert.equal(x.register(4),r);assert.equal(x.register(5),null);assert.equal(x.ledger.read('pilot',x.f.id),r);
+});
+test('initial admission never overwrites an existing destination or replacement owner',()=>{
+ const x=admissionFixture(),r=x.ledger.register({account:'pilot',actor:x.f.id,session:x.f.session,generation:4,leg:1,quarter:'port',identity:{},controller:{}});
+ assert.ok(r);assert.equal(x.register(4),null);assert.equal(x.ledger.read('pilot',x.f.id),r);
+});
+test('initial admission rejects preemption, invalidated mount and foreign physical identity without writing a row',()=>{
+ for(const change of [x=>x.f.state.mission=true,x=>x.f.state.foreign=true,x=>x.f.state.session={},x=>x.disable(),x=>x.f.hook(()=>x.disable())]){
+  const x=admissionFixture();change(x);assert.equal(x.register(4),null);assert.equal(x.ledger.read('pilot',x.f.id),null);
+ }
+});
