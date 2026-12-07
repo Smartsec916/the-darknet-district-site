@@ -494,12 +494,13 @@
   // trucks both ways on the causeway and far ships in the sky once the stars show (quay-highway-life.js, the owner 7 Dec 2026). Outdoors on the road only.
   /* Low Quay's ads along the highway (the owner, 7 Dec 2026: "Add the Low Quay ads along the highway without their sound. Stagger them"): silent screens
      (ad-screens.js quarter 'highway') on steel masts braced to the viaduct edge, staggered side to side (quay-highway-life.js adSpots). None near a gate,
-     a rail entrance or the Solar Panel Area's lots and paths. */
+     a rail entrance or the Solar Panel Area's lots and paths, and none on the stretch past the solar truck parking and rail entrance (3500-4600 m:
+     the owner, 7 Dec 2026, "Remove 6,7, near the solar area"). */
   let billboards=null;
   if(!indoor&&adRoads.length&&root.VoidAdScreens?.quay&&root.VoidQuayHighwayLife?.adSpots){
    const H=root.VoidQuayHighwayLife,sites=A.railway.sites.filter(s=>s.sector===id).map(s=>({x:s.p.x+s.side*s.p.nx,z:s.p.z+s.side*s.p.nz}));
    const spots=[];for(const road of adRoads)spots.push(...H.adSpots(road.pts,{clear:(x,z,s)=>!portals.some(p=>Math.hypot(p.x-x,p.z-z)<70)&&!sites.some(p=>Math.hypot(p.x-x,p.z-z)<90)&&
-    !(road.outer&&s>3700&&s<4340)&&!(farming&&s>=A.farms.arrival-40&&s<A.farms.arrival+320)}));
+    !(road.outer&&s>3500&&s<4600)&&!(farming&&s>=A.farms.arrival-40&&s<A.farms.arrival+320)}));
    if(spots.length)try{
     billboards=root.VoidAdScreens.quay({B,scene,parent:world,quality:root.VoidGraphics?.quality||'medium',quarter:'highway',places:spots.map(p=>({kind:'wall',at:[p.x,p.y,p.z],ry:p.ry,w:p.w}))});
     for(const p of spots){const [fx,fz]=p.face,mx=p.x-fx*.55,mz=p.z-fz*.55,top=p.y+p.h*.3,base=-4.2;
