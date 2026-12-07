@@ -60,6 +60,17 @@
   const boundaries=Array.from({length:8},(_,i)=>4082+i*pitch);
   const parking={angle:angleToRoad,width:bayWidth,length:bayLength,boundaries,point:parkingPoint};
   const destinations=[0,2000,(lots.s0+lots.s1)/2,last,inspection,end];
+  /* NPC rigs stopping in the truck parking (the owner, 7 Dec 2026: "Some NPCs stop in the solar area parking spaces for a few minutes, then continue").
+     One drive per bay, in (station, side): off the westbound lane, along the entry aisle (side 21), forward into the diagonal bay to its centre (park: the
+     index where it waits), on through the bay to the departure aisle (side 57), west to the open end of the lot past the last bay and back onto the
+     westbound lane. Both aisles flow west, as their painted arrows show. lane: the traffic lane's side (quay-highway-life.js TRAFFIC.lane). */
+  function truckBays(lane=4.6){
+   const ax=Math.cos(angleToRoad),ay=Math.sin(angleToRoad),half=bayLength/2,lastBay=boundaries.at(-1)+half*ax;
+   return boundaries.slice(0,-1).map((b,i)=>{const c=b+pitch/2,inS=c-half*ax,outS=c+half*ax;
+    const path=[[lots.s0-34,lane],[lots.s0-18,lane+5],[lots.s0-6,21],[Math.max(inS-12,lots.s0+1),21],[inS-3,23],[inS,39.5-half*ay],[c,39.5],[outS,39.5+half*ay],[outS+3,55],[Math.min(outS+12,lastBay+5),57],
+     [lastBay+8,57],[lastBay+12,50],[lastBay+13,22],[lastBay+16,lane+5],[lastBay+34,lane]];
+    return {id:'solar-bay-'+i,path:path.map(([s,side])=>({s,side})),park:6};});
+  }
   function marker(s,forward){
    if(s<=0||s>=end||destinations.includes(s)||s%400!==0)return null;
    const target=forward?destinations.find(v=>v>s):destinations.findLast(v=>v<s);
@@ -83,7 +94,7 @@
   const footpath=(s,side,r=0)=>s>3860&&s<4050&&side>55&&side<418&&
    (pathDistance(s,side)<=3.15-r||(side>378+r&&side<410-r&&height(s,side)>-42.55&&Math.abs(s-3947)<28-r));
   const approachSky=s=>1-ramp(last+320,inspection-48,s);
-  return {approachSky,warehouse,inspection,trails,pool,lakeRadius,pathDistance,footpath,key:'highlands',island,sea,firstSector,ranges,last,end,stations,at,relative,height,deck,marker,lots,parking,arrays,buildings,crew,solids,
+  return {approachSky,warehouse,inspection,trails,pool,lakeRadius,pathDistance,footpath,key:'highlands',island,sea,firstSector,ranges,last,end,stations,at,relative,height,deck,marker,lots,parking,truckBays,arrays,buildings,crew,solids,
    gates:[{s:2000,from:firstSector,to:island},{s:last,from:island,to:sea},{s:inspection,from:sea,to:warehouse}]};
  }
  if(typeof module!=='undefined'&&module.exports)module.exports=route;else root.VoidWestHighlands=route;

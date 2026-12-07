@@ -78253,7 +78253,7 @@
       "spawn"
     ]
   },
-  "revision": "8a875b23e8c22ad4",
+  "revision": "55798d40f5c582ec",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -102497,10 +102497,10 @@
     "void-runner/prologue-integration.js": "d15d03b08646e9ce734e2480dffb15b871a6ed9c7f25640ad4d4cd075243da83",
     "void-runner/quay-boarding-ramps.js": "820bd051cb61ccdebb24230754d8043b1d512180c330e4e3b54a2dd839d85f99",
     "void-runner/quay-coastal-rail.js": "dd04f0e659745048921a6f75bd662f52dd4854e188a309b84492ff7b68f23bc7",
-    "void-runner/quay-freight-art.js": "755df6121d468718bf4bcc00c89c992cdc1b1f446e7fd3bde357f137f0c7aadb",
+    "void-runner/quay-freight-art.js": "9fedacec49fc794c8efb79c8927a2663971f0ee200e686caaefe1b1bf278ddef",
     "void-runner/quay-freight-jobs.js": "297019c35fc852a3ae72b05dcdf4251f584fca08c13c3db9878649223d79dd1c",
     "void-runner/quay-freight-road.js": "9f4d14d98e82b8490b5dc865610bc0c782bb483e44e20dc42395649e4b8a6636",
-    "void-runner/quay-highway-life.js": "ea2f5c68c54be31f049884b7524948e1122c2165aac9988545e527475903f857",
+    "void-runner/quay-highway-life.js": "27a898123cbd477b58726943face11f56e307fd95052a4af76a263fb1909cbd5",
     "void-runner/quay-location-maps.js": "4138b2601f6bafe8c97d8a0c86392fc8ee03ea7450e60d01775b139999dd014e",
     "void-runner/quay-north-farms.js": "962d72e1d5cffbb26c6aa804dad184f0f1421698970f12a74f63a4fdc68cbbe9",
     "void-runner/quay-rail-pa.js": "0423ec110c3563c4ea3140213249d1db0e96fdea21c1ebb379263771129fd1d1",
@@ -102508,7 +102508,7 @@
     "void-runner/quay-return-causeway.js": "03c0f00adb2f817e470fe815247f74ed89e2d74042dd8a7ed692c04670043caa",
     "void-runner/quay-solar-field.js": "f845a710c27b75813ce5ea27e1343f2bdf832019ecd7a513f7f8eb06d593ded3",
     "void-runner/quay-story-freight.js": "5f2e61c5a12d513dcc745e89900247ab4760fd3d8af9d3636fb8956aba4dff8d",
-    "void-runner/quay-west-highlands.js": "7c4972d40d256e867059f77da5db37278ac3f128aa3a0208d1df5fb9c8a3441b",
+    "void-runner/quay-west-highlands.js": "fbc51abe9ede2f26b7e2a194abc3e353f299aa5909aa527240f9b3caccdee751",
     "void-runner/radio.js": "a9d04c53cfb34748f9c30054ffdb28f02a5fb87114883c71149b691e0ff5c313",
     "void-runner/relay-radio.js": "99b016e1f7e382db82c9678523bd156468fee3e8934bf9f328571039902b3a1e",
     "void-runner/relay-screens.js": "64da1a6937cd486085d4d3297d3fbb9c32bb68bba1dc7ce34c3e6c079f3e6aff",

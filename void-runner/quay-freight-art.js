@@ -286,7 +286,7 @@
   const VIEW=240;
   const roadPaths=[];   // every stretch of road drawn here, for the traffic (quay-highway-life.js)
   function buildRoad(pts,branch){
-   if(pts.length&&branch!==A.highlands&&branch!==A.returning)roadPaths.push(pts);
+   if(pts.length&&branch!==A.returning)roadPaths.push(pts);
    const first=pts[0].s,last=pts.at(-1).s,at=branch?.at||A.road,outer=branch===A.highlands,returnRoad=branch===A.returning;
    // The old industrial shoreline runs below the viaduct. Gantry cranes and
    // tank farms give the unlit water a visible scale from the driver's seat.
@@ -489,7 +489,9 @@
   if(car)for(const side of [-1,1])for(let i=0;i<4;i++){const light=B.MeshBuilder.CreateBox('passing-tunnel-lamp',{width:.08,height:.22,depth:1.3},scene);light.material=amber;light.parent=world;light.position.set(side*2.9,1.9,0);tunnelLamps.push(light);}
   let lastX=Infinity,lastZ=Infinity;
   // trucks both ways on the causeway and far ships in the sky once the stars show (quay-highway-life.js, the owner 7 Dec 2026). Outdoors on the road only.
-  let highway=null;if(!indoor&&roadPaths.length)try{highway=root.VoidQuayHighwayLife?.build({B,scene,parent:world,paths:roadPaths,quality:root.VoidGraphics?.quality||'medium'})||null;}catch(e){console.warn('[freight] highway life',e);}
+  let highway=null;if(!indoor&&roadPaths.length)try{highway=root.VoidQuayHighwayLife?.build({B,scene,parent:world,paths:roadPaths,quality:root.VoidGraphics?.quality||'medium',
+   // the Solar Panel Area's truck lot: rigs sometimes stop there for a few minutes (quay-west-highlands.js truckBays)
+   stops:id===A.highlands.island?A.highlands.truckBays(root.VoidQuayHighwayLife.TRAFFIC.lane).map(b=>({id:b.id,park:b.park,points:b.path.map(p=>A.highlands.at(p.s,p.side))})):null})||null;}catch(e){console.warn('[freight] highway life',e);}
   const stairSite=car||rail||indoor?null:A.railway.sites.find(s=>s.sector===id)||null;   // walking onto its stairs goes down to the platforms
   const underpassLights=rail?root.VoidRailUnderpass.lighting(B,scene,world,[root.VoidRailUnderpass.remote],{transitionsOnly:true}):null;
   function tick(p){
