@@ -505,10 +505,11 @@
       if(!r||!owner||!successor||r.person!==p||s?.actor!==id||s.identity!==n||
        s.destinationOwner!==successor||s.session!==mountedSession||s.user!==mountedUser||s.quarter!==q.from||
        owner.actor!==id||owner.identity!==n||owner.controller!==g||owner.session!==mountedSession||owner.quarter!==q.from||
+       typeof mountedUser?.uid!=='string'||!mountedUser.uid.trim()||owner.account!==mountedUser.uid||
        successor.actor!==id||successor.session!==owner.session||successor.account!==owner.account||
        successor.generation!==owner.generation||successor.leg!==owner.leg+1||successor.quarter!==q.to||
        successor.identity===n||successor.controller===g)return false;
-      const same=()=>retirementScopeCurrent()&&!convo()&&retired.get(id)===r&&!people.has(id)&&
+      const same=()=>retirementScopeCurrent()&&mountedUser.uid===owner.account&&!convo()&&retired.get(id)===r&&!people.has(id)&&
        r.person===p&&p.node===n&&p.c===chars()[id]&&present(id)&&!atHome(p.c)&&
        !p.going&&!p.hold&&!p.returnJourney&&p.s?.mode!=='esc'&&
        wl()===L&&L?.id==='neochinatown'&&L.area==='street'&&L.quarter===q.from&&
@@ -529,9 +530,9 @@
   let mountedGateStepping=false;
   function advanceMountedGateSource(p,dt){
    if(!sourceOwnership||typeof sourceOwnership.sourceLeaseFor!=='function'||mountedGateStepping||!Number.isFinite(dt)||dt<=0)return false;
-   const n=p.node,T=root.VoidGateTransit,district=root.VoidBabylon?.district,g=district?.gates;
-   if(typeof T?.advanceActorSource!=='function'||!g)return false;
-   const same=()=>retirementScopeCurrent()&&!sourceSuppressed(p.id)&&people.get(p.id)===p&&p.node===n&&
+   const n=p.node,T=root.VoidGateTransit,district=root.VoidBabylon?.district,g=district?.gates,account=mountedUser?.uid;
+   if(typeof T?.advanceActorSource!=='function'||!g||typeof account!=='string'||!account.trim())return false;
+   const same=()=>retirementScopeCurrent()&&mountedUser.uid===account&&!sourceSuppressed(p.id)&&people.get(p.id)===p&&p.node===n&&
     root.VoidGateTransit===T&&root.VoidBabylon?.district===district&&district.streetPair?.made===self&&district.gates===g&&
     g.quarter===where.quarter&&n.getScene?.()===scene&&n.isEnabled?.()===true&&n.isDisposed?.()===false;
    const current=()=>same()&&gatePinned(p)&&same();
@@ -542,7 +543,7 @@
     if(!current())return false;
     const at={x:n.position.x,z:n.position.z},unchanged=()=>n.position.x===at.x&&n.position.z===at.z;
     if(!Number.isFinite(at.x)||!Number.isFinite(at.z))return false;
-    token=sourceOwnership.sourceLeaseFor(Object.freeze({actor:p.id,identity:n,controller:g,quarter:where.quarter,session:mountedSession,user:mountedUser}));
+    token=sourceOwnership.sourceLeaseFor(Object.freeze({actor:p.id,identity:n,controller:g,quarter:where.quarter,session:mountedSession,user:account}));
     if(!token||!current()||!unchanged())return false;
     const speed=p.c.companionProfile?.personality?.walkSpeed||cfg.speed;
     // The controller verifies expected identity BEFORE issuing any door or movement command.

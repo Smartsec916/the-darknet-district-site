@@ -5,7 +5,7 @@ function part(s,a,b){const i=s.indexOf(a),j=s.indexOf(b,i);assert.ok(i>=0&&j>i);
 const policySource=part(read('live-content.js'),' function scheduledTravelPlan(id){',' function saySocial(id,pool){');
 const mountedSource=part(read('npc-made.js'),'  function gateDepartureCandidate(id){','  function step(p,dt,cam)');
 function fixture(){
- const id='walker',session={story:{}},user={},scene={},self={},c={model:'npc-model'};
+ const id='walker',session={story:{}},user={uid:'pilot'},scene={},self={},c={model:'npc-model'};
  const authored={tier:2,schedule:[{}]},P={why:'schedule',tier:2,key:'schedule',crossings:{avenue:{depart:{x:4,z:5},via:'gate:north',next:'port'},port:{entry:{x:7,z:5}}}};
  const projected={...P,area:'avenue',key:'schedule:avenue'};
  const env={npcPlans:{[id]:authored},givers:[{id,targets:[{action:'offer'}]}]};
@@ -115,4 +115,12 @@ test('retired policy fails closed when scope changes during fresh route projecti
  const {f,q,owner,successor}=retiredFixture(),plan=f.X.planNow;
  f.X.planNow=()=>{f.state.user={};return plan();};
  assert.equal(q.retiredPolicyCurrent(owner,successor),false);
+});
+
+test('retired mounted policy requires the authenticated UID to match the ledger account',()=>{
+ const {f,q,owner,successor,record}=retiredFixture();
+ f.user.uid='other';assert.equal(q.retiredPolicyCurrent(owner,successor),false);
+ f.user.uid='pilot';const foreignOwner=Object.freeze({...owner,account:'other'}),foreignSuccessor=Object.freeze({...successor,account:'other'});
+ f.retired.set(f.id,{...record,scope:Object.freeze({...record.scope,destinationOwner:foreignSuccessor})});
+ assert.equal(q.retiredPolicyCurrent(foreignOwner,foreignSuccessor),false);
 });
