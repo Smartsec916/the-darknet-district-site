@@ -117,6 +117,29 @@
       color: #00ff9d;
     }
 
+    .log-addendum {
+      border-top: 1px solid rgba(0, 255, 157, 0.3);
+      margin-top: 1.25rem;
+      padding-top: 1rem;
+    }
+
+    .log-addendum h2 {
+      color: #00ff9d;
+      font-size: 1rem;
+      margin: 0;
+    }
+
+    .log-addendum a {
+      color: #00ff9d;
+      text-decoration: underline;
+      text-underline-offset: .25em;
+    }
+
+    .log-addendum:focus, .log-addendum a:focus-visible {
+      outline: 2px solid #00ff9d;
+      outline-offset: 4px;
+    }
+
     .encrypted-text {
       color: #ff3366;
       font-family: monospace;
@@ -228,6 +251,11 @@
         <strong>Subject:</strong> Memory Fragment Corruption<br><br>
         Experiencing intermittent memory leaks in sector <span class="encrypted-text">█████</span>. Childhood subroutines keep bleeding through to consciousness layer. Keep getting flashes of... something. A laboratory? Bright lights? The memories feel foreign but familiar.<br><br>
         Running diagnostic sweep. This better not be another one of Admin's "personality enhancement" experiments.
+        <section class="log-addendum" id="memory-fragment-addendum" tabindex="-1" aria-labelledby="memory-fragment-addendum-title">
+          <h2 id="memory-fragment-addendum-title">Diagnostic addendum</h2>
+          <p>Ran the diagnostic again. The light came back. So did the blank space around it. The firmware marked that as “within tolerance.” Good for the firmware.</p>
+          <a href="iris-protocols.html#archive-title">Back to Iris’s notebook</a>
+        </section>
       </div>
     </div>
 
