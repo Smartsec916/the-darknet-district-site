@@ -338,16 +338,19 @@
   const V=root.VoidVehicle,R=root.VoidVehicleRules;
   if(id===railway.car){
    const ticket=journey;let start=null,approaching=false,arriving=false;
-   return {dispose(){root.VoidRailPA?.stop();if(journey===ticket)journey=null;graphics.dispose();},tick(){
+   // passengers for this journey (quay-coastal-rail.js); the ride is long enough to walk the car (RIDE)
+   const CR=root.VoidCoastalRail,ride=CR.RIDE,riders=CR.passengers(scene,parent,CR.riders((Math.random()*4294967296)>>>0,root.VoidGraphics?.quality||'medium'));
+   return {passengers:riders,dispose(){root.VoidRailPA?.stop();if(journey===ticket)journey=null;riders.dispose();graphics.dispose();},tick(){
+    riders.tick(performance.now()/1000);
     if(arriving||VoidGraphics.busy||walkingLocation?.id!==id)return;
     const destination=ticket||railway.cityOutbound;
     const speaker={x:0,y:2.8,z:-2};
     if(start===null){start=performance.now();root.VoidRailPA?.say('departure',destination.next,speaker);}
     const elapsed=performance.now()-start;
-    if(elapsed<4000)return;
+    if(elapsed<ride.depart*1000)return;
     graphics.tick();
-    if(elapsed>=6000&&!approaching){approaching=true;root.VoidRailPA?.say('approach',destination.next,speaker);}
-    if(elapsed<10500)return;
+    if(elapsed>=ride.approach*1000&&!approaching){approaching=true;root.VoidRailPA?.say('approach',destination.next,speaker);}
+    if(elapsed<ride.arrive*1000)return;
     arriving=true;
     const to=ticket||railway.cityOutbound;
     void enterWalking(to.to,{spawn:to.spawn,yaw:to.yaw}).then(()=>{

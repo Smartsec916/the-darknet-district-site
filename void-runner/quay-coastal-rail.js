@@ -8,6 +8,27 @@
  const city='planet-low-quay',green='quay-greenhouse-rail',solar='quay-solar-rail';
  const names=['Low Quay Space Port','Low Quay','Greenhouse','Solar Panel Area','High Quay'];
  const terminal='high-quay-station',security='high-quay-rail-security',stations=[green,solar,terminal],car='quay-coastal-rail-car';
+ /* THE CARRIAGE (the owner, 7 Dec 2026: "make it so the player can walk around on it ... add seats and passengers"). One long car, 25 m inside, a bench on each
+    side between every pair of window pillars (BENCHES), the aisle between them free to walk. RIDE: seconds from boarding to the departure call, the
+    approach call and the arrival (it was 4 / 6 / 10.5 s, too short to walk the car). PASSENGERS: street figures (crowd.js) on about half the benches,
+    two more standing by the doors, drawn afresh for every journey; their count follows the graphics quality. */
+ const CAR={half:12.5,aisle:1.7};
+ // a seated figure's origin sits on the cushion: crowd.js's sitting clip is made for a 0.54 m stool top, the benches' cushions top out at 0.81 m
+ const SIT={x:1.55,y:.27};
+ const RIDE={depart:4,approach:32,arrive:40};
+ const BENCHES=[];for(const side of [-1,1])for(let z=-11;z<=11;z+=2)BENCHES.push({side,z});
+ const PASSENGERS={seated:{low:6,medium:10,high:13,ultra:13},standing:{low:0,medium:2,high:2,ultra:2},
+  looks:['npc-casual-f','npc-office-m','npc-student','npc-club-f','npc-courier','npc-casual-m','npc-office-f','npc-elder-f','npc-club-m','npc-veteran','npc-hacker'],
+  standingAt:[{x:-1.3,z:11.6,yaw:Math.PI},{x:1.3,z:-11.6,yaw:0}]};
+ // who rides this journey: seated on distinct benches (a seated figure faces the aisle), plus standing figures; the same seed always gives the same car
+ function riders(seed,quality='medium'){
+  let x=(seed>>>0)||1;const r=()=>{x^=x<<13;x>>>=0;x^=x>>>17;x^=x<<5;x>>>=0;return x/4294967296;};
+  const free=BENCHES.slice(),out=[],n=Math.min(free.length,PASSENGERS.seated[quality]??PASSENGERS.seated.medium),looks=PASSENGERS.looks;
+  for(let i=0;i<n;i++){const b=free.splice(Math.floor(r()*free.length),1)[0];out.push({look:looks[Math.floor(r()*looks.length)],x:b.side*SIT.x,y:SIT.y,z:b.z+(r()-.5)*.3,yaw:-b.side*Math.PI/2,clip:r()<.25?'sit-talk':'sit',seated:true});}
+  const m=PASSENGERS.standing[quality]??PASSENGERS.standing.medium;
+  for(let i=0;i<m;i++){const at=PASSENGERS.standingAt[i];out.push({look:looks[Math.floor(r()*looks.length)],x:at.x,y:0,z:at.z,yaw:at.yaw,clip:r()<.5?'look':'idle',seated:false});}
+  return out;
+ }
  const floor=(_,z)=>Math.min(6,Math.max(0,(-8-z)*.5));
  function walkable(x,z,r=0){
   return Math.abs(x)<=4-r&&z>=-8+r&&z<=15-r ||
@@ -37,7 +58,8 @@
    return {id,name:names[index]+' / High-Speed Rail',planet:id,location:'low-quay',kind:'planet',bounds:[0,0],walkable:(x,z,r)=>walkable(x,z,r)||crossing.walkable(x,z)||lanes.some(l=>Math.abs(z-l.z)<=l.width/2-r&&x*l.dir>=0&&x*l.dir<=Math.abs(l.x)-r),walkFloor:(x,z)=>crossing.height(x,z)||Math.max(floor(x,z),...lanes.map(l=>ramps.height(l,x,z))),
     spawn:[0,1.68,6],yaw:Math.PI,solids:crossing.walls,signs:[],interactions};
   }
-  const carriage={id:car,name:'Coastal High-Speed Rail',planet:car,location:'low-quay',kind:'planet',bounds:[1.7,5.5],spawn:[0,1.68,-3],yaw:0,solids:[],signs:[],interactions:[]};
+  const carriage={id:car,name:'Coastal High-Speed Rail',planet:car,location:'low-quay',kind:'planet',bounds:[CAR.aisle,CAR.half-.35],spawn:[0,1.68,-CAR.half+3],yaw:0,
+   solids:PASSENGERS.standingAt.map((p,i)=>({id:'rail-standing-passenger-'+i,position:[p.x,0,p.z],size:[.55,2,.55]})),signs:[],interactions:[]};
   return {terminal,security,highReturn,sites,stations,car,carriage,cityOutbound,surface,layout};
  }
  // A platform's train, departure board and boarding action all read the same clock.
@@ -134,12 +156,13 @@
   sign('STREET EXIT  ↑',0,8.2,-24,3.9,.8,Math.PI);
  }
  function carriage(next,{fabric,glazing,shaped,glass,box,sign,steel,concrete,amber,dark,line}){
-  box(dark,0,-.12,0,4.5,.24,13);box(steel,0,3.3,0,4.5,.2,13);
+  const H=CAR.half,L=H*2;
+  box(dark,0,-.12,0,4.5,.24,L);box(steel,0,3.3,0,4.5,.2,L);
   for(const n of [-1,1]){
-   box(steel,n*2.22,.54,0,.2,1.08,13);box(steel,n*2.22,2.88,0,.2,.75,13);
-   box(line,n*1.65,3.18,0,.12,.05,12);box(dark,n*3.2,1.6,0,.25,4,30);
-   for(let z=-6;z<=6;z+=2){box(steel,n*2.22,1.8,z,.22,1.6,.16);box(concrete,n*1.84,.52,z,.64,.22,1.1);}
-   for(let z=-5;z<=5;z+=2){
+   box(steel,n*2.22,.54,0,.2,1.08,L);box(steel,n*2.22,2.88,0,.2,.75,L);
+   box(line,n*1.65,3.18,0,.12,.05,L-1);box(dark,n*3.2,1.6,0,.25,4,L+17);
+   for(let z=-H+.5;z<=H-.5;z+=2){box(steel,n*2.22,1.8,z,.22,1.6,.16);box(concrete,n*1.84,.52,z,.64,.22,1.1);}
+   for(const b of BENCHES.filter(b=>b.side===n)){const z=b.z;
     shaped('upholstered-seat',fabric,n*1.89,.68,z,[1,1,1],[[-.57,.02,.02],[-.52,.37,.13],[.52,.37,.13],[.57,.02,.02]]);
     box(fabric,n*2.07,1.02,z,.17,.61,1.05,0,-n*.12);
     box(steel,n*1.44,2.70,z,.055,.055,2.03);
@@ -147,11 +170,27 @@
     box(steel,n*1.94,2.95,z,.78,.12,1.94,0,n*.25);
     box(glazing,n*2.2,1.86,z+.91,.035,1.38,1.68);
    }
-   for(let x=-.65;x<=.65;x+=.16)box(dark,x,3.17,n*3,.05,.06,5.6);
-   box(steel,0,1.65,n*6.52,4.5,3.3,.18);
+   for(let z=-H+3.5;z<=H-3.5;z+=6)for(let x=-.65;x<=.65;x+=.16)box(dark,x,3.17,z,.05,.06,5.6);
+   box(steel,0,1.65,n*(H+.02),4.5,3.3,.18);
   }
-  sign('NEXT  /  '+next.toUpperCase(),0,2.55,6.38,3.7,.62);
+  sign('NEXT  /  '+next.toUpperCase(),0,2.55,H-.12,3.7,.62);
  }
- const api={network,platform,entrance,carriage,service,boardDisplay};
+ /* The passengers (browser only): loaded on demand like Low Quay's diners (low-quay-court.js), dressed like the street's people, never pickable.
+    tick(time): load what is missing, now and then one seated passenger talks to the air (sit-talk). */
+ function passengers(scene,parent,list){
+  const people=list.map((p,i)=>({...p,key:'rail-passenger:'+i,node:null,anim:null,retry:0}));let disposed=false,next=6;
+  return {people,tick(time){
+   if(disposed)return;
+   for(const p of people){
+    if(p.node||time<p.retry||!root.VoidAssets||!root.VoidCrowd)continue;
+    const key='crowd:'+p.look,n=root.VoidAssets.instance(key,parent);
+    if(!n){root.VoidAssets.requestModel(key,{src:'assets/models/crowd/'+p.look+'.glb'},scene);p.retry=time+2;continue;}
+    n.position.set(p.x,p.y||0,p.z);n.rotation.y=p.yaw;n.metadata={...n.metadata,railPassenger:p.key};n.getChildMeshes().forEach(m=>{m.isPickable=false;});
+    root.VoidCrowd.dress?.(n,p.look,p.key);p.node=n;p.anim=root.VoidCrowd.animate(n,p.look,p.clip==='sit-talk'?'sit':p.clip);
+   }
+   if(time>=next){next=time+7+((next*7919)%9);const seated=people.filter(p=>p.seated&&p.anim);const p=seated[Math.floor(next)%Math.max(1,seated.length)];p?.anim.playOnce?.('sit-talk','sit');}
+  },dispose(){disposed=true;for(const p of people){p.anim?.dispose?.();p.node?.dispose?.();}}};
+ }
+ const api={network,platform,entrance,carriage,service,boardDisplay,CAR,RIDE,BENCHES,PASSENGERS,SIT,riders,passengers};
  if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.VoidCoastalRail=api;
 })(globalThis);

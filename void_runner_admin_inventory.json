@@ -78253,7 +78253,7 @@
       "spawn"
     ]
   },
-  "revision": "17fdb00ad0218bf0",
+  "revision": "516520a4e4fab9c9",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -99683,19 +99683,19 @@
     },
     {
       "source": "void-runner/quay-freight-road.js",
-      "line": 345,
+      "line": 348,
       "text": "if(start===null){start=performance.now();root.VoidRailPA?.say('departure',destination.next,speaker);}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/quay-freight-road.js",
-      "line": 349,
-      "text": "if(elapsed>=6000&&!approaching){approaching=true;root.VoidRailPA?.say('approach',destination.next,speaker);}",
+      "line": 352,
+      "text": "if(elapsed>=ride.approach*1000&&!approaching){approaching=true;root.VoidRailPA?.say('approach',destination.next,speaker);}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/quay-freight-road.js",
-      "line": 354,
+      "line": 357,
       "text": "if(walkingLocation?.id===to.to)root.VoidRailPA?.say('arrival',to.next,{x:to.spawn[0]+1,y:2.8,z:to.spawn[2]});",
       "kind": "source-reference"
     },
@@ -102475,10 +102475,10 @@
     "void-runner/progression.js": "327a4a30cc91f074c62286d4919b9bcfbe41e890737f3f375c4042e38e07b896",
     "void-runner/prologue-integration.js": "d15d03b08646e9ce734e2480dffb15b871a6ed9c7f25640ad4d4cd075243da83",
     "void-runner/quay-boarding-ramps.js": "820bd051cb61ccdebb24230754d8043b1d512180c330e4e3b54a2dd839d85f99",
-    "void-runner/quay-coastal-rail.js": "2436a47ec6df5aa69a8b3ffa9354c9b2e2f70b3cc16107215a82b4479ca37077",
-    "void-runner/quay-freight-art.js": "528c986ab8f264134abd9f235b9f513e24cd87813789a8a70cfe65a8d95ca69d",
+    "void-runner/quay-coastal-rail.js": "9f927b9749be208e189471bd930d0611a9316e3d6479bf6395aa1f7ff61c08f1",
+    "void-runner/quay-freight-art.js": "45ce1d9d6cdc6f5d2dfe4010a9817b0e7bbc9d4404b268829ab3748390c62c8b",
     "void-runner/quay-freight-jobs.js": "297019c35fc852a3ae72b05dcdf4251f584fca08c13c3db9878649223d79dd1c",
-    "void-runner/quay-freight-road.js": "5b2610125a5ce528c1f9e3bc965b2454b44692023f2dca92ab9cb43bb1876d93",
+    "void-runner/quay-freight-road.js": "d91155fcda6a7cb97c6743de64d019d8b9609cb49a5bf8257bfe5db6e0b52592",
     "void-runner/quay-location-maps.js": "4138b2601f6bafe8c97d8a0c86392fc8ee03ea7450e60d01775b139999dd014e",
     "void-runner/quay-north-farms.js": "956c457073d09a5a75642daa5ba68a64f74119aa2ad25fdbbb3a4afb7aa63e2e",
     "void-runner/quay-rail-pa.js": "0423ec110c3563c4ea3140213249d1db0e96fdea21c1ebb379263771129fd1d1",
