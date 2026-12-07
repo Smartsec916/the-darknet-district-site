@@ -101,3 +101,41 @@ test('failed made mount leaves original pair usable and failed made disposal sti
  const g=streetPairMountFixture({failDispose:true}),q=g.root.VoidStreetPair.start(g.options);
  q.dispose();assert.deepEqual(g.calls.map(x=>x[0]),['pair start','made start','made dispose','pair dispose']);
 });
+
+function interiorMountFixture(source,{missing=false,failMade=false,failDispose=false}={}){
+ const a=source.indexOf('(function wrapMilked(){'),b=source.indexOf(' // TALK TO <NAME>',a);
+ assert.ok(a>=0&&b>a);
+ const calls=[],options={scene:{},parent:{},where:{scene:'ignored'}};
+ const root={VoidMadeNPCs:{}};
+ for(const key of ['VoidMilked','VoidCorporate','VoidTemple']){
+  root[key]={build(o){calls.push(['base build',key,o]);return missing?null:{
+   tick(t){calls.push(['base tick',key,t]);return key;},
+   dispose(){calls.push(['base dispose',key]);return key;}
+  };}};
+ }
+ const start=o=>{calls.push(['made start',o]);if(failMade)throw Error('made mount');return {
+  tick(dt){calls.push(['made tick',dt]);},
+  dispose(){calls.push(['made dispose']);if(failDispose)throw Error('made disposal');}
+ };};
+ const install=new Function('root','start','performance',source.slice(a,b));
+ install(root,start,{now:()=>1000});install(root,start,{now:()=>1000});
+ return {root,calls,options};
+}
+for(const [key,sceneId] of [['VoidMilked','milked'],['VoidCorporate','corporate'],['VoidTemple','temple']]){
+ test(sceneId+' failed base mount cannot start an orphaned made-NPC scheduler',()=>{
+  const f=interiorMountFixture(read('void-runner/npc-made.js'),{missing:true});
+  assert.equal(f.root[key].build(f.options),null);
+  assert.deepEqual(f.calls,[['base build',key,f.options]]);
+ });
+ test(sceneId+' preserves exact scene options, tick order and cleanup after made disposal failure',()=>{
+  const f=interiorMountFixture(read('void-runner/npc-made.js'),{failDispose:true});
+  const h=f.root[key].build(f.options);assert.ok(h.made);
+  assert.deepEqual(f.calls[1],['made start',{...f.options,where:{scene:sceneId}}]);
+  assert.equal(h.tick(2),key);assert.equal(h.dispose(),key);
+  assert.deepEqual(f.calls.map(x=>x[0]),['base build','made start','base tick','made tick','made dispose','base dispose']);
+  const g=interiorMountFixture(read('void-runner/npc-made.js'),{failMade:true});
+  const q=g.root[key].build(g.options);assert.equal(q.made,undefined);
+  assert.equal(q.tick(2),key);assert.equal(q.dispose(),key);
+  assert.deepEqual(g.calls.map(x=>x[0]),['base build','made start','base tick','base dispose']);
+ });
+}
