@@ -124,3 +124,49 @@ test('retired mounted policy requires the authenticated UID to match the ledger 
  f.retired.set(f.id,{...record,scope:Object.freeze({...record.scope,destinationOwner:foreignSuccessor})});
  assert.equal(q.retiredPolicyCurrent(foreignOwner,foreignSuccessor),false);
 });
+
+function composedRetiredFixture(){
+ const f=fixture(),q=f.candidate();assert.ok(q);
+ const {createSourceLeaseCoordinator}=require('../void-runner/ncz-npc-ownership.js');
+ const transit=f.root.VoidGateTransit,token={};
+ const owner=Object.freeze({account:'pilot',session:f.session,actor:f.id,generation:1,leg:0,quarter:q.from,identity:f.node,controller:f.root.VoidBabylon.district.gates});
+ const successor=Object.freeze({...owner,leg:1,quarter:q.to,identity:{},controller:{}});
+ let held=null,authorization=null,verifyHook=()=>{},verifications=0;
+ const context={actor:f.id,identity:f.node,sourceController:owner.controller,sourceLease:token,lane:q.lane,from:q.from,to:q.to};
+ const coordinator=createSourceLeaseCoordinator({
+  getTransit:()=>f.root.VoidGateTransit,
+  isCurrent:(o,c)=>o===owner&&c===q&&f.people.get(f.id)===f.p&&f.state.shown,
+  isRetiredCurrent:(o,c,n)=>c.retiredPolicyCurrent(o,n),
+  // Simulated ledger verification: these cases exercise the real mounted policy
+  // and coordinator together, not the physical transit or ledger transaction.
+  settlementCurrent:a=>{verifications++;verifyHook();return a.proof===authorization?.proof&&a.receipt===authorization?.receipt&&a.result===authorization?.result;}
+ });
+ transit.claimActorGate=()=>coordinator.actorHandoffContext(context)?token:null;
+ transit.reserveActorSourceEvidence=(t,p)=>t===token&&!held?(held=p):null;
+ transit.actorSourceReservationCurrent=(t,p)=>t===token&&held===p;
+ assert.equal(coordinator.claim(owner,q),token);
+ const frame={actor:f.id,identity:f.node,controller:owner.controller,quarter:q.from,session:f.session,user:'pilot'};
+ assert.equal(coordinator.sourceLeaseFor(frame),token);
+ const proof=Object.freeze({actor:f.id,sourceIdentity:f.node,sourceController:owner.controller,sourceLease:token,lane:q.lane,from:q.from,to:q.to,sourceScope:coordinator.actorHandoffContext(context)});
+ assert.equal(coordinator.onActorSourceScanComplete(proof),true);
+ assert.equal(coordinator.reservedEvidence(),proof);
+ authorization=Object.freeze({proof,receipt:{},result:Object.freeze({status:'committed',retirement:{},owner:successor})});
+ f.state.shown=false;f.people.delete(f.id);
+ f.retired.set(f.id,{person:f.p,scope:Object.freeze({actor:f.id,identity:f.node,quarter:q.from,session:f.session,user:f.user,destinationOwner:successor})});
+ return {f,coordinator,authorization,frame,context,verifications:()=>verifications,hook:fn=>verifyHook=fn};
+}
+test('real coordinator composes mounted retired policy without issuing another movement lease',()=>{
+ const {f,coordinator:c,authorization:a,frame,context,verifications}=composedRetiredFixture();
+ assert.equal(c.sourceLeaseFor(frame),null);assert.equal(c.actorEntryAllowed(context),false);assert.equal(c.actorScanAllowed(context),false);
+ assert.equal(c.actorRetiredSettlementAllowed(a),true);assert.equal(verifications(),2);
+ f.state.mission=true;assert.equal(c.actorRetiredSettlementAllowed(a),false);
+ assert.equal(verifications(),2);
+ f.state.mission=false;assert.equal(c.actorRetiredSettlementAllowed(a),true);
+});
+test('coordinator rechecks the actual mounted policy after ledger verification changes account or mission',()=>{
+ for(const change of [f=>f.user.uid='other',f=>f.state.mission=true,f=>f.state.session={},f=>f.retired.delete(f.id)]){
+  const {f,coordinator:c,authorization:a,frame,hook,verifications}=composedRetiredFixture();
+  hook(()=>change(f));assert.equal(c.actorRetiredSettlementAllowed(a),false);assert.equal(verifications(),1);
+  assert.equal(c.sourceLeaseFor(frame),null);
+ }
+});
