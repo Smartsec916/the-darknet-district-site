@@ -72,7 +72,7 @@
   c.debug={axis:c.axis.asArray(),yaw:c.yaw,pitch:c.pitch,weight:c.weight,body:c.body,offset:a.offset,miss:Math.acos(Math.max(-1,Math.min(1,B.Vector3.Dot(f2,to))))/DEG};
  }
  // Encounter hosts share the speaker rig solver, without turning their body off its walking path.
- api.trackEncounter=function(node,usingSelectedAnimation,{focus,glancing,target}={}){
+ api.trackEncounter=function(node,usingSelectedAnimation,{focus,glancing,target,soft}={}){
   initialize();
   if(!B||node.isDisposed())return;
   const c=start(node);if(!c)return;
@@ -94,6 +94,8 @@
    const cam=sc.activeCamera;
    const attention=focus?.();
    if(!cam||!node.isEnabled()||(focus?!attention:usingSelectedAnimation())){
+    // soft: the head eases back to the clip's own pose instead of snapping (Kiko Bloom's glances, kiko-bloom.js)
+    if(soft&&cam&&node.isEnabled()&&c.weight>.01){pose(c,cam,false,dt,false,c.eye||cam.globalPosition);return;}
     c.weight=c.yaw=c.pitch=c.body=0;
     return;
    }
@@ -106,7 +108,7 @@
      node.rotation.y+=Math.sign(offset)*Math.min(dt*2.4,Math.max(0,Math.abs(offset)-Math.PI/4));
      node.computeWorldMatrix(true);
     }
-    pose(c,cam,true,dt,false,target?.()||eye);return;
+    c.eye=target?.()||eye;pose(c,cam,true,dt,false,c.eye);return;
    }
    const near=glancing?.()||Math.hypot(dx,dz)<7&&Math.abs(wrap(Math.atan2(dx,dz)-bodyYawOf(node)))<Math.PI*.7;
    if(near||c.weight>.01)pose(c,cam,near,dt,false);

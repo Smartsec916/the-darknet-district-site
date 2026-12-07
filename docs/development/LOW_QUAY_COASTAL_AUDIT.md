@@ -73,3 +73,15 @@ The owner asked for this ("The high speed rail interior needs graphic upgrades .
 - **Gangway and ends:** a gangway frame between the cars. Each end bulkhead has the cab door, a route map (HIGH-SPEED RAIL, LOW QUAY LANDING to LOW QUAY) and an emergency handle.
 
 Everything is merged per material, so the car still draws in a handful of calls. The interior was built in code, not Blender. Blender was connected, but a model made there stays on the owner's PC and can't be brought into the build from this session.
+
+## Kiko Bloom and the station benches (7 Dec 2026, the owner's request)
+
+The owner sent a new NPC for the Low Quay high-speed rail station with walking, posing, wall-leaning and bench-sitting motions, and asked for benches people can sit on, a cute name, life-like animation with no jumps between motions, head tracking, and occasional glances at the nearest players. "Kiko Bloom" is this build's name for her; change `NAME` in `void-runner/kiko-bloom.js` to rename her.
+
+- **Benches** (`void-runner/station-benches.js`): one three-seat design (wooden slats, steel frame, armrests, a faint warm strip underneath). Five along the west wall of the city station under the quay (they replace the four plain benches) and three against the station building on the landing-pad platform, all facing the tracks. They are walk solids. Seat positions are published for any NPC that sits.
+- **Kiko** starts in the city station and spends 40 to 100 s on a bench, 25 to 60 s leaning on a pillar, or 14 to 32 s standing at the platform edge, then walks somewhere else. Every change is a weighted crossfade (`mixer()`): she speeds up and slows down with her stride, turns on the spot with small steps, sits with the recorded sit and stands with the same motion played backwards.
+- **Head tracking**: `npc-look.js` turns her head and neck. Every 5 to 12 s, with even odds, she glances at the nearest player (you or another player in your instance) for 1.4 to 3.2 s, and she keeps looking at you while you stand close in front of her. Her head eases back afterwards (the new `soft` option; other users of `trackEncounter` are unchanged).
+- **The shuttle**: when you take the pad-to-city shuttle from the station she is in, and she is out of your sight, she is usually (60%) already aboard, standing in the aisle a few metres ahead of you, and she gets off with you. She never appears or disappears in view.
+- **Model**: the owner's Meshy model and ActorCore motions, prepared with `tools/animation-pipeline/prepare_station_npc.py` and `retarget_library.py` (new options `"anchor": "file"` and `"with_mesh": true`). The pack is private (`npc-kiko-bloom.vrpak`, licensed-assets repository). Licence notes: `docs/VOID_RUNNER_ASSET_LICENSES.md`.
+- **Restrictions**: none added. She only boards out of the player's sight, which is a presentation rule (no visible popping), not a gameplay limit; `RIDE.chance` and `RIDE.unseen` set it.
+- **Not done**: she has no voice or dialogue (none were supplied). The High Quay coastal line has no carriage interior, so she rides only the landing-pad shuttle.
