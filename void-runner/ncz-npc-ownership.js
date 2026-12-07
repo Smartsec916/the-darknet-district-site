@@ -286,7 +286,13 @@
    }catch{return false;}finally{checking=false;}
   }
   return Object.freeze({claim,actorHandoffContext,actorEntryAllowed,actorScanAllowed,sourceLeaseFor,onActorSourceScanComplete,reservedEvidence,actorRetiredSettlementAllowed,
-   cancel(token){return !claiming&&!checking&&!!active&&!!token&&active.token===token&&release(active);}});
+   cancel(token){
+    const r=active;
+    if(claiming||checking||!r||!token||r.token!==token)return false;
+    // Do not drop the coordinator needed to verify a committed pending settlement.
+    try{if(r.transit.actorSourceSettlementPending?.(token)===true)return false;}catch{return false;}
+    return active===r&&release(r);
+   }});
  }
  const api={createOwnershipLedger,createSourceLeaseCoordinator};
  if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.VoidNpcOwnership=api;

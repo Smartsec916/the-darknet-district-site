@@ -272,3 +272,18 @@ test('trusted pending settlement expires without granting a new itinerary leg',(
  assert.equal(f.node.isEnabled(),false);
  assert.equal(f.log.some(x=>['exchange','save'].includes(x[0])),false);
 });
+
+test('ordinary cancellation cannot discard a committed pending checkpoint settlement',()=>{
+ const f=handoffFixture({coordinated:true,trustedRetired:true,guarded:true,playerDuringRetirement:true});
+ const h=f.commit();assert.ok(h);assert.equal(h.status,'pending');
+ assert.equal(f.coordinator.cancel(f.token),false);
+ assert.equal(f.ctl.releaseActorGateClaim(f.token),false);
+ assert.equal(f.ctl.actorSourceSettlementPending(f.token),true);
+ assert.equal(f.ctl.actorSourceSettlementPending({}),false);
+ assert.equal(h.step(),'pending');assert.equal(f.mount.observe().identity,f.destination);
+ f.me.x=125;f.me.z=-75;f.ctl.tick();
+ assert.equal(h.step(),'settled');assert.equal(f.ctl.actorSourceSettlementPending(f.token),false);
+ assert.equal(h.continuationCurrent(o=>f.ledger.read('pilot','iris')===o),true);
+ assert.equal(f.coordinator.cancel(f.token),true);
+ assert.equal(f.log.some(x=>['exchange','save'].includes(x[0])),false);
+});
