@@ -4,7 +4,7 @@ skeleton-only GLB (no mesh) that the game applies to every character with that s
   python retarget_library.py <target character .glb> <library.json> <out.glb>
 
 library.json: {"fps": 30, "clips": [{"name": "ac-sit-bench-1", "file": "/abs/path/sit_bench01.fbx", "span": [t0, t1] (seconds, optional),
-               "loop": true, "root": "inplace" | "free"}]}
+               "loop": true, "root": "inplace" | "free", "anchor": "file" (optional)}], "with_mesh": false}
   root "inplace": the hips keep their height changes but stay over the start point (a dance or a pose that must not wander);
   root "free": the hips move as recorded, from the character's own spot (sitting down, lying down).
 Source skeletons understood: Reallusion CC3/CC3+ (ActorCore exports), Mixamo, HumanIK and Unreal names.
@@ -47,7 +47,7 @@ clear_scene()
 bpy.ops.import_scene.gltf(filepath=target_path)
 rig = next(o for o in bpy.data.objects if o.type == 'ARMATURE')
 for o in list(bpy.data.objects):
-    if o != rig and o.type != 'EMPTY':
+    if o != rig and o.type != 'EMPTY' and not (lib.get('with_mesh') and o.type == 'MESH' and any(m.type == 'ARMATURE' for m in o.modifiers)):
         bpy.data.objects.remove(o, do_unlink=True)
 for a in list(bpy.data.actions):
     bpy.data.actions.remove(a)
@@ -120,6 +120,8 @@ def retarget(clip):
     studio_rig = rig.data.bones.get('LeftUpperArm') and rig.data.bones.get('Chest')
     ratio = t_height / max(1e-4,s_height) if studio_rig else t_rest[hips].translation.z / max(1e-4,s_rest[smap[hips]].translation.z)
     poses, locs, first = [], [], None
+    if clip.get('anchor') == 'file':   # a clip cut from the middle of a recording keeps its offset from where the recording began (a seated loop lines up with its sit-down)
+        scene.frame_set(int(f0)); first = (src.matrix_world @ src.pose.bones[smap[hips]].matrix).to_translation()
     for k in range(count):
         f = f0 + (t0 + k / FPS) * src_fps
         scene.frame_set(int(f), subframe=f - int(f))
@@ -183,6 +185,11 @@ report = [retarget(c) for c in lib['clips']]
 for pb in rig.pose.bones:
     pb.rotation_quaternion = Quaternion(); pb.location = Vector()
 bpy.ops.object.select_all(action='DESELECT'); rig.select_set(True); bpy.context.view_layer.objects.active = rig
+whole = bool(lib.get('with_mesh'))   # "with_mesh": true writes the character itself with its clips (one model, as for Kiko Bloom), not a skeleton-only library
+if whole:
+    for o in bpy.data.objects:
+        if o.type == 'MESH' and any(m.type == 'ARMATURE' and m.object == rig for m in o.modifiers): o.select_set(True)
 bpy.ops.export_scene.gltf(filepath=out_path, export_format='GLB', use_selection=True, export_animations=True, export_animation_mode='NLA_TRACKS',
-                          export_force_sampling=True, export_optimize_animation_size=True, export_skins=False, export_yup=True, export_frame_range=False)
+                          export_force_sampling=True, export_optimize_animation_size=True, export_skins=whole, export_yup=True, export_frame_range=False,
+                          **({'export_image_format': 'WEBP'} if whole else {}))
 print('LIBRARY', json.dumps(report))

@@ -139,7 +139,8 @@
    S.box(teal,.12,.036,2.8,2.66,H-.32,z);
   }
   S.box(steel,.24,.31,hz1-hz0,2.81,H-.26,(hz0+hz1)/2);
-  for(let z=hz0+8;z<hz1-4;z+=10)place(bench,-14.8,0,z,Math.PI/2);
+  // the benches: three-seat station benches people sit on (station-benches.js; Kiko Bloom uses them). The plain kit stays only if that file is missing.
+  const benchH=root.VoidStationBenches?.build({B,scene,parent,station:'low-quay-city',quality,material:{steel}});if(!benchH?.meshes.length)for(let z=hz0+8;z<hz1-4;z+=10)place(bench,-14.8,0,z,Math.PI/2);
   for(const [z,label] of [[root.VoidBoardingRamps.city.z,'BOARD  /  SPACE PORT'],[root.VoidBoardingRamps.outbound.z,'HIGH QUAY  /  VIA GREENHOUSE']]){
    sg('coastal-direction-'+z,5.2,.8,(g,w,h)=>{g.fillStyle='#10232a';g.fillRect(0,0,w,h);g.fillStyle='#83e3d2';g.font='bold 64px sans-serif';g.textAlign='center';g.fillText(label,w/2,h*.7,w-36);},z===root.VoidBoardingRamps.outbound.z?15.7:2.6,3.6,z,z===root.VoidBoardingRamps.outbound.z?-Math.PI/2:Math.PI/2,1);
   }
@@ -392,7 +393,7 @@
   }
   // the street screens on the building sides (ad-screens-data.js PLACES, quarter 'lowquay'): Hardwired, Plug & Play and the other street ads
   const ads=root.VoidAdScreens?.quay&&root.VoidAdData?root.VoidAdScreens.quay({B,scene,parent,quality,quarter:'lowquay'}):null;let adT=null;
-  return {tick(time,walker){escTex.vOffset=(time*.35)%1;for(const h of clubH)h?.tick?.(time,walker);courtH?.tick?.(time,walker);if(ads){ads.tick(adT===null?0:Math.min(.1,Math.max(0,time-adT)));adT=time;}},dispose(){stopPreview?.();if(previewBlocks)delete api.occlusionPreview;courtH?.dispose();ads?.dispose();}};
+  return {tick(time,walker){escTex.vOffset=(time*.35)%1;for(const h of clubH)h?.tick?.(time,walker);courtH?.tick?.(time,walker);if(ads){ads.tick(adT===null?0:Math.min(.1,Math.max(0,time-adT)));adT=time;}},dispose(){stopPreview?.();if(previewBlocks)delete api.occlusionPreview;courtH?.dispose();ads?.dispose();benchH?.dispose();}};
  };
  if(typeof module!=='undefined')module.exports={...api,behindFace};else root.VoidLowQuayCity=api;
 })(globalThis);

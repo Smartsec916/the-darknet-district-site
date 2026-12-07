@@ -123,6 +123,8 @@
   W('hall-back-w',-18,-14,Z.hallB-1,STAIRS[1],7);W('hall-back-e',0,3.5,Z.hallB-1,STAIRS[1],7);W('terrace-w',-30,-18,Z.hallA,Z.hallB);W('hall-mid',3.5,19.5,Z.hallB,STAIRS[1]);
   W('quay-edge-w',-64,-18,STAIRS[0],STAIRS[1]);W('quay-edge-e',19.5,64,STAIRS[0],STAIRS[1]);   // the city level ends at the stairwell: no walking off the terrace edge over the station
   W('water-w',-64,-30,Z.hallA,Z.hallB);W('water-e',19.5,64,Z.hallA,Z.hallB);
+  // the station benches in both rail stations (station-benches.js): people sit on them, nobody walks through them
+  const SB=node?require('./station-benches.js'):root.VoidStationBenches;if(SB)for(const st of ['low-quay-city','low-quay-pad'])S.push(...SB.solids(st));
   // the wider city (x to +-90) must not open anything south of it: the pad, the line and the station keep the edges they had at x +-64 and z -456
   W('outer-w',-BOUNDS[0],-64,-BOUNDS[1],STAIRS[1]);W('outer-e',64,BOUNDS[0],-BOUNDS[1],STAIRS[1]);W('pad-s',-64,64,-BOUNDS[1],-456);
   // Keep the original city edges where there is no freight apron.
@@ -597,6 +599,9 @@
     if(board)board.position=[tx+2,1.7,tz+5];return p;}};   // the board prompt waits at the new berth (set exactly when the ship lands)
   api.live.berth=()=>at;api.live.aptDoors=aptDoors;
   let apartmentTick=null;
+  // the landing-pad platform's benches, and Kiko Bloom, who waits at these stations and sometimes rides the shuttle (station-benches.js, kiko-bloom.js)
+  const padBenches=root.VoidStationBenches?.build({B,scene,parent,station:'low-quay-pad',quality,material:{steel}});
+  const kiko=root.VoidKikoBloom?.create({B,scene,parent,station:'low-quay-city',train:train1});api.live.kiko=kiko;
   const underpassLights=tunnels.lighting(B,scene,parent,[tunnels.pad,tunnels.city],{transitionsOnly:true});
   function tick(time){
    underpassLights.tick(!ride&&typeof walker!=='undefined'?walker:null);
@@ -651,8 +656,9 @@
    if(Math.hypot(wx-receiver.x,wz-receiver.z)<55)void showReceiver();
    city?.tick?.(time,{x:wx,z:wz});
    aptDoors?.tick(apartmentTick===null?0:Math.min(.1,Math.max(0,time-apartmentTick)));apartmentTick=time;
+   kiko?.tick(time,typeof walker!=='undefined'&&walker&&typeof mode!=='undefined'&&mode==='walking'?walker:null,{ride});
   }
-  return {tick,dispose(){underpassLights.dispose();root.VoidRailPA?.stop();aptDoors?.dispose();city?.dispose();for(const l of lights)l.dispose();for(const t of textures)t.dispose();for(const m of owned)m.dispose(false,true);for(const m of kits)m.dispose();api.live=null;
+  return {tick,dispose(){kiko?.dispose();padBenches?.dispose();underpassLights.dispose();root.VoidRailPA?.stop();aptDoors?.dispose();city?.dispose();for(const l of lights)l.dispose();for(const t of textures)t.dispose();for(const m of owned)m.dispose(false,true);for(const m of kits)m.dispose();api.live=null;
    scene.clearColor=prev.clear;scene.fogMode=prev.fogMode;scene.fogDensity=prev.fogDensity;scene.fogColor=prev.fogColor;ip.exposure=look.exposure;ip.contrast=look.contrast;
    if(sun&&saved.sun){sun.intensity=saved.sun.i;sun.direction=saved.sun.d;sun.diffuse=saved.sun.c;sun.specular=saved.sun.s;}if(ambient&&saved.amb){ambient.intensity=saved.amb.i;ambient.diffuse=saved.amb.d;ambient.groundColor=saved.amb.g;}}};
  }

@@ -1426,6 +1426,7 @@
     if(def.planet&&root.VoidPlanets){crowdLocation=def.planet;root.VoidCrowd?.begin();await task.wait('assets',()=>VoidAssets.prepare(scene,{...(root.VoidCrowd?.models(def.planet,quality)||{}),...(root.VoidLowQuay?.models(def.planet,quality)||{}),...kestrel},task),'crowd models');
       if(def.planet==='low-quay'){
         await root.VoidCherryByte?.prepareArrival(scene,task);
+        await root.VoidKikoBloom?.prepareArrival(scene,task);
         await root.VoidLowQuayClub?.prepareArrival(scene,task);
       }
       planetHandle=VoidPlanets.build(def.planet,{scene,parent:roomRoot,quality,characterModel,shipModel,state:typeof state!=='undefined'?state:{}});landBoarding(def);

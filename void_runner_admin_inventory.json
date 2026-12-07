@@ -78253,7 +78253,7 @@
       "spawn"
     ]
   },
-  "revision": "5718f0d8a9d82085",
+  "revision": "0b710034fd6c1159",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -94361,25 +94361,25 @@
     },
     {
       "source": "void-runner/low-quay.js",
-      "line": 582,
+      "line": 584,
       "text": "root.VoidRailPA?.say(phase,stopName(stop),{x:2,y:3,z});",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/low-quay.js",
-      "line": 586,
+      "line": 588,
       "text": "root.VoidRailPA?.say('departure',stopName(from),speaker);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/low-quay.js",
-      "line": 615,
+      "line": 620,
       "text": "root.VoidRailPA?.say(servicePhase,'Low Quay',{x:16,y:3,z:284});",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/low-quay.js",
-      "line": 641,
+      "line": 646,
       "text": "if(R.t>=R.dur-4&&!R.announced){R.announced=true;root.VoidRailPA?.say('approach',stopName(trainStop),speaker);}",
       "kind": "source-reference"
     },
@@ -98933,13 +98933,13 @@
     },
     {
       "source": "void-runner/npc-look.js",
-      "line": 121,
+      "line": 123,
       "text": "if(typeof speech!=='undefined'&&speech?.lines?.[speech.index]){lastWho=speech.lines[speech.index].who;return lastWho;}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/npc-look.js",
-      "line": 131,
+      "line": 133,
       "text": "Object.defineProperty(api,'current',{get(){return current?{who:current.who,character:current.node.metadata?.character,...current.debug}:null;}});",
       "kind": "source-reference"
     },
@@ -102230,7 +102230,7 @@
     "void-runner/asset-url.js": "d7bee2484227ec701ff950a8acf2bead1477af9108061a629993e5fc6ececdf6",
     "void-runner/avatar-preview.js": "49fc0fd31a95e4d8a78968688a50a299381779839aadbc9aabe3f253a48db052",
     "void-runner/babylon-integration.js": "8cc65693833857893223a9160a96684a1c89a99815b0ba0b8149a4ea27512a78",
-    "void-runner/babylon-renderer.js": "e4a2ea3118b05564f02a24b7463a8f4c2587220ce78aa6a564a36c974b346544",
+    "void-runner/babylon-renderer.js": "aa0e73999f9d7c5c9b44d5dbaac64e97df9515f359e3feee8b73b07a1dd341a2",
     "void-runner/balance-data.js": "5ed58ffd5b55659268fbff3235df196a2483a899014764b64a9752270b8363b2",
     "void-runner/balance.js": "5242a74a3d861c5b434054a5256c566edee636f8b12782e931c1ed661b8c5b3c",
     "void-runner/beginner-integration.js": "9e9ce55b2e058aa8700cfacb7ad9b6063a3db19c098b5bd05e06a56e8d69e58f",
@@ -102364,13 +102364,14 @@
     "void-runner/item-catalog-editor.js": "93ac314724ad8abde7e8d4669e1ae3303ebd20f4de891b973dcefb5448acdd35",
     "void-runner/kestrel-model.js": "99b735c7ee25b73896fc227936e9842495bed3373e4425d4c07d6a3774d0936d",
     "void-runner/keymap.js": "1b238b52482147a86ef7cc85c09166d4502c07c576699552268d831ee9115d22",
+    "void-runner/kiko-bloom.js": "a8ba5c513ba073031db03b84d7c28a9bf8e2dc779386fe6c51bb6f85d8e80326",
     "void-runner/live-content.js": "48fb3e3c1a2a12bc5dfb1a166b2f6b95f9a90f9725af0c2df1f961698885cdc0",
     "void-runner/loading.js": "3b1ce003609f717d0bb8bc7f75ed29408007bea0fdeb582fee24247e50440d94",
     "void-runner/local-progress.js": "a277ca2a7f3c54df324fbbb99052281699e10eebae4a81ffd38c362d0ad753d8",
-    "void-runner/low-quay-city.js": "fee590658223a5fbc83dbe407fd1182cbe11bde9ffec156630e6cb5356bf14be",
+    "void-runner/low-quay-city.js": "0f8e44c5dd3a96f7b4675df64520d7884fda28f450d2e596df41131ee9dc1206",
     "void-runner/low-quay-club.js": "478d4229bbff091e863fef8ef7aa8b14c72c2134578abb6bfc49220754f79984",
     "void-runner/low-quay-court.js": "68357a67df1c6fea36c0e5eaa028d4ba5bf1d223e30becf7e18e9a648c788e51",
-    "void-runner/low-quay.js": "9a99ff5efaab354362005db023d9d9cb3d065aedae33019a2638a113b253bed8",
+    "void-runner/low-quay.js": "32cae766c84c5662818c34d50f107f59b3ac1d04a95eb1d0ec1b9ea549cff154",
     "void-runner/lucky-cat.js": "ffd9366d9a813a05c928d66364ba72ec702d670313dd926ba5e45539b73d1b03",
     "void-runner/main-story.js": "1c7e05436c2c445436feb1082f6ae76750c853bfecd8aefba1e70f0916e17de9",
     "void-runner/market-social.js": "7a6ff8ccecb3cf1cdc524ff2144ca311fe71642e913d310ef937fda5045d9d6d",
@@ -102449,7 +102450,7 @@
     "void-runner/npc-gestures.js": "6bae4ee5f32d94ace98b05e0418ef448128342ad1e58d471763328ea3b02668a",
     "void-runner/npc-library.js": "e844f74f5cc952adea5b83494d9ab29b9d4344ff29fd283a6d6560a1a9f408b2",
     "void-runner/npc-lip-sync.js": "71fe2198c989be989a8876edf557ff978b67d75f9fcf009ec0cf2f2442fe47c8",
-    "void-runner/npc-look.js": "18048e12af086e6e5f711b805bd1dac13a6f1374306acc249bd28576799a8dc4",
+    "void-runner/npc-look.js": "6e280a5d02ca955f7d157cb16d7c1b67121ad8b0190dd6b951033adcb9ba8b8e",
     "void-runner/npc-looks.js": "733033d838fddc6a7fcc448619b1c3829fae46fa3465007796406145f494ddc6",
     "void-runner/npc-made.js": "8281f20f1a6e9110d24d12dbaf0446198b7bc0c46dcd91756c072f8768b39034",
     "void-runner/npc-map.js": "6e5e33b47b1b088f43f414c02ac38fe5f5c61d136e1d6efc1573c46ba2c62368",
@@ -102525,6 +102526,7 @@
     "void-runner/sound-studio-runtime.js": "15276e51545d7bc3ce7407878c1ba8df895f96ec2afada69c7c22d638d3504a5",
     "void-runner/start-conditions.js": "3861bcaa2d0a6e95d6d226752d5e0f826ee7f50e340fe1f9ea1acebdc1951add",
     "void-runner/station-activities.js": "06fbc8ae9530c5c612be8539f1af9bc29a314e39d7918eb6b670044da512141a",
+    "void-runner/station-benches.js": "8d27fe051ee54ef3146b1c841e3aa92b9187938d01c2654faeff85e1a4e58578",
     "void-runner/station-kit.js": "eb1df0abe38814d48c6488bd45b0895c1a6a84710d386465570ce9d58b7981ac",
     "void-runner/station-layouts.js": "0509f9d16a9fe6cc4e69136607ba2946bf98f31a443d8a7b9a69287c4cd893cc",
     "void-runner/story-content.js": "3f2846e89242894aa0123df0e39e7637cfd2868b73c6d89f885dbe4317b54b30",
