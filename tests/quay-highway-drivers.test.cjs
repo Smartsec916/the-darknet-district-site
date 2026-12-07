@@ -99,3 +99,10 @@ test('highway billboards: staggered side to side, spaced out, between the lamps,
  assert.equal(H.adSpots(A.stations,{clear:()=>false}).length,0,'clear() can rule a spot out');
  const src=require('fs').readFileSync(require('path').join(__dirname,'../void-runner/ad-screens.js'),'utf8');assert.match(src,/quarter==='highway'\)return 0/,'the highway screens make no sound');
 });
+
+test('no billboards on the stretch by the solar truck parking and rail entrance (the owner: "Remove 6,7, near the solar area")',()=>{
+ const A=require('../void-runner/quay-freight-road.js'),h=A.highlands,src=require('fs').readFileSync(require('path').join(__dirname,'../void-runner/quay-freight-art.js'),'utf8');
+ const m=src.match(/road\.outer&&s>(\d+)&&s<(\d+)/);assert.ok(m,'the solar stretch is kept clear');const lo=+m[1],hi=+m[2];
+ const spots=H.adSpots(h.stations).map(p=>p.s);for(const s of [3576,4536])assert.ok(spots.includes(s)&&s>lo&&s<hi,'billboard at '+s+' m is removed');
+ for(const s of [3240,4920])assert.ok(spots.includes(s)&&!(s>lo&&s<hi),'its neighbour at '+s+' m stays');
+});
