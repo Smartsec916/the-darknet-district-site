@@ -26,9 +26,10 @@ function fixture(){
  const gate={quarter:'avenue',actorPosition(){gateReads++;return {identity:state.foreign?{}:node,quarter:'avenue',x:state.x,z:state.z};},actorOwnsLane:(actor,identity,lane)=>state.owns&&actor===id&&identity===node&&lane==='north'};
  root.VoidBabylon={district:{gates:gate,streetPair:{made:self}}};
  root.VoidGateTransit={observeActorGate(q){assert.equal(q.position.identity,node);observationHook();return {atSource:!state.centre,atCentre:state.centre,playerBusy:state.player,scannerActive:state.scan,lane:'north',quarter:'avenue'};}};
- const deps={people,wl:()=>L,root,NPX:()=>X,retirementScopeCurrent:()=>state.session===session&&state.user===user,mountedSession:session,mountedUser:user,sourceSuppressed:()=>state.suppressed,convo:()=>state.conversation,chars:()=>({[id]:c}),present:()=>true,atHome:()=>false,where,self,scene,HERE};
+ const retired=new Map();
+ const deps={people,retired,wl:()=>L,root,NPX:()=>X,retirementScopeCurrent:()=>state.session===session&&state.user===user,mountedSession:session,mountedUser:user,sourceSuppressed:()=>state.suppressed,convo:()=>state.conversation,chars:()=>({[id]:c}),present:()=>true,atHome:()=>false,where,self,scene,HERE};
  const candidate=new Function(...Object.keys(deps),mountedSource+'return gateDepartureCandidate;')(...Object.values(deps));
- return {id,state,env,authored,P,projected,p,node,people,root,X,social,socialPoses,policy:()=>root.VoidLiveContent.scheduledTravelPlan(id),candidate:()=>candidate(id),hook:f=>{observationHook=f;},reads:()=>gateReads};
+ return {id,state,env,authored,P,projected,p,node,people,root,X,social,socialPoses,retired,session,user,policy:()=>root.VoidLiveContent.scheduledTravelPlan(id),candidate:()=>candidate(id),hook:f=>{observationHook=f;},reads:()=>gateReads};
 }
 test('fresh schedule eligibility and exact mounted physical departure are connected',()=>{
  const f=fixture();assert.equal(f.policy(),f.P);const q=f.candidate();assert.ok(q);assert.equal(q.identity,f.node);assert.equal(q.position.identity,f.node);assert.equal(q.lane,'north');assert.ok(Object.isFrozen(q));assert.ok(Object.isFrozen(q.position));assert.equal(f.reads(),2);
@@ -84,4 +85,34 @@ test('entry policy rechecks mission, route and physical state during observation
  for(const change of [f=>f.state.mission=true,f=>f.state.player=true,f=>f.state.scan=true,f=>f.state.foreign=true,f=>f.state.x++,f=>f.P.crossings.avenue.via='gate:other']){
   const f=fixture(),q=f.candidate(),r=entryRequest(f,q);f.hook(()=>change(f));assert.equal(q.entryPolicyCurrent(r),false);
  }
+});
+
+function retiredFixture(){
+ const f=fixture(),q=f.candidate();assert.ok(q);
+ const owner=Object.freeze({account:'pilot',session:f.session,actor:f.id,generation:1,leg:0,quarter:q.from,identity:f.node,controller:f.root.VoidBabylon.district.gates});
+ const successor=Object.freeze({...owner,leg:1,quarter:q.to,identity:{},controller:{}});
+ const record={person:f.p,scope:Object.freeze({actor:f.id,identity:f.node,quarter:q.from,session:f.session,user:f.user,destinationOwner:successor})};
+ f.state.shown=false;f.people.delete(f.id);f.retired.set(f.id,record);
+ return {f,q,owner,successor,record};
+}
+test('retired mounted candidate authorizes only exact retained source and successor, not movement',()=>{
+ const {f,q,owner,successor}=retiredFixture();
+ assert.equal(q.retiredPolicyCurrent(owner,successor),true);
+ assert.equal(q.scanPolicyCurrent(),false);assert.equal(q.entryPolicyCurrent(entryRequest(f,q)),false);
+ assert.equal(q.retiredPolicyCurrent(owner,{...successor}),false);
+ assert.equal(q.retiredPolicyCurrent({...owner,identity:{}},successor),false);
+ assert.equal(q.retiredPolicyCurrent({...owner,session:{}},successor),false);
+});
+test('retired policy rechecks session, mission, authored route and exact physical retention',()=>{
+ for(const change of [f=>f.state.session={},f=>f.state.user={},f=>f.state.mission=true,f=>f.state.waiting=true,f=>f.state.service=true,
+  f=>f.state.conversation=true,f=>f.state.disposed=true,f=>f.state.shown=true,f=>f.people.set(f.id,f.p),
+  f=>f.retired.delete(f.id),f=>f.P.crossings.avenue.via='gate:other',f=>f.root.VoidBabylon.district.streetPair.made={} ]){
+  const {f,q,owner,successor}=retiredFixture();change(f);
+  assert.equal(q.retiredPolicyCurrent(owner,successor),false);
+ }
+});
+test('retired policy fails closed when scope changes during fresh route projection',()=>{
+ const {f,q,owner,successor}=retiredFixture(),plan=f.X.planNow;
+ f.X.planNow=()=>{f.state.user={};return plan();};
+ assert.equal(q.retiredPolicyCurrent(owner,successor),false);
 });

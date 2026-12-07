@@ -497,7 +497,31 @@
       return same(g.actorPosition(id))&&current()===true;
      }catch{return false;}
     }
-    return Object.freeze({...q,wait:Object.freeze({...q.wait}),position:Object.freeze({...position}),identity:n,entryPolicyCurrent,scanPolicyCurrent});
+    // Settlement may outlive the visible source. Recheck the exact retained
+    // character and authored route without reopening the original movement lease.
+    function retiredPolicyCurrent(owner,successor){
+     try{
+      const r=retired.get(id),s=r?.scope;
+      if(!r||!owner||!successor||r.person!==p||s?.actor!==id||s.identity!==n||
+       s.destinationOwner!==successor||s.session!==mountedSession||s.user!==mountedUser||s.quarter!==q.from||
+       owner.actor!==id||owner.identity!==n||owner.controller!==g||owner.session!==mountedSession||owner.quarter!==q.from||
+       successor.actor!==id||successor.session!==owner.session||successor.account!==owner.account||
+       successor.generation!==owner.generation||successor.leg!==owner.leg+1||successor.quarter!==q.to||
+       successor.identity===n||successor.controller===g)return false;
+      const same=()=>retirementScopeCurrent()&&!convo()&&retired.get(id)===r&&!people.has(id)&&
+       r.person===p&&p.node===n&&p.c===chars()[id]&&present(id)&&!atHome(p.c)&&
+       !p.going&&!p.hold&&!p.returnJourney&&p.s?.mode!=='esc'&&
+       wl()===L&&L?.id==='neochinatown'&&L.area==='street'&&L.quarter===q.from&&
+       root.VoidBabylon?.district===district&&district?.streetPair?.made===self&&district.gates===g&&
+       g?.quarter===q.from&&root.VoidGateTransit===T&&root.VoidLiveContent===C&&
+       n.getScene?.()===scene&&n.isDisposed?.()===false&&n.isEnabled?.()===false;
+      if(!same())return false;
+      const fresh=candidate({...q.wait,identity:n,quarter:q.from});
+      return !!fresh&&['actor','key','via','lane','from','to','area','next'].every(k=>fresh[k]===q[k])&&
+       fresh.wait.x===q.wait.x&&fresh.wait.z===q.wait.z&&same();
+     }catch{return false;}
+    }
+    return Object.freeze({...q,wait:Object.freeze({...q.wait}),position:Object.freeze({...position}),identity:n,entryPolicyCurrent,scanPolicyCurrent,retiredPolicyCurrent});
    }catch{return null;}
   }
   // Opt-in frame binding for a lease already issued by the trusted travel coordinator.
