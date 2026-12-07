@@ -78253,7 +78253,7 @@
       "spawn"
     ]
   },
-  "revision": "0fabfd5ed55762c5",
+  "revision": "e5863103a8ef152f",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -91253,61 +91253,61 @@
     },
     {
       "source": "void-runner/ad-screens-data.js",
-      "line": 374,
+      "line": 377,
       "text": "const SAY=[[/™/g,''],[/\\s+—\\s+/g,'. '],[/TOFU\\.EXE/g,'Tofu dot E X E'],[/Divorce\\.exe/g,'Divorce dot E X E'],[/CyberEyes 4K/g,'Cyber Eyes four K'],[/#1/g,'number one'],[/ImmortaLife/g,'Immortal Life'],",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/ad-screens-data.js",
-      "line": 376,
+      "line": 379,
       "text": "function speakText(text){let s=String(text);for(const [a,b] of SAY)s=s.replace(a,b);return s.trim();}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/ad-screens-data.js",
-      "line": 385,
+      "line": 388,
       "text": "/* One slot as something a screen can show and say. Each slide: {kind, cat, look, speaker, label, title, lines:[{text, say, hold}]}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/ad-screens-data.js",
-      "line": 391,
+      "line": 394,
       "text": "say: the exact text a recording is looked up by (null: nothing is ever said for it). hold: seconds on screen without a recording. */",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/ad-screens-data.js",
-      "line": 393,
+      "line": 396,
       "text": "if(slot.type==='board'){const c=CATEGORIES.board;return {kind:'board',cat:'board',look:c.look,speaker:c.speaker,label:standings?.header||'WARFLYING LEADERSHIP BOARD',title:'',standings,lines:[{text:standings?.spoken||'',say:standings?.spoken||null,hold:TIMING.board}]};}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/ad-screens-data.js",
-      "line": 394,
+      "line": 397,
       "text": "if(slot.type==='news'){const s=slot.segment,c=CATEGORIES.news;return {kind:'news',cat:'news',look:c.look,speaker:s.speaker||NEWS_VOICE[s.id]||'news-anchor',label:c.label,title:s.headline||'',id:s.id,lines:[{text:s.headline||'',say:null,hold:TIMING.headline,headline:true},...s.lines.map(t=>({text:t,say:t,hold:TIMING.line}))]};}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/ad-screens-data.js",
-      "line": 396,
+      "line": 399,
       "text": "if(ad.brand){const full=ad.brand+' — '+ad.line;return {...base,kind:'brand',title:ad.brand,lines:[{text:ad.line,say:full,hold:TIMING.brand}]};}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/ad-screens-data.js",
-      "line": 397,
+      "line": 400,
       "text": "if(ad.lines)return {...base,kind:'script',title:ad.title,...(ad.venue?{venue:ad.venue,variant:ad.comp||0,art:ad.art||null}:{}),gain:ad.gain??1,lines:[...(ad.relay||!ad.title||ad.titleSilent?[]:[{text:ad.title,say:ad.title,hold:TIMING.title,title:true}]),...ad.lines.map(t=>({text:t,say:t,hold:ad.hold||TIMING.line}))]};",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/ad-screens-data.js",
-      "line": 398,
+      "line": 401,
       "text": "return {...base,kind:'notice',title:'',lines:[{text:ad.line,say:ad.line,hold:TIMING.notice}]};",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/ad-screens-data.js",
-      "line": 401,
+      "line": 404,
       "text": "function spokenLines(relay){const out=[];for(const z of Object.keys(ZONES))for(const list of Object.values(adsFor(z,{relay})))for(const ad of list)for(const l of slide({type:'ad',ad}).lines)if(l.say&&!out.some(o=>o.text===l.say&&o.speaker===reader(ad)))out.push({speaker:reader(ad),text:l.say,cat:ad.cat,id:ad.id,relay:!!ad.relay,...(ad.relay?{}:{speak:speakText(l.say)})});return out;}",
       "kind": "source-reference"
     },
@@ -91331,37 +91331,37 @@
     },
     {
       "source": "void-runner/ad-screens.js",
-      "line": 349,
+      "line": 350,
       "text": "if(typeof speech!=='undefined'&&speech)return 0;",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/ad-screens.js",
-      "line": 388,
+      "line": 389,
       "text": "function wake(f){if(f.clip||!f.slide||f.slide.kind==='board'||f.i<0)return;const line=f.slide.lines[f.i];if(line&&line.say&&!f.said&&f.lineT<f.dur){f.i--;f.lineT=f.dur;}}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/ad-screens.js",
-      "line": 392,
+      "line": 393,
       "text": "if(speak&&line.say&&!speak.feed){",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/ad-screens.js",
-      "line": 393,
+      "line": 394,
       "text": "const clip=root.VoidVoiceClips?.broadcast?.(f.slide.speaker,line.say,speak.gain);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/ad-screens.js",
-      "line": 394,
+      "line": 395,
       "text": "if(clip){f.clip=clip;f.chan=speak;speak.feed=f;f.dur=40;f.spoken++;f.lastSpoken={speaker:f.slide.speaker,text:line.say};",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/ad-screens.js",
-      "line": 445,
+      "line": 446,
       "text": "const canSay=new Map();for(const f of feeds.values())canSay.set(f,!!f.slide&&f.slide.kind!=='board'&&f.slide.lines.some(l=>l.say&&root.VoidVoiceClips?.has?.(f.slide.speaker,l.say)));",
       "kind": "source-reference"
     },
@@ -99677,7 +99677,7 @@
     },
     {
       "source": "void-runner/quay-freight-art.js",
-      "line": 401,
+      "line": 404,
       "text": "box(steel,x,2.9,z,.24,5.8,.24);sign('GREENHOUSE  →',x,6.6,z,9.6,1.65,-Math.PI/2,true);   // the owner, 7 Dec 2026: \"'01 ->' should say 'Greenhouse ->'\"",
       "kind": "source-reference"
     },
@@ -99715,6 +99715,12 @@
       "source": "void-runner/quay-freight-road.js",
       "line": 366,
       "text": "if(walkingLocation?.id===to.to)root.VoidRailPA?.say('arrival',to.next,{x:to.spawn[0]+1,y:2.8,z:to.spawn[2]});",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/quay-highway-life.js",
+      "line": 45,
+      "text": "keeps the time a driver has been held up and says when to sound the horn: first after honk.after seconds, then every honk.every while it lasts. */",
       "kind": "source-reference"
     },
     {
@@ -102225,8 +102231,8 @@
     "void-runner/account.js": "e1e4f69a5c91bf4baedf4d7febfee1794da635eced604aa710db1a3a547162a3",
     "void-runner/achievements.js": "5135c8857ba795e90b6151168c44eb1eb2a75b4a27a2a3536827b04aee4cb74f",
     "void-runner/ad-art.js": "95aa9edc5b00507726638fd58694cf0908e54011690a013bdeb3047f7ccd511b",
-    "void-runner/ad-screens-data.js": "58d2817be0a4e33ed12e50d62ac767821afab70735ff524f63894095e18e4cc2",
-    "void-runner/ad-screens.js": "8147c8c4b184e63e918d6f1c6534fed2db9b76797b5b83d6a5b1fe00de5b6179",
+    "void-runner/ad-screens-data.js": "5529b918f79a8ba465924948ab72df61e02a0c096ea8afb4ef1ef4d44976dd3c",
+    "void-runner/ad-screens.js": "32d8a32e787f8fa33519e2e0ea4f387fb1d0fba396bd8d6fe2704f8807fe25a8",
     "void-runner/admin-warflying.js": "b5f93995ff3f95e747e4957d6cd0b8a4d6037dcf847aea556f50260d55115a1b",
     "void-runner/anchorage.js": "d14cb16e54a7d807696eed2f4a1492168e66b62aff9fe46e121283caee54570c",
     "void-runner/anim-library.js": "3c8856db93b375570f00f37993ae04571ae0bdc93dfd66aa609e1b9beedbfa74",
@@ -102499,10 +102505,10 @@
     "void-runner/prologue-integration.js": "d15d03b08646e9ce734e2480dffb15b871a6ed9c7f25640ad4d4cd075243da83",
     "void-runner/quay-boarding-ramps.js": "820bd051cb61ccdebb24230754d8043b1d512180c330e4e3b54a2dd839d85f99",
     "void-runner/quay-coastal-rail.js": "dd04f0e659745048921a6f75bd662f52dd4854e188a309b84492ff7b68f23bc7",
-    "void-runner/quay-freight-art.js": "755df6121d468718bf4bcc00c89c992cdc1b1f446e7fd3bde357f137f0c7aadb",
+    "void-runner/quay-freight-art.js": "b9636e6307237cbb330d200719e65b8e01fbf62a3567e005820601420d138954",
     "void-runner/quay-freight-jobs.js": "297019c35fc852a3ae72b05dcdf4251f584fca08c13c3db9878649223d79dd1c",
     "void-runner/quay-freight-road.js": "9f4d14d98e82b8490b5dc865610bc0c782bb483e44e20dc42395649e4b8a6636",
-    "void-runner/quay-highway-life.js": "ea2f5c68c54be31f049884b7524948e1122c2165aac9988545e527475903f857",
+    "void-runner/quay-highway-life.js": "ad23c7fab4feea8a7ed631e693c0ce0b90347279ef605315aa04286f8bebc302",
     "void-runner/quay-location-maps.js": "4138b2601f6bafe8c97d8a0c86392fc8ee03ea7450e60d01775b139999dd014e",
     "void-runner/quay-north-farms.js": "962d72e1d5cffbb26c6aa804dad184f0f1421698970f12a74f63a4fdc68cbbe9",
     "void-runner/quay-rail-pa.js": "0423ec110c3563c4ea3140213249d1db0e96fdea21c1ebb379263771129fd1d1",
@@ -102510,7 +102516,7 @@
     "void-runner/quay-return-causeway.js": "03c0f00adb2f817e470fe815247f74ed89e2d74042dd8a7ed692c04670043caa",
     "void-runner/quay-solar-field.js": "f845a710c27b75813ce5ea27e1343f2bdf832019ecd7a513f7f8eb06d593ded3",
     "void-runner/quay-story-freight.js": "5f2e61c5a12d513dcc745e89900247ab4760fd3d8af9d3636fb8956aba4dff8d",
-    "void-runner/quay-west-highlands.js": "7c4972d40d256e867059f77da5db37278ac3f128aa3a0208d1df5fb9c8a3441b",
+    "void-runner/quay-west-highlands.js": "fbc51abe9ede2f26b7e2a194abc3e353f299aa5909aa527240f9b3caccdee751",
     "void-runner/radio.js": "a9d04c53cfb34748f9c30054ffdb28f02a5fb87114883c71149b691e0ff5c313",
     "void-runner/relay-radio.js": "99b016e1f7e382db82c9678523bd156468fee3e8934bf9f328571039902b3a1e",
     "void-runner/relay-screens.js": "64da1a6937cd486085d4d3297d3fbb9c32bb68bba1dc7ce34c3e6c079f3e6aff",

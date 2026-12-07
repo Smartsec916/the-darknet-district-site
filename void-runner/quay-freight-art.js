@@ -216,7 +216,9 @@
    box(steel,x+dx*.52,7.3,z+dz*.52,.18,1.6,.38,yaw);
    box(amber,x,6.55,z,.26,.58,.32,yaw);
   }
+  const portals=[];   // where the gates stand (the highway billboards keep clear of them)
   function portal(x,z,w,label,alongX){
+   portals.push({x,z});
    for(const n of [-1,1]){
     const px=x+(alongX?0:n*w/2),pz=z+(alongX?n*w/2:0);
     for(const end of [-1,1]){
@@ -284,9 +286,10 @@
   // how far the road is drawn past a checkpoint into the next stretch (the owner, 7 Dec 2026: "add the road ahead of the security vestibule"; it was 32 m, then black).
   // Drawing only: where a vehicle may drive (quay-freight-road.js bounds) and the crossing at the gate are unchanged.
   const VIEW=240;
-  const roadPaths=[];   // every stretch of road drawn here, for the traffic (quay-highway-life.js)
+  const roadPaths=[],adRoads=[];   // adRoads: the roads that get billboards (quay-highway-life.js adSpots)   // every stretch of road drawn here, for the traffic (quay-highway-life.js)
   function buildRoad(pts,branch){
-   if(pts.length&&branch!==A.highlands&&branch!==A.returning)roadPaths.push(pts);
+   if(pts.length&&branch!==A.returning)roadPaths.push(pts);
+   if(pts.length)adRoads.push({pts,outer:branch===A.highlands});
    const first=pts[0].s,last=pts.at(-1).s,at=branch?.at||A.road,outer=branch===A.highlands,returnRoad=branch===A.returning;
    // The old industrial shoreline runs below the viaduct. Gantry cranes and
    // tank farms give the unlit water a visible scale from the driver's seat.
@@ -489,7 +492,28 @@
   if(car)for(const side of [-1,1])for(let i=0;i<4;i++){const light=B.MeshBuilder.CreateBox('passing-tunnel-lamp',{width:.08,height:.22,depth:1.3},scene);light.material=amber;light.parent=world;light.position.set(side*2.9,1.9,0);tunnelLamps.push(light);}
   let lastX=Infinity,lastZ=Infinity;
   // trucks both ways on the causeway and far ships in the sky once the stars show (quay-highway-life.js, the owner 7 Dec 2026). Outdoors on the road only.
-  let highway=null;if(!indoor&&roadPaths.length)try{highway=root.VoidQuayHighwayLife?.build({B,scene,parent:world,paths:roadPaths,quality:root.VoidGraphics?.quality||'medium'})||null;}catch(e){console.warn('[freight] highway life',e);}
+  /* Low Quay's ads along the highway (the owner, 7 Dec 2026: "Add the Low Quay ads along the highway without their sound. Stagger them"): silent screens
+     (ad-screens.js quarter 'highway') on steel masts braced to the viaduct edge, staggered side to side (quay-highway-life.js adSpots). None near a gate,
+     a rail entrance or the Solar Panel Area's lots and paths. */
+  let billboards=null;
+  if(!indoor&&adRoads.length&&root.VoidAdScreens?.quay&&root.VoidQuayHighwayLife?.adSpots){
+   const H=root.VoidQuayHighwayLife,sites=A.railway.sites.filter(s=>s.sector===id).map(s=>({x:s.p.x+s.side*s.p.nx,z:s.p.z+s.side*s.p.nz}));
+   const spots=[];for(const road of adRoads)spots.push(...H.adSpots(road.pts,{clear:(x,z,s)=>!portals.some(p=>Math.hypot(p.x-x,p.z-z)<70)&&!sites.some(p=>Math.hypot(p.x-x,p.z-z)<90)&&
+    !(road.outer&&s>3700&&s<4340)&&!(farming&&s>=A.farms.arrival-40&&s<A.farms.arrival+320)}));
+   if(spots.length)try{
+    billboards=root.VoidAdScreens.quay({B,scene,parent:world,quality:root.VoidGraphics?.quality||'medium',quarter:'highway',places:spots.map(p=>({kind:'wall',at:[p.x,p.y,p.z],ry:p.ry,w:p.w}))});
+    for(const p of spots){const [fx,fz]=p.face,mx=p.x-fx*.55,mz=p.z-fz*.55,top=p.y+p.h*.3,base=-4.2;
+     box(steel,mx,(top+base)/2,mz,.42,top-base,.42);                                                            // the mast, behind the screen
+     const vx=mx-p.edge.x,vz=mz-p.edge.z,len=Math.hypot(vx,vz);
+     for(const y of [-1.25,-2.9])box(steel,(mx+p.edge.x)/2,y,(mz+p.edge.z)/2,.28,.32,len,Math.atan2(vx,vz));   // two braces back to the deck edge
+     box(dark,mx,p.y-p.h/2-.25,mz,1.1,.3,.9,p.ry);}                                                          // a service box under the screen
+   }catch(e){console.warn('[freight] highway billboards',e);}
+  }
+  root.VoidQuayFreightArt.billboards=billboards;   // the scene's billboards (tests, Dev Tools)
+  let lastAds=performance.now();
+  let highway=null;if(!indoor&&roadPaths.length)try{highway=root.VoidQuayHighwayLife?.build({B,scene,parent:world,paths:roadPaths,quality:root.VoidGraphics?.quality||'medium',
+   // the Solar Panel Area's truck lot: rigs sometimes stop there for a few minutes (quay-west-highlands.js truckBays)
+   stops:id===A.highlands.island?A.highlands.truckBays(root.VoidQuayHighwayLife.TRAFFIC.lane).map(b=>({id:b.id,park:b.park,points:b.path.map(p=>A.highlands.at(p.s,p.side))})):null})||null;}catch(e){console.warn('[freight] highway life',e);}
   const stairSite=car||rail||indoor?null:A.railway.sites.find(s=>s.sector===id)||null;   // walking onto its stairs goes down to the platforms
   const underpassLights=rail?root.VoidRailUnderpass.lighting(B,scene,world,[root.VoidRailUnderpass.remote],{transitionsOnly:true}):null;
   function tick(p){
@@ -503,13 +527,14 @@
    scan?.();
    underpassLights?.tick(typeof walker!=='undefined'?walker:null);
    highway?.tick(p,sky?sky.m.alpha:0);
+   if(billboards){const now=performance.now();billboards.tick(Math.min(.1,(now-lastAds)/1000));lastAds=now;}
    if(stairSite&&p&&typeof mode!=='undefined'&&mode==='walking')A.walkIntoRail?.(stairSite,p);
    if(car){const phase=performance.now()*.023;for(let i=0;i<tunnelLamps.length;i++)tunnelLamps[i].position.z=16-((phase+i*8)%32);return;}
    if(sky&&p){sky.sky.scaling.setAll((scene.activeCamera?.maxZ||2000)*.85);if(id===A.returning.west||id===A.returning.east)sky.m.alpha=A.returning.sky(A.returning.project(id,p.x,p.z)?.s??0);
     else if(id===A.highlands.sea)sky.m.alpha=A.highlands.approachSky(A.highlands.relative(p.x,p.z).s);
     else sky.m.alpha=A.starVisibility(A.metresAt(p.x,p.z));}
    if(indoor||!p||Math.hypot(p.x-lastX,p.z-lastZ)<5)return;lastX=p.x;lastZ=p.z;const distance=b=>(b.x-p.x)**2+(b.z-p.z)**2;const nearest=bulbs.slice().sort((a,b)=>distance(a)-distance(b));pools.forEach((l,i)=>{if(nearest[i])l.position.copyFrom(nearest[i]);});}
-  return {trailer,tick,fishing,highway,dispose(){scene.imageProcessingConfiguration.exposure=prev.exposure;highway?.dispose();if(homeDoors){homeDoors.dispose();if(hq.apartmentDoors===homeDoors)hq.apartmentDoors=null;}underpassLights?.dispose();sky?.sky.dispose();for(const [l,intensity] of borrowed)l.intensity=intensity;for(const light of pools)light.dispose();world.dispose();fill.dispose();for(const m of materials)m.dispose();for(const t of textures)t.dispose();scene.clearColor=prev.clear;scene.fogMode=prev.fog;scene.fogColor=prev.color;scene.fogDensity=prev.density;}};
+  return {trailer,tick,fishing,highway,billboards,dispose(){scene.imageProcessingConfiguration.exposure=prev.exposure;highway?.dispose();billboards?.dispose();if(homeDoors){homeDoors.dispose();if(hq.apartmentDoors===homeDoors)hq.apartmentDoors=null;}underpassLights?.dispose();sky?.sky.dispose();for(const [l,intensity] of borrowed)l.intensity=intensity;for(const light of pools)light.dispose();world.dispose();fill.dispose();for(const m of materials)m.dispose();for(const t of textures)t.dispose();scene.clearColor=prev.clear;scene.fogMode=prev.fog;scene.fogColor=prev.color;scene.fogDensity=prev.density;}};
  }
  root.VoidQuayFreightArt={build};
 })(globalThis);
