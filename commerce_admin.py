@@ -5,7 +5,6 @@ import uuid
 from urllib.parse import urlparse
 
 from flask import g, jsonify, request, send_file
-from firebase_admin import storage
 from io import BytesIO
 
 from commerce_api import (api, body, catalog, collection, connection, order_ref, public_order,
@@ -13,6 +12,7 @@ from commerce_api import (api, body, catalog, collection, connection, order_ref,
 
 
 def bucket():
+    from firebase_admin import storage
     connection()
     name = os.getenv('COMMERCE_PRIVATE_BUCKET')
     if not name:

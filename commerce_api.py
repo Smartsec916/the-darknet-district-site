@@ -10,7 +10,6 @@ from pathlib import Path
 
 from flask import Blueprint, current_app, g, jsonify, request, send_file
 from google.api_core.exceptions import AlreadyExists
-from firebase_admin import firestore
 
 import identity_api
 import commerce_providers as providers
@@ -84,6 +83,7 @@ def body():
 
 
 def transaction(ref, change):
+    from firebase_admin import firestore
     @firestore.transactional
     def run(tx):
         current = ref.get(transaction=tx).to_dict() or {}
@@ -352,8 +352,8 @@ def download(oid, pid):
     line = next((l for l in order['lines'] if l['product'] == pid and l['kind'] == 'digital'), None)
     if not line or not line.get('object'):
         raise CommerceError('Unknown download.', 404)
-    from firebase_admin import storage
-    blob = storage.bucket(os.environ['COMMERCE_PRIVATE_BUCKET'], app=g.commerce_app).blob(line['object'])
+    from commerce_admin import bucket
+    blob = bucket().blob(line['object'])
     return send_file(io.BytesIO(blob.download_as_bytes()), as_attachment=True,
                      download_name=line['object'].rsplit('/', 1)[-1], mimetype='application/octet-stream')
 

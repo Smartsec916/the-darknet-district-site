@@ -277,7 +277,7 @@ class CommerceTest(unittest.TestCase):
             return self.claims
         storage = Mock()
         storage.blob.return_value.download_as_bytes.return_value=b'private fixture file'
-        with patch.object(shop,'user',side_effect=buyer),patch('firebase_admin.storage.bucket',return_value=storage):
+        with patch.object(shop,'user',side_effect=buyer),patch.object(admin,'bucket',return_value=storage):
             res=self.client.get('/api/commerce/orders/'+ref.id+'/download/admin-blackbook')
             self.assertEqual(res.status_code,200)
             self.assertEqual(res.data,b'private fixture file')
