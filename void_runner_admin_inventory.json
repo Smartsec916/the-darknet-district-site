@@ -78253,7 +78253,7 @@
       "spawn"
     ]
   },
-  "revision": "0e0a0d4a72b4611a",
+  "revision": "ff9331a8b4b232c7",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -92723,7 +92723,7 @@
     },
     {
       "source": "void-runner/consumable-spec.js",
-      "line": 133,
+      "line": 142,
       "text": "\"audioWhispers\": {\"group\": \"audio\", \"label\": \"Whispers and imagined voices\", \"help\": \"Soft synthetic murmurs round the head. They are made up by the game, are clearly not speech from other players, and are never mixed into voice chat.\", \"params\": {",
       "kind": "source-reference"
     },
@@ -102283,14 +102283,14 @@
     "void-runner/comms.js": "cbef139730e1769ad261ab1273b20ea9fde19d619004027543ef8f2c9145ee15",
     "void-runner/companion-mobile.js": "ad56e714d984c859b791e9e5431f7c42934037d0b706b46a4804e3357efddd82",
     "void-runner/companion-theme.js": "3237d0f36355066ffc90cfe6a3fedb563dab1d275519320d012a062e815e415e",
-    "void-runner/consumable-audio.js": "66358e00c45b65311408bb04711abdf9890e3176168f787fb1fb57d07b9fa30a",
+    "void-runner/consumable-audio.js": "7193006d663f02c67e702959837ffb4f6f92a798a94a545d8e5652739aa0890b",
     "void-runner/consumable-curves.js": "653a4335bc326941f891047817c6c5f30b3f4579c0feee60cfe26c37a96878dc",
     "void-runner/consumable-dashboard.js": "60dfc3121ee67516863c8fce653259b7ab56f6b82dcd36285f861abba6cbfb72",
     "void-runner/consumable-gameplay.js": "5774d999aca64438763677d2956a1aa8943fde8e62bb4feebf7f64ea3548105b",
-    "void-runner/consumable-renderer.js": "460a50cae298c45a0a751bd0912e4b359f6585077b72bd7cae36988a138ad2fe",
-    "void-runner/consumable-spec.js": "133d228eddd0a2fe3f873e22c245f6b958dba477d3c33bb59c0449235ab5c306",
-    "void-runner/consumable-studio.js": "6a2e0b66eb6c2e50b656574b10a4c7e72233d0108ba27812d5e2f4cfe834d1a0",
-    "void-runner/consumables.js": "9c52b297e398119cbd489e545c5a76ff868bb2c92fb64358f1605891f6b13463",
+    "void-runner/consumable-renderer.js": "c55189a6128ace433a7f1561e5f798a0e9ff61c56f320ddcb9311103fead3a6a",
+    "void-runner/consumable-spec.js": "265c75339037f8124adb2709dbebfe288e6ed564821a15c1f58b09d3523b195b",
+    "void-runner/consumable-studio.js": "9eeee8a73c37c745830ed427104dbb6f52154a1985962056e57f177ffb981a17",
+    "void-runner/consumables.js": "41b9ad3e26573199901627ad1c44050ded8608f6b99a6f56160330af22bdfb6a",
     "void-runner/content.js": "f0a387c90a7359a9f9571dc31f8fac19c26c74f8108380e854a06b1804d7f9dd",
     "void-runner/conversation-history.js": "81244b2e623ec0aa9a0bad40fb6d5705c264b61f790bff8dc5391885f8ccccba",
     "void-runner/conversation-ui.js": "db91055b789400c8bad4d811b5e78d836bdada59152d7106155ffd3328b7356d",
