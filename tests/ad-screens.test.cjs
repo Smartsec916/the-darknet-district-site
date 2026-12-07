@@ -133,3 +133,11 @@ test('every street ad line has an ElevenLabs recording in its category voice (6 
  for(const l of D.spokenLines(relay).filter(l=>done.includes(l.cat))){assert.ok(/-ad$/.test(l.speaker),'category voice: '+l.speaker);assert.ok(have.has(l.speaker+'|'+l.text),'recorded: '+l.text);}
  for(const l of Object.values(extra.lines).filter(l=>/-ad$/.test(l.speaker)||/^news-(cargo|coffee|door)/.test(l.speaker)))assert.ok(fs.existsSync(path.join(__dirname,'..','void-runner','assets','audio','voice',l.file)),'file: '+l.file);
 });
+
+test('voices carry farther and a second board can join while walking past a board (the owner, 7 Dec 2026)',()=>{
+ const src=require('fs').readFileSync(__dirname+'/../void-runner/ad-screens.js','utf8');
+ const r=/const VOICE_RANGE=\{wall:(\d+),kiosk:(\d+),mount:(\d+),panel:(\d+)\}/.exec(src);assert.ok(r);const [w,k,m,p]=r.slice(1).map(Number);
+ assert.ok(w>38&&k>20&&m>20&&p>12,'every kind of board carries farther than before');
+ assert.match(src,/secondOn&&\(!nearOne\|\|walkT>=WALK_ON\)/,'walking near a board does not silence the second voice');
+ assert.match(src,/if\(f\.allow&&!was\)wake\(f\)/,'a board that may now be heard speaks its line at once');
+});

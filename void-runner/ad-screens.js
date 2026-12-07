@@ -312,7 +312,8 @@
   transport:['square',[311,0,.14],[311,.2,.26]],tech:['square',[1200,0,.04],[700,.06,.04],[1500,.12,.05]],government:['sine',[330,0,.42],[247,.4,.6]],shipgear:['sine',[1320,0,.6]],police:['square',[660,0,.16],[495,.16,.16],[660,.32,.16]],
   district:['sawtooth',[82,0,.4]],warflying:['sawtooth',[392,0,.1],[523,.1,.1],[659,.2,.1],[784,.3,.3]],cyber:['triangle',[990,0,.07],[1480,.07,.2]],news:['triangle',[740,0,.07],[740,.11,.07],[740,.22,.07],[988,.33,.3]],board:['sawtooth',[523,0,.09],[523,.11,.09],[784,.22,.35]],
   hardwired:['sawtooth',[55,0,.28,41],[110,.06,.18],[165,.24,.3]],plugplay:['sine',[659,0,.12],[880,.1,.12],[1175,.2,.12],[1568,.3,.34]]};
- const VOICE_RANGE={wall:38,kiosk:20,mount:20,panel:12},HUM_RANGE={wall:16,kiosk:8,mount:8,panel:5};
+ // how far (metres) each kind of board's voice carries (the owner, 7 Dec 2026: "make each screens sound go a little farther"; was wall 38, kiosk/mount 20, panel 12)
+ const VOICE_RANGE={wall:52,kiosk:27,mount:27,panel:16},HUM_RANGE={wall:16,kiosk:8,mount:8,panel:5};
  /* THE VOICES (the owner, 6 Dec 2026): out on the street one board is always heard, sometimes two, quieter the further away. voices[0] and voices[1] are two
  channels; a channel's .feed is the feed talking on it. VOICE_FLOOR is the level of the nearest board however far (nothing is silent while you are out in the city,
  only checkpoints, menus, conversations, the radio's Relay and the NULL nightclub keep the street quiet, as the owner set before). */
@@ -382,6 +383,9 @@
  }
  // Cutting a voice off: the line stays up for the rest of its reading time.
  function stopClip(f){if(f.clip){const c=f.clip;f.clip=null;try{c.stop();}catch{}if(f.chan){if(f.chan.feed===f)f.chan.feed=null;f.chan=null;}f.dur=Math.max(f.lineT+D.TIMING.gap,f.slide?.lines[f.i]?.hold||0);}}
+ // A board that may now be heard and is showing a line without its voice starts that line again, spoken, instead of waiting it out in silence
+ // (a board that becomes the second voice as you walk past used to stay silent for the rest of its line, often until you had walked on).
+ function wake(f){if(f.clip||!f.slide||f.slide.kind==='board'||f.i<0)return;const line=f.slide.lines[f.i];if(line&&line.say&&!f.said&&f.lineT<f.dur){f.i--;f.lineT=f.dur;}}
  function nextLine(f,speak){
   stopClip(f);f.i++;if(!f.slide||f.i>=f.slide.lines.length){nextSlide(f);if(!f.slide){f.dur=5;f.lineT=0;return;}f.i=0;}
   const line=f.slide.lines[f.i];f.lineT=0;f.dur=line.hold;f.said=false;
@@ -444,8 +448,10 @@
     const rank=[...bests.values()].sort((a,b)=>b.heard-a.heard||a.dist-b.dist),V=audio.voices;
     lead=loud>0&&rank[0]?rank[0]:null;const nearOne=!!lead&&lead.dist<NEAR_M&&lead.level>0;
     if(walkT>=WALK_ON)secondOn=true;else if(stillT>=WALK_OFF)secondOn=false;
-    const second=loud>0&&secondOn&&!nearOne&&rank[1]?rank[1]:null;lastRank=rank.length;lastSecond=second;
-    for(const f of feeds.values())f.allow=lead&&lead.feed===f?[V[0],V[1]]:second&&second.feed===f?[V[1],V[0]]:null;
+    // (the owner, 7 Dec 2026: "it seems you can only hear one at a time") walking past a board no longer silences the second voice: right next to one
+    // and standing still you hear only that one; while you walk you hear two, even as you pass close by a board
+    const second=loud>0&&secondOn&&(!nearOne||walkT>=WALK_ON)&&rank[1]?rank[1]:null;lastRank=rank.length;lastSecond=second;
+    for(const f of feeds.values()){const was=f.allow;f.allow=lead&&lead.feed===f?[V[0],V[1]]:second&&second.feed===f?[V[1],V[0]]:null;if(f.allow&&!was)wake(f);}
     if(au){
      // a channel's level follows the board talking on it (or the leader while it is between lines): nearer is louder
      V.forEach((v,i)=>{const sp=v.feed?bests.get(v.feed):i===0?lead:null,off=i===1&&!(second&&(!v.feed||second.feed===v.feed)),target=sp&&loud>0&&!off?Math.min(1,sp.heard*1.5)*loud*(v.feed?.slide?.gain??1):0;v.level=target;v.gain.gain.setTargetAtTime(target,au.ctx.currentTime,.12);if(sp){v.x=sp.x;v.z=sp.z;v.panTo=sp.pan;if(v.pan)v.pan.pan.setTargetAtTime(sp.pan,au.ctx.currentTime,.1);}});

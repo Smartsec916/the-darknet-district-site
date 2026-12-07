@@ -144,7 +144,7 @@ The owner: the advertisement boards "should have different scrolling text and vo
 The owner: all ads "play in rotation, something randomized. But no two screens near the other will play the same one at the same time. In NeoChinatown and [Tessaly] System I always want one to be heard, sometimes two. The sound level will be lower based on how close the player is."
 - **Random rotation:** each board's order is re-shuffled every round (`f.salt` in `createFeed`/`nextSlide`) and each board starts at a random place. The shuffle still spreads categories evenly.
 - **No same ad twice at once:** when a board picks its next ad it steps past any ad or news report another board in the street is showing right now (`f.peers`). The leaderboard slot may repeat.
-- **Voices:** two channels (`audio.voices`). The nearest board talks; (7 Dec 2026, owner) one board is always heard; within `NEAR_M` (6 m) of one, only that board; once you walk (`WALK_MPS`, for `WALK_ON` s) the next nearest joins it, and it leaves `WALK_OFF` s after you stop. A channel's loudness follows the board's distance; beyond range it stays at `VOICE_FLOOR` (.06), so one board is always faintly heard out on the street. Each ad has its reader's own voice, so the two voices differ.
+- **Voices:** two channels (`audio.voices`). The nearest board talks; (7 Dec 2026, owner) one board is always heard; within `NEAR_M` (6 m) of one and standing still, only that board; once you walk (`WALK_MPS`, for `WALK_ON` s) the next nearest joins it, and it leaves `WALK_OFF` s after you stop. A channel's loudness follows the board's distance; beyond range it stays at `VOICE_FLOOR` (.06), so one board is always faintly heard out on the street. Each ad has its reader's own voice, so the two voices differ.
 - **Still quiet (unchanged, owner's earlier rule):** checkpoint lanes, indoors, conversations, menus, the radio's Relay speaking. `loudness()` only allows NeoChinatown streets and alleys today; the Quays and other Tessaly System places need this one function widened when their screens exist.
 - Tuning: `VOICE_FLOOR`, `NEAR_M`, `WALK_MPS`, `WALK_ON`, `WALK_OFF` at the top of the sound section of `ad-screens.js`.
 
@@ -193,3 +193,10 @@ Clips: `void-runner/assets/audio/voice/extra/club-<ad id>.ogg` (36 files, 1.2 MB
 **Sound.** Same two-channel rules as NeoChinatown; `loudness()` now also allows Low Quay's city (`low-quay-city`) and High Quay (`high-quay-tech`). Screens fall silent in conversations (`VoidConversationUI.isOpen`), mission speech and Relay broadcasts, and drop to 35 % while voice chat is active. The quays' posters are lit 25 % brighter than NeoChinatown's because the streets are darker.
 
 **Restrictions added (source):** club ads only in Low Quay and High Quay; no screens on dancer passages; posters only show their own club's dancers (all three are the owner's 7 Dec 2026 briefs). **Kept:** no ads near the Zen Zephyr Temple; WarFlying ads on every screen; no two nearby screens show the same ad.
+
+## 7 Dec 2026 (later): two voices while walking, and voices carry farther
+The owner: "It seems you can only hear one at a time and can you make each screens sound go a little farther."
+- **Farther:** `VOICE_RANGE` is now wall 52 m, kiosk and street-level mount 27 m, panel 16 m (was 38 / 20 / 20 / 12). The fall-off curve is unchanged, so every board is louder at any given distance and is heard from further away.
+- **Two at once while walking:** two things kept the second voice silent.
+  - Passing within `NEAR_M` (6 m) of any board shut it off, and on a street lined with boards that is nearly all the time. Now the "only the board you are right next to" rule applies only when you stand still.
+  - A board that became the second voice had to finish showing its current line silently before it could speak, often 5 to 20 seconds, by which time you had walked on. Now it starts that line again, spoken (`wake()` in `ad-screens.js`).
