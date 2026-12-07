@@ -544,6 +544,12 @@
    }catch{return cancel();}finally{sourceDriving=false;}
   }
   // A committed settlement owns its bounded recovery evidence until clearance or expiry.
+  // Passive exact-token observation. Do not prune or mutate while a
+  // controller callback is running; null means its state is indeterminate.
+  function actorSourceClaimTracked(token){
+   if(!token||sourceDriving||sourceChecking)return null;
+   return [actorClaim,actorSeal?.claim,actorSourceEvidence?.claim,actorSourceReservation?.claim].some(c=>c?.token===token);
+  }
   function actorSourceSettlementPending(token){return !!token&&actorSourceReservation?.claim.token===token&&!!actorSourceReservation.settlement;}
   function releaseActorGateClaim(token){
    if(!token)return false;if(actorSourceReservation?.claim.token===token){if(sourceChecking||actorSourceSettlementPending(token))return false;actorSourceReservation=null;return true;}if(actorSourceEvidence?.claim.token===token){actorSourceEvidence=null;return true;}
@@ -740,7 +746,7 @@
    if(!armed||!Q.atCentre(lane,w))return false;
    return go();
   }
-  return {go,ride,arrive,tick,deferExchange,observeActorGate,claimActorGate,refreshActorGateClaim,requestActorGateEntry,actorEntryStep,advanceActorSource,actorScanPreflight,beginActorSourceSeal,beginActorSourceScan,get actorSourceSealState(){return actorSeal?.phase||'IDLE';},releaseActorGateClaim,peekActorSourceEvidence,takeActorSourceEvidence,reserveActorSourceEvidence,actorSourceReservationCurrent,beginActorSourceSettlement,settleActorSourceRecovery,actorSourceSettlementPending,actorGatePinned,actorRetreatStep,STATES,get busy(){return busy;},get state(){return phase;},get armed(){return armed;},get lane(){return lastLane;},get lastSwapMs(){return lastSwapMs;},get history(){return history.slice();}};
+  return {go,ride,arrive,tick,deferExchange,observeActorGate,claimActorGate,refreshActorGateClaim,requestActorGateEntry,actorEntryStep,advanceActorSource,actorScanPreflight,beginActorSourceSeal,beginActorSourceScan,get actorSourceSealState(){return actorSeal?.phase||'IDLE';},releaseActorGateClaim,peekActorSourceEvidence,takeActorSourceEvidence,reserveActorSourceEvidence,actorSourceReservationCurrent,beginActorSourceSettlement,settleActorSourceRecovery,actorSourceClaimTracked,actorSourceSettlementPending,actorGatePinned,actorRetreatStep,STATES,get busy(){return busy;},get state(){return phase;},get armed(){return armed;},get lane(){return lastLane;},get lastSwapMs(){return lastSwapMs;},get history(){return history.slice();}};
  }
  /* Which quarter an entry to the street lands in: the one asked for, else the one the spawn point stands in, else the one the save remembers (the Port when
     it remembers none: that is where the street has always put a player with no position). */

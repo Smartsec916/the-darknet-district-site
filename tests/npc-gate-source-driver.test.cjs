@@ -287,3 +287,13 @@ test('ordinary cancellation cannot discard a committed pending checkpoint settle
  assert.equal(f.coordinator.cancel(f.token),true);
  assert.equal(f.log.some(x=>['exchange','save'].includes(x[0])),false);
 });
+
+test('passive claim tracking follows the exact token across source entry, scan and evidence',()=>{
+ const f=fixture();assert.equal(f.ctl.actorSourceClaimTracked(f.token),true);assert.equal(f.ctl.actorSourceClaimTracked({}),false);
+ assert.equal(f.ctl.actorSourceClaimTracked(null),null);
+ f.hook(()=>assert.equal(f.ctl.actorSourceClaimTracked(f.token),null));
+ f.step();f.hook(()=>{});f.setOpen(.9);f.walk();f.setOpen(0);f.ctl.tick();
+ assert.equal(f.step().phase,'scanning');assert.equal(f.ctl.actorSourceClaimTracked(f.token),true);
+ f.advance(T.SCAN_MS);f.ctl.tick();assert.ok(f.seen[0]);assert.equal(f.ctl.actorSourceClaimTracked(f.token),true);
+ assert.equal(f.ctl.releaseActorGateClaim(f.token),true);assert.equal(f.ctl.actorSourceClaimTracked(f.token),false);
+});

@@ -297,7 +297,21 @@
     return current()&&settlementCurrent(exact)===true&&current()&&settlementCurrent(exact)===true&&current();
    }catch{return false;}finally{checking=false;}
   }
-  return Object.freeze({claim,actorHandoffContext,actorEntryAllowed,actorScanAllowed,sourceLeaseFor,onActorSourceScanComplete,reservedEvidence,actorRetiredSettlementAllowed,
+  // A controller may revoke a pre-scan lease itself (mission priority,
+  // timeout or lost physical identity). Only exact, confirmed absence permits
+  // dropping this coordinator record; reserved evidence needs explicit recovery.
+  function reconcileAbandonedClaim(){
+   const r=active;
+   if(claiming||checking||!r?.token||r.evidence)return false;
+   checking=true;
+   try{
+    if(getTransit()!==r.transit||typeof r.transit.actorSourceClaimTracked!=='function'||
+       r.transit.actorSourceClaimTracked(r.token)!==false||active!==r||getTransit()!==r.transit||
+       r.transit.actorSourceClaimTracked(r.token)!==false||active!==r||getTransit()!==r.transit)return false;
+    active=null;return true;
+   }catch{return false;}finally{checking=false;}
+  }
+  return Object.freeze({claim,actorHandoffContext,actorEntryAllowed,actorScanAllowed,sourceLeaseFor,onActorSourceScanComplete,reservedEvidence,actorRetiredSettlementAllowed,reconcileAbandonedClaim,
    cancel(token){
     const r=active;
     if(claiming||checking||!r||!token||r.token!==token)return false;
@@ -369,6 +383,15 @@
     checking=true;
     try{return ledger.releaseDisposedInitial?.(owner)===true;}
     catch{return false;}finally{checking=false;}
+   },
+   reconcileAbandonedClaim(){
+    const r=active;
+    if(checking||claiming||!r?.token||r.evidence)return false;
+    checking=true;
+    try{
+     if(coordinator.reconcileAbandonedClaim()!==true||active!==r)return false;
+     active=null;return true;
+    }finally{checking=false;}
    },
    cancel(token){if(checking||claiming||!active||active.token!==token)return false;
     if(coordinator.cancel(token)!==true)return false;active=null;return true;}});

@@ -17,7 +17,7 @@ function fixture({retiredPolicy=false}={}){
  const frame={actor:'iris',identity,controller,quarter:'source',session,user:'account'};
  const proof=()=>Object.freeze({actor:'iris',sourceIdentity:identity,sourceController:controller,sourceLease:token,lane:'lane',from:'source',to:'destination',
   sourceScope:coordinator.actorHandoffContext(context)});
- return {owner,candidate,coordinator,token,other,context,frame,proof,setCurrent:v=>current=v,setEntry:v=>entry=v,setScan:v=>scan=v,setReserve:v=>reserve=v,setHook:v=>hook=v,setRetired:v=>retired=v,setVerifyHook:v=>verifyHook=v,authorize:p=>expected=Object.freeze({proof:p,receipt:{},result:Object.freeze({status:'committed',retirement:{},owner:Object.freeze({...owner,leg:1,quarter:'destination',identity:{},controller:{}})})}),get releases(){return releaseCount;}};
+ return {owner,candidate,coordinator,token,other,context,frame,proof,transit,setCurrent:v=>current=v,setEntry:v=>entry=v,setScan:v=>scan=v,setReserve:v=>reserve=v,setHook:v=>hook=v,setRetired:v=>retired=v,setVerifyHook:v=>verifyHook=v,authorize:p=>expected=Object.freeze({proof:p,receipt:{},result:Object.freeze({status:'committed',retirement:{},owner:Object.freeze({...owner,leg:1,quarter:'destination',identity:{},controller:{}})})}),get releases(){return releaseCount;}};
 }
 test('trusted lease is issued only for the exact current actor and mount',()=>{const f=fixture(),c=f.coordinator;
  assert.equal(c.claim(f.owner,Object.freeze({...f.candidate,identity:{}})),null);
@@ -77,4 +77,21 @@ test('retired verification denies reentrant release and fails closed on exceptio
  assert.equal(c.actorRetiredSettlementAllowed(a),true);assert.equal(f.releases,0);
  f.setVerifyHook(()=>{throw Error('scope lost');});assert.equal(c.actorRetiredSettlementAllowed(a),false);
  assert.equal(c.cancel(f.token),true);
+});
+
+test('abandoned pre-scan reconciliation requires two exact negative controller observations',()=>{
+ const f=fixture(),c=f.coordinator;assert.equal(c.claim(f.owner,f.candidate),f.token);
+ assert.equal(c.reconcileAbandonedClaim(),false);
+ let calls=0;f.transit.actorSourceClaimTracked=t=>{assert.equal(t,f.token);return calls++===0?false:true;};
+ assert.equal(c.reconcileAbandonedClaim(),false);assert.equal(f.releases,0);
+ f.transit.actorSourceClaimTracked=t=>{assert.equal(t,f.token);assert.equal(c.cancel(t),false);return false;};
+ assert.equal(c.reconcileAbandonedClaim(),true);assert.equal(f.releases,0);
+ assert.equal(c.sourceLeaseFor(f.frame),null);assert.equal(c.claim(f.owner,f.candidate),f.token);
+});
+test('abandoned reconciliation retains reserved evidence and denies indeterminate controller state',()=>{
+ const f=fixture(),c=f.coordinator;c.claim(f.owner,f.candidate);
+ for(const v of [true,null,undefined]){f.transit.actorSourceClaimTracked=()=>v;assert.equal(c.reconcileAbandonedClaim(),false);}
+ f.transit.actorSourceClaimTracked=()=>{throw Error('unavailable');};assert.equal(c.reconcileAbandonedClaim(),false);
+ const p=f.proof();assert.equal(c.onActorSourceScanComplete(p),true);
+ f.transit.actorSourceClaimTracked=()=>false;assert.equal(c.reconcileAbandonedClaim(),false);assert.equal(c.reservedEvidence(),p);
 });

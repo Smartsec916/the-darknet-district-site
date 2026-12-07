@@ -558,7 +558,12 @@
     g.quarter===where.quarter&&n.getScene?.()===scene&&n.isEnabled?.()===true&&n.isDisposed?.()===false;
    const current=()=>same()&&gatePinned(p)&&same();
    let token=null,result=null;
-   const cancel=()=>{if(token&&result?.identity===n)try{T.releaseActorGateClaim(token);}catch{}return false;};
+   // The mounted ownership driver must release its own coordinator record.
+   // A refused cancellation (for example committed settlement) is final.
+   const cancel=()=>{if(token&&result?.identity===n)try{
+    if(typeof sourceOwnership.cancel==='function')sourceOwnership.cancel(token);
+    else T.releaseActorGateClaim(token);
+   }catch{}return false;};
    mountedGateStepping=true;
    try{
     if(!current())return false;
@@ -693,7 +698,7 @@
      if(has(c.model)){away.delete(id);arrive(id,c,P);}else ask(c.model);}}
    if(L&&Array.isArray(L.interactions))for(const [id,p] of people){const it=itemFor(id,p.c),k=L.interactions.indexOf(it),want=p.node.isEnabled()&&!p.going&&!sourceSuppressed(id)&&!gatePinned(p);if(want&&k<0)L.interactions.push(it);else if(!want&&k>=0)L.interactions.splice(k,1);}
    nameCards();}
-  function tick(dt){if(disposed)return;clock+=dt;if((scan-=dt)<=0){scan=.25;try{sync();cleanupGateSources();}catch(e){try{console.warn('[VOID//RUNNER made givers]',e);}catch{}}}const cam=scene.activeCamera?.globalPosition||null;for(const p of people.values())if(!sourceSuppressed(p.id))try{step(p,dt,cam);}catch{}}
+  function tick(dt){if(disposed)return;clock+=dt;if((scan-=dt)<=0){scan=.25;try{ownedDriver?.reconcileAbandonedClaim?.();sync();cleanupGateSources();}catch(e){try{console.warn('[VOID//RUNNER made givers]',e);}catch{}}}const cam=scene.activeCamera?.globalPosition||null;for(const p of people.values())if(!sourceSuppressed(p.id))try{step(p,dt,cam);}catch{}}
   // Explicitly injected ledger enables construction, never automatic travel.
   // A future scheduler must register ownership and call claimGateDeparture.
   const ownedDriver=sourceOwnership===null&&sourceLedger&&where.scene==='street'

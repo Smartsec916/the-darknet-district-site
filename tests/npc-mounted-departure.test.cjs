@@ -182,13 +182,14 @@ function ownedSourceFixture(){
  const f=fixture(),q=f.candidate(),{createOwnershipLedger,createMountedSourceOwnership}=require('../void-runner/ncz-npc-ownership.js');
  const ledger=createOwnershipLedger(),transit=f.root.VoidGateTransit,token={},ticket={},receipt={};
  const owner=ledger.register({account:'pilot',session:f.session,actor:f.id,generation:1,leg:0,quarter:q.from,identity:f.node,controller:f.root.VoidBabylon.district.gates});
- let scope=true,held=null,pending=false,closed=false,promoted=null,breakArrival=false;
+ let scope=true,held=null,pending=false,closed=false,promoted=null,breakArrival=false,tracked=true;
  const driver=createMountedSourceOwnership({ledger,getTransit:()=>transit,scopeCurrent:()=>scope&&f.user.uid==='pilot'&&f.state.session===f.session});
  const request={actor:f.id,identity:f.node,sourceController:owner.controller,sourceLease:token,lane:q.lane,from:q.from,to:q.to};
  transit.claimActorGate=()=>driver.actorHandoffContext(request)?token:null;
  transit.reserveActorSourceEvidence=(t,p)=>t===token&&!held?(held=p):null;
  transit.actorSourceReservationCurrent=(t,p)=>t===token&&held===p;
  transit.actorSourceSettlementPending=t=>t===token&&pending;
+ transit.actorSourceClaimTracked=t=>t===token?tracked:false;
  transit.releaseActorGateClaim=t=>{if(t!==token)return false;held=null;return true;};
  const proof=()=>Object.freeze({actor:f.id,sourceIdentity:f.node,sourceController:owner.controller,sourceLease:token,lane:q.lane,from:q.from,to:q.to,sourceScope:driver.actorHandoffContext(request)});
  const frame={actor:f.id,identity:f.node,controller:owner.controller,quarter:q.from,session:f.session,user:'pilot'};
@@ -203,7 +204,7 @@ function ownedSourceFixture(){
   assert.equal(t,ticket);assert.equal(closed,true);assert.equal(driver.canRestore({...retireScope(promoted),sourceOwner:o}),true);
   f.state.shown=true;f.people.set(f.id,f.p);f.retired.delete(f.id);return true;
  }};
- return {f,q,driver,ledger,owner,token,receipt,proof,frame,request,mount,identity,actors,retireScope,setScope:v=>scope=v,setPending:v=>pending=v,breakArrival:()=>breakArrival=true,
+ return {f,q,driver,ledger,owner,token,receipt,proof,frame,request,mount,identity,actors,retireScope,setScope:v=>scope=v,setPending:v=>pending=v,setTracked:v=>tracked=v,breakArrival:()=>breakArrival=true,
   transfer:p=>ledger.transferAndRetire(owner,{proof:p,receipt,source:transit,mount,destinationIdentity:identity,sourceActors:actors})};
 }
 test('mounted ownership driver requires exact ledger ownership and keeps a complete dynamic gate policy',()=>{
@@ -319,4 +320,19 @@ test('disposed initial release fails closed on lookalike, noninitial, or reentra
  assert.equal(ledger.releaseDisposedInitial(row),true);assert.equal(checked,true);
  const next=ledger.register({...data,leg:1,identity:{isDisposed:()=>true}});
  assert.equal(ledger.releaseDisposedInitial(next),false);assert.equal(ledger.read('pilot','walker'),next);
+});
+
+test('mounted driver reconciles a revoked pre-scan claim without releasing ownership or another controller token',()=>{
+ const x=ownedSourceFixture(),d=x.driver;assert.equal(d.claim(x.owner,x.q),x.token);
+ assert.equal(d.reconcileAbandonedClaim(),false);
+ x.setTracked(null);assert.equal(d.reconcileAbandonedClaim(),false);
+ x.setTracked(false);assert.equal(d.reconcileAbandonedClaim(),true);
+ assert.equal(d.sourceLeaseFor(x.frame),null);assert.equal(x.ledger.read('pilot',x.f.id),x.owner);
+ x.setTracked(true);assert.equal(d.claim(x.owner,x.q),x.token);
+});
+test('mounted reconciliation retains reserved evidence even when transit loses its record',()=>{
+ const x=ownedSourceFixture(),d=x.driver;assert.equal(d.claim(x.owner,x.q),x.token);
+ const p=x.proof();assert.equal(d.onActorSourceScanComplete(p),true);
+ x.setTracked(false);assert.equal(d.reconcileAbandonedClaim(),false);
+ assert.equal(d.reservedEvidence(),p);assert.equal(d.claim(x.owner,x.q),null);
 });
