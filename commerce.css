@@ -1,0 +1,15 @@
+.direct-toolbar{display:flex;align-items:center;justify-content:center;gap:.7rem;flex-wrap:wrap;margin:1rem 0}
+.direct-toolbar p:empty,.direct-dialog p:empty{display:none}
+.direct-card{color:var(--store-text);text-align:left}
+.direct-card img{display:block;width:100%;height:240px;object-fit:contain}
+.direct-card h3{font:700 22px/1.35 "Courier New",monospace}
+.direct-card p{color:var(--store-muted);font-size:15px;line-height:1.65;white-space:pre-line}
+.direct-card select,.direct-dialog input,.direct-dialog select{min-height:44px;background:#101824;color:#f1f4ff;border:1px solid #72859b;padding:.5rem;max-width:100%}
+.direct-card button,.direct-toolbar button,.direct-dialog button,#blackbook-buy button{color:var(--store-ink,#071a13);background:var(--store-purchase,#86efb4);font:700 1rem "Courier New",monospace;padding:.7rem 1rem;border:0;min-height:44px;cursor:pointer;margin:.25rem}
+.direct-dialog{color:#f1f4ff;background:#101824;border:1px solid #86efb4;width:min(90vw,620px);max-height:85vh;overflow:auto;font:1rem/1.5 "Courier New",monospace}
+.direct-dialog::backdrop{background:#000b}.direct-dialog label{display:block;margin:.6rem 0}.direct-dialog form input,.direct-dialog form select{display:block;width:100%;box-sizing:border-box}.direct-dialog input[type=number]{width:4rem}.direct-dialog section{border-top:1px solid #71869a;margin-top:1rem}.direct-dialog a{color:#86efb4}
+
+.direct-card{display:grid;grid-template-columns:minmax(0,40%) minmax(0,1fr);gap:1rem}
+.direct-card h3{margin:.3rem 0 1rem}.direct-card strong{display:block;color:var(--store-purchase);font-size:20px;margin-bottom:.7rem}.direct-card select{display:block;width:100%;margin-bottom:.65rem}.direct-card p{margin-top:1.4rem;font-family:Arial,sans-serif}
+.direct-gallery>img{height:auto;aspect-ratio:1;object-fit:contain}.direct-thumbnails{display:flex;gap:4px;flex-wrap:wrap}.direct-thumbnails button{padding:0;margin:0;min-height:36px;background:#101824}.direct-thumbnails img{width:36px;height:36px}.direct-card button,.direct-toolbar button{clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
+@media(max-width:680px){.direct-card{grid-template-columns:1fr}.direct-gallery>img{max-height:240px}.direct-toolbar{margin:0}}

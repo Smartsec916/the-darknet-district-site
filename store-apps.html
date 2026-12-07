@@ -254,6 +254,7 @@
 </div>
 
 
+  <script src="/commerce-mode.js"></script>
   <!-- ADMIN // BLACKBOOK: Shopify Buy Button (button only, goes straight to Shopify checkout) -->
   <script>
     (function () {
@@ -298,6 +299,7 @@
       }
 
       function load() {
+        if (window.DistrictDirectCommerce) return;
         if (window.ShopifyBuy && ShopifyBuy.UI) { init(); return; }
         var s = document.querySelector('script[data-shopify-buy-sdk]');
         if (!s) {

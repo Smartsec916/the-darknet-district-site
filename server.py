@@ -62,6 +62,7 @@ CORS(app, resources={
     r"/api/(chat|devtools)/.*": {"origins": [*SITE_ORIGINS, *_extra_origins("CHAT_EXTRA_ORIGINS")]},
     # The Frequencies archive is read-only for browsers; station uploads are signed server-to-server calls.
     r"/api/function/.*": {"origins": [*SITE_ORIGINS, *_extra_origins("FUNCTION_EXTRA_ORIGINS")]},
+    r"/api/commerce/.*": {"origins": [*SITE_ORIGINS, *_extra_origins("COMMERCE_EXTRA_ORIGINS")]},
     r"/api/health": {"origins": "*"},
 }, methods=["GET", "POST", "OPTIONS"], allow_headers=["Content-Type", "Authorization"], max_age=600)
 from void_runner_api import api as void_runner_api
@@ -70,10 +71,42 @@ from blackout_api import api as blackout_api
 app.register_blueprint(blackout_api)
 from identity_api import api as identity_api
 app.register_blueprint(identity_api)
+from commerce_api import api as commerce_api
+import commerce_admin  # register merchandise administrator routes
+app.register_blueprint(commerce_api)
 from hotel_headshots_api import api as hotel_headshots_api
 app.register_blueprint(hotel_headshots_api)
 from frequencies_api import api as frequencies_api
 app.register_blueprint(frequencies_api)
+
+
+@app.get('/district-identity.js')
+def merchandise_identity_module():
+    return send_from_directory(app.root_path, 'district-identity.js')
+
+
+@app.get('/commerce-<module>.js')
+def merchandise_script(module):
+    if module not in ('mode', 'client', 'store'):
+        return '', 404
+    return send_from_directory(app.root_path, 'commerce-' + module + '.js')
+
+
+@app.get('/commerce.css')
+def merchandise_styles():
+    return send_from_directory(app.root_path, 'commerce.css')
+
+
+@app.get('/admin/merchandise.<extension>')
+def merchandise_admin_page(extension):
+    if extension not in ('js', 'html'):
+        return '', 404
+    return send_from_directory(os.path.join(app.root_path, 'admin'), 'merchandise.' + extension)
+
+
+@app.get('/commerce-images/<filename>')
+def merchandise_image(filename):
+    return send_from_directory(os.path.join(app.root_path, 'commerce-images'), filename)
 
 
 @app.get('/void-runner/<path:filename>')
