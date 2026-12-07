@@ -4,7 +4,8 @@
  function attach(context,source,destination){
   const c=context,low=c.createBiquadFilter(),high=c.createBiquadFilter(),dry=c.createGain(),mix=c.createGain(),delay=c.createDelay(2),feedback=c.createGain(),wet=c.createGain(),reverb=c.createConvolver(),room=c.createGain();
   const pan=c.createStereoPanner?.()||c.createGain(),drive=c.createWaveShaper(),driveMix=c.createGain();
-  low.type='lowpass';high.type='highpass';low.frequency.value=Math.min(22000,c.sampleRate/2);high.frequency.value=10;
+  low.type='lowpass';high.type='highpass';low.Q.value=high.Q.value=-3.01;   // a flat (Butterworth) filter: the default Q has a resonant bump, which made a "quiet" lowpass at 11 kHz turn the treble below it up, not down
+  low.frequency.value=Math.min(22000,c.sampleRate/2);high.frequency.value=10;
   wet.gain.value=room.gain.value=feedback.gain.value=driveMix.gain.value=0;
   const impulse=c.createBuffer(2,Math.round(c.sampleRate*1.1),c.sampleRate);
   for(let n=0;n<2;n++){const a=impulse.getChannelData(n);for(let i=0;i<a.length;i++)a[i]=(Math.random()*2-1)*Math.pow(1-i/a.length,3);}
