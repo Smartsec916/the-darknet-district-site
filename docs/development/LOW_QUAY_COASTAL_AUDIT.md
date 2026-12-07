@@ -27,3 +27,15 @@ The highlands previously changed tint in a single step at 20 m elevation. Contin
 The walking route measures approximately 121 m from field to bank, 354 m around the lake and 178 m from the opposite bank to the beach. At the rack, use the interaction key to cast. Reel when the float dips and the bite prompt appears. Catching releases the fish. Leaving the scene clears the cast.
 
 Greenhouse framing, gutters and roof equipment, solar cell laminates and supports, streamlined remote train noses, station ventilation, passenger seating and glazing add detail at walking distance. The changes use the existing material library and procedural meshes, with repeated vegetation and hardware drawn as instances.
+
+## High-speed rail carriage (7 Dec 2026)
+
+The owner: "The high-speed rail in Stale. Can you make it so the player can walk around on it, unless it's a loading screen. Also add seats and passengers."
+
+- **Walkable ride:** every leg is a real walking scene (`quay-coastal-rail-car`), not a loading screen. The ride takes 40 s: the departure call at 4 s, the approach call at 32 s, arrival at 40 s (`RIDE` in `quay-coastal-rail.js`; it was 10.5 s, too short to walk the car). Loading only happens on arrival, when the next platform's scene is built.
+- **Carriage:** 25 m inside (`CAR`), with 24 benches (12 a side, `BENCHES`). The player walks the full aisle (`bounds` 1.7 × 12.15).
+- **Passengers:** ordinary street figures (`PASSENGERS.looks`) on randomly chosen benches, facing the aisle; now and then one talks (`sit-talk`). Two more stand by the doors, with collision. The set is chosen afresh for each journey (`riders(seed, quality)`).
+  - The count follows graphics quality: 6 seated on low, 10 + 2 standing on medium, 13 + 2 standing on high.
+  - Models load on demand like the food court's diners. Seat placement is `SIT` (on the 0.81 m cushion).
+- Two lamps light the longer car.
+- Tests: `tests/quay-rail-carriage.test.cjs`.
