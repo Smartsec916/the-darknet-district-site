@@ -12,7 +12,7 @@ The preview owns its Babylon scene, sound source, simulated clock and health and
 
 | Card | Stored settings and runtime behavior |
 | --- | --- |
-| Visual | Lens blur, glow, exposure, grain, signal glitch, chromatic separation, trails, color shift and tint, kaleidoscope, fractal warp, wavy and double vision, tunnel vision, particles, camera bob, drift, shake, sway and field of view |
+| Visual | Lens blur, glow, exposure, grain, signal glitch, chromatic separation, trails, color shift and tint, kaleidoscope, fractal warp, wavy and double vision, tunnel vision, a breathing world (things swell and sway), reality breaking apart (jagged shards fall away into static), particles, camera bob, drift, shake, sway and field of view |
 | Audio | Filtering, echo, reverb, pitch, pan, distortion, murmurs, ambient sound, world volume and heartbeat. Activation, expiration and loop files reference packaged game audio. |
 | Physical | Walk and sprint speed, movement control, stamina regeneration and drain, jump height and movement restriction |
 | Health | Health and stamina on consumption, gradual recovery and loss, temporary maximum health |
@@ -21,6 +21,12 @@ The preview owns its Babylon scene, sound source, simulated clock and health and
 | Timing | Layer intensity or amount, start, duration, fade, speed and stacking. Dose repetition supports prevention, refresh, extend, intensify, independent doses and replacement with bounded stacks and duration. |
 | Properties | Stable ID, name, category, subcategory, kind, status, icon, model, image, use animation, sounds, price, carrying limit, weight, rarity, cooldown and game registry link |
 | Distribution | Existing counters, stalls, kiosks, vending locations and registered NPC vendors, vendor-specific price, stock, restock interval, sale hours and reputation or mission requirements |
+
+## Strength and visibility (owner, 7 Dec 2026)
+
+- "Make everything very noticeable. Make consumables that are supposed to be strong be overwhelming." Market drinks scale by grade: screen effects at 0.9 (I), 1.1, 1.4, 1.8 and 2.4 (V); sound effects at 0.8 to 1. Grades IV and V add extra layers (`MARKET_STRENGTH` and `MARKET_LAYERS` in `void-runner/consumables.js`).
+- "You should always be able to see at least a little." `VISIBILITY` in `void-runner/consumable-renderer.js` caps tunnel darkness, darkening, inversion and kaleidoscope folding. The more the effects take over the picture, the more of the plain scene shows through (up to 35%). This applies to every item, including ones made in the Studio.
+- "Some things should actually look like the assets are moving or destroying." These are the `breathingWorld` and `disintegrate` effects. Both are screen effects: the world itself, collisions and other players are untouched. Both switch off with the player's Distortion setting.
 
 ## Compatibility and release
 

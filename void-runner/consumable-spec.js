@@ -80,6 +80,15 @@ globalThis.VoidConsumableSpec = {
    "scale": {"label": "Scale", "min": 0.5, "max": 8, "def": 2.5, "step": 0.1, "help": "Size of the swirls."},
    "distortion": {"label": "Distortion", "min": 0, "max": 1, "def": 0.4, "step": 0.01, "help": "How far the picture is pushed around."},
    "colorBlend": {"label": "Colour blend", "min": 0, "max": 1, "def": 0.3, "step": 0.01, "help": "Mixes the noise's own colours into the picture."}}},
+  "breathingWorld": {"group": "visual", "label": "Breathing world", "help": "Buildings, signs and the street swell, sag and sway as if they were alive. Seen only by the player.", "params": {
+   "amount": {"label": "Amount", "min": 0, "max": 1, "def": 0.4, "step": 0.01, "help": "How far things swell and drift."},
+   "rate": {"label": "Breaths per second", "min": 0.05, "max": 2, "def": 0.3, "step": 0.01, "help": "How fast the world breathes."},
+   "scale": {"label": "Size of the movement", "min": 0.5, "max": 8, "def": 2, "step": 0.1, "help": "Low values move whole buildings; high values make smaller things writhe."}}},
+  "disintegrate": {"group": "visual", "label": "Reality breaking apart", "help": "The view cracks into shards that slide, fall away into darkness and re-form. Seen only by the player; the world itself is untouched.", "params": {
+   "amount": {"label": "Share breaking", "min": 0, "max": 0.7, "def": 0.3, "step": 0.01, "help": "How much of the view is breaking at once (never all of it)."},
+   "size": {"label": "Shards across the view", "min": 3, "max": 40, "def": 12, "step": 1, "help": "Low values break off big pieces."},
+   "speed": {"label": "Speed", "min": 0.05, "max": 2, "def": 0.35, "step": 0.01, "help": "How fast pieces break, fall and come back."},
+   "fall": {"label": "Fall distance", "min": 0, "max": 1, "def": 0.6, "step": 0.01, "help": "How far a piece drops before it vanishes."}}},
   "wavyVision": {"group": "visual", "label": "Wavy vision", "help": "Ripples the picture like heat haze. Nothing in the world moves.", "params": {
    "amplitude": {"label": "Amplitude", "min": 0, "max": 0.05, "def": 0.012, "step": 0.0005, "help": "How far the ripple pushes the picture."},
    "frequency": {"label": "Frequency", "min": 1, "max": 40, "def": 9, "step": 0.5, "help": "How many ripples fit on screen."},

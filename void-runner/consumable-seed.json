@@ -95,13 +95,13 @@
             "speed": 1,
             "stacking": "max",
             "params": {
-              "hue": 8,
+              "hue": 25,
               "hueSpeed": 0,
-              "saturation": 1.15,
-              "contrast": 1,
+              "saturation": 1.7,
+              "contrast": 1.15,
               "exposure": 0,
               "invert": 0,
-              "channelSplit": 0.2,
+              "channelSplit": 0.3,
               "tintHue": 280,
               "tintAmount": 0
             }
@@ -139,15 +139,15 @@
             "speed": 1,
             "stacking": "max",
             "params": {
-              "hue": 8,
+              "hue": 0,
               "hueSpeed": 0,
-              "saturation": 1.15,
-              "contrast": 1.12,
+              "saturation": 1.3,
+              "contrast": 1.3,
               "exposure": 0,
               "invert": 0,
-              "channelSplit": 0.2,
+              "channelSplit": 0,
               "tintHue": 37,
-              "tintAmount": 0.23
+              "tintAmount": 0.55
             }
           }
         ],
@@ -425,7 +425,23 @@
       "status": "published",
       "cooldown": 10,
       "consumable": {
-        "effects": [],
+        "effects": [
+          {
+            "id": "pulse",
+            "type": "audioHeartbeat",
+            "intensity": 1,
+            "delay": 0,
+            "duration": 300,
+            "fadeIn": 3,
+            "fadeOut": 5,
+            "speed": 1,
+            "stacking": "max",
+            "params": {
+              "bpm": 118,
+              "level": 0.7
+            }
+          }
+        ],
         "modifiers": [
           {
             "stat": "staminaRegen",
@@ -460,7 +476,42 @@
       "status": "published",
       "cooldown": 10,
       "consumable": {
-        "effects": [],
+        "effects": [
+          {
+            "id": "pulse",
+            "type": "audioHeartbeat",
+            "intensity": 1,
+            "delay": 0,
+            "duration": 480,
+            "fadeIn": 4,
+            "fadeOut": 5,
+            "speed": 1,
+            "stacking": "max",
+            "params": {
+              "bpm": 118,
+              "level": 0.7
+            }
+          },
+          {
+            "id": "tunnel",
+            "type": "tunnelVision",
+            "intensity": 1.8,
+            "delay": 0,
+            "duration": 480,
+            "fadeIn": 4,
+            "fadeOut": 5,
+            "speed": 1,
+            "stacking": "max",
+            "params": {
+              "radius": 0.62,
+              "softness": 0.45,
+              "darkness": 0.32,
+              "pulse": 0.4,
+              "centerX": 0.5,
+              "centerY": 0.5
+            }
+          }
+        ],
         "modifiers": [
           {
             "stat": "staminaDrain",
@@ -495,7 +546,62 @@
       "status": "published",
       "cooldown": 10,
       "consumable": {
-        "effects": [],
+        "effects": [
+          {
+            "id": "pulse",
+            "type": "audioHeartbeat",
+            "intensity": 1,
+            "delay": 0,
+            "duration": 600,
+            "fadeIn": 6,
+            "fadeOut": 5,
+            "speed": 1,
+            "stacking": "max",
+            "params": {
+              "bpm": 118,
+              "level": 0.7
+            }
+          },
+          {
+            "id": "tunnel",
+            "type": "tunnelVision",
+            "intensity": 2.4,
+            "delay": 0,
+            "duration": 600,
+            "fadeIn": 6,
+            "fadeOut": 5,
+            "speed": 1,
+            "stacking": "max",
+            "params": {
+              "radius": 0.62,
+              "softness": 0.45,
+              "darkness": 0.32,
+              "pulse": 0.4,
+              "centerX": 0.5,
+              "centerY": 0.5
+            }
+          },
+          {
+            "id": "sway",
+            "type": "cameraMotion",
+            "intensity": 2.4,
+            "delay": 0,
+            "duration": 600,
+            "fadeIn": 6,
+            "fadeOut": 5,
+            "speed": 1,
+            "stacking": "max",
+            "params": {
+              "sway": 1.6,
+              "swayRate": 0.25,
+              "drift": 1,
+              "bob": 0.03,
+              "fov": 0,
+              "zoomPulse": 2,
+              "shake": 0
+            }
+          }
+        ],
         "modifiers": [
           {
             "stat": "staminaDrain",
@@ -540,19 +646,19 @@
           {
             "id": "clarity",
             "type": "colorShift",
-            "intensity": 0.55,
+            "intensity": 0.9,
             "delay": 0,
             "duration": 180,
-            "fadeIn": 3,
+            "fadeIn": 2,
             "fadeOut": 5,
             "speed": 1,
             "stacking": "max",
             "params": {
               "hue": 0,
               "hueSpeed": 0,
-              "saturation": 1.02,
-              "contrast": 1.1,
-              "exposure": 0,
+              "saturation": 1.7,
+              "contrast": 1.12,
+              "exposure": 0.3,
               "invert": 0,
               "channelSplit": 0,
               "tintHue": 280,
@@ -591,19 +697,19 @@
           {
             "id": "sharp",
             "type": "colorShift",
-            "intensity": 0.55,
+            "intensity": 1.1,
             "delay": 0,
             "duration": 300,
-            "fadeIn": 3,
+            "fadeIn": 2,
             "fadeOut": 5,
             "speed": 1,
             "stacking": "max",
             "params": {
               "hue": 0,
               "hueSpeed": 0,
-              "saturation": 1.05,
-              "contrast": 1.18,
-              "exposure": 0,
+              "saturation": 1.45,
+              "contrast": 1.06,
+              "exposure": 0.24,
               "invert": 0,
               "channelSplit": 0,
               "tintHue": 280,
@@ -642,7 +748,7 @@
           {
             "id": "sharp",
             "type": "colorShift",
-            "intensity": 0.55,
+            "intensity": 1.4,
             "delay": 0,
             "duration": 360,
             "fadeIn": 3,
@@ -652,9 +758,9 @@
             "params": {
               "hue": 0,
               "hueSpeed": 0,
-              "saturation": 1.05,
-              "contrast": 1.18,
-              "exposure": 0,
+              "saturation": 1.45,
+              "contrast": 1.06,
+              "exposure": 0.24,
               "invert": 0,
               "channelSplit": 0,
               "tintHue": 280,
@@ -693,19 +799,19 @@
           {
             "id": "sharp",
             "type": "colorShift",
-            "intensity": 0.55,
+            "intensity": 1.8,
             "delay": 0,
             "duration": 480,
-            "fadeIn": 3,
+            "fadeIn": 4,
             "fadeOut": 5,
             "speed": 1,
             "stacking": "max",
             "params": {
               "hue": 0,
               "hueSpeed": 0,
-              "saturation": 1.05,
-              "contrast": 1.18,
-              "exposure": 0,
+              "saturation": 1.45,
+              "contrast": 1.06,
+              "exposure": 0.24,
               "invert": 0,
               "channelSplit": 0,
               "tintHue": 280,
@@ -715,16 +821,35 @@
           {
             "id": "quiet",
             "type": "audioFilter",
-            "intensity": 0.55,
+            "intensity": 1,
             "delay": 0,
             "duration": 480,
-            "fadeIn": 3,
+            "fadeIn": 4,
             "fadeOut": 5,
             "speed": 1,
             "stacking": "max",
             "params": {
-              "lowpass": 6500,
+              "lowpass": 1400,
               "highpass": 20
+            }
+          },
+          {
+            "id": "tunnel",
+            "type": "tunnelVision",
+            "intensity": 1.8,
+            "delay": 0,
+            "duration": 480,
+            "fadeIn": 4,
+            "fadeOut": 5,
+            "speed": 1,
+            "stacking": "max",
+            "params": {
+              "radius": 0.62,
+              "softness": 0.45,
+              "darkness": 0.32,
+              "pulse": 0.4,
+              "centerX": 0.5,
+              "centerY": 0.5
             }
           }
         ],
@@ -759,19 +884,19 @@
           {
             "id": "sharp",
             "type": "colorShift",
-            "intensity": 0.55,
+            "intensity": 2.4,
             "delay": 0,
             "duration": 600,
-            "fadeIn": 3,
+            "fadeIn": 6,
             "fadeOut": 5,
             "speed": 1,
             "stacking": "max",
             "params": {
               "hue": 0,
               "hueSpeed": 0,
-              "saturation": 1.05,
-              "contrast": 1.18,
-              "exposure": 0,
+              "saturation": 1.45,
+              "contrast": 1.06,
+              "exposure": 0.24,
               "invert": 0,
               "channelSplit": 0,
               "tintHue": 280,
@@ -781,16 +906,63 @@
           {
             "id": "quiet",
             "type": "audioFilter",
-            "intensity": 0.55,
+            "intensity": 1,
             "delay": 0,
             "duration": 600,
-            "fadeIn": 3,
+            "fadeIn": 6,
             "fadeOut": 5,
             "speed": 1,
             "stacking": "max",
             "params": {
-              "lowpass": 6500,
+              "lowpass": 1400,
               "highpass": 20
+            }
+          },
+          {
+            "id": "focus",
+            "type": "depthFocus",
+            "intensity": 2.4,
+            "delay": 0,
+            "duration": 600,
+            "fadeIn": 6,
+            "fadeOut": 5,
+            "speed": 1,
+            "stacking": "max",
+            "params": {
+              "distance": 6,
+              "width": 4,
+              "blur": 0.8
+            }
+          },
+          {
+            "id": "figures",
+            "type": "peripheralFigures",
+            "intensity": 2.4,
+            "delay": 0,
+            "duration": 600,
+            "fadeIn": 6,
+            "fadeOut": 5,
+            "speed": 1,
+            "stacking": "max",
+            "params": {
+              "opacity": 0.65,
+              "pace": 0.6
+            }
+          },
+          {
+            "id": "whispers",
+            "type": "audioWhispers",
+            "intensity": 1,
+            "delay": 0,
+            "duration": 600,
+            "fadeIn": 6,
+            "fadeOut": 5,
+            "speed": 1,
+            "stacking": "max",
+            "params": {
+              "level": 0.6,
+              "density": 1.2,
+              "pitch": 0.4
             }
           }
         ],
@@ -832,21 +1004,21 @@
           {
             "id": "fizz",
             "type": "colorShift",
-            "intensity": 0.55,
+            "intensity": 0.9,
             "delay": 0,
             "duration": 180,
-            "fadeIn": 3,
+            "fadeIn": 2,
             "fadeOut": 5,
             "speed": 1,
             "stacking": "max",
             "params": {
-              "hue": 0,
+              "hue": 25,
               "hueSpeed": 0,
-              "saturation": 1.4,
+              "saturation": 2.2,
               "contrast": 1,
               "exposure": 0,
               "invert": 0,
-              "channelSplit": 0,
+              "channelSplit": 0.35,
               "tintHue": 280,
               "tintAmount": 0
             }
@@ -883,32 +1055,32 @@
           {
             "id": "bloom",
             "type": "lensGrade",
-            "intensity": 0.55,
+            "intensity": 1.1,
             "delay": 0,
             "duration": 240,
-            "fadeIn": 3,
+            "fadeIn": 2,
             "fadeOut": 5,
             "speed": 1,
             "stacking": "max",
             "params": {
-              "blur": 0,
-              "glow": 0.25,
+              "blur": 0.35,
+              "glow": 0.8,
               "grain": 0,
-              "brightness": 0.1
+              "brightness": 0.15
             }
           },
           {
             "id": "warm",
             "type": "audioFilter",
-            "intensity": 0.55,
+            "intensity": 0.9,
             "delay": 0,
             "duration": 240,
-            "fadeIn": 3,
+            "fadeIn": 2,
             "fadeOut": 5,
             "speed": 1,
             "stacking": "max",
             "params": {
-              "lowpass": 11000,
+              "lowpass": 3200,
               "highpass": 20
             }
           }
@@ -944,7 +1116,7 @@
           {
             "id": "iridescent",
             "type": "colorShift",
-            "intensity": 0.55,
+            "intensity": 1.4,
             "delay": 0,
             "duration": 300,
             "fadeIn": 3,
@@ -952,13 +1124,13 @@
             "speed": 1,
             "stacking": "max",
             "params": {
-              "hue": 0,
-              "hueSpeed": 5,
-              "saturation": 1.45,
+              "hue": 70,
+              "hueSpeed": 40,
+              "saturation": 2.4,
               "contrast": 1,
               "exposure": 0,
               "invert": 0,
-              "channelSplit": 0,
+              "channelSplit": 0.4,
               "tintHue": 280,
               "tintAmount": 0
             }
@@ -995,7 +1167,7 @@
           {
             "id": "bloom",
             "type": "lensGrade",
-            "intensity": 0.55,
+            "intensity": 1.4,
             "delay": 0,
             "duration": 360,
             "fadeIn": 3,
@@ -1003,16 +1175,16 @@
             "speed": 1,
             "stacking": "max",
             "params": {
-              "blur": 0,
-              "glow": 0.25,
+              "blur": 0.35,
+              "glow": 0.8,
               "grain": 0,
-              "brightness": 0.1
+              "brightness": 0.15
             }
           },
           {
             "id": "space",
             "type": "audioEcho",
-            "intensity": 0.55,
+            "intensity": 1,
             "delay": 0,
             "duration": 360,
             "fadeIn": 3,
@@ -1020,10 +1192,10 @@
             "speed": 1,
             "stacking": "max",
             "params": {
-              "delay": 0.28,
-              "feedback": 0.12,
-              "reverb": 0.3,
-              "mix": 0.14
+              "delay": 0.32,
+              "feedback": 0.45,
+              "reverb": 0.65,
+              "mix": 0.55
             }
           }
         ],
@@ -1058,37 +1230,71 @@
           {
             "id": "bloom",
             "type": "lensGrade",
-            "intensity": 0.55,
+            "intensity": 1.8,
             "delay": 0,
             "duration": 480,
-            "fadeIn": 3,
+            "fadeIn": 4,
             "fadeOut": 5,
             "speed": 1,
             "stacking": "max",
             "params": {
-              "blur": 0,
-              "glow": 0.25,
+              "blur": 0.35,
+              "glow": 0.8,
               "grain": 0,
-              "brightness": 0.1
+              "brightness": 0.15
             }
           },
           {
             "id": "trails",
             "type": "motionTrails",
-            "intensity": 0.55,
+            "intensity": 1.8,
             "delay": 0,
             "duration": 480,
-            "fadeIn": 3,
+            "fadeIn": 4,
             "fadeOut": 5,
             "speed": 1,
             "stacking": "max",
             "params": {
-              "afterimages": 1,
-              "length": 0.6,
-              "opacity": 0.12,
-              "decay": 3,
-              "tintHue": 190,
-              "tintAmount": 0.35
+              "afterimages": 3,
+              "length": 0.85,
+              "opacity": 0.9,
+              "decay": 1.5,
+              "tintHue": 300,
+              "tintAmount": 0.5
+            }
+          },
+          {
+            "id": "lights",
+            "type": "particles",
+            "intensity": 1.8,
+            "delay": 0,
+            "duration": 480,
+            "fadeIn": 4,
+            "fadeOut": 5,
+            "speed": 1,
+            "stacking": "max",
+            "params": {
+              "style": 0,
+              "count": 140,
+              "size": 0.16,
+              "hue": 300,
+              "drift": 0.8
+            }
+          },
+          {
+            "id": "breathe",
+            "type": "breathingWorld",
+            "intensity": 1.8,
+            "delay": 0,
+            "duration": 480,
+            "fadeIn": 4,
+            "fadeOut": 5,
+            "speed": 1,
+            "stacking": "max",
+            "params": {
+              "amount": 0.5,
+              "rate": 0.25,
+              "scale": 1.6
             }
           }
         ],
@@ -1123,10 +1329,10 @@
           {
             "id": "midnight",
             "type": "colorShift",
-            "intensity": 0.55,
+            "intensity": 1.8,
             "delay": 0,
             "duration": 480,
-            "fadeIn": 3,
+            "fadeIn": 4,
             "fadeOut": 5,
             "speed": 1,
             "stacking": "max",
@@ -1134,29 +1340,60 @@
               "hue": 0,
               "hueSpeed": 0,
               "saturation": 1,
-              "contrast": 1.2,
-              "exposure": 0,
+              "contrast": 1.15,
+              "exposure": 0.04,
               "invert": 0,
               "channelSplit": 0,
               "tintHue": 245,
-              "tintAmount": 0.3
+              "tintAmount": 0.6
             }
           },
           {
             "id": "music",
             "type": "audioEcho",
-            "intensity": 0.55,
+            "intensity": 1,
             "delay": 0,
             "duration": 480,
-            "fadeIn": 3,
+            "fadeIn": 4,
             "fadeOut": 5,
             "speed": 1,
             "stacking": "max",
             "params": {
-              "delay": 0.28,
-              "feedback": 0.06,
-              "reverb": 0.3,
-              "mix": 0.08
+              "delay": 0.24,
+              "feedback": 0.32,
+              "reverb": 0.45,
+              "mix": 0.4
+            }
+          },
+          {
+            "id": "breathe",
+            "type": "breathingWorld",
+            "intensity": 1.8,
+            "delay": 0,
+            "duration": 480,
+            "fadeIn": 4,
+            "fadeOut": 5,
+            "speed": 1,
+            "stacking": "max",
+            "params": {
+              "amount": 0.5,
+              "rate": 0.25,
+              "scale": 1.6
+            }
+          },
+          {
+            "id": "pitchdown",
+            "type": "audioPitch",
+            "intensity": 1,
+            "delay": 0,
+            "duration": 480,
+            "fadeIn": 4,
+            "fadeOut": 5,
+            "speed": 1,
+            "stacking": "max",
+            "params": {
+              "semitones": -4,
+              "wobble": 0.35
             }
           }
         ],
@@ -1191,21 +1428,21 @@
           {
             "id": "iridescent",
             "type": "colorShift",
-            "intensity": 0.55,
+            "intensity": 2.4,
             "delay": 0,
             "duration": 600,
-            "fadeIn": 3,
+            "fadeIn": 6,
             "fadeOut": 5,
             "speed": 1,
             "stacking": "max",
             "params": {
-              "hue": 0,
-              "hueSpeed": 5,
-              "saturation": 1.45,
+              "hue": 70,
+              "hueSpeed": 40,
+              "saturation": 2.4,
               "contrast": 1,
               "exposure": 0,
               "invert": 0,
-              "channelSplit": 0,
+              "channelSplit": 0.4,
               "tintHue": 280,
               "tintAmount": 0
             }
@@ -1213,35 +1450,105 @@
           {
             "id": "bloom",
             "type": "lensGrade",
-            "intensity": 0.55,
+            "intensity": 2.4,
             "delay": 0,
             "duration": 600,
-            "fadeIn": 3,
+            "fadeIn": 6,
             "fadeOut": 5,
             "speed": 1,
             "stacking": "max",
             "params": {
-              "blur": 0,
-              "glow": 0.25,
+              "blur": 0.35,
+              "glow": 0.8,
               "grain": 0,
-              "brightness": 0.1
+              "brightness": 0.15
             }
           },
           {
             "id": "space",
             "type": "audioEcho",
-            "intensity": 0.55,
+            "intensity": 1,
             "delay": 0,
             "duration": 600,
-            "fadeIn": 3,
+            "fadeIn": 6,
             "fadeOut": 5,
             "speed": 1,
             "stacking": "max",
             "params": {
-              "delay": 0.28,
-              "feedback": 0.12,
-              "reverb": 0.3,
-              "mix": 0.14
+              "delay": 0.32,
+              "feedback": 0.45,
+              "reverb": 0.65,
+              "mix": 0.55
+            }
+          },
+          {
+            "id": "prism",
+            "type": "kaleidoscope",
+            "intensity": 2.4,
+            "delay": 0,
+            "duration": 600,
+            "fadeIn": 6,
+            "fadeOut": 5,
+            "speed": 1,
+            "stacking": "max",
+            "params": {
+              "segments": 6,
+              "rotation": 10,
+              "scale": 1,
+              "centerX": 0.5,
+              "centerY": 0.5,
+              "blend": 0.3
+            }
+          },
+          {
+            "id": "lights",
+            "type": "particles",
+            "intensity": 2.4,
+            "delay": 0,
+            "duration": 600,
+            "fadeIn": 6,
+            "fadeOut": 5,
+            "speed": 1,
+            "stacking": "max",
+            "params": {
+              "style": 0,
+              "count": 140,
+              "size": 0.16,
+              "hue": 300,
+              "drift": 0.8
+            }
+          },
+          {
+            "id": "melt",
+            "type": "fractalWarp",
+            "intensity": 2.4,
+            "delay": 0,
+            "duration": 600,
+            "fadeIn": 6,
+            "fadeOut": 5,
+            "speed": 1,
+            "stacking": "max",
+            "params": {
+              "complexity": 3,
+              "scale": 2,
+              "distortion": 0.5,
+              "colorBlend": 0.4
+            }
+          },
+          {
+            "id": "breathe",
+            "type": "breathingWorld",
+            "intensity": 2.4,
+            "delay": 0,
+            "duration": 600,
+            "fadeIn": 6,
+            "fadeOut": 5,
+            "speed": 1,
+            "stacking": "max",
+            "params": {
+              "amount": 0.5,
+              "rate": 0.25,
+              "scale": 1.6
             }
           }
         ],
@@ -1276,37 +1583,117 @@
           {
             "id": "split",
             "type": "chromaticAberration",
-            "intensity": 0.55,
+            "intensity": 2.4,
             "delay": 0,
             "duration": 600,
-            "fadeIn": 3,
+            "fadeIn": 6,
             "fadeOut": 5,
             "speed": 1,
             "stacking": "max",
             "params": {
-              "separation": 0.004,
-              "radial": 0.6,
+              "separation": 0.018,
+              "radial": 0.8,
               "centerX": 0.5,
               "centerY": 0.5,
-              "pulse": 0.4,
+              "pulse": 1,
               "falloff": 0.5
             }
           },
           {
             "id": "space",
             "type": "audioEcho",
-            "intensity": 0.55,
+            "intensity": 1,
             "delay": 0,
             "duration": 600,
-            "fadeIn": 3,
+            "fadeIn": 6,
             "fadeOut": 5,
             "speed": 1,
             "stacking": "max",
             "params": {
-              "delay": 0.28,
-              "feedback": 0.12,
-              "reverb": 0.3,
-              "mix": 0.14
+              "delay": 0.32,
+              "feedback": 0.45,
+              "reverb": 0.65,
+              "mix": 0.55
+            }
+          },
+          {
+            "id": "ghost",
+            "type": "doubleVision",
+            "intensity": 2.4,
+            "delay": 0,
+            "duration": 600,
+            "fadeIn": 6,
+            "fadeOut": 5,
+            "speed": 1,
+            "stacking": "max",
+            "params": {
+              "offsetX": 0.03,
+              "offsetY": 0.008,
+              "opacity": 0.6,
+              "oscillation": 1
+            }
+          },
+          {
+            "id": "figures",
+            "type": "peripheralFigures",
+            "intensity": 2.4,
+            "delay": 0,
+            "duration": 600,
+            "fadeIn": 6,
+            "fadeOut": 5,
+            "speed": 1,
+            "stacking": "max",
+            "params": {
+              "opacity": 0.65,
+              "pace": 0.6
+            }
+          },
+          {
+            "id": "whispers",
+            "type": "audioWhispers",
+            "intensity": 1,
+            "delay": 0,
+            "duration": 600,
+            "fadeIn": 6,
+            "fadeOut": 5,
+            "speed": 1,
+            "stacking": "max",
+            "params": {
+              "level": 0.6,
+              "density": 1.2,
+              "pitch": 0.4
+            }
+          },
+          {
+            "id": "echoes",
+            "type": "timePerception",
+            "intensity": 2.4,
+            "delay": 0,
+            "duration": 600,
+            "fadeIn": 6,
+            "fadeOut": 5,
+            "speed": 1,
+            "stacking": "max",
+            "params": {
+              "interval": 0.2,
+              "persistence": 0.7
+            }
+          },
+          {
+            "id": "crumble",
+            "type": "disintegrate",
+            "intensity": 2.4,
+            "delay": 0,
+            "duration": 600,
+            "fadeIn": 6,
+            "fadeOut": 5,
+            "speed": 1,
+            "stacking": "max",
+            "params": {
+              "amount": 0.22,
+              "size": 7,
+              "speed": 0.3,
+              "fall": 0.7
             }
           }
         ],
@@ -1366,7 +1753,23 @@
       "status": "published",
       "cooldown": 10,
       "consumable": {
-        "effects": [],
+        "effects": [
+          {
+            "id": "slowpulse",
+            "type": "audioHeartbeat",
+            "intensity": 0.9,
+            "delay": 0,
+            "duration": 240,
+            "fadeIn": 2,
+            "fadeOut": 5,
+            "speed": 1,
+            "stacking": "max",
+            "params": {
+              "bpm": 64,
+              "level": 0.6
+            }
+          }
+        ],
         "modifiers": [
           {
             "stat": "staminaRegen",
@@ -1405,7 +1808,7 @@
           {
             "id": "fizz",
             "type": "colorShift",
-            "intensity": 0.55,
+            "intensity": 1.4,
             "delay": 0,
             "duration": 360,
             "fadeIn": 3,
@@ -1413,13 +1816,13 @@
             "speed": 1,
             "stacking": "max",
             "params": {
-              "hue": 0,
+              "hue": 25,
               "hueSpeed": 0,
-              "saturation": 1.4,
+              "saturation": 2.2,
               "contrast": 1,
               "exposure": 0,
               "invert": 0,
-              "channelSplit": 0,
+              "channelSplit": 0.35,
               "tintHue": 280,
               "tintAmount": 0
             }
@@ -1463,7 +1866,7 @@
           {
             "id": "bloom",
             "type": "lensGrade",
-            "intensity": 0.55,
+            "intensity": 1.4,
             "delay": 0,
             "duration": 360,
             "fadeIn": 3,
@@ -1471,16 +1874,16 @@
             "speed": 1,
             "stacking": "max",
             "params": {
-              "blur": 0,
-              "glow": 0.25,
+              "blur": 0.35,
+              "glow": 0.8,
               "grain": 0,
-              "brightness": 0.1
+              "brightness": 0.15
             }
           },
           {
             "id": "space",
             "type": "audioEcho",
-            "intensity": 0.55,
+            "intensity": 1,
             "delay": 0,
             "duration": 360,
             "fadeIn": 3,
@@ -1488,10 +1891,10 @@
             "speed": 1,
             "stacking": "max",
             "params": {
-              "delay": 0.28,
-              "feedback": 0.12,
-              "reverb": 0.3,
-              "mix": 0.14
+              "delay": 0.32,
+              "feedback": 0.45,
+              "reverb": 0.65,
+              "mix": 0.55
             }
           }
         ],
@@ -1533,38 +1936,55 @@
           {
             "id": "amber",
             "type": "colorShift",
-            "intensity": 0.55,
+            "intensity": 1.8,
             "delay": 0,
             "duration": 480,
-            "fadeIn": 3,
+            "fadeIn": 4,
             "fadeOut": 5,
             "speed": 1,
             "stacking": "max",
             "params": {
               "hue": 0,
               "hueSpeed": 0,
-              "saturation": 1,
+              "saturation": 1.35,
               "contrast": 1,
-              "exposure": 0,
+              "exposure": 0.08,
               "invert": 0,
               "channelSplit": 0,
               "tintHue": 36,
-              "tintAmount": 0.2
+              "tintAmount": 0.5
             }
           },
           {
             "id": "warm",
             "type": "audioFilter",
-            "intensity": 0.55,
+            "intensity": 1,
             "delay": 0,
             "duration": 480,
-            "fadeIn": 3,
+            "fadeIn": 4,
             "fadeOut": 5,
             "speed": 1,
             "stacking": "max",
             "params": {
-              "lowpass": 11000,
+              "lowpass": 3200,
               "highpass": 20
+            }
+          },
+          {
+            "id": "haze",
+            "type": "wavyVision",
+            "intensity": 1.8,
+            "delay": 0,
+            "duration": 480,
+            "fadeIn": 4,
+            "fadeOut": 5,
+            "speed": 1,
+            "stacking": "max",
+            "params": {
+              "amplitude": 0.014,
+              "frequency": 7,
+              "direction": 0.5,
+              "noise": 0.5
             }
           }
         ],
@@ -1606,35 +2026,88 @@
           {
             "id": "music",
             "type": "audioEcho",
-            "intensity": 0.55,
+            "intensity": 1,
             "delay": 0,
             "duration": 600,
-            "fadeIn": 3,
+            "fadeIn": 4,
             "fadeOut": 5,
             "speed": 1,
             "stacking": "max",
             "params": {
-              "delay": 0.28,
-              "feedback": 0.06,
-              "reverb": 0.3,
-              "mix": 0.08
+              "delay": 0.24,
+              "feedback": 0.32,
+              "reverb": 0.45,
+              "mix": 0.4
             }
           },
           {
             "id": "space",
             "type": "audioEcho",
-            "intensity": 0.55,
+            "intensity": 1,
             "delay": 0,
             "duration": 600,
-            "fadeIn": 3,
+            "fadeIn": 4,
             "fadeOut": 5,
             "speed": 1,
             "stacking": "max",
             "params": {
-              "delay": 0.28,
-              "feedback": 0.12,
-              "reverb": 0.3,
-              "mix": 0.14
+              "delay": 0.32,
+              "feedback": 0.45,
+              "reverb": 0.65,
+              "mix": 0.55
+            }
+          },
+          {
+            "id": "sway",
+            "type": "cameraMotion",
+            "intensity": 1.8,
+            "delay": 0,
+            "duration": 600,
+            "fadeIn": 4,
+            "fadeOut": 5,
+            "speed": 1,
+            "stacking": "max",
+            "params": {
+              "sway": 1.6,
+              "swayRate": 0.25,
+              "drift": 1,
+              "bob": 0.03,
+              "fov": 0,
+              "zoomPulse": 2,
+              "shake": 0
+            }
+          },
+          {
+            "id": "ghost",
+            "type": "doubleVision",
+            "intensity": 1.8,
+            "delay": 0,
+            "duration": 600,
+            "fadeIn": 4,
+            "fadeOut": 5,
+            "speed": 1,
+            "stacking": "max",
+            "params": {
+              "offsetX": 0.03,
+              "offsetY": 0.008,
+              "opacity": 0.6,
+              "oscillation": 1
+            }
+          },
+          {
+            "id": "breathe",
+            "type": "breathingWorld",
+            "intensity": 1.8,
+            "delay": 0,
+            "duration": 600,
+            "fadeIn": 4,
+            "fadeOut": 5,
+            "speed": 1,
+            "stacking": "max",
+            "params": {
+              "amount": 0.5,
+              "rate": 0.25,
+              "scale": 1.6
             }
           }
         ],
@@ -1676,10 +2149,10 @@
           {
             "id": "midnight",
             "type": "colorShift",
-            "intensity": 0.55,
+            "intensity": 2.4,
             "delay": 0,
             "duration": 720,
-            "fadeIn": 3,
+            "fadeIn": 6,
             "fadeOut": 5,
             "speed": 1,
             "stacking": "max",
@@ -1687,29 +2160,115 @@
               "hue": 0,
               "hueSpeed": 0,
               "saturation": 1,
-              "contrast": 1.2,
-              "exposure": 0,
+              "contrast": 1.15,
+              "exposure": 0.04,
               "invert": 0,
               "channelSplit": 0,
               "tintHue": 245,
-              "tintAmount": 0.3
+              "tintAmount": 0.6
             }
           },
           {
             "id": "space",
             "type": "audioEcho",
-            "intensity": 0.55,
+            "intensity": 1,
             "delay": 0,
             "duration": 720,
-            "fadeIn": 3,
+            "fadeIn": 6,
             "fadeOut": 5,
             "speed": 1,
             "stacking": "max",
             "params": {
-              "delay": 0.28,
-              "feedback": 0.12,
-              "reverb": 0.3,
-              "mix": 0.14
+              "delay": 0.32,
+              "feedback": 0.45,
+              "reverb": 0.65,
+              "mix": 0.55
+            }
+          },
+          {
+            "id": "tunnel",
+            "type": "tunnelVision",
+            "intensity": 2.4,
+            "delay": 0,
+            "duration": 720,
+            "fadeIn": 6,
+            "fadeOut": 5,
+            "speed": 1,
+            "stacking": "max",
+            "params": {
+              "radius": 0.62,
+              "softness": 0.45,
+              "darkness": 0.32,
+              "pulse": 0.4,
+              "centerX": 0.5,
+              "centerY": 0.5
+            }
+          },
+          {
+            "id": "slowpulse",
+            "type": "audioHeartbeat",
+            "intensity": 1,
+            "delay": 0,
+            "duration": 720,
+            "fadeIn": 6,
+            "fadeOut": 5,
+            "speed": 1,
+            "stacking": "max",
+            "params": {
+              "bpm": 64,
+              "level": 0.6
+            }
+          },
+          {
+            "id": "sway",
+            "type": "cameraMotion",
+            "intensity": 2.4,
+            "delay": 0,
+            "duration": 720,
+            "fadeIn": 6,
+            "fadeOut": 5,
+            "speed": 1,
+            "stacking": "max",
+            "params": {
+              "sway": 1.6,
+              "swayRate": 0.25,
+              "drift": 1,
+              "bob": 0.03,
+              "fov": 0,
+              "zoomPulse": 2,
+              "shake": 0
+            }
+          },
+          {
+            "id": "echoes",
+            "type": "timePerception",
+            "intensity": 2.4,
+            "delay": 0,
+            "duration": 720,
+            "fadeIn": 6,
+            "fadeOut": 5,
+            "speed": 1,
+            "stacking": "max",
+            "params": {
+              "interval": 0.2,
+              "persistence": 0.7
+            }
+          },
+          {
+            "id": "crumble",
+            "type": "disintegrate",
+            "intensity": 2.4,
+            "delay": 0,
+            "duration": 720,
+            "fadeIn": 6,
+            "fadeOut": 5,
+            "speed": 1,
+            "stacking": "max",
+            "params": {
+              "amount": 0.22,
+              "size": 7,
+              "speed": 0.3,
+              "fall": 0.7
             }
           }
         ],

@@ -78253,7 +78253,7 @@
       "spawn"
     ]
   },
-  "revision": "b2ee8e17709d36ca",
+  "revision": "d1133bbda4ff5dc2",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -92723,7 +92723,7 @@
     },
     {
       "source": "void-runner/consumable-spec.js",
-      "line": 133,
+      "line": 142,
       "text": "\"audioWhispers\": {\"group\": \"audio\", \"label\": \"Whispers and imagined voices\", \"help\": \"Soft synthetic murmurs round the head. They are made up by the game, are clearly not speech from other players, and are never mixed into voice chat.\", \"params\": {",
       "kind": "source-reference"
     },
@@ -102287,10 +102287,10 @@
     "void-runner/consumable-curves.js": "653a4335bc326941f891047817c6c5f30b3f4579c0feee60cfe26c37a96878dc",
     "void-runner/consumable-dashboard.js": "60dfc3121ee67516863c8fce653259b7ab56f6b82dcd36285f861abba6cbfb72",
     "void-runner/consumable-gameplay.js": "5774d999aca64438763677d2956a1aa8943fde8e62bb4feebf7f64ea3548105b",
-    "void-runner/consumable-renderer.js": "1d1917f120c3159226670dfc22704d83c74d3b3bca28f650a08c1d59afb8ef57",
-    "void-runner/consumable-spec.js": "133d228eddd0a2fe3f873e22c245f6b958dba477d3c33bb59c0449235ab5c306",
-    "void-runner/consumable-studio.js": "6a2e0b66eb6c2e50b656574b10a4c7e72233d0108ba27812d5e2f4cfe834d1a0",
-    "void-runner/consumables.js": "9c52b297e398119cbd489e545c5a76ff868bb2c92fb64358f1605891f6b13463",
+    "void-runner/consumable-renderer.js": "c55189a6128ace433a7f1561e5f798a0e9ff61c56f320ddcb9311103fead3a6a",
+    "void-runner/consumable-spec.js": "265c75339037f8124adb2709dbebfe288e6ed564821a15c1f58b09d3523b195b",
+    "void-runner/consumable-studio.js": "9eeee8a73c37c745830ed427104dbb6f52154a1985962056e57f177ffb981a17",
+    "void-runner/consumables.js": "41b9ad3e26573199901627ad1c44050ded8608f6b99a6f56160330af22bdfb6a",
     "void-runner/content.js": "f0a387c90a7359a9f9571dc31f8fac19c26c74f8108380e854a06b1804d7f9dd",
     "void-runner/conversation-history.js": "81244b2e623ec0aa9a0bad40fb6d5705c264b61f790bff8dc5391885f8ccccba",
     "void-runner/conversation-ui.js": "db91055b789400c8bad4d811b5e78d836bdada59152d7106155ffd3328b7356d",

@@ -168,15 +168,31 @@
   {"name":"Lazarus","category":"recovery","tier":5,"price":800,"seconds":0,"description":"Experimental recovery technology. The name was not chosen for subtlety.","stats":{"health":1},"reaction":""}
  ];
  const marketIds=new Set(marketProducts.map(p=>p.name.toLowerCase().replace(/[^a-z0-9]+/g,'-')));
+ /* The owner, 7 Dec 2026: "Make everything very noticeable. Make consumables that are supposed to be strong be overwhelming". Each style is clearly visible or
+    audible on its own; MARKET_STRENGTH scales it by grade (I noticeable … V overwhelming), and the higher grades add the layers in MARKET_LAYERS. */
  const marketEffects={
-  clarity:['colorShift',{contrast:1.10,saturation:1.02}],sharp:['colorShift',{contrast:1.18,saturation:1.05}],
-  fizz:['colorShift',{saturation:1.40}],iridescent:['colorShift',{saturation:1.45,hueSpeed:5}],
-  midnight:['colorShift',{tintHue:245,tintAmount:.30,contrast:1.2}],
-  amber:['colorShift',{tintHue:36,tintAmount:.20}],bloom:['lensGrade',{glow:.25}],
-  trails:['motionTrails',{opacity:.12}],split:['chromaticAberration',{separation:.004}],
-  warm:['audioFilter',{lowpass:11000}],quiet:['audioFilter',{lowpass:6500}],
-  space:['audioEcho',{feedback:.12,mix:.14}],music:['audioEcho',{mix:.08,feedback:.06}]
+  clarity:['colorShift',{contrast:1.12,saturation:1.7,exposure:.3}],sharp:['colorShift',{contrast:1.06,saturation:1.45,exposure:.24}],
+  fizz:['colorShift',{saturation:2.2,hue:25,channelSplit:.35}],iridescent:['colorShift',{saturation:2.4,hue:70,hueSpeed:40,channelSplit:.4}],
+  midnight:['colorShift',{tintHue:245,tintAmount:.6,contrast:1.15,exposure:.04}],
+  amber:['colorShift',{tintHue:36,tintAmount:.5,saturation:1.35,exposure:.08}],bloom:['lensGrade',{glow:.8,blur:.35,brightness:.15}],
+  trails:['motionTrails',{opacity:.9,length:.85,afterimages:3,decay:1.5,tintHue:300,tintAmount:.5}],split:['chromaticAberration',{separation:.018,radial:.8,pulse:1}],
+  warm:['audioFilter',{lowpass:3200}],quiet:['audioFilter',{lowpass:1400}],
+  space:['audioEcho',{delay:.32,feedback:.45,reverb:.65,mix:.55}],music:['audioEcho',{delay:.24,feedback:.32,reverb:.45,mix:.4}],
+  tunnel:['tunnelVision',{radius:.62,softness:.45,darkness:.32,pulse:.4}],haze:['wavyVision',{amplitude:.014,frequency:7,noise:.5}],
+  ghost:['doubleVision',{offsetX:.03,offsetY:.008,opacity:.6,oscillation:1}],figures:['peripheralFigures',{opacity:.65,pace:.6}],
+  whispers:['audioWhispers',{level:.6,density:1.2,pitch:.4}],pulse:['audioHeartbeat',{bpm:118,level:.7}],slowpulse:['audioHeartbeat',{bpm:64,level:.6}],
+  sway:['cameraMotion',{sway:1.6,swayRate:.25,drift:1,bob:.03,zoomPulse:2}],echoes:['timePerception',{interval:.2,persistence:.7}],
+  lights:['particles',{count:140,size:.16,hue:300,drift:.8}],prism:['kaleidoscope',{segments:6,rotation:10,blend:.3}],melt:['fractalWarp',{complexity:3,scale:2,distortion:.5,colorBlend:.4}],
+  breathe:['breathingWorld',{amount:.5,rate:.25,scale:1.6}],crumble:['disintegrate',{amount:.22,size:7,speed:.3,fall:.7}],
+  focus:['depthFocus',{distance:6,width:4,blur:.8}],pitchdown:['audioPitch',{semitones:-4,wobble:.35}]
  };
+ // Contrast stays low and exposure up: the streets are dark at night, so a strong dose overwhelms without blacking the view out.
+ // how hard each grade hits: screen effects may go past 1 (the spec allows up to 3), sound stays within 1
+ const MARKET_STRENGTH={visual:[0,.9,1.1,1.4,1.8,2.4],audio:[0,.8,.9,1,1,1],fadeIn:[0,2,2,3,4,6]};
+ const MARKET_LAYERS={'overclock':['pulse'],'redline':['pulse','tunnel'],'infinite-circuit':['pulse','tunnel','sway'],'heartbeat':['slowpulse'],
+  'zero-noise':['tunnel'],'oracle':['focus','figures','whispers'],'afterglow':['lights','breathe'],'liquid-midnight':['breathe','pitchdown'],
+  'heaven-exe':['prism','lights','melt','breathe'],'ghost-frequency':['ghost','figures','whispers','echoes','crumble'],'heatwave':['haze'],'after-hours':['sway','ghost','breathe'],
+  'endless-night':['tunnel','slowpulse','sway','echoes','crumble']};
  function addMarketProducts(items,vendors){
   const types={energy:['stimulants','⚡','drink','Kinetic Grid'],focus:['stimulants','◉','swallow','Signal Optics'],
    sensory:['beverages','◈','drink','Midnight Bottling'],social:['beverages','♥','drink','After Hours Works'],recovery:['medical','✚','apply','Ward Medical']};
@@ -192,9 +208,9 @@
    if(stats.health)c.onUseHealth=stats.health;
    if(stats.stamina)c.onUseStamina=stats.stamina;
    for(const [stat,amount] of Object.entries(stats))if(stat!=='health'&&stat!=='stamina')c.modifiers.push({stat,amount,duration:seconds,delay:0});
-   for(const style of product.fx||[]){
-    const [type,params]=marketEffects[style],effect=newEffect(type,style);
-    Object.assign(effect,{duration:seconds,intensity:.55,fadeIn:3,fadeOut:5});
+   for(const style of [...product.fx||[],...MARKET_LAYERS[id]||[]]){
+    const [type,params]=marketEffects[style],effect=newEffect(type,style),group=S.effects[type].group==='audio'?'audio':'visual';
+    Object.assign(effect,{duration:seconds,intensity:MARKET_STRENGTH[group][tier],fadeIn:MARKET_STRENGTH.fadeIn[tier],fadeOut:5});
     if(type==='colorShift')Object.assign(effect.params,{hueSpeed:0,tintAmount:0,channelSplit:0,saturation:1,contrast:1});
     Object.assign(effect.params,params);c.effects.push(effect);
    }
@@ -207,7 +223,8 @@
  function seed(){const sprint=newItem('sprint-tonic','Sprint tonic');Object.assign(sprint,{description:'You move faster for 90 seconds.',category:'stimulants',icon:'⚡',price:40,status:'published',stack:5});
   sprint.consumable={effects:[],modifiers:[{stat:'runSpeed',amount:.2,delay:0,duration:90},{stat:'walkSpeed',amount:.2,delay:0,duration:90}]};
   const tint=newItem('street-tint','Street tint');Object.assign(tint,{description:'A light colour wash for 60 seconds.',category:'substances',icon:'◐',price:15,status:'published',stack:5});
-  const fx=newEffect('colorShift','tint-wash');Object.assign(fx.params,{hue:8,hueSpeed:0,saturation:1.15,contrast:1,tintAmount:0});fx.intensity=1;fx.duration=60;fx.fadeIn=2;fx.fadeOut=4;tint.consumable={effects:[fx],modifiers:[]};
+  const fx=newEffect('colorShift','tint-wash');Object.assign(fx.params,{hue:25,hueSpeed:0,saturation:1.7,contrast:1.15,channelSplit:.3,tintAmount:0});fx.intensity=1;   // the owner, 7 Dec 2026: very noticeable
+ fx.duration=60;fx.fadeIn=2;fx.fadeOut=4;tint.consumable={effects:[fx],modifiers:[]};
   const entries=[newVendorEntry('sprint-tonic',40),newVendorEntry('street-tint',15)];entries.forEach(e=>{e.stock=9999;e.maxStock=9999;});
   const vendors=[{id:'shop-here',name:'SHOP HERE counter',kind:'counter',location:'District store',entity:'shop-here',entries}];
   const initial={'kiosk-entrance':[[sprint,40]],'kiosk-far-1':[[tint,15]],'kiosk-far-2':[[sprint,38],[tint,18]],'vend-drinks':[[sprint,45]],'vend-dispensary':[[sprint,42],[tint,20]],'vend-neurohackers':[[tint,17]]};
@@ -240,7 +257,7 @@
   });
   const nightLens=clone(tint);
   Object.assign(nightLens,{id:'hq-amber-lens',name:'Amber Contrast Lens',description:'A disposable optical film that tints your view amber for one minute.',price:28});
-  Object.assign(nightLens.consumable.effects[0].params,{tintHue:37,tintAmount:.23,contrast:1.12});
+  Object.assign(nightLens.consumable.effects[0].params,{tintHue:37,tintAmount:.55,contrast:1.3,saturation:1.3,hue:0,channelSplit:0});
   for(const [entity,items] of [['hq-night-optics',[nightLens,tint]],['hq-shift-supply',[sprint,...patchItems]]]){
    const seller=S.vendorRegistry.find(v=>v.entity===entity);
    vendors.push({...seller,id:entity,entries:items.map(it=>({...newVendorEntry(it.id,it.price),stock:20,maxStock:20,restock:{mode:'interval',every:300,amount:2}}))});

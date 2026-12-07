@@ -47,13 +47,19 @@
  }
  const shader=`precision highp float;
  varying vec2 vUV; uniform sampler2D textureSampler,historySampler,history2,history3,history4;uniform float trail,trailCount;uniform vec2 trailTint,figures;
- uniform vec4 grade,hue,tunnel,wave,split,ghost,fold,warp,screen; uniform vec2 eye,motion,resolution,velocity; uniform float pixelSize,blurLength,splitView;uniform sampler2D focusSampler;uniform vec3 focus; uniform float clock;
+ uniform vec4 grade,hue,tunnel,wave,split,ghost,fold,warp,screen,breathe,shatter;uniform float clarity; uniform vec2 eye,motion,resolution,velocity; uniform float pixelSize,blurLength,splitView;uniform sampler2D focusSampler;uniform vec3 focus; uniform float clock;
  vec3 hueRotate(vec3 c,float a){vec3 k=vec3(.57735);return c*cos(a)+cross(k,c)*sin(a)+k*dot(k,c)*(1.-cos(a));}
  float noise(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
  void main(){
  if(splitView>.5 && vUV.x<.5){gl_FragColor=texture2D(textureSampler,vUV);return;}
  vec2 uv=vUV+motion;vec2 center=uv-eye;float r=length(center);
  if(fold.w>0.){float sector=6.28318/max(2.,fold.x);float a=abs(mod(atan(center.y,center.x)+fold.y,sector)-sector*.5);uv=mix(uv,eye+vec2(cos(a),sin(a))*r*fold.z,fold.w);}
+ if(breathe.x>0.){vec2 q=uv*breathe.z;float s1=sin(q.x*3.1+breathe.y*.7+sin(q.y*2.3+breathe.y*.5)),s2=cos(q.y*2.7-breathe.y*.6+sin(q.x*1.9-breathe.y*.4));uv=eye+(uv-eye)*(1.-breathe.x*1.5*sin(breathe.y));uv+=breathe.x*vec2(s1,s2);}
+ float shard=0.,seam=0.;
+ if(shatter.x>0.){vec2 g=uv*vec2(shatter.y*resolution.x/resolution.y,shatter.y),ip=floor(g),fp=fract(g),cell=ip;float d1=8.,d2=8.;   // jagged shards: the nearest of jittered points
+  for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){vec2 o=vec2(float(i),float(j)),c=ip+o,pt=o+vec2(noise(c),noise(c+17.3))-fp;float d=dot(pt,pt);if(d<d1){d2=d1;d1=d;cell=c;}else if(d<d2)d2=d;}
+  float h=noise(cell),cyc=shatter.z+h*7.,ph=fract(cyc);
+  if(noise(cell+floor(cyc)*1.37)<shatter.x){uv.y+=ph*ph*shatter.w*.3;uv.x+=(h-.5)*ph*.06*shatter.w;shard=smoothstep(.55,1.,ph);seam=(1.-smoothstep(0.,.07,sqrt(d2)-sqrt(d1)))*smoothstep(0.,.15,ph);}}
  uv+=wave.x*vec2(sin(uv.y*wave.y+wave.z),cos(uv.x*wave.y+wave.z)*wave.w);
  uv+=warp.x*vec2(sin(uv.y*warp.y+clock)*cos(uv.x*warp.z),cos(uv.x*warp.y+clock));
  if(screen.w>0.){float band=noise(vec2(floor(uv.y*32.),floor(clock*6.)));uv.x+=screen.w*step(.82,band)*(band-.82)*.18;}
@@ -77,6 +83,7 @@
    col*=1.-(1.-smoothstep(-.002,.008,min(head,min(body,legs))))*figures.x;
   }
  }
+ if(shatter.x>0.){vec3 hole=vec3(noise(floor(vUV*resolution/3.)+floor(clock*24.)))*vec3(.22,.25,.32);col=mix(col,hole+col*.1,shard);col+=seam*(1.-shard)*vec3(.9,.75,.55)*.7;}
  col+=screen.y*max(col-.65,0.);col+=(noise(vUV*500.+fract(clock))-.5)*screen.z;
  col*=1.-tunnel.z*smoothstep(tunnel.x,tunnel.x+max(.001,tunnel.y),distance(vUV,eye)*1.42);
  if(trail>0.){
@@ -85,9 +92,11 @@
   if(trailCount>2.5){after+=texture2D(history3,vUV).rgb*.5;sum+=.5;}
   if(trailCount>3.5){after+=texture2D(history4,vUV).rgb*.35;sum+=.35;}
   after/=sum;after=mix(after,hueRotate(after,trailTint.x),trailTint.y);col=mix(col,after,trail);
- }gl_FragColor=vec4(clamp(col,0.,1.),pixel.a);}`;
+ }
+ col=mix(col,texture2D(textureSampler,vUV).rgb,clarity);gl_FragColor=vec4(clamp(col,0.,1.),pixel.a);}`;
+ const VISIBILITY={tunnel:.82,exposure:-.6,fold:.8,invert:.85,showThrough:.35};
  function uniforms(frame,limits){
-  const u={grade:[1,1,0,0],hue:[0,0,0,0],tunnel:[1,.1,0,0],wave:[0,1,0,0],split:[0,0,0,0],ghost:[0,0,0,0],fold:[2,0,1,0],warp:[0,0,0,0],screen:[0,0,0,0],eye:[.5,.5],motion:[0,0],fov:0,trail:0,trailCount:1,trailTint:[0,0],pixelSize:1,blurLength:0,figures:[0,0],historyInterval:0,focus:[1,1,0]};
+  const u={grade:[1,1,0,0],hue:[0,0,0,0],tunnel:[1,.1,0,0],wave:[0,1,0,0],split:[0,0,0,0],ghost:[0,0,0,0],fold:[2,0,1,0],warp:[0,0,0,0],screen:[0,0,0,0],eye:[.5,.5],motion:[0,0],fov:0,trail:0,trailCount:1,trailTint:[0,0],pixelSize:1,blurLength:0,figures:[0,0],historyInterval:0,focus:[1,1,0],breathe:[0,0,1,0],shatter:[0,10,0,0],clarity:0};
   const motion=limits.motion?1:0,dist=limits.distortion?1:0,flash=limits.flashing?1:0;
   for(const [type,entries] of frame.effects)for(const {weight:w,params:p,time:t} of entries){
    const rad=Math.PI/180,osc=Math.sin(t*2);
@@ -108,18 +117,25 @@
     case 'tunnelVision':u.eye=[p.centerX,p.centerY];u.tunnel=[p.radius,p.softness,p.darkness*w*(1+osc*p.pulse*.15*flash),0];break;
     case 'motionTrails':u.trail=Math.max(u.trail,clamp(p.length*p.opacity*w*Math.exp(-p.decay/60)*motion,0,.92));u.trailCount=Math.max(u.trailCount,Math.round(clamp(p.afterimages??1,1,4)));u.trailTint=[p.tintHue*rad,p.tintAmount];break;
     case 'cameraMotion':u.motion=[w*motion*(Math.sin(t*p.swayRate*6.28)*p.sway*.005+Math.sin(t*19)*p.shake*.0015),w*motion*(Math.cos(t)*p.bob*.05+Math.sin(t*.3)*p.drift*.002)];u.fov=(p.fov+osc*p.zoomPulse)*rad*w*motion;break;
+    case 'breathingWorld':u.breathe=[Math.max(u.breathe[0],clamp(p.amount*w*dist*.012,0,.025)),t*p.rate*motion*6.283,p.scale,0];break;
+    case 'disintegrate':u.shatter=[Math.max(u.shatter[0],clamp(p.amount*w*dist,0,.7)),p.size,t*p.speed*motion,p.fall];break;
     case 'signalGlitch':u.screen[3]=Math.max(u.screen[3],p.amount*w*dist*motion*flash);break;
     case 'lensGrade':u.screen=[p.blur*.004*w,p.glow*w,p.grain*.12*w*flash,u.screen[3]];u.grade[2]+=p.brightness*w;break;
    }
   }
   u.grade[0]=clamp(u.grade[0],0,3);u.grade[1]=clamp(u.grade[1],.5,2);u.grade[2]=clamp(u.grade[2],-1,1);u.grade[3]=clamp(u.grade[3],0,1);
   u.hue[1]=clamp(u.hue[1],0,1);u.hue[3]=clamp(u.hue[3],0,1);u.tunnel[2]=clamp(u.tunnel[2],0,1);
+  /* The owner, 7 Dec 2026: "You should always be able to see at least a little". Nothing may black out, fold away or smear the whole view: the tunnel and
+     the exposure keep a floor, and the stronger the effects take over the picture, the more of the plain scene shows through (up to 35%). */
+  u.tunnel[2]=Math.min(u.tunnel[2],VISIBILITY.tunnel);u.grade[2]=Math.max(u.grade[2],VISIBILITY.exposure);u.fold[3]=Math.min(u.fold[3],VISIBILITY.fold);u.hue[1]=Math.min(u.hue[1],VISIBILITY.invert);
+  const takeover=u.fold[3]+Math.max(0,u.tunnel[2]-.4)+u.warp[0]*12+u.screen[0]*100+u.ghost[2]*.4+u.shatter[0]+u.breathe[0]*12+(u.pixelSize-1)/12+u.hue[1]*.5+u.trail*.4;
+  u.clarity=Math.min(VISIBILITY.showThrough,takeover*.25);
   return u;
  }
  function attach(scene,getFrame){
   const B=root.BABYLON;B.Effect.ShadersStore.vrConsumableFragmentShader=shader;
   let pass=null,owner=null,frame=null,clock=0,offset=0,baseFov=0,history=null,output=null,copier=null,valid=false;
-  const four=['grade','hue','tunnel','wave','split','ghost','fold','warp','screen'],two=['eye','motion','figures'];
+  const four=['grade','hue','tunnel','wave','split','ghost','fold','warp','screen','breathe','shatter'],two=['eye','motion','figures'];
   let depth=null;
   function clearDepth(){
    if(!depth)return;
@@ -168,8 +184,8 @@
   const before=scene.onBeforeCameraRenderObservable.add(camera=>{
    if(camera!==scene.activeCamera)return;
    const input=getFrame();dust(camera,input);if(!input||![...input.frame.effects.keys()].some(type=>spec.effects[type]?.group!=='audio'&&type!=='particles')){detach();return;}
-   if(camera!==owner){detach();owner=camera;pass=new B.PostProcess('Consumable effects','vrConsumable',[...four,...two,'clock','trail','trailCount','trailTint','resolution','velocity','pixelSize','blurLength','splitView','focus'],['historySampler','focusSampler','history2','history3','history4'],1,camera,B.Texture.BILINEAR_SAMPLINGMODE,scene.getEngine());pass.onApply=fx=>{
-    if(!frame)return;for(const k of four)fx.setFloat4(k,...frame[k]);for(const k of two)fx.setFloat2(k,...frame[k]);const engine=scene.getEngine();fx.setFloat2('resolution',engine.getRenderWidth(),engine.getRenderHeight());fx.setFloat2('velocity',...velocity);fx.setFloat3('focus',frame.focus[0],frame.focus[1],depth?frame.focus[2]:0);if(depth)fx.setTexture('focusSampler',depth.getDepthMap());fx.setFloat('splitView',frame.splitView?1:0);fx.setFloat('pixelSize',frame.pixelSize);fx.setFloat('blurLength',frame.blurLength);fx.setFloat('clock',clock);fx.setFloat('trail',valid?frame.trail:0);fx.setFloat('trailCount',written);fx.setFloat2('trailTint',...frame.trailTint);
+   if(camera!==owner){detach();owner=camera;pass=new B.PostProcess('Consumable effects','vrConsumable',[...four,...two,'clock','trail','trailCount','trailTint','resolution','velocity','pixelSize','blurLength','splitView','focus','clarity'],['historySampler','focusSampler','history2','history3','history4'],1,camera,B.Texture.BILINEAR_SAMPLINGMODE,scene.getEngine());pass.onApply=fx=>{
+    if(!frame)return;for(const k of four)fx.setFloat4(k,...frame[k]);for(const k of two)fx.setFloat2(k,...frame[k]);const engine=scene.getEngine();fx.setFloat2('resolution',engine.getRenderWidth(),engine.getRenderHeight());fx.setFloat2('velocity',...velocity);fx.setFloat3('focus',frame.focus[0],frame.focus[1],depth?frame.focus[2]:0);if(depth)fx.setTexture('focusSampler',depth.getDepthMap());fx.setFloat('splitView',frame.splitView?1:0);fx.setFloat('pixelSize',frame.pixelSize);fx.setFloat('blurLength',frame.blurLength);fx.setFloat('clock',clock);fx.setFloat('clarity',frame.clarity);fx.setFloat('trail',valid?frame.trail:0);fx.setFloat('trailCount',written);fx.setFloat2('trailTint',...frame.trailTint);
     const names=['historySampler','history2','history3','history4'];
     for(let i=0;i<written;i++){
      const index=(nextHistory-1-i+historyFrames.length)%historyFrames.length;
@@ -192,5 +208,5 @@
   function dispose(){scene.onBeforeCameraRenderObservable.remove(before);scene.onAfterCameraRenderObservable.remove(after);if(particles){particles.dispose(true);particles=null;}detach();}
   scene.onDisposeObservable.addOnce(dispose);return dispose;
  }
- const api={curveValue,clamp,envelope,staminaAfter,recoveryRate,sample,uniforms,attach};if(typeof module!=='undefined')module.exports=api;else root.VoidConsumableRenderer=api;
+ const api={VISIBILITY,curveValue,clamp,envelope,staminaAfter,recoveryRate,sample,uniforms,attach};if(typeof module!=='undefined')module.exports=api;else root.VoidConsumableRenderer=api;
 })(globalThis);
