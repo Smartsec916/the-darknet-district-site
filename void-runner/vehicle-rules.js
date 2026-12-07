@@ -30,7 +30,7 @@
  const MODEL=Object.freeze({id:'vehicle:utility',src:'assets/models/vehicles/utility-vehicle.glb',name:'UTILITY VEHICLE',spinSign:1,steerSign:-1});   // the glTF loader mirrors X, so the steering pivot turns the other way
  const RIG_SPEC=Object.freeze({...SPEC,
   wheelbase:5.1,track:2.25,wheelR:.55,
-  maxSpeed:10.5,boostSpeed:12.5,accel:3.5,boostAccel:4.4,reverseSpeed:3.3,reverseAccel:2.2,
+  maxSpeed:12.5,boostSpeed:16,accel:4,boostAccel:5,reverseSpeed:3.3,reverseAccel:2.2,   // the owner, 7 Dec 2026: "make the trucks go slightly faster" (was 10.5 / boost 12.5, accel 3.5 / 4.4)
   maxSteer:.67,steerFalloff:8,grip:10,
   circles:[-3.75,-2.5,-1.25,0,1.25,2.5,3.75],circleR:1.46,
   walkBoxes:[-3.65,-1.8,0,1.8,3.65],walkHalf:1.23,walkHeight:3.6,highSolid:3.85,
@@ -38,7 +38,8 @@
   exits:[[-2.08,2.55],[2.08,2.55],[-2.5,1],[2.5,1],[0,-5.75],[0,5.75]],
   chase:{...SPEC.chase,distance:10,height:4.1}
  });
- const RIG_MODEL=Object.freeze({id:'vehicle:quay-freight',src:'assets/models/vehicles/low-quay-freight-rig.glb',name:'FREIGHT RIG',spinSign:1,steerSign:-1});
+ const RIG_MODEL=Object.freeze({id:'vehicle:quay-freight',src:'assets/models/vehicles/low-quay-freight-rig.glb',name:'FREIGHT RIG',spinSign:1,steerSign:-1,
+  headlights:Object.freeze({x:.95,y:1.24,z:4.39,reach:11})});   // the lamp_warm boxes of tools/assets/vehicles/build_low_quay_freight_rig.py; lit by vehicle-lights.js (the owner, 7 Dec 2026)
  // Where the vehicle is parked when a location loads (reset on every load; nothing is saved). Vesper: in the open east of the workshop's right wall,
  // clear of the garage door (x -11..11 at z 0), the landing pad (x 1..23, z 13..37), the shooting lane (x 34..50) and Mara, the doors and the spawn.
  const SPOTS={vesper:{x:19.5,z:-8,yaw:0}};

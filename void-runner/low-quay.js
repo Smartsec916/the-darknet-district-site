@@ -67,6 +67,18 @@
   }
   return parts;
  };
+ // Stock inside each warehouse (the owner, 7 Dec 2026: "There should be pallets of things inside the warehouses"): rows of steel pallet racks across the floor,
+ // three levels each, loaded with pallets. The aisle from the freight door to the walkers' door (both on the dock line) stays clear, and so does the receiver's spot.
+ // Same list for collision (solids) and drawing (low-quay-city.js). Loads are picked by a fixed hash, so every visit looks the same.
+ const RACK={depth:1.1,aisle:3.2,clear:4.3,end:1.4,bay:1.45,levels:[0,1.7,3.4],top:5,loads:['carton','wrap','crate','drum','wrap','carton']};
+ const warehouseStock=w=>{const {x0,x1,z0,z1,dock}=w,racks=[],pallets=[];let seed=Math.imul(w.z0+7,2654435761)>>>0;
+  const rnd=()=>{seed^=seed<<13;seed>>>=0;seed^=seed>>>17;seed^=seed<<5;seed>>>=0;return seed/4294967296;};
+  const ax0=x0+RACK.end,ax1=x1-RACK.end;
+  for(const [a,b,dir] of [[z0+.5,dock-RACK.clear,1],[dock+RACK.clear,z1-.5,-1]]){   // fill from the end wall toward the aisle: rack against the wall, then aisle, rack, ...
+   for(let z=dir>0?a+RACK.depth/2:b-RACK.depth/2;dir>0?z+RACK.depth/2<=b:z-RACK.depth/2>=a;z+=dir*(RACK.depth+RACK.aisle))racks.push({x0:ax0,x1:ax1,z,depth:RACK.depth});}
+  racks.forEach((r,ri)=>{const n=Math.floor((r.x1-r.x0)/RACK.bay);for(let i=0;i<n;i++){const x=r.x0+(i+.5)*(r.x1-r.x0)/n;
+   RACK.levels.forEach((y,li)=>{if(rnd()<(li?.28:.16))return;const kind=RACK.loads[Math.floor(rnd()*RACK.loads.length)];pallets.push({x,z:r.z,y,kind,h:kind==='drum'?.95:.75+rnd()*.55,rack:ri});});}});
+  return {racks,pallets};};
  const FREIGHT_STORE={id:'low-quay-freight-store',name:'Reserved storefront',x0:-88,x1:-76,z0:354,z1:359,h:3.8};
  const storeParts=()=>{
   const {x0,x1,z0,z1,h}=FREIGHT_STORE;
@@ -125,7 +137,8 @@
   const CO=court();if(CO)S.push(...CO.solids());   // the food court's railings, stalls and tables (low-quay-court.js)
   const CL=club();BLOCKS.forEach((b,i)=>{if(CL&&CL.isClubBlock(b))return;
    const warehouse=WAREHOUSES.find(w=>w.x0===b[0]&&w.z0===b[2]);
-   if(warehouse){warehouseParts(warehouse).filter(p=>p.y-p.h/2<2.8).forEach((p,j)=>S.push({id:warehouse.id+'-wall-'+j,position:[p.x,p.y,p.z],size:[p.w,p.h,p.d]}));return;}
+   if(warehouse){warehouseParts(warehouse).filter(p=>p.y-p.h/2<2.8).forEach((p,j)=>S.push({id:warehouse.id+'-wall-'+j,position:[p.x,p.y,p.z],size:[p.w,p.h,p.d]}));
+    warehouseStock(warehouse).racks.forEach((r,j)=>S.push({id:warehouse.id+'-rack-'+j,position:[(r.x0+r.x1)/2,RACK.top/2,r.z],size:[r.x1-r.x0+.1,RACK.top,r.depth+.1]}));return;}
    const st=STORES.find(s=>s.rect[0]>=b[0]&&s.rect[1]<=b[1]&&s.rect[2]===b[2]&&s.rect[3]<b[3]);
    if(!st)return W('block-'+i,b[0],b[1],b[2],b[3],b[4]);
    const [a0,a1,,c1]=st.rect;W('block-'+i+'-w',b[0],a0,b[2],b[3],b[4]);W('block-'+i+'-e',a1,b[1],b[2],b[3],b[4]);W('block-'+i+'-back',a0,a1,c1,b[3],b[4]);});   // the store alcove is left open
@@ -202,7 +215,7 @@
  // walk height: the stairs from the station to the quay (by z); on the quay, x too: the food court's walkway and its two flights (low-quay-court.js heightAt), and in
  // PLUG & PLAY the stage deck and the steps down from its rear doorway (low-quay-club.js heightAt)
  const groundHeight=(z,x)=>z<=STAIRS[0]?(tunnels.pad.height(x,z)||tunnels.city.height(x,z)||ramps.main.reduce((h,l)=>Math.max(h,ramps.height(l,x,z)||0),0)):z<STAIRS[1]?CITY_Y*(z-STAIRS[0])/(STAIRS[1]-STAIRS[0]):CITY_Y+(x!=null&&court()?court().heightAt(x,z):0)+(x!=null&&club()?club().heightAt(x,z):0);
- const api={ramps,groundHeight,CITY_Y,STAIRS,AXIS,SIDE_LIGHT,WALK,PASSAGE,CORE_HALF,ROWS,CANAL,BRIDGES,canalRailSpans,CORE_BLOCKS,STORES,WAREHOUSES,receiver,FREIGHT_STORE,storeParts,YARD,EAST_EDGE,warehouseParts,rigSpots,yardBounds,APARTMENT_DOORS,mirrorX,ID,WY,SEG,CX,TRACKS,Z,BOUNDS,SPAWN,BERTHS,HOME_BERTH,PARKED,TERMINAL_AT,BLOCKS,MESSAGES,TERMINAL_ID,TERMINAL_SRC,solids,interactions,layout,plan,mapSpace,live:null};
+ const api={ramps,groundHeight,CITY_Y,STAIRS,AXIS,SIDE_LIGHT,WALK,PASSAGE,CORE_HALF,ROWS,CANAL,BRIDGES,canalRailSpans,CORE_BLOCKS,STORES,WAREHOUSES,receiver,FREIGHT_STORE,storeParts,YARD,EAST_EDGE,warehouseParts,warehouseStock,RACK,rigSpots,yardBounds,APARTMENT_DOORS,mirrorX,ID,WY,SEG,CX,TRACKS,Z,BOUNDS,SPAWN,BERTHS,HOME_BERTH,PARKED,TERMINAL_AT,BLOCKS,MESSAGES,TERMINAL_ID,TERMINAL_SRC,solids,interactions,layout,plan,mapSpace,live:null};
  api.models=(location,quality)=>location===ID?{[TERMINAL_ID]:{src:TERMINAL_SRC,scale:1},...(club()?.models()||{}),...(court()?.models(quality)||{}),...(quality==='low'?{}:{[RAIL_CAB_ID]:{src:RAIL_CAB_SRC},[FACADE_ID]:{src:FACADE_SRC}})}:{};
   // ---- wiring (also in Node, so the tests see the layout) ----
  api.build=build;

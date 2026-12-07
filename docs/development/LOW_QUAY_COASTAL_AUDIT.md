@@ -39,3 +39,14 @@ The owner: "The high-speed rail in Stale. Can you make it so the player can walk
   - Models load on demand like the food court's diners. Seat placement is `SIT` (on the 0.81 m cushion).
 - Two lamps light the longer car.
 - Tests: `tests/quay-rail-carriage.test.cjs`.
+
+## Warehouses and the freight causeway (7 Dec 2026, the owner's requests)
+
+- **Pallets in the warehouses:** `low-quay.js` `warehouseStock(w)` puts rows of steel pallet racks (orange beams, three levels) across each warehouse, loaded with pallets of cartons, shrink-wrapped loads, crates and drums. The aisle between the freight door and the walkers' door stays 8.6 m wide, so Ivo Rusk's spot stays clear, with 3.2 m between racks. The racks are solid. The same layout appears on every visit.
+- **Truck headlights:** `vehicle-lights.js`. Each lamp gets a lens and a forward-facing flare, plus a faint beam and a soft pool on the road. There are no real lights, so a busy yard costs nothing extra. They are on every freight rig (vehicle.js) and on the NeoChinatown yard's parked rigs (ncz-industrial.js).
+- **Faster rigs:** top speed 12.5 m/s (was 10.5) and boost 16 (was 12.5), with a little more pull.
+- **The road past the inspection gates:** drawn 240 m past each gate (`VIEW` in `quay-freight-art.js`; it was 32 m and then black). This is drawing only; where you can drive and the crossing are unchanged.
+- **Traffic:** `quay-highway-life.js`. Freight rigs run both ways on the road drawn in each outdoor causeway scene (2 on Low quality, up to 5 on Ultra). They keep to the right-hand lane, slow and stop behind the player or another rig, and turn round out of sight at the end of the drawn road. They are scenery: no collision and nothing saved.
+- **Ships in the sky:** once the star dome shows, a far ship (700–1500 m away, 150–420 m up) crosses every 14–40 s, at most two at a time. It is a dark hull with blue engine glow and blinking lights, and fades with the sky.
+- **Sign:** the West Causeway's "01 →" now reads "GREENHOUSE →".
+- Restrictions: none added.

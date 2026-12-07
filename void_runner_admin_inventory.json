@@ -78253,7 +78253,7 @@
       "spawn"
     ]
   },
-  "revision": "123cd8b03c820d44",
+  "revision": "c92fb8523270e928",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -94361,25 +94361,25 @@
     },
     {
       "source": "void-runner/low-quay.js",
-      "line": 530,
+      "line": 543,
       "text": "root.VoidRailPA?.say(phase,stopName(stop),{x:2,y:3,z});",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/low-quay.js",
-      "line": 534,
+      "line": 547,
       "text": "root.VoidRailPA?.say('departure',stopName(from),speaker);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/low-quay.js",
-      "line": 563,
+      "line": 576,
       "text": "root.VoidRailPA?.say(servicePhase,'Low Quay',{x:16,y:3,z:284});",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/low-quay.js",
-      "line": 589,
+      "line": 602,
       "text": "if(R.t>=R.dur-4&&!R.announced){R.announced=true;root.VoidRailPA?.say('approach',stopName(trainStop),speaker);}",
       "kind": "source-reference"
     },
@@ -99664,6 +99664,12 @@
       "kind": "source-reference"
     },
     {
+      "source": "void-runner/quay-freight-art.js",
+      "line": 401,
+      "text": "box(steel,x,2.9,z,.24,5.8,.24);sign('GREENHOUSE  →',x,6.6,z,9.6,1.65,-Math.PI/2,true);   // the owner, 7 Dec 2026: \"'01 ->' should say 'Greenhouse ->'\"",
+      "kind": "source-reference"
+    },
+    {
       "source": "void-runner/quay-freight-road.js",
       "line": 306,
       "text": "root.talkChoice([{who:contact?jobs.contacts[contact].name:item.worker?'Vanta Rose':'Freight terminal',text:message,silent:true}],choices,'QUAY FREIGHT',{menu:true,cancel:resume});",
@@ -102361,10 +102367,10 @@
     "void-runner/live-content.js": "48fb3e3c1a2a12bc5dfb1a166b2f6b95f9a90f9725af0c2df1f961698885cdc0",
     "void-runner/loading.js": "3b1ce003609f717d0bb8bc7f75ed29408007bea0fdeb582fee24247e50440d94",
     "void-runner/local-progress.js": "a277ca2a7f3c54df324fbbb99052281699e10eebae4a81ffd38c362d0ad753d8",
-    "void-runner/low-quay-city.js": "b177181de02530e76a063b56ea73ec880652eb8c636c0da016af79bfebe2cf9c",
+    "void-runner/low-quay-city.js": "fee590658223a5fbc83dbe407fd1182cbe11bde9ffec156630e6cb5356bf14be",
     "void-runner/low-quay-club.js": "478d4229bbff091e863fef8ef7aa8b14c72c2134578abb6bfc49220754f79984",
     "void-runner/low-quay-court.js": "68357a67df1c6fea36c0e5eaa028d4ba5bf1d223e30becf7e18e9a648c788e51",
-    "void-runner/low-quay.js": "96a247bb4cf91e4fd6fa79f4c62ce47fbd338bc76d65e93a477d4d376ee6ad07",
+    "void-runner/low-quay.js": "695fe2367918c5b3b998bfec75f63fa9651f00da576780373681d88168487510",
     "void-runner/lucky-cat.js": "ffd9366d9a813a05c928d66364ba72ec702d670313dd926ba5e45539b73d1b03",
     "void-runner/main-story.js": "1c7e05436c2c445436feb1082f6ae76750c853bfecd8aefba1e70f0916e17de9",
     "void-runner/market-social.js": "7a6ff8ccecb3cf1cdc524ff2144ca311fe71642e913d310ef937fda5045d9d6d",
@@ -102416,7 +102422,7 @@
     "void-runner/ncz-food-stands.js": "8fc0dde859347fde1ef224da33f236fe8493efdefa4dbd76ab3b3862ed2ad6f6",
     "void-runner/ncz-gate-transit.js": "1d14588bf28e78b8983afeab2ef0359a664a6c50431f2ace9bcd1ba19dbf0b8b",
     "void-runner/ncz-gates.js": "d26fa560b6b6e4f41c6ddfa13fcdb248397821174a6fcdaa1b6184d70e3b8007",
-    "void-runner/ncz-industrial.js": "467a551c3cf17a9d3eeebebae7f4d8b907d55060463d47c33ef97bc04ed2b721",
+    "void-runner/ncz-industrial.js": "9ce9e2c02a9e91d727917a4966f7863a0081251160c45290e2179c6c46903081",
     "void-runner/ncz-nightclub.js": "e9a12e911b40497ba358db8fae2469bb2631af5c11bcdc7a29337dc19043a3da",
     "void-runner/ncz-nightlife.js": "b15862fb91833fbf3ce74a03fd9fe32eba40f805ba1fdd33739b5e345727d390",
     "void-runner/ncz-outskirts-life.js": "6d7976ff5655a62ac39cca452661744c1a5c408c356f6a0a938216ed64dfdec9",
@@ -102477,9 +102483,10 @@
     "void-runner/prologue-integration.js": "d15d03b08646e9ce734e2480dffb15b871a6ed9c7f25640ad4d4cd075243da83",
     "void-runner/quay-boarding-ramps.js": "820bd051cb61ccdebb24230754d8043b1d512180c330e4e3b54a2dd839d85f99",
     "void-runner/quay-coastal-rail.js": "9f927b9749be208e189471bd930d0611a9316e3d6479bf6395aa1f7ff61c08f1",
-    "void-runner/quay-freight-art.js": "45ce1d9d6cdc6f5d2dfe4010a9817b0e7bbc9d4404b268829ab3748390c62c8b",
+    "void-runner/quay-freight-art.js": "e7839400f5450d516469783eb97c448638f5006265b170c9721de4d336cda5b5",
     "void-runner/quay-freight-jobs.js": "297019c35fc852a3ae72b05dcdf4251f584fca08c13c3db9878649223d79dd1c",
     "void-runner/quay-freight-road.js": "d91155fcda6a7cb97c6743de64d019d8b9609cb49a5bf8257bfe5db6e0b52592",
+    "void-runner/quay-highway-life.js": "ea2f5c68c54be31f049884b7524948e1122c2165aac9988545e527475903f857",
     "void-runner/quay-location-maps.js": "4138b2601f6bafe8c97d8a0c86392fc8ee03ea7450e60d01775b139999dd014e",
     "void-runner/quay-north-farms.js": "956c457073d09a5a75642daa5ba68a64f74119aa2ad25fdbbb3a4afb7aa63e2e",
     "void-runner/quay-rail-pa.js": "0423ec110c3563c4ea3140213249d1db0e96fdea21c1ebb379263771129fd1d1",
@@ -102541,8 +102548,9 @@
     "void-runner/universe.js": "c9557b94cba2d7d8f71db73772c42b97d90ebc9667482cb84a4b7378fa215cb1",
     "void-runner/update-ready.js": "7ab741c803e0f656d0fd6cf2966dfa0d0f718d28bbbdd46fa8e4734d43261ee4",
     "void-runner/vantor.js": "6034b0513aac9856a8e8ad433a78f623ba8e4692c41c0104961c360bed907c0d",
-    "void-runner/vehicle-rules.js": "37c824cc8d2e48e101b4f4e5464f0ada1636d7e2b2eb3fdb6c778589397e24a9",
-    "void-runner/vehicle.js": "4288570cd9b7ccba7688e38c6a01153f1f6f190c7b25b88a0c739c42f87d334d",
+    "void-runner/vehicle-lights.js": "26bb8df75ec62e9a3b49d1b7e19a0d07dd1ef238d480875f811126fa3e9b9762",
+    "void-runner/vehicle-rules.js": "91ce3da5cb9bb292e7fa99000e4dfedc6a613e0a23023c0c7a02f9c497271e54",
+    "void-runner/vehicle.js": "6a752c790f508299f6ccb10c625f0ee3aa302e7b7dcd65a697b16dd3e483fa61",
     "void-runner/vesper-sites-data.js": "1ae0cb574c3c113058e3f680f34a83228be224be1011f66d261e287b169489ed",
     "void-runner/vesper-sites.js": "5e2da0c0a137b2da6a8c730fe330bc0ed798096e6e91f84597d0ef44f64fb0e6",
     "void-runner/vesper-terrain.js": "eabe721718fb3fb66a4d658d5a09fcbfa724173f6ff28c7bd624ca03bd085c58",
