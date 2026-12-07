@@ -138,7 +138,7 @@
   for(const path of route.trails){let since=36;
    for(let i=1;i<path.length;i++){
     const [s,b]=path[i],[a,c]=path[i-1],length=Math.hypot(s-a,b-c);since+=length;if(since<31)continue;since=0;
-    const u=s-(b-c)*3.2/length,v=b+(s-a)*3.2/length,p=at(u,v),y=route.height(u,v);
+    const u=s-(b-c)*3.2/length,v=b+(s-a)*3.2/length,p=at(u,v),y=route.height(u,v);if(Math.hypot(u-4020,v-27)<7){since=31;continue;}   // never in front of the rail entrance's mouth
     box(dark,p.x,y+.38,p.z,.20,.76,.20);box(amber,p.x,y+.69,p.z,.18,.08,.22);box(steel,p.x,y+.8,p.z,.28,.11,.28);practical(p.x,y+.92,p.z);
    }
   }
@@ -177,7 +177,7 @@
    {attributes:['position','uv'],uniforms:['worldViewProjection','t'],needAlphaBlending:true});
   foam.backFaceCulling=false;foam.disableDepthWrite=true;surf.material=foam;
   world.onDisposeObservable.addOnce(()=>foam.dispose());
-  for(const [s,b,label] of [[3930,69,'LAKE TRAIL'],[3958,164,'FISHING BANK'],[3958,260,'BEACH  ›']]){
+  for(const [s,b,label] of [[3930,69,'LAKE TRAIL'],[3958,164,'FISHING BANK'],[3958,260,'BEACH  ›'],[3946,53,'HIGH-SPEED RAIL  ›']]){
    const p=at(s,b+3),y=route.height(s,b+3);box(bark,p.x,y+.85,p.z,.18,1.7,.18);sign(label,p.x,y+1.6,p.z-.12,2.1,.36,0);
   }
   const rack=at(3960,163),ry=route.height(3960,163);

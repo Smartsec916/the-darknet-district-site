@@ -97,10 +97,13 @@ test('High Quay approaches pass through guarded customs and both pedestrian gate
  assert.deepEqual(exits(HQ.security).map(i=>i.to),[HQ.station,rail.stations[1]]);
  assert.deepEqual(exits(HQ.station).map(i=>i.to),[HQ.city,HQ.security]);
  assert.deepEqual(exits(HQ.city).filter(i=>i.to).map(i=>i.to),[h.warehouse,HQ.station]);
- for(const [scene,count] of [[h.sea,4],[h.warehouse,10],[HQ.security,6],[HQ.station,6],[HQ.city,12]]){
+ // the rail-station robots are off for now (the owner, 7 Dec 2026), the customs robots stay; HQ.ROBOTS.rail brings the station ones back
+ assert.equal(HQ.ROBOTS.rail,false);
+ for(const [scene,count] of [[h.sea,4],[h.warehouse,10],[HQ.security,0],[HQ.station,0],[HQ.city,6]]){
   const room=freight.layout(scene),guards=room.solids.filter(s=>s.id.startsWith('security-robot-'));assert.equal(guards.length,count);
   for(const g of guards){const [x,y,z]=g.position;assert.ok(Math.abs(y-1-(room.walkFloor?.(x,z)||0))<.001);}
  }
+ assert.equal(HQ.posts(HQ.station,h,{rail:true,freight:true}).length,6);assert.equal(HQ.posts(HQ.city,h,{rail:true,freight:true}).length,12);
  const town=freight.layout(HQ.city);for(let n=-160;n<=160;n++)for(const [x,z] of [[n,0],[0,n]])assert.equal(explorer.blocked(x,z,town),false);
 });
 

@@ -38,8 +38,8 @@
   return {id,label,position:[x,y,z],range:3,action:'quay-freight-door',to,spawn,yaw};
  }
  function network(north,farms,high){
-  const sites=[{id:green,sector:north.sector,p:north.at(farms.arrival+210,43),y:farms.landY},
-   {id:solar,sector:high.island,p:high.at(4020,29),y:0}];
+  const sites=[{id:green,sector:north.sector,p:north.at(farms.arrival+210,43),side:43,y:farms.landY},
+   {id:solar,sector:high.island,p:high.at(4020,29),side:29,y:0}];
   const board=(from,to,l)=>({...door('rail-'+from+'-'+to,'BOARD TO '+names[to].toUpperCase(),...ramps.prompt(l),
    to===1?city:stations[to-2],to===1?[17.1,1.68,285]:[0,1.68,6],to===1?Math.PI/2:Math.PI),action:'quay-coastal-board',stop:from,direction:Math.sign(to-from),next:names[to],boardingWaypoint:ramps.waypoint(l)});
   const highArrival={...board(3,4,ramps.east),to:security,spawn:[0,1.68,-9],yaw:0};
@@ -85,11 +85,42 @@
   draw(false,0);
   return draw;
  }
- function entrance(site,{box,sign,steel,concrete,amber}){
-  const {x,z}=site.p;
+ /* THE STAIRS DOWN (the owner, 7 Dec 2026: "there should be stairs going down into the high speed rail station"; "If they walk in that's most likely where they
+    want to go"). The headhouse's floor is a stairwell: steps fall from its open front (-z) under the back wall to a lit landing. In metres from the site's centre
+    (x across, z along the road), heights from the ground. The ground over the well is cut away where the terrain allows it (quay-north-farms.js, holes).
+    Walking onto the top steps takes the player down (quay-freight-road.js walkIntoRail); E still works from the mouth. trigger: where that happens. */
+ const STAIRS={half:2.45,front:-2,back:1.65,steps:16,rise:.2,run:.3,landing:4.1,trigger:{half:2.2,from:-1.55,to:1.6},rearm:4};
+ const stairs={
+  // the cut in the ground, in road terms (s along the road, side across it)
+  hole:site=>({s0:site.p.s+STAIRS.front,s1:site.p.s+STAIRS.back,side0:site.side-STAIRS.half,side1:site.side+STAIRS.half}),
+  inMouth(site,x,z){const dx=x-site.p.x,dz=z-site.p.z,t=STAIRS.trigger;return Math.abs(dx)<=t.half&&dz>=t.from&&dz<=t.to;},
+  away(site,x,z){return Math.hypot(x-site.p.x,z-(site.p.z+STAIRS.front))>STAIRS.rearm;}};
+ function entrance(site,{box,sign,steel,concrete,amber,dark,practical}){
+  const {x,z}=site.p,S=STAIRS,w=S.half*2,pitch=Math.atan2(S.rise,S.run);
   for(const n of [-1,1]){box(concrete,x+n*2.7,1.6,z,.35,3.2,4);box(amber,x+n*2.45,1.5,z-1.9,.08,2.9,.08);}
   box(steel,x,3.3,z,6,.35,4.6);box(steel,x,1.5,z+1.8,5.3,3,.3);
   sign('HIGH-SPEED RAIL  ↓',x,2.9,z-2.34,5.1,.8);
+  // the steps, each with a lit nosing; the run ends on a landing under the back wall
+  const z0=z+S.front+.1,bottom=-S.steps*S.rise,zEnd=z0+S.steps*S.run,deep=bottom-.25;
+  box(steel,x,.03,z+S.front-.04,w+.3,.06,.12);
+  for(let i=0;i<S.steps;i++){const top=-(i+1)*S.rise,zs=z0+i*S.run;box(concrete,x,(top+deep)/2,zs+S.run/2,w,top-deep,S.run);box(amber,x,top+.012,zs+.04,w-.3,.024,.05);}
+  box(concrete,x,bottom-.12,zEnd+S.landing/2,w,.24,S.landing);
+  const zFar=zEnd+S.landing,len=zFar-(z+S.front);
+  for(const n of [-1,1]){const wx=x+n*(S.half+.1);
+   box(concrete,wx,deep/2,z+S.front+len/2,.2,-deep,len);
+   // handrail and a run of wall lamps following the steps down
+   const rail=Math.hypot(S.steps*S.run,S.steps*S.rise);box(steel,x+n*(S.half-.12),.9-S.steps*S.rise/2,z0+S.steps*S.run/2,.06,.06,rail,0,0,pitch);
+   for(let i=2;i<S.steps;i+=4)box(amber,x+n*(S.half-.02),-(i+1)*S.rise+1.75,z0+i*S.run,.05,.09,.55);
+   box(amber,x+n*(S.half-.02),bottom+2.2,zEnd+S.landing/2,.05,.09,2.4);}
+  box(concrete,x,deep/2,z+S.front-.1,w,-deep,.2);
+  box(concrete,x,bottom/2,zFar+.1,w,-bottom+.2,.2);
+  // the roof over the lower flight, kept under the ground so it never shows above it
+  box(concrete,x,-.34,(z+S.back+zFar)/2,w+.4,.3,zFar-(z+S.back)+.2);
+  box(dark,x,-.52,(z+S.back+zFar)/2,w-.4,.04,zFar-(z+S.back)-.4);
+  box(amber,x,bottom+2.75,zFar-.05,w-.6,.1,.06);
+  sign('PLATFORMS  →',x,bottom+1.85,zFar-.03,3.4,.62);
+  // two of the area's warm practical lamps light the flight (absolute heights)
+  practical?.(x,site.y-.9,z+.2);practical?.(x,site.y+bottom+2.4,zEnd+S.landing/2);
  }
  function platform(id,{glazing,shaped,box,sign,steel,concrete,amber,glass,dark,line,underpassFinish,trainGroup,stationBoard}){
   const index=stations.indexOf(id)+2;
@@ -191,6 +222,6 @@
    if(time>=next){next=time+7+((next*7919)%9);const seated=people.filter(p=>p.seated&&p.anim);const p=seated[Math.floor(next)%Math.max(1,seated.length)];p?.anim.playOnce?.('sit-talk','sit');}
   },dispose(){disposed=true;for(const p of people){p.anim?.dispose?.();p.node?.dispose?.();}}};
  }
- const api={network,platform,entrance,carriage,service,boardDisplay,CAR,RIDE,BENCHES,PASSENGERS,SIT,riders,passengers};
+ const api={network,platform,entrance,STAIRS,stairs,carriage,service,boardDisplay,CAR,RIDE,BENCHES,PASSENGERS,SIT,riders,passengers};
  if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.VoidCoastalRail=api;
 })(globalThis);

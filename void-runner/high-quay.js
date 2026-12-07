@@ -34,7 +34,10 @@
  function carrierBay(h){return {...h.at(h.end-148,18),yaw:-2*Math.PI/3,width:5.6,length:22};}
  function warehouseDoor(h){return h.at(h.end-65,50);}
  function warehouseFloor(h,x,z,r=0){const p=h.relative(x,z);return Math.abs(p.s-(h.end-65))<=22-r&&p.side>=28+r&&p.side<=53-r;}
- function posts(id,h){
+ /* Which security robots stand. rail: the pairs at the rail station, its security hall and the city's station gate. Off "for now" (the owner, 7 Dec 2026:
+    "remove the robots at the stations for now"); set rail:true to bring them back. freight: the customs and warehouse posts, unchanged. */
+ const ROBOTS={rail:false,freight:true};
+ function posts(id,h,robots=ROBOTS){
   const list=[];
   function paired(x,z,angle,depths,level=()=>0){
    for(const n of [-1,1])for(const b of depths){
@@ -42,10 +45,11 @@
     list.push([px,level(pz),pz,angle-n*.62+(b>0?Math.PI:0)]);
    }
   }
-  if(id===city){paired(176,0,Math.PI/2,[-3,0,3]);paired(0,-175,Math.PI,[-3,0,3]);}
-  if(id===station)paired(0,-20.5,Math.PI,[-2.15,0,2.15],z=>Math.min(6,(-8-z)*.5));
-  if(id===security)paired(0,0,0,[-3.4,0,3.4]);
-  if(id===h.warehouse||id===h.sea){const gate=h.at(h.inspection);
+  if(id===city&&robots.freight)paired(176,0,Math.PI/2,[-3,0,3]);
+  if(id===city&&robots.rail)paired(0,-175,Math.PI,[-3,0,3]);
+  if(id===station&&robots.rail)paired(0,-20.5,Math.PI,[-2.15,0,2.15],z=>Math.min(6,(-8-z)*.5));
+  if(id===security&&robots.rail)paired(0,0,0,[-3.4,0,3.4]);
+  if((id===h.warehouse||id===h.sea)&&robots.freight){const gate=h.at(h.inspection);
    for(const n of [-1,1])for(const dx of [-5,5])list.push([gate.x+dx,0,gate.z+n*8.55,n>0?Math.PI:0]);
    if(id===h.warehouse){const p=warehouseDoor(h);paired(p.x,p.z,0,[-3,0,3]);}
   }
@@ -85,9 +89,15 @@
    const [sx,sz]=p(0,-2.75);sign(label,sx,y+3.65,sz,5.1,.56,angle);practical(sx,y+3.15,sz);
   }
   for(const post of posts(id,h))guard(...post);
-  const windows=material('high-quay-lit-offices','#829ea3',.6,0,'#80989c');
+  /* High Quay's streets read too dark (the owner, 7 Dec 2026: "High Quay is too dark"). This scene's own copies of the shared freight materials are
+     lifted here: paler concrete, less mirror-like steel (it reflected the black night sky), a faint glow behind the glass and brighter office windows. */
+  /* The shared kit textures (dark concrete and asphalt scans) hold the streets near black whatever the light, so the city's towers, pavements and
+     street get their own untextured finishes, and its steel is less mirror-like (it reflected the black sky). */
+  const facade=id===city?material('high-quay-facade','#5f6870',.8,.08):concrete,street=id===city?material('high-quay-street','#30373e',.72):asphalt;
+  if(id===city){steel.metallic=.3;steel.albedoColor=B.Color3.FromHexString('#6d7a88').toLinearSpace();}
+  const windows=material('high-quay-lit-offices','#829ea3',.6,0,id===city?'#c4dade':'#80989c');
   function tower(x,z,w,d,height,seed,detail){
-   box(concrete,x,height*.48,z,w,height*.96,d);
+   box(facade,x,height*.48,z,w,height*.96,d);
    box(steel,x,height*.98,z,w*.86,height*.12,d*.86);
    box(dark,x,height*1.06,z,w*.50,height*.10,d*.50);
    for(const n of [-1,1]){
@@ -129,9 +139,9 @@
     }).catch(e=>console.warn('[High Quay]',p.name,e.message));
    }
    world.onDisposeObservable.addOnce(()=>{for(const promise of containers.values())promise.then(c=>c.dispose()).catch(()=>{});});
-   box(asphalt,0,-.3,0,365,.6,365);
+   box(street,0,-.3,0,365,.6,365);
    for(const b of blocks){
-    box(concrete,b.x,.075,b.z,b.w+3,.15,b.d+3);
+    box(facade,b.x,.075,b.z,b.w+3,.15,b.d+3);
     tower(b.x,b.z,b.w,b.d,b.h,b.seed,true);
     lamp(b.x-b.w/2-2,b.z-b.d/2-2,Math.PI*.25);
    }
@@ -236,6 +246,6 @@
   if(ads)world.onDisposeObservable.addOnce(()=>ads.dispose());
   return ()=>{const now=performance.now(),time=now*.00065;guards.forEach((g,i)=>g.look(g.yaw+.45*Math.sin(time+i*2.1)));if(ads){ads.tick(adT===null?0:Math.min(.1,Math.max(0,(now-adT)/1000)));adT=now;}};
  }
- const api={businesses,addresses,residents,homes,cargo,carrierBay,guardSolids,posts,city,security,station,blocks,warehouseDoor,warehouseFloor,layout,art};
+ const api={businesses,addresses,residents,homes,cargo,carrierBay,guardSolids,posts,ROBOTS,city,security,station,blocks,warehouseDoor,warehouseFloor,layout,art};
  if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.VoidHighQuay=api;
 })(globalThis);

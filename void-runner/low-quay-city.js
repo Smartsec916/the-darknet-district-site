@@ -238,6 +238,10 @@
   const skin=mat('warehouse-skin','#263240',{spec:.32,pow:55,em:'#080e17'}),
    dockSteel=mat('warehouse-dock','#192431',{spec:.66,pow:82,em:'#080e18'}),
    bayLight=glow('freight-blue','#418cff',1.35),mark=mat('freight-mark','#776238',{em:'#21190c'});
+  const rackUp=mat('rack-upright','#2c4a6a',{spec:.4,em:'#060c14'}),rackBeam=mat('rack-beam','#c8641a',{spec:.35,em:'#2a1204'}),rackDeck=mat('rack-deck','#3a3f46',{spec:.2,em:'#08090b'}),
+   palletWood=mat('pallet-wood','#7a5a36',{spec:.05,em:'#140e07'}),cartonM=mat('pallet-carton','#9a7448',{spec:.04,em:'#191208'}),cartonB=mat('pallet-carton-b','#86623b',{spec:.04,em:'#150f07'}),
+   wrapM=mat('pallet-wrap','#6f8796',{spec:.85,pow:90,em:'#0d1216'}),labelM=mat('pallet-label','#e8e4d6',{spec:.1,em:'#2a2924'}),crateM=mat('pallet-crate','#5d6b4a',{spec:.15,em:'#0c0e09'}),
+   crateBand=mat('pallet-band','#26282b',{spec:.5,em:'#050506'}),drumM=mat('pallet-drum','#1f4f8a',{spec:.6,pow:70,em:'#06101c'});
   // Security exit aligned with the cross alley through the west warehouse apron.
   for(const z of [355.8,364.2]){S.box(dockSteel,7,5.6,.48,-137,Y+2.8,z);S.box(amber,5,.09,.14,-137,Y+4.65,z+(z<360?.27:-.27));}
   S.box(dockSteel,7.5,.42,9,-137,Y+5.6,360);
@@ -249,6 +253,18 @@
   for(const w of WAREHOUSES){
    const {x0,x1,z0,z1,dock,h}=w,cx=(x0+x1)/2,len=z1-z0;
    for(const p of warehouseParts(w))S.box(skin,p.w,p.h,p.d,p.x,Y+p.y,p.z);
+   // the stock (low-quay.js warehouseStock, the owner 7 Dec 2026): steel racks with orange beams, three levels of pallets
+   {const st=root.VoidLowQuay.warehouseStock(w),R=root.VoidLowQuay.RACK;
+    for(const r of st.racks){const n=Math.floor((r.x1-r.x0)/R.bay),bw=(r.x1-r.x0)/n,cx=(r.x0+r.x1)/2,len=r.x1-r.x0;
+     for(let i=0;i<=n;i++)for(const dz of [-1,1])S.box(rackUp,.09,R.top,.09,r.x0+i*bw,Y+R.top/2,r.z+dz*(r.depth/2-.05));
+     for(const y of [...R.levels.slice(1),R.top-.08])for(const dz of [-1,1])S.box(rackBeam,len,.13,.07,cx,Y+y-.07,r.z+dz*(r.depth/2-.04));
+     for(const y of R.levels.slice(1))S.box(rackDeck,len,.03,r.depth-.12,cx,Y+y-.02,r.z);
+     for(let i=0;i<=n;i+=2)S.box(rackUp,.05,R.top*.9,.05,r.x0+i*bw,Y+R.top*.45,r.z);}
+    for(const p of st.pallets){const y=Y+p.y;S.box(palletWood,1.2,.14,1,p.x,y+.07,p.z);
+     if(p.kind==='drum'){for(const [dx,dz] of [[-.3,-.25],[.3,-.25],[-.3,.25],[.3,.25]])S.box(drumM,.5,p.h,.46,p.x+dx,y+.14+p.h/2,p.z+dz);}
+     else if(p.kind==='crate'){S.box(crateM,1.12,p.h,.94,p.x,y+.14+p.h/2,p.z);S.box(crateBand,1.14,.07,.96,p.x,y+.14+p.h*.3,p.z);S.box(crateBand,1.14,.07,.96,p.x,y+.14+p.h*.75,p.z);}
+     else if(p.kind==='wrap'){S.box(wrapM,1.16,p.h,.97,p.x,y+.14+p.h/2,p.z);S.box(labelM,.36,.24,.005,p.x+.2,y+.14+p.h*.55,p.z-.49);}
+     else{const k=p.h>1?3:2;for(let j=0;j<k;j++)for(const dx of [-.29,.29])S.box(j%2?cartonB:cartonM,.56,p.h/k-.02,.92,p.x+dx,y+.14+(j+.5)*p.h/k,p.z);}}}
    S.box(dockSteel,20.45,.32,len+.45,cx,Y+h,(z0+z1)/2);
    S.box(steel,20.28,.22,len+.25,cx,Y+h-.46,(z0+z1)/2);
    for(let z=z0+1.2;z<z1-1;z+=1.6){

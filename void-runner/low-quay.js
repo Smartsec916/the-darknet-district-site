@@ -67,6 +67,18 @@
   }
   return parts;
  };
+ // Stock inside each warehouse (the owner, 7 Dec 2026: "There should be pallets of things inside the warehouses"): rows of steel pallet racks across the floor,
+ // three levels each, loaded with pallets. The aisle from the freight door to the walkers' door (both on the dock line) stays clear, and so does the receiver's spot.
+ // Same list for collision (solids) and drawing (low-quay-city.js). Loads are picked by a fixed hash, so every visit looks the same.
+ const RACK={depth:1.1,aisle:3.2,clear:4.3,end:1.4,bay:1.45,levels:[0,1.7,3.4],top:5,loads:['carton','wrap','crate','drum','wrap','carton']};
+ const warehouseStock=w=>{const {x0,x1,z0,z1,dock}=w,racks=[],pallets=[];let seed=Math.imul(w.z0+7,2654435761)>>>0;
+  const rnd=()=>{seed^=seed<<13;seed>>>=0;seed^=seed>>>17;seed^=seed<<5;seed>>>=0;return seed/4294967296;};
+  const ax0=x0+RACK.end,ax1=x1-RACK.end;
+  for(const [a,b,dir] of [[z0+.5,dock-RACK.clear,1],[dock+RACK.clear,z1-.5,-1]]){   // fill from the end wall toward the aisle: rack against the wall, then aisle, rack, ...
+   for(let z=dir>0?a+RACK.depth/2:b-RACK.depth/2;dir>0?z+RACK.depth/2<=b:z-RACK.depth/2>=a;z+=dir*(RACK.depth+RACK.aisle))racks.push({x0:ax0,x1:ax1,z,depth:RACK.depth});}
+  racks.forEach((r,ri)=>{const n=Math.floor((r.x1-r.x0)/RACK.bay);for(let i=0;i<n;i++){const x=r.x0+(i+.5)*(r.x1-r.x0)/n;
+   RACK.levels.forEach((y,li)=>{if(rnd()<(li?.28:.16))return;const kind=RACK.loads[Math.floor(rnd()*RACK.loads.length)];pallets.push({x,z:r.z,y,kind,h:kind==='drum'?.95:.75+rnd()*.55,rack:ri});});}});
+  return {racks,pallets};};
  const FREIGHT_STORE={id:'low-quay-freight-store',name:'Reserved storefront',x0:-88,x1:-76,z0:354,z1:359,h:3.8};
  const storeParts=()=>{
   const {x0,x1,z0,z1,h}=FREIGHT_STORE;
@@ -125,7 +137,8 @@
   const CO=court();if(CO)S.push(...CO.solids());   // the food court's railings, stalls and tables (low-quay-court.js)
   const CL=club();BLOCKS.forEach((b,i)=>{if(CL&&CL.isClubBlock(b))return;
    const warehouse=WAREHOUSES.find(w=>w.x0===b[0]&&w.z0===b[2]);
-   if(warehouse){warehouseParts(warehouse).filter(p=>p.y-p.h/2<2.8).forEach((p,j)=>S.push({id:warehouse.id+'-wall-'+j,position:[p.x,p.y,p.z],size:[p.w,p.h,p.d]}));return;}
+   if(warehouse){warehouseParts(warehouse).filter(p=>p.y-p.h/2<2.8).forEach((p,j)=>S.push({id:warehouse.id+'-wall-'+j,position:[p.x,p.y,p.z],size:[p.w,p.h,p.d]}));
+    warehouseStock(warehouse).racks.forEach((r,j)=>S.push({id:warehouse.id+'-rack-'+j,position:[(r.x0+r.x1)/2,RACK.top/2,r.z],size:[r.x1-r.x0+.1,RACK.top,r.depth+.1]}));return;}
    const st=STORES.find(s=>s.rect[0]>=b[0]&&s.rect[1]<=b[1]&&s.rect[2]===b[2]&&s.rect[3]<b[3]);
    if(!st)return W('block-'+i,b[0],b[1],b[2],b[3],b[4]);
    const [a0,a1,,c1]=st.rect;W('block-'+i+'-w',b[0],a0,b[2],b[3],b[4]);W('block-'+i+'-e',a1,b[1],b[2],b[3],b[4]);W('block-'+i+'-back',a0,a1,c1,b[3],b[4]);});   // the store alcove is left open
@@ -202,7 +215,7 @@
  // walk height: the stairs from the station to the quay (by z); on the quay, x too: the food court's walkway and its two flights (low-quay-court.js heightAt), and in
  // PLUG & PLAY the stage deck and the steps down from its rear doorway (low-quay-club.js heightAt)
  const groundHeight=(z,x)=>z<=STAIRS[0]?(tunnels.pad.height(x,z)||tunnels.city.height(x,z)||ramps.main.reduce((h,l)=>Math.max(h,ramps.height(l,x,z)||0),0)):z<STAIRS[1]?CITY_Y*(z-STAIRS[0])/(STAIRS[1]-STAIRS[0]):CITY_Y+(x!=null&&court()?court().heightAt(x,z):0)+(x!=null&&club()?club().heightAt(x,z):0);
- const api={ramps,groundHeight,CITY_Y,STAIRS,AXIS,SIDE_LIGHT,WALK,PASSAGE,CORE_HALF,ROWS,CANAL,BRIDGES,canalRailSpans,CORE_BLOCKS,STORES,WAREHOUSES,receiver,FREIGHT_STORE,storeParts,YARD,EAST_EDGE,warehouseParts,rigSpots,yardBounds,APARTMENT_DOORS,mirrorX,ID,WY,SEG,CX,TRACKS,Z,BOUNDS,SPAWN,BERTHS,HOME_BERTH,PARKED,TERMINAL_AT,BLOCKS,MESSAGES,TERMINAL_ID,TERMINAL_SRC,solids,interactions,layout,plan,mapSpace,live:null};
+ const api={ramps,groundHeight,CITY_Y,STAIRS,AXIS,SIDE_LIGHT,WALK,PASSAGE,CORE_HALF,ROWS,CANAL,BRIDGES,canalRailSpans,CORE_BLOCKS,STORES,WAREHOUSES,receiver,FREIGHT_STORE,storeParts,YARD,EAST_EDGE,warehouseParts,warehouseStock,RACK,rigSpots,yardBounds,APARTMENT_DOORS,mirrorX,ID,WY,SEG,CX,TRACKS,Z,BOUNDS,SPAWN,BERTHS,HOME_BERTH,PARKED,TERMINAL_AT,BLOCKS,MESSAGES,TERMINAL_ID,TERMINAL_SRC,solids,interactions,layout,plan,mapSpace,live:null};
  api.models=(location,quality)=>location===ID?{[TERMINAL_ID]:{src:TERMINAL_SRC,scale:1},...(club()?.models()||{}),...(court()?.models(quality)||{}),...(quality==='low'?{}:{[RAIL_CAB_ID]:{src:RAIL_CAB_SRC},[FACADE_ID]:{src:FACADE_SRC}})}:{};
   // ---- wiring (also in Node, so the tests see the layout) ----
  api.build=build;
@@ -392,9 +405,48 @@
     }
     siding(white,.12,.85,sx*(CW/2-.06),.88);T.box(white,.12,.85,CL,sx*(CW/2-.06),3.05,cz);siding(blue,.05,.1,sx*(CW/2+.015),.62);
     for(let i=-3;i<=3;i++)if(i!==0)T.box(white,.14,1.55,.22,sx*(CW/2-.07),1.97,cz+i*2.3);
-    for(let i=-3;i<=4;i++){if(Math.abs(-8+i*2.1)<1.5)continue;T.box(seat,.5,.5,.5,sx*1.12,.85,cz-8+i*2.1);T.box(seat,.14,.8,.5,sx*1.32,1.3,cz-8+i*2.1);}
     siding(glass,.04,1.55,sx*(CW/2-.02),1.97);}
    for(const sx of [-1,1])T.box(blue,.085,.028,CL-1,sx*.61,3.34,cz);}
+  /* THE INTERIOR (the owner, 7 Dec 2026: "The high speed rail interior needs graphic upgrades", the landing pad to Low Quay line). Each car: facing pairs of
+     upholstered seats either side of the aisle (shell, cushion with a rolled front, reclined back, headrest with a pale cover, aisle armrest), a lit ceiling
+     panel in a diffuser frame, coves, luggage racks over the windows, grab rails with hanging handles, door leaves with windows and a lit seam, poles by
+     the doors, an information screen over each door, a rubber aisle with blue edge lights and a warm strip along the window sills. Between the cars a
+     gangway frame; at each end a bulkhead with the cab door and a route map. Text on the screens and the map is the owner's place names only. */
+  const fabric=mat('rail-fabric','#33557c',{spec:.08,em:'#0c1726'}),shell=mat('rail-shell','#4a5566',{spec:.5,pow:64,em:'#10151d'}),cover=mat('rail-headcover','#c3c7ce',{spec:.05}),
+   floorM=mat('rail-floor','#1a2029',{spec:.25}),panelM=mat('rail-panel','#3c4656',{spec:.35,pow:48}),redM=mat('rail-red','#a51f1b',{spec:.3}),
+   ceilingLight=glow('rail-ceiling','#d8ecff',1.05),led=glow('rail-led','#3a9cff',.9),warm=glow('rail-warm','#ff9a3c',.5);
+  const screenM=sprite('rail-info',tex('rail-info',512,96,(g,w,h)=>{g.fillStyle='#04121c';g.fillRect(0,0,w,h);g.fillStyle='#3a9cff';g.fillRect(0,h-8,w,8);
+   g.fillStyle='#ffb35c';g.font='bold 30px monospace';g.fillText('LOW QUAY',18,40);g.fillStyle='#bfe3ff';g.font='bold 24px monospace';g.fillText('\u21c4  LOW QUAY LANDING',18,76);}),false,false);
+  const mapM=sprite('rail-map',tex('rail-map',512,256,(g,w,h)=>{g.fillStyle='#0c1520';g.fillRect(0,0,w,h);g.strokeStyle='#3a9cff';g.lineWidth=8;g.beginPath();g.moveTo(70,150);g.lineTo(442,150);g.stroke();
+   for(const [x,name] of [[70,'LOW QUAY LANDING'],[442,'LOW QUAY']]){g.fillStyle='#ffb35c';g.beginPath();g.arc(x,150,16,0,Math.PI*2);g.fill();g.fillStyle='#dfeaf5';g.font='bold 24px sans-serif';g.textAlign=x<200?'left':'right';g.fillText(name,x<200?40:472,205);}
+   g.fillStyle='#8fb6d8';g.font='bold 28px sans-serif';g.textAlign='left';g.fillText('HIGH-SPEED RAIL',40,62);}),false,false);
+  const seatRow=(sx,z,f)=>{const x=sx*1.17;   // f: +1 faces +z
+   T.box(shell,.5,.34,.42,x,.62,z);T.box(fabric,.66,.14,.52,x,.83,z);T.cyl(fabric,.075,.66,x,.84,z+f*.26,10,0,Math.PI/2);
+   T.box(fabric,.64,.62,.12,x,1.22,z-f*.27,0,-f*.12);T.box(shell,.68,.7,.04,x,1.2,z-f*.345,0,-f*.12);
+   T.box(fabric,.48,.2,.14,x,1.64,z-f*.33,0,-f*.12);T.box(cover,.44,.13,.02,x,1.64,z-f*.255,0,-f*.12);
+   T.box(shell,.06,.1,.44,sx*.86,1.0,z);T.box(shell,.05,.18,.05,sx*.86,.9,z+f*.12);};
+  for(const cz of carZ){
+   // floor: rubber aisle, blue edge lights, seat-side decking
+   T.box(floorM,1.6,.02,CL-.6,0,.46,cz);for(const sx of [-1,1]){T.box(led,.03,.012,CL-.8,sx*.82,.472,cz);T.box(panelM,.7,.015,CL-.6,sx*1.2,.455,cz);}
+   // seats: two facing pairs each side of the doors, both sides of the aisle
+   for(const sx of [-1,1])for(const h of [-1,1])for(const [d,f] of [[2.05,1],[3.75,-1],[5.55,1],[7.25,-1]])seatRow(sx,cz+h*d,h*f);
+   // ceiling: lit panel in a diffuser frame, coves, vents
+   T.box(ceilingLight,.46,.02,CL-1.4,0,3.34,cz);for(const sx of [-1,1]){T.box(steel,.08,.06,CL-1.2,sx*.29,3.33,cz);
+    T.box(panelM,.72,.05,CL-.4,sx*1.22,3.2,cz,0,0,sx*.36);T.box(shell,.18,.02,CL-2,sx*.62,3.355,cz);}
+   for(const sx of [-1,1]){
+    // luggage rack over the windows, grab rail with handles, the sill's warm strip, panel seams below the windows
+    T.box(steel,.04,.04,CL-.8,sx*1.12,2.93,cz);T.box(glass,.42,.02,CL-.8,sx*1.33,2.9,cz);for(let dz=-7.5;dz<=7.5;dz+=2.5)T.box(steel,.42,.03,.03,sx*1.33,2.9,cz+dz);
+    T.cyl(steel,.018,CL-.8,sx*.7,2.86,cz,8,Math.PI/2);for(let dz=-7.6;dz<=7.6;dz+=.95){if(Math.abs(dz)<1.3)continue;T.box(shell,.02,.18,.02,sx*.7,2.75,cz+dz);T.box(shell,.03,.05,.13,sx*.7,2.64,cz+dz);}
+    T.box(warm,.03,.025,CL-2.6,sx*(CW/2-.13),1.2,cz);for(let dz=-7;dz<=7;dz+=1.75)T.box(shell,.02,.7,.02,sx*(CW/2-.13),.85,cz+dz);
+    // door leaves (closed) with windows and a lit seam, a pole each side, the information screen over the door
+    for(const n of [-1,1]){T.box(panelM,.06,2.3,1.08,sx*(CW/2-.1),1.6,cz+n*.56);T.box(glass,.065,.85,.7,sx*(CW/2-.1),2.05,cz+n*.56);T.cyl(steel,.022,2.92,sx*.72,1.9,cz+n*1.45,8);}
+    T.box(led,.07,2.2,.03,sx*(CW/2-.1),1.58,cz);T.box(led,.07,.04,2.3,sx*(CW/2-.1),2.78,cz);
+    T.box(shell,.06,.26,.98,sx*(CW/2-.12),3.0,cz);T.plane(screenM,.9,.2,sx*(CW/2-.16),3.0,cz,sx*Math.PI/2);}}
+  // the gangway between the cars and the bulkhead at each end (cab door with a window, route map, emergency handle)
+  for(const sx of [-1,1])T.box(white,.28,2.9,.34,sx*1.42,1.9,0);T.box(white,CW-.2,.36,.34,0,3.18,0);for(const dz of [-.13,.13])for(const sx of [-1,1])T.box(shell,.1,2.6,.06,sx*1.26,1.8,dz);
+  T.box(steel,1.9,.02,.8,0,.465,0);
+  for(const e of [-1,1]){const z=e*17.74;T.box(panelM,.95,2.15,.05,0,1.53,z);T.box(glass,.6,.6,.06,0,2.15,z);T.box(steel,.05,.2,.05,.34,1.45,z-e*.04);
+   T.plane(mapM,1.1,.55,-1.0,1.9,z-e*.02,e>0?0:Math.PI);T.box(redM,.16,.24,.05,1.05,1.45,z-e*.03);T.box(led,1.1,.03,.03,0,2.68,z-e*.03);}
   T.box(white,CW,3.3,.3,0,1.9,-17.9);T.box(white,CW,3.3,.3,0,1.9,17.9);
   const tm=T.done('train');
   for(const m of tm){m.isVisible=true;m.parent=trainRoot;}

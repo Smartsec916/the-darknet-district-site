@@ -39,3 +39,37 @@ The owner: "The high-speed rail in Stale. Can you make it so the player can walk
   - Models load on demand like the food court's diners. Seat placement is `SIT` (on the 0.81 m cushion).
 - Two lamps light the longer car.
 - Tests: `tests/quay-rail-carriage.test.cjs`.
+
+## Warehouses and the freight causeway (7 Dec 2026, the owner's requests)
+
+- **Pallets in the warehouses:** `low-quay.js` `warehouseStock(w)` puts rows of steel pallet racks (orange beams, three levels) across each warehouse, loaded with pallets of cartons, shrink-wrapped loads, crates and drums. The aisle between the freight door and the walkers' door stays 8.6 m wide, so Ivo Rusk's spot stays clear, with 3.2 m between racks. The racks are solid. The same layout appears on every visit.
+- **Truck headlights:** `vehicle-lights.js`. Each lamp gets a lens and a forward-facing flare, plus a faint beam and a soft pool on the road. There are no real lights, so a busy yard costs nothing extra. They are on every freight rig (vehicle.js) and on the NeoChinatown yard's parked rigs (ncz-industrial.js).
+- **Faster rigs:** top speed 12.5 m/s (was 10.5) and boost 16 (was 12.5), with a little more pull.
+- **The road past the inspection gates:** drawn 240 m past each gate (`VIEW` in `quay-freight-art.js`; it was 32 m and then black). This is drawing only; where you can drive and the crossing are unchanged.
+- **Traffic:** `quay-highway-life.js`. Freight rigs run both ways on the road drawn in each outdoor causeway scene (2 on Low quality, up to 5 on Ultra). They keep to the right-hand lane, slow and stop behind the player or another rig, and turn round out of sight at the end of the drawn road. They are scenery: no collision and nothing saved.
+- **Ships in the sky:** once the star dome shows, a far ship (700–1500 m away, 150–420 m up) crosses every 14–40 s, at most two at a time. It is a dark hull with blue engine glow and blinking lights, and fades with the sky.
+- **Sign:** the West Causeway's "01 →" now reads "GREENHOUSE →".
+- Restrictions: none added.
+
+## Greenhouse stairs, parking and turnaround; Solar trail; High Quay light (7 Dec 2026, the owner's requests)
+
+- **Stairs down into the rail station** ("there should be stairs going down into the high speed rail station"): the headhouse at each remote rail entrance is now a stairwell (`STAIRS` in `quay-coastal-rail.js`): 16 steps with lit nosings, handrails, wall lamps, a landing under the back wall and a PLATFORMS sign. At the Greenhouse the tidal-plain terrain is cut away over the well (`holes` in `quay-north-farms.js`).
+- **Walk in, no E** ("If they walk in that's most likely where they want to go"): stepping onto the top steps takes the player down (`walkIntoRail` in `quay-freight-road.js`, called from the freight art's tick). It re-arms only once the player has been 4 m clear of the mouth, so coming back up never sends anyone straight down again. Not while driving. E at the mouth still works.
+- **Greenhouse parking and turnaround** ("a parking area and a turn around area with lines"): `farms.parking` is a paved lot across the road from the rail entrance with bays square to the road, a back line, wheel stops, a dashed aisle edge, two lamps and a PARKING sign. `farms.turnaround` is a painted circle on the road-end apron: dashed outer ring, hatched centre island, anticlockwise arrows. Paint and paving only; nothing blocks a vehicle or walker.
+- **Solar Panel Area trail** ("have this trail go all the way to the high speed rail entrance and the truck parking area"): a fourth path in `quay-west-highlands.js` `trails` runs from the LAKE TRAIL head past the arrays to the rail mouth and on to the truck lot. It has a HIGH-SPEED RAIL › sign and no trail lamp in front of the mouth.
+- **Station robots off for now** ("remove the robots at the stations for now"): `ROBOTS.rail=false` in `high-quay.js` removes the pairs at High Quay station, rail security and the city's station gate (figures and collision). Set it to `true` to bring them back. The customs and warehouse robots stay.
+- **High Quay brighter** ("High Quay is too dark"): the dark kit concrete and asphalt textures held the streets near black under any light. The city now has its own untextured facade (`#5f6870`) and street (`#30373e`) finishes and less mirror-like steel. The night fill is 1.0 (was .68) and keeps its lighting slot ahead of the lamp pools, and exposure is ×1.15 while in the streets (restored on leaving).
+
+Restrictions: one kept under review. The rail-station robots are switched off by the owner's instruction; this is reversible with `ROBOTS.rail`. None added or widened.
+
+## Landing-pad line carriage interior (7 Dec 2026)
+
+The owner asked for this ("The high speed rail interior needs graphic upgrades ... the one going from the landing pad to Low Quay"). The changes are all in `makeTrain` in `low-quay.js`:
+
+- **Seats:** the cube seats are replaced with facing pairs of upholstered seats either side of the aisle. Each has a shell, a cushion with a rolled front, a reclined back, a headrest with a pale cover and an aisle armrest.
+- **Ceiling:** a lit panel in a diffuser frame, coves, and luggage racks over the windows.
+- **Fittings:** grab rails with hanging handles, a pole at each side of the doors, and door leaves with windows and a lit seam.
+- **Lighting and floor:** an information screen over each door (LOW QUAY ⇄ LOW QUAY LANDING), a rubber aisle with blue edge lights, and a warm strip along the window sills.
+- **Gangway and ends:** a gangway frame between the cars. Each end bulkhead has the cab door, a route map (HIGH-SPEED RAIL, LOW QUAY LANDING to LOW QUAY) and an emergency handle.
+
+Everything is merged per material, so the car still draws in a handful of calls. The interior was built in code, not Blender. Blender was connected, but a model made there stays on the owner's PC and can't be brought into the build from this session.
