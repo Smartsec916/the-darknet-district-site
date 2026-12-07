@@ -18,12 +18,14 @@
  const TRAFFIC={count:{low:2,medium:3,high:4,ultra:5},lane:4.6,spawnClear:140};   // speeds, gaps and braking are per driver: STYLES
  /* speed: cruising range (m/s); accel/brake: how quickly speed closes on what they want; gap: following distance to the rig ahead; stopAt: where they
     stop behind something; slowZone: how far before that they start easing off; lane: offset from the lane centre (+ toward the shoulder);
-    wander: {speed: +- m/s, lane: +- m, period: seconds}; weight: how common the style is. */
+    wander: {speed: +- m/s, lane: +- m, period: seconds}; weight: how common the style is.
+    honk (the owner, 7 Dec 2026: "Have the trucks honk at the player when blocked"): after: seconds held up by the player before the first honk; taps: the
+    length of each blast (s, with a short gap between); every: seconds before honking again while still blocked. */
  const STYLES={
-  steady:{name:'Steady hauler',speed:[13.5,15],accel:.8,brake:2.6,gap:22,stopAt:9,slowZone:25,lane:0,weight:4},
-  cautious:{name:'Cautious driver',speed:[10.5,12.5],accel:.5,brake:2,gap:32,stopAt:13,slowZone:42,lane:.35,weight:2},
-  hurried:{name:'In a hurry',speed:[17,19.5],accel:1.35,brake:4.2,gap:13,stopAt:6.5,slowZone:13,lane:-.3,weight:2},
-  drifter:{name:'Drifter',speed:[12,15.5],accel:.7,brake:2.4,gap:20,stopAt:9,slowZone:22,lane:0,wander:{speed:2.2,lane:.45,period:[18,34]},weight:2}};
+  steady:{name:'Steady hauler',speed:[13.5,15],accel:.8,brake:2.6,gap:22,stopAt:9,slowZone:25,lane:0,weight:4,honk:{after:3,taps:[.7],every:9}},
+  cautious:{name:'Cautious driver',speed:[10.5,12.5],accel:.5,brake:2,gap:32,stopAt:13,slowZone:42,lane:.35,weight:2,honk:{after:6,taps:[.28],every:14}},
+  hurried:{name:'In a hurry',speed:[17,19.5],accel:1.35,brake:4.2,gap:13,stopAt:6.5,slowZone:13,lane:-.3,weight:2,honk:{after:1.2,taps:[.22,.22,1.1],every:5}},
+  drifter:{name:'Drifter',speed:[12,15.5],accel:.7,brake:2.4,gap:20,stopAt:9,slowZone:22,lane:0,wander:{speed:2.2,lane:.45,period:[18,34]},weight:2,honk:{after:3.5,taps:[.35,.9],every:10}}};
  // A driver for each rig: styles drawn by weight, every style used once before any repeats, so even the smallest highway mixes them.
  function drivers(n,random=Math.random){const ids=Object.keys(STYLES),out=[];let pool=[];
   for(let i=0;i<n;i++){if(!pool.length)pool=ids.slice();let total=pool.reduce((a,k)=>a+STYLES[k].weight,0),r=random()*total,k=pool[0];
@@ -39,6 +41,48 @@
  function lotWant(toPark){return toPark===null?STOP.speed:Math.min(STOP.speed,Math.max(.5,toPark*.5));}
  // Whether a rig leaving the lot can merge: no rig in that lane between `merge` metres behind the exit and a few metres past it.
  function mergeClear(trucks,stop,self){return !trucks.some(o=>o!==self&&!o.lot&&o.dir===stop.dir&&(()=>{const rel=(o.d-stop.dExit)*stop.dir;return rel>-STOP.merge[0]&&rel<STOP.merge[1];})());}
+ /* Blocked by the player: held to under half their cruising speed by the player (on foot or in a truck) close in front. honkDue(t, blocked, dt, st)
+    keeps the time a driver has been held up and says when to sound the horn: first after honk.after seconds, then every honk.every while it lasts. */
+ const BLOCK={near:30,share:.5};
+ function honkDue(t,blocked,dt,st){if(!blocked){t.held=0;t.honked=0;return false;}t.held=(t.held||0)+dt;
+  const h=st.honk||STYLES.steady.honk,due=t.honked?t.honked+h.every:h.after;if(t.held<due)return false;t.honked=t.held;return true;}
+ // when each blast starts and how long it lasts: [[start, length], ...]
+ function blasts(taps){let at=0;return taps.map(len=>{const b=[at,len];at+=len+.14;return b;});}
+ /* The horn: a freight rig's air horn, three detuned sawtooth tones (a low minor chord) through a lowpass, with a slight scoop at the start of each blast.
+    Played from the rig itself (VoidAudio.worldOutput: level and direction from where it is) on the Effects channel, so the volume sliders and mute apply. */
+ function horn(node,taps){
+  const audio=root.VoidAudio,bus=audio?.bus?.('effects');if(!bus||!node)return false;const ctx=bus.context;if(ctx.state!=='running')return false;
+  const out=audio.worldOutput?.(bus.node,node);if(out?.node){out.node.refDistance=9;out.node.maxDistance=160;out.node.rolloffFactor=.9;}
+  const dest=out?.node||bus.node,lp=ctx.createBiquadFilter(),body=ctx.createGain();lp.type='lowpass';lp.frequency.value=2100;lp.Q.value=.8;body.gain.value=.22;lp.connect(body);body.connect(dest);
+  const t0=ctx.currentTime+.02,parts=[];let end=0;
+  for(const [at,len] of blasts(taps)){const env=ctx.createGain(),a=t0+at,z=a+len;env.gain.setValueAtTime(.0001,a);env.gain.exponentialRampToValueAtTime(1,a+.035);env.gain.setValueAtTime(1,z-.06);env.gain.exponentialRampToValueAtTime(.0001,z);env.connect(lp);parts.push(env);
+   for(const f of [155,185,233]){const o=ctx.createOscillator();o.type='sawtooth';o.frequency.setValueAtTime(f*.94,a);o.frequency.exponentialRampToValueAtTime(f*(1+(Math.random()-.5)*.006),a+.07);o.connect(env);o.start(a);o.stop(z+.02);parts.push(o);}
+   end=Math.max(end,z);}
+  setTimeout(()=>{for(const p of parts)try{p.disconnect();}catch{}try{lp.disconnect();body.disconnect();}catch{}out?.dispose?.();},(end-ctx.currentTime+.4)*1000);
+  return true;}
+ /* Roadside billboards (the owner, 7 Dec 2026: "Add the Low Quay ads along the highway without their sound. Stagger them"): Low Quay's ad screens
+    (ad-screens.js, quarter 'highway': silent) on masts braced to the viaduct's edge. adSpots(pts, {clear}) lays them along one drawn road (stations
+    {s, x, z, nx, nz}, 8 m apart): every ADS.step metres or so (the spacing varies), sides taking turns, each turned toward the drivers coming at it on its
+    own side and angled in toward the road. Spots sit midway between the road lamps, away from the distance signs, the road's ends and anything
+    clear(x, z, s) rejects (gates, rail entrances, lots). */
+ const ADS={step:[260,420],first:120,ends:60,side:12.4,edge:9.9,width:6,bottom:2.6,angle:.5,lampEvery:48,signEvery:200,signClear:22};
+ const hash01=n=>{const x=Math.sin(n*12.9898+78.233)*43758.5453;return x-Math.floor(x);};
+ function adSpots(pts,{clear=()=>true}={}){
+  const out=[];if(!pts||pts.length<4)return out;const first=pts[0].s,last=pts.at(-1).s,step=pts[1].s-pts[0].s;if(!(step>0))return out;
+  let s=first+ADS.first+hash01(first)*120,k=hash01(first+.5)<.5?1:-1;
+  while(s<=last-ADS.ends){
+   let at=Math.round((s-ADS.lampEvery/2)/ADS.lampEvery)*ADS.lampEvery+ADS.lampEvery/2;   // midway between two lamps
+   const sign=Math.abs(((at%ADS.signEvery)+ADS.signEvery)%ADS.signEvery);if(Math.min(sign,ADS.signEvery-sign)<ADS.signClear)at+=ADS.lampEvery;
+   const i=Math.round((at-first)/step),p=pts[i],q=pts[Math.min(pts.length-1,i+1)],o=pts[Math.max(0,i-1)];
+   if(p&&at>=first+ADS.ends&&at<=last-ADS.ends){
+    let dx=q.x-o.x,dz=q.z-o.z;const len=Math.hypot(dx,dz)||1;dx/=len;dz/=len;const rx=dz,rz=-dx;   // along the road (+s) and its right
+    const x=p.x+k*rx*ADS.side,z=p.z+k*rz*ADS.side;
+    if(clear(x,z,at)){
+     const c=Math.cos(ADS.angle),sn=Math.sin(ADS.angle),fx=-k*dx*c-k*rx*sn,fz=-k*dz*c-k*rz*sn;   // faces drivers coming along its side, turned in toward the road
+     out.push({s:at,side:k,x,z,face:[fx,fz],ry:Math.atan2(-fx,-fz),edge:{x:p.x+k*rx*ADS.edge,z:p.z+k*rz*ADS.edge},w:ADS.width,h:ADS.width*1.5,y:ADS.bottom+ADS.width*.75});
+     k=-k;}}
+   s=at+ADS.step[0]+hash01(at)*(ADS.step[1]-ADS.step[0]);}
+  return out;}
  const SHIPS={every:[14,40],distance:[700,1500],height:[150,420],speed:[55,140],length:[26,70],fade:.35};
  // a path from a list of stations ({x, z}): position and heading at a distance along it
  function track(pts){const P=pts.map(p=>({x:p.x,z:p.z})),cum=[0];for(let i=1;i<P.length;i++)cum.push(cum[i-1]+Math.hypot(P[i].x-P[i-1].x,P[i].z-P[i-1].z));
@@ -71,13 +115,14 @@
    const L=t.lot,b=L.bay,P=b.path,st=STYLES[t.style]||STYLES.steady,here=P.at(L.u),f=P.at(Math.min(P.length,L.u+2)),r=P.at(Math.max(0,L.u-2));
    const yaw=Math.atan2(f.x-r.x,f.z-r.z),fx=Math.sin(yaw),fz=Math.cos(yaw);
    const ahead=q=>{if(!q)return Infinity;const ax=q.x-here.x,az=q.z-here.z,along=ax*fx+az*fz,across=Math.abs(ax*fz-az*fx);return along>0&&across<2.8?along:Infinity;};
-   let room=ahead(who);for(const o of trucks)if(o!==t&&o.node)room=Math.min(room,ahead(o.node.position)-5);
+   const byPlayer=ahead(who);let room=byPlayer;for(const o of trucks)if(o!==t&&o.node)room=Math.min(room,ahead(o.node.position)-5);
    let want=0;
    if(L.phase==='in'){want=lotWant(b.parkU-L.u);if(b.parkU-L.u<=.15){L.u=b.parkU;L.phase='parked';t.v=0;}}
    else if(L.phase==='parked'){t.v=0;L.wait-=dt;if(L.wait<=0)L.phase='out';}
    else{want=STOP.speed;
     if(!L.merging&&L.u>=b.waitU-.05){if(mergeClear(trucks,b,t))L.merging=true;else{want=0;t.v=0;L.u=b.waitU;}}   // wait on the shoulder for a gap in the lane
     if(L.u>=P.length-.05){t.lot=null;b.busy=null;t.dir=b.dir;t.d=b.dExit;const q=lanePose(best,t.d,t.dir,TRAFFIC.lane+laneOffset(t,performance.now()/1000)),e=P.at(P.length);t.carry={x:e.x-q.x,z:e.z-q.z,left:8};t.v=Math.max(t.v,2);return;}}
+   if(L.phase!=='parked'&&honkDue(t,byPlayer<16&&want>0&&t.v<STOP.speed*BLOCK.share,dt,st))api.horn(t.node,st.honk.taps,t);
    if(L.phase!=='parked'){if(room<6)want=0;else if(room<16)want=Math.min(want,want*(room-6)/10);
     t.v+=(want-t.v)*Math.min(1,dt*(want<t.v?st.brake:st.accel));L.u=Math.min(L.phase==='in'?b.parkU:L.merging?P.length:b.waitU,L.u+t.v*dt);}
    if(t.node){const p=P.at(L.u),c=carried(t,t.v*dt);t.node.position.set(p.x+c.x,0,p.z+c.z);
@@ -118,12 +163,13 @@
      // slow behind the player or the rig ahead in the same lane
      let room=Infinity;const pose=lanePose(best,t.d,t.dir,TRAFFIC.lane),fx=Math.sin(pose.yaw),fz=Math.cos(pose.yaw);
      const ahead=q=>{const ax=q.x-pose.x,az=q.z-pose.z,along=ax*fx+az*fz,across=Math.abs(ax*fz-az*fx);return along>0&&across<3.4?along:Infinity;};
-     if(who)room=Math.min(room,ahead(who));
+     const byPlayer=who?ahead(who):Infinity;room=Math.min(room,byPlayer);
      const st=STYLES[t.style]||STYLES.steady;
      for(const o of trucks)if(o!==t&&!o.lot&&o.dir===t.dir){const op=lanePose(best,o.d,o.dir,TRAFFIC.lane);room=Math.min(room,ahead(op)-(st.gap-st.stopAt));}
      let want=wanted(t,room,time);
      // a rig that has chosen to stop slows on the approach, to lot speed at the entrance
      const toLot=t.planned?(t.planned.d0-t.d)*t.dir:Infinity;if(t.planned)want=Math.min(want,STOP.speed+Math.max(0,toLot)*.14);
+     if(honkDue(t,byPlayer<BLOCK.near&&t.v<t.speed*BLOCK.share&&want<t.speed*BLOCK.share,dt,st))api.horn(t.node,st.honk.taps,t);
      const was=t.d;t.v+=(want-t.v)*Math.min(1,dt*(want<t.v?st.brake:st.accel));t.d+=t.v*dt*t.dir;
      // STOP.plan metres before the lot's entrance a driver decides whether to stop, and takes a free bay
      const free=bays.filter(b=>!b.busy&&b.dir===t.dir),gate=free.length?free[0].d0-t.dir*STOP.plan:null;
@@ -142,7 +188,7 @@
     if(s.t>=s.left)dropShip(s);}
    if(p&&skyAlpha>=SHIPS.fade){nextShip-=dt;if(nextShip<=0&&ships.length<2){launch(p);nextShip=rnd(...SHIPS.every);}}}
   const me={trucks,ships,bays,tick,launchShip(){const p=blocker();if(p)launch(p);return ships.length;},dispose(){if(disposed)return;disposed=true;for(const s of ships.slice())dropShip(s);for(const n of nodes)try{n.dispose(false,false);}catch{}for(const o of own)try{o.dispose();}catch{}if(api.active===me)api.active=null;}};api.active=me;return me;}
- const api={TRAFFIC,STYLES,STOP,SHIPS,track,lanePose,drivers,wanted,laneOffset,lotWant,mergeClear,build};
+ const api={ADS,adSpots,TRAFFIC,STYLES,STOP,BLOCK,SHIPS,honkDue,blasts,horn,track,lanePose,drivers,wanted,laneOffset,lotWant,mergeClear,build};
  if(typeof module!=='undefined'&&module.exports)module.exports=api;
  root.VoidQuayHighwayLife=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

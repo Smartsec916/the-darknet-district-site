@@ -57,3 +57,45 @@ test('rigs stop in the Solar Panel Area truck bays for a few minutes, one rig pe
   assert.ok(maxJump<2.2,'no rig jumps: '+maxJump.toFixed(2)+' m in a tenth of a second');
  }finally{Math.random=random;if(perf)Object.defineProperty(globalThis,'performance',perf);delete globalThis.VoidVehicleRules;delete globalThis.VoidAssets;}
 });
+
+test('a driver held up by the player honks: first after their style\'s wait, then again while it lasts, and stops once the way is clear',()=>{
+ for(const style of Object.keys(H.STYLES)){const st=H.STYLES[style],t={};let honks=[],time=0;
+  for(let i=0;i<600;i++){time+=.1;if(H.honkDue(t,true,.1,st))honks.push(time);}
+  assert.ok(Math.abs(honks[0]-st.honk.after)<.15,style+' first honk '+honks[0]);
+  for(let i=1;i<honks.length;i++)assert.ok(Math.abs(honks[i]-honks[i-1]-st.honk.every)<.15,style+' repeats');
+  assert.equal(H.honkDue(t,false,.1,st),false);assert.equal(t.held,0);
+  let again=0;for(let i=0;i<Math.round(st.honk.after*10)-2;i++)if(H.honkDue(t,true,.1,st))again++;assert.equal(again,0,'a fresh hold waits again');}
+ assert.ok(H.STYLES.hurried.honk.after<H.STYLES.steady.honk.after&&H.STYLES.steady.honk.after<H.STYLES.cautious.honk.after,'impatient drivers honk sooner');
+ assert.ok(H.STYLES.hurried.honk.taps.length>=3&&H.STYLES.cautious.honk.taps.length===1,'and more');
+ const b=H.blasts([.2,.3,1]);assert.deepEqual(b.map(x=>x[1]),[.2,.3,1]);for(let i=1;i<b.length;i++)assert.ok(b[i][0]>=b[i-1][0]+b[i-1][1]+.1,'a gap between blasts');
+});
+
+test('on the road, a rig stopped behind the player honks; one passing a player on the shoulder does not',()=>{
+ const A=require('../void-runner/quay-freight-road.js'),high=A.highlands,range=high.ranges[high.island];
+ let T=0;const perf=Object.getOwnPropertyDescriptor(globalThis,'performance');Object.defineProperty(globalThis,'performance',{value:{now:()=>T},configurable:true,writable:true});
+ const any=new Proxy(function(){},{get:(t,k)=>k===Symbol.toPrimitive?()=>0:any,apply:()=>any,construct:()=>any,set:()=>true});
+ const node=()=>({position:{x:0,y:0,z:0,set(x,y,z){this.x=x;this.y=y;this.z=z;}},rotation:{y:0},getChildMeshes:()=>[],dispose(){}});
+ globalThis.VoidVehicleRules={RIG_MODEL:{id:'rig',src:'rig'}};globalThis.VoidAssets={container:()=>true,instance:()=>node(),requestModel(){}};
+ const horn=H.horn,heard=[];H.horn=(n,taps,t)=>{heard.push(t);return true;};
+ try{
+  const pts=high.stations.filter(p=>p.s>=range[0]-240&&p.s<=range[1]+240),life=H.build({B:any,scene:any,parent:any,paths:[pts],quality:'low'});
+  const t=life.trucks[0];life.trucks.splice(1);t.d=600;t.dir=1;t.v=t.speed;
+  const ahead=(m,side)=>{const p=H.lanePose(H.track(pts),t.d+m,1,side);return {x:p.x,z:p.z};};
+  globalThis.walker=ahead(40,H.TRAFFIC.lane);for(let i=0;i<300;i++){T+=100;life.tick(null,0);}
+  assert.ok(t.v<.5,'stopped behind the player');assert.ok(heard.length>=2,'and honked '+heard.length);
+  heard.length=0;t.held=0;t.honked=0;t.d+=200;t.v=t.speed;
+  for(let i=0;i<300;i++){T+=100;globalThis.walker=ahead(30,-H.TRAFFIC.lane-6);life.tick(null,0);}
+  assert.equal(heard.length,0,'no honk for someone off to the side');
+ }finally{H.horn=horn;delete globalThis.walker;if(perf)Object.defineProperty(globalThis,'performance',perf);delete globalThis.VoidVehicleRules;delete globalThis.VoidAssets;}
+});
+
+test('highway billboards: staggered side to side, spaced out, between the lamps, clear of the signs, and silent',()=>{
+ const A=require('../void-runner/quay-freight-road.js'),spots=H.adSpots(A.stations);assert.ok(spots.length>=4,'billboards along the main road: '+spots.length);
+ for(let i=1;i<spots.length;i++){assert.equal(spots[i].side,-spots[i-1].side,'sides take turns');assert.ok(spots[i].s-spots[i-1].s>=H.ADS.step[0],'gap '+(spots[i].s-spots[i-1].s));}
+ const gaps=spots.slice(1).map((p,i)=>p.s-spots[i].s);assert.ok(new Set(gaps).size>1,'the spacing varies');
+ for(const p of spots){assert.equal(((p.s%H.ADS.lampEvery)+H.ADS.lampEvery)%H.ADS.lampEvery,H.ADS.lampEvery/2,'midway between lamps');
+  const g=p.s%H.ADS.signEvery;assert.ok(Math.min(g,H.ADS.signEvery-g)>=H.ADS.signClear,'clear of the distance signs');
+  const st=A.stations[Math.round(p.s/8)],toRoad=[st.x-p.x,st.z-p.z];assert.ok(p.face[0]*toRoad[0]+p.face[1]*toRoad[1]>0,'turned in toward the road');}
+ assert.equal(H.adSpots(A.stations,{clear:()=>false}).length,0,'clear() can rule a spot out');
+ const src=require('fs').readFileSync(require('path').join(__dirname,'../void-runner/ad-screens.js'),'utf8');assert.match(src,/quarter==='highway'\)return 0/,'the highway screens make no sound');
+});

@@ -201,7 +201,9 @@
   highquay:{name:'High Quay',cats:['hardwired','plugplay','food','dating','cyber','health','housing','transport','tech','corporate','warflying'],speaks:true,weights:{hardwired:.325,plugplay:.325}}
  };
  // Quarters that are not NeoChinatown streets: their screens are placed by the scene itself (low-quay-city.js, high-quay.js), and NeoChinatown's checkpoints do not apply there.
- const QUAYS=['lowquay','highquay'];
+ /* 'highway': the freight highways' roadside billboards (the owner, 7 Dec 2026: "Add the Low Quay ads along the highway without their sound. Stagger them").
+    They show Low Quay's programme and never make a sound (ad-screens.js loudness); the highway scene places them (quay-freight-art.js). */
+ const QUAYS=['lowquay','highquay','highway'];
  /* WHICH ZONE A SPOT IS IN. Checked top to bottom; the first match wins. rect is [x0,x1,z0,z1] in street metres (the same numbers as ncz-quarters.js).
     zone:null means NO SCREEN stands there at all (the owner: none near the Temple; its road is the East Gate's). */
  const AREAS=[
@@ -213,7 +215,8 @@
   {quarter:'outskirts',zone:null,why:'The Outskirts: no advertisement screens (the owner, 16 Nov 2026)'},
   {quarter:'port',zone:'port'},
   {quarter:'lowquay',zone:'lowquay'},
-  {quarter:'highquay',zone:'highquay'}
+  {quarter:'highquay',zone:'highquay'},
+  {quarter:'highway',zone:'lowquay',why:'the freight highways: Low Quay\'s ads on roadside billboards, silent'}
  ];
  /* Places with their own scene. null = no advertisement screens at all. 'silent' = whatever screens the place already has stay as they are, and nothing speaks.
     (The Darknet District's own anti-WarFlying screens are district-screens.js and are not touched from here.) */
