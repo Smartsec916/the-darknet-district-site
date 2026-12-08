@@ -243,7 +243,7 @@ test('guarded gate disposal failure quarantines admission until trusted recovery
 });
 
 const {createIsolatedSceneFactory}=require('../void-runner/ncz-npc-destination.js');
-function isolatedSceneFixture({failParent=false,assets,looks,Q,groundY,route,confirmGateDisposed,confirmAssetDisposed}={}){
+function isolatedSceneFixture({failParent=false,assets,looks,Q,groundY,route,authorizeActivation,confirmGateDisposed,confirmAssetDisposed}={}){
  const engine={scenes:[]};let built=0,disposed=0,failDispose=false,last=null;
  class Scene{
   constructor(e,options){assert.equal(e,engine);assert.equal(options.virtual,true);built++;this.isDisposed=false;last=this;}
@@ -260,7 +260,7 @@ function isolatedSceneFixture({failParent=false,assets,looks,Q,groundY,route,con
  const sourceScene={getEngine:()=>engine,isDisposed:false};
  engine.scenes.push(sourceScene);
  const scope={sourceScene,actor:'monk',...route};
- const factory=createIsolatedSceneFactory({B:{Scene,TransformNode},engine,quality:'low',assets,looks,Q,groundY,confirmGateDisposed,confirmAssetDisposed});
+ const factory=createIsolatedSceneFactory({B:{Scene,TransformNode},engine,quality:'low',assets,looks,Q,groundY,authorizeActivation,confirmGateDisposed,confirmAssetDisposed});
  return {factory,engine,sourceScene,scope,counts:()=>[built,disposed],last:()=>last,fail:v=>{failDispose=v;}};
 }
 test('isolated scene factory owns an exact virtual scene and leaves source scene untouched',()=>{
@@ -683,17 +683,17 @@ test('appearance selection that invalidates the source disposes the isolated res
  assert.equal(r.scene.isDisposed,true);assert.deepEqual(order,['reset','instance','drain','container']);
 });
 
-function completePreparationFixture({groundY=()=>.18,ready=async()=>true}={}){
+function completePreparationFixture({groundY=()=>.18,ready=async()=>true,authorizeActivation,onRestart=()=>{}}={}){
  const gate={id:'north',ends:{lo:{quarter:'oldtown'},hi:{quarter:'avenue'}}};
  const Q={valid:q=>['oldtown','avenue'].includes(q),lane:k=>k==='north:foot-w'?{kind:'foot',gate:'north',mid:[52.8,-23]}:null,
   gate:()=>gate,endOf:(g,q)=>Object.keys(g.ends).find(k=>g.ends[k].quarter===q),beyond:(g,q)=>g.ends[q==='oldtown'?'hi':'lo'],yawInto:()=>0};
  const track={masterFrame:0,paused:false};
  const group={name:'monk-destination-idle',from:0,to:12,isPlaying:false,isStarted:false,animatables:[track],
   start(){this.isStarted=true;this.isPlaying=true;track.paused=false;},goToFrame(frame){track.masterFrame=frame;},
-  pause(){this.isPlaying=false;track.paused=true;},stop(){this.isPlaying=false;this.isStarted=false;}};
+  pause(){this.isPlaying=false;track.paused=true;},restart(){this.isPlaying=true;track.paused=false;onRestart(this);},stop(){this.isPlaying=false;this.isStarted=false;}};
  const assets={keepTrim(){},loadContainer(def,scene){return {scene,dispose(){},instantiateModelsToScene(){return {rootNodes:[{getScene:()=>scene}],animationGroups:[group],skeletons:[],dispose(){}};}};}};
  const looks={lookFor:()=>({id:'authored'}),applyLookReady:ready,reset(){},async disposeSceneTemplates(){}};
- const f=isolatedSceneFixture({assets,looks,Q,groundY,route:{lane:'north:foot-w',from:'oldtown',to:'avenue'}}),r=f.factory.makeScene(f.scope);
+ const f=isolatedSceneFixture({assets,looks,Q,groundY,authorizeActivation,route:{lane:'north:foot-w',from:'oldtown',to:'avenue'}}),r=f.factory.makeScene(f.scope);
  return {f,r,group,async actor(){assert.ok(await r.stageAsset('elder.glb','crowd:elder'));return r.materializeActor('monk','elder');}};
 }
 test('complete disabled destination preparation requires position, look and exact paused pose',async()=>{
@@ -804,4 +804,116 @@ test('undefined pre-start flags are accepted only for a virgin group with no liv
   assert.equal(r.stagePose(a,'idle'),null);
   assert.equal(r.scene.isDisposed,true);assert.equal(f.sourceScene.isDisposed,false);
  }
+});
+
+async function prepareForActivation(p){
+ const a=await p.actor();
+ assert.ok(p.r.positionActor(a));
+ assert.equal(await p.r.styleActor(a),true);
+ assert.ok(p.r.stagePose(a,'idle'));
+ return a;
+}
+test('isolated playback requires an exact complete preparation and trusted owner approval',async()=>{
+ let approved=0;
+ const p=completePreparationFixture({authorizeActivation:request=>{
+  approved++;assert.equal(request.scope,p.f.scope);assert.equal(request.actor,'monk');
+  assert.ok(Object.isFrozen(request));assert.equal(request.node.isEnabled(),false);
+  assert.equal(request.pose.clip,'idle');assert.equal(request.position.quarter,'avenue');
+  assert.equal(p.r.activateActor(request.node),null);
+  assert.equal(p.r.preparedActor(request.node),null);
+  return true;
+ }});
+ const a=await p.actor();
+ assert.equal(p.r.activateActor(a),null);assert.equal(approved,0);
+ assert.ok(p.r.positionActor(a));assert.equal(await p.r.styleActor(a),true);
+ assert.ok(p.r.stagePose(a,'idle'));assert.equal(p.r.activateActor({}),null);
+ assert.equal(p.r.activateActor(a),a);assert.equal(approved,1);
+ assert.equal(a.isEnabled(),true);assert.equal(p.group.isPlaying,true);
+ assert.equal(p.group.animatables[0].paused,false);
+ assert.equal(p.r.preparedActor(a),null);assert.equal(p.r.activateActor(a),null);
+ assert.equal(approved,1);assert.equal(p.f.sourceScene.isDisposed,false);
+ assert.equal(p.r.dispose(),false);assert.equal(a.isEnabled(),false);
+ await flushStyle();assert.equal(p.r.scene.isDisposed,true);
+ assert.equal(p.f.sourceScene.isDisposed,false);
+});
+test('isolated activation remains disabled when no trusted authorization provider is configured',async()=>{
+ const p=completePreparationFixture(),a=await prepareForActivation(p);
+ assert.equal(p.r.activateActor(a),null);assert.equal(a.isEnabled(),false);
+ assert.ok(p.r.preparedActor(a));assert.equal(p.group.isPlaying,false);
+ p.r.dispose();await flushStyle();
+});
+test('denied or non-boolean authorization closes only the isolated destination',async()=>{
+ for(const answer of [false,{},Promise.resolve(true)]){
+  const p=completePreparationFixture({authorizeActivation:()=>answer}),a=await prepareForActivation(p);
+  assert.equal(p.r.activateActor(a),null);assert.equal(a.isEnabled(),false);
+  await flushStyle();assert.equal(p.r.scene.isDisposed,true);assert.equal(p.f.sourceScene.isDisposed,false);
+ }
+});
+test('authorization callback cannot close or mutate a preparation and still activate it',async()=>{
+ for(const change of ['close','position','source','track']){
+  const p=completePreparationFixture({authorizeActivation:request=>{
+   if(change==='close'){assert.equal(p.r.dispose(),false);assert.equal(p.r.scene.isDisposed,false);}
+   if(change==='position')request.node.position.x++;
+   if(change==='source')p.f.sourceScene.isDisposed=true;
+   if(change==='track')p.group.animatables[0].paused=false;
+   return true;
+  }}),a=await prepareForActivation(p);
+  assert.equal(p.r.activateActor(a),null,change);assert.equal(a.isEnabled(),false);
+  await flushStyle();assert.equal(p.r.scene.isDisposed,true);
+ }
+});
+test('failed or reentrant restart cannot enable the staged isolated actor',async()=>{
+ for(const change of ['paused','replaced','close','throw']){
+  const p=completePreparationFixture({authorizeActivation:()=>true,onRestart:g=>{
+   if(change==='paused')g.animatables[0].paused=true;
+   if(change==='replaced')g.animatables=[{...g.animatables[0]}];
+   if(change==='close')assert.equal(p.r.dispose(),false);
+   if(change==='throw')throw Error('restart failed');
+  }}),a=await prepareForActivation(p);
+  assert.equal(p.r.activateActor(a),null,change);assert.equal(a.isEnabled(),false);
+  await flushStyle();assert.equal(p.r.scene.isDisposed,true);assert.equal(p.f.sourceScene.isDisposed,false);
+ }
+});
+test('failed actor enable rolls back before disposing the isolated scene',async()=>{
+ const p=completePreparationFixture({authorizeActivation:()=>true}),a=await prepareForActivation(p);
+ const original=a.setEnabled.bind(a);
+ a.setEnabled=value=>{original(value);if(value)throw Error('enable failed');};
+ assert.equal(p.r.activateActor(a),null);assert.equal(a.isEnabled(),false);
+ await flushStyle();assert.equal(p.r.scene.isDisposed,true);assert.equal(p.f.sourceScene.isDisposed,false);
+});
+
+test('native Babylon authorized isolated playback resumes real paused tracks and disables before cleanup',async()=>{
+ const B=require('../void-runner/vendor/babylon-8.26.0.js');
+ const Q=require('../void-runner/ncz-quarters.js');
+ const engine=new B.NullEngine(),sourceScene=new B.Scene(engine);
+ let resources,group,approved=0;
+ try{
+  const factory=createIsolatedSceneFactory({B,engine,Q,groundY:()=>.18,
+   looks:{lookFor:()=>({}),applyLookReady:async()=>true,reset(){},async disposeSceneTemplates(){}},
+   authorizeActivation:request=>{approved++;assert.equal(request.node.isEnabled(),false);return true;},
+   assets:{keepTrim(){},loadContainer(def,scene){return {scene,dispose(){},instantiateModelsToScene(){
+    const target=new B.TransformNode('activation-rig',scene);
+    group=new B.AnimationGroup('monk-destination-idle',scene);
+    for(const axis of ['x','y']){
+     const animation=new B.Animation('track-'+axis,'position.'+axis,60,B.Animation.ANIMATIONTYPE_FLOAT,B.Animation.ANIMATIONLOOPMODE_CYCLE);
+     animation.setKeys([{frame:0,value:0},{frame:24,value:2}]);group.addTargetedAnimation(animation,target);
+    }
+    group.normalize(0,24);
+    return {rootNodes:[target],animationGroups:[group],skeletons:[],dispose(){group.dispose();target.dispose();}};
+   }};}}});
+  const scope={sourceScene,actor:'monk',lane:'north:foot-w',from:'oldtown',to:'avenue'};
+  resources=factory.makeScene(scope);
+  assert.ok(await resources.stageAsset('synthetic.glb','crowd:elder'));
+  const a=resources.materializeActor('monk','elder');
+  assert.ok(resources.positionActor(a));assert.equal(await resources.styleActor(a),true);
+  assert.ok(resources.stagePose(a,'idle'));
+  const tracks=group.animatables.slice();
+  assert.equal(resources.activateActor(a),a);assert.equal(approved,1);
+  assert.equal(a.isEnabled(),true);assert.equal(group.isPlaying,true);
+  assert.ok(group.animatables.every((track,i)=>track===tracks[i]&&track.paused===false));
+  assert.equal(resources.dispose(),false);assert.equal(a.isEnabled(),false);
+  await flushStyle();assert.equal(resources.scene.isDisposed,true);
+  assert.equal(sourceScene.isDisposed,false);
+  assert.equal(factory.confirmDisposed({scope,resources,gate:null,factoryStarted:true}),true);
+ }finally{resources?.dispose();sourceScene.dispose();engine.dispose();}
 });

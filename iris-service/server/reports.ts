@@ -70,7 +70,7 @@ export interface DaySummary {
 export interface ReportPart { number: number; text: string; bytes: number }
 
 export type ReportOutcome =
-  | { status: "disabled" | "not_configured" | "invalid_date" | "in_progress" | "already_sent"; date?: string; detail?: string }
+  | { status: "disabled" | "not_configured" | "invalid_date" | "in_progress" | "already_sent" | "skipped_empty"; date?: string; detail?: string }
   | { status: "dry_run"; date: string; summary: DaySummary; parts: number; bytes: number }
   | { status: "sent" | "failed" | "partial"; date: string; summary: DaySummary; partsTotal: number; partsSent: number; error?: string };
 
@@ -264,7 +264,6 @@ export function buildParts(conversations: Reportable[], limits = { part: partMax
     current.push(segment); size += bytes(segment);
   }
   if (current.length) groups.push(current);
-  if (!groups.length) groups.push([]);
   return groups.map((group, i) => {
     const text = group.join("\n");
     return { number: i + 1, text, bytes: bytes(text) };
@@ -343,6 +342,7 @@ export async function runDailyReport(options: RunOptions = {}): Promise<ReportOu
     `SELECT status, content_hash FROM iris_daily_reports WHERE report_date = $1::date`, [date],
   )).rows[0];
   if (!options.dryRun && existing?.status === "sent") return { status: "already_sent", date };
+  if (!options.dryRun && existing?.status === "skipped_empty") return { status: "skipped_empty", date };
 
   const { summary, conversations } = await loadDay(date);
   const parts = buildParts(conversations);
@@ -382,7 +382,13 @@ export async function runDailyReport(options: RunOptions = {}): Promise<ReportOu
   );
   if (!claim.rows.length) {
     const row = (await dbQuery(`SELECT status FROM iris_daily_reports WHERE report_date = $1::date`, [date])).rows[0];
+    if (row?.status === "skipped_empty") return { status: "skipped_empty", date };
     return { status: row?.status === "sent" ? "already_sent" : "in_progress", date };
+  }
+
+  if (parts.length === 0) {
+    await dbQuery(`UPDATE iris_daily_reports SET status = 'skipped_empty', locked_at = NULL WHERE report_date = $1::date`, [date]);
+    return { status: "skipped_empty", date };
   }
 
   const delay = options.retryDelayMs ?? 1500;
@@ -399,7 +405,7 @@ export async function runDailyReport(options: RunOptions = {}): Promise<ReportOu
     const notice = parts.length > 1
       ? `This is email ${part.number} of ${parts.length} for this day. Conversations continue across emails in order; nothing is left out.\n\n`
       : "";
-    const body = `${summaryText(summary)}\n\n${notice}${part.text || "No conversations on this day."}`;
+    const body = `${summaryText(summary)}\n\n${notice}${part.text}`;
     try {
       const messageId = await sendWithRetry(subject, body, delay);
       await setPart(date, part.number, "sent", messageId);
@@ -452,7 +458,7 @@ export async function pendingDates(now: Date): Promise<string[]> {
   const lastRow = (await dbQuery(`SELECT max(report_date)::text AS d FROM iris_daily_reports`)).rows[0]?.d as string | null;
 
   const wanted = new Set<string>();
-  for (const row of recent) if (row.status !== "sent") wanted.add(row.d);
+  for (const row of recent) if (row.status !== "sent" && row.status !== "skipped_empty") wanted.add(row.d);
   if (!lastRow) {
     wanted.add(yesterday);
   } else {
@@ -473,11 +479,15 @@ export async function runScheduledReports(options: Omit<RunOptions, "date"> = {}
   if (!dates.length) return { status: "nothing_to_do", days: [] };
   const budget = options.budget ?? newBudget();
   const days: ReportOutcome[] = [];
-  let status: ScheduledOutcome["status"] = options.dryRun ? "dry_run" : "sent";
+  let status: ScheduledOutcome["status"] = options.dryRun ? "dry_run" : "skipped_empty";
   for (const date of dates) {
     const outcome = await runDailyReport({ ...options, date, budget });
     days.push(outcome);
-    if (outcome.status === "sent" || outcome.status === "already_sent" || outcome.status === "dry_run") continue;
+    if (outcome.status === "skipped_empty" || outcome.status === "dry_run") continue;
+    if (outcome.status === "sent" || outcome.status === "already_sent") {
+      status = "sent";
+      continue;
+    }
     status = outcome.status; // keep the order: a problem stops the later days
     break;
   }

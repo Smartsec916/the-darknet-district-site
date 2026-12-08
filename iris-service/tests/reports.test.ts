@@ -169,12 +169,16 @@ test("a day that was already sent is never sent again", async () => {
   assert.equal(row.status, "sent");
 });
 
-test("a day with no conversations still sends a short zero-activity report", async () => {
-  const outcome = await runDailyReport({ date: "2026-08-01", now: NOW });
-  assert.equal(outcome.status, "sent");
-  assert.equal(received.length, 1);
-  assert.match(sentText(), /Conversations:\s+0/);
-  assert.match(sentText(), /No conversations on this day\./);
+test("an empty day previews zero emails and sends none, including on retry", async () => {
+  const options = { date: "2026-08-01", now: NOW };
+  const preview = await runDailyReport({ ...options, dryRun: true });
+  assert.ok(preview.status === "dry_run");
+  assert.equal(preview.parts, 0);
+  assert.equal((await runDailyReport(options)).status, "skipped_empty");
+  assert.equal((await runDailyReport(options)).status, "skipped_empty");
+  assert.equal(received.length, 0);
+  const row = (await dbQuery(`SELECT parts_total, sent_at, attempts FROM iris_daily_reports WHERE report_date = $1::date`, [options.date])).rows[0];
+  assert.deepEqual(row, { parts_total: 0, sent_at: null, attempts: 1 });
 });
 
 test("a long day is split into numbered parts with every message exactly once", async () => {

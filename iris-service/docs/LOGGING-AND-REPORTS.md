@@ -69,8 +69,8 @@ separate piece of work.
 **What it sends:** at about 08:05 UTC, the previous *complete* UTC day (00:00:00 to 23:59:59).
 Every email is plain text and starts with a summary (reporting period in UTC, conversations,
 visitor messages, Iris replies, failed or incomplete exchanges, OpenAI tokens and estimated cost
-when recorded), followed by the full transcripts. A day with no conversations sends one short
-"No conversations on this day." email.
+when recorded), followed by the full transcripts. A day with no recorded chat messages is
+marked `skipped_empty` and sends no email.
 
 **Transcript format.** Conversations are in the order they started, messages in time order
 (ties broken by arrival order). Each conversation:
