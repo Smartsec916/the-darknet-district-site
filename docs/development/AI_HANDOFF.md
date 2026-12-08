@@ -338,7 +338,11 @@ Read [NPC_CAPABILITY_AUDIT.md](NPC_CAPABILITY_AUDIT.md) before changing NPC/Miss
 
 Consult the [faction continuity reference](../void-runner/design-source/10-faction-homeworlds.md) before changing story, characters, worlds, commerce or progression. It records the owner’s decisions on Mission 014, the Nexus and future surface access.
 
-### 8 Dec 2026 (newest): KIKO BLOOM HEAD JUMPS (PR #790, merged 8 Dec 2026 on the owner's "deploy")
+### 8 Dec 2026 (newest): NO SPACE STATION BEFORE A GROUND LANDING (draft PR, not merged)
+
+The owner saw a space station on the approach to Low Quay. `babylon-renderer.js` prepareSpace built `stationModel(id)` for every destination except Vesper and open-space arrival points, so planetside places (Low Quay, NeoChinatown, Vantor, any `universe.js planetside` id) showed a generic `station-<id>` during late warp, the approach and the departure. They now get the empty `open-space-origin` node like arrival points; the descent (planet-landing.js) is unchanged. Checked in Chromium: `station-low-quay` and `station-earth` are no longer built; Meridian's station still is. Test: `tests/planetside-no-station.test.cjs`.
+
+### 8 Dec 2026: KIKO BLOOM HEAD JUMPS (PR #790, merged 8 Dec 2026 on the owner's "deploy")
 
 Kiko steps her clips with goToFrame in her own tick before the frame. `npc-look.js` took the head turn off before the scene's animations by multiplying in the inverse turn, so on a clip pose that had already moved it left the head off by the difference, and when a glance ended it restored a stale pose: single-frame head jumps of 20-35 degrees. `undo()` now restores the saved pre-look bone rotations; `trackEncounter(...,{posedBefore:true})` skips the before-animations undo and returns `{undo}`, which `kiko-bloom.js` calls at the start of `apply(dt)`. Other figures keep the before-animations path. Test: `tests/npc-look-stepped-clips.test.cjs`. Verified in a Node simulation only (her model is private, not in this checkout): worst frame-to-frame head swing 5.7 degrees, was 34.7. Check her in the live game after deploy.
 
