@@ -16,6 +16,18 @@
  // a seated figure's origin sits on the cushion: crowd.js's sitting clip is made for a 0.54 m stool top, the benches' cushions top out at 0.81 m
  const SIT={x:1.55,y:.27};
  const RIDE={depart:4,approach:32,arrive:40};
+ /* STOPS ALONG THE LINE (the owner, 8 Dec 2026: "At each stop the player stays on the train"). DWELL: seconds the train waits at a stop between the end of the
+    line, doors open, the arrival call and an EXIT AT <STOP> prompt (E); then the departure call and on to the next stop. Tune here. At the end of the line
+    (Low Quay going west, High Quay rail security going east) the player still steps off on arrival, as before. */
+ const DWELL=20;
+ /* Where a leg of the journey is, t seconds after its departure call. 'departing': doors closing, the train still; 'moving' / 'approaching' (the approach call
+    is due); then 'end' when this is the end of the line (step off), otherwise 'stopped' at the platform for DWELL and 'onward' when it is time to leave. */
+ function phase(t,last){
+  if(t<RIDE.depart)return 'departing';
+  if(t<RIDE.arrive)return t<RIDE.approach?'moving':'approaching';
+  if(last)return 'end';
+  return t<RIDE.arrive+DWELL?'stopped':'onward';
+ }
  const BENCHES=[];for(const side of [-1,1])for(let z=-11;z<=11;z+=2)BENCHES.push({side,z});
  const PASSENGERS={seated:{low:6,medium:10,high:13,ultra:13},standing:{low:0,medium:2,high:2,ultra:2},
   looks:['npc-casual-f','npc-office-m','npc-student','npc-club-f','npc-courier','npc-casual-m','npc-office-f','npc-elder-f','npc-club-m','npc-veteran','npc-hacker'],
@@ -45,6 +57,13 @@
   const highArrival={...board(3,4,ramps.east),to:security,spawn:[0,1.68,-9],yaw:0};
   const highReturn=board(4,3,ramps.inbound);
   const cityOutbound={...board(1,2,ramps.outbound),label:'BOARD HIGH QUAY LINE / NEXT: GREENHOUSE'};
+  // the leg from stop `from` (1 Low Quay ... 4 High Quay, see names) one stop on in direction dir: the same item that platform's BOARD prompt uses, so the
+  // train sets the player down where boarding the next leg would have taken them. null past the end of the line.
+  function leg(from,dir){
+   const to=from+dir;if(to<1||to>4||Math.abs(dir)!==1)return null;
+   if(from===1)return cityOutbound;if(from===4)return highReturn;if(from===3&&to===4)return highArrival;
+   return board(from,to,dir<0?ramps.inbound:ramps.east);
+  }
   function surface(site){
    return door(site.id+'-entrance','ENTER HIGH-SPEED RAIL',site.p.x,site.y+1.68,site.p.z-2,site.id,[0,7.68,-23]);
   }
@@ -59,8 +78,10 @@
     spawn:[0,1.68,6],yaw:Math.PI,solids:crossing.walls,signs:[],interactions};
   }
   const carriage={id:car,name:'Coastal High-Speed Rail',planet:car,location:'low-quay',kind:'planet',bounds:[CAR.aisle,CAR.half-.35],spawn:[0,1.68,-CAR.half+3],yaw:0,
-   solids:PASSENGERS.standingAt.map((p,i)=>({id:'rail-standing-passenger-'+i,position:[p.x,0,p.z],size:[.55,2,.55]})),signs:[],interactions:[]};
-  return {terminal,security,highReturn,sites,stations,car,carriage,cityOutbound,surface,layout};
+   solids:PASSENGERS.standingAt.map((p,i)=>({id:'rail-standing-passenger-'+i,position:[p.x,0,p.z],size:[.55,2,.55]})),signs:[],
+   // shown only while the train stands at a stop (quay-freight-road.js moves it to the player so E works anywhere in the car)
+   interactions:[{id:'rail-exit-at-stop',action:'quay-coastal-exit',label:'EXIT TRAIN',position:[0,1.68,0],range:2,hidden:true}]};
+  return {terminal,security,highReturn,sites,stations,car,carriage,cityOutbound,surface,layout,leg};
  }
  // A platform's train, departure board and boarding action all read the same clock.
  function service(stop,dir,now=performance.now()){
@@ -204,7 +225,9 @@
    for(let z=-H+3.5;z<=H-3.5;z+=6)for(let x=-.65;x<=.65;x+=.16)box(dark,x,3.17,z,.05,.06,5.6);
    box(steel,0,1.65,n*(H+.02),4.5,3.3,.18);
   }
-  sign('NEXT  /  '+next.toUpperCase(),0,2.55,H-.12,3.7,.62);
+  // the NEXT sign follows the journey on from stop to stop (redraw)
+  const board=sign('NEXT  /  '+next.toUpperCase(),0,2.55,H-.12,3.7,.62);
+  return {next:name=>board?.redraw?.('NEXT  /  '+name.toUpperCase())};
  }
  /* The passengers (browser only): loaded on demand like Low Quay's diners (low-quay-court.js), dressed like the street's people, never pickable.
     tick(time): load what is missing, now and then one seated passenger talks to the air (sit-talk). */
@@ -222,6 +245,6 @@
    if(time>=next){next=time+7+((next*7919)%9);const seated=people.filter(p=>p.seated&&p.anim);const p=seated[Math.floor(next)%Math.max(1,seated.length)];p?.anim.playOnce?.('sit-talk','sit');}
   },dispose(){disposed=true;for(const p of people){p.anim?.dispose?.();p.node?.dispose?.();}}};
  }
- const api={network,platform,entrance,STAIRS,stairs,carriage,service,boardDisplay,CAR,RIDE,BENCHES,PASSENGERS,SIT,riders,passengers};
+ const api={network,platform,entrance,STAIRS,stairs,carriage,service,boardDisplay,CAR,RIDE,DWELL,phase,BENCHES,PASSENGERS,SIT,riders,passengers};
  if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.VoidCoastalRail=api;
 })(globalThis);
