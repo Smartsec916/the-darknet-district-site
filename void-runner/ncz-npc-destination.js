@@ -306,7 +306,7 @@
 
  // Trusted isolated Babylon scene resources. No player scene exchange, global
  // asset-cache mutation or automatic NPC activation occurs in this adapter.
- function createIsolatedSceneFactory({B,engine,quality='medium',assets,confirmGateDisposed,confirmAssetDisposed}={}){
+ function createIsolatedSceneFactory({B,engine,quality='medium',assets,Q,groundY,confirmGateDisposed,confirmAssetDisposed}={}){
   if(typeof B?.Scene!=='function'||typeof B?.TransformNode!=='function'||!engine)throw new TypeError('Missing isolated scene dependencies');
   const records=new WeakMap();
   function sceneDisposed(rec){
@@ -317,7 +317,7 @@
    rec.closeRequested=true;
    // A late model import may still allocate detached resources. Do not
    // acknowledge cleanup or destroy its scene until that import settles.
-   if(rec.loading||rec.materializing)return false;
+   if(rec.loading||rec.materializing||rec.positioning)return false;
    rec.closing=true;
    try{
     if(rec.instance){
@@ -380,6 +380,7 @@
     for(const group of result.animationGroups)group.stop();
     node.metadata={character:actor,made:actor,animationGroups:result.animationGroups};
     if(rec.closeRequested||rec.scene.isDisposed!==false)return null;
+    rec.actorNode=node;
     return node;
    }catch{
     // A failed clone can allocate before throwing; require trusted recovery.
@@ -389,10 +390,44 @@
     if(rec.closeRequested)dispose(rec);
    }
   }
+  // Stage the exact disabled clone at the registered pedestrian checkpoint.
+  // The trusted scene owner supplies the canonical quarter map and floor query.
+  // No arbitrary coordinates, door authorization or activation are accepted.
+  function positionActor(rec,node){
+   if(!Q||typeof groundY!=='function'||rec.closeRequested||rec.positioning||
+      rec.positionAttempted||!node||node!==rec.actorNode)return null;
+   const intact=()=>!rec.closeRequested&&rec.scene.isDisposed===false&&
+    rec.scope.sourceScene.isDisposed===false&&node===rec.actorNode&&
+    node.getScene?.()===rec.scene&&node.parent===rec.resources.parent&&
+    node.isDisposed?.()===false&&node.isEnabled?.(false)===false&&
+    node.rotationQuaternion==null;
+   rec.positioning=true;rec.positionAttempted=true;
+   try{
+    if(!intact())throw new Error('Invalid disabled destination actor');
+    const s=rec.scope,l=Q.lane(s.lane),g=l&&Q.gate(l.gate);
+    if(!Q.valid(s.from)||!Q.valid(s.to)||s.from===s.to||l?.kind!=='foot'||
+       !g||g.shut||!Q.endOf(g,s.from)||Q.beyond(g,s.from)?.quarter!==s.to||
+       !Q.endOf(g,s.to)||!Array.isArray(l.mid)||l.mid.length!==2||
+       !l.mid.every(Number.isFinite))throw new Error('Invalid destination checkpoint');
+    const [x,z]=l.mid,yaw=Q.yawInto(g.id,s.to);
+    const y=groundY(Object.freeze({x,z,quarter:s.to}));
+    if(!Number.isFinite(y)||!Number.isFinite(yaw)||!intact())
+     throw new Error('Unconfirmed destination floor or actor');
+    node.position.set(x,y,z);node.rotation.y=yaw;
+    if(!intact()||node.position.x!==x||node.position.y!==y||node.position.z!==z||
+       node.rotation.y!==yaw)throw new Error('Unconfirmed destination position');
+    return Object.freeze({x,y,z,yaw,quarter:s.to});
+   }catch{
+    rec.closeRequested=true;return null;
+   }finally{
+    rec.positioning=false;
+    if(rec.closeRequested)dispose(rec);
+   }
+  }
   function makeScene(scope){
    if(!scope||typeof scope!=='object'||records.has(scope)||scope.sourceScene?.getEngine?.()!==engine||
       scope.sourceScene.isDisposed!==false)throw new Error('Invalid isolated scene source');
-   const rec={scope,scene:null,resources:null,closing:false,closeRequested:false,loading:false,assetAttempted:false,assetUnconfirmed:false,container:null,assetId:null,instance:null,instanceAttempted:false,materializing:false,verifying:false};records.set(scope,rec);
+   const rec={scope,scene:null,resources:null,closing:false,closeRequested:false,loading:false,assetAttempted:false,assetUnconfirmed:false,container:null,assetId:null,instance:null,instanceAttempted:false,materializing:false,actorNode:null,positioning:false,positionAttempted:false,verifying:false};records.set(scope,rec);
    try{
     // A virtual scene is not registered as the engine's active scene or
     // LastCreatedScene. Its nodes are owned exclusively by this reservation.
@@ -400,7 +435,7 @@
     if(rec.scene===scope.sourceScene||rec.scene.getEngine()!==engine||rec.scene.isDisposed!==false)throw new Error('Invalid isolated scene');
     const parent=new B.TransformNode('npc-destination-root',rec.scene);
     if(parent.getScene()!==rec.scene)throw new Error('Invalid isolated parent');
-    const resources=Object.freeze({B,scene:rec.scene,parent,quality,stageAsset:(src,id)=>stageAsset(rec,src,id),materializeActor:(actor,model)=>materializeActor(rec,actor,model),dispose:()=>dispose(rec)});
+    const resources=Object.freeze({B,scene:rec.scene,parent,quality,stageAsset:(src,id)=>stageAsset(rec,src,id),materializeActor:(actor,model)=>materializeActor(rec,actor,model),positionActor:node=>positionActor(rec,node),dispose:()=>dispose(rec)});
     rec.resources=resources;
     return resources;
    }catch(error){dispose(rec);throw error;}
@@ -408,7 +443,7 @@
   function confirmDisposed(context){
    try{
     const rec=context?.scope&&records.get(context.scope);
-    if(!rec||context.factoryStarted!==true||rec.closing||rec.loading||rec.materializing||rec.instance||rec.container||rec.verifying||
+    if(!rec||context.factoryStarted!==true||rec.closing||rec.loading||rec.materializing||rec.positioning||rec.instance||rec.container||rec.verifying||
        (context.resources&&context.resources!==rec.resources)||!sceneDisposed(rec))return false;
     rec.verifying=true;
     try{
@@ -419,7 +454,7 @@
      // A disposed scene alone cannot prove an external gate observer or
      // other controller resource was released. Require the trusted verifier.
      if(context.gate&&(typeof confirmGateDisposed!=='function'||confirmGateDisposed(context)!==true))return false;
-     return !rec.closing&&!rec.loading&&!rec.materializing&&!rec.instance&&!rec.container&&sceneDisposed(rec);
+     return !rec.closing&&!rec.loading&&!rec.materializing&&!rec.positioning&&!rec.instance&&!rec.container&&sceneDisposed(rec);
     }finally{rec.verifying=false;}
    }catch{return false;}
   }

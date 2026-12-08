@@ -243,7 +243,7 @@ test('guarded gate disposal failure quarantines admission until trusted recovery
 });
 
 const {createIsolatedSceneFactory}=require('../void-runner/ncz-npc-destination.js');
-function isolatedSceneFixture({failParent=false,assets,confirmGateDisposed,confirmAssetDisposed}={}){
+function isolatedSceneFixture({failParent=false,assets,Q,groundY,route,confirmGateDisposed,confirmAssetDisposed}={}){
  const engine={scenes:[]};let built=0,disposed=0,failDispose=false,last=null;
  class Scene{
   constructor(e,options){assert.equal(e,engine);assert.equal(options.virtual,true);built++;this.isDisposed=false;last=this;}
@@ -251,15 +251,16 @@ function isolatedSceneFixture({failParent=false,assets,confirmGateDisposed,confi
   dispose(){disposed++;if(!failDispose)this.isDisposed=true;}
  }
  class TransformNode{
-  constructor(name,scene){if(failParent)throw Error('parent failure');this.scene=scene;}
+  constructor(name,scene){if(failParent)throw Error('parent failure');this.scene=scene;this.position={set(x,y,z){Object.assign(this,{x,y,z});}};this.rotation={y:0};}
   getScene(){return this.scene;}
+  isDisposed(){return this.scene.isDisposed;}
   setEnabled(value){this.enabled=value;}
   isEnabled(){return this.enabled!==false;}
  }
  const sourceScene={getEngine:()=>engine,isDisposed:false};
  engine.scenes.push(sourceScene);
- const scope={sourceScene,actor:'monk'};
- const factory=createIsolatedSceneFactory({B:{Scene,TransformNode},engine,quality:'low',assets,confirmGateDisposed,confirmAssetDisposed});
+ const scope={sourceScene,actor:'monk',...route};
+ const factory=createIsolatedSceneFactory({B:{Scene,TransformNode},engine,quality:'low',assets,Q,groundY,confirmGateDisposed,confirmAssetDisposed});
  return {factory,engine,sourceScene,scope,counts:()=>[built,disposed],last:()=>last,fail:v=>{failDispose=v;}};
 }
 test('isolated scene factory owns an exact virtual scene and leaves source scene untouched',()=>{
@@ -433,6 +434,56 @@ test('failed instance cleanup blocks shared material disposal until successful r
  assert.equal(f.factory.confirmDisposed(context),true);
 });
 
+
+function placementFixture({reverse=false,groundY=()=>.18,route={},Q,enabled=false}={}){
+ const g={id:'north',ends:{lo:{quarter:'oldtown'},hi:{quarter:'avenue'}}};
+ const q=Q||{valid:k=>['oldtown','avenue'].includes(k),lane:k=>k==='north:foot-w'?{kind:'foot',gate:g.id,mid:[52.8,-23]}:null,
+  gate:k=>k===g.id?g:null,endOf:(v,k)=>Object.keys(v.ends).find(e=>v.ends[e].quarter===k),
+  beyond:(v,k)=>v.ends[k==='oldtown'?'hi':'lo'],yawInto:(k,to)=>to==='avenue'?0:Math.PI};
+ const assets={keepTrim(){},loadContainer(def,scene){return {scene,dispose(){},instantiateModelsToScene(){return {
+  rootNodes:[{getScene:()=>scene}],animationGroups:[],skeletons:[],dispose(){}};}};}};
+ const f=isolatedSceneFixture({assets,Q:q,groundY,route:{lane:'north:foot-w',from:reverse?'avenue':'oldtown',to:reverse?'oldtown':'avenue',...route}});
+ const r=f.factory.makeScene(f.scope);
+ return {f,r,async actor(){await r.stageAsset('elder.glb','crowd:elder');const a=r.materializeActor('monk','elder');if(enabled)a.setEnabled(true);return a;}};
+}
+test('disabled isolated actor is positioned only at its canonical checkpoint, facing either exit',async()=>{
+ for(const reverse of [false,true]){
+  let query;
+  const {f,r,actor}=placementFixture({reverse,groundY:q=>{query=q;return 1.25;}});
+  const a=await actor();assert.ok(a);
+  assert.equal(r.positionActor({}),null);
+  const p=r.positionActor(a);
+  assert.deepEqual(p,{x:52.8,y:1.25,z:-23,yaw:reverse?Math.PI:0,quarter:reverse?'oldtown':'avenue'});
+  assert.ok(Object.isFrozen(p));assert.ok(Object.isFrozen(query));assert.equal(query.quarter,p.quarter);
+  assert.deepEqual([a.position.x,a.position.y,a.position.z],[p.x,p.y,p.z]);assert.equal(a.rotation.y,p.yaw);
+  assert.equal(a.isEnabled(),false);assert.equal(r.positionActor(a),null);
+  assert.equal(r.dispose(),true);assert.equal(f.sourceScene.isDisposed,false);
+ }
+});
+test('isolated position rejects an invalid lane, mismatched destination and unknown floor',async()=>{
+ for(const options of [{route:{lane:'north:bay-n'}},{route:{to:'oldtown'}},{groundY:()=>NaN}]){
+  const {f,r,actor}=placementFixture(options),a=await actor();
+  assert.equal(r.positionActor(a),null);assert.equal(r.scene.isDisposed,true);
+  assert.equal(f.sourceScene.isDisposed,false);assert.equal(r.positionActor(a),null);
+  assert.equal(f.factory.confirmDisposed({scope:f.scope,resources:r,gate:null,factoryStarted:true}),true);
+ }
+});
+test('reentrant close during floor query blocks acknowledgement until positioning unwinds',async()=>{
+ let r;
+ const p=placementFixture({groundY:()=>{assert.equal(r.dispose(),false);assert.equal(r.scene.isDisposed,false);return .18;}});
+ r=p.r;const a=await p.actor();
+ assert.equal(r.positionActor(a),null);assert.equal(r.scene.isDisposed,true);
+ assert.equal(a.position.x,undefined);assert.equal(p.f.sourceScene.isDisposed,false);
+ assert.equal(p.f.factory.confirmDisposed({scope:p.f.scope,resources:r,gate:null,factoryStarted:true}),true);
+});
+test('an enabled or reparented actor cannot be staged as a disabled destination',async()=>{
+ for(const enabled of [true,false]){
+  const {f,r,actor}=placementFixture({enabled}),a=await actor();
+  if(!enabled)a.parent={};
+  assert.equal(r.positionActor(a),null);assert.equal(r.scene.isDisposed,true);assert.equal(f.sourceScene.isDisposed,false);
+ }
+});
+
 test('native Babylon stages an existing rigged NPC GLB in the isolated scene and disposes it without touching the source',async()=>{
  const B=require('../void-runner/vendor/babylon-8.26.0.js'),fs=require('node:fs'),vm=require('node:vm');
  const ctx={BABYLON:B,console,TextDecoder,TextEncoder,URL,Blob,ArrayBuffer,Uint8Array,DataView,setTimeout,clearTimeout};
@@ -455,13 +506,14 @@ test('native Babylon stages an existing rigged NPC GLB in the isolated scene and
    }
   }});
   const initial=engine.scenes.slice(),last=B.EngineStore.LastCreatedScene;
-  const factory=createIsolatedSceneFactory({B,engine,assets:{keepTrim:require('../void-runner/asset-pipeline.js').keepTrim,async loadContainer(def,scene,task,key){
+  const Q=require('../void-runner/ncz-quarters.js');
+  const factory=createIsolatedSceneFactory({B,engine,Q,groundY:()=>.18,assets:{keepTrim:require('../void-runner/asset-pipeline.js').keepTrim,async loadContainer(def,scene,task,key){
    assert.equal(def.src,src);assert.equal(key,id);assert.notEqual(scene,sourceScene);
    const bytes=fs.readFileSync(require.resolve('../void-runner/'+src));
    try{return await B.SceneLoader.LoadAssetContainerAsync('',new Uint8Array(bytes),scene,null,'.glb');}
    catch(error){loadError=error;throw error;}
   }}});
-  const scope={sourceScene,actor:'monk'};resources=factory.makeScene(scope);
+  const scope={sourceScene,actor:'monk',lane:'north:foot-w',from:'oldtown',to:'avenue'};resources=factory.makeScene(scope);
   container=await resources.stageAsset(src,id);
   if(loadError)throw loadError;
   assert.ok(container,'Expected a container owned by the isolated destination scene');
@@ -479,6 +531,9 @@ test('native Babylon stages an existing rigged NPC GLB in the isolated scene and
   assert.ok(actor.getChildMeshes(false).some(m=>m.getTotalVertices()>0));
   assert.equal(actor.metadata.animationGroups.length,container.animationGroups.length);
   assert.equal(resources.materializeActor('monk','npc-monk-elder'),null);
+  const p=resources.positionActor(actor),[x,z]=Q.lane(scope.lane).mid;
+  assert.deepEqual(p,{x,y:.18,z,yaw:Q.yawInto('north','avenue'),quarter:'avenue'});
+  assert.equal(actor.isEnabled(),false);assert.deepEqual([actor.position.x,actor.position.y,actor.position.z],[x,.18,z]);
   assert.equal(resources.dispose(),true);assert.equal(container.meshes.length,0);
   assert.equal(actor.isDisposed(),true);
   assert.equal(resources.scene.isDisposed,true);assert.equal(sourceScene.isDisposed,false);assert.equal(sourceNode.isDisposed(),false);
