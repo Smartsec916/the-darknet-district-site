@@ -1640,7 +1640,11 @@
     if(roomFrame++%4===0)crowdThrottle();
     for(const actor of actors){if(actor.crowd){const a=actor.activity;if(a){actor.node.position.set(a.x,0,a.z);actor.node.rotation.y=turnToward(actor.node.rotation.y,a.yaw,roomDt*6);actor.cup?.setEnabled(false);crewClip(actor,a,time);}else if(actor.ambient&&!actor.crowd.busy&&!actor.node.metadata?.life)vary(actor,actor.crowd,actor.base?.clip||VoidCrowd.clipFor(actor.node.metadata?.character||''),roomDt);continue;}if(actor.activity){const a=actor.activity,seated=a.state==='sit'||a.state==='drink';actor.node.position.set(a.x,seated?-.35:0,a.z);actor.node.rotation.y=a.yaw;actor.cup?.setEnabled(a.state==='drink'||a.state==='get-drink');for(const mesh of actor.node.getChildMeshes()){if(mesh.name==='arm')mesh.rotation.x=a.state==='walk'?Math.sin(time*5+a.id)*.25:a.state==='talk'?Math.sin(time*2+a.id)*.15:a.state==='drink'?-.9+Math.sin(time)*.15:a.gesture==='device'?-.65:0;if(mesh.name==='leg')mesh.rotation.x=seated?-1.15:a.state==='walk'?Math.sin(time*5+(mesh.position.x<0?Math.PI:0))*.3:0;if(mesh.name==='head')mesh.rotation.y=a.gesture==='look'?Math.sin(time)*.18:0;}continue;}if(openingHandle&&actor.node===openingHandle.mara)continue;if(actor.traffic){actor.node.position.set((actor.lane%2?-1:1)*(25+actor.lane*8),5+actor.lane*2,((time*(5+actor.lane)+actor.lane*37)%140)-55);actor.node.rotation.y=0;}else{actor.node.rotation.y=Math.sin(time*.3+actor.base[0])*.13;if(actor.ambient)actor.node.position.z=actor.base[2]+Math.sin(time*.2+actor.base[0])*1.2;}}
     roomRoot.metadata?.arrays?.forEach((n,i)=>n.rotation.z=.14+Math.sin(time*.015+i*.2)*.08);
+    const placed={x:player.x,y:player.y,z:player.z};
     openingHandle?.tick(time);zoneHandle?.tick?.(time,player);districtHandle?.tick(time,player);planetHandle?.tick(time);vrHandle?.tick?.(time);
+    // A scene that carries the player this frame (the Low Quay shuttle sets walker from the moving train in its tick) gets the camera moved with them before
+    // the frame is drawn: the camera was placed above, so it trailed by one frame's travel, which at speed or on a slow frame left it outside the car.
+    if(player.x!==placed.x||player.y!==placed.y||player.z!==placed.z){camera.position.x+=player.x-placed.x;camera.position.y+=player.y-placed.y;camera.position.z+=player.z-placed.z;}
     scene.render();
     diagnostics.frames++;
     return surface;
