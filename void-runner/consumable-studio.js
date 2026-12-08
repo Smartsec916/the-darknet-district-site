@@ -79,7 +79,7 @@
    const active=stopped||!q('[data-live]').checked||q('[data-compare]').checked?[]:[{startedAt:0,until:instant.checked?total()+1:total(),definition:{effects,modifiers:draft.modifiers.filter(selected)}}];
    return renderer.sample(active,at);
   }
-  const blockedBy={fractalWarp:'distortion',kaleidoscope:'distortion',chromaticAberration:'distortion',wavyVision:'distortion',doubleVision:'distortion',
+  const blockedBy={breathingWorld:'distortion',disintegrate:'distortion',fractalWarp:'distortion',kaleidoscope:'distortion',chromaticAberration:'distortion',wavyVision:'distortion',doubleVision:'distortion',
    cameraMotion:'motion',motionBlur:'motion',motionTrails:'motion',timePerception:'motion',particles:'motion',visualPulse:'flashing'};
   const accessNames={motion:'Camera motion',distortion:'Distortion',flashing:'Pulsating and flashing effects'};
   const access=q('[data-access]').closest('details');
