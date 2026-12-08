@@ -65,12 +65,20 @@
   let done=0,acc=0;
   for(const [name,share] of CHAIN){const b=c.bones[name];acc+=share;if(!b?.rotationQuaternion||!b.parent)continue;const goal=acc*c.weight,frac=done>=1?0:Math.max(0,Math.min(1,(goal-done)/(1-done)));done=goal;if(!frac)continue;
    const now=forward();refresh(b);b.parent.getWorldMatrix().invertToRef(M);const fp=B.Vector3.TransformNormal(now,M).normalize(),wp=B.Vector3.TransformNormal(want,M).normalize(),Q=new B.Quaternion();
-   B.Quaternion.FromUnitVectorsToRef(fp,wp,Q);const d=B.Quaternion.Slerp(ID,Q,frac);d.multiplyToRef(b.rotationQuaternion,qT);b.rotationQuaternion.copyFrom(qT);b.computeWorldMatrix(true);
+   const d=level(fp,wp,frac);d.multiplyToRef(b.rotationQuaternion,qT);b.rotationQuaternion.copyFrom(qT);b.computeWorldMatrix(true);
    const prev=c.applied.get(b);c.applied.set(b,prev?d.multiply(prev):d);}
   // how far the face points from the player's eyes after the turn, in degrees (read by the browser test; 0 when looking straight at you)
   const f2=forward(),to=eye.subtract(head.getAbsolutePosition()).normalize();
   c.debug={axis:c.axis.asArray(),yaw:c.yaw,pitch:c.pitch,weight:c.weight,body:c.body,offset:a.offset,miss:Math.acos(Math.max(-1,Math.min(1,B.Vector3.Dot(f2,to))))/DEG};
  }
+ // The turn from the face's direction to the wanted one, split into a turn about the vertical and then a nod, both in the bone's parent space.
+ // One shortest-arc swing between two directions that differ in both heading and height tips the head onto one ear (the owner, 8 Dec 2026: Kiko Bloom's
+ // "head gets all weird" when you stand close beside her), so the head stays as upright as its own clip holds it.
+ function level(fp,wp,frac){const up=B.Vector3.TransformNormal(B.Axis.Y,M).normalize(),flat=v=>v.subtract(up.scale(B.Vector3.Dot(v,up))),hf=flat(fp),hw=flat(wp),yaw=new B.Quaternion();
+  if(hf.lengthSquared()>1e-6&&hw.lengthSquared()>1e-6){B.Quaternion.FromUnitVectorsToRef(hf.normalize(),hw.normalize(),yaw);B.Quaternion.SlerpToRef(ID,yaw,frac,yaw);}
+  const turned=fp.applyRotationQuaternion(yaw).normalize(),h=flat(turned),rise=v=>Math.asin(Math.max(-1,Math.min(1,B.Vector3.Dot(v,up)))),nod=new B.Quaternion();
+  if(h.lengthSquared()>1e-6){const e=rise(turned)+frac*(rise(wp)-rise(turned));B.Quaternion.FromUnitVectorsToRef(turned,h.normalize().scale(Math.cos(e)).add(up.scale(Math.sin(e))),nod);}
+  return nod.multiply(yaw);}
  // Encounter hosts share the speaker rig solver, without turning their body off its walking path.
  api.trackEncounter=function(node,usingSelectedAnimation,{focus,glancing,target,soft}={}){
   initialize();
