@@ -645,7 +645,11 @@
    if(ride){const R=ride;commuting=null;trainStop=R.from==='pad'?'city':'pad';departure=clock+18;R.t+=R.last==null?0:(now-R.last)/1000;R.last=now;const k=Math.max(0,Math.min(1,R.t/R.dur)),z=R.z0+(R.z1-R.z0)*ease(k);
     if(R.t>=R.dur-4&&!R.announced){R.announced=true;root.VoidRailPA?.say('approach',stopName(trainStop),speaker);}
     train1.position.z=z;
-    if(typeof walker!=='undefined'&&walker){walker.x=TRACKS[0];walker.z=z+R.dir*9;}
+    /* The renderer puts the camera on the walker BEFORE this tick moves the train (babylon-renderer.js renderRoom), so the camera trailed the car by one frame of
+       travel: about a metre at 60 fps, but tens of metres on a slow or hitched frame (74 m/s at mid-ride), which left it behind the rear bulkhead and looking back
+       showed the track. When the camera is the one sitting on the walker, it is moved with him here so the frame is drawn from inside the car. */
+    if(typeof walker!=='undefined'&&walker){const cam=scene.activeCamera,follows=cam&&Math.abs(cam.position.x-walker.x)<1e-3&&Math.abs(cam.position.z-walker.z)<1e-3;
+     walker.x=TRACKS[0];walker.z=z+R.dir*9;if(follows){cam.position.x=walker.x;cam.position.z=walker.z;}}
     if(k>=1){ride=null;const toCity=R.dir>0;if(typeof walker!=='undefined'&&walker){walker.x=0;walker.z=R.z1;walker.yaw=toCity?0:Math.PI;walker.pitch=0;}platformPA('arrival',trainStop);}}
    for(const [stop,draw] of Object.entries(shuttleBoards)){
     const docked=!ride&&!commuting&&stop===trainStop;
