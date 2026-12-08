@@ -78253,7 +78253,7 @@
       "spawn"
     ]
   },
-  "revision": "d1133bbda4ff5dc2",
+  "revision": "9e26f114b1ca8e44",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -98945,13 +98945,13 @@
     },
     {
       "source": "void-runner/npc-look.js",
-      "line": 123,
+      "line": 131,
       "text": "if(typeof speech!=='undefined'&&speech?.lines?.[speech.index]){lastWho=speech.lines[speech.index].who;return lastWho;}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/npc-look.js",
-      "line": 133,
+      "line": 141,
       "text": "Object.defineProperty(api,'current',{get(){return current?{who:current.who,character:current.node.metadata?.character,...current.debug}:null;}});",
       "kind": "source-reference"
     },
@@ -102469,7 +102469,7 @@
     "void-runner/npc-gestures.js": "6bae4ee5f32d94ace98b05e0418ef448128342ad1e58d471763328ea3b02668a",
     "void-runner/npc-library.js": "e844f74f5cc952adea5b83494d9ab29b9d4344ff29fd283a6d6560a1a9f408b2",
     "void-runner/npc-lip-sync.js": "71fe2198c989be989a8876edf557ff978b67d75f9fcf009ec0cf2f2442fe47c8",
-    "void-runner/npc-look.js": "6e280a5d02ca955f7d157cb16d7c1b67121ad8b0190dd6b951033adcb9ba8b8e",
+    "void-runner/npc-look.js": "878adeca5c9fc00d2d93f919a0cd406056c791fc2b9bc5b469bfe56f155a82be",
     "void-runner/npc-looks.js": "733033d838fddc6a7fcc448619b1c3829fae46fa3465007796406145f494ddc6",
     "void-runner/npc-made.js": "8281f20f1a6e9110d24d12dbaf0446198b7bc0c46dcd91756c072f8768b39034",
     "void-runner/npc-map.js": "6e5e33b47b1b088f43f414c02ac38fe5f5c61d136e1d6efc1573c46ba2c62368",
