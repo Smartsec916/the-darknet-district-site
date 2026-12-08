@@ -369,16 +369,32 @@ test('native Babylon stages an existing rigged NPC GLB in the isolated scene and
  vm.runInNewContext(fs.readFileSync(require.resolve('../void-runner/vendor/babylonjs-loaders-8.26.0.min.js'),'utf8'),ctx);
  const engine=new B.NullEngine(),sourceScene=new B.Scene(engine),sourceNode=new B.TransformNode('source-npc',sourceScene);
  const src='assets/models/crowd/npc-monk-elder.glb',id='crowd:npc-monk-elder';
- let resources,container;
+ let resources,container,loadError,decodeCalls=0;
+ // Node's NullEngine has no browser script loader/Worker. Use the exact
+ // bundled WASM decoder through Babylon's extension interface, not a mock.
+ const decoder=require('../void-runner/vendor/meshopt_decoder-1.3.0.js');
+ const originalDefault=Object.getOwnPropertyDescriptor(B.MeshoptCompression,'Default');
  try{
+  await decoder.ready;
+  assert.equal(decoder.supported,true);
+  Object.defineProperty(B.MeshoptCompression,'Default',{configurable:true,value:{
+   decodeGltfBufferAsync(bytes,count,stride,mode,filter){
+    decodeCalls++;
+    return decoder.decodeGltfBufferAsync(count,stride,bytes,mode,filter);
+   }
+  }});
   const initial=engine.scenes.slice(),last=B.EngineStore.LastCreatedScene;
-  const factory=createIsolatedSceneFactory({B,engine,assets:{loadContainer(def,scene,task,key){
+  const factory=createIsolatedSceneFactory({B,engine,assets:{async loadContainer(def,scene,task,key){
    assert.equal(def.src,src);assert.equal(key,id);assert.notEqual(scene,sourceScene);
    const bytes=fs.readFileSync(require.resolve('../void-runner/'+src));
-   return B.SceneLoader.LoadAssetContainerAsync('',new Uint8Array(bytes),scene,null,'.glb');
+   try{return await B.SceneLoader.LoadAssetContainerAsync('',new Uint8Array(bytes),scene,null,'.glb');}
+   catch(error){loadError=error;throw error;}
   }}});
   const scope={sourceScene};resources=factory.makeScene(scope);
-  container=await resources.stageAsset(src,id);assert.ok(container);
+  container=await resources.stageAsset(src,id);
+  if(loadError)throw loadError;
+  assert.ok(container,'Expected a container owned by the isolated destination scene');
+  assert.ok(decodeCalls>0,'The compressed NPC must exercise the bundled decoder');
   assert.equal(container.scene,resources.scene);
   assert.ok(container.meshes.some(m=>m.getTotalVertices()>0));
   assert.ok(container.animationGroups.length>0);
@@ -389,5 +405,8 @@ test('native Babylon stages an existing rigged NPC GLB in the isolated scene and
   assert.equal(resources.scene.isDisposed,true);assert.equal(sourceScene.isDisposed,false);assert.equal(sourceNode.isDisposed(),false);
   assert.equal(factory.confirmDisposed({scope,resources,gate:null,factoryStarted:true}),true);
   assert.deepEqual(engine.scenes,initial);assert.equal(B.EngineStore.LastCreatedScene,last);
- }finally{resources?.dispose();sourceScene.dispose();engine.dispose();}
+ }finally{
+  Object.defineProperty(B.MeshoptCompression,'Default',originalDefault);
+  resources?.dispose();sourceScene.dispose();engine.dispose();
+ }
 });
