@@ -78,7 +78,7 @@
  /* create({B,scene,parent,station}) -> {tick(time,walker,{ride}), dispose(), state()}. parent: the location's root (low-quay.js: it moves with the player's climb). */
  api.create=function({B,scene,parent,station='low-quay-city',train=null}){
   let node=null,groups={},retry=0,previous=null,now=0,disposed=false,where=station,list=spots(where),plan=null,phase='idle',until=0,last=null,aboard=null,rideSeen=null;
-  const mix=mixer(),clock={},pos={x:0,z:0},state={speed:0,yaw:0};let route=[],look={until:0,next:0,on:false,eye:null};
+  const mix=mixer(),clock={},pos={x:0,z:0},state={speed:0,yaw:0};let route=[],look={until:0,next:0,on:false,eye:null},lookTurn=null;
   // start: already doing something, somewhere in her station (nobody sees her appear: the player arrives elsewhere and she is drawn only once he is near)
   const first=choose(list,{random:Math.random});if(first){pos.x=first.x;pos.z=first.z;state.yaw=first.yaw;plan=first;}
   const C=k=>groups[k];
@@ -98,9 +98,10 @@
    n.position.set(pos.x,0,pos.z);n.rotation.y=state.yaw;
    if(plan&&plan.kind==='sit'){phase='seated';mix.set('sit');clock.sit=Math.random()*20;until=now+range(STAY.sit,Math.random());}
    else if(plan){phase=plan.kind;mix.set(plan.kind);clock[plan.kind]=Math.random()*8;until=now+range(STAY[plan.kind]||[10,20],Math.random());}
-   root.VoidNPCLook?.trackEncounter?.(n,()=>false,{focus:()=>look.on?'glance':null,target:()=>look.eye,soft:true});
+   // her clips are stepped here before the frame (apply), so the head turn is taken off at the start of apply, not by npc-look before the animations
+   lookTurn=root.VoidNPCLook?.trackEncounter?.(n,()=>false,{focus:()=>look.on?'glance':null,target:()=>look.eye,soft:true,posedBefore:true})||null;
    return n;}
-  function apply(dt){const w=mix.tick(dt);
+  function apply(dt){lookTurn?.undo?.();const w=mix.tick(dt);
    for(const [k,g] of Object.entries(groups)){const wt=w.get(k)||0;g.weight=wt;if(wt<=0)continue;
     if(k==='sitDown'){const f=Math.max(0,Math.min(g.to,g.from+clock.sitDown*FPS));g.goToFrame(f);continue;}
     const len=(g.to-g.from)/FPS;g.goToFrame(g.from+((clock[k]%len)+len)%len*FPS);}}

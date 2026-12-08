@@ -338,7 +338,11 @@ Read [NPC_CAPABILITY_AUDIT.md](NPC_CAPABILITY_AUDIT.md) before changing NPC/Miss
 
 Consult the [faction continuity reference](../void-runner/design-source/10-faction-homeworlds.md) before changing story, characters, worlds, commerce or progression. It records the owner’s decisions on Mission 014, the Nexus and future surface access.
 
-### 8 Dec 2026 (newest): COASTAL RAIL STAYS ABOARD AT EACH STOP, SHUTTLE INTERIOR, RIDE CAMERA (PR #784, MERGED AND LIVE 8 Dec 2026 on the owner's "deploy"; Alpha 1.417 per the Pages build log, build `2026-12-08-rail-stops-4`)
+### 8 Dec 2026 (newest): KIKO BLOOM HEAD JUMPS (branch claude/kiko-head-1796755561, draft PR, not merged)
+
+Kiko steps her clips with goToFrame in her own tick before the frame. `npc-look.js` took the head turn off before the scene's animations by multiplying in the inverse turn, so on a clip pose that had already moved it left the head off by the difference, and when a glance ended it restored a stale pose: single-frame head jumps of 20-35 degrees. `undo()` now restores the saved pre-look bone rotations; `trackEncounter(...,{posedBefore:true})` skips the before-animations undo and returns `{undo}`, which `kiko-bloom.js` calls at the start of `apply(dt)`. Other figures keep the before-animations path. Test: `tests/npc-look-stepped-clips.test.cjs`. Verified in a Node simulation only (her model is private, not in this checkout): worst frame-to-frame head swing 5.7 degrees, was 34.7. Check her in the live game after deploy.
+
+### 8 Dec 2026: COASTAL RAIL STAYS ABOARD AT EACH STOP, SHUTTLE INTERIOR, RIDE CAMERA (PR #784, MERGED AND LIVE 8 Dec 2026 on the owner's "deploy"; Alpha 1.417 per the Pages build log, build `2026-12-08-rail-stops-4`)
 
 - **Coastal high-speed rail:** the train stops at every station in the direction boarded; the player stays aboard, gets EXIT AT <STOP> (E) while it stands there for `DWELL` seconds (`quay-coastal-rail.js`, default 20), and otherwise rides on. Ends of the line (Low Quay platform westbound, High Quay rail security eastbound) still step the player off.
 - **Landing-pad shuttle interior** (`makeTrain`, `low-quay.js`): same finishes as the coastal carriage (dark iron deck, steel lining, teal-grey wall benches, racks, grab rails, slatted ceiling, amber accents). Exterior, route, timing and announcements unchanged.
