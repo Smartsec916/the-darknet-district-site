@@ -917,3 +917,62 @@ test('native Babylon authorized isolated playback resumes real paused tracks and
   assert.equal(factory.confirmDisposed({scope,resources,gate:null,factoryStarted:true}),true);
  }finally{resources?.dispose();sourceScene.dispose();engine.dispose();}
 });
+
+function preparedMountFixture({authorize=()=>true,reserve=true}={}){
+ const Q={valid:q=>['oldtown','avenue'].includes(q),lane:k=>k==='north:foot-w'?{kind:'foot',gate:'north',mid:[52.8,-23],doors:{hi:{id:'exit',x:53.8,z:-23}}}:null,
+  gate:()=>({id:'north',axis:'x',ends:{lo:{quarter:'oldtown'},hi:{quarter:'avenue'}}}),
+  endOf:(g,q)=>Object.keys(g.ends).find(k=>g.ends[k].quarter===q),beyond:(g,q)=>g.ends[q==='oldtown'?'hi':'lo'],yawInto:()=>0,
+  solids:()=>[{id:'exit',position:[53.8,0,-23],size:[1,2,3],open:false}]};
+ const track={masterFrame:0,paused:false},group={name:'monk-destination-idle',from:0,to:12,isPlaying:false,isStarted:false,animatables:[track],
+  start(){this.isStarted=true;this.isPlaying=true;track.paused=false;},goToFrame(frame){track.masterFrame=frame;},
+  pause(){this.isPlaying=false;track.paused=true;},restart(){this.isPlaying=true;track.paused=false;},stop(){this.isPlaying=false;this.isStarted=false;}};
+ const assets={keepTrim(){},loadContainer(def,scene){return {scene,dispose(){},instantiateModelsToScene(){return {rootNodes:[{getScene:()=>scene}],animationGroups:[group],skeletons:[],dispose(){}};}};}};
+ const looks={lookFor:()=>({}),applyLookReady:async()=>true,reset(){},async disposeSceneTemplates(){}};
+ let active=true,resources,people,approved=0;
+ const f=isolatedSceneFixture({assets,looks,Q,groundY:()=>.18,authorizeActivation:request=>{approved++;return authorize(request);},confirmGateDisposed:()=>true});
+ const scope={...f.scope,account:'pilot',session:{},generation:1,leg:0,link:'north-link',lane:'north:foot-w',from:'oldtown',to:'avenue',sourceIdentity:{},sourceController:{},sourceLease:{}};
+ const ledger=createOwnershipLedger(),owner=ledger.register({account:scope.account,session:scope.session,actor:scope.actor,generation:1,leg:0,quarter:scope.from,identity:scope.sourceIdentity,controller:scope.sourceController});
+ const mount=createDestinationMount({Q,makeScene:s=>(resources=f.factory.makeScene(s)),isCurrent:()=>active,
+  reserveDestination:reserve?ledger.reserveDestination:undefined,confirmDisposed:f.factory.confirmDisposed,
+  buildGate:o=>{people=o.actorPeople();return {quarter:o.quarter,dispose(){},tick(){},actorPosition(id){const node=people.get(id)?.node;return node?{x:node.position.x,z:node.position.z,quarter:o.quarter,identity:node}:null;}};}});
+ const m=mount.open(scope);assert.ok(m);
+ return {m,mount,scope,ledger,owner,f,group,people,approved:()=>approved,invalidate:()=>{active=false;},
+  async prepare(){assert.ok(await resources.stageAsset('elder.glb','crowd:elder'));const a=resources.materializeActor('monk','elder');assert.ok(a);assert.ok(resources.positionActor(a));assert.equal(await resources.styleActor(a),true);assert.ok(resources.stagePose(a,'idle'));return a;}};
+}
+test('prepared mount atomically activates the exact reserved actor before gate publication',async()=>{
+ let p;
+ p=preparedMountFixture({authorize:request=>{assert.equal(p.people.size,0);assert.equal(p.m.observe(),null);assert.equal(p.m.attachPrepared(request.node),false);return true;}});
+ const a=await p.prepare();assert.equal(p.m.attach(a),false);assert.equal(a.isEnabled(),false);
+ assert.equal(p.m.attachPrepared(a),true);assert.equal(p.approved(),1);assert.equal(p.people.size,1);assert.equal(p.m.observe().identity,a);
+ assert.equal(p.group.isPlaying,true);assert.equal(p.m.attachPrepared(a),false);assert.equal(p.m.authorizeExit({}),false);
+ assert.equal(p.ledger.read(p.scope.account,p.scope.actor),p.owner);
+ assert.equal(p.m.close(),false);assert.equal(p.people.size,0);assert.equal(a.isEnabled(),false);await flushStyle();
+ assert.equal(p.mount.recoverQuarantine(),true);assert.equal(p.f.sourceScene.isDisposed,false);
+});
+test('prepared mount refuses activation without an ownership reservation',async()=>{
+ const p=preparedMountFixture({reserve:false}),a=await p.prepare();
+ assert.equal(p.m.attachPrepared(a),false);assert.equal(p.approved(),0);assert.equal(p.people.size,0);assert.equal(a.isEnabled(),false);
+ p.m.close();await flushStyle();
+});
+test('prepared mount refuses foreign node and legacy pre-enabled attachment',async()=>{
+ const p=preparedMountFixture(),a=await p.prepare();
+ assert.equal(p.m.attachPrepared(p.scope.sourceIdentity),false);assert.equal(p.approved(),0);
+ a.setEnabled(true);assert.equal(p.m.attach(a),false);assert.equal(p.m.attachPrepared(a),false);assert.equal(p.people.size,0);
+ a.setEnabled(false);p.m.close();await flushStyle();assert.equal(p.mount.recoverQuarantine(),true);
+});
+test('prepared mount refuses denied activation and holds the reservation until verified cleanup',async()=>{
+ const p=preparedMountFixture({authorize:()=>false}),a=await p.prepare();
+ assert.equal(p.m.attachPrepared(a),false);assert.equal(p.approved(),1);assert.equal(p.people.size,0);assert.equal(a.isEnabled(),false);
+ assert.equal(p.mount.open(p.scope),null);assert.equal(p.ledger.reserveDestination(p.scope),null);
+ await flushStyle();assert.equal(p.mount.recoverQuarantine(),true);assert.equal(p.f.sourceScene.isDisposed,false);
+});
+test('prepared mount invalidation inside authorization cannot publish a late actor',async()=>{
+ let p;p=preparedMountFixture({authorize:()=>{p.invalidate();return true;}});const a=await p.prepare();
+ assert.equal(p.m.attachPrepared(a),false);assert.equal(p.people.size,0);assert.equal(a.isEnabled(),false);
+ assert.equal(p.ledger.reserveDestination(p.scope),null);await flushStyle();assert.equal(p.mount.recoverQuarantine(),true);
+});
+test('prepared mount reentrant close during authorization cannot publish or free the reserved actor',async()=>{
+ let p;p=preparedMountFixture({authorize:()=>{assert.equal(p.m.close(),false);return true;}});const a=await p.prepare();
+ assert.equal(p.m.attachPrepared(a),false);assert.equal(p.people.size,0);assert.equal(a.isEnabled(),false);
+ assert.equal(p.ledger.reserveDestination(p.scope),null);await flushStyle();assert.equal(p.mount.recoverQuarantine(),true);
+});

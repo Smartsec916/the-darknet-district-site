@@ -263,8 +263,35 @@
      }catch{return null;}finally{preparingRetirement=false;}
     }
     const handle=Object.freeze({
+     // Real isolated resources must activate through the same reserved mount.
+     // The legacy attach path remains available to older trusted test adapters.
+     attachPrepared(node){
+      if(attaching||rec.node||!rec.releaseReservation||
+       typeof resources.preparedActor!=='function'||typeof resources.activateActor!=='function')return false;
+      attaching=true;
+      let attempted=false;
+      try{
+       if(!live(rec)||!goal||!Array.isArray(lane.mid)||lane.mid.length!==2||!lane.mid.every(Number.isFinite)||
+        !object(node)||node===scope.sourceIdentity||node.getScene?.()!==resources.scene||
+        node.isDisposed?.()!==false||node.isEnabled?.()!==false)return false;
+       const ready=resources.preparedActor(node),mid={x:lane.mid[0],z:lane.mid[1]};
+       if(!ready||ready.actor!==scope.actor||ready.node!==node||ready.position?.quarter!==scope.to||
+        !near(ready.position,mid)||!near(node.position,mid)||!live(rec)||rec.node||
+        node.isEnabled?.()!==false||!live(rec))return false;
+       // The factory revalidates preparation and calls the trusted activation
+       // predicate. Until this returns, there is no gate registry entry.
+       attempted=true;
+       if(resources.activateActor(node)!==node||!usable(node)||!near(node.position,mid)||
+        !usable(node)||!live(rec)||rec.node){close(rec);return false;}
+       const p={x:node.position.x,z:node.position.z};
+       if(!near(p,mid)||!usable(node)||!live(rec)||rec.node){close(rec);return false;}
+       rec.node=node;rec.people.set(scope.actor,{node});
+       movement={last:p,arrived:false};
+       return true;
+      }catch{if(attempted)close(rec);return false;}finally{attaching=false;}
+     },
      attach(node){
-      if(attaching||rec.node)return false;
+      if(attaching||rec.node||typeof resources.activateActor==='function'||typeof resources.preparedActor==='function')return false;
       attaching=true;
       try{
        if(!live(rec)||!usable(node))return false;
