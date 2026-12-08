@@ -78253,7 +78253,7 @@
       "spawn"
     ]
   },
-  "revision": "9e26f114b1ca8e44",
+  "revision": "dfa30c291283a762",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -99677,7 +99677,7 @@
     },
     {
       "source": "void-runner/quay-freight-art.js",
-      "line": 404,
+      "line": 406,
       "text": "box(steel,x,2.9,z,.24,5.8,.24);sign('GREENHOUSE  →',x,6.6,z,9.6,1.65,-Math.PI/2,true);   // the owner, 7 Dec 2026: \"'01 ->' should say 'Greenhouse ->'\"",
       "kind": "source-reference"
     },
@@ -99701,20 +99701,26 @@
     },
     {
       "source": "void-runner/quay-freight-road.js",
-      "line": 357,
-      "text": "if(start===null){start=performance.now();root.VoidRailPA?.say('departure',destination.next,speaker);}",
+      "line": 363,
+      "text": "if(walkingLocation?.id===to.to){if(announceOnPlatform)root.VoidRailPA?.say('arrival',to.next,{x:to.spawn[0]+1,y:2.8,z:to.spawn[2]});}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/quay-freight-road.js",
-      "line": 361,
-      "text": "if(elapsed>=ride.approach*1000&&!approaching){approaching=true;root.VoidRailPA?.say('approach',destination.next,speaker);}",
+      "line": 371,
+      "text": "if(start===null){start=performance.now();journey=leg;graphics.railNext?.(leg.next);root.VoidRailPA?.say('departure',leg.next,speaker);}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/quay-freight-road.js",
-      "line": 366,
-      "text": "if(walkingLocation?.id===to.to)root.VoidRailPA?.say('arrival',to.next,{x:to.spawn[0]+1,y:2.8,z:to.spawn[2]});",
+      "line": 376,
+      "text": "if(now==='approaching'&&!approaching){approaching=true;root.VoidRailPA?.say('approach',leg.next,speaker);}",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/quay-freight-road.js",
+      "line": 381,
+      "text": "if(!arrived){arrived=true;root.VoidRailPA?.say('arrival',leg.next,speaker);}",
       "kind": "source-reference"
     },
     {
@@ -102502,10 +102508,10 @@
     "void-runner/progression.js": "327a4a30cc91f074c62286d4919b9bcfbe41e890737f3f375c4042e38e07b896",
     "void-runner/prologue-integration.js": "d15d03b08646e9ce734e2480dffb15b871a6ed9c7f25640ad4d4cd075243da83",
     "void-runner/quay-boarding-ramps.js": "820bd051cb61ccdebb24230754d8043b1d512180c330e4e3b54a2dd839d85f99",
-    "void-runner/quay-coastal-rail.js": "dd04f0e659745048921a6f75bd662f52dd4854e188a309b84492ff7b68f23bc7",
-    "void-runner/quay-freight-art.js": "91bbbb47b888480a09b6ae4bf9df8efdcbe0d7c21d7272c25f4c08d4e1e27828",
+    "void-runner/quay-coastal-rail.js": "3d9f8b9e2d642baf7f070b7d6a219872c15f53faf513c88b9f3f22a6d285fcba",
+    "void-runner/quay-freight-art.js": "42b067ea2192b482ec139e2c1b6cb3d36c2ebda1a81209469e89837009348673",
     "void-runner/quay-freight-jobs.js": "297019c35fc852a3ae72b05dcdf4251f584fca08c13c3db9878649223d79dd1c",
-    "void-runner/quay-freight-road.js": "9f4d14d98e82b8490b5dc865610bc0c782bb483e44e20dc42395649e4b8a6636",
+    "void-runner/quay-freight-road.js": "0a22629d8bc5049f3ed19e9cf7c0ccaaf3d41511bbd660d863ecc6c61ae447d1",
     "void-runner/quay-highway-life.js": "ad23c7fab4feea8a7ed631e693c0ce0b90347279ef605315aa04286f8bebc302",
     "void-runner/quay-location-maps.js": "4138b2601f6bafe8c97d8a0c86392fc8ee03ea7450e60d01775b139999dd014e",
     "void-runner/quay-north-farms.js": "962d72e1d5cffbb26c6aa804dad184f0f1421698970f12a74f63a4fdc68cbbe9",

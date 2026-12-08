@@ -340,31 +340,52 @@
   journey=item;
   try{await enterWalking(railway.car);}finally{if(walkingLocation?.id!==railway.car)journey=null;}
  });
+ // EXIT AT <STOP>: shown only while the train stands at a stop part-way along the line (the carriage's tick below sets alight)
+ let alight=null;
+ VoidInteractions.register('quay-coastal-exit',({item})=>{if(!item.hidden&&!transit&&!VoidGraphics.busy)alight?.();});
  const previous=VoidPlanets.build;
  VoidPlanets.build=(id,ctx)=>(id===HQ.city||id===HQ.security||id===railway.car||id===HUB||railway.stations.includes(id)||stay.has(id))?build(id,ctx):previous(id,ctx);
  function build(id,{scene,parent}){
   const graphics=root.VoidQuayFreightArt.build(api,id,scene,parent);
   const V=root.VoidVehicle,R=root.VoidVehicleRules;
   if(id===railway.car){
-   const ticket=journey;let start=null,approaching=false,arriving=false;
+   /* The journey goes on stop by stop in the direction the player boarded (quay-coastal-rail.js phase, leg, DWELL): at a stop part-way along the line the
+      train halts, the arrival call plays and EXIT AT <STOP> (E) is offered; left alone, the departure call plays after DWELL and the train carries on. At the
+      end of the line the player steps off on arrival, as before. Each stop sets the player down where that platform's train would have (the leg's spawn). */
+   let leg=journey||railway.cityOutbound,start=null,approaching=false,arrived=false,leaving=false;
    // passengers for this journey (quay-coastal-rail.js); the ride is long enough to walk the car (RIDE)
-   const CR=root.VoidCoastalRail,ride=CR.RIDE,riders=CR.passengers(scene,parent,CR.riders((Math.random()*4294967296)>>>0,root.VoidGraphics?.quality||'medium'));
-   return {passengers:riders,dispose(){root.VoidRailPA?.stop();if(journey===ticket)journey=null;riders.dispose();graphics.dispose();},tick(){
-    riders.tick(performance.now()/1000);
-    if(arriving||VoidGraphics.busy||walkingLocation?.id!==id)return;
-    const destination=ticket||railway.cityOutbound;
-    const speaker={x:0,y:2.8,z:-2};
-    if(start===null){start=performance.now();root.VoidRailPA?.say('departure',destination.next,speaker);}
-    const elapsed=performance.now()-start;
-    if(elapsed<ride.depart*1000)return;
-    graphics.tick();
-    if(elapsed>=ride.approach*1000&&!approaching){approaching=true;root.VoidRailPA?.say('approach',destination.next,speaker);}
-    if(elapsed<ride.arrive*1000)return;
-    arriving=true;
-    const to=ticket||railway.cityOutbound;
+   const CR=root.VoidCoastalRail,riders=CR.passengers(scene,parent,CR.riders((Math.random()*4294967296)>>>0,root.VoidGraphics?.quality||'medium'));
+   const speaker={x:0,y:2.8,z:-2},exitItem=()=>walkingLocation?.id===id?walkingLocation.interactions.find(i=>i.id==='rail-exit-at-stop'):null;
+   const closeDoors=()=>{const item=exitItem();if(item)item.hidden=true;};
+   function step(to,announceOnPlatform){
+    leaving=true;closeDoors();
     void enterWalking(to.to,{spawn:to.spawn,yaw:to.yaw}).then(()=>{
-     if(walkingLocation?.id===to.to)root.VoidRailPA?.say('arrival',to.next,{x:to.spawn[0]+1,y:2.8,z:to.spawn[2]});
+     if(walkingLocation?.id===to.to){if(announceOnPlatform)root.VoidRailPA?.say('arrival',to.next,{x:to.spawn[0]+1,y:2.8,z:to.spawn[2]});}
+     else leaving=false;   // the scene change failed or was cancelled: still aboard, the stop carries on
     });
+   }
+   alight=()=>{if(arrived&&!leaving&&walkingLocation?.id===id)step(leg,false);};
+   return {passengers:riders,dispose(){root.VoidRailPA?.stop();for(const i of railway.carriage.interactions)i.hidden=true;alight=null;if(journey===leg)journey=null;riders.dispose();graphics.dispose();},tick(){
+    riders.tick(performance.now()/1000);
+    if(leaving||VoidGraphics.busy||walkingLocation?.id!==id)return;
+    if(start===null){start=performance.now();journey=leg;graphics.railNext?.(leg.next);root.VoidRailPA?.say('departure',leg.next,speaker);}
+    const onward=railway.leg(leg.stop+leg.direction,leg.direction),now=CR.phase((performance.now()-start)/1000,!onward);
+    if(now==='departing')return;
+    if(now==='moving'||now==='approaching'){
+     graphics.tick();
+     if(now==='approaching'&&!approaching){approaching=true;root.VoidRailPA?.say('approach',leg.next,speaker);}
+     return;
+    }
+    if(now==='end'){step(leg,true);return;}
+    if(now==='stopped'){
+     if(!arrived){arrived=true;root.VoidRailPA?.say('arrival',leg.next,speaker);}
+     // the prompt sits where the player stands, so E works from anywhere in the car while the doors are open
+     const item=exitItem();
+     if(item&&typeof walker!=='undefined'&&walker){item.label='EXIT AT '+leg.next.toUpperCase();item.position=[walker.x,1.68,walker.z];item.hidden=false;}
+     return;
+    }
+    // 'onward': doors close and the next leg starts with its departure call
+    closeDoors();leg=onward;start=null;approaching=arrived=false;
    }};
   }
   if(id===HQ.city||id===HQ.security||railway.stations.includes(id))return {...graphics,dispose(){root.VoidRailPA?.stop();graphics.dispose();}};
