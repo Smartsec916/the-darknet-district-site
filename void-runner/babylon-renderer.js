@@ -1149,10 +1149,10 @@
     const distance=progress*progress*(3-2*progress)*(snapshot.route?.policy?.seconds||VoidWarp.config.warpSeconds)*145;
     rocks.forEach((mesh, i) => {
       if(flyby){
-        const angle=i*2.399963,offset=18+(i%7)*9,depth=650-(distance+i*401.72)%690;
+        const angle=i*2.399963,offset=9+(i%7)*6,depth=700-(distance*2.2+i*401.72)%780;   // close to the canopy and fast, so they visibly rush past (warp-visuals.js has the rest of the warp graphic)
         mesh.setEnabled(true);
         canopyPosition(mesh.position,basis,Math.cos(angle)*offset,Math.sin(angle)*offset*.65,depth);
-        mesh.scaling.setAll((1.8+i%5*.95)*Math.min(1,(650-depth)/85));
+        mesh.scaling.setAll((1.8+i%5*.95)*Math.min(1,(700-depth)/85));
         mesh.rotation.set(i+snapshot.time*.13,i*.3+snapshot.time*.08,i*.49);
         return;
       }
@@ -1173,6 +1173,9 @@
       b.Vector3.LerpToRef(orbit.rest,planet.position,blend*blend*(3-2*blend),planet.position);
     }else if(orbit.rest){planet.position.copyFrom(orbit.rest);delete orbit.rest;}
     planet.rotation.y = snapshot.time * .008;
+    // the warp graphic: tunnel, streaks, glow ahead and passing planets (warp-visuals.js); built on the first warp of this space scene, hidden otherwise
+    const warpFx=(spaceRoot.metadata??={}).warpFx??=(warp&&root.VoidWarpVisuals?root.VoidWarpVisuals.create({B:b,scene,parent:spaceRoot,quality,planetTexture}):undefined);
+    warpFx?.update({route:snapshot.route,basis,place:canopyPosition,distance,reducedMotion:snapshot.reducedMotion,time:snapshot.time});
     const destinationVisible = (warp && progress*VoidWarp.config.warpSeconds>=VoidWarp.config.destinationRevealSeconds || arrival) && activeLocation===snapshot.route?.destination;
     const atOrigin = (phase==='departure'||phase==='align') && progress===0 && activeLocation===snapshot.route?.origin;
     station.setEnabled(destinationVisible || atOrigin);
