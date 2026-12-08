@@ -78253,7 +78253,7 @@
       "spawn"
     ]
   },
-  "revision": "93b733d5391810c2",
+  "revision": "8286669f9d985146",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -94373,25 +94373,25 @@
     },
     {
       "source": "void-runner/low-quay.js",
-      "line": 584,
+      "line": 589,
       "text": "root.VoidRailPA?.say(phase,stopName(stop),{x:2,y:3,z});",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/low-quay.js",
-      "line": 588,
+      "line": 593,
       "text": "root.VoidRailPA?.say('departure',stopName(from),speaker);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/low-quay.js",
-      "line": 620,
+      "line": 625,
       "text": "root.VoidRailPA?.say(servicePhase,'Low Quay',{x:16,y:3,z:284});",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/low-quay.js",
-      "line": 646,
+      "line": 651,
       "text": "if(R.t>=R.dur-4&&!R.announced){R.announced=true;root.VoidRailPA?.say('approach',stopName(trainStop),speaker);}",
       "kind": "source-reference"
     },
@@ -99677,7 +99677,7 @@
     },
     {
       "source": "void-runner/quay-freight-art.js",
-      "line": 404,
+      "line": 406,
       "text": "box(steel,x,2.9,z,.24,5.8,.24);sign('GREENHOUSE  →',x,6.6,z,9.6,1.65,-Math.PI/2,true);   // the owner, 7 Dec 2026: \"'01 ->' should say 'Greenhouse ->'\"",
       "kind": "source-reference"
     },
@@ -99701,20 +99701,26 @@
     },
     {
       "source": "void-runner/quay-freight-road.js",
-      "line": 357,
-      "text": "if(start===null){start=performance.now();root.VoidRailPA?.say('departure',destination.next,speaker);}",
+      "line": 363,
+      "text": "if(walkingLocation?.id===to.to){if(announceOnPlatform)root.VoidRailPA?.say('arrival',to.next,{x:to.spawn[0]+1,y:2.8,z:to.spawn[2]});}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/quay-freight-road.js",
-      "line": 361,
-      "text": "if(elapsed>=ride.approach*1000&&!approaching){approaching=true;root.VoidRailPA?.say('approach',destination.next,speaker);}",
+      "line": 371,
+      "text": "if(start===null){start=performance.now();journey=leg;graphics.railNext?.(leg.next);root.VoidRailPA?.say('departure',leg.next,speaker);}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/quay-freight-road.js",
-      "line": 366,
-      "text": "if(walkingLocation?.id===to.to)root.VoidRailPA?.say('arrival',to.next,{x:to.spawn[0]+1,y:2.8,z:to.spawn[2]});",
+      "line": 376,
+      "text": "if(now==='approaching'&&!approaching){approaching=true;root.VoidRailPA?.say('approach',leg.next,speaker);}",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/quay-freight-road.js",
+      "line": 381,
+      "text": "if(!arrived){arrived=true;root.VoidRailPA?.say('arrival',leg.next,speaker);}",
       "kind": "source-reference"
     },
     {
@@ -102248,7 +102254,7 @@
     "void-runner/asset-url.js": "d7bee2484227ec701ff950a8acf2bead1477af9108061a629993e5fc6ececdf6",
     "void-runner/avatar-preview.js": "49fc0fd31a95e4d8a78968688a50a299381779839aadbc9aabe3f253a48db052",
     "void-runner/babylon-integration.js": "8cc65693833857893223a9160a96684a1c89a99815b0ba0b8149a4ea27512a78",
-    "void-runner/babylon-renderer.js": "aa0e73999f9d7c5c9b44d5dbaac64e97df9515f359e3feee8b73b07a1dd341a2",
+    "void-runner/babylon-renderer.js": "5264ba70e22260cf88cf21fce70ffadff4e827f9fe55ed91b7d9be03c04bf49c",
     "void-runner/balance-data.js": "5ed58ffd5b55659268fbff3235df196a2483a899014764b64a9752270b8363b2",
     "void-runner/balance.js": "5242a74a3d861c5b434054a5256c566edee636f8b12782e931c1ed661b8c5b3c",
     "void-runner/beginner-integration.js": "9e9ce55b2e058aa8700cfacb7ad9b6063a3db19c098b5bd05e06a56e8d69e58f",
@@ -102390,7 +102396,7 @@
     "void-runner/low-quay-city.js": "0f8e44c5dd3a96f7b4675df64520d7884fda28f450d2e596df41131ee9dc1206",
     "void-runner/low-quay-club.js": "478d4229bbff091e863fef8ef7aa8b14c72c2134578abb6bfc49220754f79984",
     "void-runner/low-quay-court.js": "68357a67df1c6fea36c0e5eaa028d4ba5bf1d223e30becf7e18e9a648c788e51",
-    "void-runner/low-quay.js": "32cae766c84c5662818c34d50f107f59b3ac1d04a95eb1d0ec1b9ea549cff154",
+    "void-runner/low-quay.js": "535eb55c0a19314e4e876e050d69fe10b3f829674e2ae18969a7b0d312603977",
     "void-runner/lucky-cat.js": "ffd9366d9a813a05c928d66364ba72ec702d670313dd926ba5e45539b73d1b03",
     "void-runner/main-story.js": "1c7e05436c2c445436feb1082f6ae76750c853bfecd8aefba1e70f0916e17de9",
     "void-runner/market-social.js": "7a6ff8ccecb3cf1cdc524ff2144ca311fe71642e913d310ef937fda5045d9d6d",
@@ -102504,10 +102510,10 @@
     "void-runner/progression.js": "327a4a30cc91f074c62286d4919b9bcfbe41e890737f3f375c4042e38e07b896",
     "void-runner/prologue-integration.js": "d15d03b08646e9ce734e2480dffb15b871a6ed9c7f25640ad4d4cd075243da83",
     "void-runner/quay-boarding-ramps.js": "820bd051cb61ccdebb24230754d8043b1d512180c330e4e3b54a2dd839d85f99",
-    "void-runner/quay-coastal-rail.js": "dd04f0e659745048921a6f75bd662f52dd4854e188a309b84492ff7b68f23bc7",
-    "void-runner/quay-freight-art.js": "91bbbb47b888480a09b6ae4bf9df8efdcbe0d7c21d7272c25f4c08d4e1e27828",
+    "void-runner/quay-coastal-rail.js": "3d9f8b9e2d642baf7f070b7d6a219872c15f53faf513c88b9f3f22a6d285fcba",
+    "void-runner/quay-freight-art.js": "42b067ea2192b482ec139e2c1b6cb3d36c2ebda1a81209469e89837009348673",
     "void-runner/quay-freight-jobs.js": "297019c35fc852a3ae72b05dcdf4251f584fca08c13c3db9878649223d79dd1c",
-    "void-runner/quay-freight-road.js": "9f4d14d98e82b8490b5dc865610bc0c782bb483e44e20dc42395649e4b8a6636",
+    "void-runner/quay-freight-road.js": "0a22629d8bc5049f3ed19e9cf7c0ccaaf3d41511bbd660d863ecc6c61ae447d1",
     "void-runner/quay-highway-life.js": "ad23c7fab4feea8a7ed631e693c0ce0b90347279ef605315aa04286f8bebc302",
     "void-runner/quay-location-maps.js": "4138b2601f6bafe8c97d8a0c86392fc8ee03ea7450e60d01775b139999dd014e",
     "void-runner/quay-north-farms.js": "962d72e1d5cffbb26c6aa804dad184f0f1421698970f12a74f63a4fdc68cbbe9",

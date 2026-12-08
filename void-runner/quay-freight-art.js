@@ -190,10 +190,12 @@
   }
   function sign(text,x,y,z,w,h,yaw=0,largeType=false){
    const t=new B.DynamicTexture(text,{width:1024,height:192},scene,false),c=t.getContext();textures.push(t);
-   c.fillStyle='#18212a';c.fillRect(0,0,1024,192);c.fillStyle='#ef953e';c.fillRect(12,14,14,164);
-   c.fillStyle='#dfddd0';c.font=largeType?'bold 156px sans-serif':'bold 72px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(text,522,96,955);t.update();
+   const redraw=words=>{c.fillStyle='#18212a';c.fillRect(0,0,1024,192);c.fillStyle='#ef953e';c.fillRect(12,14,14,164);
+    c.fillStyle='#dfddd0';c.font=largeType?'bold 156px sans-serif':'bold 72px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(words,522,96,955);t.update();};
+   redraw(text);
    const m=new B.StandardMaterial(text,scene);materials.push(m);m.emissiveTexture=t;m.diffuseTexture=t;m.disableLighting=true;m.backFaceCulling=false;
    const p=B.MeshBuilder.CreatePlane(text,{width:w,height:h,sideOrientation:B.Mesh.DOUBLESIDE},scene);p.position.set(x,y+ground(x,z),z);p.rotation.y=yaw;p.parent=world;p.material=m;
+   return {redraw};
   }
   const bulbs=[];
   const practical=(x,y,z)=>bulbs.push(new B.Vector3(x,y,z));
@@ -360,7 +362,7 @@
   let lastHomeTick=performance.now();
   if(id===hq.security)stationBoard(-1,4,'LOW QUAY LINE / SOLAR PANEL AREA',0,3.1,-12.4,Math.PI);
   const scan=([hq.city,hq.security,hq.station,A.highlands.warehouse,A.highlands.sea].includes(id))?hq.art(id,A.highlands,{B,scene,world,box,sign,portal,shaped,lamp,practical,material,steel,concrete,glass,dark,asphalt,amber,materials}):null;
-  if(car)root.VoidCoastalRail.carriage(A.railDestination,railArt);else if(rail)root.VoidCoastalRail.platform(id,railArt);else if(id===A.HUB)hall();else if(!custom){
+  let carSigns=null;if(car)carSigns=root.VoidCoastalRail.carriage(A.railDestination,railArt);else if(rail)root.VoidCoastalRail.platform(id,railArt);else if(id===A.HUB)hall();else if(!custom){
    const site=A.railway.sites.find(s=>s.sector===id);if(site)root.VoidCoastalRail.entrance(site,railArt);
    // One water plane covers both arms of the fork without overlapping surfaces.
    const high=A.highlands,range=high.ranges[id];
@@ -535,7 +537,7 @@
     else if(id===A.highlands.sea)sky.m.alpha=A.highlands.approachSky(A.highlands.relative(p.x,p.z).s);
     else sky.m.alpha=A.starVisibility(A.metresAt(p.x,p.z));}
    if(indoor||!p||Math.hypot(p.x-lastX,p.z-lastZ)<5)return;lastX=p.x;lastZ=p.z;const distance=b=>(b.x-p.x)**2+(b.z-p.z)**2;const nearest=bulbs.slice().sort((a,b)=>distance(a)-distance(b));pools.forEach((l,i)=>{if(nearest[i])l.position.copyFrom(nearest[i]);});}
-  return {trailer,tick,fishing,highway,billboards,dispose(){scene.imageProcessingConfiguration.exposure=prev.exposure;highway?.dispose();billboards?.dispose();if(homeDoors){homeDoors.dispose();if(hq.apartmentDoors===homeDoors)hq.apartmentDoors=null;}underpassLights?.dispose();sky?.sky.dispose();for(const [l,intensity] of borrowed)l.intensity=intensity;for(const light of pools)light.dispose();world.dispose();fill.dispose();for(const m of materials)m.dispose();for(const t of textures)t.dispose();scene.clearColor=prev.clear;scene.fogMode=prev.fog;scene.fogColor=prev.color;scene.fogDensity=prev.density;}};
+  return {trailer,tick,fishing,highway,billboards,railNext:carSigns?.next,dispose(){scene.imageProcessingConfiguration.exposure=prev.exposure;highway?.dispose();billboards?.dispose();if(homeDoors){homeDoors.dispose();if(hq.apartmentDoors===homeDoors)hq.apartmentDoors=null;}underpassLights?.dispose();sky?.sky.dispose();for(const [l,intensity] of borrowed)l.intensity=intensity;for(const light of pools)light.dispose();world.dispose();fill.dispose();for(const m of materials)m.dispose();for(const t of textures)t.dispose();scene.clearColor=prev.clear;scene.fogMode=prev.fog;scene.fogColor=prev.color;scene.fogDensity=prev.density;}};
  }
  root.VoidQuayFreightArt={build};
 })(globalThis);
