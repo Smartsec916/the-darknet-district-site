@@ -306,7 +306,7 @@
 
  // Trusted isolated Babylon scene resources. No player scene exchange, global
  // asset-cache mutation or automatic NPC activation occurs in this adapter.
- function createIsolatedSceneFactory({B,engine,quality='medium',confirmGateDisposed}={}){
+ function createIsolatedSceneFactory({B,engine,quality='medium',assets,confirmGateDisposed,confirmAssetDisposed}={}){
   if(typeof B?.Scene!=='function'||typeof B?.TransformNode!=='function'||!engine)throw new TypeError('Missing isolated scene dependencies');
   const records=new WeakMap();
   function sceneDisposed(rec){
@@ -314,14 +314,47 @@
   }
   function dispose(rec){
    if(rec.closing||!rec.scene||rec.scene===rec.scope.sourceScene)return false;
-   if(sceneDisposed(rec))return true;
+   rec.closeRequested=true;
+   // A late model import may still allocate detached resources. Do not
+   // acknowledge cleanup or destroy its scene until that import settles.
+   if(rec.loading)return false;
    rec.closing=true;
-   try{rec.scene.dispose();return sceneDisposed(rec);}catch{return false;}finally{rec.closing=false;}
+   try{
+    if(rec.container){
+     if(rec.container.dispose()===false)return false;
+     rec.container=null;
+    }
+    if(!sceneDisposed(rec))rec.scene.dispose();
+    return sceneDisposed(rec)&&!rec.assetUnconfirmed;
+   }catch{return false;}finally{rec.closing=false;}
+  }
+  async function stageAsset(rec,src,id){
+   if(rec.closeRequested||rec.loading||rec.assetAttempted||rec.scene.isDisposed!==false||
+      typeof assets?.loadContainer!=='function'||typeof src!=='string'||!src.trim()||
+      typeof id!=='string'||!id.trim())return null;
+   rec.assetAttempted=true;rec.loading=true;
+   try{
+    // Use the existing caller-owned, validated GLB/VRPAK path, never the
+    // shared load()/instance() cache. The trusted owner supplies the model.
+    const container=await assets.loadContainer({src},rec.scene,undefined,id);
+    if(!container||container.scene!==rec.scene||typeof container.dispose!=='function')
+     throw new Error('Non-isolated asset container');
+    rec.container=container;
+    if(rec.closeRequested||rec.scene.isDisposed!==false){rec.closeRequested=true;return null;}
+    return container;
+   }catch{
+    // A loader can fail after allocating a detached container. A disposed
+    // scene alone does not prove that all of those resources were released.
+    rec.assetUnconfirmed=true;rec.closeRequested=true;return null;
+   }finally{
+    rec.loading=false;
+    if(rec.closeRequested)dispose(rec);
+   }
   }
   function makeScene(scope){
    if(!scope||typeof scope!=='object'||records.has(scope)||scope.sourceScene?.getEngine?.()!==engine||
       scope.sourceScene.isDisposed!==false)throw new Error('Invalid isolated scene source');
-   const rec={scope,scene:null,resources:null,closing:false};records.set(scope,rec);
+   const rec={scope,scene:null,resources:null,closing:false,closeRequested:false,loading:false,assetAttempted:false,assetUnconfirmed:false,container:null,verifying:false};records.set(scope,rec);
    try{
     // A virtual scene is not registered as the engine's active scene or
     // LastCreatedScene. Its nodes are owned exclusively by this reservation.
@@ -329,7 +362,7 @@
     if(rec.scene===scope.sourceScene||rec.scene.getEngine()!==engine||rec.scene.isDisposed!==false)throw new Error('Invalid isolated scene');
     const parent=new B.TransformNode('npc-destination-root',rec.scene);
     if(parent.getScene()!==rec.scene)throw new Error('Invalid isolated parent');
-    const resources=Object.freeze({B,scene:rec.scene,parent,quality,dispose:()=>dispose(rec)});
+    const resources=Object.freeze({B,scene:rec.scene,parent,quality,stageAsset:(src,id)=>stageAsset(rec,src,id),dispose:()=>dispose(rec)});
     rec.resources=resources;
     return resources;
    }catch(error){dispose(rec);throw error;}
@@ -337,12 +370,19 @@
   function confirmDisposed(context){
    try{
     const rec=context?.scope&&records.get(context.scope);
-    if(!rec||context.factoryStarted!==true||rec.closing||
+    if(!rec||context.factoryStarted!==true||rec.closing||rec.loading||rec.container||rec.verifying||
        (context.resources&&context.resources!==rec.resources)||!sceneDisposed(rec))return false;
-    // A disposed scene alone cannot prove an external gate observer or
-    // other controller resource was released. Require the trusted verifier.
-    if(context.gate&&(typeof confirmGateDisposed!=='function'||confirmGateDisposed(context)!==true))return false;
-    return !rec.closing&&sceneDisposed(rec);
+    rec.verifying=true;
+    try{
+     if(rec.assetUnconfirmed){
+      if(typeof confirmAssetDisposed!=='function'||confirmAssetDisposed(context)!==true)return false;
+      rec.assetUnconfirmed=false;
+     }
+     // A disposed scene alone cannot prove an external gate observer or
+     // other controller resource was released. Require the trusted verifier.
+     if(context.gate&&(typeof confirmGateDisposed!=='function'||confirmGateDisposed(context)!==true))return false;
+     return !rec.closing&&!rec.loading&&!rec.container&&sceneDisposed(rec);
+    }finally{rec.verifying=false;}
    }catch{return false;}
   }
   return Object.freeze({makeScene,confirmDisposed});

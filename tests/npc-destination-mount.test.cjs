@@ -243,7 +243,7 @@ test('guarded gate disposal failure quarantines admission until trusted recovery
 });
 
 const {createIsolatedSceneFactory}=require('../void-runner/ncz-npc-destination.js');
-function isolatedSceneFixture({failParent=false,confirmGateDisposed}={}){
+function isolatedSceneFixture({failParent=false,assets,confirmGateDisposed,confirmAssetDisposed}={}){
  const engine={scenes:[]};let built=0,disposed=0,failDispose=false,last=null;
  class Scene{
   constructor(e,options){assert.equal(e,engine);assert.equal(options.virtual,true);built++;this.isDisposed=false;last=this;}
@@ -257,7 +257,7 @@ function isolatedSceneFixture({failParent=false,confirmGateDisposed}={}){
  const sourceScene={getEngine:()=>engine,isDisposed:false};
  engine.scenes.push(sourceScene);
  const scope={sourceScene};
- const factory=createIsolatedSceneFactory({B:{Scene,TransformNode},engine,quality:'low',confirmGateDisposed});
+ const factory=createIsolatedSceneFactory({B:{Scene,TransformNode},engine,quality:'low',assets,confirmGateDisposed,confirmAssetDisposed});
  return {factory,engine,sourceScene,scope,counts:()=>[built,disposed],last:()=>last,fail:v=>{failDispose=v;}};
 }
 test('isolated scene factory owns an exact virtual scene and leaves source scene untouched',()=>{
@@ -304,5 +304,90 @@ test('native Babylon isolated virtual scene does not replace or register beside 
   assert.equal(sourceScene.isDisposed,false);
   assert.deepEqual(engine.scenes,initial);
   assert.equal(B.EngineStore.LastCreatedScene,last);
+ }finally{resources?.dispose();sourceScene.dispose();engine.dispose();}
+});
+
+test('isolated asset staging is opt-in and forwards only the trusted model to the caller-owned loader',async()=>{
+ const f=isolatedSceneFixture(),r=f.factory.makeScene(f.scope);
+ assert.equal(await r.stageAsset('model.glb','crowd:model'),null);assert.equal(r.dispose(),true);
+ let calls=0,disposed=0;
+ const g=isolatedSceneFixture({assets:{loadContainer(def,scene,task,id){
+  calls++;assert.deepEqual(def,{src:'model.vrpak'});assert.equal(scene,g.last());assert.equal(task,undefined);assert.equal(id,'crowd:model');
+  return Promise.resolve({scene,dispose(){disposed++;}});
+ }}});
+ const s=g.factory.makeScene(g.scope);
+ assert.equal(await s.stageAsset('','crowd:model'),null);
+ const container=await s.stageAsset('model.vrpak','crowd:model');assert.ok(container);assert.equal(container.scene,s.scene);
+ assert.equal(await s.stageAsset('other.glb','crowd:other'),null);assert.equal(calls,1);
+ assert.equal(s.dispose(),true);assert.equal(s.dispose(),true);assert.equal(disposed,1);
+ assert.equal(g.sourceScene.isDisposed,false);assert.deepEqual(g.counts(),[1,1]);
+});
+test('closing during asset staging withholds cleanup proof until the late container and scene are disposed',async()=>{
+ let resolve,disposals=0;
+ const f=isolatedSceneFixture({assets:{loadContainer(){return new Promise(r=>{resolve=r;});}}});
+ const r=f.factory.makeScene(f.scope),context={scope:f.scope,resources:r,gate:null,factoryStarted:true};
+ const pending=r.stageAsset('model.glb','crowd:model');
+ assert.equal(await r.stageAsset('model.glb','crowd:model'),null);
+ assert.equal(r.dispose(),false);assert.equal(f.factory.confirmDisposed(context),false);
+ assert.equal(r.scene.isDisposed,false);
+ resolve({scene:r.scene,dispose(){disposals++;}});
+ assert.equal(await pending,null);assert.equal(disposals,1);assert.equal(r.scene.isDisposed,true);
+ assert.equal(f.factory.confirmDisposed(context),true);assert.equal(r.dispose(),true);
+ assert.equal(await r.stageAsset('model.glb','crowd:model'),null);assert.equal(f.sourceScene.isDisposed,false);
+});
+test('asset load failures and foreign containers require trusted recovery without disposing foreign resources',async()=>{
+ for(const kind of ['rejected','foreign']){
+  let foreignDisposals=0,verified=false,checks=0;
+  const f=isolatedSceneFixture({assets:{loadContainer(){
+   if(kind==='rejected')throw Error('load failed after allocation');
+   return {scene:f.sourceScene,dispose(){foreignDisposals++;}};
+  }},confirmAssetDisposed:()=>{checks++;return verified;}});
+  const r=f.factory.makeScene(f.scope),context={scope:f.scope,resources:r,gate:null,factoryStarted:true};
+  assert.equal(await r.stageAsset('model.glb','crowd:model'),null);
+  assert.equal(r.scene.isDisposed,true);assert.equal(f.sourceScene.isDisposed,false);assert.equal(foreignDisposals,0);
+  assert.equal(r.dispose(),false);assert.equal(f.factory.confirmDisposed(context),false);
+  verified=true;assert.equal(f.factory.confirmDisposed(context),true);assert.equal(checks,2);
+  assert.equal(r.dispose(),true);assert.equal(foreignDisposals,0);
+ }
+});
+test('failed owned asset disposal cannot acknowledge scene cleanup until a successful retry',async()=>{
+ let fail=true,calls=0;
+ const f=isolatedSceneFixture({assets:{loadContainer(def,scene){
+  return {scene,dispose(){calls++;if(fail)throw Error('container cleanup failed');}};
+ }}});
+ const r=f.factory.makeScene(f.scope),context={scope:f.scope,resources:r,gate:null,factoryStarted:true};
+ assert.ok(await r.stageAsset('model.glb','crowd:model'));assert.equal(r.dispose(),false);
+ assert.equal(r.scene.isDisposed,false);assert.equal(f.factory.confirmDisposed(context),false);
+ fail=false;assert.equal(r.dispose(),true);assert.equal(calls,2);assert.equal(f.factory.confirmDisposed(context),true);
+ assert.equal(f.sourceScene.isDisposed,false);
+});
+
+test('native Babylon stages an existing rigged NPC GLB in the isolated scene and disposes it without touching the source',async()=>{
+ const B=require('../void-runner/vendor/babylon-8.26.0.js'),fs=require('node:fs'),vm=require('node:vm');
+ const ctx={BABYLON:B,console,TextDecoder,TextEncoder,URL,Blob,ArrayBuffer,Uint8Array,DataView,setTimeout,clearTimeout};
+ ctx.globalThis=ctx;ctx.self=ctx;
+ vm.runInNewContext(fs.readFileSync(require.resolve('../void-runner/vendor/babylonjs-loaders-8.26.0.min.js'),'utf8'),ctx);
+ const engine=new B.NullEngine(),sourceScene=new B.Scene(engine),sourceNode=new B.TransformNode('source-npc',sourceScene);
+ const src='assets/models/crowd/npc-monk-elder.glb',id='crowd:npc-monk-elder';
+ let resources,container;
+ try{
+  const initial=engine.scenes.slice(),last=B.EngineStore.LastCreatedScene;
+  const factory=createIsolatedSceneFactory({B,engine,assets:{loadContainer(def,scene,task,key){
+   assert.equal(def.src,src);assert.equal(key,id);assert.notEqual(scene,sourceScene);
+   const bytes=fs.readFileSync(require.resolve('../void-runner/'+src));
+   return B.SceneLoader.LoadAssetContainerAsync('',new Uint8Array(bytes),scene,null,'.glb');
+  }}});
+  const scope={sourceScene};resources=factory.makeScene(scope);
+  container=await resources.stageAsset(src,id);assert.ok(container);
+  assert.equal(container.scene,resources.scene);
+  assert.ok(container.meshes.some(m=>m.getTotalVertices()>0));
+  assert.ok(container.animationGroups.length>0);
+  assert.ok(container.meshes.every(m=>m.getScene()===resources.scene));
+  assert.equal(sourceScene.getTransformNodeByName('source-npc'),sourceNode);
+  assert.deepEqual(engine.scenes,initial);assert.equal(B.EngineStore.LastCreatedScene,last);
+  assert.equal(resources.dispose(),true);assert.equal(container.meshes.length,0);
+  assert.equal(resources.scene.isDisposed,true);assert.equal(sourceScene.isDisposed,false);assert.equal(sourceNode.isDisposed(),false);
+  assert.equal(factory.confirmDisposed({scope,resources,gate:null,factoryStarted:true}),true);
+  assert.deepEqual(engine.scenes,initial);assert.equal(B.EngineStore.LastCreatedScene,last);
  }finally{resources?.dispose();sourceScene.dispose();engine.dispose();}
 });
