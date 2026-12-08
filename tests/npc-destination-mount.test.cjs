@@ -253,10 +253,12 @@ function isolatedSceneFixture({failParent=false,assets,confirmGateDisposed,confi
  class TransformNode{
   constructor(name,scene){if(failParent)throw Error('parent failure');this.scene=scene;}
   getScene(){return this.scene;}
+  setEnabled(value){this.enabled=value;}
+  isEnabled(){return this.enabled!==false;}
  }
  const sourceScene={getEngine:()=>engine,isDisposed:false};
  engine.scenes.push(sourceScene);
- const scope={sourceScene};
+ const scope={sourceScene,actor:'monk'};
  const factory=createIsolatedSceneFactory({B:{Scene,TransformNode},engine,quality:'low',assets,confirmGateDisposed,confirmAssetDisposed});
  return {factory,engine,sourceScene,scope,counts:()=>[built,disposed],last:()=>last,fail:v=>{failDispose=v;}};
 }
@@ -362,6 +364,75 @@ test('failed owned asset disposal cannot acknowledge scene cleanup until a succe
  assert.equal(f.sourceScene.isDisposed,false);
 });
 
+test('isolated actor materialization requires exact authored actor and staged model, and owns disabled rig cleanup',async()=>{
+ let f,clones=0,trim=0,stops=0;const order=[];
+ const roots=[{getScene:()=>f.last()}],groups=[{stop(){stops++;}}];
+ const result={rootNodes:roots,animationGroups:groups,skeletons:[{}],dispose(){order.push('instance');}};
+ const assets={
+  loadContainer(def,scene){return {scene,dispose(){order.push('container');},instantiateModelsToScene(rename,materials){clones++;assert.equal(rename('rig'),'monk-destination-rig');assert.equal(materials,false);return result;}};},
+  keepTrim(container,copy){trim++;assert.equal(copy,result);}
+ };
+ f=isolatedSceneFixture({assets});
+ const r=f.factory.makeScene(f.scope);
+ assert.equal(r.materializeActor('monk','elder'),null);
+ assert.ok(await r.stageAsset('elder.glb','crowd:elder'));
+ assert.equal(r.materializeActor('other','elder'),null);assert.equal(r.materializeActor('monk','other'),null);
+ const actor=r.materializeActor('monk','elder');assert.ok(actor);assert.equal(actor.getScene(),r.scene);
+ assert.equal(actor.parent,r.parent);assert.equal(actor.isEnabled(),false);assert.equal(roots[0].parent,actor);
+ assert.equal(actor.metadata.character,'monk');assert.equal(actor.metadata.animationGroups,groups);
+ assert.equal(r.materializeActor('monk','elder'),null);assert.equal(clones,1);assert.equal(trim,1);assert.equal(stops,1);
+ assert.equal(r.dispose(),true);assert.deepEqual(order,['instance','container']);assert.equal(r.dispose(),true);
+ assert.equal(f.sourceScene.isDisposed,false);assert.deepEqual(order,['instance','container']);
+});
+test('reentrant close during isolated rig cloning prevents publication and cleans up after cloning finishes',async()=>{
+ let r;const order=[];
+ const assets={keepTrim(){},loadContainer(def,scene){
+  return {scene,dispose(){order.push('container');},instantiateModelsToScene(){
+   assert.equal(r.dispose(),false);assert.equal(scene.isDisposed,false);
+   return {rootNodes:[{getScene:()=>scene}],animationGroups:[],skeletons:[],dispose(){order.push('instance');}};
+  }};
+ }};
+ const f=isolatedSceneFixture({assets});
+ r=f.factory.makeScene(f.scope);assert.ok(await r.stageAsset('elder.glb','crowd:elder'));
+ assert.equal(r.materializeActor('monk','elder'),null);assert.deepEqual(order,['instance','container']);
+ assert.equal(r.scene.isDisposed,true);assert.equal(f.sourceScene.isDisposed,false);
+ assert.equal(f.factory.confirmDisposed({scope:f.scope,resources:r,gate:null,factoryStarted:true}),true);
+});
+test('invalid foreign rig or partial clone failure cannot acknowledge cleanup without trusted verification',async()=>{
+ for(const type of ['foreign','throw']){
+  let f,verified=false,foreignDisposals=0;
+  const assets={keepTrim(){},loadContainer(def,scene){
+   return {scene,dispose(){},instantiateModelsToScene(){
+    if(type==='throw')throw Error('partial clone');
+    return {rootNodes:[{getScene:()=>f.sourceScene}],animationGroups:[],skeletons:[],dispose(){foreignDisposals++;}};
+   }};
+  }};
+  f=isolatedSceneFixture({confirmAssetDisposed:()=>verified,assets});
+  const r=f.factory.makeScene(f.scope);assert.ok(await r.stageAsset('elder.glb','crowd:elder'));
+  assert.equal(r.materializeActor('monk','elder'),null);assert.equal(foreignDisposals,0);
+  const context={scope:f.scope,resources:r,gate:null,factoryStarted:true};
+  assert.equal(r.dispose(),false);assert.equal(f.factory.confirmDisposed(context),false);
+  verified=true;assert.equal(f.factory.confirmDisposed(context),true);assert.equal(r.dispose(),true);
+  assert.equal(f.sourceScene.isDisposed,false);
+ }
+});
+test('failed instance cleanup blocks shared material disposal until successful retry',async()=>{
+ let fail=true;const order=[];
+ const assets={keepTrim(){},loadContainer(def,scene){
+  return {scene,dispose(){order.push('container');},instantiateModelsToScene(){
+   return {rootNodes:[{getScene:()=>scene}],animationGroups:[],skeletons:[],dispose(){order.push('instance');if(fail)throw Error('cleanup failed');}};
+  }};
+ }};
+ const f=isolatedSceneFixture({assets}),r=f.factory.makeScene(f.scope);
+ assert.ok(await r.stageAsset('elder.glb','crowd:elder'));
+ assert.ok(r.materializeActor('monk','elder'));assert.equal(r.dispose(),false);
+ assert.deepEqual(order,['instance']);assert.equal(r.scene.isDisposed,false);
+ const context={scope:f.scope,resources:r,gate:null,factoryStarted:true};
+ assert.equal(f.factory.confirmDisposed(context),false);
+ fail=false;assert.equal(r.dispose(),true);assert.deepEqual(order,['instance','instance','container']);
+ assert.equal(f.factory.confirmDisposed(context),true);
+});
+
 test('native Babylon stages an existing rigged NPC GLB in the isolated scene and disposes it without touching the source',async()=>{
  const B=require('../void-runner/vendor/babylon-8.26.0.js'),fs=require('node:fs'),vm=require('node:vm');
  const ctx={BABYLON:B,console,TextDecoder,TextEncoder,URL,Blob,ArrayBuffer,Uint8Array,DataView,setTimeout,clearTimeout};
@@ -384,13 +455,13 @@ test('native Babylon stages an existing rigged NPC GLB in the isolated scene and
    }
   }});
   const initial=engine.scenes.slice(),last=B.EngineStore.LastCreatedScene;
-  const factory=createIsolatedSceneFactory({B,engine,assets:{async loadContainer(def,scene,task,key){
+  const factory=createIsolatedSceneFactory({B,engine,assets:{keepTrim:require('../void-runner/asset-pipeline.js').keepTrim,async loadContainer(def,scene,task,key){
    assert.equal(def.src,src);assert.equal(key,id);assert.notEqual(scene,sourceScene);
    const bytes=fs.readFileSync(require.resolve('../void-runner/'+src));
    try{return await B.SceneLoader.LoadAssetContainerAsync('',new Uint8Array(bytes),scene,null,'.glb');}
    catch(error){loadError=error;throw error;}
   }}});
-  const scope={sourceScene};resources=factory.makeScene(scope);
+  const scope={sourceScene,actor:'monk'};resources=factory.makeScene(scope);
   container=await resources.stageAsset(src,id);
   if(loadError)throw loadError;
   assert.ok(container,'Expected a container owned by the isolated destination scene');
@@ -401,7 +472,15 @@ test('native Babylon stages an existing rigged NPC GLB in the isolated scene and
   assert.ok(container.meshes.every(m=>m.getScene()===resources.scene));
   assert.equal(sourceScene.getTransformNodeByName('source-npc'),sourceNode);
   assert.deepEqual(engine.scenes,initial);assert.equal(B.EngineStore.LastCreatedScene,last);
+  const actor=resources.materializeActor('monk','npc-monk-elder');
+  assert.ok(actor,'Expected real cloned rig in isolated scene');
+  assert.equal(actor.getScene(),resources.scene);assert.equal(actor.parent,resources.parent);
+  assert.equal(actor.isEnabled(),false);
+  assert.ok(actor.getChildMeshes(false).some(m=>m.getTotalVertices()>0));
+  assert.equal(actor.metadata.animationGroups.length,container.animationGroups.length);
+  assert.equal(resources.materializeActor('monk','npc-monk-elder'),null);
   assert.equal(resources.dispose(),true);assert.equal(container.meshes.length,0);
+  assert.equal(actor.isDisposed(),true);
   assert.equal(resources.scene.isDisposed,true);assert.equal(sourceScene.isDisposed,false);assert.equal(sourceNode.isDisposed(),false);
   assert.equal(factory.confirmDisposed({scope,resources,gate:null,factoryStarted:true}),true);
   assert.deepEqual(engine.scenes,initial);assert.equal(B.EngineStore.LastCreatedScene,last);

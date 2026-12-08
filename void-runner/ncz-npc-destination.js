@@ -317,9 +317,13 @@
    rec.closeRequested=true;
    // A late model import may still allocate detached resources. Do not
    // acknowledge cleanup or destroy its scene until that import settles.
-   if(rec.loading)return false;
+   if(rec.loading||rec.materializing)return false;
    rec.closing=true;
    try{
+    if(rec.instance){
+     if(rec.instance.dispose()===false)return false;
+     rec.instance=null;
+    }
     if(rec.container){
      if(rec.container.dispose()===false)return false;
      rec.container=null;
@@ -339,7 +343,7 @@
     const container=await assets.loadContainer({src},rec.scene,undefined,id);
     if(!container||container.scene!==rec.scene||typeof container.dispose!=='function')
      throw new Error('Non-isolated asset container');
-    rec.container=container;
+    rec.container=container;rec.assetId=id;
     if(rec.closeRequested||rec.scene.isDisposed!==false){rec.closeRequested=true;return null;}
     return container;
    }catch{
@@ -351,10 +355,44 @@
     if(rec.closeRequested)dispose(rec);
    }
   }
+  // Build a disabled rig from the exact staged character asset. The trusted
+  // mount owner must still position, style and authorize it before attachment.
+  // Never use the shared model cache, or allow a second actor in this reservation.
+  function materializeActor(rec,actor,model){
+   if(rec.closeRequested||rec.loading||rec.materializing||rec.instanceAttempted||
+      rec.scene.isDisposed!==false||!rec.container||typeof assets?.keepTrim!=='function'||
+      typeof actor!=='string'||!actor.trim()||actor!==rec.scope.actor||
+      typeof model!=='string'||!model.trim()||rec.assetId!=='crowd:'+model||
+      typeof rec.container.instantiateModelsToScene!=='function')return null;
+   rec.instanceAttempted=true;rec.materializing=true;
+   try{
+    const result=rec.container.instantiateModelsToScene(name=>actor+'-destination-'+name,false);
+    if(!result||typeof result.dispose!=='function'||!Array.isArray(result.rootNodes)||
+       !result.rootNodes.length||!Array.isArray(result.animationGroups)||!Array.isArray(result.skeletons)||
+       !result.rootNodes.every(n=>n!==rec.scope.sourceIdentity&&n!==rec.resources.parent&&n.getScene?.()===rec.scene))
+     throw new Error('Invalid isolated actor instance');
+    rec.instance=result;
+    assets.keepTrim(rec.container,result);
+    const node=new B.TransformNode(actor+'-destination-model',rec.scene);
+    if(node.getScene()!==rec.scene||node===rec.scope.sourceIdentity)throw new Error('Invalid isolated actor root');
+    node.parent=rec.resources.parent;node.setEnabled(false);
+    for(const child of result.rootNodes)child.parent=node;
+    for(const group of result.animationGroups)group.stop();
+    node.metadata={character:actor,made:actor,animationGroups:result.animationGroups};
+    if(rec.closeRequested||rec.scene.isDisposed!==false)return null;
+    return node;
+   }catch{
+    // A failed clone can allocate before throwing; require trusted recovery.
+    rec.assetUnconfirmed=true;rec.closeRequested=true;return null;
+   }finally{
+    rec.materializing=false;
+    if(rec.closeRequested)dispose(rec);
+   }
+  }
   function makeScene(scope){
    if(!scope||typeof scope!=='object'||records.has(scope)||scope.sourceScene?.getEngine?.()!==engine||
       scope.sourceScene.isDisposed!==false)throw new Error('Invalid isolated scene source');
-   const rec={scope,scene:null,resources:null,closing:false,closeRequested:false,loading:false,assetAttempted:false,assetUnconfirmed:false,container:null,verifying:false};records.set(scope,rec);
+   const rec={scope,scene:null,resources:null,closing:false,closeRequested:false,loading:false,assetAttempted:false,assetUnconfirmed:false,container:null,assetId:null,instance:null,instanceAttempted:false,materializing:false,verifying:false};records.set(scope,rec);
    try{
     // A virtual scene is not registered as the engine's active scene or
     // LastCreatedScene. Its nodes are owned exclusively by this reservation.
@@ -362,7 +400,7 @@
     if(rec.scene===scope.sourceScene||rec.scene.getEngine()!==engine||rec.scene.isDisposed!==false)throw new Error('Invalid isolated scene');
     const parent=new B.TransformNode('npc-destination-root',rec.scene);
     if(parent.getScene()!==rec.scene)throw new Error('Invalid isolated parent');
-    const resources=Object.freeze({B,scene:rec.scene,parent,quality,stageAsset:(src,id)=>stageAsset(rec,src,id),dispose:()=>dispose(rec)});
+    const resources=Object.freeze({B,scene:rec.scene,parent,quality,stageAsset:(src,id)=>stageAsset(rec,src,id),materializeActor:(actor,model)=>materializeActor(rec,actor,model),dispose:()=>dispose(rec)});
     rec.resources=resources;
     return resources;
    }catch(error){dispose(rec);throw error;}
@@ -370,7 +408,7 @@
   function confirmDisposed(context){
    try{
     const rec=context?.scope&&records.get(context.scope);
-    if(!rec||context.factoryStarted!==true||rec.closing||rec.loading||rec.container||rec.verifying||
+    if(!rec||context.factoryStarted!==true||rec.closing||rec.loading||rec.materializing||rec.instance||rec.container||rec.verifying||
        (context.resources&&context.resources!==rec.resources)||!sceneDisposed(rec))return false;
     rec.verifying=true;
     try{
@@ -381,7 +419,7 @@
      // A disposed scene alone cannot prove an external gate observer or
      // other controller resource was released. Require the trusted verifier.
      if(context.gate&&(typeof confirmGateDisposed!=='function'||confirmGateDisposed(context)!==true))return false;
-     return !rec.closing&&!rec.loading&&!rec.container&&sceneDisposed(rec);
+     return !rec.closing&&!rec.loading&&!rec.materializing&&!rec.instance&&!rec.container&&sceneDisposed(rec);
     }finally{rec.verifying=false;}
    }catch{return false;}
   }
