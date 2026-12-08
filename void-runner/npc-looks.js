@@ -122,9 +122,47 @@
  function loadData(){return dataP??=(async()=>{const get=u=>fetch(new URL(u,document.baseURI||location.href)).then(r=>{if(!r.ok)throw Error(u+' HTTP '+r.status);return r.json();});
   const [fit,bind]=await Promise.all([get('void-runner/assets/models/gear/gear-fit.json'),get('void-runner/assets/models/parts/bind-data.json')]);const bases={};for(const l of Object.values((root.VoidCharacterAppearance&&root.VoidCharacterAppearance.CATALOG||{}).looks||{}))if(!l.street&&l.model)bases[l.model]=l.base;
   return {fit,bind,bases,fitBodies:Object.keys(fit.bodies||{}),bindBodies:Object.keys(bind.bodies||{})};})().catch(e=>{dataP=null;throw e;});}
- const templates=new Map();
- function cached(scene,key,make){const k=scene.uid+'|'+key;if(!templates.has(k)){if(!scene.__npcLooks){scene.__npcLooks=true;scene.onDisposeObservable.addOnce(()=>{for(const [x,p] of templates)if(x.startsWith(scene.uid+'|')){templates.delete(x);p.then(t=>t.dispose(),()=>{});}});}
-  const p=make();templates.set(k,p);p.catch(()=>templates.delete(k));}return templates.get(k);}
+ // Cache by actual scene identity, not a reusable uid. A trusted owner may
+ // drain after disposing its actor copies, before releasing the scene lease.
+ const templates=new WeakMap();
+ function sceneCache(scene){
+  let state=templates.get(scene);
+  if(!state){
+   state={entries:new Map(),failures:[],closing:null};templates.set(scene,state);
+   scene.onDisposeObservable.addOnce(()=>{disposeSceneTemplates(scene).catch(e=>{try{console.warn('[VOID//RUNNER npc looks] cleanup',e);}catch{}});});
+  }
+  return state;
+ }
+ function cached(scene,key,make){
+  const state=sceneCache(scene);
+  if(state.closing||scene.isDisposed===true)throw Error('NPC template scene is closing');
+  if(!state.entries.has(key)){
+   // Register before invoking the loader so a reentrant close sees the import.
+   const p=Promise.resolve().then(make);state.entries.set(key,p);
+   p.catch(e=>{
+    if(!state.closing&&state.entries.get(key)===p){
+     state.entries.delete(key);
+     // A fit whose cleanup threw must never be silently certified clean.
+     if(e instanceof AggregateError)state.failures.push(e);
+    }
+   });
+  }
+  return state.entries.get(key);
+ }
+ // Idempotent barrier. A rejection means the caller must keep ownership
+ // quarantined until trusted cleanup verification; it is not a retry signal.
+ function disposeSceneTemplates(scene){
+  let state=templates.get(scene);
+  if(!state){state={entries:new Map(),failures:[],closing:Promise.resolve()};templates.set(scene,state);}
+  if(state.closing)return state.closing;
+  const pending=[...state.entries.values()];
+  state.closing=Promise.allSettled(pending.map(async p=>{const template=await p;template.dispose();})).then(results=>{
+   const errors=[...state.failures,...results.filter(x=>x.status==='rejected').map(x=>x.reason)];
+   state.entries.clear();state.failures.length=0;
+   if(errors.length)throw new AggregateError(errors,'NPC scene template cleanup not confirmed');
+  });
+  return state.closing;
+ }
  // A failed fit must release the caller-owned container and every clone already
  // allocated, even when a later clone or geometry operation throws.
  function fittedTemplate(container,build){
@@ -164,7 +202,7 @@
   });});}
  /* Puts the look's pieces on a figure (after its colours and parts). A newer look on the same figure cancels this one. */
  async function addPieces(node,asset,look,st,scene,strict=false){
-  const current=()=>node.metadata?.npcLookState===st&&!node.isDisposed()&&scene.isDisposed!==true;
+  const current=()=>node.metadata?.npcLookState===st&&!node.isDisposed()&&scene.isDisposed!==true&&!templates.get(scene)?.closing;
   if(LICENSED.test(asset)||STREET.includes(asset)){if(strict)throw Error('NPC pieces are not permitted for this asset');return;}
   const data=await loadData();if(!current())return;
   const base=data.bases[asset],meshes=node.getChildMeshes(false),body=meshes.find(m=>m.skeleton&&/(^|[.-])body$/.test(partName(m.name)))||meshes.find(m=>m.skeleton);
@@ -199,7 +237,7 @@
  // This is a readiness barrier, not permission to enable or transfer an NPC.
  async function applyLookReady(node,asset,look,opts={}){
   const scene=opts.scene||node?.getScene?.();
-  const live=()=>!!node&&!!scene&&scene.isDisposed===false&&node.getScene?.()===scene&&node.isDisposed?.()===false;
+  const live=()=>!!node&&!!scene&&scene.isDisposed===false&&node.getScene?.()===scene&&node.isDisposed?.()===false&&!templates.get(scene)?.closing;
   if(!live())return false;
   const started=beginLook(node,asset,look,{...opts,scene},true);if(!started)return false;
   if(started.pending)await started.pending;
@@ -213,6 +251,6 @@
   C.animate=function(node,look){const r=an.apply(this,arguments);try{if(node&&!node.metadata?.npcLook&&!isPlayer(node))dressIn(node,look);}catch(e){}return r;};
   if(dr)C.dress=function(node,look,key){try{if(node&&!isPlayer(node)){const id=dressIn(node,look,key);if(id)return id;}}catch(e){}return dr.apply(this,arguments);};}
  const api={ID,LIMIT,LICENSED,STREET,GEAR,HAIR,W,tokens,classify,hideable,partName,label,metaFromGlb,metaFromGltf,metaFromContainer,fits,capabilities,summary,entryProblems,problems,clean,pick,variant,inventory,hash,
-  lookFor,isPlayer,loadData,applyLook,applyLookReady,reset,dressIn,install};
+  lookFor,isPlayer,loadData,applyLook,applyLookReady,disposeSceneTemplates,reset,dressIn,install};
  if(typeof module!=='undefined'&&module.exports)module.exports=api;else{root.VoidNPCLooks=api;install();}
 })(typeof globalThis!=='undefined'?globalThis:this);
