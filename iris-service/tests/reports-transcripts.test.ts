@@ -371,10 +371,10 @@ test("a missed day is caught up, oldest first, each exactly once", async () => {
   ]);
   assert.deepEqual(await pendingDates(NOW), ["2026-11-06", "2026-11-07", "2026-11-08", "2026-11-09"]);
   const run = await runScheduledReports({ now: NOW, retryDelayMs: 0 });
-  assert.deepEqual(days(run), ["2026-11-06:sent", "2026-11-07:sent", "2026-11-08:sent", "2026-11-09:sent"]);
-  assert.deepEqual(subjects().map(s => s.slice(-10)), ["2026-11-06", "2026-11-07", "2026-11-08", "2026-11-09"]);
+  assert.equal(run.status, "sent");
+  assert.deepEqual(days(run), ["2026-11-06:sent", "2026-11-07:skipped_empty", "2026-11-08:sent", "2026-11-09:sent"]);
+  assert.deepEqual(subjects().map(s => s.slice(-10)), ["2026-11-06", "2026-11-08", "2026-11-09"]);
   assert.ok(allText().includes("day six") && allText().includes("day eight") && allText().includes("day nine"));
-  assert.match(bodies()[1], /No conversations on this day\./, "the quiet day still gets its short report");
   received = [];
   assert.equal((await runScheduledReports({ now: NOW })).status, "nothing_to_do");
   assert.equal(received.length, 0);
@@ -391,8 +391,8 @@ test("a failed day is retried first, and a problem stops the later days so order
   assert.deepEqual(days(down), ["2026-11-07:failed"], "later days wait behind the failed one");
   received = [];
   const up = await runScheduledReports({ now: NOW, retryDelayMs: 0 });
-  assert.deepEqual(days(up), ["2026-11-07:sent", "2026-11-08:sent", "2026-11-09:sent"]);
-  assert.deepEqual(subjects().map(s => s.slice(-10)), ["2026-11-07", "2026-11-08", "2026-11-09"]);
+  assert.deepEqual(days(up), ["2026-11-07:sent", "2026-11-08:skipped_empty", "2026-11-09:sent"]);
+  assert.deepEqual(subjects().map(s => s.slice(-10)), ["2026-11-07", "2026-11-09"]);
 });
 
 test("catching up looks back at most a week, and one send limit covers the whole run", async () => {
@@ -404,10 +404,13 @@ test("catching up looks back at most a week, and one send limit covers the whole
   assert.deepEqual(await pendingDates(NOW), ["2026-11-07", "2026-11-08", "2026-11-09"]);
   delete process.env.REPORT_CATCHUP_DAYS;
   process.env.REPORT_MAX_PARTS_PER_RUN = "2";
+  await seed(["04", "05", "06"].map(day => ({
+    session: "budget-" + day, sender: "user", text: "hello", when: `2026-11-${day} 10:00:00`,
+  })));
   const run = await runScheduledReports({ now: NOW, retryDelayMs: 0 });
   assert.equal(received.length, 2, "the cap is shared across days");
   assert.equal(run.status, "partial");
-  assert.deepEqual(days(run), ["2026-11-03:sent", "2026-11-04:sent", "2026-11-05:partial"]);
+  assert.deepEqual(days(run), ["2026-11-03:skipped_empty", "2026-11-04:sent", "2026-11-05:sent", "2026-11-06:partial"]);
 });
 
 test("a scheduled dry run lists what would be sent and changes nothing", async () => {
