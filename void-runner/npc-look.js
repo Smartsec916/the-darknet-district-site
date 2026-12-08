@@ -36,7 +36,10 @@
  function bodyYawOf(node){const f=B.Vector3.TransformNormal(new B.Vector3(0,0,1),node.getWorldMatrix());return Math.atan2(f.x,f.z);}
  const refresh=b=>{const chain=[];for(let n=b;n;n=n.parent)chain.unshift(n);for(const n of chain)n.computeWorldMatrix(true);};
  function start(node){const bones=bonesOf(node);if(!bones)return null;return {node,bones,weight:0,yaw:0,pitch:0,body:0,axis:null,applied:new Map(),bodySet:null};}
- function undo(c=current){if(!c)return;for(const [b,q] of c.applied){q.conjugateToRef(qT);qT.multiplyToRef(b.rotationQuaternion,qT);b.rotationQuaternion.copyFrom(qT);}c.applied.clear();
+ // Puts each bone back exactly as the clip left it before the look turned it (the pose saved in pose()). Taking the turn off again by its inverse went wrong when
+ // something posed the bone in between: Kiko Bloom's clips are stepped by her own code before the frame (goToFrame), and the inverse then bent her fresh pose,
+ // so her head jumped by up to 35 degrees in a frame while she looked at you (the owner, 8 Dec 2026: "still having head issues").
+ function undo(c=current){if(!c)return;for(const [b,q] of c.applied)b.rotationQuaternion.copyFrom(q);c.applied.clear();
   const n=c.node;if(c.bodySet&&!n.rotationQuaternion&&Math.abs(n.rotation.y-c.bodySet.to)<1e-6)n.rotation.y=c.bodySet.from;c.bodySet=null;}
  function apply(dt){
   const who=wanted(),cam=scene.activeCamera;
@@ -65,8 +68,9 @@
   let done=0,acc=0;
   for(const [name,share] of CHAIN){const b=c.bones[name];acc+=share;if(!b?.rotationQuaternion||!b.parent)continue;const goal=acc*c.weight,frac=done>=1?0:Math.max(0,Math.min(1,(goal-done)/(1-done)));done=goal;if(!frac)continue;
    const now=forward();refresh(b);b.parent.getWorldMatrix().invertToRef(M);const fp=B.Vector3.TransformNormal(now,M).normalize(),wp=B.Vector3.TransformNormal(want,M).normalize(),Q=new B.Quaternion();
+   if(!c.applied.has(b))c.applied.set(b,b.rotationQuaternion.clone());   // the clip's own pose, put back by undo()
    const d=level(fp,wp,frac);d.multiplyToRef(b.rotationQuaternion,qT);b.rotationQuaternion.copyFrom(qT);b.computeWorldMatrix(true);
-   const prev=c.applied.get(b);c.applied.set(b,prev?d.multiply(prev):d);}
+   }
   // how far the face points from the player's eyes after the turn, in degrees (read by the browser test; 0 when looking straight at you)
   const f2=forward(),to=eye.subtract(head.getAbsolutePosition()).normalize();
   c.debug={axis:c.axis.asArray(),yaw:c.yaw,pitch:c.pitch,weight:c.weight,body:c.body,offset:a.offset,miss:Math.acos(Math.max(-1,Math.min(1,B.Vector3.Dot(f2,to))))/DEG};
@@ -80,7 +84,9 @@
   if(h.lengthSquared()>1e-6){const e=rise(turned)+frac*(rise(wp)-rise(turned));B.Quaternion.FromUnitVectorsToRef(turned,h.normalize().scale(Math.cos(e)).add(up.scale(Math.sin(e))),nod);}
   return nod.multiply(yaw);}
  // Encounter hosts share the speaker rig solver, without turning their body off its walking path.
- api.trackEncounter=function(node,usingSelectedAnimation,{focus,glancing,target,soft}={}){
+ // posedBefore: the figure's own code sets its clip pose before the frame is drawn (Kiko Bloom steps her clips with goToFrame in her tick). Then the turn is
+ // taken off by the handle's undo() at the start of that code, not before the scene's animations (which would put back last frame's pose over the new one).
+ api.trackEncounter=function(node,usingSelectedAnimation,{focus,glancing,target,soft,posedBefore}={}){
   initialize();
   if(!B||node.isDisposed())return;
   const c=start(node);if(!c)return;
@@ -95,7 +101,7 @@
    }
   }
   const sc=node.getScene();encounterFigures.add(node);
-  const before=sc.onBeforeAnimationsObservable.add(()=>undo(c));
+  const before=posedBefore?null:sc.onBeforeAnimationsObservable.add(()=>undo(c));
   let previous=performance.now();
   const after=sc.onAfterAnimationsObservable.add(()=>{
    const now=performance.now(),dt=Math.min(.1,(now-previous)/1000);previous=now;
@@ -122,9 +128,10 @@
    if(near||c.weight>.01)pose(c,cam,near,dt,false);
   });
   node.onDisposeObservable.addOnce(()=>{
-   sc.onBeforeAnimationsObservable.remove(before);sc.onAfterAnimationsObservable.remove(after);
+   if(before)sc.onBeforeAnimationsObservable.remove(before);sc.onAfterAnimationsObservable.remove(after);
    encounterFigures.delete(node);
   });
+  return {undo:()=>undo(c)};
  };
  // Who should be looking: the current line's speaker in a walking conversation (and while its choice is on screen).
  function wanted(){try{const open=typeof walkingLocation!=='undefined'&&walkingLocation&&typeof walker!=='undefined'&&walker;if(!open)return null;
