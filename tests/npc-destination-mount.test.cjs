@@ -226,3 +226,18 @@ test('invalid factory return recovers only after trusted factory verifies cleanu
  assert.equal(f.mount.recoverQuarantine(),false);const release=ledger.reserveDestination(f.scope);
  assert.equal(typeof release,'function');assert.equal(release(),true);
 });
+
+test('guarded gate disposal failure quarantines admission until trusted recovery, even when scene cleanup succeeds',()=>{
+ const ledger=createOwnershipLedger();let verified=false,seen;
+ const f=fixture({ledger,confirmDisposed:c=>{seen=c;return verified;}});
+ const m=f.mount.open(f.scope);assert.ok(m);
+ f.failDispose();assert.equal(m.close(),false);
+ assert.equal(f.counts()[0],1);assert.equal(f.counts()[1],1);
+ assert.equal(f.mount.open(f.scope),null);assert.equal(ledger.reserveDestination(f.scope),null);
+ assert.equal(f.mount.recoverQuarantine(),false);assert.ok(seen.gate);
+ assert.equal(seen.scope.sourceIdentity,f.sourceIdentity);
+ verified=true;assert.equal(f.mount.recoverQuarantine(),true);
+ assert.equal(m.close(),true);assert.equal(m.tick(.08,1),false);
+ const next=f.mount.open(f.scope);assert.ok(next);assert.equal(f.factories(),2);
+ assert.equal(next.close(),false);assert.equal(ledger.reserveDestination(f.scope),null);
+});
