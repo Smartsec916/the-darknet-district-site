@@ -21,8 +21,10 @@ Current Printful shirt production prices show $27.32 for S–XL, $29.32 for 2XL 
 
 The original Shopify-connected store already showed **Inactive** and an authorization-reconnect warning on arrival. Its six products were still marked synced. Reconcile that connection while Shopify remains the active public checkout.
 
-## Pending credential step
+## Credential saved and pricing target
 
-Prepared a private token form named **District direct commerce**, scoped to **The Darknet District API**, with expiry **7 December 2027**. Selected View and manage orders, View store products, View store files, and View and manage store webhooks. The token has not been created. The merchant must complete credential creation in the developer portal and place its secret directly into `PRINTFUL_TOKEN` in the existing Render service's Environment settings. Use Save only. Set `PRINTFUL_STORE_ID=19200536` alongside it. Keep `COMMERCE_PRODUCTION` disabled during tests.
+Created the private token **District direct commerce** after the owner's explicit instruction, scoped to **The Darknet District API**, with expiry **7 December 2027**. Selected View and manage orders, View store products, View store files, and View and manage store webhooks. Saved its secret directly into `PRINTFUL_TOKEN` in the existing Render service's Environment editor and verified the variable name through the Render connector. Saved `PRINTFUL_STORE_ID=19200536` through the connector. Used Save only, so the credentials take effect on the next deploy. No token value belongs in this document. Keep `COMMERCE_PRODUCTION` disabled during tests.
+
+The owner requested a target of **$1.25 profit per shirt**. Interpret this as contribution after production and standard payment fees, accounting for shipping collected and paid, provider surcharge and payment fees on shipping. Check tax-service charges when estimating actual contribution. Existing retail prices have not yet been changed for this target. Obtain representative destination quotes and the merchant's actual payment fee configuration before finalizing prices. The earlier $0.05 calculation was for one $28.50 shirt, $27.32 production and approximately $1.13 domestic-card processing. It omitted shipping and tax-service effects.
 
 After secure configuration, verify the token's store, read product/variant and print-file mappings, preserve the District handles and variant IDs, obtain shipping/cost estimates, and configure signed v2 webhooks. No manufacturing order was submitted.
