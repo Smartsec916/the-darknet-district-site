@@ -51,7 +51,8 @@
   // chance monkShareAt gives at the spot they start: `min` far from the East Gate (Old Town, the city centre), rising smoothly to `max` within `near` m of `gate` (the East
   // Gate on the Avenue, the way up to the Temple), `far` m and beyond is `min`. Each monk keeps to the stretch of their lane near the Temple (monkRange): they come and go
   // through the gate's end of it. At the Temple itself most people are monks (temple-build.js).
-  monkShare:{gate:[148,-12.5],near:14,far:100,min:.03,max:.7}};
+  // Reach widened a little (the owner, 8 Dec 2026: "can you spread them out a little bit more? Not too much more"): far 100 -> 120 m, min 3% -> 5%.
+  monkShare:{gate:[148,-12.5],near:14,far:120,min:.05,max:.7}};
  // Sidewalk lanes (NeoChinatown coordinates): a line to walk, the wall side (for leaning) and how lively it is.
  // Nightlife lanes may hold drunks; the avenue's quieter east end has fewer people.
  const NC=typeof module!=='undefined'?require('./ncz-nightclub.js'):root.VoidNightclub,club=!!NC&&NC.enabled();

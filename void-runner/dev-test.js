@@ -4,6 +4,9 @@
 (function(){
  let active=false;
  let adminEncounters=null;
+ // A Jump To session runs the published Chance Encounters too (the owner, 8 Dec 2026: "if I do a jump to, that all the chance encounters work"): the same temporary
+ // session history Play As Admin uses, so nothing is saved and an encounter that plays once per account can play again in the next session.
+ let jumpEncounters=null;
  // The campaign's own story stages, in order (campaign.js quests).
  const stages=[
   ['inheritance','Vesper · before Mara’s handoff'],['arrival','Heading to Meridian to meet Rook'],['legal-offer','Rook offers the first job'],
@@ -77,7 +80,7 @@
   const rail=globalThis.VoidIndustrial,testRail=site===rail?.station;
   const route=testRail&&VoidQuarters.QUARTERS[panel.querySelector('#dev-rail-destination')?.value];
   const boardingZ=Number(panel.querySelector('#dev-rail-platform')?.value);
-  const result=await session({adminTravel:!!adminEncounters,banner:adminEncounters?'PLAYING AS ADMIN · TEST SESSION · NOTHING IS SAVED':'Test location · '+C.stations[id].name,
+  const result=await session({adminTravel:!!adminEncounters,encounters:true,banner:adminEncounters?'PLAYING AS ADMIN · TEST SESSION · NOTHING IS SAVED':'Test location · '+C.stations[id].name,
    apply(){
     if(!rail)return;
     const old=rail.connections.destinations.findIndex(r=>r.id==='dev-test-service');
@@ -145,7 +148,7 @@
   // Re-check with the server before handing out a test campaign.
   try{await VoidDevTools.request('developer/balance');}catch(e){status.textContent='Developer access could not be confirmed: '+e.message+'. Sign in again with the developer account, then try once more.';return;}
   if(!VoidDevTools.authorized)return;
-  try{document.activeElement?.blur?.();}catch{}active=true;adminEncounters=null;stepNote('');banner.hidden=false;panel.hidden=true;
+  try{document.activeElement?.blur?.();}catch{}active=true;adminEncounters=null;jumpEncounters=null;stepNote('');banner.hidden=false;panel.hidden=true;
   state=build(choice);walkingLocation=walker=null;mode='menu';
   document.getElementById('screen')?.classList.add('hidden');
   if(choice.stage==='district-ship'){await enterPlace({location:choice.location,...(choice.location==='earth'?{walk:VoidDistrictArea.KEY.street,quarter:'port'}:{})});}   // stand on the street beside the pad (the Port quarter)
@@ -177,6 +180,7 @@
   try{await VoidDevTools.request('developer/balance');}catch(e){return {error:'Developer access could not be confirmed: '+e.message+'. Sign in again with the developer account, then try once more.'};}
   if(!VoidDevTools.authorized)return {error:'Developer access could not be confirmed. Sign in again with the developer account, then try once more.'};
   if(!opts.adminTravel)adminEncounters=null;
+  jumpEncounters=opts.encounters&&!adminEncounters?new Map():null;
   try{document.activeElement?.blur?.();}catch{}active=true;stepNote('');banner.hidden=false;banner.dataset.kind=opts.kind||'test';banner.querySelector('span').textContent=opts.banner||'TEST MODE · NOTHING IS SAVED';banner.querySelector('button').textContent=opts.leave||'EXIT TEST';
   const panel=document.getElementById('dev-balance');if(panel)panel.hidden=true;globalThis.VoidStreetPair?.simulate?.(null);
   const ck=banner.querySelector('[data-dev-clock]');clearInterval(clockT);ck.textContent='';ck.hidden=!opts.clock;if(opts.clock){const f=()=>{try{ck.textContent=opts.clock()||'';}catch{}};clockT=setInterval(f,1000);setTimeout(f,0);}
@@ -200,5 +204,5 @@
  document.addEventListener('click',e=>{const a=e.target.closest?.('button')?.dataset.action;if(active&&a&&/^cloud-(save|load)/.test(a)){e.preventDefault();e.stopImmediatePropagation();announce('Test mode: cloud saves are off. Exit the test first.');}},{capture:true});
  const banner=document.createElement('div');banner.id='dev-test-banner';banner.hidden=true;banner.innerHTML='<span>TEST MODE · NOTHING IS SAVED</span><small data-dev-clock hidden></small><small data-dev-step-note hidden></small><button type="button">EXIT TEST</button>';let clockT=0;document.body.append(banner);
  banner.querySelector('button').onclick=exit;
- globalThis.VoidDevTest={render,action,build,enterPlace,adminBuild,playAsAdmin,session,exit,stepNote,get active(){return active;},get adminEncounters(){return adminEncounters;}};
+ globalThis.VoidDevTest={render,action,build,enterPlace,adminBuild,playAsAdmin,session,exit,stepNote,get active(){return active;},get adminEncounters(){return adminEncounters||jumpEncounters;}};
 })();

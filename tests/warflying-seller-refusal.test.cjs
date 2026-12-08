@@ -45,3 +45,30 @@ test('standing still, entering a doorway or taking part in an encounter cannot b
  assert.equal(frames(1,0,true),false);
  assert.equal(frames(179,.1),false);
 });
+
+test('the Low Quay seller waits at the foot of the station stairs; his first pitch needs no walking time and reaches further, later ones follow the usual rules',async()=>{
+ const state={story:{flags:{}},universe:{missions:{}}};
+ let offers=0;
+ const game={
+  state,VoidMainStory:{NUMBERS:{2:'eyes'}},VoidBabylon:{scene:{}},walker:{x:-9,z:270},mode:'walking',
+  walkingLocation:{id:'planet-low-quay'},characters:{},performance,
+  document:{querySelector:()=>null},VoidExplorer:{blocked:()=>false},save(){},talk(){},resumeWalking(){},
+  BABYLON:{TransformNode:class{position={set(){}};rotation={};dispose(){}}},
+  VoidAssets:{async loadContainer(){return {instantiateModelsToScene:()=>({rootNodes:[],animationGroups:[]}),dispose(){}};},ownInstance(){}},
+  VoidFactionAsk(lines,choices){offers++;choices.find(c=>c.label==='NO THANKS').run();}
+ };
+ vm.runInNewContext(source,game);
+ const S=game.VoidWarFlyingSellers;
+ assert.deepEqual([...S.STATION],[-9,296]);assert.ok(S.STATION[1]<300&&S.STATION[0]>-14&&S.STATION[0]<-3,'at the foot of the stairs, inside the hall');assert.ok(S.FIRST>S.NEAR);
+ const stand=async n=>{for(let i=0;i<n;i++){S.tick(.25);await Promise.resolve();}};
+ await stand(40);assert.equal(offers,0,'26 m away: he stays at the stairs');
+ game.walker.z=296-S.FIRST+1;await stand(80);assert.equal(offers,1,'the first pitch comes with no walking time, from further away');
+ assert.equal(state.story.flags.warflyingQuayOffered,true);
+ game.walker.z=270;await stand(40);game.walker.z=296-S.FIRST+1;await stand(80);assert.equal(offers,1,'afterwards the approach clock applies again');
+});
+
+test('an approach encounter is used up only after its approach lines have been spoken, never on arrival alone',()=>{
+ const game=fs.readFileSync(require.resolve('../void-runner/chance-encounter-game.js'),'utf8');
+ const spoken=game.indexOf('await lines(run,node.id,node.id,run.signal,announce,rows);'),used=game.indexOf('conditions.consumeOnApproach');
+ assert.ok(spoken>0&&used>spoken,'consumed after the lines');assert.equal(game.split('conditions.consumeOnApproach').length,2,'one place consumes it');
+});

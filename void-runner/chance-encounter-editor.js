@@ -139,7 +139,7 @@
     element('p',`Encounter activation ${c.chance}% · Check every ${c.intervalSeconds}s · Radius ${c.radius??20} m · ${c.repeatable?'Repeatable':'Once per account'} · Cooldown ${c.cooldownSeconds||0}s`),
     element('p',`${api.castLocations[scene]||scene}${scene==='sacramento'?' / '+c.quarter:''} · X ${p.x}, Z ${p.z} · ${api.startTriggers[t.kind]||t.kind}${t.target?' / '+t.target:''}${t.distance?' / '+t.distance+' m':''}${t.minutes?' / '+t.minutes+' min':''}${t.alsoRandom?' + nearby rolls':''}`));
    if(c.oncePerEntry)section.append(element('p','Roll once per entry into the activation area.'));
-   if(c.consumeOnApproach)section.append(element('p','Consume the encounter after a successful approach.'));
+   if(c.consumeOnApproach)section.append(element('p','Consume the encounter once the approach lines have been spoken.'));
    if(c.blockedMissions?.length)section.append(element('p','Blocked during active missions: '+c.blockedMissions.join(', ')));
    const diag=element('details'),player=element('p'),last=element('p'),clock=element('p'),account=element('p');
    diag.append(element('summary','Live activation diagnostics'),player,clock,last,account);section.append(diag);
@@ -376,7 +376,7 @@
     Object.assign(control,{min,max,step});
    }
    const repeat=element('input');repeat.type='checkbox';repeat.checked=!!g.conditions.repeatable;repeat.onchange=()=>{g.conditions.repeatable=repeat.checked;mark();};field(props,'Allow repeat visits',repeat);
-   for(const [key,label] of [['oncePerEntry','Roll once per entry into the activation area'],['consumeOnApproach','Consume the encounter after a successful approach']]){
+   for(const [key,label] of [['oncePerEntry','Roll once per entry into the activation area'],['consumeOnApproach','Consume the encounter once the approach lines have been spoken']]){
     const box=element('input');box.type='checkbox';box.checked=!!g.conditions[key];box.onchange=()=>{g.conditions[key]=box.checked;mark();};field(props,label,box);
    }
    if(!g.cast){

@@ -1,7 +1,11 @@
 /* Street and station offers for the optional device app. Bracketed directions are for voice production. */
 (function(root){
  'use strict';
- const PRICE=25,APP='warflying',STATION=[-4,275];
+ const PRICE=25,APP='warflying';
+ // The Low Quay seller waits at the foot of the stairs out of the station (the owner, 8 Dec 2026: "I want them at the bottom of those stairs"; the stairs: x -14..-3,
+ // z 300..318). FIRST: his first pitch is certain and needs no walking time, and he steps up from further away ("100% ... the first time, and increase the distance").
+ // After that first pitch (story.flags.warflyingQuayOffered) the ordinary rules apply: the approach clock and NEAR.
+ const STATION=[-9,296],NEAR=6,FIRST=12;
  const pitch=[
   "[casually] Hey, runner. You ever look up at those advertising screens and wonder what it'd be like to see your own name up there?",
   "[enthusiastically] The WarFlying Leadership Board. Five names. Five of the coolest runners out there. And there's absolutely no reason one of them couldn't be yours.",
@@ -57,7 +61,7 @@
    return walkingSeconds>=45&&origin&&Math.hypot(player.x-origin[0],player.z-origin[1])>=15;
   };
  }
- const api={PRICE,pitch,decline,bought,milestone,purchase,cityOfferDue,lookoutDue,completedMain,approachClock};
+ const api={PRICE,STATION,NEAR,FIRST,pitch,decline,bought,milestone,purchase,cityOfferDue,lookoutDue,completedMain,approachClock};
  if(typeof module!=='undefined'&&module.exports){module.exports=api;return;}
  root.VoidWarFlyingSellers=api;
  const updateClock=approachClock();
@@ -91,6 +95,7 @@
   const line=s=>({who,actor:a.node,text:s.replace(/^\[[^\]]+\]\s*/,'')});
   const flags=state.story.flags;
   if(a.id==='city'&&!Number.isInteger(flags.warflyingCityFirstOfferCount)){flags.warflyingCityFirstOfferCount=completedMain(state,root.VoidMainStory.NUMBERS).length;save();}
+  if(a.id==='quay'&&!flags.warflyingQuayOffered){flags.warflyingQuayOffered=true;save();}
   if(!flags.adminWarFlyingKnown){flags.adminWarFlyingKnown=true;save();}
   const finish=s=>talk('',[line(s)],()=>{
    resumeWalking();
@@ -135,7 +140,9 @@
   if(mode!=='walking'||!walker||root.VoidPersonalDevice?.isOpen||document.querySelector('dialog[open]'))return;
   if(location.id!=='neochinatown'&&location.id!=='planet-low-quay'){remove();return;}
   const quay=location.id==='planet-low-quay';
-  if(!api.canApproach()){if(cast?.armed)remove();return;}
+  const quayFirst=quay&&!state.story.flags.warflyingQuayOffered;
+  if(quayFirst){if(blocked)return;}
+  else if(!api.canApproach()){if(cast?.armed)remove();return;}
   if(!quay&&(location.area!=='street'||!cityOfferDue(state,root.VoidMainStory.NUMBERS))){remove();return;}
   if(!cast){
    const start=quay?STATION:approachPoint(location);
@@ -146,7 +153,7 @@
   if(!a.node){if(d<45&&!a.loading&&performance.now()>=a.retry)load(a);return;}
   if(d>7)a.armed=true;
   const inStation=walker.x>=-15&&walker.x<=3&&walker.z>249&&walker.z<299;
-  const approach=a.armed&&(!quay||inStation&&d<6);
+  const approach=a.armed&&(!quay||inStation&&d<(quayFirst?FIRST:NEAR));
   a.approaching=approach;
   if(approach&&root.VoidMonkInvitations?.firstApproach(state,root.VoidMainStory.NUMBERS))save();
   const home=quay?STATION:[a.x,a.z];
