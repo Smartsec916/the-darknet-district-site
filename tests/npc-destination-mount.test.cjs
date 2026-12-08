@@ -679,3 +679,56 @@ test('appearance selection that invalidates the source disposes the isolated res
  assert.equal(await r.styleActor(a),false);await flushStyle();
  assert.equal(r.scene.isDisposed,true);assert.deepEqual(order,['reset','instance','drain','container']);
 });
+
+function completePreparationFixture({groundY=()=>.18,ready=async()=>true}={}){
+ const gate={id:'north',ends:{lo:{quarter:'oldtown'},hi:{quarter:'avenue'}}};
+ const Q={valid:q=>['oldtown','avenue'].includes(q),lane:k=>k==='north:foot-w'?{kind:'foot',gate:'north',mid:[52.8,-23]}:null,
+  gate:()=>gate,endOf:(g,q)=>Object.keys(g.ends).find(k=>g.ends[k].quarter===q),beyond:(g,q)=>g.ends[q==='oldtown'?'hi':'lo'],yawInto:()=>0};
+ const group={name:'monk-destination-idle',from:0,to:12,isPlaying:false,start(){this.isPlaying=true;},goToFrame(){},pause(){this.isPlaying=false;},stop(){this.isPlaying=false;}};
+ const assets={keepTrim(){},loadContainer(def,scene){return {scene,dispose(){},instantiateModelsToScene(){return {rootNodes:[{getScene:()=>scene}],animationGroups:[group],skeletons:[],dispose(){}};}};}};
+ const looks={lookFor:()=>({id:'authored'}),applyLookReady:ready,reset(){},async disposeSceneTemplates(){}};
+ const f=isolatedSceneFixture({assets,looks,Q,groundY,route:{lane:'north:foot-w',from:'oldtown',to:'avenue'}}),r=f.factory.makeScene(f.scope);
+ return {f,r,group,async actor(){assert.ok(await r.stageAsset('elder.glb','crowd:elder'));return r.materializeActor('monk','elder');}};
+}
+test('complete disabled destination preparation requires position, look and exact paused pose',async()=>{
+ const {f,r,actor}=completePreparationFixture(),a=await actor();
+ assert.equal(r.preparedActor(a),null);
+ assert.ok(r.positionActor(a));assert.equal(r.preparedActor(a),null);
+ assert.equal(await r.styleActor(a),true);assert.equal(r.preparedActor(a),null);
+ assert.ok(r.stagePose(a,'idle'));assert.equal(r.preparedActor({}),null);
+ const s=r.preparedActor(a);
+ assert.equal(s.actor,'monk');assert.equal(s.node,a);assert.ok(Object.isFrozen(s));assert.ok(Object.isFrozen(s.position));assert.ok(Object.isFrozen(s.pose));
+ assert.deepEqual(s.position,{x:52.8,y:.18,z:-23,yaw:0,quarter:'avenue'});assert.deepEqual(s.pose,{clip:'idle',from:0,to:12});
+ assert.equal(a.isEnabled(),false);assert.equal(f.sourceScene.isDisposed,false);
+ r.dispose();await flushStyle();assert.equal(r.preparedActor(a),null);assert.equal(r.scene.isDisposed,true);
+});
+test('destination readiness rejects mutated position, active animation, enabled rig or stale source',async()=>{
+ for(const change of ['position','animation','enabled','source']){
+  const {f,r,group,actor}=completePreparationFixture(),a=await actor();
+  assert.ok(r.positionActor(a));assert.equal(await r.styleActor(a),true);assert.ok(r.stagePose(a,'idle'));assert.ok(r.preparedActor(a));
+  if(change==='position')a.position.x++;
+  if(change==='animation')group.isPlaying=true;
+  if(change==='enabled')a.setEnabled(true);
+  if(change==='source')f.sourceScene.isDisposed=true;
+  assert.equal(r.preparedActor(a),null);await flushStyle();assert.equal(r.scene.isDisposed,true);assert.equal(r.preparedActor(a),null);
+ }
+});
+test('pending appearance blocks positioning and readiness until the exact request settles',async()=>{
+ let finish;
+ const {r,actor}=completePreparationFixture({ready:()=>new Promise(resolve=>{finish=resolve;})}),a=await actor();
+ const pending=r.styleActor(a);assert.equal(r.positionActor(a),null);assert.equal(r.preparedActor(a),null);
+ assert.equal(r.stagePose(a,'idle'),null);finish(true);assert.equal(await pending,true);
+ assert.ok(r.positionActor(a));assert.ok(r.stagePose(a,'idle'));assert.ok(r.preparedActor(a));r.dispose();await flushStyle();
+});
+test('positioning callback cannot begin a reentrant appearance request',async()=>{
+ let r,a,pending;
+ const f=completePreparationFixture({groundY:()=>{pending=r.styleActor(a);return .18;}});r=f.r;a=await f.actor();
+ assert.ok(r.positionActor(a));assert.equal(await pending,false);assert.equal(await r.styleActor(a),true);
+ assert.ok(r.stagePose(a,'idle'));assert.ok(r.preparedActor(a));r.dispose();await flushStyle();
+});
+test('reentrant close during readiness inspection cannot acknowledge a prepared rig',async()=>{
+ const {r,actor}=completePreparationFixture(),a=await actor();
+ assert.ok(r.positionActor(a));assert.equal(await r.styleActor(a),true);assert.ok(r.stagePose(a,'idle'));
+ a.getScene=()=>{assert.equal(r.dispose(),false);return r.scene;};
+ assert.equal(r.preparedActor(a),null);await flushStyle();assert.equal(r.scene.isDisposed,true);
+});
