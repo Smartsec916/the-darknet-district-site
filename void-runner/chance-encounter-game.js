@@ -1525,7 +1525,6 @@
     }
     await walkCast(run,targets);
     }
-    if(run.graph.conditions.consumeOnApproach){const end=run.graph.nodes.find(n=>n.kind==='end');await finishOutcome(run,end.id);run.consumed=true;}
    }else if(node.waitForPlayer!==false)await until(()=>typeof walker!=='undefined'&&walker&&Math.hypot(actor.parent.position.x-walker.x,actor.parent.position.z-walker.z)<=2.75,run.signal);
    if(run.graph.id==='no-strings'&&node.id==='invite')await meetPlayer(run,actor);
    if(node.host)run.host=node.host;
@@ -1533,6 +1532,9 @@
    if(node.gathering&&await castGathering(run,node.gathering)===false)return;
    const rows=root.VoidChanceEncounter.castExchange(run.graph,node);
    await lines(run,node.id,node.id,run.signal,announce,rows);
+   // Used up only once the lines of the approach have been spoken (the owner, 8 Dec 2026: "she has to speak her lines"). Cut off before or during them
+   // (a door, leaving the area): the run stays unfinished on the server, so the encounter comes back for certain next time.
+   if(node.approach&&run.graph.conditions.consumeOnApproach&&!run.consumed){const end=run.graph.nodes.find(n=>n.kind==='end');await finishOutcome(run,end.id);run.consumed=true;}
    if(run.graph.id==='no-strings'&&['arrival','banter','linger'].includes(node.id))root.VoidMarketSocial?.reaction('riva-lux',true);
    if(run.cherryInvite?.seated){
     if(node.host)await roomExchange(run,node.host+'-pick');

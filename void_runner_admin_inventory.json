@@ -78253,7 +78253,7 @@
       "spawn"
     ]
   },
-  "revision": "4925bf63c5996dae",
+  "revision": "dff734452201887c",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -92393,19 +92393,19 @@
     },
     {
       "source": "void-runner/chance-encounter-game.js",
-      "line": 1623,
+      "line": 1625,
       "text": "if(run.cherryInvite?.seated)await roomExchange(run,'farewell');",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-game.js",
-      "line": 1715,
+      "line": 1717,
       "text": "const rows=api.dialogueSections(graph)[preview.section];",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/chance-encounter-game.js",
-      "line": 1717,
+      "line": 1719,
       "text": "errors.push(...api.previewSoundProblems(graph,preview.section,rows,new Map(graph.dialogue.map(row=>[row.id,row])),preview.target));",
       "kind": "source-reference"
     },
@@ -101915,25 +101915,25 @@
     },
     {
       "source": "void-runner/warflying-sellers.js",
-      "line": 12,
+      "line": 16,
       "text": "\"[persuasively] So, what do you say? Ready to make a name for yourself?\"",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/warflying-sellers.js",
-      "line": 65,
+      "line": 69,
       "text": "api.canApproach=()=>ready&&!root.VoidEncounterGame?.active&&!(typeof speech!=='undefined'&&speech);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/warflying-sellers.js",
-      "line": 91,
+      "line": 95,
       "text": "const line=s=>({who,actor:a.node,text:s.replace(/^\\[[^\\]]+\\]\\s*/,'')});",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/warflying-sellers.js",
-      "line": 126,
+      "line": 131,
       "text": "root.VoidPersonalDevice?.isOpen||(typeof speech!=='undefined'&&speech)||document.querySelector('dialog[open]');",
       "kind": "source-reference"
     },
@@ -102259,8 +102259,8 @@
     "void-runner/campaign.js": "20f4a5841596496e7d5b9a3dc5a2c58573a006650e734ce5e690d68e3eaf7beb",
     "void-runner/catalog-shop.js": "e5bd1ba41b0a1c55576864d5358ad5b63bd387aedda09442a41b17d69d29da05",
     "void-runner/chance-crossing.js": "9537b3ac79687f7ae96d5a8520ac431fe0ba2c401cb25010763eadb6733bc19b",
-    "void-runner/chance-encounter-editor.js": "287e13cca46c54e29a3eea7c2c5f4d92a7e36fda6cbedefdf74b7808bacead72",
-    "void-runner/chance-encounter-game.js": "dad00088fc9bf0f8b940d905d0f751c2f68c55d66af92471122b20de8c8ad234",
+    "void-runner/chance-encounter-editor.js": "b26a8b47bd5fb34920e5dd78c229f291739617f091a342d48883d47c31432848",
+    "void-runner/chance-encounter-game.js": "b8fbd5be520b0aaf4aa18df91b538916474c32f5ca72d874eb8941a0408fd46a",
     "void-runner/chance-encounter.js": "d70f11fb783d94b6a12401fa6fd7116feba8368be9c9f46310db0719135e5dae",
     "void-runner/character-appearance.js": "ca0215d4a126e1964ea6d217e2eff83af987306a73f5586e5780389d21afe8a9",
     "void-runner/character-assembler.js": "f767aeba9246cfa668243356e9a81d70c349275a438539cd541c81771c2a261f",
@@ -102593,7 +102593,7 @@
     "void-runner/warflying-board.js": "38e3f8bd2f2619a8c847785517603ca24ba1a56a2950a65782b46aeb51ea0c5b",
     "void-runner/warflying-scan.js": "fdc27d22d70c12827d9deeac5ac751edb09699c81a99dd31cf3375d175654797",
     "void-runner/warflying-scanner.js": "34ca2c823eb674e40cebe2c2892b9bfe1148591833be404e3550e3ab4f818112",
-    "void-runner/warflying-sellers.js": "a75dff8ad5016ed39eac7b0e30b2071a8c6efa750fb1ea12d0df4d49c569232a",
+    "void-runner/warflying-sellers.js": "065b82bd70372d89d2d7f04e1568b7c3a9644d26f25531a72b996902cf04c9b1",
     "void-runner/warflying.js": "7add42c8589a85f55ed0e9437c3feab0b69c34be7a459da0414dc678e2e68b30",
     "void-runner/warp.js": "126f7b6704b56d0fa405ae43f43898a49e1eacb38e55008f4a3cc2c382163726",
     "void-runner/world-integration.js": "492bd4ff75888d1d41bc3d5fbc99638e0083a8ef535146daba8b8cfc677fc9fa",
