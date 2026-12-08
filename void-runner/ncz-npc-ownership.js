@@ -357,26 +357,46 @@
   // A destination model is selected only after the exact source evidence
   // has been reserved. This is a descriptor, not an activation or exit grant.
   let resolvingPreparation=false;
+  function preparationFor(r,request){
+   const o=r?.owner,p=r?.evidence,c=r?.candidate;
+   if(!p||!request||r.settlement||r.settlementUncertain||
+      typeof c?.destinationPreparation!=='function')return null;
+   const exact=()=>active===r&&!r.settlement&&!r.settlementUncertain&&!settling&&current(o,c)&&
+    ['account','session','actor','generation','leg'].every(k=>request[k]===o[k])&&
+    request.link===c.via&&request.lane===c.lane&&request.from===o.quarter&&request.to===c.to&&
+    request.sourceIdentity===o.identity&&request.sourceController===o.controller&&
+    request.sourceLease===r.token&&object(request.sourceScene)&&
+    o.identity.getScene?.()===request.sourceScene&&coordinator.reservedEvidence()===p&&
+    active===r&&current(o,c)&&!r.settlement&&!r.settlementUncertain;
+   if(!exact())return null;
+   const chosen=c.destinationPreparation();
+   const actor=chosen?.actor,model=chosen?.model,src=chosen?.src,clip=chosen?.clip;
+   if(actor!==o.actor||clip!=='idle'||![model,src].every(v=>typeof v==='string'&&v.trim()&&v===v.trim())||!exact())return null;
+   // Once selected for this lease, the authored asset must stay identical
+   // throughout asynchronous preparation. A different path is not a fallback.
+   if(r.preparation)return ['actor','model','src','clip'].every(k=>r.preparation[k]===chosen[k])?r.preparation:null;
+   return r.preparation=Object.freeze({actor,model,src,clip});
+  }
   function resolveDestinationPreparation(request){
-   const r=active,o=r?.owner,p=r?.evidence,c=r?.candidate;
-   if(resolvingPreparation||checking||claiming||settling||!p||!request||
-      r.settlement||r.settlementUncertain||typeof c?.destinationPreparation!=='function')return null;
+   if(resolvingPreparation||checking||claiming||settling)return null;
+   resolvingPreparation=true;
+   try{return preparationFor(active,request);}catch{return null;}finally{resolvingPreparation=false;}
+  }
+  // The trusted scheduler derives admission from its own reserved scan, not
+  // caller-selected coordinates, actors or sessions. The mount copies this
+  // frozen scope and checks it again before/after every asynchronous stage.
+  function reservedDestinationScope(){
+   const r=active,o=r?.owner,c=r?.candidate;
+   if(resolvingPreparation||checking||claiming||settling||!r?.evidence)return null;
    resolvingPreparation=true;
    try{
-    const exact=()=>active===r&&current(o,c)&&
-     ['account','session','actor','generation','leg'].every(k=>request[k]===o[k])&&
-     request.link===c.via&&request.lane===c.lane&&request.from===o.quarter&&request.to===c.to&&
-     request.sourceIdentity===o.identity&&request.sourceController===o.controller&&
-     request.sourceLease===r.token&&object(request.sourceScene)&&
-     o.identity.getScene?.()===request.sourceScene&&coordinator.reservedEvidence()===p&&
-     active===r&&current(o,c);
-    if(!exact())return null;
-    const chosen=c.destinationPreparation();
-    const actor=chosen?.actor,model=chosen?.model,src=chosen?.src,clip=chosen?.clip;
-    if(actor!==o.actor||clip!=='idle'||![model,src].every(v=>typeof v==='string'&&v.trim()&&v===v.trim())||!exact())return null;
-    return Object.freeze({actor,model,src,clip});
+    const request=Object.freeze({account:o.account,session:o.session,actor:o.actor,generation:o.generation,leg:o.leg,
+     link:c.via,lane:c.lane,from:o.quarter,to:c.to,sourceScene:o.identity.getScene?.(),
+     sourceIdentity:o.identity,sourceController:o.controller,sourceLease:r.token});
+    return preparationFor(r,request)?request:null;
    }catch{return null;}finally{resolvingPreparation=false;}
   }
+  function destinationScopeCurrent(request){return resolveDestinationPreparation(request)!==null;}
   // The ledger has already installed the exact successor before retirement.
   // Source visibility is checked by the mounted actor itself; this predicate
   // must also work immediately after the original mesh is disabled.
@@ -437,7 +457,7 @@
     active=null;return true;
    }catch{return false;}finally{settling=false;}
   }
-  return Object.freeze({...coordinator,claim,onActorSourceScanComplete:scanned,resolveDestinationPreparation,beginSettlement,stepSettlement,finishSettlement,
+  return Object.freeze({...coordinator,claim,onActorSourceScanComplete:scanned,resolveDestinationPreparation,reservedDestinationScope,destinationScopeCurrent,beginSettlement,stepSettlement,finishSettlement,
    settlement:()=>active?.settlement||null,
    canAcquire(){
     if(active||checking||claiming||settling)return false;

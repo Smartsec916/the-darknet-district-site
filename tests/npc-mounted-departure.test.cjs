@@ -463,3 +463,60 @@ test('mounted destination descriptor revalidates route and source through catalo
  }
  const f=fixture(),q=f.candidate();let calls=0;f.assetHook(()=>{if(++calls===3)f.setAssetSource('changed.glb');});assert.equal(q.destinationPreparation(),null);
 });
+
+
+// Compose the actual mounted scheduler, ownership driver and destination mount.
+// Geometry and scene resources are simulated; no gameplay bootstrap is enabled.
+function reservedPreparedMountFixture(onLoad=()=>{}){
+ const x=ownedSourceFixture(),d=x.driver,{createDestinationMount}=require('../void-runner/ncz-npc-destination.js');
+ const Q={valid:q=>['avenue','port'].includes(q),lane:k=>k==='north'?{kind:'foot',gate:'north',mid:[6,5],doors:{hi:{id:'exit',x:7,z:5}}}:null,
+  gate:()=>({id:'north',axis:'x',ends:{lo:{quarter:'avenue'},hi:{quarter:'port'}}}),
+  endOf:(g,q)=>Object.keys(g.ends).find(k=>g.ends[k].quarter===q),beyond:(g,q)=>g.ends[q==='avenue'?'hi':'lo'],
+  solids:()=>[{id:'exit',position:[7,0,5],size:[1,2,3],open:false}]};
+ const scene={},parent={getScene:()=>scene};let enabled=false,disposed=false,loads=0,people,activated=0;
+ const node={position:{x:6,z:5},getScene:()=>scene,isDisposed:()=>disposed,isEnabled:()=>enabled};
+ const resources={scene,parent,dispose(){enabled=false;disposed=true;return true;},
+  async stageAsset(src,id){loads++;assert.equal(src,'assets/models/crowd/npc-model.glb');assert.equal(id,'crowd:npc-model');await onLoad(x);return true;},
+  materializeActor(actor,model){assert.equal(actor,x.f.id);assert.equal(model,x.f.p.c.model);return node;},
+  positionActor:n=>n===node,styleActor:async n=>n===node,stagePose:(n,clip)=>n===node&&clip==='idle',
+  preparedActor:n=>n===node?{actor:x.f.id,node,position:{x:6,z:5,quarter:'port'}}:null,
+  activateActor(n){assert.equal(n,node);assert.equal(people.size,0);activated++;enabled=true;return node;}};
+ const mount=createDestinationMount({Q,makeScene:()=>resources,isCurrent:d.destinationScopeCurrent,
+  resolvePreparation:d.resolveDestinationPreparation,reserveDestination:x.ledger.reserveDestination,
+  buildGate:o=>{people=o.actorPeople();return {quarter:o.quarter,dispose(){return true;},tick(){},actorPosition(id){
+   return people.has(id)?{x:6,z:5,quarter:o.quarter,identity:node}:null;}};}});
+ return {...x,mount,node,loads:()=>loads,activated:()=>activated,disposed:()=>disposed,people:()=>people};
+}
+test('reserved destination scope is derived from exact scanned owner and cannot be forged',()=>{
+ const x=reservedPreparedMountFixture(),d=x.driver;
+ assert.equal(d.reservedDestinationScope(),null);
+ assert.equal(d.claim(x.owner,x.q),x.token);assert.equal(d.reservedDestinationScope(),null);
+ const p=x.proof();assert.equal(d.onActorSourceScanComplete(p),true);
+ const s=d.reservedDestinationScope();assert.ok(Object.isFrozen(s));assert.equal(s.sourceLease,x.token);
+ assert.equal(s.sourceScene,x.f.node.getScene());assert.equal(s.sourceIdentity,x.f.node);assert.equal(s.session,x.f.session);
+ assert.equal(s.actor,x.f.id);assert.equal(s.from,x.q.from);assert.equal(s.to,x.q.to);assert.equal(s.link,x.q.via);
+ assert.equal(d.destinationScopeCurrent(s),true);
+ for(const key of ['account','session','actor','generation','leg','link','lane','from','to','sourceScene','sourceIdentity','sourceController','sourceLease']){
+  assert.equal(d.destinationScopeCurrent({...s,[key]:{}}),false,key);
+ }
+ assert.equal(d.cancel(x.token),true);assert.equal(d.destinationScopeCurrent(s),false);assert.equal(d.reservedDestinationScope(),null);
+});
+test('actual reserved source resolver drives exact destination preparation without changing source ownership',async()=>{
+ const x=reservedPreparedMountFixture(),d=x.driver;
+ assert.equal(d.claim(x.owner,x.q),x.token);assert.equal(d.onActorSourceScanComplete(x.proof()),true);
+ const s=d.reservedDestinationScope(),m=x.mount.open(s);assert.ok(m);assert.equal(x.mount.open(s),null);
+ assert.equal(await m.prepareAndAttach(),true);assert.equal(x.loads(),1);assert.equal(x.activated(),1);
+ assert.equal(m.observe().identity,x.node);assert.equal(x.ledger.read('pilot',x.f.id),x.owner);
+ assert.equal(x.f.node.isEnabled(),true);assert.equal(m.authorizeExit({}),false);
+ assert.equal(m.close(),true);assert.equal(x.disposed(),true);assert.equal(d.cancel(x.token),true);
+});
+test('reserved source asset change or preemption during import prevents late destination activation',async()=>{
+ for(const change of [x=>x.f.setAssetSource('changed.glb'),x=>x.f.state.mission=true,x=>x.setScope(false),x=>x.driver.cancel(x.token)]){
+  const x=reservedPreparedMountFixture(change),d=x.driver;
+  assert.equal(d.claim(x.owner,x.q),x.token);assert.equal(d.onActorSourceScanComplete(x.proof()),true);
+  const s=d.reservedDestinationScope(),m=x.mount.open(s);assert.ok(m);
+  assert.equal(await m.prepareAndAttach(),false);assert.equal(x.loads(),1);assert.equal(x.activated(),0);
+  assert.equal(x.disposed(),true);assert.equal(x.people().size,0);assert.equal(x.f.node.isEnabled(),true);
+  assert.equal(x.ledger.read('pilot',x.f.id),x.owner);assert.equal(d.destinationScopeCurrent(s),false);
+ }
+});
