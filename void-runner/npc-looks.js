@@ -125,22 +125,43 @@
  const templates=new Map();
  function cached(scene,key,make){const k=scene.uid+'|'+key;if(!templates.has(k)){if(!scene.__npcLooks){scene.__npcLooks=true;scene.onDisposeObservable.addOnce(()=>{for(const [x,p] of templates)if(x.startsWith(scene.uid+'|')){templates.delete(x);p.then(t=>t.dispose(),()=>{});}});}
   const p=make();templates.set(k,p);p.catch(()=>templates.delete(k));}return templates.get(k);}
+ // A failed fit must release the caller-owned container and every clone already
+ // allocated, even when a later clone or geometry operation throws.
+ function fittedTemplate(container,build){
+  const meshes=[];
+  const dispose=()=>{
+   const errors=[];
+   for(const mesh of meshes)try{mesh.dispose();}catch(e){errors.push(e);}
+   try{container.dispose();}catch(e){errors.push(e);}
+   if(errors.length)throw new AggregateError(errors,'NPC template cleanup failed');
+  };
+  try{
+   build(meshes);
+   if(!meshes.length)throw Error('NPC piece has no mesh');
+   return {meshes,dispose};
+  }catch(error){
+   try{dispose();}catch(cleanup){throw new AggregateError([error,cleanup],String(error?.message||error)+'; NPC template cleanup failed');}
+   throw error;
+  }
+ }
  const GEAR_FIT={visor:['Head','headW'],collar:['Neck','headW'],pauldron_L:['LeftArm','span'],pauldron_R:['RightArm','span'],chest_line:['Spine2','span','chestFront']};   // character-assembler.js GEAR_FIT
  /* One gear piece fitted to one model, once per scene: {meshes (disabled templates), dispose}. Copies share their geometry. */
  function gearTemplate(part,base,asset,scene,data){return cached(scene,'gear|'+part+'|'+base+'|'+asset,async()=>{const B=root.BABYLON,key=part+'_'+(base==='female'?'f':'m');
-  const c=await root.VoidAssets.loadContainer({src:'assets/models/gear/gear_'+key+'.glb'},scene,null,'npclook-gear:'+key),ref=data.fit.bodies[data.fit.reference[base]],tgt=data.fit.bodies[asset],out=[];
-  for(const m of c.meshes.filter(m=>m.getTotalVertices()>0)){const t=m.clone('npc-look-gear:'+asset+':'+m.name,null);
+  const c=await root.VoidAssets.loadContainer({src:'assets/models/gear/gear_'+key+'.glb'},scene,null,'npclook-gear:'+key),ref=data.fit.bodies[data.fit.reference[base]],tgt=data.fit.bodies[asset];
+  return fittedTemplate(c,out=>{
+  for(const m of c.meshes.filter(m=>m.getTotalVertices()>0)){const t=m.clone('npc-look-gear:'+asset+':'+m.name,null);if(!t)throw Error('NPC gear clone failed');out.push(t);
    if(ref&&tgt&&ref!==tgt){const [jn,sk,depth]=GEAR_FIT[part],sc=tgt[sk]/ref[sk],Jr=ref.joints[jn],Jt=tgt.joints[jn];t.makeGeometryUnique();const pos=Float32Array.from(t.getVerticesData(B.VertexBuffer.PositionKind));
     for(let i=0;i<pos.length;i+=3){pos[i]=Jt[0]+sc*(pos[i]-Jr[0]);pos[i+1]=Jt[1]+sc*(pos[i+1]-Jr[1]);pos[i+2]=depth?tgt[depth]+(pos[i+2]-ref[depth]):Jt[2]+sc*(pos[i+2]-Jr[2]);}t.setVerticesData(B.VertexBuffer.PositionKind,pos,false);}
-   t.setEnabled(false);t.isPickable=false;out.push(t);}
-  return {meshes:out,dispose(){for(const t of out)t.dispose();c.dispose();}};});}
+   t.setEnabled(false);t.isPickable=false;}
+  });});}
  /* One hairstyle fitted to one model's head, once per scene (the creator's own fit: character-fit.js). */
  function hairTemplate(style,asset,scene,data){return cached(scene,'hair|'+style+'|'+asset,async()=>{const B=root.BABYLON,F=root.VoidCharacterFit,p=data.bind.parts[style],body=data.bind.bodies[asset];if(!F||!p||!body)throw Error('no fit data');
   const f=F.headFit(p.headDims,body.headDims);if(f.mismatch>F.FIT_LIMIT)throw Error('hairstyle does not fit this head');
-  const c=await root.VoidAssets.loadContainer({src:'assets/models/parts/hair-'+style+'.glb'},scene,null,'npclook-hair:'+style),m=c.meshes.find(x=>x.name==='hair-'+style&&x.getTotalVertices()>0);if(!m)throw Error('hair part has no mesh');
+  const c=await root.VoidAssets.loadContainer({src:'assets/models/parts/hair-'+style+'.glb'},scene,null,'npclook-hair:'+style);
+  return fittedTemplate(c,out=>{const m=c.meshes.find(x=>x.name==='hair-'+style&&x.getTotalVertices()>0);if(!m)throw Error('hair part has no mesh');
   const r=F.refit({positions:Array.from(m.getVerticesData(B.VertexBuffer.PositionKind)),normals:Array.from(m.getVerticesData(B.VertexBuffer.NormalKind)),joints:Array.from(m.getVerticesData(B.VertexBuffer.MatricesIndicesKind)),weights:Array.from(m.getVerticesData(B.VertexBuffer.MatricesWeightsKind))},p.ibm,body.ibm,f.scale);
-  const t=m.clone('npc-look-hair:'+asset+':'+style,null);t.makeGeometryUnique();t.setVerticesData(B.VertexBuffer.PositionKind,Float32Array.from(r.positions),false);t.setVerticesData(B.VertexBuffer.NormalKind,Float32Array.from(r.normals),false);t.setEnabled(false);t.isPickable=false;
-  return {meshes:[t],dispose(){t.dispose();c.dispose();}};});}
+  const t=m.clone('npc-look-hair:'+asset+':'+style,null);if(!t)throw Error('NPC hair clone failed');out.push(t);t.makeGeometryUnique();t.setVerticesData(B.VertexBuffer.PositionKind,Float32Array.from(r.positions),false);t.setVerticesData(B.VertexBuffer.NormalKind,Float32Array.from(r.normals),false);t.setEnabled(false);t.isPickable=false;
+  });});}
  /* Puts the look's pieces on a figure (after its colours and parts). A newer look on the same figure cancels this one. */
  async function addPieces(node,asset,look,st,scene,strict=false){
   const current=()=>node.metadata?.npcLookState===st&&!node.isDisposed()&&scene.isDisposed!==true;

@@ -1,13 +1,14 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs');
 const source=fs.readFileSync(require.resolve('../void-runner/npc-looks.js'),'utf8');
 function deferred(){let resolve,reject;const promise=new Promise((a,b)=>{resolve=a;reject=b;});return {promise,resolve,reject};}
-function fixture({gate=deferred(),asset='fit-model',empty=false}={}){
+function fixture({gate=deferred(),asset='fit-model',empty=false,hair=false}={}){
  let loads=0,clones=0,added=0;
  const scene={uid:'isolated',isDisposed:false,onDisposeObservable:{addOnce(){}}};
  const piece=()=>({name:'visor',setEnabled(){},dispose(){}});
  const mesh={name:'visor',getTotalVertices:()=>3,clone(){clones++;return {...piece(),clone(){added++;return piece();}};}};
  const root={BABYLON:{},VoidCharacterAppearance:{CATALOG:{looks:{one:{model:asset,base:'female'}}}},VoidAssets:{async loadContainer(def,s){assert.equal(s,scene);loads++;return gate.promise;}}};
- const fit={bodies:{[asset]:{}},reference:{female:asset}},bind={bodies:{}};
+ const fit={bodies:{[asset]:{}},reference:{female:asset}},bind=hair?{bodies:{[asset]:{headDims:[]}},parts:{short01:{headDims:[]}}}:{bodies:{}};
+ if(hair)root.VoidCharacterFit={FIT_LIMIT:1,headFit:()=>({mismatch:0})};
  const fetch=async url=>({ok:true,json:async()=>String(url).includes('gear-fit')?fit:bind});
  const module={exports:{}};
  new Function('globalThis','module','fetch','document','URL',source)(root,module,fetch,{baseURI:'https://example.invalid/'},URL);
@@ -42,4 +43,32 @@ test('strict NPC look readiness rejects wrong scene and handles synchronous no-p
  const f=fixture();assert.equal(await f.api.applyLookReady(f.node,f.asset,f.look,{scene:{isDisposed:false}}),false);
  assert.equal(await f.api.applyLookReady(f.node,f.asset,{id:'plain'}),true);assert.equal(f.node.metadata.npcLook,'plain');
  assert.equal(await f.api.applyLookReady(f.node,f.asset,null),true);assert.equal(f.node.metadata.npcLook,null);assert.deepEqual(f.counts(),[0,0,0]);
+});
+
+test('failed gear fit disposes every allocated template and the owned container before rejecting',async()=>{
+ for(const cleanupFails of [false,true]){
+  const f=fixture(),disposed=[];
+  f.container.meshes=[
+   {name:'first',getTotalVertices:()=>3,clone:()=>({setEnabled(){},dispose(){disposed.push('first');if(cleanupFails)throw Error('dispose failure');}})},
+   {name:'second',getTotalVertices:()=>3,clone:()=>({setEnabled(){throw Error('fit failure');},dispose(){disposed.push('second');}})}
+  ];
+  f.container.dispose=()=>disposed.push('container');
+  const p=f.api.applyLookReady(f.node,f.asset,f.look);
+  f.gate.resolve(f.container);
+  await assert.rejects(p,cleanupFails?/fit failure; NPC template cleanup failed/:/fit failure/);
+  assert.deepEqual(disposed,['first','second','container']);
+  assert.equal(f.node.metadata.npcLookState.pieces,undefined);
+ }
+});
+test('empty gear template releases its owned container and cannot report readiness',async()=>{
+ const f=fixture({empty:true});let disposed=0;f.container.dispose=()=>disposed++;
+ const p=f.api.applyLookReady(f.node,f.asset,f.look);f.gate.resolve(f.container);
+ await assert.rejects(p,/no mesh/);assert.equal(disposed,1);
+ assert.equal(f.node.metadata.npcLookState.pieces,undefined);
+});
+test('missing hairstyle geometry releases the imported container before rejecting',async()=>{
+ const f=fixture({hair:true,empty:true});let disposed=0;f.container.dispose=()=>disposed++;
+ const p=f.api.applyLookReady(f.node,f.asset,{id:'hair',hair:'short01'});
+ f.gate.resolve(f.container);await assert.rejects(p,/hair part has no mesh/);assert.equal(disposed,1);
+ assert.equal(f.node.metadata.npcLookState.pieces,undefined);
 });
