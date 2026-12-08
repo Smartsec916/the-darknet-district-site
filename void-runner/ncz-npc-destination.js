@@ -704,6 +704,40 @@
   }
   return Object.freeze({makeScene,confirmDisposed});
  }
- const api={createDestinationMount,createIsolatedSceneFactory};
+
+ // Compose the isolated factory and reserved mount with the exact mounted
+ // source driver. No caller-selected scope, model, node or scan evidence.
+ // Still opt-in: the gameplay scheduler must own and tick this controller.
+ function createReservedDestinationController({sourceDriver,ledger,ownerScopeCurrent,Q,buildGate,B,engine,quality,assets,looks,groundY,blocked,confirmGateDisposed,confirmAssetDisposed,confirmRetirement}={}){
+  if(!['reservedDestinationScope','destinationScopeCurrent','resolveDestinationPreparation','reservedEvidence'].every(k=>typeof sourceDriver?.[k]==='function')||
+     typeof ledger?.read!=='function'||typeof ledger.reserveDestination!=='function'||
+     typeof ownerScopeCurrent!=='function')throw new TypeError('Missing trusted destination controller dependencies');
+  const current=s=>sourceDriver.destinationScopeCurrent(s)===true;
+  const factory=createIsolatedSceneFactory({B,engine,quality,assets,looks,Q,groundY,confirmGateDisposed,confirmAssetDisposed,
+   authorizeActivation:request=>current(request.scope)&&request.actor===request.scope.actor&&
+    sourceDriver.resolveDestinationPreparation(request.scope)?.clip===request.pose.clip&&current(request.scope)});
+  const mount=createDestinationMount({Q,buildGate,makeScene:factory.makeScene,confirmDisposed:factory.confirmDisposed,blocked,confirmRetirement,
+   isCurrent:current,resolvePreparation:s=>sourceDriver.resolveDestinationPreparation(s),
+   reserveDestination:s=>current(s)?ledger.reserveDestination(s):null,
+   consumeSourceEvidence:(s,p)=>current(s)&&sourceDriver.reservedEvidence()===p&&current(s)?p:null,
+   isOwnerCurrent:o=>ledger.read(o.account,o.actor)===o&&ownerScopeCurrent(o)===true&&ledger.read(o.account,o.actor)===o});
+  let preparing=false;
+  async function prepareReserved(){
+   if(preparing)return null;
+   preparing=true;
+   let handle=null,ready=false;
+   try{
+    const scope=sourceDriver.reservedDestinationScope();
+    if(!scope||!current(scope))return null;
+    handle=mount.open(scope);
+    if(!handle||!await handle.prepareAndAttach()||!current(scope)||!handle.observe())return null;
+    ready=true;return handle;
+   }catch{return null;}finally{
+    try{if(handle&&!ready)handle.close();}catch{}finally{preparing=false;}
+   }
+  }
+  return Object.freeze({prepareReserved,recoverQuarantine:()=>!preparing&&mount.recoverQuarantine()});
+ }
+ const api={createDestinationMount,createIsolatedSceneFactory,createReservedDestinationController};
  if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.VoidNpcDestination=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
