@@ -19,7 +19,7 @@
  /* STOPS ALONG THE LINE (the owner, 8 Dec 2026: "At each stop the player stays on the train"). DWELL: seconds the train waits at a stop between the end of the
     line, doors open, the arrival call and an EXIT AT <STOP> prompt (E); then the departure call and on to the next stop. Tune here. At the end of the line
     (Low Quay going west, High Quay rail security going east) the player still steps off on arrival, as before. */
- const DWELL=20;
+ const DWELL=30;
  /* Where a leg of the journey is, t seconds after its departure call. 'departing': doors closing, the train still; 'moving' / 'approaching' (the approach call
     is due); then 'end' when this is the end of the line (step off), otherwise 'stopped' at the platform for DWELL and 'onward' when it is time to leave. */
  function phase(t,last){
