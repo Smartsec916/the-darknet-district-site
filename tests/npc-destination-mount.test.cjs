@@ -918,7 +918,7 @@ test('native Babylon authorized isolated playback resumes real paused tracks and
  }finally{resources?.dispose();sourceScene.dispose();engine.dispose();}
 });
 
-function preparedMountFixture({authorize=()=>true,reserve=true}={}){
+function preparedMountFixture({authorize=()=>true,reserve=true,resolvePreparation,onLoad,onLook}={}){
  const Q={valid:q=>['oldtown','avenue'].includes(q),lane:k=>k==='north:foot-w'?{kind:'foot',gate:'north',mid:[52.8,-23],doors:{hi:{id:'exit',x:53.8,z:-23}}}:null,
   gate:()=>({id:'north',axis:'x',ends:{lo:{quarter:'oldtown'},hi:{quarter:'avenue'}}}),
   endOf:(g,q)=>Object.keys(g.ends).find(k=>g.ends[k].quarter===q),beyond:(g,q)=>g.ends[q==='oldtown'?'hi':'lo'],yawInto:()=>0,
@@ -926,13 +926,13 @@ function preparedMountFixture({authorize=()=>true,reserve=true}={}){
  const track={masterFrame:0,paused:false},group={name:'monk-destination-idle',from:0,to:12,isPlaying:false,isStarted:false,animatables:[track],
   start(){this.isStarted=true;this.isPlaying=true;track.paused=false;},goToFrame(frame){track.masterFrame=frame;},
   pause(){this.isPlaying=false;track.paused=true;},restart(){this.isPlaying=true;track.paused=false;},stop(){this.isPlaying=false;this.isStarted=false;}};
- const assets={keepTrim(){},loadContainer(def,scene){return {scene,dispose(){},instantiateModelsToScene(){return {rootNodes:[{getScene:()=>scene}],animationGroups:[group],skeletons:[],dispose(){}};}};}};
- const looks={lookFor:()=>({}),applyLookReady:async()=>true,reset(){},async disposeSceneTemplates(){}};
+ const assets={keepTrim(){},async loadContainer(def,scene,task,id){await onLoad?.(def,id);return {scene,dispose(){},instantiateModelsToScene(){return {rootNodes:[{getScene:()=>scene}],animationGroups:[group],skeletons:[],dispose(){}};}};}};
+ const looks={lookFor:()=>({}),applyLookReady:async()=>{await onLook?.();return true;},reset(){},async disposeSceneTemplates(){}};
  let active=true,resources,people,approved=0;
  const f=isolatedSceneFixture({assets,looks,Q,groundY:()=>.18,authorizeActivation:request=>{approved++;return authorize(request);},confirmGateDisposed:()=>true});
  const scope={...f.scope,account:'pilot',session:{},generation:1,leg:0,link:'north-link',lane:'north:foot-w',from:'oldtown',to:'avenue',sourceIdentity:{},sourceController:{},sourceLease:{}};
  const ledger=createOwnershipLedger(),owner=ledger.register({account:scope.account,session:scope.session,actor:scope.actor,generation:1,leg:0,quarter:scope.from,identity:scope.sourceIdentity,controller:scope.sourceController});
- const mount=createDestinationMount({Q,makeScene:s=>(resources=f.factory.makeScene(s)),isCurrent:()=>active,
+ const mount=createDestinationMount({Q,makeScene:s=>(resources=f.factory.makeScene(s)),isCurrent:()=>active,resolvePreparation,
   reserveDestination:reserve?ledger.reserveDestination:undefined,confirmDisposed:f.factory.confirmDisposed,
   buildGate:o=>{people=o.actorPeople();return {quarter:o.quarter,dispose(){},tick(){},actorPosition(id){const node=people.get(id)?.node;return node?{x:node.position.x,z:node.position.z,quarter:o.quarter,identity:node}:null;}};}});
  const m=mount.open(scope);assert.ok(m);
@@ -975,4 +975,59 @@ test('prepared mount reentrant close during authorization cannot publish or free
  let p;p=preparedMountFixture({authorize:()=>{assert.equal(p.m.close(),false);return true;}});const a=await p.prepare();
  assert.equal(p.m.attachPrepared(a),false);assert.equal(p.people.size,0);assert.equal(a.isEnabled(),false);
  assert.equal(p.ledger.reserveDestination(p.scope),null);await flushStyle();assert.equal(p.mount.recoverQuarantine(),true);
+});
+
+
+const chosenPreparation=()=>({actor:'monk',model:'elder',src:'elder.glb',clip:'idle'});
+test('trusted mount preparation selects exact assets and publishes only after authorized activation',async()=>{
+ let p,loads=0,resolutions=0;
+ p=preparedMountFixture({resolvePreparation:scope=>{
+  resolutions++;assert.equal(scope.actor,'monk');assert.ok(Object.isFrozen(scope));
+  assert.equal(p.people.size,0);return chosenPreparation();
+ },onLoad:(def,id)=>{loads++;assert.deepEqual(def,{src:'elder.glb'});assert.equal(id,'crowd:elder');},
+ authorize:request=>{assert.equal(p.people.size,0);assert.equal(request.pose.clip,'idle');assert.equal(request.node.isEnabled(),false);return true;}});
+ assert.equal(await p.m.prepareAndAttach(),true);
+ const a=p.m.observe().identity;
+ assert.equal(a.isEnabled(),true);assert.equal(p.people.size,1);assert.equal(p.approved(),1);
+ assert.equal(loads,1);assert.equal(resolutions,1);assert.equal(await p.m.prepareAndAttach(),false);
+ assert.equal(p.m.authorizeExit({}),false);assert.equal(p.ledger.read(p.scope.account,p.scope.actor),p.owner);
+ assert.equal(p.m.close(),false);await flushStyle();assert.equal(p.mount.recoverQuarantine(),true);
+});
+test('trusted mount preparation is opt-in and requires reservation before model resolution',async()=>{
+ let calls=0;
+ const p=preparedMountFixture(),q=preparedMountFixture({reserve:false,resolvePreparation:()=>{calls++;return chosenPreparation();}});
+ assert.equal(await p.m.prepareAndAttach(),false);assert.equal(await q.m.prepareAndAttach(),false);
+ assert.equal(calls,0);assert.equal(p.approved(),0);assert.equal(q.approved(),0);
+ p.m.close();q.m.close();
+});
+test('trusted mount preparation rejects foreign and incomplete descriptors without loading',async()=>{
+ for(const descriptor of [{...chosenPreparation(),actor:'foreign'},{...chosenPreparation(),clip:''},{...chosenPreparation(),src:' elder.glb'},Promise.resolve(chosenPreparation())]){
+  let loads=0;const p=preparedMountFixture({resolvePreparation:()=>descriptor,onLoad:()=>{loads++;}});
+  assert.equal(await p.m.prepareAndAttach(),false);assert.equal(loads,0);assert.equal(p.approved(),0);
+  assert.equal(p.people.size,0);assert.equal(p.f.sourceScene.isDisposed,false);
+  assert.equal(p.mount.recoverQuarantine(),false);
+ }
+});
+test('trusted mount preparation refuses duplicate attempts and holds reservation across pending import cancellation',async()=>{
+ let resume;const p=preparedMountFixture({resolvePreparation:chosenPreparation,onLoad:()=>new Promise(r=>{resume=r;})});
+ const pending=p.m.prepareAndAttach();assert.equal(typeof resume,'function');
+ assert.equal(await p.m.prepareAndAttach(),false);assert.equal(p.m.close(),false);
+ assert.equal(p.ledger.reserveDestination(p.scope),null);assert.equal(p.mount.recoverQuarantine(),false);
+ resume();assert.equal(await pending,false);assert.equal(p.approved(),0);assert.equal(p.people.size,0);
+ assert.equal(p.mount.recoverQuarantine(),true);assert.equal(p.f.sourceScene.isDisposed,false);
+});
+test('trusted mount preparation rejects scope invalidation during appearance loading',async()=>{
+ let resume;const p=preparedMountFixture({resolvePreparation:chosenPreparation,onLook:()=>new Promise(r=>{resume=r;})});
+ const pending=p.m.prepareAndAttach();await flushStyle();assert.equal(typeof resume,'function');
+ p.invalidate();resume();assert.equal(await pending,false);assert.equal(p.approved(),0);
+ assert.equal(p.people.size,0);await flushStyle();assert.equal(p.mount.recoverQuarantine(),true);
+ assert.equal(p.f.sourceScene.isDisposed,false);
+});
+test('trusted mount preparation cannot bypass resolver via legacy attachment and denied activation stays reserved',async()=>{
+ const p=preparedMountFixture({resolvePreparation:chosenPreparation}),a=await p.prepare();
+ assert.equal(p.m.attachPrepared(a),false);assert.equal(p.m.attach(a),false);assert.equal(p.approved(),0);
+ p.m.close();await flushStyle();assert.equal(p.mount.recoverQuarantine(),true);
+ const q=preparedMountFixture({resolvePreparation:chosenPreparation,authorize:()=>false});
+ assert.equal(await q.m.prepareAndAttach(),false);assert.equal(q.approved(),1);assert.equal(q.people.size,0);
+ await flushStyle();assert.equal(q.mount.recoverQuarantine(),true);assert.equal(q.f.sourceScene.isDisposed,false);
 });

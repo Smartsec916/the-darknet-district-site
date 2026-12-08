@@ -2,7 +2,7 @@
    Owns local gate solids, one actor registry and scoped source-proof admission. */
 (function(root){
  'use strict';
- function createDestinationMount({Q,buildGate,makeScene,isCurrent,isOwnerCurrent,blocked,consumeSourceEvidence,reserveDestination,confirmDisposed,confirmRetirement}){
+ function createDestinationMount({Q,buildGate,makeScene,isCurrent,isOwnerCurrent,blocked,consumeSourceEvidence,reserveDestination,confirmDisposed,confirmRetirement,resolvePreparation}){
   if(!Q||typeof buildGate!=='function'||typeof makeScene!=='function'||typeof isCurrent!=='function')throw new TypeError('Missing destination mount dependencies');
   let slot=null;const usedSourceProofs=new WeakSet();
   const object=v=>!!v&&typeof v==='object';
@@ -85,7 +85,7 @@
     const exit=lane.doors?.[end],axis=layout.axis,sign=end==='lo'?-1:1;
     const goal=exit&&{x:exit.x+(axis==='x'?sign*1.1:0),z:exit.z+(axis==='z'?sign*1.1:0)};
     const eps=.0001,near=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z)<=eps;
-    let attaching=false,movement=null,invalidMotion=false,stepping=false,authorized=false,authorizationAttempted=false,authorizing=false;
+    let attaching=false,preparing=false,preparationAttempted=false,movement=null,invalidMotion=false,stepping=false,authorized=false,authorizationAttempted=false,authorizing=false;
     let observing=false;
     function observe(){
      if(observing)return null;
@@ -262,11 +262,10 @@
       return Object.freeze({people,retireSource,restoreSource,cancel,finalize});
      }catch{return null;}finally{preparingRetirement=false;}
     }
-    const handle=Object.freeze({
-     // Real isolated resources must activate through the same reserved mount.
-     // The legacy attach path remains available to older trusted test adapters.
-     attachPrepared(node){
-      if(attaching||rec.node||!rec.releaseReservation||
+    // Private attachment path: only the opted-in preparation transaction may
+    // publish a node when a trusted model resolver is configured.
+    function attachPrepared(node){
+      if(preparing||attaching||rec.node||!rec.releaseReservation||
        typeof resources.preparedActor!=='function'||typeof resources.activateActor!=='function')return false;
       attaching=true;
       let attempted=false;
@@ -289,9 +288,42 @@
        movement={last:p,arrived:false};
        return true;
       }catch{if(attempted)close(rec);return false;}finally{attaching=false;}
-     },
+    }
+    // The scheduler supplies only the trusted resolver at construction. It
+    // cannot pass caller-selected assets, arbitrary coordinates, or receipts.
+    // Keep the reservation and revalidate the exact source scope after each
+    // async import; any unsuccessful attempt closes/quarantines the mount.
+    async function prepareAndAttach(){
+     if(preparing||attaching||preparationAttempted||rec.node||!rec.releaseReservation||
+        typeof resolvePreparation!=='function'||
+        !['stageAsset','materializeActor','positionActor','styleActor','stagePose','preparedActor','activateActor'].every(k=>typeof resources[k]==='function'))return false;
+     preparing=true;preparationAttempted=true;
+     let attached=false;
+     const current=()=>live(rec)&&!rec.node&&!rec.closed;
+     try{
+      if(!current())return false;
+      const chosen=resolvePreparation(scope);
+      const actor=chosen?.actor,model=chosen?.model,src=chosen?.src,clip=chosen?.clip;
+      if(actor!==scope.actor||![model,src,clip].every(v=>typeof v==='string'&&v.trim()&&v===v.trim())||!current())return false;
+      if(!await resources.stageAsset(src,'crowd:'+model)||!current())return false;
+      const node=resources.materializeActor(actor,model);
+      if(!node||!current()||!resources.positionActor(node)||!current())return false;
+      if(await resources.styleActor(node)!==true||!current())return false;
+      if(!resources.stagePose(node,clip)||!current())return false;
+      preparing=false;
+      attached=attachPrepared(node);
+      return attached;
+     }catch{return false;}finally{
+      preparing=false;
+      if(!attached)close(rec);
+     }
+    }
+    const handle=Object.freeze({
+     prepareAndAttach,
+     // Legacy trusted adapters without a resolver retain their existing API.
+     attachPrepared:node=>typeof resolvePreparation!=='function'&&attachPrepared(node),
      attach(node){
-      if(attaching||rec.node||typeof resources.activateActor==='function'||typeof resources.preparedActor==='function')return false;
+      if(preparing||attaching||rec.node||typeof resolvePreparation==='function'||typeof resources.activateActor==='function'||typeof resources.preparedActor==='function')return false;
       attaching=true;
       try{
        if(!live(rec)||!usable(node))return false;
