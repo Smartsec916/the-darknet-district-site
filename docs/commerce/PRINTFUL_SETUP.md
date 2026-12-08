@@ -36,3 +36,9 @@ The owner authorized the price adjustment and deployment. Published the same ret
 The estimate uses current production costs of $27.32/$29.32/$31.32, a $0.40 seasonal US order surcharge, a domestic-card fee assumption of 2.9% plus $0.30, and payment processing on up to $12.49 shipping when shipping collected equals provider shipping cost. Under those assumptions a single-shirt order contributes approximately $1.28/$1.27/$1.26 before any additional merchant tax, payment method or tax-service fees. More expensive shipping, merchant production tax, discounts, refunds, or different payment fees change the outcome. These are estimated contributions, not a guaranteed net profit per order.
 
 The current website renders prices directly from Shopify, so publishing the catalog changes made the price release live without a Pages or backend rollout. Direct Stripe checkout remains gated while payment credentials, tax configuration and private digital delivery are incomplete. Shopify remains required for existing public checkout and BLACKBOOK delivery. The broader draft PR is separate from the live price update.
+
+## Full-switch preparation after BLACKBOOK removal
+
+The owner requested the full merchandise switch. Stripe is not yet configured: the owner confirmed they need to create a Stripe account. No Stripe keys are present in the Render service names-only audit. The public checkout remains Shopify until the merchant account, test/live credentials, signed webhooks and provider acceptance tests are complete.
+
+Merged current main into the staged migration, retained the Apps page removal in both HTML copies, and explicitly disabled BLACKBOOK in the replacement catalog. Historical download code and records are retained. Seventeen commerce unit tests, four storefront tests, and the direct desktop/mobile browser cart and admin checks passed using fixtures. These are local checks, not a Stripe sandbox payment or a verified Printful order.

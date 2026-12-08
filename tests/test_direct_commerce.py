@@ -48,6 +48,7 @@ class CommerceTest(unittest.TestCase):
                                   'COMMERCE_STRIPE_WEBHOOK_SECRET':'whsec_fixture','COMMERCE_PRIVATE_BUCKET':'fixture'})
         self.items = {p['id']:copy.deepcopy(p) for p in shop.SEED}
         for p in self.items.values():
+            p['enabled'] = True  # Explicit fixture opt-in for deferred digital sales.
             if p['kind'] == 'digital':
                 p['object'] = 'commerce-downloads/admin.apk'
             else:
@@ -127,6 +128,10 @@ class CommerceTest(unittest.TestCase):
             for v in p['variants']:
                 item = dict(self.item(p),variant=v['id'])
                 self.assertEqual(shop.lines_for([item],self.items)[0]['price'],v['price'])
+
+    def test_blackbook_is_preserved_but_not_listed_for_sale(self):
+        self.assertFalse(shop.SEED[-1]['enabled'])
+        self.assertEqual(shop.SEED[-1]['id'], 'admin-blackbook')
 
     def test_reject_prices_forged_variants_quantities_and_duplicates(self):
         original = self.item(self.product)

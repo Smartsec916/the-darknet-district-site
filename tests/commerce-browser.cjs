@@ -25,7 +25,7 @@ const publicSite = 'https://thedarknetdistrict.com';
             const endpoint = u.pathname.split('/').pop();
             if (route.request().method()==='OPTIONS') return route.fulfill({status:204,headers:{'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'*','Access-Control-Allow-Methods':'GET,POST,OPTIONS'}});
             if (endpoint==='products') edits.push(route.request().postDataJSON());
-            const body = endpoint==='admin' ? {products:catalog,orders:[]} : endpoint==='products' ? {product:edits.at(-1)} : endpoint==='catalog' ? {products:catalog,countries:['US'],mode:'test'} :
+            const body = endpoint==='admin' ? {products:catalog,orders:[]} : endpoint==='products' ? {product:edits.at(-1)} : endpoint==='catalog' ? {products:catalog.filter(p=>p.enabled!==false),countries:['US'],mode:'test'} :
               endpoint==='quote' ? {shipping:{name:'Standard',price:499,minDays:3,maxDays:7}} :
               endpoint==='orders' ? {orders:[]} : {error:'Provider calls disabled in browser test'};
             return route.fulfill({json:body,status:body.error?400:200,headers:{'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'*'}});
@@ -44,7 +44,10 @@ const publicSite = 'https://thedarknetdistrict.com';
       const run = direct?'after':'before';
       for (const pageId of ['apparel','apps']) {
         await page.goto(publicSite+'/store-'+pageId+'.html'+(direct?'?commerce=direct':''),{waitUntil:'domcontentloaded',timeout:60000});
-        if (direct) await page.getByRole('button',{name:'Add to cart',exact:true}).first().waitFor();
+        if (pageId==='apps') {
+          assert.equal(await page.locator('#blackbook, #blackbook-buy').count(),0);
+          assert.equal(await page.getByRole('button',{name:'Add to cart'}).count(),0);
+        } else if (direct) await page.getByRole('button',{name:'Add to cart',exact:true}).first().waitFor();
         else {
           const frame = page.frameLocator(pageId==='apps'?'#blackbook-buy iframe':'.product-cell iframe').first();
           await frame.locator('button').first().waitFor({timeout:45000});
@@ -61,19 +64,15 @@ const publicSite = 'https://thedarknetdistrict.com';
           await page.getByRole('button',{name:'Add to cart'}).first().click();
           await page.locator('dialog input[type=number]').fill('2');
           await page.locator('dialog input[type=number]').dispatchEvent('change');
-          await page.getByRole('button',{name:'Close',exact:true}).click();
-        }
-        if (direct && pageId==='apps') {
-          await page.getByRole('button',{name:'Add to cart'}).click();
-          assert.equal(await page.locator('dialog input[type=number]').count(),2);
           for(const [name,value] of Object.entries({name:'Test Buyer',address1:'1 Test St',city:'Sacramento',state_code:'CA',zip:'95814'}))
             await page.locator('input[name="'+name+'"]').fill(value);
           await page.getByRole('button',{name:'Review shipping'}).click();
           await page.getByText(/Standard · \$4.99/).waitFor();
-          await page.screenshot({path:path.join(output,'mixed-cart-'+size+'.png'),animations:'disabled'});
           await page.getByRole('button',{name:'Remove',exact:true}).first().click();
-          assert.equal(await page.getByRole('button',{name:'Review shipping'}).count(),0);
+          assert.equal(await page.locator('dialog input[type=number]').count(),0);
+          await page.getByRole('button',{name:'Close',exact:true}).click();
         }
+
       }
       if(direct) {
         await page.goto(publicSite+'/admin/merchandise.html');
