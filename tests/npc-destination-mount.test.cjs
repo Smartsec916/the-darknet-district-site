@@ -537,7 +537,9 @@ test('native Babylon stages an existing rigged NPC GLB in the isolated scene and
   const idle=actor.metadata.animationGroups.find(g=>g.name==='idle'||g.name==='monk-destination-idle');
   assert.ok(idle,'Expected exact embedded idle clip');
   assert.deepEqual(resources.stagePose(actor,'idle'),{clip:'idle',from:idle.from,to:idle.to});
-  assert.equal(idle.isPlaying,false);assert.equal(actor.isEnabled(),false);
+  assert.equal(idle.isPlaying,false);assert.equal(idle.isStarted,true);
+  assert.ok(idle.animatables.length>0);assert.ok(idle.animatables.every(a=>a.paused===true&&Number.isFinite(a.masterFrame)));
+  assert.equal(actor.isEnabled(),false);
   assert.equal(resources.dispose(),true);assert.equal(container.meshes.length,0);
   assert.equal(actor.isDisposed(),true);
   assert.equal(resources.scene.isDisposed,true);assert.equal(sourceScene.isDisposed,false);assert.equal(sourceNode.isDisposed(),false);
@@ -621,11 +623,12 @@ test('appearance readiness refusal closes the disabled isolated destination with
 
 function poseFixture({duplicate=false,missing=false,onStart=()=>{},onPause=()=>{},stopFails=()=>false}={}){
  const events=[];
- const group={name:missing?'monk-destination-walk':'monk-destination-idle',from:2,to:24,isPlaying:false,
-  start(loop,speed,from,to){events.push(['start',loop,speed,from,to]);this.isPlaying=true;onStart();},
-  goToFrame(frame){events.push(['frame',frame]);},
-  pause(){events.push('pause');this.isPlaying=false;onPause(this);},
-  stop(){events.push('stop');if(stopFails())return false;this.isPlaying=false;}};
+ const track={masterFrame:2,paused:false};
+ const group={name:missing?'monk-destination-walk':'monk-destination-idle',from:2,to:24,isPlaying:false,isStarted:false,animatables:[track],
+  start(loop,speed,from,to){events.push(['start',loop,speed,from,to]);this.isStarted=true;this.isPlaying=true;track.paused=false;onStart();},
+  goToFrame(frame){events.push(['frame',frame]);track.masterFrame=frame;},
+  pause(){events.push('pause');this.isPlaying=false;track.paused=true;onPause(this);},
+  stop(){events.push('stop');if(stopFails())return false;this.isPlaying=false;this.isStarted=false;}};
  const groups=duplicate?[group,{...group,name:'idle'}]:[group];
  const assets={keepTrim(){},loadContainer(def,scene){return {scene,dispose(){events.push('container');},instantiateModelsToScene(){return {
   rootNodes:[{getScene:()=>scene}],animationGroups:groups,skeletons:[],dispose(){events.push('instance');}};}};}};
@@ -684,7 +687,10 @@ function completePreparationFixture({groundY=()=>.18,ready=async()=>true}={}){
  const gate={id:'north',ends:{lo:{quarter:'oldtown'},hi:{quarter:'avenue'}}};
  const Q={valid:q=>['oldtown','avenue'].includes(q),lane:k=>k==='north:foot-w'?{kind:'foot',gate:'north',mid:[52.8,-23]}:null,
   gate:()=>gate,endOf:(g,q)=>Object.keys(g.ends).find(k=>g.ends[k].quarter===q),beyond:(g,q)=>g.ends[q==='oldtown'?'hi':'lo'],yawInto:()=>0};
- const group={name:'monk-destination-idle',from:0,to:12,isPlaying:false,start(){this.isPlaying=true;},goToFrame(){},pause(){this.isPlaying=false;},stop(){this.isPlaying=false;}};
+ const track={masterFrame:0,paused:false};
+ const group={name:'monk-destination-idle',from:0,to:12,isPlaying:false,isStarted:false,animatables:[track],
+  start(){this.isStarted=true;this.isPlaying=true;track.paused=false;},goToFrame(frame){track.masterFrame=frame;},
+  pause(){this.isPlaying=false;track.paused=true;},stop(){this.isPlaying=false;this.isStarted=false;}};
  const assets={keepTrim(){},loadContainer(def,scene){return {scene,dispose(){},instantiateModelsToScene(){return {rootNodes:[{getScene:()=>scene}],animationGroups:[group],skeletons:[],dispose(){}};}};}};
  const looks={lookFor:()=>({id:'authored'}),applyLookReady:ready,reset(){},async disposeSceneTemplates(){}};
  const f=isolatedSceneFixture({assets,looks,Q,groundY,route:{lane:'north:foot-w',from:'oldtown',to:'avenue'}}),r=f.factory.makeScene(f.scope);
@@ -731,4 +737,31 @@ test('reentrant close during readiness inspection cannot acknowledge a prepared 
  assert.ok(r.positionActor(a));assert.equal(await r.styleActor(a),true);assert.ok(r.stagePose(a,'idle'));
  a.getScene=()=>{assert.equal(r.dispose(),false);return r.scene;};
  assert.equal(r.preparedActor(a),null);await flushStyle();assert.equal(r.scene.isDisposed,true);
+});
+
+test('destination readiness rejects stopped, moved, renamed, resumed or replaced paused animation tracks',async()=>{
+ for(const change of ['stopped','frame','renamed','resumed','replaced','empty']){
+  const {f,r,group,actor}=completePreparationFixture(),a=await actor();
+  assert.ok(r.positionActor(a));assert.equal(await r.styleActor(a),true);
+  assert.ok(r.stagePose(a,'idle'));assert.ok(r.preparedActor(a));
+  if(change==='stopped')group.stop();
+  if(change==='frame')group.animatables[0].masterFrame=6;
+  if(change==='renamed')group.name='monk-destination-walk';
+  if(change==='resumed')group.animatables[0].paused=false;
+  if(change==='replaced')group.animatables=[{...group.animatables[0]}];
+  if(change==='empty')group.animatables=[];
+  assert.equal(r.preparedActor(a),null,change);
+  await flushStyle();assert.equal(r.scene.isDisposed,true);assert.equal(f.sourceScene.isDisposed,false);
+ }
+});
+test('staging refuses a stopped group or unpaused individual track even when group isPlaying is false',async()=>{
+ for(const change of ['stopped','unpaused','nonfinite']){
+  const {f,r,group,actor}=poseFixture({onPause:g=>{
+   if(change==='stopped')g.isStarted=false;
+   if(change==='unpaused')g.animatables[0].paused=false;
+   if(change==='nonfinite')g.animatables[0].masterFrame=NaN;
+  }}),a=await actor();
+  assert.equal(r.stagePose(a,'idle'),null,change);
+  assert.equal(r.scene.isDisposed,true);assert.equal(f.sourceScene.isDisposed,false);
+ }
 });

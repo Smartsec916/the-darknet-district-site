@@ -323,7 +323,7 @@
     // Stop the staged pose before destroying any cloned rig resources.
     if(rec.poseGroup){
      if(rec.poseGroup.stop()===false)return false;
-     rec.poseGroup=null;
+     rec.poseGroup=null;rec.poseState=null;
     }
     // Remove fitted copies before destroying their shared scene templates.
     if(rec.lookAttempted&&!rec.lookReset){
@@ -477,6 +477,21 @@
   // Prepare an exact embedded animation on the disabled isolated rig. A
   // trusted owner chooses the authored clip; no shared-animation imports,
   // random fallback, global crowd controller or gate activation occurs here.
+  // Babylon's isPlaying=false also describes a stopped group. Retain the
+  // exact live paused animatables and their staged frames, not merely the
+  // group's nominal frame range. Tracks can have different clamped frames.
+  function pausedPoseState(group){
+   if(group.isStarted!==true||group.isPlaying!==false||!Array.isArray(group.animatables)||
+      !group.animatables.length)return null;
+   const tracks=group.animatables.map(a=>({track:a,frame:a.masterFrame,paused:a.paused}));
+   if(tracks.some(a=>a.paused!==true||!Number.isFinite(a.frame)))return null;
+   return {name:group.name,tracks};
+  }
+  function samePausedPose(group,state){
+   const now=pausedPoseState(group);
+   return !!(state&&now&&now.name===state.name&&now.tracks.length===state.tracks.length&&
+    now.tracks.every((a,i)=>a.track===state.tracks[i].track&&a.frame===state.tracks[i].frame));
+  }
   function stagePose(rec,node,clip){
    if(rec.closeRequested||rec.loading||rec.materializing||rec.positioning||rec.styling||
       rec.animating||rec.inspecting||rec.poseAttempted||!node||node!==rec.actorNode||
@@ -492,7 +507,7 @@
     const exact=groups.filter(g=>g.name===clip||g.name===rec.scope.actor+'-destination-'+clip);
     if(exact.length!==1)throw Error('Missing or ambiguous embedded pose');
     const group=exact[0],from=group.from,to=group.to;
-    if(!Number.isFinite(from)||!Number.isFinite(to)||to<=from||
+    if(group.isStarted!==false||group.isPlaying!==false||!Number.isFinite(from)||!Number.isFinite(to)||to<=from||
        !['start','goToFrame','pause','stop'].every(k=>typeof group[k]==='function')||
        !intact())throw Error('Invalid embedded pose');
     // Retain the exact cloned group before invoking callbacks. A close
@@ -503,7 +518,9 @@
     group.goToFrame(from);
     if(!intact())throw Error('Destination closed during pose seek');
     group.pause();
-    if(!intact()||group.isPlaying!==false)throw Error('Unconfirmed paused pose');
+    const state=pausedPoseState(group);
+    if(!state||!intact())throw Error('Unconfirmed paused pose');
+    rec.poseState=state;
     rec.preparedPose=Object.freeze({clip,from,to});
     return rec.preparedPose;
    }catch{
@@ -526,7 +543,7 @@
       node.isDisposed?.()!==false||node.isEnabled?.(false)!==false||
       node.rotationQuaternion!=null||node.position.x!==p.x||node.position.y!==p.y||
       node.position.z!==p.z||node.rotation.y!==p.yaw||
-      !rec.instance.animationGroups.includes(g)||g.isPlaying!==false||
+      !rec.instance.animationGroups.includes(g)||!samePausedPose(g,rec.poseState)||
       g.from!==pose.from||g.to!==pose.to||rec.closeRequested)
      throw Error('Destination preparation no longer intact');
    return Object.freeze({actor:rec.scope.actor,node,position:p,pose});
@@ -540,7 +557,7 @@
  function makeScene(scope){
    if(!scope||typeof scope!=='object'||records.has(scope)||scope.sourceScene?.getEngine?.()!==engine||
       scope.sourceScene.isDisposed!==false)throw new Error('Invalid isolated scene source');
-   const rec={scope,scene:null,resources:null,closing:false,closeRequested:false,loading:false,assetAttempted:false,assetUnconfirmed:false,container:null,assetId:null,instance:null,instanceAttempted:false,materializing:false,actorNode:null,positioning:false,positionAttempted:false,styling:false,lookAttempted:false,lookReset:false,draining:false,drainDone:false,animating:false,poseAttempted:false,poseGroup:null,preparedPosition:null,lookReady:false,preparedPose:null,inspecting:false,verifying:false};records.set(scope,rec);
+   const rec={scope,scene:null,resources:null,closing:false,closeRequested:false,loading:false,assetAttempted:false,assetUnconfirmed:false,container:null,assetId:null,instance:null,instanceAttempted:false,materializing:false,actorNode:null,positioning:false,positionAttempted:false,styling:false,lookAttempted:false,lookReset:false,draining:false,drainDone:false,animating:false,poseAttempted:false,poseGroup:null,poseState:null,preparedPosition:null,lookReady:false,preparedPose:null,inspecting:false,verifying:false};records.set(scope,rec);
    try{
     // A virtual scene is not registered as the engine's active scene or
     // LastCreatedScene. Its nodes are owned exclusively by this reservation.
