@@ -97,3 +97,11 @@ The owner: "At each stop the player stays on the train ... If they do not [press
 - **Prompt:** a single hidden interaction in the carriage's `interactions` list (`rail-exit-at-stop`, action `quay-coastal-exit`, registered with `VoidInteractions.register`). While the train stands at a stop it is shown and kept at the player's position, so E works anywhere in the 25 m car without facing a door.
 - **Not changed:** the landing-pad shuttle (`quay-train` in `low-quay.js`), the platform clocks and departure boards, the voice clips and their text.
 - **Restrictions:** none added, widened or removed. Test: `tests/quay-rail-carriage.test.cjs` (three new tests). Checked in the game (local build, software rendering, clock sped up): eastbound from Low Quay the train stopped at Greenhouse with EXIT AT GREENHOUSE (also from the far end of the car), went on after the dwell, stopped at Solar Panel Area, E put the player on the Solar platform; Solar to High Quay ended in rail security; westbound from High Quay it stopped at Solar and Greenhouse and ended on the Low Quay platform. No page errors.
+
+## Landing-pad shuttle interior matches the coastal carriage (8 Dec 2026, the owner's request)
+
+The owner: the shuttle between Low Quay Space Port and Low Quay "has different graphics than the rest. Can you make it the same." Only the interior in `makeTrain` (`low-quay.js`) changed; the shuttle's outside, its route, timing, announcements and Kiko's rides are untouched.
+
+- Replaced the blue LED aisle, blue-fabric bucket seats, bright white ceiling panel and blue door seams with the coastal carriage's finishes: a dark iron deck, girder-steel wall lining and window pillars, long teal-grey upholstered benches along each wall on concrete plinths facing the aisle, angled steel luggage racks, a grab rail with drop handles each side, a slatted dark ceiling with two pale inlay lines and a dim cool lamp, sodium-amber strips under the benches, on the door seams and over the end doors.
+- The door screens and the route map keep their text (LOW QUAY ⇄ LOW QUAY LANDING) in the coastal departure board's colours.
+- Known, not changed (it is the same in the version before this change): during the ride, turning to look back towards the rear shows the track outside instead of the rear of the car.
