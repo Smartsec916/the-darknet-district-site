@@ -317,9 +317,14 @@
    rec.closeRequested=true;
    // A late model import may still allocate detached resources. Do not
    // acknowledge cleanup or destroy its scene until that import settles.
-   if(rec.loading||rec.materializing||rec.positioning||rec.styling||rec.draining)return false;
+   if(rec.loading||rec.materializing||rec.positioning||rec.styling||rec.animating||rec.draining)return false;
    rec.closing=true;
    try{
+    // Stop the staged pose before destroying any cloned rig resources.
+    if(rec.poseGroup){
+     if(rec.poseGroup.stop()===false)return false;
+     rec.poseGroup=null;
+    }
     // Remove fitted copies before destroying their shared scene templates.
     if(rec.lookAttempted&&!rec.lookReset){
      try{looks.reset(rec.actorNode);}catch{rec.assetUnconfirmed=true;}
@@ -408,7 +413,7 @@
   // The trusted scene owner supplies the canonical quarter map and floor query.
   // No arbitrary coordinates, door authorization or activation are accepted.
   function positionActor(rec,node){
-   if(!Q||typeof groundY!=='function'||rec.closeRequested||rec.positioning||
+   if(!Q||typeof groundY!=='function'||rec.closeRequested||rec.positioning||rec.animating||
       rec.positionAttempted||!node||node!==rec.actorNode)return null;
    const intact=()=>!rec.closeRequested&&rec.scene.isDisposed===false&&
     rec.scope.sourceScene.isDisposed===false&&node===rec.actorNode&&
@@ -441,7 +446,7 @@
   // Select the published appearance by the exact scoped NPC and staged
   // model. Readiness never enables an actor or authorizes a gate transfer.
   async function styleActor(rec,node){
-   if(rec.closeRequested||rec.styling||rec.lookAttempted||!node||node!==rec.actorNode||
+   if(rec.closeRequested||rec.styling||rec.animating||rec.lookAttempted||!node||node!==rec.actorNode||
       typeof looks?.lookFor!=='function'||typeof looks?.applyLookReady!=='function'||
       typeof looks?.reset!=='function'||typeof looks?.disposeSceneTemplates!=='function')return false;
    const intact=()=>!rec.closeRequested&&rec.scene.isDisposed===false&&
@@ -452,7 +457,7 @@
    try{
     if(!intact())throw Error('Invalid disabled destination actor');
     const model=rec.assetId.slice('crowd:'.length),look=looks.lookFor(model,rec.scope.actor);
-    if(!intact())return false;
+    if(!intact()){rec.closeRequested=true;return false;}
     const ready=await looks.applyLookReady(node,model,look,{scene:rec.scene});
     if(ready!==true||!intact()){
      rec.closeRequested=true;return false;
@@ -467,10 +472,48 @@
     if(rec.closeRequested)dispose(rec);
    }
   }
+  // Prepare an exact embedded animation on the disabled isolated rig. A
+  // trusted owner chooses the authored clip; no shared-animation imports,
+  // random fallback, global crowd controller or gate activation occurs here.
+  function stagePose(rec,node,clip){
+   if(rec.closeRequested||rec.loading||rec.materializing||rec.positioning||rec.styling||
+      rec.animating||rec.poseAttempted||!node||node!==rec.actorNode||
+      typeof clip!=='string'||!clip.trim()||clip.includes('/'))return null;
+   const intact=()=>!rec.closeRequested&&rec.scene.isDisposed===false&&
+    rec.scope.sourceScene.isDisposed===false&&node===rec.actorNode&&
+    node.getScene?.()===rec.scene&&node.parent===rec.resources.parent&&
+    node.isDisposed?.()===false&&node.isEnabled?.(false)===false;
+   rec.animating=true;rec.poseAttempted=true;
+   try{
+    if(!intact())throw Error('Invalid disabled destination actor');
+    const groups=rec.instance.animationGroups;
+    const exact=groups.filter(g=>g.name===clip||g.name===rec.scope.actor+'-destination-'+clip);
+    if(exact.length!==1)throw Error('Missing or ambiguous embedded pose');
+    const group=exact[0],from=group.from,to=group.to;
+    if(!Number.isFinite(from)||!Number.isFinite(to)||to<=from||
+       !['start','goToFrame','pause','stop'].every(k=>typeof group[k]==='function')||
+       !intact())throw Error('Invalid embedded pose');
+    // Retain the exact cloned group before invoking callbacks. A close
+    // during staging must stop it before destroying the instance.
+    rec.poseGroup=group;
+    group.start(false,1,from,to);
+    if(!intact())throw Error('Destination closed during pose start');
+    group.goToFrame(from);
+    if(!intact())throw Error('Destination closed during pose seek');
+    group.pause();
+    if(!intact()||group.isPlaying!==false)throw Error('Unconfirmed paused pose');
+    return Object.freeze({clip,from,to});
+   }catch{
+    rec.closeRequested=true;return null;
+   }finally{
+    rec.animating=false;
+    if(rec.closeRequested)dispose(rec);
+   }
+  }
   function makeScene(scope){
    if(!scope||typeof scope!=='object'||records.has(scope)||scope.sourceScene?.getEngine?.()!==engine||
       scope.sourceScene.isDisposed!==false)throw new Error('Invalid isolated scene source');
-   const rec={scope,scene:null,resources:null,closing:false,closeRequested:false,loading:false,assetAttempted:false,assetUnconfirmed:false,container:null,assetId:null,instance:null,instanceAttempted:false,materializing:false,actorNode:null,positioning:false,positionAttempted:false,styling:false,lookAttempted:false,lookReset:false,draining:false,drainDone:false,verifying:false};records.set(scope,rec);
+   const rec={scope,scene:null,resources:null,closing:false,closeRequested:false,loading:false,assetAttempted:false,assetUnconfirmed:false,container:null,assetId:null,instance:null,instanceAttempted:false,materializing:false,actorNode:null,positioning:false,positionAttempted:false,styling:false,lookAttempted:false,lookReset:false,draining:false,drainDone:false,animating:false,poseAttempted:false,poseGroup:null,verifying:false};records.set(scope,rec);
    try{
     // A virtual scene is not registered as the engine's active scene or
     // LastCreatedScene. Its nodes are owned exclusively by this reservation.
@@ -478,7 +521,7 @@
     if(rec.scene===scope.sourceScene||rec.scene.getEngine()!==engine||rec.scene.isDisposed!==false)throw new Error('Invalid isolated scene');
     const parent=new B.TransformNode('npc-destination-root',rec.scene);
     if(parent.getScene()!==rec.scene)throw new Error('Invalid isolated parent');
-    const resources=Object.freeze({B,scene:rec.scene,parent,quality,stageAsset:(src,id)=>stageAsset(rec,src,id),materializeActor:(actor,model)=>materializeActor(rec,actor,model),positionActor:node=>positionActor(rec,node),styleActor:node=>styleActor(rec,node),dispose:()=>dispose(rec)});
+    const resources=Object.freeze({B,scene:rec.scene,parent,quality,stageAsset:(src,id)=>stageAsset(rec,src,id),materializeActor:(actor,model)=>materializeActor(rec,actor,model),positionActor:node=>positionActor(rec,node),styleActor:node=>styleActor(rec,node),stagePose:(node,clip)=>stagePose(rec,node,clip),dispose:()=>dispose(rec)});
     rec.resources=resources;
     return resources;
    }catch(error){dispose(rec);throw error;}
@@ -486,7 +529,7 @@
   function confirmDisposed(context){
    try{
     const rec=context?.scope&&records.get(context.scope);
-    if(!rec||context.factoryStarted!==true||rec.closing||rec.loading||rec.materializing||rec.positioning||rec.styling||rec.draining||rec.instance||rec.container||rec.verifying||
+    if(!rec||context.factoryStarted!==true||rec.closing||rec.loading||rec.materializing||rec.positioning||rec.styling||rec.animating||rec.draining||rec.poseGroup||rec.instance||rec.container||rec.verifying||
        (context.resources&&context.resources!==rec.resources)||!sceneDisposed(rec))return false;
     rec.verifying=true;
     try{
@@ -497,7 +540,7 @@
      // A disposed scene alone cannot prove an external gate observer or
      // other controller resource was released. Require the trusted verifier.
      if(context.gate&&(typeof confirmGateDisposed!=='function'||confirmGateDisposed(context)!==true))return false;
-     return !rec.closing&&!rec.loading&&!rec.materializing&&!rec.positioning&&!rec.styling&&!rec.draining&&!rec.instance&&!rec.container&&sceneDisposed(rec);
+     return !rec.closing&&!rec.loading&&!rec.materializing&&!rec.positioning&&!rec.styling&&!rec.animating&&!rec.draining&&!rec.poseGroup&&!rec.instance&&!rec.container&&sceneDisposed(rec);
     }finally{rec.verifying=false;}
    }catch{return false;}
   }

@@ -534,6 +534,10 @@ test('native Babylon stages an existing rigged NPC GLB in the isolated scene and
   const p=resources.positionActor(actor),[x,z]=Q.lane(scope.lane).mid;
   assert.deepEqual(p,{x,y:.18,z,yaw:Q.yawInto('north','avenue'),quarter:'avenue'});
   assert.equal(actor.isEnabled(),false);assert.deepEqual([actor.position.x,actor.position.y,actor.position.z],[x,.18,z]);
+  const idle=actor.metadata.animationGroups.find(g=>g.name==='idle'||g.name==='monk-destination-idle');
+  assert.ok(idle,'Expected exact embedded idle clip');
+  assert.deepEqual(resources.stagePose(actor,'idle'),{clip:'idle',from:idle.from,to:idle.to});
+  assert.equal(idle.isPlaying,false);assert.equal(actor.isEnabled(),false);
   assert.equal(resources.dispose(),true);assert.equal(container.meshes.length,0);
   assert.equal(actor.isDisposed(),true);
   assert.equal(resources.scene.isDisposed,true);assert.equal(sourceScene.isDisposed,false);assert.equal(sourceNode.isDisposed(),false);
@@ -613,4 +617,65 @@ test('appearance readiness refusal closes the disabled isolated destination with
  await flushStyle();assert.equal(r.scene.isDisposed,true);
  assert.deepEqual(order,['look','apply','reset','instance','drain','container']);
  assert.equal(f.factory.confirmDisposed(context),true);
+});
+
+function poseFixture({duplicate=false,missing=false,onStart=()=>{},onPause=()=>{},stopFails=()=>false}={}){
+ const events=[];
+ const group={name:missing?'monk-destination-walk':'monk-destination-idle',from:2,to:24,isPlaying:false,
+  start(loop,speed,from,to){events.push(['start',loop,speed,from,to]);this.isPlaying=true;onStart();},
+  goToFrame(frame){events.push(['frame',frame]);},
+  pause(){events.push('pause');this.isPlaying=false;onPause(this);},
+  stop(){events.push('stop');if(stopFails())return false;this.isPlaying=false;}};
+ const groups=duplicate?[group,{...group,name:'idle'}]:[group];
+ const assets={keepTrim(){},loadContainer(def,scene){return {scene,dispose(){events.push('container');},instantiateModelsToScene(){return {
+  rootNodes:[{getScene:()=>scene}],animationGroups:groups,skeletons:[],dispose(){events.push('instance');}};}};}};
+ const f=isolatedSceneFixture({assets}),r=f.factory.makeScene(f.scope);
+ return {f,r,group,events,context:{scope:f.scope,resources:r,gate:null,factoryStarted:true},async actor(){
+  assert.ok(await r.stageAsset('elder.glb','crowd:elder'));
+  const node=r.materializeActor('monk','elder');events.length=0;return node;
+ }};
+}
+test('exact embedded destination pose is paused at its first frame without enabling the rig',async()=>{
+ const {f,r,group,events,actor}=poseFixture(),a=await actor();
+ assert.equal(r.stagePose({},'idle'),null);
+ assert.equal(r.stagePose(a,'other/idle'),null);
+ const pose=r.stagePose(a,'idle');
+ assert.deepEqual(pose,{clip:'idle',from:2,to:24});assert.ok(Object.isFrozen(pose));
+ assert.equal(a.isEnabled(),false);assert.equal(group.isPlaying,false);
+ assert.equal(r.stagePose(a,'idle'),null);
+ assert.deepEqual(events,[['start',false,1,2,24],['frame',2],'pause']);
+ assert.equal(r.dispose(),true);assert.deepEqual(events.slice(3),['stop','instance','container']);
+ assert.equal(f.sourceScene.isDisposed,false);
+});
+test('missing or ambiguous exact pose does not fall back to a different animation',async()=>{
+ for(const opts of [{missing:true},{duplicate:true}]){
+  const {f,r,events,actor,context}=poseFixture(opts),a=await actor();
+  assert.equal(r.stagePose(a,'idle'),null);assert.deepEqual(events,['instance','container']);
+  assert.equal(r.scene.isDisposed,true);assert.equal(f.factory.confirmDisposed(context),true);
+ }
+});
+test('reentrant disposal during pose start blocks admission and cleans up only after callback returns',async()=>{
+ let r;
+ const p=poseFixture({onStart:()=>{assert.equal(r.dispose(),false);assert.equal(r.scene.isDisposed,false);}});
+ r=p.r;const a=await p.actor();
+ assert.equal(r.stagePose(a,'idle'),null);
+ assert.deepEqual(p.events,[['start',false,1,2,24],'stop','instance','container']);
+ assert.equal(p.f.factory.confirmDisposed(p.context),true);assert.equal(p.f.sourceScene.isDisposed,false);
+});
+test('unconfirmed paused pose and failed stop cannot release an isolated instance early',async()=>{
+ let fail=false;
+ const p=poseFixture({onPause:g=>{g.isPlaying=true;fail=true;},stopFails:()=>fail}),a=await p.actor();
+ assert.equal(p.r.stagePose(a,'idle'),null);assert.equal(p.r.scene.isDisposed,false);
+ assert.equal(p.f.factory.confirmDisposed(p.context),false);
+ fail=false;assert.equal(p.r.dispose(),true);assert.equal(p.f.factory.confirmDisposed(p.context),true);
+ assert.deepEqual(p.events.slice(-3),['stop','instance','container']);
+});
+test('appearance selection that invalidates the source disposes the isolated resources',async()=>{
+ const order=[];let f;
+ const looks={lookFor(){f.sourceScene.isDisposed=true;return {};},applyLookReady(){throw Error('must not apply');},reset(){order.push('reset');},async disposeSceneTemplates(){order.push('drain');}};
+ const assets={keepTrim(){},loadContainer(def,scene){return {scene,dispose(){order.push('container');},instantiateModelsToScene(){return {rootNodes:[{getScene:()=>scene}],animationGroups:[],skeletons:[],dispose(){order.push('instance');}};}};}};
+ f=isolatedSceneFixture({assets,looks});const r=f.factory.makeScene(f.scope);
+ assert.ok(await r.stageAsset('elder.glb','crowd:elder'));const a=r.materializeActor('monk','elder');
+ assert.equal(await r.styleActor(a),false);await flushStyle();
+ assert.equal(r.scene.isDisposed,true);assert.deepEqual(order,['reset','instance','drain','container']);
 });
