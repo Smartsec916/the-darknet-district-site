@@ -243,7 +243,7 @@ test('guarded gate disposal failure quarantines admission until trusted recovery
 });
 
 const {createIsolatedSceneFactory}=require('../void-runner/ncz-npc-destination.js');
-function isolatedSceneFixture({failParent=false,assets,Q,groundY,route,confirmGateDisposed,confirmAssetDisposed}={}){
+function isolatedSceneFixture({failParent=false,assets,looks,Q,groundY,route,confirmGateDisposed,confirmAssetDisposed}={}){
  const engine={scenes:[]};let built=0,disposed=0,failDispose=false,last=null;
  class Scene{
   constructor(e,options){assert.equal(e,engine);assert.equal(options.virtual,true);built++;this.isDisposed=false;last=this;}
@@ -260,7 +260,7 @@ function isolatedSceneFixture({failParent=false,assets,Q,groundY,route,confirmGa
  const sourceScene={getEngine:()=>engine,isDisposed:false};
  engine.scenes.push(sourceScene);
  const scope={sourceScene,actor:'monk',...route};
- const factory=createIsolatedSceneFactory({B:{Scene,TransformNode},engine,quality:'low',assets,Q,groundY,confirmGateDisposed,confirmAssetDisposed});
+ const factory=createIsolatedSceneFactory({B:{Scene,TransformNode},engine,quality:'low',assets,looks,Q,groundY,confirmGateDisposed,confirmAssetDisposed});
  return {factory,engine,sourceScene,scope,counts:()=>[built,disposed],last:()=>last,fail:v=>{failDispose=v;}};
 }
 test('isolated scene factory owns an exact virtual scene and leaves source scene untouched',()=>{
@@ -543,4 +543,74 @@ test('native Babylon stages an existing rigged NPC GLB in the isolated scene and
   Object.defineProperty(B.MeshoptCompression,'Default',originalDefault);
   resources?.dispose();sourceScene.dispose();engine.dispose();
  }
+});
+
+function styleFixture({ready=async()=>true,drain=async()=>{},reset=()=>{},verified=()=>false}={}){
+ const order=[],look={id:'authored'};
+ let f;
+ const looks={
+  lookFor(model,id){assert.equal(model,'elder');assert.equal(id,'monk');order.push('look');return look;},
+  applyLookReady(node,model,chosen,opts){
+   assert.equal(model,'elder');assert.equal(chosen,look);assert.equal(opts.scene,f.last());
+   assert.equal(node.isEnabled(),false);order.push('apply');return ready(node);
+  },
+  reset(node){assert.equal(node.getScene(),f.last());order.push('reset');reset(node);},
+  disposeSceneTemplates(scene){assert.equal(scene,f.last());order.push('drain');return drain(scene);}
+ };
+ const assets={keepTrim(){},loadContainer(def,scene){return {scene,dispose(){order.push('container');},instantiateModelsToScene(){return {
+  rootNodes:[{getScene:()=>scene}],animationGroups:[],skeletons:[],dispose(){order.push('instance');}};}};}};
+ f=isolatedSceneFixture({assets,looks,confirmAssetDisposed:verified});
+ const r=f.factory.makeScene(f.scope),context={scope:f.scope,resources:r,gate:null,factoryStarted:true};
+ return {f,r,context,order,async actor(){assert.ok(await r.stageAsset('elder.glb','crowd:elder'));return r.materializeActor('monk','elder');}};
+}
+async function flushStyle(){for(let i=0;i<10;i++)await Promise.resolve();}
+test('isolated appearance selects exact staged actor and remains disabled; drain follows fitted copies and precedes scene disposal',async()=>{
+ let finish;
+ const {f,r,context,order,actor}=styleFixture({drain:()=>new Promise(resolve=>{finish=resolve;})});
+ const a=await actor();
+ assert.equal(await r.styleActor({}),false);
+ assert.equal(await r.styleActor(a),true);assert.equal(a.isEnabled(),false);
+ assert.equal(await r.styleActor(a),false);
+ assert.deepEqual(order,['look','apply']);
+ assert.equal(r.dispose(),false);assert.equal(r.dispose(),false);
+ await flushStyle();assert.deepEqual(order,['look','apply','reset','instance','drain']);
+ assert.equal(r.scene.isDisposed,false);assert.equal(f.factory.confirmDisposed(context),false);
+ finish();await flushStyle();
+ assert.deepEqual(order,['look','apply','reset','instance','drain','container']);
+ assert.equal(r.scene.isDisposed,true);assert.equal(r.dispose(),true);
+ assert.equal(f.factory.confirmDisposed(context),true);assert.equal(f.sourceScene.isDisposed,false);
+});
+test('close during appearance import waits for the pending look and rejects late readiness',async()=>{
+ let finish;
+ const {f,r,context,order,actor}=styleFixture({ready:()=>new Promise(resolve=>{finish=resolve;})});
+ const a=await actor(),pending=r.styleActor(a);
+ assert.equal(r.dispose(),false);assert.equal(r.scene.isDisposed,false);
+ assert.equal(f.factory.confirmDisposed(context),false);
+ assert.equal(await r.styleActor(a),false);
+ finish(true);assert.equal(await pending,false);await flushStyle();
+ assert.deepEqual(order,['look','apply','reset','instance','drain','container']);
+ assert.equal(r.scene.isDisposed,true);assert.equal(f.factory.confirmDisposed(context),true);
+});
+test('failed appearance or failed template drain requires trusted recovery and is not silently retried',async()=>{
+ for(const type of ['look','drain','reset']){
+  let trusted=false;
+  const {f,r,context,order,actor}=styleFixture({verified:()=>trusted,
+   ready:async()=>{if(type==='look')throw Error('look failure');return true;},
+   drain:async()=>{if(type==='drain')throw Error('drain failure');},
+   reset:()=>{if(type==='reset')throw Error('reset failure');}});
+  const a=await actor();
+  assert.equal(await r.styleActor(a),type!=='look');
+  r.dispose();await flushStyle();
+  assert.equal(r.scene.isDisposed,true);assert.equal(r.dispose(),false);
+  assert.equal(f.factory.confirmDisposed(context),false);
+  trusted=true;assert.equal(f.factory.confirmDisposed(context),true);assert.equal(r.dispose(),true);
+  assert.equal(order.filter(x=>x==='drain').length,1);assert.equal(f.sourceScene.isDisposed,false);
+ }
+});
+test('appearance readiness refusal closes the disabled isolated destination without activating it',async()=>{
+ const {f,r,context,order,actor}=styleFixture({ready:async()=>false});
+ const a=await actor();assert.equal(await r.styleActor(a),false);assert.equal(a.isEnabled(),false);
+ await flushStyle();assert.equal(r.scene.isDisposed,true);
+ assert.deepEqual(order,['look','apply','reset','instance','drain','container']);
+ assert.equal(f.factory.confirmDisposed(context),true);
 });
