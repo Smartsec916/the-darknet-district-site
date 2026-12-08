@@ -507,7 +507,13 @@
     const exact=groups.filter(g=>g.name===clip||g.name===rec.scope.actor+'-destination-'+clip);
     if(exact.length!==1)throw Error('Missing or ambiguous embedded pose');
     const group=exact[0],from=group.from,to=group.to;
-    if(group.isStarted!==false||group.isPlaying!==false||!Number.isFinite(from)||!Number.isFinite(to)||to<=from||
+    // Babylon 8.26 leaves both flags undefined until the first start.
+    // Only accept that virgin state when there are no live animatables.
+    // The post-pause validation still requires explicit started/paused tracks.
+    const neverStarted=group.isStarted===undefined&&group.isPlaying===undefined&&
+     Array.isArray(group.animatables)&&group.animatables.length===0;
+    const stopped=group.isStarted===false&&group.isPlaying===false;
+    if((!neverStarted&&!stopped)||!Number.isFinite(from)||!Number.isFinite(to)||to<=from||
        !['start','goToFrame','pause','stop'].every(k=>typeof group[k]==='function')||
        !intact())throw Error('Invalid embedded pose');
     // Retain the exact cloned group before invoking callbacks. A close

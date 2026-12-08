@@ -765,3 +765,43 @@ test('staging refuses a stopped group or unpaused individual track even when gro
   assert.equal(r.scene.isDisposed,true);assert.equal(f.sourceScene.isDisposed,false);
  }
 });
+
+test('native Babylon virgin animation groups have undefined flags and can be staged without weakening paused-track validation',async()=>{
+ const B=require('../void-runner/vendor/babylon-8.26.0.js');
+ const engine=new B.NullEngine(),sourceScene=new B.Scene(engine);
+ let group,resources;
+ try{
+  const factory=createIsolatedSceneFactory({B,engine,assets:{keepTrim(){},loadContainer(def,scene){
+   return {scene,dispose(){},instantiateModelsToScene(){
+    const target=new B.TransformNode('synthetic-rig',scene);
+    group=new B.AnimationGroup('monk-destination-idle',scene);
+    for(const axis of ['x','y']){
+     const animation=new B.Animation('track-'+axis,'position.'+axis,60,B.Animation.ANIMATIONTYPE_FLOAT,B.Animation.ANIMATIONLOOPMODE_CYCLE);
+     animation.setKeys([{frame:4,value:0},{frame:24,value:2}]);group.addTargetedAnimation(animation,target);
+    }
+    group.normalize(0,24);
+    return {rootNodes:[target],animationGroups:[group],skeletons:[],dispose(){group.dispose();target.dispose();}};
+   }};
+  }}});
+  resources=factory.makeScene({sourceScene,actor:'monk'});
+  assert.ok(await resources.stageAsset('synthetic.glb','crowd:elder'));
+  const actor=resources.materializeActor('monk','elder');
+  assert.ok(actor);assert.equal(group.isStarted,undefined);assert.equal(group.isPlaying,undefined);
+  assert.equal(group.animatables.length,0);
+  assert.deepEqual(resources.stagePose(actor,'idle'),{clip:'idle',from:0,to:24});
+  assert.equal(group.isStarted,true);assert.equal(group.isPlaying,false);
+  assert.equal(group.animatables.length,2);
+  assert.ok(group.animatables.every(a=>a.paused===true&&Number.isFinite(a.masterFrame)));
+  assert.equal(actor.isEnabled(),false);assert.equal(resources.dispose(),true);
+  assert.equal(sourceScene.isDisposed,false);
+ }finally{resources?.dispose();sourceScene.dispose();engine.dispose();}
+});
+test('undefined pre-start flags are accepted only for a virgin group with no live tracks',async()=>{
+ for(const flags of [[undefined,undefined],[undefined,false],[false,undefined],[true,false]]){
+  const {f,r,group,actor}=poseFixture(),a=await actor();
+  [group.isStarted,group.isPlaying]=flags;
+  // Inconsistent state: a track is already present, including in the undefined case.
+  assert.equal(r.stagePose(a,'idle'),null);
+  assert.equal(r.scene.isDisposed,true);assert.equal(f.sourceScene.isDisposed,false);
+ }
+});
