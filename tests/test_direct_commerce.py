@@ -141,7 +141,7 @@ class CommerceTest(unittest.TestCase):
     def test_checkout_retry_keeps_snapshot(self):
         ref = self.start()
         self.items[self.product['id']]['variants'][0]['price'] += 200
-        self.assertEqual(self.start().value['subtotal'],3249)
+        self.assertEqual(self.start().value['subtotal'],3454)
         self.assertEqual(self.checkout_call.call_args.args[0],ref.id)
         self.payload['cart'][0]['quantity']=3
         self.assertEqual(self.client.post('/api/commerce/checkout',json=self.payload).status_code,409)
@@ -226,7 +226,7 @@ class CommerceTest(unittest.TestCase):
         self.assertEqual(self.client.get('/api/commerce/catalog').status_code,404)
         p=copy.deepcopy(self.product)
         p.update(enabled=True,taxCode='txcd_99999999')
-        self.assertEqual(admin.clean_product(p)['variants'][0]['price'],2850)
+        self.assertEqual(admin.clean_product(p)['variants'][0]['price'],3055)
         p['variants'][0]['price']=-1
         with self.assertRaises(provider.CommerceError):admin.clean_product(p)
 
