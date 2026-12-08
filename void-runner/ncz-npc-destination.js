@@ -303,6 +303,50 @@
   }
   return Object.freeze({open,recoverQuarantine});
  }
- const api={createDestinationMount};
+
+ // Trusted isolated Babylon scene resources. No player scene exchange, global
+ // asset-cache mutation or automatic NPC activation occurs in this adapter.
+ function createIsolatedSceneFactory({B,engine,quality='medium',confirmGateDisposed}={}){
+  if(typeof B?.Scene!=='function'||typeof B?.TransformNode!=='function'||!engine)throw new TypeError('Missing isolated scene dependencies');
+  const records=new WeakMap();
+  function sceneDisposed(rec){
+   try{return !!rec.scene&&rec.scene!==rec.scope.sourceScene&&rec.scene.isDisposed===true;}catch{return false;}
+  }
+  function dispose(rec){
+   if(rec.closing||!rec.scene||rec.scene===rec.scope.sourceScene)return false;
+   if(sceneDisposed(rec))return true;
+   rec.closing=true;
+   try{rec.scene.dispose();return sceneDisposed(rec);}catch{return false;}finally{rec.closing=false;}
+  }
+  function makeScene(scope){
+   if(!scope||typeof scope!=='object'||records.has(scope)||scope.sourceScene?.getEngine?.()!==engine||
+      scope.sourceScene.isDisposed!==false)throw new Error('Invalid isolated scene source');
+   const rec={scope,scene:null,resources:null,closing:false};records.set(scope,rec);
+   try{
+    // A virtual scene is not registered as the engine's active scene or
+    // LastCreatedScene. Its nodes are owned exclusively by this reservation.
+    rec.scene=new B.Scene(engine,{virtual:true});
+    if(rec.scene===scope.sourceScene||rec.scene.getEngine()!==engine||rec.scene.isDisposed!==false)throw new Error('Invalid isolated scene');
+    const parent=new B.TransformNode('npc-destination-root',rec.scene);
+    if(parent.getScene()!==rec.scene)throw new Error('Invalid isolated parent');
+    const resources=Object.freeze({B,scene:rec.scene,parent,quality,dispose:()=>dispose(rec)});
+    rec.resources=resources;
+    return resources;
+   }catch(error){dispose(rec);throw error;}
+  }
+  function confirmDisposed(context){
+   try{
+    const rec=context?.scope&&records.get(context.scope);
+    if(!rec||context.factoryStarted!==true||rec.closing||
+       (context.resources&&context.resources!==rec.resources)||!sceneDisposed(rec))return false;
+    // A disposed scene alone cannot prove an external gate observer or
+    // other controller resource was released. Require the trusted verifier.
+    if(context.gate&&(typeof confirmGateDisposed!=='function'||confirmGateDisposed(context)!==true))return false;
+    return !rec.closing&&sceneDisposed(rec);
+   }catch{return false;}
+  }
+  return Object.freeze({makeScene,confirmDisposed});
+ }
+ const api={createDestinationMount,createIsolatedSceneFactory};
  if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.VoidNpcDestination=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

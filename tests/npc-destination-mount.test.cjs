@@ -241,3 +241,68 @@ test('guarded gate disposal failure quarantines admission until trusted recovery
  const next=f.mount.open(f.scope);assert.ok(next);assert.equal(f.factories(),2);
  assert.equal(next.close(),false);assert.equal(ledger.reserveDestination(f.scope),null);
 });
+
+const {createIsolatedSceneFactory}=require('../void-runner/ncz-npc-destination.js');
+function isolatedSceneFixture({failParent=false,confirmGateDisposed}={}){
+ const engine={scenes:[]};let built=0,disposed=0,failDispose=false,last=null;
+ class Scene{
+  constructor(e,options){assert.equal(e,engine);assert.equal(options.virtual,true);built++;this.isDisposed=false;last=this;}
+  getEngine(){return engine;}
+  dispose(){disposed++;if(!failDispose)this.isDisposed=true;}
+ }
+ class TransformNode{
+  constructor(name,scene){if(failParent)throw Error('parent failure');this.scene=scene;}
+  getScene(){return this.scene;}
+ }
+ const sourceScene={getEngine:()=>engine,isDisposed:false};
+ engine.scenes.push(sourceScene);
+ const scope={sourceScene};
+ const factory=createIsolatedSceneFactory({B:{Scene,TransformNode},engine,quality:'low',confirmGateDisposed});
+ return {factory,engine,sourceScene,scope,counts:()=>[built,disposed],last:()=>last,fail:v=>{failDispose=v;}};
+}
+test('isolated scene factory owns an exact virtual scene and leaves source scene untouched',()=>{
+ const f=isolatedSceneFixture(),r=f.factory.makeScene(f.scope);
+ assert.notEqual(r.scene,f.sourceScene);assert.equal(r.parent.getScene(),r.scene);
+ assert.equal(r.quality,'low');assert.deepEqual(f.engine.scenes,[f.sourceScene]);
+ assert.throws(()=>f.factory.makeScene(f.scope));assert.equal(r.dispose(),true);assert.equal(r.dispose(),true);
+ assert.deepEqual(f.counts(),[1,1]);assert.equal(f.sourceScene.isDisposed,false);
+ assert.equal(f.factory.confirmDisposed({scope:f.scope,resources:r,gate:null,factoryStarted:true}),true);
+});
+test('isolated scene factory refuses stale or foreign source before allocating anything',()=>{
+ const f=isolatedSceneFixture();
+ assert.throws(()=>f.factory.makeScene({sourceScene:{getEngine:()=>({}),isDisposed:false}}));
+ f.sourceScene.isDisposed=true;assert.throws(()=>f.factory.makeScene(f.scope));
+ assert.deepEqual(f.counts(),[0,0]);
+});
+test('partial isolated parent construction disposes only the isolated scene and verifies exact recovery',()=>{
+ const f=isolatedSceneFixture({failParent:true});assert.throws(()=>f.factory.makeScene(f.scope));
+ assert.deepEqual(f.counts(),[1,1]);assert.equal(f.last().isDisposed,true);assert.equal(f.sourceScene.isDisposed,false);
+ assert.equal(f.factory.confirmDisposed({scope:{...f.scope},resources:null,gate:null,factoryStarted:true}),false);
+ assert.equal(f.factory.confirmDisposed({scope:f.scope,resources:null,gate:null,factoryStarted:true}),true);
+});
+test('isolated scene recovery requires physical disposal and explicit gate cleanup confirmation',()=>{
+ let gateOK=false;
+ const f=isolatedSceneFixture({confirmGateDisposed:()=>gateOK}),r=f.factory.makeScene(f.scope),ctx={scope:f.scope,resources:r,gate:{},factoryStarted:true};
+ f.fail(true);assert.equal(r.dispose(),false);assert.equal(f.factory.confirmDisposed(ctx),false);
+ f.fail(false);assert.equal(r.dispose(),true);assert.equal(f.factory.confirmDisposed(ctx),false);
+ gateOK=true;assert.equal(f.factory.confirmDisposed({...ctx,resources:{}}),false);
+ assert.equal(f.factory.confirmDisposed(ctx),true);assert.equal(f.sourceScene.isDisposed,false);
+});
+test('native Babylon isolated virtual scene does not replace or register beside the source scene',()=>{
+ const B=require('../void-runner/vendor/babylon-8.26.0.js'),engine=new B.NullEngine(),sourceScene=new B.Scene(engine);
+ let resources;
+ try{
+  const initial=engine.scenes.slice(),last=B.EngineStore.LastCreatedScene;
+  const scope={sourceScene},factory=createIsolatedSceneFactory({B,engine});
+  resources=factory.makeScene(scope);
+  assert.deepEqual(engine.scenes,initial);
+  assert.equal(B.EngineStore.LastCreatedScene,last);
+  assert.equal(resources.parent.getScene(),resources.scene);
+  assert.notEqual(resources.scene,sourceScene);
+  assert.equal(resources.dispose(),true);
+  assert.equal(resources.scene.isDisposed,true);
+  assert.equal(sourceScene.isDisposed,false);
+  assert.deepEqual(engine.scenes,initial);
+  assert.equal(B.EngineStore.LastCreatedScene,last);
+ }finally{resources?.dispose();sourceScene.dispose();engine.dispose();}
+});
