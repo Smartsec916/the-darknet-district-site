@@ -27,9 +27,10 @@ function fixture(){
  root.VoidBabylon={district:{gates:gate,streetPair:{made:self}}};
  root.VoidGateTransit={observeActorGate(q){assert.equal(q.position.identity,node);observationHook();return {atSource:!state.centre,atCentre:state.centre,playerBusy:state.player,scannerActive:state.scan,lane:'north',quarter:'avenue'};}};
  const retired=new Map();
- const deps={people,retired,wl:()=>L,root,NPX:()=>X,retirementScopeCurrent:()=>state.session===session&&state.user===user,mountedSession:session,mountedUser:user,sourceSuppressed:()=>state.suppressed,convo:()=>state.conversation,chars:()=>({[id]:c}),present:()=>true,atHome:()=>false,where,self,scene,HERE};
+ const catalog={asset:c.model,clips:['idle','walk']};let assetSource='assets/models/crowd/npc-model.glb',assetHook=()=>{};
+ const deps={modelOf:m=>{assetHook();return m===catalog.asset?catalog:null;},fileOf:m=>{assetHook();return assetSource;},people,retired,wl:()=>L,root,NPX:()=>X,retirementScopeCurrent:()=>state.session===session&&state.user===user,mountedSession:session,mountedUser:user,sourceSuppressed:()=>state.suppressed,convo:()=>state.conversation,chars:()=>({[id]:c}),present:()=>true,atHome:()=>false,where,self,scene,HERE};
  const candidate=new Function(...Object.keys(deps),mountedSource+'return gateDepartureCandidate;')(...Object.values(deps));
- return {id,state,env,authored,P,projected,p,node,people,root,X,social,socialPoses,retired,session,user,policy:()=>root.VoidLiveContent.scheduledTravelPlan(id),candidate:()=>candidate(id),hook:f=>{observationHook=f;},reads:()=>gateReads};
+ return {id,state,env,authored,P,projected,p,node,people,root,X,social,socialPoses,retired,session,user,catalog,setAssetSource:v=>assetSource=v,assetHook:f=>assetHook=f,policy:()=>root.VoidLiveContent.scheduledTravelPlan(id),candidate:()=>candidate(id),hook:f=>{observationHook=f;},reads:()=>gateReads};
 }
 test('fresh schedule eligibility and exact mounted physical departure are connected',()=>{
  const f=fixture();assert.equal(f.policy(),f.P);const q=f.candidate();assert.ok(q);assert.equal(q.identity,f.node);assert.equal(q.position.identity,f.node);assert.equal(q.lane,'north');assert.ok(Object.isFrozen(q));assert.ok(Object.isFrozen(q.position));assert.equal(f.reads(),2);
@@ -442,4 +443,23 @@ test('mounted driver admits automatic acquisition only while idle in the origina
  assert.equal(d.cancel(x.token),true);assert.equal(d.canAcquire(),true);
  const y=ownedSourceFixture();y.driver.claim(y.owner,y.q);y.driver.onActorSourceScanComplete(y.proof());
  assert.ok(y.driver.beginSettlement(y.f.id,y.settlementArgs));assert.equal(y.driver.canAcquire(),false);
+});
+
+
+test('mounted departure selects only its original authored model and catalog idle',()=>{
+ const f=fixture(),q=f.candidate(),d=q.destinationPreparation();
+ assert.ok(Object.isFrozen(d));assert.equal(d.actor,f.id);assert.equal(d.model,f.p.c.model);
+ assert.equal(d.src,'assets/models/crowd/npc-model.glb');assert.equal(d.clip,'idle');
+ f.state.centre=true;f.state.x=8;assert.equal(q.destinationPreparation().model,d.model);
+});
+test('mounted destination descriptor rejects changed model, absent idle, missing asset and mission priority',()=>{
+ for(const change of [f=>f.p.c.model='replacement',f=>f.catalog.clips=['walk'],f=>f.catalog.asset='foreign',f=>f.setAssetSource(''),f=>f.state.mission=true,f=>f.state.user={},f=>f.state.foreign=true]){
+  const f=fixture(),q=f.candidate();change(f);assert.equal(q.destinationPreparation(),null);
+ }
+});
+test('mounted destination descriptor revalidates route and source through catalog reads',()=>{
+ for(const change of [f=>f.state.mission=true,f=>f.p.c.model='replacement',f=>f.P.crossings.avenue.via='other']){
+  const f=fixture(),q=f.candidate();f.assetHook(()=>change(f));assert.equal(q.destinationPreparation(),null);
+ }
+ const f=fixture(),q=f.candidate();let calls=0;f.assetHook(()=>{if(++calls===3)f.setAssetSource('changed.glb');});assert.equal(q.destinationPreparation(),null);
 });

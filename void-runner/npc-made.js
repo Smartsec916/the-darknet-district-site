@@ -543,7 +543,23 @@
        fresh.wait.x===q.wait.x&&fresh.wait.z===q.wait.z&&same();
      }catch{return false;}
     }
-    return Object.freeze({...q,wait:Object.freeze({...q.wait}),position:Object.freeze({...position}),identity:n,sourcePolicyCurrent,entryPolicyCurrent,scanPolicyCurrent,retiredPolicyCurrent});
+    // Resolve only the original published model through the same catalog and
+    // asset path used by the mounted scheduler. The destination still has
+    // to verify that its clone actually has the exact embedded idle clip.
+    const authoredModel=p.c.model;
+    function destinationPreparation(){
+     try{
+      if(!sourcePolicyCurrent()||p.c.model!==authoredModel)return null;
+      const def=modelOf(authoredModel);
+      if(def?.asset!==authoredModel||!def.clips?.includes('idle'))return null;
+      const src=fileOf(authoredModel);
+      if(typeof src!=='string'||!src.trim()||src!==src.trim()||
+       !sourcePolicyCurrent()||p.c.model!==authoredModel||fileOf(authoredModel)!==src||
+       !sourcePolicyCurrent()||p.c.model!==authoredModel)return null;
+      return Object.freeze({actor:id,model:authoredModel,src,clip:'idle'});
+     }catch{return null;}
+    }
+    return Object.freeze({...q,wait:Object.freeze({...q.wait}),position:Object.freeze({...position}),identity:n,sourcePolicyCurrent,entryPolicyCurrent,scanPolicyCurrent,retiredPolicyCurrent,destinationPreparation});
    }catch{return null;}
   }
   // Opt-in frame binding for a lease already issued by the trusted travel coordinator.

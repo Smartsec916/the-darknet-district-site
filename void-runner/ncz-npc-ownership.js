@@ -354,6 +354,29 @@
    if(coordinator.onActorSourceScanComplete(proof)!==true||active!==r)return false;
    r.evidence=proof;return true;
   }
+  // A destination model is selected only after the exact source evidence
+  // has been reserved. This is a descriptor, not an activation or exit grant.
+  let resolvingPreparation=false;
+  function resolveDestinationPreparation(request){
+   const r=active,o=r?.owner,p=r?.evidence,c=r?.candidate;
+   if(resolvingPreparation||checking||claiming||settling||!p||!request||
+      r.settlement||r.settlementUncertain||typeof c?.destinationPreparation!=='function')return null;
+   resolvingPreparation=true;
+   try{
+    const exact=()=>active===r&&current(o,c)&&
+     ['account','session','actor','generation','leg'].every(k=>request[k]===o[k])&&
+     request.link===c.via&&request.lane===c.lane&&request.from===o.quarter&&request.to===c.to&&
+     request.sourceIdentity===o.identity&&request.sourceController===o.controller&&
+     request.sourceLease===r.token&&object(request.sourceScene)&&
+     o.identity.getScene?.()===request.sourceScene&&coordinator.reservedEvidence()===p&&
+     active===r&&current(o,c);
+    if(!exact())return null;
+    const chosen=c.destinationPreparation();
+    const actor=chosen?.actor,model=chosen?.model,src=chosen?.src,clip=chosen?.clip;
+    if(actor!==o.actor||clip!=='idle'||![model,src].every(v=>typeof v==='string'&&v.trim()&&v===v.trim())||!exact())return null;
+    return Object.freeze({actor,model,src,clip});
+   }catch{return null;}finally{resolvingPreparation=false;}
+  }
   // The ledger has already installed the exact successor before retirement.
   // Source visibility is checked by the mounted actor itself; this predicate
   // must also work immediately after the original mesh is disabled.
@@ -414,7 +437,7 @@
     active=null;return true;
    }catch{return false;}finally{settling=false;}
   }
-  return Object.freeze({...coordinator,claim,onActorSourceScanComplete:scanned,beginSettlement,stepSettlement,finishSettlement,
+  return Object.freeze({...coordinator,claim,onActorSourceScanComplete:scanned,resolveDestinationPreparation,beginSettlement,stepSettlement,finishSettlement,
    settlement:()=>active?.settlement||null,
    canAcquire(){
     if(active||checking||claiming||settling)return false;

@@ -95,3 +95,37 @@ test('abandoned reconciliation retains reserved evidence and denies indeterminat
  const p=f.proof();assert.equal(c.onActorSourceScanComplete(p),true);
  f.transit.actorSourceClaimTracked=()=>false;assert.equal(c.reconcileAbandonedClaim(),false);assert.equal(c.reservedEvidence(),p);
 });
+
+
+function destinationResolverFixture(){
+ const {createMountedSourceOwnership,createOwnershipLedger}=require('../void-runner/ncz-npc-ownership.js');
+ const scene={},identity={getScene:()=>scene},controller={},session={},token={},ledger=createOwnershipLedger();
+ const owner=ledger.register({account:'account',session,actor:'iris',generation:1,leg:0,quarter:'source',identity,controller});
+ let current=true,held=null,sourceScope,driver,calls=0,hook=()=>({actor:'iris',model:'exact',src:'assets/models/crowd/exact.vrpak',clip:'idle'});
+ const candidate=Object.freeze({actor:'iris',identity,from:'source',to:'destination',lane:'lane',via:'gate',
+  position:Object.freeze({identity,quarter:'source',x:1,z:2}),entryPolicyCurrent:()=>true,scanPolicyCurrent:()=>true,
+  sourcePolicyCurrent:()=>current,retiredPolicyCurrent:()=>false,destinationPreparation:()=>{calls++;return hook();}});
+ const transit={claimActorGate(){sourceScope=driver.actorHandoffContext({actor:'iris',identity,sourceController:controller,sourceLease:token,lane:'lane',from:'source',to:'destination'});return sourceScope?token:null;},
+  reserveActorSourceEvidence(t,p){if(t!==token||held)return null;held=p;return p;},
+  actorSourceReservationCurrent:(t,p)=>t===token&&held===p,releaseActorGateClaim(t){if(t!==token)return false;held=null;return true;}};
+ driver=createMountedSourceOwnership({ledger,getTransit:()=>transit,scopeCurrent:()=>current});
+ assert.equal(driver.claim(owner,candidate),token);
+ const request=Object.freeze({account:'account',session,actor:'iris',generation:1,leg:0,link:'gate',lane:'lane',from:'source',to:'destination',sourceIdentity:identity,sourceController:controller,sourceScene:scene,sourceLease:token});
+ const proof=Object.freeze({actor:'iris',sourceIdentity:identity,sourceController:controller,sourceLease:token,lane:'lane',from:'source',to:'destination',sourceScope});
+ return {driver,request,proof,ledger,owner,scan:()=>driver.onActorSourceScanComplete(proof),calls:()=>calls,stale:()=>current=false,setHook:f=>hook=f,loseReservation:()=>held=null};
+}
+test('destination model resolution requires exact reserved source evidence and all scope fields',()=>{
+ const f=destinationResolverFixture(),d=f.driver;
+ assert.equal(d.resolveDestinationPreparation(f.request),null);assert.equal(f.calls(),0);assert.equal(f.scan(),true);
+ for(const key of Object.keys(f.request))assert.equal(d.resolveDestinationPreparation({...f.request,[key]:{}}),null,key);
+ assert.equal(f.calls(),0);const result=d.resolveDestinationPreparation(f.request);
+ assert.equal(result.actor,'iris');assert.equal(result.model,'exact');assert.equal(result.src,'assets/models/crowd/exact.vrpak');assert.equal(result.clip,'idle');assert.equal(Object.isFrozen(result),true);
+ assert.equal(f.ledger.read('account','iris'),f.owner);assert.equal(d.reservedEvidence(),f.proof);
+});
+test('destination model resolution fails closed on lost proof, scope, malformed descriptor or reentry',()=>{
+ for(const invalid of [f=>f.stale(),f=>f.loseReservation()]){const f=destinationResolverFixture();assert.equal(f.scan(),true);invalid(f);assert.equal(f.driver.resolveDestinationPreparation(f.request),null);assert.equal(f.calls(),0);}
+ for(const hook of [()=>({actor:'foreign',model:'exact',src:'a',clip:'idle'}),()=>({actor:'iris',model:'exact',src:'a',clip:'walk'}),()=>{throw Error('resolver');}]){const f=destinationResolverFixture();assert.equal(f.scan(),true);f.setHook(hook);assert.equal(f.driver.resolveDestinationPreparation(f.request),null);}
+ const f=destinationResolverFixture();assert.equal(f.scan(),true);
+ f.setHook(()=>{assert.equal(f.driver.resolveDestinationPreparation(f.request),null);f.loseReservation();return {actor:'iris',model:'exact',src:'a',clip:'idle'};});
+ assert.equal(f.driver.resolveDestinationPreparation(f.request),null);assert.equal(f.calls(),1);assert.equal(f.ledger.read('account','iris'),f.owner);
+});
