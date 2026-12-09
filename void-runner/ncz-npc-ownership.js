@@ -356,12 +356,13 @@
   }
   // A destination model is selected only after the exact source evidence
   // has been reserved. This is a descriptor, not an activation or exit grant.
-  let resolvingPreparation=false;
-  function preparationFor(r,request){
+  let resolvingPreparation=false,settlementAdmission=null;
+  function preparationFor(r,request,settlementCheck=false){
    const o=r?.owner,p=r?.evidence,c=r?.candidate;
    if(!p||!request||r.settlement||r.settlementUncertain||
       typeof c?.destinationPreparation!=='function')return null;
-   const exact=()=>active===r&&!r.settlement&&!r.settlementUncertain&&!settling&&current(o,c)&&
+   const exact=()=>active===r&&!r.settlement&&!r.settlementUncertain&&
+    (!settling||(settlementCheck&&settlementAdmission===r&&!!r.preparation))&&current(o,c)&&
     ['account','session','actor','generation','leg'].every(k=>request[k]===o[k])&&
     request.link===c.via&&request.lane===c.lane&&request.from===o.quarter&&request.to===c.to&&
     request.sourceIdentity===o.identity&&request.sourceController===o.controller&&
@@ -396,7 +397,16 @@
     return preparationFor(r,request)?request:null;
    }catch{return null;}finally{resolvingPreparation=false;}
   }
-  function destinationScopeCurrent(request){return resolveDestinationPreparation(request)!==null;}
+  function destinationScopeCurrent(request){
+   if(!settling)return resolveDestinationPreparation(request)!==null;
+   // Receipt consumption during the synchronous ledger transaction still
+   // requires the original pinned source scope until ownership changes.
+   // Never permit fresh model resolution, mounting or activation here.
+   if(resolvingPreparation||checking||claiming||!settlementAdmission)return false;
+   resolvingPreparation=true;
+   try{return preparationFor(settlementAdmission,request,true)!==null;}
+   catch{return false;}finally{resolvingPreparation=false;}
+  }
   // The ledger has already installed the exact successor before retirement.
   // Source visibility is checked by the mounted actor itself; this predicate
   // must also work immediately after the original mesh is disabled.
@@ -430,11 +440,12 @@
     if(!scope()||!row(r.owner)||coordinator.reservedEvidence()!==r.evidence||
        active!==r||getTransit()!==transit||!scope()||!row(r.owner))return null;
     r.settlementTransit=transit;
+    settlementAdmission=r;
     const handle=ledger.beginRetirementSettlement(r.owner,{source:transit,proof:r.evidence,receipt,mount,destinationIdentity,sourceActors});
     if(!handle){if(!row(r.owner))r.settlementUncertain=true;return null;}
     r.settlement=handle;
     return handle;
-   }catch{r.settlementUncertain=true;return null;}finally{settling=false;}
+   }catch{r.settlementUncertain=true;return null;}finally{settlementAdmission=null;settling=false;}
   }
   function stepSettlement(handle=active?.settlement){
    const r=active;

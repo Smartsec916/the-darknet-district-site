@@ -164,10 +164,14 @@
      promoting=true;
      try{
       if(!ownerAllowed(rec,owner))return false;
-      const p=observeArrival();
-      if(!p||p.identity!==owner.identity||p.x!==owner.x||p.z!==owner.z)return false;
+      // The ledger now points to the successor, so the old source scope is
+      // no longer live. Recheck the physical arrival under the exact new owner.
+      if(rec.closed||slot!==rec||!authorized||invalidMotion||!movement?.arrived)return false;
       rec.owner=owner;
-      if(!live(rec)){rec.owner=null;return false;}
+      const p=checkedPosition();
+      if(!p||!near(p,goal)||p.identity!==owner.identity||p.x!==owner.x||p.z!==owner.z){
+       rec.owner=null;close(rec);return false;
+      }
       return true;
      }catch{close(rec);return false;}finally{promoting=false;}
     }

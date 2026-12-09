@@ -1035,7 +1035,7 @@ test('trusted mount preparation cannot bypass resolver via legacy attachment and
 
 // Compose the actual isolated factory and mount against the actual source
 // ownership driver; engine, scanner and assets are deterministic fixtures.
-function reservedControllerFixture({onLoad=async()=>{},onLook=async()=>{},blocked=()=>false}={}){
+function reservedControllerFixture({onLoad=async()=>{},onLook=async()=>{},blocked=()=>false,allowOwner=()=>true,settleImmediately=false}={}){
  const {createReservedDestinationController}=require('../void-runner/ncz-npc-destination.js');
  const {createMountedSourceOwnership}=require('../void-runner/ncz-npc-ownership.js');
  const Q={valid:q=>['oldtown','avenue'].includes(q),lane:k=>k==='north:foot-w'?{kind:'foot',gate:'north',mid:[52.8,-23],doors:{hi:{id:'exit',x:53.8,z:-23}}}:null,
@@ -1047,20 +1047,36 @@ function reservedControllerFixture({onLoad=async()=>{},onLook=async()=>{},blocke
  class TransformNode{constructor(name,scene){this.scene=scene;this.position={set(x,y,z){Object.assign(this,{x,y,z});}};this.rotation={y:0};}getScene(){return this.scene;}isDisposed(){return this.scene.isDisposed;}setEnabled(v){this.enabled=v;}isEnabled(){return this.enabled!==false;}}
  const sourceScene={getEngine:()=>engine,isDisposed:false},source=new TransformNode('source',sourceScene),ledger=createOwnershipLedger();
  const owner=ledger.register({account:'pilot',session:{},actor:'monk',generation:1,leg:0,quarter:'oldtown',identity:source,controller:{}});
+ const sourcePeople=new Map([['monk',{node:source}]]);let settlement=null,clearance=settleImmediately,retirements=0;
+ const sourceActors={people:sourcePeople,retireSource(id,node,next){
+  const q={actor:id,identity:node,quarter:owner.quarter,session:owner.session,user:{uid:owner.account},destinationOwner:next};
+  if(!driver.canRetire(q)||sourcePeople.get(id)?.node!==node)return null;
+  retirements++;sourcePeople.delete(id);node.setEnabled(false);return Object.freeze({});
+ },restoreSource(ticket,old){if(old!==owner)return false;source.setEnabled(true);sourcePeople.set('monk',{node:source});return true;}};
  const candidate=Object.freeze({actor:'monk',identity:source,from:'oldtown',to:'avenue',via:'north-link',lane:'north:foot-w',
-  position:Object.freeze({x:50,z:-23,quarter:'oldtown',identity:source}),sourcePolicyCurrent:()=>active,retiredPolicyCurrent:()=>false,
+  position:Object.freeze({x:50,z:-23,quarter:'oldtown',identity:source}),sourcePolicyCurrent:()=>active&&source.isEnabled(),retiredPolicyCurrent:(o,n)=>active&&o===owner&&!source.isEnabled()&&ledger.read('pilot','monk')===n,
   entryPolicyCurrent:()=>true,scanPolicyCurrent:()=>true,destinationPreparation:()=>({actor:'monk',model:'elder',src:'elder.glb',clip:'idle'})});
  const token={},request={actor:'monk',identity:source,sourceController:owner.controller,sourceLease:token,lane:candidate.lane,from:candidate.from,to:candidate.to};
  const transit={claimActorGate:()=>driver.actorHandoffContext(request)?token:null,
   reserveActorSourceEvidence:(t,p)=>t===token&&!held?(held=p):null,actorSourceReservationCurrent:(t,p)=>t===token&&held===p,
-  releaseActorGateClaim:()=>{held=null;return true;}};
+  releaseActorGateClaim:()=>{held=null;return true;},
+  beginActorSourceSettlement(t,p,receipt,result){
+   if(t!==token||p!==held||!driver.actorRetiredSettlementAllowed({proof:p,receipt,result})||!driver.actorSettlementVerified({proof:p,receipt,result}))return false;
+   if(settlement)return settlement.receipt===receipt&&settlement.result===result;
+   settlement={receipt,result};return true;
+  },
+  settleActorSourceRecovery(t,p,receipt,result){
+   if(t!==token||p!==held||settlement?.receipt!==receipt||settlement?.result!==result||!clearance)return false;
+   if(!driver.actorRetiredSettlementAllowed({proof:p,receipt,result}))return false;
+   held=null;settlement=null;return true;
+  },actorSourceSettlementPending:t=>t===token&&!!settlement};
  const driver=createMountedSourceOwnership({ledger,getTransit:()=>transit,scopeCurrent:()=>active});
  const track={masterFrame:0,paused:false},group={name:'monk-destination-idle',from:0,to:12,isPlaying:false,isStarted:false,animatables:[track],
   start(){this.isStarted=true;this.isPlaying=true;track.paused=false;},goToFrame(frame){track.masterFrame=frame;},
   pause(){this.isPlaying=false;track.paused=true;},restart(){this.isPlaying=true;track.paused=false;},stop(){this.isPlaying=false;this.isStarted=false;}};
  const assets={keepTrim(){},async loadContainer(def,scene,task,id){loads++;assert.equal(def.src,'elder.glb');assert.equal(id,'crowd:elder');await onLoad();return {scene,dispose(){},instantiateModelsToScene(){return {rootNodes:[{getScene:()=>scene}],animationGroups:[group],skeletons:[],dispose(){}};}};}};
  const looks={lookFor:(model,actor)=>{assert.equal(model,'elder');assert.equal(actor,'monk');return {};},applyLookReady:async()=>{await onLook();return true;},reset(){},async disposeSceneTemplates(){}};
- const controller=createReservedDestinationController({sourceDriver:driver,ledger,ownerScopeCurrent:()=>active,Q,B:{Scene,TransformNode},engine,assets,looks,groundY:()=>.18,blocked,confirmGateDisposed:()=>true,
+ const controller=createReservedDestinationController({sourceDriver:driver,ledger,ownerScopeCurrent:o=>active&&allowOwner(o),Q,B:{Scene,TransformNode},engine,assets,looks,groundY:()=>.18,blocked,confirmGateDisposed:()=>true,
   buildGate:o=>{
    people=o.actorPeople();const sensor={id:'exit',can:false,open:0},solid=o.doorContext.solids()[0];
    const doors={secured:true,list:[sensor],closed:()=>sensor.open===0,secure(v){this.secured=v;},release(id){
@@ -1071,7 +1087,7 @@ function reservedControllerFixture({onLoad=async()=>{},onLook=async()=>{},blocke
     actorOwnsLane:(id,node,lane)=>id==='monk'&&lane===candidate.lane&&people.get(id)?.node===node,
     actorPosition(id){const node=people.get(id)?.node;return node?{x:node.position.x,z:node.position.z,quarter:o.quarter,identity:node}:null;}};
   }});
- return {controller,driver,ledger,owner,source,sourceScene,group,built:()=>built,loads:()=>loads,last:()=>last,people:()=>people,releaseCalls:()=>releaseCalls,invalidate:()=>{active=false;},
+ return {controller,driver,ledger,owner,source,sourceActors,retirements:()=>retirements,clear:()=>{clearance=true;},sourceScene,group,built:()=>built,loads:()=>loads,last:()=>last,people:()=>people,releaseCalls:()=>releaseCalls,invalidate:()=>{active=false;},
   claim:()=>driver.claim(owner,candidate),scan:()=>driver.onActorSourceScanComplete(Object.freeze({actor:'monk',sourceIdentity:source,sourceController:owner.controller,sourceLease:token,lane:candidate.lane,from:candidate.from,to:candidate.to,sourceScope:driver.actorHandoffContext(request),scanStartedAt:1000,completedAt:2500}))};
 }
 test('reserved controller composes exact source driver, ledger, actual factory and mount only after scan',async()=>{
@@ -1149,4 +1165,45 @@ test('reserved controller prevents arrival receipts while exit collision blocks 
  obstacle=false;assert.ok(m.stepExit(.08,2));
  assert.equal(m.issueArrivalReceipt(),null);assert.equal(x.ledger.read('pilot','monk'),x.owner);
  m.close();await flushStyle();assert.equal(x.controller.recoverQuarantine(),true);
+});
+
+async function arrivedReservedController(options){
+ const x=reservedControllerFixture(options);assert.ok(x.claim());assert.equal(x.scan(),true);
+ const m=await x.controller.prepareReserved();assert.ok(m);
+ assert.equal(m.authorizeExit(x.driver.reservedEvidence()),true);assert.equal(m.tick(.08,1),true);
+ for(let i=0;i<40&&!m.observeArrival();i++)m.stepExit(.08,2);
+ const arrival=m.observeArrival();assert.ok(arrival);
+ const receipt=m.issueArrivalReceipt();assert.ok(receipt);
+ return {x,m,arrival,receipt,args:{receipt,mount:m,destinationIdentity:arrival.identity,sourceActors:x.sourceActors}};
+}
+test('reserved controller retires source and retains exact successor through pending settlement',async()=>{
+ const {x,m,arrival,args}=await arrivedReservedController();
+ const settlement=x.driver.beginSettlement('monk',args);assert.ok(settlement);
+ assert.equal(settlement.status,'pending');assert.equal(x.driver.settlement(),settlement);
+ const next=x.ledger.read('pilot','monk');assert.equal(next,settlement.result.owner);
+ assert.equal(next.identity,arrival.identity);assert.equal(next.leg,1);assert.equal(next.quarter,'avenue');
+ assert.equal(m.observe().identity,next.identity);assert.equal(x.source.isEnabled(),false);
+ assert.equal(x.sourceActors.people.has('monk'),false);assert.equal(x.retirements(),1);
+ assert.equal(x.driver.beginSettlement('monk',args),null);assert.equal(x.driver.finishSettlement(settlement),false);
+ assert.equal(x.driver.stepSettlement(settlement),'pending');assert.equal(await x.controller.prepareReserved(),null);
+ x.clear();assert.equal(x.driver.stepSettlement(settlement),'settled');
+ assert.equal(x.driver.finishSettlement(settlement),true);assert.equal(x.driver.settlement(),null);
+ assert.equal(m.observe().identity,next.identity);assert.equal(x.sourceScene.isDisposed,false);
+ m.close();await flushStyle();assert.equal(x.controller.recoverQuarantine(),true);
+});
+test('reserved controller rolls back when the successor owner predicate rejects promotion',async()=>{
+ let checked=false;
+ const {x,m,args}=await arrivedReservedController({allowOwner:()=>{checked=true;return false;}});
+ assert.equal(x.driver.beginSettlement('monk',args),null);assert.equal(checked,true);
+ assert.equal(x.ledger.read('pilot','monk'),x.owner);assert.equal(x.source.isEnabled(),true);
+ assert.equal(x.retirements(),0);assert.equal(m.observe(),null);
+ await flushStyle();assert.equal(x.controller.recoverQuarantine(),true);assert.equal(x.sourceScene.isDisposed,false);
+});
+test('reserved controller rejects changed arrival coordinates during owner promotion',async()=>{
+ let changed=false;
+ const {x,m,args}=await arrivedReservedController({allowOwner:o=>{if(!changed){changed=true;o.identity.position.x+=.5;}return true;}});
+ assert.equal(x.driver.beginSettlement('monk',args),null);assert.equal(changed,true);
+ assert.equal(x.ledger.read('pilot','monk'),x.owner);assert.equal(x.source.isEnabled(),true);
+ assert.equal(x.retirements(),0);assert.equal(m.observe(),null);
+ await flushStyle();assert.equal(x.controller.recoverQuarantine(),true);
 });
