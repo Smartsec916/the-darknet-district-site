@@ -63,12 +63,6 @@ function renderStoryChoices(node) {
   controls.innerHTML = node.choices.map((c, i) => VoidStory.matches(state, c.when) ? button(escapeText(c
     .text), 'story-choice:' + i) : '').join('');
 }
-function resumeStoryScene(){
-  const cursor=state.story.cursor;if(!cursor)return false;
-  if(!playStoryScene(cursor.scene,cursor.node))return false;
-  if(cursor.choices)renderStoryChoices(VoidStoryContent.dialogue[cursor.scene].nodes[cursor.node]);
-  return true;
-}
 screen.addEventListener('click', e => {
   const a = e.target.closest('button')?.dataset.action;
   if (a === 'story-intro') playStoryScene('mara_workshop_intro');

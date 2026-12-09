@@ -125,18 +125,6 @@ section {
   gap: 40px;
 }
 
-/* Third and fourth sections - Additional content areas */
-.third-section,
-.fourth-section {
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
-  position: relative;
-  height: 100vh;
-  width: 100%;
-  background-color: black;
-}
-
 
 /* ============================================================================
    BACKGROUND IMAGES - Section-specific cyberpunk backgrounds
@@ -152,36 +140,6 @@ section {
   background-image: url('attached_assets/epsiloncircle_420_Top_of_the_image_fades_to_pure_black_for_vert_d4be96d3-0564-4824-bf89-48e1c0575ada.webp');
 }
 
-/* Third section background - Continuation of gradient theme */
-.third-section {
-  background-image: url('attached_assets/epsiloncircle_420_Top_of_the_image_fades_to_pure_black_for_vert_d4be96d3-0564-4824-bf89-48e1c0575ada.webp');
-}
-
-/* Third section overlay - Top gradient fade effect */
-.third-section::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 30vh;
-  background: linear-gradient(to bottom, black, transparent);
-  pointer-events: none;
-  z-index: 1;
-}
-
-/* Fourth section background - Final background image */
-.fourth-section {
-  background-image: url('attached_assets/0_2.jpeg');
-  min-height: 100vh;
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
-  position: relative;
-  z-index: 0;
-  opacity: 1;
-}
-
 
 /* ============================================================================
    GRADIENT OVERLAYS - Smooth transitions between sections
@@ -190,10 +148,7 @@ section {
 /* Base pseudo-element setup for gradient overlays */
 .first-section::after,
 .second-section::before,
-.second-section::after,
-.third-section::before,
-.third-section::after,
-.fourth-section::before {
+.second-section::after {
   content: '';
   position: absolute;
   width: 100%;
@@ -220,32 +175,6 @@ section {
   bottom: 0;
   background: linear-gradient(to bottom, transparent, black);
   height: 30vh;
-}
-
-/* Third section top gradient fade from black */
-.third-section::before {
-  top: 0;
-  background: linear-gradient(to top, transparent, black);
-  height: 30vh;
-}
-
-/* Third and fourth section gradient overlays */
-.third-section::after,
-.fourth-section::before {
-  top: 0;
-  background: linear-gradient(to top, transparent, black);
-  height: 30vh;
-}
-
-/* Fourth section bottom gradient fade to black */
-.fourth-section::after {
-  content: '';
-  position: absolute;
-  bottom: 0;
-  width: 100%;
-  background: linear-gradient(to bottom, transparent, black);
-  height: 30vh;
-  pointer-events: none;
 }
 
 
@@ -422,25 +351,6 @@ section {
 }
 
 
-/* ============================================================================
-   BUTTONS - Interactive cyberpunk button styling
-   ============================================================================ */
-
-.enter-district-btn {
-  animation: colorShift 8s ease-in-out infinite;
-  margin-top: 120px;
-  display: block;
-  margin-left: auto;
-  margin-right: auto;
-  width: fit-content;
-  clear: both;
-}
-
-.enter-district-btn:hover {
-  transform: scale(1.05);
-  filter: brightness(1.2);
-}
-
 .game-button {
   padding: clamp(15px, 4vw, 25px) clamp(30px, 6vw, 50px);
   font-family: 'Arial', sans-serif;
@@ -496,96 +406,6 @@ section {
   transform: scale(1.05);
 }
 
-.button-container {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  align-items: center;
-}
-
-.featured-section {
-  min-height: 60vh;
-  background: rgba(0, 0, 0, 0.8);
-  padding: 20px;
-}
-
-.featured-container {
-  width: 90%;
-  max-width: 1600px;
-  margin: 0 auto;
-}
-
-.featured-title {
-  color: #00ff9d;
-  text-align: center;
-  font-size: 2em;
-  margin: 0 0 30px;
-  text-transform: uppercase;
-  text-shadow: 0 0 10px rgba(0, 255, 157, 0.5);
-}
-
-/* Digital pattern animation for featured products container */
-.featured-grid {
-  transition: opacity 0.3s ease, filter 0.3s ease, transform 0.3s ease;
-}
-
-/* Add scanline effect during transitions */
-.featured-grid::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: repeating-linear-gradient(
-    0deg,
-    transparent 0px,
-    transparent 2px,
-    rgba(0, 255, 157, 0.1) 2px,
-    rgba(0, 255, 157, 0.1) 4px
-  );
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.3s ease;
-  z-index: 1;
-}
-
-/* Activate scanlines during rotation */
-.featured-grid.rotating::before {
-  opacity: 1;
-  animation: digitalScan 0.8s ease-in-out;
-}
-
-@keyframes digitalScan {
-  0% { 
-    transform: translateY(-100%);
-    opacity: 0;
-  }
-  50% { 
-    transform: translateY(0);
-    opacity: 0.3;
-  }
-  100% { 
-    transform: translateY(100%);
-    opacity: 0;
-  }
-}
-
-.featured-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 40px;
-  width: 90%;
-  max-width: 1600px;
-  margin: 0 auto;
-  padding: 20px;
-}
-
-.featured-grid > .product-card {
-  width: 100%;
-  max-width: 350px;
-  margin: 0 auto;
-}
 
 @media (max-width: 768px) {
   section {
@@ -593,10 +413,6 @@ section {
     box-sizing: border-box;
   }
 
-  .featured-grid {
-    grid-template-columns: 1fr;
-    gap: 30px;
-  }
 }
 
 
@@ -816,18 +632,6 @@ section {
 }
 
 
-/* ============================================================================
-   SPECIAL COMPONENTS - Pod buttons and misc elements
-   ============================================================================ */
-
-.pod-button-container {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  z-index: 2;
-}
-
 .chat-button {
       position: fixed;
       bottom: 120px;
@@ -841,16 +645,6 @@ section {
       right: 20px;
 }
 
-/* === ADVERTISEMENT STYLES === */
-.ad-banner {
-  background: linear-gradient(135deg, #1a1a2e, #16213e);
-  border: 1px solid #00ff88;
-  margin: 20px 0;
-  padding: 15px;
-  text-align: center;
-  border-radius: 8px;
-  opacity: 0.85;
-}
 
 /* ============================================================================
    RESPONSIVE PUBLIC SITE - Shared tablet and phone safeguards

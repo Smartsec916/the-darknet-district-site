@@ -269,7 +269,6 @@ VoidInteractions.register('jobs',()=>{campaignBoard();});
 // Existing mission-board function name is kept isolated here for service interactions.
 const physicalCampaignBoard=campaignBoard;
 campaignBoard=function(){if(state.quest!=='open'){announce('Rook has your next job.');resumeWalking();return;}physicalCampaignBoard();screen.querySelector('.shop-layout')?.insertAdjacentHTML('beforeend','<h2>CARGO CONTACTS</h2><div class="hangar-grid">'+C.contracts.map(c=>'<article class="card"><h3>'+escapeText(c.name)+'</h3><p>'+escapeText(c.briefing)+'</p>'+button((walkingLocation?.interactions?.some(i=>i.character===({'Dr. Sol':'sol','Iona Vale':'iona','Rook':'rook'})[c.contact])?'TALK / ':'CALL / ')+escapeText(c.contact),'brief:'+c.id,false,!!state.contract)+'</article>').join('')+'</div>');screen.querySelector('.actions,.shop-heading')?.insertAdjacentHTML('beforeend',button('RETURN TO STATION','walk-resume',true));}
-const worldWorkshop=workshopOpening;
 // New campaigns wake in pod 01; existing saves keep their saved environment.
 async function districtStart(){await dock();}
 workshopOpening=async function(){if(VoidMissions.closed(state))return districtStart();await enterWalking('vesper');};

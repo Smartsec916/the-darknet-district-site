@@ -10,7 +10,7 @@ try { const raw = localStorage.getItem(SAVE_KEY), restored = C.restore(raw); if 
 let mode = 'title', view = 'dock', W, H, D, time = 0;
 let approachTime = 0;
 let current = null, elapsed = 0, spawnClock = 0, spawned = 0, resolved = 0, noticeTime = 0;
-let enemies = [], bullets = [], hostile = [], sparks = [], target = null, pointer = false, firing = false, touchFiring = false;
+let enemies = [], bullets = [], hostile = [], sparks = [], pointer = false, firing = false, touchFiring = false;
 canvas.tabIndex = 0;
 const player = { x: 0, y: 0, vx: 0, vy: 0, bank: 0, pitch: 0 };
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -45,7 +45,7 @@ function shipCard() { const s = VoidFlightCraft.stats(); return `<div class="eye
 function hud() { const name=document.querySelector('header .wide strong');if(name)name.textContent=!VoidShips.hasShip(state)?'NONE':VoidFlightCraft.ship().name; $('credits').textContent = state.credits.toLocaleString(); const max = VoidFlightCraft.stats().hull; $('hull').style.width = Math.max(0, hp / max * 100) + '%'; $('hull-number').textContent = `${Math.ceil(hp)} / ${max}`; $('weapon').textContent = `PULSE MK ${VoidFlightCraft.upgrades().guns + 1} / THRUST MK ${VoidFlightCraft.upgrades().engines + 1}`; }
 let title, dock, bar, shop;
 function flightUI(on) { $('flight-hud').classList.toggle('hidden', !on); $('touch-controls').classList.toggle('hidden', !on); $('pause').classList.toggle('hidden', !on); if (!on) $('pause').textContent = 'PAUSE'; }
-function clearInput() { VoidInput.held.clear(); pointer = false; firing = false; touchFiring = false; target = null; }
+function clearInput() { VoidInput.held.clear(); pointer = false; firing = false; touchFiring = false; }
 function launch() {
   current = C.flight(state); if (!current) return;
   save(); clearInput(); mode = 'play'; elapsed = 0; approachTime = 0; shot = 0; spawned = 0; resolved = 0; spawnClock = VOID_BALANCE.firstRaiderDelay; damageTime = 0; hp = VoidFlightCraft.stats().hull;
@@ -55,7 +55,6 @@ function launch() {
   announce(current.legal ? 'Cargo secured. Transponder clear.' : 'Contraband loaded. Stay sharp.'); hud(); tone(280, .4);
 }
 function routeClear() { return !!current && spawned >= current.enemies && resolved >= current.enemies && enemies.every(e => !VoidStory.hostile(e)); }
-function destinationVisible() { return typeof flight!=='undefined'&&flight.route?flight.route.phase==='arrived':routeClear() && elapsed / current.duration > .72; }
 function arrive() {
   if (mode !== 'play' || (!routeClear() && !(flight.route?.phase==='arrived'&&flight.route.encounter.evaded)) || elapsed < current.duration || (current.enemies && approachTime < VoidWarp.config.approachSeconds)) return;
   const reward = C.complete(state); if (!reward) return;current.repairCharged=reward.repairCharged;
@@ -89,7 +88,7 @@ function newJourney(){
   if(!VoidMissions.closed(state))VoidStory.emit(state,'campaignStart');save();hud();updateEquipmentHud();workshopOpening();
 }
 $('pause').onclick = pause;
-function aim(e) { const s = Math.min(W, H) * .9 / 14; target = { x: Math.max(-9, Math.min(9, (e.clientX - W / 2) / s)), y: Math.max(-5, Math.min(5, (e.clientY - H * .48) / s)) }; }
+function aim(e) {} // Replaced by cockpit.js.
 canvas.onpointerdown = e => { if (mode !== 'play' || !VoidInputState.current.movement || !VoidFlightSession.running() || e.button!==0) return; canvas.setPointerCapture(e.pointerId); pointer = true; firing = true; aim(e); };
 canvas.onpointermove = e => { if (mode === 'play' && VoidInputState.current.camera && (e.pointerType === 'mouse' || pointer)) aim(e); };
 canvas.onpointerup = canvas.onpointercancel = () => { pointer = false; firing = false; };
@@ -109,25 +108,7 @@ function update(dt) {
   for (const s of stars) { s.z -= dt * (mode === 'play' ? 25 : reducedMotion ? 0 : 3); if (s.z < 1) s.z += 260; }
 }
 
-function project(x,y,z){const s=Math.min(W,H)*.9/Math.max(z,1);return{x:W/2+(x-player.x*.12)*s,y:H*.48+(y-player.y*.12)*s,s}}
-const verts=[[0,-.35,-2],[-1.8,.1,1.2],[-.6,.2,.7],[0,.55,1.1],[.6,.2,.7],[1.8,.1,1.2],[0,-.65,.4]];const faces=[[0,1,2],[0,2,6],[0,6,4],[0,4,5],[2,3,4],[1,3,2],[3,5,4]];
-function ship(x,y,z,size,color,rotation=0){const ps=verts.map(v=>{let a=v[0]*Math.cos(rotation)-v[1]*Math.sin(rotation),b=v[0]*Math.sin(rotation)+v[1]*Math.cos(rotation);return project(x+a*size,y+b*size,z+v[2]*size)});ctx.lineWidth=1;faces.forEach((f,i)=>{ctx.beginPath();f.forEach((v,j)=>j?ctx.lineTo(ps[v].x,ps[v].y):ctx.moveTo(ps[v].x,ps[v].y));ctx.closePath();ctx.fillStyle=['#11263d','#184053','#102536','#162c45'][i%4];ctx.fill();ctx.strokeStyle=color;ctx.stroke()});const p=project(x,y+.25*size,z+size);ctx.shadowBlur=20;ctx.shadowColor=color;ctx.fillStyle=color;ctx.fillRect(p.x-3*p.s*size/10,p.y,6*p.s*size/10,Math.max(3,p.s*size*(.3+Math.random()*.4)));ctx.shadowBlur=0}
-let stationScene;
-function draw() {
-  ctx.clearRect(0,0,W,H);
-  if(screen.dataset.scene)return; // Interiors own their background; no exterior underneath.
-  ctx.fillStyle = '#030713'; ctx.fillRect(0, 0, W, H);
-  const dest = current && (mode === 'play' || mode === 'pause') ? current.destination : state.location;
-  const color = C.stations[dest].color;
-  const glow = ctx.createRadialGradient(W * .7, H * .4, 0, W * .7, H * .4, W * .7);
-  glow.addColorStop(0, dest === 'rusthaven' ? '#2b1449' : dest === 'foundry' ? '#38222c' : '#122d43'); glow.addColorStop(.5, '#0b1326'); glow.addColorStop(1, '#030713'); ctx.fillStyle = glow; ctx.fillRect(0, 0, W, H);
-  drawDeepSpace(dest);
-  drawPlanets(dest);
-  drawAsteroids();
-  for (const s of stars) { const p = project(s.x, s.y, s.z); ctx.globalAlpha = Math.min(1, 25 / s.z + .15); ctx.fillStyle = s.z % 3 < 1 ? color : '#b5cce6'; ctx.fillRect(p.x, p.y, Math.min(2, p.s * .07), Math.max(1, p.s * (mode === 'play' && !reducedMotion ? .32 : .08))); } ctx.globalAlpha = 1;
-  stationScene(color); if (W > 800) ship(6, 3.4, 19, 1.1, color, -.1);
-  $('flash').style.opacity = reducedMotion ? 0 : damageTime * .8;
-}
+function draw() {} // Replaced when babylon-integration.js loads: the 3D renderer draws every frame, and later scripts wrap that version. The old canvas scene that was here is gone (9 Dec 2026).
 let last = performance.now();
 function setHudText(element,value) {
   const text = String(value ?? '');
