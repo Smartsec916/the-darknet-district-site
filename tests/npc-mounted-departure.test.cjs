@@ -552,7 +552,12 @@ test('disposed scheduler never releases a replacement owner and exposes cleanup 
  assert.ok(successor);x.disposeScope();assert.equal(x.cleanup(),0);
  assert.equal(x.ledger.read('pilot',x.f.id),successor);
  const s=read('npc-made.js');
- assert.ok(s.includes('registerGateSource,cleanupGateSources,reconcileDisposedGateSources,beginGateSettlement'));
+ const api=part(s,'  const self={tick,claimGateDeparture','  const liveFn=');
+ for(const member of ['registerGateSource','cleanupGateSources','reconcileDisposedGateSources','beginGateSettlement','finishGateSettlement']){
+  assert.ok(new RegExp('(?:^|,)\\s*'+member+'\\s*(?:,|:|})').test(api),member+' exposed by mounted scheduler');
+ }
+ assert.ok(api.includes('isGateSourceDisposed:()=>disposed'));
+ assert.ok(api.includes('disposedGateSourcesPending:()=>'));
  assert.ok(s.includes('for(const id of [...people.keys()])leave(id);reconcileDisposedGateSources();'));
 });
 
