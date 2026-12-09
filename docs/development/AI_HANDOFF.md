@@ -338,7 +338,7 @@ Read [NPC_CAPABILITY_AUDIT.md](NPC_CAPABILITY_AUDIT.md) before changing NPC/Miss
 
 Consult the [faction continuity reference](../void-runner/design-source/10-faction-homeworlds.md) before changing story, characters, worlds, commerce or progression. It records the owner’s decisions on Mission 014, the Nexus and future surface access.
 
-### 9 Dec 2026 (newest): CODE ERRORS FROM THE SITE AUDIT (PR #PRNUM, branch `ccr-795867be-ar125j`; NOT MERGED, waiting for the owner's "deploy"; build `2026-12-09-audit-code-errors-1`)
+### 9 Dec 2026 (newest): CODE ERRORS FROM THE SITE AUDIT (PR #794, branch `ccr-795867be-ar125j`; NOT MERGED, waiting for the owner's "deploy"; build `2026-12-09-audit-code-errors-1`)
 
 The six code errors in the 9 Dec audit report, each with a regression test that fails on the old code (`tests/audit-code-errors.test.cjs`, `tests/test_service_errors.py`):
 
