@@ -338,7 +338,7 @@ Read [NPC_CAPABILITY_AUDIT.md](NPC_CAPABILITY_AUDIT.md) before changing NPC/Miss
 
 Consult the [faction continuity reference](../void-runner/design-source/10-faction-homeworlds.md) before changing story, characters, worlds, commerce or progression. It records the owner’s decisions on Mission 014, the Nexus and future surface access.
 
-### 9 Dec 2026 (newest): PAGES NO LONGER SCROLL INTO BLANK SPACE (PR #__PR__, branch `ccr-795867be-ar125j`; NOT MERGED, waiting for the owner's "deploy")
+### 9 Dec 2026 (newest): PAGES NO LONGER SCROLL INTO BLANK SPACE (PR #798, branch `ccr-795867be-ar125j`; NOT MERGED, waiting for the owner's "deploy")
 
 The owner: "now fix the scrolling into blank space on the store pages" (the fault noted at the end of the efficiency entry below). Three separate things made a page longer than its content. All three are fixed; nothing on any page moved (every element's position compared before and after on all 21 widget pages at 1440, 768 and 390 px wide; 122 frozen before/after screenshot pairs identical apart from one level of 255 in the last 76 px of seven pages).
 
@@ -350,7 +350,7 @@ The owner: "now fix the scrolling into blank space on the store pages" (the faul
 
 Restrictions added, widened or removed: none.
 
-### 9 Dec 2026: SITE EFFICIENCY FROM THE SITE AUDIT (PR #797, branch `ccr-795867be-ar125j`; MERGED 9 Dec 2026 on the owner's "watch it and then deploy"; __ALPHA__, Deploy site run 2254; build `2026-12-09-site-efficiency-1`)
+### 9 Dec 2026: SITE EFFICIENCY FROM THE SITE AUDIT (PR #797, branch `ccr-795867be-ar125j`; MERGED 9 Dec 2026 on the owner's "watch it and then deploy"; Alpha 1.466 per the Pages build log, Deploy site run 2254; build `2026-12-09-site-efficiency-1`)
 
 The owner: "now make my site more efficient" (the "Efficiency" section of the 9 Dec audit), then "watch it and then deploy". Nothing here changes how anything looks, plays or sounds; no ids, save formats, story, art or voices changed. Each change has a measurement taken on the unchanged code for comparison.
 
