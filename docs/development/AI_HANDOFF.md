@@ -338,7 +338,20 @@ Read [NPC_CAPABILITY_AUDIT.md](NPC_CAPABILITY_AUDIT.md) before changing NPC/Miss
 
 Consult the [faction continuity reference](../void-runner/design-source/10-faction-homeworlds.md) before changing story, characters, worlds, commerce or progression. It records the owner’s decisions on Mission 014, the Nexus and future surface access.
 
-### 9 Dec 2026 (newest): OPEN PULL REQUESTS REVIEWED; 14 CLOSED, #763 AND #633 BROUGHT IN (PR #802)
+### 9 Dec 2026 (newest): EVERY STATION'S LANDING BAY IS DARK LIKE MERIDIAN'S (PR #NNN, OPEN, not merged: the owner has not said deploy)
+
+The owner, after seeing Meridian's darker hangar go in with #802: "All other space stations should be dark like Meridian".
+
+- **What changed** (`void-runner/station-kit.js` `bayLook`, `void-runner/babylon-renderer.js`): the three things #763 did for Meridian now apply to all seven walk-in stations (`VoidStationLayouts.meridianClass`: Meridian, Kepler, Rusthaven, Foundry, Anchorage, Vigil, Holdfast). Charcoal wall plates in the landing bay, ceiling floods that reach 11 m instead of 21 m, and a station door sign that lights through its lettering.
+- **Each station keeps its own tint and trim.** The wall colour is the station's own, brought down to Meridian's darkness and never brighter than it (Vigil's pale walls needed the largest cut; Rusthaven, Foundry and Holdfast were already darker and use Meridian's factors as they are). Accent paint, lamp colour and wear are untouched.
+- **Left alone:** the derelict station (a different scene with its own look), the rooms beyond the bay (corridor, living area, store, bar), station exteriors, and Meridian's own low red wall lamps (they were Meridian's before #763 and were not part of the request).
+- **Checked** with before/after screenshots of Kepler and Vigil and an after screenshot of Rusthaven (Chromium, software renderer). Not checked on a real GPU or on High.
+- **Tests:** `tests/station-kit.test.cjs` gained one (every station's bay is no brighter than Meridian's, floods at 11 m, the derelict has none).
+- `BUILD` is `2026-12-09-all-station-bays-dark`; inventory regenerated. PR #802 is merged (Deploy site run 2269, still running when this was written).
+
+Restrictions added, widened or removed: none.
+
+### 9 Dec 2026: OPEN PULL REQUESTS REVIEWED; 14 CLOSED, #763 AND #633 BROUGHT IN (PR #802)
 
 The owner: "now review the 25 other open pull requests", then "yes, close the 14 and merge #763 and #633". The review read each PR against the live code; none was run. PR #801 (notes only) is merged and live as Alpha 1.478 (Deploy site run 2266).
 
