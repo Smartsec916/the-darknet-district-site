@@ -168,6 +168,18 @@ body[data-hud="immersive"] .tdnd-hud-layer::after {
   animation: tdnd-hud-scan calc(22s * var(--tdnd-hud-animation-speed)) linear infinite;
 }
 
+/* The page scanlines (the ::before below) are twice as tall as the section they lie over and slide upwards, so
+   half of them always hung past the end of the section. Where nothing cut that half off it counted as page:
+   blank space to scroll into after the last card, as tall as the page itself at the start of each pass. This
+   makes the (empty) .scanlines element the size of its section and cuts the lines off at its edge. The lines
+   themselves are placed and sized exactly as before; only the part beyond the section is gone. */
+body[data-hud="immersive"] .scanlines {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  pointer-events: none;
+}
+
 body[data-hud="immersive"] .scanlines::before {
   opacity: var(--tdnd-hud-scanline-intensity);
   animation-duration: calc(18s * var(--tdnd-hud-animation-speed));
