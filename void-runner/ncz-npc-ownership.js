@@ -484,6 +484,7 @@
   }
   return Object.freeze({...coordinator,claim,onActorSourceScanComplete:scanned,resolveDestinationPreparation,reservedDestinationScope,destinationScopeCurrent,beginSettlement,stepSettlement,finishSettlement,
    settlement:()=>active?.settlement||null,
+   hasOutstandingSourceWork:()=>!!active||checking||claiming||settling||resolvingPreparation,
    canAcquire(){
     if(active||checking||claiming||settling)return false;
     checking=true;
@@ -510,6 +511,61 @@
    cancel(token){if(checking||claiming||settling||!active||active.token!==token||active.settlement||active.settlementUncertain)return false;
     if(coordinator.cancel(token)!==true)return false;active=null;return true;}});
  }
- const api={createOwnershipLedger,createSourceLeaseCoordinator,createMountedSourceOwnership};
+
+ // Runtime owner for a sequence of street mounts. One shared ledger spans
+ // replacements, including a previous login's unresolved cleanup. A mount
+ // lease is opaque and exact; acquisition remains off until settlement and
+ // destination activation are integrated by a trusted gameplay caller.
+ function createStreetOwnershipLifecycle(){
+  const ledger=createOwnershipLedger(),retained=new Set();
+  let slot=null,busy=false;
+  const validMount=m=>object(m)&&typeof m.isGateSourceDisposed==='function'&&
+   typeof m.disposedGateSourcesPending==='function'&&typeof m.reconcileDisposedGateSources==='function';
+  function begin(account,session){
+   if(busy||slot||!id(account)||!object(session))return null;
+   const lease=Object.freeze({account,session,options:Object.freeze({sourceLedger:ledger,sourceGeneration:null})});
+   slot={lease,mount:null};return lease;
+  }
+  function attach(lease,mount){
+   if(busy||!slot||slot.lease!==lease||slot.mount||!validMount(mount)||retained.has(mount))return false;
+   busy=true;
+   try{
+    if(mount.isGateSourceDisposed()!==false)return false;
+    slot.mount=mount;return true;
+   }catch{return false;}finally{busy=false;}
+  }
+  function abort(lease){
+   if(busy||!slot||slot.lease!==lease||slot.mount)return false;
+   slot=null;return true;
+  }
+  // The scene owner disposes the exact scheduler first. Do not restart it,
+  // discard an uncertain owner or accept disposal of a different mount.
+  function retire(lease,mount){
+   if(busy||!slot||slot.lease!==lease||slot.mount!==mount||!validMount(mount))return false;
+   busy=true;
+   try{
+    if(mount.isGateSourceDisposed()!==true)return false;
+    retained.add(mount);slot=null;return true;
+   }catch{return false;}finally{busy=false;}
+  }
+  function sweep(){
+   if(busy)return 0;
+   busy=true;let released=0;
+   try{
+    for(const mount of retained){
+     try{
+      if(mount.isGateSourceDisposed()!==true)continue;
+      mount.reconcileDisposedGateSources();
+      if(mount.isGateSourceDisposed()===true&&mount.disposedGateSourcesPending()===false){
+       retained.delete(mount);released++;
+      }
+     }catch{}
+    }
+    return released;
+   }finally{busy=false;}
+  }
+  return Object.freeze({begin,attach,abort,retire,sweep,retainedCount:()=>retained.size});
+ }
+ const api={createOwnershipLedger,createSourceLeaseCoordinator,createMountedSourceOwnership,createStreetOwnershipLifecycle};
  if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.VoidNpcOwnership=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

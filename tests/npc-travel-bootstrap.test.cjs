@@ -198,3 +198,56 @@ test('ownership appearing during model instantiation disables and disposes the d
  assert.equal(f.allocated.length,1);assert.equal(f.allocated[0].enabled,false);assert.equal(f.allocated[0].disposed,true);
  assert.ok(f.ledger.read('pilot','monk'));
 });
+
+
+/* A trusted runtime owner retains disposed schedulers independently of the
+ * player district, without granting the next mount automatic acquisition. */
+function ownershipLifecycleFixture(){
+ const {createStreetOwnershipLifecycle}=require('../void-runner/ncz-npc-ownership.js');
+ const life=createStreetOwnershipLifecycle(),session={},otherSession={};
+ const mount=()=>{let disposed=false,pending=true,fail=false,calls=0;
+  return {isGateSourceDisposed:()=>disposed,disposedGateSourcesPending:()=>pending,
+   reconcileDisposedGateSources(){calls++;if(fail)throw Error('scanner unavailable');},
+   dispose(){disposed=true;},clear(){pending=false;},fail(v){fail=v;},calls:()=>calls};};
+ return {life,session,otherSession,mount};
+}
+test('street lifecycle admits one exact mount and does not enable automatic acquisition',()=>{
+ const f=ownershipLifecycleFixture(),a=f.life.begin('pilot',f.session),m=f.mount();
+ assert.ok(a);assert.equal(a.options.sourceGeneration,null);
+ assert.equal(f.life.begin('pilot',f.session),null);
+ assert.equal(f.life.attach({...a},m),false);
+ assert.equal(f.life.attach(a,m),true);assert.equal(f.life.abort(a),false);
+ assert.equal(f.life.retire(a,m),false);assert.equal(f.life.retire(a,f.mount()),false);
+ assert.equal(f.life.sweep(),0);assert.equal(m.calls(),0);
+ m.dispose();assert.equal(f.life.retire(a,m),true);
+ const b=f.life.begin('pilot',f.session);assert.ok(b);
+ assert.equal(b.options.sourceLedger,a.options.sourceLedger);
+ assert.equal(f.life.attach(b,m),false);assert.equal(f.life.abort(b),true);
+});
+test('street lifecycle preserves old account and session ownership until confirmed cleanup',()=>{
+ const f=ownershipLifecycleFixture(),a=f.life.begin('pilot',f.session),m=f.mount(),ledger=a.options.sourceLedger;
+ const owner=ledger.register({account:'pilot',actor:'monk',session:f.session,generation:1,leg:0,quarter:'avenue',identity:{},controller:{}});
+ assert.ok(owner);assert.equal(f.life.attach(a,m),true);m.dispose();assert.equal(f.life.retire(a,m),true);
+ const b=f.life.begin('other',f.otherSession);assert.ok(b);assert.equal(b.options.sourceLedger,ledger);
+ assert.equal(ledger.read('other','monk'),null);assert.equal(ledger.read('pilot','monk'),owner);
+ assert.equal(f.life.sweep(),0);assert.equal(f.life.retainedCount(),1);
+ assert.equal(ledger.invalidate(owner),true);m.clear();
+ assert.equal(f.life.sweep(),1);assert.equal(f.life.retainedCount(),0);
+ assert.equal(f.life.sweep(),0);assert.equal(m.calls(),2);
+ assert.equal(f.life.abort(b),true);
+});
+test('street lifecycle retains failed or uncertain recovery and refuses stale leases',()=>{
+ const f=ownershipLifecycleFixture(),a=f.life.begin('pilot',f.session),m=f.mount();
+ assert.equal(f.life.attach(a,m),true);m.dispose();assert.equal(f.life.retire(a,m),true);
+ const b=f.life.begin('pilot',f.otherSession),n=f.mount();assert.ok(b);assert.equal(f.life.attach(b,n),true);
+ assert.equal(f.life.retire(a,m),false);assert.equal(f.life.abort(a),false);
+ m.fail(true);m.clear();assert.equal(f.life.sweep(),0);assert.equal(f.life.retainedCount(),1);
+ m.fail(false);assert.equal(f.life.sweep(),1);assert.equal(f.life.retainedCount(),0);
+ assert.equal(n.calls(),0);assert.equal(f.life.retire(b,n),false);
+});
+test('street lifecycle rejects invalid scope and refuses a scheduler that is already disposed',()=>{
+ const f=ownershipLifecycleFixture();assert.equal(f.life.begin('',f.session),null);assert.equal(f.life.begin('pilot',null),null);
+ const a=f.life.begin('pilot',f.session),m=f.mount();m.dispose();
+ assert.equal(f.life.attach(a,m),false);assert.equal(f.life.attach(a,{}),false);assert.equal(f.life.abort(a),true);
+ assert.equal(f.life.abort(a),false);assert.ok(f.life.begin('pilot',f.otherSession));
+});
