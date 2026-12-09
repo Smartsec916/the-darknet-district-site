@@ -338,16 +338,18 @@ Read [NPC_CAPABILITY_AUDIT.md](NPC_CAPABILITY_AUDIT.md) before changing NPC/Miss
 
 Consult the [faction continuity reference](../void-runner/design-source/10-faction-homeworlds.md) before changing story, characters, worlds, commerce or progression. It records the owner’s decisions on Mission 014, the Nexus and future surface access.
 
-### 9 Dec 2026 (newest): THE BAR STOOLS AND ARMCHAIRS ARE PURPLE TOO (PR #806, OPEN, not merged: the owner has not said deploy)
+### 9 Dec 2026 (newest): THE BAR STOOLS, ARMCHAIRS AND BOOTHS ARE ONE PURPLE (PR #806, OPEN; the owner said "Make the booth cushions the same purple  then yes, watch it and then deploy")
 
 The owner, after the purple booths went live: "Match the bar stools and armchairs with the purple".
 
 - **Why it needed code:** the bar stool and the armchair are Meshy models (`prop_stool`, `prop_armchair` in `void-runner/assets/models/station-kit/station-props-interior.glb`). Their red upholstery is painted into their colour pictures, so the cushion material's colour does not reach them.
 - **What changed** (`void-runner/station-kit.js`): when the props are downloaded, the red in those two pictures is repainted once to the cushions' colour, keeping the shading (`repaintRed`, `repaintPicture`; about a million pixels each, done once per visit, not per room). Steel, the stool's brown wood and every other colour are left alone. The model file itself is unchanged.
 - **One setting:** `CUSHION` (`#2c1046`) in `station-kit.js` now colours the booths' cushions (`st_leather`) and the repainted seats; `CUSHIONED` lists the props that get repainted. Change `CUSHION` and all of them follow.
-- **Where:** all seven walk-in stations: the bar's six stools, the two armchairs in the hall and the two in the living area. The simple stools drawn at Low quality (`meridian-art.js`, no props there) use the purple of the simple booth benches; they were brown.
+- **Where:** all seven walk-in stations: the bar's six stools, the two armchairs in the hall and the two in the living area (Medium quality and above, where the Meshy props are used).
+- **Low quality is different:** there are no armchairs, and the stools are the older shared `bar-stool` model (`prop:bar-stool`, also used in the District), which has a black seat, not a red one. It is unchanged. Tinting it for the stations only would need its seat material cloned per room; offered to the owner, not done. The cylinder stools `meridian-art.js` draws only when neither stool model is available now use the purple of the simple booth benches (they were brown).
+- **The booths were then brought to the same purple** (the owner, on seeing the screenshots: "Make the booth cushions the same purple"). Cause: a picture's colours are gamma-decoded when drawn and a plain material colour is not, so `#2c1046` as a plain colour came out lilac beside the same colour painted into the seats' pictures. `cushionFlat()` decodes `CUSHION` for the booths' material (`st_leather`) and trims it (`CUSHION_TRIM`) so that booths under their table lamps measure the same on screen as the armchairs (Meridian, Medium, median of the purple pixels: booths 40,7,72; armchairs 35,7,61; stools at the bar 51,16,74; the booths were 118,62,150 before). **The booths are therefore a much deeper purple than in Alpha 1.492.**
 - **If the browser cannot repaint** (no canvas), the seat keeps its red picture; it is never missing.
-- **Checked** with screenshots on Meridian (Chromium, software renderer, Medium): stools, both pairs of armchairs, and stools beside a booth. **Not checked** on a real GPU or at High. The stools stand in the bar's dimmer light, so they read as a deeper purple than the booths under their table lamps.
+- **Checked** with screenshots on Meridian (Chromium, software renderer): at Medium the stools, both pairs of armchairs, a booth beside the armchairs and a booth beside a stool; at Low the booths and the black stools. **Not checked** on a real GPU or at High.
 - **Tests:** `tests/station-kit.test.cjs` (red becomes the cushions' colour with its shading, nothing else changes, both seats are wired). Node suite: see the PR.
 - **Restrictions:** none added, widened or removed.
 

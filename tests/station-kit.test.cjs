@@ -63,7 +63,12 @@ test('every station\'s landing bay is as dark as Meridian\'s',()=>{
 test('every seat cushion is the cushions\' colour: the stool and the armchair have their red upholstery repainted',()=>{
  // The owner, 9 Dec 2026: "Change the seat cushion color to purple", then "Match the bar stools and armchairs with the purple".
  const k=fs.readFileSync(path.join(__dirname,'..','void-runner','station-kit.js'),'utf8'),rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),target=rgb(Kit.CUSHION);
- assert(k.includes("pbr('st_leather',{color:CUSHION,"),'the booths\' cushions and the repainted seats share one colour setting');
+ // "Make the booth cushions the same purple" (the owner, 9 Dec 2026): the booths' plain colour comes from the same setting, gamma-decoded like a picture's colours
+ // (used as it is, it came out lilac beside the repainted seats), so it is purple and darker than the raw value in every channel.
+ assert(k.includes("pbr('st_leather',{rough:.6,metal:0}).albedoColor=new B.Color3(...cushionFlat());"),'the booths\' cushions and the repainted seats share one colour setting');
+ const flatColour=Kit.cushionFlat();assert.equal(flatColour.length,3);assert(flatColour[2]>flatColour[0]&&flatColour[0]>flatColour[1],'purple');
+ flatColour.forEach((v,i)=>{assert(v>0&&v<target[i]/255*.5,'decoded, not the raw value: '+v);assert(v>=Math.pow(target[i]/255,2.2)&&v<=Math.pow(target[i]/255,2.2)*2.5,'close to the decoded colour: '+v);});
+ assert.notDeepEqual(Kit.cushionFlat('#463a10'),flatColour,'follows the colour it is given');
  assert.deepEqual(Kit.CUSHIONED,['prop_stool','prop_armchair']);
  assert(k.includes('for(const name of CUSHIONED)if(parsed.own[name]?.color)parsed.own[name].color=await repaintPicture(parsed.own[name].color);'),'repainted once, when the props are downloaded');
  // both seats are in the interior props file, each with its own colour picture to repaint

@@ -85,6 +85,12 @@
     The booths' cushions are a plain material (st_leather below). The bar stool and the armchair are Meshy models whose red upholstery is painted into
     their colour pictures, so that red is repainted once, when the props are downloaded: same shading, the cushions' colour. CUSHION recolours all of them. */
  const CUSHION='#2c1046',CUSHIONED=['prop_stool','prop_armchair'];
+ /* The booths' plain colour, as red, green, blue for the material (the owner, 9 Dec 2026, on seeing lilac booths beside the repainted seats: "Make the
+    booth cushions the same purple"). A picture's colours are gamma-decoded when it is drawn and a plain material colour is not, so CUSHION used as it
+    is came out far lighter than the same colour painted into the seats' pictures. It is decoded here, then trimmed so that the booths under their table
+    lamps measure the same on screen as the armchairs (Meridian, Medium: booths 40,7,72; armchairs 35,7,61; stools at the bar 51,16,74). */
+ const CUSHION_TRIM=[1.9,1.6,1.5];
+ function cushionFlat(colour=CUSHION){const n=parseInt(colour.slice(1),16);return [n>>16&255,n>>8&255,n&255].map((v,i)=>Math.pow(v/255,2.2)*CUSHION_TRIM[i]);}
  // Repaints red upholstery in RGBA bytes, in place. The average red becomes `colour`; lighter, darker and paler reds keep their shading; greys, browns
  // and every other colour are left alone. Returns how many pixels changed.
  function repaintRed(px,colour=CUSHION){
@@ -154,7 +160,7 @@
   pbr('st_dark',{sharedSet:'kit_gunmetal',color:'#ffffff',k:.55,rough:.6,metal:.4});
   pbr('st_accent',{sharedSet:'kit_steel',color:L.accent,k:space?2.6:1.5,rough:.55,metal:.15});
   pbr('st_marking',{color:'#d8a326',rough:.7,metal:0});
-  pbr('st_leather',{color:CUSHION,rough:.6,metal:0}); // seat cushions: purple on every station (the owner, 9 Dec 2026); before that each station had its own (red, blue, brown, pale grey)
+  pbr('st_leather',{rough:.6,metal:0}).albedoColor=new B.Color3(...cushionFlat()); // seat cushions: purple on every station (the owner, 9 Dec 2026); before that each station had its own (red, blue, brown, pale grey)
   pbr('st_counter',{color:'#0f1012',rough:.36,metal:.1});
   pbr('st_glass',{color:'#3f6d5e',rough:.08,metal:.1,alpha:.55});
   const bottle=pbr('st_bottle',{color:'#8a4f22',rough:.1,metal:.1,emissive:new B.Color3(.2,.09,.03)});bottle.alpha=.92;
@@ -466,6 +472,6 @@
 
  // True only while the walk-in station is the scene on screen (it is kept, switched off, while its own space scene is flown).
  let aboardNode=null;
- const api={get aboard(){return !!(aboardNode&&!aboardNode.isDisposed()&&aboardNode.isEnabled());},identity,look,bayLook,parseGLB,fetchAll,fetchProps,ready,materials,bake,along,interiorPlan,interiorLamps,dressInterior,exteriorPlan,dressExterior,dressDerelict,HIDDEN,yawFor,CUSHION,CUSHIONED,repaintRed,_set(k){kit=k;}};
+ const api={get aboard(){return !!(aboardNode&&!aboardNode.isDisposed()&&aboardNode.isEnabled());},identity,look,bayLook,parseGLB,fetchAll,fetchProps,ready,materials,bake,along,interiorPlan,interiorLamps,dressInterior,exteriorPlan,dressExterior,dressDerelict,HIDDEN,yawFor,CUSHION,CUSHIONED,cushionFlat,repaintRed,_set(k){kit=k;}};
  if(typeof module!=='undefined')module.exports=api;else root.VoidStationKit=api;
 })(globalThis);
