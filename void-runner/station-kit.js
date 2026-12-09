@@ -129,7 +129,7 @@
   pbr('st_dark',{sharedSet:'kit_gunmetal',color:'#ffffff',k:.55,rough:.6,metal:.4});
   pbr('st_accent',{sharedSet:'kit_steel',color:L.accent,k:space?2.6:1.5,rough:.55,metal:.15});
   pbr('st_marking',{color:'#d8a326',rough:.7,metal:0});
-  pbr('st_leather',{color:id==='vigil'?'#8d99a3':id==='kepler'?'#2f4a63':id==='holdfast'||id==='foundry'?'#5a3a22':'#3a0c11',rough:.6,metal:0});
+  pbr('st_leather',{color:'#2c1046',rough:.6,metal:0}); // seat cushions: purple on every station (the owner, 9 Dec 2026); before that each station had its own (red, blue, brown, pale grey)
   pbr('st_counter',{color:'#0f1012',rough:.36,metal:.1});
   pbr('st_glass',{color:'#3f6d5e',rough:.08,metal:.1,alpha:.55});
   const bottle=pbr('st_bottle',{color:'#8a4f22',rough:.1,metal:.1,emissive:new B.Color3(.2,.09,.03)});bottle.alpha=.92;
@@ -246,8 +246,9 @@
   // Furniture in the places the plan already gives it.
   if(F.bar){const B0=F.bar,n=Math.round(B0.length/2);for(let i=0;i<n;i++){const z=B0.z-B0.length/2+(i+.5)*B0.length/n;put('bar_counter','hall',[B0.x,0,z],yawFor['+x'],[B0.length/n/2,1,1]);put('backbar','hall',[B0.backX-.25,0,z],yawFor['+x'],[B0.length/n/2,1,1]);}}
   if(F.store){const S0=F.store;for(const k of [-.25,.25])put('bar_counter','store',[S0.x,0,S0.z+k*S0.length],yawFor['+x'],[S0.length/4,1,1]);for(const z of S0.shelves||[])put('shop_shelf','store',[S0.shelfX-.3,0,z],yawFor['+x']);}
-  for(const t of F.tables||[]){put('table','hall',[t.x,0,t.z]);put('chair','hall',[t.x+1.6,0,t.z],yawFor['-x']);put('chair','hall',[t.x-1.6,0,t.z],yawFor['+x']);}
-  for(const s of F.sofas||[])put('booth','hall',[s.x,0,s.z],yawFor['-x'],[s.length/3.2,1,1]);
+  // a booth's table stands among its benches (no loose chairs); a bench faces the way its plan entry says
+  for(const t of F.tables||[]){put('table','hall',[t.x,0,t.z],t.yaw||0,[(t.length||2.2)/2.2,1,1]);if(!t.booth){put('chair','hall',[t.x+1.6,0,t.z],yawFor['-x']);put('chair','hall',[t.x-1.6,0,t.z],yawFor['+x']);}}
+  for(const s of F.sofas||[])put('booth','hall',[s.x,0,s.z],yawFor[s.normal||'-x'],[s.length/3.2,1,1]);
   for(const p of F.pods||[]){const side=Math.abs((p.facing??Math.PI)-Math.PI/2)<.01;put('pod_shell','living',side?[p.x+1.21,p.y,p.z]:[p.x,p.y,p.z+1.21],yawFor[side?'+x':'+z']);}
   if(F.terminal)put('terminal','corridor',[F.terminal.x-.34,0,F.terminal.z],yawFor['-x']);
   for(const z of ports)put('porthole','corridor',[C.x1,1.75,z],yawFor['-x']);
@@ -258,9 +259,9 @@
   // Meshy props (Medium and above): hangar service gear against the walls, a vending machine and armchairs off the routes, the bar's stools.
   for(const [key,zone,x,z,yaw] of [['prop_loader','hangar',12.6,-9.5,2.5],['prop_generator','hangar',-15.6,-7.4,Math.PI/2],['prop_fuelpump','hangar',-12.4,-5.2,Math.PI/2],['prop_toolcart','hangar',-11.7,-12.2,1.2],['prop_toolcart','hangar',9.4,1.9,Math.PI],
    ['prop_cylinders','hangar',16.7,-11.4,-Math.PI/2],['prop_cylinders','hangar',-16.7,-23.6,Math.PI/2],['prop_container','hangar',-16.4,-12.6,Math.PI/2],['prop_container','hangar',16.4,-8,-Math.PI/2],
-   ['prop_vending','hall',6,40.55,Math.PI],['prop_armchair','hall',11.4,60.4,.25],['prop_armchair','hall',13,60.5,-.2],['prop_armchair','living',-3.9,17.4,Math.PI/2],['prop_armchair','living',-3.9,19.1,Math.PI/2]])put(key,zone,[x,0,z],yaw);
+   ['prop_vending','hall',6,40.55,Math.PI],['prop_armchair','hall',9.4,41,Math.PI+.2],['prop_armchair','hall',10.9,41.05,Math.PI-.25],['prop_armchair','living',-3.9,17.4,Math.PI/2],['prop_armchair','living',-3.9,19.1,Math.PI/2]])put(key,zone,[x,0,z],yaw);
   for(const st of F.stools||[])put('prop_stool','hall',[st.x,0,st.z],0);
-  for(const [key,x,z,yaw] of [['crate_b',-14.6,60.8,Math.PI/2],['drum',-12.9,61,0],['drum',14.6,61,0],['crate_a',-14.4,18.9,.2]])put(key,z>40?'hall':'living',[x,0,z],yaw,key==='crate_a'?[.7,.7,.7]:[1,1,1]);
+  for(const [key,x,z,yaw] of [['crate_b',-14.6,60.8,Math.PI/2],['drum',-12.9,61,0],['drum',-11.9,61.05,0],['crate_a',-14.4,18.9,.2]])put(key,z>40?'hall':'living',[x,0,z],yaw,key==='crate_a'?[.7,.7,.7]:[1,1,1]);
   return out;
  }
  // Where the fittings in interiorPlan shine from. Colours: the station's own lamp colour inside, cooler floods in the hangar, cold
