@@ -78253,7 +78253,7 @@
       "spawn"
     ]
   },
-  "revision": "ca67e92c856a161c",
+  "revision": "fd5db8fcedc60443",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -102395,7 +102395,7 @@
     "void-runner/menu.js": "89309b5d5e2e3505d65eea88d96f1803c52df5bea7bd2584e515c2a35c93e5e3",
     "void-runner/meridian-art.js": "12ccc926029343d178823ebc6cc125eea76903a3da10ddbd703ed0e7c3112528",
     "void-runner/meridian-interior-kit.js": "8ba96cf08df03ca3ae29397f5f71cbb20f4402195c6686ff120320ec81d1f846",
-    "void-runner/meridian-interior.js": "aeba7b9c844f171de57659d138c3a5f8604ef263b80aab0479d9a34f2d43cc9a",
+    "void-runner/meridian-interior.js": "2aae090182099d3775c0adeea9c0407307a61f82d14d00e0f4edb7c0cc05407a",
     "void-runner/meridian-kitbash.js": "9a56e451e8020d2eab0294e2a8f7c763e1fb1dc62d29bfa02dbf7646b715ed28",
     "void-runner/meridian-station.js": "09b2cd52cc2ccaa693af4f3f840761fba7de0042f75b70f205bda5954d4466da",
     "void-runner/milked-build.js": "8ff349a4da363af7cdbb1b7e9991232d549c8063e4b270daef4691d6830da658",
