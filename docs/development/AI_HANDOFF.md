@@ -338,7 +338,33 @@ Read [NPC_CAPABILITY_AUDIT.md](NPC_CAPABILITY_AUDIT.md) before changing NPC/Miss
 
 Consult the [faction continuity reference](../void-runner/design-source/10-faction-homeworlds.md) before changing story, characters, worlds, commerce or progression. It records the owner’s decisions on Mission 014, the Nexus and future surface access.
 
-### 9 Dec 2026 (newest): A TAXI PASSENGER IS NO LONGER SENT HOME AT THE DISTRICT GATE (PR #800, MERGED AND LIVE 9 Dec 2026 on the owner's "yes, watch it and then deploy"; Alpha 1.476 per the Pages build log, Deploy site run 2264)
+### 9 Dec 2026 (newest): OPEN PULL REQUESTS REVIEWED; 14 CLOSED, #763 AND #633 BROUGHT IN (PR #802)
+
+The owner: "now review the 25 other open pull requests", then "yes, close the 14 and merge #763 and #633". The review read each PR against the live code; none was run. PR #801 (notes only) is merged and live as Alpha 1.478 (Deploy site run 2266).
+
+**Brought in here (their branches belong to other sessions, so the changes were carried onto this branch and the two PRs closed with a pointer):**
+- **#763, Meridian hangar** (`void-runner/station-kit.js`, `void-runner/babylon-renderer.js`): charcoal wall plates in Meridian's landing bay only (`hangar:st_hull`, `hangar:st_wall`, same textures), ceiling floods reach 11 m instead of 21 m there, and the station door sign lights through its lettering. Other stations are unchanged. Checked with before/after screenshots in Chromium (software renderer, Medium).
+- **#633, multiplayer room test** (`tests/district-hub-low-quay-rooms.test.cjs`, 3 tests): two players in Low Quay or the Stale arrival room see each other, players elsewhere do not, leaving is handled once, an unknown room is refused. No game code.
+
+**Closed as already live or overtaken:** #785 (shuttle rear view; #784 fixed it), #704 (went live as #709), #692, #691, #690 (Low Quay cast, residences, casting; newer versions are live), #687 and #669 (R2 delivery; the finished version is live), #685 (live as Mission 013 West Quay Delivery), #663 and #662 (written for the city before the 29 Nov rebuild).
+
+**Closed as finished experiments. Their results, so they are not lost:**
+- **#755 glow masks** (`?quayGlow=mask|batch`): pictures identical, no consistent frame-time gain, food court and upper walkway slower (37.9 to 41.0 ms; 47.1 to 49.7/51.4 ms). This is the measurement of the glow's mask cost that earlier notes said was still needed; it is negative.
+- **#754 cached visibility candidates** on top of the #746 culling: flat or slower in all 12 view/preset/GPU combinations (Intel and RTX 4050).
+- **#744 lighter distant models** (Plug & Play front, two food stalls): large triangle saving (front 44,064 to 4,896) but no frame-time gain; triangle count is not the Low Quay bottleneck on Intel. Not tested together with the #746 culling. Worth revisiting only if a ROG Ally test says otherwise.
+- **#747 Cherry Byte 4K textures:** the fixes it led to are live (#749, #750). Still true per its notes: five assets carry 4K textures; the apartment studio harness set and cuffs still upload on demand (266 and 172 ms hitches); compressing Cherry's textures would cut GPU memory from 384 to 96 MiB but grow her download from 13.8 to 52.8 MB.
+- Frame times quoted in different PRs cannot be compared with each other (the same view reads 26 to 51 ms across them); only the paired numbers inside one PR mean anything.
+- **From #663:** developer jumps into Low Quay and Plug & Play were already hidden by the veil; diners pop in after a direct developer jump into the club, and fading them in was tried and rejected (fading diners look like pale ghosts).
+- **From #662:** the endless grid of alleys beyond the city was the owner's own 27 Nov direction; if still wanted it must be designed around the rebuilt map.
+- **From #669:** 27 files (about 45 MB: Anchorage, Vantor, station kit, props, ships, kit textures, owl stencil) are still served from the site and are candidates to move to R2 with `npm run asset:publish` if the 1 GB Pages limit bites again.
+
+**Still open, with what each waits on:**
+- Owner decisions: #753 (build all Low Quay people behind the loading screen: no pop-in stutter, but first visit loads in about 55 to 77 s instead of 13 to 28 s; #752 depends on it), #686 (automatic cloud saving; needs a minimum gap between uploads), #682 (patrol stations and relays; the last recorded instruction was assets "without adding placements", and it bars patrol stations from Rook freight with no owner source), #673 (truck store with agent-chosen prices and a redesigned utility truck; #684 depends on it).
+- Unfinished: #775 (Stripe/Printful storefront: never tested against real Stripe or Printful; merging would change how the live apparel page loads its Shopify button; needs Firestore rules, a retention decision and a privacy-policy update), #762 (Sable Volt's Old Town voice: 109 of 110 lines recorded, fails its own check until the last take is chosen), #671 (scheduled characters through gates; active in another session; it brings back a Tier 2/3-only and no-cats rule that the notes say must not exist), #752, #684.
+
+Restrictions added, widened or removed: none.
+
+### 9 Dec 2026: A TAXI PASSENGER IS NO LONGER SENT HOME AT THE DISTRICT GATE (PR #800, MERGED AND LIVE 9 Dec 2026 on the owner's "yes, watch it and then deploy"; Alpha 1.476 per the Pages build log, Deploy site run 2264)
 
 The owner: "then fix the taxi escort smoke test failure" (the intermittent CI failure "actual NPC seated after clearance timed out" recorded in the #797 entry below). It was a real game fault that a slow or busy computer can hit, not a test fault.
 
