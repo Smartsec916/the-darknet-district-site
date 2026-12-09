@@ -24,6 +24,11 @@
   derelict:{hull:'#6f6d68',wall:'#4d4b47',deck:'#6e6b66',accent:'#8a4a2a',light:'#ff5a3a',lamp:[1,.4,.3],grime:.6}
  };
  const look=id=>identity[id]||identity.meridian;
+ /* THE LANDING BAY IS DARK ON EVERY STATION (owner, 9 Dec 2026: "All other space stations should be dark like Meridian"; Meridian's own bay was darkened
+    on 6 Dec). Charcoal wall plates and ceiling floods that reach 11 m, so the light pools under the lamps. Each station keeps its own wall tint, brought
+    down to Meridian's darkness and never brighter than it; the derelict is a different scene with its own look and is left alone. */
+ const BAY={hull:.27,wall:.23,flood:11},luma=h=>{const n=parseInt(String(h).slice(1),16);return .2126*(n>>16&255)+.7152*(n>>8&255)+.0722*(n&255);};
+ function bayLook(id){if(id==='derelict'||!identity[id])return null;const k=Math.min(1,luma(identity.meridian.wall)/luma(identity[id].wall));return {hull:BAY.hull*k,wall:BAY.wall*k,flood:BAY.flood};}
 
  // ------------------------------------------------------------------ the file ------------------------------------------------------------------
  // Reads every mesh of a GLB into plain arrays, in the game's coordinates (glTF is right-handed; negating z keeps lettering unmirrored).
@@ -113,10 +118,11 @@
   pbr('st_hull',{set:'st_hull',color:space?L.hull:L.wall,k:(space?2.3:1.05)*dirt,bump:1.1});
   pbr('st_hull_dark',{set:'st_hull',color:L.hull,k:1.15*dirt,bump:1.1});pbr('st_hull_in',{set:'st_hull',color:L.wall,k:1.1*dirt,bump:1.1});pbr('st_hull_paint',{set:'st_hull',color:L.accent,k:2.6*dirt,bump:1.1}); // replacement plates and painted plates on the outer hull // inside (the hangar's big plates) it takes the dark wall tone
   pbr('st_wall',{set:'st_wall',color:L.wall,k:.85*dirt});
-  // Charcoal cladding in the Meridian landing bay shares the original plate textures and surface detail.
-  if(!space&&id==='meridian'){
-   pbr('hangar:st_hull',{set:'st_hull',color:L.wall,k:.27});
-   pbr('hangar:st_wall',{set:'st_wall',color:L.wall,k:.23});
+  // Charcoal cladding in every station's landing bay shares the original plate textures and surface detail (bayLook above).
+  const bay=space?null:bayLook(id);
+  if(bay){
+   pbr('hangar:st_hull',{set:'st_hull',color:L.wall,k:bay.hull});
+   pbr('hangar:st_wall',{set:'st_wall',color:L.wall,k:bay.wall});
   }
   pbr('st_deck',{set:'st_deck',color:L.deck,k:1.25*dirt,bump:1.2});
   pbr('st_tank',{set:'st_wall',color:space?'#dcdccf':'#8f9088',k:space?1.15:1});
@@ -268,7 +274,7 @@
   for(let z=C.z0+1;z<C.z1;z+=2)lamp('corridor',[0,C.h-.5,z],warm,.5,7);
   for(const id of ['living','store','hall']){const r=R[id],w=r.x1-r.x0,d=r.z1-r.z0,nx=Math.max(1,Math.round(w/4)),nz=Math.max(1,Math.round(d/4)),sx=w/nx,sz=d/nz;
    for(let i=0;i<nx;i++)for(let j=0;j<nz;j++){const x=r.x0+sx*(i+.5),z=r.z0+sz*(j+.5);if((i+j)%2)lamp(id,[x-sx/4,r.h-.5,z+sz/8],warm,r.h>4?.85:.5,r.h>4?11:8);else for(const k of [-1,1])lamp(id,[x,r.h-.55,z+k*sz/4],warm,r.h>4?.9:.55,r.h>4?11:8);}}
-  const floodRange=def.id==='meridian'?11:21;
+  const floodRange=bayLook(def.id)?.flood||21;
   for(let z=G.z0+3;z<G.z1-1;z+=6)for(const x of [-13.5,-4.5,4.5,13.5])lamp('hangar',[x,G.h-2.5,z],cool,1.5,floodRange,.25);
   for(const w of def.walls||[]){const len=w.to-w.from,sign=w.normal[0]==='+'?1:-1,at=(t,y,off)=>w.axis==='z'?[w.fixed+sign*off,y,t]:[t,y,w.fixed+sign*off];
    if(w.window){const n=Math.max(1,Math.round(len/4));for(let i=0;i<n;i++)lamp(w.room,at(w.from+len/n*(i+.5),2.4,.5),space,1.5,7,.6);continue;}
@@ -436,6 +442,6 @@
 
  // True only while the walk-in station is the scene on screen (it is kept, switched off, while its own space scene is flown).
  let aboardNode=null;
- const api={get aboard(){return !!(aboardNode&&!aboardNode.isDisposed()&&aboardNode.isEnabled());},identity,look,parseGLB,fetchAll,fetchProps,ready,materials,bake,along,interiorPlan,interiorLamps,dressInterior,exteriorPlan,dressExterior,dressDerelict,HIDDEN,yawFor,_set(k){kit=k;}};
+ const api={get aboard(){return !!(aboardNode&&!aboardNode.isDisposed()&&aboardNode.isEnabled());},identity,look,bayLook,parseGLB,fetchAll,fetchProps,ready,materials,bake,along,interiorPlan,interiorLamps,dressInterior,exteriorPlan,dressExterior,dressDerelict,HIDDEN,yawFor,_set(k){kit=k;}};
  if(typeof module!=='undefined')module.exports=api;else root.VoidStationKit=api;
 })(globalThis);

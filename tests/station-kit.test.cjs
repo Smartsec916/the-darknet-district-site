@@ -37,3 +37,21 @@ test('the renderer falls back to the earlier dressing when the kit is missing, a
  assert(r.includes("if(!kitNode)globalThis.VoidMeridianInteriorKit?.dress(scene,roomRoot,'ikit:')"));assert(r.includes("globalThis.VoidMeridianKitbash?.dress(scene,built,'kit:')"));
  assert(vr.includes('const want=session||globalThis.VoidStationKit?.aboard||globalThis.VoidVantor?.active?1:.3;'));assert.equal(Kit.aboard,false);
 });
+
+// Owner, 9 Dec 2026: "All other space stations should be dark like Meridian". Every walk-in station's landing bay gets the charcoal plates and the
+// short ceiling floods; each keeps its own wall tint, never brighter than Meridian's. The derelict is another scene and is left alone.
+test('every station\'s landing bay is as dark as Meridian\'s',()=>{
+ const base=Kit.bayLook('meridian'),luma=h=>{const n=parseInt(h.slice(1),16);return .2126*(n>>16&255)+.7152*(n>>8&255)+.0722*(n&255);};
+ assert.deepEqual(base,{hull:.27,wall:.23,flood:11});
+ assert.deepEqual(Layouts.meridianClass.slice().sort(),Object.keys(Kit.identity).filter(id=>id!=='derelict').sort(),'every walk-in station has a look');
+ for(const id of Layouts.meridianClass){
+  const bay=Kit.bayLook(id),wall=luma(Kit.identity[id].wall);assert(bay,id+' has a dark bay');
+  assert(bay.hull<=base.hull+1e-9&&bay.wall<=base.wall+1e-9,id+' is not brighter than Meridian');
+  assert(wall*bay.wall<=luma(Kit.identity.meridian.wall)*base.wall+1e-6,id+': the wall plates are no lighter than Meridian\'s');
+  const floods=Kit.interiorLamps(Layouts.layout(id)).filter(l=>l.zone==='hangar'&&l.power===1.5);
+  assert(floods.length>=8,id+' keeps its ceiling floods');assert(floods.every(l=>l.range===11),id+': the floods pool under the lamps');
+ }
+ assert.equal(Kit.bayLook('derelict'),null);assert.equal(Kit.bayLook('nowhere'),null);
+ const r=fs.readFileSync(path.join(__dirname,'..','void-runner','babylon-renderer.js'),'utf8');
+ assert(r.includes("if(VoidStationLayouts.meridianClass.includes(room?.id)&&def.id==='crew-pressure-door-sign'){"),'every station\'s door sign lights through its lettering');
+});
