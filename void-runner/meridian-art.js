@@ -116,8 +116,8 @@
    box('hall-cove',[.06,.06,H.z1-H.z0-1],[H.x0+.36,H.h-.28,(H.z0+H.z1)/2],cove,parent);
    for(const [a,b] of [[H.x0+.6,-2.6],[2.6,H.x1-.6]])box('hall-cove',[b-a,.06,.06],[(a+b)/2,H.h-.28,H.z0+.36],cove,parent);
   }
-  // Sofas under the windows: deep red leather, as on the reference sheet.
-  const sofaLeather=metal('sofa-leather','#6b1d24',0,.62);
+  // Booth benches when the kit is not loaded: purple, like the kit's cushions.
+  const sofaLeather=metal('sofa-leather','#4a1d6b',0,.62);
   if(!kitOn)for(const {x,z,length,normal='-x'} of F.sofas||[]){const alongZ=normal[1]==='x',back=normal[0]==='-'?.48:-.48,at=(a,b)=>alongZ?[x+b,z+a]:[x+a,z+b],size=(a,h,b)=>alongZ?[b,h,a]:[a,h,b];
    for(const d of [-length/4,length/4]){const [cx,cz]=at(d,0);ellipsoid('sofa-cushion',[cx,.52,cz],size(length/2-.08,.22,.95),sofaLeather);}const [bx,bz]=at(0,back);ellipsoid('sofa-back-cushion',[bx,.92,bz],size(length-.1,.62,.26),sofaLeather);}
   const api={dispose(){disposed=true;for(const l of lights)l.dispose();if(podObserver)scene.onBeforeRenderObservable.remove(podObserver);for(const m of owned)m.dispose(false,false);for(const t of textures)t.dispose();}};return api;
