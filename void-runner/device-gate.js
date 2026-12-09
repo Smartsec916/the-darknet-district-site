@@ -5,6 +5,7 @@
    How it is used (void-runner.html): this script runs first, in the head. Every game script tag in the page is marked type="text/tdd-game" and every game stylesheet rel="tdd-stylesheet", so the
    browser neither downloads nor runs them. At the end of the body, release() either writes those tags back in their original order (desktop: the game starts
    exactly as it always did) or shows the landing page (nothing of the game is downloaded and no service worker is registered).
+   release() also notes any game script that fails to download and tells the player once the page has loaded (missingNotice).
    classify() is pure and unit-tested (tests/device-gate.test.cjs). Nothing here touches saves, accounts or the network. */
 (function(root){
  'use strict';
@@ -88,15 +89,42 @@
   return true;
  }
 
+ /* Game files that did not arrive. release() writes about 340 script tags. The browser skips a tag whose file fails to download and runs the rest, so the game used to reach its menu with a
+    feature silently missing (site audit, 9 Dec 2026). Each such file is listed in `failed`, and when the page has finished loading the player is told which one and offered a reload.
+    Nothing is blocked: an ad blocker that always stops one file (ad-screens.js is the in-world billboards) must not lock anyone out, so CONTINUE closes the notice. */
+ const failed=[];
+ function missingText(list){
+  const names=list.map(src=>String(src).split(/[?#]/)[0].split('/').pop());
+  return 'A game file did not load: '+names.slice(0,3).join(', ')+(names.length>3?' and '+(names.length-3)+' more':'')+'. Parts of the game may be missing or not work. Check your connection, then reload.';
+ }
+ function missingNotice(){
+  const d=root.document;if(!failed.length||!d.body)return false;
+  let box=d.getElementById('tdd-missing');
+  if(box){box.firstChild.textContent=missingText(failed);return true;}
+  box=d.createElement('div');box.id='tdd-missing';box.setAttribute('role','alert');
+  box.style.cssText='position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:2147483000;box-sizing:border-box;max-width:min(92vw,680px);display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;justify-content:center;padding:12px 16px;color:#fff0c9;background:rgba(20,8,4,.96);border:1px solid #ffb347;font:13px/1.45 "Courier New",Courier,monospace;text-align:center';
+  const text=d.createElement('span');text.textContent=missingText(failed);box.appendChild(text);
+  for(const [label,act] of [['RELOAD',()=>root.location.reload()],['CONTINUE',()=>box.remove()]]){
+   const b=d.createElement('button');b.type='button';b.textContent=label;b.style.cssText='font:700 12px/1.2 "Courier New",monospace;letter-spacing:.12em;color:#fff0c9;background:#2a1408;border:1px solid #ffb347;padding:8px 14px;cursor:pointer';
+   b.addEventListener('click',act);box.appendChild(b);
+  }
+  d.body.appendChild(box);return true;
+ }
+
  /* Called by the page, once, at the end of the body. */
  function release(){
   const d=root.document;
   if(!decided.allow){landing();return false;}
+  const tags=[...d.querySelectorAll('script[type^="text/tdd-game"][src]')];
+  /* Watch the classic game scripts written below (not the account module, which may fail offline while local play goes on, and not scripts a feature adds later and checks itself). */
+  const watched=new Set(tags.filter(tag=>tag.getAttribute('type')==='text/tdd-game').map(tag=>tag.getAttribute('src')));
+  root.addEventListener('error',event=>{const t=event.target,src=t&&t.tagName==='SCRIPT'&&t.getAttribute?t.getAttribute('src'):null;if(!src||!watched.has(src)||failed.includes(src))return;failed.push(src);if(d.readyState==='complete')missingNotice();},true);
+  root.addEventListener('load',missingNotice);
   /* Written in place, in document order, so the scripts run exactly as the static tags always did (parser-blocking, in sequence). */
-  for(const tag of [...d.querySelectorAll('script[type^="text/tdd-game"][src]')])d.write('<script '+(tag.getAttribute('type')==='text/tdd-game-module'?'type="module" ':'')+'src="'+tag.getAttribute('src').replace(/"/g,'&quot;')+'"><\/script>');
+  for(const tag of tags)d.write('<script '+(tag.getAttribute('type')==='text/tdd-game-module'?'type="module" ':'')+'src="'+tag.getAttribute('src').replace(/"/g,'&quot;')+'"><\/script>');
   return true;
  }
 
- const api={classify,recommendQuality,COPY,SOCIAL,decision:decided,release,styles,SHORT_SIDE_PHONE,SHORT_SIDE_TABLET};
+ const api={classify,recommendQuality,COPY,SOCIAL,decision:decided,release,styles,failed,missingText,missingNotice,SHORT_SIDE_PHONE,SHORT_SIDE_TABLET};
  if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.VoidDeviceGate=api;
 })(typeof window!=='undefined'?window:globalThis);

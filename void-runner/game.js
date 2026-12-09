@@ -3,9 +3,10 @@
 const C = VoidCampaign, $ = id => document.getElementById(id);
 const canvas = $('space'), ctx = canvas.getContext('2d'), screen = $('screen');
 const SAVE_KEY = 'void-runner-campaign-v1';
-let state = C.fresh(), hasSave = false, saveAvailable = true, legacyRetired = false;
+let state = C.fresh(), hasSave = false, saveAvailable = true, legacyRetired = false, saveUnreadable = false;
 // A campaign from before The Darknet District reset is retired: it is not loaded, a verified copy is kept under SAVE_KEY + '.retired' (or '.retired.2', ... if one is already kept: C.retireLegacy), and only then is the slot freed for the new campaign.
-try { const raw = localStorage.getItem(SAVE_KEY), restored = C.restore(raw); if (restored) { state = restored; hasSave = true; } else if (raw && C.isLegacy(raw)) { C.retireLegacy(localStorage, SAVE_KEY, raw); localStorage.removeItem(SAVE_KEY); legacyRetired = true; } } catch { saveAvailable = false; }
+// A campaign this build can neither load nor retire (damaged, or saved by a newer build) stays in the slot, and a verified copy is kept under SAVE_KEY + '.unreadable' (C.keepUnreadable) before save() can write over it. saveUnreadable is 'kept', or 'lost' when the copy could not be made; the main menu says which.
+try { const raw = localStorage.getItem(SAVE_KEY), restored = C.restore(raw); if (restored) { state = restored; hasSave = true; } else if (raw && C.isLegacy(raw)) { C.retireLegacy(localStorage, SAVE_KEY, raw); localStorage.removeItem(SAVE_KEY); legacyRetired = true; } else if (raw) { saveUnreadable = 'lost'; try { C.keepUnreadable(localStorage, SAVE_KEY, raw); saveUnreadable = 'kept'; } catch { /* storage is full: the menu says the copy could not be made */ } } } catch { saveAvailable = false; }
 let mode = 'title', view = 'dock', W, H, D, time = 0;
 let approachTime = 0;
 let current = null, elapsed = 0, spawnClock = 0, spawned = 0, resolved = 0, noticeTime = 0;
@@ -80,7 +81,7 @@ screen.addEventListener('click', event => {
 });
 function newJourney(){
   VoidFlightCraft.resetIdle();
-  legacyRetired=false;state=C.fresh();state.location='vesper';C.startDistrictCampaign(state);current=null;trialGear=null;devMissileTrial=false;clearInput();
+  saveUnreadable=false;legacyRetired=false;state=C.fresh();state.location='vesper';C.startDistrictCampaign(state);current=null;trialGear=null;devMissileTrial=false;clearInput();
   elapsed=approachTime=shot=spawnClock=spawned=resolved=damageTime=0;
   enemies=[];bullets=[];hostile=[];sparks=[];missionObjects=[];
   shieldHP=shieldDelay=driveTime=driveCooldown=droneClock=0;
