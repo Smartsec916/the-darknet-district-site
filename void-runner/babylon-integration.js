@@ -16,12 +16,9 @@ try {
     if (r.migrated) setTimeout(graphicsSave, 0);   // write the corrected value once so an old automatic or unchosen High is not read again
   }
 } catch {}
-const rendererParam = new URLSearchParams(location.search).get('renderer');
-// URL parameters cannot revive the obsolete renderer.
 VoidBabylon.setQuality(VoidGraphics.quality);
 const navigationReveal = VoidNavigationReveal.create();
-let expedition = null,
-  walker = null,
+let walker = null,
   walkingLocation = null,
   walkTarget = null,
   walkingKeys = new Set(),
@@ -89,7 +86,7 @@ launch = function prepareCampaignFlight() {
     return preparingLaunch.then(() => { if(VoidFlightSession.owns(owner)) return prepareCampaignFlight(); });
   }
   ambientTraffic = VoidTraffic.create(() => 0);
-  walker = walkingLocation = expedition = null;
+  walker = walkingLocation = null;
   walkingKeys.clear();
   document.exitPointerLock?.();
   if (!C.flight(state) && !trialGear) { dock(); announce('Choose a destination or accept a job before launching.'); return; }
@@ -290,7 +287,7 @@ async function leaveWalking(){return launch();}
 const migrationJourney = newJourney;
 newJourney = function() {
   preparationGeneration++;
-  walkingLocation = walker = expedition = escortShip = null;
+  walkingLocation = walker = escortShip = null;
   walkingKeys.clear();
   migrationJourney();
 };

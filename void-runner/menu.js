@@ -336,25 +336,4 @@ update = function(dt) {
     .hull * .25);
   VoidAudio.tick(dt);
 };
-const menuDraw = draw;
-draw = function() {
-  if (mode !== 'menu') {
-    menuDraw();
-    return;
-  }
-  ctx.fillStyle = '#030915';
-  ctx.fillRect(0, 0, W, H);
-  drawDeepSpace('meridian');
-  ctx.save();
-  ctx.globalAlpha = .7;
-  drawStationExterior('meridian', W * .77 + (reducedMotion ? 0 : Math.sin(time * .04) * 15), H * .51, W *
-    .34);
-  ctx.restore();
-  for (let i = 0; i < 80; i++) {
-    const x = (i * 173.71 + (reducedMotion ? 0 : time * (.3 + i % 3 * .15))) % W,
-      y = (i * 91.13) % H;
-    ctx.fillStyle = i % 3 ? '#c4e1ed80' : '#6bd4d580';
-    ctx.fillRect(x, y, 1, 1);
-  }
-};
 // (Meridian's sky is no longer requested at startup: world.js loads each sky on first use.)

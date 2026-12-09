@@ -85,7 +85,6 @@ function stepMissileCombat(dt,velocity){
  updateMissileHud();
 }
 // The Babylon view draws missiles in 3D (flight-fx.js); this is the 2D fallback only.
-function drawMissiles(){for(const m of missiles){const p=flightPoint(m),q=flightPoint({x:m.x-m.direction.x*5,y:m.y-m.direction.y*5,z:m.z-m.direction.z*5});if(p.z>1&&q.z>1){ctx.strokeStyle='#d9d2c4';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(q.x,q.y);ctx.lineTo(p.x,p.y);ctx.stroke();ctx.fillStyle='#fff3d6';ctx.fillRect(p.x-2,p.y-2,4,4);}}}
 /* Lock-on HUD: the seeker circle in front; a target inside it is acquired over the lock time: four brackets close in and turn onto it (with the seeking tone),
    then a solid box and LOCK (the locked tone). The selected target (Next / Previous / Nearest) is marked even outside the circle. */
 function drawMissileReticle(){

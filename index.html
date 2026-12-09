@@ -322,7 +322,6 @@
       object-fit: contain;
       margin: 10px auto;
     }
-.featured-container {
 </style>
   <link href="./home-navigation.css" rel="stylesheet" type="text/css">
   <link href="./iris-account.css" rel="stylesheet" type="text/css">
@@ -413,7 +412,7 @@
 
   <!-- Firebase Authentication -->
   <script type="module">
-    import {auth, provider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged} from './firebase-auth.js';
+    import {auth, getRedirectResult, onAuthStateChanged} from './firebase-auth.js';
 
     // Function to show success message
     function showSuccessMessage(user) {
@@ -474,39 +473,6 @@
         document.body.removeChild(errorMsg);
       }, 3000);
     }
-
-    // Improved authentication function with popup/redirect fallback
-    window.enterTheDistrict = function() {
-      console.log("Attempting sign-in...");
-
-      // Detect if inside iframe — signInWithPopup may not work reliably
-      if (window.self !== window.top) {
-        console.warn("⚠️ You're inside an iframe. Redirecting instead of popup.");
-        signInWithRedirect(auth, provider);
-        return;
-      }
-
-      signInWithPopup(auth, provider)
-        .then((result) => {
-          const user = result.user;
-          console.log("User signed in:", user.displayName);
-          showSuccessMessage(user);
-        })
-        .catch((error) => {
-          console.warn("Popup sign-in failed:", error.code);
-          if (
-            error.code === "auth/popup-blocked" ||
-            error.code === "auth/popup-closed-by-user" ||
-            error.code === "auth/web-storage-unsupported"
-          ) {
-            console.log("Falling back to redirect-based sign-in.");
-            signInWithRedirect(auth, provider);
-          } else {
-            console.error("Unhandled Firebase auth error:", error);
-            showErrorMessage();
-          }
-        });
-    };
 
     // Check for redirect result on page load
     getRedirectResult(auth)
