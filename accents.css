@@ -189,140 +189,9 @@ body.site-home .tdd-ghost--r { color: #ff3366; }
 body.site-home .tdd-ghost--c { color: #00e5ff; }
 body.site-home .cyberpunk-title.is-slicing .tdd-ghost { opacity: 0.85; }
 
-/* ---------------------------------------------------------------------------
-   VOID RUNNER TEASER — replaces Enter the District until the game launches.
-   The logo uses the same type treatment as the game's main menu.
-   --------------------------------------------------------------------------- */
+/* The Function plaque below is sized from this. (It was the width of the old Void Runner teaser's logo; the teaser itself is gone.) */
 body.site-home {
-  /* Shared so the Function plaque below can match the logo's width. */
   --tdd-vr-logo-size: clamp(40px, 7vw, 92px);
-}
-
-body.site-home .tdd-vr {
-  position: relative;
-  isolation: isolate;
-  display: grid;
-  justify-items: center;
-  gap: 10px;
-  margin: 50px auto 0;
-  padding: 64px clamp(28px, 7vw, 110px) 58px;
-  width: fit-content;
-  max-width: calc(100vw - 32px);
-  text-align: center;
-}
-
-/* Frosted glass with no outline: the haze fades out toward every edge. */
-body.site-home .tdd-vr::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -2;
-  background: rgba(4, 7, 19, 0.62);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
-  -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 55%, transparent 100%);
-  mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 55%, transparent 100%);
-  pointer-events: none;
-}
-
-/* The Void Runner menu scene, drawn by void-runner-backdrop.js, faded behind the logo. */
-body.site-home .tdd-vr-backdrop {
-  position: absolute;
-  /* Larger than the panel so the scene can draw big and fade out softly
-     well beyond the logo. */
-  top: -42%;
-  bottom: -42%;
-  left: -24%;
-  right: -24%;
-  z-index: -1;
-  width: 148%;
-  height: 184%;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 1.6s ease;
-  /* Screen blending drops the black of space, so only the lit station and
-     planet show over the skyline. */
-  mix-blend-mode: screen;
-  /* Soft oval edge, plus a long fade from the top so the planet's upper half
-     dissolves into the skyline. */
-  -webkit-mask-image:
-    radial-gradient(ellipse 50% 50% at 50% 50%, #000 62%, transparent 100%),
-    linear-gradient(to bottom, transparent 10%, rgba(0, 0, 0, 0.35) 30%, #000 52%);
-  -webkit-mask-composite: source-in;
-  mask-image:
-    radial-gradient(ellipse 50% 50% at 50% 50%, #000 62%, transparent 100%),
-    linear-gradient(to bottom, transparent 10%, rgba(0, 0, 0, 0.35) 30%, #000 52%);
-  mask-composite: intersect;
-}
-
-body.site-home .tdd-vr-backdrop.is-ready {
-  opacity: 0.85;
-}
-
-body.site-home .tdd-vr-kicker {
-  margin: 0;
-  font: 11px/1.4 monospace;
-  letter-spacing: 0.3em;
-  color: #81a7af;
-}
-
-/* Same treatment as .game-logo in void-runner/menu.css. */
-body.site-home .tdd-vr-logo {
-  margin: 4px 0 0;
-  font-family: Impact, 'Arial Narrow', sans-serif;
-  font-size: var(--tdd-vr-logo-size);
-  font-weight: 900;
-  letter-spacing: -0.025em;
-  line-height: 0.94;
-  transform: skew(-5deg);
-  color: #e5ebe6;
-  text-shadow: 2px 3px 0 #173b43;
-  text-transform: none;
-}
-
-body.site-home .tdd-vr-logo span {
-  color: #6ce4cf;
-  font-size: 0.75em;
-}
-
-body.site-home .tdd-vr-kicker,
-body.site-home .tdd-vr-sub {
-  /* Keeps the small lines readable over the station. */
-  text-shadow: 0 0 6px #000, 0 1px 3px #000;
-}
-
-body.site-home .tdd-vr-sub {
-  margin: 0;
-  font: 11px/1.4 monospace;
-  letter-spacing: 0.45em;
-  color: #b6bebb;
-}
-
-body.site-home .tdd-vr-status {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  margin: 12px 0 0;
-  padding: 7px 14px;
-  font: 12px/1.3 'Courier New', monospace;
-  letter-spacing: 0.24em;
-  text-transform: uppercase;
-  color: #ffb547;
-  border: 1px solid rgba(255, 181, 71, 0.35);
-  background: rgba(30, 18, 0, 0.7);
-}
-
-body.site-home .tdd-vr-status i {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #ffb547;
-  box-shadow: 0 0 8px #ffb547;
-  animation: tdd-breathe-amber 2.6s ease-in-out infinite;
-}
-
-@keyframes tdd-breathe-amber {
-  50% { opacity: 0.3; }
 }
 
 /* ---------------------------------------------------------------------------
@@ -471,14 +340,9 @@ body.site-home .tdd-function-desc {
 @media (max-width: 640px) {
   /* Leave room under the teaser for the Iris button. */
   body.site-home .first-section { padding-bottom: 96px; }
-  body.site-home .tdd-vr { margin-top: 40px; }
-  body.site-home .tdd-vr-status { font-size: 11px; letter-spacing: 0.12em; padding: 7px 10px; }
-  body.site-home .tdd-vr-sub { letter-spacing: 0.25em; }
-  body.site-home .tdd-vr-kicker { letter-spacing: 0.18em; font-size: 10px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  body.site-home .tdd-vr-status i,
   body.site-home .tdd-iris-avatar svg,
   body.site-home .top-nav a:hover {
     animation: none !important;

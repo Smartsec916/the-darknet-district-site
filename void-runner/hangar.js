@@ -1,10 +1,6 @@
 /* Station menus reuse the campaign inventory and account-verified equipment list. */
 function shipDetails(ship){return row('Hull / shields',ship.hull+' / '+ship.shield)+row('Shield recharge',ship.recharge+' / sec')+row('Top speed / acceleration',ship.flight.maxSpeed+' / '+ship.flight.acceleration)+row('Yaw / pitch',ship.flight.yawRate+' / '+ship.flight.pitchRate)+row('Laser damage',ship.laser+' × base')+row('Warp spool',ship.spool+' s')+row('Missile rack',ship.missile.capacity+' / launcher required');}
-function hangar(){
- view='hangar';const ship=VoidShips.get(state),gear={...VoidShips.equipment,...VoidContent.creditGear,...VoidContent.gear};
- menuPage(C.stations[state.location].name.toUpperCase()+' / HANGAR','Your ships. <em>Your loadout.</em>',
-  '<p>Switch ships here. Each hull keeps its loadout. Swap owned weapons, shields and drive modules between ships.</p><div class="hangar-grid">'+Object.values(VoidShips.ships).map(s=>`<article class="card" style="--ship-color:${s.color}"><span class="tag">${state.activeShip===s.id?'ACTIVE SHIP':VoidShips.owns(state,s.id)?'OWNED':'NOT OWNED'}</span><h2>${s.name}</h2>${shipDetails(s)}${button(state.activeShip===s.id?'ACTIVE':VoidShips.owns(state,s.id)?'SELECT SHIP':'BUY AT STATION SHOP','ship-select:'+s.id,false,!VoidShips.owns(state,s.id)||state.activeShip===s.id)}</article>`).join('')+'</div><h2>'+ship.name+' / EQUIPMENT</h2><div class="hangar-grid">'+['weapon','shield','utility','missile'].map(slot=>'<section class="card"><h3>'+slot.toUpperCase()+'</h3>'+Object.entries(gear).filter(([,g])=>g.slot===slot).map(([id,g])=>{const owned=C.ownsEquipment(state,id,ownedGear),active=state.loadout[slot]===id;return `<div class="hangar-item"><span>${g.name}<small>${owned?'OWNED':VoidContent.gear[id]?'ACCOUNT ITEM':'LOCKED'}</small></span>${button(active?'UNEQUIP':owned?'EQUIP':'LOCKED','hangar-equip:'+id,true,!owned)}</div>`;}).join('')+'</section>').join('')+'</div>'+button('STATION SHOP','shop'));
-}
+function hangar(){} // Replaced by prologue-integration.js (the maintenance bay).
 const hangarShop=shop;
 shop=function(){
  hangarShop();if(view!=='shop')return;
@@ -14,10 +10,10 @@ shop=function(){
 const rookMissileLine={who:'rook',text:'Two hot runs and you’re still breathing. I’ve got something for the next one. Head to the station shop. Tell them Rook sent you. They’ll fit a missile launcher — installation’s on me. I know a guy in Tessaly with more work. Admin. Runs The Darknet District in NeoChinatown with his partner Iris. I’ve marked the Tessaly Belt Anchorage. Press L for your Mission Log; pick what you want to track.'};
 function missileOffer(){if(!state.missileUnlocked||state.missileOfferSeen)return false;state.missileOfferSeen=true;VoidUniverse.unlock(state);save();talk('dock',[rookMissileLine],()=>shop(),'OPEN STATION SHOP →','A message from Rook');return true;}
 const hangarDock=dock;
-dock=function(tab='dock'){departureImages[state.location]?.load();if(tab==='dock'&&missileOffer())return;hangarDock(tab);if(tab==='dock'&&view==='dock')screen.querySelector('.actions')?.insertAdjacentHTML('beforeend',button('HANGAR','hangar',true)+(state.quest==='open'?button('NAVIGATION','navigation',true):''));};
+dock=function(tab='dock'){if(tab==='dock'&&missileOffer())return;hangarDock(tab);if(tab==='dock'&&view==='dock')screen.querySelector('.actions')?.insertAdjacentHTML('beforeend',button('HANGAR','hangar',true)+(state.quest==='open'?button('NAVIGATION','navigation',true):''));};
 const hangarArrive=arrive;
 arrive=function(){const before=state.combatRuns;hangarArrive();if(state.combatRuns>before&&state.missileUnlocked&&!state.missileOfferSeen&&speech){speech.lines.push(rookMissileLine);state.missileOfferSeen=true;VoidUniverse.unlock(state);save();}};
-function navigation(){view='navigation';menuPage('FLIGHT PLANNING','Choose a <em>destination.</em>','<p>Launch, turn toward the destination marker, and hold the warp control until the ring fills. Hostiles can pull you out en route.</p><div class="hangar-grid">'+Object.entries(C.stations).map(([id,s])=>`<article class="card"><h3>${s.name}</h3>${button(id===state.location?'CURRENT LOCATION':'PLOT ROUTE','destination:'+id,false,id===state.location||!!state.contract)}</article>`).join('')+'</div>');}
+function navigation(){} // Replaced by world-integration.js (routes are chosen from the cockpit).
 function hangarAction(e){const a=e.target.closest('button')?.dataset.action;if(['play','pause'].includes(mode))return;
  if(a==='hangar')hangar();else if(a==='navigation')navigation();
  else if(a?.startsWith('ship-buy:')){if(C.buyShip(state,a.slice(9))){save();hud();shop();announce('Ship added to your Hangar. Your active ship is unchanged.');}}

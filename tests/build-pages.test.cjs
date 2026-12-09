@@ -11,7 +11,7 @@ test('the site publishes what the branch deployment did, without dot or undersco
  for(const f of ['.github/workflows/pages.yml','.gitignore','.agents/memory/MEMORY.md','_licensed/void-runner/x.vrpak','exports/blackout-protocol-primary.zip','docs/VOID_RUNNER_VR_ARCADE.md','docs/development/mission-001/notification-1920.png','tests/smoke.cjs','tools/assets/build-pages.cjs','tools/animation-pipeline/clips.json','static/void-runner.html','static/attached_assets/x.png'])assert.ok(!B.publishable(f),f);
  // the Render services' source and the working notes are not served (live-site audit, 3 Dec 2026); asset licence and credit files still are
  for(const f of ['server.py','void_runner_api.py','identity_api.py','blackout_api.py','CLAUDE.md','AGENTS.md','VOID_RUNNER_HANDOFF.md','replit.md','package.json','package-lock.json','requirements-void-runner.txt','PACKAGE.txt','scripts/post-merge.sh','blackout-protocol/firestore.rules','blackout-protocol/FIREBASE-SETUP.md','void-runner/art/PROMPTS.md'])assert.ok(!B.publishable(f),f);
- for(const f of ['robots.txt','sitemap.xml','void-runner/assets/audio/score/LICENSES.md','void-runner/assets/models/CREDITS.md','blackout-protocol/decoders/draco/README.md','void-runner/save-manifest.json','hak5_products.json'])assert.ok(B.publishable(f),f);
+ for(const f of ['robots.txt','sitemap.xml','void-runner/assets/audio/score/LICENSES.md','void-runner/assets/models/CREDITS.md','void-runner/save-manifest.json','hak5_products.json'])assert.ok(B.publishable(f),f);
 });
 
 test('unreferenced originals are not shipped: each exists in the repository and no shipped page, script, stylesheet or manifest names it',()=>{

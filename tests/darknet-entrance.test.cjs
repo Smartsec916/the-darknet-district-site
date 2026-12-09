@@ -23,7 +23,7 @@ test('the games page restores VOID//RUNNER branding and attracts attention witho
   assert.match(page,/prefers-reduced-motion:no-preference/);assert.match(page,/\.games-grid > \.game-card \{ animation:game-attract/);assert.match(page,/\.game-card:focus-visible \{ animation:none/);
   for(const game of ['/origins/index.html','blackout-protocol/'])assert.ok(page.includes('href="'+game+'"'),f+' '+game);assert.match(page,/<h3>Raven<\/h3>[\s\S]{0,500}Coming Soon/,f+' Raven is Coming Soon (the owner, 19 Nov 2026)');
  }
- for(const f of ['void-runner.html','static/void-runner.html','void-runner-sw.js','void-runner-backdrop.js','void-runner/game.js','void-runner/save-manifest.json'])assert.ok(fs.existsSync(f),f);
+ for(const f of ['void-runner.html','static/void-runner.html','void-runner-sw.js','void-runner/game.js','void-runner/save-manifest.json'])assert.ok(fs.existsSync(f),f);
 });
 test('game menu restores VOID//RUNNER while internal filenames remain stable',()=>{
  const html=read('void-runner.html'),menu=read('void-runner/menu.js');

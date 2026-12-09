@@ -13,12 +13,3 @@ function drawWarpObjects(r,speed){
  for(let i=0;i<2;i++){const t=(seconds*.035+i*.43)%1,z=2.8-t*1.8,rad=H*(i?.11:.19)/z,x=cx+(i?-1:1)*W*.76/z,y=H*(i?.24:.65);const g=ctx.createRadialGradient(x-rad*.35,y-rad*.3,rad*.02,x,y,rad);g.addColorStop(0,i?'#9589a7':'#5487a6');g.addColorStop(.65,i?'#4c425d':'#284864');g.addColorStop(1,'#060b18');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,rad,0,Math.PI*2);ctx.fill();}
  ctx.restore();
 }
-function drawTravelStation(){
- const r=flight.route;if(!r)return;const c=VoidWarp.config,seconds=r.progress*c.warpSeconds;
- if(r.phase!=='arrived'&&(r.phase!=='warp'||seconds<c.destinationRevealSeconds))return;
- const reveal=Math.max(0,Math.min(1,(seconds-c.destinationRevealSeconds)/(c.warpSeconds-c.destinationRevealSeconds)));
- const approach=r.phase==='arrived'?Math.min(1,approachTime/c.approachSeconds):0;
- // Continuous width at warp exit; no replacement station or scale jump.
- const width=W*(.012+.34*reveal*reveal+.40*approach*approach);
- ctx.save();drawStationExterior(r.destination,W*.5,H*.44,width);ctx.restore();
-}
