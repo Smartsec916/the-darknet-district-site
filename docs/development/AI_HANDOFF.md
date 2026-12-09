@@ -338,7 +338,23 @@ Read [NPC_CAPABILITY_AUDIT.md](NPC_CAPABILITY_AUDIT.md) before changing NPC/Miss
 
 Consult the [faction continuity reference](../void-runner/design-source/10-faction-homeworlds.md) before changing story, characters, worlds, commerce or progression. It records the owner’s decisions on Mission 014, the Nexus and future surface access.
 
-### 9 Dec 2026 (newest): EVERY STATION'S LANDING BAY IS DARK LIKE MERIDIAN'S (PR #803, OPEN, not merged: the owner has not said deploy)
+### 9 Dec 2026 (newest): THE REST OF EACH STATION IS DARK TOO (PR pending, OPEN, not merged: the owner has not said deploy)
+
+The owner, after the landing bays (#803): "now make the rest of each station dark too".
+
+- **What changed** (`void-runner/station-kit.js`, `void-runner/babylon-renderer.js`): the wall plates of every room aboard the seven walk-in stations (corridor, living area, outfitter, bar) now use the same dark factor as the landing bay (`bayLook(id).wall`), so there is one wall material for the whole interior instead of a dark bay next to lighter rooms. Every sign aboard a station now lights through its lettering (before, only the station door sign did; the others glowed as a flat coloured panel, which looked washed out against dark walls).
+- **Left alone on purpose:** the room lamps (their power, range and colour), so shop counters, the bar and people stay readable; the derelict station; station exteriors; Meridian's low red wall lamps; the Sleeping Pod room.
+- **Checked** with before/after screenshots of Meridian's corridor, living area, store and bar, and an after screenshot of the Vigil's corridor (Chromium, software renderer, Medium). Not checked on a real GPU or on High; Foundry, Anchorage, Holdfast, Kepler and Rusthaven rooms were not screenshotted (same code path, different tint).
+- **Tests:** the station-kit test now requires the single wall material and the sign rule for every station sign.
+- **CI:** the "Visual item editor" and "rig repair" jobs had a 10-minute limit that the browser download alone used up three times on 9 Dec (the tests never started; a re-run passed each time). Both limits are now 20 minutes in `.github/workflows/tests.yml`. No test was changed or skipped.
+- `BUILD` is `2026-12-09-station-rooms-dark`; inventory regenerated.
+- **Restrictions added, widened or removed:** none.
+- **Station maps:** the owner asked for pictures of the station interiors, then for a neon-outline style matching a picture he supplied. They were drawn from `void-runner/station-layouts.js` and sent to him; they are not in the repository (he has not asked for that).
+
+### 9 Dec 2026: EVERY STATION'S LANDING BAY IS DARK LIKE MERIDIAN'S (PR #803, MERGED `a92af14` on the owner's "yes, watch it and then deploy"; Deploy site run 2272)
+
+PR #802 before it is live as Alpha 1.481 (Deploy site run 2269).
+
 
 The owner, after seeing Meridian's darker hangar go in with #802: "All other space stations should be dark like Meridian".
 

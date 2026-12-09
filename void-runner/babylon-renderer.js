@@ -1343,7 +1343,7 @@
     t.update();
     const m = new b.StandardMaterial('sign-material', scene);
     m.diffuseTexture = t;
-    if(VoidStationLayouts.meridianClass.includes(room?.id)&&def.id==='crew-pressure-door-sign'){
+    if(VoidStationLayouts.meridianClass.includes(room?.id)){
       m.emissiveTexture=t;
       m.emissiveColor=new b.Color3(.55,.55,.55);
     }else m.emissiveColor = color(def.color);
