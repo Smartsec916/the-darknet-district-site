@@ -41,16 +41,18 @@
  }
  // A grey, detail-keeping copy of a texture (average brightness = 1/TINT_GAIN) so a colour can be multiplied onto it and still read as that colour.
  function greyOf(tex,scene){
-  return once(greys,tex.uniqueId,async()=>{
+  const made=once(greys,tex.uniqueId,async()=>{
    const size=tex.getSize(),w=size.width,h=size.height,px=new Uint8Array((await tex.readPixels()).buffer.slice(0)),out=new Uint8Array(px.length);
    const lums=[];for(let i=0;i<px.length;i+=4)if(px[i+3]>128)lums.push(.2126*px[i]+.7152*px[i+1]+.0722*px[i+2]);
    lums.sort((x,y)=>x-y);const avg=(lums.length?lums[lums.length>>1]:128)||128;   // the MEDIAN, so a few bright trims do not darken the whole garment
    for(let i=0;i<px.length;i+=4){const l=(.2126*px[i]+.7152*px[i+1]+.0722*px[i+2])/avg*255/TINT_GAIN*.85,g=Math.max(0,Math.min(255,l));out[i]=out[i+1]=out[i+2]=g;out[i+3]=px[i+3];}
    const t=root.BABYLON.RawTexture.CreateRGBATexture(out,w,h,scene,true,false,root.BABYLON.Texture.TRILINEAR_SAMPLINGMODE);
    t.hasAlpha=tex.hasAlpha;t.wrapU=tex.wrapU;t.wrapV=tex.wrapV;t.name='grey:'+tex.name;
-   scene.onDisposeObservable.addOnce(()=>{t.dispose();greys.delete(tex.uniqueId);});
+   // The copy goes when its source does (a look is unloaded with its place and loaded again on return, with new textures), not only when the game closes: each return used to leave one more behind.
+   const drop=()=>{if(greys.get(tex.uniqueId)===made)greys.delete(tex.uniqueId);t.dispose();};tex.onDisposeObservable.addOnce(drop);scene.onDisposeObservable.addOnce(drop);
    return t;
   });
+  return made;
  }
  // Fit result per hairstyle and body, cached: {positions, normals} as Float32Array in the body's bind pose.
  function fitted(style,model,part,bind){
@@ -78,12 +80,16 @@
    const s={look:a.look,lookDef:look,model:look.model,holder,node:made,made,ctrl:root.VoidCrowd.animate(made,look.model,clip),hairMesh:null,tinted:new Map(),hair:null};
    return s;
   }
-  function untint(s,mesh){const t=s.tinted.get(mesh);if(t){mesh.material=t.orig;t.mat.dispose();s.tinted.delete(mesh);}}
+  // A material copy brings its own copies of every texture (Material.clone), and disposing the material does not free them: each tint left several behind (site audit, 9 Dec 2026).
+  // They are freed with the copy; the shared grey picture and anything the original material still uses are kept.
+  const dropCopy=(t)=>{const keep=new Set(t.orig.getActiveTextures?.()||[]);for(const x of t.mat.getActiveTextures?.()||[])if(x!==t.grey&&!keep.has(x))x.dispose();t.mat.dispose();};
+  function untint(s,mesh){const t=s.tinted.get(mesh);if(t){mesh.material=t.orig;dropCopy(t);s.tinted.delete(mesh);}}
   async function tint(s,mesh,hex){
    if(!mesh)return;
    if(!hex){untint(s,mesh);return;}
    let t=s.tinted.get(mesh);
-   if(!t){const orig=mesh.material;if(!orig||!orig.albedoTexture)return;const mat=orig.clone(orig.name+'-tint');mat.albedoTexture=await greyOf(orig.albedoTexture,scene);t={orig,mat};s.tinted.set(mesh,t);mesh.material=mat;}
+   if(!t){const orig=mesh.material;if(!orig||!orig.albedoTexture)return;const mat=orig.clone(orig.name+'-tint'),copy=mat.albedoTexture,grey=await greyOf(orig.albedoTexture,scene);mat.albedoTexture=grey;if(copy&&copy!==orig.albedoTexture&&copy!==grey)copy.dispose();   // the copy of the colour picture is replaced by the grey one
+    t={orig,mat,grey};s.tinted.set(mesh,t);mesh.material=mat;mesh.onDisposeObservable.addOnce(()=>{if(s.tinted.get(mesh)===t){s.tinted.delete(mesh);dropCopy(t);}});}   // a character removed with its place, without dispose(), frees its tint too
    t.mat.albedoColor=hexColor(hex);
   }
   // The gear a character wears is rebuilt only when the chosen set changes.
