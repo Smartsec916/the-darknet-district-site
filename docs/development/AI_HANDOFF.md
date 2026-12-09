@@ -338,7 +338,7 @@ Read [NPC_CAPABILITY_AUDIT.md](NPC_CAPABILITY_AUDIT.md) before changing NPC/Miss
 
 Consult the [faction continuity reference](../void-runner/design-source/10-faction-homeworlds.md) before changing story, characters, worlds, commerce or progression. It records the owner’s decisions on Mission 014, the Nexus and future surface access.
 
-### 9 Dec 2026 (newest): SITE EFFICIENCY FROM THE SITE AUDIT (PR #__PR__, branch `ccr-795867be-ar125j`; PR OPEN, the owner said "watch it and then deploy": merge when its checks are green; build `2026-12-09-site-efficiency-1`)
+### 9 Dec 2026 (newest): SITE EFFICIENCY FROM THE SITE AUDIT (PR #797, branch `ccr-795867be-ar125j`; PR OPEN, the owner said "watch it and then deploy": merge when its checks are green; build `2026-12-09-site-efficiency-1`)
 
 The owner: "now make my site more efficient" (the "Efficiency" section of the 9 Dec audit), then "watch it and then deploy". Nothing here changes how anything looks, plays or sounds; no ids, save formats, story, art or voices changed. Each change has a measurement taken on the unchanged code for comparison.
 
