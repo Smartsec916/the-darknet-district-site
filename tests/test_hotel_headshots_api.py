@@ -10,6 +10,7 @@ class HotelScoresTests(unittest.TestCase):
     def setUp(self):
         self.db = Database()
         self.now = 1000000
+        hotel.invalidate_top()  # the 30-second board copy belongs to the previous test's database
         app = Flask(__name__)
         app.register_blueprint(hotel.api)
         self.client = app.test_client()
