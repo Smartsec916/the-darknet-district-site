@@ -338,7 +338,7 @@ Read [NPC_CAPABILITY_AUDIT.md](NPC_CAPABILITY_AUDIT.md) before changing NPC/Miss
 
 Consult the [faction continuity reference](../void-runner/design-source/10-faction-homeworlds.md) before changing story, characters, worlds, commerce or progression. It records the owner’s decisions on Mission 014, the Nexus and future surface access.
 
-### 9 Dec 2026 (newest): THE STATION BAR HAS BOOTHS, LIKE THE OWNER'S PICTURE (PR pending, OPEN, not merged: the owner has not said deploy)
+### 9 Dec 2026 (newest): THE STATION BAR HAS BOOTHS, LIKE THE OWNER'S PICTURE (PR #805, OPEN, not merged: the owner has not said deploy)
 
 The owner sent a top-down picture of the station interior with booths along the bar's windows, then said: "now rebuild the bar with booths like my picture".
 
