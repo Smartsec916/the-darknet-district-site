@@ -547,6 +547,15 @@ section {
   box-shadow: 0 0 25px rgba(0, 255, 157, 0.6);
 }
 
+/* On the store and directory pages storefront.css gives these buttons a solid colour with !important, so the
+   sliding gradient above cannot show there. It still ran on every button, re-styling each one on every frame.
+   Switching it off here changes nothing on screen. */
+body.storefront .product-card .button,
+body.storefront .product-card .buy-button,
+body.directory-panels .button {
+  animation: none;
+}
+
 @keyframes scanline {
   0% { transform: translateY(0); }
   100% { transform: translateY(100%); }

@@ -5,7 +5,8 @@
    How it is used (void-runner.html): this script runs first, in the head. Every game script tag in the page is marked type="text/tdd-game" and every game stylesheet rel="tdd-stylesheet", so the
    browser neither downloads nor runs them. At the end of the body, release() either writes those tags back in their original order (desktop: the game starts
    exactly as it always did) or shows the landing page (nothing of the game is downloaded and no service worker is registered).
-   release() also notes any game script that fails to download and tells the player once the page has loaded (missingNotice).
+   release() also asks the browser to download the game scripts side by side (they still run in order), notes any game script that fails to download and tells
+   the player once the page has loaded (missingNotice).
    classify() is pure and unit-tested (tests/device-gate.test.cjs). Nothing here touches saves, accounts or the network. */
 (function(root){
  'use strict';
@@ -120,6 +121,10 @@
   const watched=new Set(tags.filter(tag=>tag.getAttribute('type')==='text/tdd-game').map(tag=>tag.getAttribute('src')));
   root.addEventListener('error',event=>{const t=event.target,src=t&&t.tagName==='SCRIPT'&&t.getAttribute?t.getAttribute('src'):null;if(!src||!watched.has(src)||failed.includes(src))return;failed.push(src);if(d.readyState==='complete')missingNotice();},true);
   root.addEventListener('load',missingNotice);
+  /* Download ahead, run in order. The tags written below run one after another, and the browser used to fetch them the same way: each download started only when the one before it had
+     run, so about 335 files cost about 335 round trips in a row (18.7 s at 40 ms a request, site audit of 9 Dec 2026). A preload hint per classic script lets the browser fetch them side
+     by side while they still run strictly in page order. Nothing else changes: a hint the browser ignores or cannot fetch leaves the tag below to load the file itself. */
+  try{for(const src of watched){const hint=d.createElement('link');hint.rel='preload';hint.as='script';hint.href=src;d.head.appendChild(hint);}}catch(e){/* hints are optional */}
   /* Written in place, in document order, so the scripts run exactly as the static tags always did (parser-blocking, in sequence). */
   for(const tag of tags)d.write('<script '+(tag.getAttribute('type')==='text/tdd-game-module'?'type="module" ':'')+'src="'+tag.getAttribute('src').replace(/"/g,'&quot;')+'"><\/script>');
   return true;

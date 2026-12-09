@@ -37,6 +37,24 @@ for(const f of [...'sky-foundry sky-kepler sky-meridian sky-rusthaven station st
 for(const f of ['Zero Trace Phone.jpg','admin-tactical-tshirt.jpg','all_proto_1024x1024@2x.jpg','corpo-scum-qr-sticker.jpg','darknet-district-main-tshirt.jpg','fpr_zero_wifi_3_1024x1024@2x.jpg',
  'fuck-the-system-qr-sticker.jpg','main_1024x1024@2x.jpg','star-citizen-logo.png','zen-zephyr-meditation-tshirt.jpg'])UNSHIPPED.add('attached_assets/'+f);
 UNSHIPPED.add('generated-icon.png');
+// Also not shipped (9 Dec 2026, site efficiency; the owner: "make my site more efficient"): the full-size product photos of the Survival and Neurohackers
+// store pages (7.9 MB). Those pages now load the small WebP copies in attached_assets/thumbs/ (tools/site-thumbnails.py makes them) and nothing names the
+// originals any more. They stay in the repository. A photo added to those pages later belongs in this list once its thumbnail is made.
+const THUMB_ORIGINALS=[
+ 'Arcturus Heavy Duty Survival Blanket.jpg','Arcturus Military Wool Blanket.jpg','BLACK DIAMOND Storm 500-R Rechargeable LED Headlamp.jpg',
+ 'Dark Energy Poseidon Pro Indestructible Portable Charger with Spectre 8W Solar Panel.jpg','ENO OneLink Hammock System.jpg','Exotac fireSLEEVE Waterproof Floating Lighter Case_.jpg','Fenix E18R V2.0 EDC Flashlight.jpg',
+ 'Fenix E35R EDC Flashlight.jpg','Fresnel Lens.jpg','GRAYL UltraPress 16.9 oz Water Purifier.jpg','HOLOSUN Digital Reflex Thermal Sight.jpg','HOLOSUN HE407C-GR X2.jpg','HOLOSUN HS403C.jpg',
+ 'Helikon-Tex Swagman Roll Multi-Purpose Military Poncho.jpg','Helikon-Tex US Model Surplus Line Poncho.jpg','Holosun Ronin-AEMS-MAX-RD.jpg','Host Defense Mushrooms Lion\'s Mane.jpg','Host Defense MycoBenefits Focus.jpg',
+ 'Host Defense MycoBotanicals Brain.jpg','Jetboil Flash Camping and Backpacking Stove System.jpg','Kaito Voyager KA500 Radio.jpg','LEATHERMAN - Charge Plus.jpg','LEATHERMAN - Signal.jpg',
+ 'LcFun Electric Lighter - USB C Rechargeable.jpg','MIRA Safety - NBC-77 SOF - Single 40mm Gas Mask Filter.jpg','MIRA Safety CM-I01 Full-Face Industrial-Grade Gas Mask.jpg','MIRA Safety MOPP-1 CBRN Protective Suit.jpg',
+ 'Magpul MBUS Flip-Up Backup Sights, Black, Rear Sight.jpg','Meals Ready to Eat Surplus (Pack of 4).jpg','Mission Darkness Dry Shield Faraday Phone Sleeve.jpg','Morakniv Companion Fixed Blade.jpg',
+ 'Morakniv Garberg Full Tang Fixed Blade Knife.jpg','Motorola Solutions Two-Way Radios.jpg','Mountain House 3-Day Emergency Food Supply.jpg','NEUROHACKER COLLECTIVE Qualia Mind.jpg','QUALIA MIND - Caffeine Free.jpg',
+ 'Relay Solar-Powered Meshtastic LoRa Relay System Long-Range.jpg','Road Trip Mushroom Gummies - Blue Raspberry.jpg','Road Trip Mushroom Gummies - Pineapple.jpg','S5 Ranger from Spec5 Meshtastic LoRa Radio.jpg',
+ 'SUUNTO MC-2 Compass.jpg','Sawyer Products Mini Water Filtration System.jpg','Source Tactical WXP 3L Low Profile Hydration System.jpg','Spectre-Android Off-Grid Meshtastic Phone with LoRa.jpg',
+ 'Streamlight 69467 TLR-8 HL-X sub USB 1000-Lumen Weapon Rail-Mounted Rechargeable Tactical Flashlight.jpg','Survival Fishing Kit - Compact.jpg','Survival Fishing Kit - Standard.jpg','Survival Multi Tool Card.jpg',
+ 'The Pathfinder School Stainless Steel 32oz Water Bottle.jpg','Titan Survival\'s Patented 1000 LB Survival Paracord.jpg','US MILITARY ISSUE - ECWS WOODLAND MODULAR SLEEPING BAG SYSTEM 4.jpg',
+ 'Ultralight Titanium Tent Stakes 6 Pack.jpg','VANQUEST TRIDENT-21 (Gen-3) Backpack.jpg','\u00fcberleben Hex\u00e5 Ferro Rod Fire Starter.jpg'];
+for(const f of THUMB_ORIGINALS)UNSHIPPED.add('attached_assets/'+f);
 // Blackout Protocol's textures that ship as lossless WebP instead (18 Nov 2026, the owner approved; pixel-identical, the game loads the .webp): their PNG
 // originals stay in the repository (and in static/) but are not published.
 const BLACKOUT_WEBP=new Set('01_bg_far 01_bg_near 02_bg_far 02_bg_near 03_bg_far 03_bg_near 4K Blackrock Bug Downthere Drink_Oil_01 Drink_Oil_02 HoloCompanion Meat Oxygen Pill Pinknoise Plug Rent Skinshift Touchless Zen ad_corelink ad_ioncell ad_voidwatt btc_glow drone_attack_32 drone_dead_32 drone_hover_32 drone_hurt_32 drone_idle_32 drone_move_32 female_idle female_run female_walk gang_rats_dead_48 gang_rats_hurt_48 gang_rats_idle_48 gang_rats_run_48 gang_rats_walk_48 gang_saints_dead_48 gang_saints_hurt_48 gang_saints_idle_48 gang_saints_run_48 gang_saints_walk_48 hacker_terminal_frame1 hacker_terminal_frame2 hacking_terminal_frame1 hacking_terminal_frame2 impact_8 ledge_tile platform_industrial player_dead_48 player_fall_48 player_hurt_48 player_idle_48 player_jump_48 player_run_48 player_walk_48 robot_armed_attack_48 robot_armed_hurt_48 robot_armed_idle_48 robot_armed_run_48 robot_armed_walk_48 robot_attack_48 robot_dead_48 robot_hurt_48 robot_idle_48 robot_run_48 robot_walk_48 security_bg_far security_fence_near shop_addmen shop_door_neon sidearm_16'.split(' ').map(n=>'blackout-protocol/assets/'+n+'.png'));

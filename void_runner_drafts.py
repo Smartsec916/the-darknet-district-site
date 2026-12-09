@@ -25,8 +25,22 @@ class DraftError(Exception):
         self.message, self.status, self.details = message, status, details or {}
 
 
+_json_files = {}
+
+
+def cached_json(path):
+    # One parse per version of a shipped JSON file (the 3 MB admin inventory took about 20 ms a parse, several times a request). The file's time and size are checked on every
+    # call, so a rewritten file is read again. Every caller shares the SAME object: treat it as read-only and copy before changing anything in it.
+    stat = os.stat(path)
+    version = (stat.st_mtime_ns, stat.st_size)
+    hit = _json_files.get(str(path))
+    if hit is None or hit[0] != version:
+        hit = _json_files[str(path)] = (version, json.loads(Path(path).read_text(encoding='utf-8')))
+    return hit[1]
+
+
 def inventory():
-    return json.loads((ROOT / 'void_runner_admin_inventory.json').read_text(encoding='utf-8'))
+    return cached_json(ROOT / 'void_runner_admin_inventory.json')
 
 
 def editor_uid():
@@ -184,7 +198,7 @@ def template(kind, source, inv):
         return {'schemaVersion': 1, 'kind': kind, 'adapter': 'mission-overlay', 'sourceKey': source, 'baseRevision': inv['revision'],
                 'data': {'id': m['id'], 'title': m['title'], 'description': m.get('description', m.get('briefing', '')),
                          'enabled': True, 'objectives': [{'id': o['id'], 'label': o['label'], 'type': 'instruction', 'condition': None} for o in m.get('objectives', [{'id': 'arrive', 'label': m.get('briefing', 'Complete the contract')}])],
-                         'prerequisites': m.get('dependencies', []), 'availability': {'locations': [], 'conditions': []},
+                         'prerequisites': list(m.get('dependencies', [])), 'availability': {'locations': [], 'conditions': []},
                          'rewards': [{'type': 'credits', 'amount': m.get('reward', m.get('rewards', 0))}] if type(m.get('reward', m.get('rewards', 0))) is int else []}}
     if kind == 'dialogue':
         scene = next((d for d in inv['dialogues'] if d['id'] == source), None)

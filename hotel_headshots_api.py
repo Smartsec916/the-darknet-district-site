@@ -93,11 +93,28 @@ def profile(handle):
     pid = reservation.get('playerId')
     return jsonify(record(db, pid) if pid else {'best': None, 'achievements': []})
 
+# The public top 100 costs one read for the board and one per row for its handle, so it is shared across requests
+# briefly (as Blackout Protocol's boards are) and dropped whenever a ranked run is saved or a handle changes.
+_top_cache = {'at': 0.0, 'rows': None}
+
+def invalidate_top():
+    _top_cache['rows'] = None
+
+registry.handle_changed.append(invalidate_top)
+
+def top_entries(db):
+    now = time.monotonic()
+    if _top_cache['rows'] is not None and now - _top_cache['at'] < registry.TOP_CACHE_SECONDS:
+        return _top_cache['rows']
+    board = db.collection('hh_boards').document('all').get().to_dict() or {}
+    top = [public(db, r) for r in board.get('rows', [])[:100]]
+    _top_cache.update(at=now, rows=top)
+    return top
+
 @api.get('/leaderboard')
 def leaderboard():
     db, _, _ = identity.services()
-    board = db.collection('hh_boards').document('all').get().to_dict() or {}
-    return jsonify(entries=[public(db, r) for r in board.get('rows', [])[:100]])
+    return jsonify(entries=top_entries(db))
 
 @api.post('/runs')
 def start():
@@ -163,4 +180,6 @@ def progress(run_id):
         tx.set(ref, {'run': updated, 'best': best}, merge=True)
         tx.set(board_ref, {'rows': rows})
     transaction(db, write)
+    if data['finished']:
+        invalidate_top()
     return jsonify(saved=data['finished'])

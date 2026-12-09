@@ -223,6 +223,9 @@ TOP_CACHE_SECONDS = 30
 _top_cache = {'at': 0.0, 'rows': None}
 
 
+handle_changed = []  # resets for other games' cached boards that show handles (Hotel Headshots adds its own)
+
+
 def invalidate_top():
     _top_cache['rows'] = None
 
@@ -307,6 +310,8 @@ def claim_public_handle(db, uid, handle):
     changed_at = commit(db.transaction())
     invalidate_top()
     _tesana_top_cache['rows'] = None
+    for reset in handle_changed:
+        reset()
     return display, changed_at
 
 

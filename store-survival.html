@@ -6,7 +6,7 @@
   <meta name="description" content="Survival and emergency gear picked by The Darknet District for preparedness and off-grid resilience.">
   <title>The Darknet District – Survival & Emergency Gear</title>
   <link rel="stylesheet" href="style.css" />
-  <script src="script.js"></script>
+  <script src="script.js" defer></script>
   <style>
     body {
       background-color: black;
@@ -76,6 +76,9 @@
     .product-card img {
       margin: 10px auto;
       flex-shrink: 0;
+      /* Each photo carries its width/height so its place is kept while it loads. The inline max-width still sets the
+         drawn width (200px) and this keeps the height following the photo's own shape, as before. */
+      height: auto;
     }
 
     .product-card .button {
@@ -255,262 +258,262 @@
       <!-- High-strength paracord for survival situations -->
       <div class="product-card" data-category="gear">
         <h3>Titan Survival's Patented 1000 LB Survival Paracord</h3>
-        <img src="attached_assets/Titan Survival's Patented 1000 LB Survival Paracord.jpg" alt="Survival Paracord" style="max-width: 200px; margin: 10px auto;">
+        <img src="attached_assets/thumbs/Titan Survival's Patented 1000 LB Survival Paracord.webp" alt="Survival Paracord" width="400" height="400" decoding="async" style="max-width: 200px; margin: 10px auto;">
         <a href="https://amzn.to/3ENaVe3" target="_blank" class="button">Buy Now</a>
       </div>
 
       <!-- Compact fishing survival kit -->
       <div class="product-card" data-category="gear">
         <h3>Survival Fishing Kit - Compact</h3>
-        <img src="attached_assets/Survival Fishing Kit - Compact.jpg" alt="Survival Fishing Kit" style="max-width: 200px; margin: 10px auto;">
+        <img src="attached_assets/thumbs/Survival Fishing Kit - Compact.webp" alt="Survival Fishing Kit" width="400" height="400" decoding="async" style="max-width: 200px; margin: 10px auto;">
         <a href="https://amzn.to/3RYReTv" target="_blank" class="button">Buy Now</a>
       </div>
 
       <div class="product-card" data-category="gear">
         <h3>Survival Fishing Kit - Standard</h3>
-        <img src="attached_assets/Survival Fishing Kit - Standard.jpg" alt="Standard Survival Fishing Kit" style="max-width: 200px; margin: 10px auto;">
+        <img src="attached_assets/thumbs/Survival Fishing Kit - Standard.webp" alt="Standard Survival Fishing Kit" width="400" height="400" loading="lazy" decoding="async" style="max-width: 200px; margin: 10px auto;">
         <a href="https://amzn.to/3F7edJ1" target="_blank" class="button">Buy Now</a>
       </div>
       <div class="product-card" data-category="fire">
         <h3>Fresnel Lens</h3>
-        <img src="attached_assets/Fresnel Lens.jpg" alt="Fresnel Lens" style="max-width: 200px; margin: 10px auto;">
+        <img src="attached_assets/thumbs/Fresnel Lens.webp" alt="Fresnel Lens" width="400" height="400" loading="lazy" decoding="async" style="max-width: 200px; margin: 10px auto;">
         <a href="https://amzn.to/3FbrpfX" target="_blank" class="button">Buy Now</a>
       </div>
 
       <div class="product-card" data-category="tools">
         <h3>Survival Multi Tool Card</h3>
-        <img src="attached_assets/Survival Multi Tool Card.jpg" alt="Multi Tool Card" style="max-width: 200px; margin: 10px auto;">
+        <img src="attached_assets/thumbs/Survival Multi Tool Card.webp" alt="Multi Tool Card" width="400" height="400" loading="lazy" decoding="async" style="max-width: 200px; margin: 10px auto;">
         <a href="https://amzn.to/4iWMV5U" target="_blank" class="button">Buy Now</a>
       </div>
 
       <div class="product-card" data-category="tools">
         <h3>Leatherman Premium Multi-Tool</h3>
-        <img src="attached_assets/LEATHERMAN - Charge Plus.jpg" alt="Leatherman Multi-Tool" style="max-width: 200px; margin: 10px auto;">
+        <img src="attached_assets/thumbs/LEATHERMAN - Charge Plus.webp" alt="Leatherman Multi-Tool" width="400" height="400" loading="lazy" decoding="async" style="max-width: 200px; margin: 10px auto;">
         <a href="https://amzn.to/43R0yOu" target="_blank" class="button">Buy Now</a>
       </div>
 
       <div class="product-card" data-category="tools">
         <h3>Leatherman Signal Multi-Tool</h3>
-        <img src="attached_assets/LEATHERMAN - Signal.jpg" alt="Leatherman Signal Multi-Tool" style="max-width: 200px; margin: 10px auto;">
+        <img src="attached_assets/thumbs/LEATHERMAN - Signal.webp" alt="Leatherman Signal Multi-Tool" width="400" height="400" loading="lazy" decoding="async" style="max-width: 200px; margin: 10px auto;">
         <a href="https://amzn.to/43Oi4D9" target="_blank" class="button">Buy Now</a>
       </div>
 
       
       <div class="product-card" data-category="shelter">
         <h3>Arcturus Military Wool Blanket</h3>
-        <img src="attached_assets/Arcturus Military Wool Blanket.jpg" alt="Military Wool Blanket" style="max-width: 200px; margin: 10px auto;">
+        <img src="attached_assets/thumbs/Arcturus Military Wool Blanket.webp" alt="Military Wool Blanket" width="400" height="600" loading="lazy" decoding="async" style="max-width: 200px; margin: 10px auto;">
         <a href="https://amzn.to/3S0IgoG" target="_blank" class="button">Buy Now</a>
       </div>
       <div class="product-card" data-category="shelter">
         <h3>Arcturus Heavy Duty Survival Blanket</h3>
-        <img src="attached_assets/Arcturus Heavy Duty Survival Blanket.jpg" alt="Survival Blanket" style="max-width: 200px; margin: 10px auto;">
+        <img src="attached_assets/thumbs/Arcturus Heavy Duty Survival Blanket.webp" alt="Survival Blanket" width="400" height="400" loading="lazy" decoding="async" style="max-width: 200px; margin: 10px auto;">
         <a href="https://amzn.to/43b73eT" target="_blank" class="button">Buy Now</a>
       </div>
       <div class="product-card" data-category="navigation">
         <h3>SUUNTO MC-2 Compass</h3>
-        <img src="attached_assets/SUUNTO MC-2 Compass.jpg" alt="SUUNTO Compass" style="max-width: 200px; margin: 10px auto;">
+        <img src="attached_assets/thumbs/SUUNTO MC-2 Compass.webp" alt="SUUNTO Compass" width="400" height="600" loading="lazy" decoding="async" style="max-width: 200px; margin: 10px auto;">
         <a href="https://amzn.to/3RV2Wyt" target="_blank" class="button">Buy Now</a>
       </div>
       <div class="product-card" data-category="communication">
         <h3>Motorola Solutions Two-Way Radios</h3>
-        <img src="attached_assets/Motorola Solutions Two-Way Radios.jpg" alt="Two-Way Radios" style="max-width: 200px; margin: 10px auto;">
+        <img src="attached_assets/thumbs/Motorola Solutions Two-Way Radios.webp" alt="Two-Way Radios" width="400" height="400" loading="lazy" decoding="async" style="max-width: 200px; margin: 10px auto;">
         <a href="https://amzn.to/42QkTV5" target="_blank" class="button">Buy Now</a>
       </div>
       <div class="product-card" data-category="water">
         <h3>GRAYL UltraPress 16.9 oz Water Purifier</h3>
-        <img src="attached_assets/GRAYL UltraPress 16.9 oz Water Purifier.jpg" alt="Water Purifier" style="max-width: 200px; margin: 10px auto;">
+        <img src="attached_assets/thumbs/GRAYL UltraPress 16.9 oz Water Purifier.webp" alt="Water Purifier" width="400" height="600" loading="lazy" decoding="async" style="max-width: 200px; margin: 10px auto;">
         <a href="https://amzn.to/437McsP" target="_blank" class="button">Buy Now</a>
       </div>
       <div class="product-card" data-category="water">
         <h3>The Pathfinder School Stainless Steel 32oz Water Bottle</h3>
-        <img src="attached_assets/The Pathfinder School Stainless Steel 32oz Water Bottle.jpg" alt="Pathfinder Water Bottle" style="max-width: 200px; margin: 10px auto;">
+        <img src="attached_assets/thumbs/The Pathfinder School Stainless Steel 32oz Water Bottle.webp" alt="Pathfinder Water Bottle" width="400" height="400" loading="lazy" decoding="async" style="max-width: 200px; margin: 10px auto;">
         <a href="https://amzn.to/43qCQtv" target="_blank" class="button">Buy Now</a>
       </div>
       <div class="product-card" data-category="water">
         <h3>Source Tactical WXP 3L Low Profile Hydration System</h3>
-        <img src="attached_assets/Source Tactical WXP 3L Low Profile Hydration System.jpg" alt="Source Tactical Hydration System" style="max-width: 200px; margin: 10px auto;">
+        <img src="attached_assets/thumbs/Source Tactical WXP 3L Low Profile Hydration System.webp" alt="Source Tactical Hydration System" width="400" height="600" loading="lazy" decoding="async" style="max-width: 200px; margin: 10px auto;">
         <a href="https://amzn.to/3F7vSQX" target="_blank" class="button">Buy Now</a>
       </div>
 
       <div class="product-card" data-category="water">
         <h3>Sawyer Products Mini Water Filtration System</h3>
-        <img src="attached_assets/Sawyer Products Mini Water Filtration System.jpg" alt="Sawyer Mini Water Filter" style="max-width: 200px; margin: 10px auto;">
+        <img src="attached_assets/thumbs/Sawyer Products Mini Water Filtration System.webp" alt="Sawyer Mini Water Filter" width="400" height="400" loading="lazy" decoding="async" style="max-width: 200px; margin: 10px auto;">
         <a href="https://amzn.to/3Syyz0V" target="_blank" class="button">Buy Now</a>
       </div>
       <div class="product-card" data-category="power">
         <h3>Dark Energy Poseidon Pro Portable Charger with Solar Panel</h3>
-        <img src="attached_assets/Dark Energy Poseidon Pro Indestructible Portable Charger with Spectre 8W Solar Panel.jpg" alt="Portable Charger" style="max-width: 200px; margin: 10px auto;">
+        <img src="attached_assets/thumbs/Dark Energy Poseidon Pro Indestructible Portable Charger with Spectre 8W Solar Panel.webp" alt="Portable Charger" width="400" height="600" loading="lazy" decoding="async" style="max-width: 200px; margin: 10px auto;">
         <a href="https://amzn.to/4deCGZJ" target="_blank" class="button">Buy Now</a>
       </div>
       <div class="product-card" data-category="lighting">
         <h3>BLACK DIAMOND Storm 500-R Rechargeable LED Headlamp</h3>
-        <img src="attached_assets/BLACK DIAMOND Storm 500-R Rechargeable LED Headlamp.jpg" alt="LED Headlamp" style="max-width: 200px; margin: 10px auto; display: block;">
+        <img src="attached_assets/thumbs/BLACK DIAMOND Storm 500-R Rechargeable LED Headlamp.webp" alt="LED Headlamp" width="402" height="268" loading="lazy" decoding="async" style="max-width: 200px; margin: 10px auto; display: block;">
         <a href="https://amzn.to/3H4t6MJ" target="_blank" class="button">Buy Now</a>
       </div>
 
       <div class="product-card" data-category="lighting">
         <h3>Fenix E18R V2.0 EDC Flashlight</h3>
-        <img src="attached_assets/Fenix E18R V2.0 EDC Flashlight.jpg" alt="Fenix E18R V2.0 EDC Flashlight" style="max-width: 200px; margin: 10px auto; display: block;">
+        <img src="attached_assets/thumbs/Fenix E18R V2.0 EDC Flashlight.webp" alt="Fenix E18R V2.0 EDC Flashlight" width="400" height="400" loading="lazy" decoding="async" style="max-width: 200px; margin: 10px auto; display: block;">
         <a href="https://amzn.to/43PDa3X" target="_blank" class="button">Buy Now</a>
       </div>
 
       <div class="product-card" data-category="lighting">
         <h3>Fenix E35R EDC Flashlight</h3>
-        <img src="attached_assets/Fenix E35R EDC Flashlight.jpg" alt="Fenix E35R EDC Flashlight" style="max-width: 200px; margin: 10px auto; display: block;">
+        <img src="attached_assets/thumbs/Fenix E35R EDC Flashlight.webp" alt="Fenix E35R EDC Flashlight" width="400" height="400" loading="lazy" decoding="async" style="max-width: 200px; margin: 10px auto; display: block;">
         <a href="https://amzn.to/4jAqSSZ" target="_blank" class="button">Buy Now</a>
       </div>
       <div class="product-card" data-category="bags">
         <h3>VANQUEST TRIDENT-21 (Gen-3) Backpack</h3>
-        <img src="attached_assets/VANQUEST TRIDENT-21 (Gen-3) Backpack.jpg" alt="VANQUEST Backpack" style="max-width: 200px; margin: 10px auto;">
+        <img src="attached_assets/thumbs/VANQUEST TRIDENT-21 (Gen-3) Backpack.webp" alt="VANQUEST Backpack" width="400" height="600" loading="lazy" decoding="async" style="max-width: 200px; margin: 10px auto;">
         <a href="https://amzn.to/44zoUi3" target="_blank" class="button">Buy Now</a>
       </div>
       <div class="product-card" data-category="gear">
         <h3>Mission Darkness Dry Shield Faraday Phone Sleeve</h3>
-        <img src="attached_assets/Mission Darkness Dry Shield Faraday Phone Sleeve.jpg" alt="Faraday Phone Sleeve" style="max-width: 200px; margin: 10px auto;">
+        <img src="attached_assets/thumbs/Mission Darkness Dry Shield Faraday Phone Sleeve.webp" alt="Faraday Phone Sleeve" width="400" height="400" loading="lazy" decoding="async" style="max-width: 200px; margin: 10px auto;">
         <a href="https://amzn.to/3Zdov0Y" target="_blank" class="button">Buy Now</a>
       </div>
 
       <div class="product-card" data-category="gear">
         <h3>Morakniv Companion Fixed Blade</h3>
-        <img src="attached_assets/Morakniv Companion Fixed Blade.jpg" alt="Morakniv Companion Fixed Blade" style="max-width: 200px; margin: 10px auto;">
+        <img src="attached_assets/thumbs/Morakniv Companion Fixed Blade.webp" alt="Morakniv Companion Fixed Blade" width="400" height="400" loading="lazy" decoding="async" style="max-width: 200px; margin: 10px auto;">
         <a href="https://amzn.to/3GQBTSB" target="_blank" class="button">Buy Now</a>
       </div>
 
       <div class="product-card" data-category="gear">
         <h3>Morakniv Garberg Full Tang Fixed Blade Knife</h3>
-        <img src="attached_assets/Morakniv Garberg Full Tang Fixed Blade Knife.jpg" alt="Morakniv Garberg Full Tang Fixed Blade Knife" style="max-width: 200px; margin: 10px auto;">
+        <img src="attached_assets/thumbs/Morakniv Garberg Full Tang Fixed Blade Knife.webp" alt="Morakniv Garberg Full Tang Fixed Blade Knife" width="402" height="268" loading="lazy" decoding="async" style="max-width: 200px; margin: 10px auto;">
         <a href="https://amzn.to/433YGS8" target="_blank" class="button">Buy Now</a>
       </div>
       <div class="product-card" data-category="shelter">
         <h3>ENO OneLink Hammock System</h3>
-        <img src="attached_assets/ENO OneLink Hammock System.jpg" alt="ENO OneLink Hammock" style="max-width: 200px; margin: 10px auto;">
+        <img src="attached_assets/thumbs/ENO OneLink Hammock System.webp" alt="ENO OneLink Hammock" width="402" height="268" loading="lazy" decoding="async" style="max-width: 200px; margin: 10px auto;">
         <a href="https://amzn.to/4jUT4RD" target="_blank" class="button">Buy Now</a>
       </div>
       <div class="product-card" data-category="fire">
         <h3>Exotac fireSLEEVE Waterproof Floating Lighter Case</h3>
-        <img src="attached_assets/Exotac fireSLEEVE Waterproof Floating Lighter Case_.jpg" alt="Waterproof Lighter Case" style="max-width: 200px; margin: 10px auto;">
+        <img src="attached_assets/thumbs/Exotac fireSLEEVE Waterproof Floating Lighter Case_.webp" alt="Waterproof Lighter Case" width="400" height="600" loading="lazy" decoding="async" style="max-width: 200px; margin: 10px auto;">
         <a href="https://amzn.to/3GLOfeP" target="_blank" class="button">Buy Now</a>
       </div>
       <div class="product-card" data-category="fire">
         <h3>überleben Hexå Ferro Rod Fire Starter</h3>
-        <img src="attached_assets/überleben Hexå Ferro Rod Fire Starter.jpg" alt="Ferro Rod Fire Starter" style="max-width: 200px; margin: 10px auto;">
+        <img src="attached_assets/thumbs/überleben Hexå Ferro Rod Fire Starter.webp" alt="Ferro Rod Fire Starter" width="400" height="600" loading="lazy" decoding="async" style="max-width: 200px; margin: 10px auto;">
         <a href="https://amzn.to/4iYflN6" target="_blank" class="button">Buy Now</a>
       </div>
 
       <div class="product-card" data-category="fire">
         <h3>LcFun Electric Lighter - USB C Rechargeable</h3>
-        <img src="attached_assets/LcFun Electric Lighter - USB C Rechargeable.jpg" alt="LcFun Electric Lighter" style="max-width: 200px; margin: 10px auto;">
+        <img src="attached_assets/thumbs/LcFun Electric Lighter - USB C Rechargeable.webp" alt="LcFun Electric Lighter" width="400" height="600" loading="lazy" decoding="async" style="max-width: 200px; margin: 10px auto;">
         <a href="https://amzn.to/4jTp0pi" target="_blank" class="button">Buy Now</a>
       </div>
       <div class="product-card" data-category="shelter">
         <h3>Helikon-Tex Swagman Roll Multi-Purpose Military Poncho</h3>
-        <img src="attached_assets/Helikon-Tex Swagman Roll Multi-Purpose Military Poncho.jpg" alt="Military Poncho" style="max-width: 200px; margin: 10px auto;">
+        <img src="attached_assets/thumbs/Helikon-Tex Swagman Roll Multi-Purpose Military Poncho.webp" alt="Military Poncho" width="400" height="600" loading="lazy" decoding="async" style="max-width: 200px; margin: 10px auto;">
         <a href="https://amzn.to/4jarJK8" target="_blank" class="button">Buy Now</a>
       </div>
       <div class="product-card" data-category="shelter">
         <h3>Helikon-Tex US Model Surplus Line Poncho</h3>
-        <img src="attached_assets/Helikon-Tex US Model Surplus Line Poncho.jpg" alt="US Model Surplus Line Poncho" style="max-width: 200px; margin: 10px auto;">
+        <img src="attached_assets/thumbs/Helikon-Tex US Model Surplus Line Poncho.webp" alt="US Model Surplus Line Poncho" width="400" height="400" loading="lazy" decoding="async" style="max-width: 200px; margin: 10px auto;">
         <a href="https://amzn.to/4dhXlMz" target="_blank" class="button">Buy Now</a>
       </div>
 
       <div class="product-card" data-category="cooking">
         <h3>Jetboil Flash Camping and Backpacking Stove System</h3>
-        <img src="attached_assets/Jetboil Flash Camping and Backpacking Stove System.jpg" alt="Jetboil Flash Stove" style="max-width: 200px; margin: 10px auto;">
+        <img src="attached_assets/thumbs/Jetboil Flash Camping and Backpacking Stove System.webp" alt="Jetboil Flash Stove" width="400" height="600" loading="lazy" decoding="async" style="max-width: 200px; margin: 10px auto;">
         <a href="https://amzn.to/4khzaA6" target="_blank" class="button">Buy Now</a>
       </div>
       <div class="product-card" data-category="food">
         <h3>Mountain House 3-Day Emergency Food Supply</h3>
-        <img src="attached_assets/Mountain House 3-Day Emergency Food Supply.jpg" alt="Mountain House Food Supply" style="max-width: 200px; margin: 10px auto;">
+        <img src="attached_assets/thumbs/Mountain House 3-Day Emergency Food Supply.webp" alt="Mountain House Food Supply" width="400" height="400" loading="lazy" decoding="async" style="max-width: 200px; margin: 10px auto;">
         <a href="https://amzn.to/4372z8Z" target="_blank" class="button">Buy Now</a>
       </div>
       <div class="product-card" data-category="food">
         <h3>Meals Ready to Eat Surplus (Pack of 4)</h3>
-        <img src="attached_assets/Meals Ready to Eat Surplus (Pack of 4).jpg" alt="MRE Surplus Pack" style="max-width: 200px; margin: 10px auto;">
+        <img src="attached_assets/thumbs/Meals Ready to Eat Surplus (Pack of 4).webp" alt="MRE Surplus Pack" width="400" height="400" loading="lazy" decoding="async" style="max-width: 200px; margin: 10px auto;">
         <a href="https://amzn.to/43tlNag" target="_blank" class="button">Buy Now</a>
       </div>
       <div class="product-card" data-category="communication">
         <h3>S5 Ranger from Spec5 Meshtastic LoRa Radio</h3>
-        <img src="attached_assets/S5 Ranger from Spec5 Meshtastic LoRa Radio.jpg" alt="S5 Ranger Meshtastic LoRa Radio" style="max-width: 200px; margin: 10px auto;">
+        <img src="attached_assets/thumbs/S5 Ranger from Spec5 Meshtastic LoRa Radio.webp" alt="S5 Ranger Meshtastic LoRa Radio" width="400" height="400" loading="lazy" decoding="async" style="max-width: 200px; margin: 10px auto;">
         <a href="https://amzn.to/4kHq4gw" target="_blank" class="button">Buy Now</a>
       </div>
       <div class="product-card" data-category="communication">
         <h3>Kaito Voyager KA500 Radio</h3>
-        <img src="attached_assets/Kaito Voyager KA500 Radio.jpg" alt="Kaito Voyager Radio" style="max-width: 200px; margin: 10px auto;">
+        <img src="attached_assets/thumbs/Kaito Voyager KA500 Radio.webp" alt="Kaito Voyager Radio" width="402" height="268" loading="lazy" decoding="async" style="max-width: 200px; margin: 10px auto;">
         <a href="https://amzn.to/4demrf3" target="_blank" class="button">Buy Now</a>
       </div>
       <div class="product-card" data-category="communication">
         <h3>Spectre-Android Off-Grid Meshtastic Phone with LoRa</h3>
-        <img src="attached_assets/Spectre-Android Off-Grid Meshtastic Phone with LoRa.jpg" alt="Spectre-Android Off-Grid Meshtastic Phone" style="max-width: 200px; margin: 10px auto;">
+        <img src="attached_assets/thumbs/Spectre-Android Off-Grid Meshtastic Phone with LoRa.webp" alt="Spectre-Android Off-Grid Meshtastic Phone" width="400" height="400" loading="lazy" decoding="async" style="max-width: 200px; margin: 10px auto;">
         <a href="https://amzn.to/4l2t2fS" target="_blank" class="button">Buy Now</a>
       </div>
       <div class="product-card" data-category="communication">
         <h3>Relay Solar-Powered Meshtastic LoRa Relay System Long-Range</h3>
-        <img src="attached_assets/Relay Solar-Powered Meshtastic LoRa Relay System Long-Range.jpg" alt="Relay Solar-Powered Meshtastic LoRa System" style="max-width: 200px; margin: 10px auto;">
+        <img src="attached_assets/thumbs/Relay Solar-Powered Meshtastic LoRa Relay System Long-Range.webp" alt="Relay Solar-Powered Meshtastic LoRa System" width="400" height="400" loading="lazy" decoding="async" style="max-width: 200px; margin: 10px auto;">
         <a href="https://amzn.to/3THIstF" target="_blank" class="button">Buy Now</a>
       </div>
       <div class="product-card" data-category="shelter">
         <h3>MILITARY ISSUE - ECWS WOODLAND MODULAR SLEEPING BAG SYSTEM 4</h3>
-        <img src="attached_assets/US MILITARY ISSUE - ECWS WOODLAND MODULAR SLEEPING BAG SYSTEM 4.jpg" alt="ECWS Sleeping Bag System" style="max-width: 200px; margin: 10px auto;">
+        <img src="attached_assets/thumbs/US MILITARY ISSUE - ECWS WOODLAND MODULAR SLEEPING BAG SYSTEM 4.webp" alt="ECWS Sleeping Bag System" width="400" height="400" loading="lazy" decoding="async" style="max-width: 200px; margin: 10px auto;">
         <a href="https://amzn.to/3F510jY" target="_blank" class="button">Buy Now</a>
       </div>
 
       <div class="product-card" data-category="shelter">
         <h3>Ultralight Titanium Tent Stakes 6 Pack</h3>
-        <img src="attached_assets/Ultralight Titanium Tent Stakes 6 Pack.jpg" alt="Ultralight Titanium Tent Stakes" style="max-width: 200px; margin: 10px auto;">
+        <img src="attached_assets/thumbs/Ultralight Titanium Tent Stakes 6 Pack.webp" alt="Ultralight Titanium Tent Stakes" width="400" height="400" loading="lazy" decoding="async" style="max-width: 200px; margin: 10px auto;">
         <a href="https://amzn.to/44Ujxu3" target="_blank" class="button">Buy Now</a>
       </div>
 
       <div class="product-card" data-category="firearms">
         <h3>HOLOSUN HE407C-GR X2 / HS407C X2 2 MOA Dot Open Reflex Sight</h3>
-        <img src="attached_assets/HOLOSUN HE407C-GR X2.jpg" alt="HOLOSUN HE407C-GR X2" style="max-width: 200px; margin: 10px auto;">
+        <img src="attached_assets/thumbs/HOLOSUN HE407C-GR X2.webp" alt="HOLOSUN HE407C-GR X2" width="400" height="400" loading="lazy" decoding="async" style="max-width: 200px; margin: 10px auto;">
         <a href="https://amzn.to/3Fa95Uz" target="_blank" class="button">Buy Now</a>
       </div>
 
       <div class="product-card" data-category="firearms">
         <h3>HOLOSUN HS403C / HE403C-GR 2 MOA Dot Micro Sight</h3>
-        <img src="attached_assets/HOLOSUN HS403C.jpg" alt="HOLOSUN HS403C" style="max-width: 200px; margin: 10px auto;">
+        <img src="attached_assets/thumbs/HOLOSUN HS403C.webp" alt="HOLOSUN HS403C" width="400" height="400" loading="lazy" decoding="async" style="max-width: 200px; margin: 10px auto;">
         <a href="https://amzn.to/42U0Ipi" target="_blank" class="button">Buy Now</a>
       </div>
 
       <div class="product-card" data-category="firearms">
         <h3>Holosun Ronin-AEMS-MAX-RD Rifle Optic</h3>
-        <img src="attached_assets/Holosun Ronin-AEMS-MAX-RD.jpg" alt="Holosun Ronin-AEMS-MAX-RD" style="max-width: 200px; margin: 10px auto;">
+        <img src="attached_assets/thumbs/Holosun Ronin-AEMS-MAX-RD.webp" alt="Holosun Ronin-AEMS-MAX-RD" width="400" height="400" loading="lazy" decoding="async" style="max-width: 200px; margin: 10px auto;">
         <a href="https://amzn.to/44Dz3u8" target="_blank" class="button">Buy Now</a>
       </div>
 
       <div class="product-card" data-category="firearms">
         <h3>HOLOSUN Digital Reflex Thermal Sight</h3>
-        <img src="attached_assets/HOLOSUN Digital Reflex Thermal Sight.jpg" alt="HOLOSUN Digital Reflex Thermal Sight" style="max-width: 200px; margin: 10px auto;">
+        <img src="attached_assets/thumbs/HOLOSUN Digital Reflex Thermal Sight.webp" alt="HOLOSUN Digital Reflex Thermal Sight" width="400" height="400" loading="lazy" decoding="async" style="max-width: 200px; margin: 10px auto;">
         <a href="https://amzn.to/4jQ7xxX" target="_blank" class="button">Buy Now</a>
       </div>
 
       <div class="product-card" data-category="firearms">
         <h3>Magpul MBUS Flip-Up Backup Sights</h3>
-        <img src="attached_assets/Magpul MBUS Flip-Up Backup Sights, Black, Rear Sight.jpg" alt="Magpul MBUS Flip-Up Backup Sights" style="max-width: 200px; margin: 10px auto;">
+        <img src="attached_assets/thumbs/Magpul MBUS Flip-Up Backup Sights, Black, Rear Sight.webp" alt="Magpul MBUS Flip-Up Backup Sights" width="400" height="600" loading="lazy" decoding="async" style="max-width: 200px; margin: 10px auto;">
         <a href="https://amzn.to/3GT6RJS" target="_blank" class="button">Buy Now</a>
       </div>
 
       <div class="product-card" data-category="firearms">
         <h3>Streamlight TLR-8 HL-X sub USB 1000-Lumen Weapon Light</h3>
-        <img src="attached_assets/Streamlight 69467 TLR-8 HL-X sub USB 1000-Lumen Weapon Rail-Mounted Rechargeable Tactical Flashlight.jpg" alt="Streamlight TLR-8 HL-X Weapon Light" style="max-width: 200px; margin: 10px auto;">
+        <img src="attached_assets/thumbs/Streamlight 69467 TLR-8 HL-X sub USB 1000-Lumen Weapon Rail-Mounted Rechargeable Tactical Flashlight.webp" alt="Streamlight TLR-8 HL-X Weapon Light" width="400" height="400" loading="lazy" decoding="async" style="max-width: 200px; margin: 10px auto;">
         <a href="https://amzn.to/3SxPX5V" target="_blank" class="button">Buy Now</a>
       </div>
 
       <div class="product-card" data-category="ppe">
         <h3>MIRA Safety CM-I01 Full-Face Industrial-Grade Gas Mask</h3>
-        <img src="attached_assets/MIRA Safety CM-I01 Full-Face Industrial-Grade Gas Mask.jpg" alt="MIRA Safety Gas Mask" style="max-width: 200px; margin: 10px auto;">
+        <img src="attached_assets/thumbs/MIRA Safety CM-I01 Full-Face Industrial-Grade Gas Mask.webp" alt="MIRA Safety Gas Mask" width="400" height="400" loading="lazy" decoding="async" style="max-width: 200px; margin: 10px auto;">
         <a href="https://amzn.to/3SGnfzV" target="_blank" class="button">Buy Now</a>
       </div>
 
       <div class="product-card" data-category="ppe">
         <h3>MIRA Safety NBC-77 SOF Gas Mask Filter</h3>
-        <img src="attached_assets/MIRA Safety - NBC-77 SOF - Single 40mm Gas Mask Filter.jpg" alt="MIRA Safety NBC-77 SOF Filter" style="max-width: 200px; margin: 10px auto;">
+        <img src="attached_assets/thumbs/MIRA Safety - NBC-77 SOF - Single 40mm Gas Mask Filter.webp" alt="MIRA Safety NBC-77 SOF Filter" width="400" height="400" loading="lazy" decoding="async" style="max-width: 200px; margin: 10px auto;">
         <a href="https://amzn.to/3HpJDeH" target="_blank" class="button">Buy Now</a>
       </div>
 
       <div class="product-card" data-category="ppe">
         <h3>MIRA Safety MOPP-1 CBRN Protective Suit</h3>
-        <img src="attached_assets/MIRA Safety MOPP-1 CBRN Protective Suit.jpg" alt="MIRA Safety MOPP-1 CBRN Suit" style="max-width: 200px; margin: 10px auto;">
+        <img src="attached_assets/thumbs/MIRA Safety MOPP-1 CBRN Protective Suit.webp" alt="MIRA Safety MOPP-1 CBRN Suit" width="400" height="400" loading="lazy" decoding="async" style="max-width: 200px; margin: 10px auto;">
         <a href="https://amzn.to/4kUSoeT" target="_blank" class="button">Buy Now</a>
       </div>
     </div>
