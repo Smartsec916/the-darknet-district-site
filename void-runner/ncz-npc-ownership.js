@@ -1,5 +1,5 @@
-/* Local ownership/itinerary transaction foundation; not loaded by gameplay.
-   The opt-in retirement transaction does not settle checkpoint recovery or activate gameplay. */
+/* Local ownership/itinerary transaction foundation; the street mount lifecycle
+   is injected by the gameplay renderer. Automatic travel and destination activation remain opt-in. */
 (function(root){
  'use strict';
  const object=v=>!!v&&typeof v==='object';
@@ -564,7 +564,32 @@
     return released;
    }finally{busy=false;}
   }
-  return Object.freeze({begin,attach,abort,retire,sweep,retainedCount:()=>retained.size});
+  // Only the trusted scene owner supplies the account and session. Keep
+  // automatic gate acquisition disabled while destination mounting is unfinished.
+  function mountPair(account,session,start,options){
+   if(typeof start!=='function')throw Error('Invalid NPC street pair factory');
+   const lease=begin(account,session);
+   if(!lease)throw Error('NPC street ownership already active or invalid');
+   let pair=null;
+   try{
+    pair=start({...options,...lease.options});
+    if(!pair?.made){abort(lease);return pair;}
+    const mount=pair.made,dispose=pair.dispose;
+    if(typeof dispose!=='function'||!attach(lease,mount))throw Error('NPC street ownership attachment failed');
+    let retired=false;
+    pair.dispose=function(){
+     if(retired)return;
+     try{return dispose.apply(this,arguments);}
+     finally{if(retire(lease,mount)){retired=true;sweep();}}
+    };
+    return pair;
+   }catch(error){
+    try{pair?.dispose?.();}catch{}
+    if(pair?.made&&retire(lease,pair.made))sweep();else abort(lease);
+    throw error;
+   }
+  }
+  return Object.freeze({begin,attach,abort,retire,sweep,mountPair,retainedCount:()=>retained.size});
  }
  const api={createOwnershipLedger,createSourceLeaseCoordinator,createMountedSourceOwnership,createStreetOwnershipLifecycle};
  if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.VoidNpcOwnership=api;

@@ -204,13 +204,14 @@
       return true;
     };
   }
-  function build({scene,parent,quality,characterModel:makeCharacter,shipModel,state,request=null,instance:modelInstance,area='all',quarter=null,kiosks=configuredKiosks()}){
+  function build({scene,parent,quality,characterModel:makeCharacter,shipModel,state,request=null,instance:modelInstance,area='all',quarter=null,kiosks=configuredKiosks(),startStreetPair=null}){
     // QK: the one quarter this street build makes (null: the whole city, as before the quarters). `free` lifts the test for pieces placed by a parent.
     const QK=area==='street'?QT.valid(quarter):null;let free=false;
+    const mountStreetPair=options=>startStreetPair?startStreetPair(options):root.VoidStreetPair.start(options);
     // The underground (ncz-underground.js): only the tunnel network is built in its quarter (no city above, no crowd, no weather); the handle has the street's shape.
     if(industrial.quarters[QK])return industrial.build({scene,parent,quality,instance:modelInstance,quarter:QK});
     if(QK==='underground'&&UGM()){if(root.VoidNeoChinatown)for(const k of ['city','nightclub','booths','podPick','podHover'])root.VoidNeoChinatown[k]=undefined;const h=UGM().build({scene,parent,quality,instance:modelInstance,state});
-      if(h){let last=null;const pair=root.VoidStreetPair&&modelInstance?root.VoidStreetPair.start({B:root.BABYLON,scene,parent,quality,where:{scene:'street',quarter:QK}}):null;
+      if(h){let last=null;const pair=root.VoidStreetPair&&modelInstance?mountStreetPair({B:root.BABYLON,scene,parent,quality,where:{scene:'street',quarter:QK}}):null;
         return {bladeWords:[],rooftop:null,wallScreens:[],city:null,nightlife:null,alleyLife:null,streetPair:pair,streetGlow:null,crosswalks:null,backAlleys:null,sight:null,doors:null,etiquette:null,gates:null,adScreens:null,quarter:QK,underground:h,
           prepare:()=>h.prepare?.(),tick(time){const dt=last===null?0:Math.min(.1,Math.max(0,time-last));last=time;try{h.tick(time,typeof walker!=='undefined'?walker:null);}catch{}try{pair?.tick?.(dt);}catch{}},dispose(){try{pair?.dispose();}catch{}h.dispose();}};}}const inCore=(x,z)=>x>=-6&&x<=160&&z>=-270&&z<=2,roofPiece=/^(water-tank|dish|old-building|alley-building|alley-building-side|alley-roof|alley-south|alley-end|district-facade|district-facade-over-door)$/;   // pieces kept as far as a BUILDING is kept (45 m), not as street detail (2.6 m). 'old-building' is the body of every plot that faces a street: it was missing from this list, so in every quarter those bodies were thrown away and only their roofs, windows and shopfront strips were left standing (the owner, 16 Nov 2026: "Much of NeoChinaTown has gaps in the buildings")
     const dropped=(name,p)=>!!QK&&!free&&target===parent&&inCore(p[0],p[2])&&!(roofPiece.test(name)?QT.keepBuilding(QK,p[0],p[2]):QT.keepDetail(QK,p[0],p[2]));
@@ -576,7 +577,7 @@
     // The people who stay in the alley by the District (ncz-alley.js): talking, smoking, sitting, watching the door.
     const alleyLife=root.VoidAlley&&modelInstance&&(!QK||QK==='oldtown')?root.VoidAlley.start({scene,parent,quality,instance:modelInstance}):(QK==='outskirts'&&root.VoidOutskirtsLife&&modelInstance?root.VoidOutskirtsLife.start({scene,parent,quality,instance:modelInstance}):null);   // The Outskirts' own residents take the alley people's slot (this quarter only)
     // The street pair (ncz-street-pair.js): Reverie and Lace take turns on the Avenue's north pavement (or wherever the editor places them), twelve hours each (UTC), and a street cat looks for whichever is out.
-    const streetPair=root.VoidStreetPair?root.VoidStreetPair.start({B,scene,parent,quality,where:{scene:'street',quarter:QK}}):null;   // every quarter (19 Nov 2026: she may be placed anywhere walkable; it loads her only where she is)
+    const streetPair=root.VoidStreetPair?mountStreetPair({B,scene,parent,quality,where:{scene:'street',quarter:QK}}):null;   // every quarter (19 Nov 2026: she may be placed anywhere walkable; it loads her only where she is)
     // Two street lights (the District's own lights are added with its rooms).
     const streetLights=[];if(!low)for(const [p,c,i,r] of [[[61,7,-40],'#ff5bd0',.9,34],[[61,7,-12],'#38e8ff',.8,30],[[61,7,-150],'#ff5bd0',.9,34],[[61,7,-196],'#38e8ff',.8,30]]){if(QK&&!QT.inQuarter(QK,p[0],p[2]))continue;const l=new B.PointLight('ncz-street-light',v(...p),scene);l.diffuse=B.Color3.FromHexString(c);l.intensity=i;l.range=r;l.parent=parent;streetLights.push(l);owned.push(l);}
 

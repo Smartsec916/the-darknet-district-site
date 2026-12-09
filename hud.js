@@ -174,13 +174,23 @@ The HUD never owns navigation, content, authentication, or Iris behavior.
 
   function measureDocumentHeight() {
     const documentElement = document.documentElement;
-    return Math.max(
+    // The visor layer is part of the page and as tall as the last measurement, so with it in place the reading
+    // could never come out shorter: a page that lost height (a directory panel closing, a filter hiding cards)
+    // kept its old length as blank space to scroll into. It is folded flat for the reading and put back before
+    // anything is drawn. (Not display:none, which would restart its animations.)
+    const held = layer.style.height;
+    layer.style.minHeight = "0px";
+    layer.style.height = "0px";
+    const height = Math.max(
       documentElement.scrollHeight,
       documentElement.offsetHeight,
       body.scrollHeight,
       body.offsetHeight,
       window.innerHeight
     );
+    layer.style.height = held;
+    layer.style.minHeight = "";
+    return height;
   }
 
   function remeasure() {
