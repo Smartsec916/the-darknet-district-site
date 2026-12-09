@@ -338,7 +338,59 @@ Read [NPC_CAPABILITY_AUDIT.md](NPC_CAPABILITY_AUDIT.md) before changing NPC/Miss
 
 Consult the [faction continuity reference](../void-runner/design-source/10-faction-homeworlds.md) before changing story, characters, worlds, commerce or progression. It records the owner’s decisions on Mission 014, the Nexus and future surface access.
 
-### 9 Dec 2026 (newest): PAGES NO LONGER SCROLL INTO BLANK SPACE (PR #798, MERGED AND LIVE 9 Dec 2026 on the owner's "Yes. Push all previous work"; Alpha 1.470 per the Pages build log, Deploy site run 2258)
+### 9 Dec 2026 (newest): EVERY STATION'S LANDING BAY IS DARK LIKE MERIDIAN'S (PR #803, OPEN, not merged: the owner has not said deploy)
+
+The owner, after seeing Meridian's darker hangar go in with #802: "All other space stations should be dark like Meridian".
+
+- **What changed** (`void-runner/station-kit.js` `bayLook`, `void-runner/babylon-renderer.js`): the three things #763 did for Meridian now apply to all seven walk-in stations (`VoidStationLayouts.meridianClass`: Meridian, Kepler, Rusthaven, Foundry, Anchorage, Vigil, Holdfast). Charcoal wall plates in the landing bay, ceiling floods that reach 11 m instead of 21 m, and a station door sign that lights through its lettering.
+- **Each station keeps its own tint and trim.** The wall colour is the station's own, brought down to Meridian's darkness and never brighter than it (Vigil's pale walls needed the largest cut; Rusthaven, Foundry and Holdfast were already darker and use Meridian's factors as they are). Accent paint, lamp colour and wear are untouched.
+- **Left alone:** the derelict station (a different scene with its own look), the rooms beyond the bay (corridor, living area, store, bar), station exteriors, and Meridian's own low red wall lamps (they were Meridian's before #763 and were not part of the request).
+- **Checked** with before/after screenshots of Kepler and Vigil and an after screenshot of Rusthaven (Chromium, software renderer). Not checked on a real GPU or on High.
+- **Tests:** `tests/station-kit.test.cjs` gained one (every station's bay is no brighter than Meridian's, floods at 11 m, the derelict has none).
+- `BUILD` is `2026-12-09-all-station-bays-dark`; inventory regenerated. PR #802 is merged (Deploy site run 2269, still running when this was written).
+
+Restrictions added, widened or removed: none.
+
+### 9 Dec 2026: OPEN PULL REQUESTS REVIEWED; 14 CLOSED, #763 AND #633 BROUGHT IN (PR #802)
+
+The owner: "now review the 25 other open pull requests", then "yes, close the 14 and merge #763 and #633". The review read each PR against the live code; none was run. PR #801 (notes only) is merged and live as Alpha 1.478 (Deploy site run 2266).
+
+**Brought in here (their branches belong to other sessions, so the changes were carried onto this branch and the two PRs closed with a pointer):**
+- **#763, Meridian hangar** (`void-runner/station-kit.js`, `void-runner/babylon-renderer.js`): charcoal wall plates in Meridian's landing bay only (`hangar:st_hull`, `hangar:st_wall`, same textures), ceiling floods reach 11 m instead of 21 m there, and the station door sign lights through its lettering. Other stations are unchanged. Checked with before/after screenshots in Chromium (software renderer, Medium).
+- **#633, multiplayer room test** (`tests/district-hub-low-quay-rooms.test.cjs`, 3 tests): two players in Low Quay or the Stale arrival room see each other, players elsewhere do not, leaving is handled once, an unknown room is refused. No game code.
+
+**Closed as already live or overtaken:** #785 (shuttle rear view; #784 fixed it), #704 (went live as #709), #692, #691, #690 (Low Quay cast, residences, casting; newer versions are live), #687 and #669 (R2 delivery; the finished version is live), #685 (live as Mission 013 West Quay Delivery), #663 and #662 (written for the city before the 29 Nov rebuild).
+
+**Closed as finished experiments. Their results, so they are not lost:**
+- **#755 glow masks** (`?quayGlow=mask|batch`): pictures identical, no consistent frame-time gain, food court and upper walkway slower (37.9 to 41.0 ms; 47.1 to 49.7/51.4 ms). This is the measurement of the glow's mask cost that earlier notes said was still needed; it is negative.
+- **#754 cached visibility candidates** on top of the #746 culling: flat or slower in all 12 view/preset/GPU combinations (Intel and RTX 4050).
+- **#744 lighter distant models** (Plug & Play front, two food stalls): large triangle saving (front 44,064 to 4,896) but no frame-time gain; triangle count is not the Low Quay bottleneck on Intel. Not tested together with the #746 culling. Worth revisiting only if a ROG Ally test says otherwise.
+- **#747 Cherry Byte 4K textures:** the fixes it led to are live (#749, #750). Still true per its notes: five assets carry 4K textures; the apartment studio harness set and cuffs still upload on demand (266 and 172 ms hitches); compressing Cherry's textures would cut GPU memory from 384 to 96 MiB but grow her download from 13.8 to 52.8 MB.
+- Frame times quoted in different PRs cannot be compared with each other (the same view reads 26 to 51 ms across them); only the paired numbers inside one PR mean anything.
+- **From #663:** developer jumps into Low Quay and Plug & Play were already hidden by the veil; diners pop in after a direct developer jump into the club, and fading them in was tried and rejected (fading diners look like pale ghosts).
+- **From #662:** the endless grid of alleys beyond the city was the owner's own 27 Nov direction; if still wanted it must be designed around the rebuilt map.
+- **From #669:** 27 files (about 45 MB: Anchorage, Vantor, station kit, props, ships, kit textures, owl stencil) are still served from the site and are candidates to move to R2 with `npm run asset:publish` if the 1 GB Pages limit bites again.
+
+**Still open, with what each waits on:**
+- Owner decisions: #753 (build all Low Quay people behind the loading screen: no pop-in stutter, but first visit loads in about 55 to 77 s instead of 13 to 28 s; #752 depends on it), #686 (automatic cloud saving; needs a minimum gap between uploads), #682 (patrol stations and relays; the last recorded instruction was assets "without adding placements", and it bars patrol stations from Rook freight with no owner source), #673 (truck store with agent-chosen prices and a redesigned utility truck; #684 depends on it).
+- Unfinished: #775 (Stripe/Printful storefront: never tested against real Stripe or Printful; merging would change how the live apparel page loads its Shopify button; needs Firestore rules, a retention decision and a privacy-policy update), #762 (Sable Volt's Old Town voice: 109 of 110 lines recorded, fails its own check until the last take is chosen), #671 (scheduled characters through gates; active in another session; it brings back a Tier 2/3-only and no-cats rule that the notes say must not exist), #752, #684.
+
+Restrictions added, widened or removed: none.
+
+### 9 Dec 2026: A TAXI PASSENGER IS NO LONGER SENT HOME AT THE DISTRICT GATE (PR #800, MERGED AND LIVE 9 Dec 2026 on the owner's "yes, watch it and then deploy"; Alpha 1.476 per the Pages build log, Deploy site run 2264)
+
+The owner: "then fix the taxi escort smoke test failure" (the intermittent CI failure "actual NPC seated after clearance timed out" recorded in the #797 entry below). It was a real game fault that a slow or busy computer can hit, not a test fault.
+
+- **What happened.** A character the player has invited along rides in the cab. When the cab passes a district gate the new scene makes her actor again at the carried cab point (`arriveSocial` in `void-runner/live-content.js`, `arrive()` in `void-runner/npc-made.js`). That new actor has no escort state until its first step. The plans are recalculated every half second (`plans()`), and if a recalculation landed between "actor made" and "first step" (making a character can take longer than half a second on a loaded machine), `socialPlan` saw someone standing off the pavement with no cab state, called it a stray and ended the invitation (`endSocial(id,'preempt')`): she appeared for a moment, then went back to where she lives, and the player rode on alone. Confirmed with a stack trace from a local run in which making the character was held for 0.6 s: `socialPlan` → `plans` → `planOf` → `step` → `tick`, with her position equal to the carried point.
+- **The fix** (`socialRemount` beside `socialCabPose` in `live-content.js`): an actor with no escort state at all, standing on this invitation's own carried in-cab point (same invitation key, same district, within half a metre), keeps the plan. Her first step then seats her and the existing seat check judges her from there, as before.
+- **Kept as they were:** an actor that already has escort state is still judged against the real cab (wrong cab, no cab, released cab, another invitation's key all end the invitation); a carry for another district, a mission taking her, and the invitation's time limit still win. No name, tier or category is consulted.
+- **Tests:** `tests/npc-social-taxi-plan.test.cjs` gained two (the first fails on the old code; the second pins what still ends an invitation). The CI smoke (`tests/stabilization-browser.cjs`) now forces a plan recalculation at the moment the passenger's actor is made during both taxi rides, so every run covers that moment instead of one run in several by chance. The step's assertion and time limit are unchanged. Run locally twice in full: with the old `live-content.js` the strengthened smoke fails at that step every time; with the fix the whole smoke passes.
+- **Housekeeping:** `BUILD` is `2026-12-09-taxi-remount-1`; `void_runner_admin_inventory.json` regenerated; `static/void-runner.html` still identical (the page was not edited).
+- **Also:** PR #799 (handoff notes only) merged on the owner's "Push all previous work" and is live as **Alpha 1.472** (Deploy site run 2260, build log). That instruction was applied to this session's own work only. The 25 other open pull requests from other sessions were not merged (19 are drafts, 12 conflict with `main`, and one is a Stripe/Printful storefront): the owner names any he wants merged.
+
+Restrictions added, widened or removed: none added. One existing safeguard was narrowed by the exact case above (a just-made passenger at her own carried cab point is no longer treated as a stray); source: the owner's instruction to fix this failure; the test "an actor without escort state is kept only at this invitation's own carried cab point" proves what it still blocks.
+
+### 9 Dec 2026: PAGES NO LONGER SCROLL INTO BLANK SPACE (PR #798, MERGED AND LIVE 9 Dec 2026 on the owner's "Yes. Push all previous work"; Alpha 1.470 per the Pages build log, Deploy site run 2258)
 
 The owner: "now fix the scrolling into blank space on the store pages" (the fault noted at the end of the efficiency entry below). Three separate things made a page longer than its content. All three are fixed; nothing on any page moved (every element's position compared before and after on all 21 widget pages at 1440, 768 and 390 px wide; 122 frozen before/after screenshot pairs identical apart from one level of 255 in the last 76 px of seven pages).
 
@@ -350,7 +402,7 @@ The owner: "now fix the scrolling into blank space on the store pages" (the faul
 
 Restrictions added, widened or removed: none.
 
-**Seen while watching PR #797, not caused by it as far as the evidence goes, root cause unknown:** the CI stabilization smoke failed once (job 148405465373, commit `ff82d1f`) at "actual NPC seated after clearance" and passed on the next four runs of the same game code. At the timeout the taxi had arrived with `carry` and `actor` both null: the escorted NPC was no longer attached to the ride. The same step timed out once locally on the PR #796 branch, before the efficiency changes. It may be a real race a slow machine can hit; a separate investigation was suggested to the owner. Also on `main` after #797 the "Companion and NPC rig repair" job was cancelled at its 10-minute limit because the Playwright install step took nine minutes; its test was passing.
+**Seen while watching PR #797, not caused by it as far as the evidence goes, root cause unknown:** the CI stabilization smoke failed once (job 148405465373, commit `ff82d1f`) at "actual NPC seated after clearance" and passed on the next four runs of the same game code. At the timeout the taxi had arrived with `carry` and `actor` both null: the escorted NPC was no longer attached to the ride. The same step timed out once locally on the PR #796 branch, before the efficiency changes. It was a real race a slow machine can hit: **found and fixed, see the taxi entry at the top.** Also on `main` after #797 the "Companion and NPC rig repair" job was cancelled at its 10-minute limit because the Playwright install step took nine minutes; its test was passing.
 
 ### 9 Dec 2026: SITE EFFICIENCY FROM THE SITE AUDIT (PR #797, branch `ccr-795867be-ar125j`; MERGED 9 Dec 2026 on the owner's "watch it and then deploy"; Alpha 1.466 per the Pages build log, Deploy site run 2254; build `2026-12-09-site-efficiency-1`)
 

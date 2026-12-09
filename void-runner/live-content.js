@@ -395,6 +395,16 @@
    return !!(seat&&Number.isFinite(seat.x)&&Number.isFinite(seat.z)&&Math.hypot(here.x-seat.x,here.z-seat.z)<=4);
   }catch{return false;}
  }
+ /* PUT BACK IN THE CAB AFTER A GATE (fix 9 Dec 2026). When the cab crosses a district gate the new scene makes her actor again at the carried cab point
+    (arriveSocial, npc-made.js arrive()). That actor has no escort state until its first step, and its position is off the pavement grid like any seat. A plan
+    recalculation in that gap (plans() is redone every half second, and making a character can take longer than that on a busy machine) read her as a stray and
+    ended the invitation: she appeared for a moment and was sent home. She keeps the plan only while she has no escort state at all and stands on this
+    invitation's own carried in-cab point; her first step then seats her and socialCabPose judges her from there. */
+ function socialRemount(id,C,here){
+  try{if(!C||C.ride!=='in-cab'||!Number.isFinite(C.x)||!Number.isFinite(C.z)||Math.hypot(here.x-C.x,here.z-C.z)>0.5)return false;
+   const p=root.VoidMadeNPCs?.live?.()?.people?.find(q=>q.id===id);return !!p&&!p.esc;
+  }catch{return false;}
+ }
  function socialPlan(id){const s=social.get(id);if(!s||s.phase!=='active')return null;if(missionBusy(id)){endSocial(id,'preempt');return null;}const f=env.interactions?.[id]?.advanced?.follow,X=root.VoidNPCPaths;if(!f||f!==s.record||!X?.MOVABLE?.[id]){endSocial(id,'preempt');return null;}if(s.waitSince!=null&&Date.now()-s.waitSince>=f.maxWait*1000){endSocial(id,'timeout');return null;}
   const to=(f.place||f.role==='lead')?socialDestination(id,f):null;if((f.place||f.role==='lead')&&!to){endSocial(id,'cancel');return null;}
   const A=root.VoidNPCAreas,here=livePos(id),key='social:'+id+':'+s.generation,C=carry[id]?.key===key?carry[id]:null,area=s.area||(here&&A?.areaOf(here));
@@ -402,8 +412,9 @@
   const old=planCache[id];
   if(!area||(C&&C.area!==area)){endSocial(id,'preempt');return null;}
   if(here&&A?.areaOf(here)!==area){
-   if(old?.social&&old.key===key&&old.area===area&&socialCabPose(id,key,here))return old.resume===(C||null)?old:{...old,resume:C||null};
-   endSocial(id,'preempt');return null;
+   const remount=socialRemount(id,C,here);
+   if(old?.social&&old.key===key&&old.area===area&&(remount||socialCabPose(id,key,here)))return old.resume===(C||null)?old:{...old,resume:C||null};
+   if(!remount){endSocial(id,'preempt');return null;}
   }
   const destArea=to&&A?.areaOf(to),policy=socialTravelPolicy(id,key),E=root.VoidNPCEscort;
   const leg=to&&destArea!==area&&policy?E?.socialGateLeg(id,{...(here||C||s.from),area},{...to,area:destArea},policy):null;
