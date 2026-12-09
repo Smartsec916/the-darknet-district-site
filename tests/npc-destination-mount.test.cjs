@@ -1035,14 +1035,14 @@ test('trusted mount preparation cannot bypass resolver via legacy attachment and
 
 // Compose the actual isolated factory and mount against the actual source
 // ownership driver; engine, scanner and assets are deterministic fixtures.
-function reservedControllerFixture({onLoad=async()=>{},onLook=async()=>{}}={}){
+function reservedControllerFixture({onLoad=async()=>{},onLook=async()=>{},blocked=()=>false}={}){
  const {createReservedDestinationController}=require('../void-runner/ncz-npc-destination.js');
  const {createMountedSourceOwnership}=require('../void-runner/ncz-npc-ownership.js');
  const Q={valid:q=>['oldtown','avenue'].includes(q),lane:k=>k==='north:foot-w'?{kind:'foot',gate:'north',mid:[52.8,-23],doors:{hi:{id:'exit',x:53.8,z:-23}}}:null,
   gate:()=>({id:'north',axis:'x',ends:{lo:{quarter:'oldtown'},hi:{quarter:'avenue'}}}),
   endOf:(g,q)=>Object.keys(g.ends).find(k=>g.ends[k].quarter===q),beyond:(g,q)=>g.ends[q==='oldtown'?'hi':'lo'],yawInto:()=>0,
   solids:()=>[{id:'exit',position:[53.8,0,-23],size:[1,2,3],open:false}]};
- const engine={};let built=0,loads=0,active=true,people=null,held=null,last=null;
+ const engine={};let built=0,loads=0,active=true,people=null,held=null,last=null,releaseCalls=0;
  class Scene{constructor(e,o){assert.equal(e,engine);assert.equal(o.virtual,true);built++;this.isDisposed=false;last=this;}getEngine(){return engine;}dispose(){this.isDisposed=true;}}
  class TransformNode{constructor(name,scene){this.scene=scene;this.position={set(x,y,z){Object.assign(this,{x,y,z});}};this.rotation={y:0};}getScene(){return this.scene;}isDisposed(){return this.scene.isDisposed;}setEnabled(v){this.enabled=v;}isEnabled(){return this.enabled!==false;}}
  const sourceScene={getEngine:()=>engine,isDisposed:false},source=new TransformNode('source',sourceScene),ledger=createOwnershipLedger();
@@ -1060,10 +1060,19 @@ function reservedControllerFixture({onLoad=async()=>{},onLook=async()=>{}}={}){
   pause(){this.isPlaying=false;track.paused=true;},restart(){this.isPlaying=true;track.paused=false;},stop(){this.isPlaying=false;this.isStarted=false;}};
  const assets={keepTrim(){},async loadContainer(def,scene,task,id){loads++;assert.equal(def.src,'elder.glb');assert.equal(id,'crowd:elder');await onLoad();return {scene,dispose(){},instantiateModelsToScene(){return {rootNodes:[{getScene:()=>scene}],animationGroups:[group],skeletons:[],dispose(){}};}};}};
  const looks={lookFor:(model,actor)=>{assert.equal(model,'elder');assert.equal(actor,'monk');return {};},applyLookReady:async()=>{await onLook();return true;},reset(){},async disposeSceneTemplates(){}};
- const controller=createReservedDestinationController({sourceDriver:driver,ledger,ownerScopeCurrent:()=>active,Q,B:{Scene,TransformNode},engine,assets,looks,groundY:()=>.18,confirmGateDisposed:()=>true,
-  buildGate:o=>{people=o.actorPeople();return {quarter:o.quarter,dispose(){},tick(){},actorPosition(id){const node=people.get(id)?.node;return node?{x:node.position.x,z:node.position.z,quarter:o.quarter,identity:node}:null;}};}});
- return {controller,driver,ledger,owner,source,sourceScene,group,built:()=>built,loads:()=>loads,last:()=>last,people:()=>people,invalidate:()=>{active=false;},
-  claim:()=>driver.claim(owner,candidate),scan:()=>driver.onActorSourceScanComplete(Object.freeze({actor:'monk',sourceIdentity:source,sourceController:owner.controller,sourceLease:token,lane:candidate.lane,from:candidate.from,to:candidate.to,sourceScope:driver.actorHandoffContext(request)}))};
+ const controller=createReservedDestinationController({sourceDriver:driver,ledger,ownerScopeCurrent:()=>active,Q,B:{Scene,TransformNode},engine,assets,looks,groundY:()=>.18,blocked,confirmGateDisposed:()=>true,
+  buildGate:o=>{
+   people=o.actorPeople();const sensor={id:'exit',can:false,open:0},solid=o.doorContext.solids()[0];
+   const doors={secured:true,list:[sensor],closed:()=>sensor.open===0,secure(v){this.secured=v;},release(id){
+    if(this.secured||id!==sensor.id)return false;
+    releaseCalls++;sensor.can=true;return true;
+   }};
+   return {quarter:o.quarter,doors,dispose(){},tick(){if(sensor.can){sensor.open=1;solid.open=true;}},
+    actorOwnsLane:(id,node,lane)=>id==='monk'&&lane===candidate.lane&&people.get(id)?.node===node,
+    actorPosition(id){const node=people.get(id)?.node;return node?{x:node.position.x,z:node.position.z,quarter:o.quarter,identity:node}:null;}};
+  }});
+ return {controller,driver,ledger,owner,source,sourceScene,group,built:()=>built,loads:()=>loads,last:()=>last,people:()=>people,releaseCalls:()=>releaseCalls,invalidate:()=>{active=false;},
+  claim:()=>driver.claim(owner,candidate),scan:()=>driver.onActorSourceScanComplete(Object.freeze({actor:'monk',sourceIdentity:source,sourceController:owner.controller,sourceLease:token,lane:candidate.lane,from:candidate.from,to:candidate.to,sourceScope:driver.actorHandoffContext(request),scanStartedAt:1000,completedAt:2500}))};
 }
 test('reserved controller composes exact source driver, ledger, actual factory and mount only after scan',async()=>{
  const x=reservedControllerFixture();
@@ -1093,4 +1102,51 @@ test('reserved controller closes late appearance without publishing or transferr
  await flushStyle();assert.equal(x.people().size,0);assert.equal(x.group.isPlaying,false);
  assert.equal(x.ledger.read('pilot','monk'),x.owner);assert.equal(x.source.isEnabled(),true);
  assert.equal(x.controller.recoverQuarantine(),true);assert.equal(x.last().isDisposed,true);
+});
+
+
+test('reserved controller accepts only the original scanner proof and waits for the exit door before bounded walking',async()=>{
+ const x=reservedControllerFixture();assert.ok(x.claim());assert.equal(x.scan(),true);
+ const m=await x.controller.prepareReserved();assert.ok(m);
+ const proof=x.driver.reservedEvidence();assert.ok(proof);
+ assert.equal(m.issueArrivalReceipt(),null);
+ assert.equal(m.authorizeExit(proof),true);assert.equal(x.releaseCalls(),1);
+ assert.equal(m.authorizeExit(proof),false);assert.equal(x.releaseCalls(),1);
+ assert.equal(m.stepExit(.08,2),null,'released is not yet physically open');
+ assert.equal(m.tick(.08,1),true);
+ const before=m.observe();
+ const after=m.stepExit(.08,2);assert.ok(after);assert.ok(after.x>before.x);
+ assert.ok(after.x-before.x<=.120001);assert.equal(after.z,before.z);
+ for(let i=0;i<40&&!m.observeArrival();i++)m.stepExit(.08,2);
+ const arrived=m.observeArrival();assert.ok(arrived);assert.ok(Math.abs(arrived.x-54.9)<.0001);
+ const receipt=m.issueArrivalReceipt();assert.ok(receipt);
+ assert.equal(m.issueArrivalReceipt(),null);
+ assert.equal(m.consumeArrivalReceipt({}),null);
+ assert.equal(m.consumeArrivalReceipt(receipt).identity,arrived.identity);
+ assert.equal(m.consumeArrivalReceipt(receipt),null);
+ assert.equal(x.ledger.read('pilot','monk'),x.owner);assert.equal(x.source.isEnabled(),true);
+ m.close();await flushStyle();assert.equal(x.controller.recoverQuarantine(),true);
+ assert.equal(x.sourceScene.isDisposed,false);
+});
+
+test('reserved controller rejects a field-identical but unreserved scanner proof without releasing the door',async()=>{
+ const x=reservedControllerFixture();assert.ok(x.claim());assert.equal(x.scan(),true);
+ const m=await x.controller.prepareReserved();assert.ok(m);
+ const proof=x.driver.reservedEvidence();assert.ok(proof);
+ assert.equal(m.authorizeExit(Object.freeze({...proof})),false);assert.equal(x.releaseCalls(),0);
+ assert.equal(m.authorizeExit(proof),false);assert.equal(m.observe(),null);
+ assert.equal(x.ledger.read('pilot','monk'),x.owner);assert.equal(x.source.isEnabled(),true);
+ await flushStyle();assert.equal(x.controller.recoverQuarantine(),true);
+});
+
+test('reserved controller prevents arrival receipts while exit collision blocks movement',async()=>{
+ let obstacle=true;
+ const x=reservedControllerFixture({blocked:()=>obstacle});assert.ok(x.claim());assert.equal(x.scan(),true);
+ const m=await x.controller.prepareReserved();assert.ok(m);
+ assert.equal(m.authorizeExit(x.driver.reservedEvidence()),true);assert.equal(m.tick(.08,1),true);
+ const before=m.observe();assert.equal(m.stepExit(.08,2),null);
+ assert.equal(m.observe().x,before.x);assert.equal(m.issueArrivalReceipt(),null);
+ obstacle=false;assert.ok(m.stepExit(.08,2));
+ assert.equal(m.issueArrivalReceipt(),null);assert.equal(x.ledger.read('pilot','monk'),x.owner);
+ m.close();await flushStyle();assert.equal(x.controller.recoverQuarantine(),true);
 });
