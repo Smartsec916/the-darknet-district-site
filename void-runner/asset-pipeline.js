@@ -182,11 +182,22 @@
   function settleLights(scene){const n=Math.min(8,scene?.lights?.length||0);let raised=0;for(const m of scene?.materials||[])if(m.maxSimultaneousLights!==undefined&&m.maxSimultaneousLights<n){m.maxSimultaneousLights=n;raised++;}if(raised)scene.incrementRenderId?.();return raised;}   /* a scene that has drawn no frame since takes its shaders as current: this makes the next readiness check look again */
 
   // Clones own skeletons (including their bone textures) and animation groups; materials stay with the container.
+  // A copy's own face shapes (morph targets). instantiateModelsToScene gives each copied mesh its own manager, and each manager holds a GPU texture that disposing the
+  // mesh does not free: every visit to an area with characters left a pair of them behind (site audit, 9 Dec 2026). Managers a mesh outside the copy still uses are left alone.
+  function ownMorphs(result) {
+    const meshes=new Set((result.rootNodes||[]).flatMap(n=>[n,...(n.getChildMeshes?.()||[])])),own=new Set();
+    for(const m of meshes)if(m.morphTargetManager&&!m.isAnInstance)own.add(m.morphTargetManager);
+    return ()=>{if(!own.size)return;
+      const scene=[...own][0].getScene?.();
+      for(const m of scene?.meshes||[])if(!meshes.has(m)&&!m.isDisposed()&&own.has(m.morphTargetManager))own.delete(m.morphTargetManager);
+      for(const manager of own)manager.dispose();own.clear();};
+  }
   function ownInstance(result, owner) {
-    let disposed=false;
+    let disposed=false;const morphs=ownMorphs(result);
     const dispose=()=>{if(disposed)return;disposed=true;
       for(const g of result.animationGroups||[]){g.stop();g.dispose();}
       for(const s of result.skeletons||[])s.dispose();
+      morphs();
     };
     owner.onDisposeObservable.addOnce(dispose);
     return dispose;
