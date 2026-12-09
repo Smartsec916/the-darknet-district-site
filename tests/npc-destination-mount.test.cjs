@@ -1035,7 +1035,7 @@ test('trusted mount preparation cannot bypass resolver via legacy attachment and
 
 // Compose the actual isolated factory and mount against the actual source
 // ownership driver; engine, scanner and assets are deterministic fixtures.
-function reservedControllerFixture({onLoad=async()=>{},onLook=async()=>{},blocked=()=>false,allowOwner=()=>true,settleImmediately=false}={}){
+function reservedControllerFixture({onLoad=async()=>{},onLook=async()=>{},blocked=()=>false,allowOwner=()=>true,settleImmediately=false,independentOwner=false}={}){
  const {createReservedDestinationController}=require('../void-runner/ncz-npc-destination.js');
  const {createMountedSourceOwnership}=require('../void-runner/ncz-npc-ownership.js');
  const Q={valid:q=>['oldtown','avenue'].includes(q),lane:k=>k==='north:foot-w'?{kind:'foot',gate:'north',mid:[52.8,-23],doors:{hi:{id:'exit',x:53.8,z:-23}}}:null,
@@ -1076,7 +1076,7 @@ function reservedControllerFixture({onLoad=async()=>{},onLook=async()=>{},blocke
   pause(){this.isPlaying=false;track.paused=true;},restart(){this.isPlaying=true;track.paused=false;},stop(){this.isPlaying=false;this.isStarted=false;}};
  const assets={keepTrim(){},async loadContainer(def,scene,task,id){loads++;assert.equal(def.src,'elder.glb');assert.equal(id,'crowd:elder');await onLoad();return {scene,dispose(){},instantiateModelsToScene(){return {rootNodes:[{getScene:()=>scene}],animationGroups:[group],skeletons:[],dispose(){}};}};}};
  const looks={lookFor:(model,actor)=>{assert.equal(model,'elder');assert.equal(actor,'monk');return {};},applyLookReady:async()=>{await onLook();return true;},reset(){},async disposeSceneTemplates(){}};
- const controller=createReservedDestinationController({sourceDriver:driver,ledger,ownerScopeCurrent:o=>active&&allowOwner(o),Q,B:{Scene,TransformNode},engine,assets,looks,groundY:()=>.18,blocked,confirmGateDisposed:()=>true,
+ const controller=createReservedDestinationController({sourceDriver:driver,ledger,ownerScopeCurrent:o=>(independentOwner||active)&&allowOwner(o),Q,B:{Scene,TransformNode},engine,assets,looks,groundY:()=>.18,blocked,confirmGateDisposed:()=>true,
   buildGate:o=>{
    people=o.actorPeople();const sensor={id:'exit',can:false,open:0},solid=o.doorContext.solids()[0];
    const doors={secured:true,list:[sensor],closed:()=>sensor.open===0,secure(v){this.secured=v;},release(id){
@@ -1206,4 +1206,45 @@ test('reserved controller rejects changed arrival coordinates during owner promo
  assert.equal(x.ledger.read('pilot','monk'),x.owner);assert.equal(x.source.isEnabled(),true);
  assert.equal(x.retirements(),0);assert.equal(m.observe(),null);
  await flushStyle();assert.equal(x.controller.recoverQuarantine(),true);
+});
+
+test('settled owner survives original source teardown and releases only after verified destination cleanup',async()=>{
+ const {x,m,args}=await arrivedReservedController({independentOwner:true,settleImmediately:true});
+ const settlement=x.driver.beginSettlement('monk',args);assert.ok(settlement);
+ assert.equal(settlement.status,'settled');assert.equal(x.driver.finishSettlement(settlement),true);
+ const next=x.ledger.read('pilot','monk');assert.equal(next,settlement.result.owner);
+ assert.equal(settlement.releaseDisposedOwner(),false);
+ x.invalidate();x.sourceScene.isDisposed=true;
+ assert.equal(m.observe().identity,next.identity);assert.equal(m.tick(.08,2),true);
+ assert.equal(x.ledger.read('pilot','monk'),next);assert.equal(settlement.releaseDisposedOwner(),false);
+ m.close();assert.equal(settlement.releaseDisposedOwner(),false);
+ await flushStyle();assert.equal(x.controller.recoverQuarantine(),true);
+ assert.equal(next.identity.isDisposed(),true);assert.equal(settlement.releaseDisposedOwner(),true);
+ assert.equal(x.ledger.read('pilot','monk'),null);assert.equal(settlement.releaseDisposedOwner(),false);
+ const replacement=x.ledger.register({...next,generation:2,leg:0,identity:{},controller:{}});
+ assert.ok(replacement);assert.equal(settlement.releaseDisposedOwner(),false);
+ assert.equal(x.ledger.read('pilot','monk'),replacement);
+});
+test('pending settlement does not release a disposed successor even after physical cleanup',async()=>{
+ const {x,m,args}=await arrivedReservedController();
+ const settlement=x.driver.beginSettlement('monk',args);assert.ok(settlement);
+ assert.equal(settlement.status,'pending');
+ const next=settlement.result.owner;
+ m.close();await flushStyle();assert.equal(x.controller.recoverQuarantine(),true);
+ assert.equal(next.identity.isDisposed(),true);assert.equal(settlement.releaseDisposedOwner(),false);
+ assert.equal(x.ledger.read('pilot','monk'),next);
+});
+test('settled owner disposal cannot release the row while an onward reservation exists',async()=>{
+ const {x,m,args}=await arrivedReservedController({settleImmediately:true});
+ const settlement=x.driver.beginSettlement('monk',args);assert.ok(settlement);
+ assert.equal(settlement.status,'settled');assert.equal(x.driver.finishSettlement(settlement),true);
+ const next=settlement.result.owner;
+ const release=settlement.reserveOnwardDestination({account:next.account,actor:next.actor,session:next.session,
+  generation:next.generation,leg:next.leg,from:next.quarter,to:'oldtown',link:'return-link',
+  sourceIdentity:next.identity,sourceController:next.controller,sourceLease:{}},()=>true);
+ assert.equal(typeof release,'function');
+ m.close();await flushStyle();assert.equal(x.controller.recoverQuarantine(),true);
+ assert.equal(next.identity.isDisposed(),true);assert.equal(settlement.releaseDisposedOwner(),false);
+ assert.equal(x.ledger.read('pilot','monk'),next);assert.equal(release(),true);
+ assert.equal(settlement.releaseDisposedOwner(),true);
 });

@@ -195,7 +195,21 @@
        !continuationCurrent(scopeCurrent)||!available())return null;
     return addReservation(k,scope);
    }
-   return Object.freeze({result,get status(){return status;},step,continuationCurrent,reserveOnwardDestination});
+   // A promoted owner can outlive its original street mount. Release only
+   // through the exact settled transaction, after its physical destination
+   // and any onward reservation have both been cleaned up. Never infer this
+   // from a missing source scene or a caller-provided disposal receipt.
+   function releaseDisposedOwner(){
+    if(status!=='settled'||!committed.has(result))return false;
+    const o=result.owner,k=key(o.account,o.actor);
+    const available=()=>rows.get(k)===o&&!destinationReservations.has(k);
+    if(locked.has(k)||!available())return false;
+    locked.add(k);
+    try{
+     return o.identity.isDisposed?.()===true&&available()&&rows.delete(k);
+    }catch{return false;}finally{locked.delete(k);}
+   }
+   return Object.freeze({result,get status(){return status;},step,continuationCurrent,reserveOnwardDestination,releaseDisposedOwner});
   }
   return Object.freeze({read,register,invalidate,releaseDisposedInitial,reserveDestination,transfer,settlementCurrent,beginRetirementSettlement,transferAndPromote:(expected,args)=>transfer(expected,args,true),transferAndRetire:(expected,args)=>transfer(expected,args,true,true)});
  }
