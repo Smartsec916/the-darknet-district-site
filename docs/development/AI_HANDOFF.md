@@ -338,7 +338,7 @@ Read [NPC_CAPABILITY_AUDIT.md](NPC_CAPABILITY_AUDIT.md) before changing NPC/Miss
 
 Consult the [faction continuity reference](../void-runner/design-source/10-faction-homeworlds.md) before changing story, characters, worlds, commerce or progression. It records the owner’s decisions on Mission 014, the Nexus and future surface access.
 
-### 9 Dec 2026 (newest): THE REST OF EACH STATION IS DARK TOO (PR pending, OPEN, not merged: the owner has not said deploy)
+### 9 Dec 2026 (newest): THE REST OF EACH STATION IS DARK TOO (PR #804, OPEN, not merged: the owner has not said deploy)
 
 The owner, after the landing bays (#803): "now make the rest of each station dark too".
 
