@@ -555,3 +555,31 @@ test('disposed scheduler never releases a replacement owner and exposes cleanup 
  assert.ok(s.includes('registerGateSource,cleanupGateSources,reconcileDisposedGateSources,beginGateSettlement'));
  assert.ok(s.includes('for(const id of [...people.keys()])leave(id);reconcileDisposedGateSources();'));
 });
+
+/* Compose the old scheduler's recovery with a separate street scheduler's
+ * admission boundary. Neither fixture may fabricate or clear a ledger row. */
+function replacementStreetGuard(x,{account='pilot',session=x.f.session,scopeCurrent=()=>true}={}){
+ const body=part(read('npc-made.js'),'  function gateSpawnBlocked(id){','  function arrive(id,c,P)');
+ return new Function('sourceLedger','where','retirementScopeCurrent','mountedAccount','mountedUser','mountedSession',body+'return gateSpawnBlocked;')
+ (x.ledger,{scene:'street',quarter:x.q.to},scopeCurrent,account,{uid:account},session);
+}
+test('replacement street remains blocked until disposed source confirms abandoned pre-scan ownership',()=>{
+ const x=disposedSourceCleanupFixture(),blocked=replacementStreetGuard(x);
+ assert.equal(x.driver.claim(x.owner,x.q),x.token);
+ x.disposeScope();x.setTracked(null);
+ assert.equal(blocked(x.f.id),true);assert.equal(x.cleanup(),0);assert.equal(blocked(x.f.id),true);
+ x.setTracked(false);assert.equal(x.cleanup(),1);assert.equal(blocked(x.f.id),false);
+ const successor=x.ledger.register({...x.owner,generation:2,quarter:x.q.to,identity:{},controller:{}});
+ assert.ok(successor);assert.equal(x.cleanup(),0);assert.equal(blocked(x.f.id),true);
+ assert.equal(x.ledger.read('pilot',x.f.id),successor);
+});
+test('replacement street cannot spawn over a reserved scan even when original tracking disappears',()=>{
+ const x=disposedSourceCleanupFixture(),blocked=replacementStreetGuard(x);
+ assert.equal(x.driver.claim(x.owner,x.q),x.token);
+ assert.equal(x.driver.onActorSourceScanComplete(x.proof()),true);
+ x.disposeScope();x.setTracked(false);
+ assert.equal(x.cleanup(),0);assert.equal(blocked(x.f.id),true);
+ assert.equal(x.ledger.read('pilot',x.f.id),x.owner);
+ assert.equal(replacementStreetGuard(x,{account:'other'})(x.f.id),false);
+ assert.equal(replacementStreetGuard(x,{account:'other',scopeCurrent:()=>false})(x.f.id),true);
+});
