@@ -338,7 +338,20 @@ Read [NPC_CAPABILITY_AUDIT.md](NPC_CAPABILITY_AUDIT.md) before changing NPC/Miss
 
 Consult the [faction continuity reference](../void-runner/design-source/10-faction-homeworlds.md) before changing story, characters, worlds, commerce or progression. It records the owner’s decisions on Mission 014, the Nexus and future surface access.
 
-### 9 Dec 2026 (newest): THE STATION BAR HAS BOOTHS, LIKE THE OWNER'S PICTURE (PR #805, OPEN; the owner said "yes, watch it and then deploy" and, for the smaller booths, "yes, deploy the smaller booths too")
+### 9 Dec 2026 (newest): THE BAR STOOLS AND ARMCHAIRS ARE PURPLE TOO (PR #PRNUM, OPEN, not merged: the owner has not said deploy)
+
+The owner, after the purple booths went live: "Match the bar stools and armchairs with the purple".
+
+- **Why it needed code:** the bar stool and the armchair are Meshy models (`prop_stool`, `prop_armchair` in `void-runner/assets/models/station-kit/station-props-interior.glb`). Their red upholstery is painted into their colour pictures, so the cushion material's colour does not reach them.
+- **What changed** (`void-runner/station-kit.js`): when the props are downloaded, the red in those two pictures is repainted once to the cushions' colour, keeping the shading (`repaintRed`, `repaintPicture`; about a million pixels each, done once per visit, not per room). Steel, the stool's brown wood and every other colour are left alone. The model file itself is unchanged.
+- **One setting:** `CUSHION` (`#2c1046`) in `station-kit.js` now colours the booths' cushions (`st_leather`) and the repainted seats; `CUSHIONED` lists the props that get repainted. Change `CUSHION` and all of them follow.
+- **Where:** all seven walk-in stations: the bar's six stools, the two armchairs in the hall and the two in the living area. The simple stools drawn at Low quality (`meridian-art.js`, no props there) use the purple of the simple booth benches; they were brown.
+- **If the browser cannot repaint** (no canvas), the seat keeps its red picture; it is never missing.
+- **Checked** with screenshots on Meridian (Chromium, software renderer, Medium): stools, both pairs of armchairs, and stools beside a booth. **Not checked** on a real GPU or at High. The stools stand in the bar's dimmer light, so they read as a deeper purple than the booths under their table lamps.
+- **Tests:** `tests/station-kit.test.cjs` (red becomes the cushions' colour with its shading, nothing else changes, both seats are wired). Node suite: see the PR.
+- **Restrictions:** none added, widened or removed.
+
+### 9 Dec 2026: THE STATION BAR HAS BOOTHS, LIKE THE OWNER'S PICTURE (PR #805, MERGED `5cf11d0`, Deploy site run 2280, LIVE as Alpha 1.492; the owner said "yes, watch it and then deploy" and, for the smaller booths, "yes, deploy the smaller booths too")
 
 The owner sent a top-down picture of the station interior with booths along the bar's windows, then said: "now rebuild the bar with booths like my picture".
 

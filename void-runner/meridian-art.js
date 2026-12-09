@@ -36,7 +36,9 @@
    box('chair-back-frame',[.07,.7,.72],[cx+side*.32,.83,z],frame,parent);ellipsoid('padded-back',[cx+side*.28,.85,z],[.18,.74,.72],leather);
    for(const dz of [-.37,.37]){rail([cx+side*.3,.55,z+dz],[cx+side*.3,.82,z+dz]);rail([cx-side*.26,.79,z+dz],[cx+side*.3,.82,z+dz],.025);}
   }
-  if(!G['bar-stools']&&!parent.metadata?.kitProps)for(const {x,z} of F.stools){cylinder('stool-foot',[x,.04,z],.65,.08,frame);cylinder('stool-column',[x,.28,z],.12,.48,trim);cylinder('stool-seat',[x,.56,z],.62,.12,leather);const ring=B.MeshBuilder.CreateTorus('stool-footrest',{diameter:.42,thickness:.035,tessellation:16},scene);ring.parent=parent;ring.position.set(x,.23,z);ring.material=trim;}
+  // Seat cushions drawn here (stools without the Meshy props, booth benches without the kit) are purple, like the kit's cushions.
+  const sofaLeather=metal('sofa-leather','#4a1d6b',0,.62);
+  if(!G['bar-stools']&&!parent.metadata?.kitProps)for(const {x,z} of F.stools){cylinder('stool-foot',[x,.04,z],.65,.08,frame);cylinder('stool-column',[x,.28,z],.12,.48,trim);cylinder('stool-seat',[x,.56,z],.62,.12,sofaLeather);const ring=B.MeshBuilder.CreateTorus('stool-footrest',{diameter:.42,thickness:.035,tessellation:16},scene);ring.parent=parent;ring.position.set(x,.23,z);ring.material=trim;}
   const glass=metal('bottle-glass','#3e7664',.1,.2),amber=metal('amber-glass','#8a542e',.1,.25);
   const bx=F.bar.backX+.3;if(!kitOn)for(let i=0;i<14;i++){const x=bx,z=F.bar.z-F.bar.length/2+.75+i*(F.bar.length-1.5)/13,mat=i%3?glass:amber;cylinder('bottle-body',[x,1.92,z],.15,.34,mat);cylinder('bottle-neck',[x,2.14,z],.065,.13,mat);cylinder('bottle-cap',[x,2.22,z],.072,.035,trim);}
   if(!kitOn)for(const y of [1.68,2.5])box('backbar-shelf',[.6,.09,F.bar.length-.2],[bx,y,F.bar.z],trim,parent);
@@ -117,7 +119,6 @@
    for(const [a,b] of [[H.x0+.6,-2.6],[2.6,H.x1-.6]])box('hall-cove',[b-a,.06,.06],[(a+b)/2,H.h-.28,H.z0+.36],cove,parent);
   }
   // Booth benches when the kit is not loaded: purple, like the kit's cushions.
-  const sofaLeather=metal('sofa-leather','#4a1d6b',0,.62);
   if(!kitOn)for(const {x,z,length,normal='-x'} of F.sofas||[]){const alongZ=normal[1]==='x',back=normal[0]==='-'?.48:-.48,at=(a,b)=>alongZ?[x+b,z+a]:[x+a,z+b],size=(a,h,b)=>alongZ?[b,h,a]:[a,h,b];
    for(const d of [-length/4,length/4]){const [cx,cz]=at(d,0);ellipsoid('sofa-cushion',[cx,.52,cz],size(length/2-.08,.22,.95),sofaLeather);}const [bx,bz]=at(0,back);ellipsoid('sofa-back-cushion',[bx,.92,bz],size(length-.1,.62,.26),sofaLeather);}
   const api={dispose(){disposed=true;for(const l of lights)l.dispose();if(podObserver)scene.onBeforeRenderObservable.remove(podObserver);for(const m of owned)m.dispose(false,false);for(const t of textures)t.dispose();}};return api;

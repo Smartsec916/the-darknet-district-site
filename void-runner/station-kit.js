@@ -75,9 +75,34 @@
   if(!kit||!base)return Promise.resolve(false);
   return propPromise[group]??=(async()=>{
    try{const r=await fetch(new URL('assets/models/station-kit/station-props-'+group+'.glb',base),{signal:task?.signal});if(!r.ok)throw Error('HTTP '+r.status);
-    const parsed=parseGLB(await r.arrayBuffer());for(const [k,v] of Object.entries(parsed.pieces))if(k.startsWith('prop_'))kit[k]=v;Object.assign(propPictures,parsed.own);return true;
+    const parsed=parseGLB(await r.arrayBuffer());for(const name of CUSHIONED)if(parsed.own[name]?.color)parsed.own[name].color=await repaintPicture(parsed.own[name].color);
+    for(const [k,v] of Object.entries(parsed.pieces))if(k.startsWith('prop_'))kit[k]=v;Object.assign(propPictures,parsed.own);return true;
    }catch(error){console.warn('[VOID station kit] '+group+' props not available.',error.message);propPromise[group]=null;return false;}
   })();
+ }
+
+ /* SEAT CUSHIONS ARE ONE COLOUR ABOARD EVERY STATION (the owner, 9 Dec 2026: purple booths, then "Match the bar stools and armchairs with the purple").
+    The booths' cushions are a plain material (st_leather below). The bar stool and the armchair are Meshy models whose red upholstery is painted into
+    their colour pictures, so that red is repainted once, when the props are downloaded: same shading, the cushions' colour. CUSHION recolours all of them. */
+ const CUSHION='#2c1046',CUSHIONED=['prop_stool','prop_armchair'];
+ // Repaints red upholstery in RGBA bytes, in place. The average red becomes `colour`; lighter, darker and paler reds keep their shading; greys, browns
+ // and every other colour are left alone. Returns how many pixels changed.
+ function repaintRed(px,colour=CUSHION){
+  const n=parseInt(colour.slice(1),16),T=[n>>16&255,n>>8&255,n&255],top=Math.max(...T)||1,step=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t);};
+  const weight=i=>{const r=px[i],g=px[i+1],b=px[i+2],mx=Math.max(r,g,b),mn=Math.min(r,g,b);if(r<mx||mx===mn||mx<8)return 0;   // red is the strongest channel
+   const hue=60*(g-b)/(mx-mn);return (hue<0?1-step(20,32,-hue):1-step(8,14,hue))*step(.2,.42,(mx-mn)/mx);};   // crimson to pure red; orange-browns (the stool's wood) stay
+  let sum=0,value=0,sat=0;for(let i=0;i<px.length;i+=4){const w=weight(i);if(!w)continue;const mx=px[i],mn=Math.min(px[i+1],px[i+2]);sum+=w;value+=w*mx;sat+=w*(mx-mn)/mx;}
+  if(!sum)return 0;value/=sum;sat/=sum;let changed=0;
+  for(let i=0;i<px.length;i+=4){const w=weight(i);if(!w)continue;const mx=px[i],mn=Math.min(px[i+1],px[i+2]),v=mx/value*top,s=Math.min(1,(mx-mn)/mx/sat);
+   for(let c=0;c<3;c++){const out=Math.min(255,v*(1-s*(1-T[c]/top)));px[i+c]=Math.round(px[i+c]+(out-px[i+c])*w);}changed++;}
+  return changed;
+ }
+ // The same for a picture address: resolves to the repainted picture's address, or to the one given if the browser cannot do it (the seat is then red, not missing).
+ async function repaintPicture(url){
+  try{const img=new Image();img.src=url;await img.decode();const c=document.createElement('canvas');c.width=img.naturalWidth;c.height=img.naturalHeight;
+   const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(img,0,0);const data=g.getImageData(0,0,c.width,c.height);if(!repaintRed(data.data))return url;g.putImageData(data,0,0);
+   const blob=await new Promise(done=>c.toBlob(done,'image/jpeg',.94));if(!blob)return url;URL.revokeObjectURL(url);return URL.createObjectURL(blob);
+  }catch(error){console.warn('[VOID station kit] seat cushions keep their own colour.',error.message);return url;}
  }
 
  // ------------------------------------------------------------------ materials ------------------------------------------------------------------
@@ -129,7 +154,7 @@
   pbr('st_dark',{sharedSet:'kit_gunmetal',color:'#ffffff',k:.55,rough:.6,metal:.4});
   pbr('st_accent',{sharedSet:'kit_steel',color:L.accent,k:space?2.6:1.5,rough:.55,metal:.15});
   pbr('st_marking',{color:'#d8a326',rough:.7,metal:0});
-  pbr('st_leather',{color:'#2c1046',rough:.6,metal:0}); // seat cushions: purple on every station (the owner, 9 Dec 2026); before that each station had its own (red, blue, brown, pale grey)
+  pbr('st_leather',{color:CUSHION,rough:.6,metal:0}); // seat cushions: purple on every station (the owner, 9 Dec 2026); before that each station had its own (red, blue, brown, pale grey)
   pbr('st_counter',{color:'#0f1012',rough:.36,metal:.1});
   pbr('st_glass',{color:'#3f6d5e',rough:.08,metal:.1,alpha:.55});
   const bottle=pbr('st_bottle',{color:'#8a4f22',rough:.1,metal:.1,emissive:new B.Color3(.2,.09,.03)});bottle.alpha=.92;
@@ -441,6 +466,6 @@
 
  // True only while the walk-in station is the scene on screen (it is kept, switched off, while its own space scene is flown).
  let aboardNode=null;
- const api={get aboard(){return !!(aboardNode&&!aboardNode.isDisposed()&&aboardNode.isEnabled());},identity,look,bayLook,parseGLB,fetchAll,fetchProps,ready,materials,bake,along,interiorPlan,interiorLamps,dressInterior,exteriorPlan,dressExterior,dressDerelict,HIDDEN,yawFor,_set(k){kit=k;}};
+ const api={get aboard(){return !!(aboardNode&&!aboardNode.isDisposed()&&aboardNode.isEnabled());},identity,look,bayLook,parseGLB,fetchAll,fetchProps,ready,materials,bake,along,interiorPlan,interiorLamps,dressInterior,exteriorPlan,dressExterior,dressDerelict,HIDDEN,yawFor,CUSHION,CUSHIONED,repaintRed,_set(k){kit=k;}};
  if(typeof module!=='undefined')module.exports=api;else root.VoidStationKit=api;
 })(globalThis);

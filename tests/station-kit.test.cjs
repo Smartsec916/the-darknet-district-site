@@ -59,3 +59,30 @@ test('every station\'s landing bay is as dark as Meridian\'s',()=>{
  assert(k.includes("pbr('st_wall',{set:'st_wall',color:L.wall,k:bay?bay.wall:.85*dirt});"),'one wall material for every room, dark aboard a station');
  assert(!k.includes("'hangar:st_wall'"),'no room keeps a lighter wall of its own');
 });
+
+test('every seat cushion is the cushions\' colour: the stool and the armchair have their red upholstery repainted',()=>{
+ // The owner, 9 Dec 2026: "Change the seat cushion color to purple", then "Match the bar stools and armchairs with the purple".
+ const k=fs.readFileSync(path.join(__dirname,'..','void-runner','station-kit.js'),'utf8'),rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),target=rgb(Kit.CUSHION);
+ assert(k.includes("pbr('st_leather',{color:CUSHION,"),'the booths\' cushions and the repainted seats share one colour setting');
+ assert.deepEqual(Kit.CUSHIONED,['prop_stool','prop_armchair']);
+ assert(k.includes('for(const name of CUSHIONED)if(parsed.own[name]?.color)parsed.own[name].color=await repaintPicture(parsed.own[name].color);'),'repainted once, when the props are downloaded');
+ // both seats are in the interior props file, each with its own colour picture to repaint
+ const b=fs.readFileSync(path.join(dir,'station-props-interior.glb')),{pieces,own}=Kit.parseGLB(b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength));
+ for(const name of Kit.CUSHIONED){assert(pieces[name],name);assert(pieces[name].every(p=>p.material===name),name+' has one material of its own');if(typeof Blob!=='undefined')assert(own[name]?.color,name+' colour picture');}
+ // one flat red becomes exactly the cushions' colour
+ const flat=new Uint8ClampedArray([120,16,20,255,120,16,20,255]);assert.equal(Kit.repaintRed(flat),2);assert.deepEqual(Array.from(flat),[...target,255,...target,255]);
+ // shaded upholstery: purple throughout, darker stays darker, and the average lands on the cushions' colour
+ const reds=[[150,22,26],[120,16,20],[90,12,14],[60,9,10]],px=new Uint8ClampedArray(reds.flatMap(c=>[...c,255]));assert.equal(Kit.repaintRed(px),4);
+ const out=reds.map((_,i)=>Array.from(px.slice(i*4,i*4+3)));
+ for(const [r,g,b2] of out){assert(b2>r&&r>g,'purple: blue over red over green '+[r,g,b2]);assert(Math.abs(r/b2-target[0]/target[2])<.06&&Math.abs(g/b2-target[1]/target[2])<.06,'the cushions\' hue '+[r,g,b2]);}
+ for(let i=1;i<out.length;i++)assert(out[i][2]<out[i-1][2],'shading kept');
+ assert(Math.abs(out.reduce((n,c)=>n+c[2],0)/out.length-target[2])<=2,'the average red is the cushions\' colour');
+ // everything that is not red upholstery is left alone: steel, the stool's brown wood, black, white, blue, green, and transparency
+ const others=[[128,128,128,255],[70,40,25,255],[110,70,40,200],[0,0,0,255],[255,255,255,255],[20,60,200,255],[30,160,60,255],[5,1,1,255]],keep=new Uint8ClampedArray(others.flat());
+ assert.equal(Kit.repaintRed(keep),0);assert.deepEqual(Array.from(keep),others.flat());
+ const mixed=new Uint8ClampedArray([120,16,20,77,128,128,128,255]);Kit.repaintRed(mixed);assert.equal(mixed[3],77,'transparency untouched');assert.deepEqual(Array.from(mixed.slice(4)),[128,128,128,255]);
+ // the simple stools drawn without the props (Low quality) use the purple of the simple booth benches
+ const art=fs.readFileSync(path.join(__dirname,'..','void-runner','meridian-art.js'),'utf8');
+ assert(art.includes("cylinder('stool-seat',[x,.56,z],.62,.12,sofaLeather);"),'fallback stool seats are purple');
+ assert(art.indexOf("const sofaLeather=metal('sofa-leather'")<art.indexOf("cylinder('stool-seat'"),'the purple is defined before the stools use it');
+});
