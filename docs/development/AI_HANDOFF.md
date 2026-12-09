@@ -338,7 +338,7 @@ Read [NPC_CAPABILITY_AUDIT.md](NPC_CAPABILITY_AUDIT.md) before changing NPC/Miss
 
 Consult the [faction continuity reference](../void-runner/design-source/10-faction-homeworlds.md) before changing story, characters, worlds, commerce or progression. It records the owner’s decisions on Mission 014, the Nexus and future surface access.
 
-### 9 Dec 2026 (newest): OPEN PULL REQUESTS REVIEWED; 14 CLOSED, #763 AND #633 BROUGHT IN (PR #NNN)
+### 9 Dec 2026 (newest): OPEN PULL REQUESTS REVIEWED; 14 CLOSED, #763 AND #633 BROUGHT IN (PR #802)
 
 The owner: "now review the 25 other open pull requests", then "yes, close the 14 and merge #763 and #633". The review read each PR against the live code; none was run. PR #801 (notes only) is merged and live as Alpha 1.478 (Deploy site run 2266).
 
