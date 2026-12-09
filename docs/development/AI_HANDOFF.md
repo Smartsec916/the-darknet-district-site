@@ -338,7 +338,7 @@ Read [NPC_CAPABILITY_AUDIT.md](NPC_CAPABILITY_AUDIT.md) before changing NPC/Miss
 
 Consult the [faction continuity reference](../void-runner/design-source/10-faction-homeworlds.md) before changing story, characters, worlds, commerce or progression. It records the owner’s decisions on Mission 014, the Nexus and future surface access.
 
-### 9 Dec 2026 (newest): UNUSED CODE FROM THE SITE AUDIT (PR PENDING-NUMBER, branch `ccr-795867be-ar125j`; NOT MERGED, waiting for the owner's "deploy"; build `2026-12-09-audit-unused-code-1`)
+### 9 Dec 2026 (newest): UNUSED CODE FROM THE SITE AUDIT (PR #796, branch `ccr-795867be-ar125j`; NOT MERGED, waiting for the owner's "deploy"; build `2026-12-09-audit-unused-code-1`)
 
 The owner: "now fix the unused code" (the "Unused code and files" section of the 9 Dec audit). The rule followed: dead code and stale machine records are deleted; the owner's art and data are kept in the repository and only taken off the published site (`UNSHIPPED` and `ARCADE_UNUSED` in `tools/assets/build-pages.cjs`); anything that is a creative or product call is left alone and listed below. The published site goes from 704.4 MB to 667.8 MB (36.6 MB less; two deploys failed at the 1 GB Pages limit on 7 Dec).
 
