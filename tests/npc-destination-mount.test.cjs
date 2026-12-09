@@ -1248,3 +1248,55 @@ test('settled owner disposal cannot release the row while an onward reservation 
  assert.equal(x.ledger.read('pilot','monk'),next);assert.equal(release(),true);
  assert.equal(settlement.releaseDisposedOwner(),true);
 });
+
+
+test('session registry retains exact settled mount after source teardown and retries verified disposal',async()=>{
+ const {createSessionDestinationRegistry}=require('../void-runner/ncz-npc-destination.js');
+ const {x,m,args}=await arrivedReservedController({independentOwner:true,settleImmediately:true});
+ const settlement=x.driver.beginSettlement('monk',args);assert.ok(settlement);
+ const owner=settlement.result.owner;
+ const registry=createSessionDestinationRegistry({account:'pilot',session:owner.session,ledger:x.ledger});
+ assert.equal(registry.retainSettled(x.driver,x.controller),owner);
+ assert.equal(x.driver.settlement(),null);assert.equal(registry.retainedOwner('monk'),owner);
+ assert.equal(registry.retainSettled(x.driver,x.controller),null);
+ x.invalidate();x.sourceScene.isDisposed=true;
+ assert.equal(registry.observe(owner).identity,owner.identity);
+ assert.equal(registry.observe({...owner}),null);assert.equal(registry.dispose({...owner}),false);
+ assert.equal(registry.dispose(owner),false);assert.equal(registry.retainedOwner('monk'),owner);
+ await flushStyle();assert.equal(registry.dispose(owner),true);
+ assert.equal(registry.retainedOwner('monk'),null);assert.equal(x.ledger.read('pilot','monk'),null);
+ assert.equal(registry.dispose(owner),false);
+});
+test('session registry refuses pending settlement, foreign session and unrelated controller',async()=>{
+ const {createSessionDestinationRegistry}=require('../void-runner/ncz-npc-destination.js');
+ const {x,args}=await arrivedReservedController({independentOwner:true});
+ const settlement=x.driver.beginSettlement('monk',args);assert.ok(settlement);
+ const owner=settlement.result.owner,registry=createSessionDestinationRegistry({account:'pilot',session:owner.session,ledger:x.ledger});
+ const foreign=createSessionDestinationRegistry({account:'pilot',session:{},ledger:x.ledger});
+ assert.equal(registry.retainSettled(x.driver,x.controller),null);
+ assert.equal(registry.retainedOwner('monk'),null);assert.equal(x.driver.settlement(),settlement);
+ x.clear();assert.equal(x.driver.stepSettlement(settlement),'settled');
+ assert.equal(foreign.retainSettled(x.driver,x.controller),null);
+ assert.equal(registry.retainSettled(x.driver,reservedControllerFixture().controller),null);
+ assert.equal(x.driver.settlement(),settlement);
+ assert.equal(registry.retainSettled(x.driver,x.controller),owner);
+ assert.equal(registry.dispose(owner),false);await flushStyle();assert.equal(registry.dispose(owner),true);
+});
+test('session registry retains cleanup obligation while onward reservation blocks owner release',async()=>{
+ const {createSessionDestinationRegistry}=require('../void-runner/ncz-npc-destination.js');
+ const {x,args}=await arrivedReservedController({settleImmediately:true});
+ const settlement=x.driver.beginSettlement('monk',args);assert.ok(settlement);
+ const owner=settlement.result.owner,registry=createSessionDestinationRegistry({account:'pilot',session:owner.session,ledger:x.ledger});
+ assert.equal(registry.retainSettled(x.driver,x.controller),owner);
+ const release=settlement.reserveOnwardDestination({account:owner.account,actor:owner.actor,session:owner.session,
+  generation:owner.generation,leg:owner.leg,from:owner.quarter,to:'oldtown',link:'return-link',
+  sourceIdentity:owner.identity,sourceController:owner.controller,sourceLease:{}},()=>true);
+ assert.equal(typeof release,'function');
+ assert.equal(registry.dispose(owner),false);await flushStyle();
+ assert.equal(registry.dispose(owner),false);assert.equal(registry.retainedOwner('monk'),owner);
+ assert.equal(x.ledger.read('pilot','monk'),owner);assert.equal(release(),true);
+ assert.equal(registry.dispose(owner),true);assert.equal(x.ledger.read('pilot','monk'),null);
+ const replacement=x.ledger.register({...owner,generation:2,leg:0,identity:{},controller:{}});
+ assert.ok(replacement);assert.equal(registry.dispose(owner),false);
+ assert.equal(x.ledger.read('pilot','monk'),replacement);
+});

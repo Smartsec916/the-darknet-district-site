@@ -712,6 +712,7 @@
  // Compose the isolated factory and reserved mount with the exact mounted
  // source driver. No caller-selected scope, model, node or scan evidence.
  // Still opt-in: the gameplay scheduler must own and tick this controller.
+ const controllerMounts=new WeakMap();
  function createReservedDestinationController({sourceDriver,ledger,ownerScopeCurrent,Q,buildGate,B,engine,quality,assets,looks,groundY,blocked,confirmGateDisposed,confirmAssetDisposed,confirmRetirement}={}){
   if(!['reservedDestinationScope','destinationScopeCurrent','resolveDestinationPreparation','reservedEvidence'].every(k=>typeof sourceDriver?.[k]==='function')||
      typeof ledger?.read!=='function'||typeof ledger.reserveDestination!=='function'||
@@ -726,6 +727,7 @@
    consumeSourceEvidence:(s,p)=>current(s)&&sourceDriver.reservedEvidence()===p&&current(s)?p:null,
    isOwnerCurrent:o=>ledger.read(o.account,o.actor)===o&&ownerScopeCurrent(o)===true&&ledger.read(o.account,o.actor)===o});
   let preparing=false;
+  const state={sourceDriver,ledger,handle:null};
   async function prepareReserved(){
    if(preparing)return null;
    preparing=true;
@@ -735,13 +737,74 @@
     if(!scope||!current(scope))return null;
     handle=mount.open(scope);
     if(!handle||!await handle.prepareAndAttach()||!current(scope)||!handle.observe())return null;
-    ready=true;return handle;
+    state.handle=handle;ready=true;return handle;
    }catch{return null;}finally{
     try{if(handle&&!ready)handle.close();}catch{}finally{preparing=false;}
    }
   }
-  return Object.freeze({prepareReserved,recoverQuarantine:()=>!preparing&&mount.recoverQuarantine()});
+  const controller=Object.freeze({prepareReserved,recoverQuarantine:()=>!preparing&&mount.recoverQuarantine()});
+  controllerMounts.set(controller,state);
+  return controller;
  }
- const api={createDestinationMount,createIsolatedSceneFactory,createReservedDestinationController};
+
+ // Session-owned retention for completed crossings. The source driver must
+ // finish settlement before its street can be torn down; the exact promoted
+ // mount then remains reachable independently of that street. This is not a
+ // gameplay scheduler or an onward-leg admission mechanism.
+ function createSessionDestinationRegistry({account,session,ledger}={}){
+  if(typeof account!=='string'||!account.trim()||!session||typeof session!=='object'||typeof ledger?.read!=='function')
+   throw new TypeError('Missing destination registry scope');
+  const retained=new Map();
+  let busy=false;
+  const exact=o=>!!o&&o.account===account&&o.session===session&&ledger.read(account,o.actor)===o;
+  function retainSettled(sourceDriver,controller){
+   if(busy)return null;
+   busy=true;
+   try{
+    const state=controllerMounts.get(controller);
+    const settlement=sourceDriver?.settlement?.(),owner=settlement?.result?.owner;
+    if(!state||state.sourceDriver!==sourceDriver||state.ledger!==ledger||
+       settlement?.status!=='settled'||!exact(owner)||state.handle!==owner.controller||
+       retained.has(owner.actor)||settlement.continuationCurrent(exact)!==true||
+       sourceDriver.settlement()!==settlement||!exact(owner))return null;
+    const record={owner,controller,mount:state.handle,settlement,disposed:false};
+    // Finish while the original scope is still valid. No callback or scene
+    // access between successful finish and retaining the promoted record.
+    if(sourceDriver.finishSettlement(settlement)!==true)return null;
+    retained.set(owner.actor,record);
+    return owner;
+   }catch{return null;}finally{busy=false;}
+  }
+  function observe(owner){
+   if(busy)return null;
+   busy=true;
+   try{
+    const r=retained.get(owner?.actor);
+    if(!r||r.owner!==owner||r.disposed||!exact(owner))return null;
+    const p=r.mount.observe();
+    return p?.identity===owner.identity&&p.quarter===owner.quarter&&exact(owner)?p:null;
+   }catch{return null;}finally{busy=false;}
+  }
+  // Only an explicit session lifecycle cleanup of this exact owner can
+  // close its mount. Async disposal and onward reservations remain tracked.
+  // A newer owner cannot be removed using an older retained record.
+  function dispose(owner){
+   if(busy)return false;
+   busy=true;
+   try{
+    const r=retained.get(owner?.actor);
+    if(!r||r.owner!==owner||!exact(owner))return false;
+    if(!r.disposed){
+     if(r.mount.close()!==true&&r.controller.recoverQuarantine()!==true)return false;
+     r.disposed=true;
+    }
+    if(r.settlement.releaseDisposedOwner()!==true)return false;
+    retained.delete(owner.actor);
+    return true;
+   }catch{return false;}finally{busy=false;}
+  }
+  return Object.freeze({retainSettled,observe,dispose,retainedOwner:actor=>retained.get(actor)?.owner||null});
+ }
+ const api={createDestinationMount,createIsolatedSceneFactory,createReservedDestinationController,createSessionDestinationRegistry};
  if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.VoidNpcDestination=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
