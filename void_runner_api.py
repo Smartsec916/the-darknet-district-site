@@ -84,10 +84,16 @@ def service_error(error):
     return jsonify(error='The account service is temporarily unavailable. Please try again.'), 503
 
 
+BODY_LIMITS = {'void_runner.voice_clip_upload': 900_000, 'void_runner.change_sound_project': 900_000, 'void_runner.cinematic_projects': 700_000}
+
+
 @api.before_request
 def limit_body():
-    # An imported voice file (600 KB as base64) is the one larger body: only its upload route takes up to 900 KB.
-    limit = 900_000 if request.endpoint == 'void_runner.voice_clip_upload' else 256_000
+    # Bodies stay under 256 KB except on the routes whose own checks promise more: an imported voice file (600 KB as
+    # base64), a Sound Studio recording (20 MiB) or sound project (850 KB), and the cinematic edit library (600 KB).
+    limit = BODY_LIMITS.get(request.endpoint, 256_000)
+    if request.endpoint == 'void_runner.change_sound_project' and (request.view_args or {}).get('action') == 'upload':
+        limit = 20 * 1024 * 1024  # the same size as void_runner_audio_studio.MAX
     request.max_content_length = limit
     if request.content_length and request.content_length > limit:
         raise ApiError('Request is too large.', 413)

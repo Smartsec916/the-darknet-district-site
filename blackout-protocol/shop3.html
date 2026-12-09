@@ -72,7 +72,7 @@
 </head>
 <body>
   <div class="frame">
-    <img id="keeper" class="keeper" src="assets/shop_addmen.webp" alt="Add-Men">
+    <img id="keeper" class="keeper" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="Add-Men">
 
     <div class="badge">Balance → <span class="lbl" id="balLbl">BTC:0</span></div>
 
@@ -107,6 +107,9 @@
   <script type="module">
     import { getRunN, setRunN, getRunO, setRunO, goTo, postScore } from './engine.js';
     import { finishRun } from './account.js';
+    // The shopkeeper picture is served from the asset host, so its address comes from the asset manifest.
+    import { assetUrl } from '../void-runner/asset-url.js';
+    assetUrl('assets/shop_addmen.webp').then(u => { document.getElementById('keeper').src = u; });
 
     let btc = getRunN('playerBTC', 0);
     let upgrades = getRunO('playerUpgrades', {});
