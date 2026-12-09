@@ -338,7 +338,7 @@ Read [NPC_CAPABILITY_AUDIT.md](NPC_CAPABILITY_AUDIT.md) before changing NPC/Miss
 
 Consult the [faction continuity reference](../void-runner/design-source/10-faction-homeworlds.md) before changing story, characters, worlds, commerce or progression. It records the owner’s decisions on Mission 014, the Nexus and future surface access.
 
-### 9 Dec 2026 (newest): PAGES NO LONGER SCROLL INTO BLANK SPACE (PR #798, branch `ccr-795867be-ar125j`; NOT MERGED, waiting for the owner's "deploy")
+### 9 Dec 2026 (newest): PAGES NO LONGER SCROLL INTO BLANK SPACE (PR #798, MERGED AND LIVE 9 Dec 2026 on the owner's "Yes. Push all previous work"; Alpha 1.470 per the Pages build log, Deploy site run 2258)
 
 The owner: "now fix the scrolling into blank space on the store pages" (the fault noted at the end of the efficiency entry below). Three separate things made a page longer than its content. All three are fixed; nothing on any page moved (every element's position compared before and after on all 21 widget pages at 1440, 768 and 390 px wide; 122 frozen before/after screenshot pairs identical apart from one level of 255 in the last 76 px of seven pages).
 
@@ -349,6 +349,8 @@ The owner: "now fix the scrolling into blank space on the store pages" (the faul
 - **Tests:** `tests/page-scroll.test.cjs` (3; all three fail on the old code). Browser scripts used for the measurements were not added to the repository.
 
 Restrictions added, widened or removed: none.
+
+**Seen while watching PR #797, not caused by it as far as the evidence goes, root cause unknown:** the CI stabilization smoke failed once (job 148405465373, commit `ff82d1f`) at "actual NPC seated after clearance" and passed on the next four runs of the same game code. At the timeout the taxi had arrived with `carry` and `actor` both null: the escorted NPC was no longer attached to the ride. The same step timed out once locally on the PR #796 branch, before the efficiency changes. It may be a real race a slow machine can hit; a separate investigation was suggested to the owner. Also on `main` after #797 the "Companion and NPC rig repair" job was cancelled at its 10-minute limit because the Playwright install step took nine minutes; its test was passing.
 
 ### 9 Dec 2026: SITE EFFICIENCY FROM THE SITE AUDIT (PR #797, branch `ccr-795867be-ar125j`; MERGED 9 Dec 2026 on the owner's "watch it and then deploy"; Alpha 1.466 per the Pages build log, Deploy site run 2254; build `2026-12-09-site-efficiency-1`)
 
