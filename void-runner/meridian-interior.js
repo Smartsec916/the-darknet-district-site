@@ -102,11 +102,28 @@
   for(let i=0;i<14;i++)add('bottle',[.15,.35+(i%3)*.09,.15],[B.backX+.3,1.8,B.z-B.length/2+.6+i*.98],i%2?'amber':'teal',false);
   for(let i=0;i<6;i++){const z=B.z-5.5+i*2.2;add('bar-stool',[.65,.55,.65],[-8.7,.275,z],'seat');furniture.stools.push({x:-8.7,z});activityPoints.push({id:'bar-'+i,position:[-8.7,0,z],facing:-Math.PI/2,activities:['sit','drink'],animation:'seated',seat:true});}
 
-  // ---- Seating across from the bar: tables with chairs, and sofas under the windows ----
-  for(const z of [45,51,57]){const x=8.5;add('lounge-table',[2.2,.12,1.2],[x,.8,z],'panel');add('table-pedestal',[.35,.8,.35],[x,.4,z],'frame');furniture.tables.push({x,z});
-   for(const s of [-1,1]){add('lounge-chair',[.7,.16,.7],[x+s*1.6,.5,z],'seat');add('chair-back',[.14,.8,.7],[x+s*1.93,.7,z],'seat');activityPoints.push({id:'seat-'+z+'-'+s,position:[x+s*1.6,0,z],facing:-s*Math.PI/2,activities:['sit','drink','device'],animation:'seated',seat:true});}}
-  for(const z of [46,56]){add('lounge-sofa',[1,.45,3.2],[15.1,.225,z],'seat');add('sofa-back',[.3,.9,3.2],[15.65,.6,z],'seat');furniture.sofas.push({x:15.1,z,length:3.2,facing:-Math.PI/2});
-   for(const dz of [-.8,.8])activityPoints.push({id:'sofa-'+z+'-'+dz,position:[14.75,0,z+dz],facing:-Math.PI/2,activities:['sit','talk-seated'],animation:'seated',seat:true});}
+  // ---- Seating across from the bar: lounge booths under the windows (the owner's picture, 2026-12-09) ----
+  // Small booths ("make the booths smaller", the owner, same day): four along the observation window, two each side of one walkway
+  // to the glass in the middle of the row ("only 1 gap"), and three along the aft window. Each is a U of benches round a table with
+  // a lamp, with a low divider between neighbours. `booths` is the plan; `sofas` are its bench pieces and `tables` its tables, so the kit, the
+  // lamps and the floor glow follow it. Sizes and positions are ordinary defaults: change W, SIDE, TABLE or the calls below.
+  furniture.booths=[];
+  {const W=4.4,SIDE=1.6,TABLE=1.5,DIV=.35,N={'+x':[1,0],'-x':[-1,0],'+z':[0,1],'-z':[0,-1]},yawOf={'+x':Math.PI/2,'-x':-Math.PI/2,'+z':0,'-z':Math.PI};
+   const bench=(x,z,length,normal,id)=>{const [nx,nz]=N[normal],size=(t,h)=>nx?[t,h,length]:[length,h,t];
+    add('lounge-sofa',size(1,.45),[x,.225,z],'seat');add('sofa-back',size(.3,.9),[x-nx*.37,.6,z-nz*.37],'seat');furniture.sofas.push({x,z,length,normal,facing:yawOf[normal],booth:id});};
+   // opens: the way the booth faces; at: its centre along the wall; back: the back bench's centre line; s: which end the seated pair takes.
+   const booth=(id,opens,at,back,s)=>{const [nx,nz]=N[opens],P=(u,v)=>nx?[back+nx*v,u]:[u,back+nz*v],inward=d=>nx?(d>0?'-z':'+z'):(d>0?'-x':'+x');
+    bench(...P(at,0),W,opens,id);for(const d of [-1,1])bench(...P(at+d*(W/2-.52),.5+SIDE/2),SIDE,inward(d),id);
+    const [tx,tz]=P(at,1.4);add('lounge-table',nx?[1.2,.12,TABLE]:[TABLE,.12,1.2],[tx,.8,tz],'panel');add('table-pedestal',[.35,.8,.35],[tx,.4,tz],'frame');furniture.tables.push({x:tx,z:tz,length:TABLE,yaw:nx?Math.PI/2:0,booth:id});
+    const [ax,az]=P(at+s*.75,.35),[bx,bz]=P(at+s*(W/2-.87),.5+SIDE/2),[cx,cz]=P(at,(1.02+SIDE)/2-.52);
+    activityPoints.push({id:id+'-a',position:[ax,0,az],facing:yawOf[opens],activities:['sit','drink','device'],animation:'seated',seat:true},
+     {id:id+'-b',position:[bx,0,bz],facing:yawOf[inward(s)],activities:['sit','talk-seated'],animation:'seated',seat:true});
+    furniture.booths.push({id,x:cx,z:cz,opens,width:W,depth:1.02+SIDE});};
+   const divider=(opens,u,back)=>{const [nx,nz]=N[opens],L=1.02+SIDE,c=back+(nx||nz)*(L/2-.52);add('booth-divider',nx?[L,1.5,DIV]:[DIV,1.5,L],nx?[c,.75,u]:[u,.75,c]);};
+   booth('booth-window-1','-x',42.35,15.1,1);divider('-x',44.725,15.1);booth('booth-window-2','-x',47.1,15.1,-1);divider('-x',49.475,15.1);
+   // the walkway to the observation window: z 49.65 to 52.35, where people can stand at the glass (window-hall-1 below)
+   divider('-x',52.525,15.1);booth('booth-window-3','-x',54.9,15.1,1);divider('-x',57.275,15.1);booth('booth-window-4','-x',59.65,15.1,-1);
+   divider('-z',-4.175,61.1);booth('booth-aft-1','-z',-1.8,61.1,1);divider('-z',.575,61.1);booth('booth-aft-2','-z',2.95,61.1,-1);divider('-z',5.325,61.1);booth('booth-aft-3','-z',7.7,61.1,1);divider('-z',10.075,61.1);}
 
   // Behind the bar (between the counter and the back bar): where the bartender serves, pours, polishes and reaches.
   // Nyx keeps her spot behind the bar: the bartender's spots stay clear of it and routes go round it.
@@ -126,8 +143,8 @@
   sign('lounge','DEAD CHANNEL',[0,3,39.6]);
   // Ambient activity points: windows face outward, the terminal faces its screen, chats face each other.
   for(const [id,x,z,facing,activities]of [
-   ['window-hall-1',15.2,42.5,Math.PI/2,['window']],['window-hall-2',15.2,51,Math.PI/2,['window']],['window-hall-3',15.2,60.2,Math.PI/2,['window']],
-   ['window-aft-1',-3,61.2,0,['window']],['window-aft-2',4,61.2,0,['window']],
+   // booths line the windows: people watch from the walkway between the observation-window booths, and from the aft window on the bar's side
+   ['window-hall-1',15.2,51,Math.PI/2,['window']],['window-aft-1',-6.5,61.2,0,['window']],['window-aft-2',-9.4,61.2,0,['window']],
    ['window-corridor-1',1.5,16,Math.PI/2,['window']],['window-corridor-2',1.5,30,Math.PI/2,['window']],
    ['terminal',1.2,20,Math.PI/2,['terminal']],['shelves',-10.8,27.6,-Math.PI/2,['browse']],['lockers',-13.4,16.4,-Math.PI/2,['terminal']],
    ['drinks',-8.7,57.8,-Math.PI/2,['get-drink']],['chat-a',2.5,45,0,['talk']],['chat-b',2.5,47,Math.PI,['talk']],

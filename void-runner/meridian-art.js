@@ -19,6 +19,7 @@
   for(const mesh of [...parent.getChildMeshes()]){
    if(mesh.parent!==parent)continue;
    if(oldFurniture.has(mesh.name)){mesh.dispose();continue;}
+   if(mesh.name==='booth-divider'){mesh.material=frame;metreUV(mesh);continue;} // the booths' low dividers: gunmetal like the benches' end panels, not wall plates
    if(mesh.material?.name==='station'||mesh.material?.name==='floor'){mesh.material=mesh.material.name==='floor'?deck:wall;metreUV(mesh);}
    else if(mesh.material?.name==='panel'){mesh.material=frame;metreUV(mesh);}
   }
@@ -28,7 +29,7 @@
   // Furniture positions come from the walkable plan (meridian-interior.js), so the detail follows the rooms.
   const F=root.VoidMeridianInterior.layout().furniture,G=parent.metadata?.propGroups||{};
   // Actual chair frames and padded seats; their positions match the existing activity points.
-  if(!kitOn)for(const {x,z} of F.tables)for(const side of [-1,1]){
+  if(!kitOn)for(const {x,z} of F.tables.filter(t=>!t.booth))for(const side of [-1,1]){
    const cx=x+side*1.6;
    for(const dx of [-.25,.25])for(const dz of [-.25,.25])rail([cx+dx,.03,z+dz],[cx+dx,.49,z+dz]);
    box('seat-pan',[.7,.07,.7],[cx,.46,z],frame,parent);ellipsoid('leather-cushion',[cx,.54,z],[.75,.18,.73],leather);
@@ -46,7 +47,7 @@
   // Soft floor contacts anchor furniture without adding shadow-map passes on low quality.
   const shadowTexture=new B.DynamicTexture('meridian-contact',128,scene,false),sg=shadowTexture.getContext(),gradient=sg.createRadialGradient(64,64,5,64,64,64);gradient.addColorStop(0,'rgba(0,0,0,.5)');gradient.addColorStop(1,'rgba(0,0,0,0)');sg.fillStyle=gradient;sg.fillRect(0,0,128,128);shadowTexture.update();shadowTexture.hasAlpha=true;textures.push(shadowTexture);
   const shadow=new B.StandardMaterial('meridian-contact-shadow',scene);shadow.diffuseTexture=shadowTexture;shadow.useAlphaFromDiffuseTexture=true;shadow.disableLighting=true;shadow.emissiveColor=B.Color3.White();owned.push(shadow);
-  for(const [x,z,w,d]of [...F.tables.map(t=>[t.x,t.z,5.4,2.4]),[F.bar.x,F.bar.z,3,F.bar.length+1],[F.store.x,F.store.z,3,F.store.length+2]]){const m=B.MeshBuilder.CreateGround('furniture-contact',{width:w,height:d},scene);m.parent=parent;m.position.set(x,.034,z);m.material=shadow;m.isPickable=false;}
+  for(const [x,z,w,d]of [...F.tables.map(t=>t.booth?(t.yaw?[t.x,t.z,2.6,t.length+1.4]:[t.x,t.z,t.length+1.4,2.6]):[t.x,t.z,5.4,2.4]),[F.bar.x,F.bar.z,3,F.bar.length+1],[F.store.x,F.store.z,3,F.store.length+2]]){const m=B.MeshBuilder.CreateGround('furniture-contact',{width:w,height:d},scene);m.parent=parent;m.position.set(x,.034,z);m.material=shadow;m.isPickable=false;}
   // Operational details are physical panels, shelving and pressure-frame hardware.
   // Observation windows: pressure seals and fasteners along the hall's starboard and aft glass.
   if(!kitOn)for(let z=42;z<61;z+=4){box('window-seal',[.13,.18,3.75],[16.2,1.14,z],frame,parent);box('window-seal',[.13,.14,3.75],[16.2,3.4,z],frame,parent);for(const y of [1.45,3.1])cylinder('pressure-fastener',[16.15,y,z],.065,.09,trim);}
@@ -104,10 +105,10 @@
    const pink=glow('streak-pink',glowTexture('streak-pink','255,95,180',true),.85),purple=glow('streak-violet',glowTexture('streak-violet','180,108,255',true),.8);
    // A long amber pool along the front of the counter, violet light on the floor behind it, warm pools under the tables.
    floorGlow('bar-pool',amber,B0.x+2.1,B0.z,4.2,B0.length+2.5);floorGlow('backbar-pool',violet,(B0.x+B0.backX)/2,B0.z,3.6,B0.length+1);
-   for(const t of F.tables||[])floorGlow('table-pool',warm,t.x,t.z,4.4,3.4);
+   for(const t of F.tables||[])floorGlow('table-pool',warm,t.x,t.z,t.yaw?3.4:4.4,t.yaw?4.4:3.4);
    // A violet wash over the back bar and its bottles (glow, not a light).
    {const wash=B.MeshBuilder.CreatePlane('hall-backbar-wash',{width:B0.length,height:2.4},scene);wash.parent=parent;wash.position.set(B0.backX+.27,1.75,B0.z);wash.rotation.y=-Math.PI/2;wash.material=glow('backbar-wash',glowTexture('backbar-wash','170,90,255',false,true),.45);wash.isPickable=false;}
-   for(const s of F.sofas||[])floorGlow('sofa-pool',warm,s.x-.9,s.z,2.6,s.length+1.2);
+   for(const s of F.sofas||[])if(!s.booth)floorGlow('sofa-pool',warm,s.x-.9,s.z,2.6,s.length+1.2); // a booth's benches share its table's pool
    // Neon reflections: streaks on the floor running out from the counter's pink edge, brightest at the counter.
    for(let i=0;i<Math.floor(B0.length/.9);i++){const z=B0.z-B0.length/2+.45+i*.9,len=1.6+(i%3)*.5;floorGlow('neon-reflection',i%2?purple:pink,B0.x+.62+len/2,z,len,.16,Math.PI/2,.065);}
    // Warm cove light under the hall ceiling along the bar wall and the entry wall.
@@ -115,9 +116,10 @@
    box('hall-cove',[.06,.06,H.z1-H.z0-1],[H.x0+.36,H.h-.28,(H.z0+H.z1)/2],cove,parent);
    for(const [a,b] of [[H.x0+.6,-2.6],[2.6,H.x1-.6]])box('hall-cove',[b-a,.06,.06],[(a+b)/2,H.h-.28,H.z0+.36],cove,parent);
   }
-  // Sofas under the windows: deep red leather, as on the reference sheet.
-  const sofaLeather=metal('sofa-leather','#6b1d24',0,.62);
-  if(!kitOn)for(const {x,z,length} of F.sofas||[]){for(const dz of [-length/4,length/4])ellipsoid('sofa-cushion',[x,.52,z+dz],[.95,.22,length/2-.08],sofaLeather);ellipsoid('sofa-back-cushion',[x+.48,.92,z],[.26,.62,length-.1],sofaLeather);}
+  // Booth benches when the kit is not loaded: purple, like the kit's cushions.
+  const sofaLeather=metal('sofa-leather','#4a1d6b',0,.62);
+  if(!kitOn)for(const {x,z,length,normal='-x'} of F.sofas||[]){const alongZ=normal[1]==='x',back=normal[0]==='-'?.48:-.48,at=(a,b)=>alongZ?[x+b,z+a]:[x+a,z+b],size=(a,h,b)=>alongZ?[b,h,a]:[a,h,b];
+   for(const d of [-length/4,length/4]){const [cx,cz]=at(d,0);ellipsoid('sofa-cushion',[cx,.52,cz],size(length/2-.08,.22,.95),sofaLeather);}const [bx,bz]=at(0,back);ellipsoid('sofa-back-cushion',[bx,.92,bz],size(length-.1,.62,.26),sofaLeather);}
   const api={dispose(){disposed=true;for(const l of lights)l.dispose();if(podObserver)scene.onBeforeRenderObservable.remove(podObserver);for(const m of owned)m.dispose(false,false);for(const t of textures)t.dispose();}};return api;
  }
  root.VoidMeridianArt={enhance};
