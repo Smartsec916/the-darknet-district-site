@@ -338,7 +338,20 @@ Read [NPC_CAPABILITY_AUDIT.md](NPC_CAPABILITY_AUDIT.md) before changing NPC/Miss
 
 Consult the [faction continuity reference](../void-runner/design-source/10-faction-homeworlds.md) before changing story, characters, worlds, commerce or progression. It records the owner’s decisions on Mission 014, the Nexus and future surface access.
 
-### 8 Dec 2026 (newest): NO SPACE STATION BEFORE A GROUND LANDING (PR #791, MERGED AND LIVE 8 Dec 2026 on the owner's "deploy"; Alpha 1.432 per the Pages build log, build `2026-12-08-no-planetside-station-1`)
+### 9 Dec 2026 (newest): LIVE-SITE FIXES FROM THE SITE AUDIT (PR #793, branch `ccr-795867be-ar125j`; NOT MERGED, waiting for the owner's "deploy")
+
+A read-only audit of the whole repository on 9 Dec found pages that work from the repository but not from the published site. The live site could not be reached from the audit container, so each fault was confirmed from the build code and reproduced locally; check them on the live site after the merge. Fixed here:
+
+- **UNDERGROUND//OVERDRIVE was a blank page.** Its only script was in `underground-overdrive/_app/`, and `tools/assets/build-pages.cjs` publishes no path with a part starting with `_`. The folder is now `app/` (as MetaShift's is).
+- **Blackout Protocol's shop, game-over, complete and leaderboard pages showed missing pictures.** Three images are on the asset host only (`void-runner/asset-manifest.json`), and those pages pointed at them directly. They now ask `void-runner/asset-url.js` for the address, as `engine.js` does.
+- **Developer Studio (`admin/studio.html`) stopped on load** because it loaded `ncz-quarters.js` without `ncz-industrial.js`.
+- **`404.html`** had a relative stylesheet and five relative links, which broke for a missing page inside a folder.
+- **Homepage analytics:** the Content Security Policy's `connect-src` did not list the hosts the Google Analytics tag reports to.
+- **Sound Studio and Cinematics uploads** were cut off at the general 256 KB request cap in `void_runner_api.py` (`limit_body`), under the sizes their own checks promise (a 20 MiB recording, an 850 KB sound project, a 600 KB cinematic library). This one is the Render API: it takes effect when the backend redeploys.
+
+Tests: `tests/live-site-pages.test.cjs` (new) and additions to `tests/test_sound_studio.py` and `tests/test_cinematic_studio.py`. Not changed: `store-apps.html` lists nothing on purpose (#781 removed the BLACKBOOK listing). The rest of the audit (unused files, performance, vulnerable packages in the hub and the Iris service) is reported to the owner and untouched.
+
+### 8 Dec 2026: NO SPACE STATION BEFORE A GROUND LANDING (PR #791, MERGED AND LIVE 8 Dec 2026 on the owner's "deploy"; Alpha 1.432 per the Pages build log, build `2026-12-08-no-planetside-station-1`)
 
 The owner saw a space station on the approach to Low Quay. `babylon-renderer.js` prepareSpace built `stationModel(id)` for every destination except Vesper and open-space arrival points, so planetside places (Low Quay, NeoChinatown, Vantor, any `universe.js planetside` id) showed a generic `station-<id>` during late warp, the approach and the departure. They now get the empty `open-space-origin` node like arrival points; the descent (planet-landing.js) is unchanged. Checked in Chromium: `station-low-quay` and `station-earth` are no longer built; Meridian's station still is. Test: `tests/planetside-no-station.test.cjs`.
 

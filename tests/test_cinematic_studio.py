@@ -1,3 +1,4 @@
+import json
 import os
 import unittest
 from unittest.mock import patch
@@ -33,3 +34,15 @@ class CinemaTests(unittest.TestCase):
         for changes in ({'hour': 1.5}, {'hour': True}, {'hour': 23, 'place': 'Milked reception'}):
             self.project.update(changes)
             self.assertEqual(self.client.post(self.path, headers=self.header, json=body).status_code, 422)
+
+    def test_a_library_above_the_general_body_cap_saves(self):
+        # Every other route stops at 256 KB. The library may hold 600 KB of edits.
+        clips = [{'track': 'Music', 'start': 0, 'duration': 1} for _ in range(240)]
+        body = {'revision': 0, 'projects': {'cut-%d' % i: dict(self.project, clips=clips) for i in range(40)}}
+        raw = json.dumps(body, separators=(',', ':'))
+        self.assertTrue(256000 < len(raw) and len(json.dumps(body['projects'])) < 600000)
+        response = self.client.post(self.path, headers=self.header, data=raw, content_type='application/json')
+        self.assertEqual(response.status_code, 200, response.json)
+        self.assertEqual(self.client.get(self.path, headers=self.header).json['projects'], body['projects'])
+        self.assertEqual(self.client.post(self.path, headers=self.header, data=b' ' * 750000, content_type='application/json').status_code, 413)
+        self.assertEqual(self.client.post('/api/void-runner/developer/drafts/validate', headers=self.header, data=b' ' * 300000, content_type='application/json').status_code, 413)
