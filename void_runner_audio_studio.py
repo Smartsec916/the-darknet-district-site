@@ -137,6 +137,13 @@ def upload(db, raw):
     return {'src':h,'duration':duration,'type':mime}
 
 
+# A published recording was rebuilt from its chunk documents on every play (up to 55 reads for 20 MiB). The ID is the SHA-256 of the bytes, so a copy kept
+# under it can never be out of date. media() still reads the live catalogue and the recording's own record on every request before using a copy, so an
+# unpublished or removed recording is refused exactly as before; the signed-in preview neither reads nor fills the copies.
+_media_cache = {}
+_MEDIA_CACHE_BYTES = 48 * 1024 * 1024
+
+
 def media(db, h, private=False):
     require(HASH.fullmatch(h),'Invalid recording ID')
     if not private and not any(a['src']==h for a in live(db)['content']['assets']):
@@ -144,14 +151,20 @@ def media(db, h, private=False):
     info=ref(db,'media',h).get().to_dict()
     if not info:
         raise DraftError('Recording not found.',404)
-    buffer=io.BytesIO()
-    for i in range(math.ceil(info['size']/CHUNK)):
-        part=ref(db,'chunks',h+'-'+str(i)).get().to_dict()
-        if not part:
-            raise DraftError('Recording is temporarily unavailable.',503)
-        buffer.write(part['data'])
-    buffer.seek(0)
-    response=send_file(buffer,mimetype=info['type'],conditional=True,etag=h,max_age=0 if private else 3600)
+    data=None if private else _media_cache.get(h)
+    if data is None:
+        buffer=io.BytesIO()
+        for i in range(math.ceil(info['size']/CHUNK)):
+            part=ref(db,'chunks',h+'-'+str(i)).get().to_dict()
+            if not part:
+                raise DraftError('Recording is temporarily unavailable.',503)
+            buffer.write(part['data'])
+        data=buffer.getvalue()
+        if not private and digest(data)==h:
+            while _media_cache and sum(map(len,_media_cache.values()))+len(data)>_MEDIA_CACHE_BYTES:
+                _media_cache.pop(next(iter(_media_cache)))
+            _media_cache[h]=data
+    response=send_file(io.BytesIO(data),mimetype=info['type'],conditional=True,etag=h,max_age=0 if private else 3600)
     if private:
         response.headers['Cache-Control']='private, no-store'
     return response

@@ -20,7 +20,7 @@ import re
 import time
 from pathlib import Path
 
-from void_runner_drafts import DEFAULT_VOICE_MODEL, VOICE_MODELS, DraftError, editor_uid, strip_voice_tags, voice_tag_problems
+from void_runner_drafts import DEFAULT_VOICE_MODEL, VOICE_MODELS, DraftError, cached_json, editor_uid, strip_voice_tags, voice_tag_problems
 
 ROOT = Path(__file__).parent
 MAX_BYTES = 200_000
@@ -44,7 +44,7 @@ _cache = {'at': 0.0, 'value': None}
 
 
 def _json(path):
-    return json.loads((ROOT / path).read_text(encoding='utf-8'))
+    return cached_json(ROOT / path)  # parsed once per file version and shared: read-only
 
 
 _published_models_cache = {}

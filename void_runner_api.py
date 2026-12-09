@@ -119,6 +119,8 @@ def limit_body():
 def no_cache(response):
     if request.endpoint == 'void_runner.voice_clip_public' and response.status_code == 200:
         return response  # an imported voice file: its address is its content, cached for a year
+    if request.endpoint == 'void_runner.public_sound_media' and response.status_code in (200, 206, 304):
+        return response  # a published Sound Studio recording, read with no sign-in: keeps the hour and ETag send_file gave it. Refusals and the signed-in preview stay no-store.
     response.headers['Cache-Control'] = 'no-store'
     return response
 

@@ -78253,7 +78253,7 @@
       "spawn"
     ]
   },
-  "revision": "f27277764a672321",
+  "revision": "4a8373f26101328c",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -93095,7 +93095,7 @@
     },
     {
       "source": "void-runner/device-gate.js",
-      "line": 21,
+      "line": 22,
       "text": "const ipadOS=/Macintosh/i.test(e.ua)&&e.maxTouchPoints>1&&/Mac/i.test(e.platform||'MacIntel'); /* iPadOS 13+ says it is a Mac */",
       "kind": "source-reference"
     },
@@ -102244,7 +102244,7 @@
     "void-runner/area-ambience.js": "c16cf52f8a00d04285b5221aa0eb5f7d39909b0ab201da8891006093e566d0f0",
     "void-runner/area-map.js": "f3f3872ab9d5fdbec33fbb2c84d673bfd14ff2f3af3f7c87a1452d230c0865ec",
     "void-runner/asset-endpoint.js": "08cc7eda8021d32c4e17b3c0d36f5ec29b2c09b4e7d3b3282ea1a5959c691581",
-    "void-runner/asset-pipeline.js": "9a3399b124c123a7622f326f8f4785e3e3458a6363cb6f1f7a725181ff5e71bf",
+    "void-runner/asset-pipeline.js": "0aa171db85f7c458c154eada6d62d2b4db91963e27be5e7f2f04f72b5e8bd3fb",
     "void-runner/asset-url.js": "d7bee2484227ec701ff950a8acf2bead1477af9108061a629993e5fc6ececdf6",
     "void-runner/avatar-preview.js": "49fc0fd31a95e4d8a78968688a50a299381779839aadbc9aabe3f253a48db052",
     "void-runner/babylon-integration.js": "3f988f40c3edebba96d4951534a064d37262896fe762e7ba713f0a0387d7984e",
@@ -102263,7 +102263,7 @@
     "void-runner/chance-encounter-game.js": "b8fbd5be520b0aaf4aa18df91b538916474c32f5ca72d874eb8941a0408fd46a",
     "void-runner/chance-encounter.js": "d70f11fb783d94b6a12401fa6fd7116feba8368be9c9f46310db0719135e5dae",
     "void-runner/character-appearance.js": "ca0215d4a126e1964ea6d217e2eff83af987306a73f5586e5780389d21afe8a9",
-    "void-runner/character-assembler.js": "f767aeba9246cfa668243356e9a81d70c349275a438539cd541c81771c2a261f",
+    "void-runner/character-assembler.js": "cbbfcc218f60efff637665fd7336c3295a9f1aeecd3704c6a0d60af30d15389f",
     "void-runner/character-catalog.js": "338549a049498fed9221265fe94b0100445cbb2f17f8cdc40a077057b70b1e5d",
     "void-runner/character-creator.js": "a942efa8e6797848f2c5ea4957d6010d842b6680bc65a73e10de58e53e91af15",
     "void-runner/character-finish.js": "4fc7c0c8dd611061b6664284fe9dbee2708169cf01147e4db9afc0cb6a40908d",
@@ -102312,7 +102312,7 @@
     "void-runner/dev-tools.js": "6aa061ebf336c790f1a868316325dee0a9b4c611f80d77dcfdaab9d47acec5a1",
     "void-runner/device-camera.js": "5e2680987c125b06983fe037095b3c63c773d4d28acc754b26d743779e264019",
     "void-runner/device-gallery.js": "221abd30684d44a0f30ec913c48f3b87a90bfeef9674536bd95f6107a8649764",
-    "void-runner/device-gate.js": "ba77f840109725ab8d9c39970c5f6a3e23ff63db4fac591a1f12b0bbb82350f8",
+    "void-runner/device-gate.js": "0ff423248b8b1328cd709e1e079503ba4853aa4721acb3d9a2bf89230f4deb8e",
     "void-runner/device-portraits.js": "ac582ed30699de5c983ef2f3f74b711e3818db33c17a574f4649fbb4aa14e95d",
     "void-runner/device-v1.js": "4fb198cb4b873819aa7b1224780b4bb23c11431983c59b44cd5504d5c08375d5",
     "void-runner/dialogue-phonemes-worker.js": "4d7cf8c09ba835cc775bc3c7bbed98895799127f44cd2afebee6ec93ca9a35e3",

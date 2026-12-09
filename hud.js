@@ -85,8 +85,21 @@ The HUD never owns navigation, content, authentication, or Iris behavior.
     return TAPE.origin[axis] + pagePx * TAPE.perPixel[axis];
   }
 
+  // Read when the window changes size (sizeTapes), never inside the frame loop: asking the browser for these
+  // while a frame is being prepared makes it lay the page out an extra time.
+  let viewHeight = window.innerHeight;
+  let caretsShown = true;   // the boxed LAT/LON values beside the tapes (hud.css hides them on phones)
+  let visorShown = true;    // the LAT/LON line at the top of the visor frame (hidden on small screens)
+
+  function isShown(el) {
+    return Boolean(el) && getComputedStyle(el).display !== "none";
+  }
+
   function sizeTapes() {
     const ratio = Math.min(window.devicePixelRatio || 1, 2);
+    viewHeight = window.innerHeight;
+    caretsShown = isShown(tapeViews[0].caret.parentNode);
+    visorShown = isShown(visorLat && visorLat.parentNode);
     tapeViews.forEach((view) => {
       const rect = view.el.getBoundingClientRect();
       view.width = rect.width;
@@ -146,8 +159,8 @@ The HUD never owns navigation, content, authentication, or Iris behavior.
 
     // Thin position strip on the spine: where this screen sits within the page.
     if (docHeight > 0) {
-      const top = (Math.max(0, centerPagePx - window.innerHeight / 2) / docHeight) * height;
-      const span = Math.max(12, (window.innerHeight / docHeight) * height);
+      const top = (Math.max(0, centerPagePx - viewHeight / 2) / docHeight) * height;
+      const span = Math.max(12, (viewHeight / docHeight) * height);
       ctx.fillStyle = "rgba(0, 255, 157, 0.55)";
       ctx.fillRect(side === "left" ? 0 : width - 2, top, 2, Math.min(span, height - top));
     }
@@ -172,6 +185,7 @@ The HUD never owns navigation, content, authentication, or Iris behavior.
 
   function remeasure() {
     measureFrame = null;
+    scrollPos = window.scrollY; // a page that got shorter can move the scroll position
     const height = measureDocumentHeight();
     if (height !== docHeight) {
       docHeight = height;
@@ -208,8 +222,13 @@ The HUD never owns navigation, content, authentication, or Iris behavior.
   // ---------------------------------------------------------------------------
   const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
   let reduceMotion = motionQuery.matches;
-  let smoothScroll = window.scrollY;
-  let lastScroll = window.scrollY;
+  // Where the page is scrolled to. Kept up to date by the scroll listener (the browser sends scroll events
+  // before it runs a frame) instead of asking for window.scrollY in every frame: that question makes the
+  // browser finish its pending style work on the spot, and the sway written later in the frame then cost a
+  // second style pass.
+  let scrollPos = window.scrollY;
+  let smoothScroll = scrollPos;
+  let lastScroll = scrollPos;
   let velocity = 0;
   let povX = 0;
   let povY = 0;
@@ -236,19 +255,43 @@ The HUD never owns navigation, content, authentication, or Iris behavior.
     scrollParallax = getHudSetting("--tdnd-hud-scroll-parallax-strength", 0.012);
   }
 
-  function render() {
-    const center = smoothScroll + window.innerHeight / 2;
+  // A frame only writes what actually changed. These remember the last value written, so an unchanged style
+  // variable or read-out is never handed to the browser again (not every browser notices it is the same).
+  const written = new Map();
+  function setVar(el, name, value) {
+    if (written.get(name) === value) return;
+    written.set(name, value);
+    el.style.setProperty(name, value);
+  }
+  function clearVar(el, name) {
+    written.delete(name);
+    el.style.removeProperty(name);
+  }
+  function setText(el, text) {
+    if (el && written.get(el) !== text) {
+      written.set(el, text);
+      el.textContent = text;
+    }
+  }
+
+  function render(scroll) {
+    const center = smoothScroll + viewHeight / 2;
+
+    // Read-outs that hud.css is hiding at this screen size are left alone; they catch up on the first frame
+    // after they come back (sizeTapes runs on every resize).
+    if (caretsShown) {
+      // The caret carries one extra digit so the unsteady view shows in the reading.
+      setText(tapeViews[0].caret, valueAt("lat", center + tickDrift).toFixed(5));
+      setText(tapeViews[1].caret, valueAt("lon", center + tickDrift).toFixed(5));
+    }
+    if (visorShown) {
+      setText(visorLat, `LAT ${valueAt("lat", center + tickDrift).toFixed(4)}`);
+      setText(visorLon, `LON ${valueAt("lon", center + tickDrift).toFixed(4)}`);
+    }
+    setVar(layer, "--tdnd-hud-scroll-offset", `${Math.min(8, scroll * scrollParallax)}px`);
+
+    // Last, after every write above (see the note in loop()).
     tapeViews.forEach((view) => drawTape(view, center + tickDrift, docHeight));
-
-    const lat = valueAt("lat", center + tickDrift).toFixed(4);
-    const lon = valueAt("lon", center + tickDrift).toFixed(4);
-    // The caret carries one extra digit so the unsteady view shows in the reading.
-    tapeViews[0].caret.textContent = valueAt("lat", center + tickDrift).toFixed(5);
-    tapeViews[1].caret.textContent = valueAt("lon", center + tickDrift).toFixed(5);
-    if (visorLat) visorLat.textContent = `LAT ${lat}`;
-    if (visorLon) visorLon.textContent = `LON ${lon}`;
-
-    body.style.setProperty("--tdnd-hud-scroll-offset", `${Math.min(8, window.scrollY * scrollParallax)}px`);
   }
 
   // Sum of slow, unrelated sine waves: never repeats visibly, never jerks.
@@ -270,7 +313,7 @@ The HUD never owns navigation, content, authentication, or Iris behavior.
 
   function loop(now) {
     loopFrame = null;
-    const scroll = window.scrollY;
+    const scroll = scrollPos;
     velocity += ((scroll - lastScroll) - velocity) * 0.2;
     lastScroll = scroll;
 
@@ -288,13 +331,17 @@ The HUD never owns navigation, content, authentication, or Iris behavior.
     // A quick scroll makes the view lag a touch, the way a head trails a turn.
     const lag = Math.max(-3, Math.min(3, -velocity * 0.06));
 
-    tapes.style.setProperty("--tdnd-hud-sway-x", `${(s.x + povX * 0.3).toFixed(2)}px`);
-    tapes.style.setProperty("--tdnd-hud-sway-y", `${(s.y + povY * 0.3 + lag).toFixed(2)}px`);
-    tapes.style.setProperty("--tdnd-hud-sway-r", `${s.r.toFixed(3)}deg`);
-    body.style.setProperty("--tdnd-hud-pov-x", `${povX.toFixed(2)}px`);
-    body.style.setProperty("--tdnd-hud-pov-y", `${povY.toFixed(2)}px`);
+    // Order matters for cost: every style write of the frame comes before the canvases are drawn. Drawing on a
+    // canvas makes the browser bring styles up to date on the spot, so writes made after it need a second pass.
+    setVar(tapes, "--tdnd-hud-sway-x", `${(s.x + povX * 0.3).toFixed(2)}px`);
+    setVar(tapes, "--tdnd-hud-sway-y", `${(s.y + povY * 0.3 + lag).toFixed(2)}px`);
+    setVar(tapes, "--tdnd-hud-sway-r", `${s.r.toFixed(3)}deg`);
+    // Set on the visor layer, the one element whose rules read them (hud.css). On <body> every change made the
+    // browser re-style the whole page, because every element inherits a body variable.
+    setVar(layer, "--tdnd-hud-pov-x", `${povX.toFixed(2)}px`);
+    setVar(layer, "--tdnd-hud-pov-y", `${povY.toFixed(2)}px`);
 
-    render();
+    render(scroll);
     if (!reduceMotion && !document.hidden) {
       loopFrame = window.requestAnimationFrame(loop);
     }
@@ -308,8 +355,8 @@ The HUD never owns navigation, content, authentication, or Iris behavior.
     if (drawFrame === null) {
       drawFrame = window.requestAnimationFrame(() => {
         drawFrame = null;
-        smoothScroll = window.scrollY;
-        render();
+        smoothScroll = scrollPos = window.scrollY;
+        render(smoothScroll);
       });
     }
   }
@@ -337,8 +384,8 @@ The HUD never owns navigation, content, authentication, or Iris behavior.
     }
 
     if (reduceMotion) {
-      ["--tdnd-hud-scroll-offset", "--tdnd-hud-pov-x", "--tdnd-hud-pov-y"].forEach((name) => body.style.removeProperty(name));
-      ["--tdnd-hud-sway-x", "--tdnd-hud-sway-y", "--tdnd-hud-sway-r"].forEach((name) => tapes.style.removeProperty(name));
+      ["--tdnd-hud-scroll-offset", "--tdnd-hud-pov-x", "--tdnd-hud-pov-y"].forEach((name) => clearVar(layer, name));
+      ["--tdnd-hud-sway-x", "--tdnd-hud-sway-y", "--tdnd-hud-sway-r"].forEach((name) => clearVar(tapes, name));
     } else {
       window.addEventListener("pointermove", updatePovTarget, { passive: true });
       window.addEventListener("blur", resetPovTarget);
@@ -346,7 +393,7 @@ The HUD never owns navigation, content, authentication, or Iris behavior.
     requestDraw();
   }
 
-  window.addEventListener("scroll", requestDraw, { passive: true });
+  window.addEventListener("scroll", () => { scrollPos = window.scrollY; requestDraw(); }, { passive: true });
   document.addEventListener("visibilitychange", requestDraw);
   motionQuery.addEventListener("change", applyMotionPreference);
 

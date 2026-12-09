@@ -9,6 +9,88 @@ and the Iris widget. Functions must tolerate pages that do not include their DOM
 
 
 // ============================================================================
+// OFF-SCREEN PRODUCT CARDS
+// ============================================================================
+
+// Every product card runs endless animations (the pulsing title glow in style.css), and the browser re-styled
+// all of them on every frame, on screen or not. This holds the endless animations of cards well outside the
+// screen and releases them before the card scrolls into view. A released animation gets its original start
+// time back, so it is at exactly the point of its cycle it would have reached anyway: nothing looks different.
+const productCardAnimations = (function () {
+  const noop = { watch() {}, settle() {} };
+  if (typeof IntersectionObserver !== 'function' || typeof Element === 'undefined' ||
+      typeof Element.prototype.getAnimations !== 'function') {
+    return noop;
+  }
+
+  const held = new WeakMap(); // animation -> the start time it had when it was held
+  const away = new Set();     // cards that are currently well outside the screen
+
+  function endless(animation) {
+    return Boolean(animation.effect) && animation.effect.getComputedTiming().iterations === Infinity;
+  }
+
+  function hold(card) {
+    card.getAnimations({ subtree: true }).forEach(animation => {
+      if (held.has(animation) || !endless(animation)) return;
+      if (animation.pending) {
+        // Just created: it has no start time yet. Come back when it has one.
+        animation.ready.then(() => { if (away.has(card)) hold(card); }, () => {});
+      } else if (animation.playState === 'running' && animation.startTime !== null) {
+        held.set(animation, animation.startTime);
+        animation.pause();
+      }
+    });
+  }
+
+  function release(card) {
+    card.getAnimations({ subtree: true }).forEach(animation => {
+      if (!held.has(animation)) return;
+      animation.play();
+      animation.startTime = held.get(animation);
+      held.delete(animation);
+    });
+  }
+
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        away.delete(entry.target);
+        release(entry.target);
+      } else {
+        away.add(entry.target);
+        hold(entry.target);
+      }
+    });
+  }, { rootMargin: '400px 0px', scrollMargin: '400px 0px' }); // scrollMargin: pages that scroll inside <body>
+
+  // An off-screen card can start new animations (a category filter shows it again, the glitch below
+  // restarts its title): hold those on the next frame.
+  let settling = false;
+  function settle() {
+    if (settling) return;
+    settling = true;
+    requestAnimationFrame(() => {
+      settling = false;
+      away.forEach(card => { if (card.isConnected) hold(card); else away.delete(card); });
+    });
+  }
+
+  let watching = false;
+  return {
+    watch(root) {
+      const cards = (root || document).querySelectorAll('.product-card');
+      cards.forEach(card => observer.observe(card));
+      if (cards.length && !watching) {
+        watching = true;
+        document.addEventListener('click', settle);
+      }
+    },
+    settle
+  };
+})();
+
+// ============================================================================
 // HAK5 PRODUCTS LOADING
 // ============================================================================
 
@@ -68,6 +150,7 @@ async function loadHak5(){
     });
 
     grid.replaceChildren(fragment);
+    productCardAnimations.watch(grid);
   } catch (error) {
     console.error('Unable to load the Hak5 catalog:', error);
     const message = document.createElement('p');
@@ -83,6 +166,8 @@ loadHak5();
 // ============================================================================
 
 document.addEventListener('DOMContentLoaded', function() {
+  productCardAnimations.watch(document);
+
   // Random glitch text effect
   function applyRandomGlitch() {
     // Select all text elements that can be glitched (excluding cyberpunk-title)
@@ -104,6 +189,7 @@ document.addEventListener('DOMContentLoaded', function() {
       setTimeout(() => {
         randomElement.classList.remove('glitch-text');
         randomElement.style.animation = '';
+        productCardAnimations.settle();
       }, 800);
     }
   }
