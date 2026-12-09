@@ -6,7 +6,7 @@ The existing campaign, flight, equipment, ownership and network systems remain t
 
 Static preview: `python -m http.server 5000`, then open `/void-runner.html`. For the existing backend, install `requirements-void-runner.txt` and run `python server.py`. Optional identity, purchases and cloud saves still require the existing Firebase/Stripe deployment configuration. Local play works without them.
 
-After changing entry pages or mission/location definitions, run `node scripts/sync-void-runner.cjs`. This preserves the existing shared-page copies into `static/` and generates `void-runner/save-manifest.json` for Python save validation. Commit the generated manifest. Game modules/assets continue using the existing Flask `/void-runner/` route; do not create a second static asset tree.
+After changing entry pages or mission/location definitions, run `node scripts/sync-void-runner.cjs`. This copies the shared pages into `static/` and adds any new location, mission or chapter id to `void-runner/save-manifest.json` for Python save validation. It never removes an id and leaves the manifest's other sections (systems, story trees, story missions, mission numbers, retired missions) as they are. Commit the updated manifest. Game modules/assets continue using the existing Flask `/void-runner/` route; do not create a second static asset tree.
 
 ## Add a character and voice
 
