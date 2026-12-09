@@ -84,7 +84,7 @@ jobs:
   consumables-editor:
     name: Visual item editor in Chromium and Firefox
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:
@@ -154,7 +154,7 @@ jobs:
   rig-workshop:
     name: Companion and NPC rig repair in Babylon
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

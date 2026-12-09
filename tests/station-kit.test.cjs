@@ -53,5 +53,9 @@ test('every station\'s landing bay is as dark as Meridian\'s',()=>{
  }
  assert.equal(Kit.bayLook('derelict'),null);assert.equal(Kit.bayLook('nowhere'),null);
  const r=fs.readFileSync(path.join(__dirname,'..','void-runner','babylon-renderer.js'),'utf8');
- assert(r.includes("if(VoidStationLayouts.meridianClass.includes(room?.id)&&def.id==='crew-pressure-door-sign'){"),'every station\'s door sign lights through its lettering');
+ assert(r.includes("if(VoidStationLayouts.meridianClass.includes(room?.id)){"),'every sign aboard a station lights through its lettering');
+ // "now make the rest of each station dark too" (owner, 9 Dec 2026): the wall plates of every room use the bay's dark factor, and only aboard a station.
+ const k=fs.readFileSync(path.join(__dirname,'..','void-runner','station-kit.js'),'utf8');
+ assert(k.includes("pbr('st_wall',{set:'st_wall',color:L.wall,k:bay?bay.wall:.85*dirt});"),'one wall material for every room, dark aboard a station');
+ assert(!k.includes("'hangar:st_wall'"),'no room keeps a lighter wall of its own');
 });

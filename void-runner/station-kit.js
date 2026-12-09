@@ -117,13 +117,11 @@
   const dirt=1-L.grime*.35;
   pbr('st_hull',{set:'st_hull',color:space?L.hull:L.wall,k:(space?2.3:1.05)*dirt,bump:1.1});
   pbr('st_hull_dark',{set:'st_hull',color:L.hull,k:1.15*dirt,bump:1.1});pbr('st_hull_in',{set:'st_hull',color:L.wall,k:1.1*dirt,bump:1.1});pbr('st_hull_paint',{set:'st_hull',color:L.accent,k:2.6*dirt,bump:1.1}); // replacement plates and painted plates on the outer hull // inside (the hangar's big plates) it takes the dark wall tone
-  pbr('st_wall',{set:'st_wall',color:L.wall,k:.85*dirt});
-  // Charcoal cladding in every station's landing bay shares the original plate textures and surface detail (bayLook above).
+  // Charcoal cladding aboard every station shares the original plate textures and surface detail (bayLook above): the bay's big hull plates, and the
+  // wall plates of every room (bay, corridor, living area, store, bar).
   const bay=space?null:bayLook(id);
-  if(bay){
-   pbr('hangar:st_hull',{set:'st_hull',color:L.wall,k:bay.hull});
-   pbr('hangar:st_wall',{set:'st_wall',color:L.wall,k:bay.wall});
-  }
+  pbr('st_wall',{set:'st_wall',color:L.wall,k:bay?bay.wall:.85*dirt});
+  if(bay)pbr('hangar:st_hull',{set:'st_hull',color:L.wall,k:bay.hull});
   pbr('st_deck',{set:'st_deck',color:L.deck,k:1.25*dirt,bump:1.2});
   pbr('st_tank',{set:'st_wall',color:space?'#dcdccf':'#8f9088',k:space?1.15:1});
   pbr('st_gunmetal',{sharedSet:'kit_gunmetal',color:'#ffffff',k:1.5,rough:.5,metal:.55});
