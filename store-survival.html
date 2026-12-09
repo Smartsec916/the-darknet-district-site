@@ -6,7 +6,7 @@
   <meta name="description" content="Survival and emergency gear picked by The Darknet District for preparedness and off-grid resilience.">
   <title>The Darknet District – Survival & Emergency Gear</title>
   <link rel="stylesheet" href="style.css" />
-  <script src="script.js"></script>
+  <script src="script.js" defer></script>
   <style>
     body {
       background-color: black;
@@ -76,8 +76,8 @@
     .product-card img {
       margin: 10px auto;
       flex-shrink: 0;
-      /* The width/height attributes on each photo only reserve its shape while it loads; the drawn size stays as before. */
-      width: auto;
+      /* Each photo carries its width/height so its place is kept while it loads. The inline max-width still sets the
+         drawn width (200px) and this keeps the height following the photo's own shape, as before. */
       height: auto;
     }
 

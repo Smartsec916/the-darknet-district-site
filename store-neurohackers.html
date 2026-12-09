@@ -95,7 +95,8 @@
       max-width: 100%;
       border-radius: 8px;
       margin-bottom: 12px;
-      /* The width/height attributes on each photo only reserve its shape while it loads; the drawn size stays as before. */
+      /* Each photo carries its width/height so its place is kept while it loads. These two lines keep the drawn size
+         exactly as before: as wide as the card allows up to the inline max-width, height following the photo's shape. */
       width: auto;
       height: auto;
     }

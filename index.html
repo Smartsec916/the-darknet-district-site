@@ -3,6 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- Open the connections to the two outside hosts this page loads scripts from (analytics tag, Firebase sign-in) while the rest of the head is read -->
+  <link rel="preconnect" href="https://www.googletagmanager.com">
+  <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
   <meta http-equiv="X-Content-Type-Options" content="nosniff">
 
   <meta http-equiv="Referrer-Policy" content="strict-origin-when-cross-origin">
@@ -44,14 +47,9 @@
   <title>The Darknet District</title>
   <!-- Performance optimizations - preload critical assets -->
   <link rel="preload" href="./style.css" as="style">
-  <link rel="preload" href="./script.js" as="script">
   <link href="./style.css" rel="stylesheet" type="text/css">
   <link href="./hud.css" rel="stylesheet" type="text/css">
   <link href="./accents.css" rel="stylesheet" type="text/css">
-  <!-- DNS optimizations for faster loading -->
-  <link rel="dns-prefetch" href="https://thedarknetdistrict.com">
-  <link rel="preconnect" href="https://thedarknetdistrict.com">
-
   <!-- Firebase Scripts -->
   <script type="module" src="https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js"></script>
   <script type="module" src="https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js"></script>

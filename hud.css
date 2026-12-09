@@ -51,6 +51,11 @@ body[data-hud="immersive"] .tdnd-hud-layer {
   opacity: var(--tdnd-hud-opacity);
   transform: translate3d(var(--tdnd-hud-pov-x, 0px), var(--tdnd-hud-pov-y, 0px), 0);
   will-change: transform;
+  /* The scanline overlay (::after below) slides 2% of the page height up and down. Without this the part that
+     slid past the end of the page counted as page: the page grew by up to 2% of blank space for half of every
+     22 seconds, and hud.js then stretched this layer to match, for good, whenever it re-measured in that half.
+     Nothing inside the page's own height is clipped. */
+  overflow: clip;
 }
 
 body[data-hud="immersive"] .tdnd-hud-viewport {
