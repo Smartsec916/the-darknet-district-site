@@ -342,14 +342,14 @@
  function scheduledTravelPlan(id){
   try{
    const X=root.VoidNPCPaths,session=typeof state!=='undefined'?state:null,authored=env.npcPlans?.[id],m=X?.MOVABLE?.[id];
-   if(!session?.story||!m?.made||m.cat||m.placementOnly||![2,3].includes(authored?.tier)||!Array.isArray(authored.schedule))return null;
+   if(!session?.story||!m?.made||m.cat||m.placementOnly||!Array.isArray(authored?.schedule))return null;
    if(social.has(id)||root.VoidNPCServices?.active?.npc===id||socialPoses.get(id)?.until>Date.now())return null;
    const g=env.givers.find(x=>x.id===id);
    if(g&&g.targets.some(t=>beginnerWants(t.action)))return null;
    if(treesOn()&&(MC.treeWants(session,env,[id])||MC.waitingAt(session,env)[id]||MC.escortNow(session,env)[id]||MC.insideNow(session,env)[id]))return null;
    const minute=GC.now(session).minuteOfDay;if(!Number.isFinite(minute))return null;
    const P=X.planNow(id,{plan:authored,minute});
-   return P?.why==='schedule'&&P.crossings&&[2,3].includes(P.tier)&&state===session&&env.npcPlans?.[id]===authored?P:null;
+   return P?.why==='schedule'&&P.crossings&&state===session&&env.npcPlans?.[id]===authored?P:null;
   }catch{return null;}
  }
  function saySocial(id,pool){const g=env.givers.find(x=>x.id===id),line=pool?MC.interactionLine(pool,0):'';if(!line)return;try{announce((g?.name||id)+' · '+line);root.VoidAudio?.speak?.(g?.say||id,line,false,false,true,undefined,speakerSource(id));poseUntil(id,'talk');}catch{}}

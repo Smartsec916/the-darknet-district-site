@@ -78253,7 +78253,7 @@
       "spawn"
     ]
   },
-  "revision": "76b03892afdf2b4c",
+  "revision": "3a15c7e393e8a64e",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -102381,7 +102381,7 @@
     "void-runner/kestrel-model.js": "99b735c7ee25b73896fc227936e9842495bed3373e4425d4c07d6a3774d0936d",
     "void-runner/keymap.js": "1b238b52482147a86ef7cc85c09166d4502c07c576699552268d831ee9115d22",
     "void-runner/kiko-bloom.js": "b2ab9bb1e82edb8fe5f49861761f9279528c806bcb738e750f185a07355e1571",
-    "void-runner/live-content.js": "01fd6833aeb6c7f426ecaef78fbbac55ea4bacbbc487b11318ce200c8a3ebdcf",
+    "void-runner/live-content.js": "7fc67492b17f572f3bbed0924f5e39d07256160b8bba860748a301972103dbb7",
     "void-runner/loading.js": "3b1ce003609f717d0bb8bc7f75ed29408007bea0fdeb582fee24247e50440d94",
     "void-runner/local-progress.js": "a277ca2a7f3c54df324fbbb99052281699e10eebae4a81ffd38c362d0ad753d8",
     "void-runner/low-quay-city.js": "0f8e44c5dd3a96f7b4675df64520d7884fda28f450d2e596df41131ee9dc1206",

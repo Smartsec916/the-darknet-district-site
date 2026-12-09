@@ -39,8 +39,16 @@ test('fresh schedule eligibility and exact mounted physical departure are connec
 test('fresh mission priority wins even while mounted cached projection still says schedule',()=>{
  for(const key of ['mission','waiting','escort','inside','beginner']){const f=fixture();f.state[key]=true;assert.equal(f.policy(),null,key);assert.equal(f.candidate(),null,key);}
 });
-test('tier one, cat, placement-only and missing authored schedule fail closed',()=>{
- for(const change of [f=>f.authored.tier=1,f=>f.X.MOVABLE[f.id].cat=true,f=>f.X.MOVABLE[f.id].placementOnly=true,f=>delete f.authored.schedule]){const f=fixture();change(f);assert.equal(f.policy(),null);assert.equal(f.candidate(),null);}
+test('compatible mounted scheduled actors can depart at every awareness tier, including the default',()=>{
+ for(const tier of [undefined,1,2,3]){
+  const f=fixture();if(tier===undefined||tier===1){delete f.P.tier;delete f.projected.tier;}else{f.P.tier=tier;f.projected.tier=tier;}
+  if(tier===undefined)delete f.authored.tier;else f.authored.tier=tier;
+  assert.equal(f.policy(),f.P);const q=f.candidate();assert.ok(q);assert.equal(q.identity,f.node);
+  f.state.mission=true;assert.equal(f.policy(),null);assert.equal(f.candidate(),null);assert.equal(q.sourcePolicyCurrent(),false);
+ }
+});
+test('missing mounted adapter, placement-only and missing authored schedule fail closed',()=>{
+ for(const change of [f=>f.X.MOVABLE[f.id].made=false,f=>f.X.MOVABLE[f.id].cat=true,f=>f.X.MOVABLE[f.id].placementOnly=true,f=>delete f.authored.schedule,f=>delete f.env.npcPlans[f.id],f=>delete f.P.crossings]){const f=fixture();change(f);assert.equal(f.policy(),null);assert.equal(f.candidate(),null);}
 });
 test('social offers, services, current poses and conversation do not yield a departure',()=>{
  for(const change of [f=>f.social.set(f.id,{}),f=>f.state.service=true,f=>f.socialPoses.set(f.id,{until:Date.now()+10000}),f=>f.state.conversation=true]){const f=fixture();change(f);assert.equal(f.candidate(),null);}
