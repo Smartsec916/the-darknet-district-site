@@ -78253,7 +78253,7 @@
       "spawn"
     ]
   },
-  "revision": "3a15c7e393e8a64e",
+  "revision": "5bdf63769c30ae54",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -102393,7 +102393,7 @@
     "void-runner/market-social.js": "7a6ff8ccecb3cf1cdc524ff2144ca311fe71642e913d310ef937fda5045d9d6d",
     "void-runner/menu-backdrop.js": "33b1d2c38a2c2f0efc1f2ce8d64d5135180f21ca38e19aa8cbea5b5b8f394e63",
     "void-runner/menu.js": "89309b5d5e2e3505d65eea88d96f1803c52df5bea7bd2584e515c2a35c93e5e3",
-    "void-runner/meridian-art.js": "12ccc926029343d178823ebc6cc125eea76903a3da10ddbd703ed0e7c3112528",
+    "void-runner/meridian-art.js": "9fec809dfca49389ed93e2ae11f24f0529c2a704b2b6345d8ebec07d68530466",
     "void-runner/meridian-interior-kit.js": "8ba96cf08df03ca3ae29397f5f71cbb20f4402195c6686ff120320ec81d1f846",
     "void-runner/meridian-interior.js": "2aae090182099d3775c0adeea9c0407307a61f82d14d00e0f4edb7c0cc05407a",
     "void-runner/meridian-kitbash.js": "9a56e451e8020d2eab0294e2a8f7c763e1fb1dc62d29bfa02dbf7646b715ed28",
@@ -102545,7 +102545,7 @@
     "void-runner/start-conditions.js": "3861bcaa2d0a6e95d6d226752d5e0f826ee7f50e340fe1f9ea1acebdc1951add",
     "void-runner/station-activities.js": "06fbc8ae9530c5c612be8539f1af9bc29a314e39d7918eb6b670044da512141a",
     "void-runner/station-benches.js": "8d27fe051ee54ef3146b1c841e3aa92b9187938d01c2654faeff85e1a4e58578",
-    "void-runner/station-kit.js": "52b35869a375a0f9a26d47bb71df6acc99f39be50bfc015ec5d50c063cc1ff32",
+    "void-runner/station-kit.js": "2e6f4ecbda59924b7d2eef74a176a528b873296ef88860f88e15eae05146de94",
     "void-runner/station-layouts.js": "0509f9d16a9fe6cc4e69136607ba2946bf98f31a443d8a7b9a69287c4cd893cc",
     "void-runner/story-content.js": "3f2846e89242894aa0123df0e39e7637cfd2868b73c6d89f885dbe4317b54b30",
     "void-runner/story-scenes.js": "6d215d42cbd39fc5ad0d351a111efa50e346fff1c31d92750494bf9b3ea3ca9a",
