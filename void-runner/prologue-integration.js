@@ -104,7 +104,7 @@ screen.addEventListener('click',async e=>{const a=e.target.closest('button')?.da
 const prologueLaunch=launch;launch=async function(){const owner=VoidFlightSession.active;await prologueLaunch();if(!VoidFlightSession.owns(owner))return;weaponBank.energy=VoidFlightCraft.systems().capacity;weaponBank.heat=0;weaponBank.overheated=false;if(mode==='play')stamp('board');};
 const prologueResume=resumeWalking;resumeWalking=function(){prologueResume();if(walkingLocation){const loc=walkingLocation.id==='vesper'?'vesper':state.location;P.checkpoint(state,loc);save();}};
 async function safeRespawn(){VoidPreparation.cancel();walkingLocation=walker=null;speech=null;P.respawn(state);groundState.health=100;groundState.drawn=false;groundState.aim=false;save();await dock();}
-const prologueHurt=hurt;hurt=function(amount){prologueHurt(amount);if(mode==='over'){save();panel('RECOVERY CREW','Return to <em>safety.</em>','<p>Your progression, credits, inventory and account purchases remain intact. Resume at your last safe landing.</p>',button('RESPAWN AT CHECKPOINT','progress-respawn'));}};
+const prologueHurt=hurt;hurt=function(amount,cue){prologueHurt(amount,cue);if(mode==='over'){save();panel('RECOVERY CREW','Return to <em>safety.</em>','<p>Your progression, credits, inventory and account purchases remain intact. Resume at your last safe landing.</p>',button('RESPAWN AT CHECKPOINT','progress-respawn'));}};
 const prologueSelect=selectCombatTarget;selectCombatTarget=function(action){prologueSelect(action);if(selectedTarget)stamp('targetSelected');};
 
 const campaignPistolConsequences=C.pistolConsequences(()=>state,stamp,()=>save(),(s,id)=>{const hit=VoidOpening.hit(s,id);if(hit)refreshOpeningObjective();return hit;});

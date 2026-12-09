@@ -78253,7 +78253,7 @@
       "spawn"
     ]
   },
-  "revision": "53839bddfa0c2e48",
+  "revision": "1ea843b85b6e71e9",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -93095,7 +93095,7 @@
     },
     {
       "source": "void-runner/device-gate.js",
-      "line": 20,
+      "line": 21,
       "text": "const ipadOS=/Macintosh/i.test(e.ua)&&e.maxTouchPoints>1&&/Mac/i.test(e.platform||'MacIntel'); /* iPadOS 13+ says it is a Mac */",
       "kind": "source-reference"
     },
@@ -93575,7 +93575,13 @@
     },
     {
       "source": "void-runner/game.js",
-      "line": 67,
+      "line": 9,
+      "text": "try { const raw = localStorage.getItem(SAVE_KEY), restored = C.restore(raw); if (restored) { state = restored; hasSave = true; } else if (raw && C.isLegacy(raw)) { C.retireLegacy(localStorage, SAVE_KEY, raw); localStorage.removeItem(SAVE_KEY); legacyRetired = true; } else if (raw) { saveUnreadable = 'lost'; try { C.keepUnreadable(localStorage, SAVE_KEY, raw); saveUnreadable = 'kept'; } catch { /* storage is full: the menu says the copy could not be made */ } } } catch { saveAvailable = false; }",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/game.js",
+      "line": 68,
       "text": "else if (state.quest === 'return') story += ' “Tell Rook you kept your word,” the receiver says. Time to head back to Meridian.';",
       "kind": "source-reference"
     },
@@ -102262,7 +102268,7 @@
     "void-runner/bootstrap.js": "07dc069a69623d8a082c2937ddcb75b7384905cec274bb00d18302be79af1c23",
     "void-runner/cache.js": "57b745387df92716ba37cb30cd2d04160e4c14a2054088372db7667ba37f2331",
     "void-runner/camera-feed.js": "8a4ea5acdf6d64790befdcb242b9397f88b04911b68bd5832b2638aba6b5f17e",
-    "void-runner/campaign.js": "20f4a5841596496e7d5b9a3dc5a2c58573a006650e734ce5e690d68e3eaf7beb",
+    "void-runner/campaign.js": "e96cd74f0cacc832252e018771c49df37acb9845ab7422c2d9bbe4035bc6c19e",
     "void-runner/catalog-shop.js": "e5bd1ba41b0a1c55576864d5358ad5b63bd387aedda09442a41b17d69d29da05",
     "void-runner/chance-crossing.js": "9537b3ac79687f7ae96d5a8520ac431fe0ba2c401cb25010763eadb6733bc19b",
     "void-runner/chance-encounter-editor.js": "b26a8b47bd5fb34920e5dd78c229f291739617f091a342d48883d47c31432848",
@@ -102319,7 +102325,7 @@
     "void-runner/dev-tools.js": "6aa061ebf336c790f1a868316325dee0a9b4c611f80d77dcfdaab9d47acec5a1",
     "void-runner/device-camera.js": "5e2680987c125b06983fe037095b3c63c773d4d28acc754b26d743779e264019",
     "void-runner/device-gallery.js": "221abd30684d44a0f30ec913c48f3b87a90bfeef9674536bd95f6107a8649764",
-    "void-runner/device-gate.js": "69755eb313451dfdc5b9079e21610d4d6283c3142336aa345edd2733e8f07598",
+    "void-runner/device-gate.js": "ba77f840109725ab8d9c39970c5f6a3e23ff63db4fac591a1f12b0bbb82350f8",
     "void-runner/device-portraits.js": "ac582ed30699de5c983ef2f3f74b711e3818db33c17a574f4649fbb4aa14e95d",
     "void-runner/device-v1.js": "4fb198cb4b873819aa7b1224780b4bb23c11431983c59b44cd5504d5c08375d5",
     "void-runner/dialogue-phonemes-worker.js": "4d7cf8c09ba835cc775bc3c7bbed98895799127f44cd2afebee6ec93ca9a35e3",
@@ -102369,7 +102375,7 @@
     "void-runner/footsteps.js": "62c480972826aff41db0f54b9783be6932632655dcf7c3f6765a91a44b0abe10",
     "void-runner/frame-timing.js": "e8073ded3fd716a217e0770e96d0612e7a36df133723052fe0c5c871fa0acb24",
     "void-runner/game-clock.js": "5c5a091fd542f6fa4a1a9744800deafbe953599ca9f76badb21f22de6eb06536",
-    "void-runner/game.js": "a888bad43af3514863bf342ea6130153c69cf707254348c557730ea44fb252ff",
+    "void-runner/game.js": "c4a53b1fa626b3367ea03d5d06a45ac3a077382f1842aa71f85fb335c8e4a70f",
     "void-runner/gate-hologram.js": "904b15cf46c92bb71e5db9eedb7b2064b91e213a29294c0fa759e5ac8d8d1c3f",
     "void-runner/glb-downsizer.js": "b306d69bdbcb49713e9f6ee4eb2f8ae640c6962a492ac8ddfad23121d33df507",
     "void-runner/graphics-prefs.js": "f8344c830439a5712da0c133bfadf76eaa0ee6c727dca18bc3d0770211ce648f",
@@ -102401,7 +102407,7 @@
     "void-runner/main-story.js": "1c7e05436c2c445436feb1082f6ae76750c853bfecd8aefba1e70f0916e17de9",
     "void-runner/market-social.js": "7a6ff8ccecb3cf1cdc524ff2144ca311fe71642e913d310ef937fda5045d9d6d",
     "void-runner/menu-backdrop.js": "33b1d2c38a2c2f0efc1f2ce8d64d5135180f21ca38e19aa8cbea5b5b8f394e63",
-    "void-runner/menu.js": "382ad8ba21dc685086336cafaad21bf352d26470209f729e0b2a762c4807678b",
+    "void-runner/menu.js": "17dcff2a1366dae709d8ebf7c5aa8e3b0ce9e354ecf7fb4d46d800a32b0198ec",
     "void-runner/meridian-art.js": "8c37173337a1b4cfbc9164a5f7c5a62547eb9f93916abb2b9e036b5e2cbeb00b",
     "void-runner/meridian-interior-kit.js": "8ba96cf08df03ca3ae29397f5f71cbb20f4402195c6686ff120320ec81d1f846",
     "void-runner/meridian-interior.js": "a0689f98ce5713e84c4fd36d9ee5147a790837838dca04ca98b1fbc449354b1b",
@@ -102506,7 +102512,7 @@
     "void-runner/police-patrols.js": "57614ddd295db94f323c7dca1674392443cf43441c1c57d638b9aacc05064e1b",
     "void-runner/preparation.js": "0ff6ed15f2e3d6a980f867b0fd3eabe2dc84b25bc07d8dadf2012e2c5063836b",
     "void-runner/progression.js": "327a4a30cc91f074c62286d4919b9bcfbe41e890737f3f375c4042e38e07b896",
-    "void-runner/prologue-integration.js": "d15d03b08646e9ce734e2480dffb15b871a6ed9c7f25640ad4d4cd075243da83",
+    "void-runner/prologue-integration.js": "34ddd1324b3ffae3b3f5c96cbd80d65d4901f7b1139eb5ac43cfa49190c9281c",
     "void-runner/quay-boarding-ramps.js": "820bd051cb61ccdebb24230754d8043b1d512180c330e4e3b54a2dd839d85f99",
     "void-runner/quay-coastal-rail.js": "fc353c285cdd73116de8e13bd59d109fe479494e18dec8b7464cdd8374f2f5d5",
     "void-runner/quay-freight-art.js": "42b067ea2192b482ec139e2c1b6cb3d36c2ebda1a81209469e89837009348673",
@@ -102594,7 +102600,7 @@
     "void-runner/vr-forest.js": "6f3d4e0566de2bf9b5a73021a5a97471e8a735e582ff38bf09fbb960a544bf2b",
     "void-runner/vr-kit.js": "f7552ee5e7823a36689ad2c7f3c86f9045e4664ca019c3a95becf6b6d50f69a9",
     "void-runner/vr-suite-room.js": "90da4f894d8a4e32bfceed70974fd899aee6bd237e401dc2bd72fed99425af22",
-    "void-runner/vr-suite.js": "1d4381c1a1dcdebd74a1c7fb6c11e404547b06369716d8341416155fd60f936d",
+    "void-runner/vr-suite.js": "131a27d5ae047549f39cf642e039738c2e775f2b9d0fb0d8974244006e0df362",
     "void-runner/vr-tropical.js": "093635e6848f8b2dea73bc2fb9031e4158ac613363d2e337f1b7a8610175055b",
     "void-runner/warflying-board.js": "38e3f8bd2f2619a8c847785517603ca24ba1a56a2950a65782b46aeb51ea0c5b",
     "void-runner/warflying-scan.js": "fdc27d22d70c12827d9deeac5ac751edb09699c81a99dd31cf3375d175654797",

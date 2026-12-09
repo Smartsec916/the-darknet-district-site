@@ -9,6 +9,7 @@ import math
 from pathlib import Path
 from functools import wraps
 from flask import Blueprint, jsonify, request, current_app, g
+from werkzeug.exceptions import HTTPException
 
 api = Blueprint('void_runner', __name__, url_prefix='/api/void-runner')
 ITEMS = {'wraith': 'Wraith Cannon', 'aegis': 'Aegis Shield', 'ghost': 'Ghost Drive', 'sentinel': 'Sentinel Drone', 'spectre': 'Spectre / 03'}
@@ -78,10 +79,25 @@ def api_error(error):
     return jsonify(error=error.message), error.status
 
 
+TRANSIENT_CODES = {429, 503, 504, 'UNAVAILABLE', 'DEADLINE_EXCEEDED', 'RESOURCE_EXHAUSTED'}
+
+
+def transient(error):
+    # A service this API depends on (the database, sign-in keys, the payment provider) could not be reached or asked the caller to wait.
+    # google.api_core errors carry the HTTP status in .code and firebase_admin errors carry the name; requests and Stripe connection errors are OSError or named for it.
+    return isinstance(error, (ConnectionError, TimeoutError)) or getattr(error, 'code', None) in TRANSIENT_CODES or type(error).__name__ in ('APIConnectionError', 'RetryError', 'TransportError', 'ConnectTimeout', 'ReadTimeout', 'Timeout')
+
+
 @api.errorhandler(Exception)
 def service_error(error):
+    # A request the server turns away on purpose (a body it cannot read or that is larger than the route allows, abort()) keeps its own status. It used to be reported as 503, which the game retries.
+    if isinstance(error, HTTPException):
+        return jsonify(error=error.description or error.name), error.code or 500
     current_app.logger.exception('VOID//RUNNER service request failed')
-    return jsonify(error='The account service is temporarily unavailable. Please try again.'), 503
+    if transient(error):
+        return jsonify(error='The account service is temporarily unavailable. Please try again.'), 503
+    # Anything else is a fault in this service, not an outage: say so with 500, so it is not mistaken for the host being asleep or suspended (which answers 503).
+    return jsonify(error='The account service ran into a problem. Please try again later.'), 500
 
 
 BODY_LIMITS = {'void_runner.voice_clip_upload': 900_000, 'void_runner.change_sound_project': 900_000, 'void_runner.cinematic_projects': 700_000}
