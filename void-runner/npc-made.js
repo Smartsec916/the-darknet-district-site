@@ -745,6 +745,14 @@
    }
    return released;
   }
+  // A disposed street has no more scheduler ticks. Its session owner may
+  // retry cleanup once the exact transit confirms a pre-scan claim is gone.
+  // Reserved evidence and uncertain settlements must remain recoverable.
+  function reconcileDisposedGateSources(){
+   if(!disposed||!ownedDriver)return 0;
+   try{ownedDriver.reconcileAbandonedClaim?.();}catch{}
+   return cleanupGateSources();
+  }
   // Explicit initial ownership admission only; never replace a ledger row or
   // infer a generation. The trusted caller still owns mount lifecycle.
   function registerGateSource(id,generation){
@@ -804,8 +812,8 @@
   function finishGateSettlement(handle){
    try{return ownedDriver&&gateSourcePolicy()===ownedDriver&&ownedDriver.finishSettlement(handle)===true;}catch{return false;}
   }
-  const self={tick,claimGateDeparture,registerGateSource,cleanupGateSources,beginGateSettlement,finishGateSettlement,gateSettlement:()=>ownedDriver?.settlement?.()||null,stats:()=>({here:[...HERE],people:[...people.values()].map(p=>({id:p.id,name:p.c.name,model:p.c.model,x:+p.node.position.x.toFixed(2),z:+p.node.position.z.toFixed(2),yaw:+(p.node.rotation.y||0).toFixed(2),mode:p.s.mode,clip:p.clip,device:p.c.device||null,props:p.props.map(m=>m.name),talk:!!wl()?.interactions?.includes(items.get(p.id)),look:p.node.metadata?.npcLook||null,enabled:p.node.isEnabled(),esc:p.esc?{key:p.esc.key,phase:p.esc.st.phase,ride:p.esc.st.ride||null,x:+p.esc.st.x.toFixed(2),z:+p.esc.st.z.toFixed(2),yaw:+(p.esc.st.yaw||0).toFixed(2)}:null}))}),
-   get people(){return people;},gateDepartureCandidate,retireSource,restoreSource,gateSourcePolicy,dispose(){disposed=true;clearRetiredSources();for(const id of [...people.keys()])leave(id);cleanupGateSources();if(root.VoidMadeNPCs&&root.VoidMadeNPCs.live===liveFn)root.VoidMadeNPCs.live=null;}};
+  const self={tick,claimGateDeparture,registerGateSource,cleanupGateSources,reconcileDisposedGateSources,beginGateSettlement,finishGateSettlement,gateSettlement:()=>ownedDriver?.settlement?.()||null,stats:()=>({here:[...HERE],people:[...people.values()].map(p=>({id:p.id,name:p.c.name,model:p.c.model,x:+p.node.position.x.toFixed(2),z:+p.node.position.z.toFixed(2),yaw:+(p.node.rotation.y||0).toFixed(2),mode:p.s.mode,clip:p.clip,device:p.c.device||null,props:p.props.map(m=>m.name),talk:!!wl()?.interactions?.includes(items.get(p.id)),look:p.node.metadata?.npcLook||null,enabled:p.node.isEnabled(),esc:p.esc?{key:p.esc.key,phase:p.esc.st.phase,ride:p.esc.st.ride||null,x:+p.esc.st.x.toFixed(2),z:+p.esc.st.z.toFixed(2),yaw:+(p.esc.st.yaw||0).toFixed(2)}:null}))}),
+   get people(){return people;},gateDepartureCandidate,retireSource,restoreSource,gateSourcePolicy,dispose(){disposed=true;clearRetiredSources();for(const id of [...people.keys()])leave(id);reconcileDisposedGateSources();if(root.VoidMadeNPCs&&root.VoidMadeNPCs.live===liveFn)root.VoidMadeNPCs.live=null;}};
   const liveFn=()=>self.stats();liveFn.visible=id=>people.get(id)?.node.isEnabled()===true;root.VoidMadeNPCs.live=liveFn;return self;}
  /* Name cards for the dialogue window (as mission-givers do for their speakers). */
  function nameCards(){const ch=root.VoidStoryContent?.characters;if(!ch)return;for(const [id,c] of Object.entries(chars()))if(!ch[id]||ch[id].made)ch[id]={id,name:c.name,role:'',portrait:'art/characters.png',cell:'0% 0%',faction:'independent',tags:['made'],biography:'',relationshipDefault:0,made:true};}

@@ -520,3 +520,38 @@ test('reserved source asset change or preemption during import prevents late des
   assert.equal(x.ledger.read('pilot',x.f.id),x.owner);assert.equal(d.destinationScopeCurrent(s),false);
  }
 });
+
+/* A session owner must be able to revisit the actual disposed scheduler cleanup
+ * without ticking an old district or dropping a scanner reservation. */
+function disposedSourceCleanupFixture(){
+ const x=ownedSourceFixture(),s=read('npc-made.js');
+ const body=part(s,'  function cleanupGateSources(){','  // Explicit initial ownership admission');
+ let disposed=false;
+ const cleanup=new Function('ownedDriver','initialGateSources','sourceLedger','mountedAccount','isDisposed',
+  'let disposed=false;'+body+'return ()=>{disposed=isDisposed();return reconcileDisposedGateSources();};')
+  (x.driver,new Map([[x.f.id,x.owner]]),x.ledger,'pilot',()=>disposed);
+ return {...x,cleanup,disposeScope:()=>{disposed=true;x.setScope(false);x.f.state.disposed=true;}};
+}
+test('disposed scheduler reaps a revoked pre-scan claim only after exact absence is confirmed',()=>{
+ const x=disposedSourceCleanupFixture();assert.equal(x.driver.claim(x.owner,x.q),x.token);
+ x.setTracked(false);assert.equal(x.cleanup(),0);assert.equal(x.ledger.read('pilot',x.f.id),x.owner);
+ x.setTracked(true);x.disposeScope();assert.equal(x.cleanup(),0);
+ x.setTracked(null);assert.equal(x.cleanup(),0);assert.equal(x.ledger.read('pilot',x.f.id),x.owner);
+ x.setTracked(false);assert.equal(x.cleanup(),1);assert.equal(x.ledger.read('pilot',x.f.id),null);
+ assert.equal(x.cleanup(),0);
+});
+test('disposed scheduler retains reserved evidence even if the original claim becomes untracked',()=>{
+ const x=disposedSourceCleanupFixture();assert.equal(x.driver.claim(x.owner,x.q),x.token);
+ assert.equal(x.driver.onActorSourceScanComplete(x.proof()),true);
+ x.disposeScope();x.setTracked(false);assert.equal(x.cleanup(),0);
+ assert.equal(x.ledger.read('pilot',x.f.id),x.owner);
+});
+test('disposed scheduler never releases a replacement owner and exposes cleanup for session retries',()=>{
+ const x=disposedSourceCleanupFixture();assert.equal(x.ledger.invalidate(x.owner),true);
+ const successor=x.ledger.register({...x.owner,leg:1,quarter:'port',identity:{},controller:{}});
+ assert.ok(successor);x.disposeScope();assert.equal(x.cleanup(),0);
+ assert.equal(x.ledger.read('pilot',x.f.id),successor);
+ const s=read('npc-made.js');
+ assert.ok(s.includes('registerGateSource,cleanupGateSources,reconcileDisposedGateSources,beginGateSettlement'));
+ assert.ok(s.includes('for(const id of [...people.keys()])leave(id);reconcileDisposedGateSources();'));
+});
