@@ -139,3 +139,62 @@ for(const [key,sceneId] of [['VoidMilked','milked'],['VoidCorporate','corporate'
   assert.deepEqual(g.calls.map(x=>x[0]),['base build','made start','base tick','base dispose']);
  });
 }
+
+/* Exercise the actual street sync and pre-registration allocation boundary.
+ * Stub scene assets, not the ledger or the production admission guard. */
+function gateSpawnFixture({shared=true,street=true,ready=true,readFails=false}={}){
+ const source=read('void-runner/npc-made.js'),a=source.indexOf('  function gateSpawnBlocked('),b=source.indexOf('  function arrive(');
+ const end=source.indexOf('n.metadata=',b),s=source.indexOf('  function sync(){'),e=source.indexOf('  function tick(dt)',s);
+ assert.ok(b>=0&&end>b&&s>=0&&e>s);
+ const guard=a>=0?source.slice(a,b):'';
+ const {createOwnershipLedger}=require('../void-runner/ncz-npc-ownership.js');
+ const ledger=createOwnershipLedger(),session={},user={uid:'pilot'},character={model:'monk-model'};
+ let currentSession=session,currentUser=user,onAllocate=()=>{};
+ const allocated=[],asked=[],people=new Map();
+ const env={
+  root:{},where:{scene:street?'street':'temple',quarter:'avenue'},sourceLedger:shared?(readFails?{read(){throw Error('ledger unavailable');}}:ledger):null,
+  mountedAccount:'pilot',mountedUser:user,mountedSession:session,
+  retirementScopeCurrent:()=>currentSession===session&&currentUser===user,
+  sessionNow:()=>currentSession,userNow:()=>currentUser,
+  A:{instance(){const n={enabled:true,disposed:false,setEnabled(v){this.enabled=v;},dispose(){this.disposed=true;}};allocated.push(n);onAllocate();return n;}},
+  parent:{},scenePlan:p=>p,cache:()=>null,retired:new Map(),clearRetiredSources:()=>{},wl:()=>null,
+  chars:()=>({monk:character}),camNow:()=>null,people,sourceSuppressed:()=>false,gatePinned:()=>false,
+  present:()=>true,atHome:()=>false,inView:()=>false,leave:id=>people.delete(id),
+  HERE:new Set(['street']),planOf:()=>({mode:'stay',area:'street',x:1,z:2}),areaOfPlan:p=>p.area,
+  away:new Set(),seenAt:()=>false,has:()=>ready,ask:m=>asked.push(m),items:new Map(),itemFor:()=>null,nameCards:()=>{}
+ };
+ const make=new Function('env','const {'+Object.keys(env).join(',')+'}=env;'+guard+source.slice(b,end)+'return n;}'+source.slice(s,e)+'return {sync,arriveProbe:arrive};');
+ const f=make(env);
+ return {...f,allocated,asked,ledger,session,user,owner:(ownerSession=session)=>ledger.register({account:'pilot',actor:'monk',session:ownerSession,generation:1,leg:1,quarter:'oldtown',identity:{},controller:{}}),
+  replaceSession:()=>{currentSession={};},onAllocate:fn=>{onAllocate=fn;}};
+}
+test('new street mount does not duplicate a retained NPC and admits it only after ledger release',()=>{
+ const f=gateSpawnFixture(),owner=f.owner();assert.ok(owner);
+ f.sync();assert.equal(f.allocated.length,0);assert.equal(f.ledger.read('pilot','monk'),owner);
+ assert.equal(f.ledger.invalidate(owner),true);
+ f.sync();assert.equal(f.allocated.length,1);
+});
+test('a retained owner from a previous session blocks model requests until exact cleanup',()=>{
+ const f=gateSpawnFixture({ready:false}),owner=f.owner({});assert.ok(owner);
+ f.sync();assert.deepEqual(f.asked,[]);
+ assert.equal(f.ledger.invalidate(owner),true);f.sync();assert.deepEqual(f.asked,['monk-model']);
+});
+test('ordinary non-travel street and interior spawns remain unchanged',()=>{
+ for(const options of [{shared:false},{street:false}]){
+  const f=gateSpawnFixture(options);assert.ok(f.owner());f.sync();assert.equal(f.allocated.length,1);
+ }
+});
+test('injected street ledger fails closed on invalid session, account or read error',()=>{
+ const a=gateSpawnFixture();a.replaceSession();a.sync();assert.equal(a.allocated.length,0);
+ const b=gateSpawnFixture();b.user.uid='other';b.sync();assert.equal(b.allocated.length,0);
+ const c=gateSpawnFixture({readFails:true});c.sync();assert.equal(c.allocated.length,0);
+});
+test('pre-registration allocation refuses an already owned actor even without a sync poll',()=>{
+ const f=gateSpawnFixture();assert.ok(f.owner());assert.equal(f.arriveProbe('monk',{model:'monk-model'},{}),null);
+ assert.equal(f.allocated.length,0);
+});
+test('ownership appearing during model instantiation disables and disposes the duplicate before registration',()=>{
+ const f=gateSpawnFixture();f.onAllocate(()=>assert.ok(f.owner()));f.sync();
+ assert.equal(f.allocated.length,1);assert.equal(f.allocated[0].enabled,false);assert.equal(f.allocated[0].disposed,true);
+ assert.ok(f.ledger.read('pilot','monk'));
+});

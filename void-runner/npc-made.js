@@ -299,7 +299,17 @@
   function itemFor(id,c){let it=items.get(id);if(!it){it={id:'made-'+id,action:ACTION,character:id,label:'TALK TO '+String(c.name||id).toUpperCase(),position:[0,1.6,0],range:2.2,talk:true};items.set(id,it);}it.label='TALK TO '+String(c.name||id).toUpperCase();return it;}
   function destroyMountedActor(p){try{p.anim?.dispose?.();}catch{}for(const x of p.props)try{x.dispose();}catch{}try{p.node.dispose();}catch{}}
   function leave(id){const p=people.get(id);if(!p)return;suspendReturn(p);people.delete(id);const L=wl(),it=items.get(id);if(L&&Array.isArray(L.interactions)&&it){const k=L.interactions.indexOf(it);if(k>=0)L.interactions.splice(k,1);}destroyMountedActor(p);cleanupGateSources();}
-  function arrive(id,c,P){P=scenePlan(P);const n=A.instance?.('crowd:'+c.model,parent);if(!n)return;n.metadata={...n.metadata,character:id,made:id,displayName:c.name};
+  // An injected shared street ledger owns admission across scene mounts.
+  // Do not recreate an actor whose exact owner or cleanup obligation lives
+  // elsewhere. Ordinary non-travel and interior schedulers are unchanged.
+  function gateSpawnBlocked(id){
+   if(!sourceLedger||where.scene!=='street')return false;
+   const current=()=>retirementScopeCurrent()&&typeof mountedAccount==='string'&&!!mountedAccount.trim()&&
+    mountedUser?.uid===mountedAccount&&!!mountedSession&&typeof mountedSession==='object';
+   try{return !current()||!!sourceLedger.read(mountedAccount,id)||!current();}catch{return true;}
+  }
+  function arrive(id,c,P){if(gateSpawnBlocked(id))return null;P=scenePlan(P);const n=A.instance?.('crowd:'+c.model,parent);if(!n)return;
+   if(gateSpawnBlocked(id)){try{n.setEnabled(false);}catch{}try{n.dispose();}catch{}return null;}n.metadata={...n.metadata,character:id,made:id,displayName:c.name};
    for(const m of n.getChildMeshes(false)){m.isPickable=false;if(m.material&&m.material.maxSimultaneousLights<8)m.material.maxSimultaneousLights=8;}
    // a follow / lead step: where it had got to (a reload), else where she stood when it started (P.from, live-content.js; fix 19 Nov 2026: she appeared at 0, 0)
    const resumed=resumeReturn(id,c,P),ok=q=>q&&Number.isFinite(q.x)&&Number.isFinite(q.z)?q:null,t=resumed?returnLocal(resumed):P&&(ok(P.entry)||(P.mode==='stay'?P:P.mode==='path'?P.points[0]:P.mode==='escort'?ok(P.resume)||ok(P.from)||ok(P.to):null))||{x:0,z:0};
@@ -710,7 +720,7 @@
    if(!present(id)||atHome(c))continue;const P=planOf(id,HERE),a=areaOfPlan(P);if(P&&P.indoors)away.add(id);   // inside a place (npc-escort-indoors.js)
     if(!a||!HERE.has(a)){const p=people.get(id);if(p&&inView(p.node,cam))p.going=true;else if(p)leave(id);continue;}
     if(people.has(id)&&people.get(id).c!==c){leave(id);}   // changed in a new version of the content: made again
-    if(!people.has(id)){const t=P&&(P.entry||(P.mode==='stay'?P:P.mode==='path'?P.points[0]:null));if(away.has(id)&&t&&seenAt(t.x,0,t.z,cam))continue;   // back from inside a place: never in front of the player
+    if(!people.has(id)){if(gateSpawnBlocked(id))continue;const t=P&&(P.entry||(P.mode==='stay'?P:P.mode==='path'?P.points[0]:null));if(away.has(id)&&t&&seenAt(t.x,0,t.z,cam))continue;   // back from inside a place: never in front of the player
      if(has(c.model)){away.delete(id);arrive(id,c,P);}else ask(c.model);}}
    if(L&&Array.isArray(L.interactions))for(const [id,p] of people){const it=itemFor(id,p.c),k=L.interactions.indexOf(it),want=p.node.isEnabled()&&!p.going&&!sourceSuppressed(id)&&!gatePinned(p);if(want&&k<0)L.interactions.push(it);else if(!want&&k>=0)L.interactions.splice(k,1);}
    nameCards();}
