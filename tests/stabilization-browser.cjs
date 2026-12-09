@@ -215,6 +215,10 @@ const channel=process.env.BROWSER_CHANNEL||'msedge',result={resources:[],vr:[],t
    assert(Date.now()<deadline,label+' timed out: '+JSON.stringify(s));await page.waitForTimeout(350);
   }
  }
+ // Recalculate the plans at the exact moment the scene makes the passenger's actor again (after the gate, or after a refused crossing). On a slow runner
+ // this happened by chance (plans are redone every half second and making a character can take longer): the actor has no escort state yet, and the
+ // invitation used to be cancelled there ("actual NPC seated after clearance timed out", Dec 2026). Forcing it makes every run cover that moment.
+ await page.evaluate(()=>{const A=VoidAssets,make=A.instance;globalThis.__taxiInstance=make;A.instance=function(name){const made=make.apply(this,arguments);if(name==='crowd:npc-casual-m')VoidLiveContent.replan();return made;};});
  for(const fail of [true,false]){
   const origin=await taxiSnapshot();assert.equal(origin.quarter,'oldtown');assert(origin.session&&Number.isSafeInteger(origin.leg),'invitation survived foot journey');
   // Stand beside the existing actor on the origin pavement before hailing.
@@ -270,6 +274,7 @@ const channel=process.env.BROWSER_CHANNEL||'msedge',result={resources:[],vr:[],t
   }
   await page.screenshot({path:path.join(out,'social-taxi-'+(fail?'recovery':'clearance')+'.png')});
  }
+ await page.evaluate(()=>{VoidAssets.instance=globalThis.__taxiInstance;delete globalThis.__taxiInstance;});
 
  await page.evaluate(()=>{VoidLiveContent.resetRun();VoidLiveContent.use(null,'shipped',0);VoidLiveContent.replan();});
 
