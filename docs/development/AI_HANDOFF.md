@@ -338,7 +338,23 @@ Read [NPC_CAPABILITY_AUDIT.md](NPC_CAPABILITY_AUDIT.md) before changing NPC/Miss
 
 Consult the [faction continuity reference](../void-runner/design-source/10-faction-homeworlds.md) before changing story, characters, worlds, commerce or progression. It records the owner’s decisions on Mission 014, the Nexus and future surface access.
 
-### 9 Dec 2026 (newest): THE REST OF EACH STATION IS DARK TOO (PR #804, OPEN, not merged: the owner has not said deploy)
+### 9 Dec 2026 (newest): THE STATION BAR HAS BOOTHS, LIKE THE OWNER'S PICTURE (PR pending, OPEN, not merged: the owner has not said deploy)
+
+The owner sent a top-down picture of the station interior with booths along the bar's windows, then said: "now rebuild the bar with booths like my picture".
+
+- **What changed** (`void-runner/meridian-interior.js`, used by all seven walk-in stations): the three free-standing tables with chairs and the two window sofas are replaced by **five lounge booths**: three along the observation window and two along the aft window. Each is a U of benches (a back bench in two pieces, one bench down each side) round a longer table with its lamp, with a low gunmetal divider between neighbours and at the free ends of the aft row.
+- **Where it is defined:** `furniture.booths` is the plan (id, centre, which way it opens, width, depth). Its benches are entries in `furniture.sofas` (now with `normal` and `booth`), its tables are in `furniture.tables` (now with `yaw`, `length`, `booth`), so `station-kit.js` (models, lamps) and `meridian-art.js` (floor glow, contact shadows, the no-kit fallback) follow the plan. The sizes (`W`, `SIDE`, `TABLE`, `DIV`) and the five `booth(...)` calls are ordinary defaults, not rules.
+- **Visitors:** each booth has two seat points (`booth-…-a`, `booth-…-b`), ten in all, the same number of lounge seats as before, so the bar stools are used as often as they were. The three standing spots at the observation window are gone (the booths are there now); the two aft-window spots moved to the bar's side of the hall. Old ids `seat-…`, `sofa-…`, `window-hall-…` no longer exist; nothing else referred to them and they are not saved.
+- **Moved to make room:** the two hall armchairs (now against the entry wall, beside the vending machine) and one drum (now with the other cargo at the bar end of the aft window).
+- **Checked** with screenshots of Meridian's bar from eight spots and the Vigil's from the same (Chromium, software renderer, Medium). Not checked on a real GPU or on High. People sitting in the booths were not checked visually (the software renderer shows visitors in a rest pose); the routes to every seat are covered by a test.
+- **Tests:** new `tests/station-booths.test.cjs` (five booths on every station, benches on three sides, table and lamp, every seat and spot reachable, nothing parked inside a booth). `tests/mission-system.test.cjs` now describes the booths.
+- **Restrictions changed:** `tests/mission-system.test.cjs` used to require a clear straight line down the middle of the station all the way to the aft window (`z<=61`). An aft booth now stands there, as in the owner's picture, so the check ends at the booths (`z<=57`). Source of the old check: unknown (it described the previous layout). The new booths test still requires the middle of the hall to be clear.
+- `BUILD` is `2026-12-09-station-bar-booths`; inventory regenerated.
+
+### 9 Dec 2026: THE REST OF EACH STATION IS DARK TOO (PR #804, MERGED `9ec19bd` on the owner's "yes, deploy it"; Deploy site run 2275, stamped Alpha 1.487)
+
+PR #803 before it is live as Alpha 1.484 (Deploy site run 2272).
+
 
 The owner, after the landing bays (#803): "now make the rest of each station dark too".
 

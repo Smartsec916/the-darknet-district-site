@@ -134,10 +134,14 @@ test('Meridian follows the owner’s reference: hangar, door, narrow corridor, l
  assert.ok(quarters[0]<0&&quarters[2]>R.corridor.z0&&quarters[2]<R.store.z0,'living area off the left of the corridor, before the store');
  assert.ok(shop[0]<0&&shop[2]>quarters[2]&&shop[2]<R.hall.z0,'the store off the corridor, between the living area and the bar');
  assert.ok(bar[0]<0&&bar[2]>R.hall.z0,'the bar at the far end, on the left');
- assert.ok(room.furniture.tables.every(t=>t.x>0&&t.z>R.hall.z0)&&room.furniture.sofas.every(s=>s.x>0),'seating across from the bar');
+ // The owner's picture (9 Dec 2026): five lounge booths, three under the observation window and two under the aft window.
+ const booths=room.furniture.booths;assert.equal(booths.length,5);
+ assert.ok(booths.every(b=>b.x>bar[0]+5&&b.z>R.hall.z0)&&booths.filter(b=>b.opens==='-x').length===3&&booths.filter(b=>b.opens==='-z').length===2,'booths across from the bar, under the windows');
+ assert.ok(room.furniture.tables.length===5&&room.furniture.tables.every(t=>booths.some(b=>b.id===t.booth)),'each booth has its table');
  assert.ok(find('observation-glass')[0]>0&&find('aft-window')[2]>=R.hall.z1,'windows along the seating side and the end of the hall');
  assert.ok(room.furniture.pods.length>=8&&!room.furniture.bunks.length,'sleeping pods, not beds');
- door.open=true;for(let z=5;z<=61;z+=1)assert.equal(Explorer.blocked(0,z,room),false,'route blocked at z='+z);
+ // Straight down the middle from the hangar door to the aft booths (which now stand under the aft window).
+ door.open=true;for(let z=5;z<=57;z+=1)assert.equal(Explorer.blocked(0,z,room),false,'route blocked at z='+z);
  assert.equal(Explorer.select({x:-7.4,z:51,yaw:-Math.PI/2},room)?.id,'nyx');
 });
 
