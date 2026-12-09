@@ -1,5 +1,6 @@
 import copy
 import io
+import json
 import os
 import unittest
 import wave
@@ -75,3 +76,24 @@ class SoundTests(unittest.TestCase):
         self.assertEqual(self.client.get(PUBLIC).json['version'], 0)
         content['mix']['master'] = 3
         self.assertEqual(self.client.post(url, headers=self.header, json={'content': content}).status_code, 422)
+
+    def test_recordings_and_projects_above_the_general_body_cap_are_accepted(self):
+        # Every other route stops at 256 KB. A recording may be 20 MiB and a sound project 850 KB.
+        buffer = io.BytesIO()
+        with wave.open(buffer, 'wb') as wav:
+            wav.setparams((1, 2, 22050, 0, 'NONE', 'not compressed'))
+            wav.writeframes(bytes(450000))
+        binary = buffer.getvalue()
+        self.assertGreater(len(binary), studio.CHUNK)
+        response = self.client.post(PRIVATE + '/upload', data=binary, headers=self.header, content_type='audio/wav')
+        self.assertEqual(response.status_code, 200, response.json)
+        self.assertEqual(self.client.get(PRIVATE + '/media/' + response.json['src'], headers=self.header).data, binary)
+        content = copy.deepcopy(studio.EMPTY)
+        packaged = sorted(studio.packaged_recordings())[0]
+        content['assets'] = [dict(id='a%d' % i, src=packaged, name='Record', category='Music', tags=['t' * 30] * 18, volume=1, start=0, end=0, loop=False, fadeIn=0, fadeOut=0, rate=1, pitch=0) for i in range(600)]
+        body = json.dumps({'content': content}, separators=(',', ':'))
+        self.assertTrue(256000 < len(body) < 850000)
+        result = self.client.post(PRIVATE + '/validate', headers=self.header, data=body, content_type='application/json')
+        self.assertEqual(result.status_code, 200, result.json)
+        self.assertEqual(self.client.post(PRIVATE + '/validate', headers=self.header, data=b' ' * 950000, content_type='application/json').status_code, 413)
+        self.assertEqual(self.client.post(PRIVATE + '/upload', headers=self.header, data=b'', content_type='audio/wav', content_length=studio.MAX + 1).status_code, 413)
