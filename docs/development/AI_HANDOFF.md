@@ -338,7 +338,7 @@ Read [NPC_CAPABILITY_AUDIT.md](NPC_CAPABILITY_AUDIT.md) before changing NPC/Miss
 
 Consult the [faction continuity reference](../void-runner/design-source/10-faction-homeworlds.md) before changing story, characters, worlds, commerce or progression. It records the owner’s decisions on Mission 014, the Nexus and future surface access.
 
-### 9 Dec 2026 (newest): A TAXI PASSENGER IS NO LONGER SENT HOME AT THE DISTRICT GATE (PR #800, OPEN, not merged: the owner has not said deploy)
+### 9 Dec 2026 (newest): A TAXI PASSENGER IS NO LONGER SENT HOME AT THE DISTRICT GATE (PR #800, MERGED AND LIVE 9 Dec 2026 on the owner's "yes, watch it and then deploy"; Alpha 1.476 per the Pages build log, Deploy site run 2264)
 
 The owner: "then fix the taxi escort smoke test failure" (the intermittent CI failure "actual NPC seated after clearance timed out" recorded in the #797 entry below). It was a real game fault that a slow or busy computer can hit, not a test fault.
 
