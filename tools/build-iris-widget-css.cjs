@@ -58,6 +58,8 @@ function build() {
     '',
     `/* style.css keeps the immersive pages from scrolling sideways, but not every page loads it (leaks.html does not): there the page was wider than a phone screen and the fixed button ended up beyond the visible edge. The same rule as style.css (on the root too, which phones need), so nothing changes where it is already applied. */\nhtml.iris-widget-html,\nbody.iris-widget-page[data-hud="immersive"] {\n  max-width: 100%;\n  overflow-x: hidden;\n}`,
     '',
+    `/* The rule above on the root changes what style.css's own body rules mean. With nothing on the root, the body's "overflow-x: hidden" is handed to the browser window and the window scrolls the page. With it on the root too, the body keeps its own: style.css pins the body to the height of the screen (height: 100%), so the body became a screen-high box that scrolled its content inside the page. The page then scrolled twice: the wheel moved the box first, then the window carried the whole box away and left blank space as tall as the content, and the HUD tapes (which follow the window) did not move with the first scroll. Letting the body grow with its content leaves it nothing to scroll, and the window scrolls the page as it does on the homepage. Nothing on any page moves (checked element by element, 9 Dec 2026). */\nbody.iris-widget-page[data-hud="immersive"] {\n  height: auto;\n  min-height: 100%;\n}`,
+    '',
   ].join('\n');
 
   return body.replace(/body\.site-home/g, 'body.iris-widget-page').replace(/var\(--tdd-pink\)/g, 'var(--tdd-pink, #ff3366)');
