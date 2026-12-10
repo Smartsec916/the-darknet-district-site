@@ -2,7 +2,7 @@
 const test=require('node:test'),assert=require('node:assert/strict');
 const source=require('node:fs').readFileSync(require.resolve('../void-runner/ncz-gates.js'),'utf8');
 
-function fixture(source,{withHologram=true,cleanupFault='',duringCleanup=()=>{},quarter='oldtown',trackedNode=null,holoOutcome=undefined}={}){
+function fixture(source,{withHologram=true,cleanupFault='',duringCleanup=()=>{},quarter='oldtown',trackedNode=null,holoOutcome=undefined,staticScene=null,staticNodes=null,staticLights=null,staticOwn=null}={}){
  const a=source.indexOf(' function mountedActorPosition(p){'),b=source.indexOf(' function build({',a),i=source.indexOf('// ---- the doors\' controller ----'),j=source.indexOf('\n }\n root.VoidGates',i);
  assert.ok(a>=0&&b>a&&i>=0&&j>i);
  const node={position:{x:1,z:2},isEnabled:()=>true};
@@ -11,7 +11,7 @@ function fixture(source,{withHologram=true,cleanupFault='',duringCleanup=()=>{},
  const scanners=new Map([['lane',{on:false}]]);let reads=0,cleanups=0,holoCleanups=0,holoTicks=0;
  const holo=withHologram?{dispose(){holoCleanups++;duringCleanup();if(cleanupFault==='hologram')throw Error('hologram cleanup');},tick(){holoTicks++;}}:null;
  if(holo&&holoOutcome!==undefined)holo.cleanupSucceeded=()=>holoOutcome;
- const deps={holo,root:{},doorEnv:{solidOf:()=>{reads++;return solid;},traffic:()=>{reads++;return {walker:null,riding:false};},closed:()=>{reads++;return !solid.open;},doorOpened:()=>{}},initialSecured:true,doorList:[door],actorPeople:()=>{reads++;return people;},scanners,statusLights:[],quarter,Q:{valid:()=>true,laneAt:()=>({key:'lane'}),gatesOf:()=>[]},guards:[],lights:[{dispose(){cleanups++;if(cleanupFault==='light')throw Error('light cleanup');}},{dispose(){if(cleanupFault)cleanups++;}}],nodes:[...(cleanupFault==='node'?[{dispose(){throw Error('node cleanup');}}]:[]),...(trackedNode?[trackedNode]:[])],own:cleanupFault?[{dispose(){cleanups++;}}]:[]};
+ const deps={holo,scene:staticScene||{},root:{},doorEnv:{solidOf:()=>{reads++;return solid;},traffic:()=>{reads++;return {walker:null,riding:false};},closed:()=>{reads++;return !solid.open;},doorOpened:()=>{}},initialSecured:true,doorList:[door],actorPeople:()=>{reads++;return people;},scanners,statusLights:[],quarter,Q:{valid:()=>true,laneAt:()=>({key:'lane'}),gatesOf:()=>[]},guards:[],lights:staticLights||[{dispose(){cleanups++;if(cleanupFault==='light')throw Error('light cleanup');}},{dispose(){if(cleanupFault)cleanups++;}}],nodes:staticNodes||[...(cleanupFault==='node'?[{dispose(){throw Error('node cleanup');}}]:[]),...(trackedNode?[trackedNode]:[])],own:staticOwn||(cleanupFault?[{dispose(){cleanups++;}}]:[])};
  const g=new Function(...Object.keys(deps),'let disposed=false;\n'+source.slice(a,b)+'\n'+source.slice(i,j))(...Object.values(deps));
  return {g,node,door,scanners,reads:()=>reads,cleanups:()=>cleanups,holo,holoCleanups:()=>holoCleanups,holoTicks:()=>holoTicks};
 }
@@ -136,4 +136,47 @@ test('actual hologram refuses verification when scene registry evidence is unava
  const {scene,h}=hologramFixture({quarter:'district'});
  h.dispose();assert.equal(h.cleanupSucceeded(),true);assert.equal(h.cleanupVerified(),true);
  delete scene.textures;assert.equal(h.cleanupVerified(),false);
+});
+
+// Static gate resource evidence must remain independent from disposal callbacks.
+function staticResourceFixture({retainChild=false,unregistered=false,missing=false,brokenDescendants=false,duringCleanup=()=>{}}={}){
+ const scene={meshes:[],transformNodes:[],lights:[],materials:[],textures:[]};
+ const remove=(kind,obj)=>{const i=scene[kind].indexOf(obj);if(i>=0)scene[kind].splice(i,1);};
+ function resource(kind,name){
+  const obj={name,calls:0,dispose(){this.calls++;remove(kind,this);}};
+  scene[kind].push(obj);return obj;
+ }
+ const child=resource('meshes','gate-child'),root=resource('transformNodes','gate-root');
+ const light=resource('lights','gate-light'),mat=resource('materials','gate-material'),tex=resource('textures','gate-texture');
+ const shared=resource('materials','gate-material'); // same name, not gate-owned
+ root.getDescendants=()=>{if(brokenDescendants)throw Error('descendants unavailable');return [child];};
+ const rootDispose=root.dispose.bind(root);root.dispose=()=>{rootDispose();if(!retainChild)child.dispose();};
+ if(unregistered)remove('meshes',child);
+ if(missing)delete scene.textures;
+ const f=fixture(source,{staticScene:scene,staticNodes:[root],staticLights:[light],staticOwn:missing?[mat]:[mat,tex],duringCleanup});
+ return {...f,scene,root,child,light,mat,tex,shared,remove};
+}
+test('static gate evidence verifies exact owned roots, descendants, lights, materials and textures',()=>{
+ let g;const f=staticResourceFixture({duringCleanup:()=>assert.equal(g.staticCleanupVerified(),false)});g=f.g;
+ assert.equal(g.staticCleanupVerified(),false);g.dispose();
+ assert.equal(g.cleanupSucceeded(),true);assert.equal(g.staticCleanupVerified(),true);
+ assert.deepEqual(f.scene.materials,[f.shared]);assert.equal(f.shared.calls,0);
+ g.dispose();assert.equal(f.root.calls,1);assert.equal(f.child.calls,1);assert.equal(f.tex.calls,1);
+});
+test('static gate evidence denies a silently retained descendant despite successful callbacks',()=>{
+ const f=staticResourceFixture({retainChild:true});f.g.dispose();
+ assert.equal(f.g.cleanupSucceeded(),true);assert.equal(f.g.staticCleanupVerified(),false);
+ f.remove('meshes',f.child);assert.equal(f.g.staticCleanupVerified(),true);
+});
+test('static gate evidence requires registries at capture and verification',()=>{
+ const missing=staticResourceFixture({missing:true});missing.g.dispose();
+ assert.equal(missing.g.staticCleanupVerified(),false);
+ const f=staticResourceFixture();f.g.dispose();delete f.scene.textures;
+ assert.equal(f.g.staticCleanupVerified(),false);
+});
+test('static gate evidence fails closed for an unregistered resource or unavailable descendant list',()=>{
+ for(const opts of [{unregistered:true},{brokenDescendants:true}]){
+  const f=staticResourceFixture(opts);f.g.dispose();
+  assert.equal(f.g.cleanupSucceeded(),true);assert.equal(f.g.staticCleanupVerified(),false);
+ }
 });
