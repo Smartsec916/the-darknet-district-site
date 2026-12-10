@@ -970,6 +970,55 @@
    "as": "recline",
    "loop": "exact",
    "note": "The female companion clips as the game already ships them on the female companion figure (vr-companion-f), for Luna's Meshy model (21 Nov 2026), retargeted locally in Blender like Kai's and Zane's."
+  },
+  "fx-idle": {
+   "file": "fixer-01.glb",
+   "source": "crowd",
+   "action": "idle",
+   "as": "idle",
+   "loop": "exact",
+   "note": "The clip as the game already ships it on a crowd look (fixer-01.glb), for the robot guard (10 Dec 2026), built in a cloud session without the mocap folders."
+  },
+  "fx-talk": {
+   "file": "fixer-01.glb",
+   "source": "crowd",
+   "action": "talk",
+   "as": "talk",
+   "loop": "exact",
+   "note": "The clip as the game already ships it on a crowd look (fixer-01.glb), for the robot guard (10 Dec 2026), built in a cloud session without the mocap folders."
+  },
+  "fx-watch": {
+   "file": "fixer-01.glb",
+   "source": "crowd",
+   "action": "watch",
+   "as": "watch",
+   "loop": "exact",
+   "note": "The clip as the game already ships it on a crowd look (fixer-01.glb), for the robot guard (10 Dec 2026), built in a cloud session without the mocap folders."
+  },
+  "fx-look": {
+   "file": "fixer-01.glb",
+   "source": "crowd",
+   "action": "look",
+   "as": "look",
+   "loop": "exact",
+   "note": "The clip as the game already ships it on a crowd look (fixer-01.glb), for the robot guard (10 Dec 2026), built in a cloud session without the mocap folders."
+  },
+  "fx-interact": {
+   "file": "fixer-01.glb",
+   "source": "crowd",
+   "action": "interact",
+   "as": "interact",
+   "loop": "exact",
+   "note": "The clip as the game already ships it on a crowd look (fixer-01.glb), for the robot guard (10 Dec 2026), built in a cloud session without the mocap folders."
+  },
+  "hr-run": {
+   "file": "humanoid-run.glb",
+   "source": "crowd",
+   "action": "run",
+   "as": "run",
+   "loop": "exact",
+   "note": "The shared running clip (void-runner/assets/animations/humanoid-run.glb, anim-library.js meshy-run), copied into the --crowd folder for the build; for the robot guard (10 Dec 2026).",
+   "restFromSource": true
   }
  },
  "fps": 15

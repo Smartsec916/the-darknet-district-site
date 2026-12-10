@@ -338,7 +338,21 @@ Read [NPC_CAPABILITY_AUDIT.md](NPC_CAPABILITY_AUDIT.md) before changing NPC/Miss
 
 Consult the [faction continuity reference](../void-runner/design-source/10-faction-homeworlds.md) before changing story, characters, worlds, commerce or progression. It records the owner’s decisions on Mission 014, the Nexus and future surface access.
 
-### 10 Dec 2026 (newest): THE UNDERGROUND TEA ROOM HAS A SIDE ROOM, AND MISSION 004'S MEETING IS IN IT (PR #807, OPEN, same pull request as the two fixes below; not merged: the owner has not said deploy)
+### 10 Dec 2026 (newest): EVERY SECURITY ROBOT WEARS THE OWNER'S ROBOT GUARD MODEL, AND IT IS THE DEFAULT ROBOT (branch `claude/gracious-franklin-xcdzd6`)
+
+The owner supplied a robot guard model (Tripo, Mixamo skeleton) and asked for it on every generic security robot, as the default for future robots, and selectable in the NPC Editor. Full notes: [`ROBOTS.md`](ROBOTS.md).
+
+- **Where:** Corporate District (3 to 6 by quality), the Function Gate (2), High Quay City freight customs (6), the High Quay warehouse area (14), the freight sea span (4) and the return causeway's west customs (4). All come from `VoidCorporateActors.buildRobot`, so one change covered them. 35 robots on High.
+- **How:** `VoidCrowd.robots` (`crowd.js`) is the registry and names the standard robot; `buildRobot` puts the model on over the old box robot, which stays as the fallback while the model loads. Posts, patrols, the challenge, detection and collisions are the old code, untouched. Distance control: frozen past 70 m, every third frame past 28 m.
+- **The file:** `void-runner/assets/models/crowd/npc-robot-guard.glb` (3.2 MB, 2 m tall, 26 clips) is on the Cloudflare asset store and in `asset-manifest.json`; it is not in git. An earlier upload of the same model without floor poses (`sha256/ab115f13…`) is an unused object on the store.
+- **NPC Editor:** a Robots group and a "Use the standard robot" button in the model picker.
+- **Left alone on purpose:** the Nexus homeworld's pale service robots, PLUG & PLAY's kitchen arms, drones, cameras, human guards (private gates, Mission 006, the Mission Editor's armed figures), Iris and named characters. The rail-station robot posts are still off (owner, 7 Dec).
+- **A fix found on the way:** the model is bound with its arms straight out, and clips cross-fade from the current pose, so a robot appeared lowering its arms. `buildRobot` now sets the first idle frame before any clip starts.
+- **Checked in the game** (local build, High): Corporate District (posted robots, a patrol walking, the challenge), the Function Gate, High Quay City, the warehouse area and the return causeway; the NPC Editor picker and preview; no errors. **NOT checked:** a real graphics card or the ROG Ally (the sandbox renders in software), a two-player session (no multiplayer code changed), and the freight sea span in a browser (same code path as the others).
+- **Restrictions:** none added. The standard robot is a default: `buildRobot({look})` and the NPC Editor accept any registered model.
+- **For the owner to decide:** whether the robots should carry a rifle (the model has none; the box robot held one low).
+
+### 10 Dec 2026: THE UNDERGROUND TEA ROOM HAS A SIDE ROOM, AND MISSION 004'S MEETING IS IN IT (PR #807, OPEN, same pull request as the two fixes below; not merged: the owner has not said deploy)
 
 The owner sent back the neon map of the tea room with an extra room drawn on its east side (a tatami platform with two low tables) and wrote: "Make the tea room a little bigger, and have the mission meeting be on the added side".
 
