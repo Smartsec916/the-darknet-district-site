@@ -46,8 +46,8 @@ void main(){
  col=(col*scan*flick*power+tintB*sweep*.55)*alpha*opacity;
  gl_FragColor=vec4(col,alpha*opacity);}`;
  function build({B,scene,parent,quality,quarter}){
-  const own=[],nodes=[],list=[];let clock=0,disposed=false;
-  if(!B||!scene)return {tick(){},list,dispose(){}};
+  const own=[],nodes=[],list=[];let clock=0,disposed=false,cleanupOutcome=null;
+  if(!B||!scene)return {tick(){},list,dispose(){},cleanupSucceeded:()=>false,cleanupVerified:()=>false};
   if(!B.Effect.ShadersStore.gateHoloVertexShader){B.Effect.ShadersStore.gateHoloVertexShader=VERT;B.Effect.ShadersStore.gateHoloFragmentShader=FRAG;}
   const C=hex=>B.Color3.FromHexString(hex);
   for(const h of HOLOGRAMS){if(!h.enabled||!h.quarters.includes(quarter))continue;const p=plan(h),S=h.sheet;
@@ -72,8 +72,23 @@ void main(){
    plane.isPickable=false;plane.receiveShadows=false;plane.alwaysSelectAsActiveMesh=true;plane.metadata={hologram:h.id};nodes.push(plane);
    const phase=Math.random()*S.frames/S.fps;
    list.push({id:h.id,plane,mat,ring:ringM,plan:p,tick(){mat.setFloat('time',clock+phase);mat.setFloat('ready',ready);ringM.emissiveColor=C(h.tint.low).scale(.75+.25*Math.sin(clock*2.2));}});}
+  // The controller retains the exact owned references until it is released.
+  // Callback completion and removal from the scene registries are separate
+  // evidence; neither alone proves that the entire checkpoint was disposed.
+  function cleanupVerified(){
+   if(cleanupOutcome===null)return false;
+   try{
+    const registries=[scene.meshes,scene.transformNodes,scene.materials,scene.textures];
+    return registries.every(Array.isArray)&&[...nodes,...own].every(resource=>registries.every(items=>!items.includes(resource)));
+   }catch{return false;}
+  }
   return {list,tick(dt){if(disposed)return;clock+=dt||0;for(const h of list)h.tick();},
-   dispose(){if(disposed)return;disposed=true;for(const m of nodes)try{m.dispose(false,false);}catch{}for(const o of own)try{o.dispose();}catch{}own.length=0;list.length=0;}};}
+   cleanupSucceeded:()=>cleanupOutcome===true,cleanupVerified,
+   dispose(){if(disposed)return;disposed=true;let failed=false;
+    for(const m of nodes)try{m.dispose(false,false);}catch{failed=true;}
+    for(const o of own)try{o.dispose();}catch{failed=true;}
+    list.length=0;cleanupOutcome=!failed;
+   }};}
  const api={HOLOGRAMS,holograms,plan,build};
  if(typeof module!=='undefined'&&module.exports)module.exports=api;
  root.VoidGateHologram=api;

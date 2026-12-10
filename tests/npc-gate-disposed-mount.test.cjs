@@ -2,7 +2,7 @@
 const test=require('node:test'),assert=require('node:assert/strict');
 const source=require('node:fs').readFileSync(require.resolve('../void-runner/ncz-gates.js'),'utf8');
 
-function fixture(source,{withHologram=true,cleanupFault='',duringCleanup=()=>{},quarter='oldtown',trackedNode=null}={}){
+function fixture(source,{withHologram=true,cleanupFault='',duringCleanup=()=>{},quarter='oldtown',trackedNode=null,holoOutcome=undefined}={}){
  const a=source.indexOf(' function mountedActorPosition(p){'),b=source.indexOf(' function build({',a),i=source.indexOf('// ---- the doors\' controller ----'),j=source.indexOf('\n }\n root.VoidGates',i);
  assert.ok(a>=0&&b>a&&i>=0&&j>i);
  const node={position:{x:1,z:2},isEnabled:()=>true};
@@ -10,6 +10,7 @@ function fixture(source,{withHologram=true,cleanupFault='',duringCleanup=()=>{},
  const door={id:'shared',can:true,foot:true,open:0,kick:0,hold:false,retreat:0,parts:[],x:1,z:2,axis:'x',half:1};
  const scanners=new Map([['lane',{on:false}]]);let reads=0,cleanups=0,holoCleanups=0,holoTicks=0;
  const holo=withHologram?{dispose(){holoCleanups++;duringCleanup();if(cleanupFault==='hologram')throw Error('hologram cleanup');},tick(){holoTicks++;}}:null;
+ if(holo&&holoOutcome!==undefined)holo.cleanupSucceeded=()=>holoOutcome;
  const deps={holo,root:{},doorEnv:{solidOf:()=>{reads++;return solid;},traffic:()=>{reads++;return {walker:null,riding:false};},closed:()=>{reads++;return !solid.open;},doorOpened:()=>{}},initialSecured:true,doorList:[door],actorPeople:()=>{reads++;return people;},scanners,statusLights:[],quarter,Q:{valid:()=>true,laneAt:()=>({key:'lane'}),gatesOf:()=>[]},guards:[],lights:[{dispose(){cleanups++;if(cleanupFault==='light')throw Error('light cleanup');}},{dispose(){if(cleanupFault)cleanups++;}}],nodes:[...(cleanupFault==='node'?[{dispose(){throw Error('node cleanup');}}]:[]),...(trackedNode?[trackedNode]:[])],own:cleanupFault?[{dispose(){cleanups++;}}]:[]};
  const g=new Function(...Object.keys(deps),'let disposed=false;\n'+source.slice(a,b)+'\n'+source.slice(i,j))(...Object.values(deps));
  return {g,node,door,scanners,reads:()=>reads,cleanups:()=>cleanups,holo,holoCleanups:()=>holoCleanups,holoTicks:()=>holoTicks};
@@ -87,4 +88,52 @@ for(const scenario of ['retained','throw','removed'])test('mounted gate callback
  assert.equal(sceneCleanups,1);assert.equal(verifications,1);assert.equal(releases,success?1:0);
  assert.equal(remaining.has(trackedNode),!success);assert.equal(g.doors.release('shared'),false);
  if(!success){assert.equal(mount.open(scope),null);assert.equal(builds,1);}
+});
+
+test('mounted gate reports nested hologram callback failure while finishing other cleanup',()=>{
+ const f=fixture(source,{holoOutcome:false});
+ f.g.dispose();assert.equal(f.g.cleanupSucceeded(),false);
+ assert.equal(f.cleanups(),1);assert.equal(f.holoCleanups(),1);
+ f.g.dispose();assert.equal(f.cleanups(),1);
+});
+
+// Exercise the actual hologram builder against identity-tracked scene registries.
+// These are simulated Babylon resources, not an assertion of GPU disposal.
+function hologramFixture({fault='',quarter='oldtown'}={}){
+ const scene={meshes:[],transformNodes:[],materials:[],textures:[]},all=[];
+ const color={scale(){return this;}};
+ function resource(name,kind){
+  const list=scene[kind],obj={name,position:{set(){}},calls:0,setTexture(){},setFloat(){},setColor3(){},
+   dispose(){this.calls++;if(name==='holo-ring'&&kind==='materials'){
+    if(fault==='throw')throw Error('hologram material cleanup');
+    if(fault==='retain')return;
+   }const i=list.indexOf(this);if(i>=0)list.splice(i,1);}};
+  all.push(obj);list.push(obj);return obj;
+ }
+ const ctor=kind=>function(name){return resource(name,kind);};
+ const B={Effect:{ShadersStore:{}},Color3:{FromHexString:()=>color},
+  TransformNode:ctor('transformNodes'),StandardMaterial:ctor('materials'),ShaderMaterial:ctor('materials'),
+  Texture:ctor('textures'),Mesh:{NO_CAP:0,BILLBOARDMODE_Y:2},Constants:{ALPHA_ADD:1,ALPHA_ONEONE:2},
+  MeshBuilder:{CreateCylinder:ctor('meshes'),CreateTorus:ctor('meshes'),CreatePlane:ctor('meshes')}};
+ const h=require('../void-runner/gate-hologram.js').build({B,scene,parent:{},quality:'medium',quarter});
+ return {scene,all,h};
+}
+test('actual hologram verifies exact scene resource removal, not similarly named replacements',()=>{
+ const {scene,all,h}=hologramFixture();
+ assert.equal(all.length,10);assert.equal(h.cleanupSucceeded(),false);assert.equal(h.cleanupVerified(),false);
+ const unrelated={name:'holo-ring'};scene.materials.push(unrelated);
+ h.dispose();assert.equal(h.cleanupSucceeded(),true);assert.equal(h.cleanupVerified(),true);
+ assert.deepEqual(scene.materials,[unrelated]);assert.ok(all.every(o=>o.calls===1));
+ h.dispose();assert.ok(all.every(o=>o.calls===1));
+});
+for(const fault of ['retain','throw'])test('actual hologram distinguishes callback completion from scene removal: '+fault,()=>{
+ const {scene,all,h}=hologramFixture({fault});
+ h.dispose();assert.equal(h.cleanupSucceeded(),fault==='retain');assert.equal(h.cleanupVerified(),false);
+ assert.ok(all.every(o=>o.calls===1));assert.equal(scene.materials.length,1);assert.equal(h.list.length,0);
+ scene.materials.length=0;assert.equal(h.cleanupVerified(),true);
+});
+test('actual hologram refuses verification when scene registry evidence is unavailable',()=>{
+ const {scene,h}=hologramFixture({quarter:'district'});
+ h.dispose();assert.equal(h.cleanupSucceeded(),true);assert.equal(h.cleanupVerified(),true);
+ delete scene.textures;assert.equal(h.cleanupVerified(),false);
 });

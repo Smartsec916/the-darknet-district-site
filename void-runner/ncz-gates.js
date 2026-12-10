@@ -381,7 +381,7 @@
    dispose(){if(disposed)return;disposed=true;
     let failed=false,hasError=false,firstError;
     const attempt=(fn,propagate=false)=>{try{fn();}catch(error){failed=true;if(propagate&&!hasError){hasError=true;firstError=error;}}};
-    attempt(()=>holo?.dispose(),true);
+    attempt(()=>{holo?.dispose();if(typeof holo?.cleanupSucceeded==='function'&&holo.cleanupSucceeded()!==true)failed=true;},true);
     for(const p of guards){attempt(()=>p.anim?.dispose?.());attempt(()=>p.robot?.dispose?p.robot.dispose():p.node?.dispose?.());}
     for(const l of lights)attempt(()=>l.dispose(),true);
     for(const n of nodes)attempt(()=>n.dispose(false,false));
