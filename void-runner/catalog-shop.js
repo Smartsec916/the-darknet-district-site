@@ -10,7 +10,10 @@
   dialog.style.cssText='background:#0a151bcc;color:#d1eeea;border:1px solid #548c98;width:min(540px,90vw);max-height:78vh;overflow:auto;padding:18px';
   document.body.append(dialog);dialog.showModal();
   const title=document.createElement('h3'),summary=document.createElement('p'),content=document.createElement('section'),note=document.createElement('p'),footer=document.createElement('footer');
-  note.setAttribute('role','status');dialog.append(title,summary,content,note,footer);
+  // What the shop says back (bought, not enough credits, the server's reasons) stays in view above the list however far it is scrolled.
+  const style=document.createElement('style');dialog.classList.add('vr-catalog');
+  style.textContent='dialog.vr-catalog>p[role=status]{position:sticky;top:-18px;z-index:1;margin:0 -18px 8px;padding:10px 18px;background:#0a151b;border-bottom:1px solid #548c98;color:#ffd98a}dialog.vr-catalog>p[role=status]:empty{display:none}';
+  note.setAttribute('role','status');dialog.append(style,title,summary,note,content,footer);
   let listing=null,bag=null,tab=vendor?'shop':'bag',busy=false,category='',sort='rarity',bagCategory='';
   const campaign=()=>typeof state==='undefined'?null:state;
   const same=()=>uid&&account?.user?.uid===uid&&dialog.open;
@@ -72,20 +75,31 @@
   let dropped=[],pickupDoor=null;
   async function refresh(){const door=nearbyEntrance();const [inventory,data,drops]=await Promise.all([game.refresh(),vendor?game.request('shop/vendor/'+encodeURIComponent(vendor)):null,door?game.request('keycards/drops/'+encodeURIComponent(door.id)):null]);
    if(same()){bag=inventory;listing=data;dropped=drops?.cards||[];pickupDoor=door?.id;}}
-  async function sync(){
-   const current=campaign();if(!current||!confirm('Save this browser campaign to your account for shopping? This replaces the current cloud campaign.'))return;
+  /* The server sells against the campaign saved to the account (void_runner_items.py purchase: credits and revision must match it). A campaign that is only in
+     this browser, or has changed since it was saved, is therefore saved first, as part of buying. Buy used to be switched off until the player found and pressed
+     "Save current campaign for shopping" at the top of the list (the owner, 9 Dec 2026: "I couldn't buy any of the consumables from Patch or the vending machines"). */
+  const unsaved=()=>!account.cloud||account.cloud.credits!==campaign()?.credits;
+  async function upload(){
+   const current=campaign();if(!current)throw Error('Start or load a campaign before shopping.');
    const snapshot=JSON.parse(JSON.stringify(current)),v=await game.request('save',{save:snapshot,revision:account.revision});
-   if(!same())return;account.revision=v.revision;account.cloud=snapshot;account.savedAt=v.savedAt;note.textContent='Campaign saved.';
+   if(!same())return false;account.revision=v.revision;account.cloud=snapshot;account.savedAt=v.savedAt;return true;
+  }
+  async function sync(){
+   if(!campaign()||!confirm('Save this browser campaign to your account for shopping? This replaces the current cloud campaign.'))return;
+   if(await upload())note.textContent='Campaign saved.';
   }
   function buy(entry,qty){
-   const current=campaign(),credits=current?.credits,revision=account.revision;
+   const current=campaign(),credits=current?.credits;
    if(entry.service&&qty!==1){note.textContent='Choose one service at a time.';return;}
    if(!Number.isInteger(qty)||qty<1||qty>entry.stock||qty>entry.stack){note.textContent='Choose a quantity within the stock and carry limits.';return;}
    const cost=qty*entry.price;
-   if(!confirm('Buy '+qty+' × '+entry.name+' for '+fmt(cost)+' credits?'))return;
+   if(Number.isFinite(credits)&&credits<cost){note.textContent='Not enough credits: '+fmt(cost)+' CR needed, '+fmt(credits)+' CR available.';root.VoidNPCServices?.shopEvent?.(vendor,'insufficient-funds');return;}
+   const saving=unsaved()?'\n\nYour campaign in this browser is saved to your account first.'+(account.cloud?' This replaces the campaign saved there ('+fmt(account.cloud.credits)+' CR).':''):'';
+   if(!confirm('Buy '+qty+' × '+entry.name+' for '+fmt(cost)+' credits?'+saving))return;
    operation(async()=>{
-    if(!account.cloud||account.cloud.credits!==credits)throw Error('Save the current campaign before buying.');
-    const r=receipt([vendor,entry.item,qty,credits,revision].join('/'));
+    if(unsaved()&&!await upload())return;
+    if(campaign()!==current||current.credits!==credits)throw Error('Your campaign changed while the shop was open. Try again.');
+    const revision=account.revision,r=receipt([vendor,entry.item,qty,credits,revision].join('/'));
     let result;try{result=await game.request('shop/purchase',{vendor,item:entry.item,qty,credits,revision,nonce:r.nonce});}
     catch(e){if(e.status>=400&&e.status<500)r.clear();if(e.status===402)root.VoidNPCServices?.shopEvent?.(vendor,'insufficient-funds');throw e;}
     if(!same())return;
@@ -171,7 +185,7 @@
    if(!listing)return;
    const options=listing.vendor.rules||{};if(options.color)dialog.style.borderColor=options.color;
    if(options.message){const p=document.createElement('p');p.textContent=options.message;content.append(p);}
-   if(!account.cloud||account.cloud.credits!==campaign()?.credits)action(content,'Save current campaign for shopping',()=>operation(sync));
+   if(unsaved())action(content,'Save current campaign for shopping',()=>operation(sync));
    const cats=[...new Set(listing.entries.map(e=>e.category))],sel=document.createElement('select');sel.setAttribute('aria-label','Product category');
    for(const value of ['',...cats]){const opt=document.createElement('option');opt.value=value;opt.textContent=value||'All categories';sel.append(opt);}sel.value=category;sel.onchange=()=>{category=sel.value;draw();};content.append(sel);
    for(const entry of listing.entries.filter(e=>!category||e.category===category)){
@@ -182,7 +196,7 @@
     if(entry.condition)desc.append(' · '+entry.condition);
     if(entry.image&&/^assets\/[a-z0-9_/-]+\.(png|jpe?g|webp)$/i.test(entry.image)){const img=document.createElement('img');img.src='void-runner/'+entry.image;img.alt=entry.name;img.width=72;img.loading='lazy';row.append(img);}
     qty.type='number';qty.min='1';qty.max=String(Math.min(entry.stock,entry.stack));qty.value='1';qty.setAttribute('aria-label',entry.name+' quantity');row.append(name,desc,fx,document.createElement('br'),qty);
-    const b=action(row,'Buy',()=>buy(entry,Number(qty.value)));b.disabled=!!entry.condition||!entry.stock||!account.cloud||account.cloud.credits!==campaign()?.credits;content.append(row);
+    const b=action(row,'Buy',()=>buy(entry,Number(qty.value)));b.disabled=!!entry.condition||!entry.stock;content.append(row);
    }
    if(!listing.entries.length)content.append('No products on sale.');
   }

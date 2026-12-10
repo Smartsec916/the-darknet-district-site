@@ -52,7 +52,10 @@
  function leavingTea(x,dt){
   const c=x.c;
   if(c.mission!=='m004-a-promising-investment'||!['tea-associate-1','tea-associate-2'].includes(c.id)||c.until!=='overhear'||!st_()?.universe?.missions?.[c.mission]?.objectives?.overhear)return false;
-  if(!x.exitRoute)x.exitRoute=[[x.pos.x,-103.5],[-2.73,-103.5],[-2.73,-99.8]];
+  // (10 Dec 2026) from the side room (north of z -100.5): off the tatami to its strip of floor, along it and out through the open half of the sliding doors, north past
+  // the east table's cushions, between the tea station and that table to the aisle, then as before. They stand up from the cushions: on the raised floor (0.15 m) until the strip, then on the tunnel floor.
+  if(!x.exitRoute)x.exitRoute=x.pos.z>-100.5?[[x.pos.x,-99.98],[-5.68,-99.98],[-5.68,-100.9],[-6.63,-100.9],[-6.63,-103.5],[-2.73,-103.5],[-2.73,-99.8]]:[[x.pos.x,-103.5],[-2.73,-103.5],[-2.73,-99.8]];
+  x.node.position.y=x.pos.z>-99.55?-2.85:-3;
   const point=x.exitRoute[0];if(!point)return false;
   const dx=point[0]-x.pos.x,dz=point[1]-x.pos.z,d=Math.hypot(dx,dz),step=Math.min(d,dt*1.4);
   if(d){x.node.rotation.y=Math.atan2(dx,dz);x.node.position.x=x.pos.x+=dx/d*step;x.node.position.z=x.pos.z+=dz/d*step;}
@@ -111,7 +114,7 @@
     if(k==='observe'){const r=MM.observeStep(run[x.key],{d,dt,near:MM.near(o),close:MM.close(o),hold:MM.hold(o)});run[x.key]=r.st;if(r.noticed&&!run[x.key+'|n']){run[x.key+'|n']=1;say('Too close: they notice you. Back off a little.');}if(!r.noticed)delete run[x.key+'|n'];if(r.done){delete run[x.key];fire({type:'observe',step:x.key});return;}}
     else if(k==='overhear'){const lines=(o.say||[]).filter(l=>l&&l.text);const r=MM.overhearStep(run[x.key],{d,dt,near:MM.near(o),close:MM.close(o),lines:lines.length,secs:i=>heardSecs(lines[i])});run[x.key]=r.st;
      if(r.noticed){say('THEY NOTICED YOU · They stop talking. Back off and wait for them to start again.');hush(x.key);}if(r.show>=0&&lines[r.show]){const speaker=lines[r.show].who;
-      for(const c of x.cast||[]){if((o.say||[]).some(l=>l.who===c.id))cast.get(x.mission+'/'+c.id)?.anim?.play?.(c.id===speaker?'talk':'idle');}
+      for(const c of x.cast||[]){if(/^floor-/.test(c.clip||''))continue;/* seated on the floor (crowd.js FLOOR): they keep their pose while they talk */if((o.say||[]).some(l=>l.who===c.id))cast.get(x.mission+'/'+c.id)?.anim?.play?.(c.id===speaker?'talk':'idle');}
       showSub(speaker,lines[r.show].text);subShown=true;voiceHeard(x.key,r.show,lines[r.show],()=>posOf(speaker,x.mission)||posOf(o.npc,x.mission));}
      // walked away part-way (Awakening QA 20 Nov 2026: the subtitle just vanished): say why it paused, until they are in range again
      else if(!r.noticed&&!(r.st.noticed>0)&&(r.st.line>0||r.st.at>0)&&!(d<=MM.near(o))){showSub('','Too far away to hear them. Move closer (not right beside them).',true);subShown=true;}

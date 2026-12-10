@@ -26,7 +26,7 @@ test('every public figure on the shared skeleton carries the three floor poses (
 test('the seats: cushions take the floor poses, the mahjong stools are chairs with room to stand, the cots and alcove benches take knees to chest',()=>{
  const all=U.seatsAll(),by=p=>all.filter(s=>s.place===p);
  assert.equal(U.SEATS.length,6,'the alcoves\' chairs unchanged');
- const cush=by('under-tea-room');assert.equal(cush.length,9);for(const s of cush)assert.deepEqual(s.poses,['kneel','cross','knees']);
+ const cush=by('under-tea-room');assert.equal(cush.length,14,'nine in the room, five in its side room (10 Dec 2026)');for(const s of cush)assert.deepEqual(s.poses,['kneel','cross','knees']);
  const mj=by('under-mahjong');assert.equal(mj.length,6);for(const s of mj){assert.deepEqual(s.poses,['chair']);assert.equal(s.h,.48);}
  const cots=by('under-sleeping-room');assert.equal(cots.length,4);for(const s of cots){assert.deepEqual(s.poses,['knees','cross']);assert.equal(s.h,.54);}
  assert.equal(all.filter(s=>/bench-up$/.test(s.id)).length,4);

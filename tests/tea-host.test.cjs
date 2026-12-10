@@ -59,7 +59,7 @@ test('the lucky cat: one shared model and stand-in (Milked\'s reception and the 
  assert.deepEqual(parts,[['ball',.16,1,2.08,3],['ball',.12,1,2.2,3],['box',.03,.09,.03,1.07,2.25,3]],'the same three pieces Milked always built');
  const mb=read('void-runner/milked-build.js');assert.match(mb,/root\.VoidLuckyCat/);assert.match(mb,/prop\('lucky-cat',80\.15,-80\.42,0,\.3,1\.11/,'Milked\'s cat where it was');
  const b=read('void-runner/module-build.js');assert.match(b,/prop\(L\.FILE,\[cx,cy,cz\]/);const at=/cx=([\d.]+),cy=([\d.]+),cz=([\d.]+)/.exec(b).slice(1).map(Number);
- const tea=M.TYPES['tea-under'].furn.find(f=>f[5]==='tea'),host=M.TYPES['tea-under'].spots.find(s=>s[0]==='host');
+ const T=M.TYPES['tea-under'],ox=T.ox,tf=T.furn.find(f=>f[5]==='tea'),th=T.spots.find(s=>s[0]==='host'),tea=[tf[0]-ox,tf[1]-ox,tf[2],tf[3]],host=[th[0],th[1]-ox,th[2]];   // (10 Dec 2026) in the room's own frame, like the builder's numbers (the module is two cells wider: the side room)
  assert.ok(at[0]>tea[0]&&at[0]<tea[1]&&at[2]>tea[2]&&at[2]<tea[3],'on the counter');assert.ok(Math.abs(at[1]-.88)<.01,'standing on its top');assert.ok(Math.hypot(at[0]-host[1],at[2]-host[2])>.6,'clear of the host');
  assert.ok(at[0]-.6>.15,'clear of the tins (x .6) and the cups (x .05 to .39)');
  const html=read('void-runner.html');assert.ok(html.indexOf('void-runner/lucky-cat.js')>0&&html.indexOf('void-runner/lucky-cat.js')<html.indexOf('void-runner/milked-build.js')&&html.indexOf('void-runner/lucky-cat.js')<html.indexOf('void-runner/module-build.js'));});

@@ -420,10 +420,10 @@
   function stool(x,z,h=.62){cyl(S.dark,.34,.05,[x,h,z],14);cyl(S.steel,.04,h,[x,h/2,z],8);cyl(S.dark,.42,.03,[x,.015,z],12);}
   function woodChair(x,z,ry){const c=Math.cos(ry),s=Math.sin(ry);box2(S.wood,x-.22,x+.22,.44,.48,z-.22,z+.22);bx(S.wood,[.42,.5,.04],[x-s*.2,.74,z-c*.2],ry);for(const a of [-.18,.18])for(const b of [-.18,.18])box2(S.dark,x+a-.02,x+a+.02,0,.44,z+b-.02,z+b+.02);}
   function bulb(x,z,y,Ch,lamp){cyl(S.black,.01,Ch-y,[x,y+(Ch-y)/2,z],6);cyl(S.dark,.05,.05,[x,y+.02,z],8);cyl(lamp,.08,.11,[x,y-.06,z],10,0,0,.05);}
-  function lantern(x,z,y,Ch,lamp,d=.42){lamp=paperOf(Object.keys(modState).find(k=>modState[k].node===cur)||'');cyl(S.black,.01,Ch-y-.24,[x,y+.24+(Ch-y-.24)/2,z],6);cyl(lamp,d,.46,[x,y,z],16);cyl(S.dark,d*.7,.03,[x,y+.24,z],12);cyl(S.dark,d*.7,.03,[x,y-.24,z],12);for(let k=-1;k<=1;k++)torus(S.dark,d+.01,.006,[x,y+k*.12,z]);}
-  function lowTable(x0,x1,z0,z1,y0=0){const lq=lacquer(),xc=(x0+x1)/2,zc=(z0+z1)/2,cu=cushion();box2(lq,x0,x1,y0+.34,y0+.4,z0,z1);for(const x of [x0+.06,x1-.06])for(const z of [z0+.06,z1-.06])box2(lq,x-.03,x+.03,y0,y0+.34,z-.03,z+.03);
+  function lantern(x,z,y,Ch,lamp,d=.42){lamp=paperOf(Object.keys(modState).find(k=>(modState[k].node===cur||modState[k].frame===cur))||'');cyl(S.black,.01,Ch-y-.24,[x,y+.24+(Ch-y-.24)/2,z],6);cyl(lamp,d,.46,[x,y,z],16);cyl(S.dark,d*.7,.03,[x,y+.24,z],12);cyl(S.dark,d*.7,.03,[x,y-.24,z],12);for(let k=-1;k<=1;k++)torus(S.dark,d+.01,.006,[x,y+k*.12,z]);}
+  function lowTable(x0,x1,z0,z1,y0=0,only=''){const lq=lacquer(),xc=(x0+x1)/2,zc=(z0+z1)/2,cu=cushion();box2(lq,x0,x1,y0+.34,y0+.4,z0,z1);for(const x of [x0+.06,x1-.06])for(const z of [z0+.06,z1-.06])box2(lq,x-.03,x+.03,y0,y0+.34,z-.03,z+.03);
    const ce=celadon();cyl(ce,.07,.06,[xc-.2,y0+.43,zc+.12],10);cyl(ce,.07,.06,[xc+.22,y0+.43,zc-.1],10);cyl(P('teapot',{c:'#3a2a22',rough:.4}),.16,.13,[xc,y0+.465,zc],12);cyl(P('teapot',{c:'#3a2a22',rough:.4}),.03,.12,[xc+.1,y0+.49,zc],6,0,-1);
-   const cs=[];if(x1-x0>=z1-z0){cs.push([xc,z0-.35],[xc,z1+.35],[x0-.35,zc],[x1+.35,zc]);}else cs.push([x0-.35,zc],[x1+.35,zc],[xc,z0-.35],[xc,z1+.35]);for(const [cx,cz] of cs)box2(cu,cx-.27,cx+.27,y0+.001,y0+.09,cz-.27,cz+.27);}
+   const cs=[];if(x1-x0>=z1-z0){cs.push([xc,z0-.35],[xc,z1+.35],[x0-.35,zc],[x1+.35,zc]);}else cs.push([x0-.35,zc],[x1+.35,zc],[xc,z0-.35],[xc,z1+.35]);const side=(cx,cz)=>cx<x0?'w':cx>x1?'e':cz<z0?'s':'n';for(const [cx,cz] of cs)if(!only||only.includes(side(cx,cz)))box2(cu,cx-.27,cx+.27,y0+.001,y0+.09,cz-.27,cz+.27);}   // `only`: the sides that get a cushion ('swn'); none given: all four
   function tatamiMats(x0,x1,z0,z1,y=0){const ta=tatami(),ed=P('tatami-edge',{c:'#1a1a14',rough:.9}),n=Math.max(1,Math.round((x1-x0)/1)),w=(x1-x0)/n;for(let i=0;i<n;i++){const a=x0+i*w;box2(ta,a+.005,a+w-.005,y,y+.03,z0,z1);box2(ed,a+.005,a+.045,y,y+.032,z0,z1);box2(ed,a+w-.045,a+w-.005,y,y+.032,z0,z1);}}
   function shojiWall(e,u0,u1,hw,hd,y0=.12,y1=2.1){const sj=shoji(),dw=darkWood(),w=u1-u0,c=(u0+u1)/2,h=y1-y0,yc=(y0+y1)/2,f=.004;
    if(e==='n'){plane(sj,w,h,[c,yc,hd-.1-f],0);box2(dw,u0,u1,y1,y1+.06,hd-.14,hd-.1);box2(dw,u0,u1,y0-.06,y0,hd-.14,hd-.1);}else if(e==='s'){plane(sj,w,h,[c,yc,-hd+.1+f],PI);box2(dw,u0,u1,y1,y1+.06,-hd+.1,-hd+.14);box2(dw,u0,u1,y0-.06,y0,-hd+.1,-hd+.14);}
@@ -534,16 +534,21 @@
     box2(dw,2.35,2.9,0,.48,-2.6,-1.1);box2(lq,2.33,2.9,.48,.5,-2.62,-1.08);inkScroll(2.885,-1.85,1.4,HALF,.5,1);bonsai(2.62,-1.45,.5);box2(P('lacquer-red',{c:'#4a1410',rough:.22}),2.45,2.8,.5,.72,-2.45,-2.05);box2(brass(),2.43,2.45,.58,.64,-2.3,-2.2);
     // paper lanterns over the tables (the room's light), a water stain on the ceiling
     lantern(-1.7,1.7,1.7,t.ceil,lamp);lantern(-1.7,-1.7,1.7,t.ceil,lamp);plane(stainMat(),.9,.7,[1.1,t.ceil-.005,.4],0,false,-HALF);},
-   'tea-under'(mod,t){const lamp=lampOf(mod.id),dw=darkWood(),lq=lacquer(),Ch=t.ceil,conc=STY.tunnel.wall;
+   'tea-under'(mod,t){const lamp=lampOf(mod.id),dw=darkWood(),lq=lacquer(),Ch=t.ceil,conc=STY.tunnel.wall,st=modState[mod.id],own=st.node;
+    /* (10 Dec 2026, the side room) THE ROOM'S OWN FRAME: the module is two cells wider on its east side, so the room's middle is t.ox (2 m) west of the module's middle.
+       Everything below keeps the room's own numbers (modules.js keeps them too) in a child frame; lanterns find their module through st.frame; the shell (floor, ceiling,
+       outer walls), the wing's light and the mission items are the module's own. O0..O1: the opening in the east wall into the side room. */
+    const fr=new B.TransformNode('module-'+mod.id+'-room',scene);fr.parent=own;fr.position.x=t.ox||0;fr.metadata=own.metadata;st.frame=fr;cur=fr;const [O0,O1]=t.plan.wing.open;
+    try{
     // the converted chamber: a raw concrete barrel vault over everything (springing at 2.3 m), concrete ribs, pipes along the springing line, a valve, water stains
     vaultOver(2.9,2.9,2.3,.9,[-2.2,0,2.2]);
-    for(const x of [-2.75,2.75]){cyl(pipeM('#5a5e5a'),.14,5.8,[x,2.25,0],10,HALF);cyl(pipeM('#7a3a2a'),.07,5.8,[x+(x<0?.14:-.14),2.12,0],8,HALF);}torus(S.red,.26,.03,[2.62,1.95,-1.9],0,0);cyl(pipeM('#5a5e5a'),.08,.3,[2.75,2.08,-1.9],8);
+    for(const x of [-2.75,2.75]){cyl(pipeM('#5a5e5a'),.14,5.8,[x,2.25,0],10,HALF);cyl(pipeM('#7a3a2a'),.07,5.8,[x+(x<0?.14:-.14),2.12,0],8,HALF);}torus(S.red,.26,.03,[2.62,1.95,-2.62],0,0);cyl(pipeM('#5a5e5a'),.08,.3,[2.75,2.08,-2.62],8);   // (10 Dec 2026) the valve: over the bonsai corner, clear of the opening into the side room
     plane(stainMat(),1.2,1.4,[-2.89,2.5,.8],-HALF);plane(stainMat(),1,1.2,[2.89,2.6,-.6],HALF);
     // a dark-wood lining to 2.1 m: wainscot all round, backlit paper screens on the long walls
-    for(const [e,a0,a1] of [['w',-2.85,-1.2],['w',.1,1.4],['e',-2.3,.4],['e',1.0,2.85]])shojiWall(e,a0,a1,3,3,.95,2.05);
-    for(const e of ['w','e']){const x=e==='w'?-2.9:2.9,o=e==='w'?1:-1;box2(dw,Math.min(x,x+o*.06),Math.max(x,x+o*.06),0,.9,-2.9,2.9);box2(dw,Math.min(x,x+o*.09),Math.max(x,x+o*.09),.9,.95,-2.9,2.9);box2(dw,Math.min(x,x+o*.09),Math.max(x,x+o*.09),2.05,2.12,-2.9,2.9);}
+    for(const [e,a0,a1] of [['w',-2.85,-1.2],['w',.1,1.4],['e',1.0,2.85]])shojiWall(e,a0,a1,3,3,.95,2.05);
+    for(const e of ['w','e']){const x=e==='w'?-2.9:2.9,o=e==='w'?1:-1;for(const [z0,z1] of e==='w'?[[-2.9,2.9]]:[[-2.9,O0-.1],[O1+.1,2.9]]){box2(dw,Math.min(x,x+o*.06),Math.max(x,x+o*.06),0,.9,z0,z1);box2(dw,Math.min(x,x+o*.09),Math.max(x,x+o*.09),.9,.95,z0,z1);}box2(dw,Math.min(x,x+o*.09),Math.max(x,x+o*.09),2.05,2.12,-2.9,2.9);}   // the wainscot stops either side of the opening into the side room; the beam runs on over it
     // the doors: wooden frames on the room side of the front (south) and back (north) doorways; the tunnel side stays raw
-    for(const so of t.sockets){if(!mod.open.includes(so.id))continue;const zf=so.edge==='n'?2.9:-2.9,o=so.edge==='n'?-1:1,[cx]=M.sockLocal(t,so);for(const s2 of [-1,1])box2(dw,cx+s2*.6-(s2>0?0:.12),cx+s2*.6+(s2>0?.12:0),0,2.34,Math.min(zf,zf+o*.08),Math.max(zf,zf+o*.08));box2(dw,cx-.72,cx+.72,2.22,2.34,Math.min(zf,zf+o*.08),Math.max(zf,zf+o*.08));}
+    for(const so of t.sockets){if(!mod.open.includes(so.id))continue;const zf=so.edge==='n'?2.9:-2.9,o=so.edge==='n'?-1:1,cx=M.sockLocal(t,so)[0]-(t.ox||0);for(const s2 of [-1,1])box2(dw,cx+s2*.6-(s2>0?0:.12),cx+s2*.6+(s2>0?.12:0),0,2.34,Math.min(zf,zf+o*.08),Math.max(zf,zf+o*.08));box2(dw,cx-.72,cx+.72,2.22,2.34,Math.min(zf,zf+o*.08),Math.max(zf,zf+o*.08));}
     // the tatami dais (west) with two low tables and cushions; the east table on mats
     box2(dw,-2.9,-1.1,0,.15,-2.5,1.3);box2(lq,-1.12,-1.08,0,.16,-2.5,1.3);tatamiMats(-2.85,-1.15,-2.45,1.25,.15);lowTable(-2.4,-1.6,-1.95,-1.05,.18);lowTable(-2.4,-1.6,-.15,.75,.18);tatamiMats(1.05,2.35,-2.75,-.45);lowTable(1.2,2.2,-2.2,-1,.03);
     // the service partition (hides the back door), the tea station against it, the folding screen at the end of the passage
@@ -555,12 +560,36 @@
     // the nook behind the partition: shelves of supplies and the strongbox, a service sink, crates
     bulb(-.3,2.25,2.15,Ch,lamp);shelving(-2.9,-2.4,1.7,2.9,'z');box2(P('lacquer-red',{c:'#4a1410',rough:.22}),-2.38,-2.2,.95,1.15,2.2,2.45);box2(S.steel,2.2,2.9,0,.88,2.5,2.9);box2(S.dark,2.3,2.8,.84,.881,2.58,2.82);cyl(S.steel,.03,.3,[2.55,1.03,2.86],8);crate(-1.65,2.6,.3,.45);
     // the bonsai on its stand, lanterns (the room's light), a scroll; the floor of the aisle stays raw, wet concrete
-    box2(dw,2.4,2.9,0,.9,-2.9,-2.4);bonsai(2.65,-2.65,.9);inkScroll(2.885,-.95,1.5,HALF,.4,.8);lantern(-2,-1.5,2,Ch,lamp,.4);lantern(-2,.3,2,Ch,lamp,.4);lantern(1.7,-1.6,2,Ch,lamp,.36);lantern(.1,.1,2.35,Ch,lamp,.3);
+    box2(dw,2.4,2.9,0,.9,-2.9,-2.4);bonsai(2.65,-2.65,.9);lantern(-2,-1.5,2,Ch,lamp,.4);lantern(-2,.3,2,Ch,lamp,.4);lantern(1.7,-1.6,2,Ch,lamp,.36);lantern(.1,.1,2.35,Ch,lamp,.3);
     // (20 Nov 2026) the owner's sign behind the tea room host, on the partition above him: 表と裏 ("front and back"), cream brush-style characters on a dark lacquered board
     {const st=canvas(768,256,(g,w,h)=>{g.fillStyle='#1c120c';g.fillRect(0,0,w,h);g.strokeStyle='#6a4a22';g.lineWidth=10;g.strokeRect(14,14,w-28,h-28);g.fillStyle='#e8d8b0';g.textAlign='center';g.textBaseline='middle';g.font='bold 150px "Noto Serif JP","Noto Serif CJK JP","Yu Mincho","Hiragino Mincho ProN","MS Mincho","Noto Sans JP","Noto Sans CJK JP","Noto Sans SC","Microsoft YaHei","PingFang SC","Noto Sans CJK SC","WenQuanYi Zen Hei",serif';g.fillText('表と裏',w/2,h/2+6);},'mod-sign-omote-ura');const sm=P('sign-omote-ura',{c:'#ffffff',dyn:st,rough:.5,tile:1});if(!sm.emissiveTexture){sm.emissiveTexture=st;sm.emissiveColor=new B.Color3(.28,.24,.2);}const sx=.1,sw2=.36,sy=2.15,sh=.24;plane(sm,sw2*2,sh,[sx,sy,1.494],0);box2(dw,sx-sw2-.02,sx+sw2+.02,sy-sh/2-.02,sy-sh/2,1.47,1.5);box2(dw,sx-sw2-.02,sx+sw2+.02,sy+sh/2,sy+sh/2+.02,1.47,1.5);}   // centred over the host (spot 'host', x .1), above the partition's paper panel (it stands 8 cm proud of the partition up to 2.0 m and hid the sign's left end), 3:1 like its texture; the counter's lantern hangs higher, over the counter's front edge, below the sight lines from every seat and from the door to the sign
     // (20 Nov 2026) the owner's painting (a white cat among cherry blossoms) on the nook's north wall (23 Nov 2026, the owner: moved 0.45 m to the viewer's left, from x 2.36 to 1.91, centred on the wall's free stretch between the partition and the sink; its picture lamp moves with it), in a thin dark frame, lit by a small warm picture lamp
     {const pm=P('tea-painting',{c:'#ffffff',tex:'paintings/tea-room-cat-painting.jpg',tile:1,rough:.92});if(!pm.emissiveTexture&&pm.albedoTexture){pm.emissiveTexture=pm.albedoTexture;pm.emissiveColor=new B.Color3(.12,.11,.095);pm.directIntensity=.55;pm.environmentIntensity=.15;pm.specularIntensity=.2;}const px=1.91,py=1.62,pz=2.884,pw=.57,ph=.76;plane(pm,pw,ph,[px,py,pz],0);for(const [x0,x1,y0,y1] of [[px-pw/2-.035,px+pw/2+.035,py+ph/2,py+ph/2+.035],[px-pw/2-.035,px+pw/2+.035,py-ph/2-.035,py-ph/2],[px-pw/2-.035,px-pw/2,py-ph/2,py+ph/2],[px+pw/2,px+pw/2+.035,py-ph/2,py+ph/2]])box2(dw,x0,x1,y0,y1,pz-.004,2.9);box2(S.steel,px-.14,px+.14,py+ph/2+.07,py+ph/2+.1,2.78,2.9);box2(P('picture-lamp',{c:'#ffd9a0',em:'#ffc070',unlit:true}),px-.12,px+.12,py+ph/2+.06,py+ph/2+.07,2.8,2.86);}
-    decal(puddleMat(),.9,.6,.2,-2.3);},
+    decal(puddleMat(),.9,.6,.2,-2.3);
+    /* (10 Dec 2026, the owner's marked-up map: "Make the tea room a little bigger, and have the mission meeting be on the added side") THE SIDE ROOM off the east wall:
+       a 3 m opening framed in dark wood (2 m high, under the beam and the pipes), a strip of the raw floor to stand on, then a raised tatami floor from wall to wall
+       with two low tables, lined in dark wood with backlit paper screens, under a low boarded ceiling (2.3 m). Mission 004's two associates sit at the far table. */
+    {const E=5.75,N=1.5,Wc=2.3;
+     // what is left of the east wall (the shell's own east wall stands 4 m further out now): concrete either side of the opening and over it, the posts and the lintel
+     box2(conc,2.9,3.1,0,Ch,-3,O0-.05);box2(conc,2.9,3.1,0,Ch,O1+.05,3);box2(conc,2.9,3.1,2.06,Ch,O0-.05,O1+.05);
+     for(const z of [O0-.1,O1])box2(dw,2.82,3.16,0,2,z,z+.1);box2(dw,2.9,3.16,2,2.08,O0-.1,O1+.1);
+     // the pair of sliding paper doors on a floor track: the north leaf is shut and the south leaf is slid open behind it (modules.js 'wing-door': with it shut no seat
+     // in the side room looks through the gap by the folding screen at the hidden back door); a wooden kick panel, paper above, seen from both rooms
+     {const [D0,D1]=t.plan.wing.door,sj=shoji();box2(dw,2.96,3.1,0,.02,O0,O1);
+      for(const [x0,x1,face,ry] of [[2.985,3.015,2.981,HALF],[3.045,3.075,3.079,-HALF]]){for(const z of [D0,D1-.06])box2(dw,x0,x1,.02,2,z,z+.06);box2(dw,x0,x1,.02,.5,D0+.06,D1-.06);box2(dw,x0,x1,1.92,2,D0+.06,D1-.06);
+       box2(S.black,x0+.008,x1-.008,.5,1.92,D0+.06,D1-.06);plane(sj,D1-D0-.12,1.42,[face,1.21,(D0+D1)/2],ry);}}
+     // the side room's lining: dark wood to the ceiling, a rail and a beam like the room's, paper screens behind each table and on the south wall; the boarded ceiling on joists
+     box2(dw,3.1,3.13,0,Wc,-2.9,O0-.1);box2(dw,3.1,3.13,0,Wc,O1+.1,N);box2(dw,3.1,3.13,2.08,Wc,O0-.1,O1+.1);
+     box2(dw,3.1,E,0,Wc,N,N+.12);box2(dw,E,E+.12,0,Wc,-2.9,N+.12);box2(dw,3.1,E,0,Wc,-2.9,-2.86);
+     for(const [y0,y1] of [[.9,.95],[2.05,2.12]]){box2(dw,E-.03,E,y0,y1,-2.86,N);box2(dw,3.13,E,y0,y1,N-.03,N);box2(dw,3.13,E,y0,y1,-2.86,-2.83);}
+     shojiWall('e',-2.65,-.95,E+.1,3,.95,2.05);shojiWall('e',-.55,1.15,E+.1,3,.95,2.05);shojiWall('s',4.05,5.55,3,2.96,.95,2.05);
+     box2(dw,3.1,E,Wc,Wc+.06,-2.9,N);for(const z of [-2.3,-1.2,-.1,1])box2(lq,3.1,E,Wc-.1,Wc,z-.05,z+.05);
+     // the raised tatami floor and its two low tables (cushions on the south, west and north; the wall side stays clear), a lantern over each, the ink scroll on the end wall
+     box2(dw,3.95,E,0,.15,-2.9,N);box2(lq,3.93,3.97,0,.16,-2.9,N);tatamiMats(4,E-.05,-2.85,N-.05,.15);
+     for(const [x0,x1,z0,z1] of t.plan.wing.tables){const a=x0-(t.ox||0),b=x1-(t.ox||0);lowTable(a,b,z0,z1,.18,'swn');lantern((a+b)/2,(z0+z1)/2,1.8,Wc,lamp,.36);}
+     inkScroll(5,N-.012,1.45,0,.4,.8);
+     cur=own;const wl=t.lights[2];if(wl&&!low)pointLight(mod.id,[wl[0],wl[1],wl[2]],wl[3],wl[4]*1.4,wl[5]*1.25);}
+    }finally{cur=own;}},
    'card-room'(mod,t){const lamp=lampOf(mod.id),felt=P('felt',{c:'#2a5a3a',dyn:TX.felt(),tile:1.8,rough:.95}),rail=P('table-rail',{c:'#2a1a12',rough:.35});
     // the card table: pedestal, a padded rail round an oval of felt; chips, cards, glasses, an ashtray; six chairs
     box2(S.dark,-.5,.5,0,.7,-.2,.2);box2(S.dark,-.7,.7,0,.05,-.35,.35);box2(rail,-.4,.4,.72,.77,-.5,.5);for(const x of [-.4,.4])cyl(rail,1,.05,[x,.745,0],24);box2(felt,-.4,.4,.77,.775,-.43,.43);for(const x of [-.4,.4])cyl(felt,.86,.005,[x,.7725,0],24);
@@ -796,7 +825,7 @@ const sh=P('shade-green',{c:'#1e3a2a',rough:.45,metal:.3});cyl(S.black,.01,Ch-2.
    for(const y of [.12,.6,1.1,1.6,1.98]){box2(sm,x0,x1,y,y+.025,z0,z1);const L=axis==='x'?x1-x0:z1-z0;let u=.05;while(u<L-.15&&y<1.9){const w=.18+rand()*.32,hgt=.15+rand()*.3,c=bottles?P('bottle'+Math.floor(rand()*3),{c:['#3a2a1a','#2a3a2a','#5a4a2a'][Math.floor(rand()*3)],rough:.1,alpha:.85}):rand()<.7?S.cardboard:P('stock'+Math.floor(rand()*3),{c:['#8a8a7a','#3a4a5a','#6a3a2a'][Math.floor(rand()*3)],rough:.6});
      if(bottles){for(let b=0;b<3;b++)cyl(c,.07,.28,axis==='x'?[x0+u+b*.08,y+.17,(z0+z1)/2]:[(x0+x1)/2,y+.17,z0+u+b*.08],8);u+=.3;continue;}
      if(axis==='x')box2(c,x0+u,x0+u+w,y+.025,y+.025+hgt,z0+.04,z1-.04);else box2(c,x0+.04,x1-.04,y+.025,y+.025+hgt,z0+u,z0+u+w);u+=w+.04;}}}
-  function desk(x0,x1,z0,z1,face,scrMat){box2(S.gun,x0,x1,.72,.76,z0,z1);for(const x of [x0+.04,x1-.04])box2(S.steel,x-.025,x+.025,0,.72,z0+.04,z1-.04);const xc=(x0+x1)/2,zc=(z0+z1)/2,sm=scrMat||screenMat(cur===rootN?'':Object.keys(modState).find(k=>modState[k].node===cur),'pc',deskAtlas());
+  function desk(x0,x1,z0,z1,face,scrMat){box2(S.gun,x0,x1,.72,.76,z0,z1);for(const x of [x0+.04,x1-.04])box2(S.steel,x-.025,x+.025,0,.72,z0+.04,z1-.04);const xc=(x0+x1)/2,zc=(z0+z1)/2,sm=scrMat||screenMat(cur===rootN?'':Object.keys(modState).find(k=>(modState[k].node===cur||modState[k].frame===cur)),'pc',deskAtlas());
    if(face==='s'){bx(S.black,[.55,.34,.03],[xc,1.12,z0+.12],0);plane(sm,.52,.31,[xc,1.12,z0+.137],PI,false,0,new B.Vector4(0,0,.5,.5));box2(P('keyboard',{c:'#1a1b1d',rough:.6}),xc-.22,xc+.22,.76,.78,z0+.3,z0+.45);}
    else{bx(S.black,[.03,.34,.55],[x0+.12,1.12,zc],0);plane(sm,.52,.31,[x0+.137,1.12,zc],-HALF,false,0,new B.Vector4(.5,0,1,.5));box2(P('keyboard',{c:'#1a1b1d',rough:.6}),x0+.3,x0+.45,.76,.78,zc-.22,zc+.22);}
    bx(S.paper,[.25,.02,.32],[xc+.3,.77,zc],.2);}

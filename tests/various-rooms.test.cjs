@@ -48,10 +48,15 @@ test('the stairwell links floors like an elevator: stairs down on the street flo
  // the owner's order: stairs down first, the gang checkpoint at the bottom, then the tunnel, then the pit
  const order=['hall','stairs','stairs2','gate','tunnel','pit'];assert.deepEqual(loc.modules.map(m=>m.id).sort(),[...order].sort());assert.ok(an.doors.some(d=>[d.a,d.b].includes('stairs2.s0')&&[d.a,d.b].includes('gate.n0')));
  assert.ok(M.TYPES['gang-vestibule'].spots.length>=3);assert.ok(M.TYPES['food-stall'].spots.some(s=>s[0]==='cook'));
- // the underground tea room: front and back doors on opposite walls; from every seat the line to the back door crosses the partition
+ // the underground tea room: front and back doors on opposite walls; from every seat the line to the back door is blocked by something full height: the partition for
+ // the room's seats, and for the side room's (10 Dec 2026) the east wall or the shut leaf of its sliding doors
  const t=M.TYPES['tea-under'],ids=t.sockets.map(s=>s.id);assert.deepEqual(ids,['s1','n1']);const back=M.sockLocal(t,t.sockets.find(s=>s.id==='n1')),part=t.furn.find(f=>f[5]==='partition');
  const crosses=(p,q,[x0,x1,z0,z1])=>{for(let k=0;k<=200;k++){const u=k/200,x=p[0]+(q[0]-p[0])*u,z=p[1]+(q[1]-p[1])*u;if(x>=x0&&x<=x1&&z>=z0&&z<=z1)return true;}return false;};
- for(const seat of t.plan.seats)for(const dx of [-.6,0,.6])assert.ok(crosses(seat,[back[0]+dx,back[1]-.05],part),'seat '+seat+' cannot see the back door');
+ const tall=t.furn.filter(f=>f[4]>=2),wing=t.sits.filter(q=>/^cushion-[de]-/.test(q[0])).map(q=>[q[1],q[2]]),inWing=([x])=>x>t.furn.find(f=>f[5]==='wall-e-s')[1];assert.equal(wing.length,5);assert.equal(t.plan.seats.filter(inWing).length,2);
+ for(const seat of t.plan.seats.filter(s=>!inWing(s)))for(const dx of [-.6,0,.6])assert.ok(crosses(seat,[back[0]+dx,back[1]-.05],part),'seat '+seat+' cannot see the back door');
+ for(const seat of [...t.plan.seats.filter(inWing),...wing])for(const dx of [-.6,-.3,0,.3,.6])assert.ok(tall.some(f=>crosses(seat,[back[0]+dx,back[1]-.05],f)),'side-room seat '+seat+' cannot see the back door');
+ // without the shut leaf the south table would look straight at it (what the door is for)
+ assert.ok([-.6,0,.6].some(dx=>!tall.filter(f=>f[5]!=='wing-door').some(f=>crosses(t.plan.seats.filter(inWing)[0],[back[0]+dx,back[1]-.05],f))),'the shut leaf is what hides the back door from the south table');
 });
 
 test('the pawn shop: an empty list the owner fills in; selling takes the item and adds its price; the room’s counter opens the panel; adults-only rooms',()=>{
