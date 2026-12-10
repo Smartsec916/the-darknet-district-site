@@ -48,6 +48,12 @@
     two cooling units, a UPS cabinet, fire-suppression cylinders, a console with a terminal. Racks, the core rack, the terminal and the cooling unit can be used (stubs for
     later hacking). */
  const ROWS=[[-3.1,-2,'e'],[0,1.1,'w'],[2.1,3.2,'w']],RACK={z0:-.2,n:6,w:.6};
+ /* PRIVATE OFFICE, 4 m x 4 m (the owner, 10 Dec 2026: "add another side office that it also walks into"): a side office off an office floor or a hallway. A desk with a
+    computer and a chair, a bookcase on the north wall, a filing cabinet, a visitor chair, a plant, a framed print. The four door places and the walk from each to the
+    middle of the room are kept clear (a patrol can walk in through any of them and turn round). */
+ T('office-private',{cat:'office',style:'corp',name:'Private office',note:'A small side office: a desk with a computer, a bookcase, a filing cabinet, a visitor chair, a plant.',w:2,d:2,ceil:2.7,sockets:'s0 n1 w0 e1',screen:true,
+  objects:[LIGHTS],furn:[[-1.9,-.2,1.55,1.9,2,'bookcase'],[-.2,1.3,-1.25,-.55,.76,'desk'],[1.45,1.9,-1.9,-.95,1.3,'files'],[-1.85,-1.45,.35,.75,1,'plant']],
+  sw:[-1.75,'s'],lights:[[0,2.4,0,'#ffe8cc',1.1,7]]});
  T('server-room',{cat:'server',style:'tech',name:'Server room',note:'Three rows of server racks with status LEDs, cable trays, a raised floor, cooling units and a terminal.',w:4,d:4,ceil:3,sockets:'s1 n1 e1',screen:true,
   objects:[O('rack','SERVER RACK','a server rack'),O('core','CORE RACK','the core rack'),O('terminal','TERMINAL','the terminal'),O('cooling','COOLING UNIT','the cooling unit'),LIGHTS],
   furn:[...ROWS.map((r,k)=>[r[0],r[1],RACK.z0,RACK.z0+RACK.n*RACK.w,2.1,'rack-row-'+k]),[-3.9,-2.3,-3.9,-3.1,1.9,'crac'],[1.2,3,-3.9,-3.3,.76,'console'],[3.25,3.9,-2.7,-1.9,1.8,'ups'],[-3.9,-3.45,-2.6,-1.6,1.5,'tanks']],

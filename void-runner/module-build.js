@@ -403,6 +403,18 @@
     box2(S.white,-2.9,-2.3,0,.88,-2.8,-1);box2(S.steel,-2.9,-2.3,.88,.92,-2.8,-1);box2(S.dark,-2.8,-2.4,.86,.921,-2.2,-1.6);cyl(S.steel,.03,.35,[-2.8,1.09,-1.9],8);for(let i=0;i<5;i++)box2(P('jar'+(i%2),{c:i%2?'#e8e4d8':'#a8c8d8',rough:.3}),-2.8,-2.6,.92,1.02+rand()*.1,-2.7+i*.16,-2.58+i*.16);
     desk(1.1,2.7,-2.9,-2.3,'s',screenMat(mod.id,'term',ecgTex()));chair(1.9,-1.75,PI);cyl(P('biohazard',{c:'#8a7a2a',rough:.5}),.35,.5,[2.6,.25,-1.4],12);
     {const sg=P('clinic-sign',{dyn:signTex('CLINIC · NO WEAPONS','#e8f0f0','#2a4a4a',512,128,'bold 52px Arial'),unlit:true});plane(sg,1,.25,[-1.5,2.2,-2.885],PI);}},
+   'office-private'(mod,t){const scr=screenMat(mod.id,'desk',deskAtlas()),keyb=P('keyboard',{c:'#1a1b1d',rough:.6});
+    // the desk (its user sits on the south side, facing north into the room), a screen on an arm, keyboard, papers, a desk lamp
+    box2(S.wood,-.2,1.3,.72,.76,-1.25,-.55);box2(S.dark,-.15,1.25,.05,.72,-.59,-.55);for(const x of [-.14,1.24])box2(S.steel,x-.03,x+.03,0,.72,-1.2,-.6);
+    box2(S.dark,.53,.57,.76,.95,-.72,-.67);bx(S.black,[.6,.36,.03],[.55,1.12,-.7],0);plane(scr,.57,.33,[.55,1.12,-.717],0,false,0,new B.Vector4(0,.5,.5,1));
+    box2(keyb,.33,.77,.76,.78,-1.02,-.88);bx(S.paper,[.22,.02,.3],[-.02,.77,-.9],.3);cyl(S.alu,.1,.3,[1.1,.91,-.72]);cyl(P('shade',{c:'#d8cbb0',rough:.9,em:'#3a3020'}),.24,.16,[1.1,1.1,-.72],14,0,0,.2);
+    chair(.55,-1.6,0);chair(.3,.15,PI);
+    // the bookcase on the north wall: three shelves of binders and books
+    box2(S.wood,-1.9,-.2,0,2,1.86,1.9);for(const x of [-1.9,-1.05,-.24])box2(S.wood,x,x+.04,0,2,1.55,1.9);for(const y of [.02,.5,.98,1.46,1.96])box2(S.wood,-1.9,-.2,y,y+.04,1.55,1.9);
+    for(const y of [.54,1.02,1.5])for(const x0 of [-1.84,-1])for(let i=0;i<6;i++){if(rand()<.2)continue;const bw=.05+rand()*.05,c=P('book'+(i%4),{c:['#4a2a24','#2a3a4a','#3a3a2a','#5a4a3a'][i%4],rough:.8});box2(c,x0+i*.12,x0+i*.12+bw,y,y+.26+rand()*.1,1.62,1.84);}
+    // the filing cabinet (four drawers) by the east wall, the plant, a framed print on the west wall
+    box2(S.gun,1.45,1.9,0,1.3,-1.9,-.95);for(let i=0;i<4;i++){const y=.05+i*.31;box2(S.dark,1.446,1.45,y,y+.28,-1.87,-.98);box2(S.steel,1.44,1.446,y+.17,y+.19,-1.55,-1.3);}
+    plant(-1.65,.55,1.25);{const art=P('art-office',{dyn:artTex(200),rough:.6});plane(art,.8,.6,[-1.885,1.55,-.2],-HALF);box2(S.dark,-1.9,-1.89,1.23,1.87,-.62,.22);}},
    'storage'(mod,t){shelving(-1.9,-.2,1.45,1.9,'x');shelving(-1.9,-1.45,.1,1.45,'z');const lk=P('locker',{c:'#4a5a5a',tex:'district-interior/kit_steel_color.jpg',tile:.8,rough:.45,metal:.7});
     for(let i=0;i<4;i++){const z0=-1.9+i*.45;box2(lk,1.45,1.9,0,1.9,z0+.01,z0+.44);for(const y of [1.5,1.6,1.7])box2(S.black,1.448,1.45,y,y+.02,z0+.1,z0+.34);box2(S.steel,1.446,1.45,.95,1.1,z0+.36,z0+.38);}
     for(let i=0;i<3;i++)box2(S.cardboard,.15+i*.38,.5+i*.38,0,.3+(i%2)*.3,-1.9,-1.5);box2(P('breaker',{c:'#6a6e66',rough:.5,metal:.5}),.4,1,1.2,1.85,-1.9,-1.82);box2(S.dark,.45,.95,1.25,1.8,-1.821,-1.819);},

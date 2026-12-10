@@ -161,6 +161,8 @@
   if(definition.onUseHealth&&groundState.health>0){groundState.health=Math.max(0,Math.min(max,groundState.health+max*definition.onUseHealth));if(groundState.health<=0)takenDown();}
   if(definition.onUseStamina)walker.stamina=Math.min(1,(walker.stamina??1)+definition.onUseStamina);
  }
+ // the automatic doors inside a location open for its armed people too (module-build.js walkers; the owner, 10 Dec 2026: a patrol that walks from the office into a side office)
+ {const before=typeof root.VoidModuleWalkers==='function'?root.VoidModuleWalkers:null;root.VoidModuleWalkers=()=>{let o=[];try{o=before?before()||[]:[];}catch{}return o.concat(enemies.filter(x=>!x.e.dead).map(x=>({x:x.e.x,z:x.e.z})));};}
  root.VoidZoneRun={consumeNow,alarm,alarmed,current,paint,get chip(){return chip;},get enemies(){return enemies.map(x=>({...x.e,key:x.key,mod:x.mod}));},get escalation(){return {...esc};},get safety(){return {...safety};},stats,
   get down(){return down;},getUp,takenDown,build,hurtPlayer,toast,shot,reset(){deadSet.clear();esc.at=null;esc.until=0;Z.rearm(safety);clearEnemies();}};
 })(globalThis);

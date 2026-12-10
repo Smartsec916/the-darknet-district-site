@@ -52,6 +52,18 @@ class ZoneServerTests(unittest.TestCase):
     def test_good_mission_passes(self):
         self.assertEqual(check(tree()), [])
 
+    def test_patrol_route_may_reach_into_the_next_room(self):
+        """zones.js REACH: a route point up to 4 m past the room's walls is accepted, further is refused; the standing place is not widened."""
+        b = INV['modules']['types']['office-floor']['bounds']
+
+        def one(x, z, route):
+            return check(tree({'armed': [{'id': 'g', 'at': 'hq/office', 'x': x, 'z': z, 'figure': 'security', 'role': 'patrol', 'route': route}]}))
+        self.assertEqual(live.ROUTE_REACH, 4)
+        self.assertEqual(one(0, 0, [[b[1] + 4, 0]]), [])
+        self.assertEqual(one(0, 0, [[0, b[2] - 4]]), [])
+        self.bad(one(0, 0, [[b[1] + 4.1, 0]]), 'a point may reach 4 m into the room next door')
+        self.bad(one(b[1] + 1, 0, [[0, 1]]), 'they must stand inside the room')
+
     def test_bad_combat_is_refused(self):
         c = copy.deepcopy(COMBAT)
         c['places']['hq/nope'] = 'neutral'
