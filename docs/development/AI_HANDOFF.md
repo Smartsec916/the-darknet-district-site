@@ -338,7 +338,20 @@ Read [NPC_CAPABILITY_AUDIT.md](NPC_CAPABILITY_AUDIT.md) before changing NPC/Miss
 
 Consult the [faction continuity reference](../void-runner/design-source/10-faction-homeworlds.md) before changing story, characters, worlds, commerce or progression. It records the owner’s decisions on Mission 014, the Nexus and future surface access.
 
-### 9 Dec 2026 (newest): THE BAR STOOLS, ARMCHAIRS AND BOOTHS ARE ONE PURPLE (PR #806, OPEN; the owner said "Make the booth cushions the same purple  then yes, watch it and then deploy")
+### 10 Dec 2026 (newest): BUYING FROM PATCH, THE KIOSKS AND THE VENDING MACHINES WORKS WITHOUT A SEPARATE SAVE STEP (PR #PRNUM, OPEN, not merged: the owner has not said deploy)
+
+The owner, on Alpha 1.498, with a screenshot of the vendor window: "I couldn't buy any of the consumables from Patch or the vending machines".
+
+- **Cause** (`void-runner/catalog-shop.js`, the one window all catalog vendors use): the server sells against the campaign saved to the account (`void_runner_items.py purchase()`: the credits and revision sent must match it). The window switched **every Buy button off** unless the account's saved campaign had the same credits as the one in the browser. Nothing saves to the account automatically, so for most players they never match. The only way forward was a "Save current campaign for shopping" button at the very top of the list, with no explanation, which scrolls out of view. Reproduced locally against a stand-in server (the Buy buttons grey, exactly as in his screenshot).
+- **Fix:** Buy is on whenever the item can be sold. If the campaign is not saved to the account, or has changed since, **buying saves it first**, in the same step. The one question the player already got ("Buy 1 × Sprint tonic for 40 credits?") now adds "Your campaign in this browser is saved to your account first." and, when a different campaign is saved there, "This replaces the campaign saved there (N CR)." Saying no changes nothing.
+- **Messages stay in view:** what the shop says back (bought, not enough credits, the server's reasons) used to be written under the whole list, off screen. It is now a bar that stays at the top of the window while the list scrolls.
+- **Not enough credits** is now said before anything is saved ("Not enough credits: 40 CR needed, 25 CR available."), and the vendor's own reaction to it still fires.
+- **Kept:** Buy stays off for a sold-out item or an unmet sale condition; the separate "Save current campaign for shopping" button is still there for saving without buying; the player must still be signed in; the server rules are unchanged (no server change, no deploy of the Render service needed).
+- **Not verified against the live server** (it cannot be reached from the cloud sandbox). A new campaign's save passes the server's `clean_save()` here. If the owner's own save is refused when it is saved, the reason now shows in the bar at the top of the window; that text is what to report.
+- **Tests:** new `tests/catalog-shop.test.cjs` (buys with no saved campaign, with a different saved campaign, with a matching one; declining; not enough credits; a refused save; sold out and conditions still off). Four of its five tests fail on the old code.
+- **Restrictions:** *removed*: Buy switched off until the campaign was saved by hand (source: the original shop build, `1684b90`; no owner instruction found for it). *Kept*: the server's rule that a purchase must match the saved campaign (prevents spending credits the account does not have); the confirmation before a saved campaign is replaced.
+
+### 9 Dec 2026: THE BAR STOOLS, ARMCHAIRS AND BOOTHS ARE ONE PURPLE (PR #806, MERGED `adb0812`, Deploy site run 2286, LIVE as Alpha 1.498; the owner said "Make the booth cushions the same purple  then yes, watch it and then deploy")
 
 The owner, after the purple booths went live: "Match the bar stools and armchairs with the purple".
 

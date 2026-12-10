@@ -78253,7 +78253,7 @@
       "spawn"
     ]
   },
-  "revision": "0170a543cc84c2e4",
+  "revision": "cdc9b497b450bc3f",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -102257,7 +102257,7 @@
     "void-runner/cache.js": "57b745387df92716ba37cb30cd2d04160e4c14a2054088372db7667ba37f2331",
     "void-runner/camera-feed.js": "8a4ea5acdf6d64790befdcb242b9397f88b04911b68bd5832b2638aba6b5f17e",
     "void-runner/campaign.js": "e96cd74f0cacc832252e018771c49df37acb9845ab7422c2d9bbe4035bc6c19e",
-    "void-runner/catalog-shop.js": "e5bd1ba41b0a1c55576864d5358ad5b63bd387aedda09442a41b17d69d29da05",
+    "void-runner/catalog-shop.js": "f701aa302a8c973a7a39847a79d16f729c211b45c580839e86b5fef280a9cfad",
     "void-runner/chance-crossing.js": "9537b3ac79687f7ae96d5a8520ac431fe0ba2c401cb25010763eadb6733bc19b",
     "void-runner/chance-encounter-editor.js": "b26a8b47bd5fb34920e5dd78c229f291739617f091a342d48883d47c31432848",
     "void-runner/chance-encounter-game.js": "b8fbd5be520b0aaf4aa18df91b538916474c32f5ca72d874eb8941a0408fd46a",
