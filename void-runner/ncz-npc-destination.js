@@ -718,7 +718,8 @@
   if(!['reservedDestinationScope','destinationScopeCurrent','resolveDestinationPreparation','reservedEvidence'].every(k=>typeof sourceDriver?.[k]==='function')||
      typeof ledger?.read!=='function'||typeof ledger.reserveDestination!=='function'||
      typeof ownerScopeCurrent!=='function')throw new TypeError('Missing trusted destination controller dependencies');
-  const current=s=>sourceDriver.destinationScopeCurrent(s)===true;
+  let preparing=false,cancelled=false;
+  const current=s=>!cancelled&&sourceDriver.destinationScopeCurrent(s)===true&&!cancelled;
   const factory=createIsolatedSceneFactory({B,engine,quality,assets,looks,Q,groundY,confirmGateDisposed,confirmAssetDisposed,
    authorizeActivation:request=>current(request.scope)&&request.actor===request.scope.actor&&
     sourceDriver.resolveDestinationPreparation(request.scope)?.clip===request.pose.clip&&current(request.scope)});
@@ -727,10 +728,9 @@
    reserveDestination:s=>current(s)?ledger.reserveDestination(s):null,
    consumeSourceEvidence:(s,p)=>current(s)&&sourceDriver.reservedEvidence()===p&&current(s)?p:null,
    isOwnerCurrent:o=>ledger.read(o.account,o.actor)===o&&ownerScopeCurrent(o)===true&&ledger.read(o.account,o.actor)===o});
-  let preparing=false;
   const state={sourceDriver,ledger,handle:null};
   async function prepareReserved(){
-   if(preparing)return null;
+   if(preparing||cancelled)return null;
    preparing=true;
    let handle=null,ready=false;
    try{
@@ -743,7 +743,13 @@
     try{if(handle&&!ready)handle.close();}catch{}finally{preparing=false;}
    }
   }
-  const controller=Object.freeze({prepareReserved,recoverQuarantine:()=>!preparing&&mount.recoverQuarantine()});
+  // A teardown request during asynchronous preparation revokes activation,
+  // without pretending the outstanding asset import has been disposed.
+  function cancelPreparation(){
+   if(!preparing)return false;
+   cancelled=true;return true;
+  }
+  const controller=Object.freeze({prepareReserved,cancelPreparation,recoverQuarantine:()=>!preparing&&mount.recoverQuarantine()});
   controllerMounts.set(controller,state);
   return controller;
  }
@@ -816,7 +822,7 @@
    !registryScope||registryScope.ledger!==binding.ledger||
    typeof sourceActors?.retireSource!=='function'||typeof sourceActors.restoreSource!=='function')
    throw new TypeError('Missing trusted destination transfer dependencies');
-  let phase='waiting',busy=false,mount=null,proof=null,settlement=null,owner=null,sourceOwner=null,actor=null;
+  let phase='waiting',busy=false,stopRequested=false,mount=null,proof=null,settlement=null,owner=null,sourceOwner=null,actor=null;
   binding.transfer=true;
   const blocked=()=>{phase='blocked';return phase;};
   // Never close a possibly promoted mount, or release the source authority.
@@ -837,9 +843,10 @@
      if(!sourceOwner||sourceOwner.identity!==scope.sourceIdentity||sourceOwner.controller!==scope.sourceController)return blocked();
      actor=scope.actor;proof=reserved;phase='preparing';
      mount=await controller.prepareReserved();
-     if(!mount||sourceDriver.reservedEvidence()!==proof||!sourceDriver.destinationScopeCurrent(scope)||
-      !mount.authorizeExit(proof))return stopBeforeSettlement();
-     phase='crossing';return phase;
+     if(!mount||stopRequested||sourceDriver.reservedEvidence()!==proof||!sourceDriver.destinationScopeCurrent(scope)||stopRequested)return stopBeforeSettlement();
+     phase='crossing';
+     if(!mount.authorizeExit(proof))return stopBeforeSettlement();
+     return phase;
     }
     if(phase==='crossing'){
      if(sourceDriver.reservedEvidence()!==proof||!mount.tick(Math.min(dt,.08),time))return stopBeforeSettlement();
@@ -866,7 +873,17 @@
     return phase;
    }catch{return phase==='settling'?blocked():stopBeforeSettlement();}finally{busy=false;}
   }
-  return Object.freeze({advance,status:()=>phase,retainedOwner:()=>owner});
+  // A scene owner can revoke a not-yet-settled transfer. The return value
+  // acknowledges the request only; source clearance and verified disposal
+  // remain separate obligations. Never interrupt a consumed arrival receipt.
+  function requestStop(){
+   if(phase==='preparing'){
+    stopRequested=true;controller.cancelPreparation();return true;
+   }
+   if(busy||(phase!=='waiting'&&phase!=='crossing'))return false;
+   stopRequested=true;stopBeforeSettlement();return true;
+  }
+  return Object.freeze({advance,requestStop,status:()=>phase,retainedOwner:()=>owner});
  }
  const api={createDestinationMount,createIsolatedSceneFactory,createReservedDestinationController,createSessionDestinationRegistry,createReservedDestinationTransfer};
  if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.VoidNpcDestination=api;
