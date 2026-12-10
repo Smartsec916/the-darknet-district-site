@@ -841,7 +841,7 @@
     if(phase==='waiting'){
      const scope=sourceDriver.reservedDestinationScope(),reserved=sourceDriver.reservedEvidence();
      if(!scope||!reserved)return phase;
-     if(scope.account!==registryScope.account||scope.session!==registryScope.session)return blocked();
+     if(scope.account!==registryScope.account||scope.session!==registryScope.session)return stopBeforeSettlement();
      sourceOwner=binding.ledger.read(scope.account,scope.actor);
      if(!sourceOwner||sourceOwner.identity!==scope.sourceIdentity||sourceOwner.controller!==scope.sourceController)return blocked();
      actor=scope.actor;proof=reserved;phase='preparing';

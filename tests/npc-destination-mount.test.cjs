@@ -1489,3 +1489,19 @@ test('foreign account street registry cannot admit an otherwise authorized sourc
  assert.equal(foreign.options.destinationRegistry.retainedOwner('monk'),null);
  assert.equal(life.abort(foreign),true);
 });
+
+for(const mismatch of ['account','campaign'])test('terminal scope rejection revokes destination preparation: '+mismatch,async()=>{
+ const {createReservedDestinationTransfer,createSessionDestinationRegistry}=require('../void-runner/ncz-npc-destination.js');
+ const x=reservedControllerFixture();
+ const registry=createSessionDestinationRegistry({account:mismatch==='account'?'other':'pilot',session:mismatch==='campaign'?{}:x.owner.session,ledger:x.ledger});
+ const transfer=createReservedDestinationTransfer({sourceDriver:x.driver,controller:x.controller,registry,sourceActors:x.sourceActors});
+ assert.ok(x.claim());assert.equal(x.scan(),true);
+ const proof=x.driver.reservedEvidence();assert.ok(proof);
+ assert.equal(await transfer.advance(.08,1),'blocked');
+ // A terminal rejection must not leave a separately reachable controller
+ // capable of opening a destination using the original valid source scan.
+ assert.equal(await x.controller.prepareReserved(),null);
+ assert.equal(await transfer.advance(.08,2),'blocked');
+ assert.equal(x.loads(),0);assert.equal(x.built(),0);assert.equal(x.releaseCalls(),0);assert.equal(x.retirements(),0);
+ assert.equal(x.driver.reservedEvidence(),proof);assert.equal(x.ledger.read('pilot','monk'),x.owner);assert.equal(x.source.isEnabled(),true);
+});
