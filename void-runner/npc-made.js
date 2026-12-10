@@ -274,7 +274,7 @@
   return out;}
  // ---- one scene's figures (every street quarter and the District interior)
  let returnSuspensions=null;
- function start({B=root.BABYLON,scene,parent,quality='medium',where={scene:'street',quarter:'avenue'},sourceOwnership=null,sourceLedger=null,sourceGeneration=null}={}){
+ function start({B=root.BABYLON,scene,parent,quality='medium',where={scene:'street',quarter:'avenue'},sourceOwnership=null,sourceLedger=null,sourceGeneration=null,destinationRegistry=null}={}){
   const A=root.VoidAssets,SP=root.VoidStreetPair,Ar=AR(),HERE=new Set(Ar?Ar.here(where.scene||'street',where.quarter||null):[]),cfg=SP&&SP.config;if(!A||!SP||!cfg||!scene)return null;
   const shift=Ar?.SCENE_SHIFT?.[where.scene]||null,scenePlan=P=>{if(!shift||!P)return P;const u=q=>q&&Number.isFinite(q.x)?{...q,x:q.x-shift.x,z:q.z-shift.z}:q;if(P.mode==='stay')return u(P);if(P.mode==='path')return {...P,points:(P.points||[]).map(u)};if(P.mode==='escort')return {...P,to:u(P.to),from:u(P.from),resume:u(P.resume),final:u(P.final)};return P;};
   const people=new Map(),asked=new Map(),items=new Map(),away=new Set(),rnd=Math.random;let clock=0,scan=0,disposed=false;
@@ -812,7 +812,40 @@
   function finishGateSettlement(handle){
    try{return ownedDriver&&gateSourcePolicy()===ownedDriver&&ownedDriver.finishSettlement(handle)===true;}catch{return false;}
   }
-  const self={tick,claimGateDeparture,registerGateSource,cleanupGateSources,reconcileDisposedGateSources,
+
+  // Construct a staged transfer only from this exact mounted source adapter
+  // and the registry supplied by the renderer's trusted street lifecycle.
+  // Destination geometry/disposal verification remains a renderer obligation.
+  // No tick, scan, asset import or automatic acquisition is initiated here.
+  let stagingGateDestination=false,stagedGateDestination=null;
+  function stageGateDestinationTransfer(deps={}){
+   if(stagingGateDestination||stagedGateDestination||!ownedDriver||!sourceLedger||!destinationRegistry)return null;
+   stagingGateDestination=true;
+   try{
+    const api=root.VoidNpcDestination;
+    const current=()=>gateSourcePolicy()===ownedDriver&&root.VoidNpcDestination===api;
+    if(!current()||typeof api?.createReservedDestinationController!=='function'||
+       typeof api.createReservedDestinationTransfer!=='function')return null;
+    const {Q,buildGate,groundY,blocked,confirmGateDisposed,confirmAssetDisposed,confirmRetirement}=deps;
+    const engine=scene.getEngine?.(),looks=NPL();
+    if(!engine||!current())return null;
+    // A settled destination may outlive this street, but not the exact
+    // account and campaign. Recheck both before and after reading ownership.
+    const sameScope=()=>sessionNow()===mountedSession&&userNow()===mountedUser&&mountedUser?.uid===mountedAccount;
+    const ownerScopeCurrent=o=>!!o&&o.account===mountedAccount&&o.session===mountedSession&&
+     sameScope()&&sourceLedger.read(o.account,o.actor)===o&&sameScope();
+    const controller=api.createReservedDestinationController({sourceDriver:ownedDriver,ledger:sourceLedger,ownerScopeCurrent,
+     Q,buildGate,B,engine,quality,assets:A,looks,groundY,blocked,confirmGateDisposed,confirmAssetDisposed,confirmRetirement});
+    if(!current())return null;
+    const transfer=api.createReservedDestinationTransfer({sourceDriver:ownedDriver,controller,registry:destinationRegistry,sourceActors:self});
+    if(!current()){transfer.requestStop();return null;}
+    // Until verified cleanup and onward-leg admission exist, this mount
+    // must not replace an existing pump even when it reports blocked.
+    stagedGateDestination=transfer;
+    return transfer;
+   }catch{return null;}finally{stagingGateDestination=false;}
+  }
+  const self={tick,claimGateDeparture,registerGateSource,cleanupGateSources,reconcileDisposedGateSources,stageGateDestinationTransfer,
    isGateSourceDisposed:()=>disposed,
    disposedGateSourcesPending:()=>!disposed||initialGateSources.size>0||!!ownedDriver&&ownedDriver.hasOutstandingSourceWork?.()!==false,beginGateSettlement,finishGateSettlement,gateSettlement:()=>ownedDriver?.settlement?.()||null,stats:()=>({here:[...HERE],people:[...people.values()].map(p=>({id:p.id,name:p.c.name,model:p.c.model,x:+p.node.position.x.toFixed(2),z:+p.node.position.z.toFixed(2),yaw:+(p.node.rotation.y||0).toFixed(2),mode:p.s.mode,clip:p.clip,device:p.c.device||null,props:p.props.map(m=>m.name),talk:!!wl()?.interactions?.includes(items.get(p.id)),look:p.node.metadata?.npcLook||null,enabled:p.node.isEnabled(),esc:p.esc?{key:p.esc.key,phase:p.esc.st.phase,ride:p.esc.st.ride||null,x:+p.esc.st.x.toFixed(2),z:+p.esc.st.z.toFixed(2),yaw:+(p.esc.st.yaw||0).toFixed(2)}:null}))}),
    get people(){return people;},gateDepartureCandidate,retireSource,restoreSource,gateSourcePolicy,dispose(){disposed=true;clearRetiredSources();for(const id of [...people.keys()])leave(id);reconcileDisposedGateSources();if(root.VoidMadeNPCs&&root.VoidMadeNPCs.live===liveFn)root.VoidMadeNPCs.live=null;}};
