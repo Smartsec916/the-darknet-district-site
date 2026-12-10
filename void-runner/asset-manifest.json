@@ -358,5 +358,10 @@
     "key": "sha256/8588eb7f6c7a6abdf3fccab16dcbd36c14d32f8556cf5a0a7ae318cc7387a7d7/rook-dead-channel.glb",
     "size": 7774328,
     "sha256": "8588eb7f6c7a6abdf3fccab16dcbd36c14d32f8556cf5a0a7ae318cc7387a7d7"
+  },
+  "void-runner/assets/models/crowd/npc-robot-guard.glb": {
+    "key": "sha256/08d26ef0ab048f511205c1f3009543440e5822e8d78aacbb04850464060fcd55/npc-robot-guard.glb",
+    "size": 3214920,
+    "sha256": "08d26ef0ab048f511205c1f3009543440e5822e8d78aacbb04850464060fcd55"
   }
 }

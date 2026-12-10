@@ -1341,9 +1341,10 @@ def feed_shape_problems(trees):
 
 # ZONES (void-runner/zones.js: the same rules, against the admin inventory's `zones`): the owner's Zones table (content.zones), a mission's `combat`
 # (zones of its locations, rooms and city areas, its armed people, what happens when the player is taken down) and the "Change zone" step.
-ZONE_DEFAULT = {'zones': ['friendly', 'neutral', 'hostile'], 'figures': ['security', 'merc', 'enforcer'], 'roles': ['guard', 'patrol'], 'onDeath': ['retry', 'fail'],
+ZONE_DEFAULT = {'zones': ['friendly', 'neutral', 'hostile'], 'figures': ['security', 'merc', 'enforcer', 'robot'], 'roles': ['guard', 'patrol'], 'onDeath': ['retry', 'fail'],
                 'limit': {'armed': 12, 'route': 6, 'areas': 40, 'places': 24, 'table': 240}, 'stepKeys': ['target', 'zone', 'until', 'spawn']}
 ZONE_ID = re.compile(r'^[a-z][a-z0-9-]{0,23}$')
+ROUTE_REACH = 4  # metres a patrol route point may lie past its room's walls (zones.js REACH)
 ZONE_REF = re.compile(r'^([a-z][a-z0-9-]{0,23})(?:/([a-z][a-z0-9-]{0,11}))?$')
 
 
@@ -1459,8 +1460,12 @@ def combat_problems(m, inv=None, shape_only=False):
             if not inside(a.get('x'), a.get('z')):
                 out.append(w + ': they must stand inside the room.')
             rt = a.get('route')
-            if rt is not None and (not isinstance(rt, list) or len(rt) > lim['route'] or any(not isinstance(p, list) or len(p) != 2 or not inside(p[0], p[1]) for p in rt)):
-                out.append(w + ': a patrol route is up to %d points inside the room.' % lim['route'])
+
+            # a route point may reach ROUTE_REACH metres past the room's own walls: through a door into the room next to it (zones.js REACH)
+            def near(x, z):
+                return _num(x) and _num(z) and (not b or (b[0] - ROUTE_REACH <= x <= b[1] + ROUTE_REACH and b[2] - ROUTE_REACH <= z <= b[3] + ROUTE_REACH))
+            if rt is not None and (not isinstance(rt, list) or len(rt) > lim['route'] or any(not isinstance(p, list) or len(p) != 2 or not near(p[0], p[1]) for p in rt)):
+                out.append(w + ': a patrol route is up to %d points inside the room (a point may reach %d m into the room next door).' % (lim['route'], ROUTE_REACH))
             if a.get('role') == 'patrol' and not (isinstance(rt, list) and len(rt) >= 1):
                 out.append(w + ': a patrol needs at least one route point.')
     return out

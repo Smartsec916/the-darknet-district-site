@@ -42,3 +42,13 @@ test('B raises and puts away the camera for every device, on foot only, and neve
  for(const m of ['v1','v3'])assert.equal(D.DEVICES[m].camera.enabled,true,m+' has a camera to raise');
  assert.match(fs.readFileSync('void-runner/input.js','utf8'),/lock: \['Acquire target lock', 'KeyB'\]/,'in flight B is still the target lock');
 });
+
+test('a photo that does not count for the mission says why (not just PHOTO SAVED)',()=>{
+ const need=[{id:'juno-vex',name:'Juno Vex'},{id:'halden-reyes',name:'Halden Reyes'}];
+ assert.equal(C.photoNote(need,[{id:'juno-vex',valid:true},{id:'halden-reyes',valid:true}]),'','both valid: it counts, nothing to say');
+ assert.equal(C.photoNote([],[{id:'juno-vex',valid:false,why:'too far away'}]),'','no photo step waiting: nothing to say');
+ assert.equal(C.photoNote(need,[{id:'juno-vex',valid:true},{id:'halden-reyes',valid:false,why:'too far away'}]),'NOT USABLE FOR THE MISSION · HALDEN REYES: TOO FAR AWAY · NEEDS BOTH IN ONE PHOTO');
+ assert.equal(C.photoNote(need,[{id:'juno-vex',valid:true}]),'NOT USABLE FOR THE MISSION · HALDEN REYES: NOT IN THE FRAME · NEEDS BOTH IN ONE PHOTO','someone the camera did not judge at all');
+ assert.equal(C.photoNote([{id:'blackrock-associate',name:'Blackrock associate'}],[{id:'blackrock-associate',valid:false,why:'something is in the way'}]),'NOT USABLE FOR THE MISSION · BLACKROCK ASSOCIATE: SOMETHING IS IN THE WAY');
+ const js=fs.readFileSync('void-runner/device-camera.js','utf8');assert.match(js,/VoidLiveContent\?\.photoNeeds/);assert.match(fs.readFileSync('void-runner/live-content.js','utf8'),/function photoNeeds\(\)/);
+});

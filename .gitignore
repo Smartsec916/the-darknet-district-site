@@ -83,6 +83,7 @@ void-runner/assets/models/crowd/npc-lib-*.vrpak
 # Public crowd model fixtures downloaded from the game asset manifest
 /void-runner/assets/models/crowd/npc-nyx-violet.glb
 /void-runner/assets/models/crowd/npc-riva-lux.glb
+/void-runner/assets/models/crowd/npc-robot-guard.glb
 
 # Generated from the pinned browser phoneme distribution by the Pages build.
 /void-runner/vendor/phonemes/

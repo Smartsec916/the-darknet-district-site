@@ -57,6 +57,16 @@
  };
  // The monks' looks (ncz-nightlife.js deals them to the street's monks; temple-build.js to the Temple's).
  const monks=['npc-monk-elder','npc-monk-tech','npc-monk-grey'];
+ // The robots (10 Dec 2026: docs/development/ROBOTS.md). The one registry of robot NPC models. `standard` is the model a robot wears unless another is named for it: the security
+ // robots of the Corporate District, the Function Gate and the Quay customs posts (corporate-actors.js buildRobot), and a robot made in the NPC editor ("Use the standard robot").
+ // To change every robot at once, change `standard`. To offer another robot model, add it to `models` and give it its clips below; nothing else names a robot file.
+ const robots={standard:'npc-robot-guard',models:{'npc-robot-guard':{name:'IronEye Drone Tier 1',line:'IronEye Drones',tier:1,height:2,source:"The owner's Tripo model on the Mixamo skeleton (10 Dec 2026)",
+  // What a security robot carries (the owner, 10 Dec 2026: "Give the robots a rifle"): the game's own rifle model (the District gun shop's), in the right hand. pos / quat / scale
+  // place it in the hand joint's own space so that in the aim clip it is level and points where the robot faces; muzzle: the barrel's end in the robot's own space while aiming.
+  held:{id:'robot:rifle',src:'assets/models/district-interior/district_shop_gun_rifle.glb',hand:'RightHand',pos:[.0605,-.2862,-.0038],quat:[-.1311,.1225,-.7587,.6263],scale:[1,-1,1],muzzle:[.16,1.6,1.18],colour:'#23272d'}}}};
+ clips['npc-robot-guard']=['idle','talk','walk','run','look','watch','interact','vr-aim','vr-aim-up','vr-aim-down','vr-shoot','vr-hit','vr-duck'];
+ const robotLook=look=>look&&clips[look]?look:robots.standard;   // the model named for this robot if the game has it, otherwise the standard robot
+ const robotModel=look=>{const id=robotLook(look);const h=robots.models[id]?.held;return {look:id,id:'crowd:'+id,def:{src:base+id+'.glb',background:true},held:h?{...h,def:{src:h.src,background:true}}:null};};
  // The street people (NPC upgrade, 18 Nov 2026: docs/development/NPC_UPGRADE.md): 25 figures made with Meshy from the owner's approved concept pictures, one skinned mesh
  // each on the 24-joint skeleton, rigged and given the street's clips (the crowd's own walk, sit-down, drunk and dance clips grafted from the old looks). They replace the
  // anonymous MakeHuman figures on NeoChinatown's streets and in the District (`replaced` below; the old files stay for the off-world places and named characters built on them).
@@ -295,6 +305,6 @@
    aim(upper,lower,targetElbow);aim(lower,hand,goal);
 
  }
- const api={reachHand,registerPublishedModel,casts,staff,clips,prepared,FLOOR,FLOOR_MOVES,monks,street,pools,replaced,swap,weightAt,orderAt,streetFigures,dress,STREET_CLIPS,ZONES,STREET_CAP,SPOTS,castFor,clipFor,activityClip,onceClip,clipIn,models,begin,pick,animate,controller:node=>ctrls.get(node)||null,figures:()=>controllers,release,variety,varietyFor};
+ const api={reachHand,registerPublishedModel,casts,staff,clips,prepared,FLOOR,FLOOR_MOVES,monks,robots,robotLook,robotModel,street,pools,replaced,swap,weightAt,orderAt,streetFigures,dress,STREET_CLIPS,ZONES,STREET_CAP,SPOTS,castFor,clipFor,activityClip,onceClip,clipIn,models,begin,pick,animate,controller:node=>ctrls.get(node)||null,figures:()=>controllers,release,variety,varietyFor};
  if(typeof module!=='undefined')module.exports=api;else root.VoidCrowd=api;
 })(globalThis);

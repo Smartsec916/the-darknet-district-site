@@ -44,7 +44,7 @@ class ZoneServerTests(unittest.TestCase):
         z = INV['zones']
         self.assertEqual(z['zones'], ['friendly', 'neutral', 'hostile'])
         self.assertEqual(z['default'], 'friendly')
-        self.assertEqual(set(z['figures']), {'security', 'merc', 'enforcer'})
+        self.assertEqual(set(z['figures']), {'security', 'merc', 'enforcer', 'robot'})
         self.assertIn('zone', INV['missionEditor']['stepKinds'])
         self.assertEqual(live.ZONE_DEFAULT['zones'], z['zones'])
         self.assertEqual(live.ZONE_DEFAULT['figures'], z['figures'])
@@ -52,11 +52,23 @@ class ZoneServerTests(unittest.TestCase):
     def test_good_mission_passes(self):
         self.assertEqual(check(tree()), [])
 
+    def test_patrol_route_may_reach_into_the_next_room(self):
+        """zones.js REACH: a route point up to 4 m past the room's walls is accepted, further is refused; the standing place is not widened."""
+        b = INV['modules']['types']['office-floor']['bounds']
+
+        def one(x, z, route):
+            return check(tree({'armed': [{'id': 'g', 'at': 'hq/office', 'x': x, 'z': z, 'figure': 'security', 'role': 'patrol', 'route': route}]}))
+        self.assertEqual(live.ROUTE_REACH, 4)
+        self.assertEqual(one(0, 0, [[b[1] + 4, 0]]), [])
+        self.assertEqual(one(0, 0, [[0, b[2] - 4]]), [])
+        self.bad(one(0, 0, [[b[1] + 4.1, 0]]), 'a point may reach 4 m into the room next door')
+        self.bad(one(b[1] + 1, 0, [[0, 1]]), 'they must stand inside the room')
+
     def test_bad_combat_is_refused(self):
         c = copy.deepcopy(COMBAT)
         c['places']['hq/nope'] = 'neutral'
         c['areas']['nowhere'] = 'hostile'
-        c['armed'][0]['figure'] = 'robot'
+        c['armed'][0]['figure'] = 'tank'
         c['armed'][1]['x'] = 99
         c['onDeath'] = 'explode'
         p = check(tree(c))
@@ -93,7 +105,7 @@ class ZoneServerTests(unittest.TestCase):
     def test_draft_workspace_shape(self):
         t = tree()
         self.assertEqual(live.zone_shape_problems([t]), [])
-        t['missions'][0]['combat']['armed'][0]['figure'] = 'robot'
+        t['missions'][0]['combat']['armed'][0]['figure'] = 'tank'
         self.bad(live.zone_shape_problems([t]), 'choose a figure')
         self.assertIn('zones', drafts.WORKSPACE_KEYS)
 

@@ -53,7 +53,14 @@
  /* Who the camera is aimed at: the person whose HEAD or whose TAG is nearest the crosshair, if either is inside the aperture (half-width `reach` pixels,
     a little generous so a moving person can be caught). list: [{key, hx, hy, tx, ty, tw, th}] (head point; tag box). -> key or null. */
  function aimed(list,cx,cy,reach){let best=null,bd=Infinity;for(const p of list||[]){const dh=Math.hypot(p.hx-cx,p.hy-cy),nx=Math.max(p.tx,Math.min(cx,p.tx+p.tw)),ny=Math.max(p.ty,Math.min(cy,p.ty+p.th)),dt=Math.hypot(nx-cx,ny-cy),d=Math.min(dh,dt);if(d<=reach&&d<bd){bd=d;best=p.key;}}return best;}
- const pure={zoomSteps,stepZoom,timecode,placeTag,sightBlocked,aimed,judge,PHOTO};
+ /* Why a photo just taken does NOT count for the mission's photo step in progress (the owner, 10 Dec 2026: a photo that did not count only said PHOTO SAVED, so it
+    looked as if the camera had to be opened another way). need: who the step wants in the SAME photo [{id, name}]; subjects: what the camera judged [{id, name, valid, why}].
+    -> '' when it counts (or when no photo step is waiting), else a short line for the viewfinder, e.g. "NOT USABLE FOR THE MISSION · HALDEN REYES: NOT IN THE FRAME · NEEDS BOTH IN ONE PHOTO". */
+ function photoNote(need,subjects){const want=(need||[]).filter(n=>n&&n.id);if(!want.length)return '';const by=new Map((subjects||[]).filter(x=>x&&x.id).map(x=>[x.id,x]));
+  const bad=want.filter(n=>by.get(n.id)?.valid!==true);if(!bad.length)return '';
+  const n=bad[0],j=by.get(n.id),name=String(n.name||j?.name||'the target').toUpperCase(),why=String(j?.why||'not in the frame').toUpperCase();
+  return 'NOT USABLE FOR THE MISSION · '+name+': '+why+(want.length===2?' · NEEDS BOTH IN ONE PHOTO':want.length>2?' · NEEDS ALL '+want.length+' IN ONE PHOTO':'');}
+ const pure={zoomSteps,stepZoom,timecode,placeTag,sightBlocked,aimed,judge,photoNote,PHOTO};
  if(typeof module!=='undefined'&&module.exports){module.exports=pure;return;}
  if(typeof document==='undefined')return;
 
@@ -165,7 +172,8 @@
    const green=getComputedStyle(el).getPropertyValue('--pd-tag').trim()||'#9dff5a';g.textBaseline='top';
    for(const t of who){g.strokeStyle=green;g.lineWidth=1.2;g.beginPath();g.moveTo(t.ax*k,t.ay*k);g.lineTo(t.hx*k,t.hy*k);g.stroke();g.fillStyle=green;g.beginPath();g.arc(t.hx*k,t.hy*k,2.5,0,7);g.fill();
     g.fillStyle='rgba(6,18,8,.72)';g.fillRect(t.left*k,t.top*k,t.tw*k,t.th*k);g.strokeRect(t.left*k,t.top*k,t.tw*k,t.th*k);g.fillStyle=green;g.font='700 '+Math.max(9,Math.round(t.th*k*.36))+'px monospace';g.fillText(t.name,t.left*k+6,t.top*k+3,t.tw*k-10);g.font=Math.max(7,Math.round(t.th*k*.26))+'px monospace';g.fillText(t.role,t.left*k+6,t.top*k+t.th*k*.56,t.tw*k-10);}
-   c.toBlob(async blob=>{shooting=false;const p=blob?await G.add(device,{blob,tags:who,area,zoom,meta}):null;if(active)say(p?'PHOTO SAVED · '+G.count+' IN THE GALLERY'+(who.length?' · '+who.length+' TAGGED':''):'THE PHOTO COULD NOT BE SAVED',2200);
+   c.toBlob(async blob=>{shooting=false;const p=blob?await G.add(device,{blob,tags:who,area,zoom,meta}):null;let note='';if(p&&meta)try{note=pure.photoNote(root.VoidLiveContent?.photoNeeds?.()||[],(p.meta||meta).subjects);}catch{}
+    if(active)say(p?(note?'SAVED · ':'PHOTO SAVED · ')+(note||G.count+' IN THE GALLERY'+(who.length?' · '+who.length+' TAGGED':'')):'THE PHOTO COULD NOT BE SAVED',note?6500:2200);
     if(p&&meta)try{root.VoidLiveContent?.photo?.(p.meta||meta);}catch{}},'image/jpeg',.82);
   }catch{shooting=false;if(active)say('THE PHOTO COULD NOT BE SAVED');}});
   const f=el.querySelector('[data-pc=flash]');f.classList.remove('on');void f.offsetWidth;f.classList.add('on');return true;

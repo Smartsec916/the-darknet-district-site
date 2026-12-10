@@ -178,7 +178,7 @@ arrive = function() {
 const migrationSettings = settingsPage;
 settingsPage = function() {
   migrationSettings();
-  screen.querySelector('.settings-panel').insertAdjacentHTML('beforeend', `<h2>Graphics</h2><label>Renderer<select id="renderer-setting"><option value="babylon" ${VoidGraphics.renderer==='babylon'?'selected':''}>Babylon 3D</option></select></label><label>Quality<select id="quality-setting">${Object.keys(VoidBabylon.presets).map(q=>`<option value="${q}" ${q===VoidGraphics.quality?'selected':''}>${{low:'Low',medium:'Medium',high:'High',ultra:'Ultra'}[q]||q}</option>`).join('')}</select></label><p class="fine">Quality controls resolution, sharpness and neon glow. Medium is the default and suits most computers. High and Ultra render sharper and need a strong graphics card. The game never changes this by itself. Workshop shadow changes apply on the next visit.</p><button type="button" id="graphics-reset">Reset graphics to Medium</button><h2>Walking controls</h2><label>Mouse sensitivity<input id="walking-sensitivity" type="range" min="0.0005" max="0.006" step="0.0001" value="${VoidExplorer.config.sensitivity}"></label><p class="fine">WASD · Shift sprint · C / Ctrl crouch · Space jump · E interact · 1 draw · right mouse aim · left mouse fire · R reload · I inventory</p><h2>Radio</h2><label>Local station<select id="radio-setting"><option value="">OFF / LOCATION MUSIC</option>${VoidRadio.available().map(([id,s])=>`<option value="${id}" ${VoidRadio.selection===id?'selected':''}>${s.name}</option>`).join('')}</select></label><p id="radio-status" class="fine">${escapeText(VoidRadio.status)}</p>`);
+  screen.querySelector('.settings-panel').insertAdjacentHTML('beforeend', `<h2>Graphics</h2><label>Renderer<select id="renderer-setting"><option value="babylon" ${VoidGraphics.renderer==='babylon'?'selected':''}>Babylon 3D</option></select></label><label>Quality<select id="quality-setting">${Object.keys(VoidBabylon.presets).map(q=>`<option value="${q}" ${q===VoidGraphics.quality?'selected':''}>${{low:'Low',medium:'Medium',high:'High',ultra:'Ultra'}[q]||q}</option>`).join('')}</select></label><p class="fine">Quality controls resolution, sharpness and neon glow. Medium is the default and suits most computers. High and Ultra render sharper and need a strong graphics card. The game never changes this by itself. Workshop shadow changes apply on the next visit.</p><button type="button" id="graphics-reset">Reset graphics to Medium</button><h2>Walking controls</h2><label>Mouse sensitivity<input id="walking-sensitivity" type="range" min="0.0005" max="0.006" step="0.0001" value="${VoidExplorer.config.sensitivity}"></label><p class="fine">WASD · Shift sprint · C crouch · Space jump · E interact · 1 draw · right mouse aim · left mouse fire · R reload · I inventory</p><h2>Radio</h2><label>Local station<select id="radio-setting"><option value="">OFF / LOCATION MUSIC</option>${VoidRadio.available().map(([id,s])=>`<option value="${id}" ${VoidRadio.selection===id?'selected':''}>${s.name}</option>`).join('')}</select></label><p id="radio-status" class="fine">${escapeText(VoidRadio.status)}</p>`);
 };
 screen.addEventListener('change', e => {
   if(e.target.id==='walking-sensitivity'){VoidExplorer.config.sensitivity=Math.max(.0005,Math.min(.006,Number(e.target.value)||.0022));graphicsSave();}
@@ -368,7 +368,7 @@ addEventListener('keydown', e => {
   }
   if (policy.shortcuts==='none'||(policy.shortcuts==='interface'&&!(policy.movement&&walkKey))) return;
   if (e.repeat&&!walkingKeys.has(e.code)) return;
-  if (['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ShiftLeft', 'ShiftRight', 'KeyC', 'ControlLeft', 'ControlRight', 'KeyQ', 'KeyR', 'KeyX'].includes(e.code)) {
+  if (['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ShiftLeft', 'ShiftRight', 'KeyC', 'KeyQ', 'KeyR', 'KeyX'].includes(e.code)) {
     e.preventDefault();
     walkingKeys.add(e.code);
   }
@@ -441,7 +441,7 @@ update = function(dt) {
     const moving = {
       x: FM.clamp(Number(walkingKeys.has('KeyD')) - Number(walkingKeys.has('KeyA')) + VoidInput.axes.moveX,-1,1),
       z: FM.clamp(Number(walkingKeys.has('KeyW')) - Number(walkingKeys.has('KeyS')) + VoidInput.axes.moveZ,-1,1),
-      crouch: walkingKeys.has('KeyC')||walkingKeys.has('ControlLeft')||walkingKeys.has('ControlRight')||VoidInput.virtual.has('crouch'),
+      crouch: walkingKeys.has('KeyC')||VoidInput.virtual.has('crouch'),
       run: walkingKeys.has('ShiftLeft') || walkingKeys.has('ShiftRight')||VoidInput.virtual.has('sprint')
     };
     if(!VoidInputState.current.movement){moving.x=0;moving.z=0;moving.run=false;moving.crouch=false;}

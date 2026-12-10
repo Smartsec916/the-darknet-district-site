@@ -24,8 +24,9 @@
   hostile:{word:'HOSTILE',colour:'#ff4646',icon:'✖',help:'Enemies attack on sight; shoot back freely.'}};
  // Combat-capable figures (the Skirmish raider's armoured body, three outfits) and how they behave.
  const FIGURES={security:{name:'Security guard',armour:'#3f4a55',trim:'#1b2228',visor:'#e0b23a',hp:1},merc:{name:'Mercenary',armour:'#4e5552',trim:'#22292b',visor:'#b84439',hp:1},
-  enforcer:{name:'Enforcer',armour:'#5d3a3a',trim:'#251818',visor:'#ff5a3c',hp:1.35}};
- const ROLES=['guard','patrol'],ON_DEATH=['retry','fail'],LIMIT={armed:12,route:6,areas:40,places:24,table:240};
+  enforcer:{name:'Enforcer',armour:'#5d3a3a',trim:'#251818',visor:'#ff5a3c',hp:1.35},
+  robot:{name:'IronEye Drone',armour:'#2b3038',trim:'#15181c',visor:'#ffb020',hp:1,model:'robot'}};   // model:'robot': wears the standard robot (VoidCrowd.robots, docs/development/ROBOTS.md); the colours are its stand-in while the model loads
+ const ROLES=['guard','patrol'],ON_DEATH=['retry','fail'],LIMIT={armed:12,route:6,areas:40,places:24,table:240},REACH=4;   // REACH: how far (m) a patrol route point may lie past its room's walls (into the room next door)
  const ARMED_KEYS=['id','at','x','z','figure','role','route','yaw'],COMBAT_KEYS=['areas','places','armed','onDeath'],TABLE_KEYS=['areas','modules'];
  const ID=/^[a-z][a-z0-9-]{0,23}$/,REF=/^([a-z][a-z0-9-]{0,23})(?:\/([a-z][a-z0-9-]{0,11}))?$/;
  // The base pistol Admin sells (price: Combat Balance pistolPrice). One-time purchase; progression.personal.weapons.
@@ -131,7 +132,10 @@
     const r=refOf(m,a.at);if(!r||!r.mod){out.push(w+': choose the room (module) they stand in.');continue;}
     const b=(ctx.types&&ctx.types[r.type]&&ctx.types[r.type].bounds)||null,inside=(x,z)=>num(x)&&num(z)&&(!b||(x>=b[0]&&x<=b[1]&&z>=b[2]&&z<=b[3]));
     if(!inside(a.x,a.z))out.push(w+': they must stand inside the room'+(b?' (x '+b[0]+'..'+b[1]+', z '+b[2]+'..'+b[3]+')':'')+'.');
-    if(a.route!=null){if(!Array.isArray(a.route)||a.route.length>LIMIT.route||a.route.some(p=>!Array.isArray(p)||p.length!==2||!inside(p[0],p[1])))out.push(w+': a patrol route is up to '+LIMIT.route+' points inside the room.');}
+    // a route point may reach REACH metres past the room's own walls (the owner, 10 Dec 2026: a patrol that "also walks into" a side office): through a door into the room next to it.
+    // Where there is no door the walls stop the walker as they stop the player; where they stand (x, z) is still inside their own room.
+    const near=(x,z)=>num(x)&&num(z)&&(!b||(x>=b[0]-REACH&&x<=b[1]+REACH&&z>=b[2]-REACH&&z<=b[3]+REACH));
+    if(a.route!=null){if(!Array.isArray(a.route)||a.route.length>LIMIT.route||a.route.some(p=>!Array.isArray(p)||p.length!==2||!near(p[0],p[1])))out.push(w+': a patrol route is up to '+LIMIT.route+' points inside the room (a point may reach '+REACH+' m into the room next door).');}
     if(a.role==='patrol'&&!(Array.isArray(a.route)&&a.route.length>=1))out.push(w+': a patrol needs at least one route point.');}}
   return out;}
  const r2=v=>Math.round(v*100)/100;
@@ -162,6 +166,6 @@
  function dueNow(m,rec){if(!m||!rec||!rec.acquired||rec.completed)return null;const done=rec.objectives||{};const o=(m.objectives||[]).find(x=>x&&done[x.id]!==true);return o&&o.kind==='zone'?{mission:m.id,step:o.id}:null;}
  // The admin inventory's `zones` (the server checks with the same lists).
  function inventory(){return {zones:ZONES.slice(),default:DEFAULT,figures:Object.keys(FIGURES),roles:ROLES.slice(),onDeath:ON_DEATH.slice(),limit:{...LIMIT},weapons:WEAPONS.slice(),armedKeys:ARMED_KEYS.slice(),combatKeys:COMBAT_KEYS.slice(),tableKeys:TABLE_KEYS.slice(),stepKeys:STEP_KEYS.slice()};}
- const api={SKIRMISH_DIFFICULTY,GROUND,gun,skirmish,shotDir,STEP_KEYS,stepProblems,stripStep,changesNow,waiting,dueNow,ZONES,DEFAULT,INFO,FIGURES,ROLES,ON_DEATH,LIMIT,PISTOL,WEAPONS,TUNE,REF,tune,rules,zoneAt,press,rearm,provoke,hostileNow,lineClear,sees,enemy,step,hurt,tableProblems,cleanTable,refOf,combatProblems,stripCombat,inventory,isZone};
+ const api={SKIRMISH_DIFFICULTY,GROUND,gun,skirmish,shotDir,STEP_KEYS,stepProblems,stripStep,changesNow,waiting,dueNow,ZONES,DEFAULT,INFO,FIGURES,ROLES,ON_DEATH,LIMIT,REACH,PISTOL,WEAPONS,TUNE,REF,tune,rules,zoneAt,press,rearm,provoke,hostileNow,lineClear,sees,enemy,step,hurt,tableProblems,cleanTable,refOf,combatProblems,stripCombat,inventory,isZone};
  if(node)module.exports=api;else root.VoidZones=api;
 })(globalThis);

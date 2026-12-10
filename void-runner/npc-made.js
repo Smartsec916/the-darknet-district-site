@@ -79,12 +79,14 @@
  /* Every model a giver can be made from: the game's NPC and crowd files that can stand (an idle clip). The street cat is moved by its own code, so it is not offered. */
  const LICENSED=()=>(NPL()&&NPL().LICENSED)||/^(vr-companion-.+|studio-warrior|npc-dax|npc-upload-[0-9a-f]{32})$/;
  const pretty=a=>a.replace(/^npc-|^vr-/,'').replace(/-/g,' ').replace(/\b\w/g,c=>c.toUpperCase());
- function models(){const C=CROWD()||{},clips=C.clips||{},street=C.street||{},out=[];
+ function models(){const C=CROWD()||{},clips=C.clips||{},street=C.street||{},robots=C.robots?.models||{},out=[];
   for(const [asset,list] of Object.entries(clips)){if(asset==='npc-street-cat'||asset.startsWith('local-model-')||!Array.isArray(list)||!list.includes('idle'))continue;const lic=LICENSED().test(asset);
-   out.push({asset,label:C.prepared?.find(p=>p.asset===asset)?.name||pretty(asset),licensed:lic,clips:list.slice(),walk:list.includes('walk'),group:lic?'licensed':street[asset]?'street':/^npc-/.test(asset)?'named':'older'});}
-  const rank={street:0,named:1,older:2,licensed:3};return out.sort((a,b)=>rank[a.group]-rank[b.group]||a.asset.localeCompare(b.asset));}
- const GROUPS={street:'Street people',named:'Named characters’ models',older:'Older figures (off-world places)',licensed:'Licensed models (recolour and hide only, never any AI tool)'};
+   out.push({asset,label:C.prepared?.find(p=>p.asset===asset)?.name||robots[asset]?.name||pretty(asset),licensed:lic,clips:list.slice(),walk:list.includes('walk'),group:lic?'licensed':robots[asset]?'robot':street[asset]?'street':/^npc-/.test(asset)?'named':'older'});}
+  const rank={street:0,robot:1,named:2,older:3,licensed:4};return out.sort((a,b)=>rank[a.group]-rank[b.group]||a.asset.localeCompare(b.asset));}
+ const GROUPS={street:'Street people',robot:'Robots',named:'Named characters’ models',older:'Older figures (off-world places)',licensed:'Licensed models (recolour and hide only, never any AI tool)'};
  const modelOf=a=>models().find(m=>m.asset===a)||null;
+ /* The model a robot NPC is made from unless another is chosen: the registry's standard robot (crowd.js robots). */
+ const standardRobot=()=>{const id=CROWD()?.robots?.standard;return id&&modelOf(id)?id:null;};
  /* The file the game loads for a model: a licensed one ships scrambled (.vrpak) where its licence asks for it (vr-companions.js says which). */
  function teaResident(asset){const duo=node?req('./tea-duo.js'):root.VoidTeaDuo;return Object.values(duo?.PEOPLE||{}).find(p=>p.model===asset);}
  function fileOf(asset){if(asset==='npc-tourist')asset='npc-casual-m';if(['npc-pixel','npc-neon','npc-riva-lux','npc-cherry-byte','npc-patch'].includes(asset))return 'assets/models/crowd/'+asset+'.vrpak';if(/^npc-upload-[a-f0-9]{32}$/.test(asset)||CROWD()?.prepared?.some(p=>p.asset===asset))return 'assets/models/crowd/'+asset+'.vrpak';const tea=teaResident(asset);if(tea)return tea.file;const C=COMP();const e=C&&C.list?C.list().find(x=>x&&x.model===asset&&x.file):null;if(e)return 'assets/models/crowd/'+e.file;if(/^(studio-warrior|npc-dax)$/.test(asset))return 'assets/models/crowd/'+asset+'.vrpak';return 'assets/models/crowd/'+asset+'.glb';}
@@ -176,7 +178,7 @@
   for(const [key,clip] of Object.entries(draft.clips||{}))if(clip?.who===id)delete draft.clips[key];
   return true;
  }
- const api={deletionReferences,deleteCharacter,BUILTIN,adultAllowed,ACTION,ID,LIMIT,KEYS,DEVICES,SHOW,SHOW_TEXT,GROUPS,slug,idFor,models,modelOf,fileOf,teaResident,items,ships,clean,validProfile,conversationLines,WORLD_DEFAULT,validWorldBehavior,validRelationships,validShift,validResidence,residenceAtHome,selectRelationship,nearbySeat,proximityActive,basePlan,areaOf,usesPath,problems,giverFacts,exists,inventory};
+ const api={deletionReferences,deleteCharacter,BUILTIN,adultAllowed,ACTION,ID,LIMIT,KEYS,DEVICES,SHOW,SHOW_TEXT,GROUPS,slug,idFor,models,modelOf,standardRobot,fileOf,teaResident,items,ships,clean,validProfile,conversationLines,WORLD_DEFAULT,validWorldBehavior,validRelationships,validShift,validResidence,residenceAtHome,selectRelationship,nearbySeat,proximityActive,basePlan,areaOf,usesPath,problems,giverFacts,exists,inventory};
  if(node){module.exports=api;return;}
 
  // ================================================================= browser: the figures in the game
