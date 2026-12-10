@@ -1408,3 +1408,26 @@ test('staged transfer teardown cannot interrupt pending settlement or retire its
  assert.equal(registry.retainedOwner('monk'),next);assert.equal(registry.observe(next).identity,next.identity);
  assert.equal(registry.dispose(next),false);await flushStyle();assert.equal(registry.dispose(next),true);
 });
+
+test('stopped transfer before admission cannot reopen its bound destination controller',async()=>{
+ const {createReservedDestinationTransfer,createSessionDestinationRegistry}=require('../void-runner/ncz-npc-destination.js');
+ const x=reservedControllerFixture(),registry=createSessionDestinationRegistry({account:'pilot',session:x.owner.session,ledger:x.ledger});
+ const t=createReservedDestinationTransfer({sourceDriver:x.driver,controller:x.controller,registry,sourceActors:x.sourceActors});
+ assert.equal(t.requestStop(),true);
+ assert.ok(x.claim());assert.equal(x.scan(),true);
+ assert.equal(await x.controller.prepareReserved(),null);
+ assert.equal(x.built(),0);assert.equal(x.loads(),0);assert.equal(x.releaseCalls(),0);
+ assert.equal(x.ledger.read('pilot','monk'),x.owner);assert.equal(x.source.isEnabled(),true);
+});
+test('stopped crossing cannot reopen its bound controller after verified destination disposal',async()=>{
+ const {createReservedDestinationTransfer,createSessionDestinationRegistry}=require('../void-runner/ncz-npc-destination.js');
+ const x=reservedControllerFixture(),registry=createSessionDestinationRegistry({account:'pilot',session:x.owner.session,ledger:x.ledger});
+ const t=createReservedDestinationTransfer({sourceDriver:x.driver,controller:x.controller,registry,sourceActors:x.sourceActors});
+ assert.ok(x.claim());assert.equal(x.scan(),true);assert.equal(await t.advance(.08,1),'crossing');
+ const proof=x.driver.reservedEvidence();assert.equal(t.requestStop(),true);
+ await flushStyle();assert.equal(x.controller.recoverQuarantine(),true);
+ assert.equal(x.last().isDisposed,true);assert.equal(x.driver.reservedEvidence(),proof);
+ assert.equal(await x.controller.prepareReserved(),null);
+ assert.equal(x.built(),1);assert.equal(x.loads(),1);assert.equal(x.retirements(),0);
+ assert.equal(x.ledger.read('pilot','monk'),x.owner);assert.equal(x.source.isEnabled(),true);
+});

@@ -728,7 +728,7 @@
    reserveDestination:s=>current(s)?ledger.reserveDestination(s):null,
    consumeSourceEvidence:(s,p)=>current(s)&&sourceDriver.reservedEvidence()===p&&current(s)?p:null,
    isOwnerCurrent:o=>ledger.read(o.account,o.actor)===o&&ownerScopeCurrent(o)===true&&ledger.read(o.account,o.actor)===o});
-  const state={sourceDriver,ledger,handle:null};
+  const state={sourceDriver,ledger,handle:null,revokePreparation:()=>{cancelled=true;}};
   async function prepareReserved(){
    if(preparing||cancelled)return null;
    preparing=true;
@@ -827,6 +827,9 @@
   const blocked=()=>{phase='blocked';return phase;};
   // Never close a possibly promoted mount, or release the source authority.
   function stopBeforeSettlement(){
+   // The pump is single-use: after a terminal stop, the same controller
+   // must not reopen a destination using a still-held source scan.
+   binding.revokePreparation();
    try{if(mount&&sourceOwner&&!sourceDriver.settlement()&&
      binding.ledger.read(sourceOwner.account,sourceOwner.actor)===sourceOwner)mount.close();}catch{}
    return blocked();
