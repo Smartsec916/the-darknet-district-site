@@ -840,24 +840,27 @@
    try{
     if(phase==='waiting'){
      const scope=sourceDriver.reservedDestinationScope(),reserved=sourceDriver.reservedEvidence();
+     if(stopRequested)return stopBeforeSettlement();
      if(!scope||!reserved)return phase;
      if(scope.account!==registryScope.account||scope.session!==registryScope.session)return stopBeforeSettlement();
      sourceOwner=binding.ledger.read(scope.account,scope.actor);
-     if(!sourceOwner||sourceOwner.identity!==scope.sourceIdentity||sourceOwner.controller!==scope.sourceController)return blocked();
+     if(stopRequested||!sourceOwner||sourceOwner.identity!==scope.sourceIdentity||sourceOwner.controller!==scope.sourceController)return stopBeforeSettlement();
      actor=scope.actor;proof=reserved;phase='preparing';
      mount=await controller.prepareReserved();
      if(!mount||stopRequested||sourceDriver.reservedEvidence()!==proof||!sourceDriver.destinationScopeCurrent(scope)||stopRequested)return stopBeforeSettlement();
      phase='crossing';
-     if(!mount.authorizeExit(proof))return stopBeforeSettlement();
+     if(!mount.authorizeExit(proof)||stopRequested)return stopBeforeSettlement();
      return phase;
     }
     if(phase==='crossing'){
-     if(sourceDriver.reservedEvidence()!==proof||!mount.tick(Math.min(dt,.08),time))return stopBeforeSettlement();
+     if(sourceDriver.reservedEvidence()!==proof||stopRequested||!mount.tick(Math.min(dt,.08),time)||stopRequested)return stopBeforeSettlement();
      mount.stepExit(Math.min(dt,.08),2);
+     if(stopRequested)return stopBeforeSettlement();
      const arrival=mount.observeArrival();
-     if(!arrival){if(!mount.observe())return stopBeforeSettlement();return phase;}
+     if(stopRequested)return stopBeforeSettlement();
+     if(!arrival){if(!mount.observe()||stopRequested)return stopBeforeSettlement();return phase;}
      const receipt=mount.issueArrivalReceipt();
-     if(!receipt)return stopBeforeSettlement();
+     if(!receipt||stopRequested)return stopBeforeSettlement();
      // From this point the receipt cannot be retried; retain ambiguous
      // ownership/cleanup rather than closing a possibly promoted mount.
      phase='settling';
@@ -883,8 +886,13 @@
    if(phase==='preparing'){
     stopRequested=true;controller.cancelPreparation();return true;
    }
-   if(busy||(phase!=='waiting'&&phase!=='crossing'))return false;
-   stopRequested=true;stopBeforeSettlement();return true;
+   if(phase!=='waiting'&&phase!=='crossing')return false;
+   stopRequested=true;
+   // Renderer teardown can be reentrant from a geometry or door callback.
+   // Revoke admission immediately, but let the in-flight frame unwind before
+   // explicitly closing its mount. The frame must not consume a receipt.
+   if(busy){binding.revokePreparation();return true;}
+   stopBeforeSettlement();return true;
   }
   return Object.freeze({advance,requestStop,status:()=>phase,retainedOwner:()=>owner});
  }

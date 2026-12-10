@@ -1035,7 +1035,7 @@ test('trusted mount preparation cannot bypass resolver via legacy attachment and
 
 // Compose the actual isolated factory and mount against the actual source
 // ownership driver; engine, scanner and assets are deterministic fixtures.
-function reservedControllerFixture({onLoad=async()=>{},onLook=async()=>{},blocked=()=>false,allowOwner=()=>true,settleImmediately=false,independentOwner=false,ledger:injectedLedger,session:injectedSession}={}){
+function reservedControllerFixture({onLoad=async()=>{},onLook=async()=>{},onGateTick=()=>{},onExitRelease=()=>{},blocked=()=>false,allowOwner=()=>true,settleImmediately=false,independentOwner=false,ledger:injectedLedger,session:injectedSession}={}){
  const {createReservedDestinationController}=require('../void-runner/ncz-npc-destination.js');
  const {createMountedSourceOwnership}=require('../void-runner/ncz-npc-ownership.js');
  const Q={valid:q=>['oldtown','avenue'].includes(q),lane:k=>k==='north:foot-w'?{kind:'foot',gate:'north',mid:[52.8,-23],doors:{hi:{id:'exit',x:53.8,z:-23}}}:null,
@@ -1081,9 +1081,9 @@ function reservedControllerFixture({onLoad=async()=>{},onLook=async()=>{},blocke
    people=o.actorPeople();const sensor={id:'exit',can:false,open:0},solid=o.doorContext.solids()[0];
    const doors={secured:true,list:[sensor],closed:()=>sensor.open===0,secure(v){this.secured=v;},release(id){
     if(this.secured||id!==sensor.id)return false;
-    releaseCalls++;sensor.can=true;return true;
+    releaseCalls++;sensor.can=true;onExitRelease();return true;
    }};
-   return {quarter:o.quarter,doors,dispose(){},tick(){if(sensor.can){sensor.open=1;solid.open=true;}},
+   return {quarter:o.quarter,doors,dispose(){},tick(){onGateTick();if(sensor.can){sensor.open=1;solid.open=true;}},
     actorOwnsLane:(id,node,lane)=>id==='monk'&&lane===candidate.lane&&people.get(id)?.node===node,
     actorPosition(id){const node=people.get(id)?.node;return node?{x:node.position.x,z:node.position.z,quarter:o.quarter,identity:node}:null;}};
   }});
@@ -1504,4 +1504,25 @@ for(const mismatch of ['account','campaign'])test('terminal scope rejection revo
  assert.equal(await transfer.advance(.08,2),'blocked');
  assert.equal(x.loads(),0);assert.equal(x.built(),0);assert.equal(x.releaseCalls(),0);assert.equal(x.retirements(),0);
  assert.equal(x.driver.reservedEvidence(),proof);assert.equal(x.ledger.read('pilot','monk'),x.owner);assert.equal(x.source.isEnabled(),true);
+});
+
+for(const callback of ['door-release','gate-tick','collision'])test('reentrant destination stop prevents receipt settlement: '+callback,async()=>{
+ const {createReservedDestinationTransfer,createSessionDestinationRegistry}=require('../void-runner/ncz-npc-destination.js');
+ let transfer,acknowledged=false,calls=0;
+ const stop=()=>{calls++;acknowledged=transfer.requestStop();};
+ const x=reservedControllerFixture({onExitRelease:callback==='door-release'?stop:()=>{},onGateTick:callback==='gate-tick'?stop:()=>{},
+  blocked:()=>{if(callback==='collision')stop();return false;}});
+ const registry=createSessionDestinationRegistry({account:'pilot',session:x.owner.session,ledger:x.ledger});
+ transfer=createReservedDestinationTransfer({sourceDriver:x.driver,controller:x.controller,registry,sourceActors:x.sourceActors});
+ assert.ok(x.claim());assert.equal(x.scan(),true);const proof=x.driver.reservedEvidence();
+ const first=await transfer.advance(.08,1);
+ if(callback!=='door-release'){assert.equal(first,'crossing');await transfer.advance(.08,2);}
+ assert.equal(calls,1);assert.equal(acknowledged,true);assert.equal(transfer.status(),'blocked');
+ assert.equal(x.retirements(),0);assert.equal(x.driver.reservedEvidence(),proof);
+ assert.equal(x.ledger.read('pilot','monk'),x.owner);assert.equal(x.source.isEnabled(),true);
+ assert.equal(registry.retainedOwner('monk'),null);
+ await flushStyle();x.controller.recoverQuarantine();
+ assert.equal(x.last().isDisposed,true);assert.equal(x.sourceScene.isDisposed,false);
+ assert.equal(await x.controller.prepareReserved(),null);assert.equal(x.loads(),1);
+ assert.equal(await transfer.advance(.08,3),'blocked');
 });
