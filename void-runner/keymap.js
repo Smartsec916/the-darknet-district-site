@@ -10,7 +10,7 @@
  // Fixed on-foot keys (not rebindable today). `src`: the file whose key handling this entry mirrors.
  const FIXED_WALKING=[
   {codes:['KeyW'],label:'Forward',src:'babylon-integration.js'},{codes:['KeyA'],label:'Left',src:'babylon-integration.js'},{codes:['KeyS'],label:'Back',src:'babylon-integration.js'},{codes:['KeyD'],label:'Right',src:'babylon-integration.js'},
-  {codes:['ShiftLeft','ShiftRight'],label:'Run',src:'babylon-integration.js'},{codes:['KeyC','ControlLeft','ControlRight'],label:'Crouch',src:'babylon-integration.js'},
+  {codes:['ShiftLeft','ShiftRight'],label:'Run',src:'babylon-integration.js'},{codes:['KeyC'],label:'Crouch',src:'babylon-integration.js'},
   {codes:['KeyE'],label:'Use',src:'babylon-integration.js'},{codes:['Space'],label:'Jump',src:'prologue-integration.js'},{codes:['KeyR'],label:'Reload',src:'prologue-integration.js'},
   {codes:['KeyI'],label:'Inventory',src:'prologue-integration.js'},{codes:['Digit1','KeyH'],label:'Draw / holster',src:'prologue-integration.js'},
   {codes:['KeyB'],label:'Camera',src:'device-camera.js'},{codes:['KeyG'],label:'Taxi',src:'road-taxi.js'},{codes:['Digit2'],label:'Rifle',src:'mouse-control.js'}

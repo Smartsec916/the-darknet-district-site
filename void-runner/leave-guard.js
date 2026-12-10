@@ -1,9 +1,9 @@
-/* LEAVE GUARD (the owner, 10 Dec 2026: "I was crouching and trying to move forward, the window closed"). Crouch is C or Ctrl, forward is W, and Ctrl+W is the
-   browser's own "close this tab" shortcut. A web page is not allowed to cancel it (unlike Ctrl+S, Ctrl+D, Ctrl+R, which the walking keys already swallow), so:
+/* LEAVE GUARD (the owner, 10 Dec 2026: "I was crouching and trying to move forward, the window closed"). Crouch was C or Ctrl, forward is W, and Ctrl+W is the
+   browser's own "close this tab" shortcut. Ctrl is no longer a crouch key (his decision the same day: "just C"); this stays for the hand that still reaches for it. A web page is not allowed to cancel it (unlike Ctrl+S, Ctrl+D, Ctrl+R, which the walking keys already swallow), so:
    - ON FOOT, WITH CTRL HELD: the browser is asked to confirm before the page goes away ("Leave site? Changes you made may not be saved"). CANCEL keeps the game.
      Only then: the menu's own exits, a reload from a button and closing the tab with the mouse are never questioned.
    - FULLSCREEN (Chrome / Edge): the keys W, T and N are taken for the game (Keyboard Lock), so Ctrl+W, Ctrl+T and Ctrl+N never reach the browser at all.
-   Crouching with C never had the problem. Pure rule: shouldWarn (tests/leave-guard.test.cjs). */
+   Pure rule: shouldWarn (tests/leave-guard.test.cjs). */
 (function(root){
  'use strict';
  const ON_FOOT=['walking','skirmish-fps'],LOCK_KEYS=['KeyW','KeyT','KeyN'];
