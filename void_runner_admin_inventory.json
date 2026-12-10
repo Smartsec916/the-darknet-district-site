@@ -2578,6 +2578,81 @@
             ]
           },
           {
+            "id": "under-tea-room-cushion-d-s",
+            "x": -4.18,
+            "z": -98.5,
+            "yaw": -1.5708,
+            "poses": [
+              "kneel",
+              "cross",
+              "knees"
+            ],
+            "front": [
+              -4.18,
+              -99.98
+            ]
+          },
+          {
+            "id": "under-tea-room-cushion-d-w",
+            "x": -4.93,
+            "z": -99.25,
+            "yaw": 0,
+            "poses": [
+              "kneel",
+              "cross",
+              "knees"
+            ],
+            "front": [
+              -4.93,
+              -99.98
+            ]
+          },
+          {
+            "id": "under-tea-room-cushion-e-s",
+            "x": -6.28,
+            "z": -98.5,
+            "yaw": -1.5708,
+            "poses": [
+              "kneel",
+              "cross",
+              "knees"
+            ],
+            "front": [
+              -6.28,
+              -99.98
+            ]
+          },
+          {
+            "id": "under-tea-room-cushion-e-w",
+            "x": -7.03,
+            "z": -99.25,
+            "yaw": 0,
+            "poses": [
+              "kneel",
+              "cross",
+              "knees"
+            ],
+            "front": [
+              -7.03,
+              -99.98
+            ]
+          },
+          {
+            "id": "under-tea-room-cushion-e-n",
+            "x": -7.78,
+            "z": -98.5,
+            "yaw": 1.5708,
+            "poses": [
+              "kneel",
+              "cross",
+              "knees"
+            ],
+            "front": [
+              -7.78,
+              -99.98
+            ]
+          },
+          {
             "id": "under-sleeping-room-cot-1",
             "x": -11.25,
             "z": -105.78,
@@ -4865,6 +4940,81 @@
             ]
           },
           {
+            "id": "under-tea-room-cushion-d-s",
+            "x": -4.18,
+            "z": -98.5,
+            "yaw": -1.5708,
+            "poses": [
+              "kneel",
+              "cross",
+              "knees"
+            ],
+            "front": [
+              -4.18,
+              -99.98
+            ]
+          },
+          {
+            "id": "under-tea-room-cushion-d-w",
+            "x": -4.93,
+            "z": -99.25,
+            "yaw": 0,
+            "poses": [
+              "kneel",
+              "cross",
+              "knees"
+            ],
+            "front": [
+              -4.93,
+              -99.98
+            ]
+          },
+          {
+            "id": "under-tea-room-cushion-e-s",
+            "x": -6.28,
+            "z": -98.5,
+            "yaw": -1.5708,
+            "poses": [
+              "kneel",
+              "cross",
+              "knees"
+            ],
+            "front": [
+              -6.28,
+              -99.98
+            ]
+          },
+          {
+            "id": "under-tea-room-cushion-e-w",
+            "x": -7.03,
+            "z": -99.25,
+            "yaw": 0,
+            "poses": [
+              "kneel",
+              "cross",
+              "knees"
+            ],
+            "front": [
+              -7.03,
+              -99.98
+            ]
+          },
+          {
+            "id": "under-tea-room-cushion-e-n",
+            "x": -7.78,
+            "z": -98.5,
+            "yaw": 1.5708,
+            "poses": [
+              "kneel",
+              "cross",
+              "knees"
+            ],
+            "front": [
+              -7.78,
+              -99.98
+            ]
+          },
+          {
             "id": "under-sleeping-room-cot-1",
             "x": -11.25,
             "z": -105.78,
@@ -5308,6 +5458,81 @@
             "front": [
               -5.13,
               -100.95
+            ]
+          },
+          {
+            "id": "under-tea-room-cushion-d-s",
+            "x": -4.18,
+            "z": -98.5,
+            "yaw": -1.5708,
+            "poses": [
+              "kneel",
+              "cross",
+              "knees"
+            ],
+            "front": [
+              -4.18,
+              -99.98
+            ]
+          },
+          {
+            "id": "under-tea-room-cushion-d-w",
+            "x": -4.93,
+            "z": -99.25,
+            "yaw": 0,
+            "poses": [
+              "kneel",
+              "cross",
+              "knees"
+            ],
+            "front": [
+              -4.93,
+              -99.98
+            ]
+          },
+          {
+            "id": "under-tea-room-cushion-e-s",
+            "x": -6.28,
+            "z": -98.5,
+            "yaw": -1.5708,
+            "poses": [
+              "kneel",
+              "cross",
+              "knees"
+            ],
+            "front": [
+              -6.28,
+              -99.98
+            ]
+          },
+          {
+            "id": "under-tea-room-cushion-e-w",
+            "x": -7.03,
+            "z": -99.25,
+            "yaw": 0,
+            "poses": [
+              "kneel",
+              "cross",
+              "knees"
+            ],
+            "front": [
+              -7.03,
+              -99.98
+            ]
+          },
+          {
+            "id": "under-tea-room-cushion-e-n",
+            "x": -7.78,
+            "z": -98.5,
+            "yaw": 1.5708,
+            "poses": [
+              "kneel",
+              "cross",
+              "knees"
+            ],
+            "front": [
+              -7.78,
+              -99.98
             ]
           },
           {
@@ -17099,7 +17324,7 @@
               -9.33,
               -4.13,
               -106.1,
-              -100.9
+              -96.9
             ],
             [
               -15.33,
@@ -17597,7 +17822,7 @@
               -9.73,
               -3.73,
               -106.5,
-              -100.5
+              -96.5
             ],
             [
               -15.73,
@@ -17867,6 +18092,42 @@
               -9.23,
               -101.3,
               -100.6
+            ],
+            [
+              -4.475,
+              -3.825,
+              -100.6,
+              -100.4
+            ],
+            [
+              -9.625,
+              -7.475,
+              -100.6,
+              -100.4
+            ],
+            [
+              -7.475,
+              -5.925,
+              -100.54,
+              -100.38
+            ],
+            [
+              -9.63,
+              -8.23,
+              -100.4,
+              -96.6
+            ],
+            [
+              -8.23,
+              -3.83,
+              -97.745,
+              -96.595
+            ],
+            [
+              -8.23,
+              -3.83,
+              -99.55,
+              -97.75
             ],
             [
               -12.33,
@@ -76950,7 +77211,7 @@
       "tea-under": {
         "cat": "various",
         "name": "Underground tea room",
-        "w": 3,
+        "w": 5,
         "d": 3,
         "ceil": 3.2,
         "portal": false,
@@ -77037,6 +77298,46 @@
               "cross",
               "knees"
             ]
+          },
+          {
+            "name": "cushion-d-s",
+            "poses": [
+              "kneel",
+              "cross",
+              "knees"
+            ]
+          },
+          {
+            "name": "cushion-d-w",
+            "poses": [
+              "kneel",
+              "cross",
+              "knees"
+            ]
+          },
+          {
+            "name": "cushion-e-s",
+            "poses": [
+              "kneel",
+              "cross",
+              "knees"
+            ]
+          },
+          {
+            "name": "cushion-e-w",
+            "poses": [
+              "kneel",
+              "cross",
+              "knees"
+            ]
+          },
+          {
+            "name": "cushion-e-n",
+            "poses": [
+              "kneel",
+              "cross",
+              "knees"
+            ]
           }
         ],
         "sockets": [
@@ -77058,8 +77359,8 @@
           "lights"
         ],
         "bounds": [
-          -2.9,
-          2.9,
+          -4.9,
+          4.9,
           -2.9,
           2.9
         ]
@@ -78253,7 +78554,7 @@
       "spawn"
     ]
   },
-  "revision": "f9d26990c22c2944",
+  "revision": "2c4debcfac58f38c",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -94541,661 +94842,661 @@
     },
     {
       "source": "void-runner/main-story.js",
-      "line": 110,
+      "line": 113,
       "text": "start:{how:'notification',channel:'comms',from:'milked-fish',header:'FISH // INCOMING CALL · V1 TRANSLATION',text:FISH_CALL.join('\\n'),when:{kind:'game-time',mission:CORPORATE.id,value:FISH_DELAY}},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/main-story.js",
-      "line": 113,
+      "line": 116,
       "text": "evidence:[{id:'tea-talk',title:'Overheard at the tea house',kind:'audio',text:'Associate 1: \"Reyes is getting desperate. He\\'s running out of options.\"\\nAssociate 2: \"Has he agreed to the percentage?\"\\nAssociate 1: \"Fifty-one. He\\'s not happy about it, but he doesn\\'t have much choice.\"\\nAssociate 2: \"And the admission requirement?\"\\nAssociate 1: \"That comes later. The preliminary agreement has already been sent to his personal computer.\"\\nAssociate 2: \"The board wants this completed before the end of the week.\"'}],",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/main-story.js",
-      "line": 115,
+      "line": 118,
       "text": "{id:'receive-call',kind:'message',label:'Receive Fish\\'s call.',npc:'',place:'',item:'',say:[],early:[]},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/main-story.js",
-      "line": 117,
+      "line": 120,
       "text": "{id:'travel',kind:'enter',place:'under-tea-room',label:'Travel to the underground tea house.',via:'comms',npc:'',item:'',early:[],say:[IRIS('Fish brought me up to speed. Find somewhere nearby where you can hear them.'),IRIS('Don\\'t get too close. You\\'re just another customer having tea.')]},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/main-story.js",
-      "line": 120,
+      "line": 123,
       "text": "{id:'overhear',kind:'overhear',npc:'tea-associate-1',near:6,close:1.5,label:'Overhear their conversation.',",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/main-story.js",
-      "line": 121,
+      "line": 124,
       "text": "say:[AS1('Reyes is getting desperate. He\\'s running out of options.'),AS2('Has he agreed to the percentage?'),AS1('Fifty-one. He\\'s not happy about it, but he doesn\\'t have much choice.'),AS2('And the admission requirement?'),AS1('That comes later. The preliminary agreement has already been sent to his personal computer.'),AS2('The board wants this completed before the end of the week.')]},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/main-story.js",
-      "line": 124,
+      "line": 127,
       "text": "say:[FISH('Fifty-one percent? That\\'s not an ordinary investment. Someone wants control of his company.'),FISH('I\\'ve managed to find his residential address. I\\'ll send it to you now.'),FISH('I\\'ve also forwarded everything to Admin and Iris.')]}],",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/main-story.js",
-      "line": 125,
+      "line": 128,
       "text": "ending:{npc:'',place:'',label:'',say:[]},choices:[],unlocks:[{kind:'evidence',id:'tea-talk',when:'overhear'}]};",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/main-story.js",
-      "line": 131,
+      "line": 134,
       "text": "start:{how:'notification',channel:'comms',from:'iris',header:'IRIS // INCOMING CALL',text:['Fish sent me the address. Reyes is away from home at the moment, so now\\'s our opportunity.','You\\'re going to need to get inside his apartment.','Approach the door\\'s access panel. Your device can interface with it.','I\\'ll walk you through the process.'].join('\\n'),when:{kind:'game-time',mission:'m004-a-promising-investment',value:M005_AFTER}},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/main-story.js",
-      "line": 133,
+      "line": 136,
       "text": "evidence:[{id:'br-proposal',title:'Investment proposal (Halden Reyes)',kind:'document',text:'BLACKROCK HOLDINGS\\nRecipient: Veyra Dynamics\\nFounder: Halden Reyes\\nProposed investment: 12,000,000 CR\\nEquity transfer: 51%\\nVoting rights: Majority control\\nAdditional conditions: Confidential\\nStatus: Pending admission'},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/main-story.js",
-      "line": 134,
+      "line": 137,
       "text": "{id:'reyes-message',title:'Message on Halden\\'s computer',kind:'document',text:'\"Mr. Reyes, your preliminary agreement has been received. Further instructions regarding admission will be provided following your final approval meeting.\"'},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/main-story.js",
-      "line": 135,
+      "line": 138,
       "text": "{id:'reyes-calendar',title:'Office address and calendar entry',kind:'document',text:'Veyra Dynamics office: No. 41, The Avenue.\\nCalendar: confidential investment correspondence is stored on the company\\'s internal network.'}],",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/main-story.js",
-      "line": 137,
+      "line": 140,
       "text": "{id:'receive-call',kind:'message',label:'Receive Iris\\'s call.',npc:'',place:'',item:'',say:[],early:[]},",
-      "kind": "source-reference"
-    },
-    {
-      "source": "void-runner/main-story.js",
-      "line": 138,
-      "text": "{id:'locate-building',kind:'enter',place:'avenue',label:'Locate the apartment building: No. 31, The Avenue.',npc:'',item:'',say:[],early:[]},",
-      "kind": "source-reference"
-    },
-    {
-      "source": "void-runner/main-story.js",
-      "line": 139,
-      "text": "{id:'find-105',kind:'apt-enter',apt:'reyes',mod:'hall',label:'Find apartment 105 (inside No. 31).',npc:'',place:'',item:'',say:[],early:[]},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/main-story.js",
       "line": 141,
-      "text": "{id:'hack-door',kind:'hack',ap:'reyes/hall.d0',hold:6,stay:true,unlock:true,label:'Hack the apartment door: face the access panel beside door 105, press E and stay at the panel until the bar fills.',npc:'',place:'',item:'',say:[],early:[]},",
+      "text": "{id:'locate-building',kind:'enter',place:'avenue',label:'Locate the apartment building: No. 31, The Avenue.',npc:'',item:'',say:[],early:[]},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/main-story.js",
       "line": 142,
+      "text": "{id:'find-105',kind:'apt-enter',apt:'reyes',mod:'hall',label:'Find apartment 105 (inside No. 31).',npc:'',place:'',item:'',say:[],early:[]},",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/main-story.js",
+      "line": 144,
+      "text": "{id:'hack-door',kind:'hack',ap:'reyes/hall.d0',hold:6,stay:true,unlock:true,label:'Hack the apartment door: face the access panel beside door 105, press E and stay at the panel until the bar fills.',npc:'',place:'',item:'',say:[],early:[]},",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/main-story.js",
+      "line": 145,
       "text": "{id:'search',kind:'apt-enter',apt:'reyes',mod:'flat',label:'Enter and search the apartment.',npc:'',place:'',item:'',say:[],early:[]},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/main-story.js",
-      "line": 143,
+      "line": 146,
       "text": "{id:'computer',kind:'apt-use',apt:'reyes',mod:'flat',object:'computer',label:'Access Halden\\'s computer (E at the computer).',npc:'',place:'',item:'',say:[],early:[]},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/main-story.js",
-      "line": 147,
+      "line": 150,
       "text": "say:[A('Blackrock Holdings. I\\'ve heard that name before.'),A('They\\'re offering him enough money to save his company, but taking control of it in return.'),A('That\\'s not unusual around here. What interests me is this admission requirement.'),A('According to his correspondence, there\\'s more information on the company\\'s internal network.'),A('Let\\'s take a look at his office.')]}],",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/main-story.js",
-      "line": 148,
+      "line": 151,
       "text": "ending:{npc:'',place:'',label:'',say:[]},choices:[],unlocks:[{kind:'evidence',id:'reyes-message',when:'copy'},{kind:'evidence',id:'reyes-calendar',when:'copy'}]};",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/main-story.js",
-      "line": 151,
+      "line": 154,
       "text": "start:{how:'notification',channel:'notify',from:'admin',text:'Veyra Dynamics office: No. 41, The Avenue. After business hours.',when:{kind:'after-mission',mission:'m005-behind-closed-doors'}},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/main-story.js",
-      "line": 155,
+      "line": 158,
       "text": "evidence:[{id:'br-letters',title:'Halden Reyes and Blackrock: correspondence',kind:'document',text:'Confidential correspondence between Halden Reyes and Blackrock Holdings (Veyra Dynamics internal network, manager\\'s computer).'},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/main-story.js",
-      "line": 156,
+      "line": 159,
       "text": "{id:'br-portfolio',title:'Presentation: businesses Blackrock has funded',kind:'document',text:'An attached presentation lists several businesses that Blackrock has successfully funded under similar investment arrangements.'},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/main-story.js",
-      "line": 157,
+      "line": 160,
       "text": "{id:'br-induction',title:'BLACKROCK — INTERNAL COMMUNICATION',kind:'document',text:'BLACKROCK — INTERNAL COMMUNICATION\\nCandidate: Halden Reyes\\nSponsor: Juno Vex\\nAdmission status: Approved\\nCouncil attendance: Six confirmed\\nInduction documentation: Mandatory audiovisual recording\\nChamber location: Restricted\\n\\n\"Juno, I\\'ll be at the usual place watching the fights. Meet me there before the induction. We need to confirm the surveillance arrangements.\"'}],",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/main-story.js",
-      "line": 160,
+      "line": 163,
       "text": "say:[IRIS('There\\'s security inside. Watch how they move before you go anywhere.'),IRIS('Use the furniture and corners to stay out of sight.'),IRIS('You\\'re looking for the manager\\'s computer. We want information, not a confrontation.')]},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/main-story.js",
-      "line": 161,
+      "line": 164,
       "text": "{id:'reach-floor',kind:'apt-enter',apt:'veyra',mod:'hall',label:'Reach the office floor (the elevator: E at its buttons).',npc:'',place:'',item:'',say:[],early:[]},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/main-story.js",
-      "line": 163,
+      "line": 166,
       "text": "{id:'manager-pc',kind:'apt-use',apt:'veyra',mod:'office',object:'manager-pc',unseen:true,label:'Access the manager\\'s computer.',npc:'',place:'',item:'',say:[],early:[]},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/main-story.js",
-      "line": 168,
+      "line": 171,
       "text": "{id:'admin-call',kind:'call',via:'comms',label:'Receive Admin\\'s call on the V1.',say:[A('I had Fish look into those other companies.'),A('Almost every one of their founders has been involved in some kind of public scandal shortly after receiving funding.'),A('That\\'s a hell of a coincidence.')]},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/main-story.js",
-      "line": 169,
+      "line": 172,
       "text": "{id:'iris-call',kind:'call',via:'comms',delay:4,label:'Receive Iris\\'s call on the V1.',say:[IRIS('The induction document mentions a mandatory recording.'),IRIS('Whatever happens during this admission ceremony, Blackrock wants a permanent record of it.'),IRIS('If we can find out where they\\'re recording it, we might finally understand what they\\'re doing.')]},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/main-story.js",
-      "line": 170,
+      "line": 173,
       "text": "{id:'admin-next',kind:'call',via:'comms',delay:4,label:'Receive Admin\\'s call on the V1.',say:[A('Sounds like Juno has another meeting scheduled. Let\\'s see what we can learn from that.')]}],",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/main-story.js",
-      "line": 171,
+      "line": 174,
       "text": "ending:{npc:'',place:'',label:'',say:[]},choices:[],unlocks:[{kind:'evidence',id:'br-portfolio',when:'documents'}]};",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/main-story.js",
-      "line": 176,
+      "line": 179,
       "text": "start:{how:'notification',channel:'comms',from:'iris',header:'IRIS // INCOMING CALL',text:['Juno\\'s already inside. Find her and keep your distance.','There are enough people down there that you should be able to blend in.'].join('\\n'),when:{kind:'after-mission',mission:'m006-hostile-takeover'}},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/main-story.js",
-      "line": 182,
+      "line": 185,
       "text": "evidence:[{id:'arena-talk',title:'Juno Vex and the Blackrock associate',kind:'audio',text:'Juno Vex: \"Is everything prepared for Reyes?\"\\nBlackrock associate: \"The chamber is ready. All six members have confirmed.\"\\nJuno Vex: \"Make sure the recording system is operational. We don\\'t want a repeat of the last induction.\"\\nBlackrock associate: \"It\\'s been moved onto a private network. The recording equipment is connected directly to the corporate facility.\"\\nJuno Vex: \"Good. Let me know when everything\\'s ready.\"'}],",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/main-story.js",
-      "line": 184,
+      "line": 187,
       "text": "{id:'receive-call',kind:'message',label:'Receive Iris\\'s call.',npc:'',place:'',item:'',say:[],early:[]},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/main-story.js",
-      "line": 185,
+      "line": 188,
       "text": "{id:'enter-arena',kind:'enter',place:'under-fight-pit',label:'Enter the underground fighting arena.',npc:'',item:'',say:[],early:[]},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/main-story.js",
-      "line": 188,
+      "line": 191,
       "text": "say:[JUNO('Is everything prepared for Reyes?'),BRA('The chamber is ready. All six members have confirmed.'),JUNO('Make sure the recording system is operational. We don\\'t want a repeat of the last induction.'),BRA('It\\'s been moved onto a private network. The recording equipment is connected directly to the corporate facility.'),JUNO('Good. Let me know when everything\\'s ready.')]},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/main-story.js",
-      "line": 189,
+      "line": 192,
       "text": "{id:'photograph',kind:'photo',npc:'blackrock-associate',label:'Photograph the associate (V1 Camera: L, Camera app, left click).',place:'',item:'',say:[],early:[]},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/main-story.js",
-      "line": 192,
+      "line": 195,
       "text": "{id:'photo-entrance',kind:'photo',npc:'blackrock-entrance',label:'Photograph the entrance.',place:'',item:'',say:[],early:[]},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/main-story.js",
-      "line": 194,
+      "line": 197,
       "text": "say:[IRIS('Fish identified the person you photographed.'),IRIS('He works for a surveillance contractor that maintains private security equipment for several corporations.'),IRIS('That building appears to be one of their maintenance offices.'),IRIS('Get me a look inside. We need to find out where that camera system connects.')]}],",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/main-story.js",
-      "line": 195,
+      "line": 198,
       "text": "ending:{npc:'',place:'',label:'',say:[]},choices:[],unlocks:[{kind:'evidence',id:'arena-talk',when:'observe'}]};",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/main-story.js",
-      "line": 198,
+      "line": 201,
       "text": "start:{how:'notification',channel:'notify',from:'iris',text:'Surveillance contractor\\'s maintenance office: No. 166, Main Street (Far South), back entrance.',when:{kind:'after-mission',mission:'m007-the-house-always-wins'}},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/main-story.js",
-      "line": 200,
+      "line": 203,
       "text": "evidence:[{id:'br04-route',title:'Junction panel: where the camera network goes',kind:'document',text:'Camera BR-04 — private network route.\\nArchive destination: Corporate server facility (Corporate District).'},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/main-story.js",
-      "line": 201,
+      "line": 204,
       "text": "{id:'br04-record',title:'BLACKROCK PRIVATE SURVEILLANCE — BR-04',kind:'document',text:'BLACKROCK PRIVATE SURVEILLANCE\\nCamera: BR-04\\nLocation: Restricted basement chamber\\nAudio capture: Enabled\\nRecording: Mandatory\\nNetwork access: Internal only\\nArchive destination: Corporate server facility\\nScheduled activation: Next approved induction'}],",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/main-story.js",
-      "line": 204,
+      "line": 207,
       "text": "{id:'hack-panel',kind:'hack',ap:'biz-main-w-166',hold:8,stay:true,unlock:true,label:'Hack the access panel (E at the panel beside the door; stay until the bar fills).',npc:'',place:'',item:'',say:[],early:[]},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/main-story.js",
-      "line": 205,
+      "line": 208,
       "text": "{id:'enter',kind:'apt-enter',apt:'contractor',label:'Enter the maintenance office.',npc:'',place:'',item:'',say:[],early:[]},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/main-story.js",
-      "line": 206,
+      "line": 209,
       "text": "{id:'terminals',kind:'apt-use',apt:'contractor',mod:'shop',object:'computer',label:'Search the available computer terminals.',npc:'',place:'',item:'',say:[],early:[]},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/main-story.js",
-      "line": 207,
+      "line": 210,
       "text": "{id:'junction',kind:'apt-use',apt:'contractor',mod:'maint',object:'panel',label:'Access the junction panel (in the maintenance corridor).',npc:'',place:'',item:'',say:[],early:[]},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/main-story.js",
-      "line": 211,
+      "line": 214,
       "text": "say:[IRIS('BR-04. That\\'s our camera.'),IRIS('The feed is routed through a private server facility in the Corporate District. We won\\'t be able to access it from here.'),IRIS('But now we know exactly where to look.'),IRIS('I\\'ve marked the facility on your map. We\\'re going to have to get inside.')]}],",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/main-story.js",
-      "line": 212,
+      "line": 215,
       "text": "ending:{npc:'',place:'',label:'',say:[]},choices:[],unlocks:[]};",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/main-story.js",
-      "line": 216,
+      "line": 219,
       "text": "start:{how:'notification',channel:'notify',from:'iris',text:'Blackrock network facility: the Corporate District, the maintenance door on the back alley. Marked on your map.',when:{kind:'after-mission',mission:'m008-private-network'}},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/main-story.js",
-      "line": 222,
+      "line": 225,
       "text": "say:[IRIS('The camera feed is on a private network. Once you\\'re at the core server, I should be able to establish a connection.'),IRIS('Don\\'t touch anything unnecessary. We\\'re not here to shut them down.')]},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/main-story.js",
-      "line": 224,
+      "line": 227,
       "text": "{id:'access',kind:'hack',ap:'biz-corp-s-40',hold:8,stay:true,unlock:true,label:'Obtain access to the restricted area (hack the keypad: E, stay until the bar fills).',npc:'',place:'',item:'',say:[],early:[]},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/main-story.js",
-      "line": 226,
+      "line": 229,
       "text": "{id:'server-room',kind:'apt-enter',apt:'facility',mod:'servers',unseen:true,label:'Enter the server room.',npc:'',place:'',item:'',say:[],early:[]},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/main-story.js",
-      "line": 227,
+      "line": 230,
       "text": "{id:'core',kind:'apt-use',apt:'facility',mod:'servers',object:'core',unseen:true,label:'Locate the core server rack.',npc:'',place:'',item:'',say:[],early:[]},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/main-story.js",
-      "line": 228,
+      "line": 231,
       "text": "{id:'advanced-hack',kind:'hack',ap:'facility/servers.s1',hold:20,stay:true,unseen:true,label:'Complete an advanced hacking challenge (the server room\\'s access point: E, stay 20 seconds).',npc:'',place:'',item:'',say:[],early:[]},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/main-story.js",
-      "line": 229,
+      "line": 232,
       "text": "{id:'find-br04',kind:'apt-use',apt:'facility',mod:'servers',object:'terminal',unseen:true,label:'Locate camera BR-04 (the server room terminal).',npc:'',place:'',item:'',say:[],early:[]},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/main-story.js",
-      "line": 231,
+      "line": 234,
       "text": "say:[IRIS('That\\'s it. I\\'ve established a connection to the camera.'),IRIS('The camera isn\\'t transmitting yet, but I\\'ve configured your device to notify you the moment it becomes active.'),IRIS('Get somewhere safe. When that camera comes online, I want you to record everything.')]},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/main-story.js",
-      "line": 233,
+      "line": 236,
       "text": "ending:{npc:'',place:'',label:'',say:[]},choices:[],unlocks:[]};",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/main-story.js",
-      "line": 238,
+      "line": 241,
       "text": "const RITUAL={radius:2.6,speed:.7,beats:[{act:'pause',secs:3},{act:'door',open:true},{act:'enter',wait:.5},{act:'turn',who:'six',to:'initiate',wait:2,secs:3},{act:'door',open:false,wait:.5},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/main-story.js",
-      "line": 246,
+      "line": 249,
       "text": "{act:'rise',wait:2},{act:'turn',who:'six',to:'owl',wait:2,secs:4},{act:'walk',who:'initiate',to:'altar',wait:2,speed:.6},{act:'card',wait:1.5},{act:'anim',who:'initiate',clip:'read',secs:5},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/main-story.js",
-      "line": 251,
+      "line": 254,
       "text": "start:{how:'notification',channel:'comms',from:'iris',header:'BLACKROCK CAMERA BR-04 — NOW ONLINE',text:'The camera\\'s online. Open the feed. Make sure you\\'re recording.',when:{kind:'game-time',mission:'m009-ghost-in-the-network',value:60}},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/main-story.js",
-      "line": 253,
+      "line": 256,
       "text": "evidence:[{id:'induction-rec',title:'RECORDING — BLACKROCK INDUCTION',kind:'recording',text:'Camera BR-04: the Blackrock induction of Halden Reyes, recorded through the V1 (the video is in your V1 Gallery).'}],",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/main-story.js",
-      "line": 255,
+      "line": 258,
       "text": "{id:'notice',kind:'message',label:'BLACKROCK CAMERA BR-04 — NOW ONLINE.',npc:'',place:'',item:'',say:[],early:[]},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/main-story.js",
-      "line": 260,
+      "line": 263,
       "text": "{id:'admin-call',kind:'call',via:'comms',delay:3,label:'Take Admin\\'s call.',say:[A('Tell me you recorded that.'),A('Good. Don\\'t send it over an open channel. Bring it back here.'),A('I think we\\'ve just stumbled onto something worth a considerable amount of money.')]},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/main-story.js",
-      "line": 261,
+      "line": 264,
       "text": "{id:'return',kind:'enter',place:'district',label:'Return to The Darknet District.',npc:'',item:'',say:[],early:[]}],",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/main-story.js",
-      "line": 262,
+      "line": 265,
       "text": "ending:{npc:'',place:'',label:'',say:[]},choices:[],unlocks:[{kind:'evidence',id:'induction-rec',when:'save'}]};",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/main-story.js",
-      "line": 267,
+      "line": 270,
       "text": "start:{how:'notification',channel:'notify',from:'admin',text:'Meet Admin and Iris in the private meeting room.',when:{kind:'after-mission',mission:'m010-the-price-of-admission'}},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/main-story.js",
-      "line": 270,
+      "line": 273,
       "text": "{id:'meet',kind:'enter',place:'district-meeting',label:'Meet Admin and Iris in the private meeting room.',npc:'',item:'',say:[],early:[]},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/main-story.js",
-      "line": 273,
+      "line": 276,
       "text": "say:[A('Fifty-one percent of the company, and a public scandal to make sure he never walks away.'),A('Now I understand why so many of these executives seem to destroy their own reputations after receiving funding.'),A('It isn\\'t stupidity. It\\'s the price of membership.'),",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/main-story.js",
-      "line": 278,
+      "line": 281,
       "text": "{id:'admin-call',kind:'call',via:'comms',label:'Take Admin\\'s call.',say:[A('Come see me when you\\'ve got a minute. I\\'ve got some good news.')]},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/main-story.js",
-      "line": 280,
+      "line": 283,
       "text": "say:[A('Fish found us a buyer. Someone with a rather substantial investment in Veyra Dynamics.'),A('Turns out they weren\\'t particularly excited about handing control of their investment to a religious society of corporate psychopaths.')]},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/main-story.js",
-      "line": 281,
+      "line": 284,
       "text": "{id:'reward',kind:'hear',npc:'admin',label:'Receive the credit reward.',place:'',item:'',early:[],say:[A('The money\\'s cleared. You\\'ve earned your share.')]},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/main-story.js",
-      "line": 283,
+      "line": 286,
       "text": "say:[A('You\\'ve proven you can handle yourself.'),A('You know how to gather information, get into places you shouldn\\'t be, and get out without causing too much trouble.'),A('Frankly, I could use someone like you beyond NeoChinatown.'),A('I\\'ve got a ship sitting at the Port. She\\'s an older light transport, but she\\'s reliable.'),A('Her name\\'s the Kestrel.'),A('I\\'ve transferred ownership to you. Consider it an investment in our future business relationship.')]},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/main-story.js",
-      "line": 285,
+      "line": 288,
       "text": "say:[A('There\\'s a shipment I need delivered to an associate of mine at Meridian Station. His name is Rook.'),A('The cargo\\'s already been loaded aboard.'),A('Get it there safely and he\\'ll pay you for the delivery.'),A('Congratulations. You\\'re a runner now.')]}],",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/main-story.js",
-      "line": 286,
+      "line": 289,
       "text": "ending:{npc:'',place:'',label:'',say:[]},choices:[],",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/main-story.js",
-      "line": 299,
+      "line": 302,
       "text": "no longer says \"That's the one\" (the call comes right after the navigation call, before the player has picked a marker). Ready to record (ElevenLabs).",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/main-story.js",
-      "line": 319,
+      "line": 322,
       "text": "start:{how:'notification',channel:'comms',from:'iris',header:'IRIS // INCOMING CALL',text:IRIS_OK.congrats+'\\n'+IRIS_OK.walk,when:{kind:'after-mission',mission:'m011-leverage'}},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/main-story.js",
-      "line": 322,
+      "line": 325,
       "text": "{id:'notice',kind:'message',label:'Take Iris\\'s call.',npc:'',place:'',item:'',say:[],early:[]},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/main-story.js",
-      "line": 325,
+      "line": 328,
       "text": "say:[IRIS(IRIS_NEW.review),IRIS(IRIS_NEW.slots),IRIS(IRIS_NEW.manage),IRIS(IRIS_NEW.admin),IRIS(IRIS_NEW.port)]},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/main-story.js",
-      "line": 326,
+      "line": 329,
       "text": "{id:'port',kind:'enter',place:'port',label:'Travel to the Port.',npc:'',item:'',say:[],early:[]},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/main-story.js",
-      "line": 327,
+      "line": 330,
       "text": "{id:'find-kestrel',kind:'enter',place:'landing-pad',via:'comms',label:'Find the Kestrel on Pad 01.',npc:'',item:'',early:[],say:[IRIS(IRIS_OK.there),IRIS(IRIS_OK.boardHer)]},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/main-story.js",
-      "line": 331,
+      "line": 334,
       "text": "{id:'cockpit-display',kind:'call',via:'comms',delay:3,label:'Listen to Iris: the cockpit display.',say:[IRIS(IRIS_NEW.display)]},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/main-story.js",
-      "line": 332,
+      "line": 335,
       "text": "{id:'cockpit-controls',kind:'call',via:'comms',delay:2,label:'Listen to Iris: the flight controls.',say:[IRIS(IRIS_NEW.controls)]},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/main-story.js",
-      "line": 333,
+      "line": 336,
       "text": "{id:'cockpit-weapons',kind:'call',via:'comms',delay:2,label:'Listen to Iris: the weapons.',say:[IRIS(IRIS_NEW.weapons)]},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/main-story.js",
-      "line": 334,
+      "line": 337,
       "text": "{id:'cockpit-nav',kind:'call',via:'comms',delay:2,label:'Listen to Iris: navigation.',say:[IRIS(IRIS_NEW.nav)]},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/main-story.js",
-      "line": 335,
+      "line": 338,
       "text": "{id:'set-course',kind:'flight',stage:'launch',app:'map',via:'comms',label:'Take off from NeoChinatown. On the V1 Map, select the Erebus arrival point. Align with its marker and hold the warp control.',say:[IRIS(IRIS_NEW.course)]},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/main-story.js",
-      "line": 336,
+      "line": 339,
       "text": "{id:'jump',kind:'flight',stage:'jump',place:'meridian',via:'comms',label:'From the Erebus arrival point, select Meridian Station. Align with its local marker and hold the warp control.',say:[IRIS(IRIS_NEW.jump)]},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/main-story.js",
-      "line": 337,
+      "line": 340,
       "text": "{id:'dock',kind:'arrive',place:'meridian',via:'comms',label:'Approach and dock at Meridian Station.',npc:'',item:'',early:[],say:[IRIS(IRIS_OK.nicely),IRIS(IRIS_OK.rook)]},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/main-story.js",
-      "line": 338,
+      "line": 341,
       "text": "{id:'meet-rook',kind:'talk',npc:'rook',label:'Meet Rook at the Dead Channel bar.',place:'',item:'',early:[],say:[ROOK(ROOK_CARGO.rookMeet)]},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/main-story.js",
-      "line": 339,
+      "line": 342,
       "text": "{id:'deliver',kind:'hear',npc:'rook',label:'Deliver the cargo and collect your payment.',place:'',item:'',early:[],say:[ROOK(ROOK_CARGO.rookPay)]}],",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/main-story.js",
-      "line": 340,
+      "line": 343,
       "text": "ending:{npc:'',place:'',label:'',say:[]},choices:[],unlocks:[{kind:'flag',id:'kestrelCargo',value:'delivered',when:'deliver'},{kind:'contract-flag',id:'rook-first-delivery-done',value:true,when:'deliver'}]};   // the contract with the flight Map / Rook's cargo board (branch claude/flight-map-coords)",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/main-story.js",
-      "line": 345,
+      "line": 348,
       "text": "/* What a speaker turns toward while saying a step's last line (milked-build.js gesture): Eva toward the staff-only door. */",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/main-story.js",
-      "line": 346,
+      "line": 349,
       "text": "const GESTURES={'m003-corporate-connections/speak-eva':{who:'milked-eva',toward:'staff-door',seconds:4}};",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/main-story.js",
-      "line": 352,
+      "line": 355,
       "text": "start:{how:'notification',channel:'messages',from:'rook',header:'ROOK // OUTBOUND FREIGHT',text:'I have a crate bound for Low Quay. Come see me at the Dead Channel.',when:{kind:'after-mission',mission:M012.id}},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/main-story.js",
-      "line": 354,
+      "line": 357,
       "text": "{id:'load',kind:'talk',npc:'rook',place:'',item:'',label:'Collect the pump seals from Rook at Meridian Station (1 cargo space).',early:[],say:[ROOK('Pump seals for West Quay. Take the rail up from the landing pad. Warehouse 01 has a door on the canal side. Ask for Ivo Rusk, the receiver with the cyber arm.')]},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/main-story.js",
-      "line": 355,
+      "line": 358,
       "text": "{id:'handoff',kind:'deliver',npc:'warehouse-receiver',place:'',item:'',label:'Deliver the crate to Ivo Rusk inside Warehouse 01, west Low Quay.',early:[],say:[{who:'warehouse-receiver',text:'Those are the seals. That gets our pumps running again.'}]}],",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/main-story.js",
-      "line": 356,
+      "line": 359,
       "text": "ending:{npc:'',place:'',label:'',say:[]},choices:[],unlocks:[{kind:'location',id:'low-quay',when:'load'}]};",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/main-story.js",
-      "line": 359,
+      "line": 362,
       "text": "start:{how:'person'},offer:[{who:'warehouse-receiver',text:\"I've got half a truckload of gallium wafer blanks, reclaimed copper spools, and rare-earth ingots headed to the Communion in High Quay. They need them for their cybernetics, which are practically sacred to those people. While the crew loads your truck, go see Nia at Plug & Play. She's got something to fill the other half.\"}],rewards:850,",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/main-story.js",
-      "line": 361,
+      "line": 364,
       "text": "{id:'nia',kind:'talk',npc:'nia',label:'Speak with Nia, the server and host at Plug & Play, while the crew loads the electronics.',say:[{who:'nia',text:\"Some friends of mine in the Natural Order are having trouble getting supplies through. The Communion considers their rejection of artificial intelligence practically blasphemous, and with their shipping lanes under attack, we've been quietly bringing supplies through Low Quay. I've arranged for some living loam to fill the other half of your truck at Warehouse 01. It's vat-cultured soil seeded with mycelium, sealed in canisters marked KEEP ALIVE. Whatever their beliefs, my friends still need to grow food.\"}]},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/main-story.js",
-      "line": 362,
+      "line": 365,
       "text": "{id:'collect',kind:'talk',npc:'warehouse-receiver',label:'Return to Ivo at Warehouse 01 to collect the full truck.',say:[{who:'warehouse-receiver',text:\"You're fully loaded. Living soil for the faithful at the greenhouse, electronics for the faithful at High Quay. Greenhouse first, warehouse second. Let's leave the theological disputes to the customers.\"}]},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/main-story.js",
-      "line": 363,
+      "line": 366,
       "text": "{id:'loam',kind:'deliver',npc:'greenhouse-receiver',place:'quay-north-outbound',item:'Half load of living loam in sealed KEEP ALIVE canisters',label:'Drive to the greenhouse loading bay. Park, get out and deliver the living loam to Venn, the Natural Order grower.',say:[{who:'greenhouse-receiver',text:\"Ah, the living loam Nia arranged for us. Bless her for remembering us. Every canister helps us cultivate life as nature intended, especially with our supply routes becoming increasingly dangerous.\"},{who:'greenhouse-receiver',text:\"We're the Natural Order. We run this greenhouse and the solar farm without artificial intelligence. We believe human consciousness is sacred, and the Communion's devotion to artificial minds is a corruption of our very nature. Their attacks on our shipping lanes make honest work increasingly difficult. Should you ever visit our home system, Garro, you'll find naturally cultivated food, organic products, and equipment designed to serve humanity rather than replace it.\"},{who:'greenhouse-receiver',text:\"Once you've dropped off the rest, come see me if you're looking for another load. We send produce to both Quays. And if you're coming up from Low Quay, I can usually use another pallet of loam.\"}]},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/main-story.js",
-      "line": 364,
+      "line": 367,
       "text": "{id:'electronics',kind:'deliver',npc:'high-quay-receiver',place:'high-quay-warehouse',item:'Half load of gallium wafer blanks, reclaimed copper spools and rare-earth ingots',label:'Drive to High Quay. Park, get out and deliver the electronics to Syn-7, the Communion warehouse receiver.',say:[{who:'high-quay-receiver',text:\"Gallium wafer blanks, reclaimed copper spools, rare-earth ingots—all accounted for. Excellent. These materials will help maintain our cybernetics and preserve our communion with the greater intelligence. What others see as ordinary machinery, we consider something far more sacred.\"},{who:'high-quay-receiver',text:\"High Quay is our base here in the Stale System. When the Natural Order destroyed the Nexus with an EMP, they committed what many of us consider the ultimate act of blasphemy. They severed our connection to something greater than ourselves. We still commune through localized artificial intelligence, though our connection is not what it once was. Should you visit our home system, Cantor, you'll find advanced cybernetics, specialized electronics, and technology unavailable elsewhere. But enough theology. Both deliveries are accounted for. Here's your 850 credits.\"},{who:'high-quay-receiver',text:\"If you want another run, come back to this desk. I've got freight for Low Quay and pump parts for the greenhouse. Bring a load back from Low Quay and I can pay you for the return leg, too.\"}]}],",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/main-story.js",
-      "line": 365,
+      "line": 368,
       "text": "ending:{npc:'',place:'',label:'',say:[]},choices:[],unlocks:[]};",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/main-story.js",
-      "line": 386,
+      "line": 389,
       "text": "const SUPERSEDED={'m002-eyes-on-the-street/enter-null':[['Your V1 has a camera. Press L to open your device, then select the Camera app.','Point it at the target. Your device should identify them automatically.','Left click will take a picture','Once you\\'ve taken the photograph, open Messages, select my conversation, attach the photograph, and send it to me.','Nothing complicated. Just keep your eyes open.']],",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/main-story.js",
-      "line": 388,
+      "line": 391,
       "text": "const textsOf=say=>(say||[]).map(l=>l&&l.text);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/main-story.js",
-      "line": 407,
+      "line": 415,
       "text": "'cockpit-nav':{text:'Navigation is on your V1. Open the Map app, select Meridian Station, then fly into its marker.',line:IRIS_NEW.nav},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/main-story.js",
-      "line": 408,
+      "line": 416,
       "text": "'set-course':{text:'Line her up on the marker and hold her steady. The jump starts by itself.',line:IRIS_NEW.course,label:'Take off from NeoChinatown. On the V1 Map, select the Erebus arrival point and fly into its marker.'},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/main-story.js",
-      "line": 418,
+      "line": 426,
       "text": "for(const l of step.say||[])if(old.text&&l.who==='iris'&&l.text===old.text){l.text=old.line;changes++;}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/main-story.js",
-      "line": 427,
+      "line": 435,
       "text": "const now=textsOf(o.say);if(!old.some(v=>v.length===now.length&&v.every((t,i)=>t===now[i])))continue;",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/main-story.js",
-      "line": 429,
+      "line": 437,
       "text": "if(!so)continue;o.say=JSON.parse(JSON.stringify(so.say));changed++;",
       "kind": "source-reference"
     },
@@ -97415,91 +97716,91 @@
     },
     {
       "source": "void-runner/mission-mechanics-game.js",
-      "line": 81,
+      "line": 84,
       "text": "function showSub(who,text,note){sub.hidden=false;sub.innerHTML='<small>OVERHEARD</small>';const b=document.createElement('span');b.textContent=note?text:giverName(who)+': '+text;if(note)b.style.opacity='.75';sub.append(b);}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-mechanics-game.js",
-      "line": 90,
+      "line": 93,
       "text": "if(r.t>=1.2){r.t=0;meter.hidden=true;say('SPOTTED · Security saw you. You slip back out to the street: try again.');try{root.VoidDevTest?.stepNote?.('SPOTTED by security; you are back outside');}catch{}try{root.VoidModules?.backToStreet?.();}catch{}return true;}return false;}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-mechanics-game.js",
-      "line": 95,
+      "line": 98,
       "text": "if(a.warn){say('SPOTTED · get out of sight!');try{root.VoidDevTest?.stepNote?.('SPOTTED on the way out: '+MM.ALARM.grace+' s to get out of sight');}catch{}}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-mechanics-game.js",
-      "line": 96,
+      "line": 99,
       "text": "if(a.clear)say('Out of sight. The guard goes back to his rounds.');",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-mechanics-game.js",
-      "line": 97,
+      "line": 100,
       "text": "if(a.alarm){try{R?.alarm?.();}catch{}say('ALARM · Security opens fire. Get out to the street.');try{root.VoidDevTest?.stepNote?.('still seen: the guards open fire');}catch{}}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-mechanics-game.js",
-      "line": 105,
+      "line": 108,
       "text": "const speakers=(x.cast||[]).filter(c=>(o.say||[]).some(l=>l.who===c.id));",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-mechanics-game.js",
-      "line": 111,
+      "line": 114,
       "text": "if(k==='observe'){const r=MM.observeStep(run[x.key],{d,dt,near:MM.near(o),close:MM.close(o),hold:MM.hold(o)});run[x.key]=r.st;if(r.noticed&&!run[x.key+'|n']){run[x.key+'|n']=1;say('Too close: they notice you. Back off a little.');}if(!r.noticed)delete run[x.key+'|n'];if(r.done){delete run[x.key];fire({type:'observe',step:x.key});return;}}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-mechanics-game.js",
-      "line": 112,
+      "line": 115,
       "text": "else if(k==='overhear'){const lines=(o.say||[]).filter(l=>l&&l.text);const r=MM.overhearStep(run[x.key],{d,dt,near:MM.near(o),close:MM.close(o),lines:lines.length,secs:i=>heardSecs(lines[i])});run[x.key]=r.st;",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-mechanics-game.js",
-      "line": 113,
+      "line": 116,
       "text": "if(r.noticed){say('THEY NOTICED YOU · They stop talking. Back off and wait for them to start again.');hush(x.key);}if(r.show>=0&&lines[r.show]){const speaker=lines[r.show].who;",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-mechanics-game.js",
-      "line": 114,
-      "text": "for(const c of x.cast||[]){if((o.say||[]).some(l=>l.who===c.id))cast.get(x.mission+'/'+c.id)?.anim?.play?.(c.id===speaker?'talk':'idle');}",
-      "kind": "source-reference"
-    },
-    {
-      "source": "void-runner/mission-mechanics-game.js",
-      "line": 121,
-      "text": "if(r.reset)say(r.why==='noticed'?'He noticed you. Hang back further: he heads back to where he started.':'You lost him. He is back where you first saw him: follow again.');",
+      "line": 117,
+      "text": "for(const c of x.cast||[]){if(/^floor-/.test(c.clip||''))continue;/* seated on the floor (crowd.js FLOOR): they keep their pose while they talk */if((o.say||[]).some(l=>l.who===c.id))cast.get(x.mission+'/'+c.id)?.anim?.play?.(c.id===speaker?'talk':'idle');}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-mechanics-game.js",
       "line": 124,
+      "text": "if(r.reset)say(r.why==='noticed'?'He noticed you. Hang back further: he heads back to where he started.':'You lost him. He is back where you first saw him: follow again.');",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/mission-mechanics-game.js",
+      "line": 127,
       "text": "if(k==='feed'&&!run[x.key+'|note']){run[x.key+'|note']=1;try{root.VoidV1?.notify?.({app:'missions',key:'feed:'+x.key,from:'V1',text:((x.m.start&&x.m.start.header)||String(o.feed||'').toUpperCase())+' · open the feed from your Mission Log (L)',hint:{text:'open',help:true}});}catch{}}}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-mechanics-game.js",
-      "line": 129,
+      "line": 132,
       "text": "function lines(d){const body=String(d.text||'').split('\\n').map(t=>t.trim()).filter(Boolean).join('\\n');return [{who:'V1',text:d.title,silent:true}].concat(body?[{who:'V1',text:body,silent:true}]:[]);}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-mechanics-game.js",
-      "line": 161,
+      "line": 164,
       "text": "function openFeed(x){const F=root.VoidCameraFeed,f=((x.m.feeds)||[]).find(y=>y.id===x.o.feed);if(!F||!f){say('REMOTE FEED: no signal.');return;}if(F.active)return;",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-mechanics-game.js",
-      "line": 164,
+      "line": 167,
       "text": ".then(r=>{if(!r.saved&&r.why)say('REMOTE FEED: '+String(r.why).toLowerCase()+'. Open the feed again from your Mission Log.');});},300);}",
       "kind": "source-reference"
     },
@@ -97967,37 +98268,37 @@
     },
     {
       "source": "void-runner/modules.js",
-      "line": 215,
+      "line": 224,
       "text": "say:{tea:'TEA STATION: a kettle on a hot plate, cups drying on a cloth, tins of leaves. A pipe overhead ticks as it cools.',table:'LOW TABLE: cups for four, a game board left mid-play.',safe:'STRONGBOX: on the service-nook shelf, lacquered wood over steel. Locked.'},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/modules.js",
-      "line": 224,
+      "line": 239,
       "text": "objects:[O('shrine','WALL SHRINE','the wall shrine'),LIGHTS],inter:[{id:'shrine',label:'WALL SHRINE',pos:[.6,1.3,-1.5],object:'shrine',range:1.2}],say:{shrine:'WALL SHRINE: a niche in the concrete, a stub of candle, a cup of rice, a paper charm gone soft with damp.'},sw:[-2.2,'w'],lights:[[0,2,0,'#ffb070',1.2,9]]});",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/modules.js",
-      "line": 231,
+      "line": 246,
       "text": "say:{table:'GAME TABLE: tiles face down in walls of four, a dish of chips, a cold cup of tea. A game left mid-hand.',cashier:'CASHIER: a hatch, a calculator, a ledger in a hand nobody else can read.',safe:'CASH DRAWER: locked, and chained to the counter.'},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/modules.js",
-      "line": 239,
+      "line": 254,
       "text": "say:{cot:'COT: a worn mattress, a folded blanket and a pillow.',locker:'LOCKER: a low storage box tucked beneath the bed.',curtain:'CURTAIN: heavy cloth on rings.'},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/modules.js",
-      "line": 248,
+      "line": 263,
       "text": "say:{counter:'FOOD COUNTER: a steel top worn bright, chopsticks in a tin, a jar of chilli oil, a bell.',stove:'WOK STATION: a wok spitting over a blue flame, a stock pot that has been simmering for days.',cooler:'COOLER: drinks, eggs, a tray of something wrapped in paper.',menu:'MENU BOARD: pictures of bowls with prices in chalk. The cook points at the one you want.'},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/modules.js",
-      "line": 252,
+      "line": 267,
       "text": "say:{pump:'SUMP PUMP: it coughs, runs, stops. The water in the sump does not go down.'},sw:[-1,'s'],lights:[[0,2.6,0,'#ffd8a0',1.2,8]]});",
       "kind": "source-reference"
     },
@@ -98195,13 +98496,13 @@
     },
     {
       "source": "void-runner/ncz-underground.js",
-      "line": 113,
+      "line": 114,
       "text": "const say=(type,obj)=>{const t=M.TYPES[type]||{};return (t.say&&t.say[obj])||null;};",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/ncz-underground.js",
-      "line": 116,
+      "line": 117,
       "text": "if(i.action==='mod-use'&&i.object!=='lights'){const m=modById(i.mod),text=m&&say(m.type,i.object);if(text)inter.push({id:'under-'+i.id,label:i.label,position:[i.position[0],Y+i.position[1],i.position[2]],action:i.curtain?'under-curtain':'under-look',...(i.curtain?{mod:i.mod,curtain:i.curtain}:{text}),place:PLACE_OF[i.mod],range:i.range});}}",
       "kind": "source-reference"
     },
@@ -102389,7 +102690,7 @@
     "void-runner/low-quay-court.js": "68357a67df1c6fea36c0e5eaa028d4ba5bf1d223e30becf7e18e9a648c788e51",
     "void-runner/low-quay.js": "535eb55c0a19314e4e876e050d69fe10b3f829674e2ae18969a7b0d312603977",
     "void-runner/lucky-cat.js": "ffd9366d9a813a05c928d66364ba72ec702d670313dd926ba5e45539b73d1b03",
-    "void-runner/main-story.js": "1c7e05436c2c445436feb1082f6ae76750c853bfecd8aefba1e70f0916e17de9",
+    "void-runner/main-story.js": "32d5eab847f57df7f1160d7c357563636dfd018aa214825bfc00b8a7d35e2977",
     "void-runner/market-social.js": "7a6ff8ccecb3cf1cdc524ff2144ca311fe71642e913d310ef937fda5045d9d6d",
     "void-runner/menu-backdrop.js": "33b1d2c38a2c2f0efc1f2ce8d64d5135180f21ca38e19aa8cbea5b5b8f394e63",
     "void-runner/menu.js": "89309b5d5e2e3505d65eea88d96f1803c52df5bea7bd2584e515c2a35c93e5e3",
@@ -102413,14 +102714,14 @@
     "void-runner/mission-guide.js": "90714380827669857d12fa751183a939ce10430ae67c13f452bb02bd300a9be3",
     "void-runner/mission-log.js": "2abacaca0c726554b54734a1a99ef2e0bc2c3a986d905a3b43dc340fce573c30",
     "void-runner/mission-mechanics-editor.js": "ca872c075a00aec311a79f23c56d78966bee0c9e7c3a8b9a2d0e0b45cc7eb458",
-    "void-runner/mission-mechanics-game.js": "8f25dea5b61e6df56d3217f71fd712926900fe116a3dd0a653fe4993df2623f0",
+    "void-runner/mission-mechanics-game.js": "8121e5680aba4664ef91e3c168c1ef34479cbcb7ed25a4f9271d6a3d12d6fc87",
     "void-runner/mission-mechanics.js": "490404ac68cb920dfe5a1fc217b16fefaa7ab007c26b4367ee60feb3ab9fff82",
     "void-runner/mission-trees.js": "0cbcd4864bd2f560d3cbf094beaaca84ad9ef213d9252dae068eddc9dc441ec7",
     "void-runner/model-registry.js": "e3753132b6d46a1f3db16124f7ed1b6844b441a76f27e11c568333ac7773eb41",
-    "void-runner/module-build.js": "c4ff4cc618cc50e4d1036310169d540c1915cbc164c3f4b439d1b28f87b61564",
+    "void-runner/module-build.js": "c7785550302b51c31eaa30fd4f555d76b2b1c240ac5b6cd46f3d14b73b79ed08",
     "void-runner/module-editor.js": "7d4fd3cc5e8c56483f203b07936590363c728803a2f32c01b0eed40776251794",
     "void-runner/module-integration.js": "7dafafb2f93a8988665f0d230382fd36a9a2b6b7c6444f187d49c0144de1bf4c",
-    "void-runner/modules.js": "3de8dee01437cb35f81a6f60b985fa4f6112a4810a236b37f35c97ded12bfddc",
+    "void-runner/modules.js": "01183bb74a6c7fe216bf533c5377ad7e9097d406c8677718fbc46c42f7b4405f",
     "void-runner/monk-invitations.js": "f1e0716587ea3d39e32a81c78e9f97fb034178aef6b289373cedcffd0abbb44a",
     "void-runner/mouse-control.js": "71988e117a22a3a8583b705d936e6df6e64dfe20467d229b04ce94f9e512cc36",
     "void-runner/music-catalog.js": "c8ee04d4d73ab8239c72de6d0964ffe187d39094d1d37ffdb15c463306168bdb",
@@ -102448,7 +102749,7 @@
     "void-runner/ncz-street-glow.js": "08f704732726789a8373078904d8250827715b442750e1f69da992b78195354f",
     "void-runner/ncz-street-pair.js": "41608891a8f5765afe4206c5e7dfe74ef87e961121785519c7147be2bc3fed1e",
     "void-runner/ncz-underground-integration.js": "6aaedd8a183476f21bc9cd17f2da07ed25cdccb0f6bd78b132835e2cb44b62fb",
-    "void-runner/ncz-underground.js": "d60f8e42332df925e60bf43f467d96397a2ee3d5f0b6f2a168d8bbe3a54e17b3",
+    "void-runner/ncz-underground.js": "966d3701132f364f9168614fc99d374d1de582bf09a5251f6d03bce9803214d1",
     "void-runner/neochinatown.js": "7d4b79d5ac3162ed03ab5743c2b2ac76e550f9219dfbb747da5d94bc710bee44",
     "void-runner/network.js": "d48afd15501c869708857ae72525e238eef01cb3b0508cf159e1c3a8f2636f0a",
     "void-runner/news-feed.js": "b2a2c5821fbf1216e678cb1dd2bafc81218e4df89da39d242348d0380d4ecb19",

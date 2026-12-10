@@ -106,10 +106,13 @@
  const UT=-3;   // the tunnel network's floor (y), for people placed down there
  // (20 Nov 2026, the tea room host) the tea station became an island 0.8 m out from the partition with the host behind it: the two associates stand 1.05 m further east,
  // in front of it at its south end (the same 1.3 m apart, facing each other), instead of one behind the counter and the counter between them.
+ // (10 Dec 2026, the owner: "Make the tea room a little bigger, and have the mission meeting be on the added side") the two associates meet in the tea room's new side
+ // room: kneeling on the north and south cushions of its far table (modules.js tea-under cushion-e-n / cushion-e-s; world metres from ncz-underground.js seatsAll()),
+ // facing each other across it, their feet on the cushions' tops (0.27 m above the tunnel floor). The player listens from the other table or from the main room.
  const M004={id:'m004-a-promising-investment',number:4,title:'A Promising Investment',type:'main',category:'Intelligence gathering / Eavesdropping',giver:'milked-fish',location:'under-tea-room',description:'',
   start:{how:'notification',channel:'comms',from:'milked-fish',header:'FISH // INCOMING CALL · V1 TRANSLATION',text:FISH_CALL.join('\n'),when:{kind:'game-time',mission:CORPORATE.id,value:FISH_DELAY}},
   offer:[],
-  cast:[{id:'tea-associate-1',name:'Associate 1',model:'npc-office-m',place:'under-tea-room',x:-6.55,z:-104.2,y:UT,yaw:1.57,clip:'talk',from:'travel',until:'overhear'},{id:'tea-associate-2',name:'Associate 2',model:'npc-executive',place:'under-tea-room',x:-5.25,z:-104.2,y:UT,yaw:-1.57,clip:'listen',from:'travel',until:'overhear'}],
+  cast:[{id:'tea-associate-1',name:'Associate 1',model:'npc-office-m',place:'under-tea-room',x:-7.78,z:-98.5,y:UT+.27,yaw:1.57,clip:'floor-kneel',from:'travel',until:'overhear'},{id:'tea-associate-2',name:'Associate 2',model:'npc-executive',place:'under-tea-room',x:-6.28,z:-98.5,y:UT+.27,yaw:-1.57,clip:'floor-kneel',from:'travel',until:'overhear'}],
   evidence:[{id:'tea-talk',title:'Overheard at the tea house',kind:'audio',text:'Associate 1: "Reyes is getting desperate. He\'s running out of options."\nAssociate 2: "Has he agreed to the percentage?"\nAssociate 1: "Fifty-one. He\'s not happy about it, but he doesn\'t have much choice."\nAssociate 2: "And the admission requirement?"\nAssociate 1: "That comes later. The preliminary agreement has already been sent to his personal computer."\nAssociate 2: "The board wants this completed before the end of the week."'}],
   objectives:[
    {id:'receive-call',kind:'message',label:'Receive Fish\'s call.',npc:'',place:'',item:'',say:[],early:[]},
@@ -386,11 +389,16 @@
  const SUPERSEDED={'m002-eyes-on-the-street/enter-null':[['Your V1 has a camera. Press L to open your device, then select the Camera app.','Point it at the target. Your device should identify them automatically.','Left click will take a picture','Once you\'ve taken the photograph, open Messages, select my conversation, attach the photograph, and send it to me.','Nothing complicated. Just keep your eyes open.']],
   'm003-corporate-connections/speak-eva':[['Welcome to Milked! I\'m Eva. Can I get you a water while you wait?','We\'re the district\'s top adult stream and donor programme. Members watch from home; a courier collects their donations.','Performers are paid by volume collected. Our top earner led the board three quarters running. We\'re so proud of her.','Admin sent me. I\'m here to see Fish.','He also said to tell you hi.','Oh, Admin! Tell him I said hi, too.','Fish is through the staff-only door. You\'ll find her in her office.']]};
  const textsOf=say=>(say||[]).map(l=>l&&l.text);
+ const TEA_STOOD={'tea-associate-1':{x:-6.55,z:-104.2,yaw:1.57,clip:'talk'},'tea-associate-2':{x:-5.25,z:-104.2,yaw:-1.57,clip:'listen'}};   // where Mission 004's associates stood until 10 Dec 2026
  function refreshTeaInstruction(tree){
   if(tree?.id!==TREE_ID)return 0;
   const mission=tree.missions?.find(m=>m.id===M004.id);
   let changes=0;
   for(const c of mission?.cast||[])if(['tea-associate-1','tea-associate-2'].includes(c.id)&&c.from==='travel'&&c.until==null){c.until='overhear';changes++;}
+  // (10 Dec 2026) the meeting moved to the tea room's side room. A cast entry of a published tree or a draft that still stands exactly where the shipped one stood (in
+  // front of the tea station, doing what it did) is an untouched copy and moves with it; one the owner placed himself stays where he put it.
+  for(const c of mission?.cast||[]){const was=TEA_STOOD[c.id],now=M004.cast.find(k=>k.id===c.id);
+   if(was&&now&&c.x===was.x&&c.z===was.z&&(c.y==null||c.y===UT)&&c.yaw===was.yaw&&c.clip===was.clip){Object.assign(c,{x:now.x,z:now.z,y:now.y,yaw:now.yaw,clip:now.clip});changes++;}}
   const step=mission?.objectives?.find(o=>o.id==='blend-in');
   if(step?.label!=='Sit or stand nearby without drawing attention (stay within about twenty feet, not right beside them).')return changes;
   step.label=M004.objectives.find(o=>o.id==='blend-in').label;

@@ -23,7 +23,7 @@
  const ID='underground',NAME='The Underground',Y=-3,OFF=[.27,-.5],GRID=2,TRUNK=-2;
  const cx=i=>GRID*i+OFF[0],cz=j=>GRID*j+OFF[1];   // a grid cell's west / south edge in world metres
  // module sizes in cells (w across x, d along z, before turning); tests check them against modules.js TYPES
- const SIZE={'tunnel':[1,3],'tunnel-lantern':[1,3],'tunnel-mid':[1,2],'tunnel-short':[1,1],'tunnel-junction':[1,1],'tunnel-lantern-junction':[1,1],'gang-vestibule':[2,3],'food-stall':[2,2],'mahjong':[3,3],'tea-under':[3,3],'flophouse':[3,3],'fight-pit':[4,4]};
+ const SIZE={'tunnel':[1,3],'tunnel-lantern':[1,3],'tunnel-mid':[1,2],'tunnel-short':[1,1],'tunnel-junction':[1,1],'tunnel-lantern-junction':[1,1],'gang-vestibule':[2,3],'food-stall':[2,2],'mahjong':[3,3],'tea-under':[5,3],'flophouse':[3,3],'fight-pit':[4,4]};
  /* ---- the places: id (stable), name, kind, and (filled below) the modules they are made of ---- */
  const PLACES=[
   ['under-checkpoint-avenue','Tunnel checkpoint under the Avenue','checkpoint'],['under-avenue-passage','Passage from the Avenue stairs','passage'],
@@ -60,7 +60,7 @@
  // the rooms, all west of the trunk, their front doors on it (turned so the front door faces east)
  put('food','food-stall',-4,-12,3,'under-food-stall');
  put('mj','mahjong',-5,-29,3,'under-mahjong');
- put('tea','tea-under',-5,-53,3,'under-tea-room');put('flop','flophouse',-8,-53,3,'under-sleeping-room');   // the sleeping room's front door meets the tea room's hidden back door
+ put('tea','tea-under',-5,-53,3,'under-tea-room');put('flop','flophouse',-8,-53,3,'under-sleeping-room');   // the sleeping room's front door meets the tea room's hidden back door; (10 Dec 2026) the tea room is 5 cells long here (its side room is the two northern ones, rows -50 and -49: nothing else stands there)
  put('pp','tunnel',-5,-70,1,'under-fight-pit-passage');put('pit','fight-pit',-9,-71,0,'under-fight-pit');   // the fight pit: a dead end at the end of its own passage
  /* ---- the entrances: the stairwell (ncz-backalleys.js) and the checkpoint behind its door ---- */
  const ENTRANCES=[{id:'under-avenue',vest:'ck-av',quarter:'avenue',place:'under-checkpoint-avenue',name:'the Avenue (north yard)'},{id:'under-oldtown',vest:'ck-ot',quarter:'oldtown',place:'under-checkpoint-oldtown',name:'Old Town (the yard by NULL)'},
@@ -69,6 +69,7 @@
  function footprint(m){const s=SIZE[m.type],odd=(m.rot|0)%2,w=odd?s[1]:s[0],d=odd?s[0]:s[1];return [cx(m.x),cx(m.x+w),cz(m.z),cz(m.z+d)];}
  const modById=id=>MODS.find(m=>m.id===id)||null;
  for(const p of PLACES){p.rects=p.mods.map(id=>footprint(modById(id)));const r=p.rects[0];p.at=[(r[0]+r[1])/2,(r[2]+r[3])/2];}
+ {const w=localToWorld(modById('tea'),-2,0);placeById('under-tea-room').at=[+w[0].toFixed(2),+w[1].toFixed(2)];}   // (10 Dec 2026) the tea room's middle stays the middle of the room itself (modules.js tea-under `ox`), not of the footprint with its side room: that point is its east table
  const inR=(r,x,z,m=0)=>x>r[0]-m&&x<r[1]+m&&z>r[2]-m&&z<r[3]+m;
  const rects=()=>MODS.map(footprint);
  const modAt=(x,z,m=0)=>MODS.find(q=>inR(footprint(q),x,z,m))||null;
