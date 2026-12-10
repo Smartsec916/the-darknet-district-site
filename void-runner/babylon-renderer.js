@@ -1394,7 +1394,7 @@
        !session||typeof session!=='object'||typeof state==='undefined'||state!==session||
        !root.VoidNpcOwnership?.createStreetOwnershipLifecycle)
       return VoidNeoChinatown.build(options);
-    streetOwnership ||= root.VoidNpcOwnership.createStreetOwnershipLifecycle();
+    streetOwnership ||= root.VoidNpcOwnership.createStreetOwnershipLifecycle({createDestinationRegistry:root.VoidNpcDestination?.createSessionDestinationRegistry});
     sweepStreetOwnership(true);
     let pair=null;
     try{

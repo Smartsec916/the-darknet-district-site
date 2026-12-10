@@ -516,15 +516,34 @@
  // replacements, including a previous login's unresolved cleanup. A mount
  // lease is opaque and exact; acquisition remains off until settlement and
  // destination activation are integrated by a trusted gameplay caller.
- function createStreetOwnershipLifecycle(){
-  const ledger=createOwnershipLedger(),retained=new Set();
+ function createStreetOwnershipLifecycle({createDestinationRegistry}={}){
+  const ledger=createOwnershipLedger(),retained=new Set(),registries=new WeakMap();
   let slot=null,busy=false;
   const validMount=m=>object(m)&&typeof m.isGateSourceDisposed==='function'&&
    typeof m.disposedGateSourcesPending==='function'&&typeof m.reconcileDisposedGateSources==='function';
   function begin(account,session){
    if(busy||slot||!id(account)||!object(session))return null;
-   const lease=Object.freeze({account,session,options:Object.freeze({sourceLedger:ledger,sourceGeneration:null})});
-   slot={lease,mount:null};return lease;
+   busy=true;
+   try{
+    // The renderer owns one registry per exact account and campaign object.
+    // A street replacement must not discard a destination's retained owner.
+    let destinationRegistry=null;
+    if(typeof createDestinationRegistry==='function'){
+     try{
+      let scoped=registries.get(session);
+      if(!scoped){scoped=new Map();registries.set(session,scoped);}
+      if(!scoped.has(account)){
+       const registry=createDestinationRegistry(Object.freeze({account,session,ledger}));
+       if(!['retainSettled','observe','dispose','retainedOwner'].every(k=>typeof registry?.[k]==='function'))
+        throw Error('Invalid NPC destination registry');
+       scoped.set(account,registry);
+      }
+      destinationRegistry=scoped.get(account);
+     }catch{} // Ordinary street gameplay remains available; travel stays disabled.
+    }
+    const lease=Object.freeze({account,session,options:Object.freeze({sourceLedger:ledger,sourceGeneration:null,destinationRegistry})});
+    slot={lease,mount:null};return lease;
+   }finally{busy=false;}
   }
   function attach(lease,mount){
    if(busy||!slot||slot.lease!==lease||slot.mount||!validMount(mount)||retained.has(mount))return false;

@@ -251,3 +251,61 @@ test('street lifecycle rejects invalid scope and refuses a scheduler that is alr
  assert.equal(f.life.attach(a,m),false);assert.equal(f.life.attach(a,{}),false);assert.equal(f.life.abort(a),true);
  assert.equal(f.life.abort(a),false);assert.ok(f.life.begin('pilot',f.otherSession));
 });
+
+test('renderer-owned destination registry survives street replacement but not account or campaign changes',()=>{
+ const {createStreetOwnershipLifecycle}=require('../void-runner/ncz-npc-ownership.js');
+ const {createSessionDestinationRegistry}=require('../void-runner/ncz-npc-destination.js');
+ const scopes=[],life=createStreetOwnershipLifecycle({createDestinationRegistry:s=>{scopes.push(s);return createSessionDestinationRegistry(s);}});
+ const session={},otherSession={},a=life.begin('pilot',session);
+ assert.ok(a.options.destinationRegistry);assert.equal(a.options.sourceGeneration,null);
+ assert.equal(scopes.length,1);assert.equal(scopes[0].ledger,a.options.sourceLedger);
+ assert.equal(life.abort(a),true);
+ const b=life.begin('pilot',session);assert.equal(b.options.destinationRegistry,a.options.destinationRegistry);
+ assert.equal(scopes.length,1);assert.equal(life.abort(b),true);
+ const c=life.begin('other',session);assert.ok(c.options.destinationRegistry);
+ assert.notEqual(c.options.destinationRegistry,a.options.destinationRegistry);assert.equal(life.abort(c),true);
+ const d=life.begin('pilot',otherSession);assert.ok(d.options.destinationRegistry);
+ assert.notEqual(d.options.destinationRegistry,a.options.destinationRegistry);
+ assert.equal(scopes.length,3);assert.equal(life.abort(d),true);
+});
+test('street mount uses its trusted registry, not caller-supplied registry or generation',()=>{
+ const {createStreetOwnershipLifecycle}=require('../void-runner/ncz-npc-ownership.js');
+ const {createSessionDestinationRegistry}=require('../void-runner/ncz-npc-destination.js');
+ const life=createStreetOwnershipLifecycle({createDestinationRegistry:createSessionDestinationRegistry}),session={};
+ let seen,disposed=false;
+ const m={isGateSourceDisposed:()=>disposed,disposedGateSourcesPending:()=>false,reconcileDisposedGateSources(){}};
+ const start=o=>{seen=o;return {made:m,dispose(){disposed=true;}};};
+ const fake={},pair=life.mountPair('pilot',session,start,{destinationRegistry:fake,sourceGeneration:12});
+ assert.ok(seen.destinationRegistry);assert.notEqual(seen.destinationRegistry,fake);assert.equal(seen.sourceGeneration,null);
+ const actual=seen.destinationRegistry;pair.dispose();
+ const next=life.begin('pilot',session);assert.equal(next.options.destinationRegistry,actual);assert.equal(life.abort(next),true);
+});
+test('destination registry creation is nonreentrant and failure never enables acquisition',()=>{
+ const {createStreetOwnershipLifecycle}=require('../void-runner/ncz-npc-ownership.js');
+ const {createSessionDestinationRegistry}=require('../void-runner/ncz-npc-destination.js');
+ const session={};let life,attempts=0;
+ life=createStreetOwnershipLifecycle({createDestinationRegistry:s=>{
+  attempts++;assert.equal(life.begin('pilot',session),null);
+  if(attempts===1)throw Error('destination factory unavailable');
+  return createSessionDestinationRegistry(s);
+ }});
+ const a=life.begin('pilot',session);assert.ok(a);assert.equal(a.options.destinationRegistry,null);assert.equal(a.options.sourceGeneration,null);
+ assert.equal(life.abort(a),true);const b=life.begin('pilot',session);
+ assert.ok(b.options.destinationRegistry);assert.equal(b.options.sourceGeneration,null);assert.equal(attempts,2);
+ assert.equal(life.abort(b),true);
+});
+test('actual renderer binds the real registry factory to the authenticated street ledger',()=>{
+ const source=read('void-runner/babylon-renderer.js'),a=source.indexOf('  let streetOwnership=null'),b=source.indexOf('  async function prepareRoom(',a);
+ assert.ok(a>=0&&b>a);
+ const ownership=require('../void-runner/ncz-npc-ownership.js'),destination=require('../void-runner/ncz-npc-destination.js');
+ const state={},user={uid:'pilot'},root={VoidAccount:{user},VoidNpcOwnership:ownership,VoidNpcDestination:destination};
+ let seen,disposed=false;
+ root.VoidStreetPair={start(o){seen=o;disposed=false;return {made:{isGateSourceDisposed:()=>disposed,disposedGateSourcesPending:()=>false,reconcileDisposedGateSources(){}},dispose(){disposed=true;}};}};
+ const builder={build:o=>o.startStreetPair?o.startStreetPair({where:{scene:'street',quarter:'avenue'}}):null};
+ const build=new Function('root','state','VoidNeoChinatown','performance',source.slice(a,b)+'return buildDistrictWithStreetOwnership;')(root,state,builder,{now:()=>0});
+ const def={area:'street',quarter:'avenue'},p=build(def,{state});
+ assert.ok(seen.destinationRegistry);assert.equal(seen.sourceGeneration,null);
+ const registry=seen.destinationRegistry;p.dispose();const q=build(def,{state});
+ assert.equal(seen.destinationRegistry,registry);q.dispose();
+ root.VoidAccount.user=null;assert.equal(build(def,{state}),null);
+});
