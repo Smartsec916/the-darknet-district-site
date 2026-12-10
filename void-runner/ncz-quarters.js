@@ -31,7 +31,7 @@
  const GATES=[
   {id:'customs',code:'A1',name:'Port Customs',sign:'CUSTOMS',guard:'private',rect:[37.5,44,-113,-107],axis:'z',ends:{lo:{quarter:'oldtown'},hi:{quarter:'port'}},
    lanes:[{id:'foot',kind:'foot',v:[37.8,40.5]},{id:'bay',kind:'bay',v:[40.9,43.8]}]},
-  {id:'north',code:'A2',name:'North Gate',sign:'NORTH GATE',guard:'private',rect:[51,71,-26,-20],axis:'z',ends:{lo:{quarter:'oldtown'},hi:{quarter:'avenue'}},bridge:true,
+  {id:'north',code:'A2',name:'North Gate',sign:'NORTH GATE',guard:'robot',rect:[51,71,-26,-20],axis:'z',ends:{lo:{quarter:'oldtown'},hi:{quarter:'avenue'}},bridge:true,
    lanes:[{id:'foot-w',kind:'foot',v:[51.3,54.3]},{id:'bay-s',kind:'bay',v:[57,60.6],heading:'lo'},{id:'bay-n',kind:'bay',v:[61.4,65],heading:'hi'},{id:'foot-e',kind:'foot',v:[67.7,70.7]}]},
   {id:'function',code:'A3',name:'Function Gate',sign:'FUNCTION GATE',guard:'function',rect:[2,10,-20,-5],axis:'x',ends:{lo:{scene:'corporate'},hi:{quarter:'avenue'}},
    lanes:[{id:'foot',kind:'foot',v:[-19.7,-16.7]},{id:'bay',kind:'bay',v:[-11.2,-7.4]}]},

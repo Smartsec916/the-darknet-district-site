@@ -1,7 +1,9 @@
 /* Reusable security actors built from Babylon primitives: the security robot, the patrol drone and the security camera (docs/development/CORPORATE.md).
    Browser only. Each builder returns an object with a root TransformNode and the few parts that move; the pure rules that decide where they go and what they see are in
    corporate-security.js. Robots are PASSIVE: nothing here shoots. `hooks` on the security object (see corporate-security.js on()) is where later missions attach escalation.
-   Merged by material (a robot is about ten meshes), shared materials, no real lights. */
+   Merged by material (a robot is about ten meshes), shared materials, no real lights.
+   THE ROBOT'S LOOK (10 Dec 2026, docs/development/ROBOTS.md): every robot wears the standard robot model of the registry (crowd.js `robots`: the owner's robot guard, 2 m) as soon
+   as its file is loaded; the robot built from boxes below shows until then, and stays if the file cannot be loaded. Callers are unchanged. */
 (function(root){
  'use strict';
  function kit(B,scene,own){
@@ -14,10 +16,50 @@
   for(const [mat,list] of groups){const m=list.length>1?B.Mesh.MergeMeshes(list,true,true,undefined,false,false):list[0];if(m){m.name=name;m.parent=parent;m.material=mat;m.isPickable=false;}}};
 
  // ---- Security robot: bulky humanoid, matte black segmented armour, rounded faceless helmet, red/pink eyes, small orange chest light, side hoses, back antenna, rifle held low ----
- function buildRobot({B,scene,parent,own,id,x=0,z=0,yaw=0}){
+ /* The standard robot model on a robot built below. The model (one skinned mesh, 13 clips) is copied from the one loaded file: geometry, material and textures are shared, each
+    copy has its own skeleton and clips (asset-pipeline.js instance, crowd.js animate). It stands still in `idle` and walks while place() moves it. Far from the camera its clip is
+    held (crowd.js lod) or frozen, and a robot whose area is switched off does not animate.
+    OWNERSHIP: the material and textures belong to the loaded file, which all robots share. dispose() takes the model off without them; a caller that disposes the parent with
+    dispose(false,true) must dispose the robot first (corporate-build.js and ncz-gates.js do; the Quay scenes dispose their world without materials). */
+ const FAR=70,MID=28,HEAD_TURN=1.2;   // metres from the camera: beyond FAR the clip is frozen, beyond MID it moves on every third frame; the head turns at most HEAD_TURN radians from the body
+ function wearModel(r,{B,scene,shell,look}){
+  const A=root.VoidAssets,C=root.VoidCrowd,none={dispose(){}};if(!A?.instance||!C?.robotModel||!C.animate||!scene?.onBeforeRenderObservable)return none;
+  const M=C.robotModel(look),rootN=r.root,now=()=>(root.performance?root.performance.now():Date.now())/1000;
+  let node=null,ctrl=null,head=null,base=null,wrote=null,turn=0,tries=0,next=0,last=null,gone=false;
+  function attach(){if(gone||node)return;if(!A.container?.(M.id))return;
+   try{node=A.instance(M.id,rootN);}catch(e){node=null;}if(!node)return;
+   node.metadata={...(node.metadata||{}),crowd:M.look,robot:r.id};for(const m of node.getChildMeshes())m.isPickable=false;
+   // The model is bound with its arms straight out, and clips cross-fade from whatever pose a figure is in. So it is put in the first frame of its idle before any clip
+   // starts: the first time anyone sees it, it is standing guard (cross-fading from the bind pose showed a robot lowering its arms, for seconds on a slow machine).
+   const first=(node.metadata?.animationGroups||[]).find(g=>g.name==='idle'||g.name.endsWith('-idle'));
+   for(const ta of first?.targetedAnimations||[]){try{const v=ta.animation.evaluate(first.from),cur=ta.target?.[ta.animation.targetProperty];if(cur?.copyFrom&&v)cur.copyFrom(v);}catch(e){}}
+   ctrl=C.animate(node,M.look,'idle');
+   shell.setEnabled(false);r.model=node;r.anim=ctrl;r.modelLook=M.look;}
+  function ask(){if(A.container?.(M.id)){attach();return;}if(tries>=3&&A.failed?.has?.(M.id))return;tries++;try{A.requestModel?.(M.id,M.def,scene);}catch(e){}}
+  const off=A.onLoaded?.(id=>{if(id===M.id)attach();});
+  const tick=scene.onBeforeRenderObservable.add(()=>{
+   if(gone)return;const t=now(),dt=last===null?0:Math.min(.1,Math.max(0,t-last));last=t;
+   if(!node){if(t>=next){next=t+2;ask();}return;}
+   const cam=scene.activeCamera,at=rootN.getAbsolutePosition(),eye=cam?.globalPosition,d=eye?Math.hypot(eye.x-at.x,eye.z-at.z):0,on=rootN.isEnabled()&&d<FAR&&!r.still;
+   ctrl.setActive(on);if(!on)return;
+   if(t-r.movedAt<.3){ctrl.walk(t);ctrl.setWalkRate(Math.max(.6,Math.min(1.5,r.speed/1.35)));}else{const want=r.stance&&ctrl.has(r.stance)?r.stance:'idle';if(ctrl.clip!==want&&!ctrl.busy)ctrl.play(want);}   // r.stance: the clip a standing robot holds (the armed robots of a mission aim while alert); r.still: stop animating (a robot that is down)
+   ctrl.lod(d>MID?3:1,dt);});
+  // The head: the clip sets it every frame it plays; the turn toward `look()` is added after the clips. When the clip did not move the head this frame (held or frozen), the turn
+  // is taken off the pose it was added to, so it never adds up.
+  const after=scene.onAfterAnimationsObservable?.add(()=>{
+   if(gone||!head||head.isDisposed?.())return;const want=Math.max(-HEAD_TURN,Math.min(HEAD_TURN,r.headYaw||0));turn+=(want-turn)*.12;
+   const q=head.rotationQuaternion;if(!wrote||!q.equalsWithEpsilon(wrote,1e-6))base=q.clone();
+   if(Math.abs(turn)<.002&&Math.abs(want)<.002){if(wrote){q.copyFrom(base);wrote=null;}return;}
+   q.copyFrom(base.multiply(B.Quaternion.RotationAxis(B.Axis.Y,turn)));wrote=q.clone();});
+  ask();
+  return {dispose(){if(gone)return;gone=true;try{off?.();}catch(e){}scene.onBeforeRenderObservable.remove(tick);if(after)scene.onAfterAnimationsObservable.remove(after);
+   try{ctrl?.dispose();}catch(e){}try{node?.dispose(false,false);}catch(e){}node=null;r.model=null;r.anim=null;}};
+ }
+ function buildRobot({B,scene,parent,own,id,x=0,z=0,yaw=0,look}){
   const {M,G}=kit(B,scene,own),armor=M('armor','#0c0d10',null,.08),seg=M('seg','#17191d',null,.14),worn=M('worn','#202328','#050607',.2),cableM=M('cable','#050506',null,.05),rifleM=M('rifle','#08090a',null,.18),
    eye=G('eye','#ff2a5a',1.1),chest=G('chest','#ff8a1f',1),tip=G('tip','#ff2a2a',1);
   const rootN=new B.TransformNode('robot-'+id,scene);rootN.parent=parent;rootN.position.set(x,0,z);rootN.rotation.y=yaw;
+  const shell=new B.TransformNode('robot-built-'+id,scene);shell.parent=rootN;   // the robot built from boxes: shown until the model is on, then switched off (kept: the model may fail to load)
   const parts=[];const box=(w,h,d,px,py,pz,mat,rx=0,rz=0)=>{const m=B.MeshBuilder.CreateBox('rb',{width:w,height:h,depth:d},scene);m.position.set(px,py,pz);m.rotation.x=rx;m.rotation.z=rz;m.material=mat;parts.push(m);return m;};
   const cyl=(dia,h,px,py,pz,mat,rx=0,rz=0)=>{const m=B.MeshBuilder.CreateCylinder('rb',{diameter:dia,height:h,tessellation:10},scene);m.position.set(px,py,pz);m.rotation.x=rx;m.rotation.z=rz;m.material=mat;parts.push(m);return m;};
   for(const s of [-1,1]){box(.24,.82,.28,s*.18,.45,0,armor);box(.28,.22,.3,s*.18,.62,.03,seg);box(.27,.12,.42,s*.18,.07,.05,worn);box(.2,.3,.22,s*.18,.9,0,seg);}   // legs, knee guards, boots, thighs
@@ -26,20 +68,24 @@
   for(const s of [-1,1]){box(.34,.2,.38,s*.5,1.76,0,seg);box(.3,.14,.34,s*.52,1.65,0,armor);box(.16,.42,.17,s*.52,1.4,.04,worn);box(.15,.34,.16,s*.5,1.12,.2,armor,-.9);box(.12,.12,.12,s*.48,1.05,.36,worn);}   // pauldrons, arms, forearms, hands
   box(.5,.56,.22,0,1.5,-.3,worn);cyl(.025,.7,.16,2.12,-.34,seg);box(.04,.04,.04,.16,2.48,-.34,tip);cyl(.05,.5,-.18,1.9,-.3,worn,0,.2);   // backpack, antenna with a red tip
   box(.08,.09,.9,.28,1.04,.42,rifleM,.12);box(.09,.14,.2,.28,.97,.14,rifleM,.12);box(.05,.05,.22,.28,1.07,.92,rifleM,.12);   // rifle, held low across the body
-  merge(B,parts,rootN,'robot-body');
+  merge(B,parts,shell,'robot-body');
   // side hoses: dark tubes from the backpack down each side of the waist
-  for(const s of [-1,1]){const path=[new B.Vector3(s*.22,1.55,-.3),new B.Vector3(s*.42,1.4,-.2),new B.Vector3(s*.42,1.15,.02),new B.Vector3(s*.3,.98,.12)];const t=B.MeshBuilder.CreateTube('robot-hose',{path,radius:.025,tessellation:6},scene);t.material=cableM;t.parent=rootN;t.isPickable=false;}
+  for(const s of [-1,1]){const path=[new B.Vector3(s*.22,1.55,-.3),new B.Vector3(s*.42,1.4,-.2),new B.Vector3(s*.42,1.15,.02),new B.Vector3(s*.3,.98,.12)];const t=B.MeshBuilder.CreateTube('robot-hose',{path,radius:.025,tessellation:6},scene);t.material=cableM;t.parent=shell;t.isPickable=false;}
   // head: a rounded faceless helmet on a neck, with a dark band and two small red/pink eyes. It turns on its own node (scanning).
-  const head=new B.TransformNode('robot-head',scene);head.parent=rootN;head.position.set(0,1.98,0);
+  const head=new B.TransformNode('robot-head',scene);head.parent=shell;head.position.set(0,1.98,0);
   const hp=[];const hm=(mesh,mat,px,py,pz)=>{mesh.material=mat;mesh.parent=head;mesh.position.set(px,py,pz);mesh.isPickable=false;hp.push(mesh);return mesh;};
   const helmet=hm(B.MeshBuilder.CreateSphere('robot-helmet',{diameterX:.34,diameterY:.4,diameterZ:.38,segments:12},scene),armor,0,.1,0);
   hm(B.MeshBuilder.CreateBox('robot-visor',{width:.3,height:.09,depth:.06},scene),worn,0,.08,.17);hm(B.MeshBuilder.CreateBox('robot-neck',{width:.2,height:.14,depth:.2},scene),seg,0,-.1,0);
   const eyes=[-1,1].map(s=>hm(B.MeshBuilder.CreateBox('robot-eye',{width:.07,height:.035,depth:.02},scene),eye,s*.075,.085,.205));
-  const light=B.MeshBuilder.CreateBox('robot-chest-light',{width:.1,height:.1,depth:.05},scene);light.material=chest;light.parent=rootN;light.position.set(.14,1.45,.23);light.isPickable=false;
-  return {id,root:rootN,head,eyes,light,pos:{x,z},yaw,headYaw:0,
-   place(px,pz,by){rootN.position.set(px,0,pz);rootN.rotation.y=by;this.pos.x=px;this.pos.z=pz;this.yaw=by;},
-   look(worldYaw){head.rotation.y=worldYaw-rootN.rotation.y;},
-   dispose(){rootN.dispose(false,true);}};
+  const light=B.MeshBuilder.CreateBox('robot-chest-light',{width:.1,height:.1,depth:.05},scene);light.material=chest;light.parent=shell;light.position.set(.14,1.45,.23);light.isPickable=false;
+  const clock=()=>(root.performance?root.performance.now():Date.now())/1000,wrap=a=>((a+Math.PI*3)%(Math.PI*2))-Math.PI;
+  const r={id,root:rootN,shell,head,eyes,light,pos:{x,z},yaw,headYaw:0,movedAt:-9,speed:0,model:null,anim:null,
+   place(px,pz,by){const t=clock(),d=Math.hypot(px-this.pos.x,pz-this.pos.z);if(d>.0005){if(this.placedAt!=null&&t>this.placedAt)this.speed=Math.min(6,d/(t-this.placedAt));this.movedAt=t;}this.placedAt=t;
+    rootN.position.set(px,0,pz);rootN.rotation.y=by;this.pos.x=px;this.pos.z=pz;this.yaw=by;},
+   look(worldYaw){this.headYaw=wrap(worldYaw-rootN.rotation.y);head.rotation.y=this.headYaw;},
+   dispose(){wearing.dispose();rootN.dispose(false,true);}};
+  const wearing=wearModel(r,{B,scene,shell,look});
+  return r;
  }
 
  // ---- Patrol drone: a small body, four spinning rotors, blinking navigation lights, a downward sensor eye and a soft pool of light on the ground ----
@@ -79,6 +125,6 @@
    blink(t,seen){dot.isVisible=seen?true:Math.floor(t*1.4)%3!==0;},
    dispose(){rootN.dispose(false,true);sector.dispose();}};
  }
- const api={buildRobot,buildDrone,buildCamera,merge,kit};
+ const api={buildRobot,buildDrone,buildCamera,merge,kit,wear:wearModel,FAR,MID,HEAD_TURN};
  if(typeof module==='object'&&module.exports)module.exports=api;else root.VoidCorporateActors=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

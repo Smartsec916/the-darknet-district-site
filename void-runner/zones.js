@@ -24,7 +24,8 @@
   hostile:{word:'HOSTILE',colour:'#ff4646',icon:'✖',help:'Enemies attack on sight; shoot back freely.'}};
  // Combat-capable figures (the Skirmish raider's armoured body, three outfits) and how they behave.
  const FIGURES={security:{name:'Security guard',armour:'#3f4a55',trim:'#1b2228',visor:'#e0b23a',hp:1},merc:{name:'Mercenary',armour:'#4e5552',trim:'#22292b',visor:'#b84439',hp:1},
-  enforcer:{name:'Enforcer',armour:'#5d3a3a',trim:'#251818',visor:'#ff5a3c',hp:1.35}};
+  enforcer:{name:'Enforcer',armour:'#5d3a3a',trim:'#251818',visor:'#ff5a3c',hp:1.35},
+  robot:{name:'IronEye Drone',armour:'#2b3038',trim:'#15181c',visor:'#ffb020',hp:1,model:'robot'}};   // model:'robot': wears the standard robot (VoidCrowd.robots, docs/development/ROBOTS.md); the colours are its stand-in while the model loads
  const ROLES=['guard','patrol'],ON_DEATH=['retry','fail'],LIMIT={armed:12,route:6,areas:40,places:24,table:240},REACH=4;   // REACH: how far (m) a patrol route point may lie past its room's walls (into the room next door)
  const ARMED_KEYS=['id','at','x','z','figure','role','route','yaw'],COMBAT_KEYS=['areas','places','armed','onDeath'],TABLE_KEYS=['areas','modules'];
  const ID=/^[a-z][a-z0-9-]{0,23}$/,REF=/^([a-z][a-z0-9-]{0,23})(?:\/([a-z][a-z0-9-]{0,11}))?$/;

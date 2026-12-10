@@ -63,7 +63,7 @@ Contraband; what happens when caught; bribes; shielding sold by the District; ho
 ## Placeholders, listed as upgrade candidates
 
 - **Private guards:** street figures (the existing kit models) with their clothing tinted one dark blue-grey. A proper security character is needed.
-- **The Function Gate's guards:** the Corporate District's robots, standing still. Stand-in until the owner decides The Function's look.
+- **The Function Gate's guards:** the Corporate District's robots, standing still. Since 10 Dec 2026 they wear the standard robot guard model, and the North Gate's guards are the same robot (the owner, 10 Dec 2026) ([`ROBOTS.md`](ROBOTS.md)). Stand-in until the owner decides The Function's look.
 - **Gatehouses:** built from boxes with the game's existing concrete and steel textures, practical lamps, hazard paint and signs. They are architecture, not final art: no modelled machinery, no decals of wear on the doors, no interior booths.
 - **The held picture during an exchange** is a still of the room with the scan lines animated over it. A fully live vestibule (the old quarter staying on screen while the new one is made) was not possible: making a quarter stops the picture for as long as it takes.
 - **Arriving at the Corporate District or the Temple** is a cut from the gate to the taxi stop there: those places were not to be changed beyond their stops, so no matching gatehouse stands at their end.

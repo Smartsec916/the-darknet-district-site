@@ -1341,7 +1341,7 @@ def feed_shape_problems(trees):
 
 # ZONES (void-runner/zones.js: the same rules, against the admin inventory's `zones`): the owner's Zones table (content.zones), a mission's `combat`
 # (zones of its locations, rooms and city areas, its armed people, what happens when the player is taken down) and the "Change zone" step.
-ZONE_DEFAULT = {'zones': ['friendly', 'neutral', 'hostile'], 'figures': ['security', 'merc', 'enforcer'], 'roles': ['guard', 'patrol'], 'onDeath': ['retry', 'fail'],
+ZONE_DEFAULT = {'zones': ['friendly', 'neutral', 'hostile'], 'figures': ['security', 'merc', 'enforcer', 'robot'], 'roles': ['guard', 'patrol'], 'onDeath': ['retry', 'fail'],
                 'limit': {'armed': 12, 'route': 6, 'areas': 40, 'places': 24, 'table': 240}, 'stepKeys': ['target', 'zone', 'until', 'spawn']}
 ZONE_ID = re.compile(r'^[a-z][a-z0-9-]{0,23}$')
 ROUTE_REACH = 4  # metres a patrol route point may lie past its room's walls (zones.js REACH)

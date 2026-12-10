@@ -91,7 +91,10 @@
    const leg=new B.TransformNode('leg',S);leg.parent=node;leg.position.set(side*.2,.92,0);legs.push(leg);const th=part('thigh','capsule',[.14,.86],0,-.44,0,armour);th.parent=leg;const bt=part('boot','box',[.26,.2,.38],0,-.82,.08,trim);bt.parent=leg;}
   part('pack','box',[.48,.52,.22],0,1.25,-.33,trim);part('rifle','box',[.11,.15,.58],.38,1.05,.36,trim);part('barrel','box',[.07,.07,.4],.38,1.03,.82,armour);
   const flash=B.MeshBuilder.CreateDisc('zone-armed-flash-'+e.id,{radius:.09,tessellation:7},S);const fm=mat('flash','#ffc66a',1);fm.disableLighting=true;flash.material=fm;flash.parent=node;flash.position.set(.38,1.03,1.04);flash.isPickable=false;flash.setEnabled(false);
-  node.position.set(e.x,0,e.z);node.rotation.y=e.yaw;return {node,legs,flash,owned,dispose(){node.dispose(false,true);owned.forEach(m=>m.dispose());}};}
+  // A robot figure (zones.js FIGURES model:'robot') wears the standard robot model. The built body stays as its hit boxes (invisible, still pickable) and shows until the model has loaded.
+  let robot=null,wearing=null;if(F.model==='robot'&&root.VoidCorporateActors?.wear){const parts=node.getChildMeshes().filter(m=>m!==flash);robot={root:node,id:'armed-'+e.id,movedAt:-9,speed:0,headYaw:0,stance:'idle',still:false};
+   wearing=root.VoidCorporateActors.wear(robot,{B,scene:S,shell:{setEnabled(on){for(const m of parts)m.visibility=on?1:0;}}});flash.position.set(.14,1.42,.95);}
+  node.position.set(e.x,0,e.z);node.rotation.y=e.yaw;return {node,legs,flash,owned,robot,dispose(){try{wearing?.dispose();}catch{}node.dispose(false,true);owned.forEach(m=>m.dispose());}};}
  function clearEnemies(){for(const x of enemies)try{x.view.dispose();}catch{}enemies=[];builtFor=null;}
  function roomsHere(wl){if(wl.modular&&!wl.legacyPart)return (wl.cluster?.mods||[]).map(m=>({id:m.id,type:m.type,toWorld:(x,z)=>{const r=MOD().rotP(m.rot,x,z);return {x:m.cx+r[0],z:m.cz+r[1]};}}));
   const O=APT()?.ORIGIN||[0,0],id=wl.legacyPart?(wl.modId||wl.legacyPart):wl.part,part=wl.legacyPart||wl.part;if(!id)return [];return [{id,type:(part==='hall'?'hall-':'apt-')+wl.style,toWorld:(x,z)=>({x:O[0]+x,z:O[1]+z})}];}
@@ -114,10 +117,11 @@
   {const mx=Math.max(1,Math.round(cfg().footPlayerHealth*(1+(root.VoidConsumableGame?.modifier('maxHealth')||0))));try{if(groundState.healthMax!==mx){groundState.health=Math.max(1,groundState.health*mx/(groundState.healthMax||100));groundState.healthMax=mx;}}catch{}}   // Combat Balance footPlayerHealth (shared with Skirmish FPS)
   const c=cfg(),tt=now(),r=last,player={x:walker.x,z:walker.z,crouch:(()=>{try{return walkingKeys.has('KeyC');}catch{return false;}})(),dead:down};
   if(r&&r.key!==esc.at)Z.hostileNow(esc,r?r.key:null,tt);   // leaving the area or location calms everyone
-  for(const x of enemies){const e=x.e,v=x.view;if(e.dead){if(v.node.rotation.x>-1.45)v.node.rotation.x=Math.max(-1.5,v.node.rotation.x-dt*5);v.node.position.y=Math.max(-.05,v.node.position.y);continue;}
+  for(const x of enemies){const e=x.e,v=x.view;if(e.dead){if(v.robot)v.robot.still=true;if(v.node.rotation.x>-1.45)v.node.rotation.x=Math.max(-1.5,v.node.rotation.x-dt*5);v.node.position.y=Math.max(-.05,v.node.position.y);continue;}
    const zone=zoneOfRoom(x.mission,x.loc,x.mod,x.type),hostile=zone==='hostile'||(zone==='neutral'&&Z.hostileNow(esc,'loc:'+x.mission+'/'+x.loc,tt));
    const px=e.x,pz=e.z,o=Z.step(e,player,dt,{hostile,cfg:c,clear:(a,b)=>Z.lineClear(a,b,walkingLocation.solids),blocked:solidsBlocked});
    v.node.position.set(e.x,0,e.z);v.node.rotation.y=e.yaw;const moved=Math.hypot(e.x-px,e.z-pz)/Math.max(dt,1e-3);x.walk+=moved*dt*5;const sw=moved>.2?Math.sin(x.walk)*.45:0;v.legs[0].rotation.x=sw;v.legs[1].rotation.x=-sw;
+   if(v.robot){if(moved>.2){v.robot.movedAt=t/1000;v.robot.speed=moved;}v.robot.stance=e.alert?'vr-aim':'idle';}
    if(o.shot){stats.enemyShots++;v.flash.setEnabled(true);x.flash=t+70;VoidAudio.groundShot(e,walker);if(o.hit){stats.enemyHits++;hurtPlayer(o.damage,x);}}
    if(x.flash&&t>x.flash){v.flash.setEnabled(false);x.flash=0;}}
   // health comes back slowly after 8 s without a hit

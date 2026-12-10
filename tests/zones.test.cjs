@@ -68,9 +68,9 @@ const mission=(extra={})=>({id:'draft-z-m1',apartments:[loc],objectives:[{id:'in
 test('a mission\'s combat: checks in plain words and the clean copy',()=>{
  const places=new Set(['oldtown','avenue']);
  assert.deepEqual(Z.combatProblems(mission({combat:{places:{'office/hall':'neutral',office:'hostile'},areas:{avenue:'neutral'},armed:[{id:'g1',at:'office/hall',x:0,z:0,figure:'security',role:'guard'}],onDeath:'fail'}}),{places,types}),[]);
- const bad=Z.combatProblems(mission({combat:{places:{'office/nope':'neutral',office:'red'},areas:{nowhere:'hostile'},armed:[{id:'g1',at:'office/hall',x:99,z:0,figure:'robot'},{id:'g1',at:'office',x:0,z:0,figure:'merc',role:'patrol'}],onDeath:'explode',extra:1}}),{places,types});
+ const bad=Z.combatProblems(mission({combat:{places:{'office/nope':'neutral',office:'red'},areas:{nowhere:'hostile'},armed:[{id:'g1',at:'office/hall',x:99,z:0,figure:'tank'},{id:'g1',at:'office',x:0,z:0,figure:'merc',role:'patrol'}],onDeath:'explode',extra:1}}),{places,types});
  assert.deepEqual(bad,['zones and enemies: unknown fields.']);
- const b2=Z.combatProblems(mission({combat:{places:{'office/nope':'neutral',office:'red'},areas:{nowhere:'hostile'},armed:[{id:'g1',at:'office/hall',x:99,z:0,figure:'robot'},{id:'g1',at:'office',x:0,z:0,figure:'merc',role:'patrol'}],onDeath:'explode'}}),{places,types}).join('\n');
+ const b2=Z.combatProblems(mission({combat:{places:{'office/nope':'neutral',office:'red'},areas:{nowhere:'hostile'},armed:[{id:'g1',at:'office/hall',x:99,z:0,figure:'tank'},{id:'g1',at:'office',x:0,z:0,figure:'merc',role:'patrol'}],onDeath:'explode'}}),{places,types}).join('\n');
  for(const re of [/there is no area “nowhere”/,/“office\/nope” is not one of this mission’s locations or rooms/,/“office” must be Friendly, Neutral or Hostile/,/try again or fail/,/choose a figure/,/inside the room/,/same name/,/choose the room/])assert.match(b2,re);
  const s=Z.stripCombat({places:{office:'hostile'},armed:[{id:'g',at:'office/hall',x:1.234,z:0,figure:'merc',role:'patrol',route:[[1,2],[3,4]],junk:1}],onDeath:'retry'});
  assert.deepEqual(s,{places:{office:'hostile'},armed:[{id:'g',at:'office/hall',x:1.23,z:0,figure:'merc',role:'patrol',route:[[1,2],[3,4]]}]});
@@ -103,7 +103,7 @@ test('mission content carries the zones: the table, a mission\'s combat and the 
  assert.deepEqual(content.zones,{areas:{oldtown:'neutral'}});const m=content.trees[0].missions[0];assert.deepEqual(m.combat.places,{'office/hall':'neutral'});assert.equal(m.objectives[1].zone,'hostile');
  assert.ok(MC.STEP_KINDS.includes('zone'));
  const ctx={places:new Set(['oldtown','avenue']),givers:new Map(givers.map(g=>[g.id,g]))};const ok=MC.check(content,ctx);assert.deepEqual(ok.errors.filter(e=>/zone|armed|Zones/i.test(e)),[]);
- const bad=JSON.parse(JSON.stringify(content));bad.zones={areas:{oldtown:'purple'}};bad.trees[0].missions[0].combat.armed[0].figure='robot';bad.trees[0].missions[0].objectives[1].zone='blue';
+ const bad=JSON.parse(JSON.stringify(content));bad.zones={areas:{oldtown:'purple'}};bad.trees[0].missions[0].combat.armed[0].figure='tank';bad.trees[0].missions[0].objectives[1].zone='blue';
  const errs=MC.check(bad,ctx).errors.join('\n');assert.match(errs,/Zones table: area “oldtown” must be/);assert.match(errs,/choose a figure/);assert.match(errs,/step z: choose Friendly, Neutral or Hostile/);
  // the step completes on its own event
  const env={trees:content.trees,Missions:null};void env;

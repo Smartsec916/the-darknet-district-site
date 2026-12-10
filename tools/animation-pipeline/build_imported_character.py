@@ -370,24 +370,30 @@ arm_rot_inv = rot3(rig.matrix_world).inverted()
 
 # 3. The rest pose bent to the clips' T-pose (bone directions only), measured in pose mode and then reset:
 # `bent` is each bone's world rotation in that T-pose, used as the target of the mapping.
+def bend_to(src_rest):
+    """The character's world bone rotations with each mapped bone turned to point the way it does in `src_rest` (a source's rest pose); the pose is reset afterwards."""
+    for name in names:
+        if name not in src_rest:
+            continue
+        pb = rig.pose.bones[name]
+        bpy.context.view_layer.update()
+        posed = rig.matrix_world @ pb.matrix
+        have = (rot3(posed) @ Vector((0, 1, 0))).normalized()
+        want = (rot3(src_rest[name]) @ Vector((0, 1, 0))).normalized()
+        delta = have.rotation_difference(want).to_matrix().to_4x4()
+        head = posed.to_translation()
+        pb.matrix = rig.matrix_world.inverted() @ (Matrix.Translation(head) @ delta @ Matrix.Translation(-head) @ posed)
+    bpy.context.view_layer.update()
+    out = {n: rot3(rig.matrix_world @ rig.pose.bones[n].matrix) for n in names}
+    for pb in rig.pose.bones:
+        pb.matrix_basis = Matrix()
+    bpy.context.view_layer.update()
+    return out
+
+
 reference, ref_names = import_source(rest_reference)
 ref_rest = world_rest(reference)
-src_rest = {n: ref_rest[s] for n, s in ref_names.items()}
-for name in names:
-    if name not in src_rest:
-        continue
-    pb = rig.pose.bones[name]
-    bpy.context.view_layer.update()
-    posed = rig.matrix_world @ pb.matrix
-    have = (rot3(posed) @ Vector((0, 1, 0))).normalized()
-    want = (rot3(src_rest[name]) @ Vector((0, 1, 0))).normalized()
-    delta = have.rotation_difference(want).to_matrix().to_4x4()
-    head = posed.to_translation()
-    pb.matrix = rig.matrix_world.inverted() @ (Matrix.Translation(head) @ delta @ Matrix.Translation(-head) @ posed)
-bpy.context.view_layer.update()
-bent = {n: rot3(rig.matrix_world @ rig.pose.bones[n].matrix) for n in names}
-for pb in rig.pose.bones:
-    pb.matrix_basis = Matrix()
+bent = bend_to({n: ref_rest[s] for n, s in ref_names.items()})
 bpy.data.objects.remove(reference, do_unlink=True)
 
 
@@ -418,6 +424,8 @@ def retarget(name, path, span, copts):
     s_rest_inv = {n: rot3(m).inverted() for n, m in s_rest.items()}
     # the same skeleton as the character (its own Meshy clip): the source rest IS the character's rest, so map onto that, not the bent T-pose
     ref = {n: rot3(tgt_rest[n]) for n in names} if copts.get('sameRig') else bent
+    if copts.get('restFromSource'):   # a source whose bind pose is not the T-pose reference (the shared running clip is bound in an A-pose): bend to its own rest
+        ref = bend_to(s_rest)
     action = src.animation_data.action
     first_frame, last_frame = action.frame_range
     t0, t1 = span or (0.0, (last_frame - first_frame) / src_fps)
