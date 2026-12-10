@@ -713,6 +713,7 @@
  // source driver. No caller-selected scope, model, node or scan evidence.
  // Still opt-in: the gameplay scheduler must own and tick this controller.
  const controllerMounts=new WeakMap();
+ const registryBindings=new WeakMap();
  function createReservedDestinationController({sourceDriver,ledger,ownerScopeCurrent,Q,buildGate,B,engine,quality,assets,looks,groundY,blocked,confirmGateDisposed,confirmAssetDisposed,confirmRetirement}={}){
   if(!['reservedDestinationScope','destinationScopeCurrent','resolveDestinationPreparation','reservedEvidence'].every(k=>typeof sourceDriver?.[k]==='function')||
      typeof ledger?.read!=='function'||typeof ledger.reserveDestination!=='function'||
@@ -803,8 +804,70 @@
     return true;
    }catch{return false;}finally{busy=false;}
   }
-  return Object.freeze({retainSettled,observe,dispose,retainedOwner:actor=>retained.get(actor)?.owner||null});
+  const registry=Object.freeze({retainSettled,observe,dispose,retainedOwner:actor=>retained.get(actor)?.owner||null});
+  registryBindings.set(registry,Object.freeze({account,session,ledger}));return registry;
  }
- const api={createDestinationMount,createIsolatedSceneFactory,createReservedDestinationController,createSessionDestinationRegistry};
+
+ // Staged single-use transfer pump. Only a trusted caller may supply its
+ // source actor adapter. This is not started by the gameplay scheduler.
+ function createReservedDestinationTransfer({sourceDriver,controller,registry,sourceActors}={}){
+  const binding=controllerMounts.get(controller),registryScope=registryBindings.get(registry);
+  if(!binding||binding.sourceDriver!==sourceDriver||binding.transfer||
+   !registryScope||registryScope.ledger!==binding.ledger||
+   typeof sourceActors?.retireSource!=='function'||typeof sourceActors.restoreSource!=='function')
+   throw new TypeError('Missing trusted destination transfer dependencies');
+  let phase='waiting',busy=false,mount=null,proof=null,settlement=null,owner=null,sourceOwner=null,actor=null;
+  binding.transfer=true;
+  const blocked=()=>{phase='blocked';return phase;};
+  // Never close a possibly promoted mount, or release the source authority.
+  function stopBeforeSettlement(){
+   try{if(mount&&sourceOwner&&!sourceDriver.settlement()&&
+     binding.ledger.read(sourceOwner.account,sourceOwner.actor)===sourceOwner)mount.close();}catch{}
+   return blocked();
+  }
+  async function advance(dt,time){
+   if(busy||phase==='blocked'||phase==='retained'||!Number.isFinite(dt)||dt<=0||!Number.isFinite(time))return phase;
+   busy=true;
+   try{
+    if(phase==='waiting'){
+     const scope=sourceDriver.reservedDestinationScope(),reserved=sourceDriver.reservedEvidence();
+     if(!scope||!reserved)return phase;
+     if(scope.account!==registryScope.account||scope.session!==registryScope.session)return blocked();
+     sourceOwner=binding.ledger.read(scope.account,scope.actor);
+     if(!sourceOwner||sourceOwner.identity!==scope.sourceIdentity||sourceOwner.controller!==scope.sourceController)return blocked();
+     actor=scope.actor;proof=reserved;phase='preparing';
+     mount=await controller.prepareReserved();
+     if(!mount||sourceDriver.reservedEvidence()!==proof||!sourceDriver.destinationScopeCurrent(scope)||
+      !mount.authorizeExit(proof))return stopBeforeSettlement();
+     phase='crossing';return phase;
+    }
+    if(phase==='crossing'){
+     if(sourceDriver.reservedEvidence()!==proof||!mount.tick(Math.min(dt,.08),time))return stopBeforeSettlement();
+     mount.stepExit(Math.min(dt,.08),2);
+     const arrival=mount.observeArrival();
+     if(!arrival){if(!mount.observe())return stopBeforeSettlement();return phase;}
+     const receipt=mount.issueArrivalReceipt();
+     if(!receipt)return stopBeforeSettlement();
+     // From this point the receipt cannot be retried; retain ambiguous
+     // ownership/cleanup rather than closing a possibly promoted mount.
+     phase='settling';
+     settlement=sourceDriver.beginSettlement(actor,{receipt,mount,destinationIdentity:arrival.identity,sourceActors});
+     if(!settlement)return blocked();
+    }
+    if(phase==='settling'){
+     if(sourceDriver.settlement()!==settlement)return blocked();
+     const status=sourceDriver.stepSettlement(settlement);
+     if(status==='pending')return phase;
+     if(status!=='settled')return blocked();
+     const retained=registry.retainSettled(sourceDriver,controller);
+     if(!retained)return blocked();
+     owner=retained;phase='retained';
+    }
+    return phase;
+   }catch{return phase==='settling'?blocked():stopBeforeSettlement();}finally{busy=false;}
+  }
+  return Object.freeze({advance,status:()=>phase,retainedOwner:()=>owner});
+ }
+ const api={createDestinationMount,createIsolatedSceneFactory,createReservedDestinationController,createSessionDestinationRegistry,createReservedDestinationTransfer};
  if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.VoidNpcDestination=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

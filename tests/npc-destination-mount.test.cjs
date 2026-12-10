@@ -1300,3 +1300,59 @@ test('session registry retains cleanup obligation while onward reservation block
  assert.ok(replacement);assert.equal(registry.dispose(owner),false);
  assert.equal(x.ledger.read('pilot','monk'),replacement);
 });
+
+
+test('staged transfer waits for exact source proof, drives bounded exit, and retains only settled ownership',async()=>{
+ const {createReservedDestinationTransfer,createSessionDestinationRegistry}=require('../void-runner/ncz-npc-destination.js');
+ const x=reservedControllerFixture({independentOwner:true});
+ const registry=createSessionDestinationRegistry({account:'pilot',session:x.owner.session,ledger:x.ledger});
+ const opts={sourceDriver:x.driver,controller:x.controller,registry,sourceActors:x.sourceActors};
+ const t=createReservedDestinationTransfer(opts);assert.throws(()=>createReservedDestinationTransfer(opts));
+ assert.equal(await t.advance(.08,1),'waiting');assert.equal(x.built(),0);
+ assert.ok(x.claim());assert.equal(await t.advance(.08,1),'waiting');assert.equal(x.built(),0);
+ assert.equal(x.scan(),true);assert.equal(await t.advance(.08,1),'crossing');assert.equal(x.releaseCalls(),1);
+ for(let i=0;i<50&&t.status()==='crossing';i++)await t.advance(.08,2+i);
+ assert.equal(t.status(),'settling');assert.equal(x.retirements(),1);assert.equal(t.retainedOwner(),null);
+ const next=x.ledger.read('pilot','monk');assert.equal(next.leg,1);assert.equal(next.quarter,'avenue');
+ assert.equal(x.source.isEnabled(),false);assert.equal(await t.advance(.08,99),'settling');
+ x.clear();assert.equal(await t.advance(.08,100),'retained');assert.equal(t.retainedOwner(),next);
+ assert.equal(registry.retainedOwner('monk'),next);assert.equal(x.driver.settlement(),null);
+ assert.equal(await t.advance(.08,101),'retained');assert.equal(x.retirements(),1);assert.equal(x.loads(),1);
+ x.invalidate();assert.equal(registry.observe(next).identity,next.identity);
+ assert.equal(registry.dispose(next),false);await flushStyle();assert.equal(registry.dispose(next),true);
+});
+test('staged transfer serializes async preparation and never advances an invalidated source',async()=>{
+ const {createReservedDestinationTransfer,createSessionDestinationRegistry}=require('../void-runner/ncz-npc-destination.js');
+ let unblock;const wait=new Promise(resolve=>{unblock=resolve;});
+ const x=reservedControllerFixture({onLoad:()=>wait});
+ const registry=createSessionDestinationRegistry({account:'pilot',session:x.owner.session,ledger:x.ledger});
+ const t=createReservedDestinationTransfer({sourceDriver:x.driver,controller:x.controller,registry,sourceActors:x.sourceActors});
+ assert.ok(x.claim());assert.equal(x.scan(),true);
+ const p=t.advance(.08,1);assert.equal(await t.advance(.08,2),'preparing');assert.equal(x.loads(),1);
+ x.invalidate();unblock();assert.equal(await p,'blocked');await flushStyle();
+ assert.equal(await t.advance(.08,3),'blocked');assert.equal(x.releaseCalls(),0);assert.equal(x.retirements(),0);
+ assert.equal(x.ledger.read('pilot','monk'),x.owner);assert.equal(x.source.isEnabled(),true);
+ assert.equal(registry.retainedOwner('monk'),null);x.controller.recoverQuarantine();
+ assert.equal(x.last().isDisposed,true);assert.equal(x.sourceScene.isDisposed,false);
+});
+test('staged transfer waits for collision clearance and refuses mismatched source controller',async()=>{
+ const {createReservedDestinationTransfer,createSessionDestinationRegistry}=require('../void-runner/ncz-npc-destination.js');
+ let obstacle=true;const x=reservedControllerFixture({blocked:()=>obstacle,settleImmediately:true});
+ const registry=createSessionDestinationRegistry({account:'pilot',session:x.owner.session,ledger:x.ledger});
+ assert.throws(()=>createReservedDestinationTransfer({sourceDriver:x.driver,controller:reservedControllerFixture().controller,registry,sourceActors:x.sourceActors}));
+ const t=createReservedDestinationTransfer({sourceDriver:x.driver,controller:x.controller,registry,sourceActors:x.sourceActors});
+ assert.ok(x.claim());assert.equal(x.scan(),true);assert.equal(await t.advance(.08,1),'crossing');
+ for(let i=0;i<30;i++)assert.equal(await t.advance(.08,2+i),'crossing');
+ assert.equal(x.retirements(),0);assert.equal(x.ledger.read('pilot','monk'),x.owner);
+ obstacle=false;for(let i=0;i<50&&t.status()==='crossing';i++)await t.advance(.08,40+i);
+ assert.equal(t.status(),'retained');assert.equal(x.retirements(),1);
+ const owner=t.retainedOwner();assert.equal(registry.dispose(owner),false);await flushStyle();assert.equal(registry.dispose(owner),true);
+});
+test('staged transfer blocks foreign session before importing or changing ownership',async()=>{
+ const {createReservedDestinationTransfer,createSessionDestinationRegistry}=require('../void-runner/ncz-npc-destination.js');
+ const x=reservedControllerFixture(),registry=createSessionDestinationRegistry({account:'pilot',session:{},ledger:x.ledger});
+ const t=createReservedDestinationTransfer({sourceDriver:x.driver,controller:x.controller,registry,sourceActors:x.sourceActors});
+ assert.ok(x.claim());assert.equal(x.scan(),true);assert.equal(await t.advance(.08,1),'blocked');
+ assert.equal(x.loads(),0);assert.equal(x.retirements(),0);assert.equal(x.ledger.read('pilot','monk'),x.owner);
+ assert.equal(x.source.isEnabled(),true);
+});
