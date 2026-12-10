@@ -338,7 +338,17 @@ Read [NPC_CAPABILITY_AUDIT.md](NPC_CAPABILITY_AUDIT.md) before changing NPC/Miss
 
 Consult the [faction continuity reference](../void-runner/design-source/10-faction-homeworlds.md) before changing story, characters, worlds, commerce or progression. It records the owner’s decisions on Mission 014, the Nexus and future surface access.
 
-### 10 Dec 2026 (newest): EVERY SECURITY ROBOT WEARS THE OWNER'S ROBOT GUARD MODEL, AND IT IS THE DEFAULT ROBOT (branch `claude/gracious-franklin-xcdzd6`)
+### 10 Dec 2026 (newest): DEV TOOLS "TEST & JUMP TO" AUDITED; THE TEST TRUCK NO LONGER PARKS ON THE JUMP POINT (not merged: the owner has not said deploy)
+
+All 142 place buttons and all 23 mission/stage starts were run in Chromium at Low quality. Every one loads with no page error, lands at its own registered point, and the dev owns the test ship.
+
+- **Fixed:** `VoidQuayFreight.parkTestRig` (`void-runner/quay-freight-road.js`) could park the solid test rig over the jump point, so the five greenhouse jumps (`quay-map-glasshouse-0..4`) started the tester inside the trailer, unable to move. `fit()` now refuses any spot whose solids cover the jump point. `parkTestRig` also returns the rig's `solids`, and `tests/editor-jump-audit-browser.cjs` asserts no jump point is inside them.
+- **Ship request, checked by pressing the terminals:** NeoChinatown Port's LANDING TERMINAL (District freight → Landing services → REQUEST SHIP · PAD 01) answers "Your ship is ready to board on Pad 01" from a place jump, from Mission 012 and from the test-ship presets; Low Quay's berth terminals answer "Calling your ship to this berth" then "Your ship is at this berth". Mission 011 and earlier correctly answer "No ship is registered".
+- **Trucks:** every highway sector and inspection jump has a test rig with the driver door about 1 m away; High Quay warehouse spots 10 to 26 m; Mission 014 starts at the warehouse receiver with a truck door 32 m away.
+- **Not changed, for the owner to decide:** off Earth, a location's planet / settlement / landing pad buttons all land on the same spot (`jump()` only honours the site for `earth` and `VoidPlaces` entries). Trail spots far from the road have a far truck (Lake Fishing Rack 162 m, Forest Beach 399 m). Old Town's nearest terminal is 102 m away and the Industrial quarters, High Quay city and the highway have no landing terminal in their scene.
+- **Seen once, not reproduced:** `stale-arrival` stayed on the menu once at the end of a long loaded run; it passed alone and in the same two-jump sequence.
+
+### 10 Dec 2026: EVERY SECURITY ROBOT WEARS THE OWNER'S ROBOT GUARD MODEL, AND IT IS THE DEFAULT ROBOT (branch `claude/gracious-franklin-xcdzd6`)
 
 The owner supplied a robot guard model (Tripo, Mixamo skeleton) and asked for it on every generic security robot, as the default for future robots, and selectable in the NPC Editor. Full notes: [`ROBOTS.md`](ROBOTS.md).
 
