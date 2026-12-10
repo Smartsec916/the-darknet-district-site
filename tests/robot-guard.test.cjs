@@ -12,7 +12,7 @@ test('the registry names one standard robot, with its clips; a robot uses it unl
  for(const c of ['idle','walk','run','talk','look','watch','vr-aim','vr-shoot','vr-hit','vr-duck'])assert.ok(C.clips[STD].includes(c),c);
  assert.equal(C.robotLook(),STD);assert.equal(C.robotLook(null),STD);assert.equal(C.robotLook('no-such-model'),STD,'an unknown model falls back to the standard robot');
  assert.equal(C.robotLook('npc-security'),'npc-security','another model named for a robot is used: the standard is a default, not a rule');
- assert.deepEqual(C.robotModel(),{look:STD,id:'crowd:'+STD,def:{src:'assets/models/crowd/'+STD+'.glb',background:true}});
+ {const m=C.robotModel();assert.deepEqual({look:m.look,id:m.id,def:m.def},{look:STD,id:'crowd:'+STD,def:{src:'assets/models/crowd/'+STD+'.glb',background:true}});assert.equal(C.robotModel('npc-security').held,null,'a model with no held entry is unarmed');}
  for(const id of Object.keys(C.robots.models))assert.ok(C.clips[id]?.includes('idle'),id+' can stand');
 });
 
@@ -73,4 +73,15 @@ test('the office mission and the North Gate are guarded by the robot (the owner,
  assert.equal(Q.GATES.find(g=>g.id==='north').guard,'robot');
  const gates=read('void-runner/ncz-gates.js');assert.match(gates,/p\.kind==='function'\|\|p\.kind==='robot'/,'a robot gate is built by the one robot builder');
  const zi=read('void-runner/zone-integration.js');assert.match(zi,/F\.model==='robot'&&root\.VoidCorporateActors\?\.wear/);assert.match(zi,/wearing\?\.dispose\(\);\}catch\{\}node\.dispose\(false,true\)/,'the shared model is released before the figure disposes its own materials');
+});
+
+test('the robots carry a rifle (the owner, 10 Dec 2026: "Give the robots a rifle"): one registry entry, the game\'s own rifle model, in the right hand',()=>{
+ const fs=require('node:fs'),path=require('node:path'),root=path.join(__dirname,'..'),read=f=>fs.readFileSync(path.join(root,f),'utf8');
+ const H=C.robots.models[STD].held,M=C.robotModel();assert.ok(H,'the standard robot is armed');assert.equal(H.hand,'RightHand');assert.equal(M.held.id,H.id);assert.equal(M.held.def.src,H.src);
+ assert.ok(fs.existsSync(path.join(root,'void-runner',H.src)),'the rifle model is in the repository: '+H.src);
+ assert.equal(H.pos.length,3);assert.equal(H.quat.length,4);assert.ok(Math.abs(Math.hypot(...H.quat)-1)<.01,'a unit rotation');assert.equal(H.muzzle.length,3);assert.ok(H.muzzle[2]>.8&&H.muzzle[1]>1.3,'the barrel ends in front of the robot at shoulder height while it aims');
+ // a robot model without `held` is simply unarmed, and a builder can ask for an unarmed robot: nothing forces the rifle
+ const act=read('void-runner/corporate-actors.js');assert.match(act,/if\(gone\|\|gun\|\|!node\|\|!H\|\|r\.unarmed\)return;/);
+ for(const f of fs.readdirSync(path.join(root,'void-runner')).filter(f=>f.endsWith('.js')&&f!=='crowd.js'))assert.ok(!read('void-runner/'+f).includes("'robot:rifle'"),f+' does not name the rifle asset: the registry does');
+ assert.match(read('void-runner/zone-integration.js'),/robotModel\?\.\(\)\.held\?\.muzzle/,'an armed robot fires from its rifle\'s muzzle');
 });

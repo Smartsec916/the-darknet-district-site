@@ -30,8 +30,12 @@ fs.mkdirSync(shots,{recursive:true});
  const arms=await page.evaluate(()=>VoidBabylon.zone.robots.filter(r=>!r.def.path).map(r=>{const g=r.model.metadata.animationGroups.find(g=>g.name.endsWith('-idle')),t=r.model.getDescendants(false).find(t=>t.name.endsWith('mixamorig:LeftArm'));
   const k=g.targetedAnimations.find(a=>a.target===t&&a.animation.targetProperty==='rotationQuaternion').animation.evaluate(g.from);return +Math.abs(BABYLON.Quaternion.Dot(k,t.rotationQuaternion)).toFixed(3);}));
  for(const a of arms)assert.ok(a>.985,'a posted robot holds its idle arm pose, not a part-way blend from the bind pose: '+JSON.stringify(arms));
+ // every robot carries the registry's rifle in its right hand, off one shared copy of the rifle model
+ await page.waitForFunction(()=>VoidBabylon.zone.robots.every(r=>r.held),null,{timeout:120000});
+ const guns=await page.evaluate(()=>VoidBabylon.zone.robots.map(r=>{const ms=r.held.getChildMeshes().filter(m=>m.getTotalVertices());return {hand:r.held.parent?.name.endsWith('mixamorig:RightHand'),geo:ms[0]?.geometry?.uniqueId,n:ms.length,pick:ms.some(m=>m.isPickable)};}));
+ for(const g of guns){assert.equal(g.hand,true,'the rifle hangs on the right hand');assert.ok(g.n>=1);assert.equal(g.pick,false);assert.equal(g.geo,guns[0].geo,'one rifle geometry for all robots');}
  const info=await page.evaluate(()=>{const std=VoidCrowd.robots.standard,rs=VoidBabylon.zone.robots;
-  return {std,count:rs.length,robots:rs.map(r=>{const ms=r.model.getChildMeshes().filter(m=>m.getTotalVertices());for(const m of ms){m.refreshBoundingInfo({applySkeleton:true});m.computeWorldMatrix(true);}
+  return {std,count:rs.length,robots:rs.map(r=>{const ms=r.model.getChildMeshes().filter(m=>m.getTotalVertices()&&m.skeleton);for(const m of ms){m.refreshBoundingInfo({applySkeleton:true});m.computeWorldMatrix(true);}
    const lo=Math.min(...ms.map(m=>m.getBoundingInfo().boundingBox.minimumWorld.y)),hi=Math.max(...ms.map(m=>m.getBoundingInfo().boundingBox.maximumWorld.y));
    return {id:r.id,look:r.modelLook,built:r.shell.isEnabled(),clip:r.anim.clip,feet:+lo.toFixed(2),top:+hi.toFixed(2),patrol:!!r.def.path,geometry:ms[0].geometry?.uniqueId,material:ms[0].material?.uniqueId,skeleton:ms[0].skeleton?.uniqueId,pbr:ms[0].material?.getClassName(),emissive:!!ms[0].material?.emissiveTexture,groups:r.model.metadata.animationGroups.length};})};});
  assert.ok(info.count>=3,'robots exist: '+info.count);
