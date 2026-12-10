@@ -4,7 +4,6 @@ On 10 Dec 2026 the owner supplied a robot guard model, named it **IronEye Drones
 
 ![Corporate District checkpoint](robots/corporate-checkpoint.jpg)
 ![High Quay freight customs](robots/high-quay-customs.jpg)
-![The office mission: an armed robot turning on the player](robots/office-armed-robot.jpg)
 ![North Gate](robots/north-gate.jpg)
 
 ## Where the robots are
@@ -34,6 +33,16 @@ That is 41 robots on High (37 to 42 across the quality presets). The rail-statio
 - **Robot gates.** A gate with `guard:'robot'` (`ncz-quarters.js`) is guarded by robots; `guard:'function'` is the Function's gate and builds the same robot; `guard:'private'` is the human security contractor.
 - **Robot tiers.** `robots.models[id]` records the owner's name, line and tier (this model: IronEye Drone Tier 1, line IronEye Drones, tier 1). The name is his; no story about IronEye was written or changed here, and the on-screen "SECURITY ROBOT: State your business." line is unchanged. The flying patrol drones are a different thing and keep their shape. It is a label for the robot line-up, separate from the NPC awareness tiers 1/2/3 in the NPC Editor. Later tiers are added as further entries.
 - **NPC Editor.** The model picker has a **Robots** group and a **Use the standard robot** button (`npc-made.js` `standardRobot()`, `npc-editor.js`). A robot made there is an ordinary made NPC: routes, schedules, dialogue and animation steps work as for any figure.
+
+## The rifle
+
+The owner, 10 Dec 2026: "Give the robots a rifle". Every robot built by `buildRobot` carries the game's own rifle model (the one on the District gun shop's wall, `assets/models/district-interior/district_shop_gun_rifle.glb`, tinted dark gunmetal) in its right hand. It is one more entry in the registry: `VoidCrowd.robots.models[id].held` gives the model, the hand joint, where it sits in the hand, and where the barrel ends while aiming. One copy of the rifle's geometry is shared by all robots.
+
+- Standing or walking, the robot carries it low at its side, muzzle down. Aiming (the office mission's armed robots when alerted), it is level in both hands and points where the robot faces; the muzzle flash is at the barrel's end.
+- The placement numbers were solved against the aim clip so the rifle is level in that pose. A different robot model or rifle needs its own numbers.
+- A robot model with no `held` entry is unarmed, and `r.unarmed=true` on a built robot leaves its hand empty: the rifle is a default, not a rule.
+
+![Armed robots in the office: carrying and aiming](robots/office-armed-robot.jpg)
 
 ## The model
 
@@ -76,7 +85,7 @@ The standard robot is a default, not a rule: nothing rejects another model.
 
 ## Known limits
 
-- The model carries no weapon (the box robot held a rifle low). The posted robots never fire. The office mission's armed robots do: they raise an arm to aim and the muzzle flash shows in front of the chest, with no gun in the hand. A rifle can be modelled into the hands if the owner wants one.
+- The Tripo model itself has no weapon; the rifle is a separate model hung on its hand (see "The rifle" above). A robot made in the NPC Editor from this model is an ordinary NPC and is not given the rifle.
 - If the owner has published his own copy of the Awakening tree from the Mission Editor, that copy decides Mission 006's guards; there the figure is changed with the editor's figure list (IronEye Drone).
 - It has no mouth, so the NPC Editor's lip-sync panel reports it as incompatible; a robot's lines show as text and can play as audio.
 - The box robot is still in the code as the fallback while the model loads. On a failed download a robot keeps the old look instead of vanishing.

@@ -25,7 +25,7 @@
  function wearModel(r,{B,scene,shell,look}){
   const A=root.VoidAssets,C=root.VoidCrowd,none={dispose(){}};if(!A?.instance||!C?.robotModel||!C.animate||!scene?.onBeforeRenderObservable)return none;
   const M=C.robotModel(look),rootN=r.root,now=()=>(root.performance?root.performance.now():Date.now())/1000;
-  let node=null,ctrl=null,head=null,base=null,wrote=null,turn=0,tries=0,next=0,last=null,gone=false;
+  let node=null,ctrl=null,gun=null,head=null,base=null,wrote=null,turn=0,tries=0,next=0,last=null,gone=false;
   function attach(){if(gone||node)return;if(!A.container?.(M.id))return;
    try{node=A.instance(M.id,rootN);}catch(e){node=null;}if(!node)return;
    node.metadata={...(node.metadata||{}),crowd:M.look,robot:r.id};for(const m of node.getChildMeshes())m.isPickable=false;
@@ -34,12 +34,19 @@
    const first=(node.metadata?.animationGroups||[]).find(g=>g.name==='idle'||g.name.endsWith('-idle'));
    for(const ta of first?.targetedAnimations||[]){try{const v=ta.animation.evaluate(first.from),cur=ta.target?.[ta.animation.targetProperty];if(cur?.copyFrom&&v)cur.copyFrom(v);}catch(e){}}
    ctrl=C.animate(node,M.look,'idle');
-   shell.setEnabled(false);r.model=node;r.anim=ctrl;r.modelLook=M.look;}
+   shell.setEnabled(false);r.model=node;r.anim=ctrl;r.modelLook=M.look;arm();}
+  // What the robot carries (VoidCrowd.robots held): one more shared model, hung on the hand joint. It arrives after the robot; until then the hand is empty.
+  function arm(){const H=M.held;if(gone||gun||!node||!H||r.unarmed)return;if(!A.container?.(H.id)){try{A.requestModel?.(H.id,H.def,scene);}catch(e){}return;}
+   const hand=node.getDescendants(false).find(t=>t.name.endsWith('mixamorig:'+H.hand));if(!hand)return;try{gun=A.instance(H.id,hand);}catch(e){gun=null;}if(!gun)return;
+   gun.position.set(...H.pos);gun.rotationQuaternion=new B.Quaternion(...H.quat);gun.scaling.set(...H.scale);
+   for(const m of gun.getChildMeshes()){m.isPickable=false;const mat=m.material;if(mat&&H.colour&&!mat.metadata?.robotHeld){const c=B.Color3.FromHexString(H.colour);if(mat.albedoColor){mat.albedoColor=c;mat.metallic=.75;mat.roughness=.42;}else if(mat.diffuseColor)mat.diffuseColor=c;mat.metadata={...(mat.metadata||{}),robotHeld:true};}}
+   r.held=gun;}
   function ask(){if(A.container?.(M.id)){attach();return;}if(tries>=3&&A.failed?.has?.(M.id))return;tries++;try{A.requestModel?.(M.id,M.def,scene);}catch(e){}}
-  const off=A.onLoaded?.(id=>{if(id===M.id)attach();});
+  const off=A.onLoaded?.(id=>{if(id===M.id)attach();else if(M.held&&id===M.held.id)arm();});
   const tick=scene.onBeforeRenderObservable.add(()=>{
    if(gone)return;const t=now(),dt=last===null?0:Math.min(.1,Math.max(0,t-last));last=t;
    if(!node){if(t>=next){next=t+2;ask();}return;}
+   if(!gun&&M.held&&!r.unarmed&&t>=next){next=t+2;arm();}
    const cam=scene.activeCamera,at=rootN.getAbsolutePosition(),eye=cam?.globalPosition,d=eye?Math.hypot(eye.x-at.x,eye.z-at.z):0,on=rootN.isEnabled()&&d<FAR&&!r.still;
    ctrl.setActive(on);if(!on)return;
    if(t-r.movedAt<.3){ctrl.walk(t);ctrl.setWalkRate(Math.max(.6,Math.min(1.5,r.speed/1.35)));}else{const want=r.stance&&ctrl.has(r.stance)?r.stance:'idle';if(ctrl.clip!==want&&!ctrl.busy)ctrl.play(want);}   // r.stance: the clip a standing robot holds (the armed robots of a mission aim while alert); r.still: stop animating (a robot that is down)
