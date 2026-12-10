@@ -40,9 +40,9 @@
   const tick=scene.onBeforeRenderObservable.add(()=>{
    if(gone)return;const t=now(),dt=last===null?0:Math.min(.1,Math.max(0,t-last));last=t;
    if(!node){if(t>=next){next=t+2;ask();}return;}
-   const cam=scene.activeCamera,at=rootN.getAbsolutePosition(),eye=cam?.globalPosition,d=eye?Math.hypot(eye.x-at.x,eye.z-at.z):0,on=rootN.isEnabled()&&d<FAR;
+   const cam=scene.activeCamera,at=rootN.getAbsolutePosition(),eye=cam?.globalPosition,d=eye?Math.hypot(eye.x-at.x,eye.z-at.z):0,on=rootN.isEnabled()&&d<FAR&&!r.still;
    ctrl.setActive(on);if(!on)return;
-   if(t-r.movedAt<.3){ctrl.walk(t);ctrl.setWalkRate(Math.max(.6,Math.min(1.5,r.speed/1.35)));}else if(ctrl.clip==='walk')ctrl.play('idle');
+   if(t-r.movedAt<.3){ctrl.walk(t);ctrl.setWalkRate(Math.max(.6,Math.min(1.5,r.speed/1.35)));}else{const want=r.stance&&ctrl.has(r.stance)?r.stance:'idle';if(ctrl.clip!==want&&!ctrl.busy)ctrl.play(want);}   // r.stance: the clip a standing robot holds (the armed robots of a mission aim while alert); r.still: stop animating (a robot that is down)
    ctrl.lod(d>MID?3:1,dt);});
   // The head: the clip sets it every frame it plays; the turn toward `look()` is added after the clips. When the clip did not move the head this frame (held or frozen), the turn
   // is taken off the pose it was added to, so it never adds up.
@@ -125,6 +125,6 @@
    blink(t,seen){dot.isVisible=seen?true:Math.floor(t*1.4)%3!==0;},
    dispose(){rootN.dispose(false,true);sector.dispose();}};
  }
- const api={buildRobot,buildDrone,buildCamera,merge,kit,FAR,MID,HEAD_TURN};
+ const api={buildRobot,buildDrone,buildCamera,merge,kit,wear:wearModel,FAR,MID,HEAD_TURN};
  if(typeof module==='object'&&module.exports)module.exports=api;else root.VoidCorporateActors=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

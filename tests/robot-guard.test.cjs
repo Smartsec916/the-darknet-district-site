@@ -8,7 +8,7 @@ const STD='npc-robot-guard',FILE='void-runner/assets/models/crowd/'+STD+'.glb';
 function glb(){const b=fs.readFileSync(R(FILE)),n=b.readUInt32LE(12);return JSON.parse(b.subarray(20,20+n).toString('utf8'));}
 
 test('the registry names one standard robot, with its clips; a robot uses it unless another model the game has is named',()=>{
- assert.equal(C.robots.standard,STD);assert.ok(C.robots.models[STD]);assert.equal(C.robots.models[STD].height,2);
+ assert.equal(C.robots.standard,STD);assert.ok(C.robots.models[STD]);assert.equal(C.robots.models[STD].height,2);assert.equal(C.robots.models[STD].tier,1,'the owner, 10 Dec 2026: IronEye Drones Tier 1');
  for(const c of ['idle','walk','run','talk','look','watch','vr-aim','vr-shoot','vr-hit','vr-duck'])assert.ok(C.clips[STD].includes(c),c);
  assert.equal(C.robotLook(),STD);assert.equal(C.robotLook(null),STD);assert.equal(C.robotLook('no-such-model'),STD,'an unknown model falls back to the standard robot');
  assert.equal(C.robotLook('npc-security'),'npc-security','another model named for a robot is used: the standard is a default, not a rule');
@@ -53,7 +53,7 @@ test('the model file: 2 m tall on the ground, the Mixamo skeleton, exactly the c
 });
 
 test('the NPC editor offers it: a Robots group, and one button for the standard robot',()=>{
- const robots=M.models().filter(m=>m.group==='robot');assert.deepEqual(robots.map(m=>m.asset),[STD]);assert.equal(robots[0].label,'Robot guard');assert.equal(robots[0].walk,true);assert.equal(robots[0].licensed,false);
+ const robots=M.models().filter(m=>m.group==='robot');assert.deepEqual(robots.map(m=>m.asset),[STD]);assert.equal(robots[0].label,'IronEye Drone Tier 1');assert.equal(robots[0].walk,true);assert.equal(robots[0].licensed,false);
  assert.equal(M.GROUPS.robot,'Robots');assert.equal(M.standardRobot(),STD);assert.equal(M.fileOf(STD),'assets/models/crowd/'+STD+'.glb');
  assert.match(read('void-runner/npc-editor.js'),/MD\(\)\.standardRobot\?\.\(\)[\s\S]{0,200}Use the standard robot/);
  assert.deepEqual(M.problems({'gate-robot':{name:'Gate robot',model:STD}}).filter(p=>/model/i.test(p)),[],'a made character may wear it');
@@ -63,4 +63,14 @@ test('robots that are not this robot are left alone',()=>{
  assert.match(read('void-runner/planets.js'),/Disabled service robots/,'the Nexus homeworld\'s pale service robots keep their own look');
  assert.match(read('void-runner/low-quay-club.js'),/lowquay:robot-/,'PLUG & PLAY\'s kitchen arms are their own models');
  assert.match(read('void-runner/high-quay.js'),/const ROBOTS=\{rail:false,freight:true\}/,'the owner\'s 7 Dec 2026 decision stands: no robots at the rail stations for now');
+});
+
+test('the office mission and the North Gate are guarded by the robot (the owner, 10 Dec 2026: "Replace them too")',()=>{
+ const Z=require('../void-runner/zones.js'),Q=require('../void-runner/ncz-quarters.js'),fs=require('node:fs'),path=require('node:path'),read=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8');
+ assert.equal(Z.FIGURES.robot.model,'robot');assert.equal(Z.FIGURES.robot.name,'IronEye Drone');assert.equal(C.robots.models[STD].line,'IronEye Drones');assert.ok(Z.inventory().figures.includes('robot'));
+ for(const f of ['security','merc','enforcer'])assert.ok(Z.FIGURES[f]&&!Z.FIGURES[f].model,f+' is still a person: the robot is one more figure, not a replacement for them');
+ const story=read('void-runner/main-story.js');for(const id of ['night-guard','hall-guard'])assert.match(story,new RegExp("\\{id:'"+id+"',at:'veyra/office',figure:'robot',"),id+' is a robot');
+ assert.equal(Q.GATES.find(g=>g.id==='north').guard,'robot');
+ const gates=read('void-runner/ncz-gates.js');assert.match(gates,/p\.kind==='function'\|\|p\.kind==='robot'/,'a robot gate is built by the one robot builder');
+ const zi=read('void-runner/zone-integration.js');assert.match(zi,/F\.model==='robot'&&root\.VoidCorporateActors\?\.wear/);assert.match(zi,/wearing\?\.dispose\(\);\}catch\{\}node\.dispose\(false,true\)/,'the shared model is released before the figure disposes its own materials');
 });

@@ -79367,7 +79367,8 @@
     "figures": [
       "security",
       "merc",
-      "enforcer"
+      "enforcer",
+      "robot"
     ],
     "roles": [
       "guard",
@@ -79414,7 +79415,7 @@
       "spawn"
     ]
   },
-  "revision": "3f9f6543a6df787c",
+  "revision": "3859763918b5088b",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -103382,7 +103383,7 @@
     },
     {
       "source": "void-runner/zones.js",
-      "line": 157,
+      "line": 158,
       "text": "if(o.say!=null||o.early!=null||o.via!=null)out.push(w+': a “Change zone” step has no lines.');return out;}",
       "kind": "source-reference"
     }
@@ -103455,13 +103456,13 @@
     "void-runner/content.js": "f0a387c90a7359a9f9571dc31f8fac19c26c74f8108380e854a06b1804d7f9dd",
     "void-runner/conversation-history.js": "81244b2e623ec0aa9a0bad40fb6d5705c264b61f790bff8dc5391885f8ccccba",
     "void-runner/conversation-ui.js": "db91055b789400c8bad4d811b5e78d836bdada59152d7106155ffd3328b7356d",
-    "void-runner/corporate-actors.js": "53a41463d30f7dc2abd8c57d315487099af8dc7fd77f2181f40e57adcd08e4e5",
+    "void-runner/corporate-actors.js": "065f148d97cb1ec898246e62493f0b8c326a16dff3b74091873611a0a7d29d5c",
     "void-runner/corporate-build.js": "0001d188ded00902f24d52bf21dbcb771db88edde8ad0c2d645b48b0a594c836",
     "void-runner/corporate-integration.js": "8f3bfa9d2b5c710a0df5eba90b45e231cb1ea49517a1e50aac38aaa6756226e3",
     "void-runner/corporate-security.js": "dab3f0b81984694d41bd7364a2f6ed2f3bd89eeff74b4ef9db493b037220c8e4",
     "void-runner/corporate.js": "44e87ff810126250fb5005ac91f0dd05c0c71ebba394e73b66baf8313492a319",
     "void-runner/crosswalks.js": "69acf44a540a6ba7314d68bf38fa74ad93482ca993629675eae3ca0d8a9a1d60",
-    "void-runner/crowd.js": "c55d664198360b9b946056f1d807568d080ee8f04544d40019dde1e43922b21d",
+    "void-runner/crowd.js": "53f7d8a840fa609d73d63fb47d0cc70152aecea23e81ca308c4ff9d859b05010",
     "void-runner/cult-room-build.js": "0c214de2d365ced6fb53b49724e2f1e98cd629ab16b3a2981929399237f6efc4",
     "void-runner/cult-room-editor.js": "9b23ec2070f4f29563f029af14e960326abacd20403bf53842c86af8535be865",
     "void-runner/cult-room.js": "e4c485f0586d02c2aae26b5bfb4940f4e8abc434726aa42e9044734565431a1c",
@@ -103551,7 +103552,7 @@
     "void-runner/low-quay-court.js": "68357a67df1c6fea36c0e5eaa028d4ba5bf1d223e30becf7e18e9a648c788e51",
     "void-runner/low-quay.js": "535eb55c0a19314e4e876e050d69fe10b3f829674e2ae18969a7b0d312603977",
     "void-runner/lucky-cat.js": "ffd9366d9a813a05c928d66364ba72ec702d670313dd926ba5e45539b73d1b03",
-    "void-runner/main-story.js": "c3dd5ebc481d7b9c9572ea930ae11cb0f32f9eaa3b9bc04969180f0969786a3e",
+    "void-runner/main-story.js": "21529997c465620a7272025bf91229f35d71aa0b30f2411fec9edb22fbd69688",
     "void-runner/market-social.js": "7a6ff8ccecb3cf1cdc524ff2144ca311fe71642e913d310ef937fda5045d9d6d",
     "void-runner/menu-backdrop.js": "33b1d2c38a2c2f0efc1f2ce8d64d5135180f21ca38e19aa8cbea5b5b8f394e63",
     "void-runner/menu.js": "89309b5d5e2e3505d65eea88d96f1803c52df5bea7bd2584e515c2a35c93e5e3",
@@ -103600,12 +103601,12 @@
     "void-runner/ncz-food-interactions.js": "e345a296de348a9bddfc6f32732504e62711b6286795ca789f415e49fd598b93",
     "void-runner/ncz-food-stands.js": "8fc0dde859347fde1ef224da33f236fe8493efdefa4dbd76ab3b3862ed2ad6f6",
     "void-runner/ncz-gate-transit.js": "1d14588bf28e78b8983afeab2ef0359a664a6c50431f2ace9bcd1ba19dbf0b8b",
-    "void-runner/ncz-gates.js": "d26fa560b6b6e4f41c6ddfa13fcdb248397821174a6fcdaa1b6184d70e3b8007",
+    "void-runner/ncz-gates.js": "04766cb433353bbc92e09cb4fa12523174342a6f0bb452dfb5d737392038a072",
     "void-runner/ncz-industrial.js": "9ce9e2c02a9e91d727917a4966f7863a0081251160c45290e2179c6c46903081",
     "void-runner/ncz-nightclub.js": "e9a12e911b40497ba358db8fae2469bb2631af5c11bcdc7a29337dc19043a3da",
     "void-runner/ncz-nightlife.js": "294624d5e52ae2ac2537fcee76f9a9814a9c6206efaaaf64ceaff8d8f081eea3",
     "void-runner/ncz-outskirts-life.js": "6d7976ff5655a62ac39cca452661744c1a5c408c356f6a0a938216ed64dfdec9",
-    "void-runner/ncz-quarters.js": "d24496bdbf4953c350bcbf3f1642df353782a26b5c562c97aae49ab065bcb45b",
+    "void-runner/ncz-quarters.js": "d12ded5622bb6571c6829135042be53a6e57f20cdda605785187eac47d066e8e",
     "void-runner/ncz-rooftop-signs.js": "c9f7ed074eec8ef818999e1e359a36d2378907fab0b57c9b0623575655f619f1",
     "void-runner/ncz-street-glow.js": "08f704732726789a8373078904d8250827715b442750e1f69da992b78195354f",
     "void-runner/ncz-street-pair.js": "41608891a8f5765afe4206c5e7dfe74ef87e961121785519c7147be2bc3fed1e",
@@ -103761,8 +103762,8 @@
     "void-runner/world.js": "86dd29b28b77480366cdf5033496d3267d5a5da91aee02b2aa4c3f99a951f7f6",
     "void-runner/zen-chat.js": "1e748415af78a2a016abd238ac07b1b94c3521d3881653fa0724352f4e4419ae",
     "void-runner/zone-editor.js": "f28cd8fcbacc6784c44e0633718de00b400ce9d06fcdf81e8b5d5166cc7ff7ef",
-    "void-runner/zone-integration.js": "fdfe668c33a77f45db12fc249581e8eda80abde7f036a326989655b90b3a39ed",
-    "void-runner/zones.js": "5ac9c884485efefb1fac3a7fa8038caf7b9c7f39a4cd3cf0a2f724e4014bb462",
+    "void-runner/zone-integration.js": "dd7ff09ac6cdd174e3e03f3c3491356509e7d6e70790864eaec05dd5ac62895a",
+    "void-runner/zones.js": "6a6a2b61f020d7631769e03c46ad3074523d5c5c190065473d7ac8410f091810",
     "void-runner/zoom-detail.js": "6510598c4633a95bb673d68d16707784fe394fdff50a5842561ffb5e4675b0b3",
     "tools/admin-inventory.cjs": "6ac2791d1520daa80c0932c7be6bad00687d76e38ef8b8015a95ed0d0a219a9e",
     "tools/audio/npc-voice-registry.json": "744d41508bddea4a9c5e1ef38cf16b6a148ad00653b6787fb50f985153694363",

@@ -1,13 +1,15 @@
-# Security robots: one model, one place to change it
+# IronEye Drones: one model, one place to change it
 
-On 10 Dec 2026 the owner supplied a robot guard model and asked for it to replace every generic security robot in the game, and to be the default for robots made from now on. This page says where the model is used, how it is wired in, how to change it, and what was left alone on purpose.
+On 10 Dec 2026 the owner supplied a robot guard model, named it **IronEye Drones Tier 1** ("This is going to be robot tier 1", "IronEye Drones Tier 1"; IronEye Drones are The Function's units in his Origins story, `static/origins/index.html`), and asked for it to replace every generic security robot in the game, and to be the default for robots made from now on. This page says where the model is used, how it is wired in, how to change it, and what was left alone on purpose.
 
 ![Corporate District checkpoint](robots/corporate-checkpoint.jpg)
 ![High Quay freight customs](robots/high-quay-customs.jpg)
+![The office mission: an armed robot turning on the player](robots/office-armed-robot.jpg)
+![North Gate](robots/north-gate.jpg)
 
 ## Where the robots are
 
-Every humanoid security robot in the game is made by one function, `VoidCorporateActors.buildRobot` (`void-runner/corporate-actors.js`). All of them now wear the model.
+Every humanoid security robot in the game is made by one function, `VoidCorporateActors.buildRobot` (`void-runner/corporate-actors.js`). All of them now wear the model. The same day the owner added two places that had human guards ("The office mission", "The north gate", "Replace them too"): they are the last two rows.
 
 | Place | Robots | Built by |
 |---|---|---|
@@ -17,8 +19,10 @@ Every humanoid security robot in the game is made by one function, `VoidCorporat
 | High Quay warehouse area (inspection gate, warehouse door, return customs) | 14 | `high-quay.js`, `quay-freight-art.js` |
 | Freight sea span, inspection gate | 4 | `high-quay.js` |
 | Return causeway, west end customs | 4 | `quay-freight-art.js` |
+| North Gate (Old Town side and Avenue side) | 4 (2 on Low) | `ncz-quarters.js` (`guard:'robot'`), `ncz-gates.js` |
+| The office mission (Mission 006, Veyra's office): the two armed patrols | 2 | `main-story.js` (`figure:'robot'`), `zones.js`, `zone-integration.js` |
 
-That is 35 robots on High (33 to 36 across the quality presets). The rail-station robot posts stay switched off (the owner, 7 Dec 2026: `ROBOTS.rail` in `high-quay.js`); if they are switched back on they wear the model with no further work.
+That is 41 robots on High (37 to 42 across the quality presets). The rail-station robot posts stay switched off (the owner, 7 Dec 2026: `ROBOTS.rail` in `high-quay.js`); if they are switched back on they wear the model with no further work.
 
 ## How it is wired
 
@@ -26,6 +30,9 @@ That is 35 robots on High (33 to 36 across the quality presets). The rail-statio
 - **The builder.** `buildRobot({…, look})` still builds the old box robot first (it shows while the model downloads, or if the download fails), then puts the model on, plays its clips through the same crowd controller every other figure uses, and hides the box robot. `look` is optional: leave it out and the robot is the standard one.
 - **Behaviour is unchanged.** Posts, patrol routes, the "State your business." challenge, detection, collision boxes and what each robot looks at are the same code as before. The model only reads them: it walks while its robot is being moved, idles otherwise, and turns its head toward whatever the old robot's head tracked.
 - **Cost.** One copy of the geometry, material and textures is shared by every robot; each robot has its own skeleton, so they animate independently. A robot further than 70 m from the camera stops animating; between 28 m and 70 m it animates every third frame (the crowd's existing distance control). The model loads in the background and is fetched once per session.
+- **Armed robots in missions.** `zones.js` `FIGURES` has a fourth figure, `robot` ("IronEye Drone"), beside the security guard, mercenary and enforcer; the Mission Editor's figure list offers it. It fights by the same rules (sight, shots, health, patrol routes). Its old built body stays as the invisible hit boxes; the model walks on patrol, raises its aim when alerted and stops when it is down. The server's copy of the figure list is `void_runner_live_content.py` `ZONE_DEFAULT`: the Mission Editor can save a robot figure only once the backend has that change.
+- **Robot gates.** A gate with `guard:'robot'` (`ncz-quarters.js`) is guarded by robots; `guard:'function'` is the Function's gate and builds the same robot; `guard:'private'` is the human security contractor.
+- **Robot tiers.** `robots.models[id]` records the owner's name, line and tier (this model: IronEye Drone Tier 1, line IronEye Drones, tier 1). The name is his; no story about IronEye was written or changed here, and the on-screen "SECURITY ROBOT: State your business." line is unchanged. The flying patrol drones are a different thing and keep their shape. It is a label for the robot line-up, separate from the NPC awareness tiers 1/2/3 in the NPC Editor. Later tiers are added as further entries.
 - **NPC Editor.** The model picker has a **Robots** group and a **Use the standard robot** button (`npc-made.js` `standardRobot()`, `npc-editor.js`). A robot made there is an ordinary made NPC: routes, schedules, dialogue and animation steps work as for any figure.
 
 ## The model
@@ -64,12 +71,13 @@ The standard robot is a default, not a rule: nothing rejects another model.
 | The pale, switched-off service robots on the Nexus homeworld (`planets.js`) | A story-specific look, part of that world's set. |
 | Kitchen robot arms in PLUG & PLAY (`low-quay-club.js`) | Machinery, not a humanoid guard. |
 | Patrol drones and security cameras | Not humanoid; they keep their own shapes. |
-| Human guards: the private-gate guards (`npc-security`), Mission 006's office guards and the Mission Editor's armed figures (`zones.js`: security guard, mercenary, enforcer) | People, not robots. |
+| Human guards at the other private gates (Port Customs, East, South, Far South) and the Mission Editor's human figures (security guard, mercenary, enforcer) | People, not robots. The owner named the North Gate and the office mission for replacement; the others were not named. |
 | Iris, companions and every named character | Not generic robots. |
 
 ## Known limits
 
-- The model carries no weapon (the box robot held a rifle low). Robots in the game never fire, so nothing else changes. A rifle prop can be attached to the right hand if the owner wants one.
+- The model carries no weapon (the box robot held a rifle low). The posted robots never fire. The office mission's armed robots do: they raise an arm to aim and the muzzle flash shows in front of the chest, with no gun in the hand. A rifle can be modelled into the hands if the owner wants one.
+- If the owner has published his own copy of the Awakening tree from the Mission Editor, that copy decides Mission 006's guards; there the figure is changed with the editor's figure list (IronEye Drone).
 - It has no mouth, so the NPC Editor's lip-sync panel reports it as incompatible; a robot's lines show as text and can play as audio.
 - The box robot is still in the code as the fallback while the model loads. On a failed download a robot keeps the old look instead of vanishing.
 - Not measured on the ROG Ally or any real graphics card from the development sandbox (software rendering only), and not checked in a two-player session: robots are run by each player's own game from the same rules, and no multiplayer code changed.
