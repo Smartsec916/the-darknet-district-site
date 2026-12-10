@@ -44,3 +44,26 @@ test('the Meshy van file: body, glass and two axles, lossless meshopt geometry, 
  const V=require('../void-runner/road-taxi-van.js');assert.equal(V.MODEL.src('low'),'assets/models/vehicles/taxi-van-low.glb');assert.equal(V.MODEL.src('high'),'assets/models/vehicles/taxi-van.glb');
  assert.match(read('void-runner/road-taxi.js'),/the built van stays/);
 });
+
+test('the cabs parked at the Temple and Corporate stops are the street taxis\' van, not a yellow box',()=>{
+ // The owner, 9 Dec 2026 (Alpha 1.498, with a screenshot of the box cab): "The Taxi in the Temple area has not gotten the graphical upgrade like the rest".
+ assert.equal(typeof V.parked,'function');
+ const van=read('void-runner/road-taxi-van.js'),at=van.indexOf(' function parked('),body=van.slice(at,van.indexOf(' const api=',at));
+ assert.ok(at>0&&body.includes('modelParts(B,scene,quality,container)')&&body.includes('buildModel(B,scene,set,id)'),'the Meshy model when its file is loaded');
+ assert.ok(body.includes('set=parts(B,scene,quality);cab=build(B,scene,set,id);'),'the built van meanwhile, and if the file is missing');
+ assert.ok(body.includes('A.load(mid,{src:MODEL.src(quality),background:true},scene)'),'the model is asked for in the background, never holding the place up');
+ assert.ok(body.includes("cab.state({show:'free',brake:true,flash:false})"),'parked: showing FREE, brake lights on');
+ assert.ok(body.includes('cab?.root?.dispose(false,false)')&&body.includes('if(gone||!container||scene.isDisposed)return;'),'cleans up its own nodes, leaves the shared model materials, and never builds after the place is left');
+ for(const [file,pad,id] of [['void-runner/temple-build.js','x:px,z:pz','temple-stop'],['void-runner/corporate-build.js','x:cx,z:cz','corporate-stop']]){
+  const src=read(file),call="root.VoidTaxiVan?.parked?.(B,scene,{"+pad+",yaw:0,quality,parent,id:'"+id+"'})";
+  assert.ok(src.includes(call),file+' parks the van at its taxi stop');
+  // beside the area's node: node.dispose(false,true) would take the shared model's materials with it
+  assert.ok(src.includes('node.dispose(false,true)')&&!src.includes('parent:node,id:\''+id+'\''),file+' does not put the van under the node it disposes with materials');
+  const i=src.indexOf(call),rest=src.slice(i,src.indexOf("M('cabtyre'",i));
+  assert.ok(rest.includes('if(cab)own.push(cab);else{')&&rest.indexOf("M('cabpaint'")>rest.indexOf('else{'),file+' keeps the plain cab only for when the van\'s script is missing');
+  assert.equal(src.split("M('cabpaint'").length,2,file+' has one plain cab, the stand-in');
+ }
+ // the van's script is loaded before both places are built
+ const page=read('void-runner.html'),order=f=>page.indexOf('void-runner/'+f);
+ assert.ok(order('road-taxi-van.js')>0&&order('road-taxi-van.js')<order('temple-build.js')&&order('road-taxi-van.js')<order('corporate-build.js'));
+});

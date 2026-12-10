@@ -197,8 +197,12 @@
   {const pm=M('path','#222c33','#0b1013',.5);box(6,.04,31,0,.025,-21.5,pm);box(40,.04,24,0,.02,-18,M('court','#1b242a','#090d10',.4));}
   // the taxi stop where the hill road ends: a parked road cab, a sign, a pool of light (the sky-cab ring is gone: sky cabs were scrapped, 16 Nov 2026)
   {const px=T.CAB_PAD.x,pz=T.CAB_PAD.z;pool('#38e8ff',px,pz,14,14,.5,.045);
-   const paint=M('cabpaint','#c79a1c','#3d2e06',.5);box(2.4,.75,4.8,px,.8,pz,paint);box(2.1,.45,.8,px,.75,pz+2.75,paint);box(2.2,.9,3.1,px,1.5,pz+.1,M('cabglass','#071a20','#0e3a44',.6,.55));box(2.2,.08,3.1,px,2,pz+.1,paint);box(.9,.28,.4,px,2.25,pz+.1,M('cabsign','#ffd23f','#ffd23f'));
-   for(const [dx,dz] of [[-1.2,1.55],[1.2,1.55],[-1.2,-1.55],[1.2,-1.55]])cyl(.7,.28,px+dx,.35,pz+dz,M('cabtyre','#08090a','#020203',.2)).rotation.z=Math.PI/2;
+   // the cab: the street taxis' minivan (road-taxi-van.js parked; the owner, 9 Dec 2026: "The Taxi in the Temple area has not gotten the graphical upgrade like the rest").
+   // Beside the area's node, not under it: node.dispose() takes its meshes' materials with it, and the van's belong to the model file the street taxis share.
+   let cab=null;try{cab=root.VoidTaxiVan?.parked?.(B,scene,{x:px,z:pz,yaw:0,quality,parent,id:'temple-stop'})||null;}catch(e){console.warn('[temple] taxi',e);}
+   if(cab)own.push(cab);else{   // only if the van's script is missing: the old plain cab, so the stop is never empty
+    const paint=M('cabpaint','#c79a1c','#3d2e06',.5);box(2.4,.75,4.8,px,.8,pz,paint);box(2.1,.45,.8,px,.75,pz+2.75,paint);box(2.2,.9,3.1,px,1.5,pz+.1,M('cabglass','#071a20','#0e3a44',.6,.55));box(2.2,.08,3.1,px,2,pz+.1,paint);box(.9,.28,.4,px,2.25,pz+.1,M('cabsign','#ffd23f','#ffd23f'));
+    for(const [dx,dz] of [[-1.2,1.55],[1.2,1.55],[-1.2,-1.55],[1.2,-1.55]])cyl(.7,.28,px+dx,.35,pz+dz,M('cabtyre','#08090a','#020203',.2)).rotation.z=Math.PI/2;}
    sign(3.4,1.2,px,3.6,pz+4,TON,256,90,(g,w,h)=>{g.fillStyle='#04141a';g.fillRect(0,0,w,h);g.strokeStyle='#3a2c08';g.lineWidth=5;g.strokeRect(5,5,w-10,h-10);g.fillStyle='#fff';g.font='bold 30px Consolas,monospace';g.textAlign='center';g.textBaseline='middle';g.fillText('TAXI',w/2,34);g.fillStyle='#ffd23f';g.font='bold 20px Consolas,monospace';g.fillText('RETURN · E',w/2,64);});box(.25,3.6,.25,px,1.8,pz+4.2,metal);
    try{const m=root.VoidTaxiVan?.ledFrames?.(B,scene,[{x:px,y:3.6,z:pz+4,turn:0,w:3.3,h:1.1,faces:[-1],off:.012}],{quality,parent:node});if(m)own.push(m);}catch(e){console.warn('[temple] taxi sign LEDs',e);}   // the LED chase round the TAXI sign, as at the street stops
    // the way back on foot (the East Gate's walkers' lane, 16 Nov 2026): a sign on a post beside the stop, and a strip of path to it

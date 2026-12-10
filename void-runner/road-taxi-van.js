@@ -337,7 +337,25 @@
   state({show:'free',brake:false,flash:false});
   return {root,parts:[...meshes,cabin,lit],door:new B.TransformNode('road-taxi-door-'+id,scene),wheels,own,state,number:num,doorOpen:0,model:true};
  }
- const api={LEN,PROFILE,DOOR,WHEEL,MODEL,halfW,span,parts,build,modelParts,buildModel,number,ledFrames};
+ /* A cab standing at a taxi stop away from the city's roads (the Temple's hill stop, the Corporate District's kerb): the same minivan as the street taxis, parked and
+    showing FREE. The owner, 9 Dec 2026, of the yellow box that stood there: "The Taxi in the Temple area has not gotten the graphical upgrade like the rest".
+    The Meshy model when its file is there; it is asked for in the background, and the built van stands in until it arrives (and for good if the file is missing).
+    parked(B, scene, {x, z, yaw, quality, parent, id}) -> {model, root, dispose()}. The cab is NOT put under a node that is disposed with its materials: the model's
+    materials belong to the loaded file, which the street taxis share. */
+ function parked(B,scene,{x=0,z=0,yaw=0,quality='medium',parent=null,id='stop'}={}){
+  const A=root.VoidAssets,mid=MODEL.id(quality);let cab=null,set=null,gone=false;
+  const drop=()=>{for(const o of [...(cab?.own||[]),...(set?.own||[])])try{o.dispose();}catch{}
+   try{cab?.door?.dispose?.();}catch{}try{cab?.root?.dispose(false,false);}catch{}cab=null;set=null;};
+  const place=container=>{drop();
+   if(container){set=modelParts(B,scene,quality,container);cab=buildModel(B,scene,set,id);}else{set=parts(B,scene,quality);cab=build(B,scene,set,id);}
+   cab.root.parent=parent;cab.root.position.set(x,0,z);cab.root.rotation.y=yaw;cab.state({show:'free',brake:true,flash:false});};
+  let ready=null;try{ready=A?.container?.(mid)||null;}catch{}
+  try{place(ready);}catch(e){console.warn('[road taxi] parked cab',e);if(ready)place(null);}
+  if(!cab?.model&&A?.load)Promise.resolve().then(()=>A.load(mid,{src:MODEL.src(quality),background:true},scene)).then(container=>{if(gone||!container||scene.isDisposed)return;place(A.container?.(mid)||container);})
+   .catch(e=>{if(!/releas|abort|changed/i.test(String(e?.message||e)))console.warn('[road taxi] the parked cab keeps the built van',e?.message||e);});
+  return {get model(){return !!cab?.model;},get root(){return cab?.root||null;},dispose(){gone=true;drop();}};
+ }
+ const api={LEN,PROFILE,DOOR,WHEEL,MODEL,halfW,span,parts,build,modelParts,buildModel,parked,number,ledFrames};
  if(typeof module==='object'&&module.exports)module.exports=api;
  root.VoidTaxiVan=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

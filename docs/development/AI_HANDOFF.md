@@ -338,7 +338,20 @@ Read [NPC_CAPABILITY_AUDIT.md](NPC_CAPABILITY_AUDIT.md) before changing NPC/Miss
 
 Consult the [faction continuity reference](../void-runner/design-source/10-faction-homeworlds.md) before changing story, characters, worlds, commerce or progression. It records the owner’s decisions on Mission 014, the Nexus and future surface access.
 
-### 10 Dec 2026 (newest): BUYING FROM PATCH, THE KIOSKS AND THE VENDING MACHINES WORKS WITHOUT A SEPARATE SAVE STEP (PR #807, OPEN, not merged: the owner has not said deploy)
+### 10 Dec 2026 (newest): THE TAXIS PARKED AT THE TEMPLE AND THE CORPORATE DISTRICT ARE THE REAL VAN (PR #807, OPEN, same pull request as the shop fix below; not merged: the owner has not said deploy)
+
+The owner, on Alpha 1.498, with a screenshot of a yellow box on wheels at the Temple's taxi stop: "The Taxi in the Temple area has not gotten the graphical upgrade like the rest".
+
+- **Cause:** the cab standing at the Temple's stop (`temple-build.js`) and the one at the Corporate District's kerb (`corporate-build.js`) were still five plain boxes and four cylinders from before the street taxis got the owner's Meshy minivan (19 Nov 2026). Only the city's moving taxis used the model.
+- **Fix:** new `VoidTaxiVan.parked(B, scene, {x, z, yaw, quality, parent, id})` in `road-taxi-van.js`: the same van as the street taxis, standing still, showing FREE with its brake lights on. Both places use it. The Corporate cab had the same box, so it is fixed too (the owner named only the Temple).
+- **Loading:** the Meshy model if its file is already loaded; otherwise the built (code) van stands in at once and the model is asked for in the background and swapped in when it arrives. Low quality uses `taxi-van-low.glb`. If the van's script were ever missing, the old plain cab is still drawn so the stop is never empty.
+- **Ownership (do not change without reading this):** the van is parented beside each area's node, not under it. Both areas end with `node.dispose(false,true)`, which disposes its meshes' materials; the model's materials belong to the loaded file, which the street taxis share. The handle is in the area's `own` list, so it is disposed with the area.
+- **Checked** in Chromium (software renderer): the Temple at Medium and Low, the Corporate District at Medium; leaving the Temple for the Avenue and coming back (no taxi nodes left behind, the van returns, no errors). **Not checked** on a real GPU or at High.
+- **Seen, not changed:** the Temple's TAXI sign reads mirrored from behind (the gatehouse side); from the arrival side it reads correctly.
+- **Tests:** `tests/road-taxi-van.test.cjs` (both places park the van, beside the node; the plain cab is only the stand-in).
+- **Restrictions:** none added, widened or removed.
+
+### 10 Dec 2026: BUYING FROM PATCH, THE KIOSKS AND THE VENDING MACHINES WORKS WITHOUT A SEPARATE SAVE STEP (PR #807, OPEN, not merged: the owner has not said deploy)
 
 The owner, on Alpha 1.498, with a screenshot of the vendor window: "I couldn't buy any of the consumables from Patch or the vending machines".
 

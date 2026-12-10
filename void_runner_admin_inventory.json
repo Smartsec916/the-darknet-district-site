@@ -78253,7 +78253,7 @@
       "spawn"
     ]
   },
-  "revision": "cdc9b497b450bc3f",
+  "revision": "f9d26990c22c2944",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -92837,25 +92837,25 @@
     },
     {
       "source": "void-runner/corporate-build.js",
-      "line": 171,
+      "line": 175,
       "text": "const bubbles=[];function say(robot,text,t){const tex=canvas(384,64,(g,w,h)=>{g.clearRect(0,0,w,h);g.fillStyle='rgba(6,10,12,.85)';g.fillRect(0,0,w,h);g.strokeStyle='#ff2a5a';g.lineWidth=3;g.strokeRect(2,2,w-4,h-4);g.fillStyle='#ffd9df';g.font='bold 28px Consolas,monospace';g.textAlign='center';g.textBaseline='middle';g.fillText(text.toUpperCase(),w/2,h/2+1);});",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/corporate-build.js",
-      "line": 173,
+      "line": 177,
       "text": "sec.on('challenge',e=>{const r=robots.find(x=>x.id===e.guard)||robots[0];if(r){r.faceUntil=clock+4.5;say(r,e.text,clock);}try{root.dispatchEvent?.(new CustomEvent('corporate-security',{detail:{type:'challenge',...e}}));}catch{}});",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/corporate-build.js",
-      "line": 174,
+      "line": 178,
       "text": "sec.on('warning',e=>{const r=robots.find(x=>x.id===e.by)||robots.find(x=>x.def.entrance)||robots[0];if(r){r.faceUntil=clock+4;say(r,'Restricted area',clock);}});",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/corporate-build.js",
-      "line": 208,
+      "line": 212,
       "text": "return {tick,security:sec,fog,space,robots,cameras:cams,drones:drs,counts:n,say,get detection(){return sec.detection;},meshCount:()=>node.getChildMeshes().length,",
       "kind": "source-reference"
     },
@@ -102295,7 +102295,7 @@
     "void-runner/conversation-history.js": "81244b2e623ec0aa9a0bad40fb6d5705c264b61f790bff8dc5391885f8ccccba",
     "void-runner/conversation-ui.js": "db91055b789400c8bad4d811b5e78d836bdada59152d7106155ffd3328b7356d",
     "void-runner/corporate-actors.js": "4ded2564263ea8f5ed16a535864a00385925c81bdfb4aa877b69944f55ffd588",
-    "void-runner/corporate-build.js": "5b6d8dd110a387046eeaac26c240e5e9b8bc70499f7283f82734b5e296945ef5",
+    "void-runner/corporate-build.js": "0001d188ded00902f24d52bf21dbcb771db88edde8ad0c2d645b48b0a594c836",
     "void-runner/corporate-integration.js": "8f3bfa9d2b5c710a0df5eba90b45e231cb1ea49517a1e50aac38aaa6756226e3",
     "void-runner/corporate-security.js": "dab3f0b81984694d41bd7364a2f6ed2f3bd89eeff74b4ef9db493b037220c8e4",
     "void-runner/corporate.js": "44e87ff810126250fb5005ac91f0dd05c0c71ebba394e73b66baf8313492a319",
@@ -102518,7 +102518,7 @@
     "void-runner/relay.js": "9d6ddf78aba19d66545431c4eb87d23e974991792851191548039b80f2097b3f",
     "void-runner/remote-players.js": "5576cad88bb2c65acff368b9fe944bae6e31bdb95b3c403596c047be0a6a0d0b",
     "void-runner/road-taxi-rules.js": "98532d396bd554ee823666087a394473eb62b5f60aebc793336de1db6b6cd6fd",
-    "void-runner/road-taxi-van.js": "136e313eadf1ec3112b310e1685f09cf5a7b55e2716b75c0ca20511b518a8f02",
+    "void-runner/road-taxi-van.js": "0d484de1dd381dc188627395b2292ff33b87b1effd47336759d31064799eb1c3",
     "void-runner/road-taxi.js": "5e7b80fbf781337cb26e82ed5251f7315ac2dfd99a8b486451a555f871a34f12",
     "void-runner/rook-cargo-gen.js": "b6358f40ce2edc114354779615409ac917dcdd989c57231399029a1f8fdaeea6",
     "void-runner/rook-cargo-jobs.js": "b6bc48c908815af061c0d32a1c29f981f8fbe9397ff2f5d4de74e10830b4ee5e",
@@ -102553,7 +102553,7 @@
     "void-runner/talk-choice.js": "fb5f175024740421685ea3bbc88782c09603b80c239389db08c98adcb11a2acc",
     "void-runner/targeting.js": "5c1b533beb2651fbf537b92b1f521e4d1fb4f2d619c6f6a39571c410c6c730ca",
     "void-runner/tea-duo.js": "c9a9742736b9910e9d0751e540b94084ceb6ef8844eb0c106db5e5cdbae4bdc4",
-    "void-runner/temple-build.js": "a0f27e109c5521f7dce23bc022b6c135c48da61cd5a3bf2614f4dad903a70d7c",
+    "void-runner/temple-build.js": "abc7cc7a3cfa019f3680663f7cb70527b13e4f8ffd21341d8052f67a0661c486",
     "void-runner/temple-integration.js": "58c095ea14e634dad68919c3ab7ac570629711e448b4b772826a38ca4cf94b75",
     "void-runner/temple-wall.js": "655dec79bde6cfdf0e552264c8a52be198dc3f7c0a3bd62a8633fa2751f03f24",
     "void-runner/temple.js": "f6741486bce226c3915b8e59be3ff318af780175946dd8f9608fc50b1844bc9c",
