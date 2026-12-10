@@ -282,7 +282,7 @@
     pump();
   }
   // Called with a model id whenever a background model becomes available for the current scene.
-  function onLoaded(listener){listeners.add(listener);return ()=>listeners.delete(listener);}
+  function onLoaded(listener){listeners.add(listener);const off=()=>listeners.delete(listener);off.isSubscribed=()=>listeners.has(listener);return off;}
   const pending=()=>jobs.size+queue.length+[...scheduled].reduce((n,b)=>n+b.items.length,0);
 
   function unload(id){const item=containers.get(id);if(item){item.container.dispose();containers.delete(id);}}

@@ -23,7 +23,7 @@
     dispose(false,true) must dispose the robot first (corporate-build.js and ncz-gates.js do; the Quay scenes dispose their world without materials). */
  const FAR=70,MID=28,HEAD_TURN=1.2;   // metres from the camera: beyond FAR the clip is frozen, beyond MID it moves on every third frame; the head turns at most HEAD_TURN radians from the body
  function wearModel(r,{B,scene,shell,look}){
-  const A=root.VoidAssets,C=root.VoidCrowd,none={dispose(){}};if(!A?.instance||!C?.robotModel||!C.animate||!scene?.onBeforeRenderObservable)return none;
+  const A=root.VoidAssets,C=root.VoidCrowd,none={dispose(){},assetSubscriptionCleanupVerified:()=>false};if(!A?.instance||!C?.robotModel||!C.animate||!scene?.onBeforeRenderObservable)return none;
   const M=C.robotModel(look),rootN=r.root,now=()=>(root.performance?root.performance.now():Date.now())/1000;
   let node=null,ctrl=null,gun=null,head=null,base=null,wrote=null,turn=0,tries=0,next=0,last=null,gone=false;
   function attach(){if(gone||node)return;if(!A.container?.(M.id))return;
@@ -59,7 +59,7 @@
    if(Math.abs(turn)<.002&&Math.abs(want)<.002){if(wrote){q.copyFrom(base);wrote=null;}return;}
    q.copyFrom(base.multiply(B.Quaternion.RotationAxis(B.Axis.Y,turn)));wrote=q.clone();});
   ask();
-  return {dispose(){if(gone)return;gone=true;try{off?.();}catch(e){}scene.onBeforeRenderObservable.remove(tick);if(after)scene.onAfterAnimationsObservable.remove(after);
+  return {assetSubscriptionCleanupVerified(){if(!gone)return false;try{return off?.isSubscribed?.()===false;}catch(e){return false;}},dispose(){if(gone)return;gone=true;try{off?.();}catch(e){}scene.onBeforeRenderObservable.remove(tick);if(after)scene.onAfterAnimationsObservable.remove(after);
    try{ctrl?.dispose();}catch(e){}try{node?.dispose(false,false);}catch(e){}node=null;r.model=null;r.anim=null;}};
  }
  function buildRobot({B,scene,parent,own,id,x=0,z=0,yaw=0,look}){
@@ -90,6 +90,7 @@
    place(px,pz,by){const t=clock(),d=Math.hypot(px-this.pos.x,pz-this.pos.z);if(d>.0005){if(this.placedAt!=null&&t>this.placedAt)this.speed=Math.min(6,d/(t-this.placedAt));this.movedAt=t;}this.placedAt=t;
     rootN.position.set(px,0,pz);rootN.rotation.y=by;this.pos.x=px;this.pos.z=pz;this.yaw=by;},
    look(worldYaw){this.headYaw=wrap(worldYaw-rootN.rotation.y);head.rotation.y=this.headYaw;},
+   assetSubscriptionCleanupVerified(){return wearing.assetSubscriptionCleanupVerified();},
    dispose(){wearing.dispose();rootN.dispose(false,true);}};
   const wearing=wearModel(r,{B,scene,shell,look});
   return r;
