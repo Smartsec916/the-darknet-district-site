@@ -31,6 +31,10 @@
    // is no disposal confirmation. Hold admission until explicit recovery.
    if(rec.releaseReservation){
     if(rec.factoryStarted&&!rec.resources)sceneOK=false;
+    // Successful dispose calls are not proof that external gate resources are gone.
+    if(sceneOK&&gateOK&&rec.factoryStarted&&typeof confirmDisposed==='function'){
+     try{sceneOK=confirmDisposed(Object.freeze({scope:rec.scope,resources:rec.resources,gate:rec.gate,factoryStarted:true}))===true;}catch{sceneOK=false;}
+    }
     if(sceneOK&&gateOK){try{if(rec.releaseReservation()!==true)sceneOK=false;}catch{sceneOK=false;}}
     else sceneOK=false;
    }

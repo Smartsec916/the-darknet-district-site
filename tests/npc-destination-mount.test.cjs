@@ -1526,3 +1526,25 @@ for(const callback of ['door-release','gate-tick','collision'])test('reentrant d
  assert.equal(await x.controller.prepareReserved(),null);assert.equal(x.loads(),1);
  assert.equal(await transfer.advance(.08,3),'blocked');
 });
+
+for(const initial of ['deny','throw','confirm'])test('guarded synchronous disposal requires trusted resource verification: '+initial,()=>{
+ const ledger=createOwnershipLedger();let mode=initial,calls=0,m,f;
+ f=fixture({ledger,confirmDisposed:context=>{
+  calls++;assert.ok(Object.isFrozen(context));assert.equal(context.scope.sourceIdentity,f.sourceIdentity);
+  assert.equal(context.resources.scene,f.scene);assert.ok(context.gate);
+  assert.equal(m.close(),false);assert.equal(f.mount.recoverQuarantine(),false);
+  assert.equal(f.mount.open(f.scope),null);
+  if(mode==='throw')throw Error('gate cleanup not verified');
+  return mode==='confirm';
+ }});
+ m=f.mount.open(f.scope);assert.ok(m);
+ assert.equal(m.close(),initial==='confirm');assert.equal(calls,1);
+ assert.deepEqual(f.counts(),[1,1,0]);
+ if(initial!=='confirm'){
+  assert.equal(ledger.reserveDestination(f.scope),null);assert.equal(f.mount.open(f.scope),null);
+  mode='confirm';assert.equal(f.mount.recoverQuarantine(),true);assert.equal(calls,2);
+ }
+ assert.equal(m.close(),true);assert.equal(f.mount.recoverQuarantine(),false);
+ assert.deepEqual(f.counts(),[1,1,0]);
+ const release=ledger.reserveDestination(f.scope);assert.equal(typeof release,'function');assert.equal(release(),true);
+});
