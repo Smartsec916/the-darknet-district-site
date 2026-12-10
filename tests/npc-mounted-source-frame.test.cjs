@@ -133,3 +133,38 @@ test('actual made actor mount accepts the renderer registry and exposes staging 
  assert.match(source,/const self=\{tick,claimGateDeparture,registerGateSource,cleanupGateSources,reconcileDisposedGateSources,stageGateDestinationTransfer,/);
  assert.equal((source.match(/stageGateDestinationTransfer\(/g)||[]).length,1);
 });
+
+function mountedDisposalFixture(sourceText,{pump=true,stopResult=true,throwOnStop=false}={}){
+ const marker='get people(){return people;},gateDepartureCandidate,retireSource,restoreSource,gateSourcePolicy,';
+ const start=sourceText.indexOf('dispose(){',sourceText.indexOf(marker)),end=sourceText.indexOf('};',start);
+ assert.ok(start>=0&&end>start);
+ const method=sourceText.slice(start,end),events=[],people=new Map([['monk',{}]]),liveFn=()=>{};
+ const root={VoidMadeNPCs:{live:liveFn}};
+ const factory=new Function('people','root','liveFn','events','pump','stopResult','throwOnStop',
+  'let disposed=false;const stagedGateDestination=pump?{requestStop(){events.push(["stop",disposed,people.has("monk")]);if(throwOnStop)throw Error("stop failed");return stopResult;}}:null;'+
+  'const clearRetiredSources=()=>events.push("clear-retired"),leave=id=>{events.push(["leave",id]);people.delete(id);},reconcileDisposedGateSources=()=>events.push("reconcile");'+
+  'return {dispose:({'+method+'}).dispose,isDisposed:()=>disposed};');
+ const fixture=factory(people,root,liveFn,events,pump,stopResult,throwOnStop);
+ return {...fixture,people,root,events};
+}
+test('source teardown revokes staged destination before removing mounted actors',()=>{
+ const f=mountedDisposalFixture(source);
+ f.dispose();
+ assert.equal(f.isDisposed(),true);
+ assert.deepEqual(f.events,[['stop',true,true],'clear-retired',['leave','monk'],'reconcile']);
+ assert.equal(f.people.size,0);assert.equal(f.root.VoidMadeNPCs.live,null);
+ f.dispose();
+ assert.equal(f.events.filter(e=>Array.isArray(e)&&e[0]==='stop').length,1);
+});
+test('source teardown still reconciles when destination stop refuses or throws',()=>{
+ for(const options of [{stopResult:false},{throwOnStop:true}]){
+  const f=mountedDisposalFixture(source,options);f.dispose();
+  assert.deepEqual(f.events,[['stop',true,true],'clear-retired',['leave','monk'],'reconcile']);
+  assert.equal(f.people.size,0);assert.equal(f.root.VoidMadeNPCs.live,null);
+ }
+});
+test('ordinary unbound mounted source disposal keeps its existing cleanup',()=>{
+ const f=mountedDisposalFixture(source,{pump:false});f.dispose();
+ assert.deepEqual(f.events,['clear-retired',['leave','monk'],'reconcile']);
+ assert.equal(f.isDisposed(),true);assert.equal(f.root.VoidMadeNPCs.live,null);
+});
