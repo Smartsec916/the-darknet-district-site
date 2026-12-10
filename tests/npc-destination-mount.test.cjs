@@ -1035,7 +1035,7 @@ test('trusted mount preparation cannot bypass resolver via legacy attachment and
 
 // Compose the actual isolated factory and mount against the actual source
 // ownership driver; engine, scanner and assets are deterministic fixtures.
-function reservedControllerFixture({onLoad=async()=>{},onLook=async()=>{},blocked=()=>false,allowOwner=()=>true,settleImmediately=false,independentOwner=false}={}){
+function reservedControllerFixture({onLoad=async()=>{},onLook=async()=>{},blocked=()=>false,allowOwner=()=>true,settleImmediately=false,independentOwner=false,ledger:injectedLedger,session:injectedSession}={}){
  const {createReservedDestinationController}=require('../void-runner/ncz-npc-destination.js');
  const {createMountedSourceOwnership}=require('../void-runner/ncz-npc-ownership.js');
  const Q={valid:q=>['oldtown','avenue'].includes(q),lane:k=>k==='north:foot-w'?{kind:'foot',gate:'north',mid:[52.8,-23],doors:{hi:{id:'exit',x:53.8,z:-23}}}:null,
@@ -1045,8 +1045,8 @@ function reservedControllerFixture({onLoad=async()=>{},onLook=async()=>{},blocke
  const engine={};let built=0,loads=0,active=true,people=null,held=null,last=null,releaseCalls=0;
  class Scene{constructor(e,o){assert.equal(e,engine);assert.equal(o.virtual,true);built++;this.isDisposed=false;last=this;}getEngine(){return engine;}dispose(){this.isDisposed=true;}}
  class TransformNode{constructor(name,scene){this.scene=scene;this.position={set(x,y,z){Object.assign(this,{x,y,z});}};this.rotation={y:0};}getScene(){return this.scene;}isDisposed(){return this.scene.isDisposed;}setEnabled(v){this.enabled=v;}isEnabled(){return this.enabled!==false;}}
- const sourceScene={getEngine:()=>engine,isDisposed:false},source=new TransformNode('source',sourceScene),ledger=createOwnershipLedger();
- const owner=ledger.register({account:'pilot',session:{},actor:'monk',generation:1,leg:0,quarter:'oldtown',identity:source,controller:{}});
+ const sourceScene={getEngine:()=>engine,isDisposed:false},source=new TransformNode('source',sourceScene),ledger=injectedLedger||createOwnershipLedger();
+ const owner=ledger.register({account:'pilot',session:injectedSession||{},actor:'monk',generation:1,leg:0,quarter:'oldtown',identity:source,controller:{}});
  const sourcePeople=new Map([['monk',{node:source}]]);let settlement=null,clearance=settleImmediately,retirements=0;
  const sourceActors={people:sourcePeople,retireSource(id,node,next){
   const q={actor:id,identity:node,quarter:owner.quarter,session:owner.session,user:{uid:owner.account},destinationOwner:next};
@@ -1430,4 +1430,62 @@ test('stopped crossing cannot reopen its bound controller after verified destina
  assert.equal(await x.controller.prepareReserved(),null);
  assert.equal(x.built(),1);assert.equal(x.loads(),1);assert.equal(x.retirements(),0);
  assert.equal(x.ledger.read('pilot','monk'),x.owner);assert.equal(x.source.isEnabled(),true);
+});
+
+test('street lifecycle retains a settled destination through replacement and rejects foreign registry cleanup',async()=>{
+ const {createStreetOwnershipLifecycle}=require('../void-runner/ncz-npc-ownership.js');
+ const {createSessionDestinationRegistry,createReservedDestinationTransfer}=require('../void-runner/ncz-npc-destination.js');
+ const life=createStreetOwnershipLifecycle({createDestinationRegistry:createSessionDestinationRegistry});
+ const session={},otherSession={};
+ function mount(account,campaign,onDispose=()=>{}){
+  let options,disposed=false;
+  const pair=life.mountPair(account,campaign,o=>{
+   options=o;
+   return {made:{isGateSourceDisposed:()=>disposed,disposedGateSourcesPending:()=>false,reconcileDisposedGateSources(){}},
+    dispose(){onDispose();disposed=true;}};
+  },{});
+  return {pair,options};
+ }
+ let x;
+ const first=mount('pilot',session,()=>{x.invalidate();x.sourceScene.isDisposed=true;});
+ const registry=first.options.destinationRegistry,ledger=first.options.sourceLedger;
+ x=reservedControllerFixture({ledger,session,independentOwner:true,settleImmediately:true});
+ assert.ok(x.owner);assert.equal(x.owner.session,session);assert.equal(first.options.sourceGeneration,null);
+ const transfer=createReservedDestinationTransfer({sourceDriver:x.driver,controller:x.controller,registry,sourceActors:x.sourceActors});
+ assert.ok(x.claim());assert.equal(x.scan(),true);assert.equal(await transfer.advance(.08,1),'crossing');
+ for(let i=0;i<50&&transfer.status()==='crossing';i++)await transfer.advance(.08,2+i);
+ assert.equal(transfer.status(),'retained');const owner=transfer.retainedOwner();
+ assert.equal(ledger.read('pilot','monk'),owner);assert.equal(registry.retainedOwner('monk'),owner);
+ first.pair.dispose();assert.equal(life.retainedCount(),0);
+ const second=mount('pilot',session);assert.equal(second.options.destinationRegistry,registry);
+ assert.equal(registry.observe(owner).identity,owner.identity);
+ assert.equal(ledger.register({...owner,generation:2,leg:0,identity:{},controller:{}}),null);
+ second.pair.dispose();
+ const foreign=mount('other',session);
+ assert.notEqual(foreign.options.destinationRegistry,registry);
+ assert.equal(foreign.options.destinationRegistry.dispose(owner),false);
+ assert.equal(foreign.options.sourceLedger.read('other','monk'),null);
+ foreign.pair.dispose();
+ const replaced=mount('pilot',otherSession);
+ assert.notEqual(replaced.options.destinationRegistry,registry);
+ assert.equal(replaced.options.destinationRegistry.dispose(owner),false);
+ assert.equal(ledger.register({...owner,session:otherSession,generation:2,leg:0,identity:{},controller:{}}),null);
+ assert.equal(registry.dispose(owner),false);await flushStyle();assert.equal(registry.dispose(owner),true);
+ const successor=ledger.register({...owner,session:otherSession,generation:2,leg:0,identity:{},controller:{}});
+ assert.ok(successor);assert.equal(registry.dispose(owner),false);assert.equal(ledger.read('pilot','monk'),successor);
+ assert.equal(replaced.options.sourceGeneration,null);replaced.pair.dispose();
+});
+test('foreign account street registry cannot admit an otherwise authorized source transfer',async()=>{
+ const {createStreetOwnershipLifecycle}=require('../void-runner/ncz-npc-ownership.js');
+ const {createSessionDestinationRegistry,createReservedDestinationTransfer}=require('../void-runner/ncz-npc-destination.js');
+ const life=createStreetOwnershipLifecycle({createDestinationRegistry:createSessionDestinationRegistry}),session={};
+ const foreign=life.begin('other',session);
+ const x=reservedControllerFixture({ledger:foreign.options.sourceLedger,session});
+ const transfer=createReservedDestinationTransfer({sourceDriver:x.driver,controller:x.controller,registry:foreign.options.destinationRegistry,sourceActors:x.sourceActors});
+ assert.ok(x.claim());assert.equal(x.scan(),true);
+ assert.equal(await transfer.advance(.08,1),'blocked');
+ assert.equal(x.loads(),0);assert.equal(x.releaseCalls(),0);assert.equal(x.retirements(),0);
+ assert.equal(x.ledger.read('pilot','monk'),x.owner);assert.equal(x.source.isEnabled(),true);
+ assert.equal(foreign.options.destinationRegistry.retainedOwner('monk'),null);
+ assert.equal(life.abort(foreign),true);
 });
