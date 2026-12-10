@@ -161,7 +161,9 @@
   objectives:[
    {id:'enter',kind:'apt-enter',apt:'veyra',mod:'lobby',label:'Enter the office building.',via:'comms',npc:'',place:'',item:'',early:[],
     say:[IRIS('There\'s security inside. Watch how they move before you go anywhere.'),IRIS('Use the furniture and corners to stay out of sight.'),IRIS('You\'re looking for the manager\'s computer. We want information, not a confrontation.')]},
-   {id:'reach-floor',kind:'apt-enter',apt:'veyra',mod:'hall',label:'Reach the office floor (the elevator: E at its buttons).',npc:'',place:'',item:'',say:[],early:[]},
+   // unseen (the owner, 10 Dec 2026: "It obviously should be able to see you in the elevator, but can't"): security looks for the player from the moment the cab arrives
+   // on the office floor, not only once they have stepped into the hall (the guards exist only on their own floor, so the ground-floor lobby is unaffected)
+   {id:'reach-floor',kind:'apt-enter',apt:'veyra',mod:'hall',unseen:true,label:'Reach the office floor (the elevator: E at its buttons).',npc:'',place:'',item:'',say:[],early:[]},
    {id:'avoid-guard',kind:'sneak',apt:'veyra',mod:'office',label:'Avoid the security guard (crouch to be seen less; seen: you are put back outside).'},
    {id:'manager-pc',kind:'apt-use',apt:'veyra',mod:'office',object:'manager-pc',unseen:true,label:'Access the manager\'s computer.',npc:'',place:'',item:'',say:[],early:[]},
    {id:'download',kind:'collect',evidence:'br-letters',apt:'veyra',mod:'office',object:'manager-pc',unseen:true,label:'Download internal communications (COPY TO V1).'},

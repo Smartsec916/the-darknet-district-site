@@ -726,6 +726,14 @@ Done; see §4.3. Possible follow-ups:
 - The middle game ("Dead Channels") and late game ("The Silent God") arcs from the mission tree are only proposed.
 - Cleaning up stale merged `claude/*` branches was offered, not requested.
 
+
+### 10 Dec 2026: play-test notes from the owner (photo feedback, Ctrl+W, Mission 006 elevator)
+
+- **Mission 002 photo "did not count with B".** Checked in the real game: B and L > Camera open the same camera and a valid photo taken with B alone completes the step. What was missing was feedback: a photo that fails the step's checks only said PHOTO SAVED. The viewfinder now says why (`device-camera.js photoNote`, `live-content.js photoNeeds`), e.g. "NOT USABLE FOR THE MISSION · HALDEN REYES: NOT IN THE FRAME · NEEDS BOTH IN ONE PHOTO". The photo rules themselves are unchanged.
+- **"I was crouching and trying to move forward, the window closed."** Ctrl (crouch) + W (forward) is the browser's close-tab shortcut, which a page cannot cancel. `void-runner/leave-guard.js` (loaded first): on foot with Ctrl held the browser asks before the page goes away; in fullscreen (Chrome / Edge) W, T and N are taken with Keyboard Lock so the shortcut never fires. Ctrl is still a crouch key (not removed: his choice to make); C never had the problem.
+- **Mission 006, the owner: "It obviously should be able to see you in the elevator, but can't."** APPROVED by that instruction: the step `reach-floor` is now `unseen:true`, so the office floor's security looks for the player from the moment the cab arrives, not only once they step into the hall. Seen for long enough: SPOTTED, back to the street, as on the following steps. Measured in the real game: standing still where the cab puts you, the meter starts about 4 s after arriving and SPOTTED comes at about 9 s; the cab's back corner and the wall beside its door hide the player. No guard stands on the ground floor, so the lobby is unchanged.
+- **"The robot is a bit cheesy."** Noted, nothing changed: what the security figure should look like instead is the owner's call (question open).
+
 ---
 
 ## 12. Planned improvements and roadmap

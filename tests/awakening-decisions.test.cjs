@@ -117,3 +117,12 @@ test('decision 9: the Corporate District has walking routes: the arrow from the 
 test('the build, the copies and the handoff record all nine decisions',()=>{const sw=src('void-runner-sw.js').split(/\n/);assert.match(sw[3],/^const BUILD='\d{4}-\d{2}-\d{2}-[a-z0-9-]+';\r?$/);
  assert.equal(src('static/void-runner.html'),src('void-runner.html'));
  const h=src('docs/development/AI_HANDOFF.md'),v=src('VOID_RUNNER_HANDOFF.md');for(const t of [h,v])assert.match(t,/Awakening QA decisions/i);});
+
+test('Mission 006: security looks for the player from the elevator on the office floor, not only once they are in the hall (the owner, 10 Dec 2026)',()=>{const x=env();
+ const m=x.e.trees.flatMap(t=>t.missions).find(m=>m.id===ID6),o=m.objectives.find(o=>o.id==='reach-floor');
+ assert.equal(o.kind,'apt-enter');assert.equal(o.mod,'hall');assert.equal(o.unseen,true,'the step on the way up is a stealth step');
+ assert.deepEqual(x.MM.stepProblems(m,o),[],'and the step still passes the content check');
+ // the guards who can see into the cab stand on the office floor; none on the ground floor, so the lobby stays safe
+ const floors=Object.fromEntries(m.apartments[0].modules.map(q=>[q.id,q.floor]));for(const a of m.combat.armed)assert.equal(floors[a.at.split('/')[1]],1,a.id+' is on the office floor');
+ assert.equal(floors.lobby,0);assert.equal(floors.lift1,1);
+});
