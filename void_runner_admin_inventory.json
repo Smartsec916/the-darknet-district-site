@@ -79415,7 +79415,7 @@
       "spawn"
     ]
   },
-  "revision": "48ba3b7a3be93d7d",
+  "revision": "49782813869c666d",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -100851,43 +100851,43 @@
     },
     {
       "source": "void-runner/quay-freight-road.js",
-      "line": 315,
+      "line": 317,
       "text": "root.talkChoice([{who:contact?jobs.contacts[contact].name:item.worker?'Vanta Rose':'Freight terminal',text:message,silent:true}],choices,'QUAY FREIGHT',{menu:true,cancel:resume});",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/quay-freight-road.js",
-      "line": 322,
+      "line": 324,
       "text": "if(p)talk('',[{who:p.name,text:p.line,unvoiced:true}],resume,'BACK',p.role);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/quay-freight-road.js",
-      "line": 332,
+      "line": 334,
       "text": "talk('',[{who:'Fishing',text:result}],resume,'RETURN TO THE BANK');",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/quay-freight-road.js",
-      "line": 363,
+      "line": 365,
       "text": "if(walkingLocation?.id===to.to){if(announceOnPlatform)root.VoidRailPA?.say('arrival',to.next,{x:to.spawn[0]+1,y:2.8,z:to.spawn[2]});}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/quay-freight-road.js",
-      "line": 371,
+      "line": 373,
       "text": "if(start===null){start=performance.now();journey=leg;graphics.railNext?.(leg.next);root.VoidRailPA?.say('departure',leg.next,speaker);}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/quay-freight-road.js",
-      "line": 376,
+      "line": 378,
       "text": "if(now==='approaching'&&!approaching){approaching=true;root.VoidRailPA?.say('approach',leg.next,speaker);}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/quay-freight-road.js",
-      "line": 381,
+      "line": 383,
       "text": "if(!arrived){arrived=true;root.VoidRailPA?.say('arrival',leg.next,speaker);}",
       "kind": "source-reference"
     },
@@ -103665,7 +103665,7 @@
     "void-runner/quay-coastal-rail.js": "fc353c285cdd73116de8e13bd59d109fe479494e18dec8b7464cdd8374f2f5d5",
     "void-runner/quay-freight-art.js": "42b067ea2192b482ec139e2c1b6cb3d36c2ebda1a81209469e89837009348673",
     "void-runner/quay-freight-jobs.js": "297019c35fc852a3ae72b05dcdf4251f584fca08c13c3db9878649223d79dd1c",
-    "void-runner/quay-freight-road.js": "0a22629d8bc5049f3ed19e9cf7c0ccaaf3d41511bbd660d863ecc6c61ae447d1",
+    "void-runner/quay-freight-road.js": "2381bd5b2daaa2e1889f84f5ac47cec8e05fb1f3d1b57fcf70824727a0dab05c",
     "void-runner/quay-highway-life.js": "ad23c7fab4feea8a7ed631e693c0ce0b90347279ef605315aa04286f8bebc302",
     "void-runner/quay-location-maps.js": "4138b2601f6bafe8c97d8a0c86392fc8ee03ea7450e60d01775b139999dd014e",
     "void-runner/quay-north-farms.js": "962d72e1d5cffbb26c6aa804dad184f0f1421698970f12a74f63a4fdc68cbbe9",

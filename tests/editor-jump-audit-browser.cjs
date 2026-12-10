@@ -55,7 +55,9 @@ const assert=require('node:assert/strict');
     const w=VoidPlaces.jumpEntry(n.id);
     if(!VoidQuayFreight.sectorIds.includes(w.walk))continue;
     const rig=VoidQuayFreight.parkTestRig(w.walk,w.spawn);
-    out.push({name:n.id,blocked:VoidExplorer.blocked(w.spawn[0],w.spawn[2],VoidQuayFreight.layout(w.walk)),distance:rig?.distance});
+    // The test rig is solid: it must never be parked over the jump point (the greenhouse jumps started the tester inside the trailer).
+    const inside=!!rig&&rig.solids.some(s=>Math.abs(w.spawn[0]-s.position[0])<s.size[0]/2+.4&&Math.abs(w.spawn[2]-s.position[2])<s.size[2]/2+.4);
+    out.push({name:n.id,blocked:inside||VoidExplorer.blocked(w.spawn[0],w.spawn[2],VoidQuayFreight.layout(w.walk)),distance:rig?.distance});
    }
    return out;
   });

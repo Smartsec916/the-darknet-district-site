@@ -189,8 +189,10 @@
   const yaw=Math.atan2(-nearest[0].nz,nearest[0].nx);
   const spec=trailerSpec();
   const world={ignore:()=>false,solids:[...loc.solids,...parked.flatMap(p=>rules.walkSolids(rules.create(p,spec),false))],inBounds:(x,z,r)=>deck(id,x,z,r)};
+  // The rig must never be parked over the jump point itself: the tester would start inside the cab or the trailer, unable to move (the greenhouse jumps did).
+  const covers=(x,z,yaw)=>rules.walkSolids(rules.create({x,z,yaw},spec),false).some(s=>Math.abs(sx-s.position[0])<s.size[0]/2+.7&&Math.abs(sz-s.position[2])<s.size[2]/2+.7);
   function fit(x,z,yaw){
-   if(rules.collides(x,z,yaw,world,spec))return;
+   if(covers(x,z,yaw)||rules.collides(x,z,yaw,world,spec))return;
    const p=spot('test-rig-'+crypto.randomUUID(),x,z,yaw);
    parked.push(p);return p;
   }
@@ -216,7 +218,7 @@
   }
   if(!truck)return;
   const door=rules.doorPoint(rules.create(truck,spec)),dx=door[0]-sx,dz=door[2]-sz;
-  return {distance:Math.hypot(dx,dz),yaw:Math.atan2(dx,dz)};
+  return {distance:Math.hypot(dx,dz),yaw:Math.atan2(dx,dz),solids:rules.walkSolids(rules.create(truck,spec),false)};
  };
  for(const id of [...sectorIds,HUB,HQ.city,HQ.security,...railway.stations])VoidExplorationData.locations[id]=layout(id);
  VoidExplorationData.locations[railway.car]=railway.carriage;
