@@ -112,7 +112,7 @@
   if(walkingLocation!==builtFor)build();else if(t-lastBuildCheck>1000){lastBuildCheck=t;const t0=taken().find(x=>x.m.id===walkingLocation.apt?.mission);if(t0&&(t0.m.combat?.armed||[]).some(a=>!deadSet.has(t0.m.id+'/'+a.id)&&!Z.waiting(t0.m,t0.rec,a)&&!enemies.some(x=>x.key===t0.m.id+'/'+a.id)&&Z.REF.exec(a.at||'')?.[1]===walkingLocation.apt.id))build();}
   if(down){try{walkingKeys.clear();}catch{}return;}
   {const mx=Math.max(1,Math.round(cfg().footPlayerHealth*(1+(root.VoidConsumableGame?.modifier('maxHealth')||0))));try{if(groundState.healthMax!==mx){groundState.health=Math.max(1,groundState.health*mx/(groundState.healthMax||100));groundState.healthMax=mx;}}catch{}}   // Combat Balance footPlayerHealth (shared with Skirmish FPS)
-  const c=cfg(),tt=now(),r=last,player={x:walker.x,z:walker.z,crouch:(()=>{try{return walkingKeys.has('KeyC')||walkingKeys.has('ControlLeft');}catch{return false;}})(),dead:down};
+  const c=cfg(),tt=now(),r=last,player={x:walker.x,z:walker.z,crouch:(()=>{try{return walkingKeys.has('KeyC');}catch{return false;}})(),dead:down};
   if(r&&r.key!==esc.at)Z.hostileNow(esc,r?r.key:null,tt);   // leaving the area or location calms everyone
   for(const x of enemies){const e=x.e,v=x.view;if(e.dead){if(v.node.rotation.x>-1.45)v.node.rotation.x=Math.max(-1.5,v.node.rotation.x-dt*5);v.node.position.y=Math.max(-.05,v.node.position.y);continue;}
    const zone=zoneOfRoom(x.mission,x.loc,x.mod,x.type),hostile=zone==='hostile'||(zone==='neutral'&&Z.hostileNow(esc,'loc:'+x.mission+'/'+x.loc,tt));
@@ -161,6 +161,8 @@
   if(definition.onUseHealth&&groundState.health>0){groundState.health=Math.max(0,Math.min(max,groundState.health+max*definition.onUseHealth));if(groundState.health<=0)takenDown();}
   if(definition.onUseStamina)walker.stamina=Math.min(1,(walker.stamina??1)+definition.onUseStamina);
  }
+ // the automatic doors inside a location open for its armed people too (module-build.js walkers; the owner, 10 Dec 2026: a patrol that walks from the office into a side office)
+ {const before=typeof root.VoidModuleWalkers==='function'?root.VoidModuleWalkers:null;root.VoidModuleWalkers=()=>{let o=[];try{o=before?before()||[]:[];}catch{}return o.concat(enemies.filter(x=>!x.e.dead).map(x=>({x:x.e.x,z:x.e.z})));};}
  root.VoidZoneRun={consumeNow,alarm,alarmed,current,paint,get chip(){return chip;},get enemies(){return enemies.map(x=>({...x.e,key:x.key,mod:x.mod}));},get escalation(){return {...esc};},get safety(){return {...safety};},stats,
   get down(){return down;},getUp,takenDown,build,hurtPlayer,toast,shot,reset(){deadSet.clear();esc.at=null;esc.until=0;Z.rearm(safety);clearEnemies();}};
 })(globalThis);

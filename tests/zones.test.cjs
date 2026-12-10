@@ -147,3 +147,10 @@ test('ONE combat balance for on-foot combat: the campaign and Skirmish FPS read 
  // spread: none at 0, inside the cone otherwise
  assert.deepEqual(Z.shotDir(0,0,0,false,()=>.5).map(x=>Math.round(x*1e6)/1e6+0),[0,0,1]);const dv=Z.shotDir(0,0,2,false,()=>1);assert.ok(Math.acos(dv[2])<=2*Math.PI/180+1e-9);
 });
+
+test('a patrol route may reach into the room next door, but no further; where they stand stays inside their own room (the owner, 10 Dec 2026)',()=>{
+ const b=types['hall-office'].bounds,R=Z.REACH,g=(x,z,route)=>Z.combatProblems(mission({combat:{armed:[{id:'g1',at:'office/hall',x,z,figure:'security',role:'patrol',route}]}}),{types});
+ assert.equal(R,4);assert.deepEqual(g(0,0,[[b[1]+R,0]]),[],'a point 4 m past the wall: the walk into a side room');assert.deepEqual(g(0,0,[[0,b[2]-R]]),[]);
+ assert.match(g(0,0,[[b[1]+R+.1,0]]).join(),/a patrol route is up to 6 points inside the room \(a point may reach 4 m into the room next door\)/,'further than that is refused');
+ assert.match(g(b[1]+1,0,[[0,1]]).join(),/they must stand inside the room/,'the standing place is not widened');
+});
