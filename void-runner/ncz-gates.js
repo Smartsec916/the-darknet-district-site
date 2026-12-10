@@ -373,8 +373,22 @@
     for(const b of sc.beams){if(b.ring){if(b.ring.isEnabled()!==vis){b.ring.setEnabled(vis);b.floorLine.setEnabled(vis);}if(vis){const o=Math.sin(sc.t*1.9+b.phase)*b.reach;b.ring.position.z=b.mid+o;b.floorLine.position.z=b.fmid+o;b.ring.visibility=sc.level;b.floorLine.visibility=sc.level*.6;}}
      else if(b.side){if(b.side.isEnabled()!==vis)b.side.setEnabled(vis);if(vis){b.side.position.z=b.mid+Math.sin(sc.t*2.6+b.phase)*b.reach;b.side.position.y=.75+.55*Math.sin(sc.t*1.7+b.phase);}}}
     if(sc.bar){if(sc.bar.isEnabled()!==vis)sc.bar.setEnabled(vis);if(vis)sc.bar.position.y=sc.h/2+Math.sin(sc.t*2.3)*(sc.h/2-.35);}}}
+  let cleanupOutcome=null;
   return {tick,doors,scan,beginActorScan,ownsActorScan,endActorScan,quarter,guards,scanners,get hologram(){return holo;},actorLaneOccupied:()=>!disposed&&mountedActorInLane(actorPeople(),Q,quarter),actorOwnsLane:(actor,identity,lane)=>!disposed&&mountedActorOwnsLane(actorPeople(),Q,quarter,actor,identity,lane),actorPosition:actor=>{if(disposed)return null;const actorRecord=actorPeople()?.get?.(actor),p=mountedActorPosition(actorRecord);return p?{...p,quarter,identity:actorRecord.node}:null;},stats:()=>({gates:Q.gatesOf(quarter).map(g=>g.id),doors:doorList.length,guards:guards.filter(p=>p.node).length,lights:lights.length}),
-   dispose(){if(disposed)return;disposed=true;holo?.dispose();for(const p of guards){try{p.anim?.dispose?.();}catch{}try{p.robot?.dispose?p.robot.dispose():p.node?.dispose?.();}catch{}}for(const l of lights)l.dispose();for(const n of nodes)try{n.dispose(false,false);}catch{}for(const o of own)try{o.dispose();}catch{}own.length=0;}};
+   // Callback completion is only one part of cleanup evidence; it does not prove
+   // that an underlying resource implementation actually freed its resources.
+   cleanupSucceeded:()=>cleanupOutcome===true,
+   dispose(){if(disposed)return;disposed=true;
+    let failed=false,hasError=false,firstError;
+    const attempt=(fn,propagate=false)=>{try{fn();}catch(error){failed=true;if(propagate&&!hasError){hasError=true;firstError=error;}}};
+    attempt(()=>holo?.dispose(),true);
+    for(const p of guards){attempt(()=>p.anim?.dispose?.());attempt(()=>p.robot?.dispose?p.robot.dispose():p.node?.dispose?.());}
+    for(const l of lights)attempt(()=>l.dispose(),true);
+    for(const n of nodes)attempt(()=>n.dispose(false,false));
+    for(const o of own)attempt(()=>o.dispose());
+    own.length=0;cleanupOutcome=!failed;
+    if(hasError)throw firstError;
+   }};
  }
  root.VoidGates={build,createDoorContext,mountedActorPositions,mountedActorInLane,mountedActorOwnsLane,doorWantsOpen,scannerAuthority,get STOP_POST(){return Object.fromEntries(root.VoidQuarters.STOPS.map(s=>[s.id,s.post]));}};
 })(typeof globalThis!=='undefined'?globalThis:this);

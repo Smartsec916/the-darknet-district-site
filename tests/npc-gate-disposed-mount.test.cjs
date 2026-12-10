@@ -2,15 +2,15 @@
 const test=require('node:test'),assert=require('node:assert/strict');
 const source=require('node:fs').readFileSync(require.resolve('../void-runner/ncz-gates.js'),'utf8');
 
-function fixture(source,{withHologram=true}={}){
+function fixture(source,{withHologram=true,cleanupFault='',duringCleanup=()=>{}}={}){
  const a=source.indexOf(' function mountedActorPosition(p){'),b=source.indexOf(' function build({',a),i=source.indexOf('// ---- the doors\' controller ----'),j=source.indexOf('\n }\n root.VoidGates',i);
  assert.ok(a>=0&&b>a&&i>=0&&j>i);
  const node={position:{x:1,z:2},isEnabled:()=>true};
  const people=new Map([['iris',{node}]]),solid={id:'shared',open:false};
  const door={id:'shared',can:true,foot:true,open:0,kick:0,hold:false,retreat:0,parts:[],x:1,z:2,axis:'x',half:1};
  const scanners=new Map([['lane',{on:false}]]);let reads=0,cleanups=0,holoCleanups=0,holoTicks=0;
- const holo=withHologram?{dispose(){holoCleanups++;},tick(){holoTicks++;}}:null;
- const deps={holo,root:{},doorEnv:{solidOf:()=>{reads++;return solid;},traffic:()=>{reads++;return {walker:null,riding:false};},closed:()=>{reads++;return !solid.open;},doorOpened:()=>{}},initialSecured:true,doorList:[door],actorPeople:()=>{reads++;return people;},scanners,statusLights:[],quarter:'oldtown',Q:{valid:()=>true,laneAt:()=>({key:'lane'}),gatesOf:()=>[]},guards:[],lights:[{dispose(){cleanups++;}}],nodes:[],own:[]};
+ const holo=withHologram?{dispose(){holoCleanups++;duringCleanup();if(cleanupFault==='hologram')throw Error('hologram cleanup');},tick(){holoTicks++;}}:null;
+ const deps={holo,root:{},doorEnv:{solidOf:()=>{reads++;return solid;},traffic:()=>{reads++;return {walker:null,riding:false};},closed:()=>{reads++;return !solid.open;},doorOpened:()=>{}},initialSecured:true,doorList:[door],actorPeople:()=>{reads++;return people;},scanners,statusLights:[],quarter:'oldtown',Q:{valid:()=>true,laneAt:()=>({key:'lane'}),gatesOf:()=>[]},guards:[],lights:[{dispose(){cleanups++;if(cleanupFault==='light')throw Error('light cleanup');}},{dispose(){if(cleanupFault)cleanups++;}}],nodes:cleanupFault==='node'?[{dispose(){throw Error('node cleanup');}}]:[],own:cleanupFault?[{dispose(){cleanups++;}}]:[]};
  const g=new Function(...Object.keys(deps),'let disposed=false;\n'+source.slice(a,b)+'\n'+source.slice(i,j))(...Object.values(deps));
  return {g,node,door,scanners,reads:()=>reads,cleanups:()=>cleanups,holo,holoCleanups:()=>holoCleanups,holoTicks:()=>holoTicks};
 }
@@ -45,4 +45,17 @@ test('disposed mounted gate without an optional hologram retains normal cleanup'
  assert.equal(f.g.hologram,null);f.g.dispose();f.g.dispose();
  assert.equal(f.cleanups(),1);assert.equal(f.holoCleanups(),0);
  assert.equal(f.g.beginActorScan('lane'),null);
+});
+
+test('gate cleanup is not successful before or during disposal',()=>{
+ let g;const f=fixture(source,{duringCleanup:()=>{assert.equal(g.cleanupSucceeded(),false);g.dispose();}});g=f.g;
+ assert.equal(g.cleanupSucceeded(),false);g.dispose();assert.equal(g.cleanupSucceeded(),true);
+ g.dispose();assert.equal(f.holoCleanups(),1);assert.equal(f.cleanups(),1);
+});
+for(const fault of ['hologram','light','node'])test('gate cleanup failure stays visible and remaining resources are attempted: '+fault,()=>{
+ const f=fixture(source,{cleanupFault:fault}),g=f.g;
+ if(fault==='node')g.dispose();else assert.throws(()=>g.dispose(),new RegExp(fault+' cleanup'));
+ assert.equal(f.cleanups(),3);assert.equal(f.holoCleanups(),1);
+ assert.equal(g.cleanupSucceeded(),false);assert.equal(g.doors.release('shared'),false);
+ g.dispose();assert.equal(g.cleanupSucceeded(),false);assert.equal(f.cleanups(),3);
 });
