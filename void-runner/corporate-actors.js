@@ -23,11 +23,30 @@
     dispose(false,true) must dispose the robot first (corporate-build.js and ncz-gates.js do; the Quay scenes dispose their world without materials). */
  const FAR=70,MID=28,HEAD_TURN=1.2;   // metres from the camera: beyond FAR the clip is frozen, beyond MID it moves on every third frame; the head turns at most HEAD_TURN radians from the body
  function wearModel(r,{B,scene,shell,look}){
-  const A=root.VoidAssets,C=root.VoidCrowd,none={dispose(){},assetSubscriptionCleanupVerified:()=>false,observerCleanupVerified:()=>false};if(!A?.instance||!C?.robotModel||!C.animate||!scene?.onBeforeRenderObservable)return none;
+  const A=root.VoidAssets,C=root.VoidCrowd,none={dispose(){},assetSubscriptionCleanupVerified:()=>false,observerCleanupVerified:()=>false,instanceCleanupVerified:()=>false};if(!A?.instance||!C?.robotModel||!C.animate||!scene?.onBeforeRenderObservable)return none;
   const M=C.robotModel(look),rootN=r.root,now=()=>(root.performance?root.performance.now():Date.now())/1000;
   let node=null,ctrl=null,gun=null,head=null,base=null,wrote=null,turn=0,tries=0,next=0,last=null,gone=false;
+  // Evidence is scoped to returned model/held instances, never to the primitive shell or shared materials.
+  const instances=[];let instanceEvidenceValid=true;
+  function trackInstance(owner){
+   try{
+    const descendants=owner.getDescendants(false),keys=['meshes','transformNodes'];
+    const registries=keys.map(key=>({key,list:scene[key]}));
+    if(!Array.isArray(descendants)||!registries.every(({list})=>Array.isArray(list)))throw Error('instance registry');
+    const items=[...new Set([owner,...descendants])];
+    if(!items.every(item=>item&&registries.some(({list})=>list.includes(item))))throw Error('instance membership');
+    instances.push({owner,items,registries});
+   }catch(e){instanceEvidenceValid=false;}
+  }
+  function instanceCleanupVerified(){
+   if(!gone||!instanceEvidenceValid||!instances.length)return false;
+   try{return instances.every(({owner,items,registries})=>
+    A.instanceAnimationCleanupVerified?.(owner)===true&&registries.every(({key,list})=>{
+     const current=scene[key];return Array.isArray(current)&&items.every(item=>!list.includes(item)&&!current.includes(item));
+    }));}catch(e){return false;}
+  }
   function attach(){if(gone||node)return;if(!A.container?.(M.id))return;
-   try{node=A.instance(M.id,rootN);}catch(e){node=null;}if(!node)return;
+   try{node=A.instance(M.id,rootN);}catch(e){node=null;}if(!node){instanceEvidenceValid=false;return;}trackInstance(node);
    node.metadata={...(node.metadata||{}),crowd:M.look,robot:r.id};for(const m of node.getChildMeshes())m.isPickable=false;
    // The model is bound with its arms straight out, and clips cross-fade from whatever pose a figure is in. So it is put in the first frame of its idle before any clip
    // starts: the first time anyone sees it, it is standing guard (cross-fading from the bind pose showed a robot lowering its arms, for seconds on a slow machine).
@@ -37,7 +56,7 @@
    shell.setEnabled(false);r.model=node;r.anim=ctrl;r.modelLook=M.look;arm();}
   // What the robot carries (VoidCrowd.robots held): one more shared model, hung on the hand joint. It arrives after the robot; until then the hand is empty.
   function arm(){const H=M.held;if(gone||gun||!node||!H||r.unarmed)return;if(!A.container?.(H.id)){try{A.requestModel?.(H.id,H.def,scene);}catch(e){}return;}
-   const hand=node.getDescendants(false).find(t=>t.name.endsWith('mixamorig:'+H.hand));if(!hand)return;try{gun=A.instance(H.id,hand);}catch(e){gun=null;}if(!gun)return;
+   const hand=node.getDescendants(false).find(t=>t.name.endsWith('mixamorig:'+H.hand));if(!hand)return;try{gun=A.instance(H.id,hand);}catch(e){gun=null;}if(!gun){instanceEvidenceValid=false;return;}trackInstance(gun);
    gun.position.set(...H.pos);gun.rotationQuaternion=new B.Quaternion(...H.quat);gun.scaling.set(...H.scale);
    for(const m of gun.getChildMeshes()){m.isPickable=false;const mat=m.material;if(mat&&H.colour&&!mat.metadata?.robotHeld){const c=B.Color3.FromHexString(H.colour);if(mat.albedoColor){mat.albedoColor=c;mat.metallic=.75;mat.roughness=.42;}else if(mat.diffuseColor)mat.diffuseColor=c;mat.metadata={...(mat.metadata||{}),robotHeld:true};}}
    r.held=gun;}
@@ -63,7 +82,7 @@
   // Capture exact membership at registration; a successful remove() is not independent evidence (Babylon may defer removal).
   const observersTracked=member(beforeObservable,tick)===true&&member(afterObservable,after)===true;
   ask();
-  return {observerCleanupVerified(){return gone&&observersTracked&&member(beforeObservable,tick)===false&&member(afterObservable,after)===false;},assetSubscriptionCleanupVerified(){if(!gone)return false;try{return off?.isSubscribed?.()===false;}catch(e){return false;}},dispose(){if(gone)return;gone=true;try{off?.();}catch(e){}beforeObservable.remove(tick);if(after)afterObservable.remove(after);
+  return {instanceCleanupVerified,observerCleanupVerified(){return gone&&observersTracked&&member(beforeObservable,tick)===false&&member(afterObservable,after)===false;},assetSubscriptionCleanupVerified(){if(!gone)return false;try{return off?.isSubscribed?.()===false;}catch(e){return false;}},dispose(){if(gone)return;gone=true;try{off?.();}catch(e){}beforeObservable.remove(tick);if(after)afterObservable.remove(after);
    try{ctrl?.dispose();}catch(e){}try{node?.dispose(false,false);}catch(e){}node=null;r.model=null;r.anim=null;}};
  }
  function buildRobot({B,scene,parent,own,id,x=0,z=0,yaw=0,look}){
@@ -96,6 +115,7 @@
    look(worldYaw){this.headYaw=wrap(worldYaw-rootN.rotation.y);head.rotation.y=this.headYaw;},
    assetSubscriptionCleanupVerified(){return wearing.assetSubscriptionCleanupVerified();},
    observerCleanupVerified(){return wearing.observerCleanupVerified();},
+   instanceCleanupVerified(){return wearing.instanceCleanupVerified();},
    dispose(){wearing.dispose();rootN.dispose(false,true);}};
   const wearing=wearModel(r,{B,scene,shell,look});
   return r;
