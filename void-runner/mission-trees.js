@@ -60,6 +60,7 @@
   "greenhouse-receiver":{"engine":"elevenlabs","voice":"Venn","voiceId":"G9GdK4Mbi0vnSQqqOnF8","model":"eleven_v4"},
   "high-quay-receiver":{"engine":"elevenlabs","voice":"Syn-7","voiceId":"4ieSVZDObboR9ghoNBGt","model":"eleven_v4"},
   "warehouse-receiver":{"engine":"elevenlabs","voice":"Ivo Rusk","voiceId":"JCOfXmCwgMnecmzlcA61","model":"eleven_v4"},
+  "bram-okoro":{"engine":"elevenlabs","voice":"Bram Okoro","voiceId":"WKt3usqZFCHEJK1KS0Zf","model":"eleven_v4"},
   "nia":{"engine":"elevenlabs","voice":"Nia","voiceId":"aDyjt5I99hCVWQ3FLidy","model":"eleven_v4"},
   "cherry-byte":{"engine":"elevenlabs","voice":"Cherry Byte","voiceId":"VauuHHVJ128V83P2HpMn","model":"eleven_v4"},
   "wandering-monk": {"engine":"elevenlabs","voice":"Wandering monks","voiceId":"EoYHUKIP9BKe5HlobMOV","model":"eleven_v4"},

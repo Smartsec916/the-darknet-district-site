@@ -753,6 +753,7 @@
   else if(o.kind==='hack')head.append(...hackRow(m,o,eo));
   else if(root.VoidMechanicsEditor&&root.VoidMechanicsEditor.KINDS.includes(o.kind))head.append(...root.VoidMechanicsEditor.stepFields(m,o,eo,{npcSelect,placeRow}));   // the reusable mechanics (mission-mechanics-editor.js, 20 Nov 2026)
   if(root.VoidMechanicsEditor&&['apt-enter','apt-use','hack'].includes(o.kind))head.append(root.VoidMechanicsEditor.unseenBox(o,eo));
+  if(root.VoidMechanicsEditor?.investigationRow&&!['anim','wait','ask','zone'].includes(o.kind)){const inv=root.VoidMechanicsEditor.investigationRow(m,o,eo);if(inv)head.append(inv);}   // interviews and evidence requirements (mission-mechanics-editor.js)
   else if(o.kind==='ask'&&root.VoidMissionBlocksView)head.append(...root.VoidMissionBlocksView.askFields({t,m,o,eo:(fn,redraw=true)=>eo(fn,redraw),kit:blocksKit}));   // ACCEPT / DENY in the middle of a mission (the same fields as its block)
   else if(o.kind==='pod-exit')head.append(el('span','Done when the player leaves the Sleeping Pod (EXIT POD).','me-small'));
   else if(o.kind==='message')head.append(el('span',m.start&&m.start.how==='notification'?'Done as the notification reaches the device (text: “How this mission starts” above).':'Needs the mission to start by notification.',m.start&&m.start.how==='notification'?'me-small':'me-warn'));

@@ -243,7 +243,7 @@
  }
  // ---------------------------------------------------------------- the owner's new trees
  const DRAFT=/^draft-[a-z0-9][a-z0-9-]{0,53}$/,STEP_KINDS=['talk','go','arrive','deliver','buy','pod-exit','message','hear','enter','leave','photo','send-photo','await-call','follow-them','they-follow','their-cab','shared-cab','anim','wait','apt-enter','apt-use','hack','ask','zone',...((MM&&MM.KINDS)||[])],APT_KINDS=['apt-enter','apt-use','hack'],ESCORT=['follow-them','they-follow','their-cab','shared-cab'],HOW=['person','notification'],CHANNELS=['messages','comms','notify'],WHEN=['pod-exit','after-mission','place','leave','flag','game-time','near'],AUTO=['message','await-call','call'],STORY_FLAG=/^[a-zA-Z][\w-]{0,63}$/,UNLOCKS=['credits','flag','location','ship','tree','reputation','contact','follow','missiles','evidence','contract-flag','nav-coords'],CONTRACT_FLAGS=['rook-first-delivery-done'],FLAGNAME=/^[a-zA-Z][a-zA-Z0-9_-]{0,47}$/;
- const STEP_APPS=['camera','gallery','messages','map','missions','comms','social','news','store','warflying','loadout'];   // a step's optional V1 app hint (device-v1.js STEP_APPS; void_runner_live_content.py STEP_APPS): the tile that glows when the V1 opens
+ const STEP_APPS=['camera','gallery','messages','map','missions','comms','social','news','store','warflying','loadout','evidence'];   // a step's optional V1 app hint (device-v1.js STEP_APPS; void_runner_live_content.py STEP_APPS): the tile that glows when the V1 opens
  const VIA=['talk','comms','messages'],FACTIONS=['civilian','pirate','erebus-local','sol-local','communion','natural-order','neutral'];   // factions a reputation unlock may name (factions.js, without 'player'; void_runner_progression.py keeps the same list)
  const treeFlag=id=>'mt_'+id,linkFlag=id=>'ts_'+id;
  // Ids: an owner tree starts with draft-; a shipped story tree is listed in main-story.js. Story missions: m<NNN>-<name> or <story tree>-m<n> (made by the editor).
@@ -428,6 +428,7 @@
    if(MM&&o.kind==='report'&&o.place){x.place=o.place;x.destination='earth';}
    if(MM&&o.kind==='report'&&!o.place){delete x.interaction;delete x.made;delete x.destination;}   // a report from anywhere (V1 Mission Log): no arrow to the person (Awakening QA 20 Nov 2026: it led to Fish at Milked, to Admin in the District)
    if(MM&&['sneak','apt-leave','collect'].includes(o.kind)&&o.apt){x.destination='earth';x.apt={m:m.id,a:o.apt,kind:o.kind==='sneak'?'apt-enter':o.kind==='collect'?'apt-use':'apt-leave'};for(const k of ['object','mod'])if(typeof o[k]==='string'&&o[k])x.apt[k]=o[k];}
+   if(MM&&o.kind==='collect'&&o.terminal){const T=MM.CM&&MM.CM.TERMINALS[o.terminal];if(T){x.interaction=T.interaction;x.scene=T.scene;x.destination=T.location;}}   // the arrow to the cargo terminal
    if(APT_KINDS.includes(o.kind)){x.destination='earth';x.apt={m:m.id,a:o.apt||null,kind:o.kind};for(const k of ['object','mod','ap'])if(typeof o[k]==='string'&&o[k])x.apt[k]=o[k];}   // the arrow to an apartment / location step (mission-guide.js aptGoal)
    return x;});
   if(m.ending&&m.ending.npc){const who=g(m.ending.npc),x={id:'turn-in',label:m.ending.label||('Hand in to '+name(m.ending.npc))};if(who&&who.layout)x.interaction=who.layout;else if(who&&who.made)x.made=m.ending.npc;if(at(who))x.destination=at(who);objectives.push(x);}
@@ -496,6 +497,9 @@ if(l.anim&&l.who!=='You'){x.anim=l.anim;x.npc=l.who;if(l.animFor)x.animFor=l.ani
     for(const u of m.unlocks||[])if((u.when||'complete')==='complete'){const n=unlockNow(s,u,env,Camp);if(n)out.notes.push(n);}}};
   const step=(t,m,o,quiet)=>{const c=costOf(m),pay=c&&c.when===o.id?c:null;if(pay&&!affords(s,m,pay)){Object.assign(out,{tree:t.id,mission:m.id,need:pay.amount,needStep:o.id});return false;}   // a step that costs: not done until the player has the credits
    if(held(m,o))return false;
+   // INVESTIGATION (12 Dec 2026): a step that needs evidence is not done until the player holds all of it. In a conversation the NPC says the step's "too early" lines instead.
+   if(MM&&Array.isArray(o.holds)&&!MM.EVD.holdsAll(s,o.holds)){const defs=MM.evidenceDefs(env.trees);Object.assign(out,{tree:t.id,mission:m.id,missing:MM.EVD.missing(s,o.holds)});
+    if((o.kind==='talk'||o.kind==='deliver')&&(o.early||[]).length)out.early=speak(o.early);out.notes.push('EVIDENCE NEEDED · '+out.missing.map(id=>((defs[id]||{}).title||id).toUpperCase()).join(' · '));return false;}
    const bay=m.id==='m014-two-deliveries'&&({loam:'farm',electronics:'high'})[o.id];
    const docks=bay&&(typeof module!=='undefined'&&module.exports?require('./quay-freight-road.js'):root.VoidQuayFreight)?.docks;
    if(bay&&ev.freightSite!==(docks?.[o.place]?.site||bay)){
@@ -514,7 +518,9 @@ if(l.anim&&l.who!=='You'){x.anim=l.anim;x.npc=l.who;if(l.animFor)x.animFor=l.ani
    delete s.story.flags[delayFlag(m.id,o.id)];delete s.story.flags[waitFlag(m.id,o.id)];if(pay){const n=charge(s,m,pay);if(n){out.charged=(out.charged||0)+n;out.notes.push('−'+n+' CREDITS');}}Object.assign(out,{tree:t.id,mission:m.id,objective:o.id});out.done.push(o.id);
    if(o.kind==='send-photo')out.reply={to:o.npc,ok:true,lines:speak(o.say)};   // the reply to the right photo comes back in Messages
    else if(o.via==='comms'||o.via==='messages')sendLines(m,o);else if(!quiet&&o.kind!=='overhear')out.lines.push(...speak(o.say));
-   if(MM){delete s.story.flags[MM.waitFlag(m.id,o.id)];if(o.kind==='collect'&&MM.addEvidence(s,o.evidence)){const d=MM.evidenceDefs(env.trees)[o.evidence];out.notes.push('EVIDENCE SAVED · '+((d&&d.title)||o.evidence).toUpperCase());out.evidence=o.evidence;}}
+   if(MM){delete s.story.flags[MM.waitFlag(m.id,o.id)];if(o.kind==='collect'&&MM.addEvidence(s,o.evidence,ev.at)){const d=MM.evidenceDefs(env.trees)[o.evidence];out.notes.push('EVIDENCE SAVED · '+((d&&d.title)||o.evidence).toUpperCase());out.evidence=o.evidence;}
+    // an interview: what the conversation hands over (each item once)
+    for(const id of Array.isArray(o.gives)?o.gives:[])if(MM.addEvidence(s,id,ev.at)){const d=MM.evidenceDefs(env.trees)[id];out.notes.push('EVIDENCE SAVED · '+((d&&d.title)||id).toUpperCase());(out.gained=out.gained||[]).push(id);}}
    settle(m,o.id);return true;};
   // A step's lines that reach the device instead of the dialogue window (a Comms call or a message from the NPC who says them): kept like a start notification.
   const sendLines=(m,o)=>{const ls=speak(o.say);if(!ls.length)return;const at=Math.floor((ev.at||Date.now())/1000);if(!Number.isSafeInteger(s.story.flags[msgFlag(m.id,o.id)]))s.story.flags[msgFlag(m.id,o.id)]=at;
@@ -838,6 +844,7 @@ if(l.anim&&l.who!=='You'){x.anim=l.anim;x.npc=l.who;if(l.animFor)x.animFor=l.ani
    {const d=secs(o.delay,1,TIME.delay);if(d)x.delay=d;}   // a delay before the step starts
    if(o.unseen===true&&MM&&MM.UNSEEN_KINDS.includes(o.kind))x.unseen=true;if(MM&&MM.ON_SPOTTED&&MM.ON_SPOTTED.includes(o.onSpotted)&&(x.unseen===true||o.kind==='sneak'))x.onSpotted=o.onSpotted;
    if(MM&&MM.KINDS.includes(o.kind)){for(const k of ['near','close','minutes','stage','feed','apt','mod','object','evidence'])if(o[k]!=null&&o[k]!=='')x[k]=clone(o[k]);if(o.kind==='observe'&&Number.isInteger(o.hold))x.hold=o.hold;if(o.kind==='wait-game'||o.kind==='feed'||o.kind==='flight'||o.kind==='apt-leave'||o.kind==='sneak'||o.kind==='tail'||o.kind==='observe'){delete x.item;if(o.kind!=='flight')delete x.place;}}   // the reusable mechanics' own fields
+   if(MM){if(Array.isArray(o.gives)&&o.gives.length&&(o.kind==='talk'||o.kind==='deliver'))x.gives=o.gives.slice(0,MM.LIMIT.gives);if(Array.isArray(o.holds)&&o.holds.length)x.holds=o.holds.slice(0,MM.LIMIT.holds);if(o.kind==='collect'&&typeof o.terminal==='string'&&o.terminal)x.terminal=o.terminal;}   // investigation fields (mission-mechanics.js)
    if(typeof o.app==='string'&&STEP_APPS.includes(o.app))x.app=o.app;   // the V1 app to highlight (optional; a photo step implies the Camera anyway)
    if(o.kind==='apt-enter'||o.kind==='apt-use'){if(o.apt)x.apt=o.apt;if(typeof o.mod==='string'&&o.mod)x.mod=o.mod;if(o.kind==='apt-use'&&o.object)x.object=o.object;}
    if(o.kind==='hack'){const X=APT(),H=(X&&X.HACK)||{min:2,max:30,def:5};if(o.ap)x.ap=o.ap;x.hold=secs(o.hold,H.min,H.max)||H.def;if(o.stay===false)x.stay=false;if(o.unlock===false)x.unlock=false;if(o.needs)x.needs=o.needs;if(typeof o.feed==='string'&&o.feed){x.feed=o.feed;if(o.unlock===true)x.unlock=true;}}

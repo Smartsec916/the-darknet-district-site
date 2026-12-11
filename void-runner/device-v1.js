@@ -47,7 +47,9 @@
   // optional apps (installed from the App Store; listed in STORE_EXTRA)
   warflying:{id:'warflying',title:'WARFLYING',glyph:'W',state:'ready',note:'Listens for nearby frequencies and logs them for the WarFlying leaderboard.'},
   // granted, not bought: the Ship Loadout app arrives with a ship (ordnance.js grant sets story.flags.loadoutApp; ship-loadout.js draws it). Takes no storage.
-  loadout:{id:'loadout',title:'SHIP LOADOUT',glyph:'L',state:'ready',note:'Your ship: its slots, lasers, missiles and upgrades.'}
+  loadout:{id:'loadout',title:'SHIP LOADOUT',glyph:'L',state:'ready',note:'Your ship: its slots, lasers, missiles and upgrades.'},
+  // granted, not bought: the Evidence app arrives with the first item of evidence (evidence.js; evidence-app.js draws it). Takes no storage.
+  evidence:{id:'evidence',title:'EVIDENCE',glyph:'E',state:'ready',note:'Records, statements and recordings you have collected.'}
  };
  // Apps a player could install later. Intentionally empty: no purchases, prices or unlocks exist yet.
  // Apps a player can install: {id,title,generation,note,storagePct}. An app runs on every model of its generation or later (V1, V2, V3 // Shadow...).
@@ -69,7 +71,7 @@
  }
  const settingsText=s=>Object.keys(SETTING_VALUES).map(k=>k+'='+(SETTING_VALUES[k].includes(s[k])?s[k]:DEFAULT_SETTINGS[k])).join(';');
  // Apps a game event puts on the device (never from the App Store, never from the saved app list): the Ship Loadout app with a ship.
- const GRANTED={loadout:f=>f.loadoutApp===true};
+ const GRANTED={loadout:f=>f.loadoutApp===true,evidence:f=>typeof f.evidence==='string'&&f.evidence.length>0};
  function restore(flags){
   flags=flags&&typeof flags==='object'?flags:{};
   const model=DEVICES[flags[KEY.model]]?flags[KEY.model]:'v1',def=DEVICES[model];
@@ -194,7 +196,7 @@
  /* MISSION APP HINTS (the owner, 20 Nov 2026: Admin's call says "Press L to open your device, then select the Camera app", and L opened Comms). The V1 app a mission
     step wants the player to open: the step's own `app` (set in the Mission Editor, optional), or what its kind implies (a photo step: Camera; sending a photo:
     Messages). null: none. The home screen highlights that tile (personal-device.js) in the mission yellow. Future steps (a camera feed, a hacking tool) name theirs. */
- const STEP_APPS=['camera','gallery','messages','map','missions','comms','social','news','store','warflying','loadout'];
+ const STEP_APPS=['camera','gallery','messages','map','missions','comms','social','news','store','warflying','loadout','evidence'];
  const STEP_APP_BY_KIND={photo:'camera','send-photo':'messages',report:'missions',feed:'missions'};   // report / feed: their buttons are on the mission's card in the Mission Log (Awakening QA 20 Nov 2026)
  const stepApp=step=>!step||typeof step!=='object'?null:STEP_APPS.includes(step.app)?step.app:STEP_APP_BY_KIND[step.kind]||null;
  /* The hint over the highlighted tile: "ADMIN: OPEN CAMERA" (who: the mission giver's name, optional). */

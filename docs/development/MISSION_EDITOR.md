@@ -4,6 +4,30 @@
 
 Highlight each required click with the existing yellow mission guide. For dialogue choices, highlight every valid response. Reuse the objective guidance in `void-runner/mission-guide.js`; when a new mechanic introduces a clickable control, add its target there. Verify that the highlight follows the current objective and disappears with Settings → Guidance turned off.
 
+## Investigations (12 Dec 2026): evidence, cargo terminals, interviews
+
+Built for Mission 015 and usable in any mission.
+
+### How to use it (plain steps)
+
+1. **Evidence items.** In a mission's panel, under Evidence, press **+ EVIDENCE**. Give it a title and its text. The new fields are optional: what it is **filed under** (ten categories, shown in the player's Evidence app), its **source**, **where it is acquired**, and the **faction or organisation it concerns**.
+2. **A cargo record.** On an evidence item choose **cargo record at** and pick a terminal. Fill in the consignment and whichever figures you want the player to see. A field left empty shows as "not recorded". The **writer's note** (legitimate, incomplete, suspicious, falsified) is for you only and is never shown.
+3. **Reading a terminal.** Add a **Copy evidence** step, choose the **Cargo terminal**, and the record. The player has to walk to the terminal, open the record and press SAVE TO V1.
+4. **An interview.** On a Talk or Deliver step tick **This conversation gives the player** and the item. The item is added when the conversation is done, once.
+5. **Requiring evidence.** On any step tick **The player must already hold** and the items. The step does not complete until they hold all of them, and the player is told which are missing. Tick several to require several.
+6. **Notices.** The player gets "EVIDENCE SAVED" with the title, and the device announces it. Nothing to set.
+
+### What the player sees
+
+An Evidence app appears on the device with the first item. Each entry shows its title, text, category, source, where and when it was acquired, its mission, and whether it has been read. The app never connects two items or says what they mean.
+
+### For Claude and Codex
+
+- Rules: `void-runner/evidence.js`, `void-runner/cargo-manifests.js`, `void-runner/mission-mechanics.js` (`gives`, `holds`, `terminal`, `EVIDENCE_KEYS`). Server mirror: `void_runner_live_content.py` (`MECH_FIELDS`, `EVIDENCE_KEYS`, `CARGO_TERMINALS`, `cargo_record_problems`). Keep both in step: `tests/mission-015.test.cjs` and `tests/awakening-decisions.test.cjs` check it.
+- A new terminal: add it to `TERMINALS` in `cargo-manifests.js` and to `CARGO_TERMINALS` in the Python file, and give its scene an interaction `{action:'manifest-terminal', terminal:'<id>'}` whose `id` matches the terminal's `interaction`.
+- Yellow click guidance: the list highlights only the wanted record, then SAVE TO V1 (`talkChoice` option `guideOnly`, `mission-guide.js clickTargets`). It follows Settings → Guidance like every other highlight.
+- The live server must run this version of `void_runner_live_content.py` before a mission using these fields can be published from the editor.
+
 ## Dev Tools NPC capability audit (19 Nov 2026)
 
 Full matrix: [NPC_CAPABILITY_AUDIT.md](NPC_CAPABILITY_AUDIT.md).

@@ -95,14 +95,21 @@ Known limits, carried forward:
 
 Checked in the browser (Chromium, Medium): all five places draw, all ten people load, notices and conversations open. Restrictions added or removed: none.
 
-### Phase 3: Missions 015 to 018 and their mechanics — DOING (script drafted 11 Dec 2026; waiting for the owner to read it)
-- [x] Draft script for Missions 015 to 017 and an outline for 018: [FAITH_AND_PROFIT_SCRIPT_015-018.md](../void-runner/FAITH_AND_PROFIT_SCRIPT_015-018.md). PROPOSED. Not in the game. No voices recorded. The owner asked to be told when mission writing started; he was told on 11 Dec 2026.
-- [ ] Mechanics that do not depend on the wording: evidence list (bigger store and an Evidence app), reading a record as a mission step, ship scan, wreck and flight-recorder recovery, salvage hold and sale at the cargo desk.
-- [ ] Wire Missions 015 to 017 as tree `faith-and-profit` once the lines are approved; update the tests that pin "001 to 014".
+### Phase 3: Missions 015 to 018 and their mechanics — DOING (Mission 015 DONE, build `2026-12-12-mission-015-evidence`)
+- [x] **Mission 015 "Unaccounted For": APPROVED WITH REVISIONS (the owner, 12 Dec 2026) and built** in his wording as tree `faith-and-profit`, mission `m015-unaccounted-for`, number 15. Script: [FAITH_AND_PROFIT_SCRIPT_015-018.md](../void-runner/FAITH_AND_PROFIT_SCRIPT_015-018.md). 14 lines recorded (Syn-7 8, Ivo Rusk 3, Bram Okoro 3) with lip-sync.
+- [x] Reusable investigation mechanics (none is tied to Mission 015):
+  - **Evidence store** `void-runner/evidence.js`: per player, in the save's story flags (`evidence`…`evidence6`, `evidenceAt`…`evidenceAt6`); room for about 60 items; keeps when each was acquired and whether it was read; ten categories. Older saves read as they are.
+  - **Evidence app** `void-runner/evidence-app.js`: arrives on the device with the first item; lists by category; shows title, text, source, place and time acquired, mission, category, the organisation it concerns, read or unread. It links nothing for the player.
+  - **Cargo manifest terminals** `void-runner/cargo-manifests.js`: a terminal list (`TERMINALS`), standing traffic (`STANDING`) and mission records. A record can carry consignment, cargo, quantity, weights, origin, destination, operator, broker, authorization, customs, inspection and history. A writer's note (`legitimate`, `incomplete`, `suspicious`, `falsified`) is never shown. First terminal: the High Quay Skyport cargo desk.
+  - **Mission step fields** (`mission-mechanics.js`, mirrored in `void_runner_live_content.py`): `terminal` (a copy step done at a cargo terminal), `gives` (a conversation hands over evidence: an interview), `holds` (evidence the player must hold before a step completes). Evidence items gained `category`, `source`, `where`, `faction`, `terminal`, `record`.
+  - **Mission Editor**: the copy step offers a cargo terminal; talk and deliver steps offer "This conversation gives the player"; every step offers "The player must already hold"; the Evidence panel has the category, source, place, organisation and cargo-record fields. See [MISSION_EDITOR.md](MISSION_EDITOR.md).
+  - **Guidance**: the arrow leads to the terminal; on the terminal only the wanted record and SAVE TO V1 glow yellow (`talk-choice.js` `guideOnly`). Low Quay and High Quay count as one surface, so the Mission Log no longer sends the player to their ship between them.
+- [ ] **Missions 016 to 018: PENDING OWNER REVIEW.** Drafts only. Not in the game, nothing starts them, no voices. Mission 015 ends with Syn-7 pointing at the sanctuary and the clinic; the hand-over to Mission 016 is a `start` rule to add when 016 is approved.
+- [ ] Still to build when their missions are approved: ship scan, wreck and flight-recorder recovery, salvage hold and sale at the cargo desk.
 - [ ] Mission 018 waits for the settlement's name and location (decision 2 above) and Phase 4.
+- **Backend note:** the server check (`void_runner_live_content.py`) knows the new fields in this branch. Until the Render backend is deployed with it, a mission published from the Mission Editor that uses `gives`, `holds`, `terminal` or the new evidence fields would be refused by the live server. Mission 015 itself is shipped in the game files and does not depend on that.
+- **Not built:** an arrow that leads from one Quay scene to another (for example from the freight terminal to the Skyport). The arrow appears once the player is in the right scene; the objective text names the place.
 - The owner's full brief is kept at [14-faith-and-profit-brief.md](../void-runner/design-source/14-faith-and-profit-brief.md).
-
-New tree `faith-and-profit`. General cargo step, bigger evidence store, Evidence app, ship scan, wreck and flight-recorder recovery, salvage hold and sale. Tests that pin "001 to 014" are updated in the same change.
 
 ### Phase 4: Stale locations — TODO
 Orbital trade station, debris field, Natural Order settlement, relay. Names per the decisions above.
@@ -136,3 +143,9 @@ None yet.
 ## Cast and voices
 
 Filled in as characters are written (Phase 2 onward): name, faction, place, model, ElevenLabs voice, status.
+
+| Character | Place | Voice (ElevenLabs) | Status |
+|---|---|---|---|
+| Syn-7 | Communion warehouse desk, High Quay freight terminal | Syn-7 `4ieSVZDObboR9ghoNBGt` (existing) | Mission 015: 8 lines recorded |
+| Ivo Rusk | Warehouse 01, Low Quay | Ivo Rusk `JCOfXmCwgMnecmzlcA61` (existing) | Mission 015: 3 lines recorded |
+| Bram Okoro | Outside the Cybernetics Clinic, High Quay | Bram Okoro `WKt3usqZFCHEJK1KS0Zf` (new, designed from the owner's direction, 12 Dec 2026; first of three candidates, the owner may swap it) | Mission 015: 3 lines recorded |

@@ -338,7 +338,17 @@ Read [NPC_CAPABILITY_AUDIT.md](NPC_CAPABILITY_AUDIT.md) before changing NPC/Miss
 
 Consult the [faction continuity reference](../void-runner/design-source/10-faction-homeworlds.md) before changing story, characters, worlds, commerce or progression. It records the owner’s decisions on Mission 014, the Nexus and future surface access.
 
-### 11 Dec 2026 (newest): "FAITH AND PROFIT" CHAPTER STARTED; HIGH QUAY SKYPORT BUILT (branch `claude/laughing-goodall-vx2pw7`, not merged: the owner has not said deploy)
+### 12 Dec 2026 (newest): MISSION 015 "UNACCOUNTED FOR" BUILT; EVIDENCE APP AND CARGO TERMINALS (branch `claude/laughing-goodall-vx2pw7`, not merged)
+
+- The owner approved Mission 015 with revisions and gave its exact wording. It is in the game as tree `faith-and-profit` / `m015-unaccounted-for` (`void-runner/main-story.js`). **Missions 016 to 025 are pending his review: do not finalise their dialogue, put them in the game or record them.**
+- Lore limits for this mission: nobody is named as responsible. Not the Natural Order, not the Communion, not The Function. The Function's structure stays undefined.
+- New reusable systems: `evidence.js` (store), `evidence-app.js` (device app), `cargo-manifests.js` (terminals and records), step fields `gives` / `holds` / `terminal`, Mission Editor fields for all of them. Details and what is still open: [FAITH_AND_PROFIT.md](FAITH_AND_PROFIT.md), Phase 3.
+- Voices: 14 lines recorded through ElevenLabs (`void-runner/assets/audio/voice/extra/m015-*.ogg`), lip-sync baked. Bram Okoro has a new voice, recorded in `tools/audio/revoice-engines.json`; the owner has not heard it yet.
+- Checked: `npm test` 2603 pass; Python suite 84 pass; a browser play-through from the Dev Tools test start "Unaccounted For" (briefing, terminal, both interviews, Evidence app, 600 credits once, Syn-7's freight desk before and after).
+- Restrictions added: none on content. Technical checks only: a cargo record and its terminal go together; `gives` is for talk and deliver steps; `terminal` is for copy steps; evidence ids stay 16 characters. Each is in `mission-mechanics.js` with its reason.
+- Build `2026-12-12-mission-015-evidence`. Not deployed. The live server needs this branch's `void_runner_live_content.py` before the Mission Editor can publish the new fields.
+
+### 11 Dec 2026: "FAITH AND PROFIT" CHAPTER STARTED; HIGH QUAY SKYPORT BUILT (branch `claude/laughing-goodall-vx2pw7`, not merged: the owner has not said deploy)
 
 The owner's brief continues the main story after Mission 014 (Missions 015 to 025, High Quay as the player's base, Stale System, no Nexus landing). **The plan, audit, open owner decisions and phase queue are in [FAITH_AND_PROFIT.md](FAITH_AND_PROFIT.md). Read it before touching this chapter.**
 

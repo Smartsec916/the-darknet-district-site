@@ -123,7 +123,7 @@
       if(r.pos){cx.pos={x:r.pos.x,z:r.pos.z};cx.node.position.x=r.pos.x;cx.node.position.z=r.pos.z;if(Number.isFinite(r.pos.yaw))cx.node.rotation.y=r.pos.yaw;}
       if(r.reset)say(r.why==='noticed'?'He noticed you. Hang back further: he heads back to where he started.':'You lost him. He is back where you first saw him: follow again.');
       if(r.done){fire({type:'tail',step:x.key});return;}}}}
-   if(k==='collect'&&!o.object&&!run[x.key+'|doc']){run[x.key+'|doc']=1;openDoc(x);}
+   if(k==='collect'&&!o.object&&!o.terminal&&!run[x.key+'|doc']){run[x.key+'|doc']=1;openDoc(x);}
    if(k==='feed'&&!run[x.key+'|note']){run[x.key+'|note']=1;try{root.VoidV1?.notify?.({app:'missions',key:'feed:'+x.key,from:'V1',text:((x.m.start&&x.m.start.header)||String(o.feed||'').toUpperCase())+' · open the feed from your Mission Log (L)',hint:{text:'open',help:true}});}catch{}}}
   if(!subShown)sub.hidden=true;if(!meterUsed)meter.hidden=true;}
  setInterval(tick,250);
@@ -134,6 +134,11 @@
   return root.talkChoice(lines(d),[{label:'COPY TO V1',run:()=>{fire({type:'collect',step:x.key});try{resumeWalking();}catch{}
     // the next step copies another document from the same thing (Mission 006: the letters, then the induction file; Awakening QA 20 Nov 2026: the player had to press E at it again, unprompted)
     setTimeout(()=>{try{const y=nowList().find(z=>z.kind==='collect'&&z.mission===x.mission&&!z.delayed&&z.o.object&&z.o.object===x.o.object&&z.o.apt===x.o.apt);if(y&&md()==='walking')openDoc(y);}catch{}},500);}},{label:'CLOSE',run:()=>{try{resumeWalking();}catch{}}}],'',{guideMission:x.mission,guidePrimary:true});}
+ // ---------------------------------------------------------------- cargo manifest terminals (cargo-manifests.js): the records the missions have on file at one, and saving one
+ root.VoidMissionTerminals={
+  records(terminal){try{if(!on())return [];const s=st_(),now=nowList(),out=[];for(const d of Object.values(MM.evidenceDefs(LC().env.trees)))if(d.terminal===terminal&&d.record)out.push({evidence:d.id,record:d.record,title:d.title,held:MM.hasEvidence(s,d.id),active:now.some(x=>x.kind==='collect'&&!x.delayed&&x.o.terminal===terminal&&x.o.evidence===d.id)});return out;}catch{return [];}},
+  mission(terminal){const x=nowList().find(y=>y.kind==='collect'&&!y.delayed&&y.o.terminal===terminal);return x?x.mission:null;},
+  save(terminal,evidence){const x=nowList().find(y=>y.kind==='collect'&&!y.delayed&&y.o.terminal===terminal&&y.o.evidence===evidence);if(!x)return false;fire({type:'collect',step:x.key});return true;}};
  function read(id){const d=MM.evidenceDefs(LC().env.trees)[id];if(!d||typeof root.talkChoice!=='function')return;try{root.VoidPersonalDevice?.close?.();}catch{}root.talkChoice(lines(d),[{label:'CLOSE',run:()=>{try{resumeWalking();}catch{}}}],'',{});}
  // a use of something: the evidence the step in progress copies there (the window opens a moment after the use itself is reported)
  {const wrapUse=()=>{const L=LC();if(!L||L.__mx)return !!L;const orig=L.aptUse;L.aptUse=function(arg){const r=orig.apply(this,arguments);setTimeout(()=>{try{const x=nowList().find(y=>y.kind==='collect'&&y.mission===arg.mission&&(!y.o.apt||y.o.apt===arg.apt)&&(!y.o.object||y.o.object===arg.object)&&(!y.o.mod||!arg.mod||y.o.mod===arg.mod));if(x)openDoc(x);}catch{}},700);return r;};L.__mx=true;return true;};

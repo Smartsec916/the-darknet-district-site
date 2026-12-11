@@ -14,6 +14,7 @@ reused: void-runner/save-manifest.json missionNumbers is the shipped ledger, and
 (`numbers`), so a number once published can never be given to another mission id, even after that mission is removed.
 """
 import hashlib
+import math
 import json
 import os
 import re
@@ -583,7 +584,7 @@ WHEN = ['pod-exit', 'after-mission', 'place', 'leave', 'flag', 'game-time', 'nea
 NEAR_MIN, NEAR_MAX = 1, 30
 VIA = ['talk', 'comms', 'messages']
 # A step's optional V1 app hint (mission-content.js STEP_APPS, device-v1.js STEP_APPS): the app whose tile glows when the V1 opens during that step.
-STEP_APPS = ['camera', 'gallery', 'messages', 'map', 'missions', 'comms', 'social', 'news', 'store', 'warflying', 'loadout']
+STEP_APPS = ['camera', 'gallery', 'messages', 'map', 'missions', 'comms', 'social', 'news', 'store', 'warflying', 'loadout', 'evidence']
 STORY_FLAG = re.compile(r'^[a-zA-Z][\w-]{0,63}$')
 
 
@@ -2435,13 +2436,46 @@ FLAGNAME = re.compile(r'^[a-zA-Z][a-zA-Z0-9_-]{0,47}$')
 CONTRACT_FLAGS = ('rook-first-delivery-done',)  # mission-content.js CONTRACT_FLAGS: story flags other systems read by their exact name
 MECH_KINDS = ('observe', 'overhear', 'sneak', 'collect', 'report', 'feed', 'call', 'wait-game', 'tail', 'apt-leave', 'flight', 'v1-app')
 MECH_UNSEEN = ('apt-enter', 'apt-use', 'collect', 'apt-leave', 'sneak', 'hack')
-MECH_FIELDS = ['minutes', 'stage', 'evidence', 'unseen', 'close', 'onSpotted']
+MECH_FIELDS = ['minutes', 'stage', 'evidence', 'unseen', 'close', 'onSpotted', 'gives', 'holds', 'terminal']  # gives / holds / terminal: the investigation fields (12 Dec 2026)
 MECH_ON_SPOTTED = ('alarm',)  # mission-mechanics.js ON_SPOTTED (21 Nov 2026): seen, a few seconds to hide, then the guards open fire
 FEED_STAGES = ('open', 'watched', 'recorded', 'saved')
 FLIGHT_STAGES = ('board', 'launch', 'jump', 'dock')
 CAST_KEYS = ['id', 'name', 'model', 'place', 'x', 'z', 'y', 'yaw', 'clip', 'from', 'until', 'route', 'speed']
 CAST_CLIPS = ('idle', 'talk', 'listen', 'sit', 'walk', 'look', 'watch', 'phone', 'lean', 'cheer', 'drink', 'floor-kneel', 'floor-cross', 'floor-knees')
-EVIDENCE_KEYS = ['id', 'title', 'text', 'kind']
+EVIDENCE_KEYS = ['id', 'title', 'text', 'kind', 'category', 'source', 'where', 'faction', 'terminal', 'record']
+# evidence.js CATEGORY_IDS (the Evidence app's ten categories) and cargo-manifests.js (terminals and the fields of a cargo record)
+EVIDENCE_CATEGORIES = ('document', 'manifest', 'statement', 'audio', 'photo', 'surveillance', 'flight-recorder', 'comms-log', 'financial', 'intelligence')
+CARGO_TERMINALS = ('hq-skyport-cargo',)
+CARGO_TEXT = ('consignment', 'cargo', 'unit', 'origin', 'destination', 'operator', 'broker', 'authorization', 'customs', 'inspection')
+CARGO_KEYS = CARGO_TEXT + ('quantity', 'expectedKg', 'scannedKg', 'history', 'state')
+CARGO_STATES = ('legitimate', 'incomplete', 'suspicious', 'falsified')
+
+
+def cargo_record_problems(r):
+    """cargo-manifests.js problems(): a cargo record as data."""
+    if not isinstance(r, dict):
+        return ['a cargo record must be a set of fields.']
+    out = []
+    if any(k not in CARGO_KEYS for k in r):
+        out.append('a cargo record has unknown fields.')
+    if not _plain(r.get('consignment'), 24):
+        out.append('a cargo record needs its consignment number.')
+    for k in CARGO_TEXT:
+        if k != 'consignment' and r.get(k) is not None and not _plain(r.get(k), 80):
+            out.append('cargo record "%s" must be plain text (80 characters at most).' % k)
+    q = r.get('quantity')
+    if q is not None and not (type(q) is int and 0 <= q <= 100000):
+        out.append('cargo record quantity must be a whole number.')
+    for k in ('expectedKg', 'scannedKg'):
+        v = r.get(k)
+        if v is not None and not (type(v) in (int, float) and math.isfinite(v) and 0 <= v <= 1000000):
+            out.append('cargo record weights are kilograms, zero or more.')
+    h = r.get('history')
+    if h is not None and (not isinstance(h, list) or len(h) > 8 or any(not isinstance(x, dict) or any(k not in ('when', 'event') for k in x) or not _plain(x.get('when'), 40) or not _plain(x.get('event'), 80) for x in h)):
+        out.append('cargo record history is a short list of {when, event}.')
+    if r.get('state') is not None and r['state'] not in CARGO_STATES:
+        out.append('cargo record state is unknown.')
+    return out
 EV_KINDS = ('document', 'recording', 'audio', 'photo')
 EV_ID = re.compile(r'^[a-z][a-z0-9-]{0,15}$')
 CAST_ID = re.compile(r'^[a-z][a-z0-9-]{0,39}$')
@@ -2515,10 +2549,21 @@ def evidence_problems(m):
         ids.add(e.get('id'))
         if not _plain(e.get('title'), 60):
             out.append('evidence "%s": it needs a title.' % e.get('id'))
-        if not _plain(e.get('text'), 1500):
+        if not (e.get('record') is not None and e.get('text') is None) and not _plain(e.get('text'), 1500):
             out.append('evidence "%s": it needs its text (1500 characters at most).' % e.get('id'))
         if e.get('kind') is not None and e['kind'] not in EV_KINDS:
             out.append('evidence "%s": unknown kind.' % e.get('id'))
+        if e.get('category') is not None and e['category'] not in EVIDENCE_CATEGORIES:
+            out.append('evidence "%s": unknown category.' % e.get('id'))
+        for k in ('source', 'where', 'faction'):
+            if e.get(k) is not None and not _plain(e.get(k), 80):
+                out.append('evidence "%s": "%s" is plain text (80 characters at most).' % (e.get('id'), k))
+        if e.get('terminal') is not None and e['terminal'] not in CARGO_TERMINALS:
+            out.append('evidence "%s": not a cargo terminal in the game.' % e.get('id'))
+        if e.get('record') is not None:
+            out.extend('evidence "%s": %s' % (e.get('id'), q) for q in cargo_record_problems(e['record']))
+        if (e.get('record') is not None) != (e.get('terminal') is not None):
+            out.append('evidence "%s": a cargo record and the terminal it is on file at go together.' % e.get('id'))
     return out
 
 
@@ -2538,6 +2583,29 @@ def mechanics_step_problems(m, o, givers, subjects, places, locations, every_evi
         out.append('only a collect or report step names evidence.')
     if o.get('close') is not None and k not in ('observe', 'overhear', 'tail'):
         out.append('only an observe, overhear or follow-at-a-distance step has a "too close" distance.')
+    # the investigation fields (mission-mechanics.js): gives (an interview hands evidence over), holds (evidence needed first), terminal (a copy step at a cargo terminal)
+    mine = [e for e in (m.get('evidence') or []) if isinstance(e, dict)]
+    mine_ids = {e.get('id') for e in mine}
+    g = o.get('gives')
+    if g is not None:
+        if k not in ('talk', 'deliver'):
+            out.append('only a talk or deliver step hands over evidence.')
+        elif not isinstance(g, list) or not g or len(g) > 4 or any(not isinstance(x, str) for x in g) or len(set(g)) != len(g) or any(x not in mine_ids for x in g):
+            out.append('the evidence a conversation hands over must be items of this mission (4 at most).')
+    h = o.get('holds')
+    if h is not None and (not isinstance(h, list) or not h or len(h) > 12 or any(not isinstance(x, str) for x in h) or len(set(h)) != len(h) or any(x not in every_evidence for x in h)):
+        out.append('the evidence a step needs must be items the missions hand out (12 at most).')
+    if o.get('terminal') is not None:
+        if k != 'collect':
+            out.append('only a copy step is done at a cargo terminal.')
+        else:
+            e = next((x for x in mine if x.get('id') == o.get('evidence')), None)
+            if o['terminal'] not in CARGO_TERMINALS:
+                out.append('not a cargo terminal in the game.')
+            elif e is None or e.get('terminal') != o['terminal'] or e.get('record') is None:
+                out.append('the evidence copied at a cargo terminal must be a cargo record on file at that terminal.')
+            if o.get('apt') is not None or o.get('object') is not None or o.get('mod') is not None:
+                out.append('a copy step is done at a cargo terminal or at a thing in a place, not both.')
     if k not in MECH_KINDS:
         return out
     locs = {a.get('id'): a for a in (m.get('apartments') or []) if isinstance(a, dict)}

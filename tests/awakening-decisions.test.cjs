@@ -73,7 +73,7 @@ test('decision 5: onSpotted:\'alarm\' is on Mission 006\'s leave step only; it i
  assert.deepEqual(p({id:'a',kind:'apt-leave',apt:'veyra',unseen:true,onSpotted:'alarm'}),[]);assert.deepEqual(p({id:'a',kind:'sneak',apt:'veyra',onSpotted:'alarm'}),[]);
  assert.equal(p({id:'a',kind:'apt-leave',apt:'veyra',onSpotted:'alarm'}).length,1,'only on a step done without being seen');assert.equal(p({id:'a',kind:'sneak',apt:'veyra',onSpotted:'shout'}).length,1);
  // the shipped tree validates, and the option is kept in what the game reads
- const py=src('void_runner_live_content.py');assert.match(py,/MECH_FIELDS = \['minutes', 'stage', 'evidence', 'unseen', 'close', 'onSpotted'\]/,'the server knows the field');
+ const py=src('void_runner_live_content.py');assert.match(py,/MECH_FIELDS = \['minutes', 'stage', 'evidence', 'unseen', 'close', 'onSpotted', 'gives', 'holds', 'terminal'\]/,'the server knows the field');
  const g=src('void-runner/mission-mechanics-game.js');assert.match(g,/if\(x\.o\.onSpotted==='alarm'\)return alarmCheck\(x,r,seen,dt\);/);assert.match(g,/say\('SPOTTED · get out of sight!'\)/);assert.match(g,/R\?\.alarm\?\.\(\)/);
  const z=src('void-runner/zone-integration.js');assert.match(z,/function alarm\(\)\{const r=current\(\);if\(!r\|\|!r\.inside\)return false;Z\.provoke\(esc,r\.key,now\(\),cfg\(\)\)/,'the Neutral rule: the armed people are after the player');
  assert.match(z,/if\(!\(downEl\.dataset\.back==='1'&&MOD\(\)\.reenter&&await MOD\(\)\.reenter\(\)\)\)await MOD\(\)\.backToStreet\(\);/,'taken down: back inside by the way out, so dying never completes the step');

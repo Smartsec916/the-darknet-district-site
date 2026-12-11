@@ -185,6 +185,7 @@
  // Resolve only controls for the current objective, using the same photo checks as submission.
  function clickTargets(cur,device,missionSpeech){
   const all=selector=>Array.from(document.querySelectorAll(selector)).filter(el=>!el.disabled&&!el.closest('[hidden]'));
+  if(missionSpeech?.guideMission&&Array.isArray(missionSpeech.guideOnly))return all('#screen [data-talk-choice]').filter(el=>missionSpeech.guideOnly.includes(Number(el.dataset.talkChoice)));   // a list (a cargo terminal): only the record the step wants, then SAVE TO V1
   if(missionSpeech?.guideMission||missionSpeech?.offer?.mission)return all(missionSpeech.guidePrimary||missionSpeech.offer?'#screen #speech-next':'#screen #speech-next, #screen [data-talk-choice]');
   if(!cur?.mission||!cur.step)return [];
   const step=cur.step;

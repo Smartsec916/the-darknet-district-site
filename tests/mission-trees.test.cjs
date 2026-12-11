@@ -234,7 +234,7 @@ test('adapter: a new tree is checked, applied, run step by step (talk, go, buy, 
  const after=s.credits;assert.equal(MC.treeEvent(s,e,{type:'talk',npcs:['iris']},e.Missions,e.C).completed,false);assert.equal(s.credits,after,'never paid twice');
  // a campaign that is not a District campaign is never touched
  const old=e.C.fresh();assert.equal(MC.treeEvent(old,e,{type:'talk',npcs:['admin']},e.Missions,e.C).mission,null);
- MC.apply(null,e);assert(!e.Missions.definitions[m.id],'rollback removes the new missions');assert.deepEqual(e.trees.map(t=>t.id),['main-storyline','first-cargo-delivery','shattered-convictions'],'only the shipped story trees stay');
+ MC.apply(null,e);assert(!e.Missions.definitions[m.id],'rollback removes the new missions');assert.deepEqual(e.trees.map(t=>t.id),['main-storyline','first-cargo-delivery','shattered-convictions','faith-and-profit'],'only the shipped story trees stay');
 });
 test('adapter refuses unsupported mechanics and in-person givers without a TALK prompt; only runnable missions are sent',()=>{
  const givers=roster(),items=buyable(),ctx={givers:new Map(givers.map(g=>[g.id,g])),places:new Set(G.PLACES.map(p=>p.id)),items,locations:new Set(Object.keys(require(R('void-runner/universe.js')).locations))};

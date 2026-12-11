@@ -54,7 +54,7 @@
    // the same two consoles every station hangar has (prologue-integration.js): buy at the outfitter, fit at maintenance
    {id:'skyport-services',label:'SHIP SERVICES · REPAIR & OUTFITTING',position:[SERVICE.x,1.68,SERVICE.z-.9],action:'services',range:2.4},
    {id:'skyport-maintenance',label:'HANGAR / MAINTENANCE · INSTALL EQUIPMENT',position:[SERVICE.x,1.68,SERVICE.z+.9],action:'maintenance',range:2.4},
-   {id:'skyport-cargo',label:'CARGO DESK · HOLD MANIFEST',position:[DESK.x,1.68,DESK.z],action:'hq-port-cargo',range:2.8},
+   {id:'skyport-cargo',label:'CARGO DESK · MANIFEST TERMINAL',position:[DESK.x,1.68,DESK.z],action:'manifest-terminal',terminal:'hq-skyport-cargo',range:2.8},   // cargo-manifests.js: consignments on file and the pilot's own hold
    {id:'skyport-city-gate',label:'PASS CUSTOMS TO HIGH QUAY',action:'quay-freight-door',position:[GATE.x,1.68,GATE.z],range:2.8,to:'high-quay-city',spawn:CITY_SIDE.slice(),yaw:Math.PI}
   ];
  }
@@ -178,12 +178,5 @@
  if(typeof document!=='undefined'){const wait=setInterval(()=>{
   if(typeof VoidInteractions==='undefined'||!VoidInteractions.register||typeof announce==='undefined'||typeof talk!=='function')return;clearInterval(wait);
   VoidInteractions.register('hq-port-terminal',({state,resume})=>{announce(state?.story?.flags?.shipAccess==='none'?MESSAGES.none:MESSAGES.here);resume();});
-  VoidInteractions.register('hq-port-cargo',({state,resume})=>{
-   const ship=root.VoidProgression?.tuning?.ships?.[state?.activeShip||'starter'],m=manifest(state,ship?.cargo);
-   const lines=state?.story?.flags?.shipAccess==='none'?[{who:'Cargo desk',text:'No ship is registered to you. Hand cargo goes through the customs lanes.',silent:true}]:
-    [{who:'Cargo desk',text:'Hold: '+m.used+(m.capacity!=null?' of '+m.capacity:'')+' cargo spaces in use.'+(m.hold.length?' '+m.hold.map(c=>c.units+' × '+c.id.replaceAll('-',' ')).join(', ')+'.':' Nothing is stowed.'),silent:true},
-     {who:'Cargo desk',text:m.job?'A contract is open on your ship. Its cargo is released at the delivery point.':'No bonded freight is waiting for your ship.',silent:true}];
-   talk('',lines,resume,'RETURN TO THE DECK');
-  });
  },300);}
 })(globalThis);

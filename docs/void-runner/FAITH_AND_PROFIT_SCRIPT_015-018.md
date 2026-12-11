@@ -1,49 +1,76 @@
-# Faith and Profit: draft script, Missions 015 to 018
+# Faith and Profit: script, Missions 015 to 018
 
-**Status: PROPOSED. Nothing in this file is in the game yet, and no voices have been recorded.** The owner reads it first. Mark each mission APPROVED, REVISE or REJECTED, or rewrite any line: the game will use the wording he settles on.
+**Status (12 Dec 2026):**
+- **Mission 015 — APPROVED WITH REVISIONS.** The wording below is the owner's own (his revision of 12 Dec 2026). It is in the game (tree `faith-and-profit`) and its 14 lines are recorded.
+- **Missions 016, 017 and 018 — PENDING OWNER REVIEW.** They are drafts. They are not in the game, nothing starts them, and no voices are recorded for them. Do not finalise their dialogue or record them until the owner approves each one.
 
 Brief: [14-faith-and-profit-brief.md](design-source/14-faith-and-profit-brief.md). Lore record: [FAITH_AND_PROFIT_LORE.md](FAITH_AND_PROFIT_LORE.md). Faction canon: [10-faction-homeworlds.md](design-source/10-faction-homeworlds.md).
 
-How to read it: each numbered step is one objective the player sees. Lines under it are what the character says at that step. "Evidence" is an item added to the player's evidence list.
+---
 
-New things these drafts would establish are collected at the end, so they can be accepted or changed in one place.
+## Mission 015 — Unaccounted For — APPROVED WITH REVISIONS (the owner, 12 Dec 2026)
+
+Giver: Syn-7. Starts in High Quay. Needs Mission 014. Reward: 600 credits. In the game as `m015-unaccounted-for` (`void-runner/main-story.js`).
+
+**What the investigation may show:** someone has access to shipping information and cargo clearance. **It does not say who.** Nothing in this mission makes the Natural Order, the Communion or The Function responsible.
+
+**Opening message** on the device, header `SYN-7 // HIGH QUAY RECEIVING`:
+> A consignment bearing my authorization never reached my receiving floor. Someone appears to have signed on my behalf. Come see me when you're in High Quay. I have some paid investigative work for you.
+
+**1. Speak with Syn-7** (Communion warehouse desk, High Quay freight terminal)
+- Syn-7: Twelve cases of interface-grade stock left Low Quay nine days ago. According to my ledger, I received them. According to my shelves, I did not. Someone has been rather generous with my authorization.
+- Syn-7: These materials are intended for our sanctuary and cybernetics clinic. Their value to us extends considerably beyond their commercial price.
+- Syn-7: Start with the customs records at the Skyport cargo desk. Then speak with Ivo at Warehouse 01 in Low Quay. Somewhere between his receiving floor and mine, twelve became nine. I would like to understand how.
+
+**2. Investigate the Skyport customs records** (the manifest terminal at the High Quay Skyport cargo desk). The player opens the record and saves it to the device.
+
+| Field | Value |
+|---|---|
+| Consignment | HQ-2291 |
+| Origin | Low Quay |
+| Destination | High Quay |
+| Declared cargo | 12 cases |
+| Expected weight | 286 kg |
+| Scanned weight | 214 kg |
+| Weight discrepancy | −72 kg |
+| Customs status | Cleared |
+| Receiving authorization | SYN-7 |
+
+Evidence: **Customs record — HQ-2291**
+
+**3. Interview Bram Okoro** (outside the Cybernetics Clinic, High Quay)
+- Bram Okoro: I unloaded that truck. Nine cases, not twelve. The sheet said twelve, so I counted again. Nine.
+- Bram Okoro: I told the shift lead. He told me the sheet was right and my eyes were tired.
+- Bram Okoro: Look, I move freight. I don't investigate it. People who start asking questions around here tend to find themselves looking for another job.
+
+Evidence: **Witness statement — Bram Okoro**
+
+**4. Interview Ivo Rusk** (Warehouse 01, Low Quay)
+- Ivo Rusk: Twelve went on the truck. I loaded them with this arm, and this arm keeps count.
+- Ivo Rusk: Look at the driver line. That is not one of my regulars. The haulage was booked through a broker and paid in advance. It happens. It does not usually happen three times in a month.
+- Ivo Rusk: What's strange is that the broker already had the cargo clearance before the truck arrived. Usually, that's something we process here.
+
+Evidence: **Warehouse 01 dispatch sheet**
+
+**5. Return to Syn-7** (needs all three items)
+- Syn-7: Twelve dispatched, nine received, and a receipt bearing my authorization. Someone has learned how to move freight without leaving a discrepancy in the official records. Or rather, someone believes nobody will bother looking.
+- Syn-7: Ivo mentioned three unusual bookings. I've found four short consignments since the last supply ship. Every one authorized in my name.
+- Syn-7: Whoever is taking these materials may see nothing more than merchandise. To some of our people, they represent something considerably more sacred.
+- Syn-7: Visit the sanctuary and the clinic. Speak with the people waiting for these supplies. I suspect you'll find their value difficult to express in credits.
+- Syn-7: Speaking of credits, here are your 600. Your assistance is appreciated.
+
+600 credits, once. Mission 015 complete. Mission 016 does not start: it is not in the game.
+
+**Written by Claude to make the mission run, for the owner to check** (none of it is spoken):
+- The five objective lines the player sees in the Mission Log, and the short description under the mission title.
+- The text on the two evidence items that are not the customs record. The witness statement quotes Bram's first two lines. The dispatch sheet reads: "Consignment: HQ-2291 / Dispatched: 12 cases / Loaded by: Ivo Rusk / Driver: not a Warehouse 01 regular / Haulage: booked through a broker, paid in advance / Cargo clearance: already held by the broker before the truck arrived". It names nobody.
+- Three ordinary consignments on the same terminal so the record has to be found (HQ-2288 produce, HQ-2290 service parts from Cantor, HQ-2293 pump parts, pending). Background only.
+
+**Voices:** Syn-7 (8 lines) and Ivo Rusk (3 lines) in their existing ElevenLabs voices. Bram Okoro (3 lines) in a new voice designed from the owner's direction: see the lore record.
 
 ---
 
-## Mission 015 — Unaccounted For
-
-Given by Syn-7. Starts with a message after Mission 014. Pay: 600 credits.
-
-**Message, SYN-7 // HIGH QUAY RECEIVING:** "A consignment I signed for never reached my floor. Come to the receiving desk when you are in High Quay."
-
-1. **Speak with Syn-7 at the High Quay receiving desk.**
-   - Syn-7: "Twelve cases of interface-grade stock left Low Quay nine days ago. My ledger says received. My shelves say otherwise. I did not sign that receipt."
-   - Syn-7: "I can read a manifest. I cannot leave this desk to walk one back down the road. You can. Start with the customs record at the Skyport cargo desk, then ask Ivo what left his floor."
-
-2. **Read the customs record at the Skyport cargo desk.**
-   - On screen: "Consignment HQ-2291. Declared: 12 cases. Scanned weight: 214 kg. Twelve cases of this stock weigh 286 kg. Cleared."
-   - Evidence: *Customs record, consignment HQ-2291.*
-
-3. **Speak with Bram Okoro, the dock loader, outside the Cybernetics Clinic.**
-   - Bram Okoro: "I unloaded that truck. Nine cases, not twelve. The sheet said twelve, so I counted again. Nine."
-   - Bram Okoro: "I told the shift lead. He told me the sheet was right and my eyes were tired."
-   - Evidence: *Loader's count: nine cases.*
-
-4. **Ask Ivo Rusk at Warehouse 01 what was dispatched.**
-   - Ivo Rusk: "Twelve went on the truck. I loaded them with this arm, and this arm keeps count."
-   - Ivo Rusk: "Look at the driver line. That is not one of my regulars. The haulage was booked through a broker and paid in advance. It happens. It does not usually happen three times in a month."
-   - Evidence: *Warehouse 01 dispatch sheet.*
-
-5. **Return to Syn-7 with the records.**
-   - Syn-7: "Twelve out, nine in, and a receipt in my name. Somebody opened that truck between your road and my door, then closed the paperwork behind them."
-   - Syn-7: "Ivo said three times this month. I pulled my own ledger while you were gone. Four short consignments since the last supply ship. Every one signed with my mark."
-   - Syn-7: "Those cases were bound for the clinic and the sanctuary. If you want to know what three missing cases cost, ask the people who were waiting for them. Here is 600 for the legwork."
-
-What the player learns: how to follow a manifest, and that the loss is not a one-off.
-
----
-
-## Mission 016 — Echoes of the Nexus
+## Mission 016 — Echoes of the Nexus — PENDING OWNER REVIEW (draft, not in the game)
 
 Given by Syn-7's referral; the player starts it by speaking to Lumen-4. Pay: 500 credits.
 
@@ -77,7 +104,7 @@ What the player learns: what the Nexus was like, how the Communion lives without
 
 ---
 
-## Mission 017 — Silent Freight
+## Mission 017 — Silent Freight — PENDING OWNER REVIEW (draft, not in the game)
 
 Given by Syn-7 in person. Needs the player's ship. Pay: 900 credits, plus whatever the optional salvage sells for.
 
@@ -99,7 +126,7 @@ What the player learns: scanning, wreck recovery and salvage, and that the Natur
 
 ---
 
-## Mission 018 — The Human Element (outline only)
+## Mission 018 — The Human Element — PENDING OWNER REVIEW (outline only, not in the game)
 
 Not scripted yet. It depends on two decisions the owner has not made:
 

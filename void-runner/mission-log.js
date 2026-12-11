@@ -207,7 +207,7 @@
    return {kind:'route',label:pending.label,destination:hop};
   }
   if(!mission.destination)return {kind:'instruction',label:mission.objective};
-  if(inside){if(s.location!==mission.destination)return {kind:'ship',label:'YOUR SHIP / HANGAR',interaction:'board'};
+  if(inside){if(s.location!==mission.destination&&!(U.sameWorld&&U.sameWorld(s.location,mission.destination)))/* two landings on one surface (Low Quay and High Quay) are joined on foot and by road: no flight */return {kind:'ship',label:'YOUR SHIP / HANGAR',interaction:'board'};
    // a place step or a photo step (tree missions): the arrow leads to the place (places.js) or to the person to photograph (world-integration.js, mission-world.js)
    if(!mission.interaction&&(mission.place||mission.target||mission.apt||mission.made))return {kind:'local',label:mission.objective,...(mission.place?{place:mission.place}:{}),...(mission.target?{target:mission.target}:{}),...(mission.apt?{apt:mission.apt}:{}),...(mission.made?{made:mission.made}:{})};
    return {kind:'local',label:mission.objective,interaction:mission.interaction||'rook'};}

@@ -109,8 +109,8 @@ test('an older player who owns the Kestrel and another ship keeps both; nothing 
  const u=x.MS.M011.unlocks.find(y=>y.kind==='ship');assert.deepEqual(u,{kind:'ship',id:'starter',when:'kestrel'});
  for(let i=0;i<3;i++)x.C.awardStarterShip(s);assert.equal(JSON.stringify(s.ownedShips),before);assert.equal(s.activeShip,'ship2','the active ship is kept');});
 test('the owner\'s words verbatim (a sample of every mission), the cargo tree lines approved (21 Nov 2026), the ledger and the manifest',()=>{const x=env(),MS=x.MS;
- assert.deepEqual(Object.keys(MS.NUMBERS).map(Number),[1,2,3,4,5,6,7,8,9,10,11,12,13,14]);
- const man=JSON.parse(fs.readFileSync(R('void-runner/save-manifest.json'),'utf8'));for(const [n,id] of Object.entries(MS.NUMBERS)){assert.equal(man.missionNumbers[n],id);assert.ok(man.storyMissions.includes(id));}assert.deepEqual(man.storyTrees,['main-storyline','first-cargo-delivery','shattered-convictions']);
+ assert.deepEqual(Object.keys(MS.NUMBERS).map(Number),[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]);
+ const man=JSON.parse(fs.readFileSync(R('void-runner/save-manifest.json'),'utf8'));for(const [n,id] of Object.entries(MS.NUMBERS)){assert.equal(man.missionNumbers[n],id);assert.ok(man.storyMissions.includes(id));}assert.deepEqual(man.storyTrees,['main-storyline','first-cargo-delivery','shattered-convictions','faith-and-profit']);
  assert.deepEqual([MS.M004,MS.M005,MS.M006,MS.M007,MS.M008,MS.M009,MS.M010,MS.M011].map(m=>m.title),['A Promising Investment','Behind Closed Doors','Hostile Takeover','The House Always Wins','Private Network','Ghost in the Network','The Price of Admission','Leverage']);
  const all=JSON.stringify([MS.M004,MS.M005,MS.M006,MS.M007,MS.M008,MS.M009,MS.M010,MS.M011]);
  for(const t of ['Has he agreed to the percentage?','Status: Pending admission','Induction documentation: Mandatory audiovisual recording','We don\'t want a repeat of the last induction.','Scheduled activation: Next approved induction','Get somewhere safe. When that camera comes online, I want you to record everything.','It isn\'t stupidity. It\'s the price of membership.','Congratulations. You\'re a runner now.'])assert.ok(all.includes(JSON.stringify(t).slice(1,-1)),t);
@@ -124,7 +124,7 @@ test('the owner\'s words verbatim (a sample of every mission), the cargo tree li
  assert.equal(MS.M004.start.when.value,120);assert.equal(MS.FOLLOWUPS[0].gameMinutes,MS.M004.start.when.value,'mission and clock event agree');});
 test('every new mission round-trips through the Mission Editor\'s export (treesContent) unchanged in what the game runs',()=>{const x=env();
  const sent=x.MC.treesContent(x.MS.trees(),{givers:x.e.givers}),ids=sent.trees.flatMap(t=>t.missions.map(m=>m.id));assert.deepEqual(sent.skipped,[]);
- assert.equal(ids.length,14);const m4=sent.trees[0].missions[3];assert.deepEqual(m4.cast,x.MS.M004.cast);assert.deepEqual(m4.evidence,x.MS.M004.evidence);assert.deepEqual(m4.objectives.find(o=>o.id==='overhear').near,6);
+ assert.equal(ids.length,15);const m4=sent.trees[0].missions[3];assert.deepEqual(m4.cast,x.MS.M004.cast);assert.deepEqual(m4.evidence,x.MS.M004.evidence);assert.deepEqual(m4.objectives.find(o=>o.id==='overhear').near,6);
  const m11=sent.trees[0].missions[10];assert.equal(m11.objectives.find(o=>o.id==='await-sale').minutes,120);assert.deepEqual(m11.unlocks.find(u=>u.kind==='credits'),{kind:'credits',amount:5000,when:'reward'});});
 test('the flight Map and Rook after the real Mission 012: route-only to Meridian during the delivery, then Rook\'s coordinates and his side-mission board (nav-coords.js)',()=>{
  const x=env(),N=require(R('void-runner/nav-coords.js')),s=play(x,through003(x,newChar(x)));

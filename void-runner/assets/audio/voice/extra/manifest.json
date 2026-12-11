@@ -7125,6 +7125,118 @@
    "prompt": "[softly] Come on, sweetheart. You've been working hard all day for those credits. Wouldn't you rather spend them on something pretty? [teasing] Plug and Play. We'll make your bad decisions feel good.",
    "note": "The owner's script (7 Dec 2026); recorded once with ElevenLabs eleven_v4, the tags as performance directions only."
   },
+  "m015-syn-7-1": {
+   "speaker": "high-quay-receiver",
+   "text": "Twelve cases of interface-grade stock left Low Quay nine days ago. According to my ledger, I received them. According to my shelves, I did not. Someone has been rather generous with my authorization.",
+   "file": "extra/m015-syn-7-1.ogg",
+   "voice": "Syn-7",
+   "voiceId": "4ieSVZDObboR9ghoNBGt",
+   "source": "Mission 015: Unaccounted For"
+  },
+  "m015-syn-7-2": {
+   "speaker": "high-quay-receiver",
+   "text": "These materials are intended for our sanctuary and cybernetics clinic. Their value to us extends considerably beyond their commercial price.",
+   "file": "extra/m015-syn-7-2.ogg",
+   "voice": "Syn-7",
+   "voiceId": "4ieSVZDObboR9ghoNBGt",
+   "source": "Mission 015: Unaccounted For"
+  },
+  "m015-syn-7-3": {
+   "speaker": "high-quay-receiver",
+   "text": "Start with the customs records at the Skyport cargo desk. Then speak with Ivo at Warehouse 01 in Low Quay. Somewhere between his receiving floor and mine, twelve became nine. I would like to understand how.",
+   "file": "extra/m015-syn-7-3.ogg",
+   "voice": "Syn-7",
+   "voiceId": "4ieSVZDObboR9ghoNBGt",
+   "source": "Mission 015: Unaccounted For"
+  },
+  "m015-bram-1": {
+   "speaker": "bram-okoro",
+   "text": "I unloaded that truck. Nine cases, not twelve. The sheet said twelve, so I counted again. Nine.",
+   "file": "extra/m015-bram-1.ogg",
+   "voice": "Bram Okoro",
+   "voiceId": "WKt3usqZFCHEJK1KS0Zf",
+   "source": "Mission 015: Unaccounted For"
+  },
+  "m015-bram-2": {
+   "speaker": "bram-okoro",
+   "text": "I told the shift lead. He told me the sheet was right and my eyes were tired.",
+   "file": "extra/m015-bram-2.ogg",
+   "voice": "Bram Okoro",
+   "voiceId": "WKt3usqZFCHEJK1KS0Zf",
+   "source": "Mission 015: Unaccounted For"
+  },
+  "m015-bram-3": {
+   "speaker": "bram-okoro",
+   "text": "Look, I move freight. I don't investigate it. People who start asking questions around here tend to find themselves looking for another job.",
+   "file": "extra/m015-bram-3.ogg",
+   "voice": "Bram Okoro",
+   "voiceId": "WKt3usqZFCHEJK1KS0Zf",
+   "source": "Mission 015: Unaccounted For"
+  },
+  "m015-ivo-1": {
+   "speaker": "warehouse-receiver",
+   "text": "Twelve went on the truck. I loaded them with this arm, and this arm keeps count.",
+   "file": "extra/m015-ivo-1.ogg",
+   "voice": "Ivo Rusk",
+   "voiceId": "JCOfXmCwgMnecmzlcA61",
+   "source": "Mission 015: Unaccounted For"
+  },
+  "m015-ivo-2": {
+   "speaker": "warehouse-receiver",
+   "text": "Look at the driver line. That is not one of my regulars. The haulage was booked through a broker and paid in advance. It happens. It does not usually happen three times in a month.",
+   "file": "extra/m015-ivo-2.ogg",
+   "voice": "Ivo Rusk",
+   "voiceId": "JCOfXmCwgMnecmzlcA61",
+   "source": "Mission 015: Unaccounted For"
+  },
+  "m015-ivo-3": {
+   "speaker": "warehouse-receiver",
+   "text": "What's strange is that the broker already had the cargo clearance before the truck arrived. Usually, that's something we process here.",
+   "file": "extra/m015-ivo-3.ogg",
+   "voice": "Ivo Rusk",
+   "voiceId": "JCOfXmCwgMnecmzlcA61",
+   "source": "Mission 015: Unaccounted For"
+  },
+  "m015-syn-7-4": {
+   "speaker": "high-quay-receiver",
+   "text": "Twelve dispatched, nine received, and a receipt bearing my authorization. Someone has learned how to move freight without leaving a discrepancy in the official records. Or rather, someone believes nobody will bother looking.",
+   "file": "extra/m015-syn-7-4.ogg",
+   "voice": "Syn-7",
+   "voiceId": "4ieSVZDObboR9ghoNBGt",
+   "source": "Mission 015: Unaccounted For"
+  },
+  "m015-syn-7-5": {
+   "speaker": "high-quay-receiver",
+   "text": "Ivo mentioned three unusual bookings. I've found four short consignments since the last supply ship. Every one authorized in my name.",
+   "file": "extra/m015-syn-7-5.ogg",
+   "voice": "Syn-7",
+   "voiceId": "4ieSVZDObboR9ghoNBGt",
+   "source": "Mission 015: Unaccounted For"
+  },
+  "m015-syn-7-6": {
+   "speaker": "high-quay-receiver",
+   "text": "Whoever is taking these materials may see nothing more than merchandise. To some of our people, they represent something considerably more sacred.",
+   "file": "extra/m015-syn-7-6.ogg",
+   "voice": "Syn-7",
+   "voiceId": "4ieSVZDObboR9ghoNBGt",
+   "source": "Mission 015: Unaccounted For"
+  },
+  "m015-syn-7-7": {
+   "speaker": "high-quay-receiver",
+   "text": "Visit the sanctuary and the clinic. Speak with the people waiting for these supplies. I suspect you'll find their value difficult to express in credits.",
+   "file": "extra/m015-syn-7-7.ogg",
+   "voice": "Syn-7",
+   "voiceId": "4ieSVZDObboR9ghoNBGt",
+   "source": "Mission 015: Unaccounted For"
+  },
+  "m015-syn-7-8": {
+   "speaker": "high-quay-receiver",
+   "text": "Speaking of credits, here are your 600. Your assistance is appreciated.",
+   "file": "extra/m015-syn-7-8.ogg",
+   "voice": "Syn-7",
+   "voiceId": "4ieSVZDObboR9ghoNBGt",
+   "source": "Mission 015: Unaccounted For"
+  },
   "zen-greeting": {
    "speaker": "zen-zephyr",
    "text": "Welcome, wanderer. The city offers endless answers, yet few know which questions to ask. Tell me, what wisdom do you seek?",

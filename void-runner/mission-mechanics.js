@@ -42,15 +42,15 @@
 (function(root){
  'use strict';
  const KINDS=['observe','overhear','sneak','collect','report','feed','call','wait-game','tail','apt-leave','flight','v1-app'];
- const V1_APPS=['camera','gallery','messages','map','missions','comms','social','news','store','warflying','loadout'];   // mission-content.js STEP_APPS (device-v1.js)
+ const V1_APPS=['camera','gallery','messages','map','missions','comms','social','news','store','warflying','loadout','evidence'];   // mission-content.js STEP_APPS (device-v1.js)
  const AUTO=['call'];
  const UNSEEN_KINDS=['apt-enter','apt-use','collect','apt-leave','sneak','hack'];
  const FEED_STAGES=['open','watched','recorded','saved'],FLIGHT_STAGES=['board','launch','jump','dock'];
- const STEP_FIELDS=['minutes','stage','evidence','unseen','close','onSpotted'];
+ const STEP_FIELDS=['minutes','stage','evidence','unseen','close','onSpotted','gives','holds','terminal'];   // gives / holds / terminal: the investigation fields (12 Dec 2026, below)
  const ON_SPOTTED=['alarm'],ALARM={grace:3,hide:.5};   // grace: seconds to get out of sight; hide: out of sight this long (in a row) counts as hidden
- const CAST_KEYS=['id','name','model','place','x','z','y','yaw','clip','from','until','route','speed'],EVIDENCE_KEYS=['id','title','text','kind'];
+ const CAST_KEYS=['id','name','model','place','x','z','y','yaw','clip','from','until','route','speed'],EVIDENCE_KEYS=['id','title','text','kind','category','source','where','faction','terminal','record'];
  const EV_KINDS=['document','recording','audio','photo'];
- const LIMIT={cast:8,evidence:12,title:60,text:1500,route:12,minutes:10080,store:200};
+ const LIMIT={cast:8,evidence:12,title:60,text:1500,route:12,minutes:10080,store:1200,note:80,gives:4,holds:12};
  const RANGE={near:[1,50],close:[.5,10],hold:[1,600],lost:[5,60],speed:[.4,3],xz:[-2000,2000],y:[-20,40]};
  const DEF={observe:{near:10,hold:2},overhear:{near:6,close:1.5},tail:{near:25,close:3,speed:1.25}};
  const CLIPS=['idle','talk','listen','sit','walk','look','watch','phone','lean','cheer','drink','floor-kneel','floor-cross','floor-knees'];
@@ -64,12 +64,11 @@
  const near=o=>num(o.near,RANGE.near)?o.near:(DEF[o.kind]||{}).near||10,close=o=>num(o.close,RANGE.close)?o.close:(DEF[o.kind]||{}).close||0,hold=o=>Number.isInteger(o.hold)&&o.hold>=1?Math.min(o.hold,RANGE.hold[1]):(DEF[o.kind]||{}).hold||2;
  const rank=st=>FEED_STAGES.indexOf(st);
  // ---------------------------------------------------------------- evidence kept in the save (one short story flag: ids separated by commas)
- const FLAG='evidence';
- const evidenceList=s=>String((s&&s.story&&s.story.flags&&s.story.flags[FLAG])||'').split(',').filter(x=>EV_ID.test(x));
- const hasEvidence=(s,id)=>evidenceList(s).includes(id);
- function addEvidence(s,id){if(!s||!s.story||!s.story.flags||!EV_ID.test(id||''))return false;const l=evidenceList(s);if(l.includes(id))return false;l.push(id);if(l.join(',').length>LIMIT.store)return false;s.story.flags[FLAG]=l.join(',');return true;}
+ // The store itself is evidence.js (12 Dec 2026): the same first flag older saves have, more room after it, and when each item was acquired and read.
+ const EVD=typeof module!=='undefined'&&module.exports?require('./evidence.js'):root.VoidEvidence,CM=typeof module!=='undefined'&&module.exports?require('./cargo-manifests.js'):root.VoidCargoManifests;
+ const FLAG=EVD.FLAG,evidenceList=EVD.list,hasEvidence=EVD.has,addEvidence=(s,id,at)=>EVD.add(s,id,at);
  /* Every evidence item the trees define: id -> {mission, title, text, kind}. */
- function evidenceDefs(trees){const out={};for(const t of trees||[])for(const m of (t&&t.missions)||[])for(const e of (m&&m.evidence)||[])if(e&&EV_ID.test(e.id||'')&&!out[e.id])out[e.id]={...e,mission:m.id,kind:e.kind||'document'};return out;}
+ function evidenceDefs(trees){const out={};for(const t of trees||[])for(const m of (t&&t.missions)||[])for(const e of (m&&m.evidence)||[])if(e&&EV_ID.test(e.id||'')&&!out[e.id])out[e.id]={...e,mission:m.id,kind:e.kind||'document',...(e.record&&!e.text?{text:CM.text(e.record)}:{})};return out;}
  // ---------------------------------------------------------------- checks (the server repeats them)
  const castIds=m=>new Set(((m&&m.cast)||[]).map(c=>c&&c.id).filter(Boolean));
  /* ctx: {places:Set?, subjects:Set?, givers:Map?, locations:Set?, evidence:Set (every evidence id of every tree), models:Set?} */
@@ -93,8 +92,14 @@
   for(const e of list){const w='evidence “'+((e&&e.id)||'?')+'”';if(!keysOk(e,EVIDENCE_KEYS)){out.push(w+' has unknown fields.');continue;}
    if(!EV_ID.test(e.id||''))out.push(w+': the id is lowercase letters, digits and hyphens (16 at most).');else if(ids.has(e.id))out.push(w+': two items have the same id.');ids.add(e.id);
    if(!plain(e.title,LIMIT.title))out.push(w+': it needs a title (plain text, '+LIMIT.title+' characters at most).');
-   if(!plain(e.text,LIMIT.text))out.push(w+': it needs its text (plain text, '+LIMIT.text+' characters at most).');
-   if(e.kind!=null&&!EV_KINDS.includes(e.kind))out.push(w+': the kind is one of '+EV_KINDS.join(', ')+'.');}
+   if(!(e.record!=null&&e.text==null)&&!plain(e.text,LIMIT.text))out.push(w+': it needs its text (plain text, '+LIMIT.text+' characters at most).');
+   if(e.kind!=null&&!EV_KINDS.includes(e.kind))out.push(w+': the kind is one of '+EV_KINDS.join(', ')+'.');
+   // what the Evidence app files it under and shows beside it (all optional)
+   if(e.category!=null&&!EVD.CATEGORY_IDS.includes(e.category))out.push(w+': the category is one of '+EVD.CATEGORY_IDS.join(', ')+'.');
+   for(const k of ['source','where','faction'])if(e[k]!=null&&!plain(e[k],LIMIT.note))out.push(w+': “'+k+'” is plain text ('+LIMIT.note+' characters at most).');
+   if(e.terminal!=null&&!(typeof e.terminal==='string'&&CM.known(e.terminal)))out.push(w+': “'+e.terminal+'” is not a cargo terminal in the game.');
+   if(e.record!=null)for(const q of CM.problems(e.record))out.push(w+': '+q);
+   if((e.record!=null)!==(e.terminal!=null))out.push(w+': a cargo record and the terminal it is on file at go together.');}
   return out;}
  const locOf=(m,id)=>((m&&m.apartments)||[]).find(a=>a&&a.id===id)||null;
  const modsOf=a=>Array.isArray(a&&a.modules)?a.modules.map(x=>x&&x.id):null;
@@ -104,6 +109,15 @@
   if(o.onSpotted!=null&&(!ON_SPOTTED.includes(o.onSpotted)||!(o.unseen===true||k==='sneak')))out.push('“they shout, then open fire” is only for a step done without being seen.');
   if(o.minutes!=null&&k!=='wait-game')out.push('only an in-game wait has minutes.');if(o.stage!=null&&k!=='feed'&&k!=='flight')out.push('only a camera feed or a flight step has a stage.');
   if(o.evidence!=null&&k!=='collect'&&k!=='report')out.push('only a collect or report step names evidence.');if(o.close!=null&&!['observe','overhear','tail'].includes(k))out.push('only an observe, overhear or follow-at-a-distance step has a “too close” distance.');
+  // INVESTIGATION (12 Dec 2026). gives: evidence a conversation hands over (an interview). holds: evidence the player must already hold for the step to
+  // complete (any step). terminal: a copy step done at a cargo terminal instead of at a thing in an apartment.
+  const mine=new Set(((m&&m.evidence)||[]).map(e=>e&&e.id));
+  if(o.gives!=null){if(k!=='talk'&&k!=='deliver')out.push('only a talk or deliver step hands over evidence.');
+   else if(!Array.isArray(o.gives)||!o.gives.length||o.gives.length>LIMIT.gives||new Set(o.gives).size!==o.gives.length||o.gives.some(id=>!mine.has(id)))out.push('the evidence a conversation hands over must be items of this mission ('+LIMIT.gives+' at most).');}
+  if(o.holds!=null&&(!Array.isArray(o.holds)||!o.holds.length||o.holds.length>LIMIT.holds||new Set(o.holds).size!==o.holds.length||o.holds.some(id=>!EV_ID.test(id||'')||(ctx.evidence&&!ctx.evidence.has(id)))))out.push('the evidence a step needs must be items the missions hand out ('+LIMIT.holds+' at most).');
+  if(o.terminal!=null){if(k!=='collect')out.push('only a copy step is done at a cargo terminal.');else{const e=((m&&m.evidence)||[]).find(x=>x&&x.id===o.evidence);
+    if(typeof o.terminal!=='string'||!CM.known(o.terminal))out.push('“'+o.terminal+'” is not a cargo terminal in the game.');else if(!e||e.terminal!==o.terminal||!e.record)out.push('the evidence copied at a cargo terminal must be a cargo record on file at that terminal.');
+    if(o.apt!=null||o.object!=null||o.mod!=null)out.push('a copy step is done at a cargo terminal or at a thing in a place, not both.');}}
   if(!KINDS.includes(k))return out;
   const apt=()=>{const a=locOf(m,o.apt);if(!a){out.push('choose a place of this mission.');return null;}const ms=modsOf(a);if(o.mod!=null&&(!ms||!ms.includes(o.mod)))out.push('“'+o.mod+'” is not a room of that place.');return a;};
   if(k==='observe'||k==='overhear'||k==='tail'){if(!who(o.npc))out.push('choose who (someone placed for this mission, someone the camera can identify, or a known NPC).');
@@ -171,7 +185,7 @@
  /* REPORT from the V1 Mission Log (the owner, 21 Nov 2026): a reply by Comms call keeps the V1 open and plays there as an answered call; a hand-over in person
     (a place named) or a reply in the conversation window closes it as before. */
  const reportKeepsV1=o=>!!o&&!o.place&&o.via==='comms';
- const api={V1_APPS,KINDS,AUTO,UNSEEN_KINDS,ON_SPOTTED,ALARM,spottedStep,reportKeepsV1,FEED_STAGES,FLIGHT_STAGES,STEP_FIELDS,CAST_KEYS,EVIDENCE_KEYS,EV_KINDS,LIMIT,RANGE,DEF,CLIPS,FLOOR_CLIPS,CLIP_NAMES,FLAG,EV_ID,
+ const api={EVD,CM,V1_APPS,KINDS,AUTO,UNSEEN_KINDS,ON_SPOTTED,ALARM,spottedStep,reportKeepsV1,FEED_STAGES,FLIGHT_STAGES,STEP_FIELDS,CAST_KEYS,EVIDENCE_KEYS,EV_KINDS,LIMIT,RANGE,DEF,CLIPS,FLOOR_CLIPS,CLIP_NAMES,FLAG,EV_ID,
   evidenceList,hasEvidence,addEvidence,evidenceDefs,castProblems,evidenceProblems,stepProblems,hit,rank,waitFlag,gameWait,castVisible,overhearStep,observeStep,tailStep,lineSecs,near,close,hold};
  if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.VoidMissionMechanics=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

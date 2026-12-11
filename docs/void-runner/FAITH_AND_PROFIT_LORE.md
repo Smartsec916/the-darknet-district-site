@@ -19,6 +19,16 @@ Status words follow the continuity reference: **CANON** (established by the owne
 - Missions 015 to 025 by title and objective. No landing on the Nexus in this chapter.
 - Working names still to be confirmed by the owner: Crosspoint Station, The Graveyard, Haven's Reach (this name is already the provisional settlement on the Natural Order homeworld), Relay 09 (the existing relay is Relay T-07).
 
+## Mission 015 (APPROVED WITH REVISIONS, the owner, 12 Dec 2026)
+
+- Mission 015 "Unaccounted For" is approved in the owner's wording: [script](FAITH_AND_PROFIT_SCRIPT_015-018.md). Missions 016 to 025, and any lore they would add, stay PENDING.
+- What Mission 015 establishes: twelve cases of interface-grade stock left Low Quay nine days before, nine reached High Quay, and the receipt carries Syn-7's authorization. The haulage was booked through a broker and paid in advance, and the broker already held the cargo clearance. Syn-7 has found four short consignments since the last supply ship. The materials are for the sanctuary and the cybernetics clinic.
+- **Who is responsible is not revealed.** Do not make the Natural Order, the Communion or The Function responsible for the missing shipments. The broker has no name.
+- The Function's authority, jurisdiction and structure stay undefined. The idea that it has limited official authority and large unofficial influence is a PROPOSAL from the owner's note, not canon. Do not build it.
+- The Evidence app shows what the player collected. It never links two items or draws a conclusion for the player.
+- Bram Okoro's voice: a new ElevenLabs voice designed from the owner's direction (adult male dock worker, slightly rough, grounded, practical, mildly tired, cautious). Voice id `WKt3usqZFCHEJK1KS0Zf`, saved as "Bram Okoro". He had no voice before. Claude chose the first of three candidates without hearing them; the owner can swap it (`tools/audio/revoice-engines.json`).
+- PROPOSED background text (Claude's, not spoken): three ordinary consignments on the Skyport terminal, and the wording on the dispatch sheet and witness statement. Listed in the script file.
+
 ## Undefined, and left alone
 
 - The Function: who runs it, whether it has any presence in Stale, and its part in Mission 021. Nothing in this chapter gives it a voice, a face, an office or a rule until the owner decides.

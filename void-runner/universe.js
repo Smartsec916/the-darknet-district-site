@@ -157,5 +157,5 @@
   if(from==='sol'&&factionSystem(to)||to==='sol'&&factionSystem(from))return systems.stale.arrival;
   return systems[to].arrival;
  }
- const api={systems,locations,planets,chart,chartPoint,routeCoordinates,direction,system,planetside,route,routeThreat,threatBands,fresh,restore,unlock,visit,discover,destinations,nextHop};if(typeof module!=='undefined')module.exports=api;else root.VoidUniverse=api;
+ const api={sameWorld,systems,locations,planets,chart,chartPoint,routeCoordinates,direction,system,planetside,route,routeThreat,threatBands,fresh,restore,unlock,visit,discover,destinations,nextHop};if(typeof module!=='undefined')module.exports=api;else root.VoidUniverse=api;
 })(globalThis);

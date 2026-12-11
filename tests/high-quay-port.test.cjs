@@ -17,7 +17,7 @@ test('every point a pilot uses on the Skyport deck stands on open ground',()=>{
  assert.equal(place.location,'high-quay');
  assert.ok(!explorer.blocked(place.spawn[0],place.spawn[2],place),'arrival point');
  for(const item of place.interactions)assert.ok(!explorer.blocked(item.position[0],item.position[2],place),item.id+' can be reached');
- for(const action of ['board','services','maintenance','hq-port-terminal','hq-port-cargo','quay-freight-door'])assert.ok(place.interactions.some(i=>i.action===action),action);
+ for(const action of ['board','services','maintenance','hq-port-terminal','manifest-terminal','quay-freight-door'])assert.ok(place.interactions.some(i=>i.action===action),action);
  // Both scanner lanes and the freight lane's ends are walkable; the scanner bodies are not.
  for(const x of port.LANES)for(let z=port.HALL.z0+1.5;z<port.HALL.z1+3;z+=.5)assert.ok(!explorer.blocked(x,z,place),'lane '+x+' at '+z);
  assert.ok(!explorer.blocked(port.PORT_SIDE[0],port.PORT_SIDE[2],place),'city-side arrival');

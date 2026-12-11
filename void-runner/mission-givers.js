@@ -16,7 +16,7 @@
  const freight=typeof module!=='undefined'&&module.exports?require('./quay-freight-road.js'):root.VoidQuayFreight;
  function freightEntry(site){const entry=Object.entries(freight?.docks||{}).find(([,dock])=>dock.site===site);if(!entry)return AREA.station('low-quay');const [walk,dock]=entry,p=dock.receiver||{x:dock.bay.x-6,z:dock.bay.z};return {location:'low-quay',walk,spawn:[p.x,1.68+(freight.layout(walk).walkFloor?.(p.x,p.z-2)||0),p.z-2]};}
  const FACTS={
-  ...Object.fromEntries((highQuay?.residents||[]).map(p=>[p.id,{name:p.name,group:D,say:p.name,where:p.role+' in High Quay.',model:p.model,targets:[{action:'hq-resident',character:p.id}],enter:{location:'low-quay',walk:highQuay.city,spawn:[p.x,1.68,p.z-2]},players:true,draft:true}])),
+  ...Object.fromEntries((highQuay?.residents||[]).map(p=>[p.id,{name:p.name,group:D,say:p.name,where:p.role+' in High Quay.',model:p.model,layout:p.id,targets:[{action:'hq-resident',character:p.id}],enter:{location:'low-quay',walk:highQuay.city,spawn:[p.x,1.68,p.z-2]},players:true,draft:true}])),
   admin:{name:'Admin',group:D,say:'Admin',where:'The Darknet District, at the store counter (neochinatown.js: SPEAK WITH ADMIN).',targets:[{action:'admin'}],layout:'admin',enter:AREA.district,players:true,draft:true,
    note:'His prompt is hidden while the story flag adminOccupied is set (Play as Admin uses it).'},
   dax:{name:'Dax',group:D,say:'dax',where:'The Darknet District, on her current route.',targets:[{action:'district-dax',character:'dax'}],layout:'district-dax',enter:AREA.district,players:true,draft:true},

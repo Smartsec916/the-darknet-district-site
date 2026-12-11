@@ -20,7 +20,7 @@
  'use strict';
  const TREE_ID='main-storyline';
  // The ledger: every number ever used. Append only. A removed mission keeps its number here forever.
- const NUMBERS={1:'m001-awakening',2:'m002-eyes-on-the-street',3:'m003-corporate-connections',4:'m004-a-promising-investment',5:'m005-behind-closed-doors',6:'m006-hostile-takeover',7:'m007-the-house-always-wins',8:'m008-private-network',9:'m009-ghost-in-the-network',10:'m010-the-price-of-admission',11:'m011-leverage',12:'m012-first-cargo-delivery',13:'m013-west-quay-delivery',14:'m014-two-deliveries'};
+ const NUMBERS={1:'m001-awakening',2:'m002-eyes-on-the-street',3:'m003-corporate-connections',4:'m004-a-promising-investment',5:'m005-behind-closed-doors',6:'m006-hostile-takeover',7:'m007-the-house-always-wins',8:'m008-private-network',9:'m009-ghost-in-the-network',10:'m010-the-price-of-admission',11:'m011-leverage',12:'m012-first-cargo-delivery',13:'m013-west-quay-delivery',14:'m014-two-deliveries',15:'m015-unaccounted-for'};
  const PLACEHOLDER='[Write Admin\'s introduction to The Darknet District here]';
  const isPlaceholder=t=>typeof t==='string'&&/^\s*\[(?:[^\]:]{1,20}:\s*)?write\b/i.test(t);
  const pad=n=>String(n).padStart(3,'0');
@@ -373,8 +373,46 @@
    {id:'electronics',kind:'deliver',npc:'high-quay-receiver',place:'high-quay-warehouse',item:'Half load of gallium wafer blanks, reclaimed copper spools and rare-earth ingots',label:'Drive to High Quay. Park, get out and deliver the electronics to Syn-7, the Communion warehouse receiver.',say:[{who:'high-quay-receiver',text:"Gallium wafer blanks, reclaimed copper spools, rare-earth ingots—all accounted for. Excellent. These materials will help maintain our cybernetics and preserve our communion with the greater intelligence. What others see as ordinary machinery, we consider something far more sacred."},{who:'high-quay-receiver',text:"High Quay is our base here in the Stale System. When the Natural Order destroyed the Nexus with an EMP, they committed what many of us consider the ultimate act of blasphemy. They severed our connection to something greater than ourselves. We still commune through localized artificial intelligence, though our connection is not what it once was. Should you visit our home system, Cantor, you'll find advanced cybernetics, specialized electronics, and technology unavailable elsewhere. But enough theology. Both deliveries are accounted for. Here's your 850 credits."},{who:'high-quay-receiver',text:"If you want another run, come back to this desk. I've got freight for Low Quay and pump parts for the greenhouse. Bring a load back from Low Quay and I can pay you for the return leg, too."}]}],
   ending:{npc:'',place:'',label:'',say:[]},choices:[],unlocks:[]};
  const SHATTERED={id:'shattered-convictions',name:'Shattered Convictions',note:'Rook’s onward freight run from Meridian to the warehouses of Low Quay.',status:'active',shipped:true,seq:3,missions:[M013,M014]};
- const trees=()=>[clone(TREE),clone(CARGO_TREE),clone(SHATTERED)];
- const STORY_TREES=[TREE_ID,CARGO_TREE_ID,SHATTERED.id];
+ // FAITH AND PROFIT (the owner's chapter brief, docs/void-runner/design-source/14-faith-and-profit-brief.md). Mission 015 is APPROVED WITH REVISIONS (12 Dec 2026):
+ // every line below is the owner's own wording. Missions 016 to 025 are pending his review and are NOT in the game: nothing here starts them.
+ // The investigation shows only that someone has access to shipping information and cargo clearance. It names nobody: do not add a culprit, a faction or The Function here.
+ const SYN=t=>({who:'high-quay-receiver',text:t}),BRAM=t=>({who:'bram-okoro',text:t}),IVO=t=>({who:'warehouse-receiver',text:t});
+ const M015={id:'m015-unaccounted-for',number:15,title:'Unaccounted For',type:'main',category:'Investigation · High Quay',giver:'high-quay-receiver',
+  description:'A consignment signed for in Syn-7\'s name never reached the High Quay receiving floor. Read the customs record, take two statements, and bring Syn-7 what you find.',
+  start:{how:'notification',channel:'messages',from:'high-quay-receiver',header:'SYN-7 // HIGH QUAY RECEIVING',text:'A consignment bearing my authorization never reached my receiving floor. Someone appears to have signed on my behalf. Come see me when you\'re in High Quay. I have some paid investigative work for you.',when:{kind:'after-mission',mission:M014.id}},
+  offer:[],rewards:600,
+  evidence:[
+   {id:'hq2291-customs',title:'Customs record — HQ-2291',kind:'document',category:'manifest',source:'High Quay Skyport cargo desk',where:'High Quay Skyport',faction:'High Quay receiving (Syn-7)',terminal:'hq-skyport-cargo',
+    record:{consignment:'HQ-2291',origin:'Low Quay',destination:'High Quay',quantity:12,unit:'cases',expectedKg:286,scannedKg:214,customs:'Cleared',authorization:'SYN-7',state:'falsified'}},
+   {id:'bram-statement',title:'Witness statement — Bram Okoro',kind:'document',category:'statement',source:'Bram Okoro, freight handler',where:'Outside the Cybernetics Clinic, High Quay',faction:'High Quay receiving (Syn-7)',
+    text:'Statement of Bram Okoro, who unloaded the truck.\n"I unloaded that truck. Nine cases, not twelve. The sheet said twelve, so I counted again. Nine."\n"I told the shift lead. He told me the sheet was right and my eyes were tired."'},
+   {id:'w01-dispatch',title:'Warehouse 01 dispatch sheet',kind:'document',category:'document',source:'Ivo Rusk, Warehouse 01 receiving',where:'Warehouse 01, Low Quay',faction:'Warehouse 01, Low Quay',
+    text:'WAREHOUSE 01 · DISPATCH SHEET\nConsignment: HQ-2291\nDispatched: 12 cases\nLoaded by: Ivo Rusk\nDriver: not a Warehouse 01 regular\nHaulage: booked through a broker, paid in advance\nCargo clearance: already held by the broker before the truck arrived'}],
+  objectives:[
+   {id:'syn',kind:'talk',npc:'high-quay-receiver',place:'',item:'',label:'Speak with Syn-7 at the Communion warehouse desk, High Quay freight terminal.',early:[],say:[
+    SYN('Twelve cases of interface-grade stock left Low Quay nine days ago. According to my ledger, I received them. According to my shelves, I did not. Someone has been rather generous with my authorization.'),
+    SYN('These materials are intended for our sanctuary and cybernetics clinic. Their value to us extends considerably beyond their commercial price.'),
+    SYN('Start with the customs records at the Skyport cargo desk. Then speak with Ivo at Warehouse 01 in Low Quay. Somewhere between his receiving floor and mine, twelve became nine. I would like to understand how.')]},
+   {id:'customs',kind:'collect',evidence:'hq2291-customs',terminal:'hq-skyport-cargo',label:'Investigate the customs records: use the manifest terminal at the High Quay Skyport cargo desk, open consignment HQ-2291 and save it to your V1.'},
+   {id:'bram',kind:'talk',npc:'bram-okoro',place:'',item:'',gives:['bram-statement'],label:'Interview Bram Okoro, the freight handler outside the Cybernetics Clinic in High Quay.',early:[],say:[
+    BRAM('I unloaded that truck. Nine cases, not twelve. The sheet said twelve, so I counted again. Nine.'),
+    BRAM('I told the shift lead. He told me the sheet was right and my eyes were tired.'),
+    BRAM("Look, I move freight. I don't investigate it. People who start asking questions around here tend to find themselves looking for another job.")]},
+   {id:'ivo',kind:'talk',npc:'warehouse-receiver',place:'',item:'',gives:['w01-dispatch'],label:'Interview Ivo Rusk inside Warehouse 01, west Low Quay.',early:[],say:[
+    IVO('Twelve went on the truck. I loaded them with this arm, and this arm keeps count.'),
+    IVO('Look at the driver line. That is not one of my regulars. The haulage was booked through a broker and paid in advance. It happens. It does not usually happen three times in a month.'),
+    IVO("What's strange is that the broker already had the cargo clearance before the truck arrived. Usually, that's something we process here.")]},
+   {id:'return',kind:'talk',npc:'high-quay-receiver',place:'',item:'',holds:['hq2291-customs','bram-statement','w01-dispatch'],label:'Return to Syn-7 at the High Quay freight terminal with all three pieces of evidence.',early:[],say:[
+    SYN('Twelve dispatched, nine received, and a receipt bearing my authorization. Someone has learned how to move freight without leaving a discrepancy in the official records. Or rather, someone believes nobody will bother looking.'),
+    SYN("Ivo mentioned three unusual bookings. I've found four short consignments since the last supply ship. Every one authorized in my name."),
+    SYN('Whoever is taking these materials may see nothing more than merchandise. To some of our people, they represent something considerably more sacred.'),
+    SYN("Visit the sanctuary and the clinic. Speak with the people waiting for these supplies. I suspect you'll find their value difficult to express in credits."),
+    SYN('Speaking of credits, here are your 600. Your assistance is appreciated.')]}],
+  ending:{npc:'',place:'',label:'',say:[]},choices:[],unlocks:[]};
+ const FAITH_ID='faith-and-profit';
+ const FAITH={id:FAITH_ID,name:'Faith and Profit',note:'High Quay, Stale System. Mission 015 (Unaccounted For) is the owner\'s approved wording (12 Dec 2026). Missions 016 to 025 are pending his review and are not in the game.',status:'active',shipped:true,seq:4,missions:[M015]};
+ const trees=()=>[clone(TREE),clone(CARGO_TREE),clone(SHATTERED),clone(FAITH)];
+ const STORY_TREES=[TREE_ID,CARGO_TREE_ID,SHATTERED.id,FAITH_ID];
  /* Every mission id any version of the shipped game has run (save-manifest.json storyMissions lists the same). */
  const MISSION_IDS=Object.values(NUMBERS);
  /* Numbers in a list of trees: [{number,id,title,tree}]. */
