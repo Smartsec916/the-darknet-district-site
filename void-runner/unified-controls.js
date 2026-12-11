@@ -31,6 +31,7 @@
     if(mode==='play'&&pressed){
       if(id==='missile')fireMissile();
       else if(id==='missileSwitch')switchMissile();
+      else if(id==='scan')root.VoidShipScanGame?.press();
       else if(['nearest','next','previous','clear','lock'].includes(id))selectCombatTarget(id);
     }
   }

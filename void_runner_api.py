@@ -559,7 +559,7 @@ def clean_save(value):
         if not isinstance(entries,list) or len(entries)>256 or any(x not in allowed for x in entries):
             raise ApiError('Invalid universe locations.')
         cleaned_universe[key] = list(dict.fromkeys(entries))
-    cleaned_universe['currentSystem'] = {'sol-belt':'sol','earth':'sol','mars':'sol','vigil':'communion','holdfast':'natural-order','nexus':'communion','order-homeworld':'natural-order','low-quay':'stale','high-quay':'stale'}.get(result['location'],'erebus')
+    cleaned_universe['currentSystem'] = {'sol-belt':'sol','earth':'sol','mars':'sol','vigil':'communion','holdfast':'natural-order','nexus':'communion','order-homeworld':'natural-order','low-quay':'stale','high-quay':'stale','stale-outer-lane':'stale','stale-graveyard':'stale','stale-relay-09':'stale','crosspoint':'stale'}.get(result['location'],'erebus')
     if result['location'].endswith('-arrival'):
         cleaned_universe['currentSystem'] = result['location'][:-len('-arrival')]
     for key in ['missionLogUnlocked','freeTravel']:

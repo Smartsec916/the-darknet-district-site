@@ -15,7 +15,9 @@
  const highQuay=typeof module!=='undefined'&&module.exports?require('./high-quay.js'):root.VoidHighQuay;
  const freight=typeof module!=='undefined'&&module.exports?require('./quay-freight-road.js'):root.VoidQuayFreight;
  function freightEntry(site){const entry=Object.entries(freight?.docks||{}).find(([,dock])=>dock.site===site);if(!entry)return AREA.station('low-quay');const [walk,dock]=entry,p=dock.receiver||{x:dock.bay.x-6,z:dock.bay.z};return {location:'low-quay',walk,spawn:[p.x,1.68+(freight.layout(walk).walkFloor?.(p.x,p.z-2)||0),p.z-2]};}
+ const faith=typeof module!=='undefined'&&module.exports?require('./faith-places.js'):root.VoidFaithPlaces;   // Haven's Reach and Crosspoint Station (Faith and Profit, Missions 018 to 025)
  const FACTS={
+  ...Object.fromEntries(Object.entries(faith?.givers?.()||{}).map(([id,g])=>[id,{...g,group:D}])),
   ...Object.fromEntries((highQuay?.residents||[]).map(p=>[p.id,{name:p.name,group:D,say:p.name,where:p.role+' in High Quay.',model:p.model,layout:p.id,targets:[{action:'hq-resident',character:p.id}],enter:{location:'low-quay',walk:highQuay.city,spawn:[p.x,1.68,p.z-2]},players:true,draft:true}])),
   admin:{name:'Admin',group:D,say:'Admin',where:'The Darknet District, at the store counter (neochinatown.js: SPEAK WITH ADMIN).',targets:[{action:'admin'}],layout:'admin',enter:AREA.district,players:true,draft:true,
    note:'His prompt is hidden while the story flag adminOccupied is set (Play as Admin uses it).'},

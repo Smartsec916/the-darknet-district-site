@@ -20,6 +20,13 @@
   'low-quay':{system:'stale',surface:true,name:'Low Quay',district:'STALE / QUAY LANDING',color:'#5fb4c8',bar:'Quay Canteen',ownerFaction:null,securityFaction:'neutral',world:'stale-quay'},
   // High Quay Skyport (Faith and Profit, 11 Dec 2026; void-runner/high-quay-port.js): the Communion's landing on the north edge of High Quay. The same world as Low Quay.
   'high-quay':{system:'stale',surface:true,name:'High Quay',district:'STALE / COMMUNION SKYPORT',color:'#9fd2ec',bar:'Skyport Concourse',ownerFaction:null,securityFaction:'neutral',world:'stale-quay'},
+  // Open-space sites of the Stale System (Faith and Profit, Missions 017 to 022; ship-scan.js holds what is out there). type 'site': a point in space with no dock. A ship can
+  // fly to it once it is known and stays in flight on arrival; it is never a freight or contract destination (missionDestination false, by type). None is known until a mission says so.
+  'stale-outer-lane':{system:'stale',name:'Stale Outer Lane',district:'STALE / OUTER SHIPPING LANE',type:'site',ownerFaction:null,securityFaction:'neutral'},
+  'stale-graveyard':{system:'stale',name:'The Graveyard',district:'STALE / DEBRIS FIELD',type:'site',ownerFaction:null,securityFaction:'neutral'},
+  'stale-relay-09':{system:'stale',name:'Relay 09',district:'STALE / COMMS RELAY',type:'site',ownerFaction:null,securityFaction:'neutral'},
+  // Crosspoint Station: the neutral exchange between the two faiths. An ordinary station on Meridian's plan (station-layouts.js).
+  crosspoint:{system:'stale',name:'Crosspoint Station',district:'STALE / NEUTRAL EXCHANGE',color:'#b9a98c',bar:'Crosspoint Commons',ownerFaction:null,securityFaction:'neutral'},
   'order-homeworld':{system:'natural-order',name:'Natural Order Homeworld',district:'GARRO / NATURAL ORDER HOMEWORLD (NAME PENDING)',color:'#c9a24a',bar:'Cooperative Hall',ownerFaction:'natural-order',securityFaction:'natural-order',planet:true}
  };
  // Flight destinations retain their save IDs. Planet and settlement IDs identify geography
@@ -54,7 +61,8 @@
    'erebus-arrival':[58,12,-67],
    vigil:[-39,13,42],nexus:[46,-4,54],'communion-arrival':[-14,26,-92],
    holdfast:[-44,8,30],'order-homeworld':[40,-7,62],'natural-order-arrival':[-52,-9,-70],
-   'low-quay':[32,-3,43],'high-quay':[41,-2,36],'stale-arrival':[-73,21,-33]
+   'low-quay':[32,-3,43],'high-quay':[41,-2,36],'stale-arrival':[-73,21,-33],
+   'stale-outer-lane':[-96,14,88],'stale-graveyard':[104,-18,-61],'stale-relay-09':[-18,36,121],crosspoint:[-64,6,-108]
   },
   contacts:{'satellite:relay-t07':{system:'sol',position:[-5,18,57]}}
  };
@@ -72,7 +80,8 @@
  for(const [id,place] of Object.entries(locations)){
   place.testable=true;place.status=place.placeholder?'Functional placeholder':'Existing';
   if(place.placeholder)place.awaiting=['custom assets','NPCs','missions'];
-  place.missionDestination=place.type!=='arrival'&&!place.placeholder;
+  place.missionDestination=place.type!=='arrival'&&place.type!=='site'&&!place.placeholder;
+  if(place.type==='site')place.color??='#abc4d1';
   place.type??=id==='sol-belt'?'anchorage':'station';
   if(place.placeholder)place.color??='#a9b8bd';
  }
@@ -108,6 +117,8 @@
  }
  // Planetside locations (on the ground, not docked in space): departures from them warp up into the sky.
  function planetside(id){const l=locations[id];return !!(l&&(l.surface||l.planet));}
+ // Open space (a system's arrival point, or a site): there is no dock, so a ship that arrives stays in flight.
+ function openSpace(id){const t=locations[id]?.type;return t==='arrival'||t==='site';}
  // Risk increases by region and is sampled reproducibly for the same route and campaign checkpoint.
  const threatBands={sol:{tier:0,chance:.20,enemies:1},erebus:{tier:1,chance:.38,enemies:2},communion:{tier:2,chance:.62,enemies:3},'natural-order':{tier:2,chance:.62,enemies:3},stale:{tier:3,chance:.80,enemies:4}};
  function routeThreat(origin,destination,completed=0){
@@ -141,10 +152,10 @@
   if(out.discoveredLocations.some(id=>factionSystem(system(id)))&&!out.discoveredLocations.includes('stale-arrival'))out.discoveredLocations.push('stale-arrival');
   // Known systems follow known locations, so a newly opened faction system survives a reload.
   out.discoveredSystems=[...new Set(['erebus',...(out.freeTravel?['sol']:[]),...out.discoveredLocations.map(system)])];
-  if(raw.station?.location===state.location)out.station={location:state.location};return out;
+  if(raw.station?.location===state.location&&!openSpace(state.location))out.station={location:state.location};return out;
  }
  function unlock(s){const travel=s.progression?.completed===true||s.progression?.flags?.missileFired===true||s.missileOfferSeen===true||s.universe?.freeTravel===true;s.universe=restore({...s.universe,missionLogUnlocked:true,freeTravel:travel},s);if(travel&&!s.universe.trackingInitialized&&!s.universe.trackedMission)s.universe.trackedMission='meet-admin';}
- function visit(s){const u=s.universe;if(s.location==='stale-arrival')discover(s,'low-quay');u.currentSystem=system(s.location);for(const key of ['visitedLocations','discoveredLocations'])if(!u[key].includes(s.location))u[key].push(s.location);if(!u.discoveredSystems.includes(u.currentSystem))u.discoveredSystems.push(u.currentSystem);u.station=locations[s.location]?.type==='arrival'?null:{location:s.location};}
+ function visit(s){const u=s.universe;if(s.location==='stale-arrival')discover(s,'low-quay');u.currentSystem=system(s.location);for(const key of ['visitedLocations','discoveredLocations'])if(!u[key].includes(s.location))u[key].push(s.location);if(!u.discoveredSystems.includes(u.currentSystem))u.discoveredSystems.push(u.currentSystem);u.station=openSpace(s.location)?null:{location:s.location};}
  function discover(s,id){const u=s.universe;if(!Object.hasOwn(locations,id))return false;if(!u.discoveredLocations.includes(id))u.discoveredLocations.push(id);if(!u.discoveredSystems.includes(system(id)))u.discoveredSystems.push(system(id));if(factionSystem(system(id)))discover(s,'stale-arrival');return true;}
  function destinations(s){const u=s.universe||fresh();const here=system(s.location);
   const local=u.discoveredLocations.filter(id=>id!==s.location&&system(id)===here&&locations[id]?.type!=='arrival');
@@ -157,5 +168,5 @@
   if(from==='sol'&&factionSystem(to)||to==='sol'&&factionSystem(from))return systems.stale.arrival;
   return systems[to].arrival;
  }
- const api={sameWorld,systems,locations,planets,chart,chartPoint,routeCoordinates,direction,system,planetside,route,routeThreat,threatBands,fresh,restore,unlock,visit,discover,destinations,nextHop};if(typeof module!=='undefined')module.exports=api;else root.VoidUniverse=api;
+ const api={sameWorld,systems,locations,planets,chart,chartPoint,routeCoordinates,direction,system,planetside,openSpace,route,routeThreat,threatBands,fresh,restore,unlock,visit,discover,destinations,nextHop};if(typeof module!=='undefined')module.exports=api;else root.VoidUniverse=api;
 })(globalThis);

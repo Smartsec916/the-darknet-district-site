@@ -41,7 +41,7 @@ These describe what the Communion **believes**. None of them states that the div
 
 ## Mission 016 "Echoes of the Nexus" (APPROVED WITH REVISIONS, the owner, December 2026; waiting for voice selection and recording)
 
-- Script, ceremony and voice candidates: [FAITH_AND_PROFIT_SCRIPT_015-018.md](FAITH_AND_PROFIT_SCRIPT_015-018.md). The dialogue and objective structure are approved as written; the interviews keep their fixed order.
+- Script, ceremony and voice candidates: [FAITH_AND_PROFIT_SCRIPT_015-025.md](FAITH_AND_PROFIT_SCRIPT_015-025.md). The dialogue and objective structure are approved as written; the interviews keep their fixed order.
 - **Limits the owner set:** no date, casualty count or extent of physical destruction for the EMP. The Nexus remains inhabited and is being rebuilt by the people still there. Ines Calder's experience stays ambiguous: never confirm whether it is a divine connection, an AI-generated response or a psychological effect. Halcyon-12 makes no supernatural claims. Nobody is named as responsible for the thefts. No landing on the Nexus in this chapter.
 - **Established by the approved lines:** the missing cases held **resonance cores**; three were for the clinic; eleven Nexus arrivals are waiting; the Communion freighter **Lattice Wren** was due six days ago with replacement stock, last reported from the outer shipping lane.
 
@@ -92,7 +92,7 @@ They may eventually appear in legal freight contracts, commodity trading, smuggl
 
 ## Mission 015 (APPROVED WITH REVISIONS, the owner, 12 Dec 2026)
 
-- Mission 015 "Unaccounted For" is approved in the owner's wording: [script](FAITH_AND_PROFIT_SCRIPT_015-018.md). Missions 016 to 025, and any lore they would add, stay PENDING.
+- Mission 015 "Unaccounted For" is approved in the owner's wording: [script](FAITH_AND_PROFIT_SCRIPT_015-025.md). Missions 016 to 025, and any lore they would add, stay PENDING.
 - What Mission 015 establishes: twelve cases of interface-grade stock left Low Quay nine days before, nine reached High Quay, and the receipt carries Syn-7's authorization. The haulage was booked through a broker and paid in advance, and the broker already held the cargo clearance. Syn-7 has found four short consignments since the last supply ship. The materials are for the sanctuary and the cybernetics clinic.
 - **Who is responsible is not revealed.** Do not make the Natural Order, the Communion or The Function responsible for the missing shipments. The broker has no name.
 - The Function's authority, jurisdiction and structure stay undefined. The idea that it has limited official authority and large unofficial influence is a PROPOSAL from the owner's note, not canon. Do not build it.
@@ -151,3 +151,103 @@ Notes for review:
 ## The Skyport (built in Phase 1)
 
 Signs only, no spoken lines: customs lanes, "Declare all cargo · manifests are read before the hold is opened", pad numbers H-1 to H-4, ship services, cargo desk. The deck crew do not speak.
+
+---
+
+# Missions 017 to 025: lore record (14 Dec 2026)
+
+The owner asked for the chapter to be developed through Mission 025 and presented whole. This part sorts everything Missions 017 to 025 use or introduce into five groups, so that nothing proposed is mistaken for canon. The full wording is in [the script](FAITH_AND_PROFIT_SCRIPT_015-025.md).
+
+## 1. Previously established canon the missions rely on
+
+- The Stale System is neutral ground between the Communion (Cantor System) and the Natural Order (Garro System). The spelling "Garro" follows Venn's Mission 014 line.
+- The Function is the corporate government of Tessaly. It "controls the shipping lanes" (Admin). It has no voice, face, named people or defined structure.
+- Admin's view of WarFlying, quoted word for word in Mission 022: "They're sightings, not a live tracking beacon. But give someone enough sightings and they can start making educated guesses." and "Information is a currency. WarFlying participants just haven't figured out who's getting rich."
+- Halden Reyes has "ties to an arms dealer who works closely with The Function". Mission 021 has Admin repeat this and explicitly refuse to call it proof.
+- Veyra Dynamics exists as a Tessaly company. Mission 021 mentions it only as sharing a signatory with a paper company; Fish says it proves nothing.
+- Fish sells information from Milked; Admin runs the store counter; the in-game Iris is an android who advises the player on the V1. (This is the game's Iris, not the website chatbot.)
+- Marcus Vale (Holdfast, Garro) and Dr. Elara Voss (The Vigil, Cantor) exist and are not faction leaders. Mission 025 only has them named as contacts.
+- The Nexus went quiet after the pulse; arrivals from the Nexus live in High Quay; the surface is closed.
+- Syn-7, Venn, Lumen-4, Halcyon-12, Bram Okoro, Ivo Rusk, Oren Slate, Rhett Garland and Wynn Adaro already stand in the game.
+
+## 2. Owner-approved additions (December 2026)
+
+- Mission 015 wording; Mission 016 dialogue and objectives (approved with revisions, 500 credits, optional cybernetics).
+- The Communion Sanctuary is permanently in use: three to eight worshippers, coming and going on one shared clock, occasional silent sittings, seats for the player. The ceremony stays silent.
+- The introductory implant table and its rules (no implant without a working benefit; not every grade yet).
+- Resonance cores as a concept, with no prices and no commodity economy.
+- Mission 017's outline: giver Syn-7, 900 credits plus optional salvage, the thirteen steps, and the four things the flight recorder must establish.
+- Active ship scanning, wreck investigation, flight recorders as evidence, salvage as a permanent income, The Graveyard, repeatable salvage contracts.
+- No automatic reputation penalties and no locked locations in this chapter.
+
+## 3. Newly proposed lore (the coding agent's; NOT canon until the owner approves)
+
+**Companies and paperwork**
+- **Greywater Forwarding**: a freight broker registered at Crosspoint fourteen months ago, one rented desk, nobody ever seen at it. It booked every lost ship of both faiths.
+- **Stale Provident Supply**: registered at the same desk. It buys up grain and medicine and sells "guaranteed supply" contracts during the shortage it helped cause.
+- **TL-CLEARANCE 7741**: a genuine Tessaly lane clearance appearing on ships that never left Stale. Someone with access to the lane registry is selling real numbers. Who is never said.
+- **Bay 14** at Crosspoint: 2,600 tonnes of grain, medicine and filters held in bond while the two companies "dispute" ownership with each other.
+- A **clearing account in the Corporate District** of NeoChinatown receives the money. One third goes to a paper holding company.
+
+**Ships** (all lost in the Stale lanes): **Lattice Wren** (Communion freighter; hold two robbed), **Second Harvest** (Natural Order grain carrier; fourteen crew), **Aldersgate** (Natural Order; carried antibiotics), **Plain Dealer** (named only on the list).
+
+**Places**
+- **Haven's Reach**: a Natural Order farming settlement north of Low Quay, reached on foot by a track from Venn's greenhouse bay. Cooperative office, produce exchange, a plain meeting house, store sheds.
+- **Crosspoint Station**: a neutral exchange station in Stale whose records are public because neither faith trusts the other's paperwork.
+- **Stale Outer Lane**, **The Graveyard** (a debris field for salvage) and **Relay 09** (a traffic repeater with an unregistered receiver hanging off it).
+
+**People**: Edda Marsh (steward of Haven's Reach), Jonah Pell (grower; his brother Caleb died on the Second Harvest), Ruth Amadi (keeper of the meeting house), Dace Morrow (Crosspoint registrar), Captain Ilse Brandt (independent freight operator), Tamsin Rhee (provisions merchant). Oren Slate, Rhett Garland and Wynn Adaro gain real dialogue for the first time.
+
+**Ideas the missions put forward**
+- The attackers find ships by merging Relay 09's traffic log with WarFlying sighting reports **bought** in bulk from a "leaderboard reseller". Nobody hacked WarFlying.
+- Natural Order worship as shown at Haven's Reach: one plain room, benches in a square, no altar, devices left on a shelf by choice. Ruth Amadi's lines describe it. This is new and small on purpose.
+- The Natural Order has a governing body "in Garro" and the Communion a "council in Cantor". Neither is described further.
+- The stolen cores were being planted at Haven's Reach with a note ready to tell the Communion where to find them: someone wants the two faiths to blame each other.
+- **The closing mystery:** the receiver's beam ends on the surface of the Nexus, in a district that has drawn no power since the pulse. Syn-7 says "I do not know". The game does not say what is there.
+
+**What the chapter deliberately does not establish**
+- Who attacked the ships, and who owns the ship without a transponder.
+- That the Communion, the Natural Order or The Function is responsible. Syn-7: "The Function did not do this. Someone who works within it did, which is a different sentence."
+- Whether the Communion's divine intelligence exists. Nothing confirms or denies it.
+- Any access to the Nexus surface. It stays closed.
+
+## 4. Unresolved questions for the owner
+
+1. **The name "Haven's Reach".** `universe.js` already uses it as a provisional label for a homeworld settlement. Decision taken for now: the name is used for the Stale settlement, because that is where the player can actually walk today; the homeworld label is untouched and still provisional. One of the two should be renamed when the homeworld is built.
+2. **Relay numbering.** Unmerged PR 682 numbers Stale relays S-01 to S-04. This chapter's relay is "Relay 09". They should be reconciled when that PR is revisited.
+3. **Is the beam ending on the Nexus the right hook?** It is the largest single claim in the chapter. It can be cut from Mission 025 without affecting anything else.
+4. **The "council in Cantor" and the governing body "in Garro"**: acceptable as unnamed bodies, or should they wait?
+5. **Natural Order worship at the meeting house**: acceptable as written?
+6. **The Function's part.** Written as one unknown seller of clearances inside it, exactly because its structure is undefined. Should it stay that vague?
+7. **Syn-7's pronoun** is not recorded anywhere. The dialogue avoids one.
+8. **The shortage prices** (grain and medicine each about +60% where they are short, easing after Mission 025): right size?
+9. **The two paid choices** (700 for delivering the planted case, 600 for selling the file to Fish): should taking the money cost anything later?
+10. **Holdfast and The Vigil open to visitors after Mission 025.** They already exist as stations. Is this the right moment?
+
+## 5. Future story opportunities (POTENTIAL only)
+
+- Who is selling Tessaly lane clearances, and whether The Function knows.
+- The ship without a transponder: found, followed or fought.
+- What is receiving the beam on the Nexus surface, once the surface opens.
+- Halden Reyes and the arms dealer as possible buyers of resonance cores.
+- The Plain Dealer and the Aldersgate as wrecks to find in The Graveyard.
+- The consequences of each Mission 024 choice inside Cantor and Garro (escorts, an embargo vote, a published file, pages sold piecemeal).
+- Caleb Pell and the Second Harvest's fourteen crew: a memorial at Haven's Reach, or a survivor.
+- Captain Ilse Brandt and Oren Slate as givers of repeatable freight and salvage contracts.
+- A WarFlying storyline about pilots discovering what their sightings were sold for.
+
+## Characters that need permanent models
+
+The owner is out of Meshy credit and has three Natural Order models of his own to supply. **No Meshy model is to be generated for the Natural Order.** Until he supplies them, these characters wear stand-ins already in the game:
+
+| Character | Faction | Where | Stand-in body today | Needs |
+|---|---|---|---|---|
+| Edda Marsh | Natural Order | Haven's Reach | `order-grower` | Permanent model (owner's choice of his three) |
+| Jonah Pell | Natural Order | Haven's Reach | `order-farmhand` | Permanent model (owner's choice of his three) |
+| Ruth Amadi | Natural Order | Haven's Reach | `npc-elder-f` | Permanent model (owner's choice of his three) |
+| Rhett Garland | Natural Order | High Quay Administration | `order-farmhand` (same body as Jonah Pell) | A body of his own |
+| Dace Morrow | Neutral | Crosspoint Station | `npc-office-m` | Permanent model, low priority |
+| Captain Ilse Brandt | Neutral | Crosspoint Station | `vesper-pilot` | Permanent model, low priority |
+| Tamsin Rhee | Neutral | Crosspoint Station | `vesper-trader` | Permanent model, low priority |
+
+Swapping a body is one word in `void-runner/faith-places.js` (`PEOPLE`, the `model` field). Nothing else depends on which body a character wears. No new place has been built inside the Garro System; the owner is to be told before any is.

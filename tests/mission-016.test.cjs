@@ -20,11 +20,11 @@ const after=(s,id,objs)=>{s.universe.missions[id]={acquired:true,completed:true,
 const after015=s=>after(after(s,'m014-two-deliveries',['nia','collect','loam','electronics']),PRE,['syn','customs','bram','ivo','return']);
 const pendingStep=(x,s)=>{const r=s.universe.missions[ID],m=x.e.trees.flatMap(t=>t.missions).find(y=>y.id===ID);return r?(m.objectives.find(o=>r.objectives[o.id]!==true)||{}).id||'(done)':null;};
 
-test('Mission 016 is held back: not in the shipped missions, the number ledger or the save manifest; nothing starts it or Mission 017',()=>{const x=env(false),s=after015(newChar(x));
+test('Mission 016 is held back: not in the shipped missions, the number ledger or the save manifest; nothing starts it or the missions after it',()=>{const x=env(false),s=after015(newChar(x));
  assert.ok(!x.e.trees.flatMap(t=>t.missions).some(m=>m.id===ID),'not in the game');assert.ok(!x.MS.trees().flatMap(t=>t.missions).some(m=>m.id===ID));
  assert.equal(x.MS.NUMBERS[16],undefined);assert.ok(!JSON.stringify(JSON.parse(fs.readFileSync(R('void-runner/save-manifest.json'),'utf8'))).includes(ID));
  talk(x,s,LUMEN);ev(x,s,{type:'place',places:['low-quay']});assert.equal(s.universe.missions[ID],undefined,'Lumen-4 starts nothing in the shipped game');
- assert.deepEqual(x.MS.PENDING_MISSIONS.map(m=>m.id),[ID],'only Mission 016 is pending in code');assert.ok(!JSON.stringify(x.MS.pendingTrees()).includes('m017'),'Mission 017 is not prepared as a mission');});
+ assert.deepEqual(x.MS.PENDING_MISSIONS.map(m=>m.number),[16,17,18,19,20,21,22,23,24,25],'Missions 016 to 025 are pending in code, in order');assert.ok(!JSON.stringify(x.MS.trees()).includes('m017'),'Mission 017 is not in the shipped missions');});
 
 test('Mission 016: the owner\'s wording, people, reward and evidence, and the lore limits',()=>{const x=env(true);assert.deepEqual(x.applied.refused,[]);
  const m=x.e.trees.find(t=>t.id==='faith-and-profit').missions[1];
@@ -54,7 +54,7 @@ test('Mission 016 played through as a pending tree: after 015 only, ceremony, fo
  s=x.C.restore(JSON.stringify(s));assert.equal(pendingStep(x,s),'return');assert.deepEqual(CY.installed(s),[],'no implant was fitted');assert.ok(!CY.assessed(s),'no assessment was taken');
  r=talk(x,s,SYN);assert.equal(r.lines.length,6);assert.ok(r.completed);assert.equal(r.reward,500);assert.equal(s.credits,c0+500);
  const paid=s.credits;talk(x,s,SYN);talk(x,s,LUMEN);s=x.C.restore(JSON.stringify(s));talk(x,s,SYN);talk(x,s,LUMEN);ev(x,s,{type:'place',places:['low-quay']});assert.equal(s.credits,paid,'the reward is never paid twice');
- assert.equal(Object.keys(s.universe.missions).filter(k=>/^m017/.test(k)).length,0,'Mission 017 does not start');});
+ assert.equal(Object.keys(s.universe.missions).filter(k=>/^m01[89]|^m02/.test(k)).length,0,'nothing later than Mission 017 starts');});
 
 test('Mission 016 with implants: the same play-through pays the same and finishes the same',()=>{const x=env(true);let s=after015(newChar(x));s.credits=5000;talk(x,s,LUMEN);ev(x,s,{type:'observe',step:ID+'/ceremony'});
  for(const n of ['sela-ioannou','marek-osei','ines-calder','halcyon-12'])talk(x,s,n);

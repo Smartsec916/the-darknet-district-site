@@ -96,7 +96,7 @@ Known limits, carried forward:
 Checked in the browser (Chromium, Medium): all five places draw, all ten people load, notices and conversations open. Restrictions added or removed: none.
 
 ### Phase 3: Missions 015 to 018 and their mechanics — DOING (Mission 015 DONE, build `2026-12-12-mission-015-evidence`)
-- [x] **Mission 015 "Unaccounted For": APPROVED WITH REVISIONS (the owner, 12 Dec 2026) and built** in his wording as tree `faith-and-profit`, mission `m015-unaccounted-for`, number 15. Script: [FAITH_AND_PROFIT_SCRIPT_015-018.md](../void-runner/FAITH_AND_PROFIT_SCRIPT_015-018.md). 14 lines recorded (Syn-7 8, Ivo Rusk 3, Bram Okoro 3) with lip-sync.
+- [x] **Mission 015 "Unaccounted For": APPROVED WITH REVISIONS (the owner, 12 Dec 2026) and built** in his wording as tree `faith-and-profit`, mission `m015-unaccounted-for`, number 15. Script: [FAITH_AND_PROFIT_SCRIPT_015-025.md](../void-runner/FAITH_AND_PROFIT_SCRIPT_015-025.md). 14 lines recorded (Syn-7 8, Ivo Rusk 3, Bram Okoro 3) with lip-sync.
 - [x] Reusable investigation mechanics (none is tied to Mission 015):
   - **Evidence store** `void-runner/evidence.js`: per player, in the save's story flags (`evidence`…`evidence6`, `evidenceAt`…`evidenceAt6`); room for about 60 items; keeps when each was acquired and whether it was read; ten categories. Older saves read as they are.
   - **Evidence app** `void-runner/evidence-app.js`: arrives on the device with the first item; lists by category; shows title, text, source, place and time acquired, mission, category, the organisation it concerns, read or unread. It links nothing for the player.
@@ -104,27 +104,33 @@ Checked in the browser (Chromium, Medium): all five places draw, all ten people 
   - **Mission step fields** (`mission-mechanics.js`, mirrored in `void_runner_live_content.py`): `terminal` (a copy step done at a cargo terminal), `gives` (a conversation hands over evidence: an interview), `holds` (evidence the player must hold before a step completes). Evidence items gained `category`, `source`, `where`, `faction`, `terminal`, `record`.
   - **Mission Editor**: the copy step offers a cargo terminal; talk and deliver steps offer "This conversation gives the player"; every step offers "The player must already hold"; the Evidence panel has the category, source, place, organisation and cargo-record fields. See [MISSION_EDITOR.md](MISSION_EDITOR.md).
   - **Guidance**: the arrow leads to the terminal; on the terminal only the wanted record and SAVE TO V1 glow yellow (`talk-choice.js` `guideOnly`). Low Quay and High Quay count as one surface, so the Mission Log no longer sends the player to their ship between them.
-- [~] **Mission 016 "Echoes of the Nexus": PROPOSED, PENDING OWNER REVIEW; built and held back** (build `2026-12-13-mission-016-prep`). The owner's revised script is in `main-story.js` as `PENDING_MISSIONS` (id `m016-echoes-of-the-nexus`, number 16 reserved but not in the ledger or the save manifest). `trees()` leaves it out, so players cannot start it. Dev Tools > Test > ADD MISSION 016 (PENDING REVIEW) TO THE LIST plays it in a throwaway session. **To release after approval:** add it to `FAITH.missions`, add 16 to `NUMBERS` and to `save-manifest.json` (`missionNumbers`, `storyMissions`), record the 31 lines, bake lip-sync, update `tests/mission-015.test.cjs` and `tests/mission-016.test.cjs` (they assert it is held back), bump `BUILD`.
-  - **Sanctuary ceremony** (`high-quay-districts.js` `ceremony()`, `sanctuary-ceremony.js`): shown while a mission step observes Lumen-4. PROPOSED. Two smaller sanctuary columns were added to the scene.
+- [~] **Mission 016 "Echoes of the Nexus": APPROVED WITH REVISIONS (the owner, December 2026); built and held back only until he picks its voices** and the lines are recorded. The script is in `main-story.js` as `PENDING_MISSIONS` (id `m016-echoes-of-the-nexus`, number 16 reserved but not in the ledger or the save manifest). `trees()` leaves it out.
+  - **The sanctuary is permanently in use** (build `2026-12-14-sanctuary-life`; `high-quay-districts.js` `sanctuary()`, `sanctuary-ceremony.js`): three to eight worshippers on one shared clock, arrivals and departures on foot, an occasional silent sitting, two seats for the player. No per-player spawning.
   - **Observe steps can watch a resident where they stand** (`mission-mechanics-game.js` `posOf`).
-  - **Cybernetic implants and the clinic service**: [CYBERNETICS.md](CYBERNETICS.md). PROPOSED. Opens only after Halcyon-12's Mission 016 interview.
-  - **Voice candidates** (previews, not saved): ids in the script file. Syn-7 unchanged.
-- [ ] **Missions 017 and 018: PENDING OWNER REVIEW.** Drafts only. Not in the game, nothing starts them, no voices. Mission 015 ends with Syn-7 pointing at the sanctuary and the clinic; the hand-over to Mission 016 is a `start` rule to add when 016 is approved.
-- [ ] Still to build when their missions are approved: ship scan, wreck and flight-recorder recovery, salvage hold and sale at the cargo desk.
-- [ ] Mission 018 waits for the settlement's name and location (decision 2 above) and Phase 4.
+  - **Cybernetic implants and the clinic service**: [CYBERNETICS.md](CYBERNETICS.md). APPROVED WITH REVISIONS. Opens only after Halcyon-12's Mission 016 interview.
+  - **Voice candidates** (previews, not saved): ids in the script file. Waiting for the owner's picks. Do not generate another set.
+- [~] **Missions 017 to 025: PROPOSED, built, held back** (14 Dec 2026). The owner asked for the whole chapter to be developed and presented together. Code: `void-runner/faith-missions.js` (missions, decisions, consequence scenes), `void-runner/faith-places.js` (Haven's Reach, Crosspoint's people and desks, the Skyport trade desk and held case, the decision button), `void-runner/trade-goods.js`, `void-runner/ship-scan.js`, `void-runner/ship-scan-game.js`. Complete script: [FAITH_AND_PROFIT_SCRIPT_015-025.md](../void-runner/FAITH_AND_PROFIT_SCRIPT_015-025.md). Review package: [FAITH_AND_PROFIT_REVIEW.md](FAITH_AND_PROFIT_REVIEW.md).
+  - They are in `PENDING_MISSIONS` after Mission 016. Nothing in the public game starts them. Dev Tools > Test > "ADD MISSIONS 016 TO 025 (PENDING REVIEW) TO THE LIST" puts them in this browser's stage list until reload.
+  - **World steps without new step kinds.** A step that is done in the world (a scan, a price board, a room looked into, a hold declared, a decision, a consequence scene) is an ordinary "copy to V1" step. The world completes it when the thing is done (`faith-places.js` `hook`, `ship-scan-game.js`). `mission-mechanics-game.js` asks `VoidFaithPlaces.isEvidence` and `VoidShipScan.isEvidence` so it does not offer those as a page to copy.
+  - **Decisions** (`faith-missions.js` `DECISIONS`): Mission 023 (four options) and Mission 024 (five). Each is made once, stored as one short word in the save (`fp23`, `fp24`), can only add standing or credits, and never closes a place or a mission. Mission 025's middle scene reads differently for each Mission 024 choice (`BEATS`).
+  - **Trade, salvage and scanning:** [TRADE_AND_SALVAGE.md](TRADE_AND_SALVAGE.md).
+  - **To release a mission after approval:** move it from `PENDING_MISSIONS` into `trees()` in `main-story.js`, add its number to `NUMBERS`, add its id to `void-runner/save-manifest.json`, record its lines, bump `BUILD`. The locations it opens are already in the manifest.
 - **Backend note:** the server check (`void_runner_live_content.py`) knows the new fields in this branch. Until the Render backend is deployed with it, a mission published from the Mission Editor that uses `gives`, `holds`, `terminal` or the new evidence fields would be refused by the live server. Mission 015 itself is shipped in the game files and does not depend on that.
 - **Arrow between Quay scenes: built (13 Dec 2026).** When the tracked step's person or terminal is in another Quay scene, the arrow leads to the door of the current scene that starts the shortest walk there (`mission-guide.js` `quayDoor`, following each scene's own doors). Checked in the browser for Mission 015 step 1 from High Quay's streets, the Skyport and Low Quay.
 - **Mission 015 follow-up checks (13 Dec 2026):** all 14 recorded clips load and decode in the browser, and Syn-7's first line plays from its clip. A save from before the chapter loads, keeps its evidence and starts Mission 015 (`tests/mission-016.test.cjs`). The save server accepts the evidence and implant data. Two players' progress, evidence, pay and implants are separate by construction (each lives in that player's own save; test in the same file). **Not done:** two real players in the same place at once (needs the multiplayer hub and two signed-in browsers), and nobody has listened to the clips by ear in the game.
 - The owner's full brief is kept at [14-faith-and-profit-brief.md](../void-runner/design-source/14-faith-and-profit-brief.md).
 
-### Phase 4: Stale locations — TODO
-Orbital trade station, debris field, Natural Order settlement, relay. Names per the decisions above.
+### Phase 4: Stale locations — BUILT, held back with the missions (14 Dec 2026)
+- **Crosspoint Station** (`crosspoint`): the ordinary station interior with its own colours, three people, an exchange counter and a records terminal in the commons.
+- **Haven's Reach** (walking scene `havens-reach`, reached on foot from Venn's greenhouse bay; the save location stays `low-quay`): cooperative office, produce exchange, meeting house, store sheds, three people.
+- **Stale Outer Lane**, **The Graveyard**, **Relay 09**: points in open space with no dock (`type:'site'`).
+- Names were chosen by the coding agent and are PROPOSED. The name clash with the provisional homeworld label is recorded in the lore file.
 
-### Phase 5: Missions 019 to 022 — TODO
-Commodity market with regional prices (server decides payouts), intelligence sales, Scrambler availability, emissions equipment. Mission 021 waits for decision 1.
+### Phase 5: Missions 019 to 022 — BUILT, held back (14 Dec 2026)
+Three price boards with a shared daily drift and a story shortage; the records terminal at Crosspoint; passive listening while dark at Relay 09. **Not built:** server-decided payouts (prices are enforced in the game only), intelligence sales, new emissions equipment. Mission 021 is written around one unknown seller of clearances because The Function's structure is undefined.
 
-### Phase 6: Missions 023 to 025 — TODO
-Several-option choices, remembered consequences, standing that matters, contacts in Garro and Cantor. No Nexus landing.
+### Phase 6: Missions 023 to 025 — BUILT, held back (14 Dec 2026)
+Two several-option decisions, remembered and answered in Mission 025; Marcus Vale and Dr. Elara Voss named as contacts; Holdfast and The Vigil put on the chart. No Nexus landing: the Nexus is not on the chart at all.
 
 ### Phase 7: Repeatable play, balance, voices, polish — TODO
 Salvage loop, escort contracts, smuggling through customs, implants, ElevenLabs lines and lip-sync for every new line.
@@ -144,7 +150,7 @@ Salvage loop, escort contracts, smuggling through customs, implants, ElevenLabs 
 
 ## Waiting on models (no Meshy credit)
 
-None yet.
+The owner (14 Dec 2026): he is out of Meshy credit and has three Natural Order models of his own to supply. **Generate no Natural Order model in Meshy. Tell him when work reaches Natural Order characters or any place in the Garro System, and let him supply his three before any permanent appearance is assigned.** He was told on 14 Dec 2026 that Haven's Reach has three Natural Order people on stand-in bodies. The full list of characters needing permanent models is in [FAITH_AND_PROFIT_LORE.md](../void-runner/FAITH_AND_PROFIT_LORE.md#characters-that-need-permanent-models). Nothing has been built inside the Garro System.
 
 ## Cast and voices
 
@@ -155,3 +161,19 @@ Filled in as characters are written (Phase 2 onward): name, faction, place, mode
 | Syn-7 | Communion warehouse desk, High Quay freight terminal | Syn-7 `4ieSVZDObboR9ghoNBGt` (existing) | Mission 015: 8 lines recorded |
 | Ivo Rusk | Warehouse 01, Low Quay | Ivo Rusk `JCOfXmCwgMnecmzlcA61` (existing) | Mission 015: 3 lines recorded |
 | Bram Okoro | Outside the Cybernetics Clinic, High Quay | Bram Okoro `WKt3usqZFCHEJK1KS0Zf` (new, designed from the owner's direction, 12 Dec 2026; first of three candidates, the owner may swap it) | Mission 015: 3 lines recorded |
+| Venn | Greenhouse loading bay, north road | Venn `G9GdK4Mbi0vnSQqqOnF8` (existing) | Mission 018: 3 new lines, not recorded |
+| Admin | Store counter, The Darknet District | Donovan `DMyrgzQFny3JI1Y1paM5` (existing) | Missions 021, 022, 024: new lines, not recorded |
+| Iris (in-game) | V1 | `CvD6hF1BJzAFN428j1cO` (existing) | Missions 021, 022: new lines, not recorded |
+| Fish | Milked, Far South | `ggacvEjbmpoSuEinfFWs` (existing) | Missions 021, 024: new lines, not recorded |
+| Lumen-4, Sela Ioannou, Marek Osei, Ines Calder, Halcyon-12 | High Quay | Three previews each, waiting for the owner's pick | Mission 016: not recorded |
+| Edda Marsh | Haven's Reach | PROVISIONAL: Breonna `4wSdtVjoBKPAQAXgUGZE` (middle-aged, calm, Southern) | Not recorded |
+| Jonah Pell | Haven's Reach | PROVISIONAL: Boone `xiyHt09wl4mDxnQ0J8kE` (warm country voice) | Not recorded |
+| Ruth Amadi | Haven's Reach | PROVISIONAL: Brooks Samples `PEVI35h6QQRDB9wmClBW` (warm, mature) | Not recorded |
+| Dace Morrow | Crosspoint Station | PROVISIONAL: Eric `cjVigY5qzO86Huf0OWal` (smooth, measured, 40s) | Not recorded |
+| Captain Ilse Brandt | Crosspoint Station | PROVISIONAL: Jessi `wfJ7pHCS3lXZdaz77rIG` (middle-aged, plain-spoken) | Not recorded |
+| Tamsin Rhee | Crosspoint Station | PROVISIONAL: Founder lisa `iOI1VnXusP7XCIaXVIgU` (conversational, middle-aged) | Not recorded |
+| Oren Slate | High Quay | PROVISIONAL: Chris `iP95p4xoKVk53GoZ742B` (down-to-earth) | Not recorded |
+| Rhett Garland | High Quay Administration | PROVISIONAL: Brian `gPPH6SLdL8XSX6GNJ40G` (everyman) | Not recorded |
+| Wynn Adaro | High Quay Administration | PROVISIONAL: Clarice `MWUpoNpAY0rOQGP294mF` (calm) | Not recorded |
+
+**About the provisional voices.** They are stock ElevenLabs voices picked from the catalogue by description only (14 Dec 2026). None was auditioned, none is saved to the voice registry, and none is used by an existing character. They are a starting list for the owner to accept or replace. **Nothing from Missions 016 to 025 has been recorded**, to avoid paying for lines that may change in review. Missions 017 to 025 hold 147 spoken lines: Syn-7 57, Edda Marsh 19, Admin 15, Jonah Pell 7, Dace Morrow 7, Iris 7, Fish 6, Oren Slate 6, Ruth Amadi 5, Ilse Brandt 4, Rhett Garland 4, Venn 3, Tamsin Rhee 3, Wynn Adaro 3, and one line for the player.

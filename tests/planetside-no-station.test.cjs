@@ -11,6 +11,8 @@ test('places on the ground are planetside, stations are not',()=>{
 });
 
 test('the flight scene builds no space station for a place on the ground',()=>{
- assert.match(src,/\}else if\(VoidUniverse\.locations\[id\]\?\.type==='arrival'\|\|VoidUniverse\.planetside\?\.\(id\)\)\{\s*station=new b\.TransformNode\('open-space-origin',scene\)/);
+ assert.match(src,/\}else if\(VoidUniverse\.openSpace\(id\)\|\|VoidUniverse\.planetside\?\.\(id\)\)\{\s*station=new b\.TransformNode\('open-space-origin',scene\)/);
+ for(const id of ['stale-arrival','sol-arrival','stale-outer-lane','stale-graveyard','stale-relay-09'])assert.equal(U.openSpace(id),true,id+' is open space: no station is built there');
+ for(const id of ['meridian','crosspoint','low-quay'])assert.equal(U.openSpace(id),false,id);
  assert.match(src,/\}else station = stationModel\(id, spaceRoot,true\);/);
 });

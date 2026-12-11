@@ -125,7 +125,7 @@
       if(r.pos){cx.pos={x:r.pos.x,z:r.pos.z};cx.node.position.x=r.pos.x;cx.node.position.z=r.pos.z;if(Number.isFinite(r.pos.yaw))cx.node.rotation.y=r.pos.yaw;}
       if(r.reset)say(r.why==='noticed'?'He noticed you. Hang back further: he heads back to where he started.':'You lost him. He is back where you first saw him: follow again.');
       if(r.done){fire({type:'tail',step:x.key});return;}}}}
-   if(k==='collect'&&!o.object&&!o.terminal&&!run[x.key+'|doc']){run[x.key+'|doc']=1;openDoc(x);}
+   if(k==='collect'&&!o.object&&!o.terminal&&!root.VoidFaithPlaces?.isEvidence?.(o.evidence)/* earned at a desk, a notice or a decision in the world (faith-places.js) */&&!root.VoidShipScan?.isEvidence?.(o.evidence)/* scan evidence is earned in flight (ship-scan-game.js), never read off a page */&&!run[x.key+'|doc']){run[x.key+'|doc']=1;openDoc(x);}
    if(k==='feed'&&!run[x.key+'|note']){run[x.key+'|note']=1;try{root.VoidV1?.notify?.({app:'missions',key:'feed:'+x.key,from:'V1',text:((x.m.start&&x.m.start.header)||String(o.feed||'').toUpperCase())+' · open the feed from your Mission Log (L)',hint:{text:'open',help:true}});}catch{}}}
   if(!subShown)sub.hidden=true;if(!meterUsed)meter.hidden=true;}
  setInterval(tick,250);
@@ -180,6 +180,8 @@
   else if(o.stage==='launch'&&r&&['align','warp','encounter','arrived'].includes(r.phase))fire({type:'flight',stage:'launch'});
   else if(o.stage==='jump'&&r&&r.destination&&(r.phase==='warp'||r.phase==='arrived'))fire({type:'flight',stage:'jump',place:r.destination});
   else if(o.stage==='dock'&&['walking','dock','arrival'].includes(m)&&s.location!=='earth')fire({type:'flight',stage:'dock',place:s.location});
+  // an open-space site (universe.js type 'site') has no dock: a pilot already flying there has made the jump to it
+  else if(o.stage==='jump'&&m==='play'&&o.place&&s.location===o.place&&root.VoidUniverse?.locations[o.place]?.type==='site')fire({type:'flight',stage:'jump',place:o.place});
   // already there (Awakening QA 20 Nov 2026: a player who flew to Meridian while Iris's cockpit calls were still coming was docked when 'take off' and 'make the jump'
   // came up, and the jump to the station they stood in could never happen): the trip is made, so these stages are done
   else if((o.stage==='launch'||o.stage==='jump')&&['walking','dock','arrival'].includes(m)&&s.location!=='earth'){const ob=fl[0].m.objectives||[],j=o.stage==='jump'?o:ob.slice(ob.findIndex(y=>y&&y.id===o.id)+1).find(y=>y&&y.kind==='flight'&&y.stage==='jump');if(j&&j.place&&s.location===j.place)fire({type:'flight',stage:o.stage,place:j.place});}}catch{}},500);

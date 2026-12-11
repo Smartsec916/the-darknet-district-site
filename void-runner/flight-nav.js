@@ -28,9 +28,9 @@
   return list.includes(hop)?hop:null;}
  /* What the Map app lists in flight. kind: 'station' | 'planet' | 'warp' (the jump to another system's hub). */
  function entries(s,U=Uof(),act){const here=U.system(s.location),N=Nav(),routeOnly=!!N&&N.mode(s,act||[])==='route',known=routeOnly?[]:s.universe?.discoveredLocations||[],out=[];
-  for(const id of shownList(s,U,act)){const other=U.system(id)!==here,l=U.locations[id]||{};out.push({id,name:nameOf(U,id),system:U.system(id),systemName:U.systems[U.system(id)]?.name||'',kind:other?'warp':l.type==='anchorage'?'anchorage':(l.surface||l.planet)?'planet':'station',marker:id,direct:true});}
+  for(const id of shownList(s,U,act)){const other=U.system(id)!==here,l=U.locations[id]||{};out.push({id,name:nameOf(U,id),system:U.system(id),systemName:U.systems[U.system(id)]?.name||'',kind:other?'warp':l.type==='site'?'site':l.type==='anchorage'?'anchorage':(l.surface||l.planet)?'planet':'station',marker:id,direct:true});}
   // known places in other systems that are not their hub: reached through that system's warp marker
-  for(const id of known)if(U.locations[id]?.type!=='arrival'&&id!==s.location&&U.system(id)!==here&&!out.some(e=>e.id===id)){const m=markerFor(s,id,U,act);if(!m)continue;const l=U.locations[id]||{};out.push({id,name:nameOf(U,id),system:U.system(id),systemName:U.systems[U.system(id)]?.name||'',kind:(l.surface||l.planet)?'planet':'station',marker:m,direct:false});}
+  for(const id of known)if(U.locations[id]?.type!=='arrival'&&id!==s.location&&U.system(id)!==here&&!out.some(e=>e.id===id)){const m=markerFor(s,id,U,act);if(!m)continue;const l=U.locations[id]||{};out.push({id,name:nameOf(U,id),system:U.system(id),systemName:U.systems[U.system(id)]?.name||'',kind:l.type==='site'?'site':(l.surface||l.planet)?'planet':'station',marker:m,direct:false});}
   return out.map(entry=>{
    const v=Warp().direction(s.location,entry.marker),degrees=180/Math.PI;
    const bearing=(Math.round(Math.atan2(v.x,v.z)*degrees)+360)%360;
@@ -68,7 +68,7 @@
  function view(){const s=st(),U=Uof();if(!s)return '<div class="pd-empty">Not available.</div>';const t=target(s),miss=missionMarkers(s,active()),list=entries(s,U,active()),navMode=Nav()?Nav().mode(s,active()):'full',here=U.systems[U.system(s.location)]?.name||'';
   const missOn=id=>miss.find(m=>m.marker===id);
   const row=e=>{const sel=t===e.id,m=missOn(e.marker),hereMission=active().find(x=>!x.completed&&x.destination===e.id);
-   return '<button type="button" class="fn-row'+(sel?' fn-sel':'')+'" data-nav="'+esc(e.id)+'" aria-pressed="'+sel+'"><span class="fn-kind">'+({station:'▣ STATION',planet:'◉ LANDING PAD',anchorage:'◇ ANCHORAGE',warp:'✧ SYSTEM WARP'}[e.kind])+'</span><b>'+esc(e.name)+'</b>'
+   return '<button type="button" class="fn-row'+(sel?' fn-sel':'')+'" data-nav="'+esc(e.id)+'" aria-pressed="'+sel+'"><span class="fn-kind">'+({station:'▣ STATION',planet:'◉ LANDING PAD',anchorage:'◇ ANCHORAGE',site:'◌ OPEN SPACE',warp:'✧ SYSTEM WARP'}[e.kind])+'</span><b>'+esc(e.name)+'</b>'
     +(e.kind==='warp'?'<small>warp marker to '+esc(e.systemName)+'</small>':!e.direct?'<small>in '+esc(e.systemName)+' · through the warp marker to '+esc(nameOf(U,e.marker))+'</small>':'')
     +'<small>BEARING '+String(e.bearing).padStart(3,'0')+'° · ELEVATION '+(e.elevation>0?'+':'')+e.elevation+'°</small>'
     +(sel?'<em class="fn-tag fn-blue">■ NAV TARGET</em>':'')+((m&&e.kind==='warp')||hereMission?'<em class="fn-tag fn-yellow">◆ MISSION'+(hereMission?' · '+esc(hereMission.title):m?' · '+esc(m.mission):'')+'</em>':'')+'</button>';};
@@ -82,7 +82,7 @@
    const lines=bodies.map(p=>{
     return '<li>◉ '+esc(p.name)+(p.provisional?' (provisional)':'')+'<ul><li>⌑ '+esc(p.settlement)+' · '+esc(p.facility)+placeStatus(p.pad)+'</li><li>▣ '+esc(nameOf(U,p.orbital))+placeStatus(p.orbital)+'</li></ul></li>';
    }).join('');
-   const other=Object.entries(U.locations).filter(([,p])=>p.system===key&&!p.parentPlanet&&p.type!=='arrival').map(([id,p])=>'<li>'+(p.type==='anchorage'?'◇ ':'▣ ')+esc(nameOf(U,id))+' · '+esc(p.type)+placeStatus(id)+'</li>').join('');
+   const other=Object.entries(U.locations).filter(([id,p])=>p.system===key&&!p.parentPlanet&&p.type!=='arrival'&&(p.type!=='site'||s.universe.discoveredLocations.includes(id))/* an open-space site is not on the chart until it is known */).map(([id,p])=>'<li>'+(p.type==='anchorage'?'◇ ':p.type==='site'?'◌ ':'▣ ')+esc(nameOf(U,id))+' · '+esc(p.type)+placeStatus(id)+'</li>').join('');
    return '<details'+(local?' open':'')+'><summary>◎ '+esc(region.name)+' · '+esc(region.ownerFaction||'Independent')+(local?' · here':accessible?(hop===region.arrival?'':' · via '+esc(nameOf(U,hop))):' · locked')+'</summary><p>✧ '+esc(region.name)+' arrival · open space'+(s.location===region.arrival?' · you are here':'')+'</p><ul>'+lines+other+'</ul></details>';
   }).join('');
   return (pilots.length?'<p>Other pilots at this arrival point · '+pilots.map(esc).join(', ')+'</p>':'')+'<details><summary>Universe map</summary>'+universe+'</details><div class="pd-note">FLIGHT NAVIGATION · '+esc(here.toUpperCase())+' · choose a place: its marker gets a <b style="color:'+BLUE+'">blue ■ square</b>. A mission in another system marks its warp marker with a <b style="color:'+YELLOW+'">yellow ◆ square</b>. Fly into a marker to set course.</div>'

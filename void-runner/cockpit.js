@@ -5,7 +5,7 @@ const flightBasis=()=>FM.basis(flight.yaw,flight.pitch,flight.roll);
 const flightPoint=o=>FM.project(o,flightBasis(),W,H);
 const cockpitLaunch=launch;
 launch=function(){VoidDevTools?.applyPending();VoidFlightCraft.initialize();cockpitLaunch();if(mode!=='play')return;Object.assign(flight,{yaw:0,pitch:0,roll:0,yawRate:0,pitchRate:0,throttle:.8,mouseX:0,mouseY:0,travel:0,nav:{x:0,y:0,z:140}});VoidPilotFlight.reset(flight);flight.route=trialGear?null:VoidWarp.restore(state.travel,state.location,current.destination,current.id||state.quest,current.enemies>0||['salvage','hazard','escort'].includes(current.kind));
- flight.arrivalHeading=VoidUniverse.locations[state.location]?.type==='arrival'?[flight.yaw,flight.pitch]:null;
+ flight.arrivalHeading=VoidUniverse.openSpace(state.location)?[flight.yaw,flight.pitch]:null;
  // Modern departure has no bitmap asset dependency.
  if(flight.route){state.travel=flight.route;flight.nav={x:flight.route.vector.x*140,y:flight.route.vector.y*140,z:flight.route.vector.z*140};if(flight.route.encounter.state==='cleared'&&!flight.route.encounter.evaded)spawned=resolved=current.enemies;save();}
  flight.battle=null;resetMissileFlight();VoidCombatEffects.reset();$('route-status').textContent='DEPARTURE GUIDANCE';const weapon=VoidFlightCraft.active()?.config.modules.weapon,ship=VoidFlightCraft.ship();$('weapon').textContent=VoidFlightCraft.stats().piercing?'WRAITH / PIERCING':(VoidProgression.modules[weapon]?.name||VoidShips.factory[ship.id]?.weapon||`PULSE MK ${VoidFlightCraft.upgrades().guns+1}`).toUpperCase();flight.rocks=Array.from({length:34},(_,i)=>({x:(i%2?1:-1)*(28+random()*100),y:(random()-.5)*120,z:25+random()*300,size:1.5+random()*6,phase:random()*6}));announce('Cockpit online · '+VoidInput.label(VoidInput.bindings.fire)+' primary · '+VoidInput.label(VoidInput.bindings.missile)+' missile · '+VoidInput.label(VoidInput.bindings.pause)+' menu');};
@@ -79,7 +79,7 @@ update=function(dt){
  if(combat)elapsed+=dt*FM.clamp(flight.throttle/.8,.5,1.5);
  if(flight.arrivalHeading&&(route?.phase!=='align'||Math.hypot(flight.yaw-flight.arrivalHeading[0],flight.pitch-flight.arrivalHeading[1])>.025))flight.arrivalHeading=null;
  if(route&&!combat)advanceWarp(route,dt,b.f,stats.ship);
- if(!combat){VoidAudio.update(stats.ship,flight.throttle,Math.abs(flight.yawRate),route.phase,true);updateWarpHud();if(route.phase==='arrived'&&VoidUniverse.locations[route.destination]?.type==='arrival'){
+ if(!combat){VoidAudio.update(stats.ship,flight.throttle,Math.abs(flight.yawRate),route.phase,true);updateWarpHud();if(route.phase==='arrived'&&VoidUniverse.openSpace(route.destination)){
   const completed=C.complete(state);
   if(completed?.connection){
    const target=completed.finalDestination||VoidFlightNav.target(state);

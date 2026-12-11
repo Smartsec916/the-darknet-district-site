@@ -231,6 +231,7 @@
  }
  async function pass(item){
   if(transit||VoidGraphics.busy)return;
+  if(root.VoidVehicle?.driving&&item.foot){announce('Park and get out: this way is a footpath.');return;}   // a door marked foot:true is walked through (the track to Haven's Reach: faith-places.js)
   if(root.VoidVehicle?.driving&&!item.axis&&walkingLocation.id===highlands.warehouse){announce('Park and exit the vehicle to enter pedestrian security.');return;}
   transit=true;
   const from=walkingLocation.id,V=root.VoidVehicle,driver=V?.driving&&V.fleet.find(r=>r.state===V.vehicle);

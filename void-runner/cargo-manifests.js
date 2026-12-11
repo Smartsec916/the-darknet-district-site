@@ -22,7 +22,8 @@
  const plain=(v,max)=>typeof v==='string'&&v.trim().length>0&&v.length<=max&&!TAGS.test(v);
  /* The desks and consoles that exist. name: the window's title. scene and interaction: where it stands (the layout's interaction id), for guidance. */
  const TERMINALS={
-  'hq-skyport-cargo':{name:'High Quay Skyport · Cargo Desk',scene:'planet-high-quay',interaction:'skyport-cargo',location:'high-quay',where:'High Quay Skyport, cargo desk',hold:true}
+  'hq-skyport-cargo':{name:'High Quay Skyport · Cargo Desk',scene:'planet-high-quay',interaction:'skyport-cargo',location:'high-quay',where:'High Quay Skyport, cargo desk',hold:true},
+  'crosspoint-records':{name:'Crosspoint Station · Records',scene:'hangar',interaction:'xp-records',location:'crosspoint',where:'Crosspoint Station, records terminal',hold:true}   // faith-places.js
  };
  /* Ordinary traffic on file at each terminal. */
  const STANDING={
@@ -30,6 +31,11 @@
    {consignment:'HQ-2288',cargo:'Greenhouse produce, chilled',quantity:40,unit:'crates',expectedKg:800,scannedKg:800,origin:'Low Quay',destination:'High Quay',operator:'Warehouse 01 road freight',authorization:'SYN-7',customs:'Cleared',inspection:'Seals intact',state:'legitimate'},
    {consignment:'HQ-2290',cargo:'Cybernetic service parts',quantity:6,unit:'pallets',expectedKg:540,scannedKg:540,origin:'Cantor',destination:'High Quay',operator:'Communion freighter',authorization:'SYN-7',customs:'Cleared',inspection:'Opened and counted',state:'legitimate'},
    {consignment:'HQ-2293',cargo:'Pump parts',quantity:18,unit:'crates',expectedKg:410,origin:'High Quay',destination:'Low Quay',operator:'Warehouse 01 road freight',customs:'Pending',state:'incomplete'}
+  ],
+  'crosspoint-records':[
+   {consignment:'XP-5102',cargo:'Water filter cartridges',quantity:30,unit:'cases',expectedKg:360,scannedKg:360,origin:'High Quay',destination:"Haven's Reach",operator:'Brandt Haulage',authorization:'CROSSPOINT EXCHANGE',customs:'Cleared',inspection:'Opened and counted',state:'legitimate'},
+   {consignment:'XP-5107',cargo:'Seed stock, labelled',quantity:14,unit:'sacks',expectedKg:350,scannedKg:350,origin:"Haven's Reach",destination:'Low Quay',operator:'Brandt Haulage',authorization:'CROSSPOINT EXCHANGE',customs:'Cleared',inspection:'Seals intact',state:'legitimate'},
+   {consignment:'XP-5111',cargo:'Bearing sets',quantity:9,unit:'crates',expectedKg:270,origin:'Crosspoint',destination:'High Quay',operator:'Rhee Provisions',customs:'Pending',state:'incomplete'}
   ]
  };
  /* What is wrong with a record as data (for the Mission Editor and the tests). */

@@ -409,7 +409,7 @@
     SYN("Visit the sanctuary and the clinic. Speak with the people waiting for these supplies. I suspect you'll find their value difficult to express in credits."),
     SYN('Speaking of credits, here are your 600. Your assistance is appreciated.')]}],
   ending:{npc:'',place:'',label:'',say:[]},choices:[],unlocks:[]};
- /* MISSION 016 "Echoes of the Nexus": APPROVED WITH REVISIONS by the owner (Dec 2026); HELD BACK FROM PLAYERS only until he picks the five voices and they are recorded (his script; docs/void-runner/FAITH_AND_PROFIT_SCRIPT_015-018.md).
+ /* MISSION 016 "Echoes of the Nexus": APPROVED WITH REVISIONS by the owner (Dec 2026); HELD BACK FROM PLAYERS only until he picks the five voices and they are recorded (his script; docs/void-runner/FAITH_AND_PROFIT_SCRIPT_015-025.md).
     NOT IN THE GAME: trees() leaves it out, it has no number in the ledger yet and nothing starts it. It is kept here so it can be tested and reviewed:
     pendingTrees() gives the chapter with it added (Dev Tools > Test > "missions pending review" plays it in a throwaway session; tests apply it the same way).
     The spoken lines are the owner's own wording. The labels, the evidence text and the ceremony are new and listed for his review.
@@ -468,8 +468,9 @@
  const FAITH={id:FAITH_ID,name:'Faith and Profit',note:'High Quay, Stale System. Mission 015 (Unaccounted For) is the owner\'s approved wording (12 Dec 2026). Missions 016 to 025 are pending his review and are not in the game.',status:'active',shipped:true,seq:4,missions:[M015]};
  const trees=()=>[clone(TREE),clone(CARGO_TREE),clone(SHATTERED),clone(FAITH)];
  /* Missions written but pending the owner's review: never part of trees(). pendingTrees() is the chapter with them added, for tests and Dev Tools test sessions. */
- const PENDING_MISSIONS=[M016];
- const pendingTrees=()=>[{...clone(FAITH),note:'PENDING REVIEW: Mission 016 is added for testing only.',missions:[clone(M015),...PENDING_MISSIONS.map(clone)]}];
+ const FAITH_NEXT=(typeof module!=='undefined'&&module.exports?require('./faith-missions.js'):root.VoidFaithMissions)||{MISSIONS:[]};   // Missions 017 to 025 (PROPOSED)
+ const PENDING_MISSIONS=[M016,...FAITH_NEXT.MISSIONS];
+ const pendingTrees=()=>[{...clone(FAITH),note:'PENDING REVIEW: Missions 016 to 025 are added for testing only.',missions:[clone(M015),...PENDING_MISSIONS.map(clone)]}];
  const STORY_TREES=[TREE_ID,CARGO_TREE_ID,SHATTERED.id,FAITH_ID];
  /* Every mission id any version of the shipped game has run (save-manifest.json storyMissions lists the same). */
  const MISSION_IDS=Object.values(NUMBERS);

@@ -22,7 +22,11 @@
     "communion-arrival",
     "natural-order-arrival",
     "stale-arrival",
-    "high-quay"
+    "high-quay",
+    "stale-outer-lane",
+    "stale-graveyard",
+    "stale-relay-09",
+    "crosspoint"
   ],
   "systems": [
     "erebus",

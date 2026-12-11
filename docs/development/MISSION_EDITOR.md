@@ -4,6 +4,30 @@
 
 Highlight each required click with the existing yellow mission guide. For dialogue choices, highlight every valid response. Reuse the objective guidance in `void-runner/mission-guide.js`; when a new mechanic introduces a clickable control, add its target there. Verify that the highlight follows the current objective and disappears with Settings → Guidance turned off.
 
+## Steps done in the world: scans, desks, notices and decisions (14 Dec 2026)
+
+Built for Faith and Profit, Missions 017 to 025 (PROPOSED, held back). No new step kind was added.
+
+### How it works (plain words)
+
+- Some steps are finished by **doing something in the world**, not by reading a page: sweeping a lane with the ship's scanner, reading a price board, looking into a room, declaring the hold, choosing between options, hearing what a choice led to.
+- In the editor each of these is an ordinary **"copy to V1" step** that names an evidence item. The evidence item is the record of what the player found or did.
+- The world finishes the step when the thing is actually done. The mission never hands the item over as a page to copy first.
+- **Decisions.** While a decision step is the current one, a **DECISION** button with the game's yellow outline is on screen. It opens the options. The choice is made once and remembered. It can add standing or credits; it does not close places or missions.
+- **Consequence scenes.** A step can play different lines depending on an earlier decision (Mission 025 reads differently for each Mission 024 choice).
+
+### Guidance
+
+The objective line says exactly what to use and names the label on it in capitals (for example "CARGO DESK · DECLARE, BUY AND SELL"). People and terminals get the yellow arrow as usual. A desk, notice or scan step shows its instruction without an arrow; the scanner draws its own contact markers in flight.
+
+### For Claude and Codex
+
+- The link between the world and the mission is the evidence id. `faith-places.js` `hook(evidence)` and `ship-scan-game.js` find a running `collect` step asking for that id and fire `{type:'collect',step}` through `VoidMissionMechanicsGame.fire`.
+- `mission-mechanics-game.js` asks `VoidFaithPlaces.isEvidence(id)` and `VoidShipScan.isEvidence(id)` before opening its document window. A new world source must answer the same question for its ids or the engine will offer the item as a page.
+- Evidence ids are 16 characters at most.
+- Decisions live in `faith-missions.js` `DECISIONS` (flag, options, standing, credits, lines) and consequence scenes in `BEATS`. `decide()` refuses a second choice.
+- Not in the Mission Editor's forms yet: the editor shows these as copy steps. Writing a decision or a scan site still means editing the data files. Trade prices, shortages and scan ranges are plain tables (`trade-goods.js`, `ship-scan.js` `TUNE`), not yet Dev Tools sliders.
+
 ## Watching a place, optional services and implants (13 Dec 2026)
 
 Built for Mission 016 and usable in any mission.

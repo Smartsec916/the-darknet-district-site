@@ -1217,11 +1217,25 @@
         "draft": false,
         "group": "district"
       },
+      "ilse-brandt": {
+        "name": "Captain Ilse Brandt",
+        "canTalk": true,
+        "players": true,
+        "draft": true,
+        "group": "district"
+      },
       "blackrock-entrance": {
         "name": "Commercial back entrance",
         "canTalk": false,
         "players": false,
         "draft": false,
+        "group": "district"
+      },
+      "dace-morrow": {
+        "name": "Dace Morrow",
+        "canTalk": true,
+        "players": true,
+        "draft": true,
         "group": "district"
       },
       "dax": {
@@ -1250,6 +1264,13 @@
         "canTalk": false,
         "players": false,
         "draft": false,
+        "group": "district"
+      },
+      "edda-marsh": {
+        "name": "Edda Marsh",
+        "canTalk": true,
+        "players": true,
+        "draft": true,
         "group": "district"
       },
       "milked-eva": {
@@ -1296,6 +1317,13 @@
       },
       "iona-vale": {
         "name": "Iona Vale",
+        "canTalk": true,
+        "players": true,
+        "draft": true,
+        "group": "district"
+      },
+      "jonah-pell": {
+        "name": "Jonah Pell",
         "canTalk": true,
         "players": true,
         "draft": true,
@@ -1413,6 +1441,13 @@
         "draft": false,
         "group": "district"
       },
+      "ruth-amadi": {
+        "name": "Ruth Amadi",
+        "canTalk": true,
+        "players": true,
+        "draft": true,
+        "group": "district"
+      },
       "sable-quon": {
         "name": "Sable Quon",
         "canTalk": false,
@@ -1450,6 +1485,13 @@
       },
       "tally-3": {
         "name": "Tally-3",
+        "canTalk": true,
+        "players": true,
+        "draft": true,
+        "group": "district"
+      },
+      "tamsin-rhee": {
+        "name": "Tamsin Rhee",
         "canTalk": true,
         "players": true,
         "draft": true,
@@ -2089,6 +2131,10 @@
       "nexus",
       "low-quay",
       "high-quay",
+      "stale-outer-lane",
+      "stale-graveyard",
+      "stale-relay-09",
+      "crosspoint",
       "order-homeworld",
       "vesper-relay",
       "servo-orbital",
@@ -75577,18 +75623,22 @@
       "blackrock-entrance",
       "bram-okoro",
       "cade-moreno",
+      "dace-morrow",
       "dax",
       "dj-vanta",
+      "edda-marsh",
       "elara",
       "elias",
       "greenhouse-receiver",
       "halcyon-12",
       "halden-reyes",
       "high-quay-receiver",
+      "ilse-brandt",
       "ines-calder",
       "iona",
       "iona-vale",
       "iris",
+      "jonah-pell",
       "jonah-pike",
       "juno-vex",
       "kei-navarro",
@@ -75618,6 +75668,7 @@
       "robed-5",
       "robed-6",
       "rook",
+      "ruth-amadi",
       "sable-quon",
       "sable-volt",
       "sela-ioannou",
@@ -75625,6 +75676,7 @@
       "sol",
       "street-cat",
       "tally-3",
+      "tamsin-rhee",
       "tavi-rourke",
       "tea-associate-1",
       "tea-associate-2",
@@ -79714,7 +79766,7 @@
       "spawn"
     ]
   },
-  "revision": "b2f735d112a684f4",
+  "revision": "c4851576de30d169",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -93062,25 +93114,25 @@
     },
     {
       "source": "void-runner/cargo-manifests.js",
-      "line": 61,
+      "line": 67,
       "text": "/* The record as plain text (an evidence item's page, and the conversation window). */",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/cargo-manifests.js",
-      "line": 85,
+      "line": 91,
       "text": "if(T.hold)choices.push({label:'YOUR HOLD',run:()=>root.talkChoice([{who:T.name,text:hold(),silent:true}],[{label:'BACK TO THE LIST',run:()=>open(terminal)},{label:'LOG OFF',leave:true,run:back}],'CARGO MANIFESTS',{menu:true,cancel:back})});",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/cargo-manifests.js",
-      "line": 87,
+      "line": 93,
       "text": "return root.talkChoice([{who:T.name,text:list.length?'Consignments on file: '+list.length+'. Select one to read it.':'No consignments on file.',silent:true}],choices,'CARGO MANIFESTS',{menu:true,cancel:back,...(wanted.length&&mission?{guideMission:mission,guideOnly:wanted}:{})});}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/cargo-manifests.js",
-      "line": 90,
+      "line": 96,
       "text": "return root.talkChoice([{who:T.name,text:text(e.record),silent:true}],choices,'CARGO MANIFESTS',{menu:true,cancel:back,...(can?{guideMission:MT.mission(terminal),guideOnly:[0]}:{})});}",
       "kind": "source-reference"
     },
@@ -95113,6 +95165,276 @@
       "kind": "source-reference"
     },
     {
+      "source": "void-runner/faith-missions.js",
+      "line": 11,
+      "text": "const say=who=>t=>({who,text:t});",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/faith-missions.js",
+      "line": 12,
+      "text": "const SYN=say('high-quay-receiver'),VENN=say('greenhouse-receiver'),A=say('admin'),IRIS=say('iris'),FISH=say('milked-fish'),YOU=say('You');",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/faith-missions.js",
+      "line": 13,
+      "text": "const EDDA=say('edda-marsh'),JONAH=say('jonah-pell'),RUTH=say('ruth-amadi'),DACE=say('dace-morrow'),ILSE=say('ilse-brandt'),TAMSIN=say('tamsin-rhee'),OREN=say('oren-slate'),RHETT=say('rhett-garland'),WYNN=say('wynn-adaro');",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/faith-missions.js",
+      "line": 15,
+      "text": "const base={type:'main',ending:{npc:'',place:'',label:'',say:[]},choices:[]};",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/faith-missions.js",
+      "line": 16,
+      "text": "const talk=(id,npc,label,lines,more={})=>({id,kind:'talk',npc,place:'',item:'',label,early:[],say:lines,...more});",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/faith-missions.js",
+      "line": 38,
+      "text": "SYN('I am sending her last reported position to your navigation. Sweep the lane and find her. If she is there, bring me her flight recorder. It will say more than I can.'),",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/faith-missions.js",
+      "line": 54,
+      "text": "SYN('The recorder does not say who they were. Neither will I, until something does. The Order keeps a settlement in this system. Venn, at the greenhouse, will know who should be told about their carrier.'),",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/faith-missions.js",
+      "line": 76,
+      "text": "EDDA(\"She's the third. The Plain Dealer went quiet two months ago. The Aldersgate a month after. Every time, the harbour sheet at Crosspoint says the cargo arrived.\"),",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/faith-missions.js",
+      "line": 107,
+      "text": "description:'Greywater Forwarding booked the lost ships of both faiths. Crosspoint Station keeps every manifest that crosses the Stale System. Read what its records say, and ask the people who work its exchange.',",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/faith-missions.js",
+      "line": 108,
+      "text": "start:after(ID.m18,'high-quay-receiver','SYN-7 // HIGH QUAY RECEIVING','Crosspoint Station is on your chart. Read what its records say about Greywater Forwarding, and speak with the people who work the exchange. I will pay 900 for what you find.'),",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/faith-missions.js",
+      "line": 149,
+      "text": "doc('price-hq','Price board — High Quay Skyport','HIGH QUAY SKYPORT · CARGO DESK\\nGrain is marked SHORT and is selling for well over its usual price.\\nThe desk says supply from Garro has failed three times running.',{category:'financial',source:HQ,where:'High Quay Skyport'}),",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/faith-missions.js",
+      "line": 160,
+      "text": "WYNN(\"The Skyport desk says there's a shortage. Rhett Garland sells Order grain two doors from here and he says he can't get any. Somebody should ask how both can be true.\")]),",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/faith-missions.js",
+      "line": 170,
+      "text": "JONAH(\"We were offered a contract too. Priority medical supply. Same people, Edda says. She wouldn't sign. I'm not sure she was right, and I'm not sure she was wrong.\")]),",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/faith-missions.js",
+      "line": 193,
+      "text": "doc('fish-trace','Fish\\'s trace — the clearing account','TRACE OF THE STORAGE REBATE AND GREYWATER\\'S FEES (Fish, Milked)\\n1. The money lands in a clearing house in the Corporate District, NeoChinatown.\\n2. From there it splits. One third goes to a holding company that exists on paper only.\\n3. One signatory of that holding company also signs for a parts supplier to Veyra Dynamics. Fish: \"That proves they share an accountant. It does not prove anything else.\"\\n4. Clearance TL-7741 is genuine. It was issued. Someone with access to the lane registry is selling real numbers. Who, the trace cannot say.',{category:'financial',source:'Fish, intel broker',where:'Milked, NeoChinatown'})],",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/faith-missions.js",
+      "line": 209,
+      "text": "{id:'iris-call',kind:'call',via:'comms',delay:6,label:'Receive Iris\\'s call on the V1.',say:[",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/faith-missions.js",
+      "line": 233,
+      "text": "{id:'admin-call',kind:'call',via:'comms',delay:4,label:'Receive Admin\\'s call on the V1.',say:[",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/faith-missions.js",
+      "line": 243,
+      "text": "{id:'report',kind:'report',npc:'admin',evidence:['relay-log','tap-memory'],via:'comms',label:'Send the traffic log and the memory core to Admin (V1 Mission Log: REPORT TO ADMIN).',say:[",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/faith-missions.js",
+      "line": 246,
+      "text": "A(\"Information is a currency. WarFlying participants just haven't figured out who's getting rich. Now you've got a list of four ships that says what it bought.\"),",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/faith-missions.js",
+      "line": 258,
+      "text": "description:'A High Quay freight broker has been handed a Greywater consignment for Haven\\'s Reach, and it is lighter than its manifest says. He has held it in your name. Look inside before anyone carries it anywhere.',",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/faith-missions.js",
+      "line": 289,
+      "text": "SYN('I will tell you plainly what I would do with it. I would take it to the council in Cantor, and there are members of that council who would use it to demand escorts, inspections and an end to trade with the Order. They would not be lying. They would be choosing which true things to say.'),",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/faith-missions.js",
+      "line": 293,
+      "text": "EDDA(\"They wouldn't mention the Wren. They wouldn't mention that our own shippers took Greywater's money. They'd say the Communion is hunting grain ships, and they'd be believed.\"),",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/faith-missions.js",
+      "line": 311,
+      "text": "SYN('Prices will come down. That is what you have done, in the plainest terms. Wynn Adaro asked me to say that the bread is the right size again.')]),",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/faith-missions.js",
+      "line": 328,
+      "text": "const NOTE=t=>({who:'',text:t,note:true});",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/faith-missions.js",
+      "line": 331,
+      "text": "{id:'returned',label:'Return the cores to Syn-7',standing:{communion:5},say:[SYN('Three of the twelve. With sanctuary seals intact. Halcyon-12 can fit three of the eleven who are waiting. I will let the clinic choose which three. I am glad it is not my decision.'),SYN('You could have been paid to carry these somewhere else. I am aware of it.')]},",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/faith-missions.js",
+      "line": 332,
+      "text": "{id:'warned',label:\"Take the case to Edda Marsh and show her what was meant for her settlement\",standing:{'natural-order':5},say:[EDDA(\"So that's what store six was for. Four days from now there'd have been a Communion crowd at my gate, and they'd have been right about what was in the shed.\"),EDDA(\"They're not ours and I'll not keep them a night. They go to the High Quay sanctuary under the settlement's own seal, with a letter saying how they came here. Let your Lumen-4 sign for them in daylight.\")]},",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/faith-missions.js",
+      "line": 333,
+      "text": "{id:'reported',label:'Report the shipment to Skyport customs',say:[NOTE('Customs impounds the case as evidence in an open inquiry. The cores are out of Greywater\\'s reach. They are also in a locker, and the clinic\\'s patients are still waiting.')]},",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/faith-missions.js",
+      "line": 334,
+      "text": "{id:'delivered',label:\"Complete the delivery to store 6 and collect Greywater's 700\",credits:700,say:[NOTE(\"You leave the case in store 6 at Haven's Reach. The fee clears within the hour. Whatever was planned for four days from now is still planned.\")]}]},",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/faith-missions.js",
+      "line": 336,
+      "text": "{id:'both',label:'Give the complete file to Syn-7 and Edda Marsh together',standing:{communion:5,'natural-order':5},say:[SYN('The same pages, to both of us, at the same table. Neither council will be able to claim it saw something the other did not.'),EDDA(\"It won't make them trust each other. It might make them distrust the same people for once. I'll take that.\")]},",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/faith-missions.js",
+      "line": 337,
+      "text": "{id:'communion',label:'Give the complete file to Syn-7, for the Communion',standing:{communion:10},say:[SYN('Then it goes to Cantor under my name. I will argue for the whole of it to be read, not the convenient half. I do not promise to win that argument.')]},",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/faith-missions.js",
+      "line": 338,
+      "text": "{id:'order',label:'Give the complete file to Edda Marsh, for the Natural Order',standing:{'natural-order':10},say:[EDDA(\"Then I'll carry it to Garro myself. All of it, the parts that shame us included. If they only want the half that blames Cantor, they'll have to take it out of my hands.\")]},",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/faith-missions.js",
+      "line": 339,
+      "text": "{id:'fish',label:'Sell the file to Fish and let her decide who can afford the truth',credits:600,say:[FISH(\"I'll hold it. I'll sell pieces to people who can do something with them, and I'll tell you who bought. Both of your friends will hear about it eventually. From someone else, and later.\")]},",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/faith-missions.js",
+      "line": 340,
+      "text": "{id:'admin',label:'Give it to Admin for safekeeping, and tell neither faith yet',standing:{admin:5},say:[A(\"I'll lock it up. Nobody gets blamed for anything this week, which is the upside. Fourteen families and a clinic full of patients keep waiting, which is the cost. Your call. You made it.\")]}]}};",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/faith-missions.js",
+      "line": 346,
+      "text": "communion:[SYN('The council in Cantor has read the file. It voted for escorts and against an embargo, by a margin I would describe as narrow.'),SYN('Edda Marsh has written to me to say that Garro heard of it from our announcement. She was not pleased. She wrote anyway.')],",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/faith-places.js",
+      "line": 12,
+      "text": "/* id, name, role, model, scene, x, z, the way they face, faction, and what they say when no mission needs them. */",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/faith-places.js",
+      "line": 32,
+      "text": "signs:[{id:'hr-gate',position:[0,4.2,-30],text:\"HAVEN'S REACH\",color:'#e6c37a'},{id:'hr-exchange-sign',position:[19,3.4,16.6],text:'PRODUCE EXCHANGE',color:'#e6c37a'},{id:'hr-meeting-sign',position:[MEETING.x+MEETING.w/2+.08,3.6,MEETING.z],text:'MEETING HOUSE',color:'#e6c37a',yaw:-Math.PI/2}]};}",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/faith-places.js",
+      "line": 34,
+      "text": "const NOTICES={'meeting':{title:'MEETING HOUSE',text:'One room. Benches in a square, facing each other, and a table with a water jug. A shelf by the door holds a row of handhelds and two wrist units, left there by whoever is inside.\\nNobody is leading anything. Four people sit without speaking. A child is asleep across two chairs.\\nA card pinned to the frame reads: \"Sit as long as you need. Speak if you must. Nothing in this room is listening.\"'},",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/faith-places.js",
+      "line": 42,
+      "text": "signs:[{id:'xp-exchange-sign',text:'EXCHANGE FLOOR',position:[-3,2.7,56.8],color:'#d9b776'},{id:'xp-records-sign',text:'STATION RECORDS',position:[7.6,2.7,57.2],color:'#d9b776'}]};",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/faith-places.js",
+      "line": 45,
+      "text": "function givers(){return Object.fromEntries(PEOPLE.map(p=>[p.id,{name:p.name,say:p.name,where:p.role+(p.scene===HR?\" at Haven's Reach, north of Low Quay.\":' on Crosspoint Station.'),model:p.model,layout:p.id,targets:[{action:p.action}],",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/faith-places.js",
+      "line": 112,
+      "text": "function desk(market,note){const s=st(),now=Date.now(),b=T.board(market,now,s),M=T.MARKETS[market],menu=(text,choices)=>{try{if(root.document.pointerLockElement)root.document.exitPointerLock();}catch{}root.talkChoice([{who:M.name,text,silent:true}],choices,'EXCHANGE',{menu:true,cancel:back});};",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/faith-places.js",
+      "line": 127,
+      "text": "talk('',[{who:n.title,text:n.text||evidenceText(n.evidence),unvoiced:true,silent:true}],()=>{hook('seen-'+item.notice);resume();},'BACK','');});",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/faith-places.js",
+      "line": 128,
+      "text": "for(const p of PEOPLE)VoidInteractions.register(p.action,({resume})=>talk('',[{who:p.name,text:p.line,unvoiced:true}],resume,'BACK',p.role));",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/faith-places.js",
+      "line": 131,
+      "text": "const FM=root.VoidFaithMissions,nameOf=who=>{if(!who)return '';const p=PEOPLE.find(x=>x.id===who);if(p)return p.name;try{const g=root.VoidLiveContent.env.givers.find(x=>x.id===who);if(g)return g.say||g.name;}catch{}return who;};",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/faith-places.js",
+      "line": 132,
+      "text": "const shown=lines=>lines.map(l=>({who:nameOf(l.who),text:l.text,unvoiced:true,silent:!!l.note}));",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/faith-places.js",
+      "line": 133,
+      "text": "const quiet=()=>{try{return walkingNow()&&!(typeof speech!=='undefined'&&speech)&&!root.VoidLiveContent?.nearBlocked?.();}catch{return false;}};",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/faith-places.js",
+      "line": 141,
+      "text": "root.talkChoice([{who:D.title,text:D.prompt,silent:true}],[...D.options.map(o=>({label:o.label+(o.credits?' (+'+o.credits+' credits)':''),run:()=>{const r=FM.decide(s,id,o.id);keep();talk('',shown(o.say),()=>{hook(id);keep();back();},'CONTINUE','');if(!r.ok)console.warn('[decision]',r.reason);}})),{label:'NOT YET',leave:true,run:back}],'DECISION',{menu:true,cancel:back});}",
+      "kind": "source-reference"
+    },
+    {
       "source": "void-runner/footsteps.js",
       "line": 3,
       "text": "- Who: every figure the scene is moving (crowd figures, named residents, other players). Nothing is asked of the multiplayer server: a figure's speed is",
@@ -96830,43 +97152,43 @@
     },
     {
       "source": "void-runner/main-story.js",
-      "line": 491,
+      "line": 492,
       "text": "const SUPERSEDED={'m002-eyes-on-the-street/enter-null':[['Your V1 has a camera. Press L to open your device, then select the Camera app.','Point it at the target. Your device should identify them automatically.','Left click will take a picture','Once you\\'ve taken the photograph, open Messages, select my conversation, attach the photograph, and send it to me.','Nothing complicated. Just keep your eyes open.']],",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/main-story.js",
-      "line": 493,
+      "line": 494,
       "text": "const textsOf=say=>(say||[]).map(l=>l&&l.text);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/main-story.js",
-      "line": 517,
+      "line": 518,
       "text": "'cockpit-nav':{text:'Navigation is on your V1. Open the Map app, select Meridian Station, then fly into its marker.',line:IRIS_NEW.nav},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/main-story.js",
-      "line": 518,
+      "line": 519,
       "text": "'set-course':{text:'Line her up on the marker and hold her steady. The jump starts by itself.',line:IRIS_NEW.course,label:'Take off from NeoChinatown. On the V1 Map, select the Erebus arrival point and fly into its marker.'},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/main-story.js",
-      "line": 528,
+      "line": 529,
       "text": "for(const l of step.say||[])if(old.text&&l.who==='iris'&&l.text===old.text){l.text=old.line;changes++;}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/main-story.js",
-      "line": 537,
+      "line": 538,
       "text": "const now=textsOf(o.say);if(!old.some(v=>v.length===now.length&&v.every((t,i)=>t===now[i])))continue;",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/main-story.js",
-      "line": 539,
+      "line": 540,
       "text": "if(!so)continue;o.say=JSON.parse(JSON.stringify(so.say));changed++;",
       "kind": "source-reference"
     },
@@ -98654,319 +98976,319 @@
     },
     {
       "source": "void-runner/mission-givers.js",
-      "line": 19,
+      "line": 21,
       "text": "...Object.fromEntries((highQuay?.residents||[]).map(p=>[p.id,{name:p.name,group:D,say:p.name,where:p.role+' in High Quay.',model:p.model,layout:p.id,targets:[{action:'hq-resident',character:p.id}],enter:{location:'low-quay',walk:highQuay.city,spawn:[p.x,1.68,p.z-2]},players:true,draft:true}])),",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-givers.js",
-      "line": 20,
+      "line": 22,
       "text": "admin:{name:'Admin',group:D,say:'Admin',where:'The Darknet District, at the store counter (neochinatown.js: SPEAK WITH ADMIN).',targets:[{action:'admin'}],layout:'admin',enter:AREA.district,players:true,draft:true,",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-givers.js",
-      "line": 22,
+      "line": 24,
       "text": "dax:{name:'Dax',group:D,say:'dax',where:'The Darknet District, on her current route.',targets:[{action:'district-dax',character:'dax'}],layout:'district-dax',enter:AREA.district,players:true,draft:true},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-givers.js",
-      "line": 23,
+      "line": 25,
       "text": "iris:{name:'Iris',group:D,say:'Iris',where:'The Darknet District, at the store counter beside Admin (neochinatown.js: SPEAK WITH IRIS).',targets:[{action:'district-iris'}],layout:'district-iris',enter:AREA.district,players:true,draft:true,",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-givers.js",
-      "line": 25,
+      "line": 27,
       "text": "bartender:{name:'District bartender',group:D,say:'Bartender',where:'The Darknet District bar and oxygen lounge (neochinatown.js: TALK TO THE BARTENDER). The figure behind the bar is Nyx (district-people.js).',targets:[{action:'district-bar'}],layout:'district-bar',enter:AREA.district,players:true,draft:true},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-givers.js",
-      "line": 26,
+      "line": 28,
       "text": "'nyx-district':{name:'Nyx',group:D,say:'Bartender',where:'Behind the District bar (district-people.js). The same TALK TO THE BARTENDER prompt as the District bartender in the voice list.',targets:[{action:'district-bar'}],layout:'district-bar',enter:AREA.district,players:true,draft:true},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-givers.js",
-      "line": 27,
+      "line": 29,
       "text": "nia:{name:'Nia',group:E,say:'nia',where:'Server and host at Plug & Play in Low Quay. Find Nia at the entrance.',targets:[{action:'plugplay-nia',character:'nia'}],layout:'plugplay-nia',enter:{location:'low-quay',walk:'planet-low-quay',spawn:[19.85,1.68,371.5]},players:true,draft:true},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-givers.js",
-      "line": 28,
+      "line": 30,
       "text": "attendant:{name:'Arcade attendant',group:D,say:'Arcade attendant',where:'The Darknet District VR booths. Today the ACCESS VR EXPERIENCES prompt opens the VR menu (vr-core.js); the attendant only speaks if that menu is missing (prologue-integration.js).',targets:[],players:false,draft:false,",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-givers.js",
-      "line": 29,
+      "line": 31,
       "text": "why:'The VR prompt opens the VR menu, not a conversation (needs a code change to talk to the attendant).'},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-givers.js",
-      "line": 30,
+      "line": 32,
       "text": "'landing-terminal':{name:'Landing terminal',group:D,kind:'machine',say:'Landing terminal',where:'The Landing Terminal on the street by Pad 01, The Port (neochinatown.js: terminal).',targets:[{action:'terminal'}],layout:'terminal',enter:AREA.street('port'),players:true,draft:true,",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-givers.js",
-      "line": 32,
+      "line": 34,
       "text": "'milked-eva':{name:'Eva',group:D,say:'milked-eva',where:'Milked reception, Far South (milked-integration.js: Eva). Main Street south through the South Gate.',targets:[{action:'milked-eva'}],layout:'milked-eva',enter:AREA.milked,players:true,draft:true,",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-givers.js",
-      "line": 34,
+      "line": 36,
       "text": "'milked-fish':{name:'Fish',group:D,say:'milked-fish',where:'Milked, Far South (milked-integration.js: Fish).',targets:[{action:'milked-fish'}],layout:'milked-fish',enter:AREA.milked,players:true,draft:true,note:'Draft play starts on Far South’s street; walk into Milked. Provisional voice.'},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-givers.js",
-      "line": 35,
+      "line": 37,
       "text": "'zen-zephyr':{name:'Zen Zephyr',group:D,say:'zen-zephyr',where:'Zen Zephyr’s Temple, past the East Gate (temple.js: SPEAK WITH ZEN ZEPHYR).',targets:[{action:'temple-monk'}],enter:AREA.temple,players:true,draft:true,",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-givers.js",
-      "line": 39,
+      "line": 41,
       "text": "'v1-translator':{name:'V1 translation',group:D,kind:'device',say:'v1-translator',where:'The player\\u2019s V1 device: translates what is said in another language, in the speaker\\u2019s own voice.',targets:[],players:false,draft:false,",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-givers.js",
-      "line": 42,
+      "line": 44,
       "text": "'juno-vex':{name:'Juno Vex',group:D,say:'Juno Vex',where:'NULL, at the bar talking with Halden Reyes, checking her device (ncz-nightclub.js).',targets:[],photo:true,place:'null',players:false,draft:false,",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-givers.js",
-      "line": 45,
+      "line": 47,
       "text": "'halden-reyes':{name:'Halden Reyes',group:D,say:'Halden Reyes',where:'NULL, at the bar talking with Juno Vex (ncz-nightclub.js).',targets:[],photo:true,place:'null',players:false,draft:false,",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-givers.js",
-      "line": 49,
+      "line": 51,
       "text": "'tea-associate-1':{name:'Associate 1',group:D,say:'Associate 1',where:'The underground tea house (under-tea-room), placed by Mission 004 (mission cast).',targets:[],photo:true,place:'under-tea-room',players:false,draft:false,why:'No TALK prompt: overheard in Mission 004.'},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-givers.js",
-      "line": 50,
+      "line": 52,
       "text": "'tea-associate-2':{name:'Associate 2',group:D,say:'Associate 2',where:'The underground tea house (under-tea-room), placed by Mission 004 (mission cast).',targets:[],photo:true,place:'under-tea-room',players:false,draft:false,why:'No TALK prompt: overheard in Mission 004.'},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-givers.js",
-      "line": 51,
+      "line": 53,
       "text": "'blackrock-associate':{name:'Blackrock associate',group:D,say:'Blackrock associate',where:'The underground fight pit (under-fight-pit), then Far South, placed by Mission 007 (mission cast).',targets:[],photo:true,place:'under-fight-pit',players:false,draft:false,why:'No TALK prompt: watched, photographed and followed in Mission 007.'},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-givers.js",
-      "line": 52,
+      "line": 54,
       "text": "'blackrock-entrance':{name:'Commercial back entrance',group:D,kind:'thing',say:'Commercial back entrance',where:'No. 166, Main Street (Far South): the back entrance the Blackrock associate goes into (Mission 007; a marker the V1 camera identifies).',targets:[],photo:true,place:'far-south',players:false,draft:false,why:'A doorway, not a person: something to photograph.'},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-givers.js",
-      "line": 54,
+      "line": 56,
       "text": "'robed-1':{name:'Blackrock Member 1',group:D,say:'robed-1',where:'The Blackrock Cult Room (cult-room.js): robed figure 1, seen only through the hacked camera feed (Mission 010). Voice: Blackrock Member 1 (Jacob L.), chosen by the owner 20 Nov 2026.',targets:[],players:false,draft:false,why:'Seen only on a camera feed: no TALK prompt.'},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-givers.js",
-      "line": 55,
+      "line": 57,
       "text": "'robed-2':{name:'Blackrock Member 2',group:D,say:'robed-2',where:'The Blackrock Cult Room (cult-room.js): robed figure 2, seen only through the hacked camera feed (Mission 010). Voice: Blackrock Member 2 (Edward Sterling), chosen by the owner 20 Nov 2026.',targets:[],players:false,draft:false,why:'Seen only on a camera feed: no TALK prompt.'},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-givers.js",
-      "line": 56,
+      "line": 58,
       "text": "'robed-3':{name:'Blackrock Member 3',group:D,say:'robed-3',where:'The Blackrock Cult Room (cult-room.js): robed figure 3, seen only through the hacked camera feed (Mission 010). Voice: Blackrock Member 3 (Cole), chosen by the owner 20 Nov 2026.',targets:[],players:false,draft:false,why:'Seen only on a camera feed: no TALK prompt.'},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-givers.js",
-      "line": 57,
+      "line": 59,
       "text": "'robed-4':{name:'Blackrock Member 4',group:D,say:'robed-4',where:'The Blackrock Cult Room (cult-room.js): robed figure 4, seen only through the hacked camera feed (Mission 010). Voice: Blackrock Member 4 (Alex), chosen by the owner 20 Nov 2026.',targets:[],players:false,draft:false,why:'Seen only on a camera feed: no TALK prompt.'},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-givers.js",
-      "line": 58,
+      "line": 60,
       "text": "'robed-5':{name:'Blackrock Member 5',group:D,say:'robed-5',where:'The Blackrock Cult Room (cult-room.js): robed figure 5, seen only through the hacked camera feed (Mission 010). Voice: Blackrock Member 5 (Dean), chosen by the owner 20 Nov 2026.',targets:[],players:false,draft:false,why:'Seen only on a camera feed: no TALK prompt.'},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-givers.js",
-      "line": 59,
+      "line": 61,
       "text": "'robed-6':{name:'Blackrock Member 6',group:D,say:'robed-6',where:'The Blackrock Cult Room (cult-room.js): robed figure 6, seen only through the hacked camera feed (Mission 010). Voice: Blackrock Member 6 (Gareth), chosen by the owner 20 Nov 2026.',targets:[],players:false,draft:false,why:'Seen only on a camera feed: no TALK prompt.'},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-givers.js",
-      "line": 62,
+      "line": 64,
       "text": "'street-cat':{name:'Street cat',group:D,say:'street-cat',where:'The Avenue (or wherever Developer Tools > NPCs places it), the north pavement by the LAUNDRY door (ncz-street-pair.js: PET THE CAT).',targets:[{action:'street-cat',character:'street-cat'}],layout:'street-cat',enter:AREA.street('avenue'),players:true,draft:true,",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-givers.js",
-      "line": 67,
+      "line": 69,
       "text": "'tea-host':{name:'Tea Room Host',group:D,say:'tea-host',where:'The Underground: the tea room, behind the tea station (or wherever Developer Tools > NPCs places him) (npc-made.js: TALK TO TEA ROOM HOST).',targets:[{action:'made-npc',character:'tea-host'}],layout:null,enter:AREA.street('underground'),players:true,draft:true,",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-givers.js",
-      "line": 70,
+      "line": 72,
       "text": "'greenhouse-receiver':{name:'Venn',group:E,say:'greenhouse-receiver',layout:'greenhouse-receiver',where:'Natural Order greenhouse, at the produce loading bay.',targets:[{action:'quay-story-receiver',character:'greenhouse-receiver'}],enter:freightEntry('farm'),players:true,draft:true},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-givers.js",
-      "line": 71,
+      "line": 73,
       "text": "'high-quay-receiver':{name:'Syn-7',group:E,say:'high-quay-receiver',layout:'high-quay-receiver',where:'Communion warehouse, High Quay freight terminal.',targets:[{action:'quay-story-receiver',character:'high-quay-receiver'}],enter:freightEntry('high'),players:true,draft:true},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-givers.js",
-      "line": 72,
+      "line": 74,
       "text": "'warehouse-receiver':{name:'Ivo Rusk',group:E,say:'warehouse-receiver',layout:'warehouse-receiver',where:'Warehouse 01, west Low Quay. Enter from the canal.',targets:[{action:'quay-receive'}],enter:lowQuay&&{location:lowQuay.ID,walk:'planet-'+lowQuay.ID,spawn:[lowQuay.receiver.x,1.68,lowQuay.receiver.z-1.6],yaw:0},players:true,draft:true},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-givers.js",
-      "line": 73,
+      "line": 75,
       "text": "rook:{name:'Rook',group:E,say:'rook',where:'Meridian Station, the Dead Channel bar (meridian-interior.js: TALK / ROOK).',targets:[{action:'talk',character:'rook'}],layout:'rook',enter:AREA.station('meridian'),players:false,draft:true,",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-givers.js",
-      "line": 74,
+      "line": 76,
       "text": "reach:'Not in the District. Since the missions were removed (17 Nov 2026) nothing gives a District player a ship, so nobody reaches Meridian until a mission grants a ship (GRANT SHIP). Talking to him otherwise runs his older freight conversation.'},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-givers.js",
-      "line": 75,
+      "line": 77,
       "text": "nyx:{name:'Nyx',group:E,say:'nyx',where:'Meridian Station, the Dead Channel bar (meridian-interior.js: TALK / NYX).',targets:[{action:'talk',character:'nyx'}],layout:'nyx',enter:AREA.station('meridian'),players:false,draft:true,",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-givers.js",
-      "line": 77,
+      "line": 79,
       "text": "mara:{name:'Mara',group:E,say:'mara',where:'Vesper, the Ward Freight workshop of the old opening (opening-data.js, station-layouts.js).',targets:[{action:'talk',character:'mara'},{action:'opening-mara'}],enter:AREA.station('vesper'),players:false,draft:true,",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-givers.js",
-      "line": 78,
+      "line": 80,
       "text": "reach:'Not in the District. Vesper is on a District campaign’s list of known places, so a player with a ship (once a mission grants one) can fly there; what she says there today is her old opening scene. Not checked with a draft mission in a browser.'},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-givers.js",
-      "line": 79,
+      "line": 81,
       "text": "elias:{name:'Elias Ward',group:E,kind:'recording',say:'elias',where:'Vesper: an archived recording (PLAY ARCHIVE), not a person.',targets:[],players:false,draft:false,why:'A recording cannot hand over a mission (needs a code change).'},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-givers.js",
-      "line": 80,
+      "line": 82,
       "text": "elara:{name:'Dr. Elara Voss',group:E,say:'Dr. Elara Voss',where:'The Vigil, Cantor System (station-layouts.js: TALK / DR. ELARA VOSS).',targets:[{action:'talk',character:'elara'}],layout:'elara',enter:AREA.station('vigil'),players:false,draft:true,",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-givers.js",
-      "line": 82,
+      "line": 84,
       "text": "marcus:{name:'Marcus Vale',group:E,say:'Marcus Vale',where:'Holdfast, Garro System (station-layouts.js: TALK / MARCUS VALE).',targets:[{action:'talk',character:'marcus'}],layout:'marcus',enter:AREA.station('holdfast'),players:false,draft:true,",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-givers.js",
-      "line": 84,
+      "line": 86,
       "text": "kess:{name:'Dr. Adrian Kess',group:E,say:'Dr. Adrian Kess',where:'The Nexus, the Communion homeworld (planets.js: TALK / DR. ADRIAN KESS).',targets:[{action:'homeworld-talk',character:'kess'}],layout:'kess',enter:AREA.station('nexus'),players:false,draft:true,",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-givers.js",
-      "line": 86,
+      "line": 88,
       "text": "mercer:{name:'Daniel Mercer',group:E,say:'Daniel Mercer',where:'The Natural Order homeworld, Garro (planets.js: TALK / DANIEL MERCER).',targets:[{action:'homeworld-talk',character:'mercer'}],layout:'mercer',enter:AREA.station('order-homeworld'),players:false,draft:true,",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-givers.js",
-      "line": 88,
+      "line": 90,
       "text": "iona:{name:'Iona Vale',group:E,say:'iona',where:'Rusthaven Port (station-layouts.js: TALK / IONA).',targets:[{action:'talk',character:'iona'}],layout:'iona',enter:AREA.station('rusthaven'),players:false,draft:true,",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-givers.js",
-      "line": 90,
+      "line": 92,
       "text": "sol:{name:'Dr. Sol',group:E,say:'sol',where:'Kepler, the clinic network’s station (station-layouts.js: TALK / DR. SOL).',targets:[{action:'talk',character:'sol'}],layout:'sol',enter:AREA.station('kepler'),players:false,draft:true,",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-givers.js",
-      "line": 110,
+      "line": 112,
       "text": "/* What a step can ask for. supported: the game can run it today (draft play and publish). The others are listed so the owner can plan them; they say \"needs a code change\". */",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-givers.js",
-      "line": 118,
+      "line": 120,
       "text": "{id:'enter',name:'Enter a place',supported:true,needs:'region',note:'Done while the player is inside the place (places.js; a player already inside when the step starts counts). Use “say it as a Comms call” for a call that arrives as they walk in.'},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-givers.js",
-      "line": 121,
+      "line": 123,
       "text": "{id:'send-photo',name:'Send a photo to someone',supported:true,needs:'recipient',note:'In Messages: the player opens the recipient’s conversation, ATTACH, picks the photo, SEND. Only a photo of the chosen person taken during this mission counts. “What is said” is the reply to the right photo; the second set of lines is the reply to any other photo (unlimited tries, no fail). Photos stay on the player’s computer; only what was checked when the photo was taken is used.'},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-givers.js",
-      "line": 124,
+      "line": 126,
       "text": "{id:'hear',name:'Hear what they say',supported:true,note:'The lines below are shown right after the talk step before it; the step is done when the player closes that conversation.'},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-givers.js",
-      "line": 131,
+      "line": 133,
       "text": "{id:'anim',name:'Someone plays an animation',supported:true,needs:'anim',note:'The person you choose does the animation (a shrug, a laugh, looking about …) where they stand, as soon as the step before is done and the conversation is closed; the mission then waits the seconds you set (0 to 30) and goes on to the next step. Only animations that person really has.'},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-givers.js",
-      "line": 140,
+      "line": 142,
       "text": "{id:'overhear',name:'Overhear a conversation (eavesdrop)',supported:true,needs:'observe',note:'While the player stays within the distance (and not too close) the lines play as overheard subtitles, one by one. Walking away pauses it; too close: “they noticed you”, it starts again once the player backs off. Done when the last line is heard. Unlimited tries.'},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-givers.js",
-      "line": 156,
+      "line": 158,
       "text": "{id:'wait',name:'Wait (a number of seconds)',supported:true,needs:'seconds',note:'The mission waits the seconds you set (1 to 600), then goes on to the next step. Optionally only while the player stays within a distance of someone. The clock stops in the pause menu, conversations and the KeyMap, and carries on after a reload.'}];",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-givers.js",
-      "line": 181,
+      "line": 183,
       "text": "{id:'near',name:'When walked near',note:'The mission starts when the player comes within this many feet of the person chosen (4 to 98 ft; 16 ft if not set), without talking to them. Measured from where their TALK prompt is, so it follows people who move (Reverie and Lace). Checked four times a second while the player walks: never in a conversation, a cutscene, the character creator, the pod or the KeyMap. Once only; the missions before it in the tree must be done.'},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-givers.js",
-      "line": 182,
+      "line": 184,
       "text": "{id:'game-time',name:'After in-game time',note:'N in-game hours / minutes after a mission is completed. The in-game clock runs 12 in-game minutes for every real minute of walking or flight with the game on screen (not menus, pause, conversations, a hidden tab or time offline): 6 in-game hours is about 30 minutes of play. Kept in the save, so it carries on after a reload or on another computer (game-clock.js).'}];",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-givers.js",
-      "line": 214,
+      "line": 216,
       "text": "out.push({id,name,say:/^[a-zA-Z][\\w-]{0,63}$/.test(e.say||'')?e.say:id,kind:e.kind||'person',group:e.group,groupText:e.group===D?'in the current District game':'earlier character (not in the District today)',where:e.where,targets:e.targets,layout:e.layout||null,enter:e.enter||null,",
       "kind": "source-reference"
     },
@@ -101384,43 +101706,43 @@
     },
     {
       "source": "void-runner/quay-freight-road.js",
-      "line": 319,
+      "line": 320,
       "text": "root.talkChoice([{who:contact?jobs.contacts[contact].name:item.worker?'Vanta Rose':'Freight terminal',text:message,silent:true}],choices,'QUAY FREIGHT',{menu:true,cancel:resume});",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/quay-freight-road.js",
-      "line": 327,
+      "line": 328,
       "text": "if(p)talk('',[{who:p.name,text:p.line,unvoiced:true}],resume,'BACK',p.role);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/quay-freight-road.js",
-      "line": 337,
+      "line": 338,
       "text": "talk('',[{who:'Fishing',text:result}],resume,'RETURN TO THE BANK');",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/quay-freight-road.js",
-      "line": 369,
+      "line": 370,
       "text": "if(walkingLocation?.id===to.to){if(announceOnPlatform)root.VoidRailPA?.say('arrival',to.next,{x:to.spawn[0]+1,y:2.8,z:to.spawn[2]});}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/quay-freight-road.js",
-      "line": 377,
+      "line": 378,
       "text": "if(start===null){start=performance.now();journey=leg;graphics.railNext?.(leg.next);root.VoidRailPA?.say('departure',leg.next,speaker);}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/quay-freight-road.js",
-      "line": 382,
+      "line": 383,
       "text": "if(now==='approaching'&&!approaching){approaching=true;root.VoidRailPA?.say('approach',leg.next,speaker);}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/quay-freight-road.js",
-      "line": 387,
+      "line": 388,
       "text": "if(!arrived){arrived=true;root.VoidRailPA?.say('arrival',leg.next,speaker);}",
       "kind": "source-reference"
     },
@@ -101998,6 +102320,60 @@
       "source": "void-runner/ship-loadout.js",
       "line": 66,
       "text": "if(root.VoidV1?.notify?.({app:'loadout',key:'loadout-app',text:'Ship Loadout app installed: your ship, its slots and missiles'})!==false){f.loadoutAppSeen=true;persist();}},1000);",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/ship-scan-game.js",
+      "line": 15,
+      "text": "const say=t=>{try{announce(t);}catch{}},beep=(f,d)=>{try{root.VoidAudio?.tone?.(f,d,'sine',.04);}catch{}};",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/ship-scan-game.js",
+      "line": 34,
+      "text": "function finishSweep(){const sw=sweeping;sweeping=null;cooldownUntil=clock+T.cooldown;if(!at){say((sw.mode==='passive'?'LISTEN':'SWEEP')+' · no contacts.');return {mode:sw.mode,detected:[],resolved:[]};}",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/ship-scan-game.js",
+      "line": 36,
+      "text": "say(names.length?'RESOLVED · '+names.join(' · ')+(r.detected.length?' · '+r.detected.length+' new contact'+(r.detected.length>1?'s':''):''):r.detected.length?word+' · '+r.detected.length+' new contact'+(r.detected.length>1?'s':''):word+' · nothing new in range.');",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/ship-scan-game.js",
+      "line": 39,
+      "text": "function sweep(instant){const f=fl();if(md()!=='play'||!f)return false;if(sweeping)return false;if(f.route&&!['align','encounter'].includes(f.route.phase)){say('Sensors cannot sweep while the drive is spooled.');return false;}",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/ship-scan-game.js",
+      "line": 40,
+      "text": "if(!instant&&clock<cooldownUntil){say('Sensors recharging · '+Math.ceil(cooldownUntil-clock)+' s');return false;}",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/ship-scan-game.js",
+      "line": 43,
+      "text": "beep(passive?440:760,.12);if(instant)return finishSweep();say(passive?'LISTENING · passive sensors only.':'SWEEP · radar pulse out.');return true;}",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/ship-scan-game.js",
+      "line": 47,
+      "text": "if(!r.ok){if(r.reason==='full')say('HOLD FULL · the pod stays where it is.');return r;}",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/ship-scan-game.js",
+      "line": 50,
+      "text": "say(r.cargo?'RECOVERED · '+(good?good.name:r.cargo.id)+' ×'+r.cargo.units+' · hold '+(S.Trade.used(s)+ctx3().extra)+'/'+ctx3().capacity:'DONE · '+c.action.label);beep(1480,.12);try{hud();}catch{}lastHtml='';return r;}",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/ship-scan.js",
+      "line": 54,
+      "text": "/* The Graveyard's loose pieces. The debris lines are scenery (PROPOSED wording, for the owner's review); a pod's line names what the tag says is in it. */",
       "kind": "source-reference"
     },
     {
@@ -102602,19 +102978,19 @@
     },
     {
       "source": "void-runner/unified-controls.js",
-      "line": 68,
+      "line": 69,
       "text": "const conversation=policy.name==='conversation'&&(policy.movement||policy.camera);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/unified-controls.js",
-      "line": 69,
+      "line": 70,
       "text": "if(!conversation&&policy.shortcuts!=='game'&&!(mode==='menu'&&VoidMenu.returnTo&&policy.name!=='background')){previousButtons=raw;previousAxes=[lx,ly,rx,ry];return;}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/unified-controls.js",
-      "line": 75,
+      "line": 76,
       "text": "if(conversation){previousButtons=raw;previousAxes=axes;return;}",
       "kind": "source-reference"
     },
@@ -103943,7 +104319,7 @@
     "void-runner/asset-url.js": "d7bee2484227ec701ff950a8acf2bead1477af9108061a629993e5fc6ececdf6",
     "void-runner/avatar-preview.js": "49fc0fd31a95e4d8a78968688a50a299381779839aadbc9aabe3f253a48db052",
     "void-runner/babylon-integration.js": "3d65316a81b8d169d7fffa80fceea2620a2562c6cb726897596836bb2bc58a48",
-    "void-runner/babylon-renderer.js": "cf2013e4de26218c573e2a7cbc17c6ce7707e3e3a63fce500b9e1b0be891bd82",
+    "void-runner/babylon-renderer.js": "34e5491bf59bb42e8c42cfd90e1b690d1aed4f97594726cd137e60947b384041",
     "void-runner/balance-data.js": "5ed58ffd5b55659268fbff3235df196a2483a899014764b64a9752270b8363b2",
     "void-runner/balance.js": "5242a74a3d861c5b434054a5256c566edee636f8b12782e931c1ed661b8c5b3c",
     "void-runner/beginner-integration.js": "9e9ce55b2e058aa8700cfacb7ad9b6063a3db19c098b5bd05e06a56e8d69e58f",
@@ -103951,8 +104327,8 @@
     "void-runner/bootstrap.js": "07dc069a69623d8a082c2937ddcb75b7384905cec274bb00d18302be79af1c23",
     "void-runner/cache.js": "57b745387df92716ba37cb30cd2d04160e4c14a2054088372db7667ba37f2331",
     "void-runner/camera-feed.js": "8a4ea5acdf6d64790befdcb242b9397f88b04911b68bd5832b2638aba6b5f17e",
-    "void-runner/campaign.js": "e96cd74f0cacc832252e018771c49df37acb9845ab7422c2d9bbe4035bc6c19e",
-    "void-runner/cargo-manifests.js": "6af9a0b5b5788b3ce5870fc8ec041e24a56720d9d406812e99d5aa3245a0314d",
+    "void-runner/campaign.js": "4f9d8c6c3121b190261fe1f7d74c375df85667eceda181f97c3e5f87096e96ed",
+    "void-runner/cargo-manifests.js": "b8e794736ea0d11108984ed5f0fc64ce56d99966cc29cdf1175cd8fa81974d00",
     "void-runner/catalog-shop.js": "087902686b152ab175ffa584b3212ed33ce3d93f974bfec300e649df71e9a602",
     "void-runner/chance-crossing.js": "9537b3ac79687f7ae96d5a8520ac431fe0ba2c401cb25010763eadb6733bc19b",
     "void-runner/chance-encounter-editor.js": "b26a8b47bd5fb34920e5dd78c229f291739617f091a342d48883d47c31432848",
@@ -103973,7 +104349,7 @@
     "void-runner/cockpit-3d.js": "8c9051386e68dc866dd3e2f22bc1266611f41c00b311270a8e5e175001aad711",
     "void-runner/cockpit-math.js": "a63faf598eaf23722d22658ca22b5da5b16f0044437ac5277d34d42d1cbf0461",
     "void-runner/cockpit-overlay.js": "694bce4b45adb528d561cd0006cd9dc4d49e217a134f96bb1559bd56cc8e8bf9",
-    "void-runner/cockpit.js": "ff8afea21d0402e4b78ec8c4621b1ae41d1f6b545459f08b7bc75ecad576826f",
+    "void-runner/cockpit.js": "4632d80a348d8b7ffcfbff3de1598191d7534837b0b6eecdf0b7db5c683bd780",
     "void-runner/combat-effects.js": "23d02e9aa41175200267e38701d8c47a60c4728743706a8edbce80d55f275064",
     "void-runner/combat.js": "0fb439176e627abb9038560f9b9757f4bfddd3599a21b250437d3ccaef924aa3",
     "void-runner/comms.js": "cbef139730e1769ad261ab1273b20ea9fde19d619004027543ef8f2c9145ee15",
@@ -103996,7 +104372,7 @@
     "void-runner/corporate-security.js": "dab3f0b81984694d41bd7364a2f6ed2f3bd89eeff74b4ef9db493b037220c8e4",
     "void-runner/corporate.js": "44e87ff810126250fb5005ac91f0dd05c0c71ebba394e73b66baf8313492a319",
     "void-runner/crosswalks.js": "69acf44a540a6ba7314d68bf38fa74ad93482ca993629675eae3ca0d8a9a1d60",
-    "void-runner/crowd.js": "5a848b474e9c2d52d46805c176788d37eea4e6c275f5379dda4acd4bdc6ea3f4",
+    "void-runner/crowd.js": "bd881542f4274405a07d4a6a27158b8526278ef1047d0fc68de252a3cd69ca0f",
     "void-runner/cult-room-build.js": "0c214de2d365ced6fb53b49724e2f1e98cd629ab16b3a2981929399237f6efc4",
     "void-runner/cult-room-editor.js": "9b23ec2070f4f29563f029af14e960326abacd20403bf53842c86af8535be865",
     "void-runner/cult-room.js": "e4c485f0586d02c2aae26b5bfb4940f4e8abc434726aa42e9044734565431a1c",
@@ -104006,7 +104382,7 @@
     "void-runner/dax.js": "e1b61467f282c1f492fc97ed12e418c45e3af9bfaca26b634362820917447bbf",
     "void-runner/derelict-station.js": "fef89722c796bc18545313d6b37ba76c69ee0abac739fcee15c6da11756b9539",
     "void-runner/dev-studios.js": "d20cb566e6c14a03770e889c2dd908016d263491d75831cf34204c5f3bfc10b0",
-    "void-runner/dev-test.js": "4cc5755e554ba301e77ce4ca001cb3c513208dabff18fe4438da0f4a57e1cc4f",
+    "void-runner/dev-test.js": "6874d930869d99ba04f35d552b4c83b473afb60b2f44e457d6905be428fc03f4",
     "void-runner/dev-tools.js": "6aa061ebf336c790f1a868316325dee0a9b4c611f80d77dcfdaab9d47acec5a1",
     "void-runner/device-camera.js": "a53f1bc30589edb6a3539e42678c62a5a535b793cc895d01e93abfc21a87600f",
     "void-runner/device-gallery.js": "221abd30684d44a0f30ec913c48f3b87a90bfeef9674536bd95f6107a8649764",
@@ -104044,11 +104420,13 @@
     "void-runner/faction-battles.js": "a5eb4863fb899e5cffa3c20a451cb342588026b45c400ade1bcacdf955aa4add",
     "void-runner/faction-scenes.js": "063ebe8664b5255b4d8e6756c8d1b94adfe23c53b95794fa9eafd8f68e2ba4f3",
     "void-runner/factions.js": "f7328ffb89f28c2579613d502da7c7572491f3b26d3f1511e1cd0781680c568e",
+    "void-runner/faith-missions.js": "16324ba9ceafb4aa75f6e240e15eef5196400f02cfd7260056e9730d9c0a42c0",
+    "void-runner/faith-places.js": "c8ca58274ae12e4bf477cb85af516d4b3ee229663d299c2d3c6d6b2d6ec6eb16",
     "void-runner/flight-battle.js": "469fb475652bbcbd0312797fb95449e06500953351b0f5d30bff605574e3eb80",
     "void-runner/flight-ctf.js": "c406b248657812dce47cc4c4400b7445b67cc35259f96723a121bab635b672a3",
     "void-runner/flight-fx.js": "a39f921f115b6e0ec2830ed4a4b4dd150428654b6d5022b4ecadcfcd56bd8b97",
     "void-runner/flight-hud.js": "cdfa9b93144510993829ea0c5844832efb420a5c4e53a90191cda8277ee4a045",
-    "void-runner/flight-nav.js": "68f258de0d49135815f943497c73dd7dfa4c2f2e6f9ce80f86d6fe1c5c4893d0",
+    "void-runner/flight-nav.js": "8cff417e988416838b1904902271b17c89df88ac38b4951dfbdea8154e7d4b1a",
     "void-runner/flight-physics.js": "b996699897bb5197930c37c4e397b701b0b1ee028f9b00d474137b7e4a40a40c",
     "void-runner/flight-presentation.js": "ff9c21c9710f994fb984224e2b67660401f27ee602541ff82c505fe11ceaaddb",
     "void-runner/flight-runtime-integration.js": "f2afb02e6cd1c98868de7276202ffe4f7ece0e54ba34e98ad5864abc442d44de",
@@ -104076,12 +104454,12 @@
     "void-runner/idle-life.js": "fa80647e619db7e65b5a01b743a2939dc8df248415869ab561ae77e0d6e99dbb",
     "void-runner/imported-speech.js": "13f9e5f78dbef0371420983160ba927960dbde76cd47ff95dda5e48f70bf4ebf",
     "void-runner/input-state.js": "f64f8788a0494ba27ab857be8ac7bcacc79ba9150f1f90eeb85c50848e108883",
-    "void-runner/input.js": "8ae0e2231d5729f0ad34fa9186f9242e998bd6f5322c147d1f7f18a607721f74",
+    "void-runner/input.js": "9f14549f23f9e6a6e8486f422a17c85363069d1feffea691ebd841fb7c2aaa36",
     "void-runner/iris-ambient-game.js": "0d5aebb7a85b51c498d93da76aff709e68b5c0bea0ff5e7ad85c24ede0d7b262",
     "void-runner/iris-ambient.js": "16511ad99d7048da56193dd1a1e9ebc7c50ab4004ca562e919e406cb60660982",
     "void-runner/item-catalog-editor.js": "93ac314724ad8abde7e8d4669e1ae3303ebd20f4de891b973dcefb5448acdd35",
     "void-runner/kestrel-model.js": "99b735c7ee25b73896fc227936e9842495bed3373e4425d4c07d6a3774d0936d",
-    "void-runner/keymap.js": "b23df7d5bc5f5fcfed2711e419889ef59efcddb075c91444e60b0d326c3fa602",
+    "void-runner/keymap.js": "f87de8badd70e2e993070e4e67436fb84537b03754443032bd4e160a8ef0d20f",
     "void-runner/kiko-bloom.js": "b2ab9bb1e82edb8fe5f49861761f9279528c806bcb738e750f185a07355e1571",
     "void-runner/leave-guard.js": "44fadf49fe5abb5ff4684240ea1432619c62e6053756c7130c119b64faae22ae",
     "void-runner/live-content.js": "999d5ec4ea67dad14305f4bed6e411c8482ae8b64768f7141aeed84ce372d9ca",
@@ -104092,10 +104470,10 @@
     "void-runner/low-quay-court.js": "68357a67df1c6fea36c0e5eaa028d4ba5bf1d223e30becf7e18e9a648c788e51",
     "void-runner/low-quay.js": "333a1607283620572f8cc67b5fc00f1d0666da13df64ac85736e74e5a2106b2a",
     "void-runner/lucky-cat.js": "ffd9366d9a813a05c928d66364ba72ec702d670313dd926ba5e45539b73d1b03",
-    "void-runner/main-story.js": "7c1baabfe88a70e88e61a87103aa8a9ef59c4fa94aa5d6380dd49ad60f55af14",
+    "void-runner/main-story.js": "09e7daa205e38cd68a484db1ff5b62fc05f603a71135a9aa4e04b7b2387361de",
     "void-runner/market-social.js": "7a6ff8ccecb3cf1cdc524ff2144ca311fe71642e913d310ef937fda5045d9d6d",
     "void-runner/menu-backdrop.js": "33b1d2c38a2c2f0efc1f2ce8d64d5135180f21ca38e19aa8cbea5b5b8f394e63",
-    "void-runner/menu.js": "89309b5d5e2e3505d65eea88d96f1803c52df5bea7bd2584e515c2a35c93e5e3",
+    "void-runner/menu.js": "4fa543e6928a50097a888fee4a45b66f22afae77fced35197af02325380ced55",
     "void-runner/meridian-art.js": "9fec809dfca49389ed93e2ae11f24f0529c2a704b2b6345d8ebec07d68530466",
     "void-runner/meridian-interior-kit.js": "8ba96cf08df03ca3ae29397f5f71cbb20f4402195c6686ff120320ec81d1f846",
     "void-runner/meridian-interior.js": "2aae090182099d3775c0adeea9c0407307a61f82d14d00e0f4edb7c0cc05407a",
@@ -104112,11 +104490,11 @@
     "void-runner/mission-content.js": "1769a5d063e7dcfa6d84ea996ee05dce403122512055ce44b040388d796c49af",
     "void-runner/mission-editor-guide.js": "9e04141f7f9c444414cbdc9846be4940344aca0d7ca2e236ba81a67cbe19d1cf",
     "void-runner/mission-editor.js": "71addaa6d54ca12c1e523339c1befc94442e131db9a1a87b1a73caf71e7eb79c",
-    "void-runner/mission-givers.js": "d9b27d5ef37889b45d96d7ade815b65be3869bb1e619ce4d823a68524e556b03",
+    "void-runner/mission-givers.js": "967b1e4be0f5088cbd99ace96ad635a1873d76582ad704956f86222f8209b6ba",
     "void-runner/mission-guide.js": "e8796dd8f5ab5e23f624379d2c1a8ddce948e9022469c0d4a4bdf8f5942d0fde",
     "void-runner/mission-log.js": "181b7b9b92f8c32888e31fb27b44f1614631843f2611f1b880463d33923650ac",
     "void-runner/mission-mechanics-editor.js": "84d6d1b884d4cef0ab49b9d4d9ef1e995cab5b2f59dc521555d21a8b0b5ee95a",
-    "void-runner/mission-mechanics-game.js": "d949d5b9bec2889ada1e7c5b58130221604a4e8a1e53cb8522f81754eb90287e",
+    "void-runner/mission-mechanics-game.js": "3f6a3cee47b4f55f551bce36cfbca191ea0e6b2652dab28b72abc874bab6966f",
     "void-runner/mission-mechanics.js": "2f05ed0a9a7aa8000d34b519c2c54340f6fd40e8c75a8af65ed1e1f65c61ed92",
     "void-runner/mission-trees.js": "e3b0b8a1d06ddfb56a80769a21b9934cebe8761e630265f013ab6215909e1c5b",
     "void-runner/model-registry.js": "e3753132b6d46a1f3db16124f7ed1b6844b441a76f27e11c568333ac7773eb41",
@@ -104192,7 +104570,7 @@
     "void-runner/pixel-neon.js": "6ee67f953375dfe1d461c5b3ba682ce3422d0c61aeedacd16e989f7a049532e9",
     "void-runner/places.js": "ad9958e5e8fe97995e4dc1c25599558ce9306b5b10f4b000ddeb16e34faa6d17",
     "void-runner/planet-landing.js": "08b61d516a676e1f9b7e04513d7417b1646d854c31b4ff164af81d38caf0dd5c",
-    "void-runner/planets.js": "98465ff2ac156094fbfe251e5f01b5fd757aa1769b77679e20d0be28373ebe1b",
+    "void-runner/planets.js": "6bd14fe9679704e2b6f6e419683ba30367ab1e9446a967f506a56152fe1b922e",
     "void-runner/pod-music.js": "133d8bbe8e94332eb6a51bbb73ea3c3a170ca7cd4aa18474e1607635c5e03a89",
     "void-runner/pod-player-ui.js": "b7550caffdba86c4e68b83a120e769e089b97038161da8dd740225e59c0d1ad9",
     "void-runner/pod-playlist.js": "551f33d389b5090865394f22b1607761e72e711cdc5625e822a60b96f0fb77c1",
@@ -104205,7 +104583,7 @@
     "void-runner/quay-coastal-rail.js": "fc353c285cdd73116de8e13bd59d109fe479494e18dec8b7464cdd8374f2f5d5",
     "void-runner/quay-freight-art.js": "03073f6e9b42cb1a22f580c4d0bf9c791c34ea855047544ee7eeb8389bb15517",
     "void-runner/quay-freight-jobs.js": "297019c35fc852a3ae72b05dcdf4251f584fca08c13c3db9878649223d79dd1c",
-    "void-runner/quay-freight-road.js": "45e33fda758a071d540a8cb1591efebf659f661348049ba976d3dae8fccfad70",
+    "void-runner/quay-freight-road.js": "fade2b0f6f2276d55d6ea1ee28478a91321b779f74148999c1103f8586eeae14",
     "void-runner/quay-highway-life.js": "ad23c7fab4feea8a7ed631e693c0ce0b90347279ef605315aa04286f8bebc302",
     "void-runner/quay-location-maps.js": "411b2f432debc5a9a59890c3a9cceb5819918311e73f878a97d9aab6f67aa821",
     "void-runner/quay-north-farms.js": "962d72e1d5cffbb26c6aa804dad184f0f1421698970f12a74f63a4fdc68cbbe9",
@@ -104223,18 +104601,20 @@
     "void-runner/road-taxi-rules.js": "98532d396bd554ee823666087a394473eb62b5f60aebc793336de1db6b6cd6fd",
     "void-runner/road-taxi-van.js": "0d484de1dd381dc188627395b2292ff33b87b1effd47336759d31064799eb1c3",
     "void-runner/road-taxi.js": "5e7b80fbf781337cb26e82ed5251f7315ac2dfd99a8b486451a555f871a34f12",
-    "void-runner/rook-cargo-gen.js": "b6358f40ce2edc114354779615409ac917dcdd989c57231399029a1f8fdaeea6",
+    "void-runner/rook-cargo-gen.js": "a2514420a7ba1ed8f07997d6e0df4a3d6897d6370d0f9219d21dd7e5db2d98e1",
     "void-runner/rook-cargo-jobs.js": "b6bc48c908815af061c0d32a1c29f981f8fbe9397ff2f5d4de74e10830b4ee5e",
     "void-runner/room-acoustics.js": "c792aeac5153a782f2c5f3106fe311ae08b4d99629c7a31405e1d65fd7cd5a72",
     "void-runner/sable-volt.js": "ed0187e351d8b83dad3d1e4f1180f36a7da7f8d3a68df2dc64aaedc8cfb0a121",
     "void-runner/sanctuary-ceremony.js": "1b6f411dfc022c1da62c945b367814687c63c66f2fa27ede252466e0759fb397",
     "void-runner/scenes.js": "76af5015c1e2b8cc78b92e53c44cdb3d09d6b63438c40e443bd5cc18ee68b8d3",
     "void-runner/sensor-integration.js": "dbc0c3f26ee4ba90c3999e407baa045396bda2859d58db48e62a011b17f0ba60",
-    "void-runner/sensors.js": "da2b6dc9c79cede5d52b7349e01b21ec11af02a2b8d614cd1a054c3873964f37",
+    "void-runner/sensors.js": "470ce71b73d4bbb923eaf757ed4ef800d541e3c48717d1db033e10dd0a67b0a7",
     "void-runner/shared-activities.js": "9e55cf50935747ccb18878eb8ee429c6a00e7b0b3f4266a919ba1f847631b33b",
     "void-runner/shared-rig.js": "ed6a486e5c700a37ce9c1ade441724795c0336d9d5815c0425cb9186023285a0",
     "void-runner/ship-audio.js": "4fefbb229bef2f0f94f53eea8dcec86a52da768962fd3e2288f25eb118489e98",
     "void-runner/ship-loadout.js": "105f0b474a6d5d286fde1b1e62a1684ab3e09231fc5b42cb3f94034f7f5a8653",
+    "void-runner/ship-scan-game.js": "06ab32736a8df524db9a795247328bc8f8556998c299f9e681719a9db6329e4d",
+    "void-runner/ship-scan.js": "3420c45b94bc964f0f3e52ca58dd5a3ec2c74891e0516289d287f92d21b4470b",
     "void-runner/ships.js": "33d74147ff088df45b50ef2b7e204f7a7cb7b68786913a159b843766d1062466",
     "void-runner/signals.js": "b285bf5cb059d0fc50916f78b9d9616a9aaefb77ecb64adfadd254220eff53de",
     "void-runner/simulation-effects.js": "f6aac1ce655f6f79e900da09e79938ecf7c162aa6d5c765187b294510793342a",
@@ -104247,8 +104627,8 @@
     "void-runner/start-conditions.js": "3861bcaa2d0a6e95d6d226752d5e0f826ee7f50e340fe1f9ea1acebdc1951add",
     "void-runner/station-activities.js": "06fbc8ae9530c5c612be8539f1af9bc29a314e39d7918eb6b670044da512141a",
     "void-runner/station-benches.js": "8d27fe051ee54ef3146b1c841e3aa92b9187938d01c2654faeff85e1a4e58578",
-    "void-runner/station-kit.js": "2e6f4ecbda59924b7d2eef74a176a528b873296ef88860f88e15eae05146de94",
-    "void-runner/station-layouts.js": "0509f9d16a9fe6cc4e69136607ba2946bf98f31a443d8a7b9a69287c4cd893cc",
+    "void-runner/station-kit.js": "04326a1cf45f927605ae6b78ec6364023e76ba8e3e962802ef89f3235c1a3947",
+    "void-runner/station-layouts.js": "58808e222db18cebd94a8fe1ad1727d046000a2a572c29c5ebefc4eca79cce07",
     "void-runner/story-content.js": "3f2846e89242894aa0123df0e39e7637cfd2868b73c6d89f885dbe4317b54b30",
     "void-runner/story-scenes.js": "6d215d42cbd39fc5ad0d351a111efa50e346fff1c31d92750494bf9b3ea3ca9a",
     "void-runner/story.js": "74501dca85057c374b5181b440f93059fd6658641624b10e3a159d11493fe272",
@@ -104261,13 +104641,14 @@
     "void-runner/temple-integration.js": "58c095ea14e634dad68919c3ab7ac570629711e448b4b772826a38ca4cf94b75",
     "void-runner/temple-wall.js": "655dec79bde6cfdf0e552264c8a52be198dc3f7c0a3bd62a8633fa2751f03f24",
     "void-runner/temple.js": "f6741486bce226c3915b8e59be3ff318af780175946dd8f9608fc50b1844bc9c",
+    "void-runner/trade-goods.js": "9ae4ed7b6472cc0b00a20029269d0ae6325cf05ed3078f3a72bebec570093394",
     "void-runner/trade-window.js": "fae1643ad8aeb97be1b29b74eb1fe2f8b630a0c475daf96829abc376a05908b5",
     "void-runner/traffic.js": "ee4edd26c32738fc603ec983f0de4e8de73f13fa5f144b9c4ac310bbacda800c",
     "void-runner/transition-veil.js": "bae85089d0eb7709fb5807a410285040bddd135d1c1067951398e3c3ce27f3d6",
     "void-runner/travel-visuals.js": "c9e1cda5ab6bdcd491a2d48fa299683ed7520ff31f2b67db7f5774979ef03ed9",
-    "void-runner/unified-controls.js": "c7265b9dc46a7cb0cc7daa7df532165a5fc60d8ac59dde620be1643696422223",
+    "void-runner/unified-controls.js": "98f8706f429e2b72d995cdaec690e6973fcced5f98c73cddfb32d8a3da2644cd",
     "void-runner/units.js": "d1f902e6b09495fc26e346855158055e00bb5199d9c1169d708ff6adb643ac13",
-    "void-runner/universe.js": "c76e781090dc810aa9822e108b4c7930f4e5142fe299a39455b25235088b47e3",
+    "void-runner/universe.js": "1e26b8dfaecb2c2f2d05220e5ac9f23ebf41da4c6d7b860f804e71e2f8d8652e",
     "void-runner/update-ready.js": "7ab741c803e0f656d0fd6cf2966dfa0d0f718d28bbbdd46fa8e4734d43261ee4",
     "void-runner/vantor.js": "6034b0513aac9856a8e8ad433a78f623ba8e4692c41c0104961c360bed907c0d",
     "void-runner/vehicle-lights.js": "26bb8df75ec62e9a3b49d1b7e19a0d07dd1ef238d480875f811126fa3e9b9762",
@@ -104296,8 +104677,8 @@
     "void-runner/warflying-sellers.js": "065b82bd70372d89d2d7f04e1568b7c3a9644d26f25531a72b996902cf04c9b1",
     "void-runner/warflying.js": "7add42c8589a85f55ed0e9437c3feab0b69c34be7a459da0414dc678e2e68b30",
     "void-runner/warp-visuals.js": "00eb73f40f17f05eeec284474011465ef0f33ff95d3e82f79cdddb10ec07b7e2",
-    "void-runner/warp.js": "126f7b6704b56d0fa405ae43f43898a49e1eacb38e55008f4a3cc2c382163726",
-    "void-runner/world-integration.js": "e69150156932a3401b2f69330c8e050b428962e4332c7ee5fb8875b793f167d5",
+    "void-runner/warp.js": "45290e1c5028272667e45151734d4852b8f50920e66f933955e20082818ad14b",
+    "void-runner/world-integration.js": "e342f1c9fd2beeaebf0f68a810be7bf096ceabb489d81843f0631de9f6e9ae24",
     "void-runner/world-map-editor.js": "b4d61870b545d0e6bb2f678142338e244a57a08539fb552943021c52e9f8e99f",
     "void-runner/world-markers.js": "be754bd9ac170d9be26a189f9084b468c6f8766e7e1b7f31606a51bea236df6b",
     "void-runner/world.js": "86dd29b28b77480366cdf5033496d3267d5a5da91aee02b2aa4c3f99a951f7f6",
@@ -104309,7 +104690,7 @@
     "tools/admin-inventory.cjs": "6ac2791d1520daa80c0932c7be6bad00687d76e38ef8b8015a95ed0d0a219a9e",
     "tools/audio/npc-voice-registry.json": "744d41508bddea4a9c5e1ef38cf16b6a148ad00653b6787fb50f985153694363",
     "void-runner/assets/audio/voice/manifest.json": "e1c8ffb4ce30e26115ba034152d54a22cf37ef389363afa8157e17876b3b4c32",
-    "void-runner/save-manifest.json": "6953c36176ee2289009fe748b4f1c11104c8f393e232b4ebd4beb8628dd366f2"
+    "void-runner/save-manifest.json": "1c312efec5caa05db2eb76959522f651539abe47772fd0be94953d56e1ad9a3d"
   },
   "coverage": {
     "structuredScenes": 1,
@@ -104341,7 +104722,11 @@
         "communion-arrival",
         "natural-order-arrival",
         "stale-arrival",
-        "high-quay"
+        "high-quay",
+        "stale-outer-lane",
+        "stale-graveyard",
+        "stale-relay-09",
+        "crosspoint"
       ],
       "systems": [
         "erebus",

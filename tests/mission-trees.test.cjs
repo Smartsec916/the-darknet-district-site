@@ -195,7 +195,8 @@ test('the NPC roster lists every registered NPC and keeps TALK as a capability r
  assert(by('dax').canTalk&&by('dax').players&&by('dax').draft);
  // every TALK target named here exists in the game's own layouts and handlers
  const files=['neochinatown.js','meridian-interior.js','station-layouts.js','planets.js','milked-integration.js','temple.js','opening-data.js','ncz-street-pair.js','npc-made.js','dax.js','low-quay-club.js','low-quay.js','high-quay.js','high-quay-districts.js','quay-freight-road.js','quay-story-freight.js'].map(f=>fs.readFileSync(R('void-runner/'+f),'utf8')).join('\n');
- for(const x of g)for(const t of x.targets){assert(files.includes("'"+t.action+"'")||files.includes('action:\''+t.action),x.id+' action '+t.action);if(t.character&&!['elara','marcus'].includes(t.character))assert(files.includes("'"+t.character+"'"),x.id+' character '+t.character);}
+ const faith=new Set(require(R('void-runner/faith-places.js')).PEOPLE.map(p=>p.action));   // Faith and Profit's people build their action from their id (faith-places.js registers one handler each)
+ for(const x of g)for(const t of x.targets){assert(faith.has(t.action)||files.includes("'"+t.action+"'")||files.includes('action:\''+t.action),x.id+' action '+t.action);if(t.character&&!['elara','marcus'].includes(t.character))assert(files.includes("'"+t.character+"'"),x.id+' character '+t.character);}
  assert.deepEqual(G.placesNow({walk:'neochinatown',area:'street',quarter:'far-south'}),['far-south']);assert.deepEqual(G.placesNow({walk:'neochinatown',area:'interior'}),['district']);assert.deepEqual(G.placesNow({location:'meridian',docked:true}),['meridian']);
  assert.deepEqual(G.whoAt(g,'talk','rook'),['rook']);assert.deepEqual(G.whoAt(g,'district-bar'),['bartender','nyx-district']);
 });

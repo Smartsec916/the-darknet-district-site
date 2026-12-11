@@ -1,6 +1,6 @@
 # Cybernetic implants
 
-**Status: APPROVED WITH REVISIONS (the owner, December 2026).** The seven introductory implants, their prices, effects and limitations, the 100-credit removal fee with no refund, the once-only complimentary Vital Monitor and the conventional / AI-enabled classes are approved. They reach players with Mission 016. Higher grades, other clinics and faction reactions are planned and not built. Script: [FAITH_AND_PROFIT_SCRIPT_015-018.md](../void-runner/FAITH_AND_PROFIT_SCRIPT_015-018.md).
+**Status: APPROVED WITH REVISIONS (the owner, December 2026).** The seven introductory implants, their prices, effects and limitations, the 100-credit removal fee with no refund, the once-only complimentary Vital Monitor and the conventional / AI-enabled classes are approved. They reach players with Mission 016. Higher grades, other clinics and faction reactions are planned and not built. Script: [FAITH_AND_PROFIT_SCRIPT_015-025.md](../void-runner/FAITH_AND_PROFIT_SCRIPT_015-025.md).
 
 ## What was reviewed first, and how implants fit in
 

@@ -979,7 +979,7 @@
       sky.setEnabled(false);planet.setEnabled(false);
       for(const mesh of spaceRoot.getChildMeshes())if(mesh.name==='star')mesh.setEnabled(false);
     // open-space arrival points and places on the ground (Low Quay, NeoChinatown, Vantor...) have no space station: a planetside flight ends in its descent (planet-landing.js)
-    }else if(VoidUniverse.locations[id]?.type==='arrival'||VoidUniverse.planetside?.(id)){
+    }else if(VoidUniverse.openSpace(id)||VoidUniverse.planetside?.(id)){
       station=new b.TransformNode('open-space-origin',scene);station.parent=spaceRoot;
     }else station = stationModel(id, spaceRoot,true);
     station.position.set(0, 0, -100);

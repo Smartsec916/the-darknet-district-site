@@ -51,6 +51,7 @@
   kepler:frontierMix,foundry:frontierMix,'sol-belt':frontierMix,mars:frontierMix,
   rusthaven:['outlaw-01','district-smuggler','vesper-trader','regular-01'],          // pirates and outlaws
   vigil:['communion-worker','communion-tech','cyborg-01'],nexus:['communion-worker','communion-tech','cyborg-01'],
+  crosspoint:['communion-worker','order-farmhand','vesper-trader','regular-01','communion-tech','order-grower'],   // the neutral exchange: both faiths and the traders between them (a first cast; the owner chooses)
   holdfast:['order-farmhand','order-militia','order-grower'],'order-homeworld':['order-farmhand','order-grower','order-militia','vesper-mechanic'],
   neochinatown:['npc-casual-f','npc-office-m'],        // street crowd (the street's standing crew; the walkers: ncz-nightlife.js). Before 18 Nov 2026: ncz-neon, fixer-01, runner-02, communion-tech
   district:['npc-hacker','npc-lookout','npc-fixer','npc-enforcer','npc-merc','npc-student','npc-cyber-bouncer','npc-cyber-samurai']   // The Darknet District (before 18 Nov 2026: hacker-01, district-smuggler, district-resident, outlaw-01)
@@ -150,7 +151,7 @@
  // NeoChinatown and The Darknet District share one scene; these crew belong to the District.
  const districtCrew=/^crew-(vr|bar|smoke)/;
  // Behind each bar: Meridian's own bartender; elsewhere a local look (they polish and pour with the reach move).
- const staff={meridian:['meridian-bartender'],kepler:['regular-01'],rusthaven:['outlaw-01'],foundry:['fixer-01'],'sol-belt':['regular-01'],vigil:['cyborg-01'],holdfast:['order-militia']};
+ const staff={meridian:['meridian-bartender'],kepler:['regular-01'],rusthaven:['outlaw-01'],foundry:['fixer-01'],'sol-belt':['regular-01'],vigil:['cyborg-01'],holdfast:['order-militia'],crosspoint:['regular-01']};
  function castFor(location,id){if(id==='crew-bartender')return staff[location]||null;return location==='neochinatown'&&districtCrew.test(id)?casts.district:casts[location]||null;}
  function hash(s){let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return h;}
  function clipFor(id){

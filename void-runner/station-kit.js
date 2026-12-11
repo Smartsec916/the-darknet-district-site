@@ -21,6 +21,7 @@
   'sol-belt':{hull:'#9aa6a4',wall:'#455250',deck:'#98a2a2',accent:'#3d9a86',light:'#dff2e8',lamp:[.86,1,.93],grime:.1},
   vigil:{hull:'#d5dde2',wall:'#7f8b93',deck:'#b9c2c8',accent:'#58bfe0',light:'#cfeeff',lamp:[.78,.92,1],grime:.0},
   holdfast:{hull:'#7d7468',wall:'#453e37',deck:'#857d74',accent:'#c8802c',light:'#ffb45e',lamp:[1,.7,.4],grime:.35},
+  crosspoint:{hull:'#9a968c',wall:'#4a4840',deck:'#8e8b84',accent:'#b9a15a',light:'#ffe2b0',lamp:[1,.88,.7],grime:.1},
   derelict:{hull:'#6f6d68',wall:'#4d4b47',deck:'#6e6b66',accent:'#8a4a2a',light:'#ff5a3a',lamp:[1,.4,.3],grime:.6}
  };
  const look=id=>identity[id]||identity.meridian;

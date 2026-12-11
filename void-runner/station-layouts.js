@@ -1,6 +1,6 @@
 /* One metre-space plan drives exterior shells, walkable walls and collisions. */
 (function(root){
- const palettes={meridian:['#56616a','#6981a0'],kepler:['#879497','#688ca6'],rusthaven:['#645959','#544a6d'],foundry:['#595955','#88654b'],'sol-belt':['#879497','#607f99'],vesper:['#655f56','#627c79'],vigil:['#c9d3da','#7fb6d6'],holdfast:['#5b544c','#b0703a']};
+ const palettes={crosspoint:['#6f6a5f','#8a7f63'],meridian:['#56616a','#6981a0'],kepler:['#879497','#688ca6'],rusthaven:['#645959','#544a6d'],foundry:['#595955','#88654b'],'sol-belt':['#879497','#607f99'],vesper:['#655f56','#627c79'],vigil:['#c9d3da','#7fb6d6'],holdfast:['#5b544c','#b0703a']};
  const appearances={
   mara:{coat:'#596449',hair:'#c4c7c5',skin:'#b88d74',style:'short'},
   elias:{coat:'#68503c',hair:'#90938d',skin:'#b7957c',style:'beard',archive:true},
@@ -17,11 +17,11 @@
  };
  // Every station is built on Meridian's plan (the owner, 2026-10-23): hangar, pressure door, corridor with the living area and
  // store, then the bar and seating hall. Each keeps its own name, colours, bar, contacts and crowd.
- const meridianClass=['meridian','kepler','rusthaven','foundry','sol-belt','vigil','holdfast'];
+ const meridianClass=['meridian','kepler','rusthaven','foundry','sol-belt','vigil','holdfast','crosspoint'];
  const stationNames={kepler:['KEPLER EXCHANGE','KEPLER / EXCHANGE','THE LOADING BAY'],rusthaven:['RUSTHAVEN PORT','RUSTHAVEN / PORT','LOW FREQUENCY'],foundry:['THE FOUNDRY','THE / FOUNDRY','AFTERBURN'],
-  'sol-belt':['TESSALY BELT ANCHORAGE','BELT / ANCHORAGE','BELT CANTEEN'],vigil:['THE VIGIL','THE / VIGIL','REFECTORY'],holdfast:['HOLDFAST','HOLDFAST / OUTPOST','MESS HALL']};
+  'sol-belt':['TESSALY BELT ANCHORAGE','BELT / ANCHORAGE','BELT CANTEEN'],vigil:['THE VIGIL','THE / VIGIL','REFECTORY'],holdfast:['HOLDFAST','HOLDFAST / OUTPOST','MESS HALL'],crosspoint:['CROSSPOINT STATION','CROSSPOINT / EXCHANGE','CROSSPOINT COMMONS']};
  // The name on each station's hull, seen from outside.
- const labels={meridian:'MERIDIAN',kepler:'KEPLER',rusthaven:'RUSTHAVEN',foundry:'FOUNDRY','sol-belt':'ANCHORAGE',vigil:'VIGIL',holdfast:'HOLDFAST'};
+ const labels={meridian:'MERIDIAN',kepler:'KEPLER',rusthaven:'RUSTHAVEN',foundry:'FOUNDRY','sol-belt':'ANCHORAGE',vigil:'VIGIL',holdfast:'HOLDFAST',crosspoint:'CROSSPOINT'};
  const contacts={kepler:['sol'],rusthaven:['iona'],vigil:['elara'],holdfast:['marcus']};
  function meridianLike(id,ship){
   const d=(typeof module!=='undefined'?require('./meridian-interior.js'):root.VoidMeridianInterior).layout(ship);if(id==='meridian')return d;
@@ -81,7 +81,7 @@
       transitionSeconds      how long the clamps take                         startDistance    where the approach begins, from the pad */
  const docking={defaults:{approachSpeed:34,finalSpeed:5,finalDistance:9,departureSpeed:7,maxAcceleration:9,maxDeceleration:11,maxRotationSpeed:.6,alignmentTolerance:.012,thrusterIntensity:1,safeDepartureDistance:15,cameraSmoothing:.35,transitionSeconds:1.2,startDistance:130},
   stations:{meridian:{},kepler:{},rusthaven:{thrusterIntensity:1.15,transitionSeconds:1.35},foundry:{departureSpeed:6,thrusterIntensity:1.2},'sol-belt':{approachSpeed:30,startDistance:120},
-   vigil:{approachSpeed:30,finalSpeed:4,alignmentTolerance:.008,thrusterIntensity:.7,transitionSeconds:1.5},holdfast:{approachSpeed:38,thrusterIntensity:1.25,transitionSeconds:1}},
+   vigil:{approachSpeed:30,finalSpeed:4,alignmentTolerance:.008,thrusterIntensity:.7,transitionSeconds:1.5},holdfast:{approachSpeed:38,thrusterIntensity:1.25,transitionSeconds:1},crosspoint:{}},
   ships:{starter:{},ship2:{thrusterIntensity:.9},ship3:{thrusterIntensity:.75,cameraSmoothing:.28}}};
  const api={layout,palettes,appearances,meridianClass,labels,docking};if(typeof module!=='undefined')module.exports=api;else root.VoidStationLayouts=api;
 })(globalThis);

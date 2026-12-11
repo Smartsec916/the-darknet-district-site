@@ -19,6 +19,7 @@
     previous: ['Previous hostile', 'KeyG'],
     clear: ['Clear target', 'KeyC'],
     lock: ['Acquire target lock', 'KeyB'],
+    scan: ['Sensor sweep / listen (hold near a contact to recover)', 'KeyV'],
     missionLog: ['Mission log', 'KeyL'],
     personalHud: ['Personal HUD', 'KeyP'],
     cursor: ['Hold for cursor', 'AltLeft'],
@@ -62,6 +63,10 @@
     }
     if(raw && typeof raw.warp !== 'string'){
       raw.warp=['KeyJ','KeyU','KeyY','KeyV','KeyH','KeyI','KeyO','KeyN','KeyM','BracketRight',...Array.from({length:10},(_,i)=>'Digit'+i)].find(code=>!Object.values(raw).includes(code));
+    }
+    // Saves from before the sensor sweep (ship-scan-game.js, Dec 2026): V, or the first free key. A key the player already uses is never taken.
+    if(raw && typeof raw.scan !== 'string'){
+      raw.scan=['KeyV','KeyH','KeyY','KeyU','KeyO','KeyI','KeyN','KeyM','BracketRight','BracketLeft',...Array.from({length:10},(_,i)=>'Digit'+i)].find(code=>!Object.values(raw).includes(code));
     }
     if (raw && Object.keys(defaults).every(id => typeof raw[id] === 'string') && new Set(Object.keys(defaults).map(id=>raw[id]))
       .size === Object.keys(defaults).length) bindings = Object.fromEntries(Object.keys(defaults).map(

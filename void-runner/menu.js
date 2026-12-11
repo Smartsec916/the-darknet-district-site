@@ -325,6 +325,7 @@ addEventListener('keydown', e => {
   if (e.repeat) return;
   if (action === 'missile') fireMissile();
   else if (action === 'missileSwitch') switchMissile();
+  else if (action === 'scan') globalThis.VoidShipScanGame?.press();
   else if (['nearest', 'next', 'previous', 'clear', 'lock'].includes(action)) selectCombatTarget(action);
 }, true);
 addEventListener('keyup', e => VoidInput.held.delete(e.code));

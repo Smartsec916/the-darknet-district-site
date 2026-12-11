@@ -50,8 +50,9 @@
   const flags=()=>state?.story?.flags||{};
   const ground=(hex,size=96)=>{const g=B.MeshBuilder.CreateGround('hw-ground',{width:size,height:size},scene);g.material=mat('ground',hex);g.parent=parent;g.isPickable=false;g.position.y=-.01;return g;};
   // The player's ship on its pad.
-  cyl('pad',id==='cinder-landing'?12:5,.12,[-4,.06,-29],mat('pad','#3a3f44',{rough:.6,metal:.4}),true,32);
-  const ship=shipModel('starter','friendly',parent,{landed:true});if(ship){ship.position.set(-4,1.1,-29);ship.scaling.setAll(1.6);ship.rotation.y=.3;}
+  const byRoad=id==='havens-reach';   // Haven's Reach (faith-places.js) is walked to: no pad, no ship, and Mercer is on the homeworld, not here
+  if(!byRoad)cyl('pad',id==='cinder-landing'?12:5,.12,[-4,.06,-29],mat('pad','#3a3f44',{rough:.6,metal:.4}),true,32);
+  const ship=byRoad?null:shipModel('starter','friendly',parent,{landed:true});if(ship){ship.position.set(-4,1.1,-29);ship.scaling.setAll(1.6);ship.rotation.y=.3;}
   let tick=()=>{};
   if(id==='cinder-landing'){
    ground('#4c4946',260);scene.clearColor=new B.Color4(.12,.13,.15,1);
@@ -124,7 +125,7 @@
    for(const [x,z,r] of [[.9,.9,.7],[.9,-.9,.7],[-.8,.9,.5],[-.8,-.9,.5]]){const w=cyl('wheel',r,.4,[x,r,z],mat('tyre','#1e1e1c'),false,14);w.rotation.x=Math.PI/2;w.parent=tractor;}
    for(let i=0;i<3;i++){box('stall',[2.4,.9,1.6],[16+i*3,.45,15],wood);const a=box('awning',[2.6,.1,2],[16+i*3,2.4,15],[red,greens[1],mat('awning-blue','#4a6f8a')][i],false);a.rotation.x=.2;}
    // Mercer's cooperative post and people at work.
-   box('coop-office',[5,3.4,4],[5,1.7,-4],mat('coop','#b7a682'));box('mercer-table',[2.4,.9,1],[5,.45,-6.4],wood);characterModel('mercer',parent,[5,0,-8.6],false);
+   box('coop-office',[5,3.4,4],[5,1.7,-4],mat('coop','#b7a682'));box('mercer-table',[2.4,.9,1],[5,.45,-6.4],wood);if(!byRoad)characterModel('mercer',parent,[5,0,-8.6],false);
    const hands=[];for(const [x,z] of [[-32,-22],[-29,-16],[28,-26],[30,-20],[-31,26],[29,28],[-10,34],[18,16],[-17,-12],[21,-6]])hands.push(person('crew-farm'+hands.length,[x,0,z]));
    point([5,4,-6],'#ffe1a8',.6,10);
    tick=time=>{const f=flags(),fixed=f.orderSolar==='done';for(const p of broken)p.rotation.x=fixed?-.5:-1.1;sparkle.setEnabled(!fixed&&Math.sin(time*19)>.5);

@@ -2445,7 +2445,7 @@ CAST_CLIPS = ('idle', 'talk', 'listen', 'sit', 'walk', 'look', 'watch', 'phone',
 EVIDENCE_KEYS = ['id', 'title', 'text', 'kind', 'category', 'source', 'where', 'faction', 'terminal', 'record']
 # evidence.js CATEGORY_IDS (the Evidence app's ten categories) and cargo-manifests.js (terminals and the fields of a cargo record)
 EVIDENCE_CATEGORIES = ('document', 'manifest', 'statement', 'audio', 'photo', 'surveillance', 'flight-recorder', 'comms-log', 'financial', 'intelligence')
-CARGO_TERMINALS = ('hq-skyport-cargo',)
+CARGO_TERMINALS = ('hq-skyport-cargo', 'crosspoint-records')
 CARGO_TEXT = ('consignment', 'cargo', 'unit', 'origin', 'destination', 'operator', 'broker', 'authorization', 'customs', 'inspection')
 CARGO_KEYS = CARGO_TEXT + ('quantity', 'expectedKg', 'scannedKg', 'history', 'state')
 CARGO_STATES = ('legitimate', 'incomplete', 'suspicious', 'falsified')

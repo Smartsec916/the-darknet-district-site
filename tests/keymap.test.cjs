@@ -69,11 +69,13 @@ test('first-exit trigger: only a real exit from the pod, only once, never in the
  assert.equal(T({},'pod-waking','character-creator',false),false,'still in the pod flow');assert.equal(T({},'walking','walking',false),false,'not every visit');assert.equal(T({},'menu','walking',false),false);assert.equal(T({},'',  'walking',false),false);
 });
 test('saved controls: the KeyMap takes K for a player who has none there; an existing K is never overwritten; custom bindings survive',()=>{
- const full=Object.fromEntries(Object.entries(loadInput().defaults).filter(([k])=>!['keymap','warp'].includes(k)));   // a save from before the KeyMap
- let I=loadInput(full);assert.equal(I.bindings.keymap,'KeyK');assert.deepEqual({...I.bindings,keymap:undefined,warp:undefined},{...full,keymap:undefined,warp:undefined},'nothing else changed');
+ const full=Object.fromEntries(Object.entries(loadInput().defaults).filter(([k])=>!['keymap','warp','scan'].includes(k)));   // a save from before the KeyMap (and so from before the sensor sweep)
+ let I=loadInput(full);assert.equal(I.bindings.keymap,'KeyK');assert.deepEqual({...I.bindings,keymap:undefined,warp:undefined,scan:undefined},{...full,keymap:undefined,warp:undefined,scan:undefined},'nothing else changed');
+ assert.equal(I.bindings.scan,'KeyV','the sensor sweep takes V for a player who has nothing there');
  I=loadInput({...full,missionLog:'KeyK'});assert.equal(I.bindings.missionLog,'KeyK','the player\'s own K stays on Mission log');assert.equal(I.bindings.keymap,'KeyJ','the KeyMap takes the next free key');assert.equal(I.bindings.warp,'KeyU','warp uses the next available key');assert.equal(K.toggleHint(I.bindings),'To hide the KeyMap Press J');
  I=loadInput({...full,missionLog:'KeyK',personalHud:'KeyJ',lock:'KeyN',pitchUp:'KeyM'});assert.equal(I.bindings.keymap,'KeyU');assert.equal(I.bindings.missionLog,'KeyK');
  I=loadInput({...full,fire:'KeyJ',throttleDown:'KeyV'});assert.equal(I.bindings.fire,'KeyJ');assert.equal(I.bindings.keymap,'KeyK');
+ assert.equal(I.bindings.throttleDown,'KeyV','the player\'s own V is never taken');assert.equal(I.bindings.scan,'KeyH','the sensor sweep takes the next free key');
  I=loadInput(undefined);assert.equal(I.bindings.keymap,'KeyK');I=loadInput({...full,keymap:'KeyU'});assert.equal(I.bindings.keymap,'KeyU','an explicit choice is kept');
  const bad=loadInput({...full,keymap:'KeyL'});assert.equal(bad.bindings.keymap,'KeyK','a duplicate saved set falls back to defaults, as before (unchanged behaviour)');
  const r=loadInput();assert.equal(r.bind('keymap','KeyL').error&&true,true,'binding KeyMap to a key already in use is refused with a message');assert.equal(r.bind('keymap','KeyY').saved,true);assert.equal(r.bindings.keymap,'KeyY');

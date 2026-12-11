@@ -59,6 +59,12 @@
       "hub": "low-quay",
       "surface": true,
       "gate": null
+    },
+    "crosspoint": {
+      "system": "stale",
+      "hub": "low-quay",
+      "surface": false,
+      "gate": null
     }
   },
   "goods": [
@@ -141,7 +147,8 @@
       "vigil",
       "holdfast",
       "low-quay",
-      "high-quay"
+      "high-quay",
+      "crosspoint"
     ],
     "excluded": [],
     "cargo": [
