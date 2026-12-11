@@ -6,7 +6,7 @@ The owner's report (a screenshot of the live game, Alpha 1.552, "Hostile Takeove
 
 - **Cause:** the office security robot and its rifle are copies of shared models. On the ride down the place's models were released while the copies still stood in the scene; the next frame drew them without a model and threw (`boundingSphere` of undefined), the game loop went to `recovery`, and the lobby was never built. It showed once the robot and rifle had loaded, so mostly on the way out.
 - **Fix:** `VoidAssets.onRelease(listener)` (asset-pipeline.js) runs listeners just before the loaded models are let go; `zone-integration.js` clears the armed people on it. They are rebuilt on arrival as before.
-- **Checked** in a headless browser with the mission at the leave step: before the fix the fault reproduced every time (16 meshes, no room); after it the lobby builds, going up again brings the robot back, and down again is clean. Test `tests/zone-release.test.cjs`. Not checked on the live site: this is on branch `claude/laughing-goodall-vx2pw7` with the held-back chapter, not deployed.
+- **Checked** in a headless browser with the mission at the leave step: before the fix the fault reproduced every time (16 meshes, no room); after it the lobby builds, going up again brings the robot back, and down again is clean. Test `tests/zone-release.test.cjs`. Shipped separately from `main` as PR #813 (branch `claude/m006-elevator-fix`, merged 11 Dec 2026 on the owner's instruction) and merged back into this branch.
 - Any other holder of copies of shared models that outlives a change of place can use the same hook.
 - Restrictions added, widened or removed: none.
 
