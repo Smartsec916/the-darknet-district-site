@@ -390,3 +390,44 @@ test('scanner eligibility proof accepts no optional glow layer after release',()
  const owner=scanGlowOwner(source);owner.exclude(null,scanMesh());assert.equal(owner.cleanupVerified(),false);
  assert.equal(owner.release(),true);assert.equal(owner.cleanupVerified(),true);
 });
+
+
+function humanMaterialFixture({retainLocal=false,lose='',replace=false,unknown=false,missingQuery=false}={}){
+ const scene={meshes:[],transformNodes:[],lights:[],materials:[],textures:[]};
+ const texture={name:'uniform-map'},otherTexture={name:'uniform-map'},remove=(list,item)=>{const i=list.indexOf(item);if(i>=0)list.splice(i,1);};
+ const original={name:'uniform',getActiveTextures:()=>[texture]},variant={name:'uniform',metadata:{npcVariantOf:original},getActiveTextures:()=>[texture]};
+ const local={name:'uniform',dispose(){if(!retainLocal)remove(scene.materials,local);}},other={name:'uniform',getActiveTextures:()=>[otherTexture]};
+ const meshes=[{material:variant},{material:local}],args=[];
+ scene.materials.push(original,variant,local,other);scene.textures.push(texture,otherTexture);
+ if(unknown)meshes.push({material:{name:'unregistered',getActiveTextures:()=>[]}});
+ if(missingQuery)delete original.getActiveTextures;
+ const node={getChildMeshes:()=>meshes,getDescendants:()=>[],dispose(...a){args.push(a);if(lose==='material')remove(scene.materials,variant);if(lose==='base')remove(scene.materials,original);if(lose==='texture')remove(scene.textures,texture);}};
+ const g=fixture(source,{staticScene:scene,staticNodes:[],staticLights:[],staticOwn:[local],staticGuards:[{kind:'private',node,uniformBases:[original]}],duringCleanup:()=>{if(replace)scene.materials=[...scene.materials];}}).g;
+ return {g,scene,original,variant,local,other,texture,otherTexture,args};
+}
+test('human guard material proof preserves exact shared clothing, source and maps while removing owned uniforms',()=>{
+ const f=humanMaterialFixture();assert.equal(f.g.humanGuardMaterialCleanupVerified?.(),false);f.g.dispose();
+ assert.equal(f.g.cleanupSucceeded(),true);assert.equal(f.g.humanGuardMaterialCleanupVerified?.(),true);
+ assert.deepEqual(f.args,[[false,false]]);assert.deepEqual(f.scene.materials,[f.original,f.variant,f.other]);assert.deepEqual(f.scene.textures,[f.texture,f.otherTexture]);
+ f.g.dispose();assert.equal(f.args.length,1);
+});
+test('human guard material proof refuses silently retained gate-owned uniform',()=>{
+ const f=humanMaterialFixture({retainLocal:true});f.g.dispose();assert.equal(f.g.cleanupSucceeded(),true);assert.equal(f.g.humanGuardMaterialCleanupVerified?.(),false);
+});
+test('human guard material proof refuses destruction of shared material, base or texture',()=>{
+ for(const lose of ['material','base','texture']){const f=humanMaterialFixture({lose});f.g.dispose();assert.equal(f.g.humanGuardMaterialCleanupVerified?.(),false);}
+});
+test('human guard material proof checks original and replacement material registries',()=>{
+ const f=humanMaterialFixture({replace:true}),original=f.scene.materials;f.g.dispose();assert.equal(f.g.humanGuardMaterialCleanupVerified?.(),false);
+ original.splice(original.indexOf(f.local),1);assert.equal(f.g.humanGuardMaterialCleanupVerified?.(),true);
+ f.scene.materials.splice(f.scene.materials.indexOf(f.variant),1);assert.equal(f.g.humanGuardMaterialCleanupVerified?.(),false);
+});
+test('human guard material proof fails closed for unregistered material or missing texture query',()=>{
+ for(const options of [{unknown:true},{missingQuery:true}]){const f=humanMaterialFixture(options);f.g.dispose();assert.equal(f.g.humanGuardMaterialCleanupVerified?.(),false);}
+});
+test('fallback uniform must not claim its original material as gate-owned',()=>{
+ const a=source.indexOf('  function spawnGuard(p){'),b=source.indexOf('\n\n  for(const g of Q.gatesOf',a);assert.ok(a>=0&&b>a);
+ const material={name:'uniform',clone(){return this;}},mesh={name:'coat',material},node={position:{set(){}},rotation:{},metadata:{},getChildMeshes:()=>[mesh]},own=[];
+ const spawn=new Function('root','instance','LOOKS','parent','own','UNIFORM','B',source.slice(a,b)+'\nreturn spawnGuard;')({},()=>node,['look'],null,own,{},{});const p={kind:'private',gate:'test',i:0};
+ spawn(p);assert.equal(mesh.material,material);assert.equal(own.length,0);
+});
