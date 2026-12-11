@@ -79415,7 +79415,7 @@
       "spawn"
     ]
   },
-  "revision": "eba9bb846e2e5337",
+  "revision": "8803d65c9b82dff2",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -103406,7 +103406,7 @@
     "void-runner/area-ambience.js": "c16cf52f8a00d04285b5221aa0eb5f7d39909b0ab201da8891006093e566d0f0",
     "void-runner/area-map.js": "f3f3872ab9d5fdbec33fbb2c84d673bfd14ff2f3af3f7c87a1452d230c0865ec",
     "void-runner/asset-endpoint.js": "08cc7eda8021d32c4e17b3c0d36f5ec29b2c09b4e7d3b3282ea1a5959c691581",
-    "void-runner/asset-pipeline.js": "0aa171db85f7c458c154eada6d62d2b4db91963e27be5e7f2f04f72b5e8bd3fb",
+    "void-runner/asset-pipeline.js": "868af2f76a25df2d270b9c4fce49d1ac60e77eaecc7406bd0b449e7a06a7dfab",
     "void-runner/asset-url.js": "d7bee2484227ec701ff950a8acf2bead1477af9108061a629993e5fc6ececdf6",
     "void-runner/avatar-preview.js": "49fc0fd31a95e4d8a78968688a50a299381779839aadbc9aabe3f253a48db052",
     "void-runner/babylon-integration.js": "3d65316a81b8d169d7fffa80fceea2620a2562c6cb726897596836bb2bc58a48",
@@ -103762,7 +103762,7 @@
     "void-runner/world.js": "86dd29b28b77480366cdf5033496d3267d5a5da91aee02b2aa4c3f99a951f7f6",
     "void-runner/zen-chat.js": "1e748415af78a2a016abd238ac07b1b94c3521d3881653fa0724352f4e4419ae",
     "void-runner/zone-editor.js": "f28cd8fcbacc6784c44e0633718de00b400ce9d06fcdf81e8b5d5166cc7ff7ef",
-    "void-runner/zone-integration.js": "09e7df62604e974fb20a987424db0aa71018a1e4fee45ea1409e29a54d5edee1",
+    "void-runner/zone-integration.js": "028d81d7960dfb4d09632c82c13420e05fac3b49e4642e6b8071fd55514c01ee",
     "void-runner/zones.js": "6a6a2b61f020d7631769e03c46ad3074523d5c5c190065473d7ac8410f091810",
     "void-runner/zoom-detail.js": "6510598c4633a95bb673d68d16707784fe394fdff50a5842561ffb5e4675b0b3",
     "tools/admin-inventory.cjs": "6ac2791d1520daa80c0932c7be6bad00687d76e38ef8b8015a95ed0d0a219a9e",
