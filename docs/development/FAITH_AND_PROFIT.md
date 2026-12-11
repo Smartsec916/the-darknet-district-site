@@ -95,7 +95,13 @@ Known limits, carried forward:
 
 Checked in the browser (Chromium, Medium): all five places draw, all ten people load, notices and conversations open. Restrictions added or removed: none.
 
-### Phase 3: Missions 015 to 018 and their mechanics — TODO
+### Phase 3: Missions 015 to 018 and their mechanics — DOING (script drafted 11 Dec 2026; waiting for the owner to read it)
+- [x] Draft script for Missions 015 to 017 and an outline for 018: [FAITH_AND_PROFIT_SCRIPT_015-018.md](../void-runner/FAITH_AND_PROFIT_SCRIPT_015-018.md). PROPOSED. Not in the game. No voices recorded. The owner asked to be told when mission writing started; he was told on 11 Dec 2026.
+- [ ] Mechanics that do not depend on the wording: evidence list (bigger store and an Evidence app), reading a record as a mission step, ship scan, wreck and flight-recorder recovery, salvage hold and sale at the cargo desk.
+- [ ] Wire Missions 015 to 017 as tree `faith-and-profit` once the lines are approved; update the tests that pin "001 to 014".
+- [ ] Mission 018 waits for the settlement's name and location (decision 2 above) and Phase 4.
+- The owner's full brief is kept at [14-faith-and-profit-brief.md](../void-runner/design-source/14-faith-and-profit-brief.md).
+
 New tree `faith-and-profit`. General cargo step, bigger evidence store, Evidence app, ship scan, wreck and flight-recorder recovery, salvage hold and sale. Tests that pin "001 to 014" are updated in the same change.
 
 ### Phase 4: Stale locations — TODO
