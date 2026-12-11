@@ -192,8 +192,23 @@
       for(const m of scene?.meshes||[])if(!meshes.has(m)&&!m.isDisposed()&&own.has(m.morphTargetManager))own.delete(m.morphTargetManager);
       for(const manager of own)manager.dispose();own.clear();};
   }
+  // Separate exact registry evidence for the copy's animation groups and skeletons. A callback returning is not proof of removal.
+  const instanceAnimationEvidence=new WeakMap();
+  function instanceAnimationCleanupVerified(owner){
+    try{return instanceAnimationEvidence.get(owner)?.()===true;}catch(e){return false;}
+  }
   function ownInstance(result, owner) {
     let disposed=false;const morphs=ownMorphs(result);
+    try{
+      const previous=instanceAnimationEvidence.get(owner);
+      const scene=owner.getScene?.(),kinds=['animationGroups','skeletons'];
+      const tracked=kinds.map(key=>({key,registry:scene?.[key],items:Array.isArray(result[key])?result[key].slice():null}));
+      const valid=tracked.every(({registry,items})=>Array.isArray(registry)&&items!==null&&items.every(item=>item&&registry.includes(item)));
+      instanceAnimationEvidence.set(owner,()=>disposed&&valid&&(!previous||previous())&&tracked.every(({key,registry,items})=>{
+        const current=scene[key];
+        return Array.isArray(current)&&items.every(item=>!registry.includes(item)&&!current.includes(item));
+      }));
+    }catch(e){instanceAnimationEvidence.set(owner,()=>false);}
     const dispose=()=>{if(disposed)return;disposed=true;
       for(const g of result.animationGroups||[]){g.stop();g.dispose();}
       for(const s of result.skeletons||[])s.dispose();
@@ -297,7 +312,7 @@
   // The loaded container for an id (for builders that place many copies themselves), or null.
   function container(id){return containers.get(id)?.container||null;}
   const api = {
-    models,unload,container,requestModel,loadContainer,loadPlugin,ownInstance,onLoaded,get pending(){return pending();},get failed(){return new Map(failed);},
+    models,unload,container,requestModel,loadContainer,loadPlugin,ownInstance,instanceAnimationCleanupVerified,onLoaded,get pending(){return pending();},get failed(){return new Map(failed);},
     validate,
     leadInEnd,leadOutStart,trimLeadIn,keepTrim,
     unpack,
