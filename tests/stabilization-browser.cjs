@@ -167,6 +167,70 @@ const channel=process.env.BROWSER_CHANNEL||'msedge',result={resources:[],vr:[],t
  console.log('NPC SCANNER GLOW BABYLON',JSON.stringify(scannerGlow));
  for(const [check,passed] of Object.entries(scannerGlow))assert.equal(passed,true,'scanner glow: '+check);
 
+ // Run the actual uniform cloning and gate-local material proof with real
+ // Babylon materials. Keep texture-copy observations separate from the
+ // narrower verifier so a positive material result cannot certify GPU cleanup.
+ const humanMaterial=await page.evaluate(async()=>{
+  const response=await fetch('./void-runner/ncz-gates.js');
+  if(!response.ok)throw Error('Human material source unavailable: '+response.status);
+  const source=await response.text();
+  const a=source.indexOf('  function spawnGuard(p){'),b=source.indexOf('\n\n  for(const g of Q.gatesOf',a);
+  const c=source.indexOf('  const materialRegistries=()=>'),d=source.indexOf('  return {tick,doors,scan,',c);
+  if(a<0||b<=a||c<0||d<=c)throw Error('Human material source boundary unavailable');
+  const createSpawn=new Function('root','instance','LOOKS','parent','own','UNIFORM','B',source.slice(a,b)+'\nreturn spawnGuard;');
+  const createProof=new Function('scene','guards','own','robotGuardKind',
+   'let cleanupOutcome=null,humanGuardMaterialResources=null;\n'+source.slice(c,d)+
+   '\nreturn {capture(){humanGuardMaterialResources=captureHumanGuardMaterials();return !!humanGuardMaterialResources;},finish(){cleanupOutcome=true;return humanGuardMaterialCleanupVerified();}};');
+  const B=BABYLON,sourceScene=VoidBabylon.scene,engine=sourceScene.getEngine(),before=engine.scenes.slice();
+  const checks={},observations={};
+  for(const kind of ['standard','pbr']){
+   for(const fault of ['none','retain-material','lose-shared-map']){
+    const scene=new B.Scene(engine,{virtual:true});
+    try{
+     const mat=name=>kind==='standard'?new B.StandardMaterial(name,scene):new B.PBRMaterial(name,scene);
+     const setMap=(m,t)=>{if(kind==='standard')m.diffuseTexture=t;else m.albedoTexture=t;};
+     const map=()=>B.RawTexture.CreateRGBATexture(new Uint8Array([255,255,255,255]),1,1,scene,false,false);
+     const sharedMap=map(),base=mat('guard-coat'),cached=mat('cached-hair');
+     setMap(base,sharedMap);setMap(cached,sharedMap);cached.metadata={npcVariantOf:base};
+     const node=new B.TransformNode('human-guard-proof',scene);
+     const coat=B.MeshBuilder.CreateBox('coat',{size:1},scene),hair=B.MeshBuilder.CreateBox('hair',{size:1},scene);
+     coat.parent=node;hair.parent=node;coat.material=base;hair.material=cached;
+     const own=[],guard={kind:'private',gate:'material-test',i:0,x:0,z:0,yaw:0};
+     const spawn=createSpawn({},()=>node,['fixture'],null,own,new B.Color3(.1,.2,.3),B);
+     spawn(guard);
+     const local=coat.material,key=kind+':'+fault;
+     if(!local||local===base||own.length!==1||own[0]!==local)throw Error('Uniform clone ownership unavailable: '+key);
+     checks[key+':clone']=guard.uniformBases?.[0]===base&&hair.material===cached&&scene.materials.includes(local);
+     const sharedTextures=new Set([...base.getActiveTextures(),...cached.getActiveTextures()]);
+     const actualCloneMaps=local.getActiveTextures().filter(t=>!sharedTextures.has(t));
+     // Explicit distinct texture is a controlled copy-ownership probe even on
+     // Babylon versions where material.clone happens to share texture objects.
+     const localMap=map();setMap(local,localMap);
+     const unique=new Set([...actualCloneMaps,localMap]);
+     checks[key+':unique-map']=!sharedTextures.has(localMap)&&scene.textures.includes(localMap);
+     const proof=createProof(scene,[guard],own,p=>p.kind==='robot'||p.kind==='function');
+     checks[key+':captured']=proof.capture()===true;
+     node.dispose(false,false);
+     if(fault!=='retain-material')local.dispose();
+     if(fault==='lose-shared-map')sharedMap.dispose();
+     const beforeExplicitTextureCleanup=proof.finish();
+     const retained=[...unique].filter(t=>scene.textures.includes(t));
+     observations[key]={actualCloneMaps:actualCloneMaps.length,retainedUniqueMaps:retained.length,materialProofBeforeExplicitTextureCleanup:beforeExplicitTextureCleanup};
+     for(const t of retained)t.dispose();
+     checks[key+':explicit-map-cleanup']=[...unique].every(t=>!scene.textures.includes(t));
+     const finalProof=proof.finish();
+     checks[key+':proof']=finalProof===(fault==='none');
+     if(fault==='none')checks[key+':preserve-shared']=scene.materials.includes(base)&&scene.materials.includes(cached)&&scene.textures.includes(sharedMap)&&!scene.materials.includes(local);
+    }finally{scene.dispose();}
+   }
+  }
+  checks.isolated=VoidBabylon.scene===sourceScene&&engine.scenes.length===before.length&&before.every((s,i)=>engine.scenes[i]===s);
+  return {checks,observations};
+ });
+ result.humanMaterial=humanMaterial;
+ console.log('NPC HUMAN MATERIAL BABYLON',JSON.stringify(humanMaterial));
+ for(const [check,passed] of Object.entries(humanMaterial.checks))assert.equal(passed,true,'human material: '+check);
+
  const normal=await page.evaluate(async()=>{const times=[];await new Promise(resolve=>{let last=performance.now(),n=0;function f(t){times.push(t-last);last=t;if(++n===90)resolve();else requestAnimationFrame(f);}requestAnimationFrame(f);});return {metrics:VoidFrameMetrics.stats,raf:times.sort((a,b)=>a-b)[45],crowd:VoidBabylon.district.nightlife.stats()};});result.timing.push({normal});
  // Controlled presentation slowdown; no second simulation/render loop and no engine-FPS stub.
  await page.evaluate(()=>{const s=VoidBabylon.scene;globalThis.testSlowObserver=s.onBeforeRenderObservable.add(()=>{const until=performance.now()+55;while(performance.now()<until){}});});
