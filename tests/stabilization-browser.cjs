@@ -124,6 +124,47 @@ const channel=process.env.BROWSER_CHANNEL||'msedge',result={resources:[],vr:[],t
  result.npcDestination=destinationMount;
  for(const [check,passed] of Object.entries(destinationMount))assert.equal(passed,true,'isolated destination: '+check);
 
+ // Check the actual scanner owner against the game's Babylon GlowLayer, not
+ // a fake removal callback. Use a disposable scene and query while meshes
+ // are still alive, so scene/mesh disposal cannot hide retained exclusions.
+ const scannerGlow=await page.evaluate(async()=>{
+  const response=await fetch('./void-runner/ncz-gates.js');
+  if(!response.ok)throw Error('Scanner owner source unavailable: '+response.status);
+  const source=await response.text(),a=source.indexOf(' function createScanGlowOwner(){'),b=source.indexOf(' function build({',a);
+  if(a<0||b<=a)throw Error('Scanner owner source boundary unavailable');
+  const create=new Function(source.slice(a,b)+'\nreturn createScanGlowOwner;')();
+  const B=BABYLON,sourceScene=VoidBabylon.scene,engine=sourceScene.getEngine(),before=engine.scenes.slice();
+  const scene=new B.Scene(engine,{virtual:true});
+  let result;
+  try{
+   const layer=new B.GlowLayer('scanner-glow-proof',scene,{mainTextureFixedSize:32});
+   const mesh=name=>B.MeshBuilder.CreateBox(name,{size:1},scene);
+   const sheet=mesh('scanner-sheet'),floor=mesh('scanner-floor'),other=mesh('unrelated-exclusion'),fault=mesh('retained-exclusion');
+   const owner=create(),retained=create(),eligible=[sheet,floor,other,fault].every(m=>layer.hasMesh(m)===true);
+   layer.addExcludedMesh(other);owner.exclude(layer,sheet);owner.exclude(layer,floor);owner.exclude(layer,sheet);
+   const excluded=[sheet,floor,other].every(m=>layer.hasMesh(m)===false);
+   const callback=owner.release()===true&&owner.cleanupSucceeded()===true;
+   const removed=[sheet,floor].every(m=>layer.hasMesh(m)===true&&!m.isDisposed());
+   const unrelated=layer.hasMesh(other)===false&&!other.isDisposed()&&scene.effectLayers.includes(layer);
+   const repeat=owner.release()===true&&layer.hasMesh(sheet)===true&&layer.hasMesh(floor)===true;
+   // Simulate a silent removal failure on just one real Babylon exclusion.
+   // A successful callback alone must not be treated as independent proof.
+   retained.exclude(layer,fault);
+   const remove=layer.removeExcludedMesh;
+   let silentFailure;
+   try{
+    layer.removeExcludedMesh=function(m){if(m!==fault)return remove.call(this,m);};
+    silentFailure=retained.release()===true&&retained.cleanupSucceeded()===true&&layer.hasMesh(fault)===false&&!fault.isDisposed();
+   }finally{layer.removeExcludedMesh=remove;layer.removeExcludedMesh(fault);}
+   const restored=layer.hasMesh(fault)===true&&layer.hasMesh(other)===false;
+   result={eligible,excluded,callback,removed,unrelated,repeat,silentFailure,restored};
+  }finally{scene.dispose();}
+  return {...result,isolated:VoidBabylon.scene===sourceScene&&engine.scenes.length===before.length&&before.every((s,i)=>engine.scenes[i]===s)};
+ });
+ result.scannerGlow=scannerGlow;
+ console.log('NPC SCANNER GLOW BABYLON',JSON.stringify(scannerGlow));
+ for(const [check,passed] of Object.entries(scannerGlow))assert.equal(passed,true,'scanner glow: '+check);
+
  const normal=await page.evaluate(async()=>{const times=[];await new Promise(resolve=>{let last=performance.now(),n=0;function f(t){times.push(t-last);last=t;if(++n===90)resolve();else requestAnimationFrame(f);}requestAnimationFrame(f);});return {metrics:VoidFrameMetrics.stats,raf:times.sort((a,b)=>a-b)[45],crowd:VoidBabylon.district.nightlife.stats()};});result.timing.push({normal});
  // Controlled presentation slowdown; no second simulation/render loop and no engine-FPS stub.
  await page.evaluate(()=>{const s=VoidBabylon.scene;globalThis.testSlowObserver=s.onBeforeRenderObservable.add(()=>{const until=performance.now()+55;while(performance.now()<until){}});});
