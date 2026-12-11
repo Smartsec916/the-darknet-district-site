@@ -467,3 +467,44 @@ test('uniform texture release fails closed with unknown material or replaced reg
 test('uniform texture release independently detects retained copies and continues after a throwing disposal',()=>{
  for(const fault of ['retain','throw']){const f=uniformTextureFixture({fault});f.g.dispose();assert.equal(f.g.humanGuardTextureCleanupVerified(),false);assert.equal(f.g.cleanupSucceeded(),false);assert.ok(f.scene.textures.includes(f.copy));assert.ok(!f.scene.textures.includes(f.emissive));}
 });
+test('gate cleanup snapshot is captured once before outer scene disposal',()=>{
+ const scene={isDisposed:false,meshes:[],transformNodes:[],lights:[],materials:[],textures:[]};
+ let g;const f=fixture(source,{staticScene:scene,staticNodes:[],staticLights:[],staticOwn:[],holoOutcome:true,
+  scanGlow:{release:()=>true,cleanupSucceeded:()=>true,cleanupVerified:()=>true},
+  duringCleanup:()=>assert.equal(g.cleanupSnapshot(),null)});
+ g=f.g;f.holo.cleanupVerified=()=>true;
+ assert.equal(g.cleanupSnapshot(),null);g.dispose();const evidence=g.cleanupSnapshot();
+ assert.ok(Object.isFrozen(evidence));assert.equal(Object.keys(evidence).length,9);
+ assert.ok(Object.values(evidence).every(v=>v===true));
+ scene.isDisposed=true;delete scene.materials;g.dispose();
+ assert.equal(g.cleanupSnapshot(),evidence);assert.equal(evidence.sceneLive,true);
+ assert.equal(g.humanGuardMaterialCleanupVerified(),false);
+});
+test('gate cleanup snapshot does not turn a failed resource check into later success',()=>{
+ const f=staticResourceFixture({retainChild:true});f.scene.isDisposed=false;
+ f.g.dispose();const evidence=f.g.cleanupSnapshot();
+ assert.equal(evidence.callbacks,true);assert.equal(evidence.staticResources,false);
+ f.remove('meshes',f.child);assert.equal(f.g.staticCleanupVerified(),true);
+ assert.equal(f.g.cleanupSnapshot(),evidence);assert.equal(evidence.staticResources,false);
+});
+test('gate cleanup snapshot preserves the shared-material observation before scene disposal',()=>{
+ const f=humanMaterialFixture();f.scene.isDisposed=false;f.g.dispose();
+ const evidence=f.g.cleanupSnapshot();assert.equal(evidence.humanMaterials,true);
+ f.scene.materials.length=0;f.scene.textures.length=0;f.scene.isDisposed=true;
+ assert.equal(f.g.humanGuardMaterialCleanupVerified(),false);
+ assert.equal(f.g.cleanupSnapshot().humanMaterials,true);
+});
+test('gate cleanup snapshot denies missing or throwing hologram and scanner evidence',()=>{
+ for(const fault of ['missing','throw','false','already-disposed']){
+  const scene={isDisposed:fault==='already-disposed',meshes:[],transformNodes:[],lights:[],materials:[],textures:[]};
+  const verify=()=>{if(fault==='throw')throw Error('unknown');return fault==='already-disposed';};
+  const scanner={release:()=>true,cleanupSucceeded:()=>true};
+  if(fault!=='missing')scanner.cleanupVerified=verify;
+  const f=fixture(source,{staticScene:scene,staticNodes:[],staticLights:[],staticOwn:[],holoOutcome:true,scanGlow:scanner});
+  if(fault!=='missing')f.holo.cleanupVerified=verify;
+  f.g.dispose();const evidence=f.g.cleanupSnapshot();
+  assert.equal(evidence.sceneLive,fault!=='already-disposed');
+  assert.equal(evidence.hologram,fault==='already-disposed');
+  assert.equal(evidence.scannerGlow,fault==='already-disposed');
+ }
+});

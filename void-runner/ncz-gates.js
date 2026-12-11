@@ -420,7 +420,7 @@
     for(const b of sc.beams){if(b.ring){if(b.ring.isEnabled()!==vis){b.ring.setEnabled(vis);b.floorLine.setEnabled(vis);}if(vis){const o=Math.sin(sc.t*1.9+b.phase)*b.reach;b.ring.position.z=b.mid+o;b.floorLine.position.z=b.fmid+o;b.ring.visibility=sc.level;b.floorLine.visibility=sc.level*.6;}}
      else if(b.side){if(b.side.isEnabled()!==vis)b.side.setEnabled(vis);if(vis){b.side.position.z=b.mid+Math.sin(sc.t*2.6+b.phase)*b.reach;b.side.position.y=.75+.55*Math.sin(sc.t*1.7+b.phase);}}}
     if(sc.bar){if(sc.bar.isEnabled()!==vis)sc.bar.setEnabled(vis);if(vis)sc.bar.position.y=sc.h/2+Math.sin(sc.t*2.3)*(sc.h/2-.35);}}}
-  let cleanupOutcome=null,staticCleanupResources=null,guardCleanupResources=null,humanGuardCleanupResources=null,humanGuardMaterialResources=null,humanGuardTextureResources=null,humanGuardTextureRelease=null;
+  let cleanupOutcome=null,staticCleanupResources=null,guardCleanupResources=null,humanGuardCleanupResources=null,humanGuardMaterialResources=null,humanGuardTextureResources=null,humanGuardTextureRelease=null,gateCleanupSnapshot=null;
   // Only resources owned by the gate's static construction are covered here.
   // Guard controllers, shared asset subscriptions, hologram and effect-layer
   // membership require their own independent evidence.
@@ -597,10 +597,27 @@
    if(cleanupOutcome===null||humanGuardTextureRelease!==true||!humanGuardTextureResources?.complete)return false;
    try{const lists=materialRegistries();return !!lists&&[humanGuardTextureResources.lists[1],lists[1]].every(list=>[...humanGuardTextureResources.copies].every(t=>!list.includes(t)));}catch(e){return false;}
   };
+  // Capture gate-local evidence before the caller destroys the isolated scene.
+  // Shared-material survival cannot be checked after whole-scene teardown.
+  // This immutable diagnostic snapshot is not travel authorization or GPU proof.
+  const captureGateCleanupSnapshot=()=>{
+   const verified=fn=>{try{return fn()===true;}catch{return false;}};
+   return Object.freeze({
+    sceneLive:verified(()=>scene.isDisposed===false),
+    callbacks:cleanupOutcome===true,
+    staticResources:verified(staticCleanupVerified),
+    robotGuards:verified(guardCleanupVerified),
+    humanGuards:verified(humanGuardCleanupVerified),
+    humanMaterials:verified(humanGuardMaterialCleanupVerified),
+    humanTextures:verified(humanGuardTextureCleanupVerified),
+    scannerGlow:verified(()=>scanGlow.cleanupSucceeded()===true&&scanGlow.cleanupVerified()===true),
+    hologram:verified(()=>!!holo&&holo.cleanupSucceeded()===true&&holo.cleanupVerified()===true)
+   });
+  };
   return {tick,doors,scan,beginActorScan,ownsActorScan,endActorScan,quarter,guards,scanners,get hologram(){return holo;},actorLaneOccupied:()=>!disposed&&mountedActorInLane(actorPeople(),Q,quarter),actorOwnsLane:(actor,identity,lane)=>!disposed&&mountedActorOwnsLane(actorPeople(),Q,quarter,actor,identity,lane),actorPosition:actor=>{if(disposed)return null;const actorRecord=actorPeople()?.get?.(actor),p=mountedActorPosition(actorRecord);return p?{...p,quarter,identity:actorRecord.node}:null;},stats:()=>({gates:Q.gatesOf(quarter).map(g=>g.id),doors:doorList.length,guards:guards.filter(p=>p.node).length,lights:lights.length}),
    // Callback completion is only one part of cleanup evidence; it does not prove
    // that an underlying resource implementation actually freed its resources.
-   cleanupSucceeded:()=>cleanupOutcome===true,staticCleanupVerified,guardCleanupVerified,humanGuardCleanupVerified,
+   cleanupSucceeded:()=>cleanupOutcome===true,cleanupSnapshot:()=>gateCleanupSnapshot,staticCleanupVerified,guardCleanupVerified,humanGuardCleanupVerified,
    allGuardCleanupVerified:()=>guardCleanupVerified()&&humanGuardCleanupVerified(),humanGuardMaterialCleanupVerified,humanGuardTextureCleanupVerified,
    scannerGlowCleanupSucceeded:()=>scanGlow.cleanupSucceeded(),scannerGlowCleanupVerified:()=>scanGlow.cleanupVerified(),
    dispose(){if(disposed)return;disposed=true;
@@ -615,7 +632,7 @@
     for(const n of nodes)attempt(()=>n.dispose(false,false));
     for(const o of own)attempt(()=>o.dispose());
     attempt(()=>{humanGuardTextureRelease=releaseHumanGuardTextureCopies(humanGuardTextureResources);if(humanGuardTextureResources?.copies.size&&humanGuardTextureRelease!==true)failed=true;});
-    own.length=0;cleanupOutcome=!failed;
+    own.length=0;cleanupOutcome=!failed;gateCleanupSnapshot=captureGateCleanupSnapshot();
     if(hasError)throw firstError;
    }};
  }
