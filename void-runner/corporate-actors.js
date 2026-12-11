@@ -116,7 +116,8 @@
    assetSubscriptionCleanupVerified(){return wearing.assetSubscriptionCleanupVerified();},
    observerCleanupVerified(){return wearing.observerCleanupVerified();},
    instanceCleanupVerified(){return wearing.instanceCleanupVerified();},
-   dispose(){wearing.dispose();rootN.dispose(false,true);}};
+   // Primitive materials are registered in the caller's own list. A retained imported descendant may still use container-owned materials.
+   dispose(){wearing.dispose();rootN.dispose(false,false);}};
   const wearing=wearModel(r,{B,scene,shell,look});
   return r;
  }
