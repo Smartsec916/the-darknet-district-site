@@ -117,15 +117,24 @@
  // The glow layer is shared with other world geometry. Own only the exact
  // exclusion registrations added by this mount; never dispose the layer.
  function createScanGlowOwner(){
-  const entries=[];let outcome=null;
+  const entries=[];let outcome=null,observed=false,registrationVerified=true;
+  // Eligibility is public Babylon evidence, not a GPU or exact internal list proof.
+  // A mesh already ineligible may be owned by another exclusion or inclusion mode.
+  function eligibility(layer,mesh){
+   try{return mesh?.isDisposed?.()===false&&typeof layer?.hasMesh==='function'?
+    (()=>{const value=layer.hasMesh(mesh);return typeof value==='boolean'?value:null;})():null;}
+   catch{return null;}
+  }
   return {
    exclude(layer,mesh){
     if(!layer)return;
     if(outcome!==null)throw Error('scanner glow owner released');
     if(entries.some(e=>e.layer===layer&&e.mesh===mesh))return;
+    if(eligibility(layer,mesh)!==true){registrationVerified=false;return;}
     // Record before adding: a throwing add can still have changed the layer.
     entries.push({layer,mesh});
-    layer.addExcludedMesh(mesh);
+    try{layer.addExcludedMesh(mesh);}catch(e){registrationVerified=false;throw e;}
+    if(eligibility(layer,mesh)!==false)registrationVerified=false;
    },
    release(){
     if(outcome!==null)return outcome;
@@ -133,10 +142,12 @@
     for(const {layer,mesh} of entries){
      try{layer.removeExcludedMesh(mesh);}catch(e){ok=false;}
     }
+    // Inspect the original layer before the gate disposes its geometry.
+    observed=registrationVerified&&ok&&entries.every(({layer,mesh})=>eligibility(layer,mesh)===true);
     entries.length=0;outcome=ok;return outcome;
    },
-   // Callback outcome only, not independent proof of effect-layer membership.
-   cleanupSucceeded:()=>outcome===true
+   cleanupSucceeded:()=>outcome===true,
+   cleanupVerified:()=>outcome===true&&observed
   };
  }
  function build({B,scene,parent,quality,quarter,instance,actorPeople=()=>null,doorContext}){
@@ -495,7 +506,7 @@
    // that an underlying resource implementation actually freed its resources.
    cleanupSucceeded:()=>cleanupOutcome===true,staticCleanupVerified,guardCleanupVerified,humanGuardCleanupVerified,
    allGuardCleanupVerified:()=>guardCleanupVerified()&&humanGuardCleanupVerified(),
-   scannerGlowCleanupSucceeded:()=>scanGlow.cleanupSucceeded(),
+   scannerGlowCleanupSucceeded:()=>scanGlow.cleanupSucceeded(),scannerGlowCleanupVerified:()=>scanGlow.cleanupVerified(),
    dispose(){if(disposed)return;disposed=true;
     staticCleanupResources=captureStaticCleanup();guardCleanupResources=captureGuardCleanup();humanGuardCleanupResources=captureHumanGuardCleanup();
     let failed=false,hasError=false,firstError;

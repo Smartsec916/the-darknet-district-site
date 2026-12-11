@@ -140,10 +140,12 @@ const channel=process.env.BROWSER_CHANNEL||'msedge',result={resources:[],vr:[],t
    const layer=new B.GlowLayer('scanner-glow-proof',scene,{mainTextureFixedSize:32});
    const mesh=name=>B.MeshBuilder.CreateBox(name,{size:1},scene);
    const sheet=mesh('scanner-sheet'),floor=mesh('scanner-floor'),other=mesh('unrelated-exclusion'),fault=mesh('retained-exclusion');
-   const owner=create(),retained=create(),eligible=[sheet,floor,other,fault].every(m=>layer.hasMesh(m)===true);
-   layer.addExcludedMesh(other);owner.exclude(layer,sheet);owner.exclude(layer,floor);owner.exclude(layer,sheet);
+   const owner=create(),retained=create(),preexisting=create(),eligible=[sheet,floor,other,fault].every(m=>layer.hasMesh(m)===true);
+   layer.addExcludedMesh(other);preexisting.exclude(layer,other);sheet.setEnabled(false);owner.exclude(layer,sheet);owner.exclude(layer,floor);owner.exclude(layer,sheet);
    const excluded=[sheet,floor,other].every(m=>layer.hasMesh(m)===false);
    const callback=owner.release()===true&&owner.cleanupSucceeded()===true;
+   const independentlyVerified=owner.cleanupVerified()===true;
+   const preservesPreexisting=preexisting.release()===true&&preexisting.cleanupVerified()===false&&layer.hasMesh(other)===false;
    const removed=[sheet,floor].every(m=>layer.hasMesh(m)===true&&!m.isDisposed());
    const unrelated=layer.hasMesh(other)===false&&!other.isDisposed()&&scene.effectLayers.includes(layer);
    const repeat=owner.release()===true&&layer.hasMesh(sheet)===true&&layer.hasMesh(floor)===true;
@@ -154,10 +156,10 @@ const channel=process.env.BROWSER_CHANNEL||'msedge',result={resources:[],vr:[],t
    let silentFailure;
    try{
     layer.removeExcludedMesh=function(m){if(m!==fault)return remove.call(this,m);};
-    silentFailure=retained.release()===true&&retained.cleanupSucceeded()===true&&layer.hasMesh(fault)===false&&!fault.isDisposed();
+    silentFailure=retained.release()===true&&retained.cleanupSucceeded()===true&&retained.cleanupVerified()===false&&layer.hasMesh(fault)===false&&!fault.isDisposed();
    }finally{layer.removeExcludedMesh=remove;layer.removeExcludedMesh(fault);}
    const restored=layer.hasMesh(fault)===true&&layer.hasMesh(other)===false;
-   result={eligible,excluded,callback,removed,unrelated,repeat,silentFailure,restored};
+   result={eligible,excluded,callback,independentlyVerified,preservesPreexisting,removed,unrelated,repeat,silentFailure,restored};
   }finally{scene.dispose();}
   return {...result,isolated:VoidBabylon.scene===sourceScene&&engine.scenes.length===before.length&&before.every((s,i)=>engine.scenes[i]===s)};
  });

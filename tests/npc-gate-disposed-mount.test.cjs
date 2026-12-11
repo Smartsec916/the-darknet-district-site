@@ -317,36 +317,76 @@ function scanGlowOwner(source){
  assert.ok(a>=0&&b>a);
  return new Function(source.slice(a,b)+'\nreturn createScanGlowOwner();')();
 }
+const scanMesh=(props={})=>({isDisposed:()=>false,...props});
 test('scanner glow cleanup removes only exact owned exclusions before geometry',()=>{
- const owner=scanGlowOwner(source),mesh={name:'scan'},floor={name:'floor'},other={name:'scan'},members=new Set([other]),calls=[];
- const layer={addExcludedMesh:m=>members.add(m),removeExcludedMesh:m=>{calls.push(m);members.delete(m);},dispose(){throw Error('shared layer must survive');}};
+ const owner=scanGlowOwner(source),mesh=scanMesh({name:'scan'}),floor=scanMesh({name:'floor'}),other=scanMesh({name:'scan'}),members=new Set([other]),calls=[];
+ const layer={hasMesh:m=>!members.has(m),addExcludedMesh:m=>members.add(m),removeExcludedMesh:m=>{calls.push(m);members.delete(m);},dispose(){throw Error('shared layer must survive');}};
  owner.exclude(layer,mesh);owner.exclude(layer,mesh);owner.exclude(layer,floor);
  const f=fixture(source,{scanGlow:owner,staticNodes:[{dispose(){assert.deepEqual([...members],[other]);}}]});
  assert.equal(f.g.scannerGlowCleanupSucceeded(),false);f.g.dispose();f.g.dispose();
  assert.deepEqual(calls,[mesh,floor]);assert.equal(f.g.scannerGlowCleanupSucceeded(),true);assert.equal(f.g.cleanupSucceeded(),true);
 });
 test('scanner glow cleanup uses the original layer even after a scene layer replacement',()=>{
- const owner=scanGlowOwner(source),mesh={},original=new Set(),replacement=new Set([mesh]);
- const layer={addExcludedMesh:m=>original.add(m),removeExcludedMesh:m=>original.delete(m)};
+ const owner=scanGlowOwner(source),mesh=scanMesh(),original=new Set(),replacement=new Set([mesh]);
+ const layer={hasMesh:m=>!original.has(m),addExcludedMesh:m=>original.add(m),removeExcludedMesh:m=>original.delete(m)};
  const scene={effectLayers:[layer]},f=fixture(source,{scanGlow:owner,staticScene:scene});
  owner.exclude(layer,mesh);scene.effectLayers=[{removeExcludedMesh:m=>replacement.delete(m)}];
  f.g.dispose();assert.equal(original.size,0);assert.equal(replacement.has(mesh),true);assert.equal(f.g.scannerGlowCleanupSucceeded(),true);
 });
 test('scanner glow removal failure is sticky and other exclusions and geometry still release',()=>{
- const owner=scanGlowOwner(source),bad={},good={},members=new Set(),calls=[];let geometry=0;
- const layer={addExcludedMesh:m=>members.add(m),removeExcludedMesh:m=>{calls.push(m);if(m===bad)throw Error('remove');members.delete(m);}};
+ const owner=scanGlowOwner(source),bad=scanMesh(),good=scanMesh(),members=new Set(),calls=[];let geometry=0;
+ const layer={hasMesh:m=>!members.has(m),addExcludedMesh:m=>members.add(m),removeExcludedMesh:m=>{calls.push(m);if(m===bad)throw Error('remove');members.delete(m);}};
  owner.exclude(layer,bad);owner.exclude(layer,good);
  const f=fixture(source,{scanGlow:owner,staticNodes:[{dispose(){geometry++;}}]});
  f.g.dispose();f.g.dispose();assert.deepEqual(calls,[bad,good]);assert.equal(geometry,1);assert.equal(members.has(bad),true);assert.equal(members.has(good),false);
  assert.equal(f.g.scannerGlowCleanupSucceeded(),false);assert.equal(f.g.cleanupSucceeded(),false);
 });
 test('scanner glow tracks attempted adds and missing removal APIs fail closed',()=>{
- const owner=scanGlowOwner(source),mesh={},members=new Set(),layer={addExcludedMesh:m=>{members.add(m);throw Error('add');},removeExcludedMesh:m=>members.delete(m)};
+ const owner=scanGlowOwner(source),mesh=scanMesh(),members=new Set(),layer={hasMesh:m=>!members.has(m),addExcludedMesh:m=>{members.add(m);throw Error('add');},removeExcludedMesh:m=>members.delete(m)};
  assert.throws(()=>owner.exclude(layer,mesh),/add/);assert.equal(owner.release(),true);assert.equal(members.size,0);
- const missing=scanGlowOwner(source);missing.exclude({addExcludedMesh(){}},mesh);assert.equal(missing.release(),false);assert.equal(missing.cleanupSucceeded(),false);
+ const missing=scanGlowOwner(source);missing.exclude({hasMesh:()=>true,addExcludedMesh(){}},mesh);assert.equal(missing.release(),false);assert.equal(missing.cleanupSucceeded(),false);
 });
 test('scanner glow absent layer is harmless and both scanner surfaces use the owner',()=>{
  const owner=scanGlowOwner(source);owner.exclude(null,{});const f=fixture(source,{scanGlow:owner});f.g.dispose();
  assert.equal(f.g.scannerGlowCleanupSucceeded(),true);
  assert.ok(source.includes('scanGlow.exclude(glowLayer,p)'));assert.ok(source.includes('scanGlow.exclude(glowLayer,floorLine)'));
+});
+
+test('scanner eligibility proof requires observed registration and live removal',()=>{
+ const owner=scanGlowOwner(source),mesh=scanMesh(),members=new Set();
+ const layer={hasMesh:m=>!members.has(m),addExcludedMesh:m=>members.add(m),removeExcludedMesh:m=>members.delete(m)};
+ owner.exclude(layer,mesh);assert.equal(owner.cleanupVerified(),false);
+ const f=fixture(source,{scanGlow:owner,staticNodes:[{dispose(){assert.equal(owner.cleanupVerified(),true);}}]});
+ f.g.dispose();assert.equal(f.g.scannerGlowCleanupVerified(),true);assert.equal(owner.release(),true);assert.equal(owner.cleanupVerified(),true);
+});
+test('scanner eligibility proof rejects a silent removal failure separately from callbacks',()=>{
+ const owner=scanGlowOwner(source),mesh=scanMesh(),members=new Set();
+ const layer={hasMesh:m=>!members.has(m),addExcludedMesh:m=>members.add(m),removeExcludedMesh(){}};
+ owner.exclude(layer,mesh);assert.equal(owner.release(),true);assert.equal(owner.cleanupSucceeded(),true);
+ assert.equal(owner.cleanupVerified(),false);members.delete(mesh);assert.equal(owner.cleanupVerified(),false);
+});
+test('scanner eligibility proof never removes pre-existing or unobservable exclusions',()=>{
+ for(const hasMesh of [()=>false,undefined,()=>{throw Error('query');},()=>null]){
+  const owner=scanGlowOwner(source),mesh=scanMesh();let adds=0,removes=0;
+  owner.exclude({hasMesh,addExcludedMesh(){adds++;},removeExcludedMesh(){removes++;}},mesh);
+  assert.equal(owner.release(),true);assert.equal(owner.cleanupVerified(),false);assert.deepEqual([adds,removes],[0,0]);
+ }
+});
+test('scanner eligibility proof denies silent add failure, disposed mesh and changing inclusion mode',()=>{
+ for(const fault of ['add','disposed','inclusion','query']){
+  const owner=scanGlowOwner(source),members=new Set();let disposed=false,restricted=false,query=false;
+  const mesh=scanMesh({isDisposed:()=>disposed});
+  const layer={hasMesh:m=>{if(query)throw Error('query');return !restricted&&!members.has(m);},addExcludedMesh:m=>{if(fault!=='add')members.add(m);},removeExcludedMesh:m=>members.delete(m)};
+  owner.exclude(layer,mesh);disposed=fault==='disposed';restricted=fault==='inclusion';query=fault==='query';
+  assert.equal(owner.release(),true);assert.equal(owner.cleanupVerified(),false);assert.equal(members.size,0);
+ }
+});
+test('scanner eligibility proof rejects a throwing add but cleans the attempted exclusion',()=>{
+ const owner=scanGlowOwner(source),mesh=scanMesh(),members=new Set();
+ const layer={hasMesh:m=>!members.has(m),addExcludedMesh:m=>{members.add(m);throw Error('add');},removeExcludedMesh:m=>members.delete(m)};
+ assert.throws(()=>owner.exclude(layer,mesh),/add/);assert.equal(owner.release(),true);assert.equal(owner.cleanupVerified(),false);assert.equal(members.size,0);
+});
+test('scanner eligibility proof accepts no optional glow layer after release',()=>{
+ const owner=scanGlowOwner(source);owner.exclude(null,scanMesh());assert.equal(owner.cleanupVerified(),false);
+ assert.equal(owner.release(),true);assert.equal(owner.cleanupVerified(),true);
 });
