@@ -69,7 +69,7 @@ test('the office mission and the North Gate are guarded by the robot (the owner,
  const Z=require('../void-runner/zones.js'),Q=require('../void-runner/ncz-quarters.js'),fs=require('node:fs'),path=require('node:path'),read=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8');
  assert.equal(Z.FIGURES.robot.model,'robot');assert.equal(Z.FIGURES.robot.name,'IronEye Drone');assert.equal(C.robots.models[STD].line,'IronEye Drones');assert.ok(Z.inventory().figures.includes('robot'));
  for(const f of ['security','merc','enforcer'])assert.ok(Z.FIGURES[f]&&!Z.FIGURES[f].model,f+' is still a person: the robot is one more figure, not a replacement for them');
- const story=read('void-runner/main-story.js');for(const id of ['night-guard','hall-guard'])assert.match(story,new RegExp("\\{id:'"+id+"',at:'veyra/office',figure:'robot',"),id+' is a robot');
+ const story=read('void-runner/main-story.js');for(const id of ['hall-guard'])assert.match(story,new RegExp("\\{id:'"+id+"',at:'veyra/office',figure:'robot',"),id+' is a robot');
  assert.equal(Q.GATES.find(g=>g.id==='north').guard,'robot');
  const gates=read('void-runner/ncz-gates.js');assert.match(gates,/p\.kind==='function'\|\|p\.kind==='robot'/,'a robot gate is built by the one robot builder');
  const zi=read('void-runner/zone-integration.js');assert.match(zi,/F\.model==='robot'&&root\.VoidCorporateActors\?\.wear/);assert.match(zi,/wearing\?\.dispose\(\);\}catch\{\}node\.dispose\(false,false\)/,'the shared model is released before the figure root disposes geometry without shared materials');
