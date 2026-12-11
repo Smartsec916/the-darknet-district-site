@@ -100,7 +100,20 @@ Table: [FAITH_AND_PROFIT.md](FAITH_AND_PROFIT.md#cast-and-voices).
 
 In [faith-and-profit-review/](faith-and-profit-review/). All were taken in a headless browser with software rendering, so they are darker and flatter than the game on a real graphics card.
 
-SCREENSHOT_LIST
+| File | What it shows |
+|---|---|
+| `01-mission-017-cargo-pod-by-the-wren.jpg` | Cockpit: the scanner panel, a cargo pod identified beside the Lattice Wren, the "hold V to recover" prompt |
+| `02-mission-017-second-harvest.jpg` | The Second Harvest identified in the lane |
+| `03-mission-022-unregistered-receiver.jpg` | Running dark at Relay 09: the hidden receiver found by listening |
+| `04-the-graveyard.jpg` | The Graveyard's daily field with a pod in range |
+| `05-sanctuary-silent-sitting.jpg` | The Communion Sanctuary during a silent sitting |
+| `06-havens-reach.jpg`, `07-havens-reach-meeting-house.jpg` | Haven's Reach and its meeting house (stand-in people) |
+| `08-crosspoint-hangar.jpg` | Crosspoint Station's hangar |
+| `09-crosspoint-commons-dace-morrow.jpg` | The commons: Dace Morrow, the EXCHANGE FLOOR and STATION RECORDS signs |
+| `10-crosspoint-exchange-prices.jpg` | The exchange price board |
+| `11-mission-020-grain-short-at-the-skyport.jpg` | Grain marked SHORT at the Skyport desk during the shortage |
+| `12-mission-023-the-case.jpg` | Opening the held case |
+| `13-mission-023-decision.jpg` | The decision menu |
 
 ## 9. Audit findings
 
@@ -154,7 +167,47 @@ The full list of ten is in the lore file, section 4. The ones that block release
 
 ## 12. Test results and limitations
 
-TEST_RESULTS
+### Automated tests (run 14 Dec 2026)
+
+| Suite | Result |
+|---|---|
+| `npm test` (the whole game) | 2,638 tests: 2,635 pass, 0 fail, 3 skipped (the same 3 as before the chapter) |
+| Python save and server suites (7 files) | 84 tests, all pass |
+| `tests/faith-chapter.test.cjs` (new, 6 tests) | Held back from the public game; passes the game's own mission checker; full play-through 017 to 025 with five different pairs of decisions; decisions made once and gains only; trade and salvage limits; people, places and page order |
+| `tests/ship-scan.test.cjs` (new, 17 tests) | Sweeps, listening, identification, recovery, no duplication, a full hold, the Graveyard's daily deal, save rules, nothing revealed early |
+
+### Played in a real browser (headless Chromium, software rendering), with the real mission engine
+
+| What | Result |
+|---|---|
+| Mission 017, from the first sweep to identifying the Second Harvest (sweep, both debris, the Wren, recorder, a pod, the second hull) | Works. The first leg was flown; later legs were placed by the test |
+| Mission 018, start to the last step at Haven's Reach (Venn, the track, Edda, Jonah, price board, meeting house, Ruth, the sailing paper) | Works |
+| Mission 019 at Crosspoint (Dace, both records saved at the terminal, Ilse, Tamsin) | Works |
+| Mission 020 through all three markets (Wynn, the SHORT board at the Skyport, Rhett, Jonah, the SHORT board at Haven's Reach, the bond record, Dace) | Works |
+| Mission 022's scanning (listening dark finds the relay and the receiver; an active sweep does not find the receiver; the relay remembers a ship that copies its log with the radar on) | Works, against a stand-in step rather than the mission itself |
+| Mission 023 start to finish (Oren, the manifest, the case, the DECISION button, the choice, standing +5, 1,000 credits) | Works |
+| Missions 024 and 025 start to finish (both conversations, the choice, 800 credits, Mission 025 arriving, the consequence scene, Edda, the ending, 1,500 credits) | Works |
+| Buying at a desk, selling limits, a full hold, a pod taken once only, the Graveyard | Works |
+| The sanctuary: people present, a sitting, a leaver walking out, sitting down and standing up | Works |
+| Console errors during all of the above | None |
+
+### Not verified (please read)
+
+- **A complete flight leg in the browser:** a real warp arrival at a site followed by a real dock back at High Quay or Crosspoint. Both attempts stalled in the en-route encounter, which the test script could not fly through. The steps themselves are covered by unit tests, and the "jump" step was seen to complete once the warp ran. **Recommended: fly one leg yourself.**
+- **Mission 021 in the browser** (NeoChinatown: Fish, Admin, Iris's call). Covered by the play-through unit test only.
+- **The returning-to-Syn-7 ends of Missions 017 to 020 in the browser**, because they follow a real dock. Covered by unit tests.
+- **Two real players at once.** Not possible in this environment. What is tested is that two separate saves see the same world and keep separate progress.
+- **The licensed ship models for the wrecks.** They are not in this environment; the wrecks drew as plain stand-in shapes here.
+- **Performance on your hardware** and how the new places look with a real graphics card. Every screenshot here is software-rendered.
+- **Voices and lip-sync for 016 to 025.** Nothing is recorded.
+- **The final lamp positions on Relay 09** were adjusted after the last screenshot and not looked at again.
+
+### Known issues
+
+- **V is the scan key, and V is also the default push-to-talk key for District voice chat** (which is opt-in). They overlap in flight. One of them should move.
+- The decision menu's options are not individually outlined in yellow; the button that opens it is.
+- Desk, notice and scan steps have written instructions but no arrow.
+- Positions in the scan sites are about half of what was first planned, because a Kestrel is slow (24 m/s at most).
 
 ### Restrictions added, widened, removed or kept (required by the project rules)
 
