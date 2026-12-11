@@ -409,7 +409,7 @@
     SYN("Visit the sanctuary and the clinic. Speak with the people waiting for these supplies. I suspect you'll find their value difficult to express in credits."),
     SYN('Speaking of credits, here are your 600. Your assistance is appreciated.')]}],
   ending:{npc:'',place:'',label:'',say:[]},choices:[],unlocks:[]};
- /* MISSION 016 "Echoes of the Nexus": PROPOSED, PENDING THE OWNER'S REVIEW (his revised script, Dec 2026; docs/void-runner/FAITH_AND_PROFIT_SCRIPT_015-018.md).
+ /* MISSION 016 "Echoes of the Nexus": APPROVED WITH REVISIONS by the owner (Dec 2026); HELD BACK FROM PLAYERS only until he picks the five voices and they are recorded (his script; docs/void-runner/FAITH_AND_PROFIT_SCRIPT_015-018.md).
     NOT IN THE GAME: trees() leaves it out, it has no number in the ledger yet and nothing starts it. It is kept here so it can be tested and reviewed:
     pendingTrees() gives the chapter with it added (Dev Tools > Test > "missions pending review" plays it in a throwaway session; tests apply it the same way).
     The spoken lines are the owner's own wording. The labels, the evidence text and the ceremony are new and listed for his review.

@@ -102,17 +102,44 @@
    }
   }
  }
- /* THE SANCTUARY CEREMONY (Mission 016, objective 2; PROPOSED, for the owner's review: docs/void-runner/FAITH_AND_PROFIT_SCRIPT_015-018.md).
-    A quiet sitting, told by what is there to see and hear: nobody speaks. People sit on the benches or stand by a column; some carry visible cybernetics
-    and some do not; one rests a hand on the main column. The columns' light rises and falls slowly and a low carrier tone holds under it.
-    Shown by sanctuary-ceremony.js while a mission step watches one of `watch` (and from Dev Tools). Existing models and clips only.
-    Each person: model, where (metres from the sanctuary's centre: dx along the street, dz out from the wall), which way they face, the clip, and whether they show implants. */
- const CEREMONY={watch:['lumen-4'],tone:{hz:[98,147,196.4],gain:.05},pulse:{seconds:9,low:.55,high:1.25},people:[
+ /* THE SANCTUARY, ALWAYS IN USE (owner's decision, "Finalize Mission 016": APPROVED). Not a mission set piece: people come and go all day whether or not
+    anybody is on Mission 016, and the mission's "stay and watch" step simply watches what is already there.
+    - Eight worshippers have a place each (three benches, the main column, the two side columns, two standing back); some show implants, some do not.
+      Between three and eight are in at any time. Who is in is worked out from the real clock in eight-minute turns, with no saved state and no
+      per-player copy: every player who looks at the sanctuary at the same moment works out the same people in the same places, which is how the
+      rest of the shared street life agrees between players (district-life.js). Nobody is spawned for a mission.
+    - Arrivals walk in from the street during the last minute before their turn; leavers walk out during the first minute after it.
+    - About one turn in four is a SITTING: at least six people, the columns' light rises and falls more deeply and the carrier tone is a little fuller.
+      Still silent: no spoken prayer and no further practice is shown (owner: "The ceremony should remain silent for now").
+    - The west bench is never given to a worshipper: it is the player's seat (two places).
+    Each person: id, model, dx along the street and dz out from the wall (metres from the sanctuary's centre), facing, clip at the place, shows implants. */
+ const SANCTUARY={watch:['lumen-4'],turn:480,walk:60,street:7.4,aisle:4.7,speed:1.3,tone:{hz:[98,147,196.4],gain:.03,sitting:.05},pulse:{seconds:9,low:.75,high:1.1,sittingLow:.55,sittingHigh:1.25},
+  seats:[[-5.85,2.4,0],[-4.95,2.4,0]],people:[
   ['sitter-west','communion-tech',-2.8,2.4,0,'sit',true],['sitter-east','regular-01',2.8,2.4,0,'sit',false],['sitter-far-east','cyborg-01',5.4,2.4,0,'sit',true],
-  ['at-the-column','cyborg-01',0,3.55,0,'interact',true],['west-column','communion-worker',-4.1,3.5,0,'watch',true],['standing-back','vesper-trader',-6,4.1,0,'watch',false]]};
- function ceremony(){const p=at('sanctuary');return {place:p.id,centre:[p.x,p.z-DEPTH/2],watch:[...CEREMONY.watch],tone:{...CEREMONY.tone,hz:[...CEREMONY.tone.hz]},pulse:{...CEREMONY.pulse},
-  people:CEREMONY.people.map(([id,model,dx,dz,yaw,clip,implants])=>({id:'ceremony-'+id,model,x:p.x+dx,z:p.z-dz,yaw,clip,implants}))};}
- const api={places,people,solids,interactions,noticeAt,art,block,DEPTH,ceremony};
+  ['at-the-column','cyborg-01',0,3.55,0,'interact',true],['west-column','communion-worker',-4.1,3.5,0,'watch',true],['east-column','vesper-pilot',4.1,3.5,0,'watch',false],
+  ['standing-back','vesper-trader',-6.3,4.3,0,'watch',false],['standing-back-east','vesper-mechanic',6.3,4.3,0,'watch',false]]};
+ const mix=(a,b)=>{let h=(Math.imul(a|0,0x9E3779B1)^Math.imul((b|0)+0x7F4A7C15,0x85EBCA6B))>>>0;h^=h>>>15;h=Math.imul(h,0x2C1B3C6D)>>>0;h^=h>>>12;h=Math.imul(h,0x297A2D39)>>>0;return (h^h>>>15)>>>0;};
+ const sittingTurn=n=>mix(n,977)%4===0;
+ function turnOf(n){const count=Math.max(sittingTurn(n)?6:3,3+mix(n,31)%6),order=SANCTUARY.people.map((_,i)=>i).sort((a,b)=>mix(n,100+a)-mix(n,100+b)||a-b);return new Set(order.slice(0,count));}
+ /* The sanctuary at a moment (now: real milliseconds, Date.now()). people: everyone in sight, each with where they are, which way they face, what they are doing
+    ('walk', or their clip at their place) and whether they are at their place (`at`). */
+ function sanctuary(now){const p=at('sanctuary'),S=SANCTUARY,t=Math.max(0,Number(now)||0)/1000,n=Math.floor(t/S.turn),into=t-n*S.turn,cur=turnOf(n),prev=turnOf(n-1),next=turnOf(n+1),people=[];
+  S.people.forEach(([id,model,dx,dz,yaw,clip,implants],i)=>{const side=i%2?1:-1,path=[[side*10.5,S.street],[dx,S.aisle],[dx,dz]],legs=[Math.hypot(path[1][0]-path[0][0],path[1][1]-path[0][1]),Math.hypot(path[2][0]-path[1][0],path[2][1]-path[1][1])],total=legs[0]+legs[1],need=total/S.speed,late=mix(n,300+i)%Math.max(1,Math.floor(S.walk-need));
+   let walked=null,leaving=false;   // metres along the path from the street; null = at the place
+   if(!cur.has(i)){
+    if(prev.has(i)&&into<late+need){leaving=true;walked=into<late?total:total-(into-late)*S.speed;}
+    else if(next.has(i)){const start=S.turn-S.walk+mix(n+1,300+i)%Math.max(1,Math.floor(S.walk-need));if(into<start)return;walked=Math.min(total,(into-start)*S.speed);}
+    else return;}
+   const out={id:'sanctuary-'+id,model,implants,clip,at:walked===null||walked>=total};
+   if(out.at){out.x=p.x+dx;out.z=p.z-dz;out.yaw=yaw;}
+   else{const k=walked<legs[0]?0:1,f=k?(walked-legs[0])/legs[1]:walked/legs[0],a=path[k],b=path[k+1],x=a[0]+(b[0]-a[0])*f,z=a[1]+(b[1]-a[1])*f,dirX=(b[0]-a[0])*(leaving?-1:1),dirZ=-(b[1]-a[1])*(leaving?-1:1);
+    out.x=p.x+x;out.z=p.z-z;out.yaw=Math.atan2(dirX,dirZ);out.clip='walk';out.leaving=leaving;}
+   people.push(out);});
+  const sitting=sittingTurn(n);
+  return {place:p.id,centre:[p.x,p.z-DEPTH/2],watch:[...S.watch],turn:n,into,sitting,tone:{hz:[...S.tone.hz],gain:sitting?S.tone.sitting:S.tone.gain},pulse:{seconds:S.pulse.seconds,low:sitting?S.pulse.sittingLow:S.pulse.low,high:sitting?S.pulse.sittingHigh:S.pulse.high},
+   people,present:people.filter(x=>x.at).length,seats:S.seats.map(([dx,dz,yaw],i)=>({id:'sanctuary-seat-'+(i+1),x:p.x+dx,z:p.z-dz,yaw}))};}
+ sanctuary.turnSeconds=SANCTUARY.turn;sanctuary.cast=()=>SANCTUARY.people.map(([id,model,dx,dz,yaw,clip,implants])=>({id:'sanctuary-'+id,model,dx,dz,clip,implants}));
+ const api={places,people,solids,interactions,noticeAt,art,block,DEPTH,sanctuary};
  if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.VoidHighQuayDistricts=api;
  if(typeof window==='undefined'||typeof module!=='undefined'&&module.exports)return;
  const wait=setInterval(()=>{

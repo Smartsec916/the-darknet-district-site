@@ -101,16 +101,25 @@ test('Cybernetics: the seven proposed implants, slots, prices, fitting, the comp
  // what is kept fits the save server's flag limits (a string of 200 characters at most)
  assert.ok(CY.write(CY.CATALOG.map(c=>({id:c.id,tier:3}))).length<=200);});
 
-test('The sanctuary ceremony: six people at the sanctuary, some with implants and some without, on existing models and clips; three columns',()=>{
- const c=HQ.ceremony(),place=HQ.places.find(p=>p.id==='hq-sanctuary');assert.equal(c.place,'hq-sanctuary');assert.deepEqual(c.watch,[LUMEN]);assert.equal(c.people.length,6);
- assert.ok(c.people.some(p=>p.implants)&&c.people.some(p=>!p.implants),'with and without implants');
- const crowd=fs.readFileSync(R('void-runner/crowd.js'),'utf8');for(const p of c.people){const m=new RegExp("'"+p.model+"':\\[([^\\]]*)\\]").exec(crowd);assert.ok(m,p.model+' is an existing model');assert.ok(m[1].includes("'"+p.clip+"'"),p.model+' has the clip '+p.clip);
-  assert.ok(Math.abs(p.x-place.x)<=place.width/2&&p.z<=place.z&&p.z>=place.z-HQ.DEPTH,'stands under the sanctuary canopy');}
- assert.ok(c.tone.gain<=.08,'the carrier tone is quiet');assert.ok(c.pulse.seconds>=6,'the light changes slowly');
- assert.equal(HQ.solids().filter(s=>/^hq-sanctuary-column/.test(s.id)).length,3);
- // nobody stands inside a column or a bench, or on top of a resident
- const solid=HQ.solids().filter(s=>/^hq-sanctuary-(column|bench)/.test(s.id));
- for(const p of c.people.filter(p=>p.clip!=='sit'))for(const s of solid)assert.ok(Math.abs(p.x-s.position[0])>s.size[0]/2||Math.abs(p.z-s.position[2])>s.size[2]/2,p.id+' is clear of '+s.id);});
+test('The sanctuary is always in use: three to eight worshippers all day on one shared clock, some with implants and some without, existing models and clips',()=>{
+ const place=HQ.places.find(p=>p.id==='hq-sanctuary'),t0=Date.UTC(2026,11,11),crowd=fs.readFileSync(R('void-runner/crowd.js'),'utf8'),cast=HQ.sanctuary.cast();
+ assert.equal(cast.length,8);assert.ok(cast.some(p=>p.implants)&&cast.some(p=>!p.implants),'with and without implants');
+ for(const p of cast){const m=new RegExp("'"+p.model+"':\\[([^\\]]*)\\]").exec(crowd);assert.ok(m,p.model+' is an existing model');for(const c of [p.clip,'walk'])assert.ok(m[1].includes("'"+c+"'"),p.model+' has the clip '+c);
+  assert.ok(Math.abs(p.dx)<=place.width/2&&p.dz>=0&&p.dz<=HQ.DEPTH,p.id+' has a place under the canopy');}
+ // a whole day, every five seconds: never fewer than three or more than eight at their places; people do arrive and leave; sittings happen, but not always
+ const counts=new Set();let walkers=0,sittings=0,turns=new Set(),leaving=0,arriving=0;
+ for(let t=0;t<86400;t+=5){const s=HQ.sanctuary(t0+t*1000);assert.ok(s.present>=3&&s.present<=8,'present '+s.present+' at '+t);counts.add(s.present);turns.add(s.turn);if(s.sitting){sittings++;assert.ok(s.present>=6,'a sitting gathers at least six');assert.ok(s.tone.gain>HQ.sanctuary(0).tone.gain||HQ.sanctuary(0).sitting);}
+  for(const p of s.people){assert.ok(Number.isFinite(p.x+p.z+p.yaw));if(!p.at){walkers++;assert.equal(p.clip,'walk');p.leaving?leaving++:arriving++;}}
+  assert.ok(s.tone.gain<=.06,'the carrier tone is quiet');assert.ok(s.pulse.seconds>=6,'the light changes slowly');}
+ assert.ok(counts.size>=4,'the number changes through the day');assert.ok(arriving>50&&leaving>50,'people walk in and out');assert.ok(sittings>0&&sittings<17280/2,'occasional sittings');assert.equal(turns.size,180);
+ // one clock for everybody: the same moment gives the same scene, whoever asks and whatever their save says (no per-player group, nothing for a mission)
+ assert.deepEqual(HQ.sanctuary(t0+123456),HQ.sanctuary(t0+123456));assert.deepEqual(HQ.sanctuary(t0).watch,[LUMEN]);
+ const src=fs.readFileSync(R('void-runner/sanctuary-ceremony.js'),'utf8');assert.ok(!/const want=.*watched\(\)/.test(src),'the scene does not wait for a mission step');assert.ok(/Date\.now\(\)/.test(src));
+ // nobody's place is inside a column or a bench; walkers keep to the street and the aisle in front of the benches, clear of Lumen-4, Teodor Hale and the mission's residents
+ const solid=HQ.solids().filter(s=>/^hq-sanctuary-(column|bench)/.test(s.id));assert.equal(solid.filter(s=>/column/.test(s.id)).length,3);
+ for(const p of cast.filter(p=>p.clip!=='sit'))for(const s of solid)assert.ok(Math.abs(place.x+p.dx-s.position[0])>s.size[0]/2||Math.abs(place.z-p.dz-s.position[2])>s.size[2]/2,p.id+' is clear of '+s.id);
+ // the player's seats: on the west bench, which no worshipper is given
+ const seats=HQ.sanctuary(t0).seats;assert.equal(seats.length,2);for(const s of seats){assert.ok(solid.some(b=>/bench/.test(b.id)&&Math.abs(s.x-b.position[0])<=b.size[0]/2+.01&&Math.abs(s.z-b.position[2])<=b.size[2]/2+.01),'a seat is on a bench');for(const p of cast)assert.ok(Math.hypot(place.x+p.dx-s.x,place.z-p.dz-s.z)>.8,'no worshipper shares '+s.id);}});
 
 test('Mission 016\'s pieces are loaded by the game page, and a watched resident can be found where they stand',()=>{
  const html=fs.readFileSync(R('void-runner.html'),'utf8'),at=f=>html.indexOf('src="void-runner/'+f+'"');
