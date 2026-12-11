@@ -66,7 +66,9 @@
  function castTick(dt){const L=wl();if(L!==builtFor){retryAfter.clear();for(const k of [...cast.keys()])drop(k);builtFor=L;}const want=wantNow(),keys=new Set(want.map(c=>c.key));
   for(const [k,x] of cast)if(!keys.has(k)&&!(on()&&md()==='walking'&&leavingTea(x,dt)))drop(k);for(const c of want)if(!cast.has(c.key)){const x=build(c);if(x)cast.set(c.key,x);}}
  /* Where a person is now: a cast member of a running mission (the nearest key), else anyone the camera can identify in this scene. */
- function posOf(id,mission){for(const [k,x] of cast)if(x.c.id===id&&(!mission||k.startsWith(mission+'/')))return x.pos;const S=root.VoidPhotoSubjects?.get?.(id);if(S&&S.node&&!S.node.isDisposed?.()){const p=S.node.getAbsolutePosition?.()||S.node.position;return p?{x:p.x,z:p.z}:null;}return null;}
+ function posOf(id,mission){for(const [k,x] of cast)if(x.c.id===id&&(!mission||k.startsWith(mission+'/')))return x.pos;const S=root.VoidPhotoSubjects?.get?.(id);if(S&&S.node&&!S.node.isDisposed?.()){const p=S.node.getAbsolutePosition?.()||S.node.position;return p?{x:p.x,z:p.z}:null;}
+  /* else someone who stands in this scene as part of the place (High Quay's residents: their TALK prompt names them), so a step can watch them where they are */
+  const it=((wl()||{}).interactions||[]).find(i=>i&&i.character===id&&Array.isArray(i.position));return it?{x:it.position[0],z:it.position[2]}:null;}
  const dist=(a,b)=>a&&b?Math.hypot(a.x-b.x,a.z-b.z):Infinity;
  // ---------------------------------------------------------------- overheard subtitles
  const css=document.createElement('style');css.textContent='#mx-sub{position:fixed;left:50%;bottom:21vh;transform:translateX(-50%);z-index:54;max-width:min(760px,86vw);padding:8px 14px;background:rgba(4,8,10,.72);border-left:3px solid #7fd8ff;font:14px/1.45 ui-monospace,Consolas,monospace;color:#e6f2f7;pointer-events:none}#mx-sub[hidden]{display:none}#mx-sub small{display:block;color:#7fd8ff;letter-spacing:.14em;font-size:11px}'

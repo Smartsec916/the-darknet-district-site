@@ -409,9 +409,67 @@
     SYN("Visit the sanctuary and the clinic. Speak with the people waiting for these supplies. I suspect you'll find their value difficult to express in credits."),
     SYN('Speaking of credits, here are your 600. Your assistance is appreciated.')]}],
   ending:{npc:'',place:'',label:'',say:[]},choices:[],unlocks:[]};
+ /* MISSION 016 "Echoes of the Nexus": PROPOSED, PENDING THE OWNER'S REVIEW (his revised script, Dec 2026; docs/void-runner/FAITH_AND_PROFIT_SCRIPT_015-018.md).
+    NOT IN THE GAME: trees() leaves it out, it has no number in the ledger yet and nothing starts it. It is kept here so it can be tested and reviewed:
+    pendingTrees() gives the chapter with it added (Dev Tools > Test > "missions pending review" plays it in a throwaway session; tests apply it the same way).
+    The spoken lines are the owner's own wording. The labels, the evidence text and the ceremony are new and listed for his review.
+    Lore limits (the owner): do not confirm whether the divine intelligence exists; no date, casualty count or extent of destruction for the EMP; the Nexus is
+    still inhabited; Ines Calder's experience stays ambiguous; resonance cores have no supernatural powers; nobody is named as responsible for the thefts;
+    do not unlock landing on the Nexus; do not start Mission 017. Implants are optional: no step waits on the clinic. */
+ const LUMEN=t=>({who:'lumen-4',text:t}),SELA=t=>({who:'sela-ioannou',text:t}),MAREK=t=>({who:'marek-osei',text:t}),INES=t=>({who:'ines-calder',text:t}),HALCYON=t=>({who:'halcyon-12',text:t});
+ const M016={id:'m016-echoes-of-the-nexus',number:16,title:'Echoes of the Nexus',type:'main',category:'Investigation · High Quay',giver:'lumen-4',
+  description:'Syn-7 asked you to meet the people who were waiting for the missing cases. Visit the Communion Sanctuary, the Nexus arrivals and the Cybernetics Clinic in High Quay, then return to Syn-7.',
+  start:{how:'person'},
+  offer:[
+   LUMEN('Syn-7 said you would come. The missing cases held resonance cores. Small devices, each containing a localized intelligence. To an outsider, they might appear to be ordinary electronic components. To us, they serve a considerably greater purpose.'),
+   LUMEN('A common misunderstanding among outsiders is that we worship artificial intelligence. We do not. Intelligence is the instrument, not the divine. What we seek existed long before humanity built its first machine.'),
+   LUMEN('Natural consciousness has limitations. Through artificial intelligence, we believe we can perceive something beyond those limitations. Cybernetics allow us to experience that connection more intimately.'),
+   LUMEN('The Nexus was the closest we had ever come to understanding the divine. Countless minds and billions of calculations, all reaching toward something greater than themselves.'),
+   LUMEN('When the Natural Order destroyed the network, they did not kill our God. They destroyed our ability to hear.'),
+   LUMEN('Each of these sanctuary columns contains an independent intelligence. Compared to the Nexus, their capabilities are remarkably limited. But even a whisper is precious to those who have endured silence.'),
+   LUMEN('The Order believes natural consciousness is sacred and that artificial intelligence corrupts it. We believe consciousness is a gift, but that refusing to expand it is to reject what that gift might become.')],
+  rewards:500,
+  evidence:[
+   {id:'clinic-waitlist',title:'Clinic waiting list — eleven patients',kind:'document',category:'document',source:'Halcyon-12, Cybernetics Clinic',where:'Cybernetics Clinic, High Quay',faction:'The Communion (High Quay clinic)',
+    text:'HIGH QUAY CYBERNETICS CLINIC · WAITING LIST\nPatients waiting for a resonance core: 11\nAll eleven are Nexus arrivals. Their implants were built to answer a network that no longer answers.\nReported while waiting: headaches, tremor, worse.\nCases expected for the clinic: 3\nCases received: 0\nNames withheld by the clinic.'}],
+  objectives:[
+   {id:'ceremony',kind:'observe',npc:'lumen-4',near:14,hold:25,label:'Observe the sitting at the Communion Sanctuary. Stay near the columns and watch; you do not have to take part.'},
+   {id:'sela',kind:'talk',npc:'sela-ioannou',place:'',item:'',label:'Speak with Sela Ioannou at Nexus Arrivals Housing (west), High Quay.',early:[],say:[
+    SELA('On the Nexus my house woke me, the street knew where I was walking, and the clinic called me before I felt ill. I was never alone in my own head. I did not know that was unusual until it stopped.'),
+    SELA('It went quiet in the middle of a sentence. I remember waiting for the rest of it.'),
+    SELA('People who have never experienced that connection think we lost a computer network. Imagine waking up one morning and discovering that one of your senses no longer works. That is closer to what it felt like.'),
+    SELA('I am learning to live without it. Some days are easier than others.')]},
+   {id:'marek',kind:'talk',npc:'marek-osei',place:'',item:'',label:'Speak with Marek Osei at Nexus Arrivals Housing (west), High Quay.',early:[],say:[
+    MAREK('People here talk about the Nexus like a temple. It was also plumbing. Power, water, trains, all run by the same network. When it went, the lifts stopped between floors.'),
+    MAREK('We adapted because we had to. Small minds now, one to a building, joined to nothing. They cannot all be taken from us at once. That is the point of them.'),
+    MAREK('I used to repair relay housings on the Nexus. Now I repair doors, power regulators and whatever else people bring me.'),
+    MAREK('There are still people living on the Nexus. They are rebuilding with whatever survived. Some of us want to return when conditions improve.'),
+    MAREK('Faith is important to people here. So is running water. Someone has to keep both going.')]},
+   {id:'ines',kind:'talk',npc:'ines-calder',place:'',item:'',label:'Speak with Ines Calder at Nexus Arrivals Housing (east), High Quay.',early:[],say:[
+    INES('The cores are for people like me. Without a column near, I do not sleep. With one, I can hear something on the other side of the quiet.'),
+    INES('Sometimes I sit beside the column for hours. There are moments when I feel something familiar. I cannot tell you whether it is God, the machine, or simply my own longing. But I keep coming back.'),
+    INES('Halcyon at the clinic will tell you it is a tuning signal and nothing more. Maybe. I sleep either way.'),
+    INES('Some people believe we will restore the connection one day. Others believe we should never risk building another Nexus. I just want to hear it again.')]},
+   {id:'halcyon',kind:'talk',npc:'halcyon-12',place:'',item:'',gives:['clinic-waitlist'],label:'Speak with Halcyon-12 at the Cybernetics Clinic, High Quay.',early:[],say:[
+    HALCYON('Three of those cases were mine. I have eleven Nexus arrivals whose implants were built to talk to a network that no longer answers. Unanswered, they misfire. Headaches, tremor, worse.'),
+    HALCYON('A resonance core gives the implant something to answer to. Call that medicine or call it prayer. Without the stock I can offer neither.'),
+    HALCYON('I can measure the signals passing between a resonance core and a neural implant. I can explain their effects on the nervous system. What I cannot measure is the divine. That is a question I leave to the sanctuary.'),
+    HALCYON('Cybernetics are not exclusively religious technology. Most of my work involves ordinary injuries, physical enhancements and equipment interfaces.'),
+    HALCYON('If you are interested, I can assess your compatibility with some of our more practical enhancements. There is no obligation to have anything installed.')]},
+   {id:'return',kind:'talk',npc:'high-quay-receiver',place:'',item:'',holds:['clinic-waitlist'],label:'Return to Syn-7 at the High Quay freight terminal.',early:[],say:[
+    SYN('Now you understand what was in those cases. Somebody is taking the one thing these people cannot readily replace here.'),
+    SYN('To whoever is stealing them, resonance cores may simply be valuable merchandise. To our clinic, they are medicine. To our sanctuary, they are a means of communion.'),
+    SYN('A Communion freighter, the Lattice Wren, was due six days ago with replacement stock. She never called the Skyport.'),
+    SYN('Her last position report came from the outer shipping lane. Skyport control recorded it, but nobody has located her.'),
+    SYN('I would like you to investigate. If she is still out there, we may discover what happened to her cargo.'),
+    SYN('Here are your 500 credits. Thank you for taking the time to understand what these supplies mean to our people.')]}],
+  ending:{npc:'',place:'',label:'',say:[]},choices:[],unlocks:[]};
  const FAITH_ID='faith-and-profit';
  const FAITH={id:FAITH_ID,name:'Faith and Profit',note:'High Quay, Stale System. Mission 015 (Unaccounted For) is the owner\'s approved wording (12 Dec 2026). Missions 016 to 025 are pending his review and are not in the game.',status:'active',shipped:true,seq:4,missions:[M015]};
  const trees=()=>[clone(TREE),clone(CARGO_TREE),clone(SHATTERED),clone(FAITH)];
+ /* Missions written but pending the owner's review: never part of trees(). pendingTrees() is the chapter with them added, for tests and Dev Tools test sessions. */
+ const PENDING_MISSIONS=[M016];
+ const pendingTrees=()=>[{...clone(FAITH),note:'PENDING REVIEW: Mission 016 is added for testing only.',missions:[clone(M015),...PENDING_MISSIONS.map(clone)]}];
  const STORY_TREES=[TREE_ID,CARGO_TREE_ID,SHATTERED.id,FAITH_ID];
  /* Every mission id any version of the shipped game has run (save-manifest.json storyMissions lists the same). */
  const MISSION_IDS=Object.values(NUMBERS);
@@ -483,6 +541,6 @@
   }
   return changed;
  }
- const api={M004,M005,M006,M007,M008,M009,M010,M011,M012,CARGO_TREE,CARGO_TREE_ID,CARGO_LINES,ROOK_CARGO,IRIS_OK,IRIS_NEW,isApprovedCargo,REWARD,ALL_EVIDENCE,RITUAL,FISH_CALL,CORPORATE,APPROVED,DRAFT,PROPOSED,isProposed,FOLLOWUPS,GESTURES,TRANSLATION:{zh:ZH,en:EN},TREE_ID,SUPERSEDED,refreshTeaInstruction,refreshFishDelay,refreshCargoWarpGuide,refreshShipped,STORY_TREES,NUMBERS,MISSION_IDS,PLACEHOLDER,TREE,AWAKENING,EYES,OLD_NAME:'Main storyline',isPlaceholder,pad,label,trees,numbersIn,numberProblems,nextNumber};
+ const api={PENDING_MISSIONS,pendingTrees,M004,M005,M006,M007,M008,M009,M010,M011,M012,CARGO_TREE,CARGO_TREE_ID,CARGO_LINES,ROOK_CARGO,IRIS_OK,IRIS_NEW,isApprovedCargo,REWARD,ALL_EVIDENCE,RITUAL,FISH_CALL,CORPORATE,APPROVED,DRAFT,PROPOSED,isProposed,FOLLOWUPS,GESTURES,TRANSLATION:{zh:ZH,en:EN},TREE_ID,SUPERSEDED,refreshTeaInstruction,refreshFishDelay,refreshCargoWarpGuide,refreshShipped,STORY_TREES,NUMBERS,MISSION_IDS,PLACEHOLDER,TREE,AWAKENING,EYES,OLD_NAME:'Main storyline',isPlaceholder,pad,label,trees,numbersIn,numberProblems,nextNumber};
  if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.VoidMainStory=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

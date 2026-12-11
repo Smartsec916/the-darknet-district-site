@@ -2,7 +2,8 @@
 
 **Status (12 Dec 2026):**
 - **Mission 015 — APPROVED WITH REVISIONS.** The wording below is the owner's own (his revision of 12 Dec 2026). It is in the game (tree `faith-and-profit`) and its 14 lines are recorded.
-- **Missions 016, 017 and 018 — PENDING OWNER REVIEW.** They are drafts. They are not in the game, nothing starts them, and no voices are recorded for them. Do not finalise their dialogue or record them until the owner approves each one.
+- **Mission 016 — PROPOSED, PENDING OWNER REVIEW.** The owner's revised script (December 2026) is written into the code but held back from the game; the ceremony, the implant table, the evidence text and the voice candidates below wait for his review.
+- **Missions 017 and 018 — PENDING OWNER REVIEW.** They are drafts. They are not in the game, nothing starts them, and no voices are recorded for them. Do not finalise their dialogue or record them until the owner approves each one.
 
 Brief: [14-faith-and-profit-brief.md](design-source/14-faith-and-profit-brief.md). Lore record: [FAITH_AND_PROFIT_LORE.md](FAITH_AND_PROFIT_LORE.md). Faction canon: [10-faction-homeworlds.md](design-source/10-faction-homeworlds.md).
 
@@ -70,39 +71,125 @@ Evidence: **Warehouse 01 dispatch sheet**
 
 ---
 
-## Mission 016 — Echoes of the Nexus — PENDING OWNER REVIEW (draft, not in the game)
+## Mission 016 — Echoes of the Nexus — PROPOSED, PENDING OWNER REVIEW (the owner's revised script, December 2026; built but held back from the game)
 
-Given by Syn-7's referral; the player starts it by speaking to Lumen-4. Pay: 500 credits.
+**Status.** Every spoken line below is the owner's own wording from his Mission 016 revision. The mission is written into the code (`main-story.js`, `PENDING_MISSIONS`) but is **not in the game**: players cannot start it, it has no place in the number ledger or the save manifest, and no voices are recorded. It can be played only in a throwaway Dev Tools test session (Dev Tools > Test > ADD MISSION 016 (PENDING REVIEW) TO THE LIST). It goes live when the owner approves the script, the ceremony, the implant table and the voices.
 
-1. **Visit the Communion Sanctuary and speak with Lumen-4.**
-   - Lumen-4: "Syn-7 said you would come. The missing cases held resonance cores. Small, dull, nothing to look at. Each one carries a local mind for one sanctuary column."
-   - Lumen-4: "Before the EMP, nobody on the Nexus needed a room like this. The network was in the walls, in the street, in us. You did not go to it."
-   - Lumen-4: "Now we build a column, give it one small mind, and people sit near it. It is not the same. We do not pretend it is."
+- Prerequisite: Mission 015. Start: High Quay, in person with **Lumen-4** at the Communion Sanctuary. Reward: **500 credits**, paid once by Syn-7.
+- Implants are optional. No step waits on the clinic, and the mission pays and ends the same with or without one.
+- It does not start Mission 017 and does not unlock landing on the Nexus.
 
-2. **Speak with Sela Ioannou at Nexus Arrivals Housing.**
-   - Sela Ioannou: "On the Nexus my house woke me, the street knew where I was walking, and the clinic called me before I felt ill. I was never alone in my own head. I did not know that was unusual until it stopped."
-   - Sela Ioannou: "It went quiet in the middle of a sentence. I remember waiting for the rest of it."
+### Objective 1 — Visit the Communion Sanctuary and speak with Lumen-4
 
-3. **Speak with Marek Osei.**
-   - Marek Osei: "People here talk about the Nexus like a temple. It was also plumbing. Power, water, trains, all run by the same mind. When it went, the lifts stopped between floors."
-   - Marek Osei: "We adapted because we had to. Small minds now, one to a building, joined to nothing. They cannot all be taken from us at once. That is the point of them."
+Talking to Lumen-4 starts the mission. Seven lines:
 
-4. **Speak with Ines Calder.**
-   - Ines Calder: "The cores are for people like me. Without a column near, I do not sleep. With one, I can hear something on the other side of the quiet."
-   - Ines Calder: "Halcyon at the clinic will tell you it is a tuning signal and nothing more. Maybe. I sleep either way."
+1. "Syn-7 said you would come. The missing cases held resonance cores. Small devices, each containing a localized intelligence. To an outsider, they might appear to be ordinary electronic components. To us, they serve a considerably greater purpose."
+2. "A common misunderstanding among outsiders is that we worship artificial intelligence. We do not. Intelligence is the instrument, not the divine. What we seek existed long before humanity built its first machine."
+3. "Natural consciousness has limitations. Through artificial intelligence, we believe we can perceive something beyond those limitations. Cybernetics allow us to experience that connection more intimately."
+4. "The Nexus was the closest we had ever come to understanding the divine. Countless minds and billions of calculations, all reaching toward something greater than themselves."
+5. "When the Natural Order destroyed the network, they did not kill our God. They destroyed our ability to hear."
+6. "Each of these sanctuary columns contains an independent intelligence. Compared to the Nexus, their capabilities are remarkably limited. But even a whisper is precious to those who have endured silence."
+7. "The Order believes natural consciousness is sacred and that artificial intelligence corrupts it. We believe consciousness is a gift, but that refusing to expand it is to reject what that gift might become."
 
-5. **Ask Halcyon-12 at the Cybernetics Clinic what the stock was for.**
-   - Halcyon-12: "Three of those cases were mine. I have eleven Nexus arrivals whose implants were built to talk to a network that no longer answers. Unanswered, they misfire. Headaches, tremor, worse."
-   - Halcyon-12: "A resonance core gives the implant something to answer to. Call that medicine or call it prayer. Without the stock I can offer neither."
-   - Evidence: *Clinic waiting list: eleven patients.*
+### Objective 2 — Observe Communion religious practices (THE CEREMONY: PROPOSED, for the owner's review)
 
-6. **Return to Syn-7.**
-   - Syn-7: "Now you know what was in the cases. Somebody is taking the one thing these people cannot make here."
-   - Syn-7: "A Communion freighter, the Lattice Wren, was due six days ago with replacement stock. She never called the Skyport. That is the next thing I need looked at. 500, for listening to them."
+**What the player does:** stays within about 14 metres of the sanctuary for 25 seconds. They can stand in the street, sit among the congregation or walk around. Nothing asks them to take part. Then the objective ticks off.
 
-What the player learns: what the Nexus was like, how the Communion lives without it, and why the missing freight matters. No Communion member here speaks for all of them: Lumen-4, Ines and Halcyon-12 each see the cores differently.
+**What they see and hear** (it appears when this objective begins and goes away when it is done):
 
----
+- **Six people at the sanctuary, and nobody speaks.** Three sit on the benches facing the wall of light. One stands at the main column with a hand raised to it. One stands facing the smaller west column. One stands further back, watching.
+- **With and without implants.** Four of the six are visibly augmented (the Communion technician, the two cyborg figures, the Communion worker). Two are not (a seated man in ordinary clothes, and a trader standing at the back).
+- **Three columns.** The main dark column the sanctuary already had, plus two smaller ones behind the benches (new, so Lumen-4's "each of these sanctuary columns" has columns to point at).
+- **Light.** The thin lines of signal light on the columns and up the building rise and fall together, slowly: one breath every nine seconds. No flashing, no colour change.
+- **Sound.** A low, quiet carrier tone at the main column (three soft sine tones, a fifth and an octave above a low G). It gets louder as you walk toward the column and fades with distance. It follows the Effects volume slider.
+- **Lumen-4 and Teodor Hale** stay where they already stand.
+
+**Spoken dialogue in the ceremony: none proposed.** The scene is silent apart from the tone. If the owner wants words (a spoken call and answer, a short reading by Lumen-4, a murmur from the congregation), they need to be his lines; nothing was written for it.
+
+**Everything is reused:** existing character models and their existing sit / watch / interact animations, the sanctuary's existing light material, and a tone made by the game's own audio engine. No new models, no generated assets, no cost.
+
+**Open choices for the owner:** how long the player must stay (25 s now); whether the congregation should stay at the sanctuary permanently after Mission 016 rather than only during this objective; whether the ceremony should have any spoken words.
+
+### Objective 3 — Speak with Sela Ioannou (Nexus Arrivals Housing, west)
+
+1. "On the Nexus my house woke me, the street knew where I was walking, and the clinic called me before I felt ill. I was never alone in my own head. I did not know that was unusual until it stopped."
+2. "It went quiet in the middle of a sentence. I remember waiting for the rest of it."
+3. "People who have never experienced that connection think we lost a computer network. Imagine waking up one morning and discovering that one of your senses no longer works. That is closer to what it felt like."
+4. "I am learning to live without it. Some days are easier than others."
+
+### Objective 4 — Speak with Marek Osei (Nexus Arrivals Housing, west)
+
+1. "People here talk about the Nexus like a temple. It was also plumbing. Power, water, trains, all run by the same network. When it went, the lifts stopped between floors."
+2. "We adapted because we had to. Small minds now, one to a building, joined to nothing. They cannot all be taken from us at once. That is the point of them."
+3. "I used to repair relay housings on the Nexus. Now I repair doors, power regulators and whatever else people bring me."
+4. "There are still people living on the Nexus. They are rebuilding with whatever survived. Some of us want to return when conditions improve."
+5. "Faith is important to people here. So is running water. Someone has to keep both going."
+
+Limit (the owner): no date, casualty count or extent of physical destruction for the EMP. The Nexus is still inhabited.
+
+### Objective 5 — Speak with Ines Calder (Nexus Arrivals Housing, east)
+
+1. "The cores are for people like me. Without a column near, I do not sleep. With one, I can hear something on the other side of the quiet."
+2. "Sometimes I sit beside the column for hours. There are moments when I feel something familiar. I cannot tell you whether it is God, the machine, or simply my own longing. But I keep coming back."
+3. "Halcyon at the clinic will tell you it is a tuning signal and nothing more. Maybe. I sleep either way."
+4. "Some people believe we will restore the connection one day. Others believe we should never risk building another Nexus. I just want to hear it again."
+
+Limit (the owner): do not confirm whether she is experiencing a divine connection, an AI-generated response or a psychological effect.
+
+### Objective 6 — Speak with Halcyon-12 (Cybernetics Clinic)
+
+1. "Three of those cases were mine. I have eleven Nexus arrivals whose implants were built to talk to a network that no longer answers. Unanswered, they misfire. Headaches, tremor, worse."
+2. "A resonance core gives the implant something to answer to. Call that medicine or call it prayer. Without the stock I can offer neither."
+3. "I can measure the signals passing between a resonance core and a neural implant. I can explain their effects on the nervous system. What I cannot measure is the divine. That is a question I leave to the sanctuary."
+4. "Cybernetics are not exclusively religious technology. Most of my work involves ordinary injuries, physical enhancements and equipment interfaces."
+5. "If you are interested, I can assess your compatibility with some of our more practical enhancements. There is no obligation to have anything installed."
+
+**Evidence acquired (Evidence app, Documents):** "Clinic waiting list — eleven patients". Its text is Claude's, built only from Halcyon-12's lines, for the owner's review:
+
+> HIGH QUAY CYBERNETICS CLINIC · WAITING LIST
+> Patients waiting for a resonance core: 11
+> All eleven are Nexus arrivals. Their implants were built to answer a network that no longer answers.
+> Reported while waiting: headaches, tremor, worse.
+> Cases expected for the clinic: 3
+> Cases received: 0
+> Names withheld by the clinic.
+
+**Optional, after this conversation:** talking to Halcyon-12 again opens the clinic service (compatibility assessment and implants). See [CYBERNETICS.md](../development/CYBERNETICS.md). The clinic screen is a terminal readout; Halcyon-12 has no extra spoken lines.
+
+### Objective 7 — Return to Syn-7 (High Quay freight terminal)
+
+1. "Now you understand what was in those cases. Somebody is taking the one thing these people cannot readily replace here."
+2. "To whoever is stealing them, resonance cores may simply be valuable merchandise. To our clinic, they are medicine. To our sanctuary, they are a means of communion."
+3. "A Communion freighter, the Lattice Wren, was due six days ago with replacement stock. She never called the Skyport."
+4. "Her last position report came from the outer shipping lane. Skyport control recorded it, but nobody has located her."
+5. "I would like you to investigate. If she is still out there, we may discover what happened to her cargo."
+6. "Here are your 500 credits. Thank you for taking the time to understand what these supplies mean to our people."
+
+Mission 016 completes here. **Mission 017 (Silent Freight) is not started**: its script is still pending.
+
+### Text in Mission 016 that is not the owner's (for review)
+
+- The mission description in the Missions app: "Syn-7 asked you to meet the people who were waiting for the missing cases. Visit the Communion Sanctuary, the Nexus arrivals and the Cybernetics Clinic in High Quay, then return to Syn-7."
+- The objective labels: "Observe the sitting at the Communion Sanctuary. Stay near the columns and watch; you do not have to take part." / "Speak with Sela Ioannou at Nexus Arrivals Housing (west), High Quay." / "Speak with Marek Osei at Nexus Arrivals Housing (west), High Quay." / "Speak with Ines Calder at Nexus Arrivals Housing (east), High Quay." / "Speak with Halcyon-12 at the Cybernetics Clinic, High Quay." / "Return to Syn-7 at the High Quay freight terminal."
+- The waiting-list text above, and the clinic terminal's screen text (in CYBERNETICS.md).
+- Order of play: the interviews go in the order written (Sela, Marek, Ines, Halcyon-12). Say if they should be allowed in any order.
+
+### Voice directions (the owner's) and candidates
+
+No Mission 016 line is recorded. Syn-7 keeps his existing voice. Three candidate voices each were designed for the five people who have none, from the owner's directions, each reading that person's own lines. They are previews only: nothing is saved as a permanent voice until the owner picks.
+
+| Person | The owner's direction | Candidates (ElevenLabs preview ids) |
+|---|---|---|
+| Lumen-4 | Calm, articulate, contemplative, spiritually devoted without sounding fanatical | `DdHPzxEaSmHd5UMDcK3D`, `zl0RO2wb4QDxHPosT7K2`, `IyOO5uOssPAploAyYyNt` |
+| Sela Ioannou | Gentle, emotionally restrained, occasionally nostalgic, struggling to adapt | `hn8WV15PScaTT0jeNWMk`, `uFKGcFnYDUpqvyb7BBfq`, `lpdKxrzuQesMbdwoa8v9` |
+| Marek Osei | Practical, grounded, experienced repair worker, resilient rather than bitter | `4dUBf8PtN67pFtBypN8V`, `HGrD3cFlsu3Tfe4jqnfc`, `Xyk89OU56By1subqOZYv` |
+| Ines Calder | Soft-spoken, vulnerable, spiritually hopeful, uncertain about her experiences | `9S7WLPe9j6FxExKRBFsQ`, `QhG4GS2yoehH4CDVhYfD`, `dpYnqotcDSl43d0YrpVK` |
+| Halcyon-12 | Professional, precise, compassionate, scientifically minded, respectful of religious beliefs without supernatural claims | `uiiTtKKSN9D7SuHdvg6e`, `5hunD2DfbIcnpp6EhUH0`, `qghTntKvxG5ozixHjEgL` |
+| Syn-7 | Existing voice, unchanged (`4ieSVZDObboR9ghoNBGt`) | none needed |
+
+Claude's assumptions in the candidates, to correct if wrong: Lumen-4 is voiced as a woman in her forties and Halcyon-12 as a man in his forties (taken from how their models look); Sela as an older woman, Marek as a middle-aged man, Ines as a young woman.
+
+Once dialogue and voices are approved: record the 31 lines, bake lip-sync with the existing pipeline, then move Mission 016 into the game.
 
 ## Mission 017 — Silent Freight — PENDING OWNER REVIEW (draft, not in the game)
 

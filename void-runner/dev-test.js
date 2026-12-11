@@ -107,7 +107,7 @@
    +'<label>Story stage<select id="dev-test-stage">'+missionOptions()+'<optgroup label="Campaign presets">'+stages.map(([id,name])=>'<option value="'+id+'"'+(id===choice.stage?' selected':'')+'>'+escapeText(name)+'</option>').join('')+'</optgroup></select></label>'
    +'<label><span>Low Quay graphics</span><span><input id="dev-quay-occlusion" type="checkbox"'+(VoidGraphicsPrefs.lowQuayOcclusion()?' checked':'')+'> Skip objects behind opaque buildings</span></label>'
    +'<label><span>Test kit</span><span><input id="dev-test-kit" type="checkbox"'+(choice.kit?' checked':'')+'> 10,000 credits, Ward pistol, missile launcher, every place discovered</span></label>'
-   +'</div><div class="dev-actions"><button data-dev="test-start">START TEST SESSION</button>'+(active?'<button data-dev="test-exit">EXIT TEST</button>':'')+'</div>'
+   +'</div><div class="dev-actions"><button data-dev="test-start">START TEST SESSION</button>'+(active?'<button data-dev="test-exit">EXIT TEST</button>':'')+(globalThis.VoidMainStory?.PENDING_MISSIONS?.length&&!pendingShown?'<button data-dev="test-pending">ADD MISSION 016 (PENDING REVIEW) TO THE LIST</button>':'')+'</div>'
    +'<details><summary>Rail station test connection</summary><div class="dev-test-grid"><label>Destination<select id="dev-rail-destination"><option value="">No scheduled departures</option>'+Object.values(VoidQuarters.QUARTERS).filter(q=>q.id!==VoidIndustrial.station).map(q=>'<option value="'+escapeText(q.id)+'">'+escapeText(q.name)+'</option>').join('')+'</select></label><label>Platform 01 boarding point<select id="dev-rail-platform"><option value="-135">South · Z −135 m</option><option value="-99">North · Z −99 m</option></select></label></div><button data-dev="test-place-earth/industrial-rail">Test station connection</button></details>'
    +destinationGroups()+'<h3 class="dev-group">Street life</h3><p class="dev-note">Two people argue a few steps in front of you; the people round about stop and most of them film it on their V1 (monks and V3 // Shadow carriers do not). Walking in NeoChinatown only.</p><div class="dev-actions"><button data-dev="test-argument">STAGE A STREET ARGUMENT HERE</button></div><p id="dev-status" role="status"></p>';
  }
@@ -188,7 +188,19 @@
   catch(e){announce('The session could not start: '+(e?.message||e)+'. Nothing was saved. Press '+(opts.leave||'EXIT TEST')+' to go back, then try again (if it keeps failing, reload the page).');return {started:true,problem:String(e?.message||e)};}
   const msg=typeof opts.message==='function'?opts.message():opts.message;if(msg)announce(msg);return {started:true};
  }
- function action(name,panel){if(name.startsWith('test-place-'))return jump(name.slice('test-place-'.length),panel);if(name==='test-start')return start(panel);if(name==='test-exit')return exit();if(name==='test-argument')return argument(panel);}
+ function action(name,panel){if(name.startsWith('test-place-'))return jump(name.slice('test-place-'.length),panel);if(name==='test-start')return start(panel);if(name==='test-exit')return exit();if(name==='test-argument')return argument(panel);if(name==='test-pending')return pending(panel);}
+ /* Missions written but pending the owner's review (main-story.js pendingTrees: Mission 016). They are not in the game. This adds them to this browser's mission list
+    until the page reloads, so one can be picked above and played in a throwaway test session. Nothing is published and nothing is saved. */
+ let pendingShown=false;
+ function pending(panel){const status=panel.querySelector('#dev-status');
+  try{const LC=globalThis.VoidLiveContent,MC=globalThis.VoidMissionContent,cur=LC.current||{},base=cur.content||{format:MC.FORMAT,version:MC.VERSION,trees:[]};
+   const add=MC.treesContent(VoidMainStory.pendingTrees(),{givers:LC.env.givers}).trees;
+   const ok=LC.use({...base,trees:[...(base.trees||[]).filter(t=>!add.some(a=>a.id===t.id)),...add]},cur.source||'shipped',cur.version||0);
+   if(!ok){status.textContent='The pending missions were refused: '+((LC.current||{}).refused||[]).slice(0,2).join(' ');return;}
+   pendingShown=true;choice.stage='mission:'+VoidMainStory.PENDING_MISSIONS[0].id;globalThis.VoidDevTools?.refresh?.();
+   const stage=panel.querySelector('#dev-test-stage');if(stage){const group=stage.querySelector('optgroup[label="Campaign presets"]');stage.innerHTML=missionOptions()+(group?group.outerHTML:'');stage.value=choice.stage;}
+   status.textContent='Mission 016 (pending review) is in the Story stage list until you reload. Choose it and START TEST SESSION.';
+  }catch(e){status.textContent='Could not add the pending missions: '+e.message;}}
  // STAGE A STREET ARGUMENT HERE (npc-device.js): nothing is saved and nobody is hurt; it ends by itself after about 15 seconds.
  function argument(panel){const st=panel.querySelector('#dev-status');if(typeof mode==='undefined'||mode!=='walking'||!globalThis.VoidCrowdReact){if(st)st.textContent='Walk somewhere in NeoChinatown first.';return;}const r=VoidCrowdReact.stageArgument();if(r?.error){if(st)st.textContent=r.error;return;}panel.hidden=true;announce('Two people start arguing in front of you.');}
  /* DRAFT: STEP FAILED (21 Nov 2026, the owner: "while trying to play through a test mission the editor pops up"). A failed step in draft play behaves as in the real

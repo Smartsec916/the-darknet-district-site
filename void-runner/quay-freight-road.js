@@ -323,6 +323,7 @@
  VoidInteractions.register('quay-manifest',freightDesk);
  VoidInteractions.register('hq-resident',({item,resume})=>{
   const p=HQ.residents.find(person=>person.id===item.character);
+  if(p&&p.id===root.VoidClinic?.WHO&&root.VoidClinic.open())return root.VoidClinic.show(resume);   // the clinic service (cybernetics-game.js), once Halcyon-12 has given the Mission 016 interview
   if(p)talk('',[{who:p.name,text:p.line,unvoiced:true}],resume,'BACK',p.role);
  });
  let cast=null;

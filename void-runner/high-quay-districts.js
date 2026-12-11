@@ -7,7 +7,7 @@
  'use strict';
  // The block grid, as high-quay.js lays it out (kept in step by tests/high-quay-districts.test.cjs).
  const block=seed=>{const row=Math.floor(seed/6)-3,col=seed%6-3;return {x:col*56+28,z:row*56+28,w:34+seed*7%9,d:34+seed*5%8};};
- const DEPTH=4.8;
+ const DEPTH=4.8,COLUMN_SIDE=4.1,COLUMN_BACK=1.15;   // the sanctuary's two smaller columns: either side of the main one, behind the line of benches
  const places=[
   ['sanctuary','Communion Sanctuary',26,14,'COMMUNION SANCTUARY','Open at all hours. The carrier tone heard here is a local signal. It is not the Nexus network. Sit as long as you like.'],
   ['clinic','Cybernetics Clinic',33,12,'CYBERNETICS CLINIC · FITTING AND REPAIR','Fitting, repair and recalibration. Dock injuries are seen without an appointment. Ask at the counter before any work is done.'],
@@ -38,7 +38,7 @@
   for(const p of places){
    const {x,z,width:w,id,kind}=p,mid=z-DEPTH/2;
    for(const n of [-1,1])out.push(wall(id+'-pylon-'+n,x+n*(w/2-.3),z-DEPTH+.3,.6,.6));
-   if(kind==='sanctuary'){out.push(wall(id+'-column',x,mid,1,1));for(const n of [-1,1])for(const k of [0,1])out.push(wall(id+'-bench-'+n+k,x+n*(2.8+k*2.6),mid,1.8,.6,1));}
+   if(kind==='sanctuary'){out.push(wall(id+'-column',x,mid,1,1));for(const n of [-1,1])out.push(wall(id+'-column-'+n,x+n*COLUMN_SIDE,z-COLUMN_BACK,.7,.7));for(const n of [-1,1])for(const k of [0,1])out.push(wall(id+'-bench-'+n+k,x+n*(2.8+k*2.6),mid,1.8,.6,1));}
    if(kind==='clinic'){out.push(wall(id+'-counter',x-2.4,z-1.2,4.4,1),wall(id+'-chair',x+3.2,z-1.6,1,2.1,1.4));}
    if(kind==='administration'){out.push(wall(id+'-desk',x,z-1.8,9,1));for(const n of [-1,1])out.push(wall(id+'-rail-'+n,x+n*2.2,z-3.7,.12,1.8,1.1));}
    if(kind==='greenhouse'){for(const dx of [-7,-3.5,3.5,7])out.push(wall(id+'-rack-'+dx,x+dx,z-2,2.4,2.6));out.push(wall(id+'-tank',x,z-1.6,1.6,1.6));}
@@ -67,6 +67,8 @@
     // tall fins up the building with a thin line of signal light between them; a single dark column to sit around
     for(let dx=-w/2+1;dx<=w/2-1;dx+=2){box(steel,x+dx,7.5,z-.85,.3,15,.6);box(signal,x+dx+1,7.5,z-.6,.05,13,.05);}
     box(dark,x,1.7,mid,.9,3.4,.9);box(signal,x,2.9,mid,.94,.06,.94);box(signal,x,.12,mid,2.2,.04,2.2);
+    // two smaller columns to either side (Lumen-4, Mission 016: "each of these sanctuary columns contains an independent intelligence")
+    for(const n of [-1,1]){box(dark,x+n*COLUMN_SIDE,1.3,z-COLUMN_BACK,.55,2.6,.55);box(signal,x+n*COLUMN_SIDE,2.2,z-COLUMN_BACK,.59,.05,.59);box(signal,x+n*COLUMN_SIDE,.1,z-COLUMN_BACK,1.1,.04,1.1);}
     for(const n of [-1,1])for(const k of [0,1]){box(steel,x+n*(2.8+k*2.6),.42,mid,1.8,.12,.6);for(const e of [-.75,.75])box(dark,x+n*(2.8+k*2.6)+e,.2,mid,.1,.4,.5);}
    }
    if(kind==='clinic'){
@@ -100,7 +102,17 @@
    }
   }
  }
- const api={places,people,solids,interactions,noticeAt,art,block,DEPTH};
+ /* THE SANCTUARY CEREMONY (Mission 016, objective 2; PROPOSED, for the owner's review: docs/void-runner/FAITH_AND_PROFIT_SCRIPT_015-018.md).
+    A quiet sitting, told by what is there to see and hear: nobody speaks. People sit on the benches or stand by a column; some carry visible cybernetics
+    and some do not; one rests a hand on the main column. The columns' light rises and falls slowly and a low carrier tone holds under it.
+    Shown by sanctuary-ceremony.js while a mission step watches one of `watch` (and from Dev Tools). Existing models and clips only.
+    Each person: model, where (metres from the sanctuary's centre: dx along the street, dz out from the wall), which way they face, the clip, and whether they show implants. */
+ const CEREMONY={watch:['lumen-4'],tone:{hz:[98,147,196.4],gain:.05},pulse:{seconds:9,low:.55,high:1.25},people:[
+  ['sitter-west','communion-tech',-2.8,2.4,0,'sit',true],['sitter-east','regular-01',2.8,2.4,0,'sit',false],['sitter-far-east','cyborg-01',5.4,2.4,0,'sit',true],
+  ['at-the-column','cyborg-01',0,3.55,0,'interact',true],['west-column','communion-worker',-4.1,3.5,0,'watch',true],['standing-back','vesper-trader',-6,4.1,0,'watch',false]]};
+ function ceremony(){const p=at('sanctuary');return {place:p.id,centre:[p.x,p.z-DEPTH/2],watch:[...CEREMONY.watch],tone:{...CEREMONY.tone,hz:[...CEREMONY.tone.hz]},pulse:{...CEREMONY.pulse},
+  people:CEREMONY.people.map(([id,model,dx,dz,yaw,clip,implants])=>({id:'ceremony-'+id,model,x:p.x+dx,z:p.z-dz,yaw,clip,implants}))};}
+ const api={places,people,solids,interactions,noticeAt,art,block,DEPTH,ceremony};
  if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.VoidHighQuayDistricts=api;
  if(typeof window==='undefined'||typeof module!=='undefined'&&module.exports)return;
  const wait=setInterval(()=>{

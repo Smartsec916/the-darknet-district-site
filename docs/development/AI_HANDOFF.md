@@ -338,7 +338,15 @@ Read [NPC_CAPABILITY_AUDIT.md](NPC_CAPABILITY_AUDIT.md) before changing NPC/Miss
 
 Consult the [faction continuity reference](../void-runner/design-source/10-faction-homeworlds.md) before changing story, characters, worlds, commerce or progression. It records the owner’s decisions on Mission 014, the Nexus and future surface access.
 
-### 12 Dec 2026 (newest): MISSION 015 "UNACCOUNTED FOR" BUILT; EVIDENCE APP AND CARGO TERMINALS (branch `claude/laughing-goodall-vx2pw7`, not merged)
+### 13 Dec 2026 (newest): MISSION 016 "ECHOES OF THE NEXUS" PREPARED AND HELD BACK; CYBERNETICS; SANCTUARY CEREMONY (branch `claude/laughing-goodall-vx2pw7`, not merged, build `2026-12-13-mission-016-prep`)
+
+- **New canon (the owner):** "The Communion believes artificial intelligence allows humanity to communicate with an existing divine intelligence." They do not worship AI; AI is the intermediary. Never confirm whether the divine intelligence exists. Recorded in the faction continuity reference and `docs/void-runner/FAITH_AND_PROFIT_LORE.md`, with the supporting principles marked PROPOSED.
+- **Mission 016 is NOT in the game.** The owner's revised script is in `void-runner/main-story.js` (`M016`, `PENDING_MISSIONS`, `pendingTrees()`); `trees()` leaves it out. It has no entry in `NUMBERS` or `save-manifest.json`. Dev Tools > Test > "ADD MISSION 016 (PENDING REVIEW) TO THE LIST" adds it to this browser's list until reload, for a throwaway test session. Release steps are listed in `docs/development/FAITH_AND_PROFIT.md` Phase 3. **Do not release it, record its lines or start Mission 017 until the owner approves.**
+- **Waiting on the owner:** the script as built, the ceremony, the implant table and prices, the evidence text, the resonance-core description, the cybernetic classes, and a voice pick for Lumen-4, Sela Ioannou, Marek Osei, Ines Calder and Halcyon-12 (three ElevenLabs previews each; ids in `docs/void-runner/FAITH_AND_PROFIT_SCRIPT_015-018.md`; none saved as a voice).
+- **Built and reusable:** cybernetic implants (`cybernetics.js`, `cybernetics-game.js`, `docs/development/CYBERNETICS.md`): they add to the consumable modifiers, no second progression system, no faction restrictions. The sanctuary ceremony (`sanctuary-ceremony.js`, layout in `high-quay-districts.js`). Observe steps can watch a High Quay resident where they stand (`mission-mechanics-game.js` `posOf`).
+- **Mission 015 checks done this round** are listed in `docs/development/FAITH_AND_PROFIT.md`. Two-player simultaneous testing was not possible in the cloud container.
+
+### 12 Dec 2026: MISSION 015 "UNACCOUNTED FOR" BUILT; EVIDENCE APP AND CARGO TERMINALS (branch `claude/laughing-goodall-vx2pw7`, not merged)
 
 - The owner approved Mission 015 with revisions and gave its exact wording. It is in the game as tree `faith-and-profit` / `m015-unaccounted-for` (`void-runner/main-story.js`). **Missions 016 to 025 are pending his review: do not finalise their dialogue, put them in the game or record them.**
 - Lore limits for this mission: nobody is named as responsible. Not the Natural Order, not the Communion, not The Function. The Function's structure stays undefined.

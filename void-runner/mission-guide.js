@@ -113,10 +113,24 @@
   if(st.kind==='they-follow'&&P.final&&Math.hypot(her.x-walker.x,her.z-walker.z)<=Math.max(10,(P.set&&P.set.wait)||8))return {position:[P.final.x,1.7,P.final.z],route:true,label:g.label||''};
   return null;}catch{return null;}}
  root.missionEscortGoal=escortGoal;
+ /* The Quays (12 Dec 2026): the person or terminal is in another Quay scene (the freight terminal, the Skyport, the station, the other town). Lead to the door
+    of this scene that starts the shortest walk there, following the scenes' own doors (action quay-freight-door, each naming the scene it opens to). */
+ function quayDoor(g){
+  try{const wl=walkingLocation,all=root.VoidExplorationData?.locations;if(!g?.interaction||!wl||!all||wl.interactions.some(i=>i.id===g.interaction))return null;
+   const doors=def=>((def&&def.interactions)||[]).filter(i=>i.action==='quay-freight-door'&&i.to&&all[i.to]&&Array.isArray(i.position));
+   if(!doors(wl).length)return null;
+   const seen=new Set([wl.id]);let edge=doors(wl).map(d=>({first:d,at:d.to}));
+   for(let depth=0;depth<6&&edge.length;depth++){const next=[];
+    for(const e of edge){if(seen.has(e.at))continue;seen.add(e.at);const def=all[e.at];
+     if((def.interactions||[]).some(i=>i.id===g.interaction))return {position:e.first.position.slice(),route:true,label:g.label||''};
+     for(const d of doors(def))if(!seen.has(d.to))next.push({first:e.first,at:d.to});}
+    edge=next;}
+   return null;}catch{return null;}}
  let portBoard=null;
  function missionPlaceRoute(g){
   try{const ag=aptGoal(g);if(ag)return ag;
    if(!g?.apt&&(g?.place||g?.target||g?.interaction||g?.made)){const wo=wayOut();if(wo)return wo;}
+   const qd=quayDoor(g);if(qd)return qd;
    if(g?.interaction==='board'){
     if(!['neochinatown','milked','temple','corporate'].includes(walkingLocation?.id))return null;
     portBoard??=root.VoidNeoChinatown.layout('street','port').interactions.find(i=>i.id==='board');

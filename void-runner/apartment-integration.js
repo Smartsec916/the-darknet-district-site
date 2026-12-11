@@ -242,7 +242,7 @@
    if(job.stay&&(typeof walker==='undefined'||!walker||typeof walkingLocation==='undefined'||walkingLocation!==scene||Math.hypot(walker.x-pos[0],walker.z-pos[2])>range)){end(false,'Connection lost: you walked away from the access point. Go back and press E at it to try again.');return;}
    const now=performance.now(),on=active(),dt=wasActive&&on?Math.max(0,now-last):0;last=now;wasActive=on;
    if(!on)return;
-   attempt.ms=(attempt.ms||0)+dt;attempt.t=Math.min(job.hold,attempt.ms/1000);
+   attempt.ms=(attempt.ms||0)+dt*(1+(root.VoidClinic?.hackSpeed?.()||0));/* a Neural Interface (cybernetics.js) shortens the hack */attempt.t=Math.min(job.hold,attempt.ms/1000);
    lines.push(Array.from({length:6},()=>Math.floor(Math.random()*65536).toString(16).padStart(4,'0')).join(' ')+(Math.random()<.2?'  >> handshake':''));if(lines.length>5)lines.shift();pre.textContent=lines.join('\n');bar.style.width=Math.min(100,attempt.t/job.hold*100)+'%';
    if(attempt.t>=job.hold)end(true);
   },80);

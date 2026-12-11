@@ -4,6 +4,17 @@
 
 Highlight each required click with the existing yellow mission guide. For dialogue choices, highlight every valid response. Reuse the objective guidance in `void-runner/mission-guide.js`; when a new mechanic introduces a clickable control, add its target there. Verify that the highlight follows the current objective and disappears with Settings → Guidance turned off.
 
+## Watching a place, optional services and implants (13 Dec 2026)
+
+Built for Mission 016 and usable in any mission.
+
+- **Observation objectives.** Add an **observe** step and choose "Who the player watches". It now works on High Quay's residents (Lumen-4, Halcyon-12, the Nexus arrivals and the others) as well as on a mission's own cast. Set how near the player must be (metres) and for how long (seconds). Leave "too close" empty when the player is welcome to stand among them.
+- **The sanctuary ceremony** appears by itself whenever the running step observes **Lumen-4**, and goes away when that step is done. Nothing else needs setting. Who appears in it and how the light and tone behave are in `void-runner/high-quay-districts.js` (`CEREMONY`).
+- **Interviews and evidence** work as in Mission 015: "This conversation gives the player" on the talk step, and the item in the Evidence panel.
+- **Optional clinic visit and implants.** These are not mission steps and need none. The clinic opens once the Mission 016 step with Halcyon-12 is done; fitting, declining and removing implants never complete or block any step. To make a mission that does not depend on implants, simply do not add a step about them. There is deliberately no "has implant" condition for steps: say if one is wanted.
+- **Guidance.** The yellow arrow leads to the person being observed; the objective text says to stay and watch.
+- **Settings.** The ceremony's tone is on the Effects volume slider. There are no new settings.
+
 ## Investigations (12 Dec 2026): evidence, cargo terminals, interviews
 
 Built for Mission 015 and usable in any mission.

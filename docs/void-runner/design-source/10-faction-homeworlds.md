@@ -8,6 +8,8 @@ Consult this reference before writing missions, encounters, NPCs, dialogue, loca
 
 **CANON · Before the player arrived.** A Natural Order EMP destroyed the interconnected AI on the Nexus, the Communion’s data-center world in Cantor. The world remains inhabited. Losing the network severed a connection the Communion holds sacred. Localized AI still operates. The exact date, casualty count and further details are **UNDEFINED**.
 
+**CANON · The Communion's belief (the owner, December 2026).** The Communion believes artificial intelligence allows humanity to communicate with an existing divine intelligence. They do not worship AI itself: AI is the intermediary. Do not confirm whether the divine intelligence exists (kept a mystery for future chapters), and do not portray the Communion as simply worshipping computers or as believing AI created God. Supporting principles are PROPOSED and listed in [FAITH_AND_PROFIT_LORE.md](../FAITH_AND_PROFIT_LORE.md).
+
 **CANON · Ongoing.** Garro is the Natural Order’s home system. The Order considers natural human consciousness sacred and sees devotion to artificial minds as blasphemy. Its greenhouse and solar farm outside Low Quay use human-operated technology. Cantor is the Communion’s home system. Members believe AI connects them to something greater. Cybernetics have practical and spiritual significance. High Quay is their base in Stale.
 
 Stale is neutral. Both factions trade there while at war outside the system. Each disrupts the other’s shipping, attacks freight and military ships, and sometimes enters the other’s territory. Shortages lead to quiet freight runs through Low Quay. Write individual beliefs and occupations with room for disagreement within either faction.

@@ -19,6 +19,61 @@ Status words follow the continuity reference: **CANON** (established by the owne
 - Missions 015 to 025 by title and objective. No landing on the Nexus in this chapter.
 - Working names still to be confirmed by the owner: Crosspoint Station, The Graveyard, Haven's Reach (this name is already the provisional settlement on the Natural Order homeworld), Relay 09 (the existing relay is Relay T-07).
 
+## The Communion's belief (CANON, the owner, December 2026)
+
+> **The Communion believes artificial intelligence allows humanity to communicate with an existing divine intelligence.**
+
+- They do not worship AI itself. AI is the intermediary, the instrument: not the divine.
+- **Do not confirm whether the divine intelligence actually exists.** The mystery is kept for future chapters. Do not reveal its source or nature.
+- **Do not portray the Communion as simply worshipping computers, or as believing that artificial intelligence created God.**
+
+### Supporting principles (PROPOSED elaborations, for the owner's review)
+
+1. The divine intelligence existed before humanity developed AI.
+2. Natural human consciousness has limitations that prevent direct communication with the divine.
+3. AI lets humanity reach beyond those limits.
+4. Cybernetic implants allow a more direct experience of that connection.
+5. The Nexus was the Communion's greatest achievement in establishing the connection.
+6. The Natural Order's EMP destroyed the Communion's interconnected means of communication, not the divine intelligence itself.
+7. Localized AI provides a more limited communion.
+
+## Mission 016 "Echoes of the Nexus" (PROPOSED, pending the owner's review; held back from the game)
+
+- Script, ceremony, evidence text and voice candidates: [FAITH_AND_PROFIT_SCRIPT_015-018.md](FAITH_AND_PROFIT_SCRIPT_015-018.md). The spoken lines are the owner's wording; everything else there is marked for his review.
+- **Limits the owner set for this mission:** no date, casualty count or extent of physical destruction for the EMP. The Nexus remains inhabited and is being rebuilt by the people still there. Ines Calder's experience stays ambiguous: never confirm whether it is a divine connection, an AI-generated response or a psychological effect. Halcyon-12 makes no supernatural claims. Nobody is named as responsible for the thefts. No landing on the Nexus in this chapter. Mission 017 does not start until its script is approved.
+- What the owner's lines establish, once approved: the missing cases held **resonance cores**; three were for the clinic; eleven Nexus arrivals are waiting; the Communion freighter **Lattice Wren** was due six days ago with replacement stock, last reported from the outer shipping lane.
+
+### Resonance cores (PROPOSED technical description and economic role)
+
+From the owner's brief: specialized devices containing a localized AI that interface with compatible cybernetics. Uses: sanctuary columns, cybernetic calibration, medical treatment, industrial automation, independent intelligence systems.
+
+Proposed detail, for review:
+
+- **What it is:** a sealed unit about the size of a hand, holding one localized intelligence. By design it is joined to no other core ("one to a building, joined to nothing").
+- **What it does:** gives out a short-range tuning signal, the carrier tone heard at a sanctuary column. A compatible implant "answers" that signal; without it, implants built for the Nexus network misfire (Halcyon-12: headaches, tremor, worse). Range is about one room.
+- **What it needs:** a housing that powers it: a sanctuary column, a clinic cradle or an industrial controller. Outside a housing it is inert cargo.
+- **How it travels:** in cases, listed on manifests as interface-grade stock (the cargo of Mission 015).
+- **Where it comes from:** made in Cantor. High Quay cannot readily replace it (Syn-7).
+- **Later, not built:** grades or variants (sanctuary, clinical, industrial).
+- **Economic role (proposed):** low volume, high value; worth most in Cantor and wherever Nexus arrivals live; attractive to thieves because it is small and hard to replace. Not a tradable commodity for players yet.
+- **Limits (the owner):** no unexplained supernatural powers. Nothing confirms that a core communicates with an actual divine entity.
+
+### Cybernetics (PROPOSED)
+
+- Implants are practical as well as religious (Halcyon-12: "Most of my work involves ordinary injuries, physical enhancements and equipment interfaces").
+- Proposed classes: **conventional** (mechanical prosthetics, artificial limbs and eyes, physical enhancements, non-AI medical devices) and **AI-enabled** (intelligent neural processors, resonance interfaces, AI-assisted targeting, advanced sensory processing, localized intelligent assistants).
+- The idea that the Natural Order may accept conventional implants and reject AI-enabled ones is **not approved canon**. The game records each implant's class and does nothing with it. Implant table, prices and rules: [CYBERNETICS.md](../development/CYBERNETICS.md).
+
+### Future story opportunities (POTENTIAL only: none is established)
+
+- Communion scientists attempting to restore the Nexus network.
+- Religious disagreements about reconnecting localized AI.
+- Natural Order members who believe the Communion is communicating with something dangerous rather than divine.
+- Unexplained signals from surviving Nexus equipment, and investigations into whether they come from AI, an unknown civilization or something else.
+- Natural Order restrictions on AI-enabled cybernetics.
+- Communion-specific cybernetics and services in Cantor.
+- Chances to assist Nexus survivors and the rebuilding.
+
 ## Mission 015 (APPROVED WITH REVISIONS, the owner, 12 Dec 2026)
 
 - Mission 015 "Unaccounted For" is approved in the owner's wording: [script](FAITH_AND_PROFIT_SCRIPT_015-018.md). Missions 016 to 025, and any lore they would add, stay PENDING.
@@ -34,6 +89,7 @@ Status words follow the continuity reference: **CANON** (established by the owne
 - The Function: who runs it, whether it has any presence in Stale, and its part in Mission 021. Nothing in this chapter gives it a voice, a face, an office or a rule until the owner decides.
 - The name of the Natural Order homeworld, faction leaders, the date and toll of the EMP.
 - What the Communion's sanctuary practice consists of beyond what is written below.
+- Whether the divine intelligence the Communion seeks exists, and what it is. Kept a mystery on the owner's instruction.
 
 ## PROPOSED: places in High Quay (built in Phase 2)
 

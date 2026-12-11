@@ -79714,7 +79714,7 @@
       "spawn"
     ]
   },
-  "revision": "c73dabf81e9e95d9",
+  "revision": "ba1756e243148a3b",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -94453,6 +94453,36 @@
       "kind": "source-reference"
     },
     {
+      "source": "void-runner/cybernetics-game.js",
+      "line": 7,
+      "text": "The clinic's screen text is a terminal readout, not spoken dialogue: Halcyon-12 gets no new lines here. */",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/cybernetics-game.js",
+      "line": 19,
+      "text": "const say=t=>{try{announce(t);}catch{}};",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/cybernetics-game.js",
+      "line": 20,
+      "text": "const line=text=>[{who:'Clinic terminal',text,silent:true}];",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/cybernetics-game.js",
+      "line": 32,
+      "text": "const fit=free=>()=>{const out=C.install(s,id,1,{free});if(out.ok){keep();refresh();say(r.name+' fitted.'+(out.cost?' '+out.cost+' credits paid.':' No charge.'));}else say(out.problem);show(resume);};",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/cybernetics-game.js",
+      "line": 36,
+      "text": "if(r.have){const why=C.removeProblem(s,id);choices.push({label:'HAVE IT REMOVED · '+C.REMOVAL_FEE+' CR',disabled:!!why,run:()=>{const out=C.remove(s,id);if(out.ok){keep();refresh();say(r.name+' removed. '+out.cost+' credits paid.');}else say(out.problem);show(resume);}});}",
+      "kind": "source-reference"
+    },
+    {
       "source": "void-runner/dax.js",
       "line": 20,
       "text": "\"greeting\": [",
@@ -95150,7 +95180,7 @@
     },
     {
       "source": "void-runner/high-quay-districts.js",
-      "line": 108,
+      "line": 120,
       "text": "VoidInteractions.register('hq-notice',({item,resume})=>{const p=places.find(q=>q.id===item.place);if(p)talk('',[{who:p.name,text:p.notice,unvoiced:true}],resume,'BACK','Notice');else resume();});",
       "kind": "source-reference"
     },
@@ -96752,43 +96782,91 @@
     },
     {
       "source": "void-runner/main-story.js",
-      "line": 433,
-      "text": "const SUPERSEDED={'m002-eyes-on-the-street/enter-null':[['Your V1 has a camera. Press L to open your device, then select the Camera app.','Point it at the target. Your device should identify them automatically.','Left click will take a picture','Once you\\'ve taken the photograph, open Messages, select my conversation, attach the photograph, and send it to me.','Nothing complicated. Just keep your eyes open.']],",
+      "line": 419,
+      "text": "const LUMEN=t=>({who:'lumen-4',text:t}),SELA=t=>({who:'sela-ioannou',text:t}),MAREK=t=>({who:'marek-osei',text:t}),INES=t=>({who:'ines-calder',text:t}),HALCYON=t=>({who:'halcyon-12',text:t});",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/main-story.js",
-      "line": 435,
-      "text": "const textsOf=say=>(say||[]).map(l=>l&&l.text);",
+      "line": 434,
+      "text": "text:'HIGH QUAY CYBERNETICS CLINIC · WAITING LIST\\nPatients waiting for a resonance core: 11\\nAll eleven are Nexus arrivals. Their implants were built to answer a network that no longer answers.\\nReported while waiting: headaches, tremor, worse.\\nCases expected for the clinic: 3\\nCases received: 0\\nNames withheld by the clinic.'}],",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/main-story.js",
+      "line": 437,
+      "text": "{id:'sela',kind:'talk',npc:'sela-ioannou',place:'',item:'',label:'Speak with Sela Ioannou at Nexus Arrivals Housing (west), High Quay.',early:[],say:[",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/main-story.js",
+      "line": 442,
+      "text": "{id:'marek',kind:'talk',npc:'marek-osei',place:'',item:'',label:'Speak with Marek Osei at Nexus Arrivals Housing (west), High Quay.',early:[],say:[",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/main-story.js",
+      "line": 448,
+      "text": "{id:'ines',kind:'talk',npc:'ines-calder',place:'',item:'',label:'Speak with Ines Calder at Nexus Arrivals Housing (east), High Quay.',early:[],say:[",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/main-story.js",
+      "line": 453,
+      "text": "{id:'halcyon',kind:'talk',npc:'halcyon-12',place:'',item:'',gives:['clinic-waitlist'],label:'Speak with Halcyon-12 at the Cybernetics Clinic, High Quay.',early:[],say:[",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/main-story.js",
       "line": 459,
+      "text": "{id:'return',kind:'talk',npc:'high-quay-receiver',place:'',item:'',holds:['clinic-waitlist'],label:'Return to Syn-7 at the High Quay freight terminal.',early:[],say:[",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/main-story.js",
+      "line": 466,
+      "text": "ending:{npc:'',place:'',label:'',say:[]},choices:[],unlocks:[]};",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/main-story.js",
+      "line": 491,
+      "text": "const SUPERSEDED={'m002-eyes-on-the-street/enter-null':[['Your V1 has a camera. Press L to open your device, then select the Camera app.','Point it at the target. Your device should identify them automatically.','Left click will take a picture','Once you\\'ve taken the photograph, open Messages, select my conversation, attach the photograph, and send it to me.','Nothing complicated. Just keep your eyes open.']],",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/main-story.js",
+      "line": 493,
+      "text": "const textsOf=say=>(say||[]).map(l=>l&&l.text);",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/main-story.js",
+      "line": 517,
       "text": "'cockpit-nav':{text:'Navigation is on your V1. Open the Map app, select Meridian Station, then fly into its marker.',line:IRIS_NEW.nav},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/main-story.js",
-      "line": 460,
+      "line": 518,
       "text": "'set-course':{text:'Line her up on the marker and hold her steady. The jump starts by itself.',line:IRIS_NEW.course,label:'Take off from NeoChinatown. On the V1 Map, select the Erebus arrival point and fly into its marker.'},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/main-story.js",
-      "line": 470,
+      "line": 528,
       "text": "for(const l of step.say||[])if(old.text&&l.who==='iris'&&l.text===old.text){l.text=old.line;changes++;}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/main-story.js",
-      "line": 479,
+      "line": 537,
       "text": "const now=textsOf(o.say);if(!old.some(v=>v.length===now.length&&v.every((t,i)=>t===now[i])))continue;",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/main-story.js",
-      "line": 481,
+      "line": 539,
       "text": "if(!so)continue;o.say=JSON.parse(JSON.stringify(so.say));changed++;",
       "kind": "source-reference"
     },
@@ -98900,85 +98978,85 @@
     },
     {
       "source": "void-runner/mission-guide.js",
-      "line": 170,
+      "line": 184,
       "text": "/* The hint for what the player is doing now (null: nothing to say). Pure enough to test with a fake view: {step, deviceOpen, app, thread, attach:{picking,photo}, camera, key, name}. */",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-guide.js",
-      "line": 172,
+      "line": 186,
       "text": "if(st.kind==='photo'){if(v.camera)return {id:'shoot',text:'Put the target in the frame · <b>LEFT CLICK</b> takes a picture'};if(v.deviceOpen)return v.app?{id:'camera',text:'Go back (<b>Esc</b>) and select the <b>Camera</b> app'}:{id:'camera',text:'Select the <b>Camera</b> app'};return {id:'open',text:'Press <b>'+v.key+'</b> to open your V1'};}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-guide.js",
-      "line": 173,
+      "line": 187,
       "text": "if(st.kind==='send-photo'){const who=v.name(st.npc);if(!v.deviceOpen)return {id:'open',text:'Press <b>'+v.key+'</b> to open your V1, then <b>Messages</b>'};",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-guide.js",
-      "line": 174,
+      "line": 188,
       "text": "if(v.app!=='messages')return v.app?{id:'messages',text:'Go back (<b>Esc</b>) and open <b>Messages</b>'}:{id:'messages',text:'Open <b>Messages</b>'};",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-guide.js",
-      "line": 175,
+      "line": 189,
       "text": "if(v.thread!==st.npc)return {id:'thread',text:'Select <b>'+who+'</b>’s conversation (INBOX)'};",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-guide.js",
-      "line": 176,
+      "line": 190,
       "text": "if(v.attach&&v.attach.picking)return {id:'attach',text:'Choose the photo of the target'};if(!(v.attach&&v.attach.photo))return {id:'attach',text:'Press <b>ATTACH</b>'};return {id:'send',text:'Press <b>SEND</b>'};}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-guide.js",
-      "line": 180,
+      "line": 194,
       "text": "if(st.kind==='call'&&!v.deviceOpen)return {id:'call',text:'A call is coming in on your V1 · answer it with <b>'+v.key+'</b>'};",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-guide.js",
-      "line": 182,
+      "line": 196,
       "text": "if(app&&!v.feed){const t=({missions:'Mission Log',loadout:'Ship Loadout',map:'Map'})[app]||String(app).toUpperCase();if(!v.deviceOpen)return {id:'open',text:'Press <b>'+v.key+'</b> to open your V1, then <b>'+t+'</b>'};if(v.app!==app)return v.app?{id:'app',text:'Go back (<b>Esc</b>) and open <b>'+t+'</b>'}:{id:'app',text:'Open <b>'+t+'</b>'};",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-guide.js",
-      "line": 183,
+      "line": 197,
       "text": "if(st.kind==='report')return {id:'report',text:'Press <b>REPORT TO '+String(v.name(st.npc)).toUpperCase()+'</b> on this mission'};if(st.kind==='feed')return {id:'feed',text:'Press <b>OPEN REMOTE FEED</b> on this mission'};}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-guide.js",
-      "line": 189,
+      "line": 203,
       "text": "if(missionSpeech?.guideMission||missionSpeech?.offer?.mission)return all(missionSpeech.guidePrimary||missionSpeech.offer?'#screen #speech-next':'#screen #speech-next, #screen [data-talk-choice]');",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-guide.js",
-      "line": 235,
+      "line": 249,
       "text": "const speechMission=typeof speech!=='undefined'&&speech;",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-guide.js",
-      "line": 236,
+      "line": 250,
       "text": "markClicks(off?[]:clickTargets(cur||(D?.isOpen?LC()?.step?.():null),D,speechMission));",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-guide.js",
-      "line": 238,
+      "line": 252,
       "text": "const html=h?h.text:'';if(html!==shown){shown=html;hint.innerHTML=html;hint.dataset.hint=h?h.id:'';}hint.hidden=!h;}catch{hint.hidden=true;markClicks([]);}},300);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-guide.js",
-      "line": 239,
+      "line": 253,
       "text": "root.VoidMissionGuide={missionPlaceRoute,escortGoal,aptGoal,madePerson,hintFor,clickTargets,subjectPoint,get hint(){return hint.hidden?null:{id:hint.dataset.hint,text:hint.textContent};},markerShown:0};",
       "kind": "source-reference"
     },
@@ -99020,91 +99098,91 @@
     },
     {
       "source": "void-runner/mission-mechanics-game.js",
-      "line": 84,
+      "line": 86,
       "text": "function showSub(who,text,note){sub.hidden=false;sub.innerHTML='<small>OVERHEARD</small>';const b=document.createElement('span');b.textContent=note?text:giverName(who)+': '+text;if(note)b.style.opacity='.75';sub.append(b);}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-mechanics-game.js",
-      "line": 93,
+      "line": 95,
       "text": "if(r.t>=1.2){r.t=0;meter.hidden=true;say('SPOTTED · Security saw you. You slip back out to the street: try again.');try{root.VoidDevTest?.stepNote?.('SPOTTED by security; you are back outside');}catch{}try{root.VoidModules?.backToStreet?.();}catch{}return true;}return false;}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-mechanics-game.js",
-      "line": 98,
+      "line": 100,
       "text": "if(a.warn){say('SPOTTED · get out of sight!');try{root.VoidDevTest?.stepNote?.('SPOTTED on the way out: '+MM.ALARM.grace+' s to get out of sight');}catch{}}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-mechanics-game.js",
-      "line": 99,
+      "line": 101,
       "text": "if(a.clear)say('Out of sight. The guard goes back to his rounds.');",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-mechanics-game.js",
-      "line": 100,
+      "line": 102,
       "text": "if(a.alarm){try{R?.alarm?.();}catch{}say('ALARM · Security opens fire. Get out to the street.');try{root.VoidDevTest?.stepNote?.('still seen: the guards open fire');}catch{}}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-mechanics-game.js",
-      "line": 108,
+      "line": 110,
       "text": "const speakers=(x.cast||[]).filter(c=>(o.say||[]).some(l=>l.who===c.id));",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-mechanics-game.js",
-      "line": 114,
+      "line": 116,
       "text": "if(k==='observe'){const r=MM.observeStep(run[x.key],{d,dt,near:MM.near(o),close:MM.close(o),hold:MM.hold(o)});run[x.key]=r.st;if(r.noticed&&!run[x.key+'|n']){run[x.key+'|n']=1;say('Too close: they notice you. Back off a little.');}if(!r.noticed)delete run[x.key+'|n'];if(r.done){delete run[x.key];fire({type:'observe',step:x.key});return;}}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-mechanics-game.js",
-      "line": 115,
+      "line": 117,
       "text": "else if(k==='overhear'){const lines=(o.say||[]).filter(l=>l&&l.text);const r=MM.overhearStep(run[x.key],{d,dt,near:MM.near(o),close:MM.close(o),lines:lines.length,secs:i=>heardSecs(lines[i])});run[x.key]=r.st;",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-mechanics-game.js",
-      "line": 116,
+      "line": 118,
       "text": "if(r.noticed){say('THEY NOTICED YOU · They stop talking. Back off and wait for them to start again.');hush(x.key);}if(r.show>=0&&lines[r.show]){const speaker=lines[r.show].who;",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-mechanics-game.js",
-      "line": 117,
+      "line": 119,
       "text": "for(const c of x.cast||[]){if(/^floor-/.test(c.clip||''))continue;/* seated on the floor (crowd.js FLOOR): they keep their pose while they talk */if((o.say||[]).some(l=>l.who===c.id))cast.get(x.mission+'/'+c.id)?.anim?.play?.(c.id===speaker?'talk':'idle');}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-mechanics-game.js",
-      "line": 124,
+      "line": 126,
       "text": "if(r.reset)say(r.why==='noticed'?'He noticed you. Hang back further: he heads back to where he started.':'You lost him. He is back where you first saw him: follow again.');",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-mechanics-game.js",
-      "line": 127,
+      "line": 129,
       "text": "if(k==='feed'&&!run[x.key+'|note']){run[x.key+'|note']=1;try{root.VoidV1?.notify?.({app:'missions',key:'feed:'+x.key,from:'V1',text:((x.m.start&&x.m.start.header)||String(o.feed||'').toUpperCase())+' · open the feed from your Mission Log (L)',hint:{text:'open',help:true}});}catch{}}}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-mechanics-game.js",
-      "line": 132,
+      "line": 134,
       "text": "function lines(d){const body=String(d.text||'').split('\\n').map(t=>t.trim()).filter(Boolean).join('\\n');return [{who:'V1',text:d.title,silent:true}].concat(body?[{who:'V1',text:body,silent:true}]:[]);}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-mechanics-game.js",
-      "line": 169,
+      "line": 171,
       "text": "function openFeed(x){const F=root.VoidCameraFeed,f=((x.m.feeds)||[]).find(y=>y.id===x.o.feed);if(!F||!f){say('REMOTE FEED: no signal.');return;}if(F.active)return;",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-mechanics-game.js",
-      "line": 172,
+      "line": 174,
       "text": ".then(r=>{if(!r.saved&&r.why)say('REMOTE FEED: '+String(r.why).toLowerCase()+'. Open the feed again from your Mission Log.');});},300);}",
       "kind": "source-reference"
     },
@@ -101312,37 +101390,37 @@
     },
     {
       "source": "void-runner/quay-freight-road.js",
-      "line": 326,
+      "line": 327,
       "text": "if(p)talk('',[{who:p.name,text:p.line,unvoiced:true}],resume,'BACK',p.role);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/quay-freight-road.js",
-      "line": 336,
+      "line": 337,
       "text": "talk('',[{who:'Fishing',text:result}],resume,'RETURN TO THE BANK');",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/quay-freight-road.js",
-      "line": 368,
+      "line": 369,
       "text": "if(walkingLocation?.id===to.to){if(announceOnPlatform)root.VoidRailPA?.say('arrival',to.next,{x:to.spawn[0]+1,y:2.8,z:to.spawn[2]});}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/quay-freight-road.js",
-      "line": 376,
+      "line": 377,
       "text": "if(start===null){start=performance.now();journey=leg;graphics.railNext?.(leg.next);root.VoidRailPA?.say('departure',leg.next,speaker);}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/quay-freight-road.js",
-      "line": 381,
+      "line": 382,
       "text": "if(now==='approaching'&&!approaching){approaching=true;root.VoidRailPA?.say('approach',leg.next,speaker);}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/quay-freight-road.js",
-      "line": 386,
+      "line": 387,
       "text": "if(!arrived){arrived=true;root.VoidRailPA?.say('arrival',leg.next,speaker);}",
       "kind": "source-reference"
     },
@@ -103856,7 +103934,7 @@
     "void-runner/animation-library.js": "99c052d646d975d912741b99dda7972234fa03a614600cf9cdc7b5c2957281c3",
     "void-runner/apartment-build.js": "13f4e26530dadf0b9a11d3b6cb11f2f9577edb5623265b1e7b049cb6b57be337",
     "void-runner/apartment-editor.js": "f91fe6b31bf72056979202ed33f6e118cdff4d726e129c4cb11c97e01ac55bd2",
-    "void-runner/apartment-integration.js": "f6c0a8d81096b5e6cafbde2875cc217cdd22bd5222c0a0154a5fd7b907e7e525",
+    "void-runner/apartment-integration.js": "abcb70ffef13350a2a125fe6b20a822981f4b7dda7e7fd998826d774f4ae19ff",
     "void-runner/apartments.js": "b54eb7366e125b7111da17af675c3b2f4e301683b4ed3e056d979e68382d6f55",
     "void-runner/area-ambience.js": "c16cf52f8a00d04285b5221aa0eb5f7d39909b0ab201da8891006093e566d0f0",
     "void-runner/area-map.js": "f3f3872ab9d5fdbec33fbb2c84d673bfd14ff2f3af3f7c87a1452d230c0865ec",
@@ -103922,11 +104000,13 @@
     "void-runner/cult-room-build.js": "0c214de2d365ced6fb53b49724e2f1e98cd629ab16b3a2981929399237f6efc4",
     "void-runner/cult-room-editor.js": "9b23ec2070f4f29563f029af14e960326abacd20403bf53842c86af8535be865",
     "void-runner/cult-room.js": "e4c485f0586d02c2aae26b5bfb4940f4e8abc434726aa42e9044734565431a1c",
+    "void-runner/cybernetics-game.js": "d783e0e6570ea8be17560ddc32d40bc66b43c02337bd604b1e3ad073847cb482",
+    "void-runner/cybernetics.js": "a08eba192558412b82a63c990741f880f62905c935c8d87b68d996dd2f4d602a",
     "void-runner/dax-editor-routine.js": "ce31c0bf0e171782e5c1e6cfb3e550f8109899eb347c995222e5666ff2fdf2a7",
     "void-runner/dax.js": "e1b61467f282c1f492fc97ed12e418c45e3af9bfaca26b634362820917447bbf",
     "void-runner/derelict-station.js": "fef89722c796bc18545313d6b37ba76c69ee0abac739fcee15c6da11756b9539",
     "void-runner/dev-studios.js": "d20cb566e6c14a03770e889c2dd908016d263491d75831cf34204c5f3bfc10b0",
-    "void-runner/dev-test.js": "4e891ee4bed56f5e0544e2473cad7afc5379d91c3175d1f854f29c91dffdd16d",
+    "void-runner/dev-test.js": "4cc5755e554ba301e77ce4ca001cb3c513208dabff18fe4438da0f4a57e1cc4f",
     "void-runner/dev-tools.js": "6aa061ebf336c790f1a868316325dee0a9b4c611f80d77dcfdaab9d47acec5a1",
     "void-runner/device-camera.js": "a53f1bc30589edb6a3539e42678c62a5a535b793cc895d01e93abfc21a87600f",
     "void-runner/device-gallery.js": "221abd30684d44a0f30ec913c48f3b87a90bfeef9674536bd95f6107a8649764",
@@ -103986,7 +104066,7 @@
     "void-runner/graphics-prefs.js": "f8344c830439a5712da0c133bfadf76eaa0ee6c727dca18bc3d0770211ce648f",
     "void-runner/guide-route.js": "62d7c2c16edf6dc98f91a2ce3b1c09867a38e130b7791abc9dd66c4e32477506",
     "void-runner/hangar.js": "767243ba746ba397a93ca17d0ae005bd07e11f55236a089bab497bd31324391c",
-    "void-runner/high-quay-districts.js": "68874b1f085b8e84db0c702e5c38071146251c7a7f8736eb50d29be0966326b2",
+    "void-runner/high-quay-districts.js": "6bb950e324f8527da243f9e374464c4f4a83863a5bd37ae02b68011e041f29b9",
     "void-runner/high-quay-port.js": "721763c167be65dade6da9fc19ad5562931a28b32bfa52537b692cde7824869b",
     "void-runner/high-quay.js": "0b050db985354442aa83add0fcf3fe891143e6bf5e3b2f418bb1de0568f044a3",
     "void-runner/homeworld-scenes.js": "5463d4ea8c97fd9db8ce8a47e10d0fd2bcceacf68c64866fd6da2aba960e9312",
@@ -104012,7 +104092,7 @@
     "void-runner/low-quay-court.js": "68357a67df1c6fea36c0e5eaa028d4ba5bf1d223e30becf7e18e9a648c788e51",
     "void-runner/low-quay.js": "333a1607283620572f8cc67b5fc00f1d0666da13df64ac85736e74e5a2106b2a",
     "void-runner/lucky-cat.js": "ffd9366d9a813a05c928d66364ba72ec702d670313dd926ba5e45539b73d1b03",
-    "void-runner/main-story.js": "2b0d45337fafa955607a1ea2920479dfdb4d2d40c67ca31f8c0720e967676987",
+    "void-runner/main-story.js": "0fb9840670ebc7c90abb905684db5f86d7c72bb03e3273fd1843fadf14261298",
     "void-runner/market-social.js": "7a6ff8ccecb3cf1cdc524ff2144ca311fe71642e913d310ef937fda5045d9d6d",
     "void-runner/menu-backdrop.js": "33b1d2c38a2c2f0efc1f2ce8d64d5135180f21ca38e19aa8cbea5b5b8f394e63",
     "void-runner/menu.js": "89309b5d5e2e3505d65eea88d96f1803c52df5bea7bd2584e515c2a35c93e5e3",
@@ -104033,10 +104113,10 @@
     "void-runner/mission-editor-guide.js": "9e04141f7f9c444414cbdc9846be4940344aca0d7ca2e236ba81a67cbe19d1cf",
     "void-runner/mission-editor.js": "71addaa6d54ca12c1e523339c1befc94442e131db9a1a87b1a73caf71e7eb79c",
     "void-runner/mission-givers.js": "d9b27d5ef37889b45d96d7ade815b65be3869bb1e619ce4d823a68524e556b03",
-    "void-runner/mission-guide.js": "8b5b0d75929a64d2ae94d4e121c6cd26c05ff357615b9d7737a63f96e19475e6",
+    "void-runner/mission-guide.js": "e8796dd8f5ab5e23f624379d2c1a8ddce948e9022469c0d4a4bdf8f5942d0fde",
     "void-runner/mission-log.js": "181b7b9b92f8c32888e31fb27b44f1614631843f2611f1b880463d33923650ac",
     "void-runner/mission-mechanics-editor.js": "84d6d1b884d4cef0ab49b9d4d9ef1e995cab5b2f59dc521555d21a8b0b5ee95a",
-    "void-runner/mission-mechanics-game.js": "c9c8426a6c6a5c50acac5369d108a34b3bd86cde7640b9f76beafefd71fc1455",
+    "void-runner/mission-mechanics-game.js": "d949d5b9bec2889ada1e7c5b58130221604a4e8a1e53cb8522f81754eb90287e",
     "void-runner/mission-mechanics.js": "2f05ed0a9a7aa8000d34b519c2c54340f6fd40e8c75a8af65ed1e1f65c61ed92",
     "void-runner/mission-trees.js": "e3b0b8a1d06ddfb56a80769a21b9934cebe8761e630265f013ab6215909e1c5b",
     "void-runner/model-registry.js": "e3753132b6d46a1f3db16124f7ed1b6844b441a76f27e11c568333ac7773eb41",
@@ -104125,7 +104205,7 @@
     "void-runner/quay-coastal-rail.js": "fc353c285cdd73116de8e13bd59d109fe479494e18dec8b7464cdd8374f2f5d5",
     "void-runner/quay-freight-art.js": "03073f6e9b42cb1a22f580c4d0bf9c791c34ea855047544ee7eeb8389bb15517",
     "void-runner/quay-freight-jobs.js": "297019c35fc852a3ae72b05dcdf4251f584fca08c13c3db9878649223d79dd1c",
-    "void-runner/quay-freight-road.js": "91d85f0d4ceb7b5f85eae0e7c78852b1a5c508b707e62918f03230afb31fa2dc",
+    "void-runner/quay-freight-road.js": "45e33fda758a071d540a8cb1591efebf659f661348049ba976d3dae8fccfad70",
     "void-runner/quay-highway-life.js": "ad23c7fab4feea8a7ed631e693c0ce0b90347279ef605315aa04286f8bebc302",
     "void-runner/quay-location-maps.js": "411b2f432debc5a9a59890c3a9cceb5819918311e73f878a97d9aab6f67aa821",
     "void-runner/quay-north-farms.js": "962d72e1d5cffbb26c6aa804dad184f0f1421698970f12a74f63a4fdc68cbbe9",
@@ -104147,6 +104227,7 @@
     "void-runner/rook-cargo-jobs.js": "b6bc48c908815af061c0d32a1c29f981f8fbe9397ff2f5d4de74e10830b4ee5e",
     "void-runner/room-acoustics.js": "c792aeac5153a782f2c5f3106fe311ae08b4d99629c7a31405e1d65fd7cd5a72",
     "void-runner/sable-volt.js": "ed0187e351d8b83dad3d1e4f1180f36a7da7f8d3a68df2dc64aaedc8cfb0a121",
+    "void-runner/sanctuary-ceremony.js": "1e50a6a55a11dcf47ed034dcdd98b7fecd49b389556802f4efa8929d65781337",
     "void-runner/scenes.js": "76af5015c1e2b8cc78b92e53c44cdb3d09d6b63438c40e443bd5cc18ee68b8d3",
     "void-runner/sensor-integration.js": "dbc0c3f26ee4ba90c3999e407baa045396bda2859d58db48e62a011b17f0ba60",
     "void-runner/sensors.js": "da2b6dc9c79cede5d52b7349e01b21ec11af02a2b8d614cd1a054c3873964f37",
