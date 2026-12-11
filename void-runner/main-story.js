@@ -155,9 +155,10 @@
   offer:[],apartments:[VEYRA_LOC],
   // security on the office floor (NEUTRAL: they do not shoot; being seen sends the player back to the street: sneak / unseen). night-guard (the owner, 10 Dec 2026, his choice of three): a loop on the east side, from the manager's door down past the meeting area and back, so the goal is
   // guarded. Its first route (a rectangle through the cubicles, starting inside a partition's collision) never moved.
+  // night-guard REMOVED (the owner, 11 Dec 2026: "remove one of the robots in the office. The one nearest the bosses computer"): one robot is left, hall-guard.
   // hall-guard (the owner, 10 Dec 2026: not up and down the hallway toward the elevator, but sideways "in the office", and "another side office that it also walks into"):
   // along the office's east-west aisle, from its east end through the west door into the side office and back. Its id is kept.
-  combat:{places:{veyra:'neutral'},armed:[{id:'night-guard',at:'veyra/office',figure:'robot',role:'patrol',x:2.3,z:3.4,yaw:3.1416,route:[[2.3,-1.6],[5.3,-1.6],[5.3,.5],[2.3,.5]]},{id:'hall-guard',at:'veyra/office',figure:'robot',role:'patrol',x:5,z:0,yaw:-1.5708,route:[[-8,0]]}],onDeath:'retry'},
+  combat:{places:{veyra:'neutral'},armed:[{id:'hall-guard',at:'veyra/office',figure:'robot',role:'patrol',x:5,z:0,yaw:-1.5708,route:[[-8,0]]}],onDeath:'retry'},
   evidence:[{id:'br-letters',title:'Halden Reyes and Blackrock: correspondence',kind:'document',text:'Confidential correspondence between Halden Reyes and Blackrock Holdings (Veyra Dynamics internal network, manager\'s computer).'},
    {id:'br-portfolio',title:'Presentation: businesses Blackrock has funded',kind:'document',text:'An attached presentation lists several businesses that Blackrock has successfully funded under similar investment arrangements.'},
    {id:'br-induction',title:'BLACKROCK — INTERNAL COMMUNICATION',kind:'document',text:'BLACKROCK — INTERNAL COMMUNICATION\nCandidate: Halden Reyes\nSponsor: Juno Vex\nAdmission status: Approved\nCouncil attendance: Six confirmed\nInduction documentation: Mandatory audiovisual recording\nChamber location: Restricted\n\n"Juno, I\'ll be at the usual place watching the fights. Meet me there before the induction. We need to confirm the surveillance arrangements."'}],

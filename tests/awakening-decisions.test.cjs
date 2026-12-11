@@ -146,11 +146,6 @@ test('the private office: a room type of its own, drawn, with every door place c
  assert.ok(clear(-1.6,-.4,-2,-1.3),'south door');assert.ok(clear(.4,1.6,1.3,2),'north door');assert.ok(clear(-2,-1.3,-1.6,-.4),'west door');assert.ok(clear(1.3,2,.4,1.6),'east door');assert.ok(clear(-.4,2,.6,1.4),'the walk in from the east door');
 });
 
-test('Mission 006: the other guard walks a clear loop on the east side, starting at the manager\'s door (the owner, 10 Dec 2026)',()=>{const x=env(),M=require(R('void-runner/modules.js'));
- const m=x.e.trees.flatMap(t=>t.missions).find(m=>m.id===ID6),t=M.TYPES['office-floor'],g=m.combat.armed.find(a=>a.id==='night-guard'),mg=t.plan.mgr;
- assert.equal(g.at,'veyra/office');const pts=[[g.x,g.z],...g.route];assert.ok(pts.length>=4&&pts.length<=7);
- assert.ok(g.z>mg.gap[0]&&g.z<mg.gap[1]&&g.x<mg.x[0]&&g.x>mg.x[0]-1,'it starts just outside the manager\'s door');assert.ok(pts.every(p=>p[0]>1.8),'the east side of the office');
- // the whole loop, back to the start included, keeps a walker's width (0.35 m, explorer.js) from every piece of furniture and from the walls
- const solid=(X,Z)=>Math.abs(X)>5.9-.35||Math.abs(Z)>4.9-.35||t.furn.some(f=>X>f[0]-.35&&X<f[1]+.35&&Z>f[2]-.35&&Z<f[3]+.35);
- for(let i=0;i<pts.length;i++){const a=pts[i],b=pts[(i+1)%pts.length];for(let k=0;k<=40;k++){const X=a[0]+(b[0]-a[0])*k/40,Z=a[1]+(b[1]-a[1])*k/40;assert.ok(!solid(X,Z),'clear at '+X.toFixed(2)+', '+Z.toFixed(2));}}
+test('Mission 006: one robot in the office; the one by the manager\'s door is gone (the owner, 11 Dec 2026: "remove one of the robots in the office. The one nearest the bosses computer")',()=>{const x=env();
+ const m=x.e.trees.flatMap(t=>t.missions).find(m=>m.id===ID6);assert.deepEqual(m.combat.armed.map(a=>a.id),['hall-guard']);
 });

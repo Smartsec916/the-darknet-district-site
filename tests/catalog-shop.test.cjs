@@ -16,7 +16,7 @@ function element(tag){
 }
 // Opens the vendor window for a player with `credits` in this browser and `cloud` credits saved to the account (null: nothing saved).
 async function shop({credits=200,cloud=null,answer=true,saveFails=null,entries=null}={}){
- const calls=[],asked=[],dialogs=[],events=[];
+ const calls=[],asked=[],dialogs=[],events=[],windows=[];
  const listing={vendor:{id:'npc-patch',name:'Patch',rules:{}},entries:entries||[{item:'guard',name:'Guard patch',price:30,rarity:'common',category:'consumables',stock:10,stack:10},{item:'tonic',name:'Sprint tonic',price:40,rarity:'common',category:'consumables',stock:10,stack:10}]};
  const server={credits:cloud,revision:3};
  const state={credits,completed:0},account={user:{uid:'player'},revision:3,cloud:cloud===null?null:{credits:cloud,completed:0}};
@@ -32,28 +32,31 @@ async function shop({credits=200,cloud=null,answer=true,saveFails=null,entries=n
    return {};}};
  const root={VoidConsumableGame:game,VoidAccount:account,VoidConsumableSpec:{gradeNames:{common:'I · Street Grade'},effects:{},modifiers:{},rarities:['common']},
   VoidInteractions:{register(){}},VoidNPCServices:{shopEvent:(vendor,event)=>events.push(event)},
-  document:{createElement:tag=>{const el=element(tag);if(tag==='dialog')dialogs.push(el);return el;},body:{append(){}}},
-  confirm:text=>{asked.push(text);return answer;},crypto:{randomUUID:()=>'nonce-'+calls.length},state,save(){},
+  // The question is the game's own window (catalog-shop.js ask), opened over the shop: the stand-in player reads it and presses its yes button or Cancel.
+  document:{createElement:tag=>{const el=element(tag);if(tag==='dialog'){dialogs.push(el);if(dialogs.length>1)el.showModal=()=>{el.open=true;
+    asked.push(el.children.filter(c=>c.tagName==='h3'||c.tagName==='p').map(c=>c.textContent).join('\n\n'));windows.push(el);
+    setImmediate(()=>el.all(c=>c.tagName==='button'&&(c.textContent==='Cancel')===!answer)[0].onclick());};}return el;},body:{append(){}}},
+  confirm:()=>{throw Error('the browser\'s own confirm window must not be used');},crypto:{randomUUID:()=>'nonce-'+calls.length},state,save(){},
   setInterval:()=>0,clearInterval(){}};
  new Function('globalThis','document','confirm','crypto','state','save','setInterval','clearInterval',source)(root,root.document,root.confirm,root.crypto,state,root.save,root.setInterval,root.clearInterval);
  root.VoidCatalogShop.open('npc-patch');
  const settle=async()=>{for(let i=0;i<20;i++)await new Promise(setImmediate);},dialog=dialogs[0];await settle();
  const buttons=label=>dialog.all(c=>c.tagName==='button'&&c.textContent===label),note=()=>dialog.all(c=>c.attributes.role==='status')[0].textContent;
- return {calls,asked,events,state,account,server,dialog,buttons,note,settle,buy:async(index=1)=>{buttons('Buy')[index].onclick();await settle();}};
+ return {calls,asked,windows,events,state,account,server,dialog,buttons,note,settle,buy:async(index=1)=>{buttons('Buy')[index].onclick();await settle();}};
 }
 
 test('a campaign that is only in this browser can buy: Buy is on, and it saves the campaign first',async()=>{
  const s=await shop({credits:200,cloud:null});
  assert.equal(s.buttons('Buy').length,2);assert(s.buttons('Buy').every(b=>!b.disabled),'Buy is not switched off');
  await s.buy();
- assert.equal(s.asked.length,1,'one question, not two');assert.match(s.asked[0],/^Buy 1 × Sprint tonic for 40 credits\?/);assert.match(s.asked[0],/saved to your account first/);
+ assert.equal(s.asked.length,1,'one question, not two');assert.match(s.asked[0],/^Buy 1 × Sprint tonic\?\n\n40 CR · 160 CR left/);assert.match(s.asked[0],/saved to your account first/);
  assert.deepEqual(s.calls.map(c=>c[0]),['shop/vendor/npc-patch','save','shop/purchase','shop/vendor/npc-patch']);
  assert.deepEqual(s.calls[1][1],{save:{credits:200},revision:3});
  assert.deepEqual({...s.calls[2][1],nonce:undefined,save:undefined},{vendor:'npc-patch',item:'tonic',qty:1,credits:200,revision:4,nonce:undefined,save:undefined});
  assert.equal(s.state.credits,160);assert.equal(s.account.cloud.credits,160);assert.equal(s.server.credits,160);assert.equal(s.account.revision,5);
  assert.equal(s.note(),'Added to inventory: Sprint tonic × 1');assert.deepEqual(s.events,['successful-purchases']);
  await s.buy(0);   // a second purchase: already in step, so it only buys
- assert.equal(s.asked[1],'Buy 1 × Guard patch for 30 credits?');assert.equal(s.calls.filter(c=>c[0]==='save').length,1);assert.equal(s.state.credits,130);
+ assert.equal(s.asked[1],'Buy 1 × Guard patch?\n\n30 CR · 130 CR left');assert.equal(s.calls.filter(c=>c[0]==='save').length,1);assert.equal(s.state.credits,130);
 });
 
 test('a campaign that has changed since it was saved can buy, and the question says which saved campaign is replaced',async()=>{
@@ -66,7 +69,7 @@ test('a campaign that has changed since it was saved can buy, and the question s
 test('a campaign already saved buys without saving again, and declining the question changes nothing',async()=>{
  const s=await shop({credits:200,cloud:200});
  assert.equal(s.buttons('Save current campaign for shopping').length,0);
- await s.buy();assert.equal(s.asked[0],'Buy 1 × Sprint tonic for 40 credits?');assert.deepEqual(s.calls.map(c=>c[0]),['shop/vendor/npc-patch','shop/purchase','shop/vendor/npc-patch']);
+ await s.buy();assert.equal(s.asked[0],'Buy 1 × Sprint tonic?\n\n40 CR · 160 CR left');assert.deepEqual(s.calls.map(c=>c[0]),['shop/vendor/npc-patch','shop/purchase','shop/vendor/npc-patch']);
  const no=await shop({credits:200,cloud:null,answer:false});await no.buy();
  assert.deepEqual(no.calls.map(c=>c[0]),['shop/vendor/npc-patch'],'nothing is saved or bought when the player says no');assert.equal(no.state.credits,200);assert.equal(no.account.cloud,null);
 });
@@ -85,4 +88,12 @@ test('what stops a purchase is said where the player can see it, and nothing is 
 test('Buy is still off for what cannot be sold: sold out, or a sale condition not met',async()=>{
  const s=await shop({credits:200,cloud:null,entries:[{item:'gone',name:'Sold out',price:5,rarity:'common',category:'consumables',stock:0,stack:10},{item:'locked',name:'Members only',price:5,rarity:'common',category:'consumables',stock:4,stack:10,condition:'Members only'},{item:'ok',name:'Open',price:5,rarity:'common',category:'consumables',stock:4,stack:10}]});
  assert.deepEqual(s.buttons('Buy').map(b=>b.disabled),[true,true,false]);
+});
+
+test('the question is asked in the game\'s own window, not the browser\'s (the owner, 11 Dec 2026: "make this window look better. Same theme as the game")',async()=>{
+ const s=await shop({credits:200,cloud:1000});await s.buy();
+ const w=s.windows[0];assert.equal(w.className,'vr-confirm');assert.equal(w.attributes['aria-label'],'Confirm purchase');assert.equal(w.open,false,'closed once answered');
+ assert.deepEqual(w.all(c=>c.tagName==='button').map(b=>b.textContent),['Cancel','Buy']);
+ assert.match(w.textContent,/This replaces the campaign saved there \(1,000 CR\)\./);
+ assert.doesNotMatch(source,/[^.\w]confirm\(/,'no browser confirm window in the shop');assert.match(source,/dialog\.vr-confirm::backdrop/);
 });
