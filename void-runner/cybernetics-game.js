@@ -1,4 +1,4 @@
-/* Cybernetic implants in the game (rules: cybernetics.js; docs/development/CYBERNETICS.md). STATUS: PROPOSED, reachable only through Mission 016.
+/* Cybernetic implants in the game (rules: cybernetics.js; docs/development/CYBERNETICS.md). STATUS: APPROVED WITH REVISIONS (the owner, Dec 2026).
    1. Implants add to the game's existing modifiers: VoidConsumableGame.modifier is the one place the game reads them, so a fitted implant and an active
       consumable add together under the consumable spec's own cap.
    2. The clinic service at Halcyon-12 (High Quay Cybernetics Clinic): a free compatibility assessment, then a list to inspect, fit or remove implants.
@@ -24,7 +24,7 @@
  function show(resume){const s=st();if(!s)return resume();
   if(!C.assessed(s))return menu('A compatibility assessment takes a minute and costs nothing. Nothing is fitted unless you ask for it, and you can leave at any point.',
    [{label:'TAKE THE COMPATIBILITY ASSESSMENT · NO CHARGE',run:()=>{C.assess(s);keep();show(resume);}},{label:'NOT NOW',run:resume,leave:true}],resume);
-  const rows=C.report(s),choices=rows.map(r=>({label:r.name.toUpperCase()+' · '+r.slot.toUpperCase()+' · '+(r.have?'FITTED':!r.fitted?'NOT FITTED HERE YET':r.free?'COMPLIMENTARY':r.price+' CR'),run:()=>detail(r.id,resume)}));
+  const rows=C.report(s),choices=rows.map(r=>({label:r.name.toUpperCase()+' · '+r.slot.toUpperCase()+' · '+(r.have?'FITTED':!r.fitted?'UNAVAILABLE':r.free?'COMPLIMENTARY':r.price+' CR'),run:()=>detail(r.id,resume)}));
   choices.push({label:'LEAVE',run:resume,leave:true});
   menu('ASSESSMENT COMPLETE · You are compatible with every implant this clinic lists. '+fittedText(s)+' Choose one to read about it. There is no obligation to have anything fitted.',choices,resume);}
  function detail(id,resume){const s=st(),r=C.report(s).find(x=>x.id===id),back=()=>show(resume),choices=[];

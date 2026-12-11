@@ -1,6 +1,6 @@
 # Cybernetic implants
 
-**Status: PROPOSED (December 2026). Built as reusable infrastructure, reachable only through Mission 016, which is not in the game until the owner approves it.** Every number, price and limitation here is a proposal for his review. Requested in the owner's Mission 016 brief; script: [FAITH_AND_PROFIT_SCRIPT_015-018.md](../void-runner/FAITH_AND_PROFIT_SCRIPT_015-018.md).
+**Status: APPROVED WITH REVISIONS (the owner, December 2026).** The seven introductory implants, their prices, effects and limitations, the 100-credit removal fee with no refund, the once-only complimentary Vital Monitor and the conventional / AI-enabled classes are approved. They reach players with Mission 016. Higher grades, other clinics and faction reactions are planned and not built. Script: [FAITH_AND_PROFIT_SCRIPT_015-018.md](../void-runner/FAITH_AND_PROFIT_SCRIPT_015-018.md).
 
 ## What was reviewed first, and how implants fit in
 
@@ -16,7 +16,7 @@
 | Implant slots | Six body slots: eyes (1), ears (1), neural (1), body (2), arms and hands (1), interface port (1) |
 | Installation and removal | At a clinic. Fitting costs the price; removal costs 100 credits with no refund |
 | Replacement | Have the old one removed, then fit the new one in the free slot |
-| Upgrades and quality tiers | Three grades exist in the rules: Basic, Standard (1.5 times the effect, 2.5 times the price), Clinical (2 times the effect, 6 times the price). An upgrade costs the difference. **Only Basic is offered at High Quay.** |
+| Grades | Four are named: Basic, Advanced, Military, Experimental. An implant has a grade only when that grade is written into it with approved numbers, so nothing unfinished can be sold. **Only Basic exists today.** An upgrade costs the difference in price |
 | Prices and availability | Each implant has a price and a "fitted here" switch; each clinic says which grades it offers |
 | Player compatibility | The assessment is per player. One implant can require another (Resonance Interface needs a Neural Interface). All players are compatible with the introductory set |
 | Benefits and limitations | Each implant lists what it does and what it costs the player besides credits |
@@ -24,25 +24,34 @@
 | Existing statistics | Uses the consumable modifiers (above) |
 | Future faction equipment, clinic services, black-market cybernetics | Each implant carries a classification, a slot, grades and requirements; another fitter can offer other grades or implants by passing its own list |
 
-## Proposed introductory implants (High Quay Cybernetics Clinic)
+## Approved introductory implants (High Quay Cybernetics Clinic)
 
-Mission pay in this chapter is 500 to 850 credits, so one implant is roughly two to four missions' pay.
+| Implant | Slot | Class | Price | Effect | Limitation | Sold now? |
+|---|---|---|---:|---|---|---|
+| Vital Monitor | Body | Conventional | 300, or free once | Displays exact health and sprint reserve | Information only | Yes |
+| Metabolic Regulator | Body | Conventional | 900 | Sprint drains 10% slower | Reserve refills 5% slower | Yes |
+| Optical Processor | Eyes | AI-enabled | 1,200 | Interaction prompts appear 10% farther away | Occupies the eye slot | Yes |
+| Motor Controller | Arms and hands | Conventional | 1,500 | 10% less recoil, 5% faster reloads | Occupies the arms and hands slot | Yes |
+| Neural Interface | Neural | AI-enabled | 1,800 | Hacking is 15% faster | Occupies the neural slot | Yes |
+| Auditory Processor | Ears | AI-enabled | 1,000 | None yet | n/a | **No**, until its function exists |
+| Resonance Interface | Interface port | AI-enabled | 2,500 | None yet | Needs a Neural Interface | **No**, until compatible Communion equipment exists |
 
-| Implant | Slot | Class | Price | What it does (proposed) | Limitation (proposed) | Fitted now? |
-|---|---|---|---|---|---|---|
-| Vital Monitor | Body | Conventional | 300, or the one **complimentary** implant | Shows exact health and sprint reserve on screen while on foot | Information only | Yes |
-| Metabolic Regulator | Body | Conventional | 900 | Sprinting drains the reserve 10% slower | Reserve refills 5% slower | Yes |
-| Optical Processor | Eyes | AI-enabled | 1,200 | Interaction prompts appear from 10% farther away | Takes the only eye slot | Yes |
-| Motor Controller | Arms and hands | Conventional | 1,500 | 10% less sidearm recoil, 5% faster reloads | Jumps 5% lower | Yes |
-| Neural Interface | Neural | AI-enabled | 1,800 | Access points are hacked 15% faster | Takes the only neural slot | Yes |
-| Auditory Processor | Ears | AI-enabled | 1,000 | Enhanced detection of nearby sounds | Takes the only ear slot | **Listed, not fitted yet**: the game has no sound-detection display for it to improve |
-| Resonance Interface | Interface port | AI-enabled | 2,500 | Compatibility with specialized Communion technology | Needs a Neural Interface | **Listed, not fitted yet**: there is no Communion equipment for it to connect to |
+- **Removal:** 100 credits, no refund.
+- **Motor Controller (revised by the owner):** the lower-jump penalty is removed. Its limitation is its slot. The slot layout was reviewed: there is one "arms and hands" slot, no other implant uses it, and any later arm or hand implant will have to compete with it for that slot. The slot was left as it is.
+- **Complimentary Vital Monitor:** one per player. It stays on offer at the clinic until that player claims it, including after Mission 016 and after declining it.
+- **Nothing without a working benefit is sold.** A test checks every sold implant changes something and every unsold one changes nothing.
+- **Optical Processor, later:** to grow into environmental scanning and object identification. The game has no on-foot object scanner today (the camera identifies people for photo steps; ship scanning is separate), so nothing was added here to avoid a second scanning system. When on-foot scanning is designed, this implant should feed it.
 
-Balance notes:
+## Grades (planned beyond Basic)
 
-- For comparison, consumables already give 10% to 50% for a few minutes. The strongest implant effect is 15%, permanent. With every fitted implant installed a player gains: 10% slower stamina drain, 10% more prompt range, 10% less recoil, 5% faster reloads, 15% faster hacks.
-- Two implants are listed but cannot be bought, so nobody pays for something that does nothing.
-- **Complimentary implant:** one per player, the Vital Monitor, offered at the assessment. It changes no statistic.
+| Grade | Meaning (the owner) | Where |
+|---|---|---|
+| Basic | Affordable, modest improvements | High Quay (built) |
+| Advanced | Specialized commercial enhancements | Cantor, with specialized Communion technology (planned) |
+| Military | High-performance combat and operational technology | Planned: progression requirements, limited availability, meaningful cost |
+| Experimental | Rare technology with powerful benefits and potential drawbacks | Planned: progression requirements, limited availability, meaningful cost |
+
+No statistics are assigned to the three higher grades. Before assigning any: the consumable caps are plus or minus 50% per statistic, and Basic uses 5% to 15%, so the higher grades have to share the room between 15% and 50% with consumables stacked on top.
 
 ## The clinic
 
@@ -54,12 +63,16 @@ After Halcyon-12's Mission 016 interview, talking to Halcyon-12 again opens the 
 
 Nothing in Mission 016 waits for any of this.
 
-## Classification (PROPOSED, data only)
+## Classes and faction lore (APPROVED, the owner, December 2026)
 
-- **Conventional:** mechanical prosthetics, artificial limbs and eyes, physical enhancements, non-AI medical devices.
-- **AI-enabled:** intelligent neural processors, resonance interfaces, AI-assisted targeting, advanced sensory processing, localized intelligent assistants.
+- **Conventional:** mechanical prosthetics, artificial limbs, artificial eyes, physical enhancements, non-AI medical equipment, human-operated mechanical and electronic systems.
+- **AI-enabled:** intelligent neural processors, resonance interfaces, AI-assisted targeting, advanced intelligent sensory processing, localized intelligent assistants.
+- **The Natural Order** generally accepts conventional technology that does not rely on artificial intelligence, and considers AI-enabled cybernetics religiously objectionable. Its opposition is to artificial intelligence, not to technological advancement.
+- **The Communion** accepts both.
 
-Each implant records its class. **Nothing reads it to restrict anybody.** The idea that the Natural Order may accept conventional implants and reject AI-enabled ones is not approved canon: there are no faction restrictions, religious prohibitions or reputation penalties in the code, and none may be added without the owner's approval. A test checks the implant rules contain no faction or reputation rule.
+In the game each implant records its class, and `cybernetics.js` holds each faction's view of each class (`STANCE`, read with `stance(faction, implant)`) for future NPC reactions, merchants and equipment availability.
+
+**Restrictions:** none. There are no automatic reputation penalties, no refused fittings and no closed locations, and none may be added in this chapter without the owner's further approval. A test checks that nothing but the `stance` lookup reads the faction table.
 
 ## Files
 
@@ -71,6 +84,6 @@ Each implant records its class. **Nothing reads it to restrict anybody.** The id
 
 ## Not built
 
-- Standard and Clinical grades at any clinic; other clinics; black-market fitters; faction-specific implants.
+- Advanced, Military and Experimental implants; other clinics; black-market fitters; faction-specific implants; NPC reactions to implants.
 - The Auditory Processor's display and anything for the Resonance Interface to connect to.
 - A page in the V1 device listing implants (the clinic lists them; the Vital Monitor shows on screen).

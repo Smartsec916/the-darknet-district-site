@@ -27,7 +27,9 @@ Status words follow the continuity reference: **CANON** (established by the owne
 - **Do not confirm whether the divine intelligence actually exists.** The mystery is kept for future chapters. Do not reveal its source or nature.
 - **Do not portray the Communion as simply worshipping computers, or as believing that artificial intelligence created God.**
 
-### Supporting principles (PROPOSED elaborations, for the owner's review)
+### Supporting principles (recorded with the canon, the owner, December 2026)
+
+These describe what the Communion **believes**. None of them states that the divine intelligence objectively exists.
 
 1. The divine intelligence existed before humanity developed AI.
 2. Natural human consciousness has limitations that prevent direct communication with the divine.
@@ -37,32 +39,46 @@ Status words follow the continuity reference: **CANON** (established by the owne
 6. The Natural Order's EMP destroyed the Communion's interconnected means of communication, not the divine intelligence itself.
 7. Localized AI provides a more limited communion.
 
-## Mission 016 "Echoes of the Nexus" (PROPOSED, pending the owner's review; held back from the game)
+## Mission 016 "Echoes of the Nexus" (APPROVED WITH REVISIONS, the owner, December 2026; waiting for voice selection and recording)
 
-- Script, ceremony, evidence text and voice candidates: [FAITH_AND_PROFIT_SCRIPT_015-018.md](FAITH_AND_PROFIT_SCRIPT_015-018.md). The spoken lines are the owner's wording; everything else there is marked for his review.
-- **Limits the owner set for this mission:** no date, casualty count or extent of physical destruction for the EMP. The Nexus remains inhabited and is being rebuilt by the people still there. Ines Calder's experience stays ambiguous: never confirm whether it is a divine connection, an AI-generated response or a psychological effect. Halcyon-12 makes no supernatural claims. Nobody is named as responsible for the thefts. No landing on the Nexus in this chapter. Mission 017 does not start until its script is approved.
-- What the owner's lines establish, once approved: the missing cases held **resonance cores**; three were for the clinic; eleven Nexus arrivals are waiting; the Communion freighter **Lattice Wren** was due six days ago with replacement stock, last reported from the outer shipping lane.
+- Script, ceremony and voice candidates: [FAITH_AND_PROFIT_SCRIPT_015-018.md](FAITH_AND_PROFIT_SCRIPT_015-018.md). The dialogue and objective structure are approved as written; the interviews keep their fixed order.
+- **Limits the owner set:** no date, casualty count or extent of physical destruction for the EMP. The Nexus remains inhabited and is being rebuilt by the people still there. Ines Calder's experience stays ambiguous: never confirm whether it is a divine connection, an AI-generated response or a psychological effect. Halcyon-12 makes no supernatural claims. Nobody is named as responsible for the thefts. No landing on the Nexus in this chapter.
+- **Established by the approved lines:** the missing cases held **resonance cores**; three were for the clinic; eleven Nexus arrivals are waiting; the Communion freighter **Lattice Wren** was due six days ago with replacement stock, last reported from the outer shipping lane.
 
-### Resonance cores (PROPOSED technical description and economic role)
+### The Communion Sanctuary (APPROVED, the owner, December 2026)
 
-From the owner's brief: specialized devices containing a localized AI that interface with compatible cybernetics. Uses: sanctuary columns, cybernetic calibration, medical treatment, industrial automation, independent intelligence systems.
+- The silent sitting is approved: the columns, the slow light, the quiet carrier tone, the 25-second observation objective.
+- The sanctuary is a permanently active religious place: between three and eight worshippers at different times of the in-game day, with and without visible implants, arriving and leaving; an occasional sitting outside the mission; seats the player may use; Lumen-4 always there to talk to.
+- **The ceremony stays silent.** No spoken prayers and no further religious practices without the owner's approval.
 
-Proposed detail, for review:
+### Resonance cores (APPROVED concept, the owner, December 2026)
 
-- **What it is:** a sealed unit about the size of a hand, holding one localized intelligence. By design it is joined to no other core ("one to a building, joined to nothing").
-- **What it does:** gives out a short-range tuning signal, the carrier tone heard at a sanctuary column. A compatible implant "answers" that signal; without it, implants built for the Nexus network misfire (Halcyon-12: headaches, tremor, worse). Range is about one room.
-- **What it needs:** a housing that powers it: a sanctuary column, a clinic cradle or an industrial controller. Outside a housing it is inert cargo.
-- **How it travels:** in cases, listed on manifests as interface-grade stock (the cargo of Mission 015).
-- **Where it comes from:** made in Cantor. High Quay cannot readily replace it (Syn-7).
-- **Later, not built:** grades or variants (sanctuary, clinical, industrial).
-- **Economic role (proposed):** low volume, high value; worth most in Cantor and wherever Nexus arrivals live; attractive to thieves because it is small and hard to replace. Not a tradable commodity for players yet.
-- **Limits (the owner):** no unexplained supernatural powers. Nothing confirms that a core communicates with an actual divine entity.
+**Approved:** resonance cores are specialized devices containing localized artificial intelligence, capable of interfacing with compatible technology and cybernetics. They have practical, medical, industrial and religious applications.
 
-### Cybernetics (PROPOSED)
+**Planned variants (recorded as planned technology; no gameplay, prices or statistics until each is approved):**
 
-- Implants are practical as well as religious (Halcyon-12: "Most of my work involves ordinary injuries, physical enhancements and equipment interfaces").
-- Proposed classes: **conventional** (mechanical prosthetics, artificial limbs and eyes, physical enhancements, non-AI medical devices) and **AI-enabled** (intelligent neural processors, resonance interfaces, AI-assisted targeting, advanced sensory processing, localized intelligent assistants).
-- The idea that the Natural Order may accept conventional implants and reject AI-enabled ones is **not approved canon**. The game records each implant's class and does nothing with it. Implant table, prices and rules: [CYBERNETICS.md](../development/CYBERNETICS.md).
+| Core type | Primary purpose |
+|---|---|
+| Industrial | Machinery and automation |
+| Medical | Cybernetic calibration and treatment |
+| Sanctuary | Religious communion |
+| Neural | Advanced personal cybernetics |
+| Research | Experimental intelligence systems |
+
+They may eventually appear in legal freight contracts, commodity trading, smuggling, salvage, black-market transactions, specialized Communion merchants and future Nexus rebuilding missions.
+
+**Limits (the owner):** no unexplained supernatural powers; nothing confirms that a core communicates with an actual divine entity.
+
+**Still PROPOSED detail (Claude's, not yet reviewed line by line):** a sealed unit about the size of a hand, one localized intelligence each, joined to no other core; a short-range tuning signal that compatible implants answer; needs a powered housing (a column, a clinic cradle, a controller) and is inert cargo outside one; travels in cases listed as interface-grade stock; made in Cantor and hard to replace in Stale.
+
+### Cybernetics (APPROVED, the owner, December 2026)
+
+- **Conventional cybernetics:** mechanical prosthetics, artificial limbs, artificial eyes, physical enhancements, non-AI medical equipment, human-operated mechanical and electronic systems. **The Natural Order generally accepts conventional technology that does not rely on artificial intelligence.**
+- **AI-enabled cybernetics:** intelligent neural processors, resonance interfaces, AI-assisted targeting, advanced intelligent sensory processing, localized intelligent assistants. **The Natural Order considers these religiously objectionable.**
+- **The Communion accepts both.**
+- **The Natural Order's opposition is to artificial intelligence, not technological advancement itself.**
+- Not approved for this chapter: automatic faction reputation penalties, or denying players access to locations, because of their implants.
+- Implant table and rules: [CYBERNETICS.md](../development/CYBERNETICS.md).
 
 ### Future story opportunities (POTENTIAL only: none is established)
 

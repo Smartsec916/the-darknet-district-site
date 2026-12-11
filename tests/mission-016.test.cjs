@@ -72,7 +72,12 @@ test('Cybernetics: the seven proposed implants, slots, prices, fitting, the comp
  const s={credits:2000,story:{flags:{}}};
  assert.deepEqual(CY.installed(s),[]);assert.equal(CY.modifier(s,'staminaDrain'),0);
  assert.equal(CY.problem(s,'auditory-processor'),'The clinic cannot fit this one yet.');assert.equal(CY.problem(s,'resonance-interface'),'The clinic cannot fit this one yet.');
- assert.equal(CY.problem(s,'metabolic-regulator',2),'This clinic does not fit that grade.');
+ assert.equal(CY.problem(s,'metabolic-regulator',2),'The clinic does not know that implant.','no Advanced grade exists to sell yet');
+ assert.deepEqual(Object.values(CY.GRADES).map(g=>g.name),['Basic','Advanced','Military','Experimental']);for(const c of CY.CATALOG)assert.deepEqual(Object.keys(c.grades),['1'],c.id+' has only its approved Basic grade');
+ // the owner's approved table (Dec 2026)
+ assert.deepEqual(CY.CATALOG.map(c=>[c.name,c.price,c.fitted]),[['Optical Processor',1200,true],['Neural Interface',1800,true],['Metabolic Regulator',900,true],['Auditory Processor',1000,false],['Motor Controller',1500,true],['Vital Monitor',300,true],['Resonance Interface',2500,false]]);
+ {const m={credits:5000,story:{flags:{}}};assert.ok(CY.install(m,'motor-controller').ok);assert.equal(CY.modifier(m,'jumpHeight'),0,'the Motor Controller no longer lowers jumps');assert.equal(CY.modifier(m,'recoilReduction'),.1);assert.equal(CY.modifier(m,'reloadSpeed'),.05);assert.equal(CY.slotUse(m,'motor'),1);assert.deepEqual(CY.get('motor-controller').limits,{});}
+ for(const c of CY.CATALOG.filter(c=>c.fitted&&!c.basic))assert.ok(Object.keys(c.stats).length>0,c.id+' is sold, so it does something');for(const c of CY.CATALOG.filter(c=>!c.fitted))assert.equal(Object.keys(c.stats).length,0,c.id+' does nothing yet, so it is not sold');
  // the complimentary basic implant: once
  assert.ok(CY.freeOk(s,'vital-monitor'));assert.ok(!CY.freeOk(s,'optical-processor'));let r=CY.install(s,'vital-monitor',1,{free:true});assert.deepEqual(r,{ok:true,cost:0,free:true});assert.equal(s.credits,2000);assert.equal(s.story.flags.cyberFree,true);
  r=CY.install(s,'metabolic-regulator');assert.deepEqual(r,{ok:true,cost:900,free:false});assert.equal(s.credits,1100);assert.equal(s.story.flags.cyber,'vm1,mr1');
@@ -88,8 +93,11 @@ test('Cybernetics: the seven proposed implants, slots, prices, fitting, the comp
  CY.remove(s,'vital-monitor');assert.ok(!CY.freeOk(s,'vital-monitor'));assert.equal(CY.costOf(s,'vital-monitor',1,{free:true}),300);
  // a saved string with rubbish in it is read safely
  assert.deepEqual(CY.read('op1,zz9,op2,,mr7,ni3'),[{id:'optical-processor',tier:1},{id:'neural-interface',tier:3}]);
- // the classification is data only: nothing in the rules refuses a fitting because of it
- const src=fs.readFileSync(R('void-runner/cybernetics.js'),'utf8');assert.ok(!/faction|reputation/i.test(src.replace(/\/\*[\s\S]*?\*\//g,'').replace(/\/\/.*$/gm,'')),'no faction or reputation rule in the implant code');
+ // the approved classes and how each faction regards them: information only. Nothing refuses a fitting, charges more or changes anything because of it.
+ assert.equal(CY.stance('natural-order','motor-controller'),'accepted');assert.equal(CY.stance('natural-order','neural-interface'),'objectionable');assert.equal(CY.stance('communion','neural-interface'),'accepted');assert.equal(CY.stance('communion','metabolic-regulator'),'accepted');assert.equal(CY.stance('nobody','neural-interface'),null);
+ const src=fs.readFileSync(R('void-runner/cybernetics.js'),'utf8').replace(/\/\*[\s\S]*?\*\//g,'').replace(/\/\/.*$/gm,'');assert.equal((src.match(/STANCE/g)||[]).length,3,'STANCE is declared, read by stance() and exported: nothing else uses it');assert.ok(!/reputation/i.test(src),'no reputation rule in the implant code');
+ // the complimentary Vital Monitor waits for the player: declining it, buying other implants and finishing the mission do not use it up
+ {const d={credits:9000,story:{flags:{cyberAssessed:true}}};CY.install(d,'optical-processor');CY.install(d,'metabolic-regulator');CY.remove(d,'metabolic-regulator');assert.ok(CY.freeOk(d,'vital-monitor'),'still on offer');assert.deepEqual(CY.install(d,'vital-monitor',1,{free:true}),{ok:true,cost:0,free:true});assert.ok(!CY.freeOk(d,'vital-monitor'),'claimed once');}
  // what is kept fits the save server's flag limits (a string of 200 characters at most)
  assert.ok(CY.write(CY.CATALOG.map(c=>({id:c.id,tier:3}))).length<=200);});
 
