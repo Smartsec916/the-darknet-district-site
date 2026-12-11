@@ -23,7 +23,7 @@
     dispose(false,true) must dispose the robot first (corporate-build.js and ncz-gates.js do; the Quay scenes dispose their world without materials). */
  const FAR=70,MID=28,HEAD_TURN=1.2;   // metres from the camera: beyond FAR the clip is frozen, beyond MID it moves on every third frame; the head turns at most HEAD_TURN radians from the body
  function wearModel(r,{B,scene,shell,look}){
-  const A=root.VoidAssets,C=root.VoidCrowd,none={dispose(){},assetSubscriptionCleanupVerified:()=>false};if(!A?.instance||!C?.robotModel||!C.animate||!scene?.onBeforeRenderObservable)return none;
+  const A=root.VoidAssets,C=root.VoidCrowd,none={dispose(){},assetSubscriptionCleanupVerified:()=>false,observerCleanupVerified:()=>false};if(!A?.instance||!C?.robotModel||!C.animate||!scene?.onBeforeRenderObservable)return none;
   const M=C.robotModel(look),rootN=r.root,now=()=>(root.performance?root.performance.now():Date.now())/1000;
   let node=null,ctrl=null,gun=null,head=null,base=null,wrote=null,turn=0,tries=0,next=0,last=null,gone=false;
   function attach(){if(gone||node)return;if(!A.container?.(M.id))return;
@@ -43,7 +43,9 @@
    r.held=gun;}
   function ask(){if(A.container?.(M.id)){attach();return;}if(tries>=3&&A.failed?.has?.(M.id))return;tries++;try{A.requestModel?.(M.id,M.def,scene);}catch(e){}}
   const off=A.onLoaded?.(id=>{if(id===M.id)attach();else if(M.held&&id===M.held.id)arm();});
-  const tick=scene.onBeforeRenderObservable.add(()=>{
+  const beforeObservable=scene.onBeforeRenderObservable,afterObservable=scene.onAfterAnimationsObservable;
+  const member=(observable,observer)=>{try{const list=observable?.observers;return observer&&Array.isArray(list)?list.includes(observer):null;}catch(e){return null;}};
+  const tick=beforeObservable.add(()=>{
    if(gone)return;const t=now(),dt=last===null?0:Math.min(.1,Math.max(0,t-last));last=t;
    if(!node){if(t>=next){next=t+2;ask();}return;}
    if(!gun&&M.held&&!r.unarmed&&t>=next){next=t+2;arm();}
@@ -53,13 +55,15 @@
    ctrl.lod(d>MID?3:1,dt);});
   // The head: the clip sets it every frame it plays; the turn toward `look()` is added after the clips. When the clip did not move the head this frame (held or frozen), the turn
   // is taken off the pose it was added to, so it never adds up.
-  const after=scene.onAfterAnimationsObservable?.add(()=>{
+  const after=afterObservable?.add(()=>{
    if(gone||!head||head.isDisposed?.())return;const want=Math.max(-HEAD_TURN,Math.min(HEAD_TURN,r.headYaw||0));turn+=(want-turn)*.12;
    const q=head.rotationQuaternion;if(!wrote||!q.equalsWithEpsilon(wrote,1e-6))base=q.clone();
    if(Math.abs(turn)<.002&&Math.abs(want)<.002){if(wrote){q.copyFrom(base);wrote=null;}return;}
    q.copyFrom(base.multiply(B.Quaternion.RotationAxis(B.Axis.Y,turn)));wrote=q.clone();});
+  // Capture exact membership at registration; a successful remove() is not independent evidence (Babylon may defer removal).
+  const observersTracked=member(beforeObservable,tick)===true&&member(afterObservable,after)===true;
   ask();
-  return {assetSubscriptionCleanupVerified(){if(!gone)return false;try{return off?.isSubscribed?.()===false;}catch(e){return false;}},dispose(){if(gone)return;gone=true;try{off?.();}catch(e){}scene.onBeforeRenderObservable.remove(tick);if(after)scene.onAfterAnimationsObservable.remove(after);
+  return {observerCleanupVerified(){return gone&&observersTracked&&member(beforeObservable,tick)===false&&member(afterObservable,after)===false;},assetSubscriptionCleanupVerified(){if(!gone)return false;try{return off?.isSubscribed?.()===false;}catch(e){return false;}},dispose(){if(gone)return;gone=true;try{off?.();}catch(e){}beforeObservable.remove(tick);if(after)afterObservable.remove(after);
    try{ctrl?.dispose();}catch(e){}try{node?.dispose(false,false);}catch(e){}node=null;r.model=null;r.anim=null;}};
  }
  function buildRobot({B,scene,parent,own,id,x=0,z=0,yaw=0,look}){
@@ -91,6 +95,7 @@
     rootN.position.set(px,0,pz);rootN.rotation.y=by;this.pos.x=px;this.pos.z=pz;this.yaw=by;},
    look(worldYaw){this.headYaw=wrap(worldYaw-rootN.rotation.y);head.rotation.y=this.headYaw;},
    assetSubscriptionCleanupVerified(){return wearing.assetSubscriptionCleanupVerified();},
+   observerCleanupVerified(){return wearing.observerCleanupVerified();},
    dispose(){wearing.dispose();rootN.dispose(false,true);}};
   const wearing=wearModel(r,{B,scene,shell,look});
   return r;
