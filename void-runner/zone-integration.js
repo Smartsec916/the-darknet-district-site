@@ -96,6 +96,9 @@
    wearing=root.VoidCorporateActors.wear(robot,{B,scene:S,shell:{setEnabled(on){for(const m of parts)m.visibility=on?1:0;}}});flash.position.set(...(root.VoidCrowd?.robotModel?.().held?.muzzle||[.14,1.42,.95]));}
   node.position.set(e.x,0,e.z);node.rotation.y=e.yaw;return {node,legs,flash,owned,robot,dispose(){try{wearing?.dispose();}catch{}node.dispose(false,false);owned.forEach(m=>m.dispose());}};}
  function clearEnemies(){for(const x of enemies)try{x.view.dispose();}catch{}enemies=[];builtFor=null;}
+ // The armed people come down before the place's models are let go (asset-pipeline.js onRelease): the robot and its rifle are copies of shared models, and a copy drawn
+ // after its model was released broke the frame, which sent the game to recovery and left the next floor unbuilt (Mission 006, the elevator down to the lobby).
+ try{root.VoidAssets?.onRelease?.(()=>clearEnemies());}catch{}
  function roomsHere(wl){if(wl.modular&&!wl.legacyPart)return (wl.cluster?.mods||[]).map(m=>({id:m.id,type:m.type,toWorld:(x,z)=>{const r=MOD().rotP(m.rot,x,z);return {x:m.cx+r[0],z:m.cz+r[1]};}}));
   const O=APT()?.ORIGIN||[0,0],id=wl.legacyPart?(wl.modId||wl.legacyPart):wl.part,part=wl.legacyPart||wl.part;if(!id)return [];return [{id,type:(part==='hall'?'hall-':'apt-')+wl.style,toWorld:(x,z)=>({x:O[0]+x,z:O[1]+z})}];}
  function build(){const wl=walkingLocation;clearEnemies();builtFor=wl;if(!wl||!wl.apt)return;const S=root.VoidBabylon?.scene,B=root.BABYLON;if(!S||!B)return;
