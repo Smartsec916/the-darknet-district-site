@@ -224,6 +224,53 @@ const channel=process.env.BROWSER_CHANNEL||'msedge',result={resources:[],vr:[],t
     }finally{scene.dispose();}
    }
   }
+  // Exercise clone-time ownership and automatic release with actual Babylon
+  // wrappers; a later assignment is deliberately not owned by the checkpoint.
+  const createTextureProof=new Function('scene','guards','own','robotGuardKind',
+   'let cleanupOutcome=null,humanGuardTextureResources=null,humanGuardTextureRelease=null;\n'+source.slice(c,d)+
+   '\nreturn {capture(){humanGuardTextureResources=captureHumanGuardTextureCopies();return humanGuardTextureResources;},release(){humanGuardTextureRelease=releaseHumanGuardTextureCopies(humanGuardTextureResources);cleanupOutcome=true;return humanGuardTextureRelease;},verified(){return humanGuardTextureCleanupVerified();}};');
+  for(const kind of ['standard','pbr']){
+   for(const fault of ['none','surviving-material','environment','silent-disposal']){
+    const scene=new B.Scene(engine,{virtual:true});
+    try{
+     const mat=name=>kind==='standard'?new B.StandardMaterial(name,scene):new B.PBRMaterial(name,scene);
+     const setMap=(m,t)=>{if(kind==='standard')m.diffuseTexture=t;else m.albedoTexture=t;};
+     const map=()=>B.RawTexture.CreateRGBATexture(new Uint8Array([255,255,255,255]),1,1,scene,false,false);
+     const base=mat('texture-coat'),survivor=mat('texture-survivor'),shared=map(),emissive=map();
+     setMap(base,shared);setMap(survivor,shared);base.emissiveTexture=emissive;
+     const node=new B.TransformNode('texture-guard',scene),coat=B.MeshBuilder.CreateBox('coat',{size:1},scene);
+     coat.parent=node;coat.material=base;
+     const own=[],guard={kind:'private',gate:'texture-test',i:0,x:0,z:0,yaw:0};
+     const initial=new Set(scene.textures);
+     createSpawn({},()=>node,['fixture'],null,own,new B.Color3(.1,.2,.3),B)(guard);
+     const local=coat.material,key='texture:'+kind+':'+fault;
+     const copies=scene.textures.filter(t=>!initial.has(t));
+     if(!copies.length||local===base)throw Error('Expected Babylon clone wrappers: '+key);
+     const record=guard.uniformCopyRecords?.[0];
+     checks[key+':exact-record']=!!record&&record.copies.length===copies.length&&copies.every(t=>record.copies.includes(t));
+     checks[key+':detached-emissive']=copies.some(t=>!local.getActiveTextures().includes(t))&&local.emissiveTexture==null;
+     const later=map();setMap(local,later);
+     const proof=createTextureProof(scene,[guard],own,p=>p.kind==='robot'||p.kind==='function');
+     const captured=proof.capture();
+     checks[key+':captured']=!!captured?.complete&&captured.copies.size===copies.length&&!captured.copies.has(later);
+     const protectedCopy=copies[0],dispose=protectedCopy.dispose;
+     node.dispose(false,false);local.dispose();
+     if(fault==='surviving-material')setMap(survivor,protectedCopy);
+     if(fault==='environment')scene.environmentTexture=protectedCopy;
+     if(fault==='silent-disposal')protectedCopy.dispose=()=>{};
+     try{
+      const released=proof.release();
+      checks[key+':release']=released===(fault==='none')&&proof.verified()===(fault==='none');
+      checks[key+':exact-cleanup']=copies.every(t=>scene.textures.includes(t)===(fault!=='none'&&t===protectedCopy));
+      checks[key+':preserve-shared-and-later']=scene.textures.includes(shared)&&scene.textures.includes(emissive)&&scene.textures.includes(later)&&scene.materials.includes(base)&&scene.materials.includes(survivor);
+     }finally{
+      if(fault==='silent-disposal')protectedCopy.dispose=dispose;
+      if(fault==='environment')scene.environmentTexture=null;
+      if(fault==='surviving-material')setMap(survivor,shared);
+     }
+    }finally{scene.dispose();}
+   }
+  }
   checks.isolated=VoidBabylon.scene===sourceScene&&engine.scenes.length===before.length&&before.every((s,i)=>engine.scenes[i]===s);
   return {checks,observations};
  });
