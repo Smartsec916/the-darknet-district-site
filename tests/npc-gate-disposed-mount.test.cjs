@@ -2,7 +2,7 @@
 const test=require('node:test'),assert=require('node:assert/strict');
 const source=require('node:fs').readFileSync(require.resolve('../void-runner/ncz-gates.js'),'utf8');
 
-function fixture(source,{withHologram=true,cleanupFault='',duringCleanup=()=>{},quarter='oldtown',trackedNode=null,holoOutcome=undefined,staticScene=null,staticNodes=null,staticLights=null,staticOwn=null,staticGuards=[],runtimeRoot={}}={}){
+function fixture(source,{withHologram=true,cleanupFault='',duringCleanup=()=>{},quarter='oldtown',trackedNode=null,holoOutcome=undefined,staticScene=null,staticNodes=null,staticLights=null,staticOwn=null,staticGuards=[],runtimeRoot={},scanGlow=null}={}){
  const a=source.indexOf(' function mountedActorPosition(p){'),b=source.indexOf(' function build({',a),i=source.indexOf('// ---- the doors\' controller ----'),j=source.indexOf('\n }\n root.VoidGates',i);
  assert.ok(a>=0&&b>a&&i>=0&&j>i);
  const node={position:{x:1,z:2},isEnabled:()=>true};
@@ -11,7 +11,7 @@ function fixture(source,{withHologram=true,cleanupFault='',duringCleanup=()=>{},
  const scanners=new Map([['lane',{on:false}]]);let reads=0,cleanups=0,holoCleanups=0,holoTicks=0;
  const holo=withHologram?{dispose(){holoCleanups++;duringCleanup();if(cleanupFault==='hologram')throw Error('hologram cleanup');},tick(){holoTicks++;}}:null;
  if(holo&&holoOutcome!==undefined)holo.cleanupSucceeded=()=>holoOutcome;
- const deps={holo,scene:staticScene||{},root:runtimeRoot,doorEnv:{solidOf:()=>{reads++;return solid;},traffic:()=>{reads++;return {walker:null,riding:false};},closed:()=>{reads++;return !solid.open;},doorOpened:()=>{}},initialSecured:true,doorList:[door],actorPeople:()=>{reads++;return people;},scanners,statusLights:[],quarter,Q:{valid:()=>true,laneAt:()=>({key:'lane'}),gatesOf:()=>[]},guards:staticGuards,lights:staticLights||[{dispose(){cleanups++;if(cleanupFault==='light')throw Error('light cleanup');}},{dispose(){if(cleanupFault)cleanups++;}}],nodes:staticNodes||[...(cleanupFault==='node'?[{dispose(){throw Error('node cleanup');}}]:[]),...(trackedNode?[trackedNode]:[])],own:staticOwn||(cleanupFault?[{dispose(){cleanups++;}}]:[])};
+ const deps={holo,scene:staticScene||{},root:runtimeRoot,scanGlow:scanGlow||{release:()=>true,cleanupSucceeded:()=>true},doorEnv:{solidOf:()=>{reads++;return solid;},traffic:()=>{reads++;return {walker:null,riding:false};},closed:()=>{reads++;return !solid.open;},doorOpened:()=>{}},initialSecured:true,doorList:[door],actorPeople:()=>{reads++;return people;},scanners,statusLights:[],quarter,Q:{valid:()=>true,laneAt:()=>({key:'lane'}),gatesOf:()=>[]},guards:staticGuards,lights:staticLights||[{dispose(){cleanups++;if(cleanupFault==='light')throw Error('light cleanup');}},{dispose(){if(cleanupFault)cleanups++;}}],nodes:staticNodes||[...(cleanupFault==='node'?[{dispose(){throw Error('node cleanup');}}]:[]),...(trackedNode?[trackedNode]:[])],own:staticOwn||(cleanupFault?[{dispose(){cleanups++;}}]:[])};
  const g=new Function(...Object.keys(deps),'let disposed=false;\n'+source.slice(a,b)+'\n'+source.slice(i,j))(...Object.values(deps));
  return {g,node,door,scanners,reads:()=>reads,cleanups:()=>cleanups,holo,holoCleanups:()=>holoCleanups,holoTicks:()=>holoTicks};
 }
@@ -310,4 +310,43 @@ test('combined guard proof covers robot-only, human-only and empty checkpoints',
  for(const f of [guardResourceFixture(),humanGuardFixture(),guardResourceFixture({empty:true})]){
   f.g.dispose();assert.equal(f.g.allGuardCleanupVerified?.(),true);
  }
+});
+
+function scanGlowOwner(source){
+ const a=source.indexOf(' function createScanGlowOwner(){'),b=source.indexOf(' function build({',a);
+ assert.ok(a>=0&&b>a);
+ return new Function(source.slice(a,b)+'\nreturn createScanGlowOwner();')();
+}
+test('scanner glow cleanup removes only exact owned exclusions before geometry',()=>{
+ const owner=scanGlowOwner(source),mesh={name:'scan'},floor={name:'floor'},other={name:'scan'},members=new Set([other]),calls=[];
+ const layer={addExcludedMesh:m=>members.add(m),removeExcludedMesh:m=>{calls.push(m);members.delete(m);},dispose(){throw Error('shared layer must survive');}};
+ owner.exclude(layer,mesh);owner.exclude(layer,mesh);owner.exclude(layer,floor);
+ const f=fixture(source,{scanGlow:owner,staticNodes:[{dispose(){assert.deepEqual([...members],[other]);}}]});
+ assert.equal(f.g.scannerGlowCleanupSucceeded(),false);f.g.dispose();f.g.dispose();
+ assert.deepEqual(calls,[mesh,floor]);assert.equal(f.g.scannerGlowCleanupSucceeded(),true);assert.equal(f.g.cleanupSucceeded(),true);
+});
+test('scanner glow cleanup uses the original layer even after a scene layer replacement',()=>{
+ const owner=scanGlowOwner(source),mesh={},original=new Set(),replacement=new Set([mesh]);
+ const layer={addExcludedMesh:m=>original.add(m),removeExcludedMesh:m=>original.delete(m)};
+ const scene={effectLayers:[layer]},f=fixture(source,{scanGlow:owner,staticScene:scene});
+ owner.exclude(layer,mesh);scene.effectLayers=[{removeExcludedMesh:m=>replacement.delete(m)}];
+ f.g.dispose();assert.equal(original.size,0);assert.equal(replacement.has(mesh),true);assert.equal(f.g.scannerGlowCleanupSucceeded(),true);
+});
+test('scanner glow removal failure is sticky and other exclusions and geometry still release',()=>{
+ const owner=scanGlowOwner(source),bad={},good={},members=new Set(),calls=[];let geometry=0;
+ const layer={addExcludedMesh:m=>members.add(m),removeExcludedMesh:m=>{calls.push(m);if(m===bad)throw Error('remove');members.delete(m);}};
+ owner.exclude(layer,bad);owner.exclude(layer,good);
+ const f=fixture(source,{scanGlow:owner,staticNodes:[{dispose(){geometry++;}}]});
+ f.g.dispose();f.g.dispose();assert.deepEqual(calls,[bad,good]);assert.equal(geometry,1);assert.equal(members.has(bad),true);assert.equal(members.has(good),false);
+ assert.equal(f.g.scannerGlowCleanupSucceeded(),false);assert.equal(f.g.cleanupSucceeded(),false);
+});
+test('scanner glow tracks attempted adds and missing removal APIs fail closed',()=>{
+ const owner=scanGlowOwner(source),mesh={},members=new Set(),layer={addExcludedMesh:m=>{members.add(m);throw Error('add');},removeExcludedMesh:m=>members.delete(m)};
+ assert.throws(()=>owner.exclude(layer,mesh),/add/);assert.equal(owner.release(),true);assert.equal(members.size,0);
+ const missing=scanGlowOwner(source);missing.exclude({addExcludedMesh(){}},mesh);assert.equal(missing.release(),false);assert.equal(missing.cleanupSucceeded(),false);
+});
+test('scanner glow absent layer is harmless and both scanner surfaces use the owner',()=>{
+ const owner=scanGlowOwner(source);owner.exclude(null,{});const f=fixture(source,{scanGlow:owner});f.g.dispose();
+ assert.equal(f.g.scannerGlowCleanupSucceeded(),true);
+ assert.ok(source.includes('scanGlow.exclude(glowLayer,p)'));assert.ok(source.includes('scanGlow.exclude(glowLayer,floorLine)'));
 });

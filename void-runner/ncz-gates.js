@@ -114,9 +114,34 @@
   function doorOpened(d){if(explicit)context.doorOpened?.();else if(d)root.VoidAudio?.eventAt?.('door',{x:d.x,y:d.y??1.5,z:d.z});}
   return {solidOf,traffic,initialSecured,closed,doorOpened};
  }
+ // The glow layer is shared with other world geometry. Own only the exact
+ // exclusion registrations added by this mount; never dispose the layer.
+ function createScanGlowOwner(){
+  const entries=[];let outcome=null;
+  return {
+   exclude(layer,mesh){
+    if(!layer)return;
+    if(outcome!==null)throw Error('scanner glow owner released');
+    if(entries.some(e=>e.layer===layer&&e.mesh===mesh))return;
+    // Record before adding: a throwing add can still have changed the layer.
+    entries.push({layer,mesh});
+    layer.addExcludedMesh(mesh);
+   },
+   release(){
+    if(outcome!==null)return outcome;
+    let ok=true;outcome=false;
+    for(const {layer,mesh} of entries){
+     try{layer.removeExcludedMesh(mesh);}catch(e){ok=false;}
+    }
+    entries.length=0;outcome=ok;return outcome;
+   },
+   // Callback outcome only, not independent proof of effect-layer membership.
+   cleanupSucceeded:()=>outcome===true
+  };
+ }
  function build({B,scene,parent,quality,quarter,instance,actorPeople=()=>null,doorContext}){
   const doorEnv=createDoorContext(doorContext),initialSecured=doorEnv.initialSecured();
-  const Q=root.VoidQuarters,low=quality==='low',high=quality==='high'||quality==='ultra',own=[],nodes=[],merge=new Map(),lights=[],guards=[];let disposed=false;
+  const Q=root.VoidQuarters,low=quality==='low',high=quality==='high'||quality==='ultra',own=[],nodes=[],merge=new Map(),lights=[],guards=[],scanGlow=createScanGlowOwner();let disposed=false;
   const tex=(name,w,h,draw)=>{const t=new B.DynamicTexture('gate-'+name,{width:w,height:h},scene,true);draw(t.getContext(),w,h);t.update();own.push(t);return t;};
   const file=name=>{const rel='assets/textures/ncz/'+name+'.jpg',t=new B.Texture(base?new URL(rel,base).href:rel,scene,false,true);t.wrapU=t.wrapV=B.Texture.WRAP_ADDRESSMODE;own.push(t);return t;};
   const mats={};
@@ -270,11 +295,11 @@
    // A ring is a line of light drawn on the room itself: across the floor, up both walls and over the ceiling, travelling the length of the room. A thin sheet
    // of faint light hangs between them, so the line is seen crossing whoever stands there.
    const lineM=glow('scan-line','#9dffdc',1.5),softM=glow('scan-soft','#46ffbe',.6),glowLayer=scene.effectLayers?.find(l=>l.name==='void-glow');
-   const ring=k=>{const p=face('scan-ring',w-.24,h-.06,[c,(h-.06)/2+.04,mid],curtainM,-1,false);p.setEnabled(false);glowLayer?.addExcludedMesh(p);   /* the faint sheet is kept out of the glow pass, or it would wash the whole room green */
+   const ring=k=>{const p=face('scan-ring',w-.24,h-.06,[c,(h-.06)/2+.04,mid],curtainM,-1,false);p.setEnabled(false);scanGlow.exclude(glowLayer,p);   /* the faint sheet is kept out of the glow pass, or it would wash the whole room green */
     const part=(sx,sy,x,y,m,sz=.035)=>{const q=B.MeshBuilder.CreateBox('gate-scan-line',{width:sx,height:sy,depth:sz},scene);q.material=m;q.parent=p;q.position.set(x,y,0);q.isPickable=false;return q;};
     const hw=(w-.24)/2,hh=(h-.06)/2;part(w-.24,.05,0,-hh+.02,lineM,.05);part(w-.24,.05,0,hh-.02,lineM,.05);part(.05,h-.06,-hw+.02,0,lineM,.05);part(.05,h-.06,hw-.02,0,lineM,.05);
     part(w-.24,.012,0,-hh+.02,softM,.3);part(.012,h-.06,-hw+.02,0,softM,.3);part(.012,h-.06,hw-.02,0,softM,.3);
-    const floorLine=flat('scan-floor',w-.4,.9,[c,.062,mid],beamM,false);floorLine.setEnabled(false);glowLayer?.addExcludedMesh(floorLine);beams.push({ring:p,floorLine,phase:k,reach,mid:p.position.z,fmid:floorLine.position.z});};
+    const floorLine=flat('scan-floor',w-.4,.9,[c,.062,mid],beamM,false);floorLine.setEnabled(false);scanGlow.exclude(glowLayer,floorLine);beams.push({ring:p,floorLine,phase:k,reach,mid:p.position.z,fmid:floorLine.position.z});};
    ring(0);if(!foot||!low)ring(Math.PI);
    // for walkers, a level line that rises and falls on both walls
    let bar=null;if(foot){bar=new B.TransformNode('gate-scan-bar',scene);bar.parent=F.n;const [bx,bz]=F.L(mid,c);bar.position.set(bx,1.4,bz);for(const sd of [-1,1]){const q=B.MeshBuilder.CreateBox('gate-scan-level',{width:.03,height:.03,depth:2.6},scene);q.material=lineM;q.parent=bar;q.position.x=sd*(w/2-.075);q.isPickable=false;}bar.setEnabled(false);nodes.push(bar);}
@@ -470,12 +495,15 @@
    // that an underlying resource implementation actually freed its resources.
    cleanupSucceeded:()=>cleanupOutcome===true,staticCleanupVerified,guardCleanupVerified,humanGuardCleanupVerified,
    allGuardCleanupVerified:()=>guardCleanupVerified()&&humanGuardCleanupVerified(),
+   scannerGlowCleanupSucceeded:()=>scanGlow.cleanupSucceeded(),
    dispose(){if(disposed)return;disposed=true;
     staticCleanupResources=captureStaticCleanup();guardCleanupResources=captureGuardCleanup();humanGuardCleanupResources=captureHumanGuardCleanup();
     let failed=false,hasError=false,firstError;
     const attempt=(fn,propagate=false)=>{try{fn();}catch(error){failed=true;if(propagate&&!hasError){hasError=true;firstError=error;}}};
     attempt(()=>{holo?.dispose();if(typeof holo?.cleanupSucceeded==='function'&&holo.cleanupSucceeded()!==true)failed=true;},true);
     for(const p of guards){attempt(()=>p.anim?.dispose?.());attempt(()=>p.robot?.dispose?p.robot.dispose():p.node?.dispose?.());}
+    // Remove exact scanner exclusions while their meshes still exist.
+    attempt(()=>{if(scanGlow.release()!==true)failed=true;});
     for(const l of lights)attempt(()=>l.dispose(),true);
     for(const n of nodes)attempt(()=>n.dispose(false,false));
     for(const o of own)attempt(()=>o.dispose());
