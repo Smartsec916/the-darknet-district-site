@@ -1,5 +1,14 @@
 # The Darknet District — current AI handoff
 
+## 11 Dec 2026 (later) — the owner's three Natural Order models are in Haven's Reach
+
+The owner uploaded `NO_older_Female`, `NO_young_Female` and `NO_middleaged_Male` (his own Meshy characters) with: "Three Natural Order characters, use as nessesary. If nothing matches I'll make more when I get credits". Ruth Amadi, Edda Marsh and Jonah Pell now wear them (`faith-places.js` `PEOPLE`; a first fit, his to change). Rhett Garland still shares the `order-farmhand` stand-in and needs a second man. Assets `npc-order-elder-f / -young-f / -mid-m`, 32,000 triangles, clips idle, talk, watch, work, walk; registered in `crowd.js` `prepared`.
+
+- **Deploy step that must not be forgotten:** the three `.vrpak` files are on branch `claude/natural-order-npcs` of the private repository `Smartsec916/void-runner-licensed-assets`, not on its `main`. Merge that branch there when the owner authorises the chapter's deploy. Until then, and in any checkout without the files, the three show their old stand-ins with a console warning (`STAND_IN`); nothing breaks.
+- How they were built, and the record of where they came from: `docs/VOID_RUNNER_ASSET_LICENSES.md` (last section). Blender ran in the cloud session (`pip install bpy==5.2.5`); the owner's own Blender was not needed.
+- Checked in the browser at Haven's Reach (headless, software rendering): all three load, stand, idle and can be talked to; no console errors. Not checked on a real graphics card, and walk/talk/work clips were not watched in motion.
+- Restrictions added, widened or removed: none.
+
 ## 4 Dec 2026 — Sable Volt and Dax's optional conversations
 
 Sable Volt uses the existing Old Town resident, home and outings. Her 110 owner-authored lines appear under Sable Volt in the Mission Editor. She rolls once per conversation, at 10/20/35/50/65 percent across the five familiarity bands. Dev Tools exposes these chances and the bolder dialogue threshold (default seven). A new roll requires exchanging a reply and then spending one minute back in active play since the last exchange. A campaign remembers her roll and the player's request to keep things friendly across reloads.

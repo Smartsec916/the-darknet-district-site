@@ -92,3 +92,5 @@ void-runner/assets/models/crowd/npc-lib-*.vrpak
 /void-runner/assets/ads/clubs/
 /void-runner/assets/ads/holo/
 void-runner/assets/models/crowd/npc-kiko-bloom.vrpak
+# The owner's three Natural Order Meshy characters (11 Dec 2026): private .vrpak, joined at the Pages build
+void-runner/assets/models/crowd/npc-order-*.vrpak

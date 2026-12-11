@@ -238,16 +238,18 @@ The owner asked for the chapter to be developed through Mission 025 and presente
 
 ## Characters that need permanent models
 
-The owner is out of Meshy credit and has three Natural Order models of his own to supply. **No Meshy model is to be generated for the Natural Order.** Until he supplies them, these characters wear stand-ins already in the game:
+**11 Dec 2026: the owner supplied his three Natural Order models** ("Three Natural Order characters, use as nessesary. If nothing matches I'll make more when I get credits"). They are his own Meshy characters. All three are in use at Haven's Reach. The assignment is a first fit, not a rule: he can move any body to any character. **No Meshy model is to be generated for the Natural Order**; he makes further ones himself when he has credit.
 
-| Character | Faction | Where | Stand-in body today | Needs |
+| Character | Faction | Where | Body today | Still needs |
 |---|---|---|---|---|
-| Edda Marsh | Natural Order | Haven's Reach | `order-grower` | Permanent model (owner's choice of his three) |
-| Jonah Pell | Natural Order | Haven's Reach | `order-farmhand` | Permanent model (owner's choice of his three) |
-| Ruth Amadi | Natural Order | Haven's Reach | `npc-elder-f` | Permanent model (owner's choice of his three) |
-| Rhett Garland | Natural Order | High Quay Administration | `order-farmhand` (same body as Jonah Pell) | A body of his own |
-| Dace Morrow | Neutral | Crosspoint Station | `npc-office-m` | Permanent model, low priority |
-| Captain Ilse Brandt | Neutral | Crosspoint Station | `vesper-pilot` | Permanent model, low priority |
-| Tamsin Rhee | Neutral | Crosspoint Station | `vesper-trader` | Permanent model, low priority |
+| Edda Marsh | Natural Order | Haven's Reach | `npc-order-young-f` (owner's model `NO_young_Female`) | Nothing, unless the owner wants an older steward |
+| Jonah Pell | Natural Order | Haven's Reach | `npc-order-mid-m` (owner's model `NO_middleaged_Male`) | Nothing |
+| Ruth Amadi | Natural Order | Haven's Reach | `npc-order-elder-f` (owner's model `NO_older_Female`) | Nothing |
+| Rhett Garland | Natural Order | High Quay Administration | stand-in `order-farmhand` | **A body of his own** (a second Natural Order man; the one man supplied is Jonah Pell) |
+| Dace Morrow | Neutral | Crosspoint Station | stand-in `npc-office-m` | Permanent model, low priority |
+| Captain Ilse Brandt | Neutral | Crosspoint Station | stand-in `vesper-pilot` | Permanent model, low priority |
+| Tamsin Rhee | Neutral | Crosspoint Station | stand-in `vesper-trader` | Permanent model, low priority |
+
+The three game files are private (`void-runner/assets/models/crowd/npc-order-*.vrpak` in `Smartsec916/void-runner-licensed-assets`, branch `claude/natural-order-npcs` until the owner authorises the deploy; see `docs/VOID_RUNNER_ASSET_LICENSES.md`). A build without them shows the earlier stand-in (`order-grower`, `order-farmhand`, `npc-elder-f`) and says so in the browser console (`faith-places.js` `STAND_IN`). They are also listed in the NPC Editor's prepared models, so the owner can place them anywhere.
 
 Swapping a body is one word in `void-runner/faith-places.js` (`PEOPLE`, the `model` field). Nothing else depends on which body a character wears. No new place has been built inside the Garro System; the owner is to be told before any is.

@@ -150,7 +150,7 @@ Salvage loop, escort contracts, smuggling through customs, implants, ElevenLabs 
 
 ## Waiting on models (no Meshy credit)
 
-The owner (14 Dec 2026): he is out of Meshy credit and has three Natural Order models of his own to supply. **Generate no Natural Order model in Meshy. Tell him when work reaches Natural Order characters or any place in the Garro System, and let him supply his three before any permanent appearance is assigned.** He was told on 14 Dec 2026 that Haven's Reach has three Natural Order people on stand-in bodies. The full list of characters needing permanent models is in [FAITH_AND_PROFIT_LORE.md](../void-runner/FAITH_AND_PROFIT_LORE.md#characters-that-need-permanent-models). Nothing has been built inside the Garro System.
+The owner (14 Dec 2026): he is out of Meshy credit and has three Natural Order models of his own to supply. **Generate no Natural Order model in Meshy. Tell him when work reaches Natural Order characters or any place in the Garro System, and let him supply his three before any permanent appearance is assigned.** He was told on 14 Dec 2026 that Haven's Reach has three Natural Order people on stand-in bodies. The full list of characters needing permanent models is in [FAITH_AND_PROFIT_LORE.md](../void-runner/FAITH_AND_PROFIT_LORE.md#characters-that-need-permanent-models). Nothing has been built inside the Garro System. **Update 11 Dec 2026: he supplied the three; Ruth Amadi, Edda Marsh and Jonah Pell wear them. Rhett Garland still needs a second man (see the lore record's models table).**
 
 ## Cast and voices
 

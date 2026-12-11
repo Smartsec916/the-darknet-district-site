@@ -106,8 +106,10 @@ test('Trade and salvage: one small hold, a desk never buys above its own selling
  T.add(p,'hull-scrap',1,3);T.add(p,'machine-parts',1,3);const d=T.declare(p,'hq-skyport-cargo',now);assert.equal(d.lines.length,2);assert.equal(p.credits,d.total);assert.ok(d.total>50&&d.total<200);assert.deepEqual(p.progression.cargo,[]);
  assert.equal(T.declare(p,'hq-skyport-cargo',now).total,0,'nothing is sold twice');assert.equal(T.declare(p,'havens-reach',now).ok,false);});
 
-test('The new people and places: six people on existing models, Haven\'s Reach reached by a footpath, Crosspoint\'s desks, all loaded by the game page',()=>{
- const crowd=fs.readdirSync(R('void-runner/assets/models/crowd'));assert.equal(FP.PEOPLE.length,6);for(const p of FP.PEOPLE){assert.ok(crowd.includes(p.model+'.glb'),p.model);assert.ok(p.line.length>20);}
+test('The new people and places: six people on models the game can load, Haven\'s Reach reached by a footpath, Crosspoint\'s desks, all loaded by the game page',()=>{
+ const crowd=fs.readdirSync(R('void-runner/assets/models/crowd'));assert.equal(FP.PEOPLE.length,6);const prepared=require(R('void-runner/crowd.js')).prepared;for(const p of FP.PEOPLE){   /* a body is a public crowd file, or one of the owner's private prepared models with a public stand-in for builds without the private files */
+  assert.ok(crowd.includes(p.model+'.glb')||(prepared.some(e=>e.asset===p.model&&e.clips.includes('idle'))&&crowd.includes(FP.STAND_IN[p.model]+'.glb')),p.model);assert.ok(p.line.length>20);}
+ assert.deepEqual(FP.PEOPLE.filter(p=>p.scene==='havens-reach').map(p=>p.model).sort(),['npc-order-elder-f','npc-order-mid-m','npc-order-young-f'],"the owner's three Natural Order models stand at Haven's Reach");
  const hr=FP.havensReach();assert.equal(hr.location,'low-quay',"Haven's Reach is on the Quays' own world: no new save location");assert.ok(!require(R('void-runner/universe.js')).locations[hr.id],'its scene id is not a universe location');
  const door=hr.interactions.find(i=>i.id==='hr-road');assert.equal(door.action,'quay-freight-door');assert.equal(door.to,FP.ROAD);assert.equal(door.foot,true);
  for(const p of FP.PEOPLE.filter(p=>p.scene===FP.HR)){assert.ok(Math.abs(p.x)<hr.bounds[0]&&Math.abs(p.z)<hr.bounds[1]);for(const w of hr.solids.filter(w=>w.id!==p.id))assert.ok(Math.abs(p.x-w.position[0])>w.size[0]/2||Math.abs(p.z-w.position[2])>w.size[2]/2,p.id+' is clear of '+w.id);}

@@ -1,5 +1,5 @@
 /* FAITH AND PROFIT: THE NEW PLACES AND PEOPLE OF THE STALE SYSTEM (Missions 018 to 025). PROPOSED, for the owner's review
-   (docs/void-runner/FAITH_AND_PROFIT_LORE.md; docs/development/FAITH_AND_PROFIT.md). Built from what the game already has: no new models.
+   (docs/void-runner/FAITH_AND_PROFIT_LORE.md; docs/development/FAITH_AND_PROFIT.md). Built from what the game already has, plus the owner's three Natural Order models for the Haven's Reach people (11 Dec 2026).
    - HAVEN'S REACH: a Natural Order farming settlement in the Stale System, up the north road past Venn's greenhouse (a walk, no flight). It uses the
      Order farm the game already draws (planets.js), with a meeting house added. Scene id 'havens-reach'; the save's location stays 'low-quay'.
    - CROSSPOINT STATION: a neutral exchange station (universe.js 'crosspoint'). Its inside is the game's ordinary station; this file adds its people,
@@ -11,9 +11,9 @@
  const HR='havens-reach',XP='crosspoint',ROAD='quay-north-outbound';
  /* id, name, role, model, scene, x, z, the way they face, faction, and what they say when no mission needs them. */
  const PEOPLE=[
-  ['edda-marsh','Edda Marsh','Settlement steward',"order-grower",HR,5,-8.6,Math.PI,'natural-order','We grow enough for ourselves and a little for the Quays. The little is what keeps the pumps running.'],
-  ['jonah-pell','Jonah Pell','Grower','order-farmhand',HR,15.5,-4.4,Math.PI,'natural-order','Soil does not care what you believe. It cares whether you turned up this morning.'],
-  ['ruth-amadi','Ruth Amadi','Keeper of the meeting house','npc-elder-f',HR,-4.6,14,Math.PI/2,'natural-order','The door is open. Leave your devices on the shelf, or keep them in your pocket and stay quiet. Either is fine.'],
+  ['edda-marsh','Edda Marsh','Settlement steward','npc-order-young-f',HR,5,-8.6,Math.PI,'natural-order','We grow enough for ourselves and a little for the Quays. The little is what keeps the pumps running.'],
+  ['jonah-pell','Jonah Pell','Grower','npc-order-mid-m',HR,15.5,-4.4,Math.PI,'natural-order','Soil does not care what you believe. It cares whether you turned up this morning.'],
+  ['ruth-amadi','Ruth Amadi','Keeper of the meeting house','npc-order-elder-f',HR,-4.6,14,Math.PI/2,'natural-order','The door is open. Leave your devices on the shelf, or keep them in your pocket and stay quiet. Either is fine.'],
   ['dace-morrow','Dace Morrow','Exchange registrar','npc-office-m',XP,4.5,54.5,Math.PI,'neutral','Crosspoint records everything and owns nothing. If it moved through this station, there is a line for it.'],
   ['ilse-brandt','Captain Ilse Brandt','Independent freight operator','vesper-pilot',XP,9,47,Math.PI,'neutral','I fly for whoever pays on delivery. The ones who pay in advance are the ones I worry about.'],
   ['tamsin-rhee','Tamsin Rhee','Provisions merchant','vesper-trader',XP,-4.5,46,Math.PI,'neutral','Grain, filters, dressings. I sell to both faiths at the same price. It annoys them equally.']
@@ -44,7 +44,10 @@
  /* For the list of people a mission can use (mission-givers.js). */
  function givers(){return Object.fromEntries(PEOPLE.map(p=>[p.id,{name:p.name,say:p.name,where:p.role+(p.scene===HR?" at Haven's Reach, north of Low Quay.":' on Crosspoint Station.'),model:p.model,layout:p.id,targets:[{action:p.action}],
   enter:p.scene===HR?{location:'low-quay',walk:HR,spawn:[p.x+Math.sin(p.yaw)*2,1.7,p.z+Math.cos(p.yaw)*2]}:{location:XP},players:true,draft:true}]));}
- const api={HR,XP,ROAD,PEOPLE,MEETING,GATE,DESK,NOTICES,CROSSPOINT,havensReach,crosspointInteractions,givers};
+ /* The three Haven's Reach people wear the owner's own Natural Order models (11 Dec 2026; private .vrpak, joined at the Pages build). A build without the private files
+    (a fresh local checkout) shows the earlier stand-in and says so in the console, so the missions can still be played there. */
+ const STAND_IN={'npc-order-young-f':'order-grower','npc-order-mid-m':'order-farmhand','npc-order-elder-f':'npc-elder-f'};
+ const api={STAND_IN,HR,XP,ROAD,PEOPLE,MEETING,GATE,DESK,NOTICES,CROSSPOINT,havensReach,crosspointInteractions,givers};
  // Evidence the player earns by doing something in the world (reading a price board, looking in a room, declaring a hold, making a decision).
  // The mission engine must not hand these over as a page to copy: mission-mechanics-game.js asks here before opening its document window.
  api.isEvidence=id=>/^(board|price|seen)-/.test(id||'')||id==='hold-declared'||!!(root.VoidFaithMissions&&(root.VoidFaithMissions.DECISIONS[id]||root.VoidFaithMissions.BEATS[id]));
@@ -92,7 +95,7 @@
  function people(scene){const sc=root.VoidBabylon?.scene,B=root.BABYLON,A=root.VoidAssets,N=root.VoidMadeNPCs;if(!sc||!B||!A||!N)return;
   const holder=new B.TransformNode('fp-people-'+scene,sc),x={scene,holder,sc,containers:new Map(),gone:false};
   for(const p of PEOPLE.filter(p=>p.scene===scene)){
-   if(!x.containers.has(p.model))x.containers.set(p.model,A.loadContainer({src:N.fileOf(p.model)},sc,undefined,'fp-'+p.model));
+   if(!x.containers.has(p.model))x.containers.set(p.model,A.loadContainer({src:N.fileOf(p.model)},sc,undefined,'fp-'+p.model).catch(e=>{const s=STAND_IN[p.model];if(!s)throw e;console.warn('[Faith places] '+p.name+': the private model '+p.model+' is not in this build ('+e.message+'); showing the stand-in '+s+'.');return A.loadContainer({src:N.fileOf(s)},sc,undefined,'fp-'+s);}));
    x.containers.get(p.model).then(c=>{if(x.gone||holder.isDisposed())return;const node=new B.TransformNode('fp-'+p.id,sc);node.parent=holder;node.position.set(p.x,0,p.z);node.rotation.y=p.yaw;node.metadata={character:p.id,name:p.name};
     const actor=c.instantiateModelsToScene(n=>p.id+'-'+n,false,{doNotInstantiate:true});for(const r of actor.rootNodes)r.parent=node;A.ownInstance(actor,node);actor.animationGroups.find(a=>/idle$/i.test(a.name))?.start(true);
    }).catch(e=>console.warn('[Faith places]',p.name,e.message));}

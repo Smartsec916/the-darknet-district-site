@@ -35,9 +35,9 @@ Full record, sorted into five groups: [FAITH_AND_PROFIT_LORE.md](../void-runner/
 
 | Person | Role | Where | Body today |
 |---|---|---|---|
-| Edda Marsh | Steward of Haven's Reach | Haven's Reach | Stand-in |
-| Jonah Pell | Grower | Haven's Reach | Stand-in |
-| Ruth Amadi | Keeper of the meeting house | Haven's Reach | Stand-in |
+| Edda Marsh | Steward of Haven's Reach | Haven's Reach | The owner's own Natural Order model (11 Dec 2026) |
+| Jonah Pell | Grower | Haven's Reach | The owner's own Natural Order model (11 Dec 2026) |
+| Ruth Amadi | Keeper of the meeting house | Haven's Reach | The owner's own Natural Order model (11 Dec 2026) |
 | Dace Morrow | Exchange registrar | Crosspoint commons | Stand-in |
 | Captain Ilse Brandt | Independent freight operator | Crosspoint commons | Stand-in |
 | Tamsin Rhee | Provisions merchant | Crosspoint commons | Stand-in |

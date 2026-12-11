@@ -334,3 +334,12 @@ The owner supplied a Meshy character ("Pink Purple Cyberpunk Girl", `Meshy_AI_Pi
 - The model was cut to 36,000 triangles and smaller textures, and the motions were retargeted onto her own skeleton (`tools/animation-pipeline/prepare_station_npc.py`, `retarget_library.py` with `"with_mesh": true`). The clips ship only inside her model.
 - The game file is `void-runner/assets/models/crowd/npc-kiko-bloom.vrpak` in the private repository `Smartsec916/void-runner-licensed-assets`, sealed at the Pages build like the other crowd figures. It is never committed to this public repository (`.gitignore`).
 - The downloads themselves stay on the owner's PC and in session scratch space only.
+
+## The owner's three Natural Order characters (11 Dec 2026)
+
+The owner supplied three Meshy characters he made for the Natural Order on his paid Meshy plan before his credit ran out: `NO_older_Female.glb`, `NO_young_Female.glb`, `NO_middleaged_Male.glb` (each one skinned mesh of 83,000 to 90,000 triangles on a 28-joint Mixamo-named skeleton, with Meshy's `Running` and `Walking` clips). Treated like Kiko Bloom and his other Meshy models: his own, for his game; not redistributed as raw files. No AI processing was applied and no Meshy credit was spent.
+
+- Each was reduced to 32,000 triangles and 2048 maps and given five clips already in the game (idle, talk, watch from `fixer-01`; work from `order-grower`; walk from `district-resident`) with `prepare_station_npc.py` and `build_imported_character.py` (specs `tools/animation-pipeline/characters/npc-order-*.json`, clip `og-work` in `clips.json`), run in the cloud session with the `bpy` package. Meshy's two bundled clips are not used.
+- Game files: `void-runner/assets/models/crowd/npc-order-elder-f.vrpak`, `npc-order-young-f.vrpak`, `npc-order-mid-m.vrpak` (about 3 MB each) in the private repository `Smartsec916/void-runner-licensed-assets`, on branch `claude/natural-order-npcs`. **They must be on that repository's `main` before the Faith and Profit chapter is deployed**, or Haven's Reach shows the stand-ins. Never committed to this public repository (`.gitignore`).
+- The uploads themselves stay with the owner and in session scratch space only.
+- In use: Ruth Amadi, Edda Marsh and Jonah Pell at Haven's Reach (`void-runner/faith-places.js`). Listed in `void-runner/crowd.js` (`prepared`) for the NPC Editor.

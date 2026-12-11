@@ -1019,6 +1019,14 @@
    "loop": "exact",
    "note": "The shared running clip (void-runner/assets/animations/humanoid-run.glb, anim-library.js meshy-run), copied into the --crowd folder for the build; for the robot guard (10 Dec 2026).",
    "restFromSource": true
+  },
+  "og-work": {
+   "file": "order-grower.glb",
+   "source": "crowd",
+   "action": "work",
+   "as": "work",
+   "loop": "exact",
+   "note": "The farm work clip as the game already ships it on the Natural Order grower (order-grower.glb), for the owner's three Natural Order Meshy characters (11 Dec 2026), built in a cloud session without the mocap folders."
   }
  },
  "fps": 15
