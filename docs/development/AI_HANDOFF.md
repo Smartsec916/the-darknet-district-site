@@ -1,5 +1,15 @@
 # The Darknet District — current AI handoff
 
+## 11 Dec 2026 (later still) — Mission 006: the lobby vanished after the elevator ride down
+
+The owner's report (a screenshot of the live game, Alpha 1.552, "Hostile Takeover / Escape to the street"): at the ground-floor elevator the room was gone and only the skyline showed.
+
+- **Cause:** the office security robot and its rifle are copies of shared models. On the ride down the place's models were released while the copies still stood in the scene; the next frame drew them without a model and threw (`boundingSphere` of undefined), the game loop went to `recovery`, and the lobby was never built. It showed once the robot and rifle had loaded, so mostly on the way out.
+- **Fix:** `VoidAssets.onRelease(listener)` (asset-pipeline.js) runs listeners just before the loaded models are let go; `zone-integration.js` clears the armed people on it. They are rebuilt on arrival as before.
+- **Checked** in a headless browser with the mission at the leave step: before the fix the fault reproduced every time (16 meshes, no room); after it the lobby builds, going up again brings the robot back, and down again is clean. Test `tests/zone-release.test.cjs`. Not checked on the live site: this is on branch `claude/laughing-goodall-vx2pw7` with the held-back chapter, not deployed.
+- Any other holder of copies of shared models that outlives a change of place can use the same hook.
+- Restrictions added, widened or removed: none.
+
 ## 11 Dec 2026 (later) — the owner's three Natural Order models are in Haven's Reach
 
 The owner uploaded `NO_older_Female`, `NO_young_Female` and `NO_middleaged_Male` (his own Meshy characters) with: "Three Natural Order characters, use as nessesary. If nothing matches I'll make more when I get credits". Ruth Amadi, Edda Marsh and Jonah Pell now wear them (`faith-places.js` `PEOPLE`; a first fit, his to change). Rhett Garland still shares the `order-farmhand` stand-in and needs a second man. Assets `npc-order-elder-f / -young-f / -mid-m`, 32,000 triangles, clips idle, talk, watch, work, walk; registered in `crowd.js` `prepared`.
