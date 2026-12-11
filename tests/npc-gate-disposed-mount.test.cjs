@@ -431,3 +431,39 @@ test('fallback uniform must not claim its original material as gate-owned',()=>{
  const spawn=new Function('root','instance','LOOKS','parent','own','UNIFORM','B',source.slice(a,b)+'\nreturn spawnGuard;')({},()=>node,['look'],null,own,{},{});const p={kind:'private',gate:'test',i:0};
  spawn(p);assert.equal(mesh.material,material);assert.equal(own.length,0);
 });
+
+function uniformTextureFixture({fault=''}={}){
+ const scene={meshes:[],transformNodes:[],lights:[],materials:[],textures:[]},calls=[];
+ const remove=(list,item)=>{const i=list.indexOf(item);if(i>=0)list.splice(i,1);};
+ const texture=name=>{const tex={name,dispose(){calls.push(tex);if(fault==='throw'&&name==='clone-map')throw Error('texture');if(fault!=='retain'||name!=='clone-map')remove(scene.textures,tex);}};scene.textures.push(tex);return tex;};
+ const shared=texture('source-map'),other=texture('unrelated-map');
+ const base={name:'coat',getScene:()=>scene,getActiveTextures:()=>[shared],clone(){const copy=texture('clone-map'),emissive=texture('clone-emissive');const m={name:'coat-uniform',getScene:()=>scene,emissiveTexture:emissive,getActiveTextures(){return [copy,...(this.emissiveTexture?[this.emissiveTexture]:[])];},dispose(){if(fault!=='retain-material')remove(scene.materials,m);}};scene.materials.push(m);return m;}};
+ const external={getActiveTextures:()=>[other]};scene.materials.push(base,external);
+ const mesh={name:'coat',material:base},node={position:{set(){}},rotation:{},metadata:{},getChildMeshes:()=>[mesh],getDescendants:()=>[],dispose(){}},own=[];
+ const a=source.indexOf('  function spawnGuard(p){'),b=source.indexOf('\n\n  for(const g of Q.gatesOf',a);
+ const spawn=new Function('root','instance','LOOKS','parent','own','UNIFORM','B',source.slice(a,b)+'\nreturn spawnGuard;')({},()=>node,['look'],null,own,{},{});
+ const guard={kind:'private',gate:'test',i:0};spawn(guard);
+ const copy=scene.textures.find(t=>t.name==='clone-map'),emissive=scene.textures.find(t=>t.name==='clone-emissive');
+ if(fault==='shared')external.getActiveTextures=()=>[other,copy];
+ if(fault==='unknown')delete external.getActiveTextures;
+ if(fault==='environment')scene.environmentTexture=copy;
+ const original=scene.textures;
+ const g=fixture(source,{staticScene:scene,staticNodes:[],staticLights:[],staticOwn:own,staticGuards:[guard],duringCleanup:()=>{if(fault==='replace')scene.textures=[...scene.textures];}}).g;
+ return {g,scene,guard,copy,emissive,shared,other,calls,original,mesh};
+}
+test('fallback uniform clone owns exact texture copies including detached emissive, not shared maps',()=>{
+ const f=uniformTextureFixture();assert.equal(f.guard.uniformCopyRecords[0].copies.length,2);assert.equal(f.mesh.material.emissiveTexture,null);
+ assert.equal(f.g.humanGuardTextureCleanupVerified(),false);f.g.dispose();f.g.dispose();
+ assert.equal(f.g.cleanupSucceeded(),true);assert.equal(f.g.humanGuardTextureCleanupVerified(),true);
+ assert.deepEqual(f.calls,[f.copy,f.emissive]);assert.deepEqual(f.scene.textures,[f.shared,f.other]);
+});
+test('uniform texture release preserves copies used by a surviving material or scene environment',()=>{
+ for(const fault of ['shared','retain-material','environment']){const f=uniformTextureFixture({fault});f.g.dispose();
+  assert.equal(f.g.humanGuardTextureCleanupVerified(),false);assert.equal(f.g.cleanupSucceeded(),false);assert.ok(f.scene.textures.includes(f.copy));assert.ok(!f.calls.includes(f.copy));assert.ok(f.scene.textures.includes(f.shared));}
+});
+test('uniform texture release fails closed with unknown material or replaced registry',()=>{
+ for(const fault of ['unknown','replace']){const f=uniformTextureFixture({fault});f.g.dispose();assert.equal(f.g.humanGuardTextureCleanupVerified(),false);assert.equal(f.g.cleanupSucceeded(),false);assert.equal(f.calls.length,0);}
+});
+test('uniform texture release independently detects retained copies and continues after a throwing disposal',()=>{
+ for(const fault of ['retain','throw']){const f=uniformTextureFixture({fault});f.g.dispose();assert.equal(f.g.humanGuardTextureCleanupVerified(),false);assert.equal(f.g.cleanupSucceeded(),false);assert.ok(f.scene.textures.includes(f.copy));assert.ok(!f.scene.textures.includes(f.emissive));}
+});

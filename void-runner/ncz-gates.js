@@ -350,7 +350,18 @@
    node.position.set(p.x,0,p.z);node.rotation.y=p.yaw;node.metadata={...(node.metadata||{}),crowd:look,gateGuard:p.gate,placeholder:'private security: street figure in a uniform tint'};p.node=node;p.anim=root.VoidCrowd?.animate?.(node,look,p.i?'watch':'idle')||null;if(p.anim&&!p.anim.has?.(p.i?'watch':'idle'))p.anim.play?.('idle');
    // the uniform: every piece of clothing takes one dark blue-grey; skin, hair and eyes are left alone (the contractor comes in his own uniform: his navy variant)
    if(root.VoidCrowd?.street?.[look]){root.VoidCrowd.dress(node,look,p.gate+p.i,'navy');return;}
-   for(const m of node.getChildMeshes()){const mat=m.material,n=((m.name||'')+' '+(mat?.name||'')).toLowerCase();if(!mat||/\.body( |$)|eyebrow|eyelash|low-poly|short\d|long\d|bob\d|braid\d|ponytail\d|afro\d|hair|teeth|tongue|street-gear/.test(n))continue;const c=mat.clone(mat.name+'-uniform');if(!c||c===mat)continue;(p.uniformBases??=[]).push(mat);own.push(c);
+   for(const m of node.getChildMeshes()){const mat=m.material,n=((m.name||'')+' '+(mat?.name||'')).toLowerCase();if(!mat||/\.body( |$)|eyebrow|eyelash|low-poly|short\d|long\d|bob\d|braid\d|ponytail\d|afro\d|hair|teeth|tongue|street-gear/.test(n))continue;// Record clone-created texture identities at creation, before clearing emissive maps.
+     // Never infer ownership from a texture name or from a later material assignment.
+     let registry=null,before=null;try{registry=mat.getScene?.()?.textures;if(Array.isArray(registry))before=new Set(registry);}catch(e){}
+     const c=mat.clone(mat.name+'-uniform');if(!c||c===mat)continue;(p.uniformBases??=[]).push(mat);own.push(c);
+     let record=null;try{
+      const active=c.getActiveTextures?.(),original=mat.getActiveTextures?.();
+      if(before&&registry===mat.getScene?.()?.textures&&c.getScene?.()===mat.getScene?.()&&Array.isArray(active)&&Array.isArray(original)){
+       const fresh=[...new Set(registry.filter(t=>!before.has(t)))];
+       if(fresh.every(t=>t&&active.includes(t)&&!original.includes(t)&&typeof t.dispose==='function')&&active.every(t=>registry.includes(t)))record={material:c,registry,copies:fresh};
+      }
+     }catch(e){}
+     (p.uniformCopyRecords??=[]).push(record);
      if(c.albedoColor)c.albedoColor=UNIFORM.clone();else if(c.diffuseColor)c.diffuseColor=UNIFORM.clone();if(c.emissiveTexture)c.emissiveTexture=null;if(c.emissiveColor)c.emissiveColor=B.Color3.Black();m.material=c;}}
 
   for(const g of Q.gatesOf(quarter))buildGate(g);
@@ -409,7 +420,7 @@
     for(const b of sc.beams){if(b.ring){if(b.ring.isEnabled()!==vis){b.ring.setEnabled(vis);b.floorLine.setEnabled(vis);}if(vis){const o=Math.sin(sc.t*1.9+b.phase)*b.reach;b.ring.position.z=b.mid+o;b.floorLine.position.z=b.fmid+o;b.ring.visibility=sc.level;b.floorLine.visibility=sc.level*.6;}}
      else if(b.side){if(b.side.isEnabled()!==vis)b.side.setEnabled(vis);if(vis){b.side.position.z=b.mid+Math.sin(sc.t*2.6+b.phase)*b.reach;b.side.position.y=.75+.55*Math.sin(sc.t*1.7+b.phase);}}}
     if(sc.bar){if(sc.bar.isEnabled()!==vis)sc.bar.setEnabled(vis);if(vis)sc.bar.position.y=sc.h/2+Math.sin(sc.t*2.3)*(sc.h/2-.35);}}}
-  let cleanupOutcome=null,staticCleanupResources=null,guardCleanupResources=null,humanGuardCleanupResources=null,humanGuardMaterialResources=null;
+  let cleanupOutcome=null,staticCleanupResources=null,guardCleanupResources=null,humanGuardCleanupResources=null,humanGuardMaterialResources=null,humanGuardTextureResources=null,humanGuardTextureRelease=null;
   // Only resources owned by the gate's static construction are covered here.
   // Guard controllers, shared asset subscriptions, hologram and effect-layer
   // membership require their own independent evidence.
@@ -539,14 +550,61 @@
      [original[1],lists[1]].every(list=>[...maps].every(t=>list.includes(t)));
    }catch(e){return false;}
   };
+  // Fallback uniform texture wrappers can outlive disposal of their cloned material.
+  // Only copies observed at clone time are eligible; cached clothing and later
+  // assignments are not ours. Keep this proof separate from material and GPU proof.
+  const captureHumanGuardTextureCopies=()=>{
+   try{
+    const lists=materialRegistries();if(!lists)return null;
+    const copies=new Set(),owned=new Set(own);let complete=true;
+    for(const p of guards){
+     if(robotGuardKind(p))continue;
+     if(p.kind!=='private'||p.robot){complete=false;continue;}
+     const records=p.uniformCopyRecords||[];
+     if(records.length!==(p.uniformBases||[]).length)complete=false;
+     for(const rec of records){
+      if(!rec||!owned.has(rec.material)||!lists[0].includes(rec.material)||rec.registry!==lists[1]||!Array.isArray(rec.copies)){complete=false;continue;}
+      for(const t of rec.copies){
+       if(!t||!lists[1].includes(t)||typeof t.dispose!=='function'||copies.has(t)){complete=false;continue;}
+       copies.add(t);
+      }
+     }
+    }
+    return {lists,copies,complete};
+   }catch(e){return null;}
+  };
+  const releaseHumanGuardTextureCopies=resources=>{
+   if(!resources)return false;
+   let ok=resources.complete;
+   for(const t of resources.copies){
+    try{
+     const lists=materialRegistries();
+     // Unknown/replaced texture registries or a surviving material referencing a
+     // copy deny disposal. A retained uniform is also a surviving material.
+     if(!lists||lists[1]!==resources.lists[1]){ok=false;continue;}
+     if(!lists[1].includes(t))continue;
+     const materials=new Set([...resources.lists[0],...lists[0],...(scene.multiMaterials||[])]);
+     if(scene.environmentTexture===t||scene.customRenderTargets?.includes(t)||
+      [...materials].some(m=>{const active=m?.getActiveTextures?.();return !Array.isArray(active)||active.includes(t);})||
+      (scene.layers||[]).some(l=>l.texture===t)||(scene.particleSystems||[]).some(p=>p.particleTexture===t)){ok=false;continue;}
+     t.dispose();
+     if(lists[1].includes(t))ok=false;
+    }catch(e){ok=false;}
+   }
+   return ok;
+  };
+  const humanGuardTextureCleanupVerified=()=>{
+   if(cleanupOutcome===null||humanGuardTextureRelease!==true||!humanGuardTextureResources?.complete)return false;
+   try{const lists=materialRegistries();return !!lists&&[humanGuardTextureResources.lists[1],lists[1]].every(list=>[...humanGuardTextureResources.copies].every(t=>!list.includes(t)));}catch(e){return false;}
+  };
   return {tick,doors,scan,beginActorScan,ownsActorScan,endActorScan,quarter,guards,scanners,get hologram(){return holo;},actorLaneOccupied:()=>!disposed&&mountedActorInLane(actorPeople(),Q,quarter),actorOwnsLane:(actor,identity,lane)=>!disposed&&mountedActorOwnsLane(actorPeople(),Q,quarter,actor,identity,lane),actorPosition:actor=>{if(disposed)return null;const actorRecord=actorPeople()?.get?.(actor),p=mountedActorPosition(actorRecord);return p?{...p,quarter,identity:actorRecord.node}:null;},stats:()=>({gates:Q.gatesOf(quarter).map(g=>g.id),doors:doorList.length,guards:guards.filter(p=>p.node).length,lights:lights.length}),
    // Callback completion is only one part of cleanup evidence; it does not prove
    // that an underlying resource implementation actually freed its resources.
    cleanupSucceeded:()=>cleanupOutcome===true,staticCleanupVerified,guardCleanupVerified,humanGuardCleanupVerified,
-   allGuardCleanupVerified:()=>guardCleanupVerified()&&humanGuardCleanupVerified(),humanGuardMaterialCleanupVerified,
+   allGuardCleanupVerified:()=>guardCleanupVerified()&&humanGuardCleanupVerified(),humanGuardMaterialCleanupVerified,humanGuardTextureCleanupVerified,
    scannerGlowCleanupSucceeded:()=>scanGlow.cleanupSucceeded(),scannerGlowCleanupVerified:()=>scanGlow.cleanupVerified(),
    dispose(){if(disposed)return;disposed=true;
-    staticCleanupResources=captureStaticCleanup();guardCleanupResources=captureGuardCleanup();humanGuardCleanupResources=captureHumanGuardCleanup();humanGuardMaterialResources=captureHumanGuardMaterials();
+    staticCleanupResources=captureStaticCleanup();guardCleanupResources=captureGuardCleanup();humanGuardCleanupResources=captureHumanGuardCleanup();humanGuardMaterialResources=captureHumanGuardMaterials();humanGuardTextureResources=captureHumanGuardTextureCopies();
     let failed=false,hasError=false,firstError;
     const attempt=(fn,propagate=false)=>{try{fn();}catch(error){failed=true;if(propagate&&!hasError){hasError=true;firstError=error;}}};
     attempt(()=>{holo?.dispose();if(typeof holo?.cleanupSucceeded==='function'&&holo.cleanupSucceeded()!==true)failed=true;},true);
@@ -556,6 +614,7 @@
     for(const l of lights)attempt(()=>l.dispose(),true);
     for(const n of nodes)attempt(()=>n.dispose(false,false));
     for(const o of own)attempt(()=>o.dispose());
+    attempt(()=>{humanGuardTextureRelease=releaseHumanGuardTextureCopies(humanGuardTextureResources);if(humanGuardTextureResources?.copies.size&&humanGuardTextureRelease!==true)failed=true;});
     own.length=0;cleanupOutcome=!failed;
     if(hasError)throw firstError;
    }};
