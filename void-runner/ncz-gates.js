@@ -373,7 +373,7 @@
     for(const b of sc.beams){if(b.ring){if(b.ring.isEnabled()!==vis){b.ring.setEnabled(vis);b.floorLine.setEnabled(vis);}if(vis){const o=Math.sin(sc.t*1.9+b.phase)*b.reach;b.ring.position.z=b.mid+o;b.floorLine.position.z=b.fmid+o;b.ring.visibility=sc.level;b.floorLine.visibility=sc.level*.6;}}
      else if(b.side){if(b.side.isEnabled()!==vis)b.side.setEnabled(vis);if(vis){b.side.position.z=b.mid+Math.sin(sc.t*2.6+b.phase)*b.reach;b.side.position.y=.75+.55*Math.sin(sc.t*1.7+b.phase);}}}
     if(sc.bar){if(sc.bar.isEnabled()!==vis)sc.bar.setEnabled(vis);if(vis)sc.bar.position.y=sc.h/2+Math.sin(sc.t*2.3)*(sc.h/2-.35);}}}
-  let cleanupOutcome=null,staticCleanupResources=null,guardCleanupResources=null;
+  let cleanupOutcome=null,staticCleanupResources=null,guardCleanupResources=null,humanGuardCleanupResources=null;
   // Only resources owned by the gate's static construction are covered here.
   // Guard controllers, shared asset subscriptions, hologram and effect-layer
   // membership require their own independent evidence.
@@ -435,12 +435,40 @@
       robot.observerCleanupVerified?.()===true&&robot.instanceCleanupVerified?.()===true);
    }catch(e){return false;}
   };
+  // Human guard evidence is independent of robot and clothing/material cleanup.
+  const captureHumanGuardCleanup=()=>{
+   try{
+    const lists=guardRegistries();if(!lists)return null;
+    const registered=new Set(lists.flat()),resources=new Set(),owners=[];
+    const assets=root.VoidAssets;
+    for(const p of guards){
+     if(p.robot||p.kind==='robot'||p.kind==='function')continue;
+     const node=p.node,anim=p.anim;
+     if(!node||anim?.node!==node||typeof anim.controllerCleanupVerified!=='function'||
+      typeof assets?.instanceAnimationCleanupVerified!=='function'||typeof assets.instanceMorphCleanupVerified!=='function'||
+      typeof node.getDescendants!=='function')return null;
+     const children=node.getDescendants(false);if(!Array.isArray(children))return null;
+     for(const item of [node,...children]){if(!item||!registered.has(item))return null;resources.add(item);}
+     owners.push({node,anim,controller:anim.controllerCleanupVerified,animations:assets.instanceAnimationCleanupVerified,morphs:assets.instanceMorphCleanupVerified});
+    }
+    return {lists,resources,owners,assets};
+   }catch(e){return null;}
+  };
+  const humanGuardCleanupVerified=()=>{
+   if(cleanupOutcome===null||!humanGuardCleanupResources)return false;
+   try{
+    const lists=guardRegistries();if(!lists)return false;
+    const {lists:original,resources,owners,assets}=humanGuardCleanupResources;
+    return [...original,...lists].every(list=>!list.some(resource=>resources.has(resource)))&&
+     owners.every(({node,anim,controller,animations,morphs})=>controller.call(anim)===true&&animations.call(assets,node)===true&&morphs.call(assets,node)===true);
+   }catch(e){return false;}
+  };
   return {tick,doors,scan,beginActorScan,ownsActorScan,endActorScan,quarter,guards,scanners,get hologram(){return holo;},actorLaneOccupied:()=>!disposed&&mountedActorInLane(actorPeople(),Q,quarter),actorOwnsLane:(actor,identity,lane)=>!disposed&&mountedActorOwnsLane(actorPeople(),Q,quarter,actor,identity,lane),actorPosition:actor=>{if(disposed)return null;const actorRecord=actorPeople()?.get?.(actor),p=mountedActorPosition(actorRecord);return p?{...p,quarter,identity:actorRecord.node}:null;},stats:()=>({gates:Q.gatesOf(quarter).map(g=>g.id),doors:doorList.length,guards:guards.filter(p=>p.node).length,lights:lights.length}),
    // Callback completion is only one part of cleanup evidence; it does not prove
    // that an underlying resource implementation actually freed its resources.
-   cleanupSucceeded:()=>cleanupOutcome===true,staticCleanupVerified,guardCleanupVerified,
+   cleanupSucceeded:()=>cleanupOutcome===true,staticCleanupVerified,guardCleanupVerified,humanGuardCleanupVerified,
    dispose(){if(disposed)return;disposed=true;
-    staticCleanupResources=captureStaticCleanup();guardCleanupResources=captureGuardCleanup();
+    staticCleanupResources=captureStaticCleanup();guardCleanupResources=captureGuardCleanup();humanGuardCleanupResources=captureHumanGuardCleanup();
     let failed=false,hasError=false,firstError;
     const attempt=(fn,propagate=false)=>{try{fn();}catch(error){failed=true;if(propagate&&!hasError){hasError=true;firstError=error;}}};
     attempt(()=>{holo?.dispose();if(typeof holo?.cleanupSucceeded==='function'&&holo.cleanupSucceeded()!==true)failed=true;},true);
