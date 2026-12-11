@@ -184,13 +184,36 @@
   // Clones own skeletons (including their bone textures) and animation groups; materials stay with the container.
   // A copy's own face shapes (morph targets). instantiateModelsToScene gives each copied mesh its own manager, and each manager holds a GPU texture that disposing the
   // mesh does not free: every visit to an area with characters left a pair of them behind (site audit, 9 Dec 2026). Managers a mesh outside the copy still uses are left alone.
-  function ownMorphs(result) {
+  function ownMorphs(result,owner) {
     const meshes=new Set((result.rootNodes||[]).flatMap(n=>[n,...(n.getChildMeshes?.()||[])])),own=new Set();
     for(const m of meshes)if(m.morphTargetManager&&!m.isAnInstance)own.add(m.morphTargetManager);
-    return ()=>{if(!own.size)return;
+    // Keep exact manager identity evidence separate from animation and skeleton cleanup.
+    const retained=new Set();let finished=false,verify=()=>false;
+    try{
+      const scene=owner.getScene?.(),registry=scene?.morphTargetManagers,originalMeshes=scene?.meshes,tracked=[...own];
+      const valid=Array.isArray(result.rootNodes)&&result.rootNodes.every(n=>typeof n.getChildMeshes==='function')&&
+        Array.isArray(registry)&&Array.isArray(originalMeshes)&&tracked.every(manager=>registry.includes(manager)&&manager.getScene?.()===scene)&&
+        [...meshes].every(m=>!own.has(m.morphTargetManager)||originalMeshes.includes(m));
+      verify=()=>finished&&valid&&Array.isArray(scene.morphTargetManagers)&&Array.isArray(scene.meshes)&&tracked.every(manager=>{
+        const current=scene.morphTargetManagers;
+        if(retained.has(manager))return registry.includes(manager)&&current.includes(manager)&&
+          scene.meshes.some(m=>!meshes.has(m)&&!m.isDisposed()&&m.morphTargetManager===manager);
+        return !registry.includes(manager)&&!current.includes(manager);
+      });
+    }catch(e){}
+    const dispose=()=>{if(own.size){
       const scene=[...own][0].getScene?.();
-      for(const m of scene?.meshes||[])if(!meshes.has(m)&&!m.isDisposed()&&own.has(m.morphTargetManager))own.delete(m.morphTargetManager);
-      for(const manager of own)manager.dispose();own.clear();};
+      for(const m of scene?.meshes||[])if(!meshes.has(m)&&!m.isDisposed()&&own.has(m.morphTargetManager)){
+        retained.add(m.morphTargetManager);own.delete(m.morphTargetManager);
+      }
+      for(const manager of own)manager.dispose();own.clear();
+    }finished=true;};
+    dispose.verified=()=>{try{return verify()===true;}catch(e){return false;}};
+    return dispose;
+  }
+  const instanceMorphEvidence=new WeakMap();
+  function instanceMorphCleanupVerified(owner){
+    try{return instanceMorphEvidence.get(owner)?.()===true;}catch(e){return false;}
   }
   // Separate exact registry evidence for the copy's animation groups and skeletons. A callback returning is not proof of removal.
   const instanceAnimationEvidence=new WeakMap();
@@ -198,7 +221,11 @@
     try{return instanceAnimationEvidence.get(owner)?.()===true;}catch(e){return false;}
   }
   function ownInstance(result, owner) {
-    let disposed=false;const morphs=ownMorphs(result);
+    let disposed=false;const morphs=ownMorphs(result,owner);
+    try{
+      const previous=instanceMorphEvidence.get(owner);
+      instanceMorphEvidence.set(owner,()=>disposed&&(!previous||previous())&&morphs.verified());
+    }catch(e){instanceMorphEvidence.set(owner,()=>false);}
     try{
       const previous=instanceAnimationEvidence.get(owner);
       const scene=owner.getScene?.(),kinds=['animationGroups','skeletons'];
@@ -312,7 +339,7 @@
   // The loaded container for an id (for builders that place many copies themselves), or null.
   function container(id){return containers.get(id)?.container||null;}
   const api = {
-    models,unload,container,requestModel,loadContainer,loadPlugin,ownInstance,instanceAnimationCleanupVerified,onLoaded,get pending(){return pending();},get failed(){return new Map(failed);},
+    models,unload,container,requestModel,loadContainer,loadPlugin,ownInstance,instanceAnimationCleanupVerified,instanceMorphCleanupVerified,onLoaded,get pending(){return pending();},get failed(){return new Map(failed);},
     validate,
     leadInEnd,leadOutStart,trimLeadIn,keepTrim,
     unpack,
