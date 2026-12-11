@@ -1,5 +1,15 @@
 # The Darknet District — current AI handoff
 
+## 11 Dec 2026 — Mission 006: the lobby vanished after the elevator ride down
+
+The owner's report (a screenshot of the live game, Alpha 1.552, "Hostile Takeover / Escape to the street"): at the ground-floor elevator the room was gone and only the skyline showed.
+
+- **Cause:** the office security robot and its rifle are copies of shared models. On the ride down the place's models were released while the copies still stood in the scene; the next frame drew them without a model and threw (`boundingSphere` of undefined), the game loop went to `recovery`, and the lobby was never built. It showed once the robot and rifle had loaded, so mostly on the way out.
+- **Fix:** `VoidAssets.onRelease(listener)` (asset-pipeline.js) runs listeners just before the loaded models are let go; `zone-integration.js` clears the armed people on it. They are rebuilt on arrival as before.
+- **Checked** in a headless browser with the mission at the leave step: before the fix the fault reproduced every time (16 meshes, no room); after it the lobby builds, going up again brings the robot back, and down again is clean. Test `tests/zone-release.test.cjs`. Shipped on its own branch `claude/m006-elevator-fix` from `main`, without the held-back Faith and Profit chapter.
+- Any other holder of copies of shared models that outlives a change of place can use the same hook.
+- Restrictions added, widened or removed: none.
+
 ## 4 Dec 2026 — Sable Volt and Dax's optional conversations
 
 Sable Volt uses the existing Old Town resident, home and outings. Her 110 owner-authored lines appear under Sable Volt in the Mission Editor. She rolls once per conversation, at 10/20/35/50/65 percent across the five familiarity bands. Dev Tools exposes these chances and the bolder dialogue threshold (default seven). A new roll requires exchanging a reply and then spending one minute back in active play since the last exchange. A campaign remembers her roll and the player's request to keep things friendly across reloads.

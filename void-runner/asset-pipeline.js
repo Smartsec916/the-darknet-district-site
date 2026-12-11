@@ -286,7 +286,12 @@
   const pending=()=>jobs.size+queue.length+[...scheduled].reduce((n,b)=>n+b.items.length,0);
 
   function unload(id){const item=containers.get(id);if(item){item.container.dispose();containers.delete(id);}}
+  // Told just before the loaded models are let go (a change of place), so whoever still shows a copy of one can take it down first: a copy left standing for one more
+  // frame is drawn without its model and breaks that frame (Mission 006's security robot, riding the elevator down; the owner, 11 Dec 2026).
+  const releasing=new Set();
+  function onRelease(listener){releasing.add(listener);return ()=>releasing.delete(listener);}
   function release() {
+    for(const l of releasing)try{l();}catch(e){console.warn('[Assets] release listener',e.message);}
     generation++;queue.length=0;for(const b of scheduled)b.scene.onAfterRenderObservable.remove(b.observer);scheduled.clear();for(const job of jobs)job.controller.abort(Error('Scene released.'));
     for (const {
         container
@@ -297,7 +302,7 @@
   // The loaded container for an id (for builders that place many copies themselves), or null.
   function container(id){return containers.get(id)?.container||null;}
   const api = {
-    models,unload,container,requestModel,loadContainer,loadPlugin,ownInstance,onLoaded,get pending(){return pending();},get failed(){return new Map(failed);},
+    models,unload,container,requestModel,loadContainer,loadPlugin,ownInstance,onLoaded,onRelease,get pending(){return pending();},get failed(){return new Map(failed);},
     validate,
     leadInEnd,leadOutStart,trimLeadIn,keepTrim,
     unpack,
