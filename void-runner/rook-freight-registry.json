@@ -53,6 +53,12 @@
       "hub": "low-quay",
       "surface": true,
       "gate": null
+    },
+    "high-quay": {
+      "system": "stale",
+      "hub": "low-quay",
+      "surface": true,
+      "gate": null
     }
   },
   "goods": [
@@ -134,7 +140,8 @@
       "mars",
       "vigil",
       "holdfast",
-      "low-quay"
+      "low-quay",
+      "high-quay"
     ],
     "excluded": [],
     "cargo": [

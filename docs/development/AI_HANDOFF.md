@@ -338,7 +338,17 @@ Read [NPC_CAPABILITY_AUDIT.md](NPC_CAPABILITY_AUDIT.md) before changing NPC/Miss
 
 Consult the [faction continuity reference](../void-runner/design-source/10-faction-homeworlds.md) before changing story, characters, worlds, commerce or progression. It records the owner’s decisions on Mission 014, the Nexus and future surface access.
 
-### 10 Dec 2026 (newest): DEV TOOLS "TEST & JUMP TO" AUDITED; THE TEST TRUCK NO LONGER PARKS ON THE JUMP POINT (not merged: the owner has not said deploy)
+### 11 Dec 2026 (newest): "FAITH AND PROFIT" CHAPTER STARTED; HIGH QUAY SKYPORT BUILT (branch `claude/laughing-goodall-vx2pw7`, not merged: the owner has not said deploy)
+
+The owner's brief continues the main story after Mission 014 (Missions 015 to 025, High Quay as the player's base, Stale System, no Nexus landing). **The plan, audit, open owner decisions and phase queue are in [FAITH_AND_PROFIT.md](FAITH_AND_PROFIT.md). Read it before touching this chapter.**
+
+- **Phase 1 done:** High Quay Skyport (`void-runner/high-quay-port.js`, scene `planet-high-quay`, flight location `high-quay`). Build `2026-12-11-high-quay-skyport`. Node tests 2594 pass; server save tests 82 pass.
+- **Backend dependency:** cloud saves parked at `high-quay` need the Render backend deployed with this change.
+- **Resources:** no Meshy credit (no new generations); ElevenLabs is authorised for this chapter's lines; Blender is connected through the Higgsfield bridge (no paid Higgsfield generation without asking).
+- **Spelling:** the owner's spelling is **Garro**. Older docs say "Garrow"; ids `space-garrow` and `garrow-harvest` stay as they are.
+- **Next:** Phase 2 (High Quay expansion and faction people), then Phase 3 (Missions 015 to 018). Tell the owner when Phase 3 starts and show him the lines before recording voices.
+
+### 10 Dec 2026: DEV TOOLS "TEST & JUMP TO" AUDITED; THE TEST TRUCK NO LONGER PARKS ON THE JUMP POINT (not merged: the owner has not said deploy)
 
 All 142 place buttons and all 23 mission/stage starts were run in Chromium at Low quality. Every one loads with no page error, lands at its own registered point, and the dev owns the test ship.
 

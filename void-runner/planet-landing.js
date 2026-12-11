@@ -43,6 +43,9 @@
   'low-quay':{id:'lowquay',planet:'Stale System',place:'Low Quay',pad:'LANDING PAD',at:[-4,-437,0],eye:3.2,face:[0,1],arrive:[0,1],leave:[0,1],light:'night',weather:'none',
    sky:['#03050b','#0a1020','#16213a'],fog:['#080d17',.0011],clouds:'#1a2236',cloudGlow:'#2a3550',ground:'steam',
    orbit:{ocean:'#06121f',land:'#101a2a',lights:'#ffb347',cloud:'#3a4560',rim:'#5f8cff',night:true,density:.5}},
+  'high-quay':{id:'lowquay',planet:'Stale System',place:'High Quay Skyport',pad:'PAD H-1',at:[-27,24,0],eye:3.2,face:[0,-1],arrive:[0,-1],leave:[0,-1],light:'night',weather:'none',
+   sky:['#03050b','#0a1020','#16213a'],fog:['#080d17',.0011],clouds:'#1a2236',cloudGlow:'#2a3550',ground:'steam',
+   orbit:{ocean:'#06121f',land:'#101a2a',lights:'#ffb347',cloud:'#3a4560',rim:'#5f8cff',night:true,density:.5}},
   vesper:{id:'vesper',planet:'Vesper',place:'Ward Freight Workshop',pad:'WORKSHOP YARD',at:[12,25,0],eye:3.4,face:[Math.sin(Math.PI+.4),Math.cos(Math.PI+.4)],arrive:[Math.sin(Math.PI+.4),Math.cos(Math.PI+.4)],leave:[-Math.sin(Math.PI+.4),-Math.cos(Math.PI+.4)],light:'day',weather:'dust',
    sky:['#6f8296','#9aaab9','#cfb99c'],fog:['#cfb99c',.0011],clouds:'#e2d6c4',cloudGlow:'#fff3de',ground:'dust',
    orbit:{ocean:'#8f8270',land:'#c2a584',lights:'#ffe0a8',cloud:'#e8dccb',rim:'#e9cfa8',night:false,density:.03}}};

@@ -17,7 +17,9 @@
   // Faction homeworlds (doc 10): open when the homeworld offer is accepted. The Natural Order world has no name yet.
   nexus:{system:'communion',name:'The Nexus',district:'CANTOR / COMMUNION HOMEWORLD',color:'#8fd4ee',bar:'Aid Station',ownerFaction:'communion',securityFaction:'communion',planet:true},
   // Low Quay: a landing pad raised on viaducts over dark water at the edge of a quay city (void-runner/low-quay.js). Always night. District text PROPOSED.
-  'low-quay':{system:'stale',surface:true,name:'Low Quay',district:'STALE / QUAY LANDING',color:'#5fb4c8',bar:'Quay Canteen',ownerFaction:null,securityFaction:'neutral'},
+  'low-quay':{system:'stale',surface:true,name:'Low Quay',district:'STALE / QUAY LANDING',color:'#5fb4c8',bar:'Quay Canteen',ownerFaction:null,securityFaction:'neutral',world:'stale-quay'},
+  // High Quay Skyport (Faith and Profit, 11 Dec 2026; void-runner/high-quay-port.js): the Communion's landing on the north edge of High Quay. The same world as Low Quay.
+  'high-quay':{system:'stale',surface:true,name:'High Quay',district:'STALE / COMMUNION SKYPORT',color:'#9fd2ec',bar:'Skyport Concourse',ownerFaction:null,securityFaction:'neutral',world:'stale-quay'},
   'order-homeworld':{system:'natural-order',name:'Natural Order Homeworld',district:'GARRO / NATURAL ORDER HOMEWORLD (NAME PENDING)',color:'#c9a24a',bar:'Cooperative Hall',ownerFaction:'natural-order',securityFaction:'natural-order',planet:true}
  };
  // Flight destinations retain their save IDs. Planet and settlement IDs identify geography
@@ -52,7 +54,7 @@
    'erebus-arrival':[58,12,-67],
    vigil:[-39,13,42],nexus:[46,-4,54],'communion-arrival':[-14,26,-92],
    holdfast:[-44,8,30],'order-homeworld':[40,-7,62],'natural-order-arrival':[-52,-9,-70],
-   'low-quay':[32,-3,43],'stale-arrival':[-73,21,-33]
+   'low-quay':[32,-3,43],'high-quay':[41,-2,36],'stale-arrival':[-73,21,-33]
   },
   contacts:{'satellite:relay-t07':{system:'sol',position:[-5,18,57]}}
  };
@@ -117,7 +119,9 @@
   const encounter=((hash^(hash>>>16))>>>0)/4294967296<band.chance;
   return {tier:band.tier,enemies:route(origin,destination).interdiction&&encounter?band.enemies:0};
  }
- function route(a,b){const interstellar=system(a)!==system(b);return {kind:interstellar?'interstellar':'local',seconds:progression.tuning.jump[interstellar?'interstellar':'local'],interdiction:!interstellar};}
+ // Two landings on the same world (Low Quay and High Quay) are a short atmospheric hop: nobody interdicts it.
+ function sameWorld(a,b){const w=locations[a]?.world;return !!w&&w===locations[b]?.world;}
+ function route(a,b){const interstellar=system(a)!==system(b);return {kind:interstellar?'interstellar':'local',seconds:progression.tuning.jump[interstellar?'interstellar':'local'],interdiction:!interstellar&&!sameWorld(a,b)};}
  function fresh(){return {currentSystem:'erebus',discoveredSystems:['erebus'],discoveredLocations:['vesper','meridian'],visitedLocations:['vesper'],missionLogUnlocked:false,freeTravel:false,trackedMission:null,trackingInitialized:false,autoTrack:true,missions:{},completedObjectives:[],station:null};}
  function restore(raw={},state={}){const out={...fresh()},valid=xs=>Array.isArray(xs)?[...new Set(xs.filter(x=>Object.hasOwn(locations,x)))]:[];
   out.currentSystem=system(state.location);out.discoveredLocations=[...new Set([...out.discoveredLocations,...valid(raw.discoveredLocations),state.location].filter(Boolean))];out.visitedLocations=[...new Set([...out.visitedLocations,...valid(raw.visitedLocations),state.location].filter(Boolean))];

@@ -6,15 +6,17 @@
  const city='planet-low-quay',[green,solar]=F.railway.stations,[straight,north]=F.branches,H=F.highlands;
  const names={[F.LOT]:'West Quay Freight Parking',[F.WEST]:'West Causeway Junction',[F.HUB]:'West Quay Receiving Hub',
   [straight.sector]:'Westbound Freight Causeway',[north.sector]:'Route 01 / Greenhouse',[H.island]:'Solar Highlands',[H.sea]:'Outer Sea Causeway',
-  [F.returning.west]:'Low Quay Return Causeway / West Span',[F.returning.east]:'Low Quay Return Causeway / East Span',[H.warehouse]:'High Quay Freight Terminal','high-quay-city':'High Quay City Streets','high-quay-rail-security':'High Quay Rail Customs','high-quay-station':'High Quay Central Station',
+  [F.returning.west]:'Low Quay Return Causeway / West Span',[F.returning.east]:'Low Quay Return Causeway / East Span',[H.warehouse]:'High Quay Freight Terminal','high-quay-city':'High Quay City Streets','high-quay-rail-security':'High Quay Rail Customs','high-quay-station':'High Quay Central Station',...(F.PORT?{[F.PORT.ID]:F.PORT.NAME}:{}),
   [green]:'Greenhouse Rail Station',[solar]:'Solar Panel Rail Station'};
  const places=[];
+ // Every coastal scene belongs to Low Quay's landing except the Skyport, which is a landing of its own.
+ const locationOf=scene=>F.PORT&&scene===F.PORT.ID?F.PORT.LOCATION:'low-quay';
  const definitions=new Map(Object.keys(names).map(id=>[id,F.layout(id)]));
  const floorAt=(scene,x,z)=>definitions.get(scene)?.walkFloor?.(x,z)||0;
  function mark(scene,key,name,x,z,rects,kind='transit'){
   const id='quay-map-'+key,rect=rects||[[x-2,x+2,z-2,z+2]];
   places.push({id,name,parent:scene===city?'low-quay':scene,level:'place',scene,rects:rect,target:[x,z],
-   enter:{location:'low-quay',walk:scene,spawn:[x,1.68+floorAt(scene,x,z),z]},kind,src:'quay-location-maps.js'});
+   enter:{location:locationOf(scene),walk:scene,spawn:[x,1.68+floorAt(scene,x,z),z]},kind,src:'quay-location-maps.js'});
  }
  const ids=Object.keys(names);
  const hq=node?require('./high-quay.js'):root.VoidHighQuay;
@@ -63,6 +65,7 @@
   }
   if(scene==='high-quay-city')for(let n=-3;n<=3;n++){street('City avenue',[56*n-6,56*n+6,-182,182]);street('Cross street',[-182,182,56*n-6,56*n+6]);}
   if(scene==='high-quay-rail-security')street('Inspection hall',[-4,4,-14,14]);
+  if(F.PORT&&scene===F.PORT.ID){const P=F.PORT;street('Customs hall',[P.HALL.x0,P.HALL.x1,P.HALL.z0,P.HALL.z1]);street('Apron',[-P.BOUNDS[0],P.BOUNDS[0],P.HALL.z1,8]);for(const b of P.BERTHS)street('Pad '+b.key,[b.x-P.PAD[0]/2,b.x+P.PAD[0]/2,b.z-P.PAD[1]/2,b.z+P.PAD[1]/2]);}
   if(scene===H.warehouse){const a=H.at(H.end-93);street('Freight apron',[a.x-89,a.x+89,a.z-30,a.z+32]);const d=H.at(H.end-65,38);street('Warehouse',[d.x-22,d.x+22,d.z-12,d.z+15]);}
   if(scene===F.HUB)street(names[scene],[-12,12,-9,9]);
   if(scene===F.LOT)street(names[scene],[-52,38,-34,34]);
@@ -76,8 +79,8 @@
   const [x0,x1,z0,z1]=bounds;
   return {id:scene,name:names[scene],publicMap:true,bounds,model:()=>({bounds:{x0,x1,z0,z1},pois,streets,buildings,walls:{street:[]},rail})};
  }
- const scenes=ids.map(scene=>({id:scene,name:names[scene],parent:scene.startsWith('high-quay-')?'high-quay':'low-quay',level:'area',scene,whole:true,src:'quay-freight-road.js',
-  enter:{location:'low-quay',walk:scene,spawn:F.layout(scene).spawn}}));
+ const scenes=ids.map(scene=>({id:scene,name:names[scene],parent:scene.startsWith('high-quay-')||locationOf(scene)==='high-quay'?'high-quay':'low-quay',level:'area',scene,whole:true,src:'quay-freight-road.js',
+  enter:{location:locationOf(scene),walk:scene,spawn:F.layout(scene).spawn}}));
  function editorData(scene){
   const map=scene===city?root.VoidLowQuay?.mapSpace:names[scene]?space(scene):null;
   if(!map)return null;

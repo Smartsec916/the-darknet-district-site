@@ -1,6 +1,7 @@
 /* High Quay's customs facilities and the city streets shared by truck and rail arrivals. */
 (function(root){
  'use strict';
+ const node=typeof module!=='undefined'&&module.exports;
  const city='high-quay-city',security='high-quay-rail-security',station='high-quay-station';
  const blocks=[];
  for(let row=-3;row<3;row++)for(let col=-3;col<3;col++){
@@ -28,7 +29,8 @@
  ].map(([id,name,role,model,variant,x,z,line],i)=>({id,name,role,model,variant,x,z,line,...(i<3?{residence:{door:addresses[i].id,slot:0,streetAccess:{mode:'public'},apartmentAccess:{mode:'locked'}}}:{})}));
  const homes=Object.fromEntries(residents.filter(p=>p.residence).map(p=>[p.id,p]));
  const wall=(id,x,z,w,d)=>({id,position:[x,2,z],size:[w,4,d]});
- const frontages=[[172,0,Math.PI/2],[0,-171,Math.PI]];
+ // Gatehouses on the city's edge: east (freight customs), south (the rail station) and north (the Skyport, high-quay-port.js).
+ const frontages=[[172,0,Math.PI/2,'FREIGHT EXCHANGE'],[0,-171,Math.PI,'HIGH QUAY CENTRAL'],[0,171,0,'HIGH QUAY SKYPORT']];
  const cargo=[[-81,-21,12,3.1],[-66,-21,12,3.1],[-79,-16,12,3.1]];
  const door=(id,label,x,z,to,spawn,yaw)=>({id,label,action:'quay-freight-door',position:[x,1.68,z],range:2.8,to,spawn,yaw});
  function carrierBay(h){return {...h.at(h.end-148,18),yaw:-2*Math.PI/3,width:5.6,length:22};}
@@ -59,8 +61,10 @@
  function layout(id,h,rail){
   const town=id===city,p=warehouseDoor(h);
   const wings=town?frontages.flatMap(([x,z,angle],i)=>[-1,1].map(n=>wall('gatehouse-'+i+'-'+n,x+n*Math.cos(angle)*9,z-n*Math.sin(angle)*9,i?10.5:7,i?7:10.5))):[];
+  const port=node?require('./high-quay-port.js'):root.VoidHighQuayPort;
   const interactions=town?[door('outbound-freight','ENTER FREIGHT CUSTOMS',178,0,h.warehouse,[p.x,1.68,p.z-4],Math.PI),
-   door('outbound-rail','ENTER STATION SECURITY',0,-177,station,[0,7.68,-21],0)]:
+   door('outbound-rail','ENTER STATION SECURITY',0,-177,station,[0,7.68,-21],0),
+   ...(port?[door('outbound-skyport','ENTER SKYPORT CUSTOMS',0,177,port.ID,port.PORT_SIDE.slice(),0)]:[])]:
    [door('arrivals-platform','CLEAR INSPECTION TO HIGH QUAY STATION',0,12,station,[0,1.68,3],0),
     {...rail.highReturn,id:'depart-for-solar',label:'BOARD TO SOLAR PANEL AREA',position:[0,1.68,-12]}];
   if(town){
@@ -73,6 +77,7 @@
  }
  function art(id,h,{B,scene,world,box,sign,portal,shaped,lamp,practical,material,steel,concrete,glass,dark,asphalt,amber,materials}){
   const guards=[];
+  world.onDisposeObservable.addOnce(()=>{for(const g of guards)try{g.dispose();}catch{}});   // stops a robot whose model is still loading from landing in the next scene
   function guard(x,y,z,yaw){
    const g=root.VoidCorporateActors.buildRobot({B,scene,parent:world,own:materials,id:id+'-'+guards.length,x,z,yaw});
    g.root.position.y=y;guards.push(g);
@@ -166,20 +171,20 @@
     box(concrete,x,1.65,z,1.12,3.3,.82);box(amber,x,3.34,z,1.22,.10,.92);
     sign(txt,x,2.25,z-.46,2.8,.58);practical(x,2.7,z-.75);
    }
-   for(const [x,z,angle] of frontages){
+   for(const [x,z,angle,title] of frontages){
     for(const side of [-1,1]){
      const px=x+side*Math.cos(angle)*9,pz=z-side*Math.sin(angle)*9;
      box(concrete,px,4.35,pz,10.5,8.7,7,angle);box(steel,px,8.8,pz,11.3,.5,7.8,angle);
      for(let y=2;y<7;y+=1.9)box(glass,px-3.55*Math.sin(angle),y,pz-3.55*Math.cos(angle),9,1.2,.2,angle);
     }
-    box(steel,x,6.4,z,23,.55,7.4,angle);sign(angle===Math.PI?'HIGH QUAY CENTRAL':'FREIGHT EXCHANGE',
+    box(steel,x,6.4,z,23,.55,7.4,angle);sign(title,
      x-3.85*Math.sin(angle),5.94,z-3.85*Math.cos(angle),8,.85,angle);
    }
-   for(const [x,z] of [[-6,-161],[6,-109],[-6,-52],[6,8],[-6,61],[6,120],[158,6],[103,-6],[49,6]]){
+   for(const [x,z] of [[-6,-161],[6,-109],[-6,-52],[6,8],[-6,61],[6,120],[-6,160],[158,6],[103,-6],[49,6]]){
     lamp(x,z,x<0?Math.PI/2:-Math.PI/2);
    }
-   for(const [x,z,angle,label] of [[176,0,Math.PI/2,'FREIGHT CUSTOMS'],[0,-175,Math.PI,'HIGH QUAY CENTRAL']])pedestrian(x,0,z,angle,label);
-   for(const [x,z,txt] of [[0,-119,'HIGH QUAY CENTRAL'],[114,0,'FREIGHT EXCHANGE'],[0,60,'CIVIC SQUARE']]){box(steel,x+4,2,z,.18,4,.18);sign(txt,x+4,3.65,z-.12,5.8,.66);}
+   for(const [x,z,angle,label] of [[176,0,Math.PI/2,'FREIGHT CUSTOMS'],[0,-175,Math.PI,'HIGH QUAY CENTRAL'],[0,175,0,'SKYPORT CUSTOMS']])pedestrian(x,0,z,angle,label);
+   for(const [x,z,txt] of [[0,-119,'HIGH QUAY CENTRAL'],[114,0,'FREIGHT EXCHANGE'],[0,60,'CIVIC SQUARE'],[0,119,'SKYPORT']]){box(steel,x+4,2,z,.18,4,.18);sign(txt,x+4,3.65,z-.12,5.8,.66);}
   }
   if(id===security){
    box(concrete,0,-.18,0,9,.36,29);

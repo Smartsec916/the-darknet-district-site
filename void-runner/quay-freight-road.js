@@ -44,6 +44,7 @@
  const straight=branches[0],highlands=makeHighlands(straight.at(straight.check),straight.sector);
  const railway=(typeof module!=='undefined'&&module.exports?require('./quay-coastal-rail.js'):root.VoidCoastalRail).network(north,farms,highlands);
  const HQ=typeof module!=='undefined'&&module.exports?require('./high-quay.js'):root.VoidHighQuay;
+ const PORT=typeof module!=='undefined'&&module.exports?require('./high-quay-port.js'):root.VoidHighQuayPort;   // the Skyport (a flight destination of its own, built with this file's art kit)
  const returning=(typeof module!=='undefined'&&module.exports?require('./quay-return-causeway.js'):root.VoidQuayReturn)(highlands,LOT);
  const sectorIds=[LOT,WEST,...branches.map(b=>b.sector),highlands.island,highlands.sea,highlands.warehouse,returning.west,returning.east];
  function branchDeck(id,x,z,r){
@@ -99,6 +100,7 @@
   [highlands.warehouse]:{site:'high',bay:highlands.at(highlands.end-54,12),worker:highlands.at(highlands.end-74,40),receiver:highlands.at(highlands.end-62,36)}
  };
  function layout(id){
+  if(id===PORT.ID)return PORT.layout();
   if(id===HQ.city||id===HQ.security)return HQ.layout(id,highlands,railway);
   if(railway.stations.includes(id)){const room=railway.layout(id);if(id===HQ.station)room.solids=room.solids.concat(HQ.guardSolids(id,highlands));return room;}
   const site=railway.sites.find(s=>s.sector===id);
@@ -151,7 +153,7 @@
    bounds:indoor?[12,9]:[0,0],...(id===north.sector?{walkFloor:farms.groundHeight}:{}),...(id===highlands.island?{walkFloor:(x,z)=>{const p=highlands.relative(x,z);return p.side>65?highlands.height(p.s,p.side):0;}}:{}),walkable:indoor?undefined:(x,z,r)=>{if(deck(id,x,z,r))return true;if(id===highlands.warehouse)return HQ.warehouseFloor(highlands,x,z,r);if(id!==highlands.island)return false;const p=highlands.relative(x,z);return highlands.footpath(p.s,p.side,r);},solids,interactions,signs:[],spawn:indoor?[0,1.7,-5]:arrival?[arrival.x,1.7,arrival.z]:west?[gate.x-24,1.7,gate.z]:[29,1.7,0],yaw:onReturn?Math.atan2(-arrival.nz,arrival.nx):indoor?0:(beyond?.yaw??-Math.PI/2)};
  }
  let journey=null;
- const api={get railDestination(){return journey?.next||'Low Quay';},railway,north,farms,highlands,docks,returning,branches,sectorIds,atInspection,LOT,WEST,HUB,LENGTH,CHECK,stations,road,markerStations,nextMarker,metresAt,starVisibility,deck,layout,entrance,depot,hubDoor,gate,end};
+ const api={PORT,get railDestination(){return journey?.next||'Low Quay';},railway,north,farms,highlands,docks,returning,branches,sectorIds,atInspection,LOT,WEST,HUB,LENGTH,CHECK,stations,road,markerStations,nextMarker,metresAt,starVisibility,deck,layout,entrance,depot,hubDoor,gate,end};
  if(typeof module!=='undefined'&&module.exports){module.exports=api;return;}
  api.cityTractor=(key,base)=>{restoreCargo();return warehouseTractors.has(key)?warehouseTractors.get(key):base;};
  function resumeDriver(V,id){
@@ -220,7 +222,7 @@
   const door=rules.doorPoint(rules.create(truck,spec)),dx=door[0]-sx,dz=door[2]-sz;
   return {distance:Math.hypot(dx,dz),yaw:Math.atan2(dx,dz),solids:rules.walkSolids(rules.create(truck,spec),false)};
  };
- for(const id of [...sectorIds,HUB,HQ.city,HQ.security,...railway.stations])VoidExplorationData.locations[id]=layout(id);
+ for(const id of [...sectorIds,HUB,HQ.city,HQ.security,PORT.ID,...railway.stations])VoidExplorationData.locations[id]=layout(id);
  VoidExplorationData.locations[railway.car]=railway.carriage;
  let pending=null,transit=false;
  function capture(id){
@@ -346,9 +348,10 @@
  let alight=null;
  VoidInteractions.register('quay-coastal-exit',({item})=>{if(!item.hidden&&!transit&&!VoidGraphics.busy)alight?.();});
  const previous=VoidPlanets.build;
- VoidPlanets.build=(id,ctx)=>(id===HQ.city||id===HQ.security||id===railway.car||id===HUB||railway.stations.includes(id)||stay.has(id))?build(id,ctx):previous(id,ctx);
- function build(id,{scene,parent}){
-  const graphics=root.VoidQuayFreightArt.build(api,id,scene,parent);
+ VoidPlanets.build=(id,ctx)=>(id===HQ.city||id===HQ.security||id===PORT.ID||id===railway.car||id===HUB||railway.stations.includes(id)||stay.has(id))?build(id,ctx):previous(id,ctx);
+ function build(id,ctx){
+  const {scene,parent}=ctx;
+  const graphics=root.VoidQuayFreightArt.build(api,id,scene,parent,ctx);
   const V=root.VoidVehicle,R=root.VoidVehicleRules;
   if(id===railway.car){
    /* The journey goes on stop by stop in the direction the player boarded (quay-coastal-rail.js phase, leg, DWELL): at a stop part-way along the line the
@@ -390,7 +393,7 @@
     closeDoors();leg=onward;start=null;approaching=arrived=false;
    }};
   }
-  if(id===HQ.city||id===HQ.security||railway.stations.includes(id))return {...graphics,dispose(){root.VoidRailPA?.stop();graphics.dispose();}};
+  if(id===HQ.city||id===HQ.security||id===PORT.ID||railway.stations.includes(id))return {...graphics,dispose(){root.VoidRailPA?.stop();graphics.dispose();}};
   if(id!==HUB){
    restoreCargo();
    const long=trailerSpec();

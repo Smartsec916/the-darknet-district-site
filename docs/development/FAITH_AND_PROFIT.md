@@ -1,0 +1,127 @@
+# Faith and Profit: main-story chapter after Mission 014
+
+The owner's brief (11 Dec 2026): continue the main story from Mission 014 with High Quay as the player's base, Missions 015 to 025, new Stale System locations and new free-roam mechanics. This file is the persistent plan, audit summary and development queue. Update the queue as work lands; newest status first in each phase.
+
+Branch: `claude/laughing-goodall-vx2pw7`. Nothing here is merged or deployed until the owner says so.
+
+## Resources (owner, 11 Dec)
+
+- **Meshy:** out of credit. No new Meshy generations. Reuse existing character models; list anything that truly needs a new one under "Waiting on models".
+- **ElevenLabs:** the owner authorised using the credits needed for this chapter's lines. Returning characters keep their voices (Syn-7, Venn, Ivo, Nia, Admin, Iris, Fish, Rook). A new character's voice is a first pick, recorded in the cast table for him to hear and change.
+- **Blender:** connected through the Higgsfield bridge (confirmed 11 Dec). Use it for buildings and props. No paid Higgsfield generation without asking.
+
+## Audit summary (11 Dec 2026)
+
+### What already exists and is reused
+
+| Need | Reuse |
+|---|---|
+| Missions, steps, calls, evidence, cast | `main-story.js` trees, `mission-content.js` engine, `mission-mechanics.js` (`collect`, `report`, `observe`, `overhear`, `tail`, `hack`, `ask`) |
+| Truck freight and manifests | `quay-freight-jobs.js`, `quay-story-freight.js`, `quay-freight-road.js` |
+| Legal / illicit cargo, stop order, fine, warrant | District freight lane in `campaign.js` (`districtFreight`), `police-patrol.js` (built, unused) |
+| Ship hold | `progression.cargo` (3 stacks, validated by the server) |
+| Detection and emissions | `sensors.js` (signature, GO DARK), `warflying-scan.js` hearing rules |
+| Scrambler, UTILITY slot, relay outage | `progression.js` modules, `comms.js setRegion`, Relay T-07 models |
+| Salvage and escort rules | `factions.js salvage/recover` (never called), `escort.js` (unused), legacy flight-recorder pickup in `cockpit.js` |
+| Faction standing | `progression.reputation` (saved and validated; almost nothing reads it) |
+| Vendors with stock and restock | `void_runner_items.py` (server decides) |
+| Player stat modifiers | `consumable-spec.js` modifiers (stamina, perception, accuracy and others) |
+| Landing pad pattern | Low Quay berths and terminals (`low-quay.js`), `planet-landing.js`, `landBoarding` |
+| Station interiors | `station-layouts.js` generic station, `station-kit.js` |
+| Relay and patrol station models | `relay-t07-*.glb`, the unplaced Function patrol station (`PATROL_STATION_ASSETS.md`) |
+| Farm settlement look | the Natural Order homeworld layout in `planets.js`, `quay-north-farms.js` |
+| Sanctuary, clinic, offices | `temple-build.js` (data altars, server pillars), `modules.js` `clinic`, `implant-shop`, office types |
+| Communion and Natural Order people | `communion-worker`, `communion-tech`, `cyborg-01`, `order-farmhand`, `order-grower`, `order-militia`, the Meshy street and cyber figures |
+
+### What needs expansion
+
+- **Evidence store:** one flag of 200 characters, 134 used. Needs more room before this chapter adds evidence.
+- **Story flags:** the server rejects a save with more than 256. Every call step leaves two flags for good. Budget calls per mission and raise or compact before Mission 020.
+- **Cargo steps:** physical cargo and the truck only work for the ids m013 and m014. Missions here need a general cargo step.
+- **Choices:** only ACCEPT / DENY exists. Missions 023 and 024 need several options with remembered results.
+- **Reputation:** make standing matter (prices, access, lines) without forcing a side.
+- **Scrambler:** cannot be bought in a District save today (its seller scene hangs on an archived mission). Mission 022 needs it obtainable.
+- **Published trees:** a published copy of a tree replaces the shipped one. A new tree avoids that; never depend on appending to `shattered-convictions`.
+
+### Entirely new
+
+Active ship scan, wrecks in flight, salvage pickup and sale, commodity market, intelligence sales, cybernetic implants, emissions equipment, escort contracts, an Evidence app, a High Quay landing location, and four Stale locations.
+
+### Corrections found on the way
+
+- **Spelling:** the owner's spelling is **Garro** (4 Dec). `CLAUDE.md`, both handoffs and several trackers still say "Garrow". Ids `space-garrow`, `garrow-harvest` stay as they are (saves and audio).
+- **Blender bridge:** `BLENDER_HIGGSFIELD.md` says not functional; it is connected as of 11 Dec.
+- **Corporate District and Temple:** deployed (`THREE_LOCATION_EXPANSION.md` status table), not pending.
+- **High Quay shows no Communion presence** today (generic residents). Syn-7's line makes it their base, so Phase 2 fixes the place to match the canon.
+- Bugs seen, not part of this chapter: freight desk gives the Cipher 2 hold spaces on the server and 3 in the game; `dax.js:14` reads `save.contract?.legal` on a string; the 600 CR WarFlying Module does nothing.
+
+## Lore status
+
+Canon and the owner's rules are in `docs/void-runner/design-source/10-faction-homeworlds.md` and `VOID_RUNNER_HANDOFF.md` §11. The chapter's own lore reference, with every item marked CANON / NEW (owner's brief, 11 Dec) / PROPOSED / UNDEFINED, is `docs/void-runner/FAITH_AND_PROFIT_LORE.md` (written in Phase 3 with the first missions).
+
+### Needs the owner's decision (none blocks Phases 1 to 3)
+
+1. **The Function in Stale (Mission 021).** Canon: it governs Tessaly, makes money through control, and "controls the shipping lanes" (Admin). Nothing says it has officials or authority in neutral Stale, and it has no named people, voice or look. The one open thread is "an arms dealer who works closely with The Function" (Mission 003). Options are written up before Mission 021 is built.
+2. **"Haven's Reach".** The name is already the provisional settlement on the Natural Order homeworld in Garro (`universe.js` planets table). Using it for the Stale settlement means renaming one of them.
+3. **"Relay 09".** The existing relay is "Relay T-07" (T for Tessaly). Codex PR #682 (open) places a patrol station and four relays in Stale. Relay 09 should be one of those, not a fifth.
+4. **Chapter tree name.** Missions 013 and 014 sit in "Shattered Convictions". This chapter ships as its own tree, "Faith and Profit" (a tree holds 20 missions at most, and a new tree cannot be hidden by a published copy of an old one).
+5. **All new dialogue** is written to the brief and marked for his review in the lore reference. He can change any line in the Mission Editor; a changed line needs its clip recorded again.
+
+## Phases and queue
+
+Status words: TODO, DOING, DONE (with build stamp), BLOCKED (with reason).
+
+### Phase 1: High Quay landing pad and infrastructure — DONE (build `2026-12-11-high-quay-skyport`, branch `claude/laughing-goodall-vx2pw7`, not merged)
+- [x] New flight location `high-quay` in Stale (same world as Low Quay, `world:'stale-quay'`): chart point, save manifest, server location map, discovery, landing visuals. A hop between Low Quay and High Quay is never intercepted (`universe.js sameWorld`).
+- [x] Pad scene `planet-high-quay` (`void-runner/high-quay-port.js`): four pads (the pilot's ship on H-1), berth terminal, boarding, cargo apron, service point (the existing `services` and `maintenance` consoles; the game has no fuel mechanic, so refuelling is part of the service call unless the owner wants fuel as a system), cargo desk that reads back the hold.
+- [x] Customs hall between the pads and the city: arrivals lane, departures lane, hand-freight scanner, declaration desks, customs robots. The hall is the only way through; the city's north gate (`outbound-skyport`) opens onto it.
+- [x] Map app streets, Dev Tools jumps, place nodes, music, tests (`tests/high-quay-port.test.cjs`, plus the freight-road, landing and Rook registry tests).
+- [x] Eight deck workers and travellers, using models already in the game. Ambient only: no lines.
+
+Checked in the browser (Chromium, Medium): city gate to Skyport and back, arrival by ship (`dock()` at `high-quay` lands on the deck), cargo desk, boarding and take-off, signs readable from the side the pilot stands on.
+
+Known limits, carried forward:
+- **Cloud saves need the backend deployed.** `void_runner_api.py` and `save-manifest.json` now accept location `high-quay`. Until the Render backend is deployed with this change, a cloud save made while the ship is parked at High Quay is refused by the live server. Deploy the backend with the site, on the owner's word.
+- The look is a first build from the shared kit: dark, readable, sparse. Blender-built buildings and props are Phase 2 work.
+- Cargo inspection is scenery in this phase. The inspection and smuggling rules arrive with Mission 017 (Phase 3).
+- A robot fix made on the way: customs robots whose model was still loading when the player left could land in the next scene and stop the picture. The Skyport and the High Quay city now retire their robots on leaving. `quay-freight-art.js` (rail customs posts) has the same pattern and was not changed.
+- Restrictions added or removed in this phase: none. `high-quay` was added to Rook's freight destinations rather than excluded.
+
+### Phase 2: High Quay expansion and faction people — TODO
+Sanctuary, cybernetics clinic, industrial greenhouse, administrative offices, residential district with Nexus survivors; Communion look for the city's people.
+
+### Phase 3: Missions 015 to 018 and their mechanics — TODO
+New tree `faith-and-profit`. General cargo step, bigger evidence store, Evidence app, ship scan, wreck and flight-recorder recovery, salvage hold and sale. Tests that pin "001 to 014" are updated in the same change.
+
+### Phase 4: Stale locations — TODO
+Orbital trade station, debris field, Natural Order settlement, relay. Names per the decisions above.
+
+### Phase 5: Missions 019 to 022 — TODO
+Commodity market with regional prices (server decides payouts), intelligence sales, Scrambler availability, emissions equipment. Mission 021 waits for decision 1.
+
+### Phase 6: Missions 023 to 025 — TODO
+Several-option choices, remembered consequences, standing that matters, contacts in Garro and Cantor. No Nexus landing.
+
+### Phase 7: Repeatable play, balance, voices, polish — TODO
+Salvage loop, escort contracts, smuggling through customs, implants, ElevenLabs lines and lip-sync for every new line.
+
+### Phase 8: Full test pass and release — TODO
+`npm test`, Python save tests, browser walk of every mission, HUD version check after the owner says deploy.
+
+## Rules that apply to every phase
+
+- `void-runner.html` and `static/void-runner.html` identical; bump `BUILD` in `void-runner-sw.js`; update `save-manifest.json`; run `node tools/admin-inventory.cjs` after roster or place changes.
+- New missions follow the yellow click guidance in `MISSION_EDITOR.md`.
+- Rewards: a step pays once; repeatable pay goes through a server-decided path where one exists.
+- Neutral stays viable. Freight carries no allegiance.
+- The Function gets no voice, look or named leadership without the owner.
+- Relay broadcasts are the owner's lines only.
+- No restriction is added without its source. Each PR summary lists restrictions added, widened, removed or kept.
+
+## Waiting on models (no Meshy credit)
+
+None yet.
+
+## Cast and voices
+
+Filled in as characters are written (Phase 2 onward): name, faction, place, model, ElevenLabs voice, status.

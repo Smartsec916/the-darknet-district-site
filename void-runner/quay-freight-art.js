@@ -93,7 +93,7 @@
   moon(.276,.29,.036,[235,153,92],9.7);
   panorama=atlas;return atlas;
  }
- function build(A,id,scene,parent){
+ function build(A,id,scene,parent,ctx){
   const B=root.BABYLON,world=new B.TransformNode('west-quay-freight',scene);world.parent=parent;
   const farming=id===A.north.sector,ground=farming?A.farms.groundHeight:()=>0;
   const materials=[],textures=[],batches=new Map(),car=id===A.railway.car,rail=A.railway.stations.includes(id),indoor=car||rail||id===A.HUB||id===root.VoidHighQuay.security,lot=id===A.LOT;
@@ -101,7 +101,7 @@
   scene.clearColor=new B.Color4(.035,.052,.075,1);scene.fogMode=B.Scene.FOGMODE_EXP2;scene.fogColor=new B.Color3(.065,.09,.118);scene.fogDensity=indoor?.008:.0028;
   const borrowed=['ambient','sun'].map(n=>scene.getLightByName(n)).filter(Boolean).map(l=>[l,l.intensity]);
   for(const [l] of borrowed)l.intensity=l.name==='sun'?.36:.18;
-  const fill=new B.HemisphericLight('freight-night-fill',new B.Vector3(.2,1,.4),scene);const hqTown=id===root.VoidHighQuay.city;fill.intensity=hqTown?1.0:.38;fill.diffuse=B.Color3.FromHexString('#afc3d1');fill.groundColor=B.Color3.FromHexString(hqTown?'#6a5a50':'#514039');if(hqTown)fill.renderPriority=5;if(hqTown)scene.imageProcessingConfiguration.exposure=prev.exposure*1.15;   // and the whole picture lifted while in High Quay's streets; put back on leaving   // a material takes only its first few lights: the fill must never lose its place to the lamp pools   // High Quay's streets: brighter (the owner, 7 Dec 2026: "High Quay is too dark"; was .68)
+  const fill=new B.HemisphericLight('freight-night-fill',new B.Vector3(.2,1,.4),scene);const hqTown=id===root.VoidHighQuay.city||id===root.VoidHighQuayPort?.ID;fill.intensity=id===root.VoidHighQuayPort?.ID?1.45:hqTown?1.0:.38;fill.diffuse=B.Color3.FromHexString('#afc3d1');fill.groundColor=B.Color3.FromHexString(hqTown?'#6a5a50':'#514039');if(hqTown)fill.renderPriority=5;if(hqTown)scene.imageProcessingConfiguration.exposure=prev.exposure*1.15;   // and the whole picture lifted while in High Quay's streets; put back on leaving   // a material takes only its first few lights: the fill must never lose its place to the lamp pools   // High Quay's streets: brighter (the owner, 7 Dec 2026: "High Quay is too dark"; was .68)
   function material(name,color,rough,metal=0,em){
    if(em){const m=new B.StandardMaterial('freight-'+name,scene);materials.push(m);m.disableLighting=true;m.diffuseColor=B.Color3.Black();m.emissiveColor=B.Color3.FromHexString(em);return m;}
    const m=new B.PBRMaterial('freight-'+name,scene);materials.push(m);m.albedoColor=B.Color3.FromHexString(color).toLinearSpace();m.roughness=rough;m.metallic=metal;m.maxSimultaneousLights=8;
@@ -356,12 +356,13 @@
    Object.assign(railArt,{glazing,fabric});
   }
   if(rail)railArt.underpassFinish=root.VoidRailUnderpass.finishes(B,scene,materials,textures,amber);
-  const hq=root.VoidHighQuay,custom=id===hq.city||id===hq.security;
+  const hq=root.VoidHighQuay,port=root.VoidHighQuayPort,skyport=!!port&&id===port.ID,custom=id===hq.city||id===hq.security||skyport;
   const homeDoors=id===hq.city?root.VoidApartments?.streetDoorsBuild?.({scene,parent:world,quarter:'high-quay'}):null;
   if(homeDoors)hq.apartmentDoors=homeDoors;
   let lastHomeTick=performance.now();
   if(id===hq.security)stationBoard(-1,4,'LOW QUAY LINE / SOLAR PANEL AREA',0,3.1,-12.4,Math.PI);
-  const scan=([hq.city,hq.security,hq.station,A.highlands.warehouse,A.highlands.sea].includes(id))?hq.art(id,A.highlands,{B,scene,world,box,sign,portal,shaped,lamp,practical,material,steel,concrete,glass,dark,asphalt,amber,materials}):null;
+  const scan=([hq.city,hq.security,hq.station,A.highlands.warehouse,A.highlands.sea].includes(id))?hq.art(id,A.highlands,{B,scene,world,box,sign,portal,shaped,lamp,practical,material,steel,concrete,glass,dark,asphalt,amber,materials}):
+   skyport?port.art(A.highlands,{B,scene,world,box,sign,portal,shaped,lamp,practical,material,steel,concrete,glass,dark,asphalt,amber,materials,ctx}):null;
   let carSigns=null;if(car)carSigns=root.VoidCoastalRail.carriage(A.railDestination,railArt);else if(rail)root.VoidCoastalRail.platform(id,railArt);else if(id===A.HUB)hall();else if(!custom){
    const site=A.railway.sites.find(s=>s.sector===id);if(site)root.VoidCoastalRail.entrance(site,railArt);
    // One water plane covers both arms of the fork without overlapping surfaces.

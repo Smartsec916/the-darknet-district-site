@@ -21,7 +21,8 @@
     "sol-arrival",
     "communion-arrival",
     "natural-order-arrival",
-    "stale-arrival"
+    "stale-arrival",
+    "high-quay"
   ],
   "systems": [
     "erebus",

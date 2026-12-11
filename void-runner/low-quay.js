@@ -229,6 +229,8 @@
  // ================= browser: the build =================
  const rnd=seed=>()=>((seed=seed*16807%2147483647)-1)/2147483646;
  function build(ctx){
+  // A pilot who landed at High Quay and came here by rail or road finds their ship at these berths (high-quay-port.js berthHere).
+  try{if(ctx.state&&root.VoidHighQuayPort?.berthHere(ctx.state,ID)&&typeof save==='function')save();}catch{}
   const B=root.BABYLON,{scene,quality,shipModel,state}=ctx,world=new B.TransformNode('lq-world',scene),parent=(world.parent=ctx.parent,world),low=quality==='low',high=quality==='high'||quality==='ultra',owned=[],textures=[],lights=[];
   const r=rnd(4177),prev={clear:scene.clearColor.clone(),fogMode:scene.fogMode,fogDensity:scene.fogDensity,fogColor:scene.fogColor.clone()};
   const sun=scene.getLightByName('sun'),ambient=scene.getLightByName('ambient'),saved={sun:sun&&{i:sun.intensity,d:sun.direction.clone(),c:sun.diffuse.clone(),s:sun.specular.clone()},amb:ambient&&{i:ambient.intensity,d:ambient.diffuse.clone(),g:ambient.groundColor.clone()}};

@@ -3,7 +3,7 @@ const freight=require('../void-runner/quay-freight-road.js'),city=require('../vo
 const explorer=require('../void-runner/exploration-controller.js'),vehicles=require('../void-runner/vehicle-rules.js');
 
 test('the west warehouse gate and each return door land on walkable ground',()=>{
- const places=new Map([['planet-low-quay',city.layout()],...[...freight.sectorIds,...freight.railway.stations,'high-quay-city','high-quay-rail-security',freight.HUB].map(id=>[id,freight.layout(id)])]);
+ const places=new Map([['planet-low-quay',city.layout()],...[...freight.sectorIds,...freight.railway.stations,'high-quay-city','high-quay-rail-security',freight.PORT.ID,freight.HUB].map(id=>[id,freight.layout(id)])]);
  const entry=places.get('planet-low-quay').interactions.find(i=>i.id==='west-apron-gate');
  assert.equal(entry.to,freight.LOT);
  for(const place of places.values())for(const door of place.interactions.filter(i=>i.action==='quay-freight-door')){
@@ -96,7 +96,8 @@ test('High Quay approaches pass through guarded customs and both pedestrian gate
  assert.equal(exits(rail.stations[1]).find(i=>i.id==='rail-3-4').to,HQ.security);
  assert.deepEqual(exits(HQ.security).map(i=>i.to),[HQ.station,rail.stations[1]]);
  assert.deepEqual(exits(HQ.station).map(i=>i.to),[HQ.city,HQ.security]);
- assert.deepEqual(exits(HQ.city).filter(i=>i.to).map(i=>i.to),[h.warehouse,HQ.station]);
+ assert.deepEqual(exits(HQ.city).filter(i=>i.to).map(i=>i.to),[h.warehouse,HQ.station,freight.PORT.ID]);
+ assert.deepEqual(exits(freight.PORT.ID).filter(i=>i.to).map(i=>i.to),[HQ.city]);   // the Skyport's customs hall opens onto the city's north gate
  // the rail-station robots are off for now (the owner, 7 Dec 2026), the customs robots stay; HQ.ROBOTS.rail brings the station ones back
  assert.equal(HQ.ROBOTS.rail,false);
  for(const [scene,count] of [[h.sea,4],[h.warehouse,10],[HQ.security,0],[HQ.station,0],[HQ.city,6]]){

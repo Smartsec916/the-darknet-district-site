@@ -49,6 +49,7 @@
    if(c.walker&&quay.yardBounds(c.walker.x,c.walker.z))return 'west-quay-drive';
    return c.walker?.z>=quay.STAIRS[1]?'low-quay-city':'low-quay-arrival';
   }
+  if(c.place==='planet-high-quay')return 'high-quay-tech';
   if(c.location==='low-quay'&&c.place){
    const freight=typeof module!=='undefined'?require('./quay-freight-road.js'):root.VoidQuayFreight;
    if(c.place.startsWith('high-quay-'))return 'high-quay-tech';
