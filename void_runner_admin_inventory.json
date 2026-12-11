@@ -79415,7 +79415,7 @@
       "spawn"
     ]
   },
-  "revision": "bb1184d22aba6732",
+  "revision": "5f95e5ac452a3ebd",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -103462,7 +103462,7 @@
     "void-runner/corporate-security.js": "dab3f0b81984694d41bd7364a2f6ed2f3bd89eeff74b4ef9db493b037220c8e4",
     "void-runner/corporate.js": "44e87ff810126250fb5005ac91f0dd05c0c71ebba394e73b66baf8313492a319",
     "void-runner/crosswalks.js": "69acf44a540a6ba7314d68bf38fa74ad93482ca993629675eae3ca0d8a9a1d60",
-    "void-runner/crowd.js": "5a848b474e9c2d52d46805c176788d37eea4e6c275f5379dda4acd4bdc6ea3f4",
+    "void-runner/crowd.js": "d881977e223d5cc87a0329f27be827637bd68a4e07616e845fb3c8ef300c3bb2",
     "void-runner/cult-room-build.js": "0c214de2d365ced6fb53b49724e2f1e98cd629ab16b3a2981929399237f6efc4",
     "void-runner/cult-room-editor.js": "9b23ec2070f4f29563f029af14e960326abacd20403bf53842c86af8535be865",
     "void-runner/cult-room.js": "e4c485f0586d02c2aae26b5bfb4940f4e8abc434726aa42e9044734565431a1c",

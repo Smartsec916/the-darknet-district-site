@@ -278,8 +278,10 @@
    const span=current.to-current.from;if(!(span>0))return;const fps=current.targetedAnimations[0]?.animation.framePerSecond||30;
    heldAt=current.from+(((heldAt-current.from+heldFor*fps*(current.speedRatio??speed))%span)+span)%span;heldFor=0;current.goToFrame(heldAt);
   }
-  function dispose(){if(disposed)return;disposed=true;once=null;if(perf){clearTimeout(perf.timer);perf=null;}for(const g of list){groups.delete(g);g.stop();}controllers.delete(api);}
-  const serial=made++,api={play,playOnce,walk,look,node,setWalkRate(rate){if(current&&named==='walk'&&!perf&&!once)current.speedRatio=rate;},setActive,setCulled,lod,dispose,has:name=>clipIn(look,name)===name,perform,get performing(){return perf?perf.clip:null;},get busy(){return !!once||!!perf;},get clip(){return named;},get active(){return active;},get culled(){return culled;},get held(){return held;}};
+  let cleanupComplete=false;
+  function dispose(){if(disposed)return;disposed=true;once=null;if(perf){clearTimeout(perf.timer);perf=null;}let failed=false,firstError;for(const g of list){groups.delete(g);try{g.stop();}catch(error){if(!failed){failed=true;firstError=error;}}}controllers.delete(api);if(ctrls.get(node)===api)ctrls.delete(node);cleanupComplete=!failed;if(failed)throw firstError;}
+  const controllerCleanupVerified=()=>disposed&&cleanupComplete&&!controllers.has(api)&&ctrls.get(node)!==api;
+  const serial=made++,api={play,playOnce,walk,look,node,setWalkRate(rate){if(current&&named==='walk'&&!perf&&!once)current.speedRatio=rate;},setActive,setCulled,lod,dispose,controllerCleanupVerified,has:name=>clipIn(look,name)===name,perform,get performing(){return perf?perf.clip:null;},get busy(){return !!once||!!perf;},get clip(){return named;},get active(){return active;},get culled(){return culled;},get held(){return held;}};
   controllers.add(api);node.onDisposeObservable?.addOnce(dispose);play(clip);return api;
  }
  function release(){for(const c of [...controllers])c.dispose();groups.clear();}
