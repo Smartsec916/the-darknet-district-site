@@ -20,7 +20,8 @@ function setup(options={}){
   return owner;
  }
  const A={container:id=>id==='model'||loaded,instance(id){if(options.fail===id)throw Error('attach');return id==='model'?(model=make(id)):(gun=make(id));},
-  onLoaded(fn){notify=fn;return ()=>{};},requestModel(){},instanceAnimationCleanupVerified(owner){if(options.throwEvidence)throw Error('query');return owner.done&&options.animationRetain!== (owner===model?'model':'gun');}};
+  onLoaded(fn){notify=fn;return ()=>{};},requestModel(){},instanceAnimationCleanupVerified(owner){if(options.throwEvidence)throw Error('query');return owner.done&&options.animationRetain!== (owner===model?'model':'gun');},instanceMorphCleanupVerified(owner){if(options.throwMorph)throw Error('morph query');return owner.done&&options.morphRetain!==(owner===model?'model':'gun');}};
+ if(options.missingMorph)delete A.instanceMorphCleanupVerified;
  const C={robotModel:()=>({id:'model',held:{id:'gun',hand:'RightHand',pos:[],quat:[],scale:[]}}),animate:()=>({dispose(){}})};
  const m={exports:{}};new Function('module','globalThis',source)(m,{VoidAssets:A,VoidCrowd:C});
  const wear=m.exports.wear({root:{},unarmed:options.unarmed},{B:{Quaternion:class{}},scene,shell:{setEnabled(){}}});
@@ -49,4 +50,11 @@ test('a replaced scene registry cannot conceal retained identities',()=>{
 test('late weapon attachment is tracked, while unarmed model needs no fictitious weapon',()=>{
  const s=setup({late:true,retain:'gun'});assert.equal(s.gun,undefined);s.loadGun();assert.ok(s.gun);s.wear.dispose();assert.equal(s.wear.instanceCleanupVerified?.(),false);
  const u=setup({unarmed:true});assert.equal(u.gun,undefined);u.wear.dispose();assert.equal(u.wear.instanceCleanupVerified?.(),true);
+});
+
+test('retained morph manager evidence independently denies model or weapon cleanup',()=>{
+ for(const kind of ['model','gun']){const s=setup({morphRetain:kind});s.wear.dispose();assert.equal(s.wear.instanceCleanupVerified?.(),false);}
+});
+test('missing or throwing morph evidence cannot certify instance cleanup',()=>{
+ for(const options of [{missingMorph:true},{throwMorph:true}]){const s=setup(options);s.wear.dispose();assert.equal(s.wear.instanceCleanupVerified?.(),false);}
 });

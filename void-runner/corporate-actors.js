@@ -41,7 +41,7 @@
   function instanceCleanupVerified(){
    if(!gone||!instanceEvidenceValid||!instances.length)return false;
    try{return instances.every(({owner,items,registries})=>
-    A.instanceAnimationCleanupVerified?.(owner)===true&&registries.every(({key,list})=>{
+    A.instanceAnimationCleanupVerified?.(owner)===true&&A.instanceMorphCleanupVerified?.(owner)===true&&registries.every(({key,list})=>{
      const current=scene[key];return Array.isArray(current)&&items.every(item=>!list.includes(item)&&!current.includes(item));
     }));}catch(e){return false;}
   }

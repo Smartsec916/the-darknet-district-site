@@ -79415,7 +79415,7 @@
       "spawn"
     ]
   },
-  "revision": "38a8adb36d337bad",
+  "revision": "8c30e9cd15d2127c",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -103456,7 +103456,7 @@
     "void-runner/content.js": "f0a387c90a7359a9f9571dc31f8fac19c26c74f8108380e854a06b1804d7f9dd",
     "void-runner/conversation-history.js": "81244b2e623ec0aa9a0bad40fb6d5705c264b61f790bff8dc5391885f8ccccba",
     "void-runner/conversation-ui.js": "db91055b789400c8bad4d811b5e78d836bdada59152d7106155ffd3328b7356d",
-    "void-runner/corporate-actors.js": "1acf0a52837939c906e97d6ee6a301a3fafe98de09cc7c5a5b77b9d6094e6611",
+    "void-runner/corporate-actors.js": "c996dd3bf75b9ab0b1b895970caca71dd7d8b217aaeadeb099b11dcea97170d6",
     "void-runner/corporate-build.js": "d4b9a9eccbb0664091ee3117cd7261c322164f304342409386d549e7cda3c6f5",
     "void-runner/corporate-integration.js": "8f3bfa9d2b5c710a0df5eba90b45e231cb1ea49517a1e50aac38aaa6756226e3",
     "void-runner/corporate-security.js": "dab3f0b81984694d41bd7364a2f6ed2f3bd89eeff74b4ef9db493b037220c8e4",
