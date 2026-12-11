@@ -402,9 +402,9 @@
     return [...staticCleanupResources.lists,...lists].every(list=>!list.some(resource=>staticCleanupResources.resources.has(resource)));
    }catch(e){return false;}
   };
-  // Robot guards have a separate controller and primitive shell outside the static nodes list.
-  // Capture exact identities before callbacks. Human and unmounted guards have no complete
-  // controller evidence yet, so they cannot certify this part of a destination teardown.
+  // Partition the authored guard kinds before verifying their separate resources.
+  // A mixed checkpoint must satisfy both proofs, while unknown or mismatched kinds fail closed.
+  const robotGuardKind=p=>p.kind==='robot'||p.kind==='function';
   const guardRegistries=()=>{
    const lists=[scene.meshes,scene.transformNodes];
    return lists.every(Array.isArray)?lists:null;
@@ -414,7 +414,8 @@
     const lists=guardRegistries();if(!lists)return null;
     const registered=new Set(lists.flat()),resources=new Set(),controllers=[];
     for(const p of guards){
-     if(!p.robot||!p.node||p.robot.root!==p.node||p.anim||typeof p.node.getDescendants!=='function')return null;
+     if(p.kind==='private'&&!p.robot)continue;
+     if(!robotGuardKind(p)||!p.robot||!p.node||p.robot.root!==p.node||p.anim||typeof p.node.getDescendants!=='function')return null;
      const children=p.node.getDescendants(false);if(!Array.isArray(children))return null;
      for(const item of [p.node,...children]){
       if(!item||!registered.has(item))return null;
@@ -442,7 +443,8 @@
     const registered=new Set(lists.flat()),resources=new Set(),owners=[];
     const assets=root.VoidAssets;
     for(const p of guards){
-     if(p.robot||p.kind==='robot'||p.kind==='function')continue;
+     if(robotGuardKind(p))continue;
+     if(p.kind!=='private'||p.robot)return null;
      const node=p.node,anim=p.anim;
      if(!node||anim?.node!==node||typeof anim.controllerCleanupVerified!=='function'||
       typeof assets?.instanceAnimationCleanupVerified!=='function'||typeof assets.instanceMorphCleanupVerified!=='function'||
@@ -467,6 +469,7 @@
    // Callback completion is only one part of cleanup evidence; it does not prove
    // that an underlying resource implementation actually freed its resources.
    cleanupSucceeded:()=>cleanupOutcome===true,staticCleanupVerified,guardCleanupVerified,humanGuardCleanupVerified,
+   allGuardCleanupVerified:()=>guardCleanupVerified()&&humanGuardCleanupVerified(),
    dispose(){if(disposed)return;disposed=true;
     staticCleanupResources=captureStaticCleanup();guardCleanupResources=captureGuardCleanup();humanGuardCleanupResources=captureHumanGuardCleanup();
     let failed=false,hasError=false,firstError;

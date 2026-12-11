@@ -201,7 +201,7 @@ function guardResourceFixture({retain='',deny='',missing='',unmounted=false,huma
   if(missing===key)continue;
   robot[key]=()=>{if(throwEvidence&&key==='observerCleanupVerified')throw Error('query');return done&&deny!==key;};
  }
- const guards=empty?[]:[unmounted?{node:null}:human?{node}:{node,robot}];
+ const guards=empty?[]:[unmounted?{kind:'robot',node:null}:human?{node}:{kind:'robot',node,robot}];
  const f=fixture(source,{staticScene:scene,staticNodes:[],staticLights:[],staticOwn:[],staticGuards:guards,duringCleanup:()=>{
   if(replaceRegistry)scene.meshes=[];
  }});
@@ -251,7 +251,7 @@ function humanGuardFixture({retain='',deny='',missing='',wrongOwner=false,replac
 test('human guard evidence requires exact node, animation controller and instance cleanup',()=>{
  const f=humanGuardFixture();assert.equal(f.g.humanGuardCleanupVerified?.(),false);f.g.dispose();
  assert.equal(f.g.cleanupSucceeded(),true);assert.equal(f.g.humanGuardCleanupVerified?.(),true);
- assert.deepEqual(f.scene.meshes,[f.shared]);assert.equal(f.g.guardCleanupVerified(),false);
+ assert.deepEqual(f.scene.meshes,[f.shared]);assert.equal(f.g.guardCleanupVerified(),true);
 });
 test('human guard evidence refuses missing or false controller and asset queries',()=>{
  for(const key of ['controller','animation','morph'])for(const opts of [{missing:key},{deny:key}]){
@@ -270,4 +270,44 @@ test('human guard evidence checks the original and replacement geometry registri
  const f=humanGuardFixture({replaceRegistry:true});f.g.dispose();assert.equal(f.g.humanGuardCleanupVerified?.(),false);
  f.original.splice(f.original.indexOf(f.child),1);assert.equal(f.g.humanGuardCleanupVerified?.(),true);
  f.scene.meshes.push(f.child);assert.equal(f.g.humanGuardCleanupVerified?.(),false);
+});
+
+function mixedGuardFixture({retain='',kind='private',wrongRobot=false}={}){
+ const scene={meshes:[],transformNodes:[],lights:[],materials:[],textures:[]};
+ const unrelated={name:'guard'};scene.meshes.push(unrelated);
+ const remove=(key,item)=>{const i=scene[key].indexOf(item);if(i>=0)scene[key].splice(i,1);};
+ function actor(label){
+  const child={name:'guard'},node={name:'guard',getDescendants:()=>[child],dispose(){if(retain!==label)remove('meshes',child);remove('transformNodes',node);}};
+  scene.meshes.push(child);scene.transformNodes.push(node);return {node,child};
+ }
+ const r=actor('robot'),h=actor('human');let robotDone=false,humanDone=false;
+ const robot={root:r.node,dispose(){robotDone=true;r.node.dispose();},assetSubscriptionCleanupVerified:()=>robotDone,observerCleanupVerified:()=>robotDone,instanceCleanupVerified:()=>robotDone};
+ const anim={node:h.node,dispose(){humanDone=true;},controllerCleanupVerified:()=>humanDone};
+ const assets={instanceAnimationCleanupVerified:n=>n===h.node&&humanDone,instanceMorphCleanupVerified:n=>n===h.node&&humanDone};
+ const guards=[{kind:'robot',node:r.node,robot},{kind,node:h.node,anim,...(wrongRobot?{robot}: {})}];
+ const f=fixture(source,{staticScene:scene,staticNodes:[],staticLights:[],staticOwn:[],staticGuards:guards,runtimeRoot:{VoidAssets:assets}});
+ return {...f,scene,unrelated,r,h};
+}
+test('mixed checkpoint independently verifies both authored guard kinds',()=>{
+ const f=mixedGuardFixture();assert.equal(f.g.allGuardCleanupVerified?.(),false);f.g.dispose();
+ assert.equal(f.g.guardCleanupVerified(),true);assert.equal(f.g.humanGuardCleanupVerified(),true);assert.equal(f.g.allGuardCleanupVerified?.(),true);
+ assert.deepEqual(f.scene.meshes,[f.unrelated]);
+});
+test('mixed checkpoint cannot certify a retained robot even if human cleanup succeeds',()=>{
+ const f=mixedGuardFixture({retain:'robot'});f.g.dispose();
+ assert.equal(f.g.guardCleanupVerified(),false);assert.equal(f.g.humanGuardCleanupVerified(),true);assert.equal(f.g.allGuardCleanupVerified?.(),false);
+});
+test('mixed checkpoint cannot certify a retained human even if robot cleanup succeeds',()=>{
+ const f=mixedGuardFixture({retain:'human'});f.g.dispose();
+ assert.equal(f.g.guardCleanupVerified(),true);assert.equal(f.g.humanGuardCleanupVerified(),false);assert.equal(f.g.allGuardCleanupVerified?.(),false);
+});
+test('combined guard proof rejects unknown guard kinds and mismatched controllers',()=>{
+ for(const opts of [{kind:'unknown'},{wrongRobot:true},{kind:'robot'}]){
+  const f=mixedGuardFixture(opts);f.g.dispose();assert.equal(f.g.allGuardCleanupVerified?.(),false);
+ }
+});
+test('combined guard proof covers robot-only, human-only and empty checkpoints',()=>{
+ for(const f of [guardResourceFixture(),humanGuardFixture(),guardResourceFixture({empty:true})]){
+  f.g.dispose();assert.equal(f.g.allGuardCleanupVerified?.(),true);
+ }
 });
