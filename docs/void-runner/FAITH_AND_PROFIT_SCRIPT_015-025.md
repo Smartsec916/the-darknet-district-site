@@ -400,7 +400,7 @@ Greywater Forwarding booked the lost ships of both faiths. Crosspoint Station ke
 
 **1. Fly to Crosspoint Station: board your ship at the Skyport, select Crosspoint Station on the V1 Map, warp and dock.**
 
-**2. Speak with Dace Morrow, the exchange registrar, on the station concourse.**
+**2. Speak with Dace Morrow, the exchange registrar, in Crosspoint Commons, the hall at the far end of the station.**
 - **Dace Morrow:** Records are public. That's the whole point of this station. Both faiths agreed to it because neither trusts the other's paperwork.
 - **Dace Morrow:** Greywater Forwarding. Registered here fourteen months ago. One desk on the commercial ring, rent paid a year ahead. I have never seen anyone sit at it.
 - **Dace Morrow:** They file a great deal for a house with no staff. Use the records terminal. Pull their delivery stamps and put them beside what you already know. I'm not permitted to tell you what you'll find. I'm permitted to watch you find it.
@@ -443,7 +443,7 @@ Evidence saved: **Crosspoint record — GW-0419 (Lattice Wren, hold two)** (sour
 | inspection | Not inspected: cleared in advance |
 | state | falsified |
 
-**5. Speak with Captain Ilse Brandt, an independent freight operator, on the concourse.**
+**5. Speak with Captain Ilse Brandt, an independent freight operator, in Crosspoint Commons.**
 - **Captain Ilse Brandt:** Greywater offered me the Aldersgate's run before the Aldersgate took it. Double rate, paid up front, clearance already in hand. I said no.
 - **Captain Ilse Brandt:** Nobody pays double up front for grain. And nobody has clearance before the cargo's on the scale. I've flown this system nineteen years. That clearance came from outside it.
 - **Captain Ilse Brandt:** The reference on it started TL. That's a Tessaly lane number. Tessaly has no business clearing a hull that never leaves Stale.
@@ -455,7 +455,7 @@ Evidence given: **Statement — Captain Ilse Brandt**
 > "Greywater offered me the Aldersgate's run before the Aldersgate took it. Double rate, paid up front, clearance already in hand. I said no."
 > "The reference on it started TL. That's a Tessaly lane number. Tessaly has no business clearing a hull that never leaves Stale."
 
-**6. Speak with Tamsin Rhee, a provisions merchant, on the concourse.**
+**6. Speak with Tamsin Rhee, a provisions merchant, in Crosspoint Commons.**
 - **Tamsin Rhee:** Greywater? They don't buy from me. They buy from everyone I buy from. Grain, dressings, filters. Whole lots, before they reach the floor.
 - **Tamsin Rhee:** Then it sits in bond. Bay fourteen has been sealed for two months. I walk past it every morning and pay a little more for what's left outside it.
 - **Tamsin Rhee:** I'm a shopkeeper. I notice prices. Somebody around here is getting rich on empty shelves, and it isn't me.
@@ -477,7 +477,7 @@ Giver: Syn-7. Investigation · The Stale markets. Reward: 1,000 credits. In the 
 Grain has leapt in price at High Quay and medicine at Haven's Reach, while a sealed bay at Crosspoint is full of both. Find out who made the shortage, and who is being paid for it.
 
 **Opening message** on the device, header `SYN-7 // HIGH QUAY RECEIVING`:
-> Grain at the Skyport desk has risen by more than half in a week. Wynn Adaro at High Quay Administration feeds the arrivals from the Nexus on a fixed budget. Speak with her, then find out where the grain has gone. 1,000 credits.
+> Grain at the Skyport desk has risen by more than half in a week. Wynn Adaro at High Quay Administration feeds the arrivals from the Nexus on a fixed budget. Speak with the registrar, then find out where the grain has gone. 1,000 credits.
 
 **1. Speak with Wynn Adaro, the resettlement registrar, at High Quay Administration.**
 - **Wynn Adaro:** I register arrivals from the Nexus and I feed them until they have work. The ration budget was set in the spring. Grain has gone up by more than half since.
@@ -834,7 +834,7 @@ The flight recorder, the Crosspoint records, the trace from Tessaly and the rece
 
 Giver: Syn-7. Chapter end · The Stale System. Reward: 1,500 credits. In the code as `m025-beyond-neutrality` (`void-runner/faith-missions.js`).
 
-Crosspoint has ruled on the bond. Some of this is finished and most of it is not. Syn-7 has one more thing from the receiver's memory, which he did not tell you before.
+Crosspoint has ruled on the bond. Some of this is finished and most of it is not. Syn-7 has one more thing from the receiver's memory, held back until now.
 
 **Opening message** on the device, header `SYN-7 // HIGH QUAY RECEIVING`:
 > Crosspoint has ruled on the bond. Come to the freight terminal. There is also something in the receiver's memory that I did not tell you.
@@ -879,7 +879,7 @@ Evidence saved: **What became of the evidence** (source: Syn-7)
 **3. Speak with Edda Marsh at Haven's Reach.**
 - **Edda Marsh:** Bay fourteen's open. We had antibiotics on the exchange this morning at something like a sane price. The girl two doors from Jonah will keep her hand.
 - **Edda Marsh:** I've written to a man in Garro. Marcus Vale, at Holdfast. He runs supply there and he's no fool about paperwork. If you ever carry freight that way, give him my name. He'll deal straight with you.
-- **Edda Marsh:** And tell your Syn-7 the seed he sent arrived. He'll know what it means. It means I'm in his debt, and I don't care for it, and I'll pay it.
+- **Edda Marsh:** And tell your Syn-7 the seed arrived. That will be understood. It means I'm in debt to a Communion warehouse, and I don't care for it, and I'll pay it.
 
 **4. Return to Syn-7 at the High Quay freight terminal.**
 - **Syn-7:** For my part: Dr. Elara Voss, at the Vigil in Cantor. She coordinates research logistics, and she will want to hear from the pilot who found the Wren. I have told her to expect you, some day.
