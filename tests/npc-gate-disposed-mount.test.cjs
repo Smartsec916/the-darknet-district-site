@@ -2,7 +2,7 @@
 const test=require('node:test'),assert=require('node:assert/strict');
 const source=require('node:fs').readFileSync(require.resolve('../void-runner/ncz-gates.js'),'utf8');
 
-function fixture(source,{withHologram=true,cleanupFault='',duringCleanup=()=>{},quarter='oldtown',trackedNode=null,holoOutcome=undefined,staticScene=null,staticNodes=null,staticLights=null,staticOwn=null}={}){
+function fixture(source,{withHologram=true,cleanupFault='',duringCleanup=()=>{},quarter='oldtown',trackedNode=null,holoOutcome=undefined,staticScene=null,staticNodes=null,staticLights=null,staticOwn=null,staticGuards=[]}={}){
  const a=source.indexOf(' function mountedActorPosition(p){'),b=source.indexOf(' function build({',a),i=source.indexOf('// ---- the doors\' controller ----'),j=source.indexOf('\n }\n root.VoidGates',i);
  assert.ok(a>=0&&b>a&&i>=0&&j>i);
  const node={position:{x:1,z:2},isEnabled:()=>true};
@@ -11,7 +11,7 @@ function fixture(source,{withHologram=true,cleanupFault='',duringCleanup=()=>{},
  const scanners=new Map([['lane',{on:false}]]);let reads=0,cleanups=0,holoCleanups=0,holoTicks=0;
  const holo=withHologram?{dispose(){holoCleanups++;duringCleanup();if(cleanupFault==='hologram')throw Error('hologram cleanup');},tick(){holoTicks++;}}:null;
  if(holo&&holoOutcome!==undefined)holo.cleanupSucceeded=()=>holoOutcome;
- const deps={holo,scene:staticScene||{},root:{},doorEnv:{solidOf:()=>{reads++;return solid;},traffic:()=>{reads++;return {walker:null,riding:false};},closed:()=>{reads++;return !solid.open;},doorOpened:()=>{}},initialSecured:true,doorList:[door],actorPeople:()=>{reads++;return people;},scanners,statusLights:[],quarter,Q:{valid:()=>true,laneAt:()=>({key:'lane'}),gatesOf:()=>[]},guards:[],lights:staticLights||[{dispose(){cleanups++;if(cleanupFault==='light')throw Error('light cleanup');}},{dispose(){if(cleanupFault)cleanups++;}}],nodes:staticNodes||[...(cleanupFault==='node'?[{dispose(){throw Error('node cleanup');}}]:[]),...(trackedNode?[trackedNode]:[])],own:staticOwn||(cleanupFault?[{dispose(){cleanups++;}}]:[])};
+ const deps={holo,scene:staticScene||{},root:{},doorEnv:{solidOf:()=>{reads++;return solid;},traffic:()=>{reads++;return {walker:null,riding:false};},closed:()=>{reads++;return !solid.open;},doorOpened:()=>{}},initialSecured:true,doorList:[door],actorPeople:()=>{reads++;return people;},scanners,statusLights:[],quarter,Q:{valid:()=>true,laneAt:()=>({key:'lane'}),gatesOf:()=>[]},guards:staticGuards,lights:staticLights||[{dispose(){cleanups++;if(cleanupFault==='light')throw Error('light cleanup');}},{dispose(){if(cleanupFault)cleanups++;}}],nodes:staticNodes||[...(cleanupFault==='node'?[{dispose(){throw Error('node cleanup');}}]:[]),...(trackedNode?[trackedNode]:[])],own:staticOwn||(cleanupFault?[{dispose(){cleanups++;}}]:[])};
  const g=new Function(...Object.keys(deps),'let disposed=false;\n'+source.slice(a,b)+'\n'+source.slice(i,j))(...Object.values(deps));
  return {g,node,door,scanners,reads:()=>reads,cleanups:()=>cleanups,holo,holoCleanups:()=>holoCleanups,holoTicks:()=>holoTicks};
 }
@@ -179,4 +179,58 @@ test('static gate evidence fails closed for an unregistered resource or unavaila
   const f=staticResourceFixture(opts);f.g.dispose();
   assert.equal(f.g.cleanupSucceeded(),true);assert.equal(f.g.staticCleanupVerified(),false);
  }
+});
+
+test('static gate evidence checks original and replacement scene registries',()=>{
+ let f;f=staticResourceFixture({duringCleanup:()=>{f.scene.meshes=[];}});
+ const original=f.scene.meshes;
+ f.g.dispose();assert.equal(f.g.cleanupSucceeded(),true);assert.equal(f.g.staticCleanupVerified(),false);
+ original.splice(original.indexOf(f.child),1);assert.equal(f.g.staticCleanupVerified(),true);
+ f.scene.meshes.push(f.child);assert.equal(f.g.staticCleanupVerified(),false);
+});
+
+function guardResourceFixture({retain='',deny='',missing='',unmounted=false,human=false,unregistered=false,replaceRegistry=false,throwEvidence=false,empty=false}={}){
+ const scene={meshes:[],transformNodes:[],lights:[],materials:[],textures:[]};
+ const child={name:'guard'},unrelated={name:'guard'},node={name:'guard',getDescendants:()=>[child]};
+ scene.meshes.push(child,unrelated);scene.transformNodes.push(node);
+ if(unregistered)scene.meshes.shift();
+ const remove=(key,item)=>{const i=scene[key].indexOf(item);if(i>=0)scene[key].splice(i,1);};
+ let done=false,original=scene.meshes,g;
+ const robot={root:node,dispose(){done=true;if(retain!=='root')remove('transformNodes',node);if(retain!=='child')remove('meshes',child);}};
+ for(const key of ['assetSubscriptionCleanupVerified','observerCleanupVerified','instanceCleanupVerified']){
+  if(missing===key)continue;
+  robot[key]=()=>{if(throwEvidence&&key==='observerCleanupVerified')throw Error('query');return done&&deny!==key;};
+ }
+ const guards=empty?[]:[unmounted?{node:null}:human?{node}:{node,robot}];
+ const f=fixture(source,{staticScene:scene,staticNodes:[],staticLights:[],staticOwn:[],staticGuards:guards,duringCleanup:()=>{
+  if(replaceRegistry)scene.meshes=[];
+ }});
+ return {...f,scene,child,node,unrelated,robot,original};
+}
+test('robot guard cleanup requires exact shell removal and all controller evidence',()=>{
+ const f=guardResourceFixture();assert.equal(f.g.guardCleanupVerified?.(),false);
+ f.g.dispose();assert.equal(f.g.cleanupSucceeded(),true);assert.equal(f.g.guardCleanupVerified?.(),true);
+ assert.deepEqual(f.scene.meshes,[f.unrelated]);assert.equal(f.scene.transformNodes.length,0);
+ f.scene.transformNodes.push(f.node);assert.equal(f.g.guardCleanupVerified?.(),false);
+});
+test('robot guard verification rejects retained primitive shell roots and children',()=>{
+ for(const retain of ['root','child']){const f=guardResourceFixture({retain});f.g.dispose();assert.equal(f.g.cleanupSucceeded(),true);assert.equal(f.g.guardCleanupVerified?.(),false);}
+});
+test('robot guard verification rejects missing, false or throwing controller evidence',()=>{
+ for(const key of ['assetSubscriptionCleanupVerified','observerCleanupVerified','instanceCleanupVerified']){
+  for(const options of [{missing:key},{deny:key}]){const f=guardResourceFixture(options);f.g.dispose();assert.equal(f.g.guardCleanupVerified?.(),false);}
+ }
+ const f=guardResourceFixture({throwEvidence:true});f.g.dispose();assert.equal(f.g.guardCleanupVerified?.(),false);
+});
+test('unmounted, human or unregistered guards cannot certify robot cleanup',()=>{
+ for(const options of [{unmounted:true},{human:true},{unregistered:true}]){
+  const f=guardResourceFixture(options);f.g.dispose();assert.equal(f.g.guardCleanupVerified?.(),false);
+ }
+ const f=guardResourceFixture({empty:true});f.g.dispose();assert.equal(f.g.guardCleanupVerified?.(),true);
+});
+test('robot guard evidence cannot be hidden by replacing the scene registry',()=>{
+ const f=guardResourceFixture({replaceRegistry:true});f.g.dispose();
+ assert.equal(f.g.guardCleanupVerified?.(),false);
+ f.original.splice(f.original.indexOf(f.child),1);assert.equal(f.g.guardCleanupVerified?.(),true);
+ f.scene.meshes.push(f.child);assert.equal(f.g.guardCleanupVerified?.(),false);
 });
