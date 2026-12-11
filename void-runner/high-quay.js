@@ -3,6 +3,7 @@
  'use strict';
  const node=typeof module!=='undefined'&&module.exports;
  const city='high-quay-city',security='high-quay-rail-security',station='high-quay-station';
+ const quarter=node?require('./high-quay-districts.js'):root.VoidHighQuayDistricts;   // the Communion quarter's places and people
  const blocks=[];
  for(let row=-3;row<3;row++)for(let col=-3;col<3;col++){
   const x=col*56+28,z=row*56+28,seed=(row+3)*6+col+3;
@@ -27,6 +28,7 @@
   ['astrid-wren','Astrid Wren','Portfolio director','npc-executive','orig',-112,7,'Our first office overlooked these docks. Now I have to come down here to see what we actually ship.'],
   ['lucan-grey','Lucan Grey','Account manager','npc-office-m','orig',57,54,'I take clients to Steam Ledger. Lunch is the only thing here that runs on time.']
  ].map(([id,name,role,model,variant,x,z,line],i)=>({id,name,role,model,variant,x,z,line,...(i<3?{residence:{door:addresses[i].id,slot:0,streetAccess:{mode:'public'},apartmentAccess:{mode:'locked'}}}:{})}));
+ residents.push(...quarter.people);
  const homes=Object.fromEntries(residents.filter(p=>p.residence).map(p=>[p.id,p]));
  const wall=(id,x,z,w,d)=>({id,position:[x,2,z],size:[w,4,d]});
  // Gatehouses on the city's edge: east (freight customs), south (the rail station) and north (the Skyport, high-quay-port.js).
@@ -69,11 +71,12 @@
     {...rail.highReturn,id:'depart-for-solar',label:'BOARD TO SOLAR PANEL AREA',position:[0,1.68,-12]}];
   if(town){
    for(const v of businesses)interactions.push({id:v.id,action:'catalog-vendor',vendor:v.id,label:(v.kind==='food'?'ORDER AT ':'SHOP AT ')+v.name.toUpperCase(),position:[v.x,1.65,v.z-3.3],range:2});
+   interactions.push(...quarter.interactions());
    for(const p of residents)interactions.push({id:p.id,action:'hq-resident',character:p.id,label:'TALK TO '+p.name.toUpperCase(),position:[p.x,1.65,p.z-1],range:2.5});
   }
   return {id,planet:id,kind:'planet',location:'low-quay',name:town?'High Quay':'High Quay Rail Customs',bounds:town?[182,182]:[4,14],
    spawn:town?[0,1.68,-161]:[0,1.68,-9],yaw:0,interactions,signs:[],
-   solids:[...(town?[...businesses.map(v=>wall(v.id+'-counter',v.x,v.z-1.6,4,1.2)),...residents.map(p=>wall(p.id,p.x,p.z,.5,.5))]:[]),...wings,...guardSolids(id,h),...(town?blocks.map(b=>wall('high-quay-block-'+b.seed,b.x,b.z,b.w,b.d)):[wall('scanner-left',-3.32,0,1.5,4.8),wall('scanner-right',3.32,0,1.5,4.8)])]};
+   solids:[...(town?[...businesses.map(v=>wall(v.id+'-counter',v.x,v.z-1.6,4,1.2)),...residents.map(p=>wall(p.id,p.x,p.z,.5,.5)),...quarter.solids()]:[]),...wings,...guardSolids(id,h),...(town?blocks.map(b=>wall('high-quay-block-'+b.seed,b.x,b.z,b.w,b.d)):[wall('scanner-left',-3.32,0,1.5,4.8),wall('scanner-right',3.32,0,1.5,4.8)])]};
  }
  function art(id,h,{B,scene,world,box,sign,portal,shaped,lamp,practical,material,steel,concrete,glass,dark,asphalt,amber,materials}){
   const guards=[];
@@ -130,6 +133,7 @@
     practical(x,2.7,z-1.8);
    }
    for(const d of addresses)sign(d.name.toUpperCase(),d.x,3.1,d.z-.38,3.7,.49);
+   quarter.art({B,scene,world,box,sign,practical,material,steel,concrete,glass,dark,amber});
    const containers=new Map();
    for(const p of residents){
     if(!containers.has(p.model))containers.set(p.model,root.VoidAssets.loadContainer({src:root.VoidMadeNPCs.fileOf(p.model)},scene,undefined,'hq-'+p.model));

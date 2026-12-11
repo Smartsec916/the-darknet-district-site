@@ -346,7 +346,8 @@ The owner's brief continues the main story after Mission 014 (Missions 015 to 02
 - **Backend dependency:** cloud saves parked at `high-quay` need the Render backend deployed with this change.
 - **Resources:** no Meshy credit (no new generations); ElevenLabs is authorised for this chapter's lines; Blender is connected through the Higgsfield bridge (no paid Higgsfield generation without asking).
 - **Spelling:** the owner's spelling is **Garro**. Older docs say "Garrow"; ids `space-garrow` and `garrow-harvest` stay as they are.
-- **Next:** Phase 2 (High Quay expansion and faction people), then Phase 3 (Missions 015 to 018). Tell the owner when Phase 3 starts and show him the lines before recording voices.
+- **Phase 2 done (first pass):** five Communion-quarter places and ten residents in High Quay (`void-runner/high-quay-districts.js`). Build `2026-12-11-high-quay-quarter`. Their lines are PROPOSED text, listed in `docs/void-runner/FAITH_AND_PROFIT_LORE.md`; no voices recorded.
+- **Next:** Phase 3 (Missions 015 to 018). Tell the owner when Phase 3 starts and show him the lines before recording voices.
 
 ### 10 Dec 2026: DEV TOOLS "TEST & JUMP TO" AUDITED; THE TEST TRUCK NO LONGER PARKS ON THE JUMP POINT (not merged: the owner has not said deploy)
 

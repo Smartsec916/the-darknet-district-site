@@ -87,8 +87,13 @@ Known limits, carried forward:
 - A robot fix made on the way: customs robots whose model was still loading when the player left could land in the next scene and stop the picture. The Skyport and the High Quay city now retire their robots on leaving. `quay-freight-art.js` (rail customs posts) has the same pattern and was not changed.
 - Restrictions added or removed in this phase: none. `high-quay` was added to Rook's freight destinations rather than excluded.
 
-### Phase 2: High Quay expansion and faction people — TODO
-Sanctuary, cybernetics clinic, industrial greenhouse, administrative offices, residential district with Nexus survivors; Communion look for the city's people.
+### Phase 2: High Quay expansion and faction people — DONE, first pass (build `2026-12-11-high-quay-quarter`, not merged)
+- [x] Five places on the city's streets (`void-runner/high-quay-districts.js`): Communion Sanctuary, Cybernetics Clinic, High Quay Administration, Industrial Greenhouse 02, Nexus Arrivals Housing (west and east). Each has a readable notice.
+- [x] Ten new residents at those places, using models already in the game. They are ordinary High Quay residents in code (`VoidHighQuay.residents`), so missions can use them as contacts.
+- [x] Lines and notices are listed for the owner in [FAITH_AND_PROFIT_LORE.md](../void-runner/FAITH_AND_PROFIT_LORE.md). Text only: no voices recorded.
+- [ ] Later, not blocking: walk-in interiors and Blender-built detail for these places; Communion look for the city's passers-by; clinic stock (Phase 5).
+
+Checked in the browser (Chromium, Medium): all five places draw, all ten people load, notices and conversations open. Restrictions added or removed: none.
 
 ### Phase 3: Missions 015 to 018 and their mechanics — TODO
 New tree `faith-and-profit`. General cargo step, bigger evidence store, Evidence app, ship scan, wreck and flight-recorder recovery, salvage hold and sale. Tests that pin "001 to 014" are updated in the same change.
