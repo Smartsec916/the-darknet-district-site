@@ -84,7 +84,7 @@
     if(!solids.length||new Set(solids.map(s=>s.id)).size!==solids.length)throw new Error('Invalid destination solids');
     rec.gateAttempted=true;
     const gate=buildGate({B:resources.B,scene:resources.scene,parent:resources.parent,quality:resources.quality,quarter:scope.to,
-     actorPeople:()=>rec.people,isolatedGuardModels:true,doorContext:{solids:()=>solids,traffic:()=>({walker:null,riding:false}),initialSecured:()=>true}});
+     actorPeople:()=>rec.people,isolatedGuardModels:true,guardModelProvider:resources.guardModelProvider,doorContext:{solids:()=>solids,traffic:()=>({walker:null,riding:false}),initialSecured:()=>true}});
     rec.gate=gate;
     if(!gate||typeof gate.dispose!=='function'||typeof gate.tick!=='function'||typeof gate.actorPosition!=='function'||gate.quarter!==scope.to||!allowed(scope))throw new Error('Invalid destination gate mount');
     const usable=node=>{try{return object(node)&&node!==scope.sourceIdentity&&node.getScene?.()===resources.scene&&node.isDisposed?.()!==true&&node.isEnabled?.()===true;}catch{return false;}};
@@ -378,8 +378,9 @@
 
  // Trusted isolated Babylon scene resources. No player scene exchange, global
  // asset-cache mutation or automatic NPC activation occurs in this adapter.
- function createIsolatedSceneFactory({B,engine,quality='medium',assets,looks,Q,groundY,authorizeActivation,confirmGateDisposed,confirmAssetDisposed,requireGateCleanup=false}={}){
+ function createIsolatedSceneFactory({B,engine,quality='medium',assets,looks,Q,groundY,authorizeActivation,confirmGateDisposed,confirmAssetDisposed,requireGateCleanup=false,privateGuardModels=false}={}){
   if(typeof B?.Scene!=='function'||typeof B?.TransformNode!=='function'||!engine)throw new TypeError('Missing isolated scene dependencies');
+  if(privateGuardModels&&(!requireGateCleanup||typeof assets?.createSceneModelProvider!=='function'))throw new TypeError('Private guards require strict gate cleanup and a scene model provider');
   const records=new WeakMap();
   function sceneDisposed(rec){
    try{return !!rec.scene&&rec.scene!==rec.scope.sourceScene&&rec.scene.isDisposed===true;}catch{return false;}
@@ -395,6 +396,15 @@
    if(rec.loading||rec.materializing||rec.positioning||rec.styling||rec.animating||rec.inspecting||rec.activating||rec.draining)return false;
    rec.closing=true;
    try{
+    // Gate disposal has already removed guard clones and subscriptions.
+    // Never destroy the scene under pending imports or surviving clones.
+    // Retry only through the exact quarantined factory record.
+    if(rec.guardProvider){
+     if(rec.guardDrainUncertain)return false;
+     try{if(rec.guardProvider.dispose()!==true)return false;}
+     catch{rec.guardDrainUncertain=true;return false;}
+     rec.guardProvider=null;
+    }
     // An authorized isolated actor must be disabled before cleanup can release it.
     if(rec.activationAttempted&&rec.actorNode?.isDisposed?.()!==true){
      rec.actorNode.setEnabled(false);
@@ -695,7 +705,14 @@
     if(rec.scene===scope.sourceScene||rec.scene.getEngine()!==engine||rec.scene.isDisposed!==false)throw new Error('Invalid isolated scene');
     const parent=new B.TransformNode('npc-destination-root',rec.scene);
     if(parent.getScene()!==rec.scene)throw new Error('Invalid isolated parent');
-    const resources=Object.freeze({B,scene:rec.scene,parent,quality,stageAsset:(src,id)=>stageAsset(rec,src,id),materializeActor:(actor,model)=>materializeActor(rec,actor,model),positionActor:node=>positionActor(rec,node),styleActor:node=>styleActor(rec,node),stagePose:(node,clip)=>stagePose(rec,node,clip),preparedActor:node=>preparedActor(rec,node),activateActor:node=>activateActor(rec,node),dispose:()=>dispose(rec)});
+    if(privateGuardModels){
+     try{
+      const provider=assets.createSceneModelProvider(rec.scene);
+      if(!provider||!['ownsScene','container','requestModel','onLoaded','instance','dispose'].every(k=>typeof provider[k]==='function')||provider.ownsScene(rec.scene)!==true||provider.ownsScene(scope.sourceScene)!==false)throw Error('Invalid private guard provider ownership');
+      rec.guardProvider=provider;
+     }catch(error){rec.assetUnconfirmed=true;throw error;}
+    }
+    const resources=Object.freeze({B,scene:rec.scene,parent,quality,...(rec.guardProvider?{guardModelProvider:rec.guardProvider}:{}),stageAsset:(src,id)=>stageAsset(rec,src,id),materializeActor:(actor,model)=>materializeActor(rec,actor,model),positionActor:node=>positionActor(rec,node),styleActor:node=>styleActor(rec,node),stagePose:(node,clip)=>stagePose(rec,node,clip),preparedActor:node=>preparedActor(rec,node),activateActor:node=>activateActor(rec,node),dispose:()=>dispose(rec)});
     rec.resources=resources;
     return resources;
    }catch(error){dispose(rec);throw error;}
@@ -724,7 +741,12 @@
   function confirmDisposed(context){
    try{
     const rec=context?.scope&&records.get(context.scope);
-    if(!rec||context.factoryStarted!==true||rec.closing||rec.loading||rec.materializing||rec.positioning||rec.styling||rec.animating||rec.inspecting||rec.activating||rec.draining||rec.poseGroup||rec.instance||rec.container||rec.verifying||
+    if(rec&&context.factoryStarted===true&&rec.closeRequested&&rec.guardProvider&&!rec.closing&&!rec.verifying&&!rec.capturingGate&&context.resources===rec.resources&&rec.gateEvidence&&context.gate===rec.gateEvidence.gate){
+     // A close can be deferred by private model imports. Recheck the exact
+     // gate and scope before polling the pool; historical failures stay sticky.
+     dispose(rec);
+    }
+    if(!rec||context.factoryStarted!==true||rec.guardProvider||rec.closing||rec.loading||rec.materializing||rec.positioning||rec.styling||rec.animating||rec.inspecting||rec.activating||rec.draining||rec.poseGroup||rec.instance||rec.container||rec.verifying||
        (context.resources&&context.resources!==rec.resources)||!sceneDisposed(rec))return false;
     // Check the original pre-disposal result, not current scene registries or
     // a replacement gate supplied during quarantine recovery.

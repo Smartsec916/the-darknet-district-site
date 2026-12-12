@@ -243,7 +243,7 @@ test('guarded gate disposal failure quarantines admission until trusted recovery
 });
 
 const {createIsolatedSceneFactory}=require('../void-runner/ncz-npc-destination.js');
-function isolatedSceneFixture({failParent=false,assets,looks,Q,groundY,route,authorizeActivation,confirmGateDisposed,confirmAssetDisposed,requireGateCleanup=false}={}){
+function isolatedSceneFixture({failParent=false,assets,looks,Q,groundY,route,authorizeActivation,confirmGateDisposed,confirmAssetDisposed,requireGateCleanup=false,privateGuardModels=false}={}){
  const engine={scenes:[]};let built=0,disposed=0,failDispose=false,last=null;
  class Scene{
   constructor(e,options){assert.equal(e,engine);assert.equal(options.virtual,true);built++;this.isDisposed=false;last=this;}
@@ -260,7 +260,7 @@ function isolatedSceneFixture({failParent=false,assets,looks,Q,groundY,route,aut
  const sourceScene={getEngine:()=>engine,isDisposed:false};
  engine.scenes.push(sourceScene);
  const scope={sourceScene,actor:'monk',...route};
- const factory=createIsolatedSceneFactory({B:{Scene,TransformNode},engine,quality:'low',assets,looks,Q,groundY,authorizeActivation,confirmGateDisposed,confirmAssetDisposed,requireGateCleanup});
+ const factory=createIsolatedSceneFactory({B:{Scene,TransformNode},engine,quality:'low',assets,looks,Q,groundY,authorizeActivation,confirmGateDisposed,confirmAssetDisposed,requireGateCleanup,privateGuardModels});
  return {factory,engine,sourceScene,scope,counts:()=>[built,disposed],last:()=>last,fail:v=>{failDispose=v;}};
 }
 test('isolated scene factory owns an exact virtual scene and leaves source scene untouched',()=>{
@@ -1613,4 +1613,52 @@ for(const fault of ['none','gate','scene','external'])test('trusted mount captur
   assert.equal(m.recoverQuarantine(),fault!=='gate');assert.equal(releases,fault==='gate'?0:1);
  }
  assert.equal(f.sourceScene.isDisposed,false);
+});
+
+test('opt-in private gate pool delays scene destruction and retries only for exact historical context',()=>{
+ let calls=0,ready=false,external=false,checks=0,pool,created;
+ const assets={createSceneModelProvider(scene){created=scene;pool={ownsScene:s=>s===scene,container(){},requestModel(){},onLoaded(){},instance(){},dispose(){calls++;assert.equal(scene.isDisposed,false);return ready;}};return pool;}};
+ const f=isolatedSceneFixture({assets,privateGuardModels:true,requireGateCleanup:true,confirmGateDisposed:()=>{checks++;return external;}});
+ const r=f.factory.makeScene(f.scope),e=completeGateEvidence(),g={cleanupSnapshot:()=>e};
+ const ctx={scope:f.scope,resources:r,gate:g,factoryStarted:true,gateAttempted:true,gateOK:true};
+ assert.equal(created,r.scene);assert.equal(r.guardModelProvider,pool);
+ assert.equal(r.dispose(),false);assert.equal(calls,0);assert.equal(r.scene.isDisposed,false);
+ assert.equal(f.factory.captureGateCleanup(ctx),true);assert.equal(r.dispose(),false);
+ assert.equal(calls,1);assert.equal(r.scene.isDisposed,false);assert.equal(checks,0);
+ assert.equal(f.factory.confirmDisposed({...ctx,gate:{}}),false);
+ assert.equal(f.factory.confirmDisposed({...ctx,resources:{}}),false);assert.equal(calls,1);
+ assert.equal(f.factory.confirmDisposed(ctx),false);assert.equal(calls,2);
+ ready=true;assert.equal(f.factory.confirmDisposed(ctx),false);assert.equal(calls,3);
+ assert.equal(r.scene.isDisposed,true);assert.equal(checks,1);
+ external=true;assert.equal(f.factory.confirmDisposed(ctx),true);assert.equal(calls,3);
+ assert.equal(f.sourceScene.isDisposed,false);assert.deepEqual(f.counts(),[1,1]);
+});
+test('failed historical gate evidence stays failed after successful private pool drain',()=>{
+ let ready=false,checks=0,calls=0;
+ const assets={createSceneModelProvider(scene){return {ownsScene:s=>s===scene,container(){},requestModel(){},onLoaded(){},instance(){},dispose(){calls++;return ready;}};}};
+ const f=isolatedSceneFixture({assets,privateGuardModels:true,requireGateCleanup:true,confirmGateDisposed:()=>{checks++;return true;}});
+ const r=f.factory.makeScene(f.scope),e=completeGateEvidence({humanGuards:false}),g={cleanupSnapshot:()=>e};
+ const ctx={scope:f.scope,resources:r,gate:g,factoryStarted:true,gateAttempted:true,gateOK:true};
+ assert.equal(f.factory.captureGateCleanup(ctx),false);assert.equal(r.dispose(),false);
+ ready=true;assert.equal(f.factory.confirmDisposed(ctx),false);assert.equal(r.scene.isDisposed,true);
+ g.cleanupSnapshot=()=>completeGateEvidence();assert.equal(f.factory.captureGateCleanup(ctx),false);
+ assert.equal(f.factory.confirmDisposed(ctx),false);assert.equal(checks,0);assert.equal(calls,2);
+});
+test('private guard provider is passed only to the isolated mount and never to source scene',()=>{
+ const f=fixture(),pool={};
+ f.override({scene:f.scene,parent:{getScene:()=>f.scene},guardModelProvider:pool,dispose(){return true;}});
+ const m=f.mount.open(f.scope);assert.ok(m);assert.equal(f.opts().guardModelProvider,pool);
+ assert.equal(f.opts().isolatedGuardModels,true);assert.equal(f.opts().scene,f.scene);assert.equal(m.close(),true);
+});
+test('private guard pool requires strict capture and rejects foreign ownership or uncertain disposal',()=>{
+ assert.throws(()=>isolatedSceneFixture({privateGuardModels:true,assets:{createSceneModelProvider(){}}}));
+ let disposed=0;
+ const foreign=isolatedSceneFixture({privateGuardModels:true,requireGateCleanup:true,assets:{createSceneModelProvider(){return {ownsScene:()=>true,container(){},requestModel(){},onLoaded(){},instance(){},dispose(){disposed++;return true;}};}}});
+ assert.throws(()=>foreign.factory.makeScene(foreign.scope));assert.equal(disposed,0);assert.equal(foreign.sourceScene.isDisposed,false);
+ let calls=0;
+ const f=isolatedSceneFixture({privateGuardModels:true,requireGateCleanup:true,assets:{createSceneModelProvider(scene){return {ownsScene:s=>s===scene,container(){},requestModel(){},onLoaded(){},instance(){},dispose(){calls++;throw Error('uncertain');}};}}});
+ const r=f.factory.makeScene(f.scope),g={cleanupSnapshot:()=>completeGateEvidence()},e=g.cleanupSnapshot();g.cleanupSnapshot=()=>e;
+ const ctx={scope:f.scope,resources:r,gate:g,factoryStarted:true,gateAttempted:true,gateOK:true};
+ assert.equal(f.factory.captureGateCleanup(ctx),true);assert.equal(r.dispose(),false);assert.equal(f.factory.confirmDisposed(ctx),false);
+ assert.equal(calls,1);assert.equal(r.scene.isDisposed,false);assert.equal(f.sourceScene.isDisposed,false);
 });
