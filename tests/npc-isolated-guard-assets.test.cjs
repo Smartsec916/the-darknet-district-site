@@ -1,6 +1,6 @@
 const test=require('node:test'),assert=require('node:assert/strict');
 const A=require('../void-runner/asset-pipeline.js');
-const scene=()=>({isDisposed:false,meshes:[],transformNodes:[],animationGroups:[],skeletons:[],morphTargetManagers:[]});
+const scene=()=>({isDisposed:false,meshes:[],transformNodes:[],animationGroups:[],skeletons:[],morphTargetManagers:[],textures:[],addTexture(t){this.textures.push(t);}});
 const def={src:'assets/models/crowd/guard.glb',scale:1,yaw:0};
 const deferred=()=>{let resolve,reject;const promise=new Promise((r,j)=>{resolve=r;reject=j;});return {promise,resolve,reject};};
 const model=(s)=>({scene:s,disposed:0,dispose(){this.disposed++;}});
@@ -67,7 +67,10 @@ test('private clone uses existing animation and morph evidence; live or foreign 
  globalThis.BABYLON={TransformNode:Node};
  try{
   const s=scene(),c=model(s),p=A.createSceneModelProvider(s,{load:async()=>c});
-  let group,skeleton;
+  let group,skeleton,textureDisposals=0;
+  const texture={getScene:()=>s,dispose(){textureDisposals++;s.textures.splice(s.textures.indexOf(this),1);}};
+  c.textures=[texture];
+  c.dispose=function(){this.disposed++;texture.dispose();};
   c.instantiateModelsToScene=()=>{
    group={name:'idle',stop(){},dispose(){s.animationGroups.splice(s.animationGroups.indexOf(this),1);}};
    skeleton={dispose(){s.skeletons.splice(s.skeletons.indexOf(this),1);}};
@@ -78,10 +81,14 @@ test('private clone uses existing animation and morph evidence; live or foreign 
   assert.equal(p.instance('guard',new Node('foreign',scene())),null);
   const parent=new Node('parent',s),node=p.instance('guard',parent);
   assert.equal(node.getScene(),s);assert.equal(node.parent,parent);assert.equal(node.metadata.animationGroups[0],group);
+  assert.deepEqual(s.textures,[texture]);
+  const sibling=p.instance('guard',parent);
+  assert.ok(sibling);assert.deepEqual(s.textures,[texture]);
+  sibling.dispose(false,false);assert.equal(textureDisposals,0);
   assert.equal(p.dispose(),false);assert.equal(c.disposed,0);
   node.dispose(false,false);assert.equal(p.instanceAnimationCleanupVerified(node),true);assert.equal(p.instanceMorphCleanupVerified(node),true);
   assert.equal(s.animationGroups.length,0);assert.equal(s.skeletons.length,0);
-  assert.equal(p.dispose(),true);assert.equal(c.disposed,1);
+  assert.equal(p.dispose(),true);assert.equal(c.disposed,1);assert.equal(textureDisposals,1);assert.deepEqual(s.textures,[]);
  }finally{if(previous===undefined)delete globalThis.BABYLON;else globalThis.BABYLON=previous;}
 });
 
@@ -103,4 +110,28 @@ test('a failed private drain cannot be retried by a later scene disposal callbac
  assert.equal(p.dispose(),false);assert.equal(releases,1);
  assert.equal(c.dispose(),false);assert.equal(releases,1);
  assert.equal(p.dispose(),false);assert.equal(p.failed.has('guard'),true);
+});
+
+test('private registration rejects foreign and multiply claimed textures before clone or disposal',async()=>{
+ const s=scene(),other=scene(),parent={getScene:()=>s,isDisposed:()=>false};
+ const valid={getScene:()=>s,dispose(){}},foreign={getScene:()=>other,dispose(){}};
+ const c=model(s);c.textures=[valid,foreign];c.instantiateModelsToScene=()=>{throw Error('unexpected clone');};
+ const p=A.createSceneModelProvider(s,{load:async()=>c});
+ assert.equal(await p.requestModel('guard',def),true);
+ assert.equal(p.instance('guard',parent),null);assert.deepEqual(s.textures,[]);
+ assert.equal(p.failed.has('guard'),true);assert.equal(p.instance('guard',parent),null);assert.equal(p.dispose(),false);assert.equal(c.disposed,0);
+ const a=model(s),b=model(s);a.textures=b.textures=[valid];
+ const q=A.createSceneModelProvider(s,{load:async(spec,target,task,id)=>id==='a'?a:b});
+ assert.equal(await q.requestModel('a',def),true);assert.equal(await q.requestModel('b',def),true);
+ assert.equal(q.instance('a',parent),null);assert.deepEqual(s.textures,[]);assert.equal(q.failed.has('a'),true);
+ assert.equal(q.instance('b',parent),null);assert.equal(q.dispose(),false);assert.equal(a.disposed+b.disposed,0);
+});
+test('unconfirmed private texture registration prevents model mount and drain',async()=>{
+ const s=scene(),c=model(s),parent={getScene:()=>s,isDisposed:()=>false};
+ c.textures=[{getScene:()=>s,dispose(){}}];s.addTexture=()=>{};
+ let clones=0;c.instantiateModelsToScene=()=>{clones++;};
+ const p=A.createSceneModelProvider(s,{load:async()=>c});
+ assert.equal(await p.requestModel('guard',def),true);
+ assert.equal(p.instance('guard',parent),null);assert.equal(clones,0);
+ assert.equal(p.failed.has('guard'),true);assert.equal(p.dispose(),false);assert.equal(c.disposed,0);
 });

@@ -438,6 +438,7 @@ const channel=process.env.BROWSER_CHANNEL||'msedge',result={resources:[],vr:[],t
        caseChecks.humanCloneSkeletonsReleased=humanSkins.length>0&&humanSkins.every(s=>!humanResources.scene.skeletons.includes(s));
        caseChecks.humanBaseTexturesRetained=humanMaps.length>0&&humanMaps.every(t=>humanResources.scene.textures.includes(t));
       }
+      if(authored)console.log('NPC AUTHORED HUMAN GATE HISTORY',JSON.stringify({history,baseTextureCount:humanMaps.length,retained:humanMaps.filter(t=>humanResources.scene.textures.includes(t)).length}));
       return humanFactory.captureGateCleanup(context);
      },confirmDisposed:humanFactory.confirmDisposed});
     humanHandle=humanMount.open(humanScope);
@@ -466,7 +467,10 @@ const channel=process.env.BROWSER_CHANNEL||'msedge',result={resources:[],vr:[],t
       const skins=skinsOf(node);
       return skins.length>0&&skins.every(s=>humanResources.scene.skeletons.includes(s)&&!sourceSkins.includes(s));
      })&&humanOwners.every(({node},i)=>humanOwners.slice(i+1).every(other=>skinsOf(node).every(s=>!skinsOf(other.node).includes(s))));
-     caseChecks.humanTexturedMaterials=humanMaps.length>0&&humanMaps.every(t=>t.getScene()===humanResources.scene&&humanResources.scene.textures.includes(t));
+     const sceneTextures=humanResources.scene.textures;
+     const containerTextures=new Set(humanIds.flatMap(id=>humanPool.container(id)?.textures||[]));
+     console.log('NPC AUTHORED HUMAN TEXTURE OWNERSHIP',JSON.stringify({maps:humanMaps.length,containerTextures:containerTextures.size,registered:humanMaps.filter(t=>sceneTextures.includes(t)).length,sceneOwned:humanMaps.filter(t=>t.getScene()===humanResources.scene).length,containerOwned:humanMaps.filter(t=>containerTextures.has(t)).length,missing:humanMaps.filter(t=>!sceneTextures.includes(t)).map(t=>({name:t.name,sceneOwned:t.getScene()===humanResources.scene,containerOwned:containerTextures.has(t)}))}));
+     caseChecks.humanTexturedMaterials=humanMaps.length>0&&humanMaps.every(t=>t.getScene()===humanResources.scene&&sceneTextures.includes(t));
     }
     caseChecks.humanNoAdmission=humanHandle.close()===false&&humanReleases===0&&humanMount.open(humanScope)===null;
     caseChecks.humanSceneDrained=humanResources.scene.isDisposed===true&&humanMaterials.every(m=>!humanResources.scene.materials.includes(m));

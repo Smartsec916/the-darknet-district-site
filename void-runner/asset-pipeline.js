@@ -297,7 +297,7 @@
           c=await load(spec,scene,undefined,id);
           if(!c||c.scene!==scene||typeof c.dispose!=='function'||[...ready.values()].some(item=>item.container===c))
             return failure(id,'Unconfirmed private model ownership');
-          ready.set(id,{container:c,def:spec});
+          ready.set(id,{container:c,def:spec,registeredTextures:new Set(),textureRegistry:null,textureRegistrationFailed:false});
           if(closing||!live())return false;
           for(const listener of [...listeners])if(!closing&&live()&&listeners.has(listener))try{listener(id,true);}catch(e){}
           return !closing&&live();
@@ -310,11 +310,42 @@
       if(!closing&&live()&&typeof listener==='function')listeners.add(listener);
       const off=()=>listeners.delete(listener);off.isSubscribed=()=>listeners.has(listener);return off;
     }
+    // Babylon 8.26 registers shared materials when instantiating a detached
+    // container, but not their texture wrappers. Register only the exact
+    // private container textures before mounting; never add source nodes.
+    function registerPrivateTextures(item){
+      const textures=item.container.textures??[];
+      if(!Array.isArray(textures))throw Error('Unconfirmed private texture list');
+      if(!textures.length)return;
+      const registry=scene.textures;
+      if(!Array.isArray(registry)||typeof scene.addTexture!=='function'||
+        (item.textureRegistry&&item.textureRegistry!==registry))throw Error('Unconfirmed private texture registry');
+      const exact=new Set(textures);
+      for(const texture of exact){
+        if(!texture||texture.getScene?.()!==scene||typeof texture.dispose!=='function')
+          throw Error('Unconfirmed private texture ownership');
+        for(const other of ready.values())if(other!==item&&other.container.textures?.includes(texture)){
+          other.textureRegistrationFailed=true;
+          throw Error('Private texture claimed by another container');
+        }
+      }
+      item.textureRegistry=registry;
+      for(const texture of exact){
+        item.registeredTextures.add(texture);
+        if(!registry.includes(texture))scene.addTexture(texture);
+        if(scene.textures!==registry||registry.filter(t=>t===texture).length!==1)
+          throw Error('Unconfirmed private texture registration');
+      }
+    }
     function instance(id,parent){
       if(closing||creating||!live()||parent?.getScene?.()!==scene||parent.isDisposed?.()!==false)return null;
       const item=ready.get(id);if(!item||item.container.scene!==scene)return null;
+      if(item.textureRegistrationFailed)return null;
       creating=true;
       try{
+        try{registerPrivateTextures(item);}catch(error){
+          item.textureRegistrationFailed=true;failure(id,error);return null;
+        }
         const node=instantiateOwned(item,id,parent);
         if(!node||node.getScene?.()!==scene){uncertain=true;return null;}
         instances.add(node);
@@ -333,7 +364,7 @@
         for(const node of instances)if(node.isDisposed?.()!==true||
           !instanceAnimationCleanupVerified(node)||!instanceMorphCleanupVerified(node))return false;
         for(const [id,item] of ready){
-          if(disposeFailed.has(item.container))continue;
+          if(disposeFailed.has(item.container)||item.textureRegistrationFailed)continue;
           try{
             const c=item.container;
             if(c.scene!==scene)throw Error('Unconfirmed private container ownership');
@@ -351,6 +382,9 @@
             };
             c.dispose=once;
             if(c.dispose!==once||once()===false)throw Error('Unconfirmed private container disposal');
+            if(item.textureRegistry&&(scene.textures!==item.textureRegistry||
+              [...item.registeredTextures].some(t=>item.textureRegistry.includes(t))))
+              throw Error('Private container retained registered textures');
             ready.delete(id);
           }catch(e){disposeFailed.add(item.container);failure(id,e);}
         }
