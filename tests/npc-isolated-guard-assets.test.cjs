@@ -84,3 +84,23 @@ test('private clone uses existing animation and morph evidence; live or foreign 
   assert.equal(p.dispose(),true);assert.equal(c.disposed,1);
  }finally{if(previous===undefined)delete globalThis.BABYLON;else globalThis.BABYLON=previous;}
 });
+
+test('a private drained container tolerates the older Babylon scene disposal callback without releasing again',async()=>{
+ const s=scene(),c=model(s),p=A.createSceneModelProvider(s,{load:async()=>c});
+ // Babylon's detached AssetContainer registers a scene callback that
+ // dynamically invokes its dispose method, even after explicit drain.
+ const sceneDispose=()=>c.dispose();
+ assert.equal(await p.requestModel('guard',def),true);
+ assert.equal(p.dispose(),true);assert.equal(c.disposed,1);
+ sceneDispose();sceneDispose();
+ assert.equal(c.disposed,1);assert.equal(p.dispose(),true);
+});
+test('a failed private drain cannot be retried by a later scene disposal callback',async()=>{
+ const s=scene(),c=model(s);let releases=0;
+ c.dispose=()=>{releases++;throw Error('partial disposal');};
+ const p=A.createSceneModelProvider(s,{load:async()=>c});
+ assert.equal(await p.requestModel('guard',def),true);
+ assert.equal(p.dispose(),false);assert.equal(releases,1);
+ assert.equal(c.dispose(),false);assert.equal(releases,1);
+ assert.equal(p.dispose(),false);assert.equal(p.failed.has('guard'),true);
+});

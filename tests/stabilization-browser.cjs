@@ -348,7 +348,8 @@ const channel=process.env.BROWSER_CHANNEL||'msedge',result={resources:[],vr:[],t
     unblock();
     checks.factoryLateNotPublished=await latePending===false&&ownedPool.container(lateId)===null&&lateEvents.length===0;
     checks.factoryDrainWithoutAdmission=ownedMount.recoverQuarantine()===false&&ownedResources.scene.isDisposed===true&&ownedReleases===0&&externalChecks===0;
-    checks.factoryContainersDisposedOnce=ownedContainers.size===3&&disposalCalls.length===3&&new Set(disposalCalls.map(c=>c.key)).size===3&&disposalCalls.every(c=>c.sceneLive);
+    console.log('NPC FACTORY PRIVATE GUARD DISPOSALS',JSON.stringify({keys:[...ownedContainers.keys()],calls:disposalCalls}));
+    checks.factoryContainersDisposedOnce=ownedContainers.size===3&&disposalCalls.length===3&&new Set(disposalCalls.map(c=>c.key)).size===3&&disposalCalls.every(c=>c.sceneLive&&ownedContainers.has(c.key));
     checks.factoryStickyQuarantine=ownedMount.recoverQuarantine()===false&&ownedMount.open(lateScope)===null&&ownedReleases===0&&disposalCalls.length===3;
     checks.factorySharedCacheUntouched=sharedCalls.length===0;
     console.log('NPC FACTORY PRIVATE GUARD HISTORY',JSON.stringify(history));

@@ -335,7 +335,22 @@
         for(const [id,item] of ready){
           if(disposeFailed.has(item.container))continue;
           try{
-            if(item.container.scene!==scene||item.container.dispose()===false)throw Error('Unconfirmed private container disposal');
+            const c=item.container;
+            if(c.scene!==scene)throw Error('Unconfirmed private container ownership');
+            // Older Babylon AssetContainer scene-disposal observers can call
+            // dispose again even after explicit drain. Protect only this owned
+            // container, not the scene observer list or the shared cache.
+            const release=c.dispose;
+            let invoked=false,finished=false,result;
+            const once=function(){
+              if(invoked)return finished?result:false;
+              invoked=true;
+              result=release.call(c);
+              finished=true;
+              return result;
+            };
+            c.dispose=once;
+            if(c.dispose!==once||once()===false)throw Error('Unconfirmed private container disposal');
             ready.delete(id);
           }catch(e){disposeFailed.add(item.container);failure(id,e);}
         }
