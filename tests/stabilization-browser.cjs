@@ -302,6 +302,62 @@ const channel=process.env.BROWSER_CHANNEL||'msedge',result={resources:[],vr:[],t
     gate?.dispose();pool?.dispose();handle?.close();
     if(resources&&!resources.scene.isDisposed)resources.scene.dispose();
    }
+   // Actual factory owns the provider; hold a real detached container in flight
+   // across close. Missing human proof must keep admission quarantined.
+   const lateId='private-guard-late-import-fixture',lateScope={...scope,actor:'private-factory-robot',session:{}};
+   let unblock,started,lateContainer,latePending,ownedResources,ownedGate,ownedPool,ownedHandle,ownedMount,ownedReleases=0,externalChecks=0;
+   const latch=new Promise(resolve=>{unblock=resolve;}),entered=new Promise(resolve=>{started=resolve;});
+   const disposalCalls=[],ownedContainers=new Map(),lateEvents=[];
+   const ownedAssets={createSceneModelProvider(scene){
+    ownedPool=A.createSceneModelProvider(scene,{load:async (spec,target,task,key)=>{
+     const container=await A.loadContainer({...spec,localBuffer:buffer.slice(0)},target,task,key);
+     ownedContainers.set(key,container);
+     const dispose=container.dispose.bind(container);
+     container.dispose=()=>{disposalCalls.push({key,sceneLive:scene.isDisposed===false});return dispose();};
+     if(key===lateId){lateContainer=container;started();await latch;}
+     return container;
+    }});return ownedPool;
+   }};
+   const ownedFactory=createIsolatedSceneFactory({B,engine,Q,quality:'low',assets:ownedAssets,privateGuardModels:true,requireGateCleanup:true,confirmGateDisposed:()=>{externalChecks++;return true;}});
+   let offLate;
+   try{
+    ownedMount=createDestinationMount({Q,isCurrent:()=>true,reserveDestination:()=>()=>{ownedReleases++;return true;},
+     makeScene:s=>(ownedResources=ownedFactory.makeScene(s)),
+     buildGate:opts=>(ownedGate=VoidGates.build(opts)),
+     captureGateCleanup:ownedFactory.captureGateCleanup,confirmDisposed:ownedFactory.confirmDisposed});
+    ownedHandle=ownedMount.open(lateScope);
+    if(!ownedHandle||!ownedPool)throw Error('Factory private guard fixture failed to mount');
+    checks.factoryOwnsProvider=ownedResources.guardModelProvider===ownedPool&&ownedPool.ownsScene(ownedResources.scene)===true&&ownedPool.ownsScene(source)===false;
+    checks.factoryRobotAssets=await ownedPool.requestModel(spec.id,spec.def)===true&&await ownedPool.requestModel(spec.held.id,spec.held.def)===true;
+    for(const k of names)A[k]=()=>{sharedCalls.push(k);throw Error('Factory guard accessed shared cache: '+k);};
+    checks.factoryRobotTick=ownedHandle.tick(.1,0)===true;
+    const robots=ownedGate.guards.filter(p=>p.kind==='robot'||p.kind==='function');
+    const nodes=robots.flatMap(p=>[p.robot?.model,p.robot?.held]).filter(Boolean);
+    checks.factoryRobotModels=robots.length>0&&nodes.length===robots.length*2&&nodes.every(n=>n.getScene()===ownedResources.scene);
+    offLate=ownedPool.onLoaded(key=>lateEvents.push(key));
+    latePending=ownedPool.requestModel(lateId,def);
+    await Promise.race([entered,latePending.then(()=>{if(!lateContainer)throw Error('Late fixture import never entered');})]);
+    checks.factoryLateDetached=lateContainer?.scene===ownedResources.scene&&ownedPool.container(lateId)===null;
+    offLate();
+    checks.factoryCloseDeferred=ownedHandle.close()===false&&ownedResources.scene.isDisposed===false&&ownedReleases===0;
+    const history=ownedGate.cleanupSnapshot();
+    checks.factoryMissingHumanProof=Object.isFrozen(history)&&history.humanGuards===false&&history.humanMaterials===false;
+    checks.factoryClonesReleased=nodes.length>0&&nodes.every(n=>n.isDisposed()===true&&ownedPool.instanceAnimationCleanupVerified(n)===true&&ownedPool.instanceMorphCleanupVerified(n)===true);
+    checks.factoryPendingQuarantine=ownedMount.recoverQuarantine()===false&&ownedMount.open(lateScope)===null&&disposalCalls.length===0&&ownedResources.scene.isDisposed===false;
+    checks.factoryClosedToNewWork=await ownedPool.requestModel('private-after-close',def)===false;
+    unblock();
+    checks.factoryLateNotPublished=await latePending===false&&ownedPool.container(lateId)===null&&lateEvents.length===0;
+    checks.factoryDrainWithoutAdmission=ownedMount.recoverQuarantine()===false&&ownedResources.scene.isDisposed===true&&ownedReleases===0&&externalChecks===0;
+    checks.factoryContainersDisposedOnce=ownedContainers.size===3&&disposalCalls.length===3&&new Set(disposalCalls.map(c=>c.key)).size===3&&disposalCalls.every(c=>c.sceneLive);
+    checks.factoryStickyQuarantine=ownedMount.recoverQuarantine()===false&&ownedMount.open(lateScope)===null&&ownedReleases===0&&disposalCalls.length===3;
+    checks.factorySharedCacheUntouched=sharedCalls.length===0;
+    console.log('NPC FACTORY PRIVATE GUARD HISTORY',JSON.stringify(history));
+   }finally{
+    unblock();offLate?.();if(latePending)await latePending;
+    for(const k of names)A[k]=saved[k];
+    ownedHandle?.close();ownedMount?.recoverQuarantine();
+    if(ownedResources&&!ownedResources.scene.isDisposed)ownedResources.scene.dispose();
+   }
   }finally{
    off?.();for(const clone of clones)if(clone&&!clone.isDisposed())clone.dispose(false,false);
    for(const pool of pools)pool.dispose();left.dispose();right.dispose();
