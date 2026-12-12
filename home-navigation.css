@@ -3,7 +3,8 @@ body.site-navigation {
   padding-top: 0;
 }
 
-body.site-navigation > .district-nav {
+body.site-navigation > .district-nav,
+body.site-home > .home-masthead > .district-nav {
   --nav-cyan: #61eee9;
   --nav-muted: #8caaaF;
   position: sticky;
@@ -147,7 +148,8 @@ body.site-navigation .district-nav a:active .district-nav__panel { fill: #21454d
 }
 
 @media (max-width: 680px) {
-  body.site-navigation > .district-nav { padding: 12px 16px 14px; }
+  body.site-navigation > .district-nav,
+body.site-home > .home-masthead > .district-nav { padding: 12px 16px 14px; }
   .district-nav__meta { font-size: 9px; letter-spacing: .1em; margin-bottom: 9px; }
   .district-nav__links { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
   body.site-navigation .district-nav a { font-size: 11px; min-height: 48px; }
@@ -174,3 +176,77 @@ body.site-navigation .district-nav a:active .district-nav__panel { fill: #21454d
 body.site-navigation > .district-nav--quiet { position: relative; padding: 10px 16px; background: #071116; box-shadow: none; }
 .district-nav--quiet .district-nav__links { display: block; max-width: none; }
 .district-nav--quiet li { width: 140px; margin-inline: auto; }
+
+/* The homepage support link occupies the outer gutter or the existing account row. */
+body.site-home > .home-masthead {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  width: 100%;
+}
+body.site-home > .home-masthead > .district-nav { position: relative; z-index: 0; }
+
+.home-masthead > .home-support {
+  position: absolute;
+  z-index: 4;
+  left: clamp(8px, 1.2vw, 32px);
+  bottom: 27px;
+  display: grid;
+  place-items: center;
+  width: 140px;
+  height: 28px;
+  margin: 0;
+  padding: 0;
+  isolation: isolate;
+  color: #d7b888;
+  font: 600 11px/1 'Courier New', Courier, monospace;
+  letter-spacing: .065em;
+  text-shadow: none;
+  text-decoration: none;
+  white-space: nowrap;
+  touch-action: manipulation;
+  transition: filter 150ms ease;
+}
+.home-support::before,
+.home-support::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: #886741;
+  clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
+}
+.home-support::after {
+  inset: 1px;
+  background: #1b1814;
+}
+.home-support:focus-visible { outline: 2px solid #f2d2a3; outline-offset: 3px; }
+@media (hover: hover) {
+  .home-masthead > .home-support:hover { color: #f2d2a3; filter: drop-shadow(0 0 3px #a17c4266); }
+  .home-support:hover::before { background: #bf9761; }
+}
+/* Below 1,420px the centered navigation leaves too little room for a side control. */
+@media (max-width: 1419px) {
+  .home-masthead > .home-support { left: clamp(16px, 4vw, 64px); top: 24px; bottom: auto; }
+  .home-masthead:has(.district-account[hidden]) .home-support { top: 7px; }
+  .home-masthead:has(.district-account[hidden]) .district-nav__meta { padding-left: 152px; }
+}
+@media (max-width: 680px) {
+  .home-masthead > .home-support { top: 22px; left: 16px; width: 130px; }
+  .home-masthead:has(.district-account[hidden]) .home-support { top: 5px; }
+  .home-masthead:has(.district-account[hidden]) .district-nav__meta { padding-left: 140px; }
+}
+@media (max-width: 510px) {
+  .home-masthead:has(.district-account[hidden]) .district-nav__meta span:first-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .home-masthead:has(.district-account[hidden]) .district-nav__meta span:last-child { display: none; }
+}
+@media (pointer: coarse) {
+  .home-masthead:has(.district-account:not([hidden])) .home-support::before { border-block: 8px solid transparent; background-clip: padding-box; inset-block: -8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-masthead > .home-support { transition: none; }
+}
+@media (forced-colors: active) {
+  .home-masthead > .home-support { border: 1px solid LinkText; color: LinkText; }
+  .home-support::before, .home-support::after { display: none; }
+}
