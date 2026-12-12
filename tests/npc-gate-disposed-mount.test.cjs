@@ -508,3 +508,49 @@ test('gate cleanup snapshot denies missing or throwing hologram and scanner evid
   assert.equal(evidence.scannerGlow,fault==='already-disposed');
  }
 });
+
+
+// Exercise the actual gate and reserved mount together. The deliberately
+// simulated verifier reads the pre-scene snapshot, not a live registry query.
+// This is a contract fixture, not yet the trusted renderer admission policy.
+for(const fault of ['none','scanner','missing-hologram','scene'])test('destination cleanup requires historical gate evidence and independent scene disposal: '+fault,()=>{
+ const {createDestinationMount}=require('../void-runner/ncz-npc-destination.js');
+ const scene={isDisposed:false,meshes:[],transformNodes:[],lights:[],materials:[],textures:[]},session={};
+ const f=fixture(source,{quarter:'avenue',staticScene:scene,staticNodes:[],staticLights:[],staticOwn:[],
+  withHologram:fault!=='missing-hologram',holoOutcome:true,
+  scanGlow:{release:()=>true,cleanupSucceeded:()=>true,cleanupVerified:()=>fault!=='scanner'}});
+ if(f.holo)f.holo.cleanupVerified=()=>true;
+ const g=f.g,keys=['sceneLive','callbacks','staticResources','robotGuards','humanGuards','humanMaterials','humanTextures','scannerGlow','hologram'];
+ let releases=0,disposals=0,checks=0,firstEvidence=null,observedContext=null,observedEvidence=null;
+ const resources={scene,parent:{getScene:()=>scene},dispose(){
+  disposals++;firstEvidence=g.cleanupSnapshot();
+  // Simulate loss of the original registry after outer scene destruction.
+  delete scene.materials;scene.isDisposed=fault!=='scene';
+ }};
+ const scope={account:'pilot',session,actor:'iris',generation:1,leg:0,link:'north-link',lane:'north:foot-w',from:'oldtown',to:'avenue',sourceScene:{},sourceIdentity:{},sourceController:{},sourceLease:{}};
+ const Q={valid:q=>['oldtown','avenue'].includes(q),lane:()=>({kind:'foot',gate:'north'}),gate:()=>({id:'north',axis:'z'}),endOf:(gate,q)=>q==='oldtown'?'lo':'hi',beyond:()=>({quarter:'avenue'}),solids:()=>[{id:'shared',position:[1,2,3],size:[1,2,3],open:false}]};
+ const mount=createDestinationMount({Q,isCurrent:s=>s.session===session,makeScene:()=>resources,buildGate:()=>g,
+  reserveDestination:()=>()=>{releases++;return true;},confirmDisposed:context=>{
+   checks++;observedContext=context;observedEvidence=context.gate.cleanupSnapshot();
+   return context.gate===g&&context.resources===resources&&context.scope.session===session&&observedEvidence===firstEvidence&&
+    scene.isDisposed===true&&Object.isFrozen(observedEvidence)&&keys.every(k=>observedEvidence[k]===true);
+  }});
+ const h=mount.open(scope);assert.ok(h);assert.equal(g.cleanupSnapshot(),null);
+ const success=fault==='none';assert.equal(h.close(),success);assert.equal(h.close(),success);
+ assert.equal(disposals,1);assert.equal(checks,1);assert.equal(releases,success?1:0);
+ assert.ok(Object.isFrozen(firstEvidence));assert.equal(firstEvidence.sceneLive,true);
+ assert.equal(firstEvidence.scannerGlow,fault!=='scanner');assert.equal(firstEvidence.hologram,fault!=='missing-hologram');
+ assert.equal(observedContext.gate,g);assert.equal(observedContext.resources,resources);assert.equal(observedContext.scope.session,session);
+ assert.equal(observedEvidence,firstEvidence);assert.equal(g.humanGuardMaterialCleanupVerified(),false);
+ assert.equal(g.cleanupSnapshot(),firstEvidence);
+ if(!success){
+  assert.equal(mount.open(scope),null);
+  scene.isDisposed=true; // Late scene confirmation may recover only a valid original snapshot.
+  if(fault==='scene'){
+   assert.equal(mount.recoverQuarantine(),true);assert.equal(releases,1);
+  }else{
+   assert.equal(mount.recoverQuarantine(),false);assert.equal(releases,0);
+   assert.equal(mount.open(scope),null);
+  }
+ }
+});
