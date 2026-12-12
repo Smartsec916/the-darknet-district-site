@@ -262,6 +262,25 @@ const channel=process.env.BROWSER_CHANNEL||'msedge',result={resources:[],vr:[],t
     C.release();privateRight.dispose();
     checks.privateControllerCleanup=privateRight.controllerCleanupVerified()===true&&go[0].isPlaying===false;
    }finally{ordinary.dispose();privateLeft.dispose();privateRight.dispose();C.release();}
+   // Private human guard appearance prerequisite: use the real street
+   // wardrobe shader on independently owned model clones. Source-material
+   // observers, not player-scene cleanup, must own cached uniform variants.
+   const styledA=p.instance(id,lp),styledB=p.instance(id,lp),styledOther=q.instance(id,rp);
+   clones.push(styledA,styledB,styledOther);
+   if(!styledA||!styledB||!styledOther)throw Error('Private wardrobe fixture failed to clone');
+   const tint=node=>VoidCrowd.dress(node,'npc-security','private-wardrobe-fixture','navy');
+   const dressed=[styledA,styledB,styledOther].map(tint);
+   const materialOf=node=>node.getChildMeshes().find(m=>m.material?.metadata?.npcVariantOf)?.material;
+   const la=materialOf(styledA),lb=materialOf(styledB),ra=materialOf(styledOther);
+   if(!la||!lb||!ra)throw Error('Private wardrobe fixture has no uniform material');
+   let lv=0,rv=0;la.onDisposeObservable.add(()=>lv++);ra.onDisposeObservable.add(()=>rv++);
+   checks.privateWardrobeApplied=dressed.every(x=>x==='navy')&&la!==lm&&ra!==rm&&la.metadata.npcVariantOf===lm&&ra.metadata.npcVariantOf===rm;
+   checks.privateWardrobeSceneOwnership=la===lb&&la!==ra&&la.getScene()===left&&ra.getScene()===right&&left.materials.includes(la)&&right.materials.includes(ra)&&!left.materials.includes(ra)&&!right.materials.includes(la);
+   checks.privateWardrobeOriginalsUntouched=uses(a,lm)&&uses(b,lm)&&uses(other,rm);
+   styledA.dispose(false,false);
+   checks.privateWardrobeSiblingSurvives=lv===0&&left.materials.includes(la)&&!styledB.isDisposed()&&uses(styledB,la);
+   styledB.dispose(false,false);
+   checks.privateWardrobeRetainedUntilDrain=lv===0&&left.materials.includes(la)&&left.materials.includes(lm)&&rv===0&&right.materials.includes(ra);
    checks.subscriptionBlocksClose=p.dispose()===false&&ld===0;off();
    checks.liveClonesBlockClose=p.dispose()===false&&ld===0&&off.isSubscribed()===false;
    checks.closedToNewWork=p.container(id)===null&&p.instance(id,lp)===null&&await p.requestModel(id,def)===false;
@@ -271,9 +290,13 @@ const channel=process.env.BROWSER_CHANNEL||'msedge',result={resources:[],vr:[],t
    b.dispose(false,false);
    checks.secondCloneEvidence=p.instanceAnimationCleanupVerified(b)===true&&p.instanceMorphCleanupVerified(b)===true&&!left.animationGroups.includes(gb[0]);
    checks.leftDrained=p.dispose()===true&&ld===1&&p.dispose()===true&&ld===1&&!left.materials.includes(lm);
+   checks.privateWardrobeLeftDrained=lv===1&&!left.materials.includes(la)&&rv===0&&right.materials.includes(ra)&&!styledOther.isDisposed()&&uses(styledOther,ra);
    checks.rightUnaffected=rd===0&&!other.isDisposed()&&uses(other,rm)&&right.animationGroups.includes(go[0])&&q.container(id)===d;
+   styledOther.dispose(false,false);
+   checks.privateWardrobeRightRetained=rv===0&&right.materials.includes(ra);
    other.dispose(false,false);
    checks.rightDrained=q.instanceAnimationCleanupVerified(other)===true&&q.instanceMorphCleanupVerified(other)===true&&q.dispose()===true&&rd===1&&!right.materials.includes(rm);
+   checks.privateWardrobeRightDrained=rv===1&&!right.materials.includes(ra);
    // Actual gate/robot builder with explicit private provider injection. Synthetic
    // bytes substitute for the two registered GLBs, not the registry or animator.
    const response=await fetch('./void-runner/ncz-npc-destination.js');
