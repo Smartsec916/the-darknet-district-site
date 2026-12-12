@@ -339,9 +339,22 @@
   </script>
 
   <!-- Shopify Buy Button Scripts - ONLY ONE SDK, one script, all products -->
-  <script src="https://sdks.shopifycdn.com/buy-button/latest/buy-button-storefront.min.js"></script>
+  <script src="/commerce-mode.js"></script>
   <script>
-    document.addEventListener("DOMContentLoaded", function () {
+    document.addEventListener("DOMContentLoaded", async function () {
+      if (window.DistrictDirectCommerce) return;
+      try {
+        await new Promise(function (resolve, reject) {
+          var sdk = document.createElement("script");
+          sdk.src = "https://sdks.shopifycdn.com/buy-button/latest/buy-button-storefront.min.js";
+          sdk.onload = resolve;
+          sdk.onerror = reject;
+          document.head.appendChild(sdk);
+        });
+      } catch (_) {
+        document.querySelector(".product-grid").textContent = "Checkout could not load. Please refresh.";
+        return;
+      }
       var client = ShopifyBuy.buildClient({
         domain: 'qbhrmg-jn.myshopify.com',
         storefrontAccessToken: 'b2db190312196bda4d67fee236d5994a'

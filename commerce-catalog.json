@@ -1,0 +1,607 @@
+[
+  {
+    "id": "admin-surveillance-countermeasure-t-shirt",
+    "name": "Admin: Surveillance Countermeasure T-Shirt",
+    "description": "Wear the resistance. This isn’t just a shirt — it’s a statement. • Front: Admin, the symbol of rebellion from The Darknet District • Back: A scannable QR code linking directly to TheDarknetDistrict.com — your gateway to the underground • Left Shoulder: QR-encoded message: “Fuck the System” • Right Shoulder: Scan-triggered SMS setup — sends “Fuck the System” straight to the NSA Built for those who live off-grid, fight the Function, and glitch the narrative. Are you wearing your message loud enough? • 100% combed cotton • Marles color is 85% cotton and 15% viscose • Fabric weight: 5.3 oz./yd.² (150.25 g/m²) • Yarn diameter: 28 singles • Pre-shrunk • Regular fit • Crew neck • Side-seamed construction • Double-needle topstitch on the sleeves and hem • Ribbed collar • Shoulder-to-shoulder taping • Blank product sourced from Bangladesh",
+    "descriptionHtml": "Wear the resistance. This isn’t just a shirt — it’s a statement.<br>\n<br>\n• Front: Admin, the symbol of rebellion from The Darknet District<br>\n<br>\n• Back: A scannable QR code linking directly to TheDarknetDistrict.com — your gateway to the underground<br>\n<br>\n• Left Shoulder: QR-encoded message: “Fuck the System”<br>\n<br>\n• Right Shoulder: Scan-triggered SMS setup — sends “Fuck the System” straight to the NSA<br>\n<br>\nBuilt for those who live off-grid, fight the Function, and glitch the narrative.<br>\nAre you wearing your message loud enough?<br>\n<br>\n• 100% combed cotton<br>\n• Marles color is 85% cotton and 15% viscose<br>\n• Fabric weight: 5.3 oz./yd.² (150.25 g/m²)<br>\n• Yarn diameter: 28 singles<br>\n• Pre-shrunk<br>\n• Regular fit<br>\n• Crew neck<br>\n• Side-seamed construction<br>\n• Double-needle topstitch on the sleeves and hem<br>\n• Ribbed collar<br>\n• Shoulder-to-shoulder taping<br>\n• Blank product sourced from Bangladesh",
+    "legacyId": "9174497132761",
+    "options": [
+      {
+        "name": "Size",
+        "values": [
+          "S",
+          "M",
+          "L",
+          "XL",
+          "2XL",
+          "3XL"
+        ]
+      }
+    ],
+    "kind": "physical",
+    "category": "clothing",
+    "images": [
+      {
+        "src": "/commerce-images/admin-surveillance-countermeasure-t-shirt-1.png",
+        "original": "https://cdn.shopify.com/s/files/1/0748/3893/3721/files/unisex-premium-t-shirt-black-front-6a99b8fee361a.png?v=1788463590",
+        "alt": "Admin: Surveillance Countermeasure T-Shirt"
+      },
+      {
+        "src": "/commerce-images/admin-surveillance-countermeasure-t-shirt-2.png",
+        "original": "https://cdn.shopify.com/s/files/1/0748/3893/3721/files/unisex-premium-t-shirt-black-back-6a99b8fee5bed.png?v=1788463624",
+        "alt": "Admin: Surveillance Countermeasure T-Shirt"
+      },
+      {
+        "src": "/commerce-images/admin-surveillance-countermeasure-t-shirt-3.png",
+        "original": "https://cdn.shopify.com/s/files/1/0748/3893/3721/files/unisex-premium-t-shirt-black-left-6a99b8fee4192.png?v=1788463772",
+        "alt": "Admin: Surveillance Countermeasure T-Shirt"
+      },
+      {
+        "src": "/commerce-images/admin-surveillance-countermeasure-t-shirt-4.png",
+        "original": "https://cdn.shopify.com/s/files/1/0748/3893/3721/files/unisex-premium-t-shirt-black-right-6a99b8fee4a20.png?v=1788459544",
+        "alt": "Admin: Surveillance Countermeasure T-Shirt"
+      }
+    ],
+    "variants": [
+      {
+        "id": "46594077294809",
+        "label": "S",
+        "options": [
+          {
+            "name": "Size",
+            "value": "S"
+          }
+        ],
+        "sku": "1584802_18772",
+        "price": 3055,
+        "available": true
+      },
+      {
+        "id": "46594077327577",
+        "label": "M",
+        "options": [
+          {
+            "name": "Size",
+            "value": "M"
+          }
+        ],
+        "sku": "1584802_18773",
+        "price": 3055,
+        "available": true
+      },
+      {
+        "id": "46594077360345",
+        "label": "L",
+        "options": [
+          {
+            "name": "Size",
+            "value": "L"
+          }
+        ],
+        "sku": "1584802_18777",
+        "price": 3055,
+        "available": true
+      },
+      {
+        "id": "46594077393113",
+        "label": "XL",
+        "options": [
+          {
+            "name": "Size",
+            "value": "XL"
+          }
+        ],
+        "sku": "1584802_18774",
+        "price": 3055,
+        "available": true
+      },
+      {
+        "id": "46594077425881",
+        "label": "2XL",
+        "options": [
+          {
+            "name": "Size",
+            "value": "2XL"
+          }
+        ],
+        "sku": "1584802_18775",
+        "price": 3260,
+        "available": true
+      },
+      {
+        "id": "46594077458649",
+        "label": "3XL",
+        "options": [
+          {
+            "name": "Size",
+            "value": "3XL"
+          }
+        ],
+        "sku": "1584802_18776",
+        "price": 3465,
+        "available": true
+      }
+    ]
+  },
+  {
+    "id": "zen-zephyr-t-shirt",
+    "name": "Zen Zephyr: T-shirt",
+    "description": "Drift through the chaos with calm precision in the Zen Zephyr. This isn’t just a shirt — it’s a statement of cyber-awareness stitched in threads and code. • Front: Bold “Zen Zephyr” insignia — a signal of stillness in the storm. • Back: A sleek QR code linking to TheDarknetDistrict.com. Your portal to the underground. • Left Shoulder: QR-encoded mantra – “Suffering is just lag in the system. Patience is the patch.” • Right Shoulder: Digital karma reminder – “What is uploaded must download. All karma syncs eventually.” Perfect for hackers, rebels, monks, and anyone else surfing the edge of the system. Soft. Durable. Mindful. Glitch-proof. • 100% combed cotton • Marles color is 85% cotton and 15% viscose • Fabric weight: 5.3 oz./yd.² (150.25 g/m²) • Yarn diameter: 28 singles • Pre-shrunk • Regular fit • Crew neck • Side-seamed construction • Double-needle topstitch on the sleeves and hem • Ribbed collar • Shoulder-to-shoulder taping • Blank product sourced from Bangladesh",
+    "descriptionHtml": "Drift through the chaos with calm precision in the Zen Zephyr. This isn’t just a shirt — it’s a statement of cyber-awareness stitched in threads and code.<br>\n<br>\n• Front: Bold “Zen Zephyr” insignia — a signal of stillness in the storm.<br>\n<br>\n• Back: A sleek QR code linking to TheDarknetDistrict.com. Your portal to the underground.<br>\n<br>\n• Left Shoulder: QR-encoded mantra – “Suffering is just lag in the system. Patience is the patch.”<br>\n<br>\n• Right Shoulder: Digital karma reminder – “What is uploaded must download. All karma syncs eventually.”<br>\n<br>\nPerfect for hackers, rebels, monks, and anyone else surfing the edge of the system.<br>\n<br>\nSoft. Durable. Mindful. Glitch-proof.<br>\n<br>\n• 100% combed cotton<br>\n• Marles color is 85% cotton and 15% viscose<br>\n• Fabric weight: 5.3 oz./yd.² (150.25 g/m²)<br>\n• Yarn diameter: 28 singles<br>\n• Pre-shrunk<br>\n• Regular fit<br>\n• Crew neck<br>\n• Side-seamed construction<br>\n• Double-needle topstitch on the sleeves and hem<br>\n• Ribbed collar<br>\n• Shoulder-to-shoulder taping<br>\n• Blank product sourced from Bangladesh",
+    "legacyId": "9174498738393",
+    "options": [
+      {
+        "name": "Size",
+        "values": [
+          "S",
+          "M",
+          "L",
+          "XL",
+          "2XL",
+          "3XL"
+        ]
+      }
+    ],
+    "kind": "physical",
+    "category": "clothing",
+    "images": [
+      {
+        "src": "/commerce-images/zen-zephyr-t-shirt-1.png",
+        "original": "https://cdn.shopify.com/s/files/1/0748/3893/3721/files/unisex-premium-t-shirt-black-front-6a99ba6b2803a.png?v=1788464027",
+        "alt": "Zen Zephyr: T-shirt"
+      },
+      {
+        "src": "/commerce-images/zen-zephyr-t-shirt-2.png",
+        "original": "https://cdn.shopify.com/s/files/1/0748/3893/3721/files/unisex-premium-t-shirt-black-back-6a99ba6b27886.png?v=1788464278",
+        "alt": "Zen Zephyr: T-shirt"
+      },
+      {
+        "src": "/commerce-images/zen-zephyr-t-shirt-3.png",
+        "original": "https://cdn.shopify.com/s/files/1/0748/3893/3721/files/unisex-premium-t-shirt-black-left-6a99ba6b28f80.png?v=1788464473",
+        "alt": "Zen Zephyr: T-shirt"
+      },
+      {
+        "src": "/commerce-images/zen-zephyr-t-shirt-4.png",
+        "original": "https://cdn.shopify.com/s/files/1/0748/3893/3721/files/unisex-premium-t-shirt-black-right-6a99ba6b279e0.png?v=1788459762",
+        "alt": "Zen Zephyr: T-shirt"
+      }
+    ],
+    "variants": [
+      {
+        "id": "46594085421273",
+        "label": "S",
+        "options": [
+          {
+            "name": "Size",
+            "value": "S"
+          }
+        ],
+        "sku": "3204672_18772",
+        "price": 3055,
+        "available": true
+      },
+      {
+        "id": "46594085454041",
+        "label": "M",
+        "options": [
+          {
+            "name": "Size",
+            "value": "M"
+          }
+        ],
+        "sku": "3204672_18773",
+        "price": 3055,
+        "available": true
+      },
+      {
+        "id": "46594085486809",
+        "label": "L",
+        "options": [
+          {
+            "name": "Size",
+            "value": "L"
+          }
+        ],
+        "sku": "3204672_18777",
+        "price": 3055,
+        "available": true
+      },
+      {
+        "id": "46594085519577",
+        "label": "XL",
+        "options": [
+          {
+            "name": "Size",
+            "value": "XL"
+          }
+        ],
+        "sku": "3204672_18774",
+        "price": 3055,
+        "available": true
+      },
+      {
+        "id": "46594085552345",
+        "label": "2XL",
+        "options": [
+          {
+            "name": "Size",
+            "value": "2XL"
+          }
+        ],
+        "sku": "3204672_18775",
+        "price": 3260,
+        "available": true
+      },
+      {
+        "id": "46594085585113",
+        "label": "3XL",
+        "options": [
+          {
+            "name": "Size",
+            "value": "3XL"
+          }
+        ],
+        "sku": "3204672_18776",
+        "price": 3465,
+        "available": true
+      }
+    ]
+  },
+  {
+    "id": "holographic-fuck-the-system-sticker",
+    "name": "Holographic \"Fuck the System\" Sticker",
+    "description": "This ain’t just a patch. It’s a statement. Woven from rebellion and printed in iridescent defiance, this holographic QR patch pulses with anti-corporate energy. Scan it, and your device will know exactly where you stand — one message, broadcast loud and clear: “Fuck the System.” • Features: Stealth-coded with a scannable QR payload Bold black print over a chromatic, shifting background Slap it on a wall, pack, rig, or anywhere The Function might see it Wear it loud. Wear it proud. Let the system know it’s being watched. • Hot-embossed, which creates a deep 3D pattern • Durable vinyl, perfect for indoor use • Fast and easy bubble-free application Disclaimer: Please note that this product is suitable for indoor use only.",
+    "descriptionHtml": "This ain’t just a patch. It’s a statement.<br>\n<br>\nWoven from rebellion and printed in iridescent defiance, this holographic QR patch pulses with anti-corporate energy. Scan it, and your device will know exactly where you stand — one message, broadcast loud and clear: “Fuck the System.”<br>\n<br>\n• Features:<br>\n<br>\nStealth-coded with a scannable QR payload<br>\n<br>\nBold black print over a chromatic, shifting background<br>\n<br>\nSlap it on a wall, pack, rig, or anywhere The Function might see it<br>\n<br>\nWear it loud. Wear it proud. Let the system know it’s being watched.<br>\n<br>\n• Hot-embossed, which creates a deep 3D pattern<br>\n• Durable vinyl, perfect for indoor use<br>\n• Fast and easy bubble-free application<br>\n<br>\nDisclaimer: Please note that this product is suitable for indoor use only.",
+    "legacyId": "9174500212953",
+    "options": [
+      {
+        "name": "Size",
+        "values": [
+          "3″×3″",
+          "4″×4″",
+          "5.5″×5.5″"
+        ]
+      }
+    ],
+    "kind": "physical",
+    "category": "stickers",
+    "images": [
+      {
+        "src": "/commerce-images/holographic-fuck-the-system-sticker-1.jpg",
+        "original": "https://cdn.shopify.com/s/files/1/0748/3893/3721/files/kiss-cut-holographic-stickers-grey-3x3-front-681231b34d798.jpg?v=1746022844",
+        "alt": "Product mockup"
+      },
+      {
+        "src": "/commerce-images/holographic-fuck-the-system-sticker-2.jpg",
+        "original": "https://cdn.shopify.com/s/files/1/0748/3893/3721/files/kiss-cut-holographic-stickers-grey-5.5x5.5-front-681231b34edc5.jpg?v=1746022844",
+        "alt": "Product mockup"
+      },
+      {
+        "src": "/commerce-images/holographic-fuck-the-system-sticker-3.jpg",
+        "original": "https://cdn.shopify.com/s/files/1/0748/3893/3721/files/kiss-cut-holographic-stickers-grey-4x4-front-681231b3505ca.jpg?v=1746022844",
+        "alt": "Product mockup"
+      }
+    ],
+    "variants": [
+      {
+        "id": "46594094006489",
+        "label": "3″×3″",
+        "options": [
+          {
+            "name": "Size",
+            "value": "3″×3″"
+          }
+        ],
+        "sku": "3795062_16705",
+        "price": 550,
+        "available": true
+      },
+      {
+        "id": "46594094039257",
+        "label": "4″×4″",
+        "options": [
+          {
+            "name": "Size",
+            "value": "4″×4″"
+          }
+        ],
+        "sku": "3795062_16706",
+        "price": 600,
+        "available": true
+      },
+      {
+        "id": "46594094072025",
+        "label": "5.5″×5.5″",
+        "options": [
+          {
+            "name": "Size",
+            "value": "5.5″×5.5″"
+          }
+        ],
+        "sku": "3795062_16707",
+        "price": 600,
+        "available": true
+      }
+    ]
+  },
+  {
+    "id": "holographic-qr-code-corpo-scum-sticker",
+    "name": "Holographic QR Code \"Corpo-Scum!\" Sticker",
+    "description": "This isn’t just a sticker. It’s a statement. A shimmering, holographic badge of defiance forged in the underbelly of The Darknet District. Slap it on your gear, your phone, your rival’s security bot — and when scanned, it quietly preps the user's device to send one message: \"Corpo-Scum1\" To: Blackrock • Hot-embossed, which creates a deep 3D pattern • Durable vinyl, perfect for indoor use • Fast and easy bubble-free application Disclaimer: Please note that this product is suitable for indoor use only.",
+    "descriptionHtml": "This isn’t just a sticker. It’s a statement. A shimmering, holographic badge of defiance forged in the underbelly of The Darknet District. Slap it on your gear, your phone, your rival’s security bot — and when scanned, it quietly preps the user's device to send one message:<br>\n<br>\n\"Corpo-Scum1\"<br>\nTo: Blackrock<br>\n<br>\n• Hot-embossed, which creates a deep 3D pattern<br>\n• Durable vinyl, perfect for indoor use<br>\n• Fast and easy bubble-free application<br>\n<br>\nDisclaimer: Please note that this product is suitable for indoor use only.",
+    "legacyId": "9174501163225",
+    "options": [
+      {
+        "name": "Size",
+        "values": [
+          "3″×3″",
+          "4″×4″",
+          "5.5″×5.5″"
+        ]
+      }
+    ],
+    "kind": "physical",
+    "category": "stickers",
+    "images": [
+      {
+        "src": "/commerce-images/holographic-qr-code-corpo-scum-sticker-1.jpg",
+        "original": "https://cdn.shopify.com/s/files/1/0748/3893/3721/files/kiss-cut-holographic-stickers-grey-3x3-front-6812323b5cba7.jpg?v=1746022981",
+        "alt": "Product mockup"
+      },
+      {
+        "src": "/commerce-images/holographic-qr-code-corpo-scum-sticker-2.jpg",
+        "original": "https://cdn.shopify.com/s/files/1/0748/3893/3721/files/kiss-cut-holographic-stickers-grey-5.5x5.5-front-6812323b5e2c2.jpg?v=1746022981",
+        "alt": "Product mockup"
+      },
+      {
+        "src": "/commerce-images/holographic-qr-code-corpo-scum-sticker-3.jpg",
+        "original": "https://cdn.shopify.com/s/files/1/0748/3893/3721/files/kiss-cut-holographic-stickers-grey-4x4-front-6812323b5fae9.jpg?v=1746022980",
+        "alt": "Product mockup"
+      }
+    ],
+    "variants": [
+      {
+        "id": "46594098430169",
+        "label": "3″×3″",
+        "options": [
+          {
+            "name": "Size",
+            "value": "3″×3″"
+          }
+        ],
+        "sku": "2798098_16705",
+        "price": 550,
+        "available": true
+      },
+      {
+        "id": "46594098462937",
+        "label": "4″×4″",
+        "options": [
+          {
+            "name": "Size",
+            "value": "4″×4″"
+          }
+        ],
+        "sku": "2798098_16706",
+        "price": 600,
+        "available": true
+      },
+      {
+        "id": "46594098495705",
+        "label": "5.5″×5.5″",
+        "options": [
+          {
+            "name": "Size",
+            "value": "5.5″×5.5″"
+          }
+        ],
+        "sku": "2798098_16707",
+        "price": 600,
+        "available": true
+      }
+    ]
+  },
+  {
+    "id": "the-darknet-district-rebellion-edition-t-shirt",
+    "name": "The Darknet District: Rebellion Edition – T-Shirt",
+    "description": "Wear the signal. Become the disruption. This isn’t just a shirt — it’s a statement. • Front: The bold Darknet District insignia marks your allegiance to the underground. • Left Shoulder: A scannable QR code that reads: “Fuck the System” — a mantra for the jaded and the defiant. • Right Shoulder: QR code hardwired to trigger a pre-loaded message: “Corpo-Scum!” — directly sent to Blackrock's inbox. Instant protest. Zero filter. Stealth-cut, black-threaded, and stitched for street resistance. Scan. Rebel. Repeat. • 100% combed cotton • Marles color is 85% cotton and 15% viscose • Fabric weight: 5.3 oz./yd.² (150.25 g/m²) • Yarn diameter: 28 singles • Pre-shrunk • Regular fit • Crew neck • Side-seamed construction • Double-needle topstitch on the sleeves and hem • Ribbed collar • Shoulder-to-shoulder taping • Blank product sourced from Bangladesh",
+    "descriptionHtml": "Wear the signal. Become the disruption.<br>\n<br>\nThis isn’t just a shirt — it’s a statement.<br>\n<br>\n• Front: The bold Darknet District insignia marks your allegiance to the underground.<br>\n<br>\n• Left Shoulder: A scannable QR code that reads: “Fuck the System” — a mantra for the jaded and the defiant.<br>\n<br>\n• Right Shoulder: QR code hardwired to trigger a pre-loaded message: “Corpo-Scum!” — directly sent to Blackrock's inbox. Instant protest. Zero filter.<br>\n<br>\nStealth-cut, black-threaded, and stitched for street resistance.<br>\nScan. Rebel. Repeat.<br>\n<br>\n• 100% combed cotton<br>\n• Marles color is 85% cotton and 15% viscose<br>\n• Fabric weight: 5.3 oz./yd.² (150.25 g/m²)<br>\n• Yarn diameter: 28 singles<br>\n• Pre-shrunk<br>\n• Regular fit<br>\n• Crew neck<br>\n• Side-seamed construction<br>\n• Double-needle topstitch on the sleeves and hem<br>\n• Ribbed collar<br>\n• Shoulder-to-shoulder taping<br>\n• Blank product sourced from Bangladesh",
+    "legacyId": "9174620537049",
+    "options": [
+      {
+        "name": "Size",
+        "values": [
+          "S",
+          "M",
+          "L",
+          "XL",
+          "2XL",
+          "3XL"
+        ]
+      }
+    ],
+    "kind": "physical",
+    "category": "clothing",
+    "images": [
+      {
+        "src": "/commerce-images/the-darknet-district-rebellion-edition-t-shirt-1.jpg",
+        "original": "https://cdn.shopify.com/s/files/1/0748/3893/3721/files/unisex-premium-t-shirt-black-front-681290b736c54.jpg?v=1746047171",
+        "alt": "Product mockup"
+      },
+      {
+        "src": "/commerce-images/the-darknet-district-rebellion-edition-t-shirt-2.jpg",
+        "original": "https://cdn.shopify.com/s/files/1/0748/3893/3721/files/unisex-premium-t-shirt-black-right-681290b7380c7.jpg?v=1746047171",
+        "alt": "Product mockup"
+      },
+      {
+        "src": "/commerce-images/the-darknet-district-rebellion-edition-t-shirt-3.jpg",
+        "original": "https://cdn.shopify.com/s/files/1/0748/3893/3721/files/unisex-premium-t-shirt-black-left-681290b739517.jpg?v=1746047171",
+        "alt": "Product mockup"
+      },
+      {
+        "src": "/commerce-images/the-darknet-district-rebellion-edition-t-shirt-4.jpg",
+        "original": "https://cdn.shopify.com/s/files/1/0748/3893/3721/files/unisex-premium-t-shirt-black-back-681290b73a96e.jpg?v=1746047171",
+        "alt": "Product mockup"
+      }
+    ],
+    "variants": [
+      {
+        "id": "46594685305049",
+        "label": "S",
+        "options": [
+          {
+            "name": "Size",
+            "value": "S"
+          }
+        ],
+        "sku": "7774767_18772",
+        "price": 3055,
+        "available": true
+      },
+      {
+        "id": "46594685337817",
+        "label": "M",
+        "options": [
+          {
+            "name": "Size",
+            "value": "M"
+          }
+        ],
+        "sku": "7774767_18773",
+        "price": 3055,
+        "available": true
+      },
+      {
+        "id": "46594685370585",
+        "label": "L",
+        "options": [
+          {
+            "name": "Size",
+            "value": "L"
+          }
+        ],
+        "sku": "7774767_18777",
+        "price": 3055,
+        "available": true
+      },
+      {
+        "id": "46594685403353",
+        "label": "XL",
+        "options": [
+          {
+            "name": "Size",
+            "value": "XL"
+          }
+        ],
+        "sku": "7774767_18774",
+        "price": 3055,
+        "available": true
+      },
+      {
+        "id": "46594685436121",
+        "label": "2XL",
+        "options": [
+          {
+            "name": "Size",
+            "value": "2XL"
+          }
+        ],
+        "sku": "7774767_18775",
+        "price": 3260,
+        "available": true
+      },
+      {
+        "id": "46594685468889",
+        "label": "3XL",
+        "options": [
+          {
+            "name": "Size",
+            "value": "3XL"
+          }
+        ],
+        "sku": "7774767_18776",
+        "price": 3465,
+        "available": true
+      }
+    ]
+  },
+  {
+    "id": "milked-authorized-collection-rag",
+    "name": "Milked: Authorized Collection Rag",
+    "description": "Welcome to MILKED, where audience engagement is measured by volume—and every contribution affects performer compensation. The Authorized Collection Rag is official-issue equipment for devoted viewers who take supporting their favorite performer very, very seriously. Featuring a MILKED broadcast performer, a collection terminal marked “Ready,” and an assigned specimen ID, it’s perfect for the bathroom, gym, workshop, or wherever private broadcasts are received. The soft polyester front displays the full-color design in vivid detail, while the absorbent cotton back handles your less-publicized operational requirements. Product details 52% polyester and 48% cotton Soft polyester front with an absorbent white cotton back Fabric weight: 14.1 oz./yd.² (400 g/m²) Size: 16″ × 28″ (40.6 × 71.1 cm) Hemmed edges Printed on one side Blank product sourced from China Discretion not included Care instructions Machine wash in cold water at a maximum temperature of 90°F (30°C). Do not bleach, iron, dry clean, or tumble dry with heat. Property of The Darknet District. Wash thoroughly after each broadcast. Management assumes no responsibility for unusually enthusiastic contributions.",
+    "descriptionHtml": "<p>Welcome to <strong>MILKED</strong>, where audience engagement is measured by volume—and every contribution affects performer compensation.</p>\n\n<p>The <strong>Authorized Collection Rag</strong> is official-issue equipment for devoted viewers who take supporting their favorite performer very, very seriously. Featuring a MILKED broadcast performer, a collection terminal marked “Ready,” and an assigned specimen ID, it’s perfect for the bathroom, gym, workshop, or wherever private broadcasts are received.</p>\n\n<p>The soft polyester front displays the full-color design in vivid detail, while the absorbent cotton back handles your less-publicized operational requirements.</p>\n\n<h3>Product details</h3>\n\n<ul>\n  <li>52% polyester and 48% cotton</li>\n  <li>Soft polyester front with an absorbent white cotton back</li>\n  <li>Fabric weight: 14.1 oz./yd.² (400 g/m²)</li>\n  <li>Size: 16″ × 28″ (40.6 × 71.1 cm)</li>\n  <li>Hemmed edges</li>\n  <li>Printed on one side</li>\n  <li>Blank product sourced from China</li>\n  <li>Discretion not included</li>\n</ul>\n\n<h3>Care instructions</h3>\n\n<p>Machine wash in cold water at a maximum temperature of 90°F (30°C). Do not bleach, iron, dry clean, or tumble dry with heat.</p>\n\n<p><em>Property of The Darknet District. Wash thoroughly after each broadcast. Management assumes no responsibility for unusually enthusiastic contributions.</em></p>\n",
+    "legacyId": "9868326830297",
+    "options": [
+      {
+        "name": "Title",
+        "values": [
+          "Default Title"
+        ]
+      }
+    ],
+    "kind": "physical",
+    "category": "accessories",
+    "images": [
+      {
+        "src": "/commerce-images/milked-authorized-collection-rag-1.jpg",
+        "original": "https://cdn.shopify.com/s/files/1/0748/3893/3721/files/hand-towel-white-28-x-16-front-6a99d37379b02.jpg?v=1788467396",
+        "alt": "Product mockup"
+      }
+    ],
+    "variants": [
+      {
+        "id": "49185874149593",
+        "label": "Default Title",
+        "options": [
+          {
+            "name": "Title",
+            "value": "Default Title"
+          }
+        ],
+        "sku": "1201253_22792",
+        "price": 1300,
+        "available": true
+      }
+    ]
+  },
+  {
+    "id": "admin-blackbook",
+    "enabled": false,
+    "name": "ADMIN // BLACKBOOK",
+    "description": "Your eyes. Your evidence. Your rules. Straight from Admin's private toolkit in The Darknet District. Because trusting people is expensive, forgetting details is dangerous, and keeping everything in your head is a terrible security strategy. ADMIN // BLACKBOOK is an offline Android security assessment and observation app built for documenting what you see, what you find, and what probably shouldn't be there. What's under the hood? Observation Logs — Record incidents, suspicious activity, and security findings. Technical & Physical Assessments — Document vulnerabilities, access points, and security concerns. Signal Survey — Collect available Wi-Fi, Bluetooth, cellular, GPS satellite, and magnetic-field readings. Evidence Locker — Attach original photos with SHA-256 fingerprints for integrity checks. Offline Maps — Keep your geographic reference available without a network connection. Encrypted Storage & Backups — Keep your records protected on your device. HTML Reports — Export your findings when it's time to make somebody uncomfortable with the facts. No cloud. No subscription. No corporate overlord reading your notes. Just $3.99, one-time. Free updates throughout version 1.x. Admin's advice: \"If you didn't document it, it never happened. And if you did document it… encrypt that shit.\" Android 7.0+ | Offline | One-Time Purchase | Authorized Use Only",
+    "descriptionHtml": "<p data-pm-slice=\"1 1 []\"><strong><span>Your eyes. Your evidence. Your rules.</span></strong></p>\n<p><span>Straight from Admin's private toolkit in The Darknet District. Because trusting people is expensive, forgetting details is dangerous, and keeping everything in your head is a terrible security strategy.</span></p>\n<p><strong><span>ADMIN // BLACKBOOK</span></strong><span> is an offline Android security assessment and observation app built for documenting what you see, what you find, and what probably shouldn't be there.</span></p>\n<p><strong><span>What's under the hood?</span></strong></p>\n<ul data-spread=\"false\">\n<li>\n<p><strong><span>Observation Logs</span></strong><span> — Record incidents, suspicious activity, and security findings.</span></p>\n</li>\n<li>\n<p><strong><span>Technical &amp; Physical Assessments</span></strong><span> — Document vulnerabilities, access points, and security concerns.</span></p>\n</li>\n<li>\n<p><strong><span>Signal Survey</span></strong><span> — Collect available Wi-Fi, Bluetooth, cellular, GPS satellite, and magnetic-field readings.</span></p>\n</li>\n<li>\n<p><strong><span>Evidence Locker</span></strong><span> — Attach original photos with SHA-256 fingerprints for integrity checks.</span></p>\n</li>\n<li>\n<p><strong><span>Offline Maps</span></strong><span> — Keep your geographic reference available without a network connection.</span></p>\n</li>\n<li>\n<p><strong><span>Encrypted Storage &amp; Backups</span></strong><span> — Keep your records protected on your device.</span></p>\n</li>\n<li>\n<p><strong><span>HTML Reports</span></strong><span> — Export your findings when it's time to make somebody uncomfortable with the facts.</span></p>\n</li>\n</ul>\n<p><strong><span>No cloud. No subscription. No corporate overlord reading your notes.</span></strong></p>\n<p><span>Just $3.99, one-time. Free updates throughout version 1.x.</span></p>\n<p><em><span>Admin's advice: \"If you didn't document it, it never happened. And if you did document it… encrypt that shit.\"</span></em></p>\n<p><strong><span>Android 7.0+ | Offline | One-Time Purchase | Authorized Use Only</span></strong></p>",
+    "legacyId": "10395729002713",
+    "options": [
+      {
+        "name": "Title",
+        "values": [
+          "Default Title"
+        ]
+      }
+    ],
+    "kind": "digital",
+    "category": "apps",
+    "images": [
+      {
+        "src": "/commerce-images/admin-blackbook-1.png",
+        "original": "https://cdn.shopify.com/s/files/1/0748/3893/3721/files/admin-blackbook-shopify-icon.png?v=1794022343",
+        "alt": "ADMIN // BLACKBOOK"
+      }
+    ],
+    "variants": [
+      {
+        "id": "51527071989977",
+        "label": "Default Title",
+        "options": [
+          {
+            "name": "Title",
+            "value": "Default Title"
+          }
+        ],
+        "sku": null,
+        "price": 399,
+        "available": true
+      }
+    ]
+  }
+]

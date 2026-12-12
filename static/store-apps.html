@@ -2,10 +2,10 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Apps and software from The Darknet District.">
   <title>The Darknet District – Apps & Software</title>
   <link rel="stylesheet" href="style.css" />
-  <link rel="stylesheet" href="hud.css?v=page-scale-1" />
   <style>
     body {
       background-color: black;
@@ -68,6 +68,8 @@
       margin-bottom: 16px;
     }
   </style>
+  <link rel="stylesheet" href="hud.css" />
+  <script src="hud.js" defer></script>
   <link href="./home-navigation.css" rel="stylesheet" type="text/css">
   <link rel="stylesheet" href="storefront.css">
   <script src="storefront.js" defer></script>
@@ -238,7 +240,7 @@ body.storefront .apps-catalog .ds-tile:hover{border-color:#9ccab8}body.storefron
     }
   ];
 
-  let appsBanner = 0;
+  let currentBanner = 0;
   const imageEl = document.getElementById("affiliate-image");
   const linkEl = document.getElementById("affiliate-link");
   const glitchEl = document.getElementById("glitch-effect");
@@ -265,14 +267,14 @@ body.storefront .apps-catalog .ds-tile:hover{border-color:#9ccab8}body.storefron
     imageEl.style.boxShadow = 'none';
 
     setTimeout(() => {
-      const banner = banners[appsBanner];
+      const banner = banners[currentBanner];
       imageEl.src = banner.image;
       linkEl.href = banner.link;
       glitchEffect();
       imageEl.style.opacity = 1;
       imageEl.style.boxShadow = '0 0 20px #00ff9d';
 
-      appsBanner = (appsBanner + 1) % banners.length;
+      currentBanner = (currentBanner + 1) % banners.length;
     }, 500);
   }
 
@@ -312,8 +314,10 @@ body.storefront .apps-catalog .ds-tile:hover{border-color:#9ccab8}body.storefron
 
 
 
+
 </div>
 
-  <script src="hud.js?v=full-page-scale-1" defer></script>
+
+  <script src="iris-widget.js" defer></script>
 </body>
 </html>
