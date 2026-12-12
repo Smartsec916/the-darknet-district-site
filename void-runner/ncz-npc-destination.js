@@ -2,7 +2,7 @@
    Owns local gate solids, one actor registry and scoped source-proof admission. */
 (function(root){
  'use strict';
- function createDestinationMount({Q,buildGate,makeScene,isCurrent,isOwnerCurrent,blocked,consumeSourceEvidence,reserveDestination,confirmDisposed,confirmRetirement,resolvePreparation}){
+ function createDestinationMount({Q,buildGate,makeScene,isCurrent,isOwnerCurrent,blocked,consumeSourceEvidence,reserveDestination,confirmDisposed,confirmRetirement,resolvePreparation,captureGateCleanup}){
   if(!Q||typeof buildGate!=='function'||typeof makeScene!=='function'||typeof isCurrent!=='function')throw new TypeError('Missing destination mount dependencies');
   let slot=null;const usedSourceProofs=new WeakSet();
   const object=v=>!!v&&typeof v==='object';
@@ -26,6 +26,10 @@
    // A fresh factory requires explicit external recovery; do not spawn a duplicate.
    let gateOK=true,sceneOK=true;
    try{if(rec.gate?.dispose()===false)gateOK=false;}catch{gateOK=false;}
+   // Capture the exact gate result while its isolated scene still exists.
+   if(rec.resources&&captureGateCleanup!==undefined){
+    try{if(captureGateCleanup(Object.freeze({scope:rec.scope,resources:rec.resources,gate:rec.gate,gateAttempted:rec.gateAttempted,gateOK}))!==true)gateOK=false;}catch{gateOK=false;}
+   }
    try{if(rec.resources?.dispose()===false)sceneOK=false;}catch{sceneOK=false;}
    // If the trusted scene factory threw or returned invalid resources, there
    // is no disposal confirmation. Hold admission until explicit recovery.
@@ -58,7 +62,7 @@
   function open(request){
    if(slot||!route(request))return null;
    const scope=Object.freeze(Object.fromEntries(['account','session','actor','generation','leg','link','lane','from','to','sourceScene','sourceIdentity','sourceController','sourceLease'].map(k=>[k,request[k]])));
-   const rec={scope,people:new Map(),closed:false,cleanupOK:true,gate:null,resources:null,node:null,owner:null,checkingOwner:false,releaseReservation:null,factoryStarted:false};
+   const rec={scope,people:new Map(),closed:false,cleanupOK:true,gate:null,resources:null,node:null,owner:null,checkingOwner:false,releaseReservation:null,factoryStarted:false,gateAttempted:false};
    slot=rec;
    try{
     if(!allowed(scope))throw new Error('Stale destination scope');
@@ -78,6 +82,7 @@
     if(!allowed(scope))throw new Error('Stale destination scope');
     const solids=Q.solids(scope.to).map(s=>({...s,position:[...s.position],size:[...s.size]}));
     if(!solids.length||new Set(solids.map(s=>s.id)).size!==solids.length)throw new Error('Invalid destination solids');
+    rec.gateAttempted=true;
     const gate=buildGate({B:resources.B,scene:resources.scene,parent:resources.parent,quality:resources.quality,quarter:scope.to,
      actorPeople:()=>rec.people,doorContext:{solids:()=>solids,traffic:()=>({walker:null,riding:false}),initialSecured:()=>true}});
     rec.gate=gate;
@@ -373,7 +378,7 @@
 
  // Trusted isolated Babylon scene resources. No player scene exchange, global
  // asset-cache mutation or automatic NPC activation occurs in this adapter.
- function createIsolatedSceneFactory({B,engine,quality='medium',assets,looks,Q,groundY,authorizeActivation,confirmGateDisposed,confirmAssetDisposed}={}){
+ function createIsolatedSceneFactory({B,engine,quality='medium',assets,looks,Q,groundY,authorizeActivation,confirmGateDisposed,confirmAssetDisposed,requireGateCleanup=false}={}){
   if(typeof B?.Scene!=='function'||typeof B?.TransformNode!=='function'||!engine)throw new TypeError('Missing isolated scene dependencies');
   const records=new WeakMap();
   function sceneDisposed(rec){
@@ -382,6 +387,9 @@
   function dispose(rec){
    if(rec.closing||!rec.scene||rec.scene===rec.scope.sourceScene)return false;
    rec.closeRequested=true;
+   // A staged import or appearance failure must not destroy the scene before
+   // the mount has captured historical gate-local resource evidence.
+   if(requireGateCleanup&&rec.resources&&(!rec.gateEvidence||rec.capturingGate))return false;
    // A late model import may still allocate detached resources. Do not
    // acknowledge cleanup or destroy its scene until that import settles.
    if(rec.loading||rec.materializing||rec.positioning||rec.styling||rec.animating||rec.inspecting||rec.activating||rec.draining)return false;
@@ -692,11 +700,35 @@
     return resources;
    }catch(error){dispose(rec);throw error;}
   }
+  // Private one-shot evidence, bound to the factory's exact scope and scene.
+  // A failed or missing snapshot is never repaired by later scene disposal.
+  const gateFlags=Object.freeze(['sceneLive','callbacks','staticResources','robotGuards','humanGuards','humanMaterials','humanTextures','scannerGlow','hologram']);
+  function captureGateCleanup(context){
+   const rec=context?.scope&&records.get(context.scope);
+   if(!requireGateCleanup||!rec||!rec.resources||context.resources!==rec.resources||rec.gateEvidence||rec.capturingGate)return false;
+   rec.capturingGate=true;
+   let verified=false,snapshot=null;
+   try{
+    if(rec.scene.isDisposed!==false||context.gateOK!==true)return false;
+    if(context.gateAttempted===false&&context.gate===null){verified=true;return true;}
+    if(context.gateAttempted!==true||!context.gate)return false;
+    snapshot=context.gate.cleanupSnapshot?.();
+    verified=!!snapshot&&Object.isFrozen(snapshot)&&Object.keys(snapshot).length===gateFlags.length&&
+     gateFlags.every(k=>Object.getOwnPropertyDescriptor(snapshot,k)?.value===true)&&
+     context.gate.cleanupSnapshot()===snapshot&&rec.scene.isDisposed===false;
+    return verified;
+   }catch{return false;}finally{
+    rec.gateEvidence=Object.freeze({gate:context.gate,verified,snapshot});rec.capturingGate=false;
+   }
+  }
   function confirmDisposed(context){
    try{
     const rec=context?.scope&&records.get(context.scope);
     if(!rec||context.factoryStarted!==true||rec.closing||rec.loading||rec.materializing||rec.positioning||rec.styling||rec.animating||rec.inspecting||rec.activating||rec.draining||rec.poseGroup||rec.instance||rec.container||rec.verifying||
        (context.resources&&context.resources!==rec.resources)||!sceneDisposed(rec))return false;
+    // Check the original pre-disposal result, not current scene registries or
+    // a replacement gate supplied during quarantine recovery.
+    if(requireGateCleanup&&rec.resources&&(!rec.gateEvidence?.verified||context.resources!==rec.resources||context.gate!==rec.gateEvidence.gate))return false;
     rec.verifying=true;
     try{
      if(rec.assetUnconfirmed){
@@ -710,7 +742,7 @@
     }finally{rec.verifying=false;}
    }catch{return false;}
   }
-  return Object.freeze({makeScene,confirmDisposed});
+  return Object.freeze({makeScene,confirmDisposed,captureGateCleanup});
  }
 
  // Compose the isolated factory and reserved mount with the exact mounted
@@ -724,10 +756,10 @@
      typeof ownerScopeCurrent!=='function')throw new TypeError('Missing trusted destination controller dependencies');
   let preparing=false,cancelled=false;
   const current=s=>!cancelled&&sourceDriver.destinationScopeCurrent(s)===true&&!cancelled;
-  const factory=createIsolatedSceneFactory({B,engine,quality,assets,looks,Q,groundY,confirmGateDisposed,confirmAssetDisposed,
+  const factory=createIsolatedSceneFactory({B,engine,quality,assets,looks,Q,groundY,confirmGateDisposed,confirmAssetDisposed,requireGateCleanup:true,
    authorizeActivation:request=>current(request.scope)&&request.actor===request.scope.actor&&
     sourceDriver.resolveDestinationPreparation(request.scope)?.clip===request.pose.clip&&current(request.scope)});
-  const mount=createDestinationMount({Q,buildGate,makeScene:factory.makeScene,confirmDisposed:factory.confirmDisposed,blocked,confirmRetirement,
+  const mount=createDestinationMount({Q,buildGate,makeScene:factory.makeScene,confirmDisposed:factory.confirmDisposed,captureGateCleanup:factory.captureGateCleanup,blocked,confirmRetirement,
    isCurrent:current,resolvePreparation:s=>sourceDriver.resolveDestinationPreparation(s),
    reserveDestination:s=>current(s)?ledger.reserveDestination(s):null,
    consumeSourceEvidence:(s,p)=>current(s)&&sourceDriver.reservedEvidence()===p&&current(s)?p:null,

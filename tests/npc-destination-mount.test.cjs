@@ -243,7 +243,7 @@ test('guarded gate disposal failure quarantines admission until trusted recovery
 });
 
 const {createIsolatedSceneFactory}=require('../void-runner/ncz-npc-destination.js');
-function isolatedSceneFixture({failParent=false,assets,looks,Q,groundY,route,authorizeActivation,confirmGateDisposed,confirmAssetDisposed}={}){
+function isolatedSceneFixture({failParent=false,assets,looks,Q,groundY,route,authorizeActivation,confirmGateDisposed,confirmAssetDisposed,requireGateCleanup=false}={}){
  const engine={scenes:[]};let built=0,disposed=0,failDispose=false,last=null;
  class Scene{
   constructor(e,options){assert.equal(e,engine);assert.equal(options.virtual,true);built++;this.isDisposed=false;last=this;}
@@ -260,7 +260,7 @@ function isolatedSceneFixture({failParent=false,assets,looks,Q,groundY,route,aut
  const sourceScene={getEngine:()=>engine,isDisposed:false};
  engine.scenes.push(sourceScene);
  const scope={sourceScene,actor:'monk',...route};
- const factory=createIsolatedSceneFactory({B:{Scene,TransformNode},engine,quality:'low',assets,looks,Q,groundY,authorizeActivation,confirmGateDisposed,confirmAssetDisposed});
+ const factory=createIsolatedSceneFactory({B:{Scene,TransformNode},engine,quality:'low',assets,looks,Q,groundY,authorizeActivation,confirmGateDisposed,confirmAssetDisposed,requireGateCleanup});
  return {factory,engine,sourceScene,scope,counts:()=>[built,disposed],last:()=>last,fail:v=>{failDispose=v;}};
 }
 test('isolated scene factory owns an exact virtual scene and leaves source scene untouched',()=>{
@@ -1083,7 +1083,8 @@ function reservedControllerFixture({onLoad=async()=>{},onLook=async()=>{},onGate
     if(this.secured||id!==sensor.id)return false;
     releaseCalls++;sensor.can=true;onExitRelease();return true;
    }};
-   return {quarter:o.quarter,doors,dispose(){},tick(){onGateTick();if(sensor.can){sensor.open=1;solid.open=true;}},
+   let evidence=null;
+   return {quarter:o.quarter,doors,dispose(){evidence=completeGateEvidence();},cleanupSnapshot:()=>evidence,tick(){onGateTick();if(sensor.can){sensor.open=1;solid.open=true;}},
     actorOwnsLane:(id,node,lane)=>id==='monk'&&lane===candidate.lane&&people.get(id)?.node===node,
     actorPosition(id){const node=people.get(id)?.node;return node?{x:node.position.x,z:node.position.z,quarter:o.quarter,identity:node}:null;}};
   }});
@@ -1547,4 +1548,69 @@ for(const initial of ['deny','throw','confirm'])test('guarded synchronous dispos
  assert.equal(m.close(),true);assert.equal(f.mount.recoverQuarantine(),false);
  assert.deepEqual(f.counts(),[1,1,0]);
  const release=ledger.reserveDestination(f.scope);assert.equal(typeof release,'function');assert.equal(release(),true);
+});
+
+
+// Historical evidence is captured before scene teardown by the composed
+// trusted factory; the external resource verifier remains independently required.
+function completeGateEvidence(changes={}){
+ return Object.freeze({sceneLive:true,callbacks:true,staticResources:true,robotGuards:true,humanGuards:true,humanMaterials:true,humanTextures:true,scannerGlow:true,hologram:true,...changes});
+}
+test('strict isolated cleanup retains its scene until exact historical gate evidence is captured',()=>{
+ let external=false,checks=0;
+ const f=isolatedSceneFixture({requireGateCleanup:true,confirmGateDisposed:()=>{checks++;return external;}}),r=f.factory.makeScene(f.scope),e=completeGateEvidence(),g={cleanupSnapshot:()=>e};
+ const ctx={scope:f.scope,resources:r,gate:g,factoryStarted:true,gateAttempted:true,gateOK:true};
+ assert.equal(r.dispose(),false);assert.equal(r.scene.isDisposed,false);
+ assert.equal(f.factory.captureGateCleanup({...ctx,resources:{}}),false);
+ assert.equal(f.factory.captureGateCleanup(ctx),true);
+ assert.equal(f.factory.captureGateCleanup(ctx),false);
+ assert.equal(r.dispose(),true);assert.equal(r.scene.isDisposed,true);
+ assert.equal(f.factory.confirmDisposed(ctx),false);assert.equal(checks,1);
+ external=true;
+ assert.equal(f.factory.confirmDisposed({...ctx,gate:{cleanupSnapshot:()=>e}}),false);
+ assert.equal(f.factory.confirmDisposed({...ctx,gate:null}),false);
+ assert.equal(f.factory.confirmDisposed(ctx),true);assert.equal(checks,2);
+ assert.equal(f.sourceScene.isDisposed,false);
+});
+for(const fault of ['missing','mutable','false-flag','getter','changed','throw','gate-failed','partial-build'])test('strict factory permanently rejects unverified historical gate evidence: '+fault,()=>{
+ let checks=0;
+ const f=isolatedSceneFixture({requireGateCleanup:true,confirmGateDisposed:()=>{checks++;return true;}}),r=f.factory.makeScene(f.scope);
+ let snapshot=completeGateEvidence();
+ if(fault==='mutable')snapshot={...snapshot};
+ if(fault==='false-flag')snapshot=completeGateEvidence({scannerGlow:false});
+ if(fault==='getter'){const copy={...snapshot};Object.defineProperty(copy,'hologram',{get:()=>true,enumerable:true});snapshot=Object.freeze(copy);}
+ const g={cleanupSnapshot:()=>{if(fault==='throw')throw Error('missing proof');if(fault==='missing')return null;if(fault==='changed')return completeGateEvidence();return snapshot;}};
+ const ctx={scope:f.scope,resources:r,gate:fault==='partial-build'?null:g,factoryStarted:true,gateAttempted:true,gateOK:fault!=='gate-failed'};
+ assert.equal(f.factory.captureGateCleanup(ctx),false);
+ assert.equal(r.dispose(),true);
+ g.cleanupSnapshot=()=>completeGateEvidence();
+ assert.equal(f.factory.captureGateCleanup(ctx),false);
+ assert.equal(f.factory.confirmDisposed(ctx),false);
+ assert.equal(f.factory.confirmDisposed({...ctx,gate:null}),false);
+ assert.equal(checks,0);assert.equal(f.sourceScene.isDisposed,false);
+});
+test('strict factory accepts scene-only recovery before gate construction was attempted',()=>{
+ const f=isolatedSceneFixture({requireGateCleanup:true}),r=f.factory.makeScene(f.scope),ctx={scope:f.scope,resources:r,gate:null,factoryStarted:true,gateAttempted:false,gateOK:true};
+ assert.equal(f.factory.captureGateCleanup(ctx),true);assert.equal(r.dispose(),true);
+ assert.equal(f.factory.confirmDisposed(ctx),true);
+});
+for(const fault of ['none','gate','scene','external'])test('trusted mount captures historical gate proof before actual isolated factory disposal: '+fault,()=>{
+ let releases=0,checks=0,external=fault!=='external',resources=null,evidence=null,gateWasLive=false;
+ const f=isolatedSceneFixture({requireGateCleanup:true,confirmGateDisposed:()=>{checks++;return external;}});
+ const {createDestinationMount}=require('../void-runner/ncz-npc-destination.js');
+ const Q={valid:q=>['oldtown','avenue'].includes(q),lane:()=>({kind:'foot',gate:'north'}),gate:()=>({id:'north',axis:'x'}),endOf:(g,q)=>q==='oldtown'?'lo':'hi',beyond:()=>({quarter:'avenue'}),solids:()=>[{id:'exit',position:[1,2,3],size:[1,2,3]}]};
+ const scope={...f.scope,account:'pilot',session:{},actor:'monk',generation:1,leg:0,link:'north-link',lane:'north:foot-w',from:'oldtown',to:'avenue',sourceIdentity:{}};
+ const gate={quarter:'avenue',tick(){},actorPosition(){return null;},cleanupSnapshot:()=>evidence,dispose(){gateWasLive=resources.scene.isDisposed===false;evidence=completeGateEvidence({hologram:fault!=='gate'});}};
+ const m=createDestinationMount({Q,isCurrent:()=>true,makeScene:s=>resources=f.factory.makeScene(s),buildGate:()=>gate,
+  reserveDestination:()=>()=>{releases++;return true;},confirmDisposed:f.factory.confirmDisposed,captureGateCleanup:f.factory.captureGateCleanup});
+ const handle=m.open(scope);assert.ok(handle);f.fail(fault==='scene');
+ assert.equal(resources.dispose(),false);assert.equal(resources.scene.isDisposed,false);
+ assert.equal(handle.close(),fault==='none');assert.equal(gateWasLive,true);
+ assert.equal(releases,fault==='none'?1:0);
+ if(fault!=='none'){
+  assert.equal(m.open(scope),null);f.fail(false);resources.dispose();external=true;
+  if(fault==='gate')gate.cleanupSnapshot=()=>completeGateEvidence();
+  assert.equal(m.recoverQuarantine(),fault!=='gate');assert.equal(releases,fault==='gate'?0:1);
+ }
+ assert.equal(f.sourceScene.isDisposed,false);
 });
