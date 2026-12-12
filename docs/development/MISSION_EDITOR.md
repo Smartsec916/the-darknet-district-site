@@ -18,7 +18,7 @@ Built for Faith and Profit, Missions 017 to 025 (PROPOSED, held back). No new st
 
 ### Guidance
 
-The objective line says exactly what to use and names the label on it in capitals (for example "CARGO DESK · DECLARE, BUY AND SELL"). People and terminals get the yellow arrow as usual. A desk, notice or scan step shows its instruction without an arrow; the scanner draws its own contact markers in flight.
+The objective line says exactly what to use and names the label on it in capitals (for example "CARGO DESK · DECLARE, BUY AND SELL"). People and terminals get the yellow arrow as usual. A desk, notice or scan step shows its instruction without an arrow; the scanner draws its own contact markers in flight. Since the mission audit (12 Dec 2026): a choice a step waits for at a desk (DECLARE YOUR HOLD) wears the yellow mark; a flight step that names a place ("fly to Crosspoint and dock", "return to the Skyport") has the arrow to the ship on foot, the marker in space and the Map's yellow mark in flight; and a desk step after a flight no longer points back at the ship.
 
 ### For Claude and Codex
 

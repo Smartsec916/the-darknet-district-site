@@ -193,6 +193,8 @@ The full list of ten is in the lore file, section 4. The ones that block release
 
 ### Not verified (please read)
 
+> **Update, 12 Dec 2026 (mission audit):** the first three points below were since played in the browser. Both flight legs of Missions 017, 019, 020, 021 and 022 were flown with scripted steering, Mission 021 was played in NeoChinatown, and every return to Syn-7 was played. Ten faults found on the way were fixed. See [MISSION_AUDIT_001_025.md](MISSION_AUDIT_001_025.md).
+
 - **A complete flight leg in the browser:** a real warp arrival at a site followed by a real dock back at High Quay or Crosspoint. Both attempts stalled in the en-route encounter, which the test script could not fly through. The steps themselves are covered by unit tests, and the "jump" step was seen to complete once the warp ran. **Recommended: fly one leg yourself.**
 - **Mission 021 in the browser** (NeoChinatown: Fish, Admin, Iris's call). Covered by the play-through unit test only.
 - **The returning-to-Syn-7 ends of Missions 017 to 020 in the browser**, because they follow a real dock. Covered by unit tests.

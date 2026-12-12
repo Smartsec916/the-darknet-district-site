@@ -1,5 +1,21 @@
 # The Darknet District — current AI handoff
 
+## 12 Dec 2026 — Mission audit, Missions 001 to 025
+
+Full record: [MISSION_AUDIT_001_025.md](MISSION_AUDIT_001_025.md). All 25 missions were started and played to their end in a headless browser through Dev Tools' test session.
+
+- **No second fault of the Mission 006 kind.** Mission people, robots, the freight rig, the taxi van and the Quay residents were loaded and taken through every change of place a mission makes: no frame error, no recovery state.
+- **Ten faults fixed**, each with a test in `tests/mission-audit.test.cjs`:
+  - Mission 011 (shipped): the hand-over arrow led to Admin's counter, where the hand-over is refused. It now leads to the meeting room.
+  - High Quay (this branch only): the sanctuary benches made "[E] SIT" the prompt across the whole town.
+  - Missions 017 to 024: flight steps that name a place had no guide or the wrong one; the desk step after a flight pointed at the ship; no arrow from High Quay to Haven's Reach; two required choices had no yellow mark.
+  - Dev Tools test sessions: in-game time stood still (Missions 004, 005, 010 never started, 011's wait never ended); earlier missions left no evidence (011 could not be handed over); Awakening did not open in the pod.
+- **Both flight legs of Missions 017, 019, 020, 021 and 022 were flown** for the first time (scripted steering; attacks outrun).
+- **Open for the owner:** Mission 022's "Wait for Iris's note" only completes on foot; arrows for desks and notices; three smaller points. All in the audit file.
+- **Not verified:** walking the routes by hand, fighting in flight, a real graphics card, a second player.
+- Interactions must be `position: [x, y, z]` with a `range`; the prompt code does not check.
+- Restrictions added, widened or removed: none.
+
 ## 11 Dec 2026 (later still) — Mission 006: the lobby vanished after the elevator ride down
 
 The owner's report (a screenshot of the live game, Alpha 1.552, "Hostile Takeover / Escape to the street"): at the ground-floor elevator the room was gone and only the skyline showed.
