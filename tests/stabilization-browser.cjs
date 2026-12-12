@@ -204,7 +204,8 @@ const channel=process.env.BROWSER_CHANNEL||'msedge',result={resources:[],vr:[],t
 
  // Real private asset containers, not fake dispose callbacks. A tiny synthetic
  // animated GLB uses the validated loader without licensed-model dependencies.
- // This does not certify the authored guard models or checkpoint integration.
+ // The synthetic cases do not certify authored guard assets. The last human
+ // case also imports the checked-in human GLBs; robots remain synthetic.
  const privateGuardPool=await page.evaluate(async()=>{
   const B=BABYLON,A=VoidAssets,source=VoidBabylon.scene,engine=source.getEngine(),before=engine.scenes.slice(),camera=source.activeCamera,checks={};
   const data=new Float32Array([0,0,0,1,0,0,0,1,0, 0,1, 0,0,0,0,.2,0]);
@@ -220,8 +221,22 @@ const channel=process.env.BROWSER_CHANNEL||'msedge',result={resources:[],vr:[],t
   view.setUint32(20+jsonSize,data.byteLength,true);view.setUint32(24+jsonSize,0x004e4942,true);bytes.set(new Uint8Array(data.buffer),28+jsonSize);
   const id='isolated-guard-browser-fixture',def={src:'assets/models/isolated-guard-browser-fixture.glb',scale:1,yaw:0};
   const left=new B.Scene(engine),right=new B.Scene(engine),pools=[],clones=[];
-  const imports=[],make=scene=>{const pool=A.createSceneModelProvider(scene,{load:(spec,target,task,key)=>{
-    imports.push(target);return A.loadContainer({...spec,localBuffer:buffer.slice(0)},target,task,key);
+  const authoredHumanIds=new Set(['crowd:npc-security','crowd:fixer-01','crowd:communion-tech']);
+  const imports=[],make=(scene,authoredLoads=null)=>{const pool=A.createSceneModelProvider(scene,{load:async (spec,target,task,key)=>{
+    imports.push(target);
+    let localBuffer=buffer.slice(0);
+    if(authoredLoads&&authoredHumanIds.has(key)){
+     // Use the exact registered, checked-in model bytes from the local test
+     // host. Never fall back to synthetic bytes or the external asset host.
+     const url=new URL('./void-runner/'+spec.src,location.href);
+     if(url.origin!==location.origin)throw Error('Authored guard fixture needs a local model');
+     const response=await fetch(url);
+     if(!response.ok)throw Error('Authored guard model unavailable: '+key+' '+response.status);
+     localBuffer=await response.arrayBuffer();
+     if(localBuffer.byteLength<100000)throw Error('Authored guard fixture received a placeholder: '+key);
+     authoredLoads.set(key,localBuffer.byteLength);
+    }
+    return A.loadContainer({...spec,localBuffer},target,task,key);
    }});pools.push(pool);return pool;};
   let off;
   try{
@@ -403,46 +418,66 @@ const channel=process.env.BROWSER_CHANNEL||'msedge',result={resources:[],vr:[],t
     ownedHandle?.close();ownedMount?.recoverQuarantine();
     if(ownedResources&&!ownedResources.scene.isDisposed)ownedResources.scene.dispose();
    }
-   // Explicit human-model opt-in on the real strict destination factory. Keep
-   // the preceding missing-human fixtures unchanged; synthetic assets here
-   // exercise the existing wardrobe and clone teardown without authorizing travel.
-   const humanScope={...scope,actor:'private-human-fixture',session:{}};
+   // Run the existing synthetic human case, then repeat it with checked-in
+   // authored human models, skeletons and textures. Neither case authorizes travel.
+   for(const authored of [false,true]){
+   const caseChecks={},authoredLoads=authored?new Map():null;
+   const humanScope={...scope,actor:authored?'private-authored-human-fixture':'private-human-fixture',session:{}};
    let humanResources,humanGate,humanPool,humanHandle,humanMount,humanReleases=0;
-   const humanFactory=createIsolatedSceneFactory({B,engine,Q,quality:'low',assets:{createSceneModelProvider:scene=>(humanPool=make(scene))},privateGuardModels:true,privateHumanGuardModels:true,requireGateCleanup:true,confirmGateDisposed:()=>false});
-   let humanOwners=[],humanMaterials=[];
+   const humanFactory=createIsolatedSceneFactory({B,engine,Q,quality:'low',assets:{createSceneModelProvider:scene=>(humanPool=make(scene,authoredLoads))},privateGuardModels:true,privateHumanGuardModels:true,requireGateCleanup:true,confirmGateDisposed:()=>false});
+   let humanOwners=[],humanMaterials=[],humanSkins=[],humanMaps=[];
    try{
     humanMount=createDestinationMount({Q,isCurrent:()=>true,reserveDestination:()=>()=>{humanReleases++;return true;},
      makeScene:s=>(humanResources=humanFactory.makeScene(s)),buildGate:opts=>(humanGate=VoidGates.build(opts)),
      captureGateCleanup:context=>{
       const history=context.gate.cleanupSnapshot();
-      checks.humanGateHistory=Object.isFrozen(history)&&history.humanGuards===true&&history.humanMaterials===true&&history.humanTextures===true;
-      checks.humanClonesReleased=humanOwners.length>0&&humanOwners.every(({node,anim})=>node.isDisposed()===true&&anim.controllerCleanupVerified()===true&&humanPool.instanceAnimationCleanupVerified(node)===true&&humanPool.instanceMorphCleanupVerified(node)===true);
-      checks.humanBaseMaterialsRetained=humanMaterials.length>0&&humanMaterials.every(m=>humanResources.scene.materials.includes(m));
+      caseChecks.humanGateHistory=Object.isFrozen(history)&&history.humanGuards===true&&history.humanMaterials===true&&history.humanTextures===true;
+      caseChecks.humanClonesReleased=humanOwners.length>0&&humanOwners.every(({node,anim})=>node.isDisposed()===true&&anim.controllerCleanupVerified()===true&&humanPool.instanceAnimationCleanupVerified(node)===true&&humanPool.instanceMorphCleanupVerified(node)===true);
+      caseChecks.humanBaseMaterialsRetained=humanMaterials.length>0&&humanMaterials.every(m=>humanResources.scene.materials.includes(m));
+      if(authored){
+       caseChecks.humanCloneSkeletonsReleased=humanSkins.length>0&&humanSkins.every(s=>!humanResources.scene.skeletons.includes(s));
+       caseChecks.humanBaseTexturesRetained=humanMaps.length>0&&humanMaps.every(t=>humanResources.scene.textures.includes(t));
+      }
       return humanFactory.captureGateCleanup(context);
      },confirmDisposed:humanFactory.confirmDisposed});
     humanHandle=humanMount.open(humanScope);
     if(!humanHandle||!humanPool)throw Error('Private human fixture failed to mount');
-    checks.humanOptIn=humanResources.isolatedHumanGuardModels===true&&humanPool.ownsScene(humanResources.scene)===true;
+    caseChecks.humanOptIn=humanResources.isolatedHumanGuardModels===true&&humanPool.ownsScene(humanResources.scene)===true;
     const humanLooks=['npc-security','fixer-01','communion-tech'],humanIds=humanLooks.map(l=>'crowd:'+l);
     const loaded=await Promise.all([...humanLooks.map((l,i)=>humanPool.requestModel(humanIds[i],VoidCrowd.modelDefinition(l))),humanPool.requestModel(spec.id,spec.def),humanPool.requestModel(spec.held.id,spec.held.def)]);
-    checks.humanModelsLoaded=loaded.every(Boolean);
+    caseChecks.humanModelsLoaded=loaded.every(Boolean);
+    if(authored)caseChecks.humanActualFiles=authoredLoads.size===humanIds.length&&humanIds.every(id=>authoredLoads.get(id)>100000);
     for(const k of names)A[k]=()=>{sharedCalls.push(k);throw Error('Private human guard accessed shared cache: '+k);};
-    checks.humanGateTick=humanHandle.tick(.1,0)===true;
+    caseChecks.humanGateTick=humanHandle.tick(.1,0)===true;
     const humans=humanGate.guards.filter(p=>p.kind==='private');
     humanOwners=humans.map(p=>({node:p.node,anim:p.anim})).filter(p=>p.node&&p.anim);
     // Only material identities actually used by mounted humans belong in
     // the gate-local preservation proof; unused detached containers need
     // not register their materials in this scene.
     humanMaterials=[...new Set(humans.flatMap(p=>[...(p.uniformBases||[]),...(p.node?.getChildMeshes()||[]).map(m=>m.material?.metadata?.npcVariantOf).filter(Boolean)]))];
-    checks.humanGuardModels=humans.length>0&&humanOwners.length===humans.length&&humans.every(p=>p.node.getScene()===humanResources.scene&&humanLooks.includes(p.node.metadata.crowd));
-    checks.humanControllersPrivate=humanOwners.length>0&&humanOwners.every(({node,anim})=>VoidCrowd.controller(node)===null&&!VoidCrowd.figures().has(anim));
-    checks.humanNoAdmission=humanHandle.close()===false&&humanReleases===0&&humanMount.open(humanScope)===null;
-    checks.humanSceneDrained=humanResources.scene.isDisposed===true&&humanMaterials.every(m=>!humanResources.scene.materials.includes(m));
-    checks.humanSharedCacheUntouched=sharedCalls.length===0;
+    caseChecks.humanGuardModels=humans.length>0&&humanOwners.length===humans.length&&humans.every(p=>p.node.getScene()===humanResources.scene&&humanLooks.includes(p.node.metadata.crowd));
+    caseChecks.humanControllersPrivate=humanOwners.length>0&&humanOwners.every(({node,anim})=>VoidCrowd.controller(node)===null&&!VoidCrowd.figures().has(anim));
+    if(authored){
+     const sourceSkins=humanIds.flatMap(id=>humanPool.container(id)?.skeletons||[]);
+     const skinsOf=node=>[...new Set(node.getChildMeshes().map(m=>m.skeleton).filter(Boolean))];
+     humanSkins=[...new Set(humanOwners.flatMap(({node})=>skinsOf(node)))];
+     humanMaps=[...new Set(humanMaterials.flatMap(m=>m.getActiveTextures()))];
+     caseChecks.humanSkinnedClones=sourceSkins.length>0&&humanOwners.length>0&&humanOwners.every(({node})=>{
+      const skins=skinsOf(node);
+      return skins.length>0&&skins.every(s=>humanResources.scene.skeletons.includes(s)&&!sourceSkins.includes(s));
+     })&&humanOwners.every(({node},i)=>humanOwners.slice(i+1).every(other=>skinsOf(node).every(s=>!skinsOf(other.node).includes(s))));
+     caseChecks.humanTexturedMaterials=humanMaps.length>0&&humanMaps.every(t=>t.getScene()===humanResources.scene&&humanResources.scene.textures.includes(t));
+    }
+    caseChecks.humanNoAdmission=humanHandle.close()===false&&humanReleases===0&&humanMount.open(humanScope)===null;
+    caseChecks.humanSceneDrained=humanResources.scene.isDisposed===true&&humanMaterials.every(m=>!humanResources.scene.materials.includes(m));
+    if(authored)caseChecks.humanTexturesDrained=humanMaps.length>0&&humanMaps.every(t=>!humanResources.scene.textures.includes(t));
+    caseChecks.humanSharedCacheUntouched=sharedCalls.length===0;
    }finally{
     for(const k of names)A[k]=saved[k];
     humanHandle?.close();humanMount?.recoverQuarantine();humanGate?.dispose();humanPool?.dispose();
     if(humanResources&&!humanResources.scene.isDisposed)humanResources.scene.dispose();
+   }
+   for(const [key,value] of Object.entries(caseChecks))checks[authored?'authored'+key[0].toUpperCase()+key.slice(1):key]=value;
    }
   }finally{
    off?.();for(const clone of clones)if(clone&&!clone.isDisposed())clone.dispose(false,false);
