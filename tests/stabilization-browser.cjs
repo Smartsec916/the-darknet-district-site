@@ -201,6 +201,72 @@ const channel=process.env.BROWSER_CHANNEL||'msedge',result={resources:[],vr:[],t
  result.npcStrictGateCleanup=strictGateCleanup;
  for(const [check,passed] of Object.entries(strictGateCleanup.checks))assert.equal(passed,true,'strict destination cleanup: '+check);
 
+
+ // Real private asset containers, not fake dispose callbacks. A tiny synthetic
+ // animated GLB uses the validated loader without licensed-model dependencies.
+ // This does not certify the authored guard models or checkpoint integration.
+ const privateGuardPool=await page.evaluate(async()=>{
+  const B=BABYLON,A=VoidAssets,source=VoidBabylon.scene,engine=source.getEngine(),before=engine.scenes.slice(),camera=source.activeCamera,checks={};
+  const data=new Float32Array([0,0,0,1,0,0,0,1,0, 0,1, 0,0,0,0,.2,0]);
+  const json={asset:{version:'2.0'},scene:0,scenes:[{nodes:[0]}],nodes:[{name:'fixture-guard',mesh:0}],
+   meshes:[{primitives:[{attributes:{POSITION:0},material:0}]}],materials:[{name:'fixture-material',pbrMetallicRoughness:{baseColorFactor:[.2,.3,.4,1],metallicFactor:0}}],
+   buffers:[{byteLength:data.byteLength}],bufferViews:[{buffer:0,byteOffset:0,byteLength:36,target:34962},{buffer:0,byteOffset:36,byteLength:8},{buffer:0,byteOffset:44,byteLength:24}],
+   accessors:[{bufferView:0,componentType:5126,count:3,type:'VEC3',min:[0,0,0],max:[1,1,0]},{bufferView:1,componentType:5126,count:2,type:'SCALAR',min:[0],max:[1]},{bufferView:2,componentType:5126,count:2,type:'VEC3'}],
+   animations:[{name:'idle',samplers:[{input:1,output:2,interpolation:'LINEAR'}],channels:[{sampler:0,target:{node:0,path:'translation'}}]}]};
+  const encoded=new TextEncoder().encode(JSON.stringify(json)),jsonSize=(encoded.length+3)&~3;
+  const buffer=new ArrayBuffer(28+jsonSize+data.byteLength),view=new DataView(buffer),bytes=new Uint8Array(buffer);
+  view.setUint32(0,0x46546c67,true);view.setUint32(4,2,true);view.setUint32(8,buffer.byteLength,true);
+  view.setUint32(12,jsonSize,true);view.setUint32(16,0x4e4f534a,true);bytes.fill(32,20,20+jsonSize);bytes.set(encoded,20);
+  view.setUint32(20+jsonSize,data.byteLength,true);view.setUint32(24+jsonSize,0x004e4942,true);bytes.set(new Uint8Array(data.buffer),28+jsonSize);
+  const id='isolated-guard-browser-fixture',def={src:'assets/models/isolated-guard-browser-fixture.glb',scale:1,yaw:0};
+  const left=new B.Scene(engine),right=new B.Scene(engine),pools=[],clones=[];
+  const imports=[],make=scene=>{const pool=A.createSceneModelProvider(scene,{load:(spec,target,task,key)=>{
+    imports.push(target);return A.loadContainer({...spec,localBuffer:buffer.slice(0)},target,task,key);
+   }});pools.push(pool);return pool;};
+  let off;
+  try{
+   const p=make(left),q=make(right),events=[];off=p.onLoaded(key=>events.push(key));
+   const first=p.requestModel(id,def);checks.dedup=p.requestModel(id,{...def})===first;
+   checks.loaded=await first===true&&await q.requestModel(id,def)===true;
+   const c=p.container(id),d=q.container(id);
+   if(!c||!d)throw Error('Private browser fixture did not import both containers');
+   checks.independent=c!==d&&c.scene===left&&d.scene===right&&imports.length===2&&imports[0]===left&&imports[1]===right;
+   checks.notShared=A.container(id)===null;
+   checks.notified=events.length===1&&events[0]===id&&off.isSubscribed()===true;
+   const lp=new B.TransformNode('private-fixture-left',left),rp=new B.TransformNode('private-fixture-right',right);
+   checks.rejectForeignParent=p.instance(id,rp)===null;
+   const a=p.instance(id,lp),b=p.instance(id,lp),other=q.instance(id,rp);clones.push(a,b,other);
+   if(!a||!b||!other)throw Error('Private browser fixture failed to clone');
+   const lm=c.materials.find(m=>m.name==='fixture-material'),rm=d.materials.find(m=>m.name==='fixture-material');
+   if(!lm||!rm)throw Error('Private browser fixture missing authored materials');
+   let ld=0,rd=0;lm.onDisposeObservable.add(()=>ld++);rm.onDisposeObservable.add(()=>rd++);
+   const uses=(node,mat)=>node.getChildMeshes().some(m=>m.material===mat);
+   checks.sharedOnlyInsidePool=lm!==rm&&uses(a,lm)&&uses(b,lm)&&uses(other,rm)&&!uses(other,lm);
+   const groups=node=>node.metadata.animationGroups,ga=groups(a),gb=groups(b),go=groups(other);
+   checks.independentAnimations=ga.length===1&&gb.length===1&&go.length===1&&ga[0]!==gb[0]&&gb[0]!==go[0]&&left.animationGroups.includes(ga[0])&&left.animationGroups.includes(gb[0])&&right.animationGroups.includes(go[0]);
+   checks.subscriptionBlocksClose=p.dispose()===false&&ld===0;off();
+   checks.liveClonesBlockClose=p.dispose()===false&&ld===0&&off.isSubscribed()===false;
+   checks.closedToNewWork=p.container(id)===null&&p.instance(id,lp)===null&&await p.requestModel(id,def)===false;
+   a.dispose(false,false);
+   checks.firstCloneEvidence=p.instanceAnimationCleanupVerified(a)===true&&p.instanceMorphCleanupVerified(a)===true&&!left.animationGroups.includes(ga[0]);
+   checks.secondCloneProtected=p.dispose()===false&&ld===0&&!b.isDisposed()&&uses(b,lm)&&left.animationGroups.includes(gb[0]);
+   b.dispose(false,false);
+   checks.secondCloneEvidence=p.instanceAnimationCleanupVerified(b)===true&&p.instanceMorphCleanupVerified(b)===true&&!left.animationGroups.includes(gb[0]);
+   checks.leftDrained=p.dispose()===true&&ld===1&&p.dispose()===true&&ld===1&&!left.materials.includes(lm);
+   checks.rightUnaffected=rd===0&&!other.isDisposed()&&uses(other,rm)&&right.animationGroups.includes(go[0])&&q.container(id)===d;
+   other.dispose(false,false);
+   checks.rightDrained=q.instanceAnimationCleanupVerified(other)===true&&q.instanceMorphCleanupVerified(other)===true&&q.dispose()===true&&rd===1&&!right.materials.includes(rm);
+  }finally{
+   off?.();for(const clone of clones)if(clone&&!clone.isDisposed())clone.dispose(false,false);
+   for(const pool of pools)pool.dispose();left.dispose();right.dispose();
+  }
+  checks.playerSceneUnchanged=source.isDisposed===false&&VoidBabylon.scene===source&&source.activeCamera===camera&&engine.scenes.length===before.length&&before.every((s,i)=>engine.scenes[i]===s);
+  return checks;
+ });
+ console.log('NPC PRIVATE GUARD POOL BABYLON',JSON.stringify(privateGuardPool));
+ result.npcPrivateGuardPool=privateGuardPool;
+ for(const [check,passed] of Object.entries(privateGuardPool))assert.equal(passed,true,'private guard pool: '+check);
+
  // Check the actual scanner owner against the game's Babylon GlowLayer, not
  // a fake removal callback. Use a disposable scene and query while meshes
  // are still alive, so scene/mesh disposal cannot hide retained exclusions.
