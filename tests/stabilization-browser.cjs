@@ -124,6 +124,64 @@ const channel=process.env.BROWSER_CHANNEL||'msedge',result={resources:[],vr:[],t
  result.npcDestination=destinationMount;
  for(const [check,passed] of Object.entries(destinationMount))assert.equal(passed,true,'isolated destination: '+check);
 
+ // Exercise strict historical gate admission with actual Babylon Scene disposal.
+ // The real gate reports its own evidence (including any outstanding guard
+ // proof); the controlled gate cases isolate reservation and external-proof
+ // behavior without pretending to be a production renderer verifier.
+ const strictGateCleanup=await page.evaluate(async()=>{
+  const response=await fetch('./void-runner/ncz-npc-destination.js');
+  if(!response.ok)throw Error('Strict destination module unavailable: '+response.status);
+  const localModule={exports:{}};new Function('module',await response.text())(localModule);
+  const {createDestinationMount,createIsolatedSceneFactory}=localModule.exports,B=BABYLON,Q=VoidQuarters;
+  const sourceScene=VoidBabylon.scene,engine=sourceScene.getEngine(),before=engine.scenes.slice(),camera=sourceScene.activeCamera;
+  const keys=['sceneLive','callbacks','staticResources','robotGuards','humanGuards','humanMaterials','humanTextures','scannerGlow','hologram'];
+  const flags=Object.fromEntries(keys.map(k=>[k,true])),checks={},observations={};
+  for(const scenario of ['actual','controlled','failed-history']){
+   const scope={account:'strict-browser-fixture',session:{},actor:'strict-'+scenario,generation:1,leg:0,link:'north-fixture',lane:'north:foot-w',from:'oldtown',to:'avenue',sourceScene,sourceIdentity:{}};
+   let resources,gate,handle,mount,external=false,reservations=0,releases=0,externalCalls=0,disposed=0,observedExternal=false,controlledSnapshot;
+   const factory=createIsolatedSceneFactory({B,engine,Q,quality:'low',requireGateCleanup:true,confirmGateDisposed:ctx=>{
+    externalCalls++;
+    observedExternal=ctx.gate===gate&&ctx.resources===resources&&resources.scene.isDisposed===true&&sourceScene.isDisposed===false;
+    return observedExternal&&external;
+   }});
+   try{
+    mount=createDestinationMount({Q,isCurrent:()=>true,
+     reserveDestination:()=>{reservations++;return ()=>{releases++;return true;};},
+     makeScene:s=>{resources=factory.makeScene(s);resources.scene.onDisposeObservable.add(()=>disposed++);return resources;},
+     buildGate:opts=>{
+      if(scenario==='actual')gate=VoidGates.build(opts);
+      else gate={quarter:opts.quarter,tick(){},actorPosition(){return null;},cleanupSnapshot:()=>controlledSnapshot,
+       dispose(){controlledSnapshot=Object.freeze({...flags,sceneLive:resources.scene.isDisposed===false,hologram:scenario!=='failed-history'});}};
+      return gate;
+     },
+     captureGateCleanup:factory.captureGateCleanup,confirmDisposed:factory.confirmDisposed});
+    handle=mount.open(scope);if(!handle)throw Error('Strict browser destination mount failed: '+scenario);
+    const deferred=resources.dispose()===false&&resources.scene.isDisposed===false;
+    const closed=handle.close(),snapshot=gate.cleanupSnapshot();
+    const shape=!!snapshot&&Object.isFrozen(snapshot)&&Object.keys(snapshot).length===keys.length&&keys.every(k=>typeof Object.getOwnPropertyDescriptor(snapshot,k)?.value==='boolean');
+    const complete=shape&&keys.every(k=>snapshot[k]===true);
+    observations[scenario]={flags:snapshot,complete,externalCallsBeforeRecovery:externalCalls};
+    checks[scenario+':deferred']=deferred;
+    checks[scenario+':snapshot']=shape&&snapshot.sceneLive===true&&gate.cleanupSnapshot()===snapshot;
+    checks[scenario+':scene-disposed']=resources.scene.isDisposed===true&&disposed===1;
+    checks[scenario+':hold']=closed===false&&releases===0&&mount.open(scope)===null&&reservations===1;
+    checks[scenario+':external-gate']=externalCalls===(complete?1:0)&&(!complete||observedExternal);
+    external=true;
+    if(scenario==='failed-history')controlledSnapshot=Object.freeze({...flags});
+    const recovered=mount.recoverQuarantine();
+    checks[scenario+':recovery']=recovered===complete&&releases===(complete?1:0)&&externalCalls===(complete?2:0);
+    checks[scenario+':one-shot']=mount.recoverQuarantine()===false&&handle.close()===complete&&releases===(complete?1:0)&&disposed===1;
+    if(scenario==='controlled')checks[scenario+':complete']=complete;
+    if(scenario==='failed-history')checks[scenario+':incomplete']=!complete;
+   }finally{handle?.close();if(resources&&!resources.scene.isDisposed)resources.scene.dispose();}
+  }
+  checks.sourceIsolated=sourceScene.isDisposed===false&&VoidBabylon.scene===sourceScene&&sourceScene.activeCamera===camera&&engine.scenes.length===before.length&&before.every((s,i)=>engine.scenes[i]===s);
+  return {checks,observations};
+ });
+ console.log('NPC STRICT GATE BABYLON',JSON.stringify(strictGateCleanup));
+ result.npcStrictGateCleanup=strictGateCleanup;
+ for(const [check,passed] of Object.entries(strictGateCleanup.checks))assert.equal(passed,true,'strict destination cleanup: '+check);
+
  // Check the actual scanner owner against the game's Babylon GlowLayer, not
  // a fake removal callback. Use a disposable scene and query while meshes
  // are still alive, so scene/mesh disposal cannot hide retained exclusions.
