@@ -508,7 +508,7 @@ const channel=process.env.BROWSER_CHANNEL||'msedge',result={resources:[],vr:[],t
   const a=source.indexOf('  function spawnGuard(p){'),b=source.indexOf('\n\n  for(const g of Q.gatesOf',a);
   const c=source.indexOf('  const materialRegistries=()=>'),d=source.indexOf('  return {tick,doors,scan,',c);
   if(a<0||b<=a||c<0||d<=c)throw Error('Human material source boundary unavailable');
-  const createSpawn=new Function('root','instance','LOOKS','parent','own','UNIFORM','B',source.slice(a,b)+'\nreturn spawnGuard;');
+  const createSpawn=new Function('root','instance','LOOKS','parent','own','UNIFORM','B','isolatedGuardModels',source.slice(a,b)+'\nreturn spawnGuard;');
   const createProof=new Function('scene','guards','own','robotGuardKind',
    'let cleanupOutcome=null,humanGuardMaterialResources=null;\n'+source.slice(c,d)+
    '\nreturn {capture(){humanGuardMaterialResources=captureHumanGuardMaterials();return !!humanGuardMaterialResources;},finish(){cleanupOutcome=true;return humanGuardMaterialCleanupVerified();}};');
@@ -527,7 +527,7 @@ const channel=process.env.BROWSER_CHANNEL||'msedge',result={resources:[],vr:[],t
      const coat=B.MeshBuilder.CreateBox('coat',{size:1},scene),hair=B.MeshBuilder.CreateBox('hair',{size:1},scene);
      coat.parent=node;hair.parent=node;coat.material=base;hair.material=cached;
      const own=[],guard={kind:'private',gate:'material-test',i:0,x:0,z:0,yaw:0};
-     const spawn=createSpawn({},()=>node,['fixture'],null,own,new B.Color3(.1,.2,.3),B);
+     const spawn=createSpawn({},()=>node,['fixture'],null,own,new B.Color3(.1,.2,.3),B,false);
      spawn(guard);
      const local=coat.material,key=kind+':'+fault;
      if(!local||local===base||own.length!==1||own[0]!==local)throw Error('Uniform clone ownership unavailable: '+key);
@@ -573,7 +573,7 @@ const channel=process.env.BROWSER_CHANNEL||'msedge',result={resources:[],vr:[],t
      coat.parent=node;coat.material=base;
      const own=[],guard={kind:'private',gate:'texture-test',i:0,x:0,z:0,yaw:0};
      const initial=new Set(scene.textures);
-     createSpawn({},()=>node,['fixture'],null,own,new B.Color3(.1,.2,.3),B)(guard);
+     createSpawn({},()=>node,['fixture'],null,own,new B.Color3(.1,.2,.3),B,false)(guard);
      const local=coat.material,key='texture:'+kind+':'+fault;
      const copies=scene.textures.filter(t=>!initial.has(t));
      if(!copies.length||local===base)throw Error('Expected Babylon clone wrappers: '+key);

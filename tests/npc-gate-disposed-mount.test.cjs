@@ -428,7 +428,7 @@ test('human guard material proof fails closed for unregistered material or missi
 test('fallback uniform must not claim its original material as gate-owned',()=>{
  const a=source.indexOf('  function spawnGuard(p){'),b=source.indexOf('\n\n  for(const g of Q.gatesOf',a);assert.ok(a>=0&&b>a);
  const material={name:'uniform',clone(){return this;}},mesh={name:'coat',material},node={position:{set(){}},rotation:{},metadata:{},getChildMeshes:()=>[mesh]},own=[];
- const spawn=new Function('root','instance','LOOKS','parent','own','UNIFORM','B',source.slice(a,b)+'\nreturn spawnGuard;')({},()=>node,['look'],null,own,{},{});const p={kind:'private',gate:'test',i:0};
+ const spawn=new Function('root','instance','LOOKS','parent','own','UNIFORM','B','isolatedGuardModels',source.slice(a,b)+'\nreturn spawnGuard;')({},()=>node,['look'],null,own,{},{},false);const p={kind:'private',gate:'test',i:0};
  spawn(p);assert.equal(mesh.material,material);assert.equal(own.length,0);
 });
 
@@ -441,7 +441,7 @@ function uniformTextureFixture({fault=''}={}){
  const external={getActiveTextures:()=>[other]};scene.materials.push(base,external);
  const mesh={name:'coat',material:base},node={position:{set(){}},rotation:{},metadata:{},getChildMeshes:()=>[mesh],getDescendants:()=>[],dispose(){}},own=[];
  const a=source.indexOf('  function spawnGuard(p){'),b=source.indexOf('\n\n  for(const g of Q.gatesOf',a);
- const spawn=new Function('root','instance','LOOKS','parent','own','UNIFORM','B',source.slice(a,b)+'\nreturn spawnGuard;')({},()=>node,['look'],null,own,{},{});
+ const spawn=new Function('root','instance','LOOKS','parent','own','UNIFORM','B','isolatedGuardModels',source.slice(a,b)+'\nreturn spawnGuard;')({},()=>node,['look'],null,own,{},{},false);
  const guard={kind:'private',gate:'test',i:0};spawn(guard);
  const copy=scene.textures.find(t=>t.name==='clone-map'),emissive=scene.textures.find(t=>t.name==='clone-emissive');
  if(fault==='shared')external.getActiveTextures=()=>[other,copy];
