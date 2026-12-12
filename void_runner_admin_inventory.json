@@ -79415,7 +79415,7 @@
       "spawn"
     ]
   },
-  "revision": "f2081d9d221d7b5a",
+  "revision": "312bfb3fce64aaab",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -103456,13 +103456,13 @@
     "void-runner/content.js": "f0a387c90a7359a9f9571dc31f8fac19c26c74f8108380e854a06b1804d7f9dd",
     "void-runner/conversation-history.js": "81244b2e623ec0aa9a0bad40fb6d5705c264b61f790bff8dc5391885f8ccccba",
     "void-runner/conversation-ui.js": "db91055b789400c8bad4d811b5e78d836bdada59152d7106155ffd3328b7356d",
-    "void-runner/corporate-actors.js": "a4ce70e0cbcb4824e8448307f75bb4a3790df579671f7e8e53d9fa2e3f6c9d66",
+    "void-runner/corporate-actors.js": "675d593ebf0d756c80df79403dd0f676b51d2f02cf64c45d810722da21bca8e9",
     "void-runner/corporate-build.js": "d4b9a9eccbb0664091ee3117cd7261c322164f304342409386d549e7cda3c6f5",
     "void-runner/corporate-integration.js": "8f3bfa9d2b5c710a0df5eba90b45e231cb1ea49517a1e50aac38aaa6756226e3",
     "void-runner/corporate-security.js": "dab3f0b81984694d41bd7364a2f6ed2f3bd89eeff74b4ef9db493b037220c8e4",
     "void-runner/corporate.js": "44e87ff810126250fb5005ac91f0dd05c0c71ebba394e73b66baf8313492a319",
     "void-runner/crosswalks.js": "69acf44a540a6ba7314d68bf38fa74ad93482ca993629675eae3ca0d8a9a1d60",
-    "void-runner/crowd.js": "d881977e223d5cc87a0329f27be827637bd68a4e07616e845fb3c8ef300c3bb2",
+    "void-runner/crowd.js": "da29dfa6b20a3989c69f70c4dde6fec0732d06c9fa200e5c01c27357614cae0d",
     "void-runner/cult-room-build.js": "0c214de2d365ced6fb53b49724e2f1e98cd629ab16b3a2981929399237f6efc4",
     "void-runner/cult-room-editor.js": "9b23ec2070f4f29563f029af14e960326abacd20403bf53842c86af8535be865",
     "void-runner/cult-room.js": "e4c485f0586d02c2aae26b5bfb4940f4e8abc434726aa42e9044734565431a1c",
@@ -103601,7 +103601,7 @@
     "void-runner/ncz-food-interactions.js": "e345a296de348a9bddfc6f32732504e62711b6286795ca789f415e49fd598b93",
     "void-runner/ncz-food-stands.js": "8fc0dde859347fde1ef224da33f236fe8493efdefa4dbd76ab3b3862ed2ad6f6",
     "void-runner/ncz-gate-transit.js": "25c9ed0ea85304b03bb81a20a5323ec8c3835def426609d9c45b773ce9e44809",
-    "void-runner/ncz-gates.js": "fa2a8b6d81a1868c73268c2706f726f06f97df6e73cb6130fccd860d724503a1",
+    "void-runner/ncz-gates.js": "2357a641a4ecc016f055f4948ea4acbaa708bd42b3098a049a374fbfe1409e84",
     "void-runner/ncz-industrial.js": "9ce9e2c02a9e91d727917a4966f7863a0081251160c45290e2179c6c46903081",
     "void-runner/ncz-nightclub.js": "e9a12e911b40497ba358db8fae2469bb2631af5c11bcdc7a29337dc19043a3da",
     "void-runner/ncz-nightlife.js": "294624d5e52ae2ac2537fcee76f9a9814a9c6206efaaaf64ceaff8d8f081eea3",

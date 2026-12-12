@@ -57,7 +57,7 @@
    // starts: the first time anyone sees it, it is standing guard (cross-fading from the bind pose showed a robot lowering its arms, for seconds on a slow machine).
    const first=(node.metadata?.animationGroups||[]).find(g=>g.name==='idle'||g.name.endsWith('-idle'));
    for(const ta of first?.targetedAnimations||[]){try{const v=ta.animation.evaluate(first.from),cur=ta.target?.[ta.animation.targetProperty];if(cur?.copyFrom&&v)cur.copyFrom(v);}catch(e){}}
-   ctrl=C.animate(node,M.look,'idle');
+   ctrl=C.animate(node,M.look,'idle',{isolated:!useSharedModel});
    shell.setEnabled(false);r.model=node;r.anim=ctrl;r.modelLook=M.look;arm();}
   // What the robot carries (VoidCrowd.robots held): one more shared model, hung on the hand joint. It arrives after the robot; until then the hand is empty.
   function arm(){const H=M.held;if(gone||gun||!node||!H||r.unarmed)return;if(!A.container?.(H.id)){try{A.requestModel?.(H.id,H.def,scene);}catch(e){}return;}

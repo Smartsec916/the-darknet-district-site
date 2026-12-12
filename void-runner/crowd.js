@@ -201,8 +201,13 @@
  // Browser side: one controller per figure, playing a clip from its own cloned animation groups.
  const groups=new Set(),controllers=new Set();let made=0;
  const ctrls=new WeakMap();   // the animation controller of each figure, for scripts that move a figure the scene already placed (district-life.js)
- function animate(node,look,clip){const made=animate_(node,look,clip);if(made)ctrls.set(node,made);return made;}
- function animate_(node,look,clip){
+ // An isolated destination owns its guard controller. Player-scene release,
+ // culling and figure lookup must not operate on that independent scene.
+ function animate(node,look,clip,options){
+  const isolated=options?.isolated===true,scope=isolated?{groups:new Set(),controllers:new Set(),ctrls:new WeakMap(),isolated}:{groups,controllers,ctrls};
+  const made=animate_(node,look,clip,scope);if(made)scope.ctrls.set(node,made);return made;
+ }
+ function animate_(node,look,clip,{groups,controllers,ctrls,isolated=false}){
   const list=node.metadata?.animationGroups||[];list.forEach(g=>groups.add(g));
   const bones={};for(const t of node.getDescendants(false))for(const b of ['LeftUpLeg','RightUpLeg','LeftLeg','RightLeg','LeftArm','RightArm'])if(t.name.endsWith('mixamorig:'+b)&&t.rotationQuaternion)bones[b]={node:t,rest:t.rotationQuaternion.clone()};
   const speed=.9+(hash(node.name)%20)/100;let current=null,named=clip,walking=false,active=true,culled=false,held=false,heldAt=0,heldFor=0,heldN=0,disposed=false;
@@ -217,6 +222,7 @@
   // Shared actions are bound on first explicit use. Ambient selection still uses the native catalog.
   let requested=null;const unavailable=new Set();
   function loadShared(name){
+   if(isolated)return false; // Only clips already owned by the private model.
    const L=root.VoidAnimLibrary,src=L?.clip?.(name),m=/^([a-z0-9-]+)\/([a-z0-9-]+)$/.exec(name);
    if(!src&&!m)return false;
    if(src?.library==='sexyzips'){
@@ -281,7 +287,7 @@
   let cleanupComplete=false;
   function dispose(){if(disposed)return;disposed=true;once=null;if(perf){clearTimeout(perf.timer);perf=null;}let failed=false,firstError;for(const g of list){groups.delete(g);try{g.stop();}catch(error){if(!failed){failed=true;firstError=error;}}}controllers.delete(api);if(ctrls.get(node)===api)ctrls.delete(node);cleanupComplete=!failed;if(failed)throw firstError;}
   const controllerCleanupVerified=()=>disposed&&cleanupComplete&&!controllers.has(api)&&ctrls.get(node)!==api;
-  const serial=made++,api={play,playOnce,walk,look,node,setWalkRate(rate){if(current&&named==='walk'&&!perf&&!once)current.speedRatio=rate;},setActive,setCulled,lod,dispose,controllerCleanupVerified,has:name=>clipIn(look,name)===name,perform,get performing(){return perf?perf.clip:null;},get busy(){return !!once||!!perf;},get clip(){return named;},get active(){return active;},get culled(){return culled;},get held(){return held;}};
+  const serial=isolated?0:made++,api={play,playOnce,walk,look,node,setWalkRate(rate){if(current&&named==='walk'&&!perf&&!once)current.speedRatio=rate;},setActive,setCulled,lod,dispose,controllerCleanupVerified,has:name=>clipIn(look,name)===name,perform,get performing(){return perf?perf.clip:null;},get busy(){return !!once||!!perf;},get clip(){return named;},get active(){return active;},get culled(){return culled;},get held(){return held;}};
   controllers.add(api);node.onDisposeObservable?.addOnce(dispose);play(clip);return api;
  }
  function release(){for(const c of [...controllers])c.dispose();groups.clear();}
