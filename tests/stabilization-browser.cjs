@@ -244,6 +244,24 @@ const channel=process.env.BROWSER_CHANNEL||'msedge',result={resources:[],vr:[],t
    checks.sharedOnlyInsidePool=lm!==rm&&uses(a,lm)&&uses(b,lm)&&uses(other,rm)&&!uses(other,lm);
    const groups=node=>node.metadata.animationGroups,ga=groups(a),gb=groups(b),go=groups(other);
    checks.independentAnimations=ga.length===1&&gb.length===1&&go.length===1&&ga[0]!==gb[0]&&gb[0]!==go[0]&&left.animationGroups.includes(ga[0])&&left.animationGroups.includes(gb[0])&&right.animationGroups.includes(go[0]);
+   // Use a fresh copy of the real crowd module so release() exercises the
+   // shared controller registry without stopping the actual player's NPCs.
+   const crowdResponse=await fetch('./void-runner/crowd.js');
+   if(!crowdResponse.ok)throw Error('Private animation fixture crowd module unavailable');
+   const crowdModule={exports:{}};new Function('module',await crowdResponse.text())(crowdModule);
+   const C=crowdModule.exports;
+   const ordinary=C.animate(a,'npc-security','idle'),privateLeft=C.animate(b,'npc-security','idle',{isolated:true}),privateRight=C.animate(other,'npc-security','idle',{isolated:true});
+   try{
+    checks.isolatedControllerRegistries=C.controller(a)===ordinary&&C.figures().has(ordinary)&&C.controller(b)===null&&C.controller(other)===null&&!C.figures().has(privateLeft)&&!C.figures().has(privateRight);
+    checks.isolatedClipsInitiallyPlaying=ga[0].isPlaying===true&&gb[0].isPlaying===true&&go[0].isPlaying===true;
+    C.release();
+    checks.sharedReleaseOrdinary=ordinary.controllerCleanupVerified()===true&&ga[0].isPlaying===false&&C.controller(a)===null&&C.figures().size===0;
+    checks.sharedReleasePrivate=privateLeft.controllerCleanupVerified()===false&&privateRight.controllerCleanupVerified()===false&&gb[0].isPlaying===true&&go[0].isPlaying===true&&left.animationGroups.includes(gb[0])&&right.animationGroups.includes(go[0]);
+    privateLeft.dispose();
+    checks.independentPrivateDispose=privateLeft.controllerCleanupVerified()===true&&gb[0].isPlaying===false&&privateRight.controllerCleanupVerified()===false&&go[0].isPlaying===true;
+    C.release();privateRight.dispose();
+    checks.privateControllerCleanup=privateRight.controllerCleanupVerified()===true&&go[0].isPlaying===false;
+   }finally{ordinary.dispose();privateLeft.dispose();privateRight.dispose();C.release();}
    checks.subscriptionBlocksClose=p.dispose()===false&&ld===0;off();
    checks.liveClonesBlockClose=p.dispose()===false&&ld===0&&off.isSubscribed()===false;
    checks.closedToNewWork=p.container(id)===null&&p.instance(id,lp)===null&&await p.requestModel(id,def)===false;
@@ -284,12 +302,15 @@ const channel=process.env.BROWSER_CHANNEL||'msedge',result={resources:[],vr:[],t
     checks.robotHeldMounted=robots.length>0&&robots.every(p=>p.robot?.held?.getScene()===resources.scene&&p.robot.held.parent?.name.endsWith('mixamorig:'+spec.held.hand));
     const owners=robots.flatMap(p=>[p.robot?.model,p.robot?.held]).filter(Boolean);
     checks.robotClonesDistinct=owners.length===robots.length*2&&new Set(owners).size===owners.length;
+    const guardControllers=robots.map(p=>({model:p.robot?.model,controller:p.robot?.anim}));
+    checks.robotControllersPrivate=guardControllers.length>0&&guardControllers.every(({model,controller})=>model&&controller&&VoidCrowd.controller(model)===null&&!VoidCrowd.figures().has(controller)&&controller.controllerCleanupVerified()===false);
     const materials=[...bodyContainer.materials,...heldContainer.materials],registry=resources.scene.materials;
     // Fixture-only ordering: gate before pool before scene. No factory lifetime
     // integration or independent external proof is implied.
     gate.dispose();
     const history=gate.cleanupSnapshot();
     checks.robotNodesDisposed=owners.length>0&&owners.every(n=>n.isDisposed()===true);
+    checks.robotControllersReleased=guardControllers.length>0&&guardControllers.every(({controller})=>controller?.controllerCleanupVerified()===true);
     checks.robotCleanupEvidence=owners.length>0&&owners.every(n=>pool.instanceAnimationCleanupVerified(n)===true&&pool.instanceMorphCleanupVerified(n)===true);
     checks.robotMaterialsRetainedUntilPool=materials.length>0&&materials.every(m=>registry.includes(m));
     checks.robotPoolDrained=pool.dispose()===true&&pool.dispose()===true&&materials.every(m=>!registry.includes(m));
