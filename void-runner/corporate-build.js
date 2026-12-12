@@ -211,7 +211,7 @@
    if(fog&&time>fogNext){fogNext=time+.5;if(fog.reveal(player.x,player.z,18)>0)fogDirty=true;if(fogDirty&&time>fogSaved+4){fogSaved=time;fogDirty=false;if(flags)Area.save(space,fog,flags);try{save();}catch{}}}}
   return {tick,security:sec,fog,space,robots,cameras:cams,drones:drs,counts:n,say,get detection(){return sec.detection;},meshCount:()=>node.getChildMeshes().length,
    dispose(){if(disposed)return;disposed=true;if(fog&&flags){Area.save(space,fog,flags);try{save();}catch{}}hud.remove();rain?.dispose();for(const r of robots)r.dispose();for(const c of cams)c.dispose();for(const d of drs)d.dispose();for(const b of bubbles){b.m.dispose();b.tex.dispose();b.mat.dispose();}bubbles.length=0;
-    node.dispose(false,true);for(const o of own)try{o.dispose();}catch{}own.length=0;
+    node.dispose(false,false);for(const o of own)try{o.dispose();}catch{}own.length=0;
     scene.clearColor=prev.clear;scene.fogMode=prev.fogMode;scene.fogDensity=prev.fogDensity;scene.fogColor=prev.fogColor;ip.exposure=prev.exposure;ip.contrast=prev.contrast;if(prev.env!=null)scene.environmentIntensity=prev.env;
     if(sun&&lightPrev.sun!=null)sun.intensity=lightPrev.sun;if(ambient){if(lightPrev.amb!=null)ambient.intensity=lightPrev.amb;if(lightPrev.dif)ambient.diffuse=lightPrev.dif;if(lightPrev.gnd&&ambient.groundColor)ambient.groundColor=lightPrev.gnd;}}};
  }

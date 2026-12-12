@@ -1,0 +1,170 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict');
+const source=require('node:fs').readFileSync(require.resolve('../void-runner/npc-made.js'),'utf8');
+const start=source.indexOf('  let mountedGateStepping=false;'),end=source.indexOf('  function step(p,dt,cam)',start);
+assert.ok(start>=0&&end>start);
+const body=source.slice(start,end);
+function fixture({optIn=true,realCoordinator=false}={}){
+ const scene={},self={},session={},user={uid:'pilot'},token={},g={quarter:'oldtown'};
+ let scope=true,pin=true,enabled=true,dead=false,hook=()=>{},leaseHook=()=>{},calls=0,cancels=0,leaseCalls=0;
+ const n={getScene:()=>scene,isEnabled:()=>enabled,isDisposed:()=>dead,position:{x:4,y:1,z:5,set(x,y,z){Object.assign(this,{x,y,z});}},rotation:{y:0}};
+ const p={id:'iris',node:n,c:{},s:{itineraryRoute:'keep'},y:1,clip:'idle',anim:{setActive(){},play(){}}},people=new Map([['iris',p]]),item={position:[4,1,5]},items=new Map([['iris',item]]);
+ let proposal={phase:'entry',identity:n,movement:{clip:'walk',x:4.08,z:5,yaw:1}};
+ const T={advanceActorSource(t,dt,speed,identity){calls++;assert.equal(t,token);assert.equal(dt,.08);assert.equal(speed,1);assert.equal(identity,n);hook();return proposal;},releaseActorGateClaim(t){assert.equal(t,token);cancels++;}};
+ const root={VoidGateTransit:T,VoidBabylon:{district:{gates:g,streetPair:{made:self}}}};
+ let coordinator=null,reclaim=()=>null,pending=false;
+ if(realCoordinator){
+  const owner=Object.freeze({account:'pilot',actor:p.id,identity:n,controller:g,quarter:'oldtown',session,generation:1,leg:0});
+  const candidate=Object.freeze({actor:p.id,identity:n,from:'oldtown',to:'avenue',lane:'north',via:'gate:north',position:Object.freeze({identity:n,quarter:'oldtown',x:4,z:5}),entryPolicyCurrent:()=>true,scanPolicyCurrent:()=>true});
+  T.claimActorGate=()=>coordinator.actorHandoffContext({actor:p.id,identity:n,sourceController:g,sourceLease:token,lane:'north',from:'oldtown',to:'avenue'})?token:null;
+  coordinator=require('../void-runner/ncz-npc-ownership.js').createSourceLeaseCoordinator({getTransit:()=>T,isCurrent:(o,c)=>scope&&o===owner&&c===candidate});
+  assert.equal(coordinator.claim(owner,candidate),token);
+  T.actorSourceSettlementPending=t=>t===token&&pending;
+  reclaim=()=>coordinator.claim(owner,candidate);
+ }
+ const sourceOwnership=optIn?{sourceLeaseFor(q){leaseCalls++;assert.equal(q.identity,n);assert.equal(q.controller,g);assert.equal(q.session,session);leaseHook();if(realCoordinator)return coordinator.sourceLeaseFor(q);assert.equal(q.user,'pilot');return token;}}:null;
+ if(realCoordinator&&sourceOwnership)sourceOwnership.cancel=t=>coordinator.cancel(t);
+ const deps={sourceOwnership,root,self,scene,retirementScopeCurrent:()=>scope,sourceSuppressed:()=>false,people,items,where:{quarter:'oldtown'},mountedSession:session,mountedUser:user,gatePinned:()=>pin,cfg:{speed:1},yAt:()=>2};
+ const advance=new Function(...Object.keys(deps),body+'return advanceMountedGateSource;')(...Object.values(deps));
+ return {n,p,item,root,people,user,reclaim,setPending:v=>pending=v,leaseCalls:()=>leaseCalls,advance:()=>advance(p,.08),calls:()=>calls,cancels:()=>cancels,hook:f=>hook=f,leaseHook:f=>leaseHook=f,scope:v=>scope=v,pin:v=>pin=v,enabled:v=>enabled=v,dead:v=>dead=v,proposal:v=>proposal=v};
+}
+test('opt-in mounted frame applies the controller proposal and preserves itinerary',()=>{
+ const f=fixture();assert.equal(f.advance(),true);assert.equal(f.n.position.x,4.08);assert.equal(f.n.position.y,2);assert.equal(f.n.rotation.y,1);assert.equal(f.p.s.x,4.08);assert.equal(f.p.s.itineraryRoute,'keep');assert.equal(f.item.position[0],4.08);assert.equal(f.p.clip,'walk');assert.equal(f.calls(),1);
+});
+test('ordinary mount and unpinned or stale actor cannot drive a checkpoint',()=>{
+ for(const f of [fixture({optIn:false}),fixture(),fixture(),fixture(),fixture()]){
+  if(f.calls()!==0)throw Error('bad fixture');
+ }
+ for(const setup of [f=>f.scope(false),f=>f.pin(false),f=>f.enabled(false),f=>f.dead(true),f=>f.people.delete('iris'),f=>f.root.VoidBabylon.district.streetPair.made={}]){const f=fixture();setup(f);assert.equal(f.advance(),false);assert.equal(f.calls(),0);assert.equal(f.n.position.x,4);}
+ const f=fixture({optIn:false});assert.equal(f.advance(),false);assert.equal(f.calls(),0);
+});
+test('scope change before controller invocation cannot advance lease',()=>{
+ const f=fixture();f.leaseHook(()=>f.scope(false));assert.equal(f.advance(),false);assert.equal(f.calls(),0);assert.equal(f.n.position.x,4);
+});
+test('scope change or replacement during controller callback cannot move actor',()=>{
+ for(const change of [f=>f.scope(false),f=>f.people.set('iris',{node:{}}),f=>f.root.VoidGateTransit={},f=>f.enabled(false)]){const f=fixture();f.hook(()=>change(f));assert.equal(f.advance(),false);assert.equal(f.n.position.x,4);assert.equal(f.cancels(),1);}
+});
+test('foreign, idle and malformed results never move mounted actor',()=>{
+ for(const m of [null,{phase:'entry',identity:{},movement:{clip:'walk',x:4.08,z:5,yaw:1}},{phase:'scanning',movement:null}]){
+  const f=fixture();f.proposal(m);assert.equal(f.advance(),false);assert.equal(f.n.position.x,4);
+ }
+ for(const m of [{clip:'idle',x:4,z:5},{clip:'idle',x:4.01,z:5},{clip:'walk',x:4.12,z:5,yaw:0},{clip:'walk',x:4.08,z:5,yaw:NaN}]){const f=fixture();f.proposal({phase:'entry',identity:f.n,movement:m});assert.equal(f.advance(),false);assert.equal(f.n.position.x,4);}
+});
+test('actual mounted step calls the opt-in frame binding only after retreat precedence',()=>{
+ const step=source.slice(end,source.indexOf('  function sync(){',end));
+ assert.ok(step.indexOf('if(retreat)')>=0);assert.ok(step.indexOf('if(retreat)')<step.indexOf('if(advanceMountedGateSource(p,dt))return;'));
+ assert.ok(step.includes('if(pinned){\n    if(advanceMountedGateSource(p,dt))return;'));
+});
+
+test('mounted Firebase user UID matches the real coordinator account lease',()=>{
+ const f=fixture({realCoordinator:true});assert.equal(f.advance(),true);assert.equal(f.calls(),1);assert.equal(f.n.position.x,4.08);
+ const foreign=fixture({realCoordinator:true});foreign.user.uid='other';assert.equal(foreign.advance(),false);assert.equal(foreign.calls(),0);
+});
+test('missing or blank mounted UID fails before requesting a lease',()=>{
+ for(const uid of [undefined,null,'','  ',{}]){const f=fixture();f.user.uid=uid;assert.equal(f.advance(),false);assert.equal(f.leaseCalls(),0);assert.equal(f.calls(),0);}
+});
+test('UID mutation during lease lookup or movement observation cannot move the actor',()=>{
+ const f=fixture();f.leaseHook(()=>{f.user.uid='other';});assert.equal(f.advance(),false);assert.equal(f.calls(),0);assert.equal(f.n.position.x,4);
+ const g=fixture();g.hook(()=>{g.user.uid='other';});assert.equal(g.advance(),false);assert.equal(g.calls(),1);assert.equal(g.cancels(),1);assert.equal(g.n.position.x,4);
+});
+
+test('invalid mounted movement cancels the exact coordinator lease and permits a subsequent claim',()=>{
+ const f=fixture({realCoordinator:true});
+ f.proposal({phase:'entry',identity:f.n,movement:{clip:'walk',x:5,z:5,yaw:0}});
+ assert.equal(f.advance(),false);assert.equal(f.n.position.x,4);assert.equal(f.cancels(),1);
+ assert.ok(f.reclaim());
+});
+test('refused owned cancellation never falls back to raw controller release',()=>{
+ const f=fixture({realCoordinator:true});f.setPending(true);
+ f.proposal({phase:'entry',identity:f.n,movement:{clip:'walk',x:5,z:5,yaw:0}});
+ assert.equal(f.advance(),false);assert.equal(f.n.position.x,4);assert.equal(f.cancels(),0);
+ assert.equal(f.reclaim(),null);
+});
+
+
+function stagedDestinationFixture(sourceText,{registry=true}={}){
+ const a=sourceText.indexOf('  let stagingGateDestination=false,'),b=sourceText.indexOf('  const self={tick,claimGateDeparture',a);
+ assert.ok(a>=0&&b>a);
+ const ownedDriver={},self={},session={},user={uid:'pilot'},engine={},B={},A={},looks={},destinationRegistry=registry?{}:null;
+ let actualSession=session,actualUser=user,active=true,controllerCalls=0,transferCalls=0,stops=0,controllerHook=()=>{},transferHook=()=>{};
+ const owner={account:'pilot',actor:'monk',session},sourceLedger={read:(account,actor)=>account==='pilot'&&actor==='monk'?owner:null};
+ let controllerOptions,transferOptions;
+ const controller={},transfer={requestStop(){stops++;},status:()=> 'waiting'};
+ const api={createReservedDestinationController(o){controllerCalls++;controllerOptions=o;controllerHook();return controller;},
+  createReservedDestinationTransfer(o){transferCalls++;transferOptions=o;transferHook();return transfer;}};
+ const root={VoidNpcDestination:api},scene={getEngine:()=>engine};
+ const dependencies={ownedDriver,sourceLedger,destinationRegistry,root,gateSourcePolicy:()=>active?ownedDriver:null,scene,NPL:()=>looks,
+  sessionNow:()=>actualSession,userNow:()=>actualUser,mountedSession:session,mountedUser:user,mountedAccount:'pilot',B,A,quality:'medium',self};
+ const stage=new Function(...Object.keys(dependencies),sourceText.slice(a,b)+'return stageGateDestinationTransfer;')(...Object.values(dependencies));
+ return {stage,ownedDriver,self,sourceLedger,destinationRegistry,controller,transfer,engine,B,A,looks,owner,root,user,
+  controllerOptions:()=>controllerOptions,transferOptions:()=>transferOptions,counts:()=>[controllerCalls,transferCalls,stops],
+  controllerHook:f=>controllerHook=f,transferHook:f=>transferHook=f,active:v=>active=v,session:v=>actualSession=v,userNow:v=>actualUser=v};
+}
+test('mounted destination staging binds the actual source actor, driver, registry and scene assets',()=>{
+ const f=stagedDestinationFixture(source),fake={},Q={},buildGate=()=>{};
+ assert.equal(f.stage({Q,buildGate,sourceDriver:fake,sourceActors:fake,registry:fake,ownerScopeCurrent:()=>true,assets:fake}),f.transfer);
+ const c=f.controllerOptions(),t=f.transferOptions();
+ assert.equal(c.sourceDriver,f.ownedDriver);assert.equal(c.ledger,f.sourceLedger);
+ assert.equal(c.Q,Q);assert.equal(c.buildGate,buildGate);assert.equal(c.engine,f.engine);assert.equal(c.B,f.B);
+ assert.equal(c.assets,f.A);assert.equal(c.looks,f.looks);
+ assert.equal(t.sourceDriver,f.ownedDriver);assert.equal(t.controller,f.controller);assert.equal(t.registry,f.destinationRegistry);assert.equal(t.sourceActors,f.self);
+ assert.equal(c.ownerScopeCurrent(f.owner),true);assert.equal(c.ownerScopeCurrent({...f.owner}),false);
+ assert.deepEqual(f.counts(),[1,1,0]);assert.equal(f.stage({}),null);assert.deepEqual(f.counts(),[1,1,0]);
+});
+test('destination staging does not accept absent renderer registry or stale mounted source',()=>{
+ const a=stagedDestinationFixture(source,{registry:false});assert.equal(a.stage({}),null);assert.deepEqual(a.counts(),[0,0,0]);
+ const b=stagedDestinationFixture(source);b.active(false);assert.equal(b.stage({}),null);assert.deepEqual(b.counts(),[0,0,0]);
+ const c=stagedDestinationFixture(source);c.root.VoidNpcDestination=null;assert.equal(c.stage({}),null);assert.deepEqual(c.counts(),[0,0,0]);
+});
+test('destination staging rejects reentrancy and scope changes during factory callbacks',()=>{
+ const a=stagedDestinationFixture(source);a.controllerHook(()=>assert.equal(a.stage({}),null));
+ assert.equal(a.stage({}),a.transfer);assert.deepEqual(a.counts(),[1,1,0]);
+ const b=stagedDestinationFixture(source);b.controllerHook(()=>b.active(false));assert.equal(b.stage({}),null);assert.deepEqual(b.counts(),[1,0,0]);
+ const c=stagedDestinationFixture(source);c.transferHook(()=>c.active(false));assert.equal(c.stage({}),null);assert.deepEqual(c.counts(),[1,1,1]);
+});
+test('retained destination owner scope survives source street replacement but not account or campaign replacement',()=>{
+ const a=stagedDestinationFixture(source);assert.equal(a.stage({}),a.transfer);const current=a.controllerOptions().ownerScopeCurrent;
+ a.active(false);assert.equal(current(a.owner),true);a.session({});assert.equal(current(a.owner),false);
+ const b=stagedDestinationFixture(source);b.stage({});b.user.uid='other';assert.equal(b.controllerOptions().ownerScopeCurrent(b.owner),false);
+ const c=stagedDestinationFixture(source);c.stage({});c.userNow({uid:'pilot'});assert.equal(c.controllerOptions().ownerScopeCurrent(c.owner),false);
+});
+test('actual made actor mount accepts the renderer registry and exposes staging without activating it',()=>{
+ assert.match(source,/function start\(\{[^\n]*destinationRegistry=null/);
+ assert.match(source,/const self=\{tick,claimGateDeparture,registerGateSource,cleanupGateSources,reconcileDisposedGateSources,stageGateDestinationTransfer,/);
+ assert.equal((source.match(/stageGateDestinationTransfer\(/g)||[]).length,1);
+});
+
+function mountedDisposalFixture(sourceText,{pump=true,stopResult=true,throwOnStop=false}={}){
+ const marker='get people(){return people;},gateDepartureCandidate,retireSource,restoreSource,gateSourcePolicy,';
+ const start=sourceText.indexOf('dispose(){',sourceText.indexOf(marker)),end=sourceText.indexOf('};',start);
+ assert.ok(start>=0&&end>start);
+ const method=sourceText.slice(start,end),events=[],people=new Map([['monk',{}]]),liveFn=()=>{};
+ const root={VoidMadeNPCs:{live:liveFn}};
+ const factory=new Function('people','root','liveFn','events','pump','stopResult','throwOnStop',
+  'let disposed=false;const stagedGateDestination=pump?{requestStop(){events.push(["stop",disposed,people.has("monk")]);if(throwOnStop)throw Error("stop failed");return stopResult;}}:null;'+
+  'const clearRetiredSources=()=>events.push("clear-retired"),leave=id=>{events.push(["leave",id]);people.delete(id);},reconcileDisposedGateSources=()=>events.push("reconcile");'+
+  'return {dispose:({'+method+'}).dispose,isDisposed:()=>disposed};');
+ const fixture=factory(people,root,liveFn,events,pump,stopResult,throwOnStop);
+ return {...fixture,people,root,events};
+}
+test('source teardown revokes staged destination before removing mounted actors',()=>{
+ const f=mountedDisposalFixture(source);
+ f.dispose();
+ assert.equal(f.isDisposed(),true);
+ assert.deepEqual(f.events,[['stop',true,true],'clear-retired',['leave','monk'],'reconcile']);
+ assert.equal(f.people.size,0);assert.equal(f.root.VoidMadeNPCs.live,null);
+ f.dispose();
+ assert.equal(f.events.filter(e=>Array.isArray(e)&&e[0]==='stop').length,1);
+});
+test('source teardown still reconciles when destination stop refuses or throws',()=>{
+ for(const options of [{stopResult:false},{throwOnStop:true}]){
+  const f=mountedDisposalFixture(source,options);f.dispose();
+  assert.deepEqual(f.events,[['stop',true,true],'clear-retired',['leave','monk'],'reconcile']);
+  assert.equal(f.people.size,0);assert.equal(f.root.VoidMadeNPCs.live,null);
+ }
+});
+test('ordinary unbound mounted source disposal keeps its existing cleanup',()=>{
+ const f=mountedDisposalFixture(source,{pump:false});f.dispose();
+ assert.deepEqual(f.events,['clear-retired',['leave','monk'],'reconcile']);
+ assert.equal(f.isDisposed(),true);assert.equal(f.root.VoidMadeNPCs.live,null);
+});

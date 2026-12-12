@@ -1380,6 +1380,36 @@
       return x>=a.x-4&&x<=b.x+4&&y>=a.y-3&&y<=b.y+3&&z>=a.z-4&&z<=b.z+4;
     });
   }
+  // One renderer-owned ledger spans gameplay street replacements. Preview,
+  // guest, interior and unpartitioned builds keep their original behavior.
+  let streetOwnership=null,lastStreetSweep=0;
+  function sweepStreetOwnership(force=false){
+    if(!streetOwnership?.retainedCount())return;
+    const now=performance.now();
+    if(force||now-lastStreetSweep>=1000){lastStreetSweep=now;streetOwnership.sweep();}
+  }
+  function buildDistrictWithStreetOwnership(def,options){
+    const user=root.VoidAccount?.user,session=options.state,account=user?.uid;
+    if(def.area!=='street'||!def.quarter||typeof account!=='string'||!account.trim()||
+       !session||typeof session!=='object'||typeof state==='undefined'||state!==session||
+       !root.VoidNpcOwnership?.createStreetOwnershipLifecycle)
+      return VoidNeoChinatown.build(options);
+    streetOwnership ||= root.VoidNpcOwnership.createStreetOwnershipLifecycle({createDestinationRegistry:root.VoidNpcDestination?.createSessionDestinationRegistry});
+    sweepStreetOwnership(true);
+    let pair=null;
+    try{
+      return VoidNeoChinatown.build({...options,startStreetPair:o=>{
+        if(pair||root.VoidAccount?.user!==user||state!==session)throw Error('NPC street mount scope changed');
+        pair=streetOwnership.mountPair(account,session,p=>root.VoidStreetPair.start(p),o);
+        return pair;
+      }});
+    }catch(error){
+      // The scene builder can fail after creating its street pair but before
+      // returning a handle. Retire that exact scheduler rather than leaking it.
+      try{pair?.dispose?.();}catch{}
+      throw error;
+    }
+  }
   async function prepareRoom(def, task) {
     if(!task)return VoidPreparation.run(t=>prepareRoom(def,t));
     if(def.kind==='station')return prepareStation(def,task);
@@ -1416,7 +1446,7 @@
       for(const id of Object.keys(deferred))delete definitions[id];
       const request=podEntry?id=>{if(deferred[id])VoidAssets.requestModel(id,deferred[id],scene);}:null;
       await task.wait('assets',()=>VoidAssets.prepare(scene,definitions,task),'district models');
-      districtHandle=VoidNeoChinatown.build({scene,parent:roomRoot,quality,characterModel,shipModel,request,kiosks:def.kiosks,state:typeof state!=='undefined'?state:{},area:def.area||'all',quarter:def.quarter||null,instance:(id,parent,only)=>VoidAssets.instance(id,parent,only)});landBoarding(def);
+      districtHandle=buildDistrictWithStreetOwnership(def,{scene,parent:roomRoot,quality,characterModel,shipModel,request,kiosks:def.kiosks,state:typeof state!=='undefined'?state:{},area:def.area||'all',quarter:def.quarter||null,instance:(id,parent,only)=>VoidAssets.instance(id,parent,only)});landBoarding(def);
       await districtHandle.prepare?.();   // NULL and the street's light slots, behind the loading screen (neochinatown.js prepare; bounded, never throws)
       if(task.checkpointExit&&def.area==='street'&&def.quarter==='oldtown'){
         // The player arrives between the closed doors. Distant scenery and NPC textures
@@ -1596,7 +1626,7 @@
     roomRoot?.metadata?.art?.dispose?.();
     roomRoot?.metadata?.exterior?.metadata?.dispose?.();
     openingHandle?.dispose();openingHandle=null;root.VoidCrowd?.release();
-    derelictHandle?.dispose();derelictHandle=null;zoneHandle?.dispose?.();zoneHandle=null;districtHandle?.dispose();districtHandle=null;planetHandle?.dispose();planetHandle=null;vrHandle?.dispose?.();vrHandle=null;
+    derelictHandle?.dispose();derelictHandle=null;zoneHandle?.dispose?.();zoneHandle=null;districtHandle?.dispose();districtHandle=null;sweepStreetOwnership(true);planetHandle?.dispose();planetHandle=null;vrHandle?.dispose?.();vrHandle=null;
     for (const s of signs) {
       s.texture.dispose();
       s.material.dispose();
@@ -1623,6 +1653,7 @@
   }
   function renderRoom(player, width, height, time, allowed = () => true) {
     if (!roomRoot) return null;
+    sweepStreetOwnership();
     cockpit?.setEnabled(false);
     resize(width, height);
     camera.unfreezeProjectionMatrix();

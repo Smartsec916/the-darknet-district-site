@@ -57,8 +57,12 @@ test('the cabs parked at the Temple and Corporate stops are the street taxis\' v
  for(const [file,pad,id] of [['void-runner/temple-build.js','x:px,z:pz','temple-stop'],['void-runner/corporate-build.js','x:cx,z:cz','corporate-stop']]){
   const src=read(file),call="root.VoidTaxiVan?.parked?.(B,scene,{"+pad+",yaw:0,quality,parent,id:'"+id+"'})";
   assert.ok(src.includes(call),file+' parks the van at its taxi stop');
-  // beside the area's node: node.dispose(false,true) would take the shared model's materials with it
-  assert.ok(src.includes('node.dispose(false,true)')&&!src.includes('parent:node,id:\''+id+'\''),file+' does not put the van under the node it disposes with materials');
+  // Keep the parked cab beside the area's node and explicitly release its controller.
+  // Temple still recursively disposes its own materials; Corporate now protects retained
+  // imported robot materials by disposing geometry only, then its explicit ownership list.
+  assert.ok(!src.includes('parent:node,id:\''+id+'\''),file+' keeps the shared-model cab outside the area root');
+  const disposal=file.endsWith('corporate-build.js')?'node.dispose(false,false)':'node.dispose(false,true)';
+  assert.ok(src.includes(disposal+';for(const o of own)try{o.dispose();}catch{}own.length=0;'),file+' disposes the area and explicit ownership, including the cab controller');
   const i=src.indexOf(call),rest=src.slice(i,src.indexOf("M('cabtyre'",i));
   assert.ok(rest.includes('if(cab)own.push(cab);else{')&&rest.indexOf("M('cabpaint'")>rest.indexOf('else{'),file+' keeps the plain cab only for when the van\'s script is missing');
   assert.equal(src.split("M('cabpaint'").length,2,file+' has one plain cab, the stand-in');

@@ -72,7 +72,7 @@ test('the office mission and the North Gate are guarded by the robot (the owner,
  const story=read('void-runner/main-story.js');for(const id of ['hall-guard'])assert.match(story,new RegExp("\\{id:'"+id+"',at:'veyra/office',figure:'robot',"),id+' is a robot');
  assert.equal(Q.GATES.find(g=>g.id==='north').guard,'robot');
  const gates=read('void-runner/ncz-gates.js');assert.match(gates,/p\.kind==='function'\|\|p\.kind==='robot'/,'a robot gate is built by the one robot builder');
- const zi=read('void-runner/zone-integration.js');assert.match(zi,/F\.model==='robot'&&root\.VoidCorporateActors\?\.wear/);assert.match(zi,/wearing\?\.dispose\(\);\}catch\{\}node\.dispose\(false,true\)/,'the shared model is released before the figure disposes its own materials');
+ const zi=read('void-runner/zone-integration.js');assert.match(zi,/F\.model==='robot'&&root\.VoidCorporateActors\?\.wear/);assert.match(zi,/wearing\?\.dispose\(\);\}catch\{\}node\.dispose\(false,false\)/,'the shared model is released before the figure root disposes geometry without shared materials');
 });
 
 test('the robots carry a rifle (the owner, 10 Dec 2026: "Give the robots a rifle"): one registry entry, the game\'s own rifle model, in the right hand',()=>{

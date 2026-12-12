@@ -184,16 +184,58 @@
   // Clones own skeletons (including their bone textures) and animation groups; materials stay with the container.
   // A copy's own face shapes (morph targets). instantiateModelsToScene gives each copied mesh its own manager, and each manager holds a GPU texture that disposing the
   // mesh does not free: every visit to an area with characters left a pair of them behind (site audit, 9 Dec 2026). Managers a mesh outside the copy still uses are left alone.
-  function ownMorphs(result) {
+  function ownMorphs(result,owner) {
     const meshes=new Set((result.rootNodes||[]).flatMap(n=>[n,...(n.getChildMeshes?.()||[])])),own=new Set();
     for(const m of meshes)if(m.morphTargetManager&&!m.isAnInstance)own.add(m.morphTargetManager);
-    return ()=>{if(!own.size)return;
+    // Keep exact manager identity evidence separate from animation and skeleton cleanup.
+    const retained=new Set();let finished=false,verify=()=>false;
+    try{
+      const scene=owner.getScene?.(),registry=scene?.morphTargetManagers,originalMeshes=scene?.meshes,tracked=[...own];
+      const valid=Array.isArray(result.rootNodes)&&result.rootNodes.every(n=>typeof n.getChildMeshes==='function')&&
+        Array.isArray(registry)&&Array.isArray(originalMeshes)&&tracked.every(manager=>registry.includes(manager)&&manager.getScene?.()===scene)&&
+        [...meshes].every(m=>!own.has(m.morphTargetManager)||originalMeshes.includes(m));
+      verify=()=>finished&&valid&&Array.isArray(scene.morphTargetManagers)&&Array.isArray(scene.meshes)&&tracked.every(manager=>{
+        const current=scene.morphTargetManagers;
+        if(retained.has(manager))return registry.includes(manager)&&current.includes(manager)&&
+          scene.meshes.some(m=>!meshes.has(m)&&!m.isDisposed()&&m.morphTargetManager===manager);
+        return !registry.includes(manager)&&!current.includes(manager);
+      });
+    }catch(e){}
+    const dispose=()=>{if(own.size){
       const scene=[...own][0].getScene?.();
-      for(const m of scene?.meshes||[])if(!meshes.has(m)&&!m.isDisposed()&&own.has(m.morphTargetManager))own.delete(m.morphTargetManager);
-      for(const manager of own)manager.dispose();own.clear();};
+      for(const m of scene?.meshes||[])if(!meshes.has(m)&&!m.isDisposed()&&own.has(m.morphTargetManager)){
+        retained.add(m.morphTargetManager);own.delete(m.morphTargetManager);
+      }
+      for(const manager of own)manager.dispose();own.clear();
+    }finished=true;};
+    dispose.verified=()=>{try{return verify()===true;}catch(e){return false;}};
+    return dispose;
+  }
+  const instanceMorphEvidence=new WeakMap();
+  function instanceMorphCleanupVerified(owner){
+    try{return instanceMorphEvidence.get(owner)?.()===true;}catch(e){return false;}
+  }
+  // Separate exact registry evidence for the copy's animation groups and skeletons. A callback returning is not proof of removal.
+  const instanceAnimationEvidence=new WeakMap();
+  function instanceAnimationCleanupVerified(owner){
+    try{return instanceAnimationEvidence.get(owner)?.()===true;}catch(e){return false;}
   }
   function ownInstance(result, owner) {
-    let disposed=false;const morphs=ownMorphs(result);
+    let disposed=false;const morphs=ownMorphs(result,owner);
+    try{
+      const previous=instanceMorphEvidence.get(owner);
+      instanceMorphEvidence.set(owner,()=>disposed&&(!previous||previous())&&morphs.verified());
+    }catch(e){instanceMorphEvidence.set(owner,()=>false);}
+    try{
+      const previous=instanceAnimationEvidence.get(owner);
+      const scene=owner.getScene?.(),kinds=['animationGroups','skeletons'];
+      const tracked=kinds.map(key=>({key,registry:scene?.[key],items:Array.isArray(result[key])?result[key].slice():null}));
+      const valid=tracked.every(({registry,items})=>Array.isArray(registry)&&items!==null&&items.every(item=>item&&registry.includes(item)));
+      instanceAnimationEvidence.set(owner,()=>disposed&&valid&&(!previous||previous())&&tracked.every(({key,registry,items})=>{
+        const current=scene[key];
+        return Array.isArray(current)&&items.every(item=>!registry.includes(item)&&!current.includes(item));
+      }));
+    }catch(e){instanceAnimationEvidence.set(owner,()=>false);}
     const dispose=()=>{if(disposed)return;disposed=true;
       for(const g of result.animationGroups||[]){g.stop();g.dispose();}
       for(const s of result.skeletons||[])s.dispose();
@@ -206,6 +248,9 @@
   function instance(id, parent, only) {
     const item = containers.get(id);
     if (!item) return null;
+    return instantiateOwned(item,id,parent,only);
+  }
+  function instantiateOwned(item,id,parent,only) {
     const result = keepTrim(item.container, item.container.instantiateModelsToScene(name => id + '-' + name, false)),
       node = new BABYLON.TransformNode(id + '-model', parent.getScene()),
       asset = new BABYLON.TransformNode(id + '-asset', parent.getScene());
@@ -225,6 +270,97 @@
     ownInstance(result,node);
     return node;
   }
+  // Private guard asset pool for a single isolated scene. It uses the same
+  // validated importer and clone bookkeeping as ordinary assets, but never
+  // registers a container, request or listener in the shared scene cache.
+  // Close only after the gate releases its clones and subscriptions. A
+  // completed drain is not independent renderer/scene disposal evidence.
+  function createSceneModelProvider(scene,{load=loadContainer}={}){
+    if(!scene||scene.isDisposed!==false||typeof load!=='function')throw Error('Invalid private model scene');
+    const requests=new Map(),ready=new Map(),failed=new Map(),listeners=new Set(),instances=new Set(),disposeFailed=new Set();
+    let closing=false,uncertain=false,creating=false,draining=false;
+    const live=()=>scene.isDisposed===false;
+    const failure=(id,error)=>{failed.set(id,String(error?.message||error));uncertain=true;return false;};
+    function container(id){return !closing&&live()?ready.get(id)?.container||null:null;}
+    function requestModel(id,def,requestedScene=scene){
+      if(closing||!live()||requestedScene!==scene||typeof id!=='string'||!id.trim()||typeof def?.src!=='string'||!def.src.trim())return Promise.resolve(false);
+      const spec=Object.freeze({src:def.src,scale:def.scale||1,yaw:def.yaw||0});
+      if(!Number.isFinite(spec.scale)||spec.scale<=0||!Number.isFinite(spec.yaw))return Promise.resolve(false);
+      const previous=requests.get(id);
+      if(previous)return previous.spec.src===spec.src&&previous.spec.scale===spec.scale&&previous.spec.yaw===spec.yaw?previous.promise:Promise.resolve(false);
+      const record={spec,pending:true,promise:null};
+      // Register before calling the importer, including synchronous reentry.
+      record.promise=Promise.resolve().then(async()=>{
+        if(closing||!live())return false;
+        let c;
+        try{
+          c=await load(spec,scene,undefined,id);
+          if(!c||c.scene!==scene||typeof c.dispose!=='function'||[...ready.values()].some(item=>item.container===c))
+            return failure(id,'Unconfirmed private model ownership');
+          ready.set(id,{container:c,def:spec});
+          if(closing||!live())return false;
+          for(const listener of [...listeners])if(!closing&&live()&&listeners.has(listener))try{listener(id,true);}catch(e){}
+          return !closing&&live();
+        }catch(e){return failure(id,e);}
+      }).finally(()=>{record.pending=false;});
+      requests.set(id,record);
+      return record.promise;
+    }
+    function onLoaded(listener){
+      if(!closing&&live()&&typeof listener==='function')listeners.add(listener);
+      const off=()=>listeners.delete(listener);off.isSubscribed=()=>listeners.has(listener);return off;
+    }
+    function instance(id,parent){
+      if(closing||creating||!live()||parent?.getScene?.()!==scene||parent.isDisposed?.()!==false)return null;
+      const item=ready.get(id);if(!item||item.container.scene!==scene)return null;
+      creating=true;
+      try{
+        const node=instantiateOwned(item,id,parent);
+        if(!node||node.getScene?.()!==scene){uncertain=true;return null;}
+        instances.add(node);
+        if(closing||!live()){node.dispose(false,false);return null;}
+        return node;
+      }catch(e){uncertain=true;return null;}
+      finally{creating=false;}
+    }
+    function dispose(){
+      closing=true;
+      if(draining||creating||!live()||listeners.size||[...requests.values()].some(r=>r.pending))return false;
+      draining=true;
+      try{
+        // Refuse to release shared-within-this-pool materials under a live
+        // guard, or under a clone whose rig/morph cleanup is unconfirmed.
+        for(const node of instances)if(node.isDisposed?.()!==true||
+          !instanceAnimationCleanupVerified(node)||!instanceMorphCleanupVerified(node))return false;
+        for(const [id,item] of ready){
+          if(disposeFailed.has(item.container))continue;
+          try{
+            const c=item.container;
+            if(c.scene!==scene)throw Error('Unconfirmed private container ownership');
+            // Older Babylon AssetContainer scene-disposal observers can call
+            // dispose again even after explicit drain. Protect only this owned
+            // container, not the scene observer list or the shared cache.
+            const release=c.dispose;
+            let invoked=false,finished=false,result;
+            const once=function(){
+              if(invoked)return finished?result:false;
+              invoked=true;
+              result=release.call(c);
+              finished=true;
+              return result;
+            };
+            c.dispose=once;
+            if(c.dispose!==once||once()===false)throw Error('Unconfirmed private container disposal');
+            ready.delete(id);
+          }catch(e){disposeFailed.add(item.container);failure(id,e);}
+        }
+        return !uncertain&&ready.size===0;
+      }catch(e){uncertain=true;return false;}
+      finally{draining=false;}
+    }
+    return Object.freeze({ownsScene:target=>target===scene&&live()&&!closing,container,requestModel,onLoaded,instance,dispose,instanceAnimationCleanupVerified,instanceMorphCleanupVerified,get failed(){return new Map(failed);}});
+  }
+
   async function prepare(scene, definitions, task) {
     release();const gen=generation,later=[],missed=[];
     await Promise.all(Object.entries(definitions).map(async ([id,def])=>{
@@ -282,7 +418,7 @@
     pump();
   }
   // Called with a model id whenever a background model becomes available for the current scene.
-  function onLoaded(listener){listeners.add(listener);return ()=>listeners.delete(listener);}
+  function onLoaded(listener){listeners.add(listener);const off=()=>listeners.delete(listener);off.isSubscribed=()=>listeners.has(listener);return off;}
   const pending=()=>jobs.size+queue.length+[...scheduled].reduce((n,b)=>n+b.items.length,0);
 
   function unload(id){const item=containers.get(id);if(item){item.container.dispose();containers.delete(id);}}
@@ -302,7 +438,7 @@
   // The loaded container for an id (for builders that place many copies themselves), or null.
   function container(id){return containers.get(id)?.container||null;}
   const api = {
-    models,unload,container,requestModel,loadContainer,loadPlugin,ownInstance,onLoaded,onRelease,get pending(){return pending();},get failed(){return new Map(failed);},
+    models,unload,container,requestModel,loadContainer,createSceneModelProvider,loadPlugin,ownInstance,instanceAnimationCleanupVerified,instanceMorphCleanupVerified,onLoaded,onRelease,get pending(){return pending();},get failed(){return new Map(failed);},
     validate,
     leadInEnd,leadOutStart,trimLeadIn,keepTrim,
     unpack,
