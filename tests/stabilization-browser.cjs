@@ -207,7 +207,7 @@ const channel=process.env.BROWSER_CHANNEL||'msedge',result={resources:[],vr:[],t
  // The synthetic cases do not certify authored guard assets. The last human
  // case also imports the checked-in human GLBs; robots remain synthetic.
  const privateGuardPool=await page.evaluate(async()=>{
-  const B=BABYLON,A=VoidAssets,source=VoidBabylon.scene,engine=source.getEngine(),before=engine.scenes.slice(),camera=source.activeCamera,checks={};
+  const B=BABYLON,A=VoidAssets,source=VoidBabylon.scene,engine=source.getEngine(),before=engine.scenes.slice(),camera=source.activeCamera,checks={},observations={};
   const data=new Float32Array([0,0,0,1,0,0,0,1,0, 0,1, 0,0,0,0,.2,0]);
   const json={asset:{version:'2.0'},scene:0,scenes:[{nodes:[0]}],nodes:[{name:'fixture-guard',mesh:0,children:[1]},{name:'mixamorig:RightHand',translation:[0,.5,0]}],
    meshes:[{primitives:[{attributes:{POSITION:0},material:0}]}],materials:[{name:'fixture-material',pbrMetallicRoughness:{baseColorFactor:[.2,.3,.4,1],metallicFactor:0}}],
@@ -431,9 +431,11 @@ const channel=process.env.BROWSER_CHANNEL||'msedge',result={resources:[],vr:[],t
    const humanFactory=createIsolatedSceneFactory({B,engine,Q,quality:'low',assets:{createSceneModelProvider:scene=>(humanPool=make(scene,authoredLoads))},privateGuardModels:true,privateHumanGuardModels:true,requireGateCleanup:true,confirmGateDisposed:context=>{
     if(!authored)return false;
     externalContexts.push(context);
+    diagnostics.externalCalls.push({allowed:externalAllowed,sceneDisposed:humanResources.scene.isDisposed===true,scopeExact:context.scope===humanCleanupContext?.scope,resourcesExact:context.resources===humanResources,gateExact:context.gate===humanGate});
     return externalAllowed&&context.scope===humanCleanupContext?.scope&&context.resources===humanResources&&context.gate===humanGate&&humanResources.scene.isDisposed===true;
    }});
-   let humanOwners=[],humanMaterials=[],humanSkins=[],humanMaps=[];
+   let humanOwners=[],humanMaterials=[],humanSkins=[],humanMaps=[],robotEvidence=[];
+   const diagnostics={externalCalls:[]};
    try{
     humanMount=createDestinationMount({Q,isCurrent:()=>true,reserveDestination:()=>()=>{humanReleases++;return true;},
      makeScene:s=>(humanResources=humanFactory.makeScene(s)),buildGate:opts=>(humanGate=VoidGates.build(opts)),
@@ -448,7 +450,20 @@ const channel=process.env.BROWSER_CHANNEL||'msedge',result={resources:[],vr:[],t
        caseChecks.humanCloneSkeletonsReleased=humanSkins.length>0&&humanSkins.every(s=>!humanResources.scene.skeletons.includes(s));
        caseChecks.humanBaseTexturesRetained=humanMaps.length>0&&humanMaps.every(t=>humanResources.scene.textures.includes(t));
       }
-      if(authored)console.log('NPC AUTHORED HUMAN GATE HISTORY',JSON.stringify({history,baseTextureCount:humanMaps.length,retained:humanMaps.filter(t=>humanResources.scene.textures.includes(t)).length}));
+      if(authored){
+       const verified=fn=>{try{return fn()===true;}catch{return false;}};
+       diagnostics.history=history;
+       diagnostics.gateOK=context.gateOK===true;
+       diagnostics.gateAttempted=context.gateAttempted===true;
+       diagnostics.baseTextureCount=humanMaps.length;
+       diagnostics.retainedTextures=humanMaps.filter(t=>humanResources.scene.textures.includes(t)).length;
+       diagnostics.robots=robotEvidence.map(({kind,robot,items,registeredBefore})=>({
+        kind,registeredBefore,remaining:items.filter(n=>humanResources.scene.meshes.includes(n)||humanResources.scene.transformNodes.includes(n)).map(n=>n.name),
+        subscription:verified(()=>robot.assetSubscriptionCleanupVerified()),
+        observers:verified(()=>robot.observerCleanupVerified()),
+        instances:verified(()=>robot.instanceCleanupVerified())
+       }));
+      }
       return humanFactory.captureGateCleanup(context);
      },confirmDisposed:humanFactory.confirmDisposed});
     humanHandle=humanMount.open(humanScope);
@@ -461,6 +476,10 @@ const channel=process.env.BROWSER_CHANNEL||'msedge',result={resources:[],vr:[],t
     for(const k of names)A[k]=()=>{sharedCalls.push(k);throw Error('Private human guard accessed shared cache: '+k);};
     caseChecks.humanGateTick=humanHandle.tick(.1,0)===true;
     const humans=humanGate.guards.filter(p=>p.kind==='private');
+    if(authored)robotEvidence=humanGate.guards.filter(p=>p.kind==='robot'||p.kind==='function').map(p=>{
+     const items=p.node?[p.node,...p.node.getDescendants(false)]:[];
+     return {kind:p.kind,robot:p.robot,items,registeredBefore:items.length>0&&items.every(n=>humanResources.scene.meshes.includes(n)||humanResources.scene.transformNodes.includes(n))};
+    });
     humanOwners=humans.map(p=>({node:p.node,anim:p.anim})).filter(p=>p.node&&p.anim);
     // Only material identities actually used by mounted humans belong in
     // the gate-local preservation proof; unused detached containers need
@@ -498,6 +517,9 @@ const channel=process.env.BROWSER_CHANNEL||'msedge',result={resources:[],vr:[],t
      externalAllowed=true;
      caseChecks.humanVerifiedRecovery=humanMount.recoverQuarantine()===true&&externalContexts.length===3&&exactContext(externalContexts[2])&&humanReleases===1;
      caseChecks.humanVerifiedRecoveryOnce=humanMount.recoverQuarantine()===false&&humanHandle.close()===true&&externalContexts.length===3&&humanReleases===1;
+     diagnostics.releases=humanReleases;
+     diagnostics.externalCount=externalContexts.length;
+     observations.authored=diagnostics;
     }
     caseChecks.humanSharedCacheUntouched=sharedCalls.length===0;
    }finally{
@@ -512,11 +534,13 @@ const channel=process.env.BROWSER_CHANNEL||'msedge',result={resources:[],vr:[],t
    for(const pool of pools)pool.dispose();left.dispose();right.dispose();
   }
   checks.playerSceneUnchanged=source.isDisposed===false&&VoidBabylon.scene===source&&source.activeCamera===camera&&engine.scenes.length===before.length&&before.every((s,i)=>engine.scenes[i]===s);
-  return checks;
+  return {checks,observations};
  });
- console.log('NPC PRIVATE GUARD POOL BABYLON',JSON.stringify(privateGuardPool));
- result.npcPrivateGuardPool=privateGuardPool;
- for(const [check,passed] of Object.entries(privateGuardPool))assert.equal(passed,true,'private guard pool: '+check);
+ console.log('NPC PRIVATE GUARD POOL BABYLON',JSON.stringify(privateGuardPool.checks));
+ console.log('NPC PRIVATE GUARD POOL DIAGNOSTICS',JSON.stringify(privateGuardPool.observations));
+ result.npcPrivateGuardPool=privateGuardPool.checks;
+ result.npcPrivateGuardPoolDiagnostics=privateGuardPool.observations;
+ for(const [check,passed] of Object.entries(privateGuardPool.checks))assert.equal(passed,true,'private guard pool: '+check);
 
  // Check the actual scanner owner against the game's Babylon GlowLayer, not
  // a fake removal callback. Use a disposable scene and query while meshes
