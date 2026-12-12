@@ -420,17 +420,27 @@ const channel=process.env.BROWSER_CHANNEL||'msedge',result={resources:[],vr:[],t
    }
    // Run the existing synthetic human case, then repeat it with checked-in
    // authored human models, skeletons and textures. Neither case authorizes travel.
+   // The authored case additionally exercises reservation cleanup against a
+   // controlled external verifier; this is not production renderer evidence.
    for(const authored of [false,true]){
    const caseChecks={},authoredLoads=authored?new Map():null;
    const humanScope={...scope,actor:authored?'private-authored-human-fixture':'private-human-fixture',session:{}};
    let humanResources,humanGate,humanPool,humanHandle,humanMount,humanReleases=0;
-   const humanFactory=createIsolatedSceneFactory({B,engine,Q,quality:'low',assets:{createSceneModelProvider:scene=>(humanPool=make(scene,authoredLoads))},privateGuardModels:true,privateHumanGuardModels:true,requireGateCleanup:true,confirmGateDisposed:()=>false});
+   let humanCleanupContext=null,externalAllowed=false;
+   const externalContexts=[];
+   const humanFactory=createIsolatedSceneFactory({B,engine,Q,quality:'low',assets:{createSceneModelProvider:scene=>(humanPool=make(scene,authoredLoads))},privateGuardModels:true,privateHumanGuardModels:true,requireGateCleanup:true,confirmGateDisposed:context=>{
+    if(!authored)return false;
+    externalContexts.push(context);
+    return externalAllowed&&context.scope===humanCleanupContext?.scope&&context.resources===humanResources&&context.gate===humanGate&&humanResources.scene.isDisposed===true;
+   }});
    let humanOwners=[],humanMaterials=[],humanSkins=[],humanMaps=[];
    try{
     humanMount=createDestinationMount({Q,isCurrent:()=>true,reserveDestination:()=>()=>{humanReleases++;return true;},
      makeScene:s=>(humanResources=humanFactory.makeScene(s)),buildGate:opts=>(humanGate=VoidGates.build(opts)),
      captureGateCleanup:context=>{
+      humanCleanupContext=context;
       const history=context.gate.cleanupSnapshot();
+      if(authored)caseChecks.humanCompleteHistory=context.gateOK===true&&Object.isFrozen(history)&&Object.keys(history).length===9&&['sceneLive','callbacks','staticResources','robotGuards','humanGuards','humanMaterials','humanTextures','scannerGlow','hologram'].every(k=>history[k]===true);
       caseChecks.humanGateHistory=Object.isFrozen(history)&&history.humanGuards===true&&history.humanMaterials===true&&history.humanTextures===true;
       caseChecks.humanClonesReleased=humanOwners.length>0&&humanOwners.every(({node,anim})=>node.isDisposed()===true&&anim.controllerCleanupVerified()===true&&humanPool.instanceAnimationCleanupVerified(node)===true&&humanPool.instanceMorphCleanupVerified(node)===true);
       caseChecks.humanBaseMaterialsRetained=humanMaterials.length>0&&humanMaterials.every(m=>humanResources.scene.materials.includes(m));
@@ -474,7 +484,21 @@ const channel=process.env.BROWSER_CHANNEL||'msedge',result={resources:[],vr:[],t
     }
     caseChecks.humanNoAdmission=humanHandle.close()===false&&humanReleases===0&&humanMount.open(humanScope)===null;
     caseChecks.humanSceneDrained=humanResources.scene.isDisposed===true&&humanMaterials.every(m=>!humanResources.scene.materials.includes(m));
-    if(authored)caseChecks.humanTexturesDrained=humanMaps.length>0&&humanMaps.every(t=>!humanResources.scene.textures.includes(t));
+    if(authored){
+     caseChecks.humanTexturesDrained=humanMaps.length>0&&humanMaps.every(t=>!humanResources.scene.textures.includes(t));
+     const context=externalContexts[0];
+     const exactContext=c=>!!c&&Object.isFrozen(c)&&c.factoryStarted===true&&c.scope===humanCleanupContext?.scope&&c.resources===humanResources&&c.gate===humanGate;
+     caseChecks.humanExternalReachedAfterDrain=externalContexts.length===1&&exactContext(context)&&humanResources.scene.isDisposed===true&&humanReleases===0;
+     // Forged scope, resources and gate identities must never reach the
+     // external verifier, even if it would now return a successful result.
+     externalAllowed=true;
+     caseChecks.humanForeignCleanupRejected=!!context&&humanFactory.confirmDisposed({...context,scope:{...context.scope}})===false&&humanFactory.confirmDisposed({...context,resources:{...humanResources}})===false&&humanFactory.confirmDisposed({...context,gate:{...humanGate}})===false&&externalContexts.length===1&&humanReleases===0;
+     externalAllowed=false;
+     caseChecks.humanExternalDenialRetainsReservation=humanMount.recoverQuarantine()===false&&externalContexts.length===2&&exactContext(externalContexts[1])&&humanReleases===0&&humanMount.open(humanScope)===null;
+     externalAllowed=true;
+     caseChecks.humanVerifiedRecovery=humanMount.recoverQuarantine()===true&&externalContexts.length===3&&exactContext(externalContexts[2])&&humanReleases===1;
+     caseChecks.humanVerifiedRecoveryOnce=humanMount.recoverQuarantine()===false&&humanHandle.close()===true&&externalContexts.length===3&&humanReleases===1;
+    }
     caseChecks.humanSharedCacheUntouched=sharedCalls.length===0;
    }finally{
     for(const k of names)A[k]=saved[k];
