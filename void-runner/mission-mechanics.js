@@ -67,6 +67,9 @@
  // The store itself is evidence.js (12 Dec 2026): the same first flag older saves have, more room after it, and when each item was acquired and read.
  const EVD=typeof module!=='undefined'&&module.exports?require('./evidence.js'):root.VoidEvidence,CM=typeof module!=='undefined'&&module.exports?require('./cargo-manifests.js'):root.VoidCargoManifests;
  const FLAG=EVD.FLAG,evidenceList=EVD.list,hasEvidence=EVD.has,addEvidence=(s,id,at)=>EVD.add(s,id,at);
+ /* The evidence a mission's finished steps put on the V1: each collect step's item and what a step `gives`. For a state built with the steps already done (a Dev Tools
+    test session of a later mission, the Mission Editor's "play from this step"): those are ticked off without the events that hand the evidence over. */
+ const earned=(m,upto)=>{const out=[],steps=(m&&Array.isArray(m.objectives)?m.objectives:[]).slice(0,upto==null?undefined:upto);for(const o of steps){if(!o)continue;if(o.kind==='collect'&&EV_ID.test(o.evidence||''))out.push(o.evidence);for(const id of Array.isArray(o.gives)?o.gives:[])if(EV_ID.test(id||''))out.push(id);}return [...new Set(out)];};
  /* Every evidence item the trees define: id -> {mission, title, text, kind}. */
  function evidenceDefs(trees){const out={};for(const t of trees||[])for(const m of (t&&t.missions)||[])for(const e of (m&&m.evidence)||[])if(e&&EV_ID.test(e.id||'')&&!out[e.id])out[e.id]={...e,mission:m.id,kind:e.kind||'document',...(e.record&&!e.text?{text:CM.text(e.record)}:{})};return out;}
  // ---------------------------------------------------------------- checks (the server repeats them)
@@ -186,6 +189,6 @@
     (a place named) or a reply in the conversation window closes it as before. */
  const reportKeepsV1=o=>!!o&&!o.place&&o.via==='comms';
  const api={EVD,CM,V1_APPS,KINDS,AUTO,UNSEEN_KINDS,ON_SPOTTED,ALARM,spottedStep,reportKeepsV1,FEED_STAGES,FLIGHT_STAGES,STEP_FIELDS,CAST_KEYS,EVIDENCE_KEYS,EV_KINDS,LIMIT,RANGE,DEF,CLIPS,FLOOR_CLIPS,CLIP_NAMES,FLAG,EV_ID,
-  evidenceList,hasEvidence,addEvidence,evidenceDefs,castProblems,evidenceProblems,stepProblems,hit,rank,waitFlag,gameWait,castVisible,overhearStep,observeStep,tailStep,lineSecs,near,close,hold};
+  evidenceList,hasEvidence,addEvidence,earned,evidenceDefs,castProblems,evidenceProblems,stepProblems,hit,rank,waitFlag,gameWait,castVisible,overhearStep,observeStep,tailStep,lineSecs,near,close,hold};
  if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.VoidMissionMechanics=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

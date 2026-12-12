@@ -81251,7 +81251,7 @@
       "spawn"
     ]
   },
-  "revision": "236c08435c5e382f",
+  "revision": "0b5656f0f279789d",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -96885,43 +96885,43 @@
     },
     {
       "source": "void-runner/faith-places.js",
-      "line": 115,
-      "text": "function desk(market,note){const s=st(),now=Date.now(),b=T.board(market,now,s),M=T.MARKETS[market],menu=(text,choices)=>{try{if(root.document.pointerLockElement)root.document.exitPointerLock();}catch{}root.talkChoice([{who:M.name,text,silent:true}],choices,'EXCHANGE',{menu:true,cancel:back});};",
+      "line": 117,
+      "text": "root.talkChoice([{who:M.name,text,silent:true}],choices,'EXCHANGE',{menu:true,cancel:back,...(due?{guideMission:due,guideOnly:[0]}:{})});};",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/faith-places.js",
-      "line": 130,
+      "line": 132,
       "text": "talk('',[{who:n.title,text:n.text||evidenceText(n.evidence),unvoiced:true,silent:true}],()=>{hook('seen-'+item.notice);resume();},'BACK','');});",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/faith-places.js",
-      "line": 131,
+      "line": 133,
       "text": "for(const p of PEOPLE)VoidInteractions.register(p.action,({resume})=>talk('',[{who:p.name,text:p.line,unvoiced:true}],resume,'BACK',p.role));",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/faith-places.js",
-      "line": 134,
+      "line": 136,
       "text": "const FM=root.VoidFaithMissions,nameOf=who=>{if(!who)return '';const p=PEOPLE.find(x=>x.id===who);if(p)return p.name;try{const g=root.VoidLiveContent.env.givers.find(x=>x.id===who);if(g)return g.say||g.name;}catch{}return who;};",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/faith-places.js",
-      "line": 135,
+      "line": 137,
       "text": "const shown=lines=>lines.map(l=>({who:nameOf(l.who),text:l.text,unvoiced:true,silent:!!l.note}));",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/faith-places.js",
-      "line": 136,
+      "line": 138,
       "text": "const quiet=()=>{try{return walkingNow()&&!(typeof speech!=='undefined'&&speech)&&!root.VoidLiveContent?.nearBlocked?.();}catch{return false;}};",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/faith-places.js",
-      "line": 144,
+      "line": 146,
       "text": "root.talkChoice([{who:D.title,text:D.prompt,silent:true}],[...D.options.map(o=>({label:o.label+(o.credits?' (+'+o.credits+' credits)':''),run:()=>{const r=FM.decide(s,id,o.id);keep();talk('',shown(o.say),()=>{hook(id);keep();back();},'CONTINUE','');if(!r.ok)console.warn('[decision]',r.reason);}})),{label:'NOT YET',leave:true,run:back}],'DECISION',{menu:true,cancel:back});}",
       "kind": "source-reference"
     },
@@ -99477,325 +99477,325 @@
     },
     {
       "source": "void-runner/mission-content.js",
-      "line": 463,
+      "line": 468,
       "text": "a 'hear' step after a talk step shows its lines and is done when that conversation closes (ev 'heard'), or at once when it has no lines to show.",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-content.js",
-      "line": 476,
+      "line": 481,
       "text": "const stepMessage=(m,o,gv,at,read)=>{const from=(o.say.find(l=>l&&l.who!=='You')||{}).who,name=gv(from).name||from;return {id:m.id+'/'+o.id,mission:m.id,number:m.number,title:titleOf(m),channel:o.via,from,fromName:name,header:String(name).toUpperCase()+' // '+(o.via==='comms'?'INCOMING CALL':'MESSAGE'),text:o.say.filter(l=>l&&l.who!=='You').map(l=>l.text).join('\\n'),at,...(read==null?{}:{read})};};",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-content.js",
-      "line": 484,
+      "line": 489,
       "text": "const speak=ls=>(ls||[]).filter(l=>env.draft||!placeholder(l.text)).map(l=>{const x={who:l.who==='You'?'You':gv(l.who).say||l.who,text:l.text};if(l.who==='You')x.player=true;   // the player's own line: never voiced (live-content.js)",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-content.js",
-      "line": 513,
+      "line": 518,
       "text": "if(blocked){Object.assign(out,{tree:t.id,mission:m.id,early:[{who:o.npc,text:o.id==='load'?'Make room for one crate in your hold, then come back.':'Bring the pump seals from Meridian and I can sign for them.'}]});return false;}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-content.js",
-      "line": 519,
+      "line": 524,
       "text": "if(o.kind==='send-photo')out.reply={to:o.npc,ok:true,lines:speak(o.say)};   // the reply to the right photo comes back in Messages",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-content.js",
-      "line": 520,
+      "line": 525,
       "text": "else if(o.via==='comms'||o.via==='messages')sendLines(m,o);else if(!quiet&&o.kind!=='overhear')out.lines.push(...speak(o.say));",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-content.js",
-      "line": 526,
+      "line": 531,
       "text": "const sendLines=(m,o)=>{const ls=speak(o.say);if(!ls.length)return;const at=Math.floor((ev.at||Date.now())/1000);if(!Number.isSafeInteger(s.story.flags[msgFlag(m.id,o.id)]))s.story.flags[msgFlag(m.id,o.id)]=at;",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-content.js",
-      "line": 556,
+      "line": 561,
       "text": "const hearNext=(t,m)=>{const rec=s.universe.missions[m.id],o=m.objectives.find(x=>rec.objectives[x.id]!==true);if(!o||o.kind!=='hear'||held(m,o))return;const ls=speak(o.say);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-content.js",
-      "line": 560,
+      "line": 565,
       "text": "tree's next mission is offered in person, with ACCEPT / NOT NOW, by someone in this same conversation, its offer follows in the same window. Nothing is taken until ACCEPT",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-content.js",
-      "line": 561,
+      "line": 566,
       "text": "(out.ask; out.mission stays the completed one, so its MISSION COMPLETE notice and reward are reported as before). NOT NOW: the next conversation offers it again. */",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-content.js",
-      "line": 562,
+      "line": 567,
       "text": "const chain=(t,m)=>{if(ev.type!=='talk'||!out.completed||out.hear||out.ask||!out.lines.length)return;   /* only after a line that closes the mission (Mission 001's unwritten introduction says nothing, so it stays as it was) */",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-content.js",
-      "line": 568,
+      "line": 573,
       "text": "stops the other trees (it is asked again on every event while its trigger holds; live-content.js shows it once in a while, never over a conversation). */",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-content.js",
-      "line": 569,
+      "line": 574,
       "text": "const prompt=(t,m)=>{const st=m.start,from=sender(m);return {ask:askOf(m),offer:offerOf(s,m),tree:t.id,channel:st.channel,from,fromName:gv(from).name||from,header:st.header||'',lines:[{who:gv(from).say||from,text:[String(st.header||'').trim(),String(st.text||'').trim()].filter(Boolean).join(': ')}].filter(l=>l.text&&(env.draft||!placeholder(l.text))).concat(nearStart(m)?speak(m.offer):[])};};",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-content.js",
-      "line": 570,
+      "line": 575,
       "text": "/* Walked near (19 Nov 2026): what the giver says when offering it is said as the player comes near (after the banner), as in person. */",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-content.js",
-      "line": 622,
+      "line": 627,
       "text": "if(ev.type==='send-photo'&&next.kind==='send-photo'&&ev.to===next.npc&&!photoOk(ev.photo,photoNeed(next),m)){Object.assign(out,{tree:t.id,mission:m.id,reply:{to:next.npc,ok:false,lines:speak(next.wrong)}});return out;}   // the wrong photo: the reply says so; no fail, unlimited tries",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-content.js",
-      "line": 626,
+      "line": 631,
       "text": "if(ev.type==='heard'&&next.kind==='hear'&&(!ev.mission||ev.mission===m.id)){if(step(t,m,next)){auto(t,m);hearNext(t,m);}return out;}   // (20 Nov 2026) several 'hear' steps in a row play as one conversation, each done as its part closes",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-content.js",
-      "line": 627,
+      "line": 632,
       "text": "if(next.kind==='hear'&&ev.type==='talk'&&(npcs.includes(next.npc||m.giver))){Object.assign(out,{tree:t.id,mission:m.id});if(!speak(next.say).length){const k=m.objectives.indexOf(next),prev=m.objectives[k-1];if(prev)out.lines.push(...speak(prev.say));}hearNext(t,m);return out;}   // came back after a closed conversation",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-content.js",
-      "line": 634,
+      "line": 639,
       "text": "if(m.ending&&m.ending.npc&&ev.type==='talk'&&npcs.includes(m.ending.npc)){if(!Missions.complete(s,m.id,'turn-in',Camp))break;Object.assign(out,{tree:t.id,mission:m.id,objective:'turn-in'});out.done.push('turn-in');out.lines.push(...speak(m.ending.say));settle(m,'turn-in');chain(t,m);return out;}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-content.js",
-      "line": 642,
+      "line": 647,
       "text": "out.push({id:m.id+'/start',mission:m.id,number:m.number,title:titleOf(m),channel:st.channel,from:sender(m),fromName:gv(sender(m)).name||sender(m),header:st.header||'',text:st.text,at:Number(s.story.flags[msgFlag(m.id,'start')])||0,read:s.story.flags[readFlag(m.id,'start')]===true});}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-content.js",
-      "line": 645,
+      "line": 650,
       "text": "for(const o of m.objectives||[]){if((o.via!=='comms'&&o.via!=='messages')||(channel&&o.via!==channel)||rec.objectives[o.id]!==true||!Number.isSafeInteger(s.story.flags[msgFlag(m.id,o.id)])||!(o.say||[]).length)continue;",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-content.js",
-      "line": 675,
+      "line": 680,
       "text": "/* WHILE HER MISSION RUNS (fix, 19 Nov 2026; the owner: \"the giver is either not at the mission giving location to start with, or after saying their first line they",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-content.js",
-      "line": 712,
+      "line": 717,
       "text": "/* Does a timer count now (live-content.js timerTick)? c: {hidden (the tab), blocked (live-content.js nearBlocked: not on foot, or a conversation / menu / pod wake-up /",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-content.js",
-      "line": 731,
+      "line": 736,
       "text": "the choice window once no conversation or menu is open (live-content.js askTick) and sends {type:'ask-yes'|'ask-no', step:key}. */",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-content.js",
-      "line": 735,
+      "line": 740,
       "text": "out.push({key:m.id+'/'+o.id,mission:m.id,step:o.id,npc:who,title:titleOf(m),inline:o.inline===true,gain:askGain(o),ask:{mission:m.id,step:o.id,title:titleOf(m),accept:o.yes||YES,decline:o.no||NO},lines:[{who:gv(who).say||who,text:String(o.question||'')}],price:p,afford:ok,need:ok?0:p,paid});}break;}}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-content.js",
-      "line": 768,
+      "line": 773,
       "text": "const list=clone(content&&content.beginner?content.beginner:base.beginner);for(const m of list)for(const o of (m&&m.objectives)||[])if(o)for(const k of ['say','early'])if(o[k])o[k]=shownLines(o[k]);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-content.js",
-      "line": 776,
+      "line": 781,
       "text": "if(e.title!=null)d.title=e.title;if(e.description!=null)d.description=e.description;for(const o of d.objectives||[])if(e.objectives&&e.objectives[o.id]!=null)o.label=e.objectives[o.id];out.applied.push('mission log text: '+id);}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-content.js",
-      "line": 806,
+      "line": 811,
       "text": "function mapLine(env,l){if(!l||l.ambient||!env||!env.lineMap||!env.lineMap.size||typeof l.text!=='string')return l;const to=env.lineMap.get(who(l.who)+'|'+l.text);return to==null?l:{...l,text:to,edited:true};}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-content.js",
-      "line": 809,
+      "line": 814,
       "text": "r.objectives=(m.objectives||[]).map(o=>{const x={id:o.id,label:o.label,on:o.on};for(const k of ['requires','interaction','destination','award','say','early'])if(o[k]!=null&&!(Array.isArray(o[k])&&!o[k].length))x[k]=clone(o[k]);if(x.requires)x.requires=x.requires.slice();return x;});return r;};",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-content.js",
-      "line": 812,
+      "line": 817,
       "text": "const said=(ls,who)=>(ls||[]).filter(l=>l&&typeof l.text==='string'&&(l.text.trim()||(l.who==='You'&&l.choice))).map(l=>{const x={who:l.who||who||'You',text:l.text.trim()};if(l.anim&&typeof l.anim==='string'&&x.who!=='You'){x.anim=l.anim;const a=secs(l.animFor,1,TIME.animFor);if(a)x.animFor=a;}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-content.js",
-      "line": 821,
+      "line": 826,
       "text": "const offer=choiceOk(m,null)&&has(m.offer);if(!offer&&!m.objectives.some(o=>o&&choiceOk(m,o)&&has(o.say)))return m;",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-content.js",
-      "line": 824,
+      "line": 829,
       "text": "const lead=[...before].reverse().find(l=>l&&l.who!=='You'),a={id,kind:'ask',label:(c.yes||YES)+' or '+(c.no||NO),inline:true,question:lead?lead.text:'…',npc:lead?lead.who:who};",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-content.js",
-      "line": 826,
+      "line": 831,
       "text": "a.say=[...(L[k].text?[{who:'You',text:L[k].text}]:[]),...(c.yesSay||[]),...after];a.denySay=[...(c.noText?[{who:'You',text:c.noText}]:[]),...(c.noSay||[]),...(c.deny==='continue'?after:[])];return {lines:before,asks:[a,...more]};};",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-content.js",
-      "line": 828,
+      "line": 833,
       "text": "for(const o of m.objectives){if(!o||!choiceOk(m,o)||!has(o.say)){objs.push(o);continue;}const r=split(o.say,o.npc||m.giver,o.id),y={...o,say:r.lines};if(!y.say.length)delete y.say;objs.push(y,...r.asks);}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-content.js",
-      "line": 833,
+      "line": 838,
       "text": "function treeStrip(m){const r={id:m.id,title:String(m.title||'').trim(),type:m.type||'side',giver:m.giver};if(Number.isInteger(m.number))r.number=m.number;for(const k of ['category','location','objective'])if(typeof m[k]==='string'&&m[k].trim())r[k]=m[k].trim();if(m.start&&m.start.how==='notification'){const st=m.start,w=st.when||{},x={how:'notification',channel:st.channel||'messages',from:st.from||m.giver,text:String(st.text||'').trim()};if(String(st.header||'').trim())x.header=String(st.header).trim();",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-content.js",
-      "line": 853,
+      "line": 858,
       "text": "const p=askPrice(o),g=askGain(o);if(p)x.price=p;else if(g)x.gain=g;if(!x.label)x.label='Decide';const who=o.npc||m.giver,sy=said(o.say,who),dn=said(o.denySay,who);if(sy.length)x.say=sy;if(dn.length)x.denySay=dn;return x;}   // ACCEPT / DENY in the middle of a mission",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-content.js",
-      "line": 856,
+      "line": 861,
       "text": "const who=o.kind==='photo'?m.giver:o.npc||m.giver,sy=said(o.say,who),ea=said(o.early,who),wr=o.kind==='send-photo'?said(o.wrong,who):[];if(sy.length)x.say=sy;if(ea.length)x.early=ea;if(wr.length)x.wrong=wr;if((o.via==='comms'||o.via==='messages')&&sy.length)x.via=o.via;return x;});",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-content.js",
-      "line": 857,
+      "line": 862,
       "text": "if(m.ending&&(m.ending.npc||m.ending.place||said(m.ending.say,m.giver).length)){const e={};if(m.ending.npc)e.npc=m.ending.npc;if(m.ending.place)e.place=m.ending.place;if(m.ending.label&&m.ending.label.trim())e.label=m.ending.label.trim();const sy=said(m.ending.say,m.ending.npc||m.giver);if(sy.length)e.say=sy;r.ending=e;}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-content.js",
-      "line": 871,
+      "line": 876,
       "text": "if(st.accept===true&&st.deny==='start'&&!st.denyStart)need('choose the mission that starts when the player says DENY','start-deny');}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-content.js",
-      "line": 892,
+      "line": 897,
       "text": "if((o.via==='comms'||o.via==='messages')&&!said(o.say,'x').length)need(w+': a Comms call or a message needs its lines','say',id);}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-content.js",
-      "line": 896,
+      "line": 901,
       "text": "if(choiceOk(m,null))chk(m.offer,-1,'the offer');objs.forEach((o,i)=>{if(o&&choiceOk(m,o))chk(o.say,i,'step '+(i+1),o.id);});}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-content.js",
-      "line": 925,
+      "line": 930,
       "text": "const lines=Object.entries((local&&local.lines)||{}).filter(([,e])=>e&&e.adapter==='talk'&&typeof e.to==='string'&&e.to!==e.from).map(([ref,e])=>({who:ref.split('|')[0],from:e.from,to:e.to}));if(lines.length)out.lines=lines;",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-content.js",
-      "line": 951,
+      "line": 956,
       "text": "const empty=[...(m.offer||[]),...(m.objectives||[]).flatMap(o=>[...(o.say||[]),...(o.early||[])]),...((m.ending&&m.ending.say)||[])].filter(l=>!l||!String(l.text||'').trim()).length;",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-content.js",
-      "line": 954,
+      "line": 959,
       "text": "if((m.offer||[]).length)out.push('\"'+m.title+'\": what '+(m.giver||'the giver')+' says when handing the mission over. The game does not speak these lines yet (the Studio stores them as a design note).');",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-content.js",
-      "line": 972,
+      "line": 977,
       "text": "for(const m of after||[]){const b=by.get(m.id);if(!b){out.push({kind:'added',mission:m.id,text:'New mission \"'+m.title+'\".'});continue;}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-content.js",
-      "line": 973,
+      "line": 978,
       "text": "if(b.title!==m.title)out.push({kind:'text',mission:m.id,text:'\"'+b.title+'\" is renamed \"'+m.title+'\".'});",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-content.js",
-      "line": 974,
+      "line": 979,
       "text": "if((b.description||'')!==(m.description||''))out.push({kind:'text',mission:m.id,text:'\"'+m.title+'\": new description.'});",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-content.js",
-      "line": 975,
+      "line": 980,
       "text": "if((Number(b.rewards)||0)!==(Number(m.rewards)||0))out.push({kind:'reward',mission:m.id,text:'\"'+m.title+'\": credits '+(Number(b.rewards)||0)+' → '+(Number(m.rewards)||0)+'.'});",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-content.js",
-      "line": 976,
+      "line": 981,
       "text": "for(const o of m.objectives){const x=(b.objectives||[]).find(y=>y.id===o.id);if(!x){out.push({kind:'step-added',mission:m.id,step:o.id,text:'\"'+m.title+'\": new step \"'+o.label+'\".'});continue;}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-content.js",
-      "line": 977,
+      "line": 982,
       "text": "if(x.label!==o.label)out.push({kind:'text',mission:m.id,step:o.id,text:'\"'+m.title+'\": step \"'+x.label+'\" now reads \"'+o.label+'\".'});",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-content.js",
-      "line": 978,
+      "line": 983,
       "text": "if(x.on!==o.on)out.push({kind:'event',mission:m.id,step:o.id,text:'\"'+m.title+'\": step \"'+o.label+'\" is now completed by a different action.'});",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-content.js",
-      "line": 979,
+      "line": 984,
       "text": "if(JSON.stringify(x.requires||[])!==JSON.stringify(o.requires||[]))out.push({kind:'order',mission:m.id,step:o.id,text:'\"'+m.title+'\": the order of steps changed around \"'+o.label+'\".'});",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-content.js",
-      "line": 980,
+      "line": 985,
       "text": "for(const k of ['say','early'])if(JSON.stringify(x[k]||[])!==JSON.stringify(o[k]||[]))out.push({kind:'lines',mission:m.id,step:o.id,text:'\"'+m.title+'\": what is said '+(k==='say'?'when':'too early at')+' \"'+o.label+'\" changed.'});}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-content.js",
-      "line": 981,
+      "line": 986,
       "text": "for(const x of b.objectives||[])if(!m.objectives.some(o=>o.id===x.id))out.push({kind:'step-removed',mission:m.id,step:x.id,text:'\"'+m.title+'\": step \"'+x.label+'\" is removed.'});",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-content.js",
-      "line": 983,
+      "line": 988,
       "text": "for(const b of before||[])if(!now.has(b.id))out.push({kind:'removed',mission:b.id,text:'Mission \"'+b.title+'\" is removed.'});",
       "kind": "source-reference"
     },
@@ -100431,25 +100431,25 @@
     },
     {
       "source": "void-runner/mission-editor.js",
-      "line": 1250,
+      "line": 1253,
       "text": "used to vanish as an unhandled promise rejection; now the editor says what stopped it, in the status line, and the browser console keeps the details. */",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-editor.js",
-      "line": 1280,
+      "line": 1283,
       "text": "chk.append(el('h5','What changes for players'));if(content.rookFreight)chk.append(el('p','Rook freight contracts: '+content.rookFreight.destinations.length+' configured destinations, '+content.rookFreight.minReward+' to '+content.rookFreight.maxReward+' credits.'));if(content.pixelVR)chk.append(el('p','Pixel VR: '+content.pixelVR.sequences.length+' configured sequences.'));if(content.pairDialogue)chk.append(el('p','Shared dialogue: '+Object.keys(content.pairDialogue).length+' customized conversations.'));if(!content.pairDialogue&&!content.pixelVR&&!content.rookFreight&&!ch.length&&!regN&&!linesN&&!(content.trees||[]).length&&!Object.keys(content.names||{}).length)chk.append(el('p','Nothing: your draft matches the shipped missions.','me-small'));",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-editor.js",
-      "line": 1301,
+      "line": 1304,
       "text": "row.append(btn('PUBLISH TO ALL PLAYERS',async()=>{if(changedSince())return;if(!confirm('Publish your draft to every player now? You can undo it afterwards.'))return;try{await root.VoidLipSync?.checkAssignments(content,server.live?.content);const speechFiles=VI().recordings(content);if(speechFiles.length){const u=await VI().upload(call,speechFiles,t=>{status=t;const n=host&&host.querySelector('#me-status');if(n)n.textContent=t;});if(u.uploaded)status=u.uploaded+' voice file(s) uploaded.';}const rec=await call('developer/live-content/publish',{expected:live.version||0,content:{...content,note:(ui.note||'').slice(0,200)||undefined}});status='Published version '+rec.version+'. Players get it the next time the game loads.';await refreshServer();}catch(e){status='Not published: '+VoidUnits.text(e.message);}draw();},'me-publish',{'data-me-publish':'1',...(blocked?{disabled:''}:{})}));",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-editor.js",
-      "line": 1344,
+      "line": 1347,
       "text": "addGiverMission(npc,treeId,opt={}){const d=local();let t=d.trees.find(x=>x.id===treeId);if(!t){t=T().newTree(d.trees,{name:'Missions from '+((giver(npc)||{}).name||npc),note:''});d.trees.push(t);}const m=T().addMission(t,{giver:npc});m.number=nextFree(d);if(opt.notification===true)m.start={how:'notification',channel:'notify',from:npc,text:'',when:{kind:'pod-exit'}};saveLocal(d);stale=true;",
       "kind": "source-reference"
     },
@@ -100851,25 +100851,25 @@
     },
     {
       "source": "void-runner/mission-guide.js",
-      "line": 249,
+      "line": 251,
       "text": "const speechMission=typeof speech!=='undefined'&&speech;",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-guide.js",
-      "line": 250,
+      "line": 252,
       "text": "markClicks(off?[]:clickTargets(cur||(D?.isOpen?LC()?.step?.():null),D,speechMission));",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-guide.js",
-      "line": 252,
+      "line": 254,
       "text": "const html=h?h.text:'';if(html!==shown){shown=html;hint.innerHTML=html;hint.dataset.hint=h?h.id:'';}hint.hidden=!h;}catch{hint.hidden=true;markClicks([]);}},300);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-guide.js",
-      "line": 253,
+      "line": 255,
       "text": "root.VoidMissionGuide={missionPlaceRoute,escortGoal,aptGoal,madePerson,hintFor,clickTargets,subjectPoint,get hint(){return hint.hidden?null:{id:hint.dataset.hint,text:hint.textContent};},markerShown:0};",
       "kind": "source-reference"
     },
@@ -101037,49 +101037,49 @@
     },
     {
       "source": "void-runner/mission-mechanics.js",
-      "line": 71,
+      "line": 74,
       "text": "function evidenceDefs(trees){const out={};for(const t of trees||[])for(const m of (t&&t.missions)||[])for(const e of (m&&m.evidence)||[])if(e&&EV_ID.test(e.id||'')&&!out[e.id])out[e.id]={...e,mission:m.id,kind:e.kind||'document',...(e.record&&!e.text?{text:CM.text(e.record)}:{})};return out;}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-mechanics.js",
-      "line": 116,
+      "line": 119,
       "text": "else if(!Array.isArray(o.gives)||!o.gives.length||o.gives.length>LIMIT.gives||new Set(o.gives).size!==o.gives.length||o.gives.some(id=>!mine.has(id)))out.push('the evidence a conversation hands over must be items of this mission ('+LIMIT.gives+' at most).');}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-mechanics.js",
-      "line": 127,
+      "line": 130,
       "text": "if(k==='overhear'){if(!Array.isArray(o.say)||!o.say.length)out.push('write the conversation the player overhears.');else if(o.say.some(l=>l&&l.who==='You'))out.push('the player says nothing while eavesdropping.');}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-mechanics.js",
-      "line": 129,
+      "line": 132,
       "text": "if(k!=='overhear'&&o.say!=null&&k!=='observe')out.push('this step has no lines.');if(o.via!=null)out.push('this step has no Comms call or message.');}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-mechanics.js",
-      "line": 136,
+      "line": 139,
       "text": "else if(k==='call'){const say=o.say||[];if(!say.length||say.some(l=>!l||l.who==='You'||l.who!==say[0].who))out.push('a call needs its lines, all from one NPC.');if(o.via!=='comms'&&o.via!=='messages')out.push('a call comes as a Comms call or a message.');}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-mechanics.js",
-      "line": 137,
+      "line": 140,
       "text": "else if(k==='wait-game'){if(!(Number.isInteger(o.minutes)&&o.minutes>=1&&o.minutes<=LIMIT.minutes))out.push('an in-game wait is a whole number of in-game minutes from 1 to 10080 (a week).');if(o.say!=null||o.via!=null)out.push('an in-game wait has no lines (add a call after it).');}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-mechanics.js",
-      "line": 158,
+      "line": 161,
       "text": "/* One overheard conversation's progress (the game keeps it per step; pure so it is tested): st {line, at, noticed}; inp {d (metres to the speaker), dt (s), near, close,",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/mission-mechanics.js",
-      "line": 186,
+      "line": 189,
       "text": "(a place named) or a reply in the conversation window closes it as before. */",
       "kind": "source-reference"
     },
@@ -105873,7 +105873,7 @@
     "void-runner/dax.js": "e1b61467f282c1f492fc97ed12e418c45e3af9bfaca26b634362820917447bbf",
     "void-runner/derelict-station.js": "fef89722c796bc18545313d6b37ba76c69ee0abac739fcee15c6da11756b9539",
     "void-runner/dev-studios.js": "d20cb566e6c14a03770e889c2dd908016d263491d75831cf34204c5f3bfc10b0",
-    "void-runner/dev-test.js": "6874d930869d99ba04f35d552b4c83b473afb60b2f44e457d6905be428fc03f4",
+    "void-runner/dev-test.js": "6492bf35ba06c66116d6cc7e00e3d07d4dbccf0856a96e425c56ae54ec9481bc",
     "void-runner/dev-tools.js": "6aa061ebf336c790f1a868316325dee0a9b4c611f80d77dcfdaab9d47acec5a1",
     "void-runner/device-camera.js": "a53f1bc30589edb6a3539e42678c62a5a535b793cc895d01e93abfc21a87600f",
     "void-runner/device-gallery.js": "221abd30684d44a0f30ec913c48f3b87a90bfeef9674536bd95f6107a8649764",
@@ -105912,7 +105912,7 @@
     "void-runner/faction-scenes.js": "063ebe8664b5255b4d8e6756c8d1b94adfe23c53b95794fa9eafd8f68e2ba4f3",
     "void-runner/factions.js": "f7328ffb89f28c2579613d502da7c7572491f3b26d3f1511e1cd0781680c568e",
     "void-runner/faith-missions.js": "16324ba9ceafb4aa75f6e240e15eef5196400f02cfd7260056e9730d9c0a42c0",
-    "void-runner/faith-places.js": "e094915d9652a2c26a414ba8fdaf7ed8747c89a6800ec1348b1c67b78ef8965f",
+    "void-runner/faith-places.js": "b3863f34eda3987853baabc8a20b84c8094853f400645efaaf7863a36a19c039",
     "void-runner/flight-battle.js": "469fb475652bbcbd0312797fb95449e06500953351b0f5d30bff605574e3eb80",
     "void-runner/flight-ctf.js": "c406b248657812dce47cc4c4400b7445b67cc35259f96723a121bab635b672a3",
     "void-runner/flight-fx.js": "a39f921f115b6e0ec2830ed4a4b4dd150428654b6d5022b4ecadcfcd56bd8b97",
@@ -105953,7 +105953,7 @@
     "void-runner/keymap.js": "f87de8badd70e2e993070e4e67436fb84537b03754443032bd4e160a8ef0d20f",
     "void-runner/kiko-bloom.js": "b2ab9bb1e82edb8fe5f49861761f9279528c806bcb738e750f185a07355e1571",
     "void-runner/leave-guard.js": "44fadf49fe5abb5ff4684240ea1432619c62e6053756c7130c119b64faae22ae",
-    "void-runner/live-content.js": "999d5ec4ea67dad14305f4bed6e411c8482ae8b64768f7141aeed84ce372d9ca",
+    "void-runner/live-content.js": "389191172573085d4411c41a4ed1f980115ef7bb3265ead43740dfe39b62f18e",
     "void-runner/loading.js": "3b1ce003609f717d0bb8bc7f75ed29408007bea0fdeb582fee24247e50440d94",
     "void-runner/local-progress.js": "a277ca2a7f3c54df324fbbb99052281699e10eebae4a81ffd38c362d0ad753d8",
     "void-runner/low-quay-city.js": "0f8e44c5dd3a96f7b4675df64520d7884fda28f450d2e596df41131ee9dc1206",
@@ -105978,15 +105978,15 @@
     "void-runner/missiles.js": "6ece1990e6bbd330edc4ec10a90af82ef5ba4ff18c47f096ff933c8e07a46f9b",
     "void-runner/mission-blocks-view.js": "8b506f0eb062f07591d8d5b26b264fa56ceba8aff0fdde6b1802a4099e35054c",
     "void-runner/mission-blocks.js": "1af9c0a679b9b1503b92760f1110decd16cf68f5719cabfa320bbab98d94364a",
-    "void-runner/mission-content.js": "1769a5d063e7dcfa6d84ea996ee05dce403122512055ce44b040388d796c49af",
+    "void-runner/mission-content.js": "cc637cf72fcfb43f5d81b867beb5dcf91308391380cbe5b816309b7281e3e508",
     "void-runner/mission-editor-guide.js": "9e04141f7f9c444414cbdc9846be4940344aca0d7ca2e236ba81a67cbe19d1cf",
-    "void-runner/mission-editor.js": "71addaa6d54ca12c1e523339c1befc94442e131db9a1a87b1a73caf71e7eb79c",
+    "void-runner/mission-editor.js": "b1a7caed4968f73dbd2802901edd1c9eae52de76d07c3f16e4f26b5c31c1e977",
     "void-runner/mission-givers.js": "967b1e4be0f5088cbd99ace96ad635a1873d76582ad704956f86222f8209b6ba",
-    "void-runner/mission-guide.js": "e8796dd8f5ab5e23f624379d2c1a8ddce948e9022469c0d4a4bdf8f5942d0fde",
+    "void-runner/mission-guide.js": "f0d965cfc64de3cb80dcc4c7dc08ce92c0725901e4e02c8475d430456922466b",
     "void-runner/mission-log.js": "181b7b9b92f8c32888e31fb27b44f1614631843f2611f1b880463d33923650ac",
     "void-runner/mission-mechanics-editor.js": "84d6d1b884d4cef0ab49b9d4d9ef1e995cab5b2f59dc521555d21a8b0b5ee95a",
     "void-runner/mission-mechanics-game.js": "3f6a3cee47b4f55f551bce36cfbca191ea0e6b2652dab28b72abc874bab6966f",
-    "void-runner/mission-mechanics.js": "2f05ed0a9a7aa8000d34b519c2c54340f6fd40e8c75a8af65ed1e1f65c61ed92",
+    "void-runner/mission-mechanics.js": "747a35d574b45da381a137baede291944e30539244fc5355a946f16f303712d5",
     "void-runner/mission-trees.js": "e3b0b8a1d06ddfb56a80769a21b9934cebe8761e630265f013ab6215909e1c5b",
     "void-runner/model-registry.js": "e3753132b6d46a1f3db16124f7ed1b6844b441a76f27e11c568333ac7773eb41",
     "void-runner/module-build.js": "565c88765b0ef38568a7fecccb44fd62450dbdc2fb3bd0d83a91624b4e1b03a7",
@@ -106096,7 +106096,7 @@
     "void-runner/rook-cargo-jobs.js": "b6bc48c908815af061c0d32a1c29f981f8fbe9397ff2f5d4de74e10830b4ee5e",
     "void-runner/room-acoustics.js": "c792aeac5153a782f2c5f3106fe311ae08b4d99629c7a31405e1d65fd7cd5a72",
     "void-runner/sable-volt.js": "ed0187e351d8b83dad3d1e4f1180f36a7da7f8d3a68df2dc64aaedc8cfb0a121",
-    "void-runner/sanctuary-ceremony.js": "1b6f411dfc022c1da62c945b367814687c63c66f2fa27ede252466e0759fb397",
+    "void-runner/sanctuary-ceremony.js": "6520b2b66a8077def37a7a04f4d605a462e1f3146617e26f045dc25e370fcaaa",
     "void-runner/scenes.js": "76af5015c1e2b8cc78b92e53c44cdb3d09d6b63438c40e443bd5cc18ee68b8d3",
     "void-runner/sensor-integration.js": "dbc0c3f26ee4ba90c3999e407baa045396bda2859d58db48e62a011b17f0ba60",
     "void-runner/sensors.js": "470ce71b73d4bbb923eaf757ed4ef800d541e3c48717d1db033e10dd0a67b0a7",

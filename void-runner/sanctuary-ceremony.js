@@ -24,7 +24,9 @@
     setTimeout(()=>{for(const [o,g] of parts){try{o.stop();o.disconnect();g.disconnect();}catch{}}try{lp.disconnect();body.disconnect();}catch{}out?.dispose?.();},2600);}};
   }catch(e){console.warn('[sanctuary] tone',e.message);return null;}}
  function seatsIn(){const L=wl();if(!L||!Array.isArray(L.interactions))return;const S=Q.sanctuary(clock());
-  for(const s of S.seats)if(!L.interactions.some(i=>i.id===s.id))L.interactions.push({id:s.id,label:'SIT',name:'Sanctuary bench',action:'sanctuary-seat',position:{x:s.x,y:1,z:s.z-.5},radius:1.5,seat:s.id});}
+  // position is [x, y, z] and range is in metres, as every interaction's: the prompt code (exploration-controller.js select) reads position[0] / [2] and range. An object
+  // {x,y,z} and a `radius` gave it no distance at all, so "SIT" was the prompt everywhere in High Quay and hid every door, desk and notice (mission audit, 12 Dec 2026).
+  for(const s of S.seats)if(!L.interactions.some(i=>i.id===s.id))L.interactions.push({id:s.id,label:'SIT',name:'Sanctuary bench',action:'sanctuary-seat',position:[s.x,1,s.z-.5],range:1.5,seat:s.id});}
  function start(){
   const scene=root.VoidBabylon?.scene,B=root.BABYLON,A=root.VoidAssets,CR=root.VoidCrowd;if(!scene||!B||!A||!CR)return;
   const S=Q.sanctuary(clock()),holder=new B.TransformNode('sanctuary-life',scene),x={holder,scene,gone:false,t:0,people:new Map(),retry:0};

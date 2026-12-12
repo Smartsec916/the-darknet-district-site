@@ -120,7 +120,7 @@
    const doors=def=>((def&&def.interactions)||[]).filter(i=>i.action==='quay-freight-door'&&i.to&&all[i.to]&&Array.isArray(i.position));
    if(!doors(wl).length)return null;
    const seen=new Set([wl.id]);let edge=doors(wl).map(d=>({first:d,at:d.to}));
-   for(let depth=0;depth<6&&edge.length;depth++){const next=[];
+   for(let depth=0;depth<16&&edge.length;depth++){const next=[];   // every Quay scene: Haven's Reach is seven doors from High Quay, and six left that walk without an arrow
     for(const e of edge){if(seen.has(e.at))continue;seen.add(e.at);const def=all[e.at];
      if((def.interactions||[]).some(i=>i.id===g.interaction))return {position:e.first.position.slice(),route:true,label:g.label||''};
      for(const d of doors(def))if(!seen.has(d.to))next.push({first:e.first,at:d.to});}
@@ -209,7 +209,9 @@
   const find=selector=>all('#personal-device '+selector);
   const value=(attr,id)=>find('['+attr+']').filter(el=>el.getAttribute(attr)===id);
   const back=()=>find('[data-do="back"]');
-  const app=root.VoidDeviceV1?.stepApp(step)||(step.kind==='flight'&&step.stage==='jump'?'map':null);
+  // a flight step that says "select … on the V1 Map": the jump steps, and in flight the dock steps that name a place (the way to Crosspoint, the way home)
+  const flying=typeof mode!=='undefined'&&mode==='play';
+  const app=root.VoidDeviceV1?.stepApp(step)||(step.kind==='flight'&&(step.stage==='jump'||(step.stage==='dock'&&step.place&&flying))?'map':null);
   if(!app)return [];
   if(!device.app)return value('data-app',app);
   if(device.app!==app)return back();

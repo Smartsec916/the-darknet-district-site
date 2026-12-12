@@ -71,6 +71,9 @@
    const p=VoidExplorer.free(walker.x,walker.z,walkingLocation);
    if(p.moved){walker.x=p.x;walker.z=p.z;}
   }
+  // A test that starts in the Sleeping Pod (a mission that begins when the player leaves it: Awakening) shows the pod's own wake card, as a real login does.
+  // Without it the player stood beside the pod with no EXIT THE POD, and the mission could not start.
+  if(inside&&state.story.flags.podWakePending===true&&typeof showPodWake==='function')await showPodWake();
   if(truck)announce(truck.distance<3?'Test freight rig · use Interact at the driver door.':'Test freight rig · '+Math.round(truck.distance)+' m away.');
  }
  async function jump(target,panel){
@@ -216,5 +219,7 @@
  document.addEventListener('click',e=>{const a=e.target.closest?.('button')?.dataset.action;if(active&&a&&/^cloud-(save|load)/.test(a)){e.preventDefault();e.stopImmediatePropagation();announce('Test mode: cloud saves are off. Exit the test first.');}},{capture:true});
  const banner=document.createElement('div');banner.id='dev-test-banner';banner.hidden=true;banner.innerHTML='<span>TEST MODE · NOTHING IS SAVED</span><small data-dev-clock hidden></small><small data-dev-step-note hidden></small><button type="button">EXIT TEST</button>';let clockT=0;document.body.append(banner);
  banner.querySelector('button').onclick=exit;
- globalThis.VoidDevTest={render,action,build,enterPlace,adminBuild,playAsAdmin,session,exit,stepNote,get active(){return active;},get adminEncounters(){return adminEncounters||jumpEncounters;}};
+ // clock: the in-game clock runs in a test session (live-content.js clockTick asks). It was never set, so the clock stood still in every test: a mission that starts or
+ // goes on after in-game time (Fish's call, Iris's call, the information sale) could not be tested. Nothing is saved in a test (save, below).
+ globalThis.VoidDevTest={render,action,build,enterPlace,adminBuild,playAsAdmin,session,exit,stepNote,get active(){return active;},get clock(){return active;},get adminEncounters(){return adminEncounters||jumpEncounters;}};
 })();

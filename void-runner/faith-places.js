@@ -64,6 +64,7 @@
     Nothing is lost when no step is waiting. (The same contract ship-scan-game.js uses.) */
  function hook(evidence){try{const G=root.VoidMissionMechanicsGame,x=G.now().find(x=>x.kind==='collect'&&!x.delayed&&x.o.evidence===evidence);if(!x)return false;G.fire({type:'collect',step:x.key});return true;}catch{return false;}}
  api.hook=hook;
+ const wantedBy=evidence=>{try{const x=root.VoidMissionMechanicsGame.now().find(x=>x.kind==='collect'&&!x.delayed&&x.o.evidence===evidence);return x?x.mission:null;}catch{return null;}};
  const wanted=evidence=>{try{return root.VoidMissionMechanicsGame.now().some(x=>x.kind==='collect'&&!x.delayed&&x.o.evidence===evidence);}catch{return false;}};
  const evidenceText=id=>{try{for(const t of root.VoidLiveContent.current.trees||[])for(const m of t.missions||[])for(const e of m.evidence||[])if(e.id===id)return e.text;}catch{}try{for(const m of root.VoidFaithMissions.MISSIONS)for(const e of m.evidence)if(e.id===id)return e.text;}catch{}return '';};
  // Haven's Reach: the scene, the road to it, and the farm art.
@@ -112,13 +113,14 @@
  const hasShip=()=>{const s=st();return !!s&&s.story?.flags?.shipAccess!=='none';};
  const SHORT={'hq-skyport-cargo':'hq','havens-reach':'hr','crosspoint':'xp'};
  const WHY={full:'Your hold has no room for that.',credits:'You cannot afford that.',daily:'The desk has bought all it will from you today. Come back tomorrow.',none:'You are not carrying any.','not-sold-here':'This desk does not sell that.','not-bought-here':'This desk does not buy that.'};
- function desk(market,note){const s=st(),now=Date.now(),b=T.board(market,now,s),M=T.MARKETS[market],menu=(text,choices)=>{try{if(root.document.pointerLockElement)root.document.exitPointerLock();}catch{}root.talkChoice([{who:M.name,text,silent:true}],choices,'EXCHANGE',{menu:true,cancel:back});};
+ function desk(market,note){const s=st(),now=Date.now(),b=T.board(market,now,s),M=T.MARKETS[market],menu=(text,choices)=>{try{if(root.document.pointerLockElement)root.document.exitPointerLock();}catch{}const due=choices[0]&&choices[0].declare?wantedBy('hold-declared'):null;   /* a mission step waits for the declaration: that choice wears the mission yellow */
+   root.talkChoice([{who:M.name,text,silent:true}],choices,'EXCHANGE',{menu:true,cancel:back,...(due?{guideMission:due,guideOnly:[0]}:{})});};
   hook('board-'+SHORT[market]);hook('price-'+SHORT[market]);
   if(!hasShip())return menu('This desk deals by the hold. You have no ship registered to you.',[{label:'LEAVE',leave:true,run:back}]);
   const cap=capacity(),used=T.used(s)+extra(),head=(note?note+'\n\n':'')+'Hold: '+used+' of '+cap+' units. Credits: '+s.credits+'. The desk will buy '+b.left+' more unit'+(b.left===1?'':'s')+' from you today.\n'+
    b.rows.map(r=>r.name+(r.short?' · SHORT':'')+(r.tone?' · '+r.tone:'')+' — '+(r.buy!==null?'buy '+r.buy:'not sold')+' / sell '+r.sell+(r.held?' · you hold '+r.held:'')).join('\n');
   const choices=[];
-  if(M.salvage)choices.push({label:'DECLARE YOUR HOLD AND SELL SALVAGE',run:()=>{const r=T.declare(s,market,Date.now());hook('hold-declared');keep();
+  if(M.salvage)choices.push({label:'DECLARE YOUR HOLD AND SELL SALVAGE',declare:true,run:()=>{const r=T.declare(s,market,Date.now());hook('hold-declared');keep();
     desk(market,r.empty?'Declared: no salvage aboard. The declaration is on file.':'Declared and sold: '+r.lines.map(l=>l.units?l.units+' × '+l.name+' for '+l.paid:l.name+' (not bought: '+(WHY[l.reason]||l.reason)+')').join(', ')+'. Total '+r.total+' credits.');}});
   for(const r of b.rows){if(r.buy!==null)choices.push({label:'BUY 1 '+r.name.toUpperCase()+' · '+r.buy,run:()=>{const x=T.buy(s,market,r.id,1,Date.now(),cap,extra());keep();desk(market,x.ok?'Bought 1 '+r.name+' for '+x.cost+'.':WHY[x.reason]||x.reason);}});
    if(r.held&&r.sell!==null&&!(T.GOODS[r.id].salvage&&!T.GOODS[r.id].trade&&!M.salvage))choices.push({label:'SELL 1 '+r.name.toUpperCase()+' · '+r.sell,run:()=>{const x=T.sell(s,market,r.id,1,Date.now());keep();desk(market,x.ok?'Sold 1 '+r.name+' for '+x.paid+'.':WHY[x.reason]||x.reason);}});}

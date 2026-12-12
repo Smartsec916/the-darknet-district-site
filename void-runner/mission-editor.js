@@ -1183,6 +1183,8 @@
    M.acquire(s,p.id);
    const ids=M.definitions[p.id].objectives.map(o=>o.id);
    for(const id of ids)M.complete(s,p.id,id,C);
+   // the evidence its steps handed over (an earlier mission's documents are needed later: Mission 011 hands over what 005, 006 and 008 copied)
+   {const MMx=root.VoidMissionMechanics;if(MMx&&MMx.earned)for(const e of MMx.earned(p))MMx.addEvidence(s,e);}
    s.story.flags[MC().treeFlag(p.id)]=true;done(p,[...ids,'complete']);
   }
   prerequisites(m);
@@ -1192,9 +1194,10 @@
   if(w&&w.kind==='pod-exit'){s.story.flags.podWakePending=true;where={walk:'darknet-district'};}
   else if(w&&(w.kind==='place'||w.kind==='leave')&&w.place)where=PLACE_ENTER(w.place)||where;
   else if(w&&w.kind==='near'&&(w.npc||m.giver)){where=(lookup(w.npc||m.giver)||{}).enter||where;notes.push('Walk up to '+((lookup(w.npc||m.giver)||{}).name||'them')+' (within '+VoidUnits.fmtDist(G().nearMetres(w.distance),{miles:false})+') to start it.');}
+  else if(w&&w.kind==='game-time'){const GCx=root.VoidClock,per=(GCx&&GCx.RATE)||12;notes.push('It starts by itself after about '+Math.max(1,Math.ceil((Number(w.value)||0)/per))+' min of play here (in-game time).');}
   else if(w&&w.kind==='flag'&&w.flag){s.story.flags[w.flag]=w.value===undefined?true:w.value;notes.push('Draft play sets the story flag '+w.flag+' so it starts.');}
   else if(w&&w.kind==='after-mission'&&w.mission){M.acquire(s,w.mission);for(const o of ((M.definitions[w.mission]||{}).objectives||[]))M.complete(s,w.mission,o.id,C);if(s.universe.missions[w.mission])s.universe.missions[w.mission].completed=true;notes.push('Draft play marks the mission it follows as done.');}
-  if(stepId){M.acquire(s,m.id);M.track(s,m.id,C);const k=Math.max(0,m.objectives.findIndex(o=>o.id===stepId));for(const o of m.objectives.slice(0,k))M.complete(s,m.id,o.id,C);done(m,m.objectives.slice(0,k).map(o=>o.id));const o=m.objectives[k];
+  if(stepId){M.acquire(s,m.id);M.track(s,m.id,C);const k=Math.max(0,m.objectives.findIndex(o=>o.id===stepId));for(const o of m.objectives.slice(0,k))M.complete(s,m.id,o.id,C);{const MMx=root.VoidMissionMechanics;if(MMx&&MMx.earned)for(const e of MMx.earned(m,k))MMx.addEvidence(s,e);}done(m,m.objectives.slice(0,k).map(o=>o.id));const o=m.objectives[k];
    const actor=lookup(o.npc),cast=m.cast?.find(c=>c.id===o.npc);
    if(o.kind==='flight'&&o.stage==='jump'&&U.locations[o.place])where={location:U.systems[U.system(o.place)].arrival};
    else if(o.kind==='flight'&&['board','launch'].includes(o.stage)&&m.location==='port')where=PLACE_ENTER('landing-pad');

@@ -250,7 +250,7 @@
     if(arg?.automatic)return;
     return root.talkChoice([{who:'V1',silent:true,text:m.title}],[
      {label:'Receive Admin’s introduction',run:()=>finishTalk(npcs)},
-     {label:'Leave',leave:true,run:resumeWalking}],'Admin',{menu:true,cancel:resumeWalking});
+     {label:'Leave',leave:true,run:resumeWalking}],'Admin',{menu:true,cancel:resumeWalking,guideMission:first.id,guideOnly:[0]});   // the step's click wears the mission yellow (mission-guide.js clickTargets)
    }
   }
   return finishTalk(npcs);

@@ -419,17 +419,22 @@
  function treeDefinition(t,m,i,givers){const g=id=>(givers||[]).find(x=>x.id===id)||null,name=id=>(g(id)||{}).name||id;
   // An NPC who stands in NeoChinatown (the District, the street) is at 'earth', so the Mission Log's guidance and waypoint lead to them (as the beginner campaign's did).
   const at=who=>who&&who.enter?(who.enter.location||(who.enter.walk?'earth':null)):null;
+  let flown=null;   // where this mission's last flight step took the player (below)
   const objectives=m.objectives.map(o=>{const x={id:o.id,label:o.label},who=o.npc&&o.kind!=='photo'&&o.kind!=='send-photo'&&g(o.npc);if(o.kind==='arrive')x.destination=o.place;if(who&&who.layout)x.interaction=who.layout;else if(who&&who.made)x.made=o.npc;const loc=at(who);if(loc)x.destination=loc;
    if(m.id==='m014-two-deliveries'&&o.kind==='deliver'){if(o.item)x.label+=' · '+o.item;if(o.place)x.place=o.place;}   // made: a giver made in the editor (no fixed TALK spot; mission-guide.js madePerson)
    // a place step (and a photo step: the arrow and the marker lead to the person in the photo) is guided in NeoChinatown (places.js target; mission-log.js guidance)
    if(o.kind==='enter'||o.kind==='leave'||o.kind==='go'&&PL&&PL.BY.has(o.place)){x.place=o.place;if(PL&&PL.within(o.place,'neochinatown'))x.destination='earth';}
    if(o.kind==='photo'){const sub=g(o.npc);x.target=o.npc;if(sub&&sub.place)x.place=sub.place;x.destination='earth';}
    if(MM&&['observe','overhear','tail'].includes(o.kind)){const c=(m.cast||[]).find(y=>y&&y.id===o.npc);if(c&&c.place){x.place=c.place;x.destination='earth';x.target=o.npc;}}   // the arrow to the place where they stand
-   if(MM&&o.kind==='report'&&o.place){x.place=o.place;x.destination='earth';}
+   if(MM&&o.kind==='report'&&o.place){x.place=o.place;x.destination='earth';delete x.interaction;delete x.made;}   // a hand-over in person: the arrow leads to the PLACE it is done in, not to where the person usually stands (Mission 011's led out of the meeting room to Admin's counter, where the hand-over is refused; mission audit, 12 Dec 2026)
    if(MM&&o.kind==='report'&&!o.place){delete x.interaction;delete x.made;delete x.destination;}   // a report from anywhere (V1 Mission Log): no arrow to the person (Awakening QA 20 Nov 2026: it led to Fish at Milked, to Admin in the District)
    if(MM&&['sneak','apt-leave','collect'].includes(o.kind)&&o.apt){x.destination='earth';x.apt={m:m.id,a:o.apt,kind:o.kind==='sneak'?'apt-enter':o.kind==='collect'?'apt-use':'apt-leave'};for(const k of ['object','mod'])if(typeof o[k]==='string'&&o[k])x.apt[k]=o[k];}
    if(MM&&o.kind==='collect'&&o.terminal){const T=MM.CM&&MM.CM.TERMINALS[o.terminal];if(T){x.interaction=T.interaction;x.scene=T.scene;x.destination=T.location;}}   // the arrow to the cargo terminal
    if(APT_KINDS.includes(o.kind)){x.destination='earth';x.apt={m:m.id,a:o.apt||null,kind:o.kind};for(const k of ['object','mod','ap'])if(typeof o[k]==='string'&&o[k])x.apt[k]=o[k];}   // the arrow to an apartment / location step (mission-guide.js aptGoal)
+   // A flight step that names a place (fly to Crosspoint and dock; return to the High Quay Skyport) is guided to THAT place: the arrow to the ship on foot, the marker
+   // in flight. Without this it fell back to the mission's first flight (Mission 017's way home pointed at the lane the player was already in) or had no guide at all
+   // (Mission 019's first step). A collect step done in the world after a flight (declare the hold at the desk) is where that flight went, not at the ship.
+   {const fp=(o.kind==='arrive'||o.kind==='flight')&&typeof o.place==='string'&&o.place?o.place:null;if(fp){if(x.destination==null)x.destination=fp;flown=fp;}else if(flown&&x.destination==null&&MM&&o.kind==='collect')x.destination=flown;}
    return x;});
   if(m.ending&&m.ending.npc){const who=g(m.ending.npc),x={id:'turn-in',label:m.ending.label||('Hand in to '+name(m.ending.npc))};if(who&&who.layout)x.interaction=who.layout;else if(who&&who.made)x.made=m.ending.npc;if(at(who))x.destination=at(who);objectives.push(x);}
   const extra={};if(Number.isInteger(m.number))extra.number=m.number;{const fl=(m.objectives||[]).find(o=>(o.kind==='arrive'||(o.kind==='flight'&&o.stage==='jump'))&&typeof o.place==='string'&&o.place);if(fl)extra.destination=fl.place;}/* a mission that flies somewhere has it as its destination (the flight Map's route-only markers read it) */for(const k of ['category','location','objective'])if(m[k])extra[k]=m[k];if(m.start&&m.start.how==='notification')extra.start={how:'notification',channel:m.start.channel,from:m.start.from};
