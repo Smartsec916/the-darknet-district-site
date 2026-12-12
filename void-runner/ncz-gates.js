@@ -150,7 +150,25 @@
    cleanupVerified:()=>outcome===true&&observed
   };
  }
- function build({B,scene,parent,quality,quarter,instance,actorPeople=()=>null,doorContext,isolatedGuardModels=false,guardModelProvider}){
+ // Isolated human guards poll only their exact scene's private model provider.
+ // A pending preferred look must not create repeated clones or launch all fallbacks.
+ function privateHumanGuardInstance({scene,parent,provider,crowd,looks,start}){
+  if(provider?.ownsScene?.(scene)!==true||typeof provider.container!=='function'||typeof provider.instance!=='function'||typeof provider.requestModel!=='function')return null;
+  for(let k=0;k<looks.length;k++){
+   const look=looks[(start+k)%looks.length],def=crowd?.modelDefinition?.(look);
+   if(!def)continue;
+   const id='crowd:'+look;
+   if(provider.container(id)){
+    const node=provider.instance(id,parent);
+    return node?{node,look}:null;
+   }
+   if(provider.failed?.has(id))continue;
+   provider.requestModel(id,def,scene);
+   return null;
+  }
+  return null;
+ }
+ function build({B,scene,parent,quality,quarter,instance,actorPeople=()=>null,doorContext,isolatedGuardModels=false,isolatedHumanGuardModels=false,guardModelProvider}){
   const doorEnv=createDoorContext(doorContext),initialSecured=doorEnv.initialSecured();
   const Q=root.VoidQuarters,low=quality==='low',high=quality==='high'||quality==='ultra',own=[],nodes=[],merge=new Map(),lights=[],guards=[],scanGlow=createScanGlowOwner();let disposed=false;
   const tex=(name,w,h,draw)=>{const t=new B.DynamicTexture('gate-'+name,{width:w,height:h},scene,true);draw(t.getContext(),w,h);t.update();own.push(t);return t;};
@@ -346,7 +364,17 @@
   const UNIFORM=new B.Color3(.2,.24,.34),LOOKS=['npc-security','fixer-01','communion-tech'];   // the corporate security contractor (NPC upgrade, 18 Nov 2026; crowd.js street), the old looks only if his file is missing
   function spawnGuard(p){
    if(p.kind==='function'||p.kind==='robot'){const A=root.VoidCorporateActors;if(!A?.buildRobot){p.tried=99;return;}const r=A.buildRobot({B,scene,parent,own,id:'gate-'+p.gate+'-'+p.i,x:p.x,z:p.z,yaw:p.yaw,useSharedModel:!isolatedGuardModels,assetProvider:isolatedGuardModels?guardModelProvider:undefined});p.node=r.root||r;p.robot=r;p.node.metadata={...(p.node.metadata||{}),gateGuard:p.gate,standIn:p.kind==='robot'?'security robot (silent)':'corporate security robot (silent)'};return;}
-   if(typeof instance!=='function')return;let node=null,look=null;for(let k=0;k<LOOKS.length&&!node;k++){look=LOOKS[(p.i+k+p.gate.length)%LOOKS.length];node=instance('crowd:'+look,parent);}if(!node)return;
+   let node=null,look=null;
+   if(isolatedGuardModels){
+    if(!isolatedHumanGuardModels)return;
+    const selected=privateHumanGuardInstance({scene,parent,provider:guardModelProvider,crowd:root.VoidCrowd,looks:LOOKS,start:p.i+p.gate.length});
+    if(!selected)return;
+    ({node,look}=selected);
+   }else{
+    if(typeof instance!=='function')return;
+    for(let k=0;k<LOOKS.length&&!node;k++){look=LOOKS[(p.i+k+p.gate.length)%LOOKS.length];node=instance('crowd:'+look,parent);}
+   }
+   if(!node)return;
    node.position.set(p.x,0,p.z);node.rotation.y=p.yaw;node.metadata={...(node.metadata||{}),crowd:look,gateGuard:p.gate,placeholder:'private security: street figure in a uniform tint'};p.node=node;p.anim=root.VoidCrowd?.animate?.(node,look,p.i?'watch':'idle',{isolated:isolatedGuardModels})||null;if(p.anim&&!p.anim.has?.(p.i?'watch':'idle'))p.anim.play?.('idle');
    // the uniform: every piece of clothing takes one dark blue-grey; skin, hair and eyes are left alone (the contractor comes in his own uniform: his navy variant)
    if(root.VoidCrowd?.street?.[look]){root.VoidCrowd.dress(node,look,p.gate+p.i,'navy');return;}

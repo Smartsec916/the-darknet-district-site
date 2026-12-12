@@ -65,6 +65,7 @@
   // place it in the hand joint's own space so that in the aim clip it is level and points where the robot faces; muzzle: the barrel's end in the robot's own space while aiming.
   held:{id:'robot:rifle',src:'assets/models/district-interior/district_shop_gun_rifle.glb',hand:'RightHand',pos:[.0605,-.2862,-.0038],quat:[-.1311,.1225,-.7587,.6263],scale:[1,-1,1],muzzle:[.16,1.6,1.18],colour:'#23272d'}}}};
  clips['npc-robot-guard']=['idle','talk','walk','run','look','watch','interact','vr-aim','vr-aim-up','vr-aim-down','vr-shoot','vr-hit','vr-duck'];
+ const modelDefinition=look=>typeof look==='string'&&Object.hasOwn(clips,look)?{src:base+look+'.glb',background:true}:null;
  const robotLook=look=>look&&clips[look]?look:robots.standard;   // the model named for this robot if the game has it, otherwise the standard robot
  const robotModel=look=>{const id=robotLook(look);const h=robots.models[id]?.held;return {look:id,id:'crowd:'+id,def:{src:base+id+'.glb',background:true},held:h?{...h,def:{src:h.src,background:true}}:null};};
  // The street people (NPC upgrade, 18 Nov 2026: docs/development/NPC_UPGRADE.md): 25 figures made with Meshy from the owner's approved concept pictures, one skinned mesh
@@ -313,6 +314,6 @@
    aim(upper,lower,targetElbow);aim(lower,hand,goal);
 
  }
- const api={reachHand,registerPublishedModel,casts,staff,clips,prepared,FLOOR,FLOOR_MOVES,monks,robots,robotLook,robotModel,street,pools,replaced,swap,weightAt,orderAt,streetFigures,dress,STREET_CLIPS,ZONES,STREET_CAP,SPOTS,castFor,clipFor,activityClip,onceClip,clipIn,models,begin,pick,animate,controller:node=>ctrls.get(node)||null,figures:()=>controllers,release,variety,varietyFor};
+ const api={reachHand,registerPublishedModel,casts,staff,clips,prepared,FLOOR,FLOOR_MOVES,monks,robots,robotLook,robotModel,modelDefinition,street,pools,replaced,swap,weightAt,orderAt,streetFigures,dress,STREET_CLIPS,ZONES,STREET_CAP,SPOTS,castFor,clipFor,activityClip,onceClip,clipIn,models,begin,pick,animate,controller:node=>ctrls.get(node)||null,figures:()=>controllers,release,variety,varietyFor};
  if(typeof module!=='undefined')module.exports=api;else root.VoidCrowd=api;
 })(globalThis);

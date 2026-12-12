@@ -403,6 +403,47 @@ const channel=process.env.BROWSER_CHANNEL||'msedge',result={resources:[],vr:[],t
     ownedHandle?.close();ownedMount?.recoverQuarantine();
     if(ownedResources&&!ownedResources.scene.isDisposed)ownedResources.scene.dispose();
    }
+   // Explicit human-model opt-in on the real strict destination factory. Keep
+   // the preceding missing-human fixtures unchanged; synthetic assets here
+   // exercise the existing wardrobe and clone teardown without authorizing travel.
+   const humanScope={...scope,actor:'private-human-fixture',session:{}};
+   let humanResources,humanGate,humanPool,humanHandle,humanMount,humanReleases=0;
+   const humanFactory=createIsolatedSceneFactory({B,engine,Q,quality:'low',assets:{createSceneModelProvider:scene=>(humanPool=make(scene))},privateGuardModels:true,privateHumanGuardModels:true,requireGateCleanup:true,confirmGateDisposed:()=>false});
+   let humanOwners=[],humanMaterials=[];
+   try{
+    humanMount=createDestinationMount({Q,isCurrent:()=>true,reserveDestination:()=>()=>{humanReleases++;return true;},
+     makeScene:s=>(humanResources=humanFactory.makeScene(s)),buildGate:opts=>(humanGate=VoidGates.build(opts)),
+     captureGateCleanup:context=>{
+      const history=context.gate.cleanupSnapshot();
+      checks.humanGateHistory=Object.isFrozen(history)&&history.humanGuards===true&&history.humanMaterials===true&&history.humanTextures===true;
+      checks.humanClonesReleased=humanOwners.length>0&&humanOwners.every(({node,anim})=>node.isDisposed()===true&&anim.controllerCleanupVerified()===true&&humanPool.instanceAnimationCleanupVerified(node)===true&&humanPool.instanceMorphCleanupVerified(node)===true);
+      checks.humanBaseMaterialsRetained=humanMaterials.length>0&&humanMaterials.every(m=>humanResources.scene.materials.includes(m));
+      return humanFactory.captureGateCleanup(context);
+     },confirmDisposed:humanFactory.confirmDisposed});
+    humanHandle=humanMount.open(humanScope);
+    if(!humanHandle||!humanPool)throw Error('Private human fixture failed to mount');
+    checks.humanOptIn=humanResources.isolatedHumanGuardModels===true&&humanPool.ownsScene(humanResources.scene)===true;
+    const humanLooks=['npc-security','fixer-01','communion-tech'],humanIds=humanLooks.map(l=>'crowd:'+l);
+    const loaded=await Promise.all([...humanLooks.map((l,i)=>humanPool.requestModel(humanIds[i],VoidCrowd.modelDefinition(l))),humanPool.requestModel(spec.id,spec.def),humanPool.requestModel(spec.held.id,spec.held.def)]);
+    checks.humanModelsLoaded=loaded.every(Boolean);
+    for(const k of names)A[k]=()=>{sharedCalls.push(k);throw Error('Private human guard accessed shared cache: '+k);};
+    checks.humanGateTick=humanHandle.tick(.1,0)===true;
+    const humans=humanGate.guards.filter(p=>p.kind==='private');
+    humanOwners=humans.map(p=>({node:p.node,anim:p.anim})).filter(p=>p.node&&p.anim);
+    // Only material identities actually used by mounted humans belong in
+    // the gate-local preservation proof; unused detached containers need
+    // not register their materials in this scene.
+    humanMaterials=[...new Set(humans.flatMap(p=>[...(p.uniformBases||[]),...(p.node?.getChildMeshes()||[]).map(m=>m.material?.metadata?.npcVariantOf).filter(Boolean)]))];
+    checks.humanGuardModels=humans.length>0&&humanOwners.length===humans.length&&humans.every(p=>p.node.getScene()===humanResources.scene&&humanLooks.includes(p.node.metadata.crowd));
+    checks.humanControllersPrivate=humanOwners.length>0&&humanOwners.every(({node,anim})=>VoidCrowd.controller(node)===null&&!VoidCrowd.figures().has(anim));
+    checks.humanNoAdmission=humanHandle.close()===false&&humanReleases===0&&humanMount.open(humanScope)===null;
+    checks.humanSceneDrained=humanResources.scene.isDisposed===true&&humanMaterials.every(m=>!humanResources.scene.materials.includes(m));
+    checks.humanSharedCacheUntouched=sharedCalls.length===0;
+   }finally{
+    for(const k of names)A[k]=saved[k];
+    humanHandle?.close();humanMount?.recoverQuarantine();humanGate?.dispose();humanPool?.dispose();
+    if(humanResources&&!humanResources.scene.isDisposed)humanResources.scene.dispose();
+   }
   }finally{
    off?.();for(const clone of clones)if(clone&&!clone.isDisposed())clone.dispose(false,false);
    for(const pool of pools)pool.dispose();left.dispose();right.dispose();

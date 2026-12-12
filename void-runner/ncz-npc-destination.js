@@ -84,7 +84,7 @@
     if(!solids.length||new Set(solids.map(s=>s.id)).size!==solids.length)throw new Error('Invalid destination solids');
     rec.gateAttempted=true;
     const gate=buildGate({B:resources.B,scene:resources.scene,parent:resources.parent,quality:resources.quality,quarter:scope.to,
-     actorPeople:()=>rec.people,isolatedGuardModels:true,guardModelProvider:resources.guardModelProvider,doorContext:{solids:()=>solids,traffic:()=>({walker:null,riding:false}),initialSecured:()=>true}});
+     actorPeople:()=>rec.people,isolatedGuardModels:true,...(resources.isolatedHumanGuardModels===true?{isolatedHumanGuardModels:true}:{}),guardModelProvider:resources.guardModelProvider,doorContext:{solids:()=>solids,traffic:()=>({walker:null,riding:false}),initialSecured:()=>true}});
     rec.gate=gate;
     if(!gate||typeof gate.dispose!=='function'||typeof gate.tick!=='function'||typeof gate.actorPosition!=='function'||gate.quarter!==scope.to||!allowed(scope))throw new Error('Invalid destination gate mount');
     const usable=node=>{try{return object(node)&&node!==scope.sourceIdentity&&node.getScene?.()===resources.scene&&node.isDisposed?.()!==true&&node.isEnabled?.()===true;}catch{return false;}};
@@ -378,8 +378,9 @@
 
  // Trusted isolated Babylon scene resources. No player scene exchange, global
  // asset-cache mutation or automatic NPC activation occurs in this adapter.
- function createIsolatedSceneFactory({B,engine,quality='medium',assets,looks,Q,groundY,authorizeActivation,confirmGateDisposed,confirmAssetDisposed,requireGateCleanup=false,privateGuardModels=false}={}){
+ function createIsolatedSceneFactory({B,engine,quality='medium',assets,looks,Q,groundY,authorizeActivation,confirmGateDisposed,confirmAssetDisposed,requireGateCleanup=false,privateGuardModels=false,privateHumanGuardModels=false}={}){
   if(typeof B?.Scene!=='function'||typeof B?.TransformNode!=='function'||!engine)throw new TypeError('Missing isolated scene dependencies');
+  if(privateHumanGuardModels&&!privateGuardModels)throw new TypeError('Private human guards require private guard models');
   if(privateGuardModels&&(!requireGateCleanup||typeof assets?.createSceneModelProvider!=='function'))throw new TypeError('Private guards require strict gate cleanup and a scene model provider');
   const records=new WeakMap();
   function sceneDisposed(rec){
@@ -712,7 +713,7 @@
       rec.guardProvider=provider;
      }catch(error){rec.assetUnconfirmed=true;throw error;}
     }
-    const resources=Object.freeze({B,scene:rec.scene,parent,quality,...(rec.guardProvider?{guardModelProvider:rec.guardProvider}:{}),stageAsset:(src,id)=>stageAsset(rec,src,id),materializeActor:(actor,model)=>materializeActor(rec,actor,model),positionActor:node=>positionActor(rec,node),styleActor:node=>styleActor(rec,node),stagePose:(node,clip)=>stagePose(rec,node,clip),preparedActor:node=>preparedActor(rec,node),activateActor:node=>activateActor(rec,node),dispose:()=>dispose(rec)});
+    const resources=Object.freeze({B,scene:rec.scene,parent,quality,...(rec.guardProvider?{guardModelProvider:rec.guardProvider,...(privateHumanGuardModels?{isolatedHumanGuardModels:true}:{})}:{}),stageAsset:(src,id)=>stageAsset(rec,src,id),materializeActor:(actor,model)=>materializeActor(rec,actor,model),positionActor:node=>positionActor(rec,node),styleActor:node=>styleActor(rec,node),stagePose:(node,clip)=>stagePose(rec,node,clip),preparedActor:node=>preparedActor(rec,node),activateActor:node=>activateActor(rec,node),dispose:()=>dispose(rec)});
     rec.resources=resources;
     return resources;
    }catch(error){dispose(rec);throw error;}
