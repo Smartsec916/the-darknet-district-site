@@ -22,8 +22,11 @@
     OWNERSHIP: the material and textures belong to the loaded file, which all robots share. dispose() takes the model off without them; a caller that disposes the parent with
     dispose(false,true) must dispose the robot first (corporate-build.js and ncz-gates.js do; the Quay scenes dispose their world without materials). */
  const FAR=70,MID=28,HEAD_TURN=1.2;   // metres from the camera: beyond FAR the clip is frozen, beyond MID it moves on every third frame; the head turns at most HEAD_TURN radians from the body
- function wearModel(r,{B,scene,shell,look}){
-  const A=root.VoidAssets,C=root.VoidCrowd,none={dispose(){},assetSubscriptionCleanupVerified:()=>false,observerCleanupVerified:()=>false,instanceCleanupVerified:()=>false};if(!A?.instance||!C?.robotModel||!C.animate||!scene?.onBeforeRenderObservable)return none;
+ function wearModel(r,{B,scene,shell,look,useSharedModel=true}){
+  const none={dispose(){},assetSubscriptionCleanupVerified:()=>false,observerCleanupVerified:()=>false,instanceCleanupVerified:()=>false};
+  // Isolated checkpoint scenes must never use the player scene's shared container, background queue or listeners. Until a scene-owned provider exists, keep the primitive shell and deny imported-model cleanup proof.
+  if(!useSharedModel)return none;
+  const A=root.VoidAssets,C=root.VoidCrowd;if(!A?.instance||!C?.robotModel||!C.animate||!scene?.onBeforeRenderObservable)return none;
   const M=C.robotModel(look),rootN=r.root,now=()=>(root.performance?root.performance.now():Date.now())/1000;
   let node=null,ctrl=null,gun=null,head=null,base=null,wrote=null,turn=0,tries=0,next=0,last=null,gone=false;
   // Evidence is scoped to returned model/held instances, never to the primitive shell or shared materials.
@@ -85,7 +88,7 @@
   return {instanceCleanupVerified,observerCleanupVerified(){return gone&&observersTracked&&member(beforeObservable,tick)===false&&member(afterObservable,after)===false;},assetSubscriptionCleanupVerified(){if(!gone)return false;try{return off?.isSubscribed?.()===false;}catch(e){return false;}},dispose(){if(gone)return;gone=true;try{off?.();}catch(e){}beforeObservable.remove(tick);if(after)afterObservable.remove(after);
    try{ctrl?.dispose();}catch(e){}try{node?.dispose(false,false);}catch(e){}node=null;r.model=null;r.anim=null;}};
  }
- function buildRobot({B,scene,parent,own,id,x=0,z=0,yaw=0,look}){
+ function buildRobot({B,scene,parent,own,id,x=0,z=0,yaw=0,look,useSharedModel=true}){
   const {M,G}=kit(B,scene,own),armor=M('armor','#0c0d10',null,.08),seg=M('seg','#17191d',null,.14),worn=M('worn','#202328','#050607',.2),cableM=M('cable','#050506',null,.05),rifleM=M('rifle','#08090a',null,.18),
    eye=G('eye','#ff2a5a',1.1),chest=G('chest','#ff8a1f',1),tip=G('tip','#ff2a2a',1);
   const rootN=new B.TransformNode('robot-'+id,scene);rootN.parent=parent;rootN.position.set(x,0,z);rootN.rotation.y=yaw;
@@ -118,7 +121,7 @@
    instanceCleanupVerified(){return wearing.instanceCleanupVerified();},
    // Primitive materials are registered in the caller's own list. A retained imported descendant may still use container-owned materials.
    dispose(){wearing.dispose();rootN.dispose(false,false);}};
-  const wearing=wearModel(r,{B,scene,shell,look});
+  const wearing=wearModel(r,{B,scene,shell,look,useSharedModel});
   return r;
  }
 

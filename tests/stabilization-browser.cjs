@@ -136,7 +136,7 @@ const channel=process.env.BROWSER_CHANNEL||'msedge',result={resources:[],vr:[],t
   const sourceScene=VoidBabylon.scene,engine=sourceScene.getEngine(),before=engine.scenes.slice(),camera=sourceScene.activeCamera;
   const keys=['sceneLive','callbacks','staticResources','robotGuards','humanGuards','humanMaterials','humanTextures','scannerGlow','hologram'];
   const flags=Object.fromEntries(keys.map(k=>[k,true])),checks={},observations={};
-  for(const scenario of ['actual','controlled','failed-history']){
+  for(const scenario of ['actual','actual-ticked','controlled','failed-history']){
    const scope={account:'strict-browser-fixture',session:{},actor:'strict-'+scenario,generation:1,leg:0,link:'north-fixture',lane:'north:foot-w',from:'oldtown',to:'avenue',sourceScene,sourceIdentity:{}};
    let resources,gate,handle,mount,external=false,reservations=0,releases=0,externalCalls=0,disposed=0,observedExternal=false,controlledSnapshot;
    const factory=createIsolatedSceneFactory({B,engine,Q,quality:'low',requireGateCleanup:true,confirmGateDisposed:ctx=>{
@@ -149,18 +149,37 @@ const channel=process.env.BROWSER_CHANNEL||'msedge',result={resources:[],vr:[],t
      reserveDestination:()=>{reservations++;return ()=>{releases++;return true;};},
      makeScene:s=>{resources=factory.makeScene(s);resources.scene.onDisposeObservable.add(()=>disposed++);return resources;},
      buildGate:opts=>{
-      if(scenario==='actual')gate=VoidGates.build(opts);
+      if(scenario.startsWith('actual'))gate=VoidGates.build(opts);
       else gate={quarter:opts.quarter,tick(){},actorPosition(){return null;},cleanupSnapshot:()=>controlledSnapshot,
        dispose(){controlledSnapshot=Object.freeze({...flags,sceneLive:resources.scene.isDisposed===false,hologram:scenario!=='failed-history'});}};
       return gate;
      },
      captureGateCleanup:factory.captureGateCleanup,confirmDisposed:factory.confirmDisposed});
     handle=mount.open(scope);if(!handle)throw Error('Strict browser destination mount failed: '+scenario);
+    // The cold fixture does not tick and therefore has unattempted guard slots.
+    // Separately exercise actual guard creation, while treating any access to
+    // the player-scene asset cache as a regression (never forward the call).
+    let guardObservations=null;
+    if(scenario==='actual-ticked'){
+     const A=VoidAssets,names=['container','instance','requestModel','onLoaded'],saved=Object.fromEntries(names.map(k=>[k,A[k]])),calls=[];
+     let ticked=false;
+     try{
+      for(const k of names)A[k]=(...args)=>{calls.push(k);throw Error('Isolated guard touched shared assets: '+k);};
+      ticked=handle.tick(.1,0);
+     }finally{for(const k of names)A[k]=saved[k];}
+     const robots=gate.guards.filter(p=>p.kind==='robot'||p.kind==='function'),humans=gate.guards.filter(p=>p.kind==='private');
+     guardObservations={calls,robots:robots.length,humans:humans.length,attempts:gate.guards.map(p=>({kind:p.kind,tried:p.tried,spawned:!!p.node}))};
+     checks['actual-ticked:tick']=ticked;
+     checks['actual-ticked:no-shared-assets']=calls.length===0;
+     checks['actual-ticked:isolated-shells']=robots.length>0&&robots.every(p=>p.tried>0&&p.node?.getScene()===resources.scene&&p.robot?.shell?.isEnabled()===true&&!p.robot.model);
+     checks['actual-ticked:private-provider-missing']=humans.length>0&&humans.every(p=>p.tried>0&&!p.node);
+    }
     const deferred=resources.dispose()===false&&resources.scene.isDisposed===false;
     const closed=handle.close(),snapshot=gate.cleanupSnapshot();
     const shape=!!snapshot&&Object.isFrozen(snapshot)&&Object.keys(snapshot).length===keys.length&&keys.every(k=>typeof Object.getOwnPropertyDescriptor(snapshot,k)?.value==='boolean');
     const complete=shape&&keys.every(k=>snapshot[k]===true);
-    observations[scenario]={flags:snapshot,complete,externalCallsBeforeRecovery:externalCalls};
+    observations[scenario]={flags:snapshot,complete,externalCallsBeforeRecovery:externalCalls,...(guardObservations?{guards:guardObservations}:{})};
+    if(scenario==='actual-ticked')checks['actual-ticked:missing-proof-quarantined']=!complete&&snapshot?.humanGuards===false&&snapshot?.humanMaterials===false;
     checks[scenario+':deferred']=deferred;
     checks[scenario+':snapshot']=shape&&snapshot.sceneLive===true&&gate.cleanupSnapshot()===snapshot;
     checks[scenario+':scene-disposed']=resources.scene.isDisposed===true&&disposed===1;
