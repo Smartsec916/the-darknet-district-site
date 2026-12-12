@@ -208,7 +208,7 @@ const channel=process.env.BROWSER_CHANNEL||'msedge',result={resources:[],vr:[],t
  const privateGuardPool=await page.evaluate(async()=>{
   const B=BABYLON,A=VoidAssets,source=VoidBabylon.scene,engine=source.getEngine(),before=engine.scenes.slice(),camera=source.activeCamera,checks={};
   const data=new Float32Array([0,0,0,1,0,0,0,1,0, 0,1, 0,0,0,0,.2,0]);
-  const json={asset:{version:'2.0'},scene:0,scenes:[{nodes:[0]}],nodes:[{name:'fixture-guard',mesh:0}],
+  const json={asset:{version:'2.0'},scene:0,scenes:[{nodes:[0]}],nodes:[{name:'fixture-guard',mesh:0,children:[1]},{name:'mixamorig:RightHand',translation:[0,.5,0]}],
    meshes:[{primitives:[{attributes:{POSITION:0},material:0}]}],materials:[{name:'fixture-material',pbrMetallicRoughness:{baseColorFactor:[.2,.3,.4,1],metallicFactor:0}}],
    buffers:[{byteLength:data.byteLength}],bufferViews:[{buffer:0,byteOffset:0,byteLength:36,target:34962},{buffer:0,byteOffset:36,byteLength:8},{buffer:0,byteOffset:44,byteLength:24}],
    accessors:[{bufferView:0,componentType:5126,count:3,type:'VEC3',min:[0,0,0],max:[1,1,0]},{bufferView:1,componentType:5126,count:2,type:'SCALAR',min:[0],max:[1]},{bufferView:2,componentType:5126,count:2,type:'VEC3'}],
@@ -256,6 +256,52 @@ const channel=process.env.BROWSER_CHANNEL||'msedge',result={resources:[],vr:[],t
    checks.rightUnaffected=rd===0&&!other.isDisposed()&&uses(other,rm)&&right.animationGroups.includes(go[0])&&q.container(id)===d;
    other.dispose(false,false);
    checks.rightDrained=q.instanceAnimationCleanupVerified(other)===true&&q.instanceMorphCleanupVerified(other)===true&&q.dispose()===true&&rd===1&&!right.materials.includes(rm);
+   // Actual gate/robot builder with explicit private provider injection. Synthetic
+   // bytes substitute for the two registered GLBs, not the registry or animator.
+   const response=await fetch('./void-runner/ncz-npc-destination.js');
+   if(!response.ok)throw Error('Private robot destination module unavailable');
+   const mod={exports:{}};new Function('module',await response.text())(mod);
+   const {createDestinationMount,createIsolatedSceneFactory}=mod.exports,Q=VoidQuarters;
+   const scope={account:'private-robot-fixture',session:{},actor:'private-robot',generation:1,leg:0,link:'north-fixture',lane:'north:foot-w',from:'oldtown',to:'avenue',sourceScene:source,sourceIdentity:{}};
+   const factory=createIsolatedSceneFactory({B,engine,Q,quality:'low',requireGateCleanup:true,confirmGateDisposed:()=>true});
+   const spec=VoidCrowd.robotModel(),names=['container','instance','requestModel','onLoaded'],saved=Object.fromEntries(names.map(k=>[k,A[k]])),sharedCalls=[];
+   let resources,gate,pool,handle,releases=0;
+   try{
+    const mount=createDestinationMount({Q,isCurrent:()=>true,reserveDestination:()=>()=>{releases++;return true;},
+     makeScene:s=>{resources=factory.makeScene(s);pool=make(resources.scene);return resources;},
+     buildGate:opts=>(gate=VoidGates.build({...opts,guardModelProvider:pool})),
+     captureGateCleanup:factory.captureGateCleanup,confirmDisposed:factory.confirmDisposed});
+    handle=mount.open(scope);
+    if(!handle||!spec.held)throw Error('Private robot fixture has no mount or registered held asset');
+    checks.robotAssetsLoaded=await pool.requestModel(spec.id,spec.def)===true&&await pool.requestModel(spec.held.id,spec.held.def)===true;
+    const bodyContainer=pool.container(spec.id),heldContainer=pool.container(spec.held.id);
+    if(!bodyContainer||!heldContainer)throw Error('Private robot fixture asset import failed');
+    checks.robotContainersOwned=bodyContainer!==heldContainer&&bodyContainer.scene===resources.scene&&heldContainer.scene===resources.scene;
+    for(const k of names)A[k]=()=>{sharedCalls.push(k);throw Error('Private robot accessed shared asset cache: '+k);};
+    checks.robotGateTick=handle.tick(.1,0)===true;
+    const robots=gate.guards.filter(p=>p.kind==='robot'||p.kind==='function');
+    checks.robotModelsMounted=robots.length>0&&robots.every(p=>p.robot?.model?.getScene()===resources.scene&&p.robot.shell.isEnabled()===false);
+    checks.robotHeldMounted=robots.length>0&&robots.every(p=>p.robot?.held?.getScene()===resources.scene&&p.robot.held.parent?.name.endsWith('mixamorig:'+spec.held.hand));
+    const owners=robots.flatMap(p=>[p.robot?.model,p.robot?.held]).filter(Boolean);
+    checks.robotClonesDistinct=owners.length===robots.length*2&&new Set(owners).size===owners.length;
+    const materials=[...bodyContainer.materials,...heldContainer.materials],registry=resources.scene.materials;
+    // Fixture-only ordering: gate before pool before scene. No factory lifetime
+    // integration or independent external proof is implied.
+    gate.dispose();
+    const history=gate.cleanupSnapshot();
+    checks.robotNodesDisposed=owners.length>0&&owners.every(n=>n.isDisposed()===true);
+    checks.robotCleanupEvidence=owners.length>0&&owners.every(n=>pool.instanceAnimationCleanupVerified(n)===true&&pool.instanceMorphCleanupVerified(n)===true);
+    checks.robotMaterialsRetainedUntilPool=materials.length>0&&materials.every(m=>registry.includes(m));
+    checks.robotPoolDrained=pool.dispose()===true&&pool.dispose()===true&&materials.every(m=>!registry.includes(m));
+    checks.robotMissingHumanProof=Object.isFrozen(history)&&history.humanGuards===false&&history.humanMaterials===false;
+    checks.robotQuarantined=handle.close()===false&&releases===0&&mount.open(scope)===null&&resources.scene.isDisposed===true;
+    checks.robotSharedCacheUntouched=sharedCalls.length===0;
+    console.log('NPC PRIVATE ROBOT GATE HISTORY',JSON.stringify(history));
+   }finally{
+    for(const k of names)A[k]=saved[k];
+    gate?.dispose();pool?.dispose();handle?.close();
+    if(resources&&!resources.scene.isDisposed)resources.scene.dispose();
+   }
   }finally{
    off?.();for(const clone of clones)if(clone&&!clone.isDisposed())clone.dispose(false,false);
    for(const pool of pools)pool.dispose();left.dispose();right.dispose();
