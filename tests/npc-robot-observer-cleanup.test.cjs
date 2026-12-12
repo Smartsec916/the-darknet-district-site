@@ -2,19 +2,20 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs');
 const source=fs.readFileSync(require.resolve('../void-runner/corporate-actors.js'),'utf8');
 function observable(mode='normal'){
- const list=[];let queryThrows=false;
- return {list,get observers(){if(queryThrows)throw Error('membership');return mode==='missing'?undefined:list;},denyQuery(){queryThrows=true;},
+ const list=[],pending=[];let queryThrows=false,removeCalls=0;
+ return {list,pending,get removeCalls(){return removeCalls;},flush(){for(const observer of pending.splice(0)){const i=list.indexOf(observer);if(i>=0)list.splice(i,1);}},get observers(){if(queryThrows)throw Error('membership');return mode==='missing'?undefined:list;},denyQuery(){queryThrows=true;},
   add(callback){const observer={callback};if(mode!=='unregistered')list.push(observer);return observer;},
-  remove(observer){if(mode==='throw')throw Error('remove');if(mode==='retain')return true;const i=list.indexOf(observer);if(i<0)return false;list.splice(i,1);return true;}};
+  remove(observer){removeCalls++;if(mode==='deferred'){pending.push(observer);return true;}if(mode==='throw')throw Error('remove');if(mode==='retain')return true;const i=list.indexOf(observer);if(i<0)return false;list.splice(i,1);return true;}};
 }
-function setup(beforeMode,afterMode){
+function setup(beforeMode,afterMode,isolated=false){
  const before=observable(beforeMode),after=observable(afterMode);
- const root={VoidAssets:{instance(){},container:()=>null,requestModel(){},onLoaded(){return ()=>{};}},
+ let requests=0;
+ const root={VoidAssets:{instance(){},container:()=>null,requestModel(){requests++;},onLoaded(){return ()=>{};}},
   VoidCrowd:{robotModel:()=>({id:'test',def:{}}),animate(){}}};
  const m={exports:{}};new Function('module','globalThis',source)(m,root);
  const scene={onBeforeRenderObservable:before,onAfterAnimationsObservable:after};
- const wear=m.exports.wear({root:{}},{B:{},scene,shell:{},look:'test'});
- return {wear,before,after,scene};
+ const wear=m.exports.wear({root:{}},{B:{},scene,shell:{},look:'test',...(isolated?{useSharedModel:false,assetProvider:{...root.VoidAssets,ownsScene:s=>s===scene}}:{})});
+ return {wear,before,after,scene,requests:()=>requests};
 }
 test('observer evidence needs disposal and exact removal without disturbing unrelated observers',()=>{
  const {wear,before,after}=setup(),other=before.add(before.list[0].callback);
@@ -44,4 +45,35 @@ test('throwing membership query denies cleanup evidence',()=>{
 test('exact original observable is removed even if scene property is replaced',()=>{
  const {wear,before,scene}=setup();const replacement=observable();const other=replacement.add(()=>{});
  scene.onBeforeRenderObservable=replacement;wear.dispose();assert.equal(before.list.length,0);assert.equal(replacement.list[0],other);assert.equal(wear.observerCleanupVerified(),true);
+});
+
+test('isolated pre-close waits for exact deferred observer removal without disposing the model',()=>{
+ const {wear,before,after,requests}=setup('deferred','deferred',true);
+ const observer=before.list[0],other=before.add(()=>{}),initial=requests();
+ assert.equal(wear.prepareObserverCleanup(),false);
+ assert.equal(wear.prepareObserverCleanup(),false);
+ assert.equal(before.removeCalls,1);assert.equal(after.removeCalls,1);
+ observer.callback();assert.equal(requests(),initial);
+ before.flush();assert.equal(wear.prepareObserverCleanup(),false);
+ after.flush();assert.equal(wear.prepareObserverCleanup(),true);
+ assert.equal(wear.observerCleanupVerified(),false);
+ assert.equal(before.list.length,1);assert.equal(before.list[0],other);
+ wear.dispose();assert.equal(wear.observerCleanupVerified(),true);
+ assert.equal(before.removeCalls,1);assert.equal(after.removeCalls,1);
+});
+test('ordinary robots cannot use the private observer pre-close path',()=>{
+ const {wear,before,after}=setup('deferred','deferred');
+ assert.equal(wear.prepareObserverCleanup(),false);
+ assert.equal(before.removeCalls,0);assert.equal(after.removeCalls,0);
+ wear.dispose();assert.equal(wear.observerCleanupVerified(),false);
+ before.flush();after.flush();assert.equal(wear.observerCleanupVerified(),true);
+});
+test('private pre-close failure stays unverified and never retries uncertain removal',()=>{
+ const {wear,before,after}=setup('throw','deferred',true);
+ assert.equal(wear.prepareObserverCleanup(),false);
+ assert.equal(wear.prepareObserverCleanup(),false);
+ assert.equal(before.removeCalls,1);assert.equal(after.removeCalls,1);
+ after.flush();before.list.length=0;
+ assert.equal(wear.prepareObserverCleanup(),false);
+ wear.dispose();assert.equal(wear.observerCleanupVerified(),false);
 });
