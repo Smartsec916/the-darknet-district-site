@@ -1,0 +1,86 @@
+const test=require('node:test'),assert=require('node:assert/strict');
+const A=require('../void-runner/asset-pipeline.js');
+const scene=()=>({isDisposed:false,meshes:[],transformNodes:[],animationGroups:[],skeletons:[],morphTargetManagers:[]});
+const def={src:'assets/models/crowd/guard.glb',scale:1,yaw:0};
+const deferred=()=>{let resolve,reject;const promise=new Promise((r,j)=>{resolve=r;reject=j;});return {promise,resolve,reject};};
+const model=(s)=>({scene:s,disposed:0,dispose(){this.disposed++;}});
+test('private guard pools deduplicate their own request but never share models across scenes',async()=>{
+ const s=scene(),other=scene(),c=model(s),d=model(other),calls=[];
+ const load=async(spec,target,task,id)=>{calls.push([id,target]);return target===s?c:d;};
+ const p=A.createSceneModelProvider(s,{load}),q=A.createSceneModelProvider(other,{load});
+ const first=p.requestModel('guard',def);
+ assert.equal(first,p.requestModel('guard',{...def}));
+ assert.equal(await p.requestModel('guard',{...def,src:'different.glb'}),false);
+ assert.equal(await p.requestModel('other',def,other),false);
+ assert.equal(await first,true);assert.equal(await q.requestModel('guard',def),true);
+ assert.equal(calls.length,2);assert.equal(p.container('guard'),c);assert.equal(q.container('guard'),d);
+ assert.equal(A.container('guard'),null);
+ assert.equal(p.dispose(),true);assert.equal(c.disposed,1);assert.equal(d.disposed,0);
+ assert.equal(p.dispose(),true);assert.equal(c.disposed,1);assert.equal(q.dispose(),true);assert.equal(d.disposed,1);
+});
+test('close before importer starts does not launch a request',async()=>{
+ const s=scene();let calls=0;const p=A.createSceneModelProvider(s,{load:async()=>{calls++;return model(s);}});
+ const pending=p.requestModel('guard',def);assert.equal(p.dispose(),false);
+ assert.equal(await pending,false);assert.equal(calls,0);assert.equal(p.dispose(),true);
+});
+test('close waits for late private imports and suppresses publication',async()=>{
+ const s=scene(),wait=deferred(),c=model(s),events=[];
+ const p=A.createSceneModelProvider(s,{load:()=>wait.promise}),off=p.onLoaded(id=>events.push(id));
+ const pending=p.requestModel('guard',def);await Promise.resolve();
+ off();assert.equal(p.dispose(),false);wait.resolve(c);assert.equal(await pending,false);
+ assert.equal(p.container('guard'),null);assert.deepEqual(events,[]);assert.equal(c.disposed,0);
+ assert.equal(p.dispose(),true);assert.equal(c.disposed,1);assert.equal(await p.requestModel('second',def),false);
+});
+test('a retained private subscription prevents drain until it is explicitly released',async()=>{
+ const s=scene(),c=model(s),events=[],p=A.createSceneModelProvider(s,{load:async()=>c});
+ const off=p.onLoaded(id=>events.push(id));assert.equal(await p.requestModel('guard',def),true);
+ assert.deepEqual(events,['guard']);assert.equal(off.isSubscribed(),true);assert.equal(p.dispose(),false);
+ assert.equal(c.disposed,0);assert.equal(p.onLoaded(()=>{}).isSubscribed(),false);
+ off();assert.equal(off.isSubscribed(),false);assert.equal(p.dispose(),true);
+});
+test('a foreign container is not adopted or disposed and failure stays quarantined',async()=>{
+ const s=scene(),foreign=model(scene()),p=A.createSceneModelProvider(s,{load:async()=>foreign});
+ assert.equal(await p.requestModel('guard',def),false);assert.equal(p.container('guard'),null);
+ assert.equal(p.failed.has('guard'),true);assert.equal(p.dispose(),false);assert.equal(foreign.disposed,0);
+});
+test('a rejected import and a throwing container disposal never report a clean drain',async()=>{
+ const s=scene(),c=model(s);c.dispose=()=>{throw Error('failed to release');};
+ const p=A.createSceneModelProvider(s,{load:async(spec,target,task,id)=>{if(id==='bad')throw Error('partial import');return c;}});
+ assert.equal(await p.requestModel('bad',def),false);assert.equal(await p.requestModel('guard',def),true);
+ assert.equal(p.dispose(),false);assert.equal(p.dispose(),false);
+ assert.equal(p.failed.has('bad'),true);assert.equal(p.failed.has('guard'),true);
+});
+test('reusing a container under another private ID is rejected without double disposal',async()=>{
+ const s=scene(),c=model(s),p=A.createSceneModelProvider(s,{load:async()=>c});
+ assert.equal(await p.requestModel('guard',def),true);assert.equal(await p.requestModel('other',def),false);
+ assert.equal(p.dispose(),false);assert.equal(c.disposed,1);assert.equal(p.dispose(),false);assert.equal(c.disposed,1);
+});
+test('private clone uses existing animation and morph evidence; live or foreign parents cannot release models',async()=>{
+ const previous=globalThis.BABYLON;
+ class Node{
+  constructor(name,s){this.name=name;this.s=s;this.dead=false;this.children=[];this.callbacks=[];s.transformNodes.push(this);
+   this.onDisposeObservable={addOnce:f=>this.callbacks.push(f)};this.rotation={y:0};this.scaling={setAll:()=>{}};}
+  getScene(){return this.s;} isDisposed(){return this.dead;} getChildMeshes(){return [];}
+  set parent(p){this.p=p;p?.children.push(this);} get parent(){return this.p;}
+  dispose(){if(this.dead)return;this.dead=true;for(const c of this.children)c.dispose();for(const f of this.callbacks)f();this.s.transformNodes.splice(this.s.transformNodes.indexOf(this),1);}
+ }
+ globalThis.BABYLON={TransformNode:Node};
+ try{
+  const s=scene(),c=model(s),p=A.createSceneModelProvider(s,{load:async()=>c});
+  let group,skeleton;
+  c.instantiateModelsToScene=()=>{
+   group={name:'idle',stop(){},dispose(){s.animationGroups.splice(s.animationGroups.indexOf(this),1);}};
+   skeleton={dispose(){s.skeletons.splice(s.skeletons.indexOf(this),1);}};
+   s.animationGroups.push(group);s.skeletons.push(skeleton);
+   return {rootNodes:[new Node('rig',s)],animationGroups:[group],skeletons:[skeleton]};
+  };
+  assert.equal(await p.requestModel('guard',def),true);
+  assert.equal(p.instance('guard',new Node('foreign',scene())),null);
+  const parent=new Node('parent',s),node=p.instance('guard',parent);
+  assert.equal(node.getScene(),s);assert.equal(node.parent,parent);assert.equal(node.metadata.animationGroups[0],group);
+  assert.equal(p.dispose(),false);assert.equal(c.disposed,0);
+  node.dispose(false,false);assert.equal(p.instanceAnimationCleanupVerified(node),true);assert.equal(p.instanceMorphCleanupVerified(node),true);
+  assert.equal(s.animationGroups.length,0);assert.equal(s.skeletons.length,0);
+  assert.equal(p.dispose(),true);assert.equal(c.disposed,1);
+ }finally{if(previous===undefined)delete globalThis.BABYLON;else globalThis.BABYLON=previous;}
+});

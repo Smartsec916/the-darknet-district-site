@@ -248,6 +248,9 @@
   function instance(id, parent, only) {
     const item = containers.get(id);
     if (!item) return null;
+    return instantiateOwned(item,id,parent,only);
+  }
+  function instantiateOwned(item,id,parent,only) {
     const result = keepTrim(item.container, item.container.instantiateModelsToScene(name => id + '-' + name, false)),
       node = new BABYLON.TransformNode(id + '-model', parent.getScene()),
       asset = new BABYLON.TransformNode(id + '-asset', parent.getScene());
@@ -267,6 +270,82 @@
     ownInstance(result,node);
     return node;
   }
+  // Private guard asset pool for a single isolated scene. It uses the same
+  // validated importer and clone bookkeeping as ordinary assets, but never
+  // registers a container, request or listener in the shared scene cache.
+  // Close only after the gate releases its clones and subscriptions. A
+  // completed drain is not independent renderer/scene disposal evidence.
+  function createSceneModelProvider(scene,{load=loadContainer}={}){
+    if(!scene||scene.isDisposed!==false||typeof load!=='function')throw Error('Invalid private model scene');
+    const requests=new Map(),ready=new Map(),failed=new Map(),listeners=new Set(),instances=new Set(),disposeFailed=new Set();
+    let closing=false,uncertain=false,creating=false,draining=false;
+    const live=()=>scene.isDisposed===false;
+    const failure=(id,error)=>{failed.set(id,String(error?.message||error));uncertain=true;return false;};
+    function container(id){return !closing&&live()?ready.get(id)?.container||null:null;}
+    function requestModel(id,def,requestedScene=scene){
+      if(closing||!live()||requestedScene!==scene||typeof id!=='string'||!id.trim()||typeof def?.src!=='string'||!def.src.trim())return Promise.resolve(false);
+      const spec=Object.freeze({src:def.src,scale:def.scale||1,yaw:def.yaw||0});
+      if(!Number.isFinite(spec.scale)||spec.scale<=0||!Number.isFinite(spec.yaw))return Promise.resolve(false);
+      const previous=requests.get(id);
+      if(previous)return previous.spec.src===spec.src&&previous.spec.scale===spec.scale&&previous.spec.yaw===spec.yaw?previous.promise:Promise.resolve(false);
+      const record={spec,pending:true,promise:null};
+      // Register before calling the importer, including synchronous reentry.
+      record.promise=Promise.resolve().then(async()=>{
+        if(closing||!live())return false;
+        let c;
+        try{
+          c=await load(spec,scene,undefined,id);
+          if(!c||c.scene!==scene||typeof c.dispose!=='function'||[...ready.values()].some(item=>item.container===c))
+            return failure(id,'Unconfirmed private model ownership');
+          ready.set(id,{container:c,def:spec});
+          if(closing||!live())return false;
+          for(const listener of [...listeners])if(!closing&&live()&&listeners.has(listener))try{listener(id,true);}catch(e){}
+          return !closing&&live();
+        }catch(e){return failure(id,e);}
+      }).finally(()=>{record.pending=false;});
+      requests.set(id,record);
+      return record.promise;
+    }
+    function onLoaded(listener){
+      if(!closing&&live()&&typeof listener==='function')listeners.add(listener);
+      const off=()=>listeners.delete(listener);off.isSubscribed=()=>listeners.has(listener);return off;
+    }
+    function instance(id,parent){
+      if(closing||creating||!live()||parent?.getScene?.()!==scene||parent.isDisposed?.()!==false)return null;
+      const item=ready.get(id);if(!item||item.container.scene!==scene)return null;
+      creating=true;
+      try{
+        const node=instantiateOwned(item,id,parent);
+        if(!node||node.getScene?.()!==scene){uncertain=true;return null;}
+        instances.add(node);
+        if(closing||!live()){node.dispose(false,false);return null;}
+        return node;
+      }catch(e){uncertain=true;return null;}
+      finally{creating=false;}
+    }
+    function dispose(){
+      closing=true;
+      if(draining||creating||!live()||listeners.size||[...requests.values()].some(r=>r.pending))return false;
+      draining=true;
+      try{
+        // Refuse to release shared-within-this-pool materials under a live
+        // guard, or under a clone whose rig/morph cleanup is unconfirmed.
+        for(const node of instances)if(node.isDisposed?.()!==true||
+          !instanceAnimationCleanupVerified(node)||!instanceMorphCleanupVerified(node))return false;
+        for(const [id,item] of ready){
+          if(disposeFailed.has(item.container))continue;
+          try{
+            if(item.container.scene!==scene||item.container.dispose()===false)throw Error('Unconfirmed private container disposal');
+            ready.delete(id);
+          }catch(e){disposeFailed.add(item.container);failure(id,e);}
+        }
+        return !uncertain&&ready.size===0;
+      }catch(e){uncertain=true;return false;}
+      finally{draining=false;}
+    }
+    return Object.freeze({container,requestModel,onLoaded,instance,dispose,instanceAnimationCleanupVerified,instanceMorphCleanupVerified,get failed(){return new Map(failed);}});
+  }
+
   async function prepare(scene, definitions, task) {
     release();const gen=generation,later=[],missed=[];
     await Promise.all(Object.entries(definitions).map(async ([id,def])=>{
@@ -344,7 +423,7 @@
   // The loaded container for an id (for builders that place many copies themselves), or null.
   function container(id){return containers.get(id)?.container||null;}
   const api = {
-    models,unload,container,requestModel,loadContainer,loadPlugin,ownInstance,instanceAnimationCleanupVerified,instanceMorphCleanupVerified,onLoaded,onRelease,get pending(){return pending();},get failed(){return new Map(failed);},
+    models,unload,container,requestModel,loadContainer,createSceneModelProvider,loadPlugin,ownInstance,instanceAnimationCleanupVerified,instanceMorphCleanupVerified,onLoaded,onRelease,get pending(){return pending();},get failed(){return new Map(failed);},
     validate,
     leadInEnd,leadOutStart,trimLeadIn,keepTrim,
     unpack,
