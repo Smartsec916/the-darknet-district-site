@@ -43,3 +43,32 @@ test('robot fallback without the asset subsystem cannot claim subscription clean
  const actor=load('corporate-actors.js'),wear=actor.wear({},{});
  wear.dispose();assert.equal(wear.assetSubscriptionCleanupVerified(),false);
 });
+
+test('isolated robot accepts only the live private provider for its own scene',async()=>{
+ const assets=load('asset-pipeline.js'),scene={isDisposed:false},other={isDisposed:false},requests=[];
+ const observable={add:fn=>fn,remove:()=>true};scene.onBeforeRenderObservable=observable;scene.onAfterAnimationsObservable=observable;
+ const provider=assets.createSceneModelProvider(scene,{load:async(spec,target,task,id)=>{requests.push([id,target]);return {scene:target,dispose(){}};}});
+ const foreign=assets.createSceneModelProvider(other,{load:async()=>{throw Error('foreign load');}});
+ let sharedReads=0;
+ const root={get VoidAssets(){sharedReads++;throw Error('shared cache access');},VoidCrowd:{robotModel:()=>({id:'guard',def:{src:'guard.glb'}}),animate:()=>{}}};
+ const actor=load('corporate-actors.js',root),wear=p=>actor.wear({root:{}},{B:{},scene,shell:{},useSharedModel:false,assetProvider:p});
+ const missing=wear(undefined),wrong=wear(foreign),throwing=wear({ownsScene(){throw Error('untrusted');}});
+ for(const w of [missing,wrong,throwing]){w.dispose();assert.equal(w.assetSubscriptionCleanupVerified(),false);}
+ assert.equal(sharedReads,0);assert.deepEqual(requests,[]);
+ const privateWear=wear(provider);
+ assert.equal(provider.ownsScene(scene),true);assert.equal(provider.ownsScene(other),false);
+ // Dispose the robot before the pending import publishes, so no test mesh is needed.
+ privateWear.dispose();assert.equal(privateWear.assetSubscriptionCleanupVerified(),true);
+ assert.equal(await provider.requestModel('guard',{src:'guard.glb'}),true);
+ assert.deepEqual(requests,[['guard',scene]]);
+ assert.equal(provider.dispose(),true);assert.equal(provider.ownsScene(scene),false);
+ const closed=wear(provider);closed.dispose();assert.equal(closed.assetSubscriptionCleanupVerified(),false);
+ assert.equal(foreign.dispose(),true);assert.equal(sharedReads,0);
+});
+test('ordinary robot ignores a private provider and preserves shared cache contract',()=>{
+ let calls=0;const A={container:()=>null,requestModel(){calls++;},onLoaded(){return ()=>{};},instance(){}};
+ const root={VoidAssets:A,VoidCrowd:{robotModel:()=>({id:'guard',def:{}}),animate:()=>{}}};
+ const actor=load('corporate-actors.js',root),observable={add:fn=>fn,remove:()=>true};
+ const w=actor.wear({root:{}},{B:{},scene:{onBeforeRenderObservable:observable,onAfterAnimationsObservable:observable},shell:{},assetProvider:{ownsScene(){throw Error('private provider must not be read');}}});
+ assert.equal(calls,1);w.dispose();
+});

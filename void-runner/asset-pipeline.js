@@ -343,7 +343,7 @@
       }catch(e){uncertain=true;return false;}
       finally{draining=false;}
     }
-    return Object.freeze({container,requestModel,onLoaded,instance,dispose,instanceAnimationCleanupVerified,instanceMorphCleanupVerified,get failed(){return new Map(failed);}});
+    return Object.freeze({ownsScene:target=>target===scene&&live()&&!closing,container,requestModel,onLoaded,instance,dispose,instanceAnimationCleanupVerified,instanceMorphCleanupVerified,get failed(){return new Map(failed);}});
   }
 
   async function prepare(scene, definitions, task) {
