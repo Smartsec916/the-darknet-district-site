@@ -977,6 +977,59 @@
   }
   return Object.freeze({advance,requestStop,status:()=>phase,retainedOwner:()=>owner});
  }
- const api={createDestinationMount,createIsolatedSceneFactory,createReservedDestinationController,createSessionDestinationRegistry,createReservedDestinationTransfer};
+ // Renderer-side scene evidence is deliberately separate from gate-local
+ // cleanup flags. A trusted renderer must register the original mount before
+ // teardown. This is not yet bound to gameplay or sufficient guard/GPU proof.
+ function createRendererSceneDisposalEvidence({engine,sourceScene}={}){
+  if(!engine||sourceScene?.getEngine?.()!==engine||sourceScene.isDisposed!==false||
+     !Array.isArray(engine.scenes)||!engine.scenes.includes(sourceScene))
+   throw new TypeError('Invalid renderer source scene');
+  const records=new WeakMap(),scenes=new WeakSet(),gates=new WeakSet();
+  function register(context){
+   try{
+    const {scope,resources,gate}=context||{},scene=resources?.scene,parent=resources?.parent;
+    if(!scope||!Object.isFrozen(scope)||scope.sourceScene!==sourceScene||records.has(scope)||
+       !scene||scene===sourceScene||scenes.has(scene)||scene.getEngine?.()!==engine||
+       scene.isDisposed!==false||sourceScene.isDisposed!==false||
+       !Array.isArray(engine.scenes)||!engine.scenes.includes(sourceScene)||engine.scenes.includes(scene)||
+       !gate||typeof gate!=='object'||gates.has(gate)||gate.quarter!==scope.to||
+       parent?.getScene?.()!==scene||parent.isDisposed?.()!==false||
+       !Array.isArray(scene.transformNodes)||!scene.transformNodes.includes(parent)||
+       !Array.isArray(sourceScene.transformNodes)||sourceScene.transformNodes.includes(parent))return false;
+    const observable=scene.onDisposeObservable;
+    if(typeof observable?.addOnce!=='function'||!Array.isArray(observable.observers))return false;
+    const record={scope,resources,gate,scene,parent,observable,sceneNodes:scene.transformNodes,
+     sourceNodes:sourceScene.transformNodes,engineScenes:engine.scenes,event:false,registered:false,observer:null};
+    // Bind exact identities before observing, and never replace a failed record.
+    records.set(scope,record);scenes.add(scene);gates.add(gate);
+    record.observer=observable.addOnce(disposedScene=>{if(disposedScene===scene)record.event=true;});
+    record.registered=!!record.observer&&observable.observers.includes(record.observer);
+    return record.registered;
+   }catch{return false;}
+  }
+  function confirm(context){
+   try{
+    const rec=context?.scope&&records.get(context.scope);
+    if(!rec||!rec.registered||!rec.event||context.factoryStarted!==true||
+       context.resources!==rec.resources||context.gate!==rec.gate||
+       rec.resources.scene!==rec.scene||rec.resources.parent!==rec.parent||
+       rec.scene.isDisposed!==true||rec.parent.isDisposed?.()!==true||
+       rec.scene.onDisposeObservable!==rec.observable||!Array.isArray(rec.observable.observers)||
+       rec.observable.observers.includes(rec.observer)||
+       !Array.isArray(engine.scenes)||engine.scenes.includes(rec.scene)||rec.engineScenes.includes(rec.scene)||
+       !Array.isArray(rec.scene.transformNodes)||rec.sceneNodes.includes(rec.parent)||
+       rec.scene.transformNodes.includes(rec.parent)||rec.sourceNodes.includes(rec.parent)||
+       !Array.isArray(sourceScene.transformNodes)||sourceScene.transformNodes.includes(rec.parent))
+     return false;
+    // A retired source may legitimately be absent; a live source must still
+    // belong to the renderer. Never accept a private root in another scene.
+    if(sourceScene.isDisposed===false?!engine.scenes.includes(sourceScene):
+       sourceScene.isDisposed!==true||engine.scenes.includes(sourceScene))return false;
+    return engine.scenes.every(s=>Array.isArray(s.transformNodes)&&!s.transformNodes.includes(rec.parent));
+   }catch{return false;}
+  }
+  return Object.freeze({register,confirm});
+ }
+ const api={createDestinationMount,createIsolatedSceneFactory,createReservedDestinationController,createSessionDestinationRegistry,createReservedDestinationTransfer,createRendererSceneDisposalEvidence};
  if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.VoidNpcDestination=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

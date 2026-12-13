@@ -1747,3 +1747,53 @@ test('failed private gate preparation drains without claiming historical proof o
  assert.deepEqual([disposed,drained,verified,released],[1,1,0,0]);assert.equal(mount.open(scope),null);assert.equal(handle.close(),false);
  assert.equal(mount.recoverQuarantine(),false);assert.deepEqual([disposed,drained,verified,released],[1,1,1,0]);
 });
+
+test('renderer scene evidence requires the original disposal event, registry removal and exact ownership',()=>{
+ const {createRendererSceneDisposalEvidence}=require('../void-runner/ncz-npc-destination.js');
+ const engine={scenes:[]},sourceScene={isDisposed:false,getEngine:()=>engine,transformNodes:[]};
+ engine.scenes.push(sourceScene);
+ let callback,dead=false;
+ const scene={isDisposed:false,getEngine:()=>engine,transformNodes:[],onDisposeObservable:{observers:[],addOnce(fn){callback=fn;const observer={};this.observers.push(observer);return observer;}}};
+ const parent={getScene:()=>scene,isDisposed:()=>dead};
+ scene.transformNodes.push(parent);
+ const scope=Object.freeze({sourceScene,to:'avenue'}),resources=Object.freeze({scene,parent}),gate={quarter:'avenue'};
+ const context={scope,resources,gate,factoryStarted:true},audit=createRendererSceneDisposalEvidence({engine,sourceScene});
+ assert.equal(audit.register({...context,scope:{...scope}}),false);
+ assert.equal(audit.register(context),true);
+ assert.equal(audit.register(context),false);
+ assert.equal(audit.confirm(context),false);
+ scene.isDisposed=true;dead=true;scene.transformNodes.length=0;
+ assert.equal(audit.confirm(context),false);
+ callback(sourceScene);assert.equal(audit.confirm(context),false);
+ callback(scene);assert.equal(audit.confirm(context),false);
+ scene.onDisposeObservable.observers.length=0;
+ assert.equal(audit.confirm({...context,scope:Object.freeze({...scope})}),false);
+ assert.equal(audit.confirm({...context,resources:{...resources}}),false);
+ assert.equal(audit.confirm({...context,gate:{...gate}}),false);
+ assert.equal(audit.confirm({...context,factoryStarted:false}),false);
+ engine.scenes.push(scene);assert.equal(audit.confirm(context),false);engine.scenes.pop();
+ sourceScene.transformNodes.push(parent);assert.equal(audit.confirm(context),false);sourceScene.transformNodes.pop();
+ assert.equal(audit.confirm(context),true);
+ assert.equal(sourceScene.isDisposed,false);
+ sourceScene.isDisposed=true;engine.scenes.length=0;
+ assert.equal(audit.confirm(context),true);
+});
+test('native Babylon renderer scene evidence observes exact virtual scene disposal without touching source',()=>{
+ const B=require('../void-runner/vendor/babylon-8.26.0.js');
+ const {createRendererSceneDisposalEvidence}=require('../void-runner/ncz-npc-destination.js');
+ const engine=new B.NullEngine(),sourceScene=new B.Scene(engine),sourceNode=new B.TransformNode('renderer-source',sourceScene);
+ let resources;
+ try{
+  const scope=Object.freeze({sourceScene,to:'avenue'}),factory=createIsolatedSceneFactory({B,engine});
+  resources=factory.makeScene(scope);
+  const gate={quarter:'avenue'},context={scope,resources,gate,factoryStarted:true};
+  const audit=createRendererSceneDisposalEvidence({engine,sourceScene});
+  assert.equal(audit.register(context),true);
+  assert.equal(audit.confirm(context),false);
+  assert.equal(resources.dispose(),true);
+  assert.equal(audit.confirm({...context,gate:{quarter:'avenue'}}),false);
+  assert.equal(audit.confirm(context),true);
+  assert.equal(sourceNode.isDisposed(),false);
+  assert.deepEqual(engine.scenes,[sourceScene]);
+ }finally{resources?.dispose();sourceScene.dispose();engine.dispose();}
+});
