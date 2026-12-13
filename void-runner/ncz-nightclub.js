@@ -308,7 +308,7 @@
    barKey.includedOnlyMeshes=all.filter(m=>/^ncz-null-(?:bar-|bottle|stool)/.test(m.name));
    lights.push(barKey);
    const colours=[[1,.42,.67],[.37,.79,1],[.39,.62,1],[1,.48,.28]],spots=low?[[35,4.6],[24,4.8]]:[[44,5.5],[35,4.6],[27,5.2],[22,4.8]];
-   spots.slice(0,low?2:4).forEach(([x,y],i)=>{const l=new B.PointLight('ncz-club-light-'+i,new B.Vector3(x,y,-58.5+(i%2?3:-3)),scene);l.diffuse=new B.Color3(...colours[i]);l.specular=l.diffuse;l.range=low?21:15;l.intensity=0;l.includedOnlyMeshes=all.slice();lights.push(l);});
+   spots.slice(0,low?2:4).forEach(([x,y],i)=>{const l=new B.PointLight('ncz-club-light-'+i,new B.Vector3(x,y,-58.5+(i%2?3:-3)),scene);l.diffuse=new B.Color3(...colours[i]);l.specular=l.diffuse;l.range=low?17:15;l.intensity=0;l.includedOnlyMeshes=all.slice();lights.push(l);});
    const mine=new Set(lights);for(const l of scene.lights){if(mine.has(l)||l.name==='ambient')continue;l.excludedMeshes.push(...all);excluded.push(l);}
    builtMeshes=all;
    // ---- the people (ordinary crowd looks; roles, not named characters) ----
@@ -424,9 +424,10 @@
    const near=d<45;for(const m of interior)if(m.isEnabled()!==near)m.setEnabled(near);
    const live=d<28;
    lights.forEach((l,i)=>{if(l.isEnabled(false)!==live)l.setEnabled(live);if(!live)return;
-    if(l===barKey){l.intensity=6.8;return;}
+    if(l===barKey){l.intensity=low?3.1:6.8;return;}
     const phase=clock*(1.1+i*.37)+i*1.9;
-    l.intensity=(here?4.4:1.2)*(built?.76+.24*Math.sin(phase):.55+.45*Math.sin(phase));});
+    const level=built&&low?2.1:4.4;
+    l.intensity=(here?level:1.2)*(built?.76+.24*Math.sin(phase):.55+.45*Math.sin(phase));});
    for(const b of beams){b.pivot.setEnabled(near);if(!near)continue;
     b.pivot.rotation.x=.25+.55*Math.abs(Math.sin(clock*(.35+b.i*.05)+b.i));b.pivot.rotation.y=clock*(.22+b.i*.04)*(b.i%2?-1:1)+b.i*1.3;}
    if(near&&ball)ball.rotate(B.Axis.Y,dt*.5,B.Space.LOCAL);
