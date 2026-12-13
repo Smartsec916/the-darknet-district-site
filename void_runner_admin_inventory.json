@@ -79415,7 +79415,7 @@
       "spawn"
     ]
   },
-  "revision": "e0ea05bcc55cdfda",
+  "revision": "627029de66f0f88a",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -94377,13 +94377,13 @@
     },
     {
       "source": "void-runner/district-rooms.js",
-      "line": 210,
+      "line": 330,
       "text": "const say=(g,text,a)=>{if(a<=.01)return;let size=Math.round(W*.15);g.font='800 '+size+'px \"Arial Narrow\",Arial,Helvetica,sans-serif';let rows=wrap(g,text,W*.86);while(size>W*.06&&(rows.length*size*1.18>H*.52||rows.some(r=>g.measureText(r).width>W*.9))){size-=2;g.font='800 '+size+'px \"Arial Narrow\",Arial,Helvetica,sans-serif';rows=wrap(g,text,W*.86);}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/district-rooms.js",
-      "line": 218,
+      "line": 338,
       "text": "say(g,C.lines[st.from],1-st.mix);say(g,C.lines[st.index],st.mix);",
       "kind": "source-reference"
     },
@@ -99369,19 +99369,19 @@
     },
     {
       "source": "void-runner/neochinatown.js",
-      "line": 1116,
+      "line": 1205,
       "text": "rooms.every(dt=>{if(!ctrl||gone)return;const now=typeof speech!=='undefined'&&!!speech&&speech.lines?.[speech.index]?.who==='Bartender';if(now!==talking){talking=now;ctrl.play(now?'talk':'idle');next=8+Math.random()*8;return;}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/neochinatown.js",
-      "line": 1311,
+      "line": 1498,
       "text": "const podPick=(x,y)=>{   // (x, y) is where the pointer is in the window. The game's picture is drawn smaller than the window and stretched whenever the quality setting says so, so the point is first brought to the picture's own size: without this a click landed beside what was drawn.",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/neochinatown.js",
-      "line": 1525,
+      "line": 1775,
       "text": "const playableGames=new Set((root.VoidNeoChinatown?.arcade||api.arcade).filter(c=>c.playable).map(c=>c.game));   /* a switched-on cabinet invites play; only the placeholders say COMING SOON */",
       "kind": "source-reference"
     },
@@ -102921,115 +102921,115 @@
     },
     {
       "source": "void-runner/vr-suite.js",
-      "line": 285,
+      "line": 294,
       "text": "if(i.do==='say'){remark(i.pool);if(i.gesture)gesture(i.gesture);}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/vr-suite.js",
-      "line": 303,
+      "line": 312,
       "text": "function reseat(){if(c.youSeat)api.sit({...c.youSeat,text:'You settle back in.'});c.youSeat=null;}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/vr-suite.js",
-      "line": 318,
+      "line": 327,
       "text": "if(n.reply)say(self,n.reply,run);else run();",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/vr-suite.js",
-      "line": 332,
+      "line": 341,
       "text": "['Hold hands',hands,'Together'],...(talks?[['Kiss',kiss,'Together'],['Relax together',relax,'Together']]:[]),...localMoves,...commands,...(talks?[['Say goodnight',goodbye,'Leave']]:[]),never];",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/vr-suite.js",
-      "line": 336,
+      "line": 345,
       "text": "function chat(){say(self,C.pick(L.chat,mem,'chat'),after);gesture(Math.random()<.4?'laugh':'idleAlt');}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/vr-suite.js",
-      "line": 337,
+      "line": 346,
       "text": "function compliment(){c.affection++;say(self,C.pick(L.compliment,mem,'compliment'),after);gesture(Math.random()<.5?'shy':'laugh');}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/vr-suite.js",
-      "line": 338,
+      "line": 347,
       "text": "function flirt(){c.affection++;say(self,C.pick(L.flirt,mem,'flirt'),after);gesture('flirt');}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/vr-suite.js",
-      "line": 339,
+      "line": 348,
       "text": "function sitTogether(){c.dancing=false;resumeWalking();c.withYou=true;walkTo(...S.sofa.from,sitOnSofa,true);api.sit({...(party2?pairSeat:seats.sofa),text:C.pick(L.sit,mem,'sit')||'You sit down together.'});}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/vr-suite.js",
-      "line": 347,
+      "line": 356,
       "text": "if(!asked)say(self,C.pick(L.dance,mem,'dance'),()=>{resumeWalking();anim.play(c.danceClip);});else resumeWalking();}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/vr-suite.js",
-      "line": 349,
+      "line": 358,
       "text": "function recline(){resumeWalking();walkTo(1.95,2.9,()=>{c.reclining=true;c.state='idle';c.faceTo=null;glide({x:.95,y:.5,z:3.35,yaw:-Math.PI/2},.8);c.looping=false;anim.play('recline');remark('recline');},true);api.sit({x:-.35,z:3.1,yaw:Math.PI/2+.25,eye:1.05,text:'You stretch out on the bed. The ceiling glows violet.'});}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/vr-suite.js",
-      "line": 350,
+      "line": 359,
       "text": "function hands(){c.affection++;const near=Math.hypot(walker.x-node.position.x,walker.z-node.position.z);if(!c.sitting&&near>1.3)approach(()=>gesture('interact'));else gesture('interact');say(self,C.pick(L.hands,mem,'hands'),after);}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/vr-suite.js",
-      "line": 352,
+      "line": 361,
       "text": "function kiss(){if(!c.sitting&&!c.dancing&&!c.reclining)return say(self,C.pick(L.notNow,mem,'notNow'));if(c.affection<3)return say(self,C.pick(L.notYet,mem,'notYet'));",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/vr-suite.js",
-      "line": 353,
+      "line": 362,
       "text": "say(self,L.kiss?.[0],()=>{resumeWalking();c.kissing=true;k.kiss=1.6;api.sfx(520,1.2,'sine',.02);k.after(()=>{c.kissing=false;if(api.session){gesture('shy');say(self,C.pick(L.kissAfter,mem,'kissAfter'),after);}},1700);});}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/vr-suite.js",
-      "line": 354,
+      "line": 363,
       "text": "function relax(){c.affection++;if(!c.sitting)return sitTogether();say(self,C.pick(L.relax,mem,'relax'),after);}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/vr-suite.js",
-      "line": 355,
+      "line": 364,
       "text": "function goodbye(){say(self,C.pick(L.bye,mem,'bye'),()=>{api.exit();},'EXIT VR →');gesture('flirt');}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/vr-suite.js",
-      "line": 378,
+      "line": 387,
       "text": "greet(){c.greeted=true;gesture('greet');if(talks)say(self,C.pick(L.greet,mem,'greet'));},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/vr-suite.js",
-      "line": 387,
+      "line": 396,
       "text": "return {tick:k.tick,dispose,companions:comps,anim:first.anim,companion:first.node,who:first.who,config:first.cfg,brain:first.brain,attention:first.att,bones:first.bones,state:first.c,act:first.act,overlay:(g,W,H)=>k.overlayFn(g,W,H),",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/vr-suite.js",
-      "line": 396,
+      "line": 405,
       "text": "else if(id.startsWith('sit-')||id==='balcony'){const s=seats[id.replace('sit-','')]||seats.balcony;api.sit({...s,text:id==='balcony'?'You lean on the rail. The city hums far below, all neon and rain-haze.':'You sit down. The room is quiet and soft.'});}},",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/vr-suite.js",
-      "line": 417,
+      "line": 426,
       "text": "{title:'CHOOSE A COMPANION',prompt:'Pick who you would like to meet: one companion alone, or two together where a card says so. You can change your mind by leaving the simulation and choosing again.',",
       "kind": "source-reference"
     },
@@ -103415,7 +103415,7 @@
     "void-runner/balance.js": "5242a74a3d861c5b434054a5256c566edee636f8b12782e931c1ed661b8c5b3c",
     "void-runner/beginner-integration.js": "9e9ce55b2e058aa8700cfacb7ad9b6063a3db19c098b5bd05e06a56e8d69e58f",
     "void-runner/beginner.js": "b7a0e7b500706d75256d9703a46ea22b701094cf585ae0bc45222cf39dacf3e1",
-    "void-runner/bootstrap.js": "07dc069a69623d8a082c2937ddcb75b7384905cec274bb00d18302be79af1c23",
+    "void-runner/bootstrap.js": "e4a510731c9fbb291d7177aff0b16780227e3a3f54819e61458c979d67013c70",
     "void-runner/cache.js": "57b745387df92716ba37cb30cd2d04160e4c14a2054088372db7667ba37f2331",
     "void-runner/camera-feed.js": "8a4ea5acdf6d64790befdcb242b9397f88b04911b68bd5832b2638aba6b5f17e",
     "void-runner/campaign.js": "e96cd74f0cacc832252e018771c49df37acb9845ab7422c2d9bbe4035bc6c19e",
@@ -103427,7 +103427,7 @@
     "void-runner/character-appearance.js": "ca0215d4a126e1964ea6d217e2eff83af987306a73f5586e5780389d21afe8a9",
     "void-runner/character-assembler.js": "cbbfcc218f60efff637665fd7336c3295a9f1aeecd3704c6a0d60af30d15389f",
     "void-runner/character-catalog.js": "338549a049498fed9221265fe94b0100445cbb2f17f8cdc40a077057b70b1e5d",
-    "void-runner/character-creator.js": "3dbddccc34cdeb20907f90b49379805ac13e8e682c4ad44a1e6204b6b4ba619c",
+    "void-runner/character-creator.js": "3843aba7a835d6c0f47f36eb4cd4d0e7b02c6eb1f57a90eea67bcbc71e229698",
     "void-runner/character-finish.js": "4fc7c0c8dd611061b6664284fe9dbee2708169cf01147e4db9afc0cb6a40908d",
     "void-runner/character-fit.js": "ee63772c43aa17513e8325b03ee8fee759e3fbf2407fa9adc3912921a6efcbc9",
     "void-runner/cherry-byte.js": "aef4ea6707bc3a30562902f92368227cf2edb9120d522b66e69ebbbc72027891",
@@ -103474,7 +103474,7 @@
     "void-runner/dev-tools.js": "6aa061ebf336c790f1a868316325dee0a9b4c611f80d77dcfdaab9d47acec5a1",
     "void-runner/device-camera.js": "a53f1bc30589edb6a3539e42678c62a5a535b793cc895d01e93abfc21a87600f",
     "void-runner/device-gallery.js": "221abd30684d44a0f30ec913c48f3b87a90bfeef9674536bd95f6107a8649764",
-    "void-runner/device-gate.js": "0ff423248b8b1328cd709e1e079503ba4853aa4721acb3d9a2bf89230f4deb8e",
+    "void-runner/device-gate.js": "ffac3ce7ced62ef4fddc408c19b89052ee45b16caa414537fcc4de6d269710a6",
     "void-runner/device-portraits.js": "ac582ed30699de5c983ef2f3f74b711e3818db33c17a574f4649fbb4aa14e95d",
     "void-runner/device-v1.js": "4fb198cb4b873819aa7b1224780b4bb23c11431983c59b44cd5504d5c08375d5",
     "void-runner/dialogue-phonemes-worker.js": "4d7cf8c09ba835cc775bc3c7bbed98895799127f44cd2afebee6ec93ca9a35e3",
@@ -103484,7 +103484,7 @@
     "void-runner/district-life.js": "5d52b9f46985e237bc3015a52d630b04d2ca1220cdf4a80c5cf5185e62ef3eeb",
     "void-runner/district-map.js": "3881f4ed193ced2415397791be781ddd28b7d48b2db4cc66b5ebb631e459c51d",
     "void-runner/district-people.js": "14bc80f15ded29f9dc47f4976387d7866bc6aed60322f2356e7b3865407012d7",
-    "void-runner/district-rooms.js": "c4221805df5757dd1b6c5c89c6dfc215e87ba7dd468a976c45f22bce2b15babd",
+    "void-runner/district-rooms.js": "48df0c5da99bcc5a64eb2639ec8a0921fcd4e822659fe97dd8d0c7b1ce48a612",
     "void-runner/district-transition.js": "3c06398b2202e008ed84afcf0e15da48df4a80925e20aee5030b69b74eaa1da3",
     "void-runner/district-voice.js": "4c549a456326175ce56172049951f23549da96159a70e1e356511122431f29c1",
     "void-runner/docking-flight.js": "3c748112b74d9e8d3d1f355771da398933af8e3a377b20a172b46c82767d2ecc",
@@ -103522,7 +103522,7 @@
     "void-runner/footsteps.js": "62c480972826aff41db0f54b9783be6932632655dcf7c3f6765a91a44b0abe10",
     "void-runner/frame-timing.js": "e8073ded3fd716a217e0770e96d0612e7a36df133723052fe0c5c871fa0acb24",
     "void-runner/game-clock.js": "5c5a091fd542f6fa4a1a9744800deafbe953599ca9f76badb21f22de6eb06536",
-    "void-runner/game.js": "0de2e123f84293126c65afaa2dbf2456458b7470a7c9df28928d483b65fe1546",
+    "void-runner/game.js": "2cf52c4054abe37ac9fd3117bb6ee4234c94584308928626bb4eca106db67ef7",
     "void-runner/gate-hologram.js": "b32ec690c1688fbed8a1e1b03a088b128effd7687e6a95cfc75f8a2952c1b6d8",
     "void-runner/glb-downsizer.js": "b306d69bdbcb49713e9f6ee4eb2f8ae640c6962a492ac8ddfad23121d33df507",
     "void-runner/graphics-prefs.js": "f8344c830439a5712da0c133bfadf76eaa0ee6c727dca18bc3d0770211ce648f",
@@ -103614,7 +103614,7 @@
     "void-runner/ncz-street-pair.js": "41608891a8f5765afe4206c5e7dfe74ef87e961121785519c7147be2bc3fed1e",
     "void-runner/ncz-underground-integration.js": "6aaedd8a183476f21bc9cd17f2da07ed25cdccb0f6bd78b132835e2cb44b62fb",
     "void-runner/ncz-underground.js": "966d3701132f364f9168614fc99d374d1de582bf09a5251f6d03bce9803214d1",
-    "void-runner/neochinatown.js": "b463f834c0da16d57a0078370531ca096cf50a2d220dc122e7dc86b1ca81eb40",
+    "void-runner/neochinatown.js": "cf2f43e49c2bfdc42625f92ba27f32af92a7c3cbd7a880850764afa0b5969237",
     "void-runner/network.js": "d48afd15501c869708857ae72525e238eef01cb3b0508cf159e1c3a8f2636f0a",
     "void-runner/news-feed.js": "b2a2c5821fbf1216e678cb1dd2bafc81218e4df89da39d242348d0380d4ecb19",
     "void-runner/npc-advanced-interactions.js": "d794457d9800046f2e5a39826017264d0275ce976cfa4208dcd8542329c3f818",
@@ -103744,12 +103744,12 @@
     "void-runner/voice-imports.js": "270cf41bdb485708de9886fa5d455a6b2e09df84e3a5d168aabc8c4c4acf7cc1",
     "void-runner/vr-combat.js": "cb3efeecb5aa2e84d49c1590b4bc916e2bf9e4ddb7194c97ef07b400b80d24d0",
     "void-runner/vr-companion-studio.js": "bac94c7ba342660516aa9792a89ef70eacf1e8e957d4dba04fab2cb83c0660d3",
-    "void-runner/vr-companions.js": "406f9b8480b4405823d894fd91df65624ea690f1c3557214b27f2df4b5618b96",
+    "void-runner/vr-companions.js": "3dab8a7458516b470cd82369f6d05ebbbe0e99e1c8d4fbb40779e5ad6a1460c1",
     "void-runner/vr-core.js": "2efbc62668d936c99a6eab8344e927f6a765c3875e1a9a4223ceb7ba03c85ffe",
     "void-runner/vr-forest.js": "6f3d4e0566de2bf9b5a73021a5a97471e8a735e582ff38bf09fbb960a544bf2b",
     "void-runner/vr-kit.js": "f7552ee5e7823a36689ad2c7f3c86f9045e4664ca019c3a95becf6b6d50f69a9",
     "void-runner/vr-suite-room.js": "90da4f894d8a4e32bfceed70974fd899aee6bd237e401dc2bd72fed99425af22",
-    "void-runner/vr-suite.js": "131a27d5ae047549f39cf642e039738c2e775f2b9d0fb0d8974244006e0df362",
+    "void-runner/vr-suite.js": "6f8cee432ccc458476ded6a06a473646082e090155e11482afb34634a20c5c12",
     "void-runner/vr-tropical.js": "093635e6848f8b2dea73bc2fb9031e4158ac613363d2e337f1b7a8610175055b",
     "void-runner/warflying-board.js": "38e3f8bd2f2619a8c847785517603ca24ba1a56a2950a65782b46aeb51ea0c5b",
     "void-runner/warflying-scan.js": "fdc27d22d70c12827d9deeac5ac751edb09699c81a99dd31cf3375d175654797",

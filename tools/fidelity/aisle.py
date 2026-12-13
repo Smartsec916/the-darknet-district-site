@@ -81,11 +81,16 @@ for i in range(3):
     shaft(x,.032,.163,.021,.321,'rubber')
     shaft(x,.032,.06,.024,.085,'steel')
 finish('wardrobe-case')
+import briefing
+briefing.build()
 print(report)
 bpy.ops.export_scene.gltf(filepath=str(OUT/'aisle-source.glb'),export_format='GLB',export_yup=True,
     export_animations=False,export_cameras=False,export_lights=False,
     export_vertex_color='ACTIVE',export_all_vertex_colors=False,
     export_image_format='JPEG',export_jpeg_quality=89)
+
+for name,obj in objects.items():
+    obj.hide_render = name.startswith('briefing-')
 
 # Review assembly, with the three pieces placed side by side for inspection.
 objects['service-ladder'].location.x=1.1
@@ -109,4 +114,13 @@ scene.render.resolution_x=960
 scene.render.resolution_y=600
 scene.render.resolution_percentage=100
 scene.render.filepath=str(OUT/'aisle.png')
+bpy.ops.render.render(write_still=True)
+
+for name,obj in objects.items():
+    obj.hide_render = not name.startswith('briefing-') or name=='briefing-jamb'
+objects['briefing-wall'].location.x=-5.66
+scene.camera.location=(5.7,-4.6,2.75)
+scene.camera.rotation_euler=(Vector((-.65,0,1.25))-scene.camera.location).to_track_quat('-Z','Y').to_euler()
+scene.camera.data.lens=35
+scene.render.filepath=str(OUT/'briefing.png')
 bpy.ops.render.render(write_still=True)

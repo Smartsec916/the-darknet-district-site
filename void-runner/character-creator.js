@@ -47,7 +47,14 @@
   return ui=el;
  }
  const swatch=(kind,c,sel)=>`<button class="cc-sw" data-cc="${kind}" data-v="${c.id}" style="background:${c.hex}" aria-pressed="${sel}" aria-label="${c.label}" title="${c.label}"></button>`;
- let previewState='loading';
+ let previewState='loading',framePaused=false;
+ // A renderer exception must not dispose the room underneath a pending assembly.
+ function pausePreview(){
+  if(!open)return false;
+  framePaused=true;
+  if(!closing)render();
+  return true;
+ }
  function render(){
   if(!ui)return;const o=A.options(draft),look=CAT.looks[draft.look],keep=ui.querySelector('.cc-panel')?.scrollTop||0,focus=document.activeElement?.dataset?.cc?document.activeElement.dataset.cc+'|'+(document.activeElement.dataset.v||''):null;
   const btn=(k,v,label,sel,en=true,why='')=>`<button data-cc="${k}" data-v="${v}" aria-pressed="${sel}"${en?'':' disabled'}${why?` title="${why}"`:''}>${label}</button>`;
@@ -63,10 +70,11 @@
   ${o.accessories.filter(a=>!a.gear).length?`<h2>EXTRAS</h2><div class="cc-row">${o.accessories.filter(a=>!a.gear).map(a=>btn('acc',a.id,a.label+(draft.accessories.includes(a.id)?' · ON':' · OFF'),draft.accessories.includes(a.id))).join('')}</div>`:''}
   ${o.accessories.some(a=>a.gear)?`<h2>CYBER GEAR</h2><div class="cc-row">${o.accessories.filter(a=>a.gear).map(a=>btn('acc',a.id,a.label+(draft.accessories.includes(a.id)?' · ON':' · OFF'),draft.accessories.includes(a.id))).join('')}</div><p class="cc-note">Each piece switches on or off on its own. The visor replaces eyewear and the tech collar replaces a collar.</p>`:''}
   <p class="cc-note">Height is standard for each body (${CAT.bases.male.height} m / ${CAT.bases.female.height} m).</p></div>
-  <div class="cc-bar">${previewState==='error'?'<button data-cc="retry">RETRY PREVIEW</button>':''}<button class="cc-ok" data-cc="confirm"${previewState==='ready'&&char?.ready&&!closing?'':' disabled'}>SAVE CHARACTER</button><button data-cc="cancel"${closing?' disabled':''}>${ctx.context==='first'?'BACK TO MENU':'CANCEL'}</button></div>
+  <div class="cc-bar">${framePaused||previewState==='error'?'<button data-cc="retry">RETRY PREVIEW</button>':''}<button class="cc-ok" data-cc="confirm"${previewState==='ready'&&char?.ready&&!closing&&!framePaused?'':' disabled'}>SAVE CHARACTER</button><button data-cc="cancel"${closing?' disabled':''}>${ctx.context==='first'?'BACK TO MENU':'CANCEL'}</button></div>
   <div class="cc-spin"><button data-cc="rotl" aria-label="Rotate left">&#9664;</button><button data-cc="auto" aria-pressed="${auto}">SPIN</button><button data-cc="rotr" aria-label="Rotate right">&#9654;</button></div>
   <div class="cc-hint">DRAG TO ROTATE · ARROWS ◀ ▶ · ESC CANCELS</div>`;
-  if(previewState==='error')ui.querySelector('.cc-sub').textContent='Character preview could not load. Retry or choose another outfit.';
+  if(framePaused)ui.querySelector('.cc-sub').textContent='Preview paused after a graphics error. Retry the preview or go back. Your selections are still here.';
+  else if(previewState==='error')ui.querySelector('.cc-sub').textContent='Character preview could not load. Retry or choose another outfit.';
   const p=ui.querySelector('.cc-panel');p.scrollTop=keep;if(focus){const [k,v]=focus.split('|');[...ui.querySelectorAll('[data-cc]')].find(b=>b.dataset.cc===k&&(b.dataset.v||'')===v)?.focus({preventScroll:true});}
  }
  async function apply(next){
@@ -91,6 +99,10 @@
  // What carries over to a new body or outfit: the gear it offers, the hair colour where the new figure takes one, the clothing colour. A street figure (one mesh) has none of the extras.
  const carry=(n,gearOn,d)=>{const street=!!CAT.looks[n.look].street,gear=gearOn.filter(g=>CAT.looks[n.look].accessories[g]);return {...n,accessories:street?[]:withoutCovered([...n.accessories,...gear]),hairColor:street?null:d.hairColor,clothingColor:d.clothingColor};};
  function act(kind,v){
+  if(kind==='retry'&&framePaused){
+   framePaused=false;
+   if(previewState!=='error')return render();
+  }
   if(kind==='retry')return apply(draft);
   if(kind==='confirm')return close(true);if(kind==='cancel')return close(false);
   if(kind==='rotl'){spin-=.5;auto=false;return render();}if(kind==='rotr'){spin+=.5;auto=false;return render();}if(kind==='auto'){auto=!auto;return render();}
@@ -108,7 +120,7 @@
  async function show(c){
   if(open||typeof walker==='undefined'||!walker)return false;
   const S=root.BABYLON,scene=root.VoidBabylon?.scene;if(!S||!scene||!root.VoidCharacterAssembler)return false;
-  open=true;closing=false;ctx=c||{context:'wardrobe'};ensureUi();
+  open=true;framePaused=false;closing=false;ctx=c||{context:'wardrobe'};ensureUi();
   original=stored()||plain(A.DEFAULT_LOOK.male);draft=A.normalize(original);
   snapshot={mode,walker:{...walker}};
   // The District interior sits in the world rotated half a turn: world = anchor - local. The anchor comes from the known pod exit point.
@@ -156,7 +168,7 @@
   spin=0;auto=true;ui.classList.add('on');tick();await apply(draft);return true;
  }
  async function close(confirm){
-  if(!open||closing||(confirm&&previewState!=='ready'))return;
+  if(!open||closing||(confirm&&(framePaused||previewState!=='ready')))return;
   let selected=A.normalize(draft),keepSelection=true;
   // A registered account's existing character is authoritative. Check again
   // before writing the first local look so a late account response cannot be overwritten.
@@ -179,7 +191,7 @@
   }else if(confirm){const s=storage();if(keepSelection&&(!s||!A.save(s,uid(),selected))){render();ui.querySelector('.cc-sub').textContent='Browser storage is unavailable. Your character was not saved; try again after enabling site storage.';return;}
    try{if(typeof state!=='undefined'&&state?.story?.flags){state.story.flags.appearanceChosen=true;state.story.flags.appearanceOffered=true;}}catch{}
    if(keepSelection){root.VoidCharacterCreator.onChange?.(selected);upload(selected).then(()=>root.VoidRemotePlayers?.refreshLook?.());}}
-  open=false;cancelAnimationFrame(raf);seq++;char?.dispose();char=null;holder?.dispose();holder=null;{const sc=root.VoidBabylon?.scene;for(const l of lamps)l.dispose();lamps=[];sc?.markAllMaterialsAsDirty?.(root.BABYLON.Constants.MATERIAL_LightDirtyFlag);}ui.classList.remove('on');ui.innerHTML='';
+  open=false;framePaused=false;cancelAnimationFrame(raf);seq++;char?.dispose();char=null;holder?.dispose();holder=null;{const sc=root.VoidBabylon?.scene;for(const l of lamps)l.dispose();lamps=[];sc?.markAllMaterialsAsDirty?.(root.BABYLON.Constants.MATERIAL_LightDirtyFlag);}ui.classList.remove('on');ui.innerHTML='';
   Object.assign(walker,snapshot.walker);mode=snapshot.mode;
   const done=ctx.onClose;ctx=null;if(confirm&&typeof save==='function')try{save();}catch{}
   if(snapshot.mode==='walking'&&typeof resumeWalking==='function')resumeWalking();
@@ -208,5 +220,5 @@
  if(typeof draw==='function')draw=asPod(draw);if(typeof update==='function')update=asPod(update);
 
  if(root.VoidInteractions)root.VoidInteractions.register('district-wardrobe',()=>{show({context:'wardrobe'});});
- root.VoidCharacterCreator={open:c=>show(c),close,get isOpen(){return open;},stored,current,onChange:null,STAGE};
+ root.VoidCharacterCreator={open:c=>show(c),close,pausePreview,get framePaused(){return framePaused;},get isOpen(){return open;},stored,current,onChange:null,STAGE};
 })(globalThis);

@@ -7,9 +7,19 @@ const align=n=>Math.ceil(n/4)*4;
 (async()=>{
  const {MeshoptEncoder:enc}=await import('../../work/fidelity/node_modules/meshoptimizer/index.js');
  await Promise.all([enc.ready,ready]);
- const aisle=process.argv.includes('--aisle'),name=aisle?'aisle':'fitting-bay';
- const source=fs.readFileSync(out+(aisle?'aisle-source.glb':'kit.glb')),{json,bin}=parseGlb(source);
+ const fittings={terminal:'service-terminal',dispenser:'dispenser',oxygen:'oxygen',booth:'booth',cabinet:'cabinet',concourse:'concourse',cradle:'cradle'};
+ const options=Object.keys(fittings).concat(['counter','aisle']).filter(key=>process.argv.includes('--'+key));
+ if(options.length>1)throw Error('Select one model per invocation.');
+ const [choice]=options,shared=Object.hasOwn(fittings,choice),counter=choice==='counter',aisle=choice==='aisle';
+ const name=shared?fittings[choice]:counter?'district_shop_counter_8m':aisle?'aisle':'fitting-bay';
+ const source=fs.readFileSync(out+(choice?choice+'-source.glb':'kit.glb')),{json,bin}=parseGlb(source);
  const ktx=process.argv.includes('--ktx2'),replacements=new Map();
+ if(shared){
+   assert.ok(!json.images?.length&&json.meshes.length===1);
+   const {attributes:a}=json.meshes[0].primitives[0];
+   for(const key of ['POSITION','NORMAL','TEXCOORD_0','COLOR_0'])assert.ok(Number.isInteger(a[key]),key);
+ }
+ if(ktx&&(shared||counter))throw Error('This model uses shared external materials.');
  if(ktx){
    const {encodeToKTX2}=await import('../../work/fidelity/node_modules/ktx2-encoder/dist/node/index.js');
    const {PNG}=require('../../work/fidelity/node_modules/pngjs');
@@ -28,11 +38,30 @@ const align=n=>Math.ceil(n/4)*4;
    for(const t of json.textures){t.extensions={[basis]:{source:t.source}};delete t.source}
    for(const k of ['extensionsRequired','extensionsUsed'])(json[k]??=[]).push(basis);
  }
- if(!ktx){
+ if(!ktx&&json.images?.length){
    // Keep the mostly black lamp mask lossless, including the edge of each tile.
    const light=json.images.find(i=>i.name==='light');
    light.mimeType='image/png';
    replacements.set(light.bufferView,fs.readFileSync(out+'light.png'));
+ }
+ if(aisle||shared){
+   // Atlas coordinates stay within one tile sheet. A normalized glTF ushort
+   // pair costs four bytes and moves a 1024px lookup by at most 0.008px.
+   for(const mesh of json.meshes)for(const prim of mesh.primitives){
+     const a=json.accessors[prim.attributes.TEXCOORD_0];
+     if(a.normalized&&a.componentType===5123)continue;
+     const v=json.bufferViews[a.bufferView];
+     assert.ok(a.type==='VEC2'&&a.componentType===5126&&!a.byteOffset&&!v.byteStride&&v.byteLength===8*a.count);
+     const uv=Buffer.alloc(4*a.count);
+     for(let i=0;i<2*a.count;i++){
+       const x=bin.readFloatLE((v.byteOffset||0)+4*i);
+       assert.ok(x>=0&&x<=1,'UV outside the aisle atlas');
+       uv.writeUInt16LE(Math.round(65535*x),2*i);
+       assert.ok(Math.abs(uv.readUInt16LE(2*i)/65535-x)*1024<.008);
+     }
+     replacements.set(a.bufferView,uv);
+     a.componentType=5123;a.normalized=true;
+   }
  }
  let bytes=0,fallback=0;
  const chunks=[];
@@ -43,7 +72,7 @@ const align=n=>Math.ceil(n/4)*4;
    if(replacements.has(i))v.byteLength=chunk.length;
    if(a){
      const byteStride=v.byteLength/a.count,mode=v.target===34963?'INDICES':'ATTRIBUTES';
-     chunk=Buffer.from(enc.encodeGltfBuffer(original,a.count,byteStride,mode));
+     chunk=Buffer.from(enc.encodeGltfBuffer(chunk,a.count,byteStride,mode));
      v.extensions={[ext]:{buffer:0,byteOffset:bytes,byteLength:chunk.length,byteStride,count:a.count,mode}};
      v.buffer=1;v.byteOffset=fallback;fallback+=align(v.byteLength);
    }else v.byteOffset=bytes;
@@ -59,6 +88,7 @@ const align=n=>Math.ceil(n/4)*4;
     const get=(doc,view)=>doc.bin.subarray(view.byteOffset||0,(view.byteOffset||0)+view.byteLength);
     assert.ok(get(check,check.json.bufferViews[i]).equals(replacements.get(i)||get(ref,v)),'view '+i);
  }
+ if(aisle||shared)assert.ok(packed.length<require('../assets/game-asset-policy.cjs').threshold,'Model exceeds the Pages media limit');
  fs.writeFileSync(out+name+(ktx?'-ktx.glb':'.glb'),packed);
  console.log(source.length,'->',packed.length,'bytes, roundtrip verified');
 })().catch(e=>{console.error(e);process.exitCode=1});

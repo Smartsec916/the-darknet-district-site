@@ -1,12 +1,38 @@
 # The Darknet District — current AI handoff
 
-## 13 Dec 2026 — M001 hatch release and aisle testing
+## 13 Dec 2026 — District services, arcade and VR
+
+**Resume with the remaining pod and departure route.** Work in work/district-fidelity. Check the VR deployment before another merge. Review existing ten berths and remaining start-area issues, then walk both directions via the shared six-metre vestibule. Check the scanner, entrance doors, recovery path, lighting continuity and the first M002 view outside. Follow NULL and Juno, optional stops, encounters and return journeys from the live mission data. See the VR ledger for outstanding optional simulation work.
+
+**VR viewing strip · Testing.** codex/district-vr. Fitted selection console and charging bays, two play mats, gaze correction and journey tests. Compare work/first/studio.html, studio-repeat.html and studio-control.html. Public verification pending.
+
+**District arcade · Testing.** codex/district-arcade. Five shared cabinet shells, unobstructed attract screens and two local lamps. See work/first/arcade.html, cabSupported and cabBlocked. Public verification pending.
+
+**Nyx and the oxygen lounge · Deployed.** [PR #824](https://github.com/Smartsec916/the-darknet-district-site/pull/824) · 30d1d6628ba33dc8c3e9b9c209633a76ba56363e · Pages 2415 deployed. Tests 2627. Verified **Alpha 1.627** against public HUD, script and model hashes. Public guest run with server writes blocked. Rechecked the counter, Nyx’s lights, the bartender prompt and M001. See work/first/release824.log and nyx-live.log.
+
+**Vending · Deployed.** [PR #823](https://github.com/Smartsec916/the-darknet-district-site/pull/823) · 5767ee47ec527c55d3739d16b661f9e15e3f8374 · Pages 2413 deployed. Tests 2625. Verified **Alpha 1.625** against public HUD, script and model hashes. Public guest run with server writes blocked. Two licensed outer cabinets, one new central cabinet. Center stock has a non-emissive material with the case lamp first. Checked all three vending prompts and all four M001 objectives. See work/first/release823.log and vend-live.log.
+
+**District service kiosks · Deployed.** [PR #822](https://github.com/Smartsec916/the-darknet-district-site/pull/822) · 905dbd5a3cbce16f9ab8f8fa13ec3173f7d2642b · Pages 2411 deployed. Tests 2623. Verified **Alpha 1.623** against public HUD, script and model hashes. Public guest run with server writes blocked. Three hardware meshes, two lamps, one display batch and all 15 service prompts. All four M001 objectives completed. See work/first/release822.log and term-live.log.
+
+[PR #820](https://github.com/Smartsec916/the-darknet-district-site/pull/820) · Deployed · 44e3f2ed75bb54897bab72b004b69ec233cd6d09 · Pages 2406 · **Alpha 1.618**. Tests run 2618 and Pages passed. Verified public HUD, five scripts and two GLBs against the merge. In isolated public guest Chrome, saved locally, checked seven non-emitting materials, Reading 3.6, Rest 2.4, vending, upper berth, wardrobe cancel and both stair directions. A second run injected one HTTP 503 per script for menu and creator, then a one-frame renderer fault within the browser only. Both retries succeeded. Retry Preview retained the walker and saved into pod-waking with a valid WebGL context. A single simulated menu.js 503 reproduced a missing New Game and downstream failures. Classic startup dependencies now get one ordered retry. Title readiness precedes the started signal and optional cache warming runs separately. A failed creator frame now pauses the preview with Retry and Cancel while retaining the room, walker and selected look. The original public frame stack is unknown. Test with RECOVERY=1 in tests/fitting-bay-browser.cjs. See work/first/restore-recovery.png and boot-live / boot-drop logs. Local Node tests 2,596 passed, three skipped.
+
+**M001 counter, Iris, Admin and meeting area · Deployed.** [PR #821](https://github.com/Smartsec916/the-darknet-district-site/pull/821) · 302f74b4563ad05ebb4b4592093ff07f5e9b92af · Tests 2621 and Pages 2409 passed. Verified **Alpha 1.621**. Public HUD and five scripts plus the two GLBs checked against the merge. Two isolated public guest runs, local saves only, no login or external writes. Started a character, woke, changed lighting, tried vending, exited the pod, closed the key map, answered the V1 call, walked to Iris and Admin and received the introduction. All four Awakening objectives completed. Checked seven aisle meshes, three room lights and the new register. See work/first/shop-live.log, shop-repeat.log and district.html. The second run confirmed 15 kiosk, vending, store, bar, VR and arcade prompts at interaction distance. Wait for VoidKeyMapUI.open before pressing K. Pressing it immediately after E can miss the opening overlay and delay the call. The private room was surveyed using local camera marks. M011 story access, later payment and staff visits remain to be replayed.
+
+### Previous aisle release
+
+[PR #819](https://github.com/Smartsec916/the-darknet-district-site/pull/819) merged as 2a860829ec6d9d31882dce53cf347e47ed491efc. Post-merge Tests 2615 and Pages 2403 passed. Verified **Alpha 1.615** at thedarknetdistrict.com. The public NeoChinatown, creator and core scripts and both GLBs matched the merged hashes. One initial creator script fetch returned HTTP 503, then matched on retry.
+
+Public guest Chrome at 720p with login and server writes blocked, local save only. Two complete passes, work/first/live5 and live7. Saved the character, woke, used lighting and vending, exited the upper pod, opened and cancelled the wardrobe and used E up and down the terrace stairs. Confirmed three non-pickable meshes, three scoped lights, seven non-emitting materials and the return to walking. Live7 waited for actual lamp intensity (Reading 3.6 and Rest 2.4) after a fixed 350 ms delay proved unreliable in live5. Draws in live7 were 982 at wake, 972 at settled upper, 242 for the bank, 976 at the wardrobe and 56 at the stairs. The surrounding wall and landing are still very dark. The account warning is expected in this test.
+
+Historical symptoms before #820. Public live4 timed out waiting for New Game after startup. Live6 entered recovery with Retry Preview displayed and no ready character. The original exception was not captured. Live7 completed the full route and three additional cold starts (live8–10) each saved and reached pod-waking with a valid WebGL context. Live8 spent over 28 seconds initializing. No causal link to the 503 or to the graphics changes has been established. Reproduce first with node work/fixture-boot.cjs "Alpha 1.615" and a fresh label argument (update version to current HUD). Log outstanding requests, the VOID frame error stack, context loss and boot stage. Compare normal loading and the isolated account-blocked browser. Full check in work/fixture-retry.cjs. Logs and captures in work/first. Check for overlapping asset or startup changes before editing.
+
+The counter study has been integrated. See the [visual ledger](VISUAL_FIDELITY_ROADMAP.md).
+
+## 13 Dec 2026 — M001 hatch release
 
 [PR #818](https://github.com/Smartsec916/the-darknet-district-site/pull/818) merged as da720bfe1fff83bcf40fc5c51effd9719600169d. Verified **Alpha 1.613** on Pages run 2401. All three JS hashes and the creator GLB matched. Live guest with server writes and login blocked, local save, Reading and Rest, vending, lower and upper exit and walking passed. Eight non-emitting materials checked. All ten IDs share one noninteractive batch. Public views in work/first/live3-*.png. Bank 240 draws, Pod 01 wake 982 and settled Pod 10 wake 970.
 
-The wardrobe, ladder and terrace upgrade follows separately. See the [visual roadmap](VISUAL_FIDELITY_ROADMAP.md) for the exact benchmark conditions and fallback checks. The earlier local hatch patch is obsolete.
-
-**Resume at the M001 aisle exit.** Check the pod terminal, the wall panels and floor at the terrace stair head and wardrobe, overhead clearance, directional lighting and sightlines through the opening. Walk the M001 route to Admin, taking the first V1 message. Review adjacent services and optional activities before leaving. Keep the music player and all interaction positions intact.
+The earlier local hatch patch is obsolete.
 
 ## 12 Dec 2026 — M001, visual fidelity in the District
 

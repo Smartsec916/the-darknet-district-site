@@ -116,59 +116,176 @@
   /* A real machine: steel body, a glazed product bay with depth, lit shelves of goods standing in rows, dividers, price strips, a payment panel with a keypad, a display, a card
      reader and a coin slot, a delivery hatch with a flap, a kick plate, feet, a vented top and a conduit to the wall. It faces +x; (x, z) is where the old one stood. */
   let stockSheet=null,dispM=null,keysM=null;const stockCell=new Map();
-  function stockArt(all){if(stockSheet)return stockSheet;const cols=8,rows=4,W=low?512:1024,H=low?512:1024,cw=W/cols,ch=H/rows;
-   const t=texture('dr-vending-stock',W,H,(g)=>{g.fillStyle='#000';g.fillRect(0,0,W,H);
-    all.slice(0,cols*rows).forEach((d,i)=>{const cx=(i%cols)*cw,cy=Math.floor(i/cols)*ch,wrap=WRAP.test(d.kind),[a0,a1,ink,acc]=d.art,rnd=lcg(i*7919+17);stockCell.set(d.name,[i%cols,Math.floor(i/cols)]);
-     g.save();g.beginPath();g.rect(cx,cy,cw,ch);g.clip();g.textAlign='center';g.textBaseline='middle';
-     const pack=d.kind==='tub'||d.kind==='jar'||d.kind==='pouch';
-     for(let half=0;half<(wrap?2:1);half++){const w=wrap?cw/2:cw,x=cx+half*w;
-      if(pack){   // clear plastic with flower heaped inside and a dark label
-       g.fillStyle=d.kind==='pouch'?'#2c4a36':'#39424a';g.fillRect(x,cy,w,ch);const top=cy+ch*(d.kind==='pouch'?.16:.14);
-       for(let n=0;n<(wrap?70:150);n++){const px=x+rnd()*w,py=top+rnd()*(cy+ch-top),pr=w*(.03+rnd()*.05),s=rnd();g.fillStyle=s>.95?'#c88a34':s>.68?'#a2c670':s>.42?'#78a84c':s>.2?'#5a8a3a':'#3c6a2c';g.beginPath();g.arc(px,py,pr,0,7);g.fill();}
-       g.fillStyle='#08080b';g.beginPath();g.ellipse(x+w/2,cy+ch*.62,w*.36,ch*.11,0,0,7);g.fill();g.fillStyle=acc;let size=Math.round(ch*.07);const words=d.name.split(/[ \/]+/).filter(Boolean).slice(0,2);g.font='900 '+size+'px Arial,Helvetica,sans-serif';while(size>5&&Math.max(...words.map(s=>g.measureText(s).width))>w*.7){size--;g.font='900 '+size+'px Arial,Helvetica,sans-serif';}
-       words.forEach((s,n)=>g.fillText(s,x+w/2,cy+ch*.62+(n-(words.length-1)/2)*(size+1)));
-       if(d.kind==='pouch'){g.fillStyle='rgba(235,245,255,.9)';g.fillRect(x,cy+ch*.06,w,ch*.025);g.fillStyle=acc;g.fillRect(x,cy+ch*.1,w,ch*.012);}}
-      else{const fill=g.createLinearGradient(x,cy,x+w,cy+ch);fill.addColorStop(0,a0);fill.addColorStop(1,a1);g.fillStyle=fill;g.fillRect(x,cy,w,ch);g.fillStyle=acc;g.fillRect(x,cy+ch*.78,w,ch*.035);g.fillRect(x,cy+ch*.1,w,ch*.015);
-       g.fillStyle=ink;g.save();g.translate(x+w/2,cy+ch*.45);const tall=wrap;if(tall)g.rotate(-PI/2);const span=(tall?ch*.6:w*.86),words=tall?[d.name]:d.name.split(/[ \/]+/).filter(Boolean).slice(0,3);let size=Math.round((tall?w:ch)*.3);g.font='900 '+size+'px Arial,Helvetica,sans-serif';while(size>6&&Math.max(...words.map(s=>g.measureText(s).width))>span){size--;g.font='900 '+size+'px Arial,Helvetica,sans-serif';}
-       words.forEach((s,n)=>g.fillText(s,0,(n-(words.length-1)/2)*(size+2)));g.restore();}
-      const hi=g.createLinearGradient(x,0,x+w,0);hi.addColorStop(0,'rgba(0,0,0,.22)');hi.addColorStop(.3,'rgba(255,255,255,.22)');hi.addColorStop(.45,'rgba(255,255,255,0)');hi.addColorStop(1,'rgba(0,0,0,.28)');g.fillStyle=hi;g.fillRect(x,cy,w,ch);}
-     const sh=g.createLinearGradient(0,cy,0,cy+ch);sh.addColorStop(0,'rgba(255,255,255,.2)');sh.addColorStop(.3,'rgba(0,0,0,0)');sh.addColorStop(1,'rgba(0,0,0,.3)');g.fillStyle=sh;g.fillRect(cx,cy,cw,ch);g.restore();});});
-   if(!low)t.level=1.5;   // Medium and above dim the finished picture; the goods stand in their cabinet's light and must still read
-   stockSheet={mat:litMat('vending-stock',t),cols,rows};return stockSheet;}
-  function machine(i,x,z,all){
+  // Print stock colors onto each wrapper. The lamps supply the highlights.
+  function label(g,d,w,h){
+   const [ground,band,ink,foil]=d.art;
+   const recovery=/repair shot|patch/i.test(d.name),signal=d.category==='ELECTRONICS';
+   const variation=Array.from(d.name).reduce((v,c)=>(v*31+c.codePointAt(0))>>>0,0);
+   g.save();g.scale(w/128,h/192);
+   g.fillStyle=ground;g.fillRect(0,0,128,192);
+   g.fillStyle=band;g.beginPath();g.moveTo(0,16);g.lineTo(128,16);g.lineTo(128,86);g.lineTo(0,112);g.fill();
+   g.fillStyle=foil;g.fillRect(0,7,128,3);
+   g.fillRect(9,19,18,4);g.fillRect(30,19,6,4);
+   g.save();g.translate(64,59);g.strokeStyle=ink;g.fillStyle=ink;g.lineWidth=6;
+   if(/tub|jar|pouch/.test(d.kind)){
+    // Small-run packaging. Each print has its own die and foil color.
+    g.fillStyle=foil;g.beginPath();g.arc(0,0,37,0,2*PI);g.fill();
+    g.fillStyle=ink;
+    if(/static/i.test(d.name)){
+     g.beginPath();g.moveTo(2,-29);g.lineTo(-19,5);g.lineTo(-3,5);g.lineTo(-9,30);
+     g.lineTo(21,-7);g.lineTo(3,-7);g.lineTo(18,-29);g.fill();
+    }else if(/midnight/i.test(d.name)){
+     g.beginPath();g.arc(0,0,25,.13*PI,1.46*PI);g.arc(12,-9,18,1.31*PI,.35*PI,true);g.fill();
+    }else if(/tide|haze/i.test(d.name)){
+     for(let j=-1;j<=1;j++){
+      g.beginPath();g.moveTo(-27,13*j);g.bezierCurveTo(-4,13*j-20,6,13*j+18,27,13*j-2);g.stroke();
+     }
+    }else if(/null/i.test(d.name)){
+     g.beginPath();g.arc(0,0,22,0,2*PI);g.moveTo(-25,25);g.lineTo(25,-25);g.stroke();
+    }else{
+     for(let j=0;j<6;j++){
+      g.beginPath();g.ellipse(0,16,5,13,0,0,2*PI);g.fill();g.rotate(PI/3);
+     }
+    }
+   }else if(recovery){
+    if(/patch/i.test(d.name)){g.rotate(-.51);g.strokeRect(-27,-13,54,26);g.fillRect(-8,-8,16,16);}
+    else{g.fillRect(-8,-26,16,52);g.fillRect(-26,-8,52,16);}
+   }else if(signal){
+    for(let j=0;j<4;j++){g.beginPath();g.arc(-15,1,6+j*12,-.8,.8);g.stroke();}
+   }else{
+    g.rotate((variation%4-2)*.21);
+    for(let j=-2;j<=2;j++){const n=7+((variation>>>(j+2)*3)&7)*3;g.fillRect(j*12-4,-n,8,2*n);}
+   }
+   g.restore();
+   g.fillStyle=ink;g.textAlign='center';g.textBaseline='middle';
+   const words=d.name.toUpperCase().split(/\s+/);
+   g.font='900 24px Arial,sans-serif';
+   for(let j=0;j<words.length;j++)g.fillText(words[j],64,130+(j-(words.length-1)/2)*22,111);
+   g.fillStyle=foil;g.fillRect(10,159,108,2);
+   for(let i=0;i<17;i++)g.fillRect(10+i*3,166,1+((variation>>>i)&1),13);
+   g.fillRect(82,168,36,4);g.fillRect(91,175,27,3);
+   g.restore();
+  }
+  function stockArt(all){
+   if(stockSheet)return stockSheet;
+   const cols=all.length>16?8:4,rows=Math.max(1,Math.ceil(all.length/cols)),size=low?64:128;
+   const t=texture('dr-vending-stock',cols*size,rows*size*2,g=>{
+    all.forEach((d,i)=>{
+     const col=i%cols,row=Math.floor(i/cols),faces=WRAP.test(d.kind)?2:1;
+     stockCell.set(d.name,[col,row]);
+     for(let j=0;j<faces;j++){
+      g.save();g.translate((col+j/faces)*size,row*size*2);
+      g.beginPath();g.rect(0,0,size/faces,size*2);g.clip();
+      label(g,d,size/faces,size*2);g.restore();
+     }
+    });
+   });
+   const paper=mat('dr-vending-stock','#ffffff',{rough:.48,metal:.035});
+   paper.albedoTexture=t;
+   stockSheet={mat:paper,cols,rows};return stockSheet;
+  }
+  // Shared shelf material. Form each wrapper around a rolled rim, jar neck
+  // or sealed gusset. The label faces the aisle and repeats around round packs.
+  function packageMesh(kind,detailed){
+   const bag=kind==='pouch'||kind==='bag',round=WRAP.test(kind),jar=kind==='jar'||kind==='tub';
+   const h=bag?.18:jar?.14:kind==='can'?.118:kind==='stubby'?.09:kind==='vape'?.13:round?.135:kind==='tin'||kind==='bento'?.1:.16;
+   const r=bag?.065:jar?.047:kind==='can'?.033:kind==='stubby'?.037:kind==='vape'?.014:round?.03:/^(bento|medkit|parcel)$/.test(kind)?.075:.06;
+   const rings=bag?[[0,.87,.012],[.07,.94,.022],[.28,.97,.028],[.72,.98,.023],[.9,1,.005],[.93,.99,.008],[1,1,.002]]:
+    !round?[[0,.91,.015],[.04,1,.02],[.96,1,.02],[1,.91,.015]]:
+    kind==='tub'?[[0,.95],[.06,1],[.88,1.3],[.94,1.33],[1,1.3]]:
+    jar?[[0,.91],[.06,1],[.82,1],[.88,.98],[.96,.89],[1,.89]]:
+    [[0,.87],[.04,.96],[.08,1],[.85,1],[.95,.89],[1,.91]];
+   const profile=detailed?rings:[rings[0],rings[Math.floor(rings.length/2)],rings.at(-1)];
+   const count=round?(detailed?12:8):8,stride=count+1,positions=[],uvs=[],indices=[],normals=[];
+   for(const [row,[t,scale,depth]] of profile.entries()){
+    for(let j=0;j<=count;j++){
+     const theta=(j/count-.25)*2*PI,cs=Math.cos(theta),sn=Math.sin(theta);
+     const x=round?r*scale*cs:depth*cs*1.18;
+     const z=round?r*scale*sn:r*scale*Math.max(-1,Math.min(1,sn*1.32));
+     positions.push(x,t*h,z);
+     uvs.push(round?j/count:.5+.49*z/r,.005+t*.99);
+     if(row&&j<count){
+      const a=(row-1)*stride+j,b=a+stride;
+      indices.push(a,a+1,b,b,a+1,b+1);
+     }
+    }
+   }
+   const top=(profile.length-1)*stride;
+   for(let j=1;j<count-1;j++)indices.push(0,j+1,j,top,top+j,top+j+1);
+   B.VertexData.ComputeNormals(positions,indices,normals);
+   const mesh=new B.Mesh('vendm-package',scene),v=new B.VertexData();
+   v.positions=positions;v.indices=indices;v.normals=normals;v.uvs=uvs;v.applyToMesh(mesh);
+   return mesh;
+  }
+  function machine(i,x,z,all,fitted=false){
    all=root.VoidConsumables?.shelfGoods?.()||all;
    const MC=api.MACHINES[i],stock=api.machineStock(all,i),sheet=stockArt(all),P=(dx,y,dz)=>[x+dx,y,z+dz],tag='vendm-',body=S.paint,trim=low?dark:S.steel,acc=MC.accent;
-   const liner=pm('vend-liner','#171b21',.7,.2,.45),ledW=glowC('vend-led','#eaf2ff',1.25),ledA=glowC('vend-led-'+i,acc,1.1),pane=pg('vend-pane','#bfe2ff',.07,.12),flapM=pg('vend-flap','#10151c',.6,.1);
+   const cap=mat('dr-vending-cap','#536271',{metal:.51,rough:.34});
+   const liner=mat('vend-liner','#171b21',{rough:.7,metal:.2}),ledW=glowC('vend-led','#eaf2ff',1.25),ledA=glowC('vend-led-'+i,acc,1.1),pane=pg('vend-pane','#bfe2ff',.07,.12),flapM=pg('vend-flap','#10151c',.6,.1);
    // body
-   box(tag+'kick',[.9,.1,1.5],P(0,.05,0),black);for(const dz of [-.7,.7])for(const dx of [-.4,.4])cyl(tag+'foot',.035,.05,P(dx,.025,dz),chrome,true,8);
-   tbox(tag+'back',[.06,2.1,1.6],P(-.47,1.15,0),body);tbox(tag+'side',[1,2.1,.05],P(0,1.15,-.775),body);tbox(tag+'side',[1,2.1,.05],P(0,1.15,.775),body);tbox(tag+'top',[1,.06,1.6],P(0,2.17,0),body);tbox(tag+'floor',[1,.06,1.6],P(0,.13,0),body);
-   tbox(tag+'column',[.05,1.44,.4],P(.475,1.31,.575),body);tbox(tag+'column-side',[.9,1.44,.03],P(.02,1.31,.375),dark);
-   tbox(tag+'header',[.05,.22,1.6],P(.475,2.03,0),dark);box(tag+'header-lamp',[.02,.02,1.5],P(.5,1.91,0),ledA);
+   if(!fitted){
+    box(tag+'kick',[.9,.1,1.5],P(0,.05,0),black);for(const dz of [-.7,.7])for(const dx of [-.4,.4])cyl(tag+'foot',.035,.05,P(dx,.025,dz),chrome,true,8);
+    tbox(tag+'back',[.06,2.1,1.6],P(-.47,1.15,0),body);tbox(tag+'side',[1,2.1,.05],P(0,1.15,-.775),body);tbox(tag+'side',[1,2.1,.05],P(0,1.15,.775),body);tbox(tag+'top',[1,.06,1.6],P(0,2.17,0),body);tbox(tag+'floor',[1,.06,1.6],P(0,.13,0),body);
+    tbox(tag+'column',[.05,1.44,.4],P(.475,1.31,.575),body);tbox(tag+'column-side',[.9,1.44,.03],P(.02,1.31,.375),dark);
+    tbox(tag+'header',[.05,.22,1.6],P(.475,2.03,0),dark);
+   }
+   box(tag+'header-lamp',[.02,.02,1.5],P(.5,1.91,0),ledA);
    // lower front with the delivery hatch
-   tbox(tag+'apron',[.05,.09,1.6],P(.475,.205,0),body);tbox(tag+'apron',[.05,.12,1.6],P(.475,.53,0),body);tbox(tag+'apron',[.05,.22,.2],P(.475,.36,-.7),body);tbox(tag+'apron',[.05,.22,.56],P(.475,.36,.52),body);
-   box(tag+'hatch-back',[.02,.24,.86],P(.16,.36,-.18),black);box(tag+'hatch-tray',[.32,.02,.86],P(.32,.255,-.18),trim);box(tag+'hatch-light',[.02,.012,.8],P(.44,.462,-.18),glowC('vend-hatch','#9fb6d0',.55));
-   {const f=box(tag+'hatch-flap',[.012,.215,.82],P(.455,.365,-.18),flapM,true);f.rotation.z=.16;box(tag+'hatch-rim',[.03,.02,.9],P(.49,.48,-.18),trim);box(tag+'hatch-rim',[.03,.02,.9],P(.49,.245,-.18),trim);}
+   if(!fitted){
+    tbox(tag+'apron',[.05,.09,1.6],P(.475,.205,0),body);tbox(tag+'apron',[.05,.12,1.6],P(.475,.53,0),body);tbox(tag+'apron',[.05,.22,.2],P(.475,.36,-.7),body);tbox(tag+'apron',[.05,.22,.56],P(.475,.36,.52),body);
+    box(tag+'hatch-back',[.02,.24,.86],P(.16,.36,-.18),black);box(tag+'hatch-tray',[.32,.02,.86],P(.32,.255,-.18),trim);
+   }
+   box(tag+'hatch-light',[.02,.012,.8],P(.44,.462,-.18),glowC('vend-hatch','#9fb6d0',.55));
+   {const f=box(tag+'hatch-flap',[.012,.215,.82],P(.455,.365,-.18),flapM,true);f.rotation.z=.16;
+    if(!fitted){
+    box(tag+'hatch-rim',[.03,.02,.9],P(.49,.48,-.18),trim);box(tag+'hatch-rim',[.03,.02,.9],P(.49,.245,-.18),trim);
+   }
+   }
    // the product bay: lit liner, glass, frame
-   box(tag+'bay-back',[.02,1.34,1.1],P(-.43,1.25,-.18),liner);box(tag+'bay-side',[.86,1.34,.015],P(0,1.25,-.745),liner);box(tag+'bay-side',[.86,1.34,.015],P(0,1.25,.36),liner);box(tag+'bay-roof',[.86,.02,1.1],P(0,1.915,-.18),liner);
+   if(!fitted){
+    box(tag+'bay-back',[.02,1.34,1.1],P(-.43,1.25,-.18),liner);box(tag+'bay-side',[.86,1.34,.015],P(0,1.25,-.745),liner);box(tag+'bay-side',[.86,1.34,.015],P(0,1.25,.36),liner);box(tag+'bay-roof',[.86,.02,1.1],P(0,1.915,-.18),liner);
+   }
    box(tag+'bay-lamp',[.03,.025,1.02],P(.4,1.895,-.18),ledW);
-   box(tag+'pane',[.012,1.32,1.1],P(.47,1.25,-.18),pane,true);for(const dz of [-.745,.385])box(tag+'frame',[.04,1.36,.035],P(.485,1.25,dz),trim);for(const y of [.6,1.92])box(tag+'frame',[.04,.035,1.16],P(.485,y,-.18),trim);
+   box(tag+'pane',[.012,1.32,1.1],P(.47,1.25,-.18),pane,true);
+   if(!fitted){
+    for(const dz of [-.745,.385])box(tag+'frame',[.04,1.36,.035],P(.485,1.25,dz),trim);for(const y of [.6,1.92])box(tag+'frame',[.04,.035,1.16],P(.485,y,-.18),trim);
+   }
    // shelves, dividers, price strips, goods
    const rowsN=4,colsN=5,deep=2,strip=texture('dr-vend-price-'+i,512,128,(g,W,H)=>{g.fillStyle='#0b0d12';g.fillRect(0,0,W,H);g.textAlign='center';g.textBaseline='middle';g.font='700 16px Consolas,Menlo,monospace';
     for(let r=0;r<rowsN;r++)for(let c=0;c<colsN;c++){const d=stock[(r*colsN+c)%Math.max(1,stock.length)];g.fillStyle='#1a1f28';g.fillRect(c*W/colsN+6,r*H/rowsN+4,W/colsN-12,H/rowsN-8);g.fillStyle='#ffb84a';g.fillText('ABCD'[r]+(c+1)+' '+(d?d.price.toFixed(2):''),(c+.5)*W/colsN,(r+.5)*H/rowsN+1);}}),stripM=litMat('vend-price-'+i,strip);
    for(let r=0;r<rowsN;r++){const sy=.64+(rowsN-1-r)*.315;   // r 0 is the top shelf
-    box(tag+'shelf',[.8,.014,1.06],P(-.02,sy,-.18),trim);box(tag+'shelf-lip',[.02,.05,1.06],P(.39,sy+.012,-.18),dark);
+    if(!fitted){
+     box(tag+'shelf',[.8,.014,1.06],P(-.02,sy,-.18),trim);box(tag+'shelf-lip',[.02,.05,1.06],P(.39,sy+.012,-.18),dark);
+    }
     {const p=B.MeshBuilder.CreatePlane(tag+'price',{width:1.04,height:.042},scene);const uv=p.getVerticesData('uv');for(let k=1;k<uv.length;k+=2)uv[k]=1-(r+1-uv[k])/rowsN;p.setVerticesData('uv',uv);M(p,stripM,P(.402,sy+.012,-.18),true,[0,-PI/2,0]);}
     if(r<rowsN-1)box(tag+'shelf-lamp',[.016,.012,1.0],P(.36,sy-.014,-.18),r===2?ledA:ledW);
-    for(let c=0;c<=colsN;c++)box(tag+'divider',[.74,.06,.004],P(-.03,sy+.037,-.7+c*.208),trim);
+    if(!fitted)for(let c=0;c<=colsN;c++)box(tag+'divider',[.74,.06,.004],P(-.03,sy+.037,-.7+c*.208),trim);
     for(let c=0;c<colsN;c++){const d=stock[(r*colsN+c)%Math.max(1,stock.length)];if(!d)continue;const at=sheet&&stockCell.get(d.name);if(!at)continue;const dz=-.596+c*.208,k=d.kind,y0=sy+.007;
-     for(let n=0;n<deep;n++){const dx=.27-n*.27,rt=low||n?8:10;
-      if(k==='tub'||k==='jar'){box(tag+'foot',[.13,.03,.15],P(dx,y0+.015,dz),black);if(!n)box(tag+'button',[.006,.014,.03],P(dx+.066,y0+.015,dz+.04),ledA);
-       add(cell(B.MeshBuilder.CreateCylinder(tag+'tub',{diameterBottom:.094,diameterTop:k==='jar'?.094:.124,height:.14,tessellation:rt},scene),at[0],at[1],sheet.cols,sheet.rows),sheet.mat,P(dx,y0+.1,dz));cyl(tag+'lid',k==='jar'?.05:.065,.014,P(dx,y0+.176,dz),white,true,rt);}
-      else if(WRAP.test(k)){const r0=k==='can'?.033:k==='stubby'?.037:k==='vape'?.014:.03,h=k==='can'?.118:k==='stubby'?.09:k==='vape'?.13:.135;
-       add(cell(B.MeshBuilder.CreateCylinder(tag+'can',{diameter:r0*2,height:h,tessellation:rt-2},scene),at[0],at[1],sheet.cols,sheet.rows),sheet.mat,P(dx,y0+h/2,dz));
-       if(k==='can')cyl(tag+'can-top',r0*.9,.006,P(dx,y0+h+.002,dz),chrome,true,6);else if(k!=='vape'){cone(tag+'neck',r0,.012,.03,P(dx,y0+h+.015,dz),white,6);cyl(tag+'cap',.014,.03,P(dx,y0+h+.044,dz),ledA,true,5);}}
-      else{const w=k==='pouch'?.13:k==='bento'||k==='medkit'||k==='parcel'?.15:.12,h=k==='pouch'?.18:k==='bento'||k==='tin'?.1:.16;box(tag+'pack',[.035,h,w],P(dx-.02,y0+h/2,dz),black);
-       M(cell(B.MeshBuilder.CreatePlane(tag+'pack-face',{width:w,height:h},scene),at[0],at[1],sheet.cols,sheet.rows),sheet.mat,P(dx,y0+h/2,dz),true,[0,-PI/2,0]);}}}}
+     for(let n=0;n<deep;n++){
+      const dx=.27-n*.27,rt=low||n?8:12,jar=k==='tub'||k==='jar';
+      const pack=packageMesh(k,!n&&!low);
+      const base=y0+(fitted?.007:0);
+      add(cell(pack,at[0],at[1],sheet.cols,sheet.rows),sheet.mat,P(dx,base+(jar?.03:0),dz));
+      if(jar){
+       box(tag+'foot',[.13,.03,.15],P(dx,base+.015,dz),dark);
+       const radius=k==='jar'?.05:.065;
+       cyl(tag+'lid',radius,.016,P(dx,base+.177,dz),cap,true,rt);
+       if(!low&&!n){
+        cyl(tag+'collar',radius+.0015,.003,P(dx,base+.171,dz),chrome,true,rt);
+        cone(tag+'lip',radius,radius-.004,.004,P(dx,base+.187,dz),cap,rt);
+        cyl(tag+'lid-insert',radius-.01,.0015,P(dx,base+.19,dz),dark,true,rt);
+       }
+      }else if(k==='can'){
+       cyl(tag+'can-top',.03,.005,P(dx,base+.12,dz),chrome,true,rt);
+       if(!low&&!n)cyl(tag+'tab',.009,.002,P(dx+.008,base+.123,dz),dark,true,6);
+      }else if(WRAP.test(k)&&k!=='vape'){
+       const h=k==='stubby'?.09:.135;
+       cone(tag+'neck',k==='stubby'?.034:.028,.012,.03,P(dx,base+h+.015,dz),white,rt);
+       cyl(tag+'cap',.014,.025,P(dx,base+h+.042,dz),cap,true,rt);
+      }
+     }
+    }
+   }
    // the payment panel
    const fx=.502;
    {const t=dispM?null:texture('dr-vend-display',128,48,(g,W,H)=>{g.fillStyle='#04140c';g.fillRect(0,0,W,H);g.fillStyle='#6cff9e';g.font='700 17px Consolas,Menlo,monospace';g.textAlign='center';g.textBaseline='middle';g.fillText('ENTER CODE',W/2,H/2+1);});box(tag+'display-bezel',[.02,.11,.3],P(fx,1.8,.575),black);
@@ -180,8 +297,11 @@
    box(tag+'coin-plate',[.014,.1,.07],P(fx,1.12,.5),trim);box(tag+'coin-slot',[.006,.05,.008],P(fx+.008,1.13,.5),black);box(tag+'note',[.04,.05,.17],P(fx+.005,1.11,.63),black);box(tag+'note-lamp',[.006,.008,.13],P(fx+.027,1.11,.63),glowC('vend-note','#4f9bff',.9));
    box(tag+'return',[.03,.1,.12],P(fx,.92,.575),black);box(tag+'return-cup',[.03,.03,.1],P(fx+.02,.885,.575),trim);cyl(tag+'lock',.014,.02,P(fx+.005,2.0-.32,.71),chrome,true,8).rotation.z=PI/2;
    // the top and the supply
-   tbox(tag+'vent',[.6,.12,1.0],P(-.1,2.26,0),dark);for(let n=0;n<5;n++)box(tag+'vent-slat',[.02,.02,.9],P(.21,2.215+n*.022,0),trim);cyl(tag+'conduit',.03,1.75,P(-.34,3.19,.5),trim,true,8);box(tag+'junction',[.16,.2,.2],P(-.38,2.5,.5),dark);
-   if(!low){for(let n=0;n<4;n++)box(tag+'louvre',[.5,.012,.012],P(-.1,.3+n*.05,-.803),trim);lightPool(acc,2.2,2,[x+1.25,.04,z],.3);lightPool('#dbe8ff',1.8,1.6,[x+1.1,.041,z-.18],.22);}}
+   if(!fitted){
+    tbox(tag+'vent',[.6,.12,1.0],P(-.1,2.26,0),dark);for(let n=0;n<5;n++)box(tag+'vent-slat',[.02,.02,.9],P(.21,2.215+n*.022,0),trim);
+   }
+   cyl(tag+'conduit',.03,1.75,P(-.34,3.19,.5),trim,true,8);box(tag+'junction',[.16,.2,.2],P(-.38,2.5,.5),dark);
+   if(!low){if(!fitted)for(let n=0;n<4;n++)box(tag+'louvre',[.5,.012,.012],P(-.1,.3+n*.05,-.803),trim);lightPool(acc,2.2,2,[x+1.25,.04,z],.3);lightPool('#dbe8ff',1.8,1.6,[x+1.1,.041,z-.18],.22);}}
 
   /* The alcove the machines stand in: lined walls, a dado rail, a caged lamp and conduit overhead (Medium and above), and a kick strip of worn hazard paint on the floor in front. */
   function alcove(){
@@ -226,9 +346,28 @@
     draw(t.getContext(),st);t.update();shown=key;wait=moving?.08:.1;});}
 
   // ================================================== OXYGEN BAR ==================================================
-  function bar(){
+  function bar(fitted=false,booths=new Set()){
+   // These finishes have dedicated pendant and shelf lights. Keep the
+   // other rooms' shared materials and the kit originals untouched.
+   const solid=(key,hex,rough,metal)=>mat('lounge-'+key,hex,{rough,metal});
+   const S={};
+   for(const [key,map,color,rough,metal] of [
+    ['plate','metal','#313338',.61,.54],['gun','gunmetal','#2a3038',.55,.6],
+    ['steel','steel','#68717a',.39,.8],['concrete','concrete','#454348',.91,0]
+   ]){
+    if(low)S[key]=solid(key,color,rough,metal);
+    else{
+     const m=kitMat('kit_'+map).clone('ncz-lounge-'+key);
+     m.emissiveColor=B.Color3.Black();m.emissiveTexture=null;
+     K.owned.push(m);S[key]=m;
+    }
+   }
+   const dark=solid('dark','#242831',.55,.61),black=solid('black','#13141a',.77,.15),
+    rubber=solid('rubber','#17171c',.88,0),chrome=solid('chrome','#a8adb5',.31,.87),
+    brass=solid('brass','#b59051',.39,.74),leather=solid('leather','#582528',.54,.04),
+    white=solid('white','#cccfd3',.51,.08);
    const C=api.BAR.counter,top=C.top,warm=glowC('bar-warm','#ffb45e',1),pink=glowC('bar-pink','#ff3fb4',1.15),teal=glowC('bar-teal','#3fe0d8',1),T=low?8:12;
-   const glassM=pg('bar-glass','#8fb0b8',.2,.1),tintM=[['amber','#c9761c'],['clear','#9fb4b8'],['green','#2f7a4a'],['teal','#2fb6c4'],['red','#a8243e'],['amber2','#8a4a12']].map(([n,h])=>pg('bottle-'+n,h,1,.5,.16));
+   const glassM=pg('bar-glass','#8fb0b8',.2,0);
    // ---- the room: lined walls, ceiling services (Medium and above; Low keeps its plain walls)
    if(!low){tbox('bar-liner',[.05,4,13.6],[16.775,2.05,35],S.concrete,3);tbox('bar-liner',[13.6,4,.05],[10,2.05,28.225],S.gun,2.4);tbox('bar-liner',[13.6,4,.05],[10,2.05,41.775],S.plate,2.4);tbox('bar-liner',[.05,4,2.3],[3.225,2.05,29.35],S.gun,2.4);tbox('bar-liner',[.05,4,6.3],[3.225,2.05,38.65],S.gun,2.4);
     for(const z of [30.2,33,37,40])tbox('bar-pilaster',[.12,4,.26],[16.7,2.05,z],S.plate,1.2);for(const x of [5.2,8.4,11.6,14.8])tbox('bar-pilaster',[.26,4,.12],[x,2.05,28.3],S.plate,1.2);
@@ -238,10 +377,13 @@
    {rod('bar-duct',.27,13.2,[10,3.62,33.4],S.steel,'x',low?10:16);for(let x=4.2;x<16.5;x+=1.55)rod('bar-duct-ring',.285,.06,[x,3.62,33.4],dark,'x',low?10:16);for(const x of [5.6,10,14.4]){box('bar-duct-strap',[.04,.34,.04],[x,3.9,33.4],dark);box('bar-duct-vent',[.5,.05,.3],[x+.9,3.34,33.4],dark);}
     rod('bar-pipe',.05,13.2,[10,3.78,36.6],brass,'x',8);rod('bar-pipe',.035,13.2,[10,3.82,36.85],S.steel,'x',8);for(const x of [4.6,8.2,11.8,15.4])box('bar-pipe-clamp',[.05,.2,.4],[x,3.86,36.72],dark);}
    // ---- the counter: riveted plate front, straps, a worn steel top with an overhang, a brass foot rail, a pink line tucked under the lip
-   box('bar-kick',[8.9,.1,.98],[10,.05,38.52],black);tbox('bar-counter-body',[8.96,.98,1.0],[10,.59,38.5],S.plate,1.5);tbox('bar-counter-top',[9.24,.06,1.26],[10,top-.03,38.47],S.steel,2.2);
-   for(let x=5.62;x<14.5;x+=1.094)box('bar-counter-strap',[.07,.96,.025],[x,.59,37.99],dark);box('bar-counter-rail',[8.96,.05,.03],[10,1.03,37.985],dark);box('bar-counter-rail',[8.96,.05,.03],[10,.16,37.985],dark);
-   if(!low)for(let x=5.62;x<14.5;x+=1.094)for(const y of [.25,.6,.95])for(const dx of [-.022,.022])cyl('bar-rivet',.008,.012,[x+dx,y,37.974],chrome,true,6).rotation.x=PI/2;
-   box('bar-counter-pink',[9.1,.02,.03],[10,1.035,37.885],pink);rod('bar-foot-rail',.026,8.8,[10,.24,37.8],brass,'x',8);for(let x=5.9;x<14.5;x+=1.64){box('bar-foot-bracket',[.035,.035,.2],[x,.24,37.9],brass);}
+   if(!fitted){
+    box('bar-kick',[8.9,.1,.98],[10,.05,38.52],black);tbox('bar-counter-body',[8.96,.98,1.0],[10,.59,38.5],S.plate,1.5);tbox('bar-counter-top',[9.24,.06,1.26],[10,top-.03,38.47],S.steel,2.2);
+    for(let x=5.62;x<14.5;x+=1.094)box('bar-counter-strap',[.07,.96,.025],[x,.59,37.99],dark);box('bar-counter-rail',[8.96,.05,.03],[10,1.03,37.985],dark);box('bar-counter-rail',[8.96,.05,.03],[10,.16,37.985],dark);
+    if(!low)for(let x=5.62;x<14.5;x+=1.094)for(const y of [.25,.6,.95])for(const dx of [-.022,.022])cyl('bar-rivet',.008,.012,[x+dx,y,37.974],chrome,true,6).rotation.x=PI/2;
+    rod('bar-foot-rail',.026,8.8,[10,.24,37.8],brass,'x',8);for(let x=5.9;x<14.5;x+=1.64){box('bar-foot-bracket',[.035,.035,.2],[x,.24,37.9],brass);}
+   }
+   box('bar-counter-pink',[9.1,.02,.03],[10,1.035,37.885],pink);
    for(const x of [7.2,10.3,12.9])box('bar-mat',[1.1,.012,.26],[x,top+.006,38.86],rubber);box('bar-drip',[8.9,.02,.05],[10,top+.01,39.02],dark);
    // ---- stools: a floor plate, a column, a foot ring, a leather seat in a chrome band
    const stoolBuilt=x=>{cyl('bar-stool-base',.21,.03,[x,.035,37.2],chrome,true,T);cone('bar-stool-skirt',.1,.04,.1,[x,.1,37.2],chrome,T);cyl('bar-stool-post',.034,.6,[x,.44,37.2],chrome,true,8);torus('bar-stool-ring',.34,.022,[x,.3,37.2],chrome);
@@ -249,7 +391,7 @@
     cyl('bar-stool-band',.215,.05,[x,.755,37.2],chrome,true,T);cyl('bar-stool-seat',.205,.07,[x,.8,37.2],leather,true,T);cone('bar-stool-crown',.205,.15,.03,[x,.85,37.2],leather,T);};
    api.BAR.seats.forEach((x,i)=>prop('bar-stool',{x,y:0,z:37.2,yaw:i*1.3},()=>stoolBuilt(x)));
    // ---- oxygen at every seat: a small regulator post with a gauge, a coiled hose and a clear mask on its hook
-   const mask=pm('o2-mask','#9fd8e0',.3,.1,.35),hose=pm('o2-hose','#b9d4dc',.5,.1,.3);mask.alpha=.62;mask.transparencyMode=2;
+   const mask=solid('o2-mask','#9fd8e0',.3,.1),hose=solid('o2-hose','#b9d4dc',.5,.1);mask.alpha=.62;mask.transparencyMode=2;
    const gaugeT=texture('dr-o2-gauge',64,64,(g,W,H)=>{g.fillStyle='#0a0c10';g.fillRect(0,0,W,H);g.fillStyle='#e8eef2';g.beginPath();g.arc(32,32,28,0,7);g.fill();g.strokeStyle='#20252c';g.lineWidth=2;for(let a=-2.2;a<=.6;a+=.35){g.beginPath();g.moveTo(32+Math.cos(a)*20,32+Math.sin(a)*20);g.lineTo(32+Math.cos(a)*26,32+Math.sin(a)*26);g.stroke();}g.strokeStyle='#2bbfa8';g.lineWidth=4;g.beginPath();g.arc(32,32,23,-2.2,-.9);g.stroke();g.strokeStyle='#c8242e';g.lineWidth=3;g.beginPath();g.moveTo(32,32);g.lineTo(46,18);g.stroke();g.fillStyle='#20252c';g.font='700 13px Arial';g.textAlign='center';g.fillText('O₂',32,50);}),gaugeM=litMat('o2-gauge',gaugeT);
    const stationBuilt=(x,y,z,face=0)=>{cyl('o2-station-base',.06,.02,[x,y+.01,z],chrome,true,10);cyl('o2-station-post',.018,.3,[x,y+.17,z],brass,true,8);cyl('o2-station-reg',.034,.06,[x,y+.3,z],chrome,true,10);rod('o2-station-knob',.02,.05,[x+.05,y+.3,z],dark,'x',8);
     const gz=face?1:-1;rod('o2-station-gauge',.04,.02,[x,y+.22,z+gz*.03],chrome,'z',10);M(B.MeshBuilder.CreatePlane('o2-station-dial',{width:.066,height:.066},scene),gaugeM,[x,y+.22,z+gz*.042],true,[0,face?PI:0,0]);
@@ -259,7 +401,7 @@
    const station=(x,y,z,face=0)=>prop('o2-station',{x,y,z,yaw:face?PI:0},()=>stationBuilt(x,y,z,face));
    for(const x of api.BAR.seats)station(x+.34,top,38.3);
    // ---- on the counter: tumblers, coasters, lanterns with a small flame, a shaker and jiggers near the bartender, a stack of menus-size cards left blank
-   {const rnd=lcg(41),amberM=tintM[0];for(const [x,z] of [[6.2,38.2],[7.9,38.35],[8.7,38.15],[10.9,38.25],[12.4,38.3],[13.6,38.15],[9.5,38.8],[11.9,38.85]]){cyl('bar-coaster',.05,.006,[x,top+.003,z],black,true,10);cyl('bar-tumbler',.036,.085,[x,top+.049,z],glassM,true,low?8:10);if(rnd()>.35)cyl('bar-drink',.031,.03,[x,top+.022,z],amberM,true,8);}
+   {const rnd=lcg(41),amberM=solid('amber','#c9761c',.24,.06);for(const [x,z] of [[6.2,38.2],[7.9,38.35],[8.7,38.15],[10.9,38.25],[12.4,38.3],[13.6,38.15],[9.5,38.8],[11.9,38.85]]){cyl('bar-coaster',.05,.006,[x,top+.003,z],black,true,10);cyl('bar-tumbler',.036,.085,[x,top+.049,z],glassM,true,low?8:10);if(rnd()>.35)cyl('bar-drink',.031,.03,[x,top+.022,z],amberM,true,8);}
     for(const x of [7.3,12.9]){cyl('bar-lantern-base',.05,.02,[x,top+.01,38.62],brass,true,8);cyl('bar-lantern-glass',.042,.1,[x,top+.07,38.62],glowC('bar-flame','#ffb05a',.85),true,8);cyl('bar-lantern-cap',.05,.02,[x,top+.13,38.62],brass,true,8);for(const a of [0,1.57,3.14,4.71])cyl('bar-lantern-bar',.004,.1,[x+Math.cos(a)*.046,top+.07,38.62+Math.sin(a)*.046],brass,true,4);if(!low)lightPool('#ffa040',.9,.7,[x,top+.004,38.6],.5);}
     cone('bar-shaker',.035,.042,.15,[10.65,top+.075,38.82],chrome,10);cone('bar-shaker-cap',.042,.02,.05,[10.65,top+.175,38.82],chrome,10);for(const x of [10.82,10.93]){cone('bar-jigger',.012,.026,.045,[x,top+.07,38.86],chrome,8);cone('bar-jigger',.022,.012,.04,[x,top+.02,38.86],chrome,8);}
     box('bar-cards',[.1,.03,.15],[8.9,top+.015,38.75],black);}
@@ -269,14 +411,50 @@
    for(let x=bx0+.82;x<bx1-.2;x+=.82){box('bar-back-seam',[.012,.78,.012],[x,.47,41.236],black);box('bar-back-handle',[.02,.16,.02],[x-.07,.62,41.225],chrome);}
    const shelfY=[1.45,1.96,2.47];for(const y of shelfY){tbox('bar-shelf',[bw,.035,.32],[bxc,y,41.6],S.steel,2);box('bar-shelf-light',[bw-.1,.012,.022],[bxc,y-.024,41.46],warm);}
    for(let x=bx0;x<=bx1+.01;x+=bw/4)tbox('bar-upright',[.05,1.95,.34],[x,1.9,41.6],dark,1.5);
-   {const rnd=lcg(2026),labelT=texture('dr-bottle-labels',256,64,(g,W,H)=>{const cs=['#e8e2d0','#1b1b20','#b5262e','#d9c27a','#2a4f7a','#e8e2d0','#101014','#d8d8dc'];for(let n=0;n<8;n++){const x=n*32;g.fillStyle=cs[n];g.fillRect(x,0,32,H);g.fillStyle=n%2?'rgba(255,255,255,.75)':'rgba(10,10,14,.8)';g.fillRect(x+5,10,22,3);g.fillRect(x+5,H-13,22,3);g.beginPath();if(n%3===0)g.arc(x+16,32,8,0,7);else if(n%3===1){g.moveTo(x+16,20);g.lineTo(x+25,32);g.lineTo(x+16,44);g.lineTo(x+7,32);}else g.rect(x+8,24,16,16);g.fill();}}),labelM=pm('bottle-label','#ffffff',.8,0,0);if(!labelM.albedoTexture){labelM.albedoTexture=labelT;labelM.emissiveTexture=labelT;labelM.emissiveColor=new B.Color3(.5,.45,.4);}
-    const bottle=(x,y,z,n)=>{const m=tintM[n%tintM.length],s=n%4,t=6;
-     if(s===0){cyl('bar-bottle',.037,.19,[x,y+.095,z],m,true,t);cone('bar-bottle',.037,.013,.05,[x,y+.215,z],m,t);cyl('bar-bottle',.013,.06,[x,y+.27,z],m,true,5);}
-     else if(s===1){box('bar-bottle',[.085,.15,.085],[x,y+.075,z],m).rotation.y=(rnd()-.5)*.5;cyl('bar-bottle',.016,.06,[x,y+.18,z],m,true,5);}
-     else if(s===2){cyl('bar-bottle',.05,.11,[x,y+.055,z],m,true,t);cone('bar-bottle',.05,.014,.04,[x,y+.13,z],m,t);cyl('bar-bottle',.014,.11,[x,y+.205,z],m,true,5);}
-     else{cyl('bar-bottle',.03,.25,[x,y+.125,z],m,true,t);cone('bar-bottle',.03,.012,.03,[x,y+.265,z],m,t);cyl('bar-bottle',.012,.04,[x,y+.3,z],m,true,5);}
-     const topY=y+[.3,.21,.26,.32][s];cyl('bar-bottle-cap',.016,.022,[x,topY+.008,z],n%3?black:brass,true,5);
-     if(!low){const lw=[.05,.07,.06,.042][s],lh=[.08,.07,.05,.1][s],p=B.MeshBuilder.CreatePlane('bar-bottle-label',{width:lw,height:lh},scene),uv=p.getVerticesData('uv'),c=Math.floor(rnd()*8);for(let k=0;k<uv.length;k+=2)uv[k]=(c+uv[k])/8;p.setVerticesData('uv',uv);M(p,labelM,[x,y+[.1,.08,.06,.13][s],z-[.039,.045,.052,.032][s]],true);}};
+   {const rnd=lcg(2026),glass=solid('bottles','#ffffff',.24,.06);
+    // One print sheet, including neck foil, shoulder glass and paper. The
+    // rings share a seam on the back, so the paper follows the bottle.
+    const colors=['#7c3d15','#80a2a9','#23583a','#124f5d','#922632','#bc6b21','#593a2b','#344138'];
+    const labels=['#f2dcc5','#213034','#b43834','#ddb95f','#24526d','#d4d6b7','#282733','#ded1cc'];
+    glass.albedoTexture=texture('dr-backbar',512,512,g=>{
+     for(let r=0;r<4;r++)for(let c=0;c<8;c++){
+      const k=(c+3*r)%8;
+      g.save();g.translate(64*c,128*r);
+      g.fillStyle=colors[c];g.fillRect(0,0,64,128);
+      g.fillStyle=labels[k];g.fillRect(0,20,64,6);g.fillRect(12,66,40,48);
+      g.fillStyle=k===1||k===4||k===6?'#e4d8ac':'#301f23';
+      g.fillRect(15,70,34,2);g.fillRect(15,108,34,2);
+      g.beginPath();
+      if(k%3===0)g.arc(32,88,10,0,2*PI);
+      else if(k%3===1){g.moveTo(32,74);g.lineTo(44,88);g.lineTo(32,100);g.lineTo(20,88);}
+      else for(let a=-1;a<=1;a++)g.rect(30+a*7,78+Math.abs(a)*5,4,18-Math.abs(a)*5);
+      g.fill();g.fillRect(22,102,20,2);
+      g.restore();
+     }
+    });
+    const bottle=(x,y,z,n)=>{
+     const style=n%4,[radius,h,shoulder]=[[.037,.30,.62],[.044,.21,.65],[.05,.26,.43],[.03,.32,.77]][style];
+     const yaw=style===1?(rnd()-.5)*.5:0;
+     const profile=low?[[0,1],[shoulder,1],[shoulder+.13,.36],[1,.36]]:
+      [[0,.86],[.035,1],[shoulder,1],[shoulder+.045,.91],[shoulder+.11,.44],[shoulder+.14,.34],[.96,.34],[1,.42]];
+     const sides=low?6:10,stride=sides+1,positions=[],indices=[],uvs=[],normals=[];
+     const c=n%8,r=low?style:Math.floor(rnd()*4);
+     for(const [row,[t,scale]] of profile.entries())for(let j=0;j<=sides;j++){
+      const a=2*PI*(j/sides-.5);
+      const facet=style===1&&scale>.8?1/Math.max(.78,Math.abs(Math.sin(a)),Math.abs(Math.cos(a))):1;
+      positions.push(Math.sin(a+yaw)*radius*scale*facet,t*h,-Math.cos(a+yaw)*radius*scale*facet);
+      uvs.push((c+.02+.96*j/sides)/8,1-(r+.98-.96*t)/4);
+      if(row&&j<sides){
+       const u=(row-1)*stride+j;
+       indices.push(u,u+1,u+stride,u+stride,u+1,u+stride+1);
+      }
+     }
+     B.VertexData.ComputeNormals(positions,indices,normals);
+     const mesh=new B.Mesh('bar-bottle',scene),v=new B.VertexData();
+     Object.assign(v,{positions,indices,uvs,normals});v.applyToMesh(mesh);
+     add(mesh,glass,[x,y,z]);
+     cyl('bar-bottle-cap',radius*.44,.022,[x,y+h+.008,z],n%3?black:brass,true,low?5:8);
+    };
     let n=0;for(const y of shelfY)for(let x=bx0+.14;x<bx1-.1;x+=low?.3:.2+rnd()*.05){if(Math.abs(((x-bx0)%(bw/4))-(bw/4))<.07||((x-bx0)%(bw/4))<.07)continue;bottle(x,y+.018,41.6+(rnd()-.5)*.06,n+=1+Math.floor(rnd()*3));if(!low&&rnd()>.62)bottle(x+.02,y+.018,41.72,n+2);}
     // glassware on the cabinet top, stem glasses hanging under the first shelf, a tap tower
     for(let x=bx0+.3;x<bx0+3.2;x+=.11)for(const z of low?[41.42]:[41.38,41.5])cyl('bar-glass',.034,.09,[x,.985,z],glassM,true,6);
@@ -291,7 +469,7 @@
    const tankBuilt=(x,z)=>{cyl('bar-o2-base',.24,.3,[x,.15,z],S.steel,true,T);cyl('bar-o2-base-ring',.255,.04,[x,.3,z],chrome,true,T);box('bar-o2-control',[.2,.14,.03],[x,.16,z-.238],black);box('bar-o2-lamp',[.03,.02,.006],[x-.05,.19,z-.255],glowC('vend-ok','#6cff9e',1));box('bar-o2-lamp',[.08,.012,.006],[x+.03,.15,z-.255],teal);
     cyl('bar-o2-fluid',.17,1.36,[x,1,z],bubbleM,true,T);cyl('bar-o2-glass',.2,1.36,[x,1,z],tubeM,true,T);for(const y of [.6,1.4])torus('bar-o2-hoop',.41,.02,[x,y,z],chrome);for(const a of [.6,2.5,3.8,5.6])cyl('bar-o2-stay',.01,1.36,[x+Math.cos(a)*.21,1,z+Math.sin(a)*.21],chrome,true,5);
     M(B.MeshBuilder.CreatePlane('bar-o2-mark',{width:.24,height:.18},scene),o2M,[x,1.12,z-.206],true);
-    cyl('bar-o2-cap',.24,.16,[x,1.76,z],S.steel,true,T);dome('bar-o2-dome',.42,[x,1.84,z],S.steel,.5);cyl('bar-o2-stem',.035,.2,[x,2.1,z],brass,true,8);torus('bar-o2-wheel',.2,.02,[x,2.2,z],pm('valve-red','#8c1c1c',.5,.4,.3));rod('bar-o2-spoke',.008,.19,[x,2.2,z],chrome,'x',5);rod('bar-o2-spoke',.008,.19,[x,2.2,z],chrome,'z',5);};
+    cyl('bar-o2-cap',.24,.16,[x,1.76,z],S.steel,true,T);dome('bar-o2-dome',.42,[x,1.84,z],S.steel,.5);cyl('bar-o2-stem',.035,.2,[x,2.1,z],brass,true,8);torus('bar-o2-wheel',.2,.02,[x,2.2,z],solid('valve-red','#8c1c1c',.5,.4));rod('bar-o2-spoke',.008,.19,[x,2.2,z],chrome,'x',5);rod('bar-o2-spoke',.008,.19,[x,2.2,z],chrome,'z',5);};
    /* Medium and above: the modelled tank (a glass cylinder of lit fluid in a steel frame with a valve wheel) stands on a steel plinth, as the tanks in the owner's picture stand on the back counter;
       a sleeve of rising bubbles moves over its glass. The pipe up to the manifold is the same. */
    const sleeveT=low?null:texture('dr-o2-sleeve',64,256,(g,W,H)=>{g.clearRect(0,0,W,H);const rnd=lcg(11);for(let n=0;n<46;n++){const x=rnd()*W,y=rnd()*H,r=.8+rnd()*2.2;g.fillStyle='rgba(225,255,255,'+(.3+rnd()*.5)+')';g.beginPath();g.arc(x,y,r,0,7);g.fill();if(y<r){g.beginPath();g.arc(x,y+H,r,0,7);g.fill();}}}),sleeveM=low?null:litMat('o2-sleeve',sleeveT,true);
@@ -307,7 +485,7 @@
     if(!low){lightPool('#3fe0d8',1.9,1.9,[x,.046,z-.45],.5);}}
    if(plinthParts.length){plinth=B.Mesh.MergeMeshes(plinthParts,true,true,undefined,false,true);if(plinth){plinth.name='bar-o2-plinths';plinth.parent=K.target;plinth.isPickable=false;propNodes.push(plinth);if(plinth.material?.subMaterials)K.owned.push(plinth.material);}}
    if(!low){wallGlow('#3fe0d8',2.8,2.8,[4.1,1.2,41.74],PI,.3);wallGlow('#3fe0d8',2.8,2.8,[15.85,1.2,41.74],PI,.3);}
-   {const tankM=pm('o2-cylinder','#27504a',.45,.6,.26),band=white,can=(x,z,h=.5,r=.06)=>{cyl('bar-o2-can',r,h,[x,h/2,z],tankM,true,low?8:10);dome('bar-o2-can-top',r*2,[x,h,z],band,.5,low?5:6);cyl('bar-o2-can-neck',.016,.05,[x,h+r+.02,z],brass,true,6);rod('bar-o2-can-valve',.012,.07,[x,h+r+.04,z],chrome,'x',6);cyl('bar-o2-can-band',r+.002,.04,[x,h*.72,z],band,true,low?8:10);};
+   {const tankM=solid('o2-cylinder','#27504a',.45,.6),band=white,can=(x,z,h=.5,r=.06)=>{cyl('bar-o2-can',r,h,[x,h/2,z],tankM,true,low?8:10);dome('bar-o2-can-top',r*2,[x,h,z],band,.5,low?5:6);cyl('bar-o2-can-neck',.016,.05,[x,h+r+.02,z],brass,true,6);rod('bar-o2-can-valve',.012,.07,[x,h+r+.04,z],chrome,'x',6);cyl('bar-o2-can-band',r+.002,.04,[x,h*.72,z],band,true,low?8:10);};
     // a floor rack of spare cylinders at each end of the back bar, and a row of small ones on the cabinet top under the mask rail
     for(const [x0,z0] of [[5.35,41.5],[14.95,41.5]]){box('bar-o2-rack',[.6,.04,.44],[x0+.21,.02,z0-.08],dark);for(const y of [.22,.42]){box('bar-o2-rack-rail',[.6,.02,.02],[x0+.21,y,z0-.29],chrome);}for(const dx of [-.07,.5])box('bar-o2-rack-post',[.02,.46,.02],[x0+dx,.23,z0-.29],chrome);for(let i=0;i<4;i++)for(let j=0;j<2;j++)can(x0+i*.14,z0-.2+j*.15,.5+((i+j)%2)*.06);}}
    // the mask rail (on the wall between the left tanks and the shelves): a pipe on brackets with masks hanging by their hoses
@@ -323,15 +501,18 @@
    screen('bar-oxygen-menu',6.9,'OXYGEN MENU',[['O₂ PURITY BLEND','12'],['HYPER FOCUS','16'],['RECOVERY','14'],['CALM','12'],['SLEEP PREP','15']],'#58e8ff');screen('bar-drink-menu',13.1,'DRINK MENU',[['VANTOR STOUT','9'],['RECLAIMED-WATER GIN','14'],['SYNTH COLA','4'],['KAIJU FUEL','6'],['HOUSE TEA','3']],'#ff8ad0');
    box('bar-menu-frame',[.05,1.32,2.32],[16.745,2.4,35],dark);
    // ---- lamps: enamel dome pendants over the counter (pink, as before), two caged work lamps over the back bar (warm)
-   for(const x of [6.6,10,13.4]){cyl('bar-pendant-cord',.008,.84,[x,3.6,37.6],black,true,5);cone('bar-pendant-shade',.3,.07,.2,[x,3.1,37.6],dark,T);cyl('bar-pendant-rim',.305,.02,[x,3.0,37.6],chrome,true,T);cyl('bar-pendant-light',.24,.02,[x,3.02,37.6],pink,true,T);if(!low){lightShaft('#ff3fb4',x,37.6,3.0,1.5,false);lightPool('#ff3fb4',2.6,2.6,[x,.046,37.4],.4);}}
+   for(const x of [6.6,10,13.4]){cyl('bar-pendant-cord',.008,.84,[x,3.6,37.6],black,true,5);cone('bar-pendant-shade',.3,.07,.2,[x,3.1,37.6],dark,T);cyl('bar-pendant-rim',.305,.02,[x,3.0,37.6],chrome,true,T);cyl('bar-pendant-light',.24,.02,[x,3.02,37.6],pink,true,T);if(!low){lightShaft('#ff3fb4',x,37.6,3.0,1.5,false,x===10?.22:.5);lightPool('#ff3fb4',2.6,2.6,[x,.046,37.4],.4);}}
    for(const x of [8.3,11.7]){cyl('bar-work-cord',.008,.7,[x,3.6,40.7],black,true,5);cone('bar-work-shade',.2,.06,.14,[x,3.2,40.7],brass,T);cyl('bar-work-bulb',.06,.1,[x,3.1,40.7],glowC('bar-bulb','#ffc98a',1.2),true,8);for(const a of [0,1.05,2.09,3.14,4.19,5.24])cyl('bar-work-cage',.004,.16,[x+Math.cos(a)*.08,3.08,40.7+Math.sin(a)*.08],brass,true,4);torus('bar-work-cage-ring',.16,.008,[x,3.0,40.7],brass);
-    if(!low){lightShaft('#ffb45e',x,40.7,3.0,1.6,false,.8);lightPool('#ffb45e',3,2,[x,.046,40.3],.34);wallGlow('#ffb45e',3.4,2.6,[x,2,41.74],PI,.3);}}
+    if(!low){lightShaft('#ffb45e',x,40.7,3.0,1.6,false,.36);lightPool('#ffb45e',3,2,[x,.046,40.3],.34);wallGlow('#ffb45e',3.4,2.6,[x,2,41.74],PI,.3);}}
    if(!low)lightPool('#ff3fb4',9,1.4,[10,.045,37.1],.3);
    tbox('bar-floor-mat',[8.2,.02,1.5],[10,.03,40.2],rubber,1);
    // ---- the lounge: two leather booths with steel tables, a lantern and an oxygen post on each, a pink dome lamp over each table
-   for(const z of [29.5,32.5]){tbox('booth-base',[3.5,.36,.92],[14.5,.18,z],S.plate,1.4);box('booth-seat',[3.4,.12,.84],[14.5,.42,z+.02],leather);box('booth-back',[3.4,.72,.14],[14.5,.86,z-.4],leather);box('booth-back-cap',[3.5,.05,.18],[14.5,1.25,z-.4],dark);
-    if(!low)for(let x=12.95;x<16.2;x+=.425)box('booth-tuft',[.012,.66,.02],[x,.86,z-.325],black);
-    tbox('booth-table',[2.6,.05,.86],[14.5,.775,z+1],S.steel,1.6);box('booth-table-edge',[2.62,.03,.88],[14.5,.74,z+1],dark);for(const dx of [-.8,.8]){cyl('booth-table-leg',.04,.72,[14.5+dx,.37,z+1],chrome,true,8);cyl('booth-table-foot',.2,.025,[14.5+dx,.0325,z+1],chrome,true,T);}
+   for(const z of [29.5,32.5]){
+    if(!booths.has(z)){
+     tbox('booth-base',[3.5,.36,.92],[14.5,.18,z],S.plate,1.4);box('booth-seat',[3.4,.12,.84],[14.5,.42,z+.02],leather);box('booth-back',[3.4,.72,.14],[14.5,.86,z-.4],leather);box('booth-back-cap',[3.5,.05,.18],[14.5,1.25,z-.4],dark);
+     if(!low)for(let x=12.95;x<16.2;x+=.425)box('booth-tuft',[.012,.66,.02],[x,.86,z-.325],black);
+     tbox('booth-table',[2.6,.05,.86],[14.5,.775,z+1],S.steel,1.6);box('booth-table-edge',[2.62,.03,.88],[14.5,.74,z+1],dark);for(const dx of [-.8,.8]){cyl('booth-table-leg',.04,.72,[14.5+dx,.37,z+1],chrome,true,8);cyl('booth-table-foot',.2,.025,[14.5+dx,.0325,z+1],chrome,true,T);}
+    }
     station(15.2,.8,z+1.1,1);cyl('bar-lantern-base',.05,.02,[14.2,.81,z+1],brass,true,8);cyl('bar-lantern-glass',.042,.1,[14.2,.87,z+1],glowC('bar-flame','#ffb05a',.85),true,8);cyl('bar-lantern-cap',.05,.02,[14.2,.93,z+1],brass,true,8);
     cyl('bar-tumbler',.036,.085,[13.7,.845,z+.9],glassM,true,low?8:10);cyl('bar-coaster',.05,.006,[13.7,.803,z+.9],black,true,10);
     cyl('bar-pendant-cord',.008,1.2,[14.5,3.4,z+1],black,true,5);cone('bar-pendant-shade',.3,.07,.2,[14.5,2.7,z+1],dark,T);cyl('bar-pendant-rim',.305,.02,[14.5,2.6,z+1],chrome,true,T);cyl('bar-pendant-light',.24,.02,[14.5,2.62,z+1],pink,true,T);if(!low){lightPool('#ff3fb4',3,2.4,[14.5,.046,z+1],.32);lightPool('#ff7ac8',1.6,.7,[14.5,.81,z+1],.4);}}
@@ -398,13 +579,13 @@
   // ================================================== VR PLAY AREA ==================================================
   /* The two booths and the viewing strip keep their size, glass, players and terminal. This gives each booth steel framing with clamps, a dotted play floor with a thin
      boundary, a wall grid with a headset and controllers on hooks, a floor unit with cables, tracking cameras on arms, and a real lamp housing; and the strip a headset rack. */
-  function vr(booths){
+  function vr(booths,rack=false){
    const frame=low?dark:S.steel,T=low?8:12;
-   const dotT=texture('dr-vr-floor',256,256,(g,W,H)=>{g.fillStyle='#20242c';g.fillRect(0,0,W,H);const rnd=lcg(9);for(let n=0;n<26;n++){const x=rnd()*W,y=rnd()*H,r=20+rnd()*60,gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,'rgba(8,9,12,.6)');gr.addColorStop(1,'rgba(8,9,12,0)');g.fillStyle=gr;g.fillRect(x-r,y-r,r*2,r*2);}g.strokeStyle='rgba(0,0,0,.6)';g.lineWidth=2;g.strokeRect(1,1,W-2,H-2);g.fillStyle='rgba(170,190,210,.8)';for(let y=32;y<H;y+=64)for(let x=32;x<W;x+=64){g.beginPath();g.arc(x,y,2.2,0,7);g.fill();}}),padM=pm('vr-pad-dots','#ffffff',.42,.3,0);
-   if(!padM.albedoTexture){dotT.uScale=7.4;dotT.vScale=6.4;padM.albedoTexture=dotT;padM.emissiveTexture=dotT;padM.emissiveColor=new B.Color3(.45,.45,.5);}
-   const visor=pm('vr-visor','#b4b9c0',.35,.1,.3),foam=pm('vr-foam','#08090b',.9,0,.4),gridM=pm('vr-grid','#2a2e35',.4,.8,.4);
+   const dotT=texture('dr-vr-floor',256,256,(g,W,H)=>{g.fillStyle='#20242c';g.fillRect(0,0,W,H);const rnd=lcg(9);for(let n=0;n<26;n++){const x=rnd()*W,y=rnd()*H,r=20+rnd()*60,gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,'rgba(8,9,12,.6)');gr.addColorStop(1,'rgba(8,9,12,0)');g.fillStyle=gr;g.fillRect(x-r,y-r,r*2,r*2);}g.strokeStyle='rgba(0,0,0,.6)';g.lineWidth=2;g.strokeRect(1,1,W-2,H-2);g.fillStyle='rgba(170,190,210,.8)';for(let y=32;y<H;y+=64)for(let x=32;x<W;x+=64){g.beginPath();g.arc(x,y,2.2,0,7);g.fill();}}),padM=pm('vr-pad-dots','#ffffff',.79,0,0);
+   if(!padM.albedoTexture){dotT.uScale=7.4;dotT.vScale=6.4;padM.albedoTexture=dotT;}
+   const visor=pm('vr-visor','#b4b9c0',.35,.1,0),foam=pm('vr-foam','#08090b',.9,0,0),gridM=pm('vr-grid','#2a2e35',.4,.8,0);
    // A headset hung by its strap, visor outward: `face` is the axis it looks along ('x' off the west wall, 'z' off the north wall).
-   const gloss=pm('vr-gloss','#06070a',.12,.5,.3),headsetBuilt=(x,y,z,face,glow)=>{const at=(d,h,l)=>face==='x'?[x+d,y+h,z+l]:[x+l,y+h,z+d],sz=(a,b,c)=>face==='x'?[a,b,c]:[c,b,a];
+   const gloss=pm('vr-gloss','#06070a',.12,.5,0),headsetBuilt=(x,y,z,face,glow)=>{const at=(d,h,l)=>face==='x'?[x+d,y+h,z+l]:[x+l,y+h,z+d],sz=(a,b,c)=>face==='x'?[a,b,c]:[c,b,a];
     box('vr-hmd',sz(.1,.105,.2),at(0,0,0),visor);box('vr-hmd-front',sz(.014,.09,.18),at(.055,0,0),gloss);box('vr-hmd-lens',sz(.006,.016,.13),at(.064,.012,0),glow);box('vr-hmd-face',sz(.03,.09,.17),at(-.062,0,0),foam);
     for(const l of [-.098,.098])box('vr-hmd-strap',sz(.15,.03,.012),at(-.14,.012,l),foam);box('vr-hmd-pad',sz(.03,.08,.13),at(-.215,.012,0),foam);box('vr-hmd-top',sz(.2,.012,.03),at(-.11,.06,0),foam);for(const l of [-.07,.07])box('vr-hmd-cam',sz(.006,.016,.016),at(.064,-.03,l),visor);};
    const headset=(x,y,z,face,glow)=>prop('vr-headset',{x:face==='x'?x-.06:x,y:y-.07,z:face==='x'?z:z-.06,yaw:face==='x'?PI/2:0},()=>headsetBuilt(x,y,z,face,glow));
@@ -435,14 +616,14 @@
    for(const z of [30,36,42])tbox('vr-beam',[13.4,.18,.16],[-10,3.96,z],dark,1.5);tbox('vr-tray',[.5,.05,13.4],[-10.6,3.78,36],dark,1);for(const dz of [-.22,.22])box('vr-tray-edge',[.02,.1,13.4],[-10.6+dz,3.8,36],frame);
    rod('vr-conduit',.03,13.4,[-6.4,3.84,36],frame,'z',6);rod('vr-conduit',.02,13.4,[-6.2,3.88,36],dark,'z',6);for(const z of [30.5,36,41.5])box('vr-tray-hanger',[.56,.03,.03],[-10.6,3.74,z],frame);
    // the viewing strip: a worn painted line in place of the glowing one, and a rack of spare headsets by the north wall
-   {const t=texture('dr-vr-line',64,256,(g,W,H)=>{g.clearRect(0,0,W,H);const rnd=lcg(3);for(let y=0;y<H;y+=32){g.fillStyle='rgba(214,176,48,.82)';g.beginPath();g.moveTo(0,y+20);g.lineTo(W,y);g.lineTo(W,y+12);g.lineTo(0,y+32);g.fill();}g.globalCompositeOperation='destination-out';for(let n=0;n<260;n++){g.fillStyle='rgba(0,0,0,'+(.3+rnd()*.6)+')';g.fillRect(rnd()*W,rnd()*H,2+rnd()*9,1+rnd()*4);}g.globalCompositeOperation='source-over';});t.hasAlpha=true;t.vScale=14;const m=litMat('vr-line',t,true);m.emissiveTexture.level=.5;
+   {const t=texture('dr-vr-line',64,256,(g,W,H)=>{g.clearRect(0,0,W,H);const rnd=lcg(3);for(let y=0;y<H;y+=32){g.fillStyle='rgba(214,176,48,.82)';g.beginPath();g.moveTo(0,y+20);g.lineTo(W,y);g.lineTo(W,y+12);g.lineTo(0,y+32);g.fill();}g.globalCompositeOperation='destination-out';for(let n=0;n<260;n++){g.fillStyle='rgba(0,0,0,'+(.3+rnd()*.6)+')';g.fillRect(rnd()*W,rnd()*H,2+rnd()*9,1+rnd()*4);}g.globalCompositeOperation='source-over';});t.hasAlpha=true;t.vScale=14;const m=texMat('dr-vr-line',t,{alpha:true});
     const g=B.MeshBuilder.CreateGround('vr-floor-line',{width:.12,height:13.6},scene);add(g,m,[-7.9,.041,36],false);}
-   {const x0=-6.9,z=28.5;tbox('vr-rack-board',[2.2,1.5,.04],[x0+1.1,1.75,z-.04],S.plate,1.2);for(const dx of [.04,2.16])box('vr-rack-post',[.05,2.5,.06],[x0+dx,1.25,z],dark);tbox('vr-rack-shelf',[2.2,.03,.32],[x0+1.1,1.0,z+.14],frame,1);
-    for(let k=0;k<3;k++){const x=x0+.42+k*.68,g=k%2?booths[1]?.color||booths[0].color:booths[0].color;box('vr-rack-hook',[.02,.02,.16],[x,2.2,z+.07],chrome);
+   {const x0=-6.9,z=28.5;if(!rack){tbox('vr-rack-board',[2.2,1.5,.04],[x0+1.1,1.75,z-.04],S.plate,1.2);for(const dx of [.04,2.16])box('vr-rack-post',[.05,2.5,.06],[x0+dx,1.25,z],dark);tbox('vr-rack-shelf',[2.2,.03,.32],[x0+1.1,1.0,z+.14],frame,1);}
+    for(let k=0;k<3;k++){const x=x0+.42+k*.68,g=k%2?booths[1]?.color||booths[0].color:booths[0].color;if(!rack)box('vr-rack-hook',[.02,.02,.16],[x,2.2,z+.07],chrome);
      headset(x,2.12,z+.3,'z',g);
-     for(const dx of [-.12,.12]){box('vr-rack-hook',[.02,.02,.1],[x+dx,1.62,z+.04],chrome);cyl('vr-ctl-grip',.016,.11,[x+dx,1.55,z+.09],visor,true,6);torus('vr-ctl-ring',.085,.012,[x+dx,1.625,z+.1],visor,[PI/2,0,0]);}
-     box('vr-rack-dock',[.3,.04,.2],[x,1.035,z+.14],black);box('vr-rack-dock-lamp',[.1,.008,.006],[x,1.04,z+.243],glowC('vend-ok','#6cff9e',1));}
-    box('vr-rack-lamp',[2.0,.02,.03],[x0+1.1,2.52,z+.06],glowC('case-led','#dcebff',1.1));if(!low){wallGlow('#cfe2ff',2.6,1.8,[x0+1.1,1.9,z-.015],0,.2);}}
+     for(const dx of [-.12,.12]){if(!rack){box('vr-rack-hook',[.02,.02,.1],[x+dx,1.62,z+.04],chrome);cyl('vr-ctl-grip',.016,.11,[x+dx,1.55,z+.09],visor,true,6);}torus('vr-ctl-ring',.085,.012,[x+dx,1.625,z+.1],visor,[PI/2,0,0]);}
+     if(!rack)box('vr-rack-dock',[.3,.04,.2],[x,1.035,z+.14],black);box('vr-rack-dock-lamp',[.1,.008,.006],[x,1.04,z+(rack ? .249 : .243)],glowC('vend-ok','#6cff9e',1));}
+    box('vr-rack-lamp',[2.0,.02,.03],[x0+1.1,rack ? 2.456 : 2.52,z+(rack ? .174 : .06)],glowC('case-led','#dcebff',1.1));if(!low&&!rack){wallGlow('#cfe2ff',2.6,1.8,[x0+1.1,1.9,z-.015],0,.2);}}
   }
   return {machine,alcove,campaign,bar,store,vr,every(fn){ticks.push(fn);},tick(dt){for(const t of ticks)t(dt);}};
  }

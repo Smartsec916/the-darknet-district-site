@@ -1267,25 +1267,21 @@ def shop_counter(p):
     for k in range(8):
         p.box((k + .05, .05, .16), (k + .95, .08, .92), 'kit_metal', bevel=.01)
         p.box((k + .12, .04, .5), (k + .88, .05, .54), 'kit_metal', bevel=0)
-    p.box((0, 0, 1.0), (W, D, 1.07), 'kit_goods', bevel=.012, region='goods_0')
-    p.box((0, 0, .97), (W, .02, 1.0), 'kit_metal', bevel=0)
-    x = .5
-    for i in range(3):                                                                         # magazines and slates laid out
-        _slope(p.box((x, .25, 1.07), (x + .42, .8, 1.085), 'kit_goods', bevel=0, region='goods_%d' % (4 + i * 3)), 0, 0)
-        x += .55
-    for i in range(7):                                                                         # a row of cased tools
-        p.box((2.6 + i * .3, .3 - .01 * (i % 2), 1.07), (2.82 + i * .3, .78, 1.13), 'kit_canvas', bevel=.01)
-        p.box((2.64 + i * .3, .36, 1.13), (2.78 + i * .3, .5, 1.14), 'kit_goods', bevel=0, region='goods_%d' % (i % 16))
-    p.box((5.0, .3, 1.07), (5.5, .7, 1.25), 'kit_goods', bevel=.01, region='goods_11')         # a crate of small parts
-    for i in range(4):
-        p.box((5.04 + i * .115, .34, 1.25), (5.13 + i * .115, .66, 1.3), 'kit_goods', bevel=0, region='goods_%d' % (i * 2 + 1))
-    p.box((6.2, .35, 1.07), (6.8, .8, 1.12), 'kit_metal', bevel=.01)                             # the till
-    _slope(p.box((6.22, .2, 1.3), (6.78, .26, 1.7), 'kit_metal', bevel=.01), 0, 0)
-    p.box((6.26, .192, 1.34), (6.74, .2, 1.66), 'kit_emissive', bevel=0, node='screen_0', region='sign_cyan')
-    p.cyl((6.5, .3, 1.12), (6.5, .26, 1.4), .025, seg=5)
-    p.box((7.0, .3, 1.07), (7.2, .5, 1.1), 'kit_metal', bevel=.006)                              # card reader
-    p.box((7.03, .33, 1.1), (7.09, .39, 1.104), 'kit_emissive', bevel=0, region='neon_amber')
-    p.snap.update({'top': 1.07})
+    # Steel worktop replaces demountable stock. Match district-rooms.COUNTER.top.
+    p.box((0, 0, 1.0), (W, D, 1.1), 'kit_metal', bevel=.012)
+    # Low customer display clears Iris's face at the interaction point.
+    # Keep the adjacent tray and card reader clear of the register.
+    p.box((6.17, .465, 1.099), (6.77, .79, 1.135), 'kit_metal', bevel=.007)
+    # Tapered plinth seats under the entire sloped bezel.
+    supports = p.box((6.19, .475, 1.13), (6.75, .71, 1.15), 'kit_metal', bevel=.003)
+    for v in {v for f in supports for v in f.verts}:
+        if v.co.z > 1.14:
+            v.co.z += .55 * (v.co.y - .465)
+    _slope(p.box((6.18, .465, 1.146), (6.76, .72, 1.186), 'kit_metal', bevel=.008), .55, .465)
+    _slope(p.box((6.24, .49, 1.187), (6.70, .69, 1.19), 'kit_emissive', bevel=0, node='screen_0', region='sign_cyan'), .55, .465)
+    for i in range(3):
+        _slope(p.box((6.715, .505+i*.06, 1.187), (6.74, .539+i*.06, 1.197), 'kit_metal', bevel=.002), .55, .465)
+    p.snap.update({'top': 1.1})
 
 
 def shop_bookshelf(p):

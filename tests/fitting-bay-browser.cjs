@@ -67,6 +67,14 @@ const server=http.createServer((req,res)=>{
  });
  const fallback=process.env.BLOCK_AISLE==='1';
  if(fallback)await page.route('**/aisle.glb*',r=>r.abort());
+ if(process.env.BLOCK_DISPENSER==='1')await page.route('**/dispenser.glb*',r=>r.abort());
+ if(process.env.BLOCK_OUTER==='1')await page.route('**/vending-neon.vrpak*',r=>r.abort());
+ if(process.env.BLOCK_STUDIO==='1')await page.route(/\/(cradle|concourse)\.glb/,r=>r.abort());
+ if(process.env.BLOCK_CABINET==='1')await page.route('**/cabinet.glb*',r=>r.abort());
+ if(process.env.BLOCK_LOUNGE==='1')await page.route(/\/(?:oxygen|booth)\.glb(?:\?.*)?$/,r=>r.abort());
+ if(process.env.BLOCK_TERMINAL==='1')await page.route('**/service-terminal.glb*',r=>r.abort());
+ const bareCounter=process.env.BLOCK_COUNTER==='1';
+ if(bareCounter)await page.route('**/district_shop_counter_8m.glb*',r=>r.abort());
  const metrics={label,quality,height,shots:[],errors};
  const t0=Date.now();
  async function shot(name,n=150){
@@ -86,6 +94,14 @@ const server=http.createServer((req,res)=>{
    console.log(name,m.fps.toFixed(1),m.calls.toFixed(1),m.render,m.camera);
    await page.screenshot({path:path.join(out,label+'-'+name+'.png')});
  }
+ // Opt-in failure injection never travels with the game.
+ const recovery=process.env.RECOVERY==='1',requests=[];
+ if(recovery)await page.route(/\/void-runner\/(menu|character-creator)\.js(?:\?.*)?$/,route=>{
+   const url=new URL(route.request().url());
+   requests.push(url.pathname+url.search);
+   if(!url.searchParams.has('tdd-retry'))return route.fulfill({status:503,contentType:'text/plain',body:'Temporary outage'});
+   return route.continue();
+ });
  page.setDefaultTimeout(100000);
  await page.goto(base+'/void-runner.html',{waitUntil:'domcontentloaded'});
  await page.waitForFunction(()=>window.VoidStartup?.started);
@@ -98,6 +114,22 @@ const server=http.createServer((req,res)=>{
  const ready=()=>page.waitForFunction(()=>!document.querySelector('[data-cc=confirm]').disabled&&VoidAssets.pending===0);
  await ready();metrics.entry=Date.now()-t0;
  assert.equal(await page.evaluate(()=>VoidCharacterCreator.stored()),null);
+ if(recovery){
+  assert.deepEqual(requests.sort(),['character-creator','menu'].flatMap(n=>['/void-runner/'+n+'.js','/void-runner/'+n+'.js?tdd-retry=1']));
+  assert.deepEqual(await page.evaluate(()=>[VoidStartup.starts,VoidDeviceGate.failed]),[1,[]]);
+  const selection=()=>page.locator('[data-cc=look][aria-pressed=true]').getAttribute('data-v');
+  const look=await selection();
+  await page.evaluate(()=>{
+   const original=draw;
+   draw=function(){draw=original;throw Error('Injected preview failure')};
+  });
+  await page.waitForSelector('[data-cc=retry]',{timeout:5000});
+  assert.deepEqual(await page.evaluate(()=>[mode,!!walker,VoidCharacterCreator.framePaused,document.querySelector('[data-cc=confirm]').disabled]),['character-creator',true,true,true]);
+  await page.screenshot({path:path.join(out,label+'-recovery.png')});
+  await page.click('[data-cc=retry]');await ready();
+  assert.equal(await selection(),look);
+  assert.deepEqual(await page.evaluate(()=>[mode,VoidCharacterCreator.framePaused,VoidCharacterCreator.stored()]),['character-creator',false,null]);
+ }
  const before=await page.evaluate(()=>[state.credits,state.location,JSON.stringify(state.inventory)]);
  const click=async(k,v)=>{console.log(k,v);await page.locator('[data-cc="'+k+'"]'+(v?'[data-v="'+v+'"]':'')).click();await ready()};
  await shot('first',+process.env.FRAMES||150);
@@ -172,7 +204,7 @@ const server=http.createServer((req,res)=>{
    const s=VoidBabylon.scene,meshes=s.meshes.filter(m=>m.name.startsWith('district:aisle-')&&m.getTotalVertices());
    return [meshes.length,meshes.some(m=>m.isPickable),s.lights.filter(l=>l.name.startsWith('ncz-service-')&&l.includedOnlyMeshes.length===1).length];
   });
-  assert.deepEqual(fixtures,fallback?[0,false,0]:[3,false,quality==='low'?0:3]);
+  assert.deepEqual(fixtures,fallback?[0,false,0]:[7,false,quality==='low'?0:3]);
   async function at(name,lx,lz,yaw,pitch=0,n=80){
     await page.evaluate(([x,z,yaw,pitch])=>{
       [walker.x,walker.z]=VoidNeoChinatown.toWorld(x,z);Object.assign(walker,{yaw,pitch})
@@ -193,6 +225,180 @@ const server=http.createServer((req,res)=>{
   await page.keyboard.press('e');await shot('down');
   assert.ok(await page.evaluate(()=>{const [x,z]=VoidNeoChinatown.toWorld(12.6,74.4);return Math.hypot(walker.x-x,walker.z-z)<.1}));
   await at('hall',0,74.3,0);
+  if(process.env.TERMINALS==='1'){
+   const expected=await page.evaluate(()=>walkingLocation.kiosks.filter(k=>k.kit==='scanner_kiosk_1m').length);
+   const check=await page.evaluate(()=>{
+    const s=VoidBabylon.scene,mesh=s.meshes.filter(m=>m.name.startsWith('district:service-terminal-')&&m.getTotalVertices());
+    const trim=s.meshes.find(m=>m.name==='district:aisle-wardrobe-case'&&m.getTotalVertices())?.material;
+    const lights=s.lights.filter(l=>l.name.startsWith('ncz-terminal-'));
+    return {count:mesh.length,lamps:lights.length,shared:mesh.every(m=>!m.isPickable&&trim&&m.material===trim),
+     scoped:lights.every(l=>l.includedOnlyMeshes.length>0&&l.includedOnlyMeshes.every(m=>mesh.includes(m))),
+     controls:s.meshes.filter(m=>m.material?.name==='ncz-vendor-display'&&m.isEnabled()).length};
+   });
+   assert.equal(check.count,fallback||process.env.BLOCK_TERMINAL==='1'?0:expected);
+   const expectedLamps=await page.evaluate(()=>new Set(walkingLocation.kiosks.filter(k=>k.kit==='scanner_kiosk_1m').map(k=>k.x<10)).size);
+   assert.equal(check.lamps,quality==='low'||!check.count?0:expectedLamps);
+   assert.ok(check.shared&&check.scoped);
+   assert.equal(check.controls,1);
+   const placements=await page.evaluate(()=>walkingLocation.kiosks);
+   for(const k of placements){
+    await at(k.id,k.x,k.z+1.55,0,.38,120);
+    const selected=await page.evaluate(()=>VoidExplorer.select(walker,walkingLocation,i=>!i.when||VoidStory.matches(state,i.when))?.id);
+    assert.equal(selected,k.id);
+    await page.keyboard.press('KeyE');
+    await page.waitForSelector('dialog[aria-label="Vendor catalog"][open]',{timeout:5000});
+    await page.getByRole('dialog',{name:'Vendor catalog'}).getByRole('button',{name:'Close',exact:true}).click({timeout:15000});
+    await page.waitForSelector('dialog[aria-label="Vendor catalog"][open]',{state:'hidden',timeout:5000});
+   }
+   await at('kiosk-return',0,74.3,0);
+  }
+  if(process.env.VENDING==='1'){
+   await at('vend-bank',-3.3,49.5,Math.PI/2,.14,200);
+   if(process.env.BLOCK_OUTER==='1')await page.waitForFunction(()=>VoidBabylon.scene.meshes.filter(m=>m.name.startsWith('district-stock-')).length===3);
+   const stats=await page.evaluate(()=>{
+    const s=VoidBabylon.scene;
+    const products=s.meshes.filter(m=>m.name.startsWith('district-stock-'));
+    const cases=s.meshes.filter(m=>m.name.startsWith('district:dispenser-')&&m.getTotalVertices());
+    const lights=s.lights.filter(l=>l.name.startsWith('ncz-case-'));
+    const shared=s.meshes.find(m=>m.name==='district:aisle-wardrobe-case'&&m.getTotalVertices())?.material;
+    return {shells:cases.length,groups:products.length,lights:lights.length,shared:cases.every(m=>shared&&m.material===shared&&!m.isPickable),
+     paper:products.every(m=>!m.isPickable&&!m.material.emissiveTexture&&m.material.emissiveColor.asArray().every(c=>c===0)&&m.material.albedoTexture&&m.getTotalVertices()>800),
+     slots:products.map(m=>m.lightSources.findIndex(l=>l.name.startsWith('ncz-case-'))),
+     scope:lights.every(l=>l.includedOnlyMeshes.every(m=>products.includes(m)||cases.includes(m)||m.material?.name==='ncz-dr-vending-cap'))};
+   });
+   console.log('shelf metrics',JSON.stringify(stats));
+   assert.equal(stats.shells,fallback||process.env.BLOCK_DISPENSER==='1'?0:stats.groups);
+   assert.ok(stats.shared&&stats.paper&&stats.scope&&stats.groups>0&&stats.lights===stats.groups);
+   assert.ok(stats.slots.every(n=>n>=0&&n<4));
+   for(const [name,x,z] of [['drinks',-4.72,47.6],['dispensary',-5.43,49.5],['neurohackers',-4.72,51.4]]){
+    await at('vend-'+name,x,z,Math.PI/2,name==='dispensary'?.29:.1);
+    const selected=await page.evaluate(()=>VoidExplorer.select(walker,walkingLocation,i=>!i.when||VoidStory.matches(state,i.when))?.id);
+    assert.equal(selected,'vend-'+name);
+    await page.keyboard.press('KeyE');
+    const dialog=page.getByRole('dialog',{name:'Vendor catalog'});
+    await dialog.waitFor({timeout:6500});
+    await dialog.getByRole('button',{name:'Close',exact:true}).click({timeout:15000});
+    await dialog.waitFor({state:'hidden',timeout:4000});
+   }
+   await at('vend-return',0,74.3,0);
+  }
+  if(process.env.LOUNGE==='1'){
+   await at('bar-approach',3.1,33.8,-2.04,.08);
+   await at('bar-seats',7.2,35.9,-.66,.25);
+   await at('bar-nyx',10,36.6,Math.PI,.06,180);
+   await page.waitForFunction(()=>VoidBabylon.scene.animationGroups.some(a=>a.name.startsWith('crowd:npc-nyx-')&&a.isPlaying),null,{timeout:20000});
+   const bar=await page.evaluate(()=>{
+    const s=VoidBabylon.scene,meshes=s.meshes.filter(m=>m.getTotalVertices()&&m.isEnabled());
+    const hardware=key=>meshes.filter(m=>m.name.startsWith('district:'+key+'-')&&!m.isPickable).length;
+    const actor=meshes.filter(m=>m.name.startsWith('crowd:npc-nyx-'));
+    const active=actor.map(m=>m.lightSources.slice(0,m.material.maxSimultaneousLights).filter(l=>l.name.startsWith('ncz-lounge-')).length);
+    const emission=s.materials.filter(m=>m.name.startsWith('ncz-lounge-')&&m.emissiveColor).filter(m=>m.emissiveTexture||m.emissiveColor.asArray().some(c=>c!==0));
+    return {counter:hardware('oxygen'),seats:hardware('booth'),active,emission:emission.map(m=>m.name)};
+   });
+   assert.equal(bar.counter,fallback||process.env.BLOCK_LOUNGE==='1'?0:1);
+   assert.equal(bar.seats,fallback||process.env.BLOCK_LOUNGE==='1'?0:2);
+   assert.deepEqual(bar.emission,[]);
+   assert.ok(bar.active.length&&bar.active.every(n=>n===(quality==='low'?1:3)));
+   assert.equal(await page.evaluate(()=>VoidExplorer.select(walker,walkingLocation,i=>!i.when||VoidStory.matches(state,i.when))?.id),'district-bar');
+   await page.keyboard.press('KeyE');
+   await page.waitForFunction(()=>speech?.lines[speech.index]?.who==='Bartender'&&VoidBabylon.scene.animationGroups.some(a=>a.name==='crowd:npc-nyx-talk'&&a.isPlaying),null,{timeout:6000});
+   await shot('bar-dialogue',20);
+   await page.waitForFunction(()=>!speech&&mode==='walking'&&VoidBabylon.scene.animationGroups.some(a=>a.name==='crowd:npc-nyx-idle'&&a.isPlaying),null,{timeout:24000});
+   await at('bar-return',0,74.3,0);
+  }
+  if(process.env.STUDIO==='1'){
+   const blocked=fallback||process.env.BLOCK_STUDIO==='1';
+   await at('vr-rack',-5.8,30.4,0,.08);
+   await at('vr-floor',-3.1,35.9,Math.PI/2,.05);
+   await at('vr-view',-5.91,36,Math.PI/2,.2);
+   const result=await page.evaluate(()=>{
+    const s=VoidBabylon.scene,meshes=s.meshes.filter(m=>m.isEnabled()&&m.getTotalVertices());
+    const count=prefix=>meshes.filter(m=>m.name.startsWith(prefix)).length;
+    const p=s.materials.find(m=>m.name==='ncz-dr-vr-pad-dots');
+    const scr=s.textures.find(t=>t.name==='ncz-vr-terminal-screen');
+    const selected=VoidExplorer.select(walker,walkingLocation,i=>!i.when||VoidStory.matches(state,i.when));
+    return [selected?.id,count('district:cradle-'),count('district:concourse-'),count('kiosk-screen'),
+     s.lights.filter(l=>l.name.startsWith('ncz-studio-')&&l.includedOnlyMeshes.length).length,
+     !!p?.albedoTexture&&!p.emissiveTexture&&p.emissiveColor.asArray().every(c=>c===0),
+     scr?.getSize().width,VoidVR.listed().filter(e=>e.status==='ready').map(e=>e.id)];
+   });
+   console.log('VR fittings',result);
+   assert.deepEqual(result.slice(0,7),['district-vr',blocked?0:1,blocked?0:1,1,blocked?2:4,true,512]);
+   await page.keyboard.press('KeyE');
+   await page.locator('#vr-menu').waitFor({state:'visible'});
+   const choices=await page.locator('#vr-menu [data-vr^="pick:"]').evaluateAll(nodes=>nodes.map(n=>n.dataset.vr.slice(5)));
+   assert.ok(choices.length>0);
+   assert.deepEqual(choices,result[7]);
+   await page.locator('#vr-menu [data-vr=close]').click();
+   await page.waitForFunction(()=>mode==='walking');
+   await at('vr-north',-7.7,32.3,Math.PI/2,.1);
+   await at('vr-south',-7.7,39.1,Math.PI/2,.1);
+   await at('vr-return',0,74.3,0);
+  }
+  if(process.env.CABINETS==='1'){
+   const {GAMES}=require('../void-runner/district-arcade.js');
+   const cabinets=await page.evaluate(()=>VoidNeoChinatown.arcade);
+   await at('arcade-door',-4.55,61.9,Math.PI/2,.12);
+   const counts=await page.evaluate(()=>{
+    const scene=VoidBabylon.scene,all=scene.meshes.filter(m=>m.isEnabled());
+    const shells=all.filter(m=>m.name.startsWith('district:cabinet-')&&m.getTotalVertices());
+    return [shells.length,all.filter(m=>m.name==='arcade-cab-screen').length,
+     scene.textures.filter(t=>t.name.startsWith('ncz-arcade-screen-')).length,
+     shells.every(m=>!m.isPickable&&m.lightSources.slice(0,4).filter(l=>l.name.startsWith('ncz-cabinets-')).length===2),
+     scene.materials.filter(m=>/^ncz-(arcade-poster-|arcade-carpet|hotel-cabinet)/.test(m.name)).every(m=>!m.emissiveTexture&&m.emissiveColor.asArray().every(c=>c===0))];
+   });
+   assert.deepEqual(counts,[fallback||process.env.BLOCK_CABINET==='1'?0:cabinets.length,5,5,true,true]);
+   for(const c of cabinets){
+    const game=GAMES[c.game];
+    await at(c.id,c.x+1.35,c.z,Math.PI/2,.12);
+    const selected=await page.evaluate(()=>VoidExplorer.select(walker,walkingLocation,i=>!i.when||VoidStory.matches(state,i.when))?.game);
+    assert.equal(selected,c.game);
+    await page.keyboard.press('KeyE');
+    const frame=page.frameLocator('iframe[title="'+game.title+'"]');
+    await frame.locator('body').waitFor({timeout:10000});
+    assert.equal(await frame.locator('body').evaluate(b=>b.ownerDocument.location.pathname),'/'+game.page);
+    await page.locator('[data-arcade=leave]').click();
+    await page.waitForFunction(()=>mode==='walking',null,{timeout:5000});
+    assert.equal(await page.locator('iframe[title="'+game.title+'"]').count(),0);
+   }
+   await at('arcade-return',0,74.3,0);
+  }
+  if(process.env.BRIEFING==='1'){
+   const visible=()=>page.evaluate(()=>VoidBabylon.scene.getMeshByName('district:aisle-briefing-table')?.isEnabled()||false);
+   await at('meeting',-.55,62.5,-Math.PI/2,-.06);
+   assert.equal(await visible(),false);
+   assert.equal(await page.evaluate(()=>VoidBabylon.scene.getMeshByName('meeting-door')?.isEnabled()),true);
+   if(!fallback){
+    // Only change presentation in this test. Keep collision and mission flags intact.
+    for(const closed of [false,true]){
+     await page.evaluate(v=>VoidBabylon.scene.getMeshByName('meeting-door').setEnabled(v),closed);
+     await page.waitForFunction(v=>VoidBabylon.scene.getMeshByName('district:aisle-briefing-table').isEnabled()===!v,closed,{timeout:5000});
+    }
+   }
+   // Survey the interior without setting meetingOpen or unlocking any objective.
+   await at('table',4.35,62.5,-Math.PI/2,.13);
+   assert.equal(await visible(),!fallback);
+   await at('chairs',6.8,59.6,-2.30,.32);
+   await at('screen',10.8,62.5,-Math.PI/2,-.1);
+   await at('iris',12.43,45.89,Math.PI);
+   assert.equal(await visible(),false);
+   const hasDisplay=await page.evaluate(()=>VoidBabylon.scene.meshes.some(m=>m.name==='counter-register'));
+   assert.equal(hasDisplay,!bareCounter);
+   await page.waitForFunction(()=>['iris','admin'].every(id=>VoidBabylon.scene.getTransformNodeByName('npc-'+id)?.getChildMeshes().some(m=>m.getTotalVertices())),null,{timeout:15000});
+   const illumination=await page.evaluate(()=>['iris','admin'].map(id=>{
+    const staff=VoidBabylon.scene.getTransformNodeByName('npc-'+id);
+    return staff.getChildMeshes().filter(m=>m.getTotalVertices()).map(m=>
+     m.lightSources.slice(0,m.material.maxSimultaneousLights).filter(l=>l.name.startsWith('ncz-shop-staff-'+id+'-')).length);
+   }));
+   for(const meshes of illumination)assert.ok(meshes.length&&meshes.every(n=>n===(quality==='low'||bareCounter?0:2)));
+
+   for(const [name,x,id] of [['iris',12.43,'district-iris'],['admin',8.12,'admin']]){
+    await at(name+'-prompt',x,45.89,Math.PI);
+    const selected=await page.evaluate(()=>VoidExplorer.select(walker,walkingLocation,i=>!i.when||VoidStory.matches(state,i.when))?.id);
+    assert.equal(selected,id);
+   }
+   await at('hall-return',0,74.3,0);
+  }
  }
  const reopen=async()=>{await page.evaluate(()=>VoidCharacterCreator.open({context:'wardrobe'}));await ready()};
  const check=()=>page.evaluate(()=>[mode,VoidCharacterCreator.stored().look,VoidBabylon.scene.meshes.filter(m=>m.name==='fitting-bay').length,VoidBabylon.scene.postProcessRenderPipelineManager?.supportedPipelines?.find(p=>p.name==='void-look')?.sharpen?.colorAmount]);

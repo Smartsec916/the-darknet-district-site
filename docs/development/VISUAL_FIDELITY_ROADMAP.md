@@ -4,17 +4,27 @@ Owner direction approved 12 Dec 2026. Follow [permanent art direction](../VOID_R
 
 ## Resume point
 
-**Resume at the M001 aisle exit.** Check the pod terminal, the wall panels and floor at the terrace stair head and wardrobe, overhead clearance, directional lighting and sightlines through the opening. Walk the M001 route to Admin, taking the first V1 message. Review adjacent services and optional activities before leaving. Keep the music player and all interaction positions intact.
+**Resume with the remaining pod and departure route.** Work in work/district-fidelity. Check the VR deployment before another merge. Review existing ten berths and remaining start-area issues, then walk both directions via the shared six-metre vestibule. Check the scanner, entrance doors, recovery path, lighting continuity and the first M002 view outside. Follow NULL and Juno, optional stops, encounters and return journeys from the live mission data. See the VR ledger for outstanding optional simulation work.
+
+[PR #820](https://github.com/Smartsec916/the-darknet-district-site/pull/820) · Deployed · 44e3f2ed75bb54897bab72b004b69ec233cd6d09 · Pages 2406 · **Alpha 1.618**. Tests run 2618 and Pages passed. Verified public HUD, five scripts and two GLBs against the merge. In isolated public guest Chrome, saved locally, checked seven non-emitting materials, Reading 3.6, Rest 2.4, vending, upper berth, wardrobe cancel and both stair directions. A second run injected one HTTP 503 per script for menu and creator, then a one-frame renderer fault within the browser only. Both retries succeeded. Retry Preview retained the walker and saved into pod-waking with a valid WebGL context. A single simulated menu.js 503 reproduced a missing New Game and downstream failures. Classic startup dependencies now get one ordered retry. Title readiness precedes the started signal and optional cache warming runs separately. A failed creator frame now pauses the preview with Retry and Cancel while retaining the room, walker and selected look. The original public frame stack is unknown. Test with RECOVERY=1 in tests/fitting-bay-browser.cjs. See work/first/restore-recovery.png and boot-live / boot-drop logs. Local Node tests 2,596 passed, three skipped.
+
+**M001 counter, Iris, Admin and meeting area · Deployed.** [PR #821](https://github.com/Smartsec916/the-darknet-district-site/pull/821) · 302f74b4563ad05ebb4b4592093ff07f5e9b92af · Tests 2621 and Pages 2409 passed. Verified **Alpha 1.621**. Public HUD and five scripts plus the two GLBs checked against the merge. Two isolated public guest runs, local saves only, no login or external writes. Started a character, woke, changed lighting, tried vending, exited the pod, closed the key map, answered the V1 call, walked to Iris and Admin and received the introduction. All four Awakening objectives completed. Checked seven aisle meshes, three room lights and the new register. See work/first/shop-live.log, shop-repeat.log and district.html. The second run confirmed 15 kiosk, vending, store, bar, VR and arcade prompts at interaction distance. Wait for VoidKeyMapUI.open before pressing K. Pressing it immediately after E can miss the opening overlay and delay the call. The private room was surveyed using local camera marks. M011 story access, later payment and staff visits remain to be replayed.
 
 | Journey checkpoint | Review, dependencies and work outstanding | Status |
 | --- | --- | --- |
 | First creator and pod wardrobe | Preview setting only. Black jacket and face were lost against a luminous grid. Physical scanner, local lights and scoped grade now frame the unchanged actor. See release ledger. | Deployed |
 | M001 wake and ten pod interiors | Bed, linen, panels and fixtures checked. See release ledger. | Deployed |
 | M001 hatch, glass and ID display | Ten positions and interior lighting tested. See ledger. | Deployed |
-| M001 room fittings | district-wardrobe, district-stairs, district-stairs-down and the service ladder | Testing |
+| M001 room fittings | district-wardrobe, district-stairs, district-stairs-down and the service ladder | Deployed |
 | M001 aisle and exit | Check terminal, stair head, wall and floor lighting, vending access and transition to hall | Audited |
-| M001 meeting hall, shop, services | Walk to Admin, receive message, introduction, Iris, bar, residents, arcade, counters, terrace, stair and seat contacts. Inspect each shop item in hand. | Not reviewed |
-| District VR rooms and companions | Review headset entry, session transitions, interactions, companion identity, expressions, gaze, gestures and contacts. Respect availability and reserved slots. | Not reviewed |
+| M001 meeting hall and services | Walked the main route, took the call and completed the introduction. Review bar, residents, arcade, terrace, visitor activities, seating, services and inventory close-ups. | Audited |
+| M001 shop, district-iris and admin | Register, staff lighting, introduction and private fixtures. See the 13 Dec ledger. | Deployed |
+| M001 optional kiosks | Three configurable service bays. See 13 Dec kiosk ledger. | Deployed |
+| M001 optional vending | Three vending bays and product stock. See 13 Dec vending ledger. | Deployed |
+| District bar | Nyx and the oxygen lounge. See 13 Dec oxygen ledger. | Deployed |
+| District arcade | Five active games. See 13 Dec arcade ledger. | Testing |
+| District VR rooms and companions | Viewing strip and attention. See 13 Dec VR ledger. | Testing |
+| Optional simulation scenery | Forest, tropical pier and suite entries checked. Continue inside each world. | Further refinement needed |
 | District exit to M002 | Check vestibule, scanners, access devices, first view out and return. Bring across approved street modules, LOD, instancing, night materials, puddles and organic paint only after matching current doors, traffic, schedules and navigation. | Not reviewed |
 | M002–004 | NULL, Juno and camera objectives, The Function and optional Old Town walk, Milked front and staff route, Eva and Fish, Tea Room and associates. Include market, vendors, services, clubs, apartments and local encounter seeds. | Not reviewed |
 | M005–009 | Avenue, Reyes 105 and Veyra office floors, lift and return, underground arena and tail, Blackrock entrance, contractor network and facility. Review interiors and terminals at objective distance. | Not reviewed |
@@ -128,7 +138,13 @@ Continue profiling load-time stalls separately. Check savings from culling the h
 
 ### M001 wardrobe, ladder and terrace stairs · baseline da720bfe (#818)
 
-Testing on codex/district-aisle. Previous fixtures were an almost black slab, a floating flight with horizontal glowing rails and a flat wardrobe diagram. Blender source in tools/fidelity/aisle.py. Three separately culled meshes, one shared PBR atlas, 8,272 triangles, a 566,344-byte Meshopt GLB with a decoded round trip check. Retain the wall display and redraw its graphic. Local light receivers are the fittings only. Low omits the three local lights. Support geometry is visual only. The stair prompt and return replace traversal as before. The ladder is decorative.
+[PR #819](https://github.com/Smartsec916/the-darknet-district-site/pull/819) merged as 2a860829ec6d9d31882dce53cf347e47ed491efc. Post-merge Tests 2615 and Pages 2403 passed. Verified **Alpha 1.615** at thedarknetdistrict.com. The public NeoChinatown, creator and core scripts and both GLBs matched the merged hashes. One initial creator script fetch returned HTTP 503, then matched on retry.
+
+Public guest Chrome at 720p with login and server writes blocked, local save only. Two complete passes, work/first/live5 and live7. Saved the character, woke, used lighting and vending, exited the upper pod, opened and cancelled the wardrobe and used E up and down the terrace stairs. Confirmed three non-pickable meshes, three scoped lights, seven non-emitting materials and the return to walking. Live7 waited for actual lamp intensity (Reading 3.6 and Rest 2.4) after a fixed 350 ms delay proved unreliable in live5. Draws in live7 were 982 at wake, 972 at settled upper, 242 for the bank, 976 at the wardrobe and 56 at the stairs. The surrounding wall and landing are still very dark. The account warning is expected in this test.
+
+Historical symptoms before #820. Public live4 timed out waiting for New Game after startup. Live6 entered recovery with Retry Preview displayed and no ready character. The original exception was not captured. Live7 completed the full route and three additional cold starts (live8–10) each saved and reached pod-waking with a valid WebGL context. Live8 spent over 28 seconds initializing. No causal link to the 503 or to the graphics changes has been established. Reproduce first with node work/fixture-boot.cjs "Alpha 1.615" and a fresh label argument (update version to current HUD). Log outstanding requests, the VOID frame error stack, context loss and boot stage. Compare normal loading and the isolated account-blocked browser. Full check in work/fixture-retry.cjs. Logs and captures in work/first. Check for overlapping asset or startup changes before editing.
+
+Previous fixtures were an almost black slab, a floating flight with horizontal glowing rails and a flat wardrobe diagram. Blender source in tools/fidelity/aisle.py. Three separately culled meshes, one shared PBR atlas, 8,272 triangles, a 566,344-byte Meshopt GLB with a decoded round trip check. Retain the wall display and redraw its graphic. Local light receivers are the fittings only. Low omits the three local lights. Support geometry is visual only. The stair prompt and return replace traversal as before. The ladder is decorative.
 
 Review district-wardrobe, district-stairs and district-stairs-down in work/first/aisle.html. See also work/fidelity/aisle.png. Verified the existing E prompts, cancel, return coordinates, ten berths, outfit persistence and reload on simulated identity. Blocked GLB test reached the same prompts and returned with fallback meshes. Node suite 2,593 pass and three skips. No voice or music changes. No test on physical Ally or headset.
 
@@ -173,6 +189,333 @@ Review district-wardrobe, district-stairs and district-stairs-down in work/first
 | Low | steps | 164.9 / 127.1 → 165.0 / 126.6 | 6.1 / 6.1 → 6.1 / 6.1 | 0 → 0 |
 | Low | ladder | 165.1 / 120.0 → 165.0 / 130.4 | 6.1 / 6.1 → 6.1 / 6.1 | 0 → 0 |
 | Low | wake | 165.0 / 119.0 → 165.2 / 123.5 | 6.1 / 6.0 → 6.1 / 6.0 | 0 → 0 |
+
+### M001 · earlier shop sightline study · Superseded
+
+Baseline 2a860829. No shop or actor changes deployed. Walked Awakening in fresh local campaigns with simulated identity and saves. Skipped the intro cinematic with K. Used W with scripted headings, L on the V1 home screen, the incoming call bar and hangup, E at Iris, Escape, E at Admin and Receive Admin’s introduction. All four objectives (exit-pod, message, speak, introduction) and mission completion passed. The local test adjusted position to repeat camera marks after walking each leg. Older tests/mission-001-browser.cjs expects the call to open immediately and close on hangup. The current UI retains an ended call. Keep current game behavior when updating the test.
+
+- district-iris and admin · 49,777 and 47,122 body vertices respectively in the inspected scene. Existing actors and speech surfaces retained. Original 1.70 m register completely obscures Iris at the E prompt. A tilted 1.322 m display clears her face. Its first prototype lacked support at the back. Revised Blender mesh seats a tapered plinth on the steel cap, removes hidden merchandise and the redundant reader, and aligns to the existing 1.10 m case height. Existing 8 × 1.1 m footprint and interaction anchors retained. Local only. The original actor lighting still needs review during speech and idle movement.
+- Follow work/first/iris.html for matched views, work/braced/brace.png for the Blender inspection and work/first/braceBFull-{tray,oblique,iris-talk,intro,received}.png for nearby views. Local assets live in the district-fidelity checkout's ignored work directory. work/first/counter-braced.patch contains the generator, GLB, manifest and scene changes against #819. Validated with git apply --check. Ignore the superseded counter-study.patch and counter.html. Rebuild with node work/brace.cjs, Blender 5.3 in background with work/brace.py, then node work/pack-braced.cjs. Packed GLB 43,396 → 30,324 bytes, 996 → 568 triangles, round trip checked.
+- Real game in isolated Chrome on the RTX 4050 Laptop, diagnostic composition switch as above. 300 frames per sample. First prototype completed six runs at 720p, 1080p and Low with and without the override. See work/first/counter-metrics.md. Initial 1080p Iris average changed from 138.7 to 107.1 with about 93k more triangles. Reverse order retest logged active meshes including Bishop and Mags entering and leaving view. The geometry workload changed even between samples on the same build. Performance attribution is unresolved. No release decision from these samples.
+- Revised preview at 1080p Medium, work/first/repeatAFull.json against braceBFull.json. Entry 5,611 → 5,409 ms, wake transition 161 → 159 ms. Some local packaged crowd, vending and music resources unavailable. Actor counts differed between sessions. These numbers are observations with device-wide memory, not a measured speedup or a regression verdict.
+
+| View | Average / 1% low FPS | Mean / worst ms | Draws / triangles | Device MiB |
+| --- | --- | --- | --- | --- |
+| Iris first sample | 131.0 / 92.3 → 133.1 / 102.7 | 7.6 / 12.7 → 7.5 / 10.6 | 532 / 643790 → 532.8 / 587010 | 1815 → 1902 |
+| Register first sample | 106.8 / 79.4 → 135.0 / 98.0 | 9.4 / 13.3 → 7.4 / 10.5 | 528 / 742452 → 520 / 649038 | 1815 → 1902 |
+| Admin | 107.6 / 89.8 → 101.8 / 83.8 | 9.3 / 11.2 → 9.8 / 12.0 | 566 / 927994 → 568 / 928334 | 1824 → 1910 |
+
+Before releasing, repeat with matching resident visibility, public-equivalent assets, 720p, 1080p, Low and normal browser composition. Review shop fallback, contact from both sides, access to cases, lighting and the visit schedule. Test the mission and shop services. Check expression, gaze, hands, feet, lip sync and contact during transitions without changing identities or dialogue. Meeting room and adjacent arcade, vending, bar, terminal, wall, floor and stair landing are still open.
+
+### M001 · counter and meeting area · 13 Dec 2026
+
+- In Blender, tools/fidelity/counter.py uses the shared interior kit. Replaced the 1.70 m sightline obstruction with an angled 1.322 m screen, tapered brace and lower housing. Removed duplicate merchandise and reader from the kit while retaining the existing room props. Counter footprint and 1.10 m top unchanged. The Meshopt file shrank from 43,396 to 30,324 bytes and from 996 to 568 triangles.
+- tools/fidelity/briefing.py adds four batches to the aisle atlas. The vent panels, planted table base, recessed service strip, six swivel chairs, cup and tablet, suspended fixture and door surround share the existing PBR material. The aisle file grew from 566,344 to 1,036,636 bytes and 8,272 to 17,960 triangles. Combined increase 457,220 bytes. The first candidate exceeded the Pages media threshold. Packing the atlas coordinates as normalized 16-bit values saved 80,256 bytes. Inspect work/braced/brace.png and work/fidelity/briefing.png. A first pass submitted about 19k extra triangles at wake. Now the closed door hides the private fittings from outside. No new room or staff point lights on Low.
+- Kept Iris and Admin's own models, clothes, hair, poses and voices. Two short-range lights per actor at the ceiling tubes. Verified both in the first eight Babylon light slots for each body and both speech meshes after load. Inspected feet at floor height, 24 bones per rig, eight speech targets per mouth surface and head close-ups (work/first/aim1-irisNear.png and aim1-adminNear.png). Admin's existing idle can lean and turn to the side. Leave rig changes to the ongoing character work. Audio sync and later story visits still need a listening and animation pass.
+- Simulated local campaign. Creator, pod, V1 incoming call via the home bar, hang up, approach with W, E at Iris, Escape, E at Admin, receive introduction. All four Awakening objectives completed. Local fixed-camera survey inside the restricted room, with closed and open visibility checks. M011 Leverage, later payment and staff visits still require story playthrough. Existing meetingOpen, adminOccupied, service gates, saving, visits and prompt distances unchanged. No new progression limits.
+- RTX 4050 Laptop in Chrome with D3D11. Medium at 1280×720 and 1920×1080, Low at 853×480 internal. Local diagnostic Chrome disabled direct composition. Independent resident paths change visible geometry. Isolated shots hide passing residents after the normal Iris sample. Local Dax, vending and some media could fall back. Live guest runs block sign-in and server writes. No physical Ally or headset test.
+
+The following measurements used the pre-pack candidate with float UVs. The 33 camera pairs below use 300 frames per view. Raw files in work/first/prePair* and afterPair*. Before → revised. Device memory covers the whole GPU. Time to creator ready / longest observed creator-to-walk gap (ms) at 720p was 15327 / 335 → 5396 / 183, 1080p 19474 / 575 → 5300 / 175, Low 10651 / 714 → 17905 / 582. Cold load and frame tails varied on both builds. The shared asset increase applies at pod entry. No startup speedup inferred.
+
+Performance investigation. An earlier finalHall run fell to 45.7 FPS at Admin at 465 MHz. At comparable clocks the 720p result was 111.9 → 107.8 and the repeat was 111.8 → 107.0. In the extended 1080p walk, the GPU reported 1800 → 765 MHz at Admin and 2610 → 1575 MHz at Iris. See the full slower run below. Low showed the opposite swing. Do not compare those samples as if GPU speed and visible residents were constant.
+
+In a separate 1080p in-scene test (lightsFull), toggled just the staff lights for six intervals of 300 frames per character. Median at Iris at 2625 MHz was 120.6 off and 118.1 on. At Admin, 89.6 off at 1680 MHz vs 91.3 on at 1650 MHz. In the independent staff-only route (preStaffFull → afterStaffFull), Admin held 109.5 → 110.9 with 558 → 560 draws. Iris fell 105.3 → 98.8 and 110.4 → 94.2 in that pair, with 530 → 534 draws. Two additional samples follow.
+Reversed-order 1080p check (preConfirmFull → afterConfirmFull). Iris 132.3 → 131.0 and 133.7 → 132.2 at 2625–2640 MHz. Admin 131.5 → 128.3 at 2460 → 2355 MHz, then 130.0 → 108.0 as clocks fell from 2445 to 2055 MHz and draws increased by nine. Pod wake 119.6 → 117.5. The large drop did not persist at comparable clocks. Keep monitoring sustained play and frame tails. Confirmation creator load / longest gap 5235 / 163 → 5511 / 158 ms. In the full routes, save-to-pod wait (ms) at 720p was 671 → 281, 1080p 813 → 285 and Low 876 → 769.
+
+| Setting | Camera | FPS mean / slowest 1% | Mean / longest frame ms | Draws / submitted triangles | Device MiB | Frames over 100 ms |
+| --- | --- | --- | --- | --- | --- | --- |
+| 720p | Iris | 130.8 / 97.7 → 126.6 / 90.9 | 7.6 / 10.6 → 7.9 / 11.6 | 532 / 643944 → 538 / 738034 | 1669 → 1664 | 0 → 0 |
+| 720p | Counter | 134.6 / 105.3 → 130.5 / 104.9 | 7.4 / 9.8 → 7.7 / 9.8 | 518 / 649422 → 522 / 650522 | 1669 → 1664 | 0 → 0 |
+| 720p | Admin | 111.9 / 83.6 → 107.8 / 87.0 | 8.9 / 12.6 → 9.3 / 11.6 | 558 / 557208 → 560 / 558300 | 1671 → 1667 | 0 → 0 |
+| 720p | Entrance | 165.4 / 112.8 → 163.5 / 104.2 | 6.0 / 9.1 → 6.1 / 10.0 | 248 / 402312 → 252 / 477406 | 1565 → 1560 | 0 → 0 |
+| 720p | Hall | 113.2 / 84.3 → 106.5 / 77.3 | 8.8 / 12.4 → 9.4 / 13.8 | 652 / 1172984 → 664 / 1276641 | 1565 → 1560 | 0 → 0 |
+| 720p | Table | 165.3 / 124.0 → 165.0 / 128.2 | 6.0 / 8.2 → 6.1 / 7.9 | 150 / 296172 → 164 / 315064 | 1565 → 1560 | 0 → 0 |
+| 720p | Seating | 164.8 / 126.6 → 165.0 / 121.0 | 6.1 / 8.1 → 6.1 / 8.5 | 96 / 275840 → 104 / 293036 | 1597 → 1592 | 0 → 0 |
+| 720p | Secure link | 164.8 / 124.5 → 165.0 / 127.7 | 6.1 / 8.6 → 6.1 / 8.0 | 90 / 323524 → 94 / 339440 | 1631 → 1627 | 0 → 0 |
+| 720p | Return | 61.1 / 42.1 → 65.4 / 53.9 | 16.4 / 24.4 → 15.3 / 18.6 | 1650 / 1171248 → 1656 / 1194281 | 1631 → 1627 | 0 → 0 |
+| 720p | Pod | 52.8 / 13.1 → 106.1 / 75.8 | 19.0 / 88.8 → 9.4 / 14.6 | 982 / 500958 → 986 / 502058 | 1015 → 1007 | 0 → 0 |
+| 720p | Iris (isolated) | 133.6 / 104.2 → 125.2 / 70.3 | 7.5 / 9.8 → 8.0 / 15.5 | 530 / 551054 → 534 / 552154 | 1669 → 1664 | 0 → 0 |
+| 1080p | Iris | 112.6 / 52.4 → 73.7 / 49.5 | 8.9 / 20.9 → 13.6 / 20.5 | 530 / 551054 → 539 / 799269 | 1811 → 1892 | 0 → 0 |
+| 1080p | Counter | 121.6 / 81.7 → 66.3 / 39.8 | 8.2 / 12.8 → 15.1 / 26.5 | 518 / 649422 → 522 / 650522 | 1811 → 1892 | 0 → 0 |
+| 1080p | Admin | 91.4 / 63.7 → 48.9 / 25.0 | 10.9 / 15.8 → 20.4 / 41.8 | 558 / 557208 → 565 / 558396 | 1820 → 1900 | 0 → 0 |
+| 1080p | Entrance | 104.5 / 58.6 → 164.7 / 121.5 | 9.6 / 18.6 → 6.1 / 8.5 | 248 / 402312 → 252 / 496294 | 1703 → 1784 | 0 → 0 |
+| 1080p | Hall | 109.4 / 83.8 → 114.1 / 84.5 | 9.1 / 13.0 → 8.8 / 12.3 | 646 / 1171432 → 652 / 1264448 | 1703 → 1784 | 0 → 0 |
+| 1080p | Table | 165.0 / 126.6 → 165.0 / 126.1 | 6.1 / 8.1 → 6.1 / 8.2 | 150 / 296172 → 164 / 315064 | 1703 → 1785 | 0 → 0 |
+| 1080p | Seating | 165.2 / 120.0 → 165.1 / 119.0 | 6.1 / 8.6 → 6.1 / 8.7 | 96 / 275840 → 104 / 293036 | 1735 → 1817 | 0 → 0 |
+| 1080p | Secure link | 165.0 / 121.0 → 165.0 / 128.2 | 6.1 / 8.5 → 6.1 / 8.4 | 90 / 323524 → 94 / 339440 | 1770 → 1852 | 0 → 0 |
+| 1080p | Return | 56.7 / 39.0 → 59.5 / 37.5 | 17.6 / 25.8 → 16.8 / 31.3 | 1646 / 1169276 → 1659 / 1281566 | 1770 → 1855 | 0 → 0 |
+| 1080p | Pod | 32.7 / 9.7 → 112.9 / 76.3 | 30.6 / 108.7 → 8.9 / 13.6 | 982 / 500958 → 986 / 502058 | 1190 → 1443 | 2 → 0 |
+| 1080p | Iris (isolated) | 125.0 / 77.3 → 89.1 / 60.9 | 8.0 / 15.5 → 11.2 / 16.7 | 530 / 551054 → 534 / 552154 | 1811 → 1892 | 0 → 0 |
+| Low | Iris | 111.7 / 55.0 → 164.4 / 122.0 | 9.0 / 20.6 → 6.1 / 8.4 | 211 / 242191 → 212 / 242739 | 1436 → 1509 | 0 → 0 |
+| Low | Counter | 117.2 / 56.0 → 146.6 / 75.9 | 8.5 / 22.0 → 6.8 / 16.5 | 208 / 287986 → 209 / 288534 | 1436 → 1515 | 0 → 0 |
+| Low | Admin | 74.7 / 38.2 → 136.3 / 104.5 | 13.4 / 30.1 → 7.3 / 9.9 | 226 / 241236 → 226 / 241780 | 1439 → 1509 | 0 → 0 |
+| Low | Entrance | 165.1 / 118.6 → 165.0 / 131.6 | 6.1 / 9.0 → 6.1 / 7.8 | 96 / 193488 → 97 / 240477 | 1457 → 1335 | 0 → 0 |
+| Low | Hall | 116.1 / 88.5 → 140.4 / 90.6 | 8.6 / 11.5 → 7.1 / 12.1 | 224 / 482850 → 228 / 532018 | 1457 → 1335 | 0 → 0 |
+| Low | Table | 165.1 / 121.0 → 164.2 / 114.1 | 6.1 / 8.4 → 6.1 / 9.0 | 58 / 140036 → 64 / 149480 | 1467 → 1335 | 0 → 0 |
+| Low | Seating | 165.1 / 117.6 → 164.9 / 127.1 | 6.1 / 9.2 → 6.1 / 8.0 | 36 / 132734 → 39 / 141330 | 1499 → 1367 | 0 → 0 |
+| Low | Secure link | 152.0 / 85.7 → 162.8 / 106.4 | 6.6 / 13.8 → 6.1 / 10.6 | 33 / 156576 → 34 / 164532 | 1465 → 1402 | 0 → 0 |
+| Low | Return | 59.2 / 27.0 → 69.1 / 36.8 | 16.9 / 41.9 → 14.5 / 28.8 | 709 / 542426 → 718 / 553207 | 1469 → 1490 | 0 → 0 |
+| Low | Pod | 87.3 / 49.3 → 100.1 / 33.0 | 11.5 / 21.7 → 10.0 / 32.3 | 379 / 220962 → 380 / 221510 | 916 → 839 | 0 → 0 |
+| Low | Iris (isolated) | 120.1 / 70.8 → 163.9 / 117.6 | 8.3 / 14.3 → 6.1 / 9.0 | 211 / 242191 → 212 / 242739 | 1436 → 1508 | 0 → 0 |
+
+### Final packed release and service survey · 13 Dec 2026
+
+- Pages initially rejected the 1,116,892-byte model. Standard normalized 16-bit UVs brought it to 1,036,636 bytes with unchanged triangles and textures. Meshopt round-trip, policy check and packed-fixtures browser run passed. The two revised models add 457,220 bytes together.
+- A local mock account completed M001 at all three settings with the final pack. The 33 matched camera pairs in work/first/district.html are prePair* → packedHall*. The table held 165 FPS at both Medium resolutions. Time to creator ready / maximum observed creator-to-exit gap in milliseconds was 15327 / 335 → 5676 / 151 at 720p, 19474 / 575 → 5379 / 167 at 1080p and 10651 / 714 → 6959 / 332 at Low. System load, clocks and crowd differ between cold runs. Do not infer faster startup.
+- One extended 1080p run fell to 44.4 FPS at Iris and 40.7 at Admin, both at 840 MHz. Repeated 300-frame samples in both orders with passing residents hidden, 4,200 frames per actor per build. The original also stalled with total host CPU at 87–99%. The aggregate below includes these stalls. At a sampled 2625 MHz Iris averaged 126.1 / 88.3 → 132.4 / 99.7 (2100 vs 1800 frames). The slowdown did not consistently follow the graphics change. Continue checking slow frames on extended playthroughs. No physical Ally or headset validation.
+
+| 1080p | FPS mean / slowest 1% | Mean / longest frame ms | Draws / triangles | Device MiB | Sampled GPU MHz | Host busy % |
+| --- | --- | --- | --- | --- | --- | --- |
+| iris | 52.7 / 8.6 → 117.4 / 64.7 | 19.0 / 257.9 → 8.5 / 41.2 | 530 / 551054 → 534 / 552154 | 1841 → 1851 | 1895 → 2471 | 62 → 26 |
+| admin | 103.6 / 54.3 → 105.3 / 51.5 | 9.7 / 23.4 → 9.5 / 25.0 | 559 / 557231 → 560 / 558306 | 1837 → 1763 | 2007 → 1981 | 34 → 34 |
+
+| Setting | Camera | FPS mean / slowest 1% | Mean / longest frame ms | Draws / submitted triangles | Device MiB | Frames over 100 ms |
+| --- | --- | --- | --- | --- | --- | --- |
+| 720p | Iris | 130.8 / 97.7 → 124.9 / 81.5 | 7.6 / 10.6 → 8.0 / 14.5 | 532 / 643944 → 538 / 726878 | 1669 → 1665 | 0 → 0 |
+| 720p | Counter | 134.6 / 105.3 → 136.0 / 102.7 | 7.4 / 9.8 → 7.4 / 10.3 | 518 / 649422 → 522 / 650522 | 1669 → 1665 | 0 → 0 |
+| 720p | Admin | 111.9 / 83.6 → 111.5 / 85.7 | 8.9 / 12.6 → 9.0 / 12.5 | 558 / 557208 → 560 / 558300 | 1671 → 1667 | 0 → 0 |
+| 720p | Entrance | 165.4 / 112.8 → 164.0 / 114.5 | 6.0 / 9.1 → 6.1 / 9.3 | 248 / 402312 → 252 / 496294 | 1565 → 1560 | 0 → 0 |
+| 720p | Hall | 113.2 / 84.3 → 108.5 / 81.3 | 8.8 / 12.4 → 9.2 / 12.7 | 652 / 1172984 → 664 / 1268920 | 1565 → 1560 | 0 → 0 |
+| 720p | Table | 165.3 / 124.0 → 165.0 / 123.5 | 6.0 / 8.2 → 6.1 / 8.6 | 150 / 296172 → 164 / 315064 | 1565 → 1561 | 0 → 0 |
+| 720p | Seating | 164.8 / 126.6 → 165.2 / 122.4 | 6.1 / 8.1 → 6.1 / 8.4 | 96 / 275840 → 104 / 293036 | 1597 → 1593 | 0 → 0 |
+| 720p | Secure link | 164.8 / 124.5 → 164.8 / 125.0 | 6.1 / 8.6 → 6.1 / 8.2 | 90 / 323524 → 94 / 339440 | 1631 → 1627 | 0 → 0 |
+| 720p | Return | 61.1 / 42.1 → 64.6 / 53.6 | 16.4 / 24.4 → 15.5 / 19.4 | 1650 / 1171248 → 1664 / 1376054 | 1631 → 1630 | 0 → 0 |
+| 720p | Pod | 52.8 / 13.1 → 116.7 / 77.9 | 19.0 / 88.8 → 8.6 / 13.5 | 982 / 500958 → 986 / 502058 | 1015 → 1007 | 0 → 0 |
+| 720p | Iris (isolated) | 133.6 / 104.2 → 130.1 / 98.7 | 7.5 / 9.8 → 7.7 / 10.6 | 530 / 551054 → 534 / 552154 | 1669 → 1665 | 0 → 0 |
+| 1080p | Iris | 112.6 / 52.4 → 44.4 / 25.4 | 8.9 / 20.9 → 22.5 / 40.1 | 530 / 551054 → 543 / 830555 | 1811 → 1901 | 0 → 0 |
+| 1080p | Counter | 121.6 / 81.7 → 40.6 / 13.5 | 8.2 / 12.8 → 24.6 / 92.3 | 518 / 649422 → 522 / 650522 | 1811 → 1901 | 0 → 0 |
+| 1080p | Admin | 91.4 / 63.7 → 40.7 / 22.1 | 10.9 / 15.8 → 24.6 / 52.5 | 558 / 557208 → 560 / 558300 | 1820 → 1705 | 0 → 0 |
+| 1080p | Entrance | 104.5 / 58.6 → 165.1 / 115.8 | 9.6 / 18.6 → 6.1 / 9.7 | 248 / 402312 → 250 / 403404 | 1703 → 1795 | 0 → 0 |
+| 1080p | Hall | 109.4 / 83.8 → 88.0 / 55.2 | 9.1 / 13.0 → 11.4 / 18.5 | 646 / 1171432 → 656 / 1079682 | 1703 → 1795 | 0 → 0 |
+| 1080p | Table | 165.0 / 126.6 → 165.0 / 120.0 | 6.1 / 8.1 → 6.1 / 8.4 | 150 / 296172 → 164 / 315064 | 1703 → 1796 | 0 → 0 |
+| 1080p | Seating | 165.2 / 120.0 → 160.2 / 107.5 | 6.1 / 8.6 → 6.2 / 10.6 | 96 / 275840 → 104 / 293036 | 1735 → 1828 | 0 → 0 |
+| 1080p | Secure link | 165.0 / 121.0 → 154.3 / 84.0 | 6.1 / 8.5 → 6.5 / 12.3 | 90 / 323524 → 94 / 339440 | 1770 → 1862 | 0 → 0 |
+| 1080p | Return | 56.7 / 39.0 → 39.6 / 23.4 | 17.6 / 25.8 → 25.2 / 46.2 | 1646 / 1169276 → 1660 / 1373724 | 1770 → 1866 | 0 → 0 |
+| 1080p | Pod | 32.7 / 9.7 → 118.2 / 88.5 | 30.6 / 108.7 → 8.5 / 14.0 | 982 / 500958 → 986 / 502058 | 1190 → 1443 | 2 → 0 |
+| 1080p | Iris (isolated) | 125.0 / 77.3 → 41.2 / 15.4 | 8.0 / 15.5 → 24.3 / 73.8 | 530 / 551054 → 539 / 552236 | 1811 → 1901 | 0 → 0 |
+| Low | Iris | 111.7 / 55.0 → 134.0 / 58.5 | 9.0 / 20.6 → 7.5 / 23.2 | 211 / 242191 → 213 / 289234 | 1436 → 1437 | 0 → 0 |
+| Low | Counter | 117.2 / 56.0 → 109.6 / 50.0 | 8.5 / 22.0 → 9.1 / 24.8 | 208 / 287986 → 209 / 288534 | 1436 → 1434 | 0 → 0 |
+| Low | Admin | 74.7 / 38.2 → 80.1 / 33.6 | 13.4 / 30.1 → 12.5 / 34.0 | 226 / 241236 → 226 / 241780 | 1439 → 1441 | 0 → 0 |
+| Low | Entrance | 165.1 / 118.6 → 165.0 / 119.0 | 6.1 / 9.0 → 6.1 / 9.2 | 96 / 193488 → 96 / 194032 | 1457 → 1251 | 0 → 0 |
+| Low | Hall | 116.1 / 88.5 → 165.1 / 128.8 | 8.6 / 11.5 → 6.1 / 8.0 | 224 / 482850 → 220 / 437010 | 1457 → 1251 | 0 → 0 |
+| Low | Table | 165.1 / 121.0 → 165.0 / 124.5 | 6.1 / 8.4 → 6.1 / 8.1 | 58 / 140036 → 64 / 149480 | 1467 → 1252 | 0 → 0 |
+| Low | Seating | 165.1 / 117.6 → 164.9 / 123.0 | 6.1 / 9.2 → 6.1 / 8.7 | 36 / 132734 → 39 / 141330 | 1499 → 1284 | 0 → 0 |
+| Low | Secure link | 152.0 / 85.7 → 162.9 / 98.7 | 6.6 / 13.8 → 6.1 / 11.4 | 33 / 156576 → 34 / 164532 | 1465 → 1412 | 0 → 0 |
+| Low | Return | 59.2 / 27.0 → 81.1 / 51.7 | 16.9 / 41.9 → 12.3 / 20.3 | 709 / 542426 → 716 / 459343 | 1469 → 1406 | 0 → 0 |
+| Low | Pod | 87.3 / 49.3 → 165.3 / 123.5 | 11.5 / 21.7 → 6.0 / 8.2 | 379 / 220962 → 380 / 221510 | 916 → 1039 | 0 → 0 |
+| Low | Iris (isolated) | 120.1 / 70.8 → 120.9 / 70.8 | 8.3 / 14.3 → 8.3 / 15.3 | 211 / 242191 → 212 / 242739 | 1436 → 1439 | 0 → 0 |
+
+### Optional services · Original study, superseded by the kiosk ledger
+
+- work/first/services.html and services.log. After M001 in a local simulated campaign, moved to interaction marks. Checked all three kiosk catalogs, both district-shop and district-shop-here prompts, district-bar, district-vr and all five arcade game prompts. No server purchase, score or real account. Check Nyx and her counter, cabinet transitions, player equipment and inventory close-ups during the next visits. The six default encounter seeds in the index are outside the District. Check live overrides separately.
+- The vending bank's overview prompt at x −4.72, z 49.5 is expected. At x −5.43 the individual dispensary prompt wins and E opens Vendor catalog. Drinks and Neurohackers also opened catalogs. The public verification confirmed both licensed outer machines at 20,160 vertices each and all three vending prompts. Never commit them.
+- The current **local** cabinet candidate is work/vendor.py, 2,164 triangles. Inspect work/vendor/terminal.png and the 15 paired views in work/first/services.html. Rebuild with Blender in background using --factory-startup --python-exit-code 1 --python work/vendor.py. Then node work/vendor-pack.cjs (113,928 bytes including normalized UVs, using the existing aisle material), node work/vendor-build.cjs, and node work/vendor-check.cjs. The temporary build derives a packer and overlay by text replacement, so review the diff against the latest base. Turn these into supported options and a targeted shop module before shipping. Do not copy the generated scene over newer gameplay.
+- The current local overlay is work/vendor-overlay.js. work/kiosk-part.txt supplies the display atlas. work/vendor-build.cjs adds the case, lamp registration and distinct asset. The first prototype created lamps before the light list existed, causing preparation to fail. The revised local assembly creates the list first. In production keep the order explicit. Only substitute the new cabinet for scanner-equipped shop bays. Preserve the vestibule and alternate cabinet. Check shared material ownership, instance disposal and fallback when only the aisle or only the terminal is missing.
+- Run the local browser with PODS=1, PILOT=1, OUT=work/first, fresh LABEL and local Chrome. Omit PILOT for the baseline. See pilotCabinet, pilotCabinetFull and pilotCabinetLow. CUSTOM=1 tests an alternate cabinet, new bay, name and accent. NOKIT=1 blocks scanner and cabinet. The mock catalog fixture needs a content object containing vendors. The custom and missing-kit checks opened all three catalogs plus the dispensary. No purchases. Check long vendor names and low-contrast custom accents, add regression coverage and measure the release candidate again.
+- work/first/service-metrics.md records the 15 matched kiosk views, including the initial 1080p entrance drop from 134.4 / 100.3 to 124.6 / 53.4 FPS (mean / slowest 1%). Reversing the 1080p order gave 88.6 / 26.5 → 125.3 / 49.5 at 1920 → 2460 MHz. Retest frame tails after isolating activation and resident spawns. The gallery uses isolated 720p and Low repeats to avoid a second Chrome instance during the original 720p prototype run. The kiosk study is excluded from the production commit.
+
+### District kiosks · 13 Dec 2026
+
+**District service kiosks · Deployed.** [PR #822](https://github.com/Smartsec916/the-darknet-district-site/pull/822) · 905dbd5a3cbce16f9ab8f8fa13ec3173f7d2642b · Pages 2411 deployed. Tests 2623. Verified **Alpha 1.623** against public HUD, script and model hashes. Public guest run with server writes blocked. Three hardware meshes, two lamps, one display batch and all 15 service prompts. All four M001 objectives completed. See work/first/release822.log and term-live.log.
+
+- kiosk-entrance, kiosk-far-1 and kiosk-far-2 on the optional M001 shop route. These are stationary self-service devices. No actor, cutscene, encounter, quest flag, transaction or new restriction attached to the visual change. Iris and Admin prompts rechecked. Leave actual purchases, equipped inventory views, later story revisits and external encounter overrides for their separate checks.
+- tools/fidelity/terminal.py and pack.cjs --terminal replace the work/vendor prototype. One geometry primitive with 2,164 triangles, 4,476 vertices and normalized UVs. 113,636 bytes. The cabinet fits the old solid. Only the console glass and contact reader use the display atlas. The scanner source remains available to the vestibule. Production name, slot, hardware, color, prompt and vendor selection remain configurable.
+- Run tests/fitting-bay-browser.cjs with PODS, AISLE, RECOVERY, BRIEFING and TERMINALS set to 1. Check work/first/verifyTerm.log, noTerminal.log, noAisleLow.log and customTerm.log. Local suite 2,596 passed with three skips, plus the new district-terminal.test.cjs geometry check. Browser uses disposable saves, offline API failures and local asset roots. No account or entitlement writes.
+- Fixed cameras, hidden roaming crowd, desktop Chrome. Low renders at 853 × 480. First set 900 frames per view, repeats 1,200 each. Device memory covers the entire GPU. Clocks sampled, no power limit or frequency changes. No concurrent builds or suites in repeats. Reversed order by resolution. CPU load reached 93% and the entrance result changed sign. Retain these noisy runs as diagnostic data. No handheld or headset inference.
+- Third series at 720p still showed slower entrance and Supply frames at 16–18% lower sampled clocks. Equipment was within 0.08 ms at closely matched frequency. At 1080p with both Supply clocks at 2625 MHz, average frame time moved from 9.03 to 7.48 ms and 1% low from 81.8 to 103.0. Equipment cost 0.18 ms, with a 2.1 FPS higher low. No consistent 1080p regression. Recheck 720p with sustained fixed clocks on target hardware.
+
+Ready / pod / longest gap (ms) 720p 9653 / 487 / 242 → 8321 / 447 / 266, 1080p 5405 / 273 / 167 → 7606 / 376 / 214, Low 6020 / 535 / 430 → 6927 / 462 / 366.
+
+| Profile | View | Mean / 1% low FPS | Mean / worst ms | Draws / triangles | Device MiB | GPU MHz / CPU % |
+| --- | --- | --- | --- | --- | --- | --- |
+| 720p | entrance | 111.3 / 85.2 → 109.1 / 84.5 | 8.99 / 13.0 → 9.17 / 13.0 | 478 / 590610 → 462 / 589062 | 1608 → 1616 | 975 / 23 → 1020 / 21 |
+| 720p | Supply | 105.2 / 64.3 → 115.5 / 43.8 | 9.51 / 17.0 → 8.66 / 55.1 | 490 / 593721 → 478 / 596533 | 1647 → 1655 | 1050 / 42 → 1185 / 24 |
+| 720p | Equipment | 136.7 / 92.7 → 122.9 / 81.4 | 7.31 / 12.3 → 8.13 / 13.3 | 454 / 561560 → 454 / 566574 | 1648 → 1655 | 1290 / 22 → 1170 / 25 |
+| 1080p | entrance | 123.0 / 65.1 → 98.8 / 63.9 | 8.13 / 19.4 → 10.13 / 16.3 | 464 / 588370 → 478 / 593341 | 1854 → 1870 | 2445 / 43 → 2295 / 31 |
+| 1080p | Supply | 110.7 / 55.3 → 118.2 / 80.1 | 9.04 / 20.8 → 8.46 / 13.7 | 478 / 591512 → 484 / 598632 | 1924 → 1931 | 2625 / 51 → 2625 / 28 |
+| 1080p | Equipment | 99.5 / 67.8 → 120.8 / 52.7 | 10.05 / 16.5 → 8.28 / 22.4 | 448 / 559454 → 460 / 568674 | 1928 → 1781 | 2595 / 48 → 2625 / 33 |
+| Low | entrance | 143.6 / 83.4 → 164.4 / 117.3 | 6.97 / 13.5 → 6.08 / 8.9 | 165 / 196674 → 160 / 196950 | 1341 → 1340 | 420 / 37 → 465 / 26 |
+| Low | Supply | 159.9 / 111.0 → 163.3 / 87.6 | 6.25 / 9.7 → 6.12 / 27.4 | 169 / 196141 → 170 / 198968 | 1389 → 1389 | 480 / 24 → 510 / 20 |
+| Low | Equipment | 164.8 / 111.7 → 164.8 / 119.5 | 6.07 / 10.3 → 6.07 / 9.5 | 160 / 188212 → 160 / 190722 | 1390 → 1391 | 495 / 28 → 510 / 15 |
+
+Ready / pod / longest gap (ms) 720p 8652 / 410 / 208 → 14269 / 708 / 418, 1080p 5560 / 313 / 199 → 15172 / 616 / 291.
+
+| Profile | View | Mean / 1% low FPS | Mean / worst ms | Draws / triangles | Device MiB | GPU MHz / CPU % |
+| --- | --- | --- | --- | --- | --- | --- |
+| 720p | entrance | 127.6 / 90.1 → 67.6 / 28.6 | 7.83 / 13.0 → 14.80 / 43.8 | 458 / 586270 → 463 / 589078 | 1611 → 1619 | 1110 / 23 → 990 / 61 |
+| 720p | Supply | 125.2 / 54.8 → 99.6 / 54.2 | 7.99 / 37.2 → 10.04 / 20.0 | 472 / 589416 → 484 / 596641 | 1643 → 1651 | 1275 / 27 → 1200 / 26 |
+| 720p | Equipment | 123.0 / 89.4 → 120.9 / 79.4 | 8.13 / 11.8 → 8.27 / 14.5 | 453 / 559534 → 454 / 566574 | 1643 → 1651 | 1335 / 21 → 1215 / 26 |
+| 1080p | entrance | 109.8 / 60.5 → 132.5 / 90.0 | 9.10 / 31.4 → 7.55 / 12.2 | 467 / 588425 → 463 / 589180 | 1867 → 1801 | 2565 / 50 → 2625 / 23 |
+| 1080p | Supply | 84.6 / 39.9 → 88.4 / 36.4 | 11.82 / 33.4 → 11.32 / 65.1 | 482 / 591587 → 489 / 598725 | 1909 → 1912 | 2190 / 69 → 2220 / 43 |
+| 1080p | Equipment | 62.5 / 21.0 → 92.4 / 53.9 | 16.01 / 69.1 → 10.83 / 22.5 | 456 / 561584 → 460 / 568674 | 1910 → 1915 | 1185 / 93 → 1965 / 50 |
+
+Ready / pod / longest gap (ms) 720p 5630 / 273 / 166 → 5418 / 265 / 165, 1080p 5520 / 281 / 171 → 5368 / 282 / 174.
+
+| Profile | View | Mean / 1% low FPS | Mean / worst ms | Draws / triangles | Device MiB | GPU MHz / CPU % |
+| --- | --- | --- | --- | --- | --- | --- |
+| 720p | entrance | 143.0 / 107.9 → 114.7 / 75.7 | 6.99 / 10.3 → 8.72 / 27.0 | 458 / 586270 → 471 / 589812 | 1606 → 1611 | 1200 / 17 → 1005 / 17 |
+| 720p | Supply | 140.3 / 101.8 → 115.6 / 85.7 | 7.13 / 10.9 → 8.65 / 12.6 | 472 / 589412 → 490 / 598743 | 1638 → 1643 | 1365 / 20 → 1125 / 20 |
+| 720p | Equipment | 145.4 / 96.8 → 143.6 / 110.5 | 6.88 / 11.6 → 6.96 / 10.3 | 448 / 559454 → 454 / 566574 | 1638 → 1643 | 1410 / 21 → 1395 / 18 |
+| 1080p | entrance | 101.0 / 56.1 → 111.9 / 71.5 | 9.90 / 35.8 → 8.94 / 28.0 | 476 / 590581 → 474 / 591268 | 1867 → 1872 | 1845 / 26 → 2625 / 20 |
+| 1080p | Supply | 110.7 / 81.8 → 133.7 / 103.0 | 9.03 / 14.9 → 7.48 / 10.8 | 488 / 593678 → 484 / 598632 | 1786 → 1914 | 2625 / 17 → 2625 / 20 |
+| 1080p | Equipment | 119.7 / 86.3 → 117.3 / 88.4 | 8.35 / 12.9 → 8.53 / 15.9 | 454 / 561554 → 457 / 566616 | 1800 → 1928 | 2625 / 18 → 2535 / 17 |
+
+### Vending and products · 13 Dec 2026
+
+**Vending · Deployed.** [PR #823](https://github.com/Smartsec916/the-darknet-district-site/pull/823) · 5767ee47ec527c55d3739d16b661f9e15e3f8374 · Pages 2413 deployed. Tests 2625. Verified **Alpha 1.625** against public HUD, script and model hashes. Public guest run with server writes blocked. Two licensed outer cabinets, one new central cabinet. Center stock has a non-emissive material with the case lamp first. Checked all three vending prompts and all four M001 objectives. See work/first/release823.log and vend-live.log.
+
+- M001 optional hallway stop. Approach district-vending then vend-drinks, vend-dispensary and vend-neurohackers. Checked the bank sightline, individual selection and opening and closing each vendor catalog. No actor or animation assigned to these static fixtures. No new story step, encounter, payment, effect, gate or stock overrides. Keep pod vending separate. Revisit carried goods when testing inventory and quest deliveries. No live purchases or real accounts.
+- tools/fidelity/dispenser.py and pack.cjs --dispenser. 4,216 triangles, 8,712 vertices, 215,896 bytes without additional image downloads. Glass, hardware, reader, four price rails and 20 two-deep lanes stay aligned with the new shell. district-rooms.js uses the available shelf listing or the original 25-item list. Mesh profiles and print sheets share a non-emissive PBR material per room. Stock lighting checked at slot zero. All private models stay out of source control.
+- tests/fitting-bay-browser.cjs with PODS=1 AISLE=1 TERMINALS=1 VENDING=1 RECOVERY=1 QUALITY=low BLOCK_OUTER=1 BLOCK_DISPENSER=1. Missing shells still show all three stocked cabinets and permit all three interactions. See work/first/disp-missing.log. Local suite 2,598 passed and three skipped in dispenser.tap.
+- Matched desktop Chrome local fallback views, hidden roaming crowd, 900 frames each. Separate runs without other builds, sampled clocks and host load. No persistent GPU settings changes. The two licensed outside machines require a separate public check. The 1080p bank moved from 918 to 238 draws, 9.67 to 6.05 ms mean, and 81.7 to 118.6 FPS for the 1% low. Low had a large host load spike in the first series. Reversing order restored near-cap throughput at all six views. Bank and shelf lows were still weaker on the busier host. Recheck the first pod transition and these lows on target hardware. No handheld or physical VR measurement.
+
+Ready / pod / longest gap (ms) 720p 5613 / 276 / 173 → 5625 / 517 / 293, 1080p 5470 / 270 / 170 → 5461 / 276 / 158, Low 8016 / 549 / 429 → 8564 / 1106 / 904.
+
+| Profile | View | Mean / 1% low FPS | Mean / worst ms | Draws / triangles | Device MiB | GPU MHz / CPU % |
+| --- | --- | --- | --- | --- | --- | --- |
+| 720p | vend bank | 110.8 / 85.1 → 162.0 / 112.1 | 9.03 / 12.9 → 6.17 / 11.1 | 918 / 299116 → 238 / 329100 | 1612 → 1608 | 1095 / 20 → 1485 / 20 |
+| 720p | vend drinks | 143.4 / 111.1 → 165.1 / 119.8 | 6.97 / 10.0 → 6.06 / 8.9 | 542 / 294584 → 188 / 322696 | 1612 → 1608 | 1470 / 18 → 1530 / 18 |
+| 720p | vend shelf | 159.8 / 111.8 → 164.0 / 110.2 | 6.26 / 10.5 → 6.10 / 10.8 | 340 / 289364 → 190 / 327656 | 1613 → 1615 | 1725 / 18 → 1620 / 20 |
+| 720p | vend dispensary | 164.6 / 111.5 → 165.0 / 116.0 | 6.07 / 10.4 → 6.06 / 9.7 | 220 / 287952 → 150 / 315928 | 1613 → 1615 | 1845 / 19 → 1800 / 19 |
+| 720p | vend neurohackers | 148.6 / 109.9 → 164.9 / 109.8 | 6.73 / 9.8 → 6.07 / 10.3 | 480 / 292520 → 182 / 316992 | 1614 → 1616 | 1515 / 19 → 1545 / 22 |
+| 720p | vend side | 126.9 / 66.1 → 146.5 / 103.2 | 7.88 / 33.8 → 6.83 / 11.9 | 666 / 294120 → 338 / 319944 | 1614 → 1616 | 1230 / 18 → 1425 / 20 |
+| 1080p | vend bank | 103.4 / 81.7 → 165.2 / 118.6 | 9.67 / 13.2 → 6.05 / 10.2 | 918 / 299116 → 238 / 329100 | 1744 → 1869 | 2475 / 19 → 2610 / 16 |
+| 1080p | vend drinks | 136.2 / 101.7 → 165.2 / 120.6 | 7.34 / 11.3 → 6.05 / 8.9 | 542 / 294584 → 188 / 322696 | 1758 → 1878 | 2595 / 19 → 2535 / 19 |
+| 1080p | vend shelf | 157.9 / 117.5 → 164.8 / 114.8 | 6.33 / 9.4 → 6.07 / 10.4 | 340 / 289364 → 190 / 327656 | 1813 → 1740 | 2475 / 19 → 2490 / 16 |
+| 1080p | vend dispensary | 164.5 / 110.6 → 165.0 / 119.0 | 6.08 / 9.6 → 6.06 / 9.3 | 220 / 287952 → 150 / 315928 | 1813 → 1753 | 2265 / 17 → 2385 / 15 |
+| 1080p | vend neurohackers | 129.5 / 97.6 → 165.1 / 119.2 | 7.72 / 11.2 → 6.06 / 9.5 | 480 / 292520 → 182 / 316992 | 1813 → 1810 | 2595 / 18 → 2550 / 17 |
+| 1080p | vend side | 106.3 / 82.3 → 164.7 / 114.2 | 9.41 / 13.7 → 6.07 / 10.0 | 666 / 294120 → 338 / 319944 | 1813 → 1810 | 2235 / 17 → 2535 / 20 |
+| Low | vend bank | 156.5 / 116.6 → 135.9 / 84.3 | 6.39 / 9.3 → 7.36 / 12.9 | 428 / 137460 → 93 / 146924 | 1345 → 1322 | 405 / 18 → 450 / 73 |
+| Low | vend drinks | 165.3 / 117.2 → 111.4 / 46.6 | 6.05 / 9.8 → 8.98 / 25.9 | 245 / 135280 → 69 / 144472 | 1349 → 1328 | 465 / 15 → 1050 / 83 |
+| Low | vend shelf | 165.4 / 114.8 → 144.6 / 63.8 | 6.05 / 10.0 → 6.92 / 22.6 | 143 / 132832 → 70 / 146290 | 1360 → 1342 | 495 / 14 → 555 / 37 |
+| Low | vend dispensary | 165.0 / 119.8 → 149.3 / 90.0 | 6.06 / 9.3 → 6.70 / 12.8 | 86 / 132132 → 52 / 142704 | 1360 → 1342 | 585 / 14 → 585 / 35 |
+| Low | vend neurohackers | 164.8 / 112.5 → 157.9 / 90.7 | 6.07 / 10.6 → 6.33 / 12.0 | 215 / 134374 → 67 / 143490 | 1361 → 1343 | 495 / 15 → 495 / 19 |
+| Low | vend side | 163.1 / 84.4 → 147.4 / 82.8 | 6.13 / 28.5 → 6.78 / 15.2 | 300 / 138854 → 137 / 148332 | 1361 → 1344 | 420 / 16 → 495 / 18 |
+
+Low repeat, new first
+
+Ready / pod / longest gap (ms) Low 5001 / 422 / 317 → 8718 / 602 / 457.
+
+| Profile | View | Mean / 1% low FPS | Mean / worst ms | Draws / triangles | Device MiB | GPU MHz / CPU % |
+| --- | --- | --- | --- | --- | --- | --- |
+| Low | vend bank | 165.0 / 125.0 → 164.8 / 111.5 | 6.06 / 8.1 → 6.07 / 14.7 | 428 / 137460 → 93 / 146924 | 1349 → 1383 | 435 / 17 → 465 / 30 |
+| Low | vend drinks | 165.0 / 120.2 → 164.8 / 118.0 | 6.06 / 8.8 → 6.07 / 9.2 | 245 / 135280 → 69 / 144472 | 1353 → 1383 | 465 / 14 → 465 / 17 |
+| Low | vend shelf | 165.0 / 123.0 → 164.7 / 101.1 | 6.06 / 8.5 → 6.07 / 16.0 | 143 / 132832 → 70 / 146290 | 1364 → 1390 | 495 / 14 → 510 / 22 |
+| Low | vend dispensary | 165.0 / 119.8 → 165.0 / 125.5 | 6.06 / 9.2 → 6.06 / 8.8 | 86 / 132132 → 52 / 142704 | 1364 → 1390 | 585 / 13 → 555 / 11 |
+| Low | vend neurohackers | 165.0 / 122.4 → 165.0 / 122.0 | 6.06 / 9.1 → 6.06 / 9.0 | 215 / 134374 → 67 / 143490 | 1365 → 1391 | 480 / 15 → 465 / 13 |
+| Low | vend side | 165.0 / 118.6 → 165.0 / 122.6 | 6.06 / 8.7 → 6.06 / 9.0 | 300 / 138852 → 137 / 148332 | 1365 → 1391 | 420 / 16 → 510 / 13 |
+
+### Nyx and the oxygen lounge · 13 Dec 2026
+
+**Nyx and the oxygen lounge · Deployed.** [PR #824](https://github.com/Smartsec916/the-darknet-district-site/pull/824) · 30d1d6628ba33dc8c3e9b9c209633a76ba56363e · Pages 2415 deployed. Tests 2627. Verified **Alpha 1.627** against public HUD, script and model hashes. Public guest run with server writes blocked. Rechecked the counter, Nyx’s lights, the bartender prompt and M001. See work/first/release824.log and nyx-live.log.
+
+- The district-bar prompt in M001 is an optional conversation. The authored speaker key is Bartender, tied to nyx-district. The existing scene has a line and automatic dismissal. Do not turn decorative menus or masks into transactions. District Errand also lists visit-bar and visit-shop with a return to Iris in beginner.js. The visit/report chain, custom mission-giver offers and external encounter overrides still need independent quest playthroughs. No default local Chance Encounter seed was moved or added.
+- Inspected the original actor at the approach, counter and conversation. Check the enabled model because the procedural fallback uses the same node name. Observed idle, wipe, talk and automatic idle return. Her alternate look-around is conditional. Preserve speech, timing, model, scale, gestures and voice. Revisit subtle hand contact and inherited crowd animation under real activity. No new access rules.
+- tools/fidelity/oxygen.py (4,634 triangles, 222,008 bytes) and booth.py (2,172 triangles, 111,356 bytes, reused twice). Both bind the existing trim sheet. Seat and table heights, four mask posts, counter, tanks, menus, stools, attendants and walkable areas retain existing placements. Use per-tile UVs on the slip-resistant floor. The pod projection is confined to its original callers. The first wide capture showed hazard paint across the floor and was discarded after fixing that projection. Use the roomUV images for review.
+- The visibility optimization applies inside the lounge on Medium and higher with its opaque rear liner ready. Live bounding boxes must project fully inside it. No gameplay visibility flags or interaction changes. Compared seven positions in work/first/finalWall.log with the test switch in work/study-wall.js. At the bartender 570 active meshes fell to 374. All four 720p reference captures of that sightline had identical hashes. Small differences at other angles were consistent with motion. Recheck if the wall, view family or entrances change. No headset or handheld test.
+- Local browser flags PODS=1 AISLE=1 LOUNGE=1. Verify fallback with BLOCK_LOUNGE=1. Also repeat with QUALITY=low. See work/first/roomUV*.log and lounge-missing.log. Full suite 2,600 passed and three skipped in oxygen-end.tap. Timings below use 900 frames per mark, identical cameras, hidden roaming crowd and sampled GPU clocks without concurrent builds. Entrances were repeated for 1,800 frames due to clock variance and occasional long frames.
+
+Ready / pod / longest gap (ms) 720p 5497 / 278 / 168 → 5600 / 437 / 268, 1080p 5454 / 273 / 173 → 5685 / 470 / 269, Low 5216 / 443 / 359 → 5271 / 479 / 392.
+
+| Profile | View | Mean / 1% low FPS | Mean / worst ms | Draws / triangles | Device MiB | GPU MHz / CPU % |
+| --- | --- | --- | --- | --- | --- | --- |
+| 720p | bar room | 135.0 / 79.7 → 139.8 / 113.1 | 7.41 / 15.3 → 7.15 / 9.4 | 439 / 854092 → 444 / 892888 | 1611 → 1618 | 945 / 19 → 1110 / 17 |
+| 720p | bar nyx | 96.3 / 77.2 → 131.6 / 102.7 | 10.38 / 13.5 → 7.60 / 10.3 | 878 / 926239 → 490 / 807172 | 1611 → 1618 | 1035 / 18 → 1260 / 18 |
+| 720p | bar counter | 105.0 / 77.1 → 140.8 / 108.3 | 9.52 / 15.3 → 7.10 / 10.5 | 826 / 869000 → 442 / 749954 | 1611 → 1618 | 1110 / 18 → 1455 / 18 |
+| 720p | bar seating | 165.0 / 121.0 → 160.8 / 126.2 | 6.06 / 9.1 → 6.22 / 8.3 | 148 / 295736 → 162 / 310620 | 1611 → 1618 | 930 / 20 → 960 / 17 |
+| 1080p | bar room | 148.0 / 105.0 → 131.2 / 76.9 | 6.76 / 10.4 → 7.62 / 25.2 | 436 / 854044 → 440 / 890820 | 1873 → 1874 | 2475 / 25 → 2070 / 20 |
+| 1080p | bar nyx | 97.7 / 55.9 → 130.2 / 84.3 | 10.24 / 30.9 → 7.68 / 12.8 | 879 / 926259 → 490 / 807172 | 1881 → 1882 | 1965 / 18 → 2625 / 21 |
+| 1080p | bar counter | 98.2 / 80.4 → 140.2 / 109.6 | 10.18 / 13.5 → 7.13 / 9.9 | 827 / 869015 → 442 / 749954 | 1881 → 1882 | 2550 / 17 → 2625 / 18 |
+| 1080p | bar seating | 165.0 / 121.6 → 161.0 / 120.2 | 6.06 / 8.7 → 6.21 / 8.9 | 148 / 295736 → 167 / 310715 | 1881 → 1883 | 2100 / 15 → 2205 / 20 |
+| Low | bar room | 165.0 / 125.9 → 164.1 / 97.4 | 6.06 / 8.1 → 6.09 / 23.5 | 146 / 297373 → 145 / 302535 | 1350 → 1349 | 375 / 14 → 420 / 15 |
+| Low | bar nyx | 132.1 / 102.5 → 164.3 / 126.2 | 7.57 / 11.1 → 6.09 / 8.5 | 349 / 350917 → 344 / 352441 | 1354 → 1353 | 345 / 17 → 465 / 20 |
+| Low | bar counter | 139.6 / 111.9 → 164.8 / 124.7 | 7.16 / 9.8 → 6.07 / 8.4 | 329 / 346357 → 328 / 347951 | 1354 → 1353 | 375 / 16 → 525 / 18 |
+| Low | bar seating | 165.0 / 123.1 → 165.0 / 127.8 | 6.06 / 9.4 → 6.06 / 8.6 | 48 / 133496 → 52 / 140186 | 1354 → 1353 | 1005 / 11 → 300 / 12 |
+
+At 1080p Nyx improved from 10.24 to 7.68 ms and the counter from 10.18 to 7.13 ms. The first entrance view was slower at lower GPU clocks. Reversed 1080p measurements matched at 8.36 ms. Low cost 0.17 ms on the repeat. Clock variance limits attribution.
+
+Entrance repeat
+
+Ready / pod / longest gap (ms) 1080p 5515 / 271 / 176 → 5667 / 398 / 262, Low 5168 / 428 / 350 → 5277 / 455 / 374.
+
+| Profile | View | Mean / 1% low FPS | Mean / worst ms | Draws / triangles | Device MiB | GPU MHz / CPU % |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1080p | bar room | 119.6 / 76.8 → 119.6 / 81.2 | 8.36 / 26.4 → 8.36 / 14.5 | 440 / 853420 → 445 / 891741 | 1863 → 1907 | 1845 / 18 → 2325 / 20 |
+| Low | bar room | 165.0 / 124.1 → 160.4 / 122.5 | 6.06 / 8.5 → 6.23 / 9.2 | 144 / 296329 → 149 / 302686 | 1350 → 1345 | 375 / 15 → 405 / 17 |
+
+### District arcade · 13 Dec 2026
+
+**District arcade · Testing.** codex/district-arcade. Five shared cabinet shells, unobstructed attract screens and two local lamps. See work/first/arcade.html, cabSupported and cabBlocked. Public verification pending.
+
+- Optional stop before the first exit. Use the live district-arcade.js registry over early placeholder plans. Check district-arcade-metashift, hotel, blackout, zombies and overdrive individually. Each has its own display, poster, controls and launch route. Inspected the entry, change machine, carpet, sign lighting and back wall. Preserve specialty controls and original art. No dedicated speaker, required objective or default local Chance Encounter was identified for this bank. Keep the separate arcade-seat activity clear of a standing player. Custom missions, full play sessions, multiplayer, scores and random visitor occupancy need separate checks.
+- The earlier shells covered part of each attract animation. Fit the new open-front hardware around the moving screens and retain fallback controls. tools/fidelity/cabinet.py, one 98,312-byte packed mesh at 1,920 triangles reused five times, no extra texture downloads. Only light sources and displays glow. Keep the overhead spill local to the bank. Inspect the five screens at the door and from E range.
+- Local browser used E, checked each embedded page and Exit Game back to the same prompt. See work/first/cabOrder.log, cabSupported.log and cabBlocked.log. Timings below use 900 frames per view with hidden roaming crowd, separated from local builds. All three profiles reached the display limit. Clocks varied most on Low. No general speedup inferred. Check the higher peak transition gaps separately from steady frames.
+
+Ready / pod / longest gap (ms) 720p 5782 / 457 / 254 → 5737 / 488 / 293, 1080p 5773 / 458 / 234 → 5703 / 402 / 296, Low 5100 / 469 / 362 → 5513 / 510 / 404.
+
+| Profile | View | Mean / 1% low FPS | Mean / worst ms | Draws / triangles | Device MiB | GPU MHz / CPU % |
+| --- | --- | --- | --- | --- | --- | --- |
+| 720p | arcade metashift | 165.1 / 120.6 → 165.0 / 124.8 | 6.06 / 8.8 → 6.06 / 8.8 | 124 / 236068 → 116 / 244492 | 1578 → 1583 | 990 / 17 → 990 / 14 |
+| 720p | arcade hotel | 165.0 / 119.8 → 165.0 / 120.3 | 6.06 / 9.0 → 6.06 / 8.9 | 134 / 236212 → 128 / 249028 | 1578 → 1583 | 1005 / 15 → 1005 / 14 |
+| 720p | arcade blackout | 164.9 / 123.1 → 165.1 / 120.6 | 6.06 / 8.4 → 6.06 / 8.6 | 134 / 236212 → 126 / 248452 | 1578 → 1583 | 1020 / 16 → 1005 / 14 |
+| 720p | arcade zombies | 165.0 / 119.7 → 165.0 / 118.9 | 6.06 / 9.5 → 6.06 / 10.9 | 140 / 235156 → 140 / 247780 | 1578 → 1583 | 1035 / 14 → 1005 / 14 |
+| 720p | arcade overdrive | 165.0 / 121.1 → 165.0 / 119.7 | 6.06 / 8.7 → 6.06 / 8.8 | 108 / 234756 → 100 / 243180 | 1578 → 1583 | 1035 / 16 → 1005 / 15 |
+| 1080p | arcade metashift | 165.0 / 123.0 → 165.0 / 122.0 | 6.06 / 8.7 → 6.06 / 8.6 | 124 / 236068 → 116 / 244492 | 1840 → 1837 | 2025 / 15 → 2025 / 17 |
+| 1080p | arcade hotel | 164.9 / 120.6 → 165.0 / 123.6 | 6.06 / 9.1 → 6.06 / 8.7 | 134 / 236212 → 128 / 249028 | 1849 → 1861 | 2100 / 15 → 2070 / 14 |
+| 1080p | arcade blackout | 165.1 / 121.3 → 165.0 / 124.3 | 6.06 / 8.6 → 6.06 / 8.4 | 135 / 236218 → 126 / 248452 | 1849 → 1861 | 2085 / 16 → 2070 / 17 |
+| 1080p | arcade zombies | 165.0 / 120.8 → 165.0 / 120.3 | 6.06 / 8.8 → 6.06 / 9.3 | 140 / 235156 → 140 / 247780 | 1849 → 1861 | 2145 / 14 → 2070 / 14 |
+| 1080p | arcade overdrive | 165.0 / 125.7 → 165.0 / 120.8 | 6.06 / 8.2 → 6.06 / 9.2 | 108 / 234756 → 100 / 243180 | 1849 → 1862 | 2145 / 16 → 2130 / 20 |
+| Low | arcade metashift | 165.0 / 122.3 → 165.1 / 129.3 | 6.06 / 8.5 → 6.06 / 8.1 | 47 / 113944 → 43 / 118156 | 1305 → 1323 | 1005 / 12 → 330 / 12 |
+| Low | arcade hotel | 165.0 / 125.7 → 165.0 / 125.7 | 6.06 / 8.4 → 6.06 / 8.3 | 50 / 114008 → 47 / 120416 | 1309 → 1327 | 1020 / 12 → 330 / 12 |
+| Low | arcade blackout | 164.9 / 130.2 → 165.0 / 126.1 | 6.06 / 8.1 → 6.06 / 8.4 | 49 / 114004 → 45 / 120124 | 1309 → 1327 | 690 / 12 → 330 / 11 |
+| Low | arcade zombies | 165.0 / 126.6 → 165.0 / 122.1 | 6.06 / 8.2 → 6.06 / 8.6 | 53 / 113480 → 53 / 119792 | 1309 → 1327 | 930 / 12 → 330 / 12 |
+| Low | arcade overdrive | 165.0 / 125.0 → 165.0 / 126.4 | 6.06 / 8.5 → 6.06 / 8.4 | 39 / 113128 → 35 / 117340 | 1309 → 1327 | 300 / 13 → 315 / 15 |
+
+### VR viewing strip · 13 Dec 2026
+
+**VR viewing strip · Testing.** codex/district-vr. Fitted selection console and charging bays, two play mats, gaze correction and journey tests. Compare work/first/studio.html, studio-repeat.html and studio-control.html. Public verification pending.
+
+- Optional stop reached from the hall during M001. No new objectives, NPCs, access logic or local Chance Encounter seeds. Separate sessions from the campaign. Sable Quon watches, Cade Moreno and Lumi Ashby take the north and south stations. Respect the existing Pixel visit override. Review occasional off-seat poses in the viewing strip during future crowd work. The test used local simulated account data. No shared hub, paid content, persistent achievement or headset device test.
+- The existing three listed experiences are Relax in a Forest, Tropical Escape and Play in a Bedroom. Keep the unlisted simulator out of the picker. Checked the forest departure, both walk clips, routes past the end gaps and return to the rig. In Tropical Escape used the menu, rack, cast, reel and rod return. The fishing regression simulates progress before the final catch. In the suite checked attention, conversation, gestures, camera distance and mesh continuity. Remaining optional work includes the forest paths, seating and water, beach materials, suite furnishings, extended interactions and shared visits. Keep all original identities, definitions and voice slots.
+- Generated concourse.py (1,920 triangles, 97,652 bytes) and cradle.py (3,332 triangles, 173,700 bytes) for the District. One primitive each with the existing PBR atlas. Preserve streamed headsets, controller rings, prompt and collision. Replace the stretched menu with a 512 × 384 live surface and keep booth spill off the hallway. Test the bare non-emissive pads and painted line separately from active perimeter strips. Verified substituted and blocked assets in work/first/studioLive.log and studioFallback.log. The menu returned the same three choices in each.
+- tests/vr-viewing-strip.cjs leaves via the current hatch and waits for the actual prompt before selecting a session. Run the booth exit, fishing and close-up tests against a local host with the verified asset cache. See work/first/final-booth-exit.log, coast-retest.log and roll-room.log. After the correction 151 samples of Nadia, Kai, Zane and Luna peaked at about four degrees with no missing mesh parts or bind poses. The group test starts at the actual terminal. Its old street spawn and fixed 800 ms delay could start the next simulation before the District was ready. Wait for walking mode in the District. Nadia and Kai reached 8.22 and 8.88 degrees of added roll on separate close-ups. The repeating gestures differ across runs. Correct excess inclination about the final gaze axis while preserving the animation and keep the original 8-degree regression limit.
+- Desktop Chrome, 900 frames per fixed mark, roaming crowd hidden. Repeated the two 1080p central views at 1,800 frames due to different 1% lows. Local clocks sampled with no simultaneous builds during measurements. Compare clock and CPU samples before interpreting performance. At 2,625 MHz the last pair held 6.06–6.08 ms means with six fewer calls per view but 1% lows fell 119.4 to 113.5 and 117.7 to 112.5. Other runs changed direction, including one slower baseline menu at 2,490 MHz. Do not claim a speedup. Recheck long transition frames and the cost of the larger 5 Hz screen uncapped. These figures measure the District viewing strip with a capped display. Simulation worlds and actor tests were separate.
+
+Ready / pod / longest gap (ms) 720p 5813 / 519 / 306 → 5722 / 436 / 359, 1080p 5547 / 441 / 309 → 5652 / 438 / 329, Low 5404 / 559 / 447 → 5432 / 544 / 442.
+
+| Profile | View | Mean / 1% low FPS | Mean / worst ms | Draws / triangles | Device MiB | GPU MHz / CPU % |
+| --- | --- | --- | --- | --- | --- | --- |
+| 720p | vr rack | 165.0 / 122.0 → 165.0 / 121.8 | 6.06 / 9.3 → 6.06 / 8.6 | 236 / 287248 → 236 / 293236 | 1610 → 1618 | 1260 / 18 → 1290 / 17 |
+| 720p | vr hall | 165.0 / 118.9 → 164.8 / 120.6 | 6.06 / 9.3 → 6.07 / 9.6 | 132 / 263016 → 126 / 266088 | 1610 → 1618 | 1125 / 16 → 1140 / 15 |
+| 720p | vr menu | 165.0 / 124.7 → 165.0 / 121.3 | 6.06 / 8.6 → 6.06 / 8.9 | 130 / 262996 → 124 / 266068 | 1610 → 1618 | 1245 / 18 → 1200 / 15 |
+| 720p | vr north | 165.0 / 122.0 → 165.0 / 124.0 | 6.06 / 8.9 → 6.06 / 8.3 | 98 / 262460 → 98 / 261788 | 1610 → 1618 | 1380 / 14 → 1380 / 16 |
+| 720p | vr south | 165.0 / 123.3 → 165.0 / 122.0 | 6.06 / 9.0 → 6.06 / 8.9 | 106 / 262740 → 106 / 262068 | 1610 → 1618 | 1410 / 15 → 1380 / 18 |
+| 1080p | vr rack | 165.0 / 118.3 → 165.0 / 124.5 | 6.06 / 10.7 → 6.06 / 8.5 | 236 / 287248 → 236 / 293236 | 1873 → 1883 | 2625 / 18 → 2625 / 18 |
+| 1080p | vr hall | 165.0 / 128.4 → 164.8 / 120.5 | 6.06 / 8.0 → 6.07 / 8.8 | 132 / 263016 → 126 / 266088 | 1881 → 1892 | 2625 / 14 → 2625 / 16 |
+| 1080p | vr menu | 164.9 / 122.8 → 165.0 / 126.1 | 6.06 / 8.5 → 6.06 / 8.6 | 130 / 262996 → 124 / 266068 | 1881 → 1892 | 2625 / 13 → 2625 / 14 |
+| 1080p | vr north | 164.6 / 117.0 → 165.0 / 125.7 | 6.08 / 10.5 → 6.06 / 8.6 | 98 / 262460 → 98 / 261788 | 1881 → 1892 | 2625 / 21 → 2625 / 18 |
+| 1080p | vr south | 165.0 / 122.6 → 165.0 / 123.8 | 6.06 / 8.7 → 6.06 / 8.4 | 106 / 262740 → 106 / 262068 | 1881 → 1892 | 2625 / 17 → 2625 / 17 |
+| Low | vr rack | 165.0 / 124.7 → 165.0 / 125.7 | 6.06 / 8.5 → 6.06 / 8.4 | 99 / 121282 → 99 / 124254 | 1325 → 1351 | 390 / 16 → 420 / 15 |
+| Low | vr hall | 165.0 / 122.6 → 165.0 / 124.0 | 6.06 / 8.4 → 6.06 / 8.3 | 52 / 114802 → 49 / 116338 | 1329 → 1355 | 345 / 13 → 345 / 11 |
+| Low | vr menu | 165.0 / 126.9 → 165.0 / 125.3 | 6.06 / 8.2 → 6.06 / 8.8 | 51 / 114792 → 48 / 116328 | 1330 → 1355 | 375 / 16 → 390 / 11 |
+| Low | vr north | 165.0 / 122.1 → 165.0 / 120.5 | 6.06 / 9.0 → 6.06 / 8.8 | 37 / 114534 → 37 / 114198 | 1330 → 1355 | 405 / 15 → 405 / 10 |
+| Low | vr south | 165.0 / 118.9 → 165.0 / 125.7 | 6.06 / 9.5 → 6.06 / 8.3 | 40 / 114666 → 40 / 114330 | 1330 → 1355 | 405 / 14 → 405 / 16 |
+
+1080p repeats
+
+Ready / pod / longest gap (ms) 1080p 5765 / 471 / 308 → 5838 / 571 / 351.
+
+| Profile | View | Mean / 1% low FPS | Mean / worst ms | Draws / triangles | Device MiB | GPU MHz / CPU % |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1080p | vr hall | 161.8 / 99.9 → 165.2 / 118.2 | 6.18 / 13.0 → 6.05 / 10.0 | 132 / 263016 → 126 / 266088 | 1875 → 1869 | 2625 / 21 → 2625 / 26 |
+| 1080p | vr menu | 136.8 / 82.4 → 164.9 / 119.7 | 7.31 / 14.4 → 6.07 / 9.3 | 130 / 262996 → 124 / 266068 | 1743 → 1878 | 2490 / 20 → 2625 / 29 |
+
+Ready / pod / longest gap (ms) 1080p 9045 / 432 / 302 → 5722 / 499 / 389.
+
+| Profile | View | Mean / 1% low FPS | Mean / worst ms | Draws / triangles | Device MiB | GPU MHz / CPU % |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1080p | vr hall | 165.1 / 119.4 → 164.9 / 113.5 | 6.06 / 10.8 → 6.06 / 10.5 | 132 / 263016 → 126 / 266088 | 1873 → 1883 | 2625 / 18 → 2625 / 17 |
+| 1080p | vr menu | 165.0 / 117.7 → 164.4 / 112.5 | 6.06 / 9.3 → 6.08 / 9.5 | 130 / 262996 → 124 / 266068 | 1881 → 1743 | 2625 / 16 → 2625 / 15 |
 
 ## Per-stop procedure
 
