@@ -1,10 +1,12 @@
 # The Darknet District — current AI handoff
 
-## 13 Dec 2026 — District services through the first exit
+## 13 Dec 2026 — District to Old Town
 
-**Resume outside the District in Old Town.** Use work/district-fidelity. Verify the vestibule release first. Replace the self-lit brick and generic painted slogans along the first walk to NULL. Compare the live camera with the approved alley experiment, including the unlit wall. Keep F8, guest setup and comparison UI isolated in the lab. Then fit the physical street modules and pavement, check quarter streaming, navigation and sightlines, and follow M002 to Juno Vex and Halden Reyes. Include optional Old Town encounters, The Function and Milked on the route. Preserve the optional District and simulation backlog below.
+**Resume along the M002 route to NULL.** Use work/district-fidelity. Verify the Old Town paint release. The shared portal and painted brick are in place. First expand hand-painted work in the other NeoChinatown alleys with distinct illustrations, adult satire and the owner’s exact WarFlying slogan. Then continue with the approved Blender street fittings and wet pavement on the stretch from the District to the north opening. Verify occlusion in both directions, streaming, taxi, Alley Life, and day and night residents. Then follow the arrow to NULL, the call and the two-person photo, The Function and optional Old Town content. Keep later Milked, Tea Room and travel objectives, plus the optional District and simulation backlog, on the roadmap.
 
-**District vestibule · Testing.** codex/district-entrance. New door leaves and scanner reader. Checked both directions and blocked-model recovery. See work/first/passage.html and passage-control.html. Public verification pending.
+**Old Town brick and paint · Testing.** codex/old-town-masonry. Non-emitting brick, one transparent atlas, wall lighting and bare-brick fallback. See work/first/alley.html and alley-repeat.html. Public verification pending.
+
+**District vestibule · Deployed.** [PR #827](https://github.com/Smartsec916/the-darknet-district-site/pull/827) · 055d64e6f2ceb4081d2d56d29bfd67f9d61a75f5 · Pages 2422 deployed. Tests 2634. Verified **Alpha 1.634** against public HUD, script and model hashes. Public guest run with server writes blocked. Checked eight leaves and one reader in each scene. Completed M001, crossed on foot, scanned and returned to the hall. See work/first/release827.log and gate-live.log.
 
 **VR viewing strip · Deployed.** [PR #826](https://github.com/Smartsec916/the-darknet-district-site/pull/826) · 47c93331ff5a410097aeb9a3b53a9c7ca8e154ef · Pages 2419 deployed. Tests 2631. Verified **Alpha 1.631** against public HUD, script and model hashes. Public guest run with server writes blocked. New dock and terminal, four local light lists and non-emissive mat checked. Opened and closed the experience selector and checked M001. See work/first/release826.log and studio-live.log.
 

@@ -69,6 +69,7 @@ const server=http.createServer((req,res)=>{
  if(fallback)await page.route('**/aisle.glb*',r=>r.abort());
  if(process.env.BLOCK_DISPENSER==='1')await page.route('**/dispenser.glb*',r=>r.abort());
  if(process.env.BLOCK_OUTER==='1')await page.route('**/vending-neon.vrpak*',r=>r.abort());
+ if(process.env.BLOCK_PAINT==='1')await page.route('**/paint.webp*',r=>r.abort());
  if(process.env.BLOCK_PASSAGE==='1')await page.route(/\/(reader|leaf)\.glb/,r=>r.abort());
  if(process.env.BLOCK_STUDIO==='1')await page.route(/\/(cradle|concourse)\.glb/,r=>r.abort());
  if(process.env.BLOCK_CABINET==='1')await page.route('**/cabinet.glb*',r=>r.abort());
@@ -434,6 +435,24 @@ const server=http.createServer((req,res)=>{
    await at('exit-chamber',0,24.93,0,.08);
    await cross('street',0);
    await at('street-out',0,18.1,0,.04);
+   if(process.env.MASONRY==='1'){
+    const missing=process.env.BLOCK_PAINT==='1';
+    if(!missing)await page.waitForFunction(()=>VoidBabylon.scene.textures.some(t=>t.name.endsWith('paint.webp')&&t.isReady()),null,{timeout:20000});
+    const check=await page.evaluate(()=>{
+     const s=VoidBabylon.scene,m=s.getMaterialByName('ncz-alley-brick');
+     const walls=s.meshes.filter(x=>x.material===m&&x.isEnabled()&&x.getTotalVertices());
+     const paint=m.pluginManager?.getPlugin('StreetPaint');
+     const texture=paint?.pigment;
+     return [m.getClassName(),m.emissiveColor.asArray(),!!m.emissiveTexture,m.metallic,m.roughness,
+       !!m.bumpTexture,!!m.albedoTexture,!!paint,
+       [texture?.getSize().width,texture?.getSize().height],walls.length>0&&walls.every(w=>m.isReady(w)),s.meshes.filter(x=>x.name==='alley-lamp-wash').length];
+    });
+    console.log('masonry',check);
+    assert.deepEqual(check,['PBRMaterial',[0,0,0],false,0,.86,true,true,true,missing?[1,1]:[2048,1024],true,0]);
+    await at('paint-watch',1.77,15.41,0,-.06);
+    await at('paint-cat',6.19,16.22,Math.PI,0);
+    await at('paint-west',-1.1,16.98,-1.18,.035);
+   }
    await at('street-return',-.24,15.9,Math.PI,.05);
    await at('street-scanner',-.3,21.13,Math.PI,.06);
    await cross('interior',Math.PI);

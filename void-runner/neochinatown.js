@@ -2,6 +2,114 @@
    layout() is engine-independent gameplay data (walls, interactions, signs).
    build() is presentation only; it never changes collision or progression. */
 (function(root){
+ // Atlas rectangles in px, wear, then wall, centre (metres) and painted width.
+ // Positive wall faces the player looking north. Reverse X on the south run.
+ const alleyPaint={width:2048,height:1024,tiles:[
+   ['watch',0,0,960,544,.12,1,125.13,1.76,4.28],
+   ['cat',960,0,576,544,.07,-1,120.71,1.69,2.51],
+   ['koi',1536,0,512,544,.37,1,117.35,1.48,2.19],
+   ['product',0,544,624,288,.32,-1,101.05,1.95,2.87],
+   ['nullTag',624,544,480,288,.22,1,133.99,1.66,2.21],
+   ['camera',1104,544,360,288,.68,1,120.91,2.05,1.00],
+   ['town',1464,544,584,288,.39,1,79.88,2.05,4.22],
+   ['bones',0,832,448,192,.32,-1,81.87,1.58,2.23],
+   ['tally',448,832,416,192,.36,1,98.08,1.53,1.42],
+   ['code',864,832,416,192,.47,1,103.14,1.84,1.88],
+   ['obey',1280,832,768,192,.80,-1,97.76,2.53,3.46]
+ ]};
+ // Paint directly into the wall's PBR albedo. Only the alley-facing skin
+ // receives paint, regardless of how Babylon batches the original buildings.
+ function paintBrick(B,brick,atlas,blank){
+   const f=n=>n.toFixed(6);
+   const project=alleyPaint.tiles.map(([,x,y,w,h,,side,cx,cy,metres])=>{
+     const scale=w/metres;
+     return `
+   delta=vPositionW.xy-vec2(${f(cx)},${f(cy)});
+   if(abs(vPositionW.z-${side>0?'(-55.5)':'(-61.6)'})<.012 &&
+      abs(delta.x)<${f(metres/2)} && abs(delta.y)<${f(h/scale/2)}){
+     pixel=vec2(${f(x+w/2)},${f(y+h/2)})+delta*vec2(${f(scale*side)},${f(-scale)});
+   }`;
+   }).join('');
+   class StreetPaint extends B.MaterialPluginBase{
+     constructor(){super(brick,'StreetPaint',172,{});this._enable(true)}
+     getClassName(){return 'StreetPaint'}
+     getSamplers(names){names.push('wallInk')}
+     getActiveTextures(textures){textures.push(atlas)}
+     hasTexture(texture){return texture===atlas}
+     // Babylon also reports the checkerboard error substitute as ready.
+     get pigment(){
+       if(!atlas.isReady()||atlas.loadingError)return blank;
+       const size=atlas.getSize();
+       return size.width===alleyPaint.width&&size.height===alleyPaint.height?atlas:blank;
+     }
+     bindForSubMesh(ubo){ubo.setTexture('wallInk',this.pigment)}
+     getCustomCode(type){
+       if(type!=='fragment')return null;
+       return {
+         CUSTOM_FRAGMENT_DEFINITIONS:`uniform sampler2D wallInk;
+vec3 alleyLamp(vec3 p,vec3 N,vec3 V,vec3 base,vec3 f0,float gloss,vec3 origin,vec3 flux,float range){
+ vec3 d=origin-p;
+ float d2=max(.001,dot(d,d));
+ float nDotD=dot(N,d);
+ if(d2>=range*range || nDotD<=0.)return vec3(0.);
+ float invD=inversesqrt(d2);
+ vec3 L=d*invD;
+ float falloff=1.-smoothstep(.36,1.,d2/(range*range));
+ // Hooded fittings, with a finite source radius and a little upward leakage.
+ float hood=mix(.24,1.,smoothstep(-.42,.58,L.y));
+ float down=max(L.y,0.);
+ // Concentrate output into the downward cone, leaving side walls in penumbra.
+ float beam=.95+4.6*down*down*down;
+ vec3 H=normalize(L+V);
+ float spec=pow(clamp(dot(N,H),0.,1.),gloss)*(gloss+8.)*.125;
+ float f=1.-clamp(dot(V,H),0.,1.);
+ vec3 fresnel=mix(f0,vec3(1.),f*f*f*f*f);
+ return (base+fresnel*spec)*.31831*flux*(nDotD*invD)*hood*beam*falloff/(1.74+d2);
+}
+`,
+         // Direct contribution from the four existing hoods and the adjacent
+         // fluorescent tubes. Choose the nearest hood along the run.
+         CUSTOM_FRAGMENT_BEFORE_FINALCOLORCOMPOSITION:`
+vec3 ap=vPositionW;
+if(ap.y<13.6 && abs(ap.z+58.55)<3.16){
+ vec3 av=normalize(vEyePosition.xyz-ap);
+ vec3 lamps=vec3(0.);
+ #define WALL_LAMP(o,c,r) lamps+=alleyLamp(ap,normalW,av,surfaceAlbedo.rgb,specularEnvironmentR0,9.,o,c,r)
+ float hoodX=ap.x<90.?80.:(ap.x<109.?100.:(ap.x<125.5?118.:133.));
+ WALL_LAMP(vec3(hoodX,5.14,-55.98),vec3(17.,11.,6.),8.);
+ if(ap.x<109.){
+   WALL_LAMP(vec3(91.,3.5,-56.),vec3(6.,2.,3.5),6.);
+   WALL_LAMP(vec3(101.,3.58,-61.07),vec3(3.8,12.,15.8),7.8);
+   WALL_LAMP(vec3(76.6,1.17,-56.3),vec3(7.,2.7,.7),3.8);
+ }else{
+   WALL_LAMP(vec3(113.,3.3,-56.),vec3(5.,1.6,3.),4.);
+   // The two-sided taxi marker is mounted just off the south wall.
+   WALL_LAMP(vec3(122.4,3.08,-61.15),vec3(10.,6.25,2.35),4.6);
+   WALL_LAMP(vec3(126.,3.39,-56.03),vec3(4.,12.,17.),6.6);
+ }
+ #undef WALL_LAMP
+ finalDiffuse+=lamps;
+}`,
+         CUSTOM_FRAGMENT_BEFORE_LIGHTS:`
+ if(vPositionW.y<3.3 && vPositionW.y>.12){
+   vec2 delta,pixel=vec2(-1.);
+   ${project}
+   if(pixel.x>0.){
+     vec4 pigment=texture2D(wallInk,pixel/vec2(${f(alleyPaint.width)},${f(alleyPaint.height)}));
+     // The brick normal map breaks up coverage over damaged faces.
+     // Preserve the brick's luminance variation even under the densest stroke.
+     float grain=dot(surfaceAlbedo,vec3(.299,.587,.114));
+     float keying=smoothstep(.58,.995,abs(normalW.z));
+     float cover=pigment.a*mix(.25,.94,keying);
+     vec3 paint=toLinearSpace(pigment.rgb)*(.55+.45*smoothstep(.0,.19,grain));
+     surfaceAlbedo=mix(surfaceAlbedo,paint,cover);
+   }
+ }`
+       };
+     }
+   }
+   new StreetPaint();
+ }
   const storeKiosks=[
    {id:'kiosk-entrance',name:'Entrance kiosk',x:4.2,z:44.1},
    {id:'kiosk-far-1',name:'Supply kiosk',x:12.4,z:44.1},
@@ -627,7 +735,21 @@
     // Old, dirty red brick (ambientCG Bricks097, CC0), darkened toward charcoal by its material.
     const brickTex=acg('brick-color'),brickNormal=acg('brick-normal');
     for(const tex of [brickTex,brickNormal])tex.wrapU=tex.wrapV=B.Texture.WRAP_ADDRESSMODE; // repeat along and up the walls
-    const brick=new B.StandardMaterial('ncz-alley-brick',scene);brick.diffuseTexture=brickTex;brick.bumpTexture=brickNormal;brick.diffuseColor=new B.Color3(.34,.29,.29);brick.specularColor=new B.Color3(.12,.1,.1);brick.specularPower=24;brick.emissiveTexture=brickTex;brick.emissiveColor=new B.Color3(.11,.085,.08);owned.push(brick);
+    const brick=new B.PBRMaterial('ncz-alley-brick',scene);
+    brick.albedoTexture=brickTex;brick.bumpTexture=brickNormal;
+    brick.albedoColor=new B.Color3(.43,.41,.4);brick.metallic=0;brick.roughness=.86;
+    brick.environmentIntensity=.6;brick.directIntensity=.69;brick.maxSimultaneousLights=4;
+    owned.push(brick);
+    const painted=(!QK||QK==='oldtown')&&B.MaterialPluginBase&&!scene.getEngine().isWebGPU;
+    if(painted){
+     const path='assets/textures/ncz/paint.webp';
+     const ink=new B.Texture(base?new URL(path,base).href:path,scene,false,false,B.Texture.TRILINEAR_SAMPLINGMODE);
+     ink.wrapU=ink.wrapV=B.Texture.CLAMP_ADDRESSMODE;ink.anisotropicFilteringLevel=4;
+     // A failed or delayed atlas leaves bare masonry with the same normal map.
+     const clear=B.RawTexture.CreateRGBATexture(new Uint8Array(4),1,1,scene,false,false);
+     textures.push(ink,clear);
+     paintBrick(B,brick,ink,clear);
+    }
     // A brick wall box whose texture repeats every 2 m along and 1.6 m up (one copy of the photo).
     function brickWall(name,x0,z0,x1,z1,h,y0=0,t=.4){const len=Math.hypot(x1-x0,z1-z0),u=len/2,vv=h/1.6,ut=t/2,uv=[new B.Vector4(0,0,u,vv),new B.Vector4(0,0,u,vv),new B.Vector4(0,0,ut,vv),new B.Vector4(0,0,ut,vv),new B.Vector4(0,0,u,ut),new B.Vector4(0,0,u,ut)];
      const m=B.MeshBuilder.CreateBox(name,{width:x0===x1?t:len,height:h,depth:x0===x1?len:t,faceUV:x0===x1?[uv[2],uv[3],uv[0],uv[1],uv[4],uv[5]]:uv,wrap:true},scene);return add(m,brick,[(x0+x1)/2,y0+h/2,(z0+z1)/2]);}
@@ -651,7 +773,7 @@
     box('dumpster',[2.6,1.3,1.6],[86,.65,-57],mat('dumpster','#2d4a3a',{rough:.7,metal:.4}));box('dumpster-lid',[2.7,.1,1.7],[86,1.35,-57],frame);
     box('alley-crates',[1,1,1],[97,.5,-60.7],rust);box('alley-crates',[.8,.8,.8],[97.1,1.4,-60.7],rust);box('alley-crates',[1,1,1],[133,.5,-56.4],rust);
     const poolTex=texture('alley-lamp-pool',256,256,(g,W,H)=>{g.fillStyle='#000';g.fillRect(0,0,W,H);const r=g.createRadialGradient(W/2,H/2,4,W/2,H/2,W/2);r.addColorStop(0,'rgba(255,170,90,1)');r.addColorStop(.5,'rgba(255,140,70,.35)');r.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=r;g.fillRect(0,0,W,H);}),pool=new B.StandardMaterial('ncz-lamp-pool',scene);pool.diffuseColor=B.Color3.Black();pool.specularColor=B.Color3.Black();pool.emissiveTexture=poolTex;pool.disableLighting=true;pool.alphaMode=B.Engine.ALPHA_ADD;pool.alpha=.55;owned.push(pool);
-    for(const x of [80,100,118,133]){box('alley-lamp',[.5,.12,.3],[x,5.2,A[3]-.4],amber);box('alley-lamp-arm',[.06,.06,.5],[x,5.3,A[3]-.2],frame);const f=add(B.MeshBuilder.CreateGround('alley-lamp-pool',{width:6,height:6},scene),pool,[x,.03,A[3]-2.6],false);const w=add(B.MeshBuilder.CreatePlane('alley-lamp-wash',{width:6,height:5},scene),pool,[x,3.4,A[3]-.06],false);}
+    for(const x of [80,100,118,133]){box('alley-lamp',[.5,.12,.3],[x,5.2,A[3]-.4],amber);box('alley-lamp-arm',[.06,.06,.5],[x,5.3,A[3]-.2],frame);const f=add(B.MeshBuilder.CreateGround('alley-lamp-pool',{width:6,height:6},scene),pool,[x,.03,A[3]-2.6],false);if(!painted)add(B.MeshBuilder.CreatePlane('alley-lamp-wash',{width:6,height:5},scene),pool,[x,3.4,A[3]-.06],false);}
     for(let x=A[0]+6;x<A[1];x+=11)box('drain-grate',[.9,.02,.5],[x,.03,(A[2]+A[3])/2],mat('drain','#0d0e10',{rough:.5,metal:.8}));
     box('camera-arm',[.06,.06,.6],[DOOR.x-3.3,3.9,A[2]+.1],frame);box('camera-body',[.25,.2,.45],[DOOR.x-3.3,3.8,A[2]+.42],frame);box('camera-led',[.05,.05,.02],[DOOR.x-3.3,3.8,A[2]+.66],red);
     neon('alley-sign',['小心','WATCH YOUR STEP'],['#ff5bd0','#7ff0ff'],1.4,2.2,[A[0]+3,4.2,A[3]-.25],0);
@@ -666,12 +788,7 @@
       for(const x of [99,121]){const ps=new B.ParticleSystem('alley-steam',quality==='high'||quality==='ultra'?70:40,scene);ps.particleTexture=puff;ps.emitter=v(x,.05,(A[2]+A[3])/2);ps.minEmitBox=new B.Vector3(-.4,0,-.2);ps.maxEmitBox=new B.Vector3(.4,0,.2);
        ps.direction1=new B.Vector3(-.15,1,-.1);ps.direction2=new B.Vector3(.2,1.4,.1);ps.minEmitPower=.35;ps.maxEmitPower=.7;ps.minLifeTime=2.2;ps.maxLifeTime=4;ps.minSize=.5;ps.maxSize=1.5;ps.emitRate=quality==='high'||quality==='ultra'?14:9;
        ps.color1=new B.Color4(.75,.8,.86,.16);ps.color2=new B.Color4(.9,.8,.85,.1);ps.colorDead=new B.Color4(.8,.8,.85,0);ps.blendMode=B.ParticleSystem.BLENDMODE_STANDARD;ps.gravity=new B.Vector3(.05,.05,0);ps.start();alleySteam.push(ps);}}}
-    // Graffiti: painted onto transparent decals a few centimetres off the walls, so each reads the right way round.
-    const graffitiSets=[
-     ['QUESTION THE SYSTEM','spray','#e8e2d0','#d6342c'],['WHO WATCHES THE WATCHERS?','stencil','#f2f0e8'],['YOUR DATA IS NOT YOURS','hand','#7ff0ff'],
-     ['OBEY / CONSUME / REPEAT','stencil','#ff5bd0'],['FREEDOM IS NOT A SUBSCRIPTION','spray','#ffcf5a','#1b1b1b'],['THE SYSTEM IS WATCHING','hand','#e8e2d0'],
-     ['DISCONNECT TO EXIST','spray','#6cff9e','#101814'],['NO GODS. NO ALGORITHMS.','stencil','#e8e2d0'],['YOU ARE NOT A PRODUCT','hand','#ff8a5c'],
-     ['THINK FOR YOURSELF','spray','#9b7bff','#120c1c'],['CONSENT IS NOT OPTIONAL','hand','#f2f0e8'],['PRIVACY IS RESISTANCE','stencil','#7ff0ff']];
+    // Legacy lettering remains available to the other districts.
     function graffiti(text,style,color,outline){const words=text.split(' '),lines=style==='stencil'||text.length<16?[text]:[words.slice(0,Math.ceil(words.length/2)).join(' '),words.slice(Math.ceil(words.length/2)).join(' ')];
      return texture('graffiti-'+text,1024,lines.length>1?512:256,(g,W,H)=>{g.clearRect(0,0,W,H);
       // A ghost of older paint underneath.
@@ -686,27 +803,22 @@
        g.fillStyle=color;for(let k=0;k<(style==='stencil'?3:9);k++){const x=W*.12+rand()*W*.76,l=10+rand()*55;g.globalAlpha=.75;g.fillRect(x,y+size*.32,3+rand()*3,l);g.beginPath();g.arc(x+2.5,y+size*.32+l,3.5,0,Math.PI*2);g.fill();g.globalAlpha=1;}});
       // Overspray speckle.
       for(let k=0;k<500;k++){g.fillStyle=color;g.globalAlpha=rand()*.35;g.fillRect(rand()*W,rand()*H,1.5,1.5);}g.globalAlpha=1;});}
-    function decal(t,w,h,p,ry){const m=new B.StandardMaterial('ncz-graffiti',scene);m.diffuseTexture=t;m.diffuseTexture.hasAlpha=true;m.useAlphaFromDiffuseTexture=true;m.emissiveColor=new B.Color3(.32,.3,.3);m.specularColor=new B.Color3(.05,.05,.05);owned.push(m);
+    function decal(t,w,h,p,ry){const m=new B.StandardMaterial('ncz-graffiti',scene);m.diffuseTexture=t;m.diffuseTexture.hasAlpha=true;m.useAlphaFromDiffuseTexture=true;m.specularColor=new B.Color3(.05,.05,.05);owned.push(m);
      const d=B.MeshBuilder.CreatePlane('graffiti',{width:w,height:h},scene);add(d,m,p,false);d.rotation.y=ry;return d;}
-    // ---- The alley after the owner's reference (Nov 2026): painted stencil art, a pink and a cyan tube in battered fittings with their light on the brick and the wet ground,
+    // ---- The alley after the owner's reference (Nov 2026): a pink and a cyan tube in battered fittings with their light on the brick and the wet ground,
     // a fire in an oil drum, a real dumpster, vents, cans. Against the walls only; nothing collides; own random numbers so the seeded street layout is untouched.
     {let q=2026;const rnd=()=>(q=(q*1103515245+12345)&0x7fffffff)/0x7fffffff,N=A[3]-.05,Sx=A[2]+.05;
      const spill=(c,w,h,p,wall,strength=.5)=>{const key='alley-spill-'+c+strength;if(!mats[key]){const t=texture(key,128,128,(g,W,H)=>{g.clearRect(0,0,W,H);const r=g.createRadialGradient(W/2,H/2,2,W/2,H/2,W/2),n=parseInt(c.slice(1),16),rgb=[n>>16,n>>8&255,n&255].join(',');r.addColorStop(0,'rgba('+rgb+','+strength+')');r.addColorStop(.45,'rgba('+rgb+','+strength*.4+')');r.addColorStop(1,'rgba('+rgb+',0)');g.fillStyle=r;g.fillRect(0,0,W,H);});t.hasAlpha=true;const m=texMat(key,t,{glow:true,alpha:true});m.backFaceCulling=false;m.alphaMode=B.Engine.ALPHA_ADD;m.disableDepthWrite=true;mats[key]=m;}
       const g=add(B.MeshBuilder.CreateGround('alley-spill',{width:w,height:h},scene),mats[key],p,false);if(wall){g.rotation.x=-Math.PI/2;if(wall==='s')g.rotation.y=Math.PI;}return g;};
      // tube lights: a bent steel hood, the tube under it, its colour on the wall and on the ground
      const tube=(x,y,side,c,len)=>{const z=side==='n'?N-.22:Sx+.22;box('alley-fitting',[len+.3,.07,.34],[x,y+.1,z],frame).rotation.x=side==='n'?.35:-.35;box('alley-fitting-arm',[.05,.05,.3],[x-len*.35,y+.1,side==='n'?N-.08:Sx+.08],frame);box('alley-fitting-arm',[.05,.05,.3],[x+len*.35,y+.1,side==='n'?N-.08:Sx+.08],frame);
-      const t=cyl('alley-neon-tube',.035,len,[x,y,z],glowMat('alley-tube-'+c,c,1.25),true,8);t.rotation.z=Math.PI/2;if(!low){spill(c,len*2.6,4.4,[x,y-.4,side==='n'?N-.02:Sx+.02],side,.55);spill(c,len*2.4,5,[x,.035,side==='n'?N-2.4:Sx+2.4],null,.42);}};
+      const t=cyl('alley-neon-tube',.035,len,[x,y,z],glowMat('alley-tube-'+c,c,1.25),true,8);t.rotation.z=Math.PI/2;if(!low){if(!painted)spill(c,len*2.6,4.4,[x,y-.4,side==='n'?N-.02:Sx+.02],side,.55);spill(c,len*2.4,5,[x,.035,side==='n'?N-2.4:Sx+2.4],null,.42);}};
      tube(91,3.5,'n','#ff3fb4',2.2);tube(113,3.3,'n','#ff3fb4',1.9);tube(101,3.6,'s','#35d8ff',1.8);tube(126,3.4,'n','#35d8ff',1.6);
-     // stencil art, sprayed through card: an anarchy mark, a gas mask, a raised fist, a dripping skull. White and red paint, a little worn.
-     const art=(name,w,h,p,side,draw)=>decal(texture('alley-art-'+name,256,256,(g,W,H)=>{g.clearRect(0,0,W,H);g.lineCap='round';g.lineJoin='round';draw(g,W,H);g.globalCompositeOperation='destination-out';for(let k=0;k<260;k++){g.globalAlpha=rnd()*.5;g.fillRect(rnd()*W,rnd()*H,1+rnd()*4,1+rnd()*3);}g.globalAlpha=1;g.globalCompositeOperation='source-over';}),w,h,p,side==='n'?0:Math.PI);
-     const drips=(g,c,xs,y0)=>{g.fillStyle=c;for(const x of xs){const l=14+rnd()*40;g.fillRect(x,y0,4,l);g.beginPath();g.arc(x+2,y0+l,4,0,7);g.fill();}};
-     art('anarchy',2.4,2.4,[83.5,3.7,N],'n',(g,W,H)=>{g.strokeStyle='#d0202a';g.lineWidth=16;g.beginPath();g.arc(W/2,H/2,92,0,7);g.stroke();g.lineWidth=20;g.beginPath();g.moveTo(74,206);g.lineTo(W/2,34);g.lineTo(184,210);g.moveTo(84,142);g.lineTo(196,128);g.stroke();drips(g,'#d0202a',[70,120,182],206);});
-     art('mask',1.4,1.4,[83.5,1.5,N],'n',(g,W,H)=>{g.fillStyle='#d9d6cc';g.beginPath();g.ellipse(W/2,104,74,84,0,0,7);g.fill();g.fillStyle='#000';g.globalCompositeOperation='destination-out';for(const x of [92,164]){g.beginPath();g.ellipse(x,92,24,26,0,0,7);g.fill();}g.globalCompositeOperation='source-over';g.fillStyle='#d9d6cc';g.beginPath();g.ellipse(W/2,186,40,42,0,0,7);g.fill();for(const x of [58,198]){g.beginPath();g.ellipse(x,180,26,26,0,0,7);g.fill();}g.globalCompositeOperation='destination-out';for(let k=0;k<5;k++)g.fillRect(100,166+k*10,56,4);for(const x of [58,198]){g.beginPath();g.arc(x,180,10,0,7);g.fill();}g.globalCompositeOperation='source-over';});
-     art('fist',1.4,1.9,[90.2,1.7,N],'n',(g,W,H)=>{g.fillStyle='#d9d6cc';g.fillRect(96,150,66,100);for(let k=0;k<4;k++){g.beginPath();g.roundRect?g.roundRect(70+k*30,56-(k===1||k===2?8:0),27,74,10):g.rect(70+k*30,56,27,74);g.fill();}g.beginPath();g.roundRect?g.roundRect(70,112,118,56,12):g.rect(70,112,118,56);g.fill();g.beginPath();g.roundRect?g.roundRect(52,104,34,48,12):g.rect(52,104,34,48);g.fill();g.globalCompositeOperation='destination-out';for(let k=1;k<4;k++)g.fillRect(68+k*30,58,3,60);g.fillRect(70,128,118,3);g.globalCompositeOperation='source-over';drips(g,'#d9d6cc',[104,150],248);});
-     art('skull',2.2,2.6,[108.5,3.0,Sx],'s',(g,W,H)=>{g.fillStyle='#d9d6cc';g.beginPath();g.ellipse(W/2,96,78,74,0,0,7);g.fill();g.fillRect(84,140,88,50);g.globalCompositeOperation='destination-out';for(const x of [94,162]){g.beginPath();g.ellipse(x,100,24,28,0,0,7);g.fill();}g.beginPath();g.moveTo(W/2,122);g.lineTo(116,150);g.lineTo(140,150);g.fill();for(let k=0;k<5;k++)g.fillRect(92+k*16,164,4,26);g.globalCompositeOperation='source-over';drips(g,'#d9d6cc',[90,112,134,158],188);});
+     // Preserve the independent distress sequence on the dumpster and cans.
+     for(let i=0;i<4*260*5;i++)rnd();
      // an oil drum with a fire in it, by the alley mouth: the warm light of the reference's left edge
      {const fx=76.6,fz=N-.75;cyl('alley-firedrum',.34,.92,[fx,.46,fz],mat('alley-firedrum','#4a3220',{rough:.8,metal:.5}),true,14);for(const y of [.2,.62])cyl('alley-firedrum-band',.35,.04,[fx,y,fz],frame,true,14);cyl('alley-fire-core',.27,.06,[fx,.9,fz],glowMat('alley-ember','#ff7a1a',1.3),true,12);
-      if(!low){spill('#ff8a2a',4.6,4.6,[fx,.036,fz-1.2],null,.6);spill('#ff8a2a',5,4,[fx,1.9,N-.02],'n',.5);if(B.ParticleSystem&&(!QK||QK==='oldtown')){const flame=texture('alley-flame',64,64,(g,W,H)=>{g.clearRect(0,0,W,H);const r=g.createRadialGradient(W/2,H/2,2,W/2,H/2,W/2);r.addColorStop(0,'rgba(255,240,190,1)');r.addColorStop(.4,'rgba(255,150,40,.7)');r.addColorStop(1,'rgba(255,60,0,0)');g.fillStyle=r;g.fillRect(0,0,W,H);});
+      if(!low){spill('#ff8a2a',4.6,4.6,[fx,.036,fz-1.2],null,.6);if(!painted)spill('#ff8a2a',5,4,[fx,1.9,N-.02],'n',.5);if(B.ParticleSystem&&(!QK||QK==='oldtown')){const flame=texture('alley-flame',64,64,(g,W,H)=>{g.clearRect(0,0,W,H);const r=g.createRadialGradient(W/2,H/2,2,W/2,H/2,W/2);r.addColorStop(0,'rgba(255,240,190,1)');r.addColorStop(.4,'rgba(255,150,40,.7)');r.addColorStop(1,'rgba(255,60,0,0)');g.fillStyle=r;g.fillRect(0,0,W,H);});
         const ps=new B.ParticleSystem('alley-fire',60,scene);ps.particleTexture=flame;ps.emitter=v(fx,.92,fz);ps.minEmitBox=new B.Vector3(-.16,0,-.16);ps.maxEmitBox=new B.Vector3(.16,0,.16);ps.minSize=.22;ps.maxSize=.5;ps.minLifeTime=.35;ps.maxLifeTime=.8;ps.emitRate=55;ps.direction1=new B.Vector3(-.12,1,-.12);ps.direction2=new B.Vector3(.12,1.5,.12);ps.minEmitPower=.5;ps.maxEmitPower=1.1;ps.color1=new B.Color4(1,.75,.3,.9);ps.color2=new B.Color4(1,.45,.1,.8);ps.colorDead=new B.Color4(.5,.08,0,0);ps.blendMode=B.ParticleSystem.BLENDMODE_ADD;ps.start();alleySteam.push(ps);}}}
      // the dumpster: sloped lids, side ribs, wheels, stickers; cans on the ground; louvred vents and a steel service door on the north wall
      {const dm=mats['dumpster']||mat('dumpster','#2d4a3a',{rough:.7,metal:.4});for(const dx of [-.66,.66]){const lid=box('dumpster-lid-half',[1.28,.05,1.7],[86+dx,1.44,-57],frame);lid.rotation.x=.16;}for(const dx of [-1.31,1.31])for(const dz of [-.5,0,.5])box('dumpster-rib',[.05,1.1,.1],[86+dx,.68,-57+dz],dm);for(const dx of [-1.05,1.05])for(const dz of [-.62,.62])cyl('dumpster-wheel',.09,.08,[86+dx,.09,-57+dz],frame,true,10).rotation.x=Math.PI/2;
@@ -714,13 +826,12 @@
       const can=mat('alley-can','#8a8f96',{rough:.3,metal:.9});for(const [x,z] of [[84.9,-58.2],[85.5,-58.5],[110.3,-56.6],[124.6,-56.5]]){const c=cyl('alley-can',.033,.12,[x,.034,z],can,true,8);c.rotation.z=Math.PI/2;c.rotation.y=rnd()*3;}
       const vent=mat('alley-vent-steel','#22262b',{rough:.55,metal:.7});for(const x of [95.5,118.6]){box('alley-louvre',[1.3,.9,.06],[x,2.9,N-.03],vent);for(let k=0;k<7;k++){const sl=box('alley-louvre-slat',[1.2,.02,.09],[x,2.55+k*.115,N-.08],frame);sl.rotation.x=.6;}}
       box('alley-service-door',[1.1,2.15,.06],[99.4,1.08,N-.03],vent);box('alley-service-door-frame',[1.26,.08,.1],[99.4,2.2,N-.05],frame);for(const dx of [-.6,.6])box('alley-service-door-frame',[.08,2.2,.1],[99.4+dx,1.1,N-.05],frame);box('alley-door-lamp',[.34,.1,.16],[99.4,2.5,N-.12],glowMat('alley-door-lamp','#ffb45a',1.1));if(!low){spill('#ffb45a',2.6,2.6,[99.4,1.6,N-.02],'n',.45);spill('#ffb45a',2.4,2.6,[99.4,.036,N-1.3],null,.34);}}}
-    // North wall faces south (into the alley): plane front -z means rotation 0. South wall faces north: rotation pi.
-    const spots=[[78,2.4,'n',7],[90,4.6,'n',9],[104,1.9,'n',6],[116,3.4,'n',8],[128,5.4,'n',6],[82,2.2,'s',7.5],[95,3.8,'s',8],[106,1.8,'s',5],[113,5.6,'s',6],[134.5,2.4,'n',4],[121,6.6,'s',4.5],[73.5,6,'n',3.6]];
-    spots.forEach(([x,y,side,w],i)=>{const [text,style,c,o]=graffitiSets[i%graffitiSets.length],lines=style==='stencil'||text.length<16?1:2,h=w*(lines>1?.5:.25);
-     decal(graffiti(text,style,c,o),w,h,[x,y,side==='n'?A[3]-.04:A[2]+.04],side==='n'?0:Math.PI);});
-    // Torn posters, half covered.
-    for(const [x,side] of [[87,'n'],[101,'s'],[124,'n']]){const t=texture('poster-'+x,256,360,(g,W,H)=>{g.fillStyle='#d8d0bc';g.fillRect(0,0,W,H);g.fillStyle='#1b1b1b';g.font='bold 34px Impact,sans-serif';g.textAlign='center';g.fillText('PRIVACY IS',W/2,90);g.fillText('RESISTANCE',W/2,130);g.font='22px monospace';g.fillText('— THE NETWORK —',W/2,320);g.globalCompositeOperation='destination-out';g.beginPath();g.moveTo(W,H*.55);for(let k=0;k<12;k++)g.lineTo(W-k*20,H*.55+(rand()-.5)*30+k*12);g.lineTo(W,H);g.fill();g.globalCompositeOperation='source-over';});
-     decal(t,1,1.4,[x,1.7,side==='n'?A[3]-.05:A[2]+.05],side==='n'?0:Math.PI);}
+    // Preserve the street's seed after retiring twelve canvas tags.
+    // 2 ghost choices + 1500 spray samples per tag, then 4 stencil
+    // lines at 10 draws and 16 freehand lines at 28 draws each.
+    for(let i=0;i<12*1502+4*10+16*28;i++)rand();
+    // The three former posters tore at twelve points apiece (two draws each).
+    for(let i=0;i<3*12*2;i++)rand();
     return {requestShip,clubShutter,onFace,faceRot,signSpots,wallScreens,bbox,A,decal,graffiti,S,puddle,batches,screens,skyShells,nightlife,alleyLife,streetPair,alleySteam,drones,rooftop};})();
     // ---- The District interior (first step of the interior/NeoChinatown separation, docs/void-runner/environment-separation.md). ----
     // Everything from here to the returned values builds the inside of the District under district-root; the street, the facade and the taxi zones are built outside it. It runs in place, so nothing changes yet; a later step moves it behind its own loader.
@@ -2327,5 +2438,5 @@
       return key.startsWith('ncz:')&&(containerYard||!key.startsWith('ncz:outskirts-'));
     }));
   }
-  const api={padShipRequest,configuredKiosks,withKiosks,layout,layoutByArea,build,models,modelsFor,toWorld,zone,streets,footprints,milked:MK,door:DOOR,districts,taxiZones,cityBox,arcade:ARCADE,quarters:QT};if(typeof module!=='undefined')module.exports=api;else root.VoidNeoChinatown=api;
+  const api={padShipRequest,configuredKiosks,withKiosks,layout,layoutByArea,build,models,modelsFor,toWorld,zone,streets,footprints,milked:MK,door:DOOR,districts,taxiZones,cityBox,arcade:ARCADE,quarters:QT};if(typeof module!=='undefined')module.exports={...api,alleyPaint};else root.VoidNeoChinatown=api;
 })(globalThis);
