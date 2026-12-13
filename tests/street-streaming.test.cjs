@@ -21,6 +21,25 @@ test('Babylon clones clothing grain as raw data, including a second generation',
  }finally{engine.dispose();delete globalThis.BABYLON;}
 });
 
+test('Babylon registers the correct service lighting hook on both materials during creation',()=>{
+ const B=require('../void-runner/vendor/babylon-8.26.0.js');
+ const MK=require('../void-runner/milked.js');
+ const engine=new B.NullEngine(),scene=new B.Scene(engine);
+ try{
+  const file=fs.readFileSync('void-runner/milked-build.js','utf8');
+  const register=vm.runInNewContext(file.slice(file.indexOf('function serviceLighting('),file.indexOf('function create({B,scene,parent,quality,assets})'))+';serviceLighting',{MK,OX:MK.OFFSET[0],OZ:MK.OFFSET[1]});
+  const low=new B.StandardMaterial('front',scene),pbr=new B.PBRMaterial('steel',scene);
+  register({B,scene},[low,pbr]);
+  for(const [m,hook] of [[low,'CUSTOM_FRAGMENT_BEFORE_FOG'],[pbr,'CUSTOM_FRAGMENT_BEFORE_FINALCOLORCOMPOSITION']]){
+   const plugin=m.pluginManager.getPlugin('ServiceLamp');
+   assert.ok(m.pluginManager._codeInjectionPoints.fragment[hook]);
+   assert.match(plugin.getCustomCode('fragment')[hook],/serviceCone/);
+   assert.deepEqual(m.emissiveColor.asArray(),[0,0,0]);
+   assert.equal(m.emissiveTexture,null);
+  }
+ }finally{engine.dispose();}
+});
+
 test('NULL pack discovery never probes an absent URL, even with a saved production toggle',()=>{
  const code=fs.readFileSync('void-runner/ncz-nightclub.js','utf8');
  function available(hostname,search,published=false){

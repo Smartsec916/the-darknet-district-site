@@ -322,7 +322,7 @@
  // The artist's lamp positions also drive the street's pavement bake. Render
  // the vertical surfaces from the actual lamp centres so the door can slide.
  function serviceLighting(k,materials){
-  const {B,scene,low}=k;
+  const {B,scene}=k;
   if(!B.MaterialPluginBase||scene.getEngine().isWebGPU)return;
   const f=n=>n.toFixed(3);
   const lamps=MK.SERVICE_LIGHTS.map(([x,y,r,g,b])=>
@@ -336,6 +336,7 @@
     float hood=smoothstep(-.38,.12,l.y);
     return power*shade*hood*(.32+.68*max(0.,dot(n,l)))/(1.+d2);
   }`;
+  // Standard combines its diffuse maps in gamma space. Add irradiance in linear space.
   const code=standard=>`{
    vec3 p=vPositionW-vec3(${f(OX)},0.,${f(OZ)});
    vec3 n=normalW;
@@ -347,15 +348,17 @@
      spill+=serviceCone(p,n,vec3(81.75,4.,-73.14),vec3(.74,.16,.36));
      spill+=serviceCone(p,n,vec3(88.6,3.05,-73.25),vec3(.7,.35,.1));
    }
-   ${standard?'color.rgb+=baseColor.rgb*vDiffuseColor.rgb*spill*1.7;':'finalDiffuse+=surfaceAlbedo.rgb*spill*8.5;'}
+   ${standard?'color.rgb=toGammaSpace(toLinearSpace(color.rgb)+toLinearSpace(baseColor.rgb*vDiffuseColor.rgb)*spill*17.0);':'finalDiffuse+=surfaceAlbedo.rgb*spill*8.5;'}
   }`;
   class ServiceLamp extends B.MaterialPluginBase{
-   constructor(m){super(m,'ServiceLamp',173,{MILKED_SERVICE:false});this.standard=m instanceof B.StandardMaterial;this._enable(true)}
+   constructor(m){super(m,'ServiceLamp',173,{MILKED_SERVICE:false});this._enable(true)}
    getClassName(){return 'ServiceLamp'}
    prepareDefines(d){d.MILKED_SERVICE=true}
    getCustomCode(type){
     if(type!=='fragment')return null;
-    return {CUSTOM_FRAGMENT_DEFINITIONS:fn,[this.standard?'CUSTOM_FRAGMENT_BEFORE_FOG':'CUSTOM_FRAGMENT_BEFORE_FINALCOLORCOMPOSITION']:code(this.standard)};
+    // Babylon collects hook names during super(), before subclass fields exist.
+    const standard=this._material instanceof B.StandardMaterial;
+    return {CUSTOM_FRAGMENT_DEFINITIONS:fn,[standard?'CUSTOM_FRAGMENT_BEFORE_FOG':'CUSTOM_FRAGMENT_BEFORE_FINALCOLORCOMPOSITION']:code(standard)};
    }
   }
   for(const m of materials){

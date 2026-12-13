@@ -40,6 +40,10 @@ Use the approved District alley as the darkest normal gameplay reference outside
 
 Review both the final image and motion. Dark recesses can sit below the reference when silhouettes, traversable areas and focal subjects still read. Treat very low frame brightness as a prompt to investigate. A bright sign or HUD cannot establish that a path is readable. Keep separate technical controls for lamps-off, failed assets, fade-to-black and transitions. They do not set the art target.
 
+Check at least one close wall, the ground and a doorway on Low as well as the PBR presets. Babylon can compile different materials at the same spot. A working pavement shader can mask a broken wall shader in a wide shot. When writing a material plugin, choose the injection point from data already available during the base constructor. Test the registered hooks and inspect the rendered result.
+
+For streamed ground, compare the first playable frame with a settled frame at the same position. Hold the colour and normal requests separately. Keep the mesh drawable with a small mip derived from the source albedo, using the original colour space, tiling and UV orientation. Bind full maps as they become ready and retain the starter if a request fails. Compare both sides of a gate and check the seam into each adjoining floor. Keep generated in-memory textures out of URL loaders, including during material cloning.
+
 Correct dark spots at their source. Check texture color space, normal strength, roughness and occlusion, then use motivated light from existing fixtures or fit a practical lamp. Preserve shadow shape, palette and believable falloff. Do not lift every black level, brighten the whole scene or turn on emission in ordinary surfaces. Record remaining problem views by location and revisit in the next pass.
 
 ### Permanent graffiti and street art standard (12 December 2026)
