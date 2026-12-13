@@ -69,6 +69,7 @@ const server=http.createServer((req,res)=>{
  if(fallback)await page.route('**/aisle.glb*',r=>r.abort());
  if(process.env.BLOCK_DISPENSER==='1')await page.route('**/dispenser.glb*',r=>r.abort());
  if(process.env.BLOCK_OUTER==='1')await page.route('**/vending-neon.vrpak*',r=>r.abort());
+ if(process.env.BLOCK_LOUNGE==='1')await page.route(/\/(?:oxygen|booth)\.glb(?:\?.*)?$/,r=>r.abort());
  if(process.env.BLOCK_TERMINAL==='1')await page.route('**/service-terminal.glb*',r=>r.abort());
  const bareCounter=process.env.BLOCK_COUNTER==='1';
  if(bareCounter)await page.route('**/district_shop_counter_8m.glb*',r=>r.abort());
@@ -278,6 +279,30 @@ const server=http.createServer((req,res)=>{
     await dialog.waitFor({state:'hidden',timeout:4000});
    }
    await at('vend-return',0,74.3,0);
+  }
+  if(process.env.LOUNGE==='1'){
+   await at('bar-approach',3.1,33.8,-2.04,.08);
+   await at('bar-seats',7.2,35.9,-.66,.25);
+   await at('bar-nyx',10,36.6,Math.PI,.06,180);
+   await page.waitForFunction(()=>VoidBabylon.scene.animationGroups.some(a=>a.name.startsWith('crowd:npc-nyx-')&&a.isPlaying),null,{timeout:20000});
+   const bar=await page.evaluate(()=>{
+    const s=VoidBabylon.scene,meshes=s.meshes.filter(m=>m.getTotalVertices()&&m.isEnabled());
+    const hardware=key=>meshes.filter(m=>m.name.startsWith('district:'+key+'-')&&!m.isPickable).length;
+    const actor=meshes.filter(m=>m.name.startsWith('crowd:npc-nyx-'));
+    const active=actor.map(m=>m.lightSources.slice(0,m.material.maxSimultaneousLights).filter(l=>l.name.startsWith('ncz-lounge-')).length);
+    const emission=s.materials.filter(m=>m.name.startsWith('ncz-lounge-')&&m.emissiveColor).filter(m=>m.emissiveTexture||m.emissiveColor.asArray().some(c=>c!==0));
+    return {counter:hardware('oxygen'),seats:hardware('booth'),active,emission:emission.map(m=>m.name)};
+   });
+   assert.equal(bar.counter,fallback||process.env.BLOCK_LOUNGE==='1'?0:1);
+   assert.equal(bar.seats,fallback||process.env.BLOCK_LOUNGE==='1'?0:2);
+   assert.deepEqual(bar.emission,[]);
+   assert.ok(bar.active.length&&bar.active.every(n=>n===(quality==='low'?1:3)));
+   assert.equal(await page.evaluate(()=>VoidExplorer.select(walker,walkingLocation,i=>!i.when||VoidStory.matches(state,i.when))?.id),'district-bar');
+   await page.keyboard.press('KeyE');
+   await page.waitForFunction(()=>speech?.lines[speech.index]?.who==='Bartender'&&VoidBabylon.scene.animationGroups.some(a=>a.name==='crowd:npc-nyx-talk'&&a.isPlaying),null,{timeout:6000});
+   await shot('bar-dialogue',20);
+   await page.waitForFunction(()=>!speech&&mode==='walking'&&VoidBabylon.scene.animationGroups.some(a=>a.name==='crowd:npc-nyx-idle'&&a.isPlaying),null,{timeout:24000});
+   await at('bar-return',0,74.3,0);
   }
   if(process.env.BRIEFING==='1'){
    const visible=()=>page.evaluate(()=>VoidBabylon.scene.getMeshByName('district:aisle-briefing-table')?.isEnabled()||false);

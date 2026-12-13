@@ -91,7 +91,7 @@ def rivets(xs,depth,zs):
                 shaft(x,depth,z,.018,.018,'steel','y',6)
 
 
-def finish(name, mat_shadow=False):
+def finish(name, mat_shadow=False, *, project_pod_floor=True):
     key=name if detail else name+'-far'
     mesh=bpy.data.meshes.new(key)
     mesh.from_pydata(vertices,[],faces)
@@ -119,9 +119,11 @@ def finish(name, mat_shadow=False):
         rays=[(n*.65+t).normalized() for t in [tu,-tu,tv,-tv,tu+tv,-tu-tv]]
         for i,p in zip(face.loop_indices,points):
             u,v=(p[a]-u0)/scale,(p[b]-v0)/scale
-            if m=='tar' and axis==2:
+            if project_pod_floor and m=='tar' and axis==2:
                 u=abs(p.x)/2.725
                 v=abs(p.y)/2.42
+            if not project_pod_floor:
+                assert -1e-5 <= u <= 1.00001 and -1e-5 <= v <= 1.00001, (key, m, u, v)
             uv.data[i].uv=((tile%4+.024+.952*u)/4,(tile//4+.024+.952*v)/4)
             # Hemispherical near-field occlusion. Sample just inside the polygon.
             q=p.lerp(face.center,.05)+n*.003

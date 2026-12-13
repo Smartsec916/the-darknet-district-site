@@ -849,6 +849,7 @@
     if(area==='all'){if(seed!==SEAMS[0])console.warn('[NeoChinatown] random state before the interior changed; update SEAMS (interior detail will differ in the separate builds)');}else if(!wantStreet)seed=SEAMS[0];
     // ---- The District interior: hallway, rooms and terrace ----
     let podLamp=null;
+    let finishLounge;
     const {lights,terminal,vrTick,podScreen,arcade,etiquette}=!wantInterior?{lights:[],terminal:{tick(){}},vrTick(){},podScreen:{tick(){}},arcade:{tick(){}},etiquette:{tick(){}}}:(function buildInterior(){
     // ---- Hallway and room shells -----------------------------------------
     // Dark wet-look tiles (the owner's reference pictures, 2026-10-17): low roughness so the neon reads in them.
@@ -1144,7 +1145,31 @@
       if(after){const len=p.c.playOnce(clip,after);p.timer=Math.max(.3,len)+(rand()*.3);}else{p.c.play(clip);p.timer=hold*(.8+rand()*.45);}}}
 
     // Bar and lounge: counter, bottles, booths, bartender, patrons.
-    rooms.bar();   // the oxygen bar: counter, stools, back bar, tanks, masks, lamps, booths (district-rooms.js)
+    const trim=aisleParts.get('wardrobe-case')?.[0]?.material;
+    const lounge=[],barParts=new Map();
+    const counterShell=sharedFitting('oxygen',10,38.47,lounge);
+    const banquettes=new Map();
+    for(const z of [29.5,32.5]){
+     const receivers=[];
+     if(sharedFitting('booth',14.5,z,receivers))banquettes.set(z,receivers);
+    }
+    try{batch=barParts;rooms.bar(!!counterShell,banquettes);}
+    finally{batch=staticMeshes;}
+    // Pool signs, light cards and unlit hardware with the rest of the room.
+    for(const [m,list] of barParts)if(!m.albedoColor){
+     if(!staticMeshes.has(m))staticMeshes.set(m,[]);
+     staticMeshes.get(m).push(...list);barParts.delete(m);
+    }
+    mergeFittings(barParts,mesh=>lounge.push(mesh));
+    let bartender=null;
+    const actorLamps=[];
+    function bindBartender(holder){
+     bartender=holder;
+     if(!actorLamps.length)return;
+     const parts=holder.getChildMeshes().filter(m=>m.getTotalVertices());
+     for(const lamp of actorLamps)lamp.includedOnlyMeshes=lounge.concat(parts);
+     for(const part of parts)part._resyncLightSources?.();
+    }   // the oxygen bar: counter, stools, back bar, tanks, masks, lamps, booths (district-rooms.js)
     /* Nyx, the bartender (the owner, 16 Nov 2026: "The bartender NPC needs upgrading"): her own model (district-people.js `model`, made with Meshy from his picture of her: docs/development/MESHY_CHARACTERS.md).
        She never had a model: the game drew its plain stand-in figure for her. That figure is still what stands there if her file cannot be loaded (never another character), and the file is tried again, as for
        Admin and Iris. Same spot, same prompt, same line. She idles, looks about or wipes down now and then, and talks while her line is on screen. */
@@ -1152,7 +1177,7 @@
      if(own&&A?.ensureLook&&root.VoidAssets?.instance&&root.VoidCrowd?.clips?.[own]){old?.setEnabled(false);
       const holder=new B.TransformNode('npc-nyx-district',scene);holder.parent=target;holder.position.set(pos[0],0,pos[2]);holder.rotation.y=Math.PI;holder.metadata={character:'nyx-district'};let ctrl=null,node=null,gone=false,talking=false,next=9;
       owned.push({dispose(){gone=true;try{ctrl?.dispose();}catch{}try{node?.dispose();}catch{}holder.dispose();}});
-      const tryOwn=attempt=>A.ensureLook(own,scene).then(()=>{if(gone||ctrl)return;const n=root.VoidAssets.instance('crowd:'+own,holder);if(!n)throw Error('model not available');n.scaling.setAll(who.scale||1);node=n;ctrl=root.VoidCrowd.animate(n,own,'idle');old?.setEnabled(false);})
+      const tryOwn=attempt=>A.ensureLook(own,scene).then(()=>{if(gone||ctrl)return;const n=root.VoidAssets.instance('crowd:'+own,holder);if(!n)throw Error('model not available');n.scaling.setAll(who.scale||1);node=n;ctrl=root.VoidCrowd.animate(n,own,'idle');old?.setEnabled(false);bindBartender(holder);})
        .catch(()=>{if(gone||scene.isDisposed)return;if(!attempt){old?.setEnabled(true);console.info('[District] Nyx: assets/models/crowd/'+own+'.glb is not available, so her stand-in figure is shown');}if(attempt<8)setTimeout(()=>{if(!gone&&!scene.isDisposed&&!ctrl)tryOwn(attempt+1);},5000+attempt*3000);});
       whenNear(pos[0],pos[2],()=>tryOwn(0));
       rooms.every(dt=>{if(!ctrl||gone)return;const now=typeof speech!=='undefined'&&!!speech&&speech.lines?.[speech.index]?.who==='Bartender';if(now!==talking){talking=now;ctrl.play(now?'talk':'idle');next=8+Math.random()*8;return;}
@@ -1166,7 +1191,6 @@
     // The active District owns the material and the lights. Never bind a
     // room material to the loader's cached source mesh or to the vestibule.
     const terminalGroups=[[],[]];
-    const trim=aisleParts.get('wardrobe-case')?.[0]?.material;
     function sharedFitting(name,x,z,receivers){
      const cabinet=trim&&modelInstance?.('district:'+name,target);
      if(!cabinet)return null;
@@ -1361,22 +1385,27 @@
     // the room merge, so batch each set of shelving and stock at assembly.
     const pendingCases=[];
     let lightCase;
-    function buildCase(i,x,z){
-     const receivers=[],shell=sharedFitting('dispenser',x,z,receivers);
-     const parts=new Map(),previous=batch;
-     try{batch=parts;rooms.machine(i,x,z,POD_VENDING,!!shell);}
-     finally{batch=previous;}
+    function mergeFittings(parts,receive){
      for(const [material,list] of parts){
       const mesh=list.length===1?list[0]:B.Mesh.MergeMeshes(list,true,true,undefined,false,false);
       if(!mesh)continue;
       if(list.length>1){
        mesh.parent=parent;mesh.material=material;mesh.isPickable=false;
       }
+      receive(mesh,material);
+     }
+    }
+    function buildCase(i,x,z){
+     const receivers=[],shell=sharedFitting('dispenser',x,z,receivers);
+     const parts=new Map(),previous=batch;
+     try{batch=parts;rooms.machine(i,x,z,POD_VENDING,!!shell);}
+     finally{batch=previous;}
+     mergeFittings(parts,(mesh,material)=>{
       if(material.name==='ncz-dr-vending-cap')receivers.push(mesh);
       if(material.name==='ncz-dr-vending-stock'){
        mesh.name='district-stock-'+i;receivers.push(mesh);
       }
-     }
+     });
      const cabinet={i,x,z,receivers};
      if(lightCase)lightCase(cabinet);else pendingCases.push(cabinet);
     }
@@ -1793,6 +1822,29 @@
      for(const part of receivers)part._resyncLightSources?.();
     };
     pendingCases.forEach(lightCase);
+    // Pink shades have a warm white underside. Their existing colored pools
+    // stay on the floor. The two caged bulbs pick up the bottle shoulders.
+    if(lounge.length)for(const [x,z,color,power,range] of [
+     [10,37.6,'#ffe3d9',41,5.2],
+     ...(low?[]:[[6.6,37.6,'#ffbba4',17,4.4],[13.4,37.6,'#ffbba4',17,4.4],
+                [8.3,40.7,'#ffce93',8,3.1],[11.7,40.7,'#ffce93',8,3.1]])
+    ]){
+     const lamp=new B.PointLight('ncz-lounge-'+x,v(x,z===37.6?2.98:3.07,z),scene);
+     lamp.includedOnlyMeshes=lounge;lamp.diffuse=B.Color3.FromHexString(color);
+     lamp.intensity=power;lamp.range=range;lamp.renderPriority=x===10?3:2;
+     lamp.parent=districtRoot;lights.push(lamp);
+     if(x===10||z===40.7)actorLamps.push(lamp);
+    }
+    for(const part of lounge)part._resyncLightSources?.();
+    if(bartender)bindBartender(bartender);
+    for(const [z,group] of banquettes){
+     if(!group.length)continue;
+     const lamp=new B.PointLight('ncz-booth-'+z,v(14.5,2.58,z+1),scene);
+     lamp.includedOnlyMeshes=group;lamp.diffuse=B.Color3.FromHexString('#ffbf9a');
+     lamp.range=3.4;lamp.intensity=15;lamp.renderPriority=1;
+     lamp.parent=districtRoot;lights.push(lamp);
+     for(const part of group)part._resyncLightSources?.();
+    }
     if(!low)for(const [i,group] of terminalGroups.entries()){
      if(!group.length)continue;
      const lamp=new B.PointLight('ncz-terminal-'+i,v(i?13:7,3.44,45.4),scene);
@@ -1847,6 +1899,51 @@
        if(talk>=E.talkFor||(!on&&talk>1.5)){const end=actor.home[0]<10?4.9:15.1;route=[[2.2,45.4],[end,45.4],[end,actor.home[1]],actor.home.slice()];at=0;phase='back';actor.play('walk');}return;}
       if(phase==='back'){if(step(h,route[at],dt)){at++;if(at>=route.length){h.rotation.y=Math.PI;actor.play('idle');phase='watch';seen=0;actor=null;}}}
      }};})();
+    finishLounge=()=>{
+     // Only for the opaque south liner. The shop and pods sit on its far
+     // side. Oblique views through the hall opening keep their full frustum.
+     if(!low&&area==='interior'&&parent.getWorldMatrix().isIdentity()){
+      const liner=lounge.find(m=>m.material.name==='ncz-lounge-plate');
+      const observers=scene.onBeforeActiveMeshesEvaluationObservable;
+      const after=scene.onAfterActiveMeshesEvaluationObservable;
+      if(liner&&observers&&after){
+       const [left,wall]=toWorld(16.65,41.775),right=toWorld(3.35,0)[0];
+       const restored=[];
+       let eye=null;
+       const before=observers.add(()=>{
+        eye=null;
+        const camera=scene.activeCamera,p=camera?.globalPosition;
+        if(!p||!parent.getWorldMatrix().isIdentity()||camera.rigParent||camera.isRigCamera||camera.minZ>.4||!liner.isEnabled()||!liner.isVisible||
+           liner.visibility!==1||liner.material?.alpha!==1||!liner.isReady()||
+           !(camera.layerMask&liner.layerMask)||scene.clipPlane||scene.forceWireframe)return;
+        if(p.x>left&&p.x<right&&p.y>.25&&p.y<3.9&&p.z>wall+1&&p.z<wall+13)eye=p;
+       });
+       const done=after.add(()=>{eye=null;});
+       for(const mesh of scene.meshes){
+        if(mesh===liner||mesh.isPickable||mesh.skeleton||mesh.morphTargetManager||
+           mesh.hasThinInstances||mesh.hasInstances||!mesh.getTotalVertices()||
+           !(mesh.parent===parent||mesh.isDescendantOf(districtRoot)))continue;
+        mesh.computeWorldMatrix(true);
+        const box=mesh.getBoundingInfo().boundingBox;
+        if(box.maximumWorld.z>=wall-.25)continue;
+        const original=mesh.isInFrustum,own=Object.hasOwn(mesh,'isInFrustum');
+        mesh.isInFrustum=function(planes){
+         if(!eye||planes!==scene.frustumPlanes||this.hasThinInstances||this.hasInstances)return original.call(this,planes);
+         const {minimumWorld:lo,maximumWorld:hi}=this.getBoundingInfo().boundingBox;
+         if(hi.z<wall-.25&&lo.y>.055&&hi.y<4){
+          // A convex rectangle covers the full box only when the nearest
+          // cross-section on both horizontal edges is behind the panel.
+          const t=(eye.z-wall)/(eye.z-hi.z);
+          if(eye.x+(lo.x-eye.x)*t>left&&eye.x+(hi.x-eye.x)*t<right)return false;
+         }
+         return original.call(this,planes);
+        };
+        restored.push(()=>{if(own)mesh.isInFrustum=original;else delete mesh.isInFrustum;});
+       }
+       owned.push({dispose(){observers.remove(before);after.remove(done);for(const restore of restored)restore();}});
+      }
+     }
+    };
     return {lights,terminal,vrTick:dt=>{updateBriefing();vrTick(dt);rooms.tick(dt);irisVisit?.tick(dt,etiquette.phase!=='watch'&&etiquette.who==='iris');},podScreen,arcade,etiquette};})();
     if(!wantInterior){seed=SEAMS[1];target=districtRoot;}else if(area==='all'&&seed!==SEAMS[1])console.warn('[NeoChinatown] random state after the interior changed; update SEAMS');
 
@@ -1987,6 +2084,7 @@
      // The wall modules' own metals are used only in the hallway:
      // take the room lamps (which stand behind walls) off those meshes.
      if(/^ncz-kit_(gunmetal|steel|paint)$/.test(m.name))for(const l of lights.slice(3))if(l!==lights[5]&&l!==podLamp)l.excludedMeshes.push(merged);   /* the shop lamp (sixth) may light the shop's walls */}}
+    finishLounge?.();
     let lastTick=null;
     // Outdoors only: street people behind a building are not drawn or animated, far ones are simplified (street-sight.js).
     const sight=area==='street'&&root.VoidStreetSight?root.VoidStreetSight.start({scene}):null;
@@ -2035,7 +2133,7 @@
   // The hallway's pieces (phase B of the interior rebuild): interior only.
   const hallModels={'district:hall_wall_2m_a':{src:'assets/models/district-interior/district_hall_wall_2m_a.glb',scale:1},'district:hall_wall_2m_b':{src:'assets/models/district-interior/district_hall_wall_2m_b.glb',scale:1},'district:hall_wall_2m_c':{src:'assets/models/district-interior/district_hall_wall_2m_c.glb',scale:1},'district:hall_wall_2m_d':{src:'assets/models/district-interior/district_hall_wall_2m_d.glb',scale:1},'district:hall_wall_1m':{src:'assets/models/district-interior/district_hall_wall_1m.glb',scale:1},'district:hall_pilaster_05m':{src:'assets/models/district-interior/district_hall_pilaster_05m.glb',scale:1},'district:hall_ceiling_4m':{src:'assets/models/district-interior/district_hall_ceiling_4m.glb',scale:1}};
   const podModels={'district:aisle':{src:'assets/models/district/aisle.glb',scale:1},'district:pod_facade_3m':{src:'assets/models/district-interior/district_pod_facade_3m.glb',scale:1}};
-  const shopModels={'district:dispenser':{src:'assets/models/district/dispenser.glb',scale:1},'district:service-terminal':{src:'assets/models/district/service-terminal.glb',scale:1},'district:scanner_kiosk_1m':{src:'assets/models/district-interior/district_scanner_kiosk_1m.glb',scale:1},'district:shop_counter_8m':{src:'assets/models/district-interior/district_shop_counter_8m.glb',scale:1},'district:shop_bookshelf_3m':{src:'assets/models/district-interior/district_shop_bookshelf_3m.glb',scale:1},'district:shop_gearwall_3m':{src:'assets/models/district-interior/district_shop_gearwall_3m.glb',scale:1},'district:tube_light_2m':{src:'assets/models/district-interior/district_tube_light_2m.glb',scale:1}};
+  const shopModels={'district:booth':{src:'assets/models/district/booth.glb',scale:1},'district:oxygen':{src:'assets/models/district/oxygen.glb',scale:1},'district:dispenser':{src:'assets/models/district/dispenser.glb',scale:1},'district:service-terminal':{src:'assets/models/district/service-terminal.glb',scale:1},'district:scanner_kiosk_1m':{src:'assets/models/district-interior/district_scanner_kiosk_1m.glb',scale:1},'district:shop_counter_8m':{src:'assets/models/district-interior/district_shop_counter_8m.glb',scale:1},'district:shop_bookshelf_3m':{src:'assets/models/district-interior/district_shop_bookshelf_3m.glb',scale:1},'district:shop_gearwall_3m':{src:'assets/models/district-interior/district_shop_gearwall_3m.glb',scale:1},'district:tube_light_2m':{src:'assets/models/district-interior/district_tube_light_2m.glb',scale:1}};
   const arcadeModels={'district:arcade_cabinet_1m':{src:'assets/models/district-interior/district_arcade_cabinet_1m.glb',scale:1},'district:arcade_stool_1m':{src:'assets/models/district-interior/district_arcade_stool_1m.glb',scale:1},'district:arcade_change_1m':{src:'assets/models/district-interior/district_arcade_change_1m.glb',scale:1}};
   const vrModels={'district:vr_rack_1m':{src:'assets/models/district-interior/district_vr_rack_1m.glb',scale:1}};
   const hallModels2={'district:shop_gun_rifle':{src:'assets/models/district-interior/district_shop_gun_rifle.glb',scale:1},'district:shop_gun_smg':{src:'assets/models/district-interior/district_shop_gun_smg.glb',scale:1},'district:shop_gun_shotgun':{src:'assets/models/district-interior/district_shop_gun_shotgun.glb',scale:1},'district:shop_gun_pistol':{src:'assets/models/district-interior/district_shop_gun_pistol.glb',scale:1},'district:hall_wall_2m_ka':{src:'assets/models/district-interior/district_hall_wall_2m_ka.glb',scale:1},'district:hall_wall_2m_kb':{src:'assets/models/district-interior/district_hall_wall_2m_kb.glb',scale:1},'district:hall_wall_2m_kc':{src:'assets/models/district-interior/district_hall_wall_2m_kc.glb',scale:1},'district:hall_wall_2m_kd':{src:'assets/models/district-interior/district_hall_wall_2m_kd.glb',scale:1},'district:hall_wall_1m_k':{src:'assets/models/district-interior/district_hall_wall_1m_k.glb',scale:1},'district:hall_pilaster_05m_k':{src:'assets/models/district-interior/district_hall_pilaster_05m_k.glb',scale:1},'district:hall_wall_4m_a':{src:'assets/models/district-interior/district_hall_wall_4m_a.glb',scale:1},'district:hall_services_4m':{src:'assets/models/district-interior/district_hall_services_4m.glb',scale:1},'district:hall_header_4m':{src:'assets/models/district-interior/district_hall_header_4m.glb',scale:1},'district:hall_header_5m':{src:'assets/models/district-interior/district_hall_header_5m.glb',scale:1},'district:hall_header_6m':{src:'assets/models/district-interior/district_hall_header_6m.glb',scale:1},'district:prop_crates_1m':{src:'assets/models/district-interior/district_prop_crates_1m.glb',scale:1},'district:prop_bench_2m':{src:'assets/models/district-interior/district_prop_bench_2m.glb',scale:1}};
