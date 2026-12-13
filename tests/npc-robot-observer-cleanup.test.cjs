@@ -9,13 +9,13 @@ function observable(mode='normal'){
 }
 function setup(beforeMode,afterMode,isolated=false){
  const before=observable(beforeMode),after=observable(afterMode);
- let requests=0;
- const root={VoidAssets:{instance(){},container:()=>null,requestModel(){requests++;},onLoaded(){return ()=>{};}},
+ let requests=0,containerQueries=0,loaded;
+ const root={VoidAssets:{instance(){},container(){containerQueries++;return null;},requestModel(){requests++;},onLoaded(fn){loaded=fn;return ()=>{};}},
   VoidCrowd:{robotModel:()=>({id:'test',def:{}}),animate(){}}};
  const m={exports:{}};new Function('module','globalThis',source)(m,root);
  const scene={onBeforeRenderObservable:before,onAfterAnimationsObservable:after};
  const wear=m.exports.wear({root:{}},{B:{},scene,shell:{},look:'test',...(isolated?{useSharedModel:false,assetProvider:{...root.VoidAssets,ownsScene:s=>s===scene}}:{})});
- return {wear,before,after,scene,requests:()=>requests};
+ return {wear,before,after,scene,requests:()=>requests,containerQueries:()=>containerQueries,notifyLoaded:id=>loaded(id)};
 }
 test('observer evidence needs disposal and exact removal without disturbing unrelated observers',()=>{
  const {wear,before,after}=setup(),other=before.add(before.list[0].callback);
@@ -76,4 +76,15 @@ test('private pre-close failure stays unverified and never retries uncertain rem
  after.flush();before.list.length=0;
  assert.equal(wear.prepareObserverCleanup(),false);
  wear.dispose();assert.equal(wear.observerCleanupVerified(),false);
+});
+
+test('private pre-close rejects a late model-loaded notification before accessing the container',()=>{
+ const {wear,before,after,containerQueries,notifyLoaded}=setup('deferred','deferred',true);
+ const initial=containerQueries();notifyLoaded('test');assert.equal(containerQueries(),initial+1);
+ assert.equal(wear.prepareObserverCleanup(),false);
+ const stopped=containerQueries();notifyLoaded('test');assert.equal(containerQueries(),stopped);
+ before.flush();after.flush();assert.equal(wear.prepareObserverCleanup(),true);
+ notifyLoaded('test');assert.equal(containerQueries(),stopped);
+ wear.dispose();notifyLoaded('test');assert.equal(containerQueries(),stopped);
+ assert.equal(wear.observerCleanupVerified(),true);
 });
