@@ -209,7 +209,7 @@
  const extent=q=>{const R=rectsOf(q);return R.length?[Math.min(...R.map(r=>r[0])),Math.max(...R.map(r=>r[1])),Math.min(...R.map(r=>r[2])),Math.max(...R.map(r=>r[3]))]:null;};
 
  /* ---------------- browser: the build ---------------- */
- function build({B=root.BABYLON,scene,parent,quality='medium',quarter=null,base=null}){
+ function build({B=root.BABYLON,scene,parent,quality='medium',quarter=null,base=null,murals=[]}){
   const low=quality==='low',hi=quality==='high'||quality==='ultra',own=[],groups=new Map(),qs=quarter?[quarter]:QUARTERS,made={meshes:0,escapes:0,furniture:0,lamps:0};const underDoors={};
   if(!B||!scene||!qs.some(q=>QUARTERS.includes(q)))return {stats:()=>made,dispose(){}};   // a quarter with no back alleys (the Port, the Outskirts): nothing to build (night QA: an empty floor mesh and its materials were made)
   const url=f=>{const p='assets/textures/ncz/'+f+'.jpg';try{return base?new URL(p,base).href:root.document?.currentScript?new URL(p,root.document.currentScript.src).href:'void-runner/'+p;}catch{return 'void-runner/'+p;}};
@@ -271,16 +271,36 @@
     const m=new B.Mesh('back-floor-'+q,scene),vd=new B.VertexData();vd.positions=pos;vd.indices=idx;vd.uvs=uv;vd.normals=nrm;vd.applyToMesh(m);m.material=floorM;m.parent=parent;m.isPickable=false;m.receiveShadows=false;m.freezeWorldMatrix();own.push(m);made.meshes++;}
    if(!low)for(const p of list(q))for(const r of p.rects){const n=Math.max(1,Math.round((r[1]-r[0])*(r[3]-r[2])/45));for(let i=0;i<n;i++){const x=r[0]+1+R()*(r[1]-r[0]-2),z=r[2]+1+R()*(r[3]-r[2]-2);if(UNDERGROUND_ENTRANCES.some(u=>inR(u.rect,x,z,1.6)))continue;const d=B.MeshBuilder.CreateDisc('back-puddle',{radius:.5+R()*1.1,tessellation:9},scene);d.rotation.x=Math.PI/2;d.scaling.set(1+R()*.9,.6+R()*.5,1);d.position.set(x,.012,z);d.rotation.y=R()*3;put(d,puddle);}}
    // ---- the walls: grime along the foot, pipes and conduits, downpipes, vents, posters and tags, wall lamps ----
-   const W=walls(q);let lampGap=4+R()*4;
+   const W=walls(q);
+   const near=(x,z,range)=>murals.filter(m=>Math.abs((x-m.x)*m.nx+(z-m.z)*m.nz)<.65&&Math.hypot(x-m.x,z-m.z)<range*m.width);
+   function registerLamp(x,y,z,color){
+     for(const site of near(x,z,1.35)){
+       const d=Math.hypot(x-site.x,z-site.z);
+       if(!site.lamp||d<site.lamp.d)site.lamp={x,y,z,color,d};
+     }
+   }let lampGap=4+R()*4;
    for(const wl of W){const L=wl.x1-wl.x0+wl.z1-wl.z0,s0=wl.z0===wl.z1?wl.x0:wl.z0,mid=s0+L/2,n=wl.n,[mx,mz]=onWall(wl,mid,.03);
     if(!low){const g=B.MeshBuilder.CreatePlane('back-grime',{width:L,height:1.2},scene);g.position.set(mx,.6,mz);g.rotation.y=Math.atan2(-n[0],-n[1]);put(g,grime);}
     if(L>5){const y=2.5+R()*.8;wbox(wl,mid,.16,y,L-.4,.16,.16,R()<.5?rust:steel);if(!low){for(let s=s0+1;s<s0+L-.5;s+=2.2)wbox(wl,s,.06,y,.06,.28,.14,black);if(R()<.6)wbox(wl,mid,.1,y+.45,L-.6,.07,.07,black);}}
     for(let s=s0+1.5+R()*3;s<s0+L-1;s+=6+R()*7){const [x,z]=onWall(wl,s,.12);if(R()<.6)cyl(.07,9,x,4.5,z,R()<.5?rust:steel);else if(!low)wbox(wl,s,.15,1.4+R()*2,.9,.6,.3,steel);}
-    if(!low)for(let s=s0+1+R()*4;s<s0+L-1;s+=5+R()*6){if(R()<.55){const [x,z]=onWall(wl,s,.025),w=.6+R()*.4,m=B.MeshBuilder.CreatePlane('back-poster',{width:w,height:w*1.3,frontUVs:new B.Vector4((Math.floor(R()*4))/4,Math.floor(R()*2)/2,(Math.floor(R()*4)+1)/4,(Math.floor(R()*2)+1)/2)},scene);m.position.set(x,1.3+R()*1.1,z);m.rotation.y=Math.atan2(-n[0],-n[1]);m.rotation.z=(R()-.5)*.12;put(m,poster);}}
+    if(!low)for(let s=s0+1+R()*4;s<s0+L-1;s+=5+R()*6){if(R()<.55){const [x,z]=onWall(wl,s,.025),w=.6+R()*.4,m=B.MeshBuilder.CreatePlane('back-poster',{width:w,height:w*1.3,frontUVs:new B.Vector4((Math.floor(R()*4))/4,Math.floor(R()*2)/2,(Math.floor(R()*4)+1)/4,(Math.floor(R()*2)+1)/2)},scene);m.position.set(x,1.3+R()*1.1,z);m.rotation.y=Math.atan2(-n[0],-n[1]);m.rotation.z=(R()-.5)*.12;if(near(x,z,.69).length)m.dispose();else put(m,poster);}}
     // a wall lamp every 11 m or so: a caged housing on an arm, its lens, a pool on the ground and a wash on the wall (no real light)
     for(let s=s0+lampGap;s<s0+L-1;s+=8+R()*3){const c=R()<.78?'sodium':R()<.5?'teal':'magenta',y=c==='sodium'?3.6:2.9,[x,z]=onWall(wl,s,.3);wbox(wl,s,.12,y+.08,.08,.08,.36,black);wbox(wl,s,.32,y,.42,.16,.3,black);wbox(wl,s,.32,y-.09,.34,.03,.24,lens[c]);
-     const [px,pz]=onWall(wl,s,2.2);pool(c,px,pz,6.5,6.5,c==='sodium'?1.25:.95);const [wx,wz]=onWall(wl,s,0);wash(c,wx,y-1,wz,n,5,3.8,.5);made.lamps++;lampGap=s-s0+8;}
+     const [px,pz]=onWall(wl,s,2.2);pool(c,px,pz,6.5,6.5,c==='sodium'?1.25:.95);const [wx,wz]=onWall(wl,s,0);registerLamp(x,y-.09,z,c);if(!near(x,z,1.35).length)wash(c,wx,y-1,wz,n,5,3.8,.5);made.lamps++;lampGap=s-s0+8;}
     lampGap=Math.max(2,lampGap-L);}
+   // Fill only the unlit stretches. Reuse the existing hardware batches,
+   // with a return bracket extending to the recessed plot wall.
+   for(const m of murals){
+     if(m.lamp&&m.lamp.d<1.45)continue;
+
+     const c=['credit','memory','glitch','air','key','tape'].includes(m.id)?'teal':'sodium';
+     const y=Math.max(3.08,m.y+m.width*.375+.38),off=m.nx?.38:-.48;
+     const x=m.x+m.nx*.42-m.nz*off,z=m.z+m.nz*.42+m.nx*off;
+     const part=(w,h,d,depth,dy,mat)=>box(m.nx?d:w,h,m.nx?w:d,x+m.nx*depth,y+dy,z+m.nz*depth,mat);
+     part(.15,.14,.87,-.32,.09,black);part(.63,.14,.33,0,0,black);part(.52,.04,.26,0,-.09,lens[c]);
+     registerLamp(x,y-.09,z,c);
+     pool(c,x+m.nx*1.28,z+m.nz*1.28,4.4,4.4,.66);
+   }
    // cables strung across the narrow alleys and lanes, 5-7 m up, sagging
    if(!low)for(const p of list(q).filter(p=>p.kind!=='bay'))for(const r of p.rects){const w=r[1]-r[0],d=r[3]-r[2];if(Math.min(w,d)>6.5)continue;const alongX=w>d;for(let s=(alongX?r[0]:r[2])+3+R()*4;s<(alongX?r[1]:r[3])-2;s+=6+R()*6){const y=5+R()*2,a=alongX?[s,y,r[2]]:[r[0],y,s],b=alongX?[s+(R()-.5)*2,y+(R()-.5),r[3]]:[r[1],y+(R()-.5),s+(R()-.5)*2];tube(sag(a,b,8,.3+R()*.4),.016,black);if(hi&&R()<.5)tube(sag([a[0],a[1]+.3,a[2]],[b[0],b[1]+.3,b[2]],8,.5),.012,black);}}
    // ---- furniture ----

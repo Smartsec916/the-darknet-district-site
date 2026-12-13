@@ -84,3 +84,21 @@ Use PODS=1 AISLE=1 CABINETS=1 for tests/fitting-bay-browser.cjs. Repeat with QUA
 Generate tools/fidelity/concourse.py and tools/fidelity/cradle.py in separate background Blender processes with --factory-startup --python-exit-code 1. Pack each with node tools/fidelity/pack.cjs --concourse or --cradle. Review the previews in work/fidelity before copying the corresponding packed GLBs to void-runner/assets/models/district. The sloped display stays at its original pivot. Check the headset straps and six controller rings from the aisle and at the dock.
 
 Use PODS=1 AISLE=1 STUDIO=1 with tests/fitting-bay-browser.cjs. Repeat with QUALITY=low BLOCK_STUDIO=1. Run tests/vr-booth-exit-browser.cjs, tests/tropical-fishing-browser.cjs and tests/vr-companion-close-browser.cjs separately with a local asset host. Verify the listed experiences, motion at both glass ends, exit, conversation, gaze and non-emissive flooring.
+
+## District vestibule
+
+Build tools/fidelity/leaf.py and tools/fidelity/reader.py separately with Blender in background mode using --factory-startup --python-exit-code 1. Run node tools/fidelity/pack.cjs --leaf and --reader separately, review the proofs and copy the packed GLBs from work/fidelity to void-runner/assets/models/district. The door logo must be upright on both sides of each pair. The reader display follows the sloped housing. Neither model owns collision or the trigger.
+
+Use PODS=1 AISLE=1 PASSAGE=1 with tests/fitting-bay-browser.cjs, then repeat with QUALITY=low BLOCK_PASSAGE=1. Inspect the light masks, open doors, covered transition, returns and fallback. Check the private room separately with BRIEFING=1.
+
+## Old Town street paint
+
+Run node tools/fidelity/paint.cjs from the checkout with Playwright and Chrome installed. CHROME can point at a local executable. The offline script draws the original paths in pixel coordinates, applies deterministic wear and checks transparency margins after decoding. Copy work/fidelity/paint.webp to void-runner/assets/textures/ncz/paint.webp after review. Keep atlas rectangles, placement in world metres and the painter in sync. The two wall normals require opposite horizontal projection. Only the pigment is sampled at runtime.
+
+Run PODS=1 AISLE=1 PASSAGE=1 MASONRY=1 with tests/fitting-bay-browser.cjs. Repeat with QUALITY=low BLOCK_PAINT=1. Check for bare masonry, working crossing and no orphaned light or decal planes. Compare both sides of the lane, the north opening and the view toward NULL.
+
+## Side streets and visibility
+
+Run node tools/fidelity/paint.cjs --lanes for the 20 additional plates. Review work/fidelity/lanes.webp before copying it into void-runner/assets/textures/ncz. Keep the transparent gutters. Enter the map facing each wall from the open side, check both ends of the piece and verify nothing overlaps a shutter, gate, support or another work. Check the old artist marks on the bare steel. Run the MASONRY check above with SIDE_ART=1 and repeat on Low with BLOCK_SIDES=1. Check the other two quarters separately.
+
+For the ground lighting audit install pngjs under work/fidelity with npm install --prefix work/fidelity --ignore-scripts --no-audit --no-fund pngjs. Run node tools/fidelity/dark-spots.cjs reference.png view1.png view2.png using a normal street-out frame facing the crossed eye on exiting the District. Match settings, weather and time. Inspect flagged PNGs visually, then check controls, obstacles and NPC faces in motion. Keep scan overlays, menus, intentional lights-off controls and open spaceflight out of the comparison. Treat this as a shortlist for visual review. The game does no pixel reads or automatic exposure correction.

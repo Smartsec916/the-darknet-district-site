@@ -2,6 +2,180 @@
    layout() is engine-independent gameplay data (walls, interactions, signs).
    build() is presentation only; it never changes collision or progression. */
 (function(root){
+ // Atlas rectangles in px, wear, then wall, centre (metres) and painted width.
+ // Positive wall faces the player looking north. Reverse X on the south run.
+ const alleyPaint={width:2048,height:1024,tiles:[
+   ['watch',0,0,960,544,.12,1,125.13,1.76,4.28],
+   ['cat',960,0,576,544,.07,-1,120.71,1.69,2.51],
+   ['koi',1536,0,512,544,.37,1,117.35,1.48,2.19],
+   ['product',0,544,624,288,.32,-1,101.05,1.95,2.87],
+   ['nullTag',624,544,480,288,.22,1,133.99,1.66,2.21],
+   ['camera',1104,544,360,288,.68,1,120.91,2.05,1.00],
+   ['town',1464,544,584,288,.39,1,79.88,2.05,4.22],
+   ['bones',0,832,448,192,.32,-1,81.87,1.58,2.23],
+   ['tally',448,832,416,192,.36,1,98.08,1.53,1.42],
+   ['code',864,832,416,192,.47,1,103.14,1.84,1.88],
+   ['obey',1280,832,768,192,.80,-1,97.76,2.53,3.46]
+ ]};
+
+ const sideArt={width:2048,height:1920,tiles:'war,ram,air,eula,credit,memory,rat,hush,key,crow,pills,rentEye,unplug,ghost,halo,moth,barcode,tape,turbine,glitch'.split(',').map((id,i)=>[id,(i%4)*512,Math.floor(i/4)*384,512,384,[.12,.12,.11,.19,.09,.08,.26,.31,.39,.45,.28,.1,.21,.51,.55,.23,.31,.45,.38,.27][i]])};
+// wall anchor, direction facing into the lane, height and width in metres
+ const paintedLanes={
+ oldtown:[
+  ['war',94.35,-45,'S',1.52,3.38],
+  ['credit',31.7,-43.5,'S',1.54,3.04],
+  ['memory',90.5,-71.13,'W',1.52,2.96],
+  ['rat',107.07,-40,'S',1.54,2.69],
+  ['key',76.15,-87,'S',1.51,2.64],
+  ['crow',105.5,-111,'W',1.74,2.81],
+  ['pills',89.55,-125.1,'N',1.6,2.42],
+  ['moth',26,-81.6,'N',1.53,2.61],
+  ['barcode',19.6,-121,'N',1.86,2.12],
+  ['tape',86.3,-45,'S',1.52,2.42],
+  ['turbine',31.5,-86,'S',2.19,3.62]
+ ],
+ avenue:[
+  ['ram',17.1,2.44,'E',1.58,3.21],
+  ['eula',10.4,-23.36,'E',1.56,3.05],
+  ['hush',80.2,-25.4,'E',1.58,3.09],
+  ['rentEye',49.9,2.75,'W',1.67,2.52],
+  ['glitch',119.9,-22.5,'W',1.61,2.41]
+ ],
+ 'far-south':[
+  ['air',79.9,-135,'S',1.53,3.23],
+  ['unplug',102.5,-163,'W',1.63,2.45],
+  ['ghost',46,-191,'S',1.49,2.65],
+  ['halo',46.26,-170,'S',1.67,2.36],
+ ]};
+
+ const wallAxis={E:[1,0],W:[-1,0],N:[0,1],S:[0,-1]};
+ function laneSite([id,x,z,dir,y,width]){
+   const [nx,nz]=wallAxis[dir];
+   return {id,x,z,y,width,nx,nz,tile:sideArt.tiles.find(t=>t[0]===id)};
+ }
+ function laneProject(sites,f){
+   return sites.map(({x,z,y,nx,nz,width,tile:[,u,v,w,h]})=>{
+     const scale=w/width;
+     return `
+   delta=vec2(${nx?'vPositionW.z':'vPositionW.x'}-(${f(nx?z:x)}),vPositionW.y-${f(y)});
+   if(abs(${nx?'vPositionW.x':'vPositionW.z'}-(${f(nx?x:z)}))<.42 &&
+      abs(delta.x)<${f(width/2)} && abs(delta.y)<${f(h/scale/2)}){
+     pixel=vec2(${f(u+w/2)},${f(v+h/2)})+delta*vec2(${f(scale*(nx||-nz))},${f(-scale)});
+     facing=abs(normalW.${nx?'x':'z'});
+   }`;
+   }).join('');
+ }
+ // Only the closest eligible wall fixtures contribute. Bake their positions
+ // into this quarter's program, never into the paper or surface texture.
+ function laneLight(sites,f){
+   const used=new Set(sites.map(s=>s.lamp).filter(Boolean));
+   return [...used].map(({x,z,y,color})=>{
+     const flux={sodium:'24.,16.,9.2',teal:'9.6,19.,21.',magenta:'19.,7.5,13.'}[color];
+     return `
+ if(vPositionW.y<8.)finalDiffuse+=alleyLamp(vPositionW,normalW,normalize(vEyePosition.xyz-vPositionW),surfaceAlbedo.rgb,specularEnvironmentR0,10.,vec3(${f(x)},${f(y)},${f(z)}),vec3(${flux}),5.6);`;
+   }).join('');
+ }
+ // Paint directly into the wall's PBR albedo. Only the alley-facing skin
+ // receives paint, regardless of how Babylon batches the original buildings.
+ function paintBrick(B,brick,atlas,blank,sites=null){
+   const sheet=sites?sideArt:alleyPaint;
+   const f=n=>n.toFixed(6);
+   const project=sites?laneProject(sites,f):alleyPaint.tiles.map(([,x,y,w,h,,side,cx,cy,metres])=>{
+     const scale=w/metres;
+     return `
+   delta=vPositionW.xy-vec2(${f(cx)},${f(cy)});
+   if(abs(vPositionW.z-${side>0?'(-55.5)':'(-61.6)'})<.012 &&
+      abs(delta.x)<${f(metres/2)} && abs(delta.y)<${f(h/scale/2)}){
+     pixel=vec2(${f(x+w/2)},${f(y+h/2)})+delta*vec2(${f(scale*side)},${f(-scale)});
+   }`;
+   }).join('');
+   class StreetPaint extends B.MaterialPluginBase{
+     constructor(){super(brick,'StreetPaint',172,{NCZ_INK:0});this._enable(true)}
+     getClassName(){return 'StreetPaint'}
+     // Different wall orientations and lamp layouts require separate shader
+     // cache entries, including the original District alley in the same scene.
+     prepareDefines(defines){
+       defines.NCZ_INK=sites?sites[0].program:1;
+     }
+     getSamplers(names){names.push('wallInk')}
+     getActiveTextures(textures){textures.push(atlas)}
+     hasTexture(texture){return texture===atlas}
+     // Babylon also reports the checkerboard error substitute as ready.
+     get pigment(){
+       if(!atlas.isReady()||atlas.loadingError)return blank;
+       const size=atlas.getSize();
+       return size.width===sheet.width&&size.height===sheet.height?atlas:blank;
+     }
+     bindForSubMesh(ubo){ubo.setTexture('wallInk',this.pigment)}
+     getCustomCode(type){
+       if(type!=='fragment')return null;
+       return {
+         CUSTOM_FRAGMENT_DEFINITIONS:`uniform sampler2D wallInk;
+vec3 alleyLamp(vec3 p,vec3 N,vec3 V,vec3 base,vec3 f0,float gloss,vec3 origin,vec3 flux,float range){
+ vec3 d=origin-p;
+ float d2=max(.001,dot(d,d));
+ float nDotD=dot(N,d);
+ if(d2>=range*range || nDotD<=0.)return vec3(0.);
+ float invD=inversesqrt(d2);
+ vec3 L=d*invD;
+ float falloff=1.-smoothstep(.36,1.,d2/(range*range));
+ // Hooded fittings, with a finite source radius and a little upward leakage.
+ float hood=mix(.24,1.,smoothstep(-.42,.58,L.y));
+ float down=max(L.y,0.);
+ // Concentrate output into the downward cone, leaving side walls in penumbra.
+ float beam=.95+4.6*down*down*down;
+ vec3 H=normalize(L+V);
+ float spec=pow(clamp(dot(N,H),0.,1.),gloss)*(gloss+8.)*.125;
+ float f=1.-clamp(dot(V,H),0.,1.);
+ vec3 fresnel=mix(f0,vec3(1.),f*f*f*f*f);
+ return (base+fresnel*spec)*.31831*flux*(nDotD*invD)*hood*beam*falloff/(1.74+d2);
+}
+`,
+         // Direct contribution from the four existing hoods and the adjacent
+         // fluorescent tubes. Choose the nearest hood along the run.
+         CUSTOM_FRAGMENT_BEFORE_FINALCOLORCOMPOSITION:sites?laneLight(sites,f):`
+vec3 ap=vPositionW;
+if(ap.y<13.6 && abs(ap.z+58.55)<3.16){
+ vec3 av=normalize(vEyePosition.xyz-ap);
+ vec3 lamps=vec3(0.);
+ #define WALL_LAMP(o,c,r) lamps+=alleyLamp(ap,normalW,av,surfaceAlbedo.rgb,specularEnvironmentR0,9.,o,c,r)
+ float hoodX=ap.x<90.?80.:(ap.x<109.?100.:(ap.x<125.5?118.:133.));
+ WALL_LAMP(vec3(hoodX,5.14,-55.98),vec3(17.,11.,6.),8.);
+ if(ap.x<109.){
+   WALL_LAMP(vec3(91.,3.5,-56.),vec3(6.,2.,3.5),6.);
+   WALL_LAMP(vec3(101.,3.58,-61.07),vec3(3.8,12.,15.8),7.8);
+   WALL_LAMP(vec3(76.6,1.17,-56.3),vec3(7.,2.7,.7),3.8);
+ }else{
+   WALL_LAMP(vec3(113.,3.3,-56.),vec3(5.,1.6,3.),4.);
+   // The two-sided taxi marker is mounted just off the south wall.
+   WALL_LAMP(vec3(122.4,3.08,-61.15),vec3(10.,6.25,2.35),4.6);
+   WALL_LAMP(vec3(126.,3.39,-56.03),vec3(4.,12.,17.),6.6);
+ }
+ #undef WALL_LAMP
+ finalDiffuse+=lamps;
+}`,
+         CUSTOM_FRAGMENT_BEFORE_LIGHTS:`
+   ${sites?'surfaceAlbedo=mix(surfaceAlbedo,vec3(.11,.115,.12),.18);':''}
+ if(vPositionW.y<3.7 && vPositionW.y>.12){
+   vec2 delta,pixel=vec2(-1.);
+   float facing=abs(normalW.z);
+   ${project}
+   if(pixel.x>0.){
+     vec4 pigment=texture2D(wallInk,pixel/vec2(${f(sheet.width)},${f(sheet.height)}));
+     // The surface normal map breaks up coverage over damaged faces.
+     // Preserve the brick's luminance variation even under the densest stroke.
+     float grain=dot(surfaceAlbedo,vec3(.299,.587,.114));
+     float keying=smoothstep(.58,.995,facing);
+     float cover=pigment.a*mix(.25,.94,keying);
+     vec3 paint=toLinearSpace(pigment.rgb)*(.55+.45*smoothstep(.0,.19,grain));
+     surfaceAlbedo=mix(surfaceAlbedo,paint,cover);
+   }
+ }`
+       };
+     }
+   }
+   new StreetPaint();
+ }
   const storeKiosks=[
    {id:'kiosk-entrance',name:'Entrance kiosk',x:4.2,z:44.1},
    {id:'kiosk-far-1',name:'Supply kiosk',x:12.4,z:44.1},
@@ -342,6 +516,9 @@
     // Random-number state at the seams, so every sequence is exactly what the single build produced: [before the interior, after it], per quality tier.
     const SEAMS=low?[1343496957,2113650095]:[1240778262,1969206323];
     // ---- The street (everything outdoors); its names the later sections need are returned in sc ----
+    const murals=wantStreet&&B.MaterialPluginBase&&!scene.getEngine().isWebGPU?(paintedLanes[QK]||[]).map(laneSite):[];
+    // Separate compiled programs for each district and light layout.
+    for(const m of murals)m.program=2+Object.keys(paintedLanes).indexOf(QK)*2+Number(low);
     const sc=!wantStreet?{}:(function buildStreet(){
     // ---- Streets, landing pad and skyline (world metres, the owner's map 2026-10-26) ----
     const S=streets,overlaps=(x0,x1,z0,z1,m=.4)=>[...Object.values(S),...Object.values(footprints)].some(([a,b,c,d])=>x0<b+m&&x1>a-m&&z0<d+m&&z1>c-m);
@@ -511,7 +688,32 @@
     const roofTar=mat('roof-tar','#3a3b42',{rough:.95,metal:0});roofTar.albedoTexture=acg('road-cracked-color');
     // A roof skin just above a building's top, its texture repeating every 8 m.
     const roofTop=(x0,x1,z0,z1,h)=>quadAt(roofTar,[(x0+x1)/2,h+.02,(z0+z1)/2],[1,0,0],[0,0,1],[0,1,0],x1-x0,z1-z0,(x1-x0)/8,(z1-z0)/8);
-    function oldBox(x0,x1,z0,z1,y0,h,k){roofTop(x0,x1,z0,z1,y0+h);const w=x1-x0,d=z1-z0,m=old[k%old.length],t=m.metadata.tile,side=a=>new B.Vector4(0,0,a/t,h/t),cap=new B.Vector4(0,0,w/6,d/6);return add(B.MeshBuilder.CreateBox('old-building',{width:w,height:h,depth:d,faceUV:[side(w),side(w),side(d),side(d),cap,cap],wrap:true},scene),m,[(x0+x1)/2,y0+h/2,(z0+z1)/2]);}
+    const paintedWalls=new Map();
+    let laneInk,laneBlank;
+    function wallAt(x0,x1,z0,z1,source){
+      if(!murals.some(({x,z,nx,nz,width})=>nx?
+        Math.abs(x-(nx>0?x1:x0))<.42&&z+width/2>z0&&z-width/2<z1:
+        Math.abs(z-(nz>0?z1:z0))<.42&&x+width/2>x0&&x-width/2<x1))return source;
+      if(!laneInk){
+        const path='assets/textures/ncz/lanes.webp';
+        laneInk=new B.Texture(base?new URL(path,base).href:path,scene,false,false,B.Texture.TRILINEAR_SAMPLINGMODE);
+        laneInk.wrapU=laneInk.wrapV=B.Texture.CLAMP_ADDRESSMODE;laneInk.anisotropicFilteringLevel=4;
+        laneBlank=B.RawTexture.CreateRGBATexture(new Uint8Array(4),1,1,scene,false,false);
+        textures.push(laneInk,laneBlank);
+      }
+      if(!paintedWalls.has(source)){
+        const m=new B.PBRMaterial('ncz-painted-'+source.name.slice(8),scene);
+        m.albedoTexture=source.diffuseTexture;m.bumpTexture=source.bumpTexture;
+        m.albedoColor=source.diffuseColor.scale(1.05);m.metadata=source.metadata;
+        const concrete=source.name.includes('concrete');
+        m.roughness=concrete?.88:.71;m.metallic=concrete?0:.065;
+        m.maxSimultaneousLights=4;m.environmentIntensity=.7;
+        paintBrick(B,m,laneInk,laneBlank,murals);
+        paintedWalls.set(source,m);owned.push(m);
+      }
+      return paintedWalls.get(source);
+    }
+    function oldBox(x0,x1,z0,z1,y0,h,k){roofTop(x0,x1,z0,z1,y0+h);const w=x1-x0,d=z1-z0,m=y0?old[k%old.length]:wallAt(x0,x1,z0,z1,old[k%old.length]),t=m.metadata.tile,side=a=>new B.Vector4(0,0,a/t,h/t),cap=new B.Vector4(0,0,w/6,d/6);return add(B.MeshBuilder.CreateBox('old-building',{width:w,height:h,depth:d,faceUV:[side(w),side(w),side(d),side(d),cap,cap],wrap:true},scene),m,[(x0+x1)/2,y0+h/2,(z0+z1)/2]);}
     function facadeDetail(f,h,first=5.6){
      const cols=Math.floor((f.len-1.2)/2.6),floors=Math.floor((h-first-.6)/3.2)+1;if(cols<1||floors<1)return;const pad=(f.len-cols*2.6)/2,ry=faceRot(f.nx,f.nz),along=f.tx!==0;
      for(let fl=0;fl<floors;fl++)for(let c=0;c<cols;c++){const s=pad+1.3+c*2.6,y=first+fl*3.2;if(rand()<.1)continue;
@@ -628,7 +830,21 @@
     // Old, dirty red brick (ambientCG Bricks097, CC0), darkened toward charcoal by its material.
     const brickTex=acg('brick-color'),brickNormal=acg('brick-normal');
     for(const tex of [brickTex,brickNormal])tex.wrapU=tex.wrapV=B.Texture.WRAP_ADDRESSMODE; // repeat along and up the walls
-    const brick=new B.StandardMaterial('ncz-alley-brick',scene);brick.diffuseTexture=brickTex;brick.bumpTexture=brickNormal;brick.diffuseColor=new B.Color3(.34,.29,.29);brick.specularColor=new B.Color3(.12,.1,.1);brick.specularPower=24;brick.emissiveTexture=brickTex;brick.emissiveColor=new B.Color3(.11,.085,.08);owned.push(brick);
+    const brick=new B.PBRMaterial('ncz-alley-brick',scene);
+    brick.albedoTexture=brickTex;brick.bumpTexture=brickNormal;
+    brick.albedoColor=new B.Color3(.43,.41,.4);brick.metallic=0;brick.roughness=.86;
+    brick.environmentIntensity=.6;brick.directIntensity=.69;brick.maxSimultaneousLights=4;
+    owned.push(brick);
+    const painted=(!QK||QK==='oldtown')&&B.MaterialPluginBase&&!scene.getEngine().isWebGPU;
+    if(painted){
+     const path='assets/textures/ncz/paint.webp';
+     const ink=new B.Texture(base?new URL(path,base).href:path,scene,false,false,B.Texture.TRILINEAR_SAMPLINGMODE);
+     ink.wrapU=ink.wrapV=B.Texture.CLAMP_ADDRESSMODE;ink.anisotropicFilteringLevel=4;
+     // A failed or delayed atlas leaves bare masonry with the same normal map.
+     const clear=B.RawTexture.CreateRGBATexture(new Uint8Array(4),1,1,scene,false,false);
+     textures.push(ink,clear);
+     paintBrick(B,brick,ink,clear);
+    }
     // A brick wall box whose texture repeats every 2 m along and 1.6 m up (one copy of the photo).
     function brickWall(name,x0,z0,x1,z1,h,y0=0,t=.4){const len=Math.hypot(x1-x0,z1-z0),u=len/2,vv=h/1.6,ut=t/2,uv=[new B.Vector4(0,0,u,vv),new B.Vector4(0,0,u,vv),new B.Vector4(0,0,ut,vv),new B.Vector4(0,0,ut,vv),new B.Vector4(0,0,u,ut),new B.Vector4(0,0,u,ut)];
      const m=B.MeshBuilder.CreateBox(name,{width:x0===x1?t:len,height:h,depth:x0===x1?len:t,faceUV:x0===x1?[uv[2],uv[3],uv[0],uv[1],uv[4],uv[5]]:uv,wrap:true},scene);return add(m,brick,[(x0+x1)/2,y0+h/2,(z0+z1)/2]);}
@@ -652,7 +868,7 @@
     box('dumpster',[2.6,1.3,1.6],[86,.65,-57],mat('dumpster','#2d4a3a',{rough:.7,metal:.4}));box('dumpster-lid',[2.7,.1,1.7],[86,1.35,-57],frame);
     box('alley-crates',[1,1,1],[97,.5,-60.7],rust);box('alley-crates',[.8,.8,.8],[97.1,1.4,-60.7],rust);box('alley-crates',[1,1,1],[133,.5,-56.4],rust);
     const poolTex=texture('alley-lamp-pool',256,256,(g,W,H)=>{g.fillStyle='#000';g.fillRect(0,0,W,H);const r=g.createRadialGradient(W/2,H/2,4,W/2,H/2,W/2);r.addColorStop(0,'rgba(255,170,90,1)');r.addColorStop(.5,'rgba(255,140,70,.35)');r.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=r;g.fillRect(0,0,W,H);}),pool=new B.StandardMaterial('ncz-lamp-pool',scene);pool.diffuseColor=B.Color3.Black();pool.specularColor=B.Color3.Black();pool.emissiveTexture=poolTex;pool.disableLighting=true;pool.alphaMode=B.Engine.ALPHA_ADD;pool.alpha=.55;owned.push(pool);
-    for(const x of [80,100,118,133]){box('alley-lamp',[.5,.12,.3],[x,5.2,A[3]-.4],amber);box('alley-lamp-arm',[.06,.06,.5],[x,5.3,A[3]-.2],frame);const f=add(B.MeshBuilder.CreateGround('alley-lamp-pool',{width:6,height:6},scene),pool,[x,.03,A[3]-2.6],false);const w=add(B.MeshBuilder.CreatePlane('alley-lamp-wash',{width:6,height:5},scene),pool,[x,3.4,A[3]-.06],false);}
+    for(const x of [80,100,118,133]){box('alley-lamp',[.5,.12,.3],[x,5.2,A[3]-.4],amber);box('alley-lamp-arm',[.06,.06,.5],[x,5.3,A[3]-.2],frame);const f=add(B.MeshBuilder.CreateGround('alley-lamp-pool',{width:6,height:6},scene),pool,[x,.03,A[3]-2.6],false);if(!painted)add(B.MeshBuilder.CreatePlane('alley-lamp-wash',{width:6,height:5},scene),pool,[x,3.4,A[3]-.06],false);}
     for(let x=A[0]+6;x<A[1];x+=11)box('drain-grate',[.9,.02,.5],[x,.03,(A[2]+A[3])/2],mat('drain','#0d0e10',{rough:.5,metal:.8}));
     box('camera-arm',[.06,.06,.6],[DOOR.x-3.3,3.9,A[2]+.1],frame);box('camera-body',[.25,.2,.45],[DOOR.x-3.3,3.8,A[2]+.42],frame);box('camera-led',[.05,.05,.02],[DOOR.x-3.3,3.8,A[2]+.66],red);
     neon('alley-sign',['小心','WATCH YOUR STEP'],['#ff5bd0','#7ff0ff'],1.4,2.2,[A[0]+3,4.2,A[3]-.25],0);
@@ -667,47 +883,20 @@
       for(const x of [99,121]){const ps=new B.ParticleSystem('alley-steam',quality==='high'||quality==='ultra'?70:40,scene);ps.particleTexture=puff;ps.emitter=v(x,.05,(A[2]+A[3])/2);ps.minEmitBox=new B.Vector3(-.4,0,-.2);ps.maxEmitBox=new B.Vector3(.4,0,.2);
        ps.direction1=new B.Vector3(-.15,1,-.1);ps.direction2=new B.Vector3(.2,1.4,.1);ps.minEmitPower=.35;ps.maxEmitPower=.7;ps.minLifeTime=2.2;ps.maxLifeTime=4;ps.minSize=.5;ps.maxSize=1.5;ps.emitRate=quality==='high'||quality==='ultra'?14:9;
        ps.color1=new B.Color4(.75,.8,.86,.16);ps.color2=new B.Color4(.9,.8,.85,.1);ps.colorDead=new B.Color4(.8,.8,.85,0);ps.blendMode=B.ParticleSystem.BLENDMODE_STANDARD;ps.gravity=new B.Vector3(.05,.05,0);ps.start();alleySteam.push(ps);}}}
-    // Graffiti: painted onto transparent decals a few centimetres off the walls, so each reads the right way round.
-    const graffitiSets=[
-     ['QUESTION THE SYSTEM','spray','#e8e2d0','#d6342c'],['WHO WATCHES THE WATCHERS?','stencil','#f2f0e8'],['YOUR DATA IS NOT YOURS','hand','#7ff0ff'],
-     ['OBEY / CONSUME / REPEAT','stencil','#ff5bd0'],['FREEDOM IS NOT A SUBSCRIPTION','spray','#ffcf5a','#1b1b1b'],['THE SYSTEM IS WATCHING','hand','#e8e2d0'],
-     ['DISCONNECT TO EXIST','spray','#6cff9e','#101814'],['NO GODS. NO ALGORITHMS.','stencil','#e8e2d0'],['YOU ARE NOT A PRODUCT','hand','#ff8a5c'],
-     ['THINK FOR YOURSELF','spray','#9b7bff','#120c1c'],['CONSENT IS NOT OPTIONAL','hand','#f2f0e8'],['PRIVACY IS RESISTANCE','stencil','#7ff0ff']];
-    function graffiti(text,style,color,outline){const words=text.split(' '),lines=style==='stencil'||text.length<16?[text]:[words.slice(0,Math.ceil(words.length/2)).join(' '),words.slice(Math.ceil(words.length/2)).join(' ')];
-     return texture('graffiti-'+text,1024,lines.length>1?512:256,(g,W,H)=>{g.clearRect(0,0,W,H);
-      // A ghost of older paint underneath.
-      g.globalAlpha=.16;g.fillStyle=['#7ff0ff','#ff5bd0','#e8e2d0'][Math.floor(rand()*3)];g.font='italic bold 150px "Segoe Print",cursive';g.save();g.translate(W*.55,H*.62);g.rotate(-.12);g.fillText(['KR0W','ZER0','N1GHT','D.X.'][Math.floor(rand()*4)],-170,0);g.restore();g.globalAlpha=1;
-      const size=Math.min(H/lines.length*.72,W/(Math.max(...lines.map(l=>l.length))*.56));
-      lines.forEach((line,i)=>{const y=(i+.5)*H/lines.length;g.save();g.translate(W/2,y);g.rotate((rand()-.5)*.07);g.textAlign='center';g.textBaseline='middle';
-       if(style==='stencil'){g.font='bold '+size+'px "Courier New",monospace';g.fillStyle=color;g.fillText(line,0,0);g.globalCompositeOperation='destination-out';for(let k=-3;k<=3;k++)g.fillRect(-W/2,k*size*.32-1,W,size*.06);g.globalCompositeOperation='source-over';}
-       else if(style==='hand'){g.font='italic bold '+size+'px "Segoe Print","Comic Sans MS",cursive';g.lineWidth=size*.06;g.strokeStyle=color;g.strokeText(line,0,0);g.globalAlpha=.85;g.fillStyle=color;g.fillText(line,2,1);g.globalAlpha=1;}
-       else{g.font='bold '+size+'px Impact,"Arial Black",sans-serif';g.lineJoin='round';g.lineWidth=size*.16;g.strokeStyle=outline||'#111';g.strokeText(line,0,0);g.fillStyle=color;g.fillText(line,0,0);g.lineWidth=size*.03;g.strokeStyle='rgba(255,255,255,.55)';g.strokeText(line,-2,-3);}
-       g.restore();
-       // Drips under the letters.
-       g.fillStyle=color;for(let k=0;k<(style==='stencil'?3:9);k++){const x=W*.12+rand()*W*.76,l=10+rand()*55;g.globalAlpha=.75;g.fillRect(x,y+size*.32,3+rand()*3,l);g.beginPath();g.arc(x+2.5,y+size*.32+l,3.5,0,Math.PI*2);g.fill();g.globalAlpha=1;}});
-      // Overspray speckle.
-      for(let k=0;k<500;k++){g.fillStyle=color;g.globalAlpha=rand()*.35;g.fillRect(rand()*W,rand()*H,1.5,1.5);}g.globalAlpha=1;});}
-    function decal(t,w,h,p,ry){const m=new B.StandardMaterial('ncz-graffiti',scene);m.diffuseTexture=t;m.diffuseTexture.hasAlpha=true;m.useAlphaFromDiffuseTexture=true;m.emissiveColor=new B.Color3(.32,.3,.3);m.specularColor=new B.Color3(.05,.05,.05);owned.push(m);
-     const d=B.MeshBuilder.CreatePlane('graffiti',{width:w,height:h},scene);add(d,m,p,false);d.rotation.y=ry;return d;}
-    // ---- The alley after the owner's reference (Nov 2026): painted stencil art, a pink and a cyan tube in battered fittings with their light on the brick and the wet ground,
+    // ---- The alley after the owner's reference (Nov 2026): a pink and a cyan tube in battered fittings with their light on the brick and the wet ground,
     // a fire in an oil drum, a real dumpster, vents, cans. Against the walls only; nothing collides; own random numbers so the seeded street layout is untouched.
     {let q=2026;const rnd=()=>(q=(q*1103515245+12345)&0x7fffffff)/0x7fffffff,N=A[3]-.05,Sx=A[2]+.05;
      const spill=(c,w,h,p,wall,strength=.5)=>{const key='alley-spill-'+c+strength;if(!mats[key]){const t=texture(key,128,128,(g,W,H)=>{g.clearRect(0,0,W,H);const r=g.createRadialGradient(W/2,H/2,2,W/2,H/2,W/2),n=parseInt(c.slice(1),16),rgb=[n>>16,n>>8&255,n&255].join(',');r.addColorStop(0,'rgba('+rgb+','+strength+')');r.addColorStop(.45,'rgba('+rgb+','+strength*.4+')');r.addColorStop(1,'rgba('+rgb+',0)');g.fillStyle=r;g.fillRect(0,0,W,H);});t.hasAlpha=true;const m=texMat(key,t,{glow:true,alpha:true});m.backFaceCulling=false;m.alphaMode=B.Engine.ALPHA_ADD;m.disableDepthWrite=true;mats[key]=m;}
       const g=add(B.MeshBuilder.CreateGround('alley-spill',{width:w,height:h},scene),mats[key],p,false);if(wall){g.rotation.x=-Math.PI/2;if(wall==='s')g.rotation.y=Math.PI;}return g;};
      // tube lights: a bent steel hood, the tube under it, its colour on the wall and on the ground
      const tube=(x,y,side,c,len)=>{const z=side==='n'?N-.22:Sx+.22;box('alley-fitting',[len+.3,.07,.34],[x,y+.1,z],frame).rotation.x=side==='n'?.35:-.35;box('alley-fitting-arm',[.05,.05,.3],[x-len*.35,y+.1,side==='n'?N-.08:Sx+.08],frame);box('alley-fitting-arm',[.05,.05,.3],[x+len*.35,y+.1,side==='n'?N-.08:Sx+.08],frame);
-      const t=cyl('alley-neon-tube',.035,len,[x,y,z],glowMat('alley-tube-'+c,c,1.25),true,8);t.rotation.z=Math.PI/2;if(!low){spill(c,len*2.6,4.4,[x,y-.4,side==='n'?N-.02:Sx+.02],side,.55);spill(c,len*2.4,5,[x,.035,side==='n'?N-2.4:Sx+2.4],null,.42);}};
+      const t=cyl('alley-neon-tube',.035,len,[x,y,z],glowMat('alley-tube-'+c,c,1.25),true,8);t.rotation.z=Math.PI/2;if(!low){if(!painted)spill(c,len*2.6,4.4,[x,y-.4,side==='n'?N-.02:Sx+.02],side,.55);spill(c,len*2.4,5,[x,.035,side==='n'?N-2.4:Sx+2.4],null,.42);}};
      tube(91,3.5,'n','#ff3fb4',2.2);tube(113,3.3,'n','#ff3fb4',1.9);tube(101,3.6,'s','#35d8ff',1.8);tube(126,3.4,'n','#35d8ff',1.6);
-     // stencil art, sprayed through card: an anarchy mark, a gas mask, a raised fist, a dripping skull. White and red paint, a little worn.
-     const art=(name,w,h,p,side,draw)=>decal(texture('alley-art-'+name,256,256,(g,W,H)=>{g.clearRect(0,0,W,H);g.lineCap='round';g.lineJoin='round';draw(g,W,H);g.globalCompositeOperation='destination-out';for(let k=0;k<260;k++){g.globalAlpha=rnd()*.5;g.fillRect(rnd()*W,rnd()*H,1+rnd()*4,1+rnd()*3);}g.globalAlpha=1;g.globalCompositeOperation='source-over';}),w,h,p,side==='n'?0:Math.PI);
-     const drips=(g,c,xs,y0)=>{g.fillStyle=c;for(const x of xs){const l=14+rnd()*40;g.fillRect(x,y0,4,l);g.beginPath();g.arc(x+2,y0+l,4,0,7);g.fill();}};
-     art('anarchy',2.4,2.4,[83.5,3.7,N],'n',(g,W,H)=>{g.strokeStyle='#d0202a';g.lineWidth=16;g.beginPath();g.arc(W/2,H/2,92,0,7);g.stroke();g.lineWidth=20;g.beginPath();g.moveTo(74,206);g.lineTo(W/2,34);g.lineTo(184,210);g.moveTo(84,142);g.lineTo(196,128);g.stroke();drips(g,'#d0202a',[70,120,182],206);});
-     art('mask',1.4,1.4,[83.5,1.5,N],'n',(g,W,H)=>{g.fillStyle='#d9d6cc';g.beginPath();g.ellipse(W/2,104,74,84,0,0,7);g.fill();g.fillStyle='#000';g.globalCompositeOperation='destination-out';for(const x of [92,164]){g.beginPath();g.ellipse(x,92,24,26,0,0,7);g.fill();}g.globalCompositeOperation='source-over';g.fillStyle='#d9d6cc';g.beginPath();g.ellipse(W/2,186,40,42,0,0,7);g.fill();for(const x of [58,198]){g.beginPath();g.ellipse(x,180,26,26,0,0,7);g.fill();}g.globalCompositeOperation='destination-out';for(let k=0;k<5;k++)g.fillRect(100,166+k*10,56,4);for(const x of [58,198]){g.beginPath();g.arc(x,180,10,0,7);g.fill();}g.globalCompositeOperation='source-over';});
-     art('fist',1.4,1.9,[90.2,1.7,N],'n',(g,W,H)=>{g.fillStyle='#d9d6cc';g.fillRect(96,150,66,100);for(let k=0;k<4;k++){g.beginPath();g.roundRect?g.roundRect(70+k*30,56-(k===1||k===2?8:0),27,74,10):g.rect(70+k*30,56,27,74);g.fill();}g.beginPath();g.roundRect?g.roundRect(70,112,118,56,12):g.rect(70,112,118,56);g.fill();g.beginPath();g.roundRect?g.roundRect(52,104,34,48,12):g.rect(52,104,34,48);g.fill();g.globalCompositeOperation='destination-out';for(let k=1;k<4;k++)g.fillRect(68+k*30,58,3,60);g.fillRect(70,128,118,3);g.globalCompositeOperation='source-over';drips(g,'#d9d6cc',[104,150],248);});
-     art('skull',2.2,2.6,[108.5,3.0,Sx],'s',(g,W,H)=>{g.fillStyle='#d9d6cc';g.beginPath();g.ellipse(W/2,96,78,74,0,0,7);g.fill();g.fillRect(84,140,88,50);g.globalCompositeOperation='destination-out';for(const x of [94,162]){g.beginPath();g.ellipse(x,100,24,28,0,0,7);g.fill();}g.beginPath();g.moveTo(W/2,122);g.lineTo(116,150);g.lineTo(140,150);g.fill();for(let k=0;k<5;k++)g.fillRect(92+k*16,164,4,26);g.globalCompositeOperation='source-over';drips(g,'#d9d6cc',[90,112,134,158],188);});
+     // Preserve the independent distress sequence on the dumpster and cans.
+     for(let i=0;i<4*260*5;i++)rnd();
      // an oil drum with a fire in it, by the alley mouth: the warm light of the reference's left edge
      {const fx=76.6,fz=N-.75;cyl('alley-firedrum',.34,.92,[fx,.46,fz],mat('alley-firedrum','#4a3220',{rough:.8,metal:.5}),true,14);for(const y of [.2,.62])cyl('alley-firedrum-band',.35,.04,[fx,y,fz],frame,true,14);cyl('alley-fire-core',.27,.06,[fx,.9,fz],glowMat('alley-ember','#ff7a1a',1.3),true,12);
-      if(!low){spill('#ff8a2a',4.6,4.6,[fx,.036,fz-1.2],null,.6);spill('#ff8a2a',5,4,[fx,1.9,N-.02],'n',.5);if(B.ParticleSystem&&(!QK||QK==='oldtown')){const flame=texture('alley-flame',64,64,(g,W,H)=>{g.clearRect(0,0,W,H);const r=g.createRadialGradient(W/2,H/2,2,W/2,H/2,W/2);r.addColorStop(0,'rgba(255,240,190,1)');r.addColorStop(.4,'rgba(255,150,40,.7)');r.addColorStop(1,'rgba(255,60,0,0)');g.fillStyle=r;g.fillRect(0,0,W,H);});
+      if(!low){spill('#ff8a2a',4.6,4.6,[fx,.036,fz-1.2],null,.6);if(!painted)spill('#ff8a2a',5,4,[fx,1.9,N-.02],'n',.5);if(B.ParticleSystem&&(!QK||QK==='oldtown')){const flame=texture('alley-flame',64,64,(g,W,H)=>{g.clearRect(0,0,W,H);const r=g.createRadialGradient(W/2,H/2,2,W/2,H/2,W/2);r.addColorStop(0,'rgba(255,240,190,1)');r.addColorStop(.4,'rgba(255,150,40,.7)');r.addColorStop(1,'rgba(255,60,0,0)');g.fillStyle=r;g.fillRect(0,0,W,H);});
         const ps=new B.ParticleSystem('alley-fire',60,scene);ps.particleTexture=flame;ps.emitter=v(fx,.92,fz);ps.minEmitBox=new B.Vector3(-.16,0,-.16);ps.maxEmitBox=new B.Vector3(.16,0,.16);ps.minSize=.22;ps.maxSize=.5;ps.minLifeTime=.35;ps.maxLifeTime=.8;ps.emitRate=55;ps.direction1=new B.Vector3(-.12,1,-.12);ps.direction2=new B.Vector3(.12,1.5,.12);ps.minEmitPower=.5;ps.maxEmitPower=1.1;ps.color1=new B.Color4(1,.75,.3,.9);ps.color2=new B.Color4(1,.45,.1,.8);ps.colorDead=new B.Color4(.5,.08,0,0);ps.blendMode=B.ParticleSystem.BLENDMODE_ADD;ps.start();alleySteam.push(ps);}}}
      // the dumpster: sloped lids, side ribs, wheels, stickers; cans on the ground; louvred vents and a steel service door on the north wall
      {const dm=mats['dumpster']||mat('dumpster','#2d4a3a',{rough:.7,metal:.4});for(const dx of [-.66,.66]){const lid=box('dumpster-lid-half',[1.28,.05,1.7],[86+dx,1.44,-57],frame);lid.rotation.x=.16;}for(const dx of [-1.31,1.31])for(const dz of [-.5,0,.5])box('dumpster-rib',[.05,1.1,.1],[86+dx,.68,-57+dz],dm);for(const dx of [-1.05,1.05])for(const dz of [-.62,.62])cyl('dumpster-wheel',.09,.08,[86+dx,.09,-57+dz],frame,true,10).rotation.x=Math.PI/2;
@@ -715,18 +904,18 @@
       const can=mat('alley-can','#8a8f96',{rough:.3,metal:.9});for(const [x,z] of [[84.9,-58.2],[85.5,-58.5],[110.3,-56.6],[124.6,-56.5]]){const c=cyl('alley-can',.033,.12,[x,.034,z],can,true,8);c.rotation.z=Math.PI/2;c.rotation.y=rnd()*3;}
       const vent=mat('alley-vent-steel','#22262b',{rough:.55,metal:.7});for(const x of [95.5,118.6]){box('alley-louvre',[1.3,.9,.06],[x,2.9,N-.03],vent);for(let k=0;k<7;k++){const sl=box('alley-louvre-slat',[1.2,.02,.09],[x,2.55+k*.115,N-.08],frame);sl.rotation.x=.6;}}
       box('alley-service-door',[1.1,2.15,.06],[99.4,1.08,N-.03],vent);box('alley-service-door-frame',[1.26,.08,.1],[99.4,2.2,N-.05],frame);for(const dx of [-.6,.6])box('alley-service-door-frame',[.08,2.2,.1],[99.4+dx,1.1,N-.05],frame);box('alley-door-lamp',[.34,.1,.16],[99.4,2.5,N-.12],glowMat('alley-door-lamp','#ffb45a',1.1));if(!low){spill('#ffb45a',2.6,2.6,[99.4,1.6,N-.02],'n',.45);spill('#ffb45a',2.4,2.6,[99.4,.036,N-1.3],null,.34);}}}
-    // North wall faces south (into the alley): plane front -z means rotation 0. South wall faces north: rotation pi.
-    const spots=[[78,2.4,'n',7],[90,4.6,'n',9],[104,1.9,'n',6],[116,3.4,'n',8],[128,5.4,'n',6],[82,2.2,'s',7.5],[95,3.8,'s',8],[106,1.8,'s',5],[113,5.6,'s',6],[134.5,2.4,'n',4],[121,6.6,'s',4.5],[73.5,6,'n',3.6]];
-    spots.forEach(([x,y,side,w],i)=>{const [text,style,c,o]=graffitiSets[i%graffitiSets.length],lines=style==='stencil'||text.length<16?1:2,h=w*(lines>1?.5:.25);
-     decal(graffiti(text,style,c,o),w,h,[x,y,side==='n'?A[3]-.04:A[2]+.04],side==='n'?0:Math.PI);});
-    // Torn posters, half covered.
-    for(const [x,side] of [[87,'n'],[101,'s'],[124,'n']]){const t=texture('poster-'+x,256,360,(g,W,H)=>{g.fillStyle='#d8d0bc';g.fillRect(0,0,W,H);g.fillStyle='#1b1b1b';g.font='bold 34px Impact,sans-serif';g.textAlign='center';g.fillText('PRIVACY IS',W/2,90);g.fillText('RESISTANCE',W/2,130);g.font='22px monospace';g.fillText('— THE NETWORK —',W/2,320);g.globalCompositeOperation='destination-out';g.beginPath();g.moveTo(W,H*.55);for(let k=0;k<12;k++)g.lineTo(W-k*20,H*.55+(rand()-.5)*30+k*12);g.lineTo(W,H);g.fill();g.globalCompositeOperation='source-over';});
-     decal(t,1,1.4,[x,1.7,side==='n'?A[3]-.05:A[2]+.05],side==='n'?0:Math.PI);}
-    return {requestShip,clubShutter,onFace,faceRot,signSpots,wallScreens,bbox,A,decal,graffiti,S,puddle,batches,screens,skyShells,nightlife,alleyLife,streetPair,alleySteam,drones,rooftop};})();
+    // Preserve the street's seed after retiring twelve canvas tags.
+    // 2 ghost choices + 1500 spray samples per tag, then 4 stencil
+    // lines at 10 draws and 16 freehand lines at 28 draws each.
+    for(let i=0;i<12*1502+4*10+16*28;i++)rand();
+    // The three former posters tore at twelve points apiece (two draws each).
+    for(let i=0;i<3*12*2;i++)rand();
+    return {requestShip,clubShutter,onFace,faceRot,signSpots,wallScreens,bbox,A,S,puddle,batches,screens,skyShells,nightlife,alleyLife,streetPair,alleySteam,drones,rooftop};})();
     // ---- The District interior (first step of the interior/NeoChinatown separation, docs/void-runner/environment-separation.md). ----
     // Everything from here to the returned values builds the inside of the District under district-root; the street, the facade and the taxi zones are built outside it. It runs in place, so nothing changes yet; a later step moves it behind its own loader.
     // ---- The entrance and security vestibule: built in every area ----
     const kitAlias={};let kitMat=null,kitPiece=()=>null,doorFace=null,doorKid=null,handleM=null;   // set by buildEntrance; the interior uses them too
+    const passage=[],insideLeaves=[],outerLeaves=[],innerLeaves=[];
     const {doors}=(function buildEntrance(){
     target=districtRoot;
     // Understated entrance: reinforced sliding door, small mark, camera. The frame is two jambs and a header (it
@@ -750,27 +939,67 @@
     // The same pieces are placed the same way in the street area and in the interior area, so the room looks identical on both sides of the checkpoint.
     const kitTex=(name,kind)=>{const rel='assets/textures/district-interior/'+name+'_'+kind+'.jpg',t=new B.Texture(base?new URL(rel,base).href:rel,scene,false,false);t.wrapU=t.wrapV=B.Texture.WRAP_ADDRESSMODE;textures.push(t);return t;};
     const WALL_METALS=/^kit_(gunmetal|steel|paint)$/;   // the wall modules' own metals: their wear is in the pieces' vertex colours (tools/assets/kit/build_kit.py, hall_wall_4m), so they need less self-light to read
-    kitMat=name=>{if(kitAlias[name])return kitAlias[name];const key='kit:'+name;if(mats[key])return mats[key];const m=new B.PBRMaterial('ncz-'+name,scene);
+    kitMat=(name,vestibule=false)=>{
+     if(!vestibule&&kitAlias[name])return kitAlias[name];
+     if(name==='kit_emissive')vestibule=false;
+     const key=(vestibule?'entry:':'kit:')+name;
+     if(mats[key])return mats[key];
+     const m=new B.PBRMaterial('ncz-'+(vestibule?'entry-':'')+name,scene);
      if(name==='kit_emissive'){m.albedoColor=B.Color3.Black();m.roughness=1;m.metallic=0;m.emissiveTexture=kitTex(name,'color');m.emissiveColor=B.Color3.White();m.emissiveIntensity=1.6;}
      else{const c=kitTex(name,'color'),orm=kitTex(name,'orm');m.albedoTexture=c;m.bumpTexture=kitTex(name,'normal');m.invertNormalMapX=true;m.invertNormalMapY=false;m.metallicTexture=orm;m.metallic=1;m.roughness=1;m.useRoughnessFromMetallicTextureAlpha=false;m.useRoughnessFromMetallicTextureGreen=true;m.useMetallnessFromMetallicTextureBlue=true;m.useAmbientOcclusionFromMetallicTextureRed=true;
-      m.emissiveTexture=c;m.emissiveColor=name==='kit_goods'?new B.Color3(.26,.26,.28):WALL_METALS.test(name)?new B.Color3(.1,.105,.125):new B.Color3(.2,.21,.25);}   /* kept low: the District is dark, and the colour comes from the lights and the glowing parts (the owner, 2026-11-13: the hallway read too grey) */   // a faint self-light: the room has no lamps of its own (the scene's light limit), so its surfaces must read by themselves
+      if(!vestibule){m.emissiveTexture=c;m.emissiveColor=name==='kit_goods'?new B.Color3(.26,.26,.28):WALL_METALS.test(name)?new B.Color3(.1,.105,.125):new B.Color3(.2,.21,.25);}}   /* kept low: the District is dark, and the colour comes from the lights and the glowing parts (the owner, 2026-11-13: the hallway read too grey) */   // a faint self-light: the room has no lamps of its own (the scene's light limit), so its surfaces must read by themselves
      owned.push(m);mats[key]=m;return m;};
     // opt.merge: a fixed piece of the building; its meshes join the per-material merge at the end of the build, so a long run of pieces costs a handful of draw calls.
     // The hallway standard (the owner, Nov 2026): wherever the first lining's modules are asked for, the container versions go in instead; the old ones remain the fallback if a new model is missing.
     const KSWAP={'district:hall_wall_2m_a':'district:hall_wall_2m_ka','district:hall_wall_2m_b':'district:hall_wall_2m_kb','district:hall_wall_2m_c':'district:hall_wall_2m_kc','district:hall_wall_2m_d':'district:hall_wall_2m_kd','district:hall_wall_1m':'district:hall_wall_1m_k','district:hall_pilaster_05m':'district:hall_pilaster_05m_k'};
     kitPiece=(name,p,ry=0,hide=[],opt={})=>{if(typeof modelInstance!=='function')return null;if(KSWAP[name]){const k=kitPiece(KSWAP[name],p,ry,[],opt);if(k)return k;}const n=modelInstance(name.includes(':')?name:'entry:'+name,target);if(!n)return null;n.position.set(...p);n.rotation.y=ry;
-     for(const c of n.getChildren(null,false)){if(hide.some(h=>c.name.includes(h))){c.setEnabled(false);continue;}if(c.getTotalVertices?.()>0&&c.material){const want=String(c.material.name||'').replace(/^.*(kit_[a-z]+).*$/,'$1');c.material=kitMat(want);c.hasVertexAlpha=false;c.isPickable=false;c.receiveShadows=false;if(opt.merge){const m=c.material;if(!staticMeshes.has(m))staticMeshes.set(m,[]);staticMeshes.get(m).push(c);}}}
+     for(const c of n.getChildren(null,false)){if(hide.some(h=>c.name.includes(h))){c.setEnabled(false);continue;}if(c.getTotalVertices?.()>0&&c.material){const want=String(c.material.name||'').replace(/^.*(kit_[a-z]+).*$/,'$1');const entry=name.startsWith('district_')&&!name.includes(':');
+      c.material=kitMat(want,entry);
+      if(entry&&want!=='kit_emissive')passage.push(c);
+      c.hasVertexAlpha=false;c.isPickable=false;c.receiveShadows=false;if(opt.merge){const m=c.material;if(!staticMeshes.has(m))staticMeshes.set(m,[]);staticMeshes.get(m).push(c);}}}
      owned.push(n);return n;};
     const lined=!!kitPiece('district_vestibule_floor_6m',[3,.025,26]);
     if(lined){kitPiece('district_vestibule_ceiling_6m',[3,2.72,26]);kitPiece('district_vestibule_wall_6m',[-2.71,0,20],Math.PI/2,['__neon_1']);kitPiece('district_vestibule_wall_6m',[2.71,0,26],-Math.PI/2,['__neon_0']);
      kitPiece('district_door_portal_6m',[3.1,0,20.44]);kitPiece('district_door_portal_6m',[-3.1,0,25.56],Math.PI);if(typeof area==='undefined'||area!=='street')kitPiece('district_door_portal_6m',[3.1,0,26.44]);
      kitPiece('district_scanner_arch_5m',[2.6,0,23.2]);}
-    if(!(lined&&kitPiece('district_scanner_kiosk_1m',[2.05,0,24.25],Math.PI))){box('scanner-post',[.35,1.3,.35],[2.6,.65,24.5],frame);box('scanner-face',[.3,.4,.05],[2.6,1.25,24.31],cyan);}
+    // Stay within the original footprint at the inner end of the arch.
+    // This is the existing automatic checkpoint. There is no additional prompt.
+    const reader=modelInstance?.('entry:reader',target);
+    if(reader){
+     reader.position.set(2.35,0,24.5);
+     const metal=mat('reader-enamel','#ffffff',{rough:.54,metal:.37});
+     for(const m of reader.getChildMeshes().filter(m=>m.getTotalVertices())){
+      const part=m.sourceMesh?m.sourceMesh.clone(m.name,m.parent,true):m;
+      if(part!==m)m.dispose();
+      part.material=metal;part.hasVertexAlpha=false;part.useVertexColors=true;
+      part.isPickable=false;part.receiveShadows=false;passage.push(part);
+     }
+     const panel=texture('reader-status',320,256,(g,W,H)=>{
+      g.fillStyle='#08151e';g.fillRect(0,0,W,H);
+      g.fillStyle='#73d1e1';g.font='bold 16px monospace';g.fillText('THE DARKNET DISTRICT',18,32);
+      g.fillStyle='#427c89';g.fillRect(18,46,284,2);
+      g.fillStyle='#d8f8fc';g.font='bold 31px monospace';g.fillText('SECURITY SCAN',18,95);
+      g.strokeStyle='#74dbea';g.lineWidth=3;
+      for(const x of [24,296])for(const y of [121,217]){
+       g.beginPath();g.moveTo(x,y+(y<160?18:-18));g.lineTo(x,y);g.lineTo(x+(x<160?18:-18),y);g.stroke();
+      }
+      for(let i=0;i<31;i++){
+       const h=10+30*Math.abs(Math.sin(i*.38))*Math.abs(Math.sin(i*.83));
+       g.fillStyle=i%4?'#4e9caa':'#9edfd4';g.fillRect(54+7*i,169-h,3,2*h);
+      }
+      g.fillStyle='#c2f3ff';g.fillRect(26,169,268,2);
+     });
+     const glass=B.MeshBuilder.CreatePlane('entry-reader-glass',{width:.388,height:.323},scene);
+     const angle=.52;
+     add(glass,texMat('reader-face',panel,{glow:true}),[2.35-.052-.076*Math.cos(angle),1.172+.076*Math.sin(angle),24.5],false);
+     glass.rotation.set(angle,Math.PI/2,0);
+     box('entry-reader-pilot',[.007,.009,.085],[2.163,.787,24.5],amber);
+    }else if(!(lined&&kitPiece('district_scanner_kiosk_1m',[2.05,0,24.25],Math.PI))){box('scanner-post',[.35,1.3,.35],[2.6,.65,24.5],frame);box('scanner-face',[.3,.4,.05],[2.6,1.25,24.31],cyan);}
     for(const z of [21.5,24.5])box('status-display',[.05,.6,1],[-2.92,2.2,z],[cyan,magenta][z>23?1:0]);
     box('vestibule-light',[4,.05,.3],[0,3.42,23],white);
     const innerDoor=doorPanels('district-inner-door',26,mat('door-inner','#1d2026',{rough:.35,metal:.9}),25.84);
     if(lined){
-      const metal=kitMat('kit_metal'),panels=[...outerDoor.panels,...innerDoor.panels];
+      const metal=kitMat('kit_metal',true),panels=[...outerDoor.panels,...innerDoor.panels];
       const finish=()=>{for(const panel of panels)panel.material=metal;};
       if(area!=='street'||metal.getActiveTextures().every(t=>t.isReady()))finish();
       else{
@@ -783,25 +1012,67 @@
     }
     // ---- The doors after the owner's references (Nov 2026): heavy dark leaves with a raised octagonal panel, thin pink and blue light lines, twin handles and the District's name on the right-hand leaf,
     // seen the same from either side; a pink bar in every lintel; a fingerprint pad and a warm lamp outside; brighter light in the middle of the vestibule. Everything on a leaf is its child, so it slides with it.
-    // Built in both areas alike (the vestibule must look the same on each side of the checkpoint); no real lamps, so the light budget is untouched.
-    doorFace=(kind)=>{const key='door-face-'+kind;if(mats[key])return mats[key];const flip=kind==='left',t=texture(key,512,560,(g,W,H)=>{let q=kind.length*77;const rnd=()=>(q=(q*1103515245+12345)&0x7fffffff)/0x7fffffff;if(flip){g.translate(W,0);g.scale(-1,1);}
-       g.fillStyle='#23272f';g.fillRect(0,0,W,H);for(let n=0;n<40;n++){g.fillStyle='rgba('+(rnd()>.6?'150,60,110':rnd()>.5?'150,100,40':'70,76,90')+','+(.03+rnd()*.05)+')';g.beginPath();g.ellipse(rnd()*W,rnd()*H,20+rnd()*80,10+rnd()*40,rnd()*3,0,7);g.fill();}
+    // Both areas share the same sliding hardware, markings and ceiling fixtures.
+    doorFace=(kind,paintOnly=false)=>{const key=(paintOnly?'meeting-paint-':'door-face-')+kind;if(mats[key])return mats[key];const flip=kind==='left',t=texture(key,512,560,(g,W,H)=>{let q=kind.length*77;const rnd=()=>(q=(q*1103515245+12345)&0x7fffffff)/0x7fffffff;if(flip){g.translate(W,0);g.scale(-1,1);}
+       g.fillStyle=paintOnly?'#23272f':'#535962';g.fillRect(0,0,W,H);for(let n=0;n<40;n++){g.fillStyle='rgba('+(rnd()>.6?'150,60,110':rnd()>.5?'150,100,40':'70,76,90')+','+(.03+rnd()*.05)+')';g.beginPath();g.ellipse(rnd()*W,rnd()*H,20+rnd()*80,10+rnd()*40,rnd()*3,0,7);g.fill();}
        g.lineCap='round';for(let n=0;n<110;n++){const x=rnd()*W,y=rnd()*H,a=rnd()*6.3,l=5+rnd()*rnd()*90;g.strokeStyle='rgba(170,176,190,'+(.05+rnd()*.14)+')';g.lineWidth=.6+rnd();g.beginPath();g.moveTo(x,y);g.lineTo(x+Math.cos(a)*l,y+Math.sin(a)*l);g.stroke();}
        const oct=(x0,y0,x1,y1,c)=>{g.beginPath();g.moveTo(x0+c,y0);g.lineTo(x1-c,y0);g.lineTo(x1,y0+c);g.lineTo(x1,y1-c);g.lineTo(x1-c,y1);g.lineTo(x0+c,y1);g.lineTo(x0,y1-c);g.lineTo(x0,y0+c);g.closePath();};
-       g.strokeStyle='#454b58';g.lineWidth=6;g.strokeRect(6,6,W-12,H-12);oct(58,48,W-40,H-44,58);g.fillStyle='#2c313b';g.fill();g.strokeStyle='#596070';g.lineWidth=5;g.stroke();g.strokeStyle='rgba(190,196,210,.22)';g.lineWidth=1.5;oct(62,52,W-44,H-48,56);g.stroke();
-       oct(150,330,W-70,H-74,44);g.fillStyle='#252931';g.fill();g.strokeStyle='#525968';g.lineWidth=4;g.stroke();g.fillStyle='#1a1e25';g.fillRect(14,190,34,56);g.fillRect(14,360,34,56);   /* hinges at the outer edge */
+       g.strokeStyle='#454b58';g.lineWidth=6;g.strokeRect(6,6,W-12,H-12);oct(58,48,W-40,H-44,58);g.fillStyle=paintOnly?'#2c313b':'#4a525c';g.fill();g.strokeStyle='#596070';g.lineWidth=5;g.stroke();g.strokeStyle='rgba(190,196,210,.22)';g.lineWidth=1.5;oct(62,52,W-44,H-48,56);g.stroke();
+       oct(150,330,W-70,H-74,44);g.fillStyle=paintOnly?'#252931':'#394049';g.fill();g.strokeStyle='#525968';g.lineWidth=4;g.stroke();g.fillStyle='#1a1e25';g.fillRect(14,190,34,56);g.fillRect(14,360,34,56);   /* hinges at the outer edge */
+       if(paintOnly)drawMarks(g,W,H);
+      });
+      if(paintOnly)return t;
+      function drawMarks(g,W,H){
        const line=(x0,y0,x1,y1,c)=>{g.save();g.shadowColor=c;g.shadowBlur=14;g.strokeStyle=c;g.lineWidth=4;g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y1);g.stroke();g.shadowBlur=0;g.strokeStyle='#ffffff';g.lineWidth=1.2;g.stroke();g.restore();};
        line(W-58,120,W-58,250,'#39b8ff');line(W-66,400,W-66,480,'#ff3fb4');line(70,H-60,104,H-28,'#ff3fb4');line(70,60,104,30,'#39b8ff');
        if(kind==='logo'){g.save();g.strokeStyle='#8f74ff';g.lineWidth=2.5;g.shadowColor='#8f74ff';g.shadowBlur=8;g.beginPath();let x=206;g.moveTo(x,150);for(const [w,h] of [[14,22],[12,44],[16,30],[10,58],[16,36],[14,48],[12,26],[18,34]]){g.lineTo(x,150-h);g.lineTo(x+w,150-h);x+=w;g.lineTo(x,150);}g.lineTo(x+10,150);g.stroke();g.restore();
         g.fillStyle='#b7a5e6';g.textAlign='left';g.textBaseline='top';g.font='bold 26px Arial,Helvetica,sans-serif';g.fillText('THE',206,160);g.font='bold 40px Arial,Helvetica,sans-serif';g.fillText('DARKNET',204,186);g.fillText('DISTRICT',204,226);
-        g.fillStyle='rgba(214,120,170,.75)';for(let k=0;k<4;k++){g.beginPath();g.moveTo(280+k*30,300);g.lineTo(300+k*30,300);g.lineTo(330+k*30,272);g.lineTo(310+k*30,272);g.fill();}}});
-      const m=new B.StandardMaterial('ncz-'+key,scene);owned.push(m);m.diffuseTexture=t;m.diffuseColor=new B.Color3(.5,.5,.55);m.emissiveTexture=t;m.specularColor=new B.Color3(.18,.18,.2);m.specularPower=40;mats[key]=m;return m;};
+        g.fillStyle='rgba(214,120,170,.75)';for(let k=0;k<4;k++){g.beginPath();g.moveTo(280+k*30,300);g.lineTo(300+k*30,300);g.lineTo(330+k*30,272);g.lineTo(310+k*30,272);g.fill();}}
+      }
+      const strips=texture(key+'-lamps',512,560,(g,W,H)=>{
+       g.fillStyle='#000';g.fillRect(0,0,W,H);if(flip){g.translate(W,0);g.scale(-1,1);}
+       drawMarks(g,W,H);
+      });
+      const m=new B.PBRMaterial('ncz-'+key,scene);owned.push(m);
+      m.albedoTexture=t;m.roughness=.56;m.metallic=.41;
+      m.emissiveTexture=strips;m.emissiveColor=B.Color3.White();m.emissiveIntensity=.92;
+      mats[key]=m;return m;};
     doorKid=(parentMesh,mesh,m,pos,ry=0)=>{mesh.material=m;mesh.parent=parentMesh;mesh.position.set(...pos);mesh.rotation.y=ry;mesh.isPickable=false;return mesh;};
-    // dress(leaf, half-thickness along the door's normal, which leaf it is to someone facing +normal): a face picture on both sides, a handle each side
+    // A common steel pressing on both sides of each animated leaf. The original
+    // leaves keep their positions, timings, seam, collision and access logic.
     handleM=mat('door-handle','#23262d',{rough:.35,metal:.9});const handleGlow=glowMat('door-handle-light','#ff3fb4',.9);
-    for(const d of [outerDoor,innerDoor])d.panels.forEach((leaf,i)=>{const sgn=i?1:-1;for(const side of [-1,1]){const right=sgn*side<0;   /* seen from this side, is it the right-hand leaf? */
-       doorKid(leaf,B.MeshBuilder.CreatePlane('door-face',{width:2.82,height:3.1},scene),doorFace(right?'logo':'left'),[0,0,side*.124],side<0?0:Math.PI);
-       doorKid(leaf,B.MeshBuilder.CreateBox('door-handle',{width:.09,height:.42,depth:.07},scene),handleM,[-sgn*1.18,-.1,side*.16]);doorKid(leaf,B.MeshBuilder.CreateBox('door-handle-light',{width:.016,height:.2,depth:.012},scene),handleGlow,[-sgn*1.18,-.08,side*.198]);}});
+    for(const d of [outerDoor,innerDoor])d.panels.forEach((leaf,i)=>{
+     const sgn=i?1:-1;
+     for(const side of [-1,1]){
+      const m=doorFace(sgn*side<0?'logo':'left'),ry=side<0?0:Math.PI;
+      const group=d===outerDoor?(side>0?insideLeaves:outerLeaves):(side<0?insideLeaves:innerLeaves);
+      const shell=modelInstance?.('entry:leaf',leaf);
+      if(shell){
+       shell.position.set(0,0,side*.121);shell.rotation.y=ry;
+       for(const mesh of shell.getChildMeshes().filter(n=>n.getTotalVertices())){
+        const skin=mesh.sourceMesh?mesh.sourceMesh.clone(mesh.name,mesh.parent,true):mesh;
+        if(skin!==mesh)mesh.dispose();
+        skin.material=m;skin.isPickable=false;skin.receiveShadows=false;group.push(skin);
+       }
+      }else group.push(doorKid(leaf,B.MeshBuilder.CreatePlane('door-face',{width:2.82,height:3.1},scene),m,[0,0,side*.124],ry));
+      const reach=shell ? .244 : .16;
+      group.push(doorKid(leaf,B.MeshBuilder.CreateBox('door-handle',{width:.09,height:.42,depth:.07},scene),handleM,[-sgn*1.18,-.1,side*reach]));
+      doorKid(leaf,B.MeshBuilder.CreateBox('door-handle-light',{width:.016,height:.2,depth:.012},scene),handleGlow,[-sgn*1.18,-.08,side*(reach+.038)]);
+     }
+    });
+    // The metal only receives light from its own side of each doorway.
+    for(const [key,receivers,z,y,color,radius,power] of [
+     ['front',insideLeaves.concat(passage),21.9,2.56,'#c4e6ff',4.5,25],
+     ['rear',insideLeaves.concat(passage),24.1,2.56,'#d9e5ff',4.5,25],
+     ['hall',innerLeaves,27.42,2.76,'#f8bbd7',4.6,23],
+     ['alley',outerLeaves,18.88,3.58,'#ffcca8',5.6,30]
+    ]){
+     if((key==='hall'&&area==='street')||(key==='alley'&&area==='interior'))continue;
+     const lamp=new B.PointLight('ncz-portal-'+key,v(0,y,z),scene);
+     lamp.includedOnlyMeshes=receivers;lamp.parent=target;lamp.range=radius;lamp.intensity=power;
+     lamp.diffuse=B.Color3.FromHexString(color);lamp.renderPriority=1;owned.push(lamp);
+     for(const mesh of receivers)mesh._resyncLightSources?.();
+    }
     {const pinkBar=glowMat('door-lintel-pink','#ff3fa6',1.15),steel=mat('door-frame-steel','#15171c',{rough:.45,metal:.85}),blue=glowMat('door-corner-blue','#39b8ff',1),warm=glowMat('door-warm-lamp','#ffc27a',1.15);
      const vGlow=(c,w,d,p,wall,strength=.5)=>{const key='vest-glow-'+c+strength;if(!mats[key]){const t=texture(key,128,128,(g,W,H)=>{g.clearRect(0,0,W,H);const r=g.createRadialGradient(W/2,H/2,2,W/2,H/2,W/2),n=parseInt(c.slice(1),16),rgb=[n>>16,n>>8&255,n&255].join(',');r.addColorStop(0,'rgba('+rgb+','+strength+')');r.addColorStop(.45,'rgba('+rgb+','+strength*.4+')');r.addColorStop(1,'rgba('+rgb+',0)');g.fillStyle=r;g.fillRect(0,0,W,H);});t.hasAlpha=true;const m=texMat(key,t,{glow:true,alpha:true});m.backFaceCulling=false;m.alphaMode=B.Engine.ALPHA_ADD;m.disableDepthWrite=true;mats[key]=m;}
       const g=add(B.MeshBuilder.CreateGround('vest-glow',{width:w,height:d},scene),mats[key],p,false);if(wall){g.rotation.x=-Math.PI/2;g.rotation.y=wall;}return g;};
@@ -1655,7 +1926,7 @@
      const name='meeting-'+side;
      if(!mats[name]){
       const leaf=mat(name,'#b9c1c8',{metal:.27,rough:.69});
-      leaf.albedoTexture=doorFace(side).diffuseTexture;
+      leaf.albedoTexture=doorFace(side,true);
      }
      return mats[name];
     };
@@ -2025,7 +2296,7 @@
 
     // ---- Street detail: taxi zones, streaming districts, club, weather ----
     const {clubCtl,streamDistricts,weather,city,pointers,litSpots=[]}=!wantStreet?{clubCtl:null,streamDistricts(){},weather:null,city:{live:new Map(),loads:0,unloads:0},pointers:null}:(function buildStreetDetail(){
-    const {clubShutter,onFace,faceRot,signSpots,wallScreens=[],bbox,A,decal,graffiti,S,puddle}=sc;
+    const {clubShutter,onFace,faceRot,signSpots,wallScreens=[],bbox,A,S,puddle}=sc;
     // (The sky cabs' painted landing zones stood here until the quarters, 2026-11-16. The road taxis' kerbside stops are painted by ncz-gates.js; the loop below makes nothing.)
     {const t=texture('taxi-zone',256,256,(g,W,H)=>{g.clearRect(0,0,W,H);g.strokeStyle='rgba(242,179,61,.85)';g.lineWidth=8;g.setLineDash([22,14]);g.strokeRect(10,10,W-20,H-20);g.setLineDash([]);g.fillStyle='rgba(242,179,61,.8)';g.font='bold 64px Consolas,monospace';g.textAlign='center';g.textBaseline='middle';g.fillText('TAXI',W/2,H/2);});t.hasAlpha=true;
      const m=texMat('taxi-zone',t);m.useAlphaFromDiffuseTexture=true;m.emissiveColor=new B.Color3(.35,.25,.08);
@@ -2122,10 +2393,9 @@
      for(let x=16;x<50;x+=7+rand()*4)span([x,-120.95],[x+(rand()-.5)*4,-116.05],1+Math.floor(rand()*2));
      for(let z=-114;z<-94;z+=6+rand()*3)span([37.55,z],[43.95,z+(rand()-.5)*3],1);
      for(let x=A[0]+4;x<A[1]-2;x+=7+rand()*5)if(Math.abs(x-DOOR.x)>5)span([x,A[3]-.2],[x+(rand()-.5)*3,A[2]+.2],1+Math.floor(rand()*2));
-     // Graffiti on the quieter streets: the access road, the passage and the pad's walls, above the shopfront line.
-     const tags=[['QUESTION THE SYSTEM','spray','#e8e2d0','#b52a2a'],['PRIVACY IS RESISTANCE','stencil','#7ff0ff'],['YOU ARE NOT A PRODUCT','hand','#ffcf5a'],['WHO WATCHES THE WATCHERS?','stencil','#f2f0e8'],['DISCONNECT TO EXIST','spray','#6cff9e','#101814'],['OBEY / CONSUME / REPEAT','stencil','#ff5bd0'],['NO GODS. NO ALGORITHMS.','hand','#e8e2d0'],['YOUR DATA IS NOT YOURS','spray','#9b7bff','#120c1c']];
-     [[{x:13,z:-121.12,tx:1,tz:0,nx:0,nz:1},9,4.6,7],[{x:13,z:-115.88,tx:1,tz:0,nx:0,nz:-1},12,4.4,6],[{x:37.38,z:-116,tx:0,tz:1,nx:1,nz:0},14,4.2,5.5],[{x:44.12,z:-116,tx:0,tz:1,nx:-1,nz:0},8,4.2,6],[{x:12.88,z:-106,tx:0,tz:1,nx:1,nz:0},10,3.6,7],[{x:13,z:-85.88,tx:1,tz:0,nx:0,nz:-1},15,4,6.5],[{x:13,z:-106.12,tx:1,tz:0,nx:0,nz:1},6,3.4,5],[{x:13,z:-121.12,tx:1,tz:0,nx:0,nz:1},29,5,5.5]]
-      .forEach(([f,s,y,w],i)=>{const [text,style,c,o]=tags[i%tags.length],lines=style==='stencil'||text.length<16?1:2;decal(graffiti(text,style,c,o),w,w*(lines>1?.5:.25),onFace(f,s,y,.06),faceRot(f.nx,f.nz));});
+     // Keep the downstream puddle sequence stable after retiring the eight
+     // lettering canvases (3 stencil lines and 10 painted lines).
+     for(let i=0;i<8*1502+3*10+10*28;i++)rand();
      // Wet streets: more dark mirror puddles on the higher settings.
      for(let i=0;i<(low?0:26);i++){const r=[S.main,S.avenue,S.road,S.pad,S.passage][i%5],x=r[0]+2+rand()*(r[1]-r[0]-4),z=r[2]+2+rand()*(r[3]-r[2]-4);const p=add(B.MeshBuilder.CreateDisc('puddle',{radius:.6+rand()*1.6,tessellation:16},scene),puddle,[x,.026,z]);p.rotation.x=Math.PI/2;p.scaling.y=.5+rand()*.4;}
      // Landing pad: four wall floodlights, cold white, lighting the pad and the Kestrel's surroundings.
@@ -2172,7 +2442,7 @@
     // Crosswalks (crosswalks.js, the owner 20 Nov 2026): one merged mesh of worn zebra paint and stop lines per quarter, plus signal posts and their icons at junctions and gates.
     const crosswalks=QK&&wantStreet&&root.VoidCrosswalks?root.VoidCrosswalks.build({B,scene,parent,quality,quarter:QK,road:mats.asphalt}):null;
     // The back alleys, bays, yards and fire escapes behind the housing (ncz-backalleys.js, the owner 20 Nov 2026): one merged mesh per material for the quarter.
-    const backAlleys=QK&&wantStreet&&BA&&BA.build?BA.build({B,scene,parent,quality,quarter:QK,base}):null;
+    const backAlleys=QK&&wantStreet&&BA&&BA.build?BA.build({B,scene,parent,quality,quarter:QK,base,murals}):null;
     function atmosphere(time,dt){const cam=scene.activeCamera?.globalPosition,inClub=!!cam&&!!clubCtl&&clubCtl.inside(cam),inside=inClub||!!cam&&(zone({x:cam.x,z:cam.z}).area==='district'||MK.inside(cam));applyLook(inside&&!inClub);const sky=inClub?clubSky:inside?indoor:outdoor,key=inClub?'club':inside?'district':'street';
      if(ambient){ambient.intensity+=(sky.intensity-ambient.intensity)*Math.min(1,dt*3);if(key!==wasInside){if(sky.diffuse)ambient.diffuse=sky.diffuse;if(sky.ground&&ambient.groundColor)ambient.groundColor=sky.ground;wasInside=key;}}
      // Haze: thicker and violet inside the club, the street's teal fog everywhere else.
@@ -2205,7 +2475,7 @@
   }
   // Licensed models (docs/VOID_RUNNER_ASSET_LICENSES.md) dressing the District; loaded before build().
   // The security vestibule's pieces (made in Blender by tools/assets/kit/build_kit.py --interior; docs/development/DISTRICT_INTERIOR.md). 'entry:' models belong to BOTH areas, like the vestibule itself.
-  const entryModels={'entry:district_vestibule_wall_6m':{src:'assets/models/district-interior/district_vestibule_wall_6m.glb',scale:1},'entry:district_vestibule_ceiling_6m':{src:'assets/models/district-interior/district_vestibule_ceiling_6m.glb',scale:1},'entry:district_vestibule_floor_6m':{src:'assets/models/district-interior/district_vestibule_floor_6m.glb',scale:1},'entry:district_door_portal_6m':{src:'assets/models/district-interior/district_door_portal_6m.glb',scale:1},'entry:district_scanner_arch_5m':{src:'assets/models/district-interior/district_scanner_arch_5m.glb',scale:1},'entry:district_scanner_kiosk_1m':{src:'assets/models/district-interior/district_scanner_kiosk_1m.glb',scale:1}};
+  const entryModels={'entry:reader':{src:'assets/models/district/reader.glb',scale:1},'entry:leaf':{src:'assets/models/district/leaf.glb',scale:1},'entry:district_vestibule_wall_6m':{src:'assets/models/district-interior/district_vestibule_wall_6m.glb',scale:1},'entry:district_vestibule_ceiling_6m':{src:'assets/models/district-interior/district_vestibule_ceiling_6m.glb',scale:1},'entry:district_vestibule_floor_6m':{src:'assets/models/district-interior/district_vestibule_floor_6m.glb',scale:1},'entry:district_door_portal_6m':{src:'assets/models/district-interior/district_door_portal_6m.glb',scale:1},'entry:district_scanner_arch_5m':{src:'assets/models/district-interior/district_scanner_arch_5m.glb',scale:1},'entry:district_scanner_kiosk_1m':{src:'assets/models/district-interior/district_scanner_kiosk_1m.glb',scale:1}};
   // The hallway's pieces (phase B of the interior rebuild): interior only.
   const hallModels={'district:hall_wall_2m_a':{src:'assets/models/district-interior/district_hall_wall_2m_a.glb',scale:1},'district:hall_wall_2m_b':{src:'assets/models/district-interior/district_hall_wall_2m_b.glb',scale:1},'district:hall_wall_2m_c':{src:'assets/models/district-interior/district_hall_wall_2m_c.glb',scale:1},'district:hall_wall_2m_d':{src:'assets/models/district-interior/district_hall_wall_2m_d.glb',scale:1},'district:hall_wall_1m':{src:'assets/models/district-interior/district_hall_wall_1m.glb',scale:1},'district:hall_pilaster_05m':{src:'assets/models/district-interior/district_hall_pilaster_05m.glb',scale:1},'district:hall_ceiling_4m':{src:'assets/models/district-interior/district_hall_ceiling_4m.glb',scale:1}};
   const podModels={'district:aisle':{src:'assets/models/district/aisle.glb',scale:1},'district:pod_facade_3m':{src:'assets/models/district-interior/district_pod_facade_3m.glb',scale:1}};
@@ -2245,5 +2515,5 @@
       return key.startsWith('ncz:')&&(containerYard||!key.startsWith('ncz:outskirts-'));
     }));
   }
-  const api={padShipRequest,configuredKiosks,withKiosks,layout,layoutByArea,build,models,modelsFor,toWorld,zone,streets,footprints,milked:MK,door:DOOR,districts,taxiZones,cityBox,arcade:ARCADE,quarters:QT};if(typeof module!=='undefined')module.exports=api;else root.VoidNeoChinatown=api;
+  const api={padShipRequest,configuredKiosks,withKiosks,layout,layoutByArea,build,models,modelsFor,toWorld,zone,streets,footprints,milked:MK,door:DOOR,districts,taxiZones,cityBox,arcade:ARCADE,quarters:QT};if(typeof module!=='undefined')module.exports={...api,alleyPaint,paintedLanes,sideArt};else root.VoidNeoChinatown=api;
 })(globalThis);

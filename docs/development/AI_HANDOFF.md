@@ -1,12 +1,18 @@
 # The Darknet District — current AI handoff
 
-## 13 Dec 2026 — District services, arcade and VR
+## 13 Dec 2026 — District to Old Town
 
-**Resume with the remaining pod and departure route.** Work in work/district-fidelity. Check the VR deployment before another merge. Review existing ten berths and remaining start-area issues, then walk both directions via the shared six-metre vestibule. Check the scanner, entrance doors, recovery path, lighting continuity and the first M002 view outside. Follow NULL and Juno, optional stops, encounters and return journeys from the live mission data. See the VR ledger for outstanding optional simulation work.
+**Resume with ground visibility on M002.** Work in work/district-fidelity. Compare the arcade, scanner and approach to NULL against the first crossed-eye wall. Recheck the turn past the taxi, the western opening and the ground below the four hoods. Inspect the approaches to the other mural sites, not just the painted walls. Continue with Blender fittings, wet paving, curb contact and doors, then follow the arrow to NULL for Juno Vex and Halden Reyes, the call, the two-person photo and The Function. Include the optional Old Town routes and residents before Milked, the Tea Room and travel. Retain the District, simulation and private meeting backlog.
 
-**VR viewing strip · Testing.** codex/district-vr. Fitted selection console and charging bays, two play mats, gaze correction and journey tests. Compare work/first/studio.html, studio-repeat.html and studio-control.html. Public verification pending.
+**NeoChinatown back alleys · Testing.** codex/quarter-wall-art. Twenty hand-drawn pieces in Old Town, Avenue and Far South. The north lane at x 94.35, z −45 has “Fuck WarFlying”. The first view of the crossed eye sets the ground-level visibility reference. See work/first/backstreets.html, side-repeat.html and the lighting audit. Release verification pending.
 
-**District arcade · Testing.** codex/district-arcade. Five shared cabinet shells, unobstructed attract screens and two local lamps. See work/first/arcade.html, cabSupported and cabBlocked. Public verification pending.
+**Old Town brick and paint · Deployed.** [PR #828](https://github.com/Smartsec916/the-darknet-district-site/pull/828) · dc0b10a67ea5339babfe01daac0f6266302b1977 · Pages 2424 deployed. Tests 2636. Verified **Alpha 1.636** against public HUD, script and model hashes. Public guest run with server writes blocked. Checked the non-emissive PBR brick, animated NPCs inside the District, new paint, sightlines and the M002 exit and return. See work/first/release828.log and paint-live.log.
+
+**District vestibule · Deployed.** [PR #827](https://github.com/Smartsec916/the-darknet-district-site/pull/827) · 055d64e6f2ceb4081d2d56d29bfd67f9d61a75f5 · Pages 2422 deployed. Tests 2634. Verified **Alpha 1.634** against public HUD, script and model hashes. Public guest run with server writes blocked. Checked eight leaves and one reader in each scene. Completed M001, crossed on foot, scanned and returned to the hall. See work/first/release827.log and gate-live.log.
+
+**VR viewing strip · Deployed.** [PR #826](https://github.com/Smartsec916/the-darknet-district-site/pull/826) · 47c93331ff5a410097aeb9a3b53a9c7ca8e154ef · Pages 2419 deployed. Tests 2631. Verified **Alpha 1.631** against public HUD, script and model hashes. Public guest run with server writes blocked. New dock and terminal, four local light lists and non-emissive mat checked. Opened and closed the experience selector and checked M001. See work/first/release826.log and studio-live.log.
+
+**District arcade · Deployed.** [PR #825](https://github.com/Smartsec916/the-darknet-district-site/pull/825) · 167862de25b30e8515d9a91574aa95aa36238bed · Pages 2417 deployed. Tests 2629. Verified **Alpha 1.629** against public HUD, script and model hashes. Public guest run with server writes blocked. Five fitted cabinets, lit hardware and five active screens. Verified all five prompts and M001. See work/first/release825.log and arc-live.log.
 
 **Nyx and the oxygen lounge · Deployed.** [PR #824](https://github.com/Smartsec916/the-darknet-district-site/pull/824) · 30d1d6628ba33dc8c3e9b9c209633a76ba56363e · Pages 2415 deployed. Tests 2627. Verified **Alpha 1.627** against public HUD, script and model hashes. Public guest run with server writes blocked. Rechecked the counter, Nyx’s lights, the bartender prompt and M001. See work/first/release824.log and nyx-live.log.
 
