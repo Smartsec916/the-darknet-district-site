@@ -37,7 +37,20 @@ const base=process.env.SITE_TEST_URL||'http://127.0.0.1:5187',tier=process.argv[
  await pass('Port Customs, the Port to Old Town',[39.15,-104.5],[39.15,-110],[39.15,-115.5],'oldtown');assert.equal(await page.evaluate(()=>state.story.flags.quarter),'oldtown');
  await pass('North Gate, west lane, to the Avenue',[52.8,-28.5],[52.8,-23],[52.8,-17.5],'avenue');
  await pass('Function Gate, on foot, to the Corporate District',[12.5,-18.2],[6,-18.2],null,'corporate');
+ // The ground, pavement, concrete and props receive the same local lighting.
+ const spill=()=>page.evaluate(()=>{
+  const scene=VoidBabylon.scene, maps=scene.textures.filter(t=>t.name==='corp-fixture-spill');
+  const receivers=scene.meshes.filter(m=>m.material?.ambientTexture?.name==='corp-fixture-spill');
+  return {count:maps.length,names:[...new Set(receivers.map(m=>m.material.name))],
+   ready:receivers.every(m=>m.material.ambientTexture===maps[0]&&maps[0].isReady()&&
+    maps[0].coordinatesIndex===1&&m.getVerticesData('uv2')?.length===m.getTotalVertices()*2&&
+    !m.material.emissiveTexture&&m.material.emissiveColor.asArray().every(n=>n===0))};
+ });
+ const lit=await spill();
+ assert.equal(lit.count,1);assert.ok(lit.ready);
+ for(const name of ['corp-asphalt','corp-paving','corp-concrete','corp-pipe','corp-crate'])assert.ok(lit.names.includes(name),name);
  await page.evaluate(()=>VoidInteractions.handlers.get('corp-gate')({}));await page.waitForFunction(()=>walkingLocation?.quarter==='avenue'&&mode==='walking'&&!VoidGateTransit.busy,null,{timeout:400000});await walk(12.5,-18.2);console.log('Function Gate, on foot, back to the Avenue ok');
+ assert.deepEqual(await spill(),{count:0,names:[],ready:true},'release Corporate lighting on return');
  // the East Gate's walkers' lane (16 Nov 2026): to the Temple, and back by the EAST GATE prompt there
  await pass('East Gate, on foot, to the Temple',[141,-6.8],[148,-6.8],null,'temple');
  await page.evaluate(()=>VoidInteractions.handlers.get('temple-walk')({}));await page.waitForFunction(()=>walkingLocation?.quarter==='avenue'&&mode==='walking'&&!VoidGateTransit.busy,null,{timeout:400000});await walk(141,-6.8);console.log('East Gate, on foot, back to the Avenue ok');
