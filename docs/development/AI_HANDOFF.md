@@ -1,12 +1,22 @@
 # The Darknet District — current AI handoff
 
-## 13 Dec 2026 — M001 hatch release and aisle testing
+## 13 Dec 2026 — M001 aisle deployed and shop study
+
+**Resume in the District before shipping more graphics.** Investigate intermittent public cold starts using the isolated guest checks below. Then finish the M001 Iris and Admin counter review on current main, starting with matched resident visibility and the missing-kit fallback. Check the pod terminal and stair landing, meeting hall and adjacent activities before moving out to the VR rooms and vestibule. Keep existing prompts, music, NPC schedules and mission logic intact.
+
+[PR #819](https://github.com/Smartsec916/the-darknet-district-site/pull/819) merged as 2a860829ec6d9d31882dce53cf347e47ed491efc. Post-merge Tests 2615 and Pages 2403 passed. Verified **Alpha 1.615** at thedarknetdistrict.com. The public NeoChinatown, creator and core scripts and both GLBs matched the merged hashes. One initial creator script fetch returned HTTP 503, then matched on retry.
+
+Public guest Chrome at 720p with login and server writes blocked, local save only. Two complete passes, work/first/live5 and live7. Saved the character, woke, used lighting and vending, exited the upper pod, opened and cancelled the wardrobe and used E up and down the terrace stairs. Confirmed three non-pickable meshes, three scoped lights, seven non-emitting materials and the return to walking. Live7 waited for actual lamp intensity (Reading 3.6 and Rest 2.4) after a fixed 350 ms delay proved unreliable in live5. Draws in live7 were 982 at wake, 972 at settled upper, 242 for the bank, 976 at the wardrobe and 56 at the stairs. The surrounding wall and landing are still very dark. The account warning is expected in this test.
+
+Open reliability issue. Public live4 timed out waiting for New Game after startup. Live6 entered recovery with Retry Preview displayed and no ready character. The original exception was not captured. Live7 completed the full route and three additional cold starts (live8–10) each saved and reached pod-waking with a valid WebGL context. Live8 spent over 28 seconds initializing. No causal link to the 503 or to the graphics changes has been established. Reproduce first with node work/fixture-boot.cjs "Alpha 1.615" and a fresh label argument (update version to current HUD). Log outstanding requests, the VOID frame error stack, context loss and boot stage. Compare normal loading and the isolated account-blocked browser. Full check in work/fixture-retry.cjs. Logs and captures in work/first. Check for overlapping asset or startup changes before editing.
+
+Local study only in work/district-fidelity, branch codex/district-counter-review. Open work/first/iris.html. Use work/first/counter-braced.patch against #819 after checking new changes, not the first prototype. The 1.70 m monitor hid Iris at her E prompt. An angled 1.322 m display on a tapered support restored her sightline. The local campaign completed Awakening with the V1 call, Iris conversation and Admin introduction. See the [visual roadmap](VISUAL_FIDELITY_ROADMAP.md) for files, route, test constraints, metrics and outstanding work. No shop changes are live.
+
+## 13 Dec 2026 — M001 hatch release
 
 [PR #818](https://github.com/Smartsec916/the-darknet-district-site/pull/818) merged as da720bfe1fff83bcf40fc5c51effd9719600169d. Verified **Alpha 1.613** on Pages run 2401. All three JS hashes and the creator GLB matched. Live guest with server writes and login blocked, local save, Reading and Rest, vending, lower and upper exit and walking passed. Eight non-emitting materials checked. All ten IDs share one noninteractive batch. Public views in work/first/live3-*.png. Bank 240 draws, Pod 01 wake 982 and settled Pod 10 wake 970.
 
-The wardrobe, ladder and terrace upgrade follows separately. See the [visual roadmap](VISUAL_FIDELITY_ROADMAP.md) for the exact benchmark conditions and fallback checks. The earlier local hatch patch is obsolete.
-
-**Resume at the M001 aisle exit.** Check the pod terminal, the wall panels and floor at the terrace stair head and wardrobe, overhead clearance, directional lighting and sightlines through the opening. Walk the M001 route to Admin, taking the first V1 message. Review adjacent services and optional activities before leaving. Keep the music player and all interaction positions intact.
+The earlier local hatch patch is obsolete.
 
 ## 12 Dec 2026 — M001, visual fidelity in the District
 
