@@ -98,7 +98,7 @@ test('wired in: scripts in order, the editor map draws them and the fire escapes
  const html=src('void-runner.html'),i=n=>html.indexOf('void-runner/'+n+'"');assert.ok(i('ncz-backalleys.js')>0&&i('ncz-backalleys.js')<i('npc-areas.js')&&i('ncz-backalleys.js')<i('ncz-quarters.js')&&i('ncz-backalleys.js')<i('neochinatown.js'));
  assert.ok(i('ncz-backalleys-integration.js')>i('apartment-integration.js')&&i('ncz-backalleys-integration.js')>i('prologue-integration.js'));assert.equal(src('static/void-runner.html'),html);
  const P=require(R('void-runner/npc-paths.js'));for(const q of BA.QUARTERS){const m=P.mapData(q);assert.equal(m.escapes.length,BA.escapesIn(q).length);const [x0,x1,z0,z1]=BA.extent(q);assert.ok(m.view.x0<=x0&&m.view.x1>=x1&&m.view.z0<=z0&&m.view.z1>=z1,q+' map shows them');}
- assert.match(src('void-runner/npc-map.js'),/fire escape/);assert.match(src('void-runner/neochinatown.js'),/BA\.build\(\{B,scene,parent,quality,quarter:QK,base,murals\}\)/);
+ assert.match(src('void-runner/npc-map.js'),/fire escape/);assert.match(src('void-runner/neochinatown.js'),/BA\.build\(\{B,scene,parent,quality,quarter:QK,base,murals,spill\}\)/);
  assert.match(require(R('void-runner/npc-behaviour.js')).prompt('tea-host'),/back alleys/);
  assert.match(src('void-runner-sw.js'),/const BUILD='\d{4}-\d{2}-\d{2}-[a-z0-9-]+';/);});
 test('a narrow opening between two pieces (the Avenue north alley into its loading bay) is kept clear of furniture (night QA)',()=>{const BA=require('../void-runner/ncz-backalleys.js');
@@ -159,3 +159,36 @@ test('nothing hung on a building face stands in an alley mouth: the street-glow 
  const s=src('void-runner/neochinatown.js');
  assert.match(s,/function blade\(f,s,y,fi\)\{s=onWallF\(f,s,\.3\);/);assert.match(s,/s=onWallF\(f,s,\.35\);/);assert.match(s,/const wallWash=[^\n]*BA\.facePart\(/);assert.match(s,/function span\(a,b,n\)\{if\(BA\)\{a=BA\.clearFace\(/);
  assert.match(s,/BA\.faceMouths\(at\[0\],at\[2\],w\/2,\.2\)\.length\)return null;/);assert.match(s,/BA\.clearFace\(bp\[0\],bp\[2\],bw\/2,\.2\)/);});
+
+test('Alley paving faces the player and preserves every open stairwell',()=>{
+ const B=require('../void-runner/vendor/babylon-8.26.0.js');
+ for(const q of ['oldtown','avenue','far-south']){
+  const {pos,idx,uv,nrm}=BA.floorGeometry(q),actual=[];
+  assert.ok(idx.length>0,q);
+  assert.equal(uv.length*3,pos.length*2);
+  B.VertexData.ComputeNormals(pos,idx,actual);
+  assert.equal(nrm.length,actual.length);
+  for(let i=1;i<actual.length;i+=3){
+   assert.equal(actual[i],1,q+' pavement must face upward');
+   assert.equal(nrm[i],actual[i]);
+  }
+  for(let i=0;i<pos.length;i+=12){
+   for(const {inner:[x0,x1,z0,z1]} of BA.UNDERGROUND_ENTRANCES){
+    assert.ok(pos[i+6]<=x0||pos[i]>=x1||pos[i+8]<=z0||pos[i+2]>=z1,q+' covers the stairwell');
+   }
+  }
+ }
+});
+
+test('Street lighting falls off, adds without wrapping and remains dark without lamps',()=>{
+ const lamp=[80.5,-92.5,6,1,.6,.3,138];
+ const {width,height,x0,z0,rgba}=N.streetIrradiance([lamp]);
+ const i=4*((-93-z0)*width+80-x0);
+ assert.ok(rgba[i]>rgba[i+1]&&rgba[i+1]>rgba[i+2]);
+ for(let step=0;step<6;step++)assert.ok(rgba[i+4*step]>rgba[i+4*(step+1)]);
+ assert.equal(rgba[i+24],0);
+ assert.equal(N.streetIrradiance([lamp,lamp]).rgba[i],255);
+ assert.equal(N.streetIrradiance([]).rgba.some(Boolean),false);
+ assert.equal(rgba.length,4*width*height);
+ assert.ok(rgba.length<=320*1024);
+});

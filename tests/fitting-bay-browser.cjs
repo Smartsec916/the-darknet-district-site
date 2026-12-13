@@ -342,6 +342,17 @@ const server=http.createServer((req,res)=>{
    const {GAMES}=require('../void-runner/district-arcade.js');
    const cabinets=await page.evaluate(()=>VoidNeoChinatown.arcade);
    await at('arcade-door',-4.55,61.9,Math.PI/2,.12);
+
+    const receivers=await page.evaluate(()=>{
+      const s=VoidBabylon.scene;
+      const wall=s.meshes.find(m=>m.material?.name==='ncz-arcade-wall'&&m.getTotalVertices());
+      if(!wall)return null;
+      return [wall.material.emissiveColor.asArray(),!!wall.material.emissiveTexture,
+       wall.lightSources.slice(0,4).filter(l=>l.name.startsWith('ncz-cabinets-')).length,
+       s.materials.filter(m=>m.name.startsWith('ncz-arcade-screen-')&&m.emissiveTexture?.level>1).length];
+    });
+    console.log('arcade lining',JSON.stringify(receivers));
+    assert.deepEqual(receivers,[[0,0,0],false,2,5]);
    const counts=await page.evaluate(()=>{
     const scene=VoidBabylon.scene,all=scene.meshes.filter(m=>m.isEnabled());
     const shells=all.filter(m=>m.name.startsWith('district:cabinet-')&&m.getTotalVertices());
@@ -450,14 +461,48 @@ const server=http.createServer((req,res)=>{
     });
     console.log('masonry',check);
     assert.deepEqual(check,['PBRMaterial',[0,0,0],false,0,.86,true,true,true,missing?[1,1]:[2048,1024],true,0]);
+
+    const ground=await page.evaluate(()=>{
+      const s=VoidBabylon.scene;
+      const lightOn=['ncz-alley-asphalt','ncz-dumpster'].map(name=>{
+        const m=s.getMaterialByName(name);
+        return [!!m?.pluginManager?.getPlugin('LaneReceiver'),m?.emissiveColor.asArray(),!!m?.emissiveTexture];
+      });
+      return [lightOn,s.meshes.filter(m=>m.name.startsWith('alley-lamp-pool')).length];
+    });
+    console.log('road lighting',JSON.stringify(ground));
+    assert.deepEqual(ground,[[[true,[0,0,0],false],[true,[0,0,0],false]],0]);
     await at('paint-watch',1.77,15.41,0,-.06);
     await at('paint-cat',6.19,16.22,Math.PI,0);
     await at('paint-west',-1.1,16.98,-1.18,.035);
+    await at('paint-koi',9.55,16.72,0,.035);
+    await at('paint-mouth',48.5,16.22,1.45,.035);
    }
 
    if(process.env.SIDE_ART==='1'){
     const missing=process.env.BLOCK_SIDES==='1';
     if(!missing)await page.waitForFunction(()=>VoidBabylon.scene.textures.some(t=>t.name.endsWith('lanes.webp')&&t.isReady()),null,{timeout:20000});
+
+    await at('north-connector',15.2,8.1,Math.PI,.035);
+    const pavement=await page.evaluate(()=>{
+      const s=VoidBabylon.scene;
+      const maps=s.textures.filter(t=>t.name==='ncz-local-irradiance');
+      const materials=['back-floor','ncz-crosswalk','ncz-asphalt','ncz-shopfront','ncz-paving'];
+      const lit=materials.every(name=>{
+        const m=s.getMaterialByName(name);
+        return m&&!m.emissiveTexture&&m.emissiveColor.asArray().every(c=>c===0)&&
+          m.pluginManager?.getPlugin('StreetLightMap')?.hasTexture(maps[0]);
+      });
+      const floor=s.meshes.find(m=>m.name==='back-floor-oldtown');
+      const ray=s.activeCamera.getForwardRay(5);
+      ray.direction.set(0,-1,0);
+      const hit=s.pickWithRay(ray,m=>m===floor);
+      return [maps.length,maps[0]?.getSize().width,maps[0]?.getSize().height,
+        lit,!!hit?.hit,floor?.material.isReady(floor)];
+    });
+    console.log('pavement',JSON.stringify(pavement));
+    assert.deepEqual(pavement,[1,256,320,true,true,true]);
+    await at('crossing-null',56.9,16.6,-Math.PI/2,.035);
     await at('north-mural',32.55,6.53,0,.047);
     const side=await page.evaluate(()=>{
      const s=VoidBabylon.scene,ray=s.activeCamera.getForwardRay(5);

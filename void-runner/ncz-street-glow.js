@@ -66,7 +66,7 @@
  if(typeof module!=='undefined'&&module.exports){module.exports=api;return;}
 
  /* ---------------- browser ---------------- */
- function start({B=root.BABYLON,scene,parent,quality='medium',quarter=null,lit=[]}){
+ function start({B=root.BABYLON,scene,parent,quality='medium',quarter=null,lit=[],spill=null}){
   const low=quality==='low',fixtures=plan({quarter,lit:lit.slice(),quality}),own=[],groups=new Map(),flick=[],fires=[];
   const hex=c=>B.Color3.FromHexString(COLORS[c]||c);
   // one unlit emissive material per colour (the glow), one additive pool material per colour
@@ -82,7 +82,12 @@
   const tint=(mesh,c,k)=>{k*=low?.72:1;const col=hex(c),n=mesh.getTotalVertices(),a=new Float32Array(n*4);for(let i=0;i<n;i++){a[i*4]=col.r*k;a[i*4+1]=col.g*k;a[i*4+2]=col.b*k;a[i*4+3]=1;}mesh.setVerticesData(B.VertexBuffer.ColorKind,a,false,4);return mesh;};
   const put=(mesh,mat,key=mat)=>{mesh.material=mat;mesh.isPickable=false;mesh.receiveShadows=false;if(!groups.has(key))groups.set(key,{mat,list:[]});groups.get(key).list.push(mesh);return mesh;};
   const box=(w,h,d,x,y,z,mat,key)=>{const m=B.MeshBuilder.CreateBox('ncz-glow-part',{width:w,height:h,depth:d},scene);m.position.set(x,y,z);return put(m,mat,key);};
-  const pool=(c,x,y,z,w,d,k,key,mat)=>{const m=tint(B.MeshBuilder.CreateGround('ncz-glow-pool',{width:w,height:d},scene),c,k);m.position.set(x,y,z);poolKey.add(key||mat||poolAll);return put(m,mat||poolAll,key||mat);};
+  const pool=(c,x,y,z,w,d,k,key,mat)=>{
+    if(spill&&!key){
+      const rgb=hex(c);
+      spill.sources.push([x,z,Math.max(4.8,w*1.4,d*1.4),rgb.r,rgb.g,rgb.b,k*115]);
+    }
+    const m=tint(B.MeshBuilder.CreateGround('ncz-glow-pool',{width:w,height:d},scene),c,k);m.position.set(x,y,z);poolKey.add(key||mat||poolAll);return put(m,mat||poolAll,key||mat);};
   // a wall wash: a vertical additive plane just off the wall, facing the street (skipped on Low)
   const wash=(c,x,y,z,nx,nz,w,h,k,key)=>{if(low)return null;const m=tint(B.MeshBuilder.CreatePlane('ncz-glow-wash',{width:w,height:h},scene),c,k);m.position.set(x+nx*.12,y,z+nz*.12);m.rotation.y=Math.atan2(-nx,-nz);poolKey.add(key||poolAll);return put(m,poolAll,key);};
   const sphere=(r,x,y,z,mat,key,seg=4)=>{const m=B.MeshBuilder.CreateSphere('ncz-glow-bulb',{diameter:r*2,segments:seg},scene);m.position.set(x,y,z);return put(m,mat,key);};
