@@ -283,7 +283,8 @@
     // `framed`: while it is a list, every mesh added is noted, so a finished section can be moved as one rigid piece (the Sleeping Pods are built where they always
     // were and then set down at the back of the building).
     let framed=null;
-    function add(mesh,m,p,merge=true){if(discard||dropped(mesh.name,p)){mesh.dispose();return mesh;}if(framed)framed.push(mesh);mesh.material=m;mesh.position.set(...p);mesh.parent=target;mesh.isPickable=false;mesh.receiveShadows=false;if(merge){if(!staticMeshes.has(m))staticMeshes.set(m,[]);staticMeshes.get(m).push(mesh);}else dynamic.push(mesh);return mesh;}
+    let batch=staticMeshes;
+    function add(mesh,m,p,merge=true){if(discard||dropped(mesh.name,p)){mesh.dispose();return mesh;}if(framed)framed.push(mesh);mesh.material=m;mesh.position.set(...p);mesh.parent=target;mesh.isPickable=false;mesh.receiveShadows=false;if(merge){if(!batch.has(m))batch.set(m,[]);batch.get(m).push(mesh);}else dynamic.push(mesh);return mesh;}
     const box=(name,size,p,m,merge=true)=>add(B.MeshBuilder.CreateBox(name,{width:size[0],height:size[1],depth:size[2]},scene),m,p,merge);
     const cyl=(name,r,h,p,m,merge=true,t=12)=>add(B.MeshBuilder.CreateCylinder(name,{diameter:r*2,height:h,tessellation:t},scene),m,p,merge);
     function texture(name,w,h,draw){const t=new B.DynamicTexture('ncz-'+name,{width:w,height:h},scene,true);draw(t.getContext(),w,h);t.update();textures.push(t);return t;}
@@ -1166,21 +1167,24 @@
     // room material to the loader's cached source mesh or to the vestibule.
     const terminalGroups=[[],[]];
     const trim=aisleParts.get('wardrobe-case')?.[0]?.material;
+    function sharedFitting(name,x,z,receivers){
+     const cabinet=trim&&modelInstance?.('district:'+name,target);
+     if(!cabinet)return null;
+     cabinet.position.set(x,0,z);
+     for(const m of cabinet.getChildMeshes().filter(m=>m.getTotalVertices())){
+      // Babylon may instantiate the source instead of cloning it. A clone
+      // shares its geometry but has its own material binding and lifetime.
+      const part=m.sourceMesh?m.sourceMesh.clone(m.name,m.parent,true):m;
+      if(part!==m)m.dispose();
+      part.material=trim;part.isPickable=false;part.receiveShadows=false;
+      receivers.push(part);
+     }
+     return cabinet;
+    }
     const displayMat=texMat('vendor-display',texture('vendor-display',1024,512,g=>paintVendorAtlas(g,kiosks)),{glow:true});
     for(const [i,k] of kiosks.entries()){
      const scanner=k.kit==='scanner_kiosk_1m';
-     const cabinet=scanner&&trim&&modelInstance?.('district:service-terminal',target);
-     if(cabinet){
-      cabinet.position.set(k.x,0,k.z);
-      for(const m of cabinet.getChildMeshes().filter(m=>m.getTotalVertices())){
-       // Babylon may instantiate the source instead of cloning it. A clone
-       // shares its geometry but has its own material binding and lifetime.
-       const part=m.sourceMesh?m.sourceMesh.clone(m.name,m.parent,true):m;
-       if(part!==m)m.dispose();
-       part.material=trim;part.isPickable=false;part.receiveShadows=false;
-       terminalGroups[k.x<10?0:1].push(part);
-      }
-     }
+     const cabinet=scanner&&sharedFitting('service-terminal',k.x,k.z,terminalGroups[k.x<10?0:1]);
      const mesh=cabinet||kitAt(k.kit,'+z',k.z-.3,k.x-.3,.6,.6,0,[scanner?'__screen_0':'__sign_0']);
      const panel=(w,h,x,y,z,pitch=0,reader=false)=>{
       const face=plane(k.id+(reader?'-reader':'-display'),w,h,[k.x+x,y,k.z+z],displayMat,Math.PI,true);
@@ -1353,20 +1357,43 @@
      if(state?.story?.flags?.adminOccupied!==true)staff('admin',[8,0,48.6],root.VoidDistrictPeople?.npc('admin')?.appearance||{v:1,base:'male',look:'district-smuggler',hair:'short03',hairColor:'silver',clothingColor:'graphite',accessories:[]});
      staff('iris',[12.5,0,48.6],root.VoidDistrictPeople?.npc('iris')?.appearance||{v:1,base:'female',look:'fixer-01',hair:'bob02',hairColor:'silver',clothingColor:'black',accessories:['gear-collar','gear-shoulders','gear-chest']})   /* one record (district-people.js) draws the figure AND the profile portrait, so they can never differ */;}
 
+    // Outer machines stream on approach. Their fallbacks can arrive after
+    // the room merge, so batch each set of shelving and stock at assembly.
+    const pendingCases=[];
+    let lightCase;
+    function buildCase(i,x,z){
+     const receivers=[],shell=sharedFitting('dispenser',x,z,receivers);
+     const parts=new Map(),previous=batch;
+     try{batch=parts;rooms.machine(i,x,z,POD_VENDING,!!shell);}
+     finally{batch=previous;}
+     for(const [material,list] of parts){
+      const mesh=list.length===1?list[0]:B.Mesh.MergeMeshes(list,true,true,undefined,false,false);
+      if(!mesh)continue;
+      if(list.length>1){
+       mesh.parent=parent;mesh.material=material;mesh.isPickable=false;
+      }
+      if(material.name==='ncz-dr-vending-cap')receivers.push(mesh);
+      if(material.name==='ncz-dr-vending-stock'){
+       mesh.name='district-stock-'+i;receivers.push(mesh);
+      }
+     }
+     const cabinet={i,x,z,receivers};
+     if(lightCase)lightCase(cabinet);else pendingCases.push(cabinet);
+    }
     // Vending alcove: three lit machines.
     // Machines (reference: glass fronts over lit shelves of goods, a payment panel at the side, a bright top light).
     for(let i=0;i<3;i++){const z=47.6+i*1.9,x=-6.3;
      // The dispensary machine is always the built one (the owner, 16 Nov 2026: it was a flat picture laid over a machine). The other two are the licensed Neon Urban Utility machine
      // (Astral-3D; docs/VOID_RUNNER_ASSET_LICENSES.md) where that file is present, and the same built machine with their own stock where it is not.
      if(i===1||!request){
-      if(i===1||!instance('vending-neon',[-6.4,0,z],Math.PI/2))rooms.machine(i,x,z,POD_VENDING);
+      if(i===1||!instance('vending-neon',[-6.4,0,z],Math.PI/2))buildCase(i,x,z);
      }else{
       const home=target,key='district:vending-neon';
       whenNear(x,z,()=>{
        const place=()=>{const n=modelInstance(key,home);if(!n)return false;n.position.set(-6.4,0,z);n.rotation.y=Math.PI/2;return true;};
        if(place())return;
        const off=root.VoidAssets.onLoaded((id,ok)=>{if(id!==key)return;off();if(disposed||ok&&place())return;
-        const previous=target;try{target=home;rooms.machine(i,x,z,POD_VENDING);}finally{target=previous;}});
+        const previous=target;try{target=home;buildCase(i,x,z);}finally{target=previous;}});
        owned.push({dispose:off});request(key);
       });
      }
@@ -1756,6 +1783,16 @@
      lamp.range=4.8;lamp.intensity=power;lamp.renderPriority=1;lamp.parent=target;lights.push(lamp);
     }
     // Existing tubes at x=8 and 12. Only illuminate the nearby kiosks.
+    // Keep the room light order stable. One local fill per chilled case
+    // approximates the four shelf strips without illuminating nearby walls.
+    lightCase=({i,x,z,receivers})=>{
+     if(!receivers.length)return;
+     const lamp=new B.PointLight('ncz-case-'+i,v(x+1.06,1.53,z-.15),scene);
+     lamp.includedOnlyMeshes=receivers;lamp.diffuse=B.Color3.FromHexString('#e5f6ff');
+     lamp.range=2.25;lamp.intensity=6.4;lamp.renderPriority=1;lamp.parent=districtRoot;lights.push(lamp);
+     for(const part of receivers)part._resyncLightSources?.();
+    };
+    pendingCases.forEach(lightCase);
     if(!low)for(const [i,group] of terminalGroups.entries()){
      if(!group.length)continue;
      const lamp=new B.PointLight('ncz-terminal-'+i,v(i?13:7,3.44,45.4),scene);
@@ -1998,7 +2035,7 @@
   // The hallway's pieces (phase B of the interior rebuild): interior only.
   const hallModels={'district:hall_wall_2m_a':{src:'assets/models/district-interior/district_hall_wall_2m_a.glb',scale:1},'district:hall_wall_2m_b':{src:'assets/models/district-interior/district_hall_wall_2m_b.glb',scale:1},'district:hall_wall_2m_c':{src:'assets/models/district-interior/district_hall_wall_2m_c.glb',scale:1},'district:hall_wall_2m_d':{src:'assets/models/district-interior/district_hall_wall_2m_d.glb',scale:1},'district:hall_wall_1m':{src:'assets/models/district-interior/district_hall_wall_1m.glb',scale:1},'district:hall_pilaster_05m':{src:'assets/models/district-interior/district_hall_pilaster_05m.glb',scale:1},'district:hall_ceiling_4m':{src:'assets/models/district-interior/district_hall_ceiling_4m.glb',scale:1}};
   const podModels={'district:aisle':{src:'assets/models/district/aisle.glb',scale:1},'district:pod_facade_3m':{src:'assets/models/district-interior/district_pod_facade_3m.glb',scale:1}};
-  const shopModels={'district:service-terminal':{src:'assets/models/district/service-terminal.glb',scale:1},'district:scanner_kiosk_1m':{src:'assets/models/district-interior/district_scanner_kiosk_1m.glb',scale:1},'district:shop_counter_8m':{src:'assets/models/district-interior/district_shop_counter_8m.glb',scale:1},'district:shop_bookshelf_3m':{src:'assets/models/district-interior/district_shop_bookshelf_3m.glb',scale:1},'district:shop_gearwall_3m':{src:'assets/models/district-interior/district_shop_gearwall_3m.glb',scale:1},'district:tube_light_2m':{src:'assets/models/district-interior/district_tube_light_2m.glb',scale:1}};
+  const shopModels={'district:dispenser':{src:'assets/models/district/dispenser.glb',scale:1},'district:service-terminal':{src:'assets/models/district/service-terminal.glb',scale:1},'district:scanner_kiosk_1m':{src:'assets/models/district-interior/district_scanner_kiosk_1m.glb',scale:1},'district:shop_counter_8m':{src:'assets/models/district-interior/district_shop_counter_8m.glb',scale:1},'district:shop_bookshelf_3m':{src:'assets/models/district-interior/district_shop_bookshelf_3m.glb',scale:1},'district:shop_gearwall_3m':{src:'assets/models/district-interior/district_shop_gearwall_3m.glb',scale:1},'district:tube_light_2m':{src:'assets/models/district-interior/district_tube_light_2m.glb',scale:1}};
   const arcadeModels={'district:arcade_cabinet_1m':{src:'assets/models/district-interior/district_arcade_cabinet_1m.glb',scale:1},'district:arcade_stool_1m':{src:'assets/models/district-interior/district_arcade_stool_1m.glb',scale:1},'district:arcade_change_1m':{src:'assets/models/district-interior/district_arcade_change_1m.glb',scale:1}};
   const vrModels={'district:vr_rack_1m':{src:'assets/models/district-interior/district_vr_rack_1m.glb',scale:1}};
   const hallModels2={'district:shop_gun_rifle':{src:'assets/models/district-interior/district_shop_gun_rifle.glb',scale:1},'district:shop_gun_smg':{src:'assets/models/district-interior/district_shop_gun_smg.glb',scale:1},'district:shop_gun_shotgun':{src:'assets/models/district-interior/district_shop_gun_shotgun.glb',scale:1},'district:shop_gun_pistol':{src:'assets/models/district-interior/district_shop_gun_pistol.glb',scale:1},'district:hall_wall_2m_ka':{src:'assets/models/district-interior/district_hall_wall_2m_ka.glb',scale:1},'district:hall_wall_2m_kb':{src:'assets/models/district-interior/district_hall_wall_2m_kb.glb',scale:1},'district:hall_wall_2m_kc':{src:'assets/models/district-interior/district_hall_wall_2m_kc.glb',scale:1},'district:hall_wall_2m_kd':{src:'assets/models/district-interior/district_hall_wall_2m_kd.glb',scale:1},'district:hall_wall_1m_k':{src:'assets/models/district-interior/district_hall_wall_1m_k.glb',scale:1},'district:hall_pilaster_05m_k':{src:'assets/models/district-interior/district_hall_pilaster_05m_k.glb',scale:1},'district:hall_wall_4m_a':{src:'assets/models/district-interior/district_hall_wall_4m_a.glb',scale:1},'district:hall_services_4m':{src:'assets/models/district-interior/district_hall_services_4m.glb',scale:1},'district:hall_header_4m':{src:'assets/models/district-interior/district_hall_header_4m.glb',scale:1},'district:hall_header_5m':{src:'assets/models/district-interior/district_hall_header_5m.glb',scale:1},'district:hall_header_6m':{src:'assets/models/district-interior/district_hall_header_6m.glb',scale:1},'district:prop_crates_1m':{src:'assets/models/district-interior/district_prop_crates_1m.glb',scale:1},'district:prop_bench_2m':{src:'assets/models/district-interior/district_prop_bench_2m.glb',scale:1}};
