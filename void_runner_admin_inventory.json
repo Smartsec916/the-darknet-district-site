@@ -79415,7 +79415,7 @@
       "spawn"
     ]
   },
-  "revision": "6665cc62c617acf4",
+  "revision": "92a8e456a6c575be",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -93999,25 +93999,25 @@
     },
     {
       "source": "void-runner/corporate-build.js",
-      "line": 175,
+      "line": 239,
       "text": "const bubbles=[];function say(robot,text,t){const tex=canvas(384,64,(g,w,h)=>{g.clearRect(0,0,w,h);g.fillStyle='rgba(6,10,12,.85)';g.fillRect(0,0,w,h);g.strokeStyle='#ff2a5a';g.lineWidth=3;g.strokeRect(2,2,w-4,h-4);g.fillStyle='#ffd9df';g.font='bold 28px Consolas,monospace';g.textAlign='center';g.textBaseline='middle';g.fillText(text.toUpperCase(),w/2,h/2+1);});",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/corporate-build.js",
-      "line": 177,
+      "line": 241,
       "text": "sec.on('challenge',e=>{const r=robots.find(x=>x.id===e.guard)||robots[0];if(r){r.faceUntil=clock+4.5;say(r,e.text,clock);}try{root.dispatchEvent?.(new CustomEvent('corporate-security',{detail:{type:'challenge',...e}}));}catch{}});",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/corporate-build.js",
-      "line": 178,
+      "line": 242,
       "text": "sec.on('warning',e=>{const r=robots.find(x=>x.id===e.by)||robots.find(x=>x.def.entrance)||robots[0];if(r){r.faceUntil=clock+4;say(r,'Restricted area',clock);}});",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/corporate-build.js",
-      "line": 212,
+      "line": 276,
       "text": "return {tick,security:sec,fog,space,robots,cameras:cams,drones:drs,counts:n,say,get detection(){return sec.detection;},meshCount:()=>node.getChildMeshes().length,",
       "kind": "source-reference"
     },
@@ -103457,7 +103457,7 @@
     "void-runner/conversation-history.js": "81244b2e623ec0aa9a0bad40fb6d5705c264b61f790bff8dc5391885f8ccccba",
     "void-runner/conversation-ui.js": "db91055b789400c8bad4d811b5e78d836bdada59152d7106155ffd3328b7356d",
     "void-runner/corporate-actors.js": "f1aaa66e1af18ce686c43b922fa378f4e5971d87b5e3a06d9d4d3ef5dabb1c4d",
-    "void-runner/corporate-build.js": "0001d188ded00902f24d52bf21dbcb771db88edde8ad0c2d645b48b0a594c836",
+    "void-runner/corporate-build.js": "6597ace93f1013a70b1af9dec423e2a2ae53843c75e6e3d012ac1d36139922bd",
     "void-runner/corporate-integration.js": "8f3bfa9d2b5c710a0df5eba90b45e231cb1ea49517a1e50aac38aaa6756226e3",
     "void-runner/corporate-security.js": "dab3f0b81984694d41bd7364a2f6ed2f3bd89eeff74b4ef9db493b037220c8e4",
     "void-runner/corporate.js": "44e87ff810126250fb5005ac91f0dd05c0c71ebba394e73b66baf8313492a319",

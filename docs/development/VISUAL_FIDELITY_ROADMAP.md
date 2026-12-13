@@ -4,7 +4,7 @@ Owner direction approved 12 Dec 2026. Follow [permanent art direction](../VOID_R
 
 ## Resume point
 
-**Resume at the Corporate District visibility audit, then return to M002.** Check the latest release record in work/district-fidelity. Use the four confirmed dark views at Corporate square (0,−14), offices (−30,0), service alley (−60.4,−52) and back lane (−52,−92) in work/first/groundWalk-view-*.png. Check face orientation first, then the existing fixtures and materials in corporate-build.js. Keep changes visual, preserve scene disposal and benchmark both directions. Recheck Milked from inside through the real vestibule. Directly moving a street camera into the empty shell cannot test that interior. Back in Old Town, continue with the approved Blender fittings, wet curb, bins and door contact, then follow M002 to NULL, Juno Vex, Halden Reyes, the photo and call. Check the optional roster and encounters, the return to Admin, The Function, Milked, the Tea Room and onward travel. Keep M011, VR experiences, the terrace and optional routes on the roadmap. No new voice, character identity, account or save changes.
+**Resume with the Far South approach to Milked and the M002 walk to NULL.** Check the release record below first. Use the real vestibule into Milked and check front and rear lane visibility from the street. Compare with the crossed-eye brick at (126.90, 1.68, −60.00), yaw 0 and pitch .035, on each preset. Never enter an unloaded interior by placing a camera in its exterior shell. Return to Old Town for M002, street fixtures, wet curb, bins and door contact, then NULL, Juno Vex, Halden Reyes, the photo, call and return to Admin. Check the optional roster, side quests and Chance Encounters. Continue through The Function, the Tea Room, taxi and station travel. Keep M011, VR experiences, the terrace and optional routes on the roadmap. Preserve character identities, accounts, saves and voice work. Check for concurrent PRs before any release.
 
 [PR #820](https://github.com/Smartsec916/the-darknet-district-site/pull/820) · Deployed · 44e3f2ed75bb54897bab72b004b69ec233cd6d09 · Pages 2406 · **Alpha 1.618**. Tests run 2618 and Pages passed. Verified public HUD, five scripts and two GLBs against the merge. In isolated public guest Chrome, saved locally, checked seven non-emitting materials, Reading 3.6, Rest 2.4, vending, upper berth, wardrobe cancel and both stair directions. A second run injected one HTTP 503 per script for menu and creator, then a one-frame renderer fault within the browser only. Both retries succeeded. Retry Preview retained the walker and saved into pod-waking with a valid WebGL context. A single simulated menu.js 503 reproduced a missing New Game and downstream failures. Classic startup dependencies now get one ordered retry. Title readiness precedes the started signal and optional cache warming runs separately. A failed creator frame now pauses the preview with Retry and Cancel while retaining the room, walker and selected look. The original public frame stack is unknown. Test with RECOVERY=1 in tests/fitting-bay-browser.cjs. See work/first/restore-recovery.png and boot-live / boot-drop logs. Local Node tests 2,596 passed, three skipped.
 
@@ -29,8 +29,8 @@ Owner direction approved 12 Dec 2026. Follow [permanent art direction](../VOID_R
 | Old Town masonry | First exit to the street and painted brick. See 13 Dec alley ledger. | Deployed |
 | NeoChinatown alleys | Original paint in three quarters. See 13 Dec side street ledger. | Deployed |
 | District ground visibility | Arcade through return. See 13 Dec ground lighting ledger. | Deployed |
-| NeoChinatown surfaces | Pavement and crossings. See 13 Dec street light ledger. | Testing |
-| Corporate dark areas | Square, offices and two service lanes. | Audited |
+| NeoChinatown surfaces | Pavement and crossings. See 13 Dec street light ledger. | Merged |
+| Corporate dark areas | Plazas and service lanes. See 13 Dec Corporate ledger. | Testing |
 | Old Town street fittings | Check the approved kit, LOD, instancing, pavement, entrance, traffic, schedules and navigation. | Audited |
 | M002–004 | NULL, Juno and camera objectives, The Function and optional Old Town walk, Milked front and staff route, Eva and Fish, Tea Room and associates. Include market, vendors, services, clubs, apartments and local encounter seeds. | Not reviewed |
 | M005–009 | Avenue, Reyes 105 and Veyra office floors, lift and return, underground arena and tail, Blackrock entrance, contractor network and facility. Review interiors and terminals at objective distance. | Not reviewed |
@@ -60,7 +60,7 @@ Keep previous scores by cycle and scene. Rescore on matched cameras after meanin
 | Other alleys, new paint | 4 | 6 | 7 | 6 | 3 | 6 | — | 5 | 7 | 5 | P1 Navigation at the ends of light pools |
 | Arcade, scanner and first exit lighting | 5 | 6 | 7 | 7 | 4 | 7 | 6 | 6 | 7 | 6 | P1 Wet kerb, contact and continuation to NULL |
 | Street routes and crossing | 4 | 6 | 6 | 6 | 3 | 6 | — | 5 | 6 | 5 | P1 Verify wet curb contact, lit faces, exterior delivery entrance |
-| Corporate ground audit | 4 | 3 | 3 | 2 | 2 | 4 | — | 3 | 4 | 3 | P1 Check visibility in four dark approaches |
+| Corporate streets | 4 | 4 | 3 | 6 | 3 | 5 | — | 4 | 5 | 4 | P2 Vary concrete, improve contact shadows and inspect the taxi stop |
 
 ### Rendering and production work
 
@@ -775,7 +775,7 @@ At the westward taxi view the first 1080p pass dropped from 95.6 / 76.1 FPS to 8
 
 ### NeoChinatown pavement · 13 Dec 2026
 
-**NeoChinatown pavement · Testing.** codex/street-pavement. Corrected downward-facing concrete in all three alley networks. Local illumination on road, crossing, shopfronts and alley props. See work/first/street-light.html and street-repeat.html. Public verification pending.
+**NeoChinatown pavement · Merged.** [PR #831](https://github.com/Smartsec916/the-darknet-district-site/pull/831) · 2c54c6a27f1f4c3081b76aefd67e61a5243399a0. Tests 2642 and preview build 2430 passed. Production build 2431 succeeded but its Pages deployment failed, including two retries. Public HUD remained Alpha 1.641. Verify this change together with the next release.
 
 - The old face indices in ncz-backalleys.js produced a negative Y in Babylon even though the supplied normals pointed up. Players saw the subfloor through the entire wet paving run. Keep the corrected winding and test both faces of every rectangle against the vertex normals. Retain all cuts at stairwells. The ground is still at 6 mm. Placement, climb logic, loading bays, traffic and collision stay unchanged. See work/first/winding.png for the diagnostic control with the light map already active, and floor-compare.png for the subsequent albedo correction.
 - Each of Old Town, Avenue and Far South now has a small linear light map generated from its fixtures at load time. Existing lamps, signs, signals, awnings and Milked frontage contribute with distance falloff. Two added wall lights cover the north returns. The map is 256 × 320 RGBA8, 320 KiB per active quarter, zero downloaded bytes and no new per-frame light lists. Shared across receiving materials. It approximates diffuse light near street level and does not calculate full occlusion, vehicle reflections or moving shadows. Preserve direct lighting in the primary alley. Do not reuse the old emissive response on the shopfronts, road markings, alley bins, concrete or shutters. No changes to spaceflight or VR grades.
@@ -833,6 +833,42 @@ Ready / pod / longest gap (ms) 1080p 5734 / 680 / 427 → 5909 / 517 / 425.
 | 1080p | view north ave | 134.1 / 98.4 → 134.9 / 98.4 | 7.46 / 19.4 → 7.41 / 16.7 | 391 / 908369 → 399 / 908567 | 2044 → 2288 | 2010 / 18 → 2055 / 18 |
 
 The 1,800-frame north Avenue runs had isolated long frames. At 2,400 frames, 1080p, 18 percent host load and 2010 / 2055 MHz, that view measured 134.1 / 98.4 to 134.9 / 98.4 FPS. The NULL crossing moved from 86.3 / 62.7 to 92.2 / 60.2 at 1335 / 1380 MHz and 17 / 18 percent host load. Track the isolated hitches and crossing lows. No ROG Ally or headset measurements. The connector and street are visibly clearer. Revisit the residual dim sides of the north Avenue turn and Milked front and rear on foot. See street-screen.json. 2,612 tests passed and 3 skipped. paveSupported and paveFallback checked floor hits, lighting texture, paint and return, including unavailable paint on Low. On the Alpha 1.641 guest pass a moving actor overlapped the fixed Blackout camera. The prompt remained active. Revisit crowded cabinets on foot.
+
+### Corporate District lighting · 13 Dec 2026
+
+**Corporate District lighting · Testing.** codex/corporate-streetlights follows #831. Check both changes against the next live build. Re-run work/live-city.cjs with public writes blocked and check the two scans, north connector, painted brick, Function Gate in both directions and lighting disposal.
+
+- Four approaches fell below the approved alley. The ground passed downward ray tests and had positive Y normals. The raw Babylon output was already dark. With the usual 0.3 sharpening color multiplier disabled in a local experiment, the reference rose from 6/26 to 22/83 median/p90 while the rear lane only reached 9/10. Leave global exposure, sharpening, VR, spaceflight and the approved alley alone.
+- Added wall-mounted service fixtures between the conduits. Batched casings and lenses feed one 512 × 512 procedural diffuse multiplier shared by eleven non-emissive street materials. The hardware and light positions come from the same coordinates. Additional plaza spill follows existing lamps and entrances. Vertex colors reduce spill above the podium. Preserve lit windows, deep recesses and the separate Low calibration. No new transfer, animation, per-frame light search or collision objects. The projected light is static and does not cast moving shadows.
+- Medium, 720p, central frame away from the HUD. Square 4/8 → 15/36, offices 2/7 → 11/25, alley A 3/7 → 19/33, back alley 3/3 → 15/31. Check the reverse rear view at 10/21 and reverse offices at 10/22 again with future geometry. Preserve contrast at the taxi kerb. Remaining weaknesses include repeated wall slabs, coarse pipework, sparse contacts below crates and planters, taxi detail and the tightly tiled road aggregate.
+- Checked 48 matching views across Low, Medium and High with crowds. Walked Function Gate both ways, verified keyboard motion and checked the eleven materials and removal of the single map on return. The gate test in tests/ncz-quarters-browser.cjs now exercises those material and disposal assertions. The old sky cab test is obsolete. The lighting pass leaves the map, NPCs, story, taxi and interaction data unchanged. Inspect those separately on the full visit.
+- Local review in work/first/visual-tour.html (116 pairs), corporate.html, corporate-repeat.html and city-gate.log in the district-fidelity checkout. RTX 4050 at 165 Hz, 1,600 measured frames per view. High renders at 2259 × 1271 for the 1080p viewport. GPU clocks monitored, unlocked. Thermal and OS activity can change 1% lows. The first office run hit 34% CPU. Repeated the two plaza views in reverse test order with 2,800 frames per view at a steady 2,625 MHz. No claim of a speedup.
+
+Ready / pod / longest gap (ms) 720p 5537 / 488 / 389 → 5822 / 495 / 382, 1080p 5800 / 789 / 479 → 5880 / 725 / 502, Low 5237 / 812 / 694 → 8807 / 971 / 814.
+
+| Profile | View | Mean / 1% low FPS | Mean / worst ms | Draws / triangles | Device MiB | GPU MHz / CPU % |
+| --- | --- | --- | --- | --- | --- | --- |
+| 720p | view square | 165.0 / 126.1 → 165.0 / 120.2 | 6.06 / 8.3 → 6.06 / 9.9 | 199 / 165688 → 197 / 169326 | 866 → 830 | 570 / 13 → 570 / 15 |
+| 720p | view offices | 165.0 / 122.6 → 165.0 / 121.8 | 6.06 / 8.9 → 6.06 / 9.1 | 252 / 154808 → 253 / 158484 | 866 → 830 | 555 / 16 → 570 / 16 |
+| 720p | view corp side | 165.0 / 125.2 → 165.1 / 127.3 | 6.06 / 8.6 → 6.06 / 8.2 | 202 / 123228 → 202 / 126910 | 867 → 830 | 540 / 12 → 555 / 13 |
+| 720p | view corp back | 165.0 / 126.8 → 165.1 / 129.3 | 6.06 / 8.7 → 6.06 / 8.1 | 67 / 22794 → 69 / 26922 | 867 → 830 | 555 / 12 → 555 / 12 |
+| 1080p | view square | 164.7 / 119.0 → 164.1 / 109.1 | 6.07 / 10.8 → 6.09 / 12.8 | 236 / 208918 → 235 / 212585 | 1251 → 1344 | 2625 / 20 → 2625 / 21 |
+| 1080p | view offices | 164.7 / 103.4 → 160.6 / 98.3 | 6.07 / 25.3 → 6.22 / 13.2 | 270 / 197553 → 269 / 198852 | 1266 → 1345 | 2625 / 19 → 2625 / 34 |
+| 1080p | view corp side | 165.0 / 116.5 → 165.0 / 123.8 | 6.06 / 9.7 → 6.06 / 9.3 | 241 / 166559 → 241 / 170236 | 1298 → 1345 | 2625 / 19 → 2625 / 15 |
+| 1080p | view corp back | 165.0 / 118.8 → 165.0 / 122.0 | 6.06 / 13.8 → 6.06 / 9.5 | 67 / 22794 → 69 / 26922 | 1298 → 1345 | 2130 / 14 → 2130 / 13 |
+| Low | view square | 165.0 / 126.9 → 165.0 / 127.9 | 6.06 / 8.5 → 6.06 / 8.3 | 90 / 81450 → 90 / 83294 | 694 → 714 | 615 / 11 → 765 / 12 |
+| Low | view offices | 165.0 / 123.3 → 165.0 / 121.5 | 6.06 / 9.8 → 6.06 / 11.2 | 101 / 75756 → 101 / 77592 | 712 → 720 | 975 / 13 → 885 / 16 |
+| Low | view corp side | 165.0 / 126.0 → 165.0 / 128.1 | 6.06 / 8.3 → 6.06 / 8.2 | 80 / 38674 → 79 / 40494 | 712 → 720 | 495 / 11 → 555 / 12 |
+| Low | view corp back | 165.0 / 127.1 → 165.0 / 122.9 | 6.06 / 8.4 → 6.06 / 9.5 | 27 / 10049 → 28 / 12113 | 714 → 722 | 420 / 11 → 450 / 12 |
+
+#### High repeat
+
+Ready / pod / longest gap (ms) 1080p 5788 / 615 / 438 → 6487 / 539 / 447.
+
+| Profile | View | Mean / 1% low FPS | Mean / worst ms | Draws / triangles | Device MiB | GPU MHz / CPU % |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1080p | view square | 165.0 / 121.5 → 165.0 / 122.1 | 6.06 / 9.0 → 6.06 / 8.7 | 236 / 208920 → 236 / 212592 | 1300 → 1262 | 2625 / 15 → 2625 / 15 |
+| 1080p | view offices | 164.8 / 111.1 → 164.9 / 122.4 | 6.07 / 25.8 → 6.06 / 10.7 | 270 / 192972 → 271 / 197705 | 1315 → 1309 | 2625 / 16 → 2625 / 17 |
 
 ## Per-stop procedure
 
