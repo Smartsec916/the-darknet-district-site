@@ -72,3 +72,9 @@ Set PODS=1 AISLE=1 VENDING=1 for tests/fitting-bay-browser.cjs. Repeat with BLOC
 Run Blender 5.3 in background with --factory-startup --python-exit-code 1 --python tools/fidelity/oxygen.py and repeat with booth.py. Pack one model at a time with node tools/fidelity/pack.cjs --oxygen and --booth. Review the Cycles renders and copy oxygen.glb and booth.glb from work/fidelity to void-runner/assets/models/district. Both use the existing aisle finish. Keep the original seat, table and service heights and the procedural fallback. The back bar generates bottle profiles and a single non-emissive print sheet at runtime.
 
 Use PODS=1 AISLE=1 LOUNGE=1 in tests/fitting-bay-browser.cjs with Nyx available. Repeat with QUALITY=low and BLOCK_LOUNGE=1. Check the talk and idle clips on the enabled actor. Compare from the hallway, both entry angles, the counter, the east corner and the shop after returning. The south liner is opaque on Medium and higher. Only hide meshes fully behind it with the player camera inside the lounge. Leave the open hallway and other cameras alone.
+
+## District arcade
+
+Run Blender in background with --factory-startup --python-exit-code 1 --python tools/fidelity/cabinet.py, then node tools/fidelity/pack.cjs --cabinet. Review work/fidelity/cabinet.png and copy the packed cabinet.glb into void-runner/assets/models/district. Keep the central opening aligned with the runtime screen and avoid placing geometry across the control deck. The Hotel artwork and game-specific controls stay in the scene.
+
+Use PODS=1 AISLE=1 CABINETS=1 for tests/fitting-bay-browser.cjs. Repeat with QUALITY=low BLOCK_CABINET=1. Exercise each E prompt and verify that Exit Game returns focus to the same cabinet. Use the local server for game sessions.

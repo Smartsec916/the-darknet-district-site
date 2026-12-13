@@ -1,8 +1,10 @@
 # The Darknet District — current AI handoff
 
-## 13 Dec 2026 — District services and the oxygen lounge
+## 13 Dec 2026 — District services, lounge and arcade
 
-**Resume at the five playable cabinets.** Use work/district-fidelity and check current main. Verify Nyx before the next merge. Walk from the oxygen bar into the arcade. Audit the games, art, attract loops, controls, change machine, seating, carpet, player input handoff and return. Inspect the VR room, companions, session controls, any remaining starting area and pod issues, both vestibules, scanners, doors and first M002 departure into NeoChinatown next. Follow main and optional progression outside, including encounter triggers and return visits.
+**Resume at the VR desk and both booths.** Work in work/district-fidelity. Verify the arcade deployment before another merge. Inspect spare headsets, session triggers, companions, session exit and controller handling, then revisit outstanding starting area and pod issues. Follow both vestibules, scanners and doors through the first M002 departure into NeoChinatown. Continue along the actual main and optional routes with encounter triggers and return visits.
+
+**District arcade · Testing.** codex/district-arcade. Five shared cabinet shells, unobstructed attract screens and two local lamps. See work/first/arcade.html, cabSupported and cabBlocked. Public verification pending.
 
 **Nyx and the oxygen lounge · Testing.** codex/district-oxygen. New bar, floor, booths, bottle profiles, non-emissive finishes and localized lights. The south liner hides fully covered render meshes at the counter. Compare work/first/lounge.html and lounge-entrance.html. Public release and live guest check pending.
 

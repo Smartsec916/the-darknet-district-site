@@ -168,7 +168,7 @@
     {id:'district-vr',label:'ACCESS VR EXPERIENCES',position:[-6.2,1.7,36],action:'district-vr',range:3},
     {id:'district-vending',label:'VENDING MACHINES',position:[-5,1.7,49.5],action:'district-vending',range:2.6},
     ...Array.from({length:10},(_,k)=>({id:k?'district-pod-'+String(k+1).padStart(2,'0'):'district-pod',label:(k<5?'ENTER':'CLIMB INTO')+' SLEEPING POD '+String(k+1).padStart(2,'0'),position:[-5.2+(k%5)*2.6,1.7,k<5?74.3:72.9],action:'district-pod',podIndex:k+1,range:1.35})),
-    // The arcade: one prompt for the playable cabinet, one for each wall of cabinets that are not switched on yet.
+    // One interaction per working cabinet. Keep their placement in sync with ARCADE.
     {id:'district-arcade-blackout',label:'PLAY BLACKOUT PROTOCOL',position:[-8.9,1.7,62],action:'district-arcade',game:'blackout-protocol',range:.95},
     {id:'district-arcade-zombies',label:'PLAY CORPORATE ZOMBIES',position:[-8.9,1.7,63.7],action:'district-arcade',game:'corporate-zombies',range:.95},
     {id:'district-arcade-hotel',label:'PLAY HOTEL HEADSHOTS',position:[-8.9,1.7,60.3],action:'district-arcade',game:'hotel-headshots',range:.95},
@@ -1717,20 +1717,25 @@
 
     // ---- The retro arcade (west room) ---------------------------------------------------------------------------------------------------------------
     // A 1980s arcade kept alive inside the District: patterned carpet, tube lights, posters, and rows of cabinets with CRT screens running their attract loops.
-    // One cabinet plays the real Blackout Protocol (district-arcade.js); the rest are placeholders for games to come (names are working titles for the owner to change).
+    // district-arcade.js runs each of the five registered games. Keep their own art and attract loops.
+    const arcadeReceivers=[];
     const arcade=(()=>{
      const GAMES={'blackout-protocol':['BLACKOUT PROTOCOL','#ff3b3b','#f4f4f4','play'],'hotel-headshots':['HOTEL HEADSHOTS','#cb6c97','#c7a06d','shooter'],'metashift':['METASHIFT','#6cff9e','#ffe066','racer'],'corporate-zombies':['CORPORATE ZOMBIES','#ff3b3b','#ff8a2a','shooter'],'underground-overdrive':['UNDERGROUND//OVERDRIVE','#ff3fb4','#35d8ff','fighter']};   // the attract loops below also include puzzle, brawler and maze, ready for more cabinets
      /* The owner, 15 Nov 2026: a working cabinet shows its OWN game on its screen and its poster: pictures taken from the game's real opening (attract) screen (void-runner/art/arcade), four frames a game, stepped through. Until a picture has loaded, and for the cabinets not switched on, the drawn loops below are used. */
      const ART=new Set(['metashift','hotel-headshots','blackout-protocol','corporate-zombies','underground-overdrive']),ARCADE_ART='void-runner/art/arcade/',artImg={};if(typeof Image!=='undefined')for(const k of ART){const im=new Image();im.src=ARCADE_ART+k+'-attract.jpg';artImg[k]=im;}
      const carpet=texture('arcade-carpet',256,256,(g,W,H)=>{g.fillStyle='#150a24';g.fillRect(0,0,W,H);const cols=['#ff3fb4','#38e8ff','#ffe066','#6cff9e','#9b7bff'];for(let i=0;i<70;i++){const x=rand()*W,y=rand()*H,c=cols[i%cols.length],k=i%3;g.strokeStyle=c;g.fillStyle=c;g.lineWidth=2;g.globalAlpha=.75;
        if(k===0){g.beginPath();g.moveTo(x,y);g.lineTo(x+9,y+14);g.lineTo(x-9,y+14);g.closePath();g.stroke();}else if(k===1){g.beginPath();for(let q=0;q<4;q++)g.lineTo(x+q*6,y+(q%2?6:0));g.stroke();}else g.fillRect(x,y,4,4);}g.globalAlpha=1;});
-     const carpetMat=new B.StandardMaterial('ncz-arcade-carpet',scene);owned.push(carpetMat);carpet.uScale=3;carpet.vScale=3.6;carpet.wrapU=carpet.wrapV=B.Texture.WRAP_ADDRESSMODE;carpetMat.diffuseTexture=carpet;carpetMat.specularColor=new B.Color3(.02,.02,.03);carpetMat.emissiveColor=new B.Color3(.16,.12,.2);
-     add(B.MeshBuilder.CreateGround('arcade-carpet',{width:7.3,height:8.8},scene),carpetMat,[-6.75,.035,62],false);
+     const carpetMat=mat('arcade-carpet','#b2aab7',{rough:.96,metal:0});carpet.uScale=3;carpet.vScale=3.6;carpet.wrapU=carpet.wrapV=B.Texture.WRAP_ADDRESSMODE;carpetMat.albedoTexture=carpet;
+     const floor=add(B.MeshBuilder.CreateGround('arcade-carpet',{width:7.3,height:8.8},scene),carpetMat,[-6.75,.035,62],false);
      const yellow=glowMat('arcade-yellow','#ffe066',1),body=mat('arcade-cab','#15161c',{rough:.5,metal:.3}),trim=mat('arcade-trim','#2a2c36',{rough:.35,metal:.7});
      for(const [x,z,w,d,m] of [[-6.75,57.74,7,.06,magenta],[-6.75,66.26,7,.06,cyan],[-10.26,62,.06,8.4,yellow]])box('arcade-tube',[w,.07,d],[x,3.3,z],m);
      box('arcade-ceiling-light',[1.3,.05,1.3],[-6.6,4.02,59.9],magenta);box('arcade-ceiling-light',[1.3,.05,1.3],[-6.6,4.02,64.1],cyan);
      // Posters for the games, on the wall beside the doorway.
-     const poster=(key,p,ry)=>{const [name,a,b2]=GAMES[key],big=ART.has(key),S=big?2:1,t=texture('arcade-poster-'+key,128*S,192*S,(g,W0,H0)=>{const W=128,H=192;g.save();g.scale(S,S);const gr=g.createLinearGradient(0,0,W,H);gr.addColorStop(0,a);gr.addColorStop(1,'#07060c');g.fillStyle=gr;g.fillRect(0,0,W,H);g.strokeStyle=b2;g.lineWidth=4;g.strokeRect(5,5,W-10,H-10);g.fillStyle=b2;for(let i=0;i<7;i++)g.fillRect(14+i*15,40+((i*37)%60),9,9);g.fillStyle='#fff';g.font='900 17px Arial,Helvetica,sans-serif';g.textAlign='center';name.split(' ').forEach((w,i)=>g.fillText(w,W/2,128+i*20));g.font='700 9px Arial,sans-serif';g.fillStyle=b2;g.fillText(big?'NOW PLAYING':'COMING SOON',W/2,178);g.restore();});if(big&&typeof Image!=='undefined'){const im=new Image();im.onload=()=>{try{const g=t.getContext(),W=256,H=384;g.fillStyle='#05050a';g.fillRect(0,0,W,H);g.drawImage(im,8,10,W-16,(W-16)*.8);const fade=g.createLinearGradient(0,170,0,215);fade.addColorStop(0,'rgba(5,5,10,0)');fade.addColorStop(1,'#05050a');g.fillStyle=fade;g.fillRect(8,170,W-16,46);g.strokeStyle=b2;g.lineWidth=5;g.strokeRect(5,5,W-10,H-10);g.fillStyle='#fff';g.textAlign='center';const words=name.split(/ |\/\//).filter(Boolean);let size=34;g.font='900 '+size+'px Arial,Helvetica,sans-serif';while(Math.max(...words.map(w=>g.measureText(w).width))>W-30){size--;g.font='900 '+size+'px Arial,Helvetica,sans-serif';}g.shadowColor=a;g.shadowBlur=12;words.forEach((w,i)=>g.fillText(w,W/2,262+i*(size+4)));g.shadowBlur=0;g.font='700 16px Arial,sans-serif';g.fillStyle=b2;g.fillText('NOW PLAYING',W/2,362);t.update();}catch{}};im.src=ARCADE_ART+key+'-poster.jpg';}plane('arcade-poster',1,1.5,p,texMat('arcade-poster-'+key,t,{glow:true}),ry);};
+     const prints=new Set();
+     const print=(id,t)=>{
+      const m=mat(id,'#ffffff',{rough:.64,metal:.03});m.albedoTexture=t;prints.add(m);return m;
+     };
+     const poster=(key,p,ry)=>{const [name,a,b2]=GAMES[key],big=ART.has(key),S=big?2:1,t=texture('arcade-poster-'+key,128*S,192*S,(g,W0,H0)=>{const W=128,H=192;g.save();g.scale(S,S);const gr=g.createLinearGradient(0,0,W,H);gr.addColorStop(0,a);gr.addColorStop(1,'#07060c');g.fillStyle=gr;g.fillRect(0,0,W,H);g.strokeStyle=b2;g.lineWidth=4;g.strokeRect(5,5,W-10,H-10);g.fillStyle=b2;for(let i=0;i<7;i++)g.fillRect(14+i*15,40+((i*37)%60),9,9);g.fillStyle='#fff';g.font='900 17px Arial,Helvetica,sans-serif';g.textAlign='center';name.split(' ').forEach((w,i)=>g.fillText(w,W/2,128+i*20));g.font='700 9px Arial,sans-serif';g.fillStyle=b2;g.fillText(big?'NOW PLAYING':'COMING SOON',W/2,178);g.restore();});if(big&&typeof Image!=='undefined'){const im=new Image();im.onload=()=>{try{const g=t.getContext(),W=256,H=384;g.fillStyle='#05050a';g.fillRect(0,0,W,H);g.drawImage(im,8,10,W-16,(W-16)*.8);const fade=g.createLinearGradient(0,170,0,215);fade.addColorStop(0,'rgba(5,5,10,0)');fade.addColorStop(1,'#05050a');g.fillStyle=fade;g.fillRect(8,170,W-16,46);g.strokeStyle=b2;g.lineWidth=5;g.strokeRect(5,5,W-10,H-10);g.fillStyle='#fff';g.textAlign='center';const words=name.split(/ |\/\//).filter(Boolean);let size=34;g.font='900 '+size+'px Arial,Helvetica,sans-serif';while(Math.max(...words.map(w=>g.measureText(w).width))>W-30){size--;g.font='900 '+size+'px Arial,Helvetica,sans-serif';}g.shadowColor=a;g.shadowBlur=12;words.forEach((w,i)=>g.fillText(w,W/2,262+i*(size+4)));g.shadowBlur=0;g.font='700 16px Arial,sans-serif';g.fillStyle=b2;g.fillText('NOW PLAYING',W/2,362);t.update();}catch{}};im.src=ARCADE_ART+key+'-poster.jpg';}plane('arcade-poster',1,1.5,p,print('arcade-poster-'+key,t),ry);};
      // Posters only for the games that can really be played (the owner, 16 Nov 2026). The two for games not built yet came down, and a campaign screen hangs in each of their places (district-rooms.js CAMPAIGN):
      // to put one back when its game exists, add poster('laser-moth',[-4.4,2,57.74],Math.PI) or poster('turbo-kelp',[-6,2,66.26],0) and take that screen out of CAMPAIGN.screens.
      for(const [key,p,ry] of [['metashift',[-8.6,2,57.74],Math.PI],['hotel-headshots',[-3.24,2,59],Math.PI/2],['blackout-protocol',[-6,2,57.74],Math.PI],['corporate-zombies',[-4.4,2,66.26],0],['underground-overdrive',[-3.24,2,65.5],Math.PI/2]])if(ARCADE.find(c=>c.game===key)?.playable)poster(key,p,ry);
@@ -1752,23 +1757,42 @@
       marqueeMats[key]=texMat('arcade-marquee-'+key,texture('arcade-marquee-'+key,256,72,(g,W,H)=>{const gr=g.createLinearGradient(0,0,W,0);gr.addColorStop(0,a);gr.addColorStop(1,b2);g.fillStyle=gr;g.fillRect(0,0,W,H);g.fillStyle='rgba(0,0,0,.72)';g.fillRect(6,6,W-12,H-12);g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';let size=30;g.font='900 '+size+'px Arial,Helvetica,sans-serif';while(g.measureText(name).width>W-28){size--;g.font='900 '+size+'px Arial,Helvetica,sans-serif';}g.shadowColor=a;g.shadowBlur=10;g.fillText(name,W/2,H/2+1);}),{glow:true});
       sideMats[key]=glowMat('arcade-side-'+key,a,.8);}
      // Hotel Headshots: show the actual guests blocking foam hits; no exterior flower artwork.
-     const hotelWood=texMat('hotel-cabinet-walnut',texture('hotel-cabinet-walnut',128,512,(g,W,H)=>{g.fillStyle='#39251f';g.fillRect(0,0,W,H);for(let i=0;i<90;i++){g.strokeStyle=i%3?'#69433255':'#b78b6040';g.lineWidth=i%4+1;g.beginPath();for(let y=0;y<=H;y+=8)g.lineTo((i*19)%W+Math.sin(y*.025+i)*2,y);g.stroke();}}));hotelWood.emissiveColor=new B.Color3(.09,.065,.045);
+     const hotelWood=print('hotel-cabinet-walnut',texture('hotel-cabinet-walnut',128,512,(g,W,H)=>{g.fillStyle='#39251f';g.fillRect(0,0,W,H);for(let i=0;i<90;i++){g.strokeStyle=i%3?'#69433255':'#b78b6040';g.lineWidth=i%4+1;g.beginPath();for(let y=0;y<=H;y+=8)g.lineTo((i*19)%W+Math.sin(y*.025+i)*2,y);g.stroke();}}));
      const hotelBrass=mat('hotel-cabinet-aged-brass','#a17b46',{rough:.5,metal:.7});
-     const hotelAction=kind=>{const t=new B.Texture('void-runner/art/arcade/hotel-headshots-cabinet-'+kind+'.jpg',scene);textures.push(t);t.wrapU=t.wrapV=B.Texture.CLAMP_ADDRESSMODE;const m=texMat('hotel-cabinet-npc-action-'+kind,t);m.emissiveColor=new B.Color3(.18,.16,.15);return m;},hotelFront=hotelAction('front'),hotelSide=hotelAction('side');
-     const hotelPlaque=texMat('hotel-cabinet-check-in-plaque',texture('hotel-cabinet-check-in-plaque',512,96,(g,W,H)=>{g.fillStyle='#211b1c';g.fillRect(0,0,W,H);g.strokeStyle='#b18a54';g.lineWidth=5;g.strokeRect(4,4,W-8,H-8);g.textAlign='center';g.fillStyle='#efdbc0';g.font='bold 30px Georgia';g.fillText('THE GRAND LIABILITY',W/2,39);g.fillStyle='#d79bad';g.font='bold 18px monospace';g.fillText('FIVE FLOORS · NO REFUNDS',W/2,72);}));hotelPlaque.emissiveColor=new B.Color3(.3,.25,.2);
-     // Interior rebuild, phase D: each cabinet gets a Blender-made body with the classic side profile round the parts built below (which keep the live screen,
-     // marquee, controls and lights); stools at the cabinets that are not switched on yet (the playable one is kept clear); a change machine by the north wall.
+     const hotelAction=kind=>{const t=new B.Texture('void-runner/art/arcade/hotel-headshots-cabinet-'+kind+'.jpg',scene);textures.push(t);t.wrapU=t.wrapV=B.Texture.CLAMP_ADDRESSMODE;return print('hotel-cabinet-npc-action-'+kind,t);},hotelFront=hotelAction('front'),hotelSide=hotelAction('side');
+     const hotelPlaque=print('hotel-cabinet-check-in-plaque',texture('hotel-cabinet-check-in-plaque',512,96,(g,W,H)=>{g.fillStyle='#211b1c';g.fillRect(0,0,W,H);g.strokeStyle='#b18a54';g.lineWidth=5;g.strokeRect(4,4,W-8,H-8);g.textAlign='center';g.fillStyle='#efdbc0';g.font='bold 30px Georgia';g.fillText('THE GRAND LIABILITY',W/2,39);g.fillStyle='#d79bad';g.font='bold 18px monospace';g.fillText('FIVE FLOORS · NO REFUNDS',W/2,72);}));
+     // Preserve the games, marquee glass, controls and accepted prop overrides.
      kitAlias.kit_cab=body;
-     for(const c of root.VoidNeoChinatown?.arcade||api.arcade){if(!kitAt('arcade_cabinet_1m','+x',c.x-.45,c.z-.4,.8,1.05))break;if(!c.playable)kitPiece('district:arcade_stool_1m',[c.x+1.25,0,c.z+.2],0,[],{merge:true});}
+     // A single fitted shell per machine. Keep the earlier kit for recovery.
+     const shells=new Set(),hardware=arcadeReceivers,cabs=root.VoidNeoChinatown?.arcade||api.arcade;
+     hardware.push(floor);
+     for(const c of cabs){
+      const n=sharedFitting('cabinet',c.x,c.z,hardware);
+      if(n){n.rotation.y=c.ry;shells.add(c);}
+      else kitAt('arcade_cabinet_1m','+x',c.x-.45,c.z-.4,.8,1.05);
+      if(!c.playable)kitPiece('district:arcade_stool_1m',[c.x+1.25,0,c.z+.2],0,[],{merge:true});
+     }
      kitAt('arcade_change_1m','+z',57.7,-8.6,.7,.45);
      // One cabinet, built facing -z at the origin and then turned and set in its place.
-     for(const c of root.VoidNeoChinatown?.arcade||api.arcade){framed=[];const key=c.game;
+     const redBall=mat('stick-ball','#9f2733',{rough:.32,metal:.13});
+     for(const c of cabs){framed=[];const key=c.game,fitted=shells.has(c);
+      if(!fitted){
       box('arcade-cab-base',[.72,1.02,.8],[0,.51,.05],body);box('arcade-cab-hood',[.72,.78,.52],[0,1.41,.19],body);box('arcade-cab-top',[.74,.26,.36],[0,1.93,.02],trim);
-      plane('arcade-cab-marquee',.68,.2,[0,1.93,-.165],marqueeMats[key],0);box('arcade-cab-bezel',[.66,.56,.04],[0,1.38,-.06],trim);
-      const scr=plane('arcade-cab-screen',.56,.45,[0,1.38,-.085],screenMats[key],0);scr.rotation.x=-.12;
-      const panel=box('arcade-cab-panel',[.72,.07,.36],[0,1.03,-.42],key==='hotel-headshots'?hotelWood:trim,false);panel.rotation.x=.22;if(key==='corporate-zombies'){   /* The owner, 15 Nov 2026: a light-gun game has light guns, not a stick: two pistols (red, blue) standing in holsters on the panel, each on its cable */
+      }
+      plane('arcade-cab-marquee',.68,.2,[0,1.93,-.165],marqueeMats[key],0);if(!fitted)box('arcade-cab-bezel',[.66,.56,.04],[0,1.38,-.06],trim);
+      const scr=plane('arcade-cab-screen',.56,.45,[0,1.38,-.085],screenMats[key],0);scr.rotation.x=fitted?.12:-.12;
+      if(!fitted){const panel=box('arcade-cab-panel',[.72,.07,.36],[0,1.03,-.42],key==='hotel-headshots'?hotelWood:trim,false);panel.rotation.x=.22;}
+      if(key==='corporate-zombies'){   /* The owner, 15 Nov 2026: a light-gun game has light guns, not a stick: two pistols (red, blue) standing in holsters on the panel, each on its cable */
        for(const [sx,gm,col] of [[-1,red,'#b3202a'],[1,cyan,'#1f5fb8']]){const shell=mat('arcade-gun-'+(sx<0?'red':'blue'),col,{rough:.42,metal:.1}),x=sx*.2;box('arcade-cab-holster',[.085,.03,.14],[x,1.085,-.44],trim,false);const slide=box('arcade-cab-gun',[.046,.062,.25],[x,1.2,-.4],shell,false);slide.rotation.x=-.32;const grip=box('arcade-cab-gun-grip',[.04,.13,.052],[x,1.125,-.5],shell,false);grip.rotation.x=.28;const guard=box('arcade-cab-gun-guard',[.014,.045,.07],[x,1.15,-.43],trim,false);guard.rotation.x=-.32;const tip=box('arcade-cab-gun-muzzle',[.034,.04,.03],[x,1.243,-.275],gm,false);tip.rotation.x=-.32;const sight=box('arcade-cab-gun-sight',[.012,.018,.03],[x,1.262,-.33],trim,false);sight.rotation.x=-.32;const cable=box('arcade-cab-gun-cable',[.012,.012,.2],[x,1.04,-.5],body,false);cable.rotation.x=1.1;}}
-      else{box('arcade-cab-stick',[.04,.09,.04],[-.16,1.1,-.42],c.playable?red:sideMats[key],false);for(const dx of [.06,.16,.26])box('arcade-cab-button',[.05,.025,.05],[dx,1.075,-.43],sideMats[key],false);}
+      else{
+       cyl('arcade-cab-boot',.049,.014,[-.16,1.071,-.42],body).rotation.x=.22;
+       cyl('arcade-cab-stick',.012,.098,[-.16,1.115,-.42],trim,true,8);
+       add(B.MeshBuilder.CreateSphere('arcade-cab-ball',{diameter:.066,segments:5},scene),redBall,[-.16,1.168,-.42]);
+       for(const dx of [.06,.16,.26]){
+        cyl('arcade-key-socket',.036,.017,[dx,1.071,-.43],body).rotation.x=.22;
+        cyl('arcade-cab-button',.027,.012,[dx,1.084,-.428],sideMats[key]).rotation.x=.22;
+       }
+      }
       for(const sx of [-1,1]){box('arcade-cab-side',[.015,1.3,.06],[sx*.368,1.05,-.3],key==='hotel-headshots'?hotelWood:sideMats[key]);box('arcade-cab-side',[.015,.05,.5],[sx*.368,1.72,0],key==='hotel-headshots'?hotelWood:sideMats[key]);}box('arcade-cab-coin',[.2,.26,.02],[0,key==='hotel-headshots'?.16:.5,-.36],trim);box('arcade-cab-coin-slot',[.03,.07,.02],[0,key==='hotel-headshots'?.18:.55,-.375],c.playable?red:yellow);
       if(key==='hotel-headshots'){
        box('hotel-cabinet-art-backing',[.65,.65,.12],[0,.65,-.405],hotelWood);
@@ -1780,6 +1804,16 @@
        for(const y of [1.085,1.675])box('hotel-cabinet-brass-bezel',[.675,.022,.024],[0,y,-.09],hotelBrass);
       }
       const cs=Math.cos(c.ry),sn=Math.sin(c.ry);for(const m of framed){const x=m.position.x,z=m.position.z;m.position.x=c.x+x*cs+z*sn;m.position.z=c.z-x*sn+z*cs;m.rotation.y+=c.ry;}framed=null;}
+     // Share the practicals with printed panels. Emitting glass and
+     // marquees stay outside this list. Batch the repeated control parts.
+     const trimParts=new Map();
+     const finishes=new Set([...prints,body,trim,redBall,hotelBrass]);
+     for(const m of finishes){
+      const parts=staticMeshes.get(m);
+      if(parts?.length){trimParts.set(m,parts);staticMeshes.delete(m);}
+     }
+     for(const part of dynamic)if(finishes.has(part.material))hardware.push(part);
+     mergeFittings(trimParts,part=>hardware.push(part));
      let clock=0,last=-1;
      return {tick(time){const cam=scene.activeCamera?.globalPosition;if(!cam)return;const [lx,lz]=toWorld(cam.x,cam.z);if(lx>4||lx<-12||lz<50||lz>74)return;   // only while someone is in or near the arcade
        const step=Math.floor(time*(low?4:8));if(step===last)return;last=step;const keys=Object.keys(GAMES);drawScreen(keys[step%keys.length],time);if(!low)drawScreen(keys[(step+2)%keys.length],time);}};})();
@@ -1822,6 +1856,13 @@
      for(const part of receivers)part._resyncLightSources?.();
     };
     pendingCases.forEach(lightCase);
+    for(const [z,tint] of [[59.9,'#ffcecf'],[64.1,'#b6e6ff']]){
+     const lamp=new B.PointLight('ncz-cabinets-'+z,v(-6.6,3.88,z),scene);
+     lamp.includedOnlyMeshes=arcadeReceivers;lamp.diffuse=B.Color3.FromHexString(tint);
+     lamp.range=5.8;lamp.intensity=26;lamp.renderPriority=1;lamp.parent=districtRoot;lights.push(lamp);
+    }
+    for(const mesh of arcadeReceivers)mesh._resyncLightSources?.();
+
     // Pink shades have a warm white underside. Their existing colored pools
     // stay on the floor. The two caged bulbs pick up the bottle shoulders.
     if(lounge.length)for(const [x,z,color,power,range] of [
@@ -2134,7 +2175,7 @@
   const hallModels={'district:hall_wall_2m_a':{src:'assets/models/district-interior/district_hall_wall_2m_a.glb',scale:1},'district:hall_wall_2m_b':{src:'assets/models/district-interior/district_hall_wall_2m_b.glb',scale:1},'district:hall_wall_2m_c':{src:'assets/models/district-interior/district_hall_wall_2m_c.glb',scale:1},'district:hall_wall_2m_d':{src:'assets/models/district-interior/district_hall_wall_2m_d.glb',scale:1},'district:hall_wall_1m':{src:'assets/models/district-interior/district_hall_wall_1m.glb',scale:1},'district:hall_pilaster_05m':{src:'assets/models/district-interior/district_hall_pilaster_05m.glb',scale:1},'district:hall_ceiling_4m':{src:'assets/models/district-interior/district_hall_ceiling_4m.glb',scale:1}};
   const podModels={'district:aisle':{src:'assets/models/district/aisle.glb',scale:1},'district:pod_facade_3m':{src:'assets/models/district-interior/district_pod_facade_3m.glb',scale:1}};
   const shopModels={'district:booth':{src:'assets/models/district/booth.glb',scale:1},'district:oxygen':{src:'assets/models/district/oxygen.glb',scale:1},'district:dispenser':{src:'assets/models/district/dispenser.glb',scale:1},'district:service-terminal':{src:'assets/models/district/service-terminal.glb',scale:1},'district:scanner_kiosk_1m':{src:'assets/models/district-interior/district_scanner_kiosk_1m.glb',scale:1},'district:shop_counter_8m':{src:'assets/models/district-interior/district_shop_counter_8m.glb',scale:1},'district:shop_bookshelf_3m':{src:'assets/models/district-interior/district_shop_bookshelf_3m.glb',scale:1},'district:shop_gearwall_3m':{src:'assets/models/district-interior/district_shop_gearwall_3m.glb',scale:1},'district:tube_light_2m':{src:'assets/models/district-interior/district_tube_light_2m.glb',scale:1}};
-  const arcadeModels={'district:arcade_cabinet_1m':{src:'assets/models/district-interior/district_arcade_cabinet_1m.glb',scale:1},'district:arcade_stool_1m':{src:'assets/models/district-interior/district_arcade_stool_1m.glb',scale:1},'district:arcade_change_1m':{src:'assets/models/district-interior/district_arcade_change_1m.glb',scale:1}};
+  const arcadeModels={'district:cabinet':{src:'assets/models/district/cabinet.glb',scale:1},'district:arcade_cabinet_1m':{src:'assets/models/district-interior/district_arcade_cabinet_1m.glb',scale:1},'district:arcade_stool_1m':{src:'assets/models/district-interior/district_arcade_stool_1m.glb',scale:1},'district:arcade_change_1m':{src:'assets/models/district-interior/district_arcade_change_1m.glb',scale:1}};
   const vrModels={'district:vr_rack_1m':{src:'assets/models/district-interior/district_vr_rack_1m.glb',scale:1}};
   const hallModels2={'district:shop_gun_rifle':{src:'assets/models/district-interior/district_shop_gun_rifle.glb',scale:1},'district:shop_gun_smg':{src:'assets/models/district-interior/district_shop_gun_smg.glb',scale:1},'district:shop_gun_shotgun':{src:'assets/models/district-interior/district_shop_gun_shotgun.glb',scale:1},'district:shop_gun_pistol':{src:'assets/models/district-interior/district_shop_gun_pistol.glb',scale:1},'district:hall_wall_2m_ka':{src:'assets/models/district-interior/district_hall_wall_2m_ka.glb',scale:1},'district:hall_wall_2m_kb':{src:'assets/models/district-interior/district_hall_wall_2m_kb.glb',scale:1},'district:hall_wall_2m_kc':{src:'assets/models/district-interior/district_hall_wall_2m_kc.glb',scale:1},'district:hall_wall_2m_kd':{src:'assets/models/district-interior/district_hall_wall_2m_kd.glb',scale:1},'district:hall_wall_1m_k':{src:'assets/models/district-interior/district_hall_wall_1m_k.glb',scale:1},'district:hall_pilaster_05m_k':{src:'assets/models/district-interior/district_hall_pilaster_05m_k.glb',scale:1},'district:hall_wall_4m_a':{src:'assets/models/district-interior/district_hall_wall_4m_a.glb',scale:1},'district:hall_services_4m':{src:'assets/models/district-interior/district_hall_services_4m.glb',scale:1},'district:hall_header_4m':{src:'assets/models/district-interior/district_hall_header_4m.glb',scale:1},'district:hall_header_5m':{src:'assets/models/district-interior/district_hall_header_5m.glb',scale:1},'district:hall_header_6m':{src:'assets/models/district-interior/district_hall_header_6m.glb',scale:1},'district:prop_crates_1m':{src:'assets/models/district-interior/district_prop_crates_1m.glb',scale:1},'district:prop_bench_2m':{src:'assets/models/district-interior/district_prop_bench_2m.glb',scale:1}};
   const models={...entryModels,...hallModels,...hallModels2,...podModels,...shopModels,...arcadeModels,...vrModels,'crowd:npc-security':{src:'assets/models/crowd/npc-security.glb',background:true},'crowd:npc-club-f':{src:'assets/models/crowd/npc-club-f.glb',background:true},   /* the VR booth players Cade and Lumi (district-people.js figure; before 18 Nov 2026 vr-player-a/b) */'district:couch':{src:'assets/models/district/couch.glb',scale:.5},'district:bin':{src:'assets/models/district/bin.glb',scale:.6},'district:chair':{src:'assets/models/district/chair.glb',scale:1},
