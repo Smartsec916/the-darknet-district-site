@@ -4,7 +4,7 @@ Owner direction approved 12 Dec 2026. Follow [permanent art direction](../VOID_R
 
 ## Resume point
 
-**Resume with the Far South approach to Milked and the M002 walk to NULL.** Check the release record below first. Use the real vestibule into Milked and check front and rear lane visibility from the street. Compare with the crossed-eye brick at (126.90, 1.68, −60.00), yaw 0 and pitch .035, on each preset. Never enter an unloaded interior by placing a camera in its exterior shell. Return to Old Town for M002, street fixtures, wet curb, bins and door contact, then NULL, Juno Vex, Halden Reyes, the photo, call and return to Admin. Check the optional roster, side quests and Chance Encounters. Continue through The Function, the Tea Room, taxi and station travel. Keep M011, VR experiences, the terrace and optional routes on the roadmap. Preserve character identities, accounts, saves and voice work. Check for concurrent PRs before any release.
+**Resume at Milked’s rear exit, then walk M002 to NULL.** In the district-fidelity checkout, check the release record here and compare the Far South tab of work/first/visual-tour.html (127 pairs in 12 groups). From the street, cross Milked’s front vestibule, go through reception and exit through the rear lobby. First correct the untextured gray interval while the pavement streams. Keep the visible floor and non-blocking startup. Then make the existing caged green lamp and maintenance fixtures light the door surround, wall bases and bins with short falloff. Inspect the lamp on the front approach too. Compare both directions and match the crossed-eye alley on the same quality preset. Keep the interior, actors, collision, global brightness, spaceflight and lab F8 untouched. Continue in Old Town with street fittings, wet curb, bins, M002, NULL, Juno Vex, Halden Reyes, photo, call and return to Admin. Include optional encounters, The Function, Tea Room, travel, M011, VR experiences and terrace. Review concurrent work before any release.
 
 [PR #820](https://github.com/Smartsec916/the-darknet-district-site/pull/820) · Deployed · 44e3f2ed75bb54897bab72b004b69ec233cd6d09 · Pages 2406 · **Alpha 1.618**. Tests run 2618 and Pages passed. Verified public HUD, five scripts and two GLBs against the merge. In isolated public guest Chrome, saved locally, checked seven non-emitting materials, Reading 3.6, Rest 2.4, vending, upper berth, wardrobe cancel and both stair directions. A second run injected one HTTP 503 per script for menu and creator, then a one-frame renderer fault within the browser only. Both retries succeeded. Retry Preview retained the walker and saved into pod-waking with a valid WebGL context. A single simulated menu.js 503 reproduced a missing New Game and downstream failures. Classic startup dependencies now get one ordered retry. Title readiness precedes the started signal and optional cache warming runs separately. A failed creator frame now pauses the preview with Retry and Cancel while retaining the room, walker and selected look. The original public frame stack is unknown. Test with RECOVERY=1 in tests/fitting-bay-browser.cjs. See work/first/restore-recovery.png and boot-live / boot-drop logs. Local Node tests 2,596 passed, three skipped.
 
@@ -29,8 +29,9 @@ Owner direction approved 12 Dec 2026. Follow [permanent art direction](../VOID_R
 | Old Town masonry | First exit to the street and painted brick. See 13 Dec alley ledger. | Deployed |
 | NeoChinatown alleys | Original paint in three quarters. See 13 Dec side street ledger. | Deployed |
 | District ground visibility | Arcade through return. See 13 Dec ground lighting ledger. | Deployed |
-| NeoChinatown surfaces | Pavement and crossings. See 13 Dec street light ledger. | Merged |
-| Corporate dark areas | Plazas and service lanes. See 13 Dec Corporate ledger. | Testing |
+| NeoChinatown surfaces | Pavement and crossings. See 13 Dec street light ledger. | Deployed |
+| Milked rear lane | Door, bins and both approaches. See the Far South audit. | Further refinement needed |
+| Corporate dark areas | Plazas and service lanes. See 13 Dec Corporate ledger. | Deployed |
 | Old Town street fittings | Check the approved kit, LOD, instancing, pavement, entrance, traffic, schedules and navigation. | Audited |
 | M002–004 | NULL, Juno and camera objectives, The Function and optional Old Town walk, Milked front and staff route, Eva and Fish, Tea Room and associates. Include market, vendors, services, clubs, apartments and local encounter seeds. | Not reviewed |
 | M005–009 | Avenue, Reyes 105 and Veyra office floors, lift and return, underground arena and tail, Blackrock entrance, contractor network and facility. Review interiors and terminals at objective distance. | Not reviewed |
@@ -60,6 +61,7 @@ Keep previous scores by cycle and scene. Rescore on matched cameras after meanin
 | Other alleys, new paint | 4 | 6 | 7 | 6 | 3 | 6 | — | 5 | 7 | 5 | P1 Navigation at the ends of light pools |
 | Arcade, scanner and first exit lighting | 5 | 6 | 7 | 7 | 4 | 7 | 6 | 6 | 7 | 6 | P1 Wet kerb, contact and continuation to NULL |
 | Street routes and crossing | 4 | 6 | 6 | 6 | 3 | 6 | — | 5 | 6 | 5 | P1 Verify wet curb contact, lit faces, exterior delivery entrance |
+| Milked rear lane | 4 | 4 | 4 | 3 | 2 | 4 | — | 4 | 4 | 4 | P1 Streaming floor and caged lamp |
 | Corporate streets | 4 | 4 | 3 | 6 | 3 | 5 | — | 4 | 5 | 4 | P2 Vary concrete, improve contact shadows and inspect the taxi stop |
 
 ### Rendering and production work
@@ -775,7 +777,7 @@ At the westward taxi view the first 1080p pass dropped from 95.6 / 76.1 FPS to 8
 
 ### NeoChinatown pavement · 13 Dec 2026
 
-**NeoChinatown pavement · Merged.** [PR #831](https://github.com/Smartsec916/the-darknet-district-site/pull/831) · 2c54c6a27f1f4c3081b76aefd67e61a5243399a0. Tests 2642 and preview build 2430 passed. Production build 2431 succeeded but its Pages deployment failed, including two retries. Public HUD remained Alpha 1.641. Verify this change together with the next release.
+**NeoChinatown pavement · Deployed.** [PR #831](https://github.com/Smartsec916/the-darknet-district-site/pull/831) · 2c54c6a27f1f4c3081b76aefd67e61a5243399a0. Build 2431 passed but deployment failed three times. Published and verified with #832. The public build has the expected 256 × 320 light map on five checked materials. The floor ray hit the Old Town connector.
 
 - The old face indices in ncz-backalleys.js produced a negative Y in Babylon even though the supplied normals pointed up. Players saw the subfloor through the entire wet paving run. Keep the corrected winding and test both faces of every rectangle against the vertex normals. Retain all cuts at stairwells. The ground is still at 6 mm. Placement, climb logic, loading bays, traffic and collision stay unchanged. See work/first/winding.png for the diagnostic control with the light map already active, and floor-compare.png for the subsequent albedo correction.
 - Each of Old Town, Avenue and Far South now has a small linear light map generated from its fixtures at load time. Existing lamps, signs, signals, awnings and Milked frontage contribute with distance falloff. Two added wall lights cover the north returns. The map is 256 × 320 RGBA8, 320 KiB per active quarter, zero downloaded bytes and no new per-frame light lists. Shared across receiving materials. It approximates diffuse light near street level and does not calculate full occlusion, vehicle reflections or moving shadows. Preserve direct lighting in the primary alley. Do not reuse the old emissive response on the shopfronts, road markings, alley bins, concrete or shutters. No changes to spaceflight or VR grades.
@@ -836,7 +838,7 @@ The 1,800-frame north Avenue runs had isolated long frames. At 2,400 frames, 108
 
 ### Corporate District lighting · 13 Dec 2026
 
-**Corporate District lighting · Testing.** codex/corporate-streetlights follows #831. Check both changes against the next live build. Re-run work/live-city.cjs with public writes blocked and check the two scans, north connector, painted brick, Function Gate in both directions and lighting disposal.
+**Corporate District lighting · Deployed.** [PR #832](https://github.com/Smartsec916/the-darknet-district-site/pull/832) · 05560b5aa52a26ff9567751ba58522382896b78f · Pages 2434 and tests 2646 passed. Verified **Alpha 1.646** against the public HUD and hashes. Blocked server writes and verified M001, M002 acceptance, the two scans, both paint atlases, the north connector floor and the Corporate gate in both directions with movement and lighting disposal. Local logs in work/first/release832.log and city-live.log.
 
 - Four approaches fell below the approved alley. The ground passed downward ray tests and had positive Y normals. The raw Babylon output was already dark. With the usual 0.3 sharpening color multiplier disabled in a local experiment, the reference rose from 6/26 to 22/83 median/p90 while the rear lane only reached 9/10. Leave global exposure, sharpening, VR, spaceflight and the approved alley alone.
 - Added wall-mounted service fixtures between the conduits. Batched casings and lenses feed one 512 × 512 procedural diffuse multiplier shared by eleven non-emissive street materials. The hardware and light positions come from the same coordinates. Additional plaza spill follows existing lamps and entrances. Vertex colors reduce spill above the podium. Preserve lit windows, deep recesses and the separate Low calibration. No new transfer, animation, per-frame light search or collision objects. The projected light is static and does not cast moving shadows.
@@ -869,6 +871,14 @@ Ready / pod / longest gap (ms) 1080p 5788 / 615 / 438 → 6487 / 539 / 447.
 | --- | --- | --- | --- | --- | --- | --- |
 | 1080p | view square | 165.0 / 121.5 → 165.0 / 122.1 | 6.06 / 9.0 → 6.06 / 8.7 | 236 / 208920 → 236 / 212592 | 1300 → 1262 | 2625 / 15 → 2625 / 15 |
 | 1080p | view offices | 164.8 / 111.1 → 164.9 / 122.4 | 6.07 / 25.8 → 6.06 / 10.7 | 270 / 192972 → 271 / 197705 | 1315 → 1309 | 2625 / 16 → 2625 / 17 |
+
+### Far South street and Milked approach · 13 Dec 2026
+
+**Audited on Alpha 1.641 and 1.646.** No new Milked interior work. Compared eleven matching public cameras via both real vestibules, with writes blocked. Eva appeared at the desk in the public game. The local unsealed checkout lacks her pack. Keep the licensed model private. The corridor and reception read clearly. Review the office, residents and side content during their gameplay visits. The rear street still needs a localized light pass.
+
+- See work/first/south-guest.log, south-live.log, south-settled.log and south.md. The earlier public build served the old invisible pavement. The new build returned the pavement, with a flat gray interval on the first cold exit. Rerunning until all textures were ready and checking 12 seconds later confirmed the final darker surface. Inspect the load order and fallback of concrete-old-color.jpg and its normal map. The final scene reported no pending items. Avoid waiting on every unrelated stream to open the doors.
+- Medium public rear lamp at (94.75,−193), yaw 0 and pitch −.12, measured 0/7 → 8/11 median/p90. Looking west at (90.5,−191.8) measured 1/5 → 3/11, east at (75,−191.8) 0/5 → 5/12. The crossed-eye reference is 6/26. The doorway and wall edges need light even with the floor visible. Look at milked-build.js exterior fixtures and the Far South receivers in neochinatown.js, without changing staff access, dialogue or lighting indoors.
+- Rerun the north connector and street return too. On the Alpha 1.646 guest path, /void-runner/assets/models/ncz/nightclub.vrpak and /character-grain returned 404. The built NULL loaded. These are separate from the lighting work. Verify the generated cloth request and private manifest independently. Desktop RTX 4050 only. No independent player or headset validation.
 
 ## Per-stop procedure
 
