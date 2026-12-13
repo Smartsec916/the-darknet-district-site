@@ -3,7 +3,7 @@
    area is disposed when the player leaves (the cab room or NeoChinatown replaces it), so only one real place is ever loaded.
    Art direction (docs/VOID_RUNNER_ART_DIRECTION.md): dark, wet, layered. Teal glass towers with setbacks, concrete podiums, belt courses and pilasters, rooftop plant,
    conduits and vents in the alleys, wet asphalt, accent neon (a few vertical signs and billboards, not outlines), practical lamps with spill pools, rain and haze.
-   No real lights are added (the scene already has more than a shader takes): emissive accents, additive spill pools and the scene's ambient light do the lighting. */
+   No real lights are added (the scene already has more than a shader takes): the road and podium share one map of local fixture spill. */
 (function(root){
  'use strict';
  const C=root.VoidCorporate;if(!C)return;
@@ -12,7 +12,7 @@
   const low=quality==='low',hi=quality==='high'||quality==='ultra',own=[],node=new B.TransformNode('corporate',scene);node.parent=parent;let disposed=false;
   // ---- scene mood: a dark teal-black night, haze that swallows the far towers, little ambient light. Everything is put back on dispose. ----
   const ip=scene.imageProcessingConfiguration,prev={clear:scene.clearColor.clone(),fogMode:scene.fogMode,fogDensity:scene.fogDensity,fogColor:scene.fogColor.clone(),exposure:ip.exposure,contrast:ip.contrast,env:scene.environmentIntensity};
-  scene.clearColor=new B.Color4(.01,.03,.035,1);scene.fogMode=B.Scene.FOGMODE_EXP2;scene.fogDensity=low?.0065:.0052;scene.fogColor=new B.Color3(.035,.085,.095);ip.exposure=1.45;ip.contrast=1.2;scene.environmentIntensity=Math.min(prev.env??1,.28);
+  scene.clearColor=new B.Color4(.01,.03,.035,1);scene.fogMode=B.Scene.FOGMODE_EXP2;scene.fogDensity=low?.0065:.0052;scene.fogColor=new B.Color3(.035,.085,.095);ip.exposure=1.45;ip.contrast=1.06;scene.environmentIntensity=Math.min(prev.env??1,.28);
   const sun=scene.getLightByName('sun'),ambient=scene.getLightByName('ambient'),lightPrev={sun:sun?.intensity,amb:ambient?.intensity,dif:ambient?.diffuse?.clone(),gnd:ambient?.groundColor?.clone()};
   if(sun)sun.intensity=.03;if(ambient){ambient.intensity=1.7;ambient.diffuse=new B.Color3(.4,.58,.66);if(ambient.groundColor)ambient.groundColor=new B.Color3(.1,.12,.15);}
   let seed=90211;const rand=()=>((seed=seed*16807%2147483647)-1)/2147483646;
@@ -46,7 +46,7 @@
    for(let i=0;i<900;i++){g.fillStyle='rgba('+(28+rand()*24|0)+','+(34+rand()*24|0)+','+(38+rand()*24|0)+','+(.1+rand()*.2)+')';g.fillRect(rand()*w,rand()*h,2,2);}});
   pavingTex.wrapU=pavingTex.wrapV=B.Texture.WRAP_ADDRESSMODE;pavingTex.uScale=192/8;pavingTex.vScale=14/8;   // both plazas are 192 x 14 m: one texture, tiled in metres
   const paving=new B.StandardMaterial('corp-paving',scene);paving.diffuseTexture=pavingTex;paving.specularColor=new B.Color3(.4,.5,.55);paving.specularPower=70;own.push(paving);
-  const trim=M('trim','#262a2f','#0b0d10',.25),metal=M('metal','#1d2024','#07080a',.35),rust=M('rust','#2b211b','#0c0806',.15),roofM=M('roof','#101316','#06080a',.1),dark=M('dark','#0a0b0d',null,.1),
+  const trim=M('trim','#262a2f','#0b0d10',.25),metal=M('metal','#1d2024',null,.35),rust=M('rust','#2b211b',null,.15),roofM=M('roof','#101316','#06080a',.1),dark=M('dark','#0a0b0d',null,.1),
    concreteLight=M('concrete-light','#33383c','#101214',.1),amberL=G('amber','#ffb347',.8),warmL=G('warm','#ffc880',.9),coolL=G('cool','#bfe9ff',.9),tealL=G('teal','#38e8ff',.8),magL=G('mag','#ff3fb4',.7),redL=G('red','#ff2a2a',.9),orange=G('orange','#ff8a1f',.9);
   // ---- batched static geometry (per material) and merged props ----
   const batches=new Map(),meshGroups=new Map();
@@ -103,7 +103,7 @@
   const rollTex=canvas(128,128,(g,w,h)=>{g.fillStyle='#2a2d31';g.fillRect(0,0,w,h);g.fillStyle='#15171a';for(let y=0;y<h;y+=8)g.fillRect(0,y,w,3);}),rollM=new B.StandardMaterial('corp-roll',scene);rollM.diffuseTexture=rollTex;rollM.specularColor=new B.Color3(.2,.2,.25);own.push(rollM);
   for(const d of C.DOORS.filter(d=>d.kind==='bay')){const cx=d.pos[0];const sj=put(B.MeshBuilder.CreatePlane('corp-roll',{width:8,height:4.2},scene),rollM,cx,2.1,-87.78,true);sj.rotation.y=Math.PI;box(8.6,.4,.3,cx,4.4,-88.3,metal);for(let k=0;k<8;k++)box(.9,.12,.06,cx-3.5+k,.2,-88.05,k%2?dark:amberL);box(.4,.5,.4,cx-4.6,.25,-88.6,dark);box(.4,.5,.4,cx+4.6,.25,-88.6,dark);}
   const bd=C.DOORS.find(d=>d.id==='back-door');box(2.4,2.8,.25,-40,1.4,-87.85,M('bdoor','#1e2226','#08090a',.3));box(.14,.2,.06,-38.6,1.3,-88.05,redL);box(2.6,.15,.2,-40,2.95,-88.1,trim);sign(1.6,.4,-40,3.4,-88.2,TOS,256,64,(g,w,h)=>{g.fillStyle='#050607';g.fillRect(0,0,w,h);g.fillStyle='#8a8f90';g.font='bold 26px Consolas,monospace';g.textAlign='center';g.textBaseline='middle';g.fillText('MAINTENANCE',w/2,h/2);});
-  box(.4,.3,.3,-33,3.4,-88.4,warmL);pool('#ffb347',-33,-92,12,8,.55);   // the one lit spot on the back wall, so the dark doorway reads
+  box(.4,.3,.3,-33,3.4,-88.4,warmL);pool('#ffb347',-33,-92,12,8,.55);   // warm pool next to the maintenance door
   // checkpoint: booth, striped arm, barrier posts, floodlights, signs
   box(3.4,3,4,-6.3,1.5,44.5,M('booth','#1a1d21','#08090b',.3));box(.1,1.2,2.4,-4.55,1.9,44.5,M('boothglass','#0a2a31','#10424c',.6,.55));box(3.5,.2,4.2,-6.3,3.1,44.5,metal);box(.8,.5,.06,-6.3,2,46.55,tealL);
   const armM=M('arm','#a02828','#2a0a0a',.2);box(9.1,.2,.2,0,1.1,44,armM);for(let k=0;k<6;k++)box(.6,.21,.21,-4.2+k*1.4,1.1,44,markM);box(.5,1.1,.5,-4.6,.55,44,metal);
@@ -112,7 +112,7 @@
   sign(5,.8,0,4.9,43.8,TOS,512,80,(g,w,h)=>{g.fillStyle='#08090b';g.fillRect(0,0,w,h);g.fillStyle='#ffb347';g.font='bold 34px Consolas,monospace';g.textAlign='center';g.textBaseline='middle';g.fillText('SECURITY CHECKPOINT',w/2,h/2);}).position.y=5.2;
   box(.12,5.2,.12,-4.3,2.6,44,metal);box(.12,5.2,.12,4.3,2.6,44,metal);
   // ---- street furniture and cover (the same boxes the collision uses) ----
-  const planterM=M('planter','#23272b','#0a0c0d',.15),leafM=M('leaf','#0d2a22','#04100c',.05),dumpM=M('dump','#1c3a2c','#08130e',.2),crateM=M('crate','#2e261c','#0e0b07',.1),benchM=M('bench','#262a2e','#0a0c0e',.3);
+  const planterM=M('planter','#23272b',null,.15),leafM=M('leaf','#0d2a22','#04100c',.05),dumpM=M('dump','#1c3a2c',null,.2),crateM=M('crate','#2e261c',null,.1),benchM=M('bench','#262a2e',null,.3);
   for(const [id,r,h] of C.PROPS){const cx=(r[0]+r[1])/2,cz=(r[2]+r[3])/2,w=r[1]-r[0],d=r[3]-r[2];
    if(/planter/.test(id)){rbox(r,0,h,planterM);for(let k=0;k<5;k++){const s=put(B.MeshBuilder.CreateSphere('corp-shrub',{diameter:1.1,segments:5},scene),leafM,r[0]+.7+k*(w-1.4)/4,h+.35,cz);s.scaling.set(1,.8,1);}}
    else if(/dumpster/.test(id)){rbox(r,0,h,dumpM);rbox([r[0]-.05,r[1]+.05,r[2]-.05,r[3]+.05],h,h+.1,metal);box(w*.5,.05,d+.02,cx,h*.6,cz,dark);}
@@ -122,10 +122,10 @@
    else if(/bollard/.test(id)){rbox(r,0,h,metal);rbox([r[0]-.02,r[1]+.02,r[2]-.02,r[3]+.02],h-.15,h,amberL);}
    else if(/booth|gate-arm/.test(id)){/* built with the checkpoint */}
    else rbox(r,0,h,metal);}
-  // lamp posts with a lit head and a pool of light on the wet ground (lit zones: plazas, checkpoint, HQ front; the alleys have none)
+  // lamp posts with a lit head and a pool of light on the wet ground in front of the towers
   const lampXs=[-84,-66,-42,-20,2,26,44,62,80];for(const x of lampXs)for(const z of [18.5,-18.5]){cyl(.14,5.6,x,2.8,z,metal);box(.9,.18,.4,x,5.7,z+(z>0?.3:-.3),x%2?warmL:coolL);pool(x%2?'#ffb347':'#bfe9ff',x,z,9,9,.45);}
   // ---- alleys: conduits, pipes, vents, cables, steam, puddles ----
-  const pipeM=M('pipe','#2c3034','#0c0e10',.4),ventM=M('vent','#1a1d20','#07080a',.3);
+  const pipeM=M('pipe','#2c3034',null,.4),ventM=M('vent','#1a1d20',null,.3);
   for(const a of C.STREETS.filter(s=>s.kind==='alley'&&s.id!=='back-alley')){const [x0,x1,z0,z1]=a.rect;for(let z=z0+3;z<z1-3;z+=7){cyl(.16,6+rand()*3,x0+.15,3.2,z,pipeM,false,8);cyl(.1,5,x1-.15,3,z+2,pipeM,false,8);box(.35,.5,1.3,x0+.3,2+rand()*3,z+3,ventM);if(!low)box(.5,.4,.5,x1-.3,4.5,z-2,M('ac','#222629','#08090a',.2));}}
   for(let x=-90;x<90;x+=10){cyl(.18,10,x+rand()*3,5,-88.4,pipeM,false,8).rotation.z=Math.PI/2;box(.6,.7,.5,x+4,3.3,-88.45,ventM);if(!low)box(.5,.5,.5,x+7,5.2,-88.45,M('ac','#222629','#08090a',.2));}
   const cableM=M('cable','#050607',null,.05);function cable(a,b,sag){const pts=[];for(let i=0;i<=10;i++){const t=i/10;pts.push(new B.Vector3(a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t-Math.sin(Math.PI*t)*sag,a[2]+(b[2]-a[2])*t));}const m=B.MeshBuilder.CreateTube('corp-cable',{path:pts,radius:.04,tessellation:4},scene);m.material=cableM;m.parent=node;m.isPickable=false;}
@@ -161,9 +161,73 @@
    const bm=new B.StandardMaterial('corp-horizon',scene);bm.diffuseColor=B.Color3.Black();bm.emissiveTexture=glow;bm.opacityTexture=glow;bm.disableLighting=true;bm.backFaceCulling=false;bm.fogEnabled=false;own.push(bm);const cyl2=B.MeshBuilder.CreateCylinder('corp-horizon',{diameter:700,height:300,tessellation:32,sideOrientation:B.Mesh.BACKSIDE},scene);cyl2.material=bm;cyl2.parent=node;cyl2.position.y=100;cyl2.isPickable=false;cyl2.infiniteDistance=true;}
   // perimeter embankment wall (the area is a walled pocket; this is the visible edge)
   for(const r of C.PERIMETER){rbox(r,0,14,concrete);rbox([r[0],r[1],r[2],r[3]],14,14.4,trim);}
+  // Maintenance bulkheads use the existing metal and lens batches. Stay on solid
+  // podium faces, outside the cut-throughs. Leave floor and collision data alone.
+  const bays=[];
+  function bulkhead(x,z,nx,nz,warm){
+   const X=x+.34*nx,Z=z+.34*nz;
+   box(.69,.12,.69,X,3.98,Z,metal);
+   box(.53,.087,.53,X,3.88,Z,warm?warmL:coolL);
+   box(nx ? .48 : .13,.28,nx ? .13 : .48,x+.22*nx,4.16,z+.22*nz,metal);
+   bays.push([X+nx,Z+nz,warm]);
+  }
+  // Side streets between the two rows of towers. Offset fixtures from the
+  // seven-metre conduit runs, alternating walls each time.
+  for(const {rect:[x0,x1,z0,z1]} of C.STREETS){
+   if(z0!==-88&&z0!==26)continue;
+   for(let j=0,z=z0+7.25;z<z1-1;z+=14,j++){
+    const left=j%2===0;
+    bulkhead(left?x0:x1,z,left?1:-1,0,(j+(x0>0?1:0))%3===0);
+   }
+  }
+  for(const s of [-1,1])for(const b of C.BLOCKS){
+   const [x0,x1,z0,z1]=b.rect;
+   if(s<0?z0!==-88:z1!==88)continue;
+   for(let x=x0+5;x<x1-1;x+=13){
+    if(s<0&&(Math.abs(x+33)<6||Math.abs(x+40)<2))continue;
+    bulkhead(x,88*s,0,s,(x+5)%3===0);
+   }
+  }
+
   // ---- flush the batches into meshes and merge the prop groups ----
   for(const [m,b] of batches){const mesh=new B.Mesh('corp-batch',scene),vd=new B.VertexData();vd.positions=b.p;vd.normals=b.n;vd.uvs=b.u;vd.indices=b.i;vd.applyToMesh(mesh);mesh.material=m;mesh.parent=node;mesh.isPickable=false;}
   for(const [mat,list] of meshGroups){if(list.length>1){const merged=B.Mesh.MergeMeshes(list,true,true,undefined,false,false);if(merged){merged.parent=node;merged.material=mat;merged.isPickable=false;}}}
+
+  // One projected diffuse multiplier, computed only when the scene loads.
+  // Ambient UVs multiply the lit base color. The walls stay black without light.
+  // Fade the spill towards the top of each podium. Leave the tower glass alone.
+  const spill=canvas(512,512,(g,w,h)=>{
+   g.fillStyle='#343133';g.fillRect(0,0,w,h);
+   g.translate(w/2,h/2);g.scale(w/200,-h/200);
+   g.globalCompositeOperation='lighter';
+   function beam(x,z,rx,rz,warm,k){
+    g.save();g.translate(x,z);g.scale(rx,rz);
+    const r=g.createRadialGradient(0,0,0,0,0,1);
+    const c=warm?'255,155,79':'169,207,220';
+    for(const [d,v] of [[0,1],[.26,.68],[.56,.26],[.82,.05],[1,0]])r.addColorStop(d,'rgba('+c+','+(v*k)+')');
+    g.fillStyle=r;g.fillRect(-1,-1,2,2);g.restore();
+   }
+   for(const [x,z,warm] of bays)beam(x,z,9.1,9.1,warm,.66);
+   for(const x of lampXs)for(const s of [-1,1])beam(x,18.5*s,15,21,false,.78);
+   for(const [x,z] of [[30,23],[-77,24],[-33,-91],[0,44]])beam(x,z,10,9,true,.84);
+  });
+  // Low skips the sharpening pass that attenuates the other presets.
+  spill.name='corp-fixture-spill';spill.coordinatesIndex=1;spill.level=low?5.4:10.6;
+  const localPos=new B.Vector3(),worldPos=new B.Vector3();
+  const receivers=new Set([concrete,paving,asphalt,pipeM,ventM,metal,rust,crateM,benchM,dumpM,planterM]);
+  for(const m of node.getChildMeshes()){
+   if(!receivers.has(m.material))continue;
+   const p=m.getVerticesData('position'),uv=new Float32Array(p.length/3*2),world=m.computeWorldMatrix(true);
+   const fade=m.material===concrete?new Float32Array(p.length/3*4):null;
+   for(let i=0,j=0;i<p.length;i+=3){
+    localPos.set(p[i],p[i+1],p[i+2]);
+    B.Vector3.TransformCoordinatesToRef(localPos,world,worldPos);
+    if(fade){const c=4*i/3;fade[c]=fade[c+1]=fade[c+2]=worldPos.y>4 ? .4 : 1;fade[c+3]=1;}
+    uv[j++]=.5+worldPos.x/200;uv[j++]=.5+worldPos.z/200;
+   }
+   if(fade)m.setVerticesData('color',fade);
+   m.setVerticesData('uv2',uv);m.material.ambientTexture=spill;
+  }
 
   // ---- security: the same data the rules use ----
   const n=Sec.counts(quality),guards=C.GUARDS.slice(0,n.robots),cameras=C.CAMERAS.slice(0,n.cameras),drones=C.DRONES.slice(0,n.drones);
