@@ -69,6 +69,7 @@ const server=http.createServer((req,res)=>{
  if(fallback)await page.route('**/aisle.glb*',r=>r.abort());
  if(process.env.BLOCK_DISPENSER==='1')await page.route('**/dispenser.glb*',r=>r.abort());
  if(process.env.BLOCK_OUTER==='1')await page.route('**/vending-neon.vrpak*',r=>r.abort());
+ if(process.env.BLOCK_PASSAGE==='1')await page.route(/\/(reader|leaf)\.glb/,r=>r.abort());
  if(process.env.BLOCK_STUDIO==='1')await page.route(/\/(cradle|concourse)\.glb/,r=>r.abort());
  if(process.env.BLOCK_CABINET==='1')await page.route('**/cabinet.glb*',r=>r.abort());
  if(process.env.BLOCK_LOUNGE==='1')await page.route(/\/(?:oxygen|booth)\.glb(?:\?.*)?$/,r=>r.abort());
@@ -397,6 +398,46 @@ const server=http.createServer((req,res)=>{
     const selected=await page.evaluate(()=>VoidExplorer.select(walker,walkingLocation,i=>!i.when||VoidStory.matches(state,i.when))?.id);
     assert.equal(selected,id);
    }
+   await at('hall-return',0,74.3,0);
+  }
+  if(process.env.PASSAGE==='1'){
+   const blocked=process.env.BLOCK_PASSAGE==='1';
+   const verify=async area=>{
+    const snapshot=await page.evaluate(()=>{
+     const s=VoidBabylon.scene,all=s.meshes.filter(m=>m.isEnabled()&&m.getTotalVertices());
+     const count=p=>all.filter(m=>m.name.startsWith(p)).length;
+     const metal=s.materials.filter(m=>m.name.startsWith('ncz-entry-kit_'));
+     const faces=s.materials.filter(m=>m.name.startsWith('ncz-door-face-'));
+     const lights=s.lights.filter(l=>l.name.startsWith('ncz-portal-'));
+     return [walkingLocation.area,count('entry:leaf-'),count('entry:reader-'),count('entry-reader-glass'),
+      metal.length>0&&metal.every(m=>!m.emissiveTexture&&m.emissiveColor.asArray().every(c=>!c)),
+      faces.length===2&&faces.every(m=>m.albedoTexture&&m.emissiveTexture?.name===m.name+'-lamps'),
+      lights.length,lights.every(l=>l.includedOnlyMeshes.length>0&&!l.includedOnlyMeshes.some(m=>m.isDisposed())),
+      VoidDistrict.history.slice(-4)];
+    });
+    console.log('passage',snapshot);
+    assert.deepEqual(snapshot.slice(0,8),[area,blocked?0:8,blocked?0:1,blocked?0:1,true,true,3,true]);
+    return snapshot.at(-1);
+   };
+   const cross=async(area,yaw)=>{
+    await page.evaluate(y=>Object.assign(walker,{yaw:y,pitch:0}),yaw);
+    await page.keyboard.down('w');
+    try{await page.waitForFunction(()=>VoidDistrict.busy,null,{timeout:15000});}
+    finally{await page.keyboard.up('w');}
+    await page.waitForFunction(()=>!document.getElementById('district-transition').hidden,null,{timeout:8000});
+    await page.screenshot({path:path.join(out,label+'-scan-'+area+'.png')});
+    await page.waitForFunction(()=>!VoidDistrict.busy&&mode==='walking',null,{timeout:150000});
+    assert.deepEqual(await verify(area),['DESTINATION_LOADING','DESTINATION_READY','EXIT_DOOR_OPEN','COMPLETE']);
+   };
+   await at('exit-approach',0,29.6,0,.08);await verify('interior');
+   await at('exit-reader',1.02,24.57,-1.52,.32);
+   await at('exit-chamber',0,24.93,0,.08);
+   await cross('street',0);
+   await at('street-out',0,18.1,0,.04);
+   await at('street-return',-.24,15.9,Math.PI,.05);
+   await at('street-scanner',-.3,21.13,Math.PI,.06);
+   await cross('interior',Math.PI);
+   await at('exit-return',0,29.6,0,.08);
    await at('hall-return',0,74.3,0);
   }
  }

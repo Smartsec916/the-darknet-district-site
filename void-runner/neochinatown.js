@@ -726,6 +726,7 @@
     // Everything from here to the returned values builds the inside of the District under district-root; the street, the facade and the taxi zones are built outside it. It runs in place, so nothing changes yet; a later step moves it behind its own loader.
     // ---- The entrance and security vestibule: built in every area ----
     const kitAlias={};let kitMat=null,kitPiece=()=>null,doorFace=null,doorKid=null,handleM=null;   // set by buildEntrance; the interior uses them too
+    const passage=[],insideLeaves=[],outerLeaves=[],innerLeaves=[];
     const {doors}=(function buildEntrance(){
     target=districtRoot;
     // Understated entrance: reinforced sliding door, small mark, camera. The frame is two jambs and a header (it
@@ -749,27 +750,67 @@
     // The same pieces are placed the same way in the street area and in the interior area, so the room looks identical on both sides of the checkpoint.
     const kitTex=(name,kind)=>{const rel='assets/textures/district-interior/'+name+'_'+kind+'.jpg',t=new B.Texture(base?new URL(rel,base).href:rel,scene,false,false);t.wrapU=t.wrapV=B.Texture.WRAP_ADDRESSMODE;textures.push(t);return t;};
     const WALL_METALS=/^kit_(gunmetal|steel|paint)$/;   // the wall modules' own metals: their wear is in the pieces' vertex colours (tools/assets/kit/build_kit.py, hall_wall_4m), so they need less self-light to read
-    kitMat=name=>{if(kitAlias[name])return kitAlias[name];const key='kit:'+name;if(mats[key])return mats[key];const m=new B.PBRMaterial('ncz-'+name,scene);
+    kitMat=(name,vestibule=false)=>{
+     if(!vestibule&&kitAlias[name])return kitAlias[name];
+     if(name==='kit_emissive')vestibule=false;
+     const key=(vestibule?'entry:':'kit:')+name;
+     if(mats[key])return mats[key];
+     const m=new B.PBRMaterial('ncz-'+(vestibule?'entry-':'')+name,scene);
      if(name==='kit_emissive'){m.albedoColor=B.Color3.Black();m.roughness=1;m.metallic=0;m.emissiveTexture=kitTex(name,'color');m.emissiveColor=B.Color3.White();m.emissiveIntensity=1.6;}
      else{const c=kitTex(name,'color'),orm=kitTex(name,'orm');m.albedoTexture=c;m.bumpTexture=kitTex(name,'normal');m.invertNormalMapX=true;m.invertNormalMapY=false;m.metallicTexture=orm;m.metallic=1;m.roughness=1;m.useRoughnessFromMetallicTextureAlpha=false;m.useRoughnessFromMetallicTextureGreen=true;m.useMetallnessFromMetallicTextureBlue=true;m.useAmbientOcclusionFromMetallicTextureRed=true;
-      m.emissiveTexture=c;m.emissiveColor=name==='kit_goods'?new B.Color3(.26,.26,.28):WALL_METALS.test(name)?new B.Color3(.1,.105,.125):new B.Color3(.2,.21,.25);}   /* kept low: the District is dark, and the colour comes from the lights and the glowing parts (the owner, 2026-11-13: the hallway read too grey) */   // a faint self-light: the room has no lamps of its own (the scene's light limit), so its surfaces must read by themselves
+      if(!vestibule){m.emissiveTexture=c;m.emissiveColor=name==='kit_goods'?new B.Color3(.26,.26,.28):WALL_METALS.test(name)?new B.Color3(.1,.105,.125):new B.Color3(.2,.21,.25);}}   /* kept low: the District is dark, and the colour comes from the lights and the glowing parts (the owner, 2026-11-13: the hallway read too grey) */   // a faint self-light: the room has no lamps of its own (the scene's light limit), so its surfaces must read by themselves
      owned.push(m);mats[key]=m;return m;};
     // opt.merge: a fixed piece of the building; its meshes join the per-material merge at the end of the build, so a long run of pieces costs a handful of draw calls.
     // The hallway standard (the owner, Nov 2026): wherever the first lining's modules are asked for, the container versions go in instead; the old ones remain the fallback if a new model is missing.
     const KSWAP={'district:hall_wall_2m_a':'district:hall_wall_2m_ka','district:hall_wall_2m_b':'district:hall_wall_2m_kb','district:hall_wall_2m_c':'district:hall_wall_2m_kc','district:hall_wall_2m_d':'district:hall_wall_2m_kd','district:hall_wall_1m':'district:hall_wall_1m_k','district:hall_pilaster_05m':'district:hall_pilaster_05m_k'};
     kitPiece=(name,p,ry=0,hide=[],opt={})=>{if(typeof modelInstance!=='function')return null;if(KSWAP[name]){const k=kitPiece(KSWAP[name],p,ry,[],opt);if(k)return k;}const n=modelInstance(name.includes(':')?name:'entry:'+name,target);if(!n)return null;n.position.set(...p);n.rotation.y=ry;
-     for(const c of n.getChildren(null,false)){if(hide.some(h=>c.name.includes(h))){c.setEnabled(false);continue;}if(c.getTotalVertices?.()>0&&c.material){const want=String(c.material.name||'').replace(/^.*(kit_[a-z]+).*$/,'$1');c.material=kitMat(want);c.hasVertexAlpha=false;c.isPickable=false;c.receiveShadows=false;if(opt.merge){const m=c.material;if(!staticMeshes.has(m))staticMeshes.set(m,[]);staticMeshes.get(m).push(c);}}}
+     for(const c of n.getChildren(null,false)){if(hide.some(h=>c.name.includes(h))){c.setEnabled(false);continue;}if(c.getTotalVertices?.()>0&&c.material){const want=String(c.material.name||'').replace(/^.*(kit_[a-z]+).*$/,'$1');const entry=name.startsWith('district_')&&!name.includes(':');
+      c.material=kitMat(want,entry);
+      if(entry&&want!=='kit_emissive')passage.push(c);
+      c.hasVertexAlpha=false;c.isPickable=false;c.receiveShadows=false;if(opt.merge){const m=c.material;if(!staticMeshes.has(m))staticMeshes.set(m,[]);staticMeshes.get(m).push(c);}}}
      owned.push(n);return n;};
     const lined=!!kitPiece('district_vestibule_floor_6m',[3,.025,26]);
     if(lined){kitPiece('district_vestibule_ceiling_6m',[3,2.72,26]);kitPiece('district_vestibule_wall_6m',[-2.71,0,20],Math.PI/2,['__neon_1']);kitPiece('district_vestibule_wall_6m',[2.71,0,26],-Math.PI/2,['__neon_0']);
      kitPiece('district_door_portal_6m',[3.1,0,20.44]);kitPiece('district_door_portal_6m',[-3.1,0,25.56],Math.PI);if(typeof area==='undefined'||area!=='street')kitPiece('district_door_portal_6m',[3.1,0,26.44]);
      kitPiece('district_scanner_arch_5m',[2.6,0,23.2]);}
-    if(!(lined&&kitPiece('district_scanner_kiosk_1m',[2.05,0,24.25],Math.PI))){box('scanner-post',[.35,1.3,.35],[2.6,.65,24.5],frame);box('scanner-face',[.3,.4,.05],[2.6,1.25,24.31],cyan);}
+    // Stay within the original footprint at the inner end of the arch.
+    // This is the existing automatic checkpoint. There is no additional prompt.
+    const reader=modelInstance?.('entry:reader',target);
+    if(reader){
+     reader.position.set(2.35,0,24.5);
+     const metal=mat('reader-enamel','#ffffff',{rough:.54,metal:.37});
+     for(const m of reader.getChildMeshes().filter(m=>m.getTotalVertices())){
+      const part=m.sourceMesh?m.sourceMesh.clone(m.name,m.parent,true):m;
+      if(part!==m)m.dispose();
+      part.material=metal;part.hasVertexAlpha=false;part.useVertexColors=true;
+      part.isPickable=false;part.receiveShadows=false;passage.push(part);
+     }
+     const panel=texture('reader-status',320,256,(g,W,H)=>{
+      g.fillStyle='#08151e';g.fillRect(0,0,W,H);
+      g.fillStyle='#73d1e1';g.font='bold 16px monospace';g.fillText('THE DARKNET DISTRICT',18,32);
+      g.fillStyle='#427c89';g.fillRect(18,46,284,2);
+      g.fillStyle='#d8f8fc';g.font='bold 31px monospace';g.fillText('SECURITY SCAN',18,95);
+      g.strokeStyle='#74dbea';g.lineWidth=3;
+      for(const x of [24,296])for(const y of [121,217]){
+       g.beginPath();g.moveTo(x,y+(y<160?18:-18));g.lineTo(x,y);g.lineTo(x+(x<160?18:-18),y);g.stroke();
+      }
+      for(let i=0;i<31;i++){
+       const h=10+30*Math.abs(Math.sin(i*.38))*Math.abs(Math.sin(i*.83));
+       g.fillStyle=i%4?'#4e9caa':'#9edfd4';g.fillRect(54+7*i,169-h,3,2*h);
+      }
+      g.fillStyle='#c2f3ff';g.fillRect(26,169,268,2);
+     });
+     const glass=B.MeshBuilder.CreatePlane('entry-reader-glass',{width:.388,height:.323},scene);
+     const angle=.52;
+     add(glass,texMat('reader-face',panel,{glow:true}),[2.35-.052-.076*Math.cos(angle),1.172+.076*Math.sin(angle),24.5],false);
+     glass.rotation.set(angle,Math.PI/2,0);
+     box('entry-reader-pilot',[.007,.009,.085],[2.163,.787,24.5],amber);
+    }else if(!(lined&&kitPiece('district_scanner_kiosk_1m',[2.05,0,24.25],Math.PI))){box('scanner-post',[.35,1.3,.35],[2.6,.65,24.5],frame);box('scanner-face',[.3,.4,.05],[2.6,1.25,24.31],cyan);}
     for(const z of [21.5,24.5])box('status-display',[.05,.6,1],[-2.92,2.2,z],[cyan,magenta][z>23?1:0]);
     box('vestibule-light',[4,.05,.3],[0,3.42,23],white);
     const innerDoor=doorPanels('district-inner-door',26,mat('door-inner','#1d2026',{rough:.35,metal:.9}),25.84);
     if(lined){
-      const metal=kitMat('kit_metal'),panels=[...outerDoor.panels,...innerDoor.panels];
+      const metal=kitMat('kit_metal',true),panels=[...outerDoor.panels,...innerDoor.panels];
       const finish=()=>{for(const panel of panels)panel.material=metal;};
       if(area!=='street'||metal.getActiveTextures().every(t=>t.isReady()))finish();
       else{
@@ -782,25 +823,67 @@
     }
     // ---- The doors after the owner's references (Nov 2026): heavy dark leaves with a raised octagonal panel, thin pink and blue light lines, twin handles and the District's name on the right-hand leaf,
     // seen the same from either side; a pink bar in every lintel; a fingerprint pad and a warm lamp outside; brighter light in the middle of the vestibule. Everything on a leaf is its child, so it slides with it.
-    // Built in both areas alike (the vestibule must look the same on each side of the checkpoint); no real lamps, so the light budget is untouched.
-    doorFace=(kind)=>{const key='door-face-'+kind;if(mats[key])return mats[key];const flip=kind==='left',t=texture(key,512,560,(g,W,H)=>{let q=kind.length*77;const rnd=()=>(q=(q*1103515245+12345)&0x7fffffff)/0x7fffffff;if(flip){g.translate(W,0);g.scale(-1,1);}
-       g.fillStyle='#23272f';g.fillRect(0,0,W,H);for(let n=0;n<40;n++){g.fillStyle='rgba('+(rnd()>.6?'150,60,110':rnd()>.5?'150,100,40':'70,76,90')+','+(.03+rnd()*.05)+')';g.beginPath();g.ellipse(rnd()*W,rnd()*H,20+rnd()*80,10+rnd()*40,rnd()*3,0,7);g.fill();}
+    // Both areas share the same sliding hardware, markings and ceiling fixtures.
+    doorFace=(kind,paintOnly=false)=>{const key=(paintOnly?'meeting-paint-':'door-face-')+kind;if(mats[key])return mats[key];const flip=kind==='left',t=texture(key,512,560,(g,W,H)=>{let q=kind.length*77;const rnd=()=>(q=(q*1103515245+12345)&0x7fffffff)/0x7fffffff;if(flip){g.translate(W,0);g.scale(-1,1);}
+       g.fillStyle=paintOnly?'#23272f':'#535962';g.fillRect(0,0,W,H);for(let n=0;n<40;n++){g.fillStyle='rgba('+(rnd()>.6?'150,60,110':rnd()>.5?'150,100,40':'70,76,90')+','+(.03+rnd()*.05)+')';g.beginPath();g.ellipse(rnd()*W,rnd()*H,20+rnd()*80,10+rnd()*40,rnd()*3,0,7);g.fill();}
        g.lineCap='round';for(let n=0;n<110;n++){const x=rnd()*W,y=rnd()*H,a=rnd()*6.3,l=5+rnd()*rnd()*90;g.strokeStyle='rgba(170,176,190,'+(.05+rnd()*.14)+')';g.lineWidth=.6+rnd();g.beginPath();g.moveTo(x,y);g.lineTo(x+Math.cos(a)*l,y+Math.sin(a)*l);g.stroke();}
        const oct=(x0,y0,x1,y1,c)=>{g.beginPath();g.moveTo(x0+c,y0);g.lineTo(x1-c,y0);g.lineTo(x1,y0+c);g.lineTo(x1,y1-c);g.lineTo(x1-c,y1);g.lineTo(x0+c,y1);g.lineTo(x0,y1-c);g.lineTo(x0,y0+c);g.closePath();};
-       g.strokeStyle='#454b58';g.lineWidth=6;g.strokeRect(6,6,W-12,H-12);oct(58,48,W-40,H-44,58);g.fillStyle='#2c313b';g.fill();g.strokeStyle='#596070';g.lineWidth=5;g.stroke();g.strokeStyle='rgba(190,196,210,.22)';g.lineWidth=1.5;oct(62,52,W-44,H-48,56);g.stroke();
-       oct(150,330,W-70,H-74,44);g.fillStyle='#252931';g.fill();g.strokeStyle='#525968';g.lineWidth=4;g.stroke();g.fillStyle='#1a1e25';g.fillRect(14,190,34,56);g.fillRect(14,360,34,56);   /* hinges at the outer edge */
+       g.strokeStyle='#454b58';g.lineWidth=6;g.strokeRect(6,6,W-12,H-12);oct(58,48,W-40,H-44,58);g.fillStyle=paintOnly?'#2c313b':'#4a525c';g.fill();g.strokeStyle='#596070';g.lineWidth=5;g.stroke();g.strokeStyle='rgba(190,196,210,.22)';g.lineWidth=1.5;oct(62,52,W-44,H-48,56);g.stroke();
+       oct(150,330,W-70,H-74,44);g.fillStyle=paintOnly?'#252931':'#394049';g.fill();g.strokeStyle='#525968';g.lineWidth=4;g.stroke();g.fillStyle='#1a1e25';g.fillRect(14,190,34,56);g.fillRect(14,360,34,56);   /* hinges at the outer edge */
+       if(paintOnly)drawMarks(g,W,H);
+      });
+      if(paintOnly)return t;
+      function drawMarks(g,W,H){
        const line=(x0,y0,x1,y1,c)=>{g.save();g.shadowColor=c;g.shadowBlur=14;g.strokeStyle=c;g.lineWidth=4;g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y1);g.stroke();g.shadowBlur=0;g.strokeStyle='#ffffff';g.lineWidth=1.2;g.stroke();g.restore();};
        line(W-58,120,W-58,250,'#39b8ff');line(W-66,400,W-66,480,'#ff3fb4');line(70,H-60,104,H-28,'#ff3fb4');line(70,60,104,30,'#39b8ff');
        if(kind==='logo'){g.save();g.strokeStyle='#8f74ff';g.lineWidth=2.5;g.shadowColor='#8f74ff';g.shadowBlur=8;g.beginPath();let x=206;g.moveTo(x,150);for(const [w,h] of [[14,22],[12,44],[16,30],[10,58],[16,36],[14,48],[12,26],[18,34]]){g.lineTo(x,150-h);g.lineTo(x+w,150-h);x+=w;g.lineTo(x,150);}g.lineTo(x+10,150);g.stroke();g.restore();
         g.fillStyle='#b7a5e6';g.textAlign='left';g.textBaseline='top';g.font='bold 26px Arial,Helvetica,sans-serif';g.fillText('THE',206,160);g.font='bold 40px Arial,Helvetica,sans-serif';g.fillText('DARKNET',204,186);g.fillText('DISTRICT',204,226);
-        g.fillStyle='rgba(214,120,170,.75)';for(let k=0;k<4;k++){g.beginPath();g.moveTo(280+k*30,300);g.lineTo(300+k*30,300);g.lineTo(330+k*30,272);g.lineTo(310+k*30,272);g.fill();}}});
-      const m=new B.StandardMaterial('ncz-'+key,scene);owned.push(m);m.diffuseTexture=t;m.diffuseColor=new B.Color3(.5,.5,.55);m.emissiveTexture=t;m.specularColor=new B.Color3(.18,.18,.2);m.specularPower=40;mats[key]=m;return m;};
+        g.fillStyle='rgba(214,120,170,.75)';for(let k=0;k<4;k++){g.beginPath();g.moveTo(280+k*30,300);g.lineTo(300+k*30,300);g.lineTo(330+k*30,272);g.lineTo(310+k*30,272);g.fill();}}
+      }
+      const strips=texture(key+'-lamps',512,560,(g,W,H)=>{
+       g.fillStyle='#000';g.fillRect(0,0,W,H);if(flip){g.translate(W,0);g.scale(-1,1);}
+       drawMarks(g,W,H);
+      });
+      const m=new B.PBRMaterial('ncz-'+key,scene);owned.push(m);
+      m.albedoTexture=t;m.roughness=.56;m.metallic=.41;
+      m.emissiveTexture=strips;m.emissiveColor=B.Color3.White();m.emissiveIntensity=.92;
+      mats[key]=m;return m;};
     doorKid=(parentMesh,mesh,m,pos,ry=0)=>{mesh.material=m;mesh.parent=parentMesh;mesh.position.set(...pos);mesh.rotation.y=ry;mesh.isPickable=false;return mesh;};
-    // dress(leaf, half-thickness along the door's normal, which leaf it is to someone facing +normal): a face picture on both sides, a handle each side
+    // A common steel pressing on both sides of each animated leaf. The original
+    // leaves keep their positions, timings, seam, collision and access logic.
     handleM=mat('door-handle','#23262d',{rough:.35,metal:.9});const handleGlow=glowMat('door-handle-light','#ff3fb4',.9);
-    for(const d of [outerDoor,innerDoor])d.panels.forEach((leaf,i)=>{const sgn=i?1:-1;for(const side of [-1,1]){const right=sgn*side<0;   /* seen from this side, is it the right-hand leaf? */
-       doorKid(leaf,B.MeshBuilder.CreatePlane('door-face',{width:2.82,height:3.1},scene),doorFace(right?'logo':'left'),[0,0,side*.124],side<0?0:Math.PI);
-       doorKid(leaf,B.MeshBuilder.CreateBox('door-handle',{width:.09,height:.42,depth:.07},scene),handleM,[-sgn*1.18,-.1,side*.16]);doorKid(leaf,B.MeshBuilder.CreateBox('door-handle-light',{width:.016,height:.2,depth:.012},scene),handleGlow,[-sgn*1.18,-.08,side*.198]);}});
+    for(const d of [outerDoor,innerDoor])d.panels.forEach((leaf,i)=>{
+     const sgn=i?1:-1;
+     for(const side of [-1,1]){
+      const m=doorFace(sgn*side<0?'logo':'left'),ry=side<0?0:Math.PI;
+      const group=d===outerDoor?(side>0?insideLeaves:outerLeaves):(side<0?insideLeaves:innerLeaves);
+      const shell=modelInstance?.('entry:leaf',leaf);
+      if(shell){
+       shell.position.set(0,0,side*.121);shell.rotation.y=ry;
+       for(const mesh of shell.getChildMeshes().filter(n=>n.getTotalVertices())){
+        const skin=mesh.sourceMesh?mesh.sourceMesh.clone(mesh.name,mesh.parent,true):mesh;
+        if(skin!==mesh)mesh.dispose();
+        skin.material=m;skin.isPickable=false;skin.receiveShadows=false;group.push(skin);
+       }
+      }else group.push(doorKid(leaf,B.MeshBuilder.CreatePlane('door-face',{width:2.82,height:3.1},scene),m,[0,0,side*.124],ry));
+      const reach=shell ? .244 : .16;
+      group.push(doorKid(leaf,B.MeshBuilder.CreateBox('door-handle',{width:.09,height:.42,depth:.07},scene),handleM,[-sgn*1.18,-.1,side*reach]));
+      doorKid(leaf,B.MeshBuilder.CreateBox('door-handle-light',{width:.016,height:.2,depth:.012},scene),handleGlow,[-sgn*1.18,-.08,side*(reach+.038)]);
+     }
+    });
+    // The metal only receives light from its own side of each doorway.
+    for(const [key,receivers,z,y,color,radius,power] of [
+     ['front',insideLeaves.concat(passage),21.9,2.56,'#c4e6ff',4.5,25],
+     ['rear',insideLeaves.concat(passage),24.1,2.56,'#d9e5ff',4.5,25],
+     ['hall',innerLeaves,27.42,2.76,'#f8bbd7',4.6,23],
+     ['alley',outerLeaves,18.88,3.58,'#ffcca8',5.6,30]
+    ]){
+     if((key==='hall'&&area==='street')||(key==='alley'&&area==='interior'))continue;
+     const lamp=new B.PointLight('ncz-portal-'+key,v(0,y,z),scene);
+     lamp.includedOnlyMeshes=receivers;lamp.parent=target;lamp.range=radius;lamp.intensity=power;
+     lamp.diffuse=B.Color3.FromHexString(color);lamp.renderPriority=1;owned.push(lamp);
+     for(const mesh of receivers)mesh._resyncLightSources?.();
+    }
     {const pinkBar=glowMat('door-lintel-pink','#ff3fa6',1.15),steel=mat('door-frame-steel','#15171c',{rough:.45,metal:.85}),blue=glowMat('door-corner-blue','#39b8ff',1),warm=glowMat('door-warm-lamp','#ffc27a',1.15);
      const vGlow=(c,w,d,p,wall,strength=.5)=>{const key='vest-glow-'+c+strength;if(!mats[key]){const t=texture(key,128,128,(g,W,H)=>{g.clearRect(0,0,W,H);const r=g.createRadialGradient(W/2,H/2,2,W/2,H/2,W/2),n=parseInt(c.slice(1),16),rgb=[n>>16,n>>8&255,n&255].join(',');r.addColorStop(0,'rgba('+rgb+','+strength+')');r.addColorStop(.45,'rgba('+rgb+','+strength*.4+')');r.addColorStop(1,'rgba('+rgb+',0)');g.fillStyle=r;g.fillRect(0,0,W,H);});t.hasAlpha=true;const m=texMat(key,t,{glow:true,alpha:true});m.backFaceCulling=false;m.alphaMode=B.Engine.ALPHA_ADD;m.disableDepthWrite=true;mats[key]=m;}
       const g=add(B.MeshBuilder.CreateGround('vest-glow',{width:w,height:d},scene),mats[key],p,false);if(wall){g.rotation.x=-Math.PI/2;g.rotation.y=wall;}return g;};
@@ -1654,7 +1737,7 @@
      const name='meeting-'+side;
      if(!mats[name]){
       const leaf=mat(name,'#b9c1c8',{metal:.27,rough:.69});
-      leaf.albedoTexture=doorFace(side).diffuseTexture;
+      leaf.albedoTexture=doorFace(side,true);
      }
      return mats[name];
     };
@@ -2204,7 +2287,7 @@
   }
   // Licensed models (docs/VOID_RUNNER_ASSET_LICENSES.md) dressing the District; loaded before build().
   // The security vestibule's pieces (made in Blender by tools/assets/kit/build_kit.py --interior; docs/development/DISTRICT_INTERIOR.md). 'entry:' models belong to BOTH areas, like the vestibule itself.
-  const entryModels={'entry:district_vestibule_wall_6m':{src:'assets/models/district-interior/district_vestibule_wall_6m.glb',scale:1},'entry:district_vestibule_ceiling_6m':{src:'assets/models/district-interior/district_vestibule_ceiling_6m.glb',scale:1},'entry:district_vestibule_floor_6m':{src:'assets/models/district-interior/district_vestibule_floor_6m.glb',scale:1},'entry:district_door_portal_6m':{src:'assets/models/district-interior/district_door_portal_6m.glb',scale:1},'entry:district_scanner_arch_5m':{src:'assets/models/district-interior/district_scanner_arch_5m.glb',scale:1},'entry:district_scanner_kiosk_1m':{src:'assets/models/district-interior/district_scanner_kiosk_1m.glb',scale:1}};
+  const entryModels={'entry:reader':{src:'assets/models/district/reader.glb',scale:1},'entry:leaf':{src:'assets/models/district/leaf.glb',scale:1},'entry:district_vestibule_wall_6m':{src:'assets/models/district-interior/district_vestibule_wall_6m.glb',scale:1},'entry:district_vestibule_ceiling_6m':{src:'assets/models/district-interior/district_vestibule_ceiling_6m.glb',scale:1},'entry:district_vestibule_floor_6m':{src:'assets/models/district-interior/district_vestibule_floor_6m.glb',scale:1},'entry:district_door_portal_6m':{src:'assets/models/district-interior/district_door_portal_6m.glb',scale:1},'entry:district_scanner_arch_5m':{src:'assets/models/district-interior/district_scanner_arch_5m.glb',scale:1},'entry:district_scanner_kiosk_1m':{src:'assets/models/district-interior/district_scanner_kiosk_1m.glb',scale:1}};
   // The hallway's pieces (phase B of the interior rebuild): interior only.
   const hallModels={'district:hall_wall_2m_a':{src:'assets/models/district-interior/district_hall_wall_2m_a.glb',scale:1},'district:hall_wall_2m_b':{src:'assets/models/district-interior/district_hall_wall_2m_b.glb',scale:1},'district:hall_wall_2m_c':{src:'assets/models/district-interior/district_hall_wall_2m_c.glb',scale:1},'district:hall_wall_2m_d':{src:'assets/models/district-interior/district_hall_wall_2m_d.glb',scale:1},'district:hall_wall_1m':{src:'assets/models/district-interior/district_hall_wall_1m.glb',scale:1},'district:hall_pilaster_05m':{src:'assets/models/district-interior/district_hall_pilaster_05m.glb',scale:1},'district:hall_ceiling_4m':{src:'assets/models/district-interior/district_hall_ceiling_4m.glb',scale:1}};
   const podModels={'district:aisle':{src:'assets/models/district/aisle.glb',scale:1},'district:pod_facade_3m':{src:'assets/models/district-interior/district_pod_facade_3m.glb',scale:1}};
