@@ -79415,7 +79415,7 @@
       "spawn"
     ]
   },
-  "revision": "7e629caf4d348b56",
+  "revision": "a556768e2226e9e2",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -99369,19 +99369,19 @@
     },
     {
       "source": "void-runner/neochinatown.js",
-      "line": 1475,
+      "line": 1532,
       "text": "rooms.every(dt=>{if(!ctrl||gone)return;const now=typeof speech!=='undefined'&&!!speech&&speech.lines?.[speech.index]?.who==='Bartender';if(now!==talking){talking=now;ctrl.play(now?'talk':'idle');next=8+Math.random()*8;return;}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/neochinatown.js",
-      "line": 1768,
+      "line": 1825,
       "text": "const podPick=(x,y)=>{   // (x, y) is where the pointer is in the window. The game's picture is drawn smaller than the window and stretched whenever the quality setting says so, so the point is first brought to the picture's own size: without this a click landed beside what was drawn.",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/neochinatown.js",
-      "line": 2045,
+      "line": 2102,
       "text": "const playableGames=new Set((root.VoidNeoChinatown?.arcade||api.arcade).filter(c=>c.playable).map(c=>c.game));   /* a switched-on cabinet invites play; only the placeholders say COMING SOON */",
       "kind": "source-reference"
     },
@@ -103612,7 +103612,7 @@
     "void-runner/ncz-street-pair.js": "41608891a8f5765afe4206c5e7dfe74ef87e961121785519c7147be2bc3fed1e",
     "void-runner/ncz-underground-integration.js": "6aaedd8a183476f21bc9cd17f2da07ed25cdccb0f6bd78b132835e2cb44b62fb",
     "void-runner/ncz-underground.js": "966d3701132f364f9168614fc99d374d1de582bf09a5251f6d03bce9803214d1",
-    "void-runner/neochinatown.js": "b5da82838e53becbb526adfdfe3348831d9ab915f8c13ff8176a58400a39c8eb",
+    "void-runner/neochinatown.js": "1494aa75f7ea3f582d2df6e6f9e270aa13572a2c33d3fd3050662c7fda97e265",
     "void-runner/network.js": "d48afd15501c869708857ae72525e238eef01cb3b0508cf159e1c3a8f2636f0a",
     "void-runner/news-feed.js": "b2a2c5821fbf1216e678cb1dd2bafc81218e4df89da39d242348d0380d4ecb19",
     "void-runner/npc-advanced-interactions.js": "d794457d9800046f2e5a39826017264d0275ce976cfa4208dcd8542329c3f818",
