@@ -1,10 +1,12 @@
 # The Darknet District — current AI handoff
 
-## 12 Dec 2026 — Progressive visual fidelity, District first
+## 12 Dec 2026 — M001, visual fidelity in the District
 
-Read [the release ledger and journey index](VISUAL_FIDELITY_ROADMAP.md) before continuing. David approved staged releases following actual mission progression. The first change covers only the transient character creator and wardrobe fitting bay. No lab controls, forced spawns or save changes. Match the release SHA to the merged PR before marking it deployed. The generating checkout keeps PNGs and benchmark JSON under work/first. Blender rebuild and verification are in tools/fidelity/README.md.
+Read the [visual roadmap](VISUAL_FIDELITY_ROADMAP.md) and check current main and open PRs. PR #816 merged at bdd828c704427a13635ded1004d0eae8deec2637. Verified Alpha 1.606 on Pages (run 2394). Both JavaScript hashes and the GLB matched the tested files. A disposable browser loaded public game assets, saved locally, woke in Pod 01 and walked out with no preview bay or creator lights left. Sign-in and API requests were blocked for that check.
 
-Next capture Pod 01 from inside on M001 Awakening, then the ten-berth room, before the hall, services and Admin. Preserve music controls, character identity, interaction anchors and the real wake sequence. Do not treat the approved experimental street as integrated. Refresh source indexes and reconcile open NPC, save and Quay work before each release.
+The next isolated change is the bedding, liners and light fittings for all ten berths. See the ledger for the checked cameras and intermittent long frames. Test with PODS=1 and tests/fitting-bay-browser.cjs. Keep the owner's music player, its audio and controls unchanged.
+
+**Next task after berth verification** is the hatch and aisle. Capture the oval seal and EXIT THE POD label from inside Pod 01 and Pod 10, turn back from the lower aisle, audit number visibility through the surround, and measure the view through the glass before adding geometry. Retain the Blender surround where it holds up. Check sightlines, wardrobe casing, ladder, stairs, switch and vendor hit areas, door and hall transition. Continue M001 to Admin only after this room. Never start at Vesper.
 
 ## 11 Dec 2026 — Mission 006: the lobby vanished after the elevator ride down
 

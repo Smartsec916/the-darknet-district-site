@@ -4,12 +4,13 @@ Owner direction approved 12 Dec 2026. Follow [permanent art direction](../VOID_R
 
 ## Resume point
 
-**Next work is M001, the wake view inside Pod 01.** Capture the pillow, head turn, door and controls at 720p and 1080p before editing. Compare the seated and standing eye lines. Inspect the shell, hatch seal, worn upholstery, contact shadows, light sources, controls, vents and sightlines into the hall. Build one reusable shell with instanced variants for the other nine berths, near detail only on visible interiors. Retain collision, picking, wake and skip prompts, wardrobe, re-entry, saved lighting preferences and music player behavior. Confirm no interaction points move. Do not touch the music player.
+**Resume at M001 Awakening, the hatch and aisle.** Confirm the berth surface release in the ledger. Compare Pod 01 to 10, check the exit label contrast, faceted seals, glass, berth numbers, sightlines into the hall, ladder, stairs and wardrobe casing. Profile the upper row before adding detail. Retain collision, picking, wake and skip prompts, wardrobe, re-entry, saved lighting preferences and music player behavior. Do not touch the music player.
 
 | Journey checkpoint | Review, dependencies and work outstanding | Status |
 | --- | --- | --- |
-| First creator and pod wardrobe | Preview setting only. Black jacket and face were lost against a luminous grid. Physical scanner, local lights and scoped grade now frame the unchanged actor. See release ledger. | Testing |
-| M001 wake, room and ten pod interiors | Wake and exit captured. Inspect from the bed, steps and aisle, wardrobe casing and vending access. | Audited |
+| First creator and pod wardrobe | Preview setting only. Black jacket and face were lost against a luminous grid. Physical scanner, local lights and scoped grade now frame the unchanged actor. See release ledger. | Deployed |
+| M001 wake and ten pod interiors | Bed, linen, panels and fixtures checked. See release ledger. | Testing |
+| M001 hatch and room | Inspect glass, seals, stairs, ladder, aisle, wardrobe casing and vending access. | Audited |
 | M001 meeting hall, shop, services | Walk to Admin, receive message, introduction, Iris, bar, residents, arcade, counters, terrace, stair and seat contacts. Inspect each shop item in hand. | Not reviewed |
 | District VR rooms and companions | Review headset entry, session transitions, interactions, companion identity, expressions, gaze, gestures and contacts. Respect availability and reserved slots. | Not reviewed |
 | District exit to M002 | Check vestibule, scanners, access devices, first view out and return. Bring across approved street modules, LOD, instancing, night materials, puddles and organic paint only after matching current doors, traffic, schedules and navigation. | Not reviewed |
@@ -22,6 +23,7 @@ Owner direction approved 12 Dec 2026. Follow [permanent art direction](../VOID_R
 
 ### Creator fitting bay · baseline 86888176 (#815)
 
+- [PR #816](https://github.com/Smartsec916/the-darknet-district-site/pull/816) merged as bdd828c704427a13635ded1004d0eae8deec2637. Verified Alpha 1.606 on Pages (run 2394). Both JavaScript hashes and the GLB matched the tested files. A disposable browser loaded public game assets, saved locally, woke in Pod 01 and walked out with no preview bay or creator lights left. Sign-in and API requests were blocked for that check.
 - One optional 475,544-byte Meshopt GLB, one material, three existing light slots. Worn trim atlas, shared construction helpers, stage source and packing checks in `tools/fidelity`. Only diffusers emit. No collision, navigation, account schema, actor, mission or voice changes.
 - Test evidence in the producing checkout under `work/first`. Compare baseline and improved first, outfit, turn, wake and exit PNGs. Chrome ANGLE D3D11 on RTX 4050 Laptop, local isolated API and cached public assets. Sealed Pixel, Neon, Dax, vending and three NULL tracks unavailable locally. No physical Ally or VR test.
 - Creator frame samples below cover 900 consecutive frames per condition after settling. Low used a 720p viewport and 853×480 internal resolution. Low FPS is the inverse mean of the slowest 1% of intervals. MiB is a whole GPU snapshot. Entry includes initial navigation. Transfer is cumulative browser response body bytes through the first view.
@@ -36,6 +38,34 @@ Owner direction approved 12 Dec 2026. Follow [permanent art direction](../VOID_R
 | Low bay | 129.17 / 103.93 | 7.74 / 13.4 | 122 / 210284 | 758 | 5410 | 29851000 |
 
 The table cannot establish a speedup. In a separate 600-frame pair the stalls landed on the new build (one at 720p and two at 1080p), yielding 116.8 and 106.8 FPS versus 129.4 and 129.1. In the longer run they also occurred on unchanged code, sometimes with no script activity. Ordinary 100-frame intervals clustered near 129 on both. Keep monitoring these intermittent ~500 ms stalls, shader warm-up and entry variance on the next pass. Initial shorter full-journey samples reached creation in 6054 → 5540 ms and 6225 → 6376 ms at 720p and 1080p. Largest frame gaps from saving through walking were 178 → 157 ms and 169 → 151 ms respectively. Save to wake took 365 → 297 ms and 353 → 297 ms.
+
+### M001 berth surfaces and fittings · follows #816
+
+- The original cover had only 1 cm clearance and up to 5.2 cm of displacement. The mattress cut through it. Replaced the floating ellipsoids and intersecting cover with stitched, padded surfaces that terminate at the mattress. One shared woven map and the existing fabric normals serve all ten pods. Replaced large luminous rectangles with clipped strips, removed self-light from the fabric, frame, panels and ribs, and kept the existing hatch, music player, sign, light switches and purchases intact.
+- A single short-range light follows the selected berth, uses the existing Rest, Reading and Music Sync presets, and includes only capsule surfaces. Low keeps the visible strips, omits the extra light and reduces mesh density. No extra downloaded models or texture files. Test with `PODS=1` and `tests/fitting-bay-browser.cjs`. Local runs checked Q, V, Back, glass exit, K, walking, clothing and save reload at 720p, 1080p and Low. Confirmed all seven non-light materials have zero emission. The local test called the normal entry routine for 02–10, checked light position on both rows and left with E.
+- Before lamp priority tuning, compared the same Night Shift Navy appearance, hatch camera and room in Chrome on the RTX 4050. Test names prior/current and priorFull/currentFull in work/first. 480 wake frames and 320 frames looking down. Transfer delta at wake about 2.6 KB. Whole-device memory snapshots at wake 964 → 982 MiB and 1242 → 1210 MiB. Save to wake 264 → 365 ms and 230 → 437 ms. The longest intervals across saving, turning and getting out were 505 → 510 ms and 148 → 509 ms.
+
+| Wake | FPS / 1% low | Mean / median ms | Draws / triangles |
+| --- | --- | --- | --- |
+| 720p original | 65.4 / 2.0 | 15.3 / 9.0 | 982 / 465730 |
+| 720p revised | 93.1 / 4.8 | 10.7 / 8.6 | 980 / 474834 |
+| 1080p original | 114.4 / 88.0 | 8.7 / 8.6 | 982 / 465730 |
+| 1080p revised | 78.4 / 2.5 | 12.8 / 8.4 | 980 / 474834 |
+
+The same intermittent pauses affect both captures. At 720p the older wake sample stalled six times and the new one twice. At 1080p the counts were zero and four. Keep raw results separate from diagnostic runs.
+
+**Final lamp tuning.** Excluding hallway lights individually delayed the first wake. Prioritizing the scoped lamp instead keeps the room's normal light budget. Diagnostic repeat with Chromium background throttling and frame limiting disabled, same camera and appearance, 640 wake frames and 450 bedding frames. Logs priorCompH/sortedH and priorComp/sorted. Do not mix this run with the game defaults above.
+
+| Wake | FPS / 1% low | Mean / median ms | Entry / save to wake / worst gap ms | Whole GPU MiB | Bytes |
+| --- | --- | --- | --- | --- | --- |
+| 720p original | 78.7 / 2.5 | 12.7 / 8.4 | 6168 / 358 / 465 | 976 | 37214284 |
+| 720p priority | 118.5 / 95.8 | 8.4 / 8.5 | 7049 / 397 / 433 | 977 | 37216839 |
+| 1080p original | 118.1 / 94.3 | 8.5 / 8.4 | 6675 / 378 / 157 | 1177 | 37214286 |
+| 1080p priority | 121.7 / 91.7 | 8.2 / 8.1 | 5267 / 405 / 186 | 1208 | 37216841 |
+
+Draws and triangles unchanged from the preceding table. Save to wake increased by 39 and 27 ms in this pair. The 720p diagnostic still has sporadic pauses on both builds (wake in the baseline, bedding in the revision). They require broader scene profiling. The 1080p bedding view went from 272.8 to 280.4 FPS, with 218 draws in each. Keep investigating the roughly 1,000 draws at wake and 1,700 in the upper-row view before adding more decorative meshes.
+
+- Local Node regressions passed with 2593 passing and three skips. Chrome journey including all ten entries and exits passed at 720p, 1080p and Low. The test account and API were simulated. Music Sync playback and physical handheld/VR hardware were not tested. Verify this batch on Pages after CI.
 
 ## Per-stop procedure
 
