@@ -1,122 +1,140 @@
 [
   {
+    "name": "WiFi Pineapple Pager",
+    "url": "https://shop.hak5.org/products/pager",
+    "image": "https://cdn.shopify.com/s/files/1/0068/2142/files/wifi-pineapple-pager-black-white_bg.png?v=1754446127&width=720",
+    "description": "Handheld WiFi Pineapple with a built-in screen. Check Hak5 for current colors and bundle options."
+  },
+  {
+    "name": "Theme Studio Pro",
+    "url": "https://shop.hak5.org/products/theme-studio-pro",
+    "image": "https://cdn.shopify.com/s/files/1/0068/2142/files/wifi-pineapple-pager-theme-studio-pro-icon.jpg?v=1793480335&width=720",
+    "description": "A browser-based editor for creating custom WiFi Pineapple Pager themes."
+  },
+  {
     "name": "WiFi Pineapple",
     "url": "https://shop.hak5.org/products/wifi-pineapple",
-    "image": "https://cdn.shopify.com/s/files/1/0068/2142/products/wp-mk7_81d03a53-bf1a-426f-9425-a34c8b3d9c85.jpg?v=1599680489",
-    "description": "The industry standard WiFi pentest platform has evolved."
+    "image": "https://cdn.shopify.com/s/files/1/0068/2142/products/wp-mk7_81d03a53-bf1a-426f-9425-a34c8b3d9c85.jpg?v=1599680489&width=720",
+    "description": "The Mark VII model in Hak5’s Wi-Fi security assessment range."
   },
   {
     "name": "WiFi Pineapple Enterprise",
-    "url": "https://shop.hak5.org/collections/homepage-collection-grid/products/wifi-pineapple-enterprise",
-    "image": "https://cdn.shopify.com/s/files/1/0068/2142/products/wp-ent_aff61a29-67f6-4846-9ae4-81855add3ef0.jpg?v=1659529240",
-    "description": "-BASIC-$850Individuals needing capabilities for identifying WiFi network weaknesses and device vulnerabilities."
-  },
-  {
-    "name": "WiFi Pineapple Pager Pre-Order",
-    "url": "https://shop.hak5.org/collections/homepage-collection-grid/products/wifi-pineapple-pager",
-    "image": "https://cdn.shopify.com/s/files/1/0068/2142/files/wifi-pineapple-pager-black-white_bg.png?v=1754446127",
-    "description": "Celebrating 20 years! Pre-order a limited edition and guarantee one in hand ahead of the crowds when it drops later this year."
+    "url": "https://shop.hak5.org/products/wifi-pineapple-enterprise",
+    "image": "https://cdn.shopify.com/s/files/1/0068/2142/products/wp-ent_aff61a29-67f6-4846-9ae4-81855add3ef0.jpg?v=1659529240&width=720",
+    "description": "Enterprise Wi-Fi assessment hardware in Basic and Standard editions."
   },
   {
     "name": "USB Rubber Ducky",
-    "url": "https://shop.hak5.org/collections/homepage-collection-grid/products/usb-rubber-ducky",
-    "image": "https://cdn.shopify.com/s/files/1/0068/2142/products/usb-rubber-ducky_mk2.jpg?v=1659974440",
-    "description": "NEW VERSION OF THE BEST SELLING HOTPLUGWith a few seconds of physical access, all bets are off."
+    "url": "https://shop.hak5.org/products/usb-rubber-ducky",
+    "image": "https://cdn.shopify.com/s/files/1/0068/2142/products/usb-rubber-ducky_mk2.jpg?v=1659974440&width=720",
+    "description": "A programmable USB device for authorized security training, available separately or in a bundle."
   },
   {
     "name": "Bash Bunny",
-    "url": "https://shop.hak5.org/collections/homepage-collection-grid/products/bash-bunny",
-    "image": "https://cdn.shopify.com/s/files/1/0068/2142/products/bash-bunny-mk2_001_a71eaf45-5f2e-4156-ac45-5b782d25f62f.jpg?v=1624910237",
-    "description": "The groundbreaking payload platform that introduced multi-vector USB attacks has evolved."
+    "url": "https://shop.hak5.org/products/bash-bunny",
+    "image": "https://cdn.shopify.com/s/files/1/0068/2142/products/bash-bunny-mk2_001_a71eaf45-5f2e-4156-ac45-5b782d25f62f.jpg?v=1624910237&width=720",
+    "description": "The Mark II edition of Hak5’s multi-function USB security testing device."
   },
   {
-    "name": "O.MG Cable",
-    "url": "https://shop.hak5.org/collections/homepage-collection-grid/products/omg-cable",
-    "image": "https://cdn.shopify.com/s/files/1/0068/2142/products/cable.jpg?v=1668118562",
-    "description": "The O.MG Cable is a hand made USB cable with an advanced implant hidden inside. It is designed to allow your Red Team to emulate attack scenarios of s..."
+    "name": "Shark Jack Display",
+    "url": "https://shop.hak5.org/products/shark-jack-display",
+    "image": "https://cdn.shopify.com/s/files/1/0068/2142/files/shark-jack-display-7.jpg?v=1780859053&width=720",
+    "description": "A compact network assessment device with an integrated display. Available individually or as a kit."
   },
   {
     "name": "Shark Jack",
-    "url": "https://shop.hak5.org/collections/homepage-collection-grid/products/shark-jack",
-    "image": "https://cdn.shopify.com/s/files/1/0068/2142/products/shark_thumb2.jpg?v=1644613201",
-    "description": "Hotplug attack, meet LAN."
+    "url": "https://shop.hak5.org/products/shark-jack",
+    "image": "https://cdn.shopify.com/s/files/1/0068/2142/products/shark_thumb2.jpg?v=1644613201&width=720",
+    "description": "The original Shark Jack and Shark Jack Cable share this listing. Availability varies by model."
   },
   {
-    "name": "Key Croc",
-    "url": "https://shop.hak5.org/collections/homepage-collection-grid/products/key-croc",
-    "image": "https://cdn.shopify.com/s/files/1/0068/2142/files/keycroc-new.jpg?v=1698880769",
-    "description": "The Key Croc by Hak5 is a keylogger armed with pentest tools, remote access and payloads that trigger multi-vector attacks when chosen keywords are ty..."
+    "name": "O.MG Plug",
+    "url": "https://shop.hak5.org/products/omg-plug",
+    "image": "https://cdn.shopify.com/s/files/1/0068/2142/products/plug_00cc8866-e2e7-4601-aea5-f564c840854c.jpg?v=1668118141&width=720",
+    "description": "A compact USB plug in the O.MG security testing range. Check the listing for connector options."
   },
   {
     "name": "Plunder Bug LAN Tap",
     "url": "https://shop.hak5.org/products/bug",
-    "image": "https://cdn.shopify.com/s/files/1/0068/2142/products/plunderbug2.jpg?v=1550959645",
-    "description": "The Plunder Bug by Hak5 is pocket-sized LAN Tap that lets you \"bug\" Ethernet connections with USB-C convenience."
+    "image": "https://cdn.shopify.com/s/files/1/0068/2142/products/plunderbug2.jpg?v=1550959645&width=720",
+    "description": "A compact Ethernet tap for monitoring traffic in an authorized network lab."
   },
   {
-    "name": "O.MG Plug",
-    "url": "https://shop.hak5.org/collections/homepage-collection-grid/products/omg-plug",
-    "image": "https://cdn.shopify.com/s/files/1/0068/2142/products/plug_00cc8866-e2e7-4601-aea5-f564c840854c.jpg?v=1668118141",
-    "description": "The O.MG Plug's ease of use and speed make it the perfect DuckyScript™ tool. Full control over wifi. Just open your web browser. Mobile and desktop su..."
+    "name": "O.MG Cable",
+    "url": "https://shop.hak5.org/products/omg-cable",
+    "image": "https://cdn.shopify.com/s/files/1/0068/2142/products/cable.jpg?v=1668118562&width=720",
+    "description": "Specialized USB test cables in several connector combinations and finishes."
   },
   {
-    "name": "O.MG Adapter",
-    "url": "https://shop.hak5.org/collections/homepage-collection-grid/products/omg-adapter",
-    "image": "https://cdn.shopify.com/s/files/1/0068/2142/products/adapter.jpg?v=1668118226",
-    "description": "The O.MG Adapter is a hand made USB adapter with an advanced implant hidden inside. It is designed to allow your Red Team to emulate attack scenarios ..."
-  },
-  {
-    "name": "O.MG UnBlocker",
-    "url": "https://shop.hak5.org/products/omg-unblocker",
-    "image": "https://cdn.shopify.com/s/files/1/0068/2142/files/UnBlockers.jpg?v=1691630577",
-    "description": "O.MG UnBlocker, the malicious USB data blockerUSB Data Blockers: the commonly prescribed cure for USB security. The O.MG UnBlocker looks and functions..."
+    "name": "LAN Turtle Hub",
+    "url": "https://shop.hak5.org/products/lan-turtle-hub",
+    "image": "https://cdn.shopify.com/s/files/1/0068/2142/files/lan-turtle-hub.jpg?v=1785101752&width=720",
+    "description": "A USB-C Ethernet hub for network security assessments, offered individually and in bundles."
   },
   {
     "name": "Packet Squirrel Mark II",
     "url": "https://shop.hak5.org/products/packet-squirrel-mark-ii",
-    "image": "https://cdn.shopify.com/s/files/1/0068/2142/products/ps2.png?v=1689035859",
-    "description": "The man-in-the-middle that's nuts for networksThe Packet Squirrel by Hak5 is a stealthy pocket-sized man-in-the-middle."
+    "image": "https://cdn.shopify.com/s/files/1/0068/2142/products/ps2.png?v=1689035859&width=720",
+    "description": "Second-generation pocket network testing hardware, sold on its own or with accessories."
+  },
+  {
+    "name": "Key Croc",
+    "url": "https://shop.hak5.org/products/key-croc",
+    "image": "https://cdn.shopify.com/s/files/1/0068/2142/files/keycroc-new.jpg?v=1698880769&width=720",
+    "description": "A USB keyboard security assessment device for controlled training environments."
   },
   {
     "name": "Screen Crab",
     "url": "https://shop.hak5.org/products/screen-crab",
-    "image": "https://cdn.shopify.com/s/files/1/0068/2142/products/screen-crab_8de823da-6100-406e-b838-26cacd133782.jpg?v=1564104626",
-    "description": "The Screen Crab by Hak5 is a stealthy video man-in-the-middle implant."
-  },
-  {
-    "name": "LAN Turtle",
-    "url": "https://shop.hak5.org/products/lan-turtle",
-    "image": "https://cdn.shopify.com/s/files/1/0068/2142/products/lan-turtle.jpg?v=1592003446",
-    "description": "Drop a LAN Turtle."
-  },
-  {
-    "name": "O.MG Field Kit",
-    "url": "https://shop.hak5.org/collections/mischief-gadgets/products/o-mg-field-kit",
-    "image": "https://cdn.shopify.com/s/files/1/0068/2142/products/EliteFieldkit-Complete.jpg?v=1652489409",
-    "description": "Be prepared for whatever the engagement throws at you."
-  },
-  {
-    "name": "Malicious Cable Detector by O.MG",
-    "url": "https://shop.hak5.org/products/malicious-cable-detector-by-o-mg",
-    "image": "https://cdn.shopify.com/s/files/1/0068/2142/products/Detector.jpg?v=1700679534",
-    "description": "The Malicious Cable Detector detects all known malicious USB cables. Additionally, the Detector functions as a data blocker for safe charging.It is ea..."
-  },
-  {
-    "name": "Glytch Crash Kit",
-    "url": "https://shop.hak5.org/products/glytch-crash-kit",
-    "image": "https://cdn.shopify.com/s/files/1/0068/2142/files/glytch-crash-kit_b1fb1e52-6abb-497d-8bb0-c48909a07157.jpg?v=1732488332",
-    "description": "The wait is finally over! The Glytch Crash Kit has emerged 🔧⚡️ Featuring ultra-portable soldering & electronics tools, this 26-piece toolkit is truste..."
+    "image": "https://cdn.shopify.com/s/files/1/0068/2142/products/screen-crab_8de823da-6100-406e-b838-26cacd133782.jpg?v=1564104626&width=720",
+    "description": "An HDMI security testing device for authorized display and video assessments."
   },
   {
     "name": "C2 - Hak5 Cloud Command and Control",
     "url": "https://shop.hak5.org/products/c2",
-    "image": "https://cdn.shopify.com/s/files/1/0068/2142/files/cloud-c2-app-icon.jpg?v=1700103151",
-    "description": "SetupProvision Hak5 gear with Cloud C² in just a few clicks."
+    "image": "https://cdn.shopify.com/s/files/1/0068/2142/files/cloud-c2-app-icon.jpg?v=1700103151&width=720",
+    "description": "Hak5’s device management software. Compare the Community, Professional and Teams editions."
   },
   {
     "name": "Payload Studio Pro",
     "url": "https://shop.hak5.org/products/payload-studio-pro",
-    "image": "https://cdn.shopify.com/s/files/1/0068/2142/products/payload-studio-icon.png?v=1659135374",
-    "description": "Unleash your hacking creativity!Take your DuckyScript™ payloads to the next level with this full-featured, browser-based development environment."
+    "image": "https://cdn.shopify.com/s/files/1/0068/2142/products/payload-studio-icon.png?v=1659135374&width=720",
+    "description": "The Pro edition of Hak5’s browser-based editor for compatible security testing devices."
+  },
+  {
+    "name": "Advanced DuckyScript Course",
+    "url": "https://shop.hak5.org/products/advanced-duckyscript-course",
+    "image": "https://cdn.shopify.com/s/files/1/0068/2142/products/online-course-icon.png?v=1659632710&width=720",
+    "description": "An online DuckyScript course from Hak5 for USB Rubber Ducky users."
+  },
+  {
+    "name": "Malicious Cable Detector by O.MG",
+    "url": "https://shop.hak5.org/products/malicious-cable-detector-by-o-mg",
+    "image": "https://cdn.shopify.com/s/files/1/0068/2142/products/Detector.jpg?v=1700679534&width=720",
+    "description": "A portable detector for checking USB cables for signs of tampering."
+  },
+  {
+    "name": "O.MG UnBlocker",
+    "url": "https://shop.hak5.org/products/omg-unblocker",
+    "image": "https://cdn.shopify.com/s/files/1/0068/2142/files/UnBlockers.jpg?v=1691630577&width=720",
+    "description": "An O.MG training device for USB data blocker security demonstrations."
+  },
+  {
+    "name": "O.MG Adapter",
+    "url": "https://shop.hak5.org/products/omg-adapter",
+    "image": "https://cdn.shopify.com/s/files/1/0068/2142/products/adapter.jpg?v=1668118226&width=720",
+    "description": "A USB adapter in the O.MG security testing range, with multiple finish options."
+  },
+  {
+    "name": "Glytch Crash Kit",
+    "url": "https://shop.hak5.org/products/glytch-crash-kit",
+    "image": "https://cdn.shopify.com/s/files/1/0068/2142/files/glytch-crash-kit_b1fb1e52-6abb-497d-8bb0-c48909a07157.jpg?v=1732488332&width=720",
+    "description": "A portable 26-piece kit for soldering and electronics repairs."
+  },
+  {
+    "name": "O.MG Field Kit",
+    "url": "https://shop.hak5.org/products/o-mg-field-kit",
+    "image": "https://cdn.shopify.com/s/files/1/0068/2142/products/EliteFieldkit-Complete.jpg?v=1652489409&width=720",
+    "description": "A collection of O.MG cables and accessories. Compare the Base and Complete kits."
   }
 ]
