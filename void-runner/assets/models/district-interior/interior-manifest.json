@@ -741,16 +741,16 @@
    "category": "shop",
    "size": {
     "w": 8.0,
-    "h": 1.7,
+    "h": 1.322,
     "d": 1.1
    },
-   "triangles": 996,
-   "bytes": 78504,
+   "triangles": 568,
+   "bytes": 44908,
    "nodes": [
     "district_shop_counter_8m__screen_0"
    ],
    "snap": {
-    "top": 1.07
+    "top": 1.1
    }
   },
   "district_shop_gearwall_3m": {

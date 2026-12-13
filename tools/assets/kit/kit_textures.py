@@ -8,7 +8,6 @@ Four shared materials, each one texture set, generated here (nothing downloaded,
 Each set is <name>_color.png, <name>_normal.png and <name>_orm.png (glTF packing: R occlusion, G roughness, B metallic).
 Everything is seeded: the same files come out every time."""
 import numpy as np
-from PIL import Image
 
 BRICK = np.array([133.2, 106.0, 83.5])
 # Regions of the emissive atlas in UV (u0, v0, u1, v1), v up. build_kit.py maps faces into these.
@@ -47,6 +46,7 @@ def _normal(height, strength):
 
 
 def _save(path, arr):
+    from PIL import Image
     Image.fromarray(arr.astype(np.uint8)).save(path, optimize=True)
 
 
@@ -178,7 +178,7 @@ TICKER_TEXT = [('NIGHT MARKET', (255, 60, 190)), ('OPEN 24H', (60, 230, 255)), (
 
 
 def ticker(out, cols=1024, rows=32, dot=4):
-    from PIL import ImageDraw, ImageFont
+    from PIL import Image, ImageDraw, ImageFont
     font = None
     for path in ('/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf', '/usr/share/fonts/truetype/liberation/LiberationMono-Bold.ttf'):
         try:
@@ -303,7 +303,7 @@ def _step(e0, e1, x):
 
 def _hairlines(n, seed, count=46):
     """A few thin scratches, mostly along and across the plate, drawn so they wrap at the tile's edges. 0..1."""
-    from PIL import ImageDraw, ImageFilter
+    from PIL import Image, ImageDraw, ImageFilter
     rng = np.random.default_rng(seed)
     im = Image.new('L', (n, n), 0)
     draw = ImageDraw.Draw(im)
