@@ -111,6 +111,26 @@ const server=http.createServer((req,res)=>{
  assert.deepEqual(await page.evaluate(()=>[state.credits,state.location,JSON.stringify(state.inventory)]),before);
  assert.equal(await page.evaluate(()=>VoidCharacterCreator.stored().look),'street-office-f-navy');
  await shot('wake',90);
+ if(process.env.PODS==='1'){
+  await page.keyboard.press('q'); await shot('controls');
+  await page.keyboard.press('q');
+  for(const [side,pitch] of [['inside',0],['vending',0],['hatch',-.82],['hatch',.66],['hatch',0]]){
+    await page.evaluate(([side,pitch])=>Object.assign(walker,{yaw:VoidDistrictArea.POD_VIEW[side],pitch}),[side,pitch]); await shot(side+pitch);
+  }
+  const verification=await page.evaluate(()=>{
+    const s=VoidBabylon.scene,l=s.getLightByName('ncz-berth'), rows=s.materials.filter(m=>/^ncz-(tesana-pod-(paint|fabric|rib|vent|facade|lining)|pod-mattress)$/.test(m.name));
+    return {lamp:l&&[l.getAbsolutePosition().asArray(),l.intensity,l.includedOnlyMeshes.map(m=>m.material.name)],surfaces:rows.map(m=>[m.name,m.emissiveColor.asArray(),!!m.emissiveTexture])}
+  });
+  metrics.berth=verification;
+  assert.ok(verification.surfaces.length>=6&&verification.surfaces.every(([,c,t])=>!t&&c.every(v=>v===0)));
+  if(quality!=='low')assert.ok(verification.lamp[2].includes('ncz-tesana-pod-fabric'));
+  await page.evaluate(()=>{VoidPodMusic.setLighting('reading');walker.pitch=.66});
+  await shot('reading');
+  if(quality!=='low')assert.ok(await page.evaluate(()=>VoidBabylon.scene.getLightByName('ncz-berth').intensity)>verification.lamp[1]);
+  await page.evaluate(()=>{VoidPodMusic.setLighting('rest');walker.pitch=0});
+  await page.keyboard.press('v'); await page.waitForSelector('.pod-vend:not([hidden])',{timeout:3500});await shot('vendor');
+  await page.click('[data-vend=back]');await page.evaluate(()=>Object.assign(walker,{yaw:VoidDistrictArea.POD_VIEW.hatch,pitch:0}));await page.waitForTimeout(500);
+ }
  const point=await page.evaluate(()=>{for(let y=0;y<innerHeight;y+=12)for(let x=0;x<innerWidth;x+=12){const h=VoidNeoChinatown.podPick(x,y);if(h&&h.kind==='exit'&&h.distance<4)return [x,y]}});
  assert.ok(point);await page.mouse.click(...point);
  await page.waitForFunction(()=>mode==='walking'&&!state.story.flags.podWakePending);
@@ -118,6 +138,27 @@ const server=http.createServer((req,res)=>{
  await shot('exit',90);
  const exit=metrics.shots.at(-1);
  assert.deepEqual(exit.objects,[]);assert.deepEqual(exit.lights,[]);
+ if(process.env.PODS==='1'){
+  await page.keyboard.press('k');
+  await page.waitForTimeout(300);
+  // Re-enter through the gameplay routine and make sure the single light follows
+  // both rows. End at berth 01 to leave the saved position as it was.
+  for(const index of [2,3,4,5,6,7,8,9,10,1]){
+   assert.ok(await page.evaluate(i=>enterSleepingPod(i),index));
+   await page.waitForFunction(({i,low})=>{
+    if(mode!=='pod-waking'||state.story.flags.activePod!==i)return false;
+    const lamp=VoidBabylon.scene.getLightByName('ncz-berth');
+    if(low)return !lamp;
+    const source=lamp.getAbsolutePosition();
+    return Math.abs(source.x-walker.x)<.01&&Math.abs(source.y-walker.y-.28)<.01&&Math.abs(source.z-walker.z)<.01;
+   },{i:index,low:quality==='low'},{timeout:5000});
+   if(index===10)await shot('upper',60);
+   await page.keyboard.press('e');
+   await page.waitForFunction(()=>mode==='walking',null,{timeout:8000});
+  }
+  await page.keyboard.down('w');await page.waitForTimeout(790);await page.keyboard.up('w');await shot('aisle');
+  await page.evaluate(()=>Object.assign(walker,{x:131.51,z:-114.93,yaw:Math.PI,pitch:-.08}));await shot('berths');
+ }
  const reopen=async()=>{await page.evaluate(()=>VoidCharacterCreator.open({context:'wardrobe'}));await ready()};
  const check=()=>page.evaluate(()=>[mode,VoidCharacterCreator.stored().look,VoidBabylon.scene.meshes.filter(m=>m.name==='fitting-bay').length,VoidBabylon.scene.postProcessRenderPipelineManager?.supportedPipelines?.find(p=>p.name==='void-look')?.sharpen?.colorAmount]);
  const initial=await check();
