@@ -208,6 +208,20 @@ const channel=process.env.BROWSER_CHANNEL||'msedge',result={resources:[],vr:[],t
  // case also imports the checked-in human GLBs; robots remain synthetic.
  const privateGuardPool=await page.evaluate(async()=>{
   const B=BABYLON,A=VoidAssets,source=VoidBabylon.scene,engine=source.getEngine(),before=engine.scenes.slice(),camera=source.activeCamera,checks={},observations={};
+  // The private-cache tripwire must not intercept ordinary player frames
+  // while the deferred observer/import checks yield to the browser. Hold only
+  // the game's own RAF callback; Babylon/loader callbacks and timers still run.
+  const originalRAF=window.requestAnimationFrame;
+  let heldLoop=null,holdTimeout;
+  try{
+   await new Promise((resolve,reject)=>{
+    holdTimeout=setTimeout(()=>reject(Error('Player frame did not reach the fixture boundary')),10000);
+    window.requestAnimationFrame=function(callback){
+     if(callback!==loop)return originalRAF.call(window,callback);
+     heldLoop=callback;clearTimeout(holdTimeout);resolve();return 0;
+    };
+   });
+   checks.playerLoopHeld=heldLoop===loop;
   const data=new Float32Array([0,0,0,1,0,0,0,1,0, 0,1, 0,0,0,0,.2,0]);
   const json={asset:{version:'2.0'},scene:0,scenes:[{nodes:[0]}],nodes:[{name:'fixture-guard',mesh:0,children:[1]},{name:'mixamorig:RightHand',translation:[0,.5,0]}],
    meshes:[{primitives:[{attributes:{POSITION:0},material:0}]}],materials:[{name:'fixture-material',pbrMetallicRoughness:{baseColorFactor:[.2,.3,.4,1],metallicFactor:0}}],
@@ -541,6 +555,11 @@ const channel=process.env.BROWSER_CHANNEL||'msedge',result={resources:[],vr:[],t
   }
   checks.playerSceneUnchanged=source.isDisposed===false&&VoidBabylon.scene===source&&source.activeCamera===camera&&engine.scenes.length===before.length&&before.every((s,i)=>engine.scenes[i]===s);
   return {checks,observations};
+  }finally{
+   clearTimeout(holdTimeout);window.requestAnimationFrame=originalRAF;
+   if(heldLoop)originalRAF.call(window,heldLoop);
+   checks.playerLoopRestored=window.requestAnimationFrame===originalRAF&&heldLoop===loop;
+  }
  });
  console.log('NPC PRIVATE GUARD POOL BABYLON',JSON.stringify(privateGuardPool.checks));
  console.log('NPC PRIVATE GUARD POOL DIAGNOSTICS',JSON.stringify(privateGuardPool.observations));

@@ -11,8 +11,12 @@ function fixture(source,{withHologram=true,cleanupFault='',duringCleanup=()=>{},
  const scanners=new Map([['lane',{on:false}]]);let reads=0,cleanups=0,holoCleanups=0,holoTicks=0;
  const holo=withHologram?{dispose(){holoCleanups++;duringCleanup();if(cleanupFault==='hologram')throw Error('hologram cleanup');},tick(){holoTicks++;}}:null;
  if(holo&&holoOutcome!==undefined)holo.cleanupSucceeded=()=>holoOutcome;
- const deps={holo,scene:staticScene||{},root:runtimeRoot,scanGlow:scanGlow||{release:()=>true,cleanupSucceeded:()=>true},doorEnv:{solidOf:()=>{reads++;return solid;},traffic:()=>{reads++;return {walker:null,riding:false};},closed:()=>{reads++;return !solid.open;},doorOpened:()=>{}},initialSecured:true,doorList:[door],actorPeople:()=>{reads++;return people;},scanners,statusLights:[],quarter,Q:{valid:()=>true,laneAt:()=>({key:'lane'}),gatesOf:()=>[]},guards:staticGuards,lights:staticLights||[{dispose(){cleanups++;if(cleanupFault==='light')throw Error('light cleanup');}},{dispose(){if(cleanupFault)cleanups++;}}],nodes:staticNodes||[...(cleanupFault==='node'?[{dispose(){throw Error('node cleanup');}}]:[]),...(trackedNode?[trackedNode]:[])],own:staticOwn||(cleanupFault?[{dispose(){cleanups++;}}]:[])};
- const g=new Function(...Object.keys(deps),'let disposed=false;\n'+source.slice(a,b)+'\n'+source.slice(i,j))(...Object.values(deps));
+ const deps={isolatedGuardModels:false,guardModelProvider:undefined,holo,scene:staticScene||{},root:runtimeRoot,scanGlow:scanGlow||{release:()=>true,cleanupSucceeded:()=>true},doorEnv:{solidOf:()=>{reads++;return solid;},traffic:()=>{reads++;return {walker:null,riding:false};},closed:()=>{reads++;return !solid.open;},doorOpened:()=>{}},initialSecured:true,doorList:[door],actorPeople:()=>{reads++;return people;},scanners,statusLights:[],quarter,Q:{valid:()=>true,laneAt:()=>({key:'lane'}),gatesOf:()=>[]},guards:staticGuards,lights:staticLights||[{dispose(){cleanups++;if(cleanupFault==='light')throw Error('light cleanup');}},{dispose(){if(cleanupFault)cleanups++;}}],nodes:staticNodes||[...(cleanupFault==='node'?[{dispose(){throw Error('node cleanup');}}]:[]),...(trackedNode?[trackedNode]:[])],own:staticOwn||(cleanupFault?[{dispose(){cleanups++;}}]:[])};
+ // Include the actual lifecycle declarations outside the extracted controller.
+ const life=source.indexOf('let disposed=false,closePreparing=false,preparingClose=false;'),inactive=source.indexOf('const inactive=()=>disposed||closePreparing;',life);
+ assert.ok(life>=0&&inactive>life);
+ const lifecycle=source.slice(life,inactive+'const inactive=()=>disposed||closePreparing;'.length);
+ const g=new Function(...Object.keys(deps),lifecycle+'\n'+source.slice(a,b)+'\n'+source.slice(i,j))(...Object.values(deps));
  return {g,node,door,scanners,reads:()=>reads,cleanups:()=>cleanups,holo,holoCleanups:()=>holoCleanups,holoTicks:()=>holoTicks};
 }
 test('live mounted gate retains normal scanner, door and actor observations',()=>{
