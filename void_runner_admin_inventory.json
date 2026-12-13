@@ -79415,7 +79415,7 @@
       "spawn"
     ]
   },
-  "revision": "f81c9042c5d3c4a1",
+  "revision": "1e1d006bc97751cc",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -96429,19 +96429,19 @@
     },
     {
       "source": "void-runner/milked-build.js",
-      "line": 439,
+      "line": 463,
       "text": "/* Finding it from Main Street (the owner, 16 Nov 2026: \"I couldn't get to Milked\"; the side street had nothing on Main Street saying what is down it). A blade sign on a bracket",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/milked-build.js",
-      "line": 789,
+      "line": 837,
       "text": "function speakerNow(){try{const line=typeof speech!=='undefined'&&speech?.lines?.[speech.index];if(line){lastSpeaker=line.who;return lastSpeaker;}return root.VoidConversationUI?.isOpen?lastSpeaker:(lastSpeaker=null);}catch{return null;}}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/milked-build.js",
-      "line": 831,
+      "line": 879,
       "text": "/* Where Eva and Fish face: a gesture's turn (Mission 003: Eva turns toward the staff-only door as she says where Fish is), else toward the player while she is",
       "kind": "source-reference"
     },
@@ -103561,7 +103561,7 @@
     "void-runner/meridian-interior.js": "2aae090182099d3775c0adeea9c0407307a61f82d14d00e0f4edb7c0cc05407a",
     "void-runner/meridian-kitbash.js": "9a56e451e8020d2eab0294e2a8f7c763e1fb1dc62d29bfa02dbf7646b715ed28",
     "void-runner/meridian-station.js": "09b2cd52cc2ccaa693af4f3f840761fba7de0042f75b70f205bda5954d4466da",
-    "void-runner/milked-build.js": "343e9223b3517813d8c6499dfec3186d2c1a944b11a352989f9857aac549bf38",
+    "void-runner/milked-build.js": "57e0a87bffadd0e2a16d552884c62163a40fac66f83a04be3ba43d207e062191",
     "void-runner/milked-integration.js": "650d2ddae685bfe7cb9d6f2f1032ec272feedea00837ec4290dc523360feff69",
     "void-runner/milked-studio-audio.js": "ba9d73abf9855c0489802a473f038a91013b85c9720d277d6f115431a691de98",
     "void-runner/milked-transition.js": "286d99e55d57141a154c6adc62f004581893eafeb32b930652dfc97f1f026c4f",
