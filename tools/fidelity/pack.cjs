@@ -7,9 +7,11 @@ const align=n=>Math.ceil(n/4)*4;
 (async()=>{
  const {MeshoptEncoder:enc}=await import('../../work/fidelity/node_modules/meshoptimizer/index.js');
  await Promise.all([enc.ready,ready]);
- const aisle=process.argv.includes('--aisle'),name=aisle?'aisle':'fitting-bay';
- const source=fs.readFileSync(out+(aisle?'aisle-source.glb':'kit.glb')),{json,bin}=parseGlb(source);
+ const counter=process.argv.includes('--counter'),aisle=process.argv.includes('--aisle');
+ const name=counter?'district_shop_counter_8m':aisle?'aisle':'fitting-bay';
+ const source=fs.readFileSync(out+(counter?'counter-source.glb':aisle?'aisle-source.glb':'kit.glb')),{json,bin}=parseGlb(source);
  const ktx=process.argv.includes('--ktx2'),replacements=new Map();
+ if(ktx&&counter)throw Error('The counter uses shared external materials.');
  if(ktx){
    const {encodeToKTX2}=await import('../../work/fidelity/node_modules/ktx2-encoder/dist/node/index.js');
    const {PNG}=require('../../work/fidelity/node_modules/pngjs');
@@ -28,7 +30,7 @@ const align=n=>Math.ceil(n/4)*4;
    for(const t of json.textures){t.extensions={[basis]:{source:t.source}};delete t.source}
    for(const k of ['extensionsRequired','extensionsUsed'])(json[k]??=[]).push(basis);
  }
- if(!ktx){
+ if(!ktx&&json.images?.length){
    // Keep the mostly black lamp mask lossless, including the edge of each tile.
    const light=json.images.find(i=>i.name==='light');
    light.mimeType='image/png';

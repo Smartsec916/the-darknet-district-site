@@ -871,7 +871,7 @@
     const roomSign=(lines,colors,p,ry)=>neon('room-sign-'+lines[0],lines,colors,2.4,.7,p,ry,'rgba(10,10,16,.9)',true);
     roomSign(['VR / ARCADE'],['#38e8ff'],[-signX,3.4,34],Math.PI/2);roomSign(['BAR · LOUNGE'],['#ffb347'],[signX,3.4,33],-Math.PI/2);
     roomSign(['ADMIN & IRIS'],['#9b7bff'],[signX,3.4,47],-Math.PI/2);roomSign(['VENDING'],['#6cff9e'],[-signX,3.4,49.5],Math.PI/2);
-    roomSign(['SLEEP PODS'],['#ff5bd0'],[0,3.45,70.2],0);roomSign(['ARCADE'],['#ffe066'],[-signX,3.4,62],Math.PI/2);roomSign(['MEETING ROOM'],['#e8f0ff'],[signX,3.4,62.5],-Math.PI/2);
+    roomSign(['SLEEP PODS'],['#ff5bd0'],[0,3.45,70.2],0);roomSign(['ARCADE'],['#ffe066'],[-signX,3.4,62],Math.PI/2);neon('room-sign-MEETING ROOM',['MEETING ROOM'],['#e8f0ff'],2.24,.29,[signX-.24,3.34,62.5],Math.PI/2,'#10151c',true);
     roomSign(['SMOKING AREA ↑'],['#ffb347'],[16.7,3.3,74.4],-Math.PI/2);
     neon('welcome',['THE DARKNET DISTRICT'],['#9b7bff'],5,.8,[0,3.3,26.6],Math.PI,undefined,true);
 
@@ -1126,8 +1126,20 @@
      if(!mesh){box(k.id+'-stand',[.62,1.1,.5],[k.x,.55,k.z],mat('store-kiosk','#24383f'));box(k.id+'-screen',[.54,.26,.08],[k.x,1.15,k.z+.23],glowMat('store-kiosk-screen-'+k.id,k.screen||'#68e0db',.7));}
     }
     const shopCounter=kitAt('shop_counter_8m','-z',47.75,6,8,1.1),shopKit=!!shopCounter;
-    // The model's flat coloured trays come off the counter: the display cases and their goods (district-rooms.js) stand there now.
-    if(shopCounter)for(const c of shopCounter.getChildMeshes()){if(c.material?.name==='ncz-kit_goods'){const l=staticMeshes.get(c.material),k=l?l.indexOf(c):-1;if(k>=0)l.splice(k,1);c.dispose();}}
+    if(shopKit){
+     // The till pitches up toward the back of the counter. Follow the face of
+     // the tilted glass, leaving clearance for the existing card reader and tray.
+     const checkout=texture('counter-register',512,256,g=>{
+      g.fillStyle='#071416';g.fillRect(0,0,512,256);
+      g.fillStyle='#b9d4d2';g.font='bold 34px monospace';g.fillText('THE DARKNET DISTRICT',28,56);
+      g.fillStyle='#5cbabc';g.fillRect(28,78,456,4);
+      g.fillStyle='#dae6d6';g.font='bold 68px monospace';g.fillText('READY',34,177);
+      g.fillStyle='#d8a459';for(let k=0;k<4;k++)g.fillRect(316+34*k,164-k*18,20,20+k*18);
+      g.fillStyle='#84acb0';g.fillRect(28,214,456,8);
+     });
+     const display=plane('counter-register',.43,.212,[12.47,1.259,47.24],texMat('counter-register',checkout,{glow:true}),0);
+     display.rotation.x=Math.atan2(1,.55);
+    }
     if(shopKit){for(const x of [8,10,12])kitAt('hall_wall_2m_a','+z',43.2,x,2,.2);   /* the bookshelves gave way to the gun wall (the owner, Nov 2026) */kitAt('shop_gearwall_3m','-z',52.8,11.2,3,.35);kitAt('shop_gearwall_3m','+x',3.2,49.7,3,.35);
      for(const [f,face,list] of [['+z',43.2,[[3.4,'a'],[5.4,'c'],[14.2,'a']]],['-x',16.8,[[43.6,'a'],[45.6,'c'],[47.6,'a'],[49.6,'a']]],['-z',52.8,[[3.2,'a'],[5.2,'d'],[7.2,'a'],[14.2,'b']]]])for(const [at,k] of list)kitAt('hall_wall_2m_'+k,f,face,at,2,.2);
      kitAt('hall_wall_1m','-x',16.8,51.6,1,.2);kitAt('hall_wall_1m','+x',3.2,43.4,1,.2);
@@ -1228,17 +1240,39 @@
     // Admin and Iris as real figures (the owner, Nov 2026; they were box figures). Built from the character assembler's bodies, hair and gear, the nearest the game's own parts come to his references:
     // Admin an older man with swept silver hair in a dark jacket, NO eyewear in the store; Iris a humanoid android with a white bob, a high collar and armour plates. They stand where they stood,
     // facing the customer; if the assembler or a part is missing, the old figure is built instead. Only their looks change: names, positions, dialogue and interactions are untouched.
+    // Counter tubes stay in the room when staff go on visits. Limit their
+    // contribution to the actual actor, including the temporary assembled look.
+    function staffLight(id,holder){
+     if(low||!shopKit)return;
+     const receivers=holder.getChildMeshes().filter(m=>m.getTotalVertices());
+     if(!receivers.length)return;
+     const x=id==='admin'?9:13;
+     for(const [z,color,power] of [[45.4,'#ffe2c9',27],[50.2,'#b2d9ff',12]]){
+      const name='ncz-shop-staff-'+id+'-'+z;
+      let lamp=lights.find(l=>l.name===name);
+      if(!lamp){
+       lamp=new B.PointLight(name,v(x,3.44,z),scene);
+       lamp.parent=target;lamp.diffuse=B.Color3.FromHexString(color);
+       lamp.range=5.8;lamp.intensity=power;lamp.renderPriority=2;
+       lights.push(lamp);
+      }
+      lamp.includedOnlyMeshes=receivers;
+     }
+     // Late lights append to Babylon's per-mesh list. Restore priority order
+     // once, or a speech surface can miss its second light at the eight-light cap.
+     for(const mesh of receivers)mesh._resyncLightSources?.();
+    }
     const staffActors={};   /* Admin and Iris as built here: the scanning house rule below walks one of them to the player */
     {const staff=(id,pos,appearance)=>{const A=root.VoidCharacterAssembler,V=root.VoidCharacterAppearance;if(!A||!V?.validate?.(appearance)){characterModel(id,target,pos,false);return;}
       const holder=new B.TransformNode('npc-'+id,scene);holder.parent=target;holder.position.set(pos[0],0,pos[2]);holder.rotation.y=Math.PI;holder.metadata={character:id};let made=null,gone=false;owned.push({dispose(){gone=true;try{made?.dispose();}catch{}holder.dispose();}});staffActors[id]={holder,home:[pos[0],pos[2]],play(c){try{made?.play?.(c);}catch{}},get ready(){return !!made&&!gone;}};
-      let ownShown=false;const viaLook=()=>A.build(appearance,holder,{scene,clip:'idle'}).then(c=>{if(gone||ownShown){c.dispose();return;}made=c;}).catch(()=>{if(!gone&&!ownShown)characterModel(id,target,pos,false);});
+      let ownShown=false;const viaLook=()=>A.build(appearance,holder,{scene,clip:'idle'}).then(c=>{if(gone||ownShown){c.dispose();return;}made=c;staffLight(id,holder);}).catch(()=>{if(!gone&&!ownShown)characterModel(id,target,pos,false);});
       /* A member of staff with a model of their own (district-people.js `model`: Admin, made with Meshy from the owner's pictures) is drawn from that file; the creator look is the fallback. */
       const who=root.VoidDistrictPeople?.npc(id),own=who?.model;
       /* If the model is not there yet (a slow or interrupted download) the creator look stands in, and the model is tried again until it arrives: the owner, 15 Nov 2026,
          saw the old Admin and Iris because one failed attempt used to settle it for the whole visit. */
       const tryOwn=attempt=>A.ensureLook(own,scene).then(()=>{if(gone||ownShown)return;const node=root.VoidAssets.instance('crowd:'+own,holder);if(!node)throw Error('model not available');node.scaling.setAll(who.scale||1);const ctrl=root.VoidCrowd.animate(node,own,'idle'),old=made;ownShown=true;
         if(id==='iris')root.VoidTeaDuo?.attachGaze(node,()=>staffActors.iris.visitLook?.()||null);
-        made={play:c=>ctrl.play(c),dispose(){try{ctrl.dispose();}catch{}node.dispose();}};try{old?.dispose();}catch{}}).catch(()=>{if(gone||scene.isDisposed)return;if(!attempt)viaLook();if(attempt<8)setTimeout(()=>{if(!gone&&!scene.isDisposed&&!ownShown)tryOwn(attempt+1);},5000+attempt*3000);});
+        made={play:c=>ctrl.play(c),dispose(){try{ctrl.dispose();}catch{}node.dispose();}};try{old?.dispose();}catch{}staffLight(id,holder);}).catch(()=>{if(gone||scene.isDisposed)return;if(!attempt)viaLook();if(attempt<8)setTimeout(()=>{if(!gone&&!scene.isDisposed&&!ownShown)tryOwn(attempt+1);},5000+attempt*3000);});
       whenNear(pos[0],pos[2],()=>{if(own&&root.VoidAssets&&root.VoidCrowd?.clips?.[own])tryOwn(0);else viaLook();});};
      if(state?.story?.flags?.adminOccupied!==true)staff('admin',[8,0,48.6],root.VoidDistrictPeople?.npc('admin')?.appearance||{v:1,base:'male',look:'district-smuggler',hair:'short03',hairColor:'silver',clothingColor:'graphite',accessories:[]});
      staff('iris',[12.5,0,48.6],root.VoidDistrictPeople?.npc('iris')?.appearance||{v:1,base:'female',look:'fixer-01',hair:'bob02',hairColor:'silver',clothingColor:'black',accessories:['gear-collar','gear-shoulders','gear-chest']})   /* one record (district-people.js) draws the figure AND the profile portrait, so they can never differ */;}
@@ -1461,12 +1495,70 @@
     box('pod-terminal',[.4,1.2,.4],[-15.6,.6,71.4],frame);box('pod-terminal-screen',[.3,.4,.05],[-15.6,1.1,71.62],cyan);
 
     // Meeting room: glass wall to the hallway, table, chairs, screen.
-    if(!state.story?.flags?.meetingOpen){const md=box('meeting-door',[.25,3.1,4],[3,1.55,62.5],mat('door-inner','#1d2026',{rough:.35,metal:.9}),false);md.name='meeting-door';   /* the vestibule doors' style (the owner, Nov 2026): the same leaf faces, handles and a pink lintel bar; all children of the door, so they go when it opens */
-     for(const side of [-1,1])for(const lz of [-1,1]){const right=side<0?lz<0:lz>0;doorKid(md,B.MeshBuilder.CreatePlane('door-face',{width:2,height:3.1},scene),doorFace(right?'right':'left'),[side*.13,0,lz],side<0?Math.PI/2:-Math.PI/2);doorKid(md,B.MeshBuilder.CreateBox('door-handle',{width:.07,height:.42,depth:.09},scene),handleM,[side*.165,-.1,lz*.2]);}
+    // Share the vestibule artwork without its illuminated finish. This door
+    // is painted steel. Only the separate pink lintel emits light.
+    const privateFace=side=>{
+     const name='meeting-'+side;
+     if(!mats[name]){
+      const leaf=mat(name,'#b9c1c8',{metal:.27,rough:.69});
+      leaf.albedoTexture=doorFace(side).diffuseTexture;
+     }
+     return mats[name];
+    };
+    let meetingDoor;
+    const privateParts=[];
+    if(!state.story?.flags?.meetingOpen){const md=box('meeting-door',[.25,3.1,4],[3,1.55,62.5],mat('door-inner','#1d2026',{rough:.35,metal:.9}),false);md.name='meeting-door';meetingDoor=md;   /* the vestibule doors' style (the owner, Nov 2026): the same leaf faces, handles and a pink lintel bar; all children of the door, so they go when it opens */
+     for(const side of [-1,1])for(const lz of [-1,1]){const right=side<0?lz<0:lz>0;doorKid(md,B.MeshBuilder.CreatePlane('door-face',{width:2,height:3.1},scene),privateFace(right?'right':'left'),[side*.13,0,lz],side<0?Math.PI/2:-Math.PI/2);doorKid(md,B.MeshBuilder.CreateBox('door-handle',{width:.07,height:.42,depth:.09},scene),handleM,[side*.165,-.1,lz*.2]);}
      doorKid(md,B.MeshBuilder.CreateBox('door-lintel-bar',{width:.05,height:.07,depth:2.6},scene),glowMat('door-lintel-pink','#ff3fa6',1.15),[-.2,1.16,0]);}
-    box('meeting-table',[4,.12,2.4],[9,.8,62.5],mat('bar-top','#2b1d18',{rough:.35,metal:.2}));for(const [dx,dz] of [[-1.4,-1.6],[0,-1.6],[1.4,-1.6],[-1.4,1.6],[0,1.6],[1.4,1.6]])box('meeting-chair',[.6,.9,.6],[9+dx,.45,62.5+dz],frame);
+    // Always leave the moving door, collision and access flags with the existing room.
+    fitting('briefing-jamb',[2.73,0,62.5]);
+    fitting('briefing-wall',[14.71,0,62.5]);
+    if(fitting('briefing-light',[9,0,62.5])){
+     for(const x of [7.81,9,10.19])privateParts.push(box('task-diffuser',[1.09,.01,.39],[x,3.022,62.5],glowMat('brief-warm','#ffe6c1',1.5),false));
+     if(!low)lightPool('#f4d195',5.8,4.8,[9,.038,62.5],.18);
+    }
+    if(!fitting('briefing-table',[9,0,62.5])){
+     box('meeting-table',[4,.12,2.4],[9,.8,62.5],mat('bar-top','#2b1d18',{rough:.35,metal:.2}));for(const [dx,dz] of [[-1.4,-1.6],[0,-1.6],[1.4,-1.6],[-1.4,1.6],[0,1.6],[1.4,1.6]])box('meeting-chair',[.6,.9,.6],[9+dx,.45,62.5+dz],frame);
+    }
+    // Avoid drawing the entire table behind the opaque closed door. Never
+    // change interior collision, occupancy, or the visibility of the door itself.
+    for(const key of ['briefing-table','briefing-light','briefing-wall'])privateParts.push(...(aisleParts.get(key)||[]));
+    const [mx,mz]=toWorld(9,62.5);
+    let roomVisible=true;
+    function updateBriefing(){
+     const eye=scene.activeCamera?.globalPosition;
+     const show=!meetingDoor||!meetingDoor.isEnabled()||!eye||state.story?.flags?.meetingOpen||
+      (Math.abs(eye.x-mx)<6.15&&Math.abs(eye.z-mz)<6.65);
+     if(show===roomVisible)return;
+     roomVisible=show;
+     for(const mesh of privateParts)mesh.setEnabled(show);
+    }
     // Holo map wall (reference: a pink-framed map of routes and contacts). Abstract star systems, not real places.
-    const mapTex=texture('meeting-map',768,384,(g,W,H)=>{g.fillStyle='#040a12';g.fillRect(0,0,W,H);g.strokeStyle='rgba(56,232,255,.14)';g.lineWidth=1;for(let x=0;x<W;x+=32){g.beginPath();g.moveTo(x,0);g.lineTo(x,H);g.stroke();}for(let y=0;y<H;y+=32){g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke();}const pts=[];for(let i=0;i<70;i++)pts.push([40+rand()*(W-80),44+rand()*(H-90)]);g.strokeStyle='rgba(56,232,255,.35)';for(let i=1;i<pts.length;i+=2){g.beginPath();g.moveTo(pts[i-1][0],pts[i-1][1]);g.lineTo(pts[i][0],pts[i][1]);g.stroke();}for(const [x,y] of pts){g.fillStyle='#38e8ff';g.fillRect(x-2,y-2,4,4);}g.strokeStyle='#ff3fb4';g.lineWidth=2;for(let i=0;i<6;i++){const [x,y]=pts[i*9];g.beginPath();g.arc(x,y,11,0,Math.PI*2);g.stroke();}g.fillStyle='#ff3fb4';g.font='bold 22px monospace';g.fillText('TESSALY / SECURE LINK',18,30);g.fillStyle='#38e8ff';g.font='14px monospace';g.fillText('ENCRYPTION: ACTIVE',18,H-14);});
+    const mapTex=texture('meeting-map',768,384,(g,W,H)=>{
+     g.fillStyle='#08131b';g.fillRect(0,0,W,H);
+     g.fillStyle='#164050';for(let x=20;x<W;x+=18)for(let y=65;y<340;y+=18)g.fillRect(x,y,2,2);
+     const hubs=[[88,214],[218,105],[285,256],[436,153],[545,263],[673,124]];
+     const trace=(a,b,c,w)=>{
+      const dx=b[0]-a[0],dy=b[1]-a[1],d=Math.min(Math.abs(dx),Math.abs(dy));
+      g.beginPath();g.moveTo(...a);g.lineTo(b[0]-Math.sign(dx)*d,b[1]-Math.sign(dy)*d);
+      g.lineTo(...b);g.lineWidth=w;g.strokeStyle=c;g.stroke();
+     };
+     // Keep both samples per endpoint so later District decoration stays deterministic.
+     for(let j=0;j<70;j++){
+      const h=hubs[j%6],b=[Math.max(23,Math.min(745,h[0]+Math.round(rand()*14-7)*13)),Math.max(66,Math.min(329,h[1]+Math.round(rand()*10-5)*13))];
+      trace(h,b,'#20606a',1.6);g.fillStyle='#588991';g.fillRect(b[0]-2,b[1]-2,5,5);
+     }
+     for(const [a,b] of [[0,2],[1,3],[2,3],[3,5],[4,5],[0,1],[2,4]])trace(hubs[a],hubs[b],'#63d7dc',3);
+     for(const [j,[x,y]] of hubs.entries()){
+      g.fillStyle='#10242c';g.strokeStyle='#ff6297';g.lineWidth=3;
+      g.beginPath();g.arc(x,y,14,0,Math.PI*2);g.fill();g.stroke();
+      g.font='bold 15px monospace';g.fillStyle='#f8ebda';g.fillText('0'+(j+1),x-9,y+5);
+     }
+     g.fillStyle='#276272';g.fillRect(19,45,730,2);g.fillRect(19,343,730,2);
+     g.font='bold 23px monospace';g.fillStyle='#ffa0b0';g.fillText('TESSALY / SECURE LINK',20,33);
+     g.fillStyle='#9fded9';g.font='bold 16px monospace';g.fillText('ENCRYPTION: ACTIVE',20,369);
+     for(let j=0;j<16;j++)g.fillRect(585+j*10,18,6,14);
+    });
     plane('meeting-screen',5,2.5,[14.8,2.3,62.5],texMat('meeting-map',mapTex,{glow:true}),Math.PI/2);
     for(const [size,p] of [[[.06,.1,5.3],[14.76,3.6,62.5]],[[.06,.1,5.3],[14.76,1,62.5]],[[.06,2.7,.1],[14.76,2.3,59.85]],[[.06,2.7,.1],[14.76,2.3,65.15]]])box('meeting-map-frame',size,p,magenta);
     const rackTex=texture('server-rack',128,256,(g,W,H)=>{g.fillStyle='#0a0c10';g.fillRect(0,0,W,H);for(let y=8;y<H-8;y+=14){g.fillStyle='#15181e';g.fillRect(6,y,W-12,11);for(let k=0;k<6;k++){g.fillStyle=['#38e8ff','#6cff9e','#ff3b3b','#ffb347'][(y+k*5)%4];if(rand()<.6)g.fillRect(12+k*8,y+4,3,3);}g.fillStyle='#2a2f38';g.fillRect(W-40,y+3,28,5);}}),rackFront=texMat('server-rack',rackTex,{glow:true});
@@ -1587,6 +1679,19 @@
      lamp.includedOnlyMeshes=receivers;lamp.diffuse=B.Color3.FromHexString('#c9deff');
      lamp.range=4.8;lamp.intensity=power;lamp.renderPriority=1;lamp.parent=target;lights.push(lamp);
     }
+    if(!low)for(const [name,x,y,z,tint,power,range,pieces] of [
+     ['table',9,2.96,62.5,'#ffe6c1',35,5.1,['briefing-table','briefing-light']],
+     ['screen',13.4,2.32,62.5,'#74bcff',36,6.5,['briefing-wall','briefing-table']],
+     ['entry',1.25,3.05,62.5,'#afcde9',14,4.5,['briefing-jamb']]
+    ]){
+     const receivers=pieces.flatMap(piece=>aisleParts.get(piece)||[]);
+     if(name==='entry'&&meetingDoor)receivers.push(...meetingDoor.getChildMeshes().filter(m=>m.name==='door-face'));
+     if(!receivers.length)continue;
+     const lamp=new B.PointLight('ncz-brief-'+name,v(x,y,z),scene);
+     lamp.includedOnlyMeshes=receivers;lamp.diffuse=B.Color3.FromHexString(tint);
+     lamp.range=range;lamp.intensity=power;lamp.renderPriority=1;lamp.parent=target;lights.push(lamp);
+    }
+    if(!low)for(const mesh of privateParts)mesh._resyncLightSources?.();
     // No fog of its own indoors: a denser, darker fog was tried (Nov 2026) and the owner found it everywhere and the VR area too dark, so the interior keeps the scene's light haze.
     // ---- Arcade, VR play area and bar after the owner's references (Nov 2026). The rooms, cabinets, booths, counters, people and every interaction stay; this adds each room's own light and dressing.
     // These three keep coloured light (his references do): the hallway standard gives the quality, the room's reference its colour. Drawn light only: no real lamps are added.
@@ -1621,7 +1726,7 @@
        if(talk>=E.talkFor||(!on&&talk>1.5)){const end=actor.home[0]<10?4.9:15.1;route=[[2.2,45.4],[end,45.4],[end,actor.home[1]],actor.home.slice()];at=0;phase='back';actor.play('walk');}return;}
       if(phase==='back'){if(step(h,route[at],dt)){at++;if(at>=route.length){h.rotation.y=Math.PI;actor.play('idle');phase='watch';seen=0;actor=null;}}}
      }};})();
-    return {lights,terminal,vrTick:dt=>{vrTick(dt);rooms.tick(dt);irisVisit?.tick(dt,etiquette.phase!=='watch'&&etiquette.who==='iris');},podScreen,arcade,etiquette};})();
+    return {lights,terminal,vrTick:dt=>{updateBriefing();vrTick(dt);rooms.tick(dt);irisVisit?.tick(dt,etiquette.phase!=='watch'&&etiquette.who==='iris');},podScreen,arcade,etiquette};})();
     if(!wantInterior){seed=SEAMS[1];target=districtRoot;}else if(area==='all'&&seed!==SEAMS[1])console.warn('[NeoChinatown] random state after the interior changed; update SEAMS');
 
     // ---- Street detail: taxi zones, streaming districts, club, weather ----

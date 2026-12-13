@@ -67,6 +67,8 @@ const server=http.createServer((req,res)=>{
  });
  const fallback=process.env.BLOCK_AISLE==='1';
  if(fallback)await page.route('**/aisle.glb*',r=>r.abort());
+ const bareCounter=process.env.BLOCK_COUNTER==='1';
+ if(bareCounter)await page.route('**/district_shop_counter_8m.glb*',r=>r.abort());
  const metrics={label,quality,height,shots:[],errors};
  const t0=Date.now();
  async function shot(name,n=150){
@@ -196,7 +198,7 @@ const server=http.createServer((req,res)=>{
    const s=VoidBabylon.scene,meshes=s.meshes.filter(m=>m.name.startsWith('district:aisle-')&&m.getTotalVertices());
    return [meshes.length,meshes.some(m=>m.isPickable),s.lights.filter(l=>l.name.startsWith('ncz-service-')&&l.includedOnlyMeshes.length===1).length];
   });
-  assert.deepEqual(fixtures,fallback?[0,false,0]:[3,false,quality==='low'?0:3]);
+  assert.deepEqual(fixtures,fallback?[0,false,0]:[7,false,quality==='low'?0:3]);
   async function at(name,lx,lz,yaw,pitch=0,n=80){
     await page.evaluate(([x,z,yaw,pitch])=>{
       [walker.x,walker.z]=VoidNeoChinatown.toWorld(x,z);Object.assign(walker,{yaw,pitch})
@@ -217,6 +219,42 @@ const server=http.createServer((req,res)=>{
   await page.keyboard.press('e');await shot('down');
   assert.ok(await page.evaluate(()=>{const [x,z]=VoidNeoChinatown.toWorld(12.6,74.4);return Math.hypot(walker.x-x,walker.z-z)<.1}));
   await at('hall',0,74.3,0);
+  if(process.env.BRIEFING==='1'){
+   const visible=()=>page.evaluate(()=>VoidBabylon.scene.getMeshByName('district:aisle-briefing-table')?.isEnabled()||false);
+   await at('meeting',-.55,62.5,-Math.PI/2,-.06);
+   assert.equal(await visible(),false);
+   assert.equal(await page.evaluate(()=>VoidBabylon.scene.getMeshByName('meeting-door')?.isEnabled()),true);
+   if(!fallback){
+    // Only change presentation in this test. Keep collision and mission flags intact.
+    for(const closed of [false,true]){
+     await page.evaluate(v=>VoidBabylon.scene.getMeshByName('meeting-door').setEnabled(v),closed);
+     await page.waitForFunction(v=>VoidBabylon.scene.getMeshByName('district:aisle-briefing-table').isEnabled()===!v,closed,{timeout:5000});
+    }
+   }
+   // Survey the interior without setting meetingOpen or unlocking any objective.
+   await at('table',4.35,62.5,-Math.PI/2,.13);
+   assert.equal(await visible(),!fallback);
+   await at('chairs',6.8,59.6,-2.30,.32);
+   await at('screen',10.8,62.5,-Math.PI/2,-.1);
+   await at('iris',12.43,45.89,Math.PI);
+   assert.equal(await visible(),false);
+   const hasDisplay=await page.evaluate(()=>VoidBabylon.scene.meshes.some(m=>m.name==='counter-register'));
+   assert.equal(hasDisplay,!bareCounter);
+   await page.waitForFunction(()=>['iris','admin'].every(id=>VoidBabylon.scene.getTransformNodeByName('npc-'+id)?.getChildMeshes().some(m=>m.getTotalVertices())),null,{timeout:15000});
+   const illumination=await page.evaluate(()=>['iris','admin'].map(id=>{
+    const staff=VoidBabylon.scene.getTransformNodeByName('npc-'+id);
+    return staff.getChildMeshes().filter(m=>m.getTotalVertices()).map(m=>
+     m.lightSources.slice(0,m.material.maxSimultaneousLights).filter(l=>l.name.startsWith('ncz-shop-staff-'+id+'-')).length);
+   }));
+   for(const meshes of illumination)assert.ok(meshes.length&&meshes.every(n=>n===(quality==='low'||bareCounter?0:2)));
+
+   for(const [name,x,id] of [['iris',12.43,'district-iris'],['admin',8.12,'admin']]){
+    await at(name+'-prompt',x,45.89,Math.PI);
+    const selected=await page.evaluate(()=>VoidExplorer.select(walker,walkingLocation,i=>!i.when||VoidStory.matches(state,i.when))?.id);
+    assert.equal(selected,id);
+   }
+   await at('hall-return',0,74.3,0);
+  }
  }
  const reopen=async()=>{await page.evaluate(()=>VoidCharacterCreator.open({context:'wardrobe'}));await ready()};
  const check=()=>page.evaluate(()=>[mode,VoidCharacterCreator.stored().look,VoidBabylon.scene.meshes.filter(m=>m.name==='fitting-bay').length,VoidBabylon.scene.postProcessRenderPipelineManager?.supportedPipelines?.find(p=>p.name==='void-look')?.sharpen?.colorAmount]);

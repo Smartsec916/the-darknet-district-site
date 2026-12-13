@@ -14,13 +14,26 @@ Inspect `work/fidelity/fitting.png` and the decoded GLB before copying `work/fid
 
 Run `node tests/fitting-bay-browser.cjs` with Playwright installed. Set CHROME to a hardware-accelerated Chrome executable, HEIGHT to 720 or 1080, QUALITY to low or medium, and FRAMES to the sample length. Set R2=1 for public manifest assets or supply a semicolon-separated ASSET_ROOTS list of hydrated checkouts. Requests for local account and save data use a disposable identity. The report lists missing assets. Check renderer and internal resolution before comparing frame data. Review the wake, exit and wardrobe screenshots as well as the counters.
 
-## Sleeping room fittings
+## Sleeping room and private meeting room fittings
 
-Run Blender from the repository root, then pack the three independent meshes into one GLB. Both generators share the same trim maps. Pack each build before generating the next.
+Run Blender from the repository root, then pack the seven separately culled meshes into one GLB. Both generators share the same trim maps. Pack each build before generating the next.
 
 ```sh
 blender --background --factory-startup --python-exit-code 1 --python tools/fidelity/aisle.py
 node tools/fidelity/pack.cjs --aisle
 ```
 
-Inspect work/fidelity/aisle.png, then copy work/fidelity/aisle.glb to void-runner/assets/models/district/. Keep the three node names stable. The game places each part separately for culling. Existing collision and interaction coordinates remain authoritative. Set AISLE=1 for the browser journey above to exercise the actual wardrobe and terrace prompts. Repeat with BLOCK_AISLE=1 to force the original geometry fallback.
+Inspect work/fidelity/aisle.png and work/fidelity/briefing.png, then copy work/fidelity/aisle.glb to void-runner/assets/models/district/. Keep all seven node names stable. The table, pendant and map housing can be hidden outside the closed room. The jamb stays visible. The game places each part separately for culling. Existing collision and interaction coordinates remain authoritative. Set AISLE=1 for the browser journey above to exercise the actual wardrobe and terrace prompts. Repeat with BLOCK_AISLE=1 to force the original geometry fallback.
+
+## Shop counter
+
+The existing interior kit defines the shape and UVs. Rebuild this one piece without rewriting the rest of the District.
+
+```sh
+blender --background --factory-startup --python-exit-code 1 --python tools/fidelity/counter.py
+node tools/fidelity/pack.cjs --counter
+```
+
+Review work/fidelity/district_shop_counter_8m.glb before copying to void-runner/assets/models/district-interior. Keep the adjacent manifest's pre-compression byte count in sync with counter-source.glb. The tray and reader belong to district-rooms.js. Keep the screen named screen_0 so the existing renderer can substitute the angled display. Check the display angle and clearance if the Blender slope changes.
+
+Use PODS=1 AISLE=1 BRIEFING=1 with tests/fitting-bay-browser.cjs. Verify the private doorway, table, chairs and map, both E prompts, and each actor's actual material light list. Repeat with BLOCK_COUNTER=1 and BLOCK_AISLE=1 for fallback, and QUALITY=low for reduced lighting. RECOVERY=1 simulates one unavailable menu and creator script and a renderer exception. These flags only affect the isolated browser test.
