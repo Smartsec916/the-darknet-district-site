@@ -1,5 +1,13 @@
 # The Darknet District — current AI handoff
 
+## 12 Dec 2026 — M001, visual fidelity in the District
+
+Read the [visual roadmap](VISUAL_FIDELITY_ROADMAP.md) and check current main and open PRs. PR #816 merged at bdd828c704427a13635ded1004d0eae8deec2637. Verified Alpha 1.606 on Pages (run 2394). Both JavaScript hashes and the GLB matched the tested files. A disposable browser loaded public game assets, saved locally, woke in Pod 01 and walked out with no preview bay or creator lights left. Sign-in and API requests were blocked for that check.
+
+The next isolated change is the bedding, liners and light fittings for all ten berths. See the ledger for the checked cameras and intermittent long frames. Test with PODS=1 and tests/fitting-bay-browser.cjs. Keep the owner's music player, its audio and controls unchanged.
+
+**Next task after berth verification** is the hatch and aisle. Capture the oval seal and EXIT THE POD label from inside Pod 01 and Pod 10, turn back from the lower aisle, audit number visibility through the surround, and measure the view through the glass before adding geometry. Retain the Blender surround where it holds up. Check sightlines, wardrobe casing, ladder, stairs, switch and vendor hit areas, door and hall transition. Continue M001 to Admin only after this room. Never start at Vesper.
+
 ## 11 Dec 2026 — Mission 006: the lobby vanished after the elevator ride down
 
 The owner's report (a screenshot of the live game, Alpha 1.552, "Hostile Takeover / Escape to the street"): at the ground-floor elevator the room was gone and only the skyline showed.

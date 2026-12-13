@@ -806,6 +806,7 @@
     return {doors};})();
     if(area==='all'){if(seed!==SEAMS[0])console.warn('[NeoChinatown] random state before the interior changed; update SEAMS (interior detail will differ in the separate builds)');}else if(!wantStreet)seed=SEAMS[0];
     // ---- The District interior: hallway, rooms and terrace ----
+    let podLamp=null;
     const {lights,terminal,vrTick,podScreen,arcade,etiquette}=!wantInterior?{lights:[],terminal:{tick(){}},vrTick(){},podScreen:{tick(){}},arcade:{tick(){}},etiquette:{tick(){}}}:(function buildInterior(){
     // ---- Hallway and room shells -----------------------------------------
     // Dark wet-look tiles (the owner's reference pictures, 2026-10-17): low roughness so the neon reads in them.
@@ -1000,7 +1001,12 @@
         for(let index=1;index<=10;index++){const face=podLightFaces[index];if(!face)continue;const preset=music.lightingFor?.(index)||'rest',live=preset==='music'&&music.activePod===index&&lv?.on,sig=preset+(live?'|'+Math.round(lv.bass*6)+Math.round(lv.mid*6)+Math.round(lv.high*6):'');if(lightSigs[index]!==sig){lightSigs[index]=sig;drawPodLights(face.getContext(),index,preset,live?lv:null);face.update();}}}
       for(let index=1;index<=10;index++){const preset=music?.lightingFor?.(index)||'rest',reactive=preset==='music'&&music?.activePod===index&&lv?.on;
        const led=mats['tesana-pod-led-'+index],inner=mats['pod-inner-'+index];if(led)led.emissiveColor=(preset==='reading'?reading:preset==='music'?musicColor:rest).scale(reactive?1+1.2*Math.max(lv.bass,lv.mid):preset==='reading'?.9:.4);
-       if(inner)inner.emissiveColor=reading.scale(reactive?.35+.4*lv.bass:preset==='reading'?.55:.16);}
+       if(podLamp&&index===(music?.activePod||1)){
+        podLamp.position.set(-5.2+((index-1)%5)*2.6,index>5?3.08:1.38,76.7);
+        podLamp.diffuse=preset==='reading'?reading:preset==='music'?musicColor:rest;
+        podLamp.intensity=preset==='reading'?3.6:reactive?1.7+.9*lv.bass:2.4;
+       }
+       if(inner)inner.emissiveColor=reading.scale(reactive?.68+.4*lv.bass:preset==='reading'?1.3:.58);}
      }};})();
 
     // The two players. Each keeps to the middle of its booth and runs its own routine of whole moves (a start, a
@@ -1227,11 +1233,25 @@
     // Capsules (reference: rounded pods with glowing oval hatches, glass, a warm-lit bed inside).
     const podGlass=glass('pod-glass','#a8dcff',.1),mattress=mat('pod-mattress','#2a2530',{rough:.9,metal:0});
     // All ten capsules reuse the owner's Tesana Sleeping Pod geometry and its CC0 ambientCG materials.
-    // Reuse emissive surfaces rather than the source scene's 13 real lights (which exceed this room's light budget).
-    // Surfaces follow the owner's Tesana Sleeping Pod (src/pod/materials.ts): the shell is off-white moulded plastic and the bedding plain white cotton; the scanned
-    // paint and fabric sets give only fine scuffs and thread (normal maps), never the colour. The pink comes from the pod's own light, not from the paint.
+    // Neutral, non-emitting shell and linens. Only the active berth needs a real lamp.
     const podPaint=mat('tesana-pod-paint','#0f0e13',{rough:.42,metal:.45}),podFabric=mat('tesana-pod-fabric','#2c2534',{rough:.96,metal:0}),podRib=mat('tesana-pod-rib','#17151e',{rough:.4,metal:.2})   /* dark shells and bedding (the owner, 2026-11-13: the pods were almost white; things should be dark, with coloured light as the accent) */,podVent=mat('tesana-pod-vent','#20263b',{rough:.7,metal:.35}),podFacade=mat('tesana-pod-facade','#0c0b10',{rough:.5,metal:.45});   // The owner, Nov 2026 (later): the pods were still too light. Dark panels; the light comes from the rings, strips and lamps.
-    podPaint.emissiveColor=B.Color3.FromHexString('#07050a');podFabric.emissiveColor=B.Color3.FromHexString('#2b1232');podRib.emissiveColor=B.Color3.FromHexString('#120a18');   // the neon wash inside the capsule (no extra lights)
+    // Neutral woven cloth with double binding and box stitching. Light from the
+    // room and practicals is applied by the PBR material, never painted on it.
+    podFabric.albedoColor=B.Color3.White();
+    podFabric.albedoTexture=texture('pod-quilt',512,512,(g,w,h)=>{
+     g.fillStyle='#646769';g.fillRect(0,0,w,h);
+     for(let j=0;j<h;j+=3){
+      g.fillStyle='rgba(215,217,210,.042)';g.fillRect(0,j,w,1);
+      g.fillStyle='rgba(15,16,19,.07)';g.fillRect(j,0,1,h);
+     }
+     g.fillStyle='#34363d';g.fillRect(0,0,39,h);
+     g.fillStyle='#957552';g.fillRect(28,0,5,h);
+     g.beginPath();g.rect(9,9,w-18,h-18);g.rect(14,14,w-28,h-28);
+     for(let i=1;i<4;i++){g.moveTo(w*i/4,14);g.lineTo(w*i/4,h-14);}
+     for(let i=1;i<6;i++){g.moveTo(14,h*i/6);g.lineTo(w-14,h*i/6);}
+     g.lineWidth=3;g.strokeStyle='rgba(16,18,23,.5)';g.stroke();
+     g.lineWidth=1;g.strokeStyle='rgba(205,200,190,.55)';g.setLineDash([3,2]);g.stroke();
+    });
     if(!low)for(const [material,file,scale,level] of [[podPaint,'paintedmetal003-normal.jpg',1,.18],[podFabric,'fabric062-normal.jpg',3,.25]]){const t=new B.Texture(new URL('assets/textures/tesana-pod/'+file,base).href,scene);t.uScale=scale;t.vScale=scale;t.level=level;material.bumpTexture=t;textures.push(t);}
     // The pod's front: one solid panel with an oval window cut out (in the y–z plane, facing the room).
     function ovalPanel(p,width,height,rz,ry,material=podShell){const pos=[],idx=[],n=40;for(let k=0;k<=n;k++){const a=k/n*Math.PI*2,c=Math.cos(a),s=Math.sin(a),reach=Math.min(width/2/Math.max(Math.abs(c),1e-6),height/2/Math.max(Math.abs(s),1e-6));pos.push(0,s*ry,c*rz,0,s*reach,c*reach);if(k<n){const q=k*2;idx.push(q,q+1,q+2,q+1,q+3,q+2,q,q+2,q+1,q+1,q+2,q+3);}}
@@ -1240,13 +1260,13 @@
     const podVendMat=texMat('tesana-pod-vend',texture('tesana-pod-vend',640,420,drawPodVending),{glow:true});
     // The capsule's lining (the owner's pod references, Nov 2026): dark worn metal panels, scratched and grimy, washed faintly pink by the pod's own light; amber accent strips; a fan vent in the ceiling.
     const podLining=mat('tesana-pod-lining','#ffffff',{rough:.5,metal:.3});{const t=texture('tesana-pod-lining',512,512,(g,W,H)=>{let q=4242;const rnd=()=>(q=(q*1103515245+12345)&0x7fffffff)/0x7fffffff;
-      const base=g.createLinearGradient(0,0,0,H);base.addColorStop(0,'#3b3542');base.addColorStop(1,'#26222c');g.fillStyle=base;g.fillRect(0,0,W,H);
-      for(let n=0;n<70;n++){g.fillStyle='rgba('+(rnd()>.5?'30,22,36':'150,132,160')+','+(.04+rnd()*.07)+')';g.beginPath();g.ellipse(rnd()*W,rnd()*H,20+rnd()*90,10+rnd()*50,rnd()*3,0,7);g.fill();}
+      const base=g.createLinearGradient(0,0,0,H);base.addColorStop(0,'#494b4c');base.addColorStop(1,'#303335');g.fillStyle=base;g.fillRect(0,0,W,H);
+      for(let n=0;n<70;n++){g.fillStyle='rgba('+(rnd()>.5?'24,25,26':'140,143,144')+','+(.04+rnd()*.07)+')';g.beginPath();g.ellipse(rnd()*W,rnd()*H,20+rnd()*90,10+rnd()*50,rnd()*3,0,7);g.fill();}
       for(let n=0;n<9;n++){const x=rnd()*W,len=60+rnd()*220,w=6+rnd()*18,d=g.createLinearGradient(0,0,0,len);d.addColorStop(0,'rgba(20,14,24,.4)');d.addColorStop(1,'rgba(20,14,24,0)');g.save();g.translate(x,rnd()*H*.5);g.fillStyle=d;g.fillRect(0,0,w,len);g.restore();}
-      g.lineCap='round';for(let n=0;n<120;n++){const x=rnd()*W,y=rnd()*H,a=rnd()*6.3,l=6+rnd()*rnd()*120;g.strokeStyle=rnd()>.35?'rgba(214,204,224,'+(.1+rnd()*.3)+')':'rgba(24,16,30,'+(.15+rnd()*.3)+')';g.lineWidth=.6+rnd();g.beginPath();g.moveTo(x,y);g.lineTo(x+Math.cos(a)*l,y+Math.sin(a)*l);g.stroke();}
+      g.lineCap='round';for(let n=0;n<120;n++){const x=rnd()*W,y=rnd()*H,a=rnd()*6.3,l=6+rnd()*rnd()*120;g.strokeStyle=rnd()>.35?'rgba(215,215,210,'+(.1+rnd()*.3)+')':'rgba(24,16,30,'+(.15+rnd()*.3)+')';g.lineWidth=.6+rnd();g.beginPath();g.moveTo(x,y);g.lineTo(x+Math.cos(a)*l,y+Math.sin(a)*l);g.stroke();}
       g.strokeStyle='rgba(18,12,22,.8)';g.lineWidth=5;g.strokeRect(9,9,W-18,H-18);g.strokeStyle='rgba(190,176,204,.35)';g.lineWidth=1.5;g.strokeRect(13,13,W-26,H-26);
       for(const [x,y] of [[26,26],[W-26,26],[26,H-26],[W-26,H-26],[W/2,26],[W/2,H-26]]){g.fillStyle='#2a2230';g.beginPath();g.arc(x,y,6,0,7);g.fill();g.fillStyle='rgba(200,190,214,.5)';g.beginPath();g.arc(x-1.5,y-1.5,2.2,0,7);g.fill();}});
-     podLining.albedoTexture=t;podLining.emissiveTexture=t;podLining.emissiveColor=new B.Color3(.5,.22,.46);}
+     podLining.albedoTexture=t;}
     const podAmber=glowMat('tesana-pod-amber','#ffb45a',.95);
     // What the player can click from inside a pod (world-integration.js asks podPick where the pointer is): the music player, the light panel, the vending unit, the exit sign.
     const podTouch=(mesh,index,kind)=>{mesh.isPickable=true;mesh.metadata={podTouch:{index,kind}};return mesh;};
@@ -1263,7 +1283,19 @@
      // A hollow capsule: back, top, floor, sides and a fascia framing the hatch, so the bed shows through the glass.
      box('pod-back',[.12,1.5,2.3],[-16.64,y,z],shell);for(const s of [-1,1]){box('pod-roof',[2.6,.1,2.3],[-15.4,y+s*.7,z],shell);box('pod-side',[2.6,1.5,.1],[-15.4,y,z+s*1.1],shell);}
      ovalPanel([-14.15,y,z],2.3,1.5,.95,.575,podFacade);for(const s of [-1,1])box('pod-trim',[2.6,.08,.08],[-15.4,y+s*.72,z+1.11],podRib);
-     box('pod-inner-light',[.03,.9,1.7],[-16.56,y+.05,z],podInner);box('pod-ceiling-light',[2,.03,1.2],[-15.4,y+.63,z],podInner);
+     // Split the old solid light slabs into framed, replaceable diffusers.
+     // The existing per-berth light presets drive both strips and the ceiling source.
+     for(const s of [-1,1]){
+      box('pod-inner-light',[.025,.025,.96],[-16.507,y+.05+s*.408,z],podInner);
+      const rail=z+s*.163;
+      box('pod-ceiling-tray',[1.93,.044,.23],[-15.36,y+.607,rail],podVent);
+      for(let cell=0;cell<4;cell++){
+       const x=-16.065+cell*.47;
+       box('pod-ceiling-inset',[.434,.014,.179],[x,y+.582,rail],podPaint);
+       box('pod-ceiling-light',[.392,.012,.09],[x,y+.57,rail],podInner);
+       for(const d of [-1,1])box('pod-ceiling-clip',[.018,.021,.162],[x+d*.147,y+.562,rail],podRib);
+      }
+     }
      const ring=add(B.MeshBuilder.CreateTorus('pod-ring',{diameter:1,thickness:.07,tessellation:32},scene),hatch,[-14.04,y,z]);ring.rotation.z=Math.PI/2;ring.scaling.set(1.15,1,1.9);
      const glass=add(B.MeshBuilder.CreateDisc('pod-glass',{radius:.5,tessellation:32,sideOrientation:B.Mesh.DOUBLESIDE},scene),podGlass,[-14.06,y,z],false);glass.rotation.y=Math.PI/2;glass.scaling.set(1.85,1.1,1);
      box('pod-mattress',[2.38,.24,2.08],[-15.39,y-.53,z],mattress);
@@ -1279,9 +1311,33 @@
       for(const x of [-16.05,-15.3,-14.55]){box('tesana-pod-rib',[.055,.055,2.16],[x,y+.65,z],podRib);for(const side of [-1,1])box('tesana-pod-rib',[.055,1.34,.055],[x,y,z+side*1.07],podRib);}
       for(const x of [-16.05,-15.3,-14.55])box('tesana-pod-ceiling',[.58,.018,1.65],[x,y+.635,z],podRib);
       for(const s of [-1,1]){box('tesana-pod-vent',[.04,.18,.46],[-16.53,y+.26,z+s*.27],podVent);for(let k=0;k<4;k++)box('tesana-pod-vent-slot',[.015,.012,.4],[-16.505,y+.19+k*.045,z+s*.27],podRib);}
-      const positions=[],uvs=[],indices=[],cols=12,rows=9;for(let j=0;j<=rows;j++)for(let k=0;k<=cols;k++){const u=k/cols,v=j/rows;positions.push(-15.85+u*1.42,y-.4+.03*Math.sin(u*7+v*3)+.022*Math.sin(v*6+u*2),z-.85+v*1.7);uvs.push(u*2,v*2);if(j<rows&&k<cols){const a=j*(cols+1)+k;indices.push(a,a+1,a+cols+1,a+1,a+cols+2,a+cols+1);}}
-      const duvet=new B.Mesh('tesana-pod-duvet',scene),data=new B.VertexData();data.positions=positions;data.uvs=uvs;data.indices=indices;data.normals=[];B.VertexData.ComputeNormals(positions,indices,data.normals);data.applyToMesh(duvet);add(duvet,podFabric,[0,0,0]);
-      for(const side of [-1,1]){const pillow=B.MeshBuilder.CreateSphere('tesana-pod-pillow',{segments:12,diameter:1},scene);pillow.scaling.set(.45,.12,.38);add(pillow,podFabric,[-16.13,y-.28,z+side*.43]);}
+      // Quilted cover with a rolled edge. Work above the actual mattress top,
+      // returning to it only at the binding. All beds share a material and batch.
+      const cover=(name,x,z0,width,depth,pillow)=>{
+       const vd=new B.VertexData(),p=[],uv=[],idx=[],colors=[];
+       const cols=pillow?10:low?14:24,rows=pillow?12:low?18:30;
+       const phase=index*2.4+z0;
+       for(let j=0;j<=rows;j++)for(let k=0;k<=cols;k++){
+        const u=k/cols,v=j/rows,a=2*u-1,b=2*v-1;
+        const edge=Math.min(u,1-u,v,1-v),bound=Math.min(1,edge*20);
+        const wave=Math.sin(9*u+5*v+phase),fold=Math.sin(13*v+3*u+phase);
+        const plump=Math.pow(Math.max(0,(1-a**4)*(1-b**4)),.42);
+        const tuck=Math.sin(u*Math.PI*4)**2*Math.sin(v*Math.PI*6)**2;
+        const h=pillow ? .001+.138*plump+.008*wave*plump:
+          .001+bound*(.047+.014*wave+.013*fold+.007*Math.sin(25*v+wave*3)+.015*tuck+.028*Math.exp(-((u-.095)**2)*525));
+        const r=pillow ? .09:.014;
+        p.push(x+width*a*(1-r*b**6)/2+.009*fold, y-.41+h, z0+depth*b*(1-r*a**6)/2+.012*wave);
+        uv.push(u,v);
+        const c=(pillow ? .85:1)*(.4+.6*bound)*(pillow?1:.8+.2*tuck);
+        colors.push(c,c,c,1);
+        if(j<rows&&k<cols){const q=j*(cols+1)+k;idx.push(q,q+1,q+cols+1,q+1,q+cols+2,q+cols+1);}
+       }
+       vd.positions=p;vd.indices=idx;vd.uvs=uv;vd.colors=colors;vd.normals=[];
+       B.VertexData.ComputeNormals(p,idx,vd.normals);
+       const mesh=new B.Mesh(name,scene);vd.applyToMesh(mesh);add(mesh,podFabric,[0,0,0]);
+      };
+      cover('tesana-pod-duvet',-15.12,z,1.57,1.86,false);
+      for(const side of [-1,1])cover('tesana-pod-pillow',-16.235,z+side*.44,.57,.76,true);
      }
      // The pod's own music player face (after the owner's Tesana pod: an old-style amp display). It shows what THIS pod is playing.
      // The owner, 16 Nov 2026: the player and the light panel are on the RIGHT-hand wall (the occupant's right, facing the hatch), not the back wall. Their clicks are
@@ -1424,6 +1480,12 @@
     // Coloured light pools for the interior and street.
     const lights=[];const point=(p,c,i,r)=>{const l=new B.PointLight('ncz-light',v(...p),scene);l.diffuse=B.Color3.FromHexString(c);l.intensity=i;l.range=r;l.parent=target;lights.push(l);};
     if(!low){point([0,3.2,40],'#bcd6ff',30,14);point([0,3.2,58],'#bcd6ff',28,14);point([0,3.3,73.6],'#ffd2ea',20,12);point([-10,3,36],'#38e8ff',.9,14);point([10,3.2,35.5],'#ffb98a',14,12);point([10,3.3,45.4],'#d6e2ff',22,11);point([0,3,23],'#9be8ff',.6,8);point([13,3,33],'#ff8a5c',.9,10);point([14,3,51],'#38e8ff',.8,8);point([38,4,68],'#ffb347',.6,14);}   /* the first six reach the materials (ambient and sun take two of the eight): hallway, hallway, pod room (new; the old west-room lamp it replaces lit nothing), VR, bar, shop */   // the hallway's two lamps: cold white, on the centre line, like the ceiling panels that seem to cast them. They come straight after the vestibule lamp because a material takes only the scene's first 8 lights (ambient, sun and six of these): at the end of the list they lit nothing. The two that now fall off the end, the bar's and the shop's second accent lamps, were the weakest. A PBR lamp falls off with the square of the distance, hence the large numbers; the short range keeps them out of the rooms.
+    // Reuse one short-range ceiling source. Hook it into the interior disposal
+    // list and restrict it to the merged capsule meshes after batching.
+    if(!low){
+     podLamp=new B.PointLight('ncz-berth',v(-5.2,1.38,76.7),scene);
+     podLamp.renderPriority=1;podLamp.range=1.6;podLamp.parent=target;lights.push(podLamp);
+    }
     // No fog of its own indoors: a denser, darker fog was tried (Nov 2026) and the owner found it everywhere and the VR area too dark, so the interior keeps the scene's light haze.
     // ---- Arcade, VR play area and bar after the owner's references (Nov 2026). The rooms, cabinets, booths, counters, people and every interaction stay; this adds each room's own light and dressing.
     // These three keep coloured light (his references do): the hallway standard gives the quality, the room's reference its colour. Drawn light only: no real lamps are added.
@@ -1592,9 +1654,12 @@
     // Merge static meshes by material to keep draw calls low.
     // (by side orientation too: Babylon refuses to merge a model file's meshes with built ones, and the whole material stayed unmerged; night QA 20 Nov 2026)
     for(const [m,all] of staticMeshes)for(const list of Object.values(all.reduce((o,x)=>{(o[x.sideOrientation]=o[x.sideOrientation]||[]).push(x);return o;},{})))if(list.length>1){const merged=B.Mesh.MergeMeshes(list,true,true,undefined,false,false);if(merged){merged.parent=parent;merged.material=m;merged.isPickable=false;if(area==='street')merged.freezeWorldMatrix();
+     if(podLamp&&/^ncz-(tesana-pod-(paint|fabric|rib|vent|facade|lining)|pod-mattress)$/.test(m.name)){
+      podLamp.includedOnlyMeshes.push(merged);
+     }
      // The wall modules' own metals are used only in the hallway:
      // take the room lamps (which stand behind walls) off those meshes.
-     if(/^ncz-kit_(gunmetal|steel|paint)$/.test(m.name))for(const l of lights.slice(3))if(l!==lights[5])l.excludedMeshes.push(merged);   /* the shop lamp (sixth) may light the shop's walls */}}
+     if(/^ncz-kit_(gunmetal|steel|paint)$/.test(m.name))for(const l of lights.slice(3))if(l!==lights[5]&&l!==podLamp)l.excludedMeshes.push(merged);   /* the shop lamp (sixth) may light the shop's walls */}}
     let lastTick=null;
     // Outdoors only: street people behind a building are not drawn or animated, far ones are simplified (street-sight.js).
     const sight=area==='street'&&root.VoidStreetSight?root.VoidStreetSight.start({scene}):null;

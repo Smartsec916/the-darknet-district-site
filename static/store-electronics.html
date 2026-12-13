@@ -101,11 +101,19 @@
       font-style: italic;
     }
 
-    .buy-note {
-      color: #888;
-      font-size: 12px;
-      margin: 8px 0 4px 0;
+    .hak5-notice {
+      margin: -16px auto 0;
+      max-width: 1000px;
+      padding: 12px 16px;
+      text-align: center;
+      text-wrap: balance;
+      font-size: 15px;
+      line-height: 1.6;
+      color: #e2e8f0;
+      background: #0a111b;
+      border-inline: 2px solid #86efb4;
     }
+    .hak5-notice strong { color: #86efb4; }
 
     .buy-button {
       display: inline-block;
@@ -194,6 +202,7 @@
   setInterval(rotateBanner, 8000);
 </script>
 
+<p class="hak5-notice">All products below link to Hak5’s official store at <strong>shop.hak5.org</strong> for current prices and availability.</p>
 <div class="product-grid" id="hak5-grid"></div>
 <script src="script.js"></script>
   <script src="hud.js?v=full-page-scale-1" defer></script>
