@@ -1662,3 +1662,38 @@ test('private guard pool requires strict capture and rejects foreign ownership o
  assert.equal(f.factory.captureGateCleanup(ctx),true);assert.equal(r.dispose(),false);assert.equal(f.factory.confirmDisposed(ctx),false);
  assert.equal(calls,1);assert.equal(r.scene.isDisposed,false);assert.equal(f.sourceScene.isDisposed,false);
 });
+
+test('private destination close polls exact pending gate before capturing history or releasing',()=>{
+ const sourceScene={},scene={},parent={getScene:()=>scene};
+ const scope={account:'pilot',session:{},actor:'iris',generation:1,leg:0,link:'north',lane:'foot',from:'a',to:'b',sourceScene,sourceIdentity:{}};
+ const Q={valid:()=>true,lane:()=>({kind:'foot',gate:'north'}),gate:()=>({id:'north'}),endOf:()=> 'lo',beyond:()=>({quarter:'b'}),solids:()=>[{id:'door',position:[0,0,0],size:[1,1,1]}]};
+ let phase='pending',prepares=0,disposed=0,drained=0,captured=0,verified=0,released=0,handle;
+ const gate={quarter:'b',prepareClose(){prepares++;assert.equal(handle.close(),false);return phase;},dispose(){disposed++;},tick(){throw Error('closed gate ticked');},actorPosition(){return null;}};
+ const resources={scene,parent,dispose(){drained++;return true;}};
+ const mount=createDestinationMount({Q,isCurrent:()=>true,buildGate:()=>gate,makeScene:()=>resources,
+  reserveDestination:()=>()=>{released++;return true;},
+  captureGateCleanup:c=>{captured++;assert.equal(c.gate,gate);assert.equal(c.resources,resources);assert.equal(c.gateOK,true);assert.equal(drained,0);return true;},
+  confirmDisposed:c=>{verified++;assert.equal(c.gate,gate);assert.equal(drained,1);return true;}});
+ handle=mount.open(scope);assert.ok(handle);
+ assert.equal(handle.close(),false);assert.equal(handle.tick(.1,1),false);assert.equal(handle.observe(),null);assert.equal(mount.open(scope),null);
+ assert.deepEqual([prepares,disposed,drained,captured,verified,released],[1,0,0,0,0,0]);
+ assert.equal(mount.recoverQuarantine(),false);
+ assert.deepEqual([prepares,disposed,drained,captured,verified,released],[2,0,0,0,0,0]);
+ phase='ready';assert.equal(mount.recoverQuarantine(),true);
+ assert.deepEqual([prepares,disposed,drained,captured,verified,released],[3,1,1,1,1,1]);
+ assert.equal(handle.close(),true);assert.equal(mount.recoverQuarantine(),false);assert.deepEqual([prepares,disposed,drained,captured,verified,released],[3,1,1,1,1,1]);
+});
+test('failed private gate preparation drains without claiming historical proof or releasing',()=>{
+ const sourceScene={},scene={},parent={getScene:()=>scene};
+ const scope={account:'pilot',session:{},actor:'iris',generation:1,leg:0,link:'north',lane:'foot',from:'a',to:'b',sourceScene,sourceIdentity:{}};
+ const Q={valid:()=>true,lane:()=>({kind:'foot',gate:'north'}),gate:()=>({id:'north'}),endOf:()=> 'lo',beyond:()=>({quarter:'b'}),solids:()=>[{id:'door',position:[0,0,0],size:[1,1,1]}]};
+ let phase='pending',disposed=0,drained=0,verified=0,released=0,gateOK;
+ const gate={quarter:'b',prepareClose:()=>phase,dispose(){disposed++;},tick(){},actorPosition(){return null;}};
+ const mount=createDestinationMount({Q,isCurrent:()=>true,buildGate:()=>gate,makeScene:()=>({scene,parent,dispose(){drained++;return true;}}),
+  reserveDestination:()=>()=>{released++;return true;},captureGateCleanup:c=>{gateOK=c.gateOK;return false;},
+  confirmDisposed:()=>{verified++;return false;}});
+ const handle=mount.open(scope);assert.ok(handle);assert.equal(handle.close(),false);
+ phase='failed';assert.equal(mount.recoverQuarantine(),false);assert.equal(gateOK,false);
+ assert.deepEqual([disposed,drained,verified,released],[1,1,0,0]);assert.equal(mount.open(scope),null);assert.equal(handle.close(),false);
+ assert.equal(mount.recoverQuarantine(),false);assert.deepEqual([disposed,drained,verified,released],[1,1,1,0]);
+});

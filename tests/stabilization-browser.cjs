@@ -399,6 +399,10 @@ const channel=process.env.BROWSER_CHANNEL||'msedge',result={resources:[],vr:[],t
     checks.factoryLateDetached=lateContainer?.scene===ownedResources.scene&&ownedPool.container(lateId)===null;
     offLate();
     checks.factoryCloseDeferred=ownedHandle.close()===false&&ownedResources.scene.isDisposed===false&&ownedReleases===0;
+    checks.factoryObserverPending=ownedGate.cleanupSnapshot()===null&&nodes.length>0&&nodes.every(n=>!n.isDisposed())&&ownedHandle.tick(.1,1)===false&&ownedMount.open(lateScope)===null;
+    await new Promise(resolve=>setTimeout(resolve,0));
+    // Poll the real mount close; the held import still denies admission.
+    checks.factoryCloseAfterObservers=ownedHandle.close()===false&&ownedReleases===0;
     const history=ownedGate.cleanupSnapshot();
     checks.factoryMissingHumanProof=Object.isFrozen(history)&&history.humanGuards===false&&history.humanMaterials===false;
     checks.factoryClonesReleased=nodes.length>0&&nodes.every(n=>n.isDisposed()===true&&ownedPool.instanceAnimationCleanupVerified(n)===true&&ownedPool.instanceMorphCleanupVerified(n)===true);
@@ -501,6 +505,8 @@ const channel=process.env.BROWSER_CHANNEL||'msedge',result={resources:[],vr:[],t
      console.log('NPC AUTHORED HUMAN TEXTURE OWNERSHIP',JSON.stringify({maps:humanMaps.length,containerTextures:containerTextures.size,registered:humanMaps.filter(t=>sceneTextures.includes(t)).length,sceneOwned:humanMaps.filter(t=>t.getScene()===humanResources.scene).length,containerOwned:humanMaps.filter(t=>containerTextures.has(t)).length,missing:humanMaps.filter(t=>!sceneTextures.includes(t)).map(t=>({name:t.name,sceneOwned:t.getScene()===humanResources.scene,containerOwned:containerTextures.has(t)}))}));
      caseChecks.humanTexturedMaterials=humanMaps.length>0&&humanMaps.every(t=>t.getScene()===humanResources.scene&&sceneTextures.includes(t));
     }
+    caseChecks.humanObserverPending=humanHandle.close()===false&&humanGate.cleanupSnapshot()===null&&humanCleanupContext===null&&humanResources.scene.isDisposed===false&&humanOwners.length>0&&humanOwners.every(({node})=>!node.isDisposed())&&humanHandle.tick(.1,1)===false&&humanGate.doors.secure(false)===false&&humanReleases===0&&externalContexts.length===0&&humanMount.open(humanScope)===null;
+    await new Promise(resolve=>setTimeout(resolve,0));
     caseChecks.humanNoAdmission=humanHandle.close()===false&&humanReleases===0&&humanMount.open(humanScope)===null;
     caseChecks.humanSceneDrained=humanResources.scene.isDisposed===true&&humanMaterials.every(m=>!humanResources.scene.materials.includes(m));
     if(authored){

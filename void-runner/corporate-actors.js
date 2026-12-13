@@ -23,7 +23,7 @@
     dispose(false,true) must dispose the robot first (corporate-build.js and ncz-gates.js do; the Quay scenes dispose their world without materials). */
  const FAR=70,MID=28,HEAD_TURN=1.2;   // metres from the camera: beyond FAR the clip is frozen, beyond MID it moves on every third frame; the head turns at most HEAD_TURN radians from the body
  function wearModel(r,{B,scene,shell,look,useSharedModel=true,assetProvider}){
-  const none={dispose(){},prepareObserverCleanup:()=>false,assetSubscriptionCleanupVerified:()=>false,observerCleanupVerified:()=>false,instanceCleanupVerified:()=>false};
+  const none={dispose(){},prepareObserverCleanup:()=>false,observerCleanupPreparationState:()=>'failed',assetSubscriptionCleanupVerified:()=>false,observerCleanupVerified:()=>false,instanceCleanupVerified:()=>false};
   // Isolated checkpoints may only use an explicitly supplied, live, scene-owned provider. Never fall back to the player cache.
   let A;
   if(useSharedModel)A=root.VoidAssets;
@@ -100,8 +100,15 @@
    }
    return !observerStopFailed&&member(beforeObservable,tick)===false&&member(afterObservable,after)===false;
   }
+  function observerCleanupPreparationState(){
+   if(useSharedModel||gone||!observersTracked||observerStopFailed)return 'failed';
+   if(!observerStopRequested)return 'unstarted';
+   const before=member(beforeObservable,tick),afterMember=member(afterObservable,after);
+   if(before===null||afterMember===null)return 'failed';
+   return before===false&&afterMember===false?'ready':'pending';
+  }
   ask();
-  return {instanceCleanupVerified,prepareObserverCleanup,observerCleanupVerified(){return gone&&!observerStopFailed&&observersTracked&&member(beforeObservable,tick)===false&&member(afterObservable,after)===false;},assetSubscriptionCleanupVerified(){if(!gone)return false;try{return off?.isSubscribed?.()===false;}catch(e){return false;}},dispose(){if(gone)return;gone=true;try{off?.();}catch(e){}if(!observerStopRequested){beforeObservable.remove(tick);if(after)afterObservable.remove(after);}
+  return {instanceCleanupVerified,prepareObserverCleanup,observerCleanupPreparationState,observerCleanupVerified(){return gone&&!observerStopFailed&&observersTracked&&member(beforeObservable,tick)===false&&member(afterObservable,after)===false;},assetSubscriptionCleanupVerified(){if(!gone)return false;try{return off?.isSubscribed?.()===false;}catch(e){return false;}},dispose(){if(gone)return;gone=true;try{off?.();}catch(e){}if(!observerStopRequested){beforeObservable.remove(tick);if(after)afterObservable.remove(after);}
    try{ctrl?.dispose();}catch(e){}try{node?.dispose(false,false);}catch(e){}node=null;r.model=null;r.anim=null;}};
  }
  function buildRobot({B,scene,parent,own,id,x=0,z=0,yaw=0,look,useSharedModel=true,assetProvider}){
@@ -134,6 +141,7 @@
    look(worldYaw){this.headYaw=wrap(worldYaw-rootN.rotation.y);head.rotation.y=this.headYaw;},
    assetSubscriptionCleanupVerified(){return wearing.assetSubscriptionCleanupVerified();},
    prepareObserverCleanup(){return wearing.prepareObserverCleanup();},
+   observerCleanupPreparationState(){return wearing.observerCleanupPreparationState();},
    observerCleanupVerified(){return wearing.observerCleanupVerified();},
    instanceCleanupVerified(){return wearing.instanceCleanupVerified();},
    // Primitive materials are registered in the caller's own list. A retained imported descendant may still use container-owned materials.

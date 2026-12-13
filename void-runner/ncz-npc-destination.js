@@ -18,13 +18,24 @@
   }
   function allowed(s){try{return isCurrent(s)===true;}catch{return false;}}
   function close(rec){
-   if(rec.closed)return rec.cleanupOK;
+   if(rec.cleaning||rec.recovering)return false;
+   if(rec.closed&&!rec.closePending)return rec.cleanupOK;
    if(rec.retirement)return false;
    rec.closed=true;rec.cleaning=true;rec.people.clear();rec.cleanupOK=false;
    // A reentrant close must not acknowledge cleanup that is still in progress.
    // If the isolated scene cannot be confirmed disposed, quarantine this slot.
    // A fresh factory requires explicit external recovery; do not spawn a duplicate.
    let gateOK=true,sceneOK=true;
+   // Private gate preparation may wait for Babylon's deferred observer removal.
+   // The closed handle stays inert and the original slot remains reserved.
+   // Never capture history or dispose the scene while removal is pending.
+   if(typeof rec.gate?.prepareClose==='function'){
+    let phase='failed';
+    try{phase=rec.gate.prepareClose();}catch{}
+    if(phase==='pending'){rec.closePending=true;rec.cleaning=false;return false;}
+    if(phase!=='ready')gateOK=false;
+   }
+   rec.closePending=false;
    try{if(rec.gate?.dispose()===false)gateOK=false;}catch{gateOK=false;}
    // Capture the exact gate result while its isolated scene still exists.
    if(rec.resources&&captureGateCleanup!==undefined){
@@ -62,7 +73,7 @@
   function open(request){
    if(slot||!route(request))return null;
    const scope=Object.freeze(Object.fromEntries(['account','session','actor','generation','leg','link','lane','from','to','sourceScene','sourceIdentity','sourceController','sourceLease'].map(k=>[k,request[k]])));
-   const rec={scope,people:new Map(),closed:false,cleanupOK:true,gate:null,resources:null,node:null,owner:null,checkingOwner:false,releaseReservation:null,factoryStarted:false,gateAttempted:false};
+   const rec={scope,people:new Map(),closed:false,closePending:false,cleanupOK:true,gate:null,resources:null,node:null,owner:null,checkingOwner:false,releaseReservation:null,factoryStarted:false,gateAttempted:false};
    slot=rec;
    try{
     if(!allowed(scope))throw new Error('Stale destination scope');
@@ -363,7 +374,12 @@
   // No caller-supplied proof or replacement scene is accepted.
   function recoverQuarantine(){
    const rec=slot;
-   if(!rec||!rec.closed||rec.cleanupOK||rec.cleaning||rec.recovering||typeof confirmDisposed!=='function')return false;
+   if(!rec||!rec.closed||rec.cleanupOK||rec.cleaning||rec.recovering)return false;
+   // Poll the original preparation, not a replacement or an external verifier.
+   // If it completes but ordinary verification denies release, leave recovery
+   // for a later call; do not invoke the verifier twice on the same attempt.
+   if(rec.closePending)return close(rec);
+   if(typeof confirmDisposed!=='function')return false;
    rec.recovering=true;
    try{
     const context=Object.freeze({scope:rec.scope,resources:rec.resources,gate:rec.gate,factoryStarted:rec.factoryStarted});
