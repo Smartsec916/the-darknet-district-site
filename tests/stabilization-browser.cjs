@@ -335,6 +335,20 @@ const channel=process.env.BROWSER_CHANNEL||'msedge',result={resources:[],vr:[],t
    const scope={account:'private-robot-fixture',session:{},actor:'private-robot',generation:1,leg:0,link:'north-fixture',lane:'north:foot-w',from:'oldtown',to:'avenue',sourceScene:source,sourceIdentity:{}};
    const factory=createIsolatedSceneFactory({B,engine,Q,quality:'low',requireGateCleanup:true,confirmGateDisposed:()=>true});
    const spec=VoidCrowd.robotModel(),names=['container','instance','requestModel','onLoaded'],saved=Object.fromEntries(names.map(k=>[k,A[k]])),sharedCalls=[];
+   // Keep the cumulative zero-call assertion; record the exact caller before
+   // throwing so native CI distinguishes private leaks from unrelated async
+   // player work that can outlive the held RAF. Do not suppress any call.
+   const sharedCallDetails=[];
+   const trapShared=(phase,k)=>function(...args){
+    sharedCalls.push(k);
+    const error=Error('Private guard accessed shared asset cache: '+phase+': '+k);
+    if(sharedCallDetails.length<32)sharedCallDetails.push({
+     phase,method:k,asset:typeof args[0]==='string'?args[0].slice(0,180):null,
+     parentScene:args[1]?.getScene?.()===source?'player':args[1]?.getScene?.()?'other':null,
+     stack:String(error.stack||'').slice(0,5000)
+    });
+    throw error;
+   };
    let resources,gate,pool,handle,releases=0;
    try{
     const mount=createDestinationMount({Q,isCurrent:()=>true,reserveDestination:()=>()=>{releases++;return true;},
@@ -347,7 +361,7 @@ const channel=process.env.BROWSER_CHANNEL||'msedge',result={resources:[],vr:[],t
     const bodyContainer=pool.container(spec.id),heldContainer=pool.container(spec.held.id);
     if(!bodyContainer||!heldContainer)throw Error('Private robot fixture asset import failed');
     checks.robotContainersOwned=bodyContainer!==heldContainer&&bodyContainer.scene===resources.scene&&heldContainer.scene===resources.scene;
-    for(const k of names)A[k]=()=>{sharedCalls.push(k);throw Error('Private robot accessed shared asset cache: '+k);};
+    for(const k of names)A[k]=trapShared('robot',k);
     checks.robotGateTick=handle.tick(.1,0)===true;
     const robots=gate.guards.filter(p=>p.kind==='robot'||p.kind==='function');
     checks.robotModelsMounted=robots.length>0&&robots.every(p=>p.robot?.model?.getScene()===resources.scene&&p.robot.shell.isEnabled()===false);
@@ -402,7 +416,7 @@ const channel=process.env.BROWSER_CHANNEL||'msedge',result={resources:[],vr:[],t
     if(!ownedHandle||!ownedPool)throw Error('Factory private guard fixture failed to mount');
     checks.factoryOwnsProvider=ownedResources.guardModelProvider===ownedPool&&ownedPool.ownsScene(ownedResources.scene)===true&&ownedPool.ownsScene(source)===false;
     checks.factoryRobotAssets=await ownedPool.requestModel(spec.id,spec.def)===true&&await ownedPool.requestModel(spec.held.id,spec.held.def)===true;
-    for(const k of names)A[k]=()=>{sharedCalls.push(k);throw Error('Factory guard accessed shared cache: '+k);};
+    for(const k of names)A[k]=trapShared('factory-robot',k);
     checks.factoryRobotTick=ownedHandle.tick(.1,0)===true;
     const robots=ownedGate.guards.filter(p=>p.kind==='robot'||p.kind==='function');
     const nodes=robots.flatMap(p=>[p.robot?.model,p.robot?.held]).filter(Boolean);
@@ -491,7 +505,7 @@ const channel=process.env.BROWSER_CHANNEL||'msedge',result={resources:[],vr:[],t
     const loaded=await Promise.all([...humanLooks.map((l,i)=>humanPool.requestModel(humanIds[i],VoidCrowd.modelDefinition(l))),humanPool.requestModel(spec.id,spec.def),humanPool.requestModel(spec.held.id,spec.held.def)]);
     caseChecks.humanModelsLoaded=loaded.every(Boolean);
     if(authored)caseChecks.humanActualFiles=authoredLoads.size===humanIds.length&&humanIds.every(id=>authoredLoads.get(id)>100000);
-    for(const k of names)A[k]=()=>{sharedCalls.push(k);throw Error('Private human guard accessed shared cache: '+k);};
+    for(const k of names)A[k]=trapShared(authored?'authored-human':'synthetic-human',k);
     caseChecks.humanGateTick=humanHandle.tick(.1,0)===true;
     const humans=humanGate.guards.filter(p=>p.kind==='private');
     if(authored)robotEvidence=humanGate.guards.filter(p=>p.kind==='robot'||p.kind==='function').map(p=>{
@@ -549,6 +563,7 @@ const channel=process.env.BROWSER_CHANNEL||'msedge',result={resources:[],vr:[],t
    }
    for(const [key,value] of Object.entries(caseChecks))checks[authored?'authored'+key[0].toUpperCase()+key.slice(1):key]=value;
    }
+   observations.sharedCache={total:sharedCalls.length,calls:sharedCallDetails};
   }finally{
    off?.();for(const clone of clones)if(clone&&!clone.isDisposed())clone.dispose(false,false);
    for(const pool of pools)pool.dispose();left.dispose();right.dispose();
