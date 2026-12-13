@@ -389,7 +389,7 @@
    if(mat===handrail||mat===stairConcrete||mat===stairEdge)for(const lamp of stairLights)lamp.includedOnlyMeshes.push(mm);
    if(mat===poolM)mm.alphaIndex=2;mm.freezeWorldMatrix();own.push(mm);made.meshes++;}
   for(const g of (scene.effectLayers||[]).filter(l=>l.addExcludedMesh&&/glow/i.test(l.getClassName?.()||'')))for(const o of own)if(o.getTotalVertices&&!/back-glow/.test(o.material?.name||''))g.addExcludedMesh(o);
-  return {stats:()=>({...made}),underDoor:id=>underDoors[id]||null,dispose(){for(const o of own.reverse())try{o.dispose();}catch{}own.length=0;groups.clear();}};}
+  return {floorMaterial:floorM,stats:()=>({...made}),underDoor:id=>underDoors[id]||null,dispose(){for(const o of own.reverse())try{o.dispose();}catch{}own.length=0;groups.clear();}};}
 
  // Babylon uses left-handed winding here. Keep the computed face normal
  // aligned with the vertex normals, otherwise players see the subfloor.

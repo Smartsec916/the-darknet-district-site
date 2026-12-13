@@ -72,11 +72,11 @@
   const KIT='textures/district-interior/kit_';
   const S={
    wall:surf('wall',KIT+'gunmetal','_','#7c7a88',{spec:.24,power:42,glow:.2,orm:1,pt:2.6}),              // near-black weathered metal: scratches and rust blooms
-   concrete:surf('concrete',KIT+'concrete','_','#a9a6b2',{spec:.05,glow:.2,orm:1,pt:2.6}),              // stained, streaked concrete panels (inside)
-   front:surf('front',KIT+'concrete','_','#c4c1cc',{spec:.06,glow:.42,orm:1,pt:2.4}),                   // the same concrete on the street, lifted a little for the night
+   concrete:surf('concrete',KIT+'concrete','_','#a9a6b2',{spec:.05,glow:interior&&.2,orm:1,pt:2.6}),              // stained, streaked concrete panels (inside)
+   front:surf('front',KIT+'concrete','_','#c4c1cc',{spec:.06,glow:interior&&.42,orm:1,pt:2.4}),                   // the same concrete on the street, lifted a little for the night
    floor:surf('floor','textures/ncz/concrete-mold','-','#6a6574',{spec:.55,power:96,glow:.16,bump:.5,wet:1,f0:6,pt:1.1,tag:'floor'}),   // dark and damp: it mirrors the neon
-   steel:surf('steel',KIT+'steel','_','#6f6d78',{spec:.42,power:64,glow:.16,orm:1,pt:1.8}),                   // brushed metal: doors, ducts, frames
-   rust:surf('rust',KIT+'metal','_','#b9b2b4',{spec:.16,glow:.24,orm:1,pt:2.6}),                        // dark oxidised metal: ceilings, pipes, old plant
+   steel:surf('steel',KIT+'steel','_','#6f6d78',{spec:.42,power:64,glow:interior&&.16,orm:1,pt:1.8}),                   // brushed metal: doors, ducts, frames
+   rust:surf('rust',KIT+'metal','_','#b9b2b4',{spec:.16,glow:interior&&.24,orm:1,pt:2.6}),                        // dark oxidised metal: ceilings, pipes, old plant
    wood:surf('wood','vr/textures/wood-floor','-','#8d7667',{spec:.28,power:56,glow:.16,rough:.32,f0:3,pt:1.3,tag:'floor'}),   // lacquered boards
    cloth:surf('cloth','vr/textures/fabric','-','#5d5f69',{spec:.04,glow:.2,twoSided:true,rough:.95,pt:1.1})};
   // (On Low a few near-identical dark materials are one, so that the contact shadows and the merged light pools cost it no extra draw calls.)
@@ -319,10 +319,57 @@
 
  // ================================================================ the STREET side ================================================================
  // create({B,scene,parent,quality}) -> {tick(cam,dt,time), inside(cam), doors, people, state(), dispose()}
- function create({B,scene,parent,quality}){
+ // The artist's lamp positions also drive the street's pavement bake. Render
+ // the vertical surfaces from the actual lamp centres so the door can slide.
+ function serviceLighting(k,materials){
+  const {B,scene}=k;
+  if(!B.MaterialPluginBase||scene.getEngine().isWebGPU)return;
+  const f=n=>n.toFixed(3);
+  const lamps=MK.SERVICE_LIGHTS.map(([x,y,r,g,b])=>
+    `spill+=serviceCone(p,n,vec3(${f(x)},${f(y)},-90.65),vec3(${f(r)},${f(g)},${f(b)}));`).join('\n');
+  const fn=`vec3 serviceCone(vec3 p,vec3 n,vec3 lamp,vec3 power){
+    vec3 delta=lamp-p;
+    float d2=dot(delta,delta);
+    if(d2>36.)return vec3(0.);
+    vec3 l=delta*inversesqrt(max(.001,d2));
+    float shade=1.-smoothstep(8.,36.,d2);
+    float hood=smoothstep(-.38,.12,l.y);
+    return power*shade*hood*(.32+.68*max(0.,dot(n,l)))/(1.+d2);
+  }`;
+  // Standard combines its diffuse maps in gamma space. Add irradiance in linear space.
+  const code=standard=>`{
+   vec3 p=vPositionW-vec3(${f(OX)},0.,${f(OZ)});
+   vec3 n=normalW;
+   vec3 spill=vec3(0.);
+   if(p.z< -89.90){
+     ${lamps}
+   }else if(p.z> -74.1){
+     spill+=serviceCone(p,n,vec3(81.75,2.82,-73.25),vec3(1.,.74,.53));
+     spill+=serviceCone(p,n,vec3(81.75,4.,-73.14),vec3(.74,.16,.36));
+     spill+=serviceCone(p,n,vec3(88.6,3.05,-73.25),vec3(.7,.35,.1));
+   }
+   ${standard?'color.rgb=toGammaSpace(toLinearSpace(color.rgb)+toLinearSpace(baseColor.rgb*vDiffuseColor.rgb)*spill*17.0);':'finalDiffuse+=surfaceAlbedo.rgb*spill*8.5;'}
+  }`;
+  class ServiceLamp extends B.MaterialPluginBase{
+   constructor(m){super(m,'ServiceLamp',173,{MILKED_SERVICE:false});this._enable(true)}
+   getClassName(){return 'ServiceLamp'}
+   prepareDefines(d){d.MILKED_SERVICE=true}
+   getCustomCode(type){
+    if(type!=='fragment')return null;
+    // Babylon collects hook names during super(), before subclass fields exist.
+    const standard=this._material instanceof B.StandardMaterial;
+    return {CUSTOM_FRAGMENT_DEFINITIONS:fn,[standard?'CUSTOM_FRAGMENT_BEFORE_FOG':'CUSTOM_FRAGMENT_BEFORE_FINALCOLORCOMPOSITION']:code(standard)};
+   }
+  }
+  for(const m of materials){
+   m.emissiveTexture=null;m.emissiveColor=B.Color3.Black();
+   new ServiceLamp(m);
+  }
+ }
+ function create({B,scene,parent,quality,assets}){
   const k=kit({B,scene,parent,quality,area:'street'}),{S,M,G,box,rbox,tbox,cyl,pipe,cone,ball,sign,picture,screen,plane,flat,pool,wash,metal,trim,dark,black,pink,green,greenDim,pinkDim,glowW,warm,red,logo,droplets,FONT,LOGO,HAN,low,fx0,fx1,fz0,fz1,FZ,BZ,dx}=k;
   const TOP=9,cx0=(fx0+fx1)/2,cz0=(fz0+fz1)/2,dh=DOOR.half,dH=DOOR.height;
-  const brick=k.S.brick=(()=>{const m=new B.StandardMaterial('milked-brick',scene),t=n=>{const x=new B.Texture(HERE+'assets/textures/ncz/'+n+'.jpg',scene);x.wrapU=x.wrapV=B.Texture.WRAP_ADDRESSMODE;k.own.push(x);return x;};m.diffuseTexture=t('brick-color');m.diffuseColor=new B.Color3(.62,.58,.6);if(!low){m.bumpTexture=t('brick-normal');}const e=t('brick-color');e.level=.3;m.emissiveTexture=e;m.specularColor=new B.Color3(.04,.04,.04);k.own.push(m);return m;})();
+  const brick=k.S.brick=(()=>{const m=new B.StandardMaterial('milked-brick',scene),t=n=>{const x=new B.Texture(HERE+'assets/textures/ncz/'+n+'.jpg',scene);x.wrapU=x.wrapV=B.Texture.WRAP_ADDRESSMODE;k.own.push(x);return x;};m.diffuseTexture=t('brick-color');m.diffuseColor=new B.Color3(.62,.58,.6);if(!low){m.bumpTexture=t('brick-normal');}m.specularColor=new B.Color3(.04,.04,.04);k.own.push(m);return m;})();
   // ---------------- the shell: the old building's concrete, 9 m high, with a dark roof slab ----------------
   box(fx1-fx0+.4,.3,fz1-fz0+.4,cx0,TOP+.15,cz0,dark);
   for(const sg of SEGMENTS.filter(s=>/^(front|rear|west|east)$/.test(s[0]))){const [id,axis,c]=sg;
@@ -403,13 +450,42 @@
 
   // ---------------- the alley back (faces south onto the service alley): the steel staff door, a caged green lamp, plant and bins ----------------
   const bo=BZ-.16,rx=REAR.x,rH=REAR.height;
-  box(.34,.2,.22,rx,rH+.42,bo-.06,metal);box(.24,.12,.16,rx,rH+.3,bo-.06,G('rear-lamp',GREEN,.85));flat(pool(GREEN,3,2.4,rx,.03,BZ-1.3,.3));
+  const enamel=M('guarded-housing','#b5b5b5');
+  for(const [x,y,r,g,b] of MK.SERVICE_LIGHTS){
+   // The adjoining corrugated wall is recessed by 26 cm.
+   const mount=x<fx0?BZ+.1:bo;
+   const lamp=assets?.instance?.('ncz:bulkhead',k.node);
+   if(lamp){
+    lamp.position.set(x,y,mount);
+    for(const mesh of lamp.getChildMeshes().filter(m=>m.getTotalVertices())){
+     const part=mesh.sourceMesh?mesh.sourceMesh.clone(mesh.name,mesh.parent,true):mesh;
+     if(part!==mesh)mesh.dispose();
+     part.material=enamel;part.isPickable=false;part.hasVertexAlpha=false;part.useVertexColors=true;
+    }
+   }else{
+    box(.64,.075,.37,x,y+.075,mount-.2,metal);
+    box(.34,.15,.09,x,y+.04,mount-.03,trim);
+   }
+   const lens=x===rx?green:r>g?warm:G('cool-work','#abd6e8',.92);
+   cyl(.119,.54,x,y-.011,mount-.26,lens,false,12).rotation.z=PI/2;
+   if(x!==rx){
+    pipe(.025,3.6-y,'y',x,(y+3.6)/2,mount-.022,trim);
+    box(.15,.14,.12,x,3.6,mount-.06,metal);
+   }
+  }
   sign(1.5,.42,rx+1.75,1.75,bo-.02,TOS,360,100,(g,w,h)=>{g.fillStyle='#0c0c11';g.fillRect(0,0,w,h);g.strokeStyle='#4a4e58';g.lineWidth=4;g.strokeRect(4,4,w-8,h-8);g.fillStyle='#fff';g.font=LOGO(30);g.textAlign='left';g.textBaseline='middle';g.fillText(CONFIG.NAME,16,34);droplets(g,170,32,44);g.font=FONT(18);g.fillStyle=GREEN;g.fillText('STAFF · DELIVERIES',16,74);});
-  box(2,1.25,.95,87,.65,-90.65,M('dumpster','#243a33','#0d1613'));box(2.06,.1,1,87,1.32,-90.65,M('dumpster-lid','#17231f','#080d0b'));for(const s of [-1,1])cyl(.14,.1,87+s*.8,.07,-91.05,dark,false,8).rotation.x=PI/2;
+  box(2,1.25,.95,87,.65,-90.65,M('dumpster','#527869'));box(2.06,.1,1,87,1.32,-90.65,M('dumpster-lid','#344242'));for(const s of [-1,1])cyl(.14,.1,87+s*.8,.07,-91.05,dark,false,8).rotation.x=PI/2;
+  if(!low){
+   for(const d of [-.88,-.45,0,.45,.88])box(.052,.91,.055,87+d,.64,-91.13,trim);
+   for(const d of [-1,1]){
+    box(.13,.14,.48,87+d,.91,-90.65,metal);
+    pipe(.022,.46,'z',87+d*1.07,.92,-90.65,trim);
+   }
+   box(2.08,.07,1.04,87,1.21,-90.65,metal);
+  }
   box(1.2,.6,.9,97.4,.3,-92.75,M('crate','#3a3128','#17130f'));box(.9,.55,.8,97.5,.88,-92.8,M('crate-b','#2c2f36','#111317'));
   if(!low){for(const x of [80.5,84,90.5]){tbox(1.1,.75,.5,x,2.9,bo-.25,S.steel,1.2);cyl(.5,.04,x,2.9,bo-.52,dark,false,12).rotation.x=PI/2;box(.05,2.5,.05,x+.7,1.25,bo-.03,trim);}
    pipe(.09,14,'x',86,3.6,bo-.06,S.rust);cyl(.12,TOP-.5,79,(TOP-.5)/2,bo-.06,S.rust,false,8);
-   box(.26,.14,.2,83,2.5,bo-.08,metal);box(.18,.06,.14,83,2.41,bo-.08,warm);flat(pool(WARM,2.6,2.2,83,.03,BZ-1.2,.2));
    sign(1.1,1.1,89,1.5,bo-.02,TOS,128,128,(g,w,h)=>{g.clearRect(0,0,w,h);g.globalAlpha=.5;droplets(g,w/2-4,h/2-4,92);});}
 
   // ---------------- the two rooms that exist on both sides ----------------
@@ -423,6 +499,9 @@
   // contact shadows under the things that stand on the pavement
   k.blob(84.2,-73.22,.9,.9,.036);k.blob(87,-90.65,2.8,1.7,.036);k.blob(97.4,-92.75,1.8,1.5,.036);
   k.vestibule();k.lobby();k.finish();
+  const receivers=new Set([S.front,S.steel,S.rust,S.concrete,brick,enamel,metal,trim,dark,black]);
+  for(const m of k.own)if(/^milked-(dumpster|crate)/.test(m.name))receivers.add(m);
+  serviceLighting(k,receivers);
   const doors=k.doorControl();
   function tick(wcam,dt){if(k.disposed)return;const cam=toLocal(wcam),d=cam?distance(cam.x,cam.z):999,dz=d*(root.VoidZoom?root.VoidZoom.now():1);if(d<40)doors.tick(dt,cam);k.animate(dt,cam,dz<30);   /* dz: the distance as a zoomed camera shows it (zoom-detail.js) */
    if(wet){wet.setEnabled(d<36);if(d<36&&k.clock>wetNext){wetNext=k.clock+(k.clock<40?4:1e9);wetMirror.renderList=k.reflectIn([],true);}}}

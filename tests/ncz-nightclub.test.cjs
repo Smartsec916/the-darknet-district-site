@@ -92,7 +92,7 @@ test('the club is named in one place, is off outside a browser, and the code-bui
  const fs=require('node:fs'),src=fs.readFileSync('void-runner/ncz-nightclub.js','utf8');
  assert.equal(club.NAME,'NULL');club.force(null);assert.equal(club.enabled(),false,'tests and tools see the plain city unless they force the club on');
  assert.match(src,/if\(typeof document==='undefined'\|\|!root\.location\)return false;/);assert.match(src,/nightclub=0/,'a switch to turn it off');
- assert.match(src,/method:'HEAD'/,'asks whether the purchased model is published before trying to load it');assert.match(src,/buildOwn\(\);placeBeams\(\);state\.phase='ready';state\.variant='built'/);
+ assert.equal(club.hasPack(),false);assert.doesNotMatch(src,/method:'HEAD'/);assert.match(src,/buildOwn\(\);placeBeams\(\);state\.phase='ready';state\.variant='built'/);
  const ids=club.solids().map(s=>s.id);for(const id of ['club-bar','club-vip-sofa','club-vip-table'])assert(ids.includes(id),id+' blocks movement');
  const [dx0,dx1,dz0,dz1]=club.BUILT.dance;for(const b of club.BUILT.solid)assert(b.x1<dx0||b.x0>dx1||b.z1<dz0||b.z0>dz1,b.id+' is not on the dance floor');
  for(const b of club.BUILT.solid)assert(b.x0>club.HALL[0]&&b.x1<club.HALL[1]&&b.z0>club.HALL[2]&&b.z1<club.HALL[3],b.id+' is inside the hall');

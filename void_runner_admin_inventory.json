@@ -79415,7 +79415,7 @@
       "spawn"
     ]
   },
-  "revision": "92a8e456a6c575be",
+  "revision": "3d02c5b1052830cd",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -96429,19 +96429,19 @@
     },
     {
       "source": "void-runner/milked-build.js",
-      "line": 392,
+      "line": 439,
       "text": "/* Finding it from Main Street (the owner, 16 Nov 2026: \"I couldn't get to Milked\"; the side street had nothing on Main Street saying what is down it). A blade sign on a bracket",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/milked-build.js",
-      "line": 710,
+      "line": 789,
       "text": "function speakerNow(){try{const line=typeof speech!=='undefined'&&speech?.lines?.[speech.index];if(line){lastSpeaker=line.who;return lastSpeaker;}return root.VoidConversationUI?.isOpen?lastSpeaker:(lastSpeaker=null);}catch{return null;}}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/milked-build.js",
-      "line": 752,
+      "line": 831,
       "text": "/* Where Eva and Fish face: a gesture's turn (Mission 003: Eva turns toward the staff-only door as she says where Fish is), else toward the player while she is",
       "kind": "source-reference"
     },
@@ -96519,8 +96519,8 @@
     },
     {
       "source": "void-runner/milked.js",
-      "line": 206,
-      "text": "const api={STAFF_DOOR:P(STAFF_DOOR),STAFF_FLAG,staffAccess,staffSolid,OFFSET,LOCAL,OLD_BLOCK,fromOld,CONFIG,MODELS:WMODELS,DIALOGUE,MISSION,FOOTPRINT:WFOOTPRINT,LANE:WLANE,ALLEY:WALLEY,DOOR:WDOOR,INNER:WINNER,REAR:WREAR,VESTIBULE:WVESTIBULE,HALL:WHALL,LOBBY:WLOBBY,LOBBY_N:WLOBBY_N,LOBBY_W:WLOBBY_W,DOORS:WDOORS,GATES:WGATES,KEY,AREA,T,H,CEIL,spansOf,gateAt,atCentre,openable,layout,TAXI:WTAXI,SEGMENTS:WSEGMENTS,FURNITURE:WFURNITURE,ROOMS:WROOMS,STUDIOS:WSTUDIOS,DANCES,danceTurn,INTERACTIONS:WINTERACTIONS,PLACES:WPLACES,BOUNDS:WBOUNDS,inside:winside,distance:wdistance,roomAt:wroomAt,solids,interactions};",
+      "line": 211,
+      "text": "const api={SERVICE_LIGHTS,STAFF_DOOR:P(STAFF_DOOR),STAFF_FLAG,staffAccess,staffSolid,OFFSET,LOCAL,OLD_BLOCK,fromOld,CONFIG,MODELS:WMODELS,DIALOGUE,MISSION,FOOTPRINT:WFOOTPRINT,LANE:WLANE,ALLEY:WALLEY,DOOR:WDOOR,INNER:WINNER,REAR:WREAR,VESTIBULE:WVESTIBULE,HALL:WHALL,LOBBY:WLOBBY,LOBBY_N:WLOBBY_N,LOBBY_W:WLOBBY_W,DOORS:WDOORS,GATES:WGATES,KEY,AREA,T,H,CEIL,spansOf,gateAt,atCentre,openable,layout,TAXI:WTAXI,SEGMENTS:WSEGMENTS,FURNITURE:WFURNITURE,ROOMS:WROOMS,STUDIOS:WSTUDIOS,DANCES,danceTurn,INTERACTIONS:WINTERACTIONS,PLACES:WPLACES,BOUNDS:WBOUNDS,inside:winside,distance:wdistance,roomAt:wroomAt,solids,interactions};",
       "kind": "source-reference"
     },
     {
@@ -99261,13 +99261,13 @@
     },
     {
       "source": "void-runner/ncz-nightclub.js",
-      "line": 227,
+      "line": 234,
       "text": "Mission 002's photo needs both. No dialogue for him (what Admin learns about him is the owner's to write). Nobody talks to either of them.",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/ncz-nightclub.js",
-      "line": 228,
+      "line": 235,
       "text": "The conversation (BEATS): she talks, he listens; he talks with his hands, she listens; she glances at her device (the screen brightens) while he looks round the",
       "kind": "source-reference"
     },
@@ -99369,19 +99369,19 @@
     },
     {
       "source": "void-runner/neochinatown.js",
-      "line": 1626,
+      "line": 1649,
       "text": "rooms.every(dt=>{if(!ctrl||gone)return;const now=typeof speech!=='undefined'&&!!speech&&speech.lines?.[speech.index]?.who==='Bartender';if(now!==talking){talking=now;ctrl.play(now?'talk':'idle');next=8+Math.random()*8;return;}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/neochinatown.js",
-      "line": 1919,
+      "line": 1942,
       "text": "const podPick=(x,y)=>{   // (x, y) is where the pointer is in the window. The game's picture is drawn smaller than the window and stretched whenever the quality setting says so, so the point is first brought to the picture's own size: without this a click landed beside what was drawn.",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/neochinatown.js",
-      "line": 2196,
+      "line": 2219,
       "text": "const playableGames=new Set((root.VoidNeoChinatown?.arcade||api.arcade).filter(c=>c.playable).map(c=>c.game));   /* a switched-on cabinet invites play; only the placeholders say COMING SOON */",
       "kind": "source-reference"
     },
@@ -103428,7 +103428,7 @@
     "void-runner/character-assembler.js": "cbbfcc218f60efff637665fd7336c3295a9f1aeecd3704c6a0d60af30d15389f",
     "void-runner/character-catalog.js": "338549a049498fed9221265fe94b0100445cbb2f17f8cdc40a077057b70b1e5d",
     "void-runner/character-creator.js": "3843aba7a835d6c0f47f36eb4cd4d0e7b02c6eb1f57a90eea67bcbc71e229698",
-    "void-runner/character-finish.js": "4fc7c0c8dd611061b6664284fe9dbee2708169cf01147e4db9afc0cb6a40908d",
+    "void-runner/character-finish.js": "d4d8daa9647ab98f8b86de1e3ae504d1749e24ede3a5cc8906d34891cdc7a185",
     "void-runner/character-fit.js": "ee63772c43aa17513e8325b03ee8fee759e3fbf2407fa9adc3912921a6efcbc9",
     "void-runner/cherry-byte.js": "aef4ea6707bc3a30562902f92368227cf2edb9120d522b66e69ebbbc72027891",
     "void-runner/cinematic-editor.js": "8146a792526d5f8108dbdb4df496f8f35e9a1aaa9bbfea9ce885e524ee3d32bb",
@@ -103561,11 +103561,11 @@
     "void-runner/meridian-interior.js": "2aae090182099d3775c0adeea9c0407307a61f82d14d00e0f4edb7c0cc05407a",
     "void-runner/meridian-kitbash.js": "9a56e451e8020d2eab0294e2a8f7c763e1fb1dc62d29bfa02dbf7646b715ed28",
     "void-runner/meridian-station.js": "09b2cd52cc2ccaa693af4f3f840761fba7de0042f75b70f205bda5954d4466da",
-    "void-runner/milked-build.js": "8ff349a4da363af7cdbb1b7e9991232d549c8063e4b270daef4691d6830da658",
+    "void-runner/milked-build.js": "343e9223b3517813d8c6499dfec3186d2c1a944b11a352989f9857aac549bf38",
     "void-runner/milked-integration.js": "650d2ddae685bfe7cb9d6f2f1032ec272feedea00837ec4290dc523360feff69",
     "void-runner/milked-studio-audio.js": "ba9d73abf9855c0489802a473f038a91013b85c9720d277d6f115431a691de98",
     "void-runner/milked-transition.js": "286d99e55d57141a154c6adc62f004581893eafeb32b930652dfc97f1f026c4f",
-    "void-runner/milked.js": "10d2a0ea69dde87c8c8edbe67c42a8eb65050cef09ad8f399efb9f4496d25a59",
+    "void-runner/milked.js": "59c95e8aa76134737d8fe55f07de7a1fa091ec755c93d558eef22ba64364e491",
     "void-runner/missiles.js": "6ece1990e6bbd330edc4ec10a90af82ef5ba4ff18c47f096ff933c8e07a46f9b",
     "void-runner/mission-blocks-view.js": "8b506f0eb062f07591d8d5b26b264fa56ceba8aff0fdde6b1802a4099e35054c",
     "void-runner/mission-blocks.js": "1af9c0a679b9b1503b92760f1110decd16cf68f5719cabfa320bbab98d94364a",
@@ -103595,15 +103595,15 @@
     "void-runner/navigation-reveal.js": "187b35e52b7b2b9df53dbac8b5fd0145b97611e9052334ccb932176459636734",
     "void-runner/ncz-alley.js": "258e56647ce3958db64e6e6068e3f453b86915f7518dfbb14fb0f30c88a248c1",
     "void-runner/ncz-backalleys-integration.js": "436a048f48a77c677d9e69ea5c7d3e772624c2200009b5c6d9ff83d143cb1e05",
-    "void-runner/ncz-backalleys.js": "c9021cc9d5de6b90945f0d7ec8c948e205418096e32fcc154cae172692e18449",
+    "void-runner/ncz-backalleys.js": "c24c993afdc003b575c85152d83a3041b602cfd93550267ef0c96e72eab08a77",
     "void-runner/ncz-club-audio.js": "6b890c6dd9eda58ec2510c0878b7ae009722fdcb3739053c2ccd19faa0b06527",
     "void-runner/ncz-containers.js": "6d98b7d22f0ad6b97aa3518d57ae2315c603d2264b00e7e073d1f2f7b9e40468",
     "void-runner/ncz-food-interactions.js": "e345a296de348a9bddfc6f32732504e62711b6286795ca789f415e49fd598b93",
     "void-runner/ncz-food-stands.js": "8fc0dde859347fde1ef224da33f236fe8493efdefa4dbd76ab3b3862ed2ad6f6",
     "void-runner/ncz-gate-transit.js": "1d14588bf28e78b8983afeab2ef0359a664a6c50431f2ace9bcd1ba19dbf0b8b",
-    "void-runner/ncz-gates.js": "04766cb433353bbc92e09cb4fa12523174342a6f0bb452dfb5d737392038a072",
+    "void-runner/ncz-gates.js": "4e6815996a481f9fac64425919329609c92eaecd0b9f20fada029c733b96a041",
     "void-runner/ncz-industrial.js": "9ce9e2c02a9e91d727917a4966f7863a0081251160c45290e2179c6c46903081",
-    "void-runner/ncz-nightclub.js": "e9a12e911b40497ba358db8fae2469bb2631af5c11bcdc7a29337dc19043a3da",
+    "void-runner/ncz-nightclub.js": "7723cd1b42a4ad684f6cf24b88bce0cacc5db38767090fcac92f8e8fc48321be",
     "void-runner/ncz-nightlife.js": "294624d5e52ae2ac2537fcee76f9a9814a9c6206efaaaf64ceaff8d8f081eea3",
     "void-runner/ncz-outskirts-life.js": "6d7976ff5655a62ac39cca452661744c1a5c408c356f6a0a938216ed64dfdec9",
     "void-runner/ncz-quarters.js": "d12ded5622bb6571c6829135042be53a6e57f20cdda605785187eac47d066e8e",
@@ -103612,7 +103612,7 @@
     "void-runner/ncz-street-pair.js": "41608891a8f5765afe4206c5e7dfe74ef87e961121785519c7147be2bc3fed1e",
     "void-runner/ncz-underground-integration.js": "6aaedd8a183476f21bc9cd17f2da07ed25cdccb0f6bd78b132835e2cb44b62fb",
     "void-runner/ncz-underground.js": "966d3701132f364f9168614fc99d374d1de582bf09a5251f6d03bce9803214d1",
-    "void-runner/neochinatown.js": "81f156319745fd24a882a2df5568f1b8b48fccb854c4138a42bc5e4135cd7d22",
+    "void-runner/neochinatown.js": "9ae9ebf85d47c514bedbf9b361e51bb1fb9a759ce21a362e7c37c6d27c9a0bb0",
     "void-runner/network.js": "d48afd15501c869708857ae72525e238eef01cb3b0508cf159e1c3a8f2636f0a",
     "void-runner/news-feed.js": "b2a2c5821fbf1216e678cb1dd2bafc81218e4df89da39d242348d0380d4ecb19",
     "void-runner/npc-advanced-interactions.js": "d794457d9800046f2e5a39826017264d0275ce976cfa4208dcd8542329c3f818",

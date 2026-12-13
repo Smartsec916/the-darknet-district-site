@@ -59,7 +59,18 @@
   const at=(x,y)=>h[((y+N)%N)*N+((x+N)%N)];
   for(let y=0;y<N;y++)for(let x=0;x<N;x++){const i=(y*N+x)*4,dx=(at(x+1,y)-at(x-1,y))*2.2,dy=(at(x,y+1)-at(x,y-1))*2.2;
    data[i]=Math.max(0,Math.min(255,Math.round(128+(h[y*N+x]-.5)*110)));data[i+1]=Math.max(0,Math.min(255,Math.round(128+dy*127)));data[i+2]=Math.max(0,Math.min(255,Math.round(128+(h[y*N+x]-.5)*90)));data[i+3]=Math.max(0,Math.min(255,Math.round(128+dx*127)));}
-  t=B.RawTexture.CreateRGBATexture(data,N,N,scene,true,false,B.Texture.TRILINEAR_SAMPLINGMODE);t.name='character-grain';t.wrapU=t.wrapV=B.Texture.WRAP_ADDRESSMODE;t.uScale=t.vScale=20;t.anisotropicFilteringLevel=4;grains.set(scene,t);return t;
+  t=B.RawTexture.CreateRGBATexture(data,N,N,scene,true,false,B.Texture.TRILINEAR_SAMPLINGMODE);
+  // Babylon clones plugins by parsing their serialized settings before copyTo.
+  // The weave has no file URL. Only copyTo should clone its raw GPU handle.
+  function weave(map){
+   map.name='character-grain';map.wrapU=map.wrapV=B.Texture.WRAP_ADDRESSMODE;
+   map.uScale=map.vScale=20;map.anisotropicFilteringLevel=4;
+   map.serialize=()=>null;
+   const clone=map.clone;
+   if(clone)map.clone=()=>weave(clone.call(map));
+   return map;
+  }
+  grains.set(scene,weave(t));return t;
  }
  /* Gives one material the quality for what it is. Returns the kind, or null when it was left alone. Safe to call once per material (the loader does). */
  function refine(mat,id){

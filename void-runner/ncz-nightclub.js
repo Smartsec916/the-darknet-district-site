@@ -2,9 +2,7 @@
    Main Street where the owner's map marks "Nightclub" (2026-10-24 plan).
    The placement, collision and door are plain data and run in Node (tests/ncz-nightclub.test.cjs). The model itself is
    licensed content that stays out of the public repository (docs/VOID_RUNNER_ASSET_LICENSES.md): `create()` loads
-   assets/models/ncz/nightclub.vrpak only when the player comes near, and unloads it again when they leave. Until the
-   licence is cleared for release the club is off unless asked for (enabled()): open void-runner.html?nightclub=1 on a
-   local server that has the pack. Everywhere else the city, its collision and its tests are exactly as they were. */
+   assets/models/ncz/nightclub.vrpak only in a build that includes it. The normal interior is built in code. */
 (function(root){
  'use strict';
  // World metres, x east, z north. RECT is the club plus its 1 m deep doorway through to Main Street's west face (x 51);
@@ -19,11 +17,15 @@
  const FIT={x:63.2,y:9,z:-78.1,yaw:-Math.PI/2},ID='ncz:nightclub',SRC='assets/models/ncz/nightclub.vrpak';
  const toWorld=(gx,gz)=>[FIT.x-gz,gx+FIT.z];
  let forced=null;
- // Off by default. `?nightclub=1` on the page address (or localStorage 'void-nightclub' = '1') turns it on for a local build;
- // flip the default here once the owner has cleared the licence for the live site. Tests turn it on with force(true).
- // Since 2026-11-12 the club (named NULL by the owner) is ON in the game for everyone: where the purchased model is not published, the interior built in code below
- // (buildOwn) is used instead. `?nightclub=0` or localStorage 'void-nightclub' = '0' switches the club off. Outside a browser (Node tests, tools) it stays off
- // unless a test forces it, so the plain city layout and its tests are exactly as they were.
+ // Pages determines availability after collecting both public and licensed assets.
+ // Local artists can opt into their own installed pack on a loopback server.
+ const publishedPack=/* nightclub pack */false;
+ function hasPack(){
+  if(publishedPack)return true;
+  try{return ['127.0.0.1','localhost','[::1]'].includes(root.location.hostname)&&
+    (new URLSearchParams(root.location.search).get('nightclub')==='1'||root.localStorage?.getItem('void-nightclub')==='1');}
+  catch{return false;}
+ }
  const NAME='NULL';
  const asked=()=>{try{if(typeof document==='undefined'||!root.location)return false;if(/[?&]nightclub=0/.test(root.location.search||'')||root.localStorage?.getItem('void-nightclub')==='0')return false;return true;}catch(e){return false;}};
  const enabled=()=>forced!==null?forced:asked();
@@ -142,8 +144,7 @@
   async function load_(){
    if(state.phase==='loading'||state.phase==='ready'||state.phase==='failed')return;state.phase='loading';
    try{
-    // Ask first whether the purchased model is published at all (one small request): the loader's own retries for a missing file take a long time.
-    const there=await fetch(new URL('void-runner/'+SRC,document.baseURI||location.href),{method:'HEAD'}).then(r=>r.ok,()=>false);if(!there)throw Error('the purchased model is not published here');
+    if(!hasPack())return buildResidentClub();
     await assets.load(ID,{src:SRC,scale:1,yaw:0},scene,null);
     if(disposed){assets.unload(ID);return;}
     model=assets.instance(ID,parent);
@@ -155,9 +156,15 @@
     for(const mesh of model.getChildMeshes(false)){mesh.computeWorldMatrix(true);{const n=mesh.name.slice(ID.length+1);if(!/^(Box538|head_|_light|lightcone|ball)/.test(n)&&!mesh.parent?.name?.match(/Box538|head_|_light/))mesh.freezeWorldMatrix();}}
     furnishBar();people.push({id:'bartender',x:BUILT.bar.x,z:-49.34,yaw:Math.PI,clips:['idle'],plain:true});placeBeams();state.phase='ready';state.loads++;hold();
    }catch(error){
-    // The purchased model is not published here: the club is built in code instead, in the same hall, round the same furniture.
+    if(disposed)return;
+    if(model){model.dispose();model=null;}
+    assets?.unload?.(ID);
+    buildResidentClub();
+   }
+  }
+  function buildResidentClub(){
     try{if(disposed)return;buildOwn();placeBeams();state.phase='ready';state.variant='built';state.loads++;state.error=null;staff(0,false);hold();}
-    catch(e){state.phase='failed';state.error=e.message;console.warn('[VOID//RUNNER nightclub] unavailable, the door stays shut:',e.message);}}
+    catch(e){state.phase='failed';state.error=e.message;console.warn('[VOID//RUNNER nightclub] unavailable, the door stays shut:',e.message);}
   }
   /* The code-built NULL: shell, lit dance floor, DJ desk and speaker stacks, tables and chairs where the collision already has them, a bar, a VIP corner, and
      the people: dancers, the DJ, a bartender, the door staff, guests. Everything is added to `built` and removed with the club. */
@@ -355,7 +362,7 @@
   if(document.pointerLockElement)document.exitPointerLock();
   dialog.showModal();
  }
- const api={NAME,BUILT,djRequest,ENTRY,CAST_COUNTS,castCounts,JUNO,HALDEN,BEATS,enabled,force:v=>{forced=v;},RECT,HALL,DOOR,FIT,ID,SRC,toWorld,inside,distance,solids,emitters,create};
+ const api={NAME,BUILT,djRequest,ENTRY,CAST_COUNTS,castCounts,JUNO,HALDEN,BEATS,enabled,hasPack,force:v=>{forced=v;},RECT,HALL,DOOR,FIT,ID,SRC,toWorld,inside,distance,solids,emitters,create};
  if(typeof module!=='undefined')module.exports=api;else root.VoidNightclub=api;
  // The bar: a drink, nothing more for now (no credits, no effect). Registered once the game's interaction table exists.
  if(typeof document!=='undefined'){const t=setInterval(()=>{if(!root.VoidInteractions?.register)return;clearInterval(t);root.VoidInteractions.register('club-dj',chooseSong);root.VoidInteractions.register('club-bar',()=>{try{resumeWalking();}catch{}try{announce('The bartender slides a glass across the bar. It glows faintly. You drink it anyway.');}catch{}});},500);}
