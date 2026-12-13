@@ -12,12 +12,13 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');cons
  await page.goto(base+'/void-runner.html');await page.waitForFunction(()=>window.VoidStartup?.started);
  await page.click('[data-action=menu-new]');const c=page.locator('[data-action=menu-new-confirm]');if(await c.count())await c.click();
  await page.waitForSelector('#character-creator.on');await page.waitForFunction(()=>!document.querySelector('[data-cc=confirm]').disabled);await page.locator('[data-cc=confirm]').click();
- await page.waitForFunction(()=>mode==='pod-waking'&&walker&&VoidAssets.pending===0);await page.waitForSelector('#pod-wake:not([hidden])');await page.keyboard.press('KeyE');await page.waitForFunction(()=>mode==='walking');
- if(shots)await page.addStyleTag({content:'#keymap{display:none!important}'});   // the first-visit KEYMAP would cover the pictures
+ await page.waitForFunction(()=>mode==='pod-waking'&&walker&&VoidAssets.pending===0);
+ await require('./vr-viewing-strip.cjs')(page);
  const where=i=>page.evaluate(i=>VoidNeoChinatown.booths.where(i),i);
- await page.waitForFunction(()=>VoidNeoChinatown.booths?.where(0)&&VoidNeoChinatown.booths.where(1),null,{timeout:120000});
  // Stand on the viewing strip by the terminal, looking at the booths and the gaps at the ends of the glass.
  const watch=(lx,lz,tx,tz)=>page.evaluate(([lx,lz,tx,tz])=>{const n=VoidNeoChinatown,[x,z]=n.toWorld(lx,lz),[ax,az]=n.toWorld(tx,tz);walker.x=x;walker.z=z;walker.yaw=Math.atan2(ax-x,az-z);walker.pitch=.12;},[lx,lz,tx,tz]);
+ // Both occupants stream near the glass. Waiting in the starting pod never requests them.
+ await page.waitForFunction(()=>VoidNeoChinatown.booths?.where(0)&&VoidNeoChinatown.booths.where(1),null,{timeout:120000});
  // The far corners the players used to be pushed into ([-15.6, 29.8] and [-15.6, 42.2]): nowhere near the booth's back half.
  const farCorner=p=>p.x<-14;
  const has=await page.evaluate(()=>[VoidCrowd.clips['vr-player-a'].includes('walk'),VoidCrowd.clips['vr-player-b'].includes('walk')]);assert.deepEqual(has,[true,true],'both booth players carry a walk clip');
@@ -38,8 +39,9 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');cons
   if(shots){await (i?watch(-4.2,30.4,-9,42):watch(-4.6,40.6,-9,29.5));await page.waitForTimeout(400);await page.screenshot({path:shots+'/booth'+i+'-after.png'});}
   console.log('booth',i,'walked out in',path.length,'samples, from',JSON.stringify(path[0]),'to',JSON.stringify(last));}
  // A real launch: the scene is rebuilt for the return, so first leave and come back to put both players at their rigs again.
- await page.evaluate(()=>enterWalking(VoidDistrictArea.keyFor(state)));await page.waitForFunction(()=>mode==='walking'&&VoidNeoChinatown.booths?.where(1)&&!VoidNeoChinatown.booths.where(1).leaving,null,{timeout:120000});
+ await page.evaluate(()=>enterWalking(VoidDistrictArea.keyFor(state)));
  await watch(-5,36,-10,40);
+ await page.waitForFunction(()=>mode==='walking'&&VoidNeoChinatown.booths?.where(1)&&!VoidNeoChinatown.booths.where(1).leaving,null,{timeout:120000});
  const seen=page.evaluate(async()=>{const out=[];const t0=performance.now();while(performance.now()-t0<4000){const p=VoidNeoChinatown.booths?.where(1);if(p)out.push(p);await new Promise(r=>setTimeout(r,40));}return out;});
  await page.evaluate(()=>{VoidVR.launch('forest',{});});const during=await seen;
  assert.ok(during.some(p=>p.leaving),'entering the simulation starts the walk out');for(const p of during)assert.ok(!farCorner(p),'not in the far corner while the visitor walks in: '+JSON.stringify(p));

@@ -579,13 +579,13 @@
   // ================================================== VR PLAY AREA ==================================================
   /* The two booths and the viewing strip keep their size, glass, players and terminal. This gives each booth steel framing with clamps, a dotted play floor with a thin
      boundary, a wall grid with a headset and controllers on hooks, a floor unit with cables, tracking cameras on arms, and a real lamp housing; and the strip a headset rack. */
-  function vr(booths){
+  function vr(booths,rack=false){
    const frame=low?dark:S.steel,T=low?8:12;
-   const dotT=texture('dr-vr-floor',256,256,(g,W,H)=>{g.fillStyle='#20242c';g.fillRect(0,0,W,H);const rnd=lcg(9);for(let n=0;n<26;n++){const x=rnd()*W,y=rnd()*H,r=20+rnd()*60,gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,'rgba(8,9,12,.6)');gr.addColorStop(1,'rgba(8,9,12,0)');g.fillStyle=gr;g.fillRect(x-r,y-r,r*2,r*2);}g.strokeStyle='rgba(0,0,0,.6)';g.lineWidth=2;g.strokeRect(1,1,W-2,H-2);g.fillStyle='rgba(170,190,210,.8)';for(let y=32;y<H;y+=64)for(let x=32;x<W;x+=64){g.beginPath();g.arc(x,y,2.2,0,7);g.fill();}}),padM=pm('vr-pad-dots','#ffffff',.42,.3,0);
-   if(!padM.albedoTexture){dotT.uScale=7.4;dotT.vScale=6.4;padM.albedoTexture=dotT;padM.emissiveTexture=dotT;padM.emissiveColor=new B.Color3(.45,.45,.5);}
-   const visor=pm('vr-visor','#b4b9c0',.35,.1,.3),foam=pm('vr-foam','#08090b',.9,0,.4),gridM=pm('vr-grid','#2a2e35',.4,.8,.4);
+   const dotT=texture('dr-vr-floor',256,256,(g,W,H)=>{g.fillStyle='#20242c';g.fillRect(0,0,W,H);const rnd=lcg(9);for(let n=0;n<26;n++){const x=rnd()*W,y=rnd()*H,r=20+rnd()*60,gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,'rgba(8,9,12,.6)');gr.addColorStop(1,'rgba(8,9,12,0)');g.fillStyle=gr;g.fillRect(x-r,y-r,r*2,r*2);}g.strokeStyle='rgba(0,0,0,.6)';g.lineWidth=2;g.strokeRect(1,1,W-2,H-2);g.fillStyle='rgba(170,190,210,.8)';for(let y=32;y<H;y+=64)for(let x=32;x<W;x+=64){g.beginPath();g.arc(x,y,2.2,0,7);g.fill();}}),padM=pm('vr-pad-dots','#ffffff',.79,0,0);
+   if(!padM.albedoTexture){dotT.uScale=7.4;dotT.vScale=6.4;padM.albedoTexture=dotT;}
+   const visor=pm('vr-visor','#b4b9c0',.35,.1,0),foam=pm('vr-foam','#08090b',.9,0,0),gridM=pm('vr-grid','#2a2e35',.4,.8,0);
    // A headset hung by its strap, visor outward: `face` is the axis it looks along ('x' off the west wall, 'z' off the north wall).
-   const gloss=pm('vr-gloss','#06070a',.12,.5,.3),headsetBuilt=(x,y,z,face,glow)=>{const at=(d,h,l)=>face==='x'?[x+d,y+h,z+l]:[x+l,y+h,z+d],sz=(a,b,c)=>face==='x'?[a,b,c]:[c,b,a];
+   const gloss=pm('vr-gloss','#06070a',.12,.5,0),headsetBuilt=(x,y,z,face,glow)=>{const at=(d,h,l)=>face==='x'?[x+d,y+h,z+l]:[x+l,y+h,z+d],sz=(a,b,c)=>face==='x'?[a,b,c]:[c,b,a];
     box('vr-hmd',sz(.1,.105,.2),at(0,0,0),visor);box('vr-hmd-front',sz(.014,.09,.18),at(.055,0,0),gloss);box('vr-hmd-lens',sz(.006,.016,.13),at(.064,.012,0),glow);box('vr-hmd-face',sz(.03,.09,.17),at(-.062,0,0),foam);
     for(const l of [-.098,.098])box('vr-hmd-strap',sz(.15,.03,.012),at(-.14,.012,l),foam);box('vr-hmd-pad',sz(.03,.08,.13),at(-.215,.012,0),foam);box('vr-hmd-top',sz(.2,.012,.03),at(-.11,.06,0),foam);for(const l of [-.07,.07])box('vr-hmd-cam',sz(.006,.016,.016),at(.064,-.03,l),visor);};
    const headset=(x,y,z,face,glow)=>prop('vr-headset',{x:face==='x'?x-.06:x,y:y-.07,z:face==='x'?z:z-.06,yaw:face==='x'?PI/2:0},()=>headsetBuilt(x,y,z,face,glow));
@@ -616,14 +616,14 @@
    for(const z of [30,36,42])tbox('vr-beam',[13.4,.18,.16],[-10,3.96,z],dark,1.5);tbox('vr-tray',[.5,.05,13.4],[-10.6,3.78,36],dark,1);for(const dz of [-.22,.22])box('vr-tray-edge',[.02,.1,13.4],[-10.6+dz,3.8,36],frame);
    rod('vr-conduit',.03,13.4,[-6.4,3.84,36],frame,'z',6);rod('vr-conduit',.02,13.4,[-6.2,3.88,36],dark,'z',6);for(const z of [30.5,36,41.5])box('vr-tray-hanger',[.56,.03,.03],[-10.6,3.74,z],frame);
    // the viewing strip: a worn painted line in place of the glowing one, and a rack of spare headsets by the north wall
-   {const t=texture('dr-vr-line',64,256,(g,W,H)=>{g.clearRect(0,0,W,H);const rnd=lcg(3);for(let y=0;y<H;y+=32){g.fillStyle='rgba(214,176,48,.82)';g.beginPath();g.moveTo(0,y+20);g.lineTo(W,y);g.lineTo(W,y+12);g.lineTo(0,y+32);g.fill();}g.globalCompositeOperation='destination-out';for(let n=0;n<260;n++){g.fillStyle='rgba(0,0,0,'+(.3+rnd()*.6)+')';g.fillRect(rnd()*W,rnd()*H,2+rnd()*9,1+rnd()*4);}g.globalCompositeOperation='source-over';});t.hasAlpha=true;t.vScale=14;const m=litMat('vr-line',t,true);m.emissiveTexture.level=.5;
+   {const t=texture('dr-vr-line',64,256,(g,W,H)=>{g.clearRect(0,0,W,H);const rnd=lcg(3);for(let y=0;y<H;y+=32){g.fillStyle='rgba(214,176,48,.82)';g.beginPath();g.moveTo(0,y+20);g.lineTo(W,y);g.lineTo(W,y+12);g.lineTo(0,y+32);g.fill();}g.globalCompositeOperation='destination-out';for(let n=0;n<260;n++){g.fillStyle='rgba(0,0,0,'+(.3+rnd()*.6)+')';g.fillRect(rnd()*W,rnd()*H,2+rnd()*9,1+rnd()*4);}g.globalCompositeOperation='source-over';});t.hasAlpha=true;t.vScale=14;const m=texMat('dr-vr-line',t,{alpha:true});
     const g=B.MeshBuilder.CreateGround('vr-floor-line',{width:.12,height:13.6},scene);add(g,m,[-7.9,.041,36],false);}
-   {const x0=-6.9,z=28.5;tbox('vr-rack-board',[2.2,1.5,.04],[x0+1.1,1.75,z-.04],S.plate,1.2);for(const dx of [.04,2.16])box('vr-rack-post',[.05,2.5,.06],[x0+dx,1.25,z],dark);tbox('vr-rack-shelf',[2.2,.03,.32],[x0+1.1,1.0,z+.14],frame,1);
-    for(let k=0;k<3;k++){const x=x0+.42+k*.68,g=k%2?booths[1]?.color||booths[0].color:booths[0].color;box('vr-rack-hook',[.02,.02,.16],[x,2.2,z+.07],chrome);
+   {const x0=-6.9,z=28.5;if(!rack){tbox('vr-rack-board',[2.2,1.5,.04],[x0+1.1,1.75,z-.04],S.plate,1.2);for(const dx of [.04,2.16])box('vr-rack-post',[.05,2.5,.06],[x0+dx,1.25,z],dark);tbox('vr-rack-shelf',[2.2,.03,.32],[x0+1.1,1.0,z+.14],frame,1);}
+    for(let k=0;k<3;k++){const x=x0+.42+k*.68,g=k%2?booths[1]?.color||booths[0].color:booths[0].color;if(!rack)box('vr-rack-hook',[.02,.02,.16],[x,2.2,z+.07],chrome);
      headset(x,2.12,z+.3,'z',g);
-     for(const dx of [-.12,.12]){box('vr-rack-hook',[.02,.02,.1],[x+dx,1.62,z+.04],chrome);cyl('vr-ctl-grip',.016,.11,[x+dx,1.55,z+.09],visor,true,6);torus('vr-ctl-ring',.085,.012,[x+dx,1.625,z+.1],visor,[PI/2,0,0]);}
-     box('vr-rack-dock',[.3,.04,.2],[x,1.035,z+.14],black);box('vr-rack-dock-lamp',[.1,.008,.006],[x,1.04,z+.243],glowC('vend-ok','#6cff9e',1));}
-    box('vr-rack-lamp',[2.0,.02,.03],[x0+1.1,2.52,z+.06],glowC('case-led','#dcebff',1.1));if(!low){wallGlow('#cfe2ff',2.6,1.8,[x0+1.1,1.9,z-.015],0,.2);}}
+     for(const dx of [-.12,.12]){if(!rack){box('vr-rack-hook',[.02,.02,.1],[x+dx,1.62,z+.04],chrome);cyl('vr-ctl-grip',.016,.11,[x+dx,1.55,z+.09],visor,true,6);}torus('vr-ctl-ring',.085,.012,[x+dx,1.625,z+.1],visor,[PI/2,0,0]);}
+     if(!rack)box('vr-rack-dock',[.3,.04,.2],[x,1.035,z+.14],black);box('vr-rack-dock-lamp',[.1,.008,.006],[x,1.04,z+(rack ? .249 : .243)],glowC('vend-ok','#6cff9e',1));}
+    box('vr-rack-lamp',[2.0,.02,.03],[x0+1.1,rack ? 2.456 : 2.52,z+(rack ? .174 : .06)],glowC('case-led','#dcebff',1.1));if(!low&&!rack){wallGlow('#cfe2ff',2.6,1.8,[x0+1.1,1.9,z-.015],0,.2);}}
   }
   return {machine,alcove,campaign,bar,store,vr,every(fn){ticks.push(fn);},tick(dt){for(const t of ticks)t(dt);}};
  }

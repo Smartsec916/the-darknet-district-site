@@ -69,6 +69,7 @@ const server=http.createServer((req,res)=>{
  if(fallback)await page.route('**/aisle.glb*',r=>r.abort());
  if(process.env.BLOCK_DISPENSER==='1')await page.route('**/dispenser.glb*',r=>r.abort());
  if(process.env.BLOCK_OUTER==='1')await page.route('**/vending-neon.vrpak*',r=>r.abort());
+ if(process.env.BLOCK_STUDIO==='1')await page.route(/\/(cradle|concourse)\.glb/,r=>r.abort());
  if(process.env.BLOCK_CABINET==='1')await page.route('**/cabinet.glb*',r=>r.abort());
  if(process.env.BLOCK_LOUNGE==='1')await page.route(/\/(?:oxygen|booth)\.glb(?:\?.*)?$/,r=>r.abort());
  if(process.env.BLOCK_TERMINAL==='1')await page.route('**/service-terminal.glb*',r=>r.abort());
@@ -304,6 +305,35 @@ const server=http.createServer((req,res)=>{
    await shot('bar-dialogue',20);
    await page.waitForFunction(()=>!speech&&mode==='walking'&&VoidBabylon.scene.animationGroups.some(a=>a.name==='crowd:npc-nyx-idle'&&a.isPlaying),null,{timeout:24000});
    await at('bar-return',0,74.3,0);
+  }
+  if(process.env.STUDIO==='1'){
+   const blocked=fallback||process.env.BLOCK_STUDIO==='1';
+   await at('vr-rack',-5.8,30.4,0,.08);
+   await at('vr-floor',-3.1,35.9,Math.PI/2,.05);
+   await at('vr-view',-5.91,36,Math.PI/2,.2);
+   const result=await page.evaluate(()=>{
+    const s=VoidBabylon.scene,meshes=s.meshes.filter(m=>m.isEnabled()&&m.getTotalVertices());
+    const count=prefix=>meshes.filter(m=>m.name.startsWith(prefix)).length;
+    const p=s.materials.find(m=>m.name==='ncz-dr-vr-pad-dots');
+    const scr=s.textures.find(t=>t.name==='ncz-vr-terminal-screen');
+    const selected=VoidExplorer.select(walker,walkingLocation,i=>!i.when||VoidStory.matches(state,i.when));
+    return [selected?.id,count('district:cradle-'),count('district:concourse-'),count('kiosk-screen'),
+     s.lights.filter(l=>l.name.startsWith('ncz-studio-')&&l.includedOnlyMeshes.length).length,
+     !!p?.albedoTexture&&!p.emissiveTexture&&p.emissiveColor.asArray().every(c=>c===0),
+     scr?.getSize().width,VoidVR.listed().filter(e=>e.status==='ready').map(e=>e.id)];
+   });
+   console.log('VR fittings',result);
+   assert.deepEqual(result.slice(0,7),['district-vr',blocked?0:1,blocked?0:1,1,blocked?2:4,true,512]);
+   await page.keyboard.press('KeyE');
+   await page.locator('#vr-menu').waitFor({state:'visible'});
+   const choices=await page.locator('#vr-menu [data-vr^="pick:"]').evaluateAll(nodes=>nodes.map(n=>n.dataset.vr.slice(5)));
+   assert.ok(choices.length>0);
+   assert.deepEqual(choices,result[7]);
+   await page.locator('#vr-menu [data-vr=close]').click();
+   await page.waitForFunction(()=>mode==='walking');
+   await at('vr-north',-7.7,32.3,Math.PI/2,.1);
+   await at('vr-south',-7.7,39.1,Math.PI/2,.1);
+   await at('vr-return',0,74.3,0);
   }
   if(process.env.CABINETS==='1'){
    const {GAMES}=require('../void-runner/district-arcade.js');
