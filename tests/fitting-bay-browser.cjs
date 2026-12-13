@@ -1,0 +1,142 @@
+// Run from the repository. Uses the real local game with a fresh, offline campaign.
+const fs=require('node:fs'),path=require('node:path'),http=require('node:http'),crypto=require('node:crypto'),{chromium}=require('playwright');
+const assert=require('node:assert/strict');
+const {execFileSync}=require('node:child_process');
+function deviceMiB(){
+ try{return Number(execFileSync('nvidia-smi',['--query-gpu=memory.used','--format=csv,noheader,nounits'],{encoding:'utf8',windowsHide:true}).trim().split('\n')[0])}
+ catch{return null}
+}
+const height=+process.env.HEIGHT||720;const root=process.cwd();
+const label=process.env.LABEL||'wardrobe',quality=process.env.QUALITY||'medium',out=path.resolve(process.env.OUT||'work/fidelity');
+fs.mkdirSync(out,{recursive:true});
+const known=new Map(Object.entries(require(path.join(root,'void-runner/asset-manifest.json'))).map(([f,e])=>[e.key,{f,e}]));
+const mime={'.js':'application/javascript','.mjs':'application/javascript','.css':'text/css','.html':'text/html','.json':'application/json','.webp':'image/webp','.glb':'model/gltf-binary'};
+const server=http.createServer((req,res)=>{
+ let f;
+ try{f=path.resolve(root,'.'+decodeURIComponent(new URL(req.url,'http://localhost').pathname))}
+ catch{return res.writeHead(400).end()}
+ if(!f.startsWith(root+path.sep)||path.relative(root,f).split(path.sep).some(k=>k.startsWith('.'))||!fs.statSync(f,{throwIfNoEntry:false})?.isFile())return res.writeHead(404).end();
+ res.writeHead(200,{'Content-Type':mime[path.extname(f)]||'application/octet-stream','Content-Length':fs.statSync(f).size});fs.createReadStream(f).pipe(res);
+});
+(async()=>{
+ await new Promise(r=>server.listen(0,'127.0.0.1',r));
+ const base='http://127.0.0.1:'+server.address().port;
+ const browser=await chromium.launch({headless:true,executablePath:process.env.CHROME||undefined,args:['--enable-gpu','--force-high-performance-gpu','--ignore-gpu-blocklist','--enable-unsafe-swiftshader']});
+ try{
+ const page=await browser.newPage({viewport:{width:height*16/9,height},serviceWorkers:'block'}), errors=[],missing=new Set(),sizes={total:0};
+ page.on('pageerror',e=>{console.log(e.message.slice(0,220));errors.push(e.message)});
+ page.on('console',m=>{if(m.text().includes('[VOID frame]'))errors.push(m.text());if(/fidelity|Error compiling|FRAGMENT SHADER|WebGL renderer|not prepared|VOID frame|WebGL context lost/i.test(m.text()))console.log(m.text().slice(0,250))});
+ const pending=new Set();
+ page.on('requestfinished',req=>{const p=req.sizes().then(s=>{sizes.total+=s.responseBodySize}).catch(()=>{});pending.add(p);p.finally(()=>pending.delete(p))});
+ page.on('response',r=>{if(r.status()===404)missing.add(r.url().replace(base,''))});
+ await page.route('https://**/*',async r=>{
+   const u=new URL(r.request().url());
+   if(u.hostname!=='assets.thedarknetdistrict.com')return r.abort();
+   const hit=known.get(u.pathname.slice(1));
+   if(hit)for(const dir of [root,...(process.env.ASSET_ROOTS||'').split(';').filter(Boolean)]){
+     const file=path.join(dir,hit.f);
+     if(fs.statSync(file,{throwIfNoEntry:false})?.size!==hit.e.size)continue;
+     const bytes=fs.readFileSync(file);
+     if(crypto.createHash('sha256').update(bytes).digest('hex')===hit.e.sha256)return r.fulfill({body:bytes,headers:{'access-control-allow-origin':'*'}});
+   }
+   if(process.env.R2==='1'&&hit)return r.continue();
+   missing.add(u.pathname);return r.abort()
+ });
+ await page.route('**/api/**',r=>r.fulfill({status:503,body:'{}'}));
+ await page.addInitScript(({quality})=>{
+   localStorage.setItem('void-runner-graphics-v1',JSON.stringify({quality,chosen:true,v:2}));
+   window.draws=0;window.tris=0;
+   for(const proto of [WebGLRenderingContext.prototype,WebGL2RenderingContext.prototype])for(const name of ['drawElements','drawArrays','drawElementsInstanced','drawArraysInstanced']){
+     const orig=proto[name];if(!orig)continue;
+     proto[name]=function(...a){
+       draws++;
+       if(a[0]===4)tris+=a[name.includes('Arrays')?2:1]*(name.includes('Instanced')?a.at(-1):1)/3;
+       return orig.apply(this,a)
+     }
+   }
+ },{quality});
+ const identity=`export const auth={currentUser:{uid:'test-pilot',displayName:'Test Pilot',getIdToken:async()=> 'test-pilot'}},provider={};let listener;export function onAuthStateChanged(a,fn){listener=fn;queueMicrotask(()=>fn(auth.currentUser));return ()=>{};}export async function getRedirectResult(){}export async function signInWithPopup(){auth.currentUser={uid:'test-pilot',displayName:'Test Pilot',getIdToken:async()=> 'test-pilot'};listener(auth.currentUser);}export async function signOut(){auth.currentUser=null;listener(null);}`;
+ let cloud=null,revision=0;
+ await page.route('**/firebase-auth.js',r=>r.fulfill({contentType:'text/javascript',body:identity}));
+ await page.route('**/api/void-runner/**',async r=>{
+  const action=new URL(r.request().url()).pathname.split('/').pop();let body;
+  if(action==='account')body={owned:[],revision,save:cloud,savedAt:cloud?.savedAt};
+  else if(action==='save'){const data=r.request().postDataJSON();assert.equal(data.revision,revision);cloud=data.save;revision++;body={revision,savedAt:Date.now()};}
+  else if(action==='catalog')body={products:[]};else return r.fallback();
+  await r.fulfill({contentType:'application/json',body:JSON.stringify(body)});
+ });
+ const metrics={label,quality,height,shots:[],errors};
+ const t0=Date.now();
+ async function shot(name,n=150){
+   await page.waitForTimeout(550);
+   const m=await page.evaluate(async n=>{
+     const s=VoidBabylon.scene,e=s.getEngine(),gl=e._gl,ext=gl.getExtension('WEBGL_debug_renderer_info');
+     let last=performance.now(),dc=draws,tc=tris,data=[];
+     await new Promise(resolve=>{const obs=s.onAfterRenderObservable.add(()=>{
+       const t=performance.now();data.push([t-last,draws-dc,tris-tc]);dc=draws;tc=tris;last=t;
+       if(data.length>n){s.onAfterRenderObservable.remove(obs);resolve()}
+     })});
+     data.shift();
+     const a=data.map(r=>r[0]).sort((a,b)=>b-a),avg=x=>x.reduce((a,b)=>a+b)/x.length;
+     return {mode,render:[e.getRenderWidth(),e.getRenderHeight()],gpu:ext&&gl.getParameter(ext.UNMASKED_RENDERER_WEBGL),camera:[...s.activeCamera.globalPosition.asArray(),...s.activeCamera.rotation.asArray()],fps:1000/avg(a),low:1000/avg(a.slice(0,Math.ceil(n*.01))),ms:avg(a),worst:a[0],calls:avg(data.map(r=>r[1])),tri:avg(data.map(r=>r[2])),objects:s.meshes.filter(m=>m.name==='fitting-bay'||m.name.startsWith('character-creator')).map(m=>m.name),lights:s.lights.filter(l=>l.name.startsWith('character-creator')).map(l=>l.name),data}
+   },n);
+   m.name=name;m.deviceMiB=deviceMiB();m.bytes=sizes.total;metrics.shots.push(m);
+   console.log(name,m.fps.toFixed(1),m.calls.toFixed(1),m.render,m.camera);
+   await page.screenshot({path:path.join(out,label+'-'+name+'.png')});
+ }
+ page.setDefaultTimeout(100000);
+ await page.goto(base+'/void-runner.html',{waitUntil:'domcontentloaded'});
+ await page.waitForFunction(()=>window.VoidStartup?.started);
+ await page.waitForFunction(()=>VoidAccount.user?.uid==='test-pilot'&&!VoidAccount.busy,null,{timeout:12000});
+ metrics.boot=Date.now()-t0;
+ await page.evaluate(()=>{const watch=new MutationObserver(()=>{const b=document.querySelector('#character-creator.on [data-cc=auto][aria-pressed=true]');if(b){watch.disconnect();b.click()}});watch.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']})});
+ await page.click('[data-action=menu-new]');
+ const confirm=page.locator('[data-action=menu-new-confirm]');if(await confirm.count())await confirm.click();
+ await page.waitForSelector('#character-creator.on');
+ const ready=()=>page.waitForFunction(()=>!document.querySelector('[data-cc=confirm]').disabled&&VoidAssets.pending===0);
+ await ready();metrics.entry=Date.now()-t0;
+ assert.equal(await page.evaluate(()=>VoidCharacterCreator.stored()),null);
+ const before=await page.evaluate(()=>[state.credits,state.location,JSON.stringify(state.inventory)]);
+ const click=async(k,v)=>{console.log(k,v);await page.locator('[data-cc="'+k+'"]'+(v?'[data-v="'+v+'"]':'')).click();await ready()};
+ await shot('first',+process.env.FRAMES||150);
+ assert.ok(metrics.shots[0].objects.includes('fitting-bay'));
+ for(const [k,v] of [['base','female'],['look','street-office-f-navy']])await click(k,v);
+ await shot('outfit');
+ await click('rotl');await shot('turn',60);
+ await page.evaluate(()=>{window.gaps=[];let t=performance.now();window.obs=VoidBabylon.scene.onAfterRenderObservable.add(()=>{let now=performance.now();gaps.push(now-t);t=now})});
+ const t1=Date.now();
+ await page.click('[data-cc=confirm]');
+ await page.waitForFunction(()=>mode==='pod-waking'&&walker&&VoidAssets.pending===0);
+ metrics.wake=Date.now()-t1;
+ assert.deepEqual(await page.evaluate(()=>[state.credits,state.location,JSON.stringify(state.inventory)]),before);
+ assert.equal(await page.evaluate(()=>VoidCharacterCreator.stored().look),'street-office-f-navy');
+ await shot('wake',90);
+ const point=await page.evaluate(()=>{for(let y=0;y<innerHeight;y+=12)for(let x=0;x<innerWidth;x+=12){const h=VoidNeoChinatown.podPick(x,y);if(h&&h.kind==='exit'&&h.distance<4)return [x,y]}});
+ assert.ok(point);await page.mouse.click(...point);
+ await page.waitForFunction(()=>mode==='walking'&&!state.story.flags.podWakePending);
+ metrics.transition=await page.evaluate(()=>{VoidBabylon.scene.onAfterRenderObservable.remove(obs);return Math.max(...gaps)});
+ await shot('exit',90);
+ const exit=metrics.shots.at(-1);
+ assert.deepEqual(exit.objects,[]);assert.deepEqual(exit.lights,[]);
+ const reopen=async()=>{await page.evaluate(()=>VoidCharacterCreator.open({context:'wardrobe'}));await ready()};
+ const check=()=>page.evaluate(()=>[mode,VoidCharacterCreator.stored().look,VoidBabylon.scene.meshes.filter(m=>m.name==='fitting-bay').length,VoidBabylon.scene.postProcessRenderPipelineManager?.supportedPipelines?.find(p=>p.name==='void-look')?.sharpen?.colorAmount]);
+ const initial=await check();
+ await reopen();await page.waitForFunction(()=>VoidBabylon.scene.meshes.some(m=>m.name==='fitting-bay'));
+ await page.keyboard.press('Escape');await page.waitForFunction(()=>mode==='walking');
+ assert.deepEqual(await check(),initial);
+ await page.route('**/fitting-bay.glb',r=>r.abort());
+ await reopen();await page.waitForTimeout(1100);
+ assert.equal((await check())[2],0);
+ await page.click('[data-cc=confirm]');await page.waitForFunction(()=>mode==='walking');
+ assert.deepEqual(await check(),initial);
+ await page.reload();await page.waitForFunction(()=>window.VoidStartup?.started&&VoidAccount.user?.uid==='test-pilot'&&!VoidAccount.busy);
+ await page.click('[data-action=menu-continue]');
+ await page.waitForFunction(()=>mode==='pod-waking'||mode==='walking'||mode==='character-creator');
+ assert.equal(await page.evaluate(()=>VoidCharacterCreator.isOpen),false);
+ assert.equal(await page.evaluate(()=>VoidCharacterCreator.stored().look),'street-office-f-navy');
+ metrics.missing=[...missing];metrics.sizes=sizes;
+ fs.writeFileSync(path.join(out,label+'.json'),JSON.stringify(metrics));
+ assert.deepEqual(errors,[]);
+ console.log('Passed',metrics.entry,metrics.transition,missing.size);
+ }finally{await browser.close();server.close()}
+})().catch(e=>{console.error(e);server.close();process.exitCode=1});

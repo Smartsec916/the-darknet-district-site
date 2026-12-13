@@ -1,5 +1,11 @@
 # The Darknet District — current AI handoff
 
+## 12 Dec 2026 — Progressive visual fidelity, District first
+
+Read [the release ledger and journey index](VISUAL_FIDELITY_ROADMAP.md) before continuing. David approved staged releases following actual mission progression. The first change covers only the transient character creator and wardrobe fitting bay. No lab controls, forced spawns or save changes. Match the release SHA to the merged PR before marking it deployed. The generating checkout keeps PNGs and benchmark JSON under work/first. Blender rebuild and verification are in tools/fidelity/README.md.
+
+Next capture Pod 01 from inside on M001 Awakening, then the ten-berth room, before the hall, services and Admin. Preserve music controls, character identity, interaction anchors and the real wake sequence. Do not treat the approved experimental street as integrated. Refresh source indexes and reconcile open NPC, save and Quay work before each release.
+
 ## 11 Dec 2026 — Mission 006: the lobby vanished after the elevator ride down
 
 The owner's report (a screenshot of the live game, Alpha 1.552, "Hostile Takeover / Escape to the street"): at the ground-floor elevator the room was gone and only the skyline showed.
