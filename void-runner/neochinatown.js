@@ -1269,14 +1269,53 @@
     const podAmber=glowMat('tesana-pod-amber','#ffb45a',.95);
     // What the player can click from inside a pod (world-integration.js asks podPick where the pointer is): the music player, the light panel, the vending unit, the exit sign.
     const podTouch=(mesh,index,kind)=>{mesh.isPickable=true;mesh.metadata={podTouch:{index,kind}};return mesh;};
-    const drawPodExit=(g,hot)=>{const W=512,H=96;g.clearRect(0,0,W,H);g.fillStyle=hot?'rgba(10,52,28,.8)':'rgba(8,10,16,.5)';g.beginPath();g.roundRect?g.roundRect(4,8,W-8,H-16,14):g.rect(4,8,W-8,H-16);g.fill();g.strokeStyle=hot?'rgba(120,255,170,1)':'rgba(214,236,226,.7)';g.lineWidth=hot?4:2;g.stroke();
-     g.textAlign='center';g.textBaseline='middle';g.font='700 44px Arial,Helvetica,sans-serif';g.shadowColor=hot?'#58ff9a':'transparent';g.shadowBlur=hot?18:0;g.fillStyle=hot?'#eafff1':'rgba(240,248,244,.92)';g.fillText('EXIT THE POD',W/2,H/2+2);g.shadowBlur=0;};
-    const podExitTex=texture('tesana-pod-exit',512,96,g=>drawPodExit(g,false));podExitTex.hasAlpha=true;const podExitMat=texMat('tesana-pod-exit',podExitTex,{glow:true,alpha:true});podExitMat.backFaceCulling=true;let podExitHot=false;
+    const drawPodExit=(g,hot)=>{const W=512,H=96;g.clearRect(0,0,W,H);g.fillStyle=hot?'rgba(10,52,28,.8)':'rgba(8,10,16,.94)';g.beginPath();g.roundRect?g.roundRect(4,8,W-8,H-16,14):g.rect(4,8,W-8,H-16);g.fill();g.strokeStyle=hot?'rgba(120,255,170,1)':'rgba(214,236,226,.7)';g.lineWidth=hot?4:2;g.stroke();
+     g.textAlign='center';g.textBaseline='middle';g.font='700 48px Arial,Helvetica,sans-serif';g.shadowColor=hot?'#58ff9a':'transparent';g.shadowBlur=hot?18:0;g.fillStyle=hot?'#eafff1':'rgba(240,248,244,1)';g.fillText('EXIT THE POD',W/2,H/2+2);g.shadowBlur=0;};
+    const podExitTex=texture('tesana-pod-exit',512,96,g=>drawPodExit(g,false));podExitTex.hasAlpha=true;const podExitMat=texMat('tesana-pod-exit',podExitTex,{glow:true,alpha:true});podExitMat.backFaceCulling=true;podExitTex.level=1.35;let podExitHot=false;
     const podPick=(x,y)=>{   // (x, y) is where the pointer is in the window. The game's picture is drawn smaller than the window and stretched whenever the quality setting says so, so the point is first brought to the picture's own size: without this a click landed beside what was drawn.
      {const eng=scene.getEngine(),k=eng.getHardwareScalingLevel?.()||1,W=root.innerWidth,H=root.innerHeight;if(W>0&&H>0){x=x*eng.getRenderWidth()/W*k;y=y*eng.getRenderHeight()/H*k;}}   // the picture is drawn on its own surface and stretched over the whole window (babylon-integration.js)
      const hit=scene.pick(x,y,m=>!!m.metadata?.podTouch,false,scene.activeCamera);if(!hit?.hit)return null;const uv=hit.getTextureCoordinates?.();return {...hit.pickedMesh.metadata.podTouch,u:uv?uv.x:.5,v:uv?1-uv.y:.5,distance:hit.distance};};
     const podHover=kind=>{const hot=kind==='exit';if(hot===podExitHot)return;podExitHot=hot;drawPodExit(podExitTex.getContext(),hot);podExitTex.update();};
     if(root.VoidNeoChinatown){root.VoidNeoChinatown.podPick=podPick;root.VoidNeoChinatown.podHover=podHover;}
+    // Shared backlit equipment plates. One small atlas replaces ten private signs.
+    const berthNumbers=texMat('berth-index',texture('berth-index',512,512,g=>{
+     g.fillStyle='#13191e';g.fillRect(0,0,512,512);
+     for(let i=0;i<10;i++){
+      const x=(i%2)*256,y=Math.floor(i/2)*102;
+      g.fillStyle='#809394';g.fillRect(x+9,y+10,238,82);
+      g.fillStyle='#0b1013';g.fillRect(x+11,y+12,234,78);
+      g.fillStyle='#bdc6c3';g.font='bold 21px Consolas,monospace';g.fillText('POD',x+34,y+46);
+      for(let k=0;k<4;k++)g.fillRect(x+34+k*10,y+58,6,14);
+      g.fillStyle='#f7f4e9';g.font='bold 85px Consolas,monospace';g.fillText(String(i+1).padStart(2,'0'),x+98,y+78);
+      g.fillStyle=(i%2)?'#f389b8':'#ffc266';g.fillRect(x+218,y+30,7,42);
+     }
+    }),{glow:true});
+    // Elliptical hatch section in the original capsule coordinates. Narrow
+    // diffuser in a compressible black gasket, edge rolled over the glass.
+    const hatchProfile=(section,shaded=false)=>{
+     const steps=low?48:80,n=section.length,vd=new B.VertexData(),p=[],uv=[],idx=[],colors=[];
+     for(let a=0;a<=steps;a++){
+      const t=a*Math.PI*2/steps,c=Math.cos(t),s=Math.sin(t);
+      for(let b=0;b<n;b++){
+       const [dx,dr,value=1]=section[b];
+       p.push(dx,(.575+dr)*s,(.95+dr)*c);
+       uv.push(a/steps*6,b/(n-1));if(shaded)colors.push(value,value,value,1);
+       if(a<steps&&b+1<n){const q=a*n+b;idx.push(q,q+n,q+1,q+1,q+n,q+n+1);}
+      }
+     }
+     vd.positions=p;vd.indices=idx;vd.uvs=uv;if(shaded)vd.colors=colors;vd.normals=[];
+     B.VertexData.ComputeNormals(p,idx,vd.normals);
+     // Match normals across the UV seam at three o'clock.
+     for(let i=0;i<n*3;i++){
+      const j=steps*n*3+i;
+      vd.normals[i]=vd.normals[j]=(vd.normals[i]+vd.normals[j])*.5;
+     }
+     return vd;
+    };
+    const liner=mat('berth-seal','#52565b',{rough:.54,metal:.38});liner.backFaceCulling=false;
+    const housing=hatchProfile([[-.148,.098,.2],[.082,.098,.43],[.112,.079,1],[.115,.026,.66],[.102,.018,.14],[.093,.012,.12],[.09,-.041,.34],[.067,-.052,.85],[-.095,-.052,.31],[-.119,-.038,1],[-.121,.037,.46],[-.15,.055,.21]],true);
+    const outerStrip=hatchProfile([[.117,.017],[.123,.011],[.123,-.007],[.116,-.016],[.115,.017]]);
+    const innerStrip=hatchProfile([[-.123,-.019],[-.127,-.013],[-.127,.007],[-.123,.009],[-.123,-.019]]);
     framed=[];   // the ten pods, their ladder and ceiling panels: built in the west room's coordinates, then moved to the back wall below
     for(let row=0;row<2;row++)for(let i=0;i<5;i++){const z=57+i*2.6,y=.9+row*1.7,index=row*5+i+1,hatch=[amber,magenta][(i+row)%2],shell=podPaint,podInner=glowMat('pod-inner-'+index,'#ffc98a',.16),podLed=glowMat('tesana-pod-led-'+index,'#ad5a94',.4);
      // A hollow capsule: back, top, floor, sides and a fascia framing the hatch, so the bed shows through the glass.
@@ -1295,8 +1334,15 @@
        for(const d of [-1,1])box('pod-ceiling-clip',[.018,.021,.162],[x+d*.147,y+.562,rail],podRib);
       }
      }
-     const ring=add(B.MeshBuilder.CreateTorus('pod-ring',{diameter:1,thickness:.07,tessellation:32},scene),hatch,[-14.04,y,z]);ring.rotation.z=Math.PI/2;ring.scaling.set(1.15,1,1.9);
-     const glass=add(B.MeshBuilder.CreateDisc('pod-glass',{radius:.5,tessellation:32,sideOrientation:B.Mesh.DOUBLESIDE},scene),podGlass,[-14.06,y,z],false);glass.rotation.y=Math.PI/2;glass.scaling.set(1.85,1.1,1);
+     for(const [name,profileData,material] of [['pod-housing',housing,liner],['pod-ring',outerStrip,hatch],['pod-liner-ring',innerStrip,hatch]]){
+      const m=new B.Mesh(name,scene);profileData.applyToMesh(m);add(m,material,[-14.04,y,z]);
+     }
+     if(!low)for(let j=0;j<12;j++){
+      const a=j*Math.PI/6,c=Math.cos(a),s=Math.sin(a);
+      const lug=cyl('berth-fastener',.015,.01,[-13.922,y+.627*s,z+1.002*c],podVent,true,6);
+      lug.rotation.z=Math.PI/2;
+     }
+     const glass=add(B.MeshBuilder.CreateDisc('pod-glass',{radius:.5,tessellation:64,sideOrientation:B.Mesh.DOUBLESIDE},scene),podGlass,[-14.06,y,z],false);glass.rotation.y=Math.PI/2;glass.scaling.set(1.85,1.1,1);
      box('pod-mattress',[2.38,.24,2.08],[-15.39,y-.53,z],mattress);
      {
       // Molded wall and ceiling panels, repeating ribs, recessed neon and a vent follow the ZIP's pod layout.
@@ -1352,13 +1398,22 @@
      box('tesana-pod-vend-bezel',[.68,.46,.01],[-15.675,y+.13,z+.959],podVent); podTouch(plane('tesana-pod-vend',.64,.42,[-15.675,y+.13,z+.952],podVendMat,0),index,'vend');
      // EXIT THE POD, lettered on the inside of the hatch glass (the owner, 15 Nov 2026): seen only from inside, a little see-through, brighter under the pointer. Clicking it gets up.
      {const sign=B.MeshBuilder.CreatePlane('tesana-pod-exit',{width:.72,height:.135},scene);add(sign,podExitMat,[-14.1,y+.4,z],false);sign.rotation.y=Math.PI/2;podTouch(sign,index,'exit');}
-     neon('pod-no-'+row+i,[String(row*5+i+1).padStart(2,'0')],['#e8f0ff'],.4,.25,[-14.06,y+.62,z+.8],-Math.PI/2,undefined,true);}
+     // Extend through the curved casing into the flat fascia behind it.
+     box('pod-id-bezel',[.285,.16,.36],[-14.0185,y+.562,z+.995],podVent);
+     const idFace=B.MeshBuilder.CreatePlane('pod-no-'+row+i,{width:.335,height:.135},scene),uv=idFace.getVerticesData('uv');
+     const slot=index-1;
+     for(let j=0;j<uv.length;j+=2){
+      uv[j]=(slot%2*256+3+uv[j]*250)/512;
+      uv[j+1]=1-(Math.floor(slot/2)*102+3+(1-uv[j+1])*96)/512;
+     }
+     idFace.setVerticesData('uv',uv);
+     add(idFace,berthNumbers,[-13.873,y+.562,z+.995]);idFace.rotation.y=-Math.PI/2;}
     box('pod-ladder',[.1,3.2,.6],[-14,1.6,69],pipe);
     for(let z=56.8;z<69;z+=2.4)box('pods-ceiling-panel',[1,.04,1],[-11.2,4.03,z],glowMat('pod-panel','#7fe6ff',.9));
     // Set the whole piece down against the back wall, turned a quarter turn so the hatches face the hallway: old (x, z) -> (z - 62.2, 61.3 - x).
     for(const m of framed){const x=m.position.x,z=m.position.z;m.position.x=z-62.2;m.position.z=61.3-x;m.rotation.y+=Math.PI/2;}framed=null;
-    // The moulded surround of each hatch and the room's tiled floor (interior rebuild, phase F): Blender-made, laid over the pods as they are. The pods' own ring,
-    // glass, lights, numbers and every interaction are untouched; the surround wears the pods' Tesana paint.
+    // The moulded surround of each hatch and the room's tiled floor (interior rebuild, phase F): Blender-made, laid over the pods as they are. The new gasket,
+    // glass, lights and numbers share the original hatch centres and interactions; the surround wears the pods' Tesana paint.
     kitAlias.kit_shell=podPaint;
     if(kitPiece('district:pod_facade_3m',[-5.2-1.28,.9-.83,75.45-.22],Math.PI,[],{merge:true})){for(let row=0;row<2;row++)for(let i=0;i<5;i++)if(row||i)kitPiece('district:pod_facade_3m',[-5.2+i*2.6-1.28,.9+row*1.7-.83,75.45-.22],Math.PI,[],{merge:true});
      const g=B.MeshBuilder.CreateGround('pods-floor',{width:33.6,height:7.4},scene),uv=g.getVerticesData('uv');for(let i=0;i<uv.length;i++)uv[i]*=i%2?3.7:16.8;g.setVerticesData('uv',uv);add(g,kitMat('kit_tile'),[0,.027,74.4]);}
@@ -1653,7 +1708,7 @@
     // Merge static meshes by material to keep draw calls low.
     // (by side orientation too: Babylon refuses to merge a model file's meshes with built ones, and the whole material stayed unmerged; night QA 20 Nov 2026)
     for(const [m,all] of staticMeshes)for(const list of Object.values(all.reduce((o,x)=>{(o[x.sideOrientation]=o[x.sideOrientation]||[]).push(x);return o;},{})))if(list.length>1){const merged=B.Mesh.MergeMeshes(list,true,true,undefined,false,false);if(merged){merged.parent=parent;merged.material=m;merged.isPickable=false;if(area==='street')merged.freezeWorldMatrix();
-     if(podLamp&&/^ncz-(tesana-pod-(paint|fabric|rib|vent|facade|lining)|pod-mattress)$/.test(m.name)){
+     if(podLamp&&/^ncz-(berth-seal|tesana-pod-(paint|fabric|rib|vent|facade|lining)|pod-mattress)$/.test(m.name)){
       podLamp.includedOnlyMeshes.push(merged);
      }
      // The wall modules' own metals are used only in the hallway:

@@ -4,9 +4,13 @@
 
 Read the [visual roadmap](VISUAL_FIDELITY_ROADMAP.md) and check current main and open PRs. PR #816 merged at bdd828c704427a13635ded1004d0eae8deec2637. Verified Alpha 1.606 on Pages (run 2394). Both JavaScript hashes and the GLB matched the tested files. A disposable browser loaded public game assets, saved locally, woke in Pod 01 and walked out with no preview bay or creator lights left. Sign-in and API requests were blocked for that check.
 
-The next isolated change is the bedding, liners and light fittings for all ten berths. See the ledger for the checked cameras and intermittent long frames. Test with PODS=1 and tests/fitting-bay-browser.cjs. Keep the owner's music player, its audio and controls unchanged.
+[PR #817](https://github.com/Smartsec916/the-darknet-district-site/pull/817) merged as 002f163b5b1d16d0bdd9b2f8cf7729f7b5b93b02. Verified **Alpha 1.608** on Pages run 2396. Both releases passed PR checks and post-merge suites. The public game matched the tested creator, core, NeoChinatown and GLB hashes. A fresh isolated Chrome guest saved locally, clicked Reading and Rest (lamp intensity 3.6 and 2.4), opened and closed vending and exited 01 and 10 into walking mode. Seven non-light materials had zero emission. Sign-in and server writes were blocked in that browser.
 
-**Next task after berth verification** is the hatch and aisle. Capture the oval seal and EXIT THE POD label from inside Pod 01 and Pod 10, turn back from the lower aisle, audit number visibility through the surround, and measure the view through the glass before adding geometry. Retain the Blender surround where it holds up. Check sightlines, wardrobe casing, ladder, stairs, switch and vendor hit areas, door and hall transition. Continue M001 to Admin only after this room. Never start at Vesper.
+## 13 Dec 2026 — M001 hatch review
+
+Ten profiled hatch seals, diffusers and a shared ID atlas are in testing above Alpha 1.608. See the [visual roadmap](VISUAL_FIDELITY_ROADMAP.md) for matched results and the separate Pod 10 comparison using public assets. Do not reapply the old local study patch.
+
+**Next task is M001, the sleeping room aisle.** Inspect the flat service ladder, terrace stairs, wardrobe casing, hall sightline and terminal. Test actual wardrobe entry and the climb and return prompts before continuing to Admin. Keep the existing interaction coordinates, controls, music, voices and player data intact.
 
 ## 11 Dec 2026 — Mission 006: the lobby vanished after the elevator ride down
 
