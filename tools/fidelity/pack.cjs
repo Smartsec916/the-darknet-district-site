@@ -36,6 +36,25 @@ const align=n=>Math.ceil(n/4)*4;
    light.mimeType='image/png';
    replacements.set(light.bufferView,fs.readFileSync(out+'light.png'));
  }
+ if(aisle){
+   // Atlas coordinates stay within one tile sheet. A normalized glTF ushort
+   // pair costs four bytes and moves a 1024px lookup by at most 0.008px.
+   for(const mesh of json.meshes)for(const prim of mesh.primitives){
+     const a=json.accessors[prim.attributes.TEXCOORD_0];
+     if(a.normalized&&a.componentType===5123)continue;
+     const v=json.bufferViews[a.bufferView];
+     assert.ok(a.type==='VEC2'&&a.componentType===5126&&!a.byteOffset&&!v.byteStride&&v.byteLength===8*a.count);
+     const uv=Buffer.alloc(4*a.count);
+     for(let i=0;i<2*a.count;i++){
+       const x=bin.readFloatLE((v.byteOffset||0)+4*i);
+       assert.ok(x>=0&&x<=1,'UV outside the aisle atlas');
+       uv.writeUInt16LE(Math.round(65535*x),2*i);
+       assert.ok(Math.abs(uv.readUInt16LE(2*i)/65535-x)*1024<.008);
+     }
+     replacements.set(a.bufferView,uv);
+     a.componentType=5123;a.normalized=true;
+   }
+ }
  let bytes=0,fallback=0;
  const chunks=[];
  for(const [i,v] of json.bufferViews.entries()){
@@ -45,7 +64,7 @@ const align=n=>Math.ceil(n/4)*4;
    if(replacements.has(i))v.byteLength=chunk.length;
    if(a){
      const byteStride=v.byteLength/a.count,mode=v.target===34963?'INDICES':'ATTRIBUTES';
-     chunk=Buffer.from(enc.encodeGltfBuffer(original,a.count,byteStride,mode));
+     chunk=Buffer.from(enc.encodeGltfBuffer(chunk,a.count,byteStride,mode));
      v.extensions={[ext]:{buffer:0,byteOffset:bytes,byteLength:chunk.length,byteStride,count:a.count,mode}};
      v.buffer=1;v.byteOffset=fallback;fallback+=align(v.byteLength);
    }else v.byteOffset=bytes;
@@ -61,6 +80,7 @@ const align=n=>Math.ceil(n/4)*4;
     const get=(doc,view)=>doc.bin.subarray(view.byteOffset||0,(view.byteOffset||0)+view.byteLength);
     assert.ok(get(check,check.json.bufferViews[i]).equals(replacements.get(i)||get(ref,v)),'view '+i);
  }
+ if(aisle)assert.ok(packed.length<require('../assets/game-asset-policy.cjs').threshold,'Aisle exceeds the Pages media limit');
  fs.writeFileSync(out+name+(ktx?'-ktx.glb':'.glb'),packed);
  console.log(source.length,'->',packed.length,'bytes, roundtrip verified');
 })().catch(e=>{console.error(e);process.exitCode=1});

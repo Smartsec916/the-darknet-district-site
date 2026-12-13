@@ -23,6 +23,8 @@ blender --background --factory-startup --python-exit-code 1 --python tools/fidel
 node tools/fidelity/pack.cjs --aisle
 ```
 
+The packer validates normalized 16-bit atlas coordinates, limits displacement to under 0.008 texel at 1024 and checks the Pages media threshold. Keep UVs in the unit square. After committing, run node tools/assets/check-game-assets.cjs against the base commit.
+
 Inspect work/fidelity/aisle.png and work/fidelity/briefing.png, then copy work/fidelity/aisle.glb to void-runner/assets/models/district/. Keep all seven node names stable. The table, pendant and map housing can be hidden outside the closed room. The jamb stays visible. The game places each part separately for culling. Existing collision and interaction coordinates remain authoritative. Set AISLE=1 for the browser journey above to exercise the actual wardrobe and terrace prompts. Repeat with BLOCK_AISLE=1 to force the original geometry fallback.
 
 ## Shop counter
