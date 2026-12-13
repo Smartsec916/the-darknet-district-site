@@ -2,7 +2,7 @@
 // imported images or runtime canvas work. Coordinates are in atlas tile pixels.
 const {chromium}=require('playwright');
 const fs=require('node:fs'),assert=require('node:assert/strict');
-const {alleyPaint}=require('../../void-runner/neochinatown.js');
+const {alleyPaint,sideArt}=require('../../void-runner/neochinatown.js');
 async function render({tiles,width,height}){
  let seed=0x51a7;
  const rand=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
@@ -214,7 +214,238 @@ async function render({tiles,width,height}){
    stroke('M66 147L501 29M143 38L470 136',rust,8,.76);
    stamp(509,23,.55,bones,.01,.89);
  }
- const pieces={watch,cat,koi,product,nullTag,camera,town,bones,tally,code,obey};
+ // Each inscription is a drawing. Paths are local to a single wall, including
+ // letter joins, misshapen counters, overwritten strokes and the artist's cuts.
+ const pink='#ff5370', acid='#ddeb67', lilac='#c9a3ff', sky='#72dbef';
+ function slash(d,c,w){
+   ink(d,black,w+9,.92);
+   stroke(d,c,w);
+ }
+ function war(){
+   // Torn promotion with a defaced flight emblem. The name stays mixed case.
+   ink('M70 74L395 39L431 67L420 91L441 159L420 229L433 278L337 285L314 279L256 305L117 301L127 274L60 258Z','#a99d7c',0,.83);
+   ink('M81 102L222 74L256 97L279 64L397 63L318 106L286 110L264 144L205 117Z',teal);
+   ink('M115 130L352 101M101 147L319 120M128 248L368 229M126 263L236 253',black,4,.66);
+   stroke('M96 280L398 47M100 70L396 290',rust,25,.97);
+   run(364,270,63,rust,4);fleck(133,274,44,rust,77);
+   stamp(95,49,1,()=>{
+    // Fuck
+    slash('M21 100L43 15L103 8M21 54L77 47M108 34Q69 144 140 48L134 87M207 36C180 15 136 104 199 79M248 0L222 92M274 33L232 61L270 93',milk,15);
+   },-.053);
+   stamp(26,191,1,()=>{
+    // WarFlying
+    slash('M11 5L19 83L50 41L52 85L92 2M125 42Q103 19 86 63Q80 106 125 46L116 77M147 35L134 82Q153 32 179 36M182 84L204 2L252 3M185 40L232 36M267 0L247 78M284 31Q250 132 315 34L294 106Q280 151 248 117M339 33L327 77M349 7l-1 2M366 28L352 76Q405 -12 385 72M453 30Q415 20 410 57Q409 91 455 36L437 97Q422 148 384 111',chalk,10);
+   },-.065);
+   stamp(55,301,.72,split,.12);
+ }
+ function ram(){
+   // A jobless janitor droid in a yellow enamel shell and mismatched ear cups.
+   stroke('M220 64L211 31L187 32M316 81L357 49',chalk,7);dot(182,33,11,pink);
+   ink('M133 153L124 88Q125 47 201 53L305 60Q349 62 355 116L345 171Z',gold);
+   ink('M148 106Q152 78 211 81L315 93Q345 96 324 142L161 137Z',black);
+   dot(201,112,18,sky);dot(204,111,9,black);ink('M270 115l39 4',sky,10);
+   ink('M121 83L89 87L88 136L119 135M356 102l32 -7l7 58l-37 -5',milk);
+   ink('M61 142L441 157L414 324L74 312Z','#ab8253');
+   ink('M86 157L423 169L403 311L92 299Z',milk,4,.7);
+   stamp(96,165,.92,()=>{
+    stroke('M1 1L11 44L28 19L30 47L50 0M65 3L58 45M87 4L78 42L100 41M124 5L117 47L139 46M169 4L174 44L191 25L198 45L214 4M243 8Q223 0 219 27T242 41Q261 16 243 8M268 43L277 5Q318 10 273 26L295 45M319 6L310 47M345 6L315 26L341 48',black,7);
+    stroke('M12 122L21 66L53 67M14 96L43 92M85 71C64 56 43 130 78 117C94 111 103 77 85 71M99 124L107 68Q165 68 106 99L130 121',black,8);
+    slash('M166 130L186 53Q267 46 176 95L210 130M225 129L270 51L268 133M243 103L275 98M289 124L304 63L325 105L354 54L342 130',rust,11);
+   },.019);
+   for(const x of [54,431])for(let i=0;i<3;i++)slash('M'+x+' '+(181+i*17)+'l31 2',teal,10);
+   stamp(337,320,.52,knot);
+ }
+ function air(){
+   // Pay-per-breath bellows. A coin slot has replaced the heart.
+   slash('M66 28L60 91Q130 73 69 59Q125 24 66 28M107 86L115 27Q167 25 111 56L137 90M186 25L160 26L149 84L180 83M155 56L175 53M194 83L224 24L226 86M209 63L235 58M245 27L284 24M264 30L256 84M303 25L294 83M299 54L327 49M333 24L321 85M382 26L357 24L344 85L378 80M348 55L370 50',milk,8);
+   slash('M86 154L97 102L130 102M91 125L120 123M139 155L149 101Q202 103 148 129L171 156M222 101L197 104L188 155L217 153M193 129L213 129M264 100L242 101L231 154L255 153M234 126L253 125M290 93l-11 33M269 101l32 14M266 116l35 -18',pink,8);
+   ink('M259 186Q253 275 228 278C103 325 107 262 173 194Q227 141 259 186M279 170Q294 149 338 168C415 192 454 297 356 279L285 261Z',pink);
+   stroke('M269 139L266 206L193 244M266 206L360 227M218 231L207 202M309 216L345 188M315 222L328 250',black,9);
+   dot(267,231,36,black);dot(267,231,29,gold);ink('M270 210l-5 42',black,11);
+   stamp(68,305,.86,()=>slash('M0 39L5 0H29M2 19H22M43 0L38 39M55 39L61 0Q106 3 59 23L83 41M119 4C98 -5 87 15 107 21S114 47 91 40M131 2H160M145 3L139 41M180 5Q217 -7 190 20Q215 39 177 40M232 3L224 39Q264 37 230 20Q263 2 232 3M264 4L259 38Q263 13 284 11M311 30L288 30Q310 6 311 24M320 40L338 2L341 41M327 26H345M353 4H375M364 4L360 42M386 1L382 43M386 22L403 19M408 0L402 40M438 4C417 -6 403 13 427 22S429 44 412 40',milk,5));
+   run(182,282,47,pink,3);stamp(405,98,.61,split,.21);
+ }
+ function eula(){
+   ink('M110 65L349 27L397 77L424 290L152 327Z',milk,0,.87);
+   ink('M349 28L351 91L398 78',teal);
+   for(let i=0;i<12;i++)ink('M161 '+(106+i*15)+'l'+between(125,202)+' -28',black,4,.55);
+   ink('M150 83l42 -6l3 33l-39 5Z',black,5);
+   stroke('M140 80L173 101L212 41',rust,9);
+   stamp(47,137,1,()=>{
+    ink('M4 0H395V75H4Z',milk);
+    ink('M0 0H395V154H6Z',rust,13);
+    stroke('M19 66L26 16L56 16M20 40H48M70 14Q49 125 99 17M147 17Q111 7 113 45T145 59M166 19L160 64M197 13L165 42L195 64M224 17L238 37L262 13M239 35L230 66M294 19C263 9 252 67 276 65Q308 64 294 19M315 15Q289 108 340 17M356 64L362 17Q405 17 358 41L381 65',black,9);
+    slash('M118 80L65 84L53 138L112 134M59 112L101 106M152 80Q114 193 200 74M237 83L222 134L273 132M283 137L324 74L339 136M300 117L340 113',rust,14);
+   },-.153);
+   run(121,273,64,rust,4);fleck(397,163,46,rust,61);
+ }
+ function credit(){
+   const d='M256 286C217 237 54 178 116 78Q161 7 246 95C331 -5 448 74 385 159Q336 216 256 286Z';
+   ink(d,'#841739');stroke(d,pink,11);
+   ink('M249 87L220 149L268 145L243 210L310 127L266 126L295 73',black);
+   stroke('M63 156L119 154L139 118L157 191L180 156L224 153M288 149L329 144L350 105L371 170L390 141L452 135',sky,7);
+   run(147,182,62,pink,4);run(354,184,51,pink,2);
+   stamp(39,249,1,()=>{
+    slash('M56 0C15 -29 -6 66 39 58Q68 50 56 0M72 59L82 0Q147 5 77 31L109 60M171 1Q136 -9 133 32T169 52L176 28L151 34M190 57L225 -3L231 57M202 38H234M289 0C248 -17 235 26 267 31S281 73 241 55M298 56L312 -2L327 44L357 -7L345 56M416 0C373 -18 358 21 388 26S402 64 360 54',milk,9);
+   },-.081);
+   stamp(99,307,.93,()=>slash('M42 1C6 -9 -7 49 23 46Q50 44 42 1M55 46L67 1L86 42L102 0M159 3C124 -9 109 63 151 43M166 46L175 1Q222 1 174 26L195 46M241 0L216 1L207 46L237 45M211 24H232M261 1L252 44Q309 41 261 1M301 1L293 43M316 0H356M336 1L326 45',sky,7),-.061);
+ }
+ function memory(){
+   // Grey-market memory implant with a thumbnail of its previous life.
+   stamp(162,27,1,()=>{
+    for(let i=0;i<6;i++)for(const z of [0,1]){
+     ink('M'+(22+26*i)+' '+(z?187:9)+'v21M'+(z?169:-18)+' '+(39+25*i)+'h29',gold,10);
+    }
+    ink('M2 24L150 24L177 52V188H2Z',teal);ink('M2 24L150 24L177 52V188H2Z',milk,6);
+    dot(84,97,49,gold);ink('M12 148L58 86L84 122L105 94L165 154Z',black);
+    ink('M28 158H146M67 171H120',sky,4);dot(21,45,7,black);
+   },.08);
+   stamp(50,239,1,()=>{
+    slash('M29 3C7 -9 -14 52 17 46Q36 48 29 3M41 45L51 4L69 40L81 4M117 1H95L88 47L112 45M92 24H108M172 4C143 -12 124 58 166 45M177 46L201 1L205 45M183 29L210 27M219 47L226 2Q272 0 225 25L248 43M292 1H264L256 44L283 41M261 22H281M299 47L307 1H330M302 22H324M346 4Q325 88 372 0M393 1L384 42H410',milk,6);
+    slash('M106 63C69 45 57 126 91 113Q116 107 106 63M130 59L134 111L156 78L162 110L188 59M193 109L206 58L226 106L243 57M290 59L259 61L246 108H280M254 84H278M300 111L313 58Q382 56 310 86L344 110',gold,9);
+   },-.034);
+   stamp(362,139,.84,knot,-.2);run(217,222,42,teal);
+ }
+
+ function rat(){
+   // The parasite is stealing power from a dead charger.
+   stroke('M160 174C-19 195 73 376 243 297Q410 214 408 305',pink,11);
+   ink('M382 292L430 276L441 308L392 326Z',milk);
+   ink('M433 282l26 -10M440 297l26 -11',gold,8);
+   ink('M92 244C109 139 206 77 313 104L448 211L385 231L261 236L296 259L106 272Z',black);
+   stroke('M107 227Q162 79 313 104L447 212L390 224L333 220L367 251L340 259M203 186Q254 204 194 246L261 246',milk,11);
+   ink('M274 131Q221 70 272 53T321 114',milk,13);
+   dot(283,91,22,pink);dot(352,164,23,acid);dot(356,164,10,black);
+   ink('M359 205l87 -42M366 213l104 -9M358 222l96 19',milk,4);
+   ink('M175 184l52 -56l-10 31l40 -1l-66 66l16 -42Z',acid);
+   run(137,252,65,milk);stamp(75,69,.81,knot,-.3);
+ }
+ function hush(){
+   ink('M100 103L136 36L379 59L411 222L318 325L175 293L105 179Z',lilac);
+   ink('M92 102L400 86L402 155L108 171Z',black);
+   for(const x of [186,316]){dot(x,131,28,sky);dot(x,131,16,black);}
+   stroke('M250 157L222 199L261 204M131 223Q223 276 369 227',black,12);
+   for(let i=0;i<7;i++)slash('M'+(146+31*i)+' '+(210+Math.sin(i*.48)*19)+'l17 53',rust,6);
+   stamp(174,78,1,()=>slash('M0 0L13 -41L34 -6L47 -46M66 -45L58 1Q118 -7 66 -45M108 -4L136 -50L144 -3M118 -17L148 -22',chalk,6),.026);
+   fleck(375,119,53,black,120);stamp(359,294,.91,split);
+ }
+ function key(){
+   // An open padlock with wings, signed by the needle painter.
+   for(const f of [1,-1]){
+    g.save();g.translate(256,180);g.scale(f,1);
+    ink('M58 20Q96 -85 212 -127Q216 -67 146 -28L195 -37Q173 -3 130 13L167 16Q136 50 64 62Z',sky);
+    ink('M70 20L172 -78M81 38L136 1',teal,10);g.restore();
+   }
+   stroke('M206 166L196 100Q197 17 290 57L313 87',milk,17);
+   ink('M165 150L329 131L350 293L184 306Z',gold);dot(254,203,31,black);
+   ink('M246 219L232 273L282 271L267 216',black);
+   run(213,296,49,gold,5);stamp(340,277,.91,knot);
+ }
+ function crow(){
+   stroke('M70 295L448 252',pink,9);
+   ink('M93 211L52 89L202 173Q218 38 354 72L454 134L339 146L314 223L247 256L70 258L170 216Z',black);
+   stroke('M92 191L60 91L203 174Q229 48 351 74L448 133L341 144M276 234L291 264M219 234L223 276',lilac,9);
+   dot(319,108,14,pink);ink('M134 233L212 184L279 186L221 224Z',sky);
+   ink('M247 132l25 -37M272 139l16 -26M369 88l43 -34M401 102l50 -16',gold,6);
+   stamp(134,286,.65,knot,.13);fleck(116,174,55,lilac,70);
+ }
+ function pills(){
+   function cap(){
+    ink('M-119 -54H112A54 54 0 0 1 112 54H-119A54 54 0 0 1 -119 -54Z',milk);
+    ink('M8 -54H112A54 54 0 0 1 112 54H8Z',pink);
+    ink('M-115 7l22 -24l24 20l21 -22M58 -19l43 42M57 21l45 -43',black,12);
+   }
+   stamp(257,211,1.08,cap,-.46);
+   g.save();g.translate(218,71);g.rotate(-.17);g.scale(1,.25);
+   ink('M135 0A135 135 0 1 0 -135 0A135 135 0 1 0 135 0',gold,17);g.restore();
+   fleck(389,216,61,pink,55);run(356,213,95,pink,4);run(368,202,63,pink);
+   stamp(88,146,.76,split,-.31);
+ }
+ function rentEye(){
+   // Cash dripping from a street lens.
+   ink('M55 151L182 49L379 68L460 172L326 224L158 217Z',acid);
+   dot(259,142,77,black);dot(258,144,52,jade);
+   stroke('M283 110C226 86 209 136 254 146S283 202 222 174M264 84L246 207',black,10);
+   for(const [x,l] of [[157,93],[187,41],[214,75],[321,118],[346,63]])run(x,211,l,acid,5);
+   ink('M84 84l-29 -31M132 60l-12 -30M399 82l46 -29',acid,9);
+   stamp(386,251,.84,knot);
+ }
+ function unplug(){
+   for(const [x,y,r,c] of [[145,133,-.61,gold],[354,233,2.55,sky]]){
+    stamp(x,y,1,()=>{
+     ink('M-55 -71H56V7L15 32H-18L-55 0Z',c);
+     ink('M-30 -65v-44M28 -65v-44M0 5L0 55Q4 93 59 76T144 65',c,14);
+     dot(-18,-34,8,black);dot(20,-34,10,black);
+    },r);
+   }
+   slash('M250 42L184 185L244 169L209 327L330 136L269 160L309 37Z',pink,9);
+   stamp(383,66,.75,split);
+ }
+ function ghost(){
+   // Incomplete surveillance silhouette and a missing data row.
+   ink('M122 296L129 138C138 -6 350 7 372 140L392 296L321 263L271 315L210 261L162 314Z',milk);
+   for(const x of [209,303]){dot(x,133,24,black,1,37);dot(x+4,123,9,jade);}
+   for(const [x,y,l] of [[63,171,210],[222,189,211],[99,202,360],[74,227,116],[286,232,127]])ink('M'+x+' '+y+'h'+l,teal,12);
+   stroke('M120 316L398 45',rust,16);run(177,267,75,rust,4);stamp(389,285,.73,split,.12);
+ }
+ function halo(){
+   dot(248,168,126,gold);dot(248,168,106,black);
+   ink('M178 110l49 42M220 104l-45 54M272 132l50 -11M168 184Q241 284 332 176',gold,15);
+   stroke('M256 89L237 157L271 151L243 234',pink,9);
+   for(let i=0;i<4;i++)run(201+i*34,278,between(24,77),gold,3);
+   fleck(115,143,44,gold,80);stamp(357,228,.73,split);
+ }
+ function moth(){
+   for(const sign of [-1,1]){
+    g.save();g.translate(256,184);g.scale(sign,1);
+    ink('M6 -7Q102 -117 209 -127Q193 -6 108 3Q212 33 139 127Q47 112 16 38Z',lilac);
+    ink('M38 -5L164 -94L130 -38L149 -23L96 -24M54 43L133 91',black,9);
+    dot(112,56,32,black);dot(114,56,19,pink);dot(112,56,10,black);
+    ink('M4 -52Q10 -93 84 -124',milk,6);g.restore();
+   }
+   ink('M234 121H271L287 209L254 277L226 205Z',teal);
+   for(let j=0;j<5;j++)ink('M238 '+(146+j*19)+'l32 -5',milk,6);
+   stamp(332,295,.65,knot);run(155,289,43,lilac);
+ }
+
+ function barcode(){
+   // A district skyline read as a price tag.
+   ink('M63 129V73H126M365 73H448V134M64 259V303H131M389 302H446V253',chalk,10);
+   for(let i=0;i<31;i++){
+    const x=92+i*11,y=between(105,173);
+    ink('M'+x+' '+y+'V267',i%3?milk:jade,between(3,10));
+    if(i%7===3)ink('M'+x+' '+y+'v-41',milk,3);
+   }
+   stroke('M44 235L471 127',pink,16);stroke('M83 214L421 190',rust,5);
+   run(150,209,121,rust,4);run(321,170,131,rust,2);stamp(295,285,.82,split);
+ }
+ function tape(){
+   ink('M82 82L403 50L433 263L109 302Z',pink);ink('M112 114L383 84L399 188L124 217Z',milk);
+   for(const [x,y] of [[181,162],[332,144]]){dot(x,y,39,black);dot(x,y,24,teal);dot(x,y,9,black);}
+   stroke('M179 150L338 133M193 181L375 157M124 308C188 389 212 246 317 271Q442 342 477 239',black,15);
+   stroke('M132 314C186 390 214 263 311 277Q456 345 471 247',gold,6);
+   ink('M153 263L173 228L346 205L393 243Z',black);
+   stamp(396,289,.84,knot);
+ }
+ function turbine(){
+   // Stolen halo around a turbine, from the same hand as the capsule.
+   dot(253,185,139,sky);dot(253,185,124,black);dot(253,185,39,sky);
+   for(let i=0;i<9;i++)stamp(253,185,1,()=>ink('M0 -43Q4 -76 24 -114L61 -98L20 -39Z',milk),i*2*Math.PI/9);
+   ink('M134 140L57 61L95 174L30 154L132 249M370 133L448 44L417 171L487 145L368 244',gold,10);
+   run(299,312,43,sky,4);stamp(366,267,.81,knot);
+ }
+ function glitch(){
+   // A shattered porcelain rabbit with a display in place of its face.
+   ink('M170 163Q64 61 135 36Q186 27 229 143L297 139Q387 1 435 81L341 162Q408 299 249 328Q73 310 170 163Z',milk);
+   ink('M152 66L204 145M306 146L399 83',pink,17);
+   ink('M136 210L360 175L351 246L141 264Z',black);
+   ink('M165 229l47 -5M260 203l35 33M257 238l42 -41',acid,12);
+   ink('M222 270l21 11l17 -14M242 282L228 302M242 282l12 14',black,6);
+   for(let i=0;i<9;i++)ink('M'+between(32,155)+' '+between(180,245)+'h'+between(71,135),teal,between(2,9));
+   stamp(335,282,.71,knot);
+ }
+
+ const pieces={watch,cat,koi,product,nullTag,camera,town,bones,tally,code,obey,war,ram,air,eula,credit,memory,rat,hush,key,crow,pills,rentEye,unplug,ghost,halo,moth,barcode,tape,turbine,glitch};
  // Distort whole painted layers with multi-scale noise. Coarse erosion, vertical
  // runoff and granular pinholes are independent of the wall texture at runtime.
  function noise(w,h,sx,sy=sx){
@@ -252,7 +483,8 @@ async function render({tiles,width,height}){
  return out.canvas.toDataURL('image/webp',.78).split(',')[1];
 }
 (async()=>{
- const {tiles,width,height}=alleyPaint;
+ const extra=process.argv.includes('--lanes');
+ const {tiles,width,height}=extra?sideArt:alleyPaint;
  for(const [i,[id,x,y,w,h]] of tiles.entries()){
    assert.ok(x>=0&&x+w<=width&&y>=0&&y+h<=height,id);
    for(const [,u,v,a,b] of tiles.slice(0,i))assert.ok(u+a<=x||x+w<=u||v+b<=y||y+h<=v,id);
@@ -287,7 +519,7 @@ async function render({tiles,width,height}){
    const image=Buffer.from(encoded,'base64');
    assert.equal(image.toString('ascii',8,12),'WEBP');
    fs.mkdirSync('work/fidelity',{recursive:true});
-   fs.writeFileSync('work/fidelity/paint.webp',image);
+   fs.writeFileSync('work/fidelity/'+(extra?'lanes':'paint')+'.webp',image);
    console.log(tiles.length,'pieces,',width,height,image.length,'bytes');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

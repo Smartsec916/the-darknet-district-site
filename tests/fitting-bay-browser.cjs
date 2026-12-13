@@ -69,6 +69,7 @@ const server=http.createServer((req,res)=>{
  if(fallback)await page.route('**/aisle.glb*',r=>r.abort());
  if(process.env.BLOCK_DISPENSER==='1')await page.route('**/dispenser.glb*',r=>r.abort());
  if(process.env.BLOCK_OUTER==='1')await page.route('**/vending-neon.vrpak*',r=>r.abort());
+ if(process.env.BLOCK_SIDES==='1')await page.route('**/lanes.webp*',r=>r.abort());
  if(process.env.BLOCK_PAINT==='1')await page.route('**/paint.webp*',r=>r.abort());
  if(process.env.BLOCK_PASSAGE==='1')await page.route(/\/(reader|leaf)\.glb/,r=>r.abort());
  if(process.env.BLOCK_STUDIO==='1')await page.route(/\/(cradle|concourse)\.glb/,r=>r.abort());
@@ -452,6 +453,24 @@ const server=http.createServer((req,res)=>{
     await at('paint-watch',1.77,15.41,0,-.06);
     await at('paint-cat',6.19,16.22,Math.PI,0);
     await at('paint-west',-1.1,16.98,-1.18,.035);
+   }
+
+   if(process.env.SIDE_ART==='1'){
+    const missing=process.env.BLOCK_SIDES==='1';
+    if(!missing)await page.waitForFunction(()=>VoidBabylon.scene.textures.some(t=>t.name.endsWith('lanes.webp')&&t.isReady()),null,{timeout:20000});
+    await at('north-mural',32.55,6.53,0,.047);
+    const side=await page.evaluate(()=>{
+     const s=VoidBabylon.scene,ray=s.activeCamera.getForwardRay(5);
+     const walls=s.materials.filter(m=>m.name.startsWith('ncz-painted-'));
+     const hit=s.pickWithRay(ray,m=>walls.includes(m.material));
+     return {hit:!!hit?.hit,walls:walls.map(m=>{
+      const t=m.pluginManager?.getPlugin('StreetPaint')?.pigment;
+      return [m.getClassName(),m.emissiveColor.asArray(),!!m.emissiveTexture,t?.getSize().width,t?.getSize().height];
+     })};
+    });
+    console.log('north mural',JSON.stringify(side));
+    assert.ok(side.hit&&side.walls.length>0);
+    for(const wall of side.walls)assert.deepEqual(wall,['PBRMaterial',[0,0,0],false,...(missing?[1,1]:[2048,1920])]);
    }
    await at('street-return',-.24,15.9,Math.PI,.05);
    await at('street-scanner',-.3,21.13,Math.PI,.06);

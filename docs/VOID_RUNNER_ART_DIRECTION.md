@@ -34,6 +34,14 @@ Applies to every future Void Runner location, reusable asset, procedural generat
 - Anchor coloured light to visible sources such as storefronts, vending machines, streetlights, windows, signs, security lamps and industrial fittings. Respect surface normals, distance falloff, shielding and occlusion. Avoid uniform colour washes, additive wall decals and saturated ambient tints. Reserve bloom for bright emitters. Place steam at vents or drains, use subtle haze for depth and restrict volumetric effects to motivated shafts within the frame budget.
 - Review actual Babylon.js output at player height and in close-up. Save matched camera views before and after. Switch off nearby coloured lighting at fixed exposure and verify that masonry and structural parts return to dark, neutral shadow. Check navigation, reflections, LOD transitions, draw calls, frame times and slow frames on the same hardware. Retain the geometry, controls and established performance gains.
 
+### Ground-level visibility floor (owner direction, 13 December 2026)
+
+Use the approved District alley as the darkest normal gameplay reference outside spaceflight. Compare against the first unobstructed view facing the crossed-eye mural, at world (126.90, 1.68, −60.00), yaw 0 and pitch .035, on the same preset. Also inspect oblique navigation and interaction views. A player should see where the ground meets the wall, find the next opening, distinguish obstacles, read moving faces and identify usable objects before a prompt appears. Spaceflight can have darker backgrounds. Keep the cockpit, HUD and approach guidance legible.
+
+Review both the final image and motion. Dark recesses can sit below the reference when silhouettes, traversable areas and focal subjects still read. Treat very low frame brightness as a prompt to investigate. A bright sign or HUD cannot establish that a path is readable. Keep separate technical controls for lamps-off, failed assets, fade-to-black and transitions. They do not set the art target.
+
+Correct dark spots at their source. Check texture color space, normal strength, roughness and occlusion, then use motivated light from existing fixtures or fit a practical lamp. Preserve shadow shape, palette and believable falloff. Do not lift every black level, brighten the whole scene or turn on emission in ordinary surfaces. Record remaining problem views by location and revisit in the next pass.
+
 ### Permanent graffiti and street art standard (12 December 2026)
 
 Applies to all future Void Runner locations, including Blender exports, procedural streets and interiors.
