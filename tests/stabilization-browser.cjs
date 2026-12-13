@@ -1,10 +1,41 @@
 /* Real Babylon assets and fresh browser storage. Default: ten visits + all public VR experiences/companions. */
 const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const smoke=process.env.STABILIZATION_SMOKE==='1',base=process.env.SITE_TEST_URL||'http://127.0.0.1:5187',out=process.env.STABILIZATION_OUTPUT||path.resolve('work/stabilization');
+// Test-only accounting for public direct loads. Unlike VoidAssets.pending,
+// these include CharacterAssembler.ensureLook's direct load promise. Install
+// before the page starts so pre-existing work cannot escape the accounting.
+function installSharedLoadTracker(root=globalThis){
+ const pending=new Map();
+ Object.defineProperty(root,'VoidAssets',{configurable:true,enumerable:true,set(api){
+  for(const key of ['load','loadContainer']){
+   const original=api[key];
+   api[key]=function(...args){
+    const promise=original.apply(this,args);
+    pending.set(promise,{method:key,id:key==='load'?args[0]:args[3]||args[0]?.src});
+    const settled=()=>pending.delete(promise);
+    promise.then(settled,settled);
+    return promise;
+   };
+  }
+  Object.defineProperty(root,'VoidAssets',{value:api,configurable:true,enumerable:true,writable:true});
+ }});
+ root.__stabilizationSharedAssetIdle=async function(timeout=120000){
+  const deadline=root.Date.now()+timeout;let quiet=0;
+  while(root.Date.now()<deadline){
+   // Two intervening task turns let load().then(container) and downstream
+   // microtasks finish. Scheduled/queued background loads are checked too.
+   quiet=pending.size===0&&root.VoidAssets?.pending===0?quiet+1:0;
+   if(quiet>=3)return true;
+   await new Promise(resolve=>root.setTimeout(resolve,25));
+  }
+  throw Error('Shared asset work did not drain: '+JSON.stringify({direct:[...pending.values()],background:root.VoidAssets?.pending}));
+ };
+}
 const channel=process.env.BROWSER_CHANNEL||'msedge',result={resources:[],vr:[],timing:[],errors:[]};fs.mkdirSync(out,{recursive:true});
 (async()=>{const browser=await chromium.launch({headless:true,...(process.env.BROWSER_EXECUTABLE?{executablePath:process.env.BROWSER_EXECUTABLE}:channel==='chromium'?{}:{channel})});try{
  const page=await browser.newPage({viewport:{width:1280,height:720},serviceWorkers:'block'});page.on('pageerror',e=>result.errors.push(e.stack));page.on('console',async m=>{if(/\[escort across\]|\[escort arrival\]/.test(m.text())){const details=await Promise.all(m.args().map(a=>a.evaluate(v=>v?.stack||v)));console.log('ESCORT DIAGNOSTIC',details);}if(/VOID frame|VOID.*preparation/.test(m.text())){const details=await Promise.all(m.args().map(a=>a.evaluate(v=>v?.error?.stack||v?.stack||v)));console.log('GAME ERROR',details);result.errors.push(m.text());}});
  await page.route('https://**/*',r=>r.abort());await page.route('**/api/**',r=>r.fulfill({status:503,body:'offline test'}));await page.route('**/firebase-auth.js',r=>r.fulfill({status:503,body:'offline test'}));
+ await page.addInitScript(installSharedLoadTracker);
  await page.goto(base+'/void-runner.html');await page.waitForFunction(()=>VoidStartup.started,null,{timeout:90000});
  // Verify the served HUD source with real Chromium Canvas2D rendering and actual
  // VoidWarp transitions. Keep this presentation fixture separate from campaign state.
@@ -211,6 +242,8 @@ const channel=process.env.BROWSER_CHANNEL||'msedge',result={resources:[],vr:[],t
   // The private-cache tripwire must not intercept ordinary player frames
   // while the deferred observer/import checks yield to the browser. Hold only
   // the game's own RAF callback; Babylon/loader callbacks and timers still run.
+  // Drain ordinary background and direct loads while rendering is still active.
+  await globalThis.__stabilizationSharedAssetIdle();
   const originalRAF=window.requestAnimationFrame;
   let heldLoop=null,holdTimeout;
   try{
@@ -222,6 +255,10 @@ const channel=process.env.BROWSER_CHANNEL||'msedge',result={resources:[],vr:[],t
     };
    });
    checks.playerLoopHeld=heldLoop===loop;
+   // The last player frame may have started another direct assembler load.
+   // Wait with the loop held, BEFORE installing any global cache tripwire.
+   // A failure to drain is an explicit fixture failure, never ignored access.
+   checks.sharedLoadsQuiescent=await globalThis.__stabilizationSharedAssetIdle();
   const data=new Float32Array([0,0,0,1,0,0,0,1,0, 0,1, 0,0,0,0,.2,0]);
   const json={asset:{version:'2.0'},scene:0,scenes:[{nodes:[0]}],nodes:[{name:'fixture-guard',mesh:0,children:[1]},{name:'mixamorig:RightHand',translation:[0,.5,0]}],
    meshes:[{primitives:[{attributes:{POSITION:0},material:0}]}],materials:[{name:'fixture-material',pbrMetallicRoughness:{baseColorFactor:[.2,.3,.4,1],metallicFactor:0}}],
