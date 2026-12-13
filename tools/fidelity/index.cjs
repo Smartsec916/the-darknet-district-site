@@ -65,4 +65,26 @@ const groups={
 };
 for(const i of stock.items)(groups['Stock · '+i.category]??=[]).push(i.id);
 table('Shared props, services and model families',['Family','Review each ID'],Object.entries(groups).map(([name,ids])=>[name,list(ids)]));
+// Enumerate registry IDs and tracked files separately. A sparse or licensed
+// local asset cache must never decide which rows survive regeneration.
+const universe=data('universe'),fleet=data('ships'),vehicles=data('vehicle-rules'),q=data('ncz-quarters');
+const named=(group,rows)=>Object.entries(rows).map(([id,s])=>[group,id,s.name,s.system||s.hub||s.pad||s.ship||'']);
+table('Travel and flight',['Class','Key','Display name','System, hub, pad or craft'],[
+ ...named('Quarter',q.QUARTERS),...named('System',universe.systems),
+ ...named('World',universe.planets),...named('Destination',universe.locations),
+ ...named('Ship',fleet.ships),...named('Fitting',fleet.equipment),
+ ...[vehicles.MODEL,vehicles.RIG_MODEL].map(m=>['Ground vehicle',m.id,m.name,m.src]),
+ ...Object.entries(data('traffic').definitions).map(([id,m])=>['Traffic',id,m.role,m.model]),
+ ...q.CALL_POINTS.map(p=>['Taxi call',p.id,p.quarter,p.stop])
+]);
+const files=require('node:child_process').execFileSync('git',['ls-files','-z','--','void-runner/assets/models/'],{encoding:'utf8',windowsHide:true}).split('\0');
+const kits=new Map();
+for(const path of [...new Set([...files,...Object.keys(data('asset-manifest.json'))])].sort()){
+ const hit=/^void-runner\/assets\/models\/(.+)\/([^/]+\.(?:glb|vrpak))$/i.exec(path);
+ if(!hit)continue;
+ const [,folder,id]=hit;
+ if(!kits.has(folder))kits.set(folder,[]);
+ kits.get(folder).push(id);
+}
+table('Model files by folder',['Folder under assets/models','Review each visual variant and LOD'],[...kits].map(([key,ids])=>[key,list(ids)]));
 fs.writeFileSync(doc,out.join('\n'));

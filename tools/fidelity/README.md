@@ -90,3 +90,9 @@ Use PODS=1 AISLE=1 STUDIO=1 with tests/fitting-bay-browser.cjs. Repeat with QUAL
 Build tools/fidelity/leaf.py and tools/fidelity/reader.py separately with Blender in background mode using --factory-startup --python-exit-code 1. Run node tools/fidelity/pack.cjs --leaf and --reader separately, review the proofs and copy the packed GLBs from work/fidelity to void-runner/assets/models/district. The door logo must be upright on both sides of each pair. The reader display follows the sloped housing. Neither model owns collision or the trigger.
 
 Use PODS=1 AISLE=1 PASSAGE=1 with tests/fitting-bay-browser.cjs, then repeat with QUALITY=low BLOCK_PASSAGE=1. Inspect the light masks, open doors, covered transition, returns and fallback. Check the private room separately with BRIEFING=1.
+
+## Old Town street paint
+
+Run node tools/fidelity/paint.cjs from the checkout with Playwright and Chrome installed. CHROME can point at a local executable. The offline script draws the original paths in pixel coordinates, applies deterministic wear and checks transparency margins after decoding. Copy work/fidelity/paint.webp to void-runner/assets/textures/ncz/paint.webp after review. Keep atlas rectangles, placement in world metres and the painter in sync. The two wall normals require opposite horizontal projection. Only the pigment is sampled at runtime.
+
+Run PODS=1 AISLE=1 PASSAGE=1 MASONRY=1 with tests/fitting-bay-browser.cjs. Repeat with QUALITY=low BLOCK_PAINT=1. Check for bare masonry, working crossing and no orphaned light or decal planes. Compare both sides of the lane, the north opening and the view toward NULL.
