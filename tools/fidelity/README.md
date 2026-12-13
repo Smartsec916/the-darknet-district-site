@@ -53,3 +53,16 @@ node tools/fidelity/pack.cjs --terminal
 Inspect work/fidelity/terminal.png. The screen and reader use a single dynamic atlas at runtime. The model excludes image payloads and reuses the aisle trim material, including its vertex wear and emissive mask. Keep the screen slope at 0.45 and its center 1.168 m above the floor. Check that the lens and display rails remain inside the 0.72 × 0.65 m footprint. Copy the reviewed service-terminal.glb from work/fidelity to void-runner/assets/models/district.
 
 Set PODS=1 AISLE=1 TERMINALS=1 for tests/fitting-bay-browser.cjs. Repeat independently with BLOCK_TERMINAL=1 or BLOCK_AISLE=1. Verify all three catalogs open, the two overhead tube lights reach only the cabinets, Low adds no lamps, and the alternate change-machine cabinet still uses its own sign opening. Neither the scanner in the vestibule nor the kiosk placement rules are changed.
+
+## District vending cases
+
+Generate with Blender 5.3 and the same trim atlas as the aisle. Run these commands from the repository root.
+
+```text
+blender --background --factory-startup --python-exit-code 1 --python tools/fidelity/dispenser.py
+node tools/fidelity/pack.cjs --dispenser
+```
+
+Review work/fidelity/dispenser.png, then copy the packed dispenser.glb into void-runner/assets/models/district. The assembly faces local +X at runtime. The shelf centres, guides and header lamp align with the runtime glass, keypad, four price rails and generated stock in district-rooms.js. Keep all five channels per shelf. Both stock sources supply the item names, colors, shape and price. The shared label sheet is albedo only. Preserve metal and paper response in shadow. The center machine uses this shell. The two outside bays still prefer their licensed models.
+
+Set PODS=1 AISLE=1 VENDING=1 for tests/fitting-bay-browser.cjs. Repeat with BLOCK_OUTER=1 for deferred replacements, BLOCK_DISPENSER=1 for the geometry fallback and QUALITY=low for reduced detail. Check the bank and the three close views. Each built case should have one merged product mesh and one restricted light. Check all three catalogs without purchasing anything.

@@ -67,6 +67,8 @@ const server=http.createServer((req,res)=>{
  });
  const fallback=process.env.BLOCK_AISLE==='1';
  if(fallback)await page.route('**/aisle.glb*',r=>r.abort());
+ if(process.env.BLOCK_DISPENSER==='1')await page.route('**/dispenser.glb*',r=>r.abort());
+ if(process.env.BLOCK_OUTER==='1')await page.route('**/vending-neon.vrpak*',r=>r.abort());
  if(process.env.BLOCK_TERMINAL==='1')await page.route('**/service-terminal.glb*',r=>r.abort());
  const bareCounter=process.env.BLOCK_COUNTER==='1';
  if(bareCounter)await page.route('**/district_shop_counter_8m.glb*',r=>r.abort());
@@ -246,6 +248,36 @@ const server=http.createServer((req,res)=>{
     await page.waitForSelector('dialog[aria-label="Vendor catalog"][open]',{state:'hidden',timeout:5000});
    }
    await at('kiosk-return',0,74.3,0);
+  }
+  if(process.env.VENDING==='1'){
+   await at('vend-bank',-3.3,49.5,Math.PI/2,.14,200);
+   if(process.env.BLOCK_OUTER==='1')await page.waitForFunction(()=>VoidBabylon.scene.meshes.filter(m=>m.name.startsWith('district-stock-')).length===3);
+   const stats=await page.evaluate(()=>{
+    const s=VoidBabylon.scene;
+    const products=s.meshes.filter(m=>m.name.startsWith('district-stock-'));
+    const cases=s.meshes.filter(m=>m.name.startsWith('district:dispenser-')&&m.getTotalVertices());
+    const lights=s.lights.filter(l=>l.name.startsWith('ncz-case-'));
+    const shared=s.meshes.find(m=>m.name==='district:aisle-wardrobe-case'&&m.getTotalVertices())?.material;
+    return {shells:cases.length,groups:products.length,lights:lights.length,shared:cases.every(m=>shared&&m.material===shared&&!m.isPickable),
+     paper:products.every(m=>!m.isPickable&&!m.material.emissiveTexture&&m.material.emissiveColor.asArray().every(c=>c===0)&&m.material.albedoTexture&&m.getTotalVertices()>800),
+     slots:products.map(m=>m.lightSources.findIndex(l=>l.name.startsWith('ncz-case-'))),
+     scope:lights.every(l=>l.includedOnlyMeshes.every(m=>products.includes(m)||cases.includes(m)||m.material?.name==='ncz-dr-vending-cap'))};
+   });
+   console.log('shelf metrics',JSON.stringify(stats));
+   assert.equal(stats.shells,fallback||process.env.BLOCK_DISPENSER==='1'?0:stats.groups);
+   assert.ok(stats.shared&&stats.paper&&stats.scope&&stats.groups>0&&stats.lights===stats.groups);
+   assert.ok(stats.slots.every(n=>n>=0&&n<4));
+   for(const [name,x,z] of [['drinks',-4.72,47.6],['dispensary',-5.43,49.5],['neurohackers',-4.72,51.4]]){
+    await at('vend-'+name,x,z,Math.PI/2,name==='dispensary'?.29:.1);
+    const selected=await page.evaluate(()=>VoidExplorer.select(walker,walkingLocation,i=>!i.when||VoidStory.matches(state,i.when))?.id);
+    assert.equal(selected,'vend-'+name);
+    await page.keyboard.press('KeyE');
+    const dialog=page.getByRole('dialog',{name:'Vendor catalog'});
+    await dialog.waitFor({timeout:6500});
+    await dialog.getByRole('button',{name:'Close',exact:true}).click({timeout:15000});
+    await dialog.waitFor({state:'hidden',timeout:4000});
+   }
+   await at('vend-return',0,74.3,0);
   }
   if(process.env.BRIEFING==='1'){
    const visible=()=>page.evaluate(()=>VoidBabylon.scene.getMeshByName('district:aisle-briefing-table')?.isEnabled()||false);

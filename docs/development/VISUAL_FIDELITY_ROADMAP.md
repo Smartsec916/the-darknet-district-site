@@ -4,7 +4,7 @@ Owner direction approved 12 Dec 2026. Follow [permanent art direction](../VOID_R
 
 ## Resume point
 
-**Resume at vending and products.** Use work/district-fidelity. Verify the kiosk rollout before branching from synced main. Compare vend-drinks, vend-dispensary and vend-neurohackers with the licensed outer cabinets present and absent. Keep their models private. Check the bank and individual prompts, product art, package volumes, lighting, price strips and both catalog and inventory views. Then Nyx and the bar, arcade, VR rooms and companions, remaining pod and start-area gaps, vestibules, scanners and doors, first exit and M002 onward. Check optional quests, encounters and actors on every visit.
+**Resume with Nyx and the oxygen lounge.** Use work/district-fidelity. Verify the vending release before shipping the next upgrade. Review district-bar and District Errand (visit-bar, visit-shop, report to Iris), later revisits, dialogue, idle, look, wipe, mouth, drink service, social visits and any overrides. Check the back bar, mask stations, four stools, booths, utility pipes and leading sightline from the hall. Next visit all five arcade games, VR rooms and companions, outstanding pod and start-area details, the vestibules, scanners, doors, first exit to NeoChinatown and the M002 route. Follow every related optional branch and encounter.
 
 [PR #820](https://github.com/Smartsec916/the-darknet-district-site/pull/820) · Deployed · 44e3f2ed75bb54897bab72b004b69ec233cd6d09 · Pages 2406 · **Alpha 1.618**. Tests run 2618 and Pages passed. Verified public HUD, five scripts and two GLBs against the merge. In isolated public guest Chrome, saved locally, checked seven non-emitting materials, Reading 3.6, Rest 2.4, vending, upper berth, wardrobe cancel and both stair directions. A second run injected one HTTP 503 per script for menu and creator, then a one-frame renderer fault within the browser only. Both retries succeeded. Retry Preview retained the walker and saved into pod-waking with a valid WebGL context. A single simulated menu.js 503 reproduced a missing New Game and downstream failures. Classic startup dependencies now get one ordered retry. Title readiness precedes the started signal and optional cache warming runs separately. A failed creator frame now pauses the preview with Retry and Cancel while retaining the room, walker and selected look. The original public frame stack is unknown. Test with RECOVERY=1 in tests/fitting-bay-browser.cjs. See work/first/restore-recovery.png and boot-live / boot-drop logs. Local Node tests 2,596 passed, three skipped.
 
@@ -20,6 +20,7 @@ Owner direction approved 12 Dec 2026. Follow [permanent art direction](../VOID_R
 | M001 meeting hall and services | Walked the main route, took the call and completed the introduction. Review bar, residents, arcade, terrace, visitor activities, seating, services and inventory close-ups. | Audited |
 | M001 shop, district-iris and admin | Register, staff lighting, introduction and private fixtures. See the 13 Dec ledger. | Deployed |
 | M001 optional kiosks | Three configurable service bays. See 13 Dec kiosk ledger. | Testing |
+| M001 optional vending | Three vending bays and product stock. See 13 Dec vending ledger. | Testing |
 | District VR rooms and companions | Review headset entry, session transitions, interactions, companion identity, expressions, gaze, gestures and contacts. Respect availability and reserved slots. | Not reviewed |
 | District exit to M002 | Check vestibule, scanners, access devices, first view out and return. Bring across approved street modules, LOD, instancing, night materials, puddles and organic paint only after matching current doors, traffic, schedules and navigation. | Not reviewed |
 | M002–004 | NULL, Juno and camera objectives, The Function and optional Old Town walk, Milked front and staff route, Eva and Fish, Tea Room and associates. Include market, vendors, services, clubs, apartments and local encounter seeds. | Not reviewed |
@@ -312,7 +313,7 @@ Reversed-order 1080p check (preConfirmFull → afterConfirmFull). Iris 132.3 →
 
 ### District kiosks · 13 Dec 2026
 
-**District service kiosks · Testing.** codex/district-service-terminals from Alpha 1.621. Original Blender cabinet, shared aisle finish, one display atlas and scene-local light receivers. Verified all three catalogs with the new model, missing cabinet, missing aisle on Low and an alternate relocated kiosk with dark accent and a long name. See work/first/terminals.html, terminal-repeats.html and terminal-third.html for matched cameras. Release and public check pending.
+**District service kiosks · Merged.** [PR #822](https://github.com/Smartsec916/the-darknet-district-site/pull/822) · 905dbd5a3cbce16f9ab8f8fa13ec3173f7d2642b · PR Tests 2622 and Pages build 2410 passed. Verify production before merging vending.
 
 - kiosk-entrance, kiosk-far-1 and kiosk-far-2 on the optional M001 shop route. These are stationary self-service devices. No actor, cutscene, encounter, quest flag, transaction or new restriction attached to the visual change. Iris and Admin prompts rechecked. Leave actual purchases, equipped inventory views, later story revisits and external encounter overrides for their separate checks.
 - tools/fidelity/terminal.py and pack.cjs --terminal replace the work/vendor prototype. One geometry primitive with 2,164 triangles, 4,476 vertices and normalized UVs. 113,636 bytes. The cabinet fits the old solid. Only the console glass and contact reader use the display atlas. The scanner source remains available to the vestibule. Production name, slot, hardware, color, prompt and vendor selection remain configurable.
@@ -355,6 +356,51 @@ Ready / pod / longest gap (ms) 720p 5630 / 273 / 166 → 5418 / 265 / 165, 1080p
 | 1080p | entrance | 101.0 / 56.1 → 111.9 / 71.5 | 9.90 / 35.8 → 8.94 / 28.0 | 476 / 590581 → 474 / 591268 | 1867 → 1872 | 1845 / 26 → 2625 / 20 |
 | 1080p | Supply | 110.7 / 81.8 → 133.7 / 103.0 | 9.03 / 14.9 → 7.48 / 10.8 | 488 / 593678 → 484 / 598632 | 1786 → 1914 | 2625 / 17 → 2625 / 20 |
 | 1080p | Equipment | 119.7 / 86.3 → 117.3 / 88.4 | 8.35 / 12.9 → 8.53 / 15.9 | 454 / 561554 → 457 / 566616 | 1800 → 1928 | 2625 / 18 → 2535 / 17 |
+
+### Vending and products · 13 Dec 2026
+
+**Vending · Testing.** codex/district-vending. Original Blender chilled cabinet, product shapes, labels, lids and one restricted light per built unit. Preserves the licensed machines for the two outside bays. Replacements now batch when they stream. See work/first/vending.html and vend-repeats.html. Public deployment and checks pending.
+
+- M001 optional hallway stop. Approach district-vending then vend-drinks, vend-dispensary and vend-neurohackers. Checked the bank sightline, individual selection and opening and closing each vendor catalog. No actor or animation assigned to these static fixtures. No new story step, encounter, payment, effect, gate or stock overrides. Keep pod vending separate. Revisit carried goods when testing inventory and quest deliveries. No live purchases or real accounts.
+- tools/fidelity/dispenser.py and pack.cjs --dispenser. 4,216 triangles, 8,712 vertices, 215,896 bytes without additional image downloads. Glass, hardware, reader, four price rails and 20 two-deep lanes stay aligned with the new shell. district-rooms.js uses the available shelf listing or the original 25-item list. Mesh profiles and print sheets share a non-emissive PBR material per room. Stock lighting checked at slot zero. All private models stay out of source control.
+- tests/fitting-bay-browser.cjs with PODS=1 AISLE=1 TERMINALS=1 VENDING=1 RECOVERY=1 QUALITY=low BLOCK_OUTER=1 BLOCK_DISPENSER=1. Missing shells still show all three stocked cabinets and permit all three interactions. See work/first/disp-missing.log. Local suite 2,598 passed and three skipped in dispenser.tap.
+- Matched desktop Chrome local fallback views, hidden roaming crowd, 900 frames each. Separate runs without other builds, sampled clocks and host load. No persistent GPU settings changes. The two licensed outside machines require a separate public check. The 1080p bank moved from 918 to 238 draws, 9.67 to 6.05 ms mean, and 81.7 to 118.6 FPS for the 1% low. Low had a large host load spike in the first series. Reversing order restored near-cap throughput at all six views. Bank and shelf lows were still weaker on the busier host. Recheck the first pod transition and these lows on target hardware. No handheld or physical VR measurement.
+
+Ready / pod / longest gap (ms) 720p 5613 / 276 / 173 → 5625 / 517 / 293, 1080p 5470 / 270 / 170 → 5461 / 276 / 158, Low 8016 / 549 / 429 → 8564 / 1106 / 904.
+
+| Profile | View | Mean / 1% low FPS | Mean / worst ms | Draws / triangles | Device MiB | GPU MHz / CPU % |
+| --- | --- | --- | --- | --- | --- | --- |
+| 720p | vend bank | 110.8 / 85.1 → 162.0 / 112.1 | 9.03 / 12.9 → 6.17 / 11.1 | 918 / 299116 → 238 / 329100 | 1612 → 1608 | 1095 / 20 → 1485 / 20 |
+| 720p | vend drinks | 143.4 / 111.1 → 165.1 / 119.8 | 6.97 / 10.0 → 6.06 / 8.9 | 542 / 294584 → 188 / 322696 | 1612 → 1608 | 1470 / 18 → 1530 / 18 |
+| 720p | vend shelf | 159.8 / 111.8 → 164.0 / 110.2 | 6.26 / 10.5 → 6.10 / 10.8 | 340 / 289364 → 190 / 327656 | 1613 → 1615 | 1725 / 18 → 1620 / 20 |
+| 720p | vend dispensary | 164.6 / 111.5 → 165.0 / 116.0 | 6.07 / 10.4 → 6.06 / 9.7 | 220 / 287952 → 150 / 315928 | 1613 → 1615 | 1845 / 19 → 1800 / 19 |
+| 720p | vend neurohackers | 148.6 / 109.9 → 164.9 / 109.8 | 6.73 / 9.8 → 6.07 / 10.3 | 480 / 292520 → 182 / 316992 | 1614 → 1616 | 1515 / 19 → 1545 / 22 |
+| 720p | vend side | 126.9 / 66.1 → 146.5 / 103.2 | 7.88 / 33.8 → 6.83 / 11.9 | 666 / 294120 → 338 / 319944 | 1614 → 1616 | 1230 / 18 → 1425 / 20 |
+| 1080p | vend bank | 103.4 / 81.7 → 165.2 / 118.6 | 9.67 / 13.2 → 6.05 / 10.2 | 918 / 299116 → 238 / 329100 | 1744 → 1869 | 2475 / 19 → 2610 / 16 |
+| 1080p | vend drinks | 136.2 / 101.7 → 165.2 / 120.6 | 7.34 / 11.3 → 6.05 / 8.9 | 542 / 294584 → 188 / 322696 | 1758 → 1878 | 2595 / 19 → 2535 / 19 |
+| 1080p | vend shelf | 157.9 / 117.5 → 164.8 / 114.8 | 6.33 / 9.4 → 6.07 / 10.4 | 340 / 289364 → 190 / 327656 | 1813 → 1740 | 2475 / 19 → 2490 / 16 |
+| 1080p | vend dispensary | 164.5 / 110.6 → 165.0 / 119.0 | 6.08 / 9.6 → 6.06 / 9.3 | 220 / 287952 → 150 / 315928 | 1813 → 1753 | 2265 / 17 → 2385 / 15 |
+| 1080p | vend neurohackers | 129.5 / 97.6 → 165.1 / 119.2 | 7.72 / 11.2 → 6.06 / 9.5 | 480 / 292520 → 182 / 316992 | 1813 → 1810 | 2595 / 18 → 2550 / 17 |
+| 1080p | vend side | 106.3 / 82.3 → 164.7 / 114.2 | 9.41 / 13.7 → 6.07 / 10.0 | 666 / 294120 → 338 / 319944 | 1813 → 1810 | 2235 / 17 → 2535 / 20 |
+| Low | vend bank | 156.5 / 116.6 → 135.9 / 84.3 | 6.39 / 9.3 → 7.36 / 12.9 | 428 / 137460 → 93 / 146924 | 1345 → 1322 | 405 / 18 → 450 / 73 |
+| Low | vend drinks | 165.3 / 117.2 → 111.4 / 46.6 | 6.05 / 9.8 → 8.98 / 25.9 | 245 / 135280 → 69 / 144472 | 1349 → 1328 | 465 / 15 → 1050 / 83 |
+| Low | vend shelf | 165.4 / 114.8 → 144.6 / 63.8 | 6.05 / 10.0 → 6.92 / 22.6 | 143 / 132832 → 70 / 146290 | 1360 → 1342 | 495 / 14 → 555 / 37 |
+| Low | vend dispensary | 165.0 / 119.8 → 149.3 / 90.0 | 6.06 / 9.3 → 6.70 / 12.8 | 86 / 132132 → 52 / 142704 | 1360 → 1342 | 585 / 14 → 585 / 35 |
+| Low | vend neurohackers | 164.8 / 112.5 → 157.9 / 90.7 | 6.07 / 10.6 → 6.33 / 12.0 | 215 / 134374 → 67 / 143490 | 1361 → 1343 | 495 / 15 → 495 / 19 |
+| Low | vend side | 163.1 / 84.4 → 147.4 / 82.8 | 6.13 / 28.5 → 6.78 / 15.2 | 300 / 138854 → 137 / 148332 | 1361 → 1344 | 420 / 16 → 495 / 18 |
+
+Low repeat, new first
+
+Ready / pod / longest gap (ms) Low 5001 / 422 / 317 → 8718 / 602 / 457.
+
+| Profile | View | Mean / 1% low FPS | Mean / worst ms | Draws / triangles | Device MiB | GPU MHz / CPU % |
+| --- | --- | --- | --- | --- | --- | --- |
+| Low | vend bank | 165.0 / 125.0 → 164.8 / 111.5 | 6.06 / 8.1 → 6.07 / 14.7 | 428 / 137460 → 93 / 146924 | 1349 → 1383 | 435 / 17 → 465 / 30 |
+| Low | vend drinks | 165.0 / 120.2 → 164.8 / 118.0 | 6.06 / 8.8 → 6.07 / 9.2 | 245 / 135280 → 69 / 144472 | 1353 → 1383 | 465 / 14 → 465 / 17 |
+| Low | vend shelf | 165.0 / 123.0 → 164.7 / 101.1 | 6.06 / 8.5 → 6.07 / 16.0 | 143 / 132832 → 70 / 146290 | 1364 → 1390 | 495 / 14 → 510 / 22 |
+| Low | vend dispensary | 165.0 / 119.8 → 165.0 / 125.5 | 6.06 / 9.2 → 6.06 / 8.8 | 86 / 132132 → 52 / 142704 | 1364 → 1390 | 585 / 13 → 555 / 11 |
+| Low | vend neurohackers | 165.0 / 122.4 → 165.0 / 122.0 | 6.06 / 9.1 → 6.06 / 9.0 | 215 / 134374 → 67 / 143490 | 1365 → 1391 | 480 / 15 → 465 / 13 |
+| Low | vend side | 165.0 / 118.6 → 165.0 / 122.6 | 6.06 / 8.7 → 6.06 / 9.0 | 300 / 138852 → 137 / 148332 | 1365 → 1391 | 420 / 16 → 510 / 13 |
 
 ## Per-stop procedure
 
