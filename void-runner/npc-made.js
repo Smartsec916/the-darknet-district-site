@@ -276,7 +276,7 @@
   return out;}
  // ---- one scene's figures (every street quarter and the District interior)
  let returnSuspensions=null;
- function start({B=root.BABYLON,scene,parent,quality='medium',where={scene:'street',quarter:'avenue'},sourceOwnership=null,sourceLedger=null,sourceGeneration=null,destinationRegistry=null}={}){
+ function start({B=root.BABYLON,scene,parent,quality='medium',where={scene:'street',quarter:'avenue'},sourceOwnership=null,sourceLedger=null,sourceGeneration=null,destinationRegistry=null,rendererSceneEvidence=null}={}){
   const A=root.VoidAssets,SP=root.VoidStreetPair,Ar=AR(),HERE=new Set(Ar?Ar.here(where.scene||'street',where.quarter||null):[]),cfg=SP&&SP.config;if(!A||!SP||!cfg||!scene)return null;
   const shift=Ar?.SCENE_SHIFT?.[where.scene]||null,scenePlan=P=>{if(!shift||!P)return P;const u=q=>q&&Number.isFinite(q.x)?{...q,x:q.x-shift.x,z:q.z-shift.z}:q;if(P.mode==='stay')return u(P);if(P.mode==='path')return {...P,points:(P.points||[]).map(u)};if(P.mode==='escort')return {...P,to:u(P.to),from:u(P.from),resume:u(P.resume),final:u(P.final)};return P;};
   const people=new Map(),asked=new Map(),items=new Map(),away=new Set(),rnd=Math.random;let clock=0,scan=0,disposed=false;
@@ -821,7 +821,8 @@
   // No tick, scan, asset import or automatic acquisition is initiated here.
   let stagingGateDestination=false,stagedGateDestination=null;
   function stageGateDestinationTransfer(deps={}){
-   if(stagingGateDestination||stagedGateDestination||!ownedDriver||!sourceLedger||!destinationRegistry)return null;
+   if(stagingGateDestination||stagedGateDestination||!ownedDriver||!sourceLedger||!destinationRegistry||
+      typeof rendererSceneEvidence?.register!=='function'||typeof rendererSceneEvidence?.confirm!=='function')return null;
    stagingGateDestination=true;
    try{
     const api=root.VoidNpcDestination;
@@ -837,7 +838,7 @@
     const ownerScopeCurrent=o=>!!o&&o.account===mountedAccount&&o.session===mountedSession&&
      sameScope()&&sourceLedger.read(o.account,o.actor)===o&&sameScope();
     const controller=api.createReservedDestinationController({sourceDriver:ownedDriver,ledger:sourceLedger,ownerScopeCurrent,
-     Q,buildGate,B,engine,quality,assets:A,looks,groundY,blocked,confirmGateDisposed,confirmAssetDisposed,confirmRetirement});
+     Q,buildGate,B,engine,quality,assets:A,looks,groundY,blocked,confirmGateDisposed,confirmAssetDisposed,confirmRetirement,rendererSceneEvidence});
     if(!current())return null;
     const transfer=api.createReservedDestinationTransfer({sourceDriver:ownedDriver,controller,registry:destinationRegistry,sourceActors:self});
     if(!current()){transfer.requestStop();return null;}

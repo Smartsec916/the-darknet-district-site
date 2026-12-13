@@ -1400,7 +1400,15 @@
     try{
       return VoidNeoChinatown.build({...options,startStreetPair:o=>{
         if(pair||root.VoidAccount?.user!==user||state!==session)throw Error('NPC street mount scope changed');
-        pair=streetOwnership.mountPair(account,session,p=>root.VoidStreetPair.start(p),o);
+        // Only the actual renderer can bind the source scene to its audit.
+        // A missing audit must not break ordinary walking, but cannot stage travel.
+        let rendererSceneEvidence=null;
+        try{
+          if(o.scene===scene&&scene?.getEngine?.()===engine)
+            rendererSceneEvidence=root.VoidNpcDestination?.createRendererSceneDisposalEvidence?.({engine,sourceScene:scene})||null;
+        }catch{}
+        if(root.VoidAccount?.user!==user||state!==session)throw Error('NPC street mount scope changed');
+        pair=streetOwnership.mountPair(account,session,p=>root.VoidStreetPair.start(p),{...o,rendererSceneEvidence});
         return pair;
       }});
     }catch(error){
