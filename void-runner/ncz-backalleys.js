@@ -209,7 +209,7 @@
  const extent=q=>{const R=rectsOf(q);return R.length?[Math.min(...R.map(r=>r[0])),Math.max(...R.map(r=>r[1])),Math.min(...R.map(r=>r[2])),Math.max(...R.map(r=>r[3]))]:null;};
 
  /* ---------------- browser: the build ---------------- */
- function build({B=root.BABYLON,scene,parent,quality='medium',quarter=null,base=null,murals=[]}){
+ function build({B=root.BABYLON,scene,parent,quality='medium',quarter=null,base=null,murals=[],spill=null}){
   const low=quality==='low',hi=quality==='high'||quality==='ultra',own=[],groups=new Map(),qs=quarter?[quarter]:QUARTERS,made={meshes:0,escapes:0,furniture:0,lamps:0};const underDoors={};
   if(!B||!scene||!qs.some(q=>QUARTERS.includes(q)))return {stats:()=>made,dispose(){}};   // a quarter with no back alleys (the Port, the Outskirts): nothing to build (night QA: an empty floor mesh and its materials were made)
   const url=f=>{const p='assets/textures/ncz/'+f+'.jpg';try{return base?new URL(p,base).href:root.document?.currentScript?new URL(p,root.document.currentScript.src).href:'void-runner/'+p;}catch{return 'void-runner/'+p;}};
@@ -219,15 +219,12 @@
   const canvas=(name,w,h,draw)=>{const t=new B.DynamicTexture('back-'+name,{width:w,height:h},scene,true);draw(t.getContext(),w,h);t.update();t.wrapU=t.wrapV=B.Texture.WRAP_ADDRESSMODE;own.push(t);return t;};
   const R=rng('back-alleys-'+(quarter||'all'));
   // ---- materials: wet concrete, dark steel, rust, painted dumpster steel, wood, corrugated shutters, sodium glass ----
-  const floorM=pbr('floor','#6d6f72',{rough:.38,metal:.12,alb:tex('concrete-old-color'),nrm:tex('concrete-old-normal')});
+  const floorM=pbr('floor',low?'#515762':'#737984',{rough:.38,metal:.12,alb:tex('concrete-old-color'),nrm:tex('concrete-old-normal')});
   const steel=pbr('steel','#3a3d40',{rough:.55,metal:.85,alb:tex('metal-leaks-color',.5,.5)}),rust=pbr('rust','#7a6250',{rough:.75,metal:.45,alb:tex('metal-leaks-color')});
   const greenBin=pbr('bin-green','#3f5a48',{rough:.6,metal:.45,alb:tex('metal-leaks-color',.6,.6)}),blueBin=pbr('bin-blue','#3c4c66',{rough:.6,metal:.45,alb:tex('metal-leaks-color',.6,.6)});
-  // a faint self-light from the city's haze, so wet concrete, steel and paint read in the dark (the same trick as the plot buildings' textures; no wash: albedo times a small colour)
-  const haze=(m,k,tex=true)=>{if(tex&&m.albedoTexture)m.emissiveTexture=m.albedoTexture;m.emissiveColor=new B.Color3(k*.9,k,k*1.08);return m;};
-  haze(floorM,.2);haze(steel,.12);haze(rust,.12);haze(greenBin,.14);haze(blueBin,.14);
   const black=pbr('black','#0b0c0e',{rough:.5,metal:.3}),bagM=pbr('bag','#0c0d10',{rough:.28,metal:.05}),concrete=pbr('dock','#77736c',{rough:.85,metal:0,alb:tex('concrete-mold-color'),nrm:tex('concrete-mold-normal')});
   const wood=pbr('wood','#ffffff',{rough:.9,metal:0,alb:canvas('wood',256,256,(g,w,h)=>{g.fillStyle='#6a5236';g.fillRect(0,0,w,h);for(let i=0;i<6;i++){const y=i*h/6;g.fillStyle='rgba(0,0,0,.35)';g.fillRect(0,y,w,3);for(let k=0;k<40;k++){g.fillStyle='rgba('+(R()<.5?'20,12,4,':'200,170,120,')+(.05+R()*.1)+')';g.fillRect(R()*w,y+R()*h/6,20+R()*80,1+R()*2);}}g.fillStyle='rgba(0,0,0,.4)';g.fillRect(0,0,10,h);g.fillRect(w-10,0,10,h);})});
-  const shutters=['corrugated-rust','corrugated-green','corrugated-blue'].map(n=>haze(pbr('shutter-'+n,'#8a8a8a',{rough:.6,metal:.6,alb:tex(n+'-color',1,1),nrm:tex(n+'-normal')}),.14));haze(concrete,.14);haze(wood,.1);
+  const shutters=['corrugated-rust','corrugated-green','corrugated-blue'].map(n=>pbr('shutter-'+n,'#8a8a8a',{rough:.6,metal:.6,alb:tex(n+'-color',1,1),nrm:tex(n+'-normal')}));
   // Baked fill on the stair concrete and its worn edges survives the low preset and night lighting.
   const stairConcrete=concrete.clone('back-stair-concrete');own.push(stairConcrete);
   stairConcrete.emissiveColor=new B.Color3(.42,.34,.26);
@@ -246,7 +243,7 @@
   poster.albedoTexture.hasAlpha=true;poster.useAlphaFromAlbedoTexture=true;poster.transparencyMode=1;poster.alphaCutOff=.3;
   const grime=(()=>{const t=canvas('grime',64,128,(g,w,h)=>{const gr=g.createLinearGradient(0,h,0,0);gr.addColorStop(0,'rgba(6,5,4,.85)');gr.addColorStop(.35,'rgba(10,8,6,.45)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,w,h);for(let k=0;k<30;k++){g.fillStyle='rgba(8,6,4,'+R()*.4+')';g.fillRect(R()*w,h*.3+R()*h*.7,1+R()*3,h);}});
    const m=pbr('grime','#ffffff',{rough:.4,metal:0,alb:t});m.albedoTexture.hasAlpha=true;m.useAlphaFromAlbedoTexture=true;m.transparencyMode=2;m.zOffset=-1;return m;})();
-  const puddle=pbr('puddle','#1a2228',{rough:.03,metal:.3,alpha:.38});puddle.zOffset=-2;puddle.emissiveColor=new B.Color3(.05,.075,.085);   // wet: the sky's teal and the lamps, not a black hole
+  const puddle=pbr('puddle','#1a2228',{rough:.03,metal:.3,alpha:.38});puddle.zOffset=-2;
   // the light pools: one additive material (white falloff, coloured per vertex), kept out of the glow layer
   const poolTex=canvas('pool',128,128,(g,w,h)=>{const r=g.createRadialGradient(64,64,1,64,64,64);r.addColorStop(0,'#fff');r.addColorStop(.35,'rgba(255,255,255,.7)');r.addColorStop(.7,'rgba(255,255,255,.22)');r.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle='#000';g.fillRect(0,0,w,h);g.fillStyle=r;g.fillRect(0,0,w,h);});
   const poolM=(()=>{const m=new B.StandardMaterial('back-pool',scene);m.diffuseTexture=poolTex;m.diffuseColor=B.Color3.Black();m.specularColor=B.Color3.Black();m.emissiveColor=B.Color3.White();m.disableLighting=true;m.alphaMode=B.Engine.ALPHA_ADD;m.alpha=.99;m.disableDepthWrite=true;m.backFaceCulling=false;own.push(m);return m;})();
@@ -258,7 +255,13 @@
   const cyl=(r,h,x,y,z,mat,rx=0,rz=0,t=8,ry=0)=>{const m=B.MeshBuilder.CreateCylinder('back-cyl',{diameter:r*2,height:h,tessellation:t},scene);m.position.set(x,y,z);m.rotation.set(rx,ry,rz);return put(m,mat);};
   const plane=(w,h,x,y,z,n,mat)=>{const m=B.MeshBuilder.CreatePlane('back-plane',{width:w,height:h},scene);m.position.set(x,y,z);m.rotation.y=Math.atan2(-n[0],-n[1]);return put(m,mat);};
   // (a light pool lies on the ground at 3 cm: none over a stairwell's open hole, where it would glow in mid-air; `deep` pools are the stairwells' own, on their landings)
-  const pool=(c,x,z,w,d,k,deep=false)=>{if(!deep&&UNDERGROUND_ENTRANCES.some(u=>overlap([x-w/2,x+w/2,z-d/2,z+d/2],u.inner)))return null;const m=tint(B.MeshBuilder.CreateGround('back-pool',{width:w,height:d},scene),c,k*(low?.75:1));m.position.set(x,.03,z);return put(m,poolM);};
+  if(spill)spill.receivers.push(floorM,greenBin,blueBin,wood,concrete,steel,rust,...shutters,puddle);
+  const pool=(c,x,z,w,d,k,deep=false)=>{if(!deep&&UNDERGROUND_ENTRANCES.some(u=>overlap([x-w/2,x+w/2,z-d/2,z+d/2],u.inner)))return null;
+    if(spill&&!deep){
+      spill.sources.push([x,z,Math.max(4.6,w*.86,d*.86),...COL[c],k*136]);
+      return null;
+    }
+    const m=tint(B.MeshBuilder.CreateGround('back-pool',{width:w,height:d},scene),c,k*(low?.75:1));m.position.set(x,.03,z);return put(m,poolM);};
   const wash=(c,x,y,z,n,w,h,k)=>{if(low)return;const m=tint(B.MeshBuilder.CreatePlane('back-wash',{width:w,height:h},scene),c,k);m.position.set(x+n[0]*.1,y,z+n[1]*.1);m.rotation.y=Math.atan2(-n[0],-n[1]);put(m,poolM);};
   const tube=(pts,r,mat)=>put(B.MeshBuilder.CreateTube('back-cable',{path:pts.map(p=>new B.Vector3(...p)),radius:r,tessellation:4},scene),mat);
   const sag=(a,b,n,drop)=>{const pts=[];for(let i=0;i<=n;i++){const t=i/n;pts.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t-Math.sin(Math.PI*t)*drop,a[2]+(b[2]-a[2])*t]);}return pts;};
@@ -267,7 +270,7 @@
   const wbox=(wl,s,o,y,w,h,d,mat)=>{const [x,z]=onWall(wl,s,o);return wl.z0===wl.z1?box(w,h,d,x,y,z,mat):box(d,h,w,x,y,z,mat);};
   for(const q of qs){
    // ---- the ground: wet cracked concrete, a darker drain line down the middle of the narrow alleys, puddles ----
-   {const pos=[],idx=[],uv=[],nrm=[];for(const f of floors(q).flatMap(f=>minus(f,UNDERGROUND_ENTRANCES.map(u=>u.inner)))){const k=pos.length/3;for(const [x,z] of [[f[0],f[2]],[f[1],f[2]],[f[1],f[3]],[f[0],f[3]]]){pos.push(x,.006,z);uv.push(x/3.5,z/3.5);nrm.push(0,1,0);}idx.push(k,k+2,k+1,k,k+3,k+2);}
+   {const {pos,idx,uv,nrm}=floorGeometry(q);
     const m=new B.Mesh('back-floor-'+q,scene),vd=new B.VertexData();vd.positions=pos;vd.indices=idx;vd.uvs=uv;vd.normals=nrm;vd.applyToMesh(m);m.material=floorM;m.parent=parent;m.isPickable=false;m.receiveShadows=false;m.freezeWorldMatrix();own.push(m);made.meshes++;}
    if(!low)for(const p of list(q))for(const r of p.rects){const n=Math.max(1,Math.round((r[1]-r[0])*(r[3]-r[2])/45));for(let i=0;i<n;i++){const x=r[0]+1+R()*(r[1]-r[0]-2),z=r[2]+1+R()*(r[3]-r[2]-2);if(UNDERGROUND_ENTRANCES.some(u=>inR(u.rect,x,z,1.6)))continue;const d=B.MeshBuilder.CreateDisc('back-puddle',{radius:.5+R()*1.1,tessellation:9},scene);d.rotation.x=Math.PI/2;d.scaling.set(1+R()*.9,.6+R()*.5,1);d.position.set(x,.012,z);d.rotation.y=R()*3;put(d,puddle);}}
    // ---- the walls: grime along the foot, pipes and conduits, downpipes, vents, posters and tags, wall lamps ----
@@ -388,6 +391,22 @@
   for(const g of (scene.effectLayers||[]).filter(l=>l.addExcludedMesh&&/glow/i.test(l.getClassName?.()||'')))for(const o of own)if(o.getTotalVertices&&!/back-glow/.test(o.material?.name||''))g.addExcludedMesh(o);
   return {stats:()=>({...made}),underDoor:id=>underDoors[id]||null,dispose(){for(const o of own.reverse())try{o.dispose();}catch{}own.length=0;groups.clear();}};}
 
- const api={PIECES,QUARTERS,STREETS,MOUTHS,faceMouths,clearFace,facePart,ESC,ESCAPES,CLIMB,KINDS,UNDER,UNDERGROUND_ENTRANCES,groundAt,minus,list,get,rectsOf,inPieces,pieceAt,open,streetRects,mouthAt,cutRun,floors,walls,escapesIn,escapeFor,escapeRule,grab,perch,climbPose,windowOpen,furniture,solids,obstacles,walk,places,extent,build};
+ // Babylon uses left-handed winding here. Keep the computed face normal
+ // aligned with the vertex normals, otherwise players see the subfloor.
+ function floorGeometry(q){
+   const pos=[],idx=[],uv=[],nrm=[];
+   const openings=UNDERGROUND_ENTRANCES.map(u=>u.inner);
+   for(const r of floors(q)){
+     for(const [x0,x1,z0,z1] of minus(r,openings)){
+       const k=pos.length/3;
+       for(const [x,z] of [[x0,z0],[x1,z0],[x1,z1],[x0,z1]]){
+         pos.push(x,.006,z);uv.push(x/3.5,z/3.5);nrm.push(0,1,0);
+       }
+       idx.push(k,k+1,k+2,k,k+2,k+3);
+     }
+   }
+   return {pos,idx,uv,nrm};
+ }
+ const api={floorGeometry,PIECES,QUARTERS,STREETS,MOUTHS,faceMouths,clearFace,facePart,ESC,ESCAPES,CLIMB,KINDS,UNDER,UNDERGROUND_ENTRANCES,groundAt,minus,list,get,rectsOf,inPieces,pieceAt,open,streetRects,mouthAt,cutRun,floors,walls,escapesIn,escapeFor,escapeRule,grab,perch,climbPose,windowOpen,furniture,solids,obstacles,walk,places,extent,build};
  if(node)module.exports=api;else root.VoidBackAlleys=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
