@@ -2,7 +2,7 @@
    Owns local gate solids, one actor registry and scoped source-proof admission. */
 (function(root){
  'use strict';
- function createDestinationMount({Q,buildGate,makeScene,isCurrent,isOwnerCurrent,blocked,consumeSourceEvidence,reserveDestination,confirmDisposed,confirmRetirement,resolvePreparation,captureGateCleanup}){
+ function createDestinationMount({Q,buildGate,makeScene,isCurrent,isOwnerCurrent,blocked,consumeSourceEvidence,reserveDestination,confirmDisposed,confirmRetirement,resolvePreparation,captureGateCleanup,registerDisposalEvidence}){
   if(!Q||typeof buildGate!=='function'||typeof makeScene!=='function'||typeof isCurrent!=='function')throw new TypeError('Missing destination mount dependencies');
   let slot=null;const usedSourceProofs=new WeakSet();
   const object=v=>!!v&&typeof v==='object';
@@ -98,6 +98,10 @@
      actorPeople:()=>rec.people,isolatedGuardModels:true,...(resources.isolatedHumanGuardModels===true?{isolatedHumanGuardModels:true}:{}),guardModelProvider:resources.guardModelProvider,doorContext:{solids:()=>solids,traffic:()=>({walker:null,riding:false}),initialSecured:()=>true}});
     rec.gate=gate;
     if(!gate||typeof gate.dispose!=='function'||typeof gate.tick!=='function'||typeof gate.actorPosition!=='function'||gate.quarter!==scope.to||!allowed(scope))throw new Error('Invalid destination gate mount');
+    if(registerDisposalEvidence!==undefined){
+     if(typeof registerDisposalEvidence!=='function'||registerDisposalEvidence(Object.freeze({scope,resources,gate,factoryStarted:true}))!==true||!allowed(scope)||resources.scene.isDisposed!==false)
+      throw new Error('Unconfirmed destination disposal registration');
+    }
     const usable=node=>{try{return object(node)&&node!==scope.sourceIdentity&&node.getScene?.()===resources.scene&&node.isDisposed?.()!==true&&node.isEnabled?.()===true;}catch{return false;}};
     // A trusted driver must own source proof. Admission releases only the
     // isolated exit; it never commits a crossing or changes the player scene.
@@ -789,7 +793,7 @@
  // Still opt-in: the gameplay scheduler must own and tick this controller.
  const controllerMounts=new WeakMap();
  const registryBindings=new WeakMap();
- function createReservedDestinationController({sourceDriver,ledger,ownerScopeCurrent,Q,buildGate,B,engine,quality,assets,looks,groundY,blocked,confirmGateDisposed,confirmAssetDisposed,confirmRetirement,privateGuardModels=false,privateHumanGuardModels=false}={}){
+ function createReservedDestinationController({sourceDriver,ledger,ownerScopeCurrent,Q,buildGate,B,engine,quality,assets,looks,groundY,blocked,confirmGateDisposed,confirmAssetDisposed,confirmRetirement,privateGuardModels=false,privateHumanGuardModels=false,rendererSceneEvidence}={}){
   if(!['reservedDestinationScope','destinationScopeCurrent','resolveDestinationPreparation','reservedEvidence'].every(k=>typeof sourceDriver?.[k]==='function')||
      typeof ledger?.read!=='function'||typeof ledger.reserveDestination!=='function'||
      typeof ownerScopeCurrent!=='function')throw new TypeError('Missing trusted destination controller dependencies');
@@ -799,12 +803,21 @@
      (privateHumanGuardModels&&!privateGuardModels)||
      (privateGuardModels&&typeof confirmGateDisposed!=='function'))
    throw new TypeError('Invalid reserved guard ownership options');
+  // Optional trusted renderer proof complements historical and external cleanup.
+  if(rendererSceneEvidence!==undefined&&(!rendererSceneEvidence||typeof rendererSceneEvidence.register!=='function'||typeof rendererSceneEvidence.confirm!=='function'||typeof confirmGateDisposed!=='function'))
+   throw new TypeError('Invalid renderer disposal evidence dependencies');
+  const registeredScopes=new WeakSet();
+  const registerDisposalEvidence=rendererSceneEvidence===undefined?undefined:context=>{
+   if(registeredScopes.has(context.scope)||rendererSceneEvidence.register(context)!==true)return false;
+   registeredScopes.add(context.scope);return true;
+  };
+  const verifyGate=rendererSceneEvidence===undefined?confirmGateDisposed:context=>registeredScopes.has(context.scope)&&rendererSceneEvidence.confirm(context)===true&&confirmGateDisposed(context)===true;
   let preparing=false,cancelled=false;
   const current=s=>!cancelled&&sourceDriver.destinationScopeCurrent(s)===true&&!cancelled;
-  const factory=createIsolatedSceneFactory({B,engine,quality,assets,looks,Q,groundY,confirmGateDisposed,confirmAssetDisposed,requireGateCleanup:true,privateGuardModels,privateHumanGuardModels,
+  const factory=createIsolatedSceneFactory({B,engine,quality,assets,looks,Q,groundY,confirmGateDisposed:verifyGate,confirmAssetDisposed,requireGateCleanup:true,privateGuardModels,privateHumanGuardModels,
    authorizeActivation:request=>current(request.scope)&&request.actor===request.scope.actor&&
     sourceDriver.resolveDestinationPreparation(request.scope)?.clip===request.pose.clip&&current(request.scope)});
-  const mount=createDestinationMount({Q,buildGate,makeScene:factory.makeScene,confirmDisposed:factory.confirmDisposed,captureGateCleanup:factory.captureGateCleanup,blocked,confirmRetirement,
+  const mount=createDestinationMount({Q,buildGate,makeScene:factory.makeScene,confirmDisposed:context=>factory.confirmDisposed(context)===true&&(rendererSceneEvidence===undefined||registeredScopes.has(context.scope)),captureGateCleanup:factory.captureGateCleanup,registerDisposalEvidence,blocked,confirmRetirement,
    isCurrent:current,resolvePreparation:s=>sourceDriver.resolveDestinationPreparation(s),
    reserveDestination:s=>current(s)?ledger.reserveDestination(s):null,
    consumeSourceEvidence:(s,p)=>current(s)&&sourceDriver.reservedEvidence()===p&&current(s)?p:null,

@@ -1035,7 +1035,7 @@ test('trusted mount preparation cannot bypass resolver via legacy attachment and
 
 // Compose the actual isolated factory and mount against the actual source
 // ownership driver; engine, scanner and assets are deterministic fixtures.
-function reservedControllerFixture({onLoad=async()=>{},onLook=async()=>{},onGateTick=()=>{},onExitRelease=()=>{},blocked=()=>false,allowOwner=()=>true,settleImmediately=false,independentOwner=false,ledger:injectedLedger,session:injectedSession,privateGuardModels=false,privateHumanGuardModels=false,guardProviderFactory,verifyGate=()=>true,onGateBuild=()=>{}}={}){
+function reservedControllerFixture({onLoad=async()=>{},onLook=async()=>{},onGateTick=()=>{},onExitRelease=()=>{},blocked=()=>false,allowOwner=()=>true,settleImmediately=false,independentOwner=false,ledger:injectedLedger,session:injectedSession,privateGuardModels=false,privateHumanGuardModels=false,guardProviderFactory,verifyGate=()=>true,onGateBuild=()=>{},rendererSceneEvidence}={}){
  const {createReservedDestinationController}=require('../void-runner/ncz-npc-destination.js');
  const {createMountedSourceOwnership}=require('../void-runner/ncz-npc-ownership.js');
  const Q={valid:q=>['oldtown','avenue'].includes(q),lane:k=>k==='north:foot-w'?{kind:'foot',gate:'north',mid:[52.8,-23],doors:{hi:{id:'exit',x:53.8,z:-23}}}:null,
@@ -1077,7 +1077,7 @@ function reservedControllerFixture({onLoad=async()=>{},onLook=async()=>{},onGate
  const assets={keepTrim(){},async loadContainer(def,scene,task,id){loads++;assert.equal(def.src,'elder.glb');assert.equal(id,'crowd:elder');await onLoad();return {scene,dispose(){},instantiateModelsToScene(){return {rootNodes:[{getScene:()=>scene}],animationGroups:[group],skeletons:[],dispose(){}};}};}};
  const looks={lookFor:(model,actor)=>{assert.equal(model,'elder');assert.equal(actor,'monk');return {};},applyLookReady:async()=>{await onLook();return true;},reset(){},async disposeSceneTemplates(){}};
  if(guardProviderFactory)assets.createSceneModelProvider=guardProviderFactory;
- const controller=createReservedDestinationController({sourceDriver:driver,ledger,ownerScopeCurrent:o=>(independentOwner||active)&&allowOwner(o),Q,B:{Scene,TransformNode},engine,assets,looks,groundY:()=>.18,blocked,confirmGateDisposed:verifyGate,privateGuardModels,privateHumanGuardModels,
+ const controller=createReservedDestinationController({sourceDriver:driver,ledger,ownerScopeCurrent:o=>(independentOwner||active)&&allowOwner(o),Q,B:{Scene,TransformNode},engine,assets,looks,groundY:()=>.18,blocked,confirmGateDisposed:verifyGate,privateGuardModels,privateHumanGuardModels,rendererSceneEvidence,
   buildGate:o=>{
    onGateBuild(o);
    people=o.actorPeople();const sensor={id:'exit',can:false,open:0},solid=o.doorContext.solids()[0];
@@ -1856,4 +1856,49 @@ for(const fault of ['none','external-denied','history-failed','missing-registrat
   assert.equal(sourceNode.isDisposed(),false);
   assert.deepEqual(engine.scenes,[sourceScene]);
  }finally{resources?.dispose();sourceScene.dispose();engine.dispose();}
+});
+
+test('reserved renderer evidence registers exact mount before actor loading and requires both proofs',async()=>{
+ let context,sceneProof=false,externalProof=false,registrations=0,sceneChecks=0,externalChecks=0;
+ const x=reservedControllerFixture({
+  onLoad:()=>{assert.equal(registrations,1);assert.equal(context.resources.scene,x.last());},
+  rendererSceneEvidence:{
+   register(c){registrations++;context=c;assert.equal(Object.isFrozen(c),true);assert.equal(Object.isFrozen(c.scope),true);assert.equal(c.scope.sourceScene,x.sourceScene);assert.equal(c.resources.scene.isDisposed,false);assert.equal(c.gate.quarter,c.scope.to);return true;},
+   confirm(c){sceneChecks++;assert.equal(c.scope,context.scope);assert.equal(c.resources,context.resources);assert.equal(c.gate,context.gate);assert.equal(c.resources.scene.isDisposed,true);return sceneProof;}
+  },
+  verifyGate(c){externalChecks++;assert.equal(c.scope,context.scope);assert.equal(c.gate,context.gate);return externalProof;}
+ });
+ assert.equal(await x.controller.prepareReserved(),null);assert.equal(registrations,0);
+ assert.ok(x.claim());assert.equal(x.scan(),true);
+ const scope=x.driver.reservedDestinationScope(),m=await x.controller.prepareReserved();assert.ok(m);
+ assert.equal(registrations,1);assert.equal(sceneChecks,0);assert.equal(externalChecks,0);
+ assert.equal(m.close(),false);await flushStyle();
+ assert.equal(x.controller.recoverQuarantine(),false);assert.equal(sceneChecks,1);assert.equal(externalChecks,0);
+ assert.equal(x.ledger.reserveDestination(scope),null);
+ sceneProof=true;assert.equal(x.controller.recoverQuarantine(),false);assert.equal(sceneChecks,2);assert.equal(externalChecks,1);
+ assert.equal(x.ledger.reserveDestination(scope),null);
+ externalProof=true;assert.equal(x.controller.recoverQuarantine(),true);assert.equal(sceneChecks,3);assert.equal(externalChecks,2);
+ assert.equal(x.controller.recoverQuarantine(),false);assert.equal(m.close(),true);assert.equal(registrations,1);
+ const release=x.ledger.reserveDestination(scope);assert.equal(typeof release,'function');assert.equal(release(),true);
+ assert.equal(x.sourceScene.isDisposed,false);
+});
+test('reserved renderer evidence denies actor preparation and retains quarantine if registration fails',async()=>{
+ for(const mode of ['denied','throws']){
+  let attempts=0,checks=0,external=0;
+  const x=reservedControllerFixture({rendererSceneEvidence:{
+   register(){attempts++;if(mode==='throws')throw Error('registration failed');return false;},
+   confirm(){checks++;return true;}
+  },verifyGate(){external++;return true;}});
+  assert.ok(x.claim());assert.equal(x.scan(),true);
+  const scope=x.driver.reservedDestinationScope();
+  assert.equal(await x.controller.prepareReserved(),null);assert.equal(attempts,1);assert.equal(x.loads(),0);
+  assert.equal(x.last().isDisposed,true);assert.equal(x.controller.recoverQuarantine(),false);
+  assert.equal(x.ledger.reserveDestination(scope),null);assert.equal(await x.controller.prepareReserved(),null);
+  assert.equal(attempts,1);assert.equal(checks,0);assert.equal(external,0);assert.equal(x.sourceScene.isDisposed,false);
+ }
+});
+test('reserved renderer evidence requires a complete registration and external verifier contract',()=>{
+ for(const evidence of [null,{}, {register:()=>true},{confirm:()=>true}])
+  assert.throws(()=>reservedControllerFixture({rendererSceneEvidence:evidence}),/renderer disposal evidence/);
+ assert.throws(()=>reservedControllerFixture({rendererSceneEvidence:{register:()=>true,confirm:()=>true},verifyGate:null}),/renderer disposal evidence/);
 });
