@@ -94,6 +94,18 @@
     feature silently missing (site audit, 9 Dec 2026). Each such file is listed in `failed`, and when the page has finished loading the player is told which one and offered a reload.
     Nothing is blocked: an ad blocker that always stops one file (ad-screens.js is the in-world billboards) must not lock anyone out, so CONTINUE closes the notice. */
  const failed=[];
+ const attempts=new Map(),classic=[];
+ // Only the parser can insert a retry ahead of scripts that depend on this one.
+ // A later async append would run after dependents have already thrown.
+ function retryMissing(index){
+  const src=classic[index],i=failed.indexOf(src);
+  if(i<0||root.document.readyState!=='loading'||attempts.has(src))return;
+  const url=new URL(src,root.document.baseURI);
+  url.searchParams.set('tdd-retry','1');
+  attempts.set(src,src);attempts.set(url.href,src);
+  failed.splice(i,1);
+  root.document.write('<script src="'+url.href.replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'"><\/script>');
+ }
  function missingText(list){
   const names=list.map(src=>String(src).split(/[?#]/)[0].split('/').pop());
   return 'A game file did not load: '+names.slice(0,3).join(', ')+(names.length>3?' and '+(names.length-3)+' more':'')+'. Parts of the game may be missing or not work. Check your connection, then reload.';
@@ -119,17 +131,29 @@
   const tags=[...d.querySelectorAll('script[type^="text/tdd-game"][src]')];
   /* Watch the classic game scripts written below (not the account module, which may fail offline while local play goes on, and not scripts a feature adds later and checks itself). */
   const watched=new Set(tags.filter(tag=>tag.getAttribute('type')==='text/tdd-game').map(tag=>tag.getAttribute('src')));
-  root.addEventListener('error',event=>{const t=event.target,src=t&&t.tagName==='SCRIPT'&&t.getAttribute?t.getAttribute('src'):null;if(!src||!watched.has(src)||failed.includes(src))return;failed.push(src);if(d.readyState==='complete')missingNotice();},true);
+  root.addEventListener('error',event=>{
+   const t=event.target,src=t?.tagName==='SCRIPT'&&t.getAttribute?.('src');
+   const original=attempts.get(src)||src;
+   if(!original||!watched.has(original)||failed.includes(original))return;
+   failed.push(original);
+   if(d.readyState==='complete')missingNotice();
+  },true);
   root.addEventListener('load',missingNotice);
   /* Download ahead, run in order. The tags written below run one after another, and the browser used to fetch them the same way: each download started only when the one before it had
      run, so about 335 files cost about 335 round trips in a row (18.7 s at 40 ms a request, site audit of 9 Dec 2026). A preload hint per classic script lets the browser fetch them side
      by side while they still run strictly in page order. Nothing else changes: a hint the browser ignores or cannot fetch leaves the tag below to load the file itself. */
   try{for(const src of watched){const hint=d.createElement('link');hint.rel='preload';hint.as='script';hint.href=src;d.head.appendChild(hint);}}catch(e){/* hints are optional */}
   /* Written in place, in document order, so the scripts run exactly as the static tags always did (parser-blocking, in sequence). */
-  for(const tag of tags)d.write('<script '+(tag.getAttribute('type')==='text/tdd-game-module'?'type="module" ':'')+'src="'+tag.getAttribute('src').replace(/"/g,'&quot;')+'"><\/script>');
+  for(const tag of tags){
+   const mod=tag.getAttribute('type')==='text/tdd-game-module',src=tag.getAttribute('src');
+   const index=classic.length;
+   if(!mod)classic.push(src);
+   const check=mod?'':'<script>if(VoidDeviceGate.failed.length)VoidDeviceGate.retryMissing('+index+')<\/script>';
+   d.write('<script '+(mod?'type="module" ':'')+'src="'+src.replace(/"/g,'&quot;')+'"><\/script>'+check);
+  }
   return true;
  }
 
- const api={classify,recommendQuality,COPY,SOCIAL,decision:decided,release,styles,failed,missingText,missingNotice,SHORT_SIDE_PHONE,SHORT_SIDE_TABLET};
+ const api={classify,recommendQuality,COPY,SOCIAL,decision:decided,release,styles,failed,retryMissing,missingText,missingNotice,SHORT_SIDE_PHONE,SHORT_SIDE_TABLET};
  if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.VoidDeviceGate=api;
 })(typeof window!=='undefined'?window:globalThis);

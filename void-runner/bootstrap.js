@@ -12,14 +12,18 @@ function beginStartup(){
  modernMenuReady=true;
  VoidLoading.stage('art','MODERN ENVIRONMENT READY');
  if(VoidStartup.started)return true;
- VoidStartup.started=true;VoidStartup.starts++;
+ // A failed menu must leave Retry usable. Do not publish readiness until it exists.
  title();
+ VoidStartup.error=null;
+ VoidStartup.started=true;VoidStartup.starts++;
  VoidLoading.stage('ready','READY · OPTIONAL SERVICES CONTINUE IN BACKGROUND');VoidLoading.ready();
- globalThis.VoidCache?.warm?.();
  last=performance.now();requestAnimationFrame(loop);
+ Promise.resolve().then(()=>globalThis.VoidCache?.warm?.()).catch(e=>console.warn('[VOID cache] Optional warmup skipped',e));
  return true;
 })().catch(error=>{console.error('[VOID//RUNNER startup]',error);VoidStartup.error={message:error.message,phase:error.phase||'initialization',asset:error.asset||null};VoidLoading.error('INITIALIZATION FAILED · '+(error.phase?error.phase.toUpperCase()+' · ':'')+error.message+' · Retry when ready.');return false;}).finally(()=>{pendingStartup=null;});
  return pendingStartup;
 }
-VoidStartup.retry=()=>{if(VoidStartup.started)return VoidStartup.ready;const button=document.getElementById('init-retry');if(button)button.hidden=true;VoidStartup.error=null;VoidStartup.ready=beginStartup();return VoidStartup.ready;};
+VoidStartup.retry=()=>{if(VoidStartup.started)return VoidStartup.ready;
+ if(globalThis.VoidDeviceGate?.failed?.length){location.reload();return true;}
+ const button=document.getElementById('init-retry');if(button)button.hidden=true;VoidStartup.error=null;VoidStartup.ready=beginStartup();return VoidStartup.ready;};
 VoidStartup.ready=beginStartup();

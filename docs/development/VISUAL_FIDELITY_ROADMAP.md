@@ -4,16 +4,17 @@ Owner direction approved 12 Dec 2026. Follow [permanent art direction](../VOID_R
 
 ## Resume point
 
-**Resume at the M001 aisle exit.** Check the pod terminal, the wall panels and floor at the terrace stair head and wardrobe, overhead clearance, directional lighting and sightlines through the opening. Walk the M001 route to Admin, taking the first V1 message. Review adjacent services and optional activities before leaving. Keep the music player and all interaction positions intact.
+**Resume in the District before shipping more graphics.** Investigate intermittent public cold starts using the isolated guest checks below. Then finish the M001 Iris and Admin counter review on current main, starting with matched resident visibility and the missing-kit fallback. Check the pod terminal and stair landing, meeting hall and adjacent activities before moving out to the VR rooms and vestibule. Keep existing prompts, music, NPC schedules and mission logic intact.
 
 | Journey checkpoint | Review, dependencies and work outstanding | Status |
 | --- | --- | --- |
 | First creator and pod wardrobe | Preview setting only. Black jacket and face were lost against a luminous grid. Physical scanner, local lights and scoped grade now frame the unchanged actor. See release ledger. | Deployed |
 | M001 wake and ten pod interiors | Bed, linen, panels and fixtures checked. See release ledger. | Deployed |
 | M001 hatch, glass and ID display | Ten positions and interior lighting tested. See ledger. | Deployed |
-| M001 room fittings | district-wardrobe, district-stairs, district-stairs-down and the service ladder | Testing |
+| M001 room fittings | district-wardrobe, district-stairs, district-stairs-down and the service ladder | Deployed |
 | M001 aisle and exit | Check terminal, stair head, wall and floor lighting, vending access and transition to hall | Audited |
-| M001 meeting hall, shop, services | Walk to Admin, receive message, introduction, Iris, bar, residents, arcade, counters, terrace, stair and seat contacts. Inspect each shop item in hand. | Not reviewed |
+| M001 meeting hall and services | Walked the main route, took the call and completed the introduction. Review bar, residents, arcade, terrace, visitor activities, seating, services and inventory close-ups. | Audited |
+| M001 shop, district-iris and admin | Face blocked by till. See local counter study below. | In development |
 | District VR rooms and companions | Review headset entry, session transitions, interactions, companion identity, expressions, gaze, gestures and contacts. Respect availability and reserved slots. | Not reviewed |
 | District exit to M002 | Check vestibule, scanners, access devices, first view out and return. Bring across approved street modules, LOD, instancing, night materials, puddles and organic paint only after matching current doors, traffic, schedules and navigation. | Not reviewed |
 | M002–004 | NULL, Juno and camera objectives, The Function and optional Old Town walk, Milked front and staff route, Eva and Fish, Tea Room and associates. Include market, vendors, services, clubs, apartments and local encounter seeds. | Not reviewed |
@@ -128,7 +129,13 @@ Continue profiling load-time stalls separately. Check savings from culling the h
 
 ### M001 wardrobe, ladder and terrace stairs · baseline da720bfe (#818)
 
-Testing on codex/district-aisle. Previous fixtures were an almost black slab, a floating flight with horizontal glowing rails and a flat wardrobe diagram. Blender source in tools/fidelity/aisle.py. Three separately culled meshes, one shared PBR atlas, 8,272 triangles, a 566,344-byte Meshopt GLB with a decoded round trip check. Retain the wall display and redraw its graphic. Local light receivers are the fittings only. Low omits the three local lights. Support geometry is visual only. The stair prompt and return replace traversal as before. The ladder is decorative.
+[PR #819](https://github.com/Smartsec916/the-darknet-district-site/pull/819) merged as 2a860829ec6d9d31882dce53cf347e47ed491efc. Post-merge Tests 2615 and Pages 2403 passed. Verified **Alpha 1.615** at thedarknetdistrict.com. The public NeoChinatown, creator and core scripts and both GLBs matched the merged hashes. One initial creator script fetch returned HTTP 503, then matched on retry.
+
+Public guest Chrome at 720p with login and server writes blocked, local save only. Two complete passes, work/first/live5 and live7. Saved the character, woke, used lighting and vending, exited the upper pod, opened and cancelled the wardrobe and used E up and down the terrace stairs. Confirmed three non-pickable meshes, three scoped lights, seven non-emitting materials and the return to walking. Live7 waited for actual lamp intensity (Reading 3.6 and Rest 2.4) after a fixed 350 ms delay proved unreliable in live5. Draws in live7 were 982 at wake, 972 at settled upper, 242 for the bank, 976 at the wardrobe and 56 at the stairs. The surrounding wall and landing are still very dark. The account warning is expected in this test.
+
+Open reliability issue. Public live4 timed out waiting for New Game after startup. Live6 entered recovery with Retry Preview displayed and no ready character. The original exception was not captured. Live7 completed the full route and three additional cold starts (live8–10) each saved and reached pod-waking with a valid WebGL context. Live8 spent over 28 seconds initializing. No causal link to the 503 or to the graphics changes has been established. Reproduce first with node work/fixture-boot.cjs "Alpha 1.615" and a fresh label argument (update version to current HUD). Log outstanding requests, the VOID frame error stack, context loss and boot stage. Compare normal loading and the isolated account-blocked browser. Full check in work/fixture-retry.cjs. Logs and captures in work/first. Check for overlapping asset or startup changes before editing.
+
+Previous fixtures were an almost black slab, a floating flight with horizontal glowing rails and a flat wardrobe diagram. Blender source in tools/fidelity/aisle.py. Three separately culled meshes, one shared PBR atlas, 8,272 triangles, a 566,344-byte Meshopt GLB with a decoded round trip check. Retain the wall display and redraw its graphic. Local light receivers are the fittings only. Low omits the three local lights. Support geometry is visual only. The stair prompt and return replace traversal as before. The ladder is decorative.
 
 Review district-wardrobe, district-stairs and district-stairs-down in work/first/aisle.html. See also work/fidelity/aisle.png. Verified the existing E prompts, cancel, return coordinates, ten berths, outfit persistence and reload on simulated identity. Blocked GLB test reached the same prompts and returned with fallback meshes. Node suite 2,593 pass and three skips. No voice or music changes. No test on physical Ally or headset.
 
@@ -173,6 +180,23 @@ Review district-wardrobe, district-stairs and district-stairs-down in work/first
 | Low | steps | 164.9 / 127.1 → 165.0 / 126.6 | 6.1 / 6.1 → 6.1 / 6.1 | 0 → 0 |
 | Low | ladder | 165.1 / 120.0 → 165.0 / 130.4 | 6.1 / 6.1 → 6.1 / 6.1 | 0 → 0 |
 | Low | wake | 165.0 / 119.0 → 165.2 / 123.5 | 6.1 / 6.0 → 6.1 / 6.0 | 0 → 0 |
+
+### M001 · shop sightlines and local playthrough · In development
+
+Baseline 2a860829. No shop or actor changes deployed. Walked Awakening in fresh local campaigns with simulated identity and saves. Skipped the intro cinematic with K. Used W with scripted headings, L on the V1 home screen, the incoming call bar and hangup, E at Iris, Escape, E at Admin and Receive Admin’s introduction. All four objectives (exit-pod, message, speak, introduction) and mission completion passed. The local test adjusted position to repeat camera marks after walking each leg. Older tests/mission-001-browser.cjs expects the call to open immediately and close on hangup. The current UI retains an ended call. Keep current game behavior when updating the test.
+
+- district-iris and admin · 49,777 and 47,122 body vertices respectively in the inspected scene. Existing actors and speech surfaces retained. Original 1.70 m register completely obscures Iris at the E prompt. A tilted 1.322 m display clears her face. Its first prototype lacked support at the back. Revised Blender mesh seats a tapered plinth on the steel cap, removes hidden merchandise and the redundant reader, and aligns to the existing 1.10 m case height. Existing 8 × 1.1 m footprint and interaction anchors retained. Local only. The original actor lighting still needs review during speech and idle movement.
+- Follow work/first/iris.html for matched views, work/braced/brace.png for the Blender inspection and work/first/braceBFull-{tray,oblique,iris-talk,intro,received}.png for nearby views. Local assets live in the district-fidelity checkout's ignored work directory. work/first/counter-braced.patch contains the generator, GLB, manifest and scene changes against #819. Validated with git apply --check. Ignore the superseded counter-study.patch and counter.html. Rebuild with node work/brace.cjs, Blender 5.3 in background with work/brace.py, then node work/pack-braced.cjs. Packed GLB 43,396 → 30,324 bytes, 996 → 568 triangles, round trip checked.
+- Real game in isolated Chrome on the RTX 4050 Laptop, diagnostic composition switch as above. 300 frames per sample. First prototype completed six runs at 720p, 1080p and Low with and without the override. See work/first/counter-metrics.md. Initial 1080p Iris average changed from 138.7 to 107.1 with about 93k more triangles. Reverse order retest logged active meshes including Bishop and Mags entering and leaving view. The geometry workload changed even between samples on the same build. Performance attribution is unresolved. No release decision from these samples.
+- Revised preview at 1080p Medium, work/first/repeatAFull.json against braceBFull.json. Entry 5,611 → 5,409 ms, wake transition 161 → 159 ms. Some local packaged crowd, vending and music resources unavailable. Actor counts differed between sessions. These numbers are observations with device-wide memory, not a measured speedup or a regression verdict.
+
+| View | Average / 1% low FPS | Mean / worst ms | Draws / triangles | Device MiB |
+| --- | --- | --- | --- | --- |
+| Iris first sample | 131.0 / 92.3 → 133.1 / 102.7 | 7.6 / 12.7 → 7.5 / 10.6 | 532 / 643790 → 532.8 / 587010 | 1815 → 1902 |
+| Register first sample | 106.8 / 79.4 → 135.0 / 98.0 | 9.4 / 13.3 → 7.4 / 10.5 | 528 / 742452 → 520 / 649038 | 1815 → 1902 |
+| Admin | 107.6 / 89.8 → 101.8 / 83.8 | 9.3 / 11.2 → 9.8 / 12.0 | 566 / 927994 → 568 / 928334 | 1824 → 1910 |
+
+Before releasing, repeat with matching resident visibility, public-equivalent assets, 720p, 1080p, Low and normal browser composition. Review shop fallback, contact from both sides, access to cases, lighting and the visit schedule. Test the mission and shop services. Check expression, gaze, hands, feet, lip sync and contact during transitions without changing identities or dialogue. Meeting room and adjacent arcade, vending, bar, terminal, wall, floor and stair landing are still open.
 
 ## Per-stop procedure
 

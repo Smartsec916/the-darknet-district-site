@@ -88,6 +88,23 @@ test('a game script that fails to download is reported to the player instead of 
  assert.match(p.gate.missingText(['a.js','b/c.js?v=2','d.js','e.js','f.js']),/a\.js, c\.js, d\.js and 2 more\./);
 });
 
+test('a retry is ordered, bounded and reports the original path if it also fails',()=>{
+ const p=gatePage([['text/tdd-game','void-runner/menu.js?v=44'],['text/tdd-game-module','void-runner/account.js']]);
+ p.win.URL=URL;
+ p.win.document.baseURI='https://example.test/play.html';
+ p.gate.release();
+ assert.match(p.written[0],/retryMissing\(0\)/);
+ assert.doesNotMatch(p.written[1],/retryMissing/);
+ p.scriptError('void-runner/menu.js?v=44');
+ p.gate.retryMissing(0);
+ assert.deepEqual([...p.gate.failed],[]);
+ assert.match(p.written[2],/menu\.js\?v=44&amp;tdd-retry=1/);
+ p.scriptError('https://example.test/void-runner/menu.js?v=44&tdd-retry=1');
+ p.gate.retryMissing(0);
+ assert.equal(p.written.length,3);
+ assert.deepEqual([...p.gate.failed],['void-runner/menu.js?v=44']);
+});
+
 test('the save-manifest helper adds new ids and keeps every other section of the manifest',()=>{
  const {manifest}=require('../scripts/sync-void-runner.cjs'),raw=read('void-runner/save-manifest.json'),current=JSON.parse(raw);
  for(const section of ['systems','storyTrees','storyMissions','missionNumbers','retiredMissions'])assert(current[section],section+' is in the manifest');

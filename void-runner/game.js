@@ -130,6 +130,7 @@ function loop(now) {
   }
   if(VoidLoading.graphicsLost){globalThis.VoidTransitionVeil?.beforeDraw('');requestAnimationFrame(loop);return;}
   try{
+    if(mode==='character-creator'&&globalThis.VoidCharacterCreator?.framePaused)return;
     update(dt);
     if (walkingCaption !== undefined) {
       setHudText($('walking-caption'),walkingCaption);
@@ -137,5 +138,10 @@ function loop(now) {
     }
     globalThis.VoidTransitionVeil?.beforeDraw(mode);
     draw();
-  }catch(error){console.error('[VOID frame]',{mode,location:state.location,phase:typeof flight!=='undefined'?flight.route?.phase:null,error});mode='recovery';if(typeof walkingLocation!=='undefined'){walkingLocation=walker=null;}if(globalThis.VoidFlightSession){if(VoidFlightSession.active)VoidFlightSession.end();else VoidFlightSession.exclusive(()=>VoidBabylon.release());}else globalThis.VoidBabylon?.release();clearInput();flightUI(false);panel('FLIGHT RECOVERY','Flight <em>held.</em>','<p>Your last checkpoint is safe. Retry the route or return to the station.</p>',button('RETRY ROUTE','launch')+button('RETURN TO STATION','dock',true));}finally{requestAnimationFrame(loop);} }
+  }catch(error){
+    if(mode==='character-creator'&&globalThis.VoidCharacterCreator?.pausePreview?.()){
+      console.error('[VOID preview]',error);
+      return;
+    }
+    console.error('[VOID frame]',{mode,location:state.location,phase:typeof flight!=='undefined'?flight.route?.phase:null,error});mode='recovery';if(typeof walkingLocation!=='undefined'){walkingLocation=walker=null;}if(globalThis.VoidFlightSession){if(VoidFlightSession.active)VoidFlightSession.end();else VoidFlightSession.exclusive(()=>VoidBabylon.release());}else globalThis.VoidBabylon?.release();clearInput();flightUI(false);panel('FLIGHT RECOVERY','Flight <em>held.</em>','<p>Your last checkpoint is safe. Retry the route or return to the station.</p>',button('RETRY ROUTE','launch')+button('RETURN TO STATION','dock',true));}finally{requestAnimationFrame(loop);} }
 // bootstrap.js starts the only animation loop after all modules are registered.
