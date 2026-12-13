@@ -1,0 +1,362 @@
+# Void Runner visual fidelity roadmap
+
+Owner direction approved 12 Dec 2026. Follow [permanent art direction](../VOID_RUNNER_ART_DIRECTION.md). Ship reversible visual changes in journey order. Keep the approved street experiment isolated until its turn. Never import the launcher, guest profile, forced encounters, view switch or comparison controls into gameplay.
+
+## Resume point
+
+**Next work is M001, the wake view inside Pod 01.** Capture the pillow, head turn, door and controls at 720p and 1080p before editing. Compare the seated and standing eye lines. Inspect the shell, hatch seal, worn upholstery, contact shadows, light sources, controls, vents and sightlines into the hall. Build one reusable shell with instanced variants for the other nine berths, near detail only on visible interiors. Retain collision, picking, wake and skip prompts, wardrobe, re-entry, saved lighting preferences and music player behavior. Confirm no interaction points move. Do not touch the music player.
+
+| Journey checkpoint | Review, dependencies and work outstanding | Status |
+| --- | --- | --- |
+| First creator and pod wardrobe | Preview setting only. Black jacket and face were lost against a luminous grid. Physical scanner, local lights and scoped grade now frame the unchanged actor. See release ledger. | Testing |
+| M001 wake, room and ten pod interiors | Wake and exit captured. Inspect from the bed, steps and aisle, wardrobe casing and vending access. | Audited |
+| M001 meeting hall, shop, services | Walk to Admin, receive message, introduction, Iris, bar, residents, arcade, counters, terrace, stair and seat contacts. Inspect each shop item in hand. | Not reviewed |
+| District VR rooms and companions | Review headset entry, session transitions, interactions, companion identity, expressions, gaze, gestures and contacts. Respect availability and reserved slots. | Not reviewed |
+| District exit to M002 | Check vestibule, scanners, access devices, first view out and return. Bring across approved street modules, LOD, instancing, night materials, puddles and organic paint only after matching current doors, traffic, schedules and navigation. | Not reviewed |
+| M002–004 | NULL, Juno and camera objectives, The Function and optional Old Town walk, Milked front and staff route, Eva and Fish, Tea Room and associates. Include market, vendors, services, clubs, apartments and local encounter seeds. | Not reviewed |
+| M005–009 | Avenue, Reyes 105 and Veyra office floors, lift and return, underground arena and tail, Blackrock entrance, contractor network and facility. Review interiors and terminals at objective distance. | Not reviewed |
+| M010–012 | District feed, meeting handoff, Kestrel loadout, port, boarding, flight and warp, Meridian dock and Rook. Include Outskirts and rail connections on first access. | Not reviewed |
+| M013–014 onward | Rook to West Quay, warehouse receiver and Nia, farms, High Quay. Trace local travel, nightlife, housing, freight, stations and systems from reachable jobs. Check shared destination types once plus local variants. | Not reviewed |
+
+## Release ledger
+
+### Creator fitting bay · baseline 86888176 (#815)
+
+- One optional 475,544-byte Meshopt GLB, one material, three existing light slots. Worn trim atlas, shared construction helpers, stage source and packing checks in `tools/fidelity`. Only diffusers emit. No collision, navigation, account schema, actor, mission or voice changes.
+- Test evidence in the producing checkout under `work/first`. Compare baseline and improved first, outfit, turn, wake and exit PNGs. Chrome ANGLE D3D11 on RTX 4050 Laptop, local isolated API and cached public assets. Sealed Pixel, Neon, Dax, vending and three NULL tracks unavailable locally. No physical Ally or VR test.
+- Creator frame samples below cover 900 consecutive frames per condition after settling. Low used a 720p viewport and 853×480 internal resolution. Low FPS is the inverse mean of the slowest 1% of intervals. MiB is a whole GPU snapshot. Entry includes initial navigation. Transfer is cumulative browser response body bytes through the first view.
+
+| Build | FPS / 1% low | Mean / max ms | Draws / triangles | MiB | Entry ms | Bytes |
+| --- | --- | --- | --- | --- | --- | --- |
+| 720p original | 113.30 / 8.33 | 8.83 / 509.2 | 276 / 407264 | 883 | 6064 | 29711961 |
+| 720p bay | 129.72 / 96.46 | 7.71 / 16.5 | 274 / 420724 | 897 | 7388 | 30186016 |
+| 1080p original | 82.48 / 2.24 | 12.12 / 514.9 | 276 / 407264 | 1083 | 5611 | 29711961 |
+| 1080p bay | 129.01 / 103.33 | 7.75 / 10.1 | 274 / 420724 | 1102 | 5460 | 30186016 |
+| Low original | 100.48 / 4.32 | 9.95 / 517.1 | 123 / 203554 | 742 | 5091 | 29376945 |
+| Low bay | 129.17 / 103.93 | 7.74 / 13.4 | 122 / 210284 | 758 | 5410 | 29851000 |
+
+The table cannot establish a speedup. In a separate 600-frame pair the stalls landed on the new build (one at 720p and two at 1080p), yielding 116.8 and 106.8 FPS versus 129.4 and 129.1. In the longer run they also occurred on unchanged code, sometimes with no script activity. Ordinary 100-frame intervals clustered near 129 on both. Keep monitoring these intermittent ~500 ms stalls, shader warm-up and entry variance on the next pass. Initial shorter full-journey samples reached creation in 6054 → 5540 ms and 6225 → 6376 ms at 720p and 1080p. Largest frame gaps from saving through walking were 178 → 157 ms and 169 → 151 ms respectively. Save to wake took 365 → 297 ms and 353 → 297 ms.
+
+## Per-stop procedure
+
+1. Refresh the index and compare active content, routes and applicable side quests to the checked-in definitions. Trace each objective through dialogue, camera, action, effect and reward. Cross-check adjacent exploration, hidden doors, dates, service schedules, companions and each encounter cast. Use disposable local saves and local triggers for rare scenarios. Preserve probabilities and cooldowns.
+2. Record current quality and camera, inspect architecture including ceilings and distant floors, damage, utilities, advertisements, surfaces and light falloff. Audit devices and purchased, held and collected props. Log new IDs encountered only at runtime. Inspect every actor in context including skin, hair, eyes, wardrobe, implants, lip sync, hands, feet, seat contact, gestures and transitions. Preserve recognizable assets and identities.
+3. Record generated assets, source, remaining defects, matched views, performance, transition cost, tests, branch, release SHA and live check. Change status by ID above the marker. Use Not reviewed, Audited, In development, Testing, Deployed or Further refinement needed. Record a deferral explicitly. Do not promote unplayed candidates on the strength of an index entry.
+
+<!-- GENERATED REVIEW INDEX -->
+
+## Review index
+
+Regenerate with `node tools/fidelity/index.cjs`. Add decisions, exceptions and individual status changes **above** the marker, keyed by ID. Each unlisted status defaults to **Not reviewed** with quality unknown, no benchmark, no test or release. These are source records. Editor choices, dormant content and registry entries still need reachability checks against current published content.
+
+### Main and cargo trees in play order (14)
+
+| Mission | Place and interior keys | Cast and speakers | Checkpoints in sequence |
+| --- | --- | --- | --- |
+| m001-awakening · Awakening | district | admin | exit-pod → message → speak → introduction |
+| m002-eyes-on-the-street · Eyes on the Street | null | admin, juno-vex | enter-null → photograph → send-photo → return |
+| m003-corporate-connections · Corporate Connections | milked | admin, milked-eva, You, milked-fish, v1-translator | travel-milked → speak-eva → meet-fish → await-fish |
+| m004-a-promising-investment · A Promising Investment | under-tea-room | milked-fish, iris, tea-associate-1, tea-associate-2 | receive-call → travel → locate → blend-in → overhear → report |
+| m005-behind-closed-doors · Behind Closed Doors | avenue, reyes | iris, admin | receive-call → locate-building → find-105 → hack-door → search → computer → copy → leave → send |
+| m006-hostile-takeover · Hostile Takeover | avenue, veyra | iris, admin | enter → reach-floor → avoid-guard → manager-pc → download → documents → leave → admin-call → iris-call → admin-next |
+| m007-the-house-always-wins · The House Always Wins | under-fight-pit | iris, juno-vex, blackrock-associate, associate-street, blackrock-entrance | receive-call → enter-arena → find-juno → observe → photograph → follow → see-entrance → photo-entrance → send-location |
+| m008-private-network · Private Network | far-south, contractor | iris, blackrock-entrance | locate → hack-panel → enter → terminals → junction → destination → records → leave |
+| m009-ghost-in-the-network · Ghost in the Network | corporate, facility | iris, facility-door | travel → locate → access → patrols → server-room → core → advanced-hack → find-br04 → remote-access → exit |
+| m010-the-price-of-admission · The Price of Admission | district | iris, admin | notice → open-feed → observe → record → save → admin-call → return |
+| m011-leverage · Leverage | district-meeting | admin, iris | meet → deliver → await-sale → admin-call → return → reward → kestrel → instructions |
+| m012-first-cargo-delivery · First Cargo Delivery | port, landing-pad, meridian | iris, rook | notice → loadout → port → find-kestrel → board → cockpit-display → cockpit-controls → cockpit-weapons → cockpit-nav → set-course → jump → dock → meet-rook → deliver |
+| m013-west-quay-delivery · West Quay Delivery | meridian | rook, warehouse-receiver | load → handoff |
+| m014-two-deliveries · Two Sides of Faith | low-quay, quay-north-outbound, high-quay-warehouse | warehouse-receiver, nia, greenhouse-receiver, high-quay-receiver | nia → collect → loam → electronics |
+
+### Chance Encounter seeds (6)
+
+| Seed | Area or trigger | Cast or prop | Seed enabled |
+| --- | --- | --- | --- |
+| cherry-byte · Cherry Byte | oldtown | cherry-byte | true |
+| no-strings · No Strings | oldtown | riva-lux | true |
+| dropped-cardkey · Pleasure Breach | oldtown | dropped-cardkey | false |
+| street-meat · Street Meat | oldtown | sterling, dash | true |
+| street-tacos · Street Tacos | oldtown | sugar, spice | true |
+| tea-duo · Nomi and Se7en · Behind the Tea Room | Nomi and Se7en · Behind the Tea Room | nomi, se7en | true |
+
+### Other mission registries including archived and repeatable content (30)
+
+| Registry key | Title | Start / end / destination | Giver |
+| --- | --- | --- | --- |
+| registry:ground-training | GROUND TRAINING | vesper | Mara |
+| registry:flight-training | FLIGHT TRAINING | vesper | Mara |
+| registry:meet-rook | CARGO DELIVERY / MEET ROOK | vesper, meridian | Mara |
+| registry:first-station | FIRST STATION / OUTFITTING |  | Rook |
+| registry:combat-qualification | COMBAT QUALIFICATION |  | Rook |
+| registry:legal-run | AN HONEST LIVING | kepler | Rook |
+| registry:return | BACK TO THE DEAD CHANNEL | meridian | Rook |
+| registry:illegal-run | NO QUESTIONS ASKED | rusthaven | Rook |
+| registry:meet-admin | MEET ADMIN | meridian, earth | Rook |
+| registry:admin-sealed-cargo-01 | DON’T ASK QUESTIONS | earth, meridian | The Darknet District |
+| registry:communion-delivery | COMMUNION DELIVERY | earth, vigil | The Darknet District |
+| registry:order-delivery | NATURAL ORDER DELIVERY | earth, holdfast | The Darknet District |
+| registry:communion-supply | COMMUNION SUPPLY CONTRACT | earth, vigil | Iris |
+| registry:order-supply | NATURAL ORDER SUPPLY CONTRACT | earth, holdfast | Iris |
+| registry:communion-origin-mission-01 | DELIVERY TO THE NEXUS | vigil, nexus | Dr. Elara Voss |
+| registry:natural-order-origin-mission-01 | DELIVERY TO THE NATURAL ORDER HOMEWORLD | holdfast, order-homeworld | Marcus Vale |
+| registry:communion-restoration-01 | HELPING HANDS | nexus | Dr. Adrian Kess |
+| registry:natural-order-agriculture-01 | KEEPING THINGS RUNNING | order-homeworld | Daniel Mercer |
+| campaign:belt-1 | Dead reckoning | kepler |  |
+| campaign:belt-2 | Shattered lane | foundry |  |
+| campaign:belt-3 | Last light | meridian |  |
+| campaign:belt-4 | The iron mouth | foundry |  |
+| campaign:lockdown-1 | Unlisted passengers | rusthaven |  |
+| campaign:lockdown-2 | Cut the power | kepler |  |
+| campaign:lockdown-3 | Evidence locker | meridian |  |
+| campaign:lockdown-4 | Hostile takeover | rusthaven |  |
+| campaign:gate-1 | Event horizon | rusthaven |  |
+| campaign:gate-2 | Voices in the static | kepler |  |
+| campaign:gate-3 | The other side | foundry |  |
+| campaign:gate-4 | Void sentinel | meridian |  |
+
+### Rook freight pool (9)
+
+| Destination | System | Hub | Surface |
+| --- | --- | --- | --- |
+| kepler | erebus | meridian | false |
+| rusthaven | erebus | meridian | false |
+| foundry | erebus | meridian | false |
+| sol-belt | sol | sol-belt | false |
+| earth | sol | sol-belt | true |
+| mars | sol | sol-belt | true |
+| vigil | communion | vigil | false |
+| holdfast | natural-order | holdfast | false |
+| low-quay | stale | low-quay | true |
+
+### Quay freight templates (6)
+
+| Route | Stops | Cargo | Contact |
+| --- | --- | --- | --- |
+| lowHigh | low → high | Bonded freight | Syn-7 |
+| highLow | high → low | Return freight | Syn-7 |
+| lowFarm | low → farm | Living loam canisters | Venn |
+| highFarm | high → farm | Irrigation pump parts | Syn-7 |
+| farmLow | farm → low | Fresh produce | Venn |
+| farmHigh | farm → high | Fresh produce | Venn |
+
+### Place graph by parent, 356 nodes (70)
+
+| Parent or root level | Places and explicit mission links |
+| --- | --- |
+| system | tessaly · Tessaly System / stale-system · Stale System / erebus-system · Erebus System |
+| tessaly | ncz-planet · Servo |
+| ncz-planet | neochinatown · NeoChinatown |
+| neochinatown | port · The Port (M12) / oldtown · Old Town / avenue · The Avenue (M5, M6) / far-south · Far South (M8) / outskirts · The Outskirts / corporate · The Corporate District (M9) / temple · Zen Zephyr’s Temple / gates · Gates and checkpoints / vr · VR / industrial · NeoChinatown Freight District / industrial-rail · High-Speed Rail Station / underground · The Underground |
+| port | landing-pad · Landing pad (M12) / port-passage · The passage by the landing pad |
+| landing-pad | landing-terminal · Landing terminal |
+| port-passage | stop-port · Taxi stop · The Port |
+| oldtown | main-north · Main Street — north end / main-null · Main Street — outside NULL / main-middle · Main Street — middle / main-south · Main Street — south end / access-road · Access road / customs-approach · Passage to Port Customs / district-alley · The District alley / district · The Darknet District (M1, M10) / null · NULL (M2) / oldtown-null-alley · Old Town back alley behind NULL / oldtown-null-bay · Old Town loading bay west of NULL / oldtown-null-yard · Old Town yard south-west of NULL / oldtown-north-alley · Old Town back alley to the District alley / oldtown-north-yard · Old Town yard by the District alley / oldtown-terrace-lane · Old Town lane off the District alley / oldtown-terrace-alley · Old Town back alley north of the terrace / oldtown-terrace-east-lane · Old Town lane east of the terrace / oldtown-terrace-south-alley · Old Town back alley south of the terrace / oldtown-terrace-yard · Old Town yard north of the terrace / oldtown-terrace-bay · Old Town loading bay north of the terrace |
+| main-null | stop-alley-mouth · Taxi stop · NULL / the alley / shop-24 · TEA HOUSE shopfront / shop-31 · NOODLES shopfront / shop-32 · NIGHT MARKET shopfront / shop-33 · DRAGON NOODLES shopfront |
+| main-middle | stop-main · Taxi stop · Main Street / shop-22 · ELECTRONICS shopfront / shop-23 · PHARMACY 24H shopfront / shop-29 · BIO-CLINIC shopfront / shop-30 · CHAI · 茶 shopfront |
+| main-south | main-road-corner · Main Street / access road corner / shop-21 · DRAGON NOODLES shopfront / shop-28 · LAUNDRY shopfront |
+| district-alley | alley-district-door · Outside the District door |
+| district | district-vestibule · The District security vestibule / district-hall · The District hallway / district-pods · Sleeping Pod room / district-vr · VR play area / district-vending · Vending alcove / district-arcade · The Arcade / district-store · The Store (Admin and Iris) / district-bar · The Bar / district-meeting · The meeting room (M11) / district-terrace · Smoking terrace |
+| null | null-entrance · NULL entrance / null-floor · Main floor / null-bar · Bar / null-dj · DJ booth / null-vip · VIP corner |
+| avenue | avenue-west · The Avenue — west end / avenue-north-gate · The Avenue — at the North Gate / avenue-middle · The Avenue — middle / avenue-east · The Avenue — east end / avenue-north-alley · Avenue north back alley / avenue-north-yard · Avenue north yard / avenue-north-bay · Avenue north loading bay / avenue-southwest-alley · Avenue south-west back alley / avenue-southwest-bay · Avenue south-west loading bay / avenue-southwest-yard · Avenue south-west yard / avenue-southeast-alley · Avenue south-east back alley / avenue-southeast-bay · Avenue south-east loading bay / avenue-southeast-yard · Avenue south-east yard |
+| avenue-west | stop-function-gate · Taxi stop · Function Gate / stop-avenue · Taxi stop · The Avenue / shop-01 · DRAGON NOODLES shopfront / shop-02 · ELECTRONICS shopfront / shop-03 · PHARMACY 24H shopfront / shop-11 · DRAGON NOODLES shopfront / shop-12 · ELECTRONICS shopfront / shop-13 · PHARMACY 24H shopfront |
+| avenue-east | stop-east-gate · Taxi stop · East Gate / shop-09 · BIO-CLINIC shopfront / shop-10 · CHAI · 茶 shopfront / shop-19 · BIO-CLINIC shopfront / shop-20 · CHAI · 茶 shopfront |
+| far-south | fs-north · Far South Main Street — north end / fs-middle · Far South Main Street — middle / milked-corner · Milked corner / fs-south · Far South Main Street — south end / milked-lane · Milked side street / milked-alley · Milked service alley / far-south-east-alley · Far South east back alley (north) / far-south-east-alley-south · Far South east back alley (south) / far-south-east-lane · Far South east lane to Milked’s side street / far-south-east-yard · Far South east yard / far-south-east-yard-south · Far South east yard (south) / far-south-east-bay · Far South east loading bay / far-south-west-alley · Far South west back alley / far-south-west-bay · Far South west loading bay / far-south-west-yard · Far South west yard / milked · Milked (M3) |
+| milked-corner | stop-milked · Taxi stop · Milked corner / shop-38 · REPAIR · 修理 shopfront / shop-46 · PHARMACY 24H shopfront / shop-47 · TEA HOUSE shopfront |
+| industrial | industrial-yard · Freight apron |
+| industrial-rail | industrial-concourse · Rail concourse |
+| underground | under-checkpoint-avenue · Tunnel checkpoint under the Avenue / under-avenue-passage · Passage from the Avenue stairs / under-trunk-north · North trunk tunnel / under-alcove-1 · Alcove by the vending machine / under-food-stall · Underground food stall / under-alcove-2 · Alcove with the wall shrine / under-mahjong · Mahjong parlour / under-checkpoint-oldtown · Tunnel checkpoint under Old Town / under-oldtown-passage · Passage from the Old Town stairs / under-trunk-south · South trunk tunnel / under-alcove-3 · Alcove with the old TV / under-tea-room · Underground tea room (M4) / under-sleeping-room · Sleeping room behind the tea room / under-alcove-4 · Alcove by the drinks cooler / under-fight-pit-passage · Passage to the fight pit / under-fight-pit · Fight pit (M7) / under-alcove-5 · Alcove by the valve wheel / under-alcove-6 · Alcove with the lantern / under-checkpoint-farsouth · Tunnel checkpoint under Far South / under-farsouth-passage · Passage from the Far South stairs |
+| milked | milked-vestibule · Security vestibule / milked-reception · Reception / milked-hallway · Studio hallway / milked-studio-1 · Studio 1 / milked-studio-2 · Studio 2 / milked-studio-3 · Studio 3 / milked-studio-4 · Studio 4 / milked-office · Fish's office / milked-staff-corridor · Staff corridor / milked-rear-lobby · Rear lobby / milked-rear-corridor · Rear corridor / milked-dressing-a · Dressing room A / milked-dressing-b · Dressing room B / milked-restroom-1 · Staff restroom 1 / milked-restroom-2 · Staff restroom 2 |
+| outskirts | outskirts-north · Container yard — north / outskirts-south · Container yard — south / outskirts-west-lane · West lane / outskirts-east-lane · East lane |
+| outskirts-north | kai-home · Kai Kryptos’ home |
+| gates | gate-customs · Port Customs (A1) / gate-north · North Gate (A2) / gate-function · Function Gate (A3) / gate-east · East Gate (A4) / gate-south · South Gate (A5) / gate-far-south · Far South Gate (A6) / gate-freight-entry · Freight access (F1) / gate-freight-rail · Rail security (R1) |
+| corporate | corp-boulevard · Main Boulevard / corp-north-plaza · North Plaza / corp-south-plaza · South Plaza / corp-cross-west · West Cross Street / corp-cross-checkpoint · Checkpoint Street / corp-cross-east · East Cross Street / corp-north-road · North Service Road / corp-alley-a · Narrow Alley A / corp-alley-b · Narrow Alley B / corp-alley-c · Narrow Alley C / corp-south-street · South Street / corp-back-alley · Back Alley |
+| corp-south-plaza | corp-taxi · Taxi pad / corp-function-gate · Function Gate (walk to NeoChinatown) |
+| corp-cross-checkpoint | corp-checkpoint · Security checkpoint |
+| corp-north-plaza | corp-hq-entrance · Headquarters entrance |
+| temple | temple-grounds · Temple grounds / temple-terrace · Arrival terrace / temple-path · Approach / temple-courtyard · Courtyard / temple-overlook · Overlook / temple-chamber · Main chamber |
+| temple-terrace | temple-taxi · Taxi stop |
+| temple-path | temple-gate · Courtyard gate |
+| temple-chamber | temple-dais · Zen Zephyr’s dais / temple-altar-1 · Data altar 1 / temple-altar-2 · Data altar 2 / temple-altar-3 · Data altar 3 / temple-altar-4 · Data altar 4 |
+| stale-system | low-quay · Low Quay (M14) / high-quay · High Quay |
+| low-quay | quay-freight-apron · West Quay Freight Parking / quay-west-causeway · West Causeway Junction / quay-receiving-hub · West Quay Receiving Hub / quay-west-outbound · Westbound Freight Causeway / quay-north-outbound · Route 01 / Greenhouse (M14) / quay-west-solar-highlands · Solar Highlands / quay-west-outer-sea · Outer Sea Causeway / quay-return-west · Low Quay Return Causeway / West Span / quay-return-east · Low Quay Return Causeway / East Span / quay-greenhouse-rail · Greenhouse Rail Station / quay-solar-rail · Solar Panel Rail Station / quay-map-port-underpass · Low Quay Space Port Track Underpass / quay-map-city-underpass · Low Quay Track Underpass / quay-map-port-platform · Low Quay Space Port Platform / quay-map-city-platform · Low Quay City Platform / quay-map-city-greenhouse · Greenhouse Boarding Ramp / low-quay-plug-and-play · Plug & Play / low-quay-nightclub-west · Hardwired / low-quay-store-west · Unidentified Store / low-quay-store-east · Unidentified Store |
+| high-quay | high-quay-warehouse · High Quay Freight Terminal (M14) / high-quay-city · High Quay City Streets / high-quay-rail-security · High Quay Rail Customs / high-quay-station · High Quay Central Station |
+| high-quay-city | quay-map-apt-high-quay-201 · Meridian House / quay-map-apt-high-quay-202 · Argent Court / quay-map-apt-high-quay-203 · Crown Terrace / quay-map-high-quay-city-outbound-freight · ENTER FREIGHT CUSTOMS / quay-map-high-quay-city-outbound-rail · ENTER STATION SECURITY / quay-map-high-quay-city-hq-steam-ledger · ORDER AT STEAM LEDGER / quay-map-high-quay-city-hq-orchard-grill · ORDER AT ORCHARD GRILL / quay-map-high-quay-city-hq-night-optics · SHOP AT NIGHT OPTICS / quay-map-high-quay-city-hq-shift-supply · SHOP AT SHIFT SUPPLY / quay-map-high-quay-city-mara-argent · TALK TO MARA ARGENT / quay-map-high-quay-city-oren-slate · TALK TO OREN SLATE / quay-map-high-quay-city-iona-vale · TALK TO IONA VALE / quay-map-high-quay-city-vera-kade · TALK TO VERA KADE / quay-map-high-quay-city-tomas-reed · TALK TO TOMAS REED / quay-map-high-quay-city-selene-moss · TALK TO SELENE MOSS / quay-map-high-quay-city-astrid-wren · TALK TO ASTRID WREN / quay-map-high-quay-city-lucan-grey · TALK TO LUCAN GREY / quay-map-central-avenue · Central Avenue / quay-map-freight-exchange · Freight Exchange / quay-map-civic-square · Civic Square |
+| quay-freight-apron | quay-map-quay-freight-apron-yard-exit · RETURN TO WEST WAREHOUSES / quay-map-quay-freight-apron-hub-entry · ENTER RECEIVING HUB / quay-map-quay-freight-apron-vehicle-inspection · PASS VEHICLE INSPECTION / quay-map-quay-freight-apron-low-return-customs · HIGH QUAY / FREIGHT CAUSEWAY / quay-map-quay-freight-apron-manifest-low · FREIGHT DISPATCH & RECEIVING |
+| quay-west-causeway | quay-map-quay-west-causeway-vehicle-inspection · PASS VEHICLE INSPECTION / quay-map-quay-west-causeway-inspection-straight · PASS VEHICLE INSPECTION / quay-map-quay-west-causeway-inspection-north · PASS VEHICLE INSPECTION |
+| quay-receiving-hub | quay-map-quay-receiving-hub-hub-exit · EXIT TO RECEIVING APRON |
+| quay-west-outbound | quay-map-quay-west-outbound-inspection-straight · PASS VEHICLE INSPECTION / quay-map-quay-west-outbound-west-inspection-2000 · PASS VEHICLE INSPECTION |
+| quay-north-outbound | quay-map-quay-north-outbound-inspection-north · PASS VEHICLE INSPECTION / quay-map-quay-north-outbound-manifest-farm · GREENHOUSE PRODUCE LOADING / quay-map-quay-north-outbound-greenhouse-receiver · SPEAK WITH VENN / quay-map-quay-north-outbound-quay-greenhouse-rail-entrance · ENTER HIGH-SPEED RAIL / quay-map-glasshouse-0 · Greenhouse 1 / lettuce / quay-map-glasshouse-1 · Greenhouse 2 / tomato / quay-map-glasshouse-2 · Greenhouse 3 / pepper / quay-map-glasshouse-3 · Greenhouse 4 / tomato / quay-map-glasshouse-4 · Greenhouse 5 / lettuce |
+| quay-west-solar-highlands | quay-map-quay-west-solar-highlands-west-inspection-2000 · PASS VEHICLE INSPECTION / quay-map-quay-west-solar-highlands-west-inspection-5440 · PASS VEHICLE INSPECTION / quay-map-quay-west-solar-highlands-quay-solar-rail-entrance · ENTER HIGH-SPEED RAIL / quay-map-solar-field · Solar Panel Area / quay-map-truck-parking · Diagonal Truck Parking / quay-map-trailhead · Solar Forest Trail / quay-map-fishing-bank · Lake Fishing Rack / quay-map-forest-beach · Forest Beach |
+| quay-west-outer-sea | quay-map-quay-west-outer-sea-west-inspection-5440 · PASS VEHICLE INSPECTION / quay-map-quay-west-outer-sea-west-inspection-7360 · PASS VEHICLE INSPECTION |
+| quay-return-west | quay-map-quay-return-west-high-return-customs · HIGH QUAY / FREIGHT CAUSEWAY / quay-map-quay-return-west-return-span-inspection · LOW QUAY / RETURN CAUSEWAY |
+| quay-return-east | quay-map-quay-return-east-return-span-inspection · HIGH QUAY / FREIGHT CAUSEWAY / quay-map-quay-return-east-low-return-customs · LOW QUAY / RETURN CAUSEWAY |
+| high-quay-warehouse | quay-map-high-quay-warehouse-west-inspection-7360 · PASS VEHICLE INSPECTION / quay-map-high-quay-warehouse-high-return-customs · LOW QUAY / RETURN CAUSEWAY / quay-map-high-quay-warehouse-high-quay-freight-city-gate · PASS PEDESTRIAN SECURITY TO HIGH QUAY / quay-map-high-quay-warehouse-manifest-high · FREIGHT DISPATCH & RECEIVING / quay-map-high-quay-warehouse-high-quay-receiver · CHECK IN WITH SYN-7 / quay-map-high-quay-warehouse-vanta-rose-dispatch · SPEAK TO VANTA ROSE · FREIGHT DISPATCH / quay-map-return-truck-pickup · Low Quay Return Truck Pickup |
+| high-quay-rail-security | quay-map-high-quay-rail-security-arrivals-platform · CLEAR INSPECTION TO HIGH QUAY STATION / quay-map-high-quay-rail-security-depart-for-solar · BOARD TO SOLAR PANEL AREA |
+| high-quay-station | quay-map-high-quay-station-high-quay-station-gate · PASS PEDESTRIAN SECURITY TO HIGH QUAY / quay-map-high-quay-station-high-quay-platform-inspection · ENTER RAIL SECURITY FOR SOLAR PANEL AREA / quay-map-central-underpass · High Quay Central Track Underpass |
+| quay-greenhouse-rail | quay-map-quay-greenhouse-rail-quay-greenhouse-rail-exit · EXIT TO GREENHOUSE / quay-map-quay-greenhouse-rail-rail-2-1 · BOARD TO LOW QUAY / quay-map-quay-greenhouse-rail-rail-2-3 · BOARD TO SOLAR PANEL AREA / quay-map-greenhouse-underpass · Greenhouse Track Underpass |
+| quay-solar-rail | quay-map-quay-solar-rail-quay-solar-rail-exit · EXIT TO SOLAR PANEL AREA / quay-map-quay-solar-rail-rail-3-2 · BOARD TO GREENHOUSE / quay-map-quay-solar-rail-rail-3-4 · BOARD TO HIGH QUAY / quay-map-solar-underpass · Solar Panel Area Track Underpass |
+| low-quay-plug-and-play | low-quay-plug-and-play-floor · Dining floor / low-quay-plug-and-play-stage · Stage / low-quay-plug-and-play-alcove · Alcove lounge / low-quay-plug-and-play-kitchen · Kitchen / low-quay-plug-and-play-backstage · Backstage |
+| low-quay-nightclub-west | low-quay-nightclub-west-floor · Dining floor / low-quay-nightclub-west-stage · Stage / low-quay-nightclub-west-alcove · Alcove lounge / low-quay-nightclub-west-kitchen · Kitchen / low-quay-nightclub-west-backstage · Backstage |
+| vr | vr-suite · Play in a Bedroom / vr-tropical · Tropical Escape / vr-forest · Relax in a Forest / vr-combat · Combat Simulator |
+| erebus-system | vesper-planet · Vesper |
+| vesper-planet | vesper-yard · Ward Repair yard / vesper-road · The Vesper road |
+| vesper-yard | vesper-workshop · Ward Repair workshop / vesper-yard-ground · The yard |
+| vesper-road | vesper-road-flats · The road across the flats / vesper-pass · The pass / vesper-road-plateau · Beyond the pass / vesper-road-valley · The long valley / vesper-road-far · The far road |
+| vesper-road-valley | vesper-village · Cinderwash Crossing / vesper-mine · The mine |
+| vesper-village | vesper-bar · The bar / vesper-store · The store |
+| vesper-mine | vesper-mine-adit · The adit / vesper-mine-bottom · The bottom level |
+| vesper-facility | vesper-guard-shack · The guard shack / vesper-warehouse · The warehouse / vesper-housing · The housing unit |
+| vesper-road-far | vesper-facility · The facility |
+| avenue-north-gate | shop-04 · TEA HOUSE shopfront / shop-05 · TACOS · 24H shopfront / shop-06 · RAMEN · BAR shopfront |
+| avenue-middle | shop-07 · REPAIR · 修理 shopfront / shop-08 · LAUNDRY shopfront / shop-14 · TEA HOUSE shopfront / shop-15 · TACOS · 24H shopfront / shop-16 · RAMEN · BAR shopfront / shop-17 · REPAIR · 修理 shopfront / shop-18 · LAUNDRY shopfront |
+| main-north | shop-25 · TACOS · 24H shopfront / shop-26 · RAMEN · BAR shopfront / shop-27 · REPAIR · 修理 shopfront / shop-34 · ELECTRONICS shopfront / shop-35 · PHARMACY 24H shopfront |
+| fs-south | shop-36 · TACOS · 24H shopfront / shop-37 · RAMEN · BAR shopfront / shop-44 · DRAGON NOODLES shopfront / shop-45 · ELECTRONICS shopfront |
+| fs-middle | shop-39 · LAUNDRY shopfront / shop-40 · BIO-CLINIC shopfront / shop-48 · TACOS · 24H shopfront |
+| fs-north | shop-41 · CHAI · 茶 shopfront / shop-42 · NOODLES shopfront / shop-43 · NIGHT MARKET shopfront / shop-49 · RAMEN · BAR shopfront / shop-50 · REPAIR · 修理 shopfront |
+
+### Character, resident, companion and speaker keys (94)
+
+| ID | Name | Source or place | Explicit mission links |
+| --- | --- | --- | --- |
+| admin | Admin | The Darknet District store, district, character registry | M1, M2, M3, M5, M6, M10, M11 |
+| iris | Iris | The Darknet District store, district, character registry | M4, M5, M6, M7, M8, M9, M10, M11, M12 |
+| nyx-district | Nyx | The bar and oxygen lounge, district |  |
+| rin-takeda | Rin Takeda | The bar and oxygen lounge, district |  |
+| jonah-pike | Jonah Pike | The bar and oxygen lounge, district |  |
+| sable-quon | Sable Quon | VR play area, district |  |
+| cade-moreno | Cade Moreno | VR play area, booth one, district |  |
+| lumi-ashby | Lumi Ashby | VR play area, booth two, district |  |
+| kei-navarro | Kei Navarro | The hallway, district |  |
+| mags-oduya | Mags Oduya | The hallway, district |  |
+| tavi-rourke | Tavi Rourke | The hallway, district |  |
+| bishop-hale | Bishop Hale | The hallway, district |  |
+| dax | Dax | Comes and goes, district |  |
+| dj-vanta | DJ Vanta | NULL nightclub, NeoChinatown, district |  |
+| milked-fish | Fish | Milked, Far South, district, character registry | M3, M4 |
+| attendant | Arcade attendant | district, character registry |  |
+| tea-associate-1 | Associate 1 | district | M4 |
+| tea-associate-2 | Associate 2 | district | M4 |
+| astrid-wren | Astrid Wren | district |  |
+| vr-ava | Ava | district, character registry |  |
+| blackrock-associate | Blackrock associate | district | M7 |
+| robed-1 | Blackrock Member 1 | district |  |
+| robed-2 | Blackrock Member 2 | district |  |
+| robed-3 | Blackrock Member 3 | district |  |
+| robed-4 | Blackrock Member 4 | district |  |
+| robed-5 | Blackrock Member 5 | district |  |
+| robed-6 | Blackrock Member 6 | district |  |
+| blackrock-entrance | Commercial back entrance | district | M7, M8 |
+| vr-base-m | Dex | district, character registry |  |
+| bartender | District bartender | district, character registry |  |
+| milked-eva | Eva | district, character registry | M3 |
+| vr-eva | Eva | district, character registry |  |
+| halden-reyes | Halden Reyes | district |  |
+| iona-vale | Iona Vale | district, highQuayHomes |  |
+| juno-vex | Juno Vex | district | M2, M7 |
+| vr-kai | Kai | district, character registry |  |
+| landing-terminal | Landing terminal | district |  |
+| lucan-grey | Lucan Grey | district |  |
+| mara-argent | Mara Argent | district, highQuayHomes |  |
+| vr-nadia | Nadia | district, character registry |  |
+| oren-slate | Oren Slate | district, highQuayHomes |  |
+| selene-moss | Selene Moss | district |  |
+| vr-seren | Seren | district, character registry |  |
+| street-cat | Street cat | district |  |
+| tea-host | Tea Room Host | district |  |
+| tomas-reed | Tomas Reed | district |  |
+| vr-una | Una | district, character registry |  |
+| v1-translator | V1 translation | district | M3 |
+| vera-kade | Vera Kade | district |  |
+| vr-base-f | Yuki | district, character registry |  |
+| vr-zane | Zane | district, character registry |  |
+| zen-zephyr | Zen Zephyr | district |  |
+| mercer | Daniel Mercer | earlier, character registry |  |
+| kess | Dr. Adrian Kess | earlier, character registry |  |
+| elara | Dr. Elara Voss | earlier, character registry |  |
+| sol | Dr. Sol | earlier, character registry |  |
+| elias | Elias Ward | earlier, character registry |  |
+| iona | Iona Vale | earlier, character registry |  |
+| warehouse-receiver | Ivo Rusk | earlier | M13, M14 |
+| mara | Mara | earlier, character registry |  |
+| marcus | Marcus Vale | earlier, character registry |  |
+| nia | Nia | earlier | M14 |
+| nyx | Nyx | earlier, character registry |  |
+| rook | Rook | earlier, character registry | M12, M13 |
+| sable-volt | Sable Volt | earlier, character registry, residents |  |
+| high-quay-receiver | Syn-7 | earlier | M14 |
+| greenhouse-receiver | Venn | earlier | M14 |
+| commercial-announcer | commercial-announcer | character registry |  |
+| communion-spokesperson | communion-spokesperson | character registry |  |
+| natural-order-spokesperson | natural-order-spokesperson | character registry |  |
+| news-anchor | news-anchor | character registry |  |
+| police-recruiter | police-recruiter | character registry |  |
+| warflying-host | warflying-host | character registry |  |
+| ad-reader-bright | ad-reader-bright | character registry |  |
+| ad-reader-deep | ad-reader-deep | character registry |  |
+| ad-reader-hype | ad-reader-hype | character registry |  |
+| ad-reader-poised | ad-reader-poised | character registry |  |
+| ad-reader-polished | ad-reader-polished | character registry |  |
+| ad-reader-warm | ad-reader-warm | character registry |  |
+| government-announcer | government-announcer | character registry |  |
+| kai | Kai | character registry, VR catalogue |  |
+| zane | Zane | character registry, VR catalogue |  |
+| nadia | Nadia | character registry, VR catalogue |  |
+| ava | Ava | character registry, VR catalogue |  |
+| eva | Eva | character registry, VR catalogue |  |
+| una | Una | character registry, VR catalogue |  |
+| base-f | Yuki | character registry, VR catalogue |  |
+| luna | Luna | character registry, VR catalogue |  |
+| base-m | Dex | character registry, VR catalogue |  |
+| pixel | Pixel | districtPair |  |
+| neon | Neon | districtPair |  |
+| You | You | check speaker role | M3 |
+| associate-street | associate-street | check speaker role | M7 |
+| facility-door | facility-door | check speaker role | M9 |
+
+### Vendors (19)
+
+| Vendor | Place | Stock |
+| --- | --- | --- |
+| shop-here | District store | sprint-tonic, street-tint |
+| kiosk-entrance | District store | sprint-tonic |
+| kiosk-far-1 | District store | street-tint |
+| kiosk-far-2 | District store | sprint-tonic, street-tint |
+| vend-drinks | District vending alcove | sprint-tonic, grid-fuel, volt-rush, neon-fizz, dream-soda, second-wind, heartbeat |
+| vend-dispensary | District vending alcove | sprint-tonic, street-tint, repair-shot, biopatch |
+| vend-neurohackers | District vending alcove | street-tint, clear-signal, synapse |
+| food-stand-port | NeoChinatown · Port | street-supper, sprint-tonic |
+| food-stand-oldtown | NeoChinatown · Old Town | street-supper, sprint-tonic |
+| food-stand-avenue | NeoChinatown · The Avenue | street-supper, sprint-tonic |
+| food-stand-far-south | NeoChinatown · Far South | street-supper, sprint-tonic |
+| food-stand-outskirts | NeoChinatown · Outskirts | street-supper, sprint-tonic |
+| hq-steam-ledger | High Quay · Market | hq-sesame-buns |
+| hq-orchard-grill | High Quay · Market | hq-pepper-skewers |
+| lq-food-stand-west | Low Quay · Food Court | low-quay-footlong |
+| lq-food-stand-east | Low Quay · Food Court | low-quay-loaded-taco |
+| hq-night-optics | High Quay · Exchange | hq-amber-lens, street-tint |
+| hq-shift-supply | High Quay · Exchange | sprint-tonic, wirewake, hardcase |
+| npc-patch | Old Town · Alley south of NULL | wirewake, hardcase, street-tint, sprint-tonic, overclock, redline, infinite-circuit, ghost-focus, zero-noise, oracle, chromaflux, velvet-static, afterglow, liquid-midnight, heaven-exe, ghost-frequency, night-pulse, velvet-rush, heatwave, after-hours, endless-night, regen-x, phoenix, lazarus |
+
+### Shared props, services and model families (19)
+
+| Family | Review each ID |
+| --- | --- |
+| Arcade | metashift, hotel-headshots, blackout-protocol, corporate-zombies, underground-overdrive |
+| Mission photography | admin, iris, tea-associate-1, tea-associate-2, bishop-hale, blackrock-associate, cade-moreno, blackrock-entrance, dax, dj-vanta, milked-fish, halden-reyes, jonah-pike, juno-vex, kei-navarro, lumi-ashby, mags-oduya, nyx-district, rin-takeda, sable-quon, tavi-rourke |
+| Equipment | capacitor, cooling, pulse, shield, engine, ablative-laminate, warp-inducer, warflying-module, warflying-scrambler, cipher-pulse, cipher-thrusters, cipher-laminate, cipher-inducer |
+| Ship classes | starter, ship2 |
+| Gear | wraith, aegis, ghost, sentinel |
+| Freight | 0, 1, 2, 3, 4, 5, 6, 7, 8 |
+| Apartment interactions | computer, panel, safe, vending, screen, closet, lights |
+| Apartment items | ward-kit, hacking-device |
+| Interior modules | office-floor, office-private, server-room, elevator, elevator-lobby, hall-office, hall-commercial, shop-back, bar-back, clinic, pawn-back, noodle-kitchen, repair-shop, implant-shop, laundry-back, tea-room, card-room, tattoo, radio-booth, scooter-bay, shrine-room, fight-pit, outskirts-range, gang-vestibule, stairwell, tunnel-short, tunnel-mid, tunnel, tunnel-junction, tea-under, tunnel-lantern, tunnel-lantern-junction, mahjong, flophouse, food-stall, tunnel-chamber, storage, maint-corridor, apt-rundown, hall-rundown, apt-normal, hall-normal, apt-luxury, hall-luxury, apt-container-rundown, hall-container-rundown, apt-container-regular, hall-container-regular |
+| Guard roles | security, merc, enforcer, robot |
+| Mission destinations | vesper, meridian, kepler, rusthaven, foundry, sol-belt, earth, mars, vigil, holdfast, nexus, low-quay, order-homeworld, vesper-relay, servo-orbital, vantor-relay, cinder-landing, erebus-arrival, sol-arrival, communion-arrival, natural-order-arrival, stale-arrival |
+| Additional place keys | meridian, vesper, kepler, rusthaven, foundry, sol-belt, mars, vigil, holdfast, nexus, order-homeworld |
+| Mission models | communion-tech, communion-worker, cyborg-01, district-resident, district-smuggler, fixer-01, hacker-01, meridian-bartender, ncz-neon, npc-admin, npc-bishop, npc-buckle, npc-busker, npc-casual-f, npc-casual-m, npc-cherry-byte, npc-club-f, npc-club-m, npc-cook-f, npc-cook-old, npc-courier, npc-cyber-bouncer, npc-cyber-courier, npc-cyber-exec, npc-cyber-pvc, npc-cyber-respirator, npc-cyber-samurai, npc-dash, npc-dax, npc-dr-suture, npc-elder-f, npc-enforcer, npc-executive, npc-fish, npc-fixer, npc-hacker, npc-iona-vale, npc-iris, npc-jonah, npc-kai, npc-kei, npc-lib-0f8c22aa, npc-lib-eb1d6cc8, npc-lookout, npc-luna, npc-mags, npc-mara-argent, npc-medic, npc-merc, npc-milked-auburn, npc-milked-eva, npc-monk-elder, npc-monk-grey, npc-monk-tech, npc-nomi, npc-nyx, npc-nyx-violet, npc-office-f, npc-office-m, npc-oren-slate, npc-outskirts-f, npc-outskirts-m, npc-patch, npc-rin, npc-riva-lux, npc-robot-guard, npc-sable, npc-sable-volt, npc-se7en, npc-security, npc-serein, npc-splice, npc-sterling, npc-student, npc-switchback, npc-syn-7, npc-tacta, npc-tavi, npc-vanta-rose, npc-vendor, npc-venn, npc-veteran, npc-zane, order-farmhand, order-grower, order-militia, outlaw-01, regular-01, runner-02, studio-warrior, vesper-mechanic, vesper-pilot, vesper-trader, vr-companion-ava, vr-companion-bf, vr-companion-bm, vr-companion-f, vr-companion-fc1, vr-companion-m, vr-companion-pg, vr-companion-una, vr-player-a, vr-player-b |
+| Character looks | player-ivo-kade, player-malik-oran, player-kenji-ro, player-rafael-sola, player-dev-arin, player-alba-serrat, player-tamsin-ko, player-solene-ayo, player-noor-basri, player-freya-linn, district-smuggler, hacker-01, regular-01, vesper-trader, district-resident, ncz-neon, fixer-01, outlaw-01, cyborg-01, vesper-pilot, meridian-bartender, street-casual-f, street-casual-f-classic, street-casual-f-wine, street-office-f, street-office-f-navy, street-office-f-warm, street-merc, street-merc-slate, street-merc-warm, street-casual-m, street-casual-m-classic, street-casual-m-olive, street-office-m, street-office-m-slate, street-office-m-warm, street-hacker, street-hacker-olive, street-hacker-navy, street-cyber-exec, street-cyber-exec-wine, street-cyber-exec-navy, street-cyber-pvc, street-cyber-pvc-wine, street-cyber-pvc-navy, street-cyber-courier, street-cyber-courier-navy, street-cyber-courier-wine, street-cyber-samurai, street-cyber-samurai-dusk, street-cyber-samurai-navy, street-cyber-respirator, street-cyber-respirator-olive, street-cyber-respirator-navy, street-cyber-bouncer, street-cyber-bouncer-olive, street-cyber-bouncer-dusk |
+| Stock · stimulants | sprint-tonic, wirewake, hardcase, grid-fuel, volt-rush, overclock, redline, infinite-circuit, clear-signal, synapse, ghost-focus, zero-noise, oracle |
+| Stock · substances | street-tint, hq-amber-lens |
+| Stock · food | street-supper, hq-sesame-buns, hq-pepper-skewers, low-quay-footlong, low-quay-loaded-taco |
+| Stock · beverages | neon-fizz, dream-soda, chromaflux, velvet-static, afterglow, liquid-midnight, heaven-exe, ghost-frequency, second-wind, heartbeat, night-pulse, velvet-rush, heatwave, after-hours, endless-night |
+| Stock · medical | repair-shot, biopatch, regen-x, phoenix, lazarus |

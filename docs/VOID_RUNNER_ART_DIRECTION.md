@@ -24,6 +24,26 @@ Existing assets with these traits are **candidates for future upgrade**. Do not 
 - **Environmental storytelling:** evidence people live and work here; maintenance, repair and neglect; graffiti, posters, signage, clutter, discarded objects; machinery and infrastructure; different levels of wealth, cleanliness and technology across the world.
 - **Dark is not black.** Players must still navigate, identify characters, read interfaces and recognise important objects.
 
+### Permanent lighting and material standard (12 December 2026)
+
+Applies to every future Void Runner location, reusable asset, procedural generator and Blender export.
+
+- Start with a dark, neutral environment. Keep the route, people, doors and interactable objects legible. Preserve shadow between fixtures. Check exposure, ambient light, the environment probe and post-processing before adding fill.
+- Walls, mortar, pavement, concrete, paint, pipes, panels, ducts and structural metal have zero emission. Never feed base colour to an emission socket. Limit emission to physical luminous parts such as bulbs, neon tubes, displays and lit window panes. Verify masks at distance and through mip levels, texture compression and LOD changes.
+- Author reusable sRGB albedo under neutral light. Keep coloured spill, reflections, highlights and cast shadows out of the map. Store normal, roughness, metalness and occlusion as linear data. Distinguish bare metal from paint, corrosion and dirt. Preserve chips, scratches, seams and scale-appropriate wear. Wet patches can catch a grazing reflection while dry concrete stays rough.
+- Anchor coloured light to visible sources such as storefronts, vending machines, streetlights, windows, signs, security lamps and industrial fittings. Respect surface normals, distance falloff, shielding and occlusion. Avoid uniform colour washes, additive wall decals and saturated ambient tints. Reserve bloom for bright emitters. Place steam at vents or drains, use subtle haze for depth and restrict volumetric effects to motivated shafts within the frame budget.
+- Review actual Babylon.js output at player height and in close-up. Save matched camera views before and after. Switch off nearby coloured lighting at fixed exposure and verify that masonry and structural parts return to dark, neutral shadow. Check navigation, reflections, LOD transitions, draw calls, frame times and slow frames on the same hardware. Retain the geometry, controls and established performance gains.
+
+### Permanent graffiti and street art standard (12 December 2026)
+
+Applies to all future Void Runner locations, including Blender exports, procedural streets and interiors.
+
+- Start with the people who pass a wall, its local history and the exact sight line from the player's route. Check the story, signs, ads and existing slogans. Preserve appropriate wording in a new hand. Anonymous signatures can recur across cities. Owner approval is required for new canonical groups and story claims.
+- Draw original paths, stencils, illustrations, abstract marks and tags. Vary letter construction, pressure, spacing, stroke endings and baseline by hand. Rotating type or installing a graffiti font cannot substitute for painting. Give each artist a recurring gesture, palette and tool. Let other hands cross out, answer or paint over older work.
+- Treat paint as non-emitting pigment. Keep colour free of lighting, preserve the underlying normal and roughness, and break coverage around cracks, brick faces, mortar, chips and repairs. Use overspray near strokes, selective gravity drips, dry brush gaps, stencil bridges, abrasion, residue and fading according to the tool, age and surface.
+- Place marks on the actual receiving surface. Leave space for vents, door travel, supports, signage and access panels. An older layer may run behind a later fitting when the remaining composition reads deliberately. Keep some walls bare. Check for seams, hard rectangles, atlas bleed, reversed writing, floating planes, z-fighting and abrupt cutoffs from both directions and at distance.
+- Retain editable paths and deterministic generation sources. Prefer shared transparent atlases and material blending. Budget compressed transfer, decoded texture memory, samples and draw calls. Compare matching player-height and close-up Babylon.js views under different local lights and with light contributions disabled. Recheck controls, visibility and frame times on the target hardware.
+
 ### PC-only policy (the 3D game)
 The 3D game no longer targets mobile. Optimise for modern desktop and laptop PCs (and the supported VR-style desktop presentation) with proper quality tiers. Prioritise: higher-quality geometry, more detailed environments, better lighting and shadows, realistic materials and textures, more complex architecture, better environmental effects, better character animation and presentation, and consistent frame pacing.
 **PC-only does not mean unlimited.** Keep sensible polygon budgets, instancing, LODs, texture optimisation, efficient materials and streaming boundaries (the existing 90 m load / 140 m unload hysteresis, quality tiers `low`/`medium`/`high`/`ultra`, the 8-lights-per-material and 12-lights-per-scene limits). Never trade gameplay responsiveness for unnecessary complexity.
