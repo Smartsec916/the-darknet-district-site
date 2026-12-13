@@ -18,6 +18,66 @@
    ['obey',1280,832,768,192,.80,-1,97.76,2.53,3.46]
  ]};
 
+ // Low frequency light from the existing street fittings. Build one small
+ // linear irradiance texture per loaded quarter. The albedo stays reusable.
+ function streetIrradiance(sources){
+   const width=256,height=320,x0=-32,z0=-272,rgba=new Uint8Array(width*height*4);
+   for(const [x,z,radius,r,g,b,power] of sources){
+     const cx=x-x0-.5,cz=z-z0-.5;
+     for(let j=Math.max(0,Math.ceil(cz-radius));j<=Math.min(height-1,cz+radius);j++){
+       for(let i=Math.max(0,Math.ceil(cx-radius));i<=Math.min(width-1,cx+radius);i++){
+         const d=((i-cx)**2+(j-cz)**2)/(radius*radius);
+         if(d>=1)continue;
+         const k=power*(1-d)**2/(1+2.4*d),p=(j*width+i)*4;
+         rgba[p]=Math.min(255,rgba[p]+Math.round((.42+.58*r)*k));
+         rgba[p+1]=Math.min(255,rgba[p+1]+Math.round((.42+.58*g)*k));
+         rgba[p+2]=Math.min(255,rgba[p+2]+Math.round((.42+.58*b)*k));
+         rgba[p+3]=255;
+       }
+     }
+   }
+   return {rgba,width,height,x0,z0};
+ }
+ function illuminateStreet(B,scene,receivers,sources,low){
+   const {rgba,width,height,x0,z0}=streetIrradiance(sources);
+   const t=B.RawTexture.CreateRGBATexture(rgba,width,height,scene,false,false,B.Texture.BILINEAR_SAMPLINGMODE);
+   t.name='ncz-local-irradiance';
+   t.wrapU=t.wrapV=B.Texture.CLAMP_ADDRESSMODE;
+   // Separate shader variants for surfaces with different reflectance.
+   // Low skips the final sharpen attenuation, so the same lamps need less gain.
+   const kinds={'ncz-crosswalk':1,'ncz-paving':2,'ncz-alley-brick':3,'back-floor':4};
+   const gains=low?[2.2,.42,1.45,1.1,.86]:[7.2,1.62,4.2,4.2,2.65];
+   class StreetLightMap extends B.MaterialPluginBase{
+     constructor(material){
+       super(material,'StreetLightMap',171,{NCZ_SPILL:0});
+       this.kind=kinds[material.name]||0;
+       this._enable(true);
+     }
+     getClassName(){return 'StreetLightMap'}
+     prepareDefines(d){d.NCZ_SPILL=(low?1:2)+2*this.kind}
+     getSamplers(names){names.push('streetIrradiance')}
+     getActiveTextures(all){all.push(t)}
+     hasTexture(texture){return texture===t}
+     bindForSubMesh(ubo){ubo.setTexture('streetIrradiance',t)}
+     getCustomCode(type){
+       if(type!=='fragment')return null;
+       return {
+         CUSTOM_FRAGMENT_DEFINITIONS:'uniform sampler2D streetIrradiance;',
+         CUSTOM_FRAGMENT_BEFORE_FINALCOLORCOMPOSITION:`
+ if(vPositionW.y<6.){
+   vec2 st=(vPositionW.xz-vec2(${x0}.,${z0}.))/vec2(${width}.,${height}.);
+   vec3 lux=texture2D(streetIrradiance,st).rgb;
+   float response=.83+.17*clamp(normalW.y,0.,1.);
+   response*=1.-smoothstep(2.2,6.,vPositionW.y);
+   ${this.kind===3?'response*=smoothstep(-55.4,-54.7,vPositionW.z);':''}
+   finalDiffuse+=surfaceAlbedo.rgb*lux*response*${gains[this.kind??0].toFixed(2)};
+ }`
+       };
+     }
+   }
+   for(const m of receivers)if(m)new StreetLightMap(m);
+   return t;
+ }
  const sideArt={width:2048,height:1920,tiles:'war,ram,air,eula,credit,memory,rat,hush,key,crow,pills,rentEye,unplug,ghost,halo,moth,barcode,tape,turbine,glitch'.split(',').map((id,i)=>[id,(i%4)*512,Math.floor(i/4)*384,512,384,[.12,.12,.11,.19,.09,.08,.26,.31,.39,.45,.28,.1,.21,.51,.55,.23,.31,.45,.38,.27][i]])};
 // wall anchor, direction facing into the lane, height and width in metres
  const paintedLanes={
@@ -543,6 +603,9 @@ ${lampFunctions}`,
     // Random-number state at the seams, so every sequence is exactly what the single build produced: [before the interior, after it], per quality tier.
     const SEAMS=low?[1343496957,2113650095]:[1240778262,1969206323];
     // ---- The street (everything outdoors); its names the later sections need are returned in sc ----
+    // No runtime point lights or extra passes. Fittings register irradiance
+    // once during assembly, before the area material warmup.
+    const spill=area==='street'&&wantStreet&&paintedLanes[QK]&&B.MaterialPluginBase&&!scene.getEngine().isWebGPU?{sources:[],receivers:[]}:null;
     const murals=wantStreet&&B.MaterialPluginBase&&!scene.getEngine().isWebGPU?(paintedLanes[QK]||[]).map(laneSite):[];
     // Separate compiled programs for each district and light layout.
     for(const m of murals)m.program=2+Object.keys(paintedLanes).indexOf(QK)*2+Number(low);
@@ -558,12 +621,42 @@ ${lampFunctions}`,
     const paving=mat('paving','#5a6680',{rough:.75,metal:.05});paving.albedoTexture=acg('sidewalk-color');paving.bumpTexture=acg('sidewalk-normal');
     // Sidewalk slabs: the paving repeats every 2 m on top and runs round the kerb.
     // Shopfront panels: dark grey with the worn-asphalt grain, so they read as weathered render rather than flat colour.
-    const shopfront=mat('shopfront','#5c6067',{rough:.85,metal:.1});shopfront.albedoTexture=acg('road-color');shopfront.bumpTexture=acg('road-normal');shopfront.emissiveTexture=acg('road-color');shopfront.emissiveColor=new B.Color3(.2,.2,.22); // a faint self-light so the grain reads on the dim street
+    const shopfront=mat('shopfront','#5c6067',{rough:.85,metal:.1});shopfront.albedoTexture=acg('road-color');shopfront.bumpTexture=acg('road-normal');
+    if(spill)spill.receivers.push(asphalt,paving,shopfront);
+    else if(!paintedLanes[QK]){
+      shopfront.emissiveTexture=shopfront.albedoTexture;
+      shopfront.emissiveColor=new B.Color3(.2,.2,.22);
+    }
     const slab=([w,h,d],p)=>{const top=new B.Vector4(0,0,w/2,d/2),kerb=new B.Vector4(0,0,Math.max(w,d)/2,.1);return add(B.MeshBuilder.CreateBox('sidewalk',{width:w,height:h,depth:d,faceUV:[kerb,kerb,kerb,kerb,top,top],wrap:true},scene),paving,p);};
     // Night facades: the face by day, darkened, with its own lit windows. tile = metres one copy covers (wide, high).
     const windowMats=[['office',[28,34]],['apartment',[40,52]],['glass',[30,36]]].map(([n,tile])=>{const m=new B.StandardMaterial('ncz-facade-'+n,scene);m.diffuseTexture=acg('facade-'+n+'-color');m.emissiveTexture=acg('facade-'+n+'-glow');m.diffuseColor=new B.Color3(.3,.3,.36);m.specularColor=new B.Color3(.08,.08,.1);m.metadata={tile};owned.push(m);return m;});
     function tower(x,z,w,d,h,k){const m=windowMats[k%3],[tw,th]=m.metadata.tile,side=a=>new B.Vector4(0,0,a/tw,h/th),cap=new B.Vector4(0,0,.01,.01);const b=add(B.MeshBuilder.CreateBox('tower',{width:w,height:h,depth:d,faceUV:[side(w),side(w),side(d),side(d),cap,cap],wrap:true},scene),m,[x,h/2,z]);const roofY=h+.5;box('tower-crown',[w*.6,1.2,d*.6],[x,roofY,z],frame);if(rand()<.7){cyl('tower-mast',.15,6+rand()*8,[x,roofY+4,z],pipe);add(B.MeshBuilder.CreateSphere('tower-beacon',{diameter:.7,segments:6},scene),red,[x,roofY+9,z]);}if(rand()<.6)box('tower-neon-strip',[.25,h*.7,.25],[x+(w/2+.13)*(x<0?1:-1),h*.45,z-d/2+.6],[cyan,magenta,violet][k%3]);return b;}
     const gravel=mat('gravel','#ffffff',{rough:.95,metal:0});gravel.albedoTexture=acg('road-cracked-color');gravel.albedoColor=new B.Color3(.55,.42,.3);   // The Outskirts: packed gravel, no paved road
+    if(spill){
+      // Existing illuminated signal heads along the curb. The low preset
+      // omits these heads, so the street retains just the frontage light.
+      if(!low)for(const crossing of root.VoidCrosswalks?.list(QK)||[]){
+        for(const {p:[x,z],face} of crossing.posts){
+          const X=crossing.axis==='x';
+          spill.sources.push([x+(X?face:0),z+(X?0:face),7.2,.64,.87,1,128]);
+        }
+      }
+      if(QK==='oldtown'||QK==='avenue'){
+        const [x,z]=QK==='oldtown'?[109.78,-52]:[17.65,-2.55];
+        box('lane-return-arm',[.9,.1,.14],[x-.32,3.84,z],frame);
+        box('lane-return-hood',[.36,.13,.76],[x,3.74,z],frame);
+        box('lane-return-lens',[.31,.05,.69],[x,3.65,z],white);
+        spill.sources.push([x+1,z,6,.55,.81,1,202]);
+      }
+      if(QK==='far-south'){
+        // Milked wayfinding sign, entrance lamps, window, rear cage and service light.
+        const [dx,dz]=MK.OFFSET;
+        for(const [x,z,r,red,g,b] of [
+          [69.9,-73.2,7,1,.32,.55],[81.75,-72.5,6,1,.73,.55],
+          [88.6,-72,5,1,.55,.25],[94.75,-91.3,4,.24,1,.6],[83,-91.2,6,1,.72,.35]
+        ])spill.sources.push([dx+x,dz+z,r,red,g,b,155]);
+      }
+    }
     for(const [name,r] of Object.entries(S))if(name!=='alley'&&!/^back-/.test(name)){const parts=name==='outskirtsEast'&&CT?root.VoidBackAlleys.minus(r,[CT.rangeStair.opening]):[r];for(const part of parts)ground('ncz-'+name,part,/^outskirts/.test(name)?gravel:asphalt,0,4);}
     // Street edges, outward normal pointing into the buildings, with gaps where another street joins.
     const edges=[
@@ -862,6 +955,7 @@ ${lampFunctions}`,
     brick.albedoColor=new B.Color3(.43,.41,.4);brick.metallic=0;brick.roughness=.86;
     brick.environmentIntensity=.6;brick.directIntensity=.69;brick.maxSimultaneousLights=4;
     owned.push(brick);
+    if(spill&&QK==='oldtown')spill.receivers.push(brick);
     const painted=(!QK||QK==='oldtown')&&B.MaterialPluginBase&&!scene.getEngine().isWebGPU;
     if(painted){
      const path='assets/textures/ncz/paint.webp';
@@ -2395,7 +2489,14 @@ ${lampFunctions}`,
      const washMats={};function washMat(c,k){const key=c+k;if(washMats[key])return washMats[key];const t=texture('wash-'+c,128,128,(g,W,H)=>{g.fillStyle='#000';g.fillRect(0,0,W,H);const r=g.createRadialGradient(W/2,H/2,1,W/2,H/2,W/2);r.addColorStop(0,c);r.addColorStop(.35,c+'88');r.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=r;g.fillRect(0,0,W,H);});
       const m=new B.StandardMaterial('ncz-wash',scene);m.diffuseColor=B.Color3.Black();m.specularColor=B.Color3.Black();m.emissiveTexture=t;m.disableLighting=true;m.alphaMode=B.Engine.ALPHA_ADD;m.alpha=k;m.disableDepthWrite=true;owned.push(m);washMats[key]=m;return m;}
      const wallWash=(c,f,s,y,w,h,k)=>{const q=onFace(f,s,y,.09),fp=BA?BA.facePart(q[0],q[2],w/2):{x:q[0],z:q[2],half:w/2};if(!fp)return null;const p=add(B.MeshBuilder.CreatePlane('wall-wash',{width:fp.half*2,height:h},scene),washMat(c,k),[fp.x,y,fp.z]);p.rotation.y=faceRot(f.nx,f.nz);return p;};   // only the part on wall: none spills into an alley mouth's air (20 Nov 2026)
-     const floorWash=(c,x,z,w,d,y,k)=>(litSpots.push([x,z]),add(B.MeshBuilder.CreateGround('floor-wash',{width:w,height:d},scene),washMat(c,k),[x,y,z]));
+     const floorWash=(c,x,z,w,d,y,k)=>{
+       litSpots.push([x,z]);
+       if(spill && (y>=.1||k>.4)){
+         const rgb=B.Color3.FromHexString(c);
+         spill.sources.push([x,z,Math.max(5.3,w*1.5,d*1.5),rgb.r,rgb.g,rgb.b,Math.min(172,k*410)]);
+       }
+       return add(B.MeshBuilder.CreateGround('floor-wash',{width:w,height:d},scene),washMat(c,k),[x,y,z]);
+     };
      // Shop-sign spill: each storefront neon lights its patch of wall and the sidewalk under it.
      // (20 Nov 2026) each wall screen's picture lights a little patch of the pavement under it
      for(const m of wallScreens){const g=[m.at[0]+(-m.e.n[0])*1.1,m.at[2]+(-m.e.n[1])*1.1];floorWash('#7fa8c8',g[0],g[1],m.e.n[0]?2.4:3,m.e.n[0]?3:2.4,.2,.16);}
@@ -2497,11 +2598,19 @@ ${lampFunctions}`,
     const gates=QK&&root.VoidGates?root.VoidGates.build({B,scene,parent,quality,quarter:QK,instance:modelInstance}):null;
     if(QK&&QK!=='oldtown')districtRoot.setEnabled(false);
     // A little more coloured light where the street is dark (ncz-street-glow.js, 18 Nov 2026): emissive fixtures and ground pools, no real lights.
-    const streetGlow=area==='street'&&wantStreet&&root.VoidStreetGlow?root.VoidStreetGlow.start({B,scene,parent,quality,quarter:QK,lit:litSpots}):null;
+    const streetGlow=area==='street'&&wantStreet&&root.VoidStreetGlow?root.VoidStreetGlow.start({B,scene,parent,quality,quarter:QK,lit:litSpots,spill}):null;
     // Crosswalks (crosswalks.js, the owner 20 Nov 2026): one merged mesh of worn zebra paint and stop lines per quarter, plus signal posts and their icons at junctions and gates.
     const crosswalks=QK&&wantStreet&&root.VoidCrosswalks?root.VoidCrosswalks.build({B,scene,parent,quality,quarter:QK,road:mats.asphalt}):null;
     // The back alleys, bays, yards and fire escapes behind the housing (ncz-backalleys.js, the owner 20 Nov 2026): one merged mesh per material for the quarter.
-    const backAlleys=QK&&wantStreet&&BA&&BA.build?BA.build({B,scene,parent,quality,quarter:QK,base,murals}):null;
+    const backAlleys=QK&&wantStreet&&BA&&BA.build?BA.build({B,scene,parent,quality,quarter:QK,base,murals,spill}):null;
+    if(spill&&crosswalks){
+      const lines=scene.meshes.find(m=>m.parent===parent&&m.name==='ncz-crosswalks')?.material;
+      if(lines){
+        lines.emissiveTexture=null;lines.emissiveColor=B.Color3.Black();
+        spill.receivers.push(lines);
+      }
+    }
+    if(spill?.sources.length)textures.push(illuminateStreet(B,scene,spill.receivers,spill.sources,low));
     function atmosphere(time,dt){const cam=scene.activeCamera?.globalPosition,inClub=!!cam&&!!clubCtl&&clubCtl.inside(cam),inside=inClub||!!cam&&(zone({x:cam.x,z:cam.z}).area==='district'||MK.inside(cam));applyLook(inside&&!inClub);const sky=inClub?clubSky:inside?indoor:outdoor,key=inClub?'club':inside?'district':'street';
      if(ambient){ambient.intensity+=(sky.intensity-ambient.intensity)*Math.min(1,dt*3);if(key!==wasInside){if(sky.diffuse)ambient.diffuse=sky.diffuse;if(sky.ground&&ambient.groundColor)ambient.groundColor=sky.ground;wasInside=key;}}
      // Haze: thicker and violet inside the club, the street's teal fog everywhere else.
@@ -2574,5 +2683,5 @@ ${lampFunctions}`,
       return key.startsWith('ncz:')&&(containerYard||!key.startsWith('ncz:outskirts-'));
     }));
   }
-  const api={padShipRequest,configuredKiosks,withKiosks,layout,layoutByArea,build,models,modelsFor,toWorld,zone,streets,footprints,milked:MK,door:DOOR,districts,taxiZones,cityBox,arcade:ARCADE,quarters:QT};if(typeof module!=='undefined')module.exports={...api,alleyPaint,paintedLanes,sideArt};else root.VoidNeoChinatown=api;
+  const api={padShipRequest,configuredKiosks,withKiosks,layout,layoutByArea,build,models,modelsFor,toWorld,zone,streets,footprints,milked:MK,door:DOOR,districts,taxiZones,cityBox,arcade:ARCADE,quarters:QT};if(typeof module!=='undefined')module.exports={...api,alleyPaint,paintedLanes,sideArt,streetIrradiance};else root.VoidNeoChinatown=api;
 })(globalThis);

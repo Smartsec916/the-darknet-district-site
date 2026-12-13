@@ -106,3 +106,9 @@ For the ground lighting audit install pngjs under work/fidelity with npm install
 ## Ground lighting from the arcade to the street
 
 Set PODS=1 AISLE=1 CABINETS=1 PASSAGE=1 MASONRY=1 SIDE_ART=1 and run node tests/fitting-bay-browser.cjs. Repeat on QUALITY=low with BLOCK_CABINET=1 BLOCK_PASSAGE=1 BLOCK_PAINT=1 BLOCK_SIDES=1. Inspect the controls, reader recess, first crossed-eye view, koi, taxi and western opening in both directions. Compare normal and fallback sessions separately. Keep the fixture positions in districtLamps aligned with their housings when editing the environment. Retain separate comparisons by preset because Low omits the final sharpening stage.
+
+## Side-alley floors and street spill
+
+Run node --test tests/back-alleys.test.cjs tests/ncz-street-glow.test.cjs tests/crosswalks.test.cjs. Use the same browser checks as for the ground lighting above. The connector camera must see the actual textured floor from above. Look along both axes, down the north side lane, across toward NULL, out to the Avenue taxi and down the street toward Milked. A ray hit alone cannot detect a culled face. Check the image and computed face normals.
+
+The small irradiance map uses a metre per texel. Its origin and extent cover Old Town, Avenue and Far South. The source rows are world X, world Z, radius, RGB weights and power. Retain the texture separately from reusable surface colors. Rebuild it from the new positions when moving street fittings or entrances. Preserve the cuts at the open stairwells. Use the active preset's reference image for visibility.

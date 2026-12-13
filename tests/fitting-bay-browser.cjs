@@ -482,6 +482,27 @@ const server=http.createServer((req,res)=>{
    if(process.env.SIDE_ART==='1'){
     const missing=process.env.BLOCK_SIDES==='1';
     if(!missing)await page.waitForFunction(()=>VoidBabylon.scene.textures.some(t=>t.name.endsWith('lanes.webp')&&t.isReady()),null,{timeout:20000});
+
+    await at('north-connector',15.2,8.1,Math.PI,.035);
+    const pavement=await page.evaluate(()=>{
+      const s=VoidBabylon.scene;
+      const maps=s.textures.filter(t=>t.name==='ncz-local-irradiance');
+      const materials=['back-floor','ncz-crosswalk','ncz-asphalt','ncz-shopfront','ncz-paving'];
+      const lit=materials.every(name=>{
+        const m=s.getMaterialByName(name);
+        return m&&!m.emissiveTexture&&m.emissiveColor.asArray().every(c=>c===0)&&
+          m.pluginManager?.getPlugin('StreetLightMap')?.hasTexture(maps[0]);
+      });
+      const floor=s.meshes.find(m=>m.name==='back-floor-oldtown');
+      const ray=s.activeCamera.getForwardRay(5);
+      ray.direction.set(0,-1,0);
+      const hit=s.pickWithRay(ray,m=>m===floor);
+      return [maps.length,maps[0]?.getSize().width,maps[0]?.getSize().height,
+        lit,!!hit?.hit,floor?.material.isReady(floor)];
+    });
+    console.log('pavement',JSON.stringify(pavement));
+    assert.deepEqual(pavement,[1,256,320,true,true,true]);
+    await at('crossing-null',56.9,16.6,-Math.PI/2,.035);
     await at('north-mural',32.55,6.53,0,.047);
     const side=await page.evaluate(()=>{
      const s=VoidBabylon.scene,ray=s.activeCamera.getForwardRay(5);
