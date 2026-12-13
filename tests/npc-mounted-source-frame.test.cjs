@@ -82,7 +82,7 @@ test('refused owned cancellation never falls back to raw controller release',()=
 });
 
 
-function stagedDestinationFixture(sourceText,{registry=true}={}){
+function stagedDestinationFixture(sourceText,{registry=true,evidence=true}={}){
  const a=sourceText.indexOf('  let stagingGateDestination=false,'),b=sourceText.indexOf('  const self={tick,claimGateDeparture',a);
  assert.ok(a>=0&&b>a);
  const ownedDriver={},self={},session={},user={uid:'pilot'},engine={},B={},A={},looks={},destinationRegistry=registry?{}:null;
@@ -93,10 +93,11 @@ function stagedDestinationFixture(sourceText,{registry=true}={}){
  const api={createReservedDestinationController(o){controllerCalls++;controllerOptions=o;controllerHook();return controller;},
   createReservedDestinationTransfer(o){transferCalls++;transferOptions=o;transferHook();return transfer;}};
  const root={VoidNpcDestination:api},scene={getEngine:()=>engine};
- const dependencies={ownedDriver,sourceLedger,destinationRegistry,root,gateSourcePolicy:()=>active?ownedDriver:null,scene,NPL:()=>looks,
+ const rendererSceneEvidence=evidence?Object.freeze({register:()=>true,confirm:()=>true}):null;
+ const dependencies={ownedDriver,sourceLedger,destinationRegistry,rendererSceneEvidence,root,gateSourcePolicy:()=>active?ownedDriver:null,scene,NPL:()=>looks,
   sessionNow:()=>actualSession,userNow:()=>actualUser,mountedSession:session,mountedUser:user,mountedAccount:'pilot',B,A,quality:'medium',self};
  const stage=new Function(...Object.keys(dependencies),sourceText.slice(a,b)+'return stageGateDestinationTransfer;')(...Object.values(dependencies));
- return {stage,ownedDriver,self,sourceLedger,destinationRegistry,controller,transfer,engine,B,A,looks,owner,root,user,
+ return {stage,ownedDriver,self,sourceLedger,destinationRegistry,rendererSceneEvidence,controller,transfer,engine,B,A,looks,owner,root,user,
   controllerOptions:()=>controllerOptions,transferOptions:()=>transferOptions,counts:()=>[controllerCalls,transferCalls,stops],
   controllerHook:f=>controllerHook=f,transferHook:f=>transferHook=f,active:v=>active=v,session:v=>actualSession=v,userNow:v=>actualUser=v};
 }
@@ -106,7 +107,7 @@ test('mounted destination staging binds the actual source actor, driver, registr
  const c=f.controllerOptions(),t=f.transferOptions();
  assert.equal(c.sourceDriver,f.ownedDriver);assert.equal(c.ledger,f.sourceLedger);
  assert.equal(c.Q,Q);assert.equal(c.buildGate,buildGate);assert.equal(c.engine,f.engine);assert.equal(c.B,f.B);
- assert.equal(c.assets,f.A);assert.equal(c.looks,f.looks);
+ assert.equal(c.assets,f.A);assert.equal(c.looks,f.looks);assert.equal(c.rendererSceneEvidence,f.rendererSceneEvidence);
  assert.equal(t.sourceDriver,f.ownedDriver);assert.equal(t.controller,f.controller);assert.equal(t.registry,f.destinationRegistry);assert.equal(t.sourceActors,f.self);
  assert.equal(c.ownerScopeCurrent(f.owner),true);assert.equal(c.ownerScopeCurrent({...f.owner}),false);
  assert.deepEqual(f.counts(),[1,1,0]);assert.equal(f.stage({}),null);assert.deepEqual(f.counts(),[1,1,0]);
@@ -115,6 +116,15 @@ test('destination staging does not accept absent renderer registry or stale moun
  const a=stagedDestinationFixture(source,{registry:false});assert.equal(a.stage({}),null);assert.deepEqual(a.counts(),[0,0,0]);
  const b=stagedDestinationFixture(source);b.active(false);assert.equal(b.stage({}),null);assert.deepEqual(b.counts(),[0,0,0]);
  const c=stagedDestinationFixture(source);c.root.VoidNpcDestination=null;assert.equal(c.stage({}),null);assert.deepEqual(c.counts(),[0,0,0]);
+});
+test('destination staging requires mounted evidence and rejects caller substitution',()=>{
+ const foreign={register:()=>true,confirm:()=>true};
+ const missing=stagedDestinationFixture(source,{evidence:false});
+ assert.equal(missing.stage({rendererSceneEvidence:foreign}),null);assert.deepEqual(missing.counts(),[0,0,0]);
+ const mounted=stagedDestinationFixture(source);
+ assert.equal(mounted.stage({rendererSceneEvidence:foreign}),mounted.transfer);
+ assert.equal(mounted.controllerOptions().rendererSceneEvidence,mounted.rendererSceneEvidence);
+ assert.notEqual(mounted.controllerOptions().rendererSceneEvidence,foreign);
 });
 test('destination staging rejects reentrancy and scope changes during factory callbacks',()=>{
  const a=stagedDestinationFixture(source);a.controllerHook(()=>assert.equal(a.stage({}),null));
