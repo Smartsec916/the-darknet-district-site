@@ -4,14 +4,15 @@ Owner direction approved 12 Dec 2026. Follow [permanent art direction](../VOID_R
 
 ## Resume point
 
-**Next task is M001, the sleeping room aisle.** Inspect the flat service ladder, terrace stairs, wardrobe casing, hall sightline and terminal. Test actual wardrobe entry and the climb and return prompts before continuing to Admin. Keep the existing interaction coordinates, controls, music, voices and player data intact.
+**Resume at the M001 aisle exit.** Check the pod terminal, the wall panels and floor at the terrace stair head and wardrobe, overhead clearance, directional lighting and sightlines through the opening. Walk the M001 route to Admin, taking the first V1 message. Review adjacent services and optional activities before leaving. Keep the music player and all interaction positions intact.
 
 | Journey checkpoint | Review, dependencies and work outstanding | Status |
 | --- | --- | --- |
 | First creator and pod wardrobe | Preview setting only. Black jacket and face were lost against a luminous grid. Physical scanner, local lights and scoped grade now frame the unchanged actor. See release ledger. | Deployed |
 | M001 wake and ten pod interiors | Bed, linen, panels and fixtures checked. See release ledger. | Deployed |
-| M001 hatch, glass and ID display | Ten positions and interior lighting tested. See ledger. | Testing |
-| M001 room | Stairs, ladder, aisle, terminal, wardrobe casing, vending and hall access. | Audited |
+| M001 hatch, glass and ID display | Ten positions and interior lighting tested. See ledger. | Deployed |
+| M001 room fittings | district-wardrobe, district-stairs, district-stairs-down and the service ladder | Testing |
+| M001 aisle and exit | Check terminal, stair head, wall and floor lighting, vending access and transition to hall | Audited |
 | M001 meeting hall, shop, services | Walk to Admin, receive message, introduction, Iris, bar, residents, arcade, counters, terrace, stair and seat contacts. Inspect each shop item in hand. | Not reviewed |
 | District VR rooms and companions | Review headset entry, session transitions, interactions, companion identity, expressions, gaze, gestures and contacts. Respect availability and reserved slots. | Not reviewed |
 | District exit to M002 | Check vestibule, scanners, access devices, first view out and return. Bring across approved street modules, LOD, instancing, night materials, puddles and organic paint only after matching current doors, traffic, schedules and navigation. | Not reviewed |
@@ -71,7 +72,9 @@ Draws and triangles unchanged from the preceding table. Save to wake increased b
 
 ### M001 hatch surrounds and number plates · baseline 002f163b (#817)
 
-Testing on codex/district-hatch-review. The fascia buried the old numbers, and the heavy faceted ring dominated the wake view. Retained the Blender shell and the exact interaction planes. The rolled gasket uses a dark, non-emitting PBR finish. The inset strips reuse the amber and pink lamps. One 512 × 512 canvas and a single static batch serve ten backlit IDs, with a deeper mount against the curved shell. Low uses 48 profile steps instead of 80 and skips the fasteners. No added model or texture requests. Source in void-runner/neochinatown.js adds 3,102 uncompressed bytes.
+[PR #818](https://github.com/Smartsec916/the-darknet-district-site/pull/818) merged as da720bfe1fff83bcf40fc5c51effd9719600169d. Verified **Alpha 1.613** on Pages run 2401. All three JS hashes and the creator GLB matched. Live guest with server writes and login blocked, local save, Reading and Rest, vending, lower and upper exit and walking passed. Eight non-emitting materials checked. All ten IDs share one noninteractive batch. Public views in work/first/live3-*.png. Bank 240 draws, Pod 01 wake 982 and settled Pod 10 wake 970.
+
+The fascia buried the old numbers, and the heavy faceted ring dominated the wake view. Retained the Blender shell and the exact interaction planes. The rolled gasket uses a dark, non-emitting PBR finish. The inset strips reuse the amber and pink lamps. One 512 × 512 canvas and a single static batch serve ten backlit IDs, with a deeper mount against the curved shell. Low uses 48 profile steps instead of 80 and skips the fasteners. No added model or texture requests. Source in void-runner/neochinatown.js adds 3,102 uncompressed bytes.
 
 Matched cameras under work/first/doors.html in the producing checkout. doorsA and doorsB, Full and Low, are before and after. Checked both angles on the mounts, shared atlas, dark materials, first wake, clickable exit, V and Q, light presets, walking, re-entry and E exit at all ten positions, outfit change, cancellation, missing preview model and save/reload. Local test identity and API. No real account, handheld or headset test. No changes to the music player or dialogue.
 
@@ -122,6 +125,54 @@ GPU Chrome, RTX 4050 Laptop. 600 consecutive frames per row. Low uses 853 × 480
 | 480p | Revised | 165.0 / 133.9 | 6.06 / 8.0 | 372 |
 
 Continue profiling load-time stalls separately. Check savings from culling the hallway behind walls before increasing the room's draw budget.
+
+### M001 wardrobe, ladder and terrace stairs · baseline da720bfe (#818)
+
+Testing on codex/district-aisle. Previous fixtures were an almost black slab, a floating flight with horizontal glowing rails and a flat wardrobe diagram. Blender source in tools/fidelity/aisle.py. Three separately culled meshes, one shared PBR atlas, 8,272 triangles, a 566,344-byte Meshopt GLB with a decoded round trip check. Retain the wall display and redraw its graphic. Local light receivers are the fittings only. Low omits the three local lights. Support geometry is visual only. The stair prompt and return replace traversal as before. The ladder is decorative.
+
+Review district-wardrobe, district-stairs and district-stairs-down in work/first/aisle.html. See also work/fidelity/aisle.png. Verified the existing E prompts, cancel, return coordinates, ten berths, outfit persistence and reload on simulated identity. Blocked GLB test reached the same prompts and returned with fallback meshes. Node suite 2,593 pass and three skips. No voice or music changes. No test on physical Ally or headset.
+
+**Default Chrome measurements.** RTX 4050 Laptop. 600 frames at each camera, inverse mean slowest 1% and whole GPU memory snapshots. 720p and 1080p Medium and 853 × 480 Low. Local fallback vending, missing sealed crowd and NULL tracks. oldRoom, oldRoomFull, beforeRoomLow compared with newRoom variants. Wall clock includes pauses. Gaps count intervals above 100 ms. Compare the separate diagnostic below before drawing conclusions.
+
+| Mode | Camera | FPS / 1% low | Mean / median ms | Gaps | Draws / triangles | MiB |
+| --- | --- | --- | --- | --- | --- | --- |
+| 720p | wardrobe | 67.3 / 54.5 → 34.1 / 1.9 | 14.9 / 14.8 → 29.4 / 15.4 | 0 → 17 | 1712 / 801968 → 1718 / 806404 | 1140 → 1150 |
+| 720p | steps | 165.0 / 148.9 → 84.6 / 2.3 | 6.1 / 6.1 → 11.8 / 7.6 | 0 → 5 | 54 / 233656 → 56 / 243048 | 1422 → 1404 |
+| 720p | ladder | 165.0 / 138.9 → 66.1 / 1.9 | 6.1 / 6.1 → 15.1 / 7.6 | 0 → 9 | 100 / 348340 → 104 / 362908 | 1167 → 1150 |
+| 720p | wake | 111.6 / 69.9 → 50.4 / 1.9 | 9.0 / 8.8 → 19.9 / 8.9 | 0 → 13 | 982 / 498622 → 982 / 500958 | 951 → 959 |
+| 1080p | wardrobe | 35.7 / 2.0 → 31.1 / 1.9 | 28.0 / 14.2 → 32.2 / 14.1 | 17 → 22 | 1712 / 801968 → 1712 / 804304 | 1385 → 1398 |
+| 1080p | steps | 59.4 / 1.9 → 84.2 / 2.3 | 16.8 / 7.6 → 11.9 / 7.7 | 11 → 5 | 54 / 233656 → 56 / 243048 | 1384 → 1653 |
+| 1080p | ladder | 62.6 / 1.9 → 59.5 / 1.9 | 16.0 / 7.7 → 16.8 / 7.6 | 10 → 11 | 100 / 348340 → 104 / 362908 | 1386 → 1400 |
+| 1080p | wake | 50.9 / 1.9 → 58.0 / 2.0 | 19.6 / 8.7 → 17.2 / 8.8 | 13 → 10 | 982 / 498622 → 982 / 500958 | 1150 → 1163 |
+| Low | wardrobe | 93.6 / 3.9 → 51.7 / 1.9 | 10.7 / 8.0 → 19.3 / 8.5 | 3 → 13 | 727 / 327180 → 727 / 328348 | 968 → 982 |
+| Low | steps | 69.8 / 2.0 → 84.3 / 2.3 | 14.3 / 7.7 → 11.9 / 7.6 | 8 → 5 | 21 / 111464 → 22 / 116160 | 1162 → 1176 |
+| Low | ladder | 59.6 / 2.0 → 62.8 / 1.9 | 16.8 / 7.7 → 15.9 / 7.6 | 11 → 10 | 44 / 149526 → 46 / 156810 | 970 → 981 |
+| Low | wake | 70.2 / 2.0 → 69.9 / 2.0 | 14.3 / 7.7 → 14.3 / 7.6 | 8 → 8 | 379 / 219794 → 379 / 220962 | 822 → 823 |
+
+| Mode | Navigation to creator ms | Save to wake ms | Worst transition gap ms | Bytes at wake |
+| --- | --- | --- | --- | --- |
+| 720p | 5441 → 7734 | 258 → 712 | 146 → 523 | 37219951 → 37788808 |
+| 1080p | 6851 → 8425 | 563 → 505 | 525 → 516 | 37219945 → 37788808 |
+| Low | 7116 → 7703 | 353 → 793 | 510 → 521 | 36884925 → 37453792 |
+
+**Frame pacing investigation.** Pauses of about 500 ms appeared in both versions, including a repeat without background throttling. GPU power and thermal limit flags appeared intermittently. Their involvement is uncertain. A blank 1080p WebGL clear in the same headless Chrome produced 14 gaps over 100 ms in 780 frames. Timer gaps stayed under 28 ms. Without rendering, requestAnimationFrame showed no such gaps. Switching ANGLE to OpenGL still showed pauses. A Direct3D 11 diagnostic disabling DirectComposition in the test process eliminated the half-second pauses in the matched game sample. This does not prove a general driver diagnosis or a fix for players. No production flags or machine settings changed.
+
+**Diagnostic pair.** composeA and composeB, same GPU, 300 frames per camera with --disable-direct-composition and background throttling disabled. No changes to the game loop or graphics quality. Local input and GPU timing only. The wardrobe view includes local vending fallback.
+
+| Mode | Camera | FPS / 1% low | Mean / median ms | Gaps |
+| --- | --- | --- | --- | --- |
+| 720p | wardrobe | 64.7 / 37.8 → 71.0 / 62.8 | 15.5 / 15.0 → 14.1 / 14.0 | 0 → 0 |
+| 720p | steps | 165.1 / 127.1 → 165.0 / 129.3 | 6.1 / 6.1 → 6.1 / 6.1 | 0 → 0 |
+| 720p | ladder | 165.0 / 124.5 → 165.0 / 127.7 | 6.1 / 6.2 → 6.1 / 6.1 | 0 → 0 |
+| 720p | wake | 113.9 / 98.4 → 120.5 / 106.0 | 8.8 / 8.7 → 8.3 / 8.3 | 0 → 0 |
+| 1080p | wardrobe | 69.2 / 54.0 → 70.2 / 56.7 | 14.4 / 14.3 → 14.2 / 14.1 | 0 → 0 |
+| 1080p | steps | 165.1 / 132.2 → 165.0 / 125.5 | 6.1 / 6.1 → 6.1 / 6.1 | 0 → 0 |
+| 1080p | ladder | 165.1 / 123.0 → 165.1 / 126.1 | 6.1 / 6.0 → 6.1 / 6.1 | 0 → 0 |
+| 1080p | wake | 117.1 / 97.1 → 120.0 / 101.7 | 8.5 / 8.5 → 8.3 / 8.3 | 0 → 0 |
+| Low | wardrobe | 134.2 / 94.3 → 133.8 / 94.6 | 7.5 / 7.4 → 7.5 / 7.4 | 0 → 0 |
+| Low | steps | 164.9 / 127.1 → 165.0 / 126.6 | 6.1 / 6.1 → 6.1 / 6.1 | 0 → 0 |
+| Low | ladder | 165.1 / 120.0 → 165.0 / 130.4 | 6.1 / 6.1 → 6.1 / 6.1 | 0 → 0 |
+| Low | wake | 165.0 / 119.0 → 165.2 / 123.5 | 6.1 / 6.0 → 6.1 / 6.0 | 0 → 0 |
 
 ## Per-stop procedure
 
@@ -398,6 +449,47 @@ Regenerate with `node tools/fidelity/index.cjs`. Add decisions, exceptions and i
 | You | You | check speaker role | M3 |
 | associate-street | associate-street | check speaker role | M7 |
 | facility-door | facility-door | check speaker role | M9 |
+
+### District and Old Town static interactions (36)
+
+| Area | ID | Prompt | Action | Vendor | World XYZ |
+| --- | --- | --- | --- | --- | --- |
+| district | admin | SPEAK WITH ADMIN | admin |  | 118.9, 1.7, -88.1 |
+| district | district-iris | SPEAK WITH IRIS | district-iris |  | 114.4, 1.7, -88.1 |
+| district | admin-ordnance | ADMIN’S COUNTER · SHIP ORDNANCE | admin-ordnance |  | 116.7, 1.7, -88.1 |
+| district | district-shop | BROWSE THE SHOP | district-shop |  | 112.1, 1.7, -92.4 |
+| district | kiosk-entrance | SHOP · ENTRANCE KIOSK | catalog-vendor | kiosk-entrance | 122.7, 1.2, -86.48 |
+| district | kiosk-far-1 | SHOP · SUPPLY KIOSK | catalog-vendor | kiosk-far-1 | 114.5, 1.2, -86.48 |
+| district | kiosk-far-2 | SHOP · EQUIPMENT KIOSK | catalog-vendor | kiosk-far-2 | 111.5, 1.2, -86.48 |
+| district | vend-drinks | SHOP · DRINKS | catalog-vendor | vend-drinks | 132.6, 1.35, -89.5 |
+| district | vend-dispensary | SHOP · DISPENSARY | catalog-vendor | vend-dispensary | 132.6, 1.35, -91.4 |
+| district | vend-neurohackers | SHOP · NEUROHACKERS | catalog-vendor | vend-neurohackers | 132.6, 1.35, -93.3 |
+| district | district-shop-here | SHOP HERE | district-shop-here |  | 120.7, 1.7, -92.4 |
+| district | district-bar | TALK TO THE BARTENDER | district-bar |  | 116.9, 1.7, -79.1 |
+| district | district-vr | ACCESS VR EXPERIENCES | district-vr |  | 133.1, 1.7, -77.9 |
+| district | district-vending | VENDING MACHINES | district-vending |  | 131.9, 1.7, -91.4 |
+| district | district-pod | ENTER SLEEPING POD 01 | district-pod |  | 132.1, 1.7, -116.2 |
+| district | district-pod-02 | ENTER SLEEPING POD 02 | district-pod |  | 129.5, 1.7, -116.2 |
+| district | district-pod-03 | ENTER SLEEPING POD 03 | district-pod |  | 126.9, 1.7, -116.2 |
+| district | district-pod-04 | ENTER SLEEPING POD 04 | district-pod |  | 124.3, 1.7, -116.2 |
+| district | district-pod-05 | ENTER SLEEPING POD 05 | district-pod |  | 121.7, 1.7, -116.2 |
+| district | district-pod-06 | CLIMB INTO SLEEPING POD 06 | district-pod |  | 132.1, 1.7, -114.8 |
+| district | district-pod-07 | CLIMB INTO SLEEPING POD 07 | district-pod |  | 129.5, 1.7, -114.8 |
+| district | district-pod-08 | CLIMB INTO SLEEPING POD 08 | district-pod |  | 126.9, 1.7, -114.8 |
+| district | district-pod-09 | CLIMB INTO SLEEPING POD 09 | district-pod |  | 124.3, 1.7, -114.8 |
+| district | district-pod-10 | CLIMB INTO SLEEPING POD 10 | district-pod |  | 121.7, 1.7, -114.8 |
+| district | district-arcade-blackout | PLAY BLACKOUT PROTOCOL | district-arcade |  | 135.8, 1.7, -103.9 |
+| district | district-arcade-zombies | PLAY CORPORATE ZOMBIES | district-arcade |  | 135.8, 1.7, -105.6 |
+| district | district-arcade-hotel | PLAY HOTEL HEADSHOTS | district-arcade |  | 135.8, 1.7, -102.2 |
+| district | district-arcade-metashift | PLAY METASHIFT | district-arcade |  | 135.8, 1.7, -100.5 |
+| district | district-arcade-overdrive | PLAY UNDERGROUND//OVERDRIVE | district-arcade |  | 135.8, 1.7, -107.3 |
+| district | district-wardrobe | WARDROBE | district-wardrobe |  | 135.9, 1.7, -114 |
+| district | district-meeting | MEETING ROOM / PRIVATE | district-meeting |  | 124.5, 1.7, -104.4 |
+| district | district-stairs | CLIMB TO THE SMOKING AREA | district-stairs |  | 112.3, 1.7, -116.3 |
+| terrace | district-stairs-down | GO BACK DOWNSTAIRS | district-stairs-down |  | 96.9, 1.7, -109.9 |
+| street | board | BOARD YOUR SHIP | board |  | 27, 1.7, -98 |
+| street | terminal | LANDING TERMINAL | terminal |  | 34.5, 1.7, -103 |
+| street | milked-intercom | VISITOR CHECK-IN | milked-intercom |  | 80.2, 1.7, -175.5 |
 
 ### Vendors (19)
 

@@ -7,7 +7,8 @@ const align=n=>Math.ceil(n/4)*4;
 (async()=>{
  const {MeshoptEncoder:enc}=await import('../../work/fidelity/node_modules/meshoptimizer/index.js');
  await Promise.all([enc.ready,ready]);
- const source=fs.readFileSync(out+'kit.glb'),{json,bin}=parseGlb(source);
+ const aisle=process.argv.includes('--aisle'),name=aisle?'aisle':'fitting-bay';
+ const source=fs.readFileSync(out+(aisle?'aisle-source.glb':'kit.glb')),{json,bin}=parseGlb(source);
  const ktx=process.argv.includes('--ktx2'),replacements=new Map();
  if(ktx){
    const {encodeToKTX2}=await import('../../work/fidelity/node_modules/ktx2-encoder/dist/node/index.js');
@@ -58,6 +59,6 @@ const align=n=>Math.ceil(n/4)*4;
     const get=(doc,view)=>doc.bin.subarray(view.byteOffset||0,(view.byteOffset||0)+view.byteLength);
     assert.ok(get(check,check.json.bufferViews[i]).equals(replacements.get(i)||get(ref,v)),'view '+i);
  }
- fs.writeFileSync(out+(ktx?'fitting-bay-ktx.glb':'fitting-bay.glb'),packed);
+ fs.writeFileSync(out+name+(ktx?'-ktx.glb':'.glb'),packed);
  console.log(source.length,'->',packed.length,'bytes, roundtrip verified');
 })().catch(e=>{console.error(e);process.exitCode=1});

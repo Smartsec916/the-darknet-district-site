@@ -49,6 +49,10 @@ for(const p of data('vr-companions').list())add(p.id,p.name,'VR catalogue');
 for(const k of ['residents','highQuayHomes','districtPair'])for(const [id,p] of Object.entries(admin.apartments[k]))add(id,p.name,k);
 for(const m of missions)for(const id of cast(m))if(id&&!castIndex.has(id))add(id,id,'check speaker role');
 table('Character, resident, companion and speaker keys',['ID','Name','Source or place','Explicit mission links'],[...castIndex].map(([id,p])=>[id,p.name,list(p.areas),links(id,cast)]));
+const areas=data('neochinatown').layoutByArea();
+const stops=['district','terrace','street'].flatMap(area=>areas[area].interactions.map(i=>
+ [area,i.id,i.label,i.action,i.vendor||'',i.position.map(x=>+x.toFixed(2)).join(', ')]));
+table('District and Old Town static interactions',['Area','ID','Prompt','Action','Vendor','World XYZ'],stops);
 table('Vendors',['Vendor','Place','Stock'],stock.vendors.map(v=>[v.id,v.location,list(v.entries.map(e=>e.item))]));
 const groups={
  'Arcade':Object.keys(data('district-arcade').GAMES),

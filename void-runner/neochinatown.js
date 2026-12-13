@@ -929,11 +929,46 @@
      draw();
      return {tick(dt){clock+=dt;redraw-=dt;if(redraw<=0){redraw=.2;draw();}},screen};})();
     // The wardrobe mirror: a wall panel on the south wall of the sleeping-pod room, east of the music screen (character-creator.js owns the screen it opens). Free and unlimited.
-    {const X=-9,Y=1.5,Z=70.82,W=256,H=384,t=texture('pod-wardrobe',W,H,(g)=>{g.fillStyle='#04070a';g.fillRect(0,0,W,H);g.strokeStyle='#38e8ff';g.lineWidth=3;g.strokeRect(10,10,W-20,H-20);g.fillStyle='#38e8ff';g.font='bold 26px monospace';g.fillText('WARDROBE',40,64);
-      g.fillStyle='#ff3fb4';g.font='bold 15px monospace';g.fillText('CHANGE YOUR LOOK',42,92);g.fillStyle='#8fb3bd';g.font='14px monospace';g.fillText('FREE · UNLIMITED',46,118);g.fillText('[E] OPEN',92,H-40);
-      g.strokeStyle='rgba(56,232,255,.5)';g.beginPath();g.ellipse(W/2,230,34,70,0,0,Math.PI*2);g.stroke();g.beginPath();g.arc(W/2,150,20,0,Math.PI*2);g.stroke();}),
-      frame=mat('wardrobe-shell','#121419',{rough:.32,metal:.85});
-     box('pod-wardrobe-frame',[1.62,2.32,.1],[X,Y,Z-.07],frame,false);plane('pod-wardrobe-panel',1.4,2.1,[X,Y,Z],texMat('pod-wardrobe-panel',t,{glow:true}),Math.PI);}
+    // Three fittings share one atlas. Keep the original fallback geometry if the model is unavailable.
+    const aisleParts=new Map();
+    const fitting=(piece,p)=>{
+     const n=modelInstance?.('district:aisle',target,piece);
+     if(!n)return false;
+     // districtRoot owns the instance. The GLB container owns its shared material.
+     n.position.set(...p);
+     const parts=n.getChildMeshes().filter(m=>m.getTotalVertices());
+     for(const m of parts){m.isPickable=false;m.receiveShadows=false;}
+     aisleParts.set(piece,parts);
+     return true;
+    };
+    {const X=-9,Y=1.5,Z=70.82,W=512,H=768,t=texture('pod-wardrobe',W,H,g=>{
+      g.fillStyle='#091219';g.fillRect(0,0,W,H);
+      g.fillStyle='#162833';g.fillRect(26,172,460,384);
+      g.strokeStyle='#24414c';g.lineWidth=1;g.beginPath();
+      for(let i=0;i<13;i++){g.moveTo(40+36*i,180);g.lineTo(40+36*i,550);}
+      for(let i=0;i<11;i++){g.moveTo(40,186+36*i);g.lineTo(472,186+36*i);}
+      g.stroke();
+      g.textAlign='center';g.fillStyle='#eef6eb';g.font='700 66px monospace';g.fillText('WARDROBE',256,87);
+      g.font='bold 26px monospace';g.fillStyle='#79d8db';g.fillText('CHANGE YOUR LOOK',256,135);
+      for(const s of [-1,1]){
+       g.save();g.translate(256,366);g.scale(s,1);
+       g.strokeStyle='#a9cccf';g.lineWidth=4;g.fillStyle='#29404b';
+       const seam=(points,fill=false)=>{g.beginPath();for(const [x,y] of points)g.lineTo(x,y);if(fill)g.fill();g.stroke()};
+       seam([[0,-140],[41,-146],[51,-115],[109,-90],[156,88],[116,105],[83,-3],[79,127],[0,135]],true);
+       seam([[41,-146],[0,-54],[1,132]]);
+       seam([[51,-115],[64,-72],[0,-54]]);
+       seam([[87,-98],[69,-61],[83,-3]]);
+       seam([[18,61],[62,35],[62,90],[18,99],[18,61]]);
+       g.strokeStyle='#e3a055';g.lineWidth=8;seam([[94,-46],[118,-52]]);seam([[5,118],[76,111]]);
+       g.strokeStyle='#80e7ed';g.lineWidth=3;
+       for(let j=-6;j<=6;j++){g.beginPath();g.moveTo(193,j*24);g.lineTo(j%3?205:215,j*24);g.stroke();}
+       g.restore();
+      }
+      g.fillStyle='#b5c6c9';g.font='bold 28px monospace';g.fillText('FREE · UNLIMITED',256,615);
+      g.fillStyle='#b7eeec';g.fillRect(52,652,408,78);g.fillStyle='#101920';g.font='bold 38px monospace';g.fillText('[E] OPEN',256,704);
+     });
+     if(!fitting('wardrobe-case',[X,0,Z]))box('pod-wardrobe-frame',[1.62,2.32,.1],[X,Y,Z-.07],mat('wardrobe-shell','#121419',{rough:.32,metal:.85}),false);
+     plane('pod-wardrobe-panel',1.4,2.1,[X,Y,Z],texMat('pod-wardrobe-panel',t,{glow:true}),Math.PI);}
     // Every capsule owns its emissive surfaces. The shared room no longer carries a music player.
     const podPlayers={};
     // st: null (idle) or {playing,title,position,volume,source}. 384x192, green-on-black like the reference.
@@ -1408,7 +1443,7 @@
      }
      idFace.setVerticesData('uv',uv);
      add(idFace,berthNumbers,[-13.873,y+.562,z+.995]);idFace.rotation.y=-Math.PI/2;}
-    box('pod-ladder',[.1,3.2,.6],[-14,1.6,69],pipe);
+    if(!fitting('service-ladder',[6.8,0,75.3]))box('pod-ladder',[.1,3.2,.6],[-14,1.6,69],pipe);
     for(let z=56.8;z<69;z+=2.4)box('pods-ceiling-panel',[1,.04,1],[-11.2,4.03,z],glowMat('pod-panel','#7fe6ff',.9));
     // Set the whole piece down against the back wall, turned a quarter turn so the hatches face the hallway: old (x, z) -> (z - 62.2, 61.3 - x).
     for(const m of framed){const x=m.position.x,z=m.position.z;m.position.x=z-62.2;m.position.z=61.3-x;m.rotation.y+=Math.PI/2;}framed=null;
@@ -1452,7 +1487,9 @@
     for(const [x,z] of [[2.55,44.2],[-2.55,53.5]])instance('bin',[x,0,z],x>0?-Math.PI/2:Math.PI/2);
     // Stairs at the hallway end rise into the ceiling.
     // The stairs to the smoking terrace: at the east end of the Sleeping Pods room since 2026-11-12 (they used to stand at the end of the hallway), climbing toward the east wall.
-    for(let i=0;i<8;i++)box('stair-step',[.5,.2,2.4],[13.2+i*.45,.1+i*.45,74.4],pipe);for(const dz of [-1.25,1.25])box('stair-rail',[4.2,.08,.08],[14.9,2.6,74.4+dz],amber);
+    if(!fitting('terrace-flight',[13,0,74.4])){
+     for(let i=0;i<8;i++)box('stair-step',[.5,.2,2.4],[13.2+i*.45,.1+i*.45,74.4],pipe);for(const dz of [-1.25,1.25])box('stair-rail',[4.2,.08,.08],[14.9,2.6,74.4+dz],amber);
+    }
 
     // ---- The retro arcade (west room) ---------------------------------------------------------------------------------------------------------------
     // A 1980s arcade kept alive inside the District: patterned carpet, tube lights, posters, and rows of cabinets with CRT screens running their attract loops.
@@ -1539,6 +1576,16 @@
     if(!low){
      podLamp=new B.PointLight('ncz-berth',v(-5.2,1.38,76.7),scene);
      podLamp.renderPriority=1;podLamp.range=1.6;podLamp.parent=target;lights.push(podLamp);
+    }
+    // Match the overhead grilles. Limit the spill to their receivers so a
+    // service light cannot displace a local light on a player or adjacent wall.
+    if(aisleParts.has('terrace-flight'))serviceLamp(12.9,74.4,-1,3.99,true);
+    if(!low)for(const [name,x,z,power] of [['terrace-flight',12.9,74.4,28],['service-ladder',5.2,73.3,12],['wardrobe-case',-10.4,73.3,12]]){
+     const receivers=aisleParts.get(name);
+     if(!receivers?.length)continue;
+     const lamp=new B.PointLight('ncz-service-'+name,v(x,3.76,z),scene);
+     lamp.includedOnlyMeshes=receivers;lamp.diffuse=B.Color3.FromHexString('#c9deff');
+     lamp.range=4.8;lamp.intensity=power;lamp.renderPriority=1;lamp.parent=target;lights.push(lamp);
     }
     // No fog of its own indoors: a denser, darker fog was tried (Nov 2026) and the owner found it everywhere and the VR area too dark, so the interior keeps the scene's light haze.
     // ---- Arcade, VR play area and bar after the owner's references (Nov 2026). The rooms, cabinets, booths, counters, people and every interaction stay; this adds each room's own light and dressing.
@@ -1761,7 +1808,7 @@
   const entryModels={'entry:district_vestibule_wall_6m':{src:'assets/models/district-interior/district_vestibule_wall_6m.glb',scale:1},'entry:district_vestibule_ceiling_6m':{src:'assets/models/district-interior/district_vestibule_ceiling_6m.glb',scale:1},'entry:district_vestibule_floor_6m':{src:'assets/models/district-interior/district_vestibule_floor_6m.glb',scale:1},'entry:district_door_portal_6m':{src:'assets/models/district-interior/district_door_portal_6m.glb',scale:1},'entry:district_scanner_arch_5m':{src:'assets/models/district-interior/district_scanner_arch_5m.glb',scale:1},'entry:district_scanner_kiosk_1m':{src:'assets/models/district-interior/district_scanner_kiosk_1m.glb',scale:1}};
   // The hallway's pieces (phase B of the interior rebuild): interior only.
   const hallModels={'district:hall_wall_2m_a':{src:'assets/models/district-interior/district_hall_wall_2m_a.glb',scale:1},'district:hall_wall_2m_b':{src:'assets/models/district-interior/district_hall_wall_2m_b.glb',scale:1},'district:hall_wall_2m_c':{src:'assets/models/district-interior/district_hall_wall_2m_c.glb',scale:1},'district:hall_wall_2m_d':{src:'assets/models/district-interior/district_hall_wall_2m_d.glb',scale:1},'district:hall_wall_1m':{src:'assets/models/district-interior/district_hall_wall_1m.glb',scale:1},'district:hall_pilaster_05m':{src:'assets/models/district-interior/district_hall_pilaster_05m.glb',scale:1},'district:hall_ceiling_4m':{src:'assets/models/district-interior/district_hall_ceiling_4m.glb',scale:1}};
-  const podModels={'district:pod_facade_3m':{src:'assets/models/district-interior/district_pod_facade_3m.glb',scale:1}};
+  const podModels={'district:aisle':{src:'assets/models/district/aisle.glb',scale:1},'district:pod_facade_3m':{src:'assets/models/district-interior/district_pod_facade_3m.glb',scale:1}};
   const shopModels={'district:scanner_kiosk_1m':{src:'assets/models/district-interior/district_scanner_kiosk_1m.glb',scale:1},'district:shop_counter_8m':{src:'assets/models/district-interior/district_shop_counter_8m.glb',scale:1},'district:shop_bookshelf_3m':{src:'assets/models/district-interior/district_shop_bookshelf_3m.glb',scale:1},'district:shop_gearwall_3m':{src:'assets/models/district-interior/district_shop_gearwall_3m.glb',scale:1},'district:tube_light_2m':{src:'assets/models/district-interior/district_tube_light_2m.glb',scale:1}};
   const arcadeModels={'district:arcade_cabinet_1m':{src:'assets/models/district-interior/district_arcade_cabinet_1m.glb',scale:1},'district:arcade_stool_1m':{src:'assets/models/district-interior/district_arcade_stool_1m.glb',scale:1},'district:arcade_change_1m':{src:'assets/models/district-interior/district_arcade_change_1m.glb',scale:1}};
   const vrModels={'district:vr_rack_1m':{src:'assets/models/district-interior/district_vr_rack_1m.glb',scale:1}};
