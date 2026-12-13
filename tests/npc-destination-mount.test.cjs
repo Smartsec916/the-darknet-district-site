@@ -1035,17 +1035,19 @@ test('trusted mount preparation cannot bypass resolver via legacy attachment and
 
 // Compose the actual isolated factory and mount against the actual source
 // ownership driver; engine, scanner and assets are deterministic fixtures.
-function reservedControllerFixture({onLoad=async()=>{},onLook=async()=>{},onGateTick=()=>{},onExitRelease=()=>{},blocked=()=>false,allowOwner=()=>true,settleImmediately=false,independentOwner=false,ledger:injectedLedger,session:injectedSession,privateGuardModels=false,privateHumanGuardModels=false,guardProviderFactory,verifyGate=()=>true,onGateBuild=()=>{},rendererSceneEvidence}={}){
+function reservedControllerFixture({onLoad=async()=>{},onLook=async()=>{},onGateTick=()=>{},onExitRelease=()=>{},blocked=()=>false,allowOwner=()=>true,settleImmediately=false,independentOwner=false,ledger:injectedLedger,session:injectedSession,privateGuardModels=false,privateHumanGuardModels=false,guardProviderFactory,verifyGate=()=>true,onGateBuild=()=>{},rendererSceneEvidence,nativeBabylon}={}){
  const {createReservedDestinationController}=require('../void-runner/ncz-npc-destination.js');
  const {createMountedSourceOwnership}=require('../void-runner/ncz-npc-ownership.js');
  const Q={valid:q=>['oldtown','avenue'].includes(q),lane:k=>k==='north:foot-w'?{kind:'foot',gate:'north',mid:[52.8,-23],doors:{hi:{id:'exit',x:53.8,z:-23}}}:null,
   gate:()=>({id:'north',axis:'x',ends:{lo:{quarter:'oldtown'},hi:{quarter:'avenue'}}}),
   endOf:(g,q)=>Object.keys(g.ends).find(k=>g.ends[k].quarter===q),beyond:(g,q)=>g.ends[q==='oldtown'?'hi':'lo'],yawInto:()=>0,
   solids:()=>[{id:'exit',position:[53.8,0,-23],size:[1,2,3],open:false}]};
- const engine={};let built=0,loads=0,active=true,people=null,held=null,last=null,releaseCalls=0;
- class Scene{constructor(e,o){assert.equal(e,engine);assert.equal(o.virtual,true);built++;this.isDisposed=false;last=this;}getEngine(){return engine;}dispose(){this.isDisposed=true;}}
- class TransformNode{constructor(name,scene){this.scene=scene;this.position={set(x,y,z){Object.assign(this,{x,y,z});}};this.rotation={y:0};}getScene(){return this.scene;}isDisposed(){return this.scene.isDisposed;}setEnabled(v){this.enabled=v;}isEnabled(){return this.enabled!==false;}}
- const sourceScene={getEngine:()=>engine,isDisposed:false},source=new TransformNode('source',sourceScene),ledger=injectedLedger||createOwnershipLedger();
+ const engine=nativeBabylon?new nativeBabylon.NullEngine():{};let built=0,loads=0,active=true,people=null,held=null,last=null,releaseCalls=0;
+ class MockScene{constructor(e,o){assert.equal(e,engine);assert.equal(o.virtual,true);built++;this.isDisposed=false;last=this;}getEngine(){return engine;}dispose(){this.isDisposed=true;}}
+ class MockTransformNode{constructor(name,scene){this.scene=scene;this.position={set(x,y,z){Object.assign(this,{x,y,z});}};this.rotation={y:0};}getScene(){return this.scene;}isDisposed(){return this.scene.isDisposed;}setEnabled(v){this.enabled=v;}isEnabled(){return this.enabled!==false;}}
+ const Scene=nativeBabylon?class extends nativeBabylon.Scene{constructor(e,o){super(e,o);assert.equal(e,engine);assert.equal(o.virtual,true);built++;last=this;}}:MockScene;
+ const TransformNode=nativeBabylon?nativeBabylon.TransformNode:MockTransformNode;
+ const sourceScene=nativeBabylon?new nativeBabylon.Scene(engine):{getEngine:()=>engine,isDisposed:false},source=new TransformNode('source',sourceScene),ledger=injectedLedger||createOwnershipLedger();
  const owner=ledger.register({account:'pilot',session:injectedSession||{},actor:'monk',generation:1,leg:0,quarter:'oldtown',identity:source,controller:{}});
  const sourcePeople=new Map([['monk',{node:source}]]);let settlement=null,clearance=settleImmediately,retirements=0;
  const sourceActors={people:sourcePeople,retireSource(id,node,next){
@@ -1074,7 +1076,7 @@ function reservedControllerFixture({onLoad=async()=>{},onLook=async()=>{},onGate
  const track={masterFrame:0,paused:false},group={name:'monk-destination-idle',from:0,to:12,isPlaying:false,isStarted:false,animatables:[track],
   start(){this.isStarted=true;this.isPlaying=true;track.paused=false;},goToFrame(frame){track.masterFrame=frame;},
   pause(){this.isPlaying=false;track.paused=true;},restart(){this.isPlaying=true;track.paused=false;},stop(){this.isPlaying=false;this.isStarted=false;}};
- const assets={keepTrim(){},async loadContainer(def,scene,task,id){loads++;assert.equal(def.src,'elder.glb');assert.equal(id,'crowd:elder');await onLoad();return {scene,dispose(){},instantiateModelsToScene(){return {rootNodes:[{getScene:()=>scene}],animationGroups:[group],skeletons:[],dispose(){}};}};}};
+ const assets={keepTrim(){},async loadContainer(def,scene,task,id){loads++;assert.equal(def.src,'elder.glb');assert.equal(id,'crowd:elder');await onLoad();return {scene,dispose(){},instantiateModelsToScene(){const child=nativeBabylon?new TransformNode('fixture-clone',scene):{getScene:()=>scene};return {rootNodes:[child],animationGroups:[group],skeletons:[],dispose(){if(nativeBabylon)child.dispose();}};}};}};
  const looks={lookFor:(model,actor)=>{assert.equal(model,'elder');assert.equal(actor,'monk');return {};},applyLookReady:async()=>{await onLook();return true;},reset(){},async disposeSceneTemplates(){}};
  if(guardProviderFactory)assets.createSceneModelProvider=guardProviderFactory;
  const controller=createReservedDestinationController({sourceDriver:driver,ledger,ownerScopeCurrent:o=>(independentOwner||active)&&allowOwner(o),Q,B:{Scene,TransformNode},engine,assets,looks,groundY:()=>.18,blocked,confirmGateDisposed:verifyGate,privateGuardModels,privateHumanGuardModels,rendererSceneEvidence,
@@ -1090,7 +1092,7 @@ function reservedControllerFixture({onLoad=async()=>{},onLook=async()=>{},onGate
     actorOwnsLane:(id,node,lane)=>id==='monk'&&lane===candidate.lane&&people.get(id)?.node===node,
     actorPosition(id){const node=people.get(id)?.node;return node?{x:node.position.x,z:node.position.z,quarter:o.quarter,identity:node}:null;}};
   }});
- return {controller,driver,ledger,owner,source,sourceActors,retirements:()=>retirements,clear:()=>{clearance=true;},sourceScene,group,built:()=>built,loads:()=>loads,last:()=>last,people:()=>people,releaseCalls:()=>releaseCalls,invalidate:()=>{active=false;},
+ return {controller,driver,ledger,owner,engine,source,sourceActors,retirements:()=>retirements,clear:()=>{clearance=true;},sourceScene,group,built:()=>built,loads:()=>loads,last:()=>last,people:()=>people,releaseCalls:()=>releaseCalls,invalidate:()=>{active=false;},
   claim:()=>driver.claim(owner,candidate),scan:()=>driver.onActorSourceScanComplete(Object.freeze({actor:'monk',sourceIdentity:source,sourceController:owner.controller,sourceLease:token,lane:candidate.lane,from:candidate.from,to:candidate.to,sourceScope:driver.actorHandoffContext(request),scanStartedAt:1000,completedAt:2500}))};
 }
 test('reserved controller composes exact source driver, ledger, actual factory and mount only after scan',async()=>{
@@ -1901,4 +1903,63 @@ test('reserved renderer evidence requires a complete registration and external v
  for(const evidence of [null,{}, {register:()=>true},{confirm:()=>true}])
   assert.throws(()=>reservedControllerFixture({rendererSceneEvidence:evidence}),/renderer disposal evidence/);
  assert.throws(()=>reservedControllerFixture({rendererSceneEvidence:{register:()=>true,confirm:()=>true},verifyGate:null}),/renderer disposal evidence/);
+});
+
+
+// Use real Babylon scene/node disposal through the reserved controller, rather
+// than injecting a precomputed scene-verification boolean. Gate, asset and
+// animation providers remain fixtures; this does not verify live guard/GPU cleanup.
+for(const mode of ['external-denial','cancel-during-load'])test('native Babylon reserved controller composes renderer audit: '+mode,async()=>{
+ const B=require('../void-runner/vendor/babylon-8.26.0.js');
+ const {createRendererSceneDisposalEvidence}=require('../void-runner/ncz-npc-destination.js');
+ let audit,registered,checks=0,externalChecks=0,allowExternal=false,resume;
+ const wait=new Promise(resolve=>{resume=resolve;});
+ const x=reservedControllerFixture({nativeBabylon:B,
+  onLoad:()=>{assert.ok(registered);assert.equal(registered.resources.scene,x.last());if(mode==='cancel-during-load')return wait;},
+  rendererSceneEvidence:{
+   register(c){
+    assert.equal(registered,undefined);
+    assert.equal(c.scope.sourceScene,x.sourceScene);
+    audit=createRendererSceneDisposalEvidence({engine:x.engine,sourceScene:x.sourceScene});
+    registered=c;
+    return audit.register(c);
+   },
+   confirm(c){checks++;assert.equal(c.scope,registered.scope);assert.equal(c.resources,registered.resources);assert.equal(c.gate,registered.gate);return audit.confirm(c);}
+  },
+  verifyGate(c){externalChecks++;assert.equal(c.resources.scene.isDisposed,true);return allowExternal;}
+ });
+ try{
+  assert.ok(x.claim());assert.equal(x.scan(),true);
+  const scope=x.driver.reservedDestinationScope(),pending=x.controller.prepareReserved();
+  if(mode==='cancel-during-load'){
+   await flushStyle();assert.ok(registered);assert.equal(x.loads(),1);
+   assert.equal(x.controller.cancelPreparation(),true);
+   assert.equal(x.controller.recoverQuarantine(),false);
+   assert.equal(registered.resources.scene.isDisposed,false);
+   assert.equal(audit.confirm(registered),false);
+   assert.equal(x.ledger.reserveDestination(scope),null);
+   resume();assert.equal(await pending,null);
+  }else{
+   const mount=await pending;assert.ok(mount);
+   assert.equal(audit.confirm(registered),false);
+   assert.equal(mount.close(),false);
+  }
+  await flushStyle();
+  assert.equal(registered.resources.scene.isDisposed,true);
+  assert.equal(registered.resources.parent.isDisposed(),true);
+  assert.equal(audit.confirm(registered),true);
+  assert.equal(x.controller.recoverQuarantine(),false);
+  assert.ok(checks>0);assert.ok(externalChecks>0);
+  assert.equal(x.ledger.reserveDestination(scope),null);
+  assert.equal(x.ledger.read('pilot','monk'),x.owner);
+  assert.equal(x.source.isEnabled(),true);
+  const previous=externalChecks;allowExternal=true;
+  assert.equal(x.controller.recoverQuarantine(),true);
+  assert.equal(externalChecks,previous+1);
+  assert.equal(x.controller.recoverQuarantine(),false);
+  const release=x.ledger.reserveDestination(scope);assert.equal(typeof release,'function');assert.equal(release(),true);
+  assert.equal(x.source.isDisposed(),false);
+  assert.equal(x.sourceScene.isDisposed,false);
+  assert.deepEqual(x.engine.scenes,[x.sourceScene]);
+ }finally{resume();x.last()?.dispose();x.sourceScene.dispose();x.engine.dispose();}
 });
