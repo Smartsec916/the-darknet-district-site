@@ -1963,3 +1963,64 @@ for(const mode of ['external-denial','cancel-during-load'])test('native Babylon 
   assert.deepEqual(x.engine.scenes,[x.sourceScene]);
  }finally{resume();x.last()?.dispose();x.sourceScene.dispose();x.engine.dispose();}
 });
+
+
+// The source scene can retain a guard-owned observer even after the isolated
+// destination is destroyed. An independent identity check must keep the
+// reservation quarantined until that exact observer is removed, without
+// clearing an unrelated player-scene observer.
+test('native reserved destination retains quarantine for an external source-scene observer',async()=>{
+ const B=require('../void-runner/vendor/babylon-8.26.0.js');
+ const {createRendererSceneDisposalEvidence}=require('../void-runner/ncz-npc-destination.js');
+ let audit,registered,guardObserver,playerObserver,externalChecks=0;
+ const x=reservedControllerFixture({nativeBabylon:B,
+  rendererSceneEvidence:{
+   register(c){
+    audit=createRendererSceneDisposalEvidence({engine:x.engine,sourceScene:x.sourceScene});
+    registered=c;
+    guardObserver=x.sourceScene.onBeforeRenderObservable.add(()=>{});
+    playerObserver=x.sourceScene.onBeforeRenderObservable.add(()=>{});
+    return audit.register(c);
+   },
+   confirm(c){return audit.confirm(c);}
+  },
+  verifyGate(c){
+   externalChecks++;
+   assert.equal(c.scope,registered.scope);
+   assert.equal(c.resources,registered.resources);
+   assert.equal(c.gate,registered.gate);
+   assert.equal(c.resources.scene.isDisposed,true);
+   const observers=x.sourceScene.onBeforeRenderObservable.observers;
+   return !observers.includes(guardObserver)&&observers.includes(playerObserver);
+  }
+ });
+ try{
+  assert.ok(x.claim());assert.equal(x.scan(),true);
+  const scope=x.driver.reservedDestinationScope(),mount=await x.controller.prepareReserved();
+  assert.ok(mount);assert.ok(guardObserver);assert.ok(playerObserver);
+  assert.equal(mount.close(),false);await flushStyle();
+  assert.equal(audit.confirm(registered),true);
+  assert.equal(x.controller.recoverQuarantine(),false);
+  assert.ok(externalChecks>0);
+  assert.equal(x.ledger.reserveDestination(scope),null);
+  const obs=x.sourceScene.onBeforeRenderObservable;
+  assert.ok(obs.observers.includes(guardObserver));
+  assert.ok(obs.observers.includes(playerObserver));
+  assert.equal(obs.remove(guardObserver),true);
+  // Babylon may defer physical observer removal until the next task.
+  await new Promise(resolve=>setTimeout(resolve,0));
+  assert.equal(obs.observers.includes(guardObserver),false);
+  assert.equal(obs.observers.includes(playerObserver),true);
+  const before=externalChecks;
+  assert.equal(x.controller.recoverQuarantine(),true);
+  assert.equal(externalChecks,before+1);
+  assert.equal(x.controller.recoverQuarantine(),false);
+  const release=x.ledger.reserveDestination(scope);
+  assert.equal(typeof release,'function');assert.equal(release(),true);
+  assert.equal(x.ledger.read('pilot','monk'),x.owner);
+  assert.equal(x.source.isDisposed(),false);
+  assert.equal(x.sourceScene.isDisposed,false);
+  assert.deepEqual(x.engine.scenes,[x.sourceScene]);
+  assert.ok(obs.observers.includes(playerObserver));
+ }finally{x.last()?.dispose();x.sourceScene.dispose();x.engine.dispose();}
+});
