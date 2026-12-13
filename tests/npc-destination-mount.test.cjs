@@ -1797,3 +1797,63 @@ test('native Babylon renderer scene evidence observes exact virtual scene dispos
   assert.deepEqual(engine.scenes,[sourceScene]);
  }finally{resources?.dispose();sourceScene.dispose();engine.dispose();}
 });
+
+
+// Exercise the real mount/factory lifecycle with renderer scene evidence and
+// a separately controlled external-resource verdict. This is deliberately a
+// test-only composition, not a gameplay renderer or proof of guard resources.
+for(const fault of ['none','external-denied','history-failed','missing-registration'])test('native Babylon mount requires scene evidence AND historical and external proof: '+fault,()=>{
+ const B=require('../void-runner/vendor/babylon-8.26.0.js');
+ const {createRendererSceneDisposalEvidence}=require('../void-runner/ncz-npc-destination.js');
+ const engine=new B.NullEngine(),sourceScene=new B.Scene(engine),sourceNode=new B.TransformNode('renderer-mount-source',sourceScene);
+ let resources,exactScope,context,snapshot,ready=false,external=fault!=='external-denied',registered=false;
+ let checks=0,releases=0,gateDisposals=0,gateWasLive=false;
+ try{
+  const audit=createRendererSceneDisposalEvidence({engine,sourceScene});
+  const factory=createIsolatedSceneFactory({B,engine,requireGateCleanup:true,confirmGateDisposed:c=>{
+   checks++;
+   return audit.confirm(c)&&external;
+  }});
+  const Q={valid:q=>['oldtown','avenue'].includes(q),lane:()=>({kind:'foot',gate:'north'}),gate:()=>({id:'north',axis:'x'}),endOf:(g,q)=>q==='oldtown'?'lo':'hi',beyond:()=>({quarter:'avenue'}),solids:()=>[{id:'exit',position:[1,2,3],size:[1,2,3]}]};
+  const request={account:'pilot',session:{},actor:'monk',generation:1,leg:0,link:'north-link',lane:'north:foot-w',from:'oldtown',to:'avenue',sourceScene,sourceIdentity:sourceNode};
+  const gate={quarter:'avenue',tick(){},actorPosition(){return null;},prepareClose:()=>ready?'ready':'pending',cleanupSnapshot:()=>snapshot,dispose(){
+   gateDisposals++;gateWasLive=resources.scene.isDisposed===false;
+   snapshot=completeGateEvidence({hologram:fault!=='history-failed'});
+  }};
+  const mount=createDestinationMount({Q,isCurrent:()=>true,makeScene:s=>{exactScope=s;return resources=factory.makeScene(s);},buildGate:()=>{
+   context=Object.freeze({scope:exactScope,resources,gate,factoryStarted:true});
+   if(fault!=='missing-registration')registered=audit.register(context);
+   return gate;
+  },reserveDestination:()=>()=>{releases++;return true;},confirmDisposed:factory.confirmDisposed,captureGateCleanup:factory.captureGateCleanup});
+  const handle=mount.open(request);assert.ok(handle);
+  assert.equal(registered,fault!=='missing-registration');
+  assert.equal(audit.confirm(context),false);
+  assert.equal(handle.close(),false);
+  assert.equal(mount.recoverQuarantine(),false);
+  assert.equal(mount.open(request),null);
+  assert.deepEqual([gateDisposals,checks,releases],[0,0,0]);
+  assert.equal(resources.scene.isDisposed,false);
+  ready=true;
+  assert.equal(mount.recoverQuarantine(),fault==='none');
+  assert.equal(gateWasLive,true);
+  assert.equal(resources.scene.isDisposed,true);
+  assert.equal(audit.confirm(context),fault!=='missing-registration');
+  assert.deepEqual([gateDisposals,checks,releases],[1,fault==='history-failed'?0:1,fault==='none'?1:0]);
+  if(fault!=='none'){
+   assert.equal(mount.open(request),null);
+   external=true;
+   // Late replacement of historical evidence cannot repair a failed snapshot.
+   if(fault==='history-failed')snapshot=completeGateEvidence();
+   // Registration after disposal cannot retroactively establish scene proof.
+   if(fault==='missing-registration')assert.equal(audit.register(context),false);
+   assert.equal(mount.recoverQuarantine(),fault==='external-denied');
+   assert.deepEqual([gateDisposals,checks,releases],[1,fault==='history-failed'?0:2,fault==='external-denied'?1:0]);
+  }
+  const released=fault==='none'||fault==='external-denied';
+  assert.equal(handle.close(),released);
+  if(released)assert.equal(mount.recoverQuarantine(),false);
+  assert.equal(releases,released?1:0);
+  assert.equal(sourceNode.isDisposed(),false);
+  assert.deepEqual(engine.scenes,[sourceScene]);
+ }finally{resources?.dispose();sourceScene.dispose();engine.dispose();}
+});
