@@ -17,11 +17,70 @@
    ['code',864,832,416,192,.47,1,103.14,1.84,1.88],
    ['obey',1280,832,768,192,.80,-1,97.76,2.53,3.46]
  ]};
+
+ const sideArt={width:2048,height:1920,tiles:'war,ram,air,eula,credit,memory,rat,hush,key,crow,pills,rentEye,unplug,ghost,halo,moth,barcode,tape,turbine,glitch'.split(',').map((id,i)=>[id,(i%4)*512,Math.floor(i/4)*384,512,384,[.12,.12,.11,.19,.09,.08,.26,.31,.39,.45,.28,.1,.21,.51,.55,.23,.31,.45,.38,.27][i]])};
+// wall anchor, direction facing into the lane, height and width in metres
+ const paintedLanes={
+ oldtown:[
+  ['war',94.35,-45,'S',1.52,3.38],
+  ['credit',31.7,-43.5,'S',1.54,3.04],
+  ['memory',90.5,-71.13,'W',1.52,2.96],
+  ['rat',107.07,-40,'S',1.54,2.69],
+  ['key',76.15,-87,'S',1.51,2.64],
+  ['crow',105.5,-111,'W',1.74,2.81],
+  ['pills',89.55,-125.1,'N',1.6,2.42],
+  ['moth',26,-81.6,'N',1.53,2.61],
+  ['barcode',19.6,-121,'N',1.86,2.12],
+  ['tape',86.3,-45,'S',1.52,2.42],
+  ['turbine',31.5,-86,'S',2.19,3.62]
+ ],
+ avenue:[
+  ['ram',17.1,2.44,'E',1.58,3.21],
+  ['eula',10.4,-23.36,'E',1.56,3.05],
+  ['hush',80.2,-25.4,'E',1.58,3.09],
+  ['rentEye',49.9,2.75,'W',1.67,2.52],
+  ['glitch',119.9,-22.5,'W',1.61,2.41]
+ ],
+ 'far-south':[
+  ['air',79.9,-135,'S',1.53,3.23],
+  ['unplug',102.5,-163,'W',1.63,2.45],
+  ['ghost',46,-191,'S',1.49,2.65],
+  ['halo',46.26,-170,'S',1.67,2.36],
+ ]};
+
+ const wallAxis={E:[1,0],W:[-1,0],N:[0,1],S:[0,-1]};
+ function laneSite([id,x,z,dir,y,width]){
+   const [nx,nz]=wallAxis[dir];
+   return {id,x,z,y,width,nx,nz,tile:sideArt.tiles.find(t=>t[0]===id)};
+ }
+ function laneProject(sites,f){
+   return sites.map(({x,z,y,nx,nz,width,tile:[,u,v,w,h]})=>{
+     const scale=w/width;
+     return `
+   delta=vec2(${nx?'vPositionW.z':'vPositionW.x'}-(${f(nx?z:x)}),vPositionW.y-${f(y)});
+   if(abs(${nx?'vPositionW.x':'vPositionW.z'}-(${f(nx?x:z)}))<.42 &&
+      abs(delta.x)<${f(width/2)} && abs(delta.y)<${f(h/scale/2)}){
+     pixel=vec2(${f(u+w/2)},${f(v+h/2)})+delta*vec2(${f(scale*(nx||-nz))},${f(-scale)});
+     facing=abs(normalW.${nx?'x':'z'});
+   }`;
+   }).join('');
+ }
+ // Only the closest eligible wall fixtures contribute. Bake their positions
+ // into this quarter's program, never into the paper or surface texture.
+ function laneLight(sites,f){
+   const used=new Set(sites.map(s=>s.lamp).filter(Boolean));
+   return [...used].map(({x,z,y,color})=>{
+     const flux={sodium:'24.,16.,9.2',teal:'9.6,19.,21.',magenta:'19.,7.5,13.'}[color];
+     return `
+ if(vPositionW.y<8.)finalDiffuse+=alleyLamp(vPositionW,normalW,normalize(vEyePosition.xyz-vPositionW),surfaceAlbedo.rgb,specularEnvironmentR0,10.,vec3(${f(x)},${f(y)},${f(z)}),vec3(${flux}),5.6);`;
+   }).join('');
+ }
  // Paint directly into the wall's PBR albedo. Only the alley-facing skin
  // receives paint, regardless of how Babylon batches the original buildings.
- function paintBrick(B,brick,atlas,blank){
+ function paintBrick(B,brick,atlas,blank,sites=null){
+   const sheet=sites?sideArt:alleyPaint;
    const f=n=>n.toFixed(6);
-   const project=alleyPaint.tiles.map(([,x,y,w,h,,side,cx,cy,metres])=>{
+   const project=sites?laneProject(sites,f):alleyPaint.tiles.map(([,x,y,w,h,,side,cx,cy,metres])=>{
      const scale=w/metres;
      return `
    delta=vPositionW.xy-vec2(${f(cx)},${f(cy)});
@@ -31,8 +90,13 @@
    }`;
    }).join('');
    class StreetPaint extends B.MaterialPluginBase{
-     constructor(){super(brick,'StreetPaint',172,{});this._enable(true)}
+     constructor(){super(brick,'StreetPaint',172,{NCZ_INK:0});this._enable(true)}
      getClassName(){return 'StreetPaint'}
+     // Different wall orientations and lamp layouts require separate shader
+     // cache entries, including the original District alley in the same scene.
+     prepareDefines(defines){
+       defines.NCZ_INK=sites?sites[0].program:1;
+     }
      getSamplers(names){names.push('wallInk')}
      getActiveTextures(textures){textures.push(atlas)}
      hasTexture(texture){return texture===atlas}
@@ -40,7 +104,7 @@
      get pigment(){
        if(!atlas.isReady()||atlas.loadingError)return blank;
        const size=atlas.getSize();
-       return size.width===alleyPaint.width&&size.height===alleyPaint.height?atlas:blank;
+       return size.width===sheet.width&&size.height===sheet.height?atlas:blank;
      }
      bindForSubMesh(ubo){ubo.setTexture('wallInk',this.pigment)}
      getCustomCode(type){
@@ -69,7 +133,7 @@ vec3 alleyLamp(vec3 p,vec3 N,vec3 V,vec3 base,vec3 f0,float gloss,vec3 origin,ve
 `,
          // Direct contribution from the four existing hoods and the adjacent
          // fluorescent tubes. Choose the nearest hood along the run.
-         CUSTOM_FRAGMENT_BEFORE_FINALCOLORCOMPOSITION:`
+         CUSTOM_FRAGMENT_BEFORE_FINALCOLORCOMPOSITION:sites?laneLight(sites,f):`
 vec3 ap=vPositionW;
 if(ap.y<13.6 && abs(ap.z+58.55)<3.16){
  vec3 av=normalize(vEyePosition.xyz-ap);
@@ -91,15 +155,17 @@ if(ap.y<13.6 && abs(ap.z+58.55)<3.16){
  finalDiffuse+=lamps;
 }`,
          CUSTOM_FRAGMENT_BEFORE_LIGHTS:`
- if(vPositionW.y<3.3 && vPositionW.y>.12){
+   ${sites?'surfaceAlbedo=mix(surfaceAlbedo,vec3(.11,.115,.12),.18);':''}
+ if(vPositionW.y<3.7 && vPositionW.y>.12){
    vec2 delta,pixel=vec2(-1.);
+   float facing=abs(normalW.z);
    ${project}
    if(pixel.x>0.){
-     vec4 pigment=texture2D(wallInk,pixel/vec2(${f(alleyPaint.width)},${f(alleyPaint.height)}));
-     // The brick normal map breaks up coverage over damaged faces.
+     vec4 pigment=texture2D(wallInk,pixel/vec2(${f(sheet.width)},${f(sheet.height)}));
+     // The surface normal map breaks up coverage over damaged faces.
      // Preserve the brick's luminance variation even under the densest stroke.
      float grain=dot(surfaceAlbedo,vec3(.299,.587,.114));
-     float keying=smoothstep(.58,.995,abs(normalW.z));
+     float keying=smoothstep(.58,.995,facing);
      float cover=pigment.a*mix(.25,.94,keying);
      vec3 paint=toLinearSpace(pigment.rgb)*(.55+.45*smoothstep(.0,.19,grain));
      surfaceAlbedo=mix(surfaceAlbedo,paint,cover);
@@ -449,6 +515,9 @@ if(ap.y<13.6 && abs(ap.z+58.55)<3.16){
     // Random-number state at the seams, so every sequence is exactly what the single build produced: [before the interior, after it], per quality tier.
     const SEAMS=low?[1343496957,2113650095]:[1240778262,1969206323];
     // ---- The street (everything outdoors); its names the later sections need are returned in sc ----
+    const murals=wantStreet&&B.MaterialPluginBase&&!scene.getEngine().isWebGPU?(paintedLanes[QK]||[]).map(laneSite):[];
+    // Separate compiled programs for each district and light layout.
+    for(const m of murals)m.program=2+Object.keys(paintedLanes).indexOf(QK)*2+Number(low);
     const sc=!wantStreet?{}:(function buildStreet(){
     // ---- Streets, landing pad and skyline (world metres, the owner's map 2026-10-26) ----
     const S=streets,overlaps=(x0,x1,z0,z1,m=.4)=>[...Object.values(S),...Object.values(footprints)].some(([a,b,c,d])=>x0<b+m&&x1>a-m&&z0<d+m&&z1>c-m);
@@ -618,7 +687,32 @@ if(ap.y<13.6 && abs(ap.z+58.55)<3.16){
     const roofTar=mat('roof-tar','#3a3b42',{rough:.95,metal:0});roofTar.albedoTexture=acg('road-cracked-color');
     // A roof skin just above a building's top, its texture repeating every 8 m.
     const roofTop=(x0,x1,z0,z1,h)=>quadAt(roofTar,[(x0+x1)/2,h+.02,(z0+z1)/2],[1,0,0],[0,0,1],[0,1,0],x1-x0,z1-z0,(x1-x0)/8,(z1-z0)/8);
-    function oldBox(x0,x1,z0,z1,y0,h,k){roofTop(x0,x1,z0,z1,y0+h);const w=x1-x0,d=z1-z0,m=old[k%old.length],t=m.metadata.tile,side=a=>new B.Vector4(0,0,a/t,h/t),cap=new B.Vector4(0,0,w/6,d/6);return add(B.MeshBuilder.CreateBox('old-building',{width:w,height:h,depth:d,faceUV:[side(w),side(w),side(d),side(d),cap,cap],wrap:true},scene),m,[(x0+x1)/2,y0+h/2,(z0+z1)/2]);}
+    const paintedWalls=new Map();
+    let laneInk,laneBlank;
+    function wallAt(x0,x1,z0,z1,source){
+      if(!murals.some(({x,z,nx,nz,width})=>nx?
+        Math.abs(x-(nx>0?x1:x0))<.42&&z+width/2>z0&&z-width/2<z1:
+        Math.abs(z-(nz>0?z1:z0))<.42&&x+width/2>x0&&x-width/2<x1))return source;
+      if(!laneInk){
+        const path='assets/textures/ncz/lanes.webp';
+        laneInk=new B.Texture(base?new URL(path,base).href:path,scene,false,false,B.Texture.TRILINEAR_SAMPLINGMODE);
+        laneInk.wrapU=laneInk.wrapV=B.Texture.CLAMP_ADDRESSMODE;laneInk.anisotropicFilteringLevel=4;
+        laneBlank=B.RawTexture.CreateRGBATexture(new Uint8Array(4),1,1,scene,false,false);
+        textures.push(laneInk,laneBlank);
+      }
+      if(!paintedWalls.has(source)){
+        const m=new B.PBRMaterial('ncz-painted-'+source.name.slice(8),scene);
+        m.albedoTexture=source.diffuseTexture;m.bumpTexture=source.bumpTexture;
+        m.albedoColor=source.diffuseColor.scale(1.05);m.metadata=source.metadata;
+        const concrete=source.name.includes('concrete');
+        m.roughness=concrete?.88:.71;m.metallic=concrete?0:.065;
+        m.maxSimultaneousLights=4;m.environmentIntensity=.7;
+        paintBrick(B,m,laneInk,laneBlank,murals);
+        paintedWalls.set(source,m);owned.push(m);
+      }
+      return paintedWalls.get(source);
+    }
+    function oldBox(x0,x1,z0,z1,y0,h,k){roofTop(x0,x1,z0,z1,y0+h);const w=x1-x0,d=z1-z0,m=y0?old[k%old.length]:wallAt(x0,x1,z0,z1,old[k%old.length]),t=m.metadata.tile,side=a=>new B.Vector4(0,0,a/t,h/t),cap=new B.Vector4(0,0,w/6,d/6);return add(B.MeshBuilder.CreateBox('old-building',{width:w,height:h,depth:d,faceUV:[side(w),side(w),side(d),side(d),cap,cap],wrap:true},scene),m,[(x0+x1)/2,y0+h/2,(z0+z1)/2]);}
     function facadeDetail(f,h,first=5.6){
      const cols=Math.floor((f.len-1.2)/2.6),floors=Math.floor((h-first-.6)/3.2)+1;if(cols<1||floors<1)return;const pad=(f.len-cols*2.6)/2,ry=faceRot(f.nx,f.nz),along=f.tx!==0;
      for(let fl=0;fl<floors;fl++)for(let c=0;c<cols;c++){const s=pad+1.3+c*2.6,y=first+fl*3.2;if(rand()<.1)continue;
@@ -788,23 +882,6 @@ if(ap.y<13.6 && abs(ap.z+58.55)<3.16){
       for(const x of [99,121]){const ps=new B.ParticleSystem('alley-steam',quality==='high'||quality==='ultra'?70:40,scene);ps.particleTexture=puff;ps.emitter=v(x,.05,(A[2]+A[3])/2);ps.minEmitBox=new B.Vector3(-.4,0,-.2);ps.maxEmitBox=new B.Vector3(.4,0,.2);
        ps.direction1=new B.Vector3(-.15,1,-.1);ps.direction2=new B.Vector3(.2,1.4,.1);ps.minEmitPower=.35;ps.maxEmitPower=.7;ps.minLifeTime=2.2;ps.maxLifeTime=4;ps.minSize=.5;ps.maxSize=1.5;ps.emitRate=quality==='high'||quality==='ultra'?14:9;
        ps.color1=new B.Color4(.75,.8,.86,.16);ps.color2=new B.Color4(.9,.8,.85,.1);ps.colorDead=new B.Color4(.8,.8,.85,0);ps.blendMode=B.ParticleSystem.BLENDMODE_STANDARD;ps.gravity=new B.Vector3(.05,.05,0);ps.start();alleySteam.push(ps);}}}
-    // Legacy lettering remains available to the other districts.
-    function graffiti(text,style,color,outline){const words=text.split(' '),lines=style==='stencil'||text.length<16?[text]:[words.slice(0,Math.ceil(words.length/2)).join(' '),words.slice(Math.ceil(words.length/2)).join(' ')];
-     return texture('graffiti-'+text,1024,lines.length>1?512:256,(g,W,H)=>{g.clearRect(0,0,W,H);
-      // A ghost of older paint underneath.
-      g.globalAlpha=.16;g.fillStyle=['#7ff0ff','#ff5bd0','#e8e2d0'][Math.floor(rand()*3)];g.font='italic bold 150px "Segoe Print",cursive';g.save();g.translate(W*.55,H*.62);g.rotate(-.12);g.fillText(['KR0W','ZER0','N1GHT','D.X.'][Math.floor(rand()*4)],-170,0);g.restore();g.globalAlpha=1;
-      const size=Math.min(H/lines.length*.72,W/(Math.max(...lines.map(l=>l.length))*.56));
-      lines.forEach((line,i)=>{const y=(i+.5)*H/lines.length;g.save();g.translate(W/2,y);g.rotate((rand()-.5)*.07);g.textAlign='center';g.textBaseline='middle';
-       if(style==='stencil'){g.font='bold '+size+'px "Courier New",monospace';g.fillStyle=color;g.fillText(line,0,0);g.globalCompositeOperation='destination-out';for(let k=-3;k<=3;k++)g.fillRect(-W/2,k*size*.32-1,W,size*.06);g.globalCompositeOperation='source-over';}
-       else if(style==='hand'){g.font='italic bold '+size+'px "Segoe Print","Comic Sans MS",cursive';g.lineWidth=size*.06;g.strokeStyle=color;g.strokeText(line,0,0);g.globalAlpha=.85;g.fillStyle=color;g.fillText(line,2,1);g.globalAlpha=1;}
-       else{g.font='bold '+size+'px Impact,"Arial Black",sans-serif';g.lineJoin='round';g.lineWidth=size*.16;g.strokeStyle=outline||'#111';g.strokeText(line,0,0);g.fillStyle=color;g.fillText(line,0,0);g.lineWidth=size*.03;g.strokeStyle='rgba(255,255,255,.55)';g.strokeText(line,-2,-3);}
-       g.restore();
-       // Drips under the letters.
-       g.fillStyle=color;for(let k=0;k<(style==='stencil'?3:9);k++){const x=W*.12+rand()*W*.76,l=10+rand()*55;g.globalAlpha=.75;g.fillRect(x,y+size*.32,3+rand()*3,l);g.beginPath();g.arc(x+2.5,y+size*.32+l,3.5,0,Math.PI*2);g.fill();g.globalAlpha=1;}});
-      // Overspray speckle.
-      for(let k=0;k<500;k++){g.fillStyle=color;g.globalAlpha=rand()*.35;g.fillRect(rand()*W,rand()*H,1.5,1.5);}g.globalAlpha=1;});}
-    function decal(t,w,h,p,ry){const m=new B.StandardMaterial('ncz-graffiti',scene);m.diffuseTexture=t;m.diffuseTexture.hasAlpha=true;m.useAlphaFromDiffuseTexture=true;m.specularColor=new B.Color3(.05,.05,.05);owned.push(m);
-     const d=B.MeshBuilder.CreatePlane('graffiti',{width:w,height:h},scene);add(d,m,p,false);d.rotation.y=ry;return d;}
     // ---- The alley after the owner's reference (Nov 2026): a pink and a cyan tube in battered fittings with their light on the brick and the wet ground,
     // a fire in an oil drum, a real dumpster, vents, cans. Against the walls only; nothing collides; own random numbers so the seeded street layout is untouched.
     {let q=2026;const rnd=()=>(q=(q*1103515245+12345)&0x7fffffff)/0x7fffffff,N=A[3]-.05,Sx=A[2]+.05;
@@ -832,7 +909,7 @@ if(ap.y<13.6 && abs(ap.z+58.55)<3.16){
     for(let i=0;i<12*1502+4*10+16*28;i++)rand();
     // The three former posters tore at twelve points apiece (two draws each).
     for(let i=0;i<3*12*2;i++)rand();
-    return {requestShip,clubShutter,onFace,faceRot,signSpots,wallScreens,bbox,A,decal,graffiti,S,puddle,batches,screens,skyShells,nightlife,alleyLife,streetPair,alleySteam,drones,rooftop};})();
+    return {requestShip,clubShutter,onFace,faceRot,signSpots,wallScreens,bbox,A,S,puddle,batches,screens,skyShells,nightlife,alleyLife,streetPair,alleySteam,drones,rooftop};})();
     // ---- The District interior (first step of the interior/NeoChinatown separation, docs/void-runner/environment-separation.md). ----
     // Everything from here to the returned values builds the inside of the District under district-root; the street, the facade and the taxi zones are built outside it. It runs in place, so nothing changes yet; a later step moves it behind its own loader.
     // ---- The entrance and security vestibule: built in every area ----
@@ -2218,7 +2295,7 @@ if(ap.y<13.6 && abs(ap.z+58.55)<3.16){
 
     // ---- Street detail: taxi zones, streaming districts, club, weather ----
     const {clubCtl,streamDistricts,weather,city,pointers,litSpots=[]}=!wantStreet?{clubCtl:null,streamDistricts(){},weather:null,city:{live:new Map(),loads:0,unloads:0},pointers:null}:(function buildStreetDetail(){
-    const {clubShutter,onFace,faceRot,signSpots,wallScreens=[],bbox,A,decal,graffiti,S,puddle}=sc;
+    const {clubShutter,onFace,faceRot,signSpots,wallScreens=[],bbox,A,S,puddle}=sc;
     // (The sky cabs' painted landing zones stood here until the quarters, 2026-11-16. The road taxis' kerbside stops are painted by ncz-gates.js; the loop below makes nothing.)
     {const t=texture('taxi-zone',256,256,(g,W,H)=>{g.clearRect(0,0,W,H);g.strokeStyle='rgba(242,179,61,.85)';g.lineWidth=8;g.setLineDash([22,14]);g.strokeRect(10,10,W-20,H-20);g.setLineDash([]);g.fillStyle='rgba(242,179,61,.8)';g.font='bold 64px Consolas,monospace';g.textAlign='center';g.textBaseline='middle';g.fillText('TAXI',W/2,H/2);});t.hasAlpha=true;
      const m=texMat('taxi-zone',t);m.useAlphaFromDiffuseTexture=true;m.emissiveColor=new B.Color3(.35,.25,.08);
@@ -2315,10 +2392,9 @@ if(ap.y<13.6 && abs(ap.z+58.55)<3.16){
      for(let x=16;x<50;x+=7+rand()*4)span([x,-120.95],[x+(rand()-.5)*4,-116.05],1+Math.floor(rand()*2));
      for(let z=-114;z<-94;z+=6+rand()*3)span([37.55,z],[43.95,z+(rand()-.5)*3],1);
      for(let x=A[0]+4;x<A[1]-2;x+=7+rand()*5)if(Math.abs(x-DOOR.x)>5)span([x,A[3]-.2],[x+(rand()-.5)*3,A[2]+.2],1+Math.floor(rand()*2));
-     // Graffiti on the quieter streets: the access road, the passage and the pad's walls, above the shopfront line.
-     const tags=[['QUESTION THE SYSTEM','spray','#e8e2d0','#b52a2a'],['PRIVACY IS RESISTANCE','stencil','#7ff0ff'],['YOU ARE NOT A PRODUCT','hand','#ffcf5a'],['WHO WATCHES THE WATCHERS?','stencil','#f2f0e8'],['DISCONNECT TO EXIST','spray','#6cff9e','#101814'],['OBEY / CONSUME / REPEAT','stencil','#ff5bd0'],['NO GODS. NO ALGORITHMS.','hand','#e8e2d0'],['YOUR DATA IS NOT YOURS','spray','#9b7bff','#120c1c']];
-     [[{x:13,z:-121.12,tx:1,tz:0,nx:0,nz:1},9,4.6,7],[{x:13,z:-115.88,tx:1,tz:0,nx:0,nz:-1},12,4.4,6],[{x:37.38,z:-116,tx:0,tz:1,nx:1,nz:0},14,4.2,5.5],[{x:44.12,z:-116,tx:0,tz:1,nx:-1,nz:0},8,4.2,6],[{x:12.88,z:-106,tx:0,tz:1,nx:1,nz:0},10,3.6,7],[{x:13,z:-85.88,tx:1,tz:0,nx:0,nz:-1},15,4,6.5],[{x:13,z:-106.12,tx:1,tz:0,nx:0,nz:1},6,3.4,5],[{x:13,z:-121.12,tx:1,tz:0,nx:0,nz:1},29,5,5.5]]
-      .forEach(([f,s,y,w],i)=>{const [text,style,c,o]=tags[i%tags.length],lines=style==='stencil'||text.length<16?1:2;decal(graffiti(text,style,c,o),w,w*(lines>1?.5:.25),onFace(f,s,y,.06),faceRot(f.nx,f.nz));});
+     // Keep the downstream puddle sequence stable after retiring the eight
+     // lettering canvases (3 stencil lines and 10 painted lines).
+     for(let i=0;i<8*1502+3*10+10*28;i++)rand();
      // Wet streets: more dark mirror puddles on the higher settings.
      for(let i=0;i<(low?0:26);i++){const r=[S.main,S.avenue,S.road,S.pad,S.passage][i%5],x=r[0]+2+rand()*(r[1]-r[0]-4),z=r[2]+2+rand()*(r[3]-r[2]-4);const p=add(B.MeshBuilder.CreateDisc('puddle',{radius:.6+rand()*1.6,tessellation:16},scene),puddle,[x,.026,z]);p.rotation.x=Math.PI/2;p.scaling.y=.5+rand()*.4;}
      // Landing pad: four wall floodlights, cold white, lighting the pad and the Kestrel's surroundings.
@@ -2365,7 +2441,7 @@ if(ap.y<13.6 && abs(ap.z+58.55)<3.16){
     // Crosswalks (crosswalks.js, the owner 20 Nov 2026): one merged mesh of worn zebra paint and stop lines per quarter, plus signal posts and their icons at junctions and gates.
     const crosswalks=QK&&wantStreet&&root.VoidCrosswalks?root.VoidCrosswalks.build({B,scene,parent,quality,quarter:QK,road:mats.asphalt}):null;
     // The back alleys, bays, yards and fire escapes behind the housing (ncz-backalleys.js, the owner 20 Nov 2026): one merged mesh per material for the quarter.
-    const backAlleys=QK&&wantStreet&&BA&&BA.build?BA.build({B,scene,parent,quality,quarter:QK,base}):null;
+    const backAlleys=QK&&wantStreet&&BA&&BA.build?BA.build({B,scene,parent,quality,quarter:QK,base,murals}):null;
     function atmosphere(time,dt){const cam=scene.activeCamera?.globalPosition,inClub=!!cam&&!!clubCtl&&clubCtl.inside(cam),inside=inClub||!!cam&&(zone({x:cam.x,z:cam.z}).area==='district'||MK.inside(cam));applyLook(inside&&!inClub);const sky=inClub?clubSky:inside?indoor:outdoor,key=inClub?'club':inside?'district':'street';
      if(ambient){ambient.intensity+=(sky.intensity-ambient.intensity)*Math.min(1,dt*3);if(key!==wasInside){if(sky.diffuse)ambient.diffuse=sky.diffuse;if(sky.ground&&ambient.groundColor)ambient.groundColor=sky.ground;wasInside=key;}}
      // Haze: thicker and violet inside the club, the street's teal fog everywhere else.
@@ -2438,5 +2514,5 @@ if(ap.y<13.6 && abs(ap.z+58.55)<3.16){
       return key.startsWith('ncz:')&&(containerYard||!key.startsWith('ncz:outskirts-'));
     }));
   }
-  const api={padShipRequest,configuredKiosks,withKiosks,layout,layoutByArea,build,models,modelsFor,toWorld,zone,streets,footprints,milked:MK,door:DOOR,districts,taxiZones,cityBox,arcade:ARCADE,quarters:QT};if(typeof module!=='undefined')module.exports={...api,alleyPaint};else root.VoidNeoChinatown=api;
+  const api={padShipRequest,configuredKiosks,withKiosks,layout,layoutByArea,build,models,modelsFor,toWorld,zone,streets,footprints,milked:MK,door:DOOR,districts,taxiZones,cityBox,arcade:ARCADE,quarters:QT};if(typeof module!=='undefined')module.exports={...api,alleyPaint,paintedLanes,sideArt};else root.VoidNeoChinatown=api;
 })(globalThis);
