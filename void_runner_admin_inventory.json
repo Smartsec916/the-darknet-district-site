@@ -79415,7 +79415,7 @@
       "spawn"
     ]
   },
-  "revision": "8e46216d34ab5be4",
+  "revision": "ecb3b0885051c1a9",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -103415,7 +103415,7 @@
     "void-runner/balance.js": "5242a74a3d861c5b434054a5256c566edee636f8b12782e931c1ed661b8c5b3c",
     "void-runner/beginner-integration.js": "9e9ce55b2e058aa8700cfacb7ad9b6063a3db19c098b5bd05e06a56e8d69e58f",
     "void-runner/beginner.js": "b7a0e7b500706d75256d9703a46ea22b701094cf585ae0bc45222cf39dacf3e1",
-    "void-runner/bootstrap.js": "07dc069a69623d8a082c2937ddcb75b7384905cec274bb00d18302be79af1c23",
+    "void-runner/bootstrap.js": "e4a510731c9fbb291d7177aff0b16780227e3a3f54819e61458c979d67013c70",
     "void-runner/cache.js": "57b745387df92716ba37cb30cd2d04160e4c14a2054088372db7667ba37f2331",
     "void-runner/camera-feed.js": "8a4ea5acdf6d64790befdcb242b9397f88b04911b68bd5832b2638aba6b5f17e",
     "void-runner/campaign.js": "e96cd74f0cacc832252e018771c49df37acb9845ab7422c2d9bbe4035bc6c19e",
@@ -103427,7 +103427,7 @@
     "void-runner/character-appearance.js": "ca0215d4a126e1964ea6d217e2eff83af987306a73f5586e5780389d21afe8a9",
     "void-runner/character-assembler.js": "cbbfcc218f60efff637665fd7336c3295a9f1aeecd3704c6a0d60af30d15389f",
     "void-runner/character-catalog.js": "338549a049498fed9221265fe94b0100445cbb2f17f8cdc40a077057b70b1e5d",
-    "void-runner/character-creator.js": "3dbddccc34cdeb20907f90b49379805ac13e8e682c4ad44a1e6204b6b4ba619c",
+    "void-runner/character-creator.js": "3843aba7a835d6c0f47f36eb4cd4d0e7b02c6eb1f57a90eea67bcbc71e229698",
     "void-runner/character-finish.js": "4fc7c0c8dd611061b6664284fe9dbee2708169cf01147e4db9afc0cb6a40908d",
     "void-runner/character-fit.js": "ee63772c43aa17513e8325b03ee8fee759e3fbf2407fa9adc3912921a6efcbc9",
     "void-runner/cherry-byte.js": "aef4ea6707bc3a30562902f92368227cf2edb9120d522b66e69ebbbc72027891",
@@ -103474,7 +103474,7 @@
     "void-runner/dev-tools.js": "6aa061ebf336c790f1a868316325dee0a9b4c611f80d77dcfdaab9d47acec5a1",
     "void-runner/device-camera.js": "a53f1bc30589edb6a3539e42678c62a5a535b793cc895d01e93abfc21a87600f",
     "void-runner/device-gallery.js": "221abd30684d44a0f30ec913c48f3b87a90bfeef9674536bd95f6107a8649764",
-    "void-runner/device-gate.js": "0ff423248b8b1328cd709e1e079503ba4853aa4721acb3d9a2bf89230f4deb8e",
+    "void-runner/device-gate.js": "ffac3ce7ced62ef4fddc408c19b89052ee45b16caa414537fcc4de6d269710a6",
     "void-runner/device-portraits.js": "ac582ed30699de5c983ef2f3f74b711e3818db33c17a574f4649fbb4aa14e95d",
     "void-runner/device-v1.js": "4fb198cb4b873819aa7b1224780b4bb23c11431983c59b44cd5504d5c08375d5",
     "void-runner/dialogue-phonemes-worker.js": "4d7cf8c09ba835cc775bc3c7bbed98895799127f44cd2afebee6ec93ca9a35e3",
@@ -103522,7 +103522,7 @@
     "void-runner/footsteps.js": "62c480972826aff41db0f54b9783be6932632655dcf7c3f6765a91a44b0abe10",
     "void-runner/frame-timing.js": "e8073ded3fd716a217e0770e96d0612e7a36df133723052fe0c5c871fa0acb24",
     "void-runner/game-clock.js": "5c5a091fd542f6fa4a1a9744800deafbe953599ca9f76badb21f22de6eb06536",
-    "void-runner/game.js": "0de2e123f84293126c65afaa2dbf2456458b7470a7c9df28928d483b65fe1546",
+    "void-runner/game.js": "2cf52c4054abe37ac9fd3117bb6ee4234c94584308928626bb4eca106db67ef7",
     "void-runner/gate-hologram.js": "904b15cf46c92bb71e5db9eedb7b2064b91e213a29294c0fa759e5ac8d8d1c3f",
     "void-runner/glb-downsizer.js": "b306d69bdbcb49713e9f6ee4eb2f8ae640c6962a492ac8ddfad23121d33df507",
     "void-runner/graphics-prefs.js": "f8344c830439a5712da0c133bfadf76eaa0ee6c727dca18bc3d0770211ce648f",

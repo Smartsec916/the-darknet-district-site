@@ -86,6 +86,14 @@ const server=http.createServer((req,res)=>{
    console.log(name,m.fps.toFixed(1),m.calls.toFixed(1),m.render,m.camera);
    await page.screenshot({path:path.join(out,label+'-'+name+'.png')});
  }
+ // Opt-in failure injection never travels with the game.
+ const recovery=process.env.RECOVERY==='1',requests=[];
+ if(recovery)await page.route(/\/void-runner\/(menu|character-creator)\.js(?:\?.*)?$/,route=>{
+   const url=new URL(route.request().url());
+   requests.push(url.pathname+url.search);
+   if(!url.searchParams.has('tdd-retry'))return route.fulfill({status:503,contentType:'text/plain',body:'Temporary outage'});
+   return route.continue();
+ });
  page.setDefaultTimeout(100000);
  await page.goto(base+'/void-runner.html',{waitUntil:'domcontentloaded'});
  await page.waitForFunction(()=>window.VoidStartup?.started);
@@ -98,6 +106,22 @@ const server=http.createServer((req,res)=>{
  const ready=()=>page.waitForFunction(()=>!document.querySelector('[data-cc=confirm]').disabled&&VoidAssets.pending===0);
  await ready();metrics.entry=Date.now()-t0;
  assert.equal(await page.evaluate(()=>VoidCharacterCreator.stored()),null);
+ if(recovery){
+  assert.deepEqual(requests.sort(),['character-creator','menu'].flatMap(n=>['/void-runner/'+n+'.js','/void-runner/'+n+'.js?tdd-retry=1']));
+  assert.deepEqual(await page.evaluate(()=>[VoidStartup.starts,VoidDeviceGate.failed]),[1,[]]);
+  const selection=()=>page.locator('[data-cc=look][aria-pressed=true]').getAttribute('data-v');
+  const look=await selection();
+  await page.evaluate(()=>{
+   const original=draw;
+   draw=function(){draw=original;throw Error('Injected preview failure')};
+  });
+  await page.waitForSelector('[data-cc=retry]',{timeout:5000});
+  assert.deepEqual(await page.evaluate(()=>[mode,!!walker,VoidCharacterCreator.framePaused,document.querySelector('[data-cc=confirm]').disabled]),['character-creator',true,true,true]);
+  await page.screenshot({path:path.join(out,label+'-recovery.png')});
+  await page.click('[data-cc=retry]');await ready();
+  assert.equal(await selection(),look);
+  assert.deepEqual(await page.evaluate(()=>[mode,VoidCharacterCreator.framePaused,VoidCharacterCreator.stored()]),['character-creator',false,null]);
+ }
  const before=await page.evaluate(()=>[state.credits,state.location,JSON.stringify(state.inventory)]);
  const click=async(k,v)=>{console.log(k,v);await page.locator('[data-cc="'+k+'"]'+(v?'[data-v="'+v+'"]':'')).click();await ready()};
  await shot('first',+process.env.FRAMES||150);
