@@ -4,13 +4,13 @@ Owner direction approved 12 Dec 2026. Follow [permanent art direction](../VOID_R
 
 ## Resume point
 
-**Resume at M001 Awakening, the hatch and aisle.** Confirm the berth surface release in the ledger. Compare Pod 01 to 10, check the exit label contrast, faceted seals, glass, berth numbers, sightlines into the hall, ladder, stairs and wardrobe casing. Profile the upper row before adding detail. Retain collision, picking, wake and skip prompts, wardrobe, re-entry, saved lighting preferences and music player behavior. Do not touch the music player.
+**Resume at M001 Awakening, the hatch and aisle.** Review the local gasket and shared ID plate study against Alpha 1.608. Compare Pod 01 to 10, check the exit label contrast, faceted seals, glass, berth numbers, sightlines into the hall, ladder, stairs and wardrobe casing. Compare upper-row draws using the shipped vending assets. Retain collision, picking, wake and skip prompts, wardrobe, re-entry, saved lighting preferences and music player behavior. Do not touch the music player.
 
 | Journey checkpoint | Review, dependencies and work outstanding | Status |
 | --- | --- | --- |
 | First creator and pod wardrobe | Preview setting only. Black jacket and face were lost against a luminous grid. Physical scanner, local lights and scoped grade now frame the unchanged actor. See release ledger. | Deployed |
-| M001 wake and ten pod interiors | Bed, linen, panels and fixtures checked. See release ledger. | Testing |
-| M001 hatch and room | Inspect glass, seals, stairs, ladder, aisle, wardrobe casing and vending access. | Audited |
+| M001 wake and ten pod interiors | Bed, linen, panels and fixtures checked. See release ledger. | Deployed |
+| M001 hatch and room | Inspect glass, seals, stairs, ladder, aisle, wardrobe casing and vending access. | In development |
 | M001 meeting hall, shop, services | Walk to Admin, receive message, introduction, Iris, bar, residents, arcade, counters, terrace, stair and seat contacts. Inspect each shop item in hand. | Not reviewed |
 | District VR rooms and companions | Review headset entry, session transitions, interactions, companion identity, expressions, gaze, gestures and contacts. Respect availability and reserved slots. | Not reviewed |
 | District exit to M002 | Check vestibule, scanners, access devices, first view out and return. Bring across approved street modules, LOD, instancing, night materials, puddles and organic paint only after matching current doors, traffic, schedules and navigation. | Not reviewed |
@@ -65,7 +65,16 @@ The same intermittent pauses affect both captures. At 720p the older wake sample
 
 Draws and triangles unchanged from the preceding table. Save to wake increased by 39 and 27 ms in this pair. The 720p diagnostic still has sporadic pauses on both builds (wake in the baseline, bedding in the revision). They require broader scene profiling. The 1080p bedding view went from 272.8 to 280.4 FPS, with 218 draws in each. Keep investigating the roughly 1,000 draws at wake and 1,700 in the upper-row view before adding more decorative meshes.
 
-- Local Node regressions passed with 2593 passing and three skips. Chrome journey including all ten entries and exits passed at 720p, 1080p and Low. The test account and API were simulated. Music Sync playback and physical handheld/VR hardware were not tested. Verify this batch on Pages after CI.
+- Local Node regressions passed with 2593 passing and three skips. Chrome journey including all ten entries and exits passed at 720p, 1080p and Low. The test account and API were simulated. Music Sync playback and physical handheld/VR hardware were not tested.
+- [PR #817](https://github.com/Smartsec916/the-darknet-district-site/pull/817) merged as 002f163b5b1d16d0bdd9b2f8cf7729f7b5b93b02. Verified **Alpha 1.608** on Pages run 2396. Both releases passed PR checks and post-merge suites. The public game matched the tested creator, core, NeoChinatown and GLB hashes. A fresh isolated Chrome guest saved locally, clicked Reading and Rest (lamp intensity 3.6 and 2.4), opened and closed vending and exited 01 and 10 into walking mode. Seven non-light materials had zero emission. Sign-in and server writes were blocked in that browser.
+
+### Hatch and aisle · local study only
+
+- Production profile at 720p Medium on the 4050, one frame per view. The live Pod 01 / Pod 10 draw counts were 982 / 934 on Alpha 1.606 and 980 / 947 on Alpha 1.608. The roughly 1,700 calls in the local upper view included fallback vending stock when the sealed vending model was unavailable. Check the model path before treating that number as a live regression.
+- In the producing checkout under work/first, review.html compares the creator, bedding, lighting and draft seal. The editable hatch-study.patch applies to 002f163b. Work files are local only. Apply the patch selectively if newer work changes neochinatown.js. The prototype keeps the existing Blender surround. It uses a profiled gasket, thin diffuser, smoother glass edge, fasteners and a shared plate atlas. A vertex color stream on the shared lamp initially prevented batching and startup. Only the dedicated seal now uses it.
+- Matched 720p view, aisle looking back, 146 → 144 draw calls. Local checks include lower and upper entry, clickable exit, controls in the released build, and labels 01–10 in bank-bank.png and bankLow-bank.png. The prototype still needs a near oblique inspection of the plate mounts and clearance against the Blender housing, plus warm and cold timing, full regression and live parity checks. Keep the patch out of the deployed build until reviewed.
+- Continue to the aisle fixtures, ladder, casing and stairs. Do not change the music player. M001 through the admin conversation, side activities and later destinations remain outstanding.
+
 
 ## Per-stop procedure
 
