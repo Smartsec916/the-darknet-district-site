@@ -65,6 +65,8 @@ const server=http.createServer((req,res)=>{
   else if(action==='catalog')body={products:[]};else return r.fallback();
   await r.fulfill({contentType:'application/json',body:JSON.stringify(body)});
  });
+ const fallback=process.env.BLOCK_AISLE==='1';
+ if(fallback)await page.route('**/aisle.glb*',r=>r.abort());
  const metrics={label,quality,height,shots:[],errors};
  const t0=Date.now();
  async function shot(name,n=150){
@@ -111,18 +113,21 @@ const server=http.createServer((req,res)=>{
  assert.deepEqual(await page.evaluate(()=>[state.credits,state.location,JSON.stringify(state.inventory)]),before);
  assert.equal(await page.evaluate(()=>VoidCharacterCreator.stored().look),'street-office-f-navy');
  await shot('wake',90);
- if(process.env.PODS==='1'){
+ if(process.env.PODS==='1'||process.env.AISLE==='1'){
   await page.keyboard.press('q'); await shot('controls');
   await page.keyboard.press('q');
   for(const [side,pitch] of [['inside',0],['vending',0],['hatch',-.82],['hatch',.66],['hatch',0]]){
     await page.evaluate(([side,pitch])=>Object.assign(walker,{yaw:VoidDistrictArea.POD_VIEW[side],pitch}),[side,pitch]); await shot(side+pitch);
   }
   const verification=await page.evaluate(()=>{
-    const s=VoidBabylon.scene,l=s.getLightByName('ncz-berth'), rows=s.materials.filter(m=>/^ncz-(tesana-pod-(paint|fabric|rib|vent|facade|lining)|pod-mattress)$/.test(m.name));
+    const s=VoidBabylon.scene,l=s.getLightByName('ncz-berth'), rows=s.materials.filter(m=>/^ncz-(berth-seal|tesana-pod-(paint|fabric|rib|vent|facade|lining)|pod-mattress)$/.test(m.name));
     return {lamp:l&&[l.getAbsolutePosition().asArray(),l.intensity,l.includedOnlyMeshes.map(m=>m.material.name)],surfaces:rows.map(m=>[m.name,m.emissiveColor.asArray(),!!m.emissiveTexture])}
   });
   metrics.berth=verification;
-  assert.ok(verification.surfaces.length>=6&&verification.surfaces.every(([,c,t])=>!t&&c.every(v=>v===0)));
+  const plates=await page.evaluate(()=>VoidBabylon.scene.meshes.filter(m=>m.material?.name==='ncz-berth-index').map(m=>[m.getTotalVertices(),m.isPickable]));
+  assert.deepEqual(plates,[[40,false]],'Ten non-interactive ID plates must batch together');
+  assert.ok(verification.surfaces.some(([name])=>name==='ncz-berth-seal'));
+  assert.ok(verification.surfaces.length>=8&&verification.surfaces.every(([,c,t])=>!t&&c.every(v=>v===0)));
   if(quality!=='low')assert.ok(verification.lamp[2].includes('ncz-tesana-pod-fabric'));
   await page.evaluate(()=>{VoidPodMusic.setLighting('reading');walker.pitch=.66});
   await shot('reading');
@@ -138,7 +143,7 @@ const server=http.createServer((req,res)=>{
  await shot('exit',90);
  const exit=metrics.shots.at(-1);
  assert.deepEqual(exit.objects,[]);assert.deepEqual(exit.lights,[]);
- if(process.env.PODS==='1'){
+ if(process.env.PODS==='1'||process.env.AISLE==='1'){
   await page.keyboard.press('k');
   await page.waitForTimeout(300);
   // Re-enter through the gameplay routine and make sure the single light follows
@@ -158,6 +163,36 @@ const server=http.createServer((req,res)=>{
   }
   await page.keyboard.down('w');await page.waitForTimeout(790);await page.keyboard.up('w');await shot('aisle');
   await page.evaluate(()=>Object.assign(walker,{x:131.51,z:-114.93,yaw:Math.PI,pitch:-.08}));await shot('berths');
+  for(const [name,x,z,yaw,pitch] of [['bank',126.9,-110.6,Math.PI,0],['plate',132.55,-116.45,Math.PI+.97,.14],['side',130.02,-116.31,Math.PI-.96,.18]]){
+    await page.evaluate(p=>Object.assign(walker,p),{x,z,yaw,pitch});await shot(name);
+  }
+ }
+ if(process.env.AISLE==='1'){
+  const fixtures=await page.evaluate(()=>{
+   const s=VoidBabylon.scene,meshes=s.meshes.filter(m=>m.name.startsWith('district:aisle-')&&m.getTotalVertices());
+   return [meshes.length,meshes.some(m=>m.isPickable),s.lights.filter(l=>l.name.startsWith('ncz-service-')&&l.includedOnlyMeshes.length===1).length];
+  });
+  assert.deepEqual(fixtures,fallback?[0,false,0]:[3,false,quality==='low'?0:3]);
+  async function at(name,lx,lz,yaw,pitch=0,n=80){
+    await page.evaluate(([x,z,yaw,pitch])=>{
+      [walker.x,walker.z]=VoidNeoChinatown.toWorld(x,z);Object.assign(walker,{yaw,pitch})
+    },[lx,lz,yaw,pitch]);await page.waitForTimeout(600);await shot(name,n);
+  }
+  await at('ladder',5.7,73.16,Math.PI+.48,0,300);
+  await at('rungs',7.61,74.5,Math.PI-.8,-.11);
+  await at('wall',-6.5,75,Math.PI/4,0);
+  await at('wardrobe',-9,73.5,0,.065,300);
+  await page.keyboard.press('e');await page.waitForSelector('#character-creator.on',{timeout:5000});await ready();
+  await page.keyboard.press('Escape');await page.waitForFunction(()=>mode==='walking');
+  await at('steps',10.34,74.4,-Math.PI/2,-.04,300);
+  await at('rail',11.82,71.77,-2.36,-.05);
+  await at('climb',12.4,74.4,-Math.PI/2,-.25);
+  await page.keyboard.press('e');await page.waitForFunction(()=>{const [x,z]=VoidNeoChinatown.toWorld(30.6,66.5);return Math.hypot(walker.x-x,walker.z-z)<.1});
+  await shot('terrace');
+  await at('return',30.6,66.5,Math.PI-.38);
+  await page.keyboard.press('e');await shot('down');
+  assert.ok(await page.evaluate(()=>{const [x,z]=VoidNeoChinatown.toWorld(12.6,74.4);return Math.hypot(walker.x-x,walker.z-z)<.1}));
+  await at('hall',0,74.3,0);
  }
  const reopen=async()=>{await page.evaluate(()=>VoidCharacterCreator.open({context:'wardrobe'}));await ready()};
  const check=()=>page.evaluate(()=>[mode,VoidCharacterCreator.stored().look,VoidBabylon.scene.meshes.filter(m=>m.name==='fitting-bay').length,VoidBabylon.scene.postProcessRenderPipelineManager?.supportedPipelines?.find(p=>p.name==='void-look')?.sharpen?.colorAmount]);

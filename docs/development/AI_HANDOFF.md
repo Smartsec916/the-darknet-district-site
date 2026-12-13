@@ -1,12 +1,18 @@
 # The Darknet District — current AI handoff
 
+## 13 Dec 2026 — M001 hatch release and aisle testing
+
+[PR #818](https://github.com/Smartsec916/the-darknet-district-site/pull/818) merged as da720bfe1fff83bcf40fc5c51effd9719600169d. Verified **Alpha 1.613** on Pages run 2401. All three JS hashes and the creator GLB matched. Live guest with server writes and login blocked, local save, Reading and Rest, vending, lower and upper exit and walking passed. Eight non-emitting materials checked. All ten IDs share one noninteractive batch. Public views in work/first/live3-*.png. Bank 240 draws, Pod 01 wake 982 and settled Pod 10 wake 970.
+
+The wardrobe, ladder and terrace upgrade follows separately. See the [visual roadmap](VISUAL_FIDELITY_ROADMAP.md) for the exact benchmark conditions and fallback checks. The earlier local hatch patch is obsolete.
+
+**Resume at the M001 aisle exit.** Check the pod terminal, the wall panels and floor at the terrace stair head and wardrobe, overhead clearance, directional lighting and sightlines through the opening. Walk the M001 route to Admin, taking the first V1 message. Review adjacent services and optional activities before leaving. Keep the music player and all interaction positions intact.
+
 ## 12 Dec 2026 — M001, visual fidelity in the District
 
 Read the [visual roadmap](VISUAL_FIDELITY_ROADMAP.md) and check current main and open PRs. PR #816 merged at bdd828c704427a13635ded1004d0eae8deec2637. Verified Alpha 1.606 on Pages (run 2394). Both JavaScript hashes and the GLB matched the tested files. A disposable browser loaded public game assets, saved locally, woke in Pod 01 and walked out with no preview bay or creator lights left. Sign-in and API requests were blocked for that check.
 
-The next isolated change is the bedding, liners and light fittings for all ten berths. See the ledger for the checked cameras and intermittent long frames. Test with PODS=1 and tests/fitting-bay-browser.cjs. Keep the owner's music player, its audio and controls unchanged.
-
-**Next task after berth verification** is the hatch and aisle. Capture the oval seal and EXIT THE POD label from inside Pod 01 and Pod 10, turn back from the lower aisle, audit number visibility through the surround, and measure the view through the glass before adding geometry. Retain the Blender surround where it holds up. Check sightlines, wardrobe casing, ladder, stairs, switch and vendor hit areas, door and hall transition. Continue M001 to Admin only after this room. Never start at Vesper.
+[PR #817](https://github.com/Smartsec916/the-darknet-district-site/pull/817) merged as 002f163b5b1d16d0bdd9b2f8cf7729f7b5b93b02. Verified **Alpha 1.608** on Pages run 2396. Both releases passed PR checks and post-merge suites. The public game matched the tested creator, core, NeoChinatown and GLB hashes. A fresh isolated Chrome guest saved locally, clicked Reading and Rest (lamp intensity 3.6 and 2.4), opened and closed vending and exited 01 and 10 into walking mode. Seven non-light materials had zero emission. Sign-in and server writes were blocked in that browser.
 
 ## 11 Dec 2026 — Mission 006: the lobby vanished after the elevator ride down
 

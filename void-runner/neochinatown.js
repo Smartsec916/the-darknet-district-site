@@ -930,11 +930,46 @@
      draw();
      return {tick(dt){clock+=dt;redraw-=dt;if(redraw<=0){redraw=.2;draw();}},screen};})();
     // The wardrobe mirror: a wall panel on the south wall of the sleeping-pod room, east of the music screen (character-creator.js owns the screen it opens). Free and unlimited.
-    {const X=-9,Y=1.5,Z=70.82,W=256,H=384,t=texture('pod-wardrobe',W,H,(g)=>{g.fillStyle='#04070a';g.fillRect(0,0,W,H);g.strokeStyle='#38e8ff';g.lineWidth=3;g.strokeRect(10,10,W-20,H-20);g.fillStyle='#38e8ff';g.font='bold 26px monospace';g.fillText('WARDROBE',40,64);
-      g.fillStyle='#ff3fb4';g.font='bold 15px monospace';g.fillText('CHANGE YOUR LOOK',42,92);g.fillStyle='#8fb3bd';g.font='14px monospace';g.fillText('FREE · UNLIMITED',46,118);g.fillText('[E] OPEN',92,H-40);
-      g.strokeStyle='rgba(56,232,255,.5)';g.beginPath();g.ellipse(W/2,230,34,70,0,0,Math.PI*2);g.stroke();g.beginPath();g.arc(W/2,150,20,0,Math.PI*2);g.stroke();}),
-      frame=mat('wardrobe-shell','#121419',{rough:.32,metal:.85});
-     box('pod-wardrobe-frame',[1.62,2.32,.1],[X,Y,Z-.07],frame,false);plane('pod-wardrobe-panel',1.4,2.1,[X,Y,Z],texMat('pod-wardrobe-panel',t,{glow:true}),Math.PI);}
+    // Three fittings share one atlas. Keep the original fallback geometry if the model is unavailable.
+    const aisleParts=new Map();
+    const fitting=(piece,p)=>{
+     const n=modelInstance?.('district:aisle',target,piece);
+     if(!n)return false;
+     // districtRoot owns the instance. The GLB container owns its shared material.
+     n.position.set(...p);
+     const parts=n.getChildMeshes().filter(m=>m.getTotalVertices());
+     for(const m of parts){m.isPickable=false;m.receiveShadows=false;}
+     aisleParts.set(piece,parts);
+     return true;
+    };
+    {const X=-9,Y=1.5,Z=70.82,W=512,H=768,t=texture('pod-wardrobe',W,H,g=>{
+      g.fillStyle='#091219';g.fillRect(0,0,W,H);
+      g.fillStyle='#162833';g.fillRect(26,172,460,384);
+      g.strokeStyle='#24414c';g.lineWidth=1;g.beginPath();
+      for(let i=0;i<13;i++){g.moveTo(40+36*i,180);g.lineTo(40+36*i,550);}
+      for(let i=0;i<11;i++){g.moveTo(40,186+36*i);g.lineTo(472,186+36*i);}
+      g.stroke();
+      g.textAlign='center';g.fillStyle='#eef6eb';g.font='700 66px monospace';g.fillText('WARDROBE',256,87);
+      g.font='bold 26px monospace';g.fillStyle='#79d8db';g.fillText('CHANGE YOUR LOOK',256,135);
+      for(const s of [-1,1]){
+       g.save();g.translate(256,366);g.scale(s,1);
+       g.strokeStyle='#a9cccf';g.lineWidth=4;g.fillStyle='#29404b';
+       const seam=(points,fill=false)=>{g.beginPath();for(const [x,y] of points)g.lineTo(x,y);if(fill)g.fill();g.stroke()};
+       seam([[0,-140],[41,-146],[51,-115],[109,-90],[156,88],[116,105],[83,-3],[79,127],[0,135]],true);
+       seam([[41,-146],[0,-54],[1,132]]);
+       seam([[51,-115],[64,-72],[0,-54]]);
+       seam([[87,-98],[69,-61],[83,-3]]);
+       seam([[18,61],[62,35],[62,90],[18,99],[18,61]]);
+       g.strokeStyle='#e3a055';g.lineWidth=8;seam([[94,-46],[118,-52]]);seam([[5,118],[76,111]]);
+       g.strokeStyle='#80e7ed';g.lineWidth=3;
+       for(let j=-6;j<=6;j++){g.beginPath();g.moveTo(193,j*24);g.lineTo(j%3?205:215,j*24);g.stroke();}
+       g.restore();
+      }
+      g.fillStyle='#b5c6c9';g.font='bold 28px monospace';g.fillText('FREE · UNLIMITED',256,615);
+      g.fillStyle='#b7eeec';g.fillRect(52,652,408,78);g.fillStyle='#101920';g.font='bold 38px monospace';g.fillText('[E] OPEN',256,704);
+     });
+     if(!fitting('wardrobe-case',[X,0,Z]))box('pod-wardrobe-frame',[1.62,2.32,.1],[X,Y,Z-.07],mat('wardrobe-shell','#121419',{rough:.32,metal:.85}),false);
+     plane('pod-wardrobe-panel',1.4,2.1,[X,Y,Z],texMat('pod-wardrobe-panel',t,{glow:true}),Math.PI);}
     // Every capsule owns its emissive surfaces. The shared room no longer carries a music player.
     const podPlayers={};
     // st: null (idle) or {playing,title,position,volume,source}. 384x192, green-on-black like the reference.
@@ -1270,14 +1305,53 @@
     const podAmber=glowMat('tesana-pod-amber','#ffb45a',.95);
     // What the player can click from inside a pod (world-integration.js asks podPick where the pointer is): the music player, the light panel, the vending unit, the exit sign.
     const podTouch=(mesh,index,kind)=>{mesh.isPickable=true;mesh.metadata={podTouch:{index,kind}};return mesh;};
-    const drawPodExit=(g,hot)=>{const W=512,H=96;g.clearRect(0,0,W,H);g.fillStyle=hot?'rgba(10,52,28,.8)':'rgba(8,10,16,.5)';g.beginPath();g.roundRect?g.roundRect(4,8,W-8,H-16,14):g.rect(4,8,W-8,H-16);g.fill();g.strokeStyle=hot?'rgba(120,255,170,1)':'rgba(214,236,226,.7)';g.lineWidth=hot?4:2;g.stroke();
-     g.textAlign='center';g.textBaseline='middle';g.font='700 44px Arial,Helvetica,sans-serif';g.shadowColor=hot?'#58ff9a':'transparent';g.shadowBlur=hot?18:0;g.fillStyle=hot?'#eafff1':'rgba(240,248,244,.92)';g.fillText('EXIT THE POD',W/2,H/2+2);g.shadowBlur=0;};
-    const podExitTex=texture('tesana-pod-exit',512,96,g=>drawPodExit(g,false));podExitTex.hasAlpha=true;const podExitMat=texMat('tesana-pod-exit',podExitTex,{glow:true,alpha:true});podExitMat.backFaceCulling=true;let podExitHot=false;
+    const drawPodExit=(g,hot)=>{const W=512,H=96;g.clearRect(0,0,W,H);g.fillStyle=hot?'rgba(10,52,28,.8)':'rgba(8,10,16,.94)';g.beginPath();g.roundRect?g.roundRect(4,8,W-8,H-16,14):g.rect(4,8,W-8,H-16);g.fill();g.strokeStyle=hot?'rgba(120,255,170,1)':'rgba(214,236,226,.7)';g.lineWidth=hot?4:2;g.stroke();
+     g.textAlign='center';g.textBaseline='middle';g.font='700 48px Arial,Helvetica,sans-serif';g.shadowColor=hot?'#58ff9a':'transparent';g.shadowBlur=hot?18:0;g.fillStyle=hot?'#eafff1':'rgba(240,248,244,1)';g.fillText('EXIT THE POD',W/2,H/2+2);g.shadowBlur=0;};
+    const podExitTex=texture('tesana-pod-exit',512,96,g=>drawPodExit(g,false));podExitTex.hasAlpha=true;const podExitMat=texMat('tesana-pod-exit',podExitTex,{glow:true,alpha:true});podExitMat.backFaceCulling=true;podExitTex.level=1.35;let podExitHot=false;
     const podPick=(x,y)=>{   // (x, y) is where the pointer is in the window. The game's picture is drawn smaller than the window and stretched whenever the quality setting says so, so the point is first brought to the picture's own size: without this a click landed beside what was drawn.
      {const eng=scene.getEngine(),k=eng.getHardwareScalingLevel?.()||1,W=root.innerWidth,H=root.innerHeight;if(W>0&&H>0){x=x*eng.getRenderWidth()/W*k;y=y*eng.getRenderHeight()/H*k;}}   // the picture is drawn on its own surface and stretched over the whole window (babylon-integration.js)
      const hit=scene.pick(x,y,m=>!!m.metadata?.podTouch,false,scene.activeCamera);if(!hit?.hit)return null;const uv=hit.getTextureCoordinates?.();return {...hit.pickedMesh.metadata.podTouch,u:uv?uv.x:.5,v:uv?1-uv.y:.5,distance:hit.distance};};
     const podHover=kind=>{const hot=kind==='exit';if(hot===podExitHot)return;podExitHot=hot;drawPodExit(podExitTex.getContext(),hot);podExitTex.update();};
     if(root.VoidNeoChinatown){root.VoidNeoChinatown.podPick=podPick;root.VoidNeoChinatown.podHover=podHover;}
+    // Shared backlit equipment plates. One small atlas replaces ten private signs.
+    const berthNumbers=texMat('berth-index',texture('berth-index',512,512,g=>{
+     g.fillStyle='#13191e';g.fillRect(0,0,512,512);
+     for(let i=0;i<10;i++){
+      const x=(i%2)*256,y=Math.floor(i/2)*102;
+      g.fillStyle='#809394';g.fillRect(x+9,y+10,238,82);
+      g.fillStyle='#0b1013';g.fillRect(x+11,y+12,234,78);
+      g.fillStyle='#bdc6c3';g.font='bold 21px Consolas,monospace';g.fillText('POD',x+34,y+46);
+      for(let k=0;k<4;k++)g.fillRect(x+34+k*10,y+58,6,14);
+      g.fillStyle='#f7f4e9';g.font='bold 85px Consolas,monospace';g.fillText(String(i+1).padStart(2,'0'),x+98,y+78);
+      g.fillStyle=(i%2)?'#f389b8':'#ffc266';g.fillRect(x+218,y+30,7,42);
+     }
+    }),{glow:true});
+    // Elliptical hatch section in the original capsule coordinates. Narrow
+    // diffuser in a compressible black gasket, edge rolled over the glass.
+    const hatchProfile=(section,shaded=false)=>{
+     const steps=low?48:80,n=section.length,vd=new B.VertexData(),p=[],uv=[],idx=[],colors=[];
+     for(let a=0;a<=steps;a++){
+      const t=a*Math.PI*2/steps,c=Math.cos(t),s=Math.sin(t);
+      for(let b=0;b<n;b++){
+       const [dx,dr,value=1]=section[b];
+       p.push(dx,(.575+dr)*s,(.95+dr)*c);
+       uv.push(a/steps*6,b/(n-1));if(shaded)colors.push(value,value,value,1);
+       if(a<steps&&b+1<n){const q=a*n+b;idx.push(q,q+n,q+1,q+1,q+n,q+n+1);}
+      }
+     }
+     vd.positions=p;vd.indices=idx;vd.uvs=uv;if(shaded)vd.colors=colors;vd.normals=[];
+     B.VertexData.ComputeNormals(p,idx,vd.normals);
+     // Match normals across the UV seam at three o'clock.
+     for(let i=0;i<n*3;i++){
+      const j=steps*n*3+i;
+      vd.normals[i]=vd.normals[j]=(vd.normals[i]+vd.normals[j])*.5;
+     }
+     return vd;
+    };
+    const liner=mat('berth-seal','#52565b',{rough:.54,metal:.38});liner.backFaceCulling=false;
+    const housing=hatchProfile([[-.148,.098,.2],[.082,.098,.43],[.112,.079,1],[.115,.026,.66],[.102,.018,.14],[.093,.012,.12],[.09,-.041,.34],[.067,-.052,.85],[-.095,-.052,.31],[-.119,-.038,1],[-.121,.037,.46],[-.15,.055,.21]],true);
+    const outerStrip=hatchProfile([[.117,.017],[.123,.011],[.123,-.007],[.116,-.016],[.115,.017]]);
+    const innerStrip=hatchProfile([[-.123,-.019],[-.127,-.013],[-.127,.007],[-.123,.009],[-.123,-.019]]);
     framed=[];   // the ten pods, their ladder and ceiling panels: built in the west room's coordinates, then moved to the back wall below
     for(let row=0;row<2;row++)for(let i=0;i<5;i++){const z=57+i*2.6,y=.9+row*1.7,index=row*5+i+1,hatch=[amber,magenta][(i+row)%2],shell=podPaint,podInner=glowMat('pod-inner-'+index,'#ffc98a',.16),podLed=glowMat('tesana-pod-led-'+index,'#ad5a94',.4);
      // A hollow capsule: back, top, floor, sides and a fascia framing the hatch, so the bed shows through the glass.
@@ -1296,8 +1370,15 @@
        for(const d of [-1,1])box('pod-ceiling-clip',[.018,.021,.162],[x+d*.147,y+.562,rail],podRib);
       }
      }
-     const ring=add(B.MeshBuilder.CreateTorus('pod-ring',{diameter:1,thickness:.07,tessellation:32},scene),hatch,[-14.04,y,z]);ring.rotation.z=Math.PI/2;ring.scaling.set(1.15,1,1.9);
-     const glass=add(B.MeshBuilder.CreateDisc('pod-glass',{radius:.5,tessellation:32,sideOrientation:B.Mesh.DOUBLESIDE},scene),podGlass,[-14.06,y,z],false);glass.rotation.y=Math.PI/2;glass.scaling.set(1.85,1.1,1);
+     for(const [name,profileData,material] of [['pod-housing',housing,liner],['pod-ring',outerStrip,hatch],['pod-liner-ring',innerStrip,hatch]]){
+      const m=new B.Mesh(name,scene);profileData.applyToMesh(m);add(m,material,[-14.04,y,z]);
+     }
+     if(!low)for(let j=0;j<12;j++){
+      const a=j*Math.PI/6,c=Math.cos(a),s=Math.sin(a);
+      const lug=cyl('berth-fastener',.015,.01,[-13.922,y+.627*s,z+1.002*c],podVent,true,6);
+      lug.rotation.z=Math.PI/2;
+     }
+     const glass=add(B.MeshBuilder.CreateDisc('pod-glass',{radius:.5,tessellation:64,sideOrientation:B.Mesh.DOUBLESIDE},scene),podGlass,[-14.06,y,z],false);glass.rotation.y=Math.PI/2;glass.scaling.set(1.85,1.1,1);
      box('pod-mattress',[2.38,.24,2.08],[-15.39,y-.53,z],mattress);
      {
       // Molded wall and ceiling panels, repeating ribs, recessed neon and a vent follow the ZIP's pod layout.
@@ -1353,13 +1434,22 @@
      box('tesana-pod-vend-bezel',[.68,.46,.01],[-15.675,y+.13,z+.959],podVent); podTouch(plane('tesana-pod-vend',.64,.42,[-15.675,y+.13,z+.952],podVendMat,0),index,'vend');
      // EXIT THE POD, lettered on the inside of the hatch glass (the owner, 15 Nov 2026): seen only from inside, a little see-through, brighter under the pointer. Clicking it gets up.
      {const sign=B.MeshBuilder.CreatePlane('tesana-pod-exit',{width:.72,height:.135},scene);add(sign,podExitMat,[-14.1,y+.4,z],false);sign.rotation.y=Math.PI/2;podTouch(sign,index,'exit');}
-     neon('pod-no-'+row+i,[String(row*5+i+1).padStart(2,'0')],['#e8f0ff'],.4,.25,[-14.06,y+.62,z+.8],-Math.PI/2,undefined,true);}
-    box('pod-ladder',[.1,3.2,.6],[-14,1.6,69],pipe);
+     // Extend through the curved casing into the flat fascia behind it.
+     box('pod-id-bezel',[.285,.16,.36],[-14.0185,y+.562,z+.995],podVent);
+     const idFace=B.MeshBuilder.CreatePlane('pod-no-'+row+i,{width:.335,height:.135},scene),uv=idFace.getVerticesData('uv');
+     const slot=index-1;
+     for(let j=0;j<uv.length;j+=2){
+      uv[j]=(slot%2*256+3+uv[j]*250)/512;
+      uv[j+1]=1-(Math.floor(slot/2)*102+3+(1-uv[j+1])*96)/512;
+     }
+     idFace.setVerticesData('uv',uv);
+     add(idFace,berthNumbers,[-13.873,y+.562,z+.995]);idFace.rotation.y=-Math.PI/2;}
+    if(!fitting('service-ladder',[6.8,0,75.3]))box('pod-ladder',[.1,3.2,.6],[-14,1.6,69],pipe);
     for(let z=56.8;z<69;z+=2.4)box('pods-ceiling-panel',[1,.04,1],[-11.2,4.03,z],glowMat('pod-panel','#7fe6ff',.9));
     // Set the whole piece down against the back wall, turned a quarter turn so the hatches face the hallway: old (x, z) -> (z - 62.2, 61.3 - x).
     for(const m of framed){const x=m.position.x,z=m.position.z;m.position.x=z-62.2;m.position.z=61.3-x;m.rotation.y+=Math.PI/2;}framed=null;
-    // The moulded surround of each hatch and the room's tiled floor (interior rebuild, phase F): Blender-made, laid over the pods as they are. The pods' own ring,
-    // glass, lights, numbers and every interaction are untouched; the surround wears the pods' Tesana paint.
+    // The moulded surround of each hatch and the room's tiled floor (interior rebuild, phase F): Blender-made, laid over the pods as they are. The new gasket,
+    // glass, lights and numbers share the original hatch centres and interactions; the surround wears the pods' Tesana paint.
     kitAlias.kit_shell=podPaint;
     if(kitPiece('district:pod_facade_3m',[-5.2-1.28,.9-.83,75.45-.22],Math.PI,[],{merge:true})){for(let row=0;row<2;row++)for(let i=0;i<5;i++)if(row||i)kitPiece('district:pod_facade_3m',[-5.2+i*2.6-1.28,.9+row*1.7-.83,75.45-.22],Math.PI,[],{merge:true});
      const g=B.MeshBuilder.CreateGround('pods-floor',{width:33.6,height:7.4},scene),uv=g.getVerticesData('uv');for(let i=0;i<uv.length;i++)uv[i]*=i%2?3.7:16.8;g.setVerticesData('uv',uv);add(g,kitMat('kit_tile'),[0,.027,74.4]);}
@@ -1398,7 +1488,9 @@
     for(const [x,z] of [[2.55,44.2],[-2.55,53.5]])instance('bin',[x,0,z],x>0?-Math.PI/2:Math.PI/2);
     // Stairs at the hallway end rise into the ceiling.
     // The stairs to the smoking terrace: at the east end of the Sleeping Pods room since 2026-11-12 (they used to stand at the end of the hallway), climbing toward the east wall.
-    for(let i=0;i<8;i++)box('stair-step',[.5,.2,2.4],[13.2+i*.45,.1+i*.45,74.4],pipe);for(const dz of [-1.25,1.25])box('stair-rail',[4.2,.08,.08],[14.9,2.6,74.4+dz],amber);
+    if(!fitting('terrace-flight',[13,0,74.4])){
+     for(let i=0;i<8;i++)box('stair-step',[.5,.2,2.4],[13.2+i*.45,.1+i*.45,74.4],pipe);for(const dz of [-1.25,1.25])box('stair-rail',[4.2,.08,.08],[14.9,2.6,74.4+dz],amber);
+    }
 
     // ---- The retro arcade (west room) ---------------------------------------------------------------------------------------------------------------
     // A 1980s arcade kept alive inside the District: patterned carpet, tube lights, posters, and rows of cabinets with CRT screens running their attract loops.
@@ -1485,6 +1577,16 @@
     if(!low){
      podLamp=new B.PointLight('ncz-berth',v(-5.2,1.38,76.7),scene);
      podLamp.renderPriority=1;podLamp.range=1.6;podLamp.parent=target;lights.push(podLamp);
+    }
+    // Match the overhead grilles. Limit the spill to their receivers so a
+    // service light cannot displace a local light on a player or adjacent wall.
+    if(aisleParts.has('terrace-flight'))serviceLamp(12.9,74.4,-1,3.99,true);
+    if(!low)for(const [name,x,z,power] of [['terrace-flight',12.9,74.4,28],['service-ladder',5.2,73.3,12],['wardrobe-case',-10.4,73.3,12]]){
+     const receivers=aisleParts.get(name);
+     if(!receivers?.length)continue;
+     const lamp=new B.PointLight('ncz-service-'+name,v(x,3.76,z),scene);
+     lamp.includedOnlyMeshes=receivers;lamp.diffuse=B.Color3.FromHexString('#c9deff');
+     lamp.range=4.8;lamp.intensity=power;lamp.renderPriority=1;lamp.parent=target;lights.push(lamp);
     }
     // No fog of its own indoors: a denser, darker fog was tried (Nov 2026) and the owner found it everywhere and the VR area too dark, so the interior keeps the scene's light haze.
     // ---- Arcade, VR play area and bar after the owner's references (Nov 2026). The rooms, cabinets, booths, counters, people and every interaction stay; this adds each room's own light and dressing.
@@ -1654,7 +1756,7 @@
     // Merge static meshes by material to keep draw calls low.
     // (by side orientation too: Babylon refuses to merge a model file's meshes with built ones, and the whole material stayed unmerged; night QA 20 Nov 2026)
     for(const [m,all] of staticMeshes)for(const list of Object.values(all.reduce((o,x)=>{(o[x.sideOrientation]=o[x.sideOrientation]||[]).push(x);return o;},{})))if(list.length>1){const merged=B.Mesh.MergeMeshes(list,true,true,undefined,false,false);if(merged){merged.parent=parent;merged.material=m;merged.isPickable=false;if(area==='street')merged.freezeWorldMatrix();
-     if(podLamp&&/^ncz-(tesana-pod-(paint|fabric|rib|vent|facade|lining)|pod-mattress)$/.test(m.name)){
+     if(podLamp&&/^ncz-(berth-seal|tesana-pod-(paint|fabric|rib|vent|facade|lining)|pod-mattress)$/.test(m.name)){
       podLamp.includedOnlyMeshes.push(merged);
      }
      // The wall modules' own metals are used only in the hallway:
@@ -1707,7 +1809,7 @@
   const entryModels={'entry:district_vestibule_wall_6m':{src:'assets/models/district-interior/district_vestibule_wall_6m.glb',scale:1},'entry:district_vestibule_ceiling_6m':{src:'assets/models/district-interior/district_vestibule_ceiling_6m.glb',scale:1},'entry:district_vestibule_floor_6m':{src:'assets/models/district-interior/district_vestibule_floor_6m.glb',scale:1},'entry:district_door_portal_6m':{src:'assets/models/district-interior/district_door_portal_6m.glb',scale:1},'entry:district_scanner_arch_5m':{src:'assets/models/district-interior/district_scanner_arch_5m.glb',scale:1},'entry:district_scanner_kiosk_1m':{src:'assets/models/district-interior/district_scanner_kiosk_1m.glb',scale:1}};
   // The hallway's pieces (phase B of the interior rebuild): interior only.
   const hallModels={'district:hall_wall_2m_a':{src:'assets/models/district-interior/district_hall_wall_2m_a.glb',scale:1},'district:hall_wall_2m_b':{src:'assets/models/district-interior/district_hall_wall_2m_b.glb',scale:1},'district:hall_wall_2m_c':{src:'assets/models/district-interior/district_hall_wall_2m_c.glb',scale:1},'district:hall_wall_2m_d':{src:'assets/models/district-interior/district_hall_wall_2m_d.glb',scale:1},'district:hall_wall_1m':{src:'assets/models/district-interior/district_hall_wall_1m.glb',scale:1},'district:hall_pilaster_05m':{src:'assets/models/district-interior/district_hall_pilaster_05m.glb',scale:1},'district:hall_ceiling_4m':{src:'assets/models/district-interior/district_hall_ceiling_4m.glb',scale:1}};
-  const podModels={'district:pod_facade_3m':{src:'assets/models/district-interior/district_pod_facade_3m.glb',scale:1}};
+  const podModels={'district:aisle':{src:'assets/models/district/aisle.glb',scale:1},'district:pod_facade_3m':{src:'assets/models/district-interior/district_pod_facade_3m.glb',scale:1}};
   const shopModels={'district:scanner_kiosk_1m':{src:'assets/models/district-interior/district_scanner_kiosk_1m.glb',scale:1},'district:shop_counter_8m':{src:'assets/models/district-interior/district_shop_counter_8m.glb',scale:1},'district:shop_bookshelf_3m':{src:'assets/models/district-interior/district_shop_bookshelf_3m.glb',scale:1},'district:shop_gearwall_3m':{src:'assets/models/district-interior/district_shop_gearwall_3m.glb',scale:1},'district:tube_light_2m':{src:'assets/models/district-interior/district_tube_light_2m.glb',scale:1}};
   const arcadeModels={'district:arcade_cabinet_1m':{src:'assets/models/district-interior/district_arcade_cabinet_1m.glb',scale:1},'district:arcade_stool_1m':{src:'assets/models/district-interior/district_arcade_stool_1m.glb',scale:1},'district:arcade_change_1m':{src:'assets/models/district-interior/district_arcade_change_1m.glb',scale:1}};
   const vrModels={'district:vr_rack_1m':{src:'assets/models/district-interior/district_vr_rack_1m.glb',scale:1}};
