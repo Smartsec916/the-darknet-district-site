@@ -4,7 +4,7 @@ Owner direction approved 12 Dec 2026. Follow [permanent art direction](../VOID_R
 
 ## Resume point
 
-**Resume with the remaining pod and departure route.** Work in work/district-fidelity. Check the VR deployment before another merge. Review existing ten berths and remaining start-area issues, then walk both directions via the shared six-metre vestibule. Check the scanner, entrance doors, recovery path, lighting continuity and the first M002 view outside. Follow NULL and Juno, optional stops, encounters and return journeys from the live mission data. See the VR ledger for outstanding optional simulation work.
+**Resume outside the District in Old Town.** Use work/district-fidelity. Verify the vestibule release first. Replace the self-lit brick and generic painted slogans along the first walk to NULL. Compare the live camera with the approved alley experiment, including the unlit wall. Keep F8, guest setup and comparison UI isolated in the lab. Then fit the physical street modules and pavement, check quarter streaming, navigation and sightlines, and follow M002 to Juno Vex and Halden Reyes. Include optional Old Town encounters, The Function and Milked on the route. Preserve the optional District and simulation backlog below.
 
 [PR #820](https://github.com/Smartsec916/the-darknet-district-site/pull/820) · Deployed · 44e3f2ed75bb54897bab72b004b69ec233cd6d09 · Pages 2406 · **Alpha 1.618**. Tests run 2618 and Pages passed. Verified public HUD, five scripts and two GLBs against the merge. In isolated public guest Chrome, saved locally, checked seven non-emitting materials, Reading 3.6, Rest 2.4, vending, upper berth, wardrobe cancel and both stair directions. A second run injected one HTTP 503 per script for menu and creator, then a one-frame renderer fault within the browser only. Both retries succeeded. Retry Preview retained the walker and saved into pod-waking with a valid WebGL context. A single simulated menu.js 503 reproduced a missing New Game and downstream failures. Classic startup dependencies now get one ordered retry. Title readiness precedes the started signal and optional cache warming runs separately. A failed creator frame now pauses the preview with Retry and Cancel while retaining the room, walker and selected look. The original public frame stack is unknown. Test with RECOVERY=1 in tests/fitting-bay-browser.cjs. See work/first/restore-recovery.png and boot-live / boot-drop logs. Local Node tests 2,596 passed, three skipped.
 
@@ -22,10 +22,11 @@ Owner direction approved 12 Dec 2026. Follow [permanent art direction](../VOID_R
 | M001 optional kiosks | Three configurable service bays. See 13 Dec kiosk ledger. | Deployed |
 | M001 optional vending | Three vending bays and product stock. See 13 Dec vending ledger. | Deployed |
 | District bar | Nyx and the oxygen lounge. See 13 Dec oxygen ledger. | Deployed |
-| District arcade | Five active games. See 13 Dec arcade ledger. | Testing |
-| District VR rooms and companions | Viewing strip and attention. See 13 Dec VR ledger. | Testing |
+| District arcade | Five active games. See 13 Dec arcade ledger. | Deployed |
+| District VR rooms and companions | Viewing strip and attention. See 13 Dec VR ledger. | Deployed |
 | Optional simulation scenery | Forest, tropical pier and suite entries checked. Continue inside each world. | Further refinement needed |
-| District exit to M002 | Check vestibule, scanners, access devices, first view out and return. Bring across approved street modules, LOD, instancing, night materials, puddles and organic paint only after matching current doors, traffic, schedules and navigation. | Not reviewed |
+| District vestibule | Shared portal and badge reader. See 13 Dec passage ledger. | Testing |
+| District exit to M002 | First street view and return captured. Fit the approved surfaces, street modules, LOD and organic paint. Preserve doors, traffic, schedules and navigation. | Audited |
 | M002–004 | NULL, Juno and camera objectives, The Function and optional Old Town walk, Milked front and staff route, Eva and Fish, Tea Room and associates. Include market, vendors, services, clubs, apartments and local encounter seeds. | Not reviewed |
 | M005–009 | Avenue, Reyes 105 and Veyra office floors, lift and return, underground arena and tail, Blackrock entrance, contractor network and facility. Review interiors and terminals at objective distance. | Not reviewed |
 | M010–012 | District feed, meeting handoff, Kestrel loadout, port, boarding, flight and warp, Meridian dock and Rook. Include Outskirts and rail connections on first access. | Not reviewed |
@@ -445,7 +446,7 @@ Ready / pod / longest gap (ms) 1080p 5515 / 271 / 176 → 5667 / 398 / 262, Low 
 
 ### District arcade · 13 Dec 2026
 
-**District arcade · Testing.** codex/district-arcade. Five shared cabinet shells, unobstructed attract screens and two local lamps. See work/first/arcade.html, cabSupported and cabBlocked. Public verification pending.
+**District arcade · Deployed.** [PR #825](https://github.com/Smartsec916/the-darknet-district-site/pull/825) · 167862de25b30e8515d9a91574aa95aa36238bed · Pages 2417 deployed. Tests 2629. Verified **Alpha 1.629** against public HUD, script and model hashes. Public guest run with server writes blocked. Five fitted cabinets, lit hardware and five active screens. Verified all five prompts and M001. See work/first/release825.log and arc-live.log.
 
 - Optional stop before the first exit. Use the live district-arcade.js registry over early placeholder plans. Check district-arcade-metashift, hotel, blackout, zombies and overdrive individually. Each has its own display, poster, controls and launch route. Inspected the entry, change machine, carpet, sign lighting and back wall. Preserve specialty controls and original art. No dedicated speaker, required objective or default local Chance Encounter was identified for this bank. Keep the separate arcade-seat activity clear of a standing player. Custom missions, full play sessions, multiplayer, scores and random visitor occupancy need separate checks.
 - The earlier shells covered part of each attract animation. Fit the new open-front hardware around the moving screens and retain fallback controls. tools/fidelity/cabinet.py, one 98,312-byte packed mesh at 1,920 triangles reused five times, no extra texture downloads. Only light sources and displays glow. Keep the overhead spill local to the bank. Inspect the five screens at the door and from E range.
@@ -473,7 +474,7 @@ Ready / pod / longest gap (ms) 720p 5782 / 457 / 254 → 5737 / 488 / 293, 1080p
 
 ### VR viewing strip · 13 Dec 2026
 
-**VR viewing strip · Testing.** codex/district-vr. Fitted selection console and charging bays, two play mats, gaze correction and journey tests. Compare work/first/studio.html, studio-repeat.html and studio-control.html. Public verification pending.
+**VR viewing strip · Deployed.** [PR #826](https://github.com/Smartsec916/the-darknet-district-site/pull/826) · 47c93331ff5a410097aeb9a3b53a9c7ca8e154ef · Pages 2419 deployed. Tests 2631. Verified **Alpha 1.631** against public HUD, script and model hashes. Public guest run with server writes blocked. New dock and terminal, four local light lists and non-emissive mat checked. Opened and closed the experience selector and checked M001. See work/first/release826.log and studio-live.log.
 
 - Optional stop reached from the hall during M001. No new objectives, NPCs, access logic or local Chance Encounter seeds. Separate sessions from the campaign. Sable Quon watches, Cade Moreno and Lumi Ashby take the north and south stations. Respect the existing Pixel visit override. Review occasional off-seat poses in the viewing strip during future crowd work. The test used local simulated account data. No shared hub, paid content, persistent achievement or headset device test.
 - The existing three listed experiences are Relax in a Forest, Tropical Escape and Play in a Bedroom. Keep the unlisted simulator out of the picker. Checked the forest departure, both walk clips, routes past the end gaps and return to the rig. In Tropical Escape used the menu, rack, cast, reel and rod return. The fishing regression simulates progress before the final catch. In the suite checked attention, conversation, gestures, camera distance and mesh continuity. Remaining optional work includes the forest paths, seating and water, beach materials, suite furnishings, extended interactions and shared visits. Keep all original identities, definitions and voice slots.
@@ -516,6 +517,65 @@ Ready / pod / longest gap (ms) 1080p 9045 / 432 / 302 → 5722 / 499 / 389.
 | --- | --- | --- | --- | --- | --- | --- |
 | 1080p | vr hall | 165.1 / 119.4 → 164.9 / 113.5 | 6.06 / 10.8 → 6.06 / 10.5 | 132 / 263016 → 126 / 266088 | 1873 → 1883 | 2625 / 18 → 2625 / 17 |
 | 1080p | vr menu | 165.0 / 117.7 → 164.4 / 112.5 | 6.06 / 9.3 → 6.08 / 9.5 | 130 / 262996 → 124 / 266068 | 1881 → 1743 | 2625 / 16 → 2625 / 15 |
+
+### District vestibule · 13 Dec 2026
+
+**District vestibule · Testing.** codex/district-entrance. New door leaves and scanner reader. Checked both directions and blocked-model recovery. See work/first/passage.html and passage-control.html. Public verification pending.
+
+- Follow the M001 introduction into the optional offer of M002 Eyes on the Street. The tracked route to NULL leads through the two doors. The scan is automatic. The reader has no new action, dialogue, collision or access rule. Keep the first inbound Iris visitor-badge line separate from a District resident's return. Preserve the original door sensors, backing out, transition cover and history. Refer to VESTIBULE_CHECKPOINT.md and district-transition.js.
+- No dedicated side mission, Chance Encounter or resident was identified in the chamber. Check later returns for jobs, visitors and private meeting access. Keep the No Strings mission exclusion, Cherry Byte, street food and Tea Room visits on the exterior review list. Check the existing camera subjects together within 15 m at NULL. No change to quest logic, voice, animation clips or account data.
+- Previous berth and room upgrades retained across the ten sleeping pods. Recheck included preview recovery, lights, hatch, glass, upper berth, wardrobe, stairs, vending and the hall. See work/first/entrySupported.log and entryFallback.log. Keep remaining terrace, off-seat crowd poses, second visits, optional simulations and later M011 access open.
+- Replaced flat lit door faces with profiled Blender shells using the existing hinge-free sliding transforms. leaf.py contributes 1,336 triangles and 62,260 bytes per shared asset. reader.py contributes 1,616 triangles and 79,588 bytes. One primitive per asset, no embedded images. Split the logo and worn finish from the lamp mask. Preserve separate paint for the meeting door. Three local light lists only affect the portal. Non-emissive concrete, tile and metal in both scenes. On missing models keep procedural panels and the previous kiosk.
+- Timed the interior and exterior with local guest saves, fixed camera marks and actual W input at each threshold. No quest or badge changes were injected at the crossing. 900 frames per view per version. Matching host and resolution, stock GPU power management, no forced clock lock. Offline substitutes and hidden passers-by prevent treating these as live server or headset measurements. Ready and pod gap timings are single runs, not steady frame times.
+
+Ready / pod / longest gap (ms) 720p 5747 / 476 / 360 → 6317 / 879 / 671, 1080p 5556 / 596 / 402 → 8203 / 666 / 525, Low 8611 / 997 / 893 → 7586 / 970 / 676.
+
+| Profile | View | Mean / 1% low FPS | Mean / worst ms | Draws / triangles | Device MiB | GPU MHz / CPU % |
+| --- | --- | --- | --- | --- | --- | --- |
+| 720p | exit approach | 165.1 / 122.8 → 128.1 / 65.3 | 6.06 / 8.9 → 7.81 / 17.1 | 244 / 246064 → 242 / 283396 | 1614 → 1620 | 1395 / 21 → 1845 / 18 |
+| 720p | exit leaves | 126.9 / 55.7 → 165.0 / 123.0 | 7.88 / 42.1 → 6.06 / 8.9 | 216 / 235640 → 214 / 272972 | 1614 → 1620 | 1275 / 23 → 1395 / 20 |
+| 720p | exit chamber | 165.0 / 117.5 → 142.5 / 77.7 | 6.06 / 9.0 → 7.02 / 13.8 | 186 / 234676 → 188 / 258628 | 1614 → 1620 | 1155 / 23 → 1080 / 19 |
+| 720p | exit reader | 165.0 / 123.8 → 159.4 / 112.6 | 6.06 / 9.2 → 6.27 / 9.9 | 232 / 341812 → 229 / 349899 | 1615 → 1621 | 1230 / 16 → 1305 / 23 |
+| 720p | street first | 130.8 / 81.9 → 125.5 / 72.6 | 7.64 / 19.3 → 7.97 / 20.6 | 386 / 991700 → 386 / 1002397 | 2095 → 1946 | 1185 / 17 → 1425 / 19 |
+| 720p | street out | 145.4 / 114.9 → 142.3 / 108.8 | 6.88 / 9.4 → 7.03 / 9.9 | 246 / 974665 → 246 / 974689 | 2099 → 1952 | 1005 / 18 → 1005 / 19 |
+| 720p | street return | 110.3 / 74.4 → 58.3 / 32.2 | 9.06 / 18.0 → 17.15 / 41.2 | 505 / 1011417 → 502 / 1036934 | 2100 → 1954 | 945 / 22 → 630 / 24 |
+| 720p | street scanner | 118.2 / 61.1 → 89.5 / 41.1 | 8.46 / 23.1 → 11.18 / 27.5 | 433 / 1010373 → 429 / 1023777 | 2100 → 1954 | 1095 / 20 → 1275 / 22 |
+| 720p | exit return | 70.3 / 52.2 → 75.1 / 49.9 | 14.23 / 20.9 → 13.32 / 23.1 | 1166 / 1218352 → 1159 / 1232323 | 1839 → 1969 | 780 / 21 → 915 / 24 |
+| 1080p | exit approach | 165.0 / 119.7 → 134.2 / 70.8 | 6.06 / 9.2 → 7.45 / 15.0 | 244 / 246064 → 242 / 283396 | 1873 → 1891 | 2490 / 19 → 2595 / 23 |
+| 1080p | exit leaves | 137.2 / 72.8 → 163.1 / 81.7 | 7.29 / 14.4 → 6.13 / 18.4 | 216 / 235640 → 214 / 272972 | 1881 → 1899 | 2625 / 23 → 2490 / 20 |
+| 1080p | exit chamber | 145.5 / 77.1 → 165.0 / 122.3 | 6.88 / 14.2 → 6.06 / 8.7 | 186 / 234676 → 188 / 258628 | 1881 → 1899 | 2625 / 20 → 2580 / 22 |
+| 1080p | exit reader | 163.9 / 94.3 → 105.7 / 64.1 | 6.10 / 14.6 → 9.46 / 16.8 | 232 / 341812 → 228 / 349880 | 1882 → 1900 | 2625 / 24 → 2040 / 24 |
+| 1080p | street first | 98.7 / 46.4 → 130.6 / 68.6 | 10.13 / 23.1 → 7.66 / 18.6 | 386 / 991702 → 386 / 1002394 | 2356 → 2372 | 2625 / 21 → 2520 / 21 |
+| 1080p | street out | 86.8 / 50.6 → 123.3 / 91.0 | 11.52 / 21.1 → 8.11 / 11.4 | 246 / 974665 → 248 / 974693 | 2356 → 2380 | 1995 / 19 → 2040 / 25 |
+| 1080p | street return | 107.7 / 48.3 → 90.5 / 63.6 | 9.28 / 25.9 → 11.05 / 19.9 | 505 / 1011417 → 501 / 1035493 | 2359 → 2382 | 1965 / 24 → 2100 / 24 |
+| 1080p | street scanner | 112.6 / 73.8 → 102.2 / 70.8 | 8.88 / 14.4 → 9.78 / 20.0 | 433 / 1010373 → 429 / 1023777 | 2359 → 2382 | 2130 / 21 → 2445 / 21 |
+| 1080p | exit return | 65.4 / 39.7 → 65.7 / 51.0 | 15.29 / 30.2 → 15.22 / 21.9 | 1161 / 1218280 → 1158 / 1231685 | 2074 → 2177 | 1305 / 25 → 1650 / 20 |
+| Low | exit approach | 164.5 / 114.4 → 165.0 / 127.5 | 6.08 / 10.5 → 6.06 / 8.1 | 104 / 118964 → 103 / 135070 | 1338 → 1365 | 465 / 27 → 630 / 14 |
+| Low | exit leaves | 162.8 / 88.0 → 165.0 / 121.1 | 6.14 / 23.2 → 6.06 / 9.3 | 90 / 113752 → 89 / 129858 | 1341 → 1369 | 435 / 20 → 495 / 15 |
+| Low | exit chamber | 165.0 / 114.1 → 164.7 / 96.1 | 6.06 / 10.0 → 6.07 / 21.4 | 76 / 113232 → 77 / 122648 | 1341 → 1369 | 360 / 24 → 450 / 16 |
+| Low | exit reader | 165.0 / 121.8 → 165.0 / 123.5 | 6.06 / 9.0 → 6.06 / 8.9 | 82 / 146784 → 84 / 150888 | 1341 → 1369 | 360 / 19 → 495 / 20 |
+| Low | street first | 131.5 / 68.2 → 164.9 / 112.6 | 7.61 / 21.0 → 6.06 / 15.3 | 165 / 162306 → 165 / 167652 | 1666 → 1748 | 510 / 22 → 675 / 20 |
+| Low | street out | 164.0 / 101.5 → 165.0 / 120.6 | 6.10 / 12.4 → 6.06 / 8.7 | 101 / 153428 → 100 / 153438 | 1670 → 1748 | 405 / 18 → 405 / 17 |
+| Low | street return | 120.7 / 47.0 → 162.1 / 113.4 | 8.28 / 33.6 → 6.17 / 10.8 | 231 / 172523 → 228 / 182308 | 1672 → 1749 | 585 / 24 → 555 / 17 |
+| Low | street scanner | 139.6 / 41.9 → 165.0 / 124.3 | 7.16 / 45.9 → 6.06 / 8.9 | 190 / 169350 → 188 / 176052 | 1672 → 1749 | 585 / 19 → 630 / 20 |
+| Low | exit return | 102.7 / 38.7 → 130.5 / 98.7 | 9.74 / 27.8 → 7.66 / 10.4 | 462 / 398168 → 459 / 405851 | 1698 → 1701 | 390 / 22 → 555 / 19 |
+
+1080p repeats at 1,800 frames per view
+
+Ready / pod / longest gap (ms) 1080p 5813 / 458 / 370 → 7556 / 772 / 579.
+
+| Profile | View | Mean / 1% low FPS | Mean / worst ms | Draws / triangles | Device MiB | GPU MHz / CPU % |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1080p | exit approach | 165.0 / 122.0 → 164.3 / 109.7 | 6.06 / 10.4 → 6.09 / 12.0 | 244 / 246064 → 242 / 283396 | 1873 → 1874 | 2610 / 17 → 2340 / 20 |
+| 1080p | exit leaves | 165.0 / 123.0 → 165.0 / 121.4 | 6.06 / 8.6 → 6.06 / 8.8 | 216 / 235640 → 214 / 272972 | 1743 → 1882 | 2610 / 18 → 2445 / 17 |
+| 1080p | exit chamber | 165.0 / 122.6 → 164.4 / 112.4 | 6.06 / 9.4 → 6.08 / 11.5 | 186 / 234676 → 188 / 258628 | 1755 → 1882 | 2625 / 16 → 2550 / 19 |
+| 1080p | exit reader | 162.4 / 95.4 → 149.4 / 89.9 | 6.16 / 26.4 → 6.70 / 14.9 | 233 / 341825 → 228 / 349880 | 1756 → 1883 | 2625 / 18 → 2625 / 30 |
+| 1080p | street out | 137.3 / 87.5 → 101.1 / 45.9 | 7.28 / 16.2 → 9.89 / 29.3 | 246 / 974665 → 246 / 974689 | 2343 → 2358 | 2415 / 19 → 1785 / 24 |
+| 1080p | street return | 85.3 / 38.7 → 91.3 / 49.5 | 11.72 / 38.0 → 10.95 / 25.8 | 506 / 1013294 → 502 / 1038513 | 2345 → 2210 | 1455 / 23 → 2235 / 23 |
+| 1080p | street scanner | 101.0 / 66.6 → 108.8 / 80.0 | 9.90 / 22.3 → 9.19 / 18.2 | 432 / 1010373 → 428 / 1023805 | 2345 → 2224 | 2070 / 19 → 2625 / 19 |
+| 1080p | exit return | 50.1 / 24.1 → 68.5 / 35.1 | 19.96 / 49.9 → 14.60 / 120.5 | 1178 / 1223075 → 1165 / 1233726 | 2089 → 2124 | 1260 / 21 → 1545 / 21 |
+
+Interpret the full spread. The repeated approach and chamber average stayed within 0.03 ms of baseline, with lows down by 10 to 12 FPS. The reader sample at 2,625 MHz took 0.54 ms more with 30% vs 18% host load. The exterior facing the brick had unchanged draws and only 24 extra submitted triangles. The initial 1080p comparison improved there but the slower-clock repeat lost 36 FPS. The route back improved in the long sample, with one 120.5 ms frame and a remaining 1,165 draws. Investigate that sightline and the scan transition separately. No general performance gain inferred.
 
 ## Per-stop procedure
 
