@@ -4,7 +4,7 @@ Owner direction approved 12 Dec 2026. Follow [permanent art direction](../VOID_R
 
 ## Resume point
 
-**Resume at the VR desk and both booths.** Work in work/district-fidelity. Verify the arcade deployment before another merge. Inspect spare headsets, session triggers, companions, session exit and controller handling, then revisit outstanding starting area and pod issues. Follow both vestibules, scanners and doors through the first M002 departure into NeoChinatown. Continue along the actual main and optional routes with encounter triggers and return visits.
+**Resume with the remaining pod and departure route.** Work in work/district-fidelity. Check the VR deployment before another merge. Review existing ten berths and remaining start-area issues, then walk both directions via the shared six-metre vestibule. Check the scanner, entrance doors, recovery path, lighting continuity and the first M002 view outside. Follow NULL and Juno, optional stops, encounters and return journeys from the live mission data. See the VR ledger for outstanding optional simulation work.
 
 [PR #820](https://github.com/Smartsec916/the-darknet-district-site/pull/820) · Deployed · 44e3f2ed75bb54897bab72b004b69ec233cd6d09 · Pages 2406 · **Alpha 1.618**. Tests run 2618 and Pages passed. Verified public HUD, five scripts and two GLBs against the merge. In isolated public guest Chrome, saved locally, checked seven non-emitting materials, Reading 3.6, Rest 2.4, vending, upper berth, wardrobe cancel and both stair directions. A second run injected one HTTP 503 per script for menu and creator, then a one-frame renderer fault within the browser only. Both retries succeeded. Retry Preview retained the walker and saved into pod-waking with a valid WebGL context. A single simulated menu.js 503 reproduced a missing New Game and downstream failures. Classic startup dependencies now get one ordered retry. Title readiness precedes the started signal and optional cache warming runs separately. A failed creator frame now pauses the preview with Retry and Cancel while retaining the room, walker and selected look. The original public frame stack is unknown. Test with RECOVERY=1 in tests/fitting-bay-browser.cjs. See work/first/restore-recovery.png and boot-live / boot-drop logs. Local Node tests 2,596 passed, three skipped.
 
@@ -21,9 +21,10 @@ Owner direction approved 12 Dec 2026. Follow [permanent art direction](../VOID_R
 | M001 shop, district-iris and admin | Register, staff lighting, introduction and private fixtures. See the 13 Dec ledger. | Deployed |
 | M001 optional kiosks | Three configurable service bays. See 13 Dec kiosk ledger. | Deployed |
 | M001 optional vending | Three vending bays and product stock. See 13 Dec vending ledger. | Deployed |
-| District bar | Nyx and the oxygen lounge. See 13 Dec oxygen ledger. | Testing |
+| District bar | Nyx and the oxygen lounge. See 13 Dec oxygen ledger. | Deployed |
 | District arcade | Five active games. See 13 Dec arcade ledger. | Testing |
-| District VR rooms and companions | Review headset entry, session transitions, interactions, companion identity, expressions, gaze, gestures and contacts. Respect availability and reserved slots. | Not reviewed |
+| District VR rooms and companions | Viewing strip and attention. See 13 Dec VR ledger. | Testing |
+| Optional simulation scenery | Forest, tropical pier and suite entries checked. Continue inside each world. | Further refinement needed |
 | District exit to M002 | Check vestibule, scanners, access devices, first view out and return. Bring across approved street modules, LOD, instancing, night materials, puddles and organic paint only after matching current doors, traffic, schedules and navigation. | Not reviewed |
 | M002–004 | NULL, Juno and camera objectives, The Function and optional Old Town walk, Milked front and staff route, Eva and Fish, Tea Room and associates. Include market, vendors, services, clubs, apartments and local encounter seeds. | Not reviewed |
 | M005–009 | Avenue, Reyes 105 and Veyra office floors, lift and return, underground arena and tail, Blackrock entrance, contractor network and facility. Review interiors and terminals at objective distance. | Not reviewed |
@@ -406,7 +407,7 @@ Ready / pod / longest gap (ms) Low 5001 / 422 / 317 → 8718 / 602 / 457.
 
 ### Nyx and the oxygen lounge · 13 Dec 2026
 
-**Nyx and the oxygen lounge · Testing.** codex/district-oxygen. New bar, floor, booths, bottle profiles, non-emissive finishes and localized lights. The south liner hides fully covered render meshes at the counter. Compare work/first/lounge.html and lounge-entrance.html. Public release and live guest check pending.
+**Nyx and the oxygen lounge · Deployed.** [PR #824](https://github.com/Smartsec916/the-darknet-district-site/pull/824) · 30d1d6628ba33dc8c3e9b9c209633a76ba56363e · Pages 2415 deployed. Tests 2627. Verified **Alpha 1.627** against public HUD, script and model hashes. Public guest run with server writes blocked. Rechecked the counter, Nyx’s lights, the bartender prompt and M001. See work/first/release824.log and nyx-live.log.
 
 - The district-bar prompt in M001 is an optional conversation. The authored speaker key is Bartender, tied to nyx-district. The existing scene has a line and automatic dismissal. Do not turn decorative menus or masks into transactions. District Errand also lists visit-bar and visit-shop with a return to Iris in beginner.js. The visit/report chain, custom mission-giver offers and external encounter overrides still need independent quest playthroughs. No default local Chance Encounter seed was moved or added.
 - Inspected the original actor at the approach, counter and conversation. Check the enabled model because the procedural fallback uses the same node name. Observed idle, wipe, talk and automatic idle return. Her alternate look-around is conditional. Preserve speech, timing, model, scale, gestures and voice. Revisit subtle hand contact and inherited crowd animation under real activity. No new access rules.
@@ -469,6 +470,52 @@ Ready / pod / longest gap (ms) 720p 5782 / 457 / 254 → 5737 / 488 / 293, 1080p
 | Low | arcade blackout | 164.9 / 130.2 → 165.0 / 126.1 | 6.06 / 8.1 → 6.06 / 8.4 | 49 / 114004 → 45 / 120124 | 1309 → 1327 | 690 / 12 → 330 / 11 |
 | Low | arcade zombies | 165.0 / 126.6 → 165.0 / 122.1 | 6.06 / 8.2 → 6.06 / 8.6 | 53 / 113480 → 53 / 119792 | 1309 → 1327 | 930 / 12 → 330 / 12 |
 | Low | arcade overdrive | 165.0 / 125.0 → 165.0 / 126.4 | 6.06 / 8.5 → 6.06 / 8.4 | 39 / 113128 → 35 / 117340 | 1309 → 1327 | 300 / 13 → 315 / 15 |
+
+### VR viewing strip · 13 Dec 2026
+
+**VR viewing strip · Testing.** codex/district-vr. Fitted selection console and charging bays, two play mats, gaze correction and journey tests. Compare work/first/studio.html, studio-repeat.html and studio-control.html. Public verification pending.
+
+- Optional stop reached from the hall during M001. No new objectives, NPCs, access logic or local Chance Encounter seeds. Separate sessions from the campaign. Sable Quon watches, Cade Moreno and Lumi Ashby take the north and south stations. Respect the existing Pixel visit override. Review occasional off-seat poses in the viewing strip during future crowd work. The test used local simulated account data. No shared hub, paid content, persistent achievement or headset device test.
+- The existing three listed experiences are Relax in a Forest, Tropical Escape and Play in a Bedroom. Keep the unlisted simulator out of the picker. Checked the forest departure, both walk clips, routes past the end gaps and return to the rig. In Tropical Escape used the menu, rack, cast, reel and rod return. The fishing regression simulates progress before the final catch. In the suite checked attention, conversation, gestures, camera distance and mesh continuity. Remaining optional work includes the forest paths, seating and water, beach materials, suite furnishings, extended interactions and shared visits. Keep all original identities, definitions and voice slots.
+- Generated concourse.py (1,920 triangles, 97,652 bytes) and cradle.py (3,332 triangles, 173,700 bytes) for the District. One primitive each with the existing PBR atlas. Preserve streamed headsets, controller rings, prompt and collision. Replace the stretched menu with a 512 × 384 live surface and keep booth spill off the hallway. Test the bare non-emissive pads and painted line separately from active perimeter strips. Verified substituted and blocked assets in work/first/studioLive.log and studioFallback.log. The menu returned the same three choices in each.
+- tests/vr-viewing-strip.cjs leaves via the current hatch and waits for the actual prompt before selecting a session. Run the booth exit, fishing and close-up tests against a local host with the verified asset cache. See work/first/final-booth-exit.log, coast-retest.log and roll-room.log. After the correction 151 samples of Nadia, Kai, Zane and Luna peaked at about four degrees with no missing mesh parts or bind poses. The group test starts at the actual terminal. Its old street spawn and fixed 800 ms delay could start the next simulation before the District was ready. Wait for walking mode in the District. Nadia and Kai reached 8.22 and 8.88 degrees of added roll on separate close-ups. The repeating gestures differ across runs. Correct excess inclination about the final gaze axis while preserving the animation and keep the original 8-degree regression limit.
+- Desktop Chrome, 900 frames per fixed mark, roaming crowd hidden. Repeated the two 1080p central views at 1,800 frames due to different 1% lows. Local clocks sampled with no simultaneous builds during measurements. Compare clock and CPU samples before interpreting performance. At 2,625 MHz the last pair held 6.06–6.08 ms means with six fewer calls per view but 1% lows fell 119.4 to 113.5 and 117.7 to 112.5. Other runs changed direction, including one slower baseline menu at 2,490 MHz. Do not claim a speedup. Recheck long transition frames and the cost of the larger 5 Hz screen uncapped. These figures measure the District viewing strip with a capped display. Simulation worlds and actor tests were separate.
+
+Ready / pod / longest gap (ms) 720p 5813 / 519 / 306 → 5722 / 436 / 359, 1080p 5547 / 441 / 309 → 5652 / 438 / 329, Low 5404 / 559 / 447 → 5432 / 544 / 442.
+
+| Profile | View | Mean / 1% low FPS | Mean / worst ms | Draws / triangles | Device MiB | GPU MHz / CPU % |
+| --- | --- | --- | --- | --- | --- | --- |
+| 720p | vr rack | 165.0 / 122.0 → 165.0 / 121.8 | 6.06 / 9.3 → 6.06 / 8.6 | 236 / 287248 → 236 / 293236 | 1610 → 1618 | 1260 / 18 → 1290 / 17 |
+| 720p | vr hall | 165.0 / 118.9 → 164.8 / 120.6 | 6.06 / 9.3 → 6.07 / 9.6 | 132 / 263016 → 126 / 266088 | 1610 → 1618 | 1125 / 16 → 1140 / 15 |
+| 720p | vr menu | 165.0 / 124.7 → 165.0 / 121.3 | 6.06 / 8.6 → 6.06 / 8.9 | 130 / 262996 → 124 / 266068 | 1610 → 1618 | 1245 / 18 → 1200 / 15 |
+| 720p | vr north | 165.0 / 122.0 → 165.0 / 124.0 | 6.06 / 8.9 → 6.06 / 8.3 | 98 / 262460 → 98 / 261788 | 1610 → 1618 | 1380 / 14 → 1380 / 16 |
+| 720p | vr south | 165.0 / 123.3 → 165.0 / 122.0 | 6.06 / 9.0 → 6.06 / 8.9 | 106 / 262740 → 106 / 262068 | 1610 → 1618 | 1410 / 15 → 1380 / 18 |
+| 1080p | vr rack | 165.0 / 118.3 → 165.0 / 124.5 | 6.06 / 10.7 → 6.06 / 8.5 | 236 / 287248 → 236 / 293236 | 1873 → 1883 | 2625 / 18 → 2625 / 18 |
+| 1080p | vr hall | 165.0 / 128.4 → 164.8 / 120.5 | 6.06 / 8.0 → 6.07 / 8.8 | 132 / 263016 → 126 / 266088 | 1881 → 1892 | 2625 / 14 → 2625 / 16 |
+| 1080p | vr menu | 164.9 / 122.8 → 165.0 / 126.1 | 6.06 / 8.5 → 6.06 / 8.6 | 130 / 262996 → 124 / 266068 | 1881 → 1892 | 2625 / 13 → 2625 / 14 |
+| 1080p | vr north | 164.6 / 117.0 → 165.0 / 125.7 | 6.08 / 10.5 → 6.06 / 8.6 | 98 / 262460 → 98 / 261788 | 1881 → 1892 | 2625 / 21 → 2625 / 18 |
+| 1080p | vr south | 165.0 / 122.6 → 165.0 / 123.8 | 6.06 / 8.7 → 6.06 / 8.4 | 106 / 262740 → 106 / 262068 | 1881 → 1892 | 2625 / 17 → 2625 / 17 |
+| Low | vr rack | 165.0 / 124.7 → 165.0 / 125.7 | 6.06 / 8.5 → 6.06 / 8.4 | 99 / 121282 → 99 / 124254 | 1325 → 1351 | 390 / 16 → 420 / 15 |
+| Low | vr hall | 165.0 / 122.6 → 165.0 / 124.0 | 6.06 / 8.4 → 6.06 / 8.3 | 52 / 114802 → 49 / 116338 | 1329 → 1355 | 345 / 13 → 345 / 11 |
+| Low | vr menu | 165.0 / 126.9 → 165.0 / 125.3 | 6.06 / 8.2 → 6.06 / 8.8 | 51 / 114792 → 48 / 116328 | 1330 → 1355 | 375 / 16 → 390 / 11 |
+| Low | vr north | 165.0 / 122.1 → 165.0 / 120.5 | 6.06 / 9.0 → 6.06 / 8.8 | 37 / 114534 → 37 / 114198 | 1330 → 1355 | 405 / 15 → 405 / 10 |
+| Low | vr south | 165.0 / 118.9 → 165.0 / 125.7 | 6.06 / 9.5 → 6.06 / 8.3 | 40 / 114666 → 40 / 114330 | 1330 → 1355 | 405 / 14 → 405 / 16 |
+
+1080p repeats
+
+Ready / pod / longest gap (ms) 1080p 5765 / 471 / 308 → 5838 / 571 / 351.
+
+| Profile | View | Mean / 1% low FPS | Mean / worst ms | Draws / triangles | Device MiB | GPU MHz / CPU % |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1080p | vr hall | 161.8 / 99.9 → 165.2 / 118.2 | 6.18 / 13.0 → 6.05 / 10.0 | 132 / 263016 → 126 / 266088 | 1875 → 1869 | 2625 / 21 → 2625 / 26 |
+| 1080p | vr menu | 136.8 / 82.4 → 164.9 / 119.7 | 7.31 / 14.4 → 6.07 / 9.3 | 130 / 262996 → 124 / 266068 | 1743 → 1878 | 2490 / 20 → 2625 / 29 |
+
+Ready / pod / longest gap (ms) 1080p 9045 / 432 / 302 → 5722 / 499 / 389.
+
+| Profile | View | Mean / 1% low FPS | Mean / worst ms | Draws / triangles | Device MiB | GPU MHz / CPU % |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1080p | vr hall | 165.1 / 119.4 → 164.9 / 113.5 | 6.06 / 10.8 → 6.06 / 10.5 | 132 / 263016 → 126 / 266088 | 1873 → 1883 | 2625 / 18 → 2625 / 17 |
+| 1080p | vr menu | 165.0 / 117.7 → 164.4 / 112.5 | 6.06 / 9.3 → 6.08 / 9.5 | 130 / 262996 → 124 / 266068 | 1881 → 1743 | 2625 / 16 → 2625 / 15 |
 
 ## Per-stop procedure
 

@@ -203,8 +203,10 @@
     const yw=node.rotation.y+att.yaw,want=new B.Vector3(Math.sin(yw)*Math.cos(att.pitch),Math.sin(att.pitch),Math.cos(yw)*Math.cos(att.pitch)).normalize(),f=forward();
     att.err={yaw:C.wrap(yawOf(want)-yawOf(f)),pitch:pitchOf(want)-pitchOf(f)};
     const goalYaw=yawOf(f)+Math.max(-C.maxCorrection.yaw,Math.min(C.maxCorrection.yaw,att.err.yaw)),goalPitch=pitchOf(f)+Math.max(-C.maxCorrection.pitch,Math.min(C.maxCorrection.pitch,att.err.pitch));
-    const rollOf=()=>{if(!att.up)return 0;const u=B.Vector3.TransformNormal(att.up,bones.Head.getWorldMatrix()).normalize(),fw=forward(),r=B.Vector3.Cross(u,fw);return Math.asin(Math.max(-1,Math.min(1,r.normalize().y)));};
-    const roll0=att.debug?rollOf():0;
+    // The ear line is perpendicular to the current gaze. Read it after forward() refreshed the chain.
+    const rightOf=fw=>B.Vector3.Cross(B.Vector3.TransformNormal(att.up,bones.Head.getWorldMatrix()),fw).normalize();
+    const tilt=right=>Math.asin(Math.max(-1,Math.min(1,right.y)));
+    const roll0=att.up?tilt(rightOf(f)):0;
     // Turns one bone so a world direction `from` becomes `to`, worked out in the bone's parent space (the glTF root mirrors the skeleton, so a
     // world-space rotation would flip the vertical part). frac: the share of that turn this bone takes.
     const turnBone=(b,from,to,frac)=>{refresh(b);b.parent.getWorldMatrix().invertToRef(M1);const fp=B.Vector3.TransformNormal(from,M1).normalize(),wp=B.Vector3.TransformNormal(to,M1).normalize();
@@ -217,9 +219,16 @@
      const goal=acc*att.weight,frac=done>=1?0:Math.max(0,Math.min(1,(goal-done)/(1-done)));done=goal;if(!frac)continue;
      let now=forward();const p0=pitchOf(now);if(Math.abs(p0)<1.4){const y0=yawOf(now);turnBone(b,dir(y0,0),dir(y0+C.wrap(goalYaw-y0),0),frac);}
      now=forward();const y1=yawOf(now),p1=pitchOf(now);turnBone(b,now,dir(y1,p1+(goalPitch-p1)),frac);
+     if(name==='Head'&&att.up){
+      // Preserve the authored tilt when pitching an already inclined face. Turning around
+      // the final gaze leaves the target unchanged, including with the mirrored glTF skeleton.
+      const fw=forward(),right=rightOf(fw),up=B.Vector3.Cross(fw,right);
+      const angle=C.gazeBank(roll0,tilt(right),up.y);
+      if(angle)turnBone(b,right,right.scale(Math.cos(angle)).addInPlace(up.scale(Math.sin(angle))),1);
+     }
      (att.last[name]??=new B.Quaternion()).copyFrom(b.rotationQuaternion);}
     // What this pass added to the clip's pose (degrees; read by tests/vr-companion-close-browser.cjs): never past C.maxCorrection, no sideways tip.
-    if(att.debug){const f2=forward();att.added={yaw:C.wrap(yawOf(f2)-yawOf(f))/DEG,pitch:(pitchOf(f2)-pitchOf(f))/DEG,roll:(rollOf()-roll0)/DEG};
+    if(att.debug){const f2=forward();att.added={yaw:C.wrap(yawOf(f2)-yawOf(f))/DEG,pitch:(pitchOf(f2)-pitchOf(f))/DEG,roll:(att.up?tilt(rightOf(f2))-roll0:0)/DEG};
      att.post={want:want.asArray().map(v=>+v.toFixed(3)),before:f.asArray().map(v=>+v.toFixed(3)),after:f2.asArray().map(v=>+v.toFixed(3)),w:+att.weight.toFixed(2),yawRel:C.wrap(yawOf(f2)-node.rotation.y)/DEG,pitch:pitchOf(f2)/DEG};}}
    // ---- Breath and sway: a small rotation of the spine and shoulders about the body's own axes on top of whatever
    // the clip is doing, so nobody ever stands perfectly still. Taken off again before the next frame's animation, so

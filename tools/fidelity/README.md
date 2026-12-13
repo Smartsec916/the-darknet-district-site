@@ -78,3 +78,9 @@ Use PODS=1 AISLE=1 LOUNGE=1 in tests/fitting-bay-browser.cjs with Nyx available.
 Run Blender in background with --factory-startup --python-exit-code 1 --python tools/fidelity/cabinet.py, then node tools/fidelity/pack.cjs --cabinet. Review work/fidelity/cabinet.png and copy the packed cabinet.glb into void-runner/assets/models/district. Keep the central opening aligned with the runtime screen and avoid placing geometry across the control deck. The Hotel artwork and game-specific controls stay in the scene.
 
 Use PODS=1 AISLE=1 CABINETS=1 for tests/fitting-bay-browser.cjs. Repeat with QUALITY=low BLOCK_CABINET=1. Exercise each E prompt and verify that Exit Game returns focus to the same cabinet. Use the local server for game sessions.
+
+## VR viewing strip
+
+Generate tools/fidelity/concourse.py and tools/fidelity/cradle.py in separate background Blender processes with --factory-startup --python-exit-code 1. Pack each with node tools/fidelity/pack.cjs --concourse or --cradle. Review the previews in work/fidelity before copying the corresponding packed GLBs to void-runner/assets/models/district. The sloped display stays at its original pivot. Check the headset straps and six controller rings from the aisle and at the dock.
+
+Use PODS=1 AISLE=1 STUDIO=1 with tests/fitting-bay-browser.cjs. Repeat with QUALITY=low BLOCK_STUDIO=1. Run tests/vr-booth-exit-browser.cjs, tests/tropical-fishing-browser.cjs and tests/vr-companion-close-browser.cjs separately with a local asset host. Verify the listed experiences, motion at both glass ends, exit, conversation, gaze and non-emissive flooring.

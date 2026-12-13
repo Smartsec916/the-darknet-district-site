@@ -24,7 +24,8 @@ const wanted=(process.env.COMPANIONS||Object.keys(files).join(',')).split(',').f
  await page.route('https://**/*',r=>r.abort());await page.route('**/api/**',r=>r.fulfill({status:503,body:'offline test'}));await page.route('**/firebase-auth.js',r=>r.fulfill({status:503,body:'offline test'}));
  await page.goto(base+'/void-runner.html');await page.waitForFunction(()=>VoidStartup.started,null,{timeout:120000});
  await page.evaluate(async()=>{leaveMenu();state=C.fresh();state.quest='open';state.universe.freeTravel=true;state.story.flags.tutorialSkipped=true;state.location='earth';state.universe.currentSystem='sol';
-  Object.assign(state.story.flags,{metAdmin:true,metIris:true,districtDoor:true,districtBadge:true});await enterWalking('sacramento');Object.assign(walker,{x:61,z:-65,yaw:0,pitch:0});});
+  Object.assign(state.story.flags,{metAdmin:true,metIris:true,districtDoor:true,districtBadge:true,area:'district',keymapSeen:true});await enterWalking(VoidDistrictArea.keyFor(state));
+  const [x,z]=VoidNeoChinatown.toWorld(-5.91,36);Object.assign(walker,{x,z,yaw:Math.PI/2,pitch:.2});});
  await page.waitForFunction(()=>VoidAssets.pending===0&&walkingLocation?.id==='neochinatown',null,{timeout:180000});
  // One sample: parts in view but not drawn, parts switched off, the nearest vertex to the camera, the attention numbers, the arms.
  const sample=()=>page.evaluate(()=>{const B=BABYLON,x=VoidVR.session.world.companions[0],n=x.node,sc=n.getScene(),cam=sc.activeCamera,eye=cam.globalPosition;
@@ -72,7 +73,9 @@ const wanted=(process.env.COMPANIONS||Object.keys(files).join(',')).split(',').f
   assert(report[id].addYaw<=limits.addYaw+1&&report[id].addPitch<=limits.addPitch+1,id+': added turn within maxCorrection');
   assert(report[id].roll<8,id+': the attention pass keeps the head level (added roll '+report[id].roll.toFixed(1)+' degrees)');
   assert.equal(report[id].tpose,0,id+': no arms-out bind pose');
-  await page.evaluate(()=>{for(let k=0;k<6&&mode==='dialogue';k++)advanceSpeech?.();VoidVR.exit();});await page.waitForTimeout(800);}
+  await page.evaluate(()=>{for(let k=0;k<6&&mode==='dialogue';k++)advanceSpeech?.();VoidVR.exit();});
+  await page.waitForFunction(()=>!VoidVR.busy&&!VoidVR.active&&mode==='walking'&&walkingLocation?.area==='interior',null,{timeout:120000});
+ }
  fs.writeFileSync(path.join(out,'report.json'),JSON.stringify(report,null,1));
  assert.deepEqual(errors,[],'no page errors');console.log('PASS: companions stay whole up close',wanted.join(', '));
 }finally{await browser.close();}})().catch(e=>{console.error(e);process.exitCode=1;});

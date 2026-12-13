@@ -499,6 +499,17 @@
     turnSpeed: the fastest a standing companion turns on the spot, radians a second (no spinning on the heels). */
  const behindAt=150*DEG,maxCorrection={yaw:80*DEG,pitch:35*DEG},turnSpeed=1.9;
  const reach={x:[-1.9,1.9],y:[-.35,2.35],z:[-1.9,1.9]};
+ // Keep the ear line's elevation close to the animated pose while looking up or down.
+ // right.y = sin(bank) * cos(pitch), up.y = cos(bank) * cos(pitch). Leave small
+ // changes alone and fade the correction as the reference to the horizon disappears.
+ function gazeBank(original,current,upY){
+  const delta=current-original,slack=4*DEG;
+  if(Math.abs(delta)<=slack||upY<=.2)return 0;
+  const y=Math.sin(current),horizontal=Math.hypot(y,upY);
+  const goal=Math.sin(original+Math.sign(delta)*slack);
+  const angle=Math.asin(Math.max(-1,Math.min(1,goal/horizontal)))-Math.atan2(y,upY);
+  return Math.max(-12*DEG,Math.min(12*DEG,angle))*Math.min(1,(upY-.2)/.25);
+ }
  const headMoves={'glance-back':.35,'head-tilt':.55,coy:.55,laugh:.7,'blow-kiss':.7,shrug:.8,'sit-enter':.5,'sit-exit':.5,wave:.85};
  const headWeight=clip=>{const n=String(clip||'');for(const [k,w] of Object.entries(headMoves))if(n===k||n.endsWith('-'+k))return w;return 1;};
  // One step of an on-the-spot turn toward `want` (radians): eases in and out, never faster than turnSpeed. v: the turn's current speed (rad/s).
@@ -604,6 +615,6 @@
     m.setVerticesData(B.VertexBuffer.ColorKind,rgba,false,4);m.hasVertexAlpha=false;cavityDone.add(m.geometry);report.cavity++;});}
   return report;}
 
- const api={defaults,settings,floorOffset,register,get,voiceOf,pairs,list,file,resolve,requiredClips,clipFor,pick,brain,look,ease,wrap,chain,behindAt,maxCorrection,turnSpeed,reach,headWeight,turnStep,glideAt,path,companions,party,partySize,offered,looks,option,chosen,wears,lookTextures,variantTextures,lookMaterials,variantMaterials,savedLooks,saveLook,speaks,isSkin,hasOrm,tier,cavity,breath,breathWeight,finish};
+ const api={defaults,settings,floorOffset,register,get,voiceOf,pairs,list,file,resolve,requiredClips,clipFor,pick,brain,look,ease,wrap,chain,behindAt,maxCorrection,turnSpeed,reach,headWeight,gazeBank,turnStep,glideAt,path,companions,party,partySize,offered,looks,option,chosen,wears,lookTextures,variantTextures,lookMaterials,variantMaterials,savedLooks,saveLook,speaks,isSkin,hasOrm,tier,cavity,breath,breathWeight,finish};
  if(typeof module!=='undefined')module.exports=api;else root.VoidVRCompanions=api;
 })(globalThis);

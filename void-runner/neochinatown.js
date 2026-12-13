@@ -933,7 +933,6 @@
     // The partition between the booths.
     boothGlass.specularColor=B.Color3.Black();boothGlass.diffuseColor=new B.Color3(.1,.13,.16);boothGlass.emissiveColor=B.Color3.Black();   // The owner, 15 Nov 2026: a big white glare sat on the VR play area's glass (the pane's shine catching the hallway lamps); the pane is now clear
     box('vr-glass-partition',[7.9,2.9,.06],[-12.55,1.45,36],boothGlass,false);box('vr-partition-top',[7.9,.1,.12],[-12.55,2.95,36],boothFrame);
-    rooms.vr(booths);
     // Viewing strip: a rail and a bench along the hallway side, a soft floor line.
     box('vr-rail',[.06,.06,13.6],[-7.6,1,36],pipe);for(const z of [30,34,38,42])box('vr-rail-post',[.06,1,.06],[-7.6,.5,z],pipe);
     // Interior rebuild, phase C: the room and both booths stay as they are; the walls get the hallway's lining (cyan in the north booth, magenta in the south)
@@ -944,34 +943,6 @@
     if(!instance('couch',[-4.6,0,41.5],-Math.PI/2))box('vr-bench',[1,.45,3],[-4.6,.22,41.5],mat('chair','#2a2340',{rough:.7}));
     characterModel('crew-vr-watch',target,[-5.4,0,33],true);
 
-    // The VR terminal (the owner, 2026-10-28): a dark kiosk on the spot where E opens the VR menu, facing the hallway, with
-    // cyan/magenta edge light and a live screen (experience list, scan line, pulsing prompt). Its collision is the
-    // 'arcade-terminal' solid; the interaction prompt sits at its screen.
-    const terminal=(()=>{const X=-6.85,Z=36,face=-Math.PI/2,dark=mat('kiosk-shell','#121419',{rough:.32,metal:.85}),trim=mat('kiosk-trim','#24272e',{rough:.25,metal:.9});
-     box('kiosk-plinth',[.72,.1,1.12],[X,.05,Z],trim,false);box('kiosk-pedestal',[.34,.95,.62],[X-.04,.57,Z],dark,false);
-     const head=box('kiosk-head',[.2,.86,1.14],[X+.03,1.42,Z],dark,false);head.rotation.z=.26;
-     for(const s of [-1,1]){const strip=box('kiosk-edge',[.03,.86,.03],[X+.14,1.42,Z+s*.58],s<0?cyan:magenta,false);strip.rotation.z=.26;}
-     const halo=box('kiosk-halo',[.04,.03,1.0],[X-.07,1.86,Z],cyan,false);void halo;
-     box('kiosk-base-glow',[.9,.01,1.3],[X+.05,.012,Z],mat('kiosk-floor','#05060a',{glow:'#1b5e66'}),false);
-     // The screen: drawn on a canvas each fifth of a second.
-     const W=256,H=320,t=new B.DynamicTexture('ncz-vr-terminal-screen',{width:W,height:H},scene,true);textures.push(t);
-     const sm=new B.StandardMaterial('ncz-vr-terminal-screen',scene);owned.push(sm);sm.diffuseColor=B.Color3.Black();sm.specularColor=B.Color3.Black();sm.emissiveTexture=t;sm.disableLighting=true;
-     // On the head's front face, so it leans back with it.
-     const screen=B.MeshBuilder.CreatePlane('kiosk-screen',{width:.98,height:.74},scene);screen.material=sm;screen.parent=head;screen.isPickable=false;
-     screen.position.set(.102,.02,0);screen.rotation.y=face;
-     // The terminal's own list (hidden experiences such as the Combat Simulator never appear).
-     const items=(root.VoidVR?.listed?.()||[]).map(e=>e.title.toUpperCase()).slice(0,4);if(!items.length)items.push('RELAX IN A FOREST','TROPICAL ESCAPE','PLAY IN A BEDROOM');let clock=0,redraw=0;
-     function draw(){const g=t.getContext();g.fillStyle='#04060b';g.fillRect(0,0,W,H);
-      g.strokeStyle='rgba(56,232,255,.55)';g.lineWidth=2;g.strokeRect(6,6,W-12,H-12);
-      g.fillStyle='#38e8ff';g.font='bold 22px monospace';g.fillText('VR // ARCADE',18,40);g.fillStyle='#ff3fb4';g.fillRect(18,50,90,3);
-      g.font='14px monospace';items.forEach((it,i)=>{const y=86+i*42,hot=Math.floor(clock/1.6)%items.length===i;g.fillStyle=hot?'rgba(56,232,255,.18)':'rgba(255,255,255,.04)';g.fillRect(14,y-20,W-28,32);
-       g.fillStyle=hot?'#e8fbff':'#7f97a8';g.fillText((hot?'> ':'  ')+it,20,y);});
-      // Little live bars and a sweeping scan line.
-      for(let i=0;i<10;i++){const h=6+Math.abs(Math.sin(clock*2+i*.9))*20;g.fillStyle=i%2?'#ff3fb4':'#38e8ff';g.fillRect(20+i*14,250-h,9,h);}
-      const pulse=.55+.45*Math.sin(clock*4);g.fillStyle='rgba(232,251,255,'+pulse.toFixed(2)+')';g.font='bold 16px monospace';g.fillText('[E] SELECT EXPERIENCE',20,284);
-      const sy=(clock*60)%H;g.fillStyle='rgba(56,232,255,.08)';g.fillRect(8,sy,W-16,6);t.update();}
-     draw();
-     return {tick(dt){clock+=dt;redraw-=dt;if(redraw<=0){redraw=.2;draw();}},screen};})();
     // The wardrobe mirror: a wall panel on the south wall of the sleeping-pod room, east of the music screen (character-creator.js owns the screen it opens). Free and unlimited.
     // Three fittings share one atlas. Keep the original fallback geometry if the model is unavailable.
     const aisleParts=new Map();
@@ -1144,8 +1115,58 @@
       if(p.timer>0||p.c.busy)continue;const [clip,hold,turn,after]=p.routine[p.step++%p.routine.length];p.want=turn;
       if(after){const len=p.c.playOnce(clip,after);p.timer=Math.max(.3,len)+(rand()*.3);}else{p.c.play(clip);p.timer=hold*(.8+rand()*.45);}}}
 
-    // Bar and lounge: counter, bottles, booths, bartender, patrons.
     const trim=aisleParts.get('wardrobe-case')?.[0]?.material;
+    const deskParts=[],rackParts=[],studioParts=new Map(),studio=[];
+    const rack=sharedFitting('cradle',-5.8,28.5,rackParts);
+    try{batch=studioParts;rooms.vr(booths,!!rack);}
+    finally{batch=staticMeshes;}
+    // Only isolate surfaces that need the two fixtures above the mats.
+    for(const [m,list] of studioParts)if(!m.name.startsWith('ncz-dr-vr-')||m.disableLighting){
+     if(!staticMeshes.has(m))staticMeshes.set(m,[]);
+     staticMeshes.get(m).push(...list);studioParts.delete(m);
+    }
+    mergeFittings(studioParts,mesh=>studio.push(mesh));
+    // The VR terminal (the owner, 2026-10-28): a dark kiosk on the spot where E opens the VR menu, facing the hallway, with
+    // cyan/magenta edge light and a live screen (experience list, scan line, pulsing prompt). Its collision is the
+    // 'arcade-terminal' solid; the interaction prompt sits at its screen.
+    const terminal=(()=>{const X=-6.85,Z=36,face=-Math.PI/2,dark=mat('kiosk-shell','#121419',{rough:.32,metal:.85}),trim=mat('kiosk-trim','#24272e',{rough:.25,metal:.9});
+     const shell=sharedFitting('concourse',X,Z,deskParts);
+     const head=shell?new B.TransformNode('kiosk-head',scene):box('kiosk-head',[.2,.86,1.14],[X+.03,1.42,Z],dark,false);
+     if(shell){head.parent=target;head.position.set(X+.03,1.42,Z);}
+     else{
+      box('kiosk-plinth',[.72,.1,1.12],[X,.05,Z],trim,false);
+      box('kiosk-pedestal',[.34,.95,.62],[X-.04,.57,Z],dark,false);
+     }
+     head.rotation.z=.26;
+     for(const side of [-1,1]){
+      const led=box('kiosk-edge',[.019,.797,.017],[shell ? .147 : .106,0,side*.565],side<0?cyan:magenta,false);
+      led.parent=head;
+     }
+     box('kiosk-halo',[.04,.03,1.0],[X-.07,1.86,Z],cyan,false);
+     // The screen: drawn on a canvas each fifth of a second.
+     const W=512,H=384,t=new B.DynamicTexture('ncz-vr-terminal-screen',{width:W,height:H},scene,true);textures.push(t);
+     const sm=new B.StandardMaterial('ncz-vr-terminal-screen',scene);owned.push(sm);sm.diffuseColor=B.Color3.Black();sm.specularColor=B.Color3.Black();sm.emissiveTexture=t;sm.disableLighting=true;
+     // On the head's front face, so it leans back with it.
+     const screen=B.MeshBuilder.CreatePlane('kiosk-screen',{width:.98,height:.74},scene);screen.material=sm;screen.parent=head;screen.isPickable=false;
+     screen.position.set(.102,.02,0);screen.rotation.y=face;
+     // The terminal's own list (hidden experiences such as the Combat Simulator never appear).
+     const items=(root.VoidVR?.listed?.()||[]).map(e=>e.title.toUpperCase()).slice(0,4);if(!items.length)items.push('RELAX IN A FOREST','TROPICAL ESCAPE','PLAY IN A BEDROOM');let clock=0,redraw=0;
+     function draw(){const g=t.getContext();g.fillStyle='#04060b';g.fillRect(0,0,W,H);
+      g.strokeStyle='rgba(56,232,255,.55)';g.lineWidth=2;g.strokeRect(9,9,W-18,H-18);
+      g.fillStyle='#8dedff';g.font='bold 34px monospace';g.fillText('VR // ARCADE',29,58);
+      g.fillStyle='#ff3fb4';g.fillRect(30,72,105,4);
+      g.font='bold 24px monospace';items.forEach((it,i)=>{
+       const y=119+i*48,hot=Math.floor(clock/1.6)%items.length===i;
+       g.fillStyle=hot?'rgba(56,232,255,.23)':'rgba(255,255,255,.05)';g.fillRect(26,y-30,W-52,42);
+       g.fillStyle=hot?'#f0ffff':'#bed5dd';g.fillText((hot?'> ':'  ')+it,39,y,W-78);
+      });
+      for(let i=0;i<10;i++){const h=6+Math.abs(Math.sin(clock*2+i*.9))*22;g.fillStyle=i%2?'#ff3fb4':'#38e8ff';g.fillRect(335+i*15,62-h,10,h);}
+      const pulse=.74+.26*Math.sin(clock*4);g.fillStyle='rgba(232,251,255,'+pulse.toFixed(2)+')';g.font='bold 25px monospace';g.fillText('[E] SELECT EXPERIENCE',31,345);
+      const sy=(clock*70)%H;g.fillStyle='rgba(56,232,255,.08)';g.fillRect(10,sy,W-20,5);t.update();}
+     draw();
+     return {tick(dt){clock+=dt;redraw-=dt;if(redraw<=0){redraw=.2;draw();}},screen};})();
+
+    // Bar and lounge: counter, bottles, booths, bartender, patrons.
     const lounge=[],barParts=new Map();
     const counterShell=sharedFitting('oxygen',10,38.47,lounge);
     const banquettes=new Map();
@@ -1856,6 +1877,19 @@
      for(const part of receivers)part._resyncLightSources?.();
     };
     pendingCases.forEach(lightCase);
+    // The spill is confined to the fittings. Keep the room and actors on their original light lists.
+    for(const [key,meshes,x,y,z,hue,range,power] of [
+     ['dock',rackParts,-5.8,2.41,29.04,'#c9e5ff',2.6,6.2],
+     ['menu',deskParts,-6.14,1.65,36,'#b8edff',2.3,3.4],
+     ['north',studio,-12.7,3.35,32.5,'#82ddeb',5.7,27],
+     ['south',studio,-12.7,3.35,39.5,'#f696c2',5.7,27]
+    ]){
+     if(!meshes.length)continue;
+     const lamp=new B.PointLight('ncz-studio-'+key,v(x,y,z),scene);
+     lamp.includedOnlyMeshes=meshes;lamp.diffuse=B.Color3.FromHexString(hue);
+     lamp.intensity=power;lamp.range=range;lamp.renderPriority=1;lamp.parent=districtRoot;lights.push(lamp);
+     for(const mesh of meshes)mesh._resyncLightSources?.();
+    }
     for(const [z,tint] of [[59.9,'#ffcecf'],[64.1,'#b6e6ff']]){
      const lamp=new B.PointLight('ncz-cabinets-'+z,v(-6.6,3.88,z),scene);
      lamp.includedOnlyMeshes=arcadeReceivers;lamp.diffuse=B.Color3.FromHexString(tint);
@@ -2176,7 +2210,7 @@
   const podModels={'district:aisle':{src:'assets/models/district/aisle.glb',scale:1},'district:pod_facade_3m':{src:'assets/models/district-interior/district_pod_facade_3m.glb',scale:1}};
   const shopModels={'district:booth':{src:'assets/models/district/booth.glb',scale:1},'district:oxygen':{src:'assets/models/district/oxygen.glb',scale:1},'district:dispenser':{src:'assets/models/district/dispenser.glb',scale:1},'district:service-terminal':{src:'assets/models/district/service-terminal.glb',scale:1},'district:scanner_kiosk_1m':{src:'assets/models/district-interior/district_scanner_kiosk_1m.glb',scale:1},'district:shop_counter_8m':{src:'assets/models/district-interior/district_shop_counter_8m.glb',scale:1},'district:shop_bookshelf_3m':{src:'assets/models/district-interior/district_shop_bookshelf_3m.glb',scale:1},'district:shop_gearwall_3m':{src:'assets/models/district-interior/district_shop_gearwall_3m.glb',scale:1},'district:tube_light_2m':{src:'assets/models/district-interior/district_tube_light_2m.glb',scale:1}};
   const arcadeModels={'district:cabinet':{src:'assets/models/district/cabinet.glb',scale:1},'district:arcade_cabinet_1m':{src:'assets/models/district-interior/district_arcade_cabinet_1m.glb',scale:1},'district:arcade_stool_1m':{src:'assets/models/district-interior/district_arcade_stool_1m.glb',scale:1},'district:arcade_change_1m':{src:'assets/models/district-interior/district_arcade_change_1m.glb',scale:1}};
-  const vrModels={'district:vr_rack_1m':{src:'assets/models/district-interior/district_vr_rack_1m.glb',scale:1}};
+  const vrModels={'district:cradle':{src:'assets/models/district/cradle.glb',scale:1},'district:concourse':{src:'assets/models/district/concourse.glb',scale:1},'district:vr_rack_1m':{src:'assets/models/district-interior/district_vr_rack_1m.glb',scale:1}};
   const hallModels2={'district:shop_gun_rifle':{src:'assets/models/district-interior/district_shop_gun_rifle.glb',scale:1},'district:shop_gun_smg':{src:'assets/models/district-interior/district_shop_gun_smg.glb',scale:1},'district:shop_gun_shotgun':{src:'assets/models/district-interior/district_shop_gun_shotgun.glb',scale:1},'district:shop_gun_pistol':{src:'assets/models/district-interior/district_shop_gun_pistol.glb',scale:1},'district:hall_wall_2m_ka':{src:'assets/models/district-interior/district_hall_wall_2m_ka.glb',scale:1},'district:hall_wall_2m_kb':{src:'assets/models/district-interior/district_hall_wall_2m_kb.glb',scale:1},'district:hall_wall_2m_kc':{src:'assets/models/district-interior/district_hall_wall_2m_kc.glb',scale:1},'district:hall_wall_2m_kd':{src:'assets/models/district-interior/district_hall_wall_2m_kd.glb',scale:1},'district:hall_wall_1m_k':{src:'assets/models/district-interior/district_hall_wall_1m_k.glb',scale:1},'district:hall_pilaster_05m_k':{src:'assets/models/district-interior/district_hall_pilaster_05m_k.glb',scale:1},'district:hall_wall_4m_a':{src:'assets/models/district-interior/district_hall_wall_4m_a.glb',scale:1},'district:hall_services_4m':{src:'assets/models/district-interior/district_hall_services_4m.glb',scale:1},'district:hall_header_4m':{src:'assets/models/district-interior/district_hall_header_4m.glb',scale:1},'district:hall_header_5m':{src:'assets/models/district-interior/district_hall_header_5m.glb',scale:1},'district:hall_header_6m':{src:'assets/models/district-interior/district_hall_header_6m.glb',scale:1},'district:prop_crates_1m':{src:'assets/models/district-interior/district_prop_crates_1m.glb',scale:1},'district:prop_bench_2m':{src:'assets/models/district-interior/district_prop_bench_2m.glb',scale:1}};
   const models={...entryModels,...hallModels,...hallModels2,...podModels,...shopModels,...arcadeModels,...vrModels,'crowd:npc-security':{src:'assets/models/crowd/npc-security.glb',background:true},'crowd:npc-club-f':{src:'assets/models/crowd/npc-club-f.glb',background:true},   /* the VR booth players Cade and Lumi (district-people.js figure; before 18 Nov 2026 vr-player-a/b) */'district:couch':{src:'assets/models/district/couch.glb',scale:.5},'district:bin':{src:'assets/models/district/bin.glb',scale:.6},'district:chair':{src:'assets/models/district/chair.glb',scale:1},
    // Purchased vending machine (CGTrader, Royalty Free no AI): kept out of the public repository; the live site gets it,

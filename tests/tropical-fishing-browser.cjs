@@ -11,8 +11,11 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');cons
  await page.goto(base+'/void-runner.html');await page.waitForFunction(()=>window.VoidStartup?.started);
  await page.click('[data-action=menu-new]');const c=page.locator('[data-action=menu-new-confirm]');if(await c.count())await c.click();
  await page.waitForSelector('#character-creator.on');await page.waitForFunction(()=>!document.querySelector('[data-cc=confirm]').disabled);await page.locator('[data-cc=confirm]').click();
- await page.waitForFunction(()=>mode==='pod-waking'&&walker&&VoidAssets.pending===0);await page.waitForSelector('#pod-wake:not([hidden])');await page.keyboard.press('KeyE');await page.waitForFunction(()=>mode==='walking');
- await page.evaluate(()=>VoidVR.launch('tropical',{}));await page.waitForFunction(()=>walkingLocation?.kind==='vr'&&mode==='walking'&&!VoidVR.busy);
+ await page.waitForFunction(()=>mode==='pod-waking'&&walker&&VoidAssets.pending===0);
+ await require('./vr-viewing-strip.cjs')(page);
+ await page.keyboard.press('KeyE');
+ await page.locator('[data-vr="pick:tropical"]').click({timeout:7500});
+ await page.waitForFunction(()=>walkingLocation?.kind==='vr'&&mode==='walking'&&!VoidVR.busy);
  const spot={position:[21.5,1.7,25]};
  const act=()=>page.evaluate(()=>VoidVR.session.world.interact({id:'vr-fish'})),notice=()=>page.evaluate(()=>document.getElementById('notice').textContent);
  const prompt=()=>page.evaluate(()=>document.getElementById('walking-interact').textContent),hint=()=>page.evaluate(()=>{const h=document.getElementById('vr-fish-hint');return h&&!h.hidden?h.textContent+(h.dataset.help==='1'?'#help':''):'';});
@@ -24,7 +27,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');cons
  const rack=await page.evaluate(()=>walkingLocation.interactions.find(i=>i.id==='vr-rack').position);
  await stand(rack[0]-1.1,rack[2],Math.PI/2);await until('TAKE A FISHING ROD');
  if(shots){await page.evaluate(()=>{walker.x=21.0;walker.z=13.2;walker.yaw=.62;walker.pitch=.18;});await page.waitForTimeout(1500);await page.screenshot({path:shots+'/rack-'+W+'.png'});await stand(rack[0]-1.1,rack[2],Math.PI/2);}
- await page.keyboard.press('KeyE');assert.equal((await fstate()).rod,true);assert.match(await notice(),/take a fishing rod/);await until('RETURN THE ROD');
+ await until('TAKE A FISHING ROD');await page.keyboard.press('KeyE');await page.waitForFunction(()=>VoidVR.session.world.fishing().rod,null,{timeout:5000});assert.match(await notice(),/take a fishing rod/);await until('RETURN THE ROD');
  // two places, two directions: off the right side halfway out, and off the left side near the end
  for(const [x,z,yaw] of [[21.5,22,Math.PI/2],[20.7,31,-Math.PI/2+.4]]){await stand(x,z,yaw);await until('\\] CAST$');assert.equal(await hint(),'');
   await page.keyboard.press('KeyE');   // the real key, through the game's own interaction picker
@@ -45,7 +48,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');cons
  const click=()=>page.evaluate(()=>dispatchEvent(new MouseEvent('mousedown',{button:0,bubbles:true,cancelable:true})));
  const bite=()=>page.waitForFunction(()=>VoidVR.session.world.fishing().state==='bite');
  // too early: a click while waiting reels in with nothing
- await act();assert.match(await notice(),/draw the rod back/);assert.equal((await state()).state,'casting');await page.waitForFunction(()=>VoidVR.session.world.fishing().state==='waiting');await page.screenshot({path:'/tmp/fishing.png'});await click();assert.match(await notice(),/too early/);assert.equal((await state()).state,'idle');
+ await act();assert.match(await notice(),/draw the rod back/);assert.equal((await state()).state,'casting');await page.waitForFunction(()=>VoidVR.session.world.fishing().state==='waiting');if(shots)await page.screenshot({path:shots+'/fishing.png'});await click();assert.match(await notice(),/too early/);assert.equal((await state()).state,'idle');
  // a bite, but not looking at the float: nothing is landed
  await act();await bite();await away();await click();assert.match(await notice(),/Look at the float/);
  // looking at it and clicking lands the fish; the count and its kind are kept

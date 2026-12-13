@@ -26,3 +26,17 @@ test('the culling reach covers a body standing, sitting, lying back and with arm
  const R=C.reach;assert(R.y[0]<0&&R.y[1]>2.2,'below the floor to above a raised hand');assert(R.x[0]<=-1.8&&R.x[1]>=1.8&&R.z[0]<=-1.8&&R.z[1]>=1.8,'a body lying down either way from its origin');
 });
 test('glides are smooth and end exactly where they should',()=>{assert.equal(C.glideAt(0,2,0),0);assert.equal(C.glideAt(0,2,1),2);assert.equal(C.glideAt(0,2,5),2);assert(Math.abs(C.glideAt(0,2,.5)-1)<1e-12);assert(C.glideAt(0,2,.1)<.1);});
+
+test('gaze keeps a tilted ear line near the clip without flattening authored gestures',()=>{
+ for(const side of [-1,1]){
+  const bank=side*46*DEG;
+  const tilt=(p,r)=>Math.asin(Math.cos(p)*Math.sin(r));
+  const from=tilt(39*DEG,bank),to=tilt(19*DEG,bank);
+  assert.ok(Math.abs(to-from)>8*DEG);
+  const correction=C.gazeBank(from,to,Math.cos(19*DEG)*Math.cos(bank));
+  assert.ok(Math.abs(correction)<=12*DEG);
+  assert.ok(Math.abs(tilt(19*DEG,bank+correction)-from)<=4.01*DEG);
+  assert.equal(C.gazeBank(from,from+side*.03,.7),0);
+  assert.equal(C.gazeBank(from,to,.01),0);
+ }
+});
