@@ -69,6 +69,7 @@ const server=http.createServer((req,res)=>{
  if(fallback)await page.route('**/aisle.glb*',r=>r.abort());
  if(process.env.BLOCK_DISPENSER==='1')await page.route('**/dispenser.glb*',r=>r.abort());
  if(process.env.BLOCK_OUTER==='1')await page.route('**/vending-neon.vrpak*',r=>r.abort());
+ if(process.env.BLOCK_CABINET==='1')await page.route('**/cabinet.glb*',r=>r.abort());
  if(process.env.BLOCK_LOUNGE==='1')await page.route(/\/(?:oxygen|booth)\.glb(?:\?.*)?$/,r=>r.abort());
  if(process.env.BLOCK_TERMINAL==='1')await page.route('**/service-terminal.glb*',r=>r.abort());
  const bareCounter=process.env.BLOCK_COUNTER==='1';
@@ -303,6 +304,34 @@ const server=http.createServer((req,res)=>{
    await shot('bar-dialogue',20);
    await page.waitForFunction(()=>!speech&&mode==='walking'&&VoidBabylon.scene.animationGroups.some(a=>a.name==='crowd:npc-nyx-idle'&&a.isPlaying),null,{timeout:24000});
    await at('bar-return',0,74.3,0);
+  }
+  if(process.env.CABINETS==='1'){
+   const {GAMES}=require('../void-runner/district-arcade.js');
+   const cabinets=await page.evaluate(()=>VoidNeoChinatown.arcade);
+   await at('arcade-door',-4.55,61.9,Math.PI/2,.12);
+   const counts=await page.evaluate(()=>{
+    const scene=VoidBabylon.scene,all=scene.meshes.filter(m=>m.isEnabled());
+    const shells=all.filter(m=>m.name.startsWith('district:cabinet-')&&m.getTotalVertices());
+    return [shells.length,all.filter(m=>m.name==='arcade-cab-screen').length,
+     scene.textures.filter(t=>t.name.startsWith('ncz-arcade-screen-')).length,
+     shells.every(m=>!m.isPickable&&m.lightSources.slice(0,4).filter(l=>l.name.startsWith('ncz-cabinets-')).length===2),
+     scene.materials.filter(m=>/^ncz-(arcade-poster-|arcade-carpet|hotel-cabinet)/.test(m.name)).every(m=>!m.emissiveTexture&&m.emissiveColor.asArray().every(c=>c===0))];
+   });
+   assert.deepEqual(counts,[fallback||process.env.BLOCK_CABINET==='1'?0:cabinets.length,5,5,true,true]);
+   for(const c of cabinets){
+    const game=GAMES[c.game];
+    await at(c.id,c.x+1.35,c.z,Math.PI/2,.12);
+    const selected=await page.evaluate(()=>VoidExplorer.select(walker,walkingLocation,i=>!i.when||VoidStory.matches(state,i.when))?.game);
+    assert.equal(selected,c.game);
+    await page.keyboard.press('KeyE');
+    const frame=page.frameLocator('iframe[title="'+game.title+'"]');
+    await frame.locator('body').waitFor({timeout:10000});
+    assert.equal(await frame.locator('body').evaluate(b=>b.ownerDocument.location.pathname),'/'+game.page);
+    await page.locator('[data-arcade=leave]').click();
+    await page.waitForFunction(()=>mode==='walking',null,{timeout:5000});
+    assert.equal(await page.locator('iframe[title="'+game.title+'"]').count(),0);
+   }
+   await at('arcade-return',0,74.3,0);
   }
   if(process.env.BRIEFING==='1'){
    const visible=()=>page.evaluate(()=>VoidBabylon.scene.getMeshByName('district:aisle-briefing-table')?.isEnabled()||false);

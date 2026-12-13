@@ -4,7 +4,7 @@ Owner direction approved 12 Dec 2026. Follow [permanent art direction](../VOID_R
 
 ## Resume point
 
-**Resume at the five playable cabinets.** Use work/district-fidelity and check current main. Verify Nyx before the next merge. Walk from the oxygen bar into the arcade. Audit the games, art, attract loops, controls, change machine, seating, carpet, player input handoff and return. Inspect the VR room, companions, session controls, any remaining starting area and pod issues, both vestibules, scanners, doors and first M002 departure into NeoChinatown next. Follow main and optional progression outside, including encounter triggers and return visits.
+**Resume at the VR desk and both booths.** Work in work/district-fidelity. Verify the arcade deployment before another merge. Inspect spare headsets, session triggers, companions, session exit and controller handling, then revisit outstanding starting area and pod issues. Follow both vestibules, scanners and doors through the first M002 departure into NeoChinatown. Continue along the actual main and optional routes with encounter triggers and return visits.
 
 [PR #820](https://github.com/Smartsec916/the-darknet-district-site/pull/820) · Deployed · 44e3f2ed75bb54897bab72b004b69ec233cd6d09 · Pages 2406 · **Alpha 1.618**. Tests run 2618 and Pages passed. Verified public HUD, five scripts and two GLBs against the merge. In isolated public guest Chrome, saved locally, checked seven non-emitting materials, Reading 3.6, Rest 2.4, vending, upper berth, wardrobe cancel and both stair directions. A second run injected one HTTP 503 per script for menu and creator, then a one-frame renderer fault within the browser only. Both retries succeeded. Retry Preview retained the walker and saved into pod-waking with a valid WebGL context. A single simulated menu.js 503 reproduced a missing New Game and downstream failures. Classic startup dependencies now get one ordered retry. Title readiness precedes the started signal and optional cache warming runs separately. A failed creator frame now pauses the preview with Retry and Cancel while retaining the room, walker and selected look. The original public frame stack is unknown. Test with RECOVERY=1 in tests/fitting-bay-browser.cjs. See work/first/restore-recovery.png and boot-live / boot-drop logs. Local Node tests 2,596 passed, three skipped.
 
@@ -22,6 +22,7 @@ Owner direction approved 12 Dec 2026. Follow [permanent art direction](../VOID_R
 | M001 optional kiosks | Three configurable service bays. See 13 Dec kiosk ledger. | Deployed |
 | M001 optional vending | Three vending bays and product stock. See 13 Dec vending ledger. | Deployed |
 | District bar | Nyx and the oxygen lounge. See 13 Dec oxygen ledger. | Testing |
+| District arcade | Five active games. See 13 Dec arcade ledger. | Testing |
 | District VR rooms and companions | Review headset entry, session transitions, interactions, companion identity, expressions, gaze, gestures and contacts. Respect availability and reserved slots. | Not reviewed |
 | District exit to M002 | Check vestibule, scanners, access devices, first view out and return. Bring across approved street modules, LOD, instancing, night materials, puddles and organic paint only after matching current doors, traffic, schedules and navigation. | Not reviewed |
 | M002–004 | NULL, Juno and camera objectives, The Function and optional Old Town walk, Milked front and staff route, Eva and Fish, Tea Room and associates. Include market, vendors, services, clubs, apartments and local encounter seeds. | Not reviewed |
@@ -440,6 +441,34 @@ Ready / pod / longest gap (ms) 1080p 5515 / 271 / 176 → 5667 / 398 / 262, Low 
 | --- | --- | --- | --- | --- | --- | --- |
 | 1080p | bar room | 119.6 / 76.8 → 119.6 / 81.2 | 8.36 / 26.4 → 8.36 / 14.5 | 440 / 853420 → 445 / 891741 | 1863 → 1907 | 1845 / 18 → 2325 / 20 |
 | Low | bar room | 165.0 / 124.1 → 160.4 / 122.5 | 6.06 / 8.5 → 6.23 / 9.2 | 144 / 296329 → 149 / 302686 | 1350 → 1345 | 375 / 15 → 405 / 17 |
+
+### District arcade · 13 Dec 2026
+
+**District arcade · Testing.** codex/district-arcade. Five shared cabinet shells, unobstructed attract screens and two local lamps. See work/first/arcade.html, cabSupported and cabBlocked. Public verification pending.
+
+- Optional stop before the first exit. Use the live district-arcade.js registry over early placeholder plans. Check district-arcade-metashift, hotel, blackout, zombies and overdrive individually. Each has its own display, poster, controls and launch route. Inspected the entry, change machine, carpet, sign lighting and back wall. Preserve specialty controls and original art. No dedicated speaker, required objective or default local Chance Encounter was identified for this bank. Keep the separate arcade-seat activity clear of a standing player. Custom missions, full play sessions, multiplayer, scores and random visitor occupancy need separate checks.
+- The earlier shells covered part of each attract animation. Fit the new open-front hardware around the moving screens and retain fallback controls. tools/fidelity/cabinet.py, one 98,312-byte packed mesh at 1,920 triangles reused five times, no extra texture downloads. Only light sources and displays glow. Keep the overhead spill local to the bank. Inspect the five screens at the door and from E range.
+- Local browser used E, checked each embedded page and Exit Game back to the same prompt. See work/first/cabOrder.log, cabSupported.log and cabBlocked.log. Timings below use 900 frames per view with hidden roaming crowd, separated from local builds. All three profiles reached the display limit. Clocks varied most on Low. No general speedup inferred. Check the higher peak transition gaps separately from steady frames.
+
+Ready / pod / longest gap (ms) 720p 5782 / 457 / 254 → 5737 / 488 / 293, 1080p 5773 / 458 / 234 → 5703 / 402 / 296, Low 5100 / 469 / 362 → 5513 / 510 / 404.
+
+| Profile | View | Mean / 1% low FPS | Mean / worst ms | Draws / triangles | Device MiB | GPU MHz / CPU % |
+| --- | --- | --- | --- | --- | --- | --- |
+| 720p | arcade metashift | 165.1 / 120.6 → 165.0 / 124.8 | 6.06 / 8.8 → 6.06 / 8.8 | 124 / 236068 → 116 / 244492 | 1578 → 1583 | 990 / 17 → 990 / 14 |
+| 720p | arcade hotel | 165.0 / 119.8 → 165.0 / 120.3 | 6.06 / 9.0 → 6.06 / 8.9 | 134 / 236212 → 128 / 249028 | 1578 → 1583 | 1005 / 15 → 1005 / 14 |
+| 720p | arcade blackout | 164.9 / 123.1 → 165.1 / 120.6 | 6.06 / 8.4 → 6.06 / 8.6 | 134 / 236212 → 126 / 248452 | 1578 → 1583 | 1020 / 16 → 1005 / 14 |
+| 720p | arcade zombies | 165.0 / 119.7 → 165.0 / 118.9 | 6.06 / 9.5 → 6.06 / 10.9 | 140 / 235156 → 140 / 247780 | 1578 → 1583 | 1035 / 14 → 1005 / 14 |
+| 720p | arcade overdrive | 165.0 / 121.1 → 165.0 / 119.7 | 6.06 / 8.7 → 6.06 / 8.8 | 108 / 234756 → 100 / 243180 | 1578 → 1583 | 1035 / 16 → 1005 / 15 |
+| 1080p | arcade metashift | 165.0 / 123.0 → 165.0 / 122.0 | 6.06 / 8.7 → 6.06 / 8.6 | 124 / 236068 → 116 / 244492 | 1840 → 1837 | 2025 / 15 → 2025 / 17 |
+| 1080p | arcade hotel | 164.9 / 120.6 → 165.0 / 123.6 | 6.06 / 9.1 → 6.06 / 8.7 | 134 / 236212 → 128 / 249028 | 1849 → 1861 | 2100 / 15 → 2070 / 14 |
+| 1080p | arcade blackout | 165.1 / 121.3 → 165.0 / 124.3 | 6.06 / 8.6 → 6.06 / 8.4 | 135 / 236218 → 126 / 248452 | 1849 → 1861 | 2085 / 16 → 2070 / 17 |
+| 1080p | arcade zombies | 165.0 / 120.8 → 165.0 / 120.3 | 6.06 / 8.8 → 6.06 / 9.3 | 140 / 235156 → 140 / 247780 | 1849 → 1861 | 2145 / 14 → 2070 / 14 |
+| 1080p | arcade overdrive | 165.0 / 125.7 → 165.0 / 120.8 | 6.06 / 8.2 → 6.06 / 9.2 | 108 / 234756 → 100 / 243180 | 1849 → 1862 | 2145 / 16 → 2130 / 20 |
+| Low | arcade metashift | 165.0 / 122.3 → 165.1 / 129.3 | 6.06 / 8.5 → 6.06 / 8.1 | 47 / 113944 → 43 / 118156 | 1305 → 1323 | 1005 / 12 → 330 / 12 |
+| Low | arcade hotel | 165.0 / 125.7 → 165.0 / 125.7 | 6.06 / 8.4 → 6.06 / 8.3 | 50 / 114008 → 47 / 120416 | 1309 → 1327 | 1020 / 12 → 330 / 12 |
+| Low | arcade blackout | 164.9 / 130.2 → 165.0 / 126.1 | 6.06 / 8.1 → 6.06 / 8.4 | 49 / 114004 → 45 / 120124 | 1309 → 1327 | 690 / 12 → 330 / 11 |
+| Low | arcade zombies | 165.0 / 126.6 → 165.0 / 122.1 | 6.06 / 8.2 → 6.06 / 8.6 | 53 / 113480 → 53 / 119792 | 1309 → 1327 | 930 / 12 → 330 / 12 |
+| Low | arcade overdrive | 165.0 / 125.0 → 165.0 / 126.4 | 6.06 / 8.5 → 6.06 / 8.4 | 39 / 113128 → 35 / 117340 | 1309 → 1327 | 300 / 13 → 315 / 15 |
 
 ## Per-stop procedure
 

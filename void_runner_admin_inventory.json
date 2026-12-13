@@ -79415,7 +79415,7 @@
       "spawn"
     ]
   },
-  "revision": "416ab7d602ffab4e",
+  "revision": "2fe87458b97eb9c0",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -99381,7 +99381,7 @@
     },
     {
       "source": "void-runner/neochinatown.js",
-      "line": 1748,
+      "line": 1753,
       "text": "const playableGames=new Set((root.VoidNeoChinatown?.arcade||api.arcade).filter(c=>c.playable).map(c=>c.game));   /* a switched-on cabinet invites play; only the placeholders say COMING SOON */",
       "kind": "source-reference"
     },
@@ -103612,7 +103612,7 @@
     "void-runner/ncz-street-pair.js": "41608891a8f5765afe4206c5e7dfe74ef87e961121785519c7147be2bc3fed1e",
     "void-runner/ncz-underground-integration.js": "6aaedd8a183476f21bc9cd17f2da07ed25cdccb0f6bd78b132835e2cb44b62fb",
     "void-runner/ncz-underground.js": "966d3701132f364f9168614fc99d374d1de582bf09a5251f6d03bce9803214d1",
-    "void-runner/neochinatown.js": "32f0dd4b315d1e2e6aa72603aadaa0a2dc3055c40ff315d67cf1244f60a08c85",
+    "void-runner/neochinatown.js": "7a02290b725eb9a0268f16a1df8de588fd268aa4c0fd56df141a5f0447622fac",
     "void-runner/network.js": "d48afd15501c869708857ae72525e238eef01cb3b0508cf159e1c3a8f2636f0a",
     "void-runner/news-feed.js": "b2a2c5821fbf1216e678cb1dd2bafc81218e4df89da39d242348d0380d4ecb19",
     "void-runner/npc-advanced-interactions.js": "d794457d9800046f2e5a39826017264d0275ce976cfa4208dcd8542329c3f818",
