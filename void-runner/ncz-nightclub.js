@@ -67,6 +67,7 @@
  // create() returns { tick(cam,dt,time), inside(cam), state(), dispose() }. `assets` is VoidAssets.
  function create({B,scene,parent,quality,assets,getSolids,onChange}){
   const low=quality==='low',state={phase:'idle',loads:0,unloads:0,error:null};
+  let barKey=null;
   let model=null,own=[],excluded=[],lights=[],beams=[],ball=null,interior=[],cones=[],clock=0,disposed=false,shutter=null;
   // The doorway's collision box in the CURRENT street layout. Looked up again whenever the layout has changed (the street is laid afresh for each quarter, and a
   // club that finishes loading while the street is still being entered would otherwise open a box that is no longer the one in the way).
@@ -176,9 +177,33 @@
    const put=(mesh,mat,x,y,z,detail)=>{mesh.material=mat;mesh.parent=root0;mesh.position.set(x,y,z);mesh.isPickable=false;all.push(mesh);if(detail)interior.push(mesh);return mesh;};
    const box=(name,w,h,d,x,y,z,mat,detail)=>put(B.MeshBuilder.CreateBox('ncz-null-'+name,{width:w,height:h,depth:d},scene),mat,x,y,z,detail);
    const [x0,x1,z0,z1]=HALL,cx=(x0+x1)/2,cz=(z0+z1)/2,W=x1-x0,D=z1-z0,H=7.4;
-   const wallM=M('wall','#14121c','#07060c'),darkM=M('dark','#0b0a10'),trimM=M('trim','#262432','#0c0b12'),hot=G('hot','#ff3fb4'),ice=G('ice','#38e8ff'),vio=G('violet','#9b5cff'),blu=G('blue','#3d6bff'),amb=G('amber','#ffb347',.9);
+   const wallM=M('wall','#343741'),darkM=M('dark','#202028'),trimM=M('trim','#51515c'),hot=G('hot','#ff3fb4'),ice=G('ice','#38e8ff'),vio=G('violet','#9b5cff'),blu=G('blue','#3d6bff'),amb=G('amber','#ffb347',.9);
+   // Broken seams, mill scale and stipple. Colour from the room lights only.
+   function cladding(m,w,h,rows){
+    const tile=new B.DynamicTexture(m.name+'-panels',512,scene,true);
+    const ctx=tile.getContext(),img=ctx.createImageData(512,512);
+    let seed=2933;
+    const rand=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
+    const stains=Array.from({length:512},()=>rand()*16);
+    for(let y=0;y<512;y++)for(let x=0;x<512;x++){
+     const u=(x+Math.floor(y*rows/512)*64)%128,v=y%(512/rows),i=(y*512+x)*4;
+     const l=u<2||v<2?48:u===2||v===2?212:
+      146+36*rand()-stains[x]*Math.exp(-v/50)+8*Math.sin(x*.135+y*.028);
+     img.data[i]=img.data[i+1]=img.data[i+2]=l;img.data[i+3]=255;
+    }
+    ctx.putImageData(img,0,0);
+    for(let i=0;i<260;i++){
+     ctx.fillStyle=rand()>.5?'rgba(0,0,0,.12)':'rgba(238,238,238,.18)';
+     ctx.fillRect(rand()*512,rand()*512,2+rand()*31,1);
+    }
+    tile.wrapU=tile.wrapV=B.Texture.WRAP_ADDRESSMODE;
+    tile.uScale=w;tile.vScale=h;tile.update();own.push(tile);m.diffuseTexture=tile;
+    m.specularColor.set(.065,.07,.08);
+   }
+   const base=M('floor','#31333b');
+   cladding(wallM,4,1,2);cladding(base,7,4,4);
    // shell: floor, ceiling, three walls (the street wall is the club front built with the street)
-   box('floor',W,.1,D,cx,-.03,cz,M('floor','#0e0d14','#050409'));box('ceiling',W,.2,D,cx,H,cz,darkM);
+   box('floor',W,.1,D,cx,-.03,cz,base);box('ceiling',W,.2,D,cx,H,cz,darkM);
    box('wall-n',W,H,.3,cx,H/2,z1+.15,wallM);box('wall-s',W,H,.3,cx,H/2,z0-.15,wallM);box('wall-w',.3,H,D,x0-.15,H/2,cz,wallM);
    for(const z of [z0+.06,z1-.06])for(const [y,m] of [[.25,ice],[3.4,hot],[H-.5,vio]])box('wall-strip',W-.6,.07,.05,cx,y,z,m);
    for(let x=x0+4;x<x1;x+=6)for(const z of [z0+.05,z1-.05])box('pilaster',.5,H,.12,x,H/2,z,trimM);
@@ -191,13 +216,53 @@
    const span=([gx0,gx1,gz0,gz1])=>{const [xa,za]=toWorld(gx0,gz0),[xb,zb]=toWorld(gx1,gz1);return {x:(xa+xb)/2,z:(za+zb)/2,w:Math.abs(xb-xa),d:Math.abs(zb-za)};};
    for(const r of FURNITURE.table){const t=span(r);put(B.MeshBuilder.CreateCylinder('ncz-null-table',{diameter:Math.min(t.w,t.d),height:.06,tessellation:20},scene),trimM,t.x,.78,t.z,true);put(B.MeshBuilder.CreateCylinder('ncz-null-table-leg',{diameter:.12,height:.76,tessellation:8},scene),darkM,t.x,.38,t.z,true);
     put(B.MeshBuilder.CreateCylinder('ncz-null-table-glow',{diameter:Math.min(t.w,t.d)*.55,height:.02,tessellation:20},scene),ice,t.x,.82,t.z,true);}
-   for(const r of FURNITURE.chair){const c=span(r);box('seat',c.w*.7,.42,c.d*.7,c.x,.21,c.z,M('seat','#2a1430','#12071a'),true);}
-   for(const r of FURNITURE.speaker){const p=span(r);box('speaker',p.w,2.2,p.d,p.x,1.1,p.z,darkM);for(const y of [.55,1.3,1.85])put(B.MeshBuilder.CreateTorus('ncz-null-cone',{diameter:Math.min(p.w,p.d)*.62,thickness:.05,tessellation:20},scene),y>1.5?hot:ice,p.x+p.w/2+.02,y,p.z).rotation.z=Math.PI/2;}
-   const dj=span(FURNITURE['dj-desk'][0]);box('dj-desk',dj.w,1.05,dj.d,dj.x,.52,dj.z,trimM);box('dj-top',dj.w+.1,.05,dj.d+.1,dj.x,1.08,dj.z,vio);for(const dz of [-.6,.6])put(B.MeshBuilder.CreateCylinder('ncz-null-deck',{diameter:.55,height:.04,tessellation:24},scene),darkM,dj.x+.2,1.13,dj.z+dz,true);
+   const seat=M('seat','#412638');
+   for(const r of FURNITURE.chair){const c=span(r);box('seat',c.w*.7,.42,c.d*.7,c.x,.21,c.z,seat,true);}
+   // Baked vertex wear and cavity shadow, no new texture fetches.
+   const equipment=new B.PBRMaterial('ncz-null-equipment',scene);own.push(equipment);
+   equipment.albedoColor.set(1.65,1.65,1.65);equipment.roughness=.53;equipment.metallic=.23;equipment.usePhysicalLightFalloff=false;
+   equipment.maxSimultaneousLights=4;
+   function kit(id,placement,base,yaw,width,depth){
+    const item=assets?.instance?.('ncz:'+id,root0);
+    if(!item)return false;
+    item.position.set(placement.x,base,placement.z);
+    item.rotationQuaternion=null;item.rotation.y=yaw;
+    item.scaling.x*=width;item.scaling.z*=depth;
+    for(const child of item.getChildMeshes().filter(m=>m.getTotalVertices())){
+     const part=child.sourceMesh?child.sourceMesh.clone(child.name,child.parent,true):child;
+     if(child!==part)child.dispose();
+     if(id==='stage')part.name='ncz-null-dj-top';
+     part.material=equipment;part.isPickable=false;part.useVertexColors=true;part.hasVertexAlpha=false;
+     all.push(part);
+    }
+    return true;
+   }
+   for(const r of FURNITURE.speaker){
+    const p=span(r);
+    if(!kit('stack',p,.024,p.x<cx?-Math.PI/2:Math.PI/2,p.d/1.088,p.w/.97)){
+     box('speaker',p.w,2.2,p.d,p.x,1.1,p.z,darkM);
+     for(const y of [.55,1.3,1.85])put(B.MeshBuilder.CreateTorus('ncz-null-cone',{diameter:Math.min(p.w,p.d)*.62,thickness:.05,tessellation:20},scene),y>1.5?hot:ice,p.x+(p.x<cx?1:-1)*(p.w/2+.02),y,p.z).rotation.z=Math.PI/2;
+    }
+   }
+   const dj=span(FURNITURE['dj-desk'][0]);
+   const deck=kit('stage',dj,DJ_RISER_HEIGHT,-Math.PI/2,dj.d/2.306,dj.w/2.61);
+   if(!deck){
+    box('dj-desk',dj.w,1.05,dj.d,dj.x,.52,dj.z,trimM);
+    box('dj-top',dj.w+.1,.05,dj.d+.1,dj.x,1.08,dj.z,vio);
+    for(const dz of [-.6,.6])put(B.MeshBuilder.CreateCylinder('ncz-null-deck',{diameter:.55,height:.04,tessellation:24},scene),darkM,dj.x+.2,1.13,dj.z+dz,true);
+   }
    box('dj-riser',dj.w+2.4,DJ_RISER_HEIGHT,dj.d+3,dj.x-.6,DJ_RISER_HEIGHT/2,dj.z,darkM);
    // the wall of light behind the DJ: a low-resolution screen that pulses
    screenTex=new B.DynamicTexture('ncz-null-screen',{width:64,height:24},scene,false,B.Texture.NEAREST_SAMPLINGMODE);own.push(screenTex);screenTex.update();const sm=new B.StandardMaterial('ncz-null-screen',scene);sm.diffuseColor=B.Color3.Black();sm.specularColor=B.Color3.Black();sm.emissiveTexture=screenTex;sm.disableLighting=true;own.push(sm);
    const scr=put(B.MeshBuilder.CreatePlane('ncz-null-screen',{width:12,height:4.2,sideOrientation:B.Mesh.DOUBLESIDE},scene),sm,x0+.2,3.6,cz);scr.rotation.y=-Math.PI/2;
+   if(deck){
+    // Two angled monitors mirror the existing stage signal.
+    for(const side of [-1,1]){
+     const display=put(B.MeshBuilder.CreatePlane('ncz-null-vu',{width:.408,height:.192,sideOrientation:B.Mesh.DOUBLESIDE},scene),sm,dj.x-.565,DJ_RISER_HEIGHT+1.227,dj.z+side*.715,true);
+     display.rotation.set(.33,Math.PI/2,0);
+    }
+    box('dj-channel',.028,.032,dj.d-.12,dj.x+dj.w/2+.005,DJ_RISER_HEIGHT+.935,dj.z,ice);
+   }
    // the name, inside too
    const nt=new B.DynamicTexture('ncz-null-name',{width:256,height:96},scene,false);own.push(nt);{const g=nt.getContext();g.clearRect(0,0,256,96);g.font='900 78px Arial,Helvetica,sans-serif';g.textAlign='center';g.textBaseline='middle';g.shadowColor='#38e8ff';g.shadowBlur=14;g.fillStyle='#eafcff';g.fillText(NAME,128,52);nt.hasAlpha=true;nt.update();}
    const nm=new B.StandardMaterial('ncz-null-name',scene);nm.diffuseColor=B.Color3.Black();nm.specularColor=B.Color3.Black();nm.emissiveTexture=nt;nm.opacityTexture=nt;nm.disableLighting=true;nm.backFaceCulling=false;own.push(nm);
@@ -210,8 +275,40 @@
    const sofa=BUILT.solid[1],tb=BUILT.solid[2];box('vip-riser',7,.12,3.4,38,.06,-66.6,M('vip','#1b1020','#0c0612'));box('vip-sofa',sofa.x1-sofa.x0,.45,.7,38,.34,-67.85,M('sofa','#3a1030','#1a0616'));box('vip-sofa-back',sofa.x1-sofa.x0,.9,.16,38,.7,-68.2,M('sofa','#3a1030','#1a0616'));
    box('vip-table',tb.x1-tb.x0,.45,tb.z1-tb.z0,38,.23,-66.2,trimM);box('vip-table-glow',1,.02,.6,38,.47,-66.2,vio);for(const x of [34.6,41.4]){put(B.MeshBuilder.CreateCylinder('ncz-null-rope-post',{diameter:.08,height:1,tessellation:8},scene),amb,x,.5,-64.95,true);}box('vip-rope',6.8,.04,.04,38,.92,-64.95,amb,true);
    // light the club by its own lights only (the street has far more lights than one shader takes)
-   const colours=[[1,.18,.7],[.15,.9,1],[.25,.4,1],[.7,.3,1]],spots=[[44,5.5],[36,5.5],[28,5.5],[22,5.5]];
-   spots.slice(0,low?2:4).forEach(([x,y],i)=>{const l=new B.PointLight('ncz-club-light-'+i,new B.Vector3(x,y,-58.5+(i%2?3:-3)),scene);l.diffuse=new B.Color3(...colours[i]);l.specular=l.diffuse;l.range=30;l.intensity=0;l.includedOnlyMeshes=all.slice();lights.push(l);});
+   // The audience and the two photo subjects do not exist yet when the
+   // room's light lists are built. Attach the actors when their rigs resolve.
+   box('bar-pendant',6.7,.19,.44,31,3.47,-52.94,trimM);
+   for(const x of [28.18,33.82])box('bar-hanger',.054,3.34,.054,x,5.22,-52.94,darkM);
+   const diffuser=G('diffuser','#ffcd9a',1.1);
+   for(const x of [28.85,31,33.15])box('bar-diffuser',1.94,.043,.32,x,3.365,-52.94,diffuser);
+   // Batch static parts with the same visibility and local lights.
+   // Leave the stage, speakers and animated textures on their own bounds.
+   const batches=new Map();
+   for(const mesh of all){
+    if(!/^ncz-null-(?:bar-|bottle|stool|seat|truss|pilaster|wall-strip|table)/.test(mesh.name))continue;
+    const key=[mesh.material.uniqueId,interior.includes(mesh),/ncz-null-(?:bar-|bottle|stool)/.test(mesh.name)].join(':');
+    if(!batches.has(key))batches.set(key,[]);
+    batches.get(key).push(mesh);
+   }
+   for(const meshes of batches.values()){
+    if(meshes.length<2)continue;
+    const detail=interior.includes(meshes[0]);
+    const combined=B.Mesh.MergeMeshes(meshes,true,true);
+    if(!combined)continue;
+    combined.parent=root0;combined.isPickable=false;
+    for(const m of meshes){
+     all.splice(all.indexOf(m),1);
+     if(detail)interior.splice(interior.indexOf(m),1);
+    }
+    all.push(combined);if(detail)interior.push(combined);
+   }
+   barKey=new B.PointLight('ncz-null-pendant',new B.Vector3(32,3.12,-53.16),scene);
+   barKey.diffuse=new B.Color3(1,.72,.52);barKey.specular=new B.Color3(.47,.32,.22);
+   barKey.range=6.6;barKey.renderPriority=2;barKey.intensity=0;
+   barKey.includedOnlyMeshes=all.filter(m=>/^ncz-null-(?:bar-|bottle|stool)/.test(m.name));
+   lights.push(barKey);
+   const colours=[[1,.42,.67],[.37,.79,1],[.39,.62,1],[1,.48,.28]],spots=low?[[35,4.6],[24,4.8]]:[[44,5.5],[35,4.6],[27,5.2],[22,4.8]];
+   spots.slice(0,low?2:4).forEach(([x,y],i)=>{const l=new B.PointLight('ncz-club-light-'+i,new B.Vector3(x,y,-58.5+(i%2?3:-3)),scene);l.diffuse=new B.Color3(...colours[i]);l.specular=l.diffuse;l.range=low?21:15;l.intensity=0;l.includedOnlyMeshes=all.slice();lights.push(l);});
    const mine=new Set(lights);for(const l of scene.lights){if(mine.has(l)||l.name==='ambient')continue;l.excludedMeshes.push(...all);excluded.push(l);}
    builtMeshes=all;
    // ---- the people (ordinary crowd looks; roles, not named characters) ----
@@ -248,7 +345,10 @@
     dev.material=dm;dev.parent=holder;dev.position.set(0,JUNO.device[1],JUNO.device[2]);dev.rotation.x=-.55;dev.isPickable=false;juno.prop=dev;
     // her device beat uses the same hologram as everyone's V1 (npc-device.js): the old lit slab is then put away
     if(root.VoidNPCDevice?.tag){for(const f of root.VoidCrowd?.figures?.()||[])if(f.node.isDescendantOf?.(holder))root.VoidNPCDevice.tag(f.node,{kind:'story',tier:'v1',force:()=>juno&&juno.state==='device'?'scroll':null});juno.prop.setEnabled(false);}
-    for(const m of api.meshes())m.isPickable=false;
+    for(const m of api.meshes()){
+     m.isPickable=false;
+     if(barKey)barKey.includedOnlyMeshes.push(m);
+    }
     root.VoidPhotoSubjects?.set?.('juno-vex',holder,{name:'Juno Vex',role:''});
    }).catch(e=>{try{console.warn('[VOID//RUNNER nightclub] Juno Vex could not be built:',e?.message||e);}catch{}});
   }
@@ -260,7 +360,10 @@
     if(disposed||!halden){api?.dispose?.();return;}halden.api=api;
     // the suit: the kit's colour taken darker, with a faint blue-black cast and a little more sheen (a finer cloth); only his own tinted copy of the material is changed
     for(const m of api.meshes()){const mt=m.material;if(!mt||!/-tint$/.test(mt.name||'')||!/suit/i.test(m.name))continue;if(mt.albedoColor)mt.albedoColor=mt.albedoColor.multiply(new B.Color3(...HALDEN.cloth));if(typeof mt.roughness==='number')mt.roughness=HALDEN.sheen;}
-    for(const m of api.meshes())m.isPickable=false;
+    for(const m of api.meshes()){
+     m.isPickable=false;
+     if(barKey)barKey.includedOnlyMeshes.push(m);
+    }
     root.VoidPhotoSubjects?.set?.('halden-reyes',holder,{name:'Halden Reyes',role:''});
    }).catch(e=>{try{console.warn('[VOID//RUNNER nightclub] Halden Reyes could not be built:',e?.message||e);}catch{}});
   }
@@ -288,7 +391,12 @@
     if(!p.node){const want=p.clips[0],order=[...CAST.slice(i%CAST.length),...CAST.slice(0,i%CAST.length)].filter(c=>!(p.plain&&SUITED.includes(c)));let node=null,look=null,clip=null;
      for(const c of order){if(clipsOf(c).includes(want)&&(node=assets.instance('crowd:'+c,built||barRoom))){look=c;clip=want;break;}}
      if(!node&&clock>14)for(const c of order){if((node=assets.instance('crowd:'+c,built||barRoom))){look=c;clip=p.clips.find(k=>clipsOf(c).includes(k))||'idle';break;}}
-     if(!node)return;root.VoidCrowd?.dress?.(node,look,p.id);p.node=node;p.look=look;p.clip=clip;p.anim=root.VoidCrowd?.animate?.(node,look,clip);node.position.set(p.x,p.y||0,p.z);node.rotation.y=p.yaw;node.metadata={...node.metadata,crowd:look,club:p.id};return;}
+     if(!node)return;root.VoidCrowd?.dress?.(node,look,p.id);p.node=node;
+     if(built){
+      const light=p.z>-53?barKey:lights.filter(l=>l!==barKey).sort((a,b)=>Math.abs(a.position.x-p.x)-Math.abs(b.position.x-p.x))[0];
+      if(light)light.includedOnlyMeshes.push(...node.getChildMeshes(false));
+     }
+     p.look=look;p.clip=clip;p.anim=root.VoidCrowd?.animate?.(node,look,clip);node.position.set(p.x,p.y||0,p.z);node.rotation.y=p.yaw;node.metadata={...node.metadata,crowd:look,club:p.id};return;}
     if(p.node.isEnabled()!==near)p.node.setEnabled(near);if(!near)return;
     // Dancers without a dance of their own still move with the beat: a small bounce and sway.
     if(p.dance&&p.clip!=='dance'){const t=clock*3.9+p.phase;p.node.position.y=(p.y||0)+Math.abs(Math.sin(t))*(p.small?.02:.05);p.node.rotation.y=p.yaw+Math.sin(t*.5)*(p.small?.12:.45);}});
@@ -315,7 +423,10 @@
    // Interior detail and lights only while the club could be seen into; the shell stays for the skyline.
    const near=d<45;for(const m of interior)if(m.isEnabled()!==near)m.setEnabled(near);
    const live=d<28;
-   lights.forEach((l,i)=>{if(l.isEnabled(false)!==live)l.setEnabled(live);if(live)l.intensity=(here?4.4:1.2)*(.55+.45*Math.sin(clock*(1.1+i*.37)+i*1.9));});
+   lights.forEach((l,i)=>{if(l.isEnabled(false)!==live)l.setEnabled(live);if(!live)return;
+    if(l===barKey){l.intensity=6.8;return;}
+    const phase=clock*(1.1+i*.37)+i*1.9;
+    l.intensity=(here?4.4:1.2)*(built?.76+.24*Math.sin(phase):.55+.45*Math.sin(phase));});
    for(const b of beams){b.pivot.setEnabled(near);if(!near)continue;
     b.pivot.rotation.x=.25+.55*Math.abs(Math.sin(clock*(.35+b.i*.05)+b.i));b.pivot.rotation.y=clock*(.22+b.i*.04)*(b.i%2?-1:1)+b.i*1.3;}
    if(near&&ball)ball.rotate(B.Axis.Y,dt*.5,B.Space.LOCAL);

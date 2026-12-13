@@ -716,9 +716,27 @@ ${lampFunctions}`,
     // The store row there is dropped; the club's own 1 m thick front takes its place. A shutter fills the doorway until the model has loaded.
     let clubShutter=null;
     if(club){upgraded.push({rect:club.RECT.slice(),street:'main'});
-     const D=club.DOOR,R=club.RECT,front=mat('club-front','#171221',{rough:.45,metal:.8}),hot=glowMat('club-magenta','#ff3fb4',1.2),ice=glowMat('club-cyan','#38e8ff',1.1),
+     const D=club.DOOR,R=club.RECT,front=mat('club-front','#596170',{rough:.59,metal:.22}),hot=glowMat('club-magenta','#ff3fb4',1.2),ice=glowMat('club-cyan','#38e8ff',1.1),
       z0=R[2]-.4,z1=R[3]+.4,h=8.4,wall=(id,a,b,y0,y1)=>box(id,[1,y1-y0,b-a],[R[1]-.5,(y0+y1)/2,(a+b)/2],front);
+     front.albedoTexture=acg('metal-leaks-color');front.bumpTexture=acg('metal-leaks-normal');
+     if(spill){
+      spill.receivers.push(front);
+      for(const side of [-1,1])spill.sources.push([R[1]+.32,D.z+side*1.56,5,.35,.86,1,175]);
+      for(const z of [-64.2,-51.8])spill.sources.push([R[1]+.25,z,4.8,1,.19,.43,142]);
+     }
      wall('club-front-south',z0,D.z-D.half,0,h);wall('club-front-north',D.z+D.half,z1,0,h);wall('club-front-lintel',D.z-D.half,D.z+D.half,D.height,h);
+     // Folded louvres and recessed frame stay clear of both door leaves.
+     const portal=modelInstance?.('ncz:marquee',parent);
+     if(portal){
+      portal.position.set(R[1],0,D.z);portal.rotationQuaternion=null;portal.rotation.y=-Math.PI/2;
+      const coat=mat('club-casing','#a4a6ad',{rough:.53,metal:.26});
+      if(spill)spill.receivers.push(coat);
+      for(const mesh of portal.getChildMeshes().filter(m=>m.getTotalVertices())){
+       const part=mesh.sourceMesh?mesh.sourceMesh.clone(mesh.name,mesh.parent,true):mesh;
+       if(part!==mesh)mesh.dispose();
+       part.material=coat;part.useVertexColors=true;part.hasVertexAlpha=false;part.isPickable=false;
+      }
+     }
      // Trim in the District's colours: cyan round the door, magenta up the front, a canopy over the pavement.
      for(const s of [-1,1])box('club-door-jamb',[.06,D.height,.12],[R[1]+.03,D.height/2,D.z+s*(D.half+.06)],ice);
      box('club-door-header',[.06,.12,D.half*2+.24],[R[1]+.03,D.height+.06,D.z],ice);
@@ -726,9 +744,14 @@ ${lampFunctions}`,
      for(const y of [.3,h-.2])box('club-rail',[.06,.12,z1-z0-.4],[R[1]+.03,y,(z0+z1)/2],y<1?ice:hot);
      box('club-canopy',[1.7,.14,D.half*2+2.4],[R[1]+.85,D.height+.35,D.z],frame);box('club-canopy-light',[1.4,.05,D.half*2+2],[R[1]+.85,D.height+.26,D.z],hot);
      neon('club-sign',[club.NAME||'NIGHTCLUB'],['#eafcff'],8.4,2.6,[R[1]+.08,6.1,D.z],-Math.PI/2,'rgba(10,6,20,.92)');   // the club's name comes from ncz-nightclub.js (NAME), so it is changed in one place
-     box('club-door-glow',[3,.02,D.half*2+3],[R[1]+1.6,.05,D.z],glowMat('club-spill','#ff3fb4',.22));
+     if(!spill)box('club-door-glow',[3,.02,D.half*2+3],[R[1]+1.6,.05,D.z],glowMat('club-spill','#ff3fb4',.22));
      // The entry passage (ncz-nightclub.js ENTRY): two walls, a ceiling, a floor runner, and an empty door frame at each end, lit by a strip in each colour.
-     {const E=club.ENTRY,[ex0,,ez0,ez1]=E.rect,ex1=R[1]-1,len=ex1-ex0,mx=(ex0+ex1)/2,eh=E.height,lining=mat('club-entry','#1c1826',{rough:.4,metal:.75}),runner=mat('club-runner','#2a0f24',{rough:.85,metal:.05});
+     {const E=club.ENTRY,[ex0,,ez0,ez1]=E.rect,ex1=R[1]-1,len=ex1-ex0,mx=(ex0+ex1)/2,eh=E.height,lining=mat('club-entry','#343943',{rough:.52,metal:.21}),runner=mat('club-runner','#492539',{rough:.85,metal:.05});
+      lining.bumpTexture=front.bumpTexture;runner.bumpTexture=asphalt.bumpTexture;
+      if(spill){
+       spill.receivers.push(lining,runner);
+       spill.sources.push([mx,ez0,3.3,.95,.22,.52,116],[mx,ez1,3.3,.25,.67,1,116]);
+      }
       for(const [z,s] of [[ez0-E.wall/2,-1],[ez1+E.wall/2,1]]){box('club-entry-wall',[len,eh+.3,E.wall],[mx,(eh+.3)/2,z],front);box('club-entry-lining',[len-.3,eh-.9,.04],[mx,(eh-.9)/2+.45,z-s*(E.wall/2+.02)],lining);box('club-entry-strip',[len-.4,.05,.05],[mx,eh-.25,z-s*(E.wall/2+.05)],s<0?hot:ice);box('club-entry-kick',[len-.3,.1,.05],[mx,.05,z-s*(E.wall/2+.03)],frame);}
       box('club-entry-ceiling',[len,.3,ez1-ez0+E.wall*2],[mx,eh+.15,D.z],front);box('club-entry-runner',[len+1,.02,ez1-ez0-.3],[mx+.5,.03,D.z],runner);
       for(const d of [E.doors.outer,E.doors.inner]){for(const s of [-1,1])box('club-entry-frame',[.16,eh,.14],[d.x,eh/2,d.z+s*(d.half-.07)],frame);box('club-entry-frame-head',[.16,.16,d.half*2],[d.x,eh-.08,d.z],frame);box('club-entry-threshold',[.2,.025,d.half*2-.28],[d.x,.035,d.z],mat('club-threshold','#3a3d42',{rough:.45,metal:.8}));}}
@@ -2701,6 +2724,9 @@ ${lampFunctions}`,
    // Purchased Cyberpunk City pack (CGTrader #4757767, Royalty Free no AI; upgraded blocks above): kept out of the
    // public repository; the live site gets it, encrypted, from the private asset repository. Without it the block
    // keeps its built buildings.
+   'ncz:marquee':{src:'assets/models/district/marquee.glb',scale:1},
+   'ncz:stack':{src:'assets/models/district/stack.glb',scale:1},
+   'ncz:stage':{src:'assets/models/district/stage.glb',scale:1},
    'ncz:bulkhead':{src:'assets/models/district/bulkhead.glb',scale:1},
    'ncz:building5':{src:'assets/models/ncz/building5.vrpak'},'ncz:storefronts':{src:'assets/models/ncz/storefronts.vrpak'},
    // The Outskirts' purchased packs (CGTrader, Royalty Free, NO AI use, no redistribution; docs/VOID_RUNNER_ASSET_LICENSES.md): 20 ft containers and dirty solar panels. Private repository only; without them ncz-containers.js builds its own.
@@ -2722,6 +2748,8 @@ ${lampFunctions}`,
     if(area==='all')return models;
     const containerYard=!quarter||quarter==='outskirts'||quarter==='far-south';
     return Object.fromEntries(Object.entries(models).filter(([key])=>{
+      if(key==='ncz:marquee')return area==='street'&&(!quarter||quarter==='oldtown')&&!!club;
+      if(key==='ncz:stack'||key==='ncz:stage')return area==='street'&&(!quarter||quarter==='oldtown')&&!!club&&!club.hasPack();
       if(key==='ncz:bulkhead')return area==='street'&&(!quarter||quarter==='far-south');
       if(key.startsWith('entry:'))return true;
       if(area!=='street')return !key.startsWith('ncz:');

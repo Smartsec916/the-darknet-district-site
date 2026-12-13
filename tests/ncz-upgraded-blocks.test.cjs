@@ -20,6 +20,32 @@ test('the original service lamp ships only on the Far South street',()=>{
  assert.ok(info.accessors[info.meshes[0].primitives[0].indices].count<=3800*3);
 });
 
+test('NULL originals are confined to Old Town and the resident DJ kit follows the club variant',()=>{
+ const club=require('../void-runner/ncz-nightclub.js');
+ const originals=['marquee','stack','stage'],budgets=[9400,5400,8600];
+ const before=club.hasPack;
+ try{
+  club.force(true);
+  const N=load(undefined),room=N.modelsFor('street','oldtown');
+  for(const [i,name] of originals.entries()){
+   const key='ncz:'+name;
+   assert.equal(room[key].src,'assets/models/district/'+name+'.glb');
+   for(const args of [['street','avenue'],['street','far-south'],['interior','oldtown']])assert.ok(!N.modelsFor(...args)[key]);
+   const bytes=fs.readFileSync(path.join(__dirname,'../void-runner',room[key].src));
+   assert.equal(bytes.toString('ascii',0,4),'glTF');
+   const info=JSON.parse(bytes.toString('utf8',20,20+bytes.readUInt32LE(12)));
+   assert.equal(info.meshes.length,1);
+   const [primitive]=info.meshes[0].primitives;
+   assert.ok(Number.isInteger(primitive.attributes.COLOR_0));
+   assert.ok(info.accessors[primitive.indices].count<=budgets[i]*3);
+  }
+  club.hasPack=()=>true;
+  const other=N.modelsFor('street','oldtown');
+  assert.ok(other['ncz:marquee']);
+  assert.ok(!other['ncz:stage']&&!other['ncz:stack']);
+ }finally{club.hasPack=before;club.force(null);load(undefined);}
+});
+
 test('the layout is the same whether or not the pack is installed',()=>{
  const pub=load('thedarknetdistrict.com').layout(),dev=load('127.0.0.1').layout();
  assert.deepEqual(dev,pub);load(undefined);
