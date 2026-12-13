@@ -4,7 +4,7 @@ Owner direction approved 12 Dec 2026. Follow [permanent art direction](../VOID_R
 
 ## Resume point
 
-**Resume with Nyx and the oxygen lounge.** Use work/district-fidelity. Verify the vending release before shipping the next upgrade. Review district-bar and District Errand (visit-bar, visit-shop, report to Iris), later revisits, dialogue, idle, look, wipe, mouth, drink service, social visits and any overrides. Check the back bar, mask stations, four stools, booths, utility pipes and leading sightline from the hall. Next visit all five arcade games, VR rooms and companions, outstanding pod and start-area details, the vestibules, scanners, doors, first exit to NeoChinatown and the M002 route. Follow every related optional branch and encounter.
+**Resume at the five playable cabinets.** Use work/district-fidelity and check current main. Verify Nyx before the next merge. Walk from the oxygen bar into the arcade. Audit the games, art, attract loops, controls, change machine, seating, carpet, player input handoff and return. Inspect the VR room, companions, session controls, any remaining starting area and pod issues, both vestibules, scanners, doors and first M002 departure into NeoChinatown next. Follow main and optional progression outside, including encounter triggers and return visits.
 
 [PR #820](https://github.com/Smartsec916/the-darknet-district-site/pull/820) · Deployed · 44e3f2ed75bb54897bab72b004b69ec233cd6d09 · Pages 2406 · **Alpha 1.618**. Tests run 2618 and Pages passed. Verified public HUD, five scripts and two GLBs against the merge. In isolated public guest Chrome, saved locally, checked seven non-emitting materials, Reading 3.6, Rest 2.4, vending, upper berth, wardrobe cancel and both stair directions. A second run injected one HTTP 503 per script for menu and creator, then a one-frame renderer fault within the browser only. Both retries succeeded. Retry Preview retained the walker and saved into pod-waking with a valid WebGL context. A single simulated menu.js 503 reproduced a missing New Game and downstream failures. Classic startup dependencies now get one ordered retry. Title readiness precedes the started signal and optional cache warming runs separately. A failed creator frame now pauses the preview with Retry and Cancel while retaining the room, walker and selected look. The original public frame stack is unknown. Test with RECOVERY=1 in tests/fitting-bay-browser.cjs. See work/first/restore-recovery.png and boot-live / boot-drop logs. Local Node tests 2,596 passed, three skipped.
 
@@ -19,8 +19,9 @@ Owner direction approved 12 Dec 2026. Follow [permanent art direction](../VOID_R
 | M001 aisle and exit | Check terminal, stair head, wall and floor lighting, vending access and transition to hall | Audited |
 | M001 meeting hall and services | Walked the main route, took the call and completed the introduction. Review bar, residents, arcade, terrace, visitor activities, seating, services and inventory close-ups. | Audited |
 | M001 shop, district-iris and admin | Register, staff lighting, introduction and private fixtures. See the 13 Dec ledger. | Deployed |
-| M001 optional kiosks | Three configurable service bays. See 13 Dec kiosk ledger. | Testing |
-| M001 optional vending | Three vending bays and product stock. See 13 Dec vending ledger. | Testing |
+| M001 optional kiosks | Three configurable service bays. See 13 Dec kiosk ledger. | Deployed |
+| M001 optional vending | Three vending bays and product stock. See 13 Dec vending ledger. | Deployed |
+| District bar | Nyx and the oxygen lounge. See 13 Dec oxygen ledger. | Testing |
 | District VR rooms and companions | Review headset entry, session transitions, interactions, companion identity, expressions, gaze, gestures and contacts. Respect availability and reserved slots. | Not reviewed |
 | District exit to M002 | Check vestibule, scanners, access devices, first view out and return. Bring across approved street modules, LOD, instancing, night materials, puddles and organic paint only after matching current doors, traffic, schedules and navigation. | Not reviewed |
 | M002–004 | NULL, Juno and camera objectives, The Function and optional Old Town walk, Milked front and staff route, Eva and Fish, Tea Room and associates. Include market, vendors, services, clubs, apartments and local encounter seeds. | Not reviewed |
@@ -313,7 +314,7 @@ Reversed-order 1080p check (preConfirmFull → afterConfirmFull). Iris 132.3 →
 
 ### District kiosks · 13 Dec 2026
 
-**District service kiosks · Merged.** [PR #822](https://github.com/Smartsec916/the-darknet-district-site/pull/822) · 905dbd5a3cbce16f9ab8f8fa13ec3173f7d2642b · PR Tests 2622 and Pages build 2410 passed. Verify production before merging vending.
+**District service kiosks · Deployed.** [PR #822](https://github.com/Smartsec916/the-darknet-district-site/pull/822) · 905dbd5a3cbce16f9ab8f8fa13ec3173f7d2642b · Pages 2411 deployed. Tests 2623. Verified **Alpha 1.623** against public HUD, script and model hashes. Public guest run with server writes blocked. Three hardware meshes, two lamps, one display batch and all 15 service prompts. All four M001 objectives completed. See work/first/release822.log and term-live.log.
 
 - kiosk-entrance, kiosk-far-1 and kiosk-far-2 on the optional M001 shop route. These are stationary self-service devices. No actor, cutscene, encounter, quest flag, transaction or new restriction attached to the visual change. Iris and Admin prompts rechecked. Leave actual purchases, equipped inventory views, later story revisits and external encounter overrides for their separate checks.
 - tools/fidelity/terminal.py and pack.cjs --terminal replace the work/vendor prototype. One geometry primitive with 2,164 triangles, 4,476 vertices and normalized UVs. 113,636 bytes. The cabinet fits the old solid. Only the console glass and contact reader use the display atlas. The scanner source remains available to the vestibule. Production name, slot, hardware, color, prompt and vendor selection remain configurable.
@@ -359,7 +360,7 @@ Ready / pod / longest gap (ms) 720p 5630 / 273 / 166 → 5418 / 265 / 165, 1080p
 
 ### Vending and products · 13 Dec 2026
 
-**Vending · Testing.** codex/district-vending. Original Blender chilled cabinet, product shapes, labels, lids and one restricted light per built unit. Preserves the licensed machines for the two outside bays. Replacements now batch when they stream. See work/first/vending.html and vend-repeats.html. Public deployment and checks pending.
+**Vending · Deployed.** [PR #823](https://github.com/Smartsec916/the-darknet-district-site/pull/823) · 5767ee47ec527c55d3739d16b661f9e15e3f8374 · Pages 2413 deployed. Tests 2625. Verified **Alpha 1.625** against public HUD, script and model hashes. Public guest run with server writes blocked. Two licensed outer cabinets, one new central cabinet. Center stock has a non-emissive material with the case lamp first. Checked all three vending prompts and all four M001 objectives. See work/first/release823.log and vend-live.log.
 
 - M001 optional hallway stop. Approach district-vending then vend-drinks, vend-dispensary and vend-neurohackers. Checked the bank sightline, individual selection and opening and closing each vendor catalog. No actor or animation assigned to these static fixtures. No new story step, encounter, payment, effect, gate or stock overrides. Keep pod vending separate. Revisit carried goods when testing inventory and quest deliveries. No live purchases or real accounts.
 - tools/fidelity/dispenser.py and pack.cjs --dispenser. 4,216 triangles, 8,712 vertices, 215,896 bytes without additional image downloads. Glass, hardware, reader, four price rails and 20 two-deep lanes stay aligned with the new shell. district-rooms.js uses the available shelf listing or the original 25-item list. Mesh profiles and print sheets share a non-emissive PBR material per room. Stock lighting checked at slot zero. All private models stay out of source control.
@@ -401,6 +402,44 @@ Ready / pod / longest gap (ms) Low 5001 / 422 / 317 → 8718 / 602 / 457.
 | Low | vend dispensary | 165.0 / 119.8 → 165.0 / 125.5 | 6.06 / 9.2 → 6.06 / 8.8 | 86 / 132132 → 52 / 142704 | 1364 → 1390 | 585 / 13 → 555 / 11 |
 | Low | vend neurohackers | 165.0 / 122.4 → 165.0 / 122.0 | 6.06 / 9.1 → 6.06 / 9.0 | 215 / 134374 → 67 / 143490 | 1365 → 1391 | 480 / 15 → 465 / 13 |
 | Low | vend side | 165.0 / 118.6 → 165.0 / 122.6 | 6.06 / 8.7 → 6.06 / 9.0 | 300 / 138852 → 137 / 148332 | 1365 → 1391 | 420 / 16 → 510 / 13 |
+
+### Nyx and the oxygen lounge · 13 Dec 2026
+
+**Nyx and the oxygen lounge · Testing.** codex/district-oxygen. New bar, floor, booths, bottle profiles, non-emissive finishes and localized lights. The south liner hides fully covered render meshes at the counter. Compare work/first/lounge.html and lounge-entrance.html. Public release and live guest check pending.
+
+- The district-bar prompt in M001 is an optional conversation. The authored speaker key is Bartender, tied to nyx-district. The existing scene has a line and automatic dismissal. Do not turn decorative menus or masks into transactions. District Errand also lists visit-bar and visit-shop with a return to Iris in beginner.js. The visit/report chain, custom mission-giver offers and external encounter overrides still need independent quest playthroughs. No default local Chance Encounter seed was moved or added.
+- Inspected the original actor at the approach, counter and conversation. Check the enabled model because the procedural fallback uses the same node name. Observed idle, wipe, talk and automatic idle return. Her alternate look-around is conditional. Preserve speech, timing, model, scale, gestures and voice. Revisit subtle hand contact and inherited crowd animation under real activity. No new access rules.
+- tools/fidelity/oxygen.py (4,634 triangles, 222,008 bytes) and booth.py (2,172 triangles, 111,356 bytes, reused twice). Both bind the existing trim sheet. Seat and table heights, four mask posts, counter, tanks, menus, stools, attendants and walkable areas retain existing placements. Use per-tile UVs on the slip-resistant floor. The pod projection is confined to its original callers. The first wide capture showed hazard paint across the floor and was discarded after fixing that projection. Use the roomUV images for review.
+- The visibility optimization applies inside the lounge on Medium and higher with its opaque rear liner ready. Live bounding boxes must project fully inside it. No gameplay visibility flags or interaction changes. Compared seven positions in work/first/finalWall.log with the test switch in work/study-wall.js. At the bartender 570 active meshes fell to 374. All four 720p reference captures of that sightline had identical hashes. Small differences at other angles were consistent with motion. Recheck if the wall, view family or entrances change. No headset or handheld test.
+- Local browser flags PODS=1 AISLE=1 LOUNGE=1. Verify fallback with BLOCK_LOUNGE=1. Also repeat with QUALITY=low. See work/first/roomUV*.log and lounge-missing.log. Full suite 2,600 passed and three skipped in oxygen-end.tap. Timings below use 900 frames per mark, identical cameras, hidden roaming crowd and sampled GPU clocks without concurrent builds. Entrances were repeated for 1,800 frames due to clock variance and occasional long frames.
+
+Ready / pod / longest gap (ms) 720p 5497 / 278 / 168 → 5600 / 437 / 268, 1080p 5454 / 273 / 173 → 5685 / 470 / 269, Low 5216 / 443 / 359 → 5271 / 479 / 392.
+
+| Profile | View | Mean / 1% low FPS | Mean / worst ms | Draws / triangles | Device MiB | GPU MHz / CPU % |
+| --- | --- | --- | --- | --- | --- | --- |
+| 720p | bar room | 135.0 / 79.7 → 139.8 / 113.1 | 7.41 / 15.3 → 7.15 / 9.4 | 439 / 854092 → 444 / 892888 | 1611 → 1618 | 945 / 19 → 1110 / 17 |
+| 720p | bar nyx | 96.3 / 77.2 → 131.6 / 102.7 | 10.38 / 13.5 → 7.60 / 10.3 | 878 / 926239 → 490 / 807172 | 1611 → 1618 | 1035 / 18 → 1260 / 18 |
+| 720p | bar counter | 105.0 / 77.1 → 140.8 / 108.3 | 9.52 / 15.3 → 7.10 / 10.5 | 826 / 869000 → 442 / 749954 | 1611 → 1618 | 1110 / 18 → 1455 / 18 |
+| 720p | bar seating | 165.0 / 121.0 → 160.8 / 126.2 | 6.06 / 9.1 → 6.22 / 8.3 | 148 / 295736 → 162 / 310620 | 1611 → 1618 | 930 / 20 → 960 / 17 |
+| 1080p | bar room | 148.0 / 105.0 → 131.2 / 76.9 | 6.76 / 10.4 → 7.62 / 25.2 | 436 / 854044 → 440 / 890820 | 1873 → 1874 | 2475 / 25 → 2070 / 20 |
+| 1080p | bar nyx | 97.7 / 55.9 → 130.2 / 84.3 | 10.24 / 30.9 → 7.68 / 12.8 | 879 / 926259 → 490 / 807172 | 1881 → 1882 | 1965 / 18 → 2625 / 21 |
+| 1080p | bar counter | 98.2 / 80.4 → 140.2 / 109.6 | 10.18 / 13.5 → 7.13 / 9.9 | 827 / 869015 → 442 / 749954 | 1881 → 1882 | 2550 / 17 → 2625 / 18 |
+| 1080p | bar seating | 165.0 / 121.6 → 161.0 / 120.2 | 6.06 / 8.7 → 6.21 / 8.9 | 148 / 295736 → 167 / 310715 | 1881 → 1883 | 2100 / 15 → 2205 / 20 |
+| Low | bar room | 165.0 / 125.9 → 164.1 / 97.4 | 6.06 / 8.1 → 6.09 / 23.5 | 146 / 297373 → 145 / 302535 | 1350 → 1349 | 375 / 14 → 420 / 15 |
+| Low | bar nyx | 132.1 / 102.5 → 164.3 / 126.2 | 7.57 / 11.1 → 6.09 / 8.5 | 349 / 350917 → 344 / 352441 | 1354 → 1353 | 345 / 17 → 465 / 20 |
+| Low | bar counter | 139.6 / 111.9 → 164.8 / 124.7 | 7.16 / 9.8 → 6.07 / 8.4 | 329 / 346357 → 328 / 347951 | 1354 → 1353 | 375 / 16 → 525 / 18 |
+| Low | bar seating | 165.0 / 123.1 → 165.0 / 127.8 | 6.06 / 9.4 → 6.06 / 8.6 | 48 / 133496 → 52 / 140186 | 1354 → 1353 | 1005 / 11 → 300 / 12 |
+
+At 1080p Nyx improved from 10.24 to 7.68 ms and the counter from 10.18 to 7.13 ms. The first entrance view was slower at lower GPU clocks. Reversed 1080p measurements matched at 8.36 ms. Low cost 0.17 ms on the repeat. Clock variance limits attribution.
+
+Entrance repeat
+
+Ready / pod / longest gap (ms) 1080p 5515 / 271 / 176 → 5667 / 398 / 262, Low 5168 / 428 / 350 → 5277 / 455 / 374.
+
+| Profile | View | Mean / 1% low FPS | Mean / worst ms | Draws / triangles | Device MiB | GPU MHz / CPU % |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1080p | bar room | 119.6 / 76.8 → 119.6 / 81.2 | 8.36 / 26.4 → 8.36 / 14.5 | 440 / 853420 → 445 / 891741 | 1863 → 1907 | 1845 / 18 → 2325 / 20 |
+| Low | bar room | 165.0 / 124.1 → 160.4 / 122.5 | 6.06 / 8.5 → 6.23 / 9.2 | 144 / 296329 → 149 / 302686 | 1350 → 1345 | 375 / 15 → 405 / 17 |
 
 ## Per-stop procedure
 
