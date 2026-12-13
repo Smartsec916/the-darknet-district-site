@@ -79415,7 +79415,7 @@
       "spawn"
     ]
   },
-  "revision": "c52104bf351890f9",
+  "revision": "75e2ab1fe3d21b38",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -103612,7 +103612,7 @@
     "void-runner/ncz-street-pair.js": "41608891a8f5765afe4206c5e7dfe74ef87e961121785519c7147be2bc3fed1e",
     "void-runner/ncz-underground-integration.js": "6aaedd8a183476f21bc9cd17f2da07ed25cdccb0f6bd78b132835e2cb44b62fb",
     "void-runner/ncz-underground.js": "966d3701132f364f9168614fc99d374d1de582bf09a5251f6d03bce9803214d1",
-    "void-runner/neochinatown.js": "bfc8755da4b61d956aecb9bb3e1baf6952b220eb8002e9d83f60d8b6b0f549e1",
+    "void-runner/neochinatown.js": "2dc5c450cb15244d2aa3259cfb93b4161d354da2de2c599242007fccc251d9ba",
     "void-runner/network.js": "d48afd15501c869708857ae72525e238eef01cb3b0508cf159e1c3a8f2636f0a",
     "void-runner/news-feed.js": "b2a2c5821fbf1216e678cb1dd2bafc81218e4df89da39d242348d0380d4ecb19",
     "void-runner/npc-advanced-interactions.js": "d794457d9800046f2e5a39826017264d0275ce976cfa4208dcd8542329c3f818",

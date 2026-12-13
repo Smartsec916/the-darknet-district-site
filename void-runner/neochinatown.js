@@ -2748,8 +2748,9 @@ ${lampFunctions}`,
     if(area==='all')return models;
     const containerYard=!quarter||quarter==='outskirts'||quarter==='far-south';
     return Object.fromEntries(Object.entries(models).filter(([key])=>{
-      if(key==='ncz:marquee')return area==='street'&&(!quarter||quarter==='oldtown')&&!!club;
-      if(key==='ncz:stack'||key==='ncz:stage')return area==='street'&&(!quarter||quarter==='oldtown')&&!!club&&!club.hasPack();
+      // Without a quarter callers request the complete street inventory.
+      if(key==='ncz:marquee')return area==='street'&&(!quarter||quarter==='oldtown'&&!!club);
+      if(key==='ncz:stack'||key==='ncz:stage')return area==='street'&&(!quarter||quarter==='oldtown'&&!!club&&!club.hasPack());
       if(key==='ncz:bulkhead')return area==='street'&&(!quarter||quarter==='far-south');
       if(key.startsWith('entry:'))return true;
       if(area!=='street')return !key.startsWith('ncz:');
