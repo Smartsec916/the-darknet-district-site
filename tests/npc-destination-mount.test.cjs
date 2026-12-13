@@ -1035,7 +1035,7 @@ test('trusted mount preparation cannot bypass resolver via legacy attachment and
 
 // Compose the actual isolated factory and mount against the actual source
 // ownership driver; engine, scanner and assets are deterministic fixtures.
-function reservedControllerFixture({onLoad=async()=>{},onLook=async()=>{},onGateTick=()=>{},onExitRelease=()=>{},blocked=()=>false,allowOwner=()=>true,settleImmediately=false,independentOwner=false,ledger:injectedLedger,session:injectedSession}={}){
+function reservedControllerFixture({onLoad=async()=>{},onLook=async()=>{},onGateTick=()=>{},onExitRelease=()=>{},blocked=()=>false,allowOwner=()=>true,settleImmediately=false,independentOwner=false,ledger:injectedLedger,session:injectedSession,privateGuardModels=false,privateHumanGuardModels=false,guardProviderFactory,verifyGate=()=>true,onGateBuild=()=>{}}={}){
  const {createReservedDestinationController}=require('../void-runner/ncz-npc-destination.js');
  const {createMountedSourceOwnership}=require('../void-runner/ncz-npc-ownership.js');
  const Q={valid:q=>['oldtown','avenue'].includes(q),lane:k=>k==='north:foot-w'?{kind:'foot',gate:'north',mid:[52.8,-23],doors:{hi:{id:'exit',x:53.8,z:-23}}}:null,
@@ -1076,8 +1076,10 @@ function reservedControllerFixture({onLoad=async()=>{},onLook=async()=>{},onGate
   pause(){this.isPlaying=false;track.paused=true;},restart(){this.isPlaying=true;track.paused=false;},stop(){this.isPlaying=false;this.isStarted=false;}};
  const assets={keepTrim(){},async loadContainer(def,scene,task,id){loads++;assert.equal(def.src,'elder.glb');assert.equal(id,'crowd:elder');await onLoad();return {scene,dispose(){},instantiateModelsToScene(){return {rootNodes:[{getScene:()=>scene}],animationGroups:[group],skeletons:[],dispose(){}};}};}};
  const looks={lookFor:(model,actor)=>{assert.equal(model,'elder');assert.equal(actor,'monk');return {};},applyLookReady:async()=>{await onLook();return true;},reset(){},async disposeSceneTemplates(){}};
- const controller=createReservedDestinationController({sourceDriver:driver,ledger,ownerScopeCurrent:o=>(independentOwner||active)&&allowOwner(o),Q,B:{Scene,TransformNode},engine,assets,looks,groundY:()=>.18,blocked,confirmGateDisposed:()=>true,
+ if(guardProviderFactory)assets.createSceneModelProvider=guardProviderFactory;
+ const controller=createReservedDestinationController({sourceDriver:driver,ledger,ownerScopeCurrent:o=>(independentOwner||active)&&allowOwner(o),Q,B:{Scene,TransformNode},engine,assets,looks,groundY:()=>.18,blocked,confirmGateDisposed:verifyGate,privateGuardModels,privateHumanGuardModels,
   buildGate:o=>{
+   onGateBuild(o);
    people=o.actorPeople();const sensor={id:'exit',can:false,open:0},solid=o.doorContext.solids()[0];
    const doors={secured:true,list:[sensor],closed:()=>sensor.open===0,secure(v){this.secured=v;},release(id){
     if(this.secured||id!==sensor.id)return false;
@@ -1103,6 +1105,54 @@ test('reserved controller composes exact source driver, ledger, actual factory a
  m.close();await flushStyle();assert.equal(x.controller.recoverQuarantine(),true);
  assert.equal(x.last().isDisposed,true);assert.equal(x.sourceScene.isDisposed,false);
 });
+
+test('reserved guard options forward exact private scene provider only on explicit opt-in',async()=>{
+ for(const [robots,humans] of [[false,false],[true,false],[true,true]]){
+  let made=0,drained=0,provider,gateOpts,ownedScene,checks=0;
+  const x=reservedControllerFixture({privateGuardModels:robots,privateHumanGuardModels:humans,
+   guardProviderFactory:scene=>{
+    made++;ownedScene=scene;
+    provider={ownsScene:s=>s===scene,container(){},requestModel(){},onLoaded(){},instance(){},dispose(){drained++;return true;}};
+    return provider;
+   },onGateBuild:o=>{gateOpts=o;},verifyGate:context=>{
+    checks++;assert.equal(context.resources.scene.isDisposed,true);
+    assert.equal(context.resources.guardModelProvider,provider);
+    return true;
+   }});
+  assert.equal(made,0);assert.equal(await x.controller.prepareReserved(),null);
+  assert.ok(x.claim());assert.equal(x.scan(),true);
+  const mount=await x.controller.prepareReserved();assert.ok(mount);
+  assert.equal(made,robots?1:0);assert.equal(gateOpts.guardModelProvider,provider);
+  assert.equal(gateOpts.isolatedHumanGuardModels===true,humans);
+  if(robots){assert.equal(ownedScene,x.last());assert.notEqual(ownedScene,x.sourceScene);}
+  assert.equal(drained,0);mount.close();await flushStyle();
+  assert.equal(x.controller.recoverQuarantine(),true);
+  assert.equal(drained,robots?1:0);assert.equal(checks,1);
+  assert.equal(x.last().isDisposed,true);assert.equal(x.sourceScene.isDisposed,false);
+ }
+});
+test('reserved guard options reject invalid opt-in and unavailable verifier or provider',()=>{
+ const factory=()=>{throw Error('must not create a scene during controller construction');};
+ assert.throws(()=>reservedControllerFixture({privateHumanGuardModels:true,guardProviderFactory:factory}),/guard/i);
+ assert.throws(()=>reservedControllerFixture({privateGuardModels:'true',guardProviderFactory:factory}),/guard/i);
+ assert.throws(()=>reservedControllerFixture({privateGuardModels:true,guardProviderFactory:factory,verifyGate:null}),/guard/i);
+ assert.throws(()=>reservedControllerFixture({privateGuardModels:true}),/guard/i);
+});
+test('reserved guard options retain exact reservation after independent verifier denial',async()=>{
+ let allow=false,checks=0,drained=0;
+ const x=reservedControllerFixture({privateGuardModels:true,privateHumanGuardModels:true,
+  guardProviderFactory:scene=>({ownsScene:s=>s===scene,container(){},requestModel(){},onLoaded(){},instance(){},dispose(){drained++;return true;}}),
+  verifyGate:context=>{checks++;assert.equal(context.resources.scene.isDisposed,true);return allow;}});
+ assert.ok(x.claim());assert.equal(x.scan(),true);
+ const scope=x.driver.reservedDestinationScope(),mount=await x.controller.prepareReserved();assert.ok(mount);
+ mount.close();await flushStyle();assert.equal(x.controller.recoverQuarantine(),false);
+ assert.equal(x.ledger.reserveDestination(scope),null);assert.equal(drained,1);assert.equal(checks,1);
+ allow=true;assert.equal(x.controller.recoverQuarantine(),true);
+ assert.equal(checks,2);assert.equal(x.controller.recoverQuarantine(),false);
+ const release=x.ledger.reserveDestination(scope);assert.equal(typeof release,'function');assert.equal(release(),true);
+ assert.equal(x.sourceScene.isDisposed,false);
+});
+
 test('reserved controller serializes concurrent prepare calls and does not activate after scope loss',async()=>{
  let unblock;const wait=new Promise(resolve=>{unblock=resolve;});
  const x=reservedControllerFixture({onLoad:()=>wait});assert.ok(x.claim());assert.equal(x.scan(),true);

@@ -789,13 +789,19 @@
  // Still opt-in: the gameplay scheduler must own and tick this controller.
  const controllerMounts=new WeakMap();
  const registryBindings=new WeakMap();
- function createReservedDestinationController({sourceDriver,ledger,ownerScopeCurrent,Q,buildGate,B,engine,quality,assets,looks,groundY,blocked,confirmGateDisposed,confirmAssetDisposed,confirmRetirement}={}){
+ function createReservedDestinationController({sourceDriver,ledger,ownerScopeCurrent,Q,buildGate,B,engine,quality,assets,looks,groundY,blocked,confirmGateDisposed,confirmAssetDisposed,confirmRetirement,privateGuardModels=false,privateHumanGuardModels=false}={}){
   if(!['reservedDestinationScope','destinationScopeCurrent','resolveDestinationPreparation','reservedEvidence'].every(k=>typeof sourceDriver?.[k]==='function')||
      typeof ledger?.read!=='function'||typeof ledger.reserveDestination!=='function'||
      typeof ownerScopeCurrent!=='function')throw new TypeError('Missing trusted destination controller dependencies');
+  // Only a trusted controller caller may opt into private guard pools.
+  // The renderer must still provide independent disposal verification.
+  if(typeof privateGuardModels!=='boolean'||typeof privateHumanGuardModels!=='boolean'||
+     (privateHumanGuardModels&&!privateGuardModels)||
+     (privateGuardModels&&typeof confirmGateDisposed!=='function'))
+   throw new TypeError('Invalid reserved guard ownership options');
   let preparing=false,cancelled=false;
   const current=s=>!cancelled&&sourceDriver.destinationScopeCurrent(s)===true&&!cancelled;
-  const factory=createIsolatedSceneFactory({B,engine,quality,assets,looks,Q,groundY,confirmGateDisposed,confirmAssetDisposed,requireGateCleanup:true,
+  const factory=createIsolatedSceneFactory({B,engine,quality,assets,looks,Q,groundY,confirmGateDisposed,confirmAssetDisposed,requireGateCleanup:true,privateGuardModels,privateHumanGuardModels,
    authorizeActivation:request=>current(request.scope)&&request.actor===request.scope.actor&&
     sourceDriver.resolveDestinationPreparation(request.scope)?.clip===request.pose.clip&&current(request.scope)});
   const mount=createDestinationMount({Q,buildGate,makeScene:factory.makeScene,confirmDisposed:factory.confirmDisposed,captureGateCleanup:factory.captureGateCleanup,blocked,confirmRetirement,
