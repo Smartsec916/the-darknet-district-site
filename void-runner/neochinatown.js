@@ -14,6 +14,48 @@
     return {...k,x:bay?.x??k.x,z:bay?.z??k.z,name:typeof v?.name==='string'?v.name.slice(0,60):k.name,vendor:v?.id||k.id,kit:kit||'scanner_kiosk_1m',screen:/^#[a-f0-9]{6}$/i.test(r.screen)?r.screen:null};
    });
   }
+  // A single atlas for all three shop bays, including alternate hardware.
+  function paintVendorAtlas(g,kiosks){
+   g.fillStyle='#071117';g.fillRect(0,0,1024,512);
+   for(const [i,k] of kiosks.entries()){
+    const color=k.screen||['#73ded1','#efbb67','#98c9f7'][i];
+    // Retain the published accent. Use pale lettering on a dark selection.
+    const rgb=color.slice(1).match(/../g).map(b=>parseInt(b,16));
+    const dark=rgb[0]*.213+rgb[1]*.715+rgb[2]*.072<125;
+    const ink=dark?'#bbe0e4':color;
+    g.save();g.translate(i*340+10,16);
+    g.fillStyle=ink;g.fillRect(4,6,312,4);
+    g.font='bold 20px monospace';g.fillText('DISTRICT   /   0'+(i+1),6,42);
+    for(let j=0;j<5;j++)g.fillRect(252+j*13,35-j*4,8,6+j*4);
+    g.fillStyle='#13303a';g.fillRect(6,65,308,125);
+    g.lineWidth=4;g.strokeStyle=ink;
+    // A sealed parcel, drawn in axonometric projection.
+    g.beginPath();g.moveTo(158,78);
+    for(const p of [[212,101],[212,152],[158,176],[104,152],[104,101],[158,78],[212,101],[158,126],[104,101]])g.lineTo(...p);
+    g.moveTo(158,126);g.lineTo(158,176);g.moveTo(131,90);g.lineTo(185,114);g.lineTo(185,136);g.stroke();
+    g.fillStyle=ink;for(const x of [28,263])for(let j=0;j<4;j++)g.fillRect(x,102+j*14,26-j*5,3);
+    // Long published names use both lines. The E prompt always has the full name.
+    const title=k.name.trim().toUpperCase()||'CATALOG';
+    g.fillStyle='#deede9';g.font='bold 34px monospace';
+    if(g.measureText(title).width<=308)g.fillText(title,6,238);
+    else {
+     g.font='bold 22px monospace';
+     const label=Array.from(title);
+     const split=title.lastIndexOf(' ',22);
+     const cut=split>=12?split:22;
+     g.fillText(label.slice(0,cut).join(''),6,219,308);
+     const tail=label.slice(cut).join('').trim();
+     g.fillText(Array.from(tail).length>22?Array.from(tail).slice(0,21).join('')+'…':tail,6,244,308);
+    }
+    g.fillStyle=color;g.fillRect(6,261,308,47);
+    g.fillStyle=dark?'#e5ede9':'#071117';g.font='bold 26px monospace';g.fillText('BROWSE CATALOG',28,294);
+    g.beginPath();g.moveTo(277,274);g.lineTo(291,285);g.lineTo(277,295);g.fill();
+    // Small contact reader beneath the tilted console.
+    g.translate(0,338);g.fillStyle='#102329';g.fillRect(4,4,144,144);g.strokeStyle=ink;g.lineWidth=7;
+    for(const r of [26,47,68]){g.beginPath();g.arc(48,76,r,-.79,.79);g.stroke()}
+    g.fillStyle=ink;g.fillRect(36,69,13,14);g.restore();
+   }
+  }
   const base=typeof document!=='undefined'&&document.currentScript?new URL('.',document.currentScript.src):null;
   // Stock of the sleeping pods' built-in vending unit, taken from the owner's Tesana pod (src/pod/vending.ts): [name, category, price, shape, description, label colours...]. Display and flavour only: nothing is charged and nothing enters the inventory.
   const POD_VENDING=[["AQUA//NULL","DRINKS",1.2,"bottle","Triple-filtered condensation water. Zero minerals, zero memories.","#d6f1ff","#77bde8","#0b2a44","#ffffff"],["SYNTH COLA","DRINKS",1.8,"bottle","Lab-grown cola flavour with extra fizz. Tastes like somebody else’s nostalgia.","#5a1c22","#2a0a10","#ffffff","#ff4fbf"],["VOLT RUSH","DRINKS",2.4,"can","High-voltage citrus energy drink. Keeps you wired through any night shift.","#1b1b22","#08080c","#e9ff3a","#e9ff3a"],["KAIJU FUEL","DRINKS",2.6,"can","Monster-sized yuzu-ginger energy. Not responsible for any stomping.","#7a2cc9","#3a0f6e","#ffb347","#ff7a1a"],["MOCHI MILK","DRINKS",1.6,"stubby","Sweet peach soy milk in a stubby can. A capsule-hotel favourite.","#ffd9e4","#ff9fbf","#7a2346","#ffffff"],["GREEN NEON","SMOKABLES",14.0,"jar","Hand-trimmed herbal buds sealed fresh in a clear jar. Grown under pod lights on level B3.","#ffffff","#eaf6e2","#174a1c","#2fbf4f"],["MIDNIGHT KUSH","SMOKABLES",16.5,"jar","Dense, frosty buds with orange hairs. Strictly fictional, strictly after hours.","#f4fff0","#d8f0d0","#0f3a18","#1f9a3a"],["CRUNCH//CORE","SNACKS",1.4,"bag","Sea-salt kelp crisps. Loud enough to wake the neighbouring pod.","#2b7cff","#103c9c","#ffffff","#ffe066"],["NIGHT BENTO","FOOD",4.8,"bento","Rice, pickles and printed “salmon”. Best before tomorrow, probably.","#f4f4ec","#d8e8d0","#14402a","#2fbf71"],["DREAMLEAF","SMOKABLES",7.2,"tin","Herbal smoking blend in a pocket tin. Lavender, mugwort and something else.","#4a3a6a","#24183a","#d8c8ff","#9a7aff"],["BLACK ORCHID","SMOKABLES",5.5,"pack","Dark clove cigarettes, 20 per pack. Fictional — and still bad for you.","#141016","#050406","#d9b45a","#d9b45a"],["KOI MENTHOL","SMOKABLES",5.2,"pack","Ice-cold menthol slims. Smoking permitted in designated pods only.","#22c4b8","#0a6a6a","#ffffff","#ff6a3a"],["HAZE STIK","VAPES",6.9,"vape","Disposable vapour stick, about 3000 puffs. Flavour: Neon Grape.","#ff4fd0","#4fc8ff","#ffffff","#1a0a2a"],["VAPR PODS","VAPES",4.4,"carts","Three refill cartridges, Mango Ice. Fits most street-market vape sticks.","#ffcf3a","#ff7a2a","#2a1206","#ffffff"],["PATCH-UP KIT","MEDICAL",12.0,"medkit","Wound-sealant spray, gauze, painkillers and a foil blanket.","#f6f6f8","#dcdce4","#1a2a24","#20c070"],["ICEBREAKER","ELECTRONICS",19.99,"chip","4 TB data shard, pre-loaded with… you didn’t buy this here.","#101418","#04060a","#4fe8ff","#4fe8ff"],["CELL-PAK ×4","POWER",3.3,"cells","Long-life power cells for remotes, cyberdecks and wake-up lamps.","#1a1a1e","#2a2a30","#ff9a2a","#ff9a2a"],["LINK CABLE","ELECTRONICS",3.8,"cable","Braided universal data and charge cable. One metre of pure connection.","#e8e4ee","#bcb4cc","#2a1a3a","#b24ad4"],["O₂ BOOST","MEDICAL",4.9,"spray","Emergency oxygen can for smog days and very long elevator rides.","#ffffff","#cfe8ff","#1a4a8a","#4f8cff"],["PARCEL ???","BLACK MARKET",33.0,"parcel","Taped, unmarked and slightly warm. No refunds. No questions.","#b08a5a","#8a6638","#2a1a0a","#c02020"],["NULL OG","DISPENSARY",18.0,"tub","Loose flower in a clear tub on the dispenser stand. Dense, pale green, sticky.","#e8f4e0","#cfe6c4","#0c0c10","#3fd6ff"],["B3 HAZE","DISPENSARY",15.5,"pouch","A zip pouch of small buds from the level B3 grow. Bright and grassy.","#2f8f3a","#1b5a26","#0c0c10","#b8ff5a"],["PINK STATIC","DISPENSARY",21.0,"tub","Purple-tinged flower with a sweet, sharp smell. Sold by the tub.","#f0e0f4","#dcc4e6","#0c0c10","#ff5bd0"],["LOW TIDE","DISPENSARY",12.0,"pouch","Mellow evening blend in a resealable pouch. Slow and quiet.","#3a7a8f","#1e4a5a","#0c0c10","#7fe6ff"],["ROSIN CARTS","DISPENSARY",24.0,"tub","Pressed rosin cartridges racked upright in a clear tub.","#f4e8c8","#e6c890","#0c0c10","#ffb347"]].map((d,i)=>({code:'ABCDE'[Math.floor(i/5)]+(i%5+1),name:d[0],category:d[1],price:d[2],kind:d[3],description:d[4],art:d.slice(5)}));
@@ -1120,10 +1162,44 @@
     // Admin & Iris shop: counter, display cases, shelves, workstation.
     // Interior rebuild, phase E: Blender-made shop fittings. kitAt puts a piece against a wall: `facing` is the way the piece looks, `face` the wall surface behind it,
     // `s` where it starts along the wall (its low end) and `len`/`depth` its size.
-    for(const k of kiosks){
-     const mesh=kitAt(k.kit,'+z',k.z-.3,k.x-.3,.6,.6,0,[]);
-     if(mesh&&k.screen)box(k.id+'-screen-light',[.37,.08,.035],[k.x,1.1,k.z+.32],glowMat('screen-'+k.id,k.screen,.65),false);
-     if(!mesh){box(k.id+'-stand',[.62,1.1,.5],[k.x,.55,k.z],mat('store-kiosk','#24383f'));box(k.id+'-screen',[.54,.26,.08],[k.x,1.15,k.z+.23],glowMat('store-kiosk-screen-'+k.id,k.screen||'#68e0db',.7));}
+    // The active District owns the material and the lights. Never bind a
+    // room material to the loader's cached source mesh or to the vestibule.
+    const terminalGroups=[[],[]];
+    const trim=aisleParts.get('wardrobe-case')?.[0]?.material;
+    const displayMat=texMat('vendor-display',texture('vendor-display',1024,512,g=>paintVendorAtlas(g,kiosks)),{glow:true});
+    for(const [i,k] of kiosks.entries()){
+     const scanner=k.kit==='scanner_kiosk_1m';
+     const cabinet=scanner&&trim&&modelInstance?.('district:service-terminal',target);
+     if(cabinet){
+      cabinet.position.set(k.x,0,k.z);
+      for(const m of cabinet.getChildMeshes().filter(m=>m.getTotalVertices())){
+       // Babylon may instantiate the source instead of cloning it. A clone
+       // shares its geometry but has its own material binding and lifetime.
+       const part=m.sourceMesh?m.sourceMesh.clone(m.name,m.parent,true):m;
+       if(part!==m)m.dispose();
+       part.material=trim;part.isPickable=false;part.receiveShadows=false;
+       terminalGroups[k.x<10?0:1].push(part);
+      }
+     }
+     const mesh=cabinet||kitAt(k.kit,'+z',k.z-.3,k.x-.3,.6,.6,0,[scanner?'__screen_0':'__sign_0']);
+     const panel=(w,h,x,y,z,pitch=0,reader=false)=>{
+      const face=plane(k.id+(reader?'-reader':'-display'),w,h,[k.x+x,y,k.z+z],displayMat,Math.PI,true);
+      face.rotation.x=pitch;
+      const uv=face.getVerticesData(B.VertexBuffer.UVKind);
+      for(let j=0;j<uv.length;j+=2){
+       uv[j]=(i*340+10+uv[j]*(reader?152:320))/1024;
+       uv[j+1]=1-((reader?354:16)+(1-uv[j+1])*(reader?152:320))/512;
+      }
+      face.setVerticesData(B.VertexBuffer.UVKind,uv);
+     };
+     if(!mesh){
+      box(k.id+'-stand',[.62,1.1,.5],[k.x,.55,k.z],mat('store-kiosk','#24383f'));
+      box(k.id+'-case',[.57,.46,.08],[k.x,1.13,k.z+.23],frame);
+      panel(.52,.41,0,1.13,.273);
+     }else if(scanner){
+      panel(.46,.417,0,1.168,.07,Math.atan2(1,.45));
+      panel(.129,.148,0,.73,.252,0,true);
+     }else panel(.5,.42,-.05,1.36,.305);
     }
     const shopCounter=kitAt('shop_counter_8m','-z',47.75,6,8,1.1),shopKit=!!shopCounter;
     if(shopKit){
@@ -1679,6 +1755,14 @@
      lamp.includedOnlyMeshes=receivers;lamp.diffuse=B.Color3.FromHexString('#c9deff');
      lamp.range=4.8;lamp.intensity=power;lamp.renderPriority=1;lamp.parent=target;lights.push(lamp);
     }
+    // Existing tubes at x=8 and 12. Only illuminate the nearby kiosks.
+    if(!low)for(const [i,group] of terminalGroups.entries()){
+     if(!group.length)continue;
+     const lamp=new B.PointLight('ncz-terminal-'+i,v(i?13:7,3.44,45.4),scene);
+     lamp.includedOnlyMeshes=group;lamp.diffuse=B.Color3.FromHexString('#f6e6ce');
+     lamp.range=5.4;lamp.intensity=36;lamp.renderPriority=1;lamp.parent=target;lights.push(lamp);
+     for(const part of group)part._resyncLightSources?.();
+    }
     if(!low)for(const [name,x,y,z,tint,power,range,pieces] of [
      ['table',9,2.96,62.5,'#ffe6c1',35,5.1,['briefing-table','briefing-light']],
      ['screen',13.4,2.32,62.5,'#74bcff',36,6.5,['briefing-wall','briefing-table']],
@@ -1914,7 +1998,7 @@
   // The hallway's pieces (phase B of the interior rebuild): interior only.
   const hallModels={'district:hall_wall_2m_a':{src:'assets/models/district-interior/district_hall_wall_2m_a.glb',scale:1},'district:hall_wall_2m_b':{src:'assets/models/district-interior/district_hall_wall_2m_b.glb',scale:1},'district:hall_wall_2m_c':{src:'assets/models/district-interior/district_hall_wall_2m_c.glb',scale:1},'district:hall_wall_2m_d':{src:'assets/models/district-interior/district_hall_wall_2m_d.glb',scale:1},'district:hall_wall_1m':{src:'assets/models/district-interior/district_hall_wall_1m.glb',scale:1},'district:hall_pilaster_05m':{src:'assets/models/district-interior/district_hall_pilaster_05m.glb',scale:1},'district:hall_ceiling_4m':{src:'assets/models/district-interior/district_hall_ceiling_4m.glb',scale:1}};
   const podModels={'district:aisle':{src:'assets/models/district/aisle.glb',scale:1},'district:pod_facade_3m':{src:'assets/models/district-interior/district_pod_facade_3m.glb',scale:1}};
-  const shopModels={'district:scanner_kiosk_1m':{src:'assets/models/district-interior/district_scanner_kiosk_1m.glb',scale:1},'district:shop_counter_8m':{src:'assets/models/district-interior/district_shop_counter_8m.glb',scale:1},'district:shop_bookshelf_3m':{src:'assets/models/district-interior/district_shop_bookshelf_3m.glb',scale:1},'district:shop_gearwall_3m':{src:'assets/models/district-interior/district_shop_gearwall_3m.glb',scale:1},'district:tube_light_2m':{src:'assets/models/district-interior/district_tube_light_2m.glb',scale:1}};
+  const shopModels={'district:service-terminal':{src:'assets/models/district/service-terminal.glb',scale:1},'district:scanner_kiosk_1m':{src:'assets/models/district-interior/district_scanner_kiosk_1m.glb',scale:1},'district:shop_counter_8m':{src:'assets/models/district-interior/district_shop_counter_8m.glb',scale:1},'district:shop_bookshelf_3m':{src:'assets/models/district-interior/district_shop_bookshelf_3m.glb',scale:1},'district:shop_gearwall_3m':{src:'assets/models/district-interior/district_shop_gearwall_3m.glb',scale:1},'district:tube_light_2m':{src:'assets/models/district-interior/district_tube_light_2m.glb',scale:1}};
   const arcadeModels={'district:arcade_cabinet_1m':{src:'assets/models/district-interior/district_arcade_cabinet_1m.glb',scale:1},'district:arcade_stool_1m':{src:'assets/models/district-interior/district_arcade_stool_1m.glb',scale:1},'district:arcade_change_1m':{src:'assets/models/district-interior/district_arcade_change_1m.glb',scale:1}};
   const vrModels={'district:vr_rack_1m':{src:'assets/models/district-interior/district_vr_rack_1m.glb',scale:1}};
   const hallModels2={'district:shop_gun_rifle':{src:'assets/models/district-interior/district_shop_gun_rifle.glb',scale:1},'district:shop_gun_smg':{src:'assets/models/district-interior/district_shop_gun_smg.glb',scale:1},'district:shop_gun_shotgun':{src:'assets/models/district-interior/district_shop_gun_shotgun.glb',scale:1},'district:shop_gun_pistol':{src:'assets/models/district-interior/district_shop_gun_pistol.glb',scale:1},'district:hall_wall_2m_ka':{src:'assets/models/district-interior/district_hall_wall_2m_ka.glb',scale:1},'district:hall_wall_2m_kb':{src:'assets/models/district-interior/district_hall_wall_2m_kb.glb',scale:1},'district:hall_wall_2m_kc':{src:'assets/models/district-interior/district_hall_wall_2m_kc.glb',scale:1},'district:hall_wall_2m_kd':{src:'assets/models/district-interior/district_hall_wall_2m_kd.glb',scale:1},'district:hall_wall_1m_k':{src:'assets/models/district-interior/district_hall_wall_1m_k.glb',scale:1},'district:hall_pilaster_05m_k':{src:'assets/models/district-interior/district_hall_pilaster_05m_k.glb',scale:1},'district:hall_wall_4m_a':{src:'assets/models/district-interior/district_hall_wall_4m_a.glb',scale:1},'district:hall_services_4m':{src:'assets/models/district-interior/district_hall_services_4m.glb',scale:1},'district:hall_header_4m':{src:'assets/models/district-interior/district_hall_header_4m.glb',scale:1},'district:hall_header_5m':{src:'assets/models/district-interior/district_hall_header_5m.glb',scale:1},'district:hall_header_6m':{src:'assets/models/district-interior/district_hall_header_6m.glb',scale:1},'district:prop_crates_1m':{src:'assets/models/district-interior/district_prop_crates_1m.glb',scale:1},'district:prop_bench_2m':{src:'assets/models/district-interior/district_prop_bench_2m.glb',scale:1}};

@@ -39,3 +39,17 @@ node tools/fidelity/pack.cjs --counter
 Review work/fidelity/district_shop_counter_8m.glb before copying to void-runner/assets/models/district-interior. Keep the adjacent manifest's pre-compression byte count in sync with counter-source.glb. The tray and reader belong to district-rooms.js. Keep the screen named screen_0 so the existing renderer can substitute the angled display. Check the display angle and clearance if the Blender slope changes.
 
 Use PODS=1 AISLE=1 BRIEFING=1 with tests/fitting-bay-browser.cjs. Verify the private doorway, table, chairs and map, both E prompts, and each actor's actual material light list. Repeat with BLOCK_COUNTER=1 and BLOCK_AISLE=1 for fallback, and QUALITY=low for reduced lighting. RECOVERY=1 simulates one unavailable menu and creator script and a renderer exception. These flags only affect the isolated browser test.
+
+
+## District shop terminals
+
+Run from the repository root with the same local Blender and Meshopt dependencies.
+
+```sh
+blender --background --factory-startup --python-exit-code 1 --python tools/fidelity/terminal.py
+node tools/fidelity/pack.cjs --terminal
+```
+
+Inspect work/fidelity/terminal.png. The screen and reader use a single dynamic atlas at runtime. The model excludes image payloads and reuses the aisle trim material, including its vertex wear and emissive mask. Keep the screen slope at 0.45 and its center 1.168 m above the floor. Check that the lens and display rails remain inside the 0.72 × 0.65 m footprint. Copy the reviewed service-terminal.glb from work/fidelity to void-runner/assets/models/district.
+
+Set PODS=1 AISLE=1 TERMINALS=1 for tests/fitting-bay-browser.cjs. Repeat independently with BLOCK_TERMINAL=1 or BLOCK_AISLE=1. Verify all three catalogs open, the two overhead tube lights reach only the cabinets, Low adds no lamps, and the alternate change-machine cabinet still uses its own sign opening. Neither the scanner in the vestibule nor the kiosk placement rules are changed.
