@@ -4,13 +4,14 @@ Owner direction approved 12 Dec 2026. Follow [permanent art direction](../VOID_R
 
 ## Resume point
 
-**Resume at M001 Awakening, the hatch and aisle.** Review the local gasket and shared ID plate study against Alpha 1.608. Compare Pod 01 to 10, check the exit label contrast, faceted seals, glass, berth numbers, sightlines into the hall, ladder, stairs and wardrobe casing. Compare upper-row draws using the shipped vending assets. Retain collision, picking, wake and skip prompts, wardrobe, re-entry, saved lighting preferences and music player behavior. Do not touch the music player.
+**Next task is M001, the sleeping room aisle.** Inspect the flat service ladder, terrace stairs, wardrobe casing, hall sightline and terminal. Test actual wardrobe entry and the climb and return prompts before continuing to Admin. Keep the existing interaction coordinates, controls, music, voices and player data intact.
 
 | Journey checkpoint | Review, dependencies and work outstanding | Status |
 | --- | --- | --- |
 | First creator and pod wardrobe | Preview setting only. Black jacket and face were lost against a luminous grid. Physical scanner, local lights and scoped grade now frame the unchanged actor. See release ledger. | Deployed |
 | M001 wake and ten pod interiors | Bed, linen, panels and fixtures checked. See release ledger. | Deployed |
-| M001 hatch and room | Inspect glass, seals, stairs, ladder, aisle, wardrobe casing and vending access. | In development |
+| M001 hatch, glass and ID display | Ten positions and interior lighting tested. See ledger. | Testing |
+| M001 room | Stairs, ladder, aisle, terminal, wardrobe casing, vending and hall access. | Audited |
 | M001 meeting hall, shop, services | Walk to Admin, receive message, introduction, Iris, bar, residents, arcade, counters, terrace, stair and seat contacts. Inspect each shop item in hand. | Not reviewed |
 | District VR rooms and companions | Review headset entry, session transitions, interactions, companion identity, expressions, gaze, gestures and contacts. Respect availability and reserved slots. | Not reviewed |
 | District exit to M002 | Check vestibule, scanners, access devices, first view out and return. Bring across approved street modules, LOD, instancing, night materials, puddles and organic paint only after matching current doors, traffic, schedules and navigation. | Not reviewed |
@@ -68,13 +69,59 @@ Draws and triangles unchanged from the preceding table. Save to wake increased b
 - Local Node regressions passed with 2593 passing and three skips. Chrome journey including all ten entries and exits passed at 720p, 1080p and Low. The test account and API were simulated. Music Sync playback and physical handheld/VR hardware were not tested.
 - [PR #817](https://github.com/Smartsec916/the-darknet-district-site/pull/817) merged as 002f163b5b1d16d0bdd9b2f8cf7729f7b5b93b02. Verified **Alpha 1.608** on Pages run 2396. Both releases passed PR checks and post-merge suites. The public game matched the tested creator, core, NeoChinatown and GLB hashes. A fresh isolated Chrome guest saved locally, clicked Reading and Rest (lamp intensity 3.6 and 2.4), opened and closed vending and exited 01 and 10 into walking mode. Seven non-light materials had zero emission. Sign-in and server writes were blocked in that browser.
 
-### Hatch and aisle · local study only
+### M001 hatch surrounds and number plates · baseline 002f163b (#817)
 
-- Production profile at 720p Medium on the 4050, one frame per view. The live Pod 01 / Pod 10 draw counts were 982 / 934 on Alpha 1.606 and 980 / 947 on Alpha 1.608. The roughly 1,700 calls in the local upper view included fallback vending stock when the sealed vending model was unavailable. Check the model path before treating that number as a live regression.
-- In the producing checkout under work/first, review.html compares the creator, bedding, lighting and draft seal. The editable hatch-study.patch applies to 002f163b. Work files are local only. Apply the patch selectively if newer work changes neochinatown.js. The prototype keeps the existing Blender surround. It uses a profiled gasket, thin diffuser, smoother glass edge, fasteners and a shared plate atlas. A vertex color stream on the shared lamp initially prevented batching and startup. Only the dedicated seal now uses it.
-- Matched 720p view, aisle looking back, 146 → 144 draw calls. Local checks include lower and upper entry, clickable exit, controls in the released build, and labels 01–10 in bank-bank.png and bankLow-bank.png. The prototype still needs a near oblique inspection of the plate mounts and clearance against the Blender housing, plus warm and cold timing, full regression and live parity checks. Keep the patch out of the deployed build until reviewed.
-- Continue to the aisle fixtures, ladder, casing and stairs. Do not change the music player. M001 through the admin conversation, side activities and later destinations remain outstanding.
+Testing on codex/district-hatch-review. The fascia buried the old numbers, and the heavy faceted ring dominated the wake view. Retained the Blender shell and the exact interaction planes. The rolled gasket uses a dark, non-emitting PBR finish. The inset strips reuse the amber and pink lamps. One 512 × 512 canvas and a single static batch serve ten backlit IDs, with a deeper mount against the curved shell. Low uses 48 profile steps instead of 80 and skips the fasteners. No added model or texture requests. Source in void-runner/neochinatown.js adds 3,102 uncompressed bytes.
 
+Matched cameras under work/first/doors.html in the producing checkout. doorsA and doorsB, Full and Low, are before and after. Checked both angles on the mounts, shared atlas, dark materials, first wake, clickable exit, V and Q, light presets, walking, re-entry and E exit at all ten positions, outfit change, cancellation, missing preview model and save/reload. Local test identity and API. No real account, handheld or headset test. No changes to the music player or dialogue.
+
+GPU Chrome, RTX 4050 Laptop. 600 consecutive frames per row. Low uses 853 × 480 in a 720p viewport. 1% low is the inverse of the mean of the slowest six intervals. Memory covers the whole GPU. Screen refresh capped several views near 165 FPS.
+
+| Mode | View | Build | FPS / 1% low | Mean / worst ms | Draws / triangles | MiB |
+| --- | --- | --- | --- | --- | --- | --- |
+| 720p | bank | Original | 165.0 / 133.3 | 6.1 / 8.0 | 256 / 355592 | 1336 |
+| 720p | bank | Revised | 165.0 / 128.2 | 6.1 / 8.2 | 240 / 380112 | 1320 |
+| 720p | wake | Original | 118.3 / 78.5 | 8.5 / 16.6 | 980 / 474834 | 964 |
+| 720p | wake | Revised | 114.2 / 68.1 | 8.8 / 17.0 | 982 / 498622 | 951 |
+| 720p | upper | Original | 73.2 / 27.8 | 13.7 / 67.5 | 1634 / 845186 | 1097 |
+| 720p | upper | Revised | 71.0 / 47.9 | 14.1 / 22.4 | 1718 / 870230 | 1084 |
+| 720p | berths | Original | 165.0 / 141.8 | 6.1 / 7.2 | 146 / 330656 | 1224 |
+| 720p | berths | Revised | 165.0 / 139.2 | 6.1 / 7.7 | 144 / 354436 | 1208 |
+| 1080p | bank | Original | 165.0 / 119.3 | 6.1 / 10.9 | 256 / 355592 | 1588 |
+| 1080p | bank | Revised | 164.5 / 95.5 | 6.1 / 14.6 | 240 / 380112 | 1574 |
+| 1080p | wake | Original | 111.4 / 70.7 | 9.0 / 17.2 | 980 / 474834 | 1170 |
+| 1080p | wake | Revised | 115.8 / 63.1 | 8.6 / 18.3 | 982 / 498622 | 1156 |
+| 1080p | upper | Original | 89.0 / 27.2 | 11.2 / 75.9 | 1082 / 836642 | 1288 |
+| 1080p | upper | Revised | 64.2 / 46.8 | 15.6 / 24.6 | 1718 / 870236 | 1275 |
+| 1080p | berths | Original | 165.1 / 143.5 | 6.1 / 7.3 | 146 / 330656 | 1477 |
+| 1080p | berths | Revised | 165.0 / 138.2 | 6.1 / 8.0 | 144 / 354436 | 1462 |
+| Low | bank | Original | 164.7 / 105.4 | 6.1 / 14.9 | 116 / 168510 | 1154 |
+| Low | bank | Revised | 155.5 / 99.3 | 6.4 / 12.0 | 108 / 165730 | 1139 |
+| Low | wake | Original | 164.8 / 107.1 | 6.1 / 13.9 | 378 / 222940 | 863 |
+| Low | wake | Revised | 164.8 / 98.5 | 6.1 / 14.3 | 379 / 219794 | 850 |
+| Low | upper | Original | 164.8 / 104.9 | 6.1 / 17.3 | 359 / 362558 | 1015 |
+| Low | upper | Revised | 94.1 / 42.9 | 10.6 / 31.1 | 732 / 365048 | 921 |
+| Low | berths | Original | 164.8 / 119.8 | 6.1 / 12.7 | 67 / 155724 | 1056 |
+| Low | berths | Revised | 164.7 / 119.0 | 6.1 / 9.0 | 66 / 152574 | 1042 |
+
+| Mode | Boot ms | Creator ready ms | Confirm to wake ms | Max gap through exit ms | Response bytes at wake |
+| --- | --- | --- | --- | --- | --- |
+| 720p | 2154 → 2276 | 5446 → 5716 | 263 → 273 | 159 → 168 | 42871769 → 48529801 |
+| 1080p | 1927 → 2038 | 5886 → 5449 | 343 → 265 | 183 → 160 | 48526699 → 48529801 |
+| Low | 1904 → 1870 | 4918 → 4871 | 320 → 335 | 247 → 254 | 42536753 → 48194785 |
+
+**Upper row diagnostic.** The local runs were sensitive to when Dax and vending finished loading. One additional 5,654,980-byte response had arrived at wake in the revised 720p and Low traces. The local model fallback increased 1080p Pod 10 draws from 948 to 1716 during the original sample. The revised sample already had 1718 throughout. Use the following settled comparison for that view. Public Alpha 1.608 guest with API and sign-in blocked, changing only the JS response in the preview browser. Vending returned HTTP 200. Same cameras, 600 frames after settling. 480p denotes Low.
+
+| Height | Build | FPS / 1% low | Mean / worst ms | Draws |
+| --- | --- | --- | --- | --- |
+| 1080p | Original | 97.5 / 71.9 | 10.26 / 14.6 | 968 |
+| 720p | Original | 100.3 / 75.1 | 9.97 / 14.4 | 968 |
+| 1080p | Revised | 93.8 / 75.5 | 10.66 / 13.9 | 974 |
+| 720p | Revised | 95.3 / 83.1 | 10.49 / 12.4 | 974 |
+| 480p | Original | 164.7 / 125.0 | 6.07 / 8.6 | 371 |
+| 480p | Revised | 165.0 / 133.9 | 6.06 / 8.0 | 372 |
+
+Continue profiling load-time stalls separately. Check savings from culling the hallway behind walls before increasing the room's draw budget.
 
 ## Per-stop procedure
 

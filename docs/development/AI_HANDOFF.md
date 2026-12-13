@@ -6,7 +6,11 @@ Read the [visual roadmap](VISUAL_FIDELITY_ROADMAP.md) and check current main and
 
 [PR #817](https://github.com/Smartsec916/the-darknet-district-site/pull/817) merged as 002f163b5b1d16d0bdd9b2f8cf7729f7b5b93b02. Verified **Alpha 1.608** on Pages run 2396. Both releases passed PR checks and post-merge suites. The public game matched the tested creator, core, NeoChinatown and GLB hashes. A fresh isolated Chrome guest saved locally, clicked Reading and Rest (lamp intensity 3.6 and 2.4), opened and closed vending and exited 01 and 10 into walking mode. Seven non-light materials had zero emission. Sign-in and server writes were blocked in that browser.
 
-**Next task is M001, the hatch and aisle.** Review the local work/first/hatch-study.patch against 002f163b and inspect the plate mounts from oblique angles. Test PODS=1 with tests/fitting-bay-browser.cjs and the real vending assets. Check the exit label, ladder, stairs, wardrobe casing and hall transition before proceeding to Admin. The creator and berth surfaces are already live. Keep player data, controls, music, voices and mission logic intact. See the ledger for the performance caveats and precise release boundary.
+## 13 Dec 2026 — M001 hatch review
+
+Ten profiled hatch seals, diffusers and a shared ID atlas are in testing above Alpha 1.608. See the [visual roadmap](VISUAL_FIDELITY_ROADMAP.md) for matched results and the separate Pod 10 comparison using public assets. Do not reapply the old local study patch.
+
+**Next task is M001, the sleeping room aisle.** Inspect the flat service ladder, terrace stairs, wardrobe casing, hall sightline and terminal. Test actual wardrobe entry and the climb and return prompts before continuing to Admin. Keep the existing interaction coordinates, controls, music, voices and player data intact.
 
 ## 11 Dec 2026 — Mission 006: the lobby vanished after the elevator ride down
 

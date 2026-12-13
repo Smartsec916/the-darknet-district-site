@@ -118,11 +118,14 @@ const server=http.createServer((req,res)=>{
     await page.evaluate(([side,pitch])=>Object.assign(walker,{yaw:VoidDistrictArea.POD_VIEW[side],pitch}),[side,pitch]); await shot(side+pitch);
   }
   const verification=await page.evaluate(()=>{
-    const s=VoidBabylon.scene,l=s.getLightByName('ncz-berth'), rows=s.materials.filter(m=>/^ncz-(tesana-pod-(paint|fabric|rib|vent|facade|lining)|pod-mattress)$/.test(m.name));
+    const s=VoidBabylon.scene,l=s.getLightByName('ncz-berth'), rows=s.materials.filter(m=>/^ncz-(berth-seal|tesana-pod-(paint|fabric|rib|vent|facade|lining)|pod-mattress)$/.test(m.name));
     return {lamp:l&&[l.getAbsolutePosition().asArray(),l.intensity,l.includedOnlyMeshes.map(m=>m.material.name)],surfaces:rows.map(m=>[m.name,m.emissiveColor.asArray(),!!m.emissiveTexture])}
   });
   metrics.berth=verification;
-  assert.ok(verification.surfaces.length>=6&&verification.surfaces.every(([,c,t])=>!t&&c.every(v=>v===0)));
+  const plates=await page.evaluate(()=>VoidBabylon.scene.meshes.filter(m=>m.material?.name==='ncz-berth-index').map(m=>[m.getTotalVertices(),m.isPickable]));
+  assert.deepEqual(plates,[[40,false]],'Ten non-interactive ID plates must batch together');
+  assert.ok(verification.surfaces.some(([name])=>name==='ncz-berth-seal'));
+  assert.ok(verification.surfaces.length>=8&&verification.surfaces.every(([,c,t])=>!t&&c.every(v=>v===0)));
   if(quality!=='low')assert.ok(verification.lamp[2].includes('ncz-tesana-pod-fabric'));
   await page.evaluate(()=>{VoidPodMusic.setLighting('reading');walker.pitch=.66});
   await shot('reading');
@@ -158,6 +161,9 @@ const server=http.createServer((req,res)=>{
   }
   await page.keyboard.down('w');await page.waitForTimeout(790);await page.keyboard.up('w');await shot('aisle');
   await page.evaluate(()=>Object.assign(walker,{x:131.51,z:-114.93,yaw:Math.PI,pitch:-.08}));await shot('berths');
+  for(const [name,x,z,yaw,pitch] of [['bank',126.9,-110.6,Math.PI,0],['plate',132.55,-116.45,Math.PI+.97,.14],['side',130.02,-116.31,Math.PI-.96,.18]]){
+    await page.evaluate(p=>Object.assign(walker,p),{x,z,yaw,pitch});await shot(name);
+  }
  }
  const reopen=async()=>{await page.evaluate(()=>VoidCharacterCreator.open({context:'wardrobe'}));await ready()};
  const check=()=>page.evaluate(()=>[mode,VoidCharacterCreator.stored().look,VoidBabylon.scene.meshes.filter(m=>m.name==='fitting-bay').length,VoidBabylon.scene.postProcessRenderPipelineManager?.supportedPipelines?.find(p=>p.name==='void-look')?.sharpen?.colorAmount]);
