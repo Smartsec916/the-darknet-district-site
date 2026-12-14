@@ -1,7 +1,7 @@
 const test=require('node:test'),assert=require('node:assert/strict');
 const fs=require('node:fs'),vm=require('node:vm');
-function streets(){
- const ctx={
+function streets(quality="medium"){
+ const ctx={VoidGraphics:{quality},
   VoidCorporateActors:{buildRobot:()=>({root:{position:{}}})},
   VoidMadeNPCs:{fileOf:id=>id},VoidAssets:{loadContainer:()=>new Promise(()=>{})}
  };
@@ -29,6 +29,7 @@ test('apartment doors and readers are visible from the south, without generic gl
 });
 test('each crossing light faces a resident and both cable ends land inside tower walls',()=>{
  const {city,boxes,lights}=streets();
+ const low=streets('low');
  const spans=boxes.filter(([, , , ,w,h])=>w>30&&h===.048);
  assert.equal(spans.length,2*city.residents.length);
  for(const [,x,,z,w,,,yaw,roll] of spans){
@@ -37,7 +38,9 @@ test('each crossing light faces a resident and both cable ends land inside tower
   assert.ok(city.blocks.some(b=>Math.abs(endX-b.x)<b.w/2&&Math.abs(endZ-b.z)<b.d/2));
  }
  for(const p of city.residents){
-  assert.ok(lights.some(([x,y,z])=>z<p.z&&y>4&&Math.hypot(x-p.x,z-p.z)<3),p.id);
+  const lamp=([x,y,z])=>z<p.z&&y>4&&Math.hypot(x-p.x,z-p.z)<3;
+  const key=lights.find(lamp),dim=low.lights.find(lamp);
+  assert.ok(key&&dim&&dim[4]>0&&dim[4]<key[4],p.id);
  }
 });
 

@@ -136,7 +136,8 @@
     }
     box(dark,x,4.91,z,1.16,.14,.54);
     box(diffuser,x,4.8,z,1.1,.085,.43);
-    practical(x,4.63,z,'#bfdffa',208);
+    // Low uses direct tone mapping without the HDR post-process.
+    practical(x,4.63,z,'#bfdffa',root.VoidGraphics?.quality==='low'?56:208);
    }
    for(const d of addresses){
     const {x,z}=d;
