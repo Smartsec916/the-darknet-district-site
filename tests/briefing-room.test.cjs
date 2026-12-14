@@ -1,7 +1,7 @@
 'use strict';
 const test = require('node:test'),assert=require('node:assert/strict');
 const fs=require('node:fs');
-const {briefingInvited,briefingApproach}=require('../void-runner/neochinatown.js');
+const {briefingInvited,briefingApproach,behindBriefingWall,toWorld}=require('../void-runner/neochinatown.js');
 const {parseGlb,accessor,ready}=require('../tools/assets/glb-lib.cjs');
 
 test('The Leverage invitation applies only while the mission is active',()=>{
@@ -26,6 +26,27 @@ test('A player can leave from either side of the table without the door closing 
   assert.equal(briefingApproach(x,62.5,false),true);
   assert.equal(briefingApproach(x,71,true),false);
  }
+});
+
+test('Briefing visibility respects the doorway at both oblique angles and conservative actor bounds',()=>{
+ const xyz=(x,z,y=1.68)=>{const [a,b]=toWorld(x,z);return {x:a,y,z:b}};
+ const mid=xyz(3,62.5);
+ for(const x of [4.1,6,9,13.9])for(const z of [57.1,60.1,62.5,64.9,67.9]){
+  const eye=xyz(x,z);
+  assert.equal(behindBriefingWall(eye,xyz(12,65,0),xyz(5,59,3)),false);
+  for(const side of [-2,-1.95,0,1.95,2])for(const distance of [.3,2,6,12]){
+   const slope=(mid.z+side-eye.z)/(mid.x-eye.x);
+   const point={x:mid.x+distance,y:1.1,z:mid.z+side+slope*distance};
+   assert.equal(behindBriefingWall(eye,point,point),false,'sight line through opening');
+   assert.equal(behindBriefingWall(eye,{...point,z:point.z-1},{...point,z:point.z+1}),false);
+  }
+ }
+ const eye=xyz(13.5,62.5);
+ assert.ok(behindBriefingWall(eye,xyz(12,50),xyz(7,47)));
+ assert.ok(behindBriefingWall(eye,xyz(-4,49),xyz(-6,47)));
+ assert.ok(behindBriefingWall(eye,xyz(10,75),xyz(8,73)));
+ assert.equal(behindBriefingWall(eye,xyz(0,66),xyz(0,65.6),1.65),false);
+ assert.equal(behindBriefingWall(eye,xyz(6,55,0),xyz(3,52,4.25)),false);
 });
 
 test('The private room kit stays outside the passage, table and map screen',async()=>{

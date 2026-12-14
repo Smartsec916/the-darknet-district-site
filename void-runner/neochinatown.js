@@ -483,6 +483,22 @@ ${lampFunctions}`,
   const cityBlocks=blocks();
   const signs=[];
   // The layout split by where each piece belongs (street, District or terrace), using zone(). The data-level seam for loading the interior on its own.
+  // Project a world box through the meeting room's four-metre opening.
+  // The three opaque walls run from 56 to 69. Leave extra clearance at
+  // the jambs and keep every box which straddles a wall or grazes the opening.
+  function behindBriefingWall(eye,lo,hi,pad=0){
+    const doorX=DOOR.x-3,mid=DOOR.z+20-62.5;
+    const low=lo.z-pad-mid,high=hi.z+pad-mid;
+    if(lo.y<-.15||hi.y>4.07)return false;
+    if(lo.x-pad<=doorX+.22&&low<=6.7&&high>=-6.7)return false;
+    if(hi.x+pad<doorX)return true;
+    // The projection is linear on each side plane. Test the corner
+    // closest to the open half-space, including oblique views.
+    const dz=eye.z-mid,dx=doorX-eye.x;
+    const near=Math.max(doorX,lo.x-pad)-doorX,far=hi.x+pad-doorX;
+    return (low-2.15)*dx>(2.15-dz)*(dz>2.15?near:far)||
+           (high+2.15)*dx<(-2.15-dz)*(dz< -2.15?near:far);
+  }
   function briefingApproach(x,z,inside){
     // Beyond the shop partition, or already inside the private room.
     if(x>=3&&z>56&&z<69)return true;
@@ -2171,6 +2187,47 @@ ${lampFunctions}`,
     // An invitation can arrive after the room is built. Never close on a player inside.
     // Load a single vertex-coloured liner when the meeting is first called.
     let liningStarted=false;
+    function briefingSight(){
+     if(area!=='interior'||!scene.onBeforeActiveMeshesEvaluationObservable)return;
+     const mounted=new Map();
+     let eye=null;
+     const begin=scene.onBeforeActiveMeshesEvaluationObservable.add(()=>{
+      eye=null;
+      const cam=scene.activeCamera,p=cam?.globalPosition;
+      if(!p||cam.rigParent||cam.isRigCamera||cam.minZ>.4||scene.clipPlane||scene.forceWireframe||
+         !parent.getWorldMatrix().isIdentity()||!districtRoot.isEnabled())return;
+      if(p.x>mx-5&&p.x<mx+5&&p.y>.4&&p.y<3.55&&Math.abs(p.z-mz)<5.5)eye=p;
+     });
+     const end=scene.onAfterActiveMeshesEvaluationObservable.add(()=>{eye=null;});
+     function mount(mesh){
+      if(disposed||mesh.isDisposed()||mounted.has(mesh)||!mesh.getTotalVertices()||
+         !(mesh.parent===parent||mesh.isDescendantOf(districtRoot)))return;
+      const original=mesh.isInFrustum,own=Object.hasOwn(mesh,'isInFrustum');
+      const check=function(planes){
+       if(eye&&planes===scene.frustumPlanes&&!this.hasInstances&&!this.hasThinInstances&&!this.infiniteDistance){
+        const b=this.getBoundingInfo().boundingBox;
+        if(behindBriefingWall(eye,b.minimumWorld,b.maximumWorld,this.skeleton||this.morphTargetManager?1.65:0))return false;
+       }
+       return original.call(this,planes);
+      };
+      mesh.isInFrustum=check;
+      const drop=mesh.onDisposeObservable.addOnce(()=>mounted.delete(mesh));
+      mounted.set(mesh,()=>{
+       mesh.onDisposeObservable.remove(drop);
+       if(mesh.isInFrustum!==check)return;
+       if(own)mesh.isInFrustum=original;else delete mesh.isInFrustum;
+      });
+     }
+     for(const mesh of scene.meshes)mount(mesh);
+     const add=scene.onNewMeshAddedObservable.add(mount);
+     owned.push({dispose(){
+      scene.onBeforeActiveMeshesEvaluationObservable.remove(begin);
+      scene.onAfterActiveMeshesEvaluationObservable.remove(end);
+      scene.onNewMeshAddedObservable.remove(add);
+      for(const undo of mounted.values())undo();
+      mounted.clear();
+     }});
+    }
     function prepareBriefing(){
      if(liningStarted||!root.VoidAssets?.loadContainer)return;
      liningStarted=true;
@@ -2220,7 +2277,7 @@ ${lampFunctions}`,
      const p=typeof walker!=='undefined'&&walker||eye;
      const [x,z]=toWorld(p.x,p.z);
      if(!admitted){
-      admitted=true;prepareBriefing();briefingLights();
+      admitted=true;briefingSight();prepareBriefing();briefingLights();
       const hint=wl.interactions.find(i=>i.id==='district-meeting');
       if(hint)hint.hidden=true;
      }
@@ -2874,5 +2931,5 @@ ${lampFunctions}`,
       return key.startsWith('ncz:')&&(containerYard||!key.startsWith('ncz:outskirts-'));
     }));
   }
-  const api={padShipRequest,configuredKiosks,withKiosks,layout,layoutByArea,build,models,modelsFor,toWorld,zone,streets,footprints,milked:MK,door:DOOR,districts,taxiZones,cityBox,arcade:ARCADE,quarters:QT};if(typeof module!=='undefined')module.exports={...api,briefingInvited,briefingApproach,alleyPaint,paintedLanes,sideArt,streetIrradiance,westServiceWall};else root.VoidNeoChinatown=api;
+  const api={padShipRequest,configuredKiosks,withKiosks,layout,layoutByArea,build,models,modelsFor,toWorld,zone,streets,footprints,milked:MK,door:DOOR,districts,taxiZones,cityBox,arcade:ARCADE,quarters:QT};if(typeof module!=='undefined')module.exports={...api,behindBriefingWall,briefingInvited,briefingApproach,alleyPaint,paintedLanes,sideArt,streetIrradiance,westServiceWall};else root.VoidNeoChinatown=api;
 })(globalThis);
