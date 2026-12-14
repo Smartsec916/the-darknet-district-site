@@ -100,6 +100,14 @@
   const P=(n,c,o={})=>{const m=new B.PBRMaterial('aptst-'+n,scene);m.albedoColor=B.Color3.FromHexString(c);m.roughness=o.r??.6;m.metallic=o.m??.4;m.usePhysicalLightFalloff=quarter==='high-quay';if(o.t)m.albedoTexture=tex(o.t);if(o.nrm&&!low)m.bumpTexture=tex(o.nrm);m.maxSimultaneousLights=8;own.push(m);return m;};
   const G=(n,c,k=1)=>{const m=new B.StandardMaterial('aptst-'+n,scene);m.disableLighting=true;m.emissiveColor=B.Color3.FromHexString(c).scale(k);m.diffuseColor=B.Color3.Black();m.specularColor=B.Color3.Black();own.push(m);return m;};
   const slabMat={office:P('slab-o','#1a2026',{t:'district-interior/kit_glass_color.jpg',r:.12,m:.6}),commercial:P('slab-c','#4a4c4e',{t:'district-interior/kit_metal_color.jpg',nrm:'district-interior/kit_metal_normal.jpg',r:.5,m:.75}),rundown:P('slab-r','#6a5e52',{t:'ncz/metal-leaks-color.jpg',nrm:'ncz/metal-leaks-normal.jpg',r:.55,m:.6}),normal:P('slab-n','#434951',{t:'district-interior/kit_gunmetal_color.jpg',r:.45,m:.7}),luxury:P('slab-l','#2a211a',{r:.35,m:.2})};
+  if(quarter==='low-quay'){
+   // The shared metal textures are already dark. Neutral tints let the hood
+   // downlight pick up the brushed finish without lighting the door itself.
+   slabMat.normal.albedoColor=B.Color3.FromHexString('#abb4c1');
+   slabMat.normal.metallic=.33;
+   slabMat.rundown.albedoColor=B.Color3.FromHexString('#b7a497');
+   slabMat.rundown.metallic=.34;
+  }
   const frame=P('frame','#2a2c30',{r:.5,m:.7}),surround=P('surround','#4a4c50',{t:'ncz/concrete-old-color.jpg',nrm:'ncz/concrete-old-normal.jpg',r:.9,m:0}),dark=G('recess','#030304'),panel=P('ap','#1d2024',{r:.4,m:.8}),screen=G('ap-screen','#2a8fb0',1.0);
   const lamp={locked:G('red','#ff2a2a',1.1),mine:G('amber','#ffb347',1.1),open:G('green','#39ff9c',1.1)};
   const unit=(name,mat,w,h,d)=>{const m=B.MeshBuilder.CreateBox('aptst-'+name,{width:w,height:h,depth:d},scene);m.material=mat;m.parent=parent;m.isPickable=false;m.alwaysSelectAsActiveMesh=true;own.push(m);return m;};
@@ -129,7 +137,7 @@
   for(const m of [jamb,head,fill,over,rec,apBox,apScr,...Object.values(slab),...Object.values(lampM),...Object.values(views)]){
    // add() batches matrices without a GPU upload. The slider tick only flushes
    // slabs and indicators, leaving the static frames and readers out of place.
-   if(quarter==='high-quay'){
+   if(quarter==='high-quay'||quarter==='low-quay'){
     if(!m.thinInstanceCount){m.setEnabled(false);continue;}
     m.thinInstanceBufferUpdated('matrix');
    }

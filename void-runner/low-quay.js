@@ -531,6 +531,23 @@
    (ZL[zn]||[]).forEach(([p,hex,i,range],k)=>{const l=lights[k];if(!l)return;l.position.set(...p);l.diffuse=C(hex);l.specular=C(hex).scale(.5);l.intensity=i*(low?1:inClub?1.32:1.65);l.range=range;});};setZone('pad');
   for(const [x,z] of [...TOWERS,[-10.5,stz+6]]){const p=B.MeshBuilder.CreateGround('lq-pool',{width:44,height:44},scene);p.material=poolMat;p.position.set(x,.03,z);p.parent=parent;p.isPickable=false;}
   // ---- security vestibule, tunnel (the rail ride), then the city ----
+  // One local lamp serves the closest entrance. Fade to zero ahead of the
+  // main walkway so each pool stays close to its doorway.
+  const entryLamp=new B.PointLight('lq-door-lamp',B.Vector3.Zero(),scene);
+  entryLamp.parent=parent;entryLamp.range=4.75;entryLamp.renderPriority=2;
+  entryLamp.diffuse=C('#ffe4c9');entryLamp.specular=C('#b2ac9c');entryLamp.intensity=0;
+  function lightEntry(x,z){
+   let nearest,dist=5.45;
+   if(zone==='city'&&z>326&&z<416&&x>-28&&x<14)for(const d of APARTMENT_DOORS){
+    const dx=x-d.x,dz=z-d.z;
+    if(dx*d.n[0]+dz*d.n[1]>.08)continue;
+    const r=Math.hypot(dx,dz);
+    if(r<dist){nearest=d;dist=r;}
+   }
+   if(!nearest){entryLamp.intensity=0;return;}
+   entryLamp.position.set(nearest.x-nearest.n[0]*.81,CITY_Y+2.68,nearest.z-nearest.n[1]*.81);
+   entryLamp.intensity=(low?2.3:6.8)*Math.min(1,(5.45-dist)*.6);
+  }
   // The desktop sharpen pass attenuates finished colour, including menu
   // ink. Ease in across the two approaches. Leave the pad, clubs, VR
   // cameras and any other pipeline alone and release the state on exit.
@@ -658,6 +675,10 @@
    inBounds:yardBounds,renderOffset:(x,z)=>CITY_Y-groundHeight(z,x)
   });
   const aptDoors=root.VoidApartments?.streetDoorsBuild?.({scene,parent,quality,quarter:ID,elevation:CITY_Y});
+  // Keep the shader's light list stable when a player crosses the trigger.
+  // A ninth light on the whole scene could displace a zone lamp elsewhere.
+  entryLamp.includedOnlyMeshes=parent.getChildMeshes().filter(m=>/^(aptst-|lq-entry)/.test(m.name)||m.material?.name==='lq-residential-masonry');
+  for(const m of parent.getChildMeshes())if(m.lightSources?.includes(entryLamp)||entryLamp.includedOnlyMeshes.includes(m))m._resyncLightSources?.();
   // ---- finish: merge the static parts ----
   S.done('static').forEach(m=>{m.isVisible=true;m.freezeWorldMatrix();frozen.push(m);});
   zone=null;setZone('pad');   // again now that the quay is built (its small pieces start off: the player arrives on the pad)   // kits are hidden sources for instancing; the static merge is drawn itself
@@ -777,7 +798,7 @@
    if(typeof walker!=='undefined'&&walker&&typeof mode!=='undefined'&&mode==='walking'&&walkingLocation?.id==='planet-low-quay'){
     freightRoad()?.enterWestGate(walker);
    }
-   const wz=typeof walker!=='undefined'&&walker?walker.z:-423,wx=typeof walker!=='undefined'&&walker?walker.x:0,gh=ride?0:groundHeight(wz,wx);courtGrade(wx,wz);setZone(zoneOf(wz,typeof walker!=='undefined'&&walker?walker.x:0));
+   const wz=typeof walker!=='undefined'&&walker?walker.z:-423,wx=typeof walker!=='undefined'&&walker?walker.x:0,gh=ride?0:groundHeight(wz,wx);courtGrade(wx,wz);setZone(zoneOf(wz,wx));lightEntry(wx,wz);
    if(Math.abs(parent.position.y+gh)>1e-4){parent.position.y=-gh;parent.computeWorldMatrix(true);for(const f of frames)f.computeWorldMatrix(true);for(const f of frozen)f.freezeWorldMatrix();}   // the player's eye height is fixed: the world moves down as he climbs
    if(flight){const f=flight;f.t+=Math.min(.1,(f.last==null?0:(now-f.last)/1000));f.last=now;const k=Math.min(1,f.t/f.dur),e=ease(k),lift=Math.sin(Math.min(1,k*1.0)*Math.PI);
     ship.position.set(f.fx+(f.tx-f.fx)*e,f.y0+lift*5,f.fz+(f.tz-f.fz)*e);ship.rotation.y=f.yaw0+(f.yaw1-f.yaw0)*e;
@@ -813,7 +834,7 @@
    aptDoors?.tick(apartmentTick===null?0:Math.min(.1,Math.max(0,time-apartmentTick)));apartmentTick=time;
    kiko?.tick(time,typeof walker!=='undefined'&&walker&&typeof mode!=='undefined'&&mode==='walking'?walker:null,{ride});
   }
-  return {tick,dispose(){restoreCourt();clearVisibility();kiko?.dispose();padBenches?.dispose();underpassLights.dispose();root.VoidRailPA?.stop();aptDoors?.dispose();city?.dispose();for(const l of lights)l.dispose();for(const t of textures)t.dispose();for(const m of owned)m.dispose(false,true);for(const m of kits)m.dispose();api.live=null;
+  return {tick,dispose(){entryLamp.dispose();restoreCourt();clearVisibility();kiko?.dispose();padBenches?.dispose();underpassLights.dispose();root.VoidRailPA?.stop();aptDoors?.dispose();city?.dispose();for(const l of lights)l.dispose();for(const t of textures)t.dispose();for(const m of owned)m.dispose(false,true);for(const m of kits)m.dispose();api.live=null;
    scene.clearColor=prev.clear;scene.fogMode=prev.fogMode;scene.fogDensity=prev.fogDensity;scene.fogColor=prev.fogColor;ip.exposure=look.exposure;ip.contrast=look.contrast;
    if(sun&&saved.sun){sun.intensity=saved.sun.i;sun.direction=saved.sun.d;sun.diffuse=saved.sun.c;sun.specular=saved.sun.s;}if(ambient&&saved.amb){ambient.intensity=saved.amb.i;ambient.diffuse=saved.amb.d;ambient.groundColor=saved.amb.g;}}};
  }
