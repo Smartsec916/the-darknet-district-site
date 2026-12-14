@@ -37,6 +37,12 @@
    ['obey',1280,832,768,192,.80,-1,97.76,2.53,3.46]
  ]};
 
+ // The west approach runs from the Underground stair head along the
+ // service yard into Main. Include the wall skin just outside each edge.
+ function westServiceWall(x0,x1,z0,z1){
+   return ['alley','bay','yard'].some(part=>BA?.get('far-south-west-'+part)?.rects
+    .some(([l,r,b,t])=>x1>=l-.45&&x0<=r+.45&&z1>=b-.45&&z0<=t+.45));
+ }
  // Low frequency light from the existing street fittings. Build one small
  // linear irradiance texture per loaded quarter. The albedo stays reusable.
  function streetIrradiance(sources){
@@ -850,15 +856,17 @@ ${lampFunctions}`,
     const roofTar=mat('roof-tar','#3a3b42',{rough:.95,metal:0});roofTar.albedoTexture=acg('road-cracked-color');
     // A roof skin just above a building's top, its texture repeating every 8 m.
     const roofTop=(x0,x1,z0,z1,h)=>quadAt(roofTar,[(x0+x1)/2,h+.02,(z0+z1)/2],[1,0,0],[0,0,1],[0,1,0],x1-x0,z1-z0,(x1-x0)/8,(z1-z0)/8);
-    const paintedWalls=new Map(),serviceWalls=new Map();
+    const paintedWalls=new Map(),serviceWalls=new Map(),litMurals=new Map();
     let laneInk,laneBlank;
     function wallAt(x0,x1,z0,z1,source){
       const painted=murals.some(({x,z,nx,nz,width})=>nx?
         Math.abs(x-(nx>0?x1:x0))<.42&&z+width/2>z0&&z-width/2<z1:
         Math.abs(z-(nz>0?z1:z0))<.42&&x+width/2>x0&&x-width/2<x1);
-      const service=spill&&QK==='far-south'&&x1>=MK.ALLEY[0]&&x0<=MK.LANE[1]&&z0<MK.LANE[3]+2&&z1>MK.ALLEY[2]-2;
+      const service=spill&&QK==='far-south'&&(
+        (x1>=MK.ALLEY[0]&&x0<=MK.LANE[1]&&z0<MK.LANE[3]+2&&z1>MK.ALLEY[2]-2)||
+        westServiceWall(x0,x1,z0,z1));
       if(!painted&&!service)return source;
-      const cache=painted?paintedWalls:serviceWalls;
+      const cache=painted?(service?litMurals:paintedWalls):serviceWalls;
       if(painted&&!laneInk){
         const path='assets/textures/ncz/lanes.webp';
         laneInk=new B.Texture(base?new URL(path,base).href:path,scene,false,false,B.Texture.TRILINEAR_SAMPLINGMODE);
@@ -867,7 +875,7 @@ ${lampFunctions}`,
         textures.push(laneInk,laneBlank);
       }
       if(!cache.has(source)){
-        const m=new B.PBRMaterial((painted?'ncz-painted-':'ncz-service-')+source.name.slice(8),scene);
+        const m=new B.PBRMaterial((service?'ncz-service-':'ncz-painted-')+source.name.slice(8),scene);
         m.albedoTexture=source.diffuseTexture;m.bumpTexture=source.bumpTexture;
         m.albedoColor=source.diffuseColor.scale(1.05);m.metadata=source.metadata;
         const concrete=source.name.includes('concrete');
@@ -2757,5 +2765,5 @@ ${lampFunctions}`,
       return key.startsWith('ncz:')&&(containerYard||!key.startsWith('ncz:outskirts-'));
     }));
   }
-  const api={padShipRequest,configuredKiosks,withKiosks,layout,layoutByArea,build,models,modelsFor,toWorld,zone,streets,footprints,milked:MK,door:DOOR,districts,taxiZones,cityBox,arcade:ARCADE,quarters:QT};if(typeof module!=='undefined')module.exports={...api,alleyPaint,paintedLanes,sideArt,streetIrradiance};else root.VoidNeoChinatown=api;
+  const api={padShipRequest,configuredKiosks,withKiosks,layout,layoutByArea,build,models,modelsFor,toWorld,zone,streets,footprints,milked:MK,door:DOOR,districts,taxiZones,cityBox,arcade:ARCADE,quarters:QT};if(typeof module!=='undefined')module.exports={...api,alleyPaint,paintedLanes,sideArt,streetIrradiance,westServiceWall};else root.VoidNeoChinatown=api;
 })(globalThis);

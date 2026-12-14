@@ -192,3 +192,16 @@ test('Street lighting falls off, adds without wrapping and remains dark without 
  assert.equal(rgba.length,4*width*height);
  assert.ok(rgba.length<=320*1024);
 });
+
+test('Far South service light reaches the west stair yard, turn and fire escapes only within that approach',()=>{
+ for(const piece of ['alley','bay','yard']){
+  for(const [l,r,b,t] of BA.get('far-south-west-'+piece).rects){
+   const mid=(b+t)/2;
+   assert.ok(N.westServiceWall(l-.4,l-.1,mid,mid+.5));
+   assert.ok(N.westServiceWall(r+.1,r+.4,mid,mid+.5));
+  }
+ }
+ for(const e of BA.ESCAPES.filter(e=>e.piece==='far-south-west-alley'))assert.ok(N.westServiceWall(e.x,e.x,e.z,e.z));
+ assert.equal(N.westServiceWall(72,78,-193,-190),false);
+ assert.equal(N.westServiceWall(50,55,-163,-159),false);
+});
