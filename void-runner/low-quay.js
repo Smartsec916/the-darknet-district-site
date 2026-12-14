@@ -641,16 +641,48 @@
   // The train tunnel separates two sets of small props by more than 600 m.
   // Do not submit interiors or animated traffic on the far bank. Keep large
   // structures, silhouettes and special cameras on the normal path.
+  // A distant animated guest can cost more vertices than a whole warehouse.
+  // Use the solid wall parts built above. Never treat a roll-up or staff door
+  // as solid. The side of a wall facing the eye must cover the whole person.
+  const town=root.VoidLowQuayCity,screens=town?.warehouseScreens?.(api);
+  const wallMesh=frozen.find(m=>m.material?.name==='lq-warehouse-skin');
+  let yardEye=null;
+  const beginYard=scene.onBeforeActiveMeshesEvaluationObservable.add(()=>{
+   yardEye=null;
+   const cam=scene.activeCamera,eye=cam?.globalPosition;
+   if(!screens||!town.occlusionPreview?.enabled||!eye||eye.x> -92||eye.z<YARD.z0||eye.z>YARD.z1||cam.name!=='presentation-camera'||cam.cameraRigMode||
+      cam.isRigCamera||cam.rigCameras?.length||scene.activeCameras?.length||scene.clipPlane||
+      scene.clipPlane2||scene.clipPlane3||scene.clipPlane4||scene.clipPlane5||scene.clipPlane6||
+      root.VoidDeviceCamera?.active||root.VoidZoom?.now()<1||cam.minZ>.5)return;
+   const mat=wallMesh?.material;
+   if(!mat||!wallMesh.isEnabled()||!wallMesh.isVisible||wallMesh.visibility!==1||mat.alpha!==1||
+      mat.disableDepthWrite||mat.needAlphaBlending()||mat.needAlphaTesting()||mat.wireframe||scene.forceWireframe)return;
+   const v=wallMesh.getWorldMatrix().m;
+   if(v[0]!==1||v[5]!==1||v[10]!==1||v[1]||v[2]||v[4]||v[6]||v[8]||v[9]||
+      v[12]||v[14]||Math.abs(v[13]+CITY_Y)>.001)return;
+   yardEye=eye;
+  });
+  const endYard=scene.onAfterActiveMeshesEvaluationObservable.add(()=>{yardEye=null;});
+  function clubGuest(mesh){
+   if(!mesh.skeleton)return false;
+   for(let node=mesh.parent;node&&node!==world;node=node.parent){
+    if(/^(lq-club-frame-|lq-visitor-)/.test(node.name))return true;
+   }
+   return false;
+  }
   const restoreVisibility=new Map();
   function distanceFilter(mesh){
-   if(!/^(lowquay:robot-|utility-vehicle-|club-static|club-booth|station-bench|court-booth|court-table|quay-receiver-|plugplay-nia-)/.test(mesh.name))return;
+   const guest=clubGuest(mesh);
+   if(!guest&&!/^(lowquay:robot-|utility-vehicle-|club-static|club-booth|station-bench|court-booth|court-table|quay-receiver-|plugplay-nia-)/.test(mesh.name))return;
    if(restoreVisibility.has(mesh)||!mesh.isInFrustum||!mesh.isDescendantOf(world))return;
    const original=mesh.isInFrustum,own=Object.hasOwn(mesh,'isInFrustum');
    function inView(planes){
     const cam=scene.activeCamera;
     if(cam&&!cam.rigCameras?.length&&!cam.isRigCamera&&!scene.clipPlane&&cam.globalPosition){
-     if(cam.globalPosition.z<-110&&this.getBoundingInfo().boundingBox.minimumWorld.z>220)return false;
+     if(!guest&&cam.globalPosition.z < -110&&this.getBoundingInfo().boundingBox.minimumWorld.z>220)return false;
     }
+    if(guest&&yardEye&&planes===scene.frustumPlanes&&!this.hasInstances&&!this.hasThinInstances&&
+       town.beyondWarehouse(this.getBoundingInfo().boundingBox,yardEye,screens))return false;
     return original.call(this,planes);
    }
    mesh.isInFrustum=inView;
@@ -660,6 +692,8 @@
   const arrivals=scene.onNewMeshAddedObservable.add(distanceFilter);
   const departures=scene.onMeshRemovedObservable.add(mesh=>{restoreVisibility.get(mesh)?.();restoreVisibility.delete(mesh);});
   function clearVisibility(){
+   scene.onBeforeActiveMeshesEvaluationObservable.remove(beginYard);
+   scene.onAfterActiveMeshesEvaluationObservable.remove(endYard);
    scene.onNewMeshAddedObservable.remove(arrivals);
    scene.onMeshRemovedObservable.remove(departures);
    for(const restore of restoreVisibility.values())restore();
