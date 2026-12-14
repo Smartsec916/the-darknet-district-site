@@ -612,7 +612,25 @@
      const road=freightRoad(),parked=road?road.cityTractor(String(i),s):s;return parked?[{...base,...parked}]:[];
     }
     const park=story.parked(state);if(park&&park.id!==story.city)return [];
-    return [{...base,...(park||{}),id:story.rig,decorate:(made)=>story.deck(scene,made.root,state)}];
+    return [{...base,...(park||{}),id:story.rig,decorate:made=>{
+     // The existing post and roll-up lamps illuminate the PBR truck separately
+     // from the StandardMaterial scenery, which uses a different falloff.
+     const bay=WAREHOUSES[0];
+     const keys=[[bay.x0-21.58,3.22,bay.dock-7,'#ffbf7b',610],[bay.x0-2.92,4.58,bay.dock,'#8bc8ff',255]].map(([x,y,z,color,power])=>{
+      const light=new B.PointLight('quay-load-lamp',new B.Vector3(x,CITY_Y+y,z),scene);
+      light.range=21;light.diffuse=C(color);light.renderPriority=6;light.intensity=low?power*.31:power;
+      made.root.onDisposeObservable.addOnce(()=>light.dispose());
+      return light;
+     });
+     const focus=group=>{
+      const targets=group.getChildMeshes().filter(p=>p.material instanceof B.PBRMaterial);
+      for(const light of keys){
+       light.includedOnlyMeshes.push(...targets);
+       light.setEnabled(light.includedOnlyMeshes.length>0);
+      }
+     };
+     story.deck(scene,made.root,state,made.parts.wheel,focus);
+    }}];
    }),
    inBounds:yardBounds,renderOffset:(x,z)=>CITY_Y-groundHeight(z,x)
   });

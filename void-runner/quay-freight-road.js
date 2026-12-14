@@ -347,8 +347,8 @@
  VoidInteractions.register('quay-coastal-exit',({item})=>{if(!item.hidden&&!transit&&!VoidGraphics.busy)alight?.();});
  const previous=VoidPlanets.build;
  VoidPlanets.build=(id,ctx)=>(id===HQ.city||id===HQ.security||id===railway.car||id===HUB||railway.stations.includes(id)||stay.has(id))?build(id,ctx):previous(id,ctx);
- function build(id,{scene,parent}){
-  const graphics=root.VoidQuayFreightArt.build(api,id,scene,parent);
+ function build(id,{scene,parent,quality}){
+  const graphics=root.VoidQuayFreightArt.build(api,id,scene,parent,quality);
   const V=root.VoidVehicle,R=root.VoidVehicleRules;
   if(id===railway.car){
    /* The journey goes on stop by stop in the direction the player boarded (quay-coastal-rail.js phase, leg, DWELL): at a stop part-way along the line the
@@ -394,7 +394,7 @@
   if(id!==HUB){
    restoreCargo();
    const long=trailerSpec();
-   const savedRig=story.parked(state),storySpot=savedRig?.id===id&&['driving','electronics','done'].includes(story.stage(state))?[{...savedRig,id:story.rig,model:R.RIG_MODEL,spec:long,decorate:made=>story.deck(scene,made.root,state)}]:[];
+   const savedRig=story.parked(state),storySpot=savedRig?.id===id&&['driving','electronics','done'].includes(story.stage(state))?[{...savedRig,id:story.rig,model:R.RIG_MODEL,spec:long,decorate:made=>story.deck(scene,made.root,state,made.parts.wheel)}]:[];
    V.configure(id,{extraSpots:()=>storySpot,groundHeight:id===north.sector?farms.groundHeight:undefined,spots:stay.get(id).map(s=>({...s,model:R.RIG_MODEL,spec:isTractor(s.id)?R.RIG_SPEC:long,decorate:isTractor(s.id)?undefined:graphics.trailer})),inBounds:(x,z,r)=>deck(id,x,z,r)});
   }
   return {dispose(){if(id===highlands.island&&cast)resetFishing(cast.item);graphics.dispose();},tick(){
