@@ -8,8 +8,8 @@
    (milked-transition.js). In the street build only the two outer doors can open; in the interior only the three inner ones.
    After the owner's reference sheets of 16 Nov 2026: near-black weathered metal and stained concrete, dark wet floors, pink neon as the accent and green as the
    second, exposed ducts, pipes and cable trays, plants, pinned photos and plush toys. Surfaces use the repository's own texture sets (the District interior kit,
-   the street set, the suite's wood and fabric); the props in assets/models/milked/ were made with Meshy (optional files: a missing one is replaced by a simple
-   stand-in built here, and Low quality always uses the stand-ins).
+   the street set, the suite's wood and fabric); the Blender desks from tools/fidelity/desks.py retain a shell until ready on every preset.
+   Optional Meshy props use stand-ins on Low and when unavailable.
    Surfaces and light (fourth pass, 16 Nov 2026): Low keeps plain materials, a sky light, light pools and contact shadows. Medium and above use physically
    based materials with normal maps, a mirror in the floors, a small picture of the room for metal and glass to reflect, five lamps that follow the player to
    the nearest signs and tubes, and one key light with a shadow map. docs/development/MILKED.md has the whole account and the measurements.
@@ -50,13 +50,13 @@
   const FINISH={metal:[.9,.4],trim:[.85,.36],dark:[.55,.5],black:[.5,.42],door:[.8,.36],stand:[.8,.42],cam:[.6,.4],lens:[.1,.08],brass:[1,.3],mirror:[1,.06],dome:[.2,.12],'pipe-red':[.5,.5],'door-glass':[0,.05],glass:[0,.04],acrylic:[0,.08],crt:[.2,.3],mug:[0,.25],bin:[.7,.5],dumpster:[.6,.55],'dumpster-lid':[.6,.5],fire:[.3,.35],bucket:[0,.4],chaise:[0,.5],ottoman:[0,.5],'stool-p':[0,.5]};
   const CORE=/^(metal|trim|dark|black|door|stand|mirror|door-glass|glass)$/,SCUFFED=/^(metal|trim|dark|black|door)$/;
   const M=(name,hex,em,alpha)=>{const key='m'+name+hex+em+alpha;if(matCache.has(key))return matCache.get(key);let m;
+   if(CORE.test(name)||/^(brass|acrylic|orchid|stem|pot|leaf|pipe-red)$/.test(name))em=null;
    if(low){m=new B.StandardMaterial('milked-'+name,scene);m.diffuseColor=B.Color3.FromHexString(hex);m.specularColor=new B.Color3(.2,.2,.24);if(em)m.emissiveColor=B.Color3.FromHexString(em);}
-   else{const f=FINISH[name]||[0,.72];m=new B.PBRMaterial('milked-'+name,scene);m.albedoColor=lin(hex);m.metallic=f[0];m.roughness=f[1];m.usePhysicalLightFalloff=!interior;if(em)m.emissiveColor=lin(em);if(SCUFFED.test(name)){m.bumpTexture=scuff();m.bumpTexture.level=.7;}pbrs.push(m);}
+   else{const f=FINISH[name]||[0,.72];m=new B.PBRMaterial('milked-'+name,scene);m.albedoColor=lin(hex);m.metallic=f[0];m.roughness=f[1];m.usePhysicalLightFalloff=!interior;if(em)m.emissiveColor=lin(em);if(SCUFFED.test(name)){m.bumpTexture=scuff();m.bumpTexture.level=.27;}pbrs.push(m);}
    if(alpha!=null){m.alpha=alpha;m.backFaceCulling=false;}m.maxSimultaneousLights=8;if(CORE.test(name))tag(m,'core');own.push(m);matCache.set(key,m);return m;};
   const G=(name,hex,k=1)=>{const key='g'+name+hex+k;if(matCache.has(key))return matCache.get(key);const m=new B.StandardMaterial('milked-'+name,scene);m.diffuseColor=B.Color3.Black();m.specularColor=B.Color3.Black();m.emissiveColor=B.Color3.FromHexString(hex).scale(low?k:k*1.5);m.disableLighting=true;own.push(m);matCache.set(key,m);return tag(m,'glow');};
   // A surface from one of the repository's texture sets. Low: colour only. Medium and above: colour, normal map and either the set's own occlusion /
-  // roughness / metalness map (`orm`) or plain numbers. `glow` re-uses the colour map as a faint light of its own so the weathering still reads where no lamp
-  // reaches ("dark is not black"). `wet` gives a floor its damp patches (below); `f0` is how strongly a non-metal mirrors what is in front of it.
+  // roughness / metalness map. Physical finishes receive light from the room and its probes.
   const fileTex=(rel,level)=>{const t=new B.Texture(HERE+'assets/'+rel,scene);t.wrapU=t.wrapV=B.Texture.WRAP_ADDRESSMODE;if(level!=null)t.level=level;own.push(t);return t;};
   const ormOn=(m,t)=>{m.metallicTexture=t;m.useRoughnessFromMetallicTextureAlpha=false;m.useRoughnessFromMetallicTextureGreen=true;m.useMetallnessFromMetallicTextureBlue=true;m.useAmbientOcclusionFromMetallicTextureRed=true;};
   // The damp floor: a drawn roughness map (green channel) of smooth wet patches on a duller floor, with drag marks. It repeats every 7 m or so, not with the tiles.
@@ -64,21 +64,21 @@
     for(let i=0;i<30;i++){const x=rnd()*w,y=rnd()*h,r=28+rnd()*74,sx=1+rnd()*.9,a=rnd()*3;for(const ox of [-w,0,w])for(const oy of [-h,0,h]){g.save();g.translate(x+ox,y+oy);g.rotate(a);g.scale(sx,1);const gr=g.createRadialGradient(0,0,r*.3,0,0,r);gr.addColorStop(0,'rgba(255,14,0,.96)');gr.addColorStop(.72,'rgba(255,24,0,.8)');gr.addColorStop(1,'rgba(255,118,0,0)');g.fillStyle=gr;g.beginPath();g.arc(0,0,r,0,7);g.fill();g.restore();}}
     for(let i=0;i<150;i++){g.fillStyle='rgba(255,'+(150+Math.floor(rnd()*70))+',0,.4)';g.fillRect(rnd()*w,rnd()*h,16+rnd()*90,1+rnd()*2.4);}}));wetT.uScale=wetT.vScale=.31;return wetT;};
   const surf=(name,set,sep,tint,o={})=>{let m;
-   if(low){m=new B.StandardMaterial('milked-'+name,scene);m.diffuseTexture=fileTex(set+sep+'color.jpg');m.diffuseColor=B.Color3.FromHexString(tint);const s=o.spec??.12;m.specularColor=new B.Color3(s,s,s*1.08);m.specularPower=o.power??32;if(o.glow)m.emissiveTexture=fileTex(set+sep+'color.jpg',o.glow);}
+   if(low){m=new B.StandardMaterial('milked-'+name,scene);m.diffuseTexture=fileTex(set+sep+'color.jpg');m.diffuseColor=B.Color3.FromHexString(tint);const s=o.spec??.12;m.specularColor=new B.Color3(s,s,s*1.08);m.specularPower=o.power??32;}
    else{m=new B.PBRMaterial('milked-'+name,scene);const c=fileTex(set+sep+'color.jpg'),p=o.pt??1;m.albedoTexture=c;m.albedoColor=new B.Color3(p,p,p*1.05);m.bumpTexture=fileTex(set+sep+'normal.jpg');m.bumpTexture.level=o.bump??1;m.usePhysicalLightFalloff=!interior;
     if(o.orm){ormOn(m,fileTex(set+sep+'orm.jpg'));m.metallic=o.metal??1;m.roughness=o.rough??1;}else if(o.wet){ormOn(m,wetMap());m.metallic=1;m.roughness=1;}else{m.metallic=o.metal??0;m.roughness=o.rough??.7;}
-    if(o.f0)m.metallicF0Factor=o.f0;if(o.glow){m.emissiveTexture=c;const e=o.glow*(o.lift??.6);m.emissiveColor=new B.Color3(e,e,e*1.06);}pbrs.push(m);}
+    if(o.f0)m.metallicF0Factor=o.f0;pbrs.push(m);}
    m.maxSimultaneousLights=8;if(o.twoSided)m.backFaceCulling=false;own.push(m);return tag(m,o.tag||'core');};
   const KIT='textures/district-interior/kit_';
   const S={
-   wall:surf('wall',KIT+'gunmetal','_','#7c7a88',{spec:.24,power:42,glow:.2,orm:1,pt:2.6}),              // near-black weathered metal: scratches and rust blooms
-   concrete:surf('concrete',KIT+'concrete','_','#a9a6b2',{spec:.05,glow:interior&&.2,orm:1,pt:2.6}),              // stained, streaked concrete panels (inside)
-   front:surf('front',KIT+'concrete','_','#c4c1cc',{spec:.06,glow:interior&&.42,orm:1,pt:2.4}),                   // the same concrete on the street, lifted a little for the night
-   floor:surf('floor','textures/ncz/concrete-mold','-','#6a6574',{spec:.55,power:96,glow:.16,bump:.5,wet:1,f0:6,pt:1.1,tag:'floor'}),   // dark and damp: it mirrors the neon
-   steel:surf('steel',KIT+'steel','_','#6f6d78',{spec:.42,power:64,glow:interior&&.16,orm:1,pt:1.8}),                   // brushed metal: doors, ducts, frames
-   rust:surf('rust',KIT+'metal','_','#b9b2b4',{spec:.16,glow:interior&&.24,orm:1,pt:2.6}),                        // dark oxidised metal: ceilings, pipes, old plant
-   wood:surf('wood','vr/textures/wood-floor','-','#8d7667',{spec:.28,power:56,glow:.16,rough:.32,f0:3,pt:1.3,tag:'floor'}),   // lacquered boards
-   cloth:surf('cloth','vr/textures/fabric','-','#5d5f69',{spec:.04,glow:.2,twoSided:true,rough:.95,pt:1.1})};
+   wall:surf('wall',KIT+'gunmetal','_','#7c7a88',{spec:.24,power:42,orm:1,pt:2.6}),              // near-black weathered metal: scratches and rust blooms
+   concrete:surf('concrete',KIT+'concrete','_','#a9a6b2',{spec:.05,orm:1,pt:2.6}),              // stained, streaked concrete panels (inside)
+   front:surf('front',KIT+'concrete','_','#c4c1cc',{spec:.06,orm:1,pt:2.4}),                   // the same concrete on the street, lifted a little for the night
+   floor:surf('floor','textures/ncz/concrete-mold','-','#6a6574',{spec:.55,power:96,bump:.5,wet:1,f0:1.7,pt:1.1,tag:'floor'}),   // dark and damp: it mirrors the neon
+   steel:surf('steel',KIT+'steel','_','#6f6d78',{spec:.42,power:64,orm:1,pt:1.8}),                   // brushed metal: doors, ducts, frames
+   rust:surf('rust',KIT+'metal','_','#b9b2b4',{spec:.16,orm:1,pt:2.6}),                        // dark oxidised metal: ceilings, pipes, old plant
+   wood:surf('wood','vr/textures/wood-floor','-','#8d7667',{spec:.28,power:56,rough:.32,f0:3,pt:1.3,tag:'floor'}),   // lacquered boards
+   cloth:surf('cloth','vr/textures/fabric','-','#5d5f69',{spec:.04,twoSided:true,rough:.95,pt:1.1})};
   // (On Low a few near-identical dark materials are one, so that the contact shadows and the merged light pools cost it no extra draw calls.)
   const metal=M('metal','#1a1920','#0b0a10'),trim=M('trim','#3c3946','#1c1a24'),dark=low?metal:M('dark','#121017','#08070c'),black=M('black','#08080b','#040406');
   const pink=G('pink',PINK),green=G('green',GREEN),glowW=G('white',WHITE),red=G('red',RED),pinkDim=G('pink-dim',PINK,.45),greenDim=G('green-dim',GREEN,.4),warm=G('warm',WARM,.8);
@@ -96,9 +96,9 @@
   const torus=(dia,th,x,y,z,mat,rx,ry)=>{const m=put(B.MeshBuilder.CreateTorus('milked-ring',{diameter:dia,thickness:th,tessellation:28},scene),mat,x,y,z);m.rotation.set(rx||0,ry||0,0);return m;};
   // A painted surface (drawn here): lit, with a faint glow of its own drawing.
   const painted=(name,size,draw,o={})=>{let m;
-   if(low){m=new B.StandardMaterial('milked-'+name,scene);m.diffuseTexture=tile(tex(size,size,draw));const s=o.spec??.1;m.specularColor=new B.Color3(s,s,s);m.specularPower=o.power??32;if(o.glow){const e=tile(tex(size,size,draw));e.level=o.glow;m.emissiveTexture=e;}}
+   if(low){m=new B.StandardMaterial('milked-'+name,scene);m.diffuseTexture=tile(tex(size,size,draw));const s=o.spec??.1;m.specularColor=new B.Color3(s,s,s);m.specularPower=o.power??32;}
    else{m=new B.PBRMaterial('milked-'+name,scene);const c=tile(tex(size,size,draw)),p=o.pt??1;m.albedoTexture=c;m.albedoColor=new B.Color3(p,p,p);m.metallic=o.metal??0;m.roughness=o.rough??.6;m.usePhysicalLightFalloff=!interior;if(o.height){m.bumpTexture=normalFrom(size,o.height,o.depth??2);m.bumpTexture.level=o.bump??1;}
-    if(o.f0)m.metallicF0Factor=o.f0;if(o.glow){m.emissiveTexture=c;const e=o.glow*(o.lift??.5);m.emissiveColor=new B.Color3(e,e,e);}pbrs.push(m);}
+    if(o.f0)m.metallicF0Factor=o.f0;pbrs.push(m);}
    m.maxSimultaneousLights=8;own.push(m);return tag(m,o.tag||'core');};
   const emissiveMat=(t,alpha,cull)=>{const m=new B.StandardMaterial('milked-screen',scene);m.diffuseColor=B.Color3.Black();m.specularColor=B.Color3.Black();m.emissiveTexture=t;m.disableLighting=true;m.backFaceCulling=!!cull;if(alpha){m.opacityTexture=t;}own.push(m);return tag(m,'glow');};
   const plane=(w,h,mat,x,y,z,ry)=>{const p=put(B.MeshBuilder.CreatePlane('milked-plane',{width:w,height:h},scene),mat,x,y,z,true);p.rotation.y=ry;return p;};
@@ -140,17 +140,17 @@
 
   // ---------------- painted surfaces ----------------
   // Ribbed rubber matting, a slotted steel floor grating, a quilted (diamond-padded) wall.
-  const rubber=painted('rubber',128,(g,w,h)=>{g.fillStyle='#16161a';g.fillRect(0,0,w,h);for(let y=0;y<h;y+=8){g.fillStyle='#26262c';g.fillRect(0,y,w,3);g.fillStyle='#0a0a0c';g.fillRect(0,y+5,w,2);}},{spec:.18,glow:.25,rough:.78,tag:'floor',
+  const rubber=painted('rubber',128,(g,w,h)=>{g.fillStyle='#16161a';g.fillRect(0,0,w,h);for(let y=0;y<h;y+=8){g.fillStyle='#26262c';g.fillRect(0,y,w,3);g.fillStyle='#0a0a0c';g.fillRect(0,y+5,w,2);}},{spec:.18,rough:.78,tag:'floor',
    height:(g,w,h)=>{g.fillStyle='#505050';g.fillRect(0,0,w,h);for(let y=0;y<h;y+=8){g.fillStyle='#e0e0e0';g.fillRect(0,y,w,3);g.fillStyle='#000';g.fillRect(0,y+5,w,2);}}});
   const slots=(g,w,h)=>{for(let y=10;y<h;y+=32)for(let x=8+(Math.floor(y/32)%2)*20;x<w;x+=40){g.beginPath();g.roundRect(x,y,26,11,5);g.fill();}};
   const grate=painted('grate',256,(g,w,h)=>{g.fillStyle='#24262c';g.fillRect(0,0,w,h);seed=771;for(let i=0;i<900;i++){g.fillStyle='rgba('+(rnd()<.5?'255,255,255':'0,0,0')+','+(.03+rnd()*.06)+')';g.fillRect(rnd()*w,rnd()*h,2+rnd()*10,1);}
    for(let i=0;i<7;i++){const x=rnd()*w,y=rnd()*h,r=14+rnd()*30,gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,'rgba(120,62,30,.4)');gr.addColorStop(1,'rgba(120,62,30,0)');g.fillStyle=gr;g.fillRect(x-r,y-r,r*2,r*2);}   // rust blooms
-   g.fillStyle='#050507';slots(g,w,h);g.strokeStyle='rgba(0,0,0,.6)';g.lineWidth=3;g.strokeRect(1.5,1.5,w-3,h-3);g.strokeStyle='rgba(140,150,165,.25)';g.lineWidth=1;g.strokeRect(4,4,w-8,h-8);},{spec:.5,power:70,glow:.3,metal:.7,rough:.34,pt:2.2,f0:4,tag:'floor',depth:2.6,
+   g.fillStyle='#050507';slots(g,w,h);g.strokeStyle='rgba(0,0,0,.6)';g.lineWidth=3;g.strokeRect(1.5,1.5,w-3,h-3);g.strokeStyle='rgba(140,150,165,.25)';g.lineWidth=1;g.strokeRect(4,4,w-8,h-8);},{spec:.5,power:70,metal:.7,rough:.34,pt:2.2,f0:1.6,tag:'floor',depth:2.6,
    height:(g,w,h)=>{g.fillStyle='#b0b0b0';g.fillRect(0,0,w,h);seed=772;for(let i=0;i<260;i++){g.fillStyle='rgba('+(rnd()<.5?'255,255,255':'0,0,0')+',.12)';g.fillRect(rnd()*w,rnd()*h,4+rnd()*30,1);}g.fillStyle='#fff';for(let y=26;y<h;y+=32)for(let x=28+(Math.floor(y/32)%2)*20;x<w;x+=40){g.beginPath();g.arc(x,y,2.6,0,7);g.fill();}
     g.filter='blur(1.2px)';g.fillStyle='#000';slots(g,w,h);g.filter='none';g.strokeStyle='#000';g.lineWidth=4;g.strokeRect(0,0,w,h);}});
   const diamonds=(g,w,inner,mid,outer,stud)=>{const n=4,s=w/n;for(let i=-1;i<=n;i++)for(let j=-1;j<=n*2;j++){const cx=i*s+(j%2?s/2:0)+s/2,cy=j*s/2;const gr=g.createRadialGradient(cx-s*.08,cy-s*.1,2,cx,cy,s*.55);gr.addColorStop(0,inner);gr.addColorStop(.6,mid);gr.addColorStop(1,outer);g.fillStyle=gr;g.beginPath();g.moveTo(cx,cy-s/2);g.lineTo(cx+s/2,cy);g.lineTo(cx,cy+s/2);g.lineTo(cx-s/2,cy);g.closePath();g.fill();}
    g.fillStyle=stud;for(let i=0;i<=n;i++)for(let j=0;j<=n*2;j++){g.beginPath();g.arc(i*s+(j%2?s/2:0),j*s/2,3.2,0,7);g.fill();}};
-  const quilt=painted('quilt',256,(g,w,h)=>{g.fillStyle='#17161b';g.fillRect(0,0,w,h);diamonds(g,w,'#3a3840','#1f1e24','#09090b','#050506');},{spec:.22,power:24,glow:.42,rough:.42,f0:1.6,pt:1.5,depth:3.2,lift:.3,
+  const quilt=painted('quilt',256,(g,w,h)=>{g.fillStyle='#17161b';g.fillRect(0,0,w,h);diamonds(g,w,'#3a3840','#1f1e24','#09090b','#050506');},{spec:.22,power:24,rough:.42,f0:1.6,pt:1.5,depth:3.2,lift:.3,
    height:(g,w,h)=>{g.fillStyle='#000';g.fillRect(0,0,w,h);diamonds(g,w,'#ffffff','#b4b4b4','#000000','#000000');}});
   // Abstract posters (text and shapes only: no people, no brands).
   const POSTERS=[
@@ -196,12 +196,36 @@
 
   // ---------------- props: optional Meshy models (assets/models/milked/), sized by height and stood on the floor; a stand-in is built here if one is missing ----------------
   const model=name=>{let p=models.get(name);if(!p){p=root.VoidAssets.loadContainer({src:'assets/models/milked/milked-'+name+'.glb'},scene,null,'milked:'+name).then(c=>{if(disposed){c.dispose();throw Error('gone');}containers.push(c);
-     for(const m of c.materials){if('usePhysicalLightFalloff' in m){m.usePhysicalLightFalloff=false;m.environmentIntensity=.45;m.directIntensity=1.5;if(/ring-light|softbox/.test(name)&&m.albedoTexture){m.emissiveTexture=m.albedoTexture;m.emissiveColor=new B.Color3(.55,.55,.6);}else if(m.albedoTexture){m.emissiveTexture=m.albedoTexture;m.emissiveColor=new B.Color3(.1,.1,.11);}}m.maxSimultaneousLights=8;}return c;});models.set(name,p);}return p;};
+     for(const m of c.materials){if('usePhysicalLightFalloff' in m){m.usePhysicalLightFalloff=false;m.environmentIntensity=.45;m.directIntensity=name==='lucky-cat' ? .4 : 1.15;if(/ring-light|softbox/.test(name)&&m.albedoTexture){m.emissiveTexture=m.albedoTexture;m.emissiveColor=new B.Color3(.55,.55,.6);}}m.maxSimultaneousLights=8;}return c;});models.set(name,p);}return p;};
   const prop=(name,x,z,ry,h,y=0,standIn)=>{if(low||!root.VoidAssets?.loadContainer){standIn?.();return;}
    late.push(model(name).then(c=>{if(disposed)return;const inst=c.instantiateModelsToScene(n=>'milked-'+n,false,{doNotInstantiate:true}),n=new B.TransformNode('milked-prop-'+name,scene);n.parent=node;root.VoidAssets.ownInstance(inst,n);for(const r0 of inst.rootNodes)r0.parent=n;
      n.position.set(x,0,z);n.rotation.y=ry;n.computeWorldMatrix(true);for(const m of n.getChildMeshes())m.computeWorldMatrix(true);
      const bb=n.getHierarchyBoundingVectors(true),sc=h/Math.max(.01,bb.max.y-bb.min.y);n.scaling.setAll(sc);n.position.y=y-bb.min.y*sc;for(const m of n.getChildMeshes()){m.isPickable=false;m.freezeWorldMatrix?.();}})
     .catch(e=>{if(disposed)return;console.info('[Milked] prop not available: '+name);try{standIn?.();}catch{}}));};
+  // The desks are authored in metres around their exact floor anchors.
+  // Keep the live UI and control positions independent from the shells.
+  function desk(name,x,z,ry,fallback,installed){
+   if(!root.VoidAssets?.loadContainer)return;
+   const finish=tag(M('console-frame','#ebedf1'),'core');
+   if(!low){finish.roughness=.51;finish.metallic=.18;finish.directIntensity=1.35;}
+   late.push(model(name).then(c=>{
+    if(disposed)return;
+    const inst=c.instantiateModelsToScene(n=>'milked-'+n,false,{doNotInstantiate:true});
+    const anchor=new B.TransformNode('milked-prop-'+name,scene);
+    anchor.parent=node;root.VoidAssets.ownInstance(inst,anchor);
+    anchor.position.set(x,0,z);anchor.rotation.y=ry;
+    for(const part of inst.rootNodes)part.parent=anchor;
+    const pieces=anchor.getChildMeshes().filter(m=>m.getTotalVertices());
+    if(!pieces.length)return;
+    anchor.computeWorldMatrix(true);
+    for(const piece of pieces){
+     piece.isPickable=false;piece.receiveShadows=!low;piece.material=finish;piece.useVertexColors=true;piece.hasVertexAlpha=false;
+     piece.computeWorldMatrix(true);piece.freezeWorldMatrix();
+    }
+    for(const panel of fallback)panel.dispose();
+    installed?.(pieces);
+   }).catch(error=>{if(!disposed)console.warn('[Milked] keeping the '+name+' desk shell',error.message);}));
+  }
   // The stand-ins (also what Low quality shows).
   const standM=low?trim:M('stand','#23232b','#0e0e13'),camM=low?black:M('cam','#101016','#07070b'),lens=M('lens','#1c2a3a','#0a1220'),leafM=M('leaf','#1c5a3a','#0c2a1a'),potM=low?metal:M('pot','#15151a','#09090c');
   const tripod=(x,z,h,a0=0)=>{cyl(.04,h,x,h/2,z,standM,false,8);for(let k=0;k<3;k++){const a=k*2.094+a0;rbox(.03,.72,.03,x+Math.sin(a)*.2,.33,z+Math.cos(a)*.2,standM,Math.cos(a)*.6,0,-Math.sin(a)*.6);}};
@@ -313,7 +337,7 @@
    if(cam)for(const o of autos){const want=Math.hypot(cam.x-o.cx,cam.z-o.cz)<o.r&&(!o.lock||staffOpen())?1:0;if(o.k!==want){o.k+=Math.sign(want-o.k)*Math.min(Math.abs(want-o.k),dt*2.6);o.m.position[o.axis]=o.from+o.travel*o.k;}}}
   function dispose(){disposed=true;node.dispose(false,true);for(const c of containers)try{c.dispose();}catch{}containers.length=0;for(const o of own)try{o.dispose();}catch{}own.length=0;screens.length=0;autos.length=0;}
   return {B,scene,node,low,high,interior,own,pbrs,tag,lin,mirror,reflectIn,blob,blobM,normalFrom,S,M,G,metal,trim,dark,black,pink,green,glowW,red,pinkDim,greenDim,warm,tone,hexOf,put,box,rbox,tbox,cyl,pipe,cone,ball,torus,tex,painted,emissiveMat,plane,screen,sign,picture,FONT,LOGO,HAN,drop,droplets,logo,logoSign,plate,flat,pool,wash,
-   rubber,grate,quilt,poster,photoWall,leaf,child,doorControl,auto,prop,simple,standM,leafM,potM,lantern,services,tube,drain,wallOf,seg,hazard,glassM,vestibule,lobby,finish,animate,dispose,rnd,reseed:v=>{seed=v;},get clock(){return clock;},get disposed(){return disposed;},late,screens,
+   rubber,grate,quilt,poster,photoWall,leaf,child,doorControl,auto,prop,simple,desk,standM,leafM,potM,lantern,services,tube,drain,wallOf,seg,hazard,glassM,vestibule,lobby,finish,animate,dispose,rnd,reseed:v=>{seed=v;},get clock(){return clock;},get disposed(){return disposed;},late,screens,
    fx0,fx1,fz0,fz1,FZ,BZ,dx};
  }
 
@@ -551,20 +575,25 @@
    for(const p of people){if(!p.spawned||!p.meshes)continue;if(p.zone!==zone&&!(NEXT[zone]||[]).includes(p.zone))continue;const d=Math.hypot(p.x-cam.x,p.z-cam.z)+(p.zone===zone?0:3)+(p===keyOf?-1:0);if(d<bd){bd=d;best=p;}}
    if(best!==keyOf){keyK=Math.max(0,keyK-dt*3);if(keyK<=0){keyOf=best;if(best){const c=best.key;key.position.set(c.x,2.7,c.z);key.setDirectionToTarget(new B.Vector3(best.x,.9,best.z));key.diffuse=c.dif;key.specular=c.dif.scale(.5);shadow.getShadowMap().renderList=[...near(casters,c.x,c.z,7),...best.meshes];}}}
    else if(best)keyK=Math.min(1,keyK+dt*2.5);
-   key.intensity=keyOf?4*keyK:0;}
+   key.intensity=keyOf?(keyOf.role==='dancer'?4:1.15)*keyK:0;}
   function faceLamps(cam){const near=people.filter(p=>p.spawned&&p.meshes).sort((a,b)=>Math.hypot(a.x-cam.x,a.z-cam.z)-Math.hypot(b.x-cam.x,b.z-cam.z)).slice(0,faces.length);
    for(const f of faces)if(f.p&&!near.includes(f.p)){f.p=null;f.L.intensity=0;f.L.includedOnlyMeshes=[hold];f.L.setEnabled(false);f.L.setEnabled(true);}
    for(const p of near){let f=faces.find(q=>q.p===p);if(!f){f=faces.find(q=>!q.p);if(!f)break;f.p=p;const c=p.lamp;f.L.position.set(c.x,c.y,c.z);f.L.diffuse=c.dif;f.L.specular=c.spec;f.L.range=c.r;f.L.includedOnlyMeshes=p.meshes;f.L.setEnabled(false);f.L.setEnabled(true);}f.L.intensity=p.lamp.i/comp;}}
   // The places a lamp can be (zone, where, colour, strength, reach). The studios add theirs below.
-  for(const g of [['front',81.3,2.1,-81.9,PINK,1.5,6],['front',81.3,.4,-79.6,PINK,1,3.4],['front',81.75,2.6,-75.5,PINK,.45,4],['front',79.4,2.8,-78,WARM,.8,5],['front',84.2,2.8,-78,WARM,.8,5],['front',84.3,1.95,-82,'#9fd8ff',.55,3.2],['front',80.2,1.4,-75.5,GREEN,.5,2.4],['front',84.9,2.5,-81.8,GREEN,.5,2.6],
+  for(const g of [['front',81.3,2.1,-81.9,PINK,.74,4.5],['front',81.3,.4,-79.6,PINK,.64,2.6],['front',81.75,2.6,-75.5,PINK,.45,4],['front',79.4,2.8,-78,WARM,.8,5],['front',84.2,2.8,-78,WARM,.8,5],['front',84.3,1.95,-82,'#9fd8ff',.55,3.2],['front',80.2,1.4,-75.5,GREEN,.5,2.4],['front',84.9,2.5,-81.8,GREEN,.5,2.6],
     ['hall',86.5,CEIL-.55,-81.8,GREEN,1.2,4.8],['hall',88.5,CEIL-.55,-81.8,GREEN,1.2,4.8],['hall',90.5,CEIL-.55,-81.8,GREEN,1.2,4.8],['hall',92.5,CEIL-.55,-81.8,GREEN,1.2,4.8],
-    ['office',95.2,CEIL-.45,-77,PINK,1.1,5],['office',97.2,2,-76.6,'#b8c8ff',.9,4],['office',96.6,1.3,-77.95,WARM,.9,3],['office',94.6,2.8,-78.4,WARM,.6,4.2],
+    ['office',95.2,CEIL-.45,-77,PINK,.62,4.2],['office',97.2,2,-76.6,'#b8c8ff',.42,3],['office',96.6,1.3,-77.95,WARM,.43,2.7],['office',94.6,2.8,-78.4,WARM,.6,4.2],
     ['staff',94.75,CEIL-.5,-83.4,GREEN,1,5],['staff',95.5,2.4,-82.75,PINK,.5,2.6],['staff',95.5,2.4,-86.25,PINK,.5,2.6],['staff',(LOBBY[0]+LOBBY[1])/2,2.65,(LOBBY[2]+LOBBY[3])/2,GREEN,.5,4],
     ['rear',80.5,CEIL-.5,-89,GREEN,.9,4.4],['rear',84.5,CEIL-.5,-89,GREEN,.9,4.4],['rear',88.5,CEIL-.5,-89,GREEN,.9,4.4],['rear',92,CEIL-.5,-89,GREEN,.9,4.4],['rear',79.9,1.9,-83.5,WARM,1.3,5],['rear',79.95,2.4,-88.6,PINK,.5,2.6]])glowAt(...g);
   // The floors mirror the rooms (Medium and above): one half-size picture shared by every damp floor, the hallway's deck plate and the studios' boards.
   let mir=null,mirNext=0,mirAll=null,mirAllNext=0;const mirrored=new Set();
-  // the pieces of a list within r metres of a point (a merged, building-wide mesh always counts)
-  const near=(list,x,z,r)=>list.filter(m=>{const b=m.getBoundingInfo().boundingSphere;return b.radiusWorld>6||Math.hypot(b.centerWorld.x-x,b.centerWorld.z-z)<r+b.radiusWorld;});
+  // Camera and key are building-local. Babylon bounds include the Far South offset.
+  const near=(list,x,z,r)=>list.filter(m=>{
+   const {centerWorld:c,radiusWorld:s}=m.getBoundingInfo().boundingSphere;
+   // A damp, half-resolution reflection only needs silhouettes. The room
+   // probe handles smaller objects without redrawing every LED or rig.
+   return s>6||(s>.65&&!m.skeleton&&Math.hypot(c.x-x-OX,c.z-z-OZ)<r+s);
+  });
   if(!low){mir=k.mirror(.005);mir.gammaSpace=!ip.applyByPostProcess;for(const m of [S.floor,k.grate,S.wood]){m.reflectionTexture=mir;mirrored.add(m);}}
   const doorM=M('door','#1b1a22','#0c0c11'),onAir=G('on-air',RED,1);
 
@@ -586,11 +615,25 @@
   tbox(7.26,CEIL-.06,.05,81.75,CEIL/2,-82.655,S.rust,1.5);for(let i=0;i<6;i++)box(.03,CEIL-.1,.03,78.6+i*1.25,CEIL/2,-82.62,black);
   sign(4.3,1.03,81.3,2.18,-82.6,TON,900,216,(g,w,h)=>{g.clearRect(0,0,w,h);logo(g,w/2,h*.52,132);});if(!low)wash(PINK,5.6,2.6,81.3,2.1,-82.615,TON,.26);
   // the desk: dark, the logo on its front in pink neon, a pink glow under it
-  tbox(3.4,1.06,.8,81.3,.53,-80.6,S.wall,1.5);box(3.56,.05,.94,81.3,1.085,-80.6,black);box(3.44,.9,.03,81.3,.56,-80.185,black);
+  // Desks can arrive after shadow selection or a mirror refresh. Release the
+  // disposed shell from both caches and update the active room immediately.
+  const deskReady=parts=>{
+   if(!shadow)return;
+   mirAll=null;
+   for(let i=casters.length-1;i>=0;i--)if(casters[i].isDisposed())casters.splice(i,1);
+   casters.push(...parts);
+   if(keyOf)shadow.getShadowMap().renderList=[...near(casters,keyOf.key.x,keyOf.key.z,7),...keyOf.meshes];
+  };
+  k.desk('reception',81.3,-80.6,0,[
+   box(3.4,1.06,.8,81.3,.53,-80.6,black,true),
+   box(3.56,.05,.94,81.3,1.085,-80.6,black,true),
+   box(.64,.4,.04,80.7,1.42,-80.72,black,true),
+   box(.08,.18,.08,80.7,1.2,-80.74,black,true)
+  ],deskReady);
   sign(2.7,.65,81.3,.6,-80.165,TON,820,197,(g,w,h)=>{g.clearRect(0,0,w,h);logo(g,w/2,h*.52,118);});
   box(3.3,.03,.03,81.3,.04,-80.17,pink);flat(pool(PINK,4.4,1.8,81.3,.02,-79.6,.42));box(3.56,.015,.02,81.3,1.115,-80.14,pinkDim);
   for(const x of [79.75,82.85])tbox(.3,1.06,1.68,x,.53,-81.84,S.wall,1.5);
-  box(.64,.4,.04,80.7,1.42,-80.72,black);box(.08,.18,.08,80.7,1.2,-80.74,black);box(.5,.02,.18,80.75,1.12,-80.98,black);
+  box(.5,.02,.18,80.75,1.12,-80.96,black);
   screen(.58,.34,80.7,1.42,-80.745,TOS,256,150,(g,w,h,t)=>{g.fillStyle='#06070c';g.fillRect(0,0,w,h);g.fillStyle=PINK;g.font=FONT(15);g.textAlign='left';g.fillText('BROADCAST SCHEDULE',8,20);g.font=FONT(13);STUDIOS.forEach((s,i)=>{g.fillStyle=i%2?GREEN:'#ffd3ee';g.fillText('STUDIO '+s.n+(s.dancer?'   ON AIR':'   OFF AIR'),8,46+i*22);});g.fillStyle='#8f9aa8';g.fillText('MEMBERS ONLINE '+(1840+Math.floor(t*2.3)%400),8,140);},2);
   // on the desk: the creators' check-in stand with its code, a bell, the lucky cat, an orchid, pens
   box(.24,.32,.015,82.25,1.27,-80.36,M('acrylic','#cfe6f0','#3a4a50',.35));
@@ -688,14 +731,19 @@
   const feeds=STUDIOS.map(s=>feed(s.n));
   box(.06,1.36,2.36,97.8,2.02,-76.6,black);feeds.forEach((f,i)=>screen(1.06,.6,97.76,2.34-Math.floor(i/2)*.64,-76.05-(i%2)*1.1,TOW,256,144,f,.9));
   box(.06,1.3,.6,97.8,2.02,-75.02,black);screen(.52,1.22,97.76,2.02,-75.02,TOW,128,300,(g,w,h,t)=>{g.fillStyle='#07070c';g.fillRect(0,0,w,h);g.font=FONT(15);g.textAlign='left';const on=Math.floor(t/5)%5;['LIVE','SCHEDULE','CREATORS','REMOTE','ARCHIVE'].forEach((n,i)=>{g.fillStyle=i===on?PINK:'#15161d';g.fillRect(8,14+i*56,w-16,44);g.fillStyle=i===on?'#fff':'#9aa3b0';g.fillText(n,18,42+i*56);});},1.2);
-  tbox(.8,.74,3,96.9,.37,-76.9,S.wall,1.4);box(.9,.05,3.1,96.9,.765,-76.9,black);
-  box(.04,.44,1.24,97.08,1.1,-76.55,black);for(const z of [-76.9,-76.2])box(.06,.14,.06,97.08,.86,z,black);
+  k.desk('control',96.9,-76.9,-PI/2,[
+   box(.8,.74,3,96.9,.37,-76.9,black,true),
+   box(.9,.05,3.1,96.9,.765,-76.9,black,true),
+   box(.04,.44,1.24,97.08,1.1,-76.55,black,true),
+   box(.06,.14,.06,97.08,.86,-76.7,black,true),
+   box(.16,.02,.46,96.74,.8,-76.75,black,true)
+  ],deskReady);
   screen(1.18,.38,97.055,1.1,-76.55,TOW,512,164,(g,w,h,t)=>{g.fillStyle='#06070c';g.fillRect(0,0,w,h);g.fillStyle='#9aa3b0';g.font=FONT(13);g.textAlign='left';g.fillText('SCHEDULE · TONIGHT',8,16);for(let i=0;i<4;i++){g.fillStyle='#8f9aa8';g.fillText('S'+(i+1),8,48+i*30);for(let j=0;j<4;j++){const x0=40+j*118+((i*37)%50),ww=60+((i*53+j*31)%50);g.fillStyle=(i+j)%2?'#b02a82':'#1f9a62';g.fillRect(x0,34+i*30,ww,20);}}const x=40+((t*6)%460);g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.moveTo(x,24);g.lineTo(x,h-6);g.stroke();},1);
   {const m=rbox(.04,.36,.6,96.98,1.05,-77.85,black,0,-.4,0);const p=screen(.56,.32,96.955,1.05,-77.86,TOW-.4,320,180,(g,w,h,t)=>{g.fillStyle='#05070b';g.fillRect(0,0,w,h);g.fillStyle=PINK;g.font=FONT(17);g.textAlign='left';g.fillText('BROADCAST · TONIGHT',10,24);g.font=FONT(14);g.fillStyle='#cfd8de';g.fillText('Studios on air      4 / 4',10,56);g.fillText('Members watching  '+(3900+Math.floor(t*5)%700).toLocaleString('en-US'),10,80);g.fillText('Stream health       good',10,104);g.fillStyle=GREEN;g.fillText('Payouts on schedule',10,134);g.fillText('All performers 18+, ID on file',10,158);},2);box(.06,.14,.06,97,.86,-77.85,black);}
   // the remote camera controls, a keyboard, a mug, pens, the desk lamp
   flat(screen(.42,.6,96.78,.8,-75.75,PI/2,160,228,(g,w,h,t)=>{g.fillStyle='#05070b';g.fillRect(0,0,w,h);g.fillStyle=GREEN;g.font=FONT(14);g.textAlign='left';g.fillText('REMOTE CAMERAS',8,20);for(let i=0;i<8;i++){const live=(Math.floor(t/4)+i)%8===0;g.fillStyle=live?PINK:'#16212a';g.fillRect(8+(i%2)*74,30+Math.floor(i/2)*46,66,38);g.fillStyle=live?'#fff':'#8f9aa8';g.font=FONT(13);g.fillText('S'+(Math.floor(i/2)+1)+' CAM '+'AB'[i%2],13+(i%2)*74,54+Math.floor(i/2)*46);}},1.3));
   for(const z of [-76.25,-76.0]){cyl(.12,.03,96.72,.805,z,standM,false,12);cyl(.03,.14,96.72,.88,z,trim,false,8);cyl(.05,.045,96.72,.96,z,z>-76.1?pink:green,false,8);}
-  box(.16,.02,.46,96.74,.8,-76.75,black);cyl(.09,.11,96.72,.845,-77.3,M('mug','#c41f86','#4a0c32'),false,10);cyl(.08,.1,96.95,.84,-75.35,black,false,10);for(const a of [-.02,.015])rbox(.008,.16,.008,96.95+a,.92,-75.35,M('pen#d5dbe4','#d5dbe4','#d5dbe4'),0,0,a*6);
+  cyl(.09,.11,96.72,.845,-77.3,M('mug','#c41f86','#4a0c32'),false,10);cyl(.08,.1,96.95,.84,-75.35,black,false,10);for(const a of [-.02,.015])rbox(.008,.16,.008,96.95+a,.92,-75.35,M('pen#d5dbe4','#d5dbe4','#d5dbe4'),0,0,a*6);
   cyl(.16,.03,96.75,.805,-78.15,black,false,12);rbox(.025,.5,.025,96.8,1.03,-78.15,trim,0,0,-.25);rbox(.025,.36,.025,96.78,1.33,-78.1,trim,.9,0,.3);cone(.18,.16,96.72,1.38,-77.95,black);cyl(.1,.02,96.72,1.31,-77.95,warm,false,10);flat(pool(WARM,1.1,1.1,96.75,.8,-77.85,.34));
   // her chair (the jacket over its back), the flight case by the door
   prop('office-chair',95.95,-78.05,FACE.chair+1.1,1.15,0,()=>simple.chair(95.95,-78.05,1.1));
@@ -767,7 +815,7 @@
   spot(eva.id,eva.at[0],eva.at[1],eva.face,eva.clips,{fixedLook:eva.look,file:eva.file,asset:eva.asset,role:'eva'});spot(fish.id,fish.at[0],fish.at[1],fish.face,fish.clips,{fixedLook:fish.look,asset:fish.asset,role:'fish'});
   for(const s of STUDIOS)if(s.dancer)spot(s.dancer.id,s.spot[0],s.spot[1],s.face,s.dancer.clips,{fixedLook:s.dancer.look,file:s.dancer.file,spare:s.n===1?null:SPARE,role:'dancer',zone:'hall',lamp:s.lamp,key:s.key,studio:s.n,library:s.dancer.library,dances:s.dancer.dances,y:.055,phase:s.n*1.3});
   for(const p of people)if(p.role!=='dancer'){const fx=Math.sin(p.yaw),fz=Math.cos(p.yaw),hex=p.role==='eva'?PINK:WARM;p.zone=p.role==='eva'?'front':'office';
-   p.lamp={x:p.x+fx*1.2,y:2.3,z:p.z+fz*1.2,dif:B.Color3.Lerp(B.Color3.FromHexString(hex),B.Color3.White(),.55),spec:B.Color3.FromHexString(hex).scale(.5),i:30,r:6};
+   p.lamp={x:p.x+fx*1.2,y:2.3,z:p.z+fz*1.2,dif:B.Color3.Lerp(B.Color3.FromHexString(hex),B.Color3.White(),.55),spec:B.Color3.FromHexString(hex).scale(.5),i:p.role==='eva'?1.55:4.2,r:3.8};
    p.key={x:p.x+fx*1.5+fz*.9,z:p.z+fz*1.5-fx*.9,dif:B.Color3.Lerp(B.Color3.FromHexString(hex),B.Color3.White(),.7)};}
   /* The dancers' clothes lean to black and pink (the owner's reference). The figures are the repository's own MakeHuman people (CC0), whose clothes and shoes are
      separate materials: each dancer gets its own tinted copy of those two (the model files and everyone else who wears the look are untouched). A face
@@ -849,7 +897,7 @@
    doors.tick(dt,cam);k.animate(dt,cam,true);{const q=Math.sin(k.clock*3.2)>0?1:.3;onAir.emissiveColor.copyFromFloats(q,.17*q,.29*q);}
    expose();if(!low&&cam){const zone=zoneOf(cam.x,cam.z);relight(dt,cam,zone);keyLight(dt,cam,zone);if(k.clock>faceNext){faceNext=k.clock+.5;faceLamps(cam);}roomPicture(k.clock,zone);
     // the mirror's list: everything it may show is gathered a few times as the place fills up; on Medium only what is near the player is drawn into it
-    if(k.clock>mirNext){mirNext=k.clock+.5;if(!mirAll||k.clock>mirAllNext){mirAllNext=k.clock+(k.clock<45?3:1e9);mirAll=k.reflectIn(people.flatMap(p=>p.meshes||[]));}mir.renderList=high?mirAll:near(mirAll,cam.x,cam.z,10);}}
+    if(k.clock>mirNext){mirNext=k.clock+.5;if(!mirAll||k.clock>mirAllNext){mirAllNext=k.clock+(k.clock<45?3:1e9);mirAll=k.reflectIn();}mir.renderList=high?mirAll:near(mirAll,cam.x,cam.z,4.5);}}
    staff(k.clock,cam,dt);
    studioAudio?.update(k.clock,people.find(p=>p.studio===1));
   }
@@ -862,7 +910,7 @@
    if(arrivalLook){await root.VoidPreparation.prepareModel('crowd:'+arrivalLook,{src:'assets/models/crowd/'+fileOf(arrivalLook)},scene,task);if(k.disposed)return;}
    const here=(await Promise.all(LOOKS.map(async look=>assets?.container?.('crowd:'+look)||await cap(assets?.isCached?.('assets/models/crowd/'+fileOf(look)),1500)?look:null))).filter(Boolean);if(k.disposed)return;
    await cap(Promise.all(askLooks(here)),8000);if(k.disposed)return;lap('figures');staff(k.clock);
-   if(mir){mirAll=k.reflectIn(people.flatMap(p=>p.meshes||[]));mir.renderList=mirAll;}
+   if(mir){mirAll=k.reflectIn();mir.renderList=high?mirAll:near(mirAll,81.75,-79,4.5);}
    root.VoidAssets?.settleLights?.(scene);await cap(scene.whenReadyAsync(true),10000);if(k.disposed)return;lap('shaders');
    // The room picture that every surface reflects was taken 1.2 s after the doors opened (six views of the room in one frame); it is taken now, under the same
    // light (the lamps faded in as they would have been by then). The next ones come at 14 s and 34 s, as before.

@@ -146,3 +146,24 @@ def finish(name, mat_shadow=False, *, project_pod_floor=True):
     vertices.clear()
     faces.clear()
     paints.clear()
+
+
+def publish(name, budget):
+    """Export one mesh with swatch colours and ambient occlusion in the vertex data."""
+    finish(name, project_pod_floor=False)
+    assert report[name]['triangles'] <= budget, report
+    obj = objects[name]
+    mesh = obj.data
+    ao = mesh.color_attributes.active_color.data
+    saved = [tuple(x.color) for x in ao]
+    palette = list(surfaces.swatches.values())
+    for i in range(len(mesh.loops)):
+        u, v = mesh.uv_layers.active.data[i].uv
+        color = palette[int(u*4)+4*int(v*4)][0]
+        ao[i].color = tuple(saved[i][c]*(color[c]/255)**2.2 for c in range(3))+(1,)
+    bpy.ops.object.select_all(action='DESELECT')
+    obj.select_set(True)
+    bpy.ops.export_scene.gltf(filepath=str(OUT/(name+'-source.glb')), export_format='GLB',
+        export_yup=True, use_selection=True, export_animations=False, export_cameras=False,
+        export_lights=False, export_vertex_color='ACTIVE', export_all_vertex_colors=False,
+        export_materials='NONE', export_texcoords=True)

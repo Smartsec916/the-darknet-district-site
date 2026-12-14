@@ -7,7 +7,7 @@ const align=n=>Math.ceil(n/4)*4;
 (async()=>{
  const {MeshoptEncoder:enc}=await import('../../work/fidelity/node_modules/meshoptimizer/index.js');
  await Promise.all([enc.ready,ready]);
- const fittings={terminal:'service-terminal',dispenser:'dispenser',oxygen:'oxygen',booth:'booth',cabinet:'cabinet',concourse:'concourse',cradle:'cradle',leaf:'leaf',reader:'reader',bulkhead:'bulkhead'};
+ const fittings={terminal:'service-terminal',dispenser:'dispenser',oxygen:'oxygen',booth:'booth',cabinet:'cabinet',concourse:'concourse',cradle:'cradle',leaf:'leaf',reader:'reader',bulkhead:'bulkhead',stack:'stack',stage:'stage',marquee:'marquee','milked-reception':'milked-reception','milked-control':'milked-control'};
  const options=Object.keys(fittings).concat(['counter','aisle']).filter(key=>process.argv.includes('--'+key));
  if(options.length>1)throw Error('Select one model per invocation.');
  const [choice]=options,shared=Object.hasOwn(fittings,choice),counter=choice==='counter',aisle=choice==='aisle';
