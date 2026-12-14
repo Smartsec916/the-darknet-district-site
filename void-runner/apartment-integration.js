@@ -365,6 +365,83 @@
   }
   if(d.policy&&d.seconds>=d.policy.arrivalSeconds&&d.metres>=d.policy.walkMetres&&!root.VoidAudio?.voiceStatus?.active)invite();
  },500);
+ // The plot uses the same X/Z plans as the V1 maps. Do not pull in private
+ // POIs or exploration fog. Only the server's current vacancies get pins.
+ function vacancyPlot(rows,door){
+  const buildings=new Map();
+  for(const row of rows){
+   const d=door(row.door);
+   if(!d||!Number.isFinite(d.x)||!Number.isFinite(d.z))continue;
+   if(!buildings.has(d.id))buildings.set(d.id,{door:d,count:0});
+   buildings.get(d.id).count++;
+  }
+  const pins=[...buildings.values()];
+  if(!pins.length)return null;
+  const W=480,H=324;
+  const xs=pins.map(p=>p.door.x),zs=pins.map(p=>p.door.z);
+  const cx=(Math.min(...xs)+Math.max(...xs))/2,cz=(Math.min(...zs)+Math.max(...zs))/2;
+  const scale=Math.min(13,(W-132)/(Math.max(...xs)-Math.min(...xs)||1),(H-130)/(Math.max(...zs)-Math.min(...zs)||1));
+  const x=v=>W/2+(v-cx)*scale,y=v=>H/2+12-(v-cz)*scale;
+  for(const pin of pins){
+   pin.x=x(pin.door.x);pin.y=y(pin.door.z);
+   // Displace adjoining number tags vertically, retaining the entrance dot.
+   pin.labelY=pin.y-29;
+   for(const prev of pins){
+    if(prev===pin)break;
+    if(Math.abs(prev.x-pin.x)<92&&Math.abs(prev.labelY-pin.labelY)<35)pin.labelY=pin.y+29;
+   }
+  }
+  return {pins,W,H,x,y,scale};
+ }
+ function reservationMap(container,rows,selected,choose){
+  const plot=vacancyPlot(rows,id=>A.door(id));
+  container.replaceChildren();
+  if(!plot){container.textContent='Map unavailable. Choose from the verified addresses.';return;}
+  const {pins,W,H,x,y,scale}=plot;
+  let model;
+  const district=pins[0].door.quarter;
+  try{
+   model=district==='high-quay'?root.VoidQuayLocationMaps.space('high-quay-city').model():
+    district==='low-quay'?root.VoidLowQuay.mapSpace.model():root.VoidDistrictMap.model(N());
+  }catch{ /* Retain the surveyed entrance positions if the street plan isn't available. */ }
+  const canvas=document.createElement('canvas');
+  canvas.width=W*2;canvas.height=H*2;canvas.setAttribute('aria-hidden','true');
+  container.append(canvas);
+  const c=canvas.getContext('2d');c.scale(2,2);
+  c.fillStyle='#0a1520';c.fillRect(0,0,W,H);
+  const step=scale<3?25:scale<9?10:5;
+  c.fillStyle='#172d39';
+  for(let i=x(0)%(step*scale);i<W;i+=step*scale)c.fillRect(i,0,1,H);
+  for(let i=y(0)%(step*scale);i<H;i+=step*scale)c.fillRect(0,i,W,1);
+  function geometry(list,fill,stroke){
+   for(const {rect:[l,r,b,t]} of list||[]){
+    const w=(r-l)*scale,h=(t-b)*scale;
+    if(w<1||h<1||x(l)>W||x(r)<0||y(b)<0||y(t)>H)continue;
+    c.fillStyle=fill;c.fillRect(x(l),y(t),w,h);
+    c.strokeStyle=stroke;c.strokeRect(x(l),y(t),w,h);
+   }
+  }
+  geometry(model?.streets,'#294351','#46616e');
+  geometry(model?.buildings,'#152531','#435461');
+  c.fillStyle='#08131ee6';c.fillRect(0,0,W,35);
+  c.fillStyle='#b4d4e1';c.font='600 13px system-ui';
+  c.fillText(selected.city.toUpperCase()+'   /   '+rows.length+' AVAILABLE',16,23);
+  c.fillText('N ↑',W-38,23);
+  c.fillStyle='#08131ee6';c.fillRect(0,H-28,88+step*scale,28);
+  c.fillStyle='#bfd3d9';c.fillRect(16,H-14,step*scale,2);c.fillText(step+' m',26+step*scale,H-9);
+  for(const p of pins){
+   const active=p.door.id===selected.door;
+   c.fillStyle=active?'#f4cb91':'#77ebe1';
+   c.fillRect(p.x-1,Math.min(p.y,p.labelY),2,Math.abs(p.labelY-p.y));
+   c.beginPath();c.arc(p.x,p.y,5,0,Math.PI*2);c.fill();
+   const button=document.createElement('button');
+   button.type='button';button.textContent=p.door.number+' · '+p.count+' open';
+   button.title=p.door.name;button.setAttribute('aria-label',p.door.name+', '+p.count+' available');
+   button.setAttribute('aria-pressed',String(active));
+   button.style.left=(p.x/W*100)+'%';button.style.top=(p.labelY/H*100)+'%';
+   button.onclick=()=>choose(p.door.id);container.append(button);
+  }
+ }
  async function housingDesk(resume){
   const owner=tenant(),s=playerState(),location=typeof walkingLocation!=='undefined'&&walkingLocation;
   const fresh=()=>owner===tenant()&&s===playerState()&&location===walkingLocation;
@@ -387,27 +464,44 @@
    if(!s.story.flags.v1m_residency_start){note.textContent='Take a short walk around High Quay. Admin will call when your paperwork is ready.';return;}
    if(!data.available.length){note.textContent='Every listed home is taken. Please check back later.';return;}
    note.textContent='Ellis · No fees or deposit. This becomes your permanent home and normal wake-up address. Take your time.';
-   const labels=[['system','Star system'],['city','City'],['building','Building entrance'],['number','Apartment']];
-   const list=labels.map(([,title])=>text('select','',text('label',title,fields)));
+   const labels=[['system','Star system'],['city','City'],['door','Building entrance'],['number','Apartment']];
+   fields.className='home-register';
+   const choices=text('section','',fields);choices.className='home-fields';
+   const list=labels.map(([,title])=>text('select','',text('label',title,choices)));
+   const map=text('section','',fields);map.className='home-map';
+   map.setAttribute('aria-label','Choose an available building on the city map');
    const summary=text('p','',fields),button=text('button','Review address',actions);
    let selected,review=false;
    function filter(start){
-    let pool=data.available;
+    let pool=data.available,cityRows;
     labels.forEach(([key],i)=>{
      const select=list[i];
-     if(i>=start)select.replaceChildren(...[...new Set(pool.map(row=>String(row[key])))].map(v=>new Option(v,v)));
+     if(key==='door')cityRows=pool;
+     if(i>=start)select.replaceChildren(...[...new Set(pool.map(row=>String(row[key])))].map(v=>{
+      if(key!=='door')return new Option(v,v);
+      const d=A.door(v);
+      return new Option(d?(d.name.includes(String(d.number))?d.name:d.number+' · '+d.name):String(pool.find(r=>r.door===v).building),v);
+     }));
+     if(start===0&&i<2){
+      const local=pool.find(row=>row.city==='High Quay');
+      if(local)select.value=local[key];
+     }
      pool=pool.filter(row=>String(row[key])===select.value);
      select.onchange=()=>filter(i+1);
     });
     selected=pool[0];review=false;button.textContent='Review address';
-    summary.textContent=selected.style==='luxury'?'Luxury apartment':'Contemporary apartment';
+    summary.textContent=(selected.style==='luxury'?'Luxury':'Contemporary')+' apartment · '+list[2].selectedOptions[0].text+' · Unit '+selected.number;
+    reservationMap(map,cityRows,selected,id=>{
+     if(button.disabled)return;
+     list[2].value=id;filter(3);list[3].focus();
+    });
    }
    filter(0);
    button.onclick=async()=>{
     if(!fresh())return modal.close();
     if(!review){review=true;summary.textContent='Confirm '+selected.system+' / '+selected.city+' · Building '+selected.building+' · Apartment '+selected.number+' as your only permanent home?';button.textContent='Confirm residency';return;}
     button.disabled=cancel.disabled=true;modal.oncancel=e=>e.preventDefault();
-    for(const l of list)l.disabled=true;
+    for(const l of [...list,...map.querySelectorAll('button')])l.disabled=true;
     try{
      const result=await status({revision:data.revision,unit:selected.unit});
      if(!fresh())return modal.close();
@@ -415,7 +509,15 @@
      root.VoidConsumableGame.refresh().catch(()=>{});
      summary.textContent='Keycard issued · Apartment '+selected.number;
      note.textContent='Ellis · That’s your place now. Welcome home.';
-    }catch(err){note.textContent='Reopen the register to check the latest assignment. '+err.message;}
+    }catch(err){
+     note.textContent='Check the register before trying again. '+err.message;
+     const reload=text('button','Refresh availability',actions);
+     reload.onclick=async()=>{
+      reload.remove();fields.replaceChildren();fields.className='';
+      note.textContent='Checking the register…';
+      try{await show();}catch(e){note.textContent='The property register is unavailable. '+e.message;}
+     };
+    }
     finally{button.remove();cancel.disabled=false;modal.oncancel=null;}
    };
   }

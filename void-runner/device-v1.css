@@ -252,3 +252,25 @@ body.v1-side #walking-ui{right:calc(max(430px,50vw - 12px) + 12px)}
 .residency-desk div p{grid-column:1/-1;margin:.25rem 0 1.25rem;color:#9de1e0}
 .residency-desk footer{position:static;display:flex;justify-content:space-between;background:none}
 .residency-desk button+button{background:#c8ebe4;color:#17222b}
+
+.residency-desk:has(.home-map){width:min(64rem,94vw)}
+.residency-desk .home-register{grid-template-columns:minmax(13rem, .8fr) minmax(20rem,1.3fr);align-items:center}
+.home-register .home-fields{display:grid;gap:.7rem}
+.residency-desk .home-map{position:relative;width:100%;border:1px solid #435968;overflow:hidden}
+.residency-desk .home-map canvas{position:static!important;inset:auto!important;z-index:auto!important;width:100%!important;height:auto!important;aspect-ratio:480/324;display:block;pointer-events:none!important;transform:none!important;}
+.residency-desk .home-map button{position:absolute;z-index:1;transform:translate(-50%,-50%);font:600 clamp(11px,1vw,14px) system-ui;letter-spacing:0;padding:.35em .54em;white-space:nowrap;background:#0e3037;color:#99fff5;border:1px solid #74cfc8;box-shadow:0 3px 9px #0007;clip-path:none}
+.residency-desk .home-map button[aria-pressed=true]{background:#facd8e;color:#191923;border-color:#ffd89b}
+.residency-desk .home-map button:hover{outline:2px solid white}
+.residency-desk .home-register p{margin:.25rem 0 .6rem}
+@media(max-width:740px){.residency-desk .home-register{grid-template-columns:1fr}.home-register .home-fields{grid-template-columns:1fr 1fr}}
+
+.residency-desk .home-map button[aria-pressed=true]{outline:2px solid #f7d296;outline-offset:1px}
+@media(min-width:741px) and (max-height:825px){
+ .residency-desk:has(.home-map){padding:16px 24px;max-height:96vh;width:min(94vw,132vh,61rem)}
+ .residency-desk h2{font-size:1.65rem;margin:.12em 0}
+ .residency-desk>p{margin:.35rem 0 .65rem}
+ .residency-desk .home-register{gap:.65rem;grid-template-columns: .85fr 1.15fr}
+ .home-register .home-fields{gap:.35rem}
+ .residency-desk select{padding:.5rem;margin-top:.18rem}
+ .residency-desk .home-register p{margin:.1rem 0 .4rem}
+}

@@ -48,3 +48,26 @@ test('unavailable, stale or invalid assignment, unfinished travel and pod intro 
   assert.equal(await s.run(),false);assert.equal(s.entry.length,0);assert.equal(s.state.location,location);
  }
 });
+
+test('vacancy pins follow entrance coordinates, aggregate open slots and omit occupied addresses',()=>{
+ const plot=vm.runInNewContext('('+source.slice(source.indexOf('function vacancyPlot'),source.indexOf(' function reservationMap')).trim()+')');
+ const ids=Object.keys(policy.buildings);
+ for(const prefix of ['apt-avenue-', 'apt-high-quay-', 'apt-low-quay-']){
+  const doors=ids.filter(id=>id.startsWith(prefix));
+  const rows=doors.flatMap(door=>policy.buildings[door].map(slot=>({door,slot})));
+  const {pins,W,H}=plot(rows,A.door);
+  assert.equal(pins.length,doors.length);
+  for(const pin of pins){
+   assert.equal(pin.count,policy.buildings[pin.door.id].length);
+   assert.ok(pin.x>44&&pin.x<W-44&&pin.labelY>32&&pin.labelY<H-16);
+   for(const other of pins)if(pin!==other){
+    assert.equal(Math.sign(pin.x-other.x),Math.sign(pin.door.x-other.door.x));
+    assert.equal(Math.sign(pin.y-other.y),Math.sign(other.door.z-pin.door.z));
+    assert.ok(Math.abs(pin.x-other.x)>86||Math.abs(pin.labelY-other.labelY)>34);
+   }
+  }
+  const reduced=plot(rows.filter(row=>row.door!==doors[0]),A.door);
+  assert.equal(reduced.pins.length,doors.length-1);
+ }
+ assert.equal(plot([],A.door),null);
+});
