@@ -1021,9 +1021,12 @@
     if(typeof observable?.addOnce!=='function'||!Array.isArray(observable.observers))return false;
     const privateGuardObservers=context.privateGuardObservers===true;
     if(privateGuardObservers&&!Array.isArray(gate.guards))return false;
+    // The gate array itself is mutable; preserve its original member identities and roles.
+    const guardMembers=privateGuardObservers?Array.from(gate.guards,guard=>Object.freeze({guard,kind:guard?.kind})):null;
+    if(guardMembers?.some(({guard})=>!guard||typeof guard!=='object'))return false;
     const record={scope,resources,gate,scene,parent,observable,sceneNodes:scene.transformNodes,
      sourceNodes:sourceScene.transformNodes,engineScenes:engine.scenes,event:false,registered:false,observer:null,
-     guardList:privateGuardObservers?gate.guards:null,guardProof:null};
+     guardList:privateGuardObservers?gate.guards:null,guardMembers:guardMembers&&Object.freeze(guardMembers),guardProof:null};
     // Bind exact identities before observing, and never replace a failed record.
     records.set(scope,record);scenes.add(scene);gates.add(gate);
     record.observer=observable.addOnce(disposedScene=>{if(disposedScene===scene)record.event=true;});
@@ -1040,7 +1043,8 @@
    try{
     if(rec.scene.isDisposed!==false||rec.gate.guards!==rec.guardList||context.gateAttempted!==true||context.gateOK!==true)return false;
     const seen=new Set();
-    for(const guard of rec.guardList){
+    if(rec.guardList.length!==rec.guardMembers.length||rec.guardMembers.some(({guard,kind},i)=>rec.guardList[i]!==guard||guard.kind!==kind))return false;
+    for(const {guard} of rec.guardMembers){
      if(!guard||typeof guard!=='object')return false;
      if(guard.kind!=='robot'&&guard.kind!=='function')continue;
      // Unattempted guards have no controller; an attempted but missing one is uncertain.

@@ -105,7 +105,7 @@ test('private renderer observer evidence retains exact registration identities, 
 });
 test('renderer verifies actual private guard observers before whole-scene disposal and fails closed',()=>{
  const {createRendererSceneDisposalEvidence}=require('../void-runner/ncz-npc-destination.js');
- for(const fault of ['none','retained','foreign','missing','late']){
+ for(const fault of ['none','retained','foreign','missing','late','removed','reclassified','replaced']){
   const {wear,before,after,scene}=setup('deferred','deferred',true);
   const evidence=wear.privateObserverEvidence(),sourceBefore=observable(),sourceAfter=observable();
   const engine={scenes:[]},sourceScene={isDisposed:false,getEngine:()=>engine,transformNodes:[],onBeforeRenderObservable:sourceBefore,onAfterAnimationsObservable:sourceAfter};
@@ -118,7 +118,10 @@ test('renderer verifies actual private guard observers before whole-scene dispos
   const context={scope,resources,gate,factoryStarted:true,privateGuardObservers:true,gateAttempted:true,gateOK:true};
   const audit=createRendererSceneDisposalEvidence({engine,sourceScene});
   assert.equal(audit.register(context),true);
-  wear.prepareObserverCleanup();before.flush();if(fault!=='retained')after.flush();wear.dispose();
+  wear.prepareObserverCleanup();before.flush();if(!['retained','removed','reclassified','replaced'].includes(fault))after.flush();wear.dispose();
+  if(fault==='removed')gate.guards.pop();
+  if(fault==='reclassified')gate.guards[0].kind='human';
+  if(fault==='replaced')gate.guards[0]={kind:'robot',node:null,robot:null,tried:0};
   if(fault==='foreign')sourceBefore.list.push(evidence[0].observer);
   if(fault==='late'){scene.isDisposed=true;}
   assert.equal(audit.confirmGuardObservers(context),fault==='none');
