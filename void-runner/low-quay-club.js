@@ -405,7 +405,7 @@
   const V=c.venue||east,pre=V.key==='east'?'':V.key+'-',tinted=V.tone==='blue',tint=V.tint;
   const {B,scene,parent,K,place,owned,steel,Y,quality}=c,low=quality==='low',C=h=>B.Color3.FromHexString(tint(h)),P=Math.PI;
   const mat=(k,h,o={})=>c.mat(pre+k,tint(h),o.em?{...o,em:tint(o.em)}:o),glow=(k,h,kk)=>c.glow(pre+k,tint(h),kk),sprite=(k,t,...r)=>c.sprite(pre+k,t,...r);
-  const tex=(n,w,h,draw,alpha)=>c.tex(pre+n,w,h,tinted?(g,ww,hh)=>{draw(g,ww,hh);recolour(g,ww,hh,tint);}:draw,alpha);
+  const tex=(n,w,h,draw,alpha)=>c.tex(pre+n,w,h,tinted&&!['club-hardwired-panel','club-door-sign'].includes(n)?(g,ww,hh)=>{draw(g,ww,hh);recolour(g,ww,hh,tint);}:draw,alpha);
   const plaster=mat('club-plaster','#3a2238',{spec:.08}),floorM=mat('club-floor','#0e0b10',{spec:.7,pow:110}),velvet=mat('club-velvet','#5a1a4a',{spec:.3,pow:40}),plum=mat('club-plum','#2c1236',{spec:.3,pow:40});
   const chrome=mat('club-chrome','#9a8aa6',{spec:1,pow:160}),black=mat('club-black','#0a080c',{spec:.45,pow:70}),duct=mat('club-duct','#2a2230',{spec:.6,pow:60});
   const mag=glow('club-mag','#ff259f',1.84),pink=glow('club-pink','#ff43ae',1.48),vio=glow('club-vio','#9a4dff',1.1),amb=glow('club-amb','#ffae5c',1.2),candle=glow('club-candle','#ffa040',1.6);
@@ -654,19 +654,15 @@
    g.bezierCurveTo(530,112,560,140,620,150);g.lineTo(700,152);g.stroke();
    g.beginPath();g.moveTo(112,124);g.bezierCurveTo(100,150,96,170,120,178);g.bezierCurveTo(180,186,260,186,330,182);g.bezierCurveTo(420,178,520,176,620,170);g.lineTo(700,166);g.stroke();g.restore();
    // the lettering: chrome with a pink outline
-   const word=(s,x,y,size)=>{g.font='italic 900 '+size+'px Arial,Helvetica,sans-serif';g.textAlign='left';g.textBaseline='alphabetic';g.shadowColor='#ff2d96';g.shadowBlur=24;g.lineWidth=12;g.strokeStyle='#ff3fa6';g.strokeText(s,x,y);g.shadowBlur=0;
-    const gr=g.createLinearGradient(0,y-size,0,y);gr.addColorStop(0,'#e6d2ee');gr.addColorStop(.48,'#b49ac4');gr.addColorStop(.52,'#6a5480');gr.addColorStop(1,'#cbb6dc');g.fillStyle=gr;g.fillText(s,x,y);g.lineWidth=3;g.strokeStyle='#2a1030';g.strokeText(s,x,y);};
-   word('PLUG',70,365,170);g.font='italic 900 120px Arial,Helvetica,sans-serif';g.shadowColor='#ff2d96';g.shadowBlur=20;g.fillStyle='#ff3fa6';g.fillText('&',60,500);word('PLAY',170,600,170);
-   // the plug and its socket, in neon
-   g.shadowColor='#ff2d96';g.shadowBlur=20;g.strokeStyle='#ff4fb8';g.lineWidth=9;g.beginPath();g.moveTo(330,450);g.lineTo(600,450);g.stroke();
-   g.fillStyle='#8a6aa0';g.strokeStyle='#d07cff';g.lineWidth=6;g.beginPath();g.roundRect?g.roundRect(600,410,140,80,22):g.rect(600,410,140,80);g.fill();g.stroke();g.fillStyle='#c9b4d8';g.fillRect(740,425,46,14);g.fillRect(740,461,46,14);
-   g.strokeStyle='#ff3fa6';g.lineWidth=10;g.beginPath();g.ellipse(880,450,90,150,0,0,7);g.stroke();g.fillStyle='#1a0816';g.beginPath();g.ellipse(880,450,70,130,0,0,7);g.fill();g.fillStyle='#ff4fb8';g.fillRect(845,410,18,40);g.fillRect(897,410,18,40);g.beginPath();g.arc(880,500,12,0,7);g.fill();});
+   root.VoidAdScreens.clubSign(g,false,12,294,1000,234);
+   g.fillStyle='#acf8ff';g.font='bold 38px monospace';g.fillText('LOW QUAY    /    EAST',249,615);
+  });
   flat(sign,3.6,2.4,mid(SIDE.hatch[1],SIDE.backDoor[0])-.05,Y+3.35,SIDE.z-.03,0);   // on the side wall, between the hatch and the backstage door, facing the floor
   }else{
    const stamp=glowTex('hardwired-panel',1024,480,(g,w,h)=>{
     g.translate(w,0);g.scale(-1,1);
-    g.fillStyle='#101218';g.fillRect(0,0,w,h);g.strokeStyle='#e9487f';g.lineWidth=8;g.strokeRect(12,12,w-24,h-24);
-    g.textAlign='center';g.fillStyle='#ffabb6';g.font='900 148px Arial';g.fillText(V.sign,512,257,920);
+    g.fillStyle='#101218';g.fillRect(0,0,w,h);g.strokeStyle='#ff7529';g.lineWidth=8;g.strokeRect(12,12,w-24,h-24);
+    root.VoidAdScreens.clubSign(g,true,16,72,992,220);g.textAlign='center';g.fillStyle='#ffd2b5';
     g.font='bold 40px monospace';g.fillText('LOW QUAY   /   WEST',512,372);
     for(let i=0;i<13;i++){g.fillStyle=i===6?'#ffe1c4':'#e43586';g.fillRect(145+57*i,65,35,39);}
    });
@@ -724,7 +720,10 @@
   flat(thresholdWash,3.8,4.7,x0-1.1,Y+.045,DOOR.z,0,P/2);
   // ---- the venue's name sign over the door, on the alley (PLUG & PLAY; HARDWIRED on the west club) ----
   const out=glowTex('door-sign',1024,256,(g,w,h)=>{g.clearRect(0,0,w,h);
-   g.font='italic 900 150px Arial,Helvetica,sans-serif';g.textAlign='center';g.textBaseline='middle';g.shadowColor='#ff2d96';g.shadowBlur=26;g.fillStyle='#ff5fb0';if(V.sign){g.save();if(V.mirror){g.translate(w,0);g.scale(-1,1);}g.fillText(V.sign,w/2,h/2+6,w-80);g.restore();}});   // each venue's own name (the west venue's sign is recoloured blue with its textures)
+   g.save();if(V.mirror){g.translate(w,0);g.scale(-1,1);}
+   root.VoidAdScreens.clubSign(g,V.mirror,0,0,w,h);
+   g.restore();
+  });
   flat(out,3.65,.72,x0-1.96,Y+3.69,DOOR.z,P/2);
   // ---- the diners (they arrive when their models do; seated from the first frame) ----
   const seated=[];let tries=0;

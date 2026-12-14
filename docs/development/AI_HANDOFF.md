@@ -1,5 +1,7 @@
 # The Darknet District — current AI handoff
 
+**14 Dec / Club identity candidate on Alpha 1.716.** The original copper harness and lips with a plug and heart socket use common vector paths in ad-screens.js for both club entrances, indoor signs and promotional spots. No new media downloads or changes to gameplay, club layouts, audio, APIs or saves. In isolated Chrome, inspect work/first/brand-proof-* and brand-gate-creator.png. Character confirmation reached pod-waking. Simulated Edge account save/restore passed. Production read-only catalog and balance were 200 JSON, signed-out account 401. Local focused Node 30 passed and API unit tests 27 passed. Verify public hashes and actual HUD after merge.
+
 **14 Dec 2026 · Current checkpoint.** Alpha 1.713 verified live at 71997fa88 (#859). Next batch on codex/quay-express covers the Landing to Low Quay city shuttle. See the express review below. Keep the apron lighting, mast, new slab material and shoe motion studies separate. Reapply only their intended changes to the current files to preserve the new rail work. Then address performer contacts and shadowed returns toward 105/106 before the wider game cycle.
 
 ## 13 Dec 2026 — District to Old Town
