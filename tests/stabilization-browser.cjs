@@ -368,7 +368,7 @@ const channel=process.env.BROWSER_CHANNEL||'msedge',result={resources:[],vr:[],t
    const response=await fetch('./void-runner/ncz-npc-destination.js');
    if(!response.ok)throw Error('Private robot destination module unavailable');
    const mod={exports:{}};new Function('module',await response.text())(mod);
-   const {createDestinationMount,createIsolatedSceneFactory}=mod.exports,Q=VoidQuarters;
+   const {createDestinationMount,createIsolatedSceneFactory,createRendererSceneDisposalEvidence}=mod.exports,Q=VoidQuarters;
    const scope={account:'private-robot-fixture',session:{},actor:'private-robot',generation:1,leg:0,link:'north-fixture',lane:'north:foot-w',from:'oldtown',to:'avenue',sourceScene:source,sourceIdentity:{}};
    const factory=createIsolatedSceneFactory({B,engine,Q,quality:'low',requireGateCleanup:true,confirmGateDisposed:()=>true});
    const spec=VoidCrowd.robotModel(),names=['container','instance','requestModel','onLoaded'],saved=Object.fromEntries(names.map(k=>[k,A[k]])),sharedCalls=[];
@@ -490,24 +490,28 @@ const channel=process.env.BROWSER_CHANNEL||'msedge',result={resources:[],vr:[],t
    // Run the existing synthetic human case, then repeat it with checked-in
    // authored human models, skeletons and textures. Neither case authorizes travel.
    // The authored case additionally exercises reservation cleanup against a
-   // controlled external verifier; this is not production renderer evidence.
+   // controlled external verifier and the independent real renderer scene/observer audit;
+   // this is still a browser fixture, not production gameplay admission.
    for(const authored of [false,true]){
    const caseChecks={},authoredLoads=authored?new Map():null;
    const humanScope={...scope,actor:authored?'private-authored-human-fixture':'private-human-fixture',session:{}};
    let humanResources,humanGate,humanPool,humanHandle,humanMount,humanReleases=0;
    let humanCleanupContext=null,externalAllowed=false;
    const externalContexts=[];
+   const rendererAudit=authored?createRendererSceneDisposalEvidence({engine,sourceScene:source}):null;
    const humanFactory=createIsolatedSceneFactory({B,engine,Q,quality:'low',assets:{createSceneModelProvider:scene=>(humanPool=make(scene,authoredLoads))},privateGuardModels:true,privateHumanGuardModels:true,requireGateCleanup:true,confirmGateDisposed:context=>{
     if(!authored)return false;
     externalContexts.push(context);
     diagnostics.externalCalls.push({allowed:externalAllowed,sceneDisposed:humanResources.scene.isDisposed===true,scopeExact:context.scope===humanCleanupContext?.scope,resourcesExact:context.resources===humanResources,gateExact:context.gate===humanGate});
-    return externalAllowed&&context.scope===humanCleanupContext?.scope&&context.resources===humanResources&&context.gate===humanGate&&humanResources.scene.isDisposed===true;
+    caseChecks.humanRendererSceneProof=rendererAudit.confirm(context)===true;
+    return externalAllowed&&caseChecks.humanRendererSceneProof&&context.scope===humanCleanupContext?.scope&&context.resources===humanResources&&context.gate===humanGate&&humanResources.scene.isDisposed===true;
    }});
    let humanOwners=[],humanMaterials=[],humanSkins=[],humanMaps=[],robotEvidence=[];
    const diagnostics={externalCalls:[]};
    try{
     humanMount=createDestinationMount({Q,isCurrent:()=>true,reserveDestination:()=>()=>{humanReleases++;return true;},
      makeScene:s=>(humanResources=humanFactory.makeScene(s)),buildGate:opts=>(humanGate=VoidGates.build(opts)),
+     ...(authored?{registerDisposalEvidence:context=>(caseChecks.humanRendererRegistered=rendererAudit.register(Object.freeze({...context,privateGuardObservers:true}))===true)}:{}),
      captureGateCleanup:context=>{
       humanCleanupContext=context;
       const history=context.gate.cleanupSnapshot();
@@ -533,7 +537,9 @@ const channel=process.env.BROWSER_CHANNEL||'msedge',result={resources:[],vr:[],t
         instances:verified(()=>robot.instanceCleanupVerified())
        }));
       }
-      return humanFactory.captureGateCleanup(context);
+      if(authored)caseChecks.humanRendererObserverProof=rendererAudit.confirmGuardObservers(context)===true;
+      const historical=humanFactory.captureGateCleanup(context);
+      return historical&&(!authored||caseChecks.humanRendererObserverProof);
      },confirmDisposed:humanFactory.confirmDisposed});
     humanHandle=humanMount.open(humanScope);
     if(!humanHandle||!humanPool)throw Error('Private human fixture failed to mount');
