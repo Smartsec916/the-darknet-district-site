@@ -564,7 +564,12 @@
    s.location=destination;
    if(s.universe)s.universe.currentSystem=root.VoidUniverse.system(s.location);
    await enterFlat(inst);
-   if(s===playerState()&&uid===tenant()&&here()?.inst===inst.key)return true;
+   if(s===playerState()&&uid===tenant()&&here()?.inst===inst.key){
+    // Commit station, visited destinations and chart discovery only after the
+    // apartment actually mounted. A failed load must leave the old ship dock.
+    if(previous!==destination&&s.universe)root.VoidUniverse.visit(s);
+    return true;
+   }
   }catch(error){console.warn('[Residency] Using normal login.',error.message);}
   finally{clearTimeout(timer);}
   if(s===playerState()&&uid===tenant()){s.location=previous;if(s.universe)s.universe.currentSystem=system;visit=prior;}

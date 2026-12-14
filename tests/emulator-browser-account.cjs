@@ -157,6 +157,12 @@ const shell='<!doctype html><meta charset="utf-8"><div id="fixture"></div>'+
  '<script src="/void-runner/network.js"></script><script src="/void-runner/account.js"></script>';
 const paths=new Set(['/void-runner/network.js','/void-runner/account.js','/district-identity.js']);
 const realApiPaths=new Set(['/api/void-runner/account','/api/void-runner/character']);
+const residency=process.argv.includes('--residency');
+if(residency){
+  assert(rendered,'--residency requires --rendered');
+  realApiPaths.add('/api/void-runner/residency');
+  realApiPaths.add('/api/void-runner/shop/state');
+}
 // Firebase's emulator SDK uses these provider-prefixed REST paths. The browser
 // shell is served by an actual loopback HTTP listener; proxy these requests to the
 // real loopback emulator rather than relying on cross-origin browser transport.
@@ -426,6 +432,52 @@ async function verifyAuthenticatedNpcDoorway(A,B,a,b,snap,campaignClock,assertOb
   return before;
 }
 
+// Opt-in test after the normal creator and pod introduction. Use the real
+// client, account and menu, with a campaign already docked in the Quays.
+async function checkResidency(page,uid){
+  const policy=require('../void-runner/residency-policy.json');
+  await page.evaluate(async()=>{
+    state.location='low-quay';
+    VoidUniverse.visit(state);
+    Object.assign(state.story.flags,{districtBadge:true,flightCheckpoint:true});
+    await enterWalking('high-quay-city',{silent:true});
+    Object.assign(walker,{x:34,z:-107.25,yaw:0,pitch:.12});
+  });
+  await page.waitForFunction(()=>mode==='walking'&&walkingLocation?.id==='high-quay-city');
+  // Sample continuous movement near the desk without editing the invitation flag.
+  const steps=Math.max(policy.arrivalSeconds+2,Math.ceil(policy.walkMetres/2)+3);
+  for(let i=0;i<steps;i++){
+    await page.waitForTimeout(1000);
+    await page.evaluate(i=>walker.x=34+(i%2)*2,i);
+  }
+  await page.waitForFunction(()=>!!state.story.flags.v1m_residency_start,null,{timeout:30000});
+  await page.waitForTimeout(14500);
+  await page.evaluate(()=>{walker.x=34;save();});
+  await page.waitForTimeout(1200);
+  await page.keyboard.press('KeyE');
+  const desk=page.locator('dialog.residency-desk[open]');
+  await desk.getByText('Verify local journey',{exact:true}).click({timeout:20000});
+  await desk.locator('select').first().selectOption({label:'Stale'});
+  await desk.locator('select').nth(1).selectOption({label:'High Quay'});
+  await desk.locator('.home-map button').first().click();
+  const chosen=await desk.locator('select').last().inputValue();
+  await desk.getByText('Review address',{exact:true}).click();
+  await desk.getByText('Confirm residency',{exact:true}).click();
+  await desk.getByText('Keycard issued · Apartment '+chosen,{exact:true}).waitFor({timeout:20000});
+  const home=await page.evaluate(async()=>(await VoidConsumableGame.request('residency',{})).home);
+  assert.match(home,/^residence\/apt-high-quay-/);
+  await desk.getByText('Leave',{exact:true}).click();
+  await page.reload();
+  await page.waitForFunction(uid=>window.VoidAccount?.user?.uid===uid&&VoidAccount.profileReady&&window.VoidStartup?.started,uid);
+  await page.click('[data-action=menu-continue]');
+  await page.waitForFunction(key=>mode==='walking'&&walkingLocation?.inst===key,home,{timeout:90000});
+  await page.evaluate(()=>VoidApartments.backToHall());
+  await page.evaluate(()=>VoidApartments.backToStreet());
+  await page.waitForFunction(()=>mode==='walking'&&walkingLocation?.id==='high-quay-city');
+  assert.deepEqual(await page.evaluate(()=>[state.location,state.universe.currentSystem]),['low-quay','stale']);
+  console.log('RESIDENCY_RELOAD_OK');
+}
+
 async function main(){
   const bundle=await esbuild.build({stdin:{contents:sdkSource,resolveDir:root,sourcefile:'emulator-auth.js'},nodePaths:[modules],bundle:true,platform:'browser',format:'esm',write:false});
   const sdk=bundle.outputFiles[0].text;
@@ -679,7 +731,9 @@ async function main(){
           throw new Error('Rendered game connection '+label+' failed: '+JSON.stringify({client:await connectionDiagnostic(s),hub:hubDiagnostic()}),{cause:e});
         }
       }
-      await enterAndConnect(A,a,'A');await enterAndConnect(B,b,'B');
+      await enterAndConnect(A,a,'A');
+      if(residency)return await checkResidency(A.page,a.uid);
+      await enterAndConnect(B,b,'B');
       const waitForPeer=(s,model)=>s.page.waitForFunction(peerEvidence,{model},{timeout:120000,polling:500});
       try{await Promise.all([waitForPeer(A,b.model),waitForPeer(B,a.model)]);}catch(e){
         const diagnostics=[];

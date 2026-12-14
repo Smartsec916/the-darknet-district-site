@@ -39,6 +39,23 @@ test('returning pilot wakes at home without losing same-planet mission progress'
  assert.equal(await run(),true);assert.equal(entry[0].inst,'residence/apt-high-quay-201/3');
  assert.ok(state.universe.missions.m014.acquired);
 });
+test('a safe cross-system wake moves the dock and chart together, a failed load moves neither',async()=>{
+ for(const fail of [false,true]){
+  const {ctx,state,run}=scenario();
+  const U=require('../void-runner/universe.js');
+  state.location='earth';state.universe=U.fresh();U.visit(state);
+  const initial=structuredClone(state.universe);
+  if(fail)ctx.enterFlat=async()=>{};
+  assert.equal(await run(),!fail);
+  if(fail){assert.deepEqual(state.universe,initial);assert.equal(state.location,'earth');}
+  else{
+   assert.equal(state.universe.station.location,'low-quay');
+   assert.equal(state.universe.currentSystem,'stale');
+   assert.ok(state.universe.discoveredSystems.includes('stale'));
+   assert.ok(state.universe.visitedLocations.includes('low-quay'));
+  }
+ }
+});
 test('unavailable, stale or invalid assignment, unfinished travel and pod intro use normal login',async()=>{
  for(const mutate of [s=>s.state.story.flags.podWakePending=true,s=>s.state.travel={},s=>s.state.contract='rook-run',
   s=>s.ctx.status=async()=>{throw Error('offline')},s=>s.ctx.status=async()=>({home:'residence/unknown/3'}),

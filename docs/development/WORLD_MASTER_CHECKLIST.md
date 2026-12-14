@@ -36,6 +36,8 @@ For every destination, inventory the approach, exits, quest branches, side missi
 
 ## 04 · Encounter scheduling before new stories
 
+- [x] All 50 city endings persisted and released the slot with the configured delay using controlled rolls and clocks on the Firestore emulator. Keep actor and player-choice rehearsals separate.
+
 - [x] aa64ce8f3 tested 21 graph round-trips in Firestore, simultaneous authenticated starts, foreign release rejection, lease renewal and cooldown after release. Test logs in work/first/emulator.log and hub-rendered.log.
 
 - [x] b2745e7c3 implements per-account scheduling, expiry, release, configurable quiet periods, stale response handling and editor controls. Preserve intentional Cherry Byte supporting roles and Tea Room ownership.
@@ -56,6 +58,8 @@ For every destination, inventory the approach, exits, quest branches, side missi
 - [ ] Solar cd67040e8 restores UV tiling and adds trail geometry, benches, vegetation, breeze and directional calls. Keep highway quiet and preserve the protected commercial exclusion, driver parking, rail, forest hiking, fishing and beach. Verify shadow and wind quality, rest, wildlife, long walks, driving, both approaches and Low preset. No new mission hub.
 
 ## 06 · Permanent homes
+
+- [x] Signed-in Chrome with local Auth, Firestore and Flask passed map selection, key receipt, Continue after reload, apartment wake, hall and street return. See tests/emulator-browser-account.cjs --rendered --residency. The test uses a prepared Quays visit after completing pod exit. Safe cross-system navigation and rollback have unit coverage.
 
 - [x] 55995898e and aa64ce8f3. Local visit verification preserves the manual backup. Auth emulator and real Firestore transactions in the emulator yielded one key after competing claims from two accounts and fresh logins.
 

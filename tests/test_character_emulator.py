@@ -109,6 +109,41 @@ class CharacterEmulatorTests(unittest.TestCase):
                 self.assertIsNone(status['home'])
                 self.assertFalse(cards)
 
+    def test_every_city_ending_persists_and_releases_the_slot(self):
+        import void_runner_encounters as encounters
+        import void_runner_items as items
+        from types import SimpleNamespace
+        db = self.vr.services()[0]
+
+        def finish(user, graph, ending, clock):
+            position = dict(graph['playtest'])
+            if position['scene'] == 'sacramento':
+                position['area'] = 'street'  # supplied by the active scene, not the editor jump point
+            body = dict(id=graph['id'], clientId='city-test', position=position)
+            with patch.object(encounters, 'time', SimpleNamespace(time=lambda: clock)), \
+                    patch.object(encounters.secrets, 'randbelow', return_value=0):
+                result = encounters.opportunity(db, user, body)
+                self.assertTrue(result['active'], result)
+                encounters.outcome(db, user, dict(body, run=result['run'], outcome=ending))
+                slot = encounters.schedule_ref(db, user).get().to_dict()
+                self.assertNotIn('run', slot)
+                self.assertEqual(slot['next'], clock+graph['conditions']['betweenSeconds'])
+                saved = db.collection('vr_encounter_runs').document(items._tag(user+'/'+graph['id'])).get().to_dict()
+                self.assertTrue(saved['finished'])
+                self.assertEqual(saved['outcome'], ending)
+
+        for graph in encounters.STREETS.values():
+            for node in graph['nodes']:
+                if node['kind'] != 'end':
+                    continue
+                with self.subTest(identity=graph['id'], outcome=node['id']):
+                    user = 'qa-'+uuid.uuid4().hex
+                    condition = graph['conditions']
+                    if condition.get('afterEncounter'):
+                        first = encounters.cast_seed(condition['afterEncounter'])
+                        finish(user, first, condition['afterOutcome'], 100000)
+                    finish(user, graph, node['id'], 200000)
+
     def test_emulator_roundtrips_all_encounter_editor_graphs(self):
         import void_runner_encounters as encounters
         db = self.vr.services()[0]
