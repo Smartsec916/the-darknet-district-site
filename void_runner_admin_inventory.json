@@ -79415,7 +79415,7 @@
       "spawn"
     ]
   },
-  "revision": "edcbbf46c61a8d83",
+  "revision": "ee70edc15a2c9c1b",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -95541,43 +95541,43 @@
     },
     {
       "source": "void-runner/low-quay-court.js",
-      "line": 393,
+      "line": 398,
       "text": "['flux','Flux','Android','Opal says I count the beat out loud. Occupational hazard.'],",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/low-quay-court.js",
-      "line": 402,
+      "line": 407,
       "text": "['Still the best-looking person on the platform.','And you still know exactly what to say.']",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/low-quay-court.js",
-      "line": 618,
+      "line": 623,
       "text": "talk('',[{who:item.name,text:item.line,ambient:true,dismissAfterSpeech:true}],()=>{visitorChat=null;resume();},'CLOSE');",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/low-quay.js",
-      "line": 853,
+      "line": 866,
       "text": "root.VoidRailPA?.say(phase,stopName(stop),{x:2,y:3,z});",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/low-quay.js",
-      "line": 857,
+      "line": 870,
       "text": "root.VoidRailPA?.say('departure',stopName(from),speaker);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/low-quay.js",
-      "line": 889,
+      "line": 902,
       "text": "root.VoidRailPA?.say(servicePhase,'Low Quay',{x:16,y:3,z:284});",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/low-quay.js",
-      "line": 916,
+      "line": 929,
       "text": "if(R.t>=R.dur-4&&!R.announced){R.announced=true;root.VoidRailPA?.say('approach',stopName(trainStop),speaker);}",
       "kind": "source-reference"
     },
@@ -103572,9 +103572,9 @@
     "void-runner/loading.js": "3b1ce003609f717d0bb8bc7f75ed29408007bea0fdeb582fee24247e50440d94",
     "void-runner/local-progress.js": "a277ca2a7f3c54df324fbbb99052281699e10eebae4a81ffd38c362d0ad753d8",
     "void-runner/low-quay-city.js": "8efb075a01c5f233120af2e2929f8eb839f1c0ecb41e4e1dd265f14758d31b95",
-    "void-runner/low-quay-club.js": "f4aedd10311a6cc05d7b9b099bce332a6e0b74b95e93aa7604a8aa9658ad41d6",
-    "void-runner/low-quay-court.js": "60f0ac532f4802c22d9a1766643e3d5545ee18bfb29f16edacc9a0a3972f5d2f",
-    "void-runner/low-quay.js": "3582162a457a47656dfc2695637409348f4a3df54fc419e7ce6a432abe72a1ec",
+    "void-runner/low-quay-club.js": "21f19e90b5433f1cb5b5a8ec93d670203059ba083d79d6a04ff8fd0352334003",
+    "void-runner/low-quay-court.js": "db4e7a97bc18acf1f41f023b6bbc7a5455521701727e57d9e3f59d4de18ee1d1",
+    "void-runner/low-quay.js": "42865339d7e72f5eda0c23bc3c7411f27f25eba4fddf2ce9a416e3e5303c21b6",
     "void-runner/lucky-cat.js": "ffd9366d9a813a05c928d66364ba72ec702d670313dd926ba5e45539b73d1b03",
     "void-runner/main-story.js": "2afec6aabcfe0f5bf54a89478c1a3873244916c31e2acf476f3d44c112d6ebff",
     "void-runner/market-social.js": "7a6ff8ccecb3cf1cdc524ff2144ca311fe71642e913d310ef937fda5045d9d6d",

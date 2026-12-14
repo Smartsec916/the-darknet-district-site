@@ -529,12 +529,15 @@
     // Use a front three-quarter key and keep enough warm task light in
     // the two work rooms. The exit and the central spot remain coloured.
     const x=l.x+(i===0?(west?1.6:-1.6):0);
-    const tint=i===0?(west?'#85baff':'#ff8faa'):i===5?'#ffd0ad':l.hex;
-    return [[x,CITY_Y+l.y,l.z],tint,l.i*(i===5?2.85:west||i===0||i===3?1.24:1),l.range];
+    const tint=i===0?(west?'#85baff':'#ff8faa'):i===5?'#ffd0ad':i===4?'#ffdfbd':l.hex;
+    return [[x,CITY_Y+l.y,l.z],tint,l.i*(i===5?2.85:i===4?1.66:west||i===0||i===3?1.24:1),l.range];
    });
    // The two canopy lamps share a pool. Show the stage through the
    // entrance before switching to the six interior positions.
    const sign=west?-1:1,door=v.DOOR,room=ZL['club-'+v.key];
+   // Keep the stage and front service light on Low. The rear task
+   // fixture gets the third slot when the player enters the kitchen.
+   if(low)ZL['club-'+v.key+'-prep']=[room[0],room[4],room[2]];
    ZL['canopy-'+v.key]=[
     [[door.x-1.62*sign,CITY_Y+3.12,door.z],'#ffe1cb',2.1,8],
     room[0],ZL.city[west?2:3],room[1],room[2],ZL.city[1]
@@ -544,11 +547,14 @@
   const quayBlend=()=>(scene.meshes.filter(m=>{let p=m.parent;while(p&&p!==world)p=p.parent;if(p!==world||/lq-(skyline|reflect|moon|sky)/.test(m.name)||!(m.position.z>150||/court-steam/.test(m.name)))return false;   /* the skyline, its reflection and the moon stay */if(m.sourceMesh)return true;const mt=m.material;return !!mt&&(mt.alphaMode===B.Engine.ALPHA_ADD||mt.alpha<1||!!mt.opacityTexture||!!mt.useAlphaFromDiffuseTexture);}));
   let zone=null;const zoneOf=(z,x=0)=>{if(z<150)return 'pad';if(z<312)return 'hall';if(x<-62&&x>-91&&z>=324&&z<352)return 'receiving';if(x<-68&&z>=YARD.z0&&z<=YARD.z1)return 'freight';
    const c=club(),v=c?.venueAt(x,z);
-   if(v)return 'club-'+v.key;
+   if(v){
+    const prep=low&&v.rooms.kitchen.some(([x0,x1,z0,z1])=>x>=x0&&x<=x1&&z>=z0&&z<=z1);
+    return 'club-'+v.key+(prep?'-prep':'');
+   }
    const entry=c?.VENUES.find(({DOOR:d})=>Math.abs(z-d.z)<6&&Math.abs(x-d.x)<10);
    if(entry)return 'canopy-'+entry.key;
    return court()?.inCourt(x,z)?'court':'city';},setZone=zn=>{if(zn===zone)return;const was=zone;zone=zn;if(was==null||(was==='pad')!==(zn==='pad'))for(const m of quayBlend())m.setEnabled(zn!=='pad');   // from the pad (800 m off) the quay's small placed pieces and glows (shopfronts, units, lamps, washes, steam) are specks: off; its buildings stay
-   const inClub=/^club-/.test(zn);const west=zn==='club-west';if(ambient){ambient.diffuse=C(inClub?(west?'#2a3a6c':'#5a2a5c'):'#55638c');ambient.groundColor=C(inClub?(west?'#0c1430':'#2a0c22'):'#2a2018');ambient.intensity=inClub?.9:1;}if(sun)sun.intensity=inClub?.1:.7;   // indoors at the club: no moonlight, a plum fill
+   const inClub=/^club-/.test(zn);const west=zn.startsWith('club-west');if(ambient){ambient.diffuse=C(inClub?(west?'#2a3a6c':'#5a2a5c'):'#55638c');ambient.groundColor=C(inClub?(west?'#0c1430':'#2a0c22'):'#2a2018');ambient.intensity=inClub?.9:1;}if(sun)sun.intensity=inClub?.1:.7;   // indoors at the club: no moonlight, a plum fill
    (ZL[zn]||[]).forEach(([p,hex,i,range],k)=>{const l=lights[k];if(!l)return;l.position.set(...p);l.diffuse=C(hex);l.specular=C(hex).scale(.5);l.intensity=i*(low?1:inClub?1.32:1.65);l.range=range;});};setZone('pad');
   for(const [x,z] of [...TOWERS,[-10.5,stz+6]]){const p=B.MeshBuilder.CreateGround('lq-pool',{width:44,height:44},scene);p.material=poolMat;p.position.set(x,.03,z);p.parent=parent;p.isPickable=false;}
   // ---- security vestibule, tunnel (the rail ride), then the city ----
@@ -604,7 +610,10 @@
    const base=courtPass.amount;
    scene.metadata.courtColorAmount=sharp.colorAmount=courtPass.last=base+Math.max(0,.72-base)*mix*mix*(3-2*mix);
   }
-  const city=root.VoidLowQuayCity?.build?root.VoidLowQuayCity.build({B,scene,parent,quality,pumps,K,place,frames,mat,glow,tex,sprite,owned,textures,hide,C,S,lampKit,pole,rail,deck,pier,pierGlow,edge,streak,banner,conc,concD,dark,steel,amber,warm,cool,blue,red,green,yel,hazard,glass,Z,TRACKS,CX,SEG,WY,BLOCKS,r,CITY_Y,waterMat,STAIRS,FACADE_ID}):null;
+  // Last main-camera visibility controls animation clocks only. Keep the
+  // models drawable even on the first frame after a fast turn.
+  let enclosed=false;
+  const city=root.VoidLowQuayCity?.build?root.VoidLowQuayCity.build({B,scene,parent,quality,pumps,clubEnclosed:()=>enclosed,K,place,frames,mat,glow,tex,sprite,owned,textures,hide,C,S,lampKit,pole,rail,deck,pier,pierGlow,edge,streak,banner,conc,concD,dark,steel,amber,warm,cool,blue,red,green,yel,hazard,glass,Z,TRACKS,CX,SEG,WY,BLOCKS,r,CITY_Y,waterMat,STAIRS,FACADE_ID}):null;
   // The optional loading bays share a mesh and vertex-colour occlusion.
   // Keep both doors, every cargo interaction and the stock collision plan
   // usable even when arriving from the station before the kit.
@@ -780,7 +789,7 @@
   const beginYard=scene.onBeforeActiveMeshesEvaluationObservable.add(()=>{
    yardEye=null;
    const cam=scene.activeCamera,eye=cam?.globalPosition;
-   sealedRoom=interiorOnly(cam,eye);
+   sealedRoom=interiorOnly(cam,eye);enclosed=!!sealedRoom;
    if(!screens||!town.occlusionPreview?.enabled||!eye||eye.x> -92||eye.z<YARD.z0||eye.z>YARD.z1||cam.name!=='presentation-camera'||cam.cameraRigMode||
       cam.isRigCamera||cam.rigCameras?.length||scene.activeCameras?.length||scene.clipPlane||
       scene.clipPlane2||scene.clipPlane3||scene.clipPlane4||scene.clipPlane5||scene.clipPlane6||
@@ -804,7 +813,8 @@
   const restoreVisibility=new Map();
   function distanceFilter(mesh){
    const guest=clubGuest(mesh);
-   const roomOnly=/^(quay:|crowd:|lq-club-flat|lq-club-pane|court-(?!booth|table)|lq-visitor-|lq-window-dancer-)/.test(mesh.name);
+   const exteriorFacade=mesh.name.startsWith(FACADE_ID+'-');
+   const roomOnly=exteriorFacade||/^(quay:|crowd:|lq-club-flat|lq-club-pane|court-(?!booth|table)|lq-visitor-|lq-window-dancer-)/.test(mesh.name);
    if(!roomOnly&&!guest&&!/^(lowquay:robot-|utility-vehicle-|club-static|club-booth|station-bench|court-booth|court-table|quay-receiver-|plugplay-nia-)/.test(mesh.name))return;
    if(restoreVisibility.has(mesh)||!mesh.isInFrustum||!mesh.isDescendantOf(world))return;
    const original=mesh.isInFrustum,own=Object.hasOwn(mesh,'isInFrustum');
@@ -812,6 +822,9 @@
     const cam=scene.activeCamera;
     if(cam&&!cam.rigCameras?.length&&!cam.isRigCamera&&!scene.clipPlane&&cam.globalPosition){
      if(sealedRoom&&planes===scene.frustumPlanes&&!this.hasInstances&&!this.hasThinInstances){
+      // The imported east tower contains only exterior panels, glazing
+      // and canopy. Its combined bounds overlap the entire venue.
+      if(exteriorFacade)return false;
       const {minimumWorld:lo,maximumWorld:hi}=this.getBoundingInfo().boundingBox;
       const {x0,x1,z0,z1}=sealedRoom;
       if(hi.x<x0-4||lo.x>x1+4||hi.z<z0-4||lo.z>z1+4)return false;

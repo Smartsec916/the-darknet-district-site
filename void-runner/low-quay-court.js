@@ -318,7 +318,7 @@
    dispose(){for(const cook of crew){cook.anim?.dispose();cook.node?.dispose(false,false);}}
   };
  }
- function stageWindowDancers({B,scene,parent,Y}){
+ function stageWindowDancers({B,scene,parent,Y,clubEnclosed}){
   const seats=WINDOW_DANCERS.map(dancer=>({dancer,anchor:WINDOW_ANCHORS.find(a=>a.slot===dancer.slot),retryAt:0}));
   let disposed=false,loading=0;
   async function load(seat){
@@ -339,7 +339,7 @@
     for(const mesh of container.meshes)mesh.isPickable=false;
     container.addAllToScene();
     group.start(true);group.goToFrame(group.from+(group.to-group.from)*dancer.phase);
-    seat.model={actor,container,group,hidden:false};
+    seat.model={actor,container,group,hidden:false,paused:false};
    }catch(error){
     container?.dispose();actor?.dispose();
     // The asset loader's own retries can both fail during a slow scene load.
@@ -354,6 +354,7 @@
     const distance=seat=>Math.hypot(walker.x-seat.anchor.x,walker.z-seat.anchor.z);
     const cam=scene.activeCamera;
     const eye=cam?.name==='presentation-camera'&&!cam.cameraRigMode&&!cam.isRigCamera?cam.globalPosition:null;
+    const behindWall=!!eye&&!!clubEnclosed?.();
     for(const seat of seats){
      if(seat.model&&distance(seat)>80){
       seat.model.container.dispose();seat.model.actor.dispose();seat.model=null;
@@ -364,7 +365,11 @@
       const hidden=!!eye&&(seat.anchor.x-eye.x)*side>BOOTH.depth;
       if(hidden!==m.hidden){
        m.hidden=hidden;m.actor.setEnabled(!hidden);
-       if(hidden)m.group.pause();else m.group.restart();
+      }
+      const paused=hidden||behindWall;
+      if(paused!==m.paused){
+       m.paused=paused;
+       if(paused)m.group.pause();else m.group.restart();
       }
      }
     }
