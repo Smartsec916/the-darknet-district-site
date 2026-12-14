@@ -72,3 +72,26 @@ test('canal rails finish at both ends of every deck and leave the entire bridge 
   assert.ok(bank.some(([,t])=>t===gap[0])&&bank.some(([s])=>s===gap[1]));
  }
 });
+
+test('Warehouse runway and roll-up doors preserve the two clear openings and receiver aisle',async()=>{
+ const {parseGlb,accessor,ready}=require('../tools/assets/glb-lib.cjs');
+ await ready;
+ const bytes=require('node:fs').readFileSync(require('node:path').join(__dirname,'../void-runner/assets/models/low-quay/dispatch.glb'));
+ assert(bytes.length<400000);
+ const glb=parseGlb(bytes);
+ assert.equal(glb.json.meshes.length,1);
+ const [mesh]=glb.json.meshes;
+ assert.equal(mesh.primitives.length,1);
+ const [part]=mesh.primitives,p=accessor(glb,part.attributes.POSITION);
+ assert.equal(accessor(glb,part.attributes.COLOR_0).def.count,p.def.count);
+ assert.ok(accessor(glb,part.indices).def.count<=8000*3);
+ assert.ok(!glb.json.images?.length);
+ for(let i=0;i<p.values.length;i+=3){
+  const x=-p.values[i],y=p.values[i+1],z=p.values[i+2];
+  assert.ok(Math.abs(x)<10.25&&Math.abs(z)<4&&y>=-.001&&y<8.6);
+  if(y<.05)continue; // threshold and floor paint
+  if(x>8&&Math.abs(z)<1.12)assert.ok(y>=2.83,'pedestrian doorway');
+  if(x< -8&&Math.abs(z)<2.65)assert.ok(y>=4.49,'truck doorway');
+  if(Math.abs(x)<8)assert.ok(y>5.4,'crane clears the stock aisle');
+ }
+});
