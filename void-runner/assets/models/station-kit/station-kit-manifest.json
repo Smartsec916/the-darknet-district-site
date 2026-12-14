@@ -620,7 +620,7 @@
    ]
   },
   "booth": {
-   "triangles": 1052,
+   "triangles": 484,
    "materials": [
     "st_gunmetal",
     "st_steel",
@@ -630,30 +630,30 @@
    "min": [
     -1.6,
     0.0,
-    -0.504
+    -0.5
    ],
    "max": [
     1.6,
     1.1,
-    0.515
+    0.52
    ]
   },
   "table": {
-   "triangles": 1484,
+   "triangles": 300,
    "materials": [
     "st_gunmetal",
     "st_steel",
     "st_counter"
    ],
    "min": [
-    -1.105,
+    -1.108,
     0.0,
-    -0.605
+    -0.608
    ],
    "max": [
-    1.105,
-    1.25,
-    0.605
+    1.108,
+    0.8,
+    0.608
    ]
   },
   "chair": {
@@ -1253,7 +1253,7 @@
   }
  },
  "file": "station-kit.glb",
- "bytes": 2306900,
+ "bytes": 2243468,
  "materials": [
   "st_hull",
   "st_wall",

@@ -79415,7 +79415,7 @@
       "spawn"
     ]
   },
-  "revision": "74301a8f56934527",
+  "revision": "acdeaccbdca3f3e7",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -103712,7 +103712,7 @@
     "void-runner/start-conditions.js": "3861bcaa2d0a6e95d6d226752d5e0f826ee7f50e340fe1f9ea1acebdc1951add",
     "void-runner/station-activities.js": "06fbc8ae9530c5c612be8539f1af9bc29a314e39d7918eb6b670044da512141a",
     "void-runner/station-benches.js": "8d27fe051ee54ef3146b1c841e3aa92b9187938d01c2654faeff85e1a4e58578",
-    "void-runner/station-kit.js": "13677c699b4618dd33adbee176ef006446258e2301646c883298783e6f6eed1c",
+    "void-runner/station-kit.js": "62bcf4ee9db3ba9eac2eb584ed63c43c5030ffc3dcb386c0d7b7498b833da4ee",
     "void-runner/station-layouts.js": "0509f9d16a9fe6cc4e69136607ba2946bf98f31a443d8a7b9a69287c4cd893cc",
     "void-runner/story-content.js": "3f2846e89242894aa0123df0e39e7637cfd2868b73c6d89f885dbe4317b54b30",
     "void-runner/story-scenes.js": "6d215d42cbd39fc5ad0d351a111efa50e346fff1c31d92750494bf9b3ea3ca9a",

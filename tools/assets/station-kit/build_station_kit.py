@@ -1,6 +1,6 @@
 """The modular space-station kit (docs/development/STATION_GRAPHICS.md). Run with Blender's Python (the `bpy` package, 5.x):
 
-    python tools/assets/station-kit/build_station_kit.py [--textures] [--only name,name]
+    python tools/assets/station-kit/build_station_kit.py [--textures] [--lounge]
 
 Every piece is BUILT BY CODE here (this file is the editable source; there is no .blend to keep), exported as its own .glb into
 void-runner/assets/models/station-kit/ and listed in station-kit-manifest.json. Conventions the game (void-runner/station-kit.js) relies on:
@@ -1155,7 +1155,10 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     bpy.ops.wm.read_factory_settings(use_empty=True)
     manifest, objs = {'pieces': {}}, []
+    lounge = '--lounge' in args
     for name, fn in PIECES.items():
+        if lounge and name not in ('booth','table'):
+            continue
         p = Piece(name)
         fn(p)
         obj, tris, mats = p.finish()
@@ -1164,6 +1167,9 @@ def main():
         # sizes as the game sees them: x = Blender x, y (up) = Blender z, z = Blender y (the piece's front faces -z in the game)
         manifest['pieces'][name] = {'triangles': tris, 'materials': mats, 'min': [lo[0], lo[2], lo[1]], 'max': [hi[0], hi[2], hi[1]]}
         objs.append(obj)
+    if lounge:
+        export(objs, os.path.join(OUT, 'station-lounge.glb'))
+        return
     path = os.path.join(OUT, 'station-kit.glb')        # every piece in ONE file (one download); the game reads the pieces out by node name
     export(objs, path)
     manifest['file'], manifest['bytes'] = 'station-kit.glb', os.path.getsize(path)

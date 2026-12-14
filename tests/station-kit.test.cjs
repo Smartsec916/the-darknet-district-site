@@ -92,6 +92,18 @@ test('every seat cushion is the cushions\' colour: the stool and the armchair ha
  assert(art.indexOf("const sofaLeather=metal('sofa-leather'")<art.indexOf("cylinder('stool-seat'"),'the purple is defined before the stools use it');
 });
 
+test('the small optional station download carries only two furniture replacements',()=>{
+ const b=fs.readFileSync(path.join(dir,'station-lounge.glb'));
+ const {pieces,own}=Kit.parseGLB(b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength));
+ assert.deepEqual(Object.keys(pieces).filter(k=>!k.startsWith('unit_')).sort(),['booth','table']);
+ for(const name of ['booth','table']){
+  assert.equal(pieces[name].reduce((n,p)=>n+p.indices.length/3,0),name==='booth'?1052:1484);
+  assert(pieces[name].every(p=>manifest.pieces[name].materials.includes(p.material)));
+ }
+ assert.deepEqual(own,{});
+ assert(b.length<200000);
+});
+
 test('the observation walkway looks through a pane and the replacement bays still span the wall',()=>{
  for(const id of Layouts.meridianClass){
   const def=Layouts.layout(id),window=def.walls.find(w=>w.id==='hall-window-frame');

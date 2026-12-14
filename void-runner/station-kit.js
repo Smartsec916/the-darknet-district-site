@@ -63,8 +63,21 @@
   return kitPromise??=(async()=>{
    try{
     const get=async path=>{const r=await fetch(new URL(path,base),{signal:task?.signal});if(!r.ok)throw Error(path+' HTTP '+r.status);return r;};
+    // Start with the shared kit. The only two revised pieces may arrive
+    // while the room is preparing. Never hold readiness on this download or
+    // switch out a bench under a seated actor in an already built room.
+    const lounge=get('assets/models/station-kit/station-lounge.glb')
+     .then(r=>r.arrayBuffer()).then(buffer=>parseGLB(buffer).pieces)
+     .catch(()=>null);
     const [buffer]=await Promise.all([get(FILE).then(r=>r.arrayBuffer()),...PICTURES.map(async name=>{if(!pictures.has(name))pictures.set(name,URL.createObjectURL(await (await get(TEX+name+'.jpg')).blob()));})]);
-    kit=parseGLB(buffer).pieces;return true;
+    kit=parseGLB(buffer).pieces;
+    lounge.then(parts=>{
+     if(parts?.booth?.length && parts.table?.length){
+      kit.booth=parts.booth;
+      kit.table=parts.table;
+     }
+    });
+    return true;
    }catch(error){console.warn('[VOID station kit] not available; using the earlier station dressing.',error.message);kitPromise=null;return false;}
   })();
  }
