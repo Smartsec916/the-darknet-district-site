@@ -7125,6 +7125,14 @@
    "prompt": "[softly] Come on, sweetheart. You've been working hard all day for those credits. Wouldn't you rather spend them on something pretty? [teasing] Plug and Play. We'll make your bad decisions feel good.",
    "note": "The owner's script (7 Dec 2026); recorded once with ElevenLabs eleven_v4, the tags as performance directions only."
   },
+  "admin-residency": {
+   "speaker": "admin",
+   "text": "Hey, Runner. Admin here. Now that you're in High Quay, you qualify for permanent residency. See Ellis at the housing desk on the ground floor of Meridian House. Pick a place you like. Your keycard's on me.",
+   "file": "extra/admin-residency.ogg",
+   "voice": "Admin",
+   "voiceId": "DMyrgzQFny3JI1Y1paM5",
+   "source": "Permanent residency Comms call"
+  },
   "zen-greeting": {
    "speaker": "zen-zephyr",
    "text": "Welcome, wanderer. The city offers endless answers, yet few know which questions to ask. Tell me, what wisdom do you seek?",
@@ -7944,14 +7952,6 @@
    "source": "zen-chat.js (Zen Zephyr, the Temple)",
    "note": "The owner's words (approved 18 Nov 2026); recorded with ElevenLabs eleven_v4 in the voice the owner chose for Zen Zephyr on 18 Nov 2026, one take. His live effect (monk) is applied in voice-clips.js.",
    "delivery": "[meditative] (eleven_v4 audio tag)"
-  },
-  "admin-residency": {
-   "speaker": "admin",
-   "text": "Hey, Runner. Admin here. Now that you're in High Quay, you qualify for permanent residency. See Ellis at the housing desk on the ground floor of Meridian House. Pick a place you like. Your keycard's on me.",
-   "file": "extra/admin-residency.ogg",
-   "voice": "Admin",
-   "voiceId": "DMyrgzQFny3JI1Y1paM5",
-   "source": "Permanent residency Comms call"
   }
  },
  "translations": {
