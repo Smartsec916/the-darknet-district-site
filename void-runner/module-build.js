@@ -171,6 +171,88 @@
   function oddsTex(){return canvas(384,256,(g,w,h)=>{g.fillStyle='#1c201e';g.fillRect(0,0,w,h);g.fillStyle='rgba(220,220,210,.08)';for(let i=0;i<8;i++)g.fillRect(rand()*w,rand()*h,80+rand()*120,10+rand()*30);g.strokeStyle='rgba(230,230,220,.7)';g.lineWidth=2;for(let r=0;r<5;r++){g.beginPath();g.moveTo(20,40+r*44);g.lineTo(w-20,40+r*44);g.stroke();}
     g.strokeStyle='rgba(230,230,220,.45)';g.lineWidth=3;for(let i=0;i<10;i++){const y=26+Math.floor(i/2)*44,x=i%2?220:30;g.beginPath();g.moveTo(x,y);for(let k=0;k<6;k++)g.lineTo(x+12+k*14,y+(rand()-.5)*10);g.stroke();}g.fillStyle='rgba(230,230,220,.8)';g.font='bold 22px monospace';g.fillText('VS',176,32);},'mod-odds');}
   // the shared VARIOUS materials: chain-link, decals (stains, puddles), smoke / steam, graffiti
+  // One untiled cover. Wear accumulates along stitched edges and under the pads.
+  function fightCanvas(){
+   return canvas(512,512,(g,w,h)=>{
+    let seed=836;const u=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+    g.fillStyle='#8f8980';g.fillRect(0,0,w,h);
+    // Irregular abrasion instead of a repeating pixel grid at grazing angles.
+    for(let i=0;i<4100;i++){
+     g.fillStyle=i%2?'rgba(0,0,0,.058)':'rgba(255,255,255,.052)';
+     g.fillRect(u()*512,u()*512,u()*6+1,.7);
+    }
+    const band=(color,width,points)=>{
+     g.beginPath();for(const p of points)g.lineTo(...p);
+     g.strokeStyle=color;g.lineWidth=width;g.stroke();
+    };
+    const rim=a=>[[a,54],[54,a],[458,a],[512-a,54],[512-a,458],[458,512-a],[54,512-a],[a,458],[a,54]];
+    band('#433e37',15,rim(17));band('#aea392',6,rim(16));
+    band('#b8a98c',2,rim(31));
+    for(const [x,color] of [[110,'#763528'],[402,'#274d50']]){
+     g.fillStyle=color;g.fillRect(x-6,196,12,120);
+     g.fillRect(x-18,251,36,9);
+    }
+    g.beginPath();g.arc(256,256,72,0,Math.PI*2);
+    g.strokeStyle='rgba(226,213,176,.67)';g.lineWidth=7;g.stroke();
+    g.setLineDash([3,3]);band('#373531',1,rim(9));
+    for(const x of [172,340])band('#554e42',1,[[x,0],[x,512]]);
+    g.setLineDash([]);
+    for(let i=0;i<52;i++){
+     const x=u()*512,y=u()*512,r=7+u()*51;
+     const grad=g.createRadialGradient(x,y,0,x,y,r);
+     grad.addColorStop(0,i%5?'rgba(37,32,23,.19)':'rgba(69,28,15,.4)');
+     grad.addColorStop(1,'rgba(47,38,31,0)');g.fillStyle=grad;g.fillRect(x-r,y-r,2*r,2*r);
+    }
+    for(let i=0;i<1400;i++){
+     const x=u()*512,y=u()*512;
+     band(i%3?'rgba(34,27,23,.16)':'rgba(211,205,190,.32)',.4+u()*1.7,[[x,y],[x+u()*16-9,y+u()*8-5]]);
+    }
+    for(const x of [12,500])for(const y of [12,500]){
+     const shadow=g.createRadialGradient(x,y,8,x,y,78);
+     shadow.addColorStop(0,'rgba(18,16,14,.74)');shadow.addColorStop(1,'rgba(18,16,14,0)');
+     g.fillStyle=shadow;g.fillRect(x-79,y-79,158,158);
+    }
+   },'mod-fight-canvas');
+  }
+
+  // An anonymous artist's broken lucky charm. Blocked-out eyes, zip teeth,
+  // ragged stencil bridges and a second hand crossing out the halo.
+  function pitPaint(){
+   const ink=P('pit-print',{c:'#d5c7b0',rough:.92,dyn:alphaTex(canvas(512,256,g=>{
+    let seed=17;const u=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
+    g.lineJoin='round';g.lineCap='round';
+    const stroke=(color,w,...points)=>{
+     g.beginPath();for(const [x,y] of points)g.lineTo(x,y);
+     g.lineWidth=w;g.strokeStyle=color;g.stroke();
+    };
+    const bone='#e5dcc5',rust='#e55529',shade='#231e1b';
+    for(const [color,w] of [[shade,21],[bone,11]]){
+     stroke(color,w,[184,123],[168,92],[186,62],[235,49],[294,53],[327,80],[320,135],[296,151],[285,198],[215,191],[206,150],[184,123]);
+     for(const s of [-1,1])for(let k=0;k<3;k++){
+      const x=249+s*92,y=88+k*28;
+      stroke(color,w,[x,y],[x+s*28,y-14],[x+s*(108-k*19),y-34],[x+s*52,y-4]);
+     }
+    }
+    stroke(shade,22,[203,102],[224,113]);stroke(shade,24,[271,111],[297,96]);
+    stroke(rust,7,[202,87],[232,121]);stroke(rust,6,[228,93],[202,126]);
+    stroke(shade,8,[249,124],[242,138],[255,138],[249,124]);
+    for(let i=0;i<6;i++)stroke(bone,6,[224+i*10,157+u()*6],[225+i*10,178+u()*8]);
+    stroke(bone,5,[191,32],[213,18],[298,23],[316,39],[286,41],[240,36]);
+    stroke(rust,9,[81,216],[257,85],[378,22]);
+    for(let i=0;i<16;i++){
+     const x=94+u()*286,y=135+u()*42;
+     stroke(i%3?bone:rust,1+u()*2,[x,y],[x+u()*3,y+10+u()*51]);
+    }
+    for(let i=0;i<2300;i++){
+     g.fillStyle=i%3?'rgba(220,200,160,.27)':'rgba(250,80,35,.3)';
+     g.fillRect(250+(u()-.5)*442,120+(u()-.5)*211,1,1);
+    }
+    g.globalCompositeOperation='destination-out';
+    for(let i=0;i<3100;i++){g.fillStyle='rgba(0,0,0,.64)';g.fillRect(40+u()*422,12+u()*220,1+u()*5,1+u()*3);}
+    g.globalCompositeOperation='source-over';
+   },'mod-pit-print'))});
+   ink.useAlphaFromAlbedoTexture=true;ink.transparencyMode=2;ink.alpha=.81;return ink;
+  }
   function meshMat(){const m=P('mesh',{c:'#a8aeae',dyn:TX.mesh(),tile:.5,rough:.45,metal:.75});if(!m.metadata.cut){m.metadata.cut=1;m.useAlphaFromAlbedoTexture=true;m.transparencyMode=1;m.alphaCutOff=.35;m.backFaceCulling=false;}return m;}
   function decalMat(key,c,rough,metal=0,a=.85){const m=P(key,{c,dyn:TX.blob(),tile:1,rough,metal});if(!m.metadata.cut){m.metadata.cut=1;m.useAlphaFromAlbedoTexture=true;m.transparencyMode=2;m.alpha=a;}return m;}
   const stainMat=()=>decalMat('stain','#0e0b08',.6),puddleMat=()=>decalMat('puddle','#0c1014',.03,.35,.9),oilMat=()=>decalMat('oil','#050505',.15,.2);
@@ -236,13 +318,13 @@
   function prop(file,[x,y,z],ry,h,standIn,fit){
    // These shared meshes carry their finishes in the vertex data.
    const office=file==='district/office.glb';
-   const quilt=file==='district/quilt.glb',painted=office||quilt||file==='district/gongfu.glb'||file==='district/teatable.glb';
+   const arena=file==='district/arena.glb',quilt=file==='district/quilt.glb',painted=arena||office||quilt||file==='district/gongfu.glb'||file==='district/teatable.glb';
    if((low&&!painted)||!root.VoidAssets?.loadContainer){standIn?.();return;}
    const node=cur;
    if(!propCache.has(file))propCache.set(file,root.VoidAssets.loadContainer({src:'assets/models/'+file},scene,null,'mod:'+file).then(c=>{if(disposed){c.dispose();return null;}
      containers.push(c);
      if(painted){
-      const finish=quilt?P('tea-quilt',{c:'#f3e6da',rough:.88}):office?P('office-kit',{c:'#f8f6ee',rough:.47,metal:.16}):
+      const finish=arena?P('arena-kit',{c:'#f6f3eb',rough:.52,metal:.28}):quilt?P('tea-quilt',{c:'#f3e6da',rough:.88}):office?P('office-kit',{c:'#f8f6ee',rough:.47,metal:.16}):
        file==='district/gongfu.glb'?P('tea-glaze',{c:'#fff8f0',rough:.39}):P('tea-joinery',{c:'#dba987',rough:.52});
       for(const mesh of c.meshes)if(mesh.getTotalVertices()){
        mesh.material=finish;mesh.useVertexColors=true;mesh.hasVertexAlpha=false;mesh.isPickable=false;
@@ -251,7 +333,7 @@
      for(const m of c.materials)if('usePhysicalLightFalloff' in m){m.usePhysicalLightFalloff=false;m.environmentIntensity=.5;m.maxSimultaneousLights=6;}return c;}));
    late.push(propCache.get(file).then(c=>{if(disposed)return;if(file.includes('office-chair')&&!c.metadata?.toned){c.metadata={...(c.metadata||{}),toned:true};for(const m of c.materials)if(m.albedoColor){m.albedoTexture=null;m.albedoColor=B.Color3.FromHexString('#1c1e22');m.roughness=.55;m.metallic=.25;}}   /* Milked's pink trim: a corporate charcoal here */const inst=c.instantiateModelsToScene(n=>'mod-'+n,false,{doNotInstantiate:false}),n=new B.TransformNode('mod-prop',scene);n.parent=node;for(const r0 of inst.rootNodes)r0.parent=n;
      n.position.set(x,0,z);n.rotation.y=ry;n.computeWorldMatrix(true);
-     if(!office){
+     if(!office&&!arena){
       // Measure the bottom relative to the module, including underground rooms.
       for(const m of n.getChildMeshes())m.computeWorldMatrix(true);
       const bb=n.getHierarchyBoundingVectors(true),sc=h/Math.max(.01,bb.max.y-bb.min.y),py=node?.getAbsolutePosition?.().y||0;
@@ -778,21 +860,51 @@
     box2(dw,-1.9,-1.62,0,.8,.1,1.3);box2(dw,-1.9,-1.84,1.55,1.6,.1,1.3);for(let i=0;i<10;i++){const z=.18+i*.11;plane(P('charm'+(i%3),{dyn:charmTex(i%3),rough:.9}),.07,.3,[-1.83,1.36-(i%3)*.04,z],-HALF);box2(P('thread',{c:'#8a1a14',rough:.8}),-1.84,-1.83,1.5-(i%3)*.04,1.55,z-.003,z+.003);}
     box2(tatami(),-1.3,.3,.001,.03,.3,1.3);box2(cushion(),-.75,-.25,.03,.12,.75,1.15);for(const x of [-1.6,.6])cyl(P('lantern-red',{c:'#8a1a14',rough:.7,em:'#2a0604'}),.22,.26,[x,1.95,1.7],12);
     lantern(-.5,.6,1.75,t.ceil,lamp,.32);plane(stainMat(),1.4,1,[-.4,t.ceil-.005,1.3],0,false,-HALF);decal(stainMat(),.8,.6,.8,.2);},
-   'fight-pit'(mod,t){const lamp=lampOf(mod.id),mesh=meshMat(),mat=P('ring-mat',{c:'#3a3a3c',dyn:TX.weave('#2e2e30'),tile:1.2,rough:.85}),Ch=t.ceil;
+   'fight-pit'(mod,t){const lamp=lampOf(mod.id),mesh=meshMat(),mat=P('ring-mat',{c:'#e1ddd5',dyn:fightCanvas(),tile:3.7,rough:.85}),Ch=t.ceil;
+    // Geometry stays usable while the one-piece kit loads. Keep the mat,
+    // chain link, light lenses and readable props in their original frames.
+    const shells=[],loading=!!root.VoidAssets?.loadContainer;
+    const block=(m,...bounds)=>shells.push(box2(m,...bounds,loading));
+    const post=(x,z)=>shells.push(cyl(S.steel,.065,2.15,[x,1.075,z],8,0,0,null,loading));
+    if(loading)prop('district/arena.glb',[0,0,0],0,null,null,{shells});
     // the ring: a low concrete platform with a patched canvas mat, scaffold poles, chain-link walls, the gate gap on the south side; buckets and a towel in two corners
     box2(S.concrete,-1.95,1.95,0,.15,-1.95,1.95);box2(mat,-1.85,1.85,.15,.16,-1.85,1.85);decal(stainMat(),1.2,1,.3,.4,.163);decal(stainMat(),.8,.7,-.9,-.6,.164);for(const [x0,z0] of [[-.6,.9],[.7,-1.2]])box2(P('tape',{c:'#8a8a84',rough:.6}),x0,x0+.5,.16,.162,z0,z0+.08);
-    for(const x of [-1.9,0,1.9])for(const z of [-1.9,0,1.9])if(x||z)cyl(S.steel,.06,2.15,[x,1.075,z],8);for(const x of [-.6,.6])cyl(S.steel,.06,2.15,[x,1.075,-1.9],8);
-    for(const y of [.25,2.1]){box2(S.steel,-1.93,-1.87,y-.02,y+.02,-1.9,1.9);box2(S.steel,1.87,1.93,y-.02,y+.02,-1.9,1.9);box2(S.steel,-1.9,1.9,y-.02,y+.02,1.87,1.93);box2(S.steel,-1.9,-.6,y-.02,y+.02,-1.93,-1.87);box2(S.steel,.6,1.9,y-.02,y+.02,-1.93,-1.87);}
-    box2(mesh,-1.905,-1.895,.16,2.1,-1.9,1.9);box2(mesh,1.895,1.905,.16,2.1,-1.9,1.9);box2(mesh,-1.9,1.9,.16,2.1,1.895,1.905);box2(mesh,-1.9,-.6,.16,2.1,-1.905,-1.895);box2(mesh,.6,1.9,.16,2.1,-1.905,-1.895);
-    for(const [x,z] of [[-1.55,1.55],[1.55,1.55]]){cyl(P('bucket',{c:'#c8a020',rough:.5}),.3,.3,[x,.31,z],12);box2(P('towel',{c:'#d8d4c8',rough:1}),x-.2,x+.2,.16,.2,z-.4,z-.25);}
+    for(const x of [-1.9,0,1.9])for(const z of [-1.9,0,1.9])if(x||z>0)post(x,z);
+    for(const x of [-.678,.678])post(x,-1.9);
+    // One cutout layer per side avoids interference between opposite faces
+    // of thin boxes. The open south gate matches the collision footprint.
+    const fence=(x,z,w,ry)=>{
+     const m=plane(mesh,w,1.94,[x,1.13,z],ry);
+     const uv=m.getVerticesData(B.VertexBuffer.UVKind);
+     for(let i=0;i<uv.length;i+=2){uv[i]*=w/.72;uv[i+1]*=1.94/.72;}
+     m.setVerticesData(B.VertexBuffer.UVKind,uv);
+    };
+    for(const s of [-1,1]){fence(s*1.9,0,3.8,HALF);fence(s*1.25,-1.9,1.3,0);}
+    fence(0,1.9,3.8,0);
+    for(const x of [-1.55,1.55]){
+     shells.push(cyl(P('ring-bucket',{c:'#ad762c',rough:.6}),.3,.3,[x,.31,1.55],12,0,0,null,loading));
+     block(P('towel',{c:'#b8b4a8',rough:1}),x-.2,x+.2,.16,.2,1.15,1.30);
+    }
     // standing room: concrete steps along the west wall, barrels with a plank (south-east), the betting cage (north-east) with its grille, slot, ledger and odds board
     box2(S.concrete,-3.9,-3.1,0,.45,.2,3.6);box2(S.concrete,-3.9,-3.5,.45,.9,.2,3.6);box2(S.amberPaint,-3.12,-3.1,.42,.45,.2,3.6);box2(S.amberPaint,-3.52,-3.5,.87,.9,.2,3.6);
     [[2.85,-3.5],[3.5,-3.5],[3.5,-3.0]].forEach(([x,z],i)=>cyl(P('drum'+(i+1),{c:['#1a3a6a','#5a3a1e','#1a1a1a','#3a5a3a'][i+1],tex:'ncz/metal-leaks-color.jpg',tile:.8,rough:.5,metal:.6}),.56,.86,[x,.43,z],16));box2(S.wood,2.55,3.85,.86,.9,-3.65,-3.35);
-    box2(S.gun,2.9,3.2,0,1.05,1.4,3.9);box2(S.steel,2.85,3.2,1.05,1.1,1.4,3.9);box2(S.gun,2.9,3.9,0,2.2,1.4,1.5);box2(S.gun,2.9,3.9,2.2,2.26,1.4,3.9);for(let z=1.55;z<3.88;z+=.09)box2(S.steel,2.9,2.92,1.1,2.2,z-.007,z+.007);box2(S.black,2.88,2.9,1.1,1.16,2.2,2.6);
-    box2(P('cage-glow',{em:'#2a1a0a',unlit:true}),3.85,3.88,.5,2.1,1.5,3.85);box2(P('ledger',{c:'#3a1a14',rough:.7}),2.95,3.15,1.1,1.13,2.7,3);cyl(S.steel,.01,.4,[3.05,1.11,3.2],4,HALF);plane(P('odds',{dyn:oddsTex(),rough:.9}),.9,.6,[3.4,1.75,1.395],PI);box2(darkWood(),2.93,3.87,1.43,1.46,1.385,1.4);box2(darkWood(),2.93,3.87,2.04,2.07,1.385,1.4);
+    block(S.gun,2.9,3.2,0,1.05,1.4,3.9);
+    block(S.steel,2.85,3.2,1.05,1.1,1.4,3.9);
+    block(S.gun,2.9,3.9,2.2,2.26,1.4,3.9);
+    for(let z=1.55;z<3.88;z+=.18)block(S.steel,2.9,2.92,z>2.15&&z<2.64?1.48:1.1,2.2,z-.008,z+.008);
+    box2(S.gun,2.9,3.9,0,2.2,1.4,1.5);
+    box2(S.dark,3.76,3.87,.48,2.16,1.51,3.72);
+    box2(lamp,3.02,3.14,2.106,2.142,1.71,3.51);
+    box2(P('ledger',{c:'#3a1a14',rough:.7}),2.95,3.15,1.109,1.14,2.7,3);cyl(S.steel,.01,.4,[3.05,1.11,3.2],4,HALF);plane(P('odds',{c:'#ffffff',dyn:oddsTex(),rough:.9}),.9,.6,[3.4,1.75,1.379],0);box2(darkWood(),2.93,3.87,1.43,1.46,1.385,1.4);box2(darkWood(),2.93,3.87,2.04,2.07,1.385,1.4);
     // hanging work lights over the ring (the room's light) on a cable, pipes high on the walls, graffiti, a fire extinguisher, stains
-    for(const [x,z] of [[-1,-1],[1,-1],[-1,1],[1,1]]){cyl(S.black,.012,Ch-2.6,[x,2.6+(Ch-2.6)/2,z],6);cyl(S.dark,.42,.22,[x,2.5,z],14,0,0,.12);cyl(lamp,.36,.01,[x,2.385,z],14);}cyl(S.black,.02,2,[0,Ch-.05,-1],4,0,HALF);cyl(S.black,.02,2,[0,Ch-.05,1],4,0,HALF);cyl(S.black,.02,2,[0,Ch-.06,0],4,HALF);
-    for(const z of [3.72,-3.72])cyl(pipeM('#5a5e5a'),.14,7.6,[0,Ch-.25,z],10,0,HALF);cyl(pipeM('#7a3a2a'),.08,7.6,[3.75,Ch-.4,0],10,HALF);graffiti(0,2,1,1.2,1.9,3.885,0);graffiti(2,1.8,.9,-3.885,1.9,-2.4,-HALF);graffiti(1,1.6,.8,1.6,1.6,-3.885,PI);
+    for(const [x,z] of [[-1,-1],[1,-1],[-1,1],[1,1]]){cyl(S.black,.012,Ch-2.6,[x,2.6+(Ch-2.6)/2,z],6);cyl(S.dark,.42,.22,[x,2.5,z],14,0,0,.12);cyl(lamp,.36,.014,[x,2.382,z],14);}cyl(S.black,.02,2,[0,Ch-.05,-1],4,0,HALF);cyl(S.black,.02,2,[0,Ch-.05,1],4,0,HALF);cyl(S.black,.02,2,[0,Ch-.06,0],4,HALF);
+    for(const z of [3.72,-3.72])cyl(pipeM('#5a5e5a'),.14,7.6,[0,Ch-.25,z],10,0,HALF);cyl(pipeM('#7a3a2a'),.08,7.6,[3.75,Ch-.4,0],10,HALF);plane(pitPaint(),2.78,1.39,[.54,1.97,3.884]);
+    box2(lamp,3.125,3.315,2.076,2.09,1.89,3.23);
+    // Perimeter task light. Reuse the network pool and the room's switch.
+    box2(S.dark,-3.83,-3.67,2.58,2.77,-3.14,-1.73);
+    box2(lamp,-3.66,-3.63,2.61,2.68,-3.06,-1.81);
+    if(!low)pointLight(mod.id,[-3.23,2.42,-2.26],'#8acdd6',5.2,6);
+    graffiti(2,1.8,.9,-3.885,1.9,-2.4,-HALF);graffiti(1,1.6,.8,1.6,1.6,-3.885,PI);
     cyl(S.red,.16,.5,[-2.6,.45,-3.82],12);box2(S.dark,-2.7,-2.5,.75,.8,-3.9,-3.86);decal(stainMat(),1.6,1.2,-2.6,-2.5);decal(puddleMat(),1.2,.8,2.2,-1.2);decal(stainMat(),1,1,2.6,2.6);},
    'gang-vestibule'(mod,t){const lamp=lampOf(mod.id),mesh=meshMat(),Ch=t.ceil;
     // the fence down the middle (scaffold posts, chain-link), the pass-through over the table, a steel plate under it, the gate leaf swung open at the north end
@@ -955,7 +1067,10 @@ const sh=P('shade-green',{c:'#1e3a2a',rough:.45,metal:.3});cyl(S.black,.01,Ch-2.
   for(const mod of C.mods){const t=M.TYPES[mod.type],sty=styleOf(mod.type);const node=new B.TransformNode('module-'+mod.id,scene);node.parent=rootN;node.position.set(mod.cx,0,mod.cz);node.rotation.y=mod.rot*HALF;if(NET)node.metadata={chunk:Math.floor(mod.cx/40)+','+Math.floor(mod.cz/40)};
    modState[mod.id]={node,sty,t,mod,lightsOff:false};cur=node;lightsOn[mod.id]=true;
    shell(mod,t,sty);try{(BUILD[mod.type]||(()=>{}))(mod,t,sty);}catch(e){console.warn('[modules] build '+mod.type,e);}
-   if(mod.type==='flophouse'){
+   if(mod.type==='fight-pit'){
+    pointLight(mod.id,[0,2.34,0],'#ffebc9',low?3.5:6.8,6.6);
+    if(!low)pointLight(mod.id,[2.86,1.99,2.34],'#ffae65',3.2,4.8);
+   }else if(mod.type==='flophouse'){
     if(low)pointLight(mod.id,[0,2.04,0],'#ffe5cf',8.4,5.4);
     else{
      pointLight(mod.id,[.84,2.02,-.98],'#ffb68d',4.1,3.85);
