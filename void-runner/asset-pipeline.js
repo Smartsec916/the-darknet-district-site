@@ -283,6 +283,7 @@
     if(typeof verifyOriginalAssetDisposal!=='boolean')throw Error('Invalid private original asset audit option');
     const textureOwners=new WeakMap(),originalAssetOwners=new WeakMap();
     const originalAssetKeys=['meshes','transformNodes','materials'];
+    const originalRigKeys=['skeletons','animationGroups'],originalRigOwners=new WeakMap();
     const live=()=>scene.isDisposed===false;
     const failure=(id,error)=>{failed.set(id,String(error?.message||error));uncertain=true;return false;};
     function container(id){return !closing&&live()?ready.get(id)?.container||null:null;}
@@ -301,13 +302,13 @@
           c=await load(spec,scene,undefined,id);
           if(!c||c.scene!==scene||typeof c.dispose!=='function'||[...ready.values()].some(item=>item.container===c))
             return failure(id,'Unconfirmed private model ownership');
-          const item={container:c,def:spec,registeredTextures:new Set(),textureRegistry:null,textureRegistrationFailed:false,textureAudit:null,originalAssetAuditFailed:false,originalAssetAudit:null};
+          const item={container:c,def:spec,registeredTextures:new Set(),textureRegistry:null,textureRegistrationFailed:false,textureAudit:null,originalAssetAuditFailed:false,originalAssetAudit:null,originalRigAudit:null};
           ready.set(id,item);
           if(verifyTextureDisposal){
             try{armTextureAudit(item);}catch(e){item.textureRegistrationFailed=true;return failure(id,e);}
           }
           if(verifyOriginalAssetDisposal){
-            try{armOriginalAssetAudit(item);}catch(e){item.originalAssetAuditFailed=true;return failure(id,e);}
+            try{armOriginalAssetAudit(item);armOriginalRigAudit(item);}catch(e){item.originalAssetAuditFailed=true;return failure(id,e);}
           }
           if(closing||!live())return false;
           for(const listener of [...listeners])if(!closing&&live()&&listeners.has(listener))try{listener(id,true);}catch(e){}
@@ -392,6 +393,51 @@
       return item.originalAssetAudit?.every(({key,rows})=>Array.isArray(scene[key])&&
         rows.every(row=>row.disposed&&!scene[key].includes(row.asset)))===true;
     }
+    // Detached rigs do not consistently expose disposal observables. Observe the
+    // exact original method, rather than treating registry removal as proof.
+    function rigScene(rig){return typeof rig.getScene==='function'?rig.getScene():rig._scene;}
+    function armOriginalRigAudit(item){
+      const seen=new Set();
+      const groups=originalRigKeys.map(key=>{
+        const list=item.container[key];
+        if(!Array.isArray(list)||!Array.isArray(scene[key]))throw Error('Unconfirmed original private '+key+' registry');
+        const rows=list.map(rig=>{
+          if(!rig||rigScene(rig)!==scene||typeof rig.dispose!=='function'||seen.has(rig))
+            throw Error('Unconfirmed original private '+key+' ownership');
+          seen.add(rig);
+          const other=originalRigOwners.get(rig);
+          if(other){other.originalAssetAuditFailed=true;throw Error('Original private rig claimed twice');}
+          return {rig,release:rig.dispose,calls:0,completed:0,foreign:0,wrapper:null};
+        });
+        return {key,list,rows};
+      });
+      item.originalRigAudit=groups;
+      for(const {rows} of groups)for(const row of rows){
+        originalRigOwners.set(row.rig,item);
+        row.wrapper=function(...args){
+          row.calls++;
+          if(this!==row.rig){row.foreign++;return row.release.apply(this,args);}
+          const result=row.release.apply(this,args);
+          if(result!==false)row.completed++;
+          return result;
+        };
+        row.rig.dispose=row.wrapper;
+        if(row.rig.dispose!==row.wrapper)throw Error('Cannot observe original private rig disposal');
+      }
+    }
+    function requireOriginalRigAudit(item,beforeMount=false){
+      const groups=item.originalRigAudit;
+      if(!groups||groups.some(({key,list,rows})=>item.container[key]!==list||
+        !Array.isArray(scene[key])||list.length!==rows.length||new Set(list).size!==list.length||
+        rows.some(row=>!list.includes(row.rig)||rigScene(row.rig)!==scene||
+          originalRigOwners.get(row.rig)!==item||row.calls!==0||
+          typeof row.rig.dispose!=='function'||(beforeMount&&row.rig.dispose!==row.wrapper))))
+        throw Error('Original private rig ownership changed');
+    }
+    function originalRigsDisposed(item){
+      return item.originalRigAudit?.every(({key,rows})=>Array.isArray(scene[key])&&
+        rows.every(row=>row.calls===1&&row.completed===1&&row.foreign===0&&!scene[key].includes(row.rig)))===true;
+    }
     // Babylon 8.26 registers shared materials when instantiating a detached
     // container, but not their texture wrappers. Register only the exact
     // private container textures before mounting; never add source nodes.
@@ -425,7 +471,7 @@
       if(item.textureRegistrationFailed||item.originalAssetAuditFailed)return null;
       creating=true;
       try{
-        try{if(verifyOriginalAssetDisposal)requireOriginalAssetAudit(item);}catch(error){
+        try{if(verifyOriginalAssetDisposal){requireOriginalAssetAudit(item);requireOriginalRigAudit(item,true);}}catch(error){
           item.originalAssetAuditFailed=true;failure(id,error);return null;
         }
         try{if(verifyTextureDisposal)requireTextureAudit(item);registerPrivateTextures(item);}catch(error){
@@ -454,7 +500,7 @@
             const c=item.container;
             if(c.scene!==scene)throw Error('Unconfirmed private container ownership');
             if(verifyTextureDisposal)requireTextureAudit(item);
-            if(verifyOriginalAssetDisposal)requireOriginalAssetAudit(item);
+            if(verifyOriginalAssetDisposal){requireOriginalAssetAudit(item);requireOriginalRigAudit(item);}
             // Older Babylon AssetContainer scene-disposal observers can call
             // dispose again even after explicit drain. Protect only this owned
             // container, not the scene observer list or the shared cache.
@@ -476,6 +522,8 @@
               throw Error('Original private texture disposal not independently observed');
             if(verifyOriginalAssetDisposal&&!originalAssetsDisposed(item))
               throw Error('Original private asset disposal not independently observed');
+            if(verifyOriginalAssetDisposal&&!originalRigsDisposed(item))
+              throw Error('Original private rig disposal not independently observed');
             ready.delete(id);
           }catch(e){disposeFailed.add(item.container);failure(id,e);}
         }

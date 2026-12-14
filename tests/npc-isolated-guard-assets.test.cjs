@@ -234,6 +234,7 @@ test('unconfirmed private texture registration prevents model mount and drain',a
  }
  function originalContainer(s){
   const c=model(s);for(const key of originalKeys)c[key]=[originalAsset(s,key)];
+  c.skeletons=[];c.animationGroups=[];
   c.dispose=function(){this.disposed++;for(const key of originalKeys)for(const a of this[key])a.dispose();};
   return c;
  }
@@ -286,4 +287,51 @@ test('unconfirmed private texture registration prevents model mount and drain',a
   let clones=0;c.instantiateModelsToScene=()=>{clones++;throw Error('controlled clone marker');};
   const p=strictOriginal(s,c);assert.equal(await p.requestModel('guard',def),true);
   assert.equal(p.instance('guard',parent),null);assert.equal(clones,1);assert.equal(p.failed.has('guard'),false);
+ });
+
+ // Strict original rig auditing must prove invocation, completion and registry
+ // removal for each original, including rigs that were never mounted.
+ function rigContainer(s){
+  const c=originalContainer(s);
+  for(const key of ['skeletons','animationGroups']){
+   c[key]=[{getScene:()=>s,dispose(){const i=s[key].indexOf(this);if(i>=0)s[key].splice(i,1);}}];
+  }
+  const dispose=c.dispose;
+  c.dispose=function(){dispose.call(this);for(const key of ['skeletons','animationGroups'])for(const rig of this[key])rig.dispose();};
+  return c;
+ }
+ test('strict original rig audit observes both detached rig categories exactly once',async()=>{
+  const s=originalScene(),c=rigContainer(s),p=strictOriginal(s,c);
+  s.skeletons.push(c.skeletons[0]);assert.equal(await p.requestModel('guard',def),true);
+  assert.equal(p.dispose(),true);assert.equal(p.dispose(),true);assert.equal(c.disposed,1);assert.equal(s.skeletons.length,0);
+ });
+ for(const [label,mutate] of [
+  ['omitted disposal',c=>{c.dispose=function(){this.disposed++;for(const key of originalKeys)for(const a of this[key])a.dispose();};}],
+  ['duplicate disposal',c=>{const d=c.dispose;c.dispose=function(){d.call(this);this.skeletons[0].dispose();};}],
+  ['replaced disposal method',c=>{c.skeletons[0].dispose=()=>{};}],
+  ['retained registry identity',(c,s)=>{s.skeletons.push(c.skeletons[0]);const d=c.dispose;c.dispose=function(){d.call(this);s.skeletons.push(this.skeletons[0]);};}],
+  ['changed original list',c=>{c.animationGroups=[];}],
+  ['premature disposal',c=>{c.skeletons[0].dispose();}],
+ ]){
+  test('strict original rig audit rejects '+label,async()=>{
+   const s=originalScene(),c=rigContainer(s),p=strictOriginal(s,c);
+   assert.equal(await p.requestModel('guard',def),true);mutate(c,s);
+   assert.equal(p.dispose(),false);assert.equal(p.dispose(),false);assert.equal(p.failed.has('guard'),true);
+  });
+ }
+ test('strict original rig audit rejects a foreign rig owner',async()=>{
+  const s=originalScene(),c=rigContainer(s),p=strictOriginal(s,c);c.skeletons[0].getScene=()=>originalScene();
+  assert.equal(await p.requestModel('guard',def),false);assert.equal(p.dispose(),false);assert.equal(c.disposed,0);
+ });
+ test('strict original rig audit rejects a duplicate rig owner',async()=>{
+  const s=originalScene(),a=rigContainer(s),b=rigContainer(s);b.skeletons=[a.skeletons[0]];
+  const p=A.createSceneModelProvider(s,{load:async(spec,target,task,id)=>id==='a'?a:b,verifyOriginalAssetDisposal:true});
+  assert.equal(await p.requestModel('a',def),true);assert.equal(await p.requestModel('b',def),false);assert.equal(p.dispose(),false);
+ });
+ test('strict original rig audit permits independent outer disposal observer after mount',async()=>{
+  const s=originalScene(),c=rigContainer(s),p=strictOriginal(s,c);
+  assert.equal(await p.requestModel('guard',def),true);
+  const rig=c.skeletons[0],d=rig.dispose;let observations=0;
+  rig.dispose=function(...args){const result=d.apply(this,args);observations++;return result;};
+  assert.equal(p.dispose(),true);assert.equal(observations,1);
  });
