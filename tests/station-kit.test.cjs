@@ -91,3 +91,60 @@ test('every seat cushion is the cushions\' colour: the stool and the armchair ha
  assert(art.includes("cylinder('stool-seat',[x,.56,z],.62,.12,sofaLeather);"),'fallback stool seats are purple');
  assert(art.indexOf("const sofaLeather=metal('sofa-leather'")<art.indexOf("cylinder('stool-seat'"),'the purple is defined before the stools use it');
 });
+
+test('the small optional station download carries only two furniture replacements',()=>{
+ const b=fs.readFileSync(path.join(dir,'station-lounge.glb'));
+ const {pieces,own}=Kit.parseGLB(b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength));
+ assert.deepEqual(Object.keys(pieces).filter(k=>!k.startsWith('unit_')).sort(),['booth','table']);
+ for(const name of ['booth','table']){
+  assert.equal(pieces[name].reduce((n,p)=>n+p.indices.length/3,0),name==='booth'?1052:1484);
+  assert(pieces[name].every(p=>manifest.pieces[name].materials.includes(p.material)));
+ }
+ assert.deepEqual(own,{});
+ assert(b.length<200000);
+});
+
+test('the observation walkway looks through a pane and the replacement bays still span the wall',()=>{
+ for(const id of Layouts.meridianClass){
+  const def=Layouts.layout(id),window=def.walls.find(w=>w.id==='hall-window-frame');
+  const stop=def.activityPoints.find(p=>p.id==='window-hall-1');
+  if(!window||!stop){assert.notEqual(id,'meridian');continue;}
+  const panes=Kit.interiorPlan(def).filter(p=>p.key==='window_bay'&&p.p[0]===window.fixed);
+  assert(panes.some(p=>Math.abs(p.p[2]-stop.position[2])<.01),id);
+  let end=window.from;
+  for(const pane of panes){
+   assert(Math.abs(pane.p[2]-2*pane.s[0]-end)<.01);
+   end=pane.p[2]+2*pane.s[0];
+  }
+  assert(Math.abs(end-window.to)<.01);
+ }
+});
+
+test('Meridian has an immediate planet map, updates the same texture and ignores late arrivals',()=>{
+ const pending=[],environment={
+  Image:class{constructor(){pending.push(this);}},
+  BABYLON:{DynamicTexture:class{
+   constructor(){this.updates=0;this.onDisposeObservable={addOnce:fn=>this.dispose=fn};}
+   getContext(){return {createImageData:()=>({data:new Uint8ClampedArray(512*256*4)}),putImageData(){},drawImage(){}};}
+   getInternalTexture(){return true;}
+   update(){this.updates++;}
+   scaleTo(w,h){this.size=[w,h];}
+  }}
+ };
+ require('node:vm').runInNewContext(fs.readFileSync(path.join(dir,'../../../meridian-station.js'),'utf8'),environment);
+ const scene={getEngine:()=>({getCaps:()=>({maxTextureSize:4096})})};
+ const first=environment.VoidMeridian.planetTexture(scene);
+ assert.equal(first.updates,1);
+ assert(fs.statSync(path.join(__dirname,'..',pending[0].src)).size<250000);
+ pending[0].onload();
+ assert.equal(first.updates,2);
+ assert.deepEqual(first.size,[1536,768]);
+ const gone=environment.VoidMeridian.planetTexture(scene);
+ gone.dispose();
+ assert.equal(pending[1].onload,null);
+ assert.equal(gone.updates,1);
+ const last=environment.VoidMeridian.planetTexture(scene);
+ scene.isDisposed=true;
+ pending[2].onload();
+ assert.equal(last.updates,1);
+});
