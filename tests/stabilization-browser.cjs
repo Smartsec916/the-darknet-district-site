@@ -498,13 +498,16 @@ const channel=process.env.BROWSER_CHANNEL||'msedge',result={resources:[],vr:[],t
    let humanResources,humanGate,humanPool,humanHandle,humanMount,humanReleases=0;
    let humanCleanupContext=null,externalAllowed=false;
    const externalContexts=[];
+   let resourceSnapshot=[];
+   const registriesClear=(snap,scenes)=>snap.length>0&&scenes.every(s=>snap.every(({key,items})=>Array.isArray(s[key])&&items.every(item=>!s[key].includes(item))));
    const rendererAudit=authored?createRendererSceneDisposalEvidence({engine,sourceScene:source}):null;
    const humanFactory=createIsolatedSceneFactory({B,engine,Q,quality:'low',assets:{createSceneModelProvider:scene=>(humanPool=make(scene,authoredLoads))},privateGuardModels:true,privateHumanGuardModels:true,requireGateCleanup:true,confirmGateDisposed:context=>{
     if(!authored)return false;
     externalContexts.push(context);
     diagnostics.externalCalls.push({allowed:externalAllowed,sceneDisposed:humanResources.scene.isDisposed===true,scopeExact:context.scope===humanCleanupContext?.scope,resourcesExact:context.resources===humanResources,gateExact:context.gate===humanGate});
     caseChecks.humanRendererSceneProof=rendererAudit.confirm(context)===true;
-    return externalAllowed&&caseChecks.humanRendererSceneProof&&context.scope===humanCleanupContext?.scope&&context.resources===humanResources&&context.gate===humanGate&&humanResources.scene.isDisposed===true;
+    caseChecks.humanIndependentRegistryDrain=registriesClear(resourceSnapshot,[humanResources.scene,...engine.scenes]);
+    return externalAllowed&&caseChecks.humanRendererSceneProof&&caseChecks.humanIndependentRegistryDrain&&context.scope===humanCleanupContext?.scope&&context.resources===humanResources&&context.gate===humanGate&&humanResources.scene.isDisposed===true;
    }});
    let humanOwners=[],humanMaterials=[],humanSkins=[],humanMaps=[],robotEvidence=[];
    const diagnostics={externalCalls:[]};
@@ -575,6 +578,14 @@ const channel=process.env.BROWSER_CHANNEL||'msedge',result={resources:[],vr:[],t
      const containerTextures=new Set(humanIds.flatMap(id=>humanPool.container(id)?.textures||[]));
      console.log('NPC AUTHORED HUMAN TEXTURE OWNERSHIP',JSON.stringify({maps:humanMaps.length,containerTextures:containerTextures.size,registered:humanMaps.filter(t=>sceneTextures.includes(t)).length,sceneOwned:humanMaps.filter(t=>t.getScene()===humanResources.scene).length,containerOwned:humanMaps.filter(t=>containerTextures.has(t)).length,missing:humanMaps.filter(t=>!sceneTextures.includes(t)).map(t=>({name:t.name,sceneOwned:t.getScene()===humanResources.scene,containerOwned:containerTextures.has(t)}))}));
      caseChecks.humanTexturedMaterials=humanMaps.length>0&&humanMaps.every(t=>t.getScene()===humanResources.scene&&sceneTextures.includes(t));
+    }
+    if(authored){
+     // Capture actual mounted registry identities before teardown, independently
+     // of the gate/provider's own cleanup verdict. An empty animation group list
+     // is allowed; the other authored resource classes must be represented.
+     const keys=['meshes','transformNodes','materials','textures','skeletons','animationGroups'];
+     resourceSnapshot=keys.map(key=>({key,items:Array.from(humanResources.scene[key])}));
+     caseChecks.humanIndependentRegistryOwnership=resourceSnapshot.every(({key,items})=>key==='animationGroups'||items.length>0)&&registriesClear(resourceSnapshot,engine.scenes.filter(s=>s!==humanResources.scene));
     }
     caseChecks.humanObserverPending=humanHandle.close()===false&&humanGate.cleanupSnapshot()===null&&humanCleanupContext===null&&humanResources.scene.isDisposed===false&&humanOwners.length>0&&humanOwners.every(({node})=>!node.isDisposed())&&humanHandle.tick(.1,1)===false&&humanGate.doors.secure(false)===false&&humanReleases===0&&externalContexts.length===0&&humanMount.open(humanScope)===null;
     await new Promise(resolve=>setTimeout(resolve,0));
