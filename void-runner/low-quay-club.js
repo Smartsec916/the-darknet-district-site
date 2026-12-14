@@ -328,7 +328,9 @@
   for(let i=0;i<d.length;i+=4){if(d[i+3]===0)continue;const k=(d[i]<<16)|(d[i+1]<<8)|d[i+2];let o=cache.get(k);if(!o){o=tintRGB([d[i]/255,d[i+1]/255,d[i+2]/255]).map(v=>Math.round(v*255));cache.set(k,o);}d[i]=o[0];d[i+1]=o[1];d[i+2]=o[2];}g.putImageData(img,0,0);}
  function stagePerformer({B,scene,parent,Y,owned},venue){
   let active=0, target=0, phase='dance',elapsed=0,lastTime=null;
-  const route=DANCER_ROUTE.map(key=>STAGE_WAYPOINTS[key]);
+  // The walkable pole waypoint clears the pole collision by 70 cm.
+  // The animation origin is the pole itself, including every return.
+  const route=DANCER_ROUTE.map(key=>key==='pole'?[STAGE.x,STAGE.z,STAGE.h]:STAGE_WAYPOINTS[key]);
   const cast=venue===east?[['lil-pinky','Lil Pinky'],['peony','Peony']]:[['ike','Ike'],['rook','Rook']];
   const performers=cast.map(([id,name],index)=>{
   const nodeName=(venue===east?'plugplay-':'hardwired-')+id;
@@ -348,7 +350,7 @@
     holder=new B.TransformNode(nodeName,scene);
     holder.metadata={npc:true,character:id,name,venue:venue.id};
     holder.parent=parent;
-    holder.position.set(STAGE.x,Y+STAGE.h+.02,STAGE.z);
+    holder.position.set(route[0][0],Y+route[0][2]+.02,route[0][1]);
     holder.scaling.x=venue.mirror?-1:1;
     holder.setEnabled(false);
     const actor=model.instantiateModelsToScene(part=>nodeName+'-'+part,false);
@@ -407,7 +409,7 @@
   const plaster=mat('club-plaster','#3a2238',{spec:.08}),floorM=mat('club-floor','#0e0b10',{spec:.7,pow:110}),velvet=mat('club-velvet','#5a1a4a',{spec:.3,pow:40}),plum=mat('club-plum','#2c1236',{spec:.3,pow:40});
   const chrome=mat('club-chrome','#9a8aa6',{spec:1,pow:160}),black=mat('club-black','#0a080c',{spec:.45,pow:70}),duct=mat('club-duct','#2a2230',{spec:.6,pow:60});
   const mag=glow('club-mag','#ff259f',1.84),pink=glow('club-pink','#ff43ae',1.48),vio=glow('club-vio','#9a4dff',1.1),amb=glow('club-amb','#ffae5c',1.2),candle=glow('club-candle','#ffa040',1.6);
-  const glassM=new B.StandardMaterial('lq-club-glass',scene);glassM.diffuseColor=C('#1a1020');glassM.alpha=.18;glassM.specularColor=new B.Color3(1,.8,.95);glassM.specularPower=180;glassM.emissiveColor=C('#140a1a');glassM.backFaceCulling=false;glassM.maxSimultaneousLights=8;owned.push(glassM);
+  const glassM=new B.StandardMaterial('lq-club-glass',scene);glassM.diffuseColor=C('#1a1020');glassM.alpha=.12;glassM.specularColor=new B.Color3(1,.8,.95);glassM.specularPower=180;glassM.emissiveColor=B.Color3.Black();glassM.backFaceCulling=false;glassM.maxSimultaneousLights=8;owned.push(glassM);
   const T=(key,w,h,draw,alpha=false)=>tex('club-'+key,w,h,draw,alpha);
   const washOf=(key,rgb,a)=>sprite('club-'+key,T(key,128,128,(g,w,h)=>{const gr=g.createRadialGradient(64,64,0,64,64,64);gr.addColorStop(0,'rgba('+rgb+','+a+')');gr.addColorStop(1,'rgba('+rgb+',0)');g.fillStyle=gr;g.fillRect(0,0,w,h);},true),true);
   const wMag=washOf('wash-mag','255,45,150',.45),wAmb=washOf('wash-amb','255,160,80',.42),wVio=washOf('wash-vio','175,60,235',.38);
@@ -453,14 +455,73 @@
    trim.material=material;trim.parent=parent;trim.isPickable=false;owned.push(trim);
   }
   // ---- ceiling: three exposed ducts with a pink rim, hangers, recessed pink panels ----
-  for(const x of [28.6,32.4,36.2]){S.cyl(duct,.32,z1-z0-1.4,x,Y+4.35,cz,14,P/2);S.box(pink,.04,.03,z1-z0-1.6,x+.3,Y+4.18,cz);for(let z=z0+2;z<z1-1;z+=3.5)S.box(steel,.05,.5,.05,x,Y+4.7,z);}
+  for(const x of [28.6,31.3,41.65]){S.cyl(duct,.23,z1-z0-1.4,x,Y+4.49,cz,14,P/2);S.box(pink,.04,.03,z1-z0-1.6,x+.19,Y+4.35,cz);for(let z=z0+2;z<z1-1;z+=3.5)S.box(steel,.05,.5,.05,x,Y+4.7,z);}
   for(const [x,z] of [[30.5,361],[30.5,368],[30.5,374],[30.5,381],[34.3,364],[34.3,378]])S.box(mag,1.4,.02,.6,x,Y+H-.21,z);
   S.box(vio,.05,.04,z1-z0-1.4,x0+WALL+.1,Y+H-.32,cz);S.box(vio,x1-x0-1.4,.04,.05,cx,Y+H-.32,z1-WALL-.1);
   // ---- the stage: an octagonal platform, three amber-edged steps, the chrome pole, glass all round and over the top ----
   const {x:sx,z:sz,apothem:a,h:sh,glass:gh,t}=STAGE,R=a/Math.cos(P/8),side=2*a*Math.tan(P/8);
   const oct=(m,r,hh,y)=>{const o=B.MeshBuilder.CreateCylinder('lq-club-oct',{diameter:2*r,height:hh,tessellation:8},scene);o.rotation.y=P/8;o.position.set(sx,y,sz);o.material=m;o.parent=parent;o.isPickable=false;owned.push(o);return o;};
-  oct(black,R,sh,Y+sh/2);oct(plum,R-.25,.02,Y+sh+.01);
-  for(let i=0;i<STAGE.steps;i++){const d=(i+1)*STAGE.stepDepth,hh=sh*(STAGE.steps-i)/STAGE.steps;S.box(black,STAGE.stepDepth,hh,STAGE.stepWidth,sx-a-d+STAGE.stepDepth/2,Y+hh/2,sz);S.box(amb,.03,.03,STAGE.stepWidth,sx-a-d+.015,Y+hh-.02,sz);}
+  oct(black,R,sh,Y+sh/2);const insert=oct(plum,R-.25,.02,Y+sh+.01);
+  // Stream the structural kit as the player reaches the approach. The
+  // octagon, glass, pole, stair edges and all route points are independent.
+  const sockets=K();
+  for(let i=0;i<8;i++){
+   const a=i*P/4;
+   sockets.cyl(tinted?vio:pink,.106,.013,sx+2.49*Math.cos(a),Y+3.769,sz+2.49*Math.sin(a),12);
+  }
+  const lens=sockets.done('lq-stage-sockets');
+  let requested=false,kitchenRequested=false;
+  function fitStage(walker){
+   if(!walker||localStaff)return;
+   if(!kitchenRequested&&V.inside(walker.x,walker.z,7)){
+    kitchenRequested=true;
+    fitKit('galley',[[36.1,380.8]],()=>{
+     for(const m of basicKitchen)m.setEnabled(false);
+    });
+   }
+   if(requested||!V.inside(walker.x,walker.z,28))return;
+   fitKit(tinted?'wire':'petal',[[sx,sz]],()=>{insert.setEnabled(false);for(const m of lens)m.isVisible=true;});
+   fitKit(tinted?'rivet':'velour',BOOTHS,()=>{
+    for(const m of booth)for(const i of m.instances)i.isVisible=false;
+   });
+   requested=true;
+  }
+  function fitKit(key,anchors,ready){
+   const assets=root.VoidAssets,id='quay:'+key;
+   if(!assets?.requestModel||!assets.onLoaded||!assets.container)return;
+   function install(){
+    if(parent.isDisposed()||scene.isDisposed)return;
+    const container=assets.container(id),source=container?.meshes.find(m=>m.getTotalVertices()>0);
+    if(!source)return;
+    if(!source.material?.metadata?.stageKit){
+     const m=new B.PBRMaterial(id+'-finish',scene);
+     m.metadata={stageKit:true};m.metallic=key==='galley'?.58:tinted?.43:.31;
+     m.roughness=key==='galley'?.47:tinted?.46:.39;
+     m.usePhysicalLightFalloff=false;m.maxSimultaneousLights=8;
+     m.emissiveColor=B.Color3.Black();container.materials.push(m);
+     source.material=m;source.useVertexColors=true;source.hasVertexAlpha=false;
+    }
+    const batch=[];
+    for(const [x,z] of anchors){
+     const node=assets.instance(id,parent);
+     if(!node){for(const n of batch)n.dispose();return;}
+     node.position.set(x,Y,z);batch.push(node);
+     for(const mesh of node.getChildMeshes())mesh.isPickable=false;
+    }
+    ready();
+   }
+   if(assets.container(id)){install();return;}
+   const stop=assets.onLoaded((k,ok)=>{if(k===id){stop();if(ok)install();}});
+   parent.onDisposeObservable.addOnce(stop);
+   assets.requestModel(id,{src:'assets/models/low-quay/'+key+'.glb'},scene);
+  }
+
+
+  for(let i=0;i<STAGE.steps;i++){const d=(i+1)*STAGE.stepDepth,hh=sh*(STAGE.steps-i)/STAGE.steps;const stair=sx-a-d+STAGE.stepDepth/2;
+   S.box(black,STAGE.stepDepth,hh,STAGE.stepWidth,stair,Y+hh/2,sz);
+   S.box(duct,STAGE.stepDepth-.03,.016,STAGE.stepWidth-.08,stair,Y+hh+.008,sz);
+   for(const sign of [-1,1])S.box(chrome,.25,.027,.038,stair,Y+hh+.015,sz+sign*1.63);
+   for(const u of [-.16,-.095,.12])S.box(black,.029,.012,3.14,stair+u,Y+hh+.021,sz);S.box(amb,.03,.03,STAGE.stepWidth,sx-a-d+.015,Y+hh-.02,sz);}
   if(!localStaff){const g0=sx+a,tw=(BACK.x-g0)/STAGE.steps,w=STAGE.rear.half*2;for(let i=0;i<STAGE.steps-1;i++){const hh=sh*(STAGE.steps-1-i)/STAGE.steps;S.box(black,tw,hh,w,g0+i*tw+tw/2,Y+hh/2,sz);S.box(amb,.03,.03,w,g0+(i+1)*tw-.015,Y+hh-.02,sz);}}   // the rear steps down to the back door (heightAt) (the local rehearsal draws its own ramp instead)
   S.cyl(chrome,.045,gh,sx,Y+sh+gh/2,sz,18);S.cyl(chrome,.16,.06,sx,Y+sh+.03,sz,20);
   const paneAt=(w,h,x,y,z,ry)=>{const pane=B.MeshBuilder.CreateBox('lq-club-pane',{width:w,height:h,depth:t},scene);pane.material=glassM;pane.position.set(x,y,z);pane.rotation.y=ry;pane.parent=parent;pane.isPickable=false;owned.push(pane);return pane;};
@@ -482,9 +543,28 @@
   const poolTex=glowTex('pole-glow',128,128,(g,w,h)=>{const gr=g.createRadialGradient(64,64,4,64,64,64);gr.addColorStop(0,'rgba(255,60,170,.85)');gr.addColorStop(.5,'rgba(255,45,150,.35)');gr.addColorStop(1,'rgba(255,45,150,0)');g.fillStyle=gr;g.fillRect(0,0,w,h);});
   poolTex.alphaMode=B.Engine.ALPHA_ADD;poolTex.disableDepthWrite=true;flat(poolTex,3.4,3.4,sx,Y+sh+.03,sz,0,P/2);
   // quilted panels on the back wall behind the stage, lit pink from below
-  const quilt=glowTex('quilt',256,256,(g,w,h)=>{const gr=g.createLinearGradient(0,h,0,0);gr.addColorStop(0,'#c0247a');gr.addColorStop(.45,'#4a0f36');gr.addColorStop(1,'#14060f');g.fillStyle=gr;g.fillRect(0,0,w,h);g.strokeStyle='rgba(10,0,8,.7)';g.lineWidth=3;
-   for(let i=-8;i<16;i++){g.beginPath();g.moveTo(i*32,0);g.lineTo(i*32+h,h);g.stroke();g.beginPath();g.moveTo(i*32,h);g.lineTo(i*32+h,0);g.stroke();}g.fillStyle='rgba(255,120,200,.35)';for(let y=16;y<h;y+=32)for(let x=16+((y/32)%2)*16;x<w;x+=32){g.beginPath();g.arc(x,y,2,0,7);g.fill();}});
-  quilt.emissiveTexture.uScale=1.4;quilt.emissiveTexture.vScale=1.6;
+  const quilt=mat('acoustic','#f3edef',{spec:.13,pow:27});
+  quilt.diffuseTexture=T('quilt',512,512,(g,w,h)=>{
+   g.fillStyle=tinted?'#363942':'#57374a';g.fillRect(0,0,w,h);
+   const nx=tinted?8:6,dy=h/nx;
+   for(let row=-1;row<=nx;row++)for(let col=-1;col<=nx;col++){
+    const x=col*dy,y=row*dy;
+    g.save();g.translate(x,y);
+    if(!tinted)g.rotate(Math.PI/4);
+    const grd=g.createLinearGradient(0,-dy*.49,0,dy*.49);
+    grd.addColorStop(0,tinted?'#818790':'#966779');
+    grd.addColorStop(.46,tinted?'#494f55':'#76445b');grd.addColorStop(1,'#1a151e');
+    g.fillStyle=grd;
+    const e=dy*(tinted?.47:.34);
+    g.fillRect(-e,-e,e*2,e*2);
+    g.fillStyle='#261d26';
+    if(tinted)for(let j=-2;j<=2;j++)g.fillRect(-e*.68,j*e*.3,1.36*e,3);
+    else{g.beginPath();g.arc(0,0,3,0,P*2);g.fill();}
+    g.restore();
+   }
+  });
+  quilt.diffuseTexture.wrapU=quilt.diffuseTexture.wrapV=B.Texture.WRAP_ADDRESSMODE;
+  quilt.diffuseTexture.uScale=1.5;quilt.diffuseTexture.vScale=1.25;
   // ---- the back wall behind the stage (quilted either side of the open back door), the side wall with the kitchen and backstage doors and the serving hatch ----
   const bd=BACK.door,E=x1-WALL,N=z1-WALL,bxw=BACK.x+BACK.t/2,lw=bd.z-bd.half-BACK.z0,rw=BACK.z1-bd.z-bd.half,mid=(a,b)=>(a+b)/2;
   S.box(plaster,BACK.t,H,lw,bxw,Y+H/2,BACK.z0+lw/2);S.box(plaster,BACK.t,H,rw,bxw,Y+H/2,BACK.z1-rw/2);S.box(plaster,BACK.t,H-bd.h,bd.half*2,bxw,Y+bd.h+(H-bd.h)/2,bd.z);
@@ -514,19 +594,42 @@
   S.box(vio,.12,.12,.3,E-.08,Y+2.7,BACK.z1-1.4);S.box(mag,.1,.1,.3,bx2,Y+3.12,BACK.z0+1.2);S.box(vio,.3,.1,.1,mid(rm.x0,E),Y+3.1,N-.1);
   flat(wVio,3,3,E-.05,Y+1.9,BACK.z1-1.6,P/2);flat(wVio,2.6,4,bx2,Y+.05,BACK.z1-2.4,0,P/2);flat(wAmb,2.6,3,bx2,Y+.05,mid(BP.mirror[2],BP.mirror[3]),0,P/2);flat(wMag,2.4,2.4,bx2,Y+.05,BACK.z0+1.4,0,P/2);flat(wVio,3.6,3.6,mid(rm.x0,E),Y+.05,mid(SIDE.z,N),0,P/2);
   // ---- the kitchen: stainless counters and shelves, a range with a hood and glowing burners, the prep island, fridges, a sink; amber and red light ----
-  const KC=KITCHEN,ss=mat('club-stainless','#8a8890',{spec:1,pow:140}),ssD=mat('club-stainless-dark','#4a4a52',{spec:.9,pow:120}),tileK=mat('club-kitchen-wall','#2a1a1a',{spec:.3});
+  const KC=KITCHEN,ss=mat('club-stainless','#8a8890',{spec:1,pow:140}),ssD=mat('club-stainless-dark','#4a4a52',{spec:.9,pow:120}),tileK=c.mat('galley-tile','#d3d5d5',{spec:.17,pow:47});
+  if(!tileK.diffuseTexture){
+   const t=c.tex('galley-tile',512,512,(g,w,h)=>{
+    g.fillStyle='#232221';g.fillRect(0,0,w,h);
+    for(let row=0;row<12;row++)for(let col=-1;col<6;col++){
+     const x=(col+.5*(row%2))*w/6,y=row*h/12;
+     g.fillStyle=['#555957','#676765','#585954','#605f5b'][(row*row+col*17+73)%4];
+     g.fillRect(x,y,83,40);g.fillStyle='#868783';g.fillRect(x,y,83,1);
+     for(let i=0;i<54;i++){
+      g.fillStyle=i%2?'#11171832':'#bab5a91e';
+      g.fillRect(x+(i*463+row*79)%82,y+(i*i*61+row*29)%39,1+i%3,1);
+     }
+    }
+   });
+   t.wrapU=t.wrapV=B.Texture.WRAP_ADDRESSMODE;t.uScale=3;t.vScale=2.75;
+   tileK.diffuseTexture=t;
+  }
+  S.box(tileK,.034,2.49,KC.range[3]-KC.range[2]+.2,KC.x1-.018,Y+1.76,mid(KC.range[2],KC.range[3]));
+  S.box(duct,KC.x1-KC.x0-.37,.08,.27,mid(KC.x0,KC.x1),Y+3.491,mid(KC.z0,N));
   S.box(tileK,.04,H,KC.z1-KC.z0,KC.x0+.02,Y+H/2,mid(KC.z0,N));S.box(tileK,KC.x1-KC.x0,H,.04,mid(KC.x0,KC.x1),Y+H/2,N-.02);S.box(mat('club-kitchen-floor','#1a1414',{spec:.5,pow:80}),KC.x1-KC.x0,.03,N-KC.z0,mid(KC.x0,KC.x1),Y+.035,mid(KC.z0,N));
   S.box(black,KC.x1-KC.x0,.1,N-KC.z0,mid(KC.x0,KC.x1),Y+3.6,mid(KC.z0,N));
-  const ctr=([a0,a1,b0,b1],h=.9)=>{S.box(ssD,a1-a0,h-.04,b1-b0,mid(a0,a1),Y+(h-.04)/2,mid(b0,b1));S.box(ss,a1-a0+.02,.04,b1-b0+.02,mid(a0,a1),Y+h-.02,mid(b0,b1));};
+  // Retain usable solid counters if the galley is offline. The work
+  // lights, robot arms, upper rails and shelves are shared by both fits.
+  const fallback=K();
+  const ctr=([a0,a1,b0,b1],h=.9)=>{fallback.box(ssD,a1-a0,h-.04,b1-b0,mid(a0,a1),Y+(h-.04)/2,mid(b0,b1));fallback.box(ss,a1-a0+.02,.04,b1-b0+.02,mid(a0,a1),Y+h-.02,mid(b0,b1));};
   ctr(KC.counter);ctr(KC.island);ctr(KC.pass);
-  {const [a0,a1,b0,b1]=KC.counter;S.box(black,.5,.04,.4,34.4,Y+.905,mid(b0,b1));S.cyl(chrome,.02,.35,34.4,Y+1.08,b1-.08,8);   // the sink
+  {const [a0,a1,b0,b1]=KC.counter;fallback.box(black,.5,.04,.4,34.4,Y+.905,mid(b0,b1));fallback.cyl(chrome,.02,.35,34.4,Y+1.08,b1-.08,8);   // the sink
    for(const y of [1.7,2.2,2.7]){S.box(ss,a1-a0-.4,.03,.32,mid(a0,a1),Y+y,b1-.16);}for(let k=0;k<9;k++){const x=a0+.5+k*.55;S.cyl(k%3?ssD:ss,.12+(k%2)*.04,.16+(k%3)*.05,x,Y+1.79+(k%3)*.02,b1-.17,12);S.cyl(ss,.09,.12,x+.2,Y+2.3,b1-.16,10);}}
-  {const [a0,a1,b0,b1]=KC.range;S.box(black,a1-a0,.88,b1-b0,mid(a0,a1),Y+.44,mid(b0,b1));S.box(ssD,a1-a0+.02,.04,b1-b0+.02,mid(a0,a1),Y+.9,mid(b0,b1));
-   const burner=glow('club-burner','#ff3a10',1.2);for(const z of [b0+.6,b0+1.3,b0+2]){S.cyl(burner,.13,.015,mid(a0,a1),Y+.925,z,16);S.cyl(ss,.16,.12,mid(a0,a1)-.02,Y+.99,z,14);}
-   S.box(ss,a1-a0+.3,.5,b1-b0+.2,mid(a0,a1)-.1,Y+2.45,mid(b0,b1));S.box(amb,.03,.02,b1-b0,a0-.24,Y+2.2,mid(b0,b1));S.box(ssD,.4,1.2,.4,mid(a0,a1),Y+3.05,mid(b0,b1));flat(wAmb,1.6,3,mid(a0,a1)-.3,Y+.95,mid(b0,b1),0,P/2);}
-  {const [a0,a1,b0,b1]=KC.fridge;for(const z of [mid(b0,b1)-.62,mid(b0,b1)+.62]){S.box(ss,a1-a0,2.05,1.2,mid(a0,a1),Y+1.025,z);S.box(chrome,.03,.6,.04,a1+.02,Y+1.2,z+.4);S.box(glow('club-fridge-led','#ff5a2a',1),.02,.04,.2,a1+.01,Y+1.85,z-.3);}}
+  {const [a0,a1,b0,b1]=KC.range;fallback.box(black,a1-a0,.88,b1-b0,mid(a0,a1),Y+.44,mid(b0,b1));fallback.box(ssD,a1-a0+.02,.04,b1-b0+.02,mid(a0,a1),Y+.9,mid(b0,b1));
+   const burner=glow('club-burner','#ff3a10',1.2);for(const z of [b0+.6,b0+1.3,b0+2]){S.cyl(burner,.13,.015,mid(a0,a1),Y+.925,z,16);fallback.cyl(ss,.16,.12,mid(a0,a1)-.02,Y+.99,z,14);}
+   fallback.box(ss,a1-a0+.3,.5,b1-b0+.2,mid(a0,a1)-.1,Y+2.45,mid(b0,b1));S.box(amb,.03,.02,b1-b0,a0-.24,Y+2.2,mid(b0,b1));fallback.box(ssD,.4,1.2,.4,mid(a0,a1),Y+3.05,mid(b0,b1));flat(wAmb,1.6,3,mid(a0,a1)-.3,Y+.95,mid(b0,b1),0,P/2);}
+  {const [a0,a1,b0,b1]=KC.fridge;for(const z of [mid(b0,b1)-.62,mid(b0,b1)+.62]){fallback.box(ss,a1-a0,2.05,1.2,mid(a0,a1),Y+1.025,z);fallback.box(chrome,.03,.6,.04,a1+.02,Y+1.2,z+.4);S.box(glow('club-fridge-led','#ff5a2a',1),.02,.04,.2,a1+.036,Y+1.85,z-.3);}}
+  const basicKitchen=fallback.done('club-static-galley');
+  for(const m of basicKitchen)m.isVisible=true;
   flat(wAmb,3,3,mid(KC.x0,KC.x1),Y+.05,mid(KC.z0,N),0,P/2);flat(washOf('wash-red','255,60,30',.4),3,3,KC.x1-.6,Y+.05,mid(KC.range[2],KC.range[3]),0,P/2);
-  S.box(glow('club-kitchen-strip','#ff7a3a',1),KC.x1-KC.x0-.4,.03,.06,mid(KC.x0,KC.x1),Y+3.52,mid(KC.z0,N));
+  S.box(c.glow('galley-work-lamp','#ffe8c4',1),KC.x1-KC.x0-.46,.025,.166,mid(KC.x0,KC.x1),Y+3.442,mid(KC.z0,N));
   // ---- the robot arms (Blender pieces, low-quay/robot-*.glb, stacked on joint nodes; code turns the joints) and the gantry over the back counter ----
   const robots=[],piece=(id,par)=>{try{return root.VoidAssets?.instance?.('lowquay:robot-'+id,par)||null;}catch{return null;}};
   const node=(name,par,x=0,y=0,z=0)=>{const n=new B.TransformNode('lq-robot-'+name,scene);n.parent=par;n.position.set(x,y,z);return n;};
@@ -559,18 +662,28 @@
    g.fillStyle='#8a6aa0';g.strokeStyle='#d07cff';g.lineWidth=6;g.beginPath();g.roundRect?g.roundRect(600,410,140,80,22):g.rect(600,410,140,80);g.fill();g.stroke();g.fillStyle='#c9b4d8';g.fillRect(740,425,46,14);g.fillRect(740,461,46,14);
    g.strokeStyle='#ff3fa6';g.lineWidth=10;g.beginPath();g.ellipse(880,450,90,150,0,0,7);g.stroke();g.fillStyle='#1a0816';g.beginPath();g.ellipse(880,450,70,130,0,0,7);g.fill();g.fillStyle='#ff4fb8';g.fillRect(845,410,18,40);g.fillRect(897,410,18,40);g.beginPath();g.arc(880,500,12,0,7);g.fill();});
   flat(sign,3.6,2.4,mid(SIDE.hatch[1],SIDE.backDoor[0])-.05,Y+3.35,SIDE.z-.03,0);   // on the side wall, between the hatch and the backstage door, facing the floor
-  }   // the west venue: no brand (the owner's sign is Plug & Play's own)
+  }else{
+   const stamp=glowTex('hardwired-panel',1024,480,(g,w,h)=>{
+    g.translate(w,0);g.scale(-1,1);
+    g.fillStyle='#101218';g.fillRect(0,0,w,h);g.strokeStyle='#e9487f';g.lineWidth=8;g.strokeRect(12,12,w-24,h-24);
+    g.textAlign='center';g.fillStyle='#ffabb6';g.font='900 148px Arial';g.fillText(V.sign,512,257,920);
+    g.font='bold 40px monospace';g.fillText('LOW QUAY   /   WEST',512,372);
+    for(let i=0;i<13;i++){g.fillStyle=i===6?'#ffe1c4':'#e43586';g.fillRect(145+57*i,65,35,39);}
+   });
+   flat(stamp,3.14,1.47,mid(SIDE.hatch[1],SIDE.backDoor[0])-.05,Y+3.34,SIDE.z-.03,0);
+  }
   // ---- booths: a curved plum banquette round a black table with a glowing candle ----
   const bk=K(),[a0,a1]=BOOTH_ARC,NB=8,step=(a1-a0)/NB;
   for(let i=0;i<NB;i++){const d=(a0+step*(i+.5))*P/180,ry=P/2-d,w=2*1.0*Math.sin(step*P/360)+.06;bk.box(velvet,w,.42,.6,Math.cos(d)*1.0,.21,Math.sin(d)*1.0,ry);const wb=2*1.33*Math.sin(step*P/360)+.06;bk.box(velvet,wb,.62,.22,Math.cos(d)*1.33,.72,Math.sin(d)*1.33,ry);bk.box(pink,wb,.02,.02,Math.cos(d)*1.46,.06,Math.sin(d)*1.46,ry);}
   bk.cyl(black,.48,.04,0,.72,0,24);bk.cyl(chrome,.49,.012,0,.705,0,24);bk.cyl(chrome,.05,.7,0,.35,0,8);bk.cyl(black,.28,.03,0,.015,0,16);
-  bk.cyl(mat('club-candle-glass','#5a3a2a',{spec:.9,pow:120,em:'#2a1408'}),.07,.11,.12,.8,.05,12);bk.cyl(candle,.035,.05,.12,.8,.05,8);bk.cyl(mat('club-drink','#3a1a2a',{spec:.9,pow:120,em:'#200810'}),.035,.1,-.18,.79,-.12,8);
+  bk.cyl(mat('club-candle-glass','#5a3a2a',{spec:.9,pow:120}),.07,.11,.12,.8,.05,12);bk.cyl(candle,.035,.05,.12,.8,.05,8);bk.cyl(mat('club-drink','#3a1a2a',{spec:.9,pow:120}),.035,.1,-.18,.79,-.12,8);
   const booth=bk.done('club-booth');BOOTHS.forEach(([x,z])=>place(booth,x,Y,z));
   if(!low)BOOTHS.forEach(([x,z])=>flat(wAmb,2.2,2.2,x,Y+.025,z,0,P/2));
   // ---- palms in chrome planters, lit from below ----
-  const frond=glowTex('frond',128,256,(g,w,h)=>{g.clearRect(0,0,w,h);g.strokeStyle='#4a6a2a';g.lineWidth=4;g.beginPath();g.moveTo(w/2,h);g.quadraticCurveTo(w/2+8,h/2,w/2,6);g.stroke();
-   for(let i=0;i<22;i++){const y=h-12-i*11,l=46*Math.sin((i+2)/24*Math.PI);g.strokeStyle=i%2?'#6a8a32':'#58782a';g.lineWidth=3;for(const s of [-1,1]){g.beginPath();g.moveTo(w/2,y);g.quadraticCurveTo(w/2+s*l*.6,y-4,w/2+s*l,y+10);g.stroke();}}});
-  frond.emissiveTexture.level=.55;frond.backFaceCulling=false;
+  const frond=mat('frond','#d3cca9',{spec:.17});
+  frond.diffuseTexture=c.tex(pre+'club-frond',128,256,(g,w,h)=>{g.clearRect(0,0,w,h);g.strokeStyle='#4a6a2a';g.lineWidth=4;g.beginPath();g.moveTo(w/2,h);g.quadraticCurveTo(w/2+8,h/2,w/2,6);g.stroke();
+   for(let i=0;i<22;i++){const y=h-12-i*11,l=46*Math.sin((i+2)/24*Math.PI);g.strokeStyle=i%2?'#6a8a32':'#58782a';g.lineWidth=3;for(const s of [-1,1]){g.beginPath();g.moveTo(w/2,y);g.quadraticCurveTo(w/2+s*l*.6,y-4,w/2+s*l,y+10);g.stroke();}}},true);
+  frond.transparencyMode=B.Material.MATERIAL_ALPHATEST;frond.backFaceCulling=false;
   const pk=K();pk.cyl(chrome,.3,.7,0,.35,0,20);pk.cyl(black,.27,.02,0,.7,0,16);pk.box(amb,.5,.02,.02,0,.04,-.31);for(let i=0;i<6;i++){const a=i/6*P*2;pk.plane(frond,.9,1.7,Math.sin(a)*.28,1.35,Math.cos(a)*.28,a,-.45);}
   const palm=pk.done('club-palm');PLANTERS.forEach(([x,z])=>{place(palm,x,Y,z);flat(wAmb,1.6,1.6,x,Y+.03,z,0,P/2);});
   // ---- the alcove lounge: an arched opening with pink trim, a lower violet ceiling, sofas, candle tables, a diamond-pattern lit panel, pink light bars ----
@@ -583,10 +696,23 @@
   for(const s of SOFAS){const w=s.x1-s.x0,d=s.z1-s.z0,bx=(s.x0+s.x1)/2,bz=(s.z0+s.z1)/2,along=w>d;S.box(velvet,w,.44,d,bx,Y+.22,bz);
    if(along){S.box(velvet,w,.6,.24,bx,Y+.74,s.z0+.12);for(let x=s.x0+.6;x<s.x1-.3;x+=1.1)S.box(plum,.7,.4,.18,x,Y+.66,s.z0+.32,0,-.25);}else{S.box(velvet,.24,.6,d,s.x1-.12,Y+.74,bz);for(let z=s.z0+.5;z<s.z1-.3;z+=1.1)S.box(plum,.18,.4,.7,s.x1-.32,Y+.66,z,0,0,.25);}}
   const lt=K();lt.cyl(black,.4,.04,0,.6,0,20);lt.cyl(chrome,.05,.58,0,.3,0,8);lt.cyl(candle,.035,.06,0,.66,0,8);lt.cyl(mat('club-candle-glass','#5a3a2a',{}),.07,.11,0,.66,0,12);const loungeTable=lt.done('club-lounge-table');LOUNGE_TABLES.forEach(([x,z])=>place(loungeTable,x,Y,z));
-  const diamond=glowTex('diamond',256,256,(g,w,h)=>{g.fillStyle='#16060f';g.fillRect(0,0,w,h);for(let y=0;y<4;y++)for(let x=0;x<4;x++){const px=x*64+32,py=y*64+32,gr=g.createLinearGradient(px-32,py-32,px+32,py+32);gr.addColorStop(0,'#ff4fb0');gr.addColorStop(.5,'#5a1040');gr.addColorStop(1,'#c02a80');g.fillStyle=gr;g.beginPath();g.moveTo(px,py-29);g.lineTo(px+29,py);g.lineTo(px,py+29);g.lineTo(px-29,py);g.closePath();g.fill();}});
+  const diamond=mat('diamond','#daafb5',{spec:.21});
+  diamond.diffuseTexture=T('diamond',256,256,(g,w,h)=>{g.fillStyle='#16060f';g.fillRect(0,0,w,h);for(let y=0;y<4;y++)for(let x=0;x<4;x++){const px=x*64+32,py=y*64+32,gr=g.createLinearGradient(px-32,py-32,px+32,py+32);gr.addColorStop(0,'#ff4fb0');gr.addColorStop(.5,'#5a1040');gr.addColorStop(1,'#c02a80');g.fillStyle=gr;g.beginPath();g.moveTo(px,py-29);g.lineTo(px+29,py);g.lineTo(px,py+29);g.lineTo(px-29,py);g.closePath();g.fill();}});
+  diamond.diffuseTexture.wrapU=diamond.diffuseTexture.wrapV=B.Texture.WRAP_ADDRESSMODE;
   flat(diamond,3.4,2.2,x1-WALL-.02,Y+2.2,361.7,P/2);
   for(const x of [36.4,39.6])S.box(pink,.1,1.8,.04,x,Y+2.2,AL.z0+.02);for(const z of [359.9,363.4])S.box(pink,.04,1.8,.1,AL.x1-.02,Y+2.2,z);
   flat(wVio,7.6,5,(AL.x0+AL.x1)/2,Y+.03,(AL.z0+AL.z1)/2,0,P/2);flat(wMag,5,3,(AL.x0+AL.x1)/2,Y+1.8,AL.z0+.05,P);
+  // Service fixtures over the seating and the dressing corridor.
+  for(const z of [365.7,370.5,375.3]){
+   S.box(duct,1.47,.12,.39,42.13,Y+3.11,z);
+   S.box(amb,1.12,.032,.18,42.13,Y+3.04,z);
+  }
+  for(const [x,z] of BOOTHS){
+   S.cyl(duct,.025,1.04,x,Y+3.897,z,8);
+   S.cyl(black,.292,.302,x,Y+3.29,z,16,0,0,.13);
+   S.cyl(amb,.254,.022,x,Y+3.13,z,16);
+   S.cyl(candle,.036,.062,x+.12,Y+.899,z+.05,8);
+  }
   // ---- floor washes round the stage and on the back wall; the doorway's glow on the alley ----
   flat(wMag,9,10,sx,Y+.03,sz,0,P/2);flat(wMag,6,4,BACK.x-.05,Y+.7,sz,P/2);flat(wMag,5,5,31,Y+.03,371,0,P/2);flat(wMag,4,3,x0-1.6,Y+.03,DOOR.z,0,P/2);
   const downlight=glow('entry-downlight','#fffdf7',.92);
@@ -606,7 +732,7 @@
    n.position.set(x,Y,z);n.rotation.y=yaw;try{root.VoidCrowd?.dress?.(n,look,'lq-club-'+i);}catch{}let ctrl=null;try{ctrl=root.VoidCrowd?.animate?.(n,look,clip);}catch{}seated[i]={node:n,ctrl};});}
   S.done('club-static').forEach(m=>{m.isVisible=true;});   // the club's own static parts, merged per material and drawn (kits are hidden instancing sources)
   const st={venue:V.key,seated,robots,gantry:()=>gantry,parent,Y,rehearsal:localStaff?.state};(api.states||(api.states={}))[V.key]=st;if(V.key==='east')api.state=st;   // for the browser checks (tests/*-browser, screenshots; parent and Y let a check stand a test figure on the route)
-  return {tick(time,walker){tickPerformer?.(time,walker);if(seated.filter(Boolean).length<DINERS.length&&(tries++%30)===0)seatAll();robotTick(time);localStaff?.tick(time);}};
+  return {tick(time,walker){fitStage(walker);tickPerformer?.(time,walker);if(seated.filter(Boolean).length<DINERS.length&&(tries++%30)===0)seatAll();robotTick(time);localStaff?.tick(time);}};
  };
  // Low Quay registers Nia’s interaction after the walking interaction registry is ready.
  root.VoidLowQuayClub=api;

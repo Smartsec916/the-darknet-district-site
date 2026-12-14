@@ -392,8 +392,120 @@
   const blades=[];BLOCKS.forEach(([x0,x1,z0,z1,h],i)=>{if(h<30||warehouseOf([x0,x1,z0,z1]))return;const nz=i%2?1:-1,z=nz>0?z1+.05:z0-.05,cx=(x0+x1)/2;const p=B.MeshBuilder.CreatePlane('lq-blade',{width:1.4,height:4.6,frontUVs:new B.Vector4((i%4)/4,0,(i%4)/4+.25,1),backUVs:new B.Vector4((i%4)/4,0,(i%4)/4+.25,1),sideOrientation:B.Mesh.DOUBLESIDE},scene);p.position.set(cx,Y+Math.min(h-4,10+R()*6),z);p.rotation.y=nz>0?Math.PI:0;p.material=nm;blades.push(p);});
   if(blades.length){const m=B.Mesh.MergeMeshes(blades,true,true,undefined,false,false);m.material=nm;m.parent=parent;m.isPickable=false;}
   sg('sign-city',16,5,(g,w,h)=>{g.fillStyle='#0b0d1e';g.fillRect(0,0,w,h);g.strokeStyle='#ff3fa6';g.lineWidth=10;g.strokeRect(6,6,w-12,h-12);g.fillStyle='#ff7ac8';g.font='bold 150px sans-serif';g.textAlign='center';g.fillText('LOW QUAY',w*.5,h*.5,w-44);g.strokeStyle='#25c9c2';g.lineWidth=14;for(let k=0;k<2;k++){g.beginPath();for(let q=0;q<=80;q++){const x=w*.3+q*(w*.4/80),y=h*.72+k*28+Math.sin(q*.35)*9;q?g.lineTo(x,y):g.moveTo(x,y);}g.stroke();}},AXIS,Y+14,477.95,0,1.1);   // on the building across the north canal, over the food court's north walkway, facing the court and the main walk
+  // A rain hood, side channels and a shielded downlight framing the existing
+  // slider, number and reader. Keep the centre and both access points clear.
+  const hood=K(),porcelain=glow('entry-lens','#ffdbb1',.85);
+  hood.box(dark,2.57,.13,.78,0,2.87,-.33);
+  hood.box(steel,2.61,.125,.08,0,2.845,-.70);
+  hood.box(porcelain,1.43,.037,.15,0,2.793,-.515);
+  hood.box(steel,2.41,.038,.27,0,.022,-.12);
+  for(const sign of [-1,1]){
+   const x=1.176*sign;
+   hood.box(dark,.16,2.76,.235,x,1.408,-.093);
+   hood.box(steel,.064,2.39,.047,x,1.58,-.22);
+   hood.box(steel,.18,.354,.28,x,.207,-.121);
+   hood.box(steel,.113,.096,.64,x,2.58,-.365,0,-.61);
+   for(const y of [.6,1.91,2.27])hood.box(dark,.137,.066,.086,x,y,-.227);
+  }
+  const hoods=hood.done('lq-entry');
+  for(const d of APARTMENT_DOORS)place(hoods,d.x,Y,d.z,d.ry);
+  const pumps=c.pumps||[];
+  // A painted service hatch at each dead end. Bake wear into the same
+  // four opaque door skins as the brush work, so no alpha planes or light maps.
+  const hatches=tex('pump-skins',1024,1024,g=>{
+   let seed=91;
+   const rand=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
+   for(let i=0;i<4;i++){
+    g.save();g.translate(i%2*512,(i>>1)*512);g.beginPath();g.rect(0,0,512,512);g.clip();
+    const paint=['#354d57','#694543','#4a5147','#4c4255'][i];
+    const ink=['#ffc28c','#a1e7de','#edd99e','#ffa8a5'][i],tar='#171e25';
+    g.fillStyle=paint;g.fillRect(0,0,512,512);
+    g.fillStyle='#191c22';g.fillRect(0,0,512,61);
+    g.fillStyle='#ffda95';g.font='bold 25px monospace';
+    g.fillText('LQ  /  PUMP   '+['NE','NW','SE','SW'][i]+'    •    0'+(i+1),29,40);
+    g.fillStyle='#d6d5c1';g.font='bold 19px monospace';
+    g.fillText(['NO FREIGHT LEFT HERE','KEEP FILTERS CLEAR','HIGH WATER LINE','CREW ACCESS ONLY'][i],29,483);
+    g.save();g.translate(254,249);g.rotate([-.18,.07,-.09,.16][i]);
+    g.lineJoin=g.lineCap='round';
+    function stroke(d,col=ink,w=12,fill){
+     const p=new Path2D(d);g.lineWidth=w;g.strokeStyle=col;
+     if(fill){g.fillStyle=fill;g.fill(p);}
+     for(let j=0;j<7;j++){
+      g.save();g.globalAlpha=.095;g.translate(rand()*18-9,rand()*18-9);g.stroke(p);g.restore();
+     }
+     g.globalAlpha=.85;g.stroke(p);g.globalAlpha=1;
+    }
+    if(i===0){
+     // A lantern fish swallows a price tag.
+     stroke('M-142 24 Q-30 -132 112 -54 L198 -117 171 -1 192 93 99 42 Q40 103 -112 76 L-41 27Z',tar,22,ink);
+     stroke('M-73 -26 Q-97 -165 -155 -129 L-170 -97 M-168 -92l-7 12',ink,13);
+     stroke('M-49 -21l28 21m-31 3l33 -28 M30 -41 Q-11 2 34 40 M63 -21l22 13 -26 23',tar,11);
+     stroke('M-206 26l40 -11 27 27 -19 40 -48 -18Z M-187 36l-4 27m15 -23l-5 23',ink,6);
+    }else if(i===1){
+     // Cut cable, flooded camera.
+     stroke('M-158 -134L94 -75 39 21 -183 -31Z M80 -39l64 4 -25 83 -65 -20 M-84 1 Q-86 82 -186 41',tar,21,ink);
+     stroke('M-51 -132L-90 -61 -36 -63 -91 42 M55 -112L12 4',paint,19);
+     stroke('M-188 90Q-154 53 -96 86T2 80T127 92T200 72 M-113 123Q-70 102 -15 129T102 126',ink,12);
+     stroke('M165 -129l-330 284','#ef805c',17);
+    }else if(i===2){
+     // Disappearing container boat, no corporate flag.
+     stroke('M-190 -27L182 -66 92 37 -110 81Z M-107 -36l-15 -62 68 -5 12 54 M-29 -56l-4 -66 126 -18 16 70',tar,20,ink);
+     stroke('M-73 -23l21 45m12 -47l23 42m12 -53l20 43M31 -34L51 0M66 -37l17 28',tar,8);
+     stroke('M-189 125C-147 28 -92 155 -15 81S124 110 188 41 M12 136L124 92',ink,15);
+    }else{
+     // Tethered eye with a crossed-out pupil.
+     stroke('M-194 29 Q-21 -185 196 -21 Q65 135 -194 29Z',tar,21,ink);
+     stroke('M-58 17C-64 -95 68 -112 73 -8S-58 96 -58 17Z',tar,12,paint);
+     stroke('M-22 -31l57 61m-51 7l48 -78 M-121 53l-25 61m61 -46l-12 35M116 43l34 35',tar,11);
+     stroke('M-139 -52l-28 -45M-84 -86l-15 -51M73 -96l24 -43M141 -75l34 -51',ink,10);
+    }
+    stroke('M137 122l18 28 11 -37 12 30 29 -36 M147 158l56 -15',ink,6);
+    // Thin rivulets start on the lowest paint strokes.
+    for(const [x,y,h,col] of [
+     [[-112,76,37,tar],[97,48,26,tar],[-186,72,44,ink]],
+     [[-136,129,33,'#ef805c'],[48,126,19,ink],[82,89,44,ink]],
+     [[-98,78,25,tar],[62,116,42,ink],[140,74,19,ink]],
+     [[-145,118,39,tar],[66,69,51,tar],[-87,85,28,tar]]
+    ][i]){
+     g.globalAlpha=.59;g.strokeStyle=col;g.fillStyle=col;g.lineWidth=2.7;
+     g.beginPath();g.moveTo(x,y-6);g.quadraticCurveTo(x+2,y+8,x+1,y+h);g.stroke();
+     g.beginPath();g.ellipse(x+1,y+h,2.3,4.6,0,0,2*Math.PI);g.fill();
+    }
+    for(let j=0;j<390;j++){
+     const x=390*rand()-195,y=300*rand()-150;
+     g.fillStyle=rand()<.5?ink:tar;g.globalAlpha=.12+rand()*.35;
+     g.fillRect(x,y,1+rand()*2,1+rand()*3);
+    }
+    g.restore();
+    for(let k=0;k<6100;k++){
+     g.globalAlpha=.12+rand()*.46;g.fillStyle=k%4?paint:k%3?'#13121a':'#baa590';
+     g.fillRect(rand()*512,rand()*512,rand()*3,rand()**8*12+1);
+    }
+    g.globalAlpha=1;
+    for(const y of [66,435]){
+     g.fillStyle='#1b1a1d';g.fillRect(0,y,512,5);
+     g.fillStyle='#80807b';g.fillRect(0,y+5,512,2);
+     for(const x of [24,128,384,485]){
+      g.fillStyle='#121415';g.fillRect(x,y-4,8,13);g.fillStyle='#898481';g.fillRect(x+1,y-2,5,4);
+      g.fillStyle='rgba(49,26,17,.44)';g.fillRect(x+rand()*4,y+8,3,rand()*64);
+     }
+    }
+    g.restore();
+   }
+  });
+  const pumpSkin=mat('pump-skin','#ffffff',{spec:.035,pow:23});
+  pumpSkin.diffuseTexture=hatches;
+  const panels=K();
+  pumps.forEach(({x,z,n},i)=>{
+   const dir=n[1],a=dir>0?0:Math.PI,u=(i%2)/2,v=(1-(i>>1))/2;
+   panels.box(dark,2.93,2.92,.108,x,Y+1.47,z-dir*.048,a);
+   panels.plane(pumpSkin,2.863,2.82,x,Y+1.47,z-dir*.107,a,0,new B.Vector4(u+.003,v+.003,u+.497,v+.497));
+   panels.box(porcelain,2.06,.043,.184,x,Y+2.889,z-dir*.628,a);
+   panels.box(steel,2.055,.073,.256,x,Y+2.95,z-dir*.623,a);
+  });
+  panels.done('lq-tide').forEach(m=>{m.isVisible=true;});
   // the city's lamps: quay lamp posts in the cross alleys and the side passages' mouths (none on the main walk) and on the terrace
-  const lampAt=[];for(const z of [ROWS[0].z1+2,ROWS[1].z1+2])for(const d of [12,30])lampAt.push([AXIS+d,z],[mirrorX(AXIS+d),z]);
+  const lampAt=[];for(const z of [ROWS[0].z1+2,ROWS[1].z1+2])for(const d of [16.5,30])lampAt.push([AXIS+d,z],[mirrorX(AXIS+d),z]);
   lampAt.push([AXIS-22,s1+2],[AXIS+22,s1+2],[AXIS-50,s1+2],[AXIS+50,s1+2],[ox0-3,s1+2],[ox1+3,s1+2]);
   for(const [x,z] of lampAt)place(lampPost,x,Y,z,x<AXIS?0:Math.PI);
   // ---------------- the nightclubs: one design, two venues (low-quay-club.js VENUES). Each is drawn in its own frame node: Plug & Play moved east of the walk, the

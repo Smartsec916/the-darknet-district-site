@@ -742,7 +742,8 @@
    assets.ownInstance(instance,parent);
    // Keep the speech shader ready
    // while speech changes between rest, a single vowel and a blended syllable.
-   if(tacoHost&&!file)for(const mesh of parent.getChildMeshes()){
+   const quayPair=tacoHost||(run.graph.id==='street-meat'&&['sterling','dash'].includes(actor.id));
+   if(quayPair&&!file)for(const mesh of parent.getChildMeshes()){
     const manager=mesh.morphTargetManager;
     if(!manager?.getTargetByName('visemeaa'))continue;
     if(manager.isUsingTextureForTargets)manager.numMaxInfluencers=2;
@@ -797,9 +798,9 @@
    const seatedGuest=actor.id==='cherry-byte'&&actor.idle==='floor-knees';
    figure.selectedClips=new Set();
    if(!seatedGuest){
-    const focus=tacoHost?()=>{
+    const focus=quayPair?()=>{
      const motion=figure.motion||'';
-     if(!run.tacoConversation||motion===figure.walkClip||/(?:^|[-/])walk(?:ing|-f)?$/.test(motion)||motion.startsWith('bed-'))return null;
+     if(!(tacoHost?run.tacoConversation:figure.courtGreeting)||motion===figure.walkClip||/(?:^|[-/])walk(?:ing|-f)?$/.test(motion)||motion.startsWith('bed-'))return null;
      return run.castView||/floor-knees|sit/.test(motion)?'seated':'standing';
     }:null;
     root.VoidNPCLook?.trackEncounter?.(parent,()=>Array.from(figure.selectedClips).some(clip=>clip.isPlaying),{focus,glancing:()=>figure.glancing});
@@ -1512,7 +1513,12 @@
     }else if(run.fromHome){
      await castMeetsPlayer(run);
     }else{
-    const aim={x:walker.x,z:walker.z},angle=walker.yaw||0;
+    const aim={x:walker.x,z:walker.z};
+    // If the ordering player faces the counter, a target behind the grill
+    // snaps back onto the player's shoulders. Approach from the clear aisle.
+    const buns=run.graph.id==='street-meat'&&walkingLocation.id==='planet-low-quay'&&
+     root.VoidLowQuayCourt?.STANDS?.find(s=>s.side==='west');
+    const angle=(buns&&root.VoidLowQuayCourt.greetingYaw)?root.VoidLowQuayCourt.greetingYaw(buns,walker):walker.yaw||0;
     const targets=[...run.cast.keys()].map((_,i)=>{
      const offset=(i-(run.cast.size-1)/2)*1.15;
      return root.VoidNPCEscort.freeSpot({x:aim.x+Math.sin(angle)*1.8+Math.cos(angle)*offset,
@@ -1524,11 +1530,19 @@
      if(dist(a,targets[1])+dist(b,targets[0])<dist(a,targets[0])+dist(b,targets[1]))targets.reverse();
     }
     await walkCast(run,targets);
+    if(buns)for(const figure of run.cast.values()){
+     const p=figure.parent.position;
+     figure.parent.rotation.y=Math.atan2(walker.x-p.x,walker.z-p.z);
+     figure.courtGreeting=true;
+    }
     }
    }else if(node.waitForPlayer!==false)await until(()=>typeof walker!=='undefined'&&walker&&Math.hypot(actor.parent.position.x-walker.x,actor.parent.position.z-walker.z)<=2.75,run.signal);
    if(run.graph.id==='no-strings'&&node.id==='invite')await meetPlayer(run,actor);
    if(node.host)run.host=node.host;
-   if(node.visit)await visitCastHome(run,node.visit);
+   if(node.visit){
+    if(run.graph.id==='street-meat')for(const figure of run.cast.values())figure.courtGreeting=false;
+    await visitCastHome(run,node.visit);
+   }
    if(node.gathering&&await castGathering(run,node.gathering)===false)return;
    const rows=root.VoidChanceEncounter.castExchange(run.graph,node);
    await lines(run,node.id,node.id,run.signal,announce,rows);

@@ -32,10 +32,24 @@ test('the exterior plan keeps the builder\'s design, and is lighter when seen fr
  assert(!inside.some(p=>p.zone==='H01'&&(p.key==='roof_plate'||p.key==='hangar_truss')),'the walkable hangar keeps its own interior: only its mouth is dressed');
  assert.deepEqual(JSON.stringify(Kit.exteriorPlan(design)),JSON.stringify(full),'the plan is seeded: the same hull every time');
 });
-test('the renderer falls back to the earlier dressing when the kit is missing, and the full range is asked for only aboard a station',()=>{
+test('the renderer falls back to the earlier dressing when the kit is missing, and the full range takes priority over local colour grading',()=>{
  const r=fs.readFileSync(path.join(__dirname,'..','void-runner','babylon-renderer.js'),'utf8'),vr=fs.readFileSync(path.join(__dirname,'..','void-runner','vr-core.js'),'utf8');
  assert(r.includes("if(!kitNode)globalThis.VoidMeridianInteriorKit?.dress(scene,roomRoot,'ikit:')"));assert(r.includes("globalThis.VoidMeridianKitbash?.dress(scene,built,'kit:')"));
- assert(vr.includes('const want=session||globalThis.VoidStationKit?.aboard||globalThis.VoidVantor?.active?1:.3;'));assert.equal(Kit.aboard,false);
+ assert.equal(Kit.aboard,false);
+ const look={name:'void-look',sharpen:{}},metadata={};
+ const scene={metadata,postProcessRenderPipelineManager:{supportedPipelines:[look]}};
+ let tick;
+ const context={VoidBabylon:{scene},VoidStationKit:{aboard:false},session:null,setInterval(fn){tick=fn;}};
+ const timer=vr.split('\n').find(line=>line.includes("x.name==='void-look'")&&line.includes('setInterval('));
+ require('node:vm').runInNewContext(timer,context);
+ const check=value=>{tick();assert.equal(look.sharpen.colorAmount,value);};
+ check(.3);
+ metadata.courtColorAmount=.72;check(.72);
+ context.VoidStationKit.aboard=true;check(1);
+ context.VoidStationKit.aboard=false;context.VoidVantor={active:true};check(1);
+ context.VoidVantor.active=false;context.session={};check(1);
+ context.session=null;check(.72);
+ delete metadata.courtColorAmount;check(.3);
 });
 
 // Owner, 9 Dec 2026: "All other space stations should be dark like Meridian". Every walk-in station's landing bay gets the charcoal plates and the

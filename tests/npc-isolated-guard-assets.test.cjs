@@ -193,3 +193,31 @@ test('unconfirmed private texture registration prevents model mount and drain',a
   assert.equal(p.dispose(),false);wait.resolve(c);assert.equal(await pending,false);
   assert.equal(p.dispose(),true);assert.equal(c.disposed,1);
  });
+
+ // Strict audit must fail before clone creation or scene registration, not
+ // only at disposal. Legacy pools continue to use their existing checks.
+ for(const [label,mutate] of [
+  ['substituted original list',(c,t,s)=>{c.textures=[observedTexture(s)];}],
+  ['removed original observer',(c,t)=>{t.onDisposeObservable.observers.length=0;}],
+  ['already disposed original',(c,t)=>{t.dispose();}],
+  ['appended unexpected texture',(c,t,s)=>{c.textures.push(observedTexture(s));}],
+ ]){
+  test('strict private texture audit rejects '+label+' before mount',async()=>{
+   const s=scene(),c=model(s),t=observedTexture(s),parent={getScene:()=>s,isDisposed:()=>false};
+   c.textures=[t];let clones=0;c.instantiateModelsToScene=()=>{clones++;throw Error('unexpected clone');};
+   const p=A.createSceneModelProvider(s,{load:async()=>c,verifyTextureDisposal:true});
+   assert.equal(await p.requestModel('guard',def),true);
+   mutate(c,t,s);
+   assert.equal(p.instance('guard',parent),null);assert.equal(clones,0);
+   assert.deepEqual(s.textures,[]);assert.equal(p.failed.has('guard'),true);
+   assert.equal(p.dispose(),false);assert.equal(c.disposed,0);
+  });
+ }
+ test('strict private texture audit permits unchanged originals to reach clone creation',async()=>{
+  const s=scene(),c=model(s),t=observedTexture(s),parent={getScene:()=>s,isDisposed:()=>false};
+  c.textures=[t];let clones=0;c.instantiateModelsToScene=()=>{clones++;throw Error('controlled clone marker');};
+  const p=A.createSceneModelProvider(s,{load:async()=>c,verifyTextureDisposal:true});
+  assert.equal(await p.requestModel('guard',def),true);
+  assert.equal(p.instance('guard',parent),null);assert.equal(clones,1);
+  assert.deepEqual(s.textures,[t]);assert.equal(p.failed.has('guard'),false);
+ });

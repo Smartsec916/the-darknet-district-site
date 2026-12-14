@@ -378,7 +378,7 @@
       if(item.textureRegistrationFailed)return null;
       creating=true;
       try{
-        try{registerPrivateTextures(item);}catch(error){
+        try{if(verifyTextureDisposal)requireTextureAudit(item);registerPrivateTextures(item);}catch(error){
           item.textureRegistrationFailed=true;failure(id,error);return null;
         }
         const node=instantiateOwned(item,id,parent);

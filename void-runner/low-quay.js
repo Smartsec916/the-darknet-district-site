@@ -509,7 +509,7 @@
   const ZL={pad:[[[33,19,-398],'#ffa640',1.5,75],[[-36,19,-440],'#ffa640',1.3,70],[[-10.5,3.4,stz],'#ff8a30',1,26],[[-1,4.1,stz],'#3a9cff',.7,24],[[-4,9,-423],'#ff9a3c',1,60],[[9,4,-300],'#ff9a3c',.8,45]],
    hall:[[[-9,4.4,262],'#ff9a3c',1,24],[[-9,4.4,288],'#ff9a3c',1,24],[[10,4.4,262],'#3a9cff',.7,22],[[10,4.4,290],'#3a9cff',.7,22],[[-8,6,310],'#ff7a22',1,20],[[9,5,200],'#ff7a22',.5,30]],
    // the food court and the main walk's north end (low-quay-court.js)
-   court:[[[-29,CITY_Y+3.4,440],SIDE_LIGHT.west.wash,2.2,18],[[15,CITY_Y+3.4,440],SIDE_LIGHT.east.wash,2.2,18],(court()?[[AXIS,CITY_Y+court().U+2,court().BAR.z],'#9a43ff',1.5,9]:[[-7,CITY_Y+3.4,453],'#ffae5c',1.4,16]),[[-15,CITY_Y+6.5,430],'#9a4dff',1.1,20],[[3,CITY_Y+6.5,444],'#ff7a3a',1.1,20],[[-7,CITY_Y+3,404],'#b0156e',.9,14]],
+   court:[[[-28.6,CITY_Y+2.39,440],'#89ceff',3.1,12],[[14.6,CITY_Y+2.39,440],'#ff92bf',3.1,12],(court()?[[AXIS,CITY_Y+court().U+2,court().BAR.z],'#9a43ff',1.5,9]:[[-7,CITY_Y+3.4,453],'#ffae5c',1.4,16]),[[-15,CITY_Y+6.5,430],'#9a4dff',1.1,20],[[3,CITY_Y+6.5,444],'#ff7a3a',1.1,20],[[-7,CITY_Y+3,404],'#b0156e',.9,14]],
    // the city: the stairs' top, the main walk, a side passage each side (blue west, pink east, after the light strips) and the canal on both sides
    city:[[[-7,CITY_Y+3,322],'#ff8a30',1,24],[[AXIS,CITY_Y+5,372],'#c5c5c5',.45,25],[[WALK.x0+.7,CITY_Y+3.2,375],SIDE_LIGHT.west.wash,1.35,20],[[WALK.x1-.7,CITY_Y+3.2,375],SIDE_LIGHT.east.wash,1.35,20],[[-59,CITY_Y+3,400],'#25c9c2',.8,32],[[45,CITY_Y+3,400],'#25c9c2',.8,32]]};
   ZL.receiving=[
@@ -523,15 +523,97 @@
    [[-76,CITY_Y+3.2,356.5],'#ffae6b',1.45,13]
   ];
   // the nightclubs (low-quay-club.js VENUES): PLUG & PLAY's rose mood (after the VR bedroom), and its mirror image in blue; stage, dining, alcove, kitchen, backstage
-  for(const v of club()?.VENUES||[])ZL['club-'+v.key]=v.lights().map((l,i)=>[[l.x,CITY_Y+l.y,l.z],l.hex,l.i*(v.key==='west'||i===0||i===3?1.24:1),l.range]);
+  for(const v of club()?.VENUES||[]){
+   const west=v.key==='west';
+   ZL['club-'+v.key]=v.lights().map((l,i)=>{
+    // Use a front three-quarter key and keep enough warm task light in
+    // the two work rooms. The exit and the central spot remain coloured.
+    const x=l.x+(i===0?(west?1.6:-1.6):0);
+    const tint=i===0?(west?'#85baff':'#ff8faa'):i===5?'#ffd0ad':i===4?'#ffdfbd':l.hex;
+    return [[x,CITY_Y+l.y,l.z],tint,l.i*(i===5?2.85:i===4?1.66:west||i===0||i===3?1.24:1),l.range];
+   });
+   // The two canopy lamps share a pool. Show the stage through the
+   // entrance before switching to the six interior positions.
+   const sign=west?-1:1,door=v.DOOR,room=ZL['club-'+v.key];
+   // Keep the stage and front service light on Low. The rear task
+   // fixture gets the third slot when the player enters the kitchen.
+   if(low)ZL['club-'+v.key+'-prep']=[room[0],room[4],room[2]];
+   ZL['canopy-'+v.key]=[
+    [[door.x-1.62*sign,CITY_Y+3.12,door.z],'#ffe1cb',2.1,8],
+    room[0],ZL.city[west?2:3],room[1],room[2],ZL.city[1]
+   ];
+  }
   for(let k=0;k<(low?3:6);k++){const l=new B.PointLight('lq-light',B.Vector3.Zero(),scene);l.parent=parent;lights.push(l);}
   const quayBlend=()=>(scene.meshes.filter(m=>{let p=m.parent;while(p&&p!==world)p=p.parent;if(p!==world||/lq-(skyline|reflect|moon|sky)/.test(m.name)||!(m.position.z>150||/court-steam/.test(m.name)))return false;   /* the skyline, its reflection and the moon stay */if(m.sourceMesh)return true;const mt=m.material;return !!mt&&(mt.alphaMode===B.Engine.ALPHA_ADD||mt.alpha<1||!!mt.opacityTexture||!!mt.useAlphaFromDiffuseTexture);}));
-  let zone=null;const zoneOf=(z,x=0)=>{if(z<150)return 'pad';if(z<312)return 'hall';if(x<-62&&x>-91&&z>=324&&z<352)return 'receiving';if(x<-68&&z>=YARD.z0&&z<=YARD.z1)return 'freight';const v=club()?.venueAt(x,z);return v?'club-'+v.key:court()?.inCourt(x,z)?'court':'city';},setZone=zn=>{if(zn===zone)return;const was=zone;zone=zn;if(was==null||(was==='pad')!==(zn==='pad'))for(const m of quayBlend())m.setEnabled(zn!=='pad');   // from the pad (800 m off) the quay's small placed pieces and glows (shopfronts, units, lamps, washes, steam) are specks: off; its buildings stay
-   const inClub=/^club-/.test(zn);const west=zn==='club-west';if(ambient){ambient.diffuse=C(inClub?(west?'#2a3a6c':'#5a2a5c'):'#55638c');ambient.groundColor=C(inClub?(west?'#0c1430':'#2a0c22'):'#2a2018');ambient.intensity=inClub?.9:1;}if(sun)sun.intensity=inClub?.1:.7;   // indoors at the club: no moonlight, a plum fill
+  let zone=null;const zoneOf=(z,x=0)=>{if(z<150)return 'pad';if(z<312)return 'hall';if(x<-62&&x>-91&&z>=324&&z<352)return 'receiving';if(x<-68&&z>=YARD.z0&&z<=YARD.z1)return 'freight';
+   const c=club(),v=c?.venueAt(x,z);
+   if(v){
+    const prep=low&&v.rooms.kitchen.some(([x0,x1,z0,z1])=>x>=x0&&x<=x1&&z>=z0&&z<=z1);
+    return 'club-'+v.key+(prep?'-prep':'');
+   }
+   const entry=c?.VENUES.find(({DOOR:d})=>Math.abs(z-d.z)<6&&Math.abs(x-d.x)<10);
+   if(entry)return 'canopy-'+entry.key;
+   return court()?.inCourt(x,z)?'court':'city';},setZone=zn=>{if(zn===zone)return;const was=zone;zone=zn;if(was==null||(was==='pad')!==(zn==='pad'))for(const m of quayBlend())m.setEnabled(zn!=='pad');   // from the pad (800 m off) the quay's small placed pieces and glows (shopfronts, units, lamps, washes, steam) are specks: off; its buildings stay
+   const inClub=/^club-/.test(zn);const west=zn.startsWith('club-west');if(ambient){ambient.diffuse=C(inClub?(west?'#2a3a6c':'#5a2a5c'):'#55638c');ambient.groundColor=C(inClub?(west?'#0c1430':'#2a0c22'):'#2a2018');ambient.intensity=inClub?.9:1;}if(sun)sun.intensity=inClub?.1:.7;   // indoors at the club: no moonlight, a plum fill
    (ZL[zn]||[]).forEach(([p,hex,i,range],k)=>{const l=lights[k];if(!l)return;l.position.set(...p);l.diffuse=C(hex);l.specular=C(hex).scale(.5);l.intensity=i*(low?1:inClub?1.32:1.65);l.range=range;});};setZone('pad');
   for(const [x,z] of [...TOWERS,[-10.5,stz+6]]){const p=B.MeshBuilder.CreateGround('lq-pool',{width:44,height:44},scene);p.material=poolMat;p.position.set(x,.03,z);p.parent=parent;p.isPickable=false;}
   // ---- security vestibule, tunnel (the rail ride), then the city ----
-  const city=root.VoidLowQuayCity?.build?root.VoidLowQuayCity.build({B,scene,parent,quality,K,place,frames,mat,glow,tex,sprite,owned,textures,hide,C,S,lampKit,pole,rail,deck,pier,pierGlow,edge,streak,banner,conc,concD,dark,steel,amber,warm,cool,blue,red,green,yel,hazard,glass,Z,TRACKS,CX,SEG,WY,BLOCKS,r,CITY_Y,waterMat,STAIRS,FACADE_ID}):null;
+  // One local lamp serves the closest entrance. Fade to zero ahead of the
+  // main walkway so each pool stays close to its doorway.
+  const entryLamp=new B.PointLight('lq-door-lamp',B.Vector3.Zero(),scene);
+  entryLamp.parent=parent;entryLamp.range=4.75;entryLamp.renderPriority=2;
+  entryLamp.diffuse=C('#ffe4c9');entryLamp.specular=C('#b2ac9c');entryLamp.intensity=0;
+  const pumps=[{x:16,z:392,n:[0,1]},{x:-30,z:392,n:[0,1]},
+   {x:16,z:358,n:[0,-1]},{x:-30,z:358,n:[0,-1]}];
+  const fronts=APARTMENT_DOORS.concat(pumps);
+  function lightEntry(x,z){
+   let nearest,dist=5.45;
+   if(zone==='city'&&z>326&&z<416&&x>-36&&x<22)for(const d of fronts){
+    const dx=x-d.x,dz=z-d.z;
+    if(dx*d.n[0]+dz*d.n[1]>.08)continue;
+    // Flatten the pool along a long service hatch. Fade before the
+    // next apartment reader so the shared light never jumps at full power.
+    const r=pumps.includes(d)?Math.hypot(dx,dz*.52):Math.hypot(dx,dz);
+    if(r<dist){nearest=d;dist=r;}
+   }
+   if(!nearest){entryLamp.intensity=0;return;}
+   entryLamp.position.set(nearest.x-nearest.n[0]*.81,CITY_Y+2.68,nearest.z-nearest.n[1]*.81);
+   entryLamp.intensity=(low?2.3:6.8)*Math.min(1,(5.45-dist)*(pumps.includes(nearest)?1.17:.6));
+  }
+  // The desktop sharpen pass attenuates finished colour, including menu
+  // ink. Ease in across the two approaches. Leave the pad, VR
+  // cameras and any other pipeline alone and release the state on exit.
+  let courtPass;
+  function restoreCourt(){
+   if(!courtPass)return;
+   delete scene.metadata.courtColorAmount;
+   const {sharpen,amount,last}=courtPass;
+   if(sharpen.colorAmount===last)sharpen.colorAmount=amount;
+   courtPass=null;
+  }
+  function courtGrade(x,z){
+   if(low)return;
+   const pipeline=scene.metadata?.lookPipeline,cam=scene.activeCamera;
+   const sharp=pipeline?.sharpenEnabled&&!cam?.isRigCamera&&!cam?.cameraRigMode?pipeline.sharpen:null;
+   const courtMix=Math.min(1,(z-407)/14,(466-z)/7,(40-Math.abs(x-AXIS))/12);
+   const venue=club()?.venueAt(x,z,10);
+   const clubMix=venue?Math.min(.9,(z-358)/6,(392-z)/6,Math.max(
+    Math.min(x-venue.CLUB.x0+4,venue.CLUB.x1+4-x)/4,
+    Math.min(9-Math.abs(x-venue.DOOR.x),8-Math.abs(z-venue.DOOR.z))/5)):0;
+   const endMix=Math.min(.86,(9-Math.abs(Math.abs(x-AXIS)-23))/5,
+    (7-Math.abs(Math.abs(z-375)-17))/4);
+   const mix=Math.max(0,courtMix,clubMix,endMix);
+   if(courtPass&&(courtPass.sharpen!==sharp||!mix))restoreCourt();
+   if(!sharp||!mix)return;
+   if(!courtPass)courtPass={sharpen:sharp,amount:sharp.colorAmount,last:sharp.colorAmount};
+   if(sharp.colorAmount!==courtPass.last)return;
+   const base=courtPass.amount;
+   scene.metadata.courtColorAmount=sharp.colorAmount=courtPass.last=base+Math.max(0,.72-base)*mix*mix*(3-2*mix);
+  }
+  // Last main-camera visibility controls animation clocks only. Keep the
+  // models drawable even on the first frame after a fast turn.
+  let enclosed=false;
+  const city=root.VoidLowQuayCity?.build?root.VoidLowQuayCity.build({B,scene,parent,quality,pumps,clubEnclosed:()=>enclosed,K,place,frames,mat,glow,tex,sprite,owned,textures,hide,C,S,lampKit,pole,rail,deck,pier,pierGlow,edge,streak,banner,conc,concD,dark,steel,amber,warm,cool,blue,red,green,yel,hazard,glass,Z,TRACKS,CX,SEG,WY,BLOCKS,r,CITY_Y,waterMat,STAIRS,FACADE_ID}):null;
   // The optional loading bays share a mesh and vertex-colour occlusion.
   // Keep both doors, every cargo interaction and the stock collision plan
   // usable even when arriving from the station before the kit.
@@ -561,6 +643,37 @@
    assets.requestModel(id,{src:'assets/models/low-quay/dispatch.glb'},scene);
   }
   freightBays();
+  let pumpRequested=false;
+  function fitPumps(){
+   const assets=root.VoidAssets,id='quay:sluice';
+   if(pumpRequested||!assets?.requestModel||!assets.onLoaded||!assets.container)return;
+   pumpRequested=true;
+   function install(){
+    if(parent.isDisposed()||scene.isDisposed)return;
+    const c=assets.container(id),source=c?.meshes.find(m=>m.getTotalVertices());
+    if(!source)return;
+    if(!source.material?.metadata?.pump){
+     const m=new B.PBRMaterial('tide-pump',scene);
+     m.metadata={pump:true};m.roughness=.53;m.metallic=.41;
+     m.usePhysicalLightFalloff=false;m.maxSimultaneousLights=8;
+     c.materials.push(m);source.material=m;source.useVertexColors=true;source.hasVertexAlpha=false;
+    }
+    entryLamp.includedOnlyMeshes.push(source);
+    for(const d of pumps){
+     const node=assets.instance(id,parent);if(!node)continue;
+     node.position.set(d.x,CITY_Y,d.z);node.rotation.y=d.n[1]>0?0:Math.PI;
+     for(const part of node.getChildMeshes()){
+      part.isPickable=false;
+      entryLamp.includedOnlyMeshes.push(part);
+     }
+    }
+   }
+   if(assets.container(id)){install();return;}
+   const stop=assets.onLoaded((k,ok)=>{if(k===id){stop();if(ok)install();}});
+   parent.onDisposeObservable.addOnce(stop);
+   assets.requestModel(id,{src:'assets/models/low-quay/sluice.glb'},scene);
+  }
+
   let receiverAnchor=null,receiverLoading=false,receiverRetry=0;
   // The actor skins use physical falloff. The wall kit and overhead
   // strips use StandardMaterial, so keep the brighter keys off the room.
@@ -635,6 +748,10 @@
    inBounds:yardBounds,renderOffset:(x,z)=>CITY_Y-groundHeight(z,x)
   });
   const aptDoors=root.VoidApartments?.streetDoorsBuild?.({scene,parent,quality,quarter:ID,elevation:CITY_Y});
+  // Keep the shader's light list stable when a player crosses the trigger.
+  // A ninth light on the whole scene could displace a zone lamp elsewhere.
+  entryLamp.includedOnlyMeshes=parent.getChildMeshes().filter(m=>/^(aptst-|lq-entry|lq-tide)/.test(m.name)||m.material?.name==='lq-residential-masonry');
+  for(const m of parent.getChildMeshes())if(m.lightSources?.includes(entryLamp)||entryLamp.includedOnlyMeshes.includes(m))m._resyncLightSources?.();
   // ---- finish: merge the static parts ----
   S.done('static').forEach(m=>{m.isVisible=true;m.freezeWorldMatrix();frozen.push(m);});
   zone=null;setZone('pad');   // again now that the quay is built (its small pieces start off: the player arrives on the pad)   // kits are hidden sources for instancing; the static merge is drawn itself
@@ -646,10 +763,33 @@
   // as solid. The side of a wall facing the eye must cover the whole person.
   const town=root.VoidLowQuayCity,screens=town?.warehouseScreens?.(api);
   const wallMesh=frozen.find(m=>m.material?.name==='lq-warehouse-skin');
+  // A venue is a closed shell with one street opening. Only skip distant
+  // geometry if that entire opening is outside the primary view. Leave VR,
+  // mirrors, alternate cameras and the doorway on normal frustum checks.
+  let sealedRoom=null;
+  const rooms=(club()?.VENUES||[]).map(v=>{
+   const w=v.DOOR,wall=scene.meshes.find(m=>m.name==='club-static'&&m.material?.name==='lq-'+(v.mirror?'west-':'')+'club-plaster');
+   const portal=[];
+   for(const x of [-.85,.85])for(const y of [-.3,w.h+.35])for(const z of [-w.half-.5,w.half+.5])portal.push(new B.Vector3(w.x+x,y,w.z+z));
+   return {wall,v,portal};
+  });
+  function interiorOnly(cam,eye){
+   if(!eye||cam.name!=='presentation-camera'||cam.cameraRigMode||cam.isRigCamera||cam.rigCameras?.length||
+      scene.activeCameras?.length||scene.clipPlane||scene.clipPlane2||scene.clipPlane3||scene.clipPlane4||
+      scene.clipPlane5||scene.clipPlane6||scene.forceWireframe||root.VoidDeviceCamera?.active||
+      cam.minZ>.3||Math.abs(parent.position.y+CITY_Y)>.001||eye.y<.6||eye.y>3.1)return null;
+   for(const {wall,v,portal} of rooms){
+    if(!v.inside(eye.x,eye.z,-.45)||!wall?.isEnabled()||!wall.isVisible||wall.visibility!==1||
+       wall.material.alpha!==1||wall.material.disableDepthWrite||wall.material.wireframe)continue;
+    if(scene.frustumPlanes?.some(p=>portal.every(c=>p.dotCoordinate(c)<-.25)))return v.CLUB;
+   }
+   return null;
+  }
   let yardEye=null;
   const beginYard=scene.onBeforeActiveMeshesEvaluationObservable.add(()=>{
    yardEye=null;
    const cam=scene.activeCamera,eye=cam?.globalPosition;
+   sealedRoom=interiorOnly(cam,eye);enclosed=!!sealedRoom;
    if(!screens||!town.occlusionPreview?.enabled||!eye||eye.x> -92||eye.z<YARD.z0||eye.z>YARD.z1||cam.name!=='presentation-camera'||cam.cameraRigMode||
       cam.isRigCamera||cam.rigCameras?.length||scene.activeCameras?.length||scene.clipPlane||
       scene.clipPlane2||scene.clipPlane3||scene.clipPlane4||scene.clipPlane5||scene.clipPlane6||
@@ -662,7 +802,7 @@
       v[12]||v[14]||Math.abs(v[13]+CITY_Y)>.001)return;
    yardEye=eye;
   });
-  const endYard=scene.onAfterActiveMeshesEvaluationObservable.add(()=>{yardEye=null;});
+  const endYard=scene.onAfterActiveMeshesEvaluationObservable.add(()=>{yardEye=null;sealedRoom=null;});
   function clubGuest(mesh){
    if(!mesh.skeleton)return false;
    for(let node=mesh.parent;node&&node!==world;node=node.parent){
@@ -673,13 +813,23 @@
   const restoreVisibility=new Map();
   function distanceFilter(mesh){
    const guest=clubGuest(mesh);
-   if(!guest&&!/^(lowquay:robot-|utility-vehicle-|club-static|club-booth|station-bench|court-booth|court-table|quay-receiver-|plugplay-nia-)/.test(mesh.name))return;
+   const exteriorFacade=mesh.name.startsWith(FACADE_ID+'-');
+   const roomOnly=exteriorFacade||/^(quay:|crowd:|lq-club-flat|lq-club-pane|court-(?!booth|table)|lq-visitor-|lq-window-dancer-)/.test(mesh.name);
+   if(!roomOnly&&!guest&&!/^(lowquay:robot-|utility-vehicle-|club-static|club-booth|station-bench|court-booth|court-table|quay-receiver-|plugplay-nia-)/.test(mesh.name))return;
    if(restoreVisibility.has(mesh)||!mesh.isInFrustum||!mesh.isDescendantOf(world))return;
    const original=mesh.isInFrustum,own=Object.hasOwn(mesh,'isInFrustum');
    function inView(planes){
     const cam=scene.activeCamera;
     if(cam&&!cam.rigCameras?.length&&!cam.isRigCamera&&!scene.clipPlane&&cam.globalPosition){
-     if(!guest&&cam.globalPosition.z < -110&&this.getBoundingInfo().boundingBox.minimumWorld.z>220)return false;
+     if(sealedRoom&&planes===scene.frustumPlanes&&!this.hasInstances&&!this.hasThinInstances){
+      // The imported east tower contains only exterior panels, glazing
+      // and canopy. Its combined bounds overlap the entire venue.
+      if(exteriorFacade)return false;
+      const {minimumWorld:lo,maximumWorld:hi}=this.getBoundingInfo().boundingBox;
+      const {x0,x1,z0,z1}=sealedRoom;
+      if(hi.x<x0-4||lo.x>x1+4||hi.z<z0-4||lo.z>z1+4)return false;
+     }
+     if(!roomOnly&&!guest&&cam.globalPosition.z < -110&&this.getBoundingInfo().boundingBox.minimumWorld.z>220)return false;
     }
     if(guest&&yardEye&&planes===scene.frustumPlanes&&!this.hasInstances&&!this.hasThinInstances&&
        town.beyondWarehouse(this.getBoundingInfo().boundingBox,yardEye,screens))return false;
@@ -754,7 +904,8 @@
    if(typeof walker!=='undefined'&&walker&&typeof mode!=='undefined'&&mode==='walking'&&walkingLocation?.id==='planet-low-quay'){
     freightRoad()?.enterWestGate(walker);
    }
-   const wz=typeof walker!=='undefined'&&walker?walker.z:-423,wx=typeof walker!=='undefined'&&walker?walker.x:0,gh=ride?0:groundHeight(wz,wx);setZone(zoneOf(wz,typeof walker!=='undefined'&&walker?walker.x:0));
+   const wz=typeof walker!=='undefined'&&walker?walker.z:-423,wx=typeof walker!=='undefined'&&walker?walker.x:0,gh=ride?0:groundHeight(wz,wx);courtGrade(wx,wz);setZone(zoneOf(wz,wx));lightEntry(wx,wz);
+   if(wz>240&&!pumpRequested)fitPumps();
    if(Math.abs(parent.position.y+gh)>1e-4){parent.position.y=-gh;parent.computeWorldMatrix(true);for(const f of frames)f.computeWorldMatrix(true);for(const f of frozen)f.freezeWorldMatrix();}   // the player's eye height is fixed: the world moves down as he climbs
    if(flight){const f=flight;f.t+=Math.min(.1,(f.last==null?0:(now-f.last)/1000));f.last=now;const k=Math.min(1,f.t/f.dur),e=ease(k),lift=Math.sin(Math.min(1,k*1.0)*Math.PI);
     ship.position.set(f.fx+(f.tx-f.fx)*e,f.y0+lift*5,f.fz+(f.tz-f.fz)*e);ship.rotation.y=f.yaw0+(f.yaw1-f.yaw0)*e;
@@ -790,7 +941,7 @@
    aptDoors?.tick(apartmentTick===null?0:Math.min(.1,Math.max(0,time-apartmentTick)));apartmentTick=time;
    kiko?.tick(time,typeof walker!=='undefined'&&walker&&typeof mode!=='undefined'&&mode==='walking'?walker:null,{ride});
   }
-  return {tick,dispose(){clearVisibility();kiko?.dispose();padBenches?.dispose();underpassLights.dispose();root.VoidRailPA?.stop();aptDoors?.dispose();city?.dispose();for(const l of lights)l.dispose();for(const t of textures)t.dispose();for(const m of owned)m.dispose(false,true);for(const m of kits)m.dispose();api.live=null;
+  return {tick,dispose(){entryLamp.dispose();restoreCourt();clearVisibility();kiko?.dispose();padBenches?.dispose();underpassLights.dispose();root.VoidRailPA?.stop();aptDoors?.dispose();city?.dispose();for(const l of lights)l.dispose();for(const t of textures)t.dispose();for(const m of owned)m.dispose(false,true);for(const m of kits)m.dispose();api.live=null;
    scene.clearColor=prev.clear;scene.fogMode=prev.fogMode;scene.fogDensity=prev.fogDensity;scene.fogColor=prev.fogColor;ip.exposure=look.exposure;ip.contrast=look.contrast;
    if(sun&&saved.sun){sun.intensity=saved.sun.i;sun.direction=saved.sun.d;sun.diffuse=saved.sun.c;sun.specular=saved.sun.s;}if(ambient&&saved.amb){ambient.intensity=saved.amb.i;ambient.diffuse=saved.amb.d;ambient.groundColor=saved.amb.g;}}};
  }
