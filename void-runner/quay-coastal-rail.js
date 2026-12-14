@@ -160,6 +160,41 @@
    if(i%4===0)box(amber,0,y+.012,z+.18,4.6,.025,.08);
   }
   box(concrete,0,5.85,-22,4.8,.3,4);
+  // Close the step between the stairwell and the platform roof.
+  box(concrete,0,7.15,-7.96,4.87,5.26,.28);
+  box(dark,0,6.91,-8.15,4.55,3.76,.13);
+  for(const n of [-1,1]){
+   box(steel,n*2.18,7.1,-8.32,.14,4.82,.28);
+   for(let j=0;j<6;j++)box(steel,n*1.03,7.11+j*.24,-8.31,1.89,.085,.28,0,0,.28);
+   box(amber,n*1.98,5.96,-8.31,.042,1.38,.08);
+  }
+  sign(names[index].toUpperCase(),0,6.03,-8.3,3.68,.67);
+  // Continuous ledges and light troughs along the stair.
+  // Fixed crown channels carry the overhead fixtures. Keep the camera
+  // and the ramp route clear of floor-mounted posts.
+  for(const [z,y,w] of [[-20.8,9.66,4.76],[-13.2,7.28,4.76],[-4,4.31,7.82],[6,4.31,7.82],[12,4.31,7.82]]){
+   if(y===7.28)for(const n of [-1,1])box(steel,n*1.48,8.42,z,.12,2.61,.29);
+   box(steel,0,y-.09,z,w,.24,.84);
+   box(dark,0,y-.23,z,w*.85,.13,.63);
+   for(const n of [-1,1]){
+    box(n===1&&z>10?amber:line,n*w*.19,y-.31,z,w*.33,.06,.29);
+    for(const k of [.08,.19,.30])box(steel,n*k*w,y-.34,z,.046,.05,.54);
+   }
+  }
+  for(const n of [-1,1]){
+   box(steel,n*2.28,4.04,-14,.084,.11,13.48,0,0,Math.atan(.5));
+   box(line,n*2.36,3.78,-14,.055,.052,13.42,0,0,Math.atan(.5));
+   for(let j=0;j<=6;j++){
+    const z=-20+j*2,y=6-j;
+    box(steel,n*2.34,y+.92,z,.16,.32,.13);
+    box(dark,n*2.35,y+1.86,z,.13,1.28,.29);
+    box(amber,n*2.27,y+1.86,z,.04,.52,.12);
+   }
+   for(let z=-7;z<15;z+=4){
+    box(steel,n*3.72,4.1,z,.29,.31,4.05);
+    box(dark,n*3.36,4.12,z,.13,.22,4.04);
+   }
+  }
   for(const n of [-1,1]){
    box(steel,n*2.55,5,-16,.3,10,16);
    box(concrete,n*14,2.4,3,.5,7,43);
@@ -203,9 +238,17 @@
   }
   box(concrete,0,4.6,5,20,.5,26);
   box(concrete,0,9.9,-16,5.5,.4,17);
+  for(const n of [-1,1]){
+   box(steel,n*2.86,3.92,9,.085,.84,.085);
+   box(steel,n*2.86,3.92,6,.085,.84,.085);
+   for(let z=-6;z<=14;z+=4){
+    box(steel,n*3.6,3.76,z,.26,.52,.23);
+    box(line,n*3.57,3.52,z,.16,.085,2.71);
+   }
+  }
   for(const side of [-1,1])box(dark,side*5.75,3,16,8.5,7,.5);box(dark,0,7.5,-24.2,5,4,.4);
   sign(names[index].toUpperCase(),0,3.8,15.68,6.4,1);
-  sign('STREET EXIT  ↑',0,8.2,-24,3.9,.8,Math.PI);
+  sign('STREET EXIT  ↑',0,8.2,-23.93,3.9,.8,Math.PI);
  }
  function carriage(next,{fabric,glazing,shaped,glass,box,sign,steel,concrete,amber,dark,line}){
   const H=CAR.half,L=H*2;

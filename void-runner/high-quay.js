@@ -222,13 +222,15 @@
    box(dark,0,4.7,0,9,.45,29);for(const z of [-14,14])box(steel,0,2.2,z,9,4.4,.4);
    pedestrian(0,0,0,0,'HIGH QUAY / RAIL INSPECTION');
    for(const side of [-1,1]){box(dark,side*3.32,1.15,0,1.5,2.3,4.8);box(glass,side*3.32,2.88,0,1.5,1.15,4.8);}
-   sign('HIGH QUAY CENTRAL',0,2.8,13.74,5,.65,Math.PI);sign('SOLAR PANEL AREA',0,2.8,-13.74,5,.65,0);
+   sign('HIGH QUAY CENTRAL',0,2.8,13.74,5,.65,0);sign('SOLAR PANEL AREA',0,2.8,-13.74,5,.65,Math.PI);
+   for(const z of [-10,0,10]){
+    box(steel,0,4.34,z,6.4,.23,.68);
+    box(amber,0,4.19,z,3.5,.07,.25);
+   }
   }
   if(id===station){
    pedestrian(0,6,-21,Math.PI,'CITY / PEDESTRIAN CUSTOMS');
-   const downlight=new B.PointLight('central-customs-light',new B.Vector3(0,9,-20),scene);
-   downlight.diffuse=B.Color3.FromHexString('#b1c7ce');downlight.range=13;downlight.intensity=65;downlight.renderPriority=4;
-   world.onDisposeObservable.addOnce(()=>downlight.dispose());
+   // The platform lighting spans the whole stair, including the arrival landing.
   }
   if(id===h.sea||id===h.warehouse){
    const gate=h.at(h.inspection);
