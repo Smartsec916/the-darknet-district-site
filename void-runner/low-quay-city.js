@@ -6,7 +6,7 @@
    and the two train interactions come from low-quay.js. Called from VoidLowQuay.build with its helpers. */
 (function(root){
  'use strict';
- const api={};
+ const api={warehouseScreens,beyondWarehouse};
  // A whole world-space bounding box must project inside a single solid face.
  // Insetting its edges leaves space around doorways, silhouette edges and glowing trim.
  function insideFaceRange(lo,hi,eye,t0,t1,min,max){
@@ -23,6 +23,25 @@
   const t0=depth/far,t1=depth/near;
   return insideFaceRange(lo[cross],hi[cross],eye[cross],t0,t1,wall.min[cross],wall.max[cross])&&
    insideFaceRange(lo.y,hi.y,eye.y,t0,t1,wall.min.y,wall.max.y);
+ }
+ // Derive blockers from the actual warehouse wall boxes, omitting lintels
+ // so both the staff door and the full roll-up stay open even at steep angles.
+ function warehouseScreens(layout){
+  return layout.WAREHOUSES.flatMap(w=>layout.warehouseParts(w).filter(p=>p.h===w.h).map(p=>({
+   axis:p.w<p.d?'x':'z',clearance:2,
+   min:{x:p.x-p.w/2,y:0,z:p.z-p.d/2},max:{x:p.x+p.w/2,y:p.h,z:p.z+p.d/2}
+  })));
+ }
+ function beyondWarehouse(bounds,eye,screens){
+  const {minimumWorld:l,maximumWorld:h}=bounds;
+  if(l.x< -55||l.z<315||h.z>476||h.y>5||l.y< -1)return false;
+  // Rest bounds omit motion. Extend for gestures, head turns and seated poses.
+  const box={minimumWorld:{x:l.x-3,y:l.y-1,z:l.z-3},maximumWorld:{x:h.x+3,y:h.y+2,z:h.z+3}};
+  for(const wall of screens){
+   const axis=wall.axis,side=eye[axis]<wall.min[axis]?1:eye[axis]>wall.max[axis]?-1:0;
+   if(side&&behindFace(box,eye,axis,side,wall))return true;
+  }
+  return false;
  }
  function previewOcclusion(scene,parent,blocks){
   const wrapped=new Map(),faces=[],target=/^(court-stall-|court-divider-|court-booth-|club-booth|utility-vehicle-|lowquay:robot-)/;
