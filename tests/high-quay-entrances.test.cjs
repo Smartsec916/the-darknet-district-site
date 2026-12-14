@@ -44,7 +44,7 @@ test('each crossing light faces a resident and both cable ends land inside tower
  }
 });
 
-test('High Quay uploads every reader, frame and hallway transform before the first slider tick',()=>{
+for(const [quarter,total] of [['high-quay',3],['low-quay',18]])test(quarter+' uploads every reader, frame and hallway transform before the first slider tick',()=>{
  const B=require('../void-runner/vendor/babylon-8.26.0.js'),A={...require('../void-runner/apartments.js')};
  const engine=new B.NullEngine(),scene=new B.Scene(engine);
  try{
@@ -64,13 +64,13 @@ test('High Quay uploads every reader, frame and hallway transform before the fir
    return mesh;
   };
   scope.BABYLON=Object.create(B,{MeshBuilder:{value:{CreateBox:wrap(B.MeshBuilder.CreateBox),CreatePlane:wrap(B.MeshBuilder.CreatePlane)}}});
-  const kit=A.streetDoorsBuild({scene,parent:new B.TransformNode('street',scene),quality:'medium',quarter:'high-quay'});
-  for(const [name,count] of [['ap',3],['ap-scr',3],['jamb',6],['head',3]]){
+  const kit=A.streetDoorsBuild({scene,parent:new B.TransformNode('street',scene),quality:'medium',quarter,elevation:quarter==='low-quay'?12:0});
+  for(const [name,count] of [['ap',total],['ap-scr',total],['jamb',2*total],['head',total]]){
    assert.equal(uploaded.get('aptst-'+name),count,name);
   }
-  assert.equal([...uploaded].filter(([name])=>name.startsWith('aptst-view-')).reduce((n,[,v])=>n+v,0),3);
+  assert.equal([...uploaded].filter(([name])=>name.startsWith('aptst-view-')).reduce((n,[,v])=>n+v,0),total);
   assert.equal(scene.getMeshByName('aptst-slab-o').isEnabled(),false);
-  assert.equal(scene.getMaterialByName('aptst-frame').usePhysicalLightFalloff,true);
+  assert.equal(scene.getMaterialByName('aptst-frame').usePhysicalLightFalloff,quarter==='high-quay');
   kit.dispose();
  }finally{scene.dispose();engine.dispose();}
 });

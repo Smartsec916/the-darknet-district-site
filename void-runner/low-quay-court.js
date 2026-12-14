@@ -145,7 +145,14 @@
   looks:['npc-casual-f','npc-office-m','npc-student','npc-club-f','npc-courier','npc-casual-m','npc-office-f','npc-elder-f','npc-club-m','npc-veteran','npc-hacker']};
  const patronChoice=r=>r<.42?'dine':r<.62?'takeaway':'hang';
  const span=([a,b],r)=>a+(b-a)*r;
- const api={SEATS,seatById,seatPath,HANGOUTS,GATES,Seating,PATRON,patronChoice,span,BAR,barInteraction,WALK,ALLEY,BOOTH,WINDOW_FACES,BOOTH_LIGHT,boothColor,WINDOWS,WINDOW_YAW,windowAnchors,WINDOW_ANCHORS,WINDOW_DANCERS,POLE_ROUTINE,PLAZA,U,BAND,STAIR,W_BAND,E_BAND,N_BAND,STANDS,STALLS,TABLES,boothOpening,boothArc,inBand,heightAt,inCourt,solids,interactions,models};
+ // Keep a two-person greeting clear of the grill if the player is ordering.
+ // Other approaches still use the direction the player is looking.
+ function greetingYaw(stand,{x,z,yaw=0}){
+  const dx=x-stand.x,dz=z-stand.z,c=Math.cos(stand.yaw),s=Math.sin(stand.yaw);
+  const front=dx*s+dz*c,along=dx*c-dz*s;
+  return front>0&&front<3.15&&Math.abs(along)<4.8&&Math.cos(yaw-stand.yaw)<-.3?stand.yaw:yaw;
+ }
+ const api={greetingYaw,SEATS,seatById,seatPath,HANGOUTS,GATES,Seating,PATRON,patronChoice,span,BAR,barInteraction,WALK,ALLEY,BOOTH,WINDOW_FACES,BOOTH_LIGHT,boothColor,WINDOWS,WINDOW_YAW,windowAnchors,WINDOW_ANCHORS,WINDOW_DANCERS,POLE_ROUTINE,PLAZA,U,BAND,STAIR,W_BAND,E_BAND,N_BAND,STANDS,STALLS,TABLES,boothOpening,boothArc,inBand,heightAt,inCourt,solids,interactions,models};
  if(node){module.exports=api;return;}
 
  function stageDiners({scene,parent,Y},seating){
@@ -332,7 +339,7 @@
     for(const mesh of container.meshes)mesh.isPickable=false;
     container.addAllToScene();
     group.start(true);group.goToFrame(group.from+(group.to-group.from)*dancer.phase);
-    seat.model={actor,container};
+    seat.model={actor,container,group,hidden:false};
    }catch(error){
     container?.dispose();actor?.dispose();
     // The asset loader's own retries can both fail during a slow scene load.
@@ -345,9 +352,20 @@
    tick(walker){
     if(disposed||!walker||!root.VoidAssets)return;
     const distance=seat=>Math.hypot(walker.x-seat.anchor.x,walker.z-seat.anchor.z);
+    const cam=scene.activeCamera;
+    const eye=cam?.name==='presentation-camera'&&!cam.cameraRigMode&&!cam.isRigCamera?cam.globalPosition:null;
     for(const seat of seats){
      if(seat.model&&distance(seat)>80){
       seat.model.container.dispose();seat.model.actor.dispose();seat.model=null;
+     }else if(seat.model){
+      // The back, sides, ceiling and floor are opaque. Keep streaming at
+      // the usual distance, but suspend rigs behind the solid back wall.
+      const m=seat.model,side=seat.anchor.side==='east'?1:-1;
+      const hidden=!!eye&&(seat.anchor.x-eye.x)*side>BOOTH.depth;
+      if(hidden!==m.hidden){
+       m.hidden=hidden;m.actor.setEnabled(!hidden);
+       if(hidden)m.group.pause();else m.group.restart();
+      }
      }
     }
     if(loading>=2)return;

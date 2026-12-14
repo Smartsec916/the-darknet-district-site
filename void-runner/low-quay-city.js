@@ -392,8 +392,25 @@
   const blades=[];BLOCKS.forEach(([x0,x1,z0,z1,h],i)=>{if(h<30||warehouseOf([x0,x1,z0,z1]))return;const nz=i%2?1:-1,z=nz>0?z1+.05:z0-.05,cx=(x0+x1)/2;const p=B.MeshBuilder.CreatePlane('lq-blade',{width:1.4,height:4.6,frontUVs:new B.Vector4((i%4)/4,0,(i%4)/4+.25,1),backUVs:new B.Vector4((i%4)/4,0,(i%4)/4+.25,1),sideOrientation:B.Mesh.DOUBLESIDE},scene);p.position.set(cx,Y+Math.min(h-4,10+R()*6),z);p.rotation.y=nz>0?Math.PI:0;p.material=nm;blades.push(p);});
   if(blades.length){const m=B.Mesh.MergeMeshes(blades,true,true,undefined,false,false);m.material=nm;m.parent=parent;m.isPickable=false;}
   sg('sign-city',16,5,(g,w,h)=>{g.fillStyle='#0b0d1e';g.fillRect(0,0,w,h);g.strokeStyle='#ff3fa6';g.lineWidth=10;g.strokeRect(6,6,w-12,h-12);g.fillStyle='#ff7ac8';g.font='bold 150px sans-serif';g.textAlign='center';g.fillText('LOW QUAY',w*.5,h*.5,w-44);g.strokeStyle='#25c9c2';g.lineWidth=14;for(let k=0;k<2;k++){g.beginPath();for(let q=0;q<=80;q++){const x=w*.3+q*(w*.4/80),y=h*.72+k*28+Math.sin(q*.35)*9;q?g.lineTo(x,y):g.moveTo(x,y);}g.stroke();}},AXIS,Y+14,477.95,0,1.1);   // on the building across the north canal, over the food court's north walkway, facing the court and the main walk
+  // A rain hood, side channels and a shielded downlight framing the existing
+  // slider, number and reader. Keep the centre and both access points clear.
+  const hood=K(),porcelain=glow('entry-lens','#ffdbb1',.85);
+  hood.box(dark,2.57,.13,.78,0,2.87,-.33);
+  hood.box(steel,2.61,.125,.08,0,2.845,-.70);
+  hood.box(porcelain,1.43,.037,.15,0,2.793,-.515);
+  hood.box(steel,2.41,.038,.27,0,.022,-.12);
+  for(const sign of [-1,1]){
+   const x=1.176*sign;
+   hood.box(dark,.16,2.76,.235,x,1.408,-.093);
+   hood.box(steel,.064,2.39,.047,x,1.58,-.22);
+   hood.box(steel,.18,.354,.28,x,.207,-.121);
+   hood.box(steel,.113,.096,.64,x,2.58,-.365,0,-.61);
+   for(const y of [.6,1.91,2.27])hood.box(dark,.137,.066,.086,x,y,-.227);
+  }
+  const hoods=hood.done('lq-entry');
+  for(const d of APARTMENT_DOORS)place(hoods,d.x,Y,d.z,d.ry);
   // the city's lamps: quay lamp posts in the cross alleys and the side passages' mouths (none on the main walk) and on the terrace
-  const lampAt=[];for(const z of [ROWS[0].z1+2,ROWS[1].z1+2])for(const d of [12,30])lampAt.push([AXIS+d,z],[mirrorX(AXIS+d),z]);
+  const lampAt=[];for(const z of [ROWS[0].z1+2,ROWS[1].z1+2])for(const d of [16.5,30])lampAt.push([AXIS+d,z],[mirrorX(AXIS+d),z]);
   lampAt.push([AXIS-22,s1+2],[AXIS+22,s1+2],[AXIS-50,s1+2],[AXIS+50,s1+2],[ox0-3,s1+2],[ox1+3,s1+2]);
   for(const [x,z] of lampAt)place(lampPost,x,Y,z,x<AXIS?0:Math.PI);
   // ---------------- the nightclubs: one design, two venues (low-quay-club.js VENUES). Each is drawn in its own frame node: Plug & Play moved east of the walk, the
