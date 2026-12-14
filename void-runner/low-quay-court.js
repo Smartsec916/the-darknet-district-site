@@ -81,6 +81,36 @@
    cook:'npc-cook-f',prepX:.57,item:'low-quay-loaded-taco',dish:'Fully Loaded Taco',price:12,color:'#ff4cae',
    slogans:['Get Stuffed.','Hot, Juicy & Fully Loaded.','Eat Outside the Box.']}
  ];
+ // Printed previews stay separate from the order terminal and its catalog.
+ // Each date has a matching dish and line of copy on opposite sides of the stall.
+ const previews={
+  west:[
+   ['Deep Freight','Triple beef, hot slaw, smoked salt',21,'More meat. Less talk.'],
+   ['The Big Stack','Onion smash patties, pickle coins, gravy',18,'Two buns. Endless possibilities.'],
+   ['Double Trouble','Two smoked links, cider onions, mustard',19,'Go ahead. Make it a double.'],
+   ['Extra Meat','Black pepper brisket, beef jus, chives',16,'Nobody leaves hungry.'],
+   ['The Heavyweight','Pepper steak, fried egg, bourbon butter',20,'Get a grip. Both hands.'],
+   ['The Thick Cut','Carved pork belly, pickled plum, sesame',15,'Size matters when you’re hungry.'],
+   ['The Big Bite','Garlic chicken, hot honey, pepper slaw',13,'Hot, heavy and made to order.'],
+   ['The Dirty Double','Two short ribs, stout gravy, sour onions',20,'Save a clean shirt for the train.'],
+   ['Hot Between the Buns','Griddled cheese, smoked peppers, chilli',12,'Grill marks in all the right places.']
+  ],
+  east:[
+   ['Shore Leave','Crisp fish, pink slaw, tamarind',13,'Good things come wrapped.'],
+   ['The Hot & Ready','Chilli chicken, lime cream, fresh mint',12,'Always hot. Never boring.'],
+   ['Extra Juicy','Braised pork, pineapple, red onion',14,'Things get messy after midnight.'],
+   ['Three’s a Feast','Three soft tacos, each with a new salsa',19,'Sugar or Spice? Why choose?'],
+   ['After Dark Nachos','Black beans, white queso, smoked corn',11,'One bite and you’re coming back.'],
+   ['Extra Sauce','Seared mushrooms, double mole, pepitas',12,'Ask for the good napkins.'],
+   ['Last Ferry','Grilled shrimp, mango, pickled chilli',15,'Catch the next one.'],
+   ['Night Swim','Corn tortilla, river fish, blue lime salt',13,'Go on. Get your fingers wet.'],
+   ['Off the Clock','Slow beef, burnt sugar, pepper jam',14,'Stay for the second shift.']
+  ]
+ };
+ function printedSpecial(side,day){
+  const list=previews[side];
+  return list[(Number.isSafeInteger(day)&&day>0?day-1:0)%list.length];
+ }
  const approach=s=>[s.x+Math.sin(s.yaw)*1.6,1.7,s.z];
  const interactions=()=>STANDS.map(s=>({id:s.id,vendor:s.id,action:'catalog-vendor',label:'ORDER • '+s.name.toUpperCase(),position:approach(s),range:1.4}));
  const models=()=>({});
@@ -204,7 +234,7 @@
   turn.until=after+4;
   return 'speaking';
  }
- const api={gossip,overheard,greetingYaw,SEATS,seatById,seatPath,HANGOUTS,GATES,Seating,PATRON,patronChoice,span,BAR,barInteraction,WALK,ALLEY,BOOTH,WINDOW_FACES,BOOTH_LIGHT,boothColor,WINDOWS,WINDOW_YAW,windowAnchors,WINDOW_ANCHORS,WINDOW_DANCERS,POLE_ROUTINE,PLAZA,U,BAND,STAIR,W_BAND,E_BAND,N_BAND,STANDS,STALLS,TABLES,boothOpening,boothArc,inBand,heightAt,inCourt,solids,interactions,models};
+ const api={printedSpecial,gossip,overheard,greetingYaw,SEATS,seatById,seatPath,HANGOUTS,GATES,Seating,PATRON,patronChoice,span,BAR,barInteraction,WALK,ALLEY,BOOTH,WINDOW_FACES,BOOTH_LIGHT,boothColor,WINDOWS,WINDOW_YAW,windowAnchors,WINDOW_ANCHORS,WINDOW_DANCERS,POLE_ROUTINE,PLAZA,U,BAND,STAIR,W_BAND,E_BAND,N_BAND,STANDS,STALLS,TABLES,boothOpening,boothArc,inBand,heightAt,inCourt,solids,interactions,models};
  if(node){module.exports=api;return;}
 
  function stageDiners({scene,parent,Y},seating){
@@ -806,55 +836,73 @@
   }
   // Each printed spread occupies a physical, gasketed menu cabinet. The
   // catalog remains authoritative. Only the centre dish is on this shift.
+  const prints=[];
+  const dayOfService=()=>typeof state==='object'&&state&&root.VoidClock?.now?.(state)?.day||1;
+  let nextPrint=0;
+  function updatePrint(time,walker){
+   if(time<nextPrint||!walker||Math.abs(walker.z-440)>78)return;
+   const day=dayOfService();
+   const entry=prints.find(p=>p.day!==day);
+   nextPrint=time+(entry ? .2 : 2);
+   if(entry){
+    entry.day=day;
+    const g=entry.texture.getContext();
+    g.save();entry.draw(g,1408,608);g.restore();entry.texture.update();
+   }
+  }
   function spread(st,poster){
    const west=st.side==='west',accent=west?'#75dafa':'#ff82ae',paper='#fff0ce';
-   const rows=west?[
-    ['The Long Haul','Smoked link, charred onions, mustard',12],
-    ['The Midnight Melt','Beef, sharp cheddar, pepper relish',15],
-    ['Dockside Double','Twin patties, pickles, black garlic',18],
-    ['Deep Freight','Triple beef, hot slaw, smoked salt',21]
-   ]:[
-    ['Sweet Heat','Roast squash, mango, smoked chilli',11],
-    ['The Messy One','Pulled beef, crema, lime pickle',14],
-    ['Double Stuffed','Two tortillas, black beans, brisket',16],
-    ['Shore Leave','Crisp fish, pink slaw, tamarind',13]
-   ];
-   const extras=west?[
-    ['The Full Package','Footlong, skin-on fries, cola',18],
-    ['After Hours Combo','Midnight Melt, hot rings, malt',21],
-    ['Cut Loose','Garlic fries  4    /    extra meat  5',null],
-    ['Cold start','Black cherry cola  3    /    malt  5',null]
-   ]:[
-    ['Sugar & Spice','Two Sweet Heat tacos, hibiscus ice',22],
-    ['Late Night Special','Loaded taco, nachos, soda',18],
-    ['Forbidden Salsa','Chilli oil  2    /    salsa verde  3',null],
-    ['Cool it down','Lime soda  3    /    hibiscus ice  4',null]
-   ];
-   return enamelSign(st.id+(poster?'-specials':'-menu'),1408,608,(g,w,h)=>{
-    const text=(v,x,y,font,color=paper,limit=900,align='left')=>{
-     g.font=font;g.fillStyle=color;g.textAlign=align;g.fillText(v,x,y,limit);
-    };
-    g.fillStyle=west?'#07182a':'#28101c';g.fillRect(0,0,w,h);
-    g.strokeStyle=accent;g.lineWidth=4;g.strokeRect(12,12,w-24,h-24);
-    g.fillStyle=west?'#143d59':'#661637';g.fillRect(25,25,347,h-50);
-    text(st.name.toUpperCase(),198,87,'900 38px Arial',paper,305,'center');
-    g.save();g.translate(51,112);g.scale(1.15,1.15);
-    if(west)grillMark(g);else tacoMark(g);g.restore();
-    text(poster?'NIGHT SHIFT':'PORT EDITION',198,433,'bold 34px Arial',accent,312,'center');
-    text(west?'BAY  01':'BAY  02',198,507,'bold 62px monospace',paper,315,'center');
-    text('LOW QUAY   /   STALE',198,553,'bold 23px monospace',paper,312,'center');
-    text(poster?'COMBOS  +  EXTRAS':'HOUSE SPECIALS',409,79,'900 57px Arial',accent,664);
-    text('CREDITS',1351,74,'bold 27px monospace',paper,170,'right');
-    (poster?extras:rows).forEach(([title,details,price],j)=>{
-     const y=146+j*103;
-     g.fillStyle=west?'#284357':'#643048';g.fillRect(410,y-47,941,2);
-     text(title,410,y,'bold 46px Arial',paper,744);
-     text(details,412,y+39,'34px Arial','#d6d6dc',912);
-     if(price)text(price+' CR',1350,y+8,'bold 43px monospace',accent,180,'right');
-    });
-    text('PREVIEW   /   OFF SHIFT',409,562,'bold 27px monospace',accent,358);
-    text(west?(poster?'Size matters on a split shift.':'More meat. Less talk.'):(poster?'Extra sauce? Just ask.':'Good things come wrapped.'),1354,562,'italic bold 34px Georgia',paper,535,'right');
-   });
+   const draw=(g,w,h)=>{
+    const day=dayOfService(),special=printedSpecial(st.side,day);
+    const rows=west?[
+     ['The Long Haul','Smoked link, charred onions, mustard',12],
+     ['The Midnight Melt','Beef, sharp cheddar, pepper relish',15],
+     ['Dockside Double','Twin patties, pickles, black garlic',18],
+     special
+    ]:[
+     ['Sweet Heat','Roast squash, mango, smoked chilli',11],
+     ['The Messy One','Pulled beef, crema, lime pickle',14],
+     ['Double Stuffed','Two tortillas, black beans, brisket',16],
+     special
+    ];
+    const extras=west?[
+     ['The Full Package','Footlong, skin-on fries, cola',18],
+     ['After Hours Combo','Midnight Melt, hot rings, malt',21],
+     ['Cut Loose','Garlic fries  4    /    extra meat  5',null],
+     ['Cold start','Black cherry cola  3    /    malt  5',null]
+    ]:[
+     ['Sugar & Spice','Two Sweet Heat tacos, hibiscus ice',22],
+     ['Late Night Special','Loaded taco, nachos, soda',18],
+     ['Forbidden Salsa','Chilli oil  2    /    salsa verde  3',null],
+     ['Cool it down','Lime soda  3    /    hibiscus ice  4',null]
+    ];
+     const text=(v,x,y,font,color=paper,limit=900,align='left')=>{
+      g.font=font;g.fillStyle=color;g.textAlign=align;g.fillText(v,x,y,limit);
+     };
+     g.fillStyle=west?'#07182a':'#28101c';g.fillRect(0,0,w,h);
+     g.strokeStyle=accent;g.lineWidth=4;g.strokeRect(12,12,w-24,h-24);
+     g.fillStyle=west?'#143d59':'#661637';g.fillRect(25,25,347,h-50);
+     text(st.name.toUpperCase(),198,87,'900 38px Arial',paper,305,'center');
+     g.save();g.translate(51,112);g.scale(1.15,1.15);
+     if(west)grillMark(g);else tacoMark(g);g.restore();
+     text(poster?'NIGHT SHIFT':'★  DAY  '+String(day).padStart(2,'0'),198,433,'bold 34px Arial',accent,312,'center');
+     text(west?'BAY  01':'BAY  02',198,507,'bold 62px monospace',paper,315,'center');
+     text('LOW QUAY   /   STALE',198,553,'bold 23px monospace',paper,312,'center');
+     text(poster?'COMBOS  +  EXTRAS':'HOUSE SPECIALS',409,79,'900 57px Arial',accent,664);
+     text('CREDITS',1351,74,'bold 27px monospace',paper,170,'right');
+     (poster?extras:rows).forEach(([title,details,price],j)=>{
+      const y=146+j*103;
+      g.fillStyle=west?'#284357':'#643048';g.fillRect(410,y-47,941,2);
+      text(!poster&&j===3?'★  '+title:title,410,y,'bold 46px Arial',!poster&&j===3?accent:paper,744);
+      text(details,412,y+39,'34px Arial','#d6d6dc',912);
+      if(price)text(price+' CR',1350,y+8,'bold 43px monospace',accent,180,'right');
+     });
+     text('PREVIEW   /   OFF SHIFT',409,562,'bold 27px monospace',accent,358);
+     text(poster?(west?'Size matters on a split shift.':'Extra sauce? Just ask.'):special[3],1354,562,'italic bold 34px Georgia',paper,535,'right');
+   };
+   const panel=enamelSign(st.id+(poster?'-specials':'-menu'),1408,608,draw);
+   if(!poster)prints.push({texture:panel.emissiveTexture,draw,day:dayOfService()});
+   return panel;
   }
   // Install a complete replacement only when the packed geometry is ready.
   // The lightweight service shells and the signs work even on a failed request.
@@ -1027,6 +1075,7 @@
   const seating=Seating(),diners=stageDiners(c,seating),cooks=stageCooks(c),dancers=stageWindowDancers(c),visitors=stageVisitors(c),patrons=stagePatrons(c,seating,()=>visitors.people);
   // api.live: the court that is running now (who sits where, where the patrons and visitors are): for checks and tests
   return api.live={seating,get patrons(){return patrons.people;},get visitors(){return visitors.people;},tick(time,walker){
+   updatePrint(time,walker);
    // Stream a single kit per frame on the city approach, outside the pad's loading budget.
    if(deliveries.length&&walker?.z>195)deliveries.shift()();
    cherry?.tick(time,walker);diners.tick(time,walker);cooks.tick(time,walker);dancers.tick(walker);visitors.tick(time,walker);patrons.tick(time,walker);const t=time||0;for(const f of puffs){const u=(t*.25+f.ph)%1;f.p.position.set(f.x+Math.sin(u*6+f.ph*9)*.15,Y+1.24+u*1.13,f.z);f.p.scaling.setAll(.6+u*1.6);f.p.visibility=Math.sin(u*P)*.53;}},dispose(){cherry?.dispose();diners.dispose();cooks.dispose();visitors.dispose();dancers.dispose();patrons.dispose();}};

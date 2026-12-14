@@ -50,6 +50,8 @@ For every destination, inventory the approach, exits, quest branches, side missi
 
 ## 05 · Social life and advertising
 
+- [x] Local kitchen print cycle. Both preview menus changed on a game-day boundary. The actual order panels retained the same two catalog IDs and prices. See [comparison and limitations](QUAY_DISPLAY_QA.md).
+
 - [x] Club identities only shipped in #862. Confirmed the live signs and caption band in Chrome. 17842ade0 locally protects Studio edits and illustrates six existing drinks, cybernetics, privacy and corporate campaigns. Verified both aspect ratios. See work/first/product-screens.png.
 
 - [x] 4bd7466e8 added silent Cherry gestures and Kiko acknowledgment blends over the existing rig. Keep the original encounter intact. Verify randomized eye contact, cooldowns, handoff, seating, rail ride and multiplayer proximity. Kiko has no facial morphs or eye/jaw controls in this rig. Facial expressions remain blocked pending compatible licensed source.
