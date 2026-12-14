@@ -35,7 +35,7 @@ test('the exterior tower remains visible at the doorway and in other camera pass
  const src=readFileSync(require.resolve('../void-runner/low-quay.js'),'utf8');
  const filter=src.slice(src.indexOf('  function clubGuest('),src.indexOf('  for(const mesh of world.getChildMeshes())distanceFilter'));
  const scene={activeCamera:{globalPosition:{z:384}},frustumPlanes:[]};
- const context={scene,FACADE_ID:'lowquay:plugplay-facade',world:{},yardEye:null,sealedRoom:{}};
+ const context={scene,FACADE_ID:'lowquay:plugplay-facade',world:{},yardEye:null,cabEye:null,sealedRoom:{}};
  const {distanceFilter,restoreVisibility}=require('node:vm').runInNewContext(filter+'\n;({distanceFilter,restoreVisibility})',context);
  const original=()=>true;
  const mesh={name:context.FACADE_ID+'-Smoked glazing',isDescendantOf:()=>true,isInFrustum:original};
@@ -81,7 +81,7 @@ test('warehouse stock and independent trucks are culled only behind a closed clu
  const filter=src.slice(src.indexOf('  function clubGuest('),src.indexOf('  for(const mesh of world.getChildMeshes())distanceFilter'));
  const scene={activeCamera:{globalPosition:{z:384}},frustumPlanes:[]};
  const room={x0:-49,x1:-34,z0:361,z1:392};
- const c={scene,FACADE_ID:'lowquay:plugplay-facade',world:{},yardEye:null,sealedRoom:room};
+ const c={scene,FACADE_ID:'lowquay:plugplay-facade',world:{},yardEye:null,cabEye:null,sealedRoom:room};
  const {distanceFilter,restoreVisibility}=require('node:vm').runInNewContext(filter+'\n;({distanceFilter,restoreVisibility})',c);
  for(const name of ['static','utility-vehicle-body_primitive0','quay:quay-loam-quay-loam','quay:quay-wafer-quay-wafer']){
   const original=()=>true;
