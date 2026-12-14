@@ -320,7 +320,10 @@
     else if(f.kind==='dock'){box(A,f.h,D,f.x,f.h/2,f.z,concrete,ry);const [ex,ez]=P(0,D/2+.01);box(A,.18,.02,ex,f.h-.09,ez,hazard,ry);for(const a of [-A/2+.6,A/2-.6]){const [bx,bz]=P(a,D/2+.08);box(.3,.45,.16,bx,f.h-.3,bz,black,ry);}
      // the roller shutter over the dock, a sodium flood above it, a bollard each side
      const [sx,sz]=P(0,-D/2+.04),sm=shutters[Math.floor(R()*3)];box(A-.6,3.2,.06,sx,f.h+1.6,sz,sm,ry);const [hx,hz]=P(0,-D/2+.2);box(A-.3,.35,.4,hx,f.h+3.35,hz,steel,ry);
-     const [fx,fz]=P(0,-D/2+.35);box(.6,.18,.4,fx,f.h+4,fz,black,ry);box(.5,.03,.3,fx,f.h+3.9,fz,lens.sodium,ry);const [px,pz]=P(0,D/2+2);pool('sodium',px,pz,7,7,1.1);const [wx,wz]=P(0,-D/2);wash('sodium',wx,f.h+2,wz,n,6,4,.4);made.lamps++;
+     const [fx,fz]=P(0,-D/2+.35);box(.6,.18,.4,fx,f.h+4,fz,black,ry);box(.5,.03,.3,fx,f.h+3.9,fz,lens.sodium,ry);const [px,pz]=P(0,D/2+2);pool('sodium',px,pz,7,7,1.1);
+     // Low omits the wall wash. Sample the dock flood at the shutter too.
+     if(low&&spill&&f.x<35&&f.z>-182&&f.z<-170&&quarter==='far-south')spill.sources.push([fx,fz,5.2,...COL.sodium,138]);
+     const [wx,wz]=P(0,-D/2);wash('sodium',wx,f.h+2,wz,n,6,4,.4);made.lamps++;
      for(const a of [-A/2-.5,A/2+.5]){const [bx,bz]=P(a,D/2+.6);cyl(.11,1,bx,.5,bz,hazard,0,0,8);}}}
    // ---- fire escapes ----
    for(const e of escapesIn(q)){made.escapes++;const {H,depth,half,ladder,ladderW,ladderLow}=ESC,t=e.t,u=e.u,at=(s,o)=>[e.x+t[0]*s+u[0]*o,e.z+t[1]*s+u[1]*o],ry=u[1]!==0?0:Math.PI/2,along=(w,h,d)=>u[1]!==0?[w,h,d]:[d,h,w];
@@ -384,7 +387,11 @@
    piece(-.20,.10,-.32,.32,2.65,2.78,black);
    piece(-.17,.07,-.28,.28,2.63,2.66,lens.sodium);
    const [lx,lz]=P(-.05,0);
-   if(spill&&u.id==='under-farsouth')spill.sources.push([lx,lz,6.2,1,.79,.55,140]);
+   if(spill&&u.id==='under-farsouth'){
+     spill.sources.push([lx,lz,6.2,1,.79,.55,140]);
+     // The landing lamp also catches the corrugated return above the cut.
+     if(low)spill.sources.push([...P(L-.65,0),9.2,1,.79,.55,365],[lx,lz,6.8,1,.79,.55,98]);
+   }
    const lamp=new B.SpotLight('stair-head-'+u.id,new B.Vector3(lx,2.62,lz),new B.Vector3(d[0],-.9,d[1]).normalize(),2.35,1.3,scene);
    lamp.parent=parent;lamp.diffuse=new B.Color3(1,.79,.55);
    lamp.intensity=65;lamp.range=10;lamp.renderPriority=5;

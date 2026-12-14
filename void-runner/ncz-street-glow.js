@@ -106,6 +106,12 @@
     const [px,pz]=at(0,1.1);pool(c,px,y0+.012,pz,3,3,1.25);wash(c,...at(0,0).flatMap((v,i)=>i?[1.2,v]:[v]),f.nx,f.nz,2.6,2.6,.4);}
    else if(f.kind==='lanterns'){   // a row of paper lanterns hanging from the awning's edge
     for(const s of [-1.8,-.6,.6,1.8]){const [x,z]=at(s,1.1);cyl(.16,.34,x,2.86,z,glowMat(c),undefined,8);box(.02,.36,.02,x,3.18,z,darkMat);}
+    // The lanterns at Main Street meet the west service lane. On Low,
+    // include the wall-facing half of their light in the street map.
+    if(low&&spill&&quarter==='far-south'&&f.x<53&&f.z>-172&&f.z<-161){
+      const rgb=hex(c);
+      spill.sources.push([...at(0,.32),8.8,rgb.r,rgb.g,rgb.b,235]);
+    }
     const [px,pz]=at(0,1.6);pool(c,px,y0+.012,pz,f.tx?5.8:3.4,f.tx?3.4:5.8,1.05);wash(c,...at(0,0).flatMap((v,i)=>i?[2.6,v]:[v]),f.nx,f.nz,5,2.6,.36);}
    else if(f.kind==='tube'){   // a small neon tube sign on the wall above the awning
     const [x,z]=at(0,.08),g=glowMat(c);box(...along(1.6,.045,.045),x,4.15,z,g);box(...along(1.6,.045,.045),x,4.75,z,g);box(...along(.045,.6,.045),x+(f.tx?-.78:0),4.45,z+(f.tz?-.78:0),g);box(...along(.045,.6,.045),x+(f.tx?.78:0),4.45,z+(f.tz?.78:0),g);

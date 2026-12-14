@@ -78,9 +78,20 @@
  /* (21 Nov 2026) An overheard line with a recording (voice-clips.js; Mission 004's associates, Mission 007's Juno Vex and the Blackrock associate) plays once as it shows,
     and the line stays up until the recording has been heard. Noticed: they stop talking (the voice stops). */
  const heardVoice={};
- const heardSecs=l=>{const s=MM.lineSecs(l&&l.text);try{const d=root.VoidVoiceClips?.duration?.(l.who,l.text)||0;return d>0?Math.max(s,d+.6):s;}catch{return s;}};
- function voiceHeard(key,i,l,source){if(heardVoice[key]===i)return;heardVoice[key]=i;try{if(root.VoidVoiceClips?.has?.(l.who,l.text))root.VoidAudio?.speak?.(l.who,l.text,false,false,false,undefined,source);}catch{}}
- function hush(key){if(heardVoice[key]==null)return;delete heardVoice[key];try{const n=root.VoidVoiceClips?.now;if(n&&!n.ended)root.VoidAudio?.cancel?.();}catch{}}
+ // Match only the recording owned by this subtitle. A slow response must not
+ // let the next turn cancel it. A failed or suspended device cannot trap a mission.
+ const heardSecs=l=>{
+  const reading=MM.lineSecs(l&&l.text);
+  try{
+   const clips=root.VoidVoiceClips,n=clips?.now,t=performance.now();
+   if(n&&!n.ended&&n.who===l.who&&n.text===l.text&&
+      t<(n.expectedEnd!=null?n.expectedEnd+500:n.requestedAt+24000))return Infinity;
+   return Math.max(reading,(clips?.duration?.(l.who,l.text)||0)+.6);
+  }catch{return reading;}
+ };
+ let preparing=null;
+ function voiceHeard(key,i,l,source){if(heardVoice[key]?.index===i)return;heardVoice[key]={index:i,line:l};try{if(root.VoidVoiceClips?.has?.(l.who,l.text))root.VoidAudio?.speak?.(l.who,l.text,false,false,false,undefined,source);}catch{}}
+ function hush(key){const line=heardVoice[key]?.line;if(!line)return;delete heardVoice[key];try{const n=root.VoidVoiceClips?.now;if(n&&!n.ended&&n.who===line.who&&n.text===line.text)root.VoidAudio?.cancel?.();}catch{}}
  function showSub(who,text,note){sub.hidden=false;sub.innerHTML='<small>OVERHEARD</small>';const b=document.createElement('span');b.textContent=note?text:giverName(who)+': '+text;if(note)b.style.opacity='.75';sub.append(b);}
  // ---------------------------------------------------------------- the running steps
  const run={};let lastT=performance.now();
@@ -106,6 +117,10 @@
    if(k==='overhear'){
     // A named speaker must be present before her turn can advance, even on Low or after re-entry.
     const speakers=(x.cast||[]).filter(c=>(o.say||[]).some(l=>l.who===c.id));
+    if(preparing!==x.key&&speakers.some(c=>cast.has(x.mission+'/'+c.id))){
+     preparing=x.key;
+     root.VoidAudio?.prepareLines?.((o.say||[]).filter(l=>l&&l.text).slice(0,8));
+    }
     if(speakers.some(c=>!cast.has(x.mission+'/'+c.id))){delete run[x.key];hush(x.key);continue;}
    }
    if(blocked)continue;
@@ -118,7 +133,7 @@
       showSub(speaker,lines[r.show].text);subShown=true;voiceHeard(x.key,r.show,lines[r.show],()=>posOf(speaker,x.mission)||posOf(o.npc,x.mission));}
      // walked away part-way (Awakening QA 20 Nov 2026: the subtitle just vanished): say why it paused, until they are in range again
      else if(!r.noticed&&!(r.st.noticed>0)&&(r.st.line>0||r.st.at>0)&&!(d<=MM.near(o))){showSub('','Too far away to hear them. Move closer (not right beside them).',true);subShown=true;}
-     if(r.done){delete run[x.key];sub.hidden=true;fire({type:'overhear',step:x.key});return;}}
+     if(r.done){delete run[x.key];hush(x.key);preparing=null;sub.hidden=true;fire({type:'overhear',step:x.key});return;}}
     else{const cx=cast.get(x.mission+'/'+o.npc);if(cx&&Array.isArray(cx.c.route)){const r=MM.tailStep(cx.tail,{d,dt,near:MM.near(o),close:MM.close(o),route:cx.c.route,speed:cx.c.speed||MM.DEF.tail.speed});cx.tail=r.st;
       if(r.pos){cx.pos={x:r.pos.x,z:r.pos.z};cx.node.position.x=r.pos.x;cx.node.position.z=r.pos.z;if(Number.isFinite(r.pos.yaw))cx.node.rotation.y=r.pos.yaw;}
       if(r.reset)say(r.why==='noticed'?'He noticed you. Hang back further: he heads back to where he started.':'You lost him. He is back where you first saw him: follow again.');

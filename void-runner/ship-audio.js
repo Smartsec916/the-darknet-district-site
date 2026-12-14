@@ -673,6 +673,10 @@
     speakNearby(id,text,source,_listener,ordinary=true){return speak(id,text,false,false,ordinary,undefined,source);},
     cancel,
     suspend,
+    prepareLines(lines) {
+      if(context && settings.enabled && settings.voiceEnabled && settings.voice)
+        voiceProvider?.prepareLines?.(context,lines);
+    },
     setVoiceProvider(provider) {
       cancel();
       voiceProvider = provider;
