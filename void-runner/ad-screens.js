@@ -459,7 +459,8 @@
  /* Is this a moment to keep quiet? No player position (sound off, a pod, VR), not out on the street, standing in a checkpoint lane, a conversation, a menu,
     or the radio's Relay talking. Returns 0 (silent) .. 1. */
  function loudness(me,quarter){
-  if(quarter==='highway'||quarter==='solar'||root.VoidCinematicPresentation?.active)return 0;   // the highway billboards are always silent (the owner, 7 Dec 2026: "without their sound")
+  if(quarter==='highway')return 0;
+  if(quarter==='solar'||root.VoidCinematicPresentation?.active)return 0;   // the highway billboards are always silent (the owner, 7 Dec 2026: "without their sound")
   // NeoChinatown's streets (and its alleys), Low Quay's city and High Quay: nowhere else (the NULL nightclub, the Corporate District, the Temple and every station stay quiet)
   const quay=quarter==='lowquay'?'low-quay-city':quarter==='highquay'?'high-quay-tech':null;
   if(!me||!(quay?me.area===quay:(me.area==='neochinatown'||me.area==='alley')))return 0;

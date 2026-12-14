@@ -111,8 +111,7 @@
    return n;}
   let joints,ack=null,nextAck=0,variant=-1;
   const undo=[];
-  function apply(dt){
-   lookTurn?.undo?.();
+  function apply(dt){lookTurn?.undo?.();
    for(const [q,base] of undo)q.copyFrom(base);
    undo.length=0;
    const w=mix.tick(dt);

@@ -67,7 +67,7 @@
   if(town){
    for(const v of businesses)interactions.push({id:v.id,action:'catalog-vendor',vendor:v.id,label:(v.kind==='food'?'ORDER AT ':'SHOP AT ')+v.name.toUpperCase(),position:[v.x,1.65,v.z-3.3],range:2});
 
-   for(const p of residents)interactions.push({id:p.id,action:'hq-resident',character:p.id,label:'TALK TO '+p.name.toUpperCase(),position:[p.x,1.65,p.z-1],range:2.5});
+   for(const p of residents)interactions.push({id:p.id,action:'hq-resident',character:p.id,label:'TALK TO '+p.name.toUpperCase(),position:[p.x,1.65,p.z-(p.id==='ellis-house'?2.3:1)],range:2.5});
   }
   return {id,planet:id,kind:'planet',location:'low-quay',name:town?'High Quay':'High Quay Rail Customs',bounds:town?[182,182]:[4,14],
    spawn:town?[0,1.68,-161]:[0,1.68,-9],yaw:0,interactions,signs:[],
