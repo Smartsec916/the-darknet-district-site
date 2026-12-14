@@ -1,6 +1,6 @@
 # Void Runner development checklist
 
-Working baseline on 14 December 2026 is Alpha 1.716, main 6c2685b16 (#860). Track one implementation per requirement. A tick means a specific delivered milestone has recorded evidence. Open items include earlier work needing a repeat or a broader pass. The [mission and asset ledger](VISUAL_FIDELITY_ROADMAP.md), [art standards](../VOID_RUNNER_ART_DIRECTION.md), [roadmap](AI_ROADMAP.md) and [handoff](AI_HANDOFF.md) are part of this checklist. Record the exact commit, tests, visuals, measured limits and next task after each stage.
+Working baseline on 14 December 2026 is Alpha 1.722, main f127b464f (#862). Track one implementation per requirement. A tick means a specific delivered milestone has recorded evidence. Open items include earlier work needing a repeat or a broader pass. The [mission and asset ledger](VISUAL_FIDELITY_ROADMAP.md), [art standards](../VOID_RUNNER_ART_DIRECTION.md), [roadmap](AI_ROADMAP.md) and [handoff](AI_HANDOFF.md) are part of this checklist. Record the exact commit, tests, visuals, measured limits and next task after each stage.
 
 ## 01 · Audit and release boundaries
 
@@ -36,6 +36,8 @@ For every destination, inventory the approach, exits, quest branches, side missi
 
 ## 04 · Encounter scheduling before new stories
 
+- [x] aa64ce8f3 tested 21 graph round-trips in Firestore, simultaneous authenticated starts, foreign release rejection, lease renewal and cooldown after release. Test logs in work/first/emulator.log and hub-rendered.log.
+
 - [x] b2745e7c3 implements per-account scheduling, expiry, release, configurable quiet periods, stale response handling and editor controls. Preserve intentional Cherry Byte supporting roles and Tea Room ownership.
 - [ ] Test concurrent authenticated devices, dropped renewals, declines, cancellation, invitation returns, long pauses and reconnects. Verify no queue at entrances and no interference with scripted movement, conversations, device calls, cinematics, busy scenes or missions. Test editor previews without account writes.
 - [x] 53357b938 and 8b8027144 provide 16 editable city graphs, distributed locations, outcome-dependent follow-up and exact walk bindings. Four Low Quay guest rehearsals include Joss comparing earnings and exposing the discrepancy.
@@ -43,6 +45,8 @@ For every destination, inventory the approach, exits, quest branches, side missi
 - [ ] Ensure named interactions, side quests, optional exploration, saved outcomes, access rules and any future inventory consequences agree with economy and lore. Rehearse all existing encounters and legacy clients.
 
 ## 05 · Social life and advertising
+
+- [x] Club identities only shipped in #862. Confirmed the live signs and caption band in Chrome. 17842ade0 locally protects Studio edits and illustrates six existing drinks, cybernetics, privacy and corporate campaigns. Verified both aspect ratios. See work/first/product-screens.png.
 
 - [x] 4bd7466e8 added silent Cherry gestures and Kiko acknowledgment blends over the existing rig. Keep the original encounter intact. Verify randomized eye contact, cooldowns, handoff, seating, rail ride and multiplayer proximity. Kiko has no facial morphs or eye/jaw controls in this rig. Facial expressions remain blocked pending compatible licensed source.
 - [ ] Check food court, walk, Hardwired and Plug & Play turn-taking and interruption with real players, including dated stories, jokes, club gossip and work. Preserve identity, verified ElevenLabs recordings, lip sync and ambient priority. Unrecorded lines currently follow browser voice availability. Further paid voice work needs separate authorization.
@@ -53,10 +57,13 @@ For every destination, inventory the approach, exits, quest branches, side missi
 
 ## 06 · Permanent homes
 
+- [x] 55995898e and aa64ce8f3. Local visit verification preserves the manual backup. Auth emulator and real Firestore transactions in the emulator yielded one key after competing claims from two accounts and fresh logins.
+
 - [x] b81a3c786 and d17e06370 connect the owner-approved Admin recording, V1 inbox, High Quay walk thresholds, Ellis, account registry, keycards, eligibility policy, city maps and building and apartment filters. 130eaddd8 puts the prompt in front of the counter. Simulated loss of 104, refresh to 107, wake, hall and street passed in isolated Chrome. Keep the first pod mandatory.
 - [ ] Verify signed-in progression, cloud save timing, duplicate claims, transactional exclusivity, nontransferable access, existing accounts, disconnect and retries, mission and NPC reservations, simultaneous editor writes, revocation and unauthorized attempts. Test the actual menu login, keycard re-entry, every city and system, ship and cargo continuity, active jobs, private room visibility, invalid units, offline fallback, desktop and VR input. No production promotion before these checks.
 
 ## 07 · Private content, integration, balancing and media
+
 
 - [ ] Complete shared campaign/skirmish rules audit after features converge. Compare movement, damage, enemy behavior, progression locks, equipment, rewards, respawn and difficulty under matched scenarios. Review gameplay pacing, income and spending, shop and mission prices, freight, scarcity, optional paths, repeat rewards, late-game balance and softlocks. Record proposed balance deltas separately and expose appropriate controls through existing studios.
 - [ ] Run final complete visual, cinematic, accessibility, audio, network, multiplayer, save migration, performance and regression audits. Repair, rerun, release verified public changes incrementally and verify production. Leave hardware limitations explicit.
