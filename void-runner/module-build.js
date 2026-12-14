@@ -106,8 +106,14 @@
    const rows=[['B1','DATA CENTRE'],['G','RECEPTION'],['1','SUITE 100'],['2','SUITE 200'],['3','LEGAL'],['4','EXECUTIVE']];rows.forEach(([f,n],i)=>{g.fillStyle='#e8e2d4';g.font='bold 18px monospace';g.fillText(f,24,96+i*56);g.font='16px Arial';g.fillStyle='#b8b2a4';g.fillText(n,70,96+i*56);});},'mod-dir');}
   // the rack fronts: albedo (bezels, drive bays, handles) and the LEDs (two frames side by side: the blink swaps them)
   function rackTex(){if(TX._rk)return TX._rk;const W=512,H=1024,units=[];for(let v=0;v<4;v++){let y=10;const list=[];while(y<H/4-14){const u=[10,20,40][Math.floor(rand()*3)];list.push([y,u,Math.floor(rand()*4)]);y+=u+3;}units.push(list);}
-   const alb=canvas(W,H,(g)=>{g.fillStyle='#121418';g.fillRect(0,0,W,H);for(let v=0;v<4;v++){const y0=v*H/4;for(const [y,u,k] of units[v]){g.fillStyle=['#24272c','#1b1e22','#2c2f34','#202226'][k];g.fillRect(14,y0+y,W/2-28,u);g.fillStyle='rgba(255,255,255,.06)';g.fillRect(14,y0+y,W/2-28,1.5);
-     if(u>=20){g.fillStyle='#0c0d0f';for(let x=40;x<W/2-60;x+=22)g.fillRect(x,y0+y+4,16,u-8);}g.fillStyle='#4a4e54';g.fillRect(18,y0+y+2,5,u-4);g.fillRect(W/2-23,y0+y+2,5,u-4);}}
+   const alb=canvas(W,H,(g)=>{g.fillStyle='#303437';g.fillRect(0,0,W,H);for(let v=0;v<4;v++){const y0=v*H/4;for(const [y,u,k] of units[v]){g.fillStyle=['#474b50','#393e43','#4f5459','#3b4046'][k];g.fillRect(14,y0+y,W/2-28,u);g.fillStyle='rgba(255,255,255,.06)';g.fillRect(14,y0+y,W/2-28,1.5);
+     if(u>=20){
+      for(let x=40;x<W/2-78;x+=22){
+       g.fillStyle='#1d2024';g.fillRect(x,y0+y+3,18,u-6);
+       g.fillStyle='#4a5156';g.fillRect(x+2,y0+y+5,14,3);
+       g.fillStyle='#383e43';for(let a=10;a<u-4;a+=4)g.fillRect(x+2,y0+y+a,14,1);
+      }
+     }g.fillStyle='#969b9b';g.fillRect(18,y0+y+2,5,u-4);g.fillRect(W/2-23,y0+y+2,5,u-4);}}
     g.drawImage(g.canvas,0,0,W/2,H,W/2,0,W/2,H);},'mod-rack');
    const led=canvas(W,H,(g)=>{g.fillStyle='#000';g.fillRect(0,0,W,H);for(let f=0;f<2;f++)for(let v=0;v<4;v++){const y0=v*H/4;for(const [y,u] of units[v]){for(let i=0;i<(u>=20?5:3);i++){const r=rand();if(f===1&&rand()<.35)continue;g.fillStyle=r<.6?'#2cff7a':r<.8?'#5ab4ff':r<.93?'#ffb02a':'#ff3a2a';g.fillRect(f*W/2+W/2-74+i*11,y0+y+u/2-3,7,6);}
       if(rand()<.45){g.fillStyle=rand()<.7?'#2cff7a':'#5ab4ff';g.fillRect(f*W/2+26,y0+y+u/2-2,5,5);}}}},'mod-rack-led');
@@ -310,7 +316,7 @@
   const screenMat=(id,key,tex)=>{const st=modState[id];const m=P('scr-'+id+'-'+key,{dyn:tex,unlit:true});(st.screens??=[]).push(m);return m;};
   // ---- real lights ----
   // A fixed room-order cap can strand the service bay with no light.
-  const movingPool=NET||C.mods.some(m=>m.type==='shop-back');
+  const movingPool=NET||C.mods.some(m=>m.type==='shop-back'||m.type==='server-room');
   const realLights=[],cap=low?1:Math.min(6,C.mods.length*2),anchors=[];
   function pointLight(modId,[x,y,z],hex,intensity,range){if(movingPool){const mn=modState[modId].node;mn.computeWorldMatrix(true);anchors.push({p:B.Vector3.TransformCoordinates(new B.Vector3(x,y,z),mn.getWorldMatrix()),c:B.Color3.FromHexString(hex),i:intensity,r:range,mod:modId});return null;}
    if(realLights.length>=cap)return null;const mn=modState[modId].node;mn.computeWorldMatrix(true);const p=B.Vector3.TransformCoordinates(new B.Vector3(x,y,z),mn.getWorldMatrix());
@@ -321,7 +327,7 @@
    // Fitted workshop and arena kits use authored room coordinates and
    // carry their finishes in vertex data. Never recenter them on import.
    const office=file==='district/office.glb';
-   const service=file==='district/contractor.glb'||file==='district/service-bay.glb';
+   const service=file==='district/compute.glb'||file==='district/contractor.glb'||file==='district/service-bay.glb';
    const arena=file==='district/arena.glb',quilt=file==='district/quilt.glb',painted=service||arena||office||quilt||file==='district/gongfu.glb'||file==='district/teatable.glb';
    if((low&&!painted)||!root.VoidAssets?.loadContainer){standIn?.();return;}
    const node=cur;
@@ -458,14 +464,17 @@
     // ceiling light panels: the aisles and the cubicle blocks (a dead one)
     for(const [x,z] of [[-4.95,1.95],[-4.95,3.85],[-4.95,-1.95],[-4.95,-3.85],[-1.05,1.95],[-1.05,3.85],[.85,1.95],[.85,3.85],[-1.05,-1.95],[-1.05,-3.85],[-3,0],[-3,3],[-3,-3],[1,0],[4.35,3],[4.4,-3.1],[4.6,0]]){
      box2(S.alu,x-.33,x+.33,t.ceil-.03,t.ceil,z-.63,z+.63);box2(x===-1.05&&z===-3.85?P('lamp-dead',{c:'#3a3c3e',rough:.4}):lamp,x-.3,x+.3,t.ceil-.035,t.ceil-.03,z-.6,z+.6);}},
-   'server-room'(mod,t){const pl=t.plan,R=pl.rack,rk=rackTex(),front=P('rack-front',{c:'#ffffff',dyn:rk.alb,tile:1,rough:.4,metal:.3,emTex:rk.led}),back=P('rack-back',{c:'#ffffff',dyn:rk.back,tile:1,rough:.6}),lamp=lampOf(mod.id),body=P('rack-body',{c:'#1a1c20',tex:'district-interior/kit_gunmetal_color.jpg',tile:1,rough:.45,metal:.7});
+   'server-room'(mod,t){const pl=t.plan,R=pl.rack,rk=rackTex(),front=P('rack-front',{c:'#ffffff',dyn:rk.alb,tile:1,rough:.55,metal:.18,emTex:rk.led}),back=P('rack-back',{c:'#ffffff',dyn:rk.back,tile:1,rough:.6}),lamp=lampOf(mod.id),body=P('rack-body',{c:'#1a1c20',tex:'district-interior/kit_gunmetal_color.jpg',tile:1,rough:.45,metal:.7});
     modState[mod.id].blink=rk.led;
-    pl.rows.forEach(([x0,x1,f],r)=>{const fx=f==='e'?x1:x0,bxx=f==='e'?x0:x1,sg=f==='e'?1:-1;for(let i=0;i<R.n;i++){const z0=R.z0+i*R.w,z1=z0+R.w,zc=(z0+z1)/2;box2(body,x0,x1,0,2.05,z0+.005,z1-.005);
+    const shells=[],loading=!!root.VoidAssets?.loadContainer;
+    const block=(m,...p)=>shells.push(box2(m,...p,loading));
+    if(loading)prop('district/compute.glb',[0,0,0],0,null,null,{shells});
+    pl.rows.forEach(([x0,x1,f],r)=>{const fx=f==='e'?x1:x0,bxx=f==='e'?x0:x1,sg=f==='e'?1:-1;for(let i=0;i<R.n;i++){const z0=R.z0+i*R.w,z1=z0+R.w,zc=(z0+z1)/2;block(body,x0,x1,0,2.05,z0+.005,z1-.005);
       const v=(i+r*2)%4;plane(front,.56,1.95,[fx+sg*.006,1.02,zc],f==='e'?-HALF:HALF,false,0,new B.Vector4(0,1-(v+1)/4,.5,1-v/4));plane(back,.56,1.95,[bxx-sg*.006,1.02,zc],f==='e'?HALF:-HALF);
-      box2(S.dark,x0+.05,x1-.05,2.05,2.09,z0+.05,z1-.05);for(let k=0;k<4;k++)box2(S.black,x0+.15+k*.22,x0+.27+k*.22,2.09,2.092,z0+.1,z1-.1);
+      block(S.dark,x0+.05,x1-.05,2.05,2.09,z0+.05,z1-.05);for(let k=0;k<4;k++)block(S.black,x0+.15+k*.22,x0+.27+k*.22,2.09,2.092,z0+.1,z1-.1);
       if(r===pl.core.row&&i===pl.core.i){const tag=P('core-tag',{dyn:signTex('CORE B4','#1a1400','#c8a040',256,64,'bold 40px monospace'),rough:.5});plane(tag,.3,.075,[fx+sg*.012,1.92,zc],f==='e'?-HALF:HALF);box2(S.ledR,fx+sg*.004,fx+sg*.014,2.0,2.03,zc-.24,zc+.24);}}
      // end caps with the row letter, a strip light over the aisle
-     for(const z of [R.z0,R.z0+R.n*R.w]){box2(S.gun,x0,x1,0,2.1,z-.015,z+.015);const lt=P('row-'+r,{dyn:signTex(String.fromCharCode(65+r),'#e8e8e8','#20232a',128,128,'bold 90px Arial'),rough:.5});plane(lt,.22,.22,[(x0+x1)/2,1.8,z+(z<R.z0+.1?-.02:.02)],z<R.z0+.1?0:PI);}
+     for(const z of [R.z0,R.z0+R.n*R.w]){block(S.gun,x0,x1,0,2.1,z-.015,z+.015);const lt=P('row-'+r,{dyn:signTex(String.fromCharCode(65+r),'#e8e8e8','#20232a',128,128,'bold 90px Arial'),rough:.5});plane(lt,.22,.22,[(x0+x1)/2,1.8,z+(z<R.z0+.1?-.02:.02)],z<R.z0+.1?0:PI);}
      // the ladder tray over the row, cables in it, drop rods to the ceiling
      const tx=(x0+x1)/2,ty=2.42,zA=R.z0-.2,zB=R.z0+R.n*R.w+.2;for(const s of [-.2,.2])box2(S.steel,tx+s-.012,tx+s+.012,ty,ty+.08,zA,zB);for(let z=zA;z<zB;z+=.3)box2(S.steel,tx-.2,tx+.2,ty,ty+.015,z-.012,z+.012);
      for(const [k,c] of [[-.1,'#8a7a2a'],[0,'#2a3a5a'],[.1,'#3a3a3a']])cyl(P('cable'+k,{c,rough:.6}),.05,zB-zA,[tx+k,ty+.05,(zA+zB)/2],8,HALF);for(const z of [zA+.2,zB-.2])box2(S.steel,tx-.01,tx+.01,ty+.08,t.ceil,z-.01,z+.01);});
@@ -473,12 +482,12 @@
     for(const x of [-1,1.6])for(const z of [.4,2.6]){box2(S.dark,x-.07,x+.07,t.ceil-.06,t.ceil,z-.65,z+.65);box2(lamp,x-.04,x+.04,t.ceil-.065,t.ceil-.06,z-.6,z+.6);}
     box2(S.steel,-3.5,3.5,2.42,2.5,3.6,3.62);box2(S.steel,-3.5,3.5,2.42,2.5,3.98,4);cyl(P('cable-y',{c:'#8a7a2a',rough:.6}),.06,7,[0,2.47,3.8],8,0,HALF);
     // cooling units (two), ducts; the UPS; fire-suppression cylinders; the console
-    for(const x of [-3.5,-2.7]){box2(P('crac',{c:'#b0b4b4',tex:'district-interior/kit_steel_color.jpg',tile:1.2,rough:.45,metal:.4}),x-.39,x+.39,0,1.9,-3.9,-3.1);for(let y=.2;y<1.5;y+=.06)box2(S.dark,x-.33,x+.33,y,y+.025,-3.105,-3.095);
-     box2(P('crac-disp',{em:'#5ab4ff',unlit:true}),x-.12,x+.12,1.62,1.72,-3.096,-3.094);box2(S.steel,x-.3,x+.3,1.9,t.ceil,-3.85,-3.3);}
+    for(const x of [-3.5,-2.7]){block(P('crac',{c:'#b0b4b4',tex:'district-interior/kit_steel_color.jpg',tile:1.2,rough:.45,metal:.4}),x-.39,x+.39,0,1.9,-3.9,-3.1);for(let y=.2;y<1.5;y+=.06)block(S.dark,x-.33,x+.33,y,y+.025,-3.105,-3.095);
+     box2(P('crac-disp',{em:'#5ab4ff',unlit:true}),x-.12,x+.12,1.62,1.72,-3.096,-3.094);block(S.steel,x-.3,x+.3,1.9,t.ceil,-3.85,-3.3);}
     box2(S.black,3.25,3.9,0,1.8,-2.7,-1.9);box2(P('ups-disp',{em:'#40d080',unlit:true}),3.245,3.25,1.4,1.52,-2.45,-2.15);for(let y=.2;y<1.2;y+=.1)box2(S.dark,3.244,3.25,y,y+.04,-2.65,-1.95);
     for(const z of [-2.35,-1.85]){cyl(S.red,.36,1.35,[-3.68,.68,z],16);cyl(S.dark,.12,.12,[-3.68,1.42,z],10);cyl(S.steel,.04,t.ceil-1.45,[-3.68,1.45+(t.ceil-1.45)/2,z],8);}plane(P('fire-sign',{dyn:signTex('FIRE SUPPRESSION · DO NOT ENTER ON ALARM','#e8e0d0','#5a1a16',1024,128,'bold 44px Arial'),unlit:true}),1.2,.15,[-3.893,1.8,-2.1],-HALF);
-    box2(S.gun,1.2,3,.72,.76,-3.9,-3.3);box2(S.dark,1.25,2.95,0,.72,-3.88,-3.84);const cs=screenMat(mod.id,'console',consoleTex());for(const [x,u] of [[1.75,0],[2.45,1]]){bx(S.black,[.6,.36,.03],[x,1.12,-3.75],0);plane(cs,.57,.33,[x,1.12,-3.73],PI,false,0,new B.Vector4(u*.5,0,u*.5+.5,1));}
-    box2(P('keyboard',{c:'#1a1b1d',rough:.6}),1.9,2.3,.76,.78,-3.55,-3.4);chair(2.1,-2.9,PI);
+    block(S.gun,1.2,3,.72,.76,-3.9,-3.3);block(S.dark,1.25,2.95,0,.72,-3.88,-3.84);const cs=screenMat(mod.id,'console',consoleTex());for(const [x,u] of [[1.75,0],[2.45,1]]){block(S.black,x-.3,x+.3,.94,1.3,-3.765,-3.735);plane(cs,.57,.33,[x,1.12,-3.73],PI,false,0,new B.Vector4(u*.5,0,u*.5+.5,1));}
+    block(P('keyboard',{c:'#1a1b1d',rough:.6}),1.9,2.3,.76,.78,-3.55,-3.4);chair(2.1,-2.9,PI);
     {const sg=P('dc-sign',{dyn:signTex('DATA CENTRE · AUTHORISED STAFF ONLY','#d8d2c4','#14161a',1024,128,'bold 48px Arial'),unlit:true});plane(sg,1.8,.22,[1.4,2.35,-3.885],PI);}
     // sprinkler mains over everything, floor markings around the cooling units
     for(const z of [-2.5,1.5])cyl(S.red,.06,7.6,[0,t.ceil-.18,z],8,0,HALF);box2(S.amberPaint,-3.9,-2.25,.001,.004,-3.05,-3);},
@@ -1114,7 +1123,21 @@ const sh=P('shade-green',{c:'#1e3a2a',rough:.45,metal:.3});cyl(S.black,.01,Ch-2.
   for(const mod of C.mods){const t=M.TYPES[mod.type],sty=styleOf(mod.type);const node=new B.TransformNode('module-'+mod.id,scene);node.parent=rootN;node.position.set(mod.cx,0,mod.cz);node.rotation.y=mod.rot*HALF;if(NET)node.metadata={chunk:Math.floor(mod.cx/40)+','+Math.floor(mod.cz/40)};
    modState[mod.id]={node,sty,t,mod,lightsOff:false};cur=node;lightsOn[mod.id]=true;
    shell(mod,t,sty);try{(BUILD[mod.type]||(()=>{}))(mod,t,sty);}catch(e){console.warn('[modules] build '+mod.type,e);}
-   if(mod.type==='shop-back'){
+   if(mod.type==='server-room'){
+    for(const x of [-2.4,1.32]){
+     box2(S.dark,x-.6,x+.6,2.91,2.99,-2.83,-2.67);box2(lampOf(mod.id),x-.54,x+.54,2.9,2.91,-2.79,-2.71);
+    }
+    if(low){
+     pointLight(mod.id,[-.48,2.35,.92],'#d6e7ff',4.38,7.4);
+     pointLight(mod.id,[1.12,2.10,-1.48],'#ffdcab',4.95,7.3);
+     pointLight(mod.id,[-2.4,2.5,-2.8],'#c1deea',2.75,7.6);
+    }
+    else{
+     for(const x of [-1,1.6])pointLight(mod.id,[x,2.33,1.48],'#bcdeff',4.5,5.4);
+     pointLight(mod.id,[-2.4,2.5,-2.8],'#c1deea',3.7,4.3);
+     pointLight(mod.id,[1.32,2.36,-2.57],'#ffdcab',5.5,6.6);
+    }
+   }else if(mod.type==='shop-back'){
     if(low)pointLight(mod.id,[0,2.43,0],'#ffdab4',2.8,8.7);
     else{
      pointLight(mod.id,[1.77,1.86,-2.38],'#91cbd8',3.3,4.5);
