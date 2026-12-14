@@ -68,6 +68,14 @@ The 3D game no longer targets mobile. Optimise for modern desktop and laptop PCs
 - Large scenes may be built in Blender but stay organised and manageable to integrate. Generated assets must fit the existing world and keep gameplay working.
 - Licensing and packaging rules still apply (`VOID_RUNNER_ASSET_LICENSES.md`, `VOID_RUNNER_ASSET_PIPELINE.md`): no unprotected proprietary assets in the public repo.
 
+### Fitted characters and dialogue close-ups (13 December 2026)
+
+- Compare the signed-off silhouette, complexion, hairstyle, clothing and posture under actual room lights. Record the source model revision, bind units, joint names and animation inventory before adding detail. Keep licensed bodies and face patches in their private pipeline. Refit the measurements whenever the source changes.
+- For a compatible rig, attach secondary surfaces in rest coordinates and share the existing skeleton. Sweep tapering locks, shaped seams and mechanical collars in a single mesh. Bridge cloth across adjacent leg weights. Inspect the transition through sitting, talking, rising and walking from both sides. Grade a garment separately when the body shares its atlas.
+- Fit eyelid rims, lashes and curved eye surfaces to measured profiles. Test full closure and return to neutral. Check a seated face at conversation distance as well as in profile. Tiny independently culled speech meshes can leave an open hole. Keep them active with their visible actor, verify both speakers against their actual recordings and check the listener remains silent.
+- Use light from practical fixtures and restore highlight headroom before adding intensity. Look for planes around the nose, cheeks and lips, avoid uniform skin highlights, and distinguish ceramic, alloy, fabric and skin. Use sole and seat contact shadows tied to the pose. Keep the contact plane inside the supporting surface.
+- Share repeated furniture, retain a complete fallback until its replacement is present and reuse the same collision measurements. Exercise Low and full detail. Compare matched camera positions, device memory, frame times and 1% lows. Record outliers and avoid attributing a shared machine's entire memory usage to a model.
+
 ### Modernisation order and consistency
 Replace Tron-like graphics progressively, **player-visible areas first, then outward**. Keep one coherent world across: NeoChinatown streets and buildings; the District exterior; the security vestibule; the main District interior; the VR Play area; the arcade; the Sleeping Pod room; the store and social areas; the nightclub; and other connected environments (Milked and the future Corporate District and Zen Zephyr Temple included). The goal is one believable world, not a pile of attractive unrelated assets. Do not rewrite gameplay systems under cover of graphics work. Protected areas (Sleeping Pod room, bedroom music player, VR play-area layout, licensed companions) stay protected unless the owner asks.
 

@@ -1380,6 +1380,27 @@
       return x>=a.x-4&&x<=b.x+4&&y>=a.y-3&&y<=b.y+3&&z>=a.z-4&&z<=b.z+4;
     });
   }
+  // Ordinary street transfers have no closed doors to mask missing geometry.
+  // Keep the normal full-scene warmup when possible. Once every solid at
+  // the destination is ready, a distant download must not strand the player.
+  async function waitForStreet(task,spawn){
+    const nearby=arrivalMeshes(spawn);
+    if(!nearby.length)throw Error('Missing street arrival geometry');
+    await task.wait('scene',async()=>{
+      const start=performance.now();
+      for(;;){
+        task.check();
+        scene.incrementRenderId();
+        let ready=true;
+        for(const mesh of nearby){
+          if(!mesh.isDisposed()&&!mesh.isReady(true))ready=false;
+        }
+        if(ready&&nearby.some(mesh=>!mesh.isDisposed())&&
+           (scene.isReady()||performance.now()-start>=2500))return;
+        await new Promise(resolve=>setTimeout(resolve,40));
+      }
+    },'street arrival');
+  }
   // One renderer-owned ledger spans gameplay street replacements. Preview,
   // guest, interior and unpartitioned builds keep their original behavior.
   let streetOwnership=null,lastStreetSweep=0;
@@ -1465,6 +1486,7 @@
         const doors=districtHandle.gates?.doors.list.filter(door=>door.lane===task.gateLane&&door.can)||[];
         await waitForGate(task,doors.flatMap(door=>door.parts.map(part=>part.mesh)),true);
       }else if(task.gateSpawn)await waitForGate(task,arrivalMeshes(task.gateSpawn),false);
+      else if(task.streetArrival)await waitForStreet(task,task.streetArrival);
       else await task.wait('scene',()=>scene.whenReadyAsync(),'neochinatown');
       diagnostics.location=def.name;diagnostics.meshCount=scene.meshes.length;return;
     }
