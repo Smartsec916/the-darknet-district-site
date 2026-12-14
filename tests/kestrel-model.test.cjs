@@ -36,3 +36,48 @@ test('the page loads it; shipModel dresses the model and keeps the code Kestrel 
  assert.match(r,/VoidKestrel\.dress\(model,\{scene,landed:!!opts\.landed,allegiance\}\)/);assert.match(r,/const positions=\[\],indices=\[\],normals=\[\],uvs=\[\],rings=/,'the code Kestrel stays');
  assert.match(r,/fitGround\(ground\)/);assert.ok((r.match(/VoidKestrel/g)||[]).length>=4);assert.match(r,/\.\.\.kestrel\}/);
 });
+test('Kestrel fittings are separate single-draw meshes with no duplicated hull maps',()=>{
+ let bytes=0;
+ for(const [name,max] of [['kestrel-spine',9000],['boarding-truss',8000]]){
+  const {j,b}=glb('assets/models/ships/'+name+'.glb');
+  bytes+=b.length;
+  assert.equal(j.images?.length||0,0);
+  assert.equal(j.meshes.length,1);
+  assert.equal(j.meshes[0].primitives.length,1);
+  const p=j.meshes[0].primitives[0],a=j.accessors[p.attributes.POSITION];
+  assert.equal(a.count,j.accessors[p.attributes.COLOR_0].count);
+  assert.ok(j.accessors[p.indices].count/3<=max);
+  if(name==='boarding-truss')assert.ok(Math.abs(a.min[1]*2.2+1.9-.12)<.01);
+  else assert.ok(a.min[2]<-2.3&&a.max[2]<.7&&a.min[1]>-.5,'clear of nose gear');
+ }
+ assert.ok(bytes<800000);
+});
+test('fittings arrive independently, share their surface and never install on an abandoned ship',()=>{
+ const callbacks=new Set(),copies=[],requests=[];
+ let source;
+ const assets={container:()=>source,onLoaded(fn){callbacks.add(fn);return ()=>callbacks.delete(fn);},
+  requestModel:id=>requests.push(id),instance(id,parent){copies.push(parent);return {getChildMeshes:()=>[]};}};
+ const context={VoidAssets:assets,BABYLON:{Color3:class{static Black(){return new this();}},StandardMaterial:class{dispose(){}},PBRMaterial:class{},Engine:{}}};
+ require('node:vm').runInNewContext(read('void-runner/kestrel-model.js'),context);
+ const scene={onBeforeRenderObservable:{add(){},remove(){}}};
+ function ship(){
+  const stops=[],n={getDescendants:()=>[{name:'hull'}],getChildMeshes:()=>[],isDisposed:()=>false,
+   onDisposeObservable:{addOnce:fn=>stops.push(fn)},leave:()=>stops.forEach(fn=>fn())};
+  return context.VoidKestrel.dress(n,{scene});
+ }
+ const left=ship(),failed=ship();
+ assert.equal(callbacks.size,2);
+ left.leave();
+ assert.equal(callbacks.size,1);
+ for(const fn of callbacks)fn(requests[0],false);
+ assert.equal(copies.length,0);
+ assert.equal(callbacks.size,0);
+ const current=ship();
+ source={meshes:[{getTotalVertices:()=>3}],materials:[]};
+ for(const fn of callbacks)fn('ship:kestrel-spine',true);
+ const cached=ship();
+ assert.equal(source.materials.length,1);
+ assert.deepEqual(copies,[current,cached]);
+ assert.equal(callbacks.size,0);
+ assert.equal(failed.metadata.kestrel.gear(),1);
+});
