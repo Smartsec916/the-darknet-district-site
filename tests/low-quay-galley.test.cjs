@@ -75,3 +75,29 @@ test('both venues return each performer to the pole origin on successive changes
   }
  }finally{engine.dispose();}
 });
+
+test('warehouse stock and independent trucks are culled only behind a closed club wall',()=>{
+ const src=readFileSync(require.resolve('../void-runner/low-quay.js'),'utf8');
+ const filter=src.slice(src.indexOf('  function clubGuest('),src.indexOf('  for(const mesh of world.getChildMeshes())distanceFilter'));
+ const scene={activeCamera:{globalPosition:{z:384}},frustumPlanes:[]};
+ const room={x0:-49,x1:-34,z0:361,z1:392};
+ const c={scene,FACADE_ID:'lowquay:plugplay-facade',world:{},yardEye:null,sealedRoom:room};
+ const {distanceFilter,restoreVisibility}=require('node:vm').runInNewContext(filter+'\n;({distanceFilter,restoreVisibility})',c);
+ for(const name of ['static','utility-vehicle-body_primitive0','quay:quay-loam-quay-loam','quay:quay-wafer-quay-wafer']){
+  const original=()=>true;
+  const b={minimumWorld:{x:-102,z:333},maximumWorld:{x:-98,z:346}};
+  const owner={name:'standalone'};
+  const m={name,material:{name:'lq-rack-deck'},parent:{parent:owner},isDescendantOf:()=>false,isInFrustum:original,getBoundingInfo:()=>({boundingBox:b})};
+  distanceFilter(m);assert.equal(m.isInFrustum,original);
+  if(name==='static')m.isDescendantOf=()=>true;
+  else owner.name='utility-vehicle';
+  distanceFilter(m);
+  assert.equal(m.isInFrustum(scene.frustumPlanes),false);
+  assert.equal(m.isInFrustum([]),true);
+  for(const key of ['hasThinInstances','hasInstances']){m[key]=true;assert.equal(m.isInFrustum(scene.frustumPlanes),true);m[key]=false;}
+  scene.activeCamera.isRigCamera=true;assert.equal(m.isInFrustum(scene.frustumPlanes),true);scene.activeCamera.isRigCamera=false;
+  c.sealedRoom=null;assert.equal(m.isInFrustum(scene.frustumPlanes),true);c.sealedRoom=room;
+  b.maximumWorld={x:-51,z:375};assert.equal(m.isInFrustum(scene.frustumPlanes),true);
+  restoreVisibility.get(m)();assert.equal(m.isInFrustum,original);
+ }
+});

@@ -79415,7 +79415,7 @@
       "spawn"
     ]
   },
-  "revision": "03eebb35e220917e",
+  "revision": "8ffa1004dfeb36b0",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -95559,25 +95559,25 @@
     },
     {
       "source": "void-runner/low-quay.js",
-      "line": 866,
+      "line": 876,
       "text": "root.VoidRailPA?.say(phase,stopName(stop),{x:2,y:3,z});",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/low-quay.js",
-      "line": 870,
+      "line": 880,
       "text": "root.VoidRailPA?.say('departure',stopName(from),speaker);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/low-quay.js",
-      "line": 902,
+      "line": 912,
       "text": "root.VoidRailPA?.say(servicePhase,'Low Quay',{x:16,y:3,z:284});",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/low-quay.js",
-      "line": 929,
+      "line": 939,
       "text": "if(R.t>=R.dur-4&&!R.announced){R.announced=true;root.VoidRailPA?.say('approach',stopName(trainStop),speaker);}",
       "kind": "source-reference"
     },
@@ -103430,7 +103430,7 @@
     "void-runner/area-ambience.js": "c16cf52f8a00d04285b5221aa0eb5f7d39909b0ab201da8891006093e566d0f0",
     "void-runner/area-map.js": "f3f3872ab9d5fdbec33fbb2c84d673bfd14ff2f3af3f7c87a1452d230c0865ec",
     "void-runner/asset-endpoint.js": "08cc7eda8021d32c4e17b3c0d36f5ec29b2c09b4e7d3b3282ea1a5959c691581",
-    "void-runner/asset-pipeline.js": "e185e3c6dc8e3b985aeca3f570a64e076e6df8c2d6f29497deda338d1ad26dd8",
+    "void-runner/asset-pipeline.js": "8f1a2618e185574fc7b8037a3e3d98fdcbd30ff5cb69865d450abfc15741bfb4",
     "void-runner/asset-url.js": "d7bee2484227ec701ff950a8acf2bead1477af9108061a629993e5fc6ececdf6",
     "void-runner/avatar-preview.js": "49fc0fd31a95e4d8a78968688a50a299381779839aadbc9aabe3f253a48db052",
     "void-runner/babylon-integration.js": "8572e0d5e05693e1e3d325f84167ca3c260c41d2df6fb289cf1604b46c09ed25",
@@ -103574,7 +103574,7 @@
     "void-runner/low-quay-city.js": "8efb075a01c5f233120af2e2929f8eb839f1c0ecb41e4e1dd265f14758d31b95",
     "void-runner/low-quay-club.js": "21f19e90b5433f1cb5b5a8ec93d670203059ba083d79d6a04ff8fd0352334003",
     "void-runner/low-quay-court.js": "db4e7a97bc18acf1f41f023b6bbc7a5455521701727e57d9e3f59d4de18ee1d1",
-    "void-runner/low-quay.js": "42865339d7e72f5eda0c23bc3c7411f27f25eba4fddf2ce9a416e3e5303c21b6",
+    "void-runner/low-quay.js": "fd4fe82b00996db9fee84d0351bb80685d45b14d0137730eadf0ac2f2f65be11",
     "void-runner/lucky-cat.js": "ffd9366d9a813a05c928d66364ba72ec702d670313dd926ba5e45539b73d1b03",
     "void-runner/main-story.js": "2afec6aabcfe0f5bf54a89478c1a3873244916c31e2acf476f3d44c112d6ebff",
     "void-runner/market-social.js": "7a6ff8ccecb3cf1cdc524ff2144ca311fe71642e913d310ef937fda5045d9d6d",
@@ -103629,7 +103629,7 @@
     "void-runner/ncz-industrial.js": "9ce9e2c02a9e91d727917a4966f7863a0081251160c45290e2179c6c46903081",
     "void-runner/ncz-nightclub.js": "7f7e2c683b26b7d364d3ed134e6f6923fcff41da3399d9160906fb3c572f21f3",
     "void-runner/ncz-nightlife.js": "294624d5e52ae2ac2537fcee76f9a9814a9c6206efaaaf64ceaff8d8f081eea3",
-    "void-runner/ncz-npc-destination.js": "5926f4b85c3b63898d3bbcd4b0117f01aadcc7fd413846c7d03b1897bd41f640",
+    "void-runner/ncz-npc-destination.js": "67ddfccd226049b739125e2a819222d842474863d0fff8f1814475e21234fcc8",
     "void-runner/ncz-npc-ownership.js": "2da20532c4840d019fd642baf35fa975a1050b2ac024c54fbc8b7deaab90d603",
     "void-runner/ncz-outskirts-life.js": "6d7976ff5655a62ac39cca452661744c1a5c408c356f6a0a938216ed64dfdec9",
     "void-runner/ncz-quarters.js": "d12ded5622bb6571c6829135042be53a6e57f20cdda605785187eac47d066e8e",

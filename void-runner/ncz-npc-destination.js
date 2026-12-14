@@ -729,7 +729,7 @@
     if(parent.getScene()!==rec.scene)throw new Error('Invalid isolated parent');
     if(privateGuardModels){
      try{
-      const provider=privateGuardTextureAudit?assets.createSceneModelProvider(rec.scene,{verifyTextureDisposal:true}):assets.createSceneModelProvider(rec.scene);
+      const provider=privateGuardTextureAudit?assets.createSceneModelProvider(rec.scene,{verifyTextureDisposal:true,verifyOriginalAssetDisposal:true}):assets.createSceneModelProvider(rec.scene);
       if(!provider||!['ownsScene','container','requestModel','onLoaded','instance','dispose'].every(k=>typeof provider[k]==='function')||provider.ownsScene(rec.scene)!==true||provider.ownsScene(scope.sourceScene)!==false)throw Error('Invalid private guard provider ownership');
       rec.guardProvider=provider;
      }catch(error){rec.assetUnconfirmed=true;throw error;}

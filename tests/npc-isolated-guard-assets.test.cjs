@@ -221,3 +221,69 @@ test('unconfirmed private texture registration prevents model mount and drain',a
   assert.equal(p.instance('guard',parent),null);assert.equal(clones,1);
   assert.deepEqual(s.textures,[t]);assert.equal(p.failed.has('guard'),false);
  });
+
+ // Strict original mesh/node/material auditing is independent of texture auditing.
+ const originalKeys=['meshes','transformNodes','materials'];
+ function originalScene(){const s=scene();s.materials=[];return s;}
+ function originalAsset(s,key){
+  const observers=[],observable={observers,addOnce(callback){const token={callback};observers.push(token);return token;}};
+  return {getScene:()=>s,onDisposeObservable:observable,dispose(){
+   for(const token of observers.splice(0))token.callback(this);
+   const index=s[key].indexOf(this);if(index>=0)s[key].splice(index,1);
+  }};
+ }
+ function originalContainer(s){
+  const c=model(s);for(const key of originalKeys)c[key]=[originalAsset(s,key)];
+  c.dispose=function(){this.disposed++;for(const key of originalKeys)for(const a of this[key])a.dispose();};
+  return c;
+ }
+ const strictOriginal=(s,c)=>A.createSceneModelProvider(s,{load:async()=>c,verifyOriginalAssetDisposal:true});
+ test('strict original audit observes detached originals and drains exactly once',async()=>{
+  const s=originalScene(),c=originalContainer(s);s.materials.push(c.materials[0]);
+  const p=strictOriginal(s,c);assert.equal(await p.requestModel('guard',def),true);
+  assert.equal(p.dispose(),true);assert.equal(s.materials.length,0);
+  assert.equal(p.dispose(),true);assert.equal(c.disposed,1);
+ });
+ test('strict original audit rejects disposal that only clears detached lists',async()=>{
+  const s=originalScene(),c=originalContainer(s);
+  c.dispose=function(){this.disposed++;for(const key of originalKeys)this[key].length=0;};
+  const p=strictOriginal(s,c);assert.equal(await p.requestModel('guard',def),true);
+  assert.equal(p.dispose(),false);assert.equal(p.dispose(),false);assert.equal(c.disposed,1);
+  assert.equal(p.failed.has('guard'),true);
+ });
+ test('strict original audit rejects disposal events with a retained registry identity',async()=>{
+  const s=originalScene(),c=originalContainer(s),retained=c.meshes[0];s.meshes.push(retained);
+  retained.dispose=function(){for(const token of this.onDisposeObservable.observers.splice(0))token.callback(this);};
+  const p=strictOriginal(s,c);assert.equal(await p.requestModel('guard',def),true);
+  assert.equal(p.dispose(),false);assert.equal(s.meshes.includes(retained),true);
+  assert.equal(p.failed.has('guard'),true);
+ });
+ for(const [label,mutate] of [
+  ['replaced mesh list',(c,s)=>{c.meshes=[originalAsset(s,'meshes')];}],
+  ['removed material observer',c=>{c.materials[0].onDisposeObservable.observers.length=0;}],
+  ['disposed original node',c=>{c.transformNodes[0].dispose();}],
+  ['appended unexpected material',(c,s)=>{c.materials.push(originalAsset(s,'materials'));}],
+ ]){
+  test('strict original audit rejects '+label+' before mount',async()=>{
+   const s=originalScene(),c=originalContainer(s),parent={getScene:()=>s,isDisposed:()=>false};
+   let clones=0;c.instantiateModelsToScene=()=>{clones++;throw Error('controlled clone marker');};
+   const p=strictOriginal(s,c);assert.equal(await p.requestModel('guard',def),true);mutate(c,s);
+   assert.equal(p.instance('guard',parent),null);assert.equal(clones,0);
+   assert.equal(p.failed.has('guard'),true);assert.equal(p.dispose(),false);assert.equal(c.disposed,0);
+  });
+ }
+ test('strict original audit rejects foreign and multiply claimed originals',async()=>{
+  const s=originalScene(),c=originalContainer(s);c.meshes=[originalAsset(originalScene(),'meshes')];
+  const p=strictOriginal(s,c);assert.equal(await p.requestModel('guard',def),false);
+  assert.equal(p.dispose(),false);assert.equal(c.disposed,0);
+  const a=originalContainer(s),b=originalContainer(s);b.materials=[a.materials[0]];
+  const q=A.createSceneModelProvider(s,{load:async(spec,target,task,id)=>id==='a'?a:b,verifyOriginalAssetDisposal:true});
+  assert.equal(await q.requestModel('a',def),true);assert.equal(await q.requestModel('b',def),false);
+  assert.equal(q.dispose(),false);assert.equal(a.disposed+b.disposed,0);
+ });
+ test('strict original audit permits unchanged originals to reach clone creation',async()=>{
+  const s=originalScene(),c=originalContainer(s),parent={getScene:()=>s,isDisposed:()=>false};
+  let clones=0;c.instantiateModelsToScene=()=>{clones++;throw Error('controlled clone marker');};
+  const p=strictOriginal(s,c);assert.equal(await p.requestModel('guard',def),true);
+  assert.equal(p.instance('guard',parent),null);assert.equal(clones,1);assert.equal(p.failed.has('guard'),false);
+ });
