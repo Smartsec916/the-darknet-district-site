@@ -1307,12 +1307,21 @@ def encounter_opportunity(db, uid):
     return jsonify(encounters.opportunity(db, uid, request.get_json(silent=True)))
 
 
+@api.post('/chance-encounters/schedule')
+@signed_in
+def encounter_schedule(db, uid):
+    import void_runner_encounters as encounters
+    return jsonify(encounters.schedule(db, uid, request.get_json(silent=True)))
+
+
 @api.post('/chance-encounters/resume')
 @signed_in
 def resume_encounter(db, uid):
     import void_runner_encounters as encounters
     body = request.get_json(silent=True)
-    return jsonify(encounters.resume(db, uid, body.get('id') if isinstance(body, dict) else None))
+    if not isinstance(body, dict):
+        raise encounters.DraftError('Choose an encounter.')
+    return jsonify(encounters.resume(db, uid, body.get('id'), encounters.client_id(body)))
 
 
 @api.post('/chance-encounters/drop')

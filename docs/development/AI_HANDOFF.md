@@ -1,5 +1,7 @@
 # The Darknet District — current AI handoff
 
+**World immersion · 14 Dec 2026 · codex/world-immersion.** New work in work/district-fidelity after Alpha 1.716. No release yet. The encounter scheduler uses one transactional vr_encounter_schedule document per player, a 120-second renewable lease, 90 seconds of quiet time by default and the Chance Encounter Editor’s per-graph betweenSeconds override. Hosted Cherry shares her walk. Tea visitors use the same gate. Old No Strings clients keep the invitation retry. Both server and client are needed before enabling new content. In-memory Firestore tests exercise interleaved requests, not live contention. Next verify separate signed-in clients, reconnect and expiry on a test backend. Continue with geographically separated city graphs, ambient actors, club identity, advertising, audio, Solar and account-backed residency. Do not allocate a home from local save data.
+
 **14 Dec 2026 · Current checkpoint.** Alpha 1.716 verified live at 6c2685b16 (#860). The high-speed Landing to Low Quay city shuttle is deployed. Work in work/district-fidelity on codex/quay-express-review. Next profile the last five seconds into the city and the return frame-time delta using the production comparison below. Keep the visible door, aisle, truss and side-window checks. Then continue the apron study and performer contacts near 105/106. Port the apron changes selectively onto this revision, preserving the new shuttle code. The separate coastal route shipped with #853.
 
 ## 13 Dec 2026 — District to Old Town

@@ -1,5 +1,7 @@
 # The Darknet District — Active AI Roadmap
 
+**World immersion · 14 Dec 2026 · codex/world-immersion.** New work in work/district-fidelity after Alpha 1.716. No release yet. The encounter scheduler uses one transactional vr_encounter_schedule document per player, a 120-second renewable lease, 90 seconds of quiet time by default and the Chance Encounter Editor’s per-graph betweenSeconds override. Hosted Cherry shares her walk. Tea visitors use the same gate. Old No Strings clients keep the invitation retry. Both server and client are needed before enabling new content. In-memory Firestore tests exercise interleaved requests, not live contention. Next verify separate signed-in clients, reconnect and expiry on a test backend. Continue with geographically separated city graphs, ambient actors, club identity, advertising, audio, Solar and account-backed residency. Do not allocate a home from local save data.
+
 ## 2026-11-28 owner direction — District careers and jurisdiction
 
 - **District home base.** Admin offers exclusive equipment and upgrades and more local side jobs. The District is a place to meet other players and find crew. Side jobs tell local stories and add a modest income. The Main Mission shows what is happening across the universe and stays optional once the player can leave Servo.
