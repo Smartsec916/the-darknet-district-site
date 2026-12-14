@@ -135,3 +135,61 @@ test('unconfirmed private texture registration prevents model mount and drain',a
  assert.equal(p.instance('guard',parent),null);assert.equal(clones,0);
  assert.equal(p.failed.has('guard'),true);assert.equal(p.dispose(),false);assert.equal(c.disposed,0);
 });
+
+ // The strict renderer-owned guard pool must observe original detached texture
+ // disposal even when the container was never instantiated in the scene.
+ function observedTexture(s){
+  const observers=[];
+  const observable={observers,addOnce(callback){const token={callback};observers.push(token);return token;}};
+  return {getScene:()=>s,onDisposeObservable:observable,dispose(){
+   for(const token of observers.splice(0))token.callback(this);
+   const index=s.textures.indexOf(this);if(index>=0)s.textures.splice(index,1);
+  }};
+ }
+ test('strict private texture audit accepts observed detached disposal exactly once',async()=>{
+  const s=scene(),c=model(s),t=observedTexture(s);c.textures=[t];
+  c.dispose=function(){this.disposed++;t.dispose();this.textures.length=0;};
+  const p=A.createSceneModelProvider(s,{load:async()=>c,verifyTextureDisposal:true});
+  assert.equal(await p.requestModel('guard',def),true);
+  assert.equal(s.textures.length,0);assert.equal(p.dispose(),true);
+  assert.equal(p.dispose(),true);assert.equal(c.disposed,1);
+ });
+ test('strict private texture audit quarantines a false container drain even if the original list is emptied',async()=>{
+  const s=scene(),c=model(s),t=observedTexture(s);c.textures=[t];
+  c.dispose=function(){this.disposed++;this.textures.length=0;};
+  const p=A.createSceneModelProvider(s,{load:async()=>c,verifyTextureDisposal:true});
+  assert.equal(await p.requestModel('guard',def),true);
+  assert.equal(p.dispose(),false);assert.equal(p.dispose(),false);
+  assert.equal(c.disposed,1);assert.equal(p.failed.has('guard'),true);
+ });
+ test('strict private texture audit rejects original list substitution before container disposal',async()=>{
+  const s=scene(),c=model(s),t=observedTexture(s);c.textures=[t];
+  const p=A.createSceneModelProvider(s,{load:async()=>c,verifyTextureDisposal:true});
+  assert.equal(await p.requestModel('guard',def),true);
+  c.textures=[observedTexture(s)];
+  assert.equal(p.dispose(),false);assert.equal(c.disposed,0);
+ });
+ test('strict private texture audit rejects removed original observer before disposal',async()=>{
+  const s=scene(),c=model(s),t=observedTexture(s);c.textures=[t];
+  const p=A.createSceneModelProvider(s,{load:async()=>c,verifyTextureDisposal:true});
+  assert.equal(await p.requestModel('guard',def),true);
+  t.onDisposeObservable.observers.length=0;
+  assert.equal(p.dispose(),false);assert.equal(c.disposed,0);
+ });
+ test('strict private texture audit refuses foreign and multiply claimed original wrappers',async()=>{
+  const s=scene(),c=model(s),foreign=observedTexture(scene());c.textures=[foreign];
+  const p=A.createSceneModelProvider(s,{load:async()=>c,verifyTextureDisposal:true});
+  assert.equal(await p.requestModel('guard',def),false);assert.equal(p.dispose(),false);assert.equal(c.disposed,0);
+  const a=model(s),b=model(s),shared=observedTexture(s);a.textures=[shared];b.textures=[shared];
+  const q=A.createSceneModelProvider(s,{load:async(spec,target,task,id)=>id==='a'?a:b,verifyTextureDisposal:true});
+  assert.equal(await q.requestModel('a',def),true);assert.equal(await q.requestModel('b',def),false);
+  assert.equal(q.dispose(),false);assert.equal(a.disposed+b.disposed,0);
+ });
+ test('strict private texture audit observes a late detached import before closing the pool',async()=>{
+  const s=scene(),c=model(s),t=observedTexture(s),wait=deferred();c.textures=[t];
+  c.dispose=function(){this.disposed++;t.dispose();};
+  const p=A.createSceneModelProvider(s,{load:()=>wait.promise,verifyTextureDisposal:true});
+  const pending=p.requestModel('guard',def);await Promise.resolve();
+  assert.equal(p.dispose(),false);wait.resolve(c);assert.equal(await pending,false);
+  assert.equal(p.dispose(),true);assert.equal(c.disposed,1);
+ });

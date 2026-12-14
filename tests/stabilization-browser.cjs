@@ -273,7 +273,7 @@ const channel=process.env.BROWSER_CHANNEL||'msedge',result={resources:[],vr:[],t
   const id='isolated-guard-browser-fixture',def={src:'assets/models/isolated-guard-browser-fixture.glb',scale:1,yaw:0};
   const left=new B.Scene(engine),right=new B.Scene(engine),pools=[],clones=[];
   const authoredHumanIds=new Set(['crowd:npc-security','crowd:fixer-01','crowd:communion-tech']);
-  const imports=[],make=(scene,authoredLoads=null)=>{const pool=A.createSceneModelProvider(scene,{load:async (spec,target,task,key)=>{
+  const imports=[],make=(scene,authoredLoads=null,options={})=>{const pool=A.createSceneModelProvider(scene,{...options,load:async (spec,target,task,key)=>{
     imports.push(target);
     let localBuffer=buffer.slice(0);
     if(authoredLoads&&authoredHumanIds.has(key)){
@@ -504,7 +504,7 @@ const channel=process.env.BROWSER_CHANNEL||'msedge',result={resources:[],vr:[],t
    const cacheBefore=authored?new Set(engine.getLoadedTexturesCache()):null;
    const registriesClear=(snap,scenes)=>snap.length>0&&scenes.every(s=>snap.every(({key,items})=>Array.isArray(s[key])&&items.every(item=>!s[key].includes(item))));
    const rendererAudit=authored?createRendererSceneDisposalEvidence({engine,sourceScene:source}):null;
-   const humanFactory=createIsolatedSceneFactory({B,engine,Q,quality:'low',assets:{createSceneModelProvider:scene=>(humanPool=make(scene,authoredLoads))},privateGuardModels:true,privateHumanGuardModels:true,requireGateCleanup:true,confirmGateDisposed:context=>{
+   const humanFactory=createIsolatedSceneFactory({B,engine,Q,quality:'low',assets:{createSceneModelProvider:(scene,options)=>(humanPool=make(scene,authoredLoads,options))},privateGuardModels:true,privateHumanGuardModels:true,privateGuardTextureAudit:authored,requireGateCleanup:true,confirmGateDisposed:context=>{
     if(!authored)return false;
     externalContexts.push(context);
     diagnostics.externalCalls.push({allowed:externalAllowed,sceneDisposed:humanResources.scene.isDisposed===true,scopeExact:context.scope===humanCleanupContext?.scope,resourcesExact:context.resources===humanResources,gateExact:context.gate===humanGate});

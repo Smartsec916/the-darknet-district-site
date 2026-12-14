@@ -398,9 +398,10 @@
 
  // Trusted isolated Babylon scene resources. No player scene exchange, global
  // asset-cache mutation or automatic NPC activation occurs in this adapter.
- function createIsolatedSceneFactory({B,engine,quality='medium',assets,looks,Q,groundY,authorizeActivation,confirmGateDisposed,confirmAssetDisposed,requireGateCleanup=false,privateGuardModels=false,privateHumanGuardModels=false}={}){
+ function createIsolatedSceneFactory({B,engine,quality='medium',assets,looks,Q,groundY,authorizeActivation,confirmGateDisposed,confirmAssetDisposed,requireGateCleanup=false,privateGuardModels=false,privateHumanGuardModels=false,privateGuardTextureAudit=false}={}){
   if(typeof B?.Scene!=='function'||typeof B?.TransformNode!=='function'||!engine)throw new TypeError('Missing isolated scene dependencies');
   if(privateHumanGuardModels&&!privateGuardModels)throw new TypeError('Private human guards require private guard models');
+  if(typeof privateGuardTextureAudit!=='boolean'||(privateGuardTextureAudit&&!privateGuardModels))throw new TypeError('Private texture audit requires private guard models');
   if(privateGuardModels&&(!requireGateCleanup||typeof assets?.createSceneModelProvider!=='function'))throw new TypeError('Private guards require strict gate cleanup and a scene model provider');
   const records=new WeakMap();
   function sceneDisposed(rec){
@@ -728,7 +729,7 @@
     if(parent.getScene()!==rec.scene)throw new Error('Invalid isolated parent');
     if(privateGuardModels){
      try{
-      const provider=assets.createSceneModelProvider(rec.scene);
+      const provider=privateGuardTextureAudit?assets.createSceneModelProvider(rec.scene,{verifyTextureDisposal:true}):assets.createSceneModelProvider(rec.scene);
       if(!provider||!['ownsScene','container','requestModel','onLoaded','instance','dispose'].every(k=>typeof provider[k]==='function')||provider.ownsScene(rec.scene)!==true||provider.ownsScene(scope.sourceScene)!==false)throw Error('Invalid private guard provider ownership');
       rec.guardProvider=provider;
      }catch(error){rec.assetUnconfirmed=true;throw error;}
@@ -814,7 +815,7 @@
   const verifyGate=rendererSceneEvidence===undefined?confirmGateDisposed:context=>registeredScopes.has(context.scope)&&rendererSceneEvidence.confirm(context)===true&&confirmGateDisposed(context)===true;
   let preparing=false,cancelled=false;
   const current=s=>!cancelled&&sourceDriver.destinationScopeCurrent(s)===true&&!cancelled;
-  const factory=createIsolatedSceneFactory({B,engine,quality,assets,looks,Q,groundY,confirmGateDisposed:verifyGate,confirmAssetDisposed,requireGateCleanup:true,privateGuardModels,privateHumanGuardModels,
+  const factory=createIsolatedSceneFactory({B,engine,quality,assets,looks,Q,groundY,confirmGateDisposed:verifyGate,confirmAssetDisposed,requireGateCleanup:true,privateGuardModels,privateHumanGuardModels,privateGuardTextureAudit:privateGuardModels&&rendererSceneEvidence!==undefined,
    authorizeActivation:request=>current(request.scope)&&request.actor===request.scope.actor&&
     sourceDriver.resolveDestinationPreparation(request.scope)?.clip===request.pose.clip&&current(request.scope)});
   const captureGateCleanup=context=>{
