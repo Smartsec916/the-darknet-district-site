@@ -79415,7 +79415,7 @@
       "spawn"
     ]
   },
-  "revision": "102a33af9887136a",
+  "revision": "db8522d18b10d595",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -95541,25 +95541,25 @@
     },
     {
       "source": "void-runner/low-quay.js",
-      "line": 664,
+      "line": 682,
       "text": "root.VoidRailPA?.say(phase,stopName(stop),{x:2,y:3,z});",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/low-quay.js",
-      "line": 668,
+      "line": 686,
       "text": "root.VoidRailPA?.say('departure',stopName(from),speaker);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/low-quay.js",
-      "line": 700,
+      "line": 718,
       "text": "root.VoidRailPA?.say(servicePhase,'Low Quay',{x:16,y:3,z:284});",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/low-quay.js",
-      "line": 726,
+      "line": 744,
       "text": "if(R.t>=R.dur-4&&!R.announced){R.announced=true;root.VoidRailPA?.say('approach',stopName(trainStop),speaker);}",
       "kind": "source-reference"
     },
@@ -100851,7 +100851,7 @@
     },
     {
       "source": "void-runner/quay-freight-art.js",
-      "line": 406,
+      "line": 416,
       "text": "box(steel,x,2.9,z,.24,5.8,.24);sign('GREENHOUSE  →',x,6.6,z,9.6,1.65,-Math.PI/2,true);   // the owner, 7 Dec 2026: \"'01 ->' should say 'Greenhouse ->'\"",
       "kind": "source-reference"
     },
@@ -103556,7 +103556,7 @@
     "void-runner/low-quay-city.js": "f7ddd74d33bdbe2e6093656b8ee824c16354c0101176fe141c1a59917835d6bd",
     "void-runner/low-quay-club.js": "478d4229bbff091e863fef8ef7aa8b14c72c2134578abb6bfc49220754f79984",
     "void-runner/low-quay-court.js": "68357a67df1c6fea36c0e5eaa028d4ba5bf1d223e30becf7e18e9a648c788e51",
-    "void-runner/low-quay.js": "3dc1521b5ccc4cae69e29b0e723994daf8fabeebf146ab0960cc613390fa0fbf",
+    "void-runner/low-quay.js": "2b5af5fcdc1f299de62ac8d8decbf6ccf86d4a3c5ed07ac2dc8ab1afce1305c3",
     "void-runner/lucky-cat.js": "ffd9366d9a813a05c928d66364ba72ec702d670313dd926ba5e45539b73d1b03",
     "void-runner/main-story.js": "2afec6aabcfe0f5bf54a89478c1a3873244916c31e2acf476f3d44c112d6ebff",
     "void-runner/market-social.js": "7a6ff8ccecb3cf1cdc524ff2144ca311fe71642e913d310ef937fda5045d9d6d",
@@ -103669,9 +103669,9 @@
     "void-runner/prologue-integration.js": "1ec8d1fcf97178c9a94dba4d62622928d1dfee597b359d08e4b5eb5d90d66fb7",
     "void-runner/quay-boarding-ramps.js": "820bd051cb61ccdebb24230754d8043b1d512180c330e4e3b54a2dd839d85f99",
     "void-runner/quay-coastal-rail.js": "fc353c285cdd73116de8e13bd59d109fe479494e18dec8b7464cdd8374f2f5d5",
-    "void-runner/quay-freight-art.js": "42b067ea2192b482ec139e2c1b6cb3d36c2ebda1a81209469e89837009348673",
+    "void-runner/quay-freight-art.js": "9d435473d526d257cc1fb31ad65ef4bf4231ab5cfadac20b7a1336e25da7eba0",
     "void-runner/quay-freight-jobs.js": "297019c35fc852a3ae72b05dcdf4251f584fca08c13c3db9878649223d79dd1c",
-    "void-runner/quay-freight-road.js": "2381bd5b2daaa2e1889f84f5ac47cec8e05fb1f3d1b57fcf70824727a0dab05c",
+    "void-runner/quay-freight-road.js": "a70b1534a0aea2f4cb143c80727e7c429d5dbaa234b3e70cad4a7c33ae4a0485",
     "void-runner/quay-highway-life.js": "ad23c7fab4feea8a7ed631e693c0ce0b90347279ef605315aa04286f8bebc302",
     "void-runner/quay-location-maps.js": "4138b2601f6bafe8c97d8a0c86392fc8ee03ea7450e60d01775b139999dd014e",
     "void-runner/quay-north-farms.js": "962d72e1d5cffbb26c6aa804dad184f0f1421698970f12a74f63a4fdc68cbbe9",
@@ -103679,7 +103679,7 @@
     "void-runner/quay-rail-underpass.js": "536f217e06a44701aea30a8d3770b64927690ae0877d7a86c907d865caf13b8a",
     "void-runner/quay-return-causeway.js": "03c0f00adb2f817e470fe815247f74ed89e2d74042dd8a7ed692c04670043caa",
     "void-runner/quay-solar-field.js": "f845a710c27b75813ce5ea27e1343f2bdf832019ecd7a513f7f8eb06d593ded3",
-    "void-runner/quay-story-freight.js": "5f2e61c5a12d513dcc745e89900247ab4760fd3d8af9d3636fb8956aba4dff8d",
+    "void-runner/quay-story-freight.js": "84f2d1fa24e6cf85682be3fc806fd3cf53e033bff2e58e0564317547b17f67e5",
     "void-runner/quay-west-highlands.js": "fbc51abe9ede2f26b7e2a194abc3e353f299aa5909aa527240f9b3caccdee751",
     "void-runner/radio.js": "a9d04c53cfb34748f9c30054ffdb28f02a5fb87114883c71149b691e0ff5c313",
     "void-runner/relay-radio.js": "99b016e1f7e382db82c9678523bd156468fee3e8934bf9f328571039902b3a1e",
