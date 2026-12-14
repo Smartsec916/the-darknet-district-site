@@ -352,8 +352,38 @@
   const lampSpots=[];for(let x=-38;x<=38;x+=5)lampSpots.push([x,Z.padA+.5]);for(let z=Z.padA+5;z<Z.padB-6;z+=5){lampSpots.push([-39.5,z],[39.5,z]);}for(let x=-39;x<=-17;x+=5)lampSpots.push([x,Z.padB-.5]);for(let x=18;x<=39;x+=5)lampSpots.push([x,Z.padB-.5]);
   for(const [x,z] of lampSpots)place(lampKit,x,0,z);
   S.box(hazard,80,.07,.07,0,1.0,Z.padA+.5);S.box(hazard,.07,.07,PAD.z1-PAD.z0,-39.5,1.0,(PAD.z0+PAD.z1)/2);S.box(hazard,.07,.07,PAD.z1-PAD.z0,39.5,1.0,(PAD.z0+PAD.z1)/2);
+  const stationFloor=mat('station-paving','#bfc3c4',{spec:.19,pow:40});
+  function surfaceStation(m){
+   // The station floor is cut around the stairwells. Project in metres
+   // after merging to keep joints aligned along all cut edges.
+   if(!stationFloor.diffuseTexture){
+    const slab=tex('express-tiles',512,512,(g,w,h)=>{
+     const roll=rnd(775);
+     for(let i=0;i<4;i++)for(let j=0;j<8;j++){
+      const x=i*128,y=j*64,a=97+Math.floor(roll()*15);
+      g.fillStyle='rgb('+a+','+(a+4)+','+(a+7)+')';g.fillRect(x,y,128,64);
+      g.fillStyle='#494b51';g.fillRect(x,y,2,64);g.fillRect(x,y,128,2);
+      g.fillStyle='#919399';g.fillRect(x+2,y+2,1,62);
+     }
+     for(let i=0;i<14000;i++){
+      g.fillStyle=i%3?'rgba(37,32,26,.17)':'rgba(246,228,206,.15)';
+      g.fillRect(roll()*w,roll()*h,1+roll()*3,roll()*1.65);
+     }
+    });
+    slab.wrapU=slab.wrapV=B.Texture.WRAP_ADDRESSMODE;
+    slab.anisotropicFilteringLevel=4;slab.updateSamplingMode(B.Texture.TRILINEAR_SAMPLINGMODE);
+    stationFloor.diffuseTexture=slab;
+   }
+   m.material=stationFloor;
+   const v=m.getVerticesData('position'),n=m.getVerticesData('normal'),uv=m.getVerticesData('uv');
+   for(let i=0,j=0;i<v.length;i+=3,j+=2){
+    uv[j]=(Math.abs(n[i])>.5?v[i+2]:v[i])/4;
+    uv[j+1]=(Math.abs(n[i+1])>.5?v[i+2]:v[i+1])/4;
+   }
+   m.setVerticesData('uv',uv);
+  }
   // ---- the station platform and the line's deck at the pad ----
-  for(const [a,b,c,d] of tunnels.pad.cut([-16,3.6,Z.stA,Z.stB],tunnels.pad.holes))S.box(concD,b-a,1.44,d-c,(a+b)/2,-.68,(c+d)/2);
+  for(const [a,b,c,d] of tunnels.pad.cut([-16,3.6,Z.stA,Z.stB],tunnels.pad.holes))S.box(stationFloor,b-a,1.44,d-c,(a+b)/2,-.68,(c+d)/2);
   const [a,b,c,d]=tunnels.pad.landings[1];S.box(concD,b-a,.45,d-c,(a+b)/2,-.225,(c+d)/2);
   S.box(yel,.3,.04,Z.stB-Z.stA,3.1,.06,(Z.stA+Z.stB)/2);S.box(hazard,.1,.12,Z.stB-Z.stA,-15.9,.5,(Z.stA+Z.stB)/2);   // the platform reaches to within a step of the train
   for(const l of ramps.main)ramps.draw(l,(m,x,y,z,w,h,d,ry,rz)=>S.box(m,w,h,d,x,y,z,ry,0,rz),{steel,amber,dark});
@@ -388,8 +418,79 @@
    st.box(amber,.75,.03,.17,1.28,4.25,stz+offset);
   }
   // ---- THE TRAIN (one hollow car, built once, in two cars with a nose at each end; it is also the ride) ----
+  // The detailed module replaces only the seating and overhead shelf.
+  // Keep a complete car through slow loads, missing assets and scene changes.
+  const expressId='quay:express',expressAssets=root.VoidAssets,expressCars=[];
+  function fitExpress(id){
+   if(scene.isDisposed||parent.isDisposed())return;
+   const c=expressAssets.container(id),source=c?.meshes.find(m=>m.getTotalVertices());
+   if(!source)return;
+   if(!source.material?.metadata?.express){
+    const finish=new B.PBRMaterial(id+'-finish',scene);
+    finish.metadata={express:true};finish.roughness=.58;finish.metallic=id===expressId?.17:.42;
+    finish.usePhysicalLightFalloff=false;finish.maxSimultaneousLights=8;
+    c.materials.push(finish);source.material=finish;source.useVertexColors=true;source.hasVertexAlpha=false;
+   }
+   if(id!==expressId){
+    // The existing crossbeams carry the roof if the upgrade is offline.
+    function rib(x,y,z){
+     const frame=expressAssets.instance(id,parent);if(!frame)return;
+     frame.position.set(x,y,z);
+     for(const part of frame.getChildMeshes())part.isPickable=false;
+    }
+    for(let d=-15;d<=15;d+=5)rib(-1.07,4.37,stz+d);
+    for(let z=Z.hallA+4;z<Z.hallB;z+=6)rib(-1.66,4.94,z);
+    return;
+   }
+   for(const {car,backup,lamps} of expressCars){
+    const group=new B.TransformNode('express-interior',scene);group.parent=car;
+    const targets=[];
+    try{
+     for(const center of [-9,9])for(const side of [-1,1])for(const end of [-1,1]){
+      const unit=expressAssets.instance(expressId,group);
+      if(!unit)throw Error('express interior unavailable');
+      unit.position.z=center+end*4.85;unit.rotation.y=side<0?Math.PI:0;
+      const parts=unit.getChildMeshes().filter(p=>p.getTotalVertices());
+      if(!parts.length)throw Error('empty express interior');
+      for(const part of parts){part.isPickable=false;part.name='express-seat';targets.push(part);}
+     }
+    }catch(error){group.dispose();console.warn('[Low Quay rail]',error.message);continue;}
+    for(const light of lamps)light.includedOnlyMeshes.push(source,...targets);
+    for(const part of backup)part.setEnabled(false);
+   }
+  }
+  function requestExpress(key){
+   if(!expressAssets?.requestModel||!expressAssets.onLoaded||!expressAssets.container)return;
+   const id='quay:'+key;
+   if(expressAssets.container(id)){fitExpress(id);return;}
+   const stop=expressAssets.onLoaded((k,ok)=>{if(k===id){stop();if(ok)fitExpress(id);}});
+   parent.onDisposeObservable.addOnce(stop);
+   expressAssets.requestModel(id,{src:'assets/models/low-quay/'+key+'.glb'},scene);
+  }
+  const trainDeck=mat('rail-iron-deck','#525e69',{spec:.34,pow:58});
+  const tread=tex('rail-rubber',256,256,(g,w,h)=>{
+   g.fillStyle='#85888a';g.fillRect(0,0,w,h);
+   const grain=rnd(49);
+   for(let i=0;i<6800;i++){
+    g.fillStyle=i%2?'rgba(10,20,32,.15)':'rgba(218,207,190,.13)';
+    g.fillRect(grain()*w,grain()*h,1.45,1.55);
+   }
+   for(const x of [19,236]){
+    g.fillStyle='#424750';g.fillRect(x,0,5,h);
+    g.fillStyle='#ad7c39';g.fillRect(x+1,0,2,h);
+   }
+   g.fillStyle='#424649';g.fillRect(0,0,w,2);g.fillRect(0,0,2,h);
+  });
+  tread.wrapU=tread.wrapV=B.Texture.WRAP_ADDRESSMODE;tread.uScale=2;tread.vScale=11;
+  tread.anisotropicFilteringLevel=4;tread.updateSamplingMode(B.Texture.TRILINEAR_SAMPLINGMODE);trainDeck.diffuseTexture=tread;
   const makeTrain=(x,z)=>{const trainRoot=new B.TransformNode('lq-train',scene);trainRoot.parent=parent;
-  const T=K(),white=mat('rail-titanium','#64748a',{spec:.8,pow:88,em:'#121927'}),seat=mat('rail-seat','#27364f',{spec:.22}),sill=mat('rail-graphite','#202735',{spec:.45,pow:65}),cab=mat('cab','#0e1620',{spec:.9,pow:100,em:'#0a1018'});
+  const T=K(),bench=K(trainRoot),white=mat('rail-titanium','#788595',{spec:.65,pow:88}),sill=mat('rail-graphite','#202735',{spec:.45,pow:65}),cab=mat('cab','#0e1620',{spec:.9,pow:100,em:'#0a1018'});
+  // Both platform exits share a pair of plug doors. Clear the gasket
+  // before sliding each leaf along the exterior of the car.
+  const doors=x===TRACKS[0]?[-1,1].map(sign=>{
+   const slide=new B.TransformNode('express-door-'+sign,scene);slide.parent=trainRoot;
+   return {sign,slide,kit:K(slide)};
+  }):[];
   const CL=17,CW=3.3,carZ=[-9,9];
   for(const cz of carZ){T.box(white,CW,.2,CL,0,.35,cz);T.box(white,CW,.18,CL,0,3.45,cz);
    T.box(sill,CW-.24,.23,CL-.25,0,.16,cz);
@@ -414,14 +515,22 @@
      deck, girder-steel wall lining and window pillars, long upholstered benches along each wall on concrete plinths facing the aisle, angled steel luggage
      racks, a grab rail each side, a slatted dark ceiling with two pale inlay lines, sodium-amber accents and a dim cool lamp. Doors, screens over them, the
      gangway and the end bulkheads with the route map keep their places. Text on the screens and the map is the owner's place names only. */
-  const fabric=mat('rail-bench-fabric','#4f7278',{spec:.05,em:'#16252a'}),lining=mat('rail-girder','#475464',{spec:.45,pow:60,em:'#0d1218'}),plinth=mat('rail-plinth','#687078',{spec:.06}),
-   deck=mat('rail-iron-deck','#2b343f',{spec:.3,pow:40}),redM=mat('rail-red','#a51f1b',{spec:.3}),
+  const fabric=mat('rail-bench-fabric','#4f7278',{spec:.05}),lining=mat('rail-girder','#475767',{spec:.36,pow:60}),plinth=mat('rail-plinth','#687078',{spec:.06}),
+   deck=trainDeck,redM=mat('rail-red','#a51f1b',{spec:.3}),
    lamp=glow('rail-cool-lamp','#a5c9cc',.55),inlay=glow('rail-inlay','#a5c9bf',.5),sodium=glow('rail-sodium','#ff912e',.7);
   const screenM=sprite('rail-info',tex('rail-info',512,96,(g,w,h)=>{g.fillStyle='#0b1921';g.fillRect(0,0,w,h);g.fillStyle='#ff912e';g.fillRect(0,h-6,w,6);
    g.fillStyle='#82e4db';g.font='bold 30px sans-serif';g.fillText('LOW QUAY',18,40);g.fillStyle='#ffd678';g.font='bold 24px monospace';g.fillText('\u21c4  LOW QUAY LANDING',18,76);}),false,false);
-  const mapM=sprite('rail-map',tex('rail-map',512,256,(g,w,h)=>{g.fillStyle='#0b1921';g.fillRect(0,0,w,h);g.strokeStyle='#a5c9bf';g.lineWidth=8;g.beginPath();g.moveTo(70,150);g.lineTo(442,150);g.stroke();
-   for(const [x,name] of [[70,'LOW QUAY LANDING'],[442,'LOW QUAY']]){g.fillStyle='#ff912e';g.beginPath();g.arc(x,150,16,0,Math.PI*2);g.fill();g.fillStyle='#dfddd0';g.font='bold 24px sans-serif';g.textAlign=x<200?'left':'right';g.fillText(name,x<200?40:472,205);}
-   g.fillStyle='#82e4db';g.font='bold 28px sans-serif';g.textAlign='left';g.fillText('HIGH-SPEED RAIL',40,62);}),false,false);
+  const mapM=sprite('rail-map',tex('rail-map',384,320,(g,w,h)=>{
+   g.fillStyle='#112631';g.fillRect(0,0,w,h);
+   g.fillStyle='#6cd5d2';g.fillRect(0,0,w,8);g.font='bold 34px sans-serif';
+   g.fillText('HIGH-SPEED RAIL',24,54,336);
+   g.fillStyle='#9bc1c1';g.fillRect(39,116,8,139);
+   for(const [y,name] of [[116,'LOW QUAY'],[254,'LOW QUAY LANDING']]){
+    g.fillStyle='#ffad53';g.beginPath();g.arc(43,y,14,0,Math.PI*2);g.fill();
+    g.fillStyle='#ffdfb3';g.font='bold 33px sans-serif';g.fillText(name,74,y+11,291);
+   }
+  }),false,false);
+  mapM.emissiveTexture.level=2.2;screenM.emissiveTexture.level=1.7;
   const FLOOR=.47,half=(CL-2.4)/2;   // the deck's top; each car's wall runs either side of its doors
   for(const cz of carZ){
    T.box(deck,CW-.26,.02,CL-.4,0,FLOOR-.01,cz);
@@ -436,27 +545,80 @@
      T.box(lining,.06,.82,half,wall,.9,mid);T.box(lining,.06,.68,half,wall,3.03,mid);
      for(let d=2.2;d<=8.3;d+=2)T.box(lining,.16,1.6,.3,wall-sx*.02,1.97,cz+side*d);
      // the bench: a concrete plinth, then cushions and backs of woven fabric facing the aisle, a sodium strip under the seat
-     T.box(plinth,.5,.3,half-.3,sx*1.27,FLOOR+.15,mid);T.box(sodium,.03,.03,half-.5,sx*1.02,FLOOR+.05,mid);
+     bench.box(plinth,.5,.3,half-.3,sx*1.27,FLOOR+.15,mid);bench.box(sodium,.03,.03,half-.5,sx*1.02,FLOOR+.05,mid);
      for(let i=0;i<6;i++){const z=from+side*(.62+i*1.08);
-      T.box(fabric,.52,.13,1.0,sx*1.25,FLOOR+.36,z);T.cyl(fabric,.065,1.0,sx*1.0,FLOOR+.36,z,10,Math.PI/2);
-      T.box(fabric,.13,.6,1.0,sx*1.47,FLOOR+.72,z,0,0,sx*.12);}
+      bench.box(fabric,.52,.13,1.0,sx*1.25,FLOOR+.36,z);bench.cyl(fabric,.065,1.0,sx*1.0,FLOOR+.36,z,10,Math.PI/2);
+      bench.box(fabric,.13,.6,1.0,sx*1.47,FLOOR+.72,z,0,0,sx*.12);}
     }
     // angled luggage rack over the windows on brackets, a grab rail with drop handles over the bench edge
-    T.box(lining,.56,.05,CL-1,sx*1.3,2.86,cz,0,0,sx*.25);for(let d=-7.5;d<=7.5;d+=2.5)T.box(lining,.05,.3,.05,sx*1.5,2.98,cz+d);
-    T.cyl(lining,.022,CL-.8,sx*.86,2.7,cz,8,Math.PI/2);
-    for(let d=-7.6;d<=7.6;d+=1.2){if(Math.abs(d)<1.4)continue;T.box(lining,.02,.2,.02,sx*.86,2.58,cz+d);T.box(sill,.03,.05,.13,sx*.86,2.46,cz+d);}
-    // door leaves (closed) with windows and an amber seam, a pole each side, the information screen over the door
-    for(const n of [-1,1]){T.box(sill,.06,2.3,1.08,sx*(CW/2-.1),1.6,cz+n*.56);T.box(glass,.065,.85,.7,sx*(CW/2-.1),2.05,cz+n*.56);T.cyl(lining,.024,2.85,sx*.78,1.9,cz+n*1.45,8);}
-    T.box(sodium,.07,2.2,.025,sx*(CW/2-.1),1.58,cz);
-    T.box(lining,.06,.26,.98,sx*(CW/2-.12),3.0,cz);T.plane(screenM,.9,.2,sx*(CW/2-.16),3.0,cz,sx*Math.PI/2);}}
+    bench.box(lining,.56,.05,CL-1,sx*1.3,2.86,cz,0,0,sx*.25);for(let d=-7.5;d<=7.5;d+=2.5)bench.box(lining,.05,.3,.05,sx*1.5,2.98,cz+d);
+    bench.cyl(lining,.022,CL-.8,sx*.86,2.7,cz,8,Math.PI/2);
+    for(let d=-7.6;d<=7.6;d+=1.2){if(Math.abs(d)<1.4)continue;bench.box(lining,.02,.2,.02,sx*.86,2.58,cz+d);bench.box(sill,.03,.05,.13,sx*.86,2.46,cz+d);}
+    // Form an actual glazed opening through each leaf. Retain the closed
+    // boarding seam and the two existing door stanchions.
+    const leaf=sx*(CW/2-.1);
+    for(const n of [-1,1]){
+     const dz=cz+n*.566,D=sx<0&&doors.length?doors[n<0?0:1].kit:T;
+     D.box(sodium,.111,2.24,.012,leaf,1.601,cz+n*.008);
+     D.box(lining,.092,1.02,1.116,leaf,.98,dz);
+     D.box(lining,.092,.26,1.116,leaf,2.605,dz);
+     for(const rim of [-1,1])D.box(lining,.092,.985,.168,leaf,1.9825,dz+rim*.474);
+     D.box(glass,.016,.985,.78,leaf,1.9825,dz);
+     for(const rim of [-1,1]){
+      D.box(sill,.104,1.025,.047,leaf,1.9825,dz+rim*.39);
+      D.box(sill,.104,.042,.78,leaf,1.9825+rim*.492,dz);
+     }
+     D.box(steel,.101,.095,1.1,leaf,.586,dz);
+     D.box(steel,.107,.026,.99,leaf,1.322,dz);
+     D.box(sill,.108,.054,.82,leaf,.786,dz);
+     D.box(sodium,.113,.017,.37,leaf,1.417,dz);
+     T.box(sill,.18,2.292,.084,sx*1.52,1.605,cz+n*1.16);
+     T.cyl(lining,.024,2.85,sx*.78,1.9,cz+n*1.45,8);
+    }
+    T.box(steel,.33,.035,2.26,leaf,.478,cz);
+    T.box(sill,.208,.476,2.35,sx*1.49,2.971,cz);
+    T.plane(screenM,1.96,.368,sx*1.378,2.975,cz,sx*Math.PI/2);
+    T.plane(screenM,1.96,.368,sx*1.661,2.975,cz,-sx*Math.PI/2);
+   }}
   // the gangway between the cars and the bulkhead at each end (cab door with a window, route map, emergency handle)
   for(const sx of [-1,1])T.box(lining,.28,2.9,.34,sx*1.42,1.9,0);T.box(lining,CW-.2,.36,.34,0,3.18,0);for(const dz of [-.13,.13])for(const sx of [-1,1])T.box(sill,.1,2.6,.06,sx*1.26,1.8,dz);
   T.box(steel,1.9,.02,.8,0,.465,0);
   for(const e of [-1,1]){const z=e*17.74;T.box(lining,CW-.2,2.85,.04,0,1.9,z+e*.02);T.box(sill,.95,2.15,.05,0,1.53,z);T.box(glass,.6,.6,.06,0,2.15,z-e*.01);T.box(steel,.05,.2,.05,.34,1.45,z-e*.04);
-   T.plane(mapM,1.1,.55,-1.0,1.9,z-e*.02,e>0?0:Math.PI);T.box(redM,.16,.24,.05,1.05,1.45,z-e*.03);T.box(sodium,1.1,.03,.03,0,2.68,z-e*.03);}
+   const face=z-e*.046;
+   for(const side of [-1,1]){
+    T.box(steel,.058,2.18,.076,side*.501,1.556,face);
+    T.box(sill,.83,.32,.04,side*.982,.686,face);
+    for(let i=0;i<3;i++)T.box(lining,.675,.027,.02,side*.982,.6+.079*i,face-e*.026);
+    T.box(sill,.049,2.53,.083,side*1.41,1.75,face);
+   }
+   T.box(sill,2.83,.57,.052,0,3,face);
+   T.box(sodium,1.4,.037,.061,0,2.728,face-e*.037);
+   T.box(sill,.842,.795,.05,-.975,1.94,face);
+   T.plane(mapM,.8,.68,-.975,1.94,face-e*.032,e>0?0:Math.PI);
+   T.box(sill,.406,.692,.06,1.05,1.564,face);
+   T.box(redM,.31,.58,.053,1.05,1.564,face-e*.04);
+   T.box(steel,.188,.039,.05,1.05,1.695,face-e*.097);
+   for(const sign of [-1,1])T.box(sill,.046,.665,.045,sign*.318,2.15,face);
+  }
   T.box(white,CW,3.3,.3,0,1.9,-17.9);T.box(white,CW,3.3,.3,0,1.9,17.9);
   const tm=T.done('train');
-  for(const m of tm){m.isVisible=true;m.parent=trainRoot;}
+  const backup=bench.done('express-fallback');
+  const leaves=doors.flatMap(d=>d.kit.done('express-leaf'));
+  for(const part of leaves)part.isVisible=true;
+  for(const m of [...tm,...backup]){m.isVisible=true;m.parent=trainRoot;}
+  const lamps=[];
+  if(x===TRACKS[0]){
+   // Local fixtures move with the passenger car. The placards and glazing
+   // remain on their own materials. No point lights follow the camera.
+   for(const center of carZ)for(const end of [-1,1]){
+    const l=new B.PointLight('express-overhead',new B.Vector3(0,3.09,center+end*3.98),scene);
+    l.parent=trainRoot;l.diffuse=C(end<0?'#ffe1b2':'#b6dded');l.specular=l.diffuse.scale(.32);
+    l.range=8.8;l.renderPriority=4;l.intensity=low?1.24:2.08;
+    l.includedOnlyMeshes.push(...tm,...backup,...leaves);lamps.push(l);
+   }
+  }
+  expressCars.push({car:trainRoot,backup,lamps,doors,body:tm.find(m=>m.material===white)});
+
   for(const sgn of [-1,1]){
    let model=null;
    if(!low)try{model=root.VoidAssets?.instance?.(RAIL_CAB_ID,trainRoot);}catch{}
@@ -476,6 +638,8 @@
   }
   trainRoot.position.set(x,.2,z);return trainRoot;};   // the car floor sits above the rail heads
   const trainRoot=makeTrain(TRACKS[0],-353),train2=makeTrain(TRACKS[1],-320);   // the second train, on the other track, runs along the line for life
+  requestExpress('express-rib');
+  requestExpress('express');
   // ---- floodlight towers (one ring of lamps each), containers, berth craft ----
   const tw=K();tw.box(concD,2.4,1,2.4,0,.5,0);tw.cyl(steel,.55,21,0,11.5,0,12);tw.cyl(dark,3.2,.5,0,22,0,18);tw.cyl(steel,3.3,.16,0,23.1,0,18,0,0,3);
   for(let i=0;i<10;i++){const a=i/10*Math.PI*2;tw.box(amber,.9,.35,.5,Math.sin(a)*3,21.55,Math.cos(a)*3,a);}tw.box(red,.3,.3,.3,0,23.6,0);tw.box(steel,.3,.8,.3,.0,10,.6);
@@ -506,8 +670,8 @@
   if(flags().shipAccess!=='none'){ship=shipModel('starter','friendly',parent,{landed:true});if(ship){const [bx,bz]=BERTHS[HOME_BERTH];ship.position.set(bx,1.1,bz);ship.scaling.setAll(1.6);ship.rotation.y=.3;}}
   const homeCraft=crafts.find(c=>c.berth===HOME_BERTH);if(homeCraft&&ship)homeCraft.nodes.forEach(n=>n.setEnabled(false));
   // Relocate a pool of practical lights between the pad, station and quay. Low uses the first three in each zone.
-  const ZL={pad:[[[33,19,-398],'#ffa640',1.5,75],[[-36,19,-440],'#ffa640',1.3,70],[[-10.5,3.4,stz],'#ff8a30',1,26],[[-1,4.1,stz],'#3a9cff',.7,24],[[-4,9,-423],'#ff9a3c',1,60],[[9,4,-300],'#ff9a3c',.8,45]],
-   hall:[[[-9,4.4,262],'#ff9a3c',1,24],[[-9,4.4,288],'#ff9a3c',1,24],[[10,4.4,262],'#3a9cff',.7,22],[[10,4.4,290],'#3a9cff',.7,22],[[-8,6,310],'#ff7a22',1,20],[[9,5,200],'#ff7a22',.5,30]],
+  const ZL={pad:[[[33,19,-398],'#ffa640',1.5,75],[[-36,19,-440],'#ffa640',1.3,70],[[1.28,4.1,stz-5],'#ffc088',2.65,18],[[-2,4.1,stz+5],'#65bada',2.45,18],[[-4,9,-423],'#ff9a3c',1,60],[[9,4,-300],'#ff9a3c',.8,45]],
+   hall:[[[1,4.77,264],'#ffc881',2.25,18],[[-10,4.7,282],'#ffaf6b',1.95,21],[[1,4.76,276],'#64c5db',2.15,19],[[9,4.76,288],'#77c2eb',1.95,22],[[-8,6,310],'#ff7a22',1,20],[[9,5,200],'#ff7a22',.5,30]],
    // the food court and the main walk's north end (low-quay-court.js)
    court:[[[-28.6,CITY_Y+2.39,440],'#89ceff',3.1,12],[[14.6,CITY_Y+2.39,440],'#ff92bf',3.1,12],(court()?[[AXIS,CITY_Y+court().U+2,court().BAR.z],'#9a43ff',1.5,9]:[[-7,CITY_Y+3.4,453],'#ffae5c',1.4,16]),[[-15,CITY_Y+6.5,430],'#9a4dff',1.1,20],[[3,CITY_Y+6.5,444],'#ff7a3a',1.1,20],[[-7,CITY_Y+3,404],'#b0156e',.9,14]],
    // the city: the stairs' top, the main walk, a side passage each side (blue west, pink east, after the light strips) and the canal on both sides
@@ -602,7 +766,8 @@
     Math.min(9-Math.abs(x-venue.DOOR.x),8-Math.abs(z-venue.DOOR.z))/5)):0;
    const endMix=Math.min(.86,(9-Math.abs(Math.abs(x-AXIS)-23))/5,
     (7-Math.abs(Math.abs(z-375)-17))/4);
-   const mix=Math.max(0,courtMix,clubMix,endMix);
+   const stationMix=Math.min(.71,(21-Math.abs(x-6))/9,(34-Math.min(Math.abs(z+353),Math.abs(z-275)))/10);
+   const mix=Math.max(0,courtMix,clubMix,endMix,ride ? .71:stationMix);
    if(courtPass&&(courtPass.sharpen!==sharp||!mix))restoreCourt();
    if(!sharp||!mix)return;
    if(!courtPass)courtPass={sharpen:sharp,amount:sharp.colorAmount,last:sharp.colorAmount};
@@ -753,7 +918,7 @@
   entryLamp.includedOnlyMeshes=parent.getChildMeshes().filter(m=>/^(aptst-|lq-entry|lq-tide)/.test(m.name)||m.material?.name==='lq-residential-masonry');
   for(const m of parent.getChildMeshes())if(m.lightSources?.includes(entryLamp)||entryLamp.includedOnlyMeshes.includes(m))m._resyncLightSources?.();
   // ---- finish: merge the static parts ----
-  S.done('static').forEach(m=>{m.isVisible=true;m.freezeWorldMatrix();frozen.push(m);});
+  S.done('static').forEach(m=>{if(m.material===stationFloor||m.material?.name==='lq-hfloor')surfaceStation(m);m.isVisible=true;m.freezeWorldMatrix();frozen.push(m);});
   zone=null;setZone('pad');   // again now that the quay is built (its small pieces start off: the player arrives on the pad)   // kits are hidden sources for instancing; the static merge is drawn itself
   // The train tunnel separates two sets of small props by more than 600 m.
   // Do not submit interiors or animated traffic on the far bank. Keep large
@@ -785,10 +950,38 @@
    }
    return null;
   }
+  // From inside a moving car the two opaque cab walls occlude much of
+  // the distant city. Project the nearest face of a padded world box
+  // through the eye. Only reject boxes fully behind the inset rectangle.
+  let cabEye=null;
+  function behindCab(box,eye){
+   const lo=box.minimumWorld,hi=box.maximumWorld;
+   const sign=lo.z>eye.z?1:-1;
+   const distance=sign*(sign>0?lo.z-eye.z:hi.z-eye.z)-3;
+   const depth=17.9+sign*(trainRoot.position.z-eye.z);
+   if(distance<=depth)return false;
+   const k=distance/depth;
+   return lo.x-3>eye.x+(4.5-eye.x)*k&&hi.x+3<eye.x+(7.5-eye.x)*k&&
+          lo.y-3>eye.y+(.6-eye.y)*k&&hi.y+3<eye.y+(3.6-eye.y)*k;
+  }
+  function insideShuttle(cam,eye){
+   if(!ride||!eye||cam.name!=='presentation-camera'||cam.cameraRigMode||cam.isRigCamera||cam.rigCameras?.length||
+      scene.activeCameras?.length||scene.clipPlane||scene.clipPlane2||scene.clipPlane3||scene.clipPlane4||
+      scene.clipPlane5||scene.clipPlane6||scene.forceWireframe||root.VoidDeviceCamera?.active||cam.minZ>.5||
+      Math.abs(eye.x-6)>.5||Math.abs(eye.z-trainRoot.position.z)>10||eye.y<1||eye.y>3)return null;
+   const wall=expressCars[0].body,mat=wall?.material;
+   if(!mat||!wall.isEnabled()||!wall.isVisible||wall.visibility!==1||mat.alpha!==1||
+      mat.disableDepthWrite||mat.needAlphaBlending()||mat.needAlphaTesting()||mat.wireframe)return null;
+   const m=wall.computeWorldMatrix(true).m;
+   if(m[0]!==1||m[5]!==1||m[10]!==1||m[1]||m[2]||m[4]||m[6]||m[8]||m[9]||
+      m[12]!==6||Math.abs(m[13]-.2)>.001||Math.abs(m[14]-trainRoot.position.z)>.001)return null;
+   return eye;
+  }
   let yardEye=null;
   const beginYard=scene.onBeforeActiveMeshesEvaluationObservable.add(()=>{
    yardEye=null;
    const cam=scene.activeCamera,eye=cam?.globalPosition;
+   cabEye=insideShuttle(cam,eye);
    sealedRoom=interiorOnly(cam,eye);enclosed=!!sealedRoom;
    if(!screens||!town.occlusionPreview?.enabled||!eye||eye.x> -92||eye.z<YARD.z0||eye.z>YARD.z1||cam.name!=='presentation-camera'||cam.cameraRigMode||
       cam.isRigCamera||cam.rigCameras?.length||scene.activeCameras?.length||scene.clipPlane||
@@ -802,7 +995,7 @@
       v[12]||v[14]||Math.abs(v[13]+CITY_Y)>.001)return;
    yardEye=eye;
   });
-  const endYard=scene.onAfterActiveMeshesEvaluationObservable.add(()=>{yardEye=null;sealedRoom=null;});
+  const endYard=scene.onAfterActiveMeshesEvaluationObservable.add(()=>{yardEye=null;cabEye=null;sealedRoom=null;});
   function clubGuest(mesh){
    if(!mesh.skeleton)return false;
    for(let node=mesh.parent;node&&node!==world;node=node.parent){
@@ -816,7 +1009,10 @@
    const exteriorFacade=mesh.name.startsWith(FACADE_ID+'-');
    const stock=mesh.name==='static'&&/^lq-(pallet|rack)-/.test(mesh.material?.name);
    const roomOnly=stock||exteriorFacade||/^(quay:|crowd:|lq-club-flat|lq-club-pane|court-(?!booth|table)|lq-visitor-|lq-window-dancer-)/.test(mesh.name);
-   if(!roomOnly&&!guest&&!/^(lowquay:robot-|utility-vehicle-|club-static|club-booth|station-bench|court-booth|court-table|quay-receiver-|plugplay-nia-)/.test(mesh.name))return;
+   // The pier kits and berthed ships are often in the frustum on
+   // return. Test each placed mesh, never its shared instance source.
+   const railOnly=/^(ship:|(?:pier|pier-glow|streak|banner|deck|rail|pole|edge|fascia|lamp|tower|tunnel|tunnel-lamp|tunnel-glow)-i$)/.test(mesh.name);
+   if(!railOnly&&!roomOnly&&!guest&&!/^(lowquay:robot-|utility-vehicle-|club-static|club-booth|station-bench|court-booth|court-table|quay-receiver-|plugplay-nia-)/.test(mesh.name))return;
    if(restoreVisibility.has(mesh)||!mesh.isInFrustum)return;
    // Vehicle roots use world coordinates independent of the translating city.
    // Only include their own meshes and freight in the closed-room test.
@@ -829,8 +1025,12 @@
    }
    const original=mesh.isInFrustum,own=Object.hasOwn(mesh,'isInFrustum');
    function inView(planes){
+    if(railOnly&&!cabEye)return original.call(this,planes);
     const cam=scene.activeCamera;
     if(cam&&!cam.rigCameras?.length&&!cam.isRigCamera&&!scene.clipPlane&&cam.globalPosition){
+     if(cabEye&&planes===scene.frustumPlanes&&!this.hasInstances&&!this.hasThinInstances&&
+        behindCab(this.getBoundingInfo().boundingBox,cabEye))return false;
+     if(railOnly)return original.call(this,planes);
      if(sealedRoom&&planes===scene.frustumPlanes&&!this.hasInstances&&!this.hasThinInstances){
       // The imported east tower contains only exterior panels, glazing
       // and canopy. Its combined bounds overlap the entire venue.
@@ -868,6 +1068,20 @@
   const coastalBoard=boardAt(15.7,287,-Math.PI/2,'HIGH QUAY LINE / GREENHOUSE');
   const shuttleBoards={city:boardAt(2.6,269,Math.PI/2,'TO LOW QUAY SPACE PORT'),pad:boardAt(2.6,-365,Math.PI/2,'TO LOW QUAY CITY')};
   let trainStop='pad',departure=0,commuting=null,warnedDeparture=0;
+  let lastDoorTime=null,doorOpen=1;
+  function moveDoors(now,remaining){
+   const first=lastDoorTime==null;
+   const dt=first?0:Math.min(.12,Math.max(0,(now-lastDoorTime)/1000));
+   lastDoorTime=now;
+   const open=!commuting&&(ride?ride.t< -1.45:remaining>1.45);
+   const before=doorOpen;
+   doorOpen=Math.max(0,Math.min(1,doorOpen+(open?1:-1)*dt/1.16));
+   if(commuting||ride&&ride.t>=0)doorOpen=0;
+   if(!first&&before===doorOpen)return;
+   const smooth=v=>v*v*(3-2*v);
+   const push=smooth(Math.min(1,doorOpen*5)),travel=smooth(Math.max(0,(doorOpen-.2)/.8));
+   for(const {slide,sign} of expressCars[0].doors)slide.position.set(-.222*push,0,sign*1.126*travel);
+  }
   const stopName=stop=>stop==='pad'?'Low Quay Space Port':'Low Quay';
   const speaker=()=>({x:TRACKS[0]+.6,y:2.8,z:train1.position.z+(ride?.dir||0)*9});
   function platformPA(phase,stop){
@@ -881,6 +1095,7 @@
     ride.yaw=dir>0?0:Math.PI;if(typeof walker!=='undefined'&&walker){walker.yaw=ride.yaw;walker.pitch=0;}return true;},
    rideState:()=>ride,
    coastalBoarding:()=>coastalAtPlatform,
+   boardingWindow:()=>!commuting&&!ride&&doorOpen===1&&departure-performance.now()/1000>4.5,
    passengerTrain:()=>({z:train1.position.z,stop:ride||commuting?null:trainStop}),
    riding:()=>!!ride,
    callShip(target){if(flight)return null;const p=plan({shipAccess:flags().shipAccess,at,target,craftAt:crafts.map(c=>c.berth)});if(p.kind!=='move'||!ship)return p;
@@ -940,6 +1155,7 @@
     train1.position.z=z;
     if(typeof walker!=='undefined'&&walker){walker.x=TRACKS[0];walker.z=z+R.dir*9;}
     if(k>=1){ride=null;const toCity=R.dir>0;if(typeof walker!=='undefined'&&walker){walker.x=0;walker.z=R.z1;walker.yaw=toCity?0:Math.PI;walker.pitch=0;}platformPA('arrival',trainStop);}}
+   moveDoors(now,departure-clock);
    for(const [stop,draw] of Object.entries(shuttleBoards)){
     const docked=!ride&&!commuting&&stop===trainStop;
     const remaining=ride?(ride.dur-ride.t)+(trainStop===stop?0:35):commuting?(17-(clock-commuting.start))+(commuting.to===stop?0:35):departure-clock+(docked?0:17);
@@ -951,7 +1167,7 @@
    aptDoors?.tick(apartmentTick===null?0:Math.min(.1,Math.max(0,time-apartmentTick)));apartmentTick=time;
    kiko?.tick(time,typeof walker!=='undefined'&&walker&&typeof mode!=='undefined'&&mode==='walking'?walker:null,{ride});
   }
-  return {tick,dispose(){entryLamp.dispose();restoreCourt();clearVisibility();kiko?.dispose();padBenches?.dispose();underpassLights.dispose();root.VoidRailPA?.stop();aptDoors?.dispose();city?.dispose();for(const l of lights)l.dispose();for(const t of textures)t.dispose();for(const m of owned)m.dispose(false,true);for(const m of kits)m.dispose();api.live=null;
+  return {tick,dispose(){for(const car of expressCars)for(const light of car.lamps)light.dispose();entryLamp.dispose();restoreCourt();clearVisibility();kiko?.dispose();padBenches?.dispose();underpassLights.dispose();root.VoidRailPA?.stop();aptDoors?.dispose();city?.dispose();for(const l of lights)l.dispose();for(const t of textures)t.dispose();for(const m of owned)m.dispose(false,true);for(const m of kits)m.dispose();api.live=null;
    scene.clearColor=prev.clear;scene.fogMode=prev.fogMode;scene.fogDensity=prev.fogDensity;scene.fogColor=prev.fogColor;ip.exposure=look.exposure;ip.contrast=look.contrast;
    if(sun&&saved.sun){sun.intensity=saved.sun.i;sun.direction=saved.sun.d;sun.diffuse=saved.sun.c;sun.specular=saved.sun.s;}if(ambient&&saved.amb){ambient.intensity=saved.amb.i;ambient.diffuse=saved.amb.d;ambient.groundColor=saved.amb.g;}}};
  }

@@ -406,6 +406,17 @@
   ['Your lights change when you look at me.','I was wondering when you would notice.'],
   ['Still the best-looking person on the platform.','And you still know exactly what to say.']
  ];
+ // Keep the threshold and both ride cameras free. Walk back along the
+ // same path on arrival, retaining each visitor's original ramp offset.
+ function passengerPath(actor,ramps){
+  const x=actor.at.x,turn=5.58,side=actor.indexInCrowd%2?1:-1;
+  const berthX=6+side*.41,berthZ=-7.22+Math.floor(actor.indexInCrowd/2)*1.24;
+  const length=turn-x+Math.hypot(berthX-turn,berthZ-actor.seat);
+  const distance=actor.crossing*length;
+  if(distance<turn-x)return {x:x+distance,y:x+distance>=ramps.city.x?.67:ramps.height(ramps.city,x+distance,actor.at.z),z:actor.seat,yaw:P/2,length};
+  const f=(distance-turn+x)/(length-turn+x);
+  return {x:turn+(berthX-turn)*f,y:.67,z:actor.seat+(berthZ-actor.seat)*f,yaw:actor.crossing===1?-side*P/2:Math.atan2(berthX-turn,berthZ-actor.seat),length};
+ }
  function stageVisitors({B,scene,parent,Y}){
   const Q=root.VoidLowQuay,clubs=root.VoidLowQuayClub.VENUES;
   const visitors=[
@@ -490,32 +501,32 @@
      const stopped=visitorChat===actor.id;
      const here=actor.stops[actor.index],train=Q.live?.passengerTrain?.();
      if(actor.riding){
-      actor.node.position.set(6,.65,(train?.z??275)+actor.seat);
+      actor.node.position.z=(train?.z??275)+actor.berthZ;
       actor.node.metadata.activity='riding the high-speed rail';
       if(train?.stop==='pad')actor.reachedPad=true;
-      if(train?.stop==='city'&&actor.reachedPad){
+      if(train?.stop==='city'&&actor.reachedPad&&Q.live.boardingWindow()){
        actor.riding=false;actor.reachedPad=false;actor.wait=0;
        Object.assign(actor.at,Q.ramps.waypoint(Q.ramps.city,actor.seat+275-Q.ramps.city.z));
        actor.crossing=1;actor.alighting=true;
       }else continue;
      }
      if(!stopped&&!actor.route&&here.activity==='boarding'&&actor.wait>0&&actor.wait<=.55){
-      if(train?.stop!=='city')continue;
+      if(train?.stop!=='city'||!Q.live.boardingWindow())continue;
       actor.seat=actor.at.z-275;actor.crossing=0;actor.wait=0;
+      actor.pathLength=passengerPath(actor,Q.ramps).length;
       actor.interaction.range=0;
      }
      if(actor.crossing!==undefined){
-      actor.crossing=Math.max(0,Math.min(1,actor.crossing+(actor.alighting?-1:1)*dt/.95));
-      const x=actor.at.x+(6-actor.at.x)*actor.crossing;
-      const y=x>=Q.ramps.city.x ? .65 : Q.ramps.height(Q.ramps.city,x,actor.at.z);
-      actor.node.position.set(x,y,train.z+actor.seat);
-      actor.node.rotation.y=actor.alighting?-Math.PI/2:Math.PI/2;
+      actor.crossing=Math.max(0,Math.min(1,actor.crossing+(actor.alighting?-1:1)*dt*2.75/actor.pathLength));
+      const point=passengerPath(actor,Q.ramps);
+      actor.node.position.set(point.x,point.y,train.z+point.z);
+      actor.node.rotation.y=point.yaw+(actor.alighting?P:0);
       for(const [name,clip] of Object.entries(actor.clips))clip.weight=name==='Walking'?1:0;
       actor.pose='Walking';actor.node.metadata.activity=actor.alighting?'leaving the high-speed rail':'boarding the high-speed rail';
       if(actor.alighting&&actor.crossing===0){
        delete actor.crossing;delete actor.alighting;actor.interaction.range=2.2;
       }else if(!actor.alighting&&actor.crossing===1){
-       delete actor.crossing;actor.riding=true;actor.pose='idle';
+       actor.berthZ=point.z;delete actor.crossing;actor.riding=true;actor.pose='idle';
        for(const [name,clip] of Object.entries(actor.clips))clip.weight=name==='idle'?1:0;
       }
       continue;
