@@ -804,11 +804,11 @@
      (privateGuardModels&&typeof confirmGateDisposed!=='function'))
    throw new TypeError('Invalid reserved guard ownership options');
   // Optional trusted renderer proof complements historical and external cleanup.
-  if(rendererSceneEvidence!==undefined&&(!rendererSceneEvidence||typeof rendererSceneEvidence.register!=='function'||typeof rendererSceneEvidence.confirm!=='function'||typeof confirmGateDisposed!=='function'))
+  if(rendererSceneEvidence!==undefined&&(!rendererSceneEvidence||typeof rendererSceneEvidence.register!=='function'||typeof rendererSceneEvidence.confirm!=='function'||typeof confirmGateDisposed!=='function'||(privateGuardModels&&typeof rendererSceneEvidence.confirmGuardObservers!=='function')))
    throw new TypeError('Invalid renderer disposal evidence dependencies');
   const registeredScopes=new WeakSet();
   const registerDisposalEvidence=rendererSceneEvidence===undefined?undefined:context=>{
-   if(registeredScopes.has(context.scope)||rendererSceneEvidence.register(context)!==true)return false;
+   if(registeredScopes.has(context.scope)||rendererSceneEvidence.register(privateGuardModels?Object.freeze({...context,privateGuardObservers:true}):context)!==true)return false;
    registeredScopes.add(context.scope);return true;
   };
   const verifyGate=rendererSceneEvidence===undefined?confirmGateDisposed:context=>registeredScopes.has(context.scope)&&rendererSceneEvidence.confirm(context)===true&&confirmGateDisposed(context)===true;
@@ -817,7 +817,15 @@
   const factory=createIsolatedSceneFactory({B,engine,quality,assets,looks,Q,groundY,confirmGateDisposed:verifyGate,confirmAssetDisposed,requireGateCleanup:true,privateGuardModels,privateHumanGuardModels,
    authorizeActivation:request=>current(request.scope)&&request.actor===request.scope.actor&&
     sourceDriver.resolveDestinationPreparation(request.scope)?.clip===request.pose.clip&&current(request.scope)});
-  const mount=createDestinationMount({Q,buildGate,makeScene:factory.makeScene,confirmDisposed:context=>factory.confirmDisposed(context)===true&&(rendererSceneEvidence===undefined||registeredScopes.has(context.scope)),captureGateCleanup:factory.captureGateCleanup,registerDisposalEvidence,blocked,confirmRetirement,
+  const captureGateCleanup=context=>{
+   // Whole-scene disposal can hide a leaked observer. Verify while the private scene is live.
+   let gateOK=context.gateOK;
+   if(privateGuardModels&&rendererSceneEvidence!==undefined&&context.gateAttempted){
+    try{gateOK=gateOK&&rendererSceneEvidence.confirmGuardObservers(context)===true;}catch{gateOK=false;}
+   }
+   return factory.captureGateCleanup(gateOK===context.gateOK?context:Object.freeze({...context,gateOK}));
+  };
+  const mount=createDestinationMount({Q,buildGate,makeScene:factory.makeScene,confirmDisposed:context=>factory.confirmDisposed(context)===true&&(rendererSceneEvidence===undefined||registeredScopes.has(context.scope)),captureGateCleanup,registerDisposalEvidence,blocked,confirmRetirement,
    isCurrent:current,resolvePreparation:s=>sourceDriver.resolveDestinationPreparation(s),
    reserveDestination:s=>current(s)?ledger.reserveDestination(s):null,
    consumeSourceEvidence:(s,p)=>current(s)&&sourceDriver.reservedEvidence()===p&&current(s)?p:null,
@@ -1011,8 +1019,11 @@
        !Array.isArray(sourceScene.transformNodes)||sourceScene.transformNodes.includes(parent))return false;
     const observable=scene.onDisposeObservable;
     if(typeof observable?.addOnce!=='function'||!Array.isArray(observable.observers))return false;
+    const privateGuardObservers=context.privateGuardObservers===true;
+    if(privateGuardObservers&&!Array.isArray(gate.guards))return false;
     const record={scope,resources,gate,scene,parent,observable,sceneNodes:scene.transformNodes,
-     sourceNodes:sourceScene.transformNodes,engineScenes:engine.scenes,event:false,registered:false,observer:null};
+     sourceNodes:sourceScene.transformNodes,engineScenes:engine.scenes,event:false,registered:false,observer:null,
+     guardList:privateGuardObservers?gate.guards:null,guardProof:null};
     // Bind exact identities before observing, and never replace a failed record.
     records.set(scope,record);scenes.add(scene);gates.add(gate);
     record.observer=observable.addOnce(disposedScene=>{if(disposedScene===scene)record.event=true;});
@@ -1020,10 +1031,42 @@
     return record.registered;
    }catch{return false;}
   }
+  // Separate renderer-side inspection of exact private robot observer identities.
+  // The gate's historical verdict and independent external resource verdict are still required.
+  function confirmGuardObservers(context){
+   const rec=context?.scope&&records.get(context.scope);
+   if(!rec||!rec.registered||!rec.guardList||context.resources!==rec.resources||context.gate!==rec.gate||rec.guardProof!==null)return false;
+   rec.guardProof=false; // a failed pre-disposal observation cannot be repaired by scene disposal
+   try{
+    if(rec.scene.isDisposed!==false||rec.gate.guards!==rec.guardList||context.gateAttempted!==true||context.gateOK!==true)return false;
+    const seen=new Set();
+    for(const guard of rec.guardList){
+     if(!guard||typeof guard!=='object')return false;
+     if(guard.kind!=='robot'&&guard.kind!=='function')continue;
+     // Unattempted guards have no controller; an attempted but missing one is uncertain.
+     if(!guard.robot){if(guard.node||guard.tried!==0)return false;continue;}
+     const evidence=guard.robot.privateObserverEvidence?.();
+     if(!Array.isArray(evidence)||!Object.isFrozen(evidence)||evidence.length!==2)return false;
+     const keys=new Set();
+     for(const item of evidence){
+      if(!item||!Object.isFrozen(item)||!['onBeforeRenderObservable','onAfterAnimationsObservable'].includes(item.key)||keys.has(item.key)||
+       !item.observer||seen.has(item.observer)||!item.observable||rec.scene[item.key]!==item.observable||
+       !Array.isArray(item.list)||!Array.isArray(item.observable.observers)||item.list.includes(item.observer)||item.observable.observers.includes(item.observer))return false;
+      keys.add(item.key);seen.add(item.observer);
+      for(const other of new Set([sourceScene,...engine.scenes])){
+       if(other===rec.scene)continue;
+       const list=other?.[item.key]?.observers;
+       if(!Array.isArray(list)||list.includes(item.observer))return false;
+      }
+     }
+    }
+    rec.guardProof=true;return true;
+   }catch{return false;}
+  }
   function confirm(context){
    try{
     const rec=context?.scope&&records.get(context.scope);
-    if(!rec||!rec.registered||!rec.event||context.factoryStarted!==true||
+    if(!rec||!rec.registered||!rec.event||(rec.guardList&&rec.guardProof!==true)||context.factoryStarted!==true||
        context.resources!==rec.resources||context.gate!==rec.gate||
        rec.resources.scene!==rec.scene||rec.resources.parent!==rec.parent||
        rec.scene.isDisposed!==true||rec.parent.isDisposed?.()!==true||
@@ -1041,7 +1084,7 @@
     return engine.scenes.every(s=>Array.isArray(s.transformNodes)&&!s.transformNodes.includes(rec.parent));
    }catch{return false;}
   }
-  return Object.freeze({register,confirm});
+  return Object.freeze({register,confirm,confirmGuardObservers});
  }
  const api={createDestinationMount,createIsolatedSceneFactory,createReservedDestinationController,createSessionDestinationRegistry,createReservedDestinationTransfer,createRendererSceneDisposalEvidence};
  if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.VoidNpcDestination=api;

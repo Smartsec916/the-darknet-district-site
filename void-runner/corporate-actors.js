@@ -23,7 +23,7 @@
     dispose(false,true) must dispose the robot first (corporate-build.js and ncz-gates.js do; the Quay scenes dispose their world without materials). */
  const FAR=70,MID=28,HEAD_TURN=1.2;   // metres from the camera: beyond FAR the clip is frozen, beyond MID it moves on every third frame; the head turns at most HEAD_TURN radians from the body
  function wearModel(r,{B,scene,shell,look,useSharedModel=true,assetProvider}){
-  const none={dispose(){},prepareObserverCleanup:()=>false,observerCleanupPreparationState:()=>'failed',assetSubscriptionCleanupVerified:()=>false,observerCleanupVerified:()=>false,instanceCleanupVerified:()=>false};
+  const none={dispose(){},privateObserverEvidence:()=>null,prepareObserverCleanup:()=>false,observerCleanupPreparationState:()=>'failed',assetSubscriptionCleanupVerified:()=>false,observerCleanupVerified:()=>false,instanceCleanupVerified:()=>false};
   // Isolated checkpoints may only use an explicitly supplied, live, scene-owned provider. Never fall back to the player cache.
   let A;
   if(useSharedModel)A=root.VoidAssets;
@@ -86,6 +86,12 @@
    q.copyFrom(base.multiply(B.Quaternion.RotationAxis(B.Axis.Y,turn)));wrote=q.clone();});
   // Capture exact membership at registration; a successful remove() is not independent evidence (Babylon may defer removal).
   const observersTracked=member(beforeObservable,tick)===true&&member(afterObservable,after)===true;
+  // Retain the exact private registration identities for an independent renderer audit.
+  // Never expose ordinary shared guard observers or infer ownership from a callback name.
+  const privateObservers=!useSharedModel&&observersTracked?Object.freeze([
+   Object.freeze({key:'onBeforeRenderObservable',observable:beforeObservable,observer:tick,list:beforeObservable.observers}),
+   Object.freeze({key:'onAfterAnimationsObservable',observable:afterObservable,observer:after,list:afterObservable.observers})
+  ]):null;
   // Private close preparation only: Babylon Observable.remove defers physical removal.
   // Keep the scene and model alive while the owner polls exact membership on a later
   // turn. Never force synchronous removal during notification or edit Babylon internals.
@@ -108,7 +114,7 @@
    return before===false&&afterMember===false?'ready':'pending';
   }
   ask();
-  return {instanceCleanupVerified,prepareObserverCleanup,observerCleanupPreparationState,observerCleanupVerified(){return gone&&!observerStopFailed&&observersTracked&&member(beforeObservable,tick)===false&&member(afterObservable,after)===false;},assetSubscriptionCleanupVerified(){if(!gone)return false;try{return off?.isSubscribed?.()===false;}catch(e){return false;}},dispose(){if(gone)return;gone=true;try{off?.();}catch(e){}if(!observerStopRequested){beforeObservable.remove(tick);if(after)afterObservable.remove(after);}
+  return {instanceCleanupVerified,privateObserverEvidence:()=>privateObservers,prepareObserverCleanup,observerCleanupPreparationState,observerCleanupVerified(){return gone&&!observerStopFailed&&observersTracked&&member(beforeObservable,tick)===false&&member(afterObservable,after)===false;},assetSubscriptionCleanupVerified(){if(!gone)return false;try{return off?.isSubscribed?.()===false;}catch(e){return false;}},dispose(){if(gone)return;gone=true;try{off?.();}catch(e){}if(!observerStopRequested){beforeObservable.remove(tick);if(after)afterObservable.remove(after);}
    try{ctrl?.dispose();}catch(e){}try{node?.dispose(false,false);}catch(e){}node=null;r.model=null;r.anim=null;}};
  }
  function buildRobot({B,scene,parent,own,id,x=0,z=0,yaw=0,look,useSharedModel=true,assetProvider}){
@@ -140,6 +146,7 @@
     rootN.position.set(px,0,pz);rootN.rotation.y=by;this.pos.x=px;this.pos.z=pz;this.yaw=by;},
    look(worldYaw){this.headYaw=wrap(worldYaw-rootN.rotation.y);head.rotation.y=this.headYaw;},
    assetSubscriptionCleanupVerified(){return wearing.assetSubscriptionCleanupVerified();},
+   privateObserverEvidence(){return wearing.privateObserverEvidence();},
    prepareObserverCleanup(){return wearing.prepareObserverCleanup();},
    observerCleanupPreparationState(){return wearing.observerCleanupPreparationState();},
    observerCleanupVerified(){return wearing.observerCleanupVerified();},

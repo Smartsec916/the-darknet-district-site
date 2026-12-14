@@ -88,3 +88,46 @@ test('private pre-close rejects a late model-loaded notification before accessin
  wear.dispose();notifyLoaded('test');assert.equal(containerQueries(),stopped);
  assert.equal(wear.observerCleanupVerified(),true);
 });
+
+test('private renderer observer evidence retains exact registration identities, never shared observers',()=>{
+ const {wear,before,after}=setup('deferred','deferred',true),record=wear.privateObserverEvidence();
+ assert.equal(Object.isFrozen(record),true);
+ assert.equal(record.length,2);
+ assert.equal(record[0].observer,before.list[0]);
+ assert.equal(record[1].observer,after.list[0]);
+ assert.equal(record[0].list,before.list);
+ assert.equal(Object.isFrozen(record[0]),true);
+ assert.equal(setup().wear.privateObserverEvidence(),null);
+ assert.equal(wear.prepareObserverCleanup(),false);
+ before.flush();after.flush();wear.dispose();
+ assert.equal(wear.privateObserverEvidence(),record);
+ assert.equal(before.list.includes(record[0].observer),false);
+});
+test('renderer verifies actual private guard observers before whole-scene disposal and fails closed',()=>{
+ const {createRendererSceneDisposalEvidence}=require('../void-runner/ncz-npc-destination.js');
+ for(const fault of ['none','retained','foreign','missing','late']){
+  const {wear,before,after,scene}=setup('deferred','deferred',true);
+  const evidence=wear.privateObserverEvidence(),sourceBefore=observable(),sourceAfter=observable();
+  const engine={scenes:[]},sourceScene={isDisposed:false,getEngine:()=>engine,transformNodes:[],onBeforeRenderObservable:sourceBefore,onAfterAnimationsObservable:sourceAfter};
+  engine.scenes.push(sourceScene);const unrelated=sourceBefore.add(()=>{});
+  let disposed=false,callback;
+  Object.assign(scene,{isDisposed:false,getEngine:()=>engine,transformNodes:[],onDisposeObservable:{observers:[],addOnce(fn){callback=fn;const o={};this.observers.push(o);return o;}}});
+  const parent={getScene:()=>scene,isDisposed:()=>disposed};scene.transformNodes.push(parent);
+  const scope=Object.freeze({sourceScene,to:'avenue'}),resources=Object.freeze({scene,parent});
+  const gate={quarter:'avenue',guards:[{kind:'robot',node:{},robot:fault==='missing'?{}:wear,tried:1}]};
+  const context={scope,resources,gate,factoryStarted:true,privateGuardObservers:true,gateAttempted:true,gateOK:true};
+  const audit=createRendererSceneDisposalEvidence({engine,sourceScene});
+  assert.equal(audit.register(context),true);
+  wear.prepareObserverCleanup();before.flush();if(fault!=='retained')after.flush();wear.dispose();
+  if(fault==='foreign')sourceBefore.list.push(evidence[0].observer);
+  if(fault==='late'){scene.isDisposed=true;}
+  assert.equal(audit.confirmGuardObservers(context),fault==='none');
+  assert.equal(audit.confirmGuardObservers(context),false);
+  // Even clearing every destination observer afterwards cannot repair failed historical proof.
+  after.flush();before.list.length=0;after.list.length=0;
+  if(fault==='foreign')sourceBefore.list.pop();
+  scene.isDisposed=true;disposed=true;scene.transformNodes.length=0;callback(scene);scene.onDisposeObservable.observers.length=0;
+  assert.equal(audit.confirm(context),fault==='none');
+  assert.equal(sourceBefore.list[0],unrelated);
+ }
+});
