@@ -97,6 +97,7 @@
   const B=root.BABYLON,world=new B.TransformNode('west-quay-freight',scene);world.parent=parent;
   const farming=id===A.north.sector,ground=farming?A.farms.groundHeight:()=>0;
   const materials=[],textures=[],batches=new Map(),car=id===A.railway.car,rail=A.railway.stations.includes(id),indoor=car||rail||id===A.HUB||id===root.VoidHighQuay.security,lot=id===A.LOT;
+  const inspection=id===root.VoidHighQuay.security,transit=rail||inspection||car;
   const prev={clear:scene.clearColor,fog:scene.fogMode,color:scene.fogColor,density:scene.fogDensity,exposure:scene.imageProcessingConfiguration.exposure};
   scene.clearColor=new B.Color4(.035,.052,.075,1);scene.fogMode=B.Scene.FOGMODE_EXP2;scene.fogColor=new B.Color3(.065,.09,.118);scene.fogDensity=indoor?.008:.0028;
   const borrowed=['ambient','sun'].map(n=>scene.getLightByName(n)).filter(Boolean).map(l=>[l,l.intensity]);
@@ -108,7 +109,11 @@
   fill.groundColor=B.Color3.FromHexString(hqTown?'#6a5a50':'#514039');
   // Reserve a light slot for sky fill. Low does tone mapping directly in
   // the surface shader, without the HDR post-process used by higher tiers.
-  if(hqTown||receiving){
+  if(transit){
+   fill.renderPriority=5;
+   fill.intensity=low?.32:.78;
+   scene.imageProcessingConfiguration.exposure=prev.exposure*(low?.84:1.46);
+  }else if(hqTown||receiving){
    fill.renderPriority=5;
    scene.imageProcessingConfiguration.exposure=prev.exposure*(hqTown ? 1.15 : low ? .83 : 1.32);
   }
@@ -120,6 +125,18 @@
   const roadSeal=material('charcoal-roadbed','#343b43',.91),asphalt=material('aggregate','#48515b',.87),concrete=material('concrete','#687078',.9),steel=material('girder','#475464',.45,.62),
    dark=material('weathered-iron','#2b343f',.76,.46),copper=material('oxide','#87452e',.74,.37),line=material('lane-inlay','#a5c9bf',.42,.16,'#70fff1'),
    amber=material('sodium','#ff912e',.24,0,'#ff610d'),glass=material('smoke-glass','#315263',.21,.48);
+  if(transit){
+   // The scans already contain charcoal and patina. A second dark albedo
+   // factor lost the detail in the metalwork under the station fixtures.
+   for(const [m,tint] of [[concrete,'#d4d8d9'],[steel,'#96a5ac'],[dark,'#62717c']]){
+    m.albedoColor=B.Color3.FromHexString(tint).toLinearSpace();
+   }
+   steel.metallic=low?.21:.38;steel.roughness=low?.91:.67;
+   if(low){
+    steel.metallicF0Factor=.38;concrete.metallicF0Factor=.48;
+    glass.roughness=.44;glass.metallic=.24;
+   }
+  }
   const grain=new B.DynamicTexture('quay-surface-grain',256,scene,false),g=grain.getContext();textures.push(grain);
   let seed=69;const rand=()=>((seed=seed*16807%2147483647)/2147483647);
   g.fillStyle='#bebbb6';g.fillRect(0,0,256,256);
@@ -512,7 +529,7 @@
    const trailerMaterial=combined?.material;
    world.onDisposeObservable.addOnce(()=>{if(!group.isDisposed())group.dispose();if(trailerMaterial instanceof B.MultiMaterial)trailerMaterial.dispose();});
   }
-  const pools=Array.from({length:car?2:indoor?1:3},(_,i)=>{const l=new B.PointLight("freight-practical-"+i,B.Vector3.Zero(),scene);l.diffuse=B.Color3.FromHexString("#ff8b39");l.renderPriority=4;l.range=hqTown?30:23;l.intensity=indoor?40:hqTown?150:110;return l;});
+  const pools=Array.from({length:rail?4:inspection?3:car?2:indoor?1:3},(_,i)=>{const l=new B.PointLight("freight-practical-"+i,B.Vector3.Zero(),scene);l.diffuse=B.Color3.FromHexString("#ff8b39");l.renderPriority=4;l.range=hqTown?30:23;l.intensity=indoor?40:hqTown?150:110;return l;});
   if(indoor){pools[0].position.set(0,car?2.95:4.1,0);pools[0].diffuse=B.Color3.FromHexString(car?'#a5c9cc':'#d6b699');pools[0].intensity=car?55:70;}
   // the carriage is 25 m long: two lamps, one over each half
   if(car)pools.forEach((l,i)=>{l.position.set(0,2.95,(i?1:-1)*6.2);l.diffuse=B.Color3.FromHexString('#a5c9cc');l.intensity=48;l.range=15;});
@@ -544,6 +561,18 @@
    // the Solar Panel Area's truck lot: rigs sometimes stop there for a few minutes (quay-west-highlands.js truckBays)
    stops:id===A.highlands.island?A.highlands.truckBays(root.VoidQuayHighwayLife.TRAFFIC.lane).map(b=>({id:b.id,park:b.park,points:b.path.map(p=>A.highlands.at(p.s,p.side))})):null})||null;}catch(e){console.warn('[freight] highway life',e);}
   const stairSite=car||rail||indoor?null:A.railway.sites.find(s=>s.sector===id)||null;   // walking onto its stairs goes down to the platforms
+  if(transit){
+   const sources=rail?[[-20.8,8.98,144],[-13.2,6.64,130],[-4,3.91,76],[6,3.91,108]]:
+    inspection?[[-10,3.91,88],[0,3.91,92],[10,3.91,88]]:[[-6.2,2.94,33],[6.2,2.94,33]];
+   pools.forEach((lamp,i)=>{
+    const [z,y,power]=sources[i];
+    lamp.position.set(0,y,z);
+    lamp.range=rail?15:11;
+    lamp.intensity=power*(low?.42:1);
+    lamp.diffuse=B.Color3.FromHexString(inspection?'#ffc597':i%2?'#8cd7eb':'#f7d1aa');
+    lamp.specular=low?B.Color3.Black():B.Color3.FromHexString('#424242');
+   });
+  }
   const underpassLights=rail?root.VoidRailUnderpass.lighting(B,scene,world,[root.VoidRailUnderpass.remote],{transitionsOnly:true}):null;
   function tick(p){
    if(!Number.isFinite(p?.x)||!Number.isFinite(p?.z))p=typeof walker!=='undefined'?walker:null;
