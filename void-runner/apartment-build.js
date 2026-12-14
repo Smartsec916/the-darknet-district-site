@@ -5,7 +5,7 @@
    canvas textures drawn here (floors, screens, posters, the skyline). Props: the repository's own models (assets/models/milked, props, district-props; CC0 / owner
    generated, see assets/models/CREDITS.md) on Medium and High, simple stand-ins on Low.
    Performance: every static piece is merged into one mesh per material (MergeMeshes), so a room is a few dozen draw calls; only the doors, hatches and the lights move.
-   One or two real point lights, the rest are emissive fixtures. Everything this file makes is disposed on leaving, and the scene's mood is put back.
+   Up to three real point lights, the rest are emissive fixtures. Everything this file makes is disposed on leaving, and the scene's mood is put back.
    build({scene, parent, quality, def}) -> {tick(time, player), dispose(), lights(on), lightsOn, open(object), toggle(object), doors, stats()}.
    DOORS (the owner, 19 Nov 2026: "automatic sliding doors"): every door here is a pocket door that slides sideways into the wall (apartments.js DOOR.open: 0.6 s, eased) when someone allowed
    comes near and slides back about 1.5 s after they have gone; a light on the frame shows green (open / yours), red (locked) or amber (closed, yours). */
@@ -36,7 +36,7 @@
   const sun=scene.getLightByName('sun'),amb=scene.getLightByName('ambient'),lp={sun:sun?.intensity,amb:amb?.intensity,dif:amb?.diffuse?.clone(),gnd:amb?.groundColor?.clone()};
   const G=A.geo(style);
   const MOOD={'container-rundown':{amb:'#8a9488',gnd:'#2a2218',ai:.85,exp:1.3,env:.28,clear:[.012,.013,.012]},'container-regular':{amb:'#a8a8a6',gnd:'#2c2824',ai:.95,exp:1.3,env:.38,clear:[.012,.012,.015]},rundown:{amb:'#8a9a90',gnd:'#2a2620',ai:.85,exp:1.3,env:.3,clear:[.012,.014,.013]},normal:{amb:'#aaa4a0',gnd:'#2e2824',ai:.95,exp:1.3,env:.4,clear:[.012,.012,.016]},luxury:{amb:'#8a96b8',gnd:'#2a2218',ai:.85,exp:1.35,env:.5,clear:[.01,.012,.02]}}[style];
-  scene.clearColor=new B.Color4(...MOOD.clear,1);scene.fogMode=B.Scene.FOGMODE_EXP2;scene.fogDensity=.012;scene.fogColor=new B.Color3(...MOOD.clear);ip.exposure=MOOD.exp;ip.contrast=1.15;scene.environmentIntensity=MOOD.env;
+  scene.clearColor=new B.Color4(...MOOD.clear,1);scene.fogMode=B.Scene.FOGMODE_EXP2;scene.fogDensity=.012;scene.fogColor=new B.Color3(...MOOD.clear);ip.exposure=MOOD.exp;ip.contrast=style==='luxury'?1.02:1.15;scene.environmentIntensity=MOOD.env;
   if(sun)sun.intensity=0;if(amb){amb.intensity=MOOD.ai;amb.diffuse=B.Color3.FromHexString(MOOD.amb);if(amb.groundColor)amb.groundColor=B.Color3.FromHexString(MOOD.gnd);}
   let seed=({rundown:7,normal:31,luxury:97,'container-rundown':53,'container-regular':71}[style]||11)+(hall?500:0);const rand=()=>((seed=seed*16807%2147483647)-1)/2147483646;
   // ---- materials ----
@@ -66,6 +66,23 @@
   // patched insulation foam: yellow-brown slabs, taped seams, holes
   const insulation=base=>canvas(256,256,(g,w,h)=>{g.fillStyle=base;g.fillRect(0,0,w,h);for(let i=0;i<5000;i++){const v=rand();g.fillStyle='rgba('+(v<.5?'40,30,10,':'230,210,150,')+(.04+rand()*.08)+')';g.fillRect(rand()*w,rand()*h,2,2);}
    g.strokeStyle='rgba(150,150,140,.8)';g.lineWidth=9;for(let i=0;i<3;i++){g.beginPath();const y=rand()*h;g.moveTo(0,y);g.lineTo(w,y+(rand()-.5)*20);g.stroke();}for(let i=0;i<4;i++){g.fillStyle='rgba(30,20,10,.7)';g.beginPath();g.ellipse(rand()*w,rand()*h,6+rand()*18,4+rand()*10,rand()*3,0,7);g.fill();}grime(g,w,h,1.2);});
+  // Honour the existing grout normal, with a lighter honed face. Keep the
+  // grain independent of the seeded apartment layout and furnishings.
+  function limestone(){
+   return canvas(256,256,(g,w,h)=>{
+    g.fillStyle='#353434';g.fillRect(0,0,w,h);
+    for(let y=0;y<4;y++)for(let x=0;x<4;x++){
+     const shade=85+(5*x+3*y+x*y)%13;
+     g.fillStyle='rgb('+shade+','+(shade-1)+','+(shade-3)+')';
+     g.fillRect(x*64+1,y*64+1,62,62);
+    }
+    for(let i=0;i<900;i++){
+     const n=(i*2549)%907,x=(i*113)%w,y=(n*97)%h;
+     g.fillStyle=i%2?'rgba(221,210,185,.1)':'rgba(36,33,32,.12)';
+     g.fillRect(x,y,1+n%6,1);
+    }
+   },'apt-stone');
+  }
   const marble=(base,vein)=>canvas(512,512,(g,w,h)=>{g.fillStyle=base;g.fillRect(0,0,w,h);for(let i=0;i<26;i++){g.strokeStyle=vein;g.globalAlpha=.06+rand()*.16;g.lineWidth=.6+rand()*2.2;g.beginPath();let x=rand()*w,y=rand()*h;g.moveTo(x,y);for(let k=0;k<9;k++){x+=(rand()-.5)*120;y+=(rand()-.2)*90;g.lineTo(x,y);}g.stroke();}g.globalAlpha=1;
     g.strokeStyle='rgba(0,0,0,.55)';g.lineWidth=2;for(let i=0;i<=2;i++){g.beginPath();g.moveTo(0,i*256);g.lineTo(w,i*256);g.stroke();g.beginPath();g.moveTo(i*256,0);g.lineTo(i*256,h);g.stroke();}});
   const numberTex=(nums,lit)=>canvas(2048,128,(g,w,h)=>{g.fillStyle='#0b0b0d';g.fillRect(0,0,w,h);const cw=w/nums.length;nums.forEach((n,i)=>{g.fillStyle=style==='luxury'?'#c9a46a':style==='rundown'?'#b9b2a0':'#e9edf2';g.font='bold 66px '+(style==='luxury'?'Georgia,serif':'monospace');g.textAlign='center';g.textBaseline='middle';g.fillText(String(n),i*cw+cw/2,h/2+4);if(lit&&lit[i]){g.strokeStyle='#ffb347';g.lineWidth=3;g.strokeRect(i*cw+6,6,cw-12,h-12);}});},'apt-numbers');
@@ -102,12 +119,12 @@
     floor:P('floor',{c:'#9a8f80',dyn:planks('#5a4c3e','#2a2018','#1a140f',.25),tile:3,rough:.55}),ceil:P('ceil',{c:'#8e8c88',tex:'district-interior/kit_paint_color.jpg',tile:2,rough:.9}),
     trim:P('trim',{c:'#26292d',rough:.5,metal:.5}),door:P('door',{c:'#3a3f45',tex:'district-interior/kit_gunmetal_color.jpg',nrm:'district-interior/kit_gunmetal_normal.jpg',tile:1.2,rough:.45,metal:.7}),
     lamp:P('lamp',{em:'#ffe2b8',unlit:true}),fabric:P('fabric',{c:'#5a6470',tex:'district-interior/kit_canvas_color.jpg',nrm:'district-interior/kit_canvas_normal.jpg',tile:1,rough:1}),wood:P('wood',{c:'#6b5038',rough:.6}),accent:P('accent',{em:'#38e8ff',unlit:true})}),
-   luxury:()=>({wall:P('wall',{c:'#8a8680',dyn:marble('#2b2a2c','#cfc6b8'),tile:2.4,rough:.35,metal:.05}),wain:P('wain',{c:'#a07a52',dyn:planks('#3a2618','#120a05','#0a0603',.1),tile:1.6,rough:.4}),
-    floor:P('floor',{c:'#9a9690',dyn:marble('#1c1b1d','#8f8679'),tile:2,rough:.18,metal:.1}),ceil:P('ceil',{c:'#3a3836',tex:'district-interior/kit_paint_color.jpg',tile:2,rough:.8}),
-    trim:P('trim',{c:'#b08a52',rough:.3,metal:.9}),door:P('door',{c:'#2b2622',dyn:planks('#2d1d12','#0d0805','#070403',.05),tile:1.2,rough:.35}),
+   luxury:()=>({wall:P('wall',{c:'#c7c3bd',dyn:marble('#645f64','#cfc6b8'),tile:2.4,rough:.35,metal:.05}),wain:P('wain',{c:'#a07a52',dyn:planks('#3a2618','#120a05','#0a0603',.1),tile:1.6,rough:.4}),
+    floor:P('floor',{c:'#bcbab6',dyn:marble('#555358','#8f8679'),tile:2,rough:.28,metal:.1}),ceil:P('ceil',{c:'#3a3836',tex:'district-interior/kit_paint_color.jpg',tile:2,rough:.8}),
+    trim:P('trim',{c:'#b08a52',rough:.3,metal:.9}),door:P('door',{c:'#d5c1ac',dyn:planks('#674834','#3d2920','#160f0a',.05),tile:1.2,rough:.35}),
     lamp:P('lamp',{em:'#ffd9a0',unlit:true}),fabric:P('fabric',{c:'#4a4240',tex:'district-interior/kit_canvas_color.jpg',nrm:'district-interior/kit_canvas_normal.jpg',tile:1,rough:1}),wood:P('wood',{c:'#3a2618',rough:.45}),accent:P('accent',{em:'#ffb070',unlit:true})})}[style]();
   const metal=P('metal',{c:'#6c7076',tex:'district-interior/kit_steel_color.jpg',nrm:'district-interior/kit_steel_normal.jpg',tile:1,rough:.4,metal:.8}),dark=P('dark',{c:'#141518',rough:.6,metal:.3}),black=P('black',{c:'#060607',rough:.35,metal:.2}),
-   white=P('white',{c:'#d8d8d2',rough:.25}),tile=P('tile',{c:style==='luxury'?'#4b4a4e':style==='normal'?'#c9ccc8':'#9a9a88',tex:'district-interior/kit_tile_color.jpg',nrm:'district-interior/kit_tile_normal.jpg',tile:.8,rough:.3}),
+   white=P('white',{c:'#d8d8d2',rough:.25}),tile=P('tile',{c:style==='luxury'?'#ece7df':style==='normal'?'#c9ccc8':'#9a9a88',dyn:style==='luxury'?limestone():null,tex:style==='luxury'?null:'district-interior/kit_tile_color.jpg',nrm:'district-interior/kit_tile_normal.jpg',tile:.8,rough:.3}),
    glass=P('glass',{c:'#a8c4d0',rough:.05,metal:.1,alpha:.18}),red=P('red-led',{em:'#ff2a2a',unlit:true}),green=P('green-led',{em:'#39ff9c',unlit:true}),amber=P('amber-led',{em:'#ffb347',unlit:true}),cardboard=P('cardboard',{c:'#5a4430',rough:.95});
   const lamps={open:green,locked:red,mine:amber};
   const doors=[];const sound=mesh=>{try{root.VoidAudio?.eventAt?.('door',()=>mesh.getAbsolutePosition());}catch{}};
@@ -128,13 +145,26 @@
    const mk=(m)=>ax?box2(m,x-.015,x+.015,y-.1,y-.07,z+f*.05,z+f*.06,true):box2(m,x+f*.05,x+f*.06,y-.1,y-.07,z-.015,z+.015,true);const r=mk(red),g=mk(green);r.isVisible=!ok;g.isVisible=!!ok;if(id)apLeds[id]={r,g};}
   const C=G.CEIL;
   let lightsOn=true;const realLights=[],fixtureMats=[S.lamp];let flicker=null,designBrightness=1;
-  function pointLight(name,[x,y,z],hex,intensity,range){if(realLights.length>=(low?1:2))return null;const l=new B.PointLight('apt-light-'+name,new B.Vector3(A.ORIGIN[0]+x,y,A.ORIGIN[1]+z),scene);l.diffuse=B.Color3.FromHexString(hex);l.specular=l.diffuse.scale(.4);l.intensity=intensity;l.range=range;l.metadata={on:intensity};own.push(l);realLights.push(l);return l;}
+  const lightLimit=style==='luxury'?(hall?2:3):(low?1:2);
+  function pointLight(name,[x,y,z],hex,intensity,range){if(realLights.length>=lightLimit)return null;const l=new B.PointLight('apt-light-'+name,new B.Vector3(A.ORIGIN[0]+x,y,A.ORIGIN[1]+z),scene);l.diffuse=B.Color3.FromHexString(hex);l.specular=l.diffuse.scale(.4);l.intensity=intensity;l.range=range;l.metadata={on:intensity};own.push(l);realLights.push(l);return l;}
   const interactive={};
   const props=[];
-  function prop(file,[x,y,z],ry,h,standIn){if(low||!root.VoidAssets?.loadContainer){standIn?.();return;}
-   late.push(root.VoidAssets.loadContainer({src:'assets/models/'+file},scene,null,'apt:'+file).then(c=>{if(disposed){return;}containers.push(c);for(const m of c.materials)if('usePhysicalLightFalloff' in m){m.usePhysicalLightFalloff=false;m.environmentIntensity=.5;m.maxSimultaneousLights=6;}
+  function prop(file,[x,y,z],ry,h,standIn,shells){if((low&&!shells)||!root.VoidAssets?.loadContainer){standIn?.();return;}
+   late.push(root.VoidAssets.loadContainer({src:'assets/models/'+file},scene,null,'apt:'+file).then(c=>{if(disposed){c.dispose();return;}containers.push(c);
+     if(shells){
+      const finish=P('workstation',{c:'#f9f2ec',rough:.48,metal:.19});
+      for(const m of c.meshes)if(m.getTotalVertices()){m.material=finish;m.useVertexColors=true;m.hasVertexAlpha=false;}
+     }
+     for(const m of c.materials)if('usePhysicalLightFalloff' in m){m.usePhysicalLightFalloff=false;m.environmentIntensity=.5;m.maxSimultaneousLights=6;}
      const inst=c.instantiateModelsToScene(n=>'apt-'+n,false,{doNotInstantiate:true}),n=new B.TransformNode('apt-prop',scene);n.parent=node;root.VoidAssets.ownInstance?.(inst,n);for(const r0 of inst.rootNodes)r0.parent=n;
-     n.position.set(x,0,z);n.rotation.y=ry;n.computeWorldMatrix(true);for(const m of n.getChildMeshes())m.computeWorldMatrix(true);const bb=n.getHierarchyBoundingVectors(true),sc=h/Math.max(.01,bb.max.y-bb.min.y);n.scaling.setAll(sc);n.position.y=y-bb.min.y*sc;
+     n.position.set(x,y,z);n.rotation.y=ry;n.computeWorldMatrix(true);
+     if(shells){
+      const parts=n.getChildMeshes().filter(m=>m.getTotalVertices());
+      if(!parts.length){n.dispose();return;}
+      for(const m of parts){m.isPickable=false;m.computeWorldMatrix(true);m.freezeWorldMatrix?.();}
+      props.push(n);for(const shell of shells)shell.dispose();return;
+     }
+     for(const m of n.getChildMeshes())m.computeWorldMatrix(true);const bb=n.getHierarchyBoundingVectors(true),sc=h/Math.max(.01,bb.max.y-bb.min.y);n.scaling.setAll(sc);n.position.y=y-bb.min.y*sc;
      for(const m of n.getChildMeshes()){m.isPickable=false;m.freezeWorldMatrix?.();}props.push(n);}).catch(()=>{if(disposed)return;try{standIn?.();standInMerge();}catch{}}));}
   let standInLate=[];const standInMerge=()=>{};
 
@@ -249,9 +279,28 @@
     box2(dark,x1+.01,x1+.03,.36,.5,z0+.08,z0+.2);box2(red,x1+.03,x1+.035,.46,.48,z0+.1,z0+.13);cyl(metal,.16,.03,[x1+.025,.3,(z0+z1)/2+.08],12,0,Math.PI/2);
     const led=box2(green,x1+.03,x1+.035,.46,.48,z0+.15,z0+.18,true);led.isVisible=false;let blink=0;interactive.safe={open:false,toggle(){blink=1.2;return false;},tick(dt){if(blink>0){blink-=dt;led.isVisible=false;}}};}
    // the desk and the computer (a monitor facing the room, a keyboard, a tower)
-   {const [x0,x1,z0,z1,h]=F.desk;const dm=style==='rundown'?S.wood:style==='luxury'?black:S.trim;box2(dm,x0,x1,h-.04,h,z0,z1);for(const zz of [z0+.03,z1-.06])box2(metal,x0+.05,x1-.05,0,h-.04,zz,zz+.03);
-    const scr=P('screen',{dyn:screenTex('pc'),unlit:true});fixtureMats.push;box2(black,x0+.08,x0+.14,h+.02,h+.48,(z0+z1)/2-.33,(z0+z1)/2+.33);plane(scr,.62,.42,[x0+.145,h+.25,(z0+z1)/2],-Math.PI/2);box2(dark,x0+.05,x0+.12,h,h+.05,(z0+z1)/2-.08,(z0+z1)/2+.08);
-    box2(dark,x0+.35,x0+.5,h,h+.02,(z0+z1)/2-.24,(z0+z1)/2+.24);box2(black,x0+.05,x0+.5,0,.45,z0+.1,z0+.32);box2(S.accent,x0+.5,x0+.505,.3,.32,z0+.12,z0+.3);
+   {const [x0,x1,z0,z1,h]=F.desk,mid=(z0+z1)/2,luxury=style==='luxury';
+    const dm=style==='rundown'?S.wood:luxury?black:S.trim;
+    // Keep an interactive, furnished desk throughout streaming. Group the
+    // temporary pieces separately so a swap never removes a merged wall.
+    const shells=[];
+    const block=(mat,...bounds)=>shells.push(box2(mat,...bounds,luxury));
+    block(dm,x0,x1,h-.04,h,z0,z1);
+    for(const zz of [z0+.03,z1-.06])block(metal,x0+.05,x1-.05,0,h-.04,zz,zz+.03);
+    block(black,x0+.08,x0+.14,h+.02,h+.48,mid-.33,mid+.33);
+    block(dark,x0+.05,x0+.12,h,h+.05,mid-.08,mid+.08);
+    block(dark,x0+.35,x0+.5,h,h+.02,mid-.24,mid+.24);
+    block(black,x0+.05,x0+.5,0,.45,z0+.1,z0+.32);
+    block(S.accent,x0+.5,x0+.505,.3,.32,z0+.12,z0+.3);
+    const scr=P('screen',{dyn:screenTex('pc'),unlit:true});
+    plane(scr,.62,.42,[x0+.146,h+.25,mid],-Math.PI/2);
+    if(luxury){
+     const lens=P('task',{em:'#a4d9ff',unlit:true});fixtureMats.push(lens);
+     box2(dark,x0+.09,x0+.29,h+.684,h+.718,mid-.39,mid+.39);
+     box2(lens,x0+.2,x0+.28,h+.675,h+.684,mid-.36,mid+.36);
+     block(metal,x0+.09,x0+.115,h+.01,h+.684,mid-.04,mid+.04);
+     prop('district/workstation.glb',[(x0+x1)/2,0,mid],0,null,null,shells);
+    }
     prop('milked/milked-office-chair.glb',[x1+.4,0,(z0+z1)/2],-Math.PI/2,.95,()=>{box2(dark,x1+.15,x1+.65,.42,.48,(z0+z1)/2-.25,(z0+z1)/2+.25);box2(dark,x1+.6,x1+.66,.48,1,(z0+z1)/2-.25,(z0+z1)/2+.25);});}
    // no kitchen (the owner, 19 Nov 2026): a food and drinks vending machine, in the room's style (rundown: an old scuffed unit; normal: a standard one; luxury: a sleek dispenser)
    {const [x0,x1,z0,z1,h]=F.vending,fx=x1;const body=style==='luxury'?P('vend',{c:'#141418',rough:.25,metal:.8}):style==='normal'?P('vend',{c:'#2c3440',tex:'district-interior/kit_gunmetal_color.jpg',tile:.8,rough:.45,metal:.7}):P('vend',{c:'#5a3a32',tex:'ncz/metal-leaks-color.jpg',nrm:'ncz/metal-leaks-normal.jpg',tile:.8,rough:.6,metal:.5});
@@ -299,7 +348,7 @@
     pointLight('main',[-.8,2.4,0],'#ffe0b8',2.3,10);pointLight('bath',[2.8,2.3,3.6],'#e8f0ff',1.03,4);}
    else{const cove=P('cove',{em:'#ffcf96',unlit:true});for(const [a,b,c,d] of [[X0+.05,X1-.05,Z0+.06,Z0+.09],[X0+.06,X0+.09,Z0+.05,Z1-.05],[X1-.09,X1-.06,Z0+.05,bath.z[0]-.1]])box2(cove,a,b,C-.18,C-.16,c,d);fixtureMats.push(cove);
     const pend=P('pendant',{em:'#ffd29a',unlit:true});for(const xx of [-2,-1.4,-.8]){cyl(dark,.01,.7,[xx,C-.35,2.9],4);cyl(pend,.12,.14,[xx,C-.76,2.9],12);}fixtureMats.push(pend);
-    pointLight('main',[-1.2,2.3,1.2],'#ffd6a8',1.95,10);pointLight('bath',[2.8,2.3,3.6],'#f0f2ff',0.92,4);box2(S.accent,bath.x[0]+.08,bath.x[0]+.1,2.4,2.42,bath.z[0]+.1,Z1-.1);}
+    pointLight('main',[-1.4,2.3,2.65],'#ffd6a8',3.25,10);pointLight('desk',[-3.35,1.47,-.9],'#a4d9ff',1.68,4.65);pointLight('bath',[2.28,2.24,3.6],'#f0f2ff',2.1,4.5);box2(S.accent,bath.x[0]+.08,bath.x[0]+.1,2.4,2.42,bath.z[0]+.1,Z1-.1);}
    // ---- the advertisement screen across from the couch (rundown, normal): the city's own ad feed (ad-screens.js), switchable ----
    if(A.AD_SCREEN.styles.includes(style))adScreen();
    // ---- the room's character ----
@@ -496,7 +545,7 @@ for(let i=0;i<7;i++)cyl(P('can',{c:'#b03a30',rough:.4,metal:.6}),.07,.12,[-1.5+r
     prop('milked/milked-pothos.glb',[10.6,0,-.9],0,.8,()=>cyl(P('leaf',{c:'#2a5a3a',rough:.9}),.35,.7,[10.6,.35,-.9],8));}
    else{const sconce=P('sconce',{em:'#ffd29a',unlit:true});for(const x of [-9,-5,-1,3,7])for(const zs of [Z0+.06,Z1-.06]){box2(S.trim,x-.06,x+.06,1.7,2.1,zs-.03,zs+.03);box2(sconce,x-.05,x+.05,1.75,2.05,zs-.04,zs+.04);}fixtureMats.push(sconce);
     box2(P('runner',{c:'#4a1c1a',tex:'district-interior/kit_canvas_color.jpg',tile:.6,rough:1}),X0+.5,X1-.5,.002,.012,-.55,.55);for(const zs of [Z0,Z1])box2(S.accent,X0,X1,.12,.14,zs>0?zs-.03:zs,zs>0?zs:zs+.03);fixtureMats.push(S.accent);
-    pointLight('main',[-3,2.3,0],'#ffd6a8',1.84,12);pointLight('end',[7,2.3,0],'#ffd6a8',1.26,9);
+    pointLight('main',[-5,2.08,0],'#ffd6a8',2.12,11);pointLight('end',[7,2.08,0],'#ffd6a8',1.7,10);
     box2(S.wood,9.6,10.6,0,.82,-1.2,-.85);prop('milked/milked-bamboo.glb',[10.6,0,.9],0,1.6);const art=P('art',{dyn:poster('AURUM',35),rough:.6});bx(art,[.9,1.2,.02],[0,1.55,Z1-.03],0);}
   }
  }

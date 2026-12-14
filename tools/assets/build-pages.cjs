@@ -125,6 +125,15 @@ function build(licensed,out,key){
  let added=0;const root=path.join(licensed,'void-runner');
  if(fs.existsSync(root))for(const f of walk(root)){const rel=path.relative(licensed,f).split(path.sep).join('/');if(!publishable(rel))continue;
   const to=path.join(out,rel);if(fs.existsSync(to)||remoteAssets[rel])throw Error('Licensed file would replace a tracked file: '+rel);copy(f,to);added++;}
+ // Decide before packs are sealed or moved to content-addressed storage.
+ // NULL is fully playable without this optional licensed model.
+ const club='void-runner/assets/models/ncz/nightclub.vrpak';
+ if(manifest[club]||fs.existsSync(path.join(out,club))){
+  const file=path.join(out,'void-runner/ncz-nightclub.js'),src=fs.readFileSync(file,'utf8');
+  const marker='/* nightclub pack */false';
+  if(src.split(marker).length!==2)throw Error('Missing nightclub pack marker');
+  fs.writeFileSync(file,src.replace(marker,'true'));
+ }
  // Match local imports to the exact model bytes players will receive, including private models.
  const modelHashes={},uploaded={};
  for(const [file,entry] of Object.entries(remoteAssets)){

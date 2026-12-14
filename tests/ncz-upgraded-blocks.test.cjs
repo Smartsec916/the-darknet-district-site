@@ -5,8 +5,45 @@ const test=require('node:test'),assert=require('node:assert/strict'),fs=require(
 const load=host=>{globalThis.location=host?{hostname:host}:undefined;delete require.cache[require.resolve('../void-runner/neochinatown.js')];return require('../void-runner/neochinatown.js');};
 
 test('the pack is requested everywhere (released 2026-11-01; its files come from the private asset repository)',()=>{
- for(const host of [undefined,'thedarknetdistrict.com','localhost','127.0.0.1'])assert.deepEqual(Object.keys(load(host).models).filter(k=>k.startsWith('ncz:')).sort(),['ncz:building5','ncz:outskirts-containers','ncz:outskirts-dish','ncz:outskirts-solar','ncz:storefronts'],String(host));
+ for(const host of [undefined,'thedarknetdistrict.com','localhost','127.0.0.1'])assert.deepEqual(Object.entries(load(host).models).filter(([k,m])=>k.startsWith('ncz:')&&m.src.endsWith('.vrpak')).map(([k])=>k).sort(),['ncz:building5','ncz:outskirts-containers','ncz:outskirts-dish','ncz:outskirts-solar','ncz:storefronts'],String(host));
  load(undefined);
+});
+
+test('the original service lamp ships only on the Far South street',()=>{
+ const N=load(undefined),key='ncz:bulkhead';
+ assert.equal(N.modelsFor('street','far-south')[key].src,'assets/models/district/bulkhead.glb');
+ for(const args of [['street','oldtown'],['street','outskirts'],['district','far-south']])assert.ok(!N.modelsFor(...args)[key]);
+ const glb=fs.readFileSync(path.join(__dirname,'../void-runner',N.models[key].src));
+ assert.equal(glb.toString('ascii',0,4),'glTF');
+ const info=JSON.parse(glb.toString('utf8',20,20+glb.readUInt32LE(12)));
+ assert.equal(info.meshes.length,1);
+ assert.ok(info.accessors[info.meshes[0].primitives[0].indices].count<=3800*3);
+});
+
+test('NULL originals are confined to Old Town and the resident DJ kit follows the club variant',()=>{
+ const club=require('../void-runner/ncz-nightclub.js');
+ const originals=['marquee','stack','stage'],budgets=[9400,5400,8600];
+ const before=club.hasPack;
+ try{
+  club.force(true);
+  const N=load(undefined),room=N.modelsFor('street','oldtown');
+  for(const [i,name] of originals.entries()){
+   const key='ncz:'+name;
+   assert.equal(room[key].src,'assets/models/district/'+name+'.glb');
+   for(const args of [['street','avenue'],['street','far-south'],['interior','oldtown']])assert.ok(!N.modelsFor(...args)[key]);
+   const bytes=fs.readFileSync(path.join(__dirname,'../void-runner',room[key].src));
+   assert.equal(bytes.toString('ascii',0,4),'glTF');
+   const info=JSON.parse(bytes.toString('utf8',20,20+bytes.readUInt32LE(12)));
+   assert.equal(info.meshes.length,1);
+   const [primitive]=info.meshes[0].primitives;
+   assert.ok(Number.isInteger(primitive.attributes.COLOR_0));
+   assert.ok(info.accessors[primitive.indices].count<=budgets[i]*3);
+  }
+  club.hasPack=()=>true;
+  const other=N.modelsFor('street','oldtown');
+  assert.ok(other['ncz:marquee']);
+  assert.ok(!other['ncz:stage']&&!other['ncz:stack']);
+ }finally{club.hasPack=before;club.force(null);load(undefined);}
 });
 
 test('the layout is the same whether or not the pack is installed',()=>{

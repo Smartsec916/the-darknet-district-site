@@ -2,6 +2,25 @@
    layout() is engine-independent gameplay data (walls, interactions, signs).
    build() is presentation only; it never changes collision or progression. */
 (function(root){
+ // Built from the same CC0 albedos by tools/fidelity/street_mips.py.
+ const streetMips={
+  "road": "PT07Pj48Pj48Pz89Pz89QEA+QEA+QEA+QUE/QUE/QkE/QkJAQ0JAQ0NBRENBRUVDAQL4rhyFVe6OWhEAEP/6IoXB/qhSAADhzo5xGOLvWhgRAsyIVViqLOwqEiCAioqFquxVjyISEsKKiIWljMJeJTERg4o6MKh15awjMDDIqhpRiDWMXhMDUcqoA6NYgso45cioiAdRU6OohzOsV4yKE1M1hTg4hY6ozHgwM1OKqDXKVcg1IzNR7M4aqF6FrFMyF8PtXVHaWqhaNT8T1d1a4ROoNare3Yjc31hYMKpT7u6P5fqNgxWjPsX873qq7Vp6MHgQ/VjlVYgYVRNxCKCviM6DhTM1AYUD5dqPPlhVgTVQilWIqqVTODHaFaE6w6o9jKMDoaoR1VWq+H8oWgGlXRqF3lU9AFUxBVDoENiN1QowWHIAg12B7VroClIIExGorVVYNToVozWvqNg6VaiFhTNdw1qI7YiFeIU1URrlitiKE4Uj0xejiq7/jFgwWAXeE6rl/f+7OLFY0F0xWO37v1MzyzvjPLO73P8RNbG8Nd84vIvtX3AF27yxroHV6P0NABBXEeiDNTj7jwEAUFVxj4hVWO8VAQBVeNM7VYPhzxOjhdsx7VUBwf07MDWFXsOPXAC43gNTVew9+IsFUOtfAcDe+Fv9OwMwVRMA2I3v2P+HADE1AVD967/rrgUQcTMA24/uB9JbM1EzJYH7uL8B7YUTUzMDte74P4BeNREzgzI+E98DEBWxjhNR6DOhjwFRFfVbAYO9FfUdAFEQ3TUwuNVVXVEANVbt3ThmiNMbE1Bjw96+Y4c9+xYHYjXW7W2j62G9dgGzCHjoOIs94YtqEdoxeMuB2Bu8jRphPbCGPdY+c6c4E+MaaLtX2AZzyHZhzmaGiGO9UYprN8GMgbhrthEj0CgAhWizvYcfERHIFjDaGOiLsREyU40BcYs2vTtrAQH2vR0wFfyNux8AAO7rFqOA77iIMRDx364BFvfPiDsQI92IOIt6be06DTCAvbjTutf4zxEBEfaPa8ZouOhvExEBZo02ELg42vtfEDDIixZh2+aPaAMDs+iIA4NtsbuYlpmzaQsRZ5PG21mXNp27FmMZZpltYWm2y7kwkzV22zvradk5AzFg270TmZ5mvjkRBZPcbTLWbdacMxAT5s06sWm2Y5a725bf3zmaM7lj2Zx+9/m/YDljPmbM2nrd/Tu2E5kB7WvrZtltqQYxGbDeu86R2WZmAbMG5r3pPWm9k2lwjCO9nNaTbTGrA6M7sd17zdMmc2kB2hbWu5ZcmxOVOQa2u2tuMWYzM7ObMbvb2RtjcxETsyqRvb3pETEZEVG9bTabNjkRtjNuluk2tnu2OTFpsTl2vWPWeZcDYiukZNa+FpZUuRnUud/+7ptBaUbOF5z2vs7dabF50XxgS/v73ZZEyxvkG7Tb3v9GabCsFt8WvJvrv5EJ2cqQb5C26f1PEEBpR+q2lmv+vwEAkJZkn5mamf5LAAF6eeZtlrT13xlBRLtB25QUlv1OQCGUTXRvaUK2/wIkQtcr92kmYOmfItC9+ZnvbAZiuyQAup3f2d+WAJRrBGDb25/7fQYgtkkC2b/uLPR9JkBEJkD67d8k77cEREQEkv37brCeJyBEkgCuWf8GQEmynSZi5pnCvwCUJNtpImXdS/YvQGYgnEZAtptm/W8AIqfu22a2aZQtJiBm5r2cZJtL9iYFIELszWuX9mL9fSCXKcvsRllt4mlGUtp0/r9i1A3tSSVySbCpXpSfZMp7JvcGdtlK6yl065ZCzVD2vWTeR8mtZ5ItYLRr5iZUwksA122ZvWZmBCKWJGDea/mbkkYid2sCoL1Eu0uZBCT0nylARvutmysgIu27JJKi7pm2QiKy3msCJsaemXsAIv2dSctJ3e9qIiBg39m029T9vkQCIvTfa8Qr1v1tJAQCmZlGRNtL9nkmIECpa0aU+0RvZyYCtLppJJRtspuHZUa0nS5CmWbm7VRkIrnZCYRqRrtvQkpk2bsgZGaU/U3WyeiJBCJiyYt2R5x3nVciJHTcR0e0ndmdRyAklLuHdL3Hl4eKmJTf3ynne5d5t5hN9/yecs55nHmMl0fc/4zEJMxCys3tmfyfmUpAXJLNzd/n/JzEBMRM19z8fZzfeZyAfgDvfPenfCd5AqQpwM+ZzudHdEkgygT3zJcufEfCRyLKl5yedXcnQOcsQnnI6Ux3lAJE6SfCfMn5V0dZIpSfT5fvd04gmUQpdPki53/ECXB5wiKXj5T8TMkCdCl3ROnvSpiImSr3ee/u/HxEmXrMR870z87veZSZxHmiTvzs/sonyif3CqTM7/96d3CsB+8kyvz+/6cq5KfAj3LK7P6vcnKsTPqsx8z+7wIkoMp0z3zOrP5/QATKyuSup+f6/wwiQsdE6qREd/xPIgBwSkd/qnSq/yQUIaQq5ExHpPfPdMTs/Hz/qgLC/EoQqqyv6M+qIMrOB3HK7I78rhpA6n4C4u//T/x+F0F3JBH6zv93/8cSREgScf/8r+SPRyFydCLPrv8EwUyiqCdH5MzHzwHqV6enQifszPovQE4kR0eCpH5Ez0IQJcTvd3TqWqJPFEFX989HpK5H9BoiQUH+jEfK9HevciJ4Kuz+R0Ss4kwkVMqi/q5CpS7sJyVyV+XOX3Xvdfx8J+UXiupa7F7F7qpV7FJ6zKXuKszPV3EuoaWO9SpyqFcS53yqznfKFVWnVXHueuescnwhh1oSwqx1zHzKKCXijhWCWvrOeiohEuyKUsVV7qzFIlKCzyciWqXPfMw=",
+  "road-cracked": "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",
+  "sidewalk": "i4FXlotjm5JvnpRxoJZzoZd0oph0o5h1pJl2pJp2pZp3ppt4p5x4qJ15qp57raF9AAARAAAQEREhARABEAABERABAREREBEBEAEQEREAEgBgRjQjEjJEJ8C8zHq1JXIlsBTb3P6+/s/w3qwiRDV0V/D/zDYziHgqoO//7tycyStAnO2e6s27WoCNI1NkiaUu8e/ONjKYuSnQ797LvK3JJUDZ7XhmamxGcEyDirbJiTXg/7w3U4iGJoD+zbucu4koQLibdpW7u3lgNZNqZWVoJeD/mzRTtlsVMNbOvNu7vilQxmqEmeu6SGBFhItmZWk20O5pMzOImyggxp2LybvcLFDsq8rs2sg+gKi5rKiZmCjA7mpEU2iJGCCWS2W4l84rMLmX1LuZiTmBjJaal2lmJMDsaWZTiYgWMIZatXiZ2iswx7epumpWKLFqdmuHl4gm4O18VmaZaCuAuHukm5zoPYC6dYbZiKNOkWY2dcZsySvg/qxplr6YPJCbm8VpydlN0L6pR6d6xl+hRVVkhp24S+DeiVhTmWgpsc2726i6zF3gvnlWZqf6b2BVhWhoaYk48M6bRkRUyS7RnHhat7rsjJHcu4dWtt1/YMppSMZJqU7QzlkiIjPLLmFohoabZaickYlIhOvt7Y6A7s6dlYvoX9C/NCIiNEQoUURVRDRUZJtRaFYzZMlZpUH//9257f6PgWYkIiIiIiJBIzMjNFRUVUFFYzMyQ0SHMDQzMzNDlltAIxISERESERAAEREBAQAAAAAAAAAAAAAAAAAAAAAAAPBeRGV2mroskbxYJUUyQyWAvJxm2+3fjEBVRCNjVYhc8P+Lt7ndzTzy/92dvb3rPuD/79v+/+6PUJy5Zrm8zK/g74yXeXmpKvHvvtvK7d894O+7uMfO675Q3Zybu93Mv+HeSHZWdmcnst6bmIrI3TlQvZxml5vLilHNm3aHlmub0c44U0V3VyZhnXp2a7nNOUC73mu3zc2eQKu7d2aZWVnB3zcyQ1V5JlG9SWVpubw7gLzcabest55gqptWdoqmXMDeNTNTaVcpYWlTVZi2zDxAvMxpiHbanjCamUWXq3YrsO5GM0R1mSphuWV1nJbqP0CIjIend5psMJmMZol5hinQ/2tnV5rZKoDbuZbM3f1PYMu9mNucmmlBeZqnunlmOZDvfXd3u9oZsN2alprd/j9Q7r673b3abTGZerWJVpU6YetrVZm53S2w76uYmt76fzDs38vtzoqtILacljpUZirB/m0jpcztL/Hvqcut6v6vMP3v3v3vnmsgpWpUZGa0LYHuZjS1zO4/8e/u3a3I/79Q7v/u/v/vzmCoRlSZpsgroU0jM4WYhyzx386GaKb+z6D/3nru7u7ucKtadqqi1ihgQyMRITJENMG9yGZXy/6tIEQzM2SHqu0gMiIiISEiIgAQERARERABEAEAAAAAERAAAAAAABAAERAAAAEAEBAR4e+NhaSsenxAMyMyQlO4zHB3p4qIRTNE0L2reKjL3Szx/++cyO19fYAzNTNEeLy9oLe7upx4V3fw/++97e3uT9H/7lpTt4xrUTNVU3e6rO6wp4ioend6R+D/783M/t490c/Md0O4impRU5l2iGS227GrV3l3d8pH4P7vm5fczS2wrc2GV6q6inFUqmk4c7qscFd1aEdmmTSw79xqhrqXF8DevmhkyYiHkYR5RkVTyLxARVVERWZEV4DOijQzVnUUoN0ReWS5p4XBV0hkVXjGzEAzZURVVlVXgK2KRkZldidQ3axEZJeJg6BXV0NTZpfdMCM0c0R2NEWgvapVVGZ3J0CsmzRleEdHgDM1MyOjlO0gMjJVN4g3daDdrEdWRHUnQMyuZnVYRFRRM3cjM0Sk/SBzelSnqol6wM6MVVNXZyaw3a1VhniXVGE1NTQzRYWsMKWJVMmqZljQvqhVdamXKnHcrUVUl3qFQSMzIjJUU9cwo0hDd1VUR5CshFVkuckqcd56RTSCd0ghIiMSIjJC2CBDJCIiMiIjkLp5NUNEpypwy1gkMmN6OBAhJCIhMkPFIDIiIiIzNCKAV2dEQ3SnJyASIiIiM0MkECF0utru6/8gEiISESIiESASIhERIiISEBERERERIxERISMiIhEREREQEREQEREQEREREREREBDx7q1c7v//r/L////v///v4v7u7+7+7t/y/8+HRIfITvHu7k/d/v+P4v//393+7r7i7f/f3v//r/L//66n/u0u4e7uPMrc/1+h3f7OqrvMrvHI7+6s3v5v8d/+XsffmSfhq9xNx9z+TpF+yqysyu2t0czsq8ze7G/hv+hupq2sF9Gq3SqXquw9gVZlRXWqyH1wunmsZ8rML7Cvunt3eXwp0d3dKVKJ1ylRZnVWU9WqOZDJyluGp60fwI2ploit7R2hqmVJQkTpOTBWREQzY8ZtcHq4mJaMiyzAfVeHeKn9L7F6REYxQ8tNIEJUMzIzM4ehWmRYU6iKbcGvV3dFldks0XtXRlF13V8xdYY0M1VXR/BcdHq1tr190c9FV3SZ3Cjh3o24grv+X0FHlzhClncqgEczlqm8q3rBz6hKhKjLO/H/vdzT7/9PgHiIWFSIpypgNVO2eIq6XKFOuFp0eMgq8f/+veP+/29xy8jt7d7KPPG+uJuYucw/gb52RafM2z3w///c0/7/T3FXqt3Mzrkt8f/bi4iL2k+Rz1hj6P/+bfH///2c/v9PsYrs3d7duyzh3/6phtvcTOH//876//+P0d+sNhIyJCNBM0MzMkQzI7EpNCIiMiISIDRERCIiiCQ=",
+  "concrete-old": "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",
+  "brick": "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"
+};
+ function streetPrimer(B,scene,key){
+   const bytes=atob(streetMips[key]),size=64,data=new Uint8Array(size*size*4);
+   for(let i=0;i<size*size;i++){
+     const offset=3*((bytes.charCodeAt(48+(i>>1))>>(4*(i&1)))&15);
+     for(let k=0;k<3;k++)data[i*4+k]=bytes.charCodeAt(offset+k);
+     data[i*4+3]=255;
+   }
+   const t=B.RawTexture.CreateRGBATexture(data,size,size,scene,true,false,B.Texture.TRILINEAR_SAMPLINGMODE);
+   t.name='ncz-mip-'+key;t.wrapU=t.wrapV=B.Texture.WRAP_ADDRESSMODE;
+   return t;
+ }
  // Atlas rectangles in px, wear, then wall, centre (metres) and painted width.
  // Positive wall faces the player looking north. Reverse X on the south run.
  const alleyPaint={width:2048,height:1024,tiles:[
@@ -18,6 +37,12 @@
    ['obey',1280,832,768,192,.80,-1,97.76,2.53,3.46]
  ]};
 
+ // The west approach runs from the Underground stair head along the
+ // service yard into Main. Include the wall skin just outside each edge.
+ function westServiceWall(x0,x1,z0,z1){
+   return ['alley','bay','yard'].some(part=>BA?.get('far-south-west-'+part)?.rects
+    .some(([l,r,b,t])=>x1>=l-.45&&x0<=r+.45&&z1>=b-.45&&z0<=t+.45));
+ }
  // Low frequency light from the existing street fittings. Build one small
  // linear irradiance texture per loaded quarter. The albedo stays reusable.
  function streetIrradiance(sources){
@@ -46,11 +71,11 @@
    // Separate shader variants for surfaces with different reflectance.
    // Low skips the final sharpen attenuation, so the same lamps need less gain.
    const kinds={'ncz-crosswalk':1,'ncz-paving':2,'ncz-alley-brick':3,'back-floor':4};
-   const gains=low?[2.2,.42,1.45,1.1,.86]:[7.2,1.62,4.2,4.2,2.65];
+   const gains=low?[2.2,.42,1.45,1.1,.86,.75]:[7.2,1.62,4.2,4.2,2.65,2.9];
    class StreetLightMap extends B.MaterialPluginBase{
      constructor(material){
        super(material,'StreetLightMap',171,{NCZ_SPILL:0});
-       this.kind=kinds[material.name]||0;
+       this.kind=material.name.startsWith("ncz-service-")?5:kinds[material.name]||0;
        this._enable(true);
      }
      getClassName(){return 'StreetLightMap'}
@@ -654,7 +679,7 @@ ${lampFunctions}`,
         const [dx,dz]=MK.OFFSET;
         for(const [x,z,r,red,g,b] of [
           [69.9,-73.2,7,1,.32,.55],[81.75,-72.5,6,1,.73,.55],
-          [88.6,-72,5,1,.55,.25],[94.75,-91.3,4,.24,1,.6],[83,-91.2,6,1,.72,.35]
+          [88.6,-72,5,1,.55,.25],...MK.SERVICE_LIGHTS.map(([x,y,r,g,b])=>[x,-91.35,y*2.36,r,g,b])
         ])spill.sources.push([dx+x,dz+z,r,red,g,b,155]);
       }
     }
@@ -698,9 +723,27 @@ ${lampFunctions}`,
     // The store row there is dropped; the club's own 1 m thick front takes its place. A shutter fills the doorway until the model has loaded.
     let clubShutter=null;
     if(club){upgraded.push({rect:club.RECT.slice(),street:'main'});
-     const D=club.DOOR,R=club.RECT,front=mat('club-front','#171221',{rough:.45,metal:.8}),hot=glowMat('club-magenta','#ff3fb4',1.2),ice=glowMat('club-cyan','#38e8ff',1.1),
+     const D=club.DOOR,R=club.RECT,front=mat('club-front','#596170',{rough:.59,metal:.22}),hot=glowMat('club-magenta','#ff3fb4',1.2),ice=glowMat('club-cyan','#38e8ff',1.1),
       z0=R[2]-.4,z1=R[3]+.4,h=8.4,wall=(id,a,b,y0,y1)=>box(id,[1,y1-y0,b-a],[R[1]-.5,(y0+y1)/2,(a+b)/2],front);
+     front.albedoTexture=acg('metal-leaks-color');front.bumpTexture=acg('metal-leaks-normal');
+     if(spill){
+      spill.receivers.push(front);
+      for(const side of [-1,1])spill.sources.push([R[1]+.32,D.z+side*1.56,5,.35,.86,1,175]);
+      for(const z of [-64.2,-51.8])spill.sources.push([R[1]+.25,z,4.8,1,.19,.43,142]);
+     }
      wall('club-front-south',z0,D.z-D.half,0,h);wall('club-front-north',D.z+D.half,z1,0,h);wall('club-front-lintel',D.z-D.half,D.z+D.half,D.height,h);
+     // Folded louvres and recessed frame stay clear of both door leaves.
+     const portal=modelInstance?.('ncz:marquee',parent);
+     if(portal){
+      portal.position.set(R[1],0,D.z);portal.rotationQuaternion=null;portal.rotation.y=-Math.PI/2;
+      const coat=mat('club-casing','#a4a6ad',{rough:.53,metal:.26});
+      if(spill)spill.receivers.push(coat);
+      for(const mesh of portal.getChildMeshes().filter(m=>m.getTotalVertices())){
+       const part=mesh.sourceMesh?mesh.sourceMesh.clone(mesh.name,mesh.parent,true):mesh;
+       if(part!==mesh)mesh.dispose();
+       part.material=coat;part.useVertexColors=true;part.hasVertexAlpha=false;part.isPickable=false;
+      }
+     }
      // Trim in the District's colours: cyan round the door, magenta up the front, a canopy over the pavement.
      for(const s of [-1,1])box('club-door-jamb',[.06,D.height,.12],[R[1]+.03,D.height/2,D.z+s*(D.half+.06)],ice);
      box('club-door-header',[.06,.12,D.half*2+.24],[R[1]+.03,D.height+.06,D.z],ice);
@@ -708,9 +751,14 @@ ${lampFunctions}`,
      for(const y of [.3,h-.2])box('club-rail',[.06,.12,z1-z0-.4],[R[1]+.03,y,(z0+z1)/2],y<1?ice:hot);
      box('club-canopy',[1.7,.14,D.half*2+2.4],[R[1]+.85,D.height+.35,D.z],frame);box('club-canopy-light',[1.4,.05,D.half*2+2],[R[1]+.85,D.height+.26,D.z],hot);
      neon('club-sign',[club.NAME||'NIGHTCLUB'],['#eafcff'],8.4,2.6,[R[1]+.08,6.1,D.z],-Math.PI/2,'rgba(10,6,20,.92)');   // the club's name comes from ncz-nightclub.js (NAME), so it is changed in one place
-     box('club-door-glow',[3,.02,D.half*2+3],[R[1]+1.6,.05,D.z],glowMat('club-spill','#ff3fb4',.22));
+     if(!spill)box('club-door-glow',[3,.02,D.half*2+3],[R[1]+1.6,.05,D.z],glowMat('club-spill','#ff3fb4',.22));
      // The entry passage (ncz-nightclub.js ENTRY): two walls, a ceiling, a floor runner, and an empty door frame at each end, lit by a strip in each colour.
-     {const E=club.ENTRY,[ex0,,ez0,ez1]=E.rect,ex1=R[1]-1,len=ex1-ex0,mx=(ex0+ex1)/2,eh=E.height,lining=mat('club-entry','#1c1826',{rough:.4,metal:.75}),runner=mat('club-runner','#2a0f24',{rough:.85,metal:.05});
+     {const E=club.ENTRY,[ex0,,ez0,ez1]=E.rect,ex1=R[1]-1,len=ex1-ex0,mx=(ex0+ex1)/2,eh=E.height,lining=mat('club-entry','#343943',{rough:.52,metal:.21}),runner=mat('club-runner','#492539',{rough:.85,metal:.05});
+      lining.bumpTexture=front.bumpTexture;runner.bumpTexture=asphalt.bumpTexture;
+      if(spill){
+       spill.receivers.push(lining,runner);
+       spill.sources.push([mx,ez0,3.3,.95,.22,.52,116],[mx,ez1,3.3,.25,.67,1,116]);
+      }
       for(const [z,s] of [[ez0-E.wall/2,-1],[ez1+E.wall/2,1]]){box('club-entry-wall',[len,eh+.3,E.wall],[mx,(eh+.3)/2,z],front);box('club-entry-lining',[len-.3,eh-.9,.04],[mx,(eh-.9)/2+.45,z-s*(E.wall/2+.02)],lining);box('club-entry-strip',[len-.4,.05,.05],[mx,eh-.25,z-s*(E.wall/2+.05)],s<0?hot:ice);box('club-entry-kick',[len-.3,.1,.05],[mx,.05,z-s*(E.wall/2+.03)],frame);}
       box('club-entry-ceiling',[len,.3,ez1-ez0+E.wall*2],[mx,eh+.15,D.z],front);box('club-entry-runner',[len+1,.02,ez1-ez0-.3],[mx+.5,.03,D.z],runner);
       for(const d of [E.doors.outer,E.doors.inner]){for(const s of [-1,1])box('club-entry-frame',[.16,eh,.14],[d.x,eh/2,d.z+s*(d.half-.07)],frame);box('club-entry-frame-head',[.16,.16,d.half*2],[d.x,eh-.08,d.z],frame);box('club-entry-threshold',[.2,.025,d.half*2-.28],[d.x,.035,d.z],mat('club-threshold','#3a3d42',{rough:.45,metal:.8}));}}
@@ -809,30 +857,36 @@ ${lampFunctions}`,
     const roofTar=mat('roof-tar','#3a3b42',{rough:.95,metal:0});roofTar.albedoTexture=acg('road-cracked-color');
     // A roof skin just above a building's top, its texture repeating every 8 m.
     const roofTop=(x0,x1,z0,z1,h)=>quadAt(roofTar,[(x0+x1)/2,h+.02,(z0+z1)/2],[1,0,0],[0,0,1],[0,1,0],x1-x0,z1-z0,(x1-x0)/8,(z1-z0)/8);
-    const paintedWalls=new Map();
+    const paintedWalls=new Map(),serviceWalls=new Map(),litMurals=new Map();
     let laneInk,laneBlank;
     function wallAt(x0,x1,z0,z1,source){
-      if(!murals.some(({x,z,nx,nz,width})=>nx?
+      const painted=murals.some(({x,z,nx,nz,width})=>nx?
         Math.abs(x-(nx>0?x1:x0))<.42&&z+width/2>z0&&z-width/2<z1:
-        Math.abs(z-(nz>0?z1:z0))<.42&&x+width/2>x0&&x-width/2<x1))return source;
-      if(!laneInk){
+        Math.abs(z-(nz>0?z1:z0))<.42&&x+width/2>x0&&x-width/2<x1);
+      const service=spill&&QK==='far-south'&&(
+        (x1>=MK.ALLEY[0]&&x0<=MK.LANE[1]&&z0<MK.LANE[3]+2&&z1>MK.ALLEY[2]-2)||
+        westServiceWall(x0,x1,z0,z1));
+      if(!painted&&!service)return source;
+      const cache=painted?(service?litMurals:paintedWalls):serviceWalls;
+      if(painted&&!laneInk){
         const path='assets/textures/ncz/lanes.webp';
         laneInk=new B.Texture(base?new URL(path,base).href:path,scene,false,false,B.Texture.TRILINEAR_SAMPLINGMODE);
         laneInk.wrapU=laneInk.wrapV=B.Texture.CLAMP_ADDRESSMODE;laneInk.anisotropicFilteringLevel=4;
         laneBlank=B.RawTexture.CreateRGBATexture(new Uint8Array(4),1,1,scene,false,false);
         textures.push(laneInk,laneBlank);
       }
-      if(!paintedWalls.has(source)){
-        const m=new B.PBRMaterial('ncz-painted-'+source.name.slice(8),scene);
+      if(!cache.has(source)){
+        const m=new B.PBRMaterial((service?'ncz-service-':'ncz-painted-')+source.name.slice(8),scene);
         m.albedoTexture=source.diffuseTexture;m.bumpTexture=source.bumpTexture;
         m.albedoColor=source.diffuseColor.scale(1.05);m.metadata=source.metadata;
         const concrete=source.name.includes('concrete');
         m.roughness=concrete?.88:.71;m.metallic=concrete?0:.065;
         m.maxSimultaneousLights=4;m.environmentIntensity=.7;
-        paintBrick(B,m,laneInk,laneBlank,murals);
-        paintedWalls.set(source,m);owned.push(m);
+        if(painted)paintBrick(B,m,laneInk,laneBlank,murals);
+        if(service)spill.receivers.push(m);
+        cache.set(source,m);owned.push(m);
       }
-      return paintedWalls.get(source);
+      return cache.get(source);
     }
     function oldBox(x0,x1,z0,z1,y0,h,k){roofTop(x0,x1,z0,z1,y0+h);const w=x1-x0,d=z1-z0,m=y0?old[k%old.length]:wallAt(x0,x1,z0,z1,old[k%old.length]),t=m.metadata.tile,side=a=>new B.Vector4(0,0,a/t,h/t),cap=new B.Vector4(0,0,w/6,d/6);return add(B.MeshBuilder.CreateBox('old-building',{width:w,height:h,depth:d,faceUV:[side(w),side(w),side(d),side(d),cap,cap],wrap:true},scene),m,[(x0+x1)/2,y0+h/2,(z0+z1)/2]);}
     function facadeDetail(f,h,first=5.6){
@@ -2628,16 +2682,36 @@ ${lampFunctions}`,
        and every material is given the light slots the glTF loader would give it at its next model (asset-pipeline.js settleLights). Both used to happen in the
        middle of the walk from the District's door: the club's build, then a few seconds later every shader in view compiled again. Nothing drawn changes. */
     let lightCheck=null;   // keepLights' per-frame check once the street is prepared
-    // A pending normal map can make Babylon skip an otherwise opaque mesh.
-    // Draw the authored base material until each street or vestibule map is usable.
-    if(wantStreet)for(const material of owned){
-      if(!material.getActiveTextures||material.alpha!==1)continue;
+    // Checkpoints can open before the city's textures finish streaming. Null
+    // albedo on a white PBR base looks like gray paint. A pending bump map can
+    // also make Babylon skip a mesh entirely. Keep the same UVs and geometry.
+    const starters=new Map();
+    function stageMaps(material){
+      if(!material?.getActiveTextures||material.alpha!==1)return;
       for(const slot of ['diffuseTexture','albedoTexture','bumpTexture','emissiveTexture','metallicTexture']){
         const map=material[slot];
         if(!map?.url||!map.url.includes('/textures/ncz/')&&!map.url.includes('/textures/district-interior/')||map.isReady())continue;
-        material[slot]=null;
-        map.onLoadObservable.addOnce(()=>{if(!disposed&&material[slot]===null)material[slot]=map;});
+        let interim=null;
+        if(slot==='diffuseTexture'||slot==='albedoTexture'){
+          const id=map.url.split('/').pop().split('-color.jpg')[0];
+          if(Object.hasOwn(streetMips,id)){
+            const key=id+":"+map.uScale+":"+map.vScale;
+            if(!starters.has(key)){
+              const mip=streetPrimer(B,scene,id);
+              mip.uScale=map.uScale;mip.vScale=map.vScale;
+              textures.push(mip);starters.set(key,mip);
+            }
+            interim=starters.get(key);
+          }
+        }
+        material[slot]=interim;
+        map.onLoadObservable.addOnce(()=>{if(!disposed&&material[slot]===interim)material[slot]=map;});
       }
+    }
+    if(wantStreet){
+      for(const material of owned)stageMaps(material);
+      stageMaps(backAlleys?.floorMaterial);
+      stageMaps(gates?.floorMaterial);
     }
     async function prepare(){if(!wantStreet)return;try{if(clubCtl)await clubCtl.prepare();if(disposed)return;nightlife?.prewarm?.();alleyLife?.prewarm?.();lightCheck=root.VoidAssets?.keepLights?.(scene)||null;if(clubCtl)await clubCtl.warm(()=>scene.whenReadyAsync());if(!disposed)await nightlife?.warm?.(()=>scene.whenReadyAsync());}catch(e){console.warn('[NeoChinatown] street not prepared early',e);}}
     return {requestShip:sc.requestShip,bladeWords:weather?.bladeWords||[],rooftop:sc.rooftop||null,wallScreens:sc.wallScreens||[],tick,prepare,city,nightlife,alleyLife,foodStand,streetPair,streetGlow,crosswalks,backAlleys,sight,doors,etiquette,gates,quarter:QK,adScreens,dispose(){disposed=true;pointers?.dispose();adScreens?.dispose();foodStand?.dispose();rooftop?.dispose();sight?.dispose();gates?.dispose();clubCtl?.dispose();nightlife?.dispose();rangeLookout?.dispose();alleyLife?.dispose();streetPair?.dispose();streetGlow?.dispose();crosswalks?.dispose();backAlleys?.dispose();for(const ps of alleySteam)ps.dispose();for(const live of city.live.values())live.dispose();city.live.clear();districtRoot.dispose();for(const l of lights)l.dispose();for(const t of textures)t.dispose();for(const m of owned)m.dispose(false,true);scene.clearColor=previous.clear;scene.fogMode=previous.fogMode;scene.fogDensity=previous.fogDensity;scene.fogColor=previous.fogColor;if(sun&&lightState.sun!=null)sun.intensity=lightState.sun;if(ambient&&lightState.ambient!=null)ambient.intensity=lightState.ambient;weather?.rain?.dispose();ip.exposure=previous.exposure;ip.contrast=previous.contrast;if(previous.env!=null)scene.environmentIntensity=previous.env;if(ambient){if(lightState.diffuse)ambient.diffuse=lightState.diffuse;if(lightState.ground&&ambient.groundColor)ambient.groundColor=lightState.ground;}}};
@@ -2659,6 +2733,10 @@ ${lampFunctions}`,
    // Purchased Cyberpunk City pack (CGTrader #4757767, Royalty Free no AI; upgraded blocks above): kept out of the
    // public repository; the live site gets it, encrypted, from the private asset repository. Without it the block
    // keeps its built buildings.
+   'ncz:marquee':{src:'assets/models/district/marquee.glb',scale:1},
+   'ncz:stack':{src:'assets/models/district/stack.glb',scale:1},
+   'ncz:stage':{src:'assets/models/district/stage.glb',scale:1},
+   'ncz:bulkhead':{src:'assets/models/district/bulkhead.glb',scale:1},
    'ncz:building5':{src:'assets/models/ncz/building5.vrpak'},'ncz:storefronts':{src:'assets/models/ncz/storefronts.vrpak'},
    // The Outskirts' purchased packs (CGTrader, Royalty Free, NO AI use, no redistribution; docs/VOID_RUNNER_ASSET_LICENSES.md): 20 ft containers and dirty solar panels. Private repository only; without them ncz-containers.js builds its own.
    'ncz:outskirts-containers':{src:'assets/models/ncz/outskirts-containers.vrpak'},'ncz:outskirts-solar':{src:'assets/models/ncz/outskirts-solar.vrpak'},'ncz:outskirts-dish':{src:'assets/models/ncz/outskirts-dish.vrpak'}};
@@ -2667,7 +2745,7 @@ ${lampFunctions}`,
   function warmStreetSurfaces(){
     if(warmedStreet||!base||!root.Image)return;
     warmedStreet=true;
-    for(const surface of ['brick','road','road-cracked','sidewalk']){
+    for(const surface of ['brick','road','road-cracked','sidewalk','concrete-old']){
       for(const map of ['color','normal']){
         const image=new Image();
         image.src=new URL('assets/textures/ncz/'+surface+'-'+map+'.jpg',base).href;
@@ -2679,10 +2757,14 @@ ${lampFunctions}`,
     if(area==='all')return models;
     const containerYard=!quarter||quarter==='outskirts'||quarter==='far-south';
     return Object.fromEntries(Object.entries(models).filter(([key])=>{
+      // Without a quarter callers request the complete street inventory.
+      if(key==='ncz:marquee')return area==='street'&&(!quarter||quarter==='oldtown'&&!!club);
+      if(key==='ncz:stack'||key==='ncz:stage')return area==='street'&&(!quarter||quarter==='oldtown'&&!!club&&!club.hasPack());
+      if(key==='ncz:bulkhead')return area==='street'&&(!quarter||quarter==='far-south');
       if(key.startsWith('entry:'))return true;
       if(area!=='street')return !key.startsWith('ncz:');
       return key.startsWith('ncz:')&&(containerYard||!key.startsWith('ncz:outskirts-'));
     }));
   }
-  const api={padShipRequest,configuredKiosks,withKiosks,layout,layoutByArea,build,models,modelsFor,toWorld,zone,streets,footprints,milked:MK,door:DOOR,districts,taxiZones,cityBox,arcade:ARCADE,quarters:QT};if(typeof module!=='undefined')module.exports={...api,alleyPaint,paintedLanes,sideArt,streetIrradiance};else root.VoidNeoChinatown=api;
+  const api={padShipRequest,configuredKiosks,withKiosks,layout,layoutByArea,build,models,modelsFor,toWorld,zone,streets,footprints,milked:MK,door:DOOR,districts,taxiZones,cityBox,arcade:ARCADE,quarters:QT};if(typeof module!=='undefined')module.exports={...api,alleyPaint,paintedLanes,sideArt,streetIrradiance,westServiceWall};else root.VoidNeoChinatown=api;
 })(globalThis);

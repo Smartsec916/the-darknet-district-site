@@ -337,7 +337,13 @@
     {const [lx,lz]=at(ladder,depth+.04),top=H+1.1,len=top-ladderLow;for(const s of [-ladderW/2,ladderW/2]){const [x,z]=at(ladder+s,depth+.04);cyl(.02,len,x,ladderLow+len/2,z,steel,0,0,6);}for(let y=ladderLow+.1;y<top-.05;y+=.3)box(...along(ladderW,.025,.025),lx,y,lz,steel);
      const [cx,cz]=at(ladder,depth+.3);box(...along(.06,.06,.6),cx,top+.1,cz,black);cyl(.06,.25,cx,top-.05,cz,rust,0,0,8);}
     // a caged bulb on the wall over the landing (the window's own light), its pool on the ground below and a wash up the wall
-    {const [bx,bz]=at(.75,.12);box(...along(.16,.2,.16),bx,H+2.45,bz,black);box(...along(.1,.1,.06),bx,H+2.35,bz+0,lens.sodium);const [px,pz]=at(0,1.6);pool('sodium',px,pz,4.5,4.5,.9);const [wx,wz]=at(0,0);wash('sodium',wx,H+1.2,wz,u,3.4,4.4,.42);made.lamps++;}
+    {const [bx,bz]=at(.75,.12);box(...along(.16,.2,.16),bx,H+2.45,bz,black);box(...along(.1,.1,.06),bx,H+2.35,bz+0,lens.sodium);
+     const [px,pz]=at(0,1.6);
+     // A high caged lamp reaches across the five metre lane. Sample the
+     // existing cut pavement so the light cannot bridge the stair opening.
+     if(spill&&e.piece==='far-south-west-alley')spill.sources.push([px,pz,6.85,...COL.sodium,155]);
+     else pool('sodium',px,pz,4.5,4.5,.9);
+     const [wx,wz]=at(0,0);wash('sodium',wx,H+1.2,wz,u,3.4,4.4,.42);made.lamps++;}
     // brackets bolted to the wall under the landing
     for(const s of [-half+.15,half-.15]){const [x,z]=at(s,.06);box(...along(.12,.25,.12),x,H-.15,z,rust);}
    }
@@ -378,6 +384,7 @@
    piece(-.20,.10,-.32,.32,2.65,2.78,black);
    piece(-.17,.07,-.28,.28,2.63,2.66,lens.sodium);
    const [lx,lz]=P(-.05,0);
+   if(spill&&u.id==='under-farsouth')spill.sources.push([lx,lz,6.2,1,.79,.55,140]);
    const lamp=new B.SpotLight('stair-head-'+u.id,new B.Vector3(lx,2.62,lz),new B.Vector3(d[0],-.9,d[1]).normalize(),2.35,1.3,scene);
    lamp.parent=parent;lamp.diffuse=new B.Color3(1,.79,.55);
    lamp.intensity=65;lamp.range=10;lamp.renderPriority=5;
@@ -389,7 +396,7 @@
    if(mat===handrail||mat===stairConcrete||mat===stairEdge)for(const lamp of stairLights)lamp.includedOnlyMeshes.push(mm);
    if(mat===poolM)mm.alphaIndex=2;mm.freezeWorldMatrix();own.push(mm);made.meshes++;}
   for(const g of (scene.effectLayers||[]).filter(l=>l.addExcludedMesh&&/glow/i.test(l.getClassName?.()||'')))for(const o of own)if(o.getTotalVertices&&!/back-glow/.test(o.material?.name||''))g.addExcludedMesh(o);
-  return {stats:()=>({...made}),underDoor:id=>underDoors[id]||null,dispose(){for(const o of own.reverse())try{o.dispose();}catch{}own.length=0;groups.clear();}};}
+  return {floorMaterial:floorM,stats:()=>({...made}),underDoor:id=>underDoors[id]||null,dispose(){for(const o of own.reverse())try{o.dispose();}catch{}own.length=0;groups.clear();}};}
 
  // Babylon uses left-handed winding here. Keep the computed face normal
  // aligned with the vertex normals, otherwise players see the subfloor.
