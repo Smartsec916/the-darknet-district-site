@@ -2,6 +2,8 @@
 
 Working baseline on 14 December 2026 is Alpha 1.722, main f127b464f (#862). Track one implementation per requirement. A tick means a specific delivered milestone has recorded evidence. Open items include earlier work needing a repeat or a broader pass. The [mission and asset ledger](VISUAL_FIDELITY_ROADMAP.md), [art standards](../VOID_RUNNER_ART_DIRECTION.md), [roadmap](AI_ROADMAP.md) and [handoff](AI_HANDOFF.md) are part of this checklist. Record the exact commit, tests, visuals, measured limits and next task after each stage.
 
+The [visual coverage index](WORLD_FIDELITY_COVERAGE.md) maps 648 source entries from four distinct attachments to 568 checks. Use it alongside sections 02 and 03. Later specific instructions and the release boundary in this checklist govern conflicts.
+
 ## 01 · Audit and release boundaries
 
 - [x] Reconcile branch history, District-first direction, lore, missions, editor inventory, property and encounter systems and voice ownership before adding parallel features. The two progressive-overhaul pastes are identical.
