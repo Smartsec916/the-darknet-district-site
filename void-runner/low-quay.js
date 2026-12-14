@@ -814,9 +814,19 @@
   function distanceFilter(mesh){
    const guest=clubGuest(mesh);
    const exteriorFacade=mesh.name.startsWith(FACADE_ID+'-');
-   const roomOnly=exteriorFacade||/^(quay:|crowd:|lq-club-flat|lq-club-pane|court-(?!booth|table)|lq-visitor-|lq-window-dancer-)/.test(mesh.name);
+   const stock=mesh.name==='static'&&/^lq-(pallet|rack)-/.test(mesh.material?.name);
+   const roomOnly=stock||exteriorFacade||/^(quay:|crowd:|lq-club-flat|lq-club-pane|court-(?!booth|table)|lq-visitor-|lq-window-dancer-)/.test(mesh.name);
    if(!roomOnly&&!guest&&!/^(lowquay:robot-|utility-vehicle-|club-static|club-booth|station-bench|court-booth|court-table|quay-receiver-|plugplay-nia-)/.test(mesh.name))return;
-   if(restoreVisibility.has(mesh)||!mesh.isInFrustum||!mesh.isDescendantOf(world))return;
+   if(restoreVisibility.has(mesh)||!mesh.isInFrustum)return;
+   // Vehicle roots use world coordinates independent of the translating city.
+   // Only include their own meshes and freight in the closed-room test.
+   const independent=!mesh.isDescendantOf(world);
+   if(independent){
+    if(!/^(utility-vehicle-|quay:quay-(loam|wafer)-)/.test(mesh.name))return;
+    let rig=mesh.parent;
+    while(rig&&rig.name!=='utility-vehicle')rig=rig.parent;
+    if(!rig)return;
+   }
    const original=mesh.isInFrustum,own=Object.hasOwn(mesh,'isInFrustum');
    function inView(planes){
     const cam=scene.activeCamera;
@@ -829,7 +839,7 @@
       const {x0,x1,z0,z1}=sealedRoom;
       if(hi.x<x0-4||lo.x>x1+4||hi.z<z0-4||lo.z>z1+4)return false;
      }
-     if(!roomOnly&&!guest&&cam.globalPosition.z < -110&&this.getBoundingInfo().boundingBox.minimumWorld.z>220)return false;
+     if(!roomOnly&&!guest&&cam.globalPosition.z < -110&&!independent&&this.getBoundingInfo().boundingBox.minimumWorld.z>220)return false;
     }
     if(guest&&yardEye&&planes===scene.frustumPlanes&&!this.hasInstances&&!this.hasThinInstances&&
        town.beyondWarehouse(this.getBoundingInfo().boundingBox,yardEye,screens))return false;
