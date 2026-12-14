@@ -71,6 +71,92 @@ class CharacterEmulatorTests(unittest.TestCase):
         self.assertEqual(self.get(b['token']).json()['character']['model'], 'district-smuggler')
         self.assertEqual(self.get(a['token']).json()['character']['model'], 'district-resident')
 
+    def test_residency_two_accounts_one_key_and_reconnect(self):
+        from tests.test_story_save import StorySaveTests
+        import void_runner_items as items
+
+        users = [self.register(), self.register()]
+        campaign = StorySaveTests().state()
+        campaign['location'] = 'low-quay'
+        campaign['story']['flags']['districtBadge'] = True
+        for user in users:
+            headers = self.H(user['token'])
+            account = self.requests.get(self.base + '/account', headers=headers, timeout=20).json()
+            saved = self.requests.post(self.base + '/save', headers=headers,
+                                       json={'revision': account['revision'], 'save': campaign}, timeout=20)
+            self.assertEqual(saved.status_code, 200, saved.text)
+
+        def desk(token, **body):
+            return self.requests.post(self.base + '/residency', headers=self.H(token), json=body, timeout=40)
+
+        listing = desk(users[0]['token']).json()
+        unit = listing['available'][0]['unit']
+        claim = dict(unit=unit, revision=listing['revision'])
+        with ThreadPoolExecutor(2) as pool:
+            responses = list(pool.map(lambda u: desk(u['token'], **claim), users))
+        self.assertEqual(sorted(r.status_code for r in responses), [200, 409], [r.text[:160] for r in responses])
+        db = self.vr.services()[0]
+        for user, result in zip(users, responses):
+            token = self.login(user)
+            status = desk(token).json()
+            self.assertNotIn(unit, [row['unit'] for row in status['available']])
+            cards = (items._player_ref(db, user['uid']).get().to_dict() or {}).get('cards', {})
+            if result.ok:
+                self.assertEqual(status['home'], unit)
+                self.assertEqual(desk(token, **claim).json()['home'], unit)
+                self.assertEqual(len(cards), 1)
+            else:
+                self.assertIsNone(status['home'])
+                self.assertFalse(cards)
+
+    def test_emulator_roundtrips_all_encounter_editor_graphs(self):
+        import void_runner_encounters as encounters
+        db = self.vr.services()[0]
+        collection = db.collection('test_graph_storage')
+        batch = db.batch()
+        for identity in encounters.BUILTIN_CAST:
+            graph = encounters.cast_seed(identity)
+            encounters._store_publication(batch, collection.document(identity),
+                                          dict(id=identity, live=graph, draft=graph))
+        batch.commit()
+        for identity in encounters.BUILTIN_CAST:
+            record = encounters._publication(collection.document(identity).get())
+            graph = encounters.cast_seed(identity)
+            self.assertEqual(record, dict(id=identity, draft=graph, live=graph), identity)
+
+    def test_one_encounter_across_independent_auth_sessions(self):
+        import void_runner_encounters as encounters
+        user = self.register()
+        tokens = [user['token'], self.login(user)]
+        attempts = []
+        for i, identity in enumerate(('street-tacos', 'street-meat')):
+            graph = encounters.cast_seed(identity)
+            attempts.append(dict(id=identity, clientId='device-'+str(i), position=graph['playtest']))
+
+        def send(i, route='opportunity', **changes):
+            body = dict(attempts[i], **changes)
+            response = self.requests.post(self.base + '/chance-encounters/'+route, headers=self.H(tokens[i]),
+                                          json=body, timeout=40)
+            self.assertEqual(response.status_code, 200, response.text)
+            return response.json()
+
+        with ThreadPoolExecutor(2) as pool:
+            results = list(pool.map(send, [0, 1]))
+        self.assertEqual(sum(bool(r.get('run')) for r in results), 1, results)
+        i = 0 if results[0].get('run') else 1
+        run = results[i]['run']
+        self.assertTrue(results[1-i]['busy'])
+        self.assertFalse(send(i, 'schedule', action='release', run=run, clientId='other')['active'])
+        self.assertTrue(send(i, 'schedule', action='renew', run=run)['active'])
+        self.assertFalse(send(i, 'schedule', action='release', run=run)['active'])
+        self.assertTrue(send(1-i)['busy'])
+        listing = self.requests.get(self.base + '/chance-encounters', timeout=20)
+        self.assertEqual(listing.status_code, 200)
+        catalog = {entry['id']: entry for entry in listing.json()['encounters']}
+        for attempt in attempts:
+            identity = attempt['id']
+            self.assertEqual(catalog[identity], encounters.cast_seed(identity))
+
     def test_concurrent_creation_yields_one_character(self):
         a = self.register()
         bodies = [self.FEMALE, self.MALE] * 6

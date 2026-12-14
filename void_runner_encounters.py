@@ -474,6 +474,34 @@ def cast_seed(identity):
                            ('chance-encounter-' + identity + '.json')).read_text(encoding='utf-8'))
 
 
+def _store_publication(tx, ref, record):
+    """Firestore cannot store arrays inside arrays. Keep scalar settings queryable."""
+    def nested(value):
+        if isinstance(value, list):
+            return any(isinstance(item, list) or nested(item) for item in value)
+        return isinstance(value, dict) and any(nested(item) for item in value.values())
+
+    stored = dict(record)
+    for key in ('draft', 'live'):
+        if record.get(key):
+            stored[key] = dict(record[key])
+            for name, value in record[key].items():
+                if nested(value):
+                    stored.setdefault('jsonFieldsV1', {}).setdefault(key, []).append(name)
+                    stored[key][name] = json.dumps(value, separators=(',', ':'))
+    tx.set(ref, stored)
+
+
+def _publication(snapshot):
+    """Accept existing native maps and restore encoded graphs at the storage boundary."""
+    record = snapshot.to_dict()
+    if record:
+        for key, fields in record.pop('jsonFieldsV1', {}).items():
+            for name in fields:
+                record[key][name] = json.loads(record[key][name])
+    return record
+
+
 def register_cast_seed(db, identity):
     """Reserve the built-in home on first activation, respecting all editor revisions."""
     from firebase_admin import firestore
@@ -491,7 +519,7 @@ def register_cast_seed(db, identity):
         if identity == 'no-strings':
             record['repeatabilityMigrated'] = True
             record['soloActivityMigrated'] = True
-        tx.set(ref, record)
+        _store_publication(tx, ref, record)
     register(db.transaction())
 
 
@@ -502,7 +530,7 @@ def upgrade_no_strings_repeats(db):
 
     @firestore.transactional
     def upgrade(tx):
-        record = ref.get(transaction=tx).to_dict() or {}
+        record = _publication(ref.get(transaction=tx)) or {}
         if not record or record.get('repeatabilityMigrated'):
             return record
         revision = record.get('revision', 0)
@@ -514,7 +542,7 @@ def upgrade_no_strings_repeats(db):
             revision += 1
             record['liveRevision'] = revision
         record.update(repeatabilityMigrated=True, revision=revision + int(has_draft))
-        tx.set(ref, record)
+        _store_publication(tx, ref, record)
         return record
     return upgrade(db.transaction())
 
@@ -529,7 +557,7 @@ def upgrade_no_strings_linger(db):
 
     @firestore.transactional
     def upgrade(tx):
-        record = ref.get(transaction=tx).to_dict() or {}
+        record = _publication(ref.get(transaction=tx)) or {}
         if not record or record.get('soloActivityMigrated'):
             return record
         revision = record.get('revision', 0)
@@ -559,7 +587,7 @@ def upgrade_no_strings_linger(db):
         elif 'draft' in changed:
             record['revision'] = revision + 1
         record['soloActivityMigrated'] = True
-        tx.set(ref, record)
+        _store_publication(tx, ref, record)
         return record
     return upgrade(db.transaction())
 
@@ -568,7 +596,7 @@ def catalog(db, developer=False):
     entries = []
     known = set()
     for snapshot in refs(db).stream():
-        record = snapshot.to_dict()
+        record = _publication(snapshot)
         if record.get('id') == 'no-strings' and not record.get('repeatabilityMigrated'):
             record = upgrade_no_strings_repeats(db)
         if record.get('id') == 'no-strings' and not record.get('soloActivityMigrated'):
@@ -623,7 +651,7 @@ def edit(db, user, body):
 
     @firestore.transactional
     def write(tx):
-        record = ref.get(transaction=tx).to_dict() or {}
+        record = _publication(ref.get(transaction=tx)) or {}
         if record.get('revision', 0) != body['revision']:
             raise DraftError('Another editor changed this encounter. Reload before saving.', 409)
         # Built-in encounters are live in the catalog before their first stored revision.
@@ -653,7 +681,7 @@ def edit(db, user, body):
             record['repeatabilityMigrated'] = True
             if body['revision'] == 0 or action == 'delete':
                 record['soloActivityMigrated'] = True
-        tx.set(ref, record)
+        _store_publication(tx, ref, record)
         return record
     return write(db.transaction())
 
@@ -715,7 +743,7 @@ def schedule(db, uid, body):
             busy = blocked(slot, identity, client, now)
             if busy:
                 return busy
-            publication = refs(db).document(identity).get(transaction=tx).to_dict()
+            publication = _publication(refs(db).document(identity).get(transaction=tx))
             graph = publication.get('live') if publication is not None else cast_seed(identity)
             if not graph or not graph.get('enabled'):
                 return dict(active=False)
@@ -753,7 +781,7 @@ def outcome(db, uid, body):
         if not owns and record.get('scheduled') and not record.get('finished'):
             raise DraftError('Encounter session has ended.', 409)
         if body.get('declinedAt') == 'answer' and body['id'] == 'no-strings':
-            graph = (refs(db).document(body['id']).get(transaction=tx).to_dict() or {}).get('live') or {}
+            graph = (_publication(refs(db).document(body['id']).get(transaction=tx)) or {}).get('live') or {}
             ending = body['outcome']
             valid = any(n['id'] == 'answer' and n['kind'] == 'choice' and
                         any(e['to'] == ending for e in n['edges']) for n in graph.get('nodes', []))
@@ -770,7 +798,7 @@ def outcome(db, uid, body):
             return {'duplicate':True}
         if record.get('finished'):
             raise DraftError('This encounter already ended.', 409)
-        graph = (refs(db).document(body['id']).get(transaction=tx).to_dict() or {}).get('live') or {}
+        graph = (_publication(refs(db).document(body['id']).get(transaction=tx)) or {}).get('live') or {}
         if not any(node['id'] == body['outcome'] and node['kind'] == 'end' for node in graph.get('nodes', [])):
             raise DraftError('Choose an ending from this encounter.')
         if graph.get('item') and record.get('stage') != 'collected':
@@ -818,7 +846,7 @@ def resume(db, uid, identity, client=''):
             now = int(time.time())
             if blocked(slot, identity, client, now, record.get('run')):
                 return {}
-            graph = (refs(db).document(identity).get(transaction=tx).to_dict() or {}).get('live')
+            graph = (_publication(refs(db).document(identity).get(transaction=tx)) or {}).get('live')
             if not graph or not graph.get('enabled'):
                 return {}
             reserve(tx, lock, graph, record['run'], client, now)
@@ -869,7 +897,7 @@ def opportunity(db, uid, body, *, inspect_only=False, admin_session=False):
     @firestore.transactional
     def activate(tx):
         now = int(time.time())
-        publication = refs(db).document(identity).get(transaction=tx).to_dict() or {}
+        publication = _publication(refs(db).document(identity).get(transaction=tx)) or {}
         definition = publication.get('live') or {}
         if (inspect_only or admin_session) and not publication and identity in BUILTIN_CAST:
             definition = cast_seed(identity)
@@ -1017,7 +1045,7 @@ def residential_drop(db, uid, body):
             raise DraftError('This encounter has no available drop.', 409)
         if record.get('drop'):
             return record['drop']
-        graph = (refs(db).document(identity).get(transaction=tx).to_dict() or {}).get('live') or {}
+        graph = (_publication(refs(db).document(identity).get(transaction=tx)) or {}).get('live') or {}
         if record.get('scheduled'):
             slot = schedule_ref(db, uid).get(transaction=tx).to_dict() or {}
             if slot.get('run') != record.get('run') or slot.get('client') != client_id(body) or slot.get('until', 0) <= now:
