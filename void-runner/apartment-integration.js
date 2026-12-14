@@ -361,7 +361,7 @@
   d.seconds+=dt;
   if(!d.policy&&now>=d.retry){
    d.retry=now+30000;
-   status().then(r=>{if(r.eligible&&!r.assigned)d.policy=r;else if(r.assigned)d.retry=Infinity;}).catch(()=>{});
+   status().then(r=>{if(!r.assigned&&s.location==='low-quay'&&s.story.flags.districtBadge&&!s.travel)d.policy=r;else if(r.assigned)d.retry=Infinity;}).catch(()=>{});
   }
   if(d.policy&&d.seconds>=d.policy.arrivalSeconds&&d.metres>=d.policy.walkMetres&&!root.VoidAudio?.voiceStatus?.active)invite();
  },500);
@@ -456,11 +456,25 @@
   document.body.append(modal);
   modal.onclose=()=>{desk=null;modal.remove();if(fresh())resume?.();};
   document.exitPointerLock?.();modal.showModal();
+  let verification={};
   async function show(){
-   const data=await status();
+   const data=await status(verification);
    if(!fresh()||!modal.open)return modal.close();
    if(data.assigned){note.textContent=data.home?'Your home is registered. The keycard is in your inventory.':'You already have a property assignment.';return;}
-   if(!data.eligible){note.textContent='Save your journey in the Quays to confirm eligibility, then come back.';return;}
+   if(!data.eligible){
+    if(verification.localJourney){note.textContent='This account needs a saved character before claiming a home.';return;}
+    note.textContent='Your account backup hasn’t reached the Quays. Send this local campaign for an eligibility check? Your cloud save will stay unchanged.';
+    const verify=text('button','Verify local journey',actions);
+    verify.onclick=async()=>{
+     if(!fresh())return modal.close();
+     verify.remove();
+     try{
+      verification={localJourney:JSON.parse(JSON.stringify(s))};
+      await show();
+     }catch(error){note.textContent='Unable to verify your visit. '+error.message;}
+    };
+    return;
+   }
    if(!s.story.flags.v1m_residency_start){note.textContent='Take a short walk around High Quay. Admin will call when your paperwork is ready.';return;}
    if(!data.available.length){note.textContent='Every listed home is taken. Please check back later.';return;}
    note.textContent='Ellis · No fees or deposit. This becomes your permanent home and normal wake-up address. Take your time.';
@@ -503,7 +517,7 @@
     button.disabled=cancel.disabled=true;modal.oncancel=e=>e.preventDefault();
     for(const l of [...list,...map.querySelectorAll('button')])l.disabled=true;
     try{
-     const result=await status({revision:data.revision,unit:selected.unit});
+     const result=await status({...verification,revision:data.revision,unit:selected.unit});
      if(!fresh())return modal.close();
      if(result.home!==selected.unit)throw Error('Please recheck your assignment.');
      root.VoidConsumableGame.refresh().catch(()=>{});

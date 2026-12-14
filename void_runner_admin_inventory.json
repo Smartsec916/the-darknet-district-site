@@ -79432,7 +79432,7 @@
       "spawn"
     ]
   },
-  "revision": "e7afbd0c882f03a9",
+  "revision": "7d2688fa2dfcd22d",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -103508,7 +103508,7 @@
     "void-runner/animation-library.js": "99c052d646d975d912741b99dda7972234fa03a614600cf9cdc7b5c2957281c3",
     "void-runner/apartment-build.js": "c0566647b7b84908ab1515a11f155722c9651bb1a4241d498dc4ce99be298ff3",
     "void-runner/apartment-editor.js": "f91fe6b31bf72056979202ed33f6e118cdff4d726e129c4cb11c97e01ac55bd2",
-    "void-runner/apartment-integration.js": "55e14263f2b24bee8c74e9c668e4bf2853092a4c227b05c8f731463185691d58",
+    "void-runner/apartment-integration.js": "59cde22b82fc2338c1ceb164d3f3155cf98384747bb1762f2620028326e51ef1",
     "void-runner/apartments.js": "b54eb7366e125b7111da17af675c3b2f4e301683b4ed3e056d979e68382d6f55",
     "void-runner/area-ambience.js": "947985ffae6718c08764e224e0dbd0d50f18563bec9925587b271e96c7a9de66",
     "void-runner/area-map.js": "f3f3872ab9d5fdbec33fbb2c84d673bfd14ff2f3af3f7c87a1452d230c0865ec",

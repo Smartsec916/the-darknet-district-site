@@ -66,6 +66,29 @@ class ResidencyTests(unittest.TestCase):
         self.assertIsNone(self.read(winner)['home'])
         self.assertFalse(items.card_access(self.db,winner,claim['unit']))
 
+    def test_current_local_journey_does_not_replace_manual_cloud_backup(self):
+        from void_runner_api import ApiError
+        from copy import deepcopy
+        account = self.db.data[self.account('a')]
+        account['save']['location'] = 'meridian'
+        before = deepcopy(account)
+        local = dict(version=2, quest='open', location='low-quay', credits=100, reputation=5,
+                     story={'flags': {'campaignEpoch': 1, 'districtBadge': True}},
+                     completed=2, upgrades={'guns': 1, 'armor': 0, 'engines': 0}, cleared=[], contract=None,
+                     loadout={'weapon': 'wraith', 'shield': None, 'utility': None}, owned=['wraith'])
+        self.assertFalse(self.read('a')['eligible'])
+        with self.assertRaises(ApiError):
+            homes.residency(self.db, 'a', {'localJourney': {'location': 'low-quay'}})
+        with self.assertRaises(DraftError):
+            homes.residency(self.db, 'a', {'localJourney': dict(local, location='earth')})
+        body = {'localJourney': local}
+        options = homes.residency(self.db, 'a', body)
+        unit = options['available'][0]['unit']
+        result = homes.residency(self.db, 'a', dict(body, unit=unit, revision=options['revision']))
+        self.assertEqual(result['home'], unit)
+        self.assertEqual(self.read('a')['home'], unit)
+        self.assertEqual(self.db.data[self.account('a')], before)
+
     def test_arrived_pilots_can_register_but_not_in_transit(self):
         save = self.db.data[self.account('a')]['save']
         save['story']['flags']['flightCheckpoint'] = True

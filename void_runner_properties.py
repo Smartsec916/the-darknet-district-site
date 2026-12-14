@@ -114,18 +114,29 @@ def residency(db, uid, body):
     from firebase_admin import firestore
     import void_runner_items as items
     import void_runner_live_content as live
-    if not isinstance(body, dict) or set(body) not in (set(), {'revision', 'unit'}):
+    if not isinstance(body, dict):
+        raise DraftError('Select one listed apartment.')
+    body = dict(body)
+    visit = None
+    if 'localJourney' in body:
+        # A local campaign may be ahead of the optional cloud backup. Validate
+        # with the same rules, without changing the account save or revision.
+        from void_runner_api import clean_save
+        visit = {'save': clean_save(body.pop('localJourney'))}
+        if not _eligible(visit):
+            raise DraftError('Visit the housing desk in the Quays after the pod introduction.', 409)
+    if set(body) not in (set(), {'revision', 'unit'}):
         raise DraftError('Select one listed apartment.')
     owner = items._tag(uid)
     if body:
-        assign(db, dict(body, player=uid), uid, self_service=True)
+        assign(db, dict(body, player=uid), uid, self_service=True, visit=visit)
     config = policy()
 
     @firestore.transactional
     def view(tx):
         rec = registry_ref(db).get(transaction=tx).to_dict() or {}
         account = db.collection('vr_players').document(owner).get(transaction=tx).to_dict()
-        eligible = _eligible(account)
+        eligible = bool(account) and _eligible(visit or account)
         result = dict(revision=rec.get('revision', 0), eligible=eligible, available=[], home=None,
                       walkMetres=config['walkMetres'], arrivalSeconds=config['arrivalSeconds'])
         owned = [unit for unit, tenant in rec.get('units', {}).items() if tenant.get('owner') == owner]
@@ -147,7 +158,7 @@ def residency(db, uid, body):
     return view(db.transaction())
 
 
-def assign(db, body, editor, *, self_service=False):
+def assign(db, body, editor, *, self_service=False, visit=None):
     from firebase_admin import firestore
     import void_runner_live_content as live
     import void_runner_items as items
@@ -205,7 +216,7 @@ def assign(db, body, editor, *, self_service=False):
             if not account:
                 raise DraftError('The player needs a saved campaign.', 404)
             if self_service:
-                if not _eligible(account):
+                if not _eligible(visit or account):
                     raise DraftError('Reach the Quays and save your campaign first.', 409)
                 if not any(row['unit'] == unit for row in listings(policy(), rec, content)):
                     raise DraftError('This apartment is not offered for residency.', 409)
