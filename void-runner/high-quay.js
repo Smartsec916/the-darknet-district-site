@@ -124,7 +124,40 @@
     }
     practical(x,2.7,z-1.8);
    }
-   for(const d of addresses)sign(d.name.toUpperCase(),d.x,3.1,d.z-.38,3.7,.49);
+   const brass=material('aged-bronze','#725343',.64,.4);
+   // Anchor each suspension cable inside two towers, clear of the footpaths.
+   const diffuser=material('opal-diffuser','#d4edff',.42,0,'#d4edff');
+   for(const p of residents){
+    const x=p.x+1.2,z=p.z-2.6,span=Math.SQRT2*22;
+    for(const n of [-1,1]){
+     box(steel,x+n*11,6.55,z+n*11,Math.hypot(span,2.6),.048,.048,-Math.PI/4,n*Math.atan2(2.6,span));
+     box(steel,x+n*.32,5.06,z,.045,.44,.045);
+     box(steel,x+n*.59,4.83,z,.09,.26,.54);
+    }
+    box(dark,x,4.91,z,1.16,.14,.54);
+    box(diffuser,x,4.8,z,1.1,.085,.43);
+    // Low uses direct tone mapping without the HDR post-process.
+    practical(x,4.63,z,'#bfdffa',root.VoidGraphics?.quality==='low'?56:208);
+   }
+   for(const d of addresses){
+    const {x,z}=d;
+    // A recessed reveal around the existing sliding slab, plate and reader.
+    for(const n of [-1,1]){
+     box(steel,x+n*2.55,2.06,z-.085,2.78,4.12,.16);
+     box(glass,x+n*2.55,2.36,z-.18,2.65,3.05,.07);
+     box(brass,x+n*1.18,2.06,z-.21,.12,4.12,.42);
+     box(brass,x+n*3.96,2.06,z-.18,.10,4.12,.36);
+     for(let i=0;i<7;i++)box(brass,x+n*(1.4+i*.39),2.35,z-.26,.048,3.1,.19,n*.4);
+     box(dark,x+n*2.55,.5,z-.22,2.68,.7,.2);
+     box(amber,x+n*2.55,.85,z-.26,2.65,.032,.12);
+    }
+    box(dark,x,3.55,z-.8,8.18,.23,1.68);
+    box(brass,x,3.56,z-1.65,8.23,.14,.055);
+    box(diffuser,x,3.42,z-1.26,1.78,.036,.19);
+    box(steel,x,3.07,z-.15,2.28,.7,.29);
+    sign(d.name.toUpperCase(),x,3.07,z-.32,2.18,.46);
+    practical(x,3.27,z-1.27,d.style==='luxury'?'#ffc596':'#b9e0ff',31);
+   }
    const containers=new Map();
    for(const p of residents){
     if(!containers.has(p.model))containers.set(p.model,root.VoidAssets.loadContainer({src:root.VoidMadeNPCs.fileOf(p.model)},scene,undefined,'hq-'+p.model));
@@ -145,9 +178,11 @@
     tower(b.x,b.z,b.w,b.d,b.h,b.seed,true);
     lamp(b.x-b.w/2-2,b.z-b.d/2-2,Math.PI*.25);
    }
-   const lobby=material('recessed-lobby','#547282',.24,.29),brass=material('aged-bronze','#725343',.64,.4);
+   const lobby=material('recessed-lobby','#547282',.24,.29);
    for(const b of blocks){
-    const side=b.seed%2?1:-1,front=b.z+side*(b.d/2+.20),canopy=front+side*1.45;
+    // The active frontages occupy the south wall. Keep generic glazing behind the block.
+    const occupied=[...addresses,...businesses].some(d=>d.x===b.x&&d.z===b.z-b.d/2);
+    const side=occupied||b.seed%2?1:-1,front=b.z+side*(b.d/2+.20),canopy=front+side*1.45;
     box(lobby,b.x,2.05,front,7.8,4.1,.25);
     for(const dx of [-3.95,0,3.95])box(brass,b.x+dx,2.05,front+side*.18,.14,4.12,.16);
     box(dark,b.x,4.4,canopy,10.3,.34,3.25);box(amber,b.x,4.16,canopy,4.6,.055,.22);

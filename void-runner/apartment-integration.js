@@ -97,7 +97,7 @@
  function streetDoors({scene,parent,quality,quarter,instance,elevation=0}){
   const B=root.BABYLON,list=A.doorsIn(quarter);if(!list.length||!B)return null;const own=[],low=quality==='low';
   const tex=f=>{const t=new B.Texture(url('assets/textures/'+f),scene,false,true);t.wrapU=t.wrapV=B.Texture.WRAP_ADDRESSMODE;own.push(t);return t;};
-  const P=(n,c,o={})=>{const m=new B.PBRMaterial('aptst-'+n,scene);m.albedoColor=B.Color3.FromHexString(c);m.roughness=o.r??.6;m.metallic=o.m??.4;m.usePhysicalLightFalloff=false;if(o.t)m.albedoTexture=tex(o.t);if(o.nrm&&!low)m.bumpTexture=tex(o.nrm);m.maxSimultaneousLights=8;own.push(m);return m;};
+  const P=(n,c,o={})=>{const m=new B.PBRMaterial('aptst-'+n,scene);m.albedoColor=B.Color3.FromHexString(c);m.roughness=o.r??.6;m.metallic=o.m??.4;m.usePhysicalLightFalloff=quarter==='high-quay';if(o.t)m.albedoTexture=tex(o.t);if(o.nrm&&!low)m.bumpTexture=tex(o.nrm);m.maxSimultaneousLights=8;own.push(m);return m;};
   const G=(n,c,k=1)=>{const m=new B.StandardMaterial('aptst-'+n,scene);m.disableLighting=true;m.emissiveColor=B.Color3.FromHexString(c).scale(k);m.diffuseColor=B.Color3.Black();m.specularColor=B.Color3.Black();own.push(m);return m;};
   const slabMat={office:P('slab-o','#1a2026',{t:'district-interior/kit_glass_color.jpg',r:.12,m:.6}),commercial:P('slab-c','#4a4c4e',{t:'district-interior/kit_metal_color.jpg',nrm:'district-interior/kit_metal_normal.jpg',r:.5,m:.75}),rundown:P('slab-r','#6a5e52',{t:'ncz/metal-leaks-color.jpg',nrm:'ncz/metal-leaks-normal.jpg',r:.55,m:.6}),normal:P('slab-n','#434951',{t:'district-interior/kit_gunmetal_color.jpg',r:.45,m:.7}),luxury:P('slab-l','#2a211a',{r:.35,m:.2})};
   const frame=P('frame','#2a2c30',{r:.5,m:.7}),surround=P('surround','#4a4c50',{t:'ncz/concrete-old-color.jpg',nrm:'ncz/concrete-old-normal.jpg',r:.9,m:0}),dark=G('recess','#030304'),panel=P('ap','#1d2024',{r:.4,m:.8}),screen=G('ap-screen','#2a8fb0',1.0);
@@ -126,7 +126,14 @@
    const pp=P0(-.85,1.62,.11);pl.position.set(pp[0],pp[1],pp[2]);pl.rotation.y=ry;plates.push(pl);
    const s=A.slider({mesh:{position:new V(0,0,0)},dir:[t[0],t[1]],dist:1.02,locked:true});s.door=d;s.slab=si2;s.style=sk;s.lamps=li;s.leds=ld;s.P0=P0;doors.push(s);});
   const plateMesh=B.Mesh.MergeMeshes(plates,true,true);if(plateMesh){plateMesh.material=nm;plateMesh.parent=parent;plateMesh.isPickable=false;own.push(plateMesh);}
-  for(const m of [jamb,head,fill,over,rec,apBox,apScr,...Object.values(slab),...Object.values(lampM),...Object.values(views)]){m.thinInstanceRefreshBoundingInfo?.(false);if(!elevation)m.freezeWorldMatrix();}
+  for(const m of [jamb,head,fill,over,rec,apBox,apScr,...Object.values(slab),...Object.values(lampM),...Object.values(views)]){
+   // add() batches matrices without a GPU upload. The slider tick only flushes
+   // slabs and indicators, leaving the static frames and readers out of place.
+   if(quarter==='high-quay'){
+    if(!m.thinInstanceCount){m.setEnabled(false);continue;}
+    m.thinInstanceBufferUpdated('matrix');
+   }
+   m.thinInstanceRefreshBoundingInfo?.(false);if(!elevation)m.freezeWorldMatrix();}
   const hide=[0,0,0];
   function show(s,state){for(const k of Object.keys(lampM)){const p=s.P0(0,2.37,.2);lampM[k].thinInstanceSetMatrixAt(s.lamps[k],mat(p[0],p[1],p[2],s.door.ry,k===state?[1,1,1]:hide),false);const q=s.P0(.85,1.25,.15);lampM[k].thinInstanceSetMatrixAt(s.leds[k],mat(q[0],q[1],q[2],s.door.ry,k===(state==='open'?'open':state)?[.08,1,1]:hide),false);}dirty=true;}
   let dirty=true,clock=0,check=0;
