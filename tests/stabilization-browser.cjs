@@ -503,6 +503,24 @@ const channel=process.env.BROWSER_CHANNEL||'msedge',result={resources:[],vr:[],t
    // These can legitimately be shared, so do not demand their eviction.
    const cacheBefore=authored?new Set(engine.getLoadedTexturesCache()):null;
    const registriesClear=(snap,scenes)=>snap.length>0&&scenes.every(s=>snap.every(({key,items})=>Array.isArray(s[key])&&items.every(item=>!s[key].includes(item))));
+   // Instrument only the original detached rig objects in this fixture. A
+   // successful disposal invocation is separate from registry absence and
+   // does not establish that the GPU driver released physical memory.
+   const observeRigDisposal=item=>{
+    if(typeof item?.dispose!=='function')throw Error('Missing original rig disposal method');
+    const original=item.dispose,row={item,calls:0,completed:0,foreign:0};
+    const wrapper=function(...args){
+     row.calls++;
+     if(this!==item)row.foreign++;
+     const value=original.apply(this,args);
+     row.completed++;
+     return value;
+    };
+    item.dispose=wrapper;
+    if(item.dispose!==wrapper)throw Error('Cannot observe original rig disposal');
+    return row;
+   };
+   const rigDisposalVerified=rows=>Array.isArray(rows)&&rows.length>0&&rows.every(row=>row.calls===1&&row.completed===1&&row.foreign===0);
    const rendererAudit=authored?createRendererSceneDisposalEvidence({engine,sourceScene:source}):null;
    const humanFactory=createIsolatedSceneFactory({B,engine,Q,quality:'low',assets:{createSceneModelProvider:(scene,options)=>(humanPool=make(scene,authoredLoads,options))},privateGuardModels:true,privateHumanGuardModels:true,privateGuardTextureAudit:authored,requireGateCleanup:true,confirmGateDisposed:context=>{
     if(!authored)return false;
@@ -513,9 +531,11 @@ const channel=process.env.BROWSER_CHANNEL||'msedge',result={resources:[],vr:[],t
     caseChecks.humanDetachedTextureDisposal=textureAudit?.wrappers.every(row=>row.disposed===true)===true;
     caseChecks.humanOriginalAssetDisposal=detachedAssetAudit?.rows.every(row=>row.disposed===true)===true;
     caseChecks.humanOriginalAssetRegistryDrain=registriesClear(detachedAssetAudit?.registries||[],[humanResources.scene,...engine.scenes]);
+    caseChecks.humanOriginalRigDisposal=rigDisposalVerified(detachedAssetAudit?.rigRows);
+    if(detachedAssetAudit)diagnostics.originalRigDisposal={observed:detachedAssetAudit.rigRows.length,completed:detachedAssetAudit.rigRows.filter(row=>row.calls===1&&row.completed===1&&row.foreign===0).length};
     caseChecks.humanPrivateTextureCacheDrain=textureAudit?.exclusive.length>0&&textureAudit.exclusive.every(t=>!engine.getLoadedTexturesCache().includes(t));
     caseChecks.humanSharedTextureCachePreserved=textureAudit?.sourceCached.every(t=>engine.getLoadedTexturesCache().includes(t))===true;
-    return externalAllowed&&caseChecks.humanRendererSceneProof&&caseChecks.humanIndependentRegistryDrain&&caseChecks.humanDetachedTextureDisposal&&caseChecks.humanOriginalAssetDisposal&&caseChecks.humanOriginalAssetRegistryDrain&&caseChecks.humanPrivateTextureCacheDrain&&caseChecks.humanSharedTextureCachePreserved&&context.scope===humanCleanupContext?.scope&&context.resources===humanResources&&context.gate===humanGate&&humanResources.scene.isDisposed===true;
+    return externalAllowed&&caseChecks.humanRendererSceneProof&&caseChecks.humanIndependentRegistryDrain&&caseChecks.humanDetachedTextureDisposal&&caseChecks.humanOriginalAssetDisposal&&caseChecks.humanOriginalAssetRegistryDrain&&caseChecks.humanOriginalRigDisposal&&caseChecks.humanPrivateTextureCacheDrain&&caseChecks.humanSharedTextureCachePreserved&&context.scope===humanCleanupContext?.scope&&context.resources===humanResources&&context.gate===humanGate&&humanResources.scene.isDisposed===true;
    }});
    let humanOwners=[],humanMaterials=[],humanSkins=[],humanMaps=[],robotEvidence=[];
    const diagnostics={externalCalls:[]};
@@ -602,8 +622,8 @@ const channel=process.env.BROWSER_CHANNEL||'msedge',result={resources:[],vr:[],t
      if(containers.some(c=>!c||!Array.isArray(c.textures)))throw Error('Missing private container texture registry');
      // Original meshes, nodes and materials may never appear in the mounted
      // scene registry. Track their disposal events independently of the pool.
-     // Skeletons and animations are also checked for registry retention, but
-     // absence from a registry is not proof of their detached disposal.
+     // Skeletons and animation groups also need exact independent disposal
+     // invocation evidence: absence from a registry alone is insufficient.
      const originalKeys=['meshes','transformNodes','materials','skeletons','animationGroups'];
      if(containers.some(c=>originalKeys.some(key=>!Array.isArray(c[key]))))throw Error('Missing private original asset registry');
      const registries=originalKeys.map(key=>({key,items:[...new Set(containers.flatMap(c=>c[key]))]}));
@@ -617,7 +637,11 @@ const channel=process.env.BROWSER_CHANNEL||'msedge',result={resources:[],vr:[],t
       return row;
      });
      const detached=registries.filter(({key})=>eventKeys.has(key)).reduce((n,{key,items})=>n+items.filter(item=>!humanResources.scene[key].includes(item)).length,0);
-     detachedAssetAudit={registries,rows};
+     const rigRegistries=registries.filter(({key})=>key==='skeletons'||key==='animationGroups');
+     const rigItems=[...new Set(rigRegistries.flatMap(({items})=>items))];
+     const rigRows=rigItems.map(observeRigDisposal);
+     detachedAssetAudit={registries,rows,rigRows};
+     caseChecks.humanOriginalRigAuditArmed=rigRegistries.length===2&&rigRegistries.every(({items})=>items.length>0)&&rigRows.length===rigRegistries.reduce((n,{items})=>n+items.length,0)&&rigRows.every(row=>row.calls===0&&row.completed===0&&row.foreign===0)&&rigItems.every(item=>typeof item.getScene!=='function'||item.getScene()===humanResources.scene);
      caseChecks.humanOriginalAssetAuditArmed=rows.length>0&&detached>0&&registries.filter(({key})=>key==='meshes'||key==='materials').every(({items})=>items.length>0)&&registriesClear(registries,engine.scenes.filter(s=>s!==humanResources.scene));
      diagnostics.originalAssetAudit={detached,observed:rows.length,byRegistry:Object.fromEntries(registries.map(({key,items})=>[key,items.length]))};
      const originals=[...new Set(containers.flatMap(c=>c.textures))];
