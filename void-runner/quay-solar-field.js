@@ -44,6 +44,33 @@
   spray.hasAlpha=true;spray.update();needles.albedoTexture=spray;needles.transparencyMode=B.PBRMaterial.PBRMATERIAL_ALPHATEST;needles.alphaCutOff=.22;
   needles.albedoColor=B.Color3.FromHexString('#81997b').toLinearSpace();
   world.onDisposeObservable.addOnce(()=>spray.dispose());
+  // Keep all nearby crowns. Outside the clearing, stagger thinning across
+  // a broad depth band instead of dropping whole stands at a cell boundary.
+  const woods=[];
+  function grove(mesh,matrices){
+   const source=new Float32Array(matrices),live=source.slice();
+   mesh.thinInstanceSetBuffer('matrix',live,16,false);
+   woods.push({mesh,source,live});
+  }
+  let lastX=Infinity,lastZ=Infinity;
+  const density=scene.onBeforeRenderObservable.add(()=>{
+   const cam=scene.activeCamera?.globalPosition;
+   if(!cam||Math.hypot(lastX-cam.x,lastZ-cam.z)<12)return;
+   lastX=cam.x;lastZ=cam.z;
+   const r=root.VoidGraphics?.quality==='low'?100:175;
+   for(const {mesh,source:m,live} of woods){
+    let n=0;
+    for(let i=0;i<m.length;i+=16){
+     const dx=m[i+12]-lastX,dz=m[i+14]-lastZ,dist2=dx*dx+dz*dz;
+     const limit=r+((i/16*137)%251);
+     if(dist2>limit*limit&&i%(16*7)!==0)continue;
+     for(let k=0;k<16;k++)live[n++]=m[i+k];
+    }
+    mesh.thinInstanceCount=n/16;
+    if(n)mesh.thinInstanceBufferUpdated('matrix');
+   }
+  });
+  world.onDisposeObservable.addOnce(()=>scene.onBeforeRenderObservable.remove(density));
   // Cluster wind-shaped evergreens on both shoulders. Each stand shares one mesh and its transforms.
   for(let s0=2848;s0<5104;s0+=128){
    const placements=[];
@@ -80,7 +107,7 @@
    const foliage=new B.Mesh('conifer-sprays',scene),data=new B.VertexData();data.positions=xyz;data.uvs=sprayUV;data.indices=faces;data.colors=tints;data.normals=[];B.VertexData.ComputeNormals(xyz,faces,data.normals);
    data.applyToMesh(foliage);needles.backFaceCulling=false;foliage.material=needles;parts.push(foliage);
    const stand=B.Mesh.MergeMeshes(parts,true,true,undefined,false,true);stand.name='west-highland-pines';stand.parent=world;stand.isPickable=false;
-   stand.thinInstanceSetBuffer('matrix',new Float32Array(placements),16,true);
+   grove(stand,placements);
   }
   // Wind-pruned coastal alder: a leaning forked trunk and loose sprays of individual leaves.
   const alderLeaf=material('alder-leaves','#648457',.87);alderLeaf.backFaceCulling=false;
@@ -113,22 +140,115 @@
     const p=route.at(s,b),size=.46+rand()*.87;
     matrices.push(...B.Matrix.Compose(new B.Vector3(size,size*(.8+rand()*.4),size),B.Quaternion.FromEulerAngles(0,rand()*6.28,0),new B.Vector3(p.x,y-.2,p.z)).m);
    }
-   tree.thinInstanceSetBuffer('matrix',new Float32Array(matrices),16,true);
+   grove(tree,matrices);
   }
   const at=route.at,lot=route.lots;
-  const trailMat=material('forest-duff','#ba9c78',.94);trailMat.albedoTexture=groundCover('pine-duff-and-gravel');
-  function tread(path){
-   const positions=[],indices=[],uv=[],colors=[];let length=0;
-   for(let k=1;k<path.length;k++){
-    const [s0,b0]=path[k-1],[s1,b1]=path[k],ds=s1-s0,db=b1-b0,seg=Math.hypot(ds,db),steps=Math.ceil(seg/1.25);
-    for(let i=0;i<=steps;i++){const t=i/steps,s=s0+t*ds,b=b0+t*db;
-     for(const sign of [-1,-.83,.83,1]){
-      const width=2.25+.23*Math.sin(s*.6+b*.27),u=s-sign*db/seg*width,v=b+sign*ds/seg*width,p=at(u,v);
-      positions.push(p.x,route.height(u,v)+.085,p.z);uv.push(sign,(length+t*seg)/3);const edge=Math.abs(sign)===1?.53:.88;colors.push(edge,edge*.96,edge*.88,1);
-     }
-     if(i){for(let lane=0;lane<3;lane++){const j=positions.length/3-4+lane;indices.push(j-4,j,j-3,j-3,j,j+1);}}
-    }length+=seg;
+  const trailMat=material('forest-duff','#d2b087',.94);trailMat.albedoTexture=groundCover('pine-duff-and-gravel');
+  // Terrain UVs cover many tiles. DynamicTexture clamps by default.
+  rock.albedoTexture.wrapU=rock.albedoTexture.wrapV=B.Texture.WRAP_ADDRESSMODE;
+  trailMat.albedoTexture.wrapU=trailMat.albedoTexture.wrapV=B.Texture.WRAP_ADDRESSMODE;
+  // The trail and rest bays follow the existing survey and walkable corridor.
+  // A separate seed keeps the road, traffic and worker placements unchanged.
+  let seed=847318;
+  const wild=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
+  const low=root.VoidGraphics?.quality==='low';
+  const duff=trailMat.albedoTexture.getContext();
+  for(let i=0;i<1900;i++){
+   const x=512*wild(),y=512*wild(),r=wild(),angle=6.28*wild();
+   duff.fillStyle=r>.75?'#796348':'#a38a62';
+   duff.beginPath();duff.ellipse(x,y,1+7*r,.42+1.05*r,angle,0,Math.PI*2);duff.fill();
+  }
+  trailMat.albedoTexture.update();
+  const cedar=material('split-cedar','#a5744d',.82);
+  for(const side of [-1,1]){
+   const s=3960+side*68.5,b=210,p=at(s,b),y=route.height(s,b);
+   for(const z of [-.86,.86]){
+    for(const x of [-.2,.2])box(rock,p.x+x,y+.12,p.z+z,.16,.53,.26);
+    box(steel,p.x,y+.39,p.z+z,.68,.085,.09);
+    box(steel,p.x-side*.31,y+.7,p.z+z,.065,.84,.09,0,side*.14);
    }
+   for(let k=0;k<5;k++)box(cedar,p.x+(k-2)*.123,y+.456,p.z,.11,.066,2.56);
+   for(let k=0;k<3;k++)box(cedar,p.x-side*(.245+k*.024),y+.7+k*.16,p.z,.065,.14,2.56,0,side*.14);
+   const marker=at(s,212.3);
+   box(bark,marker.x,y+.38,marker.z,.17,.86,.17);
+   box(amber,marker.x,y+.74,marker.z,.18,.085,.18);
+   box(steel,marker.x,y+.85,marker.z,.26,.09,.26);
+   practical(marker.x,y+.92,marker.z,'#ffce91',45);
+  }
+  // Pinnate understory in irregular colonies. One reusable folded frond rosette per variety.
+  const green=material('lady-fern','#94ad65',.89);green.backFaceCulling=false;
+  const breeze=[];
+  for(let species=0;species<(low?1:2);species++){
+   const v=[],f=[],color=[],placements=[];
+   for(let k=0;k<7;k++){
+    const a=k*2.4,c=Math.cos(a),d=Math.sin(a),l=.5+.45*wild(),rise=.23+.24*wild();
+    const point=(u,w=0,up=0)=>{
+     v.push(l*u*c-w*d,u*rise+.19*Math.sin(Math.PI*u)+up,l*u*d+w*c);
+     const shade=.45+.47*u;color.push(shade*(species?.86:1.1),shade,shade*.95,1);
+    };
+    for(let j=0;j<7;j++){
+     const u=j/7,o=v.length/3;
+     point(u,-.008);point(u,.008);point(u+.15,.004);point(u+.15,-.004);
+     f.push(o,o+1,o+2,o,o+2,o+3);
+     for(const h of [-1,1]){
+      const w=h*(.04+.092*Math.sin(u*3)),i=v.length/3;
+      point(u);point(u+.06,w*.65,.035);point(u+.21,w,.016);point(u+.12,0);
+      f.push(i,i+1,i+2,i,i+2,i+3);
+     }
+    }
+   }
+   for(const path of route.trails.slice(0,3))for(let j=1;j<path.length;j++){
+    const [s,b]=path[j-1],[endS,endB]=path[j],ds=endS-s,db=endB-b,n=Math.hypot(ds,db);
+    for(let i=wild()*3;i<n;i+=1.6+wild()*3.6){
+     const off=(wild()>.5?1:-1)*(2.6+wild()*1.7),u=s+(ds*i-db*off)/n,w=b+(db*i+ds*off)/n;
+     if(w<88||w>334||route.lakeRadius(u,w)<1.06||route.pathDistance(u,w)<2.4||Math.abs(w-210)<3)continue;
+     const p=at(u,w),size=.43+wild()*.93;
+     placements.push(...B.Matrix.Compose(new B.Vector3(size,size*(species?1.45:1),size),B.Quaternion.FromEulerAngles(0,6.28*wild(),0),new B.Vector3(p.x,route.height(u,w)-.06,p.z)).m);
+    }
+   }
+   const fern=new B.Mesh('understory-'+species,scene),vd=new B.VertexData();
+   vd.positions=v;vd.indices=f;vd.colors=color;vd.normals=[];B.VertexData.ComputeNormals(v,f,vd.normals);
+   vd.applyToMesh(fern);fern.parent=world;fern.isPickable=false;fern.material=green;
+   const matrices=new Float32Array(placements);
+   fern.thinInstanceSetBuffer('matrix',matrices,16,false);
+   breeze.push({fern,matrices});
+  }
+  let gustAt=0;
+  const wind=scene.onBeforeRenderObservable.add(()=>{
+   const t=performance.now()/1000;if(t<gustAt)return;gustAt=t+(low?.125:.067);
+   const camera=scene.activeCamera?.globalPosition;
+   if(!camera||camera.z<50||camera.z>380)return;
+   for(const {fern,matrices:m} of breeze){
+    for(let i=0;i<m.length;i+=16)m[i+4]=.075*Math.sin(2.17*t+.38*m[i+12]+.12*m[i+14])*(.73+.27*Math.sin(t*.7));
+    fern.thinInstanceBufferUpdated('matrix');
+   }
+  });
+  world.onDisposeObservable.addOnce(()=>scene.onBeforeRenderObservable.remove(wind));
+  function tread(path){
+   const positions=[],indices=[],uv=[],colors=[],loop=path[0][0]===path.at(-1)[0]&&path[0][1]===path.at(-1)[1];
+   // Shared rings across bends avoid seams and overlapping quads at every turn.
+   const stations=[];let length=0;
+   for(let k=1;k<path.length;k++){
+    const [a,b]=path[k-1],ds=path[k][0]-a,db=path[k][1]-b,seg=Math.hypot(ds,db);
+    const steps=Math.ceil(seg/.88);
+    for(let i=0;i<steps;i++)stations.push([a+ds*i/steps,b+db*i/steps,length+seg*i/steps]);
+    length+=seg;
+   }
+   stations.push([...path.at(-1),length]);
+   stations.forEach(([s,b,d],i)=>{
+    const prev=stations[i-1]||(loop?stations.at(-2):stations[0]),next=stations[i+1]||(loop?stations[1]:stations.at(-1));
+    const ds=next[0]-prev[0],db=next[1]-prev[1],seg=Math.hypot(ds,db);
+    const width=2.1+.21*Math.sin(s*.6+b*.27)+.09*Math.sin(.81*b);
+    for(const sign of [-1,-.83,-.38,0,.38,.83,1]){
+     const u=s-sign*db/seg*width,v=b+sign*ds/seg*width,p=at(u,v);
+     const edge=Math.abs(sign),ruts=Math.abs(edge-.38)<.05;
+     positions.push(p.x,route.height(u,v)+.105-.044*edge-(ruts?.026:0),p.z);
+     uv.push(sign*.81,d/2.6);
+     const light=(.96-.47*edge**4)*(1+.11*Math.sin(u*1.7+v*.64));
+     colors.push(light,light*(ruts?.89:.97),light*.83,1);
+    }
+    if(i)for(let lane=0;lane<6;lane++){const j=positions.length/3-7+lane;indices.push(j-7,j,j-6,j-6,j,j+1);}
+   });
    const mesh=new B.Mesh('forest-footpath',scene),vd=new B.VertexData();vd.positions=positions;vd.indices=indices;vd.uvs=uv;vd.colors=colors;vd.normals=[];B.VertexData.ComputeNormals(positions,indices,vd.normals);
    if(vd.normals[1]<0){for(let j=0;j<indices.length;j+=3)[indices[j+1],indices[j+2]]=[indices[j+2],indices[j+1]];B.VertexData.ComputeNormals(positions,indices,vd.normals);}
    vd.applyToMesh(mesh);

@@ -113,6 +113,12 @@
    fill.renderPriority=5;
    fill.intensity=low?.32:.78;
    scene.imageProcessingConfiguration.exposure=prev.exposure*(low?.84:1.46);
+  }else if(id===A.highlands.island){
+   fill.renderPriority=5;
+   fill.intensity=low?.63:1.12;
+   fill.diffuse=B.Color3.FromHexString('#c5ddfa');
+   fill.groundColor=B.Color3.FromHexString('#646451');
+   scene.imageProcessingConfiguration.exposure=prev.exposure*(low?1.08:1.48);
   }else if(hqTown||receiving){
    fill.renderPriority=5;
    scene.imageProcessingConfiguration.exposure=prev.exposure*(hqTown ? 1.15 : low ? .83 : 1.32);

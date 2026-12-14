@@ -60,7 +60,12 @@
   return {level:k*k,pan:Math.max(-1,Math.min(1,side))*Math.min(1,d/2)};}
  // A lock clunk when you go between the vestibule and what is on either side of it.
  const lockBetween=(from,to)=>!!from&&!!to&&from!==to&&(from==='district-entry'||to==='district-entry')&&[from,to].every(a=>a==='district-entry'||a==='district-hall'||a==='alley'||a==='neochinatown');
- const pure={DIR,BEDS,SURFACE,STEPS,EMITTERS,STEP_COUNT,beds,bedLevel,surface,stepSet,ownStepSound,placeArea,emittersFor,heard,lockBetween};
+ // Wind shares the ambient bus. Give individual calls a fixed perch in
+ // world space. Keep the valley quiet when driving or riding the railway.
+ function forestShare(s,side){
+  return Math.max(0,Math.min(1,(side-63)/42,(389-side)/62,(166-Math.abs(s-3960))/67));
+ }
+ const pure={forestShare,DIR,BEDS,SURFACE,STEPS,EMITTERS,STEP_COUNT,beds,bedLevel,surface,stepSet,ownStepSound,placeArea,emittersFor,heard,lockBetween};
  if(typeof module!=='undefined'&&module.exports){module.exports=pure;return;}
  if(typeof document==='undefined')return;
 
@@ -80,12 +85,52 @@
   gain.connect(bus.node);src.onended=()=>{try{gain.disconnect();lp?.disconnect();}catch{}};src.start();return true;}
  // Where the player is, as music-integration.js last reported it (stale after two seconds: the game is not running its frames).
  function where(){const a=root.VoidMusicArea;return a&&performance.now()-a.at<2000&&root.VoidAudio?.settings?.enabled?a:null;}
+ let nextCall=0;
+ const singing=new Set();
+ function woodland(bus,location,yaw){
+  const h=root.VoidQuayFreight?.highlands;
+  const here=h&&location?.id===h.island&&typeof mode!=='undefined'&&mode==='walking'&&
+   typeof walker!=='undefined'&&walker&&!document.hidden&&root.VoidAudio.settings.enabled;
+  const point=here?h.relative(walker.x,walker.z):null;
+  const share=point?forestShare(point.s,point.side):0;
+  const t=ctx.currentTime,duck=root.VoidAudio?.voiceStatus?.active ? .16 : 1;
+  for(const note of singing){
+   const dir=here?heard(note.x-walker.x,note.z-walker.z,yaw,47):{level:0,pan:0};
+   note.pan?.pan.setTargetAtTime(dir.pan,t,.09);
+   note.level.gain.setTargetAtTime(dir.level*share*duck,t,.11);
+  }
+  if(!share||t<nextCall||duck!==1)return share;
+  nextCall=t+4+Math.random()*9;
+  const a=Math.random()*6.283,dist=9+Math.random()*18;
+  const x=walker.x+Math.sin(a)*dist,z=walker.z+Math.cos(a)*dist;
+  const tone=ctx.createOscillator(),amp=ctx.createGain(),level=ctx.createGain(),pan=ctx.createStereoPanner?.();
+  const note={x,z,pan,level};singing.add(note);
+  tone.connect(amp);amp.connect(level);
+  if(pan){level.connect(pan);pan.connect(bus.node);}else level.connect(bus.node);
+  const dir=heard(x-walker.x,z-walker.z,yaw,47);
+  if(pan)pan.pan.value=dir.pan;level.gain.value=dir.level*share;
+  const base=900+Math.random()*1060,phrase=Math.random()<.5?[1,1.38,1.12]:[1.33,1];
+  amp.gain.value=0;
+  phrase.forEach((pitch,i)=>{
+   const at=t+.04+i*.215;
+   tone.frequency.setValueAtTime(base*pitch,at);
+   tone.frequency.exponentialRampToValueAtTime(base*pitch*1.14,at+.045);
+   tone.frequency.exponentialRampToValueAtTime(base*pitch*.82,at+.165);
+   amp.gain.setValueAtTime(0,at);amp.gain.linearRampToValueAtTime(.046,at+.024);
+   amp.gain.exponentialRampToValueAtTime(.0001,at+.17);
+  });
+  tone.onended=()=>{singing.delete(note);tone.disconnect();amp.disconnect();level.disconnect();pan?.disconnect();};
+  tone.start(t);tone.stop(t+.8);
+  return share;
+ }
  function tick(){
   const bus=root.VoidAudio?.bus?.('ambient');if(!bus)return;if(bus.context!==ctx)reset(bus.context);if(ctx.state!=='running')return;
-  const a=where(),area=a?a.area:null,share=a?Math.max(0,Math.min(1,a.city==null?1:a.city)):0,want=area?beds(area):{};
+  const a=where(),area=a?a.area:null,share=a?Math.max(0,Math.min(1,a.city==null?1:a.city)):0,want=area?{...beds(area)}:{};
   const location=typeof walkingLocation==='undefined'?null:walkingLocation;
+  const wind=woodland(bus,location,root.VoidAudio?.cameraYaw?.(a?.yaw)??a?.yaw??0);
+  if(wind>0)want['temple-wind']=wind;
   // beds: the area's own, scaled by how much of the city is left around you (nothing inside the nightclub)
-  for(const name of new Set([...Object.keys(want),...bedVoices.keys()])){const target=bedLevel(area,name,location)*share;let v=bedVoices.get(name);
+  for(const name of new Set([...Object.keys(want),...bedVoices.keys()])){const target=wind&&name==='temple-wind' ? .32*wind : bedLevel(area,name,location)*share;let v=bedVoices.get(name);
    if(!v){if(!(target>0))continue;v=voice(bus,name,false);if(!v)continue;bedVoices.set(name,v);}setLevel(v,target,2.4);}
   // emitters: by distance and side
   const N=root.VoidNeoChinatown,active=area&&N?emittersFor(area):[];

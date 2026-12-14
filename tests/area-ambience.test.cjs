@@ -59,3 +59,13 @@ test('a place of its own is known from the walking location when the music\'s re
  assert.equal(A.placeArea({id:'temple',temple:true}),'temple');assert.equal(A.placeArea({id:'corporate',corporate:true}),'corporate');assert.equal(A.placeArea({id:'neochinatown'}),null);assert.equal(A.placeArea(null),null);
  assert.equal(A.surface(A.placeArea({temple:true})),'stone');
 });
+
+test('the Solar soundscape ramps up beyond parking, falls away at sea and stays off the highway',()=>{
+ const h=require('../void-runner/quay-freight-road.js').highlands;
+ for(let s=2800;s<5100;s+=40)assert.equal(A.forestShare(s,0),0);
+ assert.equal(A.forestShare(3960,54),0);
+ assert.ok(A.forestShare(3960,86)>0&&A.forestShare(3960,86)<1);
+ assert.equal(A.forestShare(3960,163),1);
+ assert.equal(A.forestShare(3960,399),0);
+ for(const [s,b] of h.trails[1])assert.equal(A.forestShare(s,b),1);
+});
