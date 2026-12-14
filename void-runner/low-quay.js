@@ -523,10 +523,31 @@
    [[-76,CITY_Y+3.2,356.5],'#ffae6b',1.45,13]
   ];
   // the nightclubs (low-quay-club.js VENUES): PLUG & PLAY's rose mood (after the VR bedroom), and its mirror image in blue; stage, dining, alcove, kitchen, backstage
-  for(const v of club()?.VENUES||[])ZL['club-'+v.key]=v.lights().map((l,i)=>[[l.x,CITY_Y+l.y,l.z],l.hex,l.i*(v.key==='west'||i===0||i===3?1.24:1),l.range]);
+  for(const v of club()?.VENUES||[]){
+   const west=v.key==='west';
+   ZL['club-'+v.key]=v.lights().map((l,i)=>{
+    // Use a front three-quarter key and keep enough warm task light in
+    // the two work rooms. The exit and the central spot remain coloured.
+    const x=l.x+(i===0?(west?1.6:-1.6):0);
+    const tint=i===0?(west?'#85baff':'#ff8faa'):i===5?'#ffd0ad':l.hex;
+    return [[x,CITY_Y+l.y,l.z],tint,l.i*(i===5?2.85:west||i===0||i===3?1.24:1),l.range];
+   });
+   // The two canopy lamps share a pool. Show the stage through the
+   // entrance before switching to the six interior positions.
+   const sign=west?-1:1,door=v.DOOR,room=ZL['club-'+v.key];
+   ZL['canopy-'+v.key]=[
+    [[door.x-1.62*sign,CITY_Y+3.12,door.z],'#ffe1cb',2.1,8],
+    room[0],ZL.city[west?2:3],room[1],room[2],ZL.city[1]
+   ];
+  }
   for(let k=0;k<(low?3:6);k++){const l=new B.PointLight('lq-light',B.Vector3.Zero(),scene);l.parent=parent;lights.push(l);}
   const quayBlend=()=>(scene.meshes.filter(m=>{let p=m.parent;while(p&&p!==world)p=p.parent;if(p!==world||/lq-(skyline|reflect|moon|sky)/.test(m.name)||!(m.position.z>150||/court-steam/.test(m.name)))return false;   /* the skyline, its reflection and the moon stay */if(m.sourceMesh)return true;const mt=m.material;return !!mt&&(mt.alphaMode===B.Engine.ALPHA_ADD||mt.alpha<1||!!mt.opacityTexture||!!mt.useAlphaFromDiffuseTexture);}));
-  let zone=null;const zoneOf=(z,x=0)=>{if(z<150)return 'pad';if(z<312)return 'hall';if(x<-62&&x>-91&&z>=324&&z<352)return 'receiving';if(x<-68&&z>=YARD.z0&&z<=YARD.z1)return 'freight';const v=club()?.venueAt(x,z);return v?'club-'+v.key:court()?.inCourt(x,z)?'court':'city';},setZone=zn=>{if(zn===zone)return;const was=zone;zone=zn;if(was==null||(was==='pad')!==(zn==='pad'))for(const m of quayBlend())m.setEnabled(zn!=='pad');   // from the pad (800 m off) the quay's small placed pieces and glows (shopfronts, units, lamps, washes, steam) are specks: off; its buildings stay
+  let zone=null;const zoneOf=(z,x=0)=>{if(z<150)return 'pad';if(z<312)return 'hall';if(x<-62&&x>-91&&z>=324&&z<352)return 'receiving';if(x<-68&&z>=YARD.z0&&z<=YARD.z1)return 'freight';
+   const c=club(),v=c?.venueAt(x,z);
+   if(v)return 'club-'+v.key;
+   const entry=c?.VENUES.find(({DOOR:d})=>Math.abs(z-d.z)<6&&Math.abs(x-d.x)<10);
+   if(entry)return 'canopy-'+entry.key;
+   return court()?.inCourt(x,z)?'court':'city';},setZone=zn=>{if(zn===zone)return;const was=zone;zone=zn;if(was==null||(was==='pad')!==(zn==='pad'))for(const m of quayBlend())m.setEnabled(zn!=='pad');   // from the pad (800 m off) the quay's small placed pieces and glows (shopfronts, units, lamps, washes, steam) are specks: off; its buildings stay
    const inClub=/^club-/.test(zn);const west=zn==='club-west';if(ambient){ambient.diffuse=C(inClub?(west?'#2a3a6c':'#5a2a5c'):'#55638c');ambient.groundColor=C(inClub?(west?'#0c1430':'#2a0c22'):'#2a2018');ambient.intensity=inClub?.9:1;}if(sun)sun.intensity=inClub?.1:.7;   // indoors at the club: no moonlight, a plum fill
    (ZL[zn]||[]).forEach(([p,hex,i,range],k)=>{const l=lights[k];if(!l)return;l.position.set(...p);l.diffuse=C(hex);l.specular=C(hex).scale(.5);l.intensity=i*(low?1:inClub?1.32:1.65);l.range=range;});};setZone('pad');
   for(const [x,z] of [...TOWERS,[-10.5,stz+6]]){const p=B.MeshBuilder.CreateGround('lq-pool',{width:44,height:44},scene);p.material=poolMat;p.position.set(x,.03,z);p.parent=parent;p.isPickable=false;}
@@ -549,7 +570,7 @@
    entryLamp.intensity=(low?2.3:6.8)*Math.min(1,(5.45-dist)*.6);
   }
   // The desktop sharpen pass attenuates finished colour, including menu
-  // ink. Ease in across the two approaches. Leave the pad, clubs, VR
+  // ink. Ease in across the two approaches. Leave the pad, VR
   // cameras and any other pipeline alone and release the state on exit.
   let courtPass;
   function restoreCourt(){
@@ -563,7 +584,12 @@
    if(low)return;
    const pipeline=scene.metadata?.lookPipeline,cam=scene.activeCamera;
    const sharp=pipeline?.sharpenEnabled&&!cam?.isRigCamera&&!cam?.cameraRigMode?pipeline.sharpen:null;
-   const mix=Math.max(0,Math.min(1,(z-407)/14,(466-z)/7,(40-Math.abs(x-AXIS))/12));
+   const courtMix=Math.min(1,(z-407)/14,(466-z)/7,(40-Math.abs(x-AXIS))/12);
+   const venue=club()?.venueAt(x,z,10);
+   const clubMix=venue?Math.min(.9,(z-358)/6,(392-z)/6,Math.max(
+    Math.min(x-venue.CLUB.x0+4,venue.CLUB.x1+4-x)/4,
+    Math.min(9-Math.abs(x-venue.DOOR.x),8-Math.abs(z-venue.DOOR.z))/5)):0;
+   const mix=Math.max(0,courtMix,clubMix);
    if(courtPass&&(courtPass.sharpen!==sharp||!mix))restoreCourt();
    if(!sharp||!mix)return;
    if(!courtPass)courtPass={sharpen:sharp,amount:sharp.colorAmount,last:sharp.colorAmount};
@@ -690,10 +716,33 @@
   // as solid. The side of a wall facing the eye must cover the whole person.
   const town=root.VoidLowQuayCity,screens=town?.warehouseScreens?.(api);
   const wallMesh=frozen.find(m=>m.material?.name==='lq-warehouse-skin');
+  // A venue is a closed shell with one street opening. Only skip distant
+  // geometry if that entire opening is outside the primary view. Leave VR,
+  // mirrors, alternate cameras and the doorway on normal frustum checks.
+  let sealedRoom=null;
+  const rooms=(club()?.VENUES||[]).map(v=>{
+   const w=v.DOOR,wall=scene.meshes.find(m=>m.name==='club-static'&&m.material?.name==='lq-'+(v.mirror?'west-':'')+'club-plaster');
+   const portal=[];
+   for(const x of [-.85,.85])for(const y of [-.3,w.h+.35])for(const z of [-w.half-.5,w.half+.5])portal.push(new B.Vector3(w.x+x,y,w.z+z));
+   return {wall,v,portal};
+  });
+  function interiorOnly(cam,eye){
+   if(!eye||cam.name!=='presentation-camera'||cam.cameraRigMode||cam.isRigCamera||cam.rigCameras?.length||
+      scene.activeCameras?.length||scene.clipPlane||scene.clipPlane2||scene.clipPlane3||scene.clipPlane4||
+      scene.clipPlane5||scene.clipPlane6||scene.forceWireframe||root.VoidDeviceCamera?.active||
+      cam.minZ>.3||Math.abs(parent.position.y+CITY_Y)>.001||eye.y<.6||eye.y>3.1)return null;
+   for(const {wall,v,portal} of rooms){
+    if(!v.inside(eye.x,eye.z,-.45)||!wall?.isEnabled()||!wall.isVisible||wall.visibility!==1||
+       wall.material.alpha!==1||wall.material.disableDepthWrite||wall.material.wireframe)continue;
+    if(scene.frustumPlanes?.some(p=>portal.every(c=>p.dotCoordinate(c)<-.25)))return v.CLUB;
+   }
+   return null;
+  }
   let yardEye=null;
   const beginYard=scene.onBeforeActiveMeshesEvaluationObservable.add(()=>{
    yardEye=null;
    const cam=scene.activeCamera,eye=cam?.globalPosition;
+   sealedRoom=interiorOnly(cam,eye);
    if(!screens||!town.occlusionPreview?.enabled||!eye||eye.x> -92||eye.z<YARD.z0||eye.z>YARD.z1||cam.name!=='presentation-camera'||cam.cameraRigMode||
       cam.isRigCamera||cam.rigCameras?.length||scene.activeCameras?.length||scene.clipPlane||
       scene.clipPlane2||scene.clipPlane3||scene.clipPlane4||scene.clipPlane5||scene.clipPlane6||
@@ -706,7 +755,7 @@
       v[12]||v[14]||Math.abs(v[13]+CITY_Y)>.001)return;
    yardEye=eye;
   });
-  const endYard=scene.onAfterActiveMeshesEvaluationObservable.add(()=>{yardEye=null;});
+  const endYard=scene.onAfterActiveMeshesEvaluationObservable.add(()=>{yardEye=null;sealedRoom=null;});
   function clubGuest(mesh){
    if(!mesh.skeleton)return false;
    for(let node=mesh.parent;node&&node!==world;node=node.parent){
@@ -717,13 +766,19 @@
   const restoreVisibility=new Map();
   function distanceFilter(mesh){
    const guest=clubGuest(mesh);
-   if(!guest&&!/^(lowquay:robot-|utility-vehicle-|club-static|club-booth|station-bench|court-booth|court-table|quay-receiver-|plugplay-nia-)/.test(mesh.name))return;
+   const roomOnly=/^(quay:|crowd:|lq-club-flat|lq-club-pane|court-(?!booth|table)|lq-visitor-|lq-window-dancer-)/.test(mesh.name);
+   if(!roomOnly&&!guest&&!/^(lowquay:robot-|utility-vehicle-|club-static|club-booth|station-bench|court-booth|court-table|quay-receiver-|plugplay-nia-)/.test(mesh.name))return;
    if(restoreVisibility.has(mesh)||!mesh.isInFrustum||!mesh.isDescendantOf(world))return;
    const original=mesh.isInFrustum,own=Object.hasOwn(mesh,'isInFrustum');
    function inView(planes){
     const cam=scene.activeCamera;
     if(cam&&!cam.rigCameras?.length&&!cam.isRigCamera&&!scene.clipPlane&&cam.globalPosition){
-     if(!guest&&cam.globalPosition.z < -110&&this.getBoundingInfo().boundingBox.minimumWorld.z>220)return false;
+     if(sealedRoom&&planes===scene.frustumPlanes&&!this.hasInstances&&!this.hasThinInstances){
+      const {minimumWorld:lo,maximumWorld:hi}=this.getBoundingInfo().boundingBox;
+      const {x0,x1,z0,z1}=sealedRoom;
+      if(hi.x<x0-4||lo.x>x1+4||hi.z<z0-4||lo.z>z1+4)return false;
+     }
+     if(!roomOnly&&!guest&&cam.globalPosition.z < -110&&this.getBoundingInfo().boundingBox.minimumWorld.z>220)return false;
     }
     if(guest&&yardEye&&planes===scene.frustumPlanes&&!this.hasInstances&&!this.hasThinInstances&&
        town.beyondWarehouse(this.getBoundingInfo().boundingBox,yardEye,screens))return false;
