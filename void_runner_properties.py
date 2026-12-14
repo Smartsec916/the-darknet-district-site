@@ -1,4 +1,5 @@
 """Residential unit assignments shared by the property inspector and live NPC publishing."""
+from functools import lru_cache
 import hashlib
 import re
 
@@ -85,8 +86,22 @@ def policy():
     return json.loads((Path(__file__).parent / 'void-runner' / 'residency-policy.json').read_text(encoding='utf-8'))
 
 
+@lru_cache(maxsize=1)
+def shipped_encounter_units():
+    # Cast visits are registered lazily on first play. A new world may not
+    # have an encounterHomes document yet. Keep shipped locations in reserve.
+    from void_runner_encounters import BUILTIN_CAST, cast_seed
+    return frozenset(
+        f"residence/{node['visit']['door']}/{node['visit']['slot']}"
+        for identity in BUILTIN_CAST
+        for node in cast_seed(identity).get('nodes', [])
+        if node.get('visit')
+    )
+
+
 def listings(config, rec, content):
     excluded = set(rec.get('units', {})) | set(rec.get('encounterHomes', {})) | set(npc_units(content))
+    excluded.update(shipped_encounter_units())
     reserved = mission_entrances(content)
     doors = inventory()['apartments']['doors']
     for entrance, slots in config['buildings'].items():

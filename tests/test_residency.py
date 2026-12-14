@@ -38,6 +38,21 @@ class ResidencyTests(unittest.TestCase):
             with self.assertRaises(DraftError):
                 homes.residency(self.db, 'a', invalid)
 
+    def test_shipped_cast_homes_cannot_be_claimed_before_the_first_encounter(self):
+        known = homes.policy()
+        for unit in homes.shipped_encounter_units():
+            _, door, slot = unit.split('/')
+            known['buildings'][door] = [int(slot)]
+        self.assertIn('residence/apt-low-quay-105/0', homes.shipped_encounter_units())
+        with patch.object(homes, 'policy', return_value=known):
+            listing = self.read('a')
+            available = {row['unit'] for row in listing['available']}
+            self.assertFalse(available & homes.shipped_encounter_units())
+            for unit in homes.shipped_encounter_units():
+                with self.assertRaises(DraftError):
+                    homes.residency(self.db, 'a', dict(unit=unit, revision=listing['revision']))
+        self.assertIsNone(self.read('a')['home'])
+
     def test_two_clients_claim_same_home_retry_and_revoke(self):
         listing = self.read('a')
         claim = dict(revision=listing['revision'], unit=listing['available'][0]['unit'])
