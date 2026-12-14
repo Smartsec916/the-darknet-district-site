@@ -46,7 +46,8 @@
  function play(figure,name,loop=true,speed=1,blendMs=CLIP_BLEND_MS){
   const all=figure.made.metadata.animationGroups||[];
   const key=name.toLowerCase();
-  const clip=all.find(g=>g.name.toLowerCase()===key||g.name.toLowerCase().endsWith('-'+key));
+  const clip=all.find(g=>g.name.toLowerCase()===key||g.name.toLowerCase()==='cast-'+figure.parent?.metadata?.character+'-'+key)||
+   all.find(g=>g.name.toLowerCase().endsWith('-'+key));
   if(!clip)throw Error('The assigned animation is unavailable: '+name);
   figure.motion=key;
   figure.selectedClips?.delete(clip);
@@ -837,6 +838,11 @@
     figure.idle=figure.shared('idle')||figure.idle;
    }
    if(!figure.idle&&instance.animationGroups.some(group=>/(^|-)idle$/i.test(group.name)))figure.idle='idle';
+   // The standard street rigs ship 'walk' beside 'drunk-walk'. Use only
+   // the exact authored clip and preserve custom walk/Walking overrides.
+   if(!parent.metadata.animationGroups.some(g=>/(^|-)walking$/i.test(g.name))&&
+      parent.metadata.animationGroups.some(g=>g.name.toLowerCase()==='cast-'+actor.id+'-walk'))
+    figure.walkClip='walk';
    if(femaleWalk){
     const embedded=parent.metadata.animationGroups.some(g=>g.name.toLowerCase().endsWith('-walk-f'));
     if(embedded)figure.walkClip='walk-f';
