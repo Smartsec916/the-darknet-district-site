@@ -152,7 +152,59 @@
   const front=dx*s+dz*c,along=dx*c-dz*s;
   return front>0&&front<3.15&&Math.abs(along)<4.8&&Math.cos(yaw-stand.yaw)<-.3?stand.yaw:yaw;
  }
- const api={greetingYaw,SEATS,seatById,seatPath,HANGOUTS,GATES,Seating,PATRON,patronChoice,span,BAR,barInteraction,WALK,ALLEY,BOOTH,WINDOW_FACES,BOOTH_LIGHT,boothColor,WINDOWS,WINDOW_YAW,windowAnchors,WINDOW_ANCHORS,WINDOW_DANCERS,POLE_ROUTINE,PLAZA,U,BAND,STAIR,W_BAND,E_BAND,N_BAND,STANDS,STALLS,TABLES,boothOpening,boothArc,inBand,heightAt,inCourt,solids,interactions,models};
+ // Shared turn across the plaza and both clubs. Never resume a punchline
+ // after the player walked away, changed rooms or started a conversation.
+ const overheard={
+  'table-0':[
+   ['I woke up with somebody’s number written on my arm.','That’s your locker code. You called it twice.'],
+   ['He said he cooks.','He puts the hot sauce in before he heats the noodles.']],
+  'table-7':[
+   ['My date brought her husband.','Oh, good. You’ve been dying to meet him.'],
+   ['We said one drink, no shop talk.','How’d that go?','We’re starting a union.']],
+  'table-9':[
+   ['Night ferry’s running late again.','Good. Means I’m early for work.'],
+   ['I had to comp a whole table last night.','Was it the birthday cake?','It was the second birthday cake.']],
+  east:[
+   ['She left me a voice note at four.','And?','Eleven seconds of bass. Think it went well.'],
+   ['Tell me you didn’t wear your work badge on stage.','I got three new clients.'],
+   ['You still seeing the sound tech?','We’re taking a break. Apparently I don’t listen.']],
+  west:[
+   ['How much did you tip him?','Enough that my bank asked if I was still at the bar.'],
+   ['Ike keeps asking for his jacket back.','Give it back.','He looks better without it.'],
+   ['They cut our break to ten minutes.','Takes twelve just to get out of these boots.']],
+  walk:[
+   ['I told her I’d meet her under the pink sign.','That narrows it down to the entire block.'],
+   ['Did we ever pay for breakfast?','You paid. I apologized. We’re square.'],
+   ['My ex is working the door tonight.','Which door?','That’s what I’m trying to find out.']]
+ };
+ let turn=null,after=0;
+ const cycle=new Map();
+ function gossip(key,place,pair,opening){
+  const now=performance.now()/1000;
+  if(!pair.every(p=>p?.node&&!p.node.isDisposed?.())||typeof mode==='undefined'||mode!=='walking'||
+    root.VoidEncounterGame?.active||root.VoidCinematicPresentation?.active||root.VoidPersonalDevice?.isOpen||
+    root.VoidLiveContent?.nearBlocked?.()||root.VoidConversationUI?.isOpen||(typeof speech!=='undefined'&&speech)){
+   turn=null;return;
+  }
+  if(now<after||root.VoidAudio?.voiceStatus?.active||root.VoidVoice?.speaking?.length)return;
+  if(turn&&now>turn.until)turn=null;
+  if(turn&&(turn.key!==key||turn.node!==pair[0].node))return;
+  if(!turn){
+   const options=opening?[opening,...overheard[place]]:overheard[place];
+   const n=cycle.get(key)??(opening?0:Math.floor(Math.random()*options.length));
+   cycle.set(key,(n+1)%options.length);
+   turn={key,node:pair[0].node,lines:options[n],i:0};
+  }
+  const p=pair[turn.i%2],line=turn.lines[turn.i++];
+  (p.anim||p.ctrl)?.playOnce?.('sit-talk','sit');
+  if(typeof announce==='function')announce(p.name+': '+line);
+  root.VoidAudio?.speak(p.name,line,false,false,true,undefined,p.node);
+  after=now+Math.max(3.3,1.3+line.length/13);
+  if(turn.i===turn.lines.length){turn=null;after+=12+Math.random()*10;return 'finished';}
+  turn.until=after+4;
+  return 'speaking';
+ }
+ const api={gossip,overheard,greetingYaw,SEATS,seatById,seatPath,HANGOUTS,GATES,Seating,PATRON,patronChoice,span,BAR,barInteraction,WALK,ALLEY,BOOTH,WINDOW_FACES,BOOTH_LIGHT,boothColor,WINDOWS,WINDOW_YAW,windowAnchors,WINDOW_ANCHORS,WINDOW_DANCERS,POLE_ROUTINE,PLAZA,U,BAND,STAIR,W_BAND,E_BAND,N_BAND,STANDS,STALLS,TABLES,boothOpening,boothArc,inBand,heightAt,inCourt,solids,interactions,models};
  if(node){module.exports=api;return;}
 
  function stageDiners({scene,parent,Y},seating){
@@ -162,7 +214,7 @@
    [9,['outlaw-01','Rell','Did you see the lights down by the docks?'],['vesper-trader','Paz','From the night ferry. Best view in the Quay.']]
   ].map(([index,...guests])=>({index,table:TABLES[index],turn:0,next:0,guests:guests.map(([look,name,line])=>({look,name,line,retry:0}))}));
   for(const pair of pairs)pair.guests.forEach((g,i)=>seating?.claim('lq-seat-'+pair.index+(i?'e':'w')+'1','diner:'+g.name));   // the middle stool each side: nobody else is ever given it
-  let quietUntil=0;
+
   return {tick(time,walker){
    if(!walker)return;
    for(const pair of pairs){
@@ -178,13 +230,10 @@
      }
      guest.anim?.setActive(distance<40);
     });
-    if(distance>6||time<pair.next||time<quietUntil||!pair.guests.every(g=>g.anim))continue;
+    if(distance>6||time<pair.next||!pair.guests.every(g=>g.anim))continue;
     if(typeof mode==='undefined'||mode!=='walking'||root.VoidConversationUI?.isOpen||root.VoidAudio?.voiceStatus?.active)continue;
-    const speaker=pair.guests[pair.turn];
-    speaker.anim.playOnce('sit-talk','sit');
-    if(typeof announce==='function')announce(speaker.name+': '+speaker.line);
-    root.VoidAudio?.speak(speaker.name,speaker.line,false,false,true,undefined,speaker.node);
-    pair.turn=1-pair.turn;quietUntil=time+5;pair.next=time+(pair.turn?5:95);
+    const table='table-'+pair.index;
+    if(gossip(table,table,pair.guests,pair.guests.map(g=>g.line))==='finished')pair.next=time+95;
    }
   },dispose(){for(const pair of pairs)for(const g of pair.guests){g.anim?.dispose();g.node?.dispose(false,false);}}};
  }
@@ -592,12 +641,9 @@
       const mate=visitors.find(v=>v.indexInCrowd===(actor.indexInCrowd^1));
       if(mate?.node&&Math.hypot(mate.at.x-actor.at.x,mate.at.z-actor.at.z)<2.5){
        chatting=true;actor.yaw=Math.atan2(mate.at.x-actor.at.x,mate.at.z-actor.at.z);
-       if(Math.hypot(player.x-actor.at.x,player.z-actor.at.z)<7&&time>(actor.flirtAfter||0)&&
-          !root.VoidAudio?.voiceStatus?.active&&!root.VoidConversationUI?.isOpen){
-        const words=compliments[Math.floor(actor.indexInCrowd/2)][actor.indexInCrowd%2];
-        if(typeof announce==='function')announce(actor.name+': '+words);
-        root.VoidAudio?.speak(actor.name,words,false,false,true,undefined,actor.node);
-        actor.flirtAfter=time+100;mate.flirtAfter=Math.max(mate.flirtAfter||0,time+4.5);
+       if(!(actor.indexInCrowd%2)&&Math.hypot(player.x-actor.at.x,player.z-actor.at.z)<7&&time>(actor.flirtAfter||0)){
+        const key=actor.indexInCrowd/2;
+        if(gossip('walk-'+key,'walk',[actor,mate],compliments[key])==='finished')actor.flirtAfter=time+100;
        }
       }else if(actor.wait<2&&!actor.waitedForMate){actor.wait=mate?.node&&actor.style==='Older'?150:32;actor.waitedForMate=true;}
      }else actor.waitedForMate=false;

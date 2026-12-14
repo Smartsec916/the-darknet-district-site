@@ -27,7 +27,11 @@
   const choices=allowed.filter(l=>history.lastIndexOf(l.id)===oldest);
   const l=choices[Math.floor(random()*choices.length)];history.push(l.id);if(history.length>8)history.shift();return l;
  }
- const api={defaults,stops,roll,configure,apartmentOptions,apartmentLine};
+ function nextGreeting(previous,random=Math.random){
+  const choices=['Wave','Beckon','Blow Kiss','pose'].filter(name=>name!==previous);
+  return choices[Math.floor(random()*choices.length)];
+ }
+ const api={nextGreeting,defaults,stops,roll,configure,apartmentOptions,apartmentLine};
  if(typeof module==='object'&&module.exports){module.exports=api;return;}
  root.VoidCherryByte=api;
  const id='cherry-byte',asset='crowd:npc-cherry-byte',model={src:'assets/models/crowd/npc-cherry-byte.vrpak'};
@@ -54,14 +58,23 @@
   function clip(name){return apiState.node.metadata.animationGroups.find(g=>g.name===name||g.name.endsWith('-'+name));}
   function motion(on){if(walking===on)return;walking=on;gesturing=0;animation=on?(clip(walkId)||clip('Walking')):clip('Idle');if(!animation)return;if(fade)fade.to(animation,{fade:on?.4:.55});else{for(const g of apiState.node.metadata.animationGroups)if(g!==animation)g.stop();animation.start(true);}}
   // A gesture fades in, plays once through and fades back to her idle just before it ends (it never holds or snaps on its last frame).
-  function gesture(){const names=['Wave','Beckon','Blow Kiss'],g=clip(names[Math.floor(Math.random()*names.length)]);if(!g||!fade)return;
+  let greeting=null,lastGreeting=null;
+  function gesture(silent=false){
+   const name=silent?nextGreeting(lastGreeting):nextGreeting('pose');
+   if(silent)lastGreeting=name;
+   if(name==='pose')return;
+   const g=clip(name);if(!g||!fade)return;
    animation=g;walking=false;fade.to(g,{fade:.35});g.goToFrame(g.from);gesturing=now+Math.max(.8,length(g)-.5);}
   function step(dt,speed,elapsed=frameSeconds){while(route.length&&distance(pos,route[0])<.09)route.shift();if(!route.length){motion(false);return false;}
    const to=route[0],d=distance(pos,to),m=Math.min(d,speed*dt);turn(to,dt);pos.x+=(to.x-pos.x)*m/d;pos.z+=(to.z-pos.z)*m/d;
    apiState.node.position.set(pos.x,c.Y+court.heightAt(pos.x,pos.z),pos.z);motion(true);if(animation&&elapsed>0)animation.speedRatio=m/(elapsed*1.55);return true;}
   function tell(line){if(!line)return;announce('Cherry Byte · '+line.text);root.VoidAudio?.speakNearby(id,line.text,apiState.node,walker);}
   function near(){return mode==='walking'&&!speech&&!root.VoidEncounterGame?.active&&!root.VoidPersonalDevice?.isOpen&&!root.VoidAudio?.voiceStatus?.active;}
-  function talk(){if(!near())return;if(!state.story.flags.cherryMetPlayer){state.story.flags.cherryMetPlayer=true;save();}interestUntil=0;nextInterest=(previous||0)+cfg('cooldown');motion(false);const menu=stage=>{const line=choose(stage);if(!line)return;
+  function releaseGreeting(){
+   if(!greeting)return;
+   greeting=null;lookAt=null;walking=null;motion(false);
+  }
+  function talk(){if(!near())return;releaseGreeting();if(!state.story.flags.cherryMetPlayer){state.story.flags.cherryMetPlayer=true;save();}interestUntil=0;nextInterest=(previous||0)+cfg('cooldown');motion(false);const menu=stage=>{const line=choose(stage);if(!line)return;
    talkChoice([{who:id,text:line.text,actor:apiState.node}],[{label:'Why were you looking at me?',run:()=>menu('social-looking')},{label:'Tell me about Low Quay',run:()=>menu('social-chat')},{label:'Goodbye',leave:true,run:resumeWalking}],'Cherry Byte',{menu:true,cancel:resumeWalking});};menu('social-greeting');}
   apiState.tick=function(time,me){
    if(!me||typeof walkingLocation==='undefined'||!walkingLocation)return;
@@ -69,7 +82,7 @@
    if(!apiState.node){if(distance(pos,me)>70||time<ready)return;ready=time+2;const n=root.VoidAssets.instance(asset,c.parent);
     if(!n)return;   // An unavailable model is retried on the next loading screen.
     apiState.node=n;fade=root.VoidIdleLife?.fader(n.getScene(),n,{paused:()=>handedOff});motion(false);
-    life=root.VoidIdleLife?.life({variants:()=>root.VoidIdleLife.VARIANTS.filter(v=>clip(v)),resting:()=>walking===false&&!gesturing&&!subject&&!interestUntil&&mode==='walking'&&!speech,
+    life=root.VoidIdleLife?.life({variants:()=>root.VoidIdleLife.VARIANTS.filter(v=>clip(v)),resting:()=>walking===false&&!greeting&&!gesturing&&!subject&&!interestUntil&&mode==='walking'&&!speech,
      seconds:v=>length(clip(v)),show:v=>{const g=v?clip(v):clip('Idle');if(!g||!fade)return false;animation=g;fade.to(g,{fade:v?1.1:1.3});}});
     bindWalk(n).then(()=>{if(!n.isDisposed()&&walking===true){walking=null;motion(true);}}).catch(e=>console.warn('[Cherry Byte] Female Walk unavailable',e.message));
     n.position.set(pos.x,c.Y,pos.z);n.metadata.character=id;n.metadata.displayName='Cherry Byte';root.VoidLipSync?.bind(n,id);
@@ -79,7 +92,12 @@
    interaction.position[0]=pos.x;interaction.position[2]=pos.z;now=time;
    if(gesturing&&time>=gesturing){gesturing=0;walking=null;motion(false);}
    life?.tick(dt);
-   if(subject)return;if(mode!=='walking'||speech){motion(false);return;}
+   if(subject)return;
+   if(mode!=='walking'||speech||root.VoidEncounterGame?.active||root.VoidCinematicPresentation?.active){
+    releaseGreeting();interestUntil=0;lookAt=null;
+    if(gesturing)walking=null;
+    motion(false);return;
+   }
    const d=distance(pos,me);
    if(time>=nextInterest&&Date.now()/1000>=(state.story.flags.cherryInterestAfter||0)&&near()&&d>=cfg('observeMin')&&d<=cfg('observeMax')){
     nextInterest=time+cfg('cooldown');if(Math.random()*100<cfg('interest')){state.story.flags.cherryInterestAfter=Math.ceil(Date.now()/1000+cfg('cooldown'));save();interestUntil=time+cfg('followSeconds');route=[];}}
@@ -88,6 +106,21 @@
     if(d<=cfg('followDistance'))route=[];if(!step(dt,1.35))turn(me,dt);
     if(time>=nextGesture&&d<8){nextGesture=time+cfg('gestureCooldown');if(Math.random()*100<cfg('gesture')){gesture();tell(choose('social-flirt'));}}return;}
    if(interestUntil){interestUntil=0;route=[];lookAt=null;}
+   // Brief silent greeting, without rolling the invitation or changing her destination.
+   if(greeting&&(time>=greeting.until||d>8||!near()))releaseGreeting();
+   if(!greeting&&time>=nextGesture&&d>1.25&&d<6&&near()&&!root.VoidLiveContent?.nearBlocked?.()){
+    nextGesture=time+Math.max(5,cfg('gestureCooldown'))*(1+.45*Math.random());
+    if(Math.random()*100<cfg('gesture')){
+     motion(false);gesture(true);
+     greeting={until:Math.max(gesturing+.4,time+2.2+Math.random())};
+    }
+   }
+   if(greeting){
+    lookAt=me;
+    const side=lastGreeting==='pose'?.48*Math.sin(Math.min(1,greeting.until-time)*Math.PI/2):0;
+    const dx=me.x-pos.x,dz=me.z-pos.z;
+    turn({x:me.x+side*dz,z:me.z-side*dx},dt);return;
+   }
    if(time<pause){turn(lookAt,dt);return;}if(route.length&&step(dt,1.35))return;
    const goal=stopsList[index];if(distance(pos,goal)<.85){lookAt=goal.face;pause=time+(goal.dish?7:3.5);
     if(goal.dish){apiState.orders.push(goal.id);if(d<7&&near())tell({text:'One '+goal.dish+', please.'});}else apiState.windows.add(goal.id);
@@ -127,6 +160,9 @@
     if(group==='tacos'&&apartmentOptions(settings).enabled)run.cherryInvite={settings,returning,history:[]};
     await speak('social-group-walk',apiState.node);
    },waitHere(){if(subject===session){route=[];motion(false);}},stop(){if(subject===session){subject=null;handedOff=false;route=[];lookAt=null;walking=null;motion(false);}run.signal.removeEventListener('abort',session.stop);}};
+   releaseGreeting();interestUntil=0;lookAt=null;
+   if(gesturing){walking=null;motion(false);}
+   nextGesture=now+cfg('gestureCooldown');
    subject=session;run.signal.addEventListener('abort',session.stop,{once:true});return session;};
   apiState.ready=()=>!!groups&&!!apiState.node;
   apiState.talk=talk;apiState.dispose=()=>{subject?.stop();apiState.node?.dispose();if(api.live===apiState)api.live=null;};return api.live=apiState;

@@ -727,12 +727,20 @@
    g.font='italic 900 150px Arial,Helvetica,sans-serif';g.textAlign='center';g.textBaseline='middle';g.shadowColor='#ff2d96';g.shadowBlur=26;g.fillStyle='#ff5fb0';if(V.sign){g.save();if(V.mirror){g.translate(w,0);g.scale(-1,1);}g.fillText(V.sign,w/2,h/2+6,w-80);g.restore();}});   // each venue's own name (the west venue's sign is recoloured blue with its textures)
   flat(out,3.65,.72,x0-1.96,Y+3.69,DOOR.z,P/2);
   // ---- the diners (they arrive when their models do; seated from the first frame) ----
-  const seated=[];let tries=0;
+  const seated=[];let tries=0,chatAt=0;
+  function boothChat(time,me){
+   if(!me||time<chatAt||!seated[0]||!seated[1])return;
+   chatAt=time+.5;
+   const [x,z]=V.DINERS[0],r=V.CLUB;
+   if(me.x<r.x0||me.x>r.x1||me.z<r.z0||me.z>r.z1||Math.hypot(x-me.x,z-me.z)>5)return;
+   const pair=seated.slice(0,2).map((p,i)=>({node:p.node,ctrl:p.ctrl,name:i?'Guest':'Regular'}));
+   if(root.VoidLowQuayCourt?.gossip(V.key,V.key,pair)==='finished')chatAt=time+105;
+  }
   function seatAll(){if(!V.diners||!root.VoidAssets?.instance)return;DINERS.forEach(([x,z,yaw,look,clip],i)=>{if(seated[i])return;let n=null;try{n=root.VoidAssets.instance('crowd:'+look,parent);}catch{n=null;}if(!n)return;
    n.position.set(x,Y,z);n.rotation.y=yaw;try{root.VoidCrowd?.dress?.(n,look,'lq-club-'+i);}catch{}let ctrl=null;try{ctrl=root.VoidCrowd?.animate?.(n,look,clip);}catch{}seated[i]={node:n,ctrl};});}
   S.done('club-static').forEach(m=>{m.isVisible=true;});   // the club's own static parts, merged per material and drawn (kits are hidden instancing sources)
   const st={venue:V.key,seated,robots,gantry:()=>gantry,parent,Y,rehearsal:localStaff?.state};(api.states||(api.states={}))[V.key]=st;if(V.key==='east')api.state=st;   // for the browser checks (tests/*-browser, screenshots; parent and Y let a check stand a test figure on the route)
-  return {tick(time,walker){fitStage(walker);tickPerformer?.(time,walker);if(seated.filter(Boolean).length<DINERS.length&&(tries++%30)===0)seatAll();robotTick(time);localStaff?.tick(time);}};
+  return {tick(time,walker){fitStage(walker);tickPerformer?.(time,walker);if(seated.filter(Boolean).length<DINERS.length&&(tries++%30)===0)seatAll();boothChat(time,walker);robotTick(time);localStaff?.tick(time);}};
  };
  // Low Quay registers Nia’s interaction after the walking interaction registry is ready.
  root.VoidLowQuayClub=api;
