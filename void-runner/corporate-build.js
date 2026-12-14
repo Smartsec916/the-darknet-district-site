@@ -208,7 +208,9 @@
     g.fillStyle=r;g.fillRect(-1,-1,2,2);g.restore();
    }
    for(const [x,z,warm] of bays)beam(x,z,9.1,9.1,warm,.66);
-   for(const x of lampXs)for(const s of [-1,1])beam(x,18.5*s,15,21,false,.78);
+   // The lamp heads sit on the kerbs. Let their spill overlap at the centre line.
+   for(const x of lampXs)for(const s of [-1,1])beam(x,18.5*s,15,low?32:21,false,.78);
+   if(low)beam(C.CAB_PAD.x,C.CAB_PAD.z+5,12,22,false,.56);
    for(const [x,z] of [[30,23],[-77,24],[-33,-91],[0,44]])beam(x,z,10,9,true,.84);
   });
   // Low skips the sharpening pass that attenuates the other presets.

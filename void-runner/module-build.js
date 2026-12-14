@@ -465,6 +465,8 @@
     for(const [x,z] of [[-4.95,1.95],[-4.95,3.85],[-4.95,-1.95],[-4.95,-3.85],[-1.05,1.95],[-1.05,3.85],[.85,1.95],[.85,3.85],[-1.05,-1.95],[-1.05,-3.85],[-3,0],[-3,3],[-3,-3],[1,0],[4.35,3],[4.4,-3.1],[4.6,0]]){
      box2(S.alu,x-.33,x+.33,t.ceil-.03,t.ceil,z-.63,z+.63);box2(x===-1.05&&z===-3.85?P('lamp-dead',{c:'#3a3c3e',rough:.4}):lamp,x-.3,x+.3,t.ceil-.035,t.ceil-.03,z-.6,z+.6);}},
    'server-room'(mod,t){const pl=t.plan,R=pl.rack,rk=rackTex(),front=P('rack-front',{c:'#ffffff',dyn:rk.alb,tile:1,rough:.55,metal:.18,emTex:rk.led}),back=P('rack-back',{c:'#ffffff',dyn:rk.back,tile:1,rough:.6}),lamp=lampOf(mod.id),body=P('rack-body',{c:'#1a1c20',tex:'district-interior/kit_gunmetal_color.jpg',tile:1,rough:.45,metal:.7});
+    // Low renders the metal fronts without the cinematic post-process. Keep the LEDs separate.
+    if(low)front.directIntensity=.75;
     modState[mod.id].blink=rk.led;
     const shells=[],loading=!!root.VoidAssets?.loadContainer;
     const block=(m,...p)=>shells.push(box2(m,...p,loading));
@@ -1128,7 +1130,7 @@ const sh=P('shade-green',{c:'#1e3a2a',rough:.45,metal:.3});cyl(S.black,.01,Ch-2.
      box2(S.dark,x-.6,x+.6,2.91,2.99,-2.83,-2.67);box2(lampOf(mod.id),x-.54,x+.54,2.9,2.91,-2.79,-2.71);
     }
     if(low){
-     pointLight(mod.id,[-.48,2.35,.92],'#d6e7ff',4.38,7.4);
+     pointLight(mod.id,[-.95,2.31,.92],'#d6e7ff',4.35,7.4);
      pointLight(mod.id,[1.12,2.10,-1.48],'#ffdcab',4.95,7.3);
      pointLight(mod.id,[-2.4,2.5,-2.8],'#c1deea',2.75,7.6);
     }
@@ -1203,7 +1205,7 @@ const sh=P('shade-green',{c:'#1e3a2a',rough:.45,metal:.3});cyl(S.black,.01,Ch-2.
   // the network's light pool (NET): a few real lights, moved to the fixtures nearest the player a few times a second (the rest of the tunnel is lit by its emissive lamps)
   const pool=[];if(movingPool&&anchors.length){const n=low?1:hi?4:3;for(let i=0;i<n;i++){const l=new B.PointLight('net-light-'+i,new B.Vector3(0,-50,0),scene);l.intensity=0;l.range=8;l.metadata={on:0,mod:null,pool:true};own.push(l);pool.push(l);realLights.push(l);}}
   let poolT=1;function placePool(p){if(!pool.length||!p)return;const px=p.x,pz=p.z,best=anchors.map(a=>({a,d:(a.p.x-px)**2+(a.p.z-pz)**2})).filter(o=>lightsOn[o.a.mod]!==false).sort((u,v)=>u.d-v.d).slice(0,pool.length);
-   pool.forEach((l,i)=>{const o=best[i];if(!o){l.intensity=0;return;}l.position.copyFrom(o.a.p);l.diffuse=o.a.c;l.specular=o.a.c.scale(.35);l.intensity=o.a.i*1.4;l.range=o.a.r*1.25;l.metadata.mod=o.a.mod;});}
+   pool.forEach((l,i)=>{const o=best[i];if(!o){l.intensity=0;l.metadata.mod=null;return;}l.position.copyFrom(o.a.p);l.diffuse=o.a.c;l.specular=o.a.c.scale(.35);l.intensity=o.a.i*1.4;l.range=o.a.r*1.25;l.metadata.mod=o.a.mod;});}
   // ---- tick: doors (and their collision), LED blink ----
   let clock=0,blinkT=0;
   // the people who may walk through a door here: the street pair and the cat, givers made in the editor and the built-in ones (the tea room host), people walking with the
