@@ -483,6 +483,15 @@ ${lampFunctions}`,
   const cityBlocks=blocks();
   const signs=[];
   // The layout split by where each piece belongs (street, District or terrace), using zone(). The data-level seam for loading the interior on its own.
+  function briefingApproach(x,z,inside){
+    // Beyond the shop partition, or already inside the private room.
+    if(x>=3&&z>56&&z<69)return true;
+    return x>=-3&&z>(inside?58.65:59.15)&&z<70.5;
+  }
+  function briefingInvited(s){
+    const meeting=s?.universe?.missions?.['m011-leverage'];
+    return !!meeting?.acquired&&!meeting.completed;
+  }
   function layoutByArea(){const l=layout(),out={street:{solids:[],interactions:[]},district:{solids:[],interactions:[]},terrace:{solids:[],interactions:[]}};
     for(const k of ['solids','interactions'])for(const item of l[k])out[zone({x:item.position[0],z:item.position[2]}).area][k].push(item);return out;}
   function withKiosks(location){
@@ -1843,8 +1852,10 @@ ${lampFunctions}`,
     // facing the customer; if the assembler or a part is missing, the old figure is built instead. Only their looks change: names, positions, dialogue and interactions are untouched.
     // Counter tubes stay in the room when staff go on visits. Limit their
     // contribution to the actual actor, including the temporary assembled look.
+    let admitted=false,inMeeting=false;
+    const briefSeats={admin:[6.04,61.34],iris:[6.04,63.66]};
     function staffLight(id,holder){
-     if(low||!shopKit)return;
+     if(!shopKit||low&&!inMeeting)return;
      const receivers=holder.getChildMeshes().filter(m=>m.getTotalVertices());
      if(!receivers.length)return;
      const x=id==='admin'?9:13;
@@ -1853,10 +1864,13 @@ ${lampFunctions}`,
       let lamp=lights.find(l=>l.name===name);
       if(!lamp){
        lamp=new B.PointLight(name,v(x,3.44,z),scene);
-       lamp.parent=target;lamp.diffuse=B.Color3.FromHexString(color);
-       lamp.range=5.8;lamp.intensity=power;lamp.renderPriority=2;
+       lamp.parent=districtRoot;lamp.diffuse=B.Color3.FromHexString(color);
+       lamp.range=5.8;lamp.renderPriority=2;
        lights.push(lamp);
       }
+      const front=z===45.4;
+      lamp.position.set(inMeeting?(front?4.48:7.28):x,inMeeting?(front?2.52:3.1):3.44,inMeeting?briefSeats[id][1]:z);
+      lamp.intensity=inMeeting?power*(low ? .3 : 1.18):power;
       lamp.includedOnlyMeshes=receivers;
      }
      // Late lights append to Babylon's per-mesh list. Restore priority order
@@ -2154,9 +2168,94 @@ ${lampFunctions}`,
     for(const key of ['briefing-table','briefing-light','briefing-wall'])privateParts.push(...(aisleParts.get(key)||[]));
     const [mx,mz]=toWorld(9,62.5);
     let roomVisible=true;
-    function updateBriefing(){
+    // An invitation can arrive after the room is built. Never close on a player inside.
+    // Load a single vertex-coloured liner when the meeting is first called.
+    let liningStarted=false;
+    function prepareBriefing(){
+     if(liningStarted||!root.VoidAssets?.loadContainer)return;
+     liningStarted=true;
+     root.VoidAssets.loadContainer({src:'assets/models/district/brief-liner.glb'},scene,null,'ncz:brief-liner').then(cont=>{
+      if(disposed||districtRoot.isDisposed()){cont.dispose();return;}
+      const receiver=mat('brief-acoustic','#f7f7f4',{rough:.72,metal:.1});
+      const surfaces=cont.meshes.filter(m=>m.getTotalVertices()>0);
+      if(!surfaces.length){cont.dispose();return;}
+      for(const m of surfaces){
+       m.material=receiver;m.isPickable=false;m.useVertexColors=true;m.hasVertexAlpha=false;
+      }
+      cont.addAllToScene();
+      for(const m of cont.meshes)if(!m.parent)m.parent=districtRoot;
+      owned.push(cont);
+      for(const [x,z,color,strength] of [[6.7,62.5,'#ffdfbb',47],[12.85,62.5,'#97baff',42],[9.2,57.55,'#c5d8eb',36],[9.2,67.45,'#c5d8eb',36]]){
+       const l=new B.PointLight('brief-liner',v(x,3.1,z),scene);
+       l.parent=districtRoot;l.renderPriority=2;l.intensity=strength*(low ? .69 : 1);l.range=6.4;
+       l.diffuse=B.Color3.FromHexString(color);l.includedOnlyMeshes=surfaces;lights.push(l);
+      }
+      for(const m of surfaces)m._resyncLightSources?.();
+     }).catch(e=>console.warn('[briefing] original panels retained',e));
+    }
+    let doorTravel=0,doorStop=null;
+    function meetingAccess(wl,open,dt){
+     if(!meetingDoor)return;
+     // Slide into the overhead pocket. Move the collision only once the
+     // opening is tall enough, and retain the original stop for re-entry.
+     const step=Math.max(0,dt)*2.6;
+     const next=open?Math.min(1,doorTravel+step):Math.max(0,doorTravel-step);
+     if(next===doorTravel)return;
+     doorTravel=next;
+     const rise=3.25*next*next*(3-2*next);
+     meetingDoor.position.y=1.55+rise;
+     meetingDoor.setEnabled(next<1);
+     if(rise>=2.35&&!doorStop){
+      const index=wl.solids.findIndex(s=>s.id==='meeting-door');
+      if(index>=0)doorStop=wl.solids.splice(index,1)[0];
+     }else if(rise<2.35&&doorStop){
+      wl.solids.push(doorStop);doorStop=null;
+     }
+    }
+    function briefingCast(eye,dt){
+     const wl=typeof walkingLocation==='undefined'?null:walkingLocation;
+     if(wl?.area!=='interior'||!eye)return;
+     const invited=briefingInvited(state);
+     if(!invited&&!admitted)return;
+     const p=typeof walker!=='undefined'&&walker||eye;
+     const [x,z]=toWorld(p.x,p.z);
+     if(!admitted){
+      admitted=true;prepareBriefing();briefingLights();
+      const hint=wl.interactions.find(i=>i.id==='district-meeting');
+      if(hint)hint.hidden=true;
+     }
+     // The shop's south wall now occludes the counter before the private
+     // door lifts. Keep both hosts in place until the leaf has closed.
+     const near=briefingApproach(x,z,inMeeting);
+     const busy=etiquette.phase&&etiquette.phase!=='watch'&&etiquette.phase!=='remark';
+     const present=near&&(invited||inMeeting)&&!busy;
+     meetingAccess(wl,present,dt);
+     if(busy||(!present&&doorTravel>0)||(!inMeeting&&!present))return;
+     const moved=inMeeting!==present;
+     inMeeting=present;
+     for(const id of ['admin','iris']){
+      const [px,pz]=briefSeats[id];
+      const a=staffActors[id];if(!a)continue;
+      const h=a.holder;
+      if(moved){
+       if(present&&id==='iris'&&irisVisit?.away)a.play('idle');
+       const at=present?[px,pz]:a.home;h.position.set(at[0],0,at[1]);h.rotation.y=present?-Math.PI/2:Math.PI;
+       const prompt=wl.interactions.find(i=>i.id===(id==='iris'?'district-iris':'admin'));
+       if(prompt){const pos=toWorld(...(present?at:[a.home[0],46.2]));prompt.position[0]=pos[0];prompt.position[2]=pos[1];}
+       if(low&&!present){
+        for(const l of lights)if(l.name.startsWith('ncz-shop-staff-'+id+'-'))l.intensity=0;
+       }else staffLight(id,h);
+      }
+      if(present){
+       const aim=Math.atan2(x-px,z-pz);
+       if(Math.hypot(x-px,z-pz)>.65)h.rotation.y+=Math.atan2(Math.sin(aim-h.rotation.y),Math.cos(aim-h.rotation.y))*(1-Math.exp(-6*dt));
+      }
+     }
+    }
+    function updateBriefing(dt){
      const eye=scene.activeCamera?.globalPosition;
-     const show=!meetingDoor||!meetingDoor.isEnabled()||!eye||state.story?.flags?.meetingOpen||
+     briefingCast(eye,dt);
+     const show=inMeeting||!meetingDoor||!meetingDoor.isEnabled()||!eye||state.story?.flags?.meetingOpen||
       (Math.abs(eye.x-mx)<6.15&&Math.abs(eye.z-mz)<6.65);
      if(show===roomVisible)return;
      roomVisible=show;
@@ -2406,7 +2505,11 @@ ${lampFunctions}`,
      lamp.range=5.4;lamp.intensity=36;lamp.renderPriority=1;lamp.parent=target;lights.push(lamp);
      for(const part of group)part._resyncLightSources?.();
     }
-    if(!low)for(const [name,x,y,z,tint,power,range,pieces] of [
+    let litBriefing=false;
+    function briefingLights(){
+    if(litBriefing)return;
+    litBriefing=true;
+    for(const [name,x,y,z,tint,power,range,pieces] of [
      ['table',9,2.96,62.5,'#ffe6c1',35,5.1,['briefing-table','briefing-light']],
      ['screen',13.4,2.32,62.5,'#74bcff',36,6.5,['briefing-wall','briefing-table']],
      ['entry',1.25,3.05,62.5,'#afcde9',14,4.5,['briefing-jamb']]
@@ -2416,9 +2519,11 @@ ${lampFunctions}`,
      if(!receivers.length)continue;
      const lamp=new B.PointLight('ncz-brief-'+name,v(x,y,z),scene);
      lamp.includedOnlyMeshes=receivers;lamp.diffuse=B.Color3.FromHexString(tint);
-     lamp.range=range;lamp.intensity=power;lamp.renderPriority=1;lamp.parent=target;lights.push(lamp);
+     lamp.range=range;lamp.intensity=power*(low ? .5 : 1);lamp.renderPriority=1;lamp.parent=districtRoot;lights.push(lamp);
     }
-    if(!low)for(const mesh of privateParts)mesh._resyncLightSources?.();
+    for(const mesh of privateParts)mesh._resyncLightSources?.();
+    }
+    if(!low)briefingLights();
     // No fog of its own indoors: a denser, darker fog was tried (Nov 2026) and the owner found it everywhere and the VR area too dark, so the interior keeps the scene's light haze.
     // ---- Arcade, VR play area and bar after the owner's references (Nov 2026). The rooms, cabinets, booths, counters, people and every interaction stay; this adds each room's own light and dressing.
     // These three keep coloured light (his references do): the hallway standard gives the quality, the room's reference its colour. Drawn light only: no real lamps are added.
@@ -2445,12 +2550,16 @@ ${lampFunctions}`,
      return {get phase(){return phase;},get who(){return who;},tick(dt){
       const p=playerLocal(),on=active();if(!on&&phase==='watch'){armed=true;seen=0;}
       if(phase==='watch'){if(!armed||!on||!p||typeof mode==='undefined'||mode!=='walking')return;seen+=dt;if(seen<E.noticeAfter)return;
-       who=E.who(!!staffActors.admin?.ready,!!staffActors.iris?.ready&&!irisVisit?.away,rand());if(!who)return;actor=staffActors[who];route=E.path(actor.home,p);at=0;armed=false;phase='go';actor.play('walk');return;}
+       who=E.who(!!staffActors.admin?.ready,!!staffActors.iris?.ready&&!irisVisit?.away,rand());if(!who)return;actor=staffActors[who];armed=false;
+       if(inMeeting){phase='remark';talk=0;spoken=false;actor.play('talk');return;}
+       route=E.path(actor.home,p);at=0;phase='go';actor.play('walk');return;}
       if(!actor)return;const h=actor.holder;
       if(phase==='go'){const last=at>=route.length-1;if(last&&p){const dx=p[0]-h.position.x,dz=p[1]-h.position.z,d=Math.hypot(dx,dz);if(d<=E.stopAt){face(h,dx,dz);phase='talk';talk=0;spoken=false;actor.play('talk');return;}route[route.length-1]=[p[0]-dx/d*(E.stopAt-.2),p[1]-dz/d*(E.stopAt-.2)];}   /* the last leg follows the player if they move */
        if(step(h,route[at],dt)&&at<route.length-1)at++;return;}
-      if(phase==='talk'){talk+=dt;if(p)face(h,p[0]-h.position.x,p[1]-h.position.z);if(!spoken){spoken=true;try{announce(E.lines[who]);}catch{}try{const sp=E.spoken?.[who];if(sp)root.VoidAudio?.speak?.(sp[0],sp[1],false,false,true,undefined,h);}catch{}}
-       if(talk>=E.talkFor||(!on&&talk>1.5)){const end=actor.home[0]<10?4.9:15.1;route=[[2.2,45.4],[end,45.4],[end,actor.home[1]],actor.home.slice()];at=0;phase='back';actor.play('walk');}return;}
+      if(phase==='talk'||phase==='remark'){talk+=dt;if(p)face(h,p[0]-h.position.x,p[1]-h.position.z);if(!spoken){spoken=true;try{announce(E.lines[who]);}catch{}try{const sp=E.spoken?.[who];if(sp)root.VoidAudio?.speak?.(sp[0],sp[1],false,false,true,undefined,h);}catch{}}
+       if(talk>=E.talkFor||(!on&&talk>1.5)||(phase==='remark'&&!inMeeting)){
+        if(phase==='remark'){if(!inMeeting)h.rotation.y=Math.PI;actor.play('idle');phase='watch';seen=0;actor=null;return;}
+        const end=actor.home[0]<10?4.9:15.1;route=[[2.2,45.4],[end,45.4],[end,actor.home[1]],actor.home.slice()];at=0;phase='back';actor.play('walk');}return;}
       if(phase==='back'){if(step(h,route[at],dt)){at++;if(at>=route.length){h.rotation.y=Math.PI;actor.play('idle');phase='watch';seen=0;actor=null;}}}
      }};})();
     finishLounge=()=>{
@@ -2498,7 +2607,7 @@ ${lampFunctions}`,
       }
      }
     };
-    return {lights,terminal,vrTick:dt=>{updateBriefing();vrTick(dt);rooms.tick(dt);irisVisit?.tick(dt,etiquette.phase!=='watch'&&etiquette.who==='iris');},podScreen,arcade,etiquette};})();
+    return {lights,terminal,vrTick:dt=>{updateBriefing(dt);vrTick(dt);rooms.tick(dt);irisVisit?.tick(dt,inMeeting||etiquette.phase!=='watch'&&etiquette.who==='iris');},podScreen,arcade,etiquette};})();
     if(!wantInterior){seed=SEAMS[1];target=districtRoot;}else if(area==='all'&&seed!==SEAMS[1])console.warn('[NeoChinatown] random state after the interior changed; update SEAMS');
 
     // ---- Street detail: taxi zones, streaming districts, club, weather ----
@@ -2765,5 +2874,5 @@ ${lampFunctions}`,
       return key.startsWith('ncz:')&&(containerYard||!key.startsWith('ncz:outskirts-'));
     }));
   }
-  const api={padShipRequest,configuredKiosks,withKiosks,layout,layoutByArea,build,models,modelsFor,toWorld,zone,streets,footprints,milked:MK,door:DOOR,districts,taxiZones,cityBox,arcade:ARCADE,quarters:QT};if(typeof module!=='undefined')module.exports={...api,alleyPaint,paintedLanes,sideArt,streetIrradiance,westServiceWall};else root.VoidNeoChinatown=api;
+  const api={padShipRequest,configuredKiosks,withKiosks,layout,layoutByArea,build,models,modelsFor,toWorld,zone,streets,footprints,milked:MK,door:DOOR,districts,taxiZones,cityBox,arcade:ARCADE,quarters:QT};if(typeof module!=='undefined')module.exports={...api,briefingInvited,briefingApproach,alleyPaint,paintedLanes,sideArt,streetIrradiance,westServiceWall};else root.VoidNeoChinatown=api;
 })(globalThis);
