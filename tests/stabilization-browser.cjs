@@ -498,7 +498,10 @@ const channel=process.env.BROWSER_CHANNEL||'msedge',result={resources:[],vr:[],t
    let humanResources,humanGate,humanPool,humanHandle,humanMount,humanReleases=0;
    let humanCleanupContext=null,externalAllowed=false;
    const externalContexts=[];
-   let resourceSnapshot=[];
+   let resourceSnapshot=[],textureAudit=null;
+   // Capture pre-existing engine texture identities before the isolated mount.
+   // These can legitimately be shared, so do not demand their eviction.
+   const cacheBefore=authored?new Set(engine.getLoadedTexturesCache()):null;
    const registriesClear=(snap,scenes)=>snap.length>0&&scenes.every(s=>snap.every(({key,items})=>Array.isArray(s[key])&&items.every(item=>!s[key].includes(item))));
    const rendererAudit=authored?createRendererSceneDisposalEvidence({engine,sourceScene:source}):null;
    const humanFactory=createIsolatedSceneFactory({B,engine,Q,quality:'low',assets:{createSceneModelProvider:scene=>(humanPool=make(scene,authoredLoads))},privateGuardModels:true,privateHumanGuardModels:true,requireGateCleanup:true,confirmGateDisposed:context=>{
@@ -507,7 +510,10 @@ const channel=process.env.BROWSER_CHANNEL||'msedge',result={resources:[],vr:[],t
     diagnostics.externalCalls.push({allowed:externalAllowed,sceneDisposed:humanResources.scene.isDisposed===true,scopeExact:context.scope===humanCleanupContext?.scope,resourcesExact:context.resources===humanResources,gateExact:context.gate===humanGate});
     caseChecks.humanRendererSceneProof=rendererAudit.confirm(context)===true;
     caseChecks.humanIndependentRegistryDrain=registriesClear(resourceSnapshot,[humanResources.scene,...engine.scenes]);
-    return externalAllowed&&caseChecks.humanRendererSceneProof&&caseChecks.humanIndependentRegistryDrain&&context.scope===humanCleanupContext?.scope&&context.resources===humanResources&&context.gate===humanGate&&humanResources.scene.isDisposed===true;
+    caseChecks.humanDetachedTextureDisposal=textureAudit?.wrappers.every(row=>row.disposed===true)===true;
+    caseChecks.humanPrivateTextureCacheDrain=textureAudit?.exclusive.length>0&&textureAudit.exclusive.every(t=>!engine.getLoadedTexturesCache().includes(t));
+    caseChecks.humanSharedTextureCachePreserved=textureAudit?.sourceCached.every(t=>engine.getLoadedTexturesCache().includes(t))===true;
+    return externalAllowed&&caseChecks.humanRendererSceneProof&&caseChecks.humanIndependentRegistryDrain&&caseChecks.humanDetachedTextureDisposal&&caseChecks.humanPrivateTextureCacheDrain&&caseChecks.humanSharedTextureCachePreserved&&context.scope===humanCleanupContext?.scope&&context.resources===humanResources&&context.gate===humanGate&&humanResources.scene.isDisposed===true;
    }});
    let humanOwners=[],humanMaterials=[],humanSkins=[],humanMaps=[],robotEvidence=[];
    const diagnostics={externalCalls:[]};
@@ -586,6 +592,28 @@ const channel=process.env.BROWSER_CHANNEL||'msedge',result={resources:[],vr:[],t
      const keys=['meshes','transformNodes','materials','textures','skeletons','animationGroups'];
      resourceSnapshot=keys.map(key=>({key,items:Array.from(humanResources.scene[key])}));
      caseChecks.humanIndependentRegistryOwnership=resourceSnapshot.every(({key,items})=>key==='animationGroups'||items.length>0)&&registriesClear(resourceSnapshot,engine.scenes.filter(s=>s!==humanResources.scene));
+     // AssetContainer resources can be detached from scene registries. Observe
+     // their original texture wrapper identities and the engine's cached internal
+     // textures independently, before any gate or pool teardown. The cache
+     // assertion is engine bookkeeping evidence, not a GPU-memory measurement.
+     const containers=[...humanIds,spec.id,spec.held.id].map(id=>humanPool.container(id));
+     if(containers.some(c=>!c||!Array.isArray(c.textures)))throw Error('Missing private container texture registry');
+     const originals=[...new Set(containers.flatMap(c=>c.textures))];
+     const cached=new Set(engine.getLoadedTexturesCache());
+     const internal=t=>t.getInternalTexture?.();
+     const foreign=new Set(engine.scenes.filter(s=>s!==humanResources.scene).flatMap(s=>s.textures.map(internal)).filter(Boolean));
+     const exclusive=[...new Set(originals.map(internal).filter(t=>t&&cached.has(t)&&!cacheBefore.has(t)&&!foreign.has(t)))];
+     const sourceCached=[...new Set(source.textures.map(internal).filter(t=>t&&cacheBefore.has(t)&&cached.has(t)))];
+     const wrappers=originals.map(texture=>{
+      const row={texture,disposed:false};
+      const observable=texture.onDisposeObservable;
+      const observer=observable?.addOnce(()=>{row.disposed=true;});
+      if(!observer||!observable.observers.includes(observer))throw Error('Cannot observe private texture disposal');
+      return row;
+     });
+     textureAudit={wrappers,exclusive,sourceCached};
+     caseChecks.humanPrivateTextureAuditArmed=wrappers.length>0&&exclusive.length>0&&wrappers.every(row=>row.texture.getScene()===humanResources.scene&&!row.disposed);
+     diagnostics.textureAudit={containerWrappers:wrappers.length,detachedWrappers:originals.filter(t=>!humanResources.scene.textures.includes(t)).length,exclusiveCacheEntries:exclusive.length,sourceCached:sourceCached.length};
     }
     caseChecks.humanObserverPending=humanHandle.close()===false&&humanGate.cleanupSnapshot()===null&&humanCleanupContext===null&&humanResources.scene.isDisposed===false&&humanOwners.length>0&&humanOwners.every(({node})=>!node.isDisposed())&&humanHandle.tick(.1,1)===false&&humanGate.doors.secure(false)===false&&humanReleases===0&&externalContexts.length===0&&humanMount.open(humanScope)===null;
     await new Promise(resolve=>setTimeout(resolve,0));
