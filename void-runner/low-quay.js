@@ -557,17 +557,22 @@
   const entryLamp=new B.PointLight('lq-door-lamp',B.Vector3.Zero(),scene);
   entryLamp.parent=parent;entryLamp.range=4.75;entryLamp.renderPriority=2;
   entryLamp.diffuse=C('#ffe4c9');entryLamp.specular=C('#b2ac9c');entryLamp.intensity=0;
+  const pumps=[{x:16,z:392,n:[0,1]},{x:-30,z:392,n:[0,1]},
+   {x:16,z:358,n:[0,-1]},{x:-30,z:358,n:[0,-1]}];
+  const fronts=APARTMENT_DOORS.concat(pumps);
   function lightEntry(x,z){
    let nearest,dist=5.45;
-   if(zone==='city'&&z>326&&z<416&&x>-28&&x<14)for(const d of APARTMENT_DOORS){
+   if(zone==='city'&&z>326&&z<416&&x>-36&&x<22)for(const d of fronts){
     const dx=x-d.x,dz=z-d.z;
     if(dx*d.n[0]+dz*d.n[1]>.08)continue;
-    const r=Math.hypot(dx,dz);
+    // Flatten the pool along a long service hatch. Fade before the
+    // next apartment reader so the shared light never jumps at full power.
+    const r=pumps.includes(d)?Math.hypot(dx,dz*.52):Math.hypot(dx,dz);
     if(r<dist){nearest=d;dist=r;}
    }
    if(!nearest){entryLamp.intensity=0;return;}
    entryLamp.position.set(nearest.x-nearest.n[0]*.81,CITY_Y+2.68,nearest.z-nearest.n[1]*.81);
-   entryLamp.intensity=(low?2.3:6.8)*Math.min(1,(5.45-dist)*.6);
+   entryLamp.intensity=(low?2.3:6.8)*Math.min(1,(5.45-dist)*(pumps.includes(nearest)?1.17:.6));
   }
   // The desktop sharpen pass attenuates finished colour, including menu
   // ink. Ease in across the two approaches. Leave the pad, VR
@@ -589,7 +594,9 @@
    const clubMix=venue?Math.min(.9,(z-358)/6,(392-z)/6,Math.max(
     Math.min(x-venue.CLUB.x0+4,venue.CLUB.x1+4-x)/4,
     Math.min(9-Math.abs(x-venue.DOOR.x),8-Math.abs(z-venue.DOOR.z))/5)):0;
-   const mix=Math.max(0,courtMix,clubMix);
+   const endMix=Math.min(.86,(9-Math.abs(Math.abs(x-AXIS)-23))/5,
+    (7-Math.abs(Math.abs(z-375)-17))/4);
+   const mix=Math.max(0,courtMix,clubMix,endMix);
    if(courtPass&&(courtPass.sharpen!==sharp||!mix))restoreCourt();
    if(!sharp||!mix)return;
    if(!courtPass)courtPass={sharpen:sharp,amount:sharp.colorAmount,last:sharp.colorAmount};
@@ -597,7 +604,7 @@
    const base=courtPass.amount;
    scene.metadata.courtColorAmount=sharp.colorAmount=courtPass.last=base+Math.max(0,.72-base)*mix*mix*(3-2*mix);
   }
-  const city=root.VoidLowQuayCity?.build?root.VoidLowQuayCity.build({B,scene,parent,quality,K,place,frames,mat,glow,tex,sprite,owned,textures,hide,C,S,lampKit,pole,rail,deck,pier,pierGlow,edge,streak,banner,conc,concD,dark,steel,amber,warm,cool,blue,red,green,yel,hazard,glass,Z,TRACKS,CX,SEG,WY,BLOCKS,r,CITY_Y,waterMat,STAIRS,FACADE_ID}):null;
+  const city=root.VoidLowQuayCity?.build?root.VoidLowQuayCity.build({B,scene,parent,quality,pumps,K,place,frames,mat,glow,tex,sprite,owned,textures,hide,C,S,lampKit,pole,rail,deck,pier,pierGlow,edge,streak,banner,conc,concD,dark,steel,amber,warm,cool,blue,red,green,yel,hazard,glass,Z,TRACKS,CX,SEG,WY,BLOCKS,r,CITY_Y,waterMat,STAIRS,FACADE_ID}):null;
   // The optional loading bays share a mesh and vertex-colour occlusion.
   // Keep both doors, every cargo interaction and the stock collision plan
   // usable even when arriving from the station before the kit.
@@ -627,6 +634,37 @@
    assets.requestModel(id,{src:'assets/models/low-quay/dispatch.glb'},scene);
   }
   freightBays();
+  let pumpRequested=false;
+  function fitPumps(){
+   const assets=root.VoidAssets,id='quay:sluice';
+   if(pumpRequested||!assets?.requestModel||!assets.onLoaded||!assets.container)return;
+   pumpRequested=true;
+   function install(){
+    if(parent.isDisposed()||scene.isDisposed)return;
+    const c=assets.container(id),source=c?.meshes.find(m=>m.getTotalVertices());
+    if(!source)return;
+    if(!source.material?.metadata?.pump){
+     const m=new B.PBRMaterial('tide-pump',scene);
+     m.metadata={pump:true};m.roughness=.53;m.metallic=.41;
+     m.usePhysicalLightFalloff=false;m.maxSimultaneousLights=8;
+     c.materials.push(m);source.material=m;source.useVertexColors=true;source.hasVertexAlpha=false;
+    }
+    entryLamp.includedOnlyMeshes.push(source);
+    for(const d of pumps){
+     const node=assets.instance(id,parent);if(!node)continue;
+     node.position.set(d.x,CITY_Y,d.z);node.rotation.y=d.n[1]>0?0:Math.PI;
+     for(const part of node.getChildMeshes()){
+      part.isPickable=false;
+      entryLamp.includedOnlyMeshes.push(part);
+     }
+    }
+   }
+   if(assets.container(id)){install();return;}
+   const stop=assets.onLoaded((k,ok)=>{if(k===id){stop();if(ok)install();}});
+   parent.onDisposeObservable.addOnce(stop);
+   assets.requestModel(id,{src:'assets/models/low-quay/sluice.glb'},scene);
+  }
+
   let receiverAnchor=null,receiverLoading=false,receiverRetry=0;
   // The actor skins use physical falloff. The wall kit and overhead
   // strips use StandardMaterial, so keep the brighter keys off the room.
@@ -703,7 +741,7 @@
   const aptDoors=root.VoidApartments?.streetDoorsBuild?.({scene,parent,quality,quarter:ID,elevation:CITY_Y});
   // Keep the shader's light list stable when a player crosses the trigger.
   // A ninth light on the whole scene could displace a zone lamp elsewhere.
-  entryLamp.includedOnlyMeshes=parent.getChildMeshes().filter(m=>/^(aptst-|lq-entry)/.test(m.name)||m.material?.name==='lq-residential-masonry');
+  entryLamp.includedOnlyMeshes=parent.getChildMeshes().filter(m=>/^(aptst-|lq-entry|lq-tide)/.test(m.name)||m.material?.name==='lq-residential-masonry');
   for(const m of parent.getChildMeshes())if(m.lightSources?.includes(entryLamp)||entryLamp.includedOnlyMeshes.includes(m))m._resyncLightSources?.();
   // ---- finish: merge the static parts ----
   S.done('static').forEach(m=>{m.isVisible=true;m.freezeWorldMatrix();frozen.push(m);});
@@ -854,6 +892,7 @@
     freightRoad()?.enterWestGate(walker);
    }
    const wz=typeof walker!=='undefined'&&walker?walker.z:-423,wx=typeof walker!=='undefined'&&walker?walker.x:0,gh=ride?0:groundHeight(wz,wx);courtGrade(wx,wz);setZone(zoneOf(wz,wx));lightEntry(wx,wz);
+   if(wz>240&&!pumpRequested)fitPumps();
    if(Math.abs(parent.position.y+gh)>1e-4){parent.position.y=-gh;parent.computeWorldMatrix(true);for(const f of frames)f.computeWorldMatrix(true);for(const f of frozen)f.freezeWorldMatrix();}   // the player's eye height is fixed: the world moves down as he climbs
    if(flight){const f=flight;f.t+=Math.min(.1,(f.last==null?0:(now-f.last)/1000));f.last=now;const k=Math.min(1,f.t/f.dur),e=ease(k),lift=Math.sin(Math.min(1,k*1.0)*Math.PI);
     ship.position.set(f.fx+(f.tx-f.fx)*e,f.y0+lift*5,f.fz+(f.tz-f.fz)*e);ship.rotation.y=f.yaw0+(f.yaw1-f.yaw0)*e;
