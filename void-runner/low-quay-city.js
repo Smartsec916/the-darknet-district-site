@@ -124,7 +124,7 @@
   wallBox(.8,H,hz1-hz0,-18.4,H/2,(hz0+hz1)/2);wallBox(.8,H,hz1-hz0,19.9,H/2,(hz0+hz1)/2);wallBox(3.7,H,.8,-16.35,H/2,hz1+.4);wallBox(19.2,H,.8,9.9,H/2,hz1+.4);wallBox(15,Y+1.2-H,.8,-7.1,H+(Y+1.2-H)/2,hz1+.4);   // the back wall, open at the stairwell (x -14.6..0.4); the headwall above it rises to a parapet on the quay
   wallBox(1,H,.8,-17.5,H/2,hz0-.4);wallBox(21.6,H,.8,-7,H/2,hz0-.4);
   S.box(concD,38.4,.6,hz1-hz0,.75,H+.3,(hz0+hz1)/2);                      // roof (the terrace's underside)
-  const floorM=mat('hfloor','#2a2d31',{spec:.45,pow:48});const underpass=root.VoidRailUnderpass.city;
+  const floorM=mat('hfloor','#44484e',{spec:.45,pow:48});const underpass=root.VoidRailUnderpass.city;
   for(const slab of [[-18.2,3.7,hz0,hz1],[16,19.5,hz0,hz1]])
    for(const [a,b,c,d] of underpass.cut(slab,underpass.holes))S.box(floorM,b-a,.54,d-c,(a+b)/2,-.23,(c+d)/2);   // platform floor either side of the line's deck (x 2..16)
   S.box(hazard,.3,.05,hz1-hz0-2,2.9,.06,(hz0+hz1)/2);S.box(red,.08,.04,hz1-hz0-2,3.3,.07,(hz0+hz1)/2);   // platform-edge markings
@@ -158,7 +158,7 @@
   escMat.diffuseTexture=escTex;escMat.emissiveColor=new B.Color3(.12,.07,.03);escMat.specularColor=B.Color3.Black();owned.push(escMat);escTex.vScale=10;
   const esc=B.MeshBuilder.CreateBox('lq-escalator',{width:2.2,height:.25,depth:Math.hypot(SL,Y)},scene);esc.material=escMat;esc.position.set(-1.6,Y/2-.1,s0+SL/2);esc.rotation.x=-Math.atan2(Y,SL);esc.parent=parent;esc.isPickable=false;
   // ---------------- the quay terrace, the canal ring and its three bridges (low-quay.js CANAL, BRIDGES) ----------------
-  const pave=new B.StandardMaterial('lq-pave',scene),pt=tex('pave',512,512,(g,w,h)=>{g.fillStyle='#24262b';g.fillRect(0,0,w,h);g.strokeStyle='rgba(0,0,0,.5)';g.lineWidth=2;for(let i=0;i<=w;i+=64){g.beginPath();g.moveTo(i,0);g.lineTo(i,h);g.stroke();g.beginPath();g.moveTo(0,i);g.lineTo(w,i);g.stroke();}for(let i=0;i<30;i++){const x=R()*w,y=R()*h,rad=20+R()*60,gr=g.createRadialGradient(x,y,0,x,y,rad);gr.addColorStop(0,'rgba(255,150,70,.16)');gr.addColorStop(1,'rgba(255,150,70,0)');g.fillStyle=gr;g.fillRect(x-rad,y-rad,rad*2,rad*2);}});
+  const pave=new B.StandardMaterial('lq-pave',scene),pt=tex('pave',512,512,(g,w,h)=>{g.fillStyle='#57595c';g.fillRect(0,0,w,h);g.strokeStyle='rgba(0,0,0,.5)';g.lineWidth=2;for(let i=0;i<=w;i+=64){g.beginPath();g.moveTo(i,0);g.lineTo(i,h);g.stroke();g.beginPath();g.moveTo(0,i);g.lineTo(w,i);g.stroke();}for(let i=0;i<30;i++){const x=R()*w,y=R()*h,rad=20+R()*60,gr=g.createRadialGradient(x,y,0,x,y,rad);gr.addColorStop(0,'rgba(45,43,42,.28)');gr.addColorStop(1,'rgba(45,43,42,0)');g.fillStyle=gr;g.fillRect(x-rad,y-rad,rad*2,rad*2);}});
   pave.diffuseTexture=pt;pave.specularColor=new B.Color3(.4,.4,.45);pave.specularPower=40;pave.maxSimultaneousLights=8;owned.push(pave);
   const LQ=root.VoidLowQuay,{AXIS,SIDE_LIGHT,CANAL,BRIDGES,ROWS,WALK,PASSAGE,STORES,WAREHOUSES,FREIGHT_STORE,storeParts,YARD,warehouseParts,APARTMENT_DOORS,mirrorX}=LQ,XB=LQ.EAST_EDGE,[ox0,ox1,oz0,oz1]=CANAL.outer,[ix0,ix1,iz0,iz1]=CANAL.inner;
   const QZ0=Z.vestB,QZ1=496,top=(x0,x1,z0,z1)=>{const g=B.MeshBuilder.CreateGround('lq-terrace',{width:x1-x0,height:z1-z0},scene),uv=g.getVerticesData('uv');for(let i=0;i<uv.length;i+=2){uv[i]*=(x1-x0)/8;uv[i+1]*=(z1-z0)/8;}g.setVerticesData('uv',uv);g.position.set((x0+x1)/2,Y+.01,(z0+z1)/2);g.material=pave;g.parent=parent;g.isPickable=false;};

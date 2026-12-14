@@ -234,7 +234,7 @@
   const sun=scene.getLightByName('sun'),ambient=scene.getLightByName('ambient'),saved={sun:sun&&{i:sun.intensity,d:sun.direction.clone(),c:sun.diffuse.clone(),s:sun.specular.clone()},amb:ambient&&{i:ambient.intensity,d:ambient.diffuse.clone(),g:ambient.groundColor.clone()}};
   const ip=scene.imageProcessingConfiguration,look={exposure:ip.exposure,contrast:ip.contrast};
   const C=h=>B.Color3.FromHexString(h);
-  const FOG='#080d17';scene.clearColor=new B.Color4(.03,.045,.08,1);scene.fogMode=B.Scene.FOGMODE_EXP2;scene.fogDensity=.0011;scene.fogColor=C(FOG);ip.exposure=1.45;ip.contrast=1.12;
+  const FOG='#080d17';scene.clearColor=new B.Color4(.03,.045,.08,1);scene.fogMode=B.Scene.FOGMODE_EXP2;scene.fogDensity=.0011;scene.fogColor=C(FOG);ip.exposure=1.86;ip.contrast=.942;
   if(sun){sun.direction=new B.Vector3(-.25,-.5,-.82).normalize();sun.diffuse=C('#7f95cc');sun.specular=C('#8fa6d8');sun.intensity=.7;}
   if(ambient){ambient.intensity=1;ambient.diffuse=C('#55638c');ambient.groundColor=C('#2a2018');}
   // ---- materials and textures ----
@@ -265,7 +265,7 @@
   // ---- the pad deck: wet tarmac with the berth bays drawn on it ----
   const PAD={x0:-40,x1:40,z0:Z.padA,z1:Z.padB},padRes=high?2048:1024;
   const padTex=tex('pad',padRes,padRes,(g,w,h)=>{const px=x=>(x-PAD.x0)/(PAD.x1-PAD.x0)*w,pz=z=>(1-(z-PAD.z0)/(PAD.z1-PAD.z0))*h,sx=w/80,sz=h/76;
-   g.fillStyle='#2b2d32';g.fillRect(0,0,w,h);noise(g,w,h,w*5,.09);noise(g,w,h,w*2,.07,'0,0,0');
+   g.fillStyle='#545960';g.fillRect(0,0,w,h);noise(g,w,h,w*5,.09);noise(g,w,h,w*2,.07,'0,0,0');
    g.strokeStyle='rgba(0,0,0,.45)';g.lineWidth=2;for(let x=PAD.x0+8;x<PAD.x1;x+=8){g.beginPath();g.moveTo(px(x),0);g.lineTo(px(x),h);g.stroke();}for(let z=PAD.z0+8;z<PAD.z1;z+=8){g.beginPath();g.moveTo(0,pz(z));g.lineTo(w,pz(z));g.stroke();}
    for(let i=0;i<26;i++){const x=Math.random()*w,y=Math.random()*h,rad=30+Math.random()*80,gr=g.createRadialGradient(x,y,0,x,y,rad);gr.addColorStop(0,'rgba(120,150,190,.18)');gr.addColorStop(1,'rgba(120,150,190,0)');g.fillStyle=gr;g.fillRect(x-rad,y-rad,rad*2,rad*2);}
    g.strokeStyle='#d9a920';g.lineWidth=.36*sx;g.strokeRect(px(PAD.x0+.9),pz(PAD.z1-.9),(PAD.x1-PAD.x0-1.8)*sx,(PAD.z1-PAD.z0-1.8)*sz);
@@ -505,14 +505,18 @@
   let ship=null,at=HOME_BERTH;const flags=()=>state?.story?.flags||{};
   if(flags().shipAccess!=='none'){ship=shipModel('starter','friendly',parent,{landed:true});if(ship){const [bx,bz]=BERTHS[HOME_BERTH];ship.position.set(bx,1.1,bz);ship.scaling.setAll(1.6);ship.rotation.y=.3;}}
   const homeCraft=crafts.find(c=>c.berth===HOME_BERTH);if(homeCraft&&ship)homeCraft.nodes.forEach(n=>n.setEnabled(false));
-  // ---- lights: the tower, the station and the canopy (not on Low) ----
-  // ---- lights: one pool of six point lights moved to the zone the player is in (the pad, the station under the quay, the quay), so no more than eight lights ever reach a material (not on Low) ----
+  // Relocate a pool of practical lights between the pad, station and quay. Low uses the first three in each zone.
   const ZL={pad:[[[33,19,-398],'#ffa640',1.5,75],[[-36,19,-440],'#ffa640',1.3,70],[[-10.5,3.4,stz],'#ff8a30',1,26],[[-1,4.1,stz],'#3a9cff',.7,24],[[-4,9,-423],'#ff9a3c',1,60],[[9,4,-300],'#ff9a3c',.8,45]],
    hall:[[[-9,4.4,262],'#ff9a3c',1,24],[[-9,4.4,288],'#ff9a3c',1,24],[[10,4.4,262],'#3a9cff',.7,22],[[10,4.4,290],'#3a9cff',.7,22],[[-8,6,310],'#ff7a22',1,20],[[9,5,200],'#ff7a22',.5,30]],
    // the food court and the main walk's north end (low-quay-court.js)
    court:[[[-29,CITY_Y+3.4,440],SIDE_LIGHT.west.wash,2.2,18],[[15,CITY_Y+3.4,440],SIDE_LIGHT.east.wash,2.2,18],(court()?[[AXIS,CITY_Y+court().U+2,court().BAR.z],'#9a43ff',1.5,9]:[[-7,CITY_Y+3.4,453],'#ffae5c',1.4,16]),[[-15,CITY_Y+6.5,430],'#9a4dff',1.1,20],[[3,CITY_Y+6.5,444],'#ff7a3a',1.1,20],[[-7,CITY_Y+3,404],'#b0156e',.9,14]],
    // the city: the stairs' top, the main walk, a side passage each side (blue west, pink east, after the light strips) and the canal on both sides
    city:[[[-7,CITY_Y+3,322],'#ff8a30',1,24],[[AXIS,CITY_Y+5,372],'#c5c5c5',.45,25],[[WALK.x0+.7,CITY_Y+3.2,375],SIDE_LIGHT.west.wash,1.35,20],[[WALK.x1-.7,CITY_Y+3.2,375],SIDE_LIGHT.east.wash,1.35,20],[[-59,CITY_Y+3,400],'#25c9c2',.8,32],[[45,CITY_Y+3,400],'#25c9c2',.8,32]]};
+  ZL.receiving=[
+   [[-70.1,CITY_Y+3.1,338],'#ffddb1',3,12],
+   [[-80,CITY_Y+7.6,338],'#a7cfff',3.35,20],
+   ...WAREHOUSES.map(w=>[[w.x0-9,CITY_Y+6,w.dock],'#4d9dff',2,27]),
+  ];
   ZL.freight=[
    ...WAREHOUSES.map(w=>[[w.x0-9,CITY_Y+6,w.dock],'#4d9dff',2,27]),
    [[-124,CITY_Y+6,365],'#ffa74b',1.6,40],
@@ -520,15 +524,56 @@
   ];
   // the nightclubs (low-quay-club.js VENUES): PLUG & PLAY's rose mood (after the VR bedroom), and its mirror image in blue; stage, dining, alcove, kitchen, backstage
   for(const v of club()?.VENUES||[])ZL['club-'+v.key]=v.lights().map((l,i)=>[[l.x,CITY_Y+l.y,l.z],l.hex,l.i*(v.key==='west'||i===0||i===3?1.24:1),l.range]);
-  if(!low)for(let k=0;k<6;k++){const l=new B.PointLight('lq-light',B.Vector3.Zero(),scene);l.parent=parent;lights.push(l);}
+  for(let k=0;k<(low?3:6);k++){const l=new B.PointLight('lq-light',B.Vector3.Zero(),scene);l.parent=parent;lights.push(l);}
   const quayBlend=()=>(scene.meshes.filter(m=>{let p=m.parent;while(p&&p!==world)p=p.parent;if(p!==world||/lq-(skyline|reflect|moon|sky)/.test(m.name)||!(m.position.z>150||/court-steam/.test(m.name)))return false;   /* the skyline, its reflection and the moon stay */if(m.sourceMesh)return true;const mt=m.material;return !!mt&&(mt.alphaMode===B.Engine.ALPHA_ADD||mt.alpha<1||!!mt.opacityTexture||!!mt.useAlphaFromDiffuseTexture);}));
-  let zone=null;const zoneOf=(z,x=0)=>{if(z<150)return 'pad';if(z<312)return 'hall';if(x<-68&&z>=YARD.z0&&z<=YARD.z1)return 'freight';const v=club()?.venueAt(x,z);return v?'club-'+v.key:court()?.inCourt(x,z)?'court':'city';},setZone=zn=>{if(zn===zone)return;const was=zone;zone=zn;if(was==null||(was==='pad')!==(zn==='pad'))for(const m of quayBlend())m.setEnabled(zn!=='pad');   // from the pad (800 m off) the quay's small placed pieces and glows (shopfronts, units, lamps, washes, steam) are specks: off; its buildings stay
+  let zone=null;const zoneOf=(z,x=0)=>{if(z<150)return 'pad';if(z<312)return 'hall';if(x<-62&&x>-91&&z>=324&&z<352)return 'receiving';if(x<-68&&z>=YARD.z0&&z<=YARD.z1)return 'freight';const v=club()?.venueAt(x,z);return v?'club-'+v.key:court()?.inCourt(x,z)?'court':'city';},setZone=zn=>{if(zn===zone)return;const was=zone;zone=zn;if(was==null||(was==='pad')!==(zn==='pad'))for(const m of quayBlend())m.setEnabled(zn!=='pad');   // from the pad (800 m off) the quay's small placed pieces and glows (shopfronts, units, lamps, washes, steam) are specks: off; its buildings stay
    const inClub=/^club-/.test(zn);const west=zn==='club-west';if(ambient){ambient.diffuse=C(inClub?(west?'#2a3a6c':'#5a2a5c'):'#55638c');ambient.groundColor=C(inClub?(west?'#0c1430':'#2a0c22'):'#2a2018');ambient.intensity=inClub?.9:1;}if(sun)sun.intensity=inClub?.1:.7;   // indoors at the club: no moonlight, a plum fill
-   (ZL[zn]||[]).forEach(([p,hex,i,range],k)=>{const l=lights[k];if(!l)return;l.position.set(...p);l.diffuse=C(hex);l.specular=C(hex).scale(.5);l.intensity=i;l.range=range;});};setZone('pad');
+   (ZL[zn]||[]).forEach(([p,hex,i,range],k)=>{const l=lights[k];if(!l)return;l.position.set(...p);l.diffuse=C(hex);l.specular=C(hex).scale(.5);l.intensity=i*(low?1:inClub?1.32:1.65);l.range=range;});};setZone('pad');
   for(const [x,z] of [...TOWERS,[-10.5,stz+6]]){const p=B.MeshBuilder.CreateGround('lq-pool',{width:44,height:44},scene);p.material=poolMat;p.position.set(x,.03,z);p.parent=parent;p.isPickable=false;}
   // ---- security vestibule, tunnel (the rail ride), then the city ----
   const city=root.VoidLowQuayCity?.build?root.VoidLowQuayCity.build({B,scene,parent,quality,K,place,frames,mat,glow,tex,sprite,owned,textures,hide,C,S,lampKit,pole,rail,deck,pier,pierGlow,edge,streak,banner,conc,concD,dark,steel,amber,warm,cool,blue,red,green,yel,hazard,glass,Z,TRACKS,CX,SEG,WY,BLOCKS,r,CITY_Y,waterMat,STAIRS,FACADE_ID}):null;
+  // The optional loading bays share a mesh and vertex-colour occlusion.
+  // Keep both doors, every cargo interaction and the stock collision plan
+  // usable even when arriving from the station before the kit.
+  function freightBays(){
+   const assets=root.VoidAssets,id='quay:dispatch';
+   if(!assets?.requestModel||!assets.onLoaded||!assets.container)return;
+   function install(){
+    if(parent.isDisposed()||scene.isDisposed)return;
+    const c=assets.container(id);if(!c)return;
+    const meshes=c.meshes.filter(m=>m.getTotalVertices());
+    if(!meshes.length)return;
+    if(!meshes[0].material?.metadata?.freightBay){
+     const m=new B.StandardMaterial('quay-service-steel',scene);
+     m.metadata={freightBay:true};m.specularPower=37;m.specularColor=C('#45494a');
+     m.maxSimultaneousLights=8;c.materials.push(m);
+     for(const part of meshes){part.material=m;part.useVertexColors=true;part.hasVertexAlpha=false;}
+    }
+    for(const w of WAREHOUSES){
+     const bay=assets.instance(id,parent);if(!bay)continue;
+     bay.position.set((w.x0+w.x1)/2,CITY_Y,w.dock);
+     for(const part of bay.getChildMeshes())part.isPickable=false;
+    }
+   }
+   if(assets.container(id)){install();return;}
+   const stop=assets.onLoaded((key,ok)=>{if(key===id){stop();if(ok)install();}});
+   parent.onDisposeObservable.addOnce(stop);
+   assets.requestModel(id,{src:'assets/models/low-quay/dispatch.glb'},scene);
+  }
+  freightBays();
   let receiverAnchor=null,receiverLoading=false,receiverRetry=0;
+  // The actor skins use physical falloff. The wall kit and overhead
+  // strips use StandardMaterial, so keep the brighter keys off the room.
+  function crewKey(anchor,x,h,z,color,intensity){
+   if(!anchor||anchor.isDisposed()||scene.isDisposed)return;
+   const crew=anchor.getChildMeshes().filter(m=>m.getTotalVertices());
+   if(!crew.length)return;
+   const key=new B.PointLight(anchor.name+'-key',new B.Vector3(x,CITY_Y+h,z),scene);
+   key.parent=parent;key.includedOnlyMeshes=crew;key.renderPriority=3;
+   key.range=7;key.intensity=intensity;key.diffuse=C(color);key.specular=C(color).scale(.48);
+   for(const part of crew)part._resyncLightSources?.();
+   anchor.onDisposeObservable.addOnce(()=>key.dispose());
+  }
   async function showReceiver(){
    if(receiverAnchor||receiverLoading||Date.now()<receiverRetry)return;
    receiverLoading=true;
@@ -541,6 +586,7 @@
     const actor=container.instantiateModelsToScene(n=>'quay-receiver-'+n,false);
     for(const mesh of actor.rootNodes)mesh.parent=anchor;
     root.VoidAssets.ownInstance(actor,anchor);
+    crewKey(anchor,-70.2,2.94,WAREHOUSES[0].dock,'#ffdbac',52);
     root.VoidLipSync?.bind(anchor,receiver.id);
     anchor.onDisposeObservable.addOnce(()=>container.dispose());
     actor.animationGroups.find(g=>g.name.endsWith('-idle'))?.start(true);
@@ -554,7 +600,9 @@
   let niaPending=false,niaRetry=0;
   function showNia(){
    if(niaPending||Date.now()<niaRetry||root.VoidLowQuayClub?.state?.rehearsal)return;
-   niaPending=true;story.actor(scene,parent,'plugplay-nia','assets/models/crowd/plugplay-nia.vrpak',nia.x,CITY_Y,nia.z,nia.yaw,/Waiting$/i).catch(()=>{niaPending=false;niaRetry=Date.now()+10000;});
+   niaPending=true;story.actor(scene,parent,'plugplay-nia','assets/models/crowd/plugplay-nia.vrpak',nia.x,CITY_Y,nia.z,nia.yaw,/Waiting$/i)
+    .then(anchor=>crewKey(anchor,nia.x+.95,2.84,nia.z+1.65,'#ffc5bc',27))
+    .catch(()=>{niaPending=false;niaRetry=Date.now()+10000;});
   }
   const rules=root.VoidVehicleRules;
   if(rules)root.VoidVehicle?.configure?.('planet-low-quay',{
@@ -572,6 +620,33 @@
   // ---- finish: merge the static parts ----
   S.done('static').forEach(m=>{m.isVisible=true;m.freezeWorldMatrix();frozen.push(m);});
   zone=null;setZone('pad');   // again now that the quay is built (its small pieces start off: the player arrives on the pad)   // kits are hidden sources for instancing; the static merge is drawn itself
+  // The train tunnel separates two sets of small props by more than 600 m.
+  // Do not submit interiors or animated traffic on the far bank. Keep large
+  // structures, silhouettes and special cameras on the normal path.
+  const restoreVisibility=new Map();
+  function distanceFilter(mesh){
+   if(!/^(lowquay:robot-|utility-vehicle-|club-static|club-booth|station-bench|court-booth|court-table|quay-receiver-|plugplay-nia-)/.test(mesh.name))return;
+   if(restoreVisibility.has(mesh)||!mesh.isInFrustum||!mesh.isDescendantOf(world))return;
+   const original=mesh.isInFrustum,own=Object.hasOwn(mesh,'isInFrustum');
+   function inView(planes){
+    const cam=scene.activeCamera;
+    if(cam&&!cam.rigCameras?.length&&!cam.isRigCamera&&!scene.clipPlane&&cam.globalPosition){
+     if(cam.globalPosition.z<-110&&this.getBoundingInfo().boundingBox.minimumWorld.z>220)return false;
+    }
+    return original.call(this,planes);
+   }
+   mesh.isInFrustum=inView;
+   restoreVisibility.set(mesh,()=>{if(mesh.isInFrustum!==inView)return;if(own)mesh.isInFrustum=original;else delete mesh.isInFrustum;});
+  }
+  for(const mesh of world.getChildMeshes())distanceFilter(mesh);
+  const arrivals=scene.onNewMeshAddedObservable.add(distanceFilter);
+  const departures=scene.onMeshRemovedObservable.add(mesh=>{restoreVisibility.get(mesh)?.();restoreVisibility.delete(mesh);});
+  function clearVisibility(){
+   scene.onNewMeshAddedObservable.remove(arrivals);
+   scene.onMeshRemovedObservable.remove(departures);
+   for(const restore of restoreVisibility.values())restore();
+   restoreVisibility.clear();
+  }
   const ripple={t:0};
   // ---- the ride ----
   let ride=null,craftSwap=null,flight=null;const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
@@ -663,7 +738,7 @@
    aptDoors?.tick(apartmentTick===null?0:Math.min(.1,Math.max(0,time-apartmentTick)));apartmentTick=time;
    kiko?.tick(time,typeof walker!=='undefined'&&walker&&typeof mode!=='undefined'&&mode==='walking'?walker:null,{ride});
   }
-  return {tick,dispose(){kiko?.dispose();padBenches?.dispose();underpassLights.dispose();root.VoidRailPA?.stop();aptDoors?.dispose();city?.dispose();for(const l of lights)l.dispose();for(const t of textures)t.dispose();for(const m of owned)m.dispose(false,true);for(const m of kits)m.dispose();api.live=null;
+  return {tick,dispose(){clearVisibility();kiko?.dispose();padBenches?.dispose();underpassLights.dispose();root.VoidRailPA?.stop();aptDoors?.dispose();city?.dispose();for(const l of lights)l.dispose();for(const t of textures)t.dispose();for(const m of owned)m.dispose(false,true);for(const m of kits)m.dispose();api.live=null;
    scene.clearColor=prev.clear;scene.fogMode=prev.fogMode;scene.fogDensity=prev.fogDensity;scene.fogColor=prev.fogColor;ip.exposure=look.exposure;ip.contrast=look.contrast;
    if(sun&&saved.sun){sun.intensity=saved.sun.i;sun.direction=saved.sun.d;sun.diffuse=saved.sun.c;sun.specular=saved.sun.s;}if(ambient&&saved.amb){ambient.intensity=saved.amb.i;ambient.diffuse=saved.amb.d;ambient.groundColor=saved.amb.g;}}};
  }
