@@ -509,7 +509,7 @@
   const ZL={pad:[[[33,19,-398],'#ffa640',1.5,75],[[-36,19,-440],'#ffa640',1.3,70],[[-10.5,3.4,stz],'#ff8a30',1,26],[[-1,4.1,stz],'#3a9cff',.7,24],[[-4,9,-423],'#ff9a3c',1,60],[[9,4,-300],'#ff9a3c',.8,45]],
    hall:[[[-9,4.4,262],'#ff9a3c',1,24],[[-9,4.4,288],'#ff9a3c',1,24],[[10,4.4,262],'#3a9cff',.7,22],[[10,4.4,290],'#3a9cff',.7,22],[[-8,6,310],'#ff7a22',1,20],[[9,5,200],'#ff7a22',.5,30]],
    // the food court and the main walk's north end (low-quay-court.js)
-   court:[[[-29,CITY_Y+3.4,440],SIDE_LIGHT.west.wash,2.2,18],[[15,CITY_Y+3.4,440],SIDE_LIGHT.east.wash,2.2,18],(court()?[[AXIS,CITY_Y+court().U+2,court().BAR.z],'#9a43ff',1.5,9]:[[-7,CITY_Y+3.4,453],'#ffae5c',1.4,16]),[[-15,CITY_Y+6.5,430],'#9a4dff',1.1,20],[[3,CITY_Y+6.5,444],'#ff7a3a',1.1,20],[[-7,CITY_Y+3,404],'#b0156e',.9,14]],
+   court:[[[-28.6,CITY_Y+2.39,440],'#89ceff',3.1,12],[[14.6,CITY_Y+2.39,440],'#ff92bf',3.1,12],(court()?[[AXIS,CITY_Y+court().U+2,court().BAR.z],'#9a43ff',1.5,9]:[[-7,CITY_Y+3.4,453],'#ffae5c',1.4,16]),[[-15,CITY_Y+6.5,430],'#9a4dff',1.1,20],[[3,CITY_Y+6.5,444],'#ff7a3a',1.1,20],[[-7,CITY_Y+3,404],'#b0156e',.9,14]],
    // the city: the stairs' top, the main walk, a side passage each side (blue west, pink east, after the light strips) and the canal on both sides
    city:[[[-7,CITY_Y+3,322],'#ff8a30',1,24],[[AXIS,CITY_Y+5,372],'#c5c5c5',.45,25],[[WALK.x0+.7,CITY_Y+3.2,375],SIDE_LIGHT.west.wash,1.35,20],[[WALK.x1-.7,CITY_Y+3.2,375],SIDE_LIGHT.east.wash,1.35,20],[[-59,CITY_Y+3,400],'#25c9c2',.8,32],[[45,CITY_Y+3,400],'#25c9c2',.8,32]]};
   ZL.receiving=[
@@ -531,6 +531,29 @@
    (ZL[zn]||[]).forEach(([p,hex,i,range],k)=>{const l=lights[k];if(!l)return;l.position.set(...p);l.diffuse=C(hex);l.specular=C(hex).scale(.5);l.intensity=i*(low?1:inClub?1.32:1.65);l.range=range;});};setZone('pad');
   for(const [x,z] of [...TOWERS,[-10.5,stz+6]]){const p=B.MeshBuilder.CreateGround('lq-pool',{width:44,height:44},scene);p.material=poolMat;p.position.set(x,.03,z);p.parent=parent;p.isPickable=false;}
   // ---- security vestibule, tunnel (the rail ride), then the city ----
+  // The desktop sharpen pass attenuates finished colour, including menu
+  // ink. Ease in across the two approaches. Leave the pad, clubs, VR
+  // cameras and any other pipeline alone and release the state on exit.
+  let courtPass;
+  function restoreCourt(){
+   if(!courtPass)return;
+   delete scene.metadata.courtColorAmount;
+   const {sharpen,amount,last}=courtPass;
+   if(sharpen.colorAmount===last)sharpen.colorAmount=amount;
+   courtPass=null;
+  }
+  function courtGrade(x,z){
+   if(low)return;
+   const pipeline=scene.metadata?.lookPipeline,cam=scene.activeCamera;
+   const sharp=pipeline?.sharpenEnabled&&!cam?.isRigCamera&&!cam?.cameraRigMode?pipeline.sharpen:null;
+   const mix=Math.max(0,Math.min(1,(z-407)/14,(466-z)/7,(40-Math.abs(x-AXIS))/12));
+   if(courtPass&&(courtPass.sharpen!==sharp||!mix))restoreCourt();
+   if(!sharp||!mix)return;
+   if(!courtPass)courtPass={sharpen:sharp,amount:sharp.colorAmount,last:sharp.colorAmount};
+   if(sharp.colorAmount!==courtPass.last)return;
+   const base=courtPass.amount;
+   scene.metadata.courtColorAmount=sharp.colorAmount=courtPass.last=base+Math.max(0,.72-base)*mix*mix*(3-2*mix);
+  }
   const city=root.VoidLowQuayCity?.build?root.VoidLowQuayCity.build({B,scene,parent,quality,K,place,frames,mat,glow,tex,sprite,owned,textures,hide,C,S,lampKit,pole,rail,deck,pier,pierGlow,edge,streak,banner,conc,concD,dark,steel,amber,warm,cool,blue,red,green,yel,hazard,glass,Z,TRACKS,CX,SEG,WY,BLOCKS,r,CITY_Y,waterMat,STAIRS,FACADE_ID}):null;
   // The optional loading bays share a mesh and vertex-colour occlusion.
   // Keep both doors, every cargo interaction and the stock collision plan
@@ -754,7 +777,7 @@
    if(typeof walker!=='undefined'&&walker&&typeof mode!=='undefined'&&mode==='walking'&&walkingLocation?.id==='planet-low-quay'){
     freightRoad()?.enterWestGate(walker);
    }
-   const wz=typeof walker!=='undefined'&&walker?walker.z:-423,wx=typeof walker!=='undefined'&&walker?walker.x:0,gh=ride?0:groundHeight(wz,wx);setZone(zoneOf(wz,typeof walker!=='undefined'&&walker?walker.x:0));
+   const wz=typeof walker!=='undefined'&&walker?walker.z:-423,wx=typeof walker!=='undefined'&&walker?walker.x:0,gh=ride?0:groundHeight(wz,wx);courtGrade(wx,wz);setZone(zoneOf(wz,typeof walker!=='undefined'&&walker?walker.x:0));
    if(Math.abs(parent.position.y+gh)>1e-4){parent.position.y=-gh;parent.computeWorldMatrix(true);for(const f of frames)f.computeWorldMatrix(true);for(const f of frozen)f.freezeWorldMatrix();}   // the player's eye height is fixed: the world moves down as he climbs
    if(flight){const f=flight;f.t+=Math.min(.1,(f.last==null?0:(now-f.last)/1000));f.last=now;const k=Math.min(1,f.t/f.dur),e=ease(k),lift=Math.sin(Math.min(1,k*1.0)*Math.PI);
     ship.position.set(f.fx+(f.tx-f.fx)*e,f.y0+lift*5,f.fz+(f.tz-f.fz)*e);ship.rotation.y=f.yaw0+(f.yaw1-f.yaw0)*e;
@@ -790,7 +813,7 @@
    aptDoors?.tick(apartmentTick===null?0:Math.min(.1,Math.max(0,time-apartmentTick)));apartmentTick=time;
    kiko?.tick(time,typeof walker!=='undefined'&&walker&&typeof mode!=='undefined'&&mode==='walking'?walker:null,{ride});
   }
-  return {tick,dispose(){clearVisibility();kiko?.dispose();padBenches?.dispose();underpassLights.dispose();root.VoidRailPA?.stop();aptDoors?.dispose();city?.dispose();for(const l of lights)l.dispose();for(const t of textures)t.dispose();for(const m of owned)m.dispose(false,true);for(const m of kits)m.dispose();api.live=null;
+  return {tick,dispose(){restoreCourt();clearVisibility();kiko?.dispose();padBenches?.dispose();underpassLights.dispose();root.VoidRailPA?.stop();aptDoors?.dispose();city?.dispose();for(const l of lights)l.dispose();for(const t of textures)t.dispose();for(const m of owned)m.dispose(false,true);for(const m of kits)m.dispose();api.live=null;
    scene.clearColor=prev.clear;scene.fogMode=prev.fogMode;scene.fogDensity=prev.fogDensity;scene.fogColor=prev.fogColor;ip.exposure=look.exposure;ip.contrast=look.contrast;
    if(sun&&saved.sun){sun.intensity=saved.sun.i;sun.direction=saved.sun.d;sun.diffuse=saved.sun.c;sun.specular=saved.sun.s;}if(ambient&&saved.amb){ambient.intensity=saved.amb.i;ambient.diffuse=saved.amb.d;ambient.groundColor=saved.amb.g;}}};
  }
