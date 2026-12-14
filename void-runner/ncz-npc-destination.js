@@ -425,6 +425,7 @@
      if(rec.guardDrainUncertain)return false;
      try{if(rec.guardProvider.dispose()!==true)return false;}
      catch{rec.guardDrainUncertain=true;return false;}
+     if(privateGuardTextureAudit)rec.guardCacheProvider=rec.guardProvider;
      rec.guardProvider=null;
     }
     // An authorized isolated actor must be disabled before cleanup can release it.
@@ -729,8 +730,9 @@
     if(parent.getScene()!==rec.scene)throw new Error('Invalid isolated parent');
     if(privateGuardModels){
      try{
-      const provider=privateGuardTextureAudit?assets.createSceneModelProvider(rec.scene,{verifyTextureDisposal:true,verifyOriginalAssetDisposal:true}):assets.createSceneModelProvider(rec.scene);
+      const provider=privateGuardTextureAudit?assets.createSceneModelProvider(rec.scene,{verifyTextureDisposal:true,verifyOriginalAssetDisposal:true,verifyTextureCacheDisposal:true}):assets.createSceneModelProvider(rec.scene);
       if(!provider||!['ownsScene','container','requestModel','onLoaded','instance','dispose'].every(k=>typeof provider[k]==='function')||provider.ownsScene(rec.scene)!==true||provider.ownsScene(scope.sourceScene)!==false)throw Error('Invalid private guard provider ownership');
+      if(privateGuardTextureAudit&&typeof provider.confirmTextureCacheDisposal!=='function')throw Error('Missing private guard cache evidence');
       rec.guardProvider=provider;
      }catch(error){rec.assetUnconfirmed=true;throw error;}
     }
@@ -775,6 +777,7 @@
     if(requireGateCleanup&&rec.resources&&(!rec.gateEvidence?.verified||context.resources!==rec.resources||context.gate!==rec.gateEvidence.gate))return false;
     rec.verifying=true;
     try{
+     if(privateGuardTextureAudit&&rec.resources&&rec.guardCacheProvider?.confirmTextureCacheDisposal()!==true)return false;
      if(rec.assetUnconfirmed){
       if(typeof confirmAssetDisposed!=='function'||confirmAssetDisposed(context)!==true)return false;
       rec.assetUnconfirmed=false;

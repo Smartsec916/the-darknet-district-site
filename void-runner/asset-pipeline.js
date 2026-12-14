@@ -275,12 +275,65 @@
   // registers a container, request or listener in the shared scene cache.
   // Close only after the gate releases its clones and subscriptions. A
   // completed drain is not independent renderer/scene disposal evidence.
-  function createSceneModelProvider(scene,{load=loadContainer,verifyTextureDisposal=false,verifyOriginalAssetDisposal=false}={}){
+  function createSceneModelProvider(scene,{load=loadContainer,verifyTextureDisposal=false,verifyOriginalAssetDisposal=false,verifyTextureCacheDisposal=false}={}){
     if(!scene||scene.isDisposed!==false||typeof load!=='function')throw Error('Invalid private model scene');
     const requests=new Map(),ready=new Map(),failed=new Map(),listeners=new Set(),instances=new Set(),disposeFailed=new Set();
     let closing=false,uncertain=false,creating=false,draining=false;
     if(typeof verifyTextureDisposal!=='boolean')throw Error('Invalid private texture audit option');
     if(typeof verifyOriginalAssetDisposal!=='boolean')throw Error('Invalid private original asset audit option');
+    if(typeof verifyTextureCacheDisposal!=='boolean'||(verifyTextureCacheDisposal&&!verifyTextureDisposal))
+      throw Error('Invalid private texture cache audit option');
+    // Engine cache identities are bookkeeping evidence, not physical GPU memory.
+    // Never evict or dispose an engine cache entry directly. Attribute only
+    // handles observed on our own original wrappers after the pool baseline.
+    const cacheEngine=verifyTextureCacheDisposal?scene.getEngine?.():null;
+    const cacheReader=cacheEngine?.getLoadedTexturesCache;
+    const observedCacheHandles=new Set();
+    function readCache(){
+      if(!cacheEngine||typeof cacheReader!=='function'||cacheEngine.getLoadedTexturesCache!==cacheReader)
+        throw Error('Missing original private engine cache reader');
+      const list=cacheReader.call(cacheEngine);
+      if(!Array.isArray(list))throw Error('Invalid private engine cache registry');
+      return new Set(list);
+    }
+    function liveForeignWrappers(){
+      if(!Array.isArray(cacheEngine.scenes))throw Error('Invalid engine scene registry');
+      const wrappers=[];
+      for(const other of cacheEngine.scenes){
+        if(other===scene||other.isDisposed===true)continue;
+        if(other.isDisposed!==false||!Array.isArray(other.textures))throw Error('Unconfirmed foreign scene textures');
+        for(const wrapper of other.textures){
+          if(typeof wrapper?.getInternalTexture!=='function')throw Error('Unconfirmed foreign texture handle');
+          const handle=wrapper.getInternalTexture();
+          if(handle)wrappers.push({other,wrapper,handle});
+        }
+      }
+      return wrappers;
+    }
+    const cacheBaseline=verifyTextureCacheDisposal?readCache():null;
+    const preservedCache=verifyTextureCacheDisposal?liveForeignWrappers().filter(row=>cacheBaseline.has(row.handle)):[];
+    function observeCacheHandles(rows){
+      if(!verifyTextureCacheDisposal)return;
+      const cache=readCache();
+      for(const {texture} of rows){
+        if(typeof texture.getInternalTexture!=='function')throw Error('Unconfirmed private texture handle');
+        const handle=texture.getInternalTexture();
+        if(handle&&cache.has(handle)&&!cacheBaseline.has(handle))observedCacheHandles.add(handle);
+      }
+    }
+    function confirmTextureCacheDisposal(){
+      if(!verifyTextureCacheDisposal||!closing||uncertain||ready.size||scene.isDisposed!==true)return false;
+      try{
+        const cache=readCache(),foreign=liveForeignWrappers(),handles=new Set(foreign.map(row=>row.handle));
+        // A genuinely shared handle may remain cached, but only while a
+        // surviving foreign scene wrapper still owns the exact same identity.
+        if([...observedCacheHandles].some(handle=>cache.has(handle)&&!handles.has(handle)))return false;
+        // Preserve baseline handles still referenced by the same live foreign
+        // wrapper. Natural source-scene retirement or texture replacement is
+        // not a private-pool leak.
+        return preservedCache.every(row=>!foreign.some(now=>now.other===row.other&&now.wrapper===row.wrapper&&now.handle===row.handle)||cache.has(row.handle));
+      }catch{return false;}
+    }
     const textureOwners=new WeakMap(),originalAssetOwners=new WeakMap();
     const originalAssetKeys=['meshes','transformNodes','materials'];
     const originalRigKeys=['skeletons','animationGroups'],originalRigOwners=new WeakMap();
@@ -337,6 +390,7 @@
         return {texture,observable,observer:null,disposed:false};
       });
       item.textureAudit={list,rows};
+      observeCacheHandles(rows);
       for(const row of rows){
         textureOwners.set(row.texture,item);
         row.observer=row.observable.addOnce(()=>{row.disposed=true;});
@@ -350,6 +404,7 @@
         row.texture.getScene?.()!==scene||textureOwners.get(row.texture)!==item||row.disposed||
         row.texture.onDisposeObservable!==row.observable||!Array.isArray(row.observable.observers)||
         !row.observable.observers.includes(row.observer)))throw Error('Original private texture ownership changed before disposal');
+      observeCacheHandles(audit.rows);
     }
     // Observe original detached mesh, node and material identities before
     // instantiation. Clearing a container list alone is not disposal proof.
@@ -531,7 +586,7 @@
       }catch(e){uncertain=true;return false;}
       finally{draining=false;}
     }
-    return Object.freeze({ownsScene:target=>target===scene&&live()&&!closing,container,requestModel,onLoaded,instance,dispose,instanceAnimationCleanupVerified,instanceMorphCleanupVerified,get failed(){return new Map(failed);}});
+    return Object.freeze({ownsScene:target=>target===scene&&live()&&!closing,container,requestModel,onLoaded,instance,dispose,confirmTextureCacheDisposal,instanceAnimationCleanupVerified,instanceMorphCleanupVerified,get failed(){return new Map(failed);}});
   }
 
   async function prepare(scene, definitions, task) {

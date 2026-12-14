@@ -335,3 +335,71 @@ test('unconfirmed private texture registration prevents model mount and drain',a
   rig.dispose=function(...args){const result=d.apply(this,args);observations++;return result;};
   assert.equal(p.dispose(),true);assert.equal(observations,1);
  });
+
+ // Cache evidence is read-only and must survive the entire private scene
+ // lifecycle. A disappearing wrapper alone cannot prove the engine cache drained.
+ function cacheFixture(){
+  const s=scene(),source=scene(),baseline={},owned={},cache=[baseline],engine={scenes:[source],getLoadedTexturesCache(){return cache;}};
+  s.getEngine=()=>engine;source.getEngine=()=>engine;
+  const shared=observedTexture(source);shared.getInternalTexture=()=>baseline;source.textures.push(shared);
+  const c=model(s),texture=observedTexture(s);texture.getInternalTexture=()=>owned;c.textures=[texture];
+  c.dispose=function(){this.disposed++;texture.dispose();};
+  const p=A.createSceneModelProvider(s,{verifyTextureDisposal:true,verifyTextureCacheDisposal:true,load:async()=>{cache.push(owned);return c;}});
+  return {s,source,baseline,owned,cache,engine,shared,c,texture,p};
+ }
+ const drainCachePool=async f=>{assert.equal(await f.p.requestModel('guard',def),true);assert.equal(f.p.dispose(),true);f.s.isDisposed=true;};
+ test('private engine cache proof requires actual scene disposal and observed handle removal',async()=>{
+  const f=cacheFixture();
+  assert.equal(f.p.confirmTextureCacheDisposal(),false);
+  assert.equal(await f.p.requestModel('guard',def),true);
+  assert.equal(f.p.dispose(),true);
+  f.cache.splice(f.cache.indexOf(f.owned),1);
+  assert.equal(f.p.confirmTextureCacheDisposal(),false);
+  f.s.isDisposed=true;
+  assert.equal(f.p.confirmTextureCacheDisposal(),true);
+  assert.deepEqual(f.cache,[f.baseline]);assert.equal(f.c.disposed,1);
+ });
+ test('private engine cache proof denies a retained detached handle without evicting it',async()=>{
+  const f=cacheFixture();await drainCachePool(f);
+  assert.equal(f.p.confirmTextureCacheDisposal(),false);
+  assert.deepEqual(f.cache,[f.baseline,f.owned]);
+  f.cache.pop();assert.equal(f.p.confirmTextureCacheDisposal(),true);
+ });
+ test('private engine cache proof preserves a still referenced baseline source handle',async()=>{
+  const f=cacheFixture();await drainCachePool(f);f.cache.length=0;
+  assert.equal(f.p.confirmTextureCacheDisposal(),false);
+  f.cache.push(f.baseline);assert.equal(f.p.confirmTextureCacheDisposal(),true);
+ });
+ test('private engine cache proof permits a truly shared surviving foreign handle',async()=>{
+  const f=cacheFixture();await drainCachePool(f);
+  const foreign=observedTexture(f.source);foreign.getInternalTexture=()=>f.owned;f.source.textures.push(foreign);
+  assert.equal(f.p.confirmTextureCacheDisposal(),true);
+  f.source.textures.pop();assert.equal(f.p.confirmTextureCacheDisposal(),false);
+ });
+ test('private engine cache proof allows unrelated source retirement without false retention',async()=>{
+  const f=cacheFixture();await drainCachePool(f);f.source.isDisposed=true;f.engine.scenes.length=0;f.cache.length=0;
+  assert.equal(f.p.confirmTextureCacheDisposal(),true);
+ });
+ test('private engine cache proof refuses replacement cache reader or missing foreign registry',async()=>{
+  const f=cacheFixture();await drainCachePool(f);f.cache.pop();
+  const reader=f.engine.getLoadedTexturesCache;f.engine.getLoadedTexturesCache=()=>[];
+  assert.equal(f.p.confirmTextureCacheDisposal(),false);
+  f.engine.getLoadedTexturesCache=reader;f.source.textures=null;
+  assert.equal(f.p.confirmTextureCacheDisposal(),false);
+ });
+ test('private engine cache proof observes a handle that becomes cached after import',async()=>{
+  const f=cacheFixture();assert.equal(await f.p.requestModel('guard',def),true);
+  const late={};f.texture.getInternalTexture=()=>late;f.cache.push(late);
+  assert.equal(f.p.dispose(),true);f.s.isDisposed=true;
+  f.cache.splice(f.cache.indexOf(f.owned),1);
+  assert.equal(f.p.confirmTextureCacheDisposal(),false);
+  f.cache.pop();assert.equal(f.p.confirmTextureCacheDisposal(),true);
+ });
+ test('private engine cache proof cannot authorize an unverified or failed pool',async()=>{
+  const f=cacheFixture(),legacy=A.createSceneModelProvider(f.s,{load:async()=>f.c});
+  assert.equal(legacy.confirmTextureCacheDisposal(),false);
+  assert.equal(await f.p.requestModel('guard',def),true);
+  f.c.dispose=()=>false;
+  assert.equal(f.p.dispose(),false);f.s.isDisposed=true;f.cache.length=0;
+  assert.equal(f.p.confirmTextureCacheDisposal(),false);
+ });
