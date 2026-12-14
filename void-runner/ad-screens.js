@@ -5,8 +5,8 @@
    - A FEED is one channel: a programme, one canvas texture and one material, shared by every screen that shows it. A quarter has one feed per zone on Low
      and two on Medium and up. A feed is redrawn a few times a second, and only while one of its screens is near and in front of the player.
    - The text is the caption: a line appears word by word in step with the recording being played, or at reading pace when there is no recording.
-   - SOUND comes from the screen: level and left/right by where it stands (area-ambience.js heard()). Only one voice ever plays (the screen heard best), so
-     two screens never talk over each other; the nearest two hum. Nothing is said in a checkpoint lane, indoors, during a conversation or while the radio's
+   - Each screen contributes from its position and facing. Two (Low) or three recorded programmes can overlap.
+     Shared feeds can drive two physical speakers. Announcements fade when a conversation starts or when
      Relay is talking. Voices go to the Voice channel and the hum and chimes to the Ambient channel, so the game's volume sliders and mute apply.
    - A line with no recording is silent. NOTHING is recorded here: the broadcast voices are provisional until the owner picks them by ear. */
 (function(root){
@@ -109,15 +109,7 @@
     else if(v===4){for(let i=0;i<46;i++){const sp=.25+hash(i,62)*.8,u=((t*sp+hash(i,63))%1),x=W*(.1+.8*hash(i,64))+Math.sin(t*2+i)*W*.02,y=H*(.1+u*.9);g.fillStyle='rgba(255,'+Math.round(120+hash(i,65)*110)+',40,'+(1-u)*.9+')';g.fillRect(x,y,W*.006,W*.016+u*W*.02);}rad(g,W,H*.4,W*.5,H*.1,'rgba(255,60,20,.18)','rgba(0,0,0,0)');}
     else{g.strokeStyle='rgba(255,154,31,.14)';g.lineWidth=1;const s=W/12;for(let x=0;x<=W;x+=s){g.beginPath();g.moveTo(x,0);g.lineTo(x,H);g.stroke();}for(let y=0;y<=H;y+=s){g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke();}g.fillStyle='rgba(255,154,31,.5)';g.font='700 '+Math.round(W*.032)+'px '+MONO;for(let i=0;i<5;i++){const y=((t*.12+i/5)%1)*H;g.fillText((12+i*7)+'.'+(i*3)+' CM',W*.03,y);g.fillRect(W*.2,y-W*.008,W*(.1+.12*hash(i,66)),2);}}
     const sweep=((t*.28)%1.5-.25)*W;const q=g.createLinearGradient(sweep-W*.1,0,sweep+W*.1,0);q.addColorStop(0,'rgba(255,154,31,0)');q.addColorStop(.5,'rgba(255,154,31,.07)');q.addColorStop(1,'rgba(255,154,31,0)');g.fillStyle=q;g.fillRect(0,0,W,H);},
-   motif(g,x,y,r,t,p){const v=p.v|0,pulse=.6+.4*Math.sin(t*3+v);
-    // the HARDWIRED mark: a hex nut with a live cable plugged through it
-    g.save();g.translate(x,y);g.lineJoin='miter';for(let k=2;k>=0;k--){g.strokeStyle=k?p.lo:p.hi;g.globalAlpha=k?.18*pulse:1;g.lineWidth=r*(k?.2+k*.06:.1);g.beginPath();for(let i=0;i<6;i++){const a=i/6*TAU+Math.PI/6+(v%2?t*.25:0),rr2=r*.92;g.lineTo(Math.cos(a)*rr2,Math.sin(a)*rr2);}g.closePath();g.stroke();}
-    g.globalAlpha=1;g.fillStyle='rgba(8,5,4,.9)';g.beginPath();g.arc(0,0,r*.5,0,TAU);g.fill();g.strokeStyle=p.ink;g.lineWidth=r*.05;g.beginPath();g.arc(0,0,r*.5,0,TAU);g.stroke();
-    g.strokeStyle=p.hi;g.lineWidth=r*.09;g.lineCap='round';g.lineJoin='round';g.beginPath();g.moveTo(-r*.18,-r*.38);g.lineTo(r*.1,-r*.04);g.lineTo(-r*.1,r*.06);g.lineTo(r*.18,r*.38);g.stroke();
-    g.strokeStyle=p.lo;g.lineWidth=r*.035;const a=(t*.9)%1;g.beginPath();g.moveTo(-r*.18,-r*.38);g.lineTo(r*.1,-r*.04);g.lineTo(-r*.1,r*.06);g.lineTo(r*.18,r*.38);g.setLineDash([r*.12,r*.5]);g.lineDashOffset=-a*r*.62;g.stroke();g.setLineDash([]);
-    // two bolts at the corners of the mark turn slowly
-    for(const s of [-1,1]){g.save();g.translate(s*r*1.15,r*.7);g.rotate(t*.7*s);g.strokeStyle=p.ink;g.lineWidth=r*.04;g.beginPath();for(let i=0;i<6;i++){const q=i/6*TAU;g.lineTo(Math.cos(q)*r*.14,Math.sin(q)*r*.14);}g.closePath();g.stroke();g.restore();}
-    g.restore();}},
+   motif(g,x,y,r,t){insignia(g,true,x,y,r,t);}},
   // PLUG & PLAY: pink, purple and electric blue, neon italic type, a heart-shaped socket with a plug.
   plugplay:{pal:{a:'#0d0319',b:'#3b0b63',ink:'#fff0fb',hi:'#ff4fcf',lo:'#35c8ff'},type:{brand:F('italic 700',ROUND),body:F('italic 700',ROUND)},enter:'pop',caps:true,
    back(g,W,H,t,p){const v=p.v|0;lin(g,W,H,p.b,p.a,v%2?.5:-.35);
@@ -128,15 +120,7 @@
     else if(v===4){g.save();g.translate(W*.5,H*1.02);for(let i=-5;i<=5;i++){const a=-Math.PI/2+i*.17+Math.sin(t*.9+i)*.07;g.strokeStyle=i%2?'rgba(53,200,255,.38)':'rgba(255,79,207,.38)';g.lineWidth=W*.012;g.beginPath();g.moveTo(0,0);g.lineTo(Math.cos(a)*H*1.5,Math.sin(a)*H*1.5);g.stroke();}g.restore();}
     else{const pts=[];for(let i=0;i<13;i++)pts.push([hash(i,76)*W+Math.sin(t*.5+i)*W*.03,hash(i,77)*H+Math.cos(t*.4+i*1.3)*H*.02]);g.lineWidth=1.3;for(let i=0;i<pts.length;i++)for(let j=i+1;j<pts.length;j++){const d=Math.hypot(pts[i][0]-pts[j][0],pts[i][1]-pts[j][1]);if(d<W*.42){g.strokeStyle='rgba(255,79,207,'+(.4*(1-d/(W*.42)))+')';g.beginPath();g.moveTo(...pts[i]);g.lineTo(...pts[j]);g.stroke();}}for(const [x,y] of pts){g.fillStyle='rgba(53,200,255,.8)';g.beginPath();g.arc(x,y,W*.008,0,TAU);g.fill();}}
     const f=hash(Math.floor(t*9),78)>.93?.5:1;g.globalAlpha=f;g.strokeStyle=p.hi;g.lineWidth=Math.max(2,W*.006);const m=W*.03;g.strokeRect(m,m,W-m*2,H-m*2);g.strokeStyle=p.lo;g.globalAlpha=.6*f;g.strokeRect(m*1.6,m*1.6,W-m*3.2,H-m*3.2);g.globalAlpha=1;},
-   motif(g,x,y,r,t,p){const v=p.v|0,beat=1+.07*Math.pow(Math.max(0,Math.sin(t*3.6)),4);
-    // the PLUG & PLAY mark: a heart-shaped socket with a plug about to connect
-    g.save();g.translate(x,y);const heart=(s)=>{g.beginPath();g.moveTo(0,s*.7);g.bezierCurveTo(-s*1.25,-s*.1,-s*.7,-s*.95,0,-s*.38);g.bezierCurveTo(s*.7,-s*.95,s*1.25,-s*.1,0,s*.7);g.closePath();};
-    for(let k=2;k>=0;k--){g.strokeStyle=k?p.lo:p.hi;g.globalAlpha=k?.16:1;g.lineWidth=r*(k?.22+k*.05:.1);heart(r*.78*beat);g.stroke();}g.globalAlpha=1;
-    const gap=r*.28*(1-ease(((t*.5+v*.17)%1)*1.6)),py=-r*.98+gap;g.fillStyle='rgba(13,3,25,.9)';g.fillRect(-r*.26,py,r*.52,r*.4);g.strokeStyle=p.ink;g.lineWidth=r*.05;g.strokeRect(-r*.26,py,r*.52,r*.4);
-    g.fillStyle=p.ink;g.fillRect(-r*.16,py+r*.4,r*.08,r*.2);g.fillRect(r*.08,py+r*.4,r*.08,r*.2);
-    g.strokeStyle=p.lo;g.lineWidth=r*.05;g.lineCap='round';g.beginPath();g.moveTo(0,py);g.bezierCurveTo(0,py-r*.4,r*.5,py-r*.2,r*.55,py-r*.6);g.stroke();
-    if(gap<r*.04){g.fillStyle='rgba(255,79,207,.45)';g.beginPath();g.arc(0,-r*.55,r*.45*(1+.2*Math.sin(t*14)),0,TAU);g.fill();}
-    g.restore();}},
+   motif(g,x,y,r,t){insignia(g,false,x,y,r,t);}},
   news:{pal:{a:'#050c18',b:'#123a63',ink:'#f2f6fb',hi:'#ffcf4a',lo:'#7fc6ff'},type:{brand:F('700','"Helvetica Neue",Arial,sans-serif'),body:F('400','"Helvetica Neue",Arial,sans-serif')},enter:'slide',
    back(g,W,H,t,p){lin(g,W,H,p.a,p.b,.2+.1*Math.sin(t*.3));g.save();g.globalAlpha=.08;g.strokeStyle=p.lo;g.lineWidth=W*.04;for(let i=-2;i<10;i++){const x=((t*30+i*W*.26)%(W*1.6))-W*.3;g.beginPath();g.moveTo(x,H);g.lineTo(x+H*.5,0);g.stroke();}g.restore();const x=((t*.2)%1.6-.3)*W;const q=g.createLinearGradient(x-W*.2,0,x+W*.2,0);q.addColorStop(0,'rgba(127,198,255,0)');q.addColorStop(.5,'rgba(127,198,255,.12)');q.addColorStop(1,'rgba(127,198,255,0)');g.fillStyle=q;g.fillRect(0,0,W,H);},
    motif(g,x,y,r,t,p){g.strokeStyle='rgba(127,198,255,.5)';g.lineWidth=r*.03;g.beginPath();g.arc(x,y,r*.8,0,TAU);g.stroke();for(const k of [.3,.62]){g.beginPath();g.ellipse(x,y,r*.8*k,r*.8,0,0,TAU);g.stroke();g.beginPath();g.ellipse(x,y,r*.8,r*.8*k,0,0,TAU);g.stroke();}g.save();g.translate(x,y);g.rotate(t*.6);g.strokeStyle=p.hi;g.lineWidth=r*.045;g.beginPath();g.ellipse(0,0,r,r*.36,0,0,TAU);g.stroke();g.fillStyle=p.hi;g.beginPath();g.arc(r,0,r*.09,0,TAU);g.fill();g.restore();}},
@@ -153,6 +137,89 @@
  /* paint(g, W, H, slide, st): slide from VoidAdData.slide(); st {t: seconds (keeps the background moving), slideT: seconds since this slide began,
     i: the line showing, p: 0..1 how far through that line the voice (or the reading clock) is}. Tall canvases put the motif on top and the words below;
     wide ones put the words on the left and the motif on the right. */
+ // The same master drawings are stamped on door glass, indoor signs and broadcasts.
+ // Paths are measured on a 100-unit cap height. No font downloads or image atlases.
+ const paths=new Map();
+ function shape(g,d,color,width=0){
+  if(!paths.has(d))paths.set(d,new Path2D(d));
+  if(width){g.lineWidth=width;g.strokeStyle=color;g.stroke(paths.get(d));}
+  else{g.fillStyle=color;g.fill(paths.get(d),'evenodd');}
+ }
+ function insignia(g,wire,x,y,r,t=0){
+  g.save();g.translate(x,y);g.scale(r/100,r/100);
+  if(wire){
+   // Cropped gym-club singlet, harness straps and a steel O-ring under tension.
+   const copper=g.createLinearGradient(0,-90,0,94);
+   copper.addColorStop(0,'#ffce87');copper.addColorStop(.37,'#ff7235');copper.addColorStop(1,'#bb2821');
+   for(const side of [-1,1]){
+    g.save();g.scale(side,1);
+    shape(g,'M3 -55L23 -72L24 -92L46 -78L76 -68Q100 -63 104 -20L80 -7L70 -37L63 -8L56 31L46 81L7 95L6 77L35 55L43 4Q22 12 4 1Z',copper);
+    shape(g,'M6 -46Q36 -66 63 -48L57 -18Q42 -4 7 -11Z','#ff9b50');
+    shape(g,'M6 11L37 10L32 29L6 35Z M6 43L30 35L26 51L6 66Z','#e34622');
+    shape(g,'M38 -84L12 -39M13 -15L67 9M15 -17L55 56','#1c1013',19);
+    shape(g,'M38 -84L12 -39M13 -15L67 9M15 -17L55 56','#ffe2af',5);
+    shape(g,'M48 29L40 35M39 17L33 22','#ffe2af',4);
+    shape(g,'M47 74L99 45L99 62L44 94Z','#ff652e');
+    g.restore();
+   }
+   g.beginPath();g.arc(0,-25,18,0,TAU);g.fillStyle='#140f13';g.fill();
+   g.strokeStyle='#fff3d7';g.lineWidth=8;g.stroke();
+   shape(g,'M0 -9V53L-9 67V95H9V67L0 53','#170f12',15);
+   shape(g,'M0 -9V53L-9 67V95H9V67L0 53','#fff1cf',6);
+   shape(g,'M-14 70H14M-14 82H14','#ff6a2d',6);
+  }else{
+   // Cupid’s bow around a heart socket, parted lips, a coiled lead and two pins.
+   g.lineJoin='round';g.lineCap='round';
+   const pink=g.createLinearGradient(0,-78,0,57);
+   pink.addColorStop(0,'#ffaad9');pink.addColorStop(.32,'#ff3199');pink.addColorStop(.66,'#c70b64');pink.addColorStop(1,'#ff64bc');
+   shape(g,'M-102 -24C-68 -32 -46 -98 0 -63C44 -98 66 -34 102 -24C74 -5 64 48 5 51C-58 53 -68 9 -102 -24Z',pink);
+   shape(g,'M-93 -24Q-52 -17 -26 -37Q-12 -47 0 -36Q14 -47 29 -36Q57 -18 93 -24C64 -17 43 19 2 18C-47 17 -62 -17 -93 -24Z','#230724');
+   shape(g,'M-61 -43Q-32 -77 -12 -61M-54 14Q-42 29 -25 32','#ffe3fb',6);
+   shape(g,'M0 4C-48 -20 -16 -48 0 -27C16 -48 48 -20 0 4Z','#ff4fa9');
+   shape(g,'M-8 -23V-14M8 -23V-14','#38082c',5);
+   shape(g,'M14 63C16 104 80 103 91 57Q95 37 108 42','#7defff',10);
+   g.translate(13,43+Math.sin(t*2.6)*4);g.rotate(-.23);
+   shape(g,'M-11 -12V-42M11 -12V-42','#fff4fc',7);
+   shape(g,'M-27 -19H27V-2Q27 17 10 19V29H-10V19Q-27 16 -27 -2Z','#160e2a',10);
+   shape(g,'M-27 -19H27V-2Q27 17 10 19V29H-10V19Q-27 16 -27 -2Z','#82f5ff');
+   shape(g,'M-5 -11L10 -2L-5 7Z','#29092c');
+  }
+  g.restore();
+ }
+ const industrial={
+  H:'M0 0H24V40H48V0H72V100H48V60H24V100H0Z',
+  A:'M0 100L12 0H60L72 100H47L45 80H27L25 100Z M29 60H43L39 19H33Z',
+  R:'M0 0H56L72 16V53L59 65L76 100H48L34 68H24V100H0Z M24 20V49H48V20Z',
+  D:'M0 0H53L72 19V81L53 100H0Z M24 20V80H47V20Z',
+  W:'M0 0H17L20 63L29 16H43L52 63L55 0H72L65 100H44L36 61L28 100H7Z',
+  I:'M9 0H63V19H48V81H63V100H9V81H24V19H9Z',
+  E:'M0 0H70V20H24V40H61V60H24V80H70V100H0Z'
+ };
+ const loops={
+  P:'M6 97V9H39C84 9 78 64 39 64H24',
+  L:'M8 8V76Q8 94 26 94H65',
+  U:'M6 8V65C6 107 66 107 66 65V8',
+  G:'M64 23C46 -8 5 6 5 52C5 106 65 107 65 65V56H42',
+  '&':'M67 93L19 40C-8 7 46 -5 46 24C46 44 6 48 6 74C6 103 51 103 67 54',
+  A:'M1 94L28 17Q35 -3 43 17L71 94M16 62H54',
+  Y:'M3 8L35 55L69 8M35 55V96'
+ };
+ function clubSign(g,wire,x,y,w,h){
+  g.save();g.translate(x+w/2,y+h/2);g.scale(w/1024,h/220);g.translate(-512,-110);
+  g.fillStyle=wire?'#110e10':'#140821';g.fillRect(0,0,1024,220);
+  insignia(g,wire,114,110,100);
+  g.translate(239,58);g.transform(1,0,wire?-.082:-.175,1,0,0);
+  const face=g.createLinearGradient(0,0,0,107);
+  face.addColorStop(0,wire?'#ffe2b3':'#fff5ff');face.addColorStop(.48,'#fffdfa');
+  face.addColorStop(.5,wire?'#fa9760':'#ffa6e3');face.addColorStop(1,wire?'#ff602a':'#ff43b7');
+  g.lineCap='round';g.lineJoin='round';
+  for(const ch of wire?'HARDWIRED':'PLUG&PLAY'){
+   if(wire)shape(g,industrial[ch],face);
+   else shape(g,loops[ch],ch==='&'?'#76edff':face,ch==='&'?10:15);
+   g.translate(86,0);
+  }
+  g.restore();
+ }
  function paint(g,W,H,slide,st){
   const L=LOOKS[slide.look]||LOOKS.news,P=slide.variant!=null?{...L.pal,v:slide.variant}:L.pal,tall=H>W*1.05,u=Math.min(W,H*(tall?.7:1.3))/100,t=st.t,T=st.slideT;
   const lay=tall?{x:W*.08,w:W*.84,mx:W*.5,my:H*.215,mr:Math.min(W*.27,H*.15),top:H*.42,bottom:H*.93,align:'center'}:{x:W*(slide.look==='district'?.075:.05),w:W*.56,mx:W*.81,my:H*.5,mr:Math.min(W*.15,H*.3),top:H*.16,bottom:H*.9,align:'left'};
@@ -198,10 +265,12 @@
   const blip=hash(Math.floor(t*7),hw?91:92);
   if(hw&&blip>.965){g.fillStyle='rgba(0,0,0,.22)';g.fillRect(0,0,W,H);}
   if(!hw&&blip>.94){const y=hash(Math.floor(t*7),93)*H*.75,h=H*(.01+.03*hash(Math.floor(t*7),94));g.drawImage(g.canvas,0,y,W,h,(hash(Math.floor(t*7),95)-.5)*W*.05,y,W,h);g.fillStyle='rgba(53,200,255,.12)';g.fillRect(0,y,W,h);}
+  const lockWidth=Math.min(W,H*.535);
+  clubSign(g,hw,(W-lockWidth)/2,H*.889,lockWidth,H*.111);
   // the spoken words, lit as they are said, in a band above the poster's footer
   const line=slide.lines[st.i]||slide.lines[0];if(!line?.text)return;
-  const top=H*.765,bottom=H*.885,f=fit(g,line.text,L.type.body,W*.86,u*5.2,u*2.6,3,bottom-top-u*2),lh=f.px*1.18,h=lh*f.lines.length;
-  const bq=g.createLinearGradient(0,top-u*3,0,bottom);bq.addColorStop(0,'rgba(0,0,0,0)');bq.addColorStop(.3,'rgba(0,0,0,.62)');bq.addColorStop(1,'rgba(0,0,0,.7)');g.fillStyle=bq;g.fillRect(0,top-u*3,W,bottom-top+u*3);
+  const top=H*.752,bottom=H*.885,f=fit(g,line.text,L.type.body,W*.86,u*5.2,u*2.6,3,bottom-top-u*2),lh=f.px*1.18,h=lh*f.lines.length;
+  const bq=g.createLinearGradient(0,top-u*3,0,bottom);bq.addColorStop(0,'rgba(0,0,0,0)');bq.addColorStop(.22,'#100d17');bq.addColorStop(1,'#100d17');g.fillStyle=bq;g.fillRect(0,top-u*3,W,bottom-top+u*3);
   g.globalAlpha=clamp(T/.4);g.font=L.type.body(f.px);words(g,f.lines,W*.07,top+(bottom-top-h)/2+f.px*.92,lh,count(line.text)*clamp((st.p||0)*1.1)+.6,P.ink,'rgba(255,255,255,.38)','center',W*.86);g.globalAlpha=1;
  }
  function label(g,L,text,x,y,u,align,width){if(!text)return 0;g.font='700 '+Math.round(u*3.5)+'px '+MONO;const w=g.measureText(text).width+u*3,bx=align==='center'?x+(width-w)/2:x;g.fillStyle=L.pal.hi;g.fillRect(bx,y-u*3.6,w,u*5);g.fillStyle=L===LOOKS.government||L===LOOKS.police?'#ffffff':L.pal.a;g.fillText(text,bx+u*1.5,y);return u*8;}
@@ -314,16 +383,64 @@
   hardwired:['sawtooth',[55,0,.28,41],[110,.06,.18],[165,.24,.3]],plugplay:['sine',[659,0,.12],[880,.1,.12],[1175,.2,.12],[1568,.3,.34]]};
  // how far (metres) each kind of board's voice carries (the owner, 7 Dec 2026: "make each screens sound go a little farther"; was wall 38, kiosk/mount 20, panel 12)
  const VOICE_RANGE={wall:52,kiosk:27,mount:27,panel:16},HUM_RANGE={wall:16,kiosk:8,mount:8,panel:5};
- /* THE VOICES (the owner, 6 Dec 2026): out on the street one board is always heard, sometimes two, quieter the further away. voices[0] and voices[1] are two
- channels; a channel's .feed is the feed talking on it. VOICE_FLOOR is the level of the nearest board however far (nothing is silent while you are out in the city,
- only checkpoints, menus, conversations, the radio's Relay and the NULL nightclub keep the street quiet, as the owner set before). */
- const VOICE_FLOOR=.06,NEAR_M=6,WALK_MPS=.6,WALK_ON=.35,WALK_OFF=1.4;
- /* (the owner, 7 Dec 2026) one board is ALWAYS heard on the street; right next to a board (NEAR_M metres, in front of it) only that one is heard; once you walk (WALK_MPS) a
-    second board joins it, the next nearest, and it leaves again a moment after you stop or reach a board. Each is panned to where its board is and louder the closer it is. */
+ // A feed can be shared by many physical screens on lower presets. Use
+ // separate gain and pan taps for nearby copies, sharing one decoder.
+ function screenField(s,me,yaw,blocked=false){
+  const dx=s.x-me.x,dz=s.z-me.z,dist=Math.hypot(dx,dz);
+  const radius=VOICE_RANGE[s.kind],d=Math.hypot(dist,Math.max(0,(s.y||0)-2)*.48);
+  const cosine=-(dx*s.nx+dz*s.nz)/Math.max(.5,dist);
+  const front=.2+.8*clamp(.5+.5*cosine)**1.35;
+  const k=clamp(1-d/radius),falloff=k*k*(3-2*k)/(1+(d/(radius*.39))**2);
+  const pan=clamp(.5+.5*(dx*Math.cos(yaw)-dz*Math.sin(yaw))/Math.max(1.5,dist))*2-1;
+  return {dist,pan,level:front*falloff*(blocked?.16:1),blocked};
+ }
+ function speakerMix(spots,limit,loud){
+  const ranked=spots.filter(s=>s.level>.003).sort((a,b)=>b.level-a.level);
+  const byFeed=new Map();
+  for(const s of ranked){
+   if(!byFeed.has(s.feed)){
+    if(byFeed.size>=limit)continue;
+    byFeed.set(s.feed,[]);
+   }
+   const taps=byFeed.get(s.feed);
+   if(taps.length<2)taps.push({s,weight:s.level*clamp(s.feed.slide?.gain??1)*(taps.length ? .55 : 1)});
+  }
+  let total=0;
+  for(const taps of byFeed.values())for(const t of taps)total+=t.weight;
+  for(const taps of byFeed.values())for(const t of taps)t.gain=t.weight*clamp(loud)*.86/Math.max(1,total);
+  return byFeed;
+ }
+ function voiceChannel(c,bus){
+  const gain=c.createGain();
+  const taps=[0,1].map(()=>{
+   const volume=c.createGain(),filter=c.createBiquadFilter(),pan=c.createStereoPanner?.();
+   volume.gain.value=0;filter.type='lowpass';filter.frequency.value=17000;filter.Q.value=.5;
+   gain.connect(volume);volume.connect(filter);
+   if(pan){filter.connect(pan);pan.connect(bus);}else filter.connect(bus);
+   return {volume,filter,pan};
+  });
+  return {gain,taps,level:0,panTo:0,x:0,z:0,feed:null};
+ }
+ function focus(v,points,now){
+  v.level=0;
+  v.taps.forEach(({volume,filter,pan},i)=>{
+   const p=points?.[i];
+   volume.gain.setTargetAtTime(p?.gain||0,now,.095);
+   if(!p)return;
+   const {s}=p;
+   filter.frequency.setTargetAtTime(s.blocked?1100:Math.max(4200,17000-s.dist*285),now,.18);
+   pan?.pan.setTargetAtTime(s.pan,now,.11);
+   v.level+=p.gain;
+   if(!i){v.panTo=s.pan;v.x=s.x;v.z=s.z;}
+  });
+ }
  const audio={ctx:null,voice:null,voices:[],hums:[],level:0};
  function ensureAudio(){
   const A=root.VoidAudio,vb=A?.bus?.('voice'),ab=A?.bus?.('ambient');if(!vb||!ab||!A.settings?.enabled)return null;
-  if(audio.ctx!==vb.context){audio.ctx=vb.context;const c=audio.ctx;audio.voices=[0,1].map(()=>{const gain=c.createGain(),pan=c.createStereoPanner?c.createStereoPanner():null;gain.gain.value=0;if(pan){gain.connect(pan);pan.connect(vb.node);}else gain.connect(vb.node);return {gain,pan,level:0,panTo:0,x:0,z:0,feed:null};});audio.voice=audio.voices[0];audio.hums=[];audio.amb=ab.node;}
+  if(audio.ctx!==vb.context){
+   audio.ctx=vb.context;audio.voices=[0,1,2].map(()=>voiceChannel(audio.ctx,vb.node));
+   audio.voice=audio.voices[0];audio.hums=[];audio.amb=ab.node;
+  }
   return audio.ctx.state==='running'?audio:null;
  }
  function humVoice(zone){
@@ -342,7 +459,7 @@
  /* Is this a moment to keep quiet? No player position (sound off, a pod, VR), not out on the street, standing in a checkpoint lane, a conversation, a menu,
     or the radio's Relay talking. Returns 0 (silent) .. 1. */
  function loudness(me,quarter){
-  if(quarter==='highway')return 0;   // the highway billboards are always silent (the owner, 7 Dec 2026: "without their sound")
+  if(quarter==='highway'||quarter==='solar'||root.VoidCinematicPresentation?.active)return 0;   // the highway billboards are always silent (the owner, 7 Dec 2026: "without their sound")
   // NeoChinatown's streets (and its alleys), Low Quay's city and High Quay: nowhere else (the NULL nightclub, the Corporate District, the Temple and every station stay quiet)
   const quay=quarter==='lowquay'?'low-quay-city':quarter==='highquay'?'high-quay-tech':null;
   if(!me||!(quay?me.area===quay:(me.area==='neochinatown'||me.area==='alley')))return 0;
@@ -402,7 +519,7 @@
     dropped(name,pos), mat(key,hex,opts), glowMat(key,hex,level), textures, owned}. Returns {wall(w,p,ry), kiosk(p,ry), mount(p,ry) (a street-level screen flat on a wall), extras(), tick(dt), dispose(), ...}.
     wall() and kiosk() return false where no screen may stand (the location table), so the caller leaves the wall bare. */
  function street(env){
-  const {B,scene,quality,quarter}=env,tier=TIER[quality]||TIER.medium,feeds=new Map(),counts={},spots=[];let lastLoud=0,lastRank=0,lastSecond=null,drawTimer=0,audioTimer=0,turn=0,clock=0,disposed=false,lead=null,secondOn=false,walkT=0,stillT=0,prevX=null,prevZ=null,prevT=0;
+  const {B,scene,quality,quarter}=env,tier=TIER[quality]||TIER.medium,feeds=new Map(),counts={},spots=[];let lastLoud=0,lastRank=0,lastSecond=null,drawTimer=0,audioTimer=0,turn=0,clock=0,disposed=false,lead=null,secondOn=false;
   const caseM=env.mat('adscreen-case','#0c0d11',{rough:.42,metal:.85}),trimM=env.mat('adscreen-trim','#2a2d33',{rough:.35,metal:.9}),lampM=env.glowMat('adscreen-lamp','#dfe9ff',.9),ledM=env.glowMat('adscreen-led','#ff2b2b',1.2);
   const glows={oldtown:env.glowMat('adscreen-glow-oldtown','#ff3fb4',1),port:env.glowMat('adscreen-glow-port','#ffb347',1),avenue:env.glowMat('adscreen-glow-avenue','#38e8ff',1),corporate:env.glowMat('adscreen-glow-corporate','#e8f0ff',.8)};
   const surface=(s,zone)=>s==='case'?caseM:s==='trim'?trimM:s==='lamp'?lampM:s==='led'?ledM:glows[zone]||glows.avenue;
@@ -433,31 +550,49 @@
   function tick(dt){
    if(disposed||!feeds.size)return;clock+=dt;
    const me=root.VoidMusicArea&&performance.now()-root.VoidMusicArea.at<2000?root.VoidMusicArea:null,loud=loudness(me,quarter),au=ensureAudio();lastLoud=loud;
-   // who is heard: the board nearest you leads and its feed speaks; now and then the next nearest joins it. Nearer is louder; far away is quiet but never silent.
+   // Rank audible recorded sources even at a standstill. Keep visual updates independent.
    audioTimer-=dt;
    if(audioTimer<=0){audioTimer=.1;const near=[],bests=new Map();
     const yaw=root.VoidAudio?.cameraYaw?.(me?.yaw)??me?.yaw??0;
-    // walking: how long the listener has been moving (a jump of more than 30 m/s is a teleport, not a step)
-    // (the position may only update now and then, so speed is measured between the moments it changed)
-    const wall=performance.now()/1000;if(!me){prevX=null;walkT=0;stillT=0;}else if(prevX===null){prevX=me.x;prevZ=me.z;prevT=wall;}else{const d=Math.hypot(me.x-prevX,me.z-prevZ),el=Math.max(.05,wall-prevT);
-     if(d>=.15){const sp=d/el;prevX=me.x;prevZ=me.z;prevT=wall;if(sp>WALK_MPS&&sp<30){walkT+=el;stillT=0;}else if(sp>=30){walkT=0;stillT=0;}}
-     else if(el>=.5){stillT+=el;walkT=0;prevT=wall;}}
-    // only a board with something recorded to say can lead (a leaderboard slide or an unrecorded line is silent), so a voice is always heard when any board can speak
-    const canSay=new Map();for(const f of feeds.values())canSay.set(f,!!f.slide&&f.slide.kind!=='board'&&f.slide.lines.some(l=>l.say&&root.VoidVoiceClips?.has?.(f.slide.speaker,l.say)));
-    if(me)for(const s of spots){const dx=s.x-me.x,dz=s.z-me.z,front=-(dx*s.nx+dz*s.nz)>-.5?1:.45,v=heard(dx,dz,yaw,VOICE_RANGE[s.kind]);s.level=v.level*front;s.dist=Math.hypot(dx,dz);s.heard=Math.max(s.level,VOICE_FLOOR*front);s.pan=v.level>0?v.pan:heard(dx,dz,yaw,1e6).pan;
-     if(D.ZONES[s.zone].speaks&&canSay.get(s.feed)){const b=bests.get(s.feed);if(!b||s.heard>b.heard||(s.heard===b.heard&&s.dist<b.dist))bests.set(s.feed,s);}const h=heard(dx,dz,yaw,HUM_RANGE[s.kind]);if(h.level>0)near.push({s,level:h.level,pan:h.pan});}
-    const rank=[...bests.values()].sort((a,b)=>b.heard-a.heard||a.dist-b.dist),V=audio.voices;
-    lead=loud>0&&rank[0]?rank[0]:null;const nearOne=!!lead&&lead.dist<NEAR_M&&lead.level>0;
-    if(walkT>=WALK_ON)secondOn=true;else if(stillT>=WALK_OFF)secondOn=false;
-    // (the owner, 7 Dec 2026: "it seems you can only hear one at a time") walking past a board no longer silences the second voice: right next to one
-    // and standing still you hear only that one; while you walk you hear two, even as you pass close by a board
-    const second=loud>0&&secondOn&&(!nearOne||walkT>=WALK_ON)&&rank[1]?rank[1]:null;lastRank=rank.length;lastSecond=second;
-    for(const f of feeds.values()){const was=f.allow;f.allow=lead&&lead.feed===f?[V[0],V[1]]:second&&second.feed===f?[V[1],V[0]]:null;if(f.allow&&!was)wake(f);}
+    const eligible=[],club=quarter==='lowquay'?root.VoidLowQuayClub:null;
+    const inside=me&&club?.venueAt(me.x,me.z);
+    const canSay=new Set();
+    for(const f of feeds.values())if(f.slide&&f.slide.kind!=='board'&&D.ZONES[f.zone].speaks&&
+     f.slide.lines.some(l=>l.say&&root.VoidVoiceClips?.has?.(f.slide.speaker,l.say)))canSay.add(f);
+    if(me&&loud>0)for(const s of spots){
+     const blocked=club&&inside!==club.venueAt(s.x,s.z);
+     Object.assign(s,screenField(s,me,yaw,blocked));
+     if(s.level<=.003)continue;
+     if(canSay.has(s.feed))eligible.push(s);
+     const h=heard(s.x-me.x,s.z-me.z,yaw,HUM_RANGE[s.kind]);
+     if(h.level>0)near.push({s,level:h.level*s.level,pan:s.pan});
+    }
+    const mix=speakerMix(eligible,quality==='low'?2:3,loud);
+    const V=audio.voices,picks=[...mix.values()];
+    lead=picks[0]?.[0].s||null;lastSecond=picks[1]?.[0].s||null;
+    lastRank=mix.size;secondOn=lastRank>1;
+    for(const f of feeds.values())if(!mix.has(f))f.allow=null;
     if(au){
-     // a channel's level follows the board talking on it (or the leader while it is between lines): nearer is louder
-     V.forEach((v,i)=>{const sp=v.feed?bests.get(v.feed):i===0?lead:null,off=i===1&&!(second&&(!v.feed||second.feed===v.feed)),target=sp&&loud>0&&!off?Math.min(1,sp.heard*1.5)*loud*(v.feed?.slide?.gain??1):0;v.level=target;v.gain.gain.setTargetAtTime(target,au.ctx.currentTime,.12);if(sp){v.x=sp.x;v.z=sp.z;v.panTo=sp.pan;if(v.pan)v.pan.pan.setTargetAtTime(sp.pan,au.ctx.currentTime,.1);}});
-     if(loud<=0)for(const v of V)if(v.feed)stopClip(v.feed);
-     {const v=V[1];if(v&&v.feed&&(!second||second.feed!==v.feed)&&v.gain.gain.value<.015)stopClip(v.feed);}
+     // Keep the same channel through rank changes. Fade old sources before reuse.
+     const spare=[];
+     for(const v of V){
+      const taps=mix.get(v.feed);
+      if(taps){focus(v,taps,au.ctx.currentTime);continue;}
+      if(v.feed){
+       focus(v,null,au.ctx.currentTime);
+       if(v.taps.some(t=>t.volume.gain.value>.004))continue;
+       stopClip(v.feed);
+      }
+      spare.push(v);
+     }
+     for(const [f,taps] of mix){
+      const v=f.chan||spare.shift(),was=f.allow;
+      f.allow=v?[v]:null;
+      if(!v||f.chan)continue;
+      focus(v,taps,au.ctx.currentTime);
+      if(f.allow&&!was)wake(f);
+     }
+     for(const v of spare)focus(v,null,au.ctx.currentTime);
      // the nearest two screens hum
      near.sort((a,b)=>b.level-a.level);const want=loud>0?near.slice(0,2):[];
      for(let i=0;i<2;i++){const n=want[i];let h=audio.hums[i];if(!n){if(h&&h.level){h.level=0;h.gain.gain.setTargetAtTime(0,au.ctx.currentTime,.3);h.spot=null;}continue;}
@@ -476,8 +611,8 @@
    for(const f of feeds.values())if(f.spots.some(s=>seen(s,cp,fw.x,fw.z)))list.push(f);
    if(!list.length){drawTimer=.2;return;}drawTimer=Math.max(1/tier.paints,1/tier.fps/list.length);paintFeed(list[turn++%list.length]);
   }
-  function dispose(){disposed=true;for(const f of feeds.values())stopClip(f);for(const h of audio.hums){if(!h)continue;try{h.gain.gain.value=0;for(const o of h.nodes)o.stop();h.gain.disconnect();h.pan?.disconnect();}catch{}}audio.hums=[];for(const v of audio.voices)try{v.gain.gain.value=0;v.feed=null;}catch{}feeds.clear();spots.length=0;lead=null;if(api.current===handle)api.current=null;}
-  const handle={wall,kiosk,mount,extras,tick,dispose,quarter,get feeds(){return [...feeds.values()];},get spots(){return spots;},get lead(){return lead;},get walk(){return {walkT,stillT,secondOn,loud:lastLoud,ranked:lastRank,second:lastSecond?.feed?.id||null,lead:lead?.feed?.id||null,channels:audio.voices.map(v=>v.feed?.id||null)};},
+  function dispose(){disposed=true;for(const f of feeds.values())stopClip(f);for(const h of audio.hums){if(!h)continue;try{h.gain.gain.value=0;for(const o of h.nodes)o.stop();h.gain.disconnect();h.pan?.disconnect();}catch{}}audio.hums=[];for(const v of audio.voices)try{for(const {volume} of v.taps){volume.gain.cancelScheduledValues(audio.ctx.currentTime);volume.gain.value=0;}v.feed=null;}catch{}feeds.clear();spots.length=0;lead=null;if(api.current===handle)api.current=null;}
+  const handle={wall,kiosk,mount,extras,tick,dispose,quarter,get feeds(){return [...feeds.values()];},get spots(){return spots;},get lead(){return lead;},get walk(){return {secondOn,loud:lastLoud,ranked:lastRank,second:lastSecond?.feed?.id||null,lead:lead?.feed?.id||null,channels:audio.voices.map(v=>v.feed?.id||null)};},
    // for tests: move a feed on by one slide, or to the first slide of a kind / id
    skip(id,want){const f=feeds.get(id);if(!f)return null;for(let n=0;n<400;n++){stopClip(f);nextSlide(f);if(!f.slide)return null;if(!want||f.slide.kind===want||f.slide.cat===want||f.slide.id===want)break;}f.i=-1;f.lineT=0;f.dur=0;return f.slide;},
    paintAll(){for(const f of feeds.values())paintFeed(f);}};
@@ -501,6 +636,6 @@
   const dispose=h.dispose;
   return Object.assign(h,{meshes:merged,dispose(){dispose.call(h);for(const m of merged)m.dispose();for(const t of textures)t.dispose();for(const m of owned)m.dispose();}});
  }
- const api={LOOKS,CHIMES,ZONE_SOUND,TIER,VOICE_RANGE,HUM_RANGE,paint,housing,place,axes,FACES,street,quay,loudness,audio,current:null,fit,wrap,artCache};
+ const api={clubSign,insignia,screenField,speakerMix,LOOKS,CHIMES,ZONE_SOUND,TIER,VOICE_RANGE,HUM_RANGE,paint,housing,place,axes,FACES,street,quay,loudness,audio,current:null,fit,wrap,artCache};
  root.VoidAdScreens=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

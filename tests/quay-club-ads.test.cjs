@@ -39,13 +39,14 @@ test('every ad has its own 2D poster; a long ad has three that change in step wi
  // the pictures are flat images: nothing on a screen loads a character model, skeleton or animation
  const screens=fs.readFileSync(path.join(__dirname,'../void-runner/ad-screens.js'),'utf8');assert.ok(!/ImportMesh|loadContainer|AnimationGroup|\.glb|\.vrpak/.test(screens));
 });
-test('only Low Quay and High Quay show them, weighted 32.5 / 32.5 / 35; nowhere else changes',()=>{
+test('only Low Quay and High Quay show them, with distinct nightlife and capital playlists; nowhere else changes',()=>{
  for(const z of Object.keys(D.ZONES)){const cats=Object.keys(D.adsFor(z,{relay}));const quay=z==='lowquay'||z==='highquay';
   assert.equal(cats.includes('hardwired'),quay,z);assert.equal(cats.includes('plugplay'),quay,z);if(!quay)assert.equal(D.weightsOf(z),null,z+' keeps its even rotation');}
- for(const z of ['lowquay','highquay']){const w=D.weightsOf(z);assert.equal(w.hardwired,.325);assert.equal(w.plugplay,.325);assert.ok(Math.abs(w.other-.35)<1e-9);
-  const n={hardwired:0,plugplay:0,other:0};let total=0,ids=new Set();
+ for(const z of ['lowquay','highquay']){const w=D.weightsOf(z);const share=z==='lowquay'?.325:.07;assert.equal(w.hardwired,share);assert.equal(w.plugplay,share);
+  if(z==='highquay')assert.ok(w.corporate+w.tech+w.government>.55);
+  const n=Object.fromEntries(Object.keys(w).map(k=>[k,0]));let total=0,ids=new Set();
   for(let seed=1;seed<=40;seed++){const p=D.programme(z,{relay,seed});
-   p.forEach((s,i)=>{const k=s.type==='ad'&&(s.ad.cat==='hardwired'||s.ad.cat==='plugplay')?s.ad.cat:'other';n[k]++;total++;if(s.type==='ad')ids.add(s.ad.id);
+   p.forEach((s,i)=>{const k=s.type==='ad'&&Object.hasOwn(w,s.ad.cat)?s.ad.cat:'other';n[k]++;total++;if(s.type==='ad')ids.add(s.ad.id);
     if(i&&s.type==='ad'&&p[i-1].type==='ad')assert.notEqual(s.ad.id,p[i-1].ad.id,'no ad twice running');});}
   for(const k of Object.keys(n))assert.ok(Math.abs(n[k]/total-w[k])<.03,z+' '+k+' share '+(n[k]/total).toFixed(3));
   for(const a of club)assert.ok(ids.has(a.id),z+' plays '+a.id);}

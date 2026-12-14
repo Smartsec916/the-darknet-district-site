@@ -146,7 +146,10 @@
   function nearest(me,at){const cand=[];if(me)cand.push({x:me.x,z:me.z,local:true});
    for(const p of root.VoidRemotePlayers?.peers||[])if(p.drawn&&Number.isFinite(p.x)&&Number.isFinite(p.z)&&!p.under)cand.push({x:p.x,z:p.z});
    let best=null,bd=Infinity;for(const c of cand){const d=Math.hypot(c.x-at.x,c.z-at.z);if(d<bd){bd=d;best=c;}}return best&&{...best,d:bd};}
-  function attend(time,me){const at=aboard&&train?{x:train.position.x+pos.x,z:train.position.z+pos.z}:pos,p=nearest(me,at);look.on=false;if(!p||p.d>GLANCE.range||!node)return;
+  function attend(time,me){
+   // The stairs and underpass cross the same XZ as passengers on the platform.
+   if(!aboard&&me&&Math.abs(root.VoidLowQuay?.groundHeight?.(me.z,me.x)||0)>1.45)me=null;
+   const at=aboard&&train?{x:train.position.x+pos.x,z:train.position.z+pos.z}:pos,p=nearest(me,at);look.on=false;if(!p||p.d>GLANCE.range||!node)return;
    const off=Math.abs(wrap(Math.atan2(p.x-at.x,p.z-at.z)-state.yaw))*180/Math.PI;if(off>GLANCE.cone)return;
    const close=p.d<GLANCE.close&&off<75;
    if(!close&&time>=look.next){look.next=time+range(GLANCE.every,Math.random());if(Math.random()<GLANCE.chance)look.until=time+range(GLANCE.hold,Math.random());}

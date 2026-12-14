@@ -196,9 +196,9 @@
   // The Function Gate end of the Avenue. The owner: no Darknet District advertisements near the Corporate District. WarFlying ads play here too (the owner, 6 Dec 2026: they "will be shown everywhere currently in the game").
   corporate:{name:'Function Gate end of the Avenue',cats:['corporate','government','health','warflying'],speaks:true},
   /* LOW QUAY and HIGH QUAY (the owner, 7 Dec 2026). Their pool is every general category (the same ads as the other cities) plus the two nightclub campaigns, which are shown
-     nowhere else. weights: the share of playback each venue gets; everything else shares the rest (so 32.5% + 32.5% + 35%). Configurable: setWeights(). */
+     nowhere else. weights: the share of playback each category gets. Low Quay favours clubs, High Quay favours institutions. Configurable: setWeights(). */
   lowquay:{name:'Low Quay',cats:['hardwired','plugplay','food','dating','cyber','health','housing','transport','tech','corporate','warflying'],speaks:true,weights:{hardwired:.325,plugplay:.325}},
-  highquay:{name:'High Quay',cats:['hardwired','plugplay','food','dating','cyber','health','housing','transport','tech','corporate','warflying'],speaks:true,weights:{hardwired:.325,plugplay:.325}}
+  highquay:{name:'High Quay',cats:['hardwired','plugplay','food','health','housing','transport','tech','corporate','government','warflying'],speaks:true,weights:{hardwired:.07,plugplay:.07,corporate:.29,tech:.21,housing:.09,government:.09}}
  };
  // Quarters that are not NeoChinatown streets: their screens are placed by the scene itself (low-quay-city.js, high-quay.js), and NeoChinatown's checkpoints do not apply there.
  /* 'highway': the freight highways' roadside billboards (the owner, 7 Dec 2026: "Add the Low Quay ads along the highway without their sound. Stagger them").
