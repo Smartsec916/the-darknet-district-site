@@ -4,6 +4,14 @@
  "format": "ogg/vorbis 24 kHz mono",
  "note": "Lines voiced outside the Kokoro pipeline. voice-clips.js merges these with manifest.json; a speaker's live effect (Iris: android) still applies.",
  "lines": {
+  "admin-residency": {
+   "speaker": "admin",
+   "text": "Hey, Runner. Admin here. Now that you're in High Quay, you qualify for permanent residency. See Ellis at the housing desk on the ground floor of Meridian House. Pick a place you like. Your keycard's on me.",
+   "file": "extra/admin-residency.ogg",
+   "voice": "Admin",
+   "voiceId": "DMyrgzQFny3JI1Y1paM5",
+   "source": "Permanent residency Comms call"
+  },
   "m014-venn-freight": {
    "speaker": "greenhouse-receiver",
    "text": "Once you've dropped off the rest, come see me if you're looking for another load. We send produce to both Quays. And if you're coming up from Low Quay, I can usually use another pallet of loam.",

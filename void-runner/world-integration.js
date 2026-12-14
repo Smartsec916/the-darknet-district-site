@@ -27,6 +27,9 @@ launch=async function(){const owner=VoidFlightSession.active;if(modernMenuPendin
 const worldEnterWalking=enterWalking;
 async function resumeSavedWorld(){
  if(VoidUniverse.locations[state.location]?.type==='arrival')return launch();
+ const saved=state,token=preparationGeneration;
+ const valid=()=>state===saved&&token===preparationGeneration&&!VoidFlightSession.active;
+ if(await globalThis.VoidApartments?.wakeAtHome?.(saved,valid)||!valid())return;
  if(!state.story?.flags?.flightCheckpoint)C.socialEntry(state);
  await dock();
 }

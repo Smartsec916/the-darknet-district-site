@@ -1384,6 +1384,14 @@ def grant_keycard(db, uid):
     return jsonify(items_service.grant_card(db, uid, request.get_json(silent=True)))
 
 
+@api.post('/residency')
+@signed_in
+def player_residency(db, uid):
+    import void_runner_properties as properties
+    require_handle_if_guest(db, uid, 'Register a District handle before claiming a permanent home.')
+    return jsonify(properties.residency(db, uid, request.get_json(silent=True)))
+
+
 @api.route('/developer/properties', methods=['GET', 'POST'])
 @signed_in
 def property_registry(db, uid):

@@ -78,7 +78,76 @@ def mission_entrances(content):
     return result
 
 
-def assign(db, body, editor):
+
+def policy():
+    import json
+    from pathlib import Path
+    return json.loads((Path(__file__).parent / 'void-runner' / 'residency-policy.json').read_text(encoding='utf-8'))
+
+
+def listings(config, rec, content):
+    excluded = set(rec.get('units', {})) | set(rec.get('encounterHomes', {})) | set(npc_units(content))
+    reserved = mission_entrances(content)
+    doors = inventory()['apartments']['doors']
+    for entrance, slots in config['buildings'].items():
+        door = doors.get(entrance)
+        if (not door or entrance in reserved or door.get('family') != 'city'
+                or door.get('style') not in ('normal', 'luxury')):
+            continue
+        city = {'low-quay': 'Low Quay', 'high-quay': 'High Quay'}.get(door['quarter'], 'NeoChinatown')
+        for slot in sorted(set(slots)):
+            unit = f'residence/{entrance}/{slot}'
+            if type(slot) is int and 0 <= slot < 10 and unit not in excluded:
+                yield dict(unit=unit, city=city, system='Tessaly' if city=='NeoChinatown' else 'Stale',
+                           door=entrance, building=door['number'], number=101+slot, style=door['style'])
+
+
+def _eligible(account):
+    save = (account or {}).get('save') or {}
+    flags = (save.get('story') or {}).get('flags') or {}
+    return (save.get('location') == 'low-quay' and flags.get('districtBadge') is True
+            and not flags.get('podWakePending') and not save.get('travel'))
+
+
+def residency(db, uid, body):
+    """Return only this player's home and vacant units. Never accept a target user."""
+    from firebase_admin import firestore
+    import void_runner_items as items
+    import void_runner_live_content as live
+    if not isinstance(body, dict) or set(body) not in (set(), {'revision', 'unit'}):
+        raise DraftError('Select one listed apartment.')
+    owner = items._tag(uid)
+    if body:
+        assign(db, dict(body, player=uid), uid, self_service=True)
+    config = policy()
+
+    @firestore.transactional
+    def view(tx):
+        rec = registry_ref(db).get(transaction=tx).to_dict() or {}
+        account = db.collection('vr_players').document(owner).get(transaction=tx).to_dict()
+        eligible = _eligible(account)
+        result = dict(revision=rec.get('revision', 0), eligible=eligible, available=[], home=None,
+                      walkMetres=config['walkMetres'], arrivalSeconds=config['arrivalSeconds'])
+        owned = [unit for unit, tenant in rec.get('units', {}).items() if tenant.get('owner') == owner]
+        if owned:
+            result['assigned'] = True
+            bag = items._clean_player(items._player_ref(db, uid).get(transaction=tx).to_dict())
+            for unit in sorted(owned):
+                if not rec['units'][unit].get('permanent'):
+                    continue
+                card = bag['cards'].get(hashlib.sha256(('resident/' + unit).encode()).hexdigest())
+                if card and card.get('issuedTo') == owner and unit in card.get('doors', []):
+                    result['home'] = unit
+                    break
+        elif eligible:
+            version = (live._state_ref(db).get(transaction=tx).to_dict() or {}).get('live', 0)
+            content = (live._version_ref(db, version).get(transaction=tx).to_dict() or {}).get('content') if version else {}
+            result['available'] = list(listings(config, rec, content))
+        return result
+    return view(db.transaction())
+
+
+def assign(db, body, editor, *, self_service=False):
     from firebase_admin import firestore
     import void_runner_live_content as live
     import void_runner_items as items
@@ -100,6 +169,13 @@ def assign(db, body, editor):
     def write(tx):
         rec = ref.get(transaction=tx).to_dict() or {}
         revision, units = rec.get('revision', 0), dict(rec.get('units', {}))
+        if self_service:
+            owner = hashlib.sha256(player.encode()).hexdigest()
+            existing = [key for key, tenant in units.items() if tenant['owner'] == owner]
+            if unit in existing:
+                return rec  # retry after losing the confirmation response
+            if existing:
+                raise DraftError('You already have a permanent home.', 409)
         if revision != body['revision']:
             raise DraftError('Assignments changed. Refresh the map before editing.', 409)
         card_id = hashlib.sha256(('resident/' + unit).encode()).hexdigest()
@@ -128,7 +204,14 @@ def assign(db, body, editor):
             account = db.collection('vr_players').document(owner).get(transaction=tx).to_dict()
             if not account:
                 raise DraftError('The player needs a saved campaign.', 404)
+            if self_service:
+                if not _eligible(account):
+                    raise DraftError('Reach the Quays and save your campaign first.', 409)
+                if not any(row['unit'] == unit for row in listings(policy(), rec, content)):
+                    raise DraftError('This apartment is not offered for residency.', 409)
             units[unit] = {'owner': owner, 'name': account.get('handle') or 'Player resident'}
+            if self_service or rec.get('units', {}).get(unit, {}).get('permanent'):
+                units[unit]['permanent'] = True
             holder = items._player_ref(db, player)
             bag = items._clean_player(holder.get(transaction=tx).to_dict())
             number = int(slot) + (1 if family == 'container' else 101)

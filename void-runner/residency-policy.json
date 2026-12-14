@@ -1,0 +1,38 @@
+{
+  "walkMetres": 24,
+  "arrivalSeconds": 14,
+  "buildings": {
+    "apt-avenue-n-23": [
+      2,
+      5,
+      8
+    ],
+    "apt-avenue-n-51": [
+      2,
+      5,
+      8
+    ],
+    "apt-low-quay-102": [
+      3,
+      6
+    ],
+    "apt-low-quay-108": [
+      3,
+      6
+    ],
+    "apt-high-quay-201": [
+      3,
+      6,
+      9
+    ],
+    "apt-high-quay-202": [
+      3,
+      6
+    ],
+    "apt-high-quay-203": [
+      3,
+      6,
+      9
+    ]
+  }
+}

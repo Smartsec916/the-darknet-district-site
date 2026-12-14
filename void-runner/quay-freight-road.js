@@ -321,6 +321,7 @@
  VoidInteractions.register('quay-manifest',freightDesk);
  VoidInteractions.register('hq-resident',({item,resume})=>{
   const p=HQ.residents.find(person=>person.id===item.character);
+  if(p?.id==='ellis-house'&&root.VoidApartments?.housingDesk)return root.VoidApartments.housingDesk(resume);
   if(p)talk('',[{who:p.name,text:p.line,unvoiced:true}],resume,'BACK',p.role);
  });
  let cast=null;

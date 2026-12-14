@@ -327,6 +327,134 @@
    if(d.slot!=null){const o=(wl.open||[]).find(x=>x.slot===d.slot);const inst=o&&((visit?.list||[]).find(a=>a.key===o.key)||open().find(a=>a.key===o.key));if(inst&&!(inst.residenceSlot!=null?roomLocked(inst):o.locked)){enterFlat(inst);return;}}}}catch{}},120);
  // the apartment the player is inside now ('<mission>/<id>'), for the mission engine's place events
  function inside(){const wl=here();return wl&&wl.part==='flat'&&wl.apt?wl.apt.mission+'/'+wl.apt.id:null;}
- Object.assign(root.VoidApartments,{open,allowed,inUse,inside,presentCard,enterDoor,enterHall,enterFlat,backToStreet,backToHall,useAP,setPreview(p){preview=p||null;},resetRun(){preview=null;for(const x of [screenOff,screenSet,lightOff,lightSet])x.clear();},streetDoorsBuild:streetDoors,streetPrompts});
+ // Ownership lives in the property registry. Only the message read state
+ // and date are campaign flags. Never restore a unit from local storage.
+ const tenant=()=>root.VoidAccount?.user?.uid&&!root.VoidAccount.guestOnly&&!root.VoidDevTest?.active?root.VoidAccount.user.uid:null;
+ const status=(body={})=>root.VoidConsumableGame.request('residency',body);
+ let district=null,desk=null;
+ function inCapital(){
+  return typeof mode!=='undefined'&&mode==='walking'&&typeof walkingLocation!=='undefined'&&walkingLocation?.id==='high-quay-city'&&
+   typeof walker!=='undefined'&&walker&&tenant();
+ }
+ function free(){
+  return !root.VoidLiveContent?.nearBlocked?.()&&!root.VoidPersonalDevice?.isOpen&&!root.VoidCinematicPresentation?.active&&
+   !root.VoidEncounterGame?.active&&!(typeof speech!=='undefined'&&speech)&&!document.hidden&&!document.querySelector('dialog[open]');
+ }
+ function invite(){
+  const flags=playerState().story.flags;
+  if(flags.v1m_residency_start)return;
+  flags.v1m_residency_start=Math.floor(Date.now()/1000);
+  const message=LC().inbox('comms').find(m=>m.id==='residency/start');
+  if(!message){delete flags.v1m_residency_start;return;}
+  LC().deliver({messages:[message]});
+  save();
+ }
+ setInterval(()=>{
+  if(!inCapital()){district=null;return;}
+  const now=performance.now(),account=tenant(),s=playerState();
+  if(!district||district.state!==s||district.account!==account)
+   district={state:s,account,x:walker.x,z:walker.z,metres:0,seconds:0,last:now,retry:0};
+  const d=district,dt=Math.min(1,(now-d.last)/1000),step=Math.hypot(walker.x-d.x,walker.z-d.z);
+  d.last=now;d.x=walker.x;d.z=walker.z;
+  if(s.story.flags.v1m_residency_start||s.story.flags.podWakePending||!free())return;
+  if(step<7)d.metres+=step;
+  d.seconds+=dt;
+  if(!d.policy&&now>=d.retry){
+   d.retry=now+30000;
+   status().then(r=>{if(r.eligible&&!r.assigned)d.policy=r;else if(r.assigned)d.retry=Infinity;}).catch(()=>{});
+  }
+  if(d.policy&&d.seconds>=d.policy.arrivalSeconds&&d.metres>=d.policy.walkMetres&&!root.VoidAudio?.voiceStatus?.active)invite();
+ },500);
+ async function housingDesk(resume){
+  const owner=tenant(),s=playerState(),location=typeof walkingLocation!=='undefined'&&walkingLocation;
+  const fresh=()=>owner===tenant()&&s===playerState()&&location===walkingLocation;
+  if(!owner){resume?.();announce('Register a District account to claim a home.');return;}
+  if(desk){resume?.();return;}
+  const modal=document.createElement('dialog');modal.className='residency-desk';desk=modal;
+  const text=(tag,value,container=modal)=>{const el=document.createElement(tag);el.textContent=value;container.append(el);return el;};
+  text('small','MERIDIAN HOUSE   /   HIGH QUAY');
+  text('h2','Permanent residency');
+  const note=text('p','Ellis is checking the register…'),fields=text('div',''),actions=text('footer','');
+  const cancel=text('button','Leave',actions);cancel.onclick=()=>modal.close();
+  document.body.append(modal);
+  modal.onclose=()=>{desk=null;modal.remove();if(fresh())resume?.();};
+  document.exitPointerLock?.();modal.showModal();
+  async function show(){
+   const data=await status();
+   if(!fresh()||!modal.open)return modal.close();
+   if(data.assigned){note.textContent=data.home?'Your home is registered. The keycard is in your inventory.':'You already have a property assignment.';return;}
+   if(!data.eligible){note.textContent='Save your journey in the Quays to confirm eligibility, then come back.';return;}
+   if(!s.story.flags.v1m_residency_start){note.textContent='Take a short walk around High Quay. Admin will call when your paperwork is ready.';return;}
+   if(!data.available.length){note.textContent='Every listed home is taken. Please check back later.';return;}
+   note.textContent='Ellis · No fees or deposit. This becomes your permanent home and normal wake-up address. Take your time.';
+   const labels=[['system','Star system'],['city','City'],['building','Building entrance'],['number','Apartment']];
+   const list=labels.map(([,title])=>text('select','',text('label',title,fields)));
+   const summary=text('p','',fields),button=text('button','Review address',actions);
+   let selected,review=false;
+   function filter(start){
+    let pool=data.available;
+    labels.forEach(([key],i)=>{
+     const select=list[i];
+     if(i>=start)select.replaceChildren(...[...new Set(pool.map(row=>String(row[key])))].map(v=>new Option(v,v)));
+     pool=pool.filter(row=>String(row[key])===select.value);
+     select.onchange=()=>filter(i+1);
+    });
+    selected=pool[0];review=false;button.textContent='Review address';
+    summary.textContent=selected.style==='luxury'?'Luxury apartment':'Contemporary apartment';
+   }
+   filter(0);
+   button.onclick=async()=>{
+    if(!fresh())return modal.close();
+    if(!review){review=true;summary.textContent='Confirm '+selected.system+' / '+selected.city+' · Building '+selected.building+' · Apartment '+selected.number+' as your only permanent home?';button.textContent='Confirm residency';return;}
+    button.disabled=cancel.disabled=true;modal.oncancel=e=>e.preventDefault();
+    for(const l of list)l.disabled=true;
+    try{
+     const result=await status({revision:data.revision,unit:selected.unit});
+     if(!fresh())return modal.close();
+     if(result.home!==selected.unit)throw Error('Please recheck your assignment.');
+     root.VoidConsumableGame.refresh().catch(()=>{});
+     summary.textContent='Keycard issued · Apartment '+selected.number;
+     note.textContent='Ellis · That’s your place now. Welcome home.';
+    }catch(err){note.textContent='Reopen the register to check the latest assignment. '+err.message;}
+    finally{button.remove();cancel.disabled=false;modal.oncancel=null;}
+   };
+  }
+  try{await show();}catch(e){note.textContent='The property register is unavailable. '+e.message;}
+ }
+ async function wakeAtHome(s,valid=()=>true){
+  const uid=tenant(),flags=s.story?.flags;
+  if(!uid||!flags?.districtBadge||flags.podWakePending||s.travel||s.contract||transition||root.VoidDevTest?.active)return false;
+  const previous=s.location,prior=visit,system=s.universe?.currentSystem;
+  const current=()=>valid()&&s===playerState()&&uid===tenant();
+  let timer;
+  try{
+   const result=await Promise.race([status(),new Promise(resolve=>{timer=setTimeout(()=>resolve(null),4500);})]);
+   if(!current()||!result?.home)return false;
+   const match=/^residence\/([a-z0-9-]+)\/([0-9])$/.exec(result.home);
+   if(!match)return false;
+   const d=A.door(match[1]),slot=Number(match[2]);
+   if(!d||!['normal','luxury'].includes(d.style)||!A.geo(d.style).HALL.slots[slot])return false;
+   // flightCheckpoint means a flight has completed. It persists after docking.
+   // Never strand an active delivery or move a mission to another planet.
+   const destination=['low-quay','high-quay'].includes(d.quarter)?'low-quay':'earth';
+   if(destination!==previous&&(flags.quayManifest||flags.quayCargoRig||
+      Object.values(s.universe?.missions||{}).some(m=>m?.acquired&&!m.completed)))return false;
+   const list=onDoor(d.id);
+   if(list.some(a=>a.mission||a.residenceSlot===slot))return false;
+   const inst={key:result.home,id:'residence-'+slot,door:d.id,style:d.style,residenceSlot:slot,
+    number:A.slotNumber(slot,d.style),items:[],residents:[],apartmentAccess:{mode:'locked'}};
+   list.push(inst);
+   visit={door:d,list,inst,slots:A.slotsFor(list,d.style)};
+   s.location=destination;
+   if(s.universe)s.universe.currentSystem=root.VoidUniverse.system(s.location);
+   await enterFlat(inst);
+   if(s===playerState()&&uid===tenant()&&here()?.inst===inst.key)return true;
+  }catch(error){console.warn('[Residency] Using normal login.',error.message);}
+  finally{clearTimeout(timer);}
+  if(s===playerState()&&uid===tenant()){s.location=previous;if(s.universe)s.universe.currentSystem=system;visit=prior;}
+  return false;
+ }
+
+ Object.assign(root.VoidApartments,{open,allowed,housingDesk,wakeAtHome,inUse,inside,presentCard,enterDoor,enterHall,enterFlat,backToStreet,backToHall,useAP,setPreview(p){preview=p||null;},resetRun(){preview=null;for(const x of [screenOff,screenSet,lightOff,lightSet])x.clear();},streetDoorsBuild:streetDoors,streetPrompts});
  Object.defineProperties(root.VoidApartments,{visit:{get:()=>visit,configurable:true},hacking:{get:()=>hacking,configurable:true}});   // live values (Object.assign would copy them once)
 })(globalThis);

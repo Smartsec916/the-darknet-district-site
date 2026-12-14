@@ -445,6 +445,11 @@ def npc_card_access(db, npc, target, now=None):
 def card_access(db, uid, target, now=None, minute=None):
     if not valid_card_door(target):
         raise DraftError('Choose a registered door.')
+    if target.startswith('residence/'):
+        from void_runner_properties import registry_ref
+        lease = (registry_ref(db).get().to_dict() or {}).get('units', {}).get(target)
+        if lease and lease['owner'] != _tag(uid):
+            return False
     player = timed_inventory(db, uid, minute)
     resolve_residential_cards(db, player['cards'].values())
     return any(card_allows(card, uid, target, time.time() if now is None else now, player.get('connectedClock', {}).get('total', 0))

@@ -632,6 +632,9 @@ if(l.anim&&l.who!=='You'){x.anim=l.anim;x.npc=l.who;if(l.animFor)x.animFor=l.ani
  /* What missions have sent to this player's device (newest first): Messages (channel 'messages') and Comms calls ('comms'); a banner-only notification keeps nothing.
     read: story.flags v1r_<mission>_start. channel: only that channel. */
  function inbox(s,env,channel){const out=[];if(!s||!s.universe||!s.story||!s.story.flags||!env||!Array.isArray(env.trees))return out;const gv=id=>(env.givers||[]).find(g=>g.id===id)||{};
+  if((!channel||channel==='comms')&&Number.isSafeInteger(s.story.flags.v1m_residency_start))
+   out.push({id:'residency/start',mission:'residency',title:'Permanent residency',channel:'comms',from:'admin',fromName:'Admin',header:'Meridian House',
+    text:"Hey, Runner. Admin here. Now that you're in High Quay, you qualify for permanent residency. See Ellis at the housing desk on the ground floor of Meridian House. Pick a place you like. Your keycard's on me.",at:s.story.flags.v1m_residency_start,read:s.story.flags.v1r_residency_start===true});
   for(const t of env.trees)for(const m of t.missions||[]){const rec=s.universe.missions&&s.universe.missions[m.id],st=m.start;if(!rec||!rec.acquired||!st||st.how!=='notification'||st.channel==='notify'||(channel&&st.channel!==channel))continue;
    out.push({id:m.id+'/start',mission:m.id,number:m.number,title:titleOf(m),channel:st.channel,from:sender(m),fromName:gv(sender(m)).name||sender(m),header:st.header||'',text:st.text,at:Number(s.story.flags[msgFlag(m.id,'start')])||0,read:s.story.flags[readFlag(m.id,'start')]===true});}
   // lines a step sent as a Comms call or a message (Mission 002's call on entering NULL)

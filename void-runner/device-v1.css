@@ -240,3 +240,15 @@ body.v1-side header{padding-right:calc(max(430px,50vw - 12px) + 28px)}
 body.v1-side #campaign-save-status{right:calc(max(430px,50vw - 12px) + 24px)}
 body.v1-side #service-status{left:calc((100vw - 12px - max(430px,50vw - 12px))/2);max-width:calc(100vw - 48px - max(430px,50vw - 12px))}
 body.v1-side #walking-ui{right:calc(max(430px,50vw - 12px) + 12px)}
+
+.residency-desk{box-sizing:border-box;width:min(36rem,92vw);max-height:90vh;padding:clamp(18px,3vw,38px);background:#101923;color:#f4f0e6;border:1px solid #466472;border-top:4px solid #cfad79;box-shadow:0 24px 90px #000b;font:16px/1.45 system-ui;color-scheme:dark}
+.residency-desk::backdrop{background:#030710ac}
+.residency-desk small,.residency-desk label{color:#e7c69b;letter-spacing:.09em;font-size:.79rem}
+.residency-desk h2{margin:.25em 0;font:normal 2rem Georgia,serif}
+.residency-desk>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.residency-desk select,.residency-desk button{font:500 1rem system-ui;background:#172b38;color:#e4f7fa;border:1px solid #466472;padding:.65rem;cursor:pointer}
+.residency-desk select{display:block;width:100%;margin-top:.4em}
+.residency-desk :focus-visible{outline:2px solid #7fffea}
+.residency-desk div p{grid-column:1/-1;margin:.25rem 0 1.25rem;color:#9de1e0}
+.residency-desk footer{position:static;display:flex;justify-content:space-between;background:none}
+.residency-desk button+button{background:#c8ebe4;color:#17222b}

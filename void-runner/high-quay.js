@@ -24,7 +24,8 @@
   ['tomas-reed','Tomas Reed','Security contractor','npc-security','orig',109,-5,'Cargo inspections are down at the warehouse. Pedestrians have their own entrance.'],
   ['selene-moss','Selene Moss','Gallery buyer','npc-office-f','warm',-59,5,'The evening light on the waterfront is worth missing a train for.'],
   ['astrid-wren','Astrid Wren','Portfolio director','npc-executive','orig',-112,7,'Our first office overlooked these docks. Now I have to come down here to see what we actually ship.'],
-  ['lucan-grey','Lucan Grey','Account manager','npc-office-m','orig',57,54,'I take clients to Steam Ledger. Lunch is the only thing here that runs on time.']
+  ['lucan-grey','Lucan Grey','Account manager','npc-office-m','orig',57,54,'I take clients to Steam Ledger. Lunch is the only thing here that runs on time.'],
+  ['ellis-house','Ellis','Meridian House · Residential landlord','npc-office-m','orig',34,-104.6,'I’ll show you every available address. No fees, no deposit, and no decision until you confirm.']
  ].map(([id,name,role,model,variant,x,z,line],i)=>({id,name,role,model,variant,x,z,line,...(i<3?{residence:{door:addresses[i].id,slot:0,streetAccess:{mode:'public'},apartmentAccess:{mode:'locked'}}}:{})}));
  const homes=Object.fromEntries(residents.filter(p=>p.residence).map(p=>[p.id,p]));
  const wall=(id,x,z,w,d)=>({id,position:[x,2,z],size:[w,4,d]});
@@ -65,11 +66,12 @@
     {...rail.highReturn,id:'depart-for-solar',label:'BOARD TO SOLAR PANEL AREA',position:[0,1.68,-12]}];
   if(town){
    for(const v of businesses)interactions.push({id:v.id,action:'catalog-vendor',vendor:v.id,label:(v.kind==='food'?'ORDER AT ':'SHOP AT ')+v.name.toUpperCase(),position:[v.x,1.65,v.z-3.3],range:2});
+
    for(const p of residents)interactions.push({id:p.id,action:'hq-resident',character:p.id,label:'TALK TO '+p.name.toUpperCase(),position:[p.x,1.65,p.z-1],range:2.5});
   }
   return {id,planet:id,kind:'planet',location:'low-quay',name:town?'High Quay':'High Quay Rail Customs',bounds:town?[182,182]:[4,14],
    spawn:town?[0,1.68,-161]:[0,1.68,-9],yaw:0,interactions,signs:[],
-   solids:[...(town?[...businesses.map(v=>wall(v.id+'-counter',v.x,v.z-1.6,4,1.2)),...residents.map(p=>wall(p.id,p.x,p.z,.5,.5))]:[]),...wings,...guardSolids(id,h),...(town?blocks.map(b=>wall('high-quay-block-'+b.seed,b.x,b.z,b.w,b.d)):[wall('scanner-left',-3.32,0,1.5,4.8),wall('scanner-right',3.32,0,1.5,4.8)])]};
+   solids:[...(town?[wall('housing-desk',34,-105.6,3.4,.68),...businesses.map(v=>wall(v.id+'-counter',v.x,v.z-1.6,4,1.2)),...residents.map(p=>wall(p.id,p.x,p.z,.5,.5))]:[]),...wings,...guardSolids(id,h),...(town?blocks.map(b=>wall('high-quay-block-'+b.seed,b.x,b.z,b.w,b.d)):[wall('scanner-left',-3.32,0,1.5,4.8),wall('scanner-right',3.32,0,1.5,4.8)])]};
  }
  function art(id,h,{B,scene,world,box,sign,portal,shaped,lamp,practical,material,steel,concrete,glass,dark,asphalt,amber,materials}){
   const guards=[];
@@ -128,9 +130,10 @@
    // Anchor each suspension cable inside two towers, clear of the footpaths.
    const diffuser=material('opal-diffuser','#d4edff',.42,0,'#d4edff');
    for(const p of residents){
-    const x=p.x+1.2,z=p.z-2.6,span=Math.SQRT2*22;
+    const x=p.x+1.2,z=p.z-2.6,desk=p.id==='ellis-house';
+    const dx=desk?0:22,dz=desk?32:22,span=Math.hypot(dx,dz);
     for(const n of [-1,1]){
-     box(steel,x+n*11,6.55,z+n*11,Math.hypot(span,2.6),.048,.048,-Math.PI/4,n*Math.atan2(2.6,span));
+     box(steel,x+n*dx/2,6.55,z+n*dz/2,Math.hypot(span,2.6),.048,.048,-Math.atan2(dz,dx),n*Math.atan2(2.6,span));
      box(steel,x+n*.32,5.06,z,.045,.44,.045);
      box(steel,x+n*.59,4.83,z,.09,.26,.54);
     }
@@ -158,6 +161,22 @@
     sign(d.name.toUpperCase(),x,3.07,z-.32,2.18,.46);
     practical(x,3.27,z-1.27,d.style==='luxury'?'#ffc596':'#b9e0ff',31);
    }
+   // Ground-floor concierge, offset from the existing Meridian House entrance.
+   box(dark,34,.48,-105.6,3.18,.96,.54);
+   box(steel,34,1,-105.6,3.42,.09,.76);
+   box(steel,34,.1,-105.6,3.24,.16,.6);
+   box(amber,34,.85,-105.89,3,.025,.026);
+   for(const x of [32.45,35.55]){
+    box(steel,x,1.55,-103.78,.1,3.1,.12);
+    box(steel,x,3.02,-104.86,.09,.16,2.22);
+   }
+   box(dark,34,3.17,-104.85,3.6,.19,2.6);
+   box(dark,34,2.8,-106.04,3.58,.6,.11);
+   sign('MERIDIAN   /   HOMES',34,2.8,-106.11,3.45,.5);
+   box(diffuser,34,3.04,-105.3,2.45,.045,.22);
+   practical(34,2.72,-105.35,'#ffe6cd',root.VoidGraphics?.quality==='low'?8:24);
+   box(steel,35.1,1.15,-105.64,.47,.24,.086);
+   box(glass,35.1,1.15,-105.69,.41,.2,.024);
    const containers=new Map();
    for(const p of residents){
     if(!containers.has(p.model))containers.set(p.model,root.VoidAssets.loadContainer({src:root.VoidMadeNPCs.fileOf(p.model)},scene,undefined,'hq-'+p.model));

@@ -13,7 +13,7 @@
  function now(){return Date.now()/1000+offset;}
  async function request(path,body){
   const user=root.VoidAccount?.user;
-  const encounterAccess=root.VoidAccount?.handle&&(path.startsWith('chance-encounters/')||path==='keycards/move');
+  const encounterAccess=root.VoidAccount?.handle&&(path.startsWith('chance-encounters/')||['residency','keycards/access','shop/state','keycards/move'].includes(path));
   if(!user||(user.isAnonymous&&!encounterAccess))throw Error('Sign in with a District account.');
   if(!root.VoidDevTest?.active && typeof state!=='undefined' && root.VoidClock &&
      ['shop/state','shop/purchase','keycards/access','keycards/move','keycards/reward'].includes(path)){
