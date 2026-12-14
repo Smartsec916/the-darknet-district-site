@@ -227,6 +227,7 @@ async function enterWalking(id, options = {}) {
       const signal=options.signal;
       task.checkpointExit=options.checkpointExit===true;
       task.gateLane=options.gateLane;
+      if(def.district&&def.area==='street'&&def.quarter)task.streetArrival=options.spawn||def.spawn;
       if(options.gateLane||options.checkpointArrival||def.corporate)task.gateSpawn=options.spawn||def.spawn;
       if(signal?.aborted)throw signal.reason;
       const cancel=()=>task.cancel();

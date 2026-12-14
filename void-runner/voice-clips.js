@@ -55,8 +55,24 @@
   const digest=root.crypto?.subtle?.digest('SHA-256',bytes).then(b=>Array.from(new Uint8Array(b),n=>n.toString(16).padStart(2,'0')).join('')).catch(()=>null);
   const data=await context.decodeAudioData(bytes);if(digest)audioHashes.set(data,digest);return data;
  }
+ // Preloading and playback share a single fetch/decode, including imported takes.
+ const pending=new Map();
  async function clip(context,line){
   if(cache.has(line.id))return cache.get(line.id);
+  if(!pending.has(line.id)){
+   const promise=loadClip(context,line).finally(()=>pending.delete(line.id));
+   pending.set(line.id,promise);
+  }
+  return pending.get(line.id);
+ }
+ function prepareLines(context,lines){
+  for(const {who,text} of lines){
+   const im=imported(who,text,false);
+   const line=im?importLine(im,who):lookup.get(key(who,text));
+   if(line)clip(context,line).catch(()=>{}); // Speak can retry an unsuccessful prefetch.
+  }
+ }
+ async function loadClip(context,line){
   if(line.imported){const data=await decoded(context,await root.VoidVoiceImports.load(line.imported));cache.set(line.id,data);if(cache.size>40)cache.delete(cache.keys().next().value);return data;}
   const url=new URL(line.file,base);
   let response;
@@ -135,7 +151,7 @@
  function cancel(){stopFace?.();stopFace=null;seq++;clearTimeout(stopTimer);try{source?.stop();}catch{}try{source2?.stop();}catch{}source=null;source2=null;}
  // now: the line being said ({who, text, ended, endedAt}): a Comms call with recorded lines (personal-device.js) moves on when its line has been heard.
  let now=null;
- async function speak(o){const job={who:o&&o.characterId,text:o&&o.text,ended:false,endedAt:0};now=job;try{return await speakOne(o);}finally{job.ended=true;job.endedAt=performance.now();}}
+ async function speak(o){const job={who:o&&o.characterId,text:o&&o.text,requestedAt:performance.now(),ended:false,endedAt:0};now=job;try{return await speakOne(o);}finally{job.ended=true;job.endedAt=performance.now();}}
  async function speakOne({characterId,text,bus,ordinary,recording,actor,faceToFace}){
   cancel();const mine=seq,baseLine=lookup.get(key(characterId,text)),im=recording||imported(characterId,text,ordinary);
   const fishPair=baseLine?.speaker==='milked-fish'&&baseLine.with;
@@ -157,6 +173,7 @@
   if(typeof speech!=='undefined'&&speech&&speech.lines[speech.index]?.text===text)speech.rate=Math.max(20,text.length/Math.max(.5,data.duration-.15));
   const ends=[new Promise(resolve=>{playing.onended=resolve;})];if(second)ends.push(new Promise(resolve=>{second.onended=resolve;}));
   const t0=ctx.currentTime+.02,wall=performance.now()+20;playing.start(t0);
+  if(now)now.expectedEnd=wall+total*1000;
   if(actor||faceToFace){
    // Only the original Fish recording owns her face. A V1 dub never drives it.
    const original=line.speaker!=='milked-fish'||Boolean(line.with)||line.language==='zh'||line.imported?.language==='zh'||(line.imported&&/[\u3400-\u9fff]/u.test(line.imported.text||text));
@@ -176,7 +193,7 @@
  // ({text, translation}) when the line asked for is its translation, else null: a Comms call shows them as the original and V1 TRANSLATION (personal-device.js).
  function duration(who,text){const l=lookup.get(key(who,text)),d=l&&cache.get(l.id);if(!d)return 0;const w=l.with&&extraById.get(l.with.id),pd=w&&cache.get(w.id),t={...(translations[l.speaker]||{}),...(l.with||{})};return pd?Math.max(d.duration,Math.max(0,Number(t.offset)||0)+pd.duration):d.duration;}
  function foreign(who,text){const l=lookup.get(key(who,text));return l&&l.shown===text&&l.text!==text?{text:l.text,translation:text}:null;}
- root.VoidVoiceClips={translationFile(src){return [...extraById.values()].some(l=>l.with&&('assets/audio/voice/'+extraById.get(l.with.id)?.file)===src);},districtExchanges,tactaExchanges,patchLines,marketLines,monkLines,cherryLines,has,speak,cancel,broadcast,PRESETS,duration,foreign,linesFor(who){const id=key(who,'').slice(0,-1);return [...new Set([...lookup.values()].filter(l=>l.speaker===id&&(!l.shown)&&!(id==='milked-fish'&&!l.with)).map(l=>l.text))];},get now(){return now;},get count(){return lookup.size;},get played(){return played.slice();},pairOf:(who,text)=>{const l=lookup.get(key(who,text));return l&&l.with?{...(translations[l.speaker]||{}),...l.with}:null;},get translations(){return JSON.parse(JSON.stringify(translations));}};
+ root.VoidVoiceClips={prepareLines,translationFile(src){return [...extraById.values()].some(l=>l.with&&('assets/audio/voice/'+extraById.get(l.with.id)?.file)===src);},districtExchanges,tactaExchanges,patchLines,marketLines,monkLines,cherryLines,has,speak,cancel,broadcast,PRESETS,duration,foreign,linesFor(who){const id=key(who,'').slice(0,-1);return [...new Set([...lookup.values()].filter(l=>l.speaker===id&&(!l.shown)&&!(id==='milked-fish'&&!l.with)).map(l=>l.text))];},get now(){return now;},get count(){return lookup.size;},get played(){return played.slice();},pairOf:(who,text)=>{const l=lookup.get(key(who,text));return l&&l.with?{...(translations[l.speaker]||{}),...l.with}:null;},get translations(){return JSON.parse(JSON.stringify(translations));}};
  root.VoidAudio?.setVoiceProvider?.(root.VoidVoiceClips);
  // Replay the current line on demand.
  const voicedRender=renderLine;
