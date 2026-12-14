@@ -79415,7 +79415,7 @@
       "spawn"
     ]
   },
-  "revision": "be5f702485b457df",
+  "revision": "23fb2b4ca82e202c",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -103580,7 +103580,7 @@
     "void-runner/mission-mechanics.js": "490404ac68cb920dfe5a1fc217b16fefaa7ab007c26b4367ee60feb3ab9fff82",
     "void-runner/mission-trees.js": "0cbcd4864bd2f560d3cbf094beaaca84ad9ef213d9252dae068eddc9dc441ec7",
     "void-runner/model-registry.js": "e3753132b6d46a1f3db16124f7ed1b6844b441a76f27e11c568333ac7773eb41",
-    "void-runner/module-build.js": "9b106c43ee0ba822270c572b2f3a7e33065bd11ac052cc1b72a779340d0652c2",
+    "void-runner/module-build.js": "a83de705cf4e64bdfebcf88fd3503e33e2d100933bfeea17f9eb867a0591c3aa",
     "void-runner/module-editor.js": "7d4fd3cc5e8c56483f203b07936590363c728803a2f32c01b0eed40776251794",
     "void-runner/module-integration.js": "7dafafb2f93a8988665f0d230382fd36a9a2b6b7c6444f187d49c0144de1bf4c",
     "void-runner/modules.js": "eecd60cfa2ae6fb59e0f2c12563efebabca3bd93244afcb6132acae098c63817",

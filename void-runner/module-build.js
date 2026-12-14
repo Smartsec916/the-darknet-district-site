@@ -234,22 +234,30 @@
   // ---- props: repository models as instances (one draw call per source mesh) ----
   const propCache=new Map();
   function prop(file,[x,y,z],ry,h,standIn,fit){
-   // The tea service and joinery ship as two small, texture-free shared meshes.
-   const tea=file==='district/gongfu.glb'||file==='district/teatable.glb';
-   if((low&&!tea)||!root.VoidAssets?.loadContainer){standIn?.();return;}
+   // These shared meshes carry their finishes in the vertex data.
+   const office=file==='district/office.glb';
+   const painted=office||file==='district/gongfu.glb'||file==='district/teatable.glb';
+   if((low&&!painted)||!root.VoidAssets?.loadContainer){standIn?.();return;}
    const node=cur;
    if(!propCache.has(file))propCache.set(file,root.VoidAssets.loadContainer({src:'assets/models/'+file},scene,null,'mod:'+file).then(c=>{if(disposed){c.dispose();return null;}
      containers.push(c);
-     if(tea){
-      const glaze=file==='district/gongfu.glb'?P('tea-glaze',{c:'#fff8f0',rough:.39}):P('tea-joinery',{c:'#dba987',rough:.52});
+     if(painted){
+      const finish=office?P('office-kit',{c:'#f8f6ee',rough:.47,metal:.16}):
+       file==='district/gongfu.glb'?P('tea-glaze',{c:'#fff8f0',rough:.39}):P('tea-joinery',{c:'#dba987',rough:.52});
       for(const mesh of c.meshes)if(mesh.getTotalVertices()){
-       mesh.material=glaze;mesh.useVertexColors=true;mesh.hasVertexAlpha=false;mesh.isPickable=false;
+       mesh.material=finish;mesh.useVertexColors=true;mesh.hasVertexAlpha=false;mesh.isPickable=false;
       }
      }
      for(const m of c.materials)if('usePhysicalLightFalloff' in m){m.usePhysicalLightFalloff=false;m.environmentIntensity=.5;m.maxSimultaneousLights=6;}return c;}));
    late.push(propCache.get(file).then(c=>{if(disposed)return;if(file.includes('office-chair')&&!c.metadata?.toned){c.metadata={...(c.metadata||{}),toned:true};for(const m of c.materials)if(m.albedoColor){m.albedoTexture=null;m.albedoColor=B.Color3.FromHexString('#1c1e22');m.roughness=.55;m.metallic=.25;}}   /* Milked's pink trim: a corporate charcoal here */const inst=c.instantiateModelsToScene(n=>'mod-'+n,false,{doNotInstantiate:false}),n=new B.TransformNode('mod-prop',scene);n.parent=node;for(const r0 of inst.rootNodes)r0.parent=n;
-     n.position.set(x,0,z);n.rotation.y=ry;n.computeWorldMatrix(true);for(const m of n.getChildMeshes())m.computeWorldMatrix(true);const bb=n.getHierarchyBoundingVectors(true),sc=h/Math.max(.01,bb.max.y-bb.min.y),py=node&&node.getAbsolutePosition?node.getAbsolutePosition().y:0;n.scaling.setAll(sc);n.position.y=y-(bb.min.y-py)*sc;   // (20 Nov 2026) measured from its parent's height: underground (y -3) a prop stood ~0.6 m off its mark
-     if(fit){n.scaling.x*=fit.width;n.scaling.z*=fit.depth;n.computeWorldMatrix(true);}
+     n.position.set(x,0,z);n.rotation.y=ry;n.computeWorldMatrix(true);
+     if(!office){
+      // Measure the bottom relative to the module, including underground rooms.
+      for(const m of n.getChildMeshes())m.computeWorldMatrix(true);
+      const bb=n.getHierarchyBoundingVectors(true),sc=h/Math.max(.01,bb.max.y-bb.min.y),py=node?.getAbsolutePosition?.().y||0;
+      n.scaling.setAll(sc);n.position.y=y-(bb.min.y-py)*sc;
+      if(fit){n.scaling.x*=fit.width;n.scaling.z*=fit.depth;n.computeWorldMatrix(true);}
+     }
      for(const m of n.getChildMeshes()){m.isPickable=false;m.freezeWorldMatrix?.();}props.push(n);
      if(fit&&n.getChildMeshes().some(m=>m.getTotalVertices()))for(const shell of fit.shells)shell.dispose();
    }).catch(e=>{if(disposed)return;console.warn('[modules] prop '+file,e?.message||e);try{const keep=cur;cur=node;standIn?.();cur=keep;merge();}catch{}}));}
@@ -320,8 +328,18 @@
     pane(2.78,2.82,g.z[0],g.gap[0]);pane(2.78,2.82,g.gap[1],g.z[1]);pane(g.x[0],g.x[1],1.18,1.22);
     for(const z of [g.z[0],g.gap[0],g.gap[1],g.z[1]-.01])box2(S.alu,2.76,2.84,0,t.ceil,z-.03,z+.03);for(const x of [g.x[0],4.3,g.x[1]-.01])box2(S.alu,x-.03,x+.03,0,t.ceil,1.16,1.24);box2(S.alu,2.76,2.84,2.25,2.3,g.gap[0],g.gap[1]);
     box2(S.alu,2.76,2.84,0,.06,g.z[0],g.z[1]);box2(S.alu,g.x[0],g.x[1],0,.06,1.16,1.24);
-    const [dx0,dx1,dz0,dz1]=g.desk;box2(S.wood,dx0,dx1,.72,.76,dz0,dz1);box2(S.dark,dx0+.05,dx1-.05,.05,.72,dz0+.02,dz0+.06);for(const x of [dx0+.06,dx1-.06])box2(S.steel,x-.03,x+.03,0,.72,dz0+.05,dz1-.05);
-    const mscr=screenMat(mod.id,'mgr',deskAtlas());bx(S.black,[.6,.36,.03],[4.5,1.12,3.55],0);plane(mscr,.57,.33,[4.5,1.12,3.53],PI,false,0,new B.Vector4(.5,.5,1,1));box2(S.dark,4.47,4.53,.76,.95,3.55,3.6);
+    // The desk, meeting table and copier share the office module's own origin.
+    // Keep their shells separate until the replacement has real geometry.
+    const shells=[],loading=!!root.VoidAssets?.loadContainer;
+    const block=(mat,...bounds)=>shells.push(box2(mat,...bounds,loading));
+    const [dx0,dx1,dz0,dz1]=g.desk;
+    block(S.wood,dx0,dx1,.72,.76,dz0,dz1);
+    block(S.dark,dx0+.05,dx1-.05,.05,.72,dz0+.02,dz0+.06);
+    for(const x of [dx0+.06,dx1-.06])block(S.steel,x-.03,x+.03,0,.72,dz0+.05,dz1-.05);
+    const mscr=screenMat(mod.id,'mgr',deskAtlas());
+    block(S.black,4.2,4.8,.94,1.3,3.535,3.565);
+    block(S.dark,4.47,4.53,.76,.95,3.55,3.6);
+    plane(mscr,.57,.33,[4.5,1.12,3.528],PI,false,0,new B.Vector4(.5,.5,1,1));
     chair(4.5,4.15,PI);chair(4.5,2.45,0);
     const [cx0,cx1,cz0,cz1]=g.cred;box2(S.wood,cx0,cx1,0,.8,cz0,cz1);for(let i=0;i<9;i++){const bw=.04+rand()*.05,c=P('book'+(i%4),{c:['#4a2a24','#2a3a4a','#3a3a2a','#5a4a3a'][i%4],rough:.8});box2(c,cx0+.1+i*.1,cx0+.1+i*.1+bw,.8,.8+.2+rand()*.08,cz0+.08,cz1-.08);}
     cyl(S.alu,.12,.35,[5.2,.98,4.68]);cyl(P('shade',{c:'#d8cbb0',rough:.9,em:'#3a3020'}),.28,.18,[5.2,1.2,4.68],14,0,0,.22);
@@ -335,13 +353,18 @@
      poster('individual','Individuality is encouraged within approved parameters',-5.885,-3.85,-HALF);
      poster('team','Teamwork makes the shareholders\' dreams work',2.5,-4.885,PI);}
     // the meeting nook
-    const [tx0,tx1,tz0,tz1]=pl.meet.table;box2(S.wood,tx0,tx1,.72,.76,tz0,tz1);for(const x of [tx0+.35,tx1-.35])box2(S.steel,x-.05,x+.05,0,.72,(tz0+tz1)/2-.2,(tz0+tz1)/2+.2);
+    const [tx0,tx1,tz0,tz1]=pl.meet.table;
+    block(S.wood,tx0,tx1,.72,.76,tz0,tz1);
+    for(const x of [tx0+.35,tx1-.35])block(S.steel,x-.05,x+.05,0,.72,(tz0+tz1)/2-.2,(tz0+tz1)/2+.2);
     for(const x of [tx0+.4,tx1-.4]){chair(x,tz0-.45,0);chair(x,tz1+.45,PI);}chair(tx0-.5,(tz0+tz1)/2,HALF);
     {const sc=pl.meet.screen,cm=screenMat(mod.id,'chart',chartTex());bx(S.black,[.05,.95,1.65],[sc.x-.03,1.5,sc.z],0);plane(cm,1.58,.89,[sc.x-.058,1.5,sc.z],HALF);box2(S.wood,5.45,5.9,0,.6,sc.z-.9,sc.z+.9);}
     {const wb=P('whiteboard',{dyn:TX.whiteboard(),rough:.25});plane(wb,1.9,1,[4.3,1.5,-4.885],PI);box2(S.alu,3.32,5.28,.98,1.0,-4.9,-4.82);}
     for(const x of [3,3.6])bx(P('acoustic',{c:'#3a4048',dyn:TX.weave('#3e4852'),tile:.6,rough:1}),[.02,1.2,.55],[5.88,1.5,-1.65-(x-3)*1.0],0);
     // copier, filing cabinets, water cooler, plants
-    box2(S.white,.3,1.2,0,.9,-1.9,-1.25);box2(S.plastic,.3,1.2,.9,1.05,-1.9,-1.25);box2(P('copier-screen',{em:'#4aa0c0',unlit:true}),.7,.95,1.051,1.055,-1.32,-1.27);box2(S.paper,.4,.75,.6,.63,-1.25,-1.05);
+    block(S.white,.3,1.2,0,.9,-1.9,-1.25);
+    block(S.plastic,.3,1.2,.9,1.05,-1.9,-1.25);
+    if(loading)prop('district/office.glb',[0,0,0],0,null,null,{shells});
+    box2(P('copier-screen',{em:'#4aa0c0',unlit:true}),.7,.95,1.051,1.055,-1.32,-1.27);box2(S.paper,.4,.75,.6,.63,-1.25,-1.05);
     for(let i=0;i<3;i++){const x0=i*.6;box2(S.gun,x0+.01,x0+.59,0,1.3,-4.9,-4.35);for(const y of [.3,.62,.94,1.24])box2(S.steel,x0+.2,x0+.4,y,y+.02,-4.36,-4.33);}
     box2(S.white,2.2,2.6,0,.95,-4.85,-4.45);cyl(P('water',{c:'#6a9ab0',rough:.05,alpha:.55}),.3,.42,[2.4,1.16,-4.65],14);plant(2.38,-2.38,1.25);
     // signage by the south door, windows' sills
