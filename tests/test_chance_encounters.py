@@ -208,6 +208,21 @@ class ChanceTests(unittest.TestCase):
         self.graph['conditions']['chance'] = 100
         self.uid = 'owner'
 
+    def test_city_graphs_and_earned_followup(self):
+        for identity in encounters.STREETS:
+            with self.subTest(identity=identity):
+                encounters.validate(encounters.cast_seed(identity))
+        for uid, ending in [('private', 'crew'), ('public', 'exposed')]:
+            g = encounters.cast_seed('split-bill')
+            body = dict(id=g['id'], position=g['playtest'], clientId='editor-test')
+            with patch.object(encounters.time, 'time', return_value=1100), patch.object(encounters.secrets, 'randbelow', return_value=0):
+                start = encounters.opportunity(self.db, uid, body)
+                encounters.outcome(self.db, uid, dict(body, run=start['run'], outcome=ending))
+            follow = encounters.cast_seed('counter-sign')
+            with patch.object(encounters.time, 'time', return_value=1400):
+                reply = encounters.opportunity(self.db, uid, dict(id=follow['id'], position=follow['playtest'], clientId='editor-test'))
+                self.assertEqual(reply['active'], ending == 'exposed')
+
     def scheduled_pair(self):
         bodies = []
         for identity in ('street-tacos', 'street-meat'):

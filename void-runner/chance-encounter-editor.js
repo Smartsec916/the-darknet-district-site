@@ -378,6 +378,8 @@
     const control=field(props,label,input(g.conditions[key]??initial,v=>{g.conditions[key]=v;mark();},'number'));
     Object.assign(control,{min,max,step});
    }
+   for(const [key,label] of [['afterEncounter','Previous encounter ID (optional)'],['afterOutcome','Required ending ID']])
+    field(props,label,input(g.conditions[key]||'',v=>{g.conditions[key]=v.trim();mark();}));
    const repeat=element('input');repeat.type='checkbox';repeat.checked=!!g.conditions.repeatable;repeat.onchange=()=>{g.conditions.repeatable=repeat.checked;mark();};field(props,'Allow repeat visits',repeat);
    for(const [key,label] of [['oncePerEntry','Roll once per entry into the activation area'],['consumeOnApproach','Consume the encounter once the approach lines have been spoken']]){
     const box=element('input');box.type='checkbox';box.checked=!!g.conditions[key];box.onchange=()=>{g.conditions[key]=box.checked;mark();};field(props,label,box);

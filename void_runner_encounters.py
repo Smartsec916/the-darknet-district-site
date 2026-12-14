@@ -1,5 +1,6 @@
 """Developer-authored encounters. Public readers see only the published graph."""
 import json
+from copy import deepcopy
 import re
 import secrets
 import time
@@ -263,6 +264,10 @@ def validate(graph):
     conditions = graph.get('conditions', {})
     if not isinstance(conditions, dict) or not _num(conditions.get('chance'), 0, 100) or not _int(conditions.get('intervalSeconds'), 1, 86400):
         raise DraftError('Choose a probability from 0 to 100 and a positive interval in seconds.')
+    if conditions.get('afterEncounter') or conditions.get('afterOutcome'):
+        if (not identifier(conditions.get('afterEncounter')) or not identifier(conditions.get('afterOutcome'))
+                or graph['id'] == conditions['afterEncounter']):
+            raise DraftError('Choose another encounter ID and one of its ending IDs.')
     if not identifier(conditions.get('quarter')) or not _num(conditions.get('radius', 20), 1, 200):
         raise DraftError('Choose the quarter and activation distance.')
     trigger = conditions.get('startTrigger', {'kind': 'interval'})
@@ -454,10 +459,16 @@ def validate(graph):
 def refs(db):
     return db.collection('vr_chance_encounters')
 
-BUILTIN_CAST = ('street-tacos', 'street-meat', 'no-strings', 'tea-duo', 'cherry-byte')
+# Seed the same graphs used by the editor. A draft, publication or tombstone
+# always wins over its shipped default.
+STREETS = {g['id']: g for g in json.loads((Path(__file__).parent / 'void-runner' /
+           'chance-encounter-streets.json').read_text(encoding='utf-8'))}
+BUILTIN_CAST = ('street-tacos', 'street-meat', 'no-strings', 'tea-duo', 'cherry-byte', *STREETS)
 
 
 def cast_seed(identity):
+    if identity in STREETS:
+        return deepcopy(STREETS[identity])
     if identity in BUILTIN_CAST:
         return json.loads((Path(__file__).parent / 'void-runner' /
                            ('chance-encounter-' + identity + '.json')).read_text(encoding='utf-8'))
@@ -474,7 +485,8 @@ def register_cast_seed(db, identity):
         if ref.get(transaction=tx).exists:
             return
         graph = cast_seed(identity)
-        update_encounter_homes(db, tx, 'void-runner', identity, graph)
+        if identity not in STREETS:
+            update_encounter_homes(db, tx, 'void-runner', identity, graph)
         record = dict(id=identity, draft=graph, live=graph, revision=1, liveRevision=1)
         if identity == 'no-strings':
             record['repeatabilityMigrated'] = True
@@ -616,7 +628,7 @@ def edit(db, user, body):
             raise DraftError('Another editor changed this encounter. Reload before saving.', 409)
         # Built-in encounters are live in the catalog before their first stored revision.
         if not record and ((action == 'unpublish' and body['id'] in BUILTIN_CAST) or
-                           (action == 'save' and body['id'] in ('tea-duo', 'cherry-byte'))):
+                           (action == 'save' and body['id'] in ('tea-duo', 'cherry-byte', *STREETS))):
             record = dict(id=body['id'], live=cast_seed(body['id']))
         revision = body['revision'] + 1
         next_live = graph if action == 'publish' else {}
@@ -913,6 +925,14 @@ def opportunity(db, uid, body, *, inspect_only=False, admin_session=False):
             if not hosted and not admin_session:
                 reserve(tx, lock, definition, record['run'], client, now)
             return {'active':True, 'run':record.get('run'), 'stage':record['stage']}
+        prior = cond.get('afterEncounter')
+        if prior:
+            if admin_session:
+                previous = sandbox.get('previous')
+            else:
+                previous = db.collection('vr_encounter_runs').document(items._tag(uid+'/'+prior)).get(transaction=tx).to_dict()
+            if not isinstance(previous, dict) or not previous.get('finished') or previous.get('outcome') != cond.get('afterOutcome'):
+                return dict(active=False, reason='Requires a different previous encounter ending.')
         retry = identity == 'no-strings' and record.get('retryPending') is True
         if record.get('finished') and not cond.get('repeatable') and not retry:
             scope = 'in this Play As Admin session' if admin_session else 'on this account'

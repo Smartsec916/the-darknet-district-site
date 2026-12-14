@@ -1969,7 +1969,7 @@
     if(!graph.enabled||!walker||Math.hypot(walker.x-p.x,walker.z-p.z)>c.radius||(!pending&&now<(nextCheck.get(graph.id)||0))||now<(nextCheck.get(graph.id+'/retry')||0))continue;
     let event;
     const body={id:graph.id,clientId,...(pending?{startEvent:pulse}:{}),position:position()};
-    try{event=session?await VoidDevTools.request('developer/chance-encounters/opportunity',{...body,adminSession:adminSnapshot(graph,session)}):
+    try{event=session?await VoidDevTools.request('developer/chance-encounters/opportunity',{...body,adminSession:{...adminSnapshot(graph,session),previous:c.afterEncounter?session.get(c.afterEncounter):undefined}}):
      await root.VoidConsumableGame.request('chance-encounters/opportunity',body);}
     catch(e){if(!current())return;results.set(graph.id,'Opportunity request failed: '+e.message);nextCheck.set(graph.id+'/retry',Date.now()+5000);continue;}
     if(!current())return;
