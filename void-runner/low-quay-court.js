@@ -8,7 +8,7 @@
      glass to the passage, changeable per anchor (windowAnchors).
    - The FOOD COURT, centred on the main walk at its north end: an open plaza with shared tables, hanging coloured lanterns and coloured washes; stairs on the west and east
      sides up to an elevated walkway that wraps the west, north and east sides under a canopy (steel frame, translucent panels), railings overlooking the court.
-     Exactly two mirrored food stand spots (STANDS), one each side at the foot of the walkway, each holding the existing built stall as a placeholder (the owner decides later).
+     Exactly two mirrored food stand spots (STANDS), one each side at the foot of the walkway, with independent kitchens and a shared mess kit.
    Pedestrian only; coloured light only. The layout, the walk height and the collision are plain data (Node-tested, tests/low-quay-court.test.cjs, low-quay-city.test.cjs). */
 (function(root){
  'use strict';
@@ -274,7 +274,7 @@
    dispose(){disposed=true;for(const p of patrons){try{p.anim?.dispose();p.node?.dispose(false,false);}catch{}}}
   };
  }
- function stageCooks({scene,parent,Y}){
+ function stageCooks({B,scene,parent,Y,quality}){
   const crew=STANDS.map(stand=>({stand,nextLoad:0,nextReach:0}));
   return {
    tick(time,walker){
@@ -288,6 +288,14 @@
       node.position.set(s.x+s.prepX*cos+back*sin,Y+.06,s.z-s.prepX*sin+back*cos);
       node.rotation.y=s.yaw;node.metadata={...node.metadata,npc:true,foodVendor:s.id};
       node.getChildMeshes().forEach(m=>{m.isPickable=false;});
+      if(B?.PointLight){
+       const key=new B.PointLight(s.id+'-pass',new B.Vector3(s.x+s.prepX*cos+.53*sin,Y+2.35,s.z-s.prepX*sin+.53*cos),scene);
+       key.parent=parent;key.range=3.1;key.diffuse=B.Color3.FromHexString(s.side==='west'?'#c4dfff':'#ffd4b8');
+       key.intensity=quality==='low'?2.4:6.1;key.renderPriority=4;
+       key.includedOnlyMeshes=node.getChildMeshes().filter(m=>m.getTotalVertices());
+       for(const m of key.includedOnlyMeshes)m._resyncLightSources?.();
+       node.onDisposeObservable.addOnce(()=>key.dispose());
+      }
       cook.node=node;cook.anim=root.VoidCrowd.animate(node,s.cook,'idle');
       cook.nextReach=time+(s.side==='east'?.3:1.4);
      }
@@ -648,7 +656,7 @@
   for(let x=x0;x<x1;x+=3)place(railKit,x,yU,z1+.15,P/2);
   for(const xx of [x0-.15,x1+.15]){const len=Math.hypot(STAIR.z1-STAIR.z0-.6,U*(1-.6/(STAIR.z1-STAIR.z0)));const r=S.box(steel,.06,.06,len,xx,Y+U*(.5+.3/(STAIR.z1-STAIR.z0))+1.05,mid(STAIR.z0+.6,STAIR.z1),0,-Math.atan2(U*(1-.6/(STAIR.z1-STAIR.z0)),STAIR.z1-STAIR.z0-.6));}
   // the canopy: posts on both edges of each band, a frame, translucent panels, coloured lamps beneath
-  const panelM=new B.StandardMaterial('lq-court-panel',scene);panelM.diffuseColor=B.Color3.FromHexString('#2a1a3a');panelM.alpha=.5;panelM.emissiveColor=B.Color3.FromHexString('#1a0a22');panelM.specularColor=new B.Color3(.5,.4,.6);panelM.backFaceCulling=false;owned.push(panelM);
+  const panelM=new B.StandardMaterial('lq-court-panel',scene);panelM.diffuseColor=B.Color3.FromHexString('#2a1a3a');panelM.alpha=.5;panelM.emissiveColor=B.Color3.Black();panelM.specularColor=new B.Color3(.5,.4,.6);panelM.backFaceCulling=false;owned.push(panelM);
   const lampCols=[glow('court-lamp-a','#ff5a2a',1.2),glow('court-lamp-b','#ff3fa6',1.2),glow('court-lamp-c','#9a4dff',1.1),glow('court-lamp-d','#ffae5c',1.2)];
   const ck=K();ck.box(steel,.14,3.2,.14,-BAND/2+.2,1.6,0);ck.box(steel,.14,3.4,.14,BAND/2-.2,1.7,0);ck.box(steel,BAND+.3,.12,.14,0,3.3,0,0,0,.06);ck.box(panelM,BAND+.6,.04,3.1,0,3.42,0,0,0,.06);const canopy=ck.done('court-canopy');
   const perimeterColors=root.VoidLowQuay.SIDE_LIGHT;
@@ -671,13 +679,11 @@
   for(let z=STAIR.z1+1;z<N_BAND[0];z+=3){place(canopy,mid(...W_BAND),yU,z,P);place(canopy,mid(...E_BAND),yU,z);place(lamps[0],mid(...W_BAND),yU,z);place(lamps[1],mid(...E_BAND),yU,z);}
   for(let x=W_BAND[0]+1.5;x<E_BAND[1]-1;x+=3){place(canopy,x,yU,mid(...N_BAND),-P/2);place(lamps[x<AXIS?0:1],x,yU,mid(...N_BAND));}
   // Both service windows face the court. The equipment and signs stay within the existing bays.
-  const ssM=mat('court-steel','#9699a5',{spec:.9,pow:110});
-  const flour=mat('court-flour','#eccfa6',{em:'#33251e'}),leaf=mat('court-cilantro','#71934c',{em:'#152008'});
-  const paprika=mat('court-paprika','#b6442e',{em:'#310c08'}),brass=mat('court-brass','#bb9263',{spec:.65,em:'#291e10'});
-  function enamelSign(key,w,h,draw,cutout=false){
-   const m=new B.StandardMaterial('court-'+key,scene),t=tex(key,w,h,draw,cutout);
-   m.emissiveTexture=t;m.diffuseColor=B.Color3.Black();m.disableLighting=true;
-   if(cutout)m.opacityTexture=t;
+  function enamelSign(key,w,h,draw){
+   const m=new B.PBRMaterial('court-'+key,scene);
+   m.albedoColor=B.Color3.Black();m.metallic=0;m.roughness=1;
+   m.emissiveTexture=tex(key,w,h,draw);m.emissiveColor=B.Color3.White();
+   m.emissiveIntensity=low?.52:.62;m.disableLighting=true;
    owned.push(m);return m;
   }
   function tacoMark(g){
@@ -718,83 +724,147 @@
    g.strokeStyle='#ffbf52';g.lineWidth=5;g.lineCap='round';g.beginPath();
    g.moveTo(-87,2);for(let i=0;i<6;i++){const x=-87+i*29;g.bezierCurveTo(x+9,-16,x+19,17,x+29,2);}g.stroke();
   }
+  // Each printed spread occupies a physical, gasketed menu cabinet. The
+  // catalog remains authoritative. Only the centre dish is on this shift.
+  function spread(st,poster){
+   const west=st.side==='west',accent=west?'#75dafa':'#ff82ae',paper='#fff0ce';
+   const rows=west?[
+    ['The Long Haul','Smoked link, charred onions, mustard',12],
+    ['The Midnight Melt','Beef, sharp cheddar, pepper relish',15],
+    ['Dockside Double','Twin patties, pickles, black garlic',18],
+    ['Deep Freight','Triple beef, hot slaw, smoked salt',21]
+   ]:[
+    ['Sweet Heat','Roast squash, mango, smoked chilli',11],
+    ['The Messy One','Pulled beef, crema, lime pickle',14],
+    ['Double Stuffed','Two tortillas, black beans, brisket',16],
+    ['Shore Leave','Crisp fish, pink slaw, tamarind',13]
+   ];
+   const extras=west?[
+    ['The Full Package','Footlong, skin-on fries, cola',18],
+    ['After Hours Combo','Midnight Melt, hot rings, malt',21],
+    ['Cut Loose','Garlic fries  4    /    extra meat  5',null],
+    ['Cold start','Black cherry cola  3    /    malt  5',null]
+   ]:[
+    ['Sugar & Spice','Two Sweet Heat tacos, hibiscus ice',22],
+    ['Late Night Special','Loaded taco, nachos, soda',18],
+    ['Forbidden Salsa','Chilli oil  2    /    salsa verde  3',null],
+    ['Cool it down','Lime soda  3    /    hibiscus ice  4',null]
+   ];
+   return enamelSign(st.id+(poster?'-specials':'-menu'),1408,608,(g,w,h)=>{
+    const text=(v,x,y,font,color=paper,limit=900,align='left')=>{
+     g.font=font;g.fillStyle=color;g.textAlign=align;g.fillText(v,x,y,limit);
+    };
+    g.fillStyle=west?'#07182a':'#28101c';g.fillRect(0,0,w,h);
+    g.strokeStyle=accent;g.lineWidth=4;g.strokeRect(12,12,w-24,h-24);
+    g.fillStyle=west?'#143d59':'#661637';g.fillRect(25,25,347,h-50);
+    text(st.name.toUpperCase(),198,87,'900 38px Arial',paper,305,'center');
+    g.save();g.translate(51,112);g.scale(1.15,1.15);
+    if(west)grillMark(g);else tacoMark(g);g.restore();
+    text(poster?'NIGHT SHIFT':'PORT EDITION',198,433,'bold 34px Arial',accent,312,'center');
+    text(west?'BAY  01':'BAY  02',198,507,'bold 62px monospace',paper,315,'center');
+    text('LOW QUAY   /   STALE',198,553,'bold 23px monospace',paper,312,'center');
+    text(poster?'COMBOS  +  EXTRAS':'HOUSE SPECIALS',409,79,'900 57px Arial',accent,664);
+    text('CREDITS',1351,74,'bold 27px monospace',paper,170,'right');
+    (poster?extras:rows).forEach(([title,details,price],j)=>{
+     const y=146+j*103;
+     g.fillStyle=west?'#284357':'#643048';g.fillRect(410,y-47,941,2);
+     text(title,410,y,'bold 46px Arial',paper,744);
+     text(details,412,y+39,'34px Arial','#d6d6dc',912);
+     if(price)text(price+' CR',1350,y+8,'bold 43px monospace',accent,180,'right');
+    });
+    text('PREVIEW   /   OFF SHIFT',409,562,'bold 27px monospace',accent,358);
+    text(west?(poster?'Size matters on a split shift.':'More meat. Less talk.'):(poster?'Extra sauce? Just ask.':'Good things come wrapped.'),1354,562,'italic bold 34px Georgia',paper,535,'right');
+   });
+  }
+  // Install a complete replacement only when the packed geometry is ready.
+  // The lightweight service shells and the signs work even on a failed request.
+  const deliveries=[];
+  function appliance(key,locations,fallback,printed){
+   const assets=root.VoidAssets,id='quay:'+key;
+   if(fallback.length)for(const p of locations)place(fallback,p.x,Y,p.z,p.yaw||0);
+   if(!assets?.requestModel||!assets.onLoaded||!assets.container)return;
+   function install(){
+    if(parent.isDisposed()||scene.isDisposed)return;
+    const container=assets.container(id),source=container?.meshes.find(m=>m.getTotalVertices()>0);
+    if(!source)return;
+    if(!source.material?.metadata?.court){
+     const m=new B.PBRMaterial(id+'-finish',scene);
+     m.metadata={court:true};m.metallic=.14;m.roughness=.59;m.albedoColor=B.Color3.White().scale(low?.88:1.14);
+     m.usePhysicalLightFalloff=false;m.maxSimultaneousLights=8;
+     m.emissiveColor=B.Color3.Black();container.materials.push(m);
+     source.material=m;source.useVertexColors=true;source.hasVertexAlpha=false;
+    }
+    const nodes=[];
+    for(const p of locations){
+     const node=assets.instance(id,parent);
+     if(!node){for(const n of nodes)n.dispose();return;}
+     node.position.set(p.x,Y,p.z);node.rotation.y=p.yaw||0;
+     node.getChildMeshes().forEach(m=>{m.isPickable=false;});
+     nodes.push(node);
+    }
+    // Keep fallback ownership with the court. The pad visibility pass can
+    // re-enable instances, so hide them independently of their enabled flag.
+    if(printed)for(const p of locations)place(printed,p.x,Y,p.z,p.yaw);
+    for(const m of fallback)for(const i of m.instances)i.isVisible=false;
+   }
+   if(assets.container(id)){install();return;}
+   deliveries.push(()=>{
+    if(assets.container(id)){install();return;}
+    const stop=assets.onLoaded((k,ok)=>{if(k===id){stop();if(ok)install();}});
+    parent.onDisposeObservable.addOnce(stop);
+    assets.requestModel(id,{src:'assets/models/low-quay/'+key+'.glb'},scene);
+   });
+  }
   for(const st of STANDS){
-   const west=st.side==='west',s=K();
-   const skin=west?mat('grill-indigo','#121d2b',{spec:.6,em:'#102034'}):mat('taqueria-clay','#25151f',{spec:.32,em:'#1d0b15'});
-   const trim=west?ssM:brass,light=glow(st.id+'-worklamp',west?'#bceaff':'#ffdeaf',1.08);
-   const badge=enamelSign(st.id+'-emblem',512,512,(g)=>{
-    g.save();g.scale(2,2);
-    if(west){g.fillStyle='#28496a';g.beginPath();g.arc(128,128,125,0,P*2);g.fill();grillMark(g);}else tacoMark(g);
-    g.restore();
-   },true);
-   const nameplate=enamelSign(st.id+'-brand',1024,224,(g,w,h)=>{
-    g.fillStyle=west?'#18344a':'#682e3e';g.fillRect(0,0,w,h);g.textAlign='center';
-    g.fillStyle=west?'#dcefff':'#ffe3da';g.font=west?'italic bold 95px Georgia':'italic bold 119px Georgia';
-    g.fillText(st.name,w/2,119,w-38);
-    g.font='32px Georgia';g.fillStyle=west?'#9ad9ff':'#ffc2d1';g.fillText(st.slogans[0],w/2,181);
+   const west=st.side==='west',s=K(),shell=K();
+   const skin=mat(st.id+'-skin',west?'#274864':'#70314d',{spec:.3});
+   const light=glow(st.id+'-worklamp',west?'#aadfff':'#ffe7b2',1.08);
+   const neon=glow(st.id+'-neon',st.color,1.22);
+   const nameplate=enamelSign(st.id+'-brand',1280,288,(g,w,h)=>{
+    g.fillStyle=west?'#0c2d47':'#5c1638';g.fillRect(0,0,w,h);
+    g.save();g.translate(18,14);
+    if(west)grillMark(g);else tacoMark(g);g.restore();
+    g.textAlign='center';g.fillStyle=west?'#cdf6ff':'#ffeed6';
+    g.font=west?'900 108px Arial':'italic bold 146px Georgia';
+    g.fillText(west?st.name.toUpperCase():st.name,755,151,975);
+    g.fillStyle=west?'#83d5ff':'#ff9dba';g.font='bold 47px Arial';
+    g.fillText(west?'Built for big appetites.':'Come hungry. Leave satisfied.',756,232,959);
    });
-   const menu=enamelSign(st.id+'-menu',680,410,(g,w,h)=>{
-    g.fillStyle='#1b1a20';g.fillRect(0,0,w,h);g.fillStyle='#ffe3bf';g.font='bold 64px Georgia';
-    g.fillText(st.dish,32,85,w-64);g.fillStyle=west?'#b6dcff':'#ffbfd1';g.font='36px Arial';
-    st.slogans.slice(1).forEach((line,i)=>g.fillText(line,32,188+i*63,w-64));
+   const offer=enamelSign(st.id+'-order',1024,212,(g,w,h)=>{
+    g.fillStyle=west?'#11314a':'#541b34';g.fillRect(0,0,w,h);
+    g.fillStyle=west?'#73dfff':'#ff91b4';g.font='bold 37px monospace';
+    g.fillText('NOW SERVING   /   ORDER HERE',32,60);
+    g.fillStyle='#fff4db';g.font='bold 80px Arial';g.fillText(st.dish,30,158,694);
+    g.textAlign='right';g.fillText(st.price+' CR',994,158,234);
    });
-   if(west){
-    // Short blue dining car: a deep curved roof and one open service hatch.
-    s.oval(skin,3.55,.57,1.60,0,2.61,-.02);
-    s.box(skin,3.2,.95,1.19,0,.48,-.03);
-    for(const x of [-1.49,1.49]){
-     s.box(skin,.19,1.65,1.1,x,1.72,-.11);
-     s.cyl(trim,.056,1.50,x,1.74,.56,12);
-    }
-    s.box(skin,3.05,1.58,.12,0,1.71,-.62);
-    s.box(trim,3.33,.095,.84,0,.99,.27);
-    s.plane(nameplate,2.55,.56,0,.53,.58,P);
-    s.cyl(trim,.54,.11,-.89,2.76,.59,32,P/2);
-    s.plane(badge,1.04,1.04,-.89,2.76,.655,P);
-    s.box(light,1.57,.035,.06,.51,2.40,.53);
-    s.box(dark,1.32,.095,.52,-.65,1.095,.19);
-    for(let i=0;i<9;i++)s.cyl(ssM,.027,.44,-1.20+i*.135,1.16,.19,10,P/2);
-    for(const x of [-1.08,-.76,-.44])s.oval(paprika,.10,.095,.41,x,1.215,.19);
-    for(const [i,m] of [paprika,flour].entries()){s.cyl(m,.068,.22,.94+i*.19,1.15,.40);s.cyl(trim,.026,.06,.94+i*.19,1.29,.40);}
-    s.plane(menu,1.22,.74,.79,1.83,-.535,P);
-   }else{
-    // A fan of soft awning pleats floats over a curved terracotta counter.
-    const fabric=mat('taqueria-rose-linen','#402237',{em:'#251021',spec:.12});
-    s.oval(skin,3.24,1.19,1.32,0,.49,0);
-    s.oval(trim,3.30,.12,1.38,0,1.02,0);
-    s.box(skin,2.98,1.79,.14,0,1.27,-.66);
-    for(const x of [-1.38,1.38])s.cyl(trim,.042,2.45,x,1.23,-.47,12);
-    for(let i=-4;i<=4;i++){
-     const h=2.66-.041*Math.abs(i),angle=i*.042;
-     s.box(fabric,.39,.065,1.23,i*.348,h,-.04,angle,-.16,-i*.075);
-     s.oval(fabric,.40,.27,.095,i*.348,h-.19,.54);
-    }
-    s.box(light,2.35,.035,.05,0,2.39,.33);
-    s.plane(badge,1.70,1.70,0,2.94,.65,P);
-    s.plane(nameplate,2.36,.52,0,.53,.682,P);
-    s.plane(menu,1.15,.69,-.76,1.88,-.57,P);
-    for(const [i,m] of [leaf,paprika,flour].entries()){
-     const x=.42+i*.32;s.cyl(trim,.15,.09,x,1.12,.02,18);s.oval(m,.25,.07,.25,x,1.18,.02);
-    }
-    for(const x of [-.85,-.48]){s.oval(flour,.35,.09,.24,x,1.12,.22);s.oval(leaf,.25,.065,.10,x,1.16,.22);}
-   }
-   const neon=glow(st.id+'-neon',st.color,1.15);
+   s.plane(nameplate,2.985,.665,0,2.956,.67,P);
+   const sleeves=K(),stamp=mat(st.id+'-wrap','#ffffff',{spec:.12});
+   stamp.diffuseTexture=tex(st.id+'-print',192,192,g=>{
+    g.fillStyle=west?'#11314a':'#781238';g.fillRect(0,0,192,192);
+    g.textAlign='center';g.fillStyle='#fff2c9';g.font='900 112px Arial';g.fillText(west?'BB':'TS',96,133,171);
+   });
+   for(const side of [-1,1])for(let j=-1;j<=1;j++)for(let k=-1;k<=1;k++)
+    sleeves.plane(stamp,.073,.073,side*3.16+j*.94+k*.224,1.107,.597,P);
+   s.plane(offer,2.46,.51,0,.54,.79,P);
+   s.box(light,2.89,.041,.07,0,2.423,.56);
+   s.box(neon,3.09,.046,.075,0,2.554,.662);
    for(const side of [-1,1]){
-    const x=side*3.18;
-    s.box(skin,3.24,.95,1.36,x,.48,-.04);
-    s.box(trim,3.24,.07,1.48,x,1,-.02);
-    s.box(skin,3.24,1.68,.13,x,1.86,-.64);
-    s.oval(skin,3.55,.38,1.71,x,2.66,-.02);
-    for(const h of [.21,.84,2.53,2.66])s.box(neon,3.14,.027,.055,x,h,h>2?.64:.65);
-    for(let j=-3;j<=3;j++)s.box(dark,.06,.46,.045,x+j*.35,.54,.66);
-    s.cyl(trim,.07,1.55,side*4.68,1.79,.52,12);
-    s.cyl(neon,.03,1.26,side*4.68,1.8,.57,12);
-    for(const offset of [-.63,.63]){
-     s.oval(trim,.85,.08,.55,x+offset,1.07,.12);
-     s.oval(west?paprika:leaf,.62,.15,.32,x+offset,1.15,.12);
-    }
+    const x=3.16*side;
+    s.plane(spread(st,side<0),2.65,1.145,x,1.97,.471,P);
+    s.box(neon,2.96,.037,.07,x,2.671,.655);
+    // Printed takeaway sleeves share a single label material per stand.
+    s.box(light,2.45,.027,.04,x,1.365,.369);
+    s.box(neon,2.22,.031,.03,x,.925,.766);
+    shell.box(skin,2.78,1.24,.16,x,1.96,.36);
    }
-   place(s.done('court-stall-'+st.side),st.x,Y,st.z,st.yaw);
+   shell.box(skin,9.54,1,.64,0,.50,.39);
+   shell.box(steel,9.58,.071,.83,0,.974,.3);
+   shell.box(skin,9.54,2.56,.12,0,1.28,-.67);
+   shell.box(skin,9.56,.16,1.34,0,2.57,-.028);
+   shell.box(skin,3.11,.75,.36,0,2.95,.45);
+   for(const x of [-4.64,-1.55,1.55,4.64])shell.box(steel,.12,1.7,.13,x,1.8,.55);
+   place(s.done('court-brand-'+st.side),st.x,Y,st.z,st.yaw);
+   appliance(west?'buns':'socket',[st],shell.done('court-stall-'+st.side),sleeves.done('court-print-'+st.side));
   }
   // shared tables: a long table with six stools
   const tk=K();tk.box(mat('court-table','#2a1e1a',{spec:.3}),1,.06,3.2,0,.76,0);for(const sz of [-1.3,1.3])tk.box(steel,.8,.72,.06,0,.37,sz);for(const sx of [-.85,.85])for(const sz of [-1.1,0,1.1]){tk.cyl(mat('court-seat','#382733',{spec:.25}),.29,.11,sx,.48,sz,12);tk.cyl(steel,.03,.46,sx,.23,sz,6);}const tableKit=tk.done('court-table');
@@ -809,15 +879,63 @@
    }
    return kit.done('court-divider-'+st.side);
   });
+  appliance('mess',TABLES,tableKit);
   TABLES.forEach(t=>{
-   place(tableKit,t.x,Y,t.z);
    place(dividers[t.x<AXIS?0:1],t.x,Y,t.z,boothOpening(t)>0?0:P);
   });
-  // the court floor: wet paving tinted by the lamps (painted washes)
-  const wash=(rgb,a)=>sprite('court-wash-'+rgb,tex('court-wash-'+rgb.replace(/,/g,'-'),128,128,(g,w,h)=>{const gr=g.createRadialGradient(64,64,0,64,64,64);gr.addColorStop(0,'rgba('+rgb+','+a+')');gr.addColorStop(1,'rgba('+rgb+',0)');g.fillStyle=gr;g.fillRect(0,0,w,h);},true),true);
-  const washes=[wash('40,115,255',.51),wash('255,41,157',.51),wash('154,77,255',.3),wash('255,174,92',.32)];
-  const flat=(m,w,h,x,y,z)=>{const p=B.MeshBuilder.CreatePlane('lq-court-wash',{width:w,height:h},scene);p.material=m;p.position.set(x,y,z);p.rotation.x=P/2;p.parent=parent;p.isPickable=false;owned.push(p);};
-  STALLS.forEach((st,i)=>flat(washes[i%4],5,11,st.x+Math.sin(st.yaw)*1.4,Y+.03,st.z+Math.cos(st.yaw)*1.4));TABLES.forEach((t,i)=>flat(washes[t.x<AXIS?0:1],4,5,t.x,Y+.03,t.z));
+  // Quayside pavers are neutral in daylight. Dark damp patches lower the
+  // roughness. Only fixtures supply the blue and rose reflections.
+  let seed=107;
+  const sample=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+  const stains=Array.from({length:22},()=>[sample()*512,sample()*512,14+sample()*87,6+sample()*27]);
+  function paving(rough){
+   return tex('salt-pavers-'+rough,512,512,(g,w,h)=>{
+    g.fillStyle=rough?'#00fa00':'#282830';g.fillRect(0,0,w,h);
+    for(let j=0;j<8;j++)for(let k=-1;k<4;k++){
+     const x=k*128+(j%2)*64,y=j*64,v=103+Math.floor(sample()*28);
+     g.fillStyle=rough?'#00dc00':'#a6a59d';g.fillRect(x+1,y+1,126,62);
+     g.fillStyle=rough?'#00cc00':'rgb('+v+','+v+','+(v+6)+')';g.fillRect(x+2,y+2,125,61);
+     if(k===1&&j%4===0){
+      for(let l=0;l<13;l++){g.fillStyle=rough?'#00e600':'#303136';g.fillRect(x+8+l*9,y+7,5,49);}
+     }
+    }
+    for(const [x,y,a,b] of stains)for(const dx of [-512,0,512])for(const dy of [-512,0,512]){
+     g.save();g.translate(x+dx,y+dy);g.scale(a,b);
+     const t=g.createRadialGradient(0,0,.28,0,0,1);
+     t.addColorStop(0,rough?'rgba(0,75,0,.91)':'rgba(12,14,19,.30)');t.addColorStop(1,'rgba(0,0,0,0)');
+     g.fillStyle=t;g.fillRect(-1,-1,2,2);g.restore();
+    }
+    for(let j=0;j<12000;j++){g.fillStyle=j%2?'rgba(255,255,255,.14)':'rgba(0,0,0,.12)';g.fillRect(sample()*w,sample()*h,2,1);}
+   });
+  }
+  const pavingM=new B.PBRMaterial('lq-paving',scene);owned.push(pavingM);
+  pavingM.albedoTexture=paving(false);pavingM.metallicTexture=paving(true);pavingM.metallicTexture.gammaSpace=false;
+  for(const t of [pavingM.albedoTexture,pavingM.metallicTexture]){t.wrapU=t.wrapV=B.Texture.WRAP_ADDRESSMODE;t.uScale=9;t.vScale=8;t.anisotropicFilteringLevel=4;}
+  pavingM.metallic=0;pavingM.roughness=1;pavingM.useRoughnessFromMetallicTextureAlpha=false;
+  pavingM.useRoughnessFromMetallicTextureGreen=true;pavingM.usePhysicalLightFalloff=false;pavingM.maxSimultaneousLights=8;
+  const pavingMesh=B.MeshBuilder.CreateGround('lq-salt-court',{width:x1-x0,height:z1-z0},scene);
+  pavingMesh.position.set(AXIS,Y+.012,mid(z0,z1));pavingMesh.parent=parent;pavingMesh.material=pavingM;pavingMesh.isPickable=false;
+  // Repeated utility bays under the gallery, clear of the two service windows.
+  const vaults=[];
+  for(let x=x0+2;x<x1;x+=4){
+   vaults.push({x,z:z1,yaw:P});
+   S.box(x<AXIS?perimeter[0]:perimeter[1],1.44,.038,.05,x,Y+3.36,z1-.136);
+  }
+  for(const [x,yaw] of [[x0,P/2],[x1,-P/2]])for(const z of [431,447,451])vaults.push({x,z,yaw});
+  appliance('pier',vaults,[]);
+  // Soft foot shadows share a single material and draw with the static kit.
+  const contact=mat('court-contact','#000000',{alpha:.77,spec:0});
+  contact.diffuseTexture=tex('court-shadow',128,128,(g,w,h)=>{
+   const grad=g.createRadialGradient(64,64,2,64,64,64);
+   grad.addColorStop(0,'#000');grad.addColorStop(.52,'rgba(0,0,0,.72)');grad.addColorStop(1,'transparent');
+   g.fillStyle=grad;g.fillRect(0,0,w,h);
+  },true);
+  contact.useAlphaFromDiffuseTexture=true;contact.disableLighting=true;
+  for(const {x,z} of TABLES){
+   S.plane(contact,2.25,5,x,Y+.022,z,0,P/2);
+   for(const dx of [-.85,.85])for(const dz of [-1.1,0,1.1])
+    S.plane(contact,.86,.86,x+dx,Y+.024,z+dz,0,P/2);
+  }
   // hanging lanterns on cables across the court (one built lantern per colour, instanced)
   const lan=lampCols.map((m,k)=>{const l=K();l.cyl(m,.22,.42,0,0,0,10);l.cyl(dark,.24,.05,0,.23,0,10);l.cyl(dark,.24,.05,0,-.23,0,10);return l.done('court-lantern-'+k);});
   for(let r=0;r<5;r++){const z=PLAZA.z0+6+r*7.4;S.box(dark,x1-x0,.02,.02,mid(x0,x1),Y+5.2,z);for(let x=x0+2;x<x1-1;x+=3.2){const sag=Math.sin((x-x0)/(x1-x0)*P);place(lan[(r+Math.round(x))%4&3],x,Y+4.95-sag*.9,z);}}
@@ -828,7 +946,10 @@
   const cherry=root.VoidCherryByte?.create(c,api);
   const seating=Seating(),diners=stageDiners(c,seating),cooks=stageCooks(c),dancers=stageWindowDancers(c),visitors=stageVisitors(c),patrons=stagePatrons(c,seating,()=>visitors.people);
   // api.live: the court that is running now (who sits where, where the patrons and visitors are): for checks and tests
-  return api.live={seating,get patrons(){return patrons.people;},get visitors(){return visitors.people;},tick(time,walker){cherry?.tick(time,walker);diners.tick(time,walker);cooks.tick(time,walker);dancers.tick(walker);visitors.tick(time,walker);patrons.tick(time,walker);const t=time||0;for(const f of puffs){const u=(t*.25+f.ph)%1;f.p.position.set(f.x+Math.sin(u*6+f.ph*9)*.15,Y+1.3+u*2.2,f.z);f.p.scaling.setAll(.6+u*1.6);f.p.visibility=Math.sin(u*P)*.9;}},dispose(){cherry?.dispose();diners.dispose();cooks.dispose();visitors.dispose();dancers.dispose();patrons.dispose();}};
+  return api.live={seating,get patrons(){return patrons.people;},get visitors(){return visitors.people;},tick(time,walker){
+   // Stream a single kit per frame on the city approach, outside the pad's loading budget.
+   if(deliveries.length&&walker?.z>195)deliveries.shift()();
+   cherry?.tick(time,walker);diners.tick(time,walker);cooks.tick(time,walker);dancers.tick(walker);visitors.tick(time,walker);patrons.tick(time,walker);const t=time||0;for(const f of puffs){const u=(t*.25+f.ph)%1;f.p.position.set(f.x+Math.sin(u*6+f.ph*9)*.15,Y+1.24+u*1.13,f.z);f.p.scaling.setAll(.6+u*1.6);f.p.visibility=Math.sin(u*P)*.53;}},dispose(){cherry?.dispose();diners.dispose();cooks.dispose();visitors.dispose();dancers.dispose();patrons.dispose();}};
  };
  root.VoidLowQuayCourt=api;
 })(globalThis);
