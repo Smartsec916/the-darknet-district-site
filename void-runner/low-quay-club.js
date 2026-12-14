@@ -328,7 +328,9 @@
   for(let i=0;i<d.length;i+=4){if(d[i+3]===0)continue;const k=(d[i]<<16)|(d[i+1]<<8)|d[i+2];let o=cache.get(k);if(!o){o=tintRGB([d[i]/255,d[i+1]/255,d[i+2]/255]).map(v=>Math.round(v*255));cache.set(k,o);}d[i]=o[0];d[i+1]=o[1];d[i+2]=o[2];}g.putImageData(img,0,0);}
  function stagePerformer({B,scene,parent,Y,owned},venue){
   let active=0, target=0, phase='dance',elapsed=0,lastTime=null;
-  const route=DANCER_ROUTE.map(key=>STAGE_WAYPOINTS[key]);
+  // The walkable pole waypoint clears the pole collision by 70 cm.
+  // The animation origin is the pole itself, including every return.
+  const route=DANCER_ROUTE.map(key=>key==='pole'?[STAGE.x,STAGE.z,STAGE.h]:STAGE_WAYPOINTS[key]);
   const cast=venue===east?[['lil-pinky','Lil Pinky'],['peony','Peony']]:[['ike','Ike'],['rook','Rook']];
   const performers=cast.map(([id,name],index)=>{
   const nodeName=(venue===east?'plugplay-':'hardwired-')+id;
@@ -348,7 +350,7 @@
     holder=new B.TransformNode(nodeName,scene);
     holder.metadata={npc:true,character:id,name,venue:venue.id};
     holder.parent=parent;
-    holder.position.set(STAGE.x,Y+STAGE.h+.02,STAGE.z);
+    holder.position.set(route[0][0],Y+route[0][2]+.02,route[0][1]);
     holder.scaling.x=venue.mirror?-1:1;
     holder.setEnabled(false);
     const actor=model.instantiateModelsToScene(part=>nodeName+'-'+part,false);
@@ -468,9 +470,16 @@
    sockets.cyl(tinted?vio:pink,.106,.013,sx+2.49*Math.cos(a),Y+3.769,sz+2.49*Math.sin(a),12);
   }
   const lens=sockets.done('lq-stage-sockets');
-  let requested=false;
+  let requested=false,kitchenRequested=false;
   function fitStage(walker){
-   if(requested||!walker||!V.inside(walker.x,walker.z,28)||localStaff)return;
+   if(!walker||localStaff)return;
+   if(!kitchenRequested&&V.inside(walker.x,walker.z,7)){
+    kitchenRequested=true;
+    fitKit('galley',[[36.1,380.8]],()=>{
+     for(const m of basicKitchen)m.setEnabled(false);
+    });
+   }
+   if(requested||!V.inside(walker.x,walker.z,28))return;
    fitKit(tinted?'wire':'petal',[[sx,sz]],()=>{insert.setEnabled(false);for(const m of lens)m.isVisible=true;});
    fitKit(tinted?'rivet':'velour',BOOTHS,()=>{
     for(const m of booth)for(const i of m.instances)i.isVisible=false;
@@ -486,7 +495,8 @@
     if(!source)return;
     if(!source.material?.metadata?.stageKit){
      const m=new B.PBRMaterial(id+'-finish',scene);
-     m.metadata={stageKit:true};m.metallic=tinted?.43:.31;m.roughness=tinted?.46:.39;
+     m.metadata={stageKit:true};m.metallic=key==='galley'?.58:tinted?.43:.31;
+     m.roughness=key==='galley'?.47:tinted?.46:.39;
      m.usePhysicalLightFalloff=false;m.maxSimultaneousLights=8;
      m.emissiveColor=B.Color3.Black();container.materials.push(m);
      source.material=m;source.useVertexColors=true;source.hasVertexAlpha=false;
@@ -584,19 +594,42 @@
   S.box(vio,.12,.12,.3,E-.08,Y+2.7,BACK.z1-1.4);S.box(mag,.1,.1,.3,bx2,Y+3.12,BACK.z0+1.2);S.box(vio,.3,.1,.1,mid(rm.x0,E),Y+3.1,N-.1);
   flat(wVio,3,3,E-.05,Y+1.9,BACK.z1-1.6,P/2);flat(wVio,2.6,4,bx2,Y+.05,BACK.z1-2.4,0,P/2);flat(wAmb,2.6,3,bx2,Y+.05,mid(BP.mirror[2],BP.mirror[3]),0,P/2);flat(wMag,2.4,2.4,bx2,Y+.05,BACK.z0+1.4,0,P/2);flat(wVio,3.6,3.6,mid(rm.x0,E),Y+.05,mid(SIDE.z,N),0,P/2);
   // ---- the kitchen: stainless counters and shelves, a range with a hood and glowing burners, the prep island, fridges, a sink; amber and red light ----
-  const KC=KITCHEN,ss=mat('club-stainless','#8a8890',{spec:1,pow:140}),ssD=mat('club-stainless-dark','#4a4a52',{spec:.9,pow:120}),tileK=mat('club-kitchen-wall','#2a1a1a',{spec:.3});
+  const KC=KITCHEN,ss=mat('club-stainless','#8a8890',{spec:1,pow:140}),ssD=mat('club-stainless-dark','#4a4a52',{spec:.9,pow:120}),tileK=c.mat('galley-tile','#d3d5d5',{spec:.17,pow:47});
+  if(!tileK.diffuseTexture){
+   const t=c.tex('galley-tile',512,512,(g,w,h)=>{
+    g.fillStyle='#232221';g.fillRect(0,0,w,h);
+    for(let row=0;row<12;row++)for(let col=-1;col<6;col++){
+     const x=(col+.5*(row%2))*w/6,y=row*h/12;
+     g.fillStyle=['#555957','#676765','#585954','#605f5b'][(row*row+col*17+73)%4];
+     g.fillRect(x,y,83,40);g.fillStyle='#868783';g.fillRect(x,y,83,1);
+     for(let i=0;i<54;i++){
+      g.fillStyle=i%2?'#11171832':'#bab5a91e';
+      g.fillRect(x+(i*463+row*79)%82,y+(i*i*61+row*29)%39,1+i%3,1);
+     }
+    }
+   });
+   t.wrapU=t.wrapV=B.Texture.WRAP_ADDRESSMODE;t.uScale=3;t.vScale=2.75;
+   tileK.diffuseTexture=t;
+  }
+  S.box(tileK,.034,2.49,KC.range[3]-KC.range[2]+.2,KC.x1-.018,Y+1.76,mid(KC.range[2],KC.range[3]));
+  S.box(duct,KC.x1-KC.x0-.37,.08,.27,mid(KC.x0,KC.x1),Y+3.491,mid(KC.z0,N));
   S.box(tileK,.04,H,KC.z1-KC.z0,KC.x0+.02,Y+H/2,mid(KC.z0,N));S.box(tileK,KC.x1-KC.x0,H,.04,mid(KC.x0,KC.x1),Y+H/2,N-.02);S.box(mat('club-kitchen-floor','#1a1414',{spec:.5,pow:80}),KC.x1-KC.x0,.03,N-KC.z0,mid(KC.x0,KC.x1),Y+.035,mid(KC.z0,N));
   S.box(black,KC.x1-KC.x0,.1,N-KC.z0,mid(KC.x0,KC.x1),Y+3.6,mid(KC.z0,N));
-  const ctr=([a0,a1,b0,b1],h=.9)=>{S.box(ssD,a1-a0,h-.04,b1-b0,mid(a0,a1),Y+(h-.04)/2,mid(b0,b1));S.box(ss,a1-a0+.02,.04,b1-b0+.02,mid(a0,a1),Y+h-.02,mid(b0,b1));};
+  // Retain usable solid counters if the galley is offline. The work
+  // lights, robot arms, upper rails and shelves are shared by both fits.
+  const fallback=K();
+  const ctr=([a0,a1,b0,b1],h=.9)=>{fallback.box(ssD,a1-a0,h-.04,b1-b0,mid(a0,a1),Y+(h-.04)/2,mid(b0,b1));fallback.box(ss,a1-a0+.02,.04,b1-b0+.02,mid(a0,a1),Y+h-.02,mid(b0,b1));};
   ctr(KC.counter);ctr(KC.island);ctr(KC.pass);
-  {const [a0,a1,b0,b1]=KC.counter;S.box(black,.5,.04,.4,34.4,Y+.905,mid(b0,b1));S.cyl(chrome,.02,.35,34.4,Y+1.08,b1-.08,8);   // the sink
+  {const [a0,a1,b0,b1]=KC.counter;fallback.box(black,.5,.04,.4,34.4,Y+.905,mid(b0,b1));fallback.cyl(chrome,.02,.35,34.4,Y+1.08,b1-.08,8);   // the sink
    for(const y of [1.7,2.2,2.7]){S.box(ss,a1-a0-.4,.03,.32,mid(a0,a1),Y+y,b1-.16);}for(let k=0;k<9;k++){const x=a0+.5+k*.55;S.cyl(k%3?ssD:ss,.12+(k%2)*.04,.16+(k%3)*.05,x,Y+1.79+(k%3)*.02,b1-.17,12);S.cyl(ss,.09,.12,x+.2,Y+2.3,b1-.16,10);}}
-  {const [a0,a1,b0,b1]=KC.range;S.box(black,a1-a0,.88,b1-b0,mid(a0,a1),Y+.44,mid(b0,b1));S.box(ssD,a1-a0+.02,.04,b1-b0+.02,mid(a0,a1),Y+.9,mid(b0,b1));
-   const burner=glow('club-burner','#ff3a10',1.2);for(const z of [b0+.6,b0+1.3,b0+2]){S.cyl(burner,.13,.015,mid(a0,a1),Y+.925,z,16);S.cyl(ss,.16,.12,mid(a0,a1)-.02,Y+.99,z,14);}
-   S.box(ss,a1-a0+.3,.5,b1-b0+.2,mid(a0,a1)-.1,Y+2.45,mid(b0,b1));S.box(amb,.03,.02,b1-b0,a0-.24,Y+2.2,mid(b0,b1));S.box(ssD,.4,1.2,.4,mid(a0,a1),Y+3.05,mid(b0,b1));flat(wAmb,1.6,3,mid(a0,a1)-.3,Y+.95,mid(b0,b1),0,P/2);}
-  {const [a0,a1,b0,b1]=KC.fridge;for(const z of [mid(b0,b1)-.62,mid(b0,b1)+.62]){S.box(ss,a1-a0,2.05,1.2,mid(a0,a1),Y+1.025,z);S.box(chrome,.03,.6,.04,a1+.02,Y+1.2,z+.4);S.box(glow('club-fridge-led','#ff5a2a',1),.02,.04,.2,a1+.01,Y+1.85,z-.3);}}
+  {const [a0,a1,b0,b1]=KC.range;fallback.box(black,a1-a0,.88,b1-b0,mid(a0,a1),Y+.44,mid(b0,b1));fallback.box(ssD,a1-a0+.02,.04,b1-b0+.02,mid(a0,a1),Y+.9,mid(b0,b1));
+   const burner=glow('club-burner','#ff3a10',1.2);for(const z of [b0+.6,b0+1.3,b0+2]){S.cyl(burner,.13,.015,mid(a0,a1),Y+.925,z,16);fallback.cyl(ss,.16,.12,mid(a0,a1)-.02,Y+.99,z,14);}
+   fallback.box(ss,a1-a0+.3,.5,b1-b0+.2,mid(a0,a1)-.1,Y+2.45,mid(b0,b1));S.box(amb,.03,.02,b1-b0,a0-.24,Y+2.2,mid(b0,b1));fallback.box(ssD,.4,1.2,.4,mid(a0,a1),Y+3.05,mid(b0,b1));flat(wAmb,1.6,3,mid(a0,a1)-.3,Y+.95,mid(b0,b1),0,P/2);}
+  {const [a0,a1,b0,b1]=KC.fridge;for(const z of [mid(b0,b1)-.62,mid(b0,b1)+.62]){fallback.box(ss,a1-a0,2.05,1.2,mid(a0,a1),Y+1.025,z);fallback.box(chrome,.03,.6,.04,a1+.02,Y+1.2,z+.4);S.box(glow('club-fridge-led','#ff5a2a',1),.02,.04,.2,a1+.036,Y+1.85,z-.3);}}
+  const basicKitchen=fallback.done('club-static-galley');
+  for(const m of basicKitchen)m.isVisible=true;
   flat(wAmb,3,3,mid(KC.x0,KC.x1),Y+.05,mid(KC.z0,N),0,P/2);flat(washOf('wash-red','255,60,30',.4),3,3,KC.x1-.6,Y+.05,mid(KC.range[2],KC.range[3]),0,P/2);
-  S.box(glow('club-kitchen-strip','#ff7a3a',1),KC.x1-KC.x0-.4,.03,.06,mid(KC.x0,KC.x1),Y+3.52,mid(KC.z0,N));
+  S.box(c.glow('galley-work-lamp','#ffe8c4',1),KC.x1-KC.x0-.46,.025,.166,mid(KC.x0,KC.x1),Y+3.442,mid(KC.z0,N));
   // ---- the robot arms (Blender pieces, low-quay/robot-*.glb, stacked on joint nodes; code turns the joints) and the gantry over the back counter ----
   const robots=[],piece=(id,par)=>{try{return root.VoidAssets?.instance?.('lowquay:robot-'+id,par)||null;}catch{return null;}};
   const node=(name,par,x=0,y=0,z=0)=>{const n=new B.TransformNode('lq-robot-'+name,scene);n.parent=par;n.position.set(x,y,z);return n;};
