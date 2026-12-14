@@ -309,22 +309,26 @@
   const paperOf=id=>{const st=modState[id];if(st.paper)return st.paper;const m=P(NET?'paper-lamp-net':'paper-lamp-'+id,{em:'#b8642a',unlit:true});if(!NET)(st.extra??=[]).push(m);return st.paper=m;};
   const screenMat=(id,key,tex)=>{const st=modState[id];const m=P('scr-'+id+'-'+key,{dyn:tex,unlit:true});(st.screens??=[]).push(m);return m;};
   // ---- real lights ----
+  // A fixed room-order cap can strand the service bay with no light.
+  const movingPool=NET||C.mods.some(m=>m.type==='shop-back');
   const realLights=[],cap=low?1:Math.min(6,C.mods.length*2),anchors=[];
-  function pointLight(modId,[x,y,z],hex,intensity,range){if(NET){const mn=modState[modId].node;mn.computeWorldMatrix(true);anchors.push({p:B.Vector3.TransformCoordinates(new B.Vector3(x,y,z),mn.getWorldMatrix()),c:B.Color3.FromHexString(hex),i:intensity,r:range,mod:modId});return null;}
+  function pointLight(modId,[x,y,z],hex,intensity,range){if(movingPool){const mn=modState[modId].node;mn.computeWorldMatrix(true);anchors.push({p:B.Vector3.TransformCoordinates(new B.Vector3(x,y,z),mn.getWorldMatrix()),c:B.Color3.FromHexString(hex),i:intensity,r:range,mod:modId});return null;}
    if(realLights.length>=cap)return null;const mn=modState[modId].node;mn.computeWorldMatrix(true);const p=B.Vector3.TransformCoordinates(new B.Vector3(x,y,z),mn.getWorldMatrix());
    const l=new B.PointLight('mod-light-'+modId,p,scene);l.diffuse=B.Color3.FromHexString(hex);l.specular=l.diffuse.scale(.35);l.intensity=intensity;l.range=range;l.metadata={on:intensity,mod:modId};own.push(l);realLights.push(l);return l;}
   // ---- props: repository models as instances (one draw call per source mesh) ----
   const propCache=new Map();
   function prop(file,[x,y,z],ry,h,standIn,fit){
-   // These shared meshes carry their finishes in the vertex data.
+   // Fitted workshop and arena kits use authored room coordinates and
+   // carry their finishes in vertex data. Never recenter them on import.
    const office=file==='district/office.glb';
-   const arena=file==='district/arena.glb',quilt=file==='district/quilt.glb',painted=arena||office||quilt||file==='district/gongfu.glb'||file==='district/teatable.glb';
+   const service=file==='district/contractor.glb'||file==='district/service-bay.glb';
+   const arena=file==='district/arena.glb',quilt=file==='district/quilt.glb',painted=service||arena||office||quilt||file==='district/gongfu.glb'||file==='district/teatable.glb';
    if((low&&!painted)||!root.VoidAssets?.loadContainer){standIn?.();return;}
    const node=cur;
    if(!propCache.has(file))propCache.set(file,root.VoidAssets.loadContainer({src:'assets/models/'+file},scene,null,'mod:'+file).then(c=>{if(disposed){c.dispose();return null;}
      containers.push(c);
      if(painted){
-      const finish=arena?P('arena-kit',{c:'#f6f3eb',rough:.52,metal:.28}):quilt?P('tea-quilt',{c:'#f3e6da',rough:.88}):office?P('office-kit',{c:'#f8f6ee',rough:.47,metal:.16}):
+      const finish=service?P('shop-kit',{c:'#fffbf6',rough:.59,metal:.15}):arena?P('arena-kit',{c:'#f6f3eb',rough:.52,metal:.28}):quilt?P('tea-quilt',{c:'#f3e6da',rough:.88}):office?P('office-kit',{c:'#f8f6ee',rough:.47,metal:.16}):
        file==='district/gongfu.glb'?P('tea-glaze',{c:'#fff8f0',rough:.39}):P('tea-joinery',{c:'#dba987',rough:.52});
       for(const mesh of c.meshes)if(mesh.getTotalVertices()){
        mesh.material=finish;mesh.useVertexColors=true;mesh.hasVertexAlpha=false;mesh.isPickable=false;
@@ -333,7 +337,7 @@
      for(const m of c.materials)if('usePhysicalLightFalloff' in m){m.usePhysicalLightFalloff=false;m.environmentIntensity=.5;m.maxSimultaneousLights=6;}return c;}));
    late.push(propCache.get(file).then(c=>{if(disposed)return;if(file.includes('office-chair')&&!c.metadata?.toned){c.metadata={...(c.metadata||{}),toned:true};for(const m of c.materials)if(m.albedoColor){m.albedoTexture=null;m.albedoColor=B.Color3.FromHexString('#1c1e22');m.roughness=.55;m.metallic=.25;}}   /* Milked's pink trim: a corporate charcoal here */const inst=c.instantiateModelsToScene(n=>'mod-'+n,false,{doNotInstantiate:false}),n=new B.TransformNode('mod-prop',scene);n.parent=node;for(const r0 of inst.rootNodes)r0.parent=n;
      n.position.set(x,0,z);n.rotation.y=ry;n.computeWorldMatrix(true);
-     if(!office&&!arena){
+     if(!office&&!arena&&!service){
       // Measure the bottom relative to the module, including underground rooms.
       for(const m of n.getChildMeshes())m.computeWorldMatrix(true);
       const bb=n.getHierarchyBoundingVectors(true),sc=h/Math.max(.01,bb.max.y-bb.min.y),py=node?.getAbsolutePosition?.().y||0;
@@ -499,11 +503,48 @@
     {const sg=P('staff-sign',{dyn:signTex('STAFF ONLY','#e8e2d0','#5a1a16',512,128,'bold 64px Arial'),rough:.6});plane(sg,.6,.18,[-.885,1.75,-1.9],-HALF);}
     box2(S.ledR,.05,.25,Ch-.08,Ch-.04,hd-.16,hd-.12);plane(P('exit-sign',{dyn:signTex('EXIT ▲','#7cf0a0','#0a1a10',256,96,'bold 50px Arial'),unlit:true}),.5,.14,[0,2.45,-hd+.105],PI);
     box2(P('panel-box',{c:'#5a6058',rough:.5,metal:.5}),-.9,-.78,1,1.8,2.8,3.4);box2(S.dark,-.78,-.76,1.05,1.75,2.85,3.35);},
-   'shop-back'(mod,t){shelving(-2.9,-.9,2.45,2.9,'x');shelving(-2.9,-2.45,.9,2.45,'z');shelving(-2.9,-2.45,-2.2,-.9,'z');
-    box2(P('pallet',{c:'#6a5a40',tex:'ncz/metal-leaks-color.jpg',tile:2,rough:.9}),1,2.4,0,.14,1.2,2.6);for(let i=0;i<6;i++)crate(1.3+(i%2)*.75,1.55+Math.floor(i/2)%2*.75,rand()*.3,.45+((i>3)?0:.0));box2(P('wrap',{c:'#c8d0d0',rough:.2,alpha:.3}),1.02,2.38,.14,1.1,1.22,2.58);
-    box2(S.steel,-2.9,-2.3,0,.9,-2.9,-2.3);box2(S.black,-2.85,-2.35,.6,.88,-2.85,-2.35);cyl(S.steel,.03,.5,[-2.6,1.15,-2.86],8);cyl(S.wood,.03,1.3,[-2.1,.65,-2.7],6,0,.3);
-    desk(1,2.6,-2.9,-2.3,'s');safe(2.35,2.9,-2.2,-1.65);chair(1.8,-1.7,PI);for(let i=0;i<3;i++)box2(S.cardboard,-.6+i*.45,-.2+i*.45,0,.32+i*.06,2.4,2.85);
-    box2(P('handtruck',{c:'#7a2a1a',rough:.5,metal:.6}),2.55,2.62,0,1.2,-.9,-.5);},
+   'shop-back'(mod,t){
+    // Keep solid, lightweight furniture until the replacement kit is usable.
+    const shells=[],loading=!!root.VoidAssets?.loadContainer;
+    const block=(m,...p)=>shells.push(box2(m,...p,loading));
+    for(const [a,b,c,d,h,id] of t.furn){
+     if(!id.startsWith('shelf-'))continue;
+     for(const x of [a+.02,b-.02])for(const z of [c+.02,d-.02])block(S.steel,x-.02,x+.02,0,h,z-.02,z+.02);
+     for(const y of [.12,.6,1.1,1.6,1.97]){
+      block(S.dark,a,b,y,y+.03,c,d);
+      if(y<1.9)block(S.cardboard,a+.07,b-.07,y+.03,y+.31,c+.06,d-.06);
+     }
+    }
+    block(S.wood,1,2.4,0,.14,1.2,2.6);
+    for(const x of [1.05,1.73])for(const z of [1.25,1.93])block(S.dark,x,x+.62,.14,.62,z,z+.62);
+    block(S.gun,1,2.6,.72,.76,-2.9,-2.3);
+    for(const x of [1.04,2.56])block(S.steel,x-.03,x+.03,0,.72,-2.86,-2.34);
+    block(S.black,1.52,2.08,.946,1.295,-2.8,-2.765);
+    block(S.gun,1.76,1.84,.76,.96,-2.83,-2.76);
+    block(S.black,1.58,2.02,.76,.78,-2.6,-2.45);
+    block(S.red,2.55,2.62,0,1.2,-.9,-.5);
+    const sm=screenMat(mod.id,'pc',deskAtlas()),lamp=lampOf(mod.id);
+    plane(sm,.52,.31,[1.8,1.12,-2.763],PI,false,0,new B.Vector4(0,0,.5,.5));
+    box2(S.steel,1.12,2.63,1.933,1.99,-2.89,-2.46);
+    box2(lamp,1.18,2.57,1.905,1.932,-2.63,-2.49);
+    box2(S.dark,2.57,2.89,2.13,2.195,-1.21,-.54);
+    box2(lamp,2.59,2.76,2.108,2.133,-1.16,-.59);
+    box2(S.dark,-2.82,-1.08,2.21,2.285,2.02,2.21);
+    box2(lamp,-2.76,-1.14,2.185,2.213,2.06,2.17);
+    block(S.steel,2.35,2.9,0,.72,-2.2,-1.65);
+    if(loading)prop('district/contractor.glb',[0,0,0],0,null,null,{shells});
+    chair(1.8,-1.7,PI);
+    for(let i=0;i<3;i++)box2(S.cardboard,-.6+i*.45,-.2+i*.45,0,.32+i*.06,2.4,2.85);
+    // Recessed utility basin. Leave the bowl open under the spout.
+    box2(S.steel,-2.9,-2.3,0,.69,-2.9,-2.3);
+    for(const x of [-2.875,-2.325])box2(S.steel,x-.025,x+.025,.68,.9,-2.9,-2.3);
+    for(const z of [-2.875,-2.325])box2(S.steel,-2.85,-2.35,.68,.9,z-.025,z+.025);
+    cyl(S.dark,.086,.012,[-2.6,.693,-2.61],12);
+    cyl(S.steel,.033,.275,[-2.6,1.03,-2.864],8);
+    cyl(S.steel,.033,.24,[-2.6,1.15,-2.75],8,HALF);
+    cyl(S.steel,.033,.067,[-2.6,1.131,-2.646],8);
+    cyl(S.wood,.03,1.3,[-2.1,.65,-2.7],6,0,.3);
+   },
    'bar-back'(mod,t){const kg=P('keg',{c:'#c8ccd0',tex:'district-interior/kit_steel_color.jpg',tile:.6,rough:.38,metal:.6});for(let i=0;i<3;i++)for(let j=0;j<2;j++){const x=-2.6+i*.5,z=1.8+j*.55;cyl(kg,.4,.6,[x,.3,z],16);torus(S.steel,.4,.03,[x,.02,z]);torus(S.steel,.4,.03,[x,.58,z]);cyl(S.black,.05,.08,[x,.64,z],8);cyl(P('line',{c:'#c8c0a0',rough:.3,alpha:.6}),.015,t.ceil-.7,[x,.65+(t.ceil-.7)/2,z],6);}
     box2(S.steel,-2.9,-1.2,2.3,2.4,2.8,2.9);box2(S.gun,-2.9,-1.1,0,.06,1.4,2.9);
     shelving(1,2.9,2.45,2.9,'x',true);for(let i=0;i<4;i++)crate(2.6,1.15+i%2*.6,.0,.32+Math.floor(i/2)*.32);
@@ -541,8 +582,14 @@
    'maint-corridor'(mod,t){const hd=t.d*M.GRID/2,Ch=t.ceil;const pm=(c)=>P('mpipe'+c,{c,tex:'ncz/metal-leaks-color.jpg',nrm:'ncz/metal-leaks-normal.jpg',tile:1,rough:.5,metal:.65});
     for(const [x,y,d,c] of [[-.78,Ch-.2,.16,'#6a5a4a'],[-.6,Ch-.15,.08,'#5a6a5a'],[.76,Ch-.25,.2,'#6a6058'],[.55,Ch-.14,.07,'#7a3a2a'],[-.82,.25,.1,'#5a5e5a'],[.82,.3,.12,'#4a4e52']])cyl(pm(c),d,hd*2-.2,[x,y,0],12,HALF);
     for(let z=-hd+.4;z<hd;z+=1){box2(S.dark,-.9,-.7,Ch-.35,Ch,z-.02,z+.02);box2(S.dark,.6,.9,Ch-.4,Ch,z-.02,z+.02);}
-    box2(S.rust,.62,.9,0,1.4,-2.6,-1.6);for(const z of [-2.35,-1.85]){cyl(pm('#6a5a4a'),.12,.3,[.5,1.1,z],10,0,HALF);torus(S.red,.26,.03,[.33,1.1,z],0,0);}
-    box2(P('junction',{c:'#5a6058',rough:.5,metal:.6}),-.9,-.72,.6,1.8,-2.4,-1.4);box2(S.ledA,-.721,-.719,1.6,1.65,-2.2,-2.15);box2(S.ledG,-.721,-.719,1.6,1.65,-2.05,-2);for(let i=0;i<3;i++)cyl(S.dark,.04,Ch-1.8,[-.8,1.8+(Ch-1.8)/2,-2.2+i*.3],6);
+    const shells=[],loading=!!root.VoidAssets?.loadContainer;
+    shells.push(box2(S.rust,.62,.9,0,1.4,-2.6,-1.6,loading));
+    for(const z of [-2.35,-1.85])shells.push(cyl(S.red,.26,.28,[.5,1.1,z],14,0,HALF,null,loading));
+    shells.push(box2(P('junction',{c:'#5a6058',rough:.5,metal:.6}),-.9,-.72,.6,1.8,-2.4,-1.4,loading));
+    if(loading)prop('district/service-bay.glb',[0,0,0],0,null,null,{shells});
+    box2(S.ledA,-.716,-.713,1.6,1.65,-2.2,-2.15);
+    box2(S.ledG,-.716,-.713,1.6,1.65,-2.05,-2);
+    for(let i=0;i<3;i++)cyl(S.dark,.04,Ch-1.8,[-.8,1.8+(Ch-1.8)/2,-2.2+i*.3],6);
     {const sg=P('maint-sign',{dyn:signTex('MAINTENANCE · HIGH VOLTAGE','#1a1400','#c8a040',1024,128,'bold 52px Arial'),rough:.6});plane(sg,1.2,.18,[-.885,2.05,.9],-HALF);}
     box2(S.dark,-.06,.06,.009,.012,-hd+.2,hd-.2);}};
   // ================================================================ VARIOUS (20 Nov 2026): small businesses and back-street rooms; THE UNDERGROUND
@@ -1067,7 +1114,17 @@ const sh=P('shade-green',{c:'#1e3a2a',rough:.45,metal:.3});cyl(S.black,.01,Ch-2.
   for(const mod of C.mods){const t=M.TYPES[mod.type],sty=styleOf(mod.type);const node=new B.TransformNode('module-'+mod.id,scene);node.parent=rootN;node.position.set(mod.cx,0,mod.cz);node.rotation.y=mod.rot*HALF;if(NET)node.metadata={chunk:Math.floor(mod.cx/40)+','+Math.floor(mod.cz/40)};
    modState[mod.id]={node,sty,t,mod,lightsOff:false};cur=node;lightsOn[mod.id]=true;
    shell(mod,t,sty);try{(BUILD[mod.type]||(()=>{}))(mod,t,sty);}catch(e){console.warn('[modules] build '+mod.type,e);}
-   if(mod.type==='fight-pit'){
+   if(mod.type==='shop-back'){
+    if(low)pointLight(mod.id,[0,2.43,0],'#ffdab4',2.8,8.7);
+    else{
+     pointLight(mod.id,[1.77,1.86,-2.38],'#91cbd8',3.3,4.5);
+     pointLight(mod.id,[2.28,2.03,-.87],'#ffc888',2.25,3.2);
+     pointLight(mod.id,[0,2.43,0],'#ffdfb9',3.25,6.2);
+     pointLight(mod.id,[-1.84,2.11,2.04],'#ffc288',3.2,6);
+    }
+   }else if(mod.type==='maint-corridor'){
+    for(const l of t.lights.slice(0,low?1:2))pointLight(mod.id,l,low?'#ffdfc9':'#adc8d8',low?2.6:3.45,5.8);
+   }else if(mod.type==='fight-pit'){
     pointLight(mod.id,[0,2.34,0],'#ffebc9',low?3.5:6.8,6.6);
     if(!low)pointLight(mod.id,[2.86,1.99,2.34],'#ffae65',3.2,4.8);
    }else if(mod.type==='flophouse'){
@@ -1121,7 +1178,7 @@ const sh=P('shade-green',{c:'#1e3a2a',rough:.45,metal:.3});cyl(S.black,.01,Ch-2.
   const screenOn={};function setScreen(mod,on){screenOn[mod]=!!on;for(const m of modState[mod]?.screens||[]){if(!m.metadata.tex)m.metadata.tex=m.emissiveTexture;m.emissiveTexture=on?m.metadata.tex:null;m.emissiveColor=on?B.Color3.Black():new B.Color3(.004,.005,.006);}}
   for(const m of C.mods){if(m.lightsOff)setLights(false,m.id);if(m.screenOff)setScreen(m.id,false);else screenOn[m.id]=true;}
   // the network's light pool (NET): a few real lights, moved to the fixtures nearest the player a few times a second (the rest of the tunnel is lit by its emissive lamps)
-  const pool=[];if(NET&&anchors.length){const n=low?1:hi?4:3;for(let i=0;i<n;i++){const l=new B.PointLight('net-light-'+i,new B.Vector3(0,-50,0),scene);l.intensity=0;l.range=8;l.metadata={on:0,mod:null,pool:true};own.push(l);pool.push(l);realLights.push(l);}}
+  const pool=[];if(movingPool&&anchors.length){const n=low?1:hi?4:3;for(let i=0;i<n;i++){const l=new B.PointLight('net-light-'+i,new B.Vector3(0,-50,0),scene);l.intensity=0;l.range=8;l.metadata={on:0,mod:null,pool:true};own.push(l);pool.push(l);realLights.push(l);}}
   let poolT=1;function placePool(p){if(!pool.length||!p)return;const px=p.x,pz=p.z,best=anchors.map(a=>({a,d:(a.p.x-px)**2+(a.p.z-pz)**2})).filter(o=>lightsOn[o.a.mod]!==false).sort((u,v)=>u.d-v.d).slice(0,pool.length);
    pool.forEach((l,i)=>{const o=best[i];if(!o){l.intensity=0;return;}l.position.copyFrom(o.a.p);l.diffuse=o.a.c;l.specular=o.a.c.scale(.35);l.intensity=o.a.i*1.4;l.range=o.a.r*1.25;l.metadata.mod=o.a.mod;});}
   // ---- tick: doors (and their collision), LED blink ----
