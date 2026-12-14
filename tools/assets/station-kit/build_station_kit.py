@@ -16,14 +16,14 @@ from mathutils import Vector, Matrix
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-import station_textures  # noqa: E402
+from station_regions import TRIM_REGIONS  # noqa: E402
 
 REPO = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
 OUT = os.path.join(REPO, 'void-runner', 'assets', 'models', 'station-kit')
 TEX = os.path.join(REPO, 'void-runner', 'assets', 'textures', 'station')
 MATS = ['st_hull', 'st_wall', 'st_deck', 'st_gunmetal', 'st_steel', 'st_trim', 'st_leather', 'st_glass', 'st_light', 'st_accent', 'st_dark', 'st_counter', 'st_bottle', 'st_marking', 'st_tank']
 TILE = {'st_hull': 8.0, 'st_wall': 4.0, 'st_deck': 4.0, 'st_gunmetal': 2.0, 'st_steel': 2.0, 'st_dark': 2.0, 'st_tank': 4.0, 'st_counter': 2.0, 'st_accent': 4.0, 'st_marking': 4.0, 'st_leather': 1.0}
-REGIONS = list(station_textures.TRIM_REGIONS)
+REGIONS = list(TRIM_REGIONS)
 PREVIEW = {'st_hull': (.45, .47, .5), 'st_wall': (.62, .63, .6), 'st_deck': (.3, .32, .34), 'st_gunmetal': (.2, .22, .25), 'st_steel': (.5, .5, .52), 'st_trim': (.5, .45, .2),
            'st_leather': (.35, .08, .1), 'st_glass': (.3, .4, .45), 'st_light': (1, .85, .6), 'st_accent': (.8, .5, .15), 'st_dark': (.07, .08, .09), 'st_counter': (.1, .1, .11),
            'st_bottle': (.6, .35, .1), 'st_marking': (.8, .6, .12), 'st_tank': (.8, .8, .76)}
@@ -151,7 +151,7 @@ class Piece:
             else:
                 us, vs = [l.vert.co[ua] for l in f.loops], [l.vert.co[va] for l in f.loops]
                 u0, u1, v0, v1 = min(us), max(us), min(vs), max(vs)
-                r0, s0, r1, s1 = station_textures.TRIM_REGIONS[REGIONS[mode - 1]]
+                r0, s0, r1, s1 = TRIM_REGIONS[REGIONS[mode - 1]]
                 pad = .004
                 for l in f.loops:
                     tu, tv = (l.vert.co[ua] - u0) / max(u1 - u0, 1e-6), (l.vert.co[va] - v0) / max(v1 - v0, 1e-6)
@@ -629,28 +629,77 @@ def backbar(p, L=2.0, D=.5, H=2.8):
 
 
 def booth(p, L=3.2, D=1.0):
+    """Channel upholstery on a pressure-formed seat pan. Front is -Y."""
     l = L / 2
-    # the sitter faces -Y; the back stands at +Y
-    p.box((-l, -D / 2, 0), (l, D / 2, .18), 'st_dark', bevel=.01)
-    n = 3
-    for i in range(n):
-        a, b = -l + .06 + i * (L - .12) / n, -l + .06 + (i + 1) * (L - .12) / n
-        p.box((a + .015, -D / 2 + .02, .18), (b - .015, D / 2 - .22, .46), 'st_leather', bevel=.045)
-        p.box((a + .015, D / 2 - .26, .4), (b - .015, D / 2 - .04, 1.0), 'st_leather', bevel=.045)
-    p.box((-l, D / 2 - .05, 0), (l, D / 2 + .02, 1.06), 'st_gunmetal', bevel=.015)
-    for s in (-1, 1):
-        p.box((s * l - .06 * (s > 0), -D / 2, 0), (s * l + .06 * (s < 0), D / 2, .62), 'st_gunmetal', bevel=.02)
-    p.box((-l, D / 2 - .05, 1.06), (l, D / 2 + .02, 1.1), 'st_steel', bevel=.008)
+
+    def bolster(a, b, profile):
+        # Rings run from the piped end seam, over a slight crown and back
+        # down. Keep the nominal seat datum at .46 m for the seated clips.
+        cy, cz = (sum(v[i] for v in profile)/len(profile) for i in (0, 1))
+        rings = []
+        for x, scale in ((a, .87), (a+.025, .985), ((a+b)/2, 1.018),
+                         (b-.025, .985), (b, .87)):
+            ring = [p.b.verts.new((x, cy+(y-cy)*scale, cz+(z-cz)*scale)) for y,z in profile]
+            if rings:
+                prev = rings[-1]
+                p._tag([p.b.faces.new((prev[i-1], prev[i], ring[i], ring[i-1]))
+                        for i in range(len(profile))], 'st_leather', smooth=True)
+            rings.append(ring)
+        p._tag([p.b.faces.new(list(reversed(rings[0]))), p.b.faces.new(rings[-1])], 'st_leather')
+
+    # Recessed service plinth, split steel support rails and kick plate.
+    p.box((-l+.09,-.37,0),(l-.09,.46,.21),'st_dark',bevel=.018)
+    p.box((-l+.03,-.48,.17),(l-.03,.47,.225),'st_gunmetal',bevel=.012)
+    p.box((-l+.05,-.485,.18),(l-.05,-.468,.198),'st_steel',bevel=0)
+    p.box((-l,.42,.08),(l,.515,1.075),'st_gunmetal',bevel=.014)
+    for x in (-l+.04,l-.04):
+        p.box((x-.04,-.5,.035),(x+.04,.49,.48),'st_gunmetal',bevel=.019)
+        p.beam((x,-.45,.49),(x,.26,.49),.056,.048)
+        p.beam((x,.26,.49),(x,.42,1.055),.066,.05)
+    # Seat rolls down over the front of the pan. Lumbar bulge springs
+    # forward from the back rail below the shoulder blades.
+    seat = [(-.43,.219),(.285,.219),(.30,.39),(.24,.452),
+            (-.07,.454),(-.412,.458),(-.48,.416),(-.497,.315)]
+    back = [(.19,.48),(.425,.422),(.44,1.017),(.38,1.051),
+            (.282,1.037),(.239,.979),(.218,.79),(.157,.618),(.155,.53)]
+    for i in range(3):
+        a = -l+.08+i*(L-.16)/3
+        b = a+(L-.16)/3
+        bolster(a+.009,b-.009,seat)
+        for x in (a,(a+b)/2):
+            bolster(x+.005,x+(b-a)/2-.005,back)
+    p.cyl((-l,.465,1.064),(l,.465,1.064),.036,'st_steel',8)
 
 
 def table(p, L=2.2, D=1.2, H=.8):
-    p.box((-L / 2, -D / 2, H - .05), (L / 2, D / 2, H), 'st_counter', bevel=.015)
-    p.box((-L / 2 - .008, -D / 2 - .008, H - .045), (L / 2 + .008, D / 2 + .008, H - .02), 'st_steel', bevel=0)
-    for x in (-.6, .6):
-        p.cyl((x, 0, .03), (x, 0, H - .05), .05, 'st_steel', 10)
-        p.cyl((x, 0, 0), (x, 0, .03), .26, 'st_gunmetal', 12)
-        p.cyl((x, 0, H - .09), (x, 0, H - .05), .14, 'st_gunmetal', 10)
-    p.box((-.6, -.02, .28), (.6, .02, .32), 'st_steel', bevel=0)
+    # Laminated top with radiused corners, a retaining lip, two tray inserts,
+    # and recessed rings for drinks on a ship under acceleration.
+    def slab(w, d, z, h, r, mat, x=0):
+        loop = []
+        for a, sx, sy in ((0,1,1),(90,-1,1),(180,-1,-1),(270,1,-1)):
+            for i in range(4):
+                ang = math.radians(a+i*30)
+                loop.append((x+sx*(w/2-r)+r*math.cos(ang),sy*(d/2-r)+r*math.sin(ang)))
+        lo, hi = [[p.b.verts.new((u,v,t)) for u,v in loop] for t in (z,z+h)]
+        p._tag([p.b.faces.new(list(reversed(lo))),p.b.faces.new(hi)],mat)
+        p._tag([p.b.faces.new((lo[i-1],lo[i],hi[i],hi[i-1])) for i in range(len(loop))],mat,smooth=True)
+
+    slab(L,D,H-.077,.062,.115,'st_gunmetal')
+    slab(L+.01,D+.01,H-.033,.032,.115,'st_steel')
+    slab(L-.032,D-.032,H-.01,.01,.106,'st_counter')
+    for s in (-1,1):
+        x = s*.6
+        slab(.82,.98,H,.007,.078,'st_gunmetal',x)
+        for y in (-.308,.308):
+            p.lathe([(.109,.007),(.105,.016),(.087,.016),(.084,.007)],'st_steel',16,origin=(x,y,H))
+        p.lathe([(.25,0),(.25,.025),(.183,.05),(.085,.079),(.063,.14),
+                 (.055,.64),(.095,.68),(.196,.706),(.196,.74)],'st_steel',12,origin=(x,0,0))
+        p.cyl((x,0,.09),(x,0,.13),.077,'st_gunmetal',12)
+    p.beam((-.6,0,.29),(.6,0,.29),.04,.045)
+    # Flanged socket bridges the previous 4 cm gap under the lamp stem.
+    p.lathe([(.141,.8),(.125,.819),(.097,.825),(.089,.857),(.07,.874),(.02,.874)],'st_steel',16)
+    p.lathe([(.162,1.001),(.162,1.019),(.15,1.024),(.148,1.01)],'st_gunmetal',16)
+    p.cyl((0,0,1.235),(0,0,1.25),.085,'st_steel',16)
 
 
 def chair(p):
@@ -1101,6 +1150,7 @@ def export(objs, path):
 def main():
     args = sys.argv[1:]
     if '--textures' in args:
+        import station_textures
         station_textures.build_all(TEX)
     os.makedirs(OUT, exist_ok=True)
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -1118,7 +1168,7 @@ def main():
     export(objs, path)
     manifest['file'], manifest['bytes'] = 'station-kit.glb', os.path.getsize(path)
     manifest['materials'] = MATS
-    manifest['regions'] = station_textures.TRIM_REGIONS
+    manifest['regions'] = TRIM_REGIONS
     json.dump(manifest, open(os.path.join(OUT, 'station-kit-manifest.json'), 'w'), indent=1)
     for name, v in manifest['pieces'].items():
         print('%-16s %6d tris  %s' % (name, v['triangles'], ','.join(v['materials'])))

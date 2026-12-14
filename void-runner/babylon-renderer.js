@@ -965,16 +965,35 @@
     pm.specularColor = new b.Color3(.03, .03, .03);
     planet.material = pm;
     if (id === 'meridian') {
-      const ring = b.MeshBuilder.CreateTorus('planet-ring', {
-        diameter: 430,
-        thickness: 45,
-        tessellation: 96
-      }, scene);
-      ring.parent = planet;
-      ring.material = material('ring', '#9e8875', false, .65);
-      ring.rotation.z = .3;
-      ring.rotation.x = .4;
-      ring.scaling.y = .025;
+      // The grazing path through the atmosphere is longest at the limb.
+      // Use the planet pass and leave space between the stars dark.
+      pm.emissiveColor=new b.Color3(.095,.17,.255);
+      pm.emissiveFresnelParameters=new b.FresnelParameters();
+      pm.emissiveFresnelParameters.leftColor=b.Color3.White();
+      pm.emissiveFresnelParameters.rightColor=b.Color3.Black();
+      pm.emissiveFresnelParameters.power=.28;
+      // A thin, banded annulus over the same radial span as the old torus.
+      // Duplicate the seam vertices and put the optical depth in vertex alpha.
+      const ring=new b.Mesh('planet-ring',scene),disk=new b.VertexData();
+      const strata=[[192.5,.02],[197,.24],[201,.08],[203,.62],[212,.34],[214,.79],
+        [217,.26],[218,.02],[221,.02],[222,.52],[226,.24],[228,.66],[231,.21],[237.5,0]];
+      const positions=[],colors=[],indices=[],normals=[],stride=strata.length;
+      for(let i=0;i<=128;i++){
+        const a=i*Math.PI/64;
+        strata.forEach(([r,alpha],j)=>{
+          positions.push(Math.cos(a)*r,0,Math.sin(a)*r);
+          colors.push(1,.93,.81,alpha);
+          normals.push(0,1,0);
+          const k=i*stride+j;
+          if(i&&j)indices.push(k-stride-1,k-1,k,k-stride-1,k,k-stride);
+        });
+      }
+      Object.assign(disk,{positions,colors,indices,normals});
+      disk.applyToMesh(ring);
+      ring.hasVertexAlpha=true;ring.parent=planet;ring.isPickable=false;
+      ring.material=material('ring','#d7c3a5',false,.9);
+      ring.material.backFaceCulling=false;
+      ring.rotation.z=.3;ring.rotation.x=.4;
     }
     if(id==='vesper'){
       station=new b.TransformNode('vesper-surface',scene);station.parent=spaceRoot;

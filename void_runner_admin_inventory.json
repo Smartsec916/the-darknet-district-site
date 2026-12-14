@@ -79415,7 +79415,7 @@
       "spawn"
     ]
   },
-  "revision": "0973907fa8666091",
+  "revision": "74301a8f56934527",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -103416,7 +103416,7 @@
     "void-runner/asset-url.js": "d7bee2484227ec701ff950a8acf2bead1477af9108061a629993e5fc6ececdf6",
     "void-runner/avatar-preview.js": "49fc0fd31a95e4d8a78968688a50a299381779839aadbc9aabe3f253a48db052",
     "void-runner/babylon-integration.js": "8572e0d5e05693e1e3d325f84167ca3c260c41d2df6fb289cf1604b46c09ed25",
-    "void-runner/babylon-renderer.js": "cdf2854acddf0b375b08412ad53e6da6cd85ab0259ceb686fb3cf01a0ecd5b60",
+    "void-runner/babylon-renderer.js": "563e3573c74304033a73813cdfec0dead6a2f4eefd7fa73fab9299f40e05d6a8",
     "void-runner/balance-data.js": "5ed58ffd5b55659268fbff3235df196a2483a899014764b64a9752270b8363b2",
     "void-runner/balance.js": "5242a74a3d861c5b434054a5256c566edee636f8b12782e931c1ed661b8c5b3c",
     "void-runner/beginner-integration.js": "9e9ce55b2e058aa8700cfacb7ad9b6063a3db19c098b5bd05e06a56e8d69e58f",
@@ -103562,11 +103562,11 @@
     "void-runner/market-social.js": "7a6ff8ccecb3cf1cdc524ff2144ca311fe71642e913d310ef937fda5045d9d6d",
     "void-runner/menu-backdrop.js": "33b1d2c38a2c2f0efc1f2ce8d64d5135180f21ca38e19aa8cbea5b5b8f394e63",
     "void-runner/menu.js": "89309b5d5e2e3505d65eea88d96f1803c52df5bea7bd2584e515c2a35c93e5e3",
-    "void-runner/meridian-art.js": "9fec809dfca49389ed93e2ae11f24f0529c2a704b2b6345d8ebec07d68530466",
+    "void-runner/meridian-art.js": "a0c661ae73afddebd6613553f92e1fc69f3df6e1085b5489279e9ce65630a88d",
     "void-runner/meridian-interior-kit.js": "8ba96cf08df03ca3ae29397f5f71cbb20f4402195c6686ff120320ec81d1f846",
     "void-runner/meridian-interior.js": "2aae090182099d3775c0adeea9c0407307a61f82d14d00e0f4edb7c0cc05407a",
     "void-runner/meridian-kitbash.js": "9a56e451e8020d2eab0294e2a8f7c763e1fb1dc62d29bfa02dbf7646b715ed28",
-    "void-runner/meridian-station.js": "09b2cd52cc2ccaa693af4f3f840761fba7de0042f75b70f205bda5954d4466da",
+    "void-runner/meridian-station.js": "1bbb6e0332aa4b11f660829839120ef5adc9ee8ac60d3515aeb99af868345191",
     "void-runner/milked-build.js": "57e0a87bffadd0e2a16d552884c62163a40fac66f83a04be3ba43d207e062191",
     "void-runner/milked-integration.js": "650d2ddae685bfe7cb9d6f2f1032ec272feedea00837ec4290dc523360feff69",
     "void-runner/milked-studio-audio.js": "ba9d73abf9855c0489802a473f038a91013b85c9720d277d6f115431a691de98",
@@ -103712,7 +103712,7 @@
     "void-runner/start-conditions.js": "3861bcaa2d0a6e95d6d226752d5e0f826ee7f50e340fe1f9ea1acebdc1951add",
     "void-runner/station-activities.js": "06fbc8ae9530c5c612be8539f1af9bc29a314e39d7918eb6b670044da512141a",
     "void-runner/station-benches.js": "8d27fe051ee54ef3146b1c841e3aa92b9187938d01c2654faeff85e1a4e58578",
-    "void-runner/station-kit.js": "2e6f4ecbda59924b7d2eef74a176a528b873296ef88860f88e15eae05146de94",
+    "void-runner/station-kit.js": "13677c699b4618dd33adbee176ef006446258e2301646c883298783e6f6eed1c",
     "void-runner/station-layouts.js": "0509f9d16a9fe6cc4e69136607ba2946bf98f31a443d8a7b9a69287c4cd893cc",
     "void-runner/story-content.js": "3f2846e89242894aa0123df0e39e7637cfd2868b73c6d89f885dbe4317b54b30",
     "void-runner/story-scenes.js": "6d215d42cbd39fc5ad0d351a111efa50e346fff1c31d92750494bf9b3ea3ca9a",

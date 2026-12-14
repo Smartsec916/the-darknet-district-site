@@ -93,6 +93,28 @@
   // under the bar and tables, neon reflections on the floor in front of the counter, and a warm cove line under the hall
   // ceiling. The windows show the real view outside (the owner, 2026-10-23).
   const H=root.VoidMeridianInterior?.rooms?.hall,B0=F.bar,lights=[];
+  // The side door uses the narrow X ends of a box. Its stock UVs put the
+  // hazard strip up one jamb. Give each face its own upright reading direction.
+  const door=parent.getChildMeshes().find(m=>m.metadata?.stationDoor?.id==='quarters-door');
+  if(door){
+   const pos=door.getVerticesData(B.VertexBuffer.PositionKind),uv=door.getVerticesData(B.VertexBuffer.UVKind);
+   const {size}=door.metadata.stationDoor;
+   for(let i=0;i<pos.length;i+=3){
+    const j=2*i/3;
+    uv[j]=.5+Math.sign(pos[i])*pos[i+2]/size[2];
+    uv[j+1]=.5+pos[i+1]/size[1];
+   }
+   door.setVerticesData(B.VertexBuffer.UVKind,uv);
+   // Corridor diffuser and the existing lamp on the room side. Keep both
+   // lights local to this panel so they never evict the hall's light sources.
+   for(const x of [0,-4.8]){
+    const lamp=new B.PointLight('quarters-door-light',new B.Vector3(x,3.22,door.position.z),scene);
+    lamp.parent=parent;lamp.includedOnlyMeshes=[door];lamp.renderPriority=3;
+    lamp.diffuse=new B.Color3(1,.88,.75);lamp.intensity=3.6;lamp.range=6;
+    lights.push(lamp);
+   }
+   door._resyncLightSources?.();
+  }
   if(H&&B0){
    // One real light (it replaces the plain ceiling light over the bar, so the scene stays within 8 lights).
    {const l=new B.PointLight('bar-amber-light',new B.Vector3(B0.x+1.2,2.4,B0.z),scene);l.parent=parent;l.diffuse=new B.Color3(1,.58,.28);l.specular=new B.Color3(.6,.35,.17);l.intensity=1.8;l.range=13;lights.push(l);}
@@ -101,13 +123,17 @@
     const grad=band?g.createLinearGradient(0,256,0,0):streak?g.createLinearGradient(0,0,0,256):g.createRadialGradient(128,128,2,128,128,128);
     if(band){grad.addColorStop(0,'rgba('+rgb+',.9)');grad.addColorStop(.35,'rgba('+rgb+',.45)');grad.addColorStop(1,'rgba('+rgb+',0)');}else{grad.addColorStop(0,'rgba('+rgb+',1)');grad.addColorStop(.45,'rgba('+rgb+',.38)');grad.addColorStop(1,'rgba('+rgb+',0)');}
     g.fillStyle=grad;g.fillRect(0,0,256,256);t.update();return t;}
-   function glow(name,texture,strength){const m=new B.StandardMaterial('meridian-'+name,scene);m.diffuseColor=B.Color3.Black();m.specularColor=B.Color3.Black();m.emissiveTexture=texture;m.disableLighting=true;m.alphaMode=B.Engine.ALPHA_ADD;m.alpha=strength;m.backFaceCulling=false;owned.push(m);return m;}
+   function glow(name,texture,strength){const m=new B.StandardMaterial('meridian-'+name,scene);m.diffuseColor=B.Color3.Black();m.specularColor=B.Color3.Black();m.emissiveTexture=texture;m.disableLighting=true;m.transparencyMode=B.Material.MATERIAL_ALPHABLEND;m.alphaMode=B.Engine.ALPHA_ADD;m.alpha=strength;m.backFaceCulling=false;owned.push(m);return m;}
    function floorGlow(name,mat,x,z,w,d,ry=0,y=.06){const p=B.MeshBuilder.CreateGround('hall-'+name,{width:w,height:d},scene);p.parent=parent;p.position.set(x,y,z);p.rotation.y=ry;p.material=mat;p.isPickable=false;return p;}
-   const amber=glow('pool-amber',glowTexture('pool-amber','255,150,70'),1),violet=glow('pool-violet',glowTexture('pool-violet','170,90,255'),.8),warm=glow('pool-warm',glowTexture('pool-warm','255,190,120'),.95);
+   const amber=glow('pool-amber',glowTexture('pool-amber','255,150,70'),.32),violet=glow('pool-violet',glowTexture('pool-violet','170,90,255'),.8),warm=glow('pool-warm',glowTexture('pool-warm','255,190,120'),.19);
    const pink=glow('streak-pink',glowTexture('streak-pink','255,95,180',true),.85),purple=glow('streak-violet',glowTexture('streak-violet','180,108,255',true),.8);
    // A long amber pool along the front of the counter, violet light on the floor behind it, warm pools under the tables.
    floorGlow('bar-pool',amber,B0.x+2.1,B0.z,4.2,B0.length+2.5);floorGlow('backbar-pool',violet,(B0.x+B0.backX)/2,B0.z,3.6,B0.length+1);
-   for(const t of F.tables||[])floorGlow('table-pool',warm,t.x,t.z,t.yaw?3.4:4.4,t.yaw?4.4:3.4);
+   for(const t of F.tables||[]){
+    floorGlow('table-pool',warm,t.x,t.z,t.yaw?3.4:4.4,t.yaw?4.4:3.4);
+    // Keep light on the table inside its edges, on the same batched material.
+    if(kitOn)floorGlow('reading-pool',warm,t.x,t.z,Math.min(t.length||2.2,1.65),1.12,t.yaw||0,.824);
+   }
    // A violet wash over the back bar and its bottles (glow, not a light).
    {const wash=B.MeshBuilder.CreatePlane('hall-backbar-wash',{width:B0.length,height:2.4},scene);wash.parent=parent;wash.position.set(B0.backX+.27,1.75,B0.z);wash.rotation.y=-Math.PI/2;wash.material=glow('backbar-wash',glowTexture('backbar-wash','170,90,255',false,true),.45);wash.isPickable=false;}
    for(const s of F.sofas||[])if(!s.booth)floorGlow('sofa-pool',warm,s.x-.9,s.z,2.6,s.length+1.2); // a booth's benches share its table's pool
