@@ -80,7 +80,7 @@ function play(x,s0){let s=s0;const id=n=>x.MS['M0'+String(n).padStart(2,'0')].id
  const r2=ev(x,s,{type:'heard',mission:id(11)});assert.equal(s.credits,credits0+x.MS.REWARD,'paid');assert.equal(r2.hear.step,'kestrel');const ships0=s.ownedShips.slice();
  const r3=ev(x,s,{type:'heard',mission:id(11)});assert.ok(r3.notes.includes('SHIP ACQUIRED')||s.ownedShips.includes('starter'));assert.equal(s.story.flags.shipAccess,'granted');assert.equal(r3.hear.step,'instructions');
  const r4=ev(x,s,{type:'heard',mission:id(11)});assert.equal(r4.completed,true);assert.equal(s.story.flags['ts_first-cargo-delivery'],true,'the cargo tree is unlocked');
- assert.equal(s.ownedShips.filter(v=>v==='starter').length,1,'one Kestrel');s=reload(x,s);
+ assert.equal(s.ownedShips.filter(v=>v==='starter').length,1,'one Kestrel');s=reload(x,s);assert.equal(s.story.flags.mf_kestrelCargo,'aboard');
  // nothing pays twice: more talks, events and reloads
  const c1=s.credits;for(let i=0;i<3;i++){talk(x,s,'admin');ev(x,s,{type:'heard',mission:id(11)});}s=reload(x,s);assert.equal(s.credits,c1);assert.equal(s.ownedShips.filter(v=>v==='starter').length,1);
  // 012: the first cargo delivery
@@ -95,9 +95,9 @@ function play(x,s0){let s=s0;const id=n=>x.MS['M0'+String(n).padStart(2,'0')].id
  assert.equal(x.C.complete(s).connection,true);assert.equal(s.location,'erebus-arrival');
  place(x,s,[s.location]);assert.equal(step(x,s,'M012'),'jump','arriving in Erebus does not complete the local jump');
  s=reload(x,s);assert.equal(x.C.chooseDestination(s,'meridian'),true);
- ev(x,s,{type:'flight',stage:'jump',place:x.C.flight(s).destination});x.C.complete(s);
+ assert.equal(x.C.flight(s).enemies,0);ev(x,s,{type:'flight',stage:'jump',place:x.C.flight(s).destination});x.C.complete(s);
  assert.equal(s.location,'meridian');const dk=place(x,s,[s.location]);assert.equal(dk.messages[0].text,x.MS.IRIS_OK.nicely+'\n'+x.MS.IRIS_OK.rook);
- assert.equal(step(x,s,'M012'),'meet-rook');const c2=s.credits;talk(x,s,'rook');ev(x,s,{type:'heard',mission:x.MS.M012.id});assert.ok(done(s,x.MS.M012.id));assert.equal(s.credits,c2+500,'Rook pays once');assert.equal(s.story.flags['rook-first-delivery-done'],true,'the shared flag for the flight Map and Rook\'s cargo board');assert.equal(x.M.definitions[x.MS.M012.id].destination,'meridian','the first delivery keeps Meridian as its destination');
+ assert.equal(step(x,s,'M012'),'meet-rook');const c2=s.credits;talk(x,s,'rook');ev(x,s,{type:'heard',mission:x.MS.M012.id});assert.ok(done(s,x.MS.M012.id));assert.equal(s.credits,c2+500,'Rook pays once');assert.equal(s.story.flags.mf_kestrelCargo,'delivered');assert.equal(s.story.flags['rook-first-delivery-done'],true,'the shared flag for the flight Map and Rook\'s cargo board');assert.equal(x.M.definitions[x.MS.M012.id].destination,'meridian','the first delivery keeps Meridian as its destination');
  return s;}
 test('from a character who has just finished Mission 003: 004 to 012 in order, with reloads; rewards and the Kestrel once',()=>{const x=env(),s=through003(x,newChar(x));const out=play(x,s);
  assert.deepEqual(['m004-a-promising-investment','m011-leverage','m012-first-cargo-delivery'].map(id=>done(out,id)),[true,true,true]);});
