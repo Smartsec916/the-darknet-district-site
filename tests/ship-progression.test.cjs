@@ -43,6 +43,12 @@ test('Rook approach is safe and ordinary local risk grows with region',()=>{
  delete s.universe.missions['first-departure'];
  s.story.flags.kestrelCargo='aboard';
  for(let i=0;i<25;i++){s.story.flags.localTransitCount=i;assert.equal(C.flight(s).enemies,0);}
+ // A delivered mission flag takes precedence over a stale legacy value.
+ s.story.flags.mf_kestrelCargo='delivered';
+ assert.ok(Array.from({length:100},(_,i)=>{s.story.flags.localTransitCount=i;return C.flight(s).enemies;}).some(Boolean));
+ delete s.story.flags.kestrelCargo;
+ s.story.flags.mf_kestrelCargo='aboard';
+ for(let i=0;i<100;i++){s.story.flags.localTransitCount=i;assert.equal(C.flight(s).enemies,0);}
  const lanes=[['earth','mars'],['meridian','kepler'],['vigil','nexus'],['stale-arrival','low-quay']];
  const totals=lanes.map(([origin,destination])=>Array.from({length:1000},(_,i)=>U.routeThreat(origin,destination,i)).filter(r=>r.enemies).length);
  for(let i=1;i<totals.length;i++)assert(totals[i]>totals[i-1]);

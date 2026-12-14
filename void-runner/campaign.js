@@ -409,7 +409,10 @@
     if(mission?.destination===s.destination)return mission;
     const destination=U.nextHop(s.location,s.destination);
     const policy=U.route(s.location,destination);
-    const firstRookFlight=s.destination==='meridian'&&(s.story.flags.kestrelCargo==='aboard'||s.universe.missions?.['first-departure']&&!s.universe.missions['first-departure'].completed);
+    // The mission editor namespaces flag unlocks. Prefer the actual delivery
+    // state, retaining the unprefixed key for saves from the earlier route.
+    const cargo=s.story.flags.mf_kestrelCargo??s.story.flags.kestrelCargo;
+    const firstRookFlight=s.destination==='meridian'&&(cargo==='aboard'||s.universe.missions?.['first-departure']&&!s.universe.missions['first-departure'].completed);
     const threat=firstRookFlight?{tier:0,enemies:0}:U.routeThreat(s.location,destination,s.completed+(Number(s.story.flags.localTransitCount)||0));
     return {name:'Free transit',destination,duration:policy.seconds,...threat,reward:0,legal:true,cargo:'Empty hold',kind:'transit'};
   }

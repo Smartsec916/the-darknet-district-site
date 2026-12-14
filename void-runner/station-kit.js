@@ -63,8 +63,21 @@
   return kitPromise??=(async()=>{
    try{
     const get=async path=>{const r=await fetch(new URL(path,base),{signal:task?.signal});if(!r.ok)throw Error(path+' HTTP '+r.status);return r;};
+    // Start with the shared kit. The only two revised pieces may arrive
+    // while the room is preparing. Never hold readiness on this download or
+    // switch out a bench under a seated actor in an already built room.
+    const lounge=get('assets/models/station-kit/station-lounge.glb')
+     .then(r=>r.arrayBuffer()).then(buffer=>parseGLB(buffer).pieces)
+     .catch(()=>null);
     const [buffer]=await Promise.all([get(FILE).then(r=>r.arrayBuffer()),...PICTURES.map(async name=>{if(!pictures.has(name))pictures.set(name,URL.createObjectURL(await (await get(TEX+name+'.jpg')).blob()));})]);
-    kit=parseGLB(buffer).pieces;return true;
+    kit=parseGLB(buffer).pieces;
+    lounge.then(parts=>{
+     if(parts?.booth?.length && parts.table?.length){
+      kit.booth=parts.booth;
+      kit.table=parts.table;
+     }
+    });
+    return true;
    }catch(error){console.warn('[VOID station kit] not available; using the earlier station dressing.',error.message);kitPromise=null;return false;}
   })();
  }
@@ -247,7 +260,11 @@
   }
   const ports=(F.portholes||[]).slice().sort((a,b)=>a-b);
   for(const w of def.walls||[]){
-   if(w.window){const len=w.to-w.from,n=Math.max(1,Math.round(len/4)),bay=len/n;for(let i=0;i<n;i++){const c=w.from+bay*(i+.5);put('window_bay',w.room,w.axis==='z'?[w.fixed,0,c]:[c,0,w.fixed],yawFor[w.normal],[bay/4,1,1]);}continue;}
+   if(w.window){
+    // Centre a pane on the observation walkway. An even count put a
+    // pressure rib directly in front of the window-hall-1 activity point.
+    const len=w.to-w.from,count=Math.max(1,Math.round(len/4));
+    const n=w.id==='hall-window-frame'&&count%2===0 ? count-1 : count,bay=len/n;for(let i=0;i<n;i++){const c=w.from+bay*(i+.5);put('window_bay',w.room,w.axis==='z'?[w.fixed,0,c]:[c,0,w.fixed],yawFor[w.normal],[bay/4,1,1]);}continue;}
    if(w.room==='hangar'){run(w,w.from,w.to,'hangar');continue;}
    // The corridor's outer wall has portholes: each gets its own bay with an opening, and plain bays fill between them.
    if(w.id==='corridor-wall-right'&&ports.length){let t=w.from;for(const z of ports){if(z-1<t||z+1>w.to)continue;run(w,t,z-1,'low');run(w,z-1,z+1,'port');t=z+1;}run(w,t,w.to,'low');continue;}

@@ -120,9 +120,9 @@ def noise(size, octaves=5, seed=0):
     return out / out.max()
 
 
-def paint_texture(size=512):
-    """Ochre paint: mottled fading, dust rising from the bottom (v = height), scratches through to primer and bare steel."""
-    base = np.array([.50, .31, .12])
+def paint_texture(size=512, colour=(.50,.31,.12)):
+    """Fleet paint: mottled fading, dust rising from the bottom (v = height), scratches through to primer and bare steel."""
+    base = np.array(colour)
     n1, n2 = noise(size, 6, 3), noise(size, 4, 9)
     v = np.linspace(0, 1, size)[:, None]                     # image row 0 = bottom of the texture (v = 0) after the flip below
     img = np.ones((size, size, 3)) * base
@@ -202,8 +202,8 @@ MATS = {
 }
 
 
-def make_materials():
-    tex = {'tex_paint': paint_texture(), 'tex_chassis': grime_texture(), 'tex_bed': grime_texture(256, (.07, .07, .07), .5, 8),
+def make_materials(paint=(.50,.31,.12)):
+    tex = {'tex_paint': paint_texture(colour=paint), 'tex_chassis': grime_texture(), 'tex_bed': grime_texture(256, (.07, .07, .07), .5, 8),
            'tex_hazard': hazard_texture(), 'tex_tread': tread_texture(), 'tex_canvas': grime_texture(128, (.25, .23, .17), .3, 13)}
     images = {k: make_image(k, v) for k, v in tex.items()}
     out = {}

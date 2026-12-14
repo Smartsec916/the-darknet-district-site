@@ -59,7 +59,22 @@
   node.metadata={identity:'meridian',design,exteriorOnly:!occupied,blink,dispose(){for(const t of textures)t.dispose();for(const m of materials)m.dispose(false,false);}};return node;
  }
  function planetTexture(scene){const B=BABYLON,t=new B.DynamicTexture('meridian-planet-map',{width:512,height:256},scene,false),c=t.getContext(),pixels=c.createImageData(512,256);
-  for(let y=0;y<256;y++)for(let x=0;x<512;x++){const u=x/512*Math.PI*2,v=y/256*Math.PI,swirl=Math.sin(u*3+Math.sin(v*8))*3+Math.sin(u*7-v*4)*.8,band=Math.sin(y*.17+swirl),fine=Math.sin(y*.6+Math.sin(u*12)*1.3)*.14,storm=Math.exp(-Math.pow((x-360)/45,2)-Math.pow((y-150)/12,2));const n=band*.12+fine+storm*.15,i=(y*512+x)*4;pixels.data[i]=Math.min(220,139+n*70);pixels.data[i+1]=Math.min(200,119+n*55);pixels.data[i+2]=Math.min(190,104+n*48);pixels.data[i+3]=255;}c.putImageData(pixels,0,0);t.update();return t;
+  for(let y=0;y<256;y++)for(let x=0;x<512;x++){const u=x/512*Math.PI*2,v=y/256*Math.PI,swirl=Math.sin(u*3+Math.sin(v*8))*3+Math.sin(u*7-v*4)*.8,band=Math.sin(y*.17+swirl),fine=Math.sin(y*.6+Math.sin(u*12)*1.3)*.14,storm=Math.exp(-Math.pow((x-360)/45,2)-Math.pow((y-150)/12,2));const n=band*.12+fine+storm*.15,i=(y*512+x)*4;pixels.data[i]=Math.min(220,139+n*70);pixels.data[i+1]=Math.min(200,119+n*55);pixels.data[i+2]=Math.min(190,104+n*48);pixels.data[i+3]=255;}c.putImageData(pixels,0,0);t.update();
+  // Keep a ready texture during slow or failed transfers. Reuse this canvas
+  // instead of adding an unready Babylon texture to the transition.
+  if(typeof Image!=='undefined'){
+   const weather=new Image();
+   weather.onload=()=>{
+    if(scene.isDisposed||!t.getInternalTexture())return;
+    const w=scene.getEngine().getCaps().maxTextureSize>=1536?1536:1024;
+    t.scaleTo(w,w/2);
+    t.getContext().drawImage(weather,0,0,w,w/2);
+    t.update();
+   };
+   t.onDisposeObservable.addOnce(()=>{weather.onload=null;});
+   weather.src='void-runner/assets/textures/station/meridian-weather.jpg';
+  }
+  return t;
  }
  async function menu(engine,quality,task){const B=BABYLON,scene=new B.Scene(engine);scene.clearColor=new B.Color4(.004,.009,.019,1);const camera=new B.FreeCamera('meridian-menu-camera',B.Vector3.Zero(),scene);camera.inputs.clear();camera.minZ=1;camera.maxZ=4500;globalThis.VoidLook?.apply(scene,camera,quality);
   const sun=new B.DirectionalLight('menu-star',new B.Vector3(.45,-.6,.65),scene);sun.intensity=2.1;sun.diffuse=new B.Color3(1,.92,.81);const fill=new B.HemisphericLight('menu-reflection',new B.Vector3(0,1,-.3),scene);fill.intensity=.27;fill.diffuse=new B.Color3(.58,.71,.91);fill.groundColor=new B.Color3(.06,.08,.12);

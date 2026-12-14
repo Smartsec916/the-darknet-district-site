@@ -19,6 +19,103 @@
  function gearScale(attach,foot,ground){const span=attach-foot;if(!(span>1e-3))return 1;return Math.max(.7,Math.min(1.45,(attach-ground)/span));}
  const glowAt=t=>Math.max(0,Math.min(1.4,t));
  const HOOKS=['gear_nose','gear_left','gear_right','exhaust_left','exhaust_right','canopy','hull','muzzle_left','muzzle_right','muzzle_chin_left','muzzle_chin_right','missile_left','missile_right','engine_left','engine_right'];
+ // Attach cold hardware to the ship frame, outside the moving gear and exhaust.
+ // Share the immutable surface and geometry between ships in a visit. The
+ // request is optional and does not extend the boarding or launch transition.
+ const serviceId='ship:kestrel-spine';
+ // These are the four existing wall floods around Pad 01, in world metres.
+ // Limit them to the ship and its removable stairs. Street light slots stay unchanged.
+ function padLighting(ship,scene){
+  const B=root.BABYLON,api=ship.metadata?.kestrel;
+  if(!api||api.lightPad)return;
+  // StandardMaterial uses a different falloff. Give the steps a matte PBR
+  // surface so the same lights illuminate hull, rail and treads consistently.
+  // Preserve the original flight and hangar materials for other copies.
+  const surfaces=new Map();
+  for(const m of ship.getChildMeshes(false)){
+   const original=m.material;
+   if(!original?.metadata?.kestrelLift)continue;
+   if(!surfaces.has(original)){
+    const cold=original.clone('pad-'+original.name);
+    cold.emissiveTexture=null;cold.emissiveColor=B.Color3.Black();
+    surfaces.set(original,cold);
+   }
+   m.material=surfaces.get(original);
+  }
+  ship.onDisposeObservable.addOnce(()=>{for(const mat of surfaces.values())mat.dispose();});
+  const tread=new B.PBRMaterial('kestrel-step-steel',scene);
+  tread.metallic=.32;tread.roughness=.63;
+  tread.albedoColor=B.Color3.FromHexString('#747b80');
+  for(const m of ship.getChildMeshes(false))if(/^kestrel-boarding-(handrail|step)$/.test(m.name))m.material=tread;
+  ship.onDisposeObservable.addOnce(()=>tread.dispose());
+  // A soft, baked contact profile in ship space. Landing gear rotates with
+  // its original pivots. Only the landed copy on the fixed apron gets this.
+  const shadow=B.MeshBuilder.CreateGround('kestrel-contact-shadow',{width:4,height:5},scene);
+  shadow.parent=ship;shadow.position.y=(.148-ship.position.y)/ship.scaling.y;shadow.isPickable=false;
+  const mask=new B.DynamicTexture('kestrel-shadow-mask',{width:256,height:320},scene,false);
+  const ctx=mask.getContext();
+  function contact(x,z,w,d,a){
+   ctx.save();ctx.translate(128+x*64,160-z*64);ctx.scale(w*64,d*64);
+   const g=ctx.createRadialGradient(0,0,0,0,0,1);
+   g.addColorStop(0,'rgba(0,0,0,'+a+')');g.addColorStop(1,'rgba(0,0,0,0)');
+   ctx.fillStyle=g;ctx.fillRect(-1,-1,2,2);ctx.restore();
+  }
+  contact(0,0,1.08,2.45,.82);contact(0,-.28,1.78,.72,.61);
+  for(const {x,z} of [{x:0,z:1.46},{x:-.61,z:-.31},{x:.62,z:-.31}])contact(x,z,.25,.29,.93);
+  mask.hasAlpha=true;mask.update();
+  const shade=new B.StandardMaterial('kestrel-contact',scene);
+  shade.disableLighting=true;shade.diffuseTexture=mask;shade.useAlphaFromDiffuseTexture=true;
+  shade.disableDepthWrite=true;shade.transparencyMode=B.Material.MATERIAL_ALPHABLEND;
+  shadow.material=shade;shadow.onDisposeObservable.addOnce(()=>shade.dispose(false,true));
+  const lamps=[];
+  for(const [x,z,color,power] of [[13.4,-100,'#adc9ee',285],[13.4,-91,'#c4defe',342],[19,-86.4,'#b4d5ff',412],[30,-105.6,'#fff0d8',705]]){
+   const lamp=new B.PointLight('pad-01-flood',new B.Vector3(x,6.5,z),scene);
+   lamp.diffuse=B.Color3.FromHexString(color);lamp.range=23;lamp.intensity=power;lamp.renderPriority=4;
+   lamps.push(lamp);
+  }
+  api.lightPad=()=>{
+   const parts=ship.getChildMeshes(false).filter(m=>m.getTotalVertices()&&!/sign|flash|exhaust|shadow|locus/.test(m.name));
+   if(!parts.length)return;
+   for(const lamp of lamps)lamp.includedOnlyMeshes=parts;
+   for(const m of parts)m._resyncLightSources?.();
+  };
+  api.lightPad();
+  fitHardware(ship,scene,B,'ship:boarding-truss','boarding-truss',()=>{
+   for(const m of ship.getChildMeshes(false))if(/^kestrel-boarding-(handrail|step)$/.test(m.name))m.setEnabled(false);
+  });
+  ship.onDisposeObservable.addOnce(()=>{for(const lamp of lamps)lamp.dispose();});
+ }
+ function fitHardware(node,scene,B,serviceId,name,ready){
+  const assets=root.VoidAssets;
+  if(!assets?.requestModel||!assets?.onLoaded||!assets?.container)return;
+  function install(){
+   if(node.isDisposed()||scene.isDisposed)return;
+   const container=assets.container(serviceId);
+   if(!container)return;
+   const parts=container.meshes.filter(mesh=>mesh.getTotalVertices()>0);
+   if(!parts.length)return;
+   if(!parts[0].material?.metadata?.kestrelService){
+    const shell=new B.PBRMaterial('kestrel-service',scene);
+    shell.metadata={kestrelService:true};
+    shell.metallic=.48;shell.roughness=.54;
+    shell.albedoColor=new B.Color3(.94,.92,.91);
+    shell.maxSimultaneousLights=4;
+    container.materials.push(shell);
+    for(const m of parts){m.material=shell;m.useVertexColors=true;m.hasVertexAlpha=false;}
+   }
+   const kit=assets.instance(serviceId,node);
+   if(!kit)return;
+   for(const m of kit.getChildMeshes(false)){m.isPickable=false;m.receiveShadows=false;}
+   ready?.();node.metadata?.kestrel?.lightPad?.();
+  }
+  if(assets.container(serviceId)){install();return;}
+  const stop=assets.onLoaded((id,ok)=>{
+   if(id!==serviceId)return;
+   stop();if(ok)install();
+  });
+  node.onDisposeObservable.addOnce(stop);
+  assets.requestModel(serviceId,{src:'assets/models/ships/'+name+'.glb'},scene);
+ }
  function dress(node,{scene,landed=false,allegiance='friendly'}={}){
   const B=root.BABYLON;if(!node||!B)return node;scene=scene||node.getScene();
   const all=node.getDescendants(false),find=k=>all.find(n=>n.name===MODEL.id+'-'+k||n.name.endsWith('-'+k)||n.name===k);
@@ -47,16 +144,17 @@
    setGear(f){gearDown=Math.max(0,Math.min(1,f));for(const g of gear){g.n.setEnabled(gearDown>.03);g.n.scaling.y=g.y*g.fit*(.15+.85*gearDown);g.n.rotation.x=g.rx+(1-gearDown)*1.2;}return gearDown;},
    gear:()=>gearDown,
    // groundY in ship space (the space landBoarding measures in): stretch each leg so its wheel meets the floor.
-   fitGround(groundY){const inv=B.Matrix.Invert(node.computeWorldMatrix(true));for(const g of gear){g.n.computeWorldMatrix(true);const meshes=g.n.getChildMeshes?g.n.getChildMeshes(false):[];if(!meshes.length)continue;
+   fitGround(groundY){const inv=B.Matrix.Invert(node.computeWorldMatrix(true));for(const g of gear){g.n.computeWorldMatrix(true);const meshes=g.n.getChildMeshes?g.n.getChildMeshes(false):[];if(g.n.getTotalVertices?.())meshes.push(g.n);if(!meshes.length)continue;
      let lo=Infinity;for(const m of meshes){m.computeWorldMatrix(true);const bb=m.getBoundingInfo().boundingBox;for(const v of bb.vectorsWorld)lo=Math.min(lo,B.Vector3.TransformCoordinates(v,inv).y);}
      const at=B.Vector3.TransformCoordinates(g.n.getAbsolutePosition(),inv).y;g.fit*=gearScale(at,lo,groundY);g.n.scaling.y=g.y*g.fit;}return gear.map(g=>g.fit);},
    flash(side){for(const f of flashes)if(side==null||f.k.includes(side)){f.t=.07;f.f.setEnabled(true);}}};
   const tick=scene.onBeforeRenderObservable.add(()=>{let any=false;const dt=Math.min(.1,(scene.getEngine().getDeltaTime()||16)/1000);for(const f of flashes)if(f.t>0){f.t-=dt;any=true;if(f.t<=0)f.f.setEnabled(false);{const r=.7+Math.random()*.6;f.f.scaling.set(r,r,r*1.8);}}flashMat.alpha=any?.95:0;});
   node.onDisposeObservable.addOnce(()=>{scene.onBeforeRenderObservable.remove(tick);for(const m of own)m.dispose();});
   api.setThrust(thrust);
+  if(hooks.hull)fitHardware(node,scene,B,serviceId,'kestrel-spine');
   node.metadata={...(node.metadata||{}),kestrel:api,model:'kestrel',landed:!!landed,placeholder:false};
   return node;
  }
- const api={MODEL,GLOW,HOOKS,definitions,register,gearScale,dress};
+ const api={MODEL,GLOW,HOOKS,definitions,register,gearScale,dress,padLighting};
  if(typeof module!=='undefined')module.exports=api;else root.VoidKestrel=api;
 })(globalThis);
