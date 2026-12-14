@@ -236,13 +236,13 @@
   function prop(file,[x,y,z],ry,h,standIn,fit){
    // These shared meshes carry their finishes in the vertex data.
    const office=file==='district/office.glb';
-   const painted=office||file==='district/gongfu.glb'||file==='district/teatable.glb';
+   const quilt=file==='district/quilt.glb',painted=office||quilt||file==='district/gongfu.glb'||file==='district/teatable.glb';
    if((low&&!painted)||!root.VoidAssets?.loadContainer){standIn?.();return;}
    const node=cur;
    if(!propCache.has(file))propCache.set(file,root.VoidAssets.loadContainer({src:'assets/models/'+file},scene,null,'mod:'+file).then(c=>{if(disposed){c.dispose();return null;}
      containers.push(c);
      if(painted){
-      const finish=office?P('office-kit',{c:'#f8f6ee',rough:.47,metal:.16}):
+      const finish=quilt?P('tea-quilt',{c:'#f3e6da',rough:.88}):office?P('office-kit',{c:'#f8f6ee',rough:.47,metal:.16}):
        file==='district/gongfu.glb'?P('tea-glaze',{c:'#fff8f0',rough:.39}):P('tea-joinery',{c:'#dba987',rough:.52});
       for(const mesh of c.meshes)if(mesh.getTotalVertices()){
        mesh.material=finish;mesh.useVertexColors=true;mesh.hasVertexAlpha=false;mesh.isPickable=false;
@@ -894,14 +894,27 @@ const sh=P('shade-green',{c:'#1e3a2a',rough:.45,metal:.3});cyl(S.black,.01,Ch-2.
     // four nooks: a cot with a worn blanket and a pillow, a locker, a shelf, a dim bulb; cloth curtains on rails (one drawn open) and between the nooks
     const blanket=[clothMat('blanket0','#5a4a3a',TX.fold('#4a3e30')),clothMat('blanket1','#3a4652',TX.fold('#323c46')),clothMat('blanket2','#5a3030',TX.fold('#4a2a2a'))],cur2=clothMat('curtain-cloth','#a89070',TX.fold('#8a7456')),lk=P('locker',{c:'#4a5a5a',tex:'district-interior/kit_steel_color.jpg',tile:.8,rough:.45,metal:.7});
     M.COT_LAYOUT.forEach((c,k)=>{const {sx,sz,xi,za,zb,zc,cx,width,depth}=c,xw=sx*2.85,hx=width/2,z0=zc-depth/2,z1=zc+depth/2;
-     box2(S.steel,cx-hx,cx+hx,.34,.40,z0,z1);for(const x of [cx-hx+.05,cx+hx-.05])for(const z of [z0+.08,z1-.08])box2(S.steel,x-.02,x+.02,0,.34,z-.02,z+.02);box2(P('mattress-w',{c:'#6a6a5e',rough:.9}),cx-hx,cx+hx,.40,.54,z0,z1);
-     box2(blanket[k%3],cx-hx,cx+hx,.54,.59,sz>0?z0:zc-.45,sz>0?zc+.45:z1);box2(P('pillow',{c:'#b8b4a4',rough:1}),cx-.36,cx+.36,.54,.65,sz>0?z1-.40:z0+.08,sz>0?z1-.08:z0+.40);
+     const shells=[],replace=!!root.VoidAssets?.loadContainer;
+     const block=(mat,...bounds)=>shells.push(box2(mat,...bounds,replace));
+     block(S.steel,cx-hx,cx+hx,.34,.40,z0,z1);for(const x of [cx-hx+.05,cx+hx-.05])for(const z of [z0+.08,z1-.08])block(S.steel,x-.02,x+.02,0,.34,z-.02,z+.02);block(P('mattress-w',{c:'#6a6a5e',rough:.9}),cx-hx,cx+hx,.40,.54,z0,z1);
+     block(blanket[k%3],cx-hx,cx+hx,.54,.59,sz>0?z0:zc-.45,sz>0?zc+.45:z1);block(P('pillow',{c:'#b8b4a4',rough:1}),cx-.36,cx+.36,.54,.65,sz>0?z1-.40:z0+.08,sz>0?z1-.08:z0+.40);
+     if(replace)prop('district/quilt.glb',[cx,0,zc],sz>0?0:PI,.65,null,{width:1,depth:1,shells});
      const lz=zc-sz*.65;box2(lk,cx-.25,cx+.25,.02,.29,lz-.25,lz+.25);box2(S.black,cx-.24,cx+.24,.27,.30,lz-.24,lz+.24);
      box2(darkWood(),Math.min(xw,xw-sx*.25),Math.max(xw,xw-sx*.25),1.3,1.33,za+.3,zb-.3);for(let i=0;i<3;i++)box2(P('stuff'+(i%3),{c:['#6a3a2a','#3a4a5a','#8a8a7a'][i%3],rough:.7}),Math.min(xw,xw-sx*.2),Math.max(xw,xw-sx*.2),1.33,1.43+i*.04,za+.5+i*.4,za+.75+i*.4);
      bulb(sx*2.1,zc,1.95,Ch,lamp);box2(S.steel,xi-.015,xi+.015,2.12,2.15,za,zb);
      const w=zb-za-.05,mesh=plane(cur2,w,2.0,[xi,1.1,zc],sx>0?HALF:-HALF,true),ct={mesh,w,zc,sz,open:c.open,amount:c.open?1:0};(modState[mod.id].curtains??={})[c.curtain]=ct;drawCurtain(ct);
      box2(S.rubber,cx-.1,cx+.1,0,.08,sz>0?za-.1+.2:zb-.25,sz>0?za+.3:zb-.05);});
     for(const sx of [-1,1]){const xi=sx*1.05;box2(S.steel,Math.min(sx*2.9,xi),Math.max(sx*2.9,xi),2.12,2.15,-.015,.015);plane(cur2,1.8,2.0,[sx*1.97,1.1,0],0);}
+    // Diffusers face across the two open cots. Shared light pool and switch.
+    for(const sign of [-1,1]){
+     const x=sign*.84,z=-sign*.98;
+     const lens=P('cot-lens-'+sign,{em:sign>0?'#ffcc9b':'#9ce0ec',unlit:true});
+     (modState[mod.id].extra??=[]).push(lens);
+     cyl(S.steel,.024,Ch-2.23,[x,2.23+(Ch-2.23)/2,z],8);
+     cyl(S.dark,.38,.14,[x,2.24,z],16,0,0,.14);
+     cyl(lens,.326,.087,[x,2.13,z],16);
+     cyl(S.steel,.347,.018,[x,2.09,z],16);
+    }
     // the aisle: a worn runner, a mop bucket, a sign of house rules in pictures, stains
     box2(rug(),-.6,.6,.001,.012,-2.5,2.5);cyl(P('bucket',{c:'#c8a020',rough:.5}),.3,.3,[.7,.15,-2.6],12);decal(stainMat(),1,.8,0,1.2);decal(puddleMat(),.7,.5,-.3,-1.4);graffiti(3,1,.5,-1.5,2.4,-2.885,PI);},
    'food-stall'(mod,t){const lamp=lampOf(mod.id),Ch=t.ceil,ss=P('stainless',{c:'#b8bcbc',tex:'district-interior/kit_steel_color.jpg',nrm:'district-interior/kit_steel_normal.jpg',tile:.8,rough:.3,metal:.85}),dw=darkWood(),flame=P('flame',{em:'#ff6a1a',unlit:true}),wok=P('wok',{c:'#1a1816',rough:.35,metal:.8});
@@ -942,7 +955,13 @@ const sh=P('shade-green',{c:'#1e3a2a',rough:.45,metal:.3});cyl(S.black,.01,Ch-2.
   for(const mod of C.mods){const t=M.TYPES[mod.type],sty=styleOf(mod.type);const node=new B.TransformNode('module-'+mod.id,scene);node.parent=rootN;node.position.set(mod.cx,0,mod.cz);node.rotation.y=mod.rot*HALF;if(NET)node.metadata={chunk:Math.floor(mod.cx/40)+','+Math.floor(mod.cz/40)};
    modState[mod.id]={node,sty,t,mod,lightsOff:false};cur=node;lightsOn[mod.id]=true;
    shell(mod,t,sty);try{(BUILD[mod.type]||(()=>{}))(mod,t,sty);}catch(e){console.warn('[modules] build '+mod.type,e);}
-   for(const l of t.lights.slice(0,low?1:2))pointLight(mod.id,[l[0],l[1],l[2]],l[3],l[4]*1.4,l[5]*1.25);
+   if(mod.type==='flophouse'){
+    if(low)pointLight(mod.id,[0,2.04,0],'#ffe5cf',8.4,5.4);
+    else{
+     pointLight(mod.id,[.84,2.02,-.98],'#ffb68d',4.1,3.85);
+     pointLight(mod.id,[-.84,2.02,.98],'#7dd6ee',4.3,3.85);
+    }
+   }else for(const l of t.lights.slice(0,low?1:2))pointLight(mod.id,[l[0],l[1],l[2]],l[3],l[4]*1.4,l[5]*1.25);
    (mod.items||[]).forEach(it=>{const y=Number.isFinite(it.y)?it.y:0;const k=P('item-'+it.type,{c:it.type==='loot'?'#6a5a2a':it.type==='mission-item'?'#2a4a6a':it.type==='note'?'#d8d4c8':'#4a4a4a',rough:.5,metal:.4});box2(k,it.x-.16,it.x+.16,y,y+.12,it.z-.11,it.z+.11);box2(S.ledA,it.x-.03,it.x+.03,y+.12,y+.125,it.z-.11,it.z-.1);});}
   // ================================================================ the doors (world metres): frame, sliding slab, lamps, access points, the vestibule beyond an exit
   // extra dressing from the caller (def.dress: the tunnel network's alcoves and signs, ncz-underground.js), with the same materials, helpers and merging; `at(modId)` puts new pieces in a module's own frame

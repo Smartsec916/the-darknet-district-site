@@ -79415,7 +79415,7 @@
       "spawn"
     ]
   },
-  "revision": "fcb332d74702f9ab",
+  "revision": "2f5f10fb06e8575f",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -101817,25 +101817,25 @@
     },
     {
       "source": "void-runner/tea-duo.js",
-      "line": 319,
+      "line": 605,
       "text": "const spot=greetingPoint(f.id,w,(x,z)=>blockedAt(x,z,f,w),other,graph?.settings.approachDistance??1.18);",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/tea-duo.js",
-      "line": 482,
+      "line": 781,
       "text": "const isBlocked=()=>{try{return !!((typeof speech!=='undefined'&&speech&&!root.VoidConversationUI?.isMinimized)||root.VoidLiveContent?.nearBlocked?.(true)||(typeof document!=='undefined'&&document.hidden));}catch{return true;}};",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/tea-duo.js",
-      "line": 640,
+      "line": 939,
       "text": "rec={id,lineId:r.line.id,text:r.line.text,perf:performance.now(),until:now+ms,hardEnd:now+MAX_LINE-250};",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/tea-duo.js",
-      "line": 693,
+      "line": 992,
       "text": "root.VoidTeaDuo={...pure,configure,get nearby(){const w=where();return !!w&&NEAR.includes(placeOf(w));},attachGaze,get ready(){return figs.size===MEMBERS.length;},get available(){return !missing;},figure:id=>figs.get(id)||null,get state(){return duo;},get memory(){return memory;},get speaking(){return rec?{id:rec.id,text:rec.text}:null;},tick,perform,guestNear,playerStep,standPlayer,leaveSeat,get seated(){return !!playerSeat;},get activity(){return activity?.kind||null;},get rounds(){return duo?duo.rounds:0;}};",
       "kind": "source-reference"
     },
@@ -103586,7 +103586,7 @@
     "void-runner/mission-mechanics.js": "490404ac68cb920dfe5a1fc217b16fefaa7ab007c26b4367ee60feb3ab9fff82",
     "void-runner/mission-trees.js": "0cbcd4864bd2f560d3cbf094beaaca84ad9ef213d9252dae068eddc9dc441ec7",
     "void-runner/model-registry.js": "e3753132b6d46a1f3db16124f7ed1b6844b441a76f27e11c568333ac7773eb41",
-    "void-runner/module-build.js": "a83de705cf4e64bdfebcf88fd3503e33e2d100933bfeea17f9eb867a0591c3aa",
+    "void-runner/module-build.js": "6c6b1d88a9bcd19eb4d2123641b08c6229a6a85313ac742af325e32b1e6a150c",
     "void-runner/module-editor.js": "7d4fd3cc5e8c56483f203b07936590363c728803a2f32c01b0eed40776251794",
     "void-runner/module-integration.js": "7dafafb2f93a8988665f0d230382fd36a9a2b6b7c6444f187d49c0144de1bf4c",
     "void-runner/modules.js": "eecd60cfa2ae6fb59e0f2c12563efebabca3bd93244afcb6132acae098c63817",
@@ -103721,7 +103721,7 @@
     "void-runner/street-sight.js": "973f653d47eca13bbbf146f4c4c9450f2bf9373f49704ad68c49dbde643690c4",
     "void-runner/talk-choice.js": "fb5f175024740421685ea3bbc88782c09603b80c239389db08c98adcb11a2acc",
     "void-runner/targeting.js": "5c1b533beb2651fbf537b92b1f521e4d1fb4f2d619c6f6a39571c410c6c730ca",
-    "void-runner/tea-duo.js": "c9a9742736b9910e9d0751e540b94084ceb6ef8844eb0c106db5e5cdbae4bdc4",
+    "void-runner/tea-duo.js": "01361fbad41867bfb32465ccc19231a0ca3b542cae0913fde562660ba6929c4c",
     "void-runner/temple-build.js": "abc7cc7a3cfa019f3680663f7cb70527b13e4f8ffd21341d8052f67a0661c486",
     "void-runner/temple-integration.js": "58c095ea14e634dad68919c3ab7ac570629711e448b4b772826a38ca4cf94b75",
     "void-runner/temple-wall.js": "655dec79bde6cfdf0e552264c8a52be198dc3f7c0a3bd62a8633fa2751f03f24",

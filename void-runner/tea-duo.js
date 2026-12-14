@@ -176,7 +176,7 @@
  POSES['look']={needs:'any',dur:3.4,at:(u,t,s,e,a)=>({Head:[['y',(a?.yaw||0)*e],['x',-2*e]],Neck:[['y',(a?.yaw||0)*.35*e]],Chest:[['y',(a?.yaw||0)*.12*e]]})};
  POSES['shift']={needs:'any',dur:4.2,at:(u,t,s,e)=>({Spine:[['z',5*s*e],['x',2*e]],Chest:[['z',-4*s*e],['y',5*s*e]],Head:[['z',-3*s*e]],LeftUpperArm:[['z',-3*s*e]],RightUpperArm:[['z',-3*s*e]]})};
  POSES['adjust']={needs:'any',dur:3.2,at:(u,t,s,e)=>({RightUpperArm:[['x',-22*e],['z',8*e]],RightForeArm:[['x',(-38+8*sin(t*5))*e]],RightHand:[['z',12*sin(t*5)*e]],Head:[['z',5*e]],Chest:[['x',2*e]]})};
- POSES['stretch']={needs:'any',dur:3.6,at:(u,t,s,e)=>({Spine:[['x',-6*e]],Chest:[['x',-10*e]],Neck:[['x',6*e]],Head:[['x',12*e]],LeftUpperArm:[['z',-70*e],['x',-20*e]],RightUpperArm:[['z',70*e],['x',-20*e]],LeftForeArm:[['z',-30*e]],RightForeArm:[['z',30*e]]})};
+ POSES['stretch']={needs:'any',dur:3.6,at:(u,t,s,e)=>({Spine:[['x',-6*e]],Chest:[['x',-10*e]],Neck:[['x',6*e]],Head:[['x',12*e]],LeftUpperArm:[['z',-24*e],['x',-26*e]],RightUpperArm:[['z',32*e],['x',-28*e]],LeftForeArm:[['x',-41*e]],RightForeArm:[['x',-54*e]]})};
  const QUIET=['look','look','shift','head-tilt','nod','adjust','lean-in','lean-back','stretch'];   // what they do between lines (look: toward the guest, the other, or round the room)
  const ACTIONS=Object.keys(POSES);
 
@@ -248,6 +248,267 @@
  function drop(){try{if(sceneRef){sceneRef.onAfterAnimationsObservable.remove(obs);sceneRef.onBeforeAnimationsObservable.remove(beforeObs);}}catch{}obs=null;beforeObs=null;for(const f of figs.values()){try{f.ctrl?.dispose?.();f.node.dispose();}catch{}}figs.clear();sceneRef=null;rec=null;duo=null;visiting=false;}
  // the figure's bones by name, parents first
  function bonesOf(made){const all=made.getChildTransformNodes(false),out=[];for(const key of BONES){const n=all.find(t=>new RegExp('(^|[^A-Za-z])'+key+'$').test(t.name));if(n)out.push({key,bone:n,depth:(()=>{let d=0;for(let p=n.parent;p;p=p.parent)d++;return d;})()});}return out.sort((a,b)=>a.depth-b.depth);}
+ // Secondary surfaces live in the same bind space as the sealed character.
+ // Only these small buffers change. Never edit the skin, animation or voice data.
+ function eyesFor(body,id){
+  const B=root.BABYLON,scene=body.getScene(),skeleton=body.skeleton;
+  const head=skeleton.bones.find(b=>/(^|:)Head$/.test(b.name));
+  if(!head||!B.VertexData||!B.PBRMaterial)return;
+  const human=id==='nomi',center=human?33.8:30.1,y0=human?1560.3:1565.3,rx=human?18.1:13.4;
+  // Cross sections measured in millimetres at the canthi, iris and brow.
+  const contour=human?[109,108,106,104,101,100,99,98,96,95,92,88,82]:
+    [94,93,91,88,85,84,82,80,77,73,67,58,44];
+  function depth(x,h){
+   const n=Math.min(11.99,Math.abs(x)/5),i=Math.floor(n);
+   return contour[i]+(n-i)*(contour[i+1]-contour[i])+Math.max(-.3,h*(human?.17:.12));
+  }
+  const mesh=new B.Mesh('tea-eyes-'+id,scene),mat=new B.PBRMaterial('tea-iris-'+id,scene);
+  mesh.parent=body;mesh.isPickable=false;mesh.alwaysSelectAsActiveMesh=true;
+  mesh.skeleton=skeleton;mesh.material=mat;mesh.hasVertexAlpha=false;
+  mat.backFaceCulling=false;mat.roughness=human?.48:.36;mat.metallic=0;
+  mat.directIntensity=1.02;mat.specularIntensity=.34;mat.environmentIntensity=.44;
+  mat.maxSimultaneousLights=6;
+  const positions=[],normals=[],indices=[],colors=[],joints=[],weights=[],moving=[];
+  const joint=head.getIndex();
+  const pigment=h=>B.Color3.FromHexString(h).toLinearSpace();
+  const eyelid=pigment(human?'#b18270':'#aa9692'),kohl=pigment('#251820'),water=pigment('#aa7670');
+  function point(x,y,z,c,nx,ny,shift=0,iris=null){
+   if(shift||iris)moving.push({at:positions.length/3,y,z,shift,iris});
+   positions.push(x/1000,y/1000,z/1000);
+   const inv=1/Math.hypot(nx,ny,1);normals.push(nx*inv,ny*inv,inv);
+   colors.push(c.r,c.g,c.b,1);joints.push(joint,0,0,0);weights.push(1,0,0,0);
+  }
+  function strip(nx,ny,draw){
+   const start=positions.length/3;
+   for(let j=0;j<=ny;j++)for(let i=0;i<=nx;i++){
+    draw(i/nx,j/ny);
+    if(i&&j){const a=start+j*(nx+1)+i;indices.push(a-nx-2,a-1,a,a-nx-2,a,a-nx-1);}
+   }
+  }
+  const sides=root.VoidGraphics?.quality==='low'?24:human?36:32,hi=human?7.2:5.8,lo=human?5.8:4.1;
+  for(const side of [-1,1]){
+   function ridge(u){
+    const t=u*2-1,x=side*(center+t*rx),h=(human?.62:2.3)*t;
+    const a=Math.pow(Math.max(0,1-t*t),.79);
+    return {x,t,h,a,top:h+hi*a,bottom:h-lo*a};
+   }
+   // The cornea has a convex cross section with a dark limbal ring. Move
+   // the iris within the aperture instead of rotating the whole eye patch.
+   strip(sides,sides===24?12:16,(u,v)=>{
+    const {x,t,h,a,top,bottom}=ridge(u),y=bottom+(top-bottom)*v;
+    const z=depth(x,y)+1.25+3.2*a*(1-.45*(2*v-1)**2);
+    point(x,y0+y,z,water,side*(.24+t*.41),.39*(v*2-1),0,[side*t*rx,y-h,v,t]);
+   });
+   // The moving upper lid closes over the cornea. The lower rim is fixed.
+   strip(sides,4,(u,v)=>{
+    const {x,t,a,top,bottom}=ridge(u),y=top+v*(2+3*a);
+    point(x,y0+y,depth(x,top)+1.7+(3.43-1.6*v)*a-3.7*v*v,eyelid,
+       side*(.26+t*.24),.15-v*.4,(bottom-top)*(1-v));
+   });
+   for(const upper of [true,false])strip(sides,1,(u,v)=>{
+    const {x,t,a,top,bottom}=ridge(u),y=upper?top:bottom;
+    point(x,y0+y+(v-.46)*(upper?1.85:.85),depth(x,y)+1.9+3.55*a,upper?kohl:water,
+     side*.32,.12,upper?bottom-top:0);
+   });
+   for(let i=0;i<22;i++)strip(1,2,(u,v)=>{
+    const {x,t,a,top,bottom}=ridge(.09+i*.042),len=(1.4+2.3*(i%3)/3+1.5*t);
+    point(x+side*((u-.5)*.54*(1-v)+v*(1+1.65*t)),y0+top+v*v*len,
+     depth(x,top)+1.95+3.55*a+v*2.8,kohl,side*.28,.1,bottom-top);
+   });
+  }
+  const v=new B.VertexData();
+  v.positions=new Float32Array(positions);v.colors=new Float32Array(colors);v.normals=normals;
+  v.matricesIndices=joints;v.matricesWeights=weights;v.indices=indices;v.applyToMesh(mesh,true);
+  const white=pigment(human?'#b9a599':'#a9a39d'),iris=pigment(human?'#623b26':'#386369');
+  let next=clock()+(human?2.9:4.2),previous=0,lastX=99,lastY=99,until=0;
+  const update=(t,f)=>{
+   if(t>next+.23)next=t+(human?2.8+2.9*Math.random():5.6+Math.random());
+   const progress=(t-next)/(human?.201:.168);
+   const blink=progress>=0&&progress<1?Math.sin(Math.PI*progress)**1.45:0;
+   if(blink||previous){
+    for(const p of moving)if(p.shift){
+     v.positions[p.at*3+1]=(p.y+p.shift*blink)/1000;
+     v.positions[p.at*3+2]=(p.z+.6*blink)/1000;
+    }
+    mesh.updateVerticesData('position',v.positions);previous=blink;
+   }
+   if(t<until)return;
+   until=t+.062;
+   const dx=clampAbs(-f.lookY*.058,1.65),dy=clampAbs(f.lookPitch*.045,1.13);
+   if(Math.abs(dx-lastX)+Math.abs(dy-lastY)<.16)return;
+   lastX=dx;lastY=dy;
+   for(const p of moving)if(p.iris){
+    const [x,y,w,u]=p.iris,r=Math.hypot(x-dx,y-dy-.3)/(human?6.95:5.1);
+    const shade=.91-.30*Math.abs(u)-.35*w**4;
+    let c=r>1?white:iris,k=r>1?shade:r>.84?.23:r<.47?.08:.75+.32*Math.sin(23*Math.atan2(y,x));
+    if((x-dx+1.9)**2+(y-dy-2.1)**2<1.4){c=white;k=1.38;}
+    const n=p.at*4;v.colors[n]=c.r*k;v.colors[n+1]=c.g*k;v.colors[n+2]=c.b*k;
+   }
+   mesh.updateVerticesData('color',v.colors);
+  };
+  mesh.onDisposeObservable.addOnce(()=>mat.dispose());
+  return update;
+ }
+ // Body and clothing share one atlas. Select the ribbed vest below
+ // the scoop neckline in bind space, without recolouring the speech patch.
+ function vest(body){
+  if(body.isVerticesDataPresent('color'))return;
+  const p=body.getVerticesData('position'),c=new Float32Array(p.length/3*4).fill(1);
+  for(let i=0,k=0;i<p.length;i+=3,k+=4){
+   const x=Math.abs(p[i]),y=p[i+1],z=p[i+2];
+   if(x>.146||y<1.134||y>1.311+Math.min(.042,x*x*4.6)||z<-.09)continue;
+   const rib=.13*Math.sin(x*670)+.10*Math.sin(y*205+x*32);
+   const w=Math.max(0,Math.min(1,(1.307+Math.min(.042,x*x*4.6)-y)*64,(y-1.134)*92));
+   c[k]+=w*(.48+rib);c[k+1]+=w*(1.03+rib);c[k+2]+=w*(1.32+rib);
+  }
+  body.setVerticesData('color',c);body.hasVertexAlpha=false;
+ }
+ // Sweep tapered locks, piping and wrist fittings directly in millimetres
+ // in the rig's rest pose. One skinned draw, no second skeleton or texture.
+ function fitDetails(body,id){
+  const B=root.BABYLON,scene=body.getScene(),human=id==='nomi',low=root.VoidGraphics?.quality==='low';
+  const v=new B.VertexData(),bones=new Map(body.skeleton.bones.map(b=>[b.name.split(':').pop(),b.getIndex()]));
+  v.positions=[];v.normals=[];v.indices=[];v.colors=[];v.matricesIndices=[];v.matricesWeights=[];
+  function sweep(part,n,m,fn,tone){
+   const joint=bones.get(part);if(joint==null)return;
+   const color=B.Color3.FromHexString(tone).toLinearSpace();
+   for(let i=0;i<=n;i++){
+    const [x,y,z,width,depth=width]=fn(i/n),[px,py,pz]=fn(Math.max(0,i-1)/n),[qx,qy,qz]=fn(Math.min(n,i+1)/n);
+    const t=new B.Vector3(qx-px,qy-py,qz-pz).normalize();
+    const a=B.Vector3.Cross(t,part.endsWith('ForeArm')?B.Axis.X:B.Axis.Z).normalize(),b=B.Vector3.Cross(t,a);
+    for(let j=0;j<m;j++){
+     const theta=j*2*Math.PI/m,u=Math.cos(theta),w=Math.sin(theta),k=v.positions.length/3;
+     const d=a.scale(u*width).add(b.scale(w*depth)),normal=a.scale(u*depth).add(b.scale(w*width)).normalize();
+     v.positions.push((x+d.x)*.001,(y+d.y)*.001,(z+d.z)*.001);
+     v.normals.push(normal.x,normal.y,normal.z);v.colors.push(color.r,color.g,color.b,1);
+     v.matricesIndices.push(joint,0,0,0);v.matricesWeights.push(1,0,0,0);
+     if(i){const h=j===m-1?k+1-m:k+1;v.indices.push(k-m,k,h-m,h-m,k,h);}
+    }
+   }
+  }
+  for(const s of [-1,1]){
+   const part=s===1?'LeftForeArm':'RightForeArm';
+   if(human){
+    // Two cords passing over and under one another, with a brass keeper.
+    if(s===1)for(const phase of [0,Math.PI])sweep(part,low?48:96,5,u=>{
+     const a=u*Math.PI*2,b=8*a+phase,r=24.7+1.65*Math.sin(b);
+     return [491+2.1*Math.cos(b),1316+r*Math.sin(a),-4+r*Math.cos(a),1.95];
+    },phase?'#b34645':'#5c1f34');
+    if(s===1)sweep(part,5,8,u=>[491,1316+25*Math.sin(u*.38),-4+25*Math.cos(u*.38),4.3,4.2],'#d3975a');
+   }else{
+    // Stepped ferrules and segmented enamel inset over the wrist joint.
+    function collar(x,r,w,h,color,phase=0,arc=2*Math.PI){
+     sweep(part,arc>5?(low?14:20):3,low?5:6,u=>{
+      const a=phase+arc*u;
+      return [s*x,1320+r*Math.sin(a),-9+r*Math.cos(a),h,w];
+     },color);
+    }
+    collar(506,22,17,5,'#222839');
+    for(const x of [495,516])collar(x,x===495?25:23,3,3,'#778699');
+    for(let j=0;j<8;j++)collar(506,26,7,2,j===2?'#49b6bd':'#435363',j*Math.PI/4,.71);
+   }
+   // The two asymmetric fringes follow different crowns and temple profiles.
+   for(let i=0;i<(low?5:12);i++){
+    const lane=i/(low?5:12),fine=i%3===1,tip=human?1521+lane*77:1508+lane*89;
+    sweep('Head',low?8:13,5,u=>{
+     const y=1653-(1653-tip)*u,w=(fine?.65:2.35)*(1-u**3)+.08;
+     const x=s*((human?8:4)+lane*18+(human?51:56)*Math.sin(u*1.62)*(1-.55*lane)+3*Math.sin(u*5+i));
+     const z=(human?106:84)+27*Math.sin(u*3.9)-(human?27:25)*u*u+lane*5-.003*x*x;
+     return [x,y,z,w,w*.59];
+    },['#211c27','#483343','#191a26','#293041'][i%4]);
+   }
+   // Bound shoulder straps and a fine contrasting edge on the vest.
+   for(const seam of [0,1])sweep('Chest',12,6,u=>{
+    const x=s*((human?85:80)-10*u+seam*4),y=1328+58*u;
+    const z=(human?108:106)-145*u+69*u*u-4*seam;
+    return [x,y,z,seam?.8:3.3,seam?.65:2.1];
+   },human?(seam?'#b78277':'#c0aea1'):(seam?'#677887':'#201e2b'));
+  }
+  // A pleated front panel bridging the thighs. The original skirt splits
+  // across the lap in the sit animation. Keep the waist on Hips and grade
+  // the influence into both upper legs, with a shared fold down the centre.
+  const hip=bones.get('Hips'),left=bones.get('LeftUpperLeg'),right=bones.get('RightUpperLeg');
+  if([hip,left,right].every(Number.isInteger)){
+   const cols=low?32:48,rows=low?12:20;
+   const dyes=(human?['#86253a','#301924','#ad3841','#c09078']:['#272939','#10121e','#363848','#778899'])
+    .map(c=>B.Color3.FromHexString(c).toLinearSpace());
+   for(let j=0;j<=rows;j++){
+    const t=j/rows,g=Math.min(1,t*2.7),h=g*g*(3-2*g);
+    for(let i=0;i<=cols;i++){
+     const u=2*i/cols-1,k=v.positions.length/3,angle=u*1.32;
+     const l=Math.max(0,Math.min(1,.5+u*1.72)),pleat=Math.sin(u*8*Math.PI);
+     const hem=2*Math.sin(u*15+2)+pleat;
+     const x=(human?121+85*t:120+69*t)*Math.sin(angle);
+     const y=(human?1050:1040)-(human?349:327)*t+hem*t;
+     const z=(human?141:121)+(human?46:32)*Math.sin(Math.PI*t)-3*t;
+     v.positions.push(x*.001,y*.001,((z+pleat*(2+4*t))*Math.cos(angle)+7)*.001);
+     const a=angle-.5*Math.cos(u*8*Math.PI)*t;
+     v.normals.push(Math.sin(a),.06,Math.cos(a));
+     let c=dyes[0];
+     if(human&&(i%6<2||j%5<2))c=dyes[1];
+     if(!human&&i%3===1)c=dyes[1];
+     if(j===rows-1)c=dyes[2];
+     if(j===rows)c=dyes[3];
+     v.colors.push(c.r,c.g,c.b,1);
+     v.matricesIndices.push(hip,left,right,0);v.matricesWeights.push(1-h,h*l,h*(1-l),0);
+     if(i&&j)v.indices.push(k-cols-2,k-cols-1,k,k,k-1,k-cols-2);
+    }
+   }
+  }
+  if(!v.indices.length)return;
+  const mesh=new B.Mesh('tea-tailoring-'+id,scene),mat=new B.PBRMaterial('tea-trim-'+id,scene);
+  v.applyToMesh(mesh);mesh.parent=body;mesh.skeleton=body.skeleton;mesh.isPickable=false;
+  mesh.hasVertexAlpha=false;mesh.material=mat;mesh.alwaysSelectAsActiveMesh=true;
+  mat.metallic=human?.08:.32;mat.roughness=human?.64:.46;mat.environmentIntensity=.45;
+  mesh.onDisposeObservable.addOnce(()=>mat.dispose());
+ }
+ // Soft contact under each moving sole and at the supported part of the
+ // seat. One translucent vertex-colour mesh, no shadow map or extra lights.
+ function contactsFor(f){
+  const B=root.BABYLON,scene=f.node.getScene(),v=new B.VertexData();
+  const bones=new Map(f.order.map(x=>[x.key,x.bone]));
+  const pairs=['Left','Right'].map(s=>[bones.get(s+'Foot'),bones.get(s+'Toes')]);
+  if(pairs.some(q=>!q[0]||!q[1]))return;
+  const mesh=new B.Mesh('tea-contact-'+f.id,scene),mat=new B.StandardMaterial('tea-occlusion-'+f.id,scene);
+  mat.disableLighting=true;mat.backFaceCulling=false;mat.alpha=.68;
+  mesh.parent=f.node;mesh.material=mat;mesh.hasVertexAlpha=true;mesh.isPickable=false;
+  mesh.onDisposeObservable.addOnce(()=>mat.dispose());
+  const n=14,ring=2*n+1;
+  v.colors=[];v.indices=[];v.positions=new Float32Array(ring*9);
+  for(let i=0;i<3;i++){
+   v.colors.push(0,0,0,.9);
+   for(const alpha of [.48,0])for(let k=0;k<n;k++)v.colors.push(0,0,0,alpha);
+   for(let k=0;k<n;k++){
+    const o=i*ring,a=o+1+k,b=o+1+(k+1)%n;
+    v.indices.push(o,a,b,a,a+n,b,b,a+n,b+n);
+   }
+  }
+  let next=0;
+  function disc(i,x,z,y,rx,rz,angle){
+   let k=i*ring*3;
+   v.positions.set([x,y,z],k);k+=3;
+   for(const radius of [.48,1])for(let j=0;j<n;j++){
+    const a=j*Math.PI*2/n,dx=rx*radius*Math.cos(a),dz=rz*radius*Math.sin(a);
+    v.positions[k++]=x+dx*Math.cos(angle)+dz*Math.sin(angle);
+    v.positions[k++]=y;
+    v.positions[k++]=z-dx*Math.sin(angle)+dz*Math.cos(angle);
+   }
+  }
+  v.applyToMesh(mesh,true);mesh.alwaysSelectAsActiveMesh=true;
+  return t=>{
+   if(t<next)return;
+   next=t+(f.walk?.033:.084);
+   const inv=f.node.getWorldMatrix().clone().invert();
+   const local=bone=>B.Vector3.TransformCoordinates(bone.getAbsolutePosition(),inv);
+   for(let i=0;i<2;i++){
+    const a=local(pairs[i][0]),b=local(pairs[i][1]),s=Math.max(0,Math.min(1,(.21-b.y)*6));
+    disc(i,(a.x+b.x)*.5,(a.z+b.z)*.5,.014,.098*s,.179*s,Math.atan2(b.x-a.x,b.z-a.z));
+   }
+   const sit=f.post==='sit'?1:0;
+   disc(2,0,-.084,.592,.32*sit,.27*sit,0);
+   mesh.updateVerticesData('position',v.positions);
+  };
+ }
  async function ensure(scene){
   if(missing||loading||figs.size)return;const A=root.VoidAssets,C=root.VoidCrowd;if(!A||!C)return;
   loading=(async()=>{
@@ -259,7 +520,27 @@
     const P=PEOPLE[id],nd=new B.TransformNode('tea-duo-'+id,scene),asset=new B.TransformNode('tea-duo-asset-'+id,scene);asset.parent=nd;
     const made=A.instance('crowd:'+P.model,asset);if(!made){nd.dispose();continue;}
     nd.metadata={character:id,npc:true};made.metadata={...made.metadata,character:id,crowd:P.model};
-    for(const m of made.getChildMeshes?.()||[])m.isPickable=false;
+    // Visemes have tiny bind-pose bounds at standing height. In a seated
+    // close-up they can be culled independently, leaving a hole in the face.
+    const surfaces=made.getChildMeshes?.()||[];
+    for(const m of surfaces){
+     m.isPickable=false;
+     if(m.morphTargetManager)m.alwaysSelectAsActiveMesh=true;
+    }
+    const skin=surfaces.find(m=>m.skeleton&&m.getTotalVertices()>10000);
+    if(skin?.material?.albedoTexture){
+     const surface=skin.material;
+     // The shared atlas is near-white. Restore diffuse headroom for the
+     // cheek and nose planes under the room's ACES curve, including speech.
+     if(id==='nomi')surface.albedoColor.set(.44,.337,.305);
+     else surface.albedoColor.set(.43,.414,.40);
+     surface.metallic=id==='nomi'?.045:.43;
+     surface.environmentIntensity=.44;
+     surface.directIntensity=1.05;
+     surface.roughness=id==='nomi'?.94:.81;
+     surface.specularIntensity=id==='nomi'?.38:.67;
+     if(surface.bumpTexture)surface.bumpTexture.level=id==='nomi'?.57:.84;
+    }
     const has=n=>{try{return C.clipIn(P.model,n)===n;}catch{return false;}},pl=placement(id,CLIPS_NEEDED.every(has))||placement(id,false),spot=placement(id,false);
     if(!pl){nd.dispose();continue;}
     const ctrl=C.animate(made,P.model,pl.pose==='sit'?'sit':has('idle-f')?'idle-f':'idle');   // seated from the first frame: no stand-to-sit blend to watch
@@ -273,9 +554,14 @@
      const forward=B.Vector3.TransformNormal(new B.Vector3(0,0,1),nd.getWorldMatrix());
      faceAxis=B.Vector3.TransformNormal(forward,head.computeWorldMatrix(true).clone().invert()).normalize();
     }
-    figs.set(id,{id,node:nd,asset,made,ctrl,pl,has,clip:pl.pose==='sit'?'sit':'idle-f',order,head,faceAxis,baseRotations:new Map(),lock:null,tail:0,post:pl.pose==='sit'?'sit':'stand',want:pl.pose==='sit'?'sit':'stand',tr:null,acts:[],lookY:0,lookPitch:0,
+    try{if(skin){if(id==='nomi')vest(skin);fitDetails(skin,id);}}catch(e){console.warn('[Tea room] tailoring',e);}
+    let eyes;
+    try{if(skin)eyes=eyesFor(skin,id);}catch(e){console.warn("[Tea room] eye fitting",e);}
+    const figure={id,eyes,node:nd,asset,made,ctrl,pl,has,clip:pl.pose==='sit'?'sit':'idle-f',order,head,faceAxis,baseRotations:new Map(),lock:null,tail:0,post:pl.pose==='sit'?'sit':'stand',want:pl.pose==='sit'?'sit':'stand',tr:null,acts:[],lookY:0,lookPitch:0,
      ph:Math.random()*6.3,idleAt:t+rnd(2,5),epAt:t+quietIn(Math.random),ep:null,walk:null,accent:null,doClip:null,
-     home:pl,homeStand:{x:pl.x+fx*standOffset(id),z:pl.z+fz*standOffset(id)},spot:spot?{x:spot.x,z:spot.z}:null});
+     home:pl,homeStand:{x:pl.x+fx*standOffset(id),z:pl.z+fz*standOffset(id)},spot:spot?{x:spot.x,z:spot.z}:null};
+    figs.set(id,figure);
+    try{if(skin)figure.contact=contactsFor(figure);}catch(e){console.warn('[Tea room] contacts',e);}
    }
    sceneRef=scene;
    beforeObs=scene.onBeforeAnimationsObservable.add(()=>{
@@ -434,6 +720,7 @@
  }
  function frame(){
   try{const t=clock(),dt=Math.min(.25,Math.max(0,t-lastT||.016));lastT=t;const g=where(),now=Date.now();if(!g)return;
+   for(const f of figs.values())if(f.node.isEnabled()){f.eyes?.(t,f);f.contact?.(t);}
    if(spectator(g)){mirror(g,dt);return;}
    const focus=guestOf(g);if(activity)driveActivity(g);
    const talking=!!rec&&playing(now),quiet=!visiting&&!talking||visiting&&!talking&&duo&&!duo.queue.length&&!duo.waiting;
@@ -454,8 +741,20 @@
      const pose={};track(f,eyes,pose,dt);applyPose(f,pose);continue;
     }
     // base: breathing and the head following the guest
-    const br=Math.sin((t+f.ph)*1.45),br2=Math.sin((t+f.ph)*.55+1);
-    const pose={Chest:[['x',1.6*br]],Spine:[['x',.9*br],['z',1.6*br2]],Head:[['y',2*br2],['x',.9*Math.sin((t+f.ph)*1.45+1)]],LeftUpperArm:[['z',-.8*br]],RightUpperArm:[['z',.8*br]]};
+    const organic=f.id==='nomi',amplitude=organic?1:.32;
+    const br=amplitude*Math.sin((t+f.ph)*(organic?1.45:1.18)),br2=amplitude*Math.sin((t+f.ph)*.55+1);
+    const pose={Chest:[['x',1.6*br]],Spine:[['x',.9*br],['z',1.6*br2]],Head:[['y',2*br2],['x',amplitude*.9*Math.sin((t+f.ph)*1.45+1)]],LeftUpperArm:[['z',-.8*br]],RightUpperArm:[['z',.8*br]]};
+    // Bring wrists forward above the mattress. Yield to authored gestures.
+    const rest=f.post==='sit'&&f.want==='sit'&&f.clip==='sit'&&!f.acts.length&&!speaking;
+    f.rest=(f.rest||0)+(Number(rest)-(f.rest||0))*(1-Math.exp(-dt*7));
+    if(f.post==='sit'&&f.rest>.01){
+     for(const side of ['Left','Right']){
+      const a=side==='Left'?1:-1;
+      pose[side+'UpperArm'].push(['x',-16*f.rest]);
+      pose[side+'ForeArm']=[['x',-(organic?47+a*4:51)*f.rest]];
+      pose[side+'Hand']=[['z',a*9*f.rest]];
+     }
+    }
     // the quiet movements, one after another with random gaps (they never move in step: their timers are their own)
     if(!f.acts.length&&t>=f.idleAt&&f.post!=='rising'){const kind=QUIET[Math.floor(Math.random()*QUIET.length)],s=Math.random()<.5?-1:1;let a=null;
      if(kind==='look'){const pick=Math.random(),pg=other&&other.node.isEnabled()?localOf(f,other.node.position.x,f.pl.y+1.5,other.node.position.z):null,pb=pg?Math.atan2(pg.x,pg.z)/D2R:0;
