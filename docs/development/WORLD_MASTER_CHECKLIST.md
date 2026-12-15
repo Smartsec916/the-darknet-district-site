@@ -77,7 +77,7 @@ For every destination, inventory the approach, exits, quest branches, side missi
 
 - [ ] Complete shared campaign/skirmish rules audit after features converge. Compare movement, damage, enemy behavior, progression locks, equipment, rewards, respawn and difficulty under matched scenarios. Review gameplay pacing, income and spending, shop and mission prices, freight, scarcity, optional paths, repeat rewards, late-game balance and softlocks. Record proposed balance deltas separately and expose appropriate controls through existing studios.
 - [ ] Run final complete visual, cinematic, accessibility, audio, network, multiplayer, save migration, performance and regression audits. Repair, rerun, release verified public changes incrementally and verify production. Leave hardware limitations explicit.
-- [ ] Produce the cinematic gameplay trailer and promotional videos last, from verified final public gameplay with accurate branding and sound. No private story or routes in footage. Resume the next weakest-visual cycle.
+- [ ] Refresh the private cinematic trailer and promotional cuts last, from verified final public gameplay with accurate branding and sound. No private story or routes in footage. Resume the next weakest-visual cycle.
 
 ## 08 · Four existing encounters
 
@@ -110,9 +110,9 @@ For every destination, inventory the approach, exits, quest branches, side missi
 
 - **Completed and verified** · Publication of the authorized 29 filtered commits to `codex/world-immersion-review` at b9901e0a9. GitHub confirmed the branch head. Public production remains a separate release. Never merge this local history as a batch.
 - **Completed and verified** · Source capture for this thread. The private, offline requirements register records messages 00–35 including five files and two duplicate pairs. Later messages 36–40 cover the stationary Cherry test, cross-city ad map, spacing and development push. Use the stable line IDs in the sibling offline register and update the statuses there. It contains owner wording and must never enter the public tree. This file is the release-safe work index for public tasks.
-- **Blocked** · No separate full original for the previously mentioned trailer specification or earlier outside-queue NPC summaries was present among the supplied messages. No implied approval for missing content. Paid voice production beyond the single residency clip, replacement licensed facial controls and hardware checks remain open.
+- **Blocked** · The trailer brief has now been provided. Earlier outside-queue NPC summaries still lack their source briefs. No implied approval for missing content. Paid voice production beyond the single residency clip, replacement licensed facial controls and hardware checks remain open.
 - **In progress** · Audit actual accessibility and re-run earlier evidence. A milestone checkmark covers only its stated scope. In the offline register V means completed and verified, U implemented but not verified, P partially implemented, A in progress, N not started, S skipped or interrupted, B blocked and D intentionally deferred. Historical checklist ticks must not be extended to an entire category.
-- **Intentionally deferred** · Promotional footage and cinematic gameplay trailer follow final verified gameplay and sound. Unreleased discovery, public routing and announcements remain owner-locked.
+- **Intentionally deferred** · Public promotional release awaits owner approval. Refresh after final gameplay and sound verification. Unreleased discovery, public routing and announcements remain owner-locked.
 
 ## 12 · Gameplay, economy and Outskirts
 
@@ -127,3 +127,10 @@ For every destination, inventory the approach, exits, quest branches, side missi
 - **In progress** · Campaign and skirmish must use the same simulation and authoritative balance for equivalent equipment, movement, AI, physics, feedback, controls and HUD. Keep practice rewards, inventory, discoveries and reputation isolated. Scenario goals, populations, restrictions and difficulty may differ. Matched flight launch snapshots and a modified shared shield value pass. Ground and network equivalence and full mission transitions still require behavioral comparisons.
 - **Not started** · Additional remote ground, orbital, rescue, hostile facility and combined transitions after foundational audit. Inventory existing modes, maps, friendly support and multiplayer first. Establish parity before visual upgrades or new seeded scenarios, selectable loadouts, objectives, statistics and cooperative tests. Extend existing studios for eligibility, balance and parity.
 - **Implemented but not verified** · Cross-city release candidate 70526cad5. [Interactive speaker atlas](AD_SOUND_MAP.html) and [browser observations](WORLD_GAMEPLAY_QA.md). Verify by ear, on Low hardware and headset, then check creator, pod, accounts, API and signed-in production paths on an isolated release diff before any merge. Never publish the offline register or its materials.
+
+## 14 · Cinematic gameplay and audio
+
+- **Partially implemented** · [Audit and evidence](CINEMATIC_AUDIO_REVIEW.md) for gameplay lighting, camera, movement, travel, environments, combat, NPC dialogue and dynamic music. Continue full journey and performance checks.
+- **Completed and verified** · Local Studio lens interpolation and repeated Kestrel seeks, sampled location mixes, inventory scan, three generated ambience loops, distance-based warp comparison and automated regressions within the documented scope.
+- **Completed and verified** · Private review masters and separate tracks produced, full local decode and accelerated playback verified. No uploads.
+- **Blocked** · Distribution awaits rights review and owner approval. No automatic publishing. Low-power and physical VR tests remain open.
