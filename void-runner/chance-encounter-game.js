@@ -1795,6 +1795,9 @@
     await spawnCast(run,spots);
    }
    if(run.departureDoor)await leaveHome(run,run.departureDoor);
+   // Hosted Cherry previews start at the visit, skipping the host introduction.
+   // Rendezvous before enabling the escort's wait/resume distances or inviting Cherry.
+   else if(cherryPreview)await castMeetsPlayer(run);
    const playback=preview?runTimeline(run,preview):runGraph(run,start);
    if(graph.id==='dropped-cardkey')await Promise.race([playback,watchApartment(run)]);
    else if(location)await Promise.race([playback,until(()=>!run.castTransition&&walkingLocation!==(run.castRoom||location),run.signal)]);

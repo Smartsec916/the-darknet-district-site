@@ -52,7 +52,14 @@ assert(['cherry','sugar','decline','opening'].includes(pick));
     }
     if(!s||!sp)return;
     if(!walkingLocation.part&&qa.lines.some(t=>t.startsWith('Cherry Byte ·'))&&!qa.inviteDistance)qa.inviteDistance=Math.hypot(s.position.x-entrance[0],s.position.z-entrance[1]);
-    if(!walkingLocation.part){walker.x=s.position.x+.28;walker.z=s.position.z+.3;}
+    if(!walkingLocation.part){
+     if(!qa.hostsMet){
+      const d=f=>Math.hypot(f.position.x-walker.x,f.position.z-walker.z);
+      if(Math.max(d(s),d(sp))>2.6)return;
+      qa.hostsMet=true;
+     }
+     walker.x=s.position.x+.28;walker.z=s.position.z+.3;
+    }
     else if(walkingLocation.part==='hall'){
      qa.rooms[0]='hall';walker.x=s.position.x+.28;walker.z=s.position.z+.3;
      const slot=walkingLocation.open?.[0]?.slot,door=walkingLocation.interactions.find(i=>i.action==='apt-hall-door'&&i.slot===slot);
@@ -95,6 +102,7 @@ assert(['cherry','sugar','decline','opening'].includes(pick));
   await page.waitForFunction(()=>qa.finished,null,{timeout:360000});
   const q=await page.evaluate(()=>qa);assert.deepEqual(errors,[]);
   if(pick==='opening'){for(const id of ['sugar','spice']){const [x,,z]=q.firstVisible[id];assert(Math.hypot(x-q.entrance[0],z-q.entrance[1])<4,id+' first appears at home');}console.log('Cold published opening passed');return;}
+  assert.ok(q.hostsMet,'both hosts approached before the player followed');
   assert.deepEqual(q.rooms,['hall','flat']);assert(fault);assert.equal(q.callPlayed,undefined,'incoming cargo audio waits during Top');
   if(pick==='sugar'){
    await page.getByRole('button',{name:/Switch to Cherry Byte$/}).dispatchEvent('click');
