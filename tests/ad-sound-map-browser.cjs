@@ -16,6 +16,12 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
   await p.screenshot({path:'work/first/map-'+id+'.png',fullPage:true});
   console.log(await p.locator('#region').textContent(),await p.locator('#count').textContent());
  }
+ await p.locator('#tabs button[value=oldtown]').click();
+ const separation=()=>p.evaluate(()=>Math.hypot(spots[2].x-spots[6].x,spots[2].z-spots[6].z));
+ assert.ok(await separation()>=6.5);
+ await p.click('#old');assert.ok(await separation()<2);
+ await p.click('#new');assert.ok(await separation()>=6.5);
+ assert.equal(await p.evaluate(()=>Object.values(rooms).every(({spots})=>spots.every((s,i)=>spots.slice(i+1).every(t=>Math.hypot(s.x-t.x,s.z-t.z)>=6.5)))),true);
  await p.locator('#tabs button').first().click();
  await p.selectOption('#solo','2');
  await p.locator('#plot').focus();await p.keyboard.press('ArrowUp');

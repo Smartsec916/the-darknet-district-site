@@ -51,6 +51,10 @@ function mix(p,old=live,one=solo){
 }
 const px=x=>W/2+(x-wx)*scale,py=z=>H/2-(z-wz)*scale;
 function raster(){
+ for(const s of spots){
+  const revised=data.spots[s.i],pos=live&&s.original?s.original:revised;
+  s.x=pos.x;s.z=pos.z;s.room=room(s.x,s.z);
+ }
  const xs=spots.map(s=>s.x),zs=spots.map(s=>s.z);
  if(!xs.length){xs.push(35,90);zs.push(-250,-225)}
  if(solo>=0){const s=spots[solo];xs.push(s.x+s.nx*65);zs.push(s.z+s.nz*65)}
@@ -98,6 +102,10 @@ function render(){
   if(a.some(t=>t.s.i===s.i)){
    ctx.strokeStyle='#dbfffeaa';ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(px(me.x),py(me.z));ctx.stroke()
   }
+  if(!live&&s.original&&solo===s.i){
+   ctx.save();ctx.strokeStyle='#fc9d86';ctx.setLineDash([3,3]);ctx.beginPath();
+   ctx.moveTo(px(s.original.x),py(s.original.z));ctx.lineTo(x,y);ctx.stroke();ctx.restore();
+  }
   ctx.save();ctx.translate(x,y);ctx.rotate(Math.atan2(-s.nz,s.nx));ctx.beginPath();ctx.moveTo(9,0);ctx.lineTo(-4,-5);ctx.lineTo(-4,5);ctx.closePath();ctx.fillStyle=color;ctx.fill();ctx.strokeStyle='#090c12';ctx.stroke();ctx.restore();
   let u=x-18*s.nx,v=y+15*s.nz;
   while(labels.some(([a,b])=>Math.abs(a-u)<25&&Math.abs(b-v)<18))v+=19;
@@ -108,7 +116,7 @@ function render(){
  ctx.beginPath();ctx.arc(x,y,3,0,7);ctx.fillStyle='white';ctx.fill();
  if(!route&&solo<0&&a.length)selected=a[0].s.i;
  const s=spots[selected];
- $('source').innerHTML=s?'<small>'+num(selected)+' &nbsp; '+s.id+' · '+s.kind+' · '+VOICE_RANGE[s.kind]+' m</small>':'<small>Quiet district</small>';
+ $('source').innerHTML=s?'<small>'+num(selected)+' &nbsp; '+s.id+' · '+s.kind+' · '+VOICE_RANGE[s.kind]+' m</small>'+(s.original?'<p class="gold">'+(live?'Original location':'Moved '+Math.hypot(s.x-s.original.x,s.z-s.original.z).toFixed(1)+' m along the wall')+'</p>':''):'<small>Quiet district</small>';
  $('walk').disabled=!s;
  $('why').textContent=!s?'Commercial screens are excluded in this quarter.':live?'The live mix always keeps a leading voice, even beyond its marked range.':'The revised mix lets the speaker fade to silence. Nearby signs can overlap.';
  const c=line.getContext('2d'),w=line.width=line.clientWidth,h=line.height=114;

@@ -827,6 +827,26 @@ ${lampFunctions}`,
      if(AD&&AD.thin){const had={};for(const c of walls)if(may(c.p[0],c.p[2]))had[qOf(c.p[0],c.p[2])]=(had[qOf(c.p[0],c.p[2])]||0)+1;for(const k of kiosks){const x=k.p[0]+k.into[0]*.3,z=k.p[1]+k.into[1]*.3;if(k.id!=='function'&&may(x,z))had[qOf(x,z)]=(had[qOf(x,z)]||0)+1;}
       for(const q of new Set(list.map(c=>qOf(c.x,c.z)))){const idx=list.map((c,i)=>qOf(c.x,c.z)===q?i:-1).filter(i=>i>=0),sub=AD.thin(idx.map(i=>list[i]),AD.KEEP_SHARE,Math.min(idx.length,Math.round((had[q]||0)*AD.KEEP_SHARE)));idx.forEach((i,n)=>{kept[i]=sub[n];});}}
      list.forEach((c,i)=>{if(!kept[i])return;if(c.kind==='wall'){if(adScreens)adScreens.wall(c.w,c.p,c.ry);else billboard(c.w,c.p,c.ry,c.id);return;}c.src.hung=true;});
+     // Upper walls and shop mounts can survive thinning at the same pavement
+     // position despite their height difference. Move only the conflicting lower
+     // screen, preserving its feed order, street face, doors and awning cutout.
+     const retained=mounts.filter(m=>m.hung||m.id==='function');
+     const upper=list.filter((c,i)=>kept[i]&&c.kind==='wall');
+     for(const m of retained){
+      if(!m.hung)continue;
+      const [x,,z]=m.at,q=qOf(x,z);
+      const clear=([u,,v],radius)=>upper.every(c=>Math.hypot(c.x-u,c.z-v)>=radius)&&
+       retained.every(o=>o===m||Math.hypot(o.at[0]-u,o.at[2]-v)>=radius);
+      if(clear(m.at,6.5))continue;
+      const candidates=shops.filter(sh=>sh.ei===m.ei&&!retained.some(o=>o.p===sh.p))
+       .map(sh=>hang(m,sh)).filter(a=>a&&qOf(a.at[0],a.at[2])===q&&may(a.at[0],a.at[2])&&
+        clear(a.at,6.5)&&!(QV?.CALL_POINTS||[]).some(t=>Math.hypot(t.post[0]-a.at[0],t.post[1]-a.at[2])<3.5));
+      const distance=a=>Math.hypot(a.at[0]-x,a.at[2]-z);
+      // Prefer the original programme district and a full shop of breathing room.
+      const rank=a=>(AD?.zoneAt?.(q,x,z)===AD?.zoneAt?.(q,a.at[0],a.at[2])?0:2)+(clear(a.at,12)?0:1);
+      candidates.sort((a,b)=>rank(a)-rank(b)||distance(a)-distance(b));
+      if(candidates.length)Object.assign(m,candidates[0]);
+     }
      for(const m of mounts){if(!(m.hung||m.id==='function'))continue;wallScreens.push(m);
       if(adScreens&&m.id!=='function'){adScreens.mount(m.at,m.ry);continue;}
       // a poster in the same frame where there is no screen (The Function's silent civic notice keeps its poster)
