@@ -516,12 +516,12 @@
  // replacements, including a previous login's unresolved cleanup. A mount
  // lease is opaque and exact; acquisition remains off until settlement and
  // destination activation are integrated by a trusted gameplay caller.
- function createStreetOwnershipLifecycle({createDestinationRegistry}={}){
-  const ledger=createOwnershipLedger(),retained=new Set(),registries=new WeakMap();
-  let slot=null,busy=false;
+ function createStreetOwnershipLifecycle({createDestinationRegistry,authorizeDestinationMount}={}){
+  const ledger=createOwnershipLedger(),retained=new Set(),registries=new WeakMap(),usedEvidence=new WeakSet();
+  let slot=null,busy=false,lastGeneration=0;
   const validMount=m=>object(m)&&typeof m.isGateSourceDisposed==='function'&&
    typeof m.disposedGateSourcesPending==='function'&&typeof m.reconcileDisposedGateSources==='function';
-  function begin(account,session){
+  function beginMount(account,session,rendererSceneEvidence){
    if(busy||slot||!id(account)||!object(session))return null;
    busy=true;
    try{
@@ -541,10 +541,26 @@
       destinationRegistry=scoped.get(account);
      }catch{} // Ordinary street gameplay remains available; travel stays disabled.
     }
-    const lease=Object.freeze({account,session,options:Object.freeze({sourceLedger:ledger,sourceGeneration:null,destinationRegistry})});
+    // Only a policy supplied by the trusted scene owner at construction can
+    // opt in. A public begin or caller-supplied generation cannot do so.
+    // Do not start another automatic transfer while old source cleanup is
+    // uncertain. Evidence and generation are single-use even if start fails.
+    let sourceGeneration=null;
+    try{
+     if(destinationRegistry&&retained.size===0&&typeof authorizeDestinationMount==='function'&&
+        object(rendererSceneEvidence)&&!usedEvidence.has(rendererSceneEvidence)&&
+        typeof rendererSceneEvidence.register==='function'&&typeof rendererSceneEvidence.confirm==='function'&&
+        lastGeneration<Number.MAX_SAFE_INTEGER&&
+        authorizeDestinationMount(Object.freeze({account,session,destinationRegistry,rendererSceneEvidence}))===true){
+      usedEvidence.add(rendererSceneEvidence);
+      sourceGeneration=++lastGeneration;
+     }
+    }catch{} // No positive generation on absent, denied or failed authority.
+    const lease=Object.freeze({account,session,options:Object.freeze({sourceLedger:ledger,sourceGeneration,destinationRegistry})});
     slot={lease,mount:null};return lease;
    }finally{busy=false;}
   }
+  function begin(account,session){return beginMount(account,session,null);}
   function attach(lease,mount){
    if(busy||!slot||slot.lease!==lease||slot.mount||!validMount(mount)||retained.has(mount))return false;
    busy=true;
@@ -583,15 +599,17 @@
     return released;
    }finally{busy=false;}
   }
-  // Only the trusted scene owner supplies the account and session. Keep
-  // automatic gate acquisition disabled while destination mounting is unfinished.
+  // The production renderer does not install an authorization policy yet.
+  // When it does, the mounted scheduler must still have an explicitly staged
+  // destination pump before it can acquire any source actor.
   function mountPair(account,session,start,options){
    if(typeof start!=='function')throw Error('Invalid NPC street pair factory');
-   const lease=begin(account,session);
+   const evidence=options?.rendererSceneEvidence??null;
+   const lease=beginMount(account,session,evidence);
    if(!lease)throw Error('NPC street ownership already active or invalid');
    let pair=null;
    try{
-    pair=start({...options,...lease.options});
+    pair=start({...options,rendererSceneEvidence:evidence,...lease.options});
     if(!pair?.made){abort(lease);return pair;}
     const mount=pair.made,dispose=pair.dispose;
     if(typeof dispose!=='function'||!attach(lease,mount))throw Error('NPC street ownership attachment failed');

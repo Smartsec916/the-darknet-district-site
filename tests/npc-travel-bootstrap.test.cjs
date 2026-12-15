@@ -309,3 +309,58 @@ test('actual renderer binds the real registry factory to the authenticated stree
  assert.equal(seen.destinationRegistry,registry);q.dispose();
  root.VoidAccount.user=null;assert.equal(build(def,{state}),null);
 });
+
+function trustedMountFixture({policy,registry=true}={}){
+ const {createStreetOwnershipLifecycle}=require('../void-runner/ncz-npc-ownership.js');
+ const destination={retainSettled(){},observe(){},dispose(){},retainedOwner(){}};
+ const life=createStreetOwnershipLifecycle({createDestinationRegistry:registry?()=>destination:undefined,authorizeDestinationMount:policy});
+ const session={},evidence=()=>Object.freeze({register(){return true;},confirm(){return true;}});
+ let seen=null;
+ function mount(proof,{pending=false,fail=false,account='pilot',campaign=session}={}){
+  let disposed=false,unresolved=pending;
+  const made={isGateSourceDisposed:()=>disposed,disposedGateSourcesPending:()=>unresolved,reconcileDisposedGateSources(){}};
+  const pair=life.mountPair(account,campaign,o=>{seen=o;if(fail)throw Error('start failed');return {made,dispose(){disposed=true;}};},
+   {rendererSceneEvidence:proof,sourceGeneration:999,destinationRegistry:{}});
+  return {pair,release:()=>{unresolved=false;}};
+ }
+ return {life,session,evidence,mount,seen:()=>seen,destination};
+}
+test('trusted street generation requires construction policy, exact evidence and literal approval',()=>{
+ const denied=trustedMountFixture();denied.mount(denied.evidence());assert.equal(denied.seen().sourceGeneration,null);
+ for(const policy of [()=>false,()=>1,()=>{throw Error('policy failed');}]){
+  const f=trustedMountFixture({policy});f.mount(f.evidence());assert.equal(f.seen().sourceGeneration,null);
+ }
+ const noRegistry=trustedMountFixture({policy:()=>true,registry:false});noRegistry.mount(noRegistry.evidence());assert.equal(noRegistry.seen().sourceGeneration,null);
+ let calls=0;const f=trustedMountFixture({policy:()=>{calls++;return true;}});
+ for(const proof of [null,{},Object.freeze({register(){}})]){
+  const m=f.mount(proof);assert.equal(f.seen().sourceGeneration,null);m.pair.dispose();
+ }
+ assert.equal(calls,0);
+});
+test('trusted street generations are scoped, monotonic and evidence cannot be reused',()=>{
+ let f,proof,calls=0;
+ f=trustedMountFixture({policy:o=>{
+  calls++;assert.ok(Object.isFrozen(o));assert.equal(o.account,'pilot');assert.equal(o.session,f.session);
+  assert.equal(o.destinationRegistry,f.destination);assert.equal(o.rendererSceneEvidence,proof);
+  assert.equal(f.life.begin('pilot',f.session),null);return true;
+ }});
+ const ordinary=f.life.begin('pilot',f.session);assert.equal(ordinary.options.sourceGeneration,null);assert.equal(f.life.abort(ordinary),true);
+ proof=f.evidence();const first=f.mount(proof);
+ assert.equal(f.seen().sourceGeneration,1);assert.equal(f.seen().rendererSceneEvidence,proof);assert.equal(f.seen().destinationRegistry,f.destination);
+ first.pair.dispose();const replay=f.mount(proof);assert.equal(f.seen().sourceGeneration,null);replay.pair.dispose();
+ proof=f.evidence();const next=f.mount(proof);assert.equal(f.seen().sourceGeneration,2);next.pair.dispose();
+ assert.equal(calls,2);
+});
+test('trusted street generation is consumed when mount construction fails',()=>{
+ const f=trustedMountFixture({policy:()=>true}),proof=f.evidence();
+ assert.throws(()=>f.mount(proof,{fail:true}),/start failed/);assert.equal(f.seen().sourceGeneration,1);
+ const retry=f.mount(proof);assert.equal(f.seen().sourceGeneration,null);retry.pair.dispose();
+ const fresh=f.mount(f.evidence());assert.equal(f.seen().sourceGeneration,2);fresh.pair.dispose();
+});
+test('unresolved prior street cleanup blocks another automatic mount across campaigns',()=>{
+ const f=trustedMountFixture({policy:()=>true}),first=f.mount(f.evidence(),{pending:true});assert.equal(f.seen().sourceGeneration,1);
+ first.pair.dispose();assert.equal(f.life.retainedCount(),1);
+ const other=f.mount(f.evidence(),{account:'other',campaign:{}});assert.equal(f.seen().sourceGeneration,null);other.pair.dispose();
+ first.release();assert.equal(f.life.sweep(),1);
+ const fresh=f.mount(f.evidence());assert.equal(f.seen().sourceGeneration,2);fresh.pair.dispose();
+});
