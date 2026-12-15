@@ -369,7 +369,7 @@
      const s=cook.stand,near=Math.hypot(walker.x-s.x,walker.z-s.z)<55;
      if(!cook.node&&near&&time>=cook.nextLoad){
       const key='crowd:'+s.cook,node=root.VoidAssets.instance(key,parent);
-      if(!node){root.VoidAssets.requestModel(key,{src:'assets/models/crowd/'+s.cook+'.glb'},scene);cook.nextLoad=time+1;continue;}
+      if(!node){root.VoidAssets.requestModel(key,{src:'assets/models/crowd/'+s.cook+'.glb'},scene,'foreground');cook.nextLoad=time+1;continue;}
       const sin=Math.sin(s.yaw),cos=Math.cos(s.yaw),back=-.32;
       node.position.set(s.x+s.prepX*cos+back*sin,Y+.06,s.z-s.prepX*sin+back*cos);
       node.rotation.y=s.yaw;node.metadata={...node.metadata,npc:true,foodVendor:s.id};
@@ -907,7 +907,7 @@
   // Install a complete replacement only when the packed geometry is ready.
   // The lightweight service shells and the signs work even on a failed request.
   const deliveries=[];
-  function appliance(key,locations,fallback,printed){
+  function appliance(key,locations,fallback,printed,priority){
    const assets=root.VoidAssets,id='quay:'+key;
    if(fallback.length)for(const p of locations)place(fallback,p.x,Y,p.z,p.yaw||0);
    if(!assets?.requestModel||!assets.onLoaded||!assets.container)return;
@@ -940,12 +940,12 @@
     if(assets.container(id)){install();return;}
     const stop=assets.onLoaded((k,ok)=>{if(k===id){stop();if(ok)install();}});
     parent.onDisposeObservable.addOnce(stop);
-    assets.requestModel(id,{src:'assets/models/low-quay/'+key+'.glb'},scene);
+    assets.requestModel(id,{src:'assets/models/low-quay/'+key+'.glb'},scene,priority);
    });
   }
   for(const st of STANDS){
    const west=st.side==='west',s=K(),shell=K();
-   const skin=mat(st.id+'-skin',west?'#274864':'#70314d',{spec:.3});
+   const skin=mat(st.id+'-skin',west?'#112334':'#38172a',{spec:.095});
    const light=glow(st.id+'-worklamp',west?'#aadfff':'#ffe7b2',1.08);
    const neon=glow(st.id+'-neon',st.color,1.22);
    const nameplate=enamelSign(st.id+'-brand',1280,288,(g,w,h)=>{
@@ -986,13 +986,24 @@
     shell.box(skin,2.78,1.24,.16,x,1.96,.36);
    }
    shell.box(skin,9.54,1,.64,0,.50,.39);
-   shell.box(steel,9.58,.071,.83,0,.974,.3);
+   // Reuse just two shell materials for the worktop and the recessed
+   // grill. They remain usable if a request times out on the approach.
+   const iron=mat('counter-iron','#24262a',{spec:.13,pow:20}),grill=west?-.68:.57;
+   shell.box(iron,9.58,.071,.83,0,.974,.3);
+   shell.box(skin,1.41,.083,.61,grill,1.051,.296);
+   for(let i=-6;i<=6;i++)shell.box(iron,.03,.024,.55,grill+i*.099,1.104,.296);
+   for(const sign of [-1,1]){
+    shell.box(iron,.044,.078,.58,grill+sign*.68,1.124,.296);
+    shell.box(iron,.82,.036,.29,sign*.83,1.026,-.035);
+    shell.box(iron,2.83,.082,.145,sign*3.16,1.058,.42);
+   }
+   for(let i=0;i<8;i++)shell.box(iron,2.64,.04,.048,0,1.74+i*.071,-.592);
    shell.box(skin,9.54,2.56,.12,0,1.28,-.67);
    shell.box(skin,9.56,.16,1.34,0,2.57,-.028);
    shell.box(skin,3.11,.75,.36,0,2.95,.45);
-   for(const x of [-4.64,-1.55,1.55,4.64])shell.box(steel,.12,1.7,.13,x,1.8,.55);
+   for(const x of [-4.64,-1.55,1.55,4.64])shell.box(iron,.12,1.7,.13,x,1.8,.55);
    place(s.done('court-brand-'+st.side),st.x,Y,st.z,st.yaw);
-   appliance(west?'buns':'socket',[st],shell.done('court-stall-'+st.side),sleeves.done('court-print-'+st.side));
+   appliance(west?'buns':'socket',[st],shell.done('court-stall-'+st.side),sleeves.done('court-print-'+st.side),'foreground');
   }
   // shared tables: a long table with six stools
   const tk=K();tk.box(mat('court-table','#2a1e1a',{spec:.3}),1,.06,3.2,0,.76,0);for(const sz of [-1.3,1.3])tk.box(steel,.8,.72,.06,0,.37,sz);for(const sx of [-.85,.85])for(const sz of [-1.1,0,1.1]){tk.cyl(mat('court-seat','#382733',{spec:.25}),.29,.11,sx,.48,sz,12);tk.cyl(steel,.03,.46,sx,.23,sz,6);}const tableKit=tk.done('court-table');

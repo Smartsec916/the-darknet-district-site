@@ -249,7 +249,7 @@
     }
   }
   async function cached(def){try{return typeof caches!=='undefined'&&!!(await caches.match(new URL(def.src,base).href));}catch{return false;}}
-  // Background downloads, two at a time. Released scenes cancel theirs, so the next place loads at full speed.
+  // Background downloads, four at a time. Released scenes cancel theirs, so the next place loads at full speed.
   const backgroundLimit=120000,parallel=4;let generation=0;const listeners=new Set(),jobs=new Set(),scheduled=new Set(),queue=[],failed=new Map();
   function pump(){
     while(jobs.size<parallel&&queue.length){const next=queue.shift();if(next.gen===generation&&!next.scene.isDisposed)background(next);}
@@ -271,14 +271,19 @@
       for(const listener of listeners)try{listener(id,false);}catch(e){console.warn('[VOID//RUNNER assets] listener',e);}return false;})
      .finally(()=>{clearTimeout(timer);jobs.delete(job);pump();});
   }
-  // Mission actors use the same scene generation and cancellation as the background crowd.
-  // Promote an already queued model when a required actor needs it now.
-  function requestModel(id,def,scene){
+  // Repeated crowd requests must not starve a visible building. A mission
+  // may promote its actor, but a retry cannot demote it or reset its age.
+  function requestModel(id,def,scene,priority){
+    const rank=priority==='mission'?3:priority==='foreground'?2:1;
     if(!scene||scene.isDisposed||container(id)||[...jobs].some(job=>job.gen===generation&&job.id===id))return;
     for(const batch of scheduled)batch.items=batch.items.filter(([key])=>key!==id);
     const i=queue.findIndex(item=>item.gen===generation&&item.id===id);
-    if(i>=0)queue.splice(i,1);
-    queue.unshift({id,def:{...def,background:true},scene,gen:generation});
+    if(i>=0){
+      if(queue[i].rank>=rank)return;
+      queue.splice(i,1);
+    }
+    const at=queue.findIndex(item=>(item.rank||0)<rank);
+    queue.splice(at<0?queue.length:at,0,{id,def:{...def,background:true},scene,gen:generation,rank});
     pump();
   }
   // Called with a model id whenever a background model becomes available for the current scene.

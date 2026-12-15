@@ -1,6 +1,6 @@
 # Void Runner development checklist
 
-Working baseline on 14 December 2026 is Alpha 1.722, main f127b464f (#862). Track one implementation per requirement. A tick means a specific delivered milestone has recorded evidence. Open items include earlier work needing a repeat or a broader pass. The [mission and asset ledger](VISUAL_FIDELITY_ROADMAP.md), [art standards](../VOID_RUNNER_ART_DIRECTION.md), [roadmap](AI_ROADMAP.md) and [handoff](AI_HANDOFF.md) are part of this checklist. Record the exact commit, tests, visuals, measured limits and next task after each stage.
+Verified public baseline on 14 December 2026 is Alpha 1.726, main bff67549c (#863). Track one implementation per requirement. A tick means a specific delivered milestone has recorded evidence. Open items include earlier work needing a repeat or a broader pass. The [mission and asset ledger](VISUAL_FIDELITY_ROADMAP.md), [art standards](../VOID_RUNNER_ART_DIRECTION.md), [roadmap](AI_ROADMAP.md) and [handoff](AI_HANDOFF.md) are part of this checklist. Record the exact commit, tests, visuals, measured limits and next task after each stage.
 
 The [visual coverage index](WORLD_FIDELITY_COVERAGE.md) maps 648 source entries from four distinct attachments to 568 checks. Use it alongside sections 02 and 03. Later specific instructions and the release boundary in this checklist govern conflicts.
 
@@ -50,9 +50,9 @@ For every destination, inventory the approach, exits, quest branches, side missi
 
 ## 05 · Social life and advertising
 
-- [x] Local kitchen print cycle. Both preview menus changed on a game-day boundary. The actual order panels retained the same two catalog IDs and prices. See [comparison and limitations](QUAY_DISPLAY_QA.md).
+- [x] Local kitchen print cycle, rebuilt grills and queue tests. See c80d0c99c and the contended streaming notes. Both preview menus changed on a game-day boundary. The actual order panels retained the same two catalog IDs and prices. See [comparison and limitations](QUAY_DISPLAY_QA.md).
 
-- [x] Club identities only shipped in #862. Confirmed the live signs and caption band in Chrome. 17842ade0 locally protects Studio edits and illustrates six existing drinks, cybernetics, privacy and corporate campaigns. Verified both aspect ratios. See work/first/product-screens.png.
+- [x] Club identities shipped in #862 and six illustrated campaigns with the screen casing repair in #863. Verified both aspect ratios, live HUD, casing and scripts. See work/first/ad-live-proof.png and QUAY_DISPLAY_QA.md.
 
 - [x] 4bd7466e8 added silent Cherry gestures and Kiko acknowledgment blends over the existing rig. Keep the original encounter intact. Verify randomized eye contact, cooldowns, handoff, seating, rail ride and multiplayer proximity. Kiko has no facial morphs or eye/jaw controls in this rig. Facial expressions remain blocked pending compatible licensed source.
 - [ ] Check food court, walk, Hardwired and Plug & Play turn-taking and interruption with real players, including dated stories, jokes, club gossip and work. Preserve identity, verified ElevenLabs recordings, lip sync and ambient priority. Unrecorded lines currently follow browser voice availability. Further paid voice work needs separate authorization.
