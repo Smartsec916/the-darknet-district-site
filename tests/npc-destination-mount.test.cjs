@@ -2024,3 +2024,75 @@ test('native reserved destination retains quarantine for an external source-scen
   assert.ok(obs.observers.includes(playerObserver));
  }finally{x.last()?.dispose();x.sourceScene.dispose();x.engine.dispose();}
 });
+
+async function visibleArrivalFixture(){
+ const {createSessionDestinationRegistry}=require('../void-runner/ncz-npc-destination.js');
+ const {x,args}=await arrivedReservedController({independentOwner:true,settleImmediately:true});
+ const settlement=x.driver.beginSettlement('monk',args);assert.ok(settlement);
+ const owner=settlement.result.owner,registry=createSessionDestinationRegistry({account:'pilot',session:owner.session,ledger:x.ledger});
+ assert.equal(registry.retainSettled(x.driver,x.controller),owner);
+ const scene={isDisposed:false,getEngine:()=>x.engine};
+ function candidate(changes={}){
+  let disposed=false,enabled=false;
+  const identity={position:{x:owner.x,z:owner.z},getScene:()=>scene,isDisposed:()=>disposed,isEnabled:()=>enabled,
+   dispose(){disposed=true;},setEnabled(v){enabled=v;}};
+  return Object.freeze({account:owner.account,session:owner.session,actor:owner.actor,generation:owner.generation,leg:owner.leg,
+   quarter:owner.quarter,identity,controller:{quarter:owner.quarter},scene,...changes});
+ }
+ return {x,owner,registry,settlement,scene,candidate};
+}
+test('visible arrival rebind preserves settled leg and waits for private cleanup',async()=>{
+ const f=await visibleArrivalFixture(),c=f.candidate(),current=(o,v)=>o===f.owner&&v===c;
+ assert.equal(f.settlement.rebindDisposedOwner(c,current),null);
+ assert.equal(f.registry.adoptVisibleArrival(f.owner,c,current),null);
+ assert.equal(f.x.ledger.read('pilot','monk'),f.owner);assert.equal(c.identity.isEnabled(),false);
+ await flushStyle();
+ const next=f.registry.adoptVisibleArrival(f.owner,c,current);assert.ok(next);
+ assert.equal(f.owner.identity.isDisposed(),true);assert.equal(f.x.last().isDisposed,true);
+ assert.equal(f.scene.isDisposed,false);assert.equal(f.x.sourceScene.isDisposed,false);
+ assert.equal(next.identity,c.identity);assert.equal(next.controller,c.controller);
+ for(const key of ['account','session','actor','generation','leg','quarter','x','z'])assert.equal(next[key],f.owner[key]);
+ assert.equal(f.registry.retainedOwner('monk'),null);assert.equal(f.x.ledger.read('pilot','monk'),next);
+ assert.equal(c.identity.isEnabled(),false);assert.equal(f.registry.adoptVisibleArrival(f.owner,c,current),null);
+ assert.equal(f.x.ledger.register({...next,identity:{}}),null);
+ const reservation=f.x.ledger.reserveDestination({account:next.account,session:next.session,actor:next.actor,generation:next.generation,
+  leg:next.leg,from:next.quarter,to:'oldtown',link:'return',sourceIdentity:next.identity,sourceController:next.controller,sourceLease:{}});
+ assert.equal(typeof reservation,'function');
+ c.identity.dispose();assert.equal(f.x.ledger.releaseDisposedRebound(next),false);
+ assert.equal(reservation(),true);assert.equal(f.x.ledger.releaseDisposedRebound({...next}),false);
+ assert.equal(f.x.ledger.releaseDisposedInitial(next),false);assert.equal(f.x.ledger.releaseDisposedRebound(next),true);
+ assert.equal(f.x.ledger.read('pilot','monk'),null);
+});
+test('visible arrival rebind rejects invalid candidate before private retirement',async()=>{
+ const f=await visibleArrivalFixture(),scope=()=>true;
+ for(const c of [f.candidate({session:{}}),f.candidate({quarter:'oldtown'}),f.candidate({controller:{quarter:'oldtown'}}),f.candidate({scene:f.x.last()})]){
+  assert.equal(f.registry.adoptVisibleArrival(f.owner,c,scope),null);
+ }
+ const moved=f.candidate();moved.identity.position.x+=.1;
+ assert.equal(f.registry.adoptVisibleArrival(f.owner,moved,scope),null);
+ const enabled=f.candidate();enabled.identity.setEnabled(true);
+ assert.equal(f.registry.adoptVisibleArrival(f.owner,enabled,scope),null);
+ assert.equal(f.registry.adoptVisibleArrival(f.owner,f.candidate(),()=>false),null);
+ assert.equal(f.registry.observe(f.owner).identity,f.owner.identity);assert.equal(f.x.last().isDisposed,false);
+ assert.equal(f.registry.dispose(f.owner),false);await flushStyle();assert.equal(f.registry.dispose(f.owner),true);
+});
+test('visible arrival rebind keeps original row after scope loss and accepts fresh staged candidate',async()=>{
+ const f=await visibleArrivalFixture(),old=f.candidate();
+ assert.equal(f.registry.adoptVisibleArrival(f.owner,old,()=>true),null);
+ await flushStyle();old.identity.dispose();
+ assert.equal(f.registry.adoptVisibleArrival(f.owner,old,()=>false),null);
+ assert.equal(f.x.ledger.read('pilot','monk'),f.owner);assert.equal(f.registry.retainedOwner('monk'),f.owner);
+ const fresh=f.candidate(),next=f.registry.adoptVisibleArrival(f.owner,fresh,()=>true);
+ assert.ok(next);assert.equal(next.identity,fresh.identity);assert.equal(next.leg,f.owner.leg);
+ assert.equal(fresh.identity.isEnabled(),false);fresh.identity.dispose();assert.equal(f.x.ledger.releaseDisposedRebound(next),true);
+});
+test('visible arrival rebind refuses private retirement with an onward reservation',async()=>{
+ const f=await visibleArrivalFixture(),o=f.owner,c=f.candidate();
+ const release=f.settlement.reserveOnwardDestination({account:o.account,actor:o.actor,session:o.session,generation:o.generation,
+  leg:o.leg,from:o.quarter,to:'oldtown',link:'return',sourceIdentity:o.identity,sourceController:o.controller,sourceLease:{}},()=>true);
+ assert.equal(typeof release,'function');assert.equal(f.registry.adoptVisibleArrival(o,c,()=>true),null);
+ assert.equal(f.registry.observe(o).identity,o.identity);assert.equal(f.x.last().isDisposed,false);assert.equal(release(),true);
+ assert.equal(f.registry.adoptVisibleArrival(o,c,()=>true),null);await flushStyle();
+ const next=f.registry.adoptVisibleArrival(o,c,()=>true);assert.ok(next);assert.equal(next.leg,o.leg);
+ c.identity.dispose();assert.equal(f.x.ledger.releaseDisposedRebound(next),true);
+});

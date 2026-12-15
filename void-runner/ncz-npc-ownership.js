@@ -6,7 +6,7 @@
  const id=v=>typeof v==='string'&&!!v.trim();
  const fields=['account','session','actor','generation','leg','quarter','identity','controller'];
  function createOwnershipLedger(){
-  const rows=new Map(),locked=new Set(),spent=new WeakSet(),committed=new WeakMap(),destinationReservations=new Map();
+  const rows=new Map(),locked=new Set(),spent=new WeakSet(),committed=new WeakMap(),destinationReservations=new Map(),visibleRebounds=new WeakSet();
   const key=(a,n)=>JSON.stringify([a,n]);
   function valid(r){return !!r&&['account','actor','quarter'].every(k=>id(r[k]))&&['session','identity','controller'].every(k=>object(r[k]))&&Number.isSafeInteger(r.generation)&&r.generation>0&&Number.isSafeInteger(r.leg)&&r.leg>=0;}
   function read(account,actor){return rows.get(key(account,actor))||null;}
@@ -65,6 +65,16 @@
     return expected.identity.isDisposed?.()===true&&rows.get(k)===expected&&
      !destinationReservations.has(k)&&rows.delete(k);
    }catch{return false;}finally{locked.delete(k);}
+  }
+  // Visible same-leg replacements are not initial spawns.
+  function releaseDisposedRebound(expected){
+   if(!valid(expected)||!visibleRebounds.has(expected))return false;
+   const k=key(expected.account,expected.actor);
+   const available=()=>rows.get(k)===expected&&!destinationReservations.has(k);
+   if(locked.has(k)||!available())return false;
+   locked.add(k);
+   try{return expected.identity.isDisposed?.()===true&&available()&&rows.delete(k);}
+   catch{return false;}finally{locked.delete(k);}
   }
   function transfer(expected,{proof,receipt,source,mount,destinationIdentity,sourceActors}={},promote=false,retire=false){
    if(!valid(expected))return null;
@@ -209,9 +219,44 @@
      return o.identity.isDisposed?.()===true&&available()&&rows.delete(k);
     }catch{return false;}finally{locked.delete(k);}
    }
-   return Object.freeze({result,get status(){return status;},step,continuationCurrent,reserveOnwardDestination,releaseDisposedOwner});
+   // Stage an exact, disabled visible actor; publish only after the original
+   // private scene and all its reservations are gone. Rebinding does not
+   // advance the itinerary a second time. The renderer attests current scope.
+   function visibleRebind(candidate,scopeCurrent,publish){
+    if(status!=='settled'||!incoming||!committed.has(result)||!candidate||
+     !Object.isFrozen(candidate)||typeof scopeCurrent!=='function')return publish?null:false;
+    const o=result.owner,k=key(o.account,o.actor),n=candidate.identity,g=candidate.controller,scene=candidate.scene;
+    const available=()=>{
+     const set=destinationReservations.get(k);
+     return rows.get(k)===o&&(publish?!set:!set||set.size===1&&set.has(incoming));
+    };
+    const validCandidate=()=>{
+     const oldScene=o.identity.getScene?.();
+     return object(oldScene)&&object(scene)&&scene!==oldScene&&scene.isDisposed===false&&
+      object(scene.getEngine?.())&&scene.getEngine()===oldScene.getEngine?.()&&
+      ['account','session','actor','generation','leg','quarter'].every(f=>candidate[f]===o[f])&&
+      object(n)&&n!==o.identity&&object(g)&&g!==o.controller&&g.quarter===o.quarter&&
+      n.getScene?.()===scene&&n.isDisposed?.()===false&&n.isEnabled?.()===false&&
+      Number.isFinite(o.x)&&Number.isFinite(o.z)&&n.position?.x===o.x&&n.position?.z===o.z&&
+      (publish?oldScene.isDisposed===true&&o.identity.isDisposed?.()===true:
+       destinationReservations.has(k)||oldScene.isDisposed===true&&o.identity.isDisposed?.()===true);
+    };
+    if(locked.has(k)||!available())return publish?null:false;
+    locked.add(k);
+    try{
+     if(!validCandidate()||scopeCurrent(o,candidate)!==true||!available()||
+      !validCandidate()||scopeCurrent(o,candidate)!==true||!validCandidate()||!available())return publish?null:false;
+     if(!publish)return true;
+     const next=Object.freeze({...o,identity:n,controller:g});
+     rows.set(k,next);visibleRebounds.add(next);
+     return next;
+    }catch{return publish?null:false;}finally{locked.delete(k);}
+   }
+   return Object.freeze({result,get status(){return status;},step,continuationCurrent,reserveOnwardDestination,releaseDisposedOwner,
+    canPrepareVisibleRebind:(candidate,scopeCurrent)=>visibleRebind(candidate,scopeCurrent,false),
+    rebindDisposedOwner:(candidate,scopeCurrent)=>visibleRebind(candidate,scopeCurrent,true)});
   }
-  return Object.freeze({read,register,invalidate,releaseDisposedInitial,reserveDestination,transfer,settlementCurrent,beginRetirementSettlement,transferAndPromote:(expected,args)=>transfer(expected,args,true),transferAndRetire:(expected,args)=>transfer(expected,args,true,true)});
+  return Object.freeze({read,register,invalidate,releaseDisposedInitial,releaseDisposedRebound,reserveDestination,transfer,settlementCurrent,beginRetirementSettlement,transferAndPromote:(expected,args)=>transfer(expected,args,true),transferAndRetire:(expected,args)=>transfer(expected,args,true,true)});
  }
  // Opt-in source-only coordinator; trusted scheduler wiring and destination
  // settlement are separate prerequisites. No actor movement is started here.

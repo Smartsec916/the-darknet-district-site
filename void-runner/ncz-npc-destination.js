@@ -916,7 +916,34 @@
     return true;
    }catch{return false;}finally{busy=false;}
   }
-  const registry=Object.freeze({retainSettled,observe,dispose,retainedOwner:actor=>retained.get(actor)?.owner||null});
+  // A renderer-staged disabled actor may adopt an exact settled arrival.
+  // Pending cleanup keeps the original row and record for a valid retry.
+  // No activation, ordinary spawn, or second itinerary increment here.
+  function adoptVisibleArrival(owner,candidate,scopeCurrent){
+   if(busy)return null;
+   busy=true;
+   try{
+    const r=retained.get(owner?.actor);
+    if(!r||r.owner!==owner||!exact(owner)||typeof scopeCurrent!=='function'||
+     r.settlement.canPrepareVisibleRebind(candidate,scopeCurrent)!==true)return null;
+    if(!r.adopting){
+     if(r.disposed||r.settlement.continuationCurrent(exact)!==true)return null;
+     const p=r.mount.observe();
+     if(p?.identity!==owner.identity||p.quarter!==owner.quarter||p.x!==owner.x||p.z!==owner.z||
+      !exact(owner)||r.settlement.canPrepareVisibleRebind(candidate,scopeCurrent)!==true)return null;
+     r.adopting=true;
+    }
+    if(!r.disposed){
+     if(r.mount.close()!==true&&r.controller.recoverQuarantine()!==true)return null;
+     r.disposed=true;
+    }
+    const next=r.settlement.rebindDisposedOwner(candidate,scopeCurrent);
+    if(!next)return null;
+    retained.delete(owner.actor);
+    return next;
+   }catch{return null;}finally{busy=false;}
+  }
+  const registry=Object.freeze({retainSettled,observe,dispose,adoptVisibleArrival,retainedOwner:actor=>retained.get(actor)?.owner||null});
   registryBindings.set(registry,Object.freeze({account,session,ledger}));return registry;
  }
 
