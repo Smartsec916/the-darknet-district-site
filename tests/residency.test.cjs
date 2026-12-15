@@ -33,6 +33,19 @@ function scenario(){
  const wake=vm.runInNewContext('('+source.slice(source.indexOf('async function wakeAtHome'),source.indexOf(' Object.assign(root.VoidApartments,{open')).trim()+')',ctx);
  return {ctx,account,entry,state,run:()=>wake(state)};
 }
+test('the first controllable apartment frame includes the new ship dock before the fade ends',async()=>{
+ const {ctx,state,run,entry}=scenario();
+ const U=require('../void-runner/universe.js');
+ state.location='earth';state.universe=U.fresh();U.visit(state);
+ let dock;
+ ctx.enterFlat=async (a,entered)=>{
+  entry.push({inst:a.key});
+  entered();
+  dock=state.universe.station?.location;
+ };
+ assert.equal(await run(),true);
+ assert.equal(dock,'low-quay');
+});
 test('returning pilot wakes at home without losing same-planet mission progress',async()=>{
  const {state,run,entry}=scenario();
  state.universe.missions.m014={acquired:true};

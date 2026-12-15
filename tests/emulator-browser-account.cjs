@@ -436,6 +436,14 @@ async function verifyAuthenticatedNpcDoorway(A,B,a,b,snap,campaignClock,assertOb
 // client, account and menu, with a campaign already docked in the Quays.
 async function checkResidency(page,uid){
   const policy=require('../void-runner/residency-policy.json');
+  const cities={
+    high:['Stale','High Quay','apt-high-quay-','high-quay-city','low-quay','stale'],
+    low:['Stale','Low Quay','apt-low-quay-','planet-low-quay','low-quay','stale'],
+    neo:['Tessaly','NeoChinatown','apt-avenue-','neochinatown','earth','sol']
+  };
+  const city=process.argv.find(arg=>arg.startsWith('--residency-city='))?.split('=')[1]||'high';
+  assert(Object.hasOwn(cities,city),'choose high, low or neo');
+  const [system,label,building,street,planet,chart]=cities[city];
   await page.evaluate(async()=>{
     state.location='low-quay';
     VoidUniverse.visit(state);
@@ -457,25 +465,47 @@ async function checkResidency(page,uid){
   await page.keyboard.press('KeyE');
   const desk=page.locator('dialog.residency-desk[open]');
   await desk.getByText('Verify local journey',{exact:true}).click({timeout:20000});
-  await desk.locator('select').first().selectOption({label:'Stale'});
-  await desk.locator('select').nth(1).selectOption({label:'High Quay'});
+  await desk.locator('select').first().selectOption({label:system});
+  await desk.locator('select').nth(1).selectOption({label});
   await desk.locator('.home-map button').first().click();
   const chosen=await desk.locator('select').last().inputValue();
   await desk.getByText('Review address',{exact:true}).click();
   await desk.getByText('Confirm residency',{exact:true}).click();
   await desk.getByText('Keycard issued · Apartment '+chosen,{exact:true}).waitFor({timeout:20000});
   const home=await page.evaluate(async()=>(await VoidConsumableGame.request('residency',{})).home);
-  assert.match(home,/^residence\/apt-high-quay-/);
+  assert.ok(home.startsWith('residence/'+building));
   await desk.getByText('Leave',{exact:true}).click();
-  await page.reload();
-  await page.waitForFunction(uid=>window.VoidAccount?.user?.uid===uid&&VoidAccount.profileReady&&window.VoidStartup?.started,uid);
-  await page.click('[data-action=menu-continue]');
+  async function resume(){
+    await page.reload();
+    await page.waitForFunction(uid=>window.VoidAccount?.user?.uid===uid&&VoidAccount.profileReady&&window.VoidStartup?.started,uid);
+    await page.click('[data-action=menu-continue]');
+  }
+  await resume();
+  if(city==='neo'){
+    // The prepared visit still has the starter mission. Keep that player
+    // at the current dock. Only a later idle login can move the ship.
+    await page.waitForFunction(()=>mode==='walking'&&walkingLocation?.id==='planet-low-quay',null,{timeout:90000});
+    const protectedState=await page.evaluate(()=>[state.location,state.universe.currentSystem,
+      Object.values(state.universe.missions).some(m=>m.acquired&&!m.completed)]);
+    assert.deepEqual(protectedState,['low-quay','stale',true]);
+    console.log('RESIDENCY_ACTIVE_JOB_PROTECTED');
+    // Prepare a separate free-travel checkpoint in this disposable local save.
+    await page.evaluate(()=>{
+      for(const m of Object.values(state.universe.missions))if(m.acquired)m.completed=true;
+      state.universe.autoTrack=false;
+      state.universe.trackedMission=null;
+      save();
+    });
+    await page.waitForTimeout(1200);
+    await resume();
+  }
   await page.waitForFunction(key=>mode==='walking'&&walkingLocation?.inst===key,home,{timeout:90000});
+  assert.equal(await page.evaluate(()=>state.universe.station?.location),planet);
   await page.evaluate(()=>VoidApartments.backToHall());
   await page.evaluate(()=>VoidApartments.backToStreet());
-  await page.waitForFunction(()=>mode==='walking'&&walkingLocation?.id==='high-quay-city');
-  assert.deepEqual(await page.evaluate(()=>[state.location,state.universe.currentSystem]),['low-quay','stale']);
-  console.log('RESIDENCY_RELOAD_OK');
+  await page.waitForFunction(id=>mode==='walking'&&walkingLocation?.id===id,street,{timeout:90000});
+  assert.deepEqual(await page.evaluate(()=>[state.location,state.universe.currentSystem]),[planet,chart]);
+  console.log('RESIDENCY_RELOAD_OK',label);
 }
 
 async function main(){
