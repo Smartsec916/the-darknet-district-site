@@ -464,15 +464,17 @@
  // separate gain and pan taps for nearby copies, sharing one decoder.
  function screenField(s,me,yaw,blocked=false){
   const dx=s.x-me.x,dz=s.z-me.z,dist=Math.hypot(dx,dz);
-  const radius=VOICE_RANGE[s.kind],d=Math.hypot(dist,Math.max(0,(s.y||0)-2)*.48);
+  const radius=VOICE_RANGE[s.kind],d=Math.hypot(dist,Math.max(0,(s.y||0)-(s.ground||0)-2)*.48);
   const cosine=-(dx*s.nx+dz*s.nz)/Math.max(.5,dist);
-  const front=.2+.8*clamp(.5+.5*cosine)**1.35;
-  const k=clamp(1-d/radius),falloff=k*k*(3-2*k)/(1+(d/(radius*.39))**2);
+  const front=.12+.88*clamp(.5+.5*cosine)**1.6;
+  // Keep the formal reach, but let intelligibility drop well before the next block.
+  const k=clamp(1-d/radius),falloff=k*k/(1+(d/(radius*.28))**2);
   const pan=clamp(.5+.5*(dx*Math.cos(yaw)-dz*Math.sin(yaw))/Math.max(1.5,dist))*2-1;
   return {dist,pan,level:front*falloff*(blocked?.16:1),blocked};
  }
  function speakerMix(spots,limit,loud){
-  const ranked=spots.filter(s=>s.level>.003).sort((a,b)=>b.level-a.level);
+  const strength=s=>s.level*clamp(s.feed.slide?.gain??1);
+  const ranked=spots.filter(s=>strength(s)>.006).sort((a,b)=>strength(b)-strength(a));
   const byFeed=new Map();
   for(const s of ranked){
    if(!byFeed.has(s.feed)){
@@ -480,7 +482,9 @@
     byFeed.set(s.feed,[]);
    }
    const taps=byFeed.get(s.feed);
-   if(taps.length<2)taps.push({s,weight:s.level*clamp(s.feed.slide?.gain??1)*(taps.length ? .55 : 1)});
+   // Relative masking lets the closest ad stand out without boosting quiet streets.
+   const relative=strength(s)/strength(ranked[0]);
+   if(taps.length<2)taps.push({s,weight:strength(s)*Math.sqrt(relative)*(taps.length ? .55 : 1)});
   }
   let total=0;
   for(const taps of byFeed.values())for(const t of taps)total+=t.weight;
@@ -499,10 +503,17 @@
   return {gain,taps,level:0,panTo:0,x:0,z:0,feed:null};
  }
  function focus(v,points,now){
+  // A silent decoder may stop advancing AudioParam.value. Retire its tap by
+  // audio clock time so a late buffer cannot replay at the last audible gain.
+  if(points)v.fadeEnd=null;
+  else if(v.fadeEnd!=null)return;
+  else v.fadeEnd=now+.55;
   v.level=0;
   v.taps.forEach(({volume,filter,pan},i)=>{
    const p=points?.[i];
+   volume.gain.cancelScheduledValues(now);
    volume.gain.setTargetAtTime(p?.gain||0,now,.095);
+   if(!points)volume.gain.setValueAtTime(0,v.fadeEnd);
    if(!p)return;
    const {s}=p;
    filter.frequency.setTargetAtTime(s.blocked?1100:Math.max(4200,17000-s.dist*285),now,.18);
@@ -615,7 +626,7 @@
    const f=feedFor(zone);
    for(const [name,size,off,s] of housing(kind,w,h)){const m=env.box('adscreen-'+name,size,place(p,ry,off),surface(s,zone));m.rotation.y=ry;}
    const pic=B.MeshBuilder.CreatePlane('adscreen',{width:w,height:h,sideOrientation:B.Mesh.FRONTSIDE},scene);env.add(pic,f.material,p,true);pic.rotation.y=ry;
-   const {bk}=axes(ry),spot={feed:f,kind,zone,x:p[0],y:p[1],z:p[2],nx:-bk[0],nz:-bk[1],w,h,ry};f.spots.push(spot);spots.push(spot);return true;
+   const {bk}=axes(ry),spot={feed:f,kind,zone,ground:quarter==='lowquay'?root.VoidLowQuay?.groundHeight?.(p[2],p[0])||0:0,x:p[0],y:p[1],z:p[2],nx:-bk[0],nz:-bk[1],w,h,ry};f.spots.push(spot);spots.push(spot);return true;
   }
   const wall=(w,p,ry)=>make('wall',w,w*1.5,p,ry),kiosk=(p,ry)=>make('kiosk',1.6,2.4,p,ry),mount=(p,ry)=>make('mount',D.MOUNT.w,D.MOUNT.h,p,ry);
   // the hand-placed screens of this quarter (ad-screens-data.js PLACES)
@@ -658,7 +669,7 @@
       if(taps){focus(v,taps,au.ctx.currentTime);continue;}
       if(v.feed){
        focus(v,null,au.ctx.currentTime);
-       if(v.taps.some(t=>t.volume.gain.value>.004))continue;
+       if(au.ctx.currentTime<v.fadeEnd)continue;
        stopClip(v.feed);
       }
       spare.push(v);

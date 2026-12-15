@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Void Runner · Ad speaker atlas</title>
+<style>
+*{box-sizing:border-box}body{background:#080e14;color:#e8f0f4;font:15px/1.45 system-ui;margin:0;padding:24px 3vw}main{max-width:1480px;margin:auto}
+header,.row,nav,.tools,.key{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header{border-bottom:1px solid #253543;padding-bottom:16px}.logo,small,.tag,.meter,button,output{font:12px/1.45 Consolas,monospace;letter-spacing:.045em}
+.logo{color:#66e6d6;letter-spacing:.2em;font-weight:bold}h1{font-size:clamp(24px,2.6vw,41px);line-height:1.15;letter-spacing:-.035em;margin:6px 0}h2{margin:0;font-size:19px;letter-spacing:-.025em}small,p{color:#a5b7c4}p{font-size:13px;margin:7px 0 13px}button,select{color:#c4d0d9;background:#131e29;border:1px solid #293d4c;border-radius:5px;cursor:pointer;padding:8px 12px}button:hover,button:focus-visible,select:focus{border-color:#54e4ce}button[aria-pressed=true]{color:#061b20;background:#63dfc9;border-color:#63dfc9;font-weight:bold}nav{justify-content:flex-start;padding:15px 0;gap:6px}nav button{font-size:13px}.tools{gap:5px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 345px;gap:14px}.box,aside{border:1px solid #2a3948;border-radius:10px;background:#0f1821;overflow:hidden}.box .row{padding:13px 17px}aside{padding:18px}canvas{display:block;width:100%}#plot{height:clamp(440px,62vh,785px);cursor:crosshair;touch-action:none;background:#09131d;outline-offset:-2px}.key{padding:11px 16px;justify-content:flex-start;gap:14px;font-size:12px;color:#b7c3d0}.grad{background:linear-gradient(to right,#0b1420,#125564,#1bbcaf,#ffbc62);width:103px;height:9px;border-radius:5px}.tag,output{color:#75e6d8}.gold{color:#ffc37a}#list{margin:10px 0 12px}.meter{display:grid;grid-template-columns:30px 1fr 64px 53px;gap:5px;padding:6px 0;color:#a5b7c4;align-items:center;width:100%;border:0;background:none;text-align:right}.meter b{color:#f7f9fa;text-align:left}.meter:hover{background:#203345}.track{height:6px;background:#243544;border-radius:6px;overflow:hidden}.track i{display:block;height:100%;background:#54dbc7}.meter:first-child .track i{background:#ffbc62}select{width:100%;margin:9px 0 5px}hr{border:0;border-top:1px solid #283949;margin:16px 0}.big{font-size:28px;font-weight:650;letter-spacing:-.04em}#curve{height:114px}.note{font-size:12px;color:#91aaba;margin-top:13px}.note b{color:#c7dbe4}label{cursor:pointer}input{accent-color:#59ddc8;vertical-align:middle}.key small{font-size:11px}.live{color:#fc9d86}@media(max-width:940px){.grid{grid-template-columns:1fr}body{padding:14px}.box .row{padding:10px}.key{gap:9px}#plot{height:530px}}
+</style>
+<main>
+<header><div><div class="logo">VOID RUNNER &nbsp; / &nbsp; AUDIO LAB</div><h1>Ad speaker atlas</h1><small id="summary"></small></div>
+<div class="tools"><button id="tone" aria-pressed="false">Test tones</button><button id="new" aria-pressed="true">Revised fade</button><button id="old" aria-pressed="false">Alpha 1.726</button></div></header>
+<nav id="tabs"></nav>
+<div class="grid">
+<section class="box"><div class="row"><h2 id="region"></h2><div class="tools"><label><input type="checkbox" id="reach"> Range rings</label><button id="reset">Reset listener</button></div></div>
+<canvas id="plot" tabindex="0" aria-label="Relative gain estimate. Click or drag to move, or use arrow keys."></canvas>
+<div class="key"><span class="grad"></span> Quiet to loud <span class="gold">▲ Screen facing</span><span>⊕ Listener</span><small id="coords"></small></div></section>
+<aside><div class="row"><span class="tag">LISTENER MIX</span><output id="count"></output></div><div id="list"></div>
+<p>Click or drag on the map to move. Arrow keys step one metre. Select a speaker to see how its level would change.</p>
+<label for="solo" class="tag">SOURCE</label><select id="solo"></select><div id="source"></div><hr>
+<div class="row"><h2>Walk away</h2><button id="walk">▶ Trace 65 m</button></div>
+<canvas id="curve" aria-label="Selected speaker alone, along its forward axis, from zero to 65 metres"></canvas>
+<div class="row"><small class="tag">Revised</small><small class="live">Alpha 1.726</small><small>On axis · solo</small></div><p id="why"></p></aside>
+</div>
+<div class="note"><b>How to read this map</b> · Relative voice gain in dB, with 0 dB equal to unity. Test tones use a different pitch for each board with the listener facing +Z. They are synthetic cues, separate from the game recordings. This models the screen mix using in-game coordinates and facing. It assumes every feed has a recorded ad at full volume. The game rotates content, ducks dialogue and limits simultaneous feeds. The Alpha view models walking between boards, with up to two voices and the original minimum gain. The revised view uses the Medium mix with up to three feeds. Gray shapes show approximate collision footprints for orientation. Club boundaries and checkpoint lanes affect the revised estimate. The map does not model general wall reflections, music, radio or actual headphone loudness. The highway and Solar retreat have no commercial audio.</div>
+</main>
+<script id="survey" type="application/json">/*SURVEY*/</script>
+<script>
+/*GAME_RULES*/
+const $=id=>document.getElementById(id),rooms=JSON.parse($('survey').textContent),names={lowquay:'Low Quay',highquay:'High Quay',oldtown:'Old Town',avenue:'The Avenue',port:'Port','far-south':'Far South',outskirts:'Outskirts'};
+const plot=$('plot'),ctx=plot.getContext('2d'),plate=document.createElement('canvas'),line=$('curve');
+let q,data,spots,wx,wz,scale,W,H,me,solo=-1,live=false,selected=0,route=0;
+const num=i=>String(i+1).padStart(2,'0'),db=g=>g>0?Math.round(20*Math.log10(g))+' dB':'Silent';
+const room=(x,z)=>data.venues.findIndex(v=>x>=v.x0&&x<=v.x1&&z>=v.z0&&z<=v.z1);
+const gated=(x,z)=>data.gates.some(([a,b,c,d])=>x>=a&&x<=b&&z>=c&&z<=d);
+function mix(p,old=live,one=solo){
+ if(gated(p.x,p.z))return [];
+ const area=room(p.x,p.z),active=one===-1?spots:[spots[one]];
+ if(old){
+  const used=new Set(),out=[];
+  const ranked=active.map(s=>{
+   const dx=p.x-s.x,dz=p.z-s.z,d=Math.hypot(dx,dz),front=(dx*s.nx+dz*s.nz>-.5)?1:.45;
+   return {s,gain:Math.min(1,1.5*front*Math.max(.06,clamp(1-d/VOICE_RANGE[s.kind])**2)),dist:d}
+  }).sort((a,b)=>b.gain-a.gain||a.dist-b.dist);
+  for(const r of ranked)if(!used.has(r.s.feed)){out.push(r);used.add(r.s.feed);if(out.length===2||r.dist<6)break}
+  return out;
+ }
+ const f=active.map(s=>Object.assign({},s,screenField(s,p,0,s.room!==area)));
+ return [...speakerMix(f,3,1).values()].flat().sort((a,b)=>b.gain-a.gain);
+}
+const px=x=>W/2+(x-wx)*scale,py=z=>H/2-(z-wz)*scale;
+function raster(){
+ const xs=spots.map(s=>s.x),zs=spots.map(s=>s.z);
+ if(!xs.length){xs.push(35,90);zs.push(-250,-225)}
+ if(solo>=0){const s=spots[solo];xs.push(s.x+s.nx*65);zs.push(s.z+s.nz*65)}
+ const max=Math.max,min=Math.min;
+ wx=(min(...xs)+max(...xs))/2;wz=(min(...zs)+max(...zs))/2;
+ W=plot.width=plot.clientWidth;H=plot.height=plot.clientHeight;
+ scale=min(W/(max(...xs)-min(...xs)+85),H/(max(...zs)-min(...zs)+74));
+ plate.width=W;plate.height=H;
+ const g=plate.getContext('2d');g.fillStyle='#09131d';g.fillRect(0,0,W,H);
+ for(let i=0;i<W;i+=4)for(let j=0;j<H;j+=4){
+  const p={x:wx+(i-W/2)/scale,z:wz-(j-H/2)/scale};
+  const a=mix(p),v=Math.sqrt(a.reduce((v,r)=>v+r.gain*r.gain,0));
+  if(!v)continue;
+  const t=clamp((20*Math.log10(v)+49)/49),hot=clamp((t-.7)/.3),k=min(1,t/.7);
+  g.fillStyle='rgb('+[10+18*k+222*hot,19+137*k+32*hot,29+126*k-70*hot].map(Math.round).join(',')+')';
+  g.fillRect(i,j,4,4);
+ }
+ g.strokeStyle='#6bb2d11c';g.lineWidth=1;
+ for(let a=0;a<2;a++)for(let v=-800;v<=800;v+=20){g.beginPath();g.moveTo(a?0:px(v),a?py(v):0);g.lineTo(a?W:px(v),a?py(v):H);g.stroke()}
+ g.fillStyle='#96b5ca13';g.strokeStyle='#abc4d238';
+ for(const [x,z,w,d,r] of data.walls){if(w>120||d>120)continue;g.save();g.translate(px(x),py(z));g.rotate(r);g.fillRect(-w*scale/2,-d*scale/2,w*scale,d*scale);g.strokeRect(-w*scale/2,-d*scale/2,w*scale,d*scale);g.restore()}
+ g.font='bold 11px Consolas,monospace';g.textAlign='center';
+ for(const [x,z,label] of ({lowquay:[[-41,375,'HARDWIRED'],[27,375,'PLUG & PLAY'],[-7,456,'FOOD COURT'],[-7,318,'↓ STATION']],highquay:[[0,109,'EXCHANGE'],[0,-150,'↓ SOUTH']],outskirts:[[62,-238,'NO AD SPEAKERS']]}[q]||[])){
+  g.fillStyle='#c3dbe6';g.fillText(label,px(x),py(z));
+ }
+ const m=scale<3?50:20;
+ g.fillStyle='#cedfe8';g.fillRect(18,H-20,m*scale,2);g.fillText(m+' m',18+m*scale/2,H-28);g.fillText('↑ +Z',W-34,25);
+ render();
+}
+function render(){
+ const a=mix(me);listen(a);ctx.drawImage(plate,0,0);
+ $('coords').textContent='X '+me.x.toFixed(1)+'   Z '+me.z.toFixed(1);
+ $('count').textContent=a.length+' audible';
+ $('list').replaceChildren();
+ for(const {s,gain} of a){
+  const b=document.createElement('button');b.className='meter';b.title='Solo '+s.id;
+  b.innerHTML='<b>'+num(s.i)+'</b><span class="track"><i style="width:'+clamp((20*Math.log10(gain)+50)/50)*100+'%"></i></span><span>'+Math.hypot(s.x-me.x,s.z-me.z).toFixed(1)+' m</span><span>'+db(gain)+'</span>';
+  b.onclick=()=>choose(s.i);$('list').append(b)
+ }
+ if(!a.length)$('list').textContent='No commercial voices here';
+ const labels=[];
+ for(const s of spots){
+  const x=px(s.x),y=py(s.z),color=solo<0||solo===s.i?'#ffc37a':'#70909b';
+  if($('reach').checked&&(solo<0||solo===s.i)){ctx.beginPath();ctx.arc(x,y,scale*VOICE_RANGE[s.kind],0,7);ctx.strokeStyle='#ffe3ae60';ctx.setLineDash([3,5]);ctx.stroke();ctx.setLineDash([])}
+  if(a.some(t=>t.s.i===s.i)){
+   ctx.strokeStyle='#dbfffeaa';ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(px(me.x),py(me.z));ctx.stroke()
+  }
+  ctx.save();ctx.translate(x,y);ctx.rotate(Math.atan2(-s.nz,s.nx));ctx.beginPath();ctx.moveTo(9,0);ctx.lineTo(-4,-5);ctx.lineTo(-4,5);ctx.closePath();ctx.fillStyle=color;ctx.fill();ctx.strokeStyle='#090c12';ctx.stroke();ctx.restore();
+  let u=x-18*s.nx,v=y+15*s.nz;
+  while(labels.some(([a,b])=>Math.abs(a-u)<25&&Math.abs(b-v)<18))v+=19;
+  labels.push([u,v]);ctx.fillStyle='#09131e';ctx.fillRect(u-10,v-8,21,16);ctx.textAlign='center';ctx.fillStyle=color;ctx.font='bold 12px Consolas,monospace';ctx.fillText(num(s.i),u,v+4);
+ }
+ const x=px(me.x),y=py(me.z);
+ ctx.beginPath();ctx.arc(x,y,9,0,7);ctx.fillStyle='#071722';ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();
+ ctx.beginPath();ctx.arc(x,y,3,0,7);ctx.fillStyle='white';ctx.fill();
+ if(!route&&solo<0&&a.length)selected=a[0].s.i;
+ const s=spots[selected];
+ $('source').innerHTML=s?'<small>'+num(selected)+' &nbsp; '+s.id+' · '+s.kind+' · '+VOICE_RANGE[s.kind]+' m</small>':'<small>Quiet district</small>';
+ $('walk').disabled=!s;
+ $('why').textContent=!s?'Commercial screens are excluded in this quarter.':live?'The live mix always keeps a leading voice, even beyond its marked range.':'The revised mix lets the speaker fade to silence. Nearby signs can overlap.';
+ const c=line.getContext('2d'),w=line.width=line.clientWidth,h=line.height=114;
+ c.font='10px Consolas, monospace';
+ if(!s)return;
+ for(const d of [0,20,40]){c.fillStyle='#94a8b6';c.fillText((d?'-':'')+d+' dB',0,13+1.86*d);c.fillStyle='#273a49';c.fillRect(42,9+d*1.86,w-43,1)}
+ for(const m of [0,20,40,60]){c.fillStyle='#afc6cf';c.fillText(m+' m',40+m*(w-55)/65,111)}
+ for(const old of [true,false]){
+  c.beginPath();
+  for(let i=0;i<=130;i++){
+   const d=Math.max(.5,i*.5),p={x:s.x+d*s.nx,z:s.z+d*s.nz};
+   const v=old?Math.min(1,1.5*Math.max(.06,clamp(1-d/VOICE_RANGE[s.kind])**2)):speakerMix([{...s,...screenField(s,p,0)}],3,1).get(s.feed)?.[0].gain||0;
+   const x=42+d*(w-55)/65,y=9+Math.min(46,-20*Math.log10(v))*1.86;i?c.lineTo(x,y):c.moveTo(x,y);
+  }
+  c.strokeStyle=old?'#fc9d86':'#63dfc9';c.lineWidth=2;c.stroke()
+ }
+}
+function stop(){cancelAnimationFrame(route);route=0;$('walk').textContent='▶ Trace 65 m'}
+function choose(i){stop();solo=i;if(i>=0)selected=i;$('solo').value=i;raster()}
+function set(key){
+ q=key;data=rooms[q];const feeds=new Map();
+ spots=data.spots.map((s,i)=>{if(!feeds.has(s.feed))feeds.set(s.feed,{});return {...s,i,feed:feeds.get(s.feed),room:room(s.x,s.z)}});
+ selected=0;
+ const s=spots[0];me=q==='lowquay'?{x:-7,z:379}:s?{x:s.x+s.nx*9,z:s.z+s.nz*9}:{x:55,z:-245};
+ $('region').textContent=names[q]+'   /   '+spots.length+' screens';
+ for(const b of $('tabs').children)b.setAttribute('aria-pressed',b.value===key);
+ $('solo').replaceChildren(new Option('All speakers',-1),...spots.map(s=>new Option(num(s.i)+' · '+s.id,s.i)));choose(-1)
+}
+for(const k of Object.keys(rooms)){const b=document.createElement('button');b.value=k;b.textContent=names[k];b.onclick=()=>{location.hash=k;set(k)};$('tabs').append(b)}
+$('summary').textContent=Object.values(rooms).reduce((n,d)=>n+d.spots.length,0)+' physical screens · 7 areas · Medium preset';
+$('solo').onchange=()=>choose(+$('solo').value);$('reach').onchange=render;$('reset').onclick=()=>set(q);
+for(const key of ['new','old'])$(key).onclick=()=>{live=key==='old';$('old').setAttribute('aria-pressed',live);$('new').setAttribute('aria-pressed',!live);raster()};
+function move(e){stop();me={x:wx+(e.offsetX-W/2)/scale,z:wz-(e.offsetY-H/2)/scale};render()}
+plot.onpointerdown=e=>{plot.focus();plot.setPointerCapture(e.pointerId);move(e)};
+plot.onpointermove=e=>{if(e.buttons)move(e)};
+plot.onkeydown=e=>{const d={ArrowRight:[1,0],ArrowLeft:[-1,0],ArrowUp:[0,1],ArrowDown:[0,-1]}[e.key];if(d){stop();e.preventDefault();me.x+=d[0];me.z+=d[1];render()}};
+$('walk').onclick=()=>{
+ if(route){stop();return}
+ choose(selected);const s=spots[selected],t=performance.now();$('walk').textContent='Stop';
+ function tick(){const d=Math.min(65,(performance.now()-t)/150);me={x:s.x+s.nx*d,z:s.z+s.nz*d};if(px(me.x)<18||px(me.x)>W-18||py(me.z)<18||py(me.z)>H-18){me.x=wx+clamp(me.x-wx,-(W/2-18)/scale,(W/2-18)/scale);me.z=wz+clamp(me.z-wz,-(H/2-18)/scale,(H/2-18)/scale);stop();render();return}render();if(d<65)route=requestAnimationFrame(tick);else stop()}
+ route=requestAnimationFrame(tick)
+};
+let ac,master,tones=[];
+function listen(a){
+ if(!ac)return;
+ const t=ac.currentTime;
+ tones.forEach(({g,pan},i)=>{
+  const r=a.find(v=>v.s.i===i);
+  g.gain.setTargetAtTime(r?.gain||0,t,.095);
+  if(r)pan.pan.setTargetAtTime(clamp((r.s.x-me.x)/Math.max(1.5,Math.hypot(r.s.x-me.x,r.s.z-me.z)),-1,1),t,.11)
+ })
+}
+$('tone').onclick=async()=>{
+ if(!ac){
+  ac=new AudioContext();
+  master=ac.createGain();master.gain.value=0;master.connect(ac.destination);
+  for(const f of [220,329.63,277.18,440,370,246.94,493.88,554.37,311.13,415.3,293.66]){
+   const o=ac.createOscillator(),g=ac.createGain(),pan=ac.createStereoPanner(),shape=ac.createGain(),lfo=ac.createOscillator(),depth=ac.createGain();
+   o.frequency.value=f;g.gain.value=0;shape.gain.value=.65;
+   depth.gain.value=.33;lfo.frequency.value=f/330;lfo.connect(depth).connect(shape.gain);
+   o.connect(shape).connect(g).connect(pan).connect(master);
+   lfo.start();o.start();tones.push({g,pan});
+  }
+ }
+ await ac.resume();
+ const on=$('tone').getAttribute('aria-pressed')!=='true';
+ $('tone').setAttribute('aria-pressed',on);$('tone').textContent=on?'Mute tones':'Test tones';
+ master.gain.setTargetAtTime(on?.075:0,ac.currentTime,.04);
+ if(!on)setTimeout(()=>{if($('tone').getAttribute('aria-pressed')==='false')ac.suspend()},350);
+ render()
+};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&ac){master.gain.cancelScheduledValues(ac.currentTime);master.gain.value=0;ac.suspend();$('tone').setAttribute('aria-pressed',false);$('tone').textContent='Test tones'}});
+window.onresize=raster;set(Object.hasOwn(rooms,location.hash.slice(1))?location.hash.slice(1):'oldtown');
+</script></html>

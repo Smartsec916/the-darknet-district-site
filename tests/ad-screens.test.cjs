@@ -155,3 +155,25 @@ test('voices carry farther and a second board can join while walking past a boar
  for(const zone of ['highway','solar'])assert.equal(loudness({area:'neochinatown'},zone),0);
  assert.match(src,/if\(f\.allow&&!was\)wake\(f\)/,'a board that may now be heard speaks its line at once');
 });
+
+test('every screen type fades to zero, including distant single-feed streets',()=>{
+ require('../void-runner/ad-screens.js');
+ const {screenField,speakerMix,VOICE_RANGE}=global.VoidAdScreens;
+ for(const [kind,radius] of Object.entries(VOICE_RANGE)){
+  const s={x:0,z:0,nx:1,nz:0,y:2,kind,feed:{}};
+  let prev=Infinity;
+  for(let x=1;x<=radius+3;x++){
+   const sample={...s,...screenField(s,{x,z:0},0)};
+   const level=speakerMix([sample],3,1).get(s.feed)?.[0].gain||0;
+   assert.ok(level<=prev);prev=level;
+   if(x===1)assert.ok(level>.6);
+   if(x>=radius*.6)assert.ok(level<.035);
+   if(x>=radius)assert.equal(level,0);
+  }
+ }
+ const tall={kind:'wall',nx:1,nz:0,y:12,x:0,z:0};
+ const at=s=>screenField(s,{x:4,z:0},0).level;
+ assert.equal(at(tall),at({...tall,y:20.6,ground:8.6}));
+ const off={level:1,feed:{slide:{gain:0}}},on={level:.18,feed:{}};
+ assert.ok(speakerMix([off,on],1,1).has(on.feed));
+});
