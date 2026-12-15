@@ -96,6 +96,8 @@ For every destination, inventory the approach, exits, quest branches, side missi
 
 ## 10 · Factions and media
 
+- [x] Local first pass in 0e924254e. See [integration evidence](WORLD_INTEGRATION_QA.md) for one forced, recorded Relay story with two replies and four separate editorial drafts. Private material is excluded from this repository.
+
 - [ ] Natural Order believers, moderates, tired workers, young skeptics, peace advocates and practical technologists. Show labor and farming shortages, long shifts, human expertise, manual skill, community resilience, nature and disagreement over automation.
 - [ ] Communion faith, enthusiasts, commercial skeptics, moderates, investigators, peace advocates and dependence. Contrast uneven credits, interrupted education, navigation, decisions, maintenance and lost skills with medicine, cybernetics, science and productivity. Neutral Stale friendships, respectful cross-faction disagreement, hostility, war costs, leadership criticism and ordinary life.
 - [ ] Introduce Dr. Cael Veyran publicly only as an independent survey scientist known to both sides. Review identity, appearance, recurring interactions, voice, lip sync and cooldowns. No premature revelation.
