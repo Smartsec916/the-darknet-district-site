@@ -20,3 +20,9 @@ Local evidence in work/first includes billboard-base.json, billboard-final.json,
 ## Kitchen previews
 
 The nine-day print cycle changes one preview and its associated slogan per kitchen on the existing texture. The clock and player inventory are unaffected. Both combo boards remain in place. Preview prices are decorative. The only order buttons are the 12-credit Grilled Footlong and Fully Loaded Taco. In a temporary Chrome profile both panels changed between day 2 and day 3. The prior build kept the same print. Review work/first/print-before-next.png, menu-publish-next.png and menu-publish-taco-next.png. All 70 Low Quay and rotation tests passed. Verify the production edition separately before release.
+
+## Counter geometry, 14 December
+
+Blender 5.3.1 and meshopt round trip. Between the Buns has 8,936 triangles at 435,108 bytes. Taco Socket has 10,272 at 485,612 bytes. One vertex-coloured primitive per stand. Removing bevels under carton sleeves leaves the four-model total at 1,107,216 bytes versus 1,118,512 previously. Four market and print tests passed. Retain the 11,000 triangle and 1,150,000 byte limits.
+
+Chrome with a prepared local Quays visit and local asset interception. Compare work/first/meal-comparison.png at x 14.35 and −28.35, z 440.57 and 440.68, pitch .39. A direct jump from the pad to the counter exposed the service shell before the model requests ran. The repeat with actual mesh readiness took another 39,851 ms after approach (meal-ready.log). This is a congested cold streaming case, not a normal walk or a measured download time. Retest queue contention and failed requests before release.

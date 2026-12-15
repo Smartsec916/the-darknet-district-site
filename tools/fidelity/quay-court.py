@@ -19,6 +19,9 @@ pigment('oxide',(90,130,150) if west else (207,114,111))
 pigment('moss',(115,168,62))
 pigment('poly',(234,215,180))
 pigment('vermilion',(198,54,32))
+# Reuse two otherwise idle swatches for seared edges and softer centres.
+pigment('cement',(113,56,32))
+pigment('ice',(161,87,49))
 
 def turned(x,y,z,profile,m,n=12):
     v=[(r*cos(k*2*pi/n),r*sin(k*2*pi/n),h) for h,r in profile for k in range(n)]
@@ -30,6 +33,70 @@ def turned(x,y,z,profile,m,n=12):
             f.append((a,b,b+n,a+n))
     f.extend([list(reversed(range(n))),list(range(len(v)-n,len(v)))])
     section((x,y,z),v,f,m)
+
+def loaf(x,z,r,w,half,paint,seed,n=8):
+    # Plump centre, drawn-in shoulders, small closures. Crust has less spring
+    # on the bottom where it rests on the grill.
+    rings=[(-1,.14),(-.93,.68),(-.75,.95),(-.28,1),(.37,1),(.77,.96),(.95,.61),(1,.11)]
+    vertices=[]
+    for j,(v,k) in enumerate(rings):
+        for i in range(n):
+            angle=i*2*pi/n
+            t=k*(1+.035*sin(i*4+j*7+seed))
+            vertices.append((r*t*cos(angle)+.003*sin(seed+j),v*half,max(-.89,-t*sin(angle))*w+.004*(1-v*v)))
+    quads=[(j*n+i,j*n+(i+1)%n,(j+1)*n+(i+1)%n,(j+1)*n+i)
+           for j in range(len(rings)-1) for i in range(n)]
+    quads.extend([list(reversed(range(n))),list(range(len(vertices)-n,len(vertices)))])
+    section((x,.29,z),vertices,quads,paint)
+
+
+def lunch(a,seed):
+    if west:
+        for side in (-1,1):
+            loaf(a+side*.055,1.187,.055,.063,.202,'hazard',seed+side)
+        loaf(a,1.23,.043,.044,.228,'vermilion',seed)
+        # A squeezed mustard ribbon follows the top of the link.
+        cable([(a+.018*cos(j*pi)+.004*sin(j+seed),.117+j*.035,1.273-.009*abs(j/5-1)**4) for j in range(11)],.007,'amber')
+        return
+    # Fold a thin continuous shell around the filling. A rolled, irregular lip
+    # catches the stall light. Both sides have real faces, no coincident sheets.
+    vertices=[]
+    for j in range(12):
+        t=(j+.14)*pi/11.28
+        h=.151*sin(t)**.75
+        spread=.047+.031*sin(t)
+        for side,r,lift in [(-1,1,1),(-1,.9,.99),(-1,.36,.08),(0,0,0),
+                            (1,.36,.08),(1,.9,.99),(1,1,1),(1,.44,.03),(0,0,-.05),(-1,.44,.03)]:
+            ripple=.006*sin(j*2.5+side+seed)
+            vertices.append((side*r*(spread+ripple),.161*cos(t),lift*(h+ripple)))
+    shell=[(10*j+i,10*j+(i+1)%10,10*j+10+(i+1)%10,10*j+10+i)
+           for j in range(11) for i in range(10)]
+    shell.extend([list(reversed(range(10))),list(range(110,120))])
+    section((a,.29,1.138),vertices,[q[::-1] for q in shell],'hazard')
+    # Build up two uneven rows of browned pieces inside the fold. Lower
+    # the end pieces where the lip drops towards the griddle.
+    for side in (-1,1):
+        for j in range(8):
+            t=sin((j+.5)*pi/8)
+            twist=sin(5*j+seed*7+side*11)
+            box(a+side*(.015+.005*t)+.004*twist,.169+j*.035+side*.004,
+                1.165+.053*t+.006*twist,.041,.043,.041+.052*t,
+                'cement' if twist<0 else 'ice',tilt=twist*.32,roll=twist*.46)
+    # Uneven frilled leaf edges and diced garnish instead of a block stack.
+    for side in [-1,1]:
+        leaf=[]
+        for j in range(11):
+            t=j*pi/10
+            height=1.205+.118*sin(t)+.014*sin(seed+side+j*4)
+            y=.158+j*.026
+            leaf.extend([(.009*side,y,height-.042),(.046*side,y,height),
+                         ((.063+.009*sin(4*j))*side,y,height-.014)])
+        strips=[(j*3+k,j*3+k+1,j*3+k+4,j*3+k+3) for j in range(10) for k in range(2)]
+        section((a,0,0),leaf,strips+[q[::-1] for q in strips],'moss')
+    for j in range(6):
+        box(a+.019*sin(j*4+seed),.176+j*.046,1.21+.086*sin(pi*j/5),
+            .035,.043,.032,'vermilion' if j%3 else 'poly',roll=j*.8)
+
 
 def booth():
     # Segmented butcher block and stainless cap, recessed apron, recessed toe space.
@@ -72,7 +139,7 @@ def booth():
             box(a,.166,1.228,.34,.05,.023,'poly')
             for k in (-1,0,1):
                 b=a+k*.224
-                box(b,.466,1.079,.20,.24,.113,'poly',.019)
+                box(b,.466,1.079,.20,.24,.113,'poly')
                 box(b,.466,1.139,.216,.25,.022,'poly')
                 box(b,.466,1.109,.077,.255,.086,'petrol')
                 box(b,.466,1.158,.077,.255,.017,'oxide')
@@ -92,24 +159,7 @@ def booth():
         tube(x-.641+i*.099,.297,1.119,.012,.482,'steel','y',6)
     # Rolled bread, filling, relish or folded tortilla shells.
     for i in (-1,0,1):
-        a=x+i*.397
-        if west:
-            for side in (-1,1):
-                tube(a+side*.059,.29,1.183,.057,.39,'hazard','y')
-            tube(a,.29,1.222,.046,.455,'vermilion','y')
-            cable([(a+.024*cos(j*pi),.112+j*.045,1.27) for j in range(9)],.009,'amber')
-        else:
-            v=[]
-            for j in range(13):
-                t=pi*j/12
-                for u,h in ((-.077,1),(-.065,.94),(-.02,0),(.02,0),(.065,.94),(.077,1)):
-                    v.append((u,.158*cos(t),h*.156*sin(t)))
-            # Both sides of thin folded pastry.
-            faces=[(j*6+k,j*6+k+1,j*6+k+7,j*6+k+6) for j in range(12) for k in range(5)]
-            section((a,.29,1.144),v,faces+[f[::-1] for f in faces],'hazard')
-            tube(a,.29,1.222,.046,.24,'oxide','y',8)
-            for j in range(7):
-                box(a+.019*cos(j*3),.184+j*.035,1.272+.012*sin(j),.058,.04,.049,'moss' if j%3 else 'vermilion',roll=j)
+        lunch(x+i*.397,i)
     # Condiments, ingredient wells, squeeze tips and a nested stack of cups.
     sx=-1 if west else 1
     for k,m in enumerate(('moss','vermilion','ochre')):
@@ -117,11 +167,13 @@ def booth():
         box(a,.182,1.079,.33,.38,.11,'steel',.02)
         box(a,.182,1.136,.285,.325,.04,m,.015)
         bx=a-.06*sx
-        turned(bx,.552,1.027,[(0,.055),(.208,.055),(.24,.037),(.263,.034),(.269,.011),(.324,.005)],m)
-        tube(bx,.552,1.135,.056,.075,'poly')
-        tube(bx,.552,1.29,.037,.027,'rubber')
-    for i in range(6):
-        turned(-sx*1.37,.53,1.025+i*.024,[(0,.052),(.14,.076),(.154,.08)],'poly' if i%2 else 'petrol')
+        turned(bx,.552,1.027,[(0,.055),(.208,.055),(.24,.037),(.263,.034),(.269,.011),(.324,.005)],m,9)
+        tube(bx,.552,1.135,.056,.075,'poly',n=9)
+        tube(bx,.552,1.29,.037,.027,'rubber',n=8)
+    # Keep only the exposed taper and the nested rims.
+    turned(-sx*1.37,.53,1.025,[(0,.052),(.14,.076),(.274,.076)],'petrol',10)
+    for i in range(3):
+        tube(-sx*1.37,.53,1.198+i*.048,.08,.014,'poly',n=10)
     # Stainless extractor throat, baffles, duct and recirculation collars.
     box(0,-.07,2.51,3.19,1.44,.14,'steel',.022)
     box(0,.01,2.432,2.87,1.06,.04,'rubber')
