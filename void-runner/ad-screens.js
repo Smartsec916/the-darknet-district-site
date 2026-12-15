@@ -709,8 +709,22 @@
   const h=street({B,scene,quality,quarter,box,add,dropped:()=>false,mat,glowMat,textures,owned});
   h.extras(places);
   // the quays' streets are darker than NeoChinatown's: their posters are lit a little brighter so they still read from across the walk
-  for(const f of h.feeds)if(f.texture)f.texture.level=1.25;
-  const merged=[];for(const [m,list] of parts){if(list.length<2){merged.push(...list);continue;}const one=B.Mesh.MergeMeshes(list,true,true);if(one){one.name='adscreen-'+m.name;one.isPickable=false;one.parent=parent;one.freezeWorldMatrix();merged.push(one);}}
+  for(const f of h.feeds)if(f.texture)f.texture.level=quarter==='lowquay'?1.85:1.25;
+  // Low Quay lowers the entire scene when the player climbs the station steps.
+  // Bake local coordinates only. The grouped housing and every single picture
+  // must both inherit the moving parent, including on the way back to the train.
+  const merged=[];
+  for(const [m,list] of parts){
+   if(list.length<2){merged.push(...list);continue;}
+   for(const part of list)part.parent=null;
+   const one=B.Mesh.MergeMeshes(list,true,true);
+   if(!one){
+    for(const part of list)part.parent=parent;
+    merged.push(...list);continue;
+   }
+   one.name='adscreen-'+m.name;one.isPickable=false;one.parent=parent;
+   merged.push(one);
+  }
   const dispose=h.dispose;
   return Object.assign(h,{meshes:merged,dispose(){dispose.call(h);for(const m of merged)m.dispose();for(const t of textures)t.dispose();for(const m of owned)m.dispose();}});
  }

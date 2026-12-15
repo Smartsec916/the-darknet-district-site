@@ -4,7 +4,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
  try{
   const page=await browser.newPage({viewport:{width:1200,height:850}});
   await page.setContent('<style>body{margin:0;background:#0a0c12;display:grid;grid-template-columns:repeat(3,400px)}canvas{display:block}</style>');
-  for(const script of ['ad-screens-data','ad-screens'])await page.addScriptTag({path:'void-runner/'+script+'.js'});
+  for(const script of ['warflying-board','ad-screens-data','ad-screens'])await page.addScriptTag({path:'void-runner/'+script+'.js'});
   const result=await page.evaluate(()=>{
    const ids=['food-null-energy','cyber-cybereyes-4k','corporate-freedom-plus','food-corporate-cola','tech-privacy-pro','corporate-trustcorp'];
    const D=VoidAdData,S=VoidAdScreens,frames=[];
@@ -28,5 +28,30 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
   });
   assert.equal(result.count,12);console.log(result);
   if(process.env.OUT)await page.screenshot({path:process.env.OUT+'/product-screens.png'});
+  await page.addScriptTag({path:'void-runner/vendor/babylon-8.26.0.js'});
+  const travel=await page.evaluate(()=>{
+   const B=BABYLON,engine=new B.NullEngine(),samples=[];
+   for(const quality of ['low','medium','high']){
+    const scene=new B.Scene(engine),parent=new B.TransformNode('stairs',scene);
+    parent.position.y=-4.3;parent.computeWorldMatrix(true);
+    const ads=VoidAdScreens.quay({B,scene,parent,quality,quarter:'lowquay'});
+    const faces=ads.meshes.filter(m=>m.material?.emissiveTexture);
+    const frame=ads.meshes.find(m=>m.material?.name==='adq-adscreen-case');
+    const bottom=m=>m.getBoundingInfo().boundingBox.minimumWorld.y;
+    for(const y of [0,-4.3,-8.6,0]){
+     parent.position.y=y;parent.computeWorldMatrix(true);
+     for(const m of ads.meshes)m.computeWorldMatrix(true);
+     const front=Math.min(...faces.map(bottom));
+     samples.push([front-y,front-bottom(frame)]);
+    }
+    ads.dispose();scene.dispose();
+   }
+   engine.dispose();return samples;
+  });
+  for(const [height,lip] of travel){
+   assert.ok(Math.abs(height-15.85)<.01,'picture follows the street');
+   assert.ok(Math.abs(lip-.35)<.01,'frame stays aligned to the picture');
+  }
+  console.log('Aligned screen and casing',travel.length,'samples');
  }finally{await browser.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;});

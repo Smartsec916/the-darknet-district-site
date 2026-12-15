@@ -1,5 +1,7 @@
 # The Darknet District — current AI handoff
 
+**14 Dec / Street display candidate from Alpha 1.723.** Low Quay screen frames were frozen at station height while the city dropped 8.6 m on the upper walk. Casings now merge in local coordinates and follow the same parent as the image. Measured the same 0.35 m trim on two actual station and city round trips. Added product artwork to six existing ads, leaving owner text, speech, schedules and Studio edits intact. No new asset requests. Run node tests/product-screens-browser.cjs to check 12 layouts and 12 Babylon elevation samples. The earlier club release #862 passed deployment and live checks at Alpha 1.722 and both script hashes were confirmed again after the Iris update.
+
 **14 Dec / Protect cast apartments at first login.** Street Tacos, Street Meat and No Strings register their homes on first play. Residency now reserves the shipped visit locations even on an empty registry. A policy override in a new test attempts to list and claim those exact units. Six focused tests and all 12 local Auth and Firestore emulator tests passed. No public API change yet.
 
 **14 Dec / Kitchen rotation candidate.** [Quay QA](QUAY_DISPLAY_QA.md) records the placement correction, variable frame times and a nine-day rotation on the existing Taco Socket and Between the Buns preview boards. Orders and catalog prices are unchanged. Both panels refreshed on day 3 in the real scene. Local 70-test pass. Repeat after the screen release, check the cold kitchen stream and compare on low-powered hardware.
