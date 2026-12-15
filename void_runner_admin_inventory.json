@@ -79432,7 +79432,7 @@
       "spawn"
     ]
   },
-  "revision": "052596361d03785a",
+  "revision": "dc84092e62427131",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -93891,13 +93891,13 @@
     {
       "source": "void-runner/cinematic-editor.js",
       "line": 31,
-      "text": "function prop(obj,name,value){if(name==='src')delete obj.speech;const before=obj[name];obj[name]=value;const problem=C.validate(p);if(problem){obj[name]=before;throw Error(problem);}if(name==='start'||name==='duration')arrangeTimeline();}",
+      "text": "function prop(obj,name,value){if(name==='src')delete obj.speech;const before=obj[name];obj[name]=value;const problem=C.validate(p);if(problem){if(before===undefined)delete obj[name];else obj[name]=before;throw Error(problem);}if(name==='start'||name==='duration')arrangeTimeline();}",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/cinematic-editor.js",
       "line": 83,
-      "text": "const labels={start:'Start time',duration:'Duration',mode:'Camera mode',x:'Start X',y:'Start Y',z:'Start Z',toX:'End X',toY:'End Y',toZ:'End Z',targetX:'Look at X',targetY:'Look at Y',targetZ:'Look at Z',yaw:'Yaw (degrees)',pitch:'Tilt (degrees)',fov:'Field of view (degrees)',zoom:'Zoom',shake:'Camera shake',easing:'Movement easing',focus:'Focus distance (0 disables depth of field)',brightness:'Light intensity',fog:'Fog density',color:'Color',clip:'Animation clip',src:'Recording',text:'Overlay text',volume:'Volume',offset:'Recording trim start',kind:'Transition'};",
+      "text": "const labels={start:'Start time',duration:'Duration',mode:'Camera mode',x:'Start X',y:'Start Y',z:'Start Z',toX:'End X',toY:'End Y',toZ:'End Z',targetX:'Look at X',targetY:'Look at Y',targetZ:'Look at Z',yaw:'Yaw (degrees)',pitch:'Tilt (degrees)',fov:'Field of view (degrees)',zoom:'Zoom',endZoom:'End zoom (0 holds start)',endFocus:'End focus in metres (set start focus first, 0 holds start)',shake:'Camera shake',easing:'Movement easing',focus:'Focus distance (0 disables depth of field)',brightness:'Light intensity',fog:'Fog density',color:'Color',clip:'Animation clip',src:'Recording',text:'Overlay text',volume:'Volume',offset:'Recording trim start',kind:'Transition'};",
       "kind": "source-reference"
     },
     {
@@ -93909,7 +93909,7 @@
     {
       "source": "void-runner/cinematic-editor.js",
       "line": 90,
-      "text": "for(const [k,v] of Object.entries(c)){if(['id','track','speech'].includes(k))continue;",
+      "text": "for(const [k,v] of Object.entries(c.track==='Camera'?{...C.base.Camera,...c}:c)){if(['id','track','speech'].includes(k))continue;",
       "kind": "source-reference"
     },
     {
@@ -93944,13 +93944,13 @@
     },
     {
       "source": "void-runner/cinematic-project.js",
-      "line": 33,
+      "line": 43,
       "text": "if(c.track==='Dialogue'&&c.speech){allowed.add('speech');const f=c.speech;",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/cinematic-project.js",
-      "line": 34,
+      "line": 44,
       "text": "if(f.src!==c.src||typeof f.actor!=='string'||!/^([a-f0-9]{64})$/.test(f.hash)||f.version!=='rhubarb-phonetic-1'||typeof f.dub!=='boolean'||typeof f.sequence!=='string'||!(f.dub?f.sequence==='':/^[A-HX]{1,144000}$/.test(f.sequence)))return 'Invalid dialogue timing.';}",
       "kind": "source-reference"
     },
@@ -99327,7 +99327,7 @@
     {
       "source": "void-runner/music-director.js",
       "line": 103,
-      "text": "duck:c.place==='temple'&&(c.dialogue||c.conversation)?config.templeTalkDuck:c.dialogue||d.style==='low-quay-city'&&c.conversation?config.dialogueDuck:0,speaker:speaker(c)};",
+      "text": "duck:c.place==='temple'&&(c.dialogue||c.conversation)?config.templeTalkDuck:c.dialogue||c.conversation&&(c.voiceActive||d.style==='low-quay-city')?config.dialogueDuck:0,speaker:speaker(c)};",
       "kind": "source-reference"
     },
     {
@@ -99339,7 +99339,7 @@
     {
       "source": "void-runner/music-integration.js",
       "line": 33,
-      "text": "dialogue:mode==='dialogue'||globalThis.VoidRelayRadio?.speaking===true,conversation:onFoot&&!!globalThis.VoidConversationUI?.isOpen,",
+      "text": "voiceActive:!!globalThis.VoidAudio?.voiceStatus?.active,dialogue:mode==='dialogue'||globalThis.VoidRelayRadio?.speaking===true,conversation:onFoot&&!!globalThis.VoidConversationUI?.isOpen,",
       "kind": "source-reference"
     },
     {
@@ -103534,7 +103534,7 @@
     "void-runner/apartment-editor.js": "f91fe6b31bf72056979202ed33f6e118cdff4d726e129c4cb11c97e01ac55bd2",
     "void-runner/apartment-integration.js": "cf0be2b1e2c13865c7aea0eed6b5e23d2cb48e21c88686ee7e19c499af110d94",
     "void-runner/apartments.js": "ca6e8c55b3430d209270d41929435893fa0508066eaa075162ce3b00ef8c2665",
-    "void-runner/area-ambience.js": "947985ffae6718c08764e224e0dbd0d50f18563bec9925587b271e96c7a9de66",
+    "void-runner/area-ambience.js": "dc8c6cd8e9fbcc04a43354862fdf08bf4d263948a25ce201f5fb051faa08298e",
     "void-runner/area-map.js": "f3f3872ab9d5fdbec33fbb2c84d673bfd14ff2f3af3f7c87a1452d230c0865ec",
     "void-runner/asset-endpoint.js": "08cc7eda8021d32c4e17b3c0d36f5ec29b2c09b4e7d3b3282ea1a5959c691581",
     "void-runner/asset-pipeline.js": "1e486e8b1777072678c7381f6e3ac29408ba539d442b01414b38c1722471330d",
@@ -103562,11 +103562,11 @@
     "void-runner/character-finish.js": "d4d8daa9647ab98f8b86de1e3ae504d1749e24ede3a5cc8906d34891cdc7a185",
     "void-runner/character-fit.js": "ee63772c43aa17513e8325b03ee8fee759e3fbf2407fa9adc3912921a6efcbc9",
     "void-runner/cherry-byte.js": "ecee6c1a3682b919db0123efd73126bd0885b4a7182e26a670c09cae1b8e36e3",
-    "void-runner/cinematic-editor.js": "8146a792526d5f8108dbdb4df496f8f35e9a1aaa9bbfea9ce885e524ee3d32bb",
+    "void-runner/cinematic-editor.js": "b7c871d3d1c247494937e20216de24fa060f89875fc56b7e23cbf1f4cba9e49e",
     "void-runner/cinematic-locations.js": "c6ddd2b2b9f3f68cba4ad3c9a1552090c2c247a83394dab9645302ef46896a47",
     "void-runner/cinematic-presentation.js": "2dbeba72a9edb91ec379f3e4d5dd8fba8d7cf0170e939d35345cfbed55a7a76d",
-    "void-runner/cinematic-project.js": "018a2eeff2ba4dc085207cd5bfd3d8866513ba1c75fd9125d2ae3dde0a7e299d",
-    "void-runner/cinematic-renderer.js": "502eb2c59cbefe055dc0fa9a4bdd393bd81f18d8e81f8f6c7229473043832b85",
+    "void-runner/cinematic-project.js": "792a92a1020c791782aef799b71a1fe9c417d3d0596b036263de6c4c9669b1d9",
+    "void-runner/cinematic-renderer.js": "0504ca6e1ccfbe9a4c4fe4ef8fd5467f07deee6e8f26596f372fd912b5028a22",
     "void-runner/cockpit-3d.js": "8c9051386e68dc866dd3e2f22bc1266611f41c00b311270a8e5e175001aad711",
     "void-runner/cockpit-math.js": "a63faf598eaf23722d22658ca22b5da5b16f0044437ac5277d34d42d1cbf0461",
     "void-runner/cockpit-overlay.js": "694bce4b45adb528d561cd0006cd9dc4d49e217a134f96bb1559bd56cc8e8bf9",
@@ -103718,9 +103718,9 @@
     "void-runner/monk-invitations.js": "f1e0716587ea3d39e32a81c78e9f97fb034178aef6b289373cedcffd0abbb44a",
     "void-runner/mouse-control.js": "71988e117a22a3a8583b705d936e6df6e64dfe20467d229b04ce94f9e512cc36",
     "void-runner/music-catalog.js": "c8ee04d4d73ab8239c72de6d0964ffe187d39094d1d37ffdb15c463306168bdb",
-    "void-runner/music-director.js": "0125be8840a83521ed7c6874735cea72c75d3672005aa8e8af201a1d0b3171be",
+    "void-runner/music-director.js": "d657ea9534bbfb450d91807fe26d078c6b8e30b1c45b904179a7b305cdd479bc",
     "void-runner/music-engine.js": "b7ecb294c502a95b97f727d07d2a8b010bab7e22450d9bd7dd0aa0eaa3448148",
-    "void-runner/music-integration.js": "c6d814fc65316354b0ddea29be9bc616bc24048e1972062791494a20ac0dea63",
+    "void-runner/music-integration.js": "fe7e6cf361f9f5cc43cd35862c88f25bbf6d4e6e4a5ab1aa022759d885f5aa01",
     "void-runner/music-score.js": "ce0e43cf92f85ab846da65f6b950d916b24c27fcea7cf1a462d669b075130402",
     "void-runner/nav-coords.js": "a75d8fbf69f1267505e95dee9799cbda108c62da349b6dc0f0a9600bc092185c",
     "void-runner/navigation-reveal.js": "187b35e52b7b2b9df53dbac8b5fd0145b97611e9052334ccb932176459636734",
@@ -103885,7 +103885,7 @@
     "void-runner/warflying-scanner.js": "7ea8c75e1fdda3b6109ead922fa8a9b4b5c6aa52a99a56e72c50bcb9492c5a57",
     "void-runner/warflying-sellers.js": "065b82bd70372d89d2d7f04e1568b7c3a9644d26f25531a72b996902cf04c9b1",
     "void-runner/warflying.js": "7add42c8589a85f55ed0e9437c3feab0b69c34be7a459da0414dc678e2e68b30",
-    "void-runner/warp-visuals.js": "00eb73f40f17f05eeec284474011465ef0f33ff95d3e82f79cdddb10ec07b7e2",
+    "void-runner/warp-visuals.js": "a80bdc348e1e9a331a01390cedb22b66ca2fb80329c61fc677a57e260a5f785f",
     "void-runner/warp.js": "126f7b6704b56d0fa405ae43f43898a49e1eacb38e55008f4a3cc2c382163726",
     "void-runner/world-integration.js": "1ac678c6ced11142e13e39acb20200f1171bd60be57a0074e26ee2851dafa2c9",
     "void-runner/world-map-editor.js": "b4d61870b545d0e6bb2f678142338e244a57a08539fb552943021c52e9f8e99f",

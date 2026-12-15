@@ -28,7 +28,7 @@
   function ensureEdit(){if(recording)throw Error('Stop the recording before editing.');}
   async function open(){ensureEdit();const problem=C.validate(p);if(problem)throw Error(problem);close();const version=loadId;note(p.place==='Gameplay tab'?'Choose the gameplay tab to record.':'Loading scene…');
    const v=await root.VoidCinemaRenderer.create(preview,p,note);if(!valid()||version!==loadId){v.dispose();return;}viewer=v;fields();note('Preview ready.');}
-  function prop(obj,name,value){if(name==='src')delete obj.speech;const before=obj[name];obj[name]=value;const problem=C.validate(p);if(problem){obj[name]=before;throw Error(problem);}if(name==='start'||name==='duration')arrangeTimeline();}
+  function prop(obj,name,value){if(name==='src')delete obj.speech;const before=obj[name];obj[name]=value;const problem=C.validate(p);if(problem){if(before===undefined)delete obj[name];else obj[name]=before;throw Error(problem);}if(name==='start'||name==='duration')arrangeTimeline();}
   function heading(){head.replaceChildren();
    const pick=box(head,'Saved project',key,Object.entries(projects).map(([value,proj])=>({value,name:proj.name})),value=>{close();key=value;p=structuredClone(projects[key]);selected=p.clips[0]?.id;render();});
    if(!projects[key])pick.append(new Option(p.name+' (unsaved)',key,true,true));
@@ -80,14 +80,14 @@
     button(row,'Add '+name.toLowerCase(),()=>{ensureEdit();const last=p.clips.filter(c=>c.track===name).reduce((n,c)=>Math.max(n,c.start+c.duration),0);const c=C.clip(name,last,3);if(last+c.duration>600)throw Error('Clip exceeds ten minutes.');p.clips.push(c);selected=c.id;fields();timeline();});tracks.append(row);}
    arrangeTimeline();
   }
-  const labels={start:'Start time',duration:'Duration',mode:'Camera mode',x:'Start X',y:'Start Y',z:'Start Z',toX:'End X',toY:'End Y',toZ:'End Z',targetX:'Look at X',targetY:'Look at Y',targetZ:'Look at Z',yaw:'Yaw (degrees)',pitch:'Tilt (degrees)',fov:'Field of view (degrees)',zoom:'Zoom',shake:'Camera shake',easing:'Movement easing',focus:'Focus distance (0 disables depth of field)',brightness:'Light intensity',fog:'Fog density',color:'Color',clip:'Animation clip',src:'Recording',text:'Overlay text',volume:'Volume',offset:'Recording trim start',kind:'Transition'};
+  const labels={start:'Start time',duration:'Duration',mode:'Camera mode',x:'Start X',y:'Start Y',z:'Start Z',toX:'End X',toY:'End Y',toZ:'End Z',targetX:'Look at X',targetY:'Look at Y',targetZ:'Look at Z',yaw:'Yaw (degrees)',pitch:'Tilt (degrees)',fov:'Field of view (degrees)',zoom:'Zoom',endZoom:'End zoom (0 holds start)',endFocus:'End focus in metres (set start focus first, 0 holds start)',shake:'Camera shake',easing:'Movement easing',focus:'Focus distance (0 disables depth of field)',brightness:'Light intensity',fog:'Fog density',color:'Color',clip:'Animation clip',src:'Recording',text:'Overlay text',volume:'Volume',offset:'Recording trim start',kind:'Transition'};
   async function prepareDialogue(){
    if(p.clips.some(c=>c.track==='Dialogue'&&c.src)&&p.actor!=='none'&&p.actor!=='saved-player')
     await root.VoidLipSync?.checkAssignments({encounters:[{cast:[{id:p.actor,model:p.actor}]}]});
    for(const c of p.clips)await root.VoidVoiceImports.cinemaSpeech(c,p.actor);
   }
   function fields(){edit.replaceChildren();const c=p.clips.find(c=>c.id===selected);if(!c)return;edit.append(node('legend',c.track+' clip'));
-   for(const [k,v] of Object.entries(c)){if(['id','track','speech'].includes(k))continue;
+   for(const [k,v] of Object.entries(c.track==='Camera'?{...C.base.Camera,...c}:c)){if(['id','track','speech'].includes(k))continue;
     const opts=k==='mode'?C.modes:k==='easing'?['Linear','Smooth']:k==='kind'?['Fade in','Fade out']:k==='clip'&&viewer?.animations.length?viewer.animations:k==='src'?['',...audioFiles,...(root.VoidSoundStudio?.project.assets||[]).map(a=>({name:a.name,value:a.src}))]:null;
     const input=box(edit,labels[k]||k,v,opts,n=>{prop(c,k,n);if(k==='src'&&c.track==='Dialogue')fields();});if(k==='color')input.type='color';}
    if(c.track==='Dialogue'&&c.src&&p.actor!=='none'){const badge=node('small','Generating Lip Sync');edit.append(badge);

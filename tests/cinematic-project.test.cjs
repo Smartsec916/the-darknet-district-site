@@ -16,3 +16,17 @@ test('private mission feeds and lighting survive round trips with legacy drafts'
  p.hour=23.7;assert.match(C.validate(p),/hour/);
  p.hour=23;p.place='Milked reception';assert.match(C.validate(p),/feed/);
 });
+
+test('studio lenses animate on a fixed mount while legacy shots keep constant optics',()=>{
+ const project=C.fresh(),c=project.clips[0];
+ delete c.endZoom;delete c.endFocus;
+ assert.equal(C.validate(project),'');
+ assert.deepEqual(C.lens(c,1),{zoom:1,focus:0});
+ Object.assign(c,{mode:'Fixed',endZoom:2,focus:3,endFocus:11});
+ assert.deepEqual(C.camera(c,0),C.camera(c,3));
+ assert.deepEqual(C.lens(c,1),{zoom:1.15625,focus:4.25});
+ assert.deepEqual(C.lens(c,99),{zoom:2,focus:11});
+ c.easing='Linear';assert.equal(C.lens(c,1).zoom,1.25);
+ c.endZoom=.01;assert.ok(C.validate(project));
+ c.endZoom=2;c.endFocus=301;assert.ok(C.validate(project));
+});

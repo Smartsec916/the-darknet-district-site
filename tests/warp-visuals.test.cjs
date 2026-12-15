@@ -24,3 +24,17 @@ test('the renderer builds the warp graphic and sends asteroids past close to the
  assert.ok(/offset=9\+\(i%7\)\*6/.test(r),'asteroids pass 9 to 45 m from the line of flight');
  for(const f of ['void-runner.html','static/void-runner.html'])assert.ok(fs.readFileSync(f,'utf8').includes('src="void-runner/warp-visuals.js"'),f);
 });
+
+test('the tunnel is dark at both cuts and seeks by distance on every preset',()=>{
+ for(const k of [W.strength(0,20),W.strength(1,20)]){
+  const {tube,halo,trail}=W.tunnelPose(750,k,false);
+  assert.deepEqual([tube,halo,trail],[0,0,0]);
+ }
+ const pose=W.tunnelPose(752,1,false);
+ assert.ok(pose.trail>0&&pose.tube>0&&pose.halo>0);
+ for(let i=0;i<60;i++)W.tunnelPose(i*752/60,1,false);
+ assert.deepEqual(W.tunnelPose(752,1,false),pose);
+ const still=W.tunnelPose(1,1,true);
+ assert.equal(still.trail,0);assert.ok(still.tube<pose.tube);
+ assert.deepEqual(still,W.tunnelPose(990,1,true));
+});

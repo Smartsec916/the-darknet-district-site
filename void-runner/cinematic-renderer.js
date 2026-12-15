@@ -95,7 +95,7 @@
     const next=groups.find(g=>g.name.toLowerCase()===anim?.clip.toLowerCase());if(currentGroup!==next){currentGroup?.stop();currentGroup=next;if(next){next.start(true);next.pause();}}
     if(next){const fps=next.targetedAnimations[0]?.animation.framePerSecond||30;next.goToFrame(next.from+(t-anim.start)*fps%Math.max(1,next.to-next.from));}}
    const shot=C.on(project,'Camera',t).at(-1)||project.clips.find(c=>c.track==='Camera');
-   if(shot){let [x,y,z]=C.camera(shot,t);let focus=new B.Vector3(shot.targetX,shot.targetY,shot.targetZ);
+   if(shot){const lens=C.lens(shot,t);let [x,y,z]=C.camera(shot,t);let focus=new B.Vector3(shot.targetX,shot.targetY,shot.targetZ);
     if(shot.mode==='Hacked camera'&&room){const it=root.VoidCultRoom.ROOM.camera;x=it.x;y=it.y;z=it.z;focus.set(it.lookX,it.lookY,it.lookZ);}
     if(shot.mode==='Orbit'){const angle=(t-shot.start)/shot.duration*2*Math.PI;x=focus.x+Math.cos(angle)*Math.max(1,Math.abs(x));z=focus.z+Math.sin(angle)*Math.max(1,Math.abs(z));}
     if(['Follow NPC','Follow player','First person','Third person'].includes(shot.mode)&&actor){focus=actor.position.clone();focus.y+=1.5;x+=focus.x;y+=focus.y;z+=focus.z;
@@ -103,10 +103,10 @@
      if(shot.mode==='Third person'){x=focus.x+1;y=focus.y+.7;z=focus.z-3;}}
     if(shot.mode==='Free'){free??=new B.Vector3(x,y,z);const speed=Math.max(.02,dt)*3,forward=(held.has('KeyW')?1:0)-(held.has('KeyS')?1:0),side=(held.has('KeyD')?1:0)-(held.has('KeyA')?1:0);
      free.x+=speed*(forward*Math.sin(yaw)+side*Math.cos(yaw));free.z+=speed*(forward*Math.cos(yaw)-side*Math.sin(yaw));({x,y,z}=free);focus.set(x+Math.sin(yaw),y+tilt,z+Math.cos(yaw));}else free=null;
-    cam.position.set(x+shot.shake*.035*Math.sin(29*t),y+shot.shake*.03*Math.sin(37*t),z);cam.setTarget(focus);cam.rotation.y+=shot.yaw*Math.PI/180;cam.rotation.x+=shot.pitch*Math.PI/180;cam.fov=Math.min(2.6,Math.max(.12,shot.fov*Math.PI/180/shot.zoom));
-    if(shot.focus&&!pipeline){pipeline=new B.DefaultRenderingPipeline('cinema-focus',false,scene,[cam]);pipeline.fxaaEnabled=false;}
-    if(pipeline){pipeline.depthOfFieldEnabled=shot.focus>0;if(shot.focus>0)pipeline.depthOfField.focusDistance=shot.focus*1000;}
-   }
+    cam.position.set(x+shot.shake*.035*Math.sin(29*t),y+shot.shake*.03*Math.sin(37*t),z);cam.setTarget(focus);cam.rotation.y+=shot.yaw*Math.PI/180;cam.rotation.x+=shot.pitch*Math.PI/180;cam.fov=Math.min(2.6,Math.max(.12,shot.fov*Math.PI/180/lens.zoom));
+    if(lens.focus&&!pipeline){pipeline=new B.DefaultRenderingPipeline('cinema-focus',false,scene,[cam]);pipeline.fxaaEnabled=false;}
+    if(pipeline){pipeline.depthOfFieldEnabled=lens.focus>0;if(lens.focus>0)pipeline.depthOfField.focusDistance=lens.focus*1000;}
+   }else if(pipeline)pipeline.depthOfFieldEnabled=false;
    const light=C.on(project,'Lighting',t).at(-1),env=C.on(project,'Environment',t).at(-1);
    const hour=project.hour??21,daylight=Math.max(0,Math.sin((hour-6)*Math.PI/12));
    lamp.intensity=light?.brightness??(1+daylight*.8);lamp.diffuse=B.Color3.FromHexString(light?.color||(daylight>.15?'#fff1d5':'#dbe8ff'));
