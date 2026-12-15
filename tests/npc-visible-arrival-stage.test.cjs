@@ -83,3 +83,13 @@ test('post-rebind scope loss retains a failed disposal obligation for later clea
  assert.equal(s.candidate.identity.isEnabled(),false);assert.equal(f.people.size,0);
  f.active(true);f.failDispose(false);assert.equal(f.discardVisibleArrivals(),1);assert.equal(f.row(),null);
 });
+
+test('renderer attestation cannot reenter adoption before the ownership transaction is locked',()=>{
+ const f=fixture();let s=null,attempts=0;
+ s=f.stageVisibleArrival(f.owner,()=>{
+  if(s&&attempts===0){attempts++;assert.equal(s.adopt(),null);}
+  return true;
+ });
+ assert.ok(s);assert.ok(s.adopt());assert.equal(attempts,1);assert.equal(f.adoptions(),1);
+ assert.equal(s.reboundCurrent(),true);assert.equal(f.people.size,0);
+});

@@ -787,10 +787,10 @@
     const reboundCurrent=()=>!!adopted&&stagedCurrent(adopted,null);
     function adopt(){
      if(adopting)return null;
-     if(adopted)return reboundCurrent()?adopted:null;
-     if(!stagedCurrent()||typeof destinationRegistry.adoptVisibleArrival!=='function')return null;
      adopting=true;
      try{
+      if(adopted)return reboundCurrent()?adopted:null;
+      if(!stagedCurrent()||typeof destinationRegistry.adoptVisibleArrival!=='function')return null;
       const next=destinationRegistry.adoptVisibleArrival(owner,candidate,()=>stagedCurrent());
       if(!next)return null; // pending cleanup is retryable with the same clone
       adopted=next;
