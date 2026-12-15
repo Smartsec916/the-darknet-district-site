@@ -131,3 +131,11 @@ test('Low Quay crossfades between the arrival and city recordings after reaching
     assert.equal(S.seamless[id].rate,32000);
   }
 });
+
+test('conversation ducking also works away from Low Quay',()=>{
+ for(const location of ['earth','meridian','kepler']){
+  const c={mode:'walking',location,conversation:true,voiceActive:true};
+  assert.equal(D.step(D.create(),c,.1).duck,D.config.dialogueDuck);
+  assert.equal(D.step(D.create(),{...c,conversation:false},.1).duck,0);
+ }
+});

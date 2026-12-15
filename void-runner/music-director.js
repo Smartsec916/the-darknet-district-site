@@ -100,7 +100,7 @@
   return {style:d.style==='ncz-underground'&&take?d.style+'-'+(take+1):d.style,intensity:d.intensity,
    // Faction skirmishes the player only watches get a tension layer, never player-combat drums.
    tension:!c.combat&&(c.battle||c.danger)?1:0,
-   duck:c.place==='temple'&&(c.dialogue||c.conversation)?config.templeTalkDuck:c.dialogue||d.style==='low-quay-city'&&c.conversation?config.dialogueDuck:0,speaker:speaker(c)};
+   duck:c.place==='temple'&&(c.dialogue||c.conversation)?config.templeTalkDuck:c.dialogue||c.conversation&&(c.voiceActive||d.style==='low-quay-city')?config.dialogueDuck:0,speaker:speaker(c)};
  }
  const api={config,locations,speakers,districtZones,streetZones,neighbours,zoneStyle,speaker,create,step};
  if(typeof module!=='undefined')module.exports=api;else root.VoidMusicDirector=api;

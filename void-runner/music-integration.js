@@ -30,7 +30,7 @@
     phase:route?.phase,hazard:flying&&current?.kind==='hazard',
     combat:flying&&enemies.some(VoidStory.hostile),
     danger:flying&&stats&&hp<stats.hull*.25,
-    dialogue:mode==='dialogue'||globalThis.VoidRelayRadio?.speaking===true,conversation:onFoot&&!!globalThis.VoidConversationUI?.isOpen,
+    voiceActive:!!globalThis.VoidAudio?.voiceStatus?.active,dialogue:mode==='dialogue'||globalThis.VoidRelayRadio?.speaking===true,conversation:onFoot&&!!globalThis.VoidConversationUI?.isOpen,
     battle:flying&&!!globalThis.VoidFactionBattleState?.(),
     roomMusic:onFoot&&walkingLocation.musicStyle,layoutKind:onFoot?walkingLocation.kind:null,place:quayInterior?exterior.scene:onFoot?walkingLocation.id:null,
     under:onFoot&&walkingLocation?.area==='street'&&walkingLocation?.quarter==='underground',

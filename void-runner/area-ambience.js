@@ -17,6 +17,14 @@
  const BEDS={
   neochinatown:{'rain-street':.5,'city-distant':.55},
   alley:{'rain-street':.3,'alley-drip':.8,'city-distant':.3},
+  'low-quay-arrival':{'quay-wash':.26,'vent-hum':.17},
+  'low-quay-city':{'quay-wash':.29,'city-distant':.21},
+  'high-quay-tech':{'city-distant':.23,'terminal-hum':.12},
+  meridian:{'berth-pressure':.39,'vent-hum':.22},
+  'station-kepler':{'berth-pressure':.25,'terminal-hum':.16},
+  'station-foundry':{'berth-pressure':.29,'salvage-press':.17},
+  'station-rusthaven':{'berth-pressure':.22,'vent-hum':.26},
+  'station-belt':{'berth-pressure':.32},
   milked:{'vent-hum':.22},
   'district-entry':{'vent-hum':.3},
   'district-hall':inside,'district-store':{'vent-hum':.24},'district-bar':{'vent-hum':.24},'district-vr':{'vent-hum':.28},'district-arcade':{'vent-hum':.22},'district-rest':{'vent-hum':.3},
@@ -24,7 +32,15 @@
   corporate:{'corporate-plaza':.6},
   temple:{'temple-wind':.6}
  };
- const beds=area=>BEDS[area]||{};
+ const yard={'city-distant':.18,'rain-street':.21,'salvage-press':.39};
+ const freightYard={'quay-wash':.21,'salvage-press':.14};
+ const beds=area=>area==='salvage-yard'?yard:area==='freight-yard'?freightYard:BEDS[area]||{};
+ function acousticArea(area,loc){
+  if(!area)return null;
+  if(loc?.apartment||loc?.area==='interior'||loc?.quarter==='underground')return area;
+  if(area==='west-quay-drive'&&loc?.id==='planet-low-quay')return 'freight-yard';
+  return loc?.quarter==='outskirts'&&isStreet(area)?'salvage-yard':area;
+ }
  const indoorRainGain=.25;
  function bedLevel(area,name,location){
   const level=beds(area)[name]||0;
@@ -65,20 +81,21 @@
  function forestShare(s,side){
   return Math.max(0,Math.min(1,(side-63)/42,(389-side)/62,(166-Math.abs(s-3960))/67));
  }
- const pure={forestShare,DIR,BEDS,SURFACE,STEPS,EMITTERS,STEP_COUNT,beds,bedLevel,surface,stepSet,ownStepSound,placeArea,emittersFor,heard,lockBetween};
+ const pure={acousticArea,yard,forestShare,DIR,BEDS,SURFACE,STEPS,EMITTERS,STEP_COUNT,beds,bedLevel,surface,stepSet,ownStepSound,placeArea,emittersFor,heard,lockBetween};
  if(typeof module!=='undefined'&&module.exports){module.exports=pure;return;}
  if(typeof document==='undefined')return;
 
  let ctx=null,lastArea=null;const buffers=new Map(),loading=new Set(),bedVoices=new Map(),emitterVoices=new Map();
- // A decoded file, or null while it is on its way (asked for once; a file that fails is not asked for again this visit).
- function buffer(name){if(buffers.has(name))return buffers.get(name);if(loading.has(name))return null;loading.add(name);const c=ctx;
-  fetch(DIR+name+'.ogg').then(r=>r.ok?r.arrayBuffer():Promise.reject(new Error(String(r.status)))).then(b=>c.decodeAudioData(b)).then(b=>{if(c===ctx)buffers.set(name,b);loading.delete(name);}).catch(()=>{buffers.set(name,null);});
+ // A decoded file, or null while it is on its way (asked for once; retry transient failures with a cooldown).
+ const retryAt=new Map();
+ function buffer(name){if((retryAt.get(name)||0)>ctx.currentTime)return null;if(buffers.has(name))return buffers.get(name);if(loading.has(name))return null;loading.add(name);const c=ctx;
+  fetch(DIR+name+'.ogg').then(r=>r.ok?r.arrayBuffer():Promise.reject(new Error(String(r.status)))).then(b=>c.decodeAudioData(b)).then(b=>{if(c===ctx){buffers.set(name,b);retryAt.delete(name);loading.delete(name);}}).catch(()=>{if(c===ctx){loading.delete(name);retryAt.set(name,c.currentTime+30);}});
   return null;}
  function voice(bus,name,panned){const b=buffer(name);if(!b)return null;const src=ctx.createBufferSource(),gain=ctx.createGain();src.buffer=b;src.loop=true;gain.gain.value=0;src.connect(gain);
   let pan=null;if(panned&&ctx.createStereoPanner){pan=ctx.createStereoPanner();gain.connect(pan);pan.connect(bus.node);}else gain.connect(bus.node);
   src.start(0,Math.random()*b.duration);return {src,gain,pan,level:0};}
- function setLevel(v,level,seconds){if(Math.abs(level-v.level)<.004)return;v.level=level;v.gain.gain.setTargetAtTime(level,ctx.currentTime,seconds/3);}
- function reset(c){ctx=c;buffers.clear();loading.clear();bedVoices.clear();emitterVoices.clear();lastArea=null;}
+ function setLevel(v,level,seconds){if(level===v.level||level>0&&Math.abs(level-v.level)<.004)return;v.level=level;v.gain.gain.setTargetAtTime(level,ctx.currentTime,seconds/3);}
+ function reset(c){ctx=c;retryAt.clear();buffers.clear();loading.clear();bedVoices.clear();emitterVoices.clear();lastArea=null;}
  function oneShot(busName,name,level,rate,lowpass){const bus=root.VoidAudio?.bus?.(busName);if(!bus||bus.context!==ctx||ctx.state!=='running')return false;const b=buffer(name);if(!b)return false;
   const src=ctx.createBufferSource(),gain=ctx.createGain();src.buffer=b;src.playbackRate.value=rate||1;gain.gain.value=level;let lp=null;
   if(lowpass>0){lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=lowpass;lp.Q.value=.5;src.connect(lp);lp.connect(gain);}else src.connect(gain);
@@ -125,12 +142,13 @@
  }
  function tick(){
   const bus=root.VoidAudio?.bus?.('ambient');if(!bus)return;if(bus.context!==ctx)reset(bus.context);if(ctx.state!=='running')return;
-  const a=where(),area=a?a.area:null,share=a?Math.max(0,Math.min(1,a.city==null?1:a.city)):0,want=area?{...beds(area)}:{};
+  const a=where(),area=a?a.area:null,share=a?Math.max(0,Math.min(1,a.city==null?1:a.city)):0;
   const location=typeof walkingLocation==='undefined'?null:walkingLocation;
+  const room=acousticArea(area,location),want={...beds(room)};
   const wind=woodland(bus,location,root.VoidAudio?.cameraYaw?.(a?.yaw)??a?.yaw??0);
   if(wind>0)want['temple-wind']=wind;
   // beds: the area's own, scaled by how much of the city is left around you (nothing inside the nightclub)
-  for(const name of new Set([...Object.keys(want),...bedVoices.keys()])){const target=wind&&name==='temple-wind' ? .32*wind : bedLevel(area,name,location)*share;let v=bedVoices.get(name);
+  for(const name of new Set([...Object.keys(want),...bedVoices.keys()])){const target=wind&&name==='temple-wind' ? .32*wind : bedLevel(room,name,location)*share;let v=bedVoices.get(name);
    if(!v){if(!(target>0))continue;v=voice(bus,name,false);if(!v)continue;bedVoices.set(name,v);}setLevel(v,target,2.4);}
   // emitters: by distance and side
   const N=root.VoidNeoChinatown,active=area&&N?emittersFor(area):[];
