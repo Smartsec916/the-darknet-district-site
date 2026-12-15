@@ -1,0 +1,76 @@
+{
+  "minutesPerJob": [
+    5,
+    10,
+    20
+  ],
+  "profiles": {
+    "Frugal": {},
+    "Average": {
+      "1": [
+        "shop-here/street-tint"
+      ],
+      "2": [
+        "food-stand-oldtown/street-supper"
+      ],
+      "12": [
+        "food-stand-port/sprint-tonic"
+      ],
+      "13": [
+        "lq-food-stand-east/low-quay-loaded-taco"
+      ],
+      "14": [
+        "hq-orchard-grill/hq-pepper-skewers"
+      ]
+    },
+    "Frequent": {
+      "1": [
+        "shop-here/sprint-tonic",
+        "shop-here/street-tint"
+      ],
+      "2": [
+        "food-stand-oldtown/street-supper",
+        "food-stand-oldtown/sprint-tonic"
+      ],
+      "4": [
+        "food-stand-avenue/street-supper",
+        "food-stand-avenue/sprint-tonic"
+      ],
+      "8": [
+        "food-stand-far-south/street-supper"
+      ],
+      "11": [
+        "npc-patch/lazarus",
+        "npc-patch/endless-night",
+        "npc-patch/ghost-frequency"
+      ],
+      "12": [
+        "food-stand-port/sprint-tonic"
+      ],
+      "13": [
+        "lq-food-stand-east/low-quay-loaded-taco",
+        "lq-food-stand-west/low-quay-footlong"
+      ],
+      "14": [
+        "hq-night-optics/hq-amber-lens",
+        "hq-shift-supply/hardcase"
+      ]
+    },
+    "Completionist": {
+      "1": [
+        "shop-here/sprint-tonic"
+      ],
+      "2": [
+        "food-stand-oldtown/street-supper"
+      ],
+      "14": [
+        "hq-orchard-grill/hq-pepper-skewers"
+      ]
+    }
+  },
+  "completionistRuns": [
+    "highLow",
+    "lowHigh",
+    "highFarm"
+  ]
+}
