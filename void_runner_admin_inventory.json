@@ -79432,7 +79432,7 @@
       "spawn"
     ]
   },
-  "revision": "64e381e1f023655a",
+  "revision": "8be86f1af6057cf9",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -103599,7 +103599,7 @@
     "void-runner/content.js": "f0a387c90a7359a9f9571dc31f8fac19c26c74f8108380e854a06b1804d7f9dd",
     "void-runner/conversation-history.js": "81244b2e623ec0aa9a0bad40fb6d5705c264b61f790bff8dc5391885f8ccccba",
     "void-runner/conversation-ui.js": "db91055b789400c8bad4d811b5e78d836bdada59152d7106155ffd3328b7356d",
-    "void-runner/corporate-actors.js": "f1aaa66e1af18ce686c43b922fa378f4e5971d87b5e3a06d9d4d3ef5dabb1c4d",
+    "void-runner/corporate-actors.js": "ad55219cd7a64b1401d6f7dc280a5cc05a7af1756b6f50f7a92cc9a5b8a2dfaa",
     "void-runner/corporate-build.js": "083d7eada3f90c5a8ee83a99c47baf9f324c267202ed46a75d3404231b30e1e3",
     "void-runner/corporate-integration.js": "8f3bfa9d2b5c710a0df5eba90b45e231cb1ea49517a1e50aac38aaa6756226e3",
     "void-runner/corporate-security.js": "dab3f0b81984694d41bd7364a2f6ed2f3bd89eeff74b4ef9db493b037220c8e4",
@@ -103795,7 +103795,7 @@
     "void-runner/pixel-neon.js": "6ee67f953375dfe1d461c5b3ba682ce3422d0c61aeedacd16e989f7a049532e9",
     "void-runner/places.js": "ad9958e5e8fe97995e4dc1c25599558ce9306b5b10f4b000ddeb16e34faa6d17",
     "void-runner/planet-landing.js": "df426f89bf3cdb65fe9141bc3897cb16ed374e231fac8286fa9c4b6c88bf5456",
-    "void-runner/planets.js": "98465ff2ac156094fbfe251e5f01b5fd757aa1769b77679e20d0be28373ebe1b",
+    "void-runner/planets.js": "acfc7d6629e7fdb7439d91ebfa5042e6d2961348cf6e3b3167d5de0e71d6701b",
     "void-runner/pod-music.js": "133d8bbe8e94332eb6a51bbb73ea3c3a170ca7cd4aa18474e1607635c5e03a89",
     "void-runner/pod-player-ui.js": "b7550caffdba86c4e68b83a120e769e089b97038161da8dd740225e59c0d1ad9",
     "void-runner/pod-playlist.js": "551f33d389b5090865394f22b1607761e72e711cdc5625e822a60b96f0fb77c1",
@@ -103905,7 +103905,7 @@
     "void-runner/world.js": "86dd29b28b77480366cdf5033496d3267d5a5da91aee02b2aa4c3f99a951f7f6",
     "void-runner/zen-chat.js": "1e748415af78a2a016abd238ac07b1b94c3521d3881653fa0724352f4e4419ae",
     "void-runner/zone-editor.js": "f28cd8fcbacc6784c44e0633718de00b400ce9d06fcdf81e8b5d5166cc7ff7ef",
-    "void-runner/zone-integration.js": "028d81d7960dfb4d09632c82c13420e05fac3b49e4642e6b8071fd55514c01ee",
+    "void-runner/zone-integration.js": "2a88d1165bcb145b55ea2dbf1313c301da88be1d6f0cc39ff16744c63c774c4b",
     "void-runner/zones.js": "6a6a2b61f020d7631769e03c46ad3074523d5c5c190065473d7ac8410f091810",
     "void-runner/zoom-detail.js": "6510598c4633a95bb673d68d16707784fe394fdff50a5842561ffb5e4675b0b3",
     "tools/admin-inventory.cjs": "6ac2791d1520daa80c0932c7be6bad00687d76e38ef8b8015a95ed0d0a219a9e",

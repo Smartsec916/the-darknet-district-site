@@ -3,7 +3,7 @@
    corporate-security.js. Robots are PASSIVE: nothing here shoots. `hooks` on the security object (see corporate-security.js on()) is where later missions attach escalation.
    Merged by material (a robot is about ten meshes), shared materials, no real lights.
    THE ROBOT'S LOOK (10 Dec 2026, docs/development/ROBOTS.md): every robot wears the standard robot model of the registry (crowd.js `robots`: the owner's robot guard, 2 m) as soon
-   as its file is loaded; the robot built from boxes below shows until then, and stays if the file cannot be loaded. Callers are unchanged. */
+   as its file is loaded; the articulated shell keeps the guard visible during streaming and outages. Callers are unchanged. */
 (function(root){
  'use strict';
  function kit(B,scene,own){
@@ -15,7 +15,127 @@
  const merge=(B,parts,parent,name)=>{const groups=new Map();for(const p of parts){if(!groups.has(p.material))groups.set(p.material,[]);groups.get(p.material).push(p);}
   for(const [mat,list] of groups){const m=list.length>1?B.Mesh.MergeMeshes(list,true,true,undefined,false,false):list[0];if(m){m.name=name;m.parent=parent;m.material=mat;m.isPickable=false;}}};
 
- // ---- Security robot: bulky humanoid, matte black segmented armour, rounded faceless helmet, red/pink eyes, small orange chest light, side hoses, back antenna, rifle held low ----
+ // A self-contained, jointed chassis. One vertex-coloured geometry per rigid assembly, shared
+ // across the scene. Profiles are [height, half width, half depth, forward offset, lateral offset].
+ // Narrow rings cut panel returns and collars into the silhouette without a texture download.
+ function chassis({B,scene,parent,material,lamp,service=false,fallen=false}){
+  const shell=service?[.8,.85,.86]:[.34,.39,.43],rim=service?[.54,.61,.64]:[.22,.25,.29],
+   rubber=[.065,.08,.105],joint=[.145,.18,.21],steel=[.42,.46,.48],stripe=service?[.81,.38,.1]:[.29,.12,.14];
+  function assembly(name,owner,make){
+   const key=(service?'nexus-service':'guard-shell')+'-'+name;
+   const m=new B.Mesh(key,scene);m.parent=owner;m.material=material;m.isPickable=false;
+   const shared=scene.getGeometryById(key);
+   if(shared){shared.applyToMesh(m);return m;}
+   const v=new B.VertexData(),p=[],c=[],idx=[],normal=[];
+   function form(tone,x,z,rings,n=10,axis=null){
+    const start=p.length/3;
+    for(const [y,w,d,dz=0,dx=0] of rings)for(let j=0;j<n;j++){
+     const a=(j+.5)*Math.PI*2/n,u=w*Math.cos(a)+dx;
+     if(axis!==null)p.push(x+y,axis+u,z+dz+d*Math.sin(a));
+     else p.push(x+u,y,z+dz+d*Math.sin(a));
+     c.push(...tone,1);
+    }
+    for(let k=0;k<rings.length;k++)for(let j=0;j<n;j++){
+     const i=start+k*n+j,b=start+k*n+(j+1)%n;
+     if(k){if(axis!==null)idx.push(i-n,i,b-n,i,b,b-n);else idx.push(i-n,b-n,i,i,b-n,b);}
+     if(j&&j<n-1&&(k===0||k===rings.length-1)){
+      const a=start+k*n;if((k===0)===(axis!==null))idx.push(a,i,b);else idx.push(a,b,i);
+     }
+    }
+   }
+   function sleeve(t,x,z,y,h,w,d=w,n=10,axis=null){
+    const e=Math.min(h*.18,w*.18);
+    form(t,x,z,[[y,w*.82,d*.82],[y+e,w,d],[y+h-e,w,d],[y+h,w*.82,d*.82]],n,axis);
+   }
+   function axle(x,y,z,r,length){
+    sleeve(joint,x,z,-length/2,length,r,r,12,y);
+    sleeve(steel,x,z,-length/2-.003,length+.006,r*.69,r*.69,12,y);
+    sleeve(rubber,x,z,-length/2-.006,length+.012,r*.41,r*.41,8,y);
+   }
+   make(form,sleeve,axle);
+   B.VertexData.ComputeNormals(p,idx,normal);Object.assign(v,{positions:p,indices:idx,normals:normal,colors:c});
+   v.applyToMesh(m);m.geometry.id=key;return m;
+  }
+  const armX=service?.377:.322;
+  const body=assembly('torso',parent,(form,sleeve,axle)=>{
+   for(const s of [-1,1]){
+    const x=s*.149,z=s*.043;
+    sleeve(rubber,x,z+.045,0,.052,.103,.185);
+    form(rim,x,z,[[.045,.108,.17,.045],[.095,.097,.169,.045],[.158,.08,.081,-.005]],10);
+    sleeve(joint,x,z,.13,.405,.055);
+    form(shell,x,z,[[.15,.056,.07],[.205,.075,.09],[.42,.094,.111,.013],[.48,.078,.09,.01]]);
+    sleeve(rim,x,z,.2,.026,.077,.093);
+    axle(x,.508,z+.017,.074,.169);
+    sleeve(joint,x,z,.51,.46,.072);
+    form(rim,x,z,[[.581,.075,.077],[.748,.111,.111,-.008],[.86,.117,.103],[.893,.094,.091]]);
+    form(shell,x,z+.061,[[.596,.066,.038],[.778,.1,.073],[.866,.099,.051]]);
+    sleeve(joint,s*.094,-.122,1.12,.4,.059);
+    sleeve(rim,s*.094,-.127,1.35,.23,.066);
+    sleeve(steel,s*.091,.033,1,.34,.023);
+   }
+   sleeve(joint,0,0,.875,.171,.248,.14);
+   form(rim,0,.055,[[.87,.096,.075],[.99,.222,.104],[1.055,.169,.097]]);
+   sleeve(rubber,0,0,1.028,.317,.126,.111);
+   for(let k=0;k<4;k++)sleeve(joint,0,0,1.053+k*.062,.046,.142+k*.009,.121);
+   form(joint,0,0,[[1.25,.154,.14],[1.405,.241,.176],[1.583,.25,.155],[1.652,.133,.116]]);
+   form(shell,0,.028,[[1.287,.143,.133],[1.43,.247,.179],[1.55,.254,.162],[1.624,.15,.104]],12);
+   sleeve(rubber,0,.193,1.397,.127,.066,.022,8);
+   for(let j=0;j<3;j++)sleeve(steel,0,.211,1.404+.023*j,.01,.041,.01,8);
+   sleeve(steel,0,0,1.603,.159,.078);
+   sleeve(joint,0,0,1.624,.055,.116);
+   if(service)for(const s of [-1,1]){
+    for(let i=0;i<4;i++)sleeve(joint,s*.093,.19-i*.003,1.454+i*.018,.009,.018,.008,8);
+    sleeve(stripe,s*.162,.15,1.456,.066,.041,.02,8);
+    sleeve(rubber,s*.122,-.162,1.187,.337,.067,.06);
+    sleeve(rim,s*.122,-.162,1.283,.19,.071,.064);
+   }
+  });
+  const head=new B.TransformNode('robot-head',scene);head.parent=parent;head.position.y=1.816;
+  assembly('head',head,(form,sleeve,axle)=>{
+   const w=service?.184:.127;
+   sleeve(joint,0,.009,-.135,.231,w*.88,.12,12);
+   sleeve(rubber,0,.036,-.045,.098,w,.132,12);
+   form(shell,0,0,[[.041,w,.157,.009],[.079,w*1.04,.15],[.132,w*.88,.113,-.022],[.154,w*.57,.09,-.019]],12);
+   axle(0,-.004,-.024,.058,w*2.1);
+   if(service){
+    sleeve(rim,0,.013,-.109,.05,w,.143,12);
+    sleeve(stripe,0,-.117,.027,.034,w*.68,.037);
+   }else for(const s of [-1,1])form(rim,s*.092,0,[[.053,.03,.092],[.091,.028,.073,-.03,s*.016],[.183,.006,.013,-.118,s*.056]],6);
+  });
+  function signal(owner,x,y,z,w,h){
+   const key='robot-optic',geom=scene.getGeometryById(key);
+   const m=geom?new B.Mesh(key,scene):B.MeshBuilder.CreateSphere(key,{diameter:1,segments:6},scene);
+   if(geom)geom.applyToMesh(m);else m.geometry.id=key;
+   m.scaling.set(w,h,.019);
+   m.parent=owner;m.position.set(x,y,z);m.material=lamp;m.isPickable=false;return m;
+  }
+  const eyes=[-1,1].map(s=>signal(head,s*(service?.044:.03),.007,.164,service?.103:.067,service?.023:.027));
+  const light=signal(body,0,1.493,.217,.067,.015);
+  let arm,elbow;
+  for(const s of [-1,1]){
+   const upper=assembly('upper',parent,(form,sleeve,axle)=>{
+    axle(0,0,0,.092,.197);sleeve(joint,0,0,-.346,.321,.052);
+    form(shell,0,0,[[-.116,.101,.11],[.048,.118,.124],[.102,.072,.082]]);
+    sleeve(stripe,0,0,-.111,.028,.106,.113);
+    sleeve(steel,0,.039,-.298,.163,.021);
+    axle(0,-.343,0,.067,.14);
+   });
+   upper.position.set(s*armX,1.505,0);upper.rotation.x=fallen?-.08:.076;
+   if(fallen)upper.rotation.z=s*(s>0?.72:.21);
+   const lower=assembly('forearm',upper,(form,sleeve)=>{
+    sleeve(joint,0,0,-.367,.357,.044);
+    form(rim,0,0,[[-.29,.054,.058],[-.148,.079,.087],[-.063,.067,.072]]);
+    sleeve(shell,0,0,-.198,.109,.081,.086);
+    sleeve(steel,0,0,-.336,.027,.055);
+    sleeve(joint,0,0,-.412,.074,.063,.056);
+    for(const t of [-1,1])form(steel,t*.046,0,[[-.502,.011,.031,.019,-t*.017],[-.455,.017,.041,.01],[-.398,.016,.036]],6);
+   });
+   lower.position.y=-.343;lower.rotation.x=fallen?-.41:-.23;
+   if(s===1){arm=upper;elbow=lower;}
+  }
+  return {head,eyes,light,arm,elbow};
+ }
+
  /* The standard robot model on a robot built below. The model (one skinned mesh, 13 clips) is copied from the one loaded file: geometry, material and textures are shared, each
     copy has its own skeleton and clips (asset-pipeline.js instance, crowd.js animate). It stands still in `idle` and walks while place() moves it. Far from the camera its clip is
     held (crowd.js lod) or frozen, and a robot whose area is switched off does not animate.
@@ -25,7 +145,7 @@
  function wearModel(r,{B,scene,shell,look}){
   const A=root.VoidAssets,C=root.VoidCrowd,none={dispose(){}};if(!A?.instance||!C?.robotModel||!C.animate||!scene?.onBeforeRenderObservable)return none;
   const M=C.robotModel(look),rootN=r.root,now=()=>(root.performance?root.performance.now():Date.now())/1000;
-  let node=null,ctrl=null,gun=null,head=null,base=null,wrote=null,turn=0,tries=0,next=0,last=null,gone=false;
+  let node=null,ctrl=null,gun=null,head=null,base=null,wrote=null,turn=0,failures=0,next=0,last=null,gone=false;
   function attach(){if(gone||node)return;if(!A.container?.(M.id))return;
    try{node=A.instance(M.id,rootN);}catch(e){node=null;}if(!node)return;
    node.metadata={...(node.metadata||{}),crowd:M.look,robot:r.id};for(const m of node.getChildMeshes())m.isPickable=false;
@@ -41,8 +161,13 @@
    gun.position.set(...H.pos);gun.rotationQuaternion=new B.Quaternion(...H.quat);gun.scaling.set(...H.scale);
    for(const m of gun.getChildMeshes()){m.isPickable=false;const mat=m.material;if(mat&&H.colour&&!mat.metadata?.robotHeld){const c=B.Color3.FromHexString(H.colour);if(mat.albedoColor){mat.albedoColor=c;mat.metallic=.75;mat.roughness=.42;}else if(mat.diffuseColor)mat.diffuseColor=c;mat.metadata={...(mat.metadata||{}),robotHeld:true};}}
    r.held=gun;}
-  function ask(){if(A.container?.(M.id)){attach();return;}if(tries>=3&&A.failed?.has?.(M.id))return;tries++;try{A.requestModel?.(M.id,M.def,scene);}catch(e){}}
-  const off=A.onLoaded?.(id=>{if(id===M.id)attach();else if(M.held&&id===M.held.id)arm();});
+  function ask(){if(A.container?.(M.id)){attach();return;}if(failures>=3)return;
+   try{A.requestModel?.(M.id,M.def,scene,'foreground');}catch(e){failures++;}}
+  // Polling a queued (or slow) request is not a failure. Only count completed, unsuccessful loads.
+  const off=A.onLoaded?.((id,ok)=>{if(id===M.id){
+   if(ok===false){failures++;next=now()+Math.pow(2,failures);return;}
+   attach();
+  }else if(M.held&&id===M.held.id)arm();});
   const tick=scene.onBeforeRenderObservable.add(()=>{
    if(gone)return;const t=now(),dt=last===null?0:Math.min(.1,Math.max(0,t-last));last=t;
    if(!node){if(t>=next){next=t+2;ask();}return;}
@@ -62,29 +187,18 @@
   return {dispose(){if(gone)return;gone=true;try{off?.();}catch(e){}scene.onBeforeRenderObservable.remove(tick);if(after)scene.onAfterAnimationsObservable.remove(after);
    try{ctrl?.dispose();}catch(e){}try{node?.dispose(false,false);}catch(e){}node=null;r.model=null;r.anim=null;}};
  }
- function buildRobot({B,scene,parent,own,id,x=0,z=0,yaw=0,look}){
-  const {M,G}=kit(B,scene,own),armor=M('armor','#0c0d10',null,.08),seg=M('seg','#17191d',null,.14),worn=M('worn','#202328','#050607',.2),cableM=M('cable','#050506',null,.05),rifleM=M('rifle','#08090a',null,.18),
-   eye=G('eye','#ff2a5a',1.1),chest=G('chest','#ff8a1f',1),tip=G('tip','#ff2a2a',1);
-  const rootN=new B.TransformNode('robot-'+id,scene);rootN.parent=parent;rootN.position.set(x,0,z);rootN.rotation.y=yaw;
-  const shell=new B.TransformNode('robot-built-'+id,scene);shell.parent=rootN;   // the robot built from boxes: shown until the model is on, then switched off (kept: the model may fail to load)
+ function guardShell(B,scene,own,rootN,id){
+  const {M,G}=kit(B,scene,own),material=M('guard-composite','#dce3e8',null,.24),rifleM=M('rifle','#08090a',null,.18);
+  const shell=new B.TransformNode('robot-built-'+id,scene);shell.parent=rootN;
+  const {head,eyes,light}=chassis({B,scene,parent:shell,material,lamp:G('amber','#ffbb59',.84)});
   const parts=[];const box=(w,h,d,px,py,pz,mat,rx=0,rz=0)=>{const m=B.MeshBuilder.CreateBox('rb',{width:w,height:h,depth:d},scene);m.position.set(px,py,pz);m.rotation.x=rx;m.rotation.z=rz;m.material=mat;parts.push(m);return m;};
-  const cyl=(dia,h,px,py,pz,mat,rx=0,rz=0)=>{const m=B.MeshBuilder.CreateCylinder('rb',{diameter:dia,height:h,tessellation:10},scene);m.position.set(px,py,pz);m.rotation.x=rx;m.rotation.z=rz;m.material=mat;parts.push(m);return m;};
-  for(const s of [-1,1]){box(.24,.82,.28,s*.18,.45,0,armor);box(.28,.22,.3,s*.18,.62,.03,seg);box(.27,.12,.42,s*.18,.07,.05,worn);box(.2,.3,.22,s*.18,.9,0,seg);}   // legs, knee guards, boots, thighs
-  box(.6,.26,.36,0,1.04,0,worn);box(.66,.3,.4,0,1.3,0,armor);box(.62,.26,.42,0,1.56,.01,seg);box(.7,.2,.36,0,1.74,0,armor);   // pelvis, stacked torso plates (segmented)
-  box(.1,.1,.05,.14,1.45,.22,chest);box(.5,.05,.04,0,1.34,.21,worn);box(.5,.05,.04,0,1.62,.23,worn);
-  for(const s of [-1,1]){box(.34,.2,.38,s*.5,1.76,0,seg);box(.3,.14,.34,s*.52,1.65,0,armor);box(.16,.42,.17,s*.52,1.4,.04,worn);box(.15,.34,.16,s*.5,1.12,.2,armor,-.9);box(.12,.12,.12,s*.48,1.05,.36,worn);}   // pauldrons, arms, forearms, hands
-  box(.5,.56,.22,0,1.5,-.3,worn);cyl(.025,.7,.16,2.12,-.34,seg);box(.04,.04,.04,.16,2.48,-.34,tip);cyl(.05,.5,-.18,1.9,-.3,worn,0,.2);   // backpack, antenna with a red tip
   box(.08,.09,.9,.28,1.04,.42,rifleM,.12);box(.09,.14,.2,.28,.97,.14,rifleM,.12);box(.05,.05,.22,.28,1.07,.92,rifleM,.12);   // rifle, held low across the body
   merge(B,parts,shell,'robot-body');
-  // side hoses: dark tubes from the backpack down each side of the waist
-  for(const s of [-1,1]){const path=[new B.Vector3(s*.22,1.55,-.3),new B.Vector3(s*.42,1.4,-.2),new B.Vector3(s*.42,1.15,.02),new B.Vector3(s*.3,.98,.12)];const t=B.MeshBuilder.CreateTube('robot-hose',{path,radius:.025,tessellation:6},scene);t.material=cableM;t.parent=shell;t.isPickable=false;}
-  // head: a rounded faceless helmet on a neck, with a dark band and two small red/pink eyes. It turns on its own node (scanning).
-  const head=new B.TransformNode('robot-head',scene);head.parent=shell;head.position.set(0,1.98,0);
-  const hp=[];const hm=(mesh,mat,px,py,pz)=>{mesh.material=mat;mesh.parent=head;mesh.position.set(px,py,pz);mesh.isPickable=false;hp.push(mesh);return mesh;};
-  const helmet=hm(B.MeshBuilder.CreateSphere('robot-helmet',{diameterX:.34,diameterY:.4,diameterZ:.38,segments:12},scene),armor,0,.1,0);
-  hm(B.MeshBuilder.CreateBox('robot-visor',{width:.3,height:.09,depth:.06},scene),worn,0,.08,.17);hm(B.MeshBuilder.CreateBox('robot-neck',{width:.2,height:.14,depth:.2},scene),seg,0,-.1,0);
-  const eyes=[-1,1].map(s=>hm(B.MeshBuilder.CreateBox('robot-eye',{width:.07,height:.035,depth:.02},scene),eye,s*.075,.085,.205));
-  const light=B.MeshBuilder.CreateBox('robot-chest-light',{width:.1,height:.1,depth:.05},scene);light.material=chest;light.parent=shell;light.position.set(.14,1.45,.23);light.isPickable=false;
+  return {shell,head,eyes,light};
+ }
+ function buildRobot({B,scene,parent,own,id,x=0,z=0,yaw=0,look}){
+  const rootN=new B.TransformNode('robot-'+id,scene);rootN.parent=parent;rootN.position.set(x,0,z);rootN.rotation.y=yaw;
+  const {shell,head,eyes,light}=guardShell(B,scene,own,rootN,id);
   const clock=()=>(root.performance?root.performance.now():Date.now())/1000,wrap=a=>((a+Math.PI*3)%(Math.PI*2))-Math.PI;
   const r={id,root:rootN,shell,head,eyes,light,pos:{x,z},yaw,headYaw:0,movedAt:-9,speed:0,model:null,anim:null,
    place(px,pz,by){const t=clock(),d=Math.hypot(px-this.pos.x,pz-this.pos.z);if(d>.0005){if(this.placedAt!=null&&t>this.placedAt)this.speed=Math.min(6,d/(t-this.placedAt));this.movedAt=t;}this.placedAt=t;
@@ -132,6 +246,6 @@
    blink(t,seen){dot.isVisible=seen?true:Math.floor(t*1.4)%3!==0;},
    dispose(){rootN.dispose(false,true);sector.dispose();}};
  }
- const api={buildRobot,buildDrone,buildCamera,merge,kit,wear:wearModel,FAR,MID,HEAD_TURN};
+ const api={chassis,guardShell,buildRobot,buildDrone,buildCamera,merge,kit,wear:wearModel,FAR,MID,HEAD_TURN};
  if(typeof module==='object'&&module.exports)module.exports=api;else root.VoidCorporateActors=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

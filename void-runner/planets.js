@@ -31,7 +31,7 @@
    interactions:[{id:'board',label:'BOARD YOUR SHIP',position:[-2,1.7,-25],action:'board',range:3.5},...w.interactions.map(i=>({...i,position:i.position.slice()}))],signs:[]};}
 
  function build(id,{scene,parent,quality,characterModel,shipModel,state}){
-  const B=root.BABYLON,low=quality==='low',owned=[],textures=[],lights=[],staticMeshes=new Map(),moving=[];
+  const B=root.BABYLON,low=quality==='low',owned=[],textures=[],lights=[],staticMeshes=new Map();
   let seed=id==='nexus'?913:5501;const rand=()=>((seed=seed*16807%2147483647)-1)/2147483646;
   const previous={clear:scene.clearColor.clone(),fogMode:scene.fogMode,fogDensity:scene.fogDensity,fogColor:scene.fogColor.clone()};
   const sun=scene.getLightByName('sun'),ambient=scene.getLightByName('ambient'),lightState={sun:sun?.intensity,ambient:ambient?.intensity};
@@ -74,11 +74,42 @@
    const terminals=[];for(let i=0;i<3;i++){const x=-4+i*4;box('nexus-terminal',[1.8,3,.6],[x,1.5,15],dark);terminals.push(screen('nexus-screen-'+i,1.5,1.3,[x,2.1,14.68],Math.PI,(g,w,h)=>{g.fillStyle='#03080c';g.fillRect(0,0,w,h);g.fillStyle='#7fe6ff';g.font='bold 20px monospace';g.textAlign='center';g.fillText('NEXUS LINK',w/2,h*.38);g.fillStyle='#4a7a8a';g.font='16px monospace';g.fillText('— NO SIGNAL —',w/2,h*.62);},.8));}
    for(let i=0;i<7;i++)person('crew-pray'+i,[-6+i*2,0,11.5+Math.sin(i)*.6],true);
    // Disabled service robots; one still sorts debris, slowly.
-   const robotMat=mat('robot','#c9d1d6',{rough:.4,metal:.6});const robot=(p,fallen,i)=>{const n=new B.TransformNode('robot-'+i,scene);n.parent=parent;n.position.set(...p);
-    const parts=[box('robot-body',[.9,1.2,.6],[0,1.4,0],robotMat,false),box('robot-head',[.6,.45,.5],[0,2.3,0],robotMat,false),box('robot-visor',[.5,.12,.05],[0,2.32,.26],fallen?dark:cyan,false)];
-    for(const s of [-1,1]){parts.push(box('robot-leg',[.25,.8,.3],[s*.25,.4,0],grey,false));parts.push(box('robot-arm',[.2,.9,.2],[s*.6,1.4,0],grey,false));}
-    for(const m of parts)m.parent=n;if(fallen){n.rotation.z=1.45;n.position.y=.45;}return {n,arm:parts[parts.length-1]};};
-   [[-24,0,4],[22,0,8],[-8,0,-14],[28,0,-14]].forEach((p,i)=>robot(p,i!==2,i));const worker=robot([-9,0,24],false,9);moving.push(worker);
+   const enamel=new B.StandardMaterial('nexus-enamel',scene);
+   enamel.specularColor=new B.Color3(.28,.32,.34);enamel.specularPower=42;owned.push(enamel);
+   // The landing area uses a very dim global environment. A cool sky contribution on the
+   // service units alone keeps the unlit joints distinct from the pale ceramic plating.
+   const sky=new B.HemisphericLight('service-sky',new B.Vector3(-.38,1,.47),scene);
+   sky.intensity=1.18;sky.groundColor=new B.Color3(.32,.36,.41);lights.push(sky);
+   // One merged contact pass for all five units. Both the light and the mask die with the plaza.
+   const shade=texture('service-contact',64,64,(g,w,h)=>{
+    const grad=g.createRadialGradient(32,32,0,32,32,32);
+    grad.addColorStop(0,'rgba(0,0,0,.82)');grad.addColorStop(.46,'rgba(0,0,0,.51)');grad.addColorStop(1,'rgba(0,0,0,0)');
+    g.fillStyle=grad;g.fillRect(0,0,w,h);
+   });
+   shade.hasAlpha=true;
+   const shadow=new B.StandardMaterial('service-contact',scene);owned.push(shadow);
+   shadow.diffuseTexture=shade;shadow.useAlphaFromDiffuseTexture=true;shadow.disableLighting=true;
+   function footprint(x,z,width,height,yaw=0){
+    put(B.MeshBuilder.CreateGround('service-contact',{width,height},scene),shadow,[x,-.005,z]).rotation.y=yaw;
+   }
+   const robot=(p,fallen,i)=>{
+    const n=new B.TransformNode('robot-'+i,scene);n.parent=parent;n.position.set(...p);n.scaling.setAll(1.2);
+    const unit=root.VoidCorporateActors.chassis({B,scene,parent:n,material:enamel,service:true,fallen,lamp:fallen?dark:cyan});
+    sky.includedOnlyMeshes.push(...n.getChildMeshes());
+    if(fallen){
+     const yaw=[1.4,-.59,0,2.18][i];
+     n.rotation.x=-Math.PI/2;n.rotation.y=yaw;unit.head.rotation.y=i===1?.57:-.42;
+     footprint(p[0]-1.19*Math.sin(yaw),p[2]-1.19*Math.cos(yaw),1.65,3.65,yaw);
+     // Settle the back plating on the ground after posing, including the scale.
+     n.position.y+=-.01-n.getHierarchyBoundingVectors(true).min.y;
+    }else{
+     n.position.y=-.01;
+     for(const s of [-1,1])footprint(p[0]+s*.18,p[2]+.05+s*.052,.47,.76);
+    }
+    return unit;
+   };
+   [[-24,0,4],[22,0,8],[-8,0,-14],[28,0,-14]].forEach((p,i)=>robot(p,i!==2,i));
+   const worker=robot([-9,0,24],false,9);
    // Repair crew at the relay junction; recovery workers learning by hand.
    box('relay-box',[2.4,2.6,1.6],[-16,1.3,16],grey);const sparks=box('relay-spark',[.25,.25,.25],[-14.7,2.2,16],glow('spark','#fff2b0',1.4),false);
    person('crew-repair1',[-12,0,14]);person('crew-repair2',[-13,0,19]);box('toolbox',[.8,.4,.4],[-12.6,.2,15.6],mat('tool','#a8602a'));
@@ -98,7 +129,9 @@
     terminals.forEach((t,i)=>{const on=Math.sin(time*3.1+i*2.3)+Math.sin(time*7.7+i)>1.2;t.mat.emissiveColor.set(on?.9:.25,on?.9:.25,on?.9:.25);});
     sparks.setEnabled(f.nexusRepair!=='done'&&Math.sin(time*23)>.4);
     const lit=f.nexusPower==='done';power.mat.emissiveColor.set(lit?.9:.15,lit?.9:.15,lit?.9:.15);
-    worker.arm.rotation.x=Math.sin(time*.8)*.6;};
+    const reach=.5-.5*Math.cos(time*.8);
+    worker.arm.rotation.x=-.2-.63*reach;worker.elbow.rotation.x=-.92+.54*reach;
+    worker.head.rotation.x=.24+.17*reach;worker.head.rotation.y=.19+.12*Math.sin(time*.8-.3);};
   }else{
    scene.clearColor=new B.Color4(.5,.66,.82,1);scene.fogMode=B.Scene.FOGMODE_EXP2;scene.fogDensity=.0028;scene.fogColor=new B.Color3(.6,.68,.74);
    if(sun)sun.intensity=1.15;if(ambient)ambient.intensity=.55;

@@ -1,5 +1,7 @@
 # The Darknet District — current AI handoff
 
+**15 Dec 2026 · Robot rendering.** [Nexus and IronEye checks](ROBOTS.md) cover five service units, shared guard geometry during loading, Veyra’s office and recovery after a delayed failure. Development preview only. Preserve separate service, aerial and kitchen roles. Check the freight route in ordinary play and on a headset before release.
+
 **15 Dec 2026 · NPC idle and conversation focus.** Shared standing rigs vary their gestures and soften large imported idle turns. Dialogue gaze passes to the next speaker immediately and holds through player replies. See [measurements, coverage and remaining gates](NPC_CONVERSATION_FOCUS.md). Keep authored walks, gestures, and encounter staging in control. Private review edits remain outside the repository.
 
 **14 Dec · Cinematic and sound development.** See [the audit and remaining playtests](CINEMATIC_AUDIO_REVIEW.md). Studio focus and zoom, flight presentation and ambient mixes have local evidence. The full Node run passed 2,714 with 3 skipped. Owner review exports are private and separate. Next, check an uninterrupted mixed freight and rail trip with dialogue in the yard, followed by blind listening and matched campaign and skirmish tests. Preserve the release gates above all local evidence.

@@ -91,9 +91,11 @@
    const leg=new B.TransformNode('leg',S);leg.parent=node;leg.position.set(side*.2,.92,0);legs.push(leg);const th=part('thigh','capsule',[.14,.86],0,-.44,0,armour);th.parent=leg;const bt=part('boot','box',[.26,.2,.38],0,-.82,.08,trim);bt.parent=leg;}
   part('pack','box',[.48,.52,.22],0,1.25,-.33,trim);part('rifle','box',[.11,.15,.58],.38,1.05,.36,trim);part('barrel','box',[.07,.07,.4],.38,1.03,.82,armour);
   const flash=B.MeshBuilder.CreateDisc('zone-armed-flash-'+e.id,{radius:.09,tessellation:7},S);const fm=mat('flash','#ffc66a',1);fm.disableLighting=true;flash.material=fm;flash.parent=node;flash.position.set(.38,1.03,1.04);flash.isPickable=false;flash.setEnabled(false);
-  // A robot figure (zones.js FIGURES model:'robot') wears the standard robot model. The built body stays as its hit boxes (invisible, still pickable) and shows until the model has loaded.
+  // A robot figure (zones.js FIGURES model:'robot') wears the standard robot model. The built body stays as its hit boxes (invisible, still pickable) throughout streaming. Only the visual shell changes.
   let robot=null,wearing=null;if(F.model==='robot'&&root.VoidCorporateActors?.wear){const parts=node.getChildMeshes().filter(m=>m!==flash);robot={root:node,id:'armed-'+e.id,movedAt:-9,speed:0,headYaw:0,stance:'idle',still:false};
-   wearing=root.VoidCorporateActors.wear(robot,{B,scene:S,shell:{setEnabled(on){for(const m of parts)m.visibility=on?1:0;}}});flash.position.set(...(root.VoidCrowd?.robotModel?.().held?.muzzle||[.14,1.42,.95]));}
+   const {shell}=root.VoidCorporateActors.guardShell(B,S,owned,node,robot.id);
+   for(const m of parts)m.visibility=0;
+   wearing=root.VoidCorporateActors.wear(robot,{B,scene:S,shell});flash.position.set(...(root.VoidCrowd?.robotModel?.().held?.muzzle||[.14,1.42,.95]));}
   node.position.set(e.x,0,e.z);node.rotation.y=e.yaw;return {node,legs,flash,owned,robot,dispose(){try{wearing?.dispose();}catch{}node.dispose(false,true);owned.forEach(m=>m.dispose());}};}
  function clearEnemies(){for(const x of enemies)try{x.view.dispose();}catch{}enemies=[];builtFor=null;}
  // The armed people come down before the place's models are let go (asset-pipeline.js onRelease): the robot and its rifle are copies of shared models, and a copy drawn

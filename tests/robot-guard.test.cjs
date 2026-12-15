@@ -21,20 +21,18 @@ test('no game script but the registry names the robot file: every robot goes thr
  const users=fs.readdirSync(R('void-runner')).filter(f=>f.endsWith('.js')&&/buildRobot\(/.test(read('void-runner/'+f))).sort();
  assert.deepEqual(users,['corporate-actors.js','corporate-build.js','high-quay.js','ncz-gates.js','quay-freight-art.js'],'the places that stand a security robot');
  const src=read('void-runner/corporate-actors.js');
- assert.match(src,/C\.robotModel\(look\)/,'the builder asks the registry');assert.match(src,/A\.instance\(M\.id,rootN\)/,'a copy of the one loaded file');assert.match(src,/shell\.setEnabled\(false\)/,'the box robot is switched off, not shown under the model');
+ assert.match(src,/C\.robotModel\(look\)/,'the builder asks the registry');assert.match(src,/A\.instance\(M\.id,rootN\)/,'a copy of the one loaded file');assert.match(src,/shell\.setEnabled\(false\)/,'the jointed shell is switched off, not shown under the model');
  assert.match(src,/node\?\.dispose\(false,false\)/,'the shared material and textures are never disposed with one robot');
  assert.match(src,/ctrl\.lod\(d>MID\?3:1,dt\)/);assert.match(src,/ctrl\.setActive\(on\)/);assert.ok(A.FAR>A.MID&&A.MID>10);
 });
 
-test('the builder keeps its contract without the asset loader (Node, or a file that never arrives): the box robot stands, moves and turns its head',()=>{
- const node=()=>({position:{x:0,y:0,z:0,set(x,y,z){this.x=x;this.y=y;this.z=z;}},rotation:{x:0,y:0,z:0},scaling:{set(){}},parent:null,isPickable:true,setEnabled(){},dispose(){this.gone=true;}});
- const mesh=()=>node(),B={TransformNode:function(){return node();},StandardMaterial:function(){return {};},Color3:Object.assign(function(){return {scale(){return this;}};},{FromHexString:()=>({scale(){return this;}}),Black:()=>({})}),Vector3:function(){},
-  MeshBuilder:{CreateBox:mesh,CreateCylinder:mesh,CreateSphere:mesh,CreateTube:mesh},Mesh:{MergeMeshes:list=>list[0]}};
- const own=[],r=A.buildRobot({B,scene:{},parent:null,own,id:'t',x:1,z:2,yaw:.5});
+test('the builder keeps its contract without the asset loader (Node, or a file that never arrives): the jointed shell stands, moves and turns its head',()=>{
+ const B=require('../void-runner/vendor/babylon-8.26.0.js'),engine=new B.NullEngine(),scene=new B.Scene(engine);
+ const own=[],r=A.buildRobot({B,scene,parent:null,own,id:'t',x:1,z:2,yaw:.5});
  for(const k of ['root','head','eyes','light','place','look','dispose'])assert.ok(r[k]!==undefined,k);assert.equal(r.eyes.length,2);assert.equal(r.model,null);
  r.place(3,4,1);assert.deepEqual([r.pos.x,r.pos.z,r.yaw,r.root.position.x,r.root.position.z,r.root.rotation.y],[3,4,1,3,4,1]);
  r.look(1.5);assert.ok(Math.abs(r.headYaw-.5)<1e-9);r.look(1+Math.PI*2+.25);assert.ok(Math.abs(r.headYaw-.25)<1e-9,'the head turn is the short way round');
- r.dispose();assert.equal(r.root.gone,true);assert.ok(own.length>0,'its materials are the caller\'s to dispose');
+ r.dispose();assert.equal(r.root.isDisposed(),true);assert.ok(own.length>0,'its materials are the caller\'s to dispose');scene.dispose();engine.dispose();
 });
 
 test('the model file: 2 m tall on the ground, the Mixamo skeleton, exactly the clips the registry lists, glowing lights, small maps; published on the asset host',()=>{
@@ -84,4 +82,48 @@ test('the robots carry a rifle (the owner, 10 Dec 2026: "Give the robots a rifle
  const act=read('void-runner/corporate-actors.js');assert.match(act,/if\(gone\|\|gun\|\|!node\|\|!H\|\|r\.unarmed\)return;/);
  for(const f of fs.readdirSync(path.join(root,'void-runner')).filter(f=>f.endsWith('.js')&&f!=='crowd.js'))assert.ok(!read('void-runner/'+f).includes("'robot:rifle'"),f+' does not name the rifle asset: the registry does');
  assert.match(read('void-runner/zone-integration.js'),/robotModel\?\.\(\)\.held\?\.muzzle/,'an armed robot fires from its rifle\'s muzzle');
+});
+
+test('the worker and its neighbours share rigid parts, move independently and stay distinct from guards',t=>{
+ const B=require('../void-runner/vendor/babylon-8.26.0.js'),engine=new B.NullEngine(),scene=new B.Scene(engine);
+ t.after(()=>{scene.dispose();engine.dispose();});
+ const make=service=>{
+  const parent=new B.TransformNode('post',scene),material=new B.StandardMaterial('skin',scene),lamp=new B.StandardMaterial('lamp',scene);
+  const unit=A.chassis({B,scene,parent,material,lamp,service});
+  const ms=parent.getChildMeshes();
+  assert.ok(ms.every(m=>!m.isPickable));
+  assert.ok(ms.reduce((n,m)=>n+m.getTotalIndices()/3,0)<8200);
+  assert.ok(Math.abs(parent.getHierarchyBoundingVectors(true).min.y)<1e-5);
+  return {...unit,parent};
+ };
+ const a=make(true),b=make(true),g=make(false);
+ assert.equal(a.arm.geometry,b.arm.geometry);
+ assert.notEqual(a.arm.geometry,g.arm.geometry);
+ a.arm.rotation.x=-.8;
+ assert.notEqual(b.arm.rotation.x,a.arm.rotation.x);
+ a.parent.dispose(false,true);
+ assert.ok(!b.arm.geometry.isDisposed());
+ assert.equal(b.elbow.parent,b.arm);
+});
+
+test('a queued or slow guard still retries after actual failures and detaches on exit',t=>{
+ const B=require('../void-runner/vendor/babylon-8.26.0.js'),engine=new B.NullEngine(),scene=new B.Scene(engine);
+ const saved=[global.VoidCrowd,global.VoidAssets];let seconds=1,done,asks=0,detached=false;
+ t.mock.method(performance,'now',()=>seconds*1000);
+ t.after(()=>{[global.VoidCrowd,global.VoidAssets]=saved;scene.dispose();engine.dispose();});
+ const model=C.robotModel(),failed=new Map();
+ global.VoidCrowd=C;
+ global.VoidAssets={instance(){},container(){return null;},failed,
+  requestModel(id,def,s,priority){assert.equal(id,model.id);assert.equal(priority,'foreground');asks++;},
+  onLoaded(cb){done=cb;return ()=>{detached=true;};}};
+ const r=A.buildRobot({B,scene,own:[],id:'delayed'});
+ const step=n=>{seconds+=n;scene.onBeforeRenderObservable.notifyObservers(scene);};
+ for(let i=0;i<7;i++)step(3);
+ failed.set(model.id,'offline');
+ const count=asks;assert.ok(count>3);
+ done(model.id,false);step(1);assert.equal(asks,count);
+ step(2);assert.equal(asks,count+1);
+ done(model.id,false);step(5);assert.equal(asks,count+2);
+ done(model.id,false);step(20);assert.equal(asks,count+2);
+ assert.ok(r.shell.isEnabled());r.dispose();step(20);assert.ok(detached);assert.equal(asks,count+2);
 });
