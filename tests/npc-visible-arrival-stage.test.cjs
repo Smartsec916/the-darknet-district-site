@@ -6,7 +6,7 @@ function fixture(){
  assert.ok(a>=0&&b>a);
  const scene={isDisposed:false},session={},owner=Object.freeze({actor:'monk',account:'pilot',session,generation:4,leg:1,quarter:'avenue',x:10,z:20}),gates={quarter:'avenue'};
  const character={model:'monk',name:'Monk'},people=new Map(),driver={},here=new Set(['avenue']),plan={area:'avenue',entry:{x:10,z:20}};
- let row=owner,retained=owner,active=true,preempt=false,loaded=true,asked=0,clones=0,disposeFails=false,cloneHook=()=>{},lookHook=()=>{},released=0;
+ let row=owner,retained=owner,active=true,preempt=false,loaded=true,asked=0,clones=0,disposeFails=false,cloneHook=()=>{},lookHook=()=>{},released=0,adoptions=0,pending=false,adoptHook=()=>{};
  const nodes=[];
  const root={VoidBabylon:{district:{gates}},VoidLiveContent:{scheduledTravelPlan:()=>preempt?null:plan},VoidNPCEscort:{mayEnter:()=>({ok:true})},
   VoidCrowd:{animate:()=>({has:c=>c==='idle',setActive(){},dispose(){}})}};
@@ -16,7 +16,7 @@ function fixture(){
   dispose(){if(!disposeFails)dead=true;}};nodes.push(n);cloneHook();return n;}};
  const args={root,scene,parent:{},cfg:{blend:.1},where:{scene:'street',quarter:'avenue'},sourceGeneration:5,ownedDriver:driver,
   sourceLedger:{read:()=>row,releaseDisposedRebound:o=>{if(o!==row||!o.identity.isDisposed())return false;row=null;released++;return true;}},
-  destinationRegistry:{retainedOwner:()=>retained},mountedAccount:'pilot',mountedSession:session,people,HERE:here,
+  destinationRegistry:{retainedOwner:()=>retained,adoptVisibleArrival:(o,c,valid)=>{adoptions++;if(o!==row||o!==retained||!valid()||pending)return null;row=Object.freeze({...o,identity:c.identity,controller:c.controller});retained=null;adoptHook();return row;}},mountedAccount:'pilot',mountedSession:session,people,HERE:here,
   chars:()=>({monk:character}),NPX:()=>X,gateSourcePolicy:()=>active?driver:null,sourceSuppressed:()=>false,present:()=>true,atHome:()=>false,convo:()=>false,
   Ar:{areaOf:()=> 'avenue'},modelOf:()=>({clips:['idle']}),has:()=>loaded,ask:()=>{asked++;},A,yAt:()=>.18,
   NPL:()=>({applyLook(){lookHook();}}),destroyMountedActor:p=>{p.anim?.dispose();p.node.dispose();}};
@@ -24,7 +24,7 @@ function fixture(){
  return {...impl,owner,people,nodes,clones:()=>clones,asked:()=>asked,released:()=>released,
   preempt:v=>{preempt=v;},active:v=>{active=v;},loaded:v=>{loaded=v;},failDispose:v=>{disposeFails=v;},
   onClone:f=>{cloneHook=f;},onLook:f=>{lookHook=f;},rebind:n=>{row={...owner,identity:n};retained=null;},
-  row:()=>row};
+  row:()=>row,adoptions:()=>adoptions,pending:v=>{pending=v;},onAdopt:f=>{adoptHook=f;}};
 }
 test('explicit visible arrival stages exact disabled model outside live people and prevents a duplicate',()=>{
  const f=fixture(),s=f.stageVisibleArrival(f.owner,()=>true);
@@ -53,4 +53,33 @@ test('unconfirmed stage disposal retains exact clone for retry and blocks anothe
 test('disposing a staged clone after an exact rebind releases only that rebound owner',()=>{
  const f=fixture(),s=f.stageVisibleArrival(f.owner,()=>true);assert.ok(s);f.rebind(s.candidate.identity);
  assert.equal(s.current(),false);assert.equal(s.discard(),true);assert.equal(f.released(),1);assert.equal(f.row(),null);
+});
+
+test('staged clone adopts same-leg ownership only after retained cleanup, and never publishes itself',()=>{
+ const f=fixture(),s=f.stageVisibleArrival(f.owner,()=>true);assert.ok(s);
+ f.pending(true);assert.equal(s.adopt(),null);assert.equal(s.current(),true);assert.equal(f.row(),f.owner);
+ f.pending(false);const next=s.adopt();assert.ok(next);assert.equal(next,f.row());assert.equal(next.leg,f.owner.leg);
+ assert.equal(next.identity,s.candidate.identity);assert.equal(next.controller,s.candidate.controller);
+ assert.equal(s.current(),false);assert.equal(s.reboundCurrent(),true);assert.equal(next.identity.isEnabled(),false);
+ assert.equal(f.people.size,0);assert.equal(f.clones(),1);assert.equal(f.adoptions(),2);
+ assert.equal(s.adopt(),next);assert.equal(f.adoptions(),2);
+ assert.equal(s.discard(),true);assert.equal(f.released(),1);
+});
+test('post-rebind mission preemption disposes the exact disabled clone and releases its row',()=>{
+ const f=fixture(),s=f.stageVisibleArrival(f.owner,()=>true);assert.ok(s);
+ f.onAdopt(()=>f.preempt(true));assert.equal(s.adopt(),null);
+ assert.equal(s.candidate.identity.isDisposed(),true);assert.equal(f.row(),null);
+ assert.equal(f.released(),1);assert.equal(f.people.size,0);
+});
+test('reentrant adoption callback cannot run a second ownership transaction',()=>{
+ const f=fixture(),s=f.stageVisibleArrival(f.owner,()=>true);assert.ok(s);
+ f.onAdopt(()=>assert.equal(s.adopt(),null));assert.ok(s.adopt());
+ assert.equal(f.adoptions(),1);assert.equal(s.reboundCurrent(),true);assert.equal(f.people.size,0);
+});
+test('post-rebind scope loss retains a failed disposal obligation for later cleanup',()=>{
+ const f=fixture(),s=f.stageVisibleArrival(f.owner,()=>true);assert.ok(s);
+ f.failDispose(true);f.onAdopt(()=>f.active(false));assert.equal(s.adopt(),null);
+ assert.equal(f.row().identity,s.candidate.identity);assert.equal(s.reboundCurrent(),false);
+ assert.equal(s.candidate.identity.isEnabled(),false);assert.equal(f.people.size,0);
+ f.active(true);f.failDispose(false);assert.equal(f.discardVisibleArrivals(),1);assert.equal(f.row(),null);
 });

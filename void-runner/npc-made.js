@@ -739,20 +739,20 @@
    let record=null,success=false;
    try{
     const c=chars()[id],district=root.VoidBabylon?.district,g=district?.gates,C=root.VoidLiveContent,X=NPX();
-    const same=()=>gateSourcePolicy()===ownedDriver&&root.VoidBabylon?.district===district&&district?.gates===g&&
+    const same=(expected=owner,retained=owner)=>gateSourcePolicy()===ownedDriver&&root.VoidBabylon?.district===district&&district?.gates===g&&
      g?.quarter===where.quarter&&root.VoidLiveContent===C&&NPX()===X&&scene.isDisposed===false&&
      owner.account===mountedAccount&&owner.session===mountedSession&&owner.quarter===where.quarter&&
      Number.isSafeInteger(owner.leg)&&owner.leg>0&&Number.isFinite(owner.x)&&Number.isFinite(owner.z)&&
-     sourceLedger.read(mountedAccount,id)===owner&&destinationRegistry.retainedOwner(id)===owner&&
+     sourceLedger.read(mountedAccount,id)===expected&&destinationRegistry.retainedOwner(id)===retained&&
      !people.has(id)&&!sourceSuppressed(id)&&c&&chars()[id]===c&&present(id)&&!atHome(c)&&!convo();
-    const eligible=()=>{
-     if(!same())return false;
+    const eligible=(expected=owner,retained=owner)=>{
+     if(!same(expected,retained))return false;
      const P=C?.scheduledTravelPlan?.(id),projected=X?.scheduledScenePlan?.(id,P,HERE);
      return !!P&&!!projected&&HERE.has(projected.area)&&projected.entry?.x===owner.x&&projected.entry?.z===owner.z&&
       Ar?.areaOf?.({x:owner.x,z:owner.z},projected.area)===projected.area&&
-      root.VoidNPCEscort?.mayEnter?.(id,projected.area,{x:owner.x,z:owner.z})?.ok===true&&same();
+      root.VoidNPCEscort?.mayEnter?.(id,projected.area,{x:owner.x,z:owner.z})?.ok===true&&same(expected,retained);
     };
-    const current=candidate=>eligible()&&rendererAttest(owner,candidate)===true&&eligible()&&
+    const current=(candidate,expected=owner,retained=owner)=>eligible(expected,retained)&&rendererAttest(expected,candidate)===true&&eligible(expected,retained)&&
      (!candidate||candidate.identity.getScene?.()===scene&&candidate.identity.isDisposed?.()===false&&
       candidate.identity.isEnabled?.()===false&&candidate.identity.position.x===owner.x&&candidate.identity.position.z===owner.z);
     if(!current(null)||modelOf(c.model)?.clips?.includes('idle')!==true)return null;
@@ -776,8 +776,33 @@
     const candidate=Object.freeze({account:owner.account,session:owner.session,actor:id,generation:owner.generation,
      leg:owner.leg,quarter:owner.quarter,identity:n,controller:g,scene});
     if(!current(candidate))return null;
+    // Hold the same disabled clone across pending private-scene cleanup.
+    // A successful same-leg CAS changes the expected ledger row, not the
+    // authored route or the actor's position. Never publish on this step.
+    let adopting=false,adopted=null;
+    const stagedCurrent=(expected=owner,retained=owner)=>{
+     try{return stagedVisibleArrivals.get(id)===record&&current(candidate,expected,retained)&&
+      stagedVisibleArrivals.get(id)===record;}catch{return false;}
+    };
+    const reboundCurrent=()=>!!adopted&&stagedCurrent(adopted,null);
+    function adopt(){
+     if(adopting)return null;
+     if(adopted)return reboundCurrent()?adopted:null;
+     if(!stagedCurrent()||typeof destinationRegistry.adoptVisibleArrival!=='function')return null;
+     adopting=true;
+     try{
+      const next=destinationRegistry.adoptVisibleArrival(owner,candidate,()=>stagedCurrent());
+      if(!next)return null; // pending cleanup is retryable with the same clone
+      adopted=next;
+      if(!['account','session','actor','generation','leg','quarter','x','z'].every(k=>next[k]===owner[k])||
+       next.identity!==n||next.controller!==g||!reboundCurrent()){
+       discardVisibleArrival(record);return null;
+      }
+      return next;
+     }catch{return null;}finally{adopting=false;}
+    }
     success=true;
-    return Object.freeze({candidate,current:()=>{try{return stagedVisibleArrivals.get(id)===record&&current(candidate);}catch{return false;}},
+    return Object.freeze({candidate,current:()=>stagedCurrent(),adopt,reboundCurrent,
      discard:()=>discardVisibleArrival(record)});
    }catch{return null;}finally{
     if(!success&&record)discardVisibleArrival(record);
