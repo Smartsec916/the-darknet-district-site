@@ -436,7 +436,7 @@ test('automatic gate admission remains inactive without explicit positive genera
 test('opted-in scheduler acquires one exact initial departure and does not reacquire while busy',()=>{
  const x=automaticAdmissionFixture(7);assert.equal(x.poll(),x.token);assert.equal(x.calls(),1);
  assert.equal(x.ledger.read('pilot',x.f.id).generation,7);assert.equal(x.poll(),null);assert.equal(x.calls(),1);
- assert.ok(read('npc-made.js').includes('sync();cleanupGateSources();tryAcquireGateDeparture();'));
+ assert.ok(read('npc-made.js').includes('sync();cleanupGateSources();if(stagedGateMayAcquire())tryAcquireGateDeparture();'));
 });
 test('automatic acquisition respects fresh mission priority, foreign ownership, lost scope and reentry',()=>{
  for(const change of [x=>x.f.state.mission=true,x=>x.f.state.foreign=true,x=>x.disable()]){

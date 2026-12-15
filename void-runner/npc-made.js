@@ -726,7 +726,7 @@
      if(has(c.model)){away.delete(id);arrive(id,c,P);}else ask(c.model);}}
    if(L&&Array.isArray(L.interactions))for(const [id,p] of people){const it=itemFor(id,p.c),k=L.interactions.indexOf(it),want=p.node.isEnabled()&&!p.going&&!sourceSuppressed(id)&&!gatePinned(p);if(want&&k<0)L.interactions.push(it);else if(!want&&k>=0)L.interactions.splice(k,1);}
    nameCards();}
-  function tick(dt){if(disposed)return;clock+=dt;if((scan-=dt)<=0){scan=.25;try{ownedDriver?.reconcileAbandonedClaim?.();ownedDriver?.stepSettlement?.();sync();cleanupGateSources();tryAcquireGateDeparture();}catch(e){try{console.warn('[VOID//RUNNER made givers]',e);}catch{}}}const cam=scene.activeCamera?.globalPosition||null;for(const p of people.values())if(!sourceSuppressed(p.id))try{step(p,dt,cam);}catch{}}
+  function tick(dt){if(disposed)return;clock+=dt;if((scan-=dt)<=0){scan=.25;try{ownedDriver?.reconcileAbandonedClaim?.();ownedDriver?.stepSettlement?.();sync();cleanupGateSources();if(stagedGateMayAcquire())tryAcquireGateDeparture();}catch(e){try{console.warn('[VOID//RUNNER made givers]',e);}catch{}}}const cam=scene.activeCamera?.globalPosition||null;for(const p of people.values())if(!sourceSuppressed(p.id))try{step(p,dt,cam);}catch{}advanceStagedGateDestination(dt,clock);}
   // Explicitly injected ledger enables construction. Automatic acquisition also
   // requires a trusted caller's explicit positive mount generation.
   const ownedDriver=sourceOwnership===null&&sourceLedger&&where.scene==='street'
@@ -819,7 +819,7 @@
   // and the registry supplied by the renderer's trusted street lifecycle.
   // Destination geometry/disposal verification remains a renderer obligation.
   // No tick, scan, asset import or automatic acquisition is initiated here.
-  let stagingGateDestination=false,stagedGateDestination=null;
+  let stagingGateDestination=false,stagedGateDestination=null,stagedGateApi=null,stagedGateFrameBusy=false,stagedGateStopRequested=false;
   function stageGateDestinationTransfer(deps={}){
    if(stagingGateDestination||stagedGateDestination||!ownedDriver||!sourceLedger||!destinationRegistry||
       typeof rendererSceneEvidence?.register!=='function'||typeof rendererSceneEvidence?.confirm!=='function')return null;
@@ -844,9 +844,53 @@
     if(!current()){transfer.requestStop();return null;}
     // Until verified cleanup and onward-leg admission exist, this mount
     // must not replace an existing pump even when it reports blocked.
-    stagedGateDestination=transfer;
+    stagedGateDestination=transfer;stagedGateApi=api;
     return transfer;
    }catch{return null;}finally{stagingGateDestination=false;}
+  }
+  // Drive only a single-use pump explicitly staged by the trusted mount.
+  // No ordinary street enables acquisition: its generation remains null.
+  function stagedGateOptedIn(){
+   return Number.isSafeInteger(sourceGeneration)&&sourceGeneration>0;
+  }
+  function stagedGateCurrent(pump){
+   return !!pump&&!disposed&&!stagedGateStopRequested&&pump===stagedGateDestination&&
+    root.VoidNpcDestination===stagedGateApi&&gateSourcePolicy()===ownedDriver;
+  }
+  function stagedGateMayAcquire(){
+   try{
+    const pump=stagedGateDestination;
+    return stagedGateOptedIn()&&!stagedGateFrameBusy&&stagedGateCurrent(pump)&&
+     pump.status()==='waiting'&&stagedGateCurrent(pump);
+   }catch{return false;}
+  }
+  function stopStagedGateFrame(pump){
+   if(disposed||stagedGateStopRequested||pump!==stagedGateDestination)return;
+   stagedGateStopRequested=true;
+   // The pump may refuse a stop once a receipt is consumed. Never undo
+   // settlement or release the ledger here.
+   try{pump.requestStop();}catch{}
+  }
+  function advanceStagedGateDestination(dt,time){
+   const pump=stagedGateDestination;
+   if(!stagedGateOptedIn()||!pump||disposed||stagedGateStopRequested||stagedGateFrameBusy||
+      !Number.isFinite(dt)||dt<=0||!Number.isFinite(time))return false;
+   stagedGateFrameBusy=true;
+   const finish=failed=>{
+    try{if(failed||!stagedGateCurrent(pump))stopStagedGateFrame(pump);}
+    catch{stopStagedGateFrame(pump);}
+    finally{stagedGateFrameBusy=false;}
+   };
+   try{
+    if(!stagedGateCurrent(pump)){finish(true);return false;}
+    const phase=pump.status();
+    if(!stagedGateCurrent(pump)){finish(true);return false;}
+    if(!['waiting','crossing','settling'].includes(phase)){finish(false);return false;}
+    // One outstanding asynchronous preparation/frame at a time. A terminal
+    // pump cannot trigger another automatic source admission.
+    Promise.resolve(pump.advance(Math.min(dt,.08),time)).then(()=>finish(false),()=>finish(true));
+    return true;
+   }catch{finish(true);return false;}
   }
   const self={tick,claimGateDeparture,registerGateSource,cleanupGateSources,reconcileDisposedGateSources,stageGateDestinationTransfer,
    isGateSourceDisposed:()=>disposed,

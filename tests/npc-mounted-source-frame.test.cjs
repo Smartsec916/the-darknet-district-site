@@ -82,22 +82,23 @@ test('refused owned cancellation never falls back to raw controller release',()=
 });
 
 
-function stagedDestinationFixture(sourceText,{registry=true,evidence=true}={}){
+function stagedDestinationFixture(sourceText,{registry=true,evidence=true,generation=1}={}){
  const a=sourceText.indexOf('  let stagingGateDestination=false,'),b=sourceText.indexOf('  const self={tick,claimGateDeparture',a);
  assert.ok(a>=0&&b>a);
  const ownedDriver={},self={},session={},user={uid:'pilot'},engine={},B={},A={},looks={},destinationRegistry=registry?{}:null;
  let actualSession=session,actualUser=user,active=true,controllerCalls=0,transferCalls=0,stops=0,controllerHook=()=>{},transferHook=()=>{};
  const owner={account:'pilot',actor:'monk',session},sourceLedger={read:(account,actor)=>account==='pilot'&&actor==='monk'?owner:null};
- let controllerOptions,transferOptions;
- const controller={},transfer={requestStop(){stops++;},status:()=> 'waiting'};
+ let controllerOptions,transferOptions,phase='waiting',advanceHook=()=>phase;
+ const frames=[];
+ const controller={},transfer={requestStop(){stops++;},status:()=>phase,advance(dt,time){frames.push([dt,time]);return advanceHook();}};
  const api={createReservedDestinationController(o){controllerCalls++;controllerOptions=o;controllerHook();return controller;},
   createReservedDestinationTransfer(o){transferCalls++;transferOptions=o;transferHook();return transfer;}};
  const root={VoidNpcDestination:api},scene={getEngine:()=>engine};
  const rendererSceneEvidence=evidence?Object.freeze({register:()=>true,confirm:()=>true}):null;
  const dependencies={ownedDriver,sourceLedger,destinationRegistry,rendererSceneEvidence,root,gateSourcePolicy:()=>active?ownedDriver:null,scene,NPL:()=>looks,
-  sessionNow:()=>actualSession,userNow:()=>actualUser,mountedSession:session,mountedUser:user,mountedAccount:'pilot',B,A,quality:'medium',self};
- const stage=new Function(...Object.keys(dependencies),sourceText.slice(a,b)+'return stageGateDestinationTransfer;')(...Object.values(dependencies));
- return {stage,ownedDriver,self,sourceLedger,destinationRegistry,rendererSceneEvidence,controller,transfer,engine,B,A,looks,owner,root,user,
+  sessionNow:()=>actualSession,userNow:()=>actualUser,mountedSession:session,mountedUser:user,mountedAccount:'pilot',B,A,quality:'medium',self,sourceGeneration:generation,disposed:false};
+ const {stage,ready,frame}=new Function(...Object.keys(dependencies),sourceText.slice(a,b)+'return {stage:stageGateDestinationTransfer,ready:stagedGateMayAcquire,frame:advanceStagedGateDestination};')(...Object.values(dependencies));
+ return {stage,ready,frame,frames,phase:v=>phase=v,advanceHook:f=>advanceHook=f,ownedDriver,self,sourceLedger,destinationRegistry,rendererSceneEvidence,controller,transfer,engine,B,A,looks,owner,root,user,
   controllerOptions:()=>controllerOptions,transferOptions:()=>transferOptions,counts:()=>[controllerCalls,transferCalls,stops],
   controllerHook:f=>controllerHook=f,transferHook:f=>transferHook=f,active:v=>active=v,session:v=>actualSession=v,userNow:v=>actualUser=v};
 }
@@ -142,6 +143,52 @@ test('actual made actor mount accepts the renderer registry and exposes staging 
  assert.match(source,/function start\(\{[^\n]*destinationRegistry=null/);
  assert.match(source,/const self=\{tick,claimGateDeparture,registerGateSource,cleanupGateSources,reconcileDisposedGateSources,stageGateDestinationTransfer,/);
  assert.equal((source.match(/stageGateDestinationTransfer\(/g)||[]).length,1);
+});
+
+test('automatic mounted destination frames require explicit staging and positive generation',()=>{
+ const missing=stagedDestinationFixture(source);
+ assert.equal(missing.ready(),false);assert.equal(missing.frame(.08,1),false);
+ for(const generation of [null,0,-1,1.5,'1',Infinity]){
+  const f=stagedDestinationFixture(source,{generation});assert.ok(f.stage({}));
+  assert.equal(f.ready(),false);assert.equal(f.frame(.08,1),false);assert.deepEqual(f.frames,[]);
+ }
+});
+test('staged destination frame bounds time step, serializes preparation, and refuses terminal admission',async()=>{
+ const f=stagedDestinationFixture(source);assert.ok(f.stage({}));assert.equal(f.ready(),true);
+ let resolve;f.advanceHook(()=>new Promise(r=>resolve=r));
+ assert.equal(f.frame(.5,3),true);assert.deepEqual(f.frames,[[.08,3]]);
+ assert.equal(f.ready(),false);assert.equal(f.frame(.08,4),false);
+ f.phase('crossing');resolve('crossing');await Promise.resolve();
+ assert.equal(f.ready(),false);f.advanceHook(()=>{f.phase('retained');return 'retained';});
+ assert.equal(f.frame(.04,5),true);await Promise.resolve();
+ assert.deepEqual(f.frames,[[.08,3],[.04,5]]);
+ assert.equal(f.frame(.08,6),false);assert.equal(f.ready(),false);
+ assert.deepEqual(f.counts(),[1,1,0]);
+});
+test('staged destination rejects invalid frames and stops once on lost source scope',async()=>{
+ const f=stagedDestinationFixture(source);f.stage({});
+ for(const [dt,time] of [[0,1],[-1,1],[NaN,1],[.08,Infinity]])assert.equal(f.frame(dt,time),false);
+ assert.deepEqual(f.frames,[]);let resolve;f.advanceHook(()=>new Promise(r=>resolve=r));
+ assert.equal(f.frame(.08,1),true);f.active(false);resolve('waiting');await Promise.resolve();
+ assert.deepEqual(f.counts(),[1,1,1]);f.active(true);
+ assert.equal(f.ready(),false);assert.equal(f.frame(.08,2),false);assert.deepEqual(f.counts(),[1,1,1]);
+});
+test('staged destination module replacement refuses frames before the pump runs',()=>{
+ const f=stagedDestinationFixture(source);f.stage({});f.root.VoidNpcDestination={};
+ assert.equal(f.ready(),false);assert.equal(f.frame(.08,1),false);
+ assert.deepEqual(f.frames,[]);assert.deepEqual(f.counts(),[1,1,1]);
+});
+test('staged destination frame prevents reentry and stops on rejected work',async()=>{
+ const f=stagedDestinationFixture(source);f.stage({});
+ f.advanceHook(()=>{assert.equal(f.frame(.08,2),false);return Promise.reject(Error('simulated failure'));});
+ assert.equal(f.frame(.08,1),true);await Promise.resolve();
+ assert.deepEqual(f.frames,[[.08,1]]);assert.deepEqual(f.counts(),[1,1,1]);assert.equal(f.ready(),false);
+});
+test('mounted scheduler polls admission only with a waiting staged pump and drives it after actor frames',()=>{
+ const a=source.indexOf('  function tick(dt){if(disposed)return;'),b=source.indexOf('  const ownedDriver=',a);
+ const tick=source.slice(a,b);
+ assert.ok(tick.includes('sync();cleanupGateSources();if(stagedGateMayAcquire())tryAcquireGateDeparture();'));
+ assert.ok(tick.indexOf('step(p,dt,cam)')<tick.indexOf('advanceStagedGateDestination(dt,clock)'));
 });
 
 function mountedDisposalFixture(sourceText,{pump=true,stopResult=true,throwOnStop=false}={}){
