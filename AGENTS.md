@@ -1,5 +1,7 @@
 # AGENTS.md
 
+**Permanent campaign and skirmish parity.** Both modes must consume the same simulation and authoritative balancing configuration for equivalent equipment, movement, physics, AI, controls and feedback. Keep practice inventory, currency, records, discoveries and reputation separate. Only scenario parameters such as goals, population, restrictions and difficulty may vary. Add matched behavioral tests including an edited shared value. Never tune a second table for practice.
+
 Consult the [faction continuity reference](docs/void-runner/design-source/10-faction-homeworlds.md) before changing story, characters, worlds, commerce or progression. It records the owner’s decisions on Mission 014, the Nexus and future surface access.
 
 New browser-ready game assets of 1 MiB or larger go to Cloudflare R2. Run `npm run asset:publish -- <local-public-export> <logical-game-path>`, then commit the verified manifest entry and its consumer. Keep licensed originals in the private asset repository. See [the game asset publishing guide](docs/development/GAME_ASSET_PUBLISHING.md).
