@@ -343,6 +343,6 @@ async function checkAssignments(content,previous){
   checked.add(model);
  }}finally{scene.dispose();engine.dispose();}
 }
-const api={mouthLandmarks,labelFaceParts,stationMouth,prepareFace,assignedModels,checkAssignments,cinematic,start,systemVoice,bind,resolve,inspect,pose,preferences,configure,animate};
+const api={mouthLandmarks,labelFaceParts,stationMouth,prepareFace,assignedModels,checkAssignments,cinematic,start,systemVoice,bind,resolve,inspect,pose,preferences,configure,animate,isSpeaking:node=>sessions.has(node)};
 if(typeof module==='object'&&module.exports)module.exports=api;else root.VoidLipSync=api;
 })(globalThis);

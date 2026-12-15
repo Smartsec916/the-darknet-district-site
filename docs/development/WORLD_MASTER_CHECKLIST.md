@@ -1,5 +1,7 @@
 # Void Runner development checklist
 
+**15 Dec 2026 · NPC idle and conversation focus.** Shared standing rigs vary their gestures and soften large imported idle turns. Dialogue gaze passes to the next speaker immediately and holds through player replies. See [measurements, coverage and remaining gates](NPC_CONVERSATION_FOCUS.md). Keep authored walks, gestures, and encounter staging in control. Private review edits remain outside the repository.
+
 Verified public baseline on 14 December 2026 is Alpha 1.726, main bff67549c (#863). Track one implementation per requirement. A tick means a specific delivered milestone has recorded evidence. Open items include earlier work needing a repeat or a broader pass. The [mission and asset ledger](VISUAL_FIDELITY_ROADMAP.md), [art standards](../VOID_RUNNER_ART_DIRECTION.md), [roadmap](AI_ROADMAP.md) and [handoff](AI_HANDOFF.md) are part of this checklist. Record the exact commit, tests, visuals, measured limits and next task after each stage.
 
 The [visual coverage index](WORLD_FIDELITY_COVERAGE.md) maps 648 source entries from four distinct attachments to 568 checks. Use it alongside sections 02 and 03. Later specific instructions and the release boundary in this checklist govern conflicts.

@@ -19,6 +19,8 @@
  let B=null,M=null,qT=null,ID=null;   // Babylon is loaded after the game scripts: taken when the first 3D scene appears
  let scene=null,before=null,after=null,current=null,lastWho=null,lastPlace=null,missed=null,last=performance.now();
  const encounterFigures=new WeakSet();
+ // Let the previous speaker settle independently while the next one engages.
+ const leaving=new Map();
  const isPlayer=n=>/^remote-player:|^player|avatar|walker/i.test(n?.name||'');
  // VR companions (vr-suite.js) have their own attention pass; a second head turn on top of it would fight it. Never theirs (17 Nov 2026).
  const isCompanion=n=>{for(let p=n;p;p=p.parent)if(p.metadata?.companion)return true;return false;};
@@ -45,10 +47,18 @@
   const who=wanted(),cam=scene.activeCamera;
   if(!who)missed=null;
   if(who&&who!==missed&&(!current||current.who!==who)){const node=speaker(scene,who);if(!node)missed=who;   // nobody to turn (a voice without a figure here): not searched again every frame
-  if(node&&node!==current?.node){if(current&&current.weight>.02){current.release=true;}else{current=start(node);if(current)current.who=who;}}else if(current&&node===current.node){current.who=who;current.release=false;}}
+  if(node&&node!==current?.node){
+   if(current&&current.weight>.02)leaving.set(current.node,current);
+   current=leaving.get(node)||start(node);leaving.delete(node);
+   if(current)current.who=who;else missed=who;
+  }else if(current&&node===current.node)current.who=who;}
+  for(const [node,c] of leaving){
+   if(!cam||c.weight<.01||node.isDisposed()||c.bones.Head.isDisposed?.()||!node.isEnabled())leaving.delete(node);
+   else pose(c,cam,false,dt,true);
+  }
   if(!current||!cam)return;
   if(current.node.isDisposed()||current.bones.Head.isDisposed?.()){current=null;missed=null;return;}   // the figure was replaced (a model arriving late): found again next frame
-  const c=current,active=!!who&&!c.release&&c.who===who;
+  const c=current,active=!!who&&c.who===who;
   if(!active&&c.weight<.01){current=null;return;}
   pose(c,cam,active,dt,true);
  }
@@ -135,15 +145,20 @@
  };
  // Who should be looking: the current line's speaker in a walking conversation (and while its choice is on screen).
  function wanted(){try{const open=typeof walkingLocation!=='undefined'&&walkingLocation&&typeof walker!=='undefined'&&walker;if(!open)return null;
-  if(typeof speech!=='undefined'&&speech?.lines?.[speech.index]){lastWho=speech.lines[speech.index].who;return lastWho;}
+  if(typeof speech!=='undefined'&&speech?.lines?.[speech.index]){
+   const who=speech.lines[speech.index].who;
+   if(!/^(you|player)$/i.test(who))lastWho=who;
+   return lastWho;
+  }
   return root.VoidConversationUI?.isOpen?lastWho:null;}catch{return null;}}
  function initialize(){if(!B&&root.BABYLON){B=root.BABYLON;M=new B.Matrix();qT=new B.Quaternion();ID=B.Quaternion.Identity();}}
  function attach(sc){if(scene===sc)return;try{if(scene&&!scene.isDisposed){scene.onBeforeAnimationsObservable.remove(before);scene.onAfterAnimationsObservable.remove(after);}}catch{}
-  scene=sc;current=null;missed=null;if(!sc)return;
-  before=sc.onBeforeAnimationsObservable.add(()=>{try{undo();}catch(e){current=null;}});
+  scene=sc;current=null;missed=null;lastWho=null;leaving.clear();if(!sc)return;
+  before=sc.onBeforeAnimationsObservable.add(()=>{try{undo();for(const c of leaving.values())undo(c);}catch(e){current=null;leaving.clear();}});
   after=sc.onAfterAnimationsObservable.add(()=>{const now=performance.now(),dt=Math.min(.1,(now-last)/1000);last=now;try{apply(dt);}catch(e){console.warn('[VOID npc look]',e);current=null;}});}
  // The interaction the player used last: finds a speaker whose line name is not its figure's id (Bartender).
  if(typeof talk==='function'){const prior=talk;talk=function(...args){try{const t=typeof walkTarget!=='undefined'&&walkTarget;lastPlace=t?{x:t.position[0],z:t.position[2]}:null;}catch{lastPlace=null;}return prior.apply(this,args);};}
  if(typeof update==='function'){const prior=update;update=function(...args){const r=prior(...args);try{const sc=root.VoidBabylon?.scene||null;if(sc)initialize();if(sc!==scene&&B)attach(sc&&!sc.isDisposed?sc:null);}catch{}return r;};}
  Object.defineProperty(api,'current',{get(){return current?{who:current.who,character:current.node.metadata?.character,...current.debug}:null;}});
+ api.focused=node=>leaving.has(node)||leaving.has(node.parent)||!!current&&(current.node===node||node.parent===current.node||node.isDescendantOf?.(current.node));
 })(globalThis);

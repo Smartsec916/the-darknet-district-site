@@ -79432,7 +79432,7 @@
       "spawn"
     ]
   },
-  "revision": "dc84092e62427131",
+  "revision": "64e381e1f023655a",
   "missions": [
     {
       "title": "GROUND TRAINING",
@@ -94951,6 +94951,12 @@
       "kind": "source-reference"
     },
     {
+      "source": "void-runner/idle-life.js",
+      "line": 161,
+      "text": "},-1,true); // apply before dialogue gaze and facial controls",
+      "kind": "source-reference"
+    },
+    {
       "source": "void-runner/imported-speech.js",
       "line": 1,
       "text": "/* Imported dialogue has no transcript-aligned master. Bake compact acoustic",
@@ -100244,13 +100250,19 @@
     },
     {
       "source": "void-runner/npc-look.js",
-      "line": 138,
-      "text": "if(typeof speech!=='undefined'&&speech?.lines?.[speech.index]){lastWho=speech.lines[speech.index].who;return lastWho;}",
+      "line": 148,
+      "text": "if(typeof speech!=='undefined'&&speech?.lines?.[speech.index]){",
       "kind": "source-reference"
     },
     {
       "source": "void-runner/npc-look.js",
-      "line": 148,
+      "line": 149,
+      "text": "const who=speech.lines[speech.index].who;",
+      "kind": "source-reference"
+    },
+    {
+      "source": "void-runner/npc-look.js",
+      "line": 162,
       "text": "Object.defineProperty(api,'current',{get(){return current?{who:current.who,character:current.node.metadata?.character,...current.debug}:null;}});",
       "kind": "source-reference"
     },
@@ -103593,7 +103605,7 @@
     "void-runner/corporate-security.js": "dab3f0b81984694d41bd7364a2f6ed2f3bd89eeff74b4ef9db493b037220c8e4",
     "void-runner/corporate.js": "44e87ff810126250fb5005ac91f0dd05c0c71ebba394e73b66baf8313492a319",
     "void-runner/crosswalks.js": "69acf44a540a6ba7314d68bf38fa74ad93482ca993629675eae3ca0d8a9a1d60",
-    "void-runner/crowd.js": "5a848b474e9c2d52d46805c176788d37eea4e6c275f5379dda4acd4bdc6ea3f4",
+    "void-runner/crowd.js": "3f6d063721ceed8dc38900981b44750ea8c002286055c61e8104fadedc498cff",
     "void-runner/cult-room-build.js": "27743a84e3ad1dc95ec256c31698f8596bda71fd10537062821d4d51ea242c3d",
     "void-runner/cult-room-editor.js": "9b23ec2070f4f29563f029af14e960326abacd20403bf53842c86af8535be865",
     "void-runner/cult-room.js": "e4c485f0586d02c2aae26b5bfb4940f4e8abc434726aa42e9044734565431a1c",
@@ -103664,7 +103676,7 @@
     "void-runner/hotel-scores.js": "3ef8f9b4ebf0eb58093a52caf931d4f419943eb76c41d93aa5e0303301390dbc",
     "void-runner/hud-data.js": "217cade3f7bf11efd5bba2bfe6db173f50def10ed681cc304968beb55e2ac685",
     "void-runner/hud-math.js": "2c1bbf16c306bd1e1d6186db92938e391aba7aea8eb9fe4a671053771abf728c",
-    "void-runner/idle-life.js": "fa80647e619db7e65b5a01b743a2939dc8df248415869ab561ae77e0d6e99dbb",
+    "void-runner/idle-life.js": "37042ba193ce3ac363d9ff7247c49e760948781c602fb9f516c6ea258102411d",
     "void-runner/imported-speech.js": "13f9e5f78dbef0371420983160ba927960dbde76cd47ff95dda5e48f70bf4ebf",
     "void-runner/input-state.js": "f64f8788a0494ba27ab857be8ac7bcacc79ba9150f1f90eeb85c50848e108883",
     "void-runner/input.js": "8ae0e2231d5729f0ad34fa9186f9242e998bd6f5322c147d1f7f18a607721f74",
@@ -103759,8 +103771,8 @@
     "void-runner/npc-escort.js": "6068fef6619642184dee87d757380940f4d8a3fc2129203eb7234268e572e5e9",
     "void-runner/npc-gestures.js": "6bae4ee5f32d94ace98b05e0418ef448128342ad1e58d471763328ea3b02668a",
     "void-runner/npc-library.js": "e844f74f5cc952adea5b83494d9ab29b9d4344ff29fd283a6d6560a1a9f408b2",
-    "void-runner/npc-lip-sync.js": "71fe2198c989be989a8876edf557ff978b67d75f9fcf009ec0cf2f2442fe47c8",
-    "void-runner/npc-look.js": "ce6c09598c7763d141af30723787792c0090fef19dce623c80d57d3a7a873514",
+    "void-runner/npc-lip-sync.js": "e288ea01d3453de2b025b27fd431f2d9199074d4e4d969f0cabacb64c87a9f3f",
+    "void-runner/npc-look.js": "c586030353064d278c7c0c5f31daa8266c0f8b4952118bf062c643565ef0af5b",
     "void-runner/npc-looks.js": "733033d838fddc6a7fcc448619b1c3829fae46fa3465007796406145f494ddc6",
     "void-runner/npc-made.js": "335ba0ada0121d269303471c71d250e31750a66e3e0caf06fe7e190df026786b",
     "void-runner/npc-map.js": "6e5e33b47b1b088f43f414c02ac38fe5f5c61d136e1d6efc1573c46ba2c62368",
