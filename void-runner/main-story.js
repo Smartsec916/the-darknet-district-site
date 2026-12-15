@@ -220,11 +220,14 @@
     say:[IRIS('BR-04. That\'s our camera.'),IRIS('The feed is routed through a private server facility in the Corporate District. We won\'t be able to access it from here.'),IRIS('But now we know exactly where to look.'),IRIS('I\'ve marked the facility on your map. We\'re going to have to get inside.')]}],
   ending:{npc:'',place:'',label:'',say:[]},choices:[],unlocks:[]};
  // The network facility behind the Corporate District's MAINTENANCE DOOR (the back alley; corporate.js corp-back-door; apartments.js CORP_DOORS)
- const FACILITY_LOC={id:'facility',door:'biz-corp-s-40',from:'patrols',entry:'maint.s0',modules:[{id:'maint',type:'maint-corridor',x:10,z:10,rot:0,floor:0},{id:'lobby',type:'elevator-lobby',x:9,z:13,rot:0,floor:0},{id:'hall',type:'hall-office',x:6,z:11,rot:1,floor:0},{id:'security',type:'bar-back',x:11,z:10,rot:0,floor:0},{id:'servers',type:'server-room',x:9,z:15,rot:0,floor:0}]};
+ const FACILITY_ANNEXES=[{id:'records',type:'office-private',x:7,z:13,rot:1,floor:0},{id:'stores',type:'storage',x:12,z:13,rot:0,floor:0}];
+ const FACILITY_LOC={id:'facility',door:'biz-corp-s-40',from:'patrols',entry:'maint.s0',modules:[{id:'maint',type:'maint-corridor',x:10,z:10,rot:0,floor:0},{id:'lobby',type:'elevator-lobby',x:9,z:13,rot:0,floor:0},{id:'hall',type:'hall-office',x:6,z:11,rot:1,floor:0},{id:'security',type:'bar-back',x:11,z:10,rot:0,floor:0},{id:'servers',type:'server-room',x:9,z:15,rot:0,floor:0},...FACILITY_ANNEXES]};
  const M009={id:'m009-ghost-in-the-network',number:9,title:'Ghost in the Network',type:'main',category:'Corporate infiltration / Advanced hacking',giver:'iris',location:'corporate',description:'',
   start:{how:'notification',channel:'notify',from:'iris',text:'Blackrock network facility: the Corporate District, the maintenance door on the back alley. Marked on your map.',when:{kind:'after-mission',mission:'m008-private-network'}},
   offer:[],apartments:[FACILITY_LOC],
-  combat:{places:{facility:'neutral'},armed:[{id:'lobby-guard',at:'facility/lobby',figure:'security',role:'patrol',x:-2,z:0,yaw:1.57,route:[[2,0]]},{id:'security-guard',at:'facility/security',figure:'security',role:'guard',x:1.5,z:1.5,yaw:3.14}],onDeath:'retry'},
+  combat:{places:{facility:'neutral'},armed:[{id:'lobby-guard',at:'facility/lobby',figure:'robot',role:'patrol',x:-2,z:-1,yaw:-1.57,
+   // Local lobby coordinates. Lead each return turn by 21 cm to account for waypoint arrival tolerance.
+   route:[[-4.12,-1],[-4.12,.65],[-4.12,-1.21],[5.6,-1],[5.6,1],[5.6,-1.21]]},{id:'security-guard',at:'facility/security',figure:'security',role:'guard',x:1.5,z:1.5,yaw:3.14}],onDeath:'retry'},
   cast:[{id:'facility-door',name:'Maintenance door',model:'marker',place:'corporate',x:-40,z:-90.4,y:1.2,until:'locate'}],
   objectives:[
    {id:'travel',kind:'enter',place:'corporate',via:'comms',label:'Travel to the Corporate District through the Function Gate.',npc:'',item:'',early:[],
@@ -234,7 +237,7 @@
    {id:'patrols',kind:'sneak',apt:'facility',mod:'servers',label:'Avoid security patrols.'},
    {id:'server-room',kind:'apt-enter',apt:'facility',mod:'servers',unseen:true,label:'Enter the server room.',npc:'',place:'',item:'',say:[],early:[]},
    {id:'core',kind:'apt-use',apt:'facility',mod:'servers',object:'core',unseen:true,label:'Locate the core server rack.',npc:'',place:'',item:'',say:[],early:[]},
-   {id:'advanced-hack',kind:'hack',ap:'facility/servers.s1',hold:20,stay:true,unseen:true,label:'Complete an advanced hacking challenge (the server room\'s access point: E, stay 20 seconds).',npc:'',place:'',item:'',say:[],early:[]},
+   {id:'advanced-hack',kind:'hack',ap:'facility/servers.s1',hold:20,stay:true,unseen:true,label:'Press E at the server panel. Stay near it for 20 seconds.',npc:'',place:'',item:'',say:[],early:[]},
    {id:'find-br04',kind:'apt-use',apt:'facility',mod:'servers',object:'terminal',unseen:true,label:'Locate camera BR-04 (the server room terminal).',npc:'',place:'',item:'',say:[],early:[]},
    {id:'remote-access',kind:'apt-use',apt:'facility',mod:'servers',object:'core',unseen:true,via:'comms',label:'Establish remote access through the V1 (E at the core rack).',npc:'',place:'',item:'',early:[],
     say:[IRIS('That\'s it. I\'ve established a connection to the camera.'),IRIS('The camera isn\'t transmitting yet, but I\'ve configured your device to notify you the moment it becomes active.'),IRIS('Get somewhere safe. When that camera comes online, I want you to record everything.')]},
@@ -433,8 +436,26 @@
   }
   return changes;
  }
+ // Older editor exports shadow the bundled mission. Only refresh the exact stock floor
+ // and stock patrol together. Preserve custom layouts, routes, cast and save objective IDs.
+ function refreshFacility(tree){
+  if(tree?.id!==TREE_ID)return 0;
+  const m=tree.missions?.find(x=>x?.id===M009.id),loc=m?.apartments?.find(x=>x.id==='facility');
+  const guard=m?.combat?.armed?.find(x=>x.id==='lobby-guard');
+  const old=FACILITY_LOC.modules.slice(0,-FACILITY_ANNEXES.length);
+  if(!loc||loc.entry!==FACILITY_LOC.entry||loc.door!==FACILITY_LOC.door||loc.modules?.length!==old.length||
+     !old.every(p=>loc.modules.some(q=>p.id===q.id&&p.type===q.type&&p.x===q.x&&p.z===q.z&&p.rot===(q.rot??0)&&p.floor===(q.floor??0)))||
+     loc.links?.length||loc.locks?.length||!guard||guard.at!=='facility/lobby'||guard.figure!=='security'||guard.role!=='patrol'||
+     guard.x!==-2||guard.z!==0||guard.yaw!==1.57||JSON.stringify(guard.route)!=='[[2,0]]')return 0;
+  loc.modules.push(...FACILITY_ANNEXES.map(p=>({...p})));
+  const {figure,z,yaw,route}=M009.combat.armed.find(x=>x.id===guard.id);
+  Object.assign(guard,{figure,z,yaw,route:route.map(p=>p.slice())});
+  const step=m.objectives?.find(o=>o.id==='advanced-hack');
+  if(step?.hold===20&&step.label==='Complete an advanced hacking challenge (the server room\'s access point: E, stay 20 seconds).')step.label=M009.objectives.find(o=>o.id===step.id).label;
+  return 1;
+ }
  function refreshShipped(tree,shipped=TREE){
-  let changed=refreshFishDelay(tree)+refreshTeaInstruction(tree)+refreshCargoWarpGuide(tree);
+  let changed=refreshFacility(tree)+refreshFishDelay(tree)+refreshTeaInstruction(tree)+refreshCargoWarpGuide(tree);
   for(const m of (tree&&tree.missions)||[]){
    for(const o of (m&&m.objectives)||[]){
     const old=SUPERSEDED[m.id+'/'+o.id];if(!old)continue;
@@ -445,6 +466,6 @@
   }
   return changed;
  }
- const api={M004,M005,M006,M007,M008,M009,M010,M011,M012,CARGO_TREE,CARGO_TREE_ID,CARGO_LINES,ROOK_CARGO,IRIS_OK,IRIS_NEW,isApprovedCargo,REWARD,ALL_EVIDENCE,RITUAL,FISH_CALL,CORPORATE,APPROVED,DRAFT,PROPOSED,isProposed,FOLLOWUPS,GESTURES,TRANSLATION:{zh:ZH,en:EN},TREE_ID,SUPERSEDED,refreshTeaInstruction,refreshFishDelay,refreshCargoWarpGuide,refreshShipped,STORY_TREES,NUMBERS,MISSION_IDS,PLACEHOLDER,TREE,AWAKENING,EYES,OLD_NAME:'Main storyline',isPlaceholder,pad,label,trees,numbersIn,numberProblems,nextNumber};
+ const api={M004,M005,M006,M007,M008,M009,M010,M011,M012,CARGO_TREE,CARGO_TREE_ID,CARGO_LINES,ROOK_CARGO,IRIS_OK,IRIS_NEW,isApprovedCargo,REWARD,ALL_EVIDENCE,RITUAL,FISH_CALL,CORPORATE,APPROVED,DRAFT,PROPOSED,isProposed,FOLLOWUPS,GESTURES,TRANSLATION:{zh:ZH,en:EN},TREE_ID,SUPERSEDED,refreshTeaInstruction,refreshFishDelay,refreshCargoWarpGuide,refreshFacility,refreshShipped,STORY_TREES,NUMBERS,MISSION_IDS,PLACEHOLDER,TREE,AWAKENING,EYES,OLD_NAME:'Main storyline',isPlaceholder,pad,label,trees,numbersIn,numberProblems,nextNumber};
  if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.VoidMainStory=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

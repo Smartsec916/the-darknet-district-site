@@ -11,7 +11,10 @@ test('one timing for every sliding door: about 0.5-0.8 s to open, open before th
  assert.match(read('void-runner/apartment-build.js'),/hold=root\.VoidApartments\?\.DOOR\?\.hold\?\?1\.5,dur=root\.VoidApartments\?\.DOOR\?\.open\?\?\.6/,'the slider takes the shared timing');
  for(const f of ['apartment-integration.js','module-integration.js','ncz-underground-integration.js']){const s=read('void-runner/'+f);assert.ok(!/setTimeout\(\(\)=>(enterFlat|backToHall|backToStreet|cross|go)\([^)]*\)\)?,(450|350)\)/.test(s),f+': no fixed wait');assert.match(s,/DOOR/,f);}
  // a module door opens from 2.2 m (a run never meets the closed leaves at 0.6 s) and stays open while the player is within that range
- assert.match(read('void-runner/module-build.js'),/const s=\{id:d\.id,rec:d,range:2\.2,/);
+ const build=read('void-runner/module-build.js');
+ // Only the facility lobby's observation windows need a closer trigger for watching the patrol.
+ assert.match(build,/const vision=def\.apt\?\.id==='facility'&&d\.kind==='snap'&&both\.includes\('elevator-lobby'\);/);
+ assert.match(build,/const s=\{id:d\.id,rec:d,range:vision\?1\.28:2\.2,/);
 });
 
 test('door views: every key is baked, small, and every kind of door shows one',()=>{

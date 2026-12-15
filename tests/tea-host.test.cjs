@@ -67,7 +67,7 @@ test('the lucky cat: one shared model and stand-in (Milked\'s reception and the 
 test('sliding doors open for NPCs passing (as the street doors do for residents), never a door to the street, and the player\'s own range is unchanged',()=>{
  const d={x:0,z:0};assert.equal(M.doorWanted(d,{x:1.7,z:0},[]),true);assert.equal(M.doorWanted(d,{x:1.9,z:0},[]),false);assert.equal(M.doorWanted(d,null,[{x:1.5,z:0}]),true,'an NPC 1.5 m away');
  assert.equal(M.doorWanted(d,null,[{x:3,z:0},{x:NaN,z:0}]),false);assert.equal(M.doorWanted({...d,shut:true},{x:0,z:0},[{x:0,z:0}]),false,'a street exit never slides open');
- const b=read('void-runner/module-build.js');assert.match(b,/d\.near\(M\.doorWanted\(d\.rec,p,people,d\.range\)\)/);assert.match(b,/VoidMadeNPCs\?\.live/);assert.match(b,/escortIndoors\?\.stats/);assert.match(b,/VoidStreetPair\?\.live/);});
+ const b=read('void-runner/module-build.js');assert.match(b,/d\.near\(M\.doorWanted\(d\.rec,p,people,d\.range,d\.npcRange\)\)/);assert.match(b,/npcRange:\(vision&&ax\) \? \.82 : undefined/);assert.match(b,/VoidMadeNPCs\?\.live/);assert.match(b,/escortIndoors\?\.stats/);assert.match(b,/VoidStreetPair\?\.live/);});
 
 test('placed people sit on the alcoves\' seats with the ledge\'s sit; the seats face into their alcove; the Avenue\'s ledges are unchanged',()=>{
  assert.deepEqual(U.SEATS.map(s=>s.yaw),[0,Math.round(Math.PI*1e4)/1e4,0,Math.round(Math.PI*1e4)/1e4,0,Math.round(Math.PI*1e4)/1e4]);

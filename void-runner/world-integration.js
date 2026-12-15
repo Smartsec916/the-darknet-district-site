@@ -301,7 +301,8 @@ update=function(dt){
   const next=VoidFlightNav.alignedMarker(routeMarkers,flightBasis().f,hop);
   if(next&&next!==current.destination)setFlightDestination(next);
  }
- const tracked=['play','walking'].includes(mode)&&!globalThis.VoidFlightSkirmish?.active?VoidMissions.tracked(state,C):null;setHudHidden(missionTracker,!tracked);if(tracked){const label=tracked.title+' / '+tracked.objective;if(missionTracker.textContent!==label)missionTracker.textContent=label;}
+ const tracked=['play','walking'].includes(mode)&&!globalThis.VoidFlightSkirmish?.active?VoidMissions.tracked(state,C):null;setHudHidden(missionTracker,!tracked);if(tracked){const connecting=globalThis.VoidApartments?.hacking?.job?.mission===tracked.id&&!!tracked.id;
+  const label=tracked.title+' / '+(connecting?'Access point connected':tracked.objective);if(missionTracker.textContent!==label)missionTracker.textContent=label;}
  // The on-screen reminder only shows in the starting area (Vesper); L opens the log anywhere.
  setHudHidden(missionLogButton,!state.universe.missionLogUnlocked||state.location!=='vesper'||!['play','walking'].includes(mode)||!!globalThis.VoidFlightSkirmish?.active);
  {const key=VoidInput.label(VoidInput.bindings.missionLog||'KeyL'),text='MISSION LOG · '+key;if(missionLogButton.textContent!==text)missionLogButton.textContent=text;
@@ -362,7 +363,9 @@ function drawMissionWaypoint(){
  const label=VoidUnits.fmtDist(o.length),pulse=reducedMotion?1:.75+.25*Math.sin(time*4),angle=o.bearing-walker.yaw,r=Math.min(W,H)*.15;
  ctx.save();ctx.globalAlpha=o.alpha;ctx.lineJoin='round';ctx.font='bold 13px Consolas, monospace';ctx.textAlign='center';
  // Ring sits below the crosshair so a goal straight ahead is pointed at near floor level.
- ctx.translate(W*.5+Math.sin(angle)*r,H*.7-Math.cos(angle)*r);ctx.rotate(angle);
+ // Keep the sightline through the Blackrock observation panes clear. Only shift a forward marker.
+ const sightline=walkingLocation?.apt?.id==='facility'?Math.max(0,Math.cos(angle))*.16:0;
+ ctx.translate(W*.5+Math.sin(angle)*r,H*(.7+sightline)-Math.cos(angle)*r);ctx.rotate(angle);
  const guideColor=goal.encounter?VoidGuideRoute.ENCOUNTER_COLOR:MISSION_YELLOW;
  ctx.shadowColor='#000';ctx.shadowBlur=12;ctx.fillStyle='rgba('+guideColor.rgb+','+(.6+.35*pulse)+')';ctx.strokeStyle=guideColor.ink;ctx.lineWidth=3;
  ctx.beginPath();ctx.moveTo(0,-26);ctx.lineTo(-17,10);ctx.lineTo(0,2);ctx.lineTo(17,10);ctx.closePath();ctx.stroke();ctx.fill();

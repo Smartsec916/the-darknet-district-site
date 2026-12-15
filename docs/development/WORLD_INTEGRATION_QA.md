@@ -1,5 +1,17 @@
 # City visits and local news · 14 December 2026
 
+## M009 facility patrol and countdown
+
+15 December 2026 · Ghost in the Network · development build
+
+- Original issue reproduced with a four-metre lobby patrol, a metal plate behind the window and a scrolling diagnostic display without remaining time. Local comparison captures are work/m9-before-door.jpg and work/m9-before-timer.jpg.
+- The west records office and east storeroom extend the patrol. The four lobby doors have clear panes, a closer opening distance for the player and a shorter cross-traffic trigger on the north and south sides. The existing security room connects to storage. Other interiors retain their original ranges and timing.
+- A first route caught a door frame. The revised turns passed repeated collision checks at simulated 10, 24, 30, 60 and 120 Hz. These checks use proximity and open solids. The browser additionally exercises the moving leaves. A separate close camera setup placed the guest in the patrol's path and lost the run. The final room captures moved the camera alone.
+- Chrome guest sessions used the Alpha 1.726 shell, local code and styles, with account and multiplayer traffic blocked. Earlier travel, location and exterior access were staged. On High and Low the guest entered through the maintenance door, watched the robot, walked to the servers using W during the storage visit, started the timer with E, backed away to cancel, restarted and finished. The test positioned the guest at individual interactions and invoked the rack, terminal and exit handlers. BR-04, remote access and M009 completion in the Corporate District were confirmed. A further High run walked back through both doors using W while the patrol visited records.
+- The timer uses active mission time. Hidden tabs pause it. A canceled attempt starts fresh. The objective specifies proximity to the panel. Reviewed notification spacing with an Iris call at 1024×600, 1280×720 and 1366×768. Local captures include work/m9-final-window.jpg, work/m9-low-records.jpg, work/m9-low-stores.jpg, work/m9-low-panel.jpg and work/m9-low-small.jpg.
+- Full regression run via node --test tests/*.test.cjs passed 2,723 with zero failures. Three private model checks skipped. The sliding door tests now cover the observation trigger exception alongside the unchanged defaults.
+- This is targeted desktop automation. Full campaign play from a normal save, release gates, multiplayer and physical VR remain unverified.
+
 ## Residency and player state
 
 Use tests/emulator-browser-account.cjs with --rendered --residency and --residency-city=high, low or neo. Run only with Auth and Firestore on loopback and the demo project. These Chrome runs used the installed executable and the project's isolated local Flask bridge. Both character profiles are disposable. The test advances the visit to High Quay after clearing the real pod gate, then samples movement and uses the desk. It does not fly the entire campaign.

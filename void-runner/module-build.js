@@ -1175,15 +1175,25 @@ const sh=P('shade-green',{c:'#1e3a2a',rough:.45,metal:.3});cyl(S.black,.01,Ch-2.
    const B2=(mat,a0,a1,y0,y1,b0,b1,dyn)=>ax?box2(mat,x+a0,x+a1,y0,y1,z+b0,z+b1,dyn):box2(mat,x+b0,x+b1,y0,y1,z+a0,z+a1,dyn);   // a: along the wall, b: across it
    const half=Wd/2;B2(frame,-half,-half+fw,0,H+.1,-.13,.13);B2(frame,half-fw,half,0,H+.1,-.13,.13);B2(frame,-half,half,H,H+.1,-.13,.13);B2(S.steel,-half+fw,half-fw,0,.012,-.12,.12);
    // a bi-parting door: two leaves slide apart into the wall on both sides (they fit a 2 m wall: no leaf ever shows past the module)
-   const leaf=(a0,a1)=>{const m=B2(teaU?darkWood():slabMat,a0,a1,0,H,-.025,.025,true),kid=(mat,c0,c1,y0,y1,b0,b1)=>{const w=B2(mat,c0,c1,y0,y1,b0,b1,true);w.parent=m;w.position.subtractInPlace(m.position);return w;},mid=(a0+a1)/2;
-    if(gang){kid(S.black,mid-.1,mid+.1,1.52,1.6,-.03,.03);kid(S.rust,mid-.13,mid+.13,1.61,1.69,-.033,.033);for(const y of [.35,1.05,1.95])kid(S.dark,a0+.02,a1-.02,y,y+.05,-.031,.031);}   // a gang door: heavy plate, a sliding eye slot, cross bands
+   // The facility's internal observation doors have a continuous eye-level opening.
+   // Use the lower plate as the slider parent so glass and rails travel with each leaf.
+   const vision=def.apt?.id==='facility'&&d.kind==='snap'&&both.includes('elevator-lobby');
+   const sill=1.28,lintel=1.94;
+   const leaf=(a0,a1)=>{const m=B2(teaU?darkWood():slabMat,a0,a1,0,vision?sill:H,-.025,.025,true),kid=(mat,c0,c1,y0,y1,b0,b1)=>{const w=B2(mat,c0,c1,y0,y1,b0,b1,true);w.parent=m;w.position.subtractInPlace(m.position);return w;},mid=(a0+a1)/2;
+    if(vision){
+     const left=mid<0,edge=left?a0+.105:a1-.105;
+     kid(slabMat,a0,a1,lintel,H,-.025,.025);
+     kid(slabMat,left?a0:edge,left?edge:a1,sill,lintel,-.025,.025);
+     kid(P('observation-glass',{c:'#6d9aa3',alpha:.055,unlit:true}),left?edge:a0,left?a1:edge,sill,lintel,-.006,.006);
+     for(const y of [sill,lintel])kid(S.alu,a0,a1,y-.017,y+.017,-.033,.033);
+    }else if(gang){kid(S.black,mid-.1,mid+.1,1.52,1.6,-.03,.03);kid(S.rust,mid-.13,mid+.13,1.61,1.69,-.033,.033);for(const y of [.35,1.05,1.95])kid(S.dark,a0+.02,a1-.02,y,y+.05,-.031,.031);}   // a gang door: heavy plate, a sliding eye slot, cross bands
     else if(teaU){const r0=teaSide>0?.026:-.029,r1=teaSide>0?.029:-.026;kid(shoji(),a0+.07,a1-.07,.3,2.0,r0,r1);for(const y of [.3,1.15,2.0])kid(darkWood(),a0+.04,a1-.04,y-.02,y+.02,Math.min(r0,r1)-.003,Math.max(r0,r1)+.003);kid(S.rust,a0,a1,0,H,teaSide>0?-.031:.026,teaSide>0?-.026:.031);}   // the tea room: paper and wood inside, raw steel on the tunnel side
     else if(sty!=='cab'){kid(sty==='corp'||sty==='lobby'?S.frost:S.glass,mid-.06,mid+.06,1.2,1.85,-.027,.027);}
     return m;};
    const lA=leaf(-half+fw,-.004),lB=leaf(.004,half-fw);
    const lamps={};for(const [k,m] of [['open',S.ledG],['locked',S.ledR],['mine',S.ledA]])lamps[k]=B2(m,-.3,.3,H+.11,H+.14,-.14,.14,true);
    const sA=A.slider({mesh:lA,dir:[-d.tg[0],-d.tg[1]],dist:half-fw+.02,lamps,locked:!!d.locked,mine:d.kind!=='snap',sound}),sB=A.slider({mesh:lB,dir:[d.tg[0],d.tg[1]],dist:half-fw+.02,locked:!!d.locked,mine:d.kind!=='snap'});
-   const s={id:d.id,rec:d,range:2.2,mesh:lA,get t(){return sA.t;},get locked(){return sA.locked;},get mine(){return sA.mine;},near(v){sA.near(v);sB.near(v);},tick(dt){sA.tick(dt);sB.tick(dt);},force(v){sA.force(v);sB.force(v);},set(o){sA.set(o);sB.set(o);},dispose(){lA.dispose();lB.dispose();}};doors.push(s);
+   const s={id:d.id,rec:d,range:vision?1.28:2.2,npcRange:(vision&&ax) ? .82 : undefined,mesh:lA,get t(){return sA.t;},get locked(){return sA.locked;},get mine(){return sA.mine;},near(v){sA.near(v);sB.near(v);},tick(dt){sA.tick(dt);sB.tick(dt);},force(v){sA.force(v);sB.force(v);},set(o){sA.set(o);sB.set(o);},dispose(){lA.dispose();lB.dispose();}};doors.push(s);
    // the access points (one on each side that is here): a card reader with a screen and a red / green LED
    for(const [ref,pos] of Object.entries(d.ap||{})){const pw=d.side===ref?d:null,n=ref===d.side?d.n:[-d.n[0],-d.n[1]];const px=pos[0],pz=pos[2],o=.03;
     if(ax){box2(S.dark,px-.1,px+.1,1.22,1.52,pz-o*n[1]-.02,pz-o*n[1]+.02);box2(S.apScreen,px-.065,px+.065,1.42,1.49,pz-n[1]*.055-.003,pz-n[1]*.055+.003);}else{box2(S.dark,px-o*n[0]-.02,px-o*n[0]+.02,1.22,1.52,pz-.1,pz+.1);box2(S.apScreen,px-n[0]*.055-.003,px-n[0]*.055+.003,1.42,1.49,pz-.065,pz+.065);}
@@ -1219,7 +1229,7 @@ const sh=P('shade-green',{c:'#1e3a2a',rough:.45,metal:.3});cyl(S.black,.01,Ch-2.
   function tick(time,player){const dt=Math.min(.1,Math.max(0,clock?time-clock:0));clock=time;const p=player||(typeof walker!=='undefined'?walker:null);
    for(const st of Object.values(modState))for(const c of Object.values(st.curtains||{})){const target=c.open?1:0;if(c.amount!==target){c.amount+=Math.sign(target-c.amount)*Math.min(Math.abs(target-c.amount),dt*2.5);drawCurtain(c);}}
    if((npcT-=dt)<=0){npcT=.2;people=walkers();}   // NPCs open the doors too (modules.js doorWanted), looked up five times a second
-   for(const d of doors){d.near(M.doorWanted(d.rec,p,people,d.range));d.tick(dt);const so=doorSolids.get(d.id);if(so)so.open=d.t>.62;}
+   for(const d of doors){d.near(M.doorWanted(d.rec,p,people,d.range,d.npcRange));d.tick(dt);const so=doorSolids.get(d.id);if(so)so.open=d.t>.62;}
    if(pool.length){poolT+=dt;if(poolT>.3){poolT=0;placePool(p);}}
    blinkT+=dt;if(blinkT>.45){blinkT=0;for(const st of Object.values(modState))if(st.blink&&screenOn[st.mod.id]!==false)st.blink.uOffset=st.blink.uOffset?0:.5;}}
   function disposeAll(){disposed=true;for(const d of doors)try{d.dispose?.();}catch{}for(const c of containers)try{c.dispose();}catch{}for(const n of props)try{n.dispose(false,false);}catch{}rootN.dispose(false,true);for(const x of own)try{x.dispose();}catch{}

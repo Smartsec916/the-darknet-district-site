@@ -453,10 +453,11 @@ update = function(dt) {
     walkTarget = seated?null:VoidExplorer.select(walker, walkingLocation, item => !item.when || VoidStory.matches(state, item.when));
     time += dt;
     walkingCaption = walkingLocation.name + ' / '+(walkingLocation.kind==='station'?'CREW DECK':'LANDING ZONE');
-    const interactionLabel = posed?'':seated?'['+(globalThis.VoidControls?.label('interact')||'E')+'] STAND UP':walkTarget ? '['+(globalThis.VoidControls?.label('interact')||'E')+'] ' + walkTarget.label : '';
+    const busyPanel=walkTarget?.action==='apt-ap'&&globalThis.VoidApartments?.hacking?.job?.ap===walkTarget.ap;
+    const interactionLabel = posed||busyPanel?'':seated?'['+(globalThis.VoidControls?.label('interact')||'E')+'] STAND UP':walkTarget ? '['+(globalThis.VoidControls?.label('interact')||'E')+'] ' + walkTarget.label : '';
     const prompt=$('walking-interact');
     if(prompt.textContent!==interactionLabel)prompt.textContent=interactionLabel;
-    const disabled = !!(posed||!seated&&!walkTarget);
+    const disabled = !!(posed||busyPanel||!seated&&!walkTarget);
     if(prompt.disabled!==disabled)prompt.disabled=disabled;
     lastStepSound -= dt;
     if ((moving.x || moving.z) && lastStepSound <= 0) {

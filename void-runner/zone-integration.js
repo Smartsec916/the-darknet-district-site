@@ -47,7 +47,11 @@
  const SUB={friendly:'WEAPONS LOCKED',neutral:'FIRING MAKES THEM ATTACK',hostile:'ENEMIES ATTACK ON SIGHT'};
  let shown=null,last=null;
  function place(){const top=[document.getElementById('mp-chip'),document.querySelector('.hud-title,#hud h1,#title,#game-title,header h1')].filter(e=>e&&!e.hidden&&e.offsetParent!==null).map(e=>e.getBoundingClientRect()).filter(r=>r.height>0&&r.top<200&&r.left<400);
-  const y=top.length?Math.max(...top.map(r=>r.bottom))+8:112;chip.style.top=Math.round(Math.min(y,180))+'px';}
+  const y=top.length?Math.max(...top.map(r=>r.bottom))+8:112;
+  // Notices can wrap and use fixed positioning. Reserve their actual height where they cross the chip.
+  const notice=document.getElementById('notice'),box=notice?.textContent?notice.getBoundingClientRect():null;
+  const low=box&&box.width&&box.left<chip.getBoundingClientRect().right&&box.top<200?box.bottom+7:0;
+  chip.style.top=Math.round(Math.max(Math.min(y,180),low))+'px';}
  function paint(r){const vr=!!root.VoidVR?.active;chip.hidden=!r||vr;last=r;if(!r)return;const I=Z.INFO[r.zone];chip.style.setProperty('--zc',I.colour);if(shown!==r.zone){chip.querySelector('i').textContent=I.icon;chip.querySelector('b').textContent=I.word;chip.querySelector('span').textContent=SUB[r.zone];
    chip.dataset.zone=r.zone;chip.title=I.help;if(shown){chip.classList.remove('flash');void chip.offsetWidth;chip.classList.add('flash');}shown=r.zone;}place();}
  // a quiet line in the middle of the screen
