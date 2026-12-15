@@ -2769,5 +2769,638 @@
       "edges": []
     }
   ]
+},
+{
+  "id": "bucket-share",
+  "name": "Both Thursdays",
+  "enabled": true,
+  "start": "opening",
+  "cast": [
+    {
+      "id": "bucket-share-actor",
+      "name": "Evie",
+      "model": "npc-outskirts-f",
+      "idle": "idle",
+      "x": 56,
+      "y": 0,
+      "z": -230,
+      "yaw": -3.141592653589793,
+      "scale": 1
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "remark_0",
+      "speaker": "bucket-share-actor",
+      "text": "Fin says the roof garden was your idea. Well, I’ve grown one tomato. There are nine people downstairs and the tomato’s the size of my thumbnail."
+    },
+    {
+      "id": "remark_1",
+      "speaker": "bucket-share-actor",
+      "text": "I was hoping you’d say that. I’ve got nine cups on the sill. He can sell the view from each one."
+    },
+    {
+      "id": "remark_2",
+      "speaker": "bucket-share-actor",
+      "text": "One pot, nine bowls. If anyone actually finds a bit, they get to name next year’s crop."
+    },
+    {
+      "id": "remark_3",
+      "speaker": "bucket-share-actor",
+      "text": "Right. I’ll eat it before Fin starts selling shares."
+    }
+  ],
+  "conditions": {
+    "chance": 100,
+    "intervalSeconds": 75,
+    "radius": 6,
+    "betweenSeconds": 120,
+    "oncePerEntry": true,
+    "repeatable": false,
+    "quarter": "outskirts",
+    "afterEncounter": "rain-lease",
+    "afterOutcome": "garden"
+  },
+  "playtest": {
+    "scene": "sacramento",
+    "quarter": "outskirts",
+    "x": 56,
+    "z": -233,
+    "yaw": 0,
+    "pitch": 0,
+    "delaySeconds": 0
+  },
+  "nodes": [
+    {
+      "id": "opening",
+      "kind": "cast",
+      "speaker": "bucket-share-actor",
+      "name": "Evie",
+      "exchanges": [
+        [
+          "remark_0"
+        ]
+      ],
+      "edges": [
+        {
+          "to": "opening-choice"
+        }
+      ],
+      "waitForPlayer": false,
+      "approach": true
+    },
+    {
+      "id": "opening-choice",
+      "kind": "choice",
+      "name": "Evie · Both Thursdays",
+      "edges": [
+        {
+          "to": "say-seed",
+          "label": "Save the seeds"
+        },
+        {
+          "to": "say-supper",
+          "label": "Put it in the soup"
+        },
+        {
+          "to": "say-pass",
+          "label": "Leave the decision to Evie"
+        }
+      ]
+    },
+    {
+      "id": "say-seed",
+      "kind": "cast",
+      "speaker": "bucket-share-actor",
+      "name": "Evie",
+      "exchanges": [
+        [
+          "remark_1"
+        ]
+      ],
+      "edges": [
+        {
+          "to": "seed"
+        }
+      ],
+      "waitForPlayer": false
+    },
+    {
+      "id": "seed",
+      "kind": "end",
+      "name": "End encounter",
+      "edges": []
+    },
+    {
+      "id": "say-supper",
+      "kind": "cast",
+      "speaker": "bucket-share-actor",
+      "name": "Evie",
+      "exchanges": [
+        [
+          "remark_2"
+        ]
+      ],
+      "edges": [
+        {
+          "to": "supper"
+        }
+      ],
+      "waitForPlayer": false
+    },
+    {
+      "id": "supper",
+      "kind": "end",
+      "name": "End encounter",
+      "edges": []
+    },
+    {
+      "id": "say-pass",
+      "kind": "cast",
+      "speaker": "bucket-share-actor",
+      "name": "Evie",
+      "exchanges": [
+        [
+          "remark_3"
+        ]
+      ],
+      "edges": [
+        {
+          "to": "pass"
+        }
+      ],
+      "waitForPlayer": false
+    },
+    {
+      "id": "pass",
+      "kind": "end",
+      "name": "End encounter",
+      "edges": []
+    }
+  ]
+},
+{
+  "id": "third-shift",
+  "name": "Who Owns Tuesday?",
+  "enabled": true,
+  "start": "opening",
+  "cast": [
+    {
+      "id": "third-shift-actor",
+      "name": "Marn",
+      "model": "npc-veteran",
+      "idle": "idle",
+      "x": 47,
+      "y": 0,
+      "z": -251,
+      "yaw": -3.141592653589793,
+      "scale": 1
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "remark_0",
+      "speaker": "third-shift-actor",
+      "text": "See that compressor? I hauled it out of the skip. Lio got it running. Now we’ve both promised it to somebody on Tuesday. You got a coin?"
+    },
+    {
+      "id": "remark_1",
+      "speaker": "third-shift-actor",
+      "text": "The laundry’s got six loads of work shirts. My brother needs his van by noon. And my brother says noon means eleven."
+    },
+    {
+      "id": "remark_2",
+      "speaker": "third-shift-actor",
+      "text": "That’d save Lio two trips. I’ll put it in writing. My brother develops amnesia around laundry."
+    },
+    {
+      "id": "remark_3",
+      "speaker": "third-shift-actor",
+      "text": "Fair. They kept my uniform clean for a month when I was short. He can borrow my bike."
+    },
+    {
+      "id": "remark_4",
+      "speaker": "third-shift-actor",
+      "text": "Lio gets Tuesday. I’m still painting my name on the handle."
+    },
+    {
+      "id": "remark_5",
+      "speaker": "third-shift-actor",
+      "text": "Probably wise. Last bloke who got involved owns a third of a ladder."
+    }
+  ],
+  "conditions": {
+    "chance": 40,
+    "intervalSeconds": 75,
+    "radius": 6,
+    "betweenSeconds": 120,
+    "oncePerEntry": true,
+    "repeatable": false,
+    "quarter": "outskirts"
+  },
+  "playtest": {
+    "scene": "sacramento",
+    "quarter": "outskirts",
+    "x": 47,
+    "z": -254,
+    "yaw": 0,
+    "pitch": 0,
+    "delaySeconds": 0
+  },
+  "nodes": [
+    {
+      "id": "opening",
+      "kind": "cast",
+      "speaker": "third-shift-actor",
+      "name": "Marn",
+      "exchanges": [
+        [
+          "remark_0"
+        ]
+      ],
+      "edges": [
+        {
+          "to": "opening-choice"
+        }
+      ],
+      "waitForPlayer": false,
+      "approach": true
+    },
+    {
+      "id": "opening-choice",
+      "kind": "choice",
+      "name": "Marn · Who Owns Tuesday?",
+      "edges": [
+        {
+          "to": "say-ask",
+          "label": "Who needs it first?"
+        },
+        {
+          "to": "say-coin",
+          "label": "Give the repairer first pick"
+        },
+        {
+          "to": "say-pass",
+          "label": "Stay out of it"
+        }
+      ]
+    },
+    {
+      "id": "say-ask",
+      "kind": "cast",
+      "speaker": "third-shift-actor",
+      "name": "Marn",
+      "exchanges": [
+        [
+          "remark_1"
+        ]
+      ],
+      "edges": [
+        {
+          "to": "ask"
+        }
+      ],
+      "waitForPlayer": false
+    },
+    {
+      "id": "ask",
+      "kind": "choice",
+      "name": "Marn · Who Owns Tuesday?",
+      "edges": [
+        {
+          "to": "say-split",
+          "label": "Van first. He drives the shirts back."
+        },
+        {
+          "to": "say-shop",
+          "label": "Keep the laundry’s booking"
+        }
+      ]
+    },
+    {
+      "id": "say-split",
+      "kind": "cast",
+      "speaker": "third-shift-actor",
+      "name": "Marn",
+      "exchanges": [
+        [
+          "remark_2"
+        ]
+      ],
+      "edges": [
+        {
+          "to": "split"
+        }
+      ],
+      "waitForPlayer": false
+    },
+    {
+      "id": "split",
+      "kind": "end",
+      "name": "End encounter",
+      "edges": []
+    },
+    {
+      "id": "say-shop",
+      "kind": "cast",
+      "speaker": "third-shift-actor",
+      "name": "Marn",
+      "exchanges": [
+        [
+          "remark_3"
+        ]
+      ],
+      "edges": [
+        {
+          "to": "shop"
+        }
+      ],
+      "waitForPlayer": false
+    },
+    {
+      "id": "shop",
+      "kind": "end",
+      "name": "End encounter",
+      "edges": []
+    },
+    {
+      "id": "say-coin",
+      "kind": "cast",
+      "speaker": "third-shift-actor",
+      "name": "Marn",
+      "exchanges": [
+        [
+          "remark_4"
+        ]
+      ],
+      "edges": [
+        {
+          "to": "coin"
+        }
+      ],
+      "waitForPlayer": false
+    },
+    {
+      "id": "coin",
+      "kind": "end",
+      "name": "End encounter",
+      "edges": []
+    },
+    {
+      "id": "say-pass",
+      "kind": "cast",
+      "speaker": "third-shift-actor",
+      "name": "Marn",
+      "exchanges": [
+        [
+          "remark_5"
+        ]
+      ],
+      "edges": [
+        {
+          "to": "pass"
+        }
+      ],
+      "waitForPlayer": false
+    },
+    {
+      "id": "pass",
+      "kind": "end",
+      "name": "End encounter",
+      "edges": []
+    }
+  ]
+},
+{
+  "id": "blue-label",
+  "name": "Return to Sender",
+  "enabled": true,
+  "start": "opening",
+  "cast": [
+    {
+      "id": "blue-label-actor",
+      "name": "Mika",
+      "model": "npc-courier",
+      "idle": "idle",
+      "x": 89,
+      "y": 0,
+      "z": -244,
+      "yaw": -3.141592653589793,
+      "scale": 1
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "remark_0",
+      "speaker": "blue-label-actor",
+      "text": "My route reader just died. There’s a parcel for number eight, but both ends of this lane start at one. Can you read the blue label?"
+    },
+    {
+      "id": "remark_1",
+      "speaker": "blue-label-actor",
+      "text": "Oh. It’s my old address. They’re sending back the boots I left at the depot. I’ve been wearing these paper slippers for three days."
+    },
+    {
+      "id": "remark_2",
+      "speaker": "blue-label-actor",
+      "text": "There! Paid in full. That’s my signature. I can stop delivering my own feet now."
+    },
+    {
+      "id": "remark_3",
+      "speaker": "blue-label-actor",
+      "text": "They can check the seal. I’m still billing them for the walk."
+    },
+    {
+      "id": "remark_4",
+      "speaker": "blue-label-actor",
+      "text": "The woman at the food stand knows both eights. She fed me on credit when I first got here. I owe her a visit anyway."
+    },
+    {
+      "id": "remark_5",
+      "speaker": "blue-label-actor",
+      "text": "Me too, apparently. Fourth time today."
+    }
+  ],
+  "conditions": {
+    "chance": 40,
+    "intervalSeconds": 75,
+    "radius": 6,
+    "betweenSeconds": 120,
+    "oncePerEntry": true,
+    "repeatable": false,
+    "quarter": "outskirts"
+  },
+  "playtest": {
+    "scene": "sacramento",
+    "quarter": "outskirts",
+    "x": 89,
+    "z": -247,
+    "yaw": 0,
+    "pitch": 0,
+    "delaySeconds": 0
+  },
+  "nodes": [
+    {
+      "id": "opening",
+      "kind": "cast",
+      "speaker": "blue-label-actor",
+      "name": "Mika",
+      "exchanges": [
+        [
+          "remark_0"
+        ]
+      ],
+      "edges": [
+        {
+          "to": "opening-choice"
+        }
+      ],
+      "waitForPlayer": false,
+      "approach": true
+    },
+    {
+      "id": "opening-choice",
+      "kind": "choice",
+      "name": "Mika · Return to Sender",
+      "edges": [
+        {
+          "to": "say-read",
+          "label": "Check the return label"
+        },
+        {
+          "to": "say-neighbor",
+          "label": "Ask someone who lives here"
+        },
+        {
+          "to": "say-pass",
+          "label": "Sorry, I’m passing through"
+        }
+      ]
+    },
+    {
+      "id": "say-read",
+      "kind": "cast",
+      "speaker": "blue-label-actor",
+      "name": "Mika",
+      "exchanges": [
+        [
+          "remark_1"
+        ]
+      ],
+      "edges": [
+        {
+          "to": "read"
+        }
+      ],
+      "waitForPlayer": false
+    },
+    {
+      "id": "read",
+      "kind": "choice",
+      "name": "Mika · Return to Sender",
+      "edges": [
+        {
+          "to": "say-receipt",
+          "label": "Look for a collection receipt"
+        },
+        {
+          "to": "say-office",
+          "label": "Take it back to dispatch"
+        }
+      ]
+    },
+    {
+      "id": "say-receipt",
+      "kind": "cast",
+      "speaker": "blue-label-actor",
+      "name": "Mika",
+      "exchanges": [
+        [
+          "remark_2"
+        ]
+      ],
+      "edges": [
+        {
+          "to": "receipt"
+        }
+      ],
+      "waitForPlayer": false
+    },
+    {
+      "id": "receipt",
+      "kind": "end",
+      "name": "End encounter",
+      "edges": []
+    },
+    {
+      "id": "say-office",
+      "kind": "cast",
+      "speaker": "blue-label-actor",
+      "name": "Mika",
+      "exchanges": [
+        [
+          "remark_3"
+        ]
+      ],
+      "edges": [
+        {
+          "to": "office"
+        }
+      ],
+      "waitForPlayer": false
+    },
+    {
+      "id": "office",
+      "kind": "end",
+      "name": "End encounter",
+      "edges": []
+    },
+    {
+      "id": "say-neighbor",
+      "kind": "cast",
+      "speaker": "blue-label-actor",
+      "name": "Mika",
+      "exchanges": [
+        [
+          "remark_4"
+        ]
+      ],
+      "edges": [
+        {
+          "to": "neighbor"
+        }
+      ],
+      "waitForPlayer": false
+    },
+    {
+      "id": "neighbor",
+      "kind": "end",
+      "name": "End encounter",
+      "edges": []
+    },
+    {
+      "id": "say-pass",
+      "kind": "cast",
+      "speaker": "blue-label-actor",
+      "name": "Mika",
+      "exchanges": [
+        [
+          "remark_5"
+        ]
+      ],
+      "edges": [
+        {
+          "to": "pass"
+        }
+      ],
+      "waitForPlayer": false
+    },
+    {
+      "id": "pass",
+      "kind": "end",
+      "name": "End encounter",
+      "edges": []
+    }
+  ]
 }
 ]
